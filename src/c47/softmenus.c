@@ -1515,7 +1515,7 @@ void fnGetMenu(uint16_t funusedButMandatoryParameter) {
     numberOfBytes = 1;
     numberOfVars = 0;
     memset(tmpString, 0, TMP_STR_LENGTH);
-    for(int i=0; i<numberOfNamedVariables; i++) {
+    for(int i=0; i<numberOfNamedVariables && numberOfVars<MAX_DYNMENU_SLOTS; i++) {
       calcRegister_t regist = i+FIRST_NAMED_VARIABLE;
       if(!applyFilter || _filterDataType(regist, typeFilter, isAngular)) {
         xcopy(tmpString + 15 * numberOfVars, allNamedVariables[i].variableName + 1, allNamedVariables[i].variableName[0]);
@@ -1532,7 +1532,7 @@ void fnGetMenu(uint16_t funusedButMandatoryParameter) {
       }
     }
     if(softmenu[softmenuStack[2].softmenuId].menuItem != -ITM_DELITM) {            // Don't include reserved variables for DELITM
-      for(int i=FIRST_NAMED_RESERVED_VARIABLE-FIRST_RESERVED_VARIABLE; i<NUMBER_OF_RESERVED_VARIABLES; i++) {
+      for(int i=FIRST_NAMED_RESERVED_VARIABLE-FIRST_RESERVED_VARIABLE; i<NUMBER_OF_RESERVED_VARIABLES && numberOfVars<MAX_DYNMENU_SLOTS; i++) {
         calcRegister_t regist = i+FIRST_RESERVED_VARIABLE;
         if(allReservedVariables[i].header.notUsed) {
           continue;
@@ -1702,7 +1702,7 @@ static void _dynmenuConstructMVarsFromPgm(uint16_t label, uint16_t *numberOfByte
         numberOfBytes = 1;
         numberOfGlobalLabels = 0;
         memset(tmpString, 0, TMP_STR_LENGTH);
-        for(i=0; i<numberOfLabels; i++) {
+        for(i=0; i<numberOfLabels && numberOfGlobalLabels<MAX_DYNMENU_SLOTS; i++) {
           if((!tam.colon && (labelList[i].step > 0)) || (tam.colon && labelList[i].program == currentProgramNumber && (*(labelList[i].labelPointer-1) == LOCAL_LABEL_VARIABLE))) { // Global label or local named label
            uint8_t lblNameLen = labelList[i].labelPointer[0];
             if(lblNameLen > 14) { // this menu lays each name out in a fixed 15-byte slot
@@ -1803,24 +1803,24 @@ static void _dynmenuConstructMVarsFromPgm(uint16_t label, uint16_t *numberOfByte
         numberOfBytes = 1;
         numberOfGlobalLabels = 0;
         memset(tmpString, 0, TMP_STR_LENGTH);
-        if(softmenu[softmenuStack[1].softmenuId].menuItem != -ITM_DELITM) {     // Don't include predefined menus for DELITM
-          for(i=0; i<LAST_ITEM; i++) {
-            if((indexOfItems[i].status & CAT_STATUS) == CAT_MENU && indexOfItems[i].itemCatalogName[0] != 0 /* && i != MNU_CATALOG && i != MNU_MENUS && i != MNU_MENU */) {
-              int16_t len = stringByteLength(indexOfItems[i].itemCatalogName);
-              xcopy(tmpString + 15 * numberOfGlobalLabels, indexOfItems[i].itemCatalogName, len);
-              numberOfGlobalLabels++;
-              numberOfBytes += 1 + len;
-            }
-          }
-        }
-
-        for(i=0; i<numberOfUserMenus; i++) {
+        for(i=0; i<numberOfUserMenus && numberOfGlobalLabels<MAX_DYNMENU_SLOTS; i++) {       // The user's own menus take slots first, so a full buffer costs a predefined name the catalog still reaches
           int16_t len = stringByteLength(userMenus[i].menuName);
           if((softmenu[softmenuStack[1].softmenuId].menuItem != -ITM_DELITM) ||              // Don't show HOME & P.FN in the menus to delete
              ((compareString("HOME", userMenus[i].menuName, CMP_NAME) != 0) && (compareString("P.FN", userMenus[i].menuName, CMP_NAME) != 0))) {
             xcopy(tmpString + 15 * numberOfGlobalLabels, userMenus[i].menuName, len);
             numberOfGlobalLabels++;
             numberOfBytes += 1 + len;
+          }
+        }
+
+        if(softmenu[softmenuStack[1].softmenuId].menuItem != -ITM_DELITM) {     // Don't include predefined menus for DELITM
+          for(i=0; i<LAST_ITEM && numberOfGlobalLabels<MAX_DYNMENU_SLOTS; i++) {
+            if((indexOfItems[i].status & CAT_STATUS) == CAT_MENU && indexOfItems[i].itemCatalogName[0] != 0 /* && i != MNU_CATALOG && i != MNU_MENUS && i != MNU_MENU */) {
+              int16_t len = stringByteLength(indexOfItems[i].itemCatalogName);
+              xcopy(tmpString + 15 * numberOfGlobalLabels, indexOfItems[i].itemCatalogName, len);
+              numberOfGlobalLabels++;
+              numberOfBytes += 1 + len;
+            }
           }
         }
 
