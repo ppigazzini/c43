@@ -8,7 +8,62 @@
 \usepackage{amsmath, amssymb, amsthm, graphics, setspace, enumerate, thmtools, tikz, url, parskip, fancyhdr, datetime2}
 \usepackage{listings, lastpage, xcolor}
 \usepackage{graphicx}
-\usetikzlibrary{angles,quotes}
+\usepackage{needspace}
+\usetikzlibrary{angles,quotes,calc}
+\usepackage{fontspec}
+\setmonofont{JuliaMono}[Scale=0.82]
+
+% ======== keypress and screen notation, the AN0029 standard ========
+% Kept byte-identical across notes. Consolidate into a shared style file once
+% AN0029, AN0030 and AN0031 have all landed on master.
+
+% ---- palette ----
+\definecolor{keyink}{HTML}{1B1B1B}
+\definecolor{fcol}{HTML}{DE6E10}      % f shift, orange
+\definecolor{gcol}{HTML}{2C6DB5}      % g shift, blue
+\definecolor{menufill}{HTML}{E9E7E2}
+\definecolor{lcdbg}{HTML}{F2F3EA}
+\definecolor{soft}{HTML}{6B6A65}
+
+% ---- inline keyboxes (HP-manual style, C47 colors); every element shares one fixed height ----
+\tikzset{keybase/.style={rounded corners=1.5pt, minimum height=3.6mm, inner ysep=0pt,
+  inner xsep=2.6pt, font=\sffamily\footnotesize}}
+\newcommand{\kbx}[3]{\tikz[baseline=(n.base)]{\node[keybase, draw=#1, line width=0.55pt,
+  fill=white, text=#2] (n) {\strut #3};}}
+\newcommand{\shsq}[2]{\tikz[baseline=(s.base)]{\node[keybase, inner xsep=2.2pt, draw=#1,
+  line width=0.55pt, fill=#1, text=white, font=\sffamily\footnotesize\bfseries] (s) {\strut #2};}}
+\newcommand{\key}[1]{\kbx{keyink}{keyink}{#1}}
+\newcommand{\fkey}[1]{\shsq{fcol}{f}\hspace{1.3pt}\kbx{fcol}{fcol}{#1}}
+\newcommand{\gkey}[1]{\shsq{gcol}{g}\hspace{1.3pt}\kbx{gcol}{gcol}{#1}}
+\newcommand{\mkey}[1]{\tikz[baseline=(n.base)]{\node[keybase, draw=keyink, line width=0.5pt,
+  fill=menufill, text=keyink] (n) {\strut #1};}}
+% shifted soft keys: the shift badge, then the menu label it selects
+\newcommand{\fmkey}[1]{\shsq{fcol}{f}\hspace{1.3pt}\mkey{#1}}
+\newcommand{\gmkey}[1]{\shsq{gcol}{g}\hspace{1.3pt}\mkey{#1}}
+\newcommand{\screen}[1]{\tikz[baseline=(n.base)]{\node[draw=keyink!55, line width=0.5pt, rounded corners=2pt,
+  fill=lcdbg, inner xsep=6pt, inner ysep=3pt, font=\ttfamily\small] (n) {\strut #1};}}
+% a keystroke line with a result; wraps at the gaps between keys when the sequence is long
+\newcommand{\seq}[2]{\par\smallskip\noindent\hspace*{1.2em}%
+  \begin{minipage}{\dimexpr\linewidth-1.2em\relax}\raggedright
+  #1\quad\raisebox{0.15ex}{$\rightarrow$}\quad\screen{#2}%
+  \end{minipage}\par\smallskip}
+% a keystroke line with no result to show
+\newcommand{\keys}[1]{\par\smallskip\noindent\hspace*{1.2em}%
+  \begin{minipage}{\dimexpr\linewidth-1.2em\relax}\raggedright #1%
+  \end{minipage}\par\smallskip}
+% a multi-line program listing in the display font
+\newcommand{\prog}[1]{\par\smallskip\noindent\hspace*{1.2em}\tikz{\node[draw=keyink!55, line width=0.5pt,
+  rounded corners=2pt, fill=lcdbg, inner xsep=7pt, inner ysep=5pt, font=\ttfamily\footnotesize,
+  align=left] {#1};}\par\smallskip}
+% a screen capture with a caption: \shot{file}{caption}
+\newlength{\shotwidth}\setlength{\shotwidth}{0.58\textwidth}
+\newcommand{\shot}[2]{\par\medskip\needspace{5\baselineskip}%
+  \begin{center}%
+  \setlength{\fboxsep}{0pt}\setlength{\fboxrule}{0.5pt}%
+  {\color{keyink!55}\fbox{\includegraphics[width=\shotwidth]{screens/#1}}}\\[4pt]%
+  \parbox{\shotwidth}{\color{soft}\footnotesize\raggedright #2\par}%
+  \end{center}\par\medskip}
+% ======== end keypress notation ========
 
 \fancyhf{}
 \fancyhead[L]{\fontsize{8}{10} \selectfont \color{blue}C47/R47 Appnote 031}
@@ -66,7 +121,7 @@
 
     \begin{table}[ht]
         \centering
-        \begin{tabular}{l l p{9cm}}
+        \begin{tabular}{l l p{7.4cm}}
             \hline\hline
             Revision & Date & Description \\
             \hline
@@ -151,8 +206,14 @@
 \label{where}
 
     All three are on the \texttt{ADV} menu, beside \texttt{SLVQ} and \texttt{SLVC}, which is where
-    the results are most often taken next.  They are also in the \texttt{FCNS} catalog under their
-    own names.
+    the results are most often taken next:
+
+    \keys{\fkey{ADV}\quad\gmkey{ALGDEP}\ \ \gmkey{ALGDEPS}\ \ \gmkey{LINDEP}\ \ \gmkey{SLVQ}\ \ \gmkey{SLVC}}
+
+    They are also in the function catalog under their own names, which is the route to take when the
+    menu page is not in front of you:
+
+    \keys{\fkey{CAT}\quad\mkey{FCNS}\quad scroll to \gmkey{ALGDEP}, \gmkey{ALGDEPS}, \gmkey{LINDEP}}
 
     They are available on the \textbf{DM42n and on the simulator only}.  They are compiled out of
     all four original-DM42 packages, as \texttt{res/PACKAGES.md} records.  The cost on DM42n is
@@ -165,33 +226,40 @@
 
     \subsection{ALGDEP}
 
-    \texttt{ALGDEP} takes a maximum degree, 1 to 10, as its argument.  X holds the number.
+    \texttt{ALGDEP} takes a maximum degree, 1 to 10, as its argument.  X holds the number.  The
+    degree is prompted for after the command, in the way \texttt{STO} prompts for a register:
+
+    \keys{\emph{number in} \textsf{X}\quad\fkey{ADV}\ \ \gmkey{ALGDEP}\ \ \key{3}}
 
     It returns the coefficient column in X and the surplus in Y.  Coefficients are
     \textbf{ascending}: row 1 is the constant term.
 
-    \begin{center}\includegraphics[width=0.75\textwidth]{algdep.png}\end{center}
-
-    Here the plastic number $1.324717957244746025960908854478097$ has been identified as
-    $x^3 - x - 1$, with 29 digits of surplus.
+    \shot{algdep}{The plastic number $1.324717957244746025960908854478097$ offered at degree 3 and
+    identified as $x^3 - x - 1$, with 29 digits of surplus.}
 
     \subsection{ALGDEPS}
 
     \texttt{ALGDEPS} runs the same search but drops the coefficients onto the stack rather than into
     a matrix: X${}=a_0$, Y${}=a_1$, Z${}=a_2$, T${}=a_3$.  Its argument is capped at 3.
 
+    \keys{\emph{number in} \textsf{X}\quad\fkey{ADV}\ \ \gmkey{ALGDEPS}\ \ \key{3}}
+
     That order is not arbitrary.  It is exactly what \texttt{SLVQ} reads from X, Y, Z and what
     \texttt{SLVC} reads from X, Y, Z, T.  Neither of them accepts a matrix, so this form exists to
     make the hand-off in Section \ref{demo} possible at all.
 
-    \begin{center}\includegraphics[width=0.75\textwidth]{algdeps.png}\end{center}
+    \shot{algdeps}{The same number through \texttt{ALGDEPS}: the coefficients land on the stack,
+    lowest order in \textsf{X}, rather than in a matrix.}
 
     Above degree 3 it refuses, because there is no closed form for \texttt{SLVC} to hand back.
 
     \subsection{LINDEP}
 
-    \texttt{LINDEP} takes no argument.  X holds a row or column vector of 2 to 11 real elements, and
-    the command looks for integers $a_i$, not all zero, with
+    \texttt{LINDEP} takes no argument.  X holds a row or column vector of 2 to 11 real elements:
+
+    \keys{\emph{vector in} \textsf{X}\quad\fkey{ADV}\ \ \gmkey{LINDEP}}
+
+    The command looks for integers $a_i$, not all zero, with
     \[
         a_1 v_1 + a_2 v_2 + \cdots + a_n v_n = 0 .
     \]
@@ -243,12 +311,19 @@
     \item Solve something, or otherwise arrive at a number.  Here the real root of $x^3 - x - 1$,
           the smallest Pisot number, also called the plastic number:
           \[ 1.324717957244746025960908854478097 \]
-    \item \texttt{ALGDEPS 3}.  The stack now carries $-1$, $-1$, $0$, $1$: the polynomial
-          $x^3 - x - 1$, in the order \texttt{SLVC} wants.
-    \item \texttt{SLVC}.
+    \item Identify it, dropping the coefficients onto the stack:
+
+          \keys{\fkey{ADV}\ \ \gmkey{ALGDEPS}\ \ \key{3}}
+
+          The stack now carries $-1$, $-1$, $0$, $1$: the polynomial $x^3 - x - 1$, in the order
+          \texttt{SLVC} wants.
+    \item Solve that polynomial exactly:
+
+          \keys{\fkey{ADV}\ \ \gmkey{SLVC}}
     \end{enumerate}
 
-    \begin{center}\includegraphics[width=0.75\textwidth]{algslvc.png}\end{center}
+    \shot{algslvc}{The round trip closed: \texttt{SLVC} returns the conjugate pair and the real root,
+    and the real root is the number the sequence started from.}
 
     \texttt{SLVC} returns all three roots, running at 159 digits internally: the complex conjugate
     pair $-0.66235898 \pm 0.56227951\,i$, and the real root $1.324717957244746026$, which is the
@@ -291,10 +366,13 @@
 
     Refusal is a normal outcome and is worth more than a guess.
 
-    \begin{center}\includegraphics[width=0.75\textwidth]{algrefuse.png}\end{center}
+    \keys{\fkey{$\pi$}\quad\fkey{ADV}\ \ \gmkey{ALGDEP}\ \ \key{6}}
 
-    Here $\pi$ has been offered to \texttt{ALGDEP} at degree 6.  The response is \texttt{No root
-    found}, and X is left exactly as it was.  This is not a limitation being hit; it is the correct
+    \shot{algrefuse}{$\pi$ offered at degree 6.  The engine declines, and \textsf{X} is left exactly
+    as it was.}
+
+    The response is \texttt{No root found}, and X is left exactly as it was.  This is not a
+    limitation being hit; it is the correct
     answer.  $\pi$ is transcendental, so no integer polynomial of any degree has it as a root, and a
     machine that returned one would be lying.
 
