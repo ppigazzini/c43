@@ -99,6 +99,7 @@ c47_src = files(
   'mathematics/fractionalPart.c',
   'mathematics/gamma.c',
   'mathematics/gammaX.c',
+  'mathematics/algdep.c',
   'mathematics/gcd.c',
   'mathematics/gd.c',
   'mathematics/idiv.c',

@@ -1691,6 +1691,9 @@ bool_t isFunctionOldParam16(uint16_t func) {
   void fnSaveXFNRegister          (uint16_t unusedButMandatoryParameter) {}
   void fnCheckLessEqualMinusZero  (uint16_t unusedButMandatoryParameter) {}
   void fnCheckGreaterEqualPlusZero(uint16_t unusedButMandatoryParameter) {}
+  void fnAlgdep                   (uint16_t unusedButMandatoryParameter) {}
+  void fnAlgdepS                  (uint16_t unusedButMandatoryParameter) {}
+  void fnLindep                   (uint16_t unusedButMandatoryParameter) {}
 
 
 #endif // GENERATE_CATALOGS || defined(GENERATE_TESTPGMS)
@@ -1715,6 +1718,18 @@ bool_t isFunctionOldParam16(uint16_t func) {
   #define conditionalPCURVE fnPcurve
 #else
   #define conditionalPCURVE itemToBeCoded
+#endif
+#if defined(OPTION_ALGDEP)
+  #define ALG_fnAlgdep       fnAlgdep
+  #define ALG_fnAlgdepS      fnAlgdepS
+  #define ALG_fnLindep       fnLindep
+  #define ALG_FNCT           CAT_FNCT
+#else
+  // The dispatch rows stay so an existing program byte stream still decodes and refuses cleanly; CAT_NONE takes the names out of the generated catalog.
+  #define ALG_fnAlgdep       itemToBeCoded
+  #define ALG_fnAlgdepS      itemToBeCoded
+  #define ALG_fnLindep       itemToBeCoded
+  #define ALG_FNCT           CAT_NONE
 #endif
 #if defined(OPTION_XFN_1000)
   #define S18_fnEdit         fnEdit
@@ -3833,9 +3848,9 @@ TO_QSPI const item_t indexOfItems[] = {
 /* 1968 */  { fnExchangeStkToMx,               ITM_stkexV4,                 "tzyx" STD_LEFT_RIGHT_ARROWS S6EM V_4,         "tzyx" STD_LEFT_RIGHT_ARROWS S6EM V_4,         (0 << TAM_MAX_BITS) |     0, CAT_FNCT | SLS_ENABLED   | US_ENABLED   | EIM_DISABLED | PTP_DISABLED     | HG_ENABLED         },
 /* 1969 */  { fnVecToEqn,                      NOPARAM,                     "V" S_RAR_S "EQ",                              "V" S_RAR_S "EQ",                              (0 << TAM_MAX_BITS) |     0, CAT_FNCT | SLS_ENABLED   | US_ENABLED   | EIM_DISABLED | PTP_NONE         | HG_ENABLED         | RESULT_IN_X },
 /* 1970 */  { fnStoreVectorX,                  TM_REGISTER,                 "R" STD_SUB_X nn_ STD_RIGHT_ARROW "V",         "R" STD_SUB_X nn_ STD_RIGHT_ARROW "V",         (0 << TAM_MAX_BITS) |    99, CAT_FNCT | SLS_ENABLED   | US_ENABLED   | EIM_DISABLED | PTP_REGISTER     | HG_DISABLED        },
-/* 1971 */  { itemToBeCoded,                   NOPARAM,                     "1971",                                        "1971",                                        (0 << TAM_MAX_BITS) |     0, CAT_FREE | SLS_ENABLED   | US_UNCHANGED | EIM_DISABLED | PTP_DISABLED     | HG_ENABLED         },
-/* 1972 */  { itemToBeCoded,                   NOPARAM,                     "1972",                                        "1972",                                        (0 << TAM_MAX_BITS) |     0, CAT_FREE | SLS_ENABLED   | US_UNCHANGED | EIM_DISABLED | PTP_DISABLED     | HG_ENABLED         },
-/* 1973 */  { itemToBeCoded,                   NOPARAM,                     "1973",                                        "1973",                                        (0 << TAM_MAX_BITS) |     0, CAT_FREE | SLS_ENABLED   | US_UNCHANGED | EIM_DISABLED | PTP_DISABLED     | HG_ENABLED         },
+/* 1971 */  { ALG_fnAlgdep,                    TM_VALUE,                    "ALGDEP",                                      "ALGDEP",                                      (1 << TAM_MAX_BITS) |    10, ALG_FNCT | SLS_ENABLED   | US_ENABLED   | EIM_DISABLED | PTP_NUMBER_8     | HG_ENABLED         | RESULT_IN_X },
+/* 1972 */  { ALG_fnAlgdepS,                   TM_VALUE,                    "ALGDEPS",                                     "ALGDEPS",                                     (1 << TAM_MAX_BITS) |     3, ALG_FNCT | SLS_ENABLED   | US_ENABLED   | EIM_DISABLED | PTP_NUMBER_8     | HG_ENABLED         | RESULT_IN_X },
+/* 1973 */  { ALG_fnLindep,                    NOPARAM,                     "LINDEP",                                      "LINDEP",                                      (0 << TAM_MAX_BITS) |     0, ALG_FNCT | SLS_ENABLED   | US_ENABLED   | EIM_DISABLED | PTP_NONE         | HG_ENABLED         | RESULT_IN_X },
 /* 1974 */  { fnSigmaAssign,                   16384+ITM_XFACT,             "",                               STD_RIGHT_DASHARROW STD_SPACE_4_PER_EM "x!",                (0 << TAM_MAX_BITS) |     0, CAT_NONE | SLS_UNCHANGED | US_UNCHANGED | EIM_DISABLED | PTP_NONE         | HG_ENABLED         },
 /* 1975 */  { fnSigmaAssign,                   16384+ITM_DRG,               "",                               STD_RIGHT_DASHARROW STD_SPACE_4_PER_EM "DRG",               (0 << TAM_MAX_BITS) |     0, CAT_NONE | SLS_UNCHANGED | US_UNCHANGED | EIM_DISABLED | PTP_NONE         | HG_ENABLED         },
 /* 1976 */  { fnSigmaAssign,                   16384+ITM_Rup,               "",                               STD_RIGHT_DASHARROW STD_SPACE_4_PER_EM "R" STD_UP_ARROW ,   (0 << TAM_MAX_BITS) |     0, CAT_NONE | SLS_UNCHANGED | US_UNCHANGED | EIM_DISABLED | PTP_NONE         | HG_ENABLED         },

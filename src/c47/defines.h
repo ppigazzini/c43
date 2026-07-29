@@ -42,6 +42,7 @@
 #define OPTION_VECTOR                  //                   // 2D 3D vector conversions; vector swaps; display TI for vector
 #define OPTION_ASTRING                 //                   // Alpha string functions: aMID aLEFT aRIGHT aTRIM aREV aLOWER aUPPER
 #define OPTION_DATAFILE                //                   // Register/variable export & import to .d47 files: EXPstk/ltr/nrg/reg/xfnx, IMPORTr
+#define OPTION_ALGDEP                  //                   // ALGDEP, ALGDEPS, LINDEP (algebraic number identification by exact-integer LLL; uses the GMP already linked for PRIME/FACTORS)
 #define OPTION_PRIME                   //                   // ISPRIME, NEXTPRIME (primality tests)
 #define OPTION_FACTOR                  //                   // FACTORS, M.FACT, EULPHI, SIGMA, NumTh menu (GMP factorisation; requires OPTION_PRIME)
 #define OPTION_EIGEN                   //                   // EIGVAL, EIGVEC, M.QR, MSQRT (eigen/QR/matrix-sqrt; keeps LU/determinant/inverse)
@@ -282,6 +283,7 @@
             #undef  OPTION_VECTOR        // ✓ 13672 bytes // Vector 12952 saving if ELEC is not in; 9568 saving if ELEC is in
             #undef  OPTION_SLVP_POLY     // ✓  2024 bytes // SLVP general polynomial roots (companion matrix through the EIGEN QR solver)
             #undef  OPTION_INFSUMS       // ?   400 bytes // Infinity sum with the early stop; the plain programmable sum and product stay
+            #undef  OPTION_ALGDEP        // ✓  4256 bytes // Without ALGDEP, ALGDEPS, LINDEP algebraic number identification
     #define OPTION_TVM_AMORT             // ✓  1648 bytes // Use additional AMORT in tvm
     #define OPTION_DATAFILE              // ✓  2112 bytes // Without register/variable .d47 export & import
 
@@ -1938,6 +1940,9 @@ static inline uint8_t regCtoKS(const int16_t regC) {
 #define TI_DATA_LOADED                           142
 #define TI_DATA_SAVED                            143
 #define TI_DERIV_STEP                            144
+// 145 and 146 are left free on purpose for !1643. These are only distinct ids, so starting at 147 costs nothing and means no merge order has to renumber
+// anything.
+#define TI_ALGDEP_POLY                           147
 
 #define SET_TI_TRUE_FALSE(condition)               do { temporaryInformation = TI_FALSE + (condition); } while(0) // TI_TRUE must be TI_FALSE + 1
 

@@ -3525,6 +3525,15 @@ static void displayLRtemporaryInformation(char *prefix1, char *prefix2, char *pr
         displayTemporaryInformationOnX(prefix);
       }
 
+      #if defined(OPTION_ALGDEP)
+        // The relation reads as a polynomial rather than a column of coefficients; the coefficients themselves are in X.
+        else if(temporaryInformation == TI_ALGDEP_POLY && regist == REGISTER_X) {
+          // Left aligned on the X line so it coexists with the coefficient matrix, which renders right aligned. displayTemporaryInformationOnX is not usable
+          // here: it draws only when X holds a real34, and the matrix form is exactly the case where reading the relation as a polynomial matters most.
+          showString(algdepPolynomialString(), &standardFont, 1, Y_POSITION_OF_REGISTER_X_LINE + 6, vmNormal, true, true);
+        }
+      #endif // OPTION_ALGDEP
+
       else if(temporaryInformation == TI_UNDO_DISABLED && regist == REGISTER_X) {
         showString(errorMessageOf(ERROR_TI_UNDO_FAILED), &standardFont, 1, Y_POSITION_OF_REGISTER_X_LINE + 6, vmNormal, true, true);
       }

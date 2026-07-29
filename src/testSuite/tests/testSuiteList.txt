@@ -507,6 +507,11 @@ graphs_cov
 
 realtodouble_cov
 
+algdep_cov
+algfunc_gen
+algfunc_cub
+algfunc_fp
+
 nested_cov
 
 config_cov
