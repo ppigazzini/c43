@@ -235,9 +235,8 @@ void _updateConstantsInEquations(void) {
 //#endif
 
 #define isXFN true
-char aimBuffer1[400];             //The concurrent use of the global aimBuffer
-                                  //does not work. See tmpString.
-                                  //Temporary solution is to use a local variable of sufficient length for the target.
+static char aimBuffer1[16];       //Holds a register's 4 character type tag plus the ":MULTPI" and "p" markers textTag() appends, so 13 bytes at most.
+                                  //It is separate from the global aimBuffer because the two cannot be in use at once. See tmpString.
 
   static void UI64toString(uint64_t value, char * tmpRegisterString);
   static void registerToSaveString(calcRegister_t regist, bool_t isXFNRegister) {
