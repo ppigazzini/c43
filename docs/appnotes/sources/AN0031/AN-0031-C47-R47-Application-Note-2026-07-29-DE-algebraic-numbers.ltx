@@ -2,88 +2,23 @@
 % Copyright The WP43 and C47 Authors
 %
 % AN0031 -- Application note for the algebraic number identification commands on the C47/R47 calculator.
-% Compiled with lualatex.
+% Compiled with lualatex, and with the shared design language in ../style/c47appnote.sty. Build with
+%
+%   TEXINPUTS=../style: lualatex AN-0031-C47-R47-Application-Note-2026-07-29-DE-algebraic-numbers.ltx
+%
+% twice, so the table of contents, the page count and the cross references settle.
 
 \documentclass[canadian]{article}
-\usepackage{amsmath, amssymb, amsthm, graphics, setspace, enumerate, thmtools, tikz, url, parskip, fancyhdr, datetime2}
-\usepackage{listings, lastpage, xcolor}
-\usepackage{graphicx}
-\usepackage{needspace}
-\usetikzlibrary{angles,quotes,calc}
-\usepackage{fontspec}
-\setmonofont{JuliaMono}[Scale=0.82]
+\usepackage{c47appnote}
 
-% ======== keypress and screen notation, the AN0029 standard ========
-% Kept byte-identical across notes. Consolidate into a shared style file once
-% AN0029, AN0030 and AN0031 have all landed on master.
-
-% ---- palette ----
-\definecolor{keyink}{HTML}{1B1B1B}
-\definecolor{fcol}{HTML}{DE6E10}      % f shift, orange
-\definecolor{gcol}{HTML}{2C6DB5}      % g shift, blue
-\definecolor{menufill}{HTML}{E9E7E2}
-\definecolor{lcdbg}{HTML}{F2F3EA}
-\definecolor{soft}{HTML}{6B6A65}
-
-% ---- inline keyboxes (HP-manual style, C47 colors); every element shares one fixed height ----
-\tikzset{keybase/.style={rounded corners=1.5pt, minimum height=3.6mm, inner ysep=0pt,
-  inner xsep=2.6pt, font=\sffamily\footnotesize}}
-\newcommand{\kbx}[3]{\tikz[baseline=(n.base)]{\node[keybase, draw=#1, line width=0.55pt,
-  fill=white, text=#2] (n) {\strut #3};}}
-\newcommand{\shsq}[2]{\tikz[baseline=(s.base)]{\node[keybase, inner xsep=2.2pt, draw=#1,
-  line width=0.55pt, fill=#1, text=white, font=\sffamily\footnotesize\bfseries] (s) {\strut #2};}}
-\newcommand{\key}[1]{\kbx{keyink}{keyink}{#1}}
-\newcommand{\fkey}[1]{\shsq{fcol}{f}\hspace{1.3pt}\kbx{fcol}{fcol}{#1}}
-\newcommand{\gkey}[1]{\shsq{gcol}{g}\hspace{1.3pt}\kbx{gcol}{gcol}{#1}}
-\newcommand{\mkey}[1]{\tikz[baseline=(n.base)]{\node[keybase, draw=keyink, line width=0.5pt,
-  fill=menufill, text=keyink] (n) {\strut #1};}}
-% shifted soft keys: the shift badge, then the menu label it selects
-\newcommand{\fmkey}[1]{\shsq{fcol}{f}\hspace{1.3pt}\mkey{#1}}
-\newcommand{\gmkey}[1]{\shsq{gcol}{g}\hspace{1.3pt}\mkey{#1}}
-\newcommand{\screen}[1]{\tikz[baseline=(n.base)]{\node[draw=keyink!55, line width=0.5pt, rounded corners=2pt,
-  fill=lcdbg, inner xsep=6pt, inner ysep=3pt, font=\ttfamily\small] (n) {\strut #1};}}
-% a keystroke line with a result; wraps at the gaps between keys when the sequence is long
-\newcommand{\seq}[2]{\par\smallskip\noindent\hspace*{1.2em}%
-  \begin{minipage}{\dimexpr\linewidth-1.2em\relax}\raggedright
-  #1\quad\raisebox{0.15ex}{$\rightarrow$}\quad\screen{#2}%
-  \end{minipage}\par\smallskip}
-% a keystroke line with no result to show
-\newcommand{\keys}[1]{\par\smallskip\noindent\hspace*{1.2em}%
-  \begin{minipage}{\dimexpr\linewidth-1.2em\relax}\raggedright #1%
-  \end{minipage}\par\smallskip}
-% a multi-line program listing in the display font
-\newcommand{\prog}[1]{\par\smallskip\noindent\hspace*{1.2em}\tikz{\node[draw=keyink!55, line width=0.5pt,
-  rounded corners=2pt, fill=lcdbg, inner xsep=7pt, inner ysep=5pt, font=\ttfamily\footnotesize,
-  align=left] {#1};}\par\smallskip}
-% a screen capture with a caption: \shot{file}{caption}
-\newlength{\shotwidth}\setlength{\shotwidth}{0.58\textwidth}
-\newcommand{\shot}[2]{\par\medskip\needspace{5\baselineskip}%
-  \begin{center}%
-  \setlength{\fboxsep}{0pt}\setlength{\fboxrule}{0.5pt}%
-  {\color{keyink!55}\fbox{\includegraphics[width=\shotwidth]{screens/#1}}}\\[4pt]%
-  \parbox{\shotwidth}{\color{soft}\footnotesize\raggedright #2\par}%
-  \end{center}\par\medskip}
-% ======== end keypress notation ========
-
-\usepackage[hidelinks]{hyperref}
-
-\fancyhf{}
-\fancyhead[L]{\fontsize{8}{10} \selectfont \color{blue}C47/R47 Appnote 031}
-\fancyhead[C]{\fontsize{8}{10} \selectfont \color{blue}Algebraic Numbers}
-\fancyhead[R]{\fontsize{8}{10} \selectfont \color{blue}2026-07-29}
-\fancyfoot[L]{\fontsize{8}{10} \selectfont \color{blue}Page \thepage \ of \pageref{LastPage}}
-\fancyfoot[C]{\fontsize{8}{10} \selectfont \color{blue}C47/R47 Application Note 031}
-\pagestyle{fancy}
-
-\lstset{ basicstyle=\ttfamily\small, mathescape, breaklines=true, breakindent=0pt, breakautoindent=false }
-
-\newcommand{\TODO}[1]{\textbf{\textcolor{red}{[TODO: #1]}}}
+\notenumber{031}
+\noteshorttitle{Algebraic Numbers}
+\notedate{2026-07-29}
+\notetitle{Algebraic Number Identification}
 
 \begin{document}
 
-{\LARGE \textbf{Application note 031: Algebraic Number Identification}}
-
-\vspace{1em}
+\notehead
 
     This document describes the algebraic number identification commands of the C47/R47 calculator:
     \texttt{ALGDEP}, \texttt{ALGDEPS} and \texttt{LINDEP}.
@@ -109,28 +44,21 @@
     Numerical results in this document are of three kinds.  Results quoted from a reference are
     marked as such.  Results computed by hand are given with their working, so you can check them.
     Results that the C47 test suite asserts against the engine are identified by the case that
-    asserts them, in \path{src/testSuite/tests/algdep_cov.txt}.  Two further corpora,
-    \path{algfunc_gen.txt} and \path{algfunc_cub.txt}, are generated: 150 irreducible quadratics of
+    asserts them, in \file{src/testSuite/tests/algdep_cov.txt}.  Two further corpora,
+    \file{algfunc_gen.txt} and \file{algfunc_cub.txt}, are generated: 150 irreducible quadratics of
     height 3 to 90000 and 90 irreducible cubics of height 2 to 1800, each root computed exactly and
     rounded to the 34 digits a register carries.  The engine returns the right polynomial for all
     240.  Anything that has to be read off
     real hardware carries a marker in red.
 
-\setcounter{tocdepth}{2}
 \tableofcontents
 
 \vspace{2em}
 
-    \begin{table}[ht]
-        \centering
-        \begin{tabular}{l l p{7.4cm}}
-            \hline\hline
-            Revision & Date & Description \\
-            \hline
-            0.1 & 2026-07-29 & First draft against firmware 0.109.04.00b0, circulated for comment. \\
-            \hline
-        \end{tabular}
-    \end{table}
+\begin{revisions}
+    \revision{0.1}{2026-07-29}{First draft against firmware 0.109.04.00b0, circulated for comment.}
+    \revision{0.2}{2026-07-29}{Moved to the shared design language in \file{sources/style/c47appnote.sty}.}
+\end{revisions}
 
 \section{What is Being Computed}
 
@@ -176,7 +104,7 @@
 
     \begin{center}
     \begin{tabular}{c|l}
-    degree & largest coefficient that can be recovered \\ \hline
+    degree & largest coefficient that can be recovered \\ \bottomrule
     1 & about $10^{13}$ \\
     2 & about $10^{8}$ \\
     3 & about $10^{6}$ \\
@@ -220,7 +148,7 @@
     They are available on the \textbf{DM42n and on the simulator only}.  They are compiled out of
     all four original-DM42 packages, as \texttt{res/PACKAGES.md} records.  The cost on DM42n is
     \textbf{4{,}256 bytes of flash and 96 bytes of static RAM}, measured with
-    \texttt{arm-none-eabi-size} on \path{build.dmcp5/src/c47-dmcp5/C47.elf} with and without
+    \texttt{arm-none-eabi-size} on \file{build.dmcp5/src/c47-dmcp5/C47.elf} with and without
     \texttt{OPTION\_ALGDEP}.
 
 \section{Command Reference}
@@ -231,7 +159,7 @@
     \texttt{ALGDEP} takes a maximum degree, 1 to 10, as its argument.  X holds the number.  The
     degree is prompted for after the command, in the way \texttt{STO} prompts for a register:
 
-    \keys{\emph{number in} \textsf{X}\quad\fkey{ADV}\ \ \gmkey{ALGDEP}\ \ \key{3}}
+    \keys{\emph{number in} \reg{X}\quad\fkey{ADV}\ \ \gmkey{ALGDEP}\ \ \key{3}}
 
     It returns the coefficient column in X and the surplus in Y.  Coefficients are
     \textbf{ascending}: row 1 is the constant term.
@@ -244,14 +172,14 @@
     \texttt{ALGDEPS} runs the same search but drops the coefficients onto the stack rather than into
     a matrix: X${}=a_0$, Y${}=a_1$, Z${}=a_2$, T${}=a_3$.  Its argument is capped at 3.
 
-    \keys{\emph{number in} \textsf{X}\quad\fkey{ADV}\ \ \gmkey{ALGDEPS}\ \ \key{3}}
+    \keys{\emph{number in} \reg{X}\quad\fkey{ADV}\ \ \gmkey{ALGDEPS}\ \ \key{3}}
 
     That order is not arbitrary.  It is exactly what \texttt{SLVQ} reads from X, Y, Z and what
     \texttt{SLVC} reads from X, Y, Z, T.  Neither of them accepts a matrix, so this form exists to
     make the hand-off in Section \ref{demo} possible at all.
 
     \shot{algdeps}{The same number through \texttt{ALGDEPS}: the coefficients land on the stack,
-    lowest order in \textsf{X}, rather than in a matrix.}
+    lowest order in \reg{X}, rather than in a matrix.}
 
     Above degree 3 it refuses, because there is no closed form for \texttt{SLVC} to hand back.
 
@@ -259,7 +187,7 @@
 
     \texttt{LINDEP} takes no argument.  X holds a row or column vector of 2 to 11 real elements:
 
-    \keys{\emph{vector in} \textsf{X}\quad\fkey{ADV}\ \ \gmkey{LINDEP}}
+    \keys{\emph{vector in} \reg{X}\quad\fkey{ADV}\ \ \gmkey{LINDEP}}
 
     The command looks for integers $a_i$, not all zero, with
     \[
@@ -296,7 +224,7 @@
     That threshold was chosen by measurement, not taste.  Four hundred pseudo-random 34 digit values
     were put through the shipped engine, swept first to degree 6 and then to the full degree 10
     limit.  All eight hundred runs refused: \textbf{zero} false positives.  Two hundred of those
-    cases are kept as \path{src/testSuite/tests/algfunc_fp.txt} so that any future loosening of the
+    cases are kept as \file{src/testSuite/tests/algfunc_fp.txt} so that any future loosening of the
     rule is caught rather than discovered.
 
     The surplus is also capped at 34, deliberately.  A 34 digit register value is itself a rational
@@ -370,7 +298,7 @@
 
     \keys{\fkey{$\pi$}\quad\fkey{ADV}\ \ \gmkey{ALGDEP}\ \ \key{6}}
 
-    \shot{algrefuse}{$\pi$ offered at degree 6.  The engine declines, and \textsf{X} is left exactly
+    \shot{algrefuse}{$\pi$ offered at degree 6.  The engine declines, and \reg{X} is left exactly
     as it was.}
 
     The response is \texttt{No root found}, and X is left exactly as it was.  This is not a
@@ -458,12 +386,6 @@
 
 \end{thebibliography}
 
-    \hfill \break
-
-    \subsection*{Author} \href{https://davidemerson.com}{David Emerson}, \href{mailto:d@nnix.com}{d@nnix.com} \\ \\
-    Copyright (C) 2026 The C47 Development Team. Permission is granted to copy, distribute and/or modify this document
-    under the terms of the GNU Free Documentation License, Version 1.3 or any later version published by the Free
-    Software Foundation; with no Invariant Sections, no Front-Cover Texts, and no Back-Cover Texts. A copy of the
-    license can be downloaded from gnu.org.
+\authorblock{David Emerson}{https://davidemerson.com}{d@nnix.com}
 
 \end{document}
