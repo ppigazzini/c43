@@ -1,7 +1,7 @@
 % SPDX-License-Identifier: GFDL-1.3-or-later
 % Copyright The WP43 and C47 Authors
 %
-% AN0031 -- Application note for the algebraic number identification commands on the R47/C47 calculator.
+% AN0031 -- Application note for the algebraic number identification commands on the C47/R47 calculator.
 % Compiled with lualatex.
 
 \documentclass[canadian]{article}
@@ -11,11 +11,11 @@
 \usetikzlibrary{angles,quotes}
 
 \fancyhf{}
-\fancyhead[L]{\fontsize{8}{10} \selectfont \color{blue}R47/C47 Version 0.109.04.00b0}
+\fancyhead[L]{\fontsize{8}{10} \selectfont \color{blue}C47/R47 Appnote 031}
 \fancyhead[C]{\fontsize{8}{10} \selectfont \color{blue}Algebraic Numbers}
-\fancyhead[R]{\fontsize{8}{10} \selectfont \color{blue}\today \ DA}
+\fancyhead[R]{\fontsize{8}{10} \selectfont \color{blue}2026-07-29}
 \fancyfoot[L]{\fontsize{8}{10} \selectfont \color{blue}Page \thepage \ of \pageref{LastPage}}
-\fancyfoot[R]{\fontsize{8}{10} \selectfont \color{blue}R47/C47 Application Note 031}
+\fancyfoot[C]{\fontsize{8}{10} \selectfont \color{blue}C47/R47 Application Note 031}
 \pagestyle{fancy}
 
 \lstset{ basicstyle=\ttfamily\small, mathescape, breaklines=true, breakindent=0pt, breakautoindent=false }
@@ -24,9 +24,11 @@
 
 \begin{document}
 
-\part*{Application Note}
+{\LARGE \textbf{Application note 031: Algebraic Number Identification}}
 
-    This document describes the algebraic number identification commands of the R47/C47 calculator:
+\vspace{1em}
+
+    This document describes the algebraic number identification commands of the C47/R47 calculator:
     \texttt{ALGDEP}, \texttt{ALGDEPS} and \texttt{LINDEP}.
 
     The idea is simple to state.  You have a decimal number.  You suspect it is not an arbitrary
@@ -56,6 +58,22 @@
     rounded to the 34 digits a register carries.  The engine returns the right polynomial for all
     240.  Anything that has to be read off
     real hardware carries a marker in red.
+
+\setcounter{tocdepth}{2}
+\tableofcontents
+
+\vspace{2em}
+
+    \begin{table}[ht]
+        \centering
+        \begin{tabular}{l l p{9cm}}
+            \hline\hline
+            Revision & Date & Description \\
+            \hline
+            0.1 & 2026-07-29 & First draft against firmware 0.109.04.00b0, circulated for comment. \\
+            \hline
+        \end{tabular}
+    \end{table}
 
 \section{What is Being Computed}
 
@@ -359,5 +377,13 @@
     Algorithm 2.6.7, the integral LLL, is the one implemented here.
 
 \end{thebibliography}
+
+    \hfill \break
+
+    \subsection*{Author} David Emerson \\ \\
+    Copyright (C) 2026 The C47 Development Team. Permission is granted to copy, distribute and/or modify this document
+    under the terms of the GNU Free Documentation License, Version 1.3 or any later version published by the Free
+    Software Foundation; with no Invariant Sections, no Front-Cover Texts, and no Back-Cover Texts. A copy of the
+    license can be downloaded from gnu.org.
 
 \end{document}
