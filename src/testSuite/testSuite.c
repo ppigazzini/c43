@@ -2298,12 +2298,11 @@ void covSumProd(uint16_t which) {
 #if defined(OPTION_ALGDEP)
   // Algebraic number identification (algdep.c). The corpus supplies the value in X and FARG selects the form under test, so the fixture stays independent of the
   // keyboard and menu wiring. Driving fnAlgdep directly also means the TM_VALUE degree bound is exercised by the command rows, not silently bypassed here.
-  //   0  ALGDEP to degree 6,  coefficient matrix left in X
+  //   0  ALGDEP to degree 6,  coefficient vector left in X
   //   1  ALGDEP to degree 6,  the rendered polynomial left in X as a string
-  //   2  ALGDEPS to degree 3, coefficients left ascending on the stack
-  //   3  LINDEP over the vector already in X
-  //   4  ALGDEP to degree 10, for the cases that need the full sweep
-  //   5  ALGDEP to degree 2,  so a lower bound provably refuses what degree 6 finds
+  //   2  LINDEP over the vector already in X
+  //   3  ALGDEP to degree 10, for the cases that need the full sweep
+  //   4  ALGDEP to degree 2,  so a lower bound provably refuses what degree 6 finds
   void covAlgdep(uint16_t which) {
     switch(which) {
       case 1: {
@@ -2316,10 +2315,9 @@ void covSumProd(uint16_t which) {
         }
         break;
       }
-      case 2:  fnAlgdepS(3);  break;
-      case 3:  fnLindep(NOPARAM); break;
-      case 4:  fnAlgdep(10);  break;
-      case 5:  fnAlgdep(2);   break;
+      case 2:  fnLindep(NOPARAM); break;
+      case 3:  fnAlgdep(10);  break;
+      case 4:  fnAlgdep(2);   break;
       default: fnAlgdep(6);   break;
     }
   }

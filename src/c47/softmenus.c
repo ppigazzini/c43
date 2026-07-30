@@ -182,6 +182,14 @@ TO_QSPI const int16_t menu_LOOP[]        = { ITM_DSE,                       ITM_
   #define ADV_SLVQ ITM_NULL
   #define ADV_SLVC ITM_NULL
 #endif // OPTION_SLVQ_SLVC
+
+#if defined(OPTION_ALGDEP)
+  #define ALG_DEP  ITM_ALGDEP
+  #define ALG_LIN  ITM_LINDEP
+#else // OPTION_ALGDEP: blank ALGDEP LINDEP so the packages without the option render the menu as before
+  #define ALG_DEP  ITM_NULL
+  #define ALG_LIN  ITM_NULL
+#endif // OPTION_ALGDEP
 TO_QSPI const int16_t menu_MATX[]        = {
                                              ITM_M_NEW,                     ITM_M_TRANSP,               ITM_M_EDI,                ITM_M_EDIN,            ITM_SIM_EQ,                  -MNU_VECT,
                                              ITM_MIDENT,                    ITM_M_DIM,                  ITM_M_DIM_GR,             ITM_M_DIMNQ,           ITM_M_CONCATB,               ITM_M_CONCATR,
@@ -2780,6 +2788,11 @@ bool_t savedspace(int16_t itemNr) {  //strike out all SAVED_SPACE items
       case ITM_NEXTP  :
       case ITM_PRIME  :
     #endif // !OPTION_PRIME
+
+    #if !defined(OPTION_ALGDEP)
+      case ITM_ALGDEP :
+      case ITM_LINDEP :
+    #endif // !OPTION_ALGDEP
 
     #if !defined(OPTION_FACTOR)
       case -MNU_NUMTHEORY:

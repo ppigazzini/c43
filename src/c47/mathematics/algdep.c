@@ -9,7 +9,6 @@
 
 #if !defined(OPTION_ALGDEP)
   void fnAlgdep (uint16_t maxDegree)                     {}
-  void fnAlgdepS(uint16_t maxDegree)                     {}
   void fnLindep (uint16_t unusedButMandatoryParameter)   {}
   const char *algdepPolynomialString(void)               {return "";}
 #else
@@ -452,7 +451,7 @@ static void reportNoRelation(void) {
 
 // Every result register write is rounded to the SDIGS setting by convertRealToReal34ResultRegister, so a user sitting at SDIGS 6 would otherwise get noise
 // with no error and no warning. Forced to 34 for the duration, as the integrator does around its own contexts.
-static void fnAlgdepCommon(uint16_t maxDegree, bool_t toStack) {
+void fnAlgdep(uint16_t maxDegree) {
   real_t           x;
   algdepLattice_t *L;
   algdepOutcome_t  out;
@@ -488,50 +487,21 @@ static void fnAlgdepCommon(uint16_t maxDegree, bool_t toStack) {
 
   buildPolynomialString(L, out.degree);
 
-  if(toStack) {
-    // Ascending from X, which is the order SLVQ reads as X,Y,Z and SLVC as X,Y,Z,T. A matrix is the one form neither of them can consume.
-    liftStack();
+  // Highest degree first, the coefficient-vector convention SLVP, SLVQ and SLVC read: SLVC consumes X as it stands,
+  // and for a quadratic v3->zyx lands a, b, c in Z, Y, X, which is the stack order SLVQ reads.
+  real34Matrix_t matrix;
+  liftStack();
+  if(initMatrixRegister(REGISTER_X, 1, (uint16_t)(out.degree + 1), false)) {
+    linkToRealMatrixRegister(REGISTER_X, &matrix);
     for(int32_t i = 0; i <= out.degree; i++) {
-      calcRegister_t reg = REGISTER_X + i;
-      reallocateRegister(reg, dtReal34, 0, amNone);
-      convertLongIntegerToReal34(L->coeff[i], REGISTER_REAL34_DATA(reg));
-    }
-    for(int32_t i = out.degree + 1; i <= 3; i++) {
-      calcRegister_t reg = REGISTER_X + i;
-      reallocateRegister(reg, dtReal34, 0, amNone);
-      real34SetZero(REGISTER_REAL34_DATA(reg));
+      convertLongIntegerToReal34(L->coeff[out.degree - i], &matrix.matrixElements[i]);
     }
   }
-  else {
-    real34Matrix_t matrix;
-    liftStack();
-    if(initMatrixRegister(REGISTER_X, (uint16_t)(out.degree + 1), 1, false)) {
-      linkToRealMatrixRegister(REGISTER_X, &matrix);
-      for(int32_t i = 0; i <= out.degree; i++) {
-        convertLongIntegerToReal34(L->coeff[i], &matrix.matrixElements[i]);
-      }
-    }
-    reallocateRegister(REGISTER_Y, dtReal34, 0, amNone);
-    int32ToReal34(out.surplus, REGISTER_REAL34_DATA(REGISTER_Y));
-  }
+  reallocateRegister(REGISTER_Y, dtReal34, 0, amNone);
+  int32ToReal34(out.surplus, REGISTER_REAL34_DATA(REGISTER_Y));
 
   temporaryInformation = TI_ALGDEP_POLY;
   latticeFree(L);
-}
-
-void fnAlgdep(uint16_t maxDegree) {
-  fnAlgdepCommon(maxDegree, false);
-}
-
-void fnAlgdepS(uint16_t maxDegree) {
-  if(maxDegree > 3) {                                        // above cubic there is no closed form for SLVC to hand back, so the stack form refuses
-    displayCalcErrorMessage(ERROR_OUT_OF_RANGE, ERR_REGISTER_LINE, REGISTER_X);
-    #if (EXTRA_INFO_ON_CALC_ERROR == 1)
-      moreInfoOnError("In function fnAlgdepS:", "the stack form is limited to degree 3, the highest SLVC accepts.", NULL, NULL);
-    #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
-    return;
-  }
-  fnAlgdepCommon(maxDegree, true);
 }
 
 

@@ -37,6 +37,5 @@
   const char *algdepPolynomialString(void);
 
   void fnAlgdep   (uint16_t maxDegree);
-  void fnAlgdepS  (uint16_t maxDegree);
   void fnLindep   (uint16_t unusedButMandatoryParameter);
 #endif // !ALGDEP_H

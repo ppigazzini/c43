@@ -2019,8 +2019,8 @@
 #define ITM_VtoEQ                   1969
 #define ITM_RXtoVEC                 1970
 #define ITM_ALGDEP                  1971
-#define ITM_ALGDEPS                 1972
-#define ITM_LINDEP                  1973
+#define ITM_LINDEP                  1972
+#define ITM_1973                    1973
 #define ITM_N_KEY_XFACT             1974
 #define ITM_N_KEY_DRG               1975
 #define ITM_N_KEY_Rup               1976
