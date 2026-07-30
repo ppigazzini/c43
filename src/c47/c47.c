@@ -2,6 +2,9 @@
 // SPDX-FileCopyrightText: Copyright The WP43 and C47 Authors
 
 #include "c47.h"
+#if defined(DMCP_BUILD) && defined(TWO_FILE_PGM)
+  #include "version.h"    // VERSION_STRING for the program/QSPI pairing tag below
+#endif // DMCP_BUILD && TWO_FILE_PGM
 
 //#define JMSHOWCODES
 //#define BUFFER_CLICK_DETECTION
@@ -591,6 +594,25 @@ int convertKeyCode(int key) {
                                                 //#define TMR_OBSERVE
                                                 #endif // INLINE_TEST
 
+  #if defined(DMCP_BUILD) && defined(TWO_FILE_PGM)
+    // The loader's QSPI check is size plus a CRC the build pipeline forces constant, so a stale
+    // C47_qspi.bin of the same size passes it, and the first dispatch through the QSPI item table's
+    // shifted function pointers hard faults. These two copies of one tag, one linked into the .pgm
+    // and one into the QSPI image, come from the same compilation, so they differ exactly when the
+    // two files on the calculator do. Everything the guard needs when it fires must live in the
+    // .pgm, so the message is a named array (.rodata.<name>, kept internal by the .ld) and never a
+    // string literal (.rodata.str1.1 goes to QSPI, where the stale image being reported would
+    // garble the very message reporting it).
+    TO_QSPI __attribute__ ((used)) static const char qspiPairTag[]  = VERSION_STRING "|" __DATE__ "|" __TIME__;
+            __attribute__ ((used)) static const char flashPairTag[] = VERSION_STRING "|" __DATE__ "|" __TIME__;
+    static const char qspiPairMsg[4][29] = {
+      "C47: this QSPI image is from",
+      "a different build than the",
+      "program. Flash [4] QSPI and",
+      "[3] Program from one folder."
+    };
+  #endif // DMCP_BUILD && TWO_FILE_PGM
+
   void program_main(void) {
     int key = 0;
     char charKey[3];
@@ -616,6 +638,29 @@ int convertKeyCode(int key) {
     // initialize lcd_buffer mainly used in hal/lcd.c
     lcd_buffer = lcd_line_addr(0)-2;
     lcd_clear_buf();
+
+    #if defined(TWO_FILE_PGM)
+      // Before anything can dispatch through QSPI-resident pointers: refuse a program/QSPI pair from
+      // two different builds with a message instead of the hard fault it becomes. Uses the DMCP
+      // firmware font, which needs nothing from QSPI. The asm hides the QSPI copy's address from the
+      // optimizer: both tags are known constants with equal contents, and without the barrier
+      // arm-gcc -Os folds the memcmp to 0 at compile time and deletes the guard and both tags with it.
+      const char *qspiTagInImage = qspiPairTag;
+      __asm__ ("" : "+r" (qspiTagInImage));
+      if(memcmp(flashPairTag, qspiTagInImage, sizeof(flashPairTag)) != 0) {
+        lcd_putsAt(t24, 2, qspiPairMsg[0]);
+        lcd_putsAt(t24, 3, qspiPairMsg[1]);
+        lcd_putsAt(t24, 4, qspiPairMsg[2]);
+        lcd_putsAt(t24, 5, qspiPairMsg[3]);
+        lcd_refresh();
+        key = -1;
+        while(key == -1) {
+          sys_sleep();
+          key = key_pop();
+        }
+        return;
+      }
+    #endif // TWO_FILE_PGM
                                                 #if defined(NOKEYMAP)                                             //vv dr - no keymap is used
                                                     lcd_putsAt(t24, 4, "Press the bottom left key.");
                                                     lcd_refresh();
