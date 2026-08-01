@@ -186,7 +186,7 @@ TO_QSPI const int16_t menu_LOOP[]        = { ITM_DSE,                       ITM_
 #if defined(OPTION_ALGDEP)
   #define ALG_DEP  ITM_ALGDEP
   #define ALG_LIN  ITM_LINDEP
-#else // OPTION_ALGDEP: blank ALGDEP LINDEP so the packages without the option render the menu as before
+#else // OPTION_ALGDEP: blank ALGDEP LINDEP so the packages without the option render POLY with those keys empty; the menu itself stays, it carries SLVQ SLVC
   #define ALG_DEP  ITM_NULL
   #define ALG_LIN  ITM_NULL
 #endif // OPTION_ALGDEP
@@ -743,8 +743,9 @@ TO_QSPI const int16_t menu_ADV[]         = { ITM_SIGMAn,                    ITM_
                                              ITM_iSIGMAn,                   ITM_iPIn,                      ITM_PGMPLT,                  ITM_PGMINT,                   ITM_PGMSLV,                   ITM_PGMDRV,
                                              ITM_SIGMAnINF,                 ADV_SLVQ,                      ADV_SLVC,                   -MNU_POLY,                    ITM_NULL,                      ITM_F2DRV                 };
 
+// ALGDEP and LINDEP join the polynomial family on the f row; fF3 stays reserved for the EQ->V inverse.
 TO_QSPI const int16_t menu_POLY[]        = { ADV_SLVQ,                      ADV_SLVC,                     ADV_SLVP,                     ITM_VtoEQ,                    ITM_stkexV3,                  ITM_stkexV4,
-                                             ITM_NULL,                      ITM_NULL,                     ITM_NULL,                     ITM_NULL,                     ITM_NULL,                     ITM_NULL,
+                                             ALG_DEP,                       ALG_LIN,                      ITM_NULL,                     ITM_NULL,                     ITM_NULL,                     ITM_NULL,
                                              ITM_STKtoV3,                   ITM_V3toSTK,                  ITM_STKtoV4,                  ITM_V4toSTK,                  ITM_RXtoVEC,                  ITM_VECtoREG              };
 
 TO_QSPI const int16_t menu_1stDeriv[]    = { ITM_NULL,                      ITM_NULL,                     ITM_NULL,                     ITM_NULL,                    -MNU_GRAPHS,                   ITM_FPHERE                };

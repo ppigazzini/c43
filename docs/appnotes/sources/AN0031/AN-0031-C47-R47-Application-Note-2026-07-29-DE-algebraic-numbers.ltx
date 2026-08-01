@@ -147,10 +147,13 @@
 \section{Where the Commands Live}
 \label{where}
 
-    Both are on the \texttt{ADV} menu, beside \texttt{SLVQ} and \texttt{SLVC}, which is where
-    the results are most often taken next:
+    Both live on the \texttt{POLY} menu, the home proposed for the whole polynomial family: the
+    solvers \texttt{SLVQ} and \texttt{SLVC} are there now, and \texttt{SLVP} and the vector
+    conversions join them as their merge requests land.  \texttt{POLY} hangs off the \texttt{ADV}
+    menu, and the identification pair sits on its f row, which is where the results are most often
+    taken next anyway:
 
-    \keys{\fkey{ADV}\quad\gmkey{SLVQ}\ \ \gmkey{SLVC}\ \ \gmkey{ALGDEP}\ \ \gmkey{LINDEP}}
+    \keys{\fkey{ADV}\quad\gmkey{POLY}\quad\fmkey{ALGDEP}\ \ \fmkey{LINDEP}}
 
     They are also in the function catalog under their own names, which is the route to take when the
     menu page is not in front of you:
@@ -171,7 +174,7 @@
     \texttt{ALGDEP} takes a maximum degree, 1 to 10, as its argument.  X holds the number.  The
     degree is prompted for after the command, in the way \texttt{STO} prompts for a register:
 
-    \keys{\emph{number in} \reg{X}\quad\fkey{ADV}\ \ \gmkey{ALGDEP}\ \ \key{3}}
+    \keys{\emph{number in} \reg{X}\quad\fkey{ADV}\ \ \gmkey{POLY}\ \ \fmkey{ALGDEP}\ \ \key{3}}
 
     It returns the coefficient vector in X, as a row, and the surplus in Y.  Coefficients are
     \textbf{highest degree first}, the convention every polynomial command on this machine reads:
@@ -202,7 +205,7 @@
 
     \texttt{LINDEP} takes no argument.  X holds a row or column vector of 2 to 11 real elements:
 
-    \keys{\emph{vector in} \reg{X}\quad\fkey{ADV}\ \ \gmkey{LINDEP}}
+    \keys{\emph{vector in} \reg{X}\quad\fkey{ADV}\ \ \gmkey{POLY}\ \ \fmkey{LINDEP}}
 
     The command looks for integers $a_i$, not all zero, with
     \[
@@ -258,7 +261,7 @@
           \[ 1.324717957244746025960908854478097 \]
     \item Identify it:
 
-          \keys{\fkey{ADV}\ \ \gmkey{ALGDEP}\ \ \key{3}}
+          \keys{\fkey{ADV}\ \ \gmkey{POLY}\ \ \fmkey{ALGDEP}\ \ \key{3}}
 
           X now carries $[\,1\ \ 0\ \ {-1}\ \ {-1}\,]$: the polynomial $x^3 - x - 1$, highest
           degree first, in the form \texttt{SLVC} consumes as it stands.
@@ -307,7 +310,7 @@
 
     Refusal is a normal outcome and is worth more than a guess.
 
-    \keys{\fkey{$\pi$}\quad\fkey{ADV}\ \ \gmkey{ALGDEP}\ \ \key{6}}
+    \keys{\fkey{$\pi$}\quad\fkey{ADV}\ \ \gmkey{POLY}\ \ \fmkey{ALGDEP}\ \ \key{6}}
 
     \shot{algrefuse}{$\pi$ offered at degree 6.  The engine declines, and \reg{X} is left exactly
     as it was.}
