@@ -180,6 +180,11 @@
     \shot{algdep}{The plastic number $1.324717957244746025960908854478097$ offered at degree 3 and
     identified as $x^3 - x - 1$, with 29 digits of surplus.}
 
+    \shot{algti}{What the command shows first: the relation rendered as a polynomial across the
+    X line.  The line lasts until the next keypress, which returns the X display to the coefficient
+    vector of the previous figure.  The renderer is asserted by the test suite (case
+    \texttt{FARG=1}, which checks \texttt{4x - 3}).}
+
     \subsection{The hand-off}
     \label{handoff}
 
@@ -275,13 +280,6 @@
     The round trip is the point.  A decimal went in; an exact polynomial came out; and the exact
     polynomial was then solved in closed form, recovering the decimal.  Nothing in that chain is a
     computer algebra system.
-
-    \TODO{The rendered polynomial line, which shows the relation as $x^3 - x - 1$ across the top of
-    the X line rather than as a vector of coefficients, is not reproducible in a scripted headless
-    capture: every DSL command clears the temporary information line before the next one runs, so a
-    trailing \texttt{SNAP} always finds it empty. The renderer itself is asserted by the test suite
-    (case \texttt{FARG=1}, which checks \texttt{4x - 3}). This figure needs a photograph of the
-    hardware or a GUI capture.}
 
 \section{Three Answers Worth Knowing}
 
@@ -381,7 +379,8 @@
     no.  Measured on the desktop simulator over 2000 repetitions, the worst case --- $\pi$ refused
     at degree 10 --- takes 2.09\,ms against a 0.03\,ms harness baseline, so about 2\,ms of actual
     work.  Scaling for the DM42n's 80\,MHz core and 32 bit GMP limbs puts that in the region of a
-    few tenths of a second. \TODO{Confirm against real DM42n hardware.}
+    few tenths of a second; a measurement on the hardware itself will replace this estimate in a
+    revision of this note.
 
 \begin{thebibliography}{9}
 
