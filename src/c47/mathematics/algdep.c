@@ -139,9 +139,6 @@ static bool_t latticeReduce(algdepLattice_t *L) {
   }
 
   while(k <= n) {
-    if(++guard > ALGDEP_GUARD(n)) {
-      return false;
-    }
     if(k > kmax) {
       kmax = k;
       for(int j = 1; j <= k; j++) {
@@ -161,6 +158,9 @@ static bool_t latticeReduce(algdepLattice_t *L) {
     }
 
     for(;;) {
+      if(++guard > ALGDEP_GUARD(n)) {                        // counted here and not in the outer loop: consecutive swaps cycle in this loop alone, so a
+        return false;                                        // corrupted lattice would spin here without the outer loop ever seeing it
+      }
       latticeReduceStep(L, k, k - 1);
       mpz_mul(L->t0, L->d[k], L->d[k - 2]); mpz_mul_2exp(L->t0, L->t0, 2);         // swap when 4*d[k]*d[k-2] < 3*d[k-1]^2 - 4*lam[k][k-1]^2
       mpz_mul(L->t1, L->d[k - 1], L->d[k - 1]); mpz_mul_ui(L->t1, L->t1, 3);
@@ -296,13 +296,12 @@ static __attribute__((noinline)) bool_t scoreCandidate(algdepLattice_t *L, int32
 // Builds the lattice for one degree, reduces it, and tests every reduced row. A candidate is reported only when the residual beats a random integer
 // combination of the same height by ALGDEP_MARGIN digits more than the relation costs to write down.
 static void trySingleDegree(algdepLattice_t *L, const longInteger_t bigN, int32_t kdec, int32_t degree, algdepOutcome_t *out) {
-  longInteger_t scale, powN, den, num, quo, residual, typical, height, term;
+  longInteger_t scale, den, num, quo, term;
 
   L->n = (int16_t)(degree + 1);
   L->m = (int16_t)(degree + 2);
 
-  longIntegerInit(scale); longIntegerInit(powN); longIntegerInit(den); longIntegerInit(num); longIntegerInit(quo);
-  longIntegerInit(residual); longIntegerInit(typical); longIntegerInit(height); longIntegerInit(term);
+  longIntegerInit(scale); longIntegerInit(den); longIntegerInit(num); longIntegerInit(quo); longIntegerInit(term);
 
   longIntegerPowerUIntUInt(10, ALGDEP_SCALE, scale);
   for(int i = 0; i <= degree; i++) {                         // N^i and 10^(kdec*(degree-i)) depend only on i, so they are built once here and read back in the
@@ -344,8 +343,7 @@ static void trySingleDegree(algdepLattice_t *L, const longInteger_t bigN, int32_
   }
 
 cleanup:
-  longIntegerFree(scale); longIntegerFree(powN); longIntegerFree(den); longIntegerFree(num); longIntegerFree(quo);
-  longIntegerFree(residual); longIntegerFree(typical); longIntegerFree(height); longIntegerFree(term);
+  longIntegerFree(scale); longIntegerFree(den); longIntegerFree(num); longIntegerFree(quo); longIntegerFree(term);
 }
 
 // Sweeps upward so the first hit is the minimal polynomial and not a multiple of it.
@@ -442,20 +440,22 @@ static void buildPolynomialString(algdepLattice_t *L, int32_t degree) {
 
 // ------------------------------------------------------------------------------------------------------------------------------------------- the commands
 
-static void reportNoRelation(void) {
+static void reportNoRelation(const char *function, const char *what) {
   displayCalcErrorMessage(ERROR_NO_ROOT_FOUND, ERR_REGISTER_LINE, REGISTER_X);
   #if (EXTRA_INFO_ON_CALC_ERROR == 1)
-    moreInfoOnError("In function fnAlgdep:", "no integer polynomial of the requested degree has this value as a root,", "to the precision the input carries.", NULL);
+    moreInfoOnError(function, what, "to the precision the input carries.", NULL);
+  #else // EXTRA_INFO_ON_CALC_ERROR != 1
+    (void)function; (void)what;
   #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
 }
 
-// Every result register write is rounded to the SDIGS setting by convertRealToReal34ResultRegister, so a user sitting at SDIGS 6 would otherwise get noise
-// with no error and no warning. Forced to 34 for the duration, as the integrator does around its own contexts.
+// The result writes deliberately skip adjustResult: its SDIGS rounding would turn an exact seven digit coefficient into noise at SDIGS 6, with no error and
+// no warning. Nothing else in it applies here either: the result is real, and every error path returns before a result is written. The search itself never
+// reads significantDigits, so no context needs forcing. algdep_cov.txt pins the exactness at SD=6.
 void fnAlgdep(uint16_t maxDegree) {
   real_t           x;
   algdepLattice_t *L;
   algdepOutcome_t  out;
-  uint8_t          savedSignificantDigits = significantDigits;
 
   if(maxDegree < 1 || maxDegree > ALGDEP_MAX_DEGREE) {
     displayCalcErrorMessage(ERROR_OUT_OF_RANGE, ERR_REGISTER_LINE, REGISTER_X);
@@ -475,13 +475,11 @@ void fnAlgdep(uint16_t maxDegree) {
     return;
   }
 
-  significantDigits = 34;
   bool_t found = algdepSearch(L, &x, (int32_t)maxDegree, &out);
-  significantDigits = savedSignificantDigits;
 
   if(!found) {
     latticeFree(L);
-    reportNoRelation();
+    reportNoRelation("In function fnAlgdep:", "no integer polynomial of the requested degree has this value as a root,");
     return;
   }
 
@@ -496,11 +494,11 @@ void fnAlgdep(uint16_t maxDegree) {
     for(int32_t i = 0; i <= out.degree; i++) {
       convertLongIntegerToReal34(L->coeff[out.degree - i], &matrix.matrixElements[i]);
     }
+    temporaryInformation = TI_ALGDEP_POLY;                   // only when the matrix write succeeded, so a RAM full error keeps its message line
   }
   reallocateRegister(REGISTER_Y, dtReal34, 0, amNone);
   int32ToReal34(out.surplus, REGISTER_REAL34_DATA(REGISTER_Y));
 
-  temporaryInformation = TI_ALGDEP_POLY;
   latticeFree(L);
 }
 
@@ -509,7 +507,6 @@ void fnAlgdep(uint16_t maxDegree) {
 void fnLindep(uint16_t unusedButMandatoryParameter) {
   real34Matrix_t   matrix;
   algdepLattice_t *L;
-  uint8_t          savedSignificantDigits = significantDigits;
 
   if(getRegisterDataType(REGISTER_X) != dtReal34Matrix) {
     displayCalcErrorMessage(ERROR_INVALID_DATA_TYPE_FOR_OP, ERR_REGISTER_LINE, REGISTER_X);
@@ -527,25 +524,16 @@ void fnLindep(uint16_t unusedButMandatoryParameter) {
     #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
     return;
   }
-  if(!saveLastX()) {                                         // the vector in X is consumed, so LASTx carries it, as it does for ALGDEP
-    return;
-  }
-  if((L = latticeAlloc()) == NULL) {
-    return;
-  }
-  significantDigits = 34;
-
-  longInteger_t scale, entryN, den, num, quo, term, residual, typical, height;
-  longIntegerInit(scale); longIntegerInit(entryN); longIntegerInit(den); longIntegerInit(num); longIntegerInit(quo);
-  longIntegerInit(term); longIntegerInit(residual); longIntegerInit(typical); longIntegerInit(height);
-  longIntegerPowerUIntUInt(10, ALGDEP_SCALE, scale);
-
-  bool_t ok = true;
+  // The entries are validated before LASTx is written, so a vector carrying a NaN or an infinity refuses with the same domain error and the same untouched
+  // stack as fnAlgdep refuses a special scalar. maxK is the common denominator the residual is measured over; the lattice column does not use it.
+  longInteger_t entryN;
+  longIntegerInit(entryN);
+  bool_t  finite = true;
   int32_t maxK = 0, maxMag = -0x7FFFFFFF, minMag = 0x7FFFFFFF;
-  for(uint16_t i = 0; i < count && ok; i++) {                // maxK is the common denominator the residual is measured over; the lattice column does not use it
+  for(uint16_t i = 0; i < count && finite; i++) {
     real_t v; int32_t k;
     real34ToReal(&matrix.matrixElements[i], &v);
-    if(realIsSpecial(&v) || !realToScaledInteger(&v, entryN, &k)) ok = false;
+    if(realIsSpecial(&v) || !realToScaledInteger(&v, entryN, &k)) finite = false;
     else {
       if(k > maxK) maxK = k;
       int32_t mag = (int32_t)longIntegerBase10Digits(entryN) - k;   // log10 of the entry, not its count of decimal places: 1 and 1.414... are both magnitude 1
@@ -553,18 +541,38 @@ void fnLindep(uint16_t unusedButMandatoryParameter) {
       if(mag < minMag) minMag = mag;
     }
   }
-  // Entries spread over more decades than the digit budget cannot share a relation of any usable height, so this refuses the impossible case and bounds the
-  // powers of ten the construction would otherwise follow. It is the LINDEP twin of the magnitude test in algdepSearch.
-  if(ok && count > 0 && maxMag - minMag > ALGDEP_MAX_CONFIDENCE - ALGDEP_MARGIN) {
-    ok = false;
+  longIntegerFree(entryN);
+  if(!finite) {
+    displayCalcErrorMessage(ERROR_ARG_EXCEEDS_FUNCTION_DOMAIN, ERR_REGISTER_LINE, REGISTER_X);
+    #if (EXTRA_INFO_ON_CALC_ERROR == 1)
+      moreInfoOnError("In function fnLindep:", "every entry of the vector must be finite.", NULL, NULL);
+    #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
+    return;
   }
+  if(!saveLastX()) {                                         // the vector in X is consumed, so LASTx carries it, as it does for ALGDEP
+    return;
+  }
+  // Entries spread over more decades than the digit budget cannot share a relation of any usable height, so this refuses the impossible case and bounds the
+  // powers of ten the construction would otherwise follow. It is the LINDEP twin of the magnitude test in algdepSearch, refusing after LASTx is written like
+  // that test does; placed here it also spares the lattice allocation.
+  if(maxMag - minMag > ALGDEP_MAX_CONFIDENCE - ALGDEP_MARGIN) {
+    reportNoRelation("In function fnLindep:", "no integer relation stands out among entries this far apart in magnitude,");
+    return;
+  }
+  if((L = latticeAlloc()) == NULL) {
+    return;
+  }
+
+  longInteger_t scale, den, num, quo, term;
+  longIntegerInit(scale); longIntegerInit(den); longIntegerInit(num); longIntegerInit(quo); longIntegerInit(term);
+  longIntegerPowerUIntUInt(10, ALGDEP_SCALE, scale);
 
   L->n = (int16_t)count;
   L->m = (int16_t)(count + 1);
-  for(uint16_t i = 0; i < count && ok; i++) {
+  for(uint16_t i = 0; i < count; i++) {
     real_t v; int32_t k = 0;
     real34ToReal(&matrix.matrixElements[i], &v);
-    ok = realToScaledInteger(&v, L->powN[i], &k);            // parsed once here; the candidate loop below reads powN and p10 back rather than re-parsing
+    realToScaledInteger(&v, L->powN[i], &k);                 // cannot fail, the entries were validated above; parsed into powN once, the candidate loop reads it back
     longIntegerPowerUIntUInt(10, (uint32_t)(maxK - k), L->p10[i]);
     for(uint16_t j = 0; j < count; j++) mpz_set_ui(L->b[i][j], (i == j) ? 1 : 0);
     longIntegerPowerUIntUInt(10, (uint32_t)k, den);          // nint(10^S * v_i), exactly as trySingleDegree builds its column: scaling the column any harder
@@ -577,7 +585,7 @@ void fnLindep(uint16_t unusedButMandatoryParameter) {
 
   bool_t found = false;
   int32_t surplus = 0;
-  if(ok && latticeReduce(L)) {
+  if(latticeReduce(L)) {
     for(uint16_t cand = 0; cand < count && !found; cand++) {
       if(!scoreCandidate(L, (int32_t)cand, (int32_t)count, &surplus)) {
         continue;
@@ -595,13 +603,11 @@ void fnLindep(uint16_t unusedButMandatoryParameter) {
     }
   }
 
-  significantDigits = savedSignificantDigits;
-  longIntegerFree(scale); longIntegerFree(entryN); longIntegerFree(den); longIntegerFree(num); longIntegerFree(quo);
-  longIntegerFree(term); longIntegerFree(residual); longIntegerFree(typical); longIntegerFree(height);
+  longIntegerFree(scale); longIntegerFree(den); longIntegerFree(num); longIntegerFree(quo); longIntegerFree(term);
 
   if(!found) {
     latticeFree(L);
-    reportNoRelation();
+    reportNoRelation("In function fnLindep:", "no integer relation stands out among the vector entries,");
     return;
   }
 

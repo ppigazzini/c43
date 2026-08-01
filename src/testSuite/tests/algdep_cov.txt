@@ -248,3 +248,25 @@ Out: EC=0 RX=ReMa:"M1,2[1,-1]" RY=Real:"11"
 Func: fnAlgdepCov
 In:  FARG=0 RX=Real:"1.5000000000000001"
 Out: EC=0 RX=ReMa:"M1,2[2,-3]" RY=Real:"14"
+
+
+;-----------------------------------------------------------------------------
+; SDIGS must not touch the coefficients. The result writes bypass adjustResult
+; on purpose: its rsdRema rounding at SD=6 would turn the exact -9876543 below
+; into -9876540 with no error and no warning. These pin the bypass, so a later
+; "make it idiomatic" adjustResult call fails here instead of on a calculator.
+; The root is (9876543 + sqrt(9876543^2 + 4))/2 to 34 digits -> x^2-9876543x-1.
+;-----------------------------------------------------------------------------
+
+Func: fnAlgdepCov
+In:  SD=6 FARG=0 RX=Real:"9876543.000000101250002151561507749"
+Out: EC=0 SD=6 RX=ReMa:"M1,3[1,-9876543,-1]" RY=Real:"10"
+
+Func: fnAlgdepCov
+In:  SD=6 FARG=2 RX=ReMa:"M2,1[1,1234567]"
+Out: EC=0 SD=6 RX=ReMa:"M2,1[1234567,-1]"
+
+; back to unrounded, and the baseline identification still stands
+Func: fnAlgdepCov
+In:  SD=0 FARG=0 RX=Real:"1.618033988749894848204586834365638"
+Out: EC=0 SD=0 RX=ReMa:"M1,3[1,-1,-1]"
