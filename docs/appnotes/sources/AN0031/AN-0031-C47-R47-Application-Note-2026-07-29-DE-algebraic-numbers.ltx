@@ -13,7 +13,7 @@
 
 \notenumber{031}
 \noteshorttitle{Algebraic Numbers}
-\notedate{2026-07-29}
+\notedate{2026-08-02}
 \notetitle{Algebraic Number Identification}
 
 \begin{document}
@@ -61,6 +61,9 @@
     \revision{0.3}{2026-07-30}{Reworked per review: the coefficient vector is a row, highest degree
         first; \texttt{ALGDEPS} is gone, \texttt{SLVQ}/\texttt{SLVC} consume the vector directly;
         the names are explained.}
+    \revision{0.4}{2026-08-02}{The polynomial line captured from the simulator and both TODO markers
+        resolved; the timing figure worded as the simulator estimate it is.  \texttt{SLVP} has
+        landed, so the \texttt{POLY} menu carries all three solvers.}
 \end{revisions}
 
 \section{What is Being Computed}
@@ -148,8 +151,8 @@
 \label{where}
 
     Both live on the \texttt{POLY} menu, the home proposed for the whole polynomial family: the
-    solvers \texttt{SLVQ} and \texttt{SLVC} are there now, and \texttt{SLVP} and the vector
-    conversions join them as their merge requests land.  \texttt{POLY} hangs off the \texttt{ADV}
+    solvers \texttt{SLVQ}, \texttt{SLVC} and \texttt{SLVP} are there now, and the vector
+    conversions join them as their merge request lands.  \texttt{POLY} hangs off the \texttt{ADV}
     menu, and the identification pair sits on its f row, which is where the results are most often
     taken next anyway:
 
