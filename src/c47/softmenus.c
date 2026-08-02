@@ -730,8 +730,9 @@ TO_QSPI const int16_t menu_ADV[]         = { ITM_SIGMAn,                    ITM_
                                              ITM_iSIGMAn,                   ITM_iPIn,                      ITM_FDQX,                     ITM_PGMPLT,                   ITM_PGMINT,                   ITM_PGMSLV,
                                              ITM_SIGMAnINF,                 ADV_SLVQ,                      ADV_SLVC,                     ADV_SLVP,                    -MNU_POLY,                     ITM_NULL                 };
 
-TO_QSPI const int16_t menu_POLY[]        = { ADV_SLVQ,                      ADV_SLVC,                     ADV_SLVP,                     ITM_STKtoV4,                  ITM_V4toSTK,                  ITM_VtoEQ,
-                                             ITM_NULL,                      ITM_NULL,                     ITM_NULL,                     ITM_stkexV4,                  ITM_NULL,                     ITM_NULL                  };
+TO_QSPI const int16_t menu_POLY[]        = { ADV_SLVQ,                      ADV_SLVC,                     ADV_SLVP,                     ITM_VtoEQ,                    ITM_stkexV3,                  ITM_stkexV4,
+                                             ITM_NULL,                      ITM_NULL,                     ITM_NULL,                     ITM_NULL,                     ITM_NULL,                     ITM_NULL,
+                                             ITM_STKtoV3,                   ITM_V3toSTK,                  ITM_STKtoV4,                  ITM_V4toSTK,                  ITM_NULL,                     ITM_NULL                  };
 
 TO_QSPI const int16_t menu_1stDeriv[]    = { ITM_NULL,                      ITM_NULL,                     ITM_NULL,                     ITM_NULL,                    -MNU_GRAPHS,                   ITM_FPHERE                };
 //note: the items in here are dynamically assigned, including the static ones
