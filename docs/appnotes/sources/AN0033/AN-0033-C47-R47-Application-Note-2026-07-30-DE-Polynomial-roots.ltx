@@ -53,6 +53,8 @@
     \revision{0.1}{2026-07-30}{First draft, written alongside the implementation.}
     \revision{0.2}{2026-07-30}{\cmd{SLVQ}/\cmd{SLVC} gained the coefficient-vector form (!1678); the
         family description follows.}
+    \revision{0.3}{2026-08-02}{The solver family moved into the new \menu{POLY} menu (!1683); every
+        keying line and capture follows.}
 \end{revisions}
 
 % ===================================================================================================
@@ -93,13 +95,13 @@
     at the last element.  The tiny \reg{S} over \reg{L} at the top right is the simulator's stack-lift
     indicator; real hardware carries the battery gauge there.}
 
-    Close the editor and run the solver.  \cmd{SLVP} sits beside its family on the g row of the
-    \menu{ADV} menu:
+    Close the editor and run the solver.  \cmd{SLVP} sits beside its family in the \menu{POLY} menu,
+    reached from the g row of \menu{ADV}:
 
-    \seq{\key{EXIT}\quad\fkey{ADV}\quad\gmkey{SLVP}}{X:\ \ [\,2.\ \ 1.\,]}
+    \seq{\key{EXIT}\quad\fkey{ADV}\quad\gmkey{POLY}\quad\mkey{SLVP}}{X:\ \ [\,2.\ \ 1.\,]}
 
-    \shotpair{02-adv}{03-roots}{Left, the \menu{ADV} menu with the coefficient vector in \reg{X}: the
-    solver family \cmd{SLVQ}, \cmd{SLVC}, \cmd{SLVP} sits on the g row.  Right, the answer: both roots of
+    \shotpair{02-poly}{03-roots}{Left, the \menu{POLY} menu with the coefficient vector in \reg{X}: the
+    solver family \cmd{SLVQ}, \cmd{SLVC}, \cmd{SLVP} fills the front row.  Right, the answer: both roots of
     $x^2-3x+2$, largest magnitude first.}
 
     That is the whole of it.  The result replaces \reg{X}, the coefficient vector goes to \reg{L} as
@@ -128,7 +130,7 @@
 
     The polynomial $(x-1)(x-2)(x-3)(x-4)(x-5) = x^5-15x^4+85x^3-225x^2+274x-120$:
 
-    \seq{[\,1,\ -15,\ 85,\ -225,\ 274,\ -120\,]\quad\fkey{ADV}\quad\gmkey{SLVP}}{X:\ \ [\,5.\ 4.\ 3.\ 2.\ 1.\,]}
+    \seq{[\,1,\ -15,\ 85,\ -225,\ 274,\ -120\,]\quad\fkey{ADV}\quad\gmkey{POLY}\quad\mkey{SLVP}}{X:\ \ [\,5.\ 4.\ 3.\ 2.\ 1.\,]}
 
     All five roots to 34 digits.  The test suite asserts this case, and it is deliberately the same
     polynomial the \cmd{EIGVAL} tests have solved as a hand-built companion matrix since the eigensolver
@@ -138,7 +140,7 @@
 
     $x^2 - 2x + 5$ has no real roots.  \cmd{SLVP} does not need to be told:
 
-    \seq{[\,1,\ -2,\ 5\,]\quad\fkey{ADV}\quad\gmkey{SLVP}}{X:\ \ [\,1.+i2.\ \ 1.-i2.\,]}
+    \seq{[\,1,\ -2,\ 5\,]\quad\fkey{ADV}\quad\gmkey{POLY}\quad\mkey{SLVP}}{X:\ \ [\,1.+i2.\ \ 1.-i2.\,]}
 
     \shot{04-cpx}{The conjugate pair $1\pm2i$.  The result vector is complex, and \cmd{CPXRES} has been
     set on the way out, so later real operations that stray into the complex plane will follow.}
@@ -147,7 +149,7 @@
 
     Ask for the five fifth roots of 32 by solving $x^5 - 32 = 0$:
 
-    \seq{[\,1,\ 0,\ 0,\ 0,\ 0,\ -32\,]\quad\fkey{ADV}\quad\gmkey{SLVP}}{X:\ \ [\,2.\ \ 0.618\ldots+i1.902\ldots\ \ \ldots\,]}
+    \seq{[\,1,\ 0,\ 0,\ 0,\ 0,\ -32\,]\quad\fkey{ADV}\quad\gmkey{POLY}\quad\mkey{SLVP}}{X:\ \ [\,2.\ \ 0.618\ldots+i1.902\ldots\ \ \ldots\,]}
 
     All five sit on the circle of radius 2, in angle order starting from the real root.  The suite asserts
     every one to 34 digits against the closed forms $2\cos(2\pi k/5) + 2i\sin(2\pi k/5)$, whose real parts
@@ -158,7 +160,7 @@
 
     Coefficients may be complex.  $x^2 - 3ix - 2$ factors as $(x-i)(x-2i)$:
 
-    \seq{[\,1,\ -3i,\ -2\,]\quad\fkey{ADV}\quad\gmkey{SLVP}}{X:\ \ [\,0.+i2.\ \ 0.+i1.\,]}
+    \seq{[\,1,\ -3i,\ -2\,]\quad\fkey{ADV}\quad\gmkey{POLY}\quad\mkey{SLVP}}{X:\ \ [\,0.+i2.\ \ 0.+i1.\,]}
 
     Complex elements are typed in the editor the same way they are typed into the stack, with
     \key{$i$} between the parts.  The suite also asserts $x^4+ix^3-2$, a quartic with complex
@@ -171,7 +173,7 @@
 
     $x^4-3x^3+2x^2$ is $x^2(x-1)(x-2)$:
 
-    \seq{[\,1,\ -3,\ 2,\ 0,\ 0\,]\quad\fkey{ADV}\quad\gmkey{SLVP}}{X:\ \ [\,2.\ 1.\ 0.\ 0.\,]}
+    \seq{[\,1,\ -3,\ 2,\ 0,\ 0\,]\quad\fkey{ADV}\quad\gmkey{POLY}\quad\mkey{SLVP}}{X:\ \ [\,2.\ 1.\ 0.\ 0.\,]}
 
     The two zero roots are exact and cost nothing: the solver runs on the deflated quadratic only.
 
@@ -184,7 +186,7 @@
     \[ 60v^4 + 50v^3 + 40v^2 + 30v - 100 = 0 , \]
     which is a coefficient vector, latest cash flow first:
 
-    \seq{[\,60,\ 50,\ 40,\ 30,\ -100\,]\quad\fkey{ADV}\quad\gmkey{SLVP}}{X:\ \ [\,\ldots\ \ 0.8007\ldots\ \ \ldots\,]}
+    \seq{[\,60,\ 50,\ 40,\ 30,\ -100\,]\quad\fkey{ADV}\quad\gmkey{POLY}\quad\mkey{SLVP}}{X:\ \ [\,\ldots\ \ 0.8007\ldots\ \ \ldots\,]}
 
     The one positive real root is $v = 0.80071529\ldots$; the other three roots are the complex artefacts
     every cash-flow polynomial carries, and they are ignored.  Then $r = 1/v - 1 = 0.248883\ldots$, an
@@ -331,7 +333,7 @@
     Open a new program with \key{XEQ}\,\key{.}\,\key{.} and switch to program-entry mode with
     \fkey{PRGM}.  Start the label with \gkey{LBL}, then \fkey{$\alpha$}, type
     \key{P}\,\key{S}\,\key{L}\,\key{V}, and \key{ENTER}.  \cmd{SLVP} itself goes in from the catalog or
-    from \fkey{ADV} exactly as it is run interactively.  Leave program-entry mode with \fkey{PRGM}.  With
+    from the \menu{POLY} menu exactly as it is run interactively.  Leave program-entry mode with \fkey{PRGM}.  With
     the coefficient vector in \reg{X}, \key{XEQ} \cmd{PSLV} returns the roots, and a wrong input mid-program
     halts with the same errors as Table \ref{tab:errors}.
 
