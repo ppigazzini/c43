@@ -156,7 +156,17 @@
   #endif
 
 
-//    Info 2026-07-22 00.109.03.04
+//    Info 2026-08-03 00.109.04.00b
+//                                                                  Flash Free
+//    📦 Building dist_dmcp...package 4 flash    690312    720896     30584
+//    📦 Building dist_dmcp5...         flash   1080000   1441792    361792
+//    📦 Building dist_dmcp5r47...      flash   1081688   1441792    360104
+//    📦 Building dist_dmcpr47...       flash    690624    720896     30272
+//    📦 Building dist_dmcp...package 1 flash    719168    720896      1728
+//    📦 Building dist_dmcp...package 2 flash    718432    720896      2464
+//    📦 Building dist_dmcp...package 3 flash    716920    720896      3976
+
+//    Info 2026-08-03 00.109.04.00b
 //
 //       Pkg │ DIST    │ X.FN     │ FIN  │ EIGEN │ ELEC │ IR
 //      ─────┼─────────┼──────────┼──────┼───────┼──────┼────
@@ -181,7 +191,7 @@
 //             ❌       none of the above
 //      IR     ✅       IR printing
 //             ❌       no IR printing
-//      All C47 / DM42 packages (common to 1–4): no 2D/3D VECTOR conversions (matrix functions stay), no number editing, no 1000-digit XFN math.
+//      All C47 / DM42 packages (common to 1–4): no 2D/3D VECTOR conversions (matrix functions stay), no number editing, no 1000-digit XFN math, no POLY functions.
 
 
   #if defined(DMCP_PACKAGE1)             // PACKAGE 1 (free 1016) // ALL DIST, Stripped ELLIPSE X.FN menu; NO EIGEN; ELEC; FAST FIN; NO IR PRINTING
