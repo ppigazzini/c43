@@ -1087,15 +1087,17 @@ Out: EC=8 FL_CPXRES=0 FL_ASLIFT=0 RX=ReMa:"M4,4[0,1,0,0,0,0,1,0,0,0,0,1,1,0,0,0]
 
 
 
-TIMER: TEST ERROR CASE companion of (x^2+1)^2: the double pair +/- i leaves a 4-row block that does not split, no root found
+TIMER: companion of (x^2+1)^2: the double pair +/- i, defective
 In: RT=LonI:"0" RZ=LonI:"0" RY=LonI:"0" FL_ASLIFT=0 FL_CPXRES=1 IM=2COMPL RX=ReMa:"M4,4[0,1,0,0,0,0,1,0,0,0,0,1,-1,0,-2,0]"
-Out: EC=20 FL_CPXRES=1 FL_ASLIFT=0 RX=ReMa:"M4,4[0,1,0,0,0,0,1,0,0,0,0,1,-1,0,-2,0]"
-; Eigenvalues +/- i twice: the 4-row block is not solved, so No root found is displayed. Replace with the eigenvalues once such a block is solved.
+Out: EC=0 FL_CPXRES=1 FL_ASLIFT=1 RL=ReMa:"M4,4[0,1,0,0,0,0,1,0,0,0,0,1,-1,0,-2,0]" RX=CxMa:"M1,4[0i1,0i-1,0i-1,0i1]"
+; Each eigenvalue is double and the matrix is defective, so a value is determined to about half the 75 working digits:
+; the real parts come back at 4E-39, which is 38 correct digits against the exact 0 asserted here.
 
-TIMER: TEST ERROR CASE companion of (x^2+1)^2 with i added on the diagonal: the blocks stay coupled, no root found
+TIMER: companion of (x^2+1)^2 with i added on the diagonal, eigenvalues 2i and 0 each twice
 In: RT=LonI:"0" RZ=LonI:"0" RY=LonI:"0" FL_ASLIFT=0 FL_CPXRES=1 IM=2COMPL RX=CxMa:"M4,4[0i1,1i0,0i0,0i0,0i0,0i1,1i0,0i0,0i0,0i0,0i1,1i0,-1i0,0i0,-2i0,0i1]"
-Out: EC=20 FL_CPXRES=1 RX=CxMa:"M4,4[0i1,1i0,0i0,0i0,0i0,0i1,1i0,0i0,0i0,0i0,0i1,1i0,-1i0,0i0,-2i0,0i1]"
-; Eigenvalues 2i twice and 0 twice: an element below a block is not negligible, so No root found is displayed. Replace with the eigenvalues once such a matrix is solved.
+Out: EC=0 FL_CPXRES=1 FL_ASLIFT=1 RL=CxMa:"M4,4[0i1,1i0,0i0,0i0,0i0,0i1,1i0,0i0,0i0,0i0,0i1,1i0,-1i0,0i0,-2i0,0i1]" RX=CxMa:"M1,4[0i2,0i2,0i0,0i0]"
+; A + iI shifts the spectrum of the case above by i, so both eigenvalues stay double and defective. The pair at 0 comes
+; back at 3E-38 and the pair at 2i with real parts at 2E-40, 37 and 39 correct digits against the exact values asserted here.
 
 TIMER: 4x4 Jordan block with eigenvalue 0: zero diagonal, so the relative block threshold is 0
 In: RT=LonI:"0" RZ=LonI:"0" RY=LonI:"0" FL_ASLIFT=0 FL_CPXRES=1 IM=2COMPL RX=ReMa:"M4,4[0,1,0,0,0,0,1,0,0,0,0,1,0,0,0,0]"

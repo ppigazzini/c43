@@ -6052,83 +6052,6 @@ static void calculateQrShiftOld(const real_t *mat, uint16_t size, real_t *re, re
 */
 
 
-static void calculateQrShift(const real_t *mat, uint16_t size, real_t *re, real_t *im, bool_t is_real_symmetric, realContext_t *realContext) {
-  if(size < 2) {
-    realSetZero(re);
-    realSetZero(im);
-    return;
-  }
-
-  // Get bottom-right 2x2 block elements
-  const real_t *a_nn_re = mat + ((size - 1) * size + (size - 1)) * 2;
-  const real_t *a_nn_im = a_nn_re + 1;
-  const real_t *a_mm_re = mat + ((size - 2) * size + (size - 2)) * 2;
-  const real_t *a_mm_im = a_mm_re + 1;
-  const real_t *a_mn_re = mat + ((size - 1) * size + (size - 2)) * 2;
-  const real_t *a_mn_im = a_mn_re + 1;
-
-  // Compute delta = (a_mm - a_nn) / 2
-  real_t delta_re, delta_im;
-  realSubtract(a_mm_re, a_nn_re, &delta_re, realContext);
-  realSubtract(a_mm_im, a_nn_im, &delta_im, realContext);
-  realMultiply(&delta_re, const_1on2, &delta_re, realContext);
-  realMultiply(&delta_im, const_1on2, &delta_im, realContext);
-
-  // Compute b² = |a_mn|² (magnitude squared of subdiagonal element)
-  real_t b_sq, temp;
-  realMultiply(a_mn_re, a_mn_re, &b_sq, realContext);
-  realMultiply(a_mn_im, a_mn_im, &temp, realContext);
-  realAdd(&b_sq, &temp, &b_sq, realContext);
-
-  // Compute |delta|² = delta_re² + delta_im²
-  real_t delta_sq;
-  realMultiply(&delta_re, &delta_re, &delta_sq, realContext);
-  realMultiply(&delta_im, &delta_im, &temp, realContext);
-  realAdd(&delta_sq, &temp, &delta_sq, realContext);
-
-  // Compute sqrt(delta² + b²)
-  real_t sum, sqrt_term;
-  realAdd(&delta_sq, &b_sq, &sum, realContext);
-  realSquareRoot(&sum, &sqrt_term, realContext);
-
-  // Choose sign to maximize denominator
-  // Use stable sign function: if |delta_re| is tiny, treat as positive
-  real_t sign_term, abs_delta_re;
-  realCopy(&sqrt_term, &sign_term);
-  realCopyAbs(&delta_re, &abs_delta_re);
-
-  // Only flip sign if delta_re is clearly negative (not just tiny noise)
-  real_t threshold;
-  realMultiply(&sqrt_term, const_1e_6, &threshold, realContext); // threshold = sqrt_term * 1e-6
-
-  if(realIsNegative(&delta_re) && realCompareGreaterThan(&abs_delta_re, &threshold)) {
-    realChangeSign(&sign_term);
-  }
-
-  // denom = |delta| + sqrt(delta² + b²)
-  real_t denom;
-  realSquareRoot(&delta_sq, &temp, realContext);  // |delta|
-  realAdd(&temp, &sign_term, &denom, realContext);
-
-  // shift = a_nn - b² / denom
-  if(!realIsZero(&denom) && !realIsZero(&b_sq)) {
-    real_t ratio;
-    realDivide(&b_sq, &denom, &ratio, realContext);
-    realSubtract(a_nn_re, &ratio, re, realContext);
-    realCopy(a_nn_im, im);  // Keep imaginary part
-  }
-  else {
-    // Fallback: use a_nn as shift
-    realCopy(a_nn_re, re);
-    realCopy(a_nn_im, im);
-  }
-
-  // Safety check: disable shift if it's invalid
-  if(realIsSpecial(re) || realIsSpecial(im)) {
-    realSetZero(re);
-    realSetZero(im);
-  }
-}
 
 
 
@@ -6402,9 +6325,6 @@ static bool_t checkMatrixProperties(const real_t *a, uint16_t size, bool_t check
 }
 
 
-static bool_t isSymmetricTridiagonal(const real_t *a, uint16_t size, realContext_t *realContext) {
-  return checkMatrixProperties(a, size, true, realContext);
-}
 
 static bool_t isRealSymmetric(const real_t *a, uint16_t size, realContext_t *realContext) {
   return checkMatrixProperties(a, size, false, realContext);
@@ -6536,21 +6456,549 @@ static void solveEigenBlock(real_t *a, real_t *eig, uint16_t size, int first_unc
 
 
 
-#if !defined(OPTION_SLVP_POLY)                                                                     // SLVP feeds its companion matrix through here; without it the engine stays file-local
-static
-#endif // !OPTION_SLVP_POLY
-void calculateEigenvalues(real_t *a, real_t *q, real_t *r, real_t *eig, real_t *previousDiagonal, uint16_t size, bool_t shifted, bool_t reducedSignificantDigits, realContext_t *realContext) {
-  real_t SumTolerance, changeDiagonalSum, previousChangeDiagonalSum;
+/* Eigenvalues of a general complex matrix of size > 3, by the scheme LAPACK's dlahqr uses: reduce to upper Hessenberg once, then run shifted QR on that form with Givens
+   rotations. A sweep costs O(n^2) and neither Q nor R is formed. The shift is a single complex one, so a complex eigenvalue deflates as a 1x1 and no real 2x2 block
+   machinery is needed. */
+
+#define CX(m, n, i, j) ((m) + ((size_t)(i) * (n) + (j)) * 2)
+
+static void cxCopy(const real_t *src, real_t *dst) {
+  realCopy(src,     dst    );
+  realCopy(src + 1, dst + 1);
+}
+
+static void cxSetZero(real_t *z) {
+  realSetZero(z    );
+  realSetZero(z + 1);
+}
+
+static void cxAdd(const real_t *x, const real_t *y, real_t *z, realContext_t *ctx) {
+  realAdd(x,     y,     z,     ctx);
+  realAdd(x + 1, y + 1, z + 1, ctx);
+}
+
+static void cxSub(const real_t *x, const real_t *y, real_t *z, realContext_t *ctx) {
+  realSubtract(x,     y,     z,     ctx);
+  realSubtract(x + 1, y + 1, z + 1, ctx);
+}
+
+static void cxMul(const real_t *x, const real_t *y, real_t *z, realContext_t *ctx) {
+  real_t zr, zi;
+  mulComplexComplex(x, x + 1, y, y + 1, &zr, &zi, ctx);
+  realCopy(&zr, z);
+  realCopy(&zi, z + 1);
+}
+
+
+static void cxConj(const real_t *x, real_t *z) {
+  realCopy(x,     z    );
+  realCopy(x + 1, z + 1);
+  if(!realIsZero(z + 1)) {
+    realChangeSign(z + 1);
+  }
+}
+
+static void cxAbs(const real_t *x, real_t *r, realContext_t *ctx) {
+  complexMagnitude(x, x + 1, r, ctx);
+}
+
+static bool_t cxIsZero(const real_t *x) {
+  return realIsZero(x) && realIsZero(x + 1);
+}
+
+/* principal square root through polar form */
+static void cxSqrt(const real_t *x, real_t *z, realContext_t *ctx) {
+  real_t m, t;
+
+  if(cxIsZero(x)) {
+    cxSetZero(z);
+    return;
+  }
+  blockMonitoring = true;
+  realRectangularToPolar(x, x + 1, &m, &t, ctx);
+  blockMonitoring = false;
+  realSquareRoot(&m, &m, ctx);
+  realMultiply(&t, const_1on2, &t, ctx);
+  blockMonitoring = true;
+  realPolarToRectangular(&m, &t, z, z + 1, ctx);
+  blockMonitoring = false;
+}
+
+/* ------------------------------------------------------------------------ *
+ * Reduction to upper Hessenberg by complex Householder similarity.
+ * In place on a (n x n complex). Scratch: v and w, n complex each.
+ * ------------------------------------------------------------------------ */
+static void hessenbergReduce(real_t *a, uint16_t n, real_t *v, real_t *w, realContext_t *ctx) {
+  uint16_t k, i, j;
+  real_t nrm, alpha, tmp, two;
+
+  realAdd(const_1, const_1, &two, ctx);
+
+  for(k = 0; k + 2 < n; k++) {
+    /* x = a[k+1..n-1][k]; nothing to do when it is already a single element */
+    realSetZero(&nrm);
+    for(i = k + 1; i < n; i++) {
+      cxAbs(CX(a, n, i, k), &tmp, ctx);
+      realFMA(&tmp, &tmp, &nrm, &nrm, ctx);
+    }
+    realSquareRoot(&nrm, &nrm, ctx);
+    if(realIsZero(&nrm)) {
+      continue;
+    }
+
+    /* is the column already reduced? */
+    {
+      bool_t reduced = true;
+      for(i = k + 2; reduced && i < n; i++) {
+        reduced = cxIsZero(CX(a, n, i, k));
+      }
+      if(reduced) {
+        continue;
+      }
+    }
+
+    /* v = x + e^{i arg(x0)} * ||x|| * e1, then normalise */
+    for(i = k + 1; i < n; i++) {
+      cxCopy(CX(a, n, i, k), v + (size_t)i * 2);
+    }
+    cxAbs(v + (size_t)(k + 1) * 2, &alpha, ctx);
+    if(realIsZero(&alpha)) {
+      realAdd(v + (size_t)(k + 1) * 2, &nrm, v + (size_t)(k + 1) * 2, ctx);
+    }
+    else {
+      real_t phase[2];
+      realDivide(&nrm, &alpha, &tmp, ctx);                       /* ||x|| / |x0| */
+      realMultiply(v + (size_t)(k + 1) * 2,     &tmp, phase,     ctx);
+      realMultiply(v + (size_t)(k + 1) * 2 + 1, &tmp, phase + 1, ctx);
+      cxAdd(v + (size_t)(k + 1) * 2, phase, v + (size_t)(k + 1) * 2, ctx);
+    }
+
+    realSetZero(&nrm);
+    for(i = k + 1; i < n; i++) {
+      cxAbs(v + (size_t)i * 2, &tmp, ctx);
+      realFMA(&tmp, &tmp, &nrm, &nrm, ctx);
+    }
+    realSquareRoot(&nrm, &nrm, ctx);
+    if(realIsZero(&nrm)) {
+      continue;
+    }
+    for(i = k + 1; i < n; i++) {
+      realDivide(v + (size_t)i * 2,     &nrm, v + (size_t)i * 2,     ctx);
+      realDivide(v + (size_t)i * 2 + 1, &nrm, v + (size_t)i * 2 + 1, ctx);
+    }
+
+    /* A[k+1:, :] -= 2 v (v^H A[k+1:, :]) */
+    for(j = 0; j < n; j++) {
+      real_t acc[2], cv[2], prod[2];
+      cxSetZero(acc);
+      for(i = k + 1; i < n; i++) {
+        cxConj(v + (size_t)i * 2, cv);
+        cxMul(cv, CX(a, n, i, j), prod, ctx);
+        cxAdd(acc, prod, acc, ctx);
+      }
+      realMultiply(acc,     &two, acc,     ctx);
+      realMultiply(acc + 1, &two, acc + 1, ctx);
+      cxCopy(acc, w + (size_t)j * 2);
+    }
+    for(i = k + 1; i < n; i++) {
+      for(j = 0; j < n; j++) {
+        real_t prod[2];
+        cxMul(v + (size_t)i * 2, w + (size_t)j * 2, prod, ctx);
+        cxSub(CX(a, n, i, j), prod, CX(a, n, i, j), ctx);
+      }
+    }
+
+    /* A[:, k+1:] -= 2 (A[:, k+1:] v) v^H */
+    for(i = 0; i < n; i++) {
+      real_t acc[2], prod[2];
+      cxSetZero(acc);
+      for(j = k + 1; j < n; j++) {
+        cxMul(CX(a, n, i, j), v + (size_t)j * 2, prod, ctx);
+        cxAdd(acc, prod, acc, ctx);
+      }
+      realMultiply(acc,     &two, acc,     ctx);
+      realMultiply(acc + 1, &two, acc + 1, ctx);
+      cxCopy(acc, w + (size_t)i * 2);
+    }
+    for(i = 0; i < n; i++) {
+      for(j = k + 1; j < n; j++) {
+        real_t cv[2], prod[2];
+        cxConj(v + (size_t)j * 2, cv);
+        cxMul(w + (size_t)i * 2, cv, prod, ctx);
+        cxSub(CX(a, n, i, j), prod, CX(a, n, i, j), ctx);
+      }
+    }
+
+    /* the annihilated entries are structurally zero: set them so exactly */
+    for(i = k + 2; i < n; i++) {
+      cxSetZero(CX(a, n, i, k));
+    }
+  }
+}
+
+/* ------------------------------------------------------------------------ *
+ * Complex Givens rotation: c real, s complex, with
+ *   [ c        s ] [ f ]   [ r ]
+ *   [ -conj(s) c ] [ g ] = [ 0 ]
+ * ------------------------------------------------------------------------ */
+static void cxGivens(const real_t *f, const real_t *g, real_t *c, real_t *s, real_t *r, realContext_t *ctx) {
+  real_t af, ag, t;
+
+  cxAbs(f, &af, ctx);
+  cxAbs(g, &ag, ctx);
+
+  if(realIsZero(&ag)) {
+    realSetOne(c);
+    cxSetZero(s);
+    cxCopy(f, r);
+    return;
+  }
+  if(realIsZero(&af)) {
+    realSetZero(c);
+    cxSetZero(s);
+    realSetOne(s);                       /* s = 1 */
+    cxCopy(g, r);
+    return;
+  }
+
+  realMultiply(&af, &af, &t, ctx);
+  realFMA(&ag, &ag, &t, &t, ctx);
+  realSquareRoot(&t, &t, ctx);           /* t = sqrt(|f|^2 + |g|^2) */
+
+  realDivide(&af, &t, c, ctx);           /* c = |f| / t */
+
+  {
+    real_t phase[2], cg[2];
+    realDivide(f,     &af, phase,     ctx);   /* phase = f / |f| */
+    realDivide(f + 1, &af, phase + 1, ctx);
+    cxConj(g, cg);
+    cxMul(phase, cg, s, ctx);
+    realDivide(s,     &t, s,     ctx);        /* s = phase * conj(g) / t */
+    realDivide(s + 1, &t, s + 1, ctx);
+    realMultiply(phase,     &t, r,     ctx);  /* r = phase * t */
+    realMultiply(phase + 1, &t, r + 1, ctx);
+  }
+}
+
+/* ------------------------------------------------------------------------ *
+ * One explicit shifted QR sweep on the active Hessenberg window [lo..hi].
+ * Rotations are kept in cs (n reals) and sn (n complex).
+ * ------------------------------------------------------------------------ */
+static void hessenbergQrSweep(real_t *a, uint16_t n, uint16_t lo, uint16_t hi,
+                              const real_t *shift, real_t *cs, real_t *sn, realContext_t *ctx) {
+  uint16_t k, i, j;
+
+  for(i = lo; i <= hi; i++) {
+    cxSub(CX(a, n, i, i), shift, CX(a, n, i, i), ctx);
+  }
+
+  /* QR: annihilate the subdiagonal left to right */
+  for(k = lo; k < hi; k++) {
+    real_t c, s[2], r[2];
+
+    cxGivens(CX(a, n, k, k), CX(a, n, k + 1, k), &c, s, r, ctx);
+    realCopy(&c, cs + k);
+    cxCopy(s, sn + (size_t)k * 2);
+
+    cxCopy(r, CX(a, n, k, k));
+    cxSetZero(CX(a, n, k + 1, k));
+
+    for(j = k + 1; j <= hi; j++) {
+      real_t t1[2], t2[2], u[2], w[2], cs2[2];
+
+      cxCopy(CX(a, n, k,     j), u);
+      cxCopy(CX(a, n, k + 1, j), w);
+
+      realMultiply(u,     &c, t1,     ctx);
+      realMultiply(u + 1, &c, t1 + 1, ctx);
+      cxMul(s, w, t2, ctx);
+      cxAdd(t1, t2, CX(a, n, k, j), ctx);              /* c*u + s*w */
+
+      cxConj(s, cs2);
+      cxMul(cs2, u, t1, ctx);
+      realMultiply(w,     &c, t2,     ctx);
+      realMultiply(w + 1, &c, t2 + 1, ctx);
+      cxSub(t2, t1, CX(a, n, k + 1, j), ctx);          /* c*w - conj(s)*u */
+    }
+  }
+
+  /* RQ: apply the rotations from the right */
+  for(k = lo; k < hi; k++) {
+    real_t c = *(cs + k);
+    real_t s[2], cs2[2];
+    uint16_t last;
+
+    cxCopy(sn + (size_t)k * 2, s);
+    cxConj(s, cs2);
+    last = (k + 2 <= hi) ? (uint16_t)(k + 2) : hi;
+
+    for(i = lo; i <= last; i++) {
+      real_t t1[2], t2[2], u[2], w[2];
+
+      cxCopy(CX(a, n, i, k    ), u);
+      cxCopy(CX(a, n, i, k + 1), w);
+
+      realMultiply(u,     &c, t1,     ctx);
+      realMultiply(u + 1, &c, t1 + 1, ctx);
+      cxMul(cs2, w, t2, ctx);
+      cxAdd(t1, t2, CX(a, n, i, k), ctx);              /* c*u + conj(s)*w */
+
+      cxMul(s, u, t1, ctx);
+      realMultiply(w,     &c, t2,     ctx);
+      realMultiply(w + 1, &c, t2 + 1, ctx);
+      cxSub(t2, t1, CX(a, n, i, k + 1), ctx);          /* c*w - s*u */
+    }
+  }
+
+  for(i = lo; i <= hi; i++) {
+    cxAdd(CX(a, n, i, i), shift, CX(a, n, i, i), ctx);
+  }
+}
+
+/* Wilkinson shift from the trailing 2x2 of the active window. */
+static void wilkinsonShift(const real_t *a, uint16_t n, uint16_t hi, real_t *shift, realContext_t *ctx) {
+  const real_t *p = CX(a, n, hi - 1, hi - 1);
+  const real_t *q = CX(a, n, hi - 1, hi    );
+  const real_t *rr= CX(a, n, hi,     hi - 1);
+  const real_t *s = CX(a, n, hi,     hi    );
+  real_t tr[2], det[2], disc[2], t1[2], t2[2], l1[2], l2[2], d1, d2;
+
+  cxAdd(p, s, tr, ctx);
+  cxMul(p, s, t1, ctx);
+  cxMul(q, rr, t2, ctx);
+  cxSub(t1, t2, det, ctx);
+
+  cxMul(tr, tr, disc, ctx);
+  realMultiply(det,     const_4, t1,     ctx);
+  realMultiply(det + 1, const_4, t1 + 1, ctx);
+  cxSub(disc, t1, disc, ctx);
+  cxSqrt(disc, disc, ctx);
+
+  cxAdd(tr, disc, l1, ctx);
+  realMultiply(l1,     const_1on2, l1,     ctx);
+  realMultiply(l1 + 1, const_1on2, l1 + 1, ctx);
+  cxSub(tr, disc, l2, ctx);
+  realMultiply(l2,     const_1on2, l2,     ctx);
+  realMultiply(l2 + 1, const_1on2, l2 + 1, ctx);
+
+  cxSub(l1, s, t1, ctx);
+  cxAbs(t1, &d1, ctx);
+  cxSub(l2, s, t2, ctx);
+  cxAbs(t2, &d2, ctx);
+
+  cxCopy(realCompareLessThan(&d1, &d2) ? l1 : l2, shift);
+}
+
+/* ------------------------------------------------------------------------ *
+ * Eigenvalues of a general complex matrix, n > 3.
+ * a is destroyed. On success the eigenvalues are written to the diagonal of
+ * eig, which is zeroed first. Scratch comes from the caller's q and r.
+ * Returns false when the iteration does not converge, so the caller can fall
+ * back to the legacy path.
+ * ------------------------------------------------------------------------ */
+static bool_t eigenHessenbergQr(real_t *a, real_t *eig, real_t *scratch1, real_t *scratch2,
+                                uint16_t n, realContext_t *ctx) {
+  bool_t inputWasReal = true;
+  real_t scale;
+  real_t *v  = scratch1;                 /* n complex */
+  real_t *w  = scratch1 + (size_t)n * 2; /* n complex */
+  real_t *cs = scratch2;                 /* n real    */
+  real_t *sn = scratch2 + n;             /* n complex */
+  real_t eps, shift[2], tmp, t1, t2, w1, w2;
+  uint16_t hi, i, j;
+  uint32_t sweeps = 0, sinceDeflation = 0;
+  const uint32_t itmax = 30u * ((uint32_t)n > 10u ? (uint32_t)n : 10u);   // LAPACK dlaqr0: MAX(30, 2*KEXSH) * MAX(10, nh)
+
+  realAdd(const_1on2, const_1on4, &w1, ctx);                                // LAPACK WILK1 = 0.75 and WILK2 = -7/16, built once per call from the
+  realMultiply(const_1on4, const_1on4, &w2, ctx);                           // generated constants; both are exact in decimal arithmetic
+  realMultiply(&w2, const_7, &w2, ctx);
+  realChangeSign(&w2);
+  realSetOne(&eps);
+  eps.exponent -= (eigenTolerance > 3 ? eigenTolerance - 3 : eigenTolerance);
+
+  realSetZero(&scale);
+  for(i = 0; i < n; i++) {
+    for(j = 0; j < n; j++) {
+      if(!realIsZero(CX(a, n, i, j) + 1)) {
+        inputWasReal = false;
+      }
+      cxAbs(CX(a, n, i, j), &tmp, ctx);
+      if(realCompareGreaterThan(&tmp, &scale)) {
+        realCopy(&tmp, &scale);
+      }
+    }
+  }
+
+  hessenbergReduce(a, n, v, w, ctx);
+
+  hi = (uint16_t)(n - 1);
+  while(hi > 0) {
+    if(sweeps++ >= itmax) {
+      return false;                                                       // the caller reports it: no silent wrong answer
+    }
+
+    /* deflate every negligible subdiagonal in the active window */
+    for(i = hi; i >= 1; i--) {
+      cxAbs(CX(a, n, i, i - 1), &tmp, ctx);
+      cxAbs(CX(a, n, i - 1, i - 1), &t1, ctx);
+      cxAbs(CX(a, n, i, i), &t2, ctx);
+      realAdd(&t1, &t2, &t1, ctx);
+      realMultiply(&t1, &eps, &t1, ctx);
+      if(realIsZero(&tmp)) {
+        cxSetZero(CX(a, n, i, i - 1));
+      }
+      else if(realCompareLessThan(&tmp, &t1)) {
+        /* Ahues and Tisseur, the criterion dlahqr adopted: a subdiagonal small beside its own two
+           diagonal entries is not on its own grounds to deflate. Where the two differ by orders of
+           magnitude the naive test drops the coupling and reports the diagonal entry, so
+           [[1E3000,1],[1,1E-3000]] yields 1E-3000 in place of the 0 the entries express. Compare the
+           two off-diagonals against the separation instead. */
+        real_t ab, ba, aa, bb, ss, lhs, rhs, dif[2];
+
+        cxAbs(CX(a, n, i - 1, i), &ba, ctx);
+        realCopy(&tmp, &ab);
+        if(realCompareLessThan(&ab, &ba)) {
+          realCopy(&tmp, &t2);
+          realCopy(&ba, &ab);
+          realCopy(&t2, &ba);
+        }
+        cxSub(CX(a, n, i - 1, i - 1), CX(a, n, i, i), dif, ctx);
+        cxAbs(dif, &bb, ctx);
+        cxAbs(CX(a, n, i, i), &aa, ctx);
+        if(realCompareLessThan(&aa, &bb)) {
+          realCopy(&aa, &t2);
+          realCopy(&bb, &aa);
+          realCopy(&t2, &bb);
+        }
+        realAdd(&aa, &ab, &ss, ctx);
+        if(!realIsZero(&ss)) {
+          realDivide(&ab, &ss, &lhs, ctx);
+          realMultiply(&ba, &lhs, &lhs, ctx);
+          realDivide(&aa, &ss, &rhs, ctx);
+          realMultiply(&bb, &rhs, &rhs, ctx);
+          realMultiply(&rhs, &eps, &rhs, ctx);
+          if(realCompareLessThan(&lhs, &rhs) || realCompareEqual(&lhs, &rhs)) {
+            cxSetZero(CX(a, n, i, i - 1));
+          }
+        }
+        else {
+          cxSetZero(CX(a, n, i, i - 1));
+        }
+      }
+      if(i == 1) {
+        break;
+      }
+    }
+
+    if(cxIsZero(CX(a, n, hi, hi - 1))) {
+      hi--;                              /* a[hi][hi] is an eigenvalue */
+      sinceDeflation = 0;
+      continue;
+    }
+
+    /* A trailing 2x2 is solved from its own trace and determinant rather than iterated, as
+       dlahqr hands one to dlanv2. Iterating it converges to a rounding of the pair instead of
+       the pair: on [[1E3000,1],[1,1E-3000]] the quadratic gives the exact 0 that the entries
+       express, where a sweep leaves 1E-3000 behind. */
+    if(hi == 1 || cxIsZero(CX(a, n, hi - 1, hi - 2))) {
+      real_t tr[2], det[2], disc[2], t1[2], t2[2], l1[2], l2[2];
+      real_t *p = CX(a, n, hi - 1, hi - 1), *q = CX(a, n, hi - 1, hi);
+      real_t *r2 = CX(a, n, hi, hi - 1), *s2 = CX(a, n, hi, hi);
+
+      cxAdd(p, s2, tr, ctx);
+      cxMul(p, s2, t1, ctx);
+      cxMul(q, r2, t2, ctx);
+      cxSub(t1, t2, det, ctx);
+      cxMul(tr, tr, disc, ctx);
+      realMultiply(det,     const_4, t1,     ctx);
+      realMultiply(det + 1, const_4, t1 + 1, ctx);
+      cxSub(disc, t1, disc, ctx);
+      cxSqrt(disc, disc, ctx);
+      cxAdd(tr, disc, l1, ctx);
+      realMultiply(l1,     const_1on2, l1,     ctx);
+      realMultiply(l1 + 1, const_1on2, l1 + 1, ctx);
+      cxSub(tr, disc, l2, ctx);
+      realMultiply(l2,     const_1on2, l2,     ctx);
+      realMultiply(l2 + 1, const_1on2, l2 + 1, ctx);
+
+      cxCopy(l1, CX(a, n, hi - 1, hi - 1));
+      cxCopy(l2, CX(a, n, hi, hi));
+      cxSetZero(CX(a, n, hi, hi - 1));
+      hi = (hi >= 2) ? (uint16_t)(hi - 2) : 0;            // hi == 1 means the block is the leading one: stop rather than wrap
+      sinceDeflation = 0;
+      continue;
+    }
+
+    /* start of the active block: the first non-negligible subdiagonal above hi */
+    {
+      uint16_t lo = hi;
+      while(lo > 0 && !cxIsZero(CX(a, n, lo, lo - 1))) {
+        lo--;
+      }
+
+      /* Break a cycle the trailing 2x2 cannot see: every KEXSH sweeps without a deflation, take the shift from a 2x2 built on the last two subdiagonals,
+         as LAPACK's dlaqr0 forms it. WILK2 is negative, so that 2x2 has a complex pair and the shift carries the iteration off a symmetric stall. */
+      if(++sinceDeflation % 10 == 0) {
+        real_t ss, bb[2], cc[2], disc[2], aa[2];
+
+        cxAbs(CX(a, n, hi, hi - 1), &ss, ctx);
+        if(hi >= lo + 2) {
+          cxAbs(CX(a, n, hi - 1, hi - 2), &tmp, ctx);
+          realAdd(&ss, &tmp, &ss, ctx);
+        }
+        realMultiply(&ss, &w1, aa, ctx);
+        realSetZero(aa + 1);
+        cxAdd(aa, CX(a, n, hi, hi), aa, ctx);                             // AA = WILK1*SS + H(hi,hi)
+        realCopy(&ss, bb);
+        realSetZero(bb + 1);                                              // BB = SS
+        realMultiply(&ss, &w2, cc, ctx);
+        realSetZero(cc + 1);                                              // CC = WILK2*SS
+        cxMul(bb, cc, disc, ctx);
+        cxSqrt(disc, disc, ctx);
+        cxAdd(aa, disc, shift, ctx);                                      // an eigenvalue of [[AA,BB],[CC,AA]]
+      }
+      else {
+        wilkinsonShift(a, n, hi, shift, ctx);
+      }
+
+      hessenbergQrSweep(a, n, lo, hi, shift, cs, sn, ctx);
+    }
+  }
+
+  /* A real matrix has a real characteristic polynomial, so its eigenvalues are real
+     or exact conjugate pairs. An imaginary part far below the eigenvalue's own scale
+     is therefore convergence residue and not a feature the input could encode: the
+     same reasoning slvp.c already applies to its roots. Left in place it would type
+     a real spectrum as complex. */
+  if(inputWasReal) {
+    for(i = 0; i < n; i++) {
+      real_t *d = CX(a, n, i, i);
+      if(!realIsZero(d + 1)) {
+        int32_t top = realIsZero(d) ? realGetExponent(&scale) : realGetExponent(d);
+        if(realGetExponent(d + 1) < top - (int32_t)(toleranceDigits)) {
+          realSetZero(d + 1);
+        }
+      }
+    }
+  }
+
+  for(i = 0; i < n; i++) {
+    for(j = 0; j < n; j++) {
+      cxSetZero(CX(eig, n, i, j));
+    }
+  }
+  for(i = 0; i < n; i++) {
+    cxCopy(CX(a, n, i, i), CX(eig, n, i, i));
+  }
+  return true;
+}
+
+
+EIGENVALUES_LINKAGE void calculateEigenvalues(real_t *a, real_t *scratch, real_t *eig, uint16_t size, bool_t shifted, bool_t reducedSignificantDigits, realContext_t *realContext) {
 
   real_t progress_indicator;
-  real_t currentOffDiagonalSum, changeOffDiagonalSum, previousOffDiagonalSum;
-  uint16_t offdiag_no_improvement_count = 0;
   real_t shiftRe, shiftIm;
-  realSetOne(&SumTolerance);
-  SumTolerance.exponent -= toleranceDigits;
   realSetZero(&progress_indicator);
-  uint16_t last_check_iter = 0;
-  uint16_t no_improvement_count = 0;
 
   uint16_t i, j;
   uint16_t iteration = 0;
@@ -6598,13 +7046,6 @@ void calculateEigenvalues(real_t *a, real_t *q, real_t *r, real_t *eig, real_t *
   #endif
 
 // initialize
-  // initialize digaonal check variables
-    realSetZero(&currentOffDiagonalSum);
-    realSetZero(&changeOffDiagonalSum);
-    realSetZero(&previousOffDiagonalSum);
-
-  // Off-diagonal stagnation tracking
-    offdiag_no_improvement_count = 0;
 
 
 
@@ -6612,21 +7053,10 @@ void calculateEigenvalues(real_t *a, real_t *q, real_t *r, real_t *eig, real_t *
     realSetZero(&shiftRe);
     realSetZero(&shiftIm);
 
-    // Reset static variables
-    realSetZero(&changeDiagonalSum);
-    realSetZero(&previousChangeDiagonalSum);
-    last_check_iter = 0;
-    no_improvement_count = 0;
 
-    // Initialize eig, q and r (size*size*2 reals each) to zero.
+    // Initialize eig (size*size*2 reals) to zero.
     for(int i = 0; i < size * size * 2; i++) {
       realSetZero(eig + i);
-      realSetZero(q + i);
-      realSetZero(r + i);
-    }
-    // previousDiagonal stores only the size-element diagonal (size*2 reals).
-    for(int i = 0; i < size * 2; i++) {
-      realSetZero(previousDiagonal + i);
     }
 
     // Then copy input matrix to eig
@@ -6695,13 +7125,6 @@ void calculateEigenvalues(real_t *a, real_t *q, real_t *r, real_t *eig, real_t *
       printf("significantDigits=%d\n", significantDigits);
     #endif
 
-    bool_t is_sym_tridiag = isSymmetricTridiagonal(a, size, realContext);
-    #if defined(EIGENDEBUG) || defined(EIGENDEBUGMINIMAL)
-      if(is_sym_tridiag) {
-        printf("DETECTED: Real Symmetric Tridiagonal Matrix\n");
-      }
-    #endif
-
 
 
     if(isMatrixDiagonal(a, size, &tol, realContext)) {
@@ -6715,617 +7138,22 @@ void calculateEigenvalues(real_t *a, real_t *q, real_t *r, real_t *eig, real_t *
 
 
 
-    // =========================
-    // ==== MAIN LOOP START ====
-    // =========================
-    while(!converged && iteration++ < maxEigenIter && activeSize > 1 && lastErrorCode == ERROR_NONE) {
-
-      #if defined(EIGENDEBUG) || defined(EIGENDEBUG1) || defined(EIGENDEBUGMINIMAL)
-        if(iteration <= 10 || (iteration <= 1001 && iteration >= 999) || (iteration <= 1021 && iteration >= 1019) || (iteration % 20 == 0 && iteration < 100)) {
-          if(iteration == 1) {
-            debugf("Main QR Loop Start, first time");
-          }
-          else {
-            debugf("Main QR Loop");
-          }
-          printf("IterA %d: size=%d, activeSize=%d, converged=%d shifted=%d\n", iteration, size, activeSize, converged, shifted);
-        }
-      #endif // EIGENDEBUG || EIGENDEBUG1 || EIGENDEBUGMINIMAL
-
-#if defined(EIGENDEBUG) || defined(EIGENDEBUG2) || defined(EIGENDEBUGMINIMAL)
-if(iteration % 20 == 0) {
-  printf("==== UI Display and EXIT check\n");
-}
-#endif
-
-        if(checkHalfSec()) {
-          realContext_t c;
-          c = ctxtReal4;
-
-          char outSubStr1[32];
-          outSubStr1[0] = 0;
-          uint16_t eigenvalues_found = size - activeSize;
-          //int progress_pct = (eigenvalues_found * 100) / size;
-          //sprintf(outSubStr1, "%d/%d (%d%%)", eigenvalues_found, size, progress_pct);
-          sprintf(outSubStr1, "%d/%d", eigenvalues_found, size);
-          //printf("-----outSubStr1:%s\n",outSubStr1);
-
-          c.digits = 4;
-          real34_t progress_indicator34;
-          bool_t boolNotUsed;
-          char outSubStr2[32];
-          outSubStr2[0] = 0;
-          realPlus(&progress_indicator, &progress_indicator, &c);
-          realToReal34(&progress_indicator, &progress_indicator34);
-          formatDoubleWidth(&progress_indicator34, 6, "", &boolNotUsed, 100, outSubStr2, 80);
-          //printf("-----outSubStr2:%s\n",outSubStr2);
-
-          char outStr[32+32+3+16 + 5]; //5 spare
-          sprintf(outStr, "%s Tol: %s/1E%d Iter: ", outSubStr1, outSubStr2, - (toleranceDigits - extraDigits) );
-          if(progressHalfSecUpdate_Integer(timed, outStr, iteration, halfSec_clearZ, halfSec_clearT, halfSec_disp)) { //timed
-          }
-        }
-        if(exitKeyWaiting()) {
-          progressHalfSecUpdate_Integer(force+1, "Interrupted Iter:", iteration, halfSec_clearZ, halfSec_clearT, halfSec_disp);
-          displayCalcErrorMessage(ERROR_SOLVER_ABORT, REGISTER_T);
-          #if (EXTRA_INFO_ON_CALC_ERROR == 1)
-            sprintf(errorMessage, "Exit while calculating");
-            moreInfoOnError("In function calculateEigenvalues:", errorMessage, NULL, NULL);
-          #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
-        }
-
-
-#if defined(EIGENDEBUG) || defined(EIGENDEBUG2) || defined(EIGENDEBUGMINIMAL)
-if(iteration % 20 == 0) {
-  printf("==== Shift: Calculate shift from a\n");
-}
-#endif
-      if(shifted) {
-        calculateQrShift(a, SIZE, &shiftRe, &shiftIm, is_real_symmetric, realContext);
-
-
-  #if defined(EIGENDEBUG1)
-  if(iteration % 1000 == 0) {
-    printf("Iter %d: shift = ", iteration);
-    printRealToConsole(&shiftRe, "", " + ");
-    printRealToConsole(&shiftIm, "", "i, diag[4][4] = ");
-    printRealToConsole(a + (4 * size + 4) * 2, "", "\n");
-  }
-  #endif
-  #if defined(EIGENDEBUG1)
-if((iteration == 1000 || iteration == 1020)) {
-  printf("Bottom 2x2 block at iter %d:\n", iteration);
-  printf("  [3][3] = ");
-  printRealToConsole(a + (3*size+3)*2, "", " + ");
-  printRealToConsole(a + (3*size+3)*2+1, "", "i\n");
-  printf("  [3][4] = ");
-  printRealToConsole(a + (3*size+4)*2, "", " + ");
-  printRealToConsole(a + (3*size+4)*2+1, "", "i\n");
-  printf("  [4][3] = ");
-  printRealToConsole(a + (4*size+3)*2, "", " + ");
-  printRealToConsole(a + (4*size+3)*2+1, "", "i\n");
-  printf("  [4][4] = ");
-  printRealToConsole(a + (4*size+4)*2, "", " + ");
-  printRealToConsole(a + (4*size+4)*2+1, "", "i\n");
-}
-#endif // EIGENDEBUG1
-
-
-
-#if defined(EIGENDEBUG) || defined(EIGENDEBUG2) || defined(EIGENDEBUGMINIMAL)
-if(iteration % 20 == 0) {
-  printf("==== Shift: Subtract shift from a diagonal\n");
-}
-#endif
-        if((realIsZero(&shiftRe) && realIsZero(&shiftIm)) || realIsSpecial(&shiftRe) || realIsSpecial(&shiftIm)) {
-          shifted = false;
-        }
-        else {
-          for(i = 0; i < SIZE; i++) {
-            realSubtract(a + (i * size + i) * 2,     &shiftRe, a + (i * size + i) * 2,     realContext);
-            realSubtract(a + (i * size + i) * 2 + 1, &shiftIm, a + (i * size + i) * 2 + 1, realContext);
-          }
-        }
-      }
-
-
-
-
-
-#if defined(EIGENDEBUG) || defined(EIGENDEBUG2) || defined(EIGENDEBUGMINIMAL)
-if(iteration % 20 == 0) {
-  printf("==== QR: QR decomposition of a to Q, R\n");
-}
-#endif
-      QR_decomposition_householder(a, size, q, r, realContext);
-                                                                                              #if defined(EIGENDEBUG)
-                                                                                              if(iteration % 100 == 0 || iteration < 2) {
-                                                                                                printf("\n---iterationA %5d ", iteration);
-                                                                                                printRealToConsole(&tol, "\nTolA:", ": \n");
-                                                                                                #if defined(EIGENDEBUG_QR)
-                                                                                                printComplexMatrix("Q matrix QQQ:", q, size, size, &ctxtReal4);
-                                                                                                printComplexMatrix("R matrix RRR:", r, size, size, &ctxtReal4);
-                                                                                                #endif
-                                                                                              }
-                                                                                              #endif // EIGENDEBUG
-
-#if defined(EIGENDEBUG) || defined(EIGENDEBUG2) || defined(EIGENDEBUGMINIMAL)
-if(iteration % 20 == 0) {
-  printf("==== Multiply Matrix: Multiply R×Q to eig\n");
-}
-#endif
-      mulCpxMat(r, q, size, size, size, eig, realContext);
-
-
-
-
-
-
-
-#if defined(EIGENDEBUG) || defined(EIGENDEBUG2) || defined(EIGENDEBUGMINIMAL)
-if(iteration % 20 == 0) {
-  printf("==== Unshift: Add shift back to both a and eig diagonals\n");
-}
-#endif
-      if(shifted) {
-        // unshift
-        for(i = 0; i < SIZE; i++) {
-          realAdd(a   + (i * size + i) * 2,     &shiftRe, a   + (i * size + i) * 2,     realContext);
-          realAdd(a   + (i * size + i) * 2 + 1, &shiftIm, a   + (i * size + i) * 2 + 1, realContext);
-          realAdd(eig + (i * size + i) * 2,     &shiftRe, eig + (i * size + i) * 2,     realContext);
-          realAdd(eig + (i * size + i) * 2 + 1, &shiftIm, eig + (i * size + i) * 2 + 1, realContext);
-        }
-      }
-
-
-
-
-
-//-----   //what is the old tol? it is likely less!
-//-----
-//-----   #if defined(EIGENDEBUG) || defined(EIGENDEBUG2) || defined(EIGENDEBUGMINIMAL)
-//-----   if(iteration % 20 == 0) {
-//-----     printf("==== Simplistic old convergence check\n");
-//-----   }
-//-----   #endif
-//-----   // Simple per-element convergence check (old method)
-//-----   converged = true;
-//-----   for(i = 0; i < activeSize; i++) {
-//-----     bool_t re_conv = WP34S_RelativeError(a + (i * size + i) * 2, eig + (i * size + i) * 2, &tol, realContext);
-//-----     bool_t im_conv = WP34S_RelativeError(a + (i * size + i) * 2 + 1, eig + (i * size + i) * 2 + 1, &tol, realContext);
-//-----
-//-----     #if defined(EIGENDEBUG1)
-//-----     if((iteration == 1000 || iteration == 1020) && i < 2) {
-//-----       printf("Element [%d]: re_conv=%d, im_conv=%d @ iter=%d\n", i, re_conv, im_conv, iteration);
-//-----       printf("  a[%d][%d] = ", i, i); printRealToConsole(a + (i*size+i)*2, "", "\n");
-//-----       printf("  eig[%d][%d] = ", i, i); printRealToConsole(eig + (i*size+i)*2, "", "\n");
-//-----     }
-//-----     #endif
-//-----     if(!re_conv || !im_conv) {
-//-----       converged = false;
-//-----       break;
-//-----     }
-//-----   }
-//-----   #if defined(EIGENDEBUG1)
-//-----   if(iteration % 1000 == 0) {
-//-----     printf("Iter %d: After simple convergence check result = %d\n", iteration, converged);
-//-----   }
-//-----   #endif
-
-
-
-
-
-
-#if defined(EIGENDEBUG) || defined(EIGENDEBUG2) || defined(EIGENDEBUGMINIMAL)
-if(iteration % 20 == 0) {
-  printf("==== Complex convergence and divergence checks\n");
-}
-#endif
-
-// Continue with complex convergence checks...
-
-      if(iteration - last_check_iter >= 20 || iteration == 1) {
-
-        real_t deltaChangeDiagonalSum;
-        realSetZero(&deltaChangeDiagonalSum);
-
-        if(iteration == 1) {
-          sumOfSubSupDiagonalAll("Stagnation test init", eig, previousDiagonal, size, activeSize, CHDIAG, &changeDiagonalSum, true, &ctxtReal39);
-        }
-        sumOfSubSupDiagonalAll("\nStagnation test 1: determine if sufficient diagonal stagnation in growth is met for convergence", eig, previousDiagonal, size, activeSize, CHDIAG, &changeDiagonalSum, false, &ctxtReal39);
-                                                                    #if defined(EIGENDEBUG)|| defined(EIGENDEBUGMINIMAL)
-                                                                      printRealToConsole(&changeDiagonalSum, "\n=== Diagonal change: ", "\n");
-                                                                    #endif
-
-
-     // Convergence override: If diagonal changes less then 1E-37 and off diagonals also < 1E-37, then no use iterating further, and converge
-        if(realGetExponentComp(&changeDiagonalSum) < -blockDetectionTolerance && iteration > 5) {
-                                                                    #if defined(EIGENDEBUG)
-                                                                      printf("  §§§§ Diagonal Changes Overall Check Exponents =%d\n", realGetExponent(&changeDiagonalSum));
-                                                                    #endif
-          // !!!!!!!!! TO OPTIMISE THIS - WE ARE REDOING SUMS ALBEIT OF A DIFFERENT SUBSET
-          sumOfSubSupDiagonalAll("Off-diagonal stability test 3: check overall diagonal for convergence part1", eig, previousDiagonal, size, activeSize, NONDIAG, &currentOffDiagonalSum, false, &ctxtReal75);
-                                                                    #if defined(EIGENDEBUG)
-                                                                      printf("  §§§§ Off-Diagonal Overall Check Exponents =%d\n", realGetExponent(&currentOffDiagonalSum));
-                                                                    #endif
-          if(realGetExponentComp(&currentOffDiagonalSum) < -blockDetectionTolerance && iteration > 5) {
-                                                                    #if defined(EIGENDEBUG)
-                                                                      printf("  §§§§ BREAK\n");
-                                                                    #endif
-            converged = true;
-            break;
-          }
-        }
-
-
-
-        converged = false;
-        if(realGetExponentComp(&changeDiagonalSum) < -toleranceDigits && iteration != 1) {                                  // changed presumably faster:        if(realCompareLessThan(&changeDiagonalSum, &SumTolerance) && iteration != 1) {
-          converged = true;
-                                                                    #if defined(EIGENDEBUG)|| defined(EIGENDEBUGMINIMAL)
-                                                                      printf("    Diagonal changed with less than 1E-%d. Set to converge.\n", toleranceDigits);
-                                                                    #endif
-        }
-        else {
-          realSubtract(&changeDiagonalSum, &previousChangeDiagonalSum, &deltaChangeDiagonalSum, realContext);
-          if(realGetExponentComp(&changeDiagonalSum) < -(toleranceDigits - extraDigits) && realIsZero(&deltaChangeDiagonalSum) && iteration !=1) {
-            converged = true;
-                                                                    #if defined(EIGENDEBUG)|| defined(EIGENDEBUGMINIMAL)
-                                                                      printf("    Diagonal changed with less than 1E-%d AND it is exactly the same as the prior check, hence numerical noise. Set to converge.\n", toleranceDigits - extraDigits);
-                                                                    #endif
-          }
-        }
-
-        if(!converged) {
-          if(!realIsNegative(&deltaChangeDiagonalSum)) {                                                                 // Change increased or stayed same - no progress
-            no_improvement_count++;
-            uint16_t max_no_improvement = is_sym_tridiag ? 5+3 : 3+2;                                                    // For symmetric tridiagonal: allow 5 cycles (100 iters) of no improvement; for general matrices: allow 3 cycles (60 iters)
-            if(no_improvement_count >= max_no_improvement) {
-              converged = true;                                                                                          // Give up, use what we have
-                                                                    #if defined(EIGENDEBUG)|| defined(EIGENDEBUGMINIMAL)
-                                                                      printf("Stagnation DETECTED at iter %d - no progress after %d checks\n", iteration, no_improvement_count);
-                                                                      printf("Change in diagonal sum: ");
-                                                                      printRealToConsole(&changeDiagonalSum, "", "\n");
-                                                                      printf("Tolerance required: ");
-                                                                      printRealToConsole(&SumTolerance, "", "\n");
-                                                                    #endif
-
-                                                                    #if defined(EIGENDEBUG)
-                                                                      // Print the current diagonal elements
-                                                                      for(int k = 0; k < activeSize; k++) {
-                                                                        printf("eig[%d][%d] = ", k, k);
-                                                                        printRealToConsole(eig + (k * size + k) * 2, "", " + ");
-                                                                        printRealToConsole(eig + (k * size + k) * 2 + 1, "", "i\n");
-                                                                      }
-
-                                                                      // Print subdiagonal elements
-                                                                      for(int k = 1; k < activeSize; k++) {
-                                                                        printf("eig[%d][%d] = ", k, k-1);
-                                                                        printRealToConsole(eig + (k * size + (k-1)) * 2, "", " + ");
-                                                                        printRealToConsole(eig + (k * size + (k-1)) * 2 + 1, "", "i\n");
-                                                                      }
-                                                                    #endif // EIGENDEBUG
-            }
-          }
-          else {
-            no_improvement_count = 0;                                                                                        // change is decreasing, possibly settiling; reset counter
-          }
-        }
-
-
-
-      if(converged) {
-
-        sumOfSubSupDiagonalAll("Off-diagonal stability test 2: allow convergence if off-diagonals are stable", eig, previousDiagonal, size, activeSize, SUPSUBDIAG, &currentOffDiagonalSum, false, &ctxtReal75);
-        realSubtract(&currentOffDiagonalSum, &previousOffDiagonalSum, &changeOffDiagonalSum, &ctxtReal75);
-                                        #if defined(EIGENDEBUG)
-                                          printRealToConsole(&changeOffDiagonalSum, "=== changeOffDiagonalSum: ", "\n");
-                                        #endif
-        // Check if off-diagonal sum is small enough
-                                        #if defined(EIGENDEBUG)
-                                          printf("___ Checking: exp(currentOffDiagonalSum)=%d <= -toleranceDigits=%d\n", realGetExponentComp(&currentOffDiagonalSum), -(toleranceDigits-1));
-                                        #endif
-        if(realGetExponentComp(&currentOffDiagonalSum) <=  -eigenTolerance){ //-(toleranceDigits-1)) {               // Off-diagonals are tiny - accept converged status as-is
-                                        #if defined(EIGENDEBUG)
-                                          printf("___  → Off-diagonals sufficiently small - accepting current state\n");
-                                        #endif                                                                              // Continue without changing converged flag
-        }
-        // Check if off-diagonal sum is decreasing
-        else if(realIsNegative(&changeOffDiagonalSum)) {
-                                        #if defined(EIGENDEBUG)
-                                          printf("___  → Off-diagonals decreasing, checking step size:\n     exp(changeOffDiagonalSum)=%d > -(eigenTolerance-extraDigits)=%d\n", realGetExponentComp(&changeOffDiagonalSum), -(eigenTolerance - extraDigits));
-                                        #endif
-
-          // Decreasing - check if change is large enough
-          if(realGetExponentComp(&changeOffDiagonalSum) > -(eigenTolerance - extraDigits)) {     // Change is large - good progress
-                                        #if defined(EIGENDEBUG)
-                                          printf("___    → Large steps - clearing converged, resetting counter\n");
-                                        #endif
-            converged = false;
-            offdiag_no_improvement_count = 0;                                                // Continue without further action
-          }
-          else {                                                                             // Change is too small - stagnating
-                                        #if defined(EIGENDEBUG)
-                                          printf("___    → Steps too small - stagnation detected, counter=%d\n", offdiag_no_improvement_count + 1);
-                                        #endif
-            converged = false;
-            offdiag_no_improvement_count++;
-          }
-        }
-        // Off-diagonal sum increased or stayed same
-        else {
-          // No progress or diverging
-                                        #if defined(EIGENDEBUG)
-                                          printf("___ → Off-diagonals not decreasing (changeOffDiagonalSum >= 0), counter=%d\n", offdiag_no_improvement_count + 1);
-                                        #endif
-          converged = false;
-          offdiag_no_improvement_count++;
-        }
-        // Check if stagnation threshold reached
-        if(offdiag_no_improvement_count >= (is_sym_tridiag ? 7 : 5)) {
-                                        #if defined(EIGENDEBUG)
-                                          printf("___ OFF-DIAGONAL STAGNATION: counter=%d >= threshold=%d - BREAKING\n", offdiag_no_improvement_count, (is_sym_tridiag ? 7 : 5));
-                                        #endif
-          break;
-        }
-      }
-
-                                                                    #if defined(EIGENDEBUG)
-                                                                      //printComplexMatrix("eig:", eig, size, size, &ctxtReal4);
-                                                                      //printComplexMatrix("eig activeSize:", eig, size, activeSize, &ctxtReal4);
-                                                                      if(iteration % 100 == 0 || converged) {
-                                                                        //printComplexMatrix("eig:", eig, size, size, &ctxtReal4);
-                                                                        printComplexMatrix("eig activeSize:", eig, size, activeSize, &ctxtReal4);
-                                                                        printf("IterB %d: |Δ(sum diag)| = ", iteration);
-                                                                        printRealToConsole(&changeDiagonalSum, "", ", tol = ");
-                                                                        printRealToConsole(&SumTolerance, "", "\n");
-                                                                        if(converged) {
-                                                                          printf("CONVERGED: |Δ(sum diag)| < tolerance\n");
-                                                                        }
-                                                                      }
-                                                                    #endif // EIGENDEBUG
-
-        realCopy(&currentOffDiagonalSum, &previousOffDiagonalSum);
-        realCopy(&changeDiagonalSum, &previousChangeDiagonalSum);
-        last_check_iter = iteration;
-      }
-
-
-
-
-
-
-#if defined(EIGENDEBUG) || defined(EIGENDEBUG2) || defined(EIGENDEBUGMINIMAL)
-if(iteration % 20 == 0) {
-  printf("==== Deflate on copied matrix\n");
-}
-#endif
-// NOW do deflation on the copied matrix
-
-      // Deflation and 2x2 block detection
-      if(iteration > 2 && (iteration % 5) == 0) {
-        bool_t deflated = true;
-        while(deflated && activeSize > 2) {
-          deflated = false;
-          #if defined(EIGENDEBUG)
-            printf("\n");
-          #endif
-
-          for(i = activeSize - 1; i >= 1; i--) {                //do not change this to the comments below, RCL00 breaks
-          //i = activeSize - 1;                                 //do not use: Only check bottom position
-          //if(i >= 1) {
-
-            real_t subdiag_mag, threshold;
-            complexMagnitude(eig + (i * size + (i-1)) * 2, eig + (i * size + (i-1)) * 2 + 1, &subdiag_mag, realContext);     // magnitude of subdiagonal element eig[i][i-1]
-            realSetOne(&threshold);                                                                                   // Check if small enough to deflate; was tol / 100000
-            threshold.exponent -= blockDetectionTolerance;
-
-      #if defined(EIGENDEBUG1)
-      if((iteration == 1000 || iteration == 1020)) {
-        printf("Deflation check at iter %d: position [%d][%d], mag=", iteration, i, i-1);
-        printRealToConsole(&subdiag_mag, "", ", threshold=");
-        printRealToConsole(&threshold, "", ", deflate?");
-        printf(" %d\n", realCompareLessThan(&subdiag_mag, &threshold));
-      }
-      #endif
-
-
-            if(realCompareLessThan(&subdiag_mag, &threshold)){
-              realSetZero(eig + (i * size + (i-1)) * 2);
-              realSetZero(eig + (i * size + (i-1)) * 2 + 1);
-
-              #if defined(EIGENDEBUG)
-              printf("Deflated at position [%d][%d], reducing activeSize from %d to %d\n", i, i-1, activeSize, i);
-              #endif
-
-              if(activeSize == 3 && i == 1) {
-                #if defined(EIGENDEBUG)
-                printf("After deflating [1][0], positions [1][2] form a 2x2 block, solving immediately\n");
-                #endif
-
-                real_t temp_2x2[8];
-                for(int row = 0; row < 2; row++) {
-                  for(int col = 0; col < 2; col++) {
-                    int pos_row = i + row;  // positions 1, 2
-                    int pos_col = i + col;
-                    realCopy(eig + (pos_row * size + pos_col) * 2, temp_2x2 + (row * 2 + col) * 2);
-                    realCopy(eig + (pos_row * size + pos_col) * 2 + 1, temp_2x2 + (row * 2 + col) * 2 + 1);
-                  }
-                }
-                solveEigenBlock(a, eig, size, i, i + 1, is_real_symmetric, realContext);
-              }
-
-              activeSize = i;
-              deflated = true;
-              break;
-            }
-
-          }
-        } // end of while
-      } // end of deflation
-
-      // A matrix split into 1x1 blocks and real 2x2 blocks with a complex pair is finished: real shifts only rotate such a block, and the block scan after the iteration
-      // solves it. Every element below the subdiagonal is under 1E-40, a subdiagonal under 1E-40 ends a block, and each 2x2 block has (a - d)^2 + 4bc < 0.
-      if((iteration % 5) == 0 && !converged) {
-        real_t negligible, mag;
-        bool_t split = true;
-
-        realSetOne(&negligible);
-        negligible.exponent -= blockDetectionTolerance;
-
-        for(i = 2; i < size && split; i++) {
-          for(j = 0; j + 1 < i && split; j++) {
-            complexMagnitude(eig + (i * size + j) * 2, eig + (i * size + j) * 2 + 1, &mag, realContext);
-            split = realCompareLessThan(&mag, &negligible);
-          }
-        }
-
-        i = 0;
-        while(i + 1 < size && split) {
-          complexMagnitude(eig + ((i + 1) * size + i) * 2, eig + ((i + 1) * size + i) * 2 + 1, &mag, realContext);
-          if(realCompareLessThan(&mag, &negligible)) {
-            i++;
-          }
-          else {
-            if(i + 2 < size) {
-              complexMagnitude(eig + ((i + 2) * size + i + 1) * 2, eig + ((i + 2) * size + i + 1) * 2 + 1, &mag, realContext);
-              split = realCompareLessThan(&mag, &negligible);
-            }
-            for(j = 0; j < 4 && split; j++) {
-              split = realIsZero(eig + ((i + j / 2) * size + i + j % 2) * 2 + 1);
-            }
-            if(split) {
-              real_t diff, bc, disc;
-              realSubtract(eig + (i * size + i) * 2, eig + ((i + 1) * size + i + 1) * 2, &diff, realContext);
-              realMultiply(&diff, &diff, &disc, realContext);
-              realMultiply(eig + (i * size + i + 1) * 2, eig + ((i + 1) * size + i) * 2, &bc, realContext);
-              realMultiply(&bc, const_4, &bc, realContext);
-              realAdd(&disc, &bc, &disc, realContext);
-              split = !realIsZero(&disc) && realIsNegative(&disc);
-            }
-            i += 2;
-          }
-        }
-
-        if(split) {
-          converged = true;
-        }
-      }
-
-
-
-
-
-#if defined(EIGENDEBUG) || defined(EIGENDEBUG2) || defined(EIGENDEBUGMINIMAL)
-if(iteration % 20 == 0) {
-  printf("==== Copy eig to a\n");
-}
-#endif
-// Copy eig to a
-for(i = 0; i < size * size * 2; i++) {
-  realCopy(eig + i, a + i);
-}
-
-
-
-
-
-#if defined(EIGENDEBUG) || defined(EIGENDEBUG2) || defined(EIGENDEBUGMINIMAL)
-if(iteration % 20 == 0) {
-  printf("==== Zero minute imag parts, truncation\n");
-}
-#endif
-
-// Zero the imag parts if confirmed to be a symmetrical matrix
-if(is_real_symmetric) {
-  for(uint16_t i = 0; i < size; i++) {
-    realSetZero(a + (i * size + i) * 2 + 1);
-  }
-}
-
-for(i = 0; i < size; i++) {
-  for(uint16_t j = 0; j < size; j++) {
-    uint16_t idx = i * size + j;
-    realPlus(a + idx * 2,     a + idx * 2,     ctxtTruncate);
-    realPlus(a + idx * 2 + 1, a + idx * 2 + 1, ctxtTruncate);
-
-    if(is_sym_tridiag && i == j) {
-      continue;
-    }
-
-    if(!realIsSpecial(a + idx * 2)) {
-      if(realGetExponent(a + idx * 2) < -eigenNoiseThreshold) {
-        realSetZero(a + idx * 2);
-      }
-    }
-    else {
-      realSetZero(a + idx * 2);
-    }
-
-    if(!realIsSpecial(a + idx * 2 + 1)) {
-      if(realGetExponent(a + idx * 2 + 1) < -eigenNoiseThreshold) {
-        realSetZero(a + idx * 2 + 1);
-      }
-    }
-    else {
-      realSetZero(a + idx * 2 + 1);
-    }
-  }
-}
-
-
-
-
-
-
-#if defined(EIGENDEBUG) || defined(EIGENDEBUG2) || defined(EIGENDEBUGMINIMAL)
-if(iteration % 20 == 0) {
-  printf("==== Progress metric \n");
-}
-#endif
-
-
-      // Progress metric for user display: subdiagonal magnitude - indicates remaining work
-      realSetOne(&progress_indicator);
-      progress_indicator.exponent += 10;
-      for(uint16_t i = 1; i < activeSize; i++) {
-        real_t subdiag_mag;
-        complexMagnitude(eig + (i * size + (i-1)) * 2, eig + (i * size + (i-1)) * 2 + 1, &subdiag_mag, realContext);
-        #if defined(EIGENDEBUG)
-          //printf("iter=%10d ",iteration);
-          //printRealToConsole(&subdiag_mag, "subdiag_mag:", "\n");
-        #endif //EIGENDEBUG
-        if(realCompareLessThan(&subdiag_mag, &progress_indicator)) {
-          realCopy(&subdiag_mag, &progress_indicator);
-        }
-      }
-      #if defined(EIGENDEBUG)
-        //printRealToConsole(&progress_indicator, "TT:", "\n");
-        //printf("converged? AA = %d, end of main  loop\n", converged);
-      #endif //EIGENDEBUG
-
-
-#if defined(EIGENDEBUG) || defined(EIGENDEBUG2) || defined(EIGENDEBUGMINIMAL)
-if(iteration % 20 == 0) {
-  printf("==== Handle converged / or copy eig to a \n");
-}
-#endif
-
-
-      if(converged) {
-        #if defined(EIGENDEBUG) || defined(EIGENDEBUGMINIMAL)
-          printf("CONVERGED: BREAKING = %d, end of main  loop\n", converged);
-        #endif
-        break;
+    // The Hessenberg + Givens core replaces the legacy explicit-QR loop below.
+    // It destroys a; eig still holds the untouched input at this point, so a
+    // failure to converge restores a from it and falls through to the legacy path.
+    if(!converged && lastErrorCode == ERROR_NONE) {                                  // isProblematicMatrix reports and falls through, so a matrix it screened
+      if(eigenHessenbergQr(a, eig, scratch, scratch + (size_t)size * 4, size, realContext)) {   // must not reach the iteration and replace that error code
+        converged = true;
       }
       else {
-        for(i = 0; i < size * size * 2; i++) {                                                                               // Copy eig to a for next iteration
-          realCopy(eig + i, a + i);
-        }
+        displayCalcErrorMessage(ERROR_NO_ROOT_FOUND, ERR_REGISTER_LINE);               // LAPACK reports which eigenvalues
+        #if (EXTRA_INFO_ON_CALC_ERROR == 1)                                            // converged and returns; it does not
+          sprintf(errorMessage, "QR did not converge for a %d x %d matrix", size, size); // retry with a weaker algorithm
+          moreInfoOnError("In function calculateEigenvalues:", errorMessage, NULL, NULL);
+        #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
       }
+    }
 
-    } // End of while loop
 
 #if defined(EIGENDEBUG) || defined(EIGENDEBUG2) || defined(EIGENDEBUGMINIMAL)
 if(iteration % 20 == 0) {
@@ -7448,6 +7276,30 @@ if(iteration % 20 == 0) {
     }
 
     sortEigenvalues(eig, size, 0, (size + 1) / 2, size - 1, realContext);
+
+    for(i = 0; i + 1 < size; i++) {                                                  // Order a conjugate pair with the positive imaginary part first. The two members are
+      real_t *u = eig + (i * size + i) * 2, *v = eig + ((i + 1) * size + (i + 1)) * 2;   // computed at different deflation steps, so the sort above ranks them by magnitudes
+      real_t du, dv, t;                                                              // that agree only to within a few ulp; this orders the pair by its sign instead, and
+                                                                                     // swaps rather than alters, so no eigenvalue is changed to obtain an order
+      if(realIsZero(u + 1) || realIsZero(v + 1) || !realIsNegative(u + 1) || realIsNegative(v + 1)) {
+        continue;
+      }
+      realSubtract(u, v, &du, realContext);
+      realAdd(u + 1, v + 1, &dv, realContext);
+      realCopyAbs(&du, &du);
+      realCopyAbs(&dv, &dv);
+      realCopyAbs(u, &t);
+      t.exponent -= toleranceDigits;
+      if(realCompareLessThan(&du, &t) && realCompareLessThan(&dv, &t)) {
+        real_t swap[2];
+        realCopy(u,     swap    );
+        realCopy(u + 1, swap + 1);
+        realCopy(v,     u    );
+        realCopy(v + 1, u + 1);
+        realCopy(swap,     v    );
+        realCopy(swap + 1, v + 1);
+      }
+    }
     complexMagnitude(eig, eig + 1, &maxM, realContext);
 
                                                                     #if defined(EIGENDEBUG)
@@ -7798,19 +7650,17 @@ static void calculateEigenvectors(const any34Matrix_t *matrix, bool_t isComplex,
 
 static void realEigenvalues(const real34Matrix_t *matrix, real34Matrix_t *res, real34Matrix_t *ires) {
   const uint16_t size = matrix->header.matrixRows;
-  real_t *bulk, *a, *q, *r, *eig, *previousDiagonal;
+  real_t *bulk, *a, *scratch, *eig;
   uint16_t i;
   bool_t isComplex;
   bool_t shifted = true;
-  size_t bulkSize = (size_t) REAL_SIZE_IN_BLOCKS(75) * (size * size * 2 * 4 + size * 2);
+  size_t bulkSize = (size_t) REAL_SIZE_IN_BLOCKS(75) * (size * size * 2 * 2 + size * 7);
 
   if(matrix->header.matrixRows == matrix->header.matrixColumns) {
     if((bulk = allocC47Blocks(bulkSize))) {
-      a   = bulk;
-      q   = bulk + size * size * 2;
-      r   = bulk + size * size * 2 * 2;
-      eig = bulk + size * size * 2 * 3;
-      previousDiagonal = bulk + size * size * 2 * 4;
+      a       = bulk;
+      eig     = bulk + size * size * 2;
+      scratch = bulk + size * size * 2 * 2;
 
       // Convert real34 to real
       for(i = 0; i < size * size; i++) {
@@ -7819,7 +7669,7 @@ static void realEigenvalues(const real34Matrix_t *matrix, real34Matrix_t *res, r
       }
 
       // Calculate
-      calculateEigenvalues(a, q, r, eig, previousDiagonal, size, shifted, true, eigenContext);
+      calculateEigenvalues(a, scratch, eig, size, shifted, true, eigenContext);
       shifted = false;
 
       // Check imaginary part (mutually conjugate complex roots are possible in real quadratic equations)
@@ -7874,18 +7724,16 @@ static void realEigenvalues(const real34Matrix_t *matrix, real34Matrix_t *res, r
 
 static void complexEigenvalues(const complex34Matrix_t *matrix, complex34Matrix_t *res) {
   const uint16_t size = matrix->header.matrixRows;
-  real_t *bulk, *a, *q, *r, *eig, *previousDiagonal;
+  real_t *bulk, *a, *scratch, *eig;
   uint16_t i;
   bool_t shifted = true;
-  size_t bulkSize = (size_t)REAL_SIZE_IN_BLOCKS(75) * (size * size * 2 * 4 + size * 2);
+  size_t bulkSize = (size_t)REAL_SIZE_IN_BLOCKS(75) * (size * size * 2 * 2 + size * 7);
 
   if(matrix->header.matrixRows == matrix->header.matrixColumns) {
     if((bulk = allocC47Blocks(bulkSize))) {
-      a   = bulk;
-      q   = bulk + size * size * 2;
-      r   = bulk + size * size * 2 * 2;
-      eig = bulk + size * size * 2 * 3;
-      previousDiagonal = bulk + size * size * 2 * 4;
+      a       = bulk;
+      eig     = bulk + size * size * 2;
+      scratch = bulk + size * size * 2 * 2;
 
       // Convert real34 to real
       for(i = 0; i < size * size; i++) {
@@ -7894,7 +7742,7 @@ static void complexEigenvalues(const complex34Matrix_t *matrix, complex34Matrix_
       }
 
       // Calculate
-      calculateEigenvalues(a, q, r, eig, previousDiagonal, size, shifted, true, eigenContext);
+      calculateEigenvalues(a, scratch, eig, size, shifted, true, eigenContext);
       shifted = false;
 
       // Write back
@@ -7927,11 +7775,11 @@ static void complexEigenvalues(const complex34Matrix_t *matrix, complex34Matrix_
 
 static void realEigenvectors(const real34Matrix_t *matrix, real34Matrix_t *res, real34Matrix_t *ires) {
   const uint16_t size = matrix->header.matrixRows;
-  real_t *bulk, *a, *q, *r, *eig, *previousDiagonal;
+  real_t *bulk, *a, *q, *r, *scratch, *eig;
   uint16_t i, j;
   bool_t isComplex;
   bool_t shifted = true;
-  size_t bulkSize = (size_t)REAL_SIZE_IN_BLOCKS(75) * (size * size * 4 * 2 * 4 + size * size * 2);
+  size_t bulkSize = (size_t)REAL_SIZE_IN_BLOCKS(75) * (size * size * 4 * 2 * 4 + size * 7);
 
   if(matrix->header.matrixRows == matrix->header.matrixColumns) {
     if((bulk = allocC47Blocks(bulkSize))) {
@@ -7939,7 +7787,7 @@ static void realEigenvectors(const real34Matrix_t *matrix, real34Matrix_t *res, 
       q   = bulk + size * size * 4 * 2;
       r   = bulk + size * size * 4 * 2 * 2;
       eig = bulk + size * size * 4 * 2 * 3;
-      previousDiagonal = bulk + size * size * 4 * 2 * 4;
+      scratch = bulk + size * size * 4 * 2 * 4;
 
       // Convert real34 to real
       for(i = 0; i < size * size; i++) {
@@ -7948,7 +7796,7 @@ static void realEigenvectors(const real34Matrix_t *matrix, real34Matrix_t *res, 
       }
 
       // Calculate eigenvalues
-      calculateEigenvalues(a, q, r, eig, previousDiagonal, size, shifted, false, eigenContext);
+      calculateEigenvalues(a, scratch, eig, size, shifted, false, eigenContext);
       shifted = false;
       if(lastErrorCode == ERROR_NO_ROOT_FOUND) {                                                  // the eigenvalues did not converge, so no eigenvectors are returned
         goto fail;
@@ -8059,10 +7907,10 @@ fail:
 
 static void complexEigenvectors(const complex34Matrix_t *matrix, complex34Matrix_t *res) {
   const uint16_t size = matrix->header.matrixRows;
-  real_t *bulk, *a, *q, *r, *eig, *previousDiagonal;
+  real_t *bulk, *a, *q, *r, *scratch, *eig;
   uint16_t i, j;
   bool_t shifted = true;
-  size_t bulkSize = (size_t)REAL_SIZE_IN_BLOCKS(75) * (size * size * 4 * 2 * 4 + size * size * 2);
+  size_t bulkSize = (size_t)REAL_SIZE_IN_BLOCKS(75) * (size * size * 4 * 2 * 4 + size * 7);
 
   if(matrix->header.matrixRows == matrix->header.matrixColumns) {
     if((bulk = allocC47Blocks(bulkSize))) {
@@ -8070,7 +7918,7 @@ static void complexEigenvectors(const complex34Matrix_t *matrix, complex34Matrix
       q   = bulk + size * size * 4 * 2;
       r   = bulk + size * size * 4 * 2 * 2;
       eig = bulk + size * size * 4 * 2 * 3;
-      previousDiagonal = bulk + size * size * 4 * 2 * 4;
+      scratch = bulk + size * size * 4 * 2 * 4;
 
       // Convert real34 to real
       for(i = 0; i < size * size; i++) {
@@ -8079,7 +7927,7 @@ static void complexEigenvectors(const complex34Matrix_t *matrix, complex34Matrix
       }
 
       // Calculate eigenvalues
-      calculateEigenvalues(a, q, r, eig, previousDiagonal, size, shifted, false, eigenContext);
+      calculateEigenvalues(a, scratch, eig, size, shifted, false, eigenContext);
       shifted = false;
       if(lastErrorCode == ERROR_NO_ROOT_FOUND) {                                                  // the eigenvalues did not converge, so no eigenvectors are returned
         goto fail;

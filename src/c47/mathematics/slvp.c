@@ -167,8 +167,8 @@ void fnSlvp(uint16_t unusedButMandatoryParameter) {
         _rootsOfXdEqualsW(&wRe, &wIm, d, roots, realContent, &ctxtReal75);
       }
       else {                                                             // monic companion matrix through the EIGEN QR solver
-        const size_t bulkSize = (size_t)REAL_SIZE_IN_BLOCKS(75) * ((size_t)d * d * 2 * 4 + d * 2);
-        real_t *bulk, *a, *q, *r, *eig, *previousDiagonal;
+        const size_t bulkSize = (size_t)REAL_SIZE_IN_BLOCKS(75) * ((size_t)d * d * 2 * 2 + d * 7);
+        real_t *bulk, *a, *scratch, *eig;
 
         if(!(bulk = allocC47Blocks(bulkSize))) {
           freeC47Blocks(coef, wsSize);
@@ -179,10 +179,8 @@ void fnSlvp(uint16_t unusedButMandatoryParameter) {
           return;
         }
         a   = bulk;
-        q   = bulk + (size_t)d * d * 2;
-        r   = bulk + (size_t)d * d * 2 * 2;
-        eig = bulk + (size_t)d * d * 2 * 3;
-        previousDiagonal = bulk + (size_t)d * d * 2 * 4;
+        eig = bulk + (size_t)d * d * 2;
+        scratch = bulk + (size_t)d * d * 2 * 2;
 
         for(j = 0; j < (uint32_t)d * d * 2; j++) {
           realSetZero(a + j);
@@ -218,7 +216,7 @@ void fnSlvp(uint16_t unusedButMandatoryParameter) {
           }
         }
 
-        calculateEigenvalues(a, q, r, eig, previousDiagonal, d, true, true, &ctxtReal75);
+        calculateEigenvalues(a, scratch, eig, d, true, true, &ctxtReal75);
         if(lastErrorCode != ERROR_NONE) {                                // abort or refusal: write nothing, the central undo puts X and L back
           freeC47Blocks(bulk, bulkSize);
           freeC47Blocks(coef, wsSize);
