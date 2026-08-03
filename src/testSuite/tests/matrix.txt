@@ -1584,3 +1584,14 @@ Out: EC=0 FL_CPXRES=1 FL_ASLIFT=1 RL=ReMa:"M2,2[1,2,2,1]" RX=CxMa:"M2,2[0.866025
 
 TIMEROFF:
 
+; Nilpotent 4x4, A^4 = 0: every eigenvalue is exactly 0, maximally defective. Gates the iteration budget at 134 iterations.
+; The values are not asserted: a quadruple eigenvalue reaches about 18 of the 75 working digits, the comparison requires 30.
+Func: fnEigenvalues
+In:  FL_ASLIFT=0 FL_CPXRES=1 RX=ReMa:"M4,4[1,0,0,-1,-1,0,0,-1,0,-1,0,0,1,0,0,-1]"
+Out: EC=0
+
+; blockdiag([[1E3000,1],[1,1E-3000]],[[1,2],[3,4]]): spectrum 1E3000, 0, (5 +- sqrt 33)/2, first block determinant 0.
+; Gates the deflation criterion: a subdiagonal tested against the size of its diagonal entries loses (5 +- sqrt 33)/2.
+Func: fnEigenvalues
+In:  FL_ASLIFT=0 FL_CPXRES=1 RX=ReMa:"M4,4[1E3000,1,0,0,1,1E-3000,0,0,0,0,1,2,0,0,3,4]"
+Out: EC=0 RX=ReMa:"M1,4[1E3000,5.372281323269014329925305734109465,-0.3722813232690143299253057341094647,0]"
