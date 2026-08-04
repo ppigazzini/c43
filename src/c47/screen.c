@@ -6280,6 +6280,9 @@ void fnSNAP(uint16_t unusedButMandatoryParameter) {
     printf("fnSNAP!\n");
   #endif // PC_BUILD
   resetShiftState();                  //JM To avoid f or g top left of the screen, clear to make sure
+  #if defined(TESTSUITE_BUILD)
+    testClockFrozen = true;           // the capture carries the date and time, so the test build reads a fixed clock and the stored hashes stay put
+  #endif // TESTSUITE_BUILD
   if(!snapSkipRefresh && !screenHoldsDrawnPixels) {   //--snapskiprefresh, or a screen a program drew, keeps the raw graphic screen
     screenUpdatingMode = SCRUPD_AUTO;
     refreshScreen(80);
@@ -6302,11 +6305,15 @@ void fnSNAP(uint16_t unusedButMandatoryParameter) {
     fnP_All_Regs(PRN_STK); //print stack
   }
   xcopy(tamBuffer, ss, TAM_BUFFER_LENGTH);      //Backup the TamBuffer, in case we are in a TAM screen when doing screenshot
+  #if defined(TESTSUITE_BUILD)
+    testClockFrozen = false;
+  #endif // TESTSUITE_BUILD
 }
 
 
 void fnScreenDump(uint16_t unusedButMandatoryParameter) {
   #if defined(PC_BUILD)
+    paintDateTimeForCapture();
     extern char _ioFileNameOverride[];
     FILE *bmp;
     char bmpFileName[22];
