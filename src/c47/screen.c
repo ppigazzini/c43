@@ -2164,7 +2164,9 @@ return res;
       }
     }
     if(temporaryInformation != TI_NO_INFO) {
-      temporaryInformation = TI_NO_INFO;
+      if(item != ITM_SNAP) {            //SNAP captures the screen as it stands, so the long press that runs it keeps the TI
+        temporaryInformation = TI_NO_INFO;
+      }
       lastErrorCode = 0;
       screenUpdatingMode &= ~SCRUPD_MANUAL_STACK;
     }
@@ -6278,7 +6280,6 @@ void fnSNAP(uint16_t unusedButMandatoryParameter) {
     printf("fnSNAP!\n");
   #endif // PC_BUILD
   resetShiftState();                  //JM To avoid f or g top left of the screen, clear to make sure
-  temporaryInformation = TI_NO_INFO;
   if(!snapSkipRefresh && !screenHoldsDrawnPixels) {   //--snapskiprefresh, or a screen a program drew, keeps the raw graphic screen
     screenUpdatingMode = SCRUPD_AUTO;
     refreshScreen(80);
