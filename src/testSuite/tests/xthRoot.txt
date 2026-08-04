@@ -178,7 +178,7 @@ Out: EC=0 FL_SPCRES=1 FL_CPXRES=0 FL_ASLIFT=1 RL=Real:"3.0001" RX=Real:"NaN"
 
 ;with CPXRES set, a negative base with a non-integer root order no longer short circuits to NaN: the complex root exists and is returned
 In:  FL_ASLIFT=0 FL_SPCRES=1 FL_CPXRES=1 RY=LonI:"-8" RX=Real:"3.0001"
-Out: EC=0 FL_SPCRES=1 FL_ASLIFT=1 RL=Real:"3.0001" RX=Real:"NaN"
+Out: EC=0 FL_SPCRES=1 FL_ASLIFT=1 RL=Real:"3.0001" RX=Cplx:"1.00003735208855474924886094379853260879592566656801255076 i 1.73197588482374908266877029538840985947306162932517277753"
 ;-->All 4 tests ^^
 In: FL_CPXRES=0 FL_SPCRES=0
 
@@ -225,7 +225,7 @@ Out: EC=0 FL_SPCRES=1 FL_CPXRES=0 FL_ASLIFT=1 RL=Real:"3.0001" RX=Real:"NaN"
 
 ;with CPXRES set, a negative base with a non-integer root order no longer short circuits to NaN: the complex root exists and is returned
 In:  FL_ASLIFT=0 FL_SPCRES=1 FL_CPXRES=1 RY=ShoI:"-8#10" RX=Real:"3.0001"
-Out: EC=0 FL_SPCRES=1 FL_CPXRES=1 FL_ASLIFT=1 RL=Real:"3.0001" RX=Real:"NaN"
+Out: EC=0 FL_SPCRES=1 FL_CPXRES=1 FL_ASLIFT=1 RL=Real:"3.0001" RX=Cplx:"1.00003735208855474924886094379853260879592566656801255076 i 1.73197588482374908266877029538840985947306162932517277753"
 In: FL_CPXRES=0 FL_SPCRES=0
 
 In:  FL_ASLIFT=0 FL_CPXRES=0 RY=ShoI:"8#10" RX=Real:"2.0001"
@@ -342,7 +342,7 @@ Out: EC=0 FL_SPCRES=1 FL_CPXRES=0 FL_ASLIFT=1 RL=Real:"3.0001" RX=Real:"NaN"
 
 ;with CPXRES set, a negative base with a non-integer root order no longer short circuits to NaN: the complex root exists and is returned
 In:  FL_ASLIFT=0 FL_SPCRES=1 FL_CPXRES=1 RY=Real:"-8" RX=Real:"3.0001"
-Out: EC=0 FL_SPCRES=1 FL_ASLIFT=1 RL=Real:"3.0001" RX=Real:"NaN"
+Out: EC=0 FL_SPCRES=1 FL_ASLIFT=1 RL=Real:"3.0001" RX=Cplx:"1.00003735208855474924886094379853260879592566656801255076 i 1.73197588482374908266877029538840985947306162932517277753"
 ;-->All 4 tests ^^
 In: FL_CPXRES=0 FL_SPCRES=0
 
@@ -538,6 +538,19 @@ Out: EC=0 FL_CPXRES=1 FL_ASLIFT=1 RL=Cplx:"0i1" RX=CxMa:"M2,3[23.140692632779269
 ; below are the ones where old and new disagree.
 ;=======================================================================
 In: FL_CPXRES=0 FL_SPCRES=0
+
+;---------------------------------------
+; Negative base, non-integer root order: the root exists, so with CPXRES
+; set it must be returned rather than short circuited to NaN
+;---------------------------------------
+In:  FL_ASLIFT=0 FL_SPCRES=1 FL_CPXRES=1 RY=Real:"-8" RX=Real:"1.5"
+Out: EC=0 FL_SPCRES=1 FL_CPXRES=1 FL_ASLIFT=1 RL=Real:"1.5" RX=Cplx:"-1.99999999999999999999999999999999999999 i 3.46410161513775458705489268301174473390"
+
+In:  FL_ASLIFT=0 FL_SPCRES=0 FL_CPXRES=1 RY=Real:"-8" RX=Real:"1.5"
+Out: EC=0 FL_SPCRES=0 FL_CPXRES=1 FL_ASLIFT=1 RL=Real:"1.5" RX=Cplx:"-1.99999999999999999999999999999999999999 i 3.46410161513775458705489268301174473390"
+
+In:  FL_ASLIFT=0 FL_SPCRES=1 FL_CPXRES=1 RY=Real:"-8" RX=Real:"-1.5"
+Out: EC=0 FL_SPCRES=1 FL_CPXRES=1 FL_ASLIFT=1 RL=Real:"-1.5" RX=Cplx:"-0.125000000000000000000000000000000000000 i -0.216506350946109661690930792688234045869"
 
 ;---------------------------------------
 ; |x| < 1 with a negative base: no u has -8 as its principal x-th power,

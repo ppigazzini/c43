@@ -178,32 +178,32 @@ static void xthRootComplex(const real_t *aa, const real_t *bb, const real_t *cc,
  ***********************************************/
 void xthRootReal(const real_t *yy, const real_t *xx, realContext_t *realContext) {
   real_t r, o, x, y;
-  uint8_t telltale;
+  bool_t haveResult = false;
 
   realCopy(xx, &x);
   realCopy(yy, &y);
 
-  telltale = 0;
   if(getSystemFlag(FLAG_SPCRES)) {
     //0
     if(   ((realIsZero(&y)                            && (realCompareGreaterEqual(&x, const_0) || (realIsInfinite(&x) && realIsPositive(&x)))))
        || ((realIsInfinite(&y) && realIsPositive(&y)) && (realCompareLessThan(&x, const_0) && (!realIsInfinite(&x))))
       ) {
-      telltale += 1;
+      haveResult = true;
       realSetZero(&o);
     }
 
     //1
     if(((realCompareGreaterEqual(&y, const_0) || (realIsInfinite(&y) && realIsPositive(&y))) && realIsInfinite(&x))) {
-      telltale += 2;
+      haveResult = true;
       realSetOne(&o);
     }
 
     //inf
-    if(   (realIsZero(&y) && (realCompareLessThan(&x, const_0) && (!realIsInfinite(&x)))) // (y=0.) AND (-inf < x < 0)
-       || ((realIsInfinite(&y) && realIsPositive(&y))          && (realCompareGreaterEqual(&x, const_0) && (!realIsInfinite(&x)))) // (y=+inf)  AND (0>= x > inf)
-      ) {
-      telltale += 4;
+    if(   (!realIsInfinite(&x))                                                                                                   // x finite, common to both cases
+       && (   (realIsZero(&y)                             && realCompareLessThan(&x, const_0))                                    // (y=0.)    AND (-inf < x < 0)
+           || ((realIsInfinite(&y) && realIsPositive(&y)) && realCompareGreaterEqual(&x, const_0))                                 // (y=+inf)  AND (0 <= x < inf)
+          )) {
+      haveResult = true;
       realSetPlusInfinity(&o);
     }
 
@@ -211,25 +211,20 @@ void xthRootReal(const real_t *yy, const real_t *xx, realContext_t *realContext)
     realDivideRemainder(&x, const_2, &r, realContext);
     if(    (realIsNaN(&x) || realIsNaN(&y))
        || ((realCompareLessThan(&y, const_0) || (realIsInfinite(&y) && realIsNegative(&y))) && (realIsInfinite(&x)   ))                  // (-inf <= y < 0)  AND (x =(inf or -inf))
-       || ((realCompareLessThan(&y, const_0) && (!realIsInfinite(&y)                      ) && (!realIsAnInteger(&x))))                  // (-inf < y < 0)  AND (x in non-integer)
-       || ((realIsInfinite(&y) && realIsNegative(&y)) && (realIsZero(&r) && realCompareGreaterThan(&x, const_0) && realIsAnInteger(&x)) && !getFlag(FLAG_CPXRES)) // (y=-inf) AND (x is even > 0) [zero r means n/2 has no remainder, therefore even], which has a complex root when CPXRES is set
+       || ((realCompareLessThan(&y, const_0) && (!realIsInfinite(&y)                      ) && (!realIsAnInteger(&x)) && (!getFlag(FLAG_CPXRES)))) // (-inf < y < 0)  AND (x is non-integer)  AND no complex results allowed
+                                                                                                                                        // with CPXRES set this falls through to xthRootComplex instead: a
+                                                                                                                                        // negative base with a non-integer root order has a perfectly good
+                                                                                                                                        // complex root whenever |x| >= 1, e.g. (-8) with x = 1.5
+       || ((realIsInfinite(&y) && realIsNegative(&y)) && (realIsZero(&r) && realCompareGreaterThan(&x, const_0)) && !getFlag(FLAG_CPXRES)) // (y=-inf) AND (x is even > 0) [zero r means x is a multiple of 2, so an even integer], which has a complex root when CPXRES is set
       ) {
-      telltale += 8;
+      haveResult = true;
       realSetNaN(&o);
     }
 
     //-inf
-    realAdd(&x, const_1, &r, realContext);
-    realDivideRemainder(&r, const_2, &r, realContext);
-    if((realIsInfinite(&y) && realIsNegative(&y)) && (realIsZero(&r) && realCompareGreaterThan(&x, const_0) && realIsAnInteger(&x))) { // (y=-inf) AND (x is odd > 0) [zero r means (n+1)/2 has no remainder, therefore even]
-      telltale += 16;
+    if((realIsInfinite(&y) && realIsNegative(&y)) && (realCompareAbsEqual(&r, const_1) && realCompareGreaterThan(&x, const_0))) { // (y=-inf) AND (x is odd > 0) [r still holds x mod 2; only an odd integer leaves +-1]
+      haveResult = true;
       realSetMinusInfinity(&o);
-    }
-
-
-    if(telltale != 0) {
-      convertRealToResultRegister(&o, REGISTER_X, amNone);
-      return;
     }
   }
   else { // not DANGER
@@ -240,25 +235,29 @@ void xthRootReal(const real_t *yy, const real_t *xx, realContext_t *realContext)
       #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
       return;
     }
-    else {
-      if(realIsNaN(&x)||realIsNaN(&y)) {
-        convertRealToResultRegister(const_NaN, REGISTER_X, amNone);
-        return;
-      }
+    if(realIsNaN(&x) || realIsNaN(&y)) {
+      haveResult = true;
+      realSetNaN(&o);
     }
   }
 
-  if(realIsPositive(&y)) {                                         //positive base, no problem, get the power function y^(1/x)
-    realDivide(const_1, &x, &x, realContext);
-
-    PowerReal(&y, &x, &x, realContext);
-    convertRealToResultRegister(&x, REGISTER_X, amNone);
-    return;
-  }  //fall through, but returned
-  else {
-    if(realIsNegative(&y)) {
+  if(!haveResult) {
+    if(realIsPositive(&y)) {                                       //positive base, no problem, get the power function y^(1/x)
+      realDivide(const_1, &x, &x, realContext);
+      PowerReal(&y, &x, &o, realContext);
+    }
+    else {
+      // negative base and odd exp: the root is real. 
       realDivideRemainder(&x, const_2, &r, realContext);
-      if(realIsZero(&r)) {                                          // negative base and even exp     (zero means no remainder means even)
+      if(realCompareAbsEqual(&r, const_1)) {
+        realDivide(const_1, &x, &x, realContext);
+
+        realSetPositiveSign(&y);
+        PowerReal(&y, &x, &o, realContext);
+        realSetNegativeSign(&o);
+      }
+      else {
+        // even exp, or neither odd nor even i.e. not integer: complex either way
         if(!getFlag(FLAG_CPXRES)) {
           displayCalcErrorMessage(ERROR_ARG_EXCEEDS_FUNCTION_DOMAIN, ERR_REGISTER_LINE, REGISTER_X);
           #if (EXTRA_INFO_ON_CALC_ERROR == 1)
@@ -266,43 +265,13 @@ void xthRootReal(const real_t *yy, const real_t *xx, realContext_t *realContext)
           #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
           return;
         }
-        else {
-          xthRootComplex(&y, const_0, &x, const_0, realContext);
-        }
-      } //fall through after Root CC
-      else {
-        realAdd(&x, const_1, &r, realContext);
-        realDivideRemainder(&r, const_2, &r, realContext);
-        if(realIsZero(&r)) {                                        // negative base and odd exp
-          realDivide(const_1, &x, &x, realContext);
-
-          realSetPositiveSign(&y);
-          PowerReal(&y, &x, &x, realContext);
-          realSetNegativeSign(&x);
-
-          convertRealToResultRegister(&x, REGISTER_X, amNone);
-          return;
-        } //fall though, but returned
-        else {      //neither odd nor even, i.e. not integer
-          if(!getFlag(FLAG_CPXRES)) {
-            displayCalcErrorMessage(ERROR_ARG_EXCEEDS_FUNCTION_DOMAIN, ERR_REGISTER_LINE, REGISTER_X);
-            #if (EXTRA_INFO_ON_CALC_ERROR == 1)
-              moreInfoOnError("In function xthRootReal:", "cannot do complex xthRoots when CPXRES is not set", NULL, NULL);
-            #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
-            return;
-          }
-          else {
-            xthRootComplex(&y, const_0, &x, const_0, realContext);
-          }
-        }
-      } //fall through
-    }
-    else {
-      if(realIsZero(&y)) {
-        convertRealToResultRegister(realIsZero(&x) ? const_NaN : const_1, REGISTER_X, amNone);
-      } //fall through, but returned
+        xthRootComplex(&y, const_0, &x, const_0, realContext);
+        return;
+      }
     }
   }
+
+  convertRealToResultRegister(&o, REGISTER_X, amNone);
 }
 
 
