@@ -1072,18 +1072,13 @@ TIMER: DISABLED 030 RCL67 TEST CASE 17: 6x6 integer in integer out, pathological
 
 
 
-; === === === CASE IDENTIFIED AND ERRORED === === ===:
-
-TIMER: TEST ERROR CASE RCL11 --- Not supported; matrix error checked; not in the QR method
+TIMER: RCL11: 4x4 companion of x^4 - 1, the fourth roots of unity
+; The exceptional shift: this companion's trailing 2x2 is [[0,1],[0,0]] at every sweep, so the
+; Wilkinson shift is zero throughout. N[Eigenvalues[{{0,1,0,0},{0,0,1,0},{0,0,0,1},{1,0,0,0}}], 34]
+; All four roots have magnitude 1, so the order below is the deflation order, not a sort: a change
+; to the shift sequence moves it without any value being wrong.
 In: RT=LonI:"0" RZ=LonI:"0" RY=LonI:"0" FL_ASLIFT=0 FL_CPXRES=0 RX=ReMa:"M4,4[0,1,0,0,0,0,1,0,0,0,0,1,1,0,0,0]"
-Out: EC=8 FL_CPXRES=0 FL_ASLIFT=0 RX=ReMa:"M4,4[0,1,0,0,0,0,1,0,0,0,0,1,1,0,0,0]"
-;Wolfram: Out: EC=0 FL_CPXRES=1 FL_ASLIFT=1 RX=CxMa:"M4,4[-1,0,0,0,0,1i1,0,0,0,0,-1i1,0,0,0,0,1]"
-;N[Eigenvalues[{{0,1,0,0},{0,0,1,0},{0,0,0,1},{1,0,0,0}}], 34]
-; [0 1 0 0]
-; [0 0 1 0]
-; [0 0 0 1]
-; [1 0 0 0]
-; Error case: EC=8 - Matrix type not supported by QR algorithm
+Out: EC=0 FL_CPXRES=1 FL_ASLIFT=1 RX=CxMa:"M1,4[0i-1,1i0,0i1,-1i0]"
 
 
 

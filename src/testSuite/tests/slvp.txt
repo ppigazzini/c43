@@ -86,7 +86,7 @@ In:  FL_ASLIFT=0 FL_CPXRES=0 RL=LonI:"852" RX=ReMa:"M1,3[1,0,0]"
 Out: EC=0 FL_CPXRES=0 FL_ASLIFT=1 RL=ReMa:"M1,3[1,0,0]" RX=ReMa:"M1,2[0,0]"
 
 ;=======================================================================================================================
-; x^d = w in closed form (the QR engine refuses circulant companion matrices)
+; x^d = w in closed form
 ;=======================================================================================================================
 ; x^2 + 1: roots +i, -i
 In:  FL_ASLIFT=0 FL_CPXRES=0 RL=LonI:"852" RX=ReMa:"M1,3[1,0,1]"
@@ -174,11 +174,9 @@ In:  FL_ASLIFT=0 FL_CPXRES=0 RL=LonI:"852" RX=ReMa:"M1,21[1,-210,20615,-1256850,
 Out: EC=0 FL_CPXRES=0 FL_ASLIFT=1 RL=ReMa:"M1,21[1,-210,20615,-1256850,53327946,-1672280820,40171771630,-756111184500,11310276995381,-135585182899530,1307535010540395,-10142299865511450,63030812099294896,-311333643161390640,1206647803780373360,-3599979517947607200,8037811822645051776,-12870931245150988800,13803759753640704000,-8752948036761600000,2432902008176640000]" RX=ReMa:"M1,20[20,19,18,17,16,15,14,13,12,11,10,9,8,7,6,5,4,3,2,1]"
 
 ;=======================================================================================================================
-; The engine's circulant screen reads only real parts, so a complex polynomial whose middle coefficients are all purely
-; imaginary while the constant has a real part looks circulant to it although it is not x^d = w: SLVP dodges the screen
-; with a diagonal similarity (superdiagonal 1/2), and the QR solver then delivers these roots, verified independently
-; to 34 digits by 60-digit Horner residuals. p(i) = 0 in exact Gaussian-integer arithmetic, so two roots are exactly
-; i and exactly -1.5436...i and their real parts are asserted as 0
+; A complex polynomial with purely imaginary middle coefficients and a real constant, through the companion matrix.
+; p(i) = 0 in exact Gaussian-integer arithmetic, so two roots are exactly i and exactly -1.5436...i and their real
+; parts are asserted as 0. Roots verified to 34 digits by 60-digit Horner residuals.
 ;=======================================================================================================================
 ; x^4 + i x^3 - 2, exact roots include i
 In:  FL_ASLIFT=0 FL_CPXRES=0 RL=LonI:"852" RX=CxMa:"M1,5[1i0,0i1,0i0,0i0,-2i0]"

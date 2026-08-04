@@ -5371,43 +5371,6 @@ static void adjCpxMat(const real_t *x, uint16_t size, real_t *res) {
 
 
 
-static bool_t isProblematicMatrix(const real_t *matrix, uint16_t size) {
-  // Check if it's a companion matrix first
-  bool_t isCompanion = true;
-  for(int i = 0; i < size-1; i++) {
-    if(!realCompareEqual(matrix + (i * size + (i+1)) * 2, const_1) ||
-       !realIsZero(matrix + (i * size + (i+1)) * 2 + 1)) {
-      isCompanion = false;
-      break;
-    }
-  }
-  if(!isCompanion) {
-    return false;
-  }
-
-  // Specific check for x^n - c = 0 (circulant companion matrices)
-  // These have: bottom row = [c, 0, 0, ..., 0] where c ≠ 0
-  bool_t isCirculant = true;
-
-  // Check if first element is non-zero
-  if(realIsZero(matrix + ((size-1) * size + 0) * 2)) {
-    isCirculant = false;
-  }
-
-  // Check if all other elements in bottom row are zero
-  for(int j = 1; j < size; j++) {
-    if(!realIsZero(matrix + ((size-1) * size + j) * 2)) {
-      isCirculant = false;
-      break;
-    }
-  }
-
-  return isCirculant;
-}
-
-
-
-
 static void QR_decomposition_householder(const real_t *mat, uint16_t size, real_t *q, real_t *r, realContext_t *realContext) {
   uint32_t i, j, k;
 
@@ -7030,14 +6993,6 @@ EIGENVALUES_LINKAGE void calculateEigenvalues(real_t *a, real_t *scratch, real_t
                                                           }
                                                           #endif // EIGENDEBUG
 
-  if(isProblematicMatrix(a, size)) {
-    displayCalcErrorMessage(ERROR_OUT_OF_RANGE, ERR_REGISTER_LINE);
-    #if (EXTRA_INFO_ON_CALC_ERROR == 1)
-      sprintf(errorMessage, "Cannot execute: destination matrix is out of range, or the wrong type for the Householder QR: %d", matrixIndex);
-      moreInfoOnError("In function calculateEigenvalues:", errorMessage, NULL, NULL);
-    #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
-  }
-
   bool_t is_real_symmetric = isRealSymmetric(a, size, realContext);
   #if defined(EIGENDEBUG) || defined(EIGENDEBUGMINIMAL)
     if(is_real_symmetric) {
@@ -7138,11 +7093,9 @@ EIGENVALUES_LINKAGE void calculateEigenvalues(real_t *a, real_t *scratch, real_t
 
 
 
-    // The Hessenberg + Givens core replaces the legacy explicit-QR loop below.
-    // It destroys a; eig still holds the untouched input at this point, so a
-    // failure to converge restores a from it and falls through to the legacy path.
-    if(!converged && lastErrorCode == ERROR_NONE) {                                  // isProblematicMatrix reports and falls through, so a matrix it screened
-      if(eigenHessenbergQr(a, eig, scratch, scratch + (size_t)size * 4, size, realContext)) {   // must not reach the iteration and replace that error code
+    // Destroys a. On non-convergence the caller raises ERROR_NO_ROOT_FOUND and writes no result.
+    if(!converged && lastErrorCode == ERROR_NONE) {
+      if(eigenHessenbergQr(a, eig, scratch, scratch + (size_t)size * 4, size, realContext)) {
         converged = true;
       }
       else {
