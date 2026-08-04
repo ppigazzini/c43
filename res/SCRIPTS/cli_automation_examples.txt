@@ -264,11 +264,9 @@ The same keystroke through each front end: GTK or non-GTK: See in brackets below
   That last line is the point of press. The R/S FUNCTION and the R/S KEY are different things: stop by name leaves the program halted, only the key
   restarts it. The same split is why SHOW pages from the key alone.
 
-snap file names are limited to 21 characters:
-  fnSNAP copies the name into a 22 byte buffer sized for the timestamp name YYYYMMDD-HHMMSS00.bmp, and truncates to fit without saying so. snap appends
-  .bmp itself, so the base name must be 17 characters or fewer.
-    snap aaaaaaaaaabbbbbbb    17 characters   writes aaaaaaaaaabbbbbbb.bmp
-    snap aaaaaaaaaabbbbbbbb   18 characters   writes aaaaaaaaaabbbbbbbb.bm , which is not a bmp
-  Never give snap a path: any path is longer than 17 characters, so it is cut mid path and the capture goes somewhere you did not ask for. Run the sim
-  from the folder you want the captures in and pass a bare name. The TSV companion has its own 40 character limit, and on overflow it falls back to the
-  timestamp name while the bmp keeps the truncated one.
+snap takes a path:
+  The capture name holds a full path, so a script can write straight into the folder it wants without changing folder first. Both files follow the name.
+    ./t47 --reset -e 'nim 5; snap _Project_Improvements/_scratch/mywork/case1'
+  writes case1.bmp and case1.REGS.TSV.T47.TSV in that folder. The path is used verbatim and is relative to the folder you ran the sim from, so a c47 run
+  needs an absolute one. The folder must already exist: a missing folder prints ">>> SNAP: cannot open" and the script carries on.
+  Sim only. On the calculator the name stays short, for the DMCP DATA\ folder.

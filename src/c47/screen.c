@@ -6326,7 +6326,7 @@ void fnScreenDump(uint16_t unusedButMandatoryParameter) {
     paintDateTimeForCapture();
     extern char _ioFileNameOverride[];
     FILE *bmp;
-    char bmpFileName[22];
+    char bmpFileName[C47_PATH_MAX];   // holds whatever _ioFileNameOverride holds; fnMenuDump uses 1024 for the same job
     time_t rawTime;
     struct tm *timeInfo;
     int32_t x, y;
@@ -6356,6 +6356,10 @@ void fnScreenDump(uint16_t unusedButMandatoryParameter) {
       }
     }
     bmp = fopen(bmpFileName, "wb");
+    if(bmp == NULL) {               //a name whose folder does not exist: report and leave, the writes below take no NULL
+      printf(">>> SNAP: cannot open %s\n", bmpFileName);
+      return;
+    }
 
     fwrite("BM", 1, 2, bmp);        // Offset 0x00  0  BMP header
 
