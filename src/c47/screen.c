@@ -6275,6 +6275,16 @@ static void displayLRtemporaryInformation(char *prefix1, char *prefix2, char *pr
   }
 
 
+// SNAP details compiled during the rationalization of TI, and DAT prints on SNAP
+// ACCESS FROM:   Ctrl+S, SNAP key, SNAP softkey, R47 longpress EXIT, DSL snap, PRLCD with PRTACT clear.
+// WRITERS:       fnScreenDump on PC, standardScreenDump on DMCP. The GTK mockup calls fnScreenDump too.
+// f+DISP:        key 44 (c47.c) and the PSE key loop (input.c) call standardScreenDump direct: no refresh, live screen.
+// TI:            survives a capture. SNAP is excluded in runProgram, processKeyAction and showFunctionName.
+// CLOCK:         date and time paint on a minute change only, and never while a program runs.
+// ERASE:         a graph draw or a program screen clear wipes the field, and the throttle then skips the repaint.
+// REPAINT:       paintDateTimeForCapture() forces one paint, in both writers, so f-DISP gets it too.
+// PIXEL etc.:    screenHoldsDrawnPixels keeps a CLLCD, PIXEL, POINT or AGRAPH screen blank. snapSkipRefresh keeps the raw screen.
+// testSuite:     TESTSUITE_BUILD freezes the clock across fnSNAP (testClockFrozen) so stored capture hashes hold.
 void fnSNAP(uint16_t unusedButMandatoryParameter) {
   #if defined(PC_BUILD)
     printf("fnSNAP!\n");
