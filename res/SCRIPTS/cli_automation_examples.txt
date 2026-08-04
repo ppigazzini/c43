@@ -60,7 +60,8 @@ Loading a formula from the command line, with no program at all:
   The swap leaves the old formula in X, an empty string for a formula just created, which is why the line ends with a fresh ENTER.
   This loads and displays a formula, nothing more. An engine driven off it stops with "cannot convert Register 100 from a string", so to run f' or a solver put the
   formula in with X.EDIT from a program, as the derivative example below does.
-  Multiply is × and never *. Do not use *. A star does not fail: it is stored and shown as typed, the reader stops there, and the rest of the formula is dropped.
+  Multiply takes × or ·, and a * is read as the same thing. Divide takes / and the obelus ÷ alike. A star is shown as × and an obelus as /. Neither character can be
+  part of a variable name.
 
 Named variable as a program operand:
   To store to or recall from a named variable, put the name in quotes:  STO 'cva'  or  RCL 'cva'.  rejig takes plain quotes ('cva') or curly quotes (‘cva’) and always
@@ -149,9 +150,9 @@ A function a softmenu starts, headless (the equation derivative):
   Encode the formula loader with  ./rejig listing.txt -o eqr.p47 :
     LBL 'EQR' '1/vv' X.EDIT RTN
   and the script, one line, run as  ./t47 --reset --script deriv.t47 :
-    readp eqr.p47; xeq EQR; menu {f'}; var vv 1; item 2377; puts "deriv=[reg X]"
+    readp eqr.p47; xeq EQR; menu {f'}; var vv 1; xeq {Calc f'}; puts "deriv=[reg X]"
   (d/dvv of 1/vv at vv = 1 is -1. Opening the menu selects the single variable and stops there, so put the point in that variable and then run the Calc f' softkey.
-   That key is item 2377 and has no name xeq will take, which is what item <n> is the fallback for.)
+   That key is Calc f', and the braces round it are for the apostrophe, exactly as they are round the menu name. The reading carries the finite difference error.)
   A PROGRAM derivative is driven like SOLVE and ∫f d: PGMDRV names the program, then f' or f" names the variable. The point comes off the stack and the answer
   replaces it:  nim 3; xeq PGMDRV FX2; xeq {f'} zz  answers 6 for a program squaring zz. The program MUST declare the variable with MVAR: leave the MVAR out and the
   answer is 0 with nothing said, because the engine has no variable to move. The legacy >f'(x)< and >f"(x)< take a program label there instead.
