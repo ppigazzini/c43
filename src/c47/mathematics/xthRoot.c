@@ -9,75 +9,164 @@
 #include "c47.h"
 
 /********************************************//**
+ * \brief find R such that R^X == Y
+ *
+ * Cases with no solution
+ * 1) X is pure imaginary and |yImag|>e^|xImag| i.e. ⁱ√25i
+ * 2) xReal² + xImag² < |xReal| also depending on Y being typically 
+ *    around negative real axis. i.e. ⁰·⁵√(-2)
+ *
+ * exp(Log Y / X) is a root only when its imaginary
+ * part lands in [-pi, pi]. An r whose argument falls outside 
+ * does NOT satisfy r^X = Y. Adding 2·pi·k to Arg Y before the division
+ * shifts Im into the strip when a suitable integer k exists -- and
+ * when no k does, Y has no X-th root.
+ *
+ * Im is linear in k, so the valid branches are exactly the integers in
+ * an interval. k = 0 is picked whenever it is valid (~99% of calls)
+ * otherwise the valid k closest to 0 is picked.
+ *
+ * The strip is tested CLOSED instead of the mathematically correct
+ * half-open ]-pi, pi]. Technically wrong but in it lets the X = -1 case
+ * through.
+ *
+ * On the border of the roots existence it may produce a wrong answer.
+ * Did some attempts to be more precise but they ended up too 
+ * complex and heavy. (Jolbas)
+ *
+ * \return true and r in rReal, rImag; false when no such r exists
+ ***********************************************/
+static bool_t cpxXthRoot(const real_t *yReal, const real_t *yImag, const real_t *xReal, const real_t *xImag,
+                           real_t *rReal, real_t *rImag, realContext_t *realContext) {
+  real_t x2, lnYReal, lnYImag, lnRReal, lnRImag, k, step;
+  bool_t imWasPositive;
+
+  if(realIsZero(xReal) && realIsZero(xImag)) {                   // r^0 = 1 whatever r is
+    if(realCompareEqual(yReal, const_1) && realIsZero(yImag)) {
+      realSetOne(rReal);
+      realSetZero(rImag);
+      return true;
+    }
+    return false;
+  }
+
+  if(realIsZero(yReal) && realIsZero(yImag)) {                   // 0^X = 0 needs Re X > 0
+    if(realCompareGreaterThan(xReal, const_0)) {
+      realSetZero(rReal);
+      realSetZero(rImag);
+      return true;
+    }
+    return false;
+  }
+
+  lnComplex(yReal, yImag, &lnYReal, &lnYImag, realContext);
+  realMultiply(xReal, xReal, &x2, realContext);
+  realFMA(xImag, xImag, &x2, &x2, realContext);                  // |X|²
+
+  realMultiply(xReal, &lnYImag, &lnRImag, realContext);
+  if(!realIsZero(xImag)) {                                       // a real X would make this 0*inf = NaN for an infinite Y
+    realMultiply(xImag, &lnYReal, &lnRReal, realContext);
+    realSubtract(&lnRImag, &lnRReal, &lnRImag, realContext);
+  }
+  realDivide(&lnRImag, &x2, &lnRImag, realContext);              // Im(Log Y / X), branch 0
+
+  if(realIsSpecial(&lnRImag)) {
+    return false;                                                // Arg r runs off: an infinite Y with a complex X, or NaN in
+  }
+  realSetZero(&k);
+
+  if(realCompareAbsGreaterThan(&lnRImag, const39_pi)) {          // branch 0 is out
+    if(realIsZero(xReal)) {
+      return false;                                              // Im does not depend on k
+    }
+
+    realCopyAbs(xReal, &step);
+    realMultiply(&step, const39_2pi, &step, realContext);
+    realDivide(&step, &x2, &step, realContext);                  // k steps for Im
+
+    // Steps to bring |Im| back to at most pi.
+    realCopyAbs(&lnRImag, &k);
+    realSubtract(&k, const39_pi, &k, realContext);
+    realDivide(&k, &step, &k, realContext);
+    realToIntegralValue(&k, &k, DEC_ROUND_CEILING, realContext); // at least 1
+
+    imWasPositive = realIsPositive(&lnRImag);
+    if(imWasPositive) {
+      realChangeSign(&step);
+    }
+    realFMA(&k, &step, &lnRImag, &lnRImag, realContext);
+    if(realCompareAbsGreaterThan(&lnRImag, const39_pi)) {
+      return false;                                              // no k gives a valid root
+    }
+
+    if(imWasPositive == realIsPositive(xReal)) {
+      realChangeSign(&k);
+    }
+    realMultiply(&k, const39_2pi, &k, realContext);              // k·2·pi
+  }
+
+  realAdd(&lnYImag, &k, &lnRReal, realContext);
+  realMultiply(xImag, &lnRReal, &lnRReal, realContext);
+  realFMA(xReal, &lnYReal, &lnRReal, &lnRReal, realContext);
+  realDivide(&lnRReal, &x2, &lnRReal, realContext);              // Re(Log r)
+
+  if(realIsInfinite(&lnRReal)) {
+    realPolarToRectangular(realIsPositive(&lnRReal) ? const_plusInfinity : const_0, &lnRImag, rReal, rImag, realContext);
+  }
+  else {
+    expComplex(&lnRReal, &lnRImag, rReal, rImag, realContext);
+  }
+
+  // Remove residue due to going through polar form and back
+  realCopyAbs(&lnRImag, &k);
+  if(realCompareEqual(&k, const39_pi)) {
+    realSetZero(rImag);
+  }
+  else if(realCompareEqual(&k, const39_piOn2)) {
+    realSetZero(rReal);
+  }
+
+  return true;
+}
+
+/********************************************//**
  * \brief (a+ib) ^ (1/(c+id))
  *
  * \param[in] Expecting a,b,c,d:   Y = a +ib;   X = c +id
  * \return REGISTER Y unchanged. REGISTER X with result of (a+ib) ^ (1/(c+id))
  ***********************************************/
 static void xthRootComplex(const real_t *aa, const real_t *bb, const real_t *cc, const real_t *dd, realContext_t *realContext) {
-  real_t theta, a, b, c, d;
+  real_t rReal, rImag;
 
-  realCopy(aa, &a);
-  realCopy(bb, &b);
-  realCopy(cc, &c);
-  realCopy(dd, &d);
-
-  if(realIsInfinite(&a) || realIsInfinite(&b)) {          // an infinite base carries an angle, which PowerComplex() turns by 1/x
-    real_t er, ei, rr, ri;
-
-    if(realIsZero(&c) && realIsZero(&d)) {                // a 0th root is not defined
-      convertComplexToResultRegister(const_NaN, const_NaN, REGISTER_X);
-      return;
-    }
-
-    divComplexComplex(const_1, const_0, &c, &d, &er, &ei, realContext);
-    if(realIsZero(&er) && realIsZero(&ei)) {              // an infinite order leaves y^0, indeterminate for an infinite base
-      convertComplexToResultRegister(const_NaN, const_NaN, REGISTER_X);
-      return;
-    }
-
-    PowerComplex(&a, &b, &er, &ei, &rr, &ri, realContext);
-    convertComplexToResultRegister(&rr, &ri, REGISTER_X);
+  // X = 0 is not tested here: cpxXthRoot does that.
+  if(!getSystemFlag(FLAG_SPCRES) && (realIsNaN(aa) || realIsNaN(bb) || realIsNaN(cc) || realIsNaN(dd))) {
+    convertComplexToResultRegister(const_NaN, const_NaN, REGISTER_X);
     return;
   }
 
-  if(!getSystemFlag(FLAG_SPCRES)) {
-    if(realIsZero(&c)&&realIsZero(&d)) {
-      displayCalcErrorMessage(ERROR_ARG_EXCEEDS_FUNCTION_DOMAIN, ERR_REGISTER_LINE, REGISTER_X);
-      #if (EXTRA_INFO_ON_CALC_ERROR == 1)
-        moreInfoOnError("In function xthRootComplex: 0th Root is not defined!", NULL, NULL, NULL);
-      #endif //  (EXTRA_INFO_ON_CALC_ERROR == 1)
-      return;
-     }
+  if(cpxXthRoot(aa, bb, cc, dd, &rReal, &rImag, realContext)) {
+    convertComplexToResultRegister(&rReal, &rImag, REGISTER_X);
+    return;
+  }
+
+  // Y has no X-th root at all -- not "none on the branch we looked at". The
+  // branches searched are branches of Log Y, and every one of them was ruled
+  // out. This is a real answer, not a failure to compute: Y = (-8) with X = 0.5
+  // asks for an R whose square root is -8, and no complex number has that.
+  if(getSystemFlag(FLAG_SPCRES)) {
+    if(getRegisterDataType(REGISTER_X) == dtComplex34 || getRegisterDataType(REGISTER_Y) == dtComplex34) {
+      convertComplexToResultRegister(const_NaN, const_NaN, REGISTER_X);
+    }
     else {
-      if(realIsNaN(&a)||realIsNaN(&b)||realIsNaN(&c)||realIsNaN(&d)) {
-        convertComplexToResultRegister(const_NaN, const_NaN, REGISTER_X);
-        return;
-      }
+      convertRealToResultRegister(const_NaN, REGISTER_X, amNone);   // real in, real NaN out
     }
   }
-
-  if(realIsZero(&a) && realIsZero(&b) && !realIsZero(&c)) {
-    convertComplexToResultRegister(const_0, const_0, REGISTER_X);
-    return;
+  else {
+    displayCalcErrorMessage(ERROR_ARG_EXCEEDS_FUNCTION_DOMAIN, ERR_REGISTER_LINE, REGISTER_X);
+    #if (EXTRA_INFO_ON_CALC_ERROR == 1)
+      moreInfoOnError("In function xthRootComplex:", "Y has no X-th root: no R satisfies R" STD_SUP_x " = Y", NULL, NULL);
+    #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
   }
-
-  divRealComplex(const_1, &c, &d, &c, &d, realContext);
-
-  //From power.c
-  realRectangularToPolar(&a, &b, &a, &theta, realContext);
-  WP34S_Ln(&a, &a, realContext);
-  realMultiply(&a, &d, &b, realContext);
-  realFMA(&theta, &c, &b, &b, realContext);
-  realChangeSign(&theta);
-  realMultiply(&a, &c, &a, realContext);
-  realFMA(&theta, &d, &a, &a, realContext);
-  realExp(&a, &c, realContext);
-  realPolarToRectangular(const_1, &b, &a, &b, realContext);
-  realMultiply(&c, &b, &d, realContext);
-  realMultiply(&c, &a, &c, realContext);
-
-  convertComplexToResultRegister(&c, &d, REGISTER_X);
 }
 
 
@@ -347,6 +436,14 @@ static void doXthRootCplx(void) {                       //checked
   real_t a, b, c, d;
 
   if(!getRegisterAsComplex(REGISTER_Y, &a, &b) || !getRegisterAsComplex(REGISTER_X, &c, &d)) {
+    return;
+  }
+
+  // An infinite Y used to answer inf + inf i whatever the direction. That is
+  // only right for Arg Y = pi/4; crootComplex now derives the direction from
+  // Arg Y like sqrt does. The 0th root of an infinity keeps its own answer.
+  if((realIsInfinite(&a) || realIsInfinite(&b)) && realIsZero(&c) && realIsZero(&d)) {
+    convertComplexToResultRegister(const_NaN, const_NaN, REGISTER_X);
     return;
   }
 
