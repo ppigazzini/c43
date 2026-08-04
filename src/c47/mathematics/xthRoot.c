@@ -87,7 +87,7 @@ static void xthRootComplex(const real_t *aa, const real_t *bb, const real_t *cc,
  * \param[in] Expecting x,y
  * \return REGISTER Y unchanged. REGISTER X with result of y^x
  ***********************************************/
-void xthRootReal(real_t *yy, real_t *xx, realContext_t *realContext) {
+void xthRootReal(const real_t *yy, const real_t *xx, realContext_t *realContext) {
   real_t r, o, x, y;
   uint8_t telltale;
 
