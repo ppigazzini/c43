@@ -6343,8 +6343,8 @@ static void printEigenvalues(const char *heading, const real_t *matrix, uint16_t
   }
 }
 
-static void printEigenvaluesComparison(const char *heading, const real_t *a, const real_t *eig, uint16_t size, int iteration, int converged) {
-  printf("\n\n%s, After %d iterations, converged = %d\n", heading, iteration, converged);
+static void printEigenvaluesComparison(const char *heading, const real_t *a, const real_t *eig, uint16_t size, int converged) {
+  printf("\n\n%s, converged = %d\n", heading, converged);
   printf("    Template  = 1.234567890123456789012345678901234\n");
   printEigenvalues("  eigenvalues a:", a, size);
   printEigenvalues("  eigenvalues eig:", eig, size);
@@ -6959,20 +6959,14 @@ static bool_t eigenHessenbergQr(real_t *a, real_t *eig, real_t *scratch1, real_t
 
 EIGENVALUES_LINKAGE void calculateEigenvalues(real_t *a, real_t *scratch, real_t *eig, uint16_t size, bool_t shifted, bool_t reducedSignificantDigits, realContext_t *realContext) {
 
-  real_t progress_indicator;
-  real_t shiftRe, shiftIm;
-  realSetZero(&progress_indicator);
 
   uint16_t i, j;
-  uint16_t iteration = 0;
-  uint16_t activeSize = size;
   bool_t converged = false;
 
-  #define SIZE size         // do not change to activeSize, RCL00, 01, case 14, case 16 breaks
 
 
   #if defined(EIGENDEBUG1)
-  printf("Before start: size=%d, activeSize=%d\n", size, activeSize);
+  printf("Before start: size=%d\n", size);
   #endif
 
  // shifted = false;       //Can disable shifts here - they cause instability in minimal cases.
@@ -7005,8 +6999,6 @@ EIGENVALUES_LINKAGE void calculateEigenvalues(real_t *a, real_t *scratch, real_t
 
 
   // Initialize shift values
-    realSetZero(&shiftRe);
-    realSetZero(&shiftIm);
 
 
     // Initialize eig (size*size*2 reals) to zero.
@@ -7109,9 +7101,7 @@ EIGENVALUES_LINKAGE void calculateEigenvalues(real_t *a, real_t *scratch, real_t
 
 
 #if defined(EIGENDEBUG) || defined(EIGENDEBUG2) || defined(EIGENDEBUGMINIMAL)
-if(iteration % 20 == 0) {
   printf("==== End QR loop and start post processing after QR loop exit \n");
-}
 #endif
 
 
@@ -7120,8 +7110,6 @@ if(iteration % 20 == 0) {
                                                                     debugf("Exiting Main QR Loop");
                                                                     printf("\n=== EXITED MAIN LOOP ===\n");
                                                                     printf("converged = %d\n", converged);
-                                                                    printf("iteration = %d (max = %d)\n", iteration, maxEigenIter);
-                                                                    printf("activeSize = %d\n", activeSize);
                                                                     printf("lastErrorCode = %d\n", lastErrorCode);
                                                                     printf("\nFinal diagonal elements:\n");
                                                                     for(int k = 0; k < size; k++) {
@@ -7138,7 +7126,7 @@ if(iteration % 20 == 0) {
                                                                       printRealToConsole(eig + ((k-1) * size + (k)) * 2, "", " + ");
                                                                       printRealToConsole(eig + ((k-1) * size + (k)) * 2 + 1, "", "i\n");
                                                                     }
-                                                                    printEigenvaluesComparison("EIGENVAL after main QR loop", a, eig, size, iteration, converged);
+                                                                    printEigenvaluesComparison("EIGENVAL after main QR loop", a, eig, size, converged);
                                                                     #endif //EIGENDEBUG
 
 
@@ -7157,9 +7145,7 @@ if(iteration % 20 == 0) {
 
 
 #if defined(EIGENDEBUG) || defined(EIGENDEBUG2) || defined(EIGENDEBUGMINIMAL)
-if(iteration % 20 == 0) {
   printf("==== 2x2 block scan and solve \n");
-}
 #endif
 
 
@@ -7169,9 +7155,9 @@ if(iteration % 20 == 0) {
     #endif
 
     // Each block of the final quasi-triangular eig is solved on its own, and solveEigenBlock writes the eigenvalues of a 2x2 or 3x3 block on the diagonal of a.
-    // The top-left block that deflation left at activeSize 2 or 3 is one block; below it a subdiagonal element under the threshold ends a block. A 1x1 block keeps
-    // the diagonal of a. A longer block, or a block with an element below it at the threshold or above, did not converge and is reported as no root found, unless
-    // an error is already set.
+    // A subdiagonal element under the threshold ends a block, and a 1x1 block keeps the diagonal of a. A longer block, or a block with an element below it at the
+    // threshold or above, did not converge and is reported as no root found, unless an error is already set. eigenHessenbergQr returns a diagonal eig, so every
+    // block is 1x1 and this scan is the check that it is.
     {
       real_t blockThreshold, mag;
       #if defined(POST_QR_RELATIVE_BLOCK_CHECK)
@@ -7185,9 +7171,6 @@ if(iteration % 20 == 0) {
         bool_t coupled = false;
         for(j = i; j + 1 < size; j++) {                                                     // j stops on the last row of the block that starts on row i
           real_t offdiag_mag;
-          if(i == 0 && j + 1 < activeSize && activeSize <= 3) {
-            continue;
-          }
           complexMagnitude(eig + ((j + 1) * size + j) * 2, eig + ((j + 1) * size + j) * 2 + 1, &offdiag_mag, realContext);
           if(realIsZero(&offdiag_mag) || realCompareLessThan(&offdiag_mag, &blockThreshold)) {
             break;
@@ -7215,10 +7198,9 @@ if(iteration % 20 == 0) {
         }
       }
     }
-    shifted = false;
 
                                                                     #if defined(EIGENDEBUG)
-                                                                    printEigenvaluesComparison("After activesize checking and solves... before sorting and conditioning", a, eig, size, iteration, converged);
+                                                                    printEigenvaluesComparison("before sorting and conditioning", a, eig, size, converged);
                                                                     #endif //EIGENDEBUG
 
 
@@ -7256,7 +7238,7 @@ if(iteration % 20 == 0) {
     complexMagnitude(eig, eig + 1, &maxM, realContext);
 
                                                                     #if defined(EIGENDEBUG)
-                                                                    printEigenvaluesComparison("after sorting and before condition checking...", a, eig, size, iteration, converged);
+                                                                    printEigenvaluesComparison("after sorting and before condition checking...", a, eig, size, converged);
                                                                     #endif //EIGENDEBUG
 
 
@@ -7311,13 +7293,13 @@ if(iteration % 20 == 0) {
                                                                     realCopy(eig + (i * size + i) * 2 + 1, a + (i * size + i) * 2 + 1);
                                                                   }
 
-                                                                    printEigenvaluesComparison("EIGENVAL after conditioning...", a, eig, size, iteration, converged);
+                                                                    printEigenvaluesComparison("EIGENVAL after conditioning...", a, eig, size, converged);
                                                                 #endif //EIGENDEBUG
 
   } // size > 3
 
                                                                 #if defined(EIGENDEBUG) || defined(EIGENDEBUGMINIMAL)
-                                                                  printEigenvaluesComparison("eig end of 2, 3, >3:", a, eig, size, iteration, converged);
+                                                                  printEigenvaluesComparison("eig end of 2, 3, >3:", a, eig, size, converged);
                                                             //      printComplexMatrix("eig end of 2, 3, >3:",eig, size, size, &ctxtReal4);
                                                                 #endif
 
@@ -7359,9 +7341,6 @@ if(iteration % 20 == 0) {
   if((--currentSolverNestingDepth) == 0) {
     clearSystemFlag(FLAG_SOLVING);
   }
-  #if defined(PC_BUILD)
-    printf("End of EIGEN, %d iterations\n", iteration);
-  #endif
 
 }
 
