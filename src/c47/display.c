@@ -571,9 +571,6 @@ overRange:
       int8_t ii=0;
       while(tmpString100[ii]!=0) {                       //skip all zeroes
         while(tmpString100[ii] == '0') {
-          if(tmpString100[ii] == 0) {
-            break;
-          }
           ii++;
         }                                                //counter at first non-'0' or at end
         if(tmpString100[ii] == 0) {                      //Stop at the terminator: the zero-skip above lands on it when the digits run out, and every scan below indexes from ii.
@@ -584,9 +581,6 @@ overRange:
 
             ii++;                                        //move to first non-'.' and skip all zeroes
             while(tmpString100[ii] == '0') {
-              if(tmpString100[ii] == 0) {
-                break;
-              }
               ii++;
             }                                            //counter at first non-'0' or end, eg. 3.14159265358979E+15
             // printf("------- 004a >>>>%s|, %i, displayFormatDigits=%i\n",tmpString100, ii, displayFormatDigits);
