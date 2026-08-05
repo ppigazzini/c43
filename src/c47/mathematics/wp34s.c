@@ -3278,12 +3278,13 @@ void WP34S_LambertW(const real_t *x, real_t *res, bool_t negativeBranch, realCon
  * .04/.05 temporary
  */
 void WP34S_ComplexLambertW(const real_t *xReal, const real_t *xImag, real_t *resReal, real_t *resImag, realContext_t *realContext) {
-  real_t pr, pi, qr, qi, zr, zi, wr, wi, tr, ti;
+  real_t pr, pi, qr, qi, zr, zi, wr, wi, tr, ti, dr, di, d, dPrev;
   const real_t *piConstant = realContext->digits <= 39 ? const39_pi : const75_pi;
   const real_t *piOn2Constant = realContext->digits <= 39 ? const39_piOn2 : const75_piOn2;
   const real_t *tolerance = const_1e_37;
   const bool_t negativeImaginarySide = realIsNegative(xImag);
-  bool_t converged = false;
+  int32_t iteration = 0;
+  int32_t flat = 0;
 
   if(realIsNaN(xReal) || realIsNaN(xImag) || (realIsInfinite(xReal) && realIsInfinite(xImag))) {
     realSetNaN(resReal);
@@ -3332,7 +3333,12 @@ void WP34S_ComplexLambertW(const real_t *xReal, const real_t *xImag, real_t *res
     realCopy(&pr, &wr);
     realCopy(&pi, &wi);
   }
-  for(int32_t iteration = 0; iteration < 256; iteration++) { // LamW_cloop
+  realCopy(const_plusInfinity, &dPrev);
+  while(1) { // LamW_cloop
+    if(monitorExit(&iteration, "Iter: ")) {
+      break;
+    }
+
     expComplex(&pr, &pi, &qr, &qi, realContext);
     realCopy(&qr, &tr);
     realCopy(&qi, &ti);
@@ -3344,17 +3350,30 @@ void WP34S_ComplexLambertW(const real_t *xReal, const real_t *xImag, real_t *res
     divComplexComplex(&qr, &qi, &tr, &ti, &qr, &qi, realContext);
     realSubtract(&wr, &qr, &wr, realContext);
     realSubtract(&wi, &qi, &wi, realContext);
-    if(WP34S_RelativeError(&wr, &pr, tolerance, realContext) && WP34S_RelativeError(&wi, &pi, tolerance, realContext)) {
-      converged = true;
+    if(realIsSpecial(&wr) || realIsSpecial(&wi)) {
+      // The iteration has broken down, so further evaluation cannot recover.
+      realSetNaN(&wr);
+      realSetNaN(&wi);
       break;
     }
+    if(WP34S_RelativeError(&wr, &pr, tolerance, realContext) && WP34S_RelativeError(&wi, &pi, tolerance, realContext)) {
+      break;
+    }
+    realSubtract(&wr, &pr, &dr, realContext), realSubtract(&wi, &pi, &di, realContext);
+    complexMagnitude(&dr, &di, &d, realContext);
+    // Near the branch point the step settles into a two-cycle at the working precision.
+    if(realCompareGreaterEqual(&d, &dPrev) && WP34S_ComplexRelativeError(&wr, &wi, &pr, &pi, const_1e_34, realContext)) {
+      flat++;
+      if(flat >= 2) {
+        break;
+      }
+    }
+    else {
+      flat = 0;
+    }
+    realCopy(&d, &dPrev);
     realCopy(&wr, &pr);
     realCopy(&wi, &pi);
-  }
-  if(!converged) {
-    realSetNaN(resReal);
-    realSetNaN(resImag);
-    return;
   }
   if(realIsZero(xImag) && negativeImaginarySide) {
     realSetNegativeSign(&wi);

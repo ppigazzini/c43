@@ -14,6 +14,14 @@ static void wPosReal(void) {
     return;
   }
 
+  if(realIsInfinite(&x) && !getSystemFlag(FLAG_SPCRES)) {
+    displayCalcErrorMessage(ERROR_ARG_EXCEEDS_FUNCTION_DOMAIN, ERR_REGISTER_LINE, REGISTER_X);
+    #if (EXTRA_INFO_ON_CALC_ERROR == 1)
+      moreInfoOnError("In function wPosReal:", "cannot use " STD_PLUS_MINUS STD_INFINITY " as X input of W when flag D is not set", NULL, NULL);
+    #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
+    return;
+  }
+
   realCopy(const39_1oneE, &res);
   realSetNegativeSign(&res);
   if(realIsNaN(&x) || realCompareGreaterEqual(&x, &res)) {
@@ -36,6 +44,14 @@ static void wPosCplx(void) {
   real_t xr, xi, resr, resi;
 
   if(!getRegisterAsComplex(REGISTER_X, &xr, &xi)) {
+    return;
+  }
+
+  if((realIsInfinite(&xr) || realIsInfinite(&xi)) && !getSystemFlag(FLAG_SPCRES)) {
+    displayCalcErrorMessage(ERROR_ARG_EXCEEDS_FUNCTION_DOMAIN, ERR_REGISTER_LINE, REGISTER_X);
+    #if (EXTRA_INFO_ON_CALC_ERROR == 1)
+      moreInfoOnError("In function wPosCplx:", "cannot use " STD_PLUS_MINUS STD_INFINITY " as X input of W when flag D is not set", NULL, NULL);
+    #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
     return;
   }
 
