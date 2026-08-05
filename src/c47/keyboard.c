@@ -109,7 +109,7 @@ static void executeFunction(const char *data, int16_t item_);
         else if((currentSolverStatus & SOLVER_STATUS_USES_FORMULA) && (currentSolverStatus & SOLVER_STATUS_INTERACTIVE) && ((currentSolverStatus & SOLVER_STATUS_EQUATION_MODE) == SOLVER_STATUS_EQUATION_SOLVER) && dynamicMenuItem == 4) {
           item = -MNU_Solver_TOOL;
         }
-        else if((currentSolverStatus & SOLVER_STATUS_USES_FORMULA) && (currentSolverStatus & SOLVER_STATUS_INTERACTIVE) && *getNthString(dynamicSoftmenu[softmenuStack[0].softmenuId].menuContent, dynamicMenuItem) == 0) {
+        else if((currentSolverStatus & SOLVER_STATUS_USES_FORMULA) && (currentSolverStatus & SOLVER_STATUS_INTERACTIVE) && (dynamicMenuItem >= dynamicSoftmenu[softmenuStack[0].softmenuId].numItems || *getNthString(dynamicSoftmenu[softmenuStack[0].softmenuId].menuContent, dynamicMenuItem) == 0)) {
           item = ITM_NOP;
         }
 
@@ -137,13 +137,13 @@ static void executeFunction(const char *data, int16_t item_);
           item = MNU_DYNAMIC;
         }
 
-//integral MNU_Sf
-        else if((IS_EQN_INTEGRATE) && dynamicMenuItem == 4) {
+//integral MNU_Sf: items 4 and 5 are the two action keys only in the formula menu, where parseEquation reserves them; a program's MVAR list puts its own variables there
+        else if((currentSolverStatus & SOLVER_STATUS_USES_FORMULA) && (IS_EQN_INTEGRATE) && dynamicMenuItem == 4) {
           item = -MNU_Sf_TOOL;
         }
 
 //integral y to x
-        else if((IS_EQN_INTEGRATE) && dynamicMenuItem == 5) {
+        else if((currentSolverStatus & SOLVER_STATUS_USES_FORMULA) && (IS_EQN_INTEGRATE) && dynamicMenuItem == 5) {
           item = ITM_INTEGRAL_YX;
         }
 
@@ -575,6 +575,7 @@ static void executeFunction(const char *data, int16_t item_);
 
   uint8_t asnKey[4] = {0, 0, 0, 0};
   bool_t releaseOverride = false;
+  bool_t showScreenDismissed = false;               //this press closed a SHOW or WHO screen, which clears temporaryInformation before EXIT is handled
 
   #if defined(PC_BUILD)
     void btnFnPressed(GtkWidget *notUsed, GdkEvent *event, gpointer data) {
@@ -599,6 +600,8 @@ static void executeFunction(const char *data, int16_t item_);
                     #endif //VERBOSEKEYS
       if(SHOWMODE || currentMenu() == -MNU_SHOW) {
         closeShowMenu();
+        releaseOverride = true;                     //the key that dismissed the screen is swallowed: neither press nor release acts
+        return;
       }
 
       FN_timed_out_to_NOP_or_Executed = false;
@@ -1802,6 +1805,10 @@ bool_t nimWhenButtonPressed = false;                  //PHM eRPN 2021-07
   #if defined(DMCP_BUILD)
     void btnPressed(void *data) {
   #endif //DMCP_BUILD
+      showScreenDismissed = (SHOWMODE || currentMenu() == -MNU_SHOW);
+      if(showScreenDismissed) {
+        closeShowMenu();
+      }
 
       reDraw = false;
       nimWhenButtonPressed = (calcMode == CM_NIM);                  //PHM eRPN 2021-07
@@ -1896,7 +1903,7 @@ bool_t nimWhenButtonPressed = false;                  //PHM eRPN 2021-07
 
       keyStateCode = (getSystemFlag(FLAG_ALPHA) ? 3 : 0) + (g ? 2 : f ? 1 : 0);
       if(getSystemFlag(FLAG_USER)) {
-        funcParam = (char *)getNthString((uint8_t *)userKeyLabel, keyCode * 6 + keyStateCode);
+        funcParam = (char *)getUserKeyLabelString(keyCode * 6 + keyStateCode);
         xcopy(tmpString, funcParam, stringByteLength(funcParam) + 1);
       }
       else if((keyCode == Norm_Key_00_key) && (keyStateCode == 0) && Norm_Key_00.used && !(lastIntegerBase >= 2 && getSystemFlag(FLAG_TOPHEX))) {
@@ -2156,7 +2163,7 @@ bool_t nimWhenButtonPressed = false;                  //PHM eRPN 2021-07
 
         bool_t Norm_Key_00_released = !getSystemFlag(FLAG_USER) && (keyStateCode == 0) && (keyCode == Norm_Key_00_key) && Norm_Key_00.used && (!(lastIntegerBase >= 2 && getSystemFlag(FLAG_TOPHEX)));
 
-        char *funcParam = (Norm_Key_00_released ? Norm_Key_00.funcParam : (char *)getNthString((uint8_t *)userKeyLabel, keyCode * 6 + keyStateCode));
+        char *funcParam = (Norm_Key_00_released ? Norm_Key_00.funcParam : (char *)getUserKeyLabelString(keyCode * 6 + keyStateCode));
                     #if defined(PC_BUILD) && defined(VERBOSE_DETERMINEITEM)
                       printf("**[DL]** btnReleased1 - item %d showFunctionNameArg %s funcParam %s\n", item, showFunctionNameArg, funcParam);
                     #endif //VERBOSE_DETERMINEITEM
@@ -2379,7 +2386,7 @@ RELEASE_END:
         temporaryInformation = TI_VIEW_REGISTER;
       }
     }
-    else if(temporaryInformation != TI_NO_INFO && item != ITM_UP1 && item != ITM_DOWN1 && item != ITM_EXIT1 && item != ITM_BACKSPACE &&
+    else if(temporaryInformation != TI_NO_INFO && item != ITM_UP1 && item != ITM_DOWN1 && item != ITM_EXIT1 && item != ITM_BACKSPACE && item != ITM_SNAP &&
            !(  (  item == ITM_RCL || item == ITM_RS || (item >= ITM_0 && item <= ITM_9 && allowShowDigits)  ) && SHOWMODE  ) ) {
       if(SHOWMODE) {
         closeShowMenu();
@@ -2523,7 +2530,7 @@ RELEASE_END:
               keyActionProcessed = true;
             }
           }
-          if((temporaryInformation != TI_NO_INFO) && (calcMode != CM_CONFIRMATION)) {
+          if((temporaryInformation != TI_NO_INFO || showScreenDismissed) && (calcMode != CM_CONFIRMATION)) {   //EXIT off a SHOW or WHO screen only dismisses it, the menu underneath stays
             temporaryInformation = TI_NO_INFO;
             keyActionProcessed = true;
             screenUpdatingMode &= ~(SCRUPD_MANUAL_STACK | SCRUPD_MANUAL_STATUSBAR);
@@ -3660,7 +3667,7 @@ void fnKeyExit(uint16_t unusedButMandatoryParameter) {
                     lastErrorCode = 0;
                 }
                 else {
-                    if(currentMenu() == -MNU_SYSFL) {                                                       //JM auto recover out of SYSFL
+                    if(tam.mode && currentMenu() == -MNU_SYSFL) {                                           //JM auto recover out of SYSFL in the CFLG TAM flow; a plain catalog SYS.FL exits via the standard path below
                       numberOfTamMenusToPop = 2;                                                   //JM
                       leaveTamModeIfEnabled();                                                     //JM
                       return;                                                                      //JM
@@ -4689,18 +4696,6 @@ void fnKeyUp(uint16_t unusedButMandatoryParameter) {
 
 void fnKeyDown(uint16_t unusedButMandatoryParameter) {
     int16_t menuId = softmenuStack[0].softmenuId; //JM
-
-//--     if(SHOWMODE && currentMenu() != -MNU_EQN && !tam.mode) { //JMSHOW vv
-//--       if(temporaryInformation == TI_SHOW_REGISTER_TINY) {
-//--         fnShow_SCROLL(12);
-//--       }
-//--       else {
-//--         fnShow_SCROLL(2);
-//-- //      refreshScreen(133);
-//--       }
-//--       return;
-//--     }                             //JMSHOW ^^
-
 
     if(tam.mode && tam.alpha && currentMenu() == -MNU_TAMALPHA) {
       fnAlphaCursorEnd(NOPARAM);
