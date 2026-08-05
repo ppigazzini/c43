@@ -325,10 +325,9 @@ void displayCalcErrorMessage(uint8_t errorCode, calcRegister_t errMessageRegiste
 
 
 void displayDomainErrorMessage(uint8_t errorCode, calcRegister_t errMessageRegisterLine, calcRegister_t disUsedCanBeRemoved) {
-  const int running = programRunStop == PGM_RUNNING;
   const int spcres = getSystemFlag(FLAG_SPCRES);
 
-  if(!spcres || !running) {
+  if(!spcres) {
     displayCalcErrorMessage(errorCode, errMessageRegisterLine, disUsedCanBeRemoved);
   }
   if(spcres) {
