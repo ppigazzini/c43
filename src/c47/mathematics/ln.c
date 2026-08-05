@@ -17,7 +17,7 @@ void lnComplex(const real_t *real, const real_t *imag, real_t *lnReal, real_t *l
   }
   else {
     realRectangularToPolar(real, imag, lnReal, lnImag, realContext);
-    decNumberLn(lnReal, lnReal, realContext);
+    WP34S_Ln(lnReal, lnReal, realContext);
   }
 }
 
