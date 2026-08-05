@@ -576,6 +576,9 @@ overRange:
           }
           ii++;
         }                                                //counter at first non-'0' or at end
+        if(tmpString100[ii] == 0) {                      //Stop at the terminator: the zero-skip above lands on it when the digits run out, and every scan below indexes from ii.
+          break;
+        }
         if(tmpString100[ii] == '.') {
         // printf("------- 004 >>>>%s|, %i\n",tmpString100, ii);
 
