@@ -1,6 +1,6 @@
 ** AUDIT CERTIFICATE of the C47/R47 conversion constants comprising INDEPENDENT sources and calculations.             **
 ** Generated:   2026-08-06 (UTC date; the input hashes below pin the exact audited state)                             **
-** Commit:      dbc5cb45ba68671135792ee21052fffcfa563ad3 (working tree had uncommitted changes)                       **
+** Commit:      b04ad1fbe73dbdbecdaddae1b5a7c90d3b5792f0 (working tree had uncommitted changes)                       **
 ** Note:        Regenerated at every testSuite run; re-written only when the parts between the ruled lines change.    **
 **              For a clean Commit line above: make test, commit, then make test again and re-commit the certificate. **
 ========================================================================================================================
@@ -9,14 +9,14 @@
 **              (note: the committed copy of this file is at least one commit ahead of the recorded hash; more        **
 **              when the certified content has been stable across multiple commits)                                   **
 ** Input:       src/generateConstants/generateConstants.c                                                             **
-**              SHA-256 8baf6aa523f025a0a91fc1491ebc9e32139166daafbe51ab7327575eee00e663                              **
+**              SHA-256 e2b59e1f86faedea7c39ee60d4da25ea2a8a4f9533fbb3f5030a156a53f8bc02                              **
 ** Input:       src/c47/defines.h - only the defines consulted for #if branch selection (form "#if (NAME == n)"):     **
 **              MMHG_PA_133_3224 = 1                                                                                  **
 **              SHA-256 of the list above: b6120bb810c1e19b4cd94046ec907e1f38eef9ad01cbd689f759ff469396126d           **
 ** Input:       src/c47/conversionUnits.h                                                                             **
 **              SHA-256 51b4835cd7ca381238eb11124e0232fb9818eceb354adb39aa6b1f927468d6d4                              **
 ** Input:       src/c47/conversionUnits.c                                                                             **
-**              SHA-256 ba414889b1bc5335f6d9e64236abd28cab120fb37447009bdd25a4ba25fff1cf                              **
+**              SHA-256 9055e549ef24cc907c0055d17656fda4bae64f9e885591d0a2aee7c1512a5e1c                              **
 ** Input:       src/c47/items.c - only the 46 item rows naming the conversion items:                                  **
 **              SHA-256 of those lines: 3d3dfb057fa4b1a700b30b8e47d0ae8cf284c4285dcba43fc78c8e31503bcf92              **
 ** Generator:   src/generateTests/constantsCheck.py; regenerate with python3 src/generateTests/constantsCheck.py      **
@@ -270,10 +270,10 @@ const39_BlobInLbs
   C47        +386.08858267716535433070866141732283464566929133858267716535 // lbs per blob = 12 × g0 / ft (= SlinchToKg / LbToKg)         // uses g0, FtToM logic
   verdict    Correct to 59 verified digits
 
-const_brdsToIn
+const39_brdsToIn
   reference  3.93700787401574803149606299212598425196850393700787401574803E-7 beard-second / inch, assumption A5 [12][4]
-  C47        +3.93700787401575e-07                                   // fff menu: Convert beardsecond to inch
-  verdict    Correct to 15 verified digits
+  C47        +3.937007874015748031496062992125984251968503937007874016e-07 // fff menu: beardsecond to inch = 1e-8 / 0.0254                               // repeating decimal
+  verdict    Correct to 55 verified digits
 
 const_brdsTom
   reference  1E-8                                                    beard-second = 10 nm, assumption A5 [12]
@@ -355,10 +355,10 @@ const_firToLb
   C47        +90                                                     // fff menu: Convert firkin to pound; firkin = 90 lb exactly
   verdict    Correct to 2 verified digits
 
-const_FlozukToIn3
+const39_FlozukToIn3
   reference  1.73387145494763430471742833249446026451108020326276873026187 imperial floz in in^3 [5][4]
-  C47        +1.73387145494763430471742833249446                     // in³    = flozuk × 4.54609e-3 / 160 × 1000000     / 2.54³
-  verdict    Correct to 33 verified digits
+  C47        +1.733871454947634304717428332494460264511080203262768730e+00 // in³    = flozuk × 4.54609e-3 / 160 × 1000000 / 2.54³                       // repeating decimal
+  verdict    Correct to 55 verified digits
 
 const_FlozukToMl
   reference  28.4130625                                              imperial floz = gal/160 = 28.4130625 ml [5]
@@ -380,20 +380,20 @@ const_FoeToJ
   C47        +1e-44                                                  // joule  = 10^44
   verdict    Correct to 1 verified digit as the RECIPROCAL (assumption A2)
 
-const_fpfToKph
+const39_fpfToKph
   reference  0.000598714285714285714285714285714285714285714285714285714285714 furlong/fortnight in km/h [3][4][1]
-  C47        +5.98714285714286e-04                                   // fff menu: Convert furlong per fortnight to kilometer per hour
-  verdict    Correct to 15 verified digits
+  C47        +5.987142857142857142857142857142857142857142857142857143e-04 // fff menu: furlong per fortnight to kilometer per hour = fpfToMps × 3.6      // repeating decimal
+  verdict    Correct to 55 verified digits
 
 const39_fpfToMph
   reference  0.000372023809523809523809523809523809523809523809523809523809524 furlong/fortnight in mph = (201.168/1209600)/0.44704 [3][4][1]
   C47        +3.72023809523809523809523809523809523810e-04           // fff menu: Convert furlong per fortnight to mile per hour = (201.168/1209600)/0.44704
   verdict    Correct to 39 verified digits
 
-const_fpfToMps
+const39_fpfToMps
   reference  0.00016630952380952380952380952380952380952380952380952380952381 furlong/fortnight = 201.168/1209600 m/s [3][4][1]
-  C47        +1.66309523809524e-04                                   // fff menu: Convert furlong per fortnight to meter per second
-  verdict    Correct to 15 verified digits
+  C47        +1.663095238095238095238095238095238095238095238095238095e-04 // fff menu: furlong per fortnight to meter per second = 201.168 / 1209600     // repeating decimal
+  verdict    Correct to 55 verified digits
 
 const_fpsToKph
   reference  1.09728                                                 ft/s = 1.09728 km/h exactly [4]
@@ -425,10 +425,10 @@ const_Ft3L
   C47        +28.316846592                                           // defined          :  (ft × 12 × 2.54)^3 / 1000
   verdict    Correct to 11 verified digits
 
-const_Ft3ToGalUS
+const39_Ft3ToGalUS
   reference  7.48051948051948051948051948051948051948051948051948051948052 ft^3 per US gallon = 1728/231 [4][3]
-  C47        +7.48051948051948051948051948051948                     // galus  = feet3 * (1/(231 × 0.0254³ × 1000)) * (12*0.254)³
-  verdict    Correct to 33 verified digits
+  C47        +7.480519480519480519480519480519480519480519480519480519e+00 // galus  = ft³ × 1728 / 231 = 576/77                                          // repeating decimal
+  verdict    Correct to 55 verified digits
 
 const_ftnToS
   reference  1.2096E+6                                               fortnight = 14 d = 1209600 s [1]
@@ -632,10 +632,10 @@ const_LongtonToKg
   C47        +1016.0469088                                           // kg     =2240 × 0.4535923 39, EXACT,7
   verdict    Correct to 11 verified digits
 
-const_LQtus
+const39_LQtus
   reference  0.946352946                                             US liquid quart in L [3]
-  C47        +1.05668820943259                                       // defined us       : 1000 / (GallonUK / 768 x 192) x
-  verdict    Correct to 15 verified digits as the RECIPROCAL (assumption A2)
+  C47        +1.056688209432593661519599686436650031837064730815557687e+00 // defined us       : 1000 / 946.352946 (US gallon / 4)                         // repeating decimal
+  verdict    Correct to 55 verified digits as the RECIPROCAL (assumption A2)
 
 const_LyToM
   reference  9.4607304725808E+15                                     ly = c x Julian year [8]
@@ -860,4 +860,4 @@ const_ZhangToM
   verdict    Correct to 1 verified digit as the RECIPROCAL (assumption A2)
 
 ========================================================================================================================
-END OF RECORD - 143 entries; SHA-256 of the lines between the ruled lines (both excluded, LF-joined, no trailing newline): 13bd11b14dab8e4507d17f092c45088f1f99832c43b5dc3a2066b253680b47bc
+END OF RECORD - 143 entries; SHA-256 of the lines between the ruled lines (both excluded, LF-joined, no trailing newline): cc1bf199e9db3ccdaf2b3c6de03da3c7d21c11edde730ffdd7d077d64e71e1f1
