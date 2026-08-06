@@ -205,6 +205,12 @@ its blank status bar instead.
 
 Conversions have no command name: the CONV menu items are outside the catalog, so none is registered and xeq answers "not found as label or function". Drive a
 conversion as a program step:  1  stone→kg  gives 6.35029318.
+  The other route needs no program: menu opens the conversion softmenu headless and its softkeys run the items. F1..F6 are items 1 to 6, @f F1..F6 items 7 to 12,
+  @g F1..F6 items 13 to 18, and "@k 22" pages on to item 19. The menu name is the label on the softkey that opens it, colon and all: Temp: for temperature,
+  Mass: for mass.
+  ./t47 --reset -e 'nim 12; menu "Temp:"; press F1; puts "F=[reg X]"'      (12 °C -> 53.6 °F, the first item of Temp:)
+  ./t47 --reset -e 'nim 12; menu "Temp:"; press F5; puts "K=[reg X]"'      (12 °F -> 262.0388888888888888888888888888889 K, the fifth)
+  ./t47 --reset -e 'nim 1; menu "Mass:"; press @f; press F1'               (1 stone -> 6.35029318 kg, the seventh, so the f shift and F1)
 
 Power cycle (backup.cfg; savest above is a SAVE file, no calcMode in it):
   ./c47 --reset --exec '<setup>; off'   (off: writes backup.cfg, exits)
@@ -223,6 +229,8 @@ Notes:
   item <n>       fallback only, see the top note.
   --dslcommands  ./t47 --dslcommands writes t47-op-commands.txt: item number, command name, catalog name. Copy untypable names from it.
   markers        set a register before the run (reg 01 -1) and read it after, to tell "the step ran and did nothing" from "the step never ran".
+  stale binary   a t47 older than the source fails silently, with a NaN result or a run that never returns, never an error. Check ls -l t47 against your last
+                 edit and rebuild before believing a reading.
   snap <name>    writes <name>.bmp plus <name>.REGS.TSV.T47.TSV (stack as TSV) instead of the timestamp name.
   menu <name>    opens the real softmenu headless, so menu-open side effects fire without keys (e.g. menu XFCNS above).
   error mid-run  a calculator error makes every later step do nothing: put the step under test last, or markers lie.
