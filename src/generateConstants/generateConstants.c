@@ -296,6 +296,10 @@ void generateAllConstants(void) {
          generateConstant("SlugToKg",      39, APPROX, "+1.459390293720636482939632545931758530183727034120734908e+01"); // kg     = slug × 0.45359237 × 9.80665 / 0.3048
          generateConstant("SlinchToKg",    39, APPROX, "+1.751268352464763779527559055118110236220472440944881890e+02"); // kg     = slinch × 12 × SlugToKg
 
+         generateConstant("MgeusToK100K",  39, APPROX, "+2.094020917839815477610753201304382406744611469020917840e+03"); // kWh/100km = GaluseqE × 100 / mgeus / MiToKm
+         generateConstant("MgeukToK100K",  39, APPROX, "+2.514814265285334343063235157118071626808675553381038553e+03"); // kWh/100km = MgeusToK100K × GalukToL / GalusToL
+         generateConstant("MikToK100K",    39, APPROX, "+6.213711922373339696174341843633182215859381213711922373e+01"); // kWh/100km = 100 / (mi/kWh) / MiToKm
+
          generateConstant("CalToJ",         5, EXACT,  "+4.1868"                                                      ); // joule  = calorie × 4.1868
          generateConstant("BtuToJ",        12, EXACT,  "+1055.05585262"                                               ); // joule  = Btu × 1055.05585262
          generateConstant("WhToJ",          2, EXACT,  "+3.6e+03"                                                     ); // joule  = Wh × 3600

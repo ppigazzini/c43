@@ -294,6 +294,14 @@ REF = {
   'FoeToJ':       (D('1e44'),            'foe (bethe) = 1e51 erg = 1e44 J [22]'),
   'GaluseqE':     (D('33.7'),            'gasoline gallon equivalent = 33.7 kWh, '
                                          'assumption A9 [10]'),
+  'MgeusToK100K': (D('33.7') * 100 * D(1000) / MI,
+                                         '1 mpge US in kWh/100km: 33.7 kWh per US gallon over '
+                                         '100 km, reciprocal, assumption A9 [10][4]'),
+  'MgeukToK100K': (D('33.7') * 100 * GALUK / GALUS * D(1000) / MI,
+                                         '1 mpge UK in kWh/100km: the US figure scaled by the '
+                                         'imperial gallon, reciprocal, assumption A9 [10][5][3][4]'),
+  'MikToK100K':   (D(100) * D(1000) / MI,
+                                         '1 mi/kWh in kWh/100km = 100/1.609344, reciprocal [4]'),
 
   # power
   'HpmToW':       (G0 * 75,              'metric hp = 75 kgf m/s = 735.49875 W exactly [2][6]'),
