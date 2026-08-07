@@ -31,7 +31,8 @@ if build_machine.system() == 'windows'
       '--host=arm-none-eabi',
       '--disable-assembly',
       '--disable-shared',
-      '--disable-fft'],
+      '--disable-fft',
+      '--enable-alloca=malloc-reentrant'],
     env : env
   )
 else
@@ -50,7 +51,8 @@ else
       '--host=arm-none-eabi',
       '--disable-assembly',
       '--disable-shared',
-      '--disable-fft'],
+      '--disable-fft',
+      '--enable-alloca=malloc-reentrant'],
     env : env
   )
 endif
