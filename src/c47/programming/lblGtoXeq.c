@@ -752,6 +752,7 @@ static void _putLiteral(uint8_t *literalAddress) {
 
 
 int16_t executeOneStep(uint8_t *step) {
+  uint8_t * const stepBegin = step;
   uint16_t op;
 
   op = *(step++);
@@ -795,6 +796,13 @@ int16_t executeOneStep(uint8_t *step) {
       return 0;
     }
 
+    case ITM_IF:          //  2920
+    case ITM_ELSE:        //  2921
+    case ITM_ENDIF: {     //  2922
+      _executeOp(step, op, PARAM_SKIP_BACK); // each carries the number of its structure, an operand type with no indirect form
+      return -1;
+    }
+
     case 0x7fff: {        // 32767  .END.
       screenUpdatingMode = SCRUPD_AUTO;
       fnReturn(0);
@@ -809,7 +817,7 @@ int16_t executeOneStep(uint8_t *step) {
           return 0;
         }
         lastErrorCode = ERROR_NONE;
-        return 2;
+        return structTestFeedsIf(stepBegin) ? 1 : 2; // an IF next takes the step and reports the missing condition; it must not be skipped into the branch
       }
       else {
         return 1;
@@ -881,7 +889,18 @@ int16_t executeOneStep(uint8_t *step) {
       //    printTraceX(LINE_FULL);
       //  }
       #endif //OPTION_IR_PRINTING
-      return temporaryInformation == TI_FALSE ? 2 : 1;
+      if(temporaryInformation != TI_TRUE && temporaryInformation != TI_FALSE) { // not a test, so the legacy rule below does not apply
+        return 1;
+      }
+      if(!structTestFeedsIf(stepBegin)) {
+        return temporaryInformation == TI_FALSE ? 2 : 1; // the legacy rule: a false test skips the step after it
+      }
+      // A test with IF directly after it runs as one action: the IF executes on this pass, from here. Nothing runs between the two steps, so the answer
+      // passes straight to it. An IF reached any other way has no answer and stops with the error.
+      currentStep = findNextStep(stepBegin);
+      currentLocalStepNumber++;
+      _executeOp(currentStep + 2, ITM_IF, PARAM_SKIP_BACK); // IF is a two-byte op code, so its number is the third byte
+      return -1;
     }
   }
 }

@@ -2986,7 +2986,72 @@
 #define ITM_MIKtoK100K              2868
 #define ITM_K100KtoMIK              2869
 
-#define LAST_ITEM                   2870
+#define ITM_2870                    2870 // General items / any items spare (alpha 00.109.04.00a1: CONV spare)
+#define ITM_2871                    2871 // General items / any items spare (alpha 00.109.04.00a1: CONV spare)
+#define ITM_2872                    2872 // General items / any items spare (alpha 00.109.04.00a1: CONV spare)
+#define ITM_2873                    2873 // General items / any items spare (alpha 00.109.04.00a1: CONV spare)
+#define ITM_2874                    2874 // General items / any items spare (alpha 00.109.04.00a1: CONV spare)
+#define ITM_2875                    2875 // General items / any items spare (alpha 00.109.04.00a1: CONV spare)
+#define ITM_2876                    2876 // General items / any items spare (alpha 00.109.04.00a1: CONV spare)
+#define ITM_2877                    2877 // General items / any items spare (alpha 00.109.04.00a1: CONV spare)
+#define ITM_2878                    2878 // General items / any items spare (alpha 00.109.04.00a1: CONV spare)
+#define ITM_2879                    2879 // General items / any items spare (alpha 00.109.04.00a1: CONV spare)
+#define ITM_2880                    2880 // General items / any items spare (alpha 00.109.04.00a1: CONV spare)
+#define ITM_2881                    2881 // General items / any items spare (alpha 00.109.04.00a1: CONV spare)
+#define ITM_2882                    2882 // General items / any items spare (alpha 00.109.04.00a1: PGMDRV)
+#define ITM_2883                    2883 // General items / any items spare (alpha 00.109.04.00a1: F1DRV)
+#define ITM_2884                    2884 // General items / any items spare (alpha 00.109.04.00a1: F2DRV)
+#define ITM_2885                    2885 // General items / any items spare (alpha 00.109.04.00a1: LAST_ITEM)
+#define ITM_2886                    2886 // General items / any items spare
+#define ITM_2887                    2887 // General items / any items spare
+#define ITM_2888                    2888 // General items / any items spare
+#define ITM_2889                    2889 // General items / any items spare
+#define ITM_2890                    2890 // General items / any items spare
+#define ITM_2891                    2891 // General items / any items spare
+#define ITM_2892                    2892 // General items / any items spare
+#define ITM_2893                    2893 // General items / any items spare
+#define ITM_2894                    2894 // General items / any items spare
+#define ITM_2895                    2895 // General items / any items spare
+#define ITM_2896                    2896 // General items / any items spare
+#define ITM_2897                    2897 // General items / any items spare
+#define ITM_2898                    2898 // General items / any items spare
+#define ITM_2899                    2899 // General items / any items spare
+#define ITM_2900                    2900 // General items / any items spare
+#define ITM_2901                    2901 // General items / any items spare
+#define ITM_2902                    2902 // General items / any items spare
+#define ITM_2903                    2903 // General items / any items spare
+#define ITM_2904                    2904 // General items / any items spare
+#define ITM_2905                    2905 // General items / any items spare
+#define ITM_2906                    2906 // General items / any items spare
+#define ITM_2907                    2907 // General items / any items spare
+#define ITM_2908                    2908 // General items / any items spare
+#define ITM_2909                    2909 // General items / any items spare
+#define ITM_2910                    2910 // General items / any items spare
+#define ITM_2911                    2911 // General items / any items spare
+#define ITM_2912                    2912 // General items / any items spare
+#define ITM_2913                    2913 // General items / any items spare
+#define ITM_2914                    2914 // General items / any items spare
+#define ITM_2915                    2915 // General items / any items spare
+#define ITM_2916                    2916 // General items / any items spare
+#define ITM_2917                    2917 // General items / any items spare
+#define ITM_2918                    2918 // General items / any items spare
+#define ITM_2919                    2919 // General items / any items spare
+
+#define ITM_IF                      2920 // STRUCT programming
+#define ITM_ELSE                    2921 // STRUCT programming
+#define ITM_ENDIF                   2922 // STRUCT programming
+#define MNU_STRUCTPGM               2923 // STRUCT programming
+#define ITM_2924                    2924 // STRUCT programming spare
+#define ITM_2925                    2925 // STRUCT programming spare
+#define ITM_2926                    2926 // STRUCT programming spare
+#define ITM_2927                    2927 // STRUCT programming spare
+#define ITM_2928                    2928 // STRUCT programming spare
+#define ITM_2929                    2929 // STRUCT programming spare
+#define ITM_2930                    2930 // STRUCT programming spare
+#define ITM_2931                    2931 // STRUCT programming spare
+#define ITM_2932                    2932 // STRUCT programming spare
+
+#define LAST_ITEM                   2933
 
 #define SCREENDUMP                    9875 // Used to signal screen dump operated (not to be confused with SNAP)
 #define NOPARAM                       9876 // Item for function who don't need an item

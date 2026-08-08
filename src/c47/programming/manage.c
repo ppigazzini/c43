@@ -124,19 +124,25 @@ void scanLabelsAndPrograms(void) {
   // a corrupt length and must not be walked, or findNextStep reads out of bounds.
   uint8_t * const programRegionEnd = (uint8_t *)(ram + RAM_SIZE_IN_BLOCKS);
 
-  freeC47Blocks(labelList, TO_BLOCKS(sizeof(labelList_t)) * numberOfLabels);
+  freeC47Blocks(labelList, TO_BLOCKS(sizeof(labelList_t)) * (numberOfLabels + numberOfStructureLabels));
   freeC47Blocks(programList, TO_BLOCKS(sizeof(programList_t)) * numberOfPrograms);
 
   numberOfLabels = 0;
+  numberOfStructureLabels = 0;
   numberOfPrograms = 1;
   while(!isAtEndOfPrograms(step)) { // .END.
-    if(*step == ITM_LBL) { // LBL
-      numberOfLabels++;
-    }
+    // The step is validated before it is counted, matching the order of the filling pass below. Both passes therefore count the same steps, and the structure
+    // section starts at the same index in each.
     nextStep = findNextStep(step);
     if(nextStep == NULL || nextStep <= step || nextStep >= programRegionEnd) {
       lastErrorCode = ERROR_UNDEFINED_OPCODE; // this step and everything after it are dropped
       break;
+    }
+    if(*step == ITM_LBL) { // LBL
+      numberOfLabels++;
+    }
+    else if(checkOpCodeOfStep(step, ITM_ELSE) || checkOpCodeOfStep(step, ITM_ENDIF)) { // a STRUCT branch end is a jump target too
+      numberOfStructureLabels++;
     }
     if(isAtEndOfProgram(step)) { // END
       if(!isAtEndOfPrograms(nextStep)) { // .END. following END is not the start of a new program
@@ -146,7 +152,9 @@ void scanLabelsAndPrograms(void) {
     step = nextStep;
   }
 
-  labelList = allocC47Blocks(TO_BLOCKS(sizeof(labelList_t)) * numberOfLabels);
+  // The STRUCT branch ends go in the same table, after every real label. Appending them keeps every existing label index unchanged, which matters
+  // because a key assignment holds an index and a menu entry is built from one.
+  labelList = allocC47Blocks(TO_BLOCKS(sizeof(labelList_t)) * (numberOfLabels + numberOfStructureLabels));
   if(labelList == NULL) {
     // unlikely
     lastErrorCode = ERROR_RAM_FULL;
@@ -159,6 +167,9 @@ void scanLabelsAndPrograms(void) {
     lastErrorCode = ERROR_RAM_FULL;
     return;
   }
+
+  uint16_t structureLabel = numberOfLabels; // the structure section starts where the real labels end, so it fills from there
+
 
   numberOfLabels = 0;
   step = beginOfProgramMemory;
@@ -189,6 +200,13 @@ void scanLabelsAndPrograms(void) {
 
       labelList[numberOfLabels].instructionPointer = nextStep;
       numberOfLabels++;
+    }
+    else if(checkOpCodeOfStep(step, ITM_ELSE) || checkOpCodeOfStep(step, ITM_ENDIF)) { // a STRUCT branch end: labelPointer holds its number, the op code sits two bytes before it
+      labelList[structureLabel].program = numberOfPrograms;
+      labelList[structureLabel].step = -stepNumber;
+      labelList[structureLabel].labelPointer = step + 2;
+      labelList[structureLabel].instructionPointer = nextStep;
+      structureLabel++;
     }
 
     if(isAtEndOfProgram(step)) { // END
@@ -551,7 +569,7 @@ void fnPem(uint16_t unusedButMandatoryParameter) {
         if( !(!runningOnSimOrUSB && !emptyKeyBuffer() && key_empty() == 1) ||(firstDisplayedStepNumber + line - lineOffset == currentStepNumber)) {
       #endif
 
-      lblOrEndOrXeq = checkOpCodeOfStep(step, ITM_LBL) || isAtEndOfProgram(step) || isAtEndOfPrograms(step) || checkOpCodeOfStep(step, ITM_XEQ);
+      lblOrEndOrXeq = checkOpCodeOfStep(step, ITM_LBL) || isAtEndOfProgram(step) || isAtEndOfPrograms(step) || checkOpCodeOfStep(step, ITM_XEQ) || structDisplayOutdent(step);
       lblOrEnd =      checkOpCodeOfStep(step, ITM_LBL) || isAtEndOfProgram(step) || isAtEndOfPrograms(step);
       gto = checkOpCodeOfStep(step, ITM_GTO);
       if(programList[currentProgramNumber - 1].step > 0) {

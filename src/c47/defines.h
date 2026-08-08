@@ -70,6 +70,7 @@
 #define OPTION_EDIT_PEM                //                   // Number/parameter editing in PEM
 #define OPTION_DEVPROFILES             //                   // Dev profile shortcuts (JM, RJ, HP35)
 #define OPTION_IR_PRINTING             //                   // Enable printing everywhere
+#define OPTION_STRUCTURED_PGM          //                   // The STRUCT programming commands (IF/ELSE/ENDIF, later WHILE/DO/ENDWHILE, FOR/NEXT)
 
 #undef  OPTION_VECTOR_EDIT  //NOT AN OPTION. TEST, TO REMOVE, TO PHASE OUT. Enable vector editing in matrix editor: to be removed altogether?
 
@@ -601,6 +602,11 @@
 #else // !OLD_HW
   #define PLOT_NESTING_ALLOWED           1
 #endif // OLD_HW
+// The STRUCT programming commands are for the R47 and the DM42n. The DM42 keeps the items, so programs stay portable, but cannot run them. This gates
+// on OLD_HW, not on the flash-package blocks above, so the exclusion holds whichever DM42 package is built.
+#if defined(OLD_HW)
+  #undef OPTION_STRUCTURED_PGM
+#endif // OLD_HW
 #define STACK_WATERMARK                    // stack high-water mark into the named variables STCKGO, STCKSPN, STCKHI, STCKST, STCKHWM and STCKSPU; see memory.c
 #undef  STACK_WATERMARK
 #define ENABLE_COMPLEXSOLVER_FILE_OUTPUT 0 // 1 for PRINTXY to be done for the complex solver for every iteration; 2 to print the RPN function; Corrupts Reg_K
@@ -812,7 +818,10 @@
 #define ERROR_NO_STRING_IN_ALPHA_REGISTER         64
 #define ERROR_NO_EQUATION_DEFINED                 65
 #define ERROR_NESTING_TOO_DEEP                    66
-#define LAST_ERROR_MESSAGE                        66
+#define ERROR_IF_DO_CONDITION_MISSING             67
+#define ERROR_ELSE_ENDIF_NOT_FOUND                68
+#define ERROR_NOT_AVAILABLE_HERE                  69
+#define LAST_ERROR_MESSAGE                        69
 
 //Status output messages for time consuming tasks, to keep user informed
 #define LOADING_STATE_FILE                       100

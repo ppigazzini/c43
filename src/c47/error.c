@@ -91,9 +91,9 @@ TO_QSPI const char commonBugScreenMessages[NUMBER_OF_BUG_SCREEN_MESSAGES][SIZE_O
   ENTRY(e064, "No string in alpha register") /*  64 */ \
   ENTRY(e065, "No equation defined") /*  65 */ \
   ENTRY(e066, "Nesting too deep") /*  66 */ \
-  ENTRY(e067, "") /*  67 */ \
-  ENTRY(e068, "") /*  68 */ \
-  ENTRY(e069, "") /*  69 */ \
+  ENTRY(e067, "IF/DO condition missing") /*  67 */ \
+  ENTRY(e068, "ELSE/ENDIF not found") /*  68 */ \
+  ENTRY(e069, "Not available on this hardware") /*  69 */ \
   ENTRY(e070, "") /*  70 */ \
   ENTRY(e071, "") /*  71 */ \
   ENTRY(e072, "") /*  72 */ \

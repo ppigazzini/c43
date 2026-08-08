@@ -220,6 +220,10 @@
     {"ISE",    0,  0, +2},
     {"ISZ",    0,  0, +2},
     {"ISG",    0,  0, +2},
+    //[STRUCT]
+    {"IF",     0, -2,  0},
+    {"ELSE",   0, -2,  0},
+    {"ENDIF",  0, -2,  0},
     //[P.FN1]
     {"LBL",    1, -2,  0},
     {"GTO",    0, -2,  0},
@@ -314,6 +318,9 @@ void fnPExport(void) {
 
       indent = 2;
       newLine = false;
+      if(addnextLineIndent != 0 && structDisplayOutdent(step)) {
+        addnextLineIndent = 0;   // the STRUCT tokens keep the label column even directly after a test; asked by opcode, since a name compare here is a prefix match
+      }
       if(addnextLineIndent == 0) {
         lastCommandFound = findIndents(&newLine, &indent, &addnextLineIndent); //uses tmpString as inpur
       }
