@@ -3041,12 +3041,12 @@
 #define ITM_ELSE                    2921 // STRUCT programming
 #define ITM_ENDIF                   2922 // STRUCT programming
 #define MNU_STRUCTPGM               2923 // STRUCT programming
-#define ITM_2924                    2924 // STRUCT programming spare
-#define ITM_2925                    2925 // STRUCT programming spare
-#define ITM_2926                    2926 // STRUCT programming spare
-#define ITM_2927                    2927 // STRUCT programming spare
-#define ITM_2928                    2928 // STRUCT programming spare
-#define ITM_2929                    2929 // STRUCT programming spare
+#define ITM_WHILE                   2924 // STRUCT programming
+#define ITM_DO                      2925 // STRUCT programming
+#define ITM_ENDWHILE                2926 // STRUCT programming
+#define ITM_FOR                     2927 // STRUCT programming
+#define ITM_NEXT                    2928 // STRUCT programming
+#define ITM_VALID                   2929 // STRUCT programming
 #define ITM_2930                    2930 // STRUCT programming spare
 #define ITM_2931                    2931 // STRUCT programming spare
 #define ITM_2932                    2932 // STRUCT programming spare
