@@ -1,0 +1,66 @@
+rejig STRUCT ops: adds items 2920 IF, 2921 ELSE and 2922 ENDIF, argument type ARG_VALUE_8, the same as SKIP.
+Baseline: rejig fossil trunk [c0885a6f9d], the checkout at ~/rejig/rpn, ~/rejig/rpn/r47/rejig/program/ops.go.
+Apply from ~/rejig/rpn with:  patch -p0 < rejig_STRUCT_ops_2920-2922_trunk_c0885a6f9d.patch
+Rebuild with:  cd r47/rejig && go build -ldflags="-X rejig/mode.Branch=trunk" -o rejig ./cmd/rejig
+
+Index: r47/rejig/program/ops.go
+==================================================================
+--- r47/rejig/program/ops.go	
++++ r47/rejig/program/ops.go	
+@@ -2353,10 +2353,17 @@
+ 	_                                                // 2881 CONV spare
+ 	OP_ProgrammedDeriv                               // 2882 PGMDRV
+ 	OP_1stDerivVar                                   // 2883 f'(𝑥)
+ 	OP_2ndDerivVar                                   // 2884 f"(𝑥)
+ )
++
++// Structured programming (2920–2922).
++const (
++	OP_If    OpCode = 2920 + iota // 2920 IF
++	OP_Else                       // 2921 ELSE
++	OP_Endif                      // 2922 ENDIF
++)
+ 
+ // Maximum op code value presently defined at the end of items.c in the
+ // R47 source code.  Duplicated here as a sanity check each time we
+ // sync the tables above with new upstream releases.  Check via:
+ //
+@@ -2366,11 +2373,11 @@
+ // …where that last gives the version number of the *prior* sync point,
+ // showing what has changed in that key file since then.
+ //
+ // NOTE: Also update the tag/describe above to indicate which R47 tip
+ // corresponds to this maximum value.
+-const MaxValidOpCode OpCode = 2885
++const MaxValidOpCode OpCode = 2923
+ 
+ // Special ".END." code hardcoded in _saveProgram() in the R47 code,
+ // distinct from "END" for a single program..
+ const OP_MemoryEnd OpCode = 32767
+ 
+@@ -3594,10 +3601,12 @@
+ 	{OP_Elliptic_K, "K(m)", ARG_NONE, nil},
+ 	{OP_Elliptic_Pi, "\u03A0(n,m)", ARG_NONE, AliasMap{HP42SName: `Pi(n,m)`}},
+ 	{OP_Elliptic_ab_m, "a,b\u2192m", ARG_NONE, AliasMap{HP42SName: `a,b->m`}},
+ 	{OP_Elliptic_m_to_theta, "m\u2192\u03B8", ARG_NONE, AliasMap{HP42SName: `m->theta`}},
+ 	{OP_Elliptic_theta_to_m, "\u03B8\u2192m", ARG_NONE, AliasMap{HP42SName: `theta->m`}},
++	{OP_Else, "ELSE", ARG_VALUE_8, nil},
++	{OP_Endif, "ENDIF", ARG_VALUE_8, nil},
+ 	{OP_EntryQ, "ENTRY?", ARG_NONE, nil},
+ 	{OP_EqDelete, "EQ.DEL", ARG_NONE, nil},
+ 	{OP_EqEdit, "EQ.EDI", ARG_NONE, nil},
+ 	{OP_EqNew, "EQ.NEW", ARG_NONE, nil},
+ 	{OP_Erf, "erf", ARG_NONE, nil},
+@@ -3899,10 +3908,11 @@
+ 		AltSpelling1:  `xIQR`}},
+ 	{OP_ISE, "ISE", ARG_REGISTER, nil},
+ 	{OP_ISG, "ISG", ARG_REGISTER, AliasMap{HP32SIIName: ``}},
+ 	{OP_ISZ, "ISZ", ARG_REGISTER, nil},
+ 	{OP_IToEffA, "I\u2192EFF/a", ARG_NONE, AliasMap{HP42SName: `I->EFF/a`}},
++	{OP_If, "IF", ARG_VALUE_8, nil},
+ 	{OP_ImEq0Q, "Im=0?", ARG_NONE, nil},
+ 	{OP_ImNe0Q, "Im\u22600?", ARG_NONE, AliasMap{HP42SName: `Im!=0?`}},
+ 	{OP_ImaginaryPart, "Im", ARG_NONE, nil},
+ 	{OP_ImaginaryPlot, "IMPLT", ARG_NONE, nil},
+ 	{OP_InDefault_LI, "iLI", ARG_NONE, AliasMap{
+

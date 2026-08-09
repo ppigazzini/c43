@@ -25,7 +25,7 @@
     programs that read the way they run.
 
     The feature is for the R47 and for the C47 on the DM42n. The DM42 does not include it: a DM42 still loads and lists such a program, and running one of
-    the eight commands there stops with \screen{Not available on this hardware}.
+    the nine commands there stops with \screen{Not available on this hardware}.
 
     \cmd{IF}, \cmd{ELSE} and \cmd{ENDIF} are implemented and their results here are read off a build. \cmd{WHILE}, \cmd{DO}, \cmd{ENDWHILE}, \cmd{FOR}
     and \cmd{NEXT} are not written yet, and their results are computed by hand until they are.
@@ -49,13 +49,21 @@
     \revision{0.4}{2026-08-08}{JM. Phase 1 re-specified, to have special numeric label structure for the STRUCT keywords.
                                Abandoned the prior method of a separate ELSE \& ENDIF search and cache in favour of local labels.
                                Re-implemented phase 1 in the actual label storage and searching.}
+    \revision{0.5}{2026-08-09}{JM. Spec changed: IF ELSE ENDIF WHILE DO ENDWHILE get a partner number; FOR and NEXT pair on the
+                               counter with no partner number, FOR with one operand; partner number auto assigned 00, i.e. not
+                               numbered, stops the run and cannot be stored; Add VALID command to number the structures and checks,
+                               VALID not programmable; FOR holds its end and step in two local registers of its own; the FOR body
+                               always runs at least once, the comparison is at the NEXT; the fixed eight structure nesting limit
+                               falls away, the 99 local registers per subroutine level bound it, so 49 nested FORs per level; LocR
+                               between FOR and NEXT refused; global labels allowed inside a structure; versions 0.2 and 0.3
+                               superseded. No more REMs allowed before IF/DO.}
 \end{revisions}
 
 % ===================================================================================================
-\section{The Eight Commands}
+\section{The Nine Commands: IF ELSE ENDIF; WHILE DO ENDWHILE; FOR NEXT; VALID}
 \label{commands}
 
-    \begin{ntable}{@{}l l >{\raggedright\arraybackslash}p{0.52\textwidth}@{}}{The eight commands and their operands.}{tab:cmds}
+    \begin{ntable}{@{}l l >{\raggedright\arraybackslash}p{0.52\textwidth}@{}}{The nine commands and their operands.}{tab:cmds}
         \hd{Command} & \hd{Operand} & \hd{What it does} \\ \midrule
         \cmd{IF}       & 00 to 99 & uses the answer of the test directly before it \\
         \cmd{ELSE}     & 00 to 99 & starts the false branch; optional \\
@@ -66,38 +74,69 @@
         \cmd{DO}       & 00 to 99 & true runs the body, false ends the structure \\
         \cmd{ENDWHILE} & 00 to 99 & closes the structure and goes back to the test \\
         \midrule
-        \cmd{FOR}      & 00 to 99, and a counter & starts a counted structure; Section \ref{counters} lists the counter forms \\
-        \cmd{NEXT}     & 00 to 99 & steps the counter and repeats until the count is done \\
+        \cmd{FOR}      & a counter & starts a counted structure; Section \ref{counters} lists the counter forms \\
+        \cmd{NEXT}     & a counter & steps the counter and repeats until the count is done \\
+        \midrule
+        \cmd{VALID}    & none & numbers the structures of the open program and reports the first fault; Section \ref{numbers} (TBD) \\
     \end{ntable}
 
-    All eight carry the number of their structure, so \cmd{IF₀₁} is closed by \cmd{ENDIF₀₁} and by no other, and \cmd{NEXT₀₁} repeats \cmd{FOR₀₁}.
-    Section \ref{numbers} covers choosing the number. It shows as subscript digits joined to the name, in the program editor, in the step preview and in
-    the exported listing. \cmd{FOR} carries a counter as well as its number. Structures sit inside one another and cannot overlap.
+    IF, ELSE, ENDIF, WHILE, DO and ENDWHILE stores and displays their partner numbers, so \cmd{IF₀₁} is closed by \cmd{ENDIF₀₁} and by no other.
+    The number shows as subscript digits
+    joined to the name in all display forms, i.e. PEM, in the step preview and in the XPORTP listing. Section \ref{numbers} covers it.
+
+    \cmd{FOR} and \cmd{NEXT} display and store no number. They indicate their partners by displaying the counter variable name: \cmd{NEXT 'AAA'} 
+    belongs to \cmd{FOR 'AAA'}. A nested loop needs a different
+    counter, so no additional subscript number is needed to tell them apart. The counter on \cmd{NEXT} is checked
+    against the loop that is running. Structures sit inside one another and cannot overlap.
 
 % ===================================================================================================
+\needspace{8\baselineskip}
 \section{The Rules}
 \label{rules}
 
+    \noindent\rule{\linewidth}{0.4pt}\nopagebreak
     \begin{itemize}
-        \item The test (\cmd{𝑥=?}, \cmd{𝑥>?}, \cmd{FS?}, ...) must be the step directly before \cmd{IF} or \cmd{DO}.
-        \item Nothing may come between the test and \cmd{IF} or \cmd{DO}, not even a \cmd{REM}.
-        \item \cmd{ELSE} and \cmd{ENDIF} do no work of their own beyond closing the branch; Section \ref{elseendif} explains.
-        \item Unlimited \cmd{IF}... structures, at any subroutine depth.
         \item Structures (\cmd{IF}..., \cmd{WHILE}..., \cmd{FOR}...) nest and mix freely.
-        \item A structure should remain and close inside one subroutine level (it could work, but is neither prevented nor advised).
-        \item Local labels are allowed inside a structure and do not end it.
-        \item \cmd{RTN}, \cmd{RTN.SKP}, \cmd{END} and \cmd{.END.} inside a structure act as an early exit and end it cleanly.
+        \item Any structure should remain inside one subroutine level. It may appear to work otherwise, but it is wrong, not prevented and ill advised.
+        \item Labels are allowed normally within a structure, whether local or global. An\cmd{ENDIF} encountered due to entry from a \cmd{GTO}, act as a normal \cmd{LBL} and does nothing.
+        \item \cmd{RTN}, \cmd{RTN.SKP} and \cmd{END} inside a structure act as an early exit and end it cleanly.
+        \item \cmd{GTO} or \cmd{XEQ} exiting out of a \cmd{WHILE} or \cmd{FOR} will still operate and react when returned. (TBD)
         \item \cmd{R/S} or \cmd{EXIT} pauses a run; \cmd{R/S} resumes it, structures intact.
         \item \cmd{EXIT} while paused stops the program and clears the ! icon.
-        \item \cmd{SST} steps through all three structures normally. The test and its \cmd{IF} are one action, so one press on the test runs both and a
-              run never stops on an \cmd{IF}.
-        \item Eight nested \cmd{FOR}... and \cmd{WHILE}... structures in total, including within called routines. (TBD)
-        \item The counter may be a long or short integer, a real or a complex number. (TBD)
-        \item The registers X, Y, Z, T, A, B, C, D and L cannot be the counter. (TBD)
-        \item If the step misses the end value, the \cmd{FOR} ends on the last value before it. (TBD)
-        \item A \cmd{FOR} whose start is already past the end runs its body zero times. (TBD)
-        \item \cmd{GTO} out of a \cmd{WHILE} or \cmd{FOR} leaves it open until the routine returns. (TBD)
+        \item \cmd{SST} steps through all three structures normally.
+        \item The test (\cmd{𝑥=?}, \cmd{𝑥>?}, \cmd{FS?}, ...) must be the step directly before \cmd{IF} or \cmd{DO}.
+        \item Nothing may come between the test and \cmd{IF} or \cmd{DO}, not even a \cmd{REM}.
+        \item A new partner number enters as 00, with no prompt. 00 means not numbered, and running one stops the program. (TBD)
+        \item A \cmd{VALID} (validate) command numbers the structures and reports the first fault detected in a scan of the current program. (TBD)
+        \item A program holding a 00 cannot be stored or run. (TBD)
     \end{itemize}
+    \noindent\rule{\linewidth}{0.4pt}
+    \begin{itemize}
+        \item Unlimited \cmd{IF}... structures, at any subroutine depth.
+        \item \cmd{ELSE} and \cmd{ENDIF} do no work of their own beyond closing the branch; Section \ref{elseendif} explains.
+        \item The test (i.e. x=0.?) and its \cmd{IF} are fused as one action, so one SST or R/S on the test runs both simultaneously and the current step
+              never stops on an \cmd{IF} alone.
+    \end{itemize}
+    \noindent\rule{\linewidth}{0.4pt}
+    \begin{itemize}
+        \item Unlimited \cmd{WHILE}... structures, at any subroutine depth. Nothing is stored while one runs. The partner number finds the step to jump
+              to, as it does for \cmd{IF}... (TBD)
+        \item The test is at the DO, before the body, and the body does not run if the test is false. (TBD)
+        \item A \cmd{WHILE} whose test is already false on entry does NOT run the body. (TBD)
+    \end{itemize}
+    \noindent\rule{\linewidth}{0.4pt}
+    \begin{itemize}
+        \item The FOR loop always executes at least once. (TBD)
+        \item The test for exceedance is at the NEXT and will not repeat the body if the end value is exceeded. (TBD)
+        \item A \cmd{FOR} which is started with a start value already exceeding the end, runs the body once. (TBD)
+        \item A \cmd{FOR} needs two local registers of its own, automatically allocated, above any the routine declared, and removes them when the loop ends.
+              The routine and all FORs share the 99 local registers, so a routine declaring no other locals can nest 49 \cmd{FOR}... structures. (TBD)
+        \item The 49 maximum is per subroutine level, so a called routine starts again at 99 local registers. (You will soon run out of memory though). (TBD)
+        \item The unusual case of \cmd{LocR} in between FOR and NEXT is refused. (TBD)
+        \item The counter may be a long or short integer, a real or a complex number. (TBD)
+        \item The registers X, Y, Z, T, A, B, C, D and L cannot be used for the counter. (TBD)
+    \end{itemize}
+    \noindent\rule{\linewidth}{0.4pt}
 
     Local labels are \cmd{LBL 01}, \cmd{LBL A} and \cmd{LBL :A:}. Global labels are the quoted names. A structure may contain local labels and jumps to
     them, as long as the jump stays inside the structure: Section \ref{locals} shows one.
@@ -119,8 +158,13 @@
 
     \cmd{FOR} fills the counter with the start value, and each \cmd{NEXT} adds the step to it and compares it with the end value, in the counter's own
     arithmetic. If \cmd{NEXT} determines the value in the register is past the end, the loop is finished and the counter keeps its last value. If not,
-    the body runs again from after the \cmd{FOR}. A negative step counts down, and past then means below. A start already past the end fails the first
-    comparison, and the body never runs.
+    the body runs again from after the \cmd{FOR}. A negative step counts down, and past then means below. The comparison is at the \cmd{NEXT}, so the
+    body always runs once, even where the start is already past the end.
+
+    The FOR control values, i.e. the end value and the step must be stored for the structure from the stack. \cmd{FOR} takes two local registers of its own.
+    They sit above any user declared local registers. The user needs not to upsize his \cmd{LocR} request for the FOR registers, it is done automatocally.
+    A nested loop increases the \cmd{LocR} size to include two more. Each loop returns and reduces \cmd{LocR} when it ends. The counter is user define register
+    or variable and can be used in the body.
 
     \begin{itemize}
         \item Long integer: exact at any size, up to the 1000 digit limit.
@@ -161,9 +205,10 @@
 \label{ifelse}
 
     \begin{warning}
-    Give every \cmd{IF} its \cmd{ENDIF}. To find the end of a branch the calculator takes the nearest \cmd{ELSE} or \cmd{ENDIF} below it carrying the
-    same number, so if you leave the \cmd{ENDIF} out it will use the next one carrying that number, wherever that is. It does not stop at the end of the
-    routine: the run can land inside a routine further down the program and return from that routine's \cmd{RTN} instead of your own.
+    Ensure every \cmd{IF} has an \cmd{ENDIF}. A missing one is not reported. An \cmd{IF} either continues or branches to the next \cmd{ELSE} or \cmd{ENDIF}
+    of its own partner number, anywhere below it up to the \cmd{END}. That may be inside another routine. It works but is not good and not advised: the run
+    carries on there, and the \cmd{RTN} it meets returns to the caller of the routine the \cmd{IF} was in. Past the \cmd{END} the run stops with
+    \screen{ELSE/ENDIF not found}.
     \end{warning}
 
     \subsection{IF without ELSE}
@@ -222,7 +267,7 @@
 
     The sum of 1 to 100, the counter in register 00:
 
-    \prog{LBL 'SUM1'\\\ \ 0 STO 01\\\ \ 1 100 1\\\ \ FOR₀₁ 00\\\ \ \ \ RCL 00 STO+ 01 DROP𝑥\ \ ; DROP𝑥 not required, just cleaning up litter\\\ \ NEXT₀₁\\RTN}
+    \prog{LBL 'SUM1'\\\ \ 0 STO 01\\\ \ 1 100 1\\\ \ FOR 00\\\ \ \ \ RCL 00 STO+ 01 DROP𝑥\ \ ; DROP𝑥 not required, just cleaning up litter\\\ \ NEXT\\RTN}
 
     Register 01 reads 5050 and the counter ends at 100.
 
@@ -230,16 +275,16 @@
 
     Zero to one in steps of $0.1$, the counter in the variable \vr{aas}. Eleven passes, because both ends count.
 
-    \prog{LBL 'FRAC'\\\ \ 0 STO 01\\\ \ 0 1 0.1\\\ \ FOR₀₁ 'aas'\\\ \ \ \ INCR 01\\\ \ NEXT₀₁\\RTN}
+    \prog{LBL 'FRAC'\\\ \ 0 STO 01\\\ \ 0 1 0.1\\\ \ FOR 'aas'\\\ \ \ \ INCR 01\\\ \ NEXT\\RTN}
 
     Register 01 reads 11 and \vr{aas} ends at 1.
 
     \subsection{A step that does not land on the end value}
 
-    From 0 to 1 in steps of $0.3$ the counter walks 0, $0.3$, $0.6$, $0.9$; the next value would be $1.2$, past the end, so the loop stops there. Four
+    From 0 to 1 in steps of $0.3$ the counter takes 0, $0.3$, $0.6$, $0.9$; the next value would be $1.2$, past the end, so the loop stops there. Four
     passes, and the counter never goes past the end value.
 
-    \prog{LBL 'FRC3'\\\ \ 0 STO 01\\\ \ 0 1 0.3\\\ \ FOR₀₁ 00\\\ \ \ \ INCR 01\\\ \ NEXT₀₁\\RTN}
+    \prog{LBL 'FRC3'\\\ \ 0 STO 01\\\ \ 0 1 0.3\\\ \ FOR 00\\\ \ \ \ INCR 01\\\ \ NEXT\\RTN}
 
     Register 01 reads 4 and the counter ends at $0.9$.
 
@@ -249,21 +294,21 @@
 
     Nine steps of $2/9$, from 0 to $9 \times 2/9 = 2.0$: ten passes, as expected.
 
-    \prog{LBL 'RND1'\\\ \ 0 STO 01\\\ \ 0\\\ \ 2 9 / 9 ×\\\ \ 2 9 /\\\ \ FOR₀₁ 00\\\ \ \ \ INCR 01\\\ \ NEXT₀₁\\RTN}
+    \prog{LBL 'RND1'\\\ \ 0 STO 01\\\ \ 0\\\ \ 2 9 / 9 ×\\\ \ 2 9 /\\\ \ FOR 00\\\ \ \ \ INCR 01\\\ \ NEXT\\RTN}
 
     10 loops done: Register 01 reads 10.
 
     The same loop with $5/9$, from 0 to $9 \times 5/9 = 5.0$: nine passes, one fewer. The ninth addition lands past the end, and the pass on the end
     value never runs.
 
-    \prog{LBL 'RND2'\\\ \ 0 STO 01\\\ \ 0\\\ \ 5 9 / 9 ×\\\ \ 5 9 /\\\ \ FOR₀₁ 00\\\ \ \ \ INCR 01\\\ \ NEXT₀₁\\RTN}
+    \prog{LBL 'RND2'\\\ \ 0 STO 01\\\ \ 0\\\ \ 5 9 / 9 ×\\\ \ 5 9 /\\\ \ FOR 00\\\ \ \ \ INCR 01\\\ \ NEXT\\RTN}
 
     9 loops done: Register 01 reads 9, and the counter ends at $4.444444444444444444444444444444447$.
 
     From 0 to 2 in steps of $2/3$: one more. The stored step, $0.6666666666666666666666666666666667$, is over two thirds, and three of those would
     overshoot 2. The additions round the other way, land exactly on 2, and the fourth pass runs.
 
-    \prog{LBL 'RND3'\\\ \ 0 STO 01\\\ \ 0 2 2 3 /\\\ \ FOR₀₁ 'ab'\\\ \ \ \ INCR 01\\\ \ NEXT₀₁\\RTN}
+    \prog{LBL 'RND3'\\\ \ 0 STO 01\\\ \ 0 2 2 3 /\\\ \ FOR 'ab'\\\ \ \ \ INCR 01\\\ \ NEXT\\RTN}
 
     4 loops done: Register 01 reads 4 and \vr{ab} ends at 2, on the end value.
 
@@ -275,7 +320,7 @@
     counter's distance from the start: on the circle or beyond it, the \cmd{FOR} ends; still inside it, the counter grows by one step and the body runs
     again.
 
-    Start 0, end $4+4i$, step $1+1i$. The circle has radius $5.657$ and one step is $1.414$ long. The counter walks 0, $1+1i$, $2+2i$, $3+3i$, $4+4i$;
+    Start 0, end $4+4i$, step $1+1i$. The circle has radius $5.657$ and one step is $1.414$ long. The counter takes 0, $1+1i$, $2+2i$, $3+3i$, $4+4i$;
     there its distance is $5.657$, the circle is reached, and the \cmd{FOR} ends after five passes with the counter at $4+4i$. With the end at
     $4.5+4.5i$ the radius is $6.364$; at $4+4i$ the distance $5.657$ is still inside, so a sixth pass runs at $5+5i$, distance $7.071$, past the
     circle, and the \cmd{FOR} ends there.
@@ -291,28 +336,28 @@
 
     A negative step counts down. Ten down to zero in register 02, eleven passes.
 
-    \prog{LBL 'REV'\\\ \ 0 STO 01\\\ \ 10\\\ \ 0\\\ \ -1\\\ \ FOR₀₁ 02\\\ \ \ \ INCR 01\\\ \ NEXT₀₁\\RTN}
+    \prog{LBL 'REV'\\\ \ 0 STO 01\\\ \ 10\\\ \ 0\\\ \ -1\\\ \ FOR 02\\\ \ \ \ INCR 01\\\ \ NEXT\\RTN}
 
     \subsection{Counting down in fractions}
 
     One down to zero in steps of $-0.25$, five passes. This counter is the \emph{variable} named A. The quotes make it the variable; a bare A would be
     the stack register A, which \cmd{FOR} refuses.
 
-    \prog{LBL 'RVFR'\\\ \ 0 STO 01\\\ \ 1\\\ \ 0\\\ \ -0.25\\\ \ FOR₀₁ 'A'\\\ \ \ \ INCR 01\\\ \ NEXT₀₁\\RTN}
+    \prog{LBL 'RVFR'\\\ \ 0 STO 01\\\ \ 1\\\ \ 0\\\ \ -0.25\\\ \ FOR 'A'\\\ \ \ \ INCR 01\\\ \ NEXT\\RTN}
 
-    \subsection{When the body never runs}
+    \subsection{When the start is already past the end}
 
-    The start is already past the end, with a positive step, so the first comparison fails and the body never runs. Register 01 stays 0. The counter
-    still gets the start value: register 02 ends at 5.
+    The start is past the end, with a positive step. The comparison is at the \cmd{NEXT}, so the body still runs once: register 01 reads 99. The counter
+    keeps the start value, so register 02 ends at 5.
 
-    \prog{LBL 'F0'\\\ \ 0 STO 01\\\ \ 5 1 1\\\ \ FOR₀₁ 02\\\ \ \ \ 99 STO 01\\\ \ NEXT₀₁\\RTN}
+    \prog{LBL 'F0'\\\ \ 0 STO 01\\\ \ 5 1 1\\\ \ FOR 02\\\ \ \ \ 99 STO 01\\\ \ NEXT\\RTN}
 
     \subsection{Nested FOR}
 
     The $12 \times 8$ times table, printed one product per line with \cmd{⎙x}. The outer counter is the variable \vr{AAA}, the inner is local register
     .00.
 
-    \prog{LBL 'TBL'\\\ \ LocR 01\\\ \ 1 12 1\\\ \ FOR₀₁ 'AAA'\\\ \ \ \ 1 8 1\\\ \ \ \ FOR₀₂ .00\\\ \ \ \ \ \ RCL 'AAA' RCL .00 × ⎙x DROP𝑥\ \ ; DROP𝑥 not required, just cleaning up litter\\\ \ \ \ NEXT₀₂\\\ \ NEXT₀₁\\RTN}
+    \prog{LBL 'TBL'\\\ \ LocR 01\\\ \ 1 12 1\\\ \ FOR 'AAA'\\\ \ \ \ 1 8 1\\\ \ \ \ FOR .00\\\ \ \ \ \ \ RCL 'AAA' RCL .00 × ⎙x DROP𝑥\ \ ; DROP𝑥 not required, just cleaning up litter\\\ \ \ \ NEXT\\\ \ NEXT\\RTN}
 
     Ninety-six lines print, eight for each row of the table.
 
@@ -320,7 +365,7 @@
 
     One structure three ways, ending with the two indirect forms:
 
-    \prog{LBL 'CTRS'\\\ \ LocR 01\\\ \ 1 3 1\\\ \ FOR₀₁ .00\\\ \ NEXT₀₁\\\ \ 10 STO 05\\\ \ 1 ENTER 3 ENTER 1\\\ \ FOR₀₁ →05\\\ \ NEXT₀₁\\\ \ 20 STO 'var'\\\ \ 1 ENTER 3 ENTER 1\\\ \ FOR₀₁ →'var'\\\ \ NEXT₀₁\\RTN}
+    \prog{LBL 'CTRS'\\\ \ LocR 01\\\ \ 1 3 1\\\ \ FOR .00\\\ \ NEXT\\\ \ 10 STO 05\\\ \ 1 ENTER 3 ENTER 1\\\ \ FOR →05\\\ \ NEXT\\\ \ 20 STO 'var'\\\ \ 1 ENTER 3 ENTER 1\\\ \ FOR →'var'\\\ \ NEXT\\RTN}
 
     The first counts in local register .00. The second counts in register 10, because register 05 holds a 10. The third counts in register 20, because
     the variable \vr{var} holds a 20; the named register must exist, or the \cmd{FOR} errors.
@@ -333,7 +378,7 @@
 
     Count the even numbers in 1 to 10.
 
-    \prog{LBL 'EVEN'\\\ \ 0 STO 01\\\ \ 1 10 1\\\ \ FOR₀₁ 00\\\ \ \ \ RCL 00\\\ \ \ \ EVEN?\\\ \ \ \ IF₀₂\\\ \ \ \ \ \ INCR 01\\\ \ \ \ ENDIF₀₂\\\ \ \ \ DROP𝑥\ \ ; not required, just cleaning up litter\\\ \ NEXT₀₁\\RTN}
+    \prog{LBL 'EVEN'\\\ \ 0 STO 01\\\ \ 1 10 1\\\ \ FOR 00\\\ \ \ \ RCL 00\\\ \ \ \ EVEN?\\\ \ \ \ IF₀₂\\\ \ \ \ \ \ INCR 01\\\ \ \ \ ENDIF₀₂\\\ \ \ \ DROP𝑥\ \ ; not required, just cleaning up litter\\\ \ NEXT\\RTN}
 
     Register 01 reads 5.
 
@@ -341,7 +386,7 @@
 
     For each $n$ from 2 to 5, halve $n$ until it no longer exceeds 1. Register 01 totals the halvings.
 
-    \prog{LBL 'MIXED'\\\ \ 0 STO 01\ \ 1 STO 02\\\ \ 2 5 1\\\ \ FOR₀₁ 03\\\ \ \ \ RCL 03\\\ \ \ \ WHILE₀₂\\\ \ \ \ \ \ 𝑥>? 02\\\ \ \ \ DO₀₂\\\ \ \ \ \ \ 2 /\ \ INCR 01\\\ \ \ \ ENDWHILE₀₂\\\ \ \ \ DROP𝑥\ \ ; not required, just cleaning up litter\\\ \ NEXT₀₁\\RTN}
+    \prog{LBL 'MIXED'\\\ \ 0 STO 01\ \ 1 STO 02\\\ \ 2 5 1\\\ \ FOR 03\\\ \ \ \ RCL 03\\\ \ \ \ WHILE₀₂\\\ \ \ \ \ \ 𝑥>? 02\\\ \ \ \ DO₀₂\\\ \ \ \ \ \ 2 /\ \ INCR 01\\\ \ \ \ ENDWHILE₀₂\\\ \ \ \ DROP𝑥\ \ ; not required, just cleaning up litter\\\ \ NEXT\\RTN}
 
     The halvings are $1 + 2 + 2 + 3$, so register 01 reads 8.
 
@@ -351,7 +396,7 @@
     Local labels and the old test-and-jump style keep working inside a structure. \cmd{EVEN?} with a \cmd{GTO} skips the count for even numbers, jumping
     to \cmd{LBL 01} further down the same body. Register 01 counts the odd numbers in 1 to 5.
 
-    \prog{LBL 'LLOC'\\\ \ 0 STO 01\\\ \ 1 5 1\\\ \ FOR₀₁ 00\\\ \ \ \ RCL 00\\\ \ \ \ EVEN?\\\ \ \ \ GTO 01\\\ \ \ \ INCR 01\\\ \ \ \ LBL 01\\\ \ \ \ DROP𝑥\ \ ; not required, just cleaning up litter\\\ \ NEXT₀₁\\RTN}
+    \prog{LBL 'LLOC'\\\ \ 0 STO 01\\\ \ 1 5 1\\\ \ FOR 00\\\ \ \ \ RCL 00\\\ \ \ \ EVEN?\\\ \ \ \ GTO 01\\\ \ \ \ INCR 01\\\ \ \ \ LBL 01\\\ \ \ \ DROP𝑥\ \ ; not required, just cleaning up litter\\\ \ NEXT\\RTN}
 
     Register 01 reads 3. The jump stays inside the structure, which is what makes it safe.
 
@@ -360,7 +405,7 @@
 
     Leave a \cmd{FOR} the moment the running sum passes 100. The \cmd{RTN} ends the \cmd{IF} and the \cmd{FOR} together.
 
-    \prog{LBL 'ERTN'\\\ \ 0 STO 01\ \ 100 STO 02\\\ \ 1 1000 1\\\ \ FOR₀₁ 00\\\ \ \ \ RCL 00 STO+ 01 DROP𝑥\\\ \ \ \ RCL 01\\\ \ \ \ 𝑥>? 02\\\ \ \ \ IF₀₂\\\ \ \ \ \ \ RTN\\\ \ \ \ ENDIF₀₂\\\ \ \ \ DROP𝑥\ \ ; not required, just cleaning up litter\\\ \ NEXT₀₁\\RTN}
+    \prog{LBL 'ERTN'\\\ \ 0 STO 01\ \ 100 STO 02\\\ \ 1 1000 1\\\ \ FOR 00\\\ \ \ \ RCL 00 STO+ 01 DROP𝑥\\\ \ \ \ RCL 01\\\ \ \ \ 𝑥>? 02\\\ \ \ \ IF₀₂\\\ \ \ \ \ \ RTN\\\ \ \ \ ENDIF₀₂\\\ \ \ \ DROP𝑥\ \ ; not required, just cleaning up litter\\\ \ NEXT\\RTN}
 
     The sum first passes 100 at $n = 14$, where $1 + \cdots + 14 = 105$. Register 01 reads 105 and the counter ends at 14.
 
@@ -372,16 +417,17 @@
         \hd{Message} & \hd{Raised by} \\ \midrule
         IF/DO condition missing & no test directly before the \cmd{IF} or \cmd{DO} \\
         ELSE/ENDIF not found    & no \cmd{ELSE} or \cmd{ENDIF} of that number anywhere below the \cmd{IF} or \cmd{ELSE} \\
-        Not available on this hardware & any of the eight commands run on a DM42 \\
+        Not available on this hardware & any of the nine commands run on a DM42 \\
         \midrule
-        \multicolumn{2}{@{}l}{\emph{The messages below belong to the loop commands and do not exist yet (TBD).}} \\
+        \multicolumn{2}{@{}l}{\emph{The messages below belong to the loop commands and to \cmd{VALID}, and do not exist yet (TBD).}} \\
+        Structure not numbered  & a partner number still carrying 00; run \cmd{VALID} \\
         ENDWHILE not found      & \cmd{DO}, on a false test, ran into \cmd{RTN} or \cmd{END} \\
-        NEXT not found          & \cmd{FOR}, with zero passes, ran into \cmd{RTN} or \cmd{END} \\
+        NEXT not found          & \cmd{FOR} ran into \cmd{RTN} or \cmd{END} before reaching its \cmd{NEXT} \\
         ENDWHILE without WHILE  & \cmd{ENDWHILE} with no open \cmd{WHILE} \\
         NEXT without FOR        & \cmd{NEXT} with no open \cmd{FOR} \\
         Invalid counter register & \cmd{FOR} given X, Y, Z, T, A, B, C, D or L \\
         Step of zero            & \cmd{FOR} with \reg{X} $= 0$; \cmd{Σₙ}, \cmd{∏ₙ}, \cmd{iΣₙ} and \cmd{i∏ₙ} raise it too \\
-        Nesting too deep        & more than eight \cmd{FOR} and \cmd{WHILE} structures open in total \\
+        Nesting too deep        & a \cmd{FOR} whose two local registers would pass 99 for the subroutine level \\
     \end{ntable}
 
     \cmd{ELSE/ENDIF not found} also covers a program damaged in memory, where the label list could not be built from it.
@@ -390,38 +436,51 @@
 \section{ELSE and ENDIF}
 \label{elseendif}
 
-    \cmd{IF} does all the work. It reads the test answer, then either runs the true branch or jumps to the end of it. \cmd{ELSE} does one small job:
-    reached at the end of the true branch, it jumps past its own \cmd{ENDIF}. \cmd{ENDIF} does nothing at all.
+    \cmd{IF} does all the work. It reads the test answer and either runs the true branch or jumps to the end of it. \cmd{ELSE} does one small job:
+    reached at the end of the true branch, it jumps past its own \cmd{ENDIF}. \cmd{ENDIF} does nothing.
 
-    Every \cmd{ELSE} and \cmd{ENDIF} goes into the calculator's label list when the program is read, alongside \cmd{LBL 01} and the named labels, so a
-    jump to one is the same lookup as a jump to a label. Nothing is searched and nothing is stored between runs.
+    Every \cmd{ELSE} and \cmd{ENDIF} goes into the label list when the program is read, alongside \cmd{LBL 01} and the named labels, so a jump to one is
+    the lookup a jump to a label makes. Nothing is stored between runs.
 
-    An \cmd{ENDIF} that closes nothing does nothing, and the program carries on. An \cmd{ELSE} that closes nothing jumps to the next \cmd{ENDIF}
-    carrying its number.
+    An \cmd{ENDIF} that closes nothing does nothing and the program carries on. An \cmd{ELSE} that closes nothing jumps to the next \cmd{ENDIF} of its
+    number.
 
     A second \cmd{ELSE} of the same number is not refused. Each one jumps to the \cmd{ENDIF}, so only the branch before the first \cmd{ELSE} reached
-    ever runs.
+    runs.
 
 % ===================================================================================================
-\section{Choosing the Numbers}
+\section{The Numbers and VALID}
 \label{numbers}
 
-    The number is yours to choose, from 00 to 99. The calculator does not pick it and does not renumber when you edit. (TBD)
+    A new partner number enters as 00 and nothing prompts for a number. 00 is not a structure number. It means the step is not numbered, and running one
+    stops the program. \cmd{VALID} puts the numbers in. (TBD)
 
-    Type it as two digits, or as one digit and \cmd{ENTER}.
+    \cmd{VALID} reads the open program from the top and numbers the structures by depth: 01 for the outermost, 02 for one inside it, and so on. The next
+    structure at the same depth takes the same number again, which keeps the numbers small. It covers the open program and every routine in it, and stops
+    at the \cmd{END}. The program after that is not touched. (TBD)
+
+    The same reading checks the structures, so \cmd{VALID} is where a mistake is caught: an \cmd{ELSE} or \cmd{ENDIF} closing nothing, an \cmd{IF} or
+    \cmd{WHILE} never closed, structures that overlap. It reports the first such step and numbers nothing. Until it passes, the program can be neither
+    stored nor run. (TBD)
+
+    The numbers come from \cmd{VALID} alone, and it works outwards in, so a structure cannot end up inside another of the same number. A 00 among
+    numbered neighbours marks a program that has been edited and needs \cmd{VALID} again. (TBD)
+
+    \cmd{VALID} overwrites the numbers that are there, and the editor has no undo. (TBD)
 
     A number may be used again further down the program, as long as the first structure has finished before the second starts. It may not be used again
-    inside itself: \cmd{IF₀₁} containing another \cmd{IF₀₁} means the inner \cmd{ENDIF₀₁} closes both. Where the outer structure has an \cmd{ELSE}, that
-    is worse than it sounds. The outer false path lands after the inner \cmd{ENDIF₀₁}, which is inside the outer true branch, so it runs the tail of the
-    branch it was supposed to skip and never reaches its own \cmd{ELSE₀₁} branch at all.
+    inside itself: \cmd{IF₀₁} containing another \cmd{IF₀₁} means the inner \cmd{ENDIF₀₁} closes both. With an \cmd{ELSE} on the outer one it is worse.
+    The outer false path lands after the inner \cmd{ENDIF₀₁}, inside the outer true branch, so it runs the tail of the branch it should have skipped. It
+    then meets \cmd{ELSE₀₁}, which jumps it past the false branch, so that branch never runs at all. \cmd{VALID} will not produce that (TBD); only a
+    hand-edited file can.
 
 % ===================================================================================================
 \section{Where to Find Them, and Two Side Changes}
 \label{menus}
 
-    The \menu{STRUCT} menu holds the eight commands in order: \cmd{IF} \cmd{ELSE} \cmd{ENDIF} on the first row, \cmd{WHILE} \cmd{DO} \cmd{ENDWHILE} on the
-    second (TBD), \cmd{FOR} \cmd{NEXT} on the third (TBD). It is reached from \menu{P.FN} and \menu{P.FN3}, and \cmd{IF}, \cmd{ELSE} and \cmd{ENDIF} are
-    in the catalogue.
+    The \menu{STRUCT} menu holds the nine commands in order: \cmd{IF} \cmd{ELSE} \cmd{ENDIF} on the first row, \cmd{WHILE} \cmd{DO} \cmd{ENDWHILE} on the
+    second (TBD), \cmd{FOR} \cmd{NEXT} on the third (TBD), \cmd{VALID} beside them (TBD). It is reached from \menu{P.FN} and \menu{P.FN3}, and
+    \cmd{IF}, \cmd{ELSE} and \cmd{ENDIF} are in the catalogue. \cmd{VALID} edits the program, so it is not programmable. (TBD)
 
     Two visible changes come with the feature. The AMORT next-period soft key now reads \cmd{NXTPER}, because \cmd{NEXT} is used in \cmd{FOR} structures.
     Only displayed

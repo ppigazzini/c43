@@ -1,0 +1,40 @@
+@ The worked IF/ELSE/ENDIF examples of the STRUCT application note, ready to load.
+@ Encode from the repository root with:
+@     ./rejig docs/appnotes/sources/AN00xx_STRUCT/programs/AN00XX_struct_examples.txt -o docs/appnotes/sources/AN00xx_STRUCT/programs/AN00XX_struct_examples.p47
+@ The rejig beside this file is the build that knows items 2920 to 2922, kept here so the examples encode without hunting for a copy.
+
+  REM 'STRUCT note examples: CLMP, SGN1, SPLIT'
+
+LBL 'CLMP'
+# IF without ELSE. A negative X comes out as zero, anything else passes through.
+  x<? 0.
+  IF 01
+  CLX
+  ENDIF 01
+RTN
+
+LBL 'SGN1'
+# IF with ELSE. R01 gets -1 when X is negative, else 1.
+  x<? 0.
+  IF 01
+  -1 STO 01
+  ELSE 01
+  1 STO 01
+  ENDIF 01
+RTN
+
+LBL 'SPLIT'
+# Nested IF. X against 0 and 100: R01 gets 1 below, 3 above, 2 between. R02 holds the hundred.
+  100 STO 02  DROPX
+  x<? 0.
+  IF 01
+  1 STO 01
+  ELSE 01
+  x>? 02
+  IF 02
+  3 STO 01
+  ELSE 02
+  2 STO 01
+  ENDIF 02
+  ENDIF 01
+RTN
