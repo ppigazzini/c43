@@ -1,6 +1,6 @@
-@ Summation order tests for AN0005. Six sums of 1/n² for n = 1 to 10000, run up and down by three different means.
-@ EUP and EDN use the built in Σₙ. HUP and HDN accumulate with STO+. CUP and CDN accumulate through the + function.
-@ Build: make simc47 t47. Run: set SDIGS first, that is the point of the test, then readp sums.p47 and xeq the label.
+NOP ; Summation order tests for AN0005. Six sums of 1/n² for n = 1 to 10000, run up and down by three different means.
+NOP ; EUP and EDN use the built in Σₙ. HUP and HDN accumulate with STO+. CUP and CDN accumulate through the + function.
+NOP ; Build: make simc47 t47. Run: set SDIGS first, that is the point of the test, then readp sums.p47 and xeq the label.
 # Sum order tests
 
 LBL 'FSQ'
@@ -28,7 +28,7 @@ LBL 'EDN'
   STO 'Edn'
 RTN
 
-LBL 'HSQ'
+LBL :HSQ:
   # STO+ into SS, returns 0
   1/𝑥
   𝑥²
@@ -43,7 +43,7 @@ LBL 'HUP'
   1
   10000
   1
-  Σₙ 'HSQ'
+  Σₙ :HSQ:
   RCL 'SS'
   STO 'Hup'
 RTN
@@ -56,7 +56,7 @@ LBL 'HDN'
   1
   1
   CHS
-  Σₙ 'HSQ'
+  Σₙ :HSQ:
   RCL 'SS'
   STO 'Hdn'
 RTN
@@ -96,7 +96,7 @@ LBL 'CDN'
   STO 'Cdn'
 RTN
 
-LBL 'PSQ'
+LBL :PSQ:
   # + into SS, alternating term
   1/𝑥
   𝑥²
@@ -117,7 +117,7 @@ LBL 'PUP'
   1
   10000
   1
-  Σₙ 'PSQ'
+  Σₙ :PSQ:
   RCL 'SS'
   12
   ×
@@ -133,7 +133,7 @@ LBL 'PDN'
   1
   1
   CHS
-  Σₙ 'PSQ'
+  Σₙ :PSQ:
   RCL 'SS'
   12
   ×
