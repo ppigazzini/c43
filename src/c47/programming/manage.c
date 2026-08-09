@@ -69,25 +69,23 @@ bool_t isAtEndOfPrograms(const uint8_t *step) {
 
 
 
+// A two-byte op code carries 0x80 in its first byte; a one-byte op is below 128 and never carries it. The bit is part of the match, so the one-byte
+// steps ISE .66 (bytes 05 B2) and ISG 18 (bytes 06 12) do not match the two-byte END (1458) and REM (1554).
 bool_t checkOpCodeOfStep(const uint8_t *step, uint16_t op) {
   if(op < 128) {
     return step && *step == op;
   }
   else {
-    return step && (*step & 0x7f) == (op >> 8) && *(step + 1) == (op & 0xff);
+    return step && *step == ((op >> 8) | 0x80) && *(step + 1) == (op & 0xff);
   }
 }
 
 
 
-// A label or variable name stored in a program step is preceded by a one-byte
-// length that is taken from program memory on trust. A corrupt or crafted program
-// - a restored state file or imported program - can claim a name longer than the
-// bytes that remain. Clamp the claimed length to the span before
-// firstFreeProgramByte so a name read can never run past the program region.
-// When the name would start at or past firstFreeProgramByte there are no valid
-// bytes left (the scan can register a label in the gap up to the RAM end), so
-// return 0 rather than skipping the clamp and leaving the length unbounded.
+// A label or variable name in a program step is preceded by a one-byte length taken from program memory on trust, and a corrupt or crafted program, a restored
+// state file or an imported one, can claim more bytes than remain. The claimed length is clamped to the span before firstFreeProgramByte, so a name read stays
+// inside the program region. A name starting at or past firstFreeProgramByte has no valid bytes at all, the scan being able to register a label in the gap up to
+// the RAM end, and its length is zero.
 uint8_t boundProgramNameLength(const uint8_t *nameStart, uint8_t claimedLength) {
   if(nameStart >= firstFreeProgramByte) {
     return 0;
