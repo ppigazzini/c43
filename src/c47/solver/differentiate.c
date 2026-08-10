@@ -119,32 +119,9 @@ static void derivativeEquation(uint16_t order, uint8_t ti) {
 // PGMDRV names the program f' and f" differentiate, the way PGMSLV names the solver's and PGMPLT the plotter's. It is a slot of its own so that taking a derivative
 // does not repoint what SOLVE, INT and PLOT will run next.
 void fnPgmDrv(uint16_t label) {
-  if(FIRST_LABEL <= label && label <= LAST_LABEL) {
+  label = findProgramLabel(label, "In function fnPgmDrv:");
+  if(label != INVALID_VARIABLE) {
     currentDerivProgram = label - FIRST_LABEL;
-  }
-  else if(REGISTER_X <= label && label <= REGISTER_T) {
-    char buf[2];
-
-    buf[0] = letteredRegisterName((calcRegister_t)label);
-    buf[1] = 0;
-    label = findNamedLabel(buf, GLOBAL_LABELS);
-    if(label == INVALID_VARIABLE) {
-      displayCalcErrorMessage(ERROR_LABEL_NOT_FOUND, ERR_REGISTER_LINE, REGISTER_X);
-      #if (EXTRA_INFO_ON_CALC_ERROR == 1)
-        sprintf(errorMessage, "string '%s' is not a named label", buf);
-        moreInfoOnError("In function fnPgmDrv:", errorMessage, NULL, NULL);
-      #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
-    }
-    else {
-      currentDerivProgram = label - FIRST_LABEL;
-    }
-  }
-  else {
-    displayCalcErrorMessage(ERROR_OUT_OF_RANGE, ERR_REGISTER_LINE, REGISTER_X);
-    #if (EXTRA_INFO_ON_CALC_ERROR == 1)
-      sprintf(errorMessage, "unexpected parameter %u", label);
-      moreInfoOnError("In function fnPgmDrv:", errorMessage, NULL, NULL);
-    #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
   }
 }
 
@@ -157,7 +134,7 @@ static void derivativeVariable(uint16_t variable, uint16_t order, uint8_t ti) {
   snap_t savedRegister;
   bool_t restore;
 
-  if((FIRST_LABEL <= variable && variable <= LAST_LABEL) || (REGISTER_X <= variable && variable <= REGISTER_T)) {
+  if((FIRST_UC_LOCAL_LABEL <= variable && variable <= LAST_LOCAL_LABEL) || (FIRST_LABEL <= variable && variable <= LAST_LABEL) || (REGISTER_X <= variable && variable <= REGISTER_T)) {
     currentSolverStatus &= ~SOLVER_STATUS_USES_FORMULA;   // a formula left in play would otherwise build the menu from its variables rather than the program's
     fnPgmDrv(variable);
     if(lastErrorCode == ERROR_NONE) {
