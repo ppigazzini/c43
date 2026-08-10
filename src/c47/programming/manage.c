@@ -141,9 +141,11 @@ void scanLabelsAndPrograms(void) {
     if(*step == ITM_LBL) { // LBL
       numberOfLabels++;
     }
+  #if defined(OPTION_STRUCTURED_PGM)
     else if(structStepIsJumpTarget(step)) { // a STRUCT branch end or loop top is a jump target too
       numberOfStructureLabels++;
     }
+  #endif // OPTION_STRUCTURED_PGM
     if(isAtEndOfProgram(step)) { // END
       if(!isAtEndOfPrograms(nextStep)) { // .END. following END is not the start of a new program
         numberOfPrograms++;
@@ -168,7 +170,9 @@ void scanLabelsAndPrograms(void) {
     return;
   }
 
-  uint16_t structureLabel = numberOfLabels; // the structure section starts where the real labels end, so it fills from there
+  #if defined(OPTION_STRUCTURED_PGM)
+    uint16_t structureLabel = numberOfLabels; // the structure section starts where the real labels end, so it fills from there
+  #endif // OPTION_STRUCTURED_PGM
 
 
   numberOfLabels = 0;
@@ -201,6 +205,9 @@ void scanLabelsAndPrograms(void) {
       labelList[numberOfLabels].instructionPointer = nextStep;
       numberOfLabels++;
     }
+  #if defined(OPTION_STRUCTURED_PGM)
+    // A build that cannot run the structures never looks these entries up, so it does not carry them: at 24 bytes each they are what a program full
+    // of structures would exhaust the table with.
     else if(structStepIsJumpTarget(step)) { // a STRUCT jump target: labelPointer holds its number, the op code sits two bytes before it
       labelList[structureLabel].program = numberOfPrograms;
       labelList[structureLabel].step = -stepNumber;
@@ -208,6 +215,7 @@ void scanLabelsAndPrograms(void) {
       labelList[structureLabel].instructionPointer = nextStep;
       structureLabel++;
     }
+  #endif // OPTION_STRUCTURED_PGM
 
     if(isAtEndOfProgram(step)) { // END
       if(!isAtEndOfPrograms(nextStep)) { // .END. following END is not the start of a new program
