@@ -76,6 +76,13 @@ Named variable as a program operand:
   Unsure how an operand should be written? Decode a shipped program and copy the glyphs it prints:  ./rejig docs/appnotes/sources/AN0022/func.p47 -o out.txt  (look for
   lines such as  RCL ‘x’).
 
+A program named as an operand needs a named label:
+  PGMSLV, PGMPLT, PGMINT and PGMDRV take the program they are to run as their operand, and that program has to be reached by a name: a global label in quotes,
+  PGMSLV 'FX', or a local named label, PGMSLV :FX:. A numeric label is not refused when you write it, by the editor or by rejig, but the engine will not run it. The
+  run stops with "unexpected parameter 1" and returns nothing at all. Measured on the same function both ways: solving x² - 2 between 0 and 2 returns
+  1.414... when the function is named :FX: and leaves 0 when it is named  01. GTO 01 and XEQ 01 are unaffected. It is only these four commands, the ones whose
+  operand is a whole program.
+
 A plain space finds a built-in command name that displays with a fancy gap:
   Some built-in command names carry a narrow gap that is not a plain space: PLT f has a four-per-em (U+2005). Type one plain space and it is found anyway, so you never
   need an exotic space, but two spaces are not one gap and fail. The plain space and the em, three-per-em, four-per-em, six-per-em, figure, punctuation and hair spaces
