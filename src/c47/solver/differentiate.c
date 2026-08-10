@@ -44,36 +44,12 @@ static void calcDerivOfOrder(uint16_t label, int order) {
 static void derivativeCommon(uint16_t label, uint16_t order, uint8_t ti) {
   currentSolverStatus &= ~SOLVER_STATUS_USES_FORMULA;
   bool_t solving = getSystemFlag(FLAG_SOLVING);
-  char buf[2];
 
   setSystemFlag(FLAG_SOLVING);
-  if(label >= FIRST_LABEL && label <= LAST_LABEL) {
+  label = findProgramLabel(label, "In function derivativeCommon:");
+  if(label != INVALID_VARIABLE) {
     calcDerivOfOrder(label, order);
     temporaryInformation = ti;
-  }
-  else if(REGISTER_X <= label && label <= REGISTER_T) {
-    // Interactive mode
-    buf[0] = letteredRegisterName((calcRegister_t)label);
-    buf[1] = 0;
-    label = findNamedLabel(buf, GLOBAL_LABELS);
-    if(label == INVALID_VARIABLE) {
-      displayCalcErrorMessage(ERROR_LABEL_NOT_FOUND, ERR_REGISTER_LINE, REGISTER_X);
-      #if (EXTRA_INFO_ON_CALC_ERROR == 1)
-        sprintf(errorMessage, "string '%s' is not a named label", buf);
-        moreInfoOnError("In function derivativeCommon:", errorMessage, NULL, NULL);
-      #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
-    }
-    else {
-      calcDerivOfOrder(label, order);
-      temporaryInformation = ti;
-    }
-  }
-  else {
-    displayCalcErrorMessage(ERROR_OUT_OF_RANGE, ERR_REGISTER_LINE, REGISTER_X);
-    #if (EXTRA_INFO_ON_CALC_ERROR == 1)
-      sprintf(errorMessage, "unexpected parameter %u", label);
-      moreInfoOnError("In function derivativeCommon:", errorMessage, NULL, NULL);
-    #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
   }
   if(!solving) {
     clearSystemFlag(FLAG_SOLVING);
