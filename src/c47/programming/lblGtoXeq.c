@@ -798,7 +798,10 @@ int16_t executeOneStep(uint8_t *step) {
 
     case ITM_IF:          //  2920
     case ITM_ELSE:        //  2921
-    case ITM_ENDIF: {     //  2922
+    case ITM_ENDIF:       //  2922
+    case ITM_WHILE:       //  2924
+    case ITM_DO:          //  2925
+    case ITM_ENDWHILE: {  //  2926
       _executeOp(step, op, PARAM_SKIP_BACK); // each carries the number of its structure, an operand type with no indirect form
       return -1;
     }
@@ -817,7 +820,8 @@ int16_t executeOneStep(uint8_t *step) {
           return 0;
         }
         lastErrorCode = ERROR_NONE;
-        return structTestFeedsIf(stepBegin) ? 1 : 2; // an IF next takes the step and reports the missing condition; it must not be skipped into the branch
+        // A STRUCT token next takes the step: an IF or DO reports the missing condition, and the other four must not be skipped.
+        return structNoLegacySkip(stepBegin) ? 1 : 2;
       }
       else {
         return 1;
@@ -892,14 +896,17 @@ int16_t executeOneStep(uint8_t *step) {
       if(temporaryInformation != TI_TRUE && temporaryInformation != TI_FALSE) { // not a test, so the legacy rule below does not apply
         return 1;
       }
-      if(!structTestFeedsIf(stepBegin)) {
-        return temporaryInformation == TI_FALSE ? 2 : 1; // the legacy rule: a false test skips the step after it
+      uint16_t fusedOp = structFusedOp(stepBegin);
+      if(fusedOp == 0) {
+        // The legacy rule: a false test skips the step after it. A STRUCT token is never skipped, since a skipped ENDWHILE or ELSE breaks the structure
+        // with no message. There is no IF or DO after this step, so only the other four have to be asked about.
+        return (temporaryInformation == TI_FALSE && !structStepIsJumpTarget(findNextStep(stepBegin))) ? 2 : 1;
       }
-      // A test with IF directly after it runs as one action: the IF executes on this pass, from here. Nothing runs between the two steps, so the answer
-      // passes straight to it. An IF reached any other way has no answer and stops with the error.
+      // A test with IF or DO directly after it runs as one action: that step executes on this pass, from here. Nothing runs between the two steps, so the
+      // answer passes straight to it. An IF or DO reached any other way has no answer and stops with the error.
       currentStep = findNextStep(stepBegin);
       currentLocalStepNumber++;
-      _executeOp(currentStep + 2, ITM_IF, PARAM_SKIP_BACK); // IF is a two-byte op code, so its number is the third byte
+      _executeOp(currentStep + 2, fusedOp, PARAM_SKIP_BACK); // both are two-byte op codes, so the number is the third byte
       return -1;
     }
   }

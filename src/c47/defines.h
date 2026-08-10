@@ -821,7 +821,14 @@
 #define ERROR_IF_DO_CONDITION_MISSING             67
 #define ERROR_ELSE_ENDIF_NOT_FOUND                68
 #define ERROR_NOT_AVAILABLE_HERE                  69
-#define LAST_ERROR_MESSAGE                        69
+#define ERROR_STRUCTURE_NOT_NUMBERED              70
+#define ERROR_ENDWHILE_NOT_FOUND                  71
+#define ERROR_ENDWHILE_WITHOUT_WHILE              72
+#define ERROR_STRUCTURE_CLOSES_NOTHING            73
+#define ERROR_STRUCTURES_OVERLAP                  74
+#define ERROR_STRUCTURE_NOT_CLOSED                75
+#define ERROR_WHILE_WITHOUT_DO                    76
+#define LAST_ERROR_MESSAGE                        76
 
 //Status output messages for time consuming tasks, to keep user informed
 #define LOADING_STATE_FILE                       100

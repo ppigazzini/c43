@@ -1,6 +1,6 @@
 rejig STRUCT ops: adds items 2920 IF, 2921 ELSE and 2922 ENDIF, argument type ARG_VALUE_8, the same as SKIP.
 Baseline: rejig fossil trunk [c0885a6f9d], the checkout at ~/rejig/rpn, ~/rejig/rpn/r47/rejig/program/ops.go.
-Apply from ~/rejig/rpn with:  patch -p0 < rejig_STRUCT_ops_2920-2922_trunk_c0885a6f9d.patch
+Apply from ~/rejig/rpn with:  patch -p0 < rejig_STRUCT_ops_2920-2922_trunk_c0885a6f9d_JM1.patch
 Rebuild with:  cd r47/rejig && go build -ldflags="-X rejig/mode.Branch=trunk" -o rejig ./cmd/rejig
 
 Index: r47/rejig/program/ops.go

@@ -94,13 +94,13 @@ TO_QSPI const char commonBugScreenMessages[NUMBER_OF_BUG_SCREEN_MESSAGES][SIZE_O
   ENTRY(e067, "IF/DO condition missing") /*  67 */ \
   ENTRY(e068, "ELSE/ENDIF not found") /*  68 */ \
   ENTRY(e069, "Not available on this hardware") /*  69 */ \
-  ENTRY(e070, "") /*  70 */ \
-  ENTRY(e071, "") /*  71 */ \
-  ENTRY(e072, "") /*  72 */ \
-  ENTRY(e073, "") /*  73 */ \
-  ENTRY(e074, "") /*  74 */ \
-  ENTRY(e075, "") /*  75 */ \
-  ENTRY(e076, "") /*  76 */ \
+  ENTRY(e070, "Structure not numbered (do VALID)") /*  70 */ \
+  ENTRY(e071, "ENDWHILE not found") /*  71 */ \
+  ENTRY(e072, "ENDWHILE without WHILE") /*  72 */ \
+  ENTRY(e073, "Structure closes nothing") /*  73 */ \
+  ENTRY(e074, "Structures overlap") /*  74 */ \
+  ENTRY(e075, "Structure not closed") /*  75 */ \
+  ENTRY(e076, "WHILE without DO") /*  76 */ \
   ENTRY(e077, "") /*  77 */ \
   ENTRY(e078, "") /*  78 */ \
   ENTRY(e079, "") /*  79 */ \

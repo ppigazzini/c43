@@ -1,0 +1,85 @@
+rejig STRUCT ops: adds items 2924 WHILE, 2925 DO and 2926 ENDWHILE, argument type ARG_VALUE_8, as for IF/ELSE/ENDIF.
+Baseline: rejig fossil trunk [c0885a6f9d] with rejig_STRUCT_ops_2920-2922_trunk_c0885a6f9d_JM1.patch already applied, ~/rejig/rpn/r47/rejig/program/ops.go.
+Apply from ~/rejig/rpn with:  patch -p0 < rejig_STRUCT_ops_2924-2926_trunk_c0885a6f9d_JM2.patch
+Rebuild with:  cd r47/rejig && go build -buildvcs=false -ldflags="-X rejig/mode.Branch=trunk" -o rejig ./cmd/rejig
+
+Index: r47/rejig/program/ops.go
+==================================================================
+--- r47/rejig/program/ops.go	
++++ r47/rejig/program/ops.go	
+@@ -2354,15 +2354,22 @@
+ 	OP_ProgrammedDeriv                               // 2882 PGMDRV
+ 	OP_1stDerivVar                                   // 2883 f'(𝑥)
+ 	OP_2ndDerivVar                                   // 2884 f"(𝑥)
+ )
+ 
+-// Structured programming (2920–2922).
++// Structured programming (2920–2926).
+ const (
+-	OP_If    OpCode = 2920 + iota // 2920 IF
+-	OP_Else                       // 2921 ELSE
+-	OP_Endif                      // 2922 ENDIF
++	OP_If       OpCode = 2920 + iota // 2920 IF
++	OP_Else                          // 2921 ELSE
++	OP_Endif                         // 2922 ENDIF
++	_                                // 2923 STRUCT menu, not programmable
++	OP_While                         // 2924 WHILE
++	OP_Do                            // 2925 DO
++	OP_Endwhile                      // 2926 ENDWHILE
++	//                               // 2927 FOR, named but not yet coded
++	//                               // 2928 NEXT, named but not yet coded
++	//                               // 2929 VALID, coded but PTP_DISABLED
+ )
+ 
+ // Maximum op code value presently defined at the end of items.c in the
+ // R47 source code.  Duplicated here as a sanity check each time we
+ // sync the tables above with new upstream releases.  Check via:
+@@ -2373,11 +2380,11 @@
+ // …where that last gives the version number of the *prior* sync point,
+ // showing what has changed in that key file since then.
+ //
+ // NOTE: Also update the tag/describe above to indicate which R47 tip
+ // corresponds to this maximum value.
+-const MaxValidOpCode OpCode = 2923
++const MaxValidOpCode OpCode = 2929
+ 
+ // Special ".END." code hardcoded in _saveProgram() in the R47 code,
+ // distinct from "END" for a single program..
+ const OP_MemoryEnd OpCode = 32767
+ 
+@@ -3564,10 +3571,11 @@
+ 	{OP_DisplayStack, "dSTACK", ARG_VALUE_8, nil},
+ 	{OP_Divide, "\u00F7", ARG_NONE, AliasMap{
+ 		HP32SIIName:  ``,
+ 		DM32Name:     `\div;`,
+ 		AltSpelling1: `/`}},
++	{OP_Do, "DO", ARG_VALUE_8, nil},
+ 	{OP_Dot, "DOT", ARG_NONE, nil},
+ 	{OP_DropY, "DROP\U0001D466", ARG_NONE, AliasMap{HP42SName: `DROPy`}},
+ 	{OP_DumpMenus, "DUMPMNU", ARG_NONE, nil},
+ 	{OP_EDIT, "EDIT", ARG_NONE, nil},
+ 	{OP_ELEC_3RCL_I93, "3RCLI_(93)", ARG_NONE, AliasMap{AltSpelling1: `3RCLI93`}},
+@@ -3603,10 +3611,11 @@
+ 	{OP_Elliptic_ab_m, "a,b\u2192m", ARG_NONE, AliasMap{HP42SName: `a,b->m`}},
+ 	{OP_Elliptic_m_to_theta, "m\u2192\u03B8", ARG_NONE, AliasMap{HP42SName: `m->theta`}},
+ 	{OP_Elliptic_theta_to_m, "\u03B8\u2192m", ARG_NONE, AliasMap{HP42SName: `theta->m`}},
+ 	{OP_Else, "ELSE", ARG_VALUE_8, nil},
+ 	{OP_Endif, "ENDIF", ARG_VALUE_8, nil},
++	{OP_Endwhile, "ENDWHILE", ARG_VALUE_8, nil},
+ 	{OP_EntryQ, "ENTRY?", ARG_NONE, nil},
+ 	{OP_EqDelete, "EQ.DEL", ARG_NONE, nil},
+ 	{OP_EqEdit, "EQ.EDI", ARG_NONE, nil},
+ 	{OP_EqNew, "EQ.NEW", ARG_NONE, nil},
+ 	{OP_Erf, "erf", ARG_NONE, nil},
+@@ -5272,10 +5281,11 @@
+ 		AltSpelling1:  `sw`}},
+ 	{OP_WeightedStandardError, "\U0001D460_(\U0001D45A\U0001D464)", ARG_NONE, AliasMap{
+ 		ASCIIMathForm: `s_(mw)`,
+ 		HP42SName:     `s_(mw)`,
+ 		AltSpelling1:  `smw`}},
++	{OP_While, "WHILE", ARG_VALUE_8, nil},
+ 	{OP_Winverse, "W\u207B\u00B9", ARG_NONE, AliasMap{
+ 		ASCIIMathForm: `W^-1`, HP42SName: `W^-1`}},
+ 	{OP_Wnegative, "W_m", ARG_NONE, nil},
+ 	{OP_WordFormat_S_16, "16:2", ARG_NONE, AliasMap{HP42SName: `S16`}},
+ 	{OP_WordFormat_S_32, "32:2", ARG_NONE, AliasMap{HP42SName: `S32`}},

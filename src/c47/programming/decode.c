@@ -433,17 +433,12 @@ uint8_t  opParam   = *(uint8_t *)(paramAddress++);
     }
 
     case PARAM_SKIP_BACK: {
-      if(opCode == ITM_IF || opCode == ITM_ELSE || opCode == ITM_ENDIF) { // a STRUCT number reads as two subscript digits joined to the name, IF₀₁
-        uint16_t nameLen = stringByteLength(op);
+      if(structOpHasNumber(opCode)) { // a STRUCT number reads as subscript digits joined to the name, IF₁, and not numbered reads as IF₀
+        char digits[4];
 
+        sprintf(digits, "%u", opParam);
         strcpy(tmpString, op);
-        tmpString[nameLen    ]  = STD_SUB_0[0];
-        tmpString[nameLen + 1]  = STD_SUB_0[1];
-        tmpString[nameLen + 1] += (opParam / 10) % 10;
-        tmpString[nameLen + 2]  = STD_SUB_0[0];
-        tmpString[nameLen + 3]  = STD_SUB_0[1];
-        tmpString[nameLen + 3] += opParam % 10;
-        tmpString[nameLen + 4]  = 0;
+        strcpy(tmpString + stringByteLength(op), stringToSub(digits));
       }
       else {
         sprintf(tmpString, "%s %03u", op, opParam);

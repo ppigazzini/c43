@@ -224,6 +224,10 @@
     {"IF",     0, -2,  0},
     {"ELSE",   0, -2,  0},
     {"ENDIF",  0, -2,  0},
+    {"ENDWHILE", 0, -2,  0}, // before END below, which it would otherwise match
+    {"WHILE",  0, -2,  0},
+    {"DOT",    0,  0,  0}, // the dot product, listed here only so the DO row below does not claim it: the compare takes a prefix
+    {"DO",     0, -2,  0},
     //[P.FN1]
     {"LBL",    1, -2,  0},
     {"GTO",    0, -2,  0},
@@ -514,6 +518,15 @@ void _exportProgram(uint16_t label, ioFilePath_t path) {
     #endif // DMCP_BUILD
 
     _selectProgram(label);
+
+    // A program holding a 0 can be neither stored nor run; VALID puts the numbers in. The developer bulk export writes whatever is in memory and is
+    // not the user exporting one program, so it is not refused.
+    if(path != ioPathExportRTFAllPrograms && structProgramHasUnnumbered()) {
+      displayCalcErrorMessage(ERROR_STRUCTURE_NOT_NUMBERED, ERR_REGISTER_LINE, REGISTER_X);
+      _restoreEditorPosition(&savedPosition);
+      return;
+    }
+
     if((getSystemFlag(FLAG_PRTACT)) && (lastFunc == ITM_PRINTERPROG)) {     // If printer active and command is to print program then print to IR printer
     #if defined(OPTION_IR_PRINTING)
       printProgram(PROG, 0);
@@ -555,6 +568,14 @@ void _saveProgram(uint16_t label, ioFilePath_t path) {
     _saveEditorPosition(&savedPosition);
 
     _selectProgram(label);
+
+    // A program holding a 0 can be neither stored nor run; VALID puts the numbers in. The developer bulk export writes whatever is in memory and is
+    // not the user storing one program, so it is not refused.
+    if(path != ioPathSaveAllPrograms && structProgramHasUnnumbered()) {
+      displayCalcErrorMessage(ERROR_STRUCTURE_NOT_NUMBERED, ERR_REGISTER_LINE, REGISTER_X);
+      _restoreEditorPosition(&savedPosition);
+      return;
+    }
 
     ret = ioFileOpen(path, ioModeWrite);
 

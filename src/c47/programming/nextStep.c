@@ -363,7 +363,7 @@ void fnBst(uint16_t unusedButMandatoryParameter) {
   _bstInPem();
   if(calcMode != CM_PEM) {
     defineCurrentStep();
-    if(structStepIsIf(currentStep) && currentLocalStepNumber > 1) { // a test and its IF run as one action, so stepping back goes over the pair
+    if(structStepIsIfOrDo(currentStep) && currentLocalStepNumber > 1) { // a test and its IF or DO run as one action, so stepping back goes over the pair
       currentLocalStepNumber--;
       defineCurrentStep();
     }

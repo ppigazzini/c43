@@ -753,6 +753,7 @@ bool_t isFunctionOldParam16(uint16_t func) {
           case ITM_SCR:
           case ITM_USERMODE:       doNotAddStep =  getSystemFlag(FLAG_ALPHA); break;
           case ITM_EDIT:           doNotAddStep = !getSystemFlag(FLAG_ALPHA); break;
+          case ITM_VALID:          doNotAddStep = true; break; // VALID edits the open program, so in PEM it runs instead of being entered as a step
           default:;
         }
 
@@ -999,6 +1000,10 @@ bool_t isFunctionOldParam16(uint16_t func) {
   void fnIf                        (uint16_t unusedButMandatoryParameter) {}
   void fnElse                      (uint16_t unusedButMandatoryParameter) {}
   void fnEndif                     (uint16_t unusedButMandatoryParameter) {}
+  void fnWhile                     (uint16_t unusedButMandatoryParameter) {}
+  void fnDo                        (uint16_t unusedButMandatoryParameter) {}
+  void fnEndwhile                  (uint16_t unusedButMandatoryParameter) {}
+  void fnValid                     (uint16_t unusedButMandatoryParameter) {}
   void fnIsConverged               (uint16_t unusedButMandatoryParameter) {}
   void fnGetLocR                   (uint16_t unusedButMandatoryParameter) {}
   void fnSwapRealImaginary         (uint16_t unusedButMandatoryParameter) {}
@@ -4817,16 +4822,16 @@ TO_QSPI const item_t indexOfItems[] = {
 /* 2918 */  { itemToBeCoded,                   NOPARAM,                  "2918",                                           "2918",                                          (0 << TAM_MAX_BITS) |     0, CAT_FREE | SLS_UNCHANGED | US_UNCHANGED | EIM_DISABLED | PTP_DISABLED     | HG_ENABLED         },
 /* 2919 */  { itemToBeCoded,                   NOPARAM,                  "2919",                                           "2919",                                          (0 << TAM_MAX_BITS) |     0, CAT_FREE | SLS_UNCHANGED | US_UNCHANGED | EIM_DISABLED | PTP_DISABLED     | HG_ENABLED         },
 
-/* 2920 */  { fnIf,                            TM_VALUE,                 "IF",                                             "IF",                                            (0 << TAM_MAX_BITS) |    99, CAT_FNCT | SLS_UNCHANGED | US_UNCHANGED | EIM_DISABLED | PTP_SKIP_BACK    | HG_ENABLED         },
-/* 2921 */  { fnElse,                          TM_VALUE,                 "ELSE",                                           "ELSE",                                          (0 << TAM_MAX_BITS) |    99, CAT_FNCT | SLS_UNCHANGED | US_UNCHANGED | EIM_DISABLED | PTP_SKIP_BACK    | HG_ENABLED         },
-/* 2922 */  { fnEndif,                         TM_VALUE,                 "ENDIF",                                          "ENDIF",                                         (0 << TAM_MAX_BITS) |    99, CAT_FNCT | SLS_UNCHANGED | US_UNCHANGED | EIM_DISABLED | PTP_SKIP_BACK    | HG_ENABLED         },
+/* 2920 */  { fnIf,                            NOPARAM,                  "IF",                                             "IF",                                            (0 << TAM_MAX_BITS) |     0, CAT_FNCT | SLS_UNCHANGED | US_UNCHANGED | EIM_DISABLED | PTP_SKIP_BACK    | HG_ENABLED         },
+/* 2921 */  { fnElse,                          NOPARAM,                  "ELSE",                                           "ELSE",                                          (0 << TAM_MAX_BITS) |     0, CAT_FNCT | SLS_UNCHANGED | US_UNCHANGED | EIM_DISABLED | PTP_SKIP_BACK    | HG_ENABLED         },
+/* 2922 */  { fnEndif,                         NOPARAM,                  "ENDIF",                                          "ENDIF",                                         (0 << TAM_MAX_BITS) |     0, CAT_FNCT | SLS_UNCHANGED | US_UNCHANGED | EIM_DISABLED | PTP_SKIP_BACK    | HG_ENABLED         },
 /* 2923 */  { itemToBeCoded,                   NOPARAM,                  "STRUCT",                                         "STRUCT",                                        (0 << TAM_MAX_BITS) |     0, CAT_MENU | SLS_UNCHANGED | US_UNCHANGED | EIM_DISABLED | PTP_DISABLED     | HG_ENABLED         },
-/* 2924 */  { itemToBeCoded,                   NOPARAM,                  "WHILE",                                          "WHILE",                                         (0 << TAM_MAX_BITS) |     0, CAT_NONE | SLS_UNCHANGED | US_UNCHANGED | EIM_DISABLED | PTP_DISABLED     | HG_ENABLED         },
-/* 2925 */  { itemToBeCoded,                   NOPARAM,                  "DO",                                             "DO",                                            (0 << TAM_MAX_BITS) |     0, CAT_NONE | SLS_UNCHANGED | US_UNCHANGED | EIM_DISABLED | PTP_DISABLED     | HG_ENABLED         },
-/* 2926 */  { itemToBeCoded,                   NOPARAM,                  "ENDWHILE",                                       "ENDWHILE",                                      (0 << TAM_MAX_BITS) |     0, CAT_NONE | SLS_UNCHANGED | US_UNCHANGED | EIM_DISABLED | PTP_DISABLED     | HG_ENABLED         },
+/* 2924 */  { fnWhile,                         NOPARAM,                  "WHILE",                                          "WHILE",                                         (0 << TAM_MAX_BITS) |     0, CAT_FNCT | SLS_UNCHANGED | US_UNCHANGED | EIM_DISABLED | PTP_SKIP_BACK    | HG_ENABLED         },
+/* 2925 */  { fnDo,                            NOPARAM,                  "DO",                                             "DO",                                            (0 << TAM_MAX_BITS) |     0, CAT_FNCT | SLS_UNCHANGED | US_UNCHANGED | EIM_DISABLED | PTP_SKIP_BACK    | HG_ENABLED         },
+/* 2926 */  { fnEndwhile,                      NOPARAM,                  "ENDWHILE",                                       "ENDWHILE",                                      (0 << TAM_MAX_BITS) |     0, CAT_FNCT | SLS_UNCHANGED | US_UNCHANGED | EIM_DISABLED | PTP_SKIP_BACK    | HG_ENABLED         },
 /* 2927 */  { itemToBeCoded,                   NOPARAM,                  "FOR",                                            "FOR",                                           (0 << TAM_MAX_BITS) |     0, CAT_NONE | SLS_UNCHANGED | US_UNCHANGED | EIM_DISABLED | PTP_DISABLED     | HG_ENABLED         },
 /* 2928 */  { itemToBeCoded,                   NOPARAM,                  "NEXT",                                           "NEXT",                                          (0 << TAM_MAX_BITS) |     0, CAT_NONE | SLS_UNCHANGED | US_UNCHANGED | EIM_DISABLED | PTP_DISABLED     | HG_ENABLED         },
-/* 2929 */  { itemToBeCoded,                   NOPARAM,                  "VALID",                                          "VALID",                                         (0 << TAM_MAX_BITS) |     0, CAT_NONE | SLS_UNCHANGED | US_UNCHANGED | EIM_DISABLED | PTP_DISABLED     | HG_ENABLED         },
+/* 2929 */  { fnValid,                         NOPARAM,                  "VALID",                                          "VALID",                                         (0 << TAM_MAX_BITS) |     0, CAT_FNCT | SLS_UNCHANGED | US_UNCHANGED | EIM_DISABLED | PTP_DISABLED     | HG_ENABLED         },
 /* 2930 */  { itemToBeCoded,                   NOPARAM,                  "2930",                                           "2930",                                          (0 << TAM_MAX_BITS) |     0, CAT_FREE | SLS_UNCHANGED | US_UNCHANGED | EIM_DISABLED | PTP_DISABLED     | HG_ENABLED         },
 /* 2931 */  { itemToBeCoded,                   NOPARAM,                  "2931",                                           "2931",                                          (0 << TAM_MAX_BITS) |     0, CAT_FREE | SLS_UNCHANGED | US_UNCHANGED | EIM_DISABLED | PTP_DISABLED     | HG_ENABLED         },
 /* 2932 */  { itemToBeCoded,                   NOPARAM,                  "2932",                                           "2932",                                          (0 << TAM_MAX_BITS) |     0, CAT_FREE | SLS_UNCHANGED | US_UNCHANGED | EIM_DISABLED | PTP_DISABLED     | HG_ENABLED         },

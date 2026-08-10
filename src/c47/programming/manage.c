@@ -145,7 +145,7 @@ void scanLabelsAndPrograms(void) {
     if(*step == ITM_LBL) { // LBL
       numberOfLabels++;
     }
-    else if(checkOpCodeOfStep(step, ITM_ELSE) || checkOpCodeOfStep(step, ITM_ENDIF)) { // a STRUCT branch end is a jump target too
+    else if(structStepIsJumpTarget(step)) { // a STRUCT branch end or loop top is a jump target too
       numberOfStructureLabels++;
     }
     if(isAtEndOfProgram(step)) { // END
@@ -211,7 +211,7 @@ void scanLabelsAndPrograms(void) {
       labelList[numberOfLabels].instructionPointer = nextStep;
       numberOfLabels++;
     }
-    else if(checkOpCodeOfStep(step, ITM_ELSE) || checkOpCodeOfStep(step, ITM_ENDIF)) { // a STRUCT branch end: labelPointer holds its number, the op code sits two bytes before it
+    else if(structStepIsJumpTarget(step)) { // a STRUCT jump target: labelPointer holds its number, the op code sits two bytes before it
       labelList[structureLabel].program = numberOfPrograms;
       labelList[structureLabel].step = -stepNumber;
       labelList[structureLabel].labelPointer = step + 2;
@@ -243,11 +243,15 @@ void scanLabelsAndPrograms(void) {
 
 void deleteStepsFromTo(uint8_t *from, uint8_t *to) {
   uint16_t opSize = to - from;
+  const bool_t numberedStepGoes = structRangeHasNumbered(from, to); // asked before the bytes move
 
   xcopy(from, to, (firstFreeProgramByte - to) + 2);
   firstFreeProgramByte -= opSize;
   freeProgramBytes += opSize;
   scanLabelsAndPrograms();
+  if(numberedStepGoes) { // the structures left behind can be paired wrongly now, so VALID numbers them again
+    structClearProgramNumbers();
+  }
 }
 
 
@@ -727,6 +731,7 @@ static void _insertInProgram(const uint8_t *dat, uint16_t size) {
   //printf("\n");fflush(stdout);
   int16_t _dynamicMenuItem = dynamicMenuItem;
   uint16_t globalStepNumber;
+  const uint16_t insertedOp = (size >= 2) ? (uint16_t)(dat[1] + ((dat[0] & 0x7f) << 8)) : dat[0]; // read before the copy loop below moves dat
 
   if(freeProgramBytes < size) {
     uint8_t *oldBeginOfProgramMemory = beginOfProgramMemory;
@@ -776,6 +781,9 @@ static void _insertInProgram(const uint8_t *dat, uint16_t size) {
   endOfCurrentProgram     += size;
   globalStepNumber = currentLocalStepNumber + programList[currentProgramNumber - 1].step - 1;
   scanLabelsAndPrograms();
+  if(structOpHasNumber(insertedOp)) { // a numbered step joining the program repairs nothing, so VALID numbers them all again
+    structClearProgramNumbers();
+  }
   dynamicMenuItem = -1;
   goToGlobalStep(globalStepNumber);
   dynamicMenuItem = _dynamicMenuItem;
@@ -1760,7 +1768,8 @@ void insertStepInProgram(const int16_t func) {
     }
 
     case PTP_SKIP_BACK: {
-        tmpString[opBytes    ] = (tam.dot ? tam.value + FIRST_LOCAL_REGISTER_IN_KS_CODE : tam.value);
+        // A new partner number enters as 00 and nothing prompts for one: VALID puts the numbers in. SKIP and BACK still take the value typed.
+        tmpString[opBytes    ] = structOpHasNumber(func) ? 0 : (tam.dot ? tam.value + FIRST_LOCAL_REGISTER_IN_KS_CODE : tam.value);
         _insertInProgram((uint8_t *)tmpString, opBytes + 1);
       break;
     }

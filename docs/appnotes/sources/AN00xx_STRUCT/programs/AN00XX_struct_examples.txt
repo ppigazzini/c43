@@ -1,9 +1,10 @@
-@ The worked IF/ELSE/ENDIF examples of the STRUCT application note, ready to load.
+@ The worked examples of the STRUCT application note, ready to load.
 @ Encode from the repository root with:
 @     ./rejig docs/appnotes/sources/AN00xx_STRUCT/programs/AN00XX_struct_examples.txt -o docs/appnotes/sources/AN00xx_STRUCT/programs/AN00XX_struct_examples.p47
-@ The rejig beside this file is the build that knows items 2920 to 2922, kept here so the examples encode without hunting for a copy.
+@ The rejig beside this file is the build that knows items 2920 to 2926, kept here so the examples encode without hunting for a copy.
+@ Each example is a program of its own, so VALID numbers each from 1 and the numbers here are the numbers the note prints.
 
-  REM 'STRUCT note examples: CLMP, SGN1, SPLIT'
+  REM 'STRUCT note examples: CLMP, SGN1, SPLIT, HALF, W0, WW'
 
 LBL 'CLMP'
 # IF without ELSE. A negative X comes out as zero, anything else passes through.
@@ -12,6 +13,7 @@ LBL 'CLMP'
   CLX
   ENDIF 01
 RTN
+END
 
 LBL 'SGN1'
 # IF with ELSE. R01 gets -1 when X is negative, else 1.
@@ -22,6 +24,7 @@ LBL 'SGN1'
   1 STO 01
   ENDIF 01
 RTN
+END
 
 LBL 'SPLIT'
 # Nested IF. X against 0 and 100: R01 gets 1 below, 3 above, 2 between. R02 holds the hundred.
@@ -38,3 +41,44 @@ LBL 'SPLIT'
   ENDIF 02
   ENDIF 01
 RTN
+END
+
+LBL 'HALF'
+# An ordinary WHILE. Halve X until it no longer exceeds 1. X = 12 gives R01 = 4 and X = 0.75.
+  0 STO 01  1 STO 00  DROPX DROPX
+  WHILE 01
+  x>? 00
+  DO 01
+  2 /  INCR 01
+  ENDWHILE 01
+RTN
+END
+
+LBL 'W0'
+# A test false on entry. The body never runs, so R01 stays 0.
+  0 STO 01  1 STO 00
+  0
+  WHILE 01
+  x>? 00
+  DO 01
+  99 STO 01
+  ENDWHILE 01
+RTN
+END
+
+LBL 'WW'
+# Nested WHILE. Three outer passes, two inner passes each, so R03 finishes at 6.
+  3 STO 00  0 STO 02  0 STO 03
+  WHILE 01
+  RCL 00  x>? 02
+  DO 01
+  DROPX  2 STO 01
+  WHILE 02
+  RCL 01  x>? 02
+  DO 02
+  DROPX  INCR 03  DECR 01
+  ENDWHILE 02
+  DROPX  DECR 00
+  ENDWHILE 01
+RTN
+END
