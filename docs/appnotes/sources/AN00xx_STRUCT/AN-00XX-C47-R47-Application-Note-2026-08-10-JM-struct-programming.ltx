@@ -73,7 +73,11 @@
                                WRITEP already did. PEM messages are boxed.}
     \revision{0.9}{2026-08-10}{JM. The DM42 build feature is selectable and reports Not available on this hardware when off. A test is now decided by
                                a list of items. Deleting a program no longer clears the partner numbers of the program after it. Rules gain sub-headings.
-                               A DM42 stores a program holding a 0 by exception, since it has no VALID. State file rule added (TBD).}
+                               A DM42 stores a program holding a 0 by exception, since it has no VALID.}
+    \revision{0.10}{2026-08-10}{JM. Storing and loading gains its own rules, and two of them move there out of the general ones. The structures store
+                               nothing while they run, so a load has nothing of theirs to restore. A state file returns the program and the step the
+                               editor was on, not a run: a run paused inside a subroutine does not carry on after a load. The DM42 build no longer
+                               records a jump table entry for a structure it cannot run.}
 \end{revisions}
 
 % ===================================================================================================
@@ -142,11 +146,6 @@
               missing.
         \item A new partner number enters as 0, with no prompt. 0 is not a structure number. It marks the step as unnumbered, and a 0 stops execution with an error.
         \item \cmd{VALID} validates the structures, numbers the partners and reports the first fault found in a scan of the current program.
-        \item A program holding a 0 cannot be stored with \cmd{WRITEP}, exported with \cmd{XPORTP} or printed with \cmd{⎙PROG}. A DM42, however, has
-              no \cmd{VALID} to number or change the structures, so it stores such a program as it was loaded.
-        \item A state file carries the paused position of a program, including the routine it is paused in, so a paused run resumes correctly after a
-              load. A state file written before this feature carries no such record, and loading one leaves the step at the top of the current
-              program. The state file version tells the two apart. (TBD)
         \item Inserting or deleting any of the six numbered commands sets every partner number of that program back to 0, so \cmd{VALID} must run again.
         \item Every structure of a program carries its own number. Numbers run 1 to 255, separately for \cmd{IF} and for \cmd{WHILE}.
         \item A \cmd{RTN} or \cmd{RTN.SKP} followed by a label, with nothing but \cmd{REM}s (if any) allowed between the two, starts a new routine. That boundary
@@ -154,6 +153,16 @@
         \item \cmd{VALID} leaves the editor on the step it was on. On a fault it moves to the offending step.
         \item Local labels are \cmd{LBL 01}, \cmd{LBL A} and \cmd{LBL :A:}. Global labels are the quoted names. A structure may contain labels, and can
               accommodate jumps to them. Section \ref{locals} shows one.
+    \end{itemize}
+    \subsection*{Storing and loading}
+    \noindent\rule{\linewidth}{0.4pt}
+    \begin{itemize}
+        \item A program holding a 0 cannot be stored with \cmd{WRITEP}, exported with \cmd{XPORTP} or printed with \cmd{⎙PROG}. A DM42, however, has
+              no \cmd{VALID} to number or change the structures, so it stores such a program as it was loaded.
+        \item The structures store nothing while they run, so a load has nothing of theirs to restore. The partner numbers are in the program and the
+              jump targets are rebuilt from it.
+        \item A state file returns the program and the step the editor was on. It does not return a run. A run paused inside a subroutine does not
+              carry on after a load, because the return to the caller is not kept: \cmd{R/S} then starts at the step shown, as it always does.
     \end{itemize}
     \subsection*{IF, ELSE, ENDIF}
     \noindent\rule{\linewidth}{0.4pt}
