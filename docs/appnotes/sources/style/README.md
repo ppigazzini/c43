@@ -7,7 +7,7 @@ matter, and both keyboard maps.
 It replaces the ~50 lines of definitions that AN0029, AN0030 and AN0031 each carried inline, with a
 comment in each saying to consolidate them once all three had landed.
 
-**AN0032 is the template and the reference.** Copy `../AN0032/` to start a new note, and read AN0032
+**AN0032 is the template and the reference.** Copy `../AN0032_Template/` to start a new note, and read AN0032
 itself for what every construct looks like and when to use it.
 
 ## Using it
