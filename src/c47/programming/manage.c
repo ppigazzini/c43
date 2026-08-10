@@ -126,11 +126,8 @@ void scanLabelsAndPrograms(void) {
   // a corrupt length and must not be walked, or findNextStep reads out of bounds.
   uint8_t * const programRegionEnd = (uint8_t *)(ram + RAM_SIZE_IN_BLOCKS);
 
-  // Keep the tables until the new ones are allocated. A refusal then leaves the calculator with validt tables
-  labelList_t   * const oldLabelList        = labelList;
-  programList_t * const oldProgramList      = programList;
-  const uint16_t        oldNumberOfLabels   = numberOfLabels;
-  const uint16_t        oldNumberOfPrograms = numberOfPrograms;
+  freeC47Blocks(labelList, TO_BLOCKS(sizeof(labelList_t)) * numberOfLabels);
+  freeC47Blocks(programList, TO_BLOCKS(sizeof(programList_t)) * numberOfPrograms);
 
   numberOfLabels = 0;
   numberOfPrograms = 1;
@@ -151,24 +148,19 @@ void scanLabelsAndPrograms(void) {
     step = nextStep;
   }
 
-  labelList_t   * const newLabelList   = allocC47Blocks(TO_BLOCKS(sizeof(labelList_t)) * numberOfLabels);
-  programList_t * const newProgramList = (newLabelList == NULL) ? NULL : allocC47Blocks(TO_BLOCKS(sizeof(programList_t)) * numberOfPrograms);
-
-  // Label requires 24 bytes, a step 3. A program that fits in memory can still need a table that does not. Restore counts back and report.
-  if(newLabelList == NULL || newProgramList == NULL) {
-    if(newLabelList != NULL) {
-      freeC47Blocks(newLabelList, TO_BLOCKS(sizeof(labelList_t)) * numberOfLabels);
-    }
-    numberOfLabels   = oldNumberOfLabels;
-    numberOfPrograms = oldNumberOfPrograms;
+  labelList = allocC47Blocks(TO_BLOCKS(sizeof(labelList_t)) * numberOfLabels);
+  if(labelList == NULL) {
+    // unlikely
     lastErrorCode = ERROR_RAM_FULL;
     return;
   }
 
-  freeC47Blocks(oldLabelList, TO_BLOCKS(sizeof(labelList_t)) * oldNumberOfLabels);
-  freeC47Blocks(oldProgramList, TO_BLOCKS(sizeof(programList_t)) * oldNumberOfPrograms);
-  labelList = newLabelList;
-  programList = newProgramList;
+  programList = allocC47Blocks(TO_BLOCKS(sizeof(programList_t)) * numberOfPrograms);
+  if(programList == NULL) {
+    // unlikely
+    lastErrorCode = ERROR_RAM_FULL;
+    return;
+  }
 
   numberOfLabels = 0;
   step = beginOfProgramMemory;
