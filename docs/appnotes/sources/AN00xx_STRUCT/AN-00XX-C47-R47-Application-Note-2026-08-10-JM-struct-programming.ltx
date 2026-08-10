@@ -71,6 +71,9 @@
                                and moves only to report a
                                fault. VALID checks the structures. XPORTP and print program refuse an unnumbered program, as
                                WRITEP already did. PEM messages are boxed.}
+    \revision{0.9}{2026-08-10}{JM. The DM42 build feature is selectable and reports Not available on this hardware when off. A test is now decided by
+                               a list of items. Deleting a program no longer clears the partner numbers of the program after it. Rules gain sub-headings.
+                               A DM42 stores a program holding a 0 by exception, since it has no VALID. State file rule added (TBD).}
 \end{revisions}
 
 % ===================================================================================================
@@ -121,6 +124,7 @@
 \section{The Rules}
 \label{rules}
 
+    \subsection*{All structures}
     \noindent\rule{\linewidth}{0.4pt}\nopagebreak
     \begin{itemize}
         \item Structures (\cmd{IF}..., \cmd{WHILE}..., \cmd{FOR}...) nest and mix freely.
@@ -133,13 +137,16 @@
         \item \cmd{R/S} or \cmd{EXIT} pauses a run. \cmd{R/S} resumes it with the structures intact.
         \item \cmd{EXIT} while paused stops the program and clears the ! icon.
         \item \cmd{SST} steps through all three structures normally.
-        \item The test (\cmd{𝑥=?}, \cmd{𝑥>?}, \cmd{FS?}, ...) is the step directly before \cmd{IF} or \cmd{DO}. A test is any command whose name ends
-              in a question mark.
+        \item A test (\cmd{𝑥=? 0.}, \cmd{𝑥>?}, \cmd{FS?}, \cmd{ISG}, ...) is the step directly before \cmd{IF} or \cmd{DO}.
         \item No step stands between the test and its \cmd{IF} or \cmd{DO}, not even a \cmd{REM}. \cmd{VALID} checks this and reports IF/DO condition
               missing.
         \item A new partner number enters as 0, with no prompt. 0 is not a structure number. It marks the step as unnumbered, and a 0 stops execution with an error.
         \item \cmd{VALID} validates the structures, numbers the partners and reports the first fault found in a scan of the current program.
-        \item A program holding a 0 cannot be stored with \cmd{WRITEP}, exported with \cmd{XPORTP} or printed with \cmd{⎙PROG}.
+        \item A program holding a 0 cannot be stored with \cmd{WRITEP}, exported with \cmd{XPORTP} or printed with \cmd{⎙PROG}. A DM42, however, has
+              no \cmd{VALID} to number or change the structures, so it stores such a program as it was loaded.
+        \item A state file carries the paused position of a program, including the routine it is paused in, so a paused run resumes correctly after a
+              load. A state file written before this feature carries no such record, and loading one leaves the step at the top of the current
+              program. The state file version tells the two apart. (TBD)
         \item Inserting or deleting any of the six numbered commands sets every partner number of that program back to 0, so \cmd{VALID} must run again.
         \item Every structure of a program carries its own number. Numbers run 1 to 255, separately for \cmd{IF} and for \cmd{WHILE}.
         \item A \cmd{RTN} or \cmd{RTN.SKP} followed by a label, with nothing but \cmd{REM}s (if any) allowed between the two, starts a new routine. That boundary
@@ -147,8 +154,8 @@
         \item \cmd{VALID} leaves the editor on the step it was on. On a fault it moves to the offending step.
         \item Local labels are \cmd{LBL 01}, \cmd{LBL A} and \cmd{LBL :A:}. Global labels are the quoted names. A structure may contain labels, and can
               accommodate jumps to them. Section \ref{locals} shows one.
-
     \end{itemize}
+    \subsection*{IF, ELSE, ENDIF}
     \noindent\rule{\linewidth}{0.4pt}
     \begin{itemize}
         \item \cmd{IF}... structures nest freely, regardless of subroutine depth, to the depth limit of Table \ref{tab:limits}.
@@ -156,6 +163,7 @@
         \item The test, for example \cmd{𝑥=? 0.}, and its \cmd{IF} are fused into one action. One \cmd{SST} or \cmd{R/S} on the test runs both, and the
               current step never stops on an \cmd{IF} alone.
     \end{itemize}
+    \subsection*{WHILE, DO, ENDWHILE}
     \noindent\rule{\linewidth}{0.4pt}
     \begin{itemize}
         \item \cmd{WHILE}... structures nest freely, regardless of subroutine depth, to the same depth limit. Nothing is stored while one runs. The
@@ -165,6 +173,7 @@
         \item \cmd{ENDWHILE} returns to the step after its own \cmd{WHILE}, which is the test, so the test runs on every pass.
         \item A \cmd{WHILE} needs its \cmd{DO}. Without one, \cmd{VALID} refuses it.
     \end{itemize}
+    \subsection*{FOR, NEXT (TBD)}
     \noindent\rule{\linewidth}{0.4pt}
     \begin{itemize}
         \item A \cmd{FOR} loop always runs at least once. (TBD)

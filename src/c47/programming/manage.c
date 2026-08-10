@@ -233,15 +233,16 @@ void scanLabelsAndPrograms(void) {
 
 void deleteStepsFromTo(uint8_t *from, uint8_t *to) {
   uint16_t opSize = to - from;
-  const bool_t numberedStepGoes = structRangeHasNumbered(from, to); // asked before the bytes move
 
+  // The structures left behind can be paired wrongly now, so VALID numbers them again. This runs before the bytes move: afterwards the program that
+  // followed has taken this address, and clearing then would strip a program the user never touched.
+  if(structRangeHasNumbered(from, to)) {
+    structClearProgramNumbers();
+  }
   xcopy(from, to, (firstFreeProgramByte - to) + 2);
   firstFreeProgramByte -= opSize;
   freeProgramBytes += opSize;
   scanLabelsAndPrograms();
-  if(numberedStepGoes) { // the structures left behind can be paired wrongly now, so VALID numbers them again
-    structClearProgramNumbers();
-  }
 }
 
 
@@ -721,7 +722,9 @@ static void _insertInProgram(const uint8_t *dat, uint16_t size) {
   //printf("\n");fflush(stdout);
   int16_t _dynamicMenuItem = dynamicMenuItem;
   uint16_t globalStepNumber;
-  const uint16_t insertedOp = (size >= 2) ? (uint16_t)(dat[1] + ((dat[0] & 0x7f) << 8)) : dat[0]; // read before the copy loop below moves dat
+  // Read before the copy loop below moves dat. The top bit of the first byte is what says the op takes two bytes: a one byte op followed by its
+  // operand byte is two bytes long as well, and reading that pair as one op turns x= ? A into IF.
+  const uint16_t insertedOp = ((dat[0] & 0x80) && size >= 2) ? (uint16_t)(dat[1] + ((dat[0] & 0x7f) << 8)) : dat[0];
 
   if(freeProgramBytes < size) {
     uint8_t *oldBeginOfProgramMemory = beginOfProgramMemory;
@@ -743,10 +746,9 @@ static void _insertInProgram(const uint8_t *dat, uint16_t size) {
 
 
 
-  #define tmpA (dat[1]+((dat[0] & 0x7F) << 8))    //convert codes for v3>xyz and xyz>v3 respecting 3D_PHYS
-  uint16_t tmpB = 0;
-  if(size == 2 && (tmpA == ITM_STKtoV3 || tmpA == ITM_V3toSTK)) {
-    switch(tmpA) {
+  uint16_t tmpB = 0;    //convert codes for v3>xyz and xyz>v3 respecting 3D_PHYS
+  if(size == 2 && (insertedOp == ITM_STKtoV3 || insertedOp == ITM_V3toSTK)) { // the size keeps the two bytes written here and the caller's size in step
+    switch(insertedOp) {
       case ITM_STKtoV3 : tmpB = getSystemFlag(FLAG_3DPHYS) == false ? ITM_STKtoV3_M : ITM_STKtoV3_P; break;
       case ITM_V3toSTK : tmpB = getSystemFlag(FLAG_3DPHYS) == false ? ITM_V3toSTK_M : ITM_V3toSTK_P; break;
       default:;
@@ -754,8 +756,8 @@ static void _insertInProgram(const uint8_t *dat, uint16_t size) {
     *(currentStep++) = (tmpB >> 8) | 0x80;
     *(currentStep++) = tmpB & 0x00FF;
   }
-  else if(size == 2 && (tmpA == ITM_toPOL2 || tmpA == ITM_toREC2)) {  // convert >RECT and >POLAR to the relevant ones, respecting RP_HP
-    tmpB = ITM_toPOL_HP + (tmpA - ITM_toPOL2) + (getSystemFlag(FLAG_HPRP) ? 0 : 2);
+  else if(size == 2 && (insertedOp == ITM_toPOL2 || insertedOp == ITM_toREC2)) {  // convert >RECT and >POLAR to the relevant ones, respecting RP_HP
+    tmpB = ITM_toPOL_HP + (insertedOp - ITM_toPOL2) + (getSystemFlag(FLAG_HPRP) ? 0 : 2);
     *(currentStep++) = (tmpB >> 8) | 0x80;
     *(currentStep++) = tmpB & 0x00FF;
   }

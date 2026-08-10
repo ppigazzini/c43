@@ -25,11 +25,6 @@ static uint16_t structOpOfStep(uint8_t *step) {
   return stepOp;
 }
 
-// True when the step holds exactly this operation.
-static bool_t structStepIs(uint8_t *step, uint16_t op) {
-  return structOpOfStep(step) == op;
-}
-
 // True for the STRUCT commands that carry a partner number. Their number reads as subscript digits joined to the name.
 bool_t structOpHasNumber(uint16_t op) {
   return op == ITM_IF || op == ITM_ELSE || op == ITM_ENDIF || op == ITM_WHILE || op == ITM_DO || op == ITM_ENDWHILE;
@@ -112,15 +107,28 @@ void fnValid(uint16_t unusedButMandatoryParameter) {
   structNotHere();
 }
 
-// Without the option there is no VALID to put the numbers in, so a program is never refused for carrying 00.
+// Without the option there is no VALID to put the numbers in, so a program is never refused for carrying 0, an edit clears nothing, and no step of a
+// program the editor is working on carries a number to clear. The program editor calls all three whatever the build, so all three are here.
 bool_t structProgramHasUnnumbered(void) {
   return false;
+}
+
+bool_t structRangeHasNumbered(uint8_t *from, uint8_t *to) {
+  return false;
+}
+
+void structClearProgramNumbers(void) {
 }
 
 #else // OPTION_STRUCTURED_PGM
 
 #define STRUCT_MAX_NUMBER  255 // the highest partner number, which is what one operand byte holds
 #define STRUCT_MAX_NESTING 63  // the deepest nesting VALID can hold open at once
+
+// True when the step holds exactly this operation.
+static bool_t structStepIs(uint8_t *step, uint16_t op) {
+  return structOpOfStep(step) == op;
+}
 
 // The structures VALID has open at the step it is looking at: the op that opened each one, whether its DO has been seen, and the step number it opened
 // at, which is what an unclosed structure reports.
@@ -360,6 +368,35 @@ static void structGoToLocalStep(uint16_t localStepNumber) {
   pemCursorIsZerothStep = false;
 }
 
+// The commands that leave a test answer for the step after them, which is what an IF or a DO reads. They are every item a program can hold whose
+// function leaves temporaryInformation at TI_TRUE or TI_FALSE. A new test command has to be added here as well.
+TO_QSPI const int16_t structTest[] = {
+  ITM_ISE,        ITM_ISG,        ITM_ISZ,        ITM_DSE,        ITM_DSL,        ITM_DSZ,
+  ITM_XEQU,       ITM_XNE,        ITM_XEQUP0,     ITM_XEQUM0,     ITM_XAEQU,      ITM_XLT,
+  ITM_XLE,        ITM_XGE,        ITM_XGT,        ITM_XGEP0,      ITM_XLEM0,
+  ITM_FC,         ITM_FS,         ITM_FCC,        ITM_FCS,        ITM_FCF,        ITM_FSC,
+  ITM_FSS,        ITM_FSF,        ITM_BS,         ITM_BC,
+  ITM_EVEN,       ITM_ODD,        ITM_FPQ,        ITM_INTQ,       ITM_LINTQ,      ITM_SINTQ,
+  ITM_NANQ,       ITM_SPECQ,      ITM_INFQ,       ITM_PRIME,      ITM_NUMBRQ,     ITM_REALQ,
+  ITM_CPXQ,       ITM_STRINGQ,    ITM_MATRIXQ,    ITM_REALMATQ,   ITM_COMPLEXMATQ,
+  ITM_M_SQRQ,     ITM_M_FIND,     ITM_ISVECT2DQ,  ITM_ISVECT3DQ,
+  ITM_ISREZQ,     ITM_ISIMZQ,     ITM_ISRENZQ,    ITM_ISIMNZQ,
+  ITM_ANGLEQ,     ITM_DATEQ,      ITM_TIMEQ,      ITM_LEAPQ,      ITM_CONFIGQ,
+  ITM_LBLQ,       ITM_TOP,        ITM_ENTRY,      ITM_KEYQ,       ITM_CONVG
+};
+
+// True when the item leaves a test answer.
+static bool_t structOpIsTest(uint16_t op) {
+  uint16_t i;
+
+  for(i = 0; i < sizeof(structTest) / sizeof(structTest[0]); i++) {
+    if(op == (uint16_t)structTest[i]) {
+      return true;
+    }
+  }
+  return false;
+}
+
 // Put the editor on the step VALID is reporting and raise the message, so the program opens where the fault is with that step in view.
 static void structReportFault(uint16_t localStepNumber, uint16_t error) {
   if(structMayMoveThePointer()) {
@@ -408,16 +445,11 @@ static bool_t structWalkProgram(bool_t numbering) {
       }
     }
 
-    // The step before an IF or a DO has to be a test, and a test is what the catalogue names with a trailing question mark. Nothing stands between the
-    // two, so this reads the step itself and not the last step that was not a REM.
-    if(op == ITM_IF || op == ITM_DO) {
-      const char * const previousName = (previousStepOp != 0 && previousStepOp < LAST_ITEM) ? indexOfItems[previousStepOp].itemCatalogName : "";
-      const uint16_t nameLength = stringByteLength(previousName);
-
-      if(nameLength == 0 || previousName[nameLength - 1] != '?') {
-        structReportFault(localStepNumber, ERROR_IF_DO_CONDITION_MISSING);
-        return false;
-      }
+    // The step before an IF or a DO has to leave a test answer. Nothing stands between the two, so this reads the step itself and not the last step
+    // that was not a REM.
+    if((op == ITM_IF || op == ITM_DO) && !structOpIsTest(previousStepOp)) {
+      structReportFault(localStepNumber, ERROR_IF_DO_CONDITION_MISSING);
+      return false;
     }
 
     if(op == ITM_IF || op == ITM_WHILE) {
