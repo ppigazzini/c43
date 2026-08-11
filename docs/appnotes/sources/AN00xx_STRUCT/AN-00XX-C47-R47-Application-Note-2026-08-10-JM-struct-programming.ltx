@@ -1,7 +1,7 @@
 % SPDX-License-Identifier: GFDL-1.3-or-later
 % Copyright The WP43 and C47 Authors
 %
-% AN00XX -- STRUCT programming: the IF/ELSE/ENDIF, WHILE/DO/ENDWHILE and FOR/NEXT specification.
+% AN00XX -- STRUCT programming: the IF/ELSE/ENDIF, DO/WHILE/ENDDO and FOR/NEXT specification.
 % Compiled with lualatex. Build from this directory with:
 %
 %   TEXINPUTS=../style: lualatex AN-00XX-C47-R47-Application-Note-2026-08-10-JM-struct-programming.ltx
@@ -21,7 +21,7 @@
 \notehead
 
     This note specifies structured programming for the C47 and R47. It adds three structures.
-    \cmd{IF}/\cmd{ELSE}/\cmd{ENDIF} takes a decision. \cmd{WHILE}/\cmd{DO}/\cmd{ENDWHILE} repeats on a condition. \cmd{FOR}/\cmd{NEXT} repeats a
+    \cmd{IF}/\cmd{ELSE}/\cmd{ENDIF} takes a decision. \cmd{DO}/\cmd{WHILE}/\cmd{ENDDO} repeats on a condition. \cmd{FOR}/\cmd{NEXT} repeats a
     counted number of times. They replace chains of tests and \cmd{GTO} jumps, so a program reads in the order it runs.
 
     The feature is built for the R47 and for the C47 on the DM42n. The DM42 build excludes it. A DM42 still loads and lists such a program. Running any
@@ -36,11 +36,11 @@
 \begin{revisions}
     \revision{0.4}{2026-08-08}{\cmd{IF}, \cmd{ELSE} and \cmd{ENDIF} work in a program, \cmd{ELSE} being optional.
                                An \cmd{ELSE} or an \cmd{ENDIF} with no \cmd{IF} open above it stops the program.}
-    \revision{0.5}{2026-08-09}{Every \cmd{IF} and \cmd{WHILE} structure takes a partner number, and \cmd{VALID} puts the numbers in. A program
+    \revision{0.5}{2026-08-09}{Every \cmd{IF} and \cmd{DO} structure takes a partner number, and \cmd{VALID} puts the numbers in. A program
                                holding an unnumbered structure can be neither run nor stored. \cmd{FOR} pairs on its counter, its body always runs
                                at least once, and a \cmd{LocR} between \cmd{FOR} and \cmd{NEXT} is refused.}
-    \revision{0.9}{2026-08-10}{\cmd{WHILE}, \cmd{DO} and \cmd{ENDWHILE} work, and \cmd{VALID} checks them. Numbers run 1 to 255 for \cmd{IF} and
-                               separately for \cmd{WHILE}, shown as subscript digits. \cmd{XPORTP} and print refuse an unnumbered program as
+    \revision{0.9}{2026-08-10}{\cmd{DO}, \cmd{WHILE} and \cmd{ENDDO} work, and \cmd{VALID} checks them. Numbers run 1 to 255 for \cmd{IF} and
+                               separately for \cmd{DO}, shown as subscript digits. \cmd{XPORTP} and print refuse an unnumbered program as
                                \cmd{WRITEP} already did, and a DM42 reports \screen{Not available on this hardware}.}
     \revision{0.10}{2026-08-10}{Storing and loading gain rules of their own. A state file returns the program and the step the editor was on and
                                never a run, so a run paused inside a subroutine does not carry on after a load.}
@@ -51,10 +51,14 @@
                                fault holds the editor open on the step at fault. The seven structure messages become one, \screen{Structure invalid}.
                                Eighteen \cmd{FOR} loops may run at one time, a running loop survives switching off and on, and loading a state file
                                ends every one.}
+    \revision{0.20}{2026-08-11}{The loop now reads \cmd{DO}, \cmd{WHILE} and \cmd{ENDDO}, so the test stands at the \cmd{WHILE}, where the name says
+                               it should. Only the names change, so a program written before this loads and runs exactly as it did. A listing indents
+                               an \cmd{IF} branch by two columns, and an exported listing keeps its partner numbers when the file is read as plain
+                               text.}
 \end{revisions}
 
 % ===================================================================================================
-\section{The Nine Commands: IF ELSE ENDIF; WHILE DO ENDWHILE; FOR NEXT; VALID}
+\section{The Nine Commands: IF ELSE ENDIF; DO WHILE ENDDO; FOR NEXT; VALID}
 \label{commands}
 
     \begin{ntable}{@{}l l >{\raggedright\arraybackslash}p{0.52\textwidth}@{}}{The nine commands and their operands.}{tab:cmds}
@@ -63,9 +67,9 @@
         \cmd{ELSE}     & 1 to 255 & opens the false branch; optional \\
         \cmd{ENDIF}    & 1 to 255 & closes an \cmd{IF} \\
         \midrule
-        \cmd{WHILE}    & 1 to 255 & marks the top of the structure; the test comes next \\
-        \cmd{DO}       & 1 to 255 & true runs the body; false ends the structure \\
-        \cmd{ENDWHILE} & 1 to 255 & closes the structure and returns to the test \\
+        \cmd{DO}       & 1 to 255 & marks the top of the structure; the test comes next \\
+        \cmd{WHILE}    & 1 to 255 & true runs the body; false ends the structure \\
+        \cmd{ENDDO}    & 1 to 255 & closes the structure and returns to the test \\
         \midrule
         \cmd{FOR}      & a counter & opens a counted structure; Section \ref{counters} lists the counter forms \\
         \cmd{NEXT}     & a counter & steps the counter and repeats until the count is done \\
@@ -73,23 +77,23 @@
         \cmd{VALID}    & none & validates and numbers the structures in PEM and reports the first fault found; Section \ref{numbers} \\
     \end{ntable}
 
-    \cmd{IF}, \cmd{ELSE}, \cmd{ENDIF}, \cmd{WHILE}, \cmd{DO} and \cmd{ENDWHILE} store and display a partner number, so \cmd{IF₁} is closed by
+    \cmd{IF}, \cmd{ELSE}, \cmd{ENDIF}, \cmd{DO}, \cmd{WHILE} and \cmd{ENDDO} store and display a partner number, so \cmd{IF₁} is closed by
     \cmd{ENDIF₁} and by no other. The number shows as subscript digits joined to the name, with no leading zeros, in every display form: PEM, the step
-    preview and the \cmd{XPORTP} listing. \cmd{IF} and \cmd{WHILE} run separate number series, so \cmd{IF₁} and \cmd{WHILE₁} are unrelated. Section
+    preview and the \cmd{XPORTP} listing. \cmd{IF} and \cmd{DO} run separate number series, so \cmd{IF₁} and \cmd{DO₁} are unrelated. Section
     \ref{numbers} gives the rules.
 
     \begin{ntable}{@{}l l l >{\raggedright\arraybackslash}p{0.20\textwidth}@{}}{The limits of each structure.}{tab:limits}
         \hd{Structure} & \hd{Partner numbers} & \hd{Nesting depth} & \hd{Running at one time} \\ \midrule
         \cmd{IF} \cmd{ELSE} \cmd{ENDIF}      & 1 to 255, in its own series & 63 levels, shared & no limit \\
-        \cmd{WHILE} \cmd{DO} \cmd{ENDWHILE}  & 1 to 255, in its own series & 63 levels, shared & no limit \\
+        \cmd{DO} \cmd{WHILE} \cmd{ENDDO}     & 1 to 255, in its own series & 63 levels, shared & no limit \\
         \cmd{FOR} \cmd{NEXT}                 & none; the counter names the partner & 63 levels, shared & 18 \\
     \end{ntable}
 
     Nesting depth counts how many structures stand one inside another at a step. The 63 is one count over all three kinds together, not 63 of each, so a
-    \cmd{WHILE} inside an \cmd{IF} is two of the 63. \cmd{IF} and \cmd{WHILE} hold nothing while they run, so any number of them may be running at once.
+    \cmd{DO} inside an \cmd{IF} is two of the 63. \cmd{IF} and \cmd{DO} hold nothing while they run, so any number of them may be running at once.
     A \cmd{FOR} holds its end value, its step and its place, and 18 may be running at one time, counted over every subroutine level together.
 
-    How many structures a program holds one after another is a separate matter. For \cmd{IF} and \cmd{WHILE} the partner numbers bound it at 255 of each
+    How many structures a program holds one after another is a separate matter. For \cmd{IF} and \cmd{DO} the partner numbers bound it at 255 of each
     series. \cmd{FOR} and \cmd{NEXT} take no number, so nothing bounds them but program memory: a program may
     hold any number of \cmd{FOR} structures one after another, so long as no more than 18 run at once. \cmd{VALID} reports \screen{Nesting too deep} when
     a limit it can see is exceeded.
@@ -106,8 +110,8 @@
     \subsection*{All structures}
     \noindent\rule{\linewidth}{0.4pt}\nopagebreak
     \begin{itemize}
-        \item Structures (\cmd{IF}..., \cmd{WHILE}..., \cmd{FOR}...) nest and mix freely.
-        \item A structure is meant to stay inside one subroutine level, and nothing checks that. An \cmd{IF} or a \cmd{WHILE} jumps by its partner
+        \item Structures (\cmd{IF}..., \cmd{DO}..., \cmd{FOR}...) nest and mix freely.
+        \item A structure is meant to stay inside one subroutine level, and nothing checks that. An \cmd{IF} or a \cmd{DO} jumps by its partner
               number, and the same number exists in the other routine too, so a jump into another routine's structure is taken and does something well
               defined but meaningless. \cmd{FOR} and \cmd{NEXT} cannot cross: a \cmd{NEXT} at a different subroutine level finds no loop of its counter
               and stops with \screen{NEXT without FOR}.
@@ -118,17 +122,17 @@
               \screen{NEXT without FOR}. A \cmd{NEXT} looks for a loop of its own counter at its own subroutine level, so it never closes an outer loop
               instead. An outer \cmd{FOR} that was already running is untouched. The same applies to a jump over one \cmd{FOR} into another.
         \item \cmd{RTN}, \cmd{RTN.SKP} and \cmd{END} inside a structure act as an early exit and end it cleanly.
-        \item A \cmd{GTO} or \cmd{XEQ} leaving a \cmd{WHILE} or \cmd{FOR} still operates, and the structure resumes on return. A \cmd{GTO} that never
+        \item A \cmd{GTO} or \cmd{XEQ} leaving a \cmd{DO} or \cmd{FOR} still operates, and the structure resumes on return. A \cmd{GTO} that never
               comes back leaves the \cmd{FOR} open, holding its two local registers and one of the 18 places, until the routine returns. A program that
               does this often enough runs out of places, and the nineteenth \cmd{FOR} stops with \screen{Nesting too deep}.
         \item \cmd{R/S} or \cmd{EXIT} pauses a run. \cmd{R/S} resumes it with the structures intact.
         \item \cmd{EXIT} while paused stops the program and clears the ! icon. It does not close an open \cmd{FOR}, and no later run sweeps one up.
               Eighteen loops abandoned in one program refuse the nineteenth until that program's routine returns. A different program is unaffected.
         \item \cmd{SST} steps through all three structures normally.
-        \item A test is the step directly before \cmd{IF} or \cmd{DO}. A test is any command that leaves a test answer, which includes the comparisons
+        \item A test is the step directly before \cmd{IF} or \cmd{WHILE}. A test is any command that leaves a test answer, which includes the comparisons
               such as \cmd{𝑥=? 0.} and \cmd{𝑥>?}, the flag tests such as \cmd{FS?}, and the loop counters \cmd{ISG}, \cmd{DSE} and their family. A loop
               counter still counts: \cmd{ISG 02} before an \cmd{IF} increments register 02 whether the branch runs or not.
-        \item No step stands between the test and its \cmd{IF} or \cmd{DO}, not even a \cmd{REM}. \cmd{VALID} checks this and reports IF/DO condition
+        \item No step stands between the test and its \cmd{IF} or \cmd{WHILE}, not even a \cmd{REM}. \cmd{VALID} checks this and reports IF/WHILE condition
               missing.
         \item A new partner number enters as 0, with no prompt, and a \cmd{FOR} or a \cmd{NEXT} enters unchecked and lists as \cmd{FORₓ} or
               \cmd{NEXTₓ}. The 0 and the \cmd{ₓ} are the same idea: the step has not been through \cmd{VALID}. \cmd{VALID} is the only command that
@@ -144,7 +148,7 @@
         \item \cmd{VALID} validates the structures, numbers the partners and reports the first fault found in a scan of the current program.
         \item Inserting or deleting any of the six numbered commands sets every partner number of that program back to 0, so \cmd{VALID} must run
               again. With \cmd{AVALID} on, which is how the calculator ships, it does so on its own as the editor closes.
-        \item Every structure of a program carries its own number. Numbers run 1 to 255, separately for \cmd{IF} and for \cmd{WHILE}.
+        \item Every structure of a program carries its own number. Numbers run 1 to 255, separately for \cmd{IF} and for \cmd{DO}.
         \item A \cmd{RTN} or \cmd{RTN.SKP} followed by a label, with nothing but \cmd{REM}s (if any) allowed between the two, starts a new routine. That
               boundary steps each series by one, so a structure cannot match across a routine end. It steps by one however many boundaries follow one
               another, and a series that has issued no number since the last boundary does not step again.
@@ -157,7 +161,7 @@
     \begin{itemize}
         \item A program holding a 0 or an \cmd{ₓ} cannot be stored with \cmd{WRITEP}, exported with \cmd{XPORTP} or printed with \cmd{⎙PROG}. The DM42
               build has no \cmd{VALID} and so no such refusal: a DM42 writes a program an R47 would refuse.
-        \item \cmd{IF} and \cmd{WHILE} store nothing while they run, so a load has nothing of theirs to restore. The partner numbers are in the
+        \item \cmd{IF} and \cmd{DO} store nothing while they run, so a load has nothing of theirs to restore. The partner numbers are in the
               program and the jump targets are rebuilt from it.
         \item A state file returns the program and the step the editor was on, and never a run. The running loops are not in the file, so a load ends
               every one of them: \cmd{R/S} starts at the editor's step, and a \cmd{NEXT} reached from there stops with \screen{NEXT without FOR}. A run
@@ -176,15 +180,15 @@
         \item The test, for example \cmd{𝑥=? 0.}, and its \cmd{IF} are fused into one action. One \cmd{SST} or \cmd{R/S} on the test runs both, and the
               current step never stops on an \cmd{IF} alone.
     \end{itemize}
-    \subsection*{WHILE, DO, ENDWHILE}
+    \subsection*{DO, WHILE, ENDDO}
     \noindent\rule{\linewidth}{0.4pt}
     \begin{itemize}
-        \item \cmd{WHILE}... structures nest freely, regardless of subroutine depth, to the same depth limit. Nothing is stored while one runs. The
+        \item \cmd{DO}... structures nest freely, regardless of subroutine depth, to the same depth limit. Nothing is stored while one runs. The
               partner number finds the step to jump to, as it does for \cmd{IF}...
-        \item The test is at the \cmd{DO}, before the body. A false test skips the body.
-        \item A \cmd{WHILE} whose test is false on entry does not run the body at all.
-        \item \cmd{ENDWHILE} returns to the step after its own \cmd{WHILE}, which is the test, so the test runs on every pass.
-        \item A \cmd{WHILE} needs its \cmd{DO}. Without one, \cmd{VALID} refuses it.
+        \item The test is at the \cmd{WHILE}, before the body. A false test skips the body.
+        \item A \cmd{DO} whose test is false on entry does not run the body at all.
+        \item \cmd{ENDDO} returns to the step after its own \cmd{DO}, which is the test, so the test runs on every pass.
+        \item A \cmd{DO} needs its \cmd{WHILE}. Without one, \cmd{VALID} refuses it.
     \end{itemize}
     \subsection*{FOR, NEXT}
     \noindent\rule{\linewidth}{0.4pt}
@@ -232,15 +236,15 @@
     \noindent\rule{\linewidth}{0.4pt}
 
 
-    \subsection{The IF/DO rule}
+    \subsection{The IF/WHILE rule}
 
-    A test normally runs the next step when true and skips it when false. When the step after the test is \cmd{IF} or \cmd{DO}, that skip does not
+    A test normally runs the next step when true and skips it when false. When the step after the test is \cmd{IF} or \cmd{WHILE}, that skip does not
     happen. The two run as one action, which extends the jump-if-false from a skipped step to a jump to the \cmd{ELSE}. The old rule still applies
     everywhere else. Section \ref{locals} uses it.
 
     \begin{warning}
-    Put nothing between the test and its \cmd{IF} or \cmd{DO}, not even a \cmd{REM}. An intervening step leaves no test answer for the \cmd{IF} to read.
-    \cmd{VALID} reports \screen{IF/DO condition missing} on that step, and a run reaching it stops with the same message. The listings in this note
+    Put nothing between the test and its \cmd{IF} or \cmd{WHILE}, not even a \cmd{REM}. An intervening step leaves no test answer for the \cmd{IF} to read.
+    \cmd{VALID} reports \screen{IF/WHILE condition missing} on that step, and a run reaching it stops with the same message. The listings in this note
     therefore recall a counter inside the branch, never between the test and its \cmd{IF}.
     \end{warning}
 
@@ -268,7 +272,7 @@
     A body that addresses more local registers than the routine declared reaches the loop's own pair, and writing them changes the loop from the next
     \cmd{NEXT} onwards. Store 2 into the end value of a loop written 1 to 5 by 1 and it ends after two passes. This works and is not recommended:
     nothing at the \cmd{FOR} tells the reader that its figures change, so the loop no longer says what it does. Where the limit is meant to move, use a
-    \cmd{WHILE}.
+    \cmd{DO}.
 
     \begin{itemize}
         \item Long integer: exact at any size, up to the 1000 digit limit.
@@ -349,15 +353,15 @@
     \prog{LBL 'SPLIT'\\\ \ 100 STO 02 DROP𝑥\\\ \ 𝑥<? 0.\\\ \ \textbf{IF₁}\\\ \ \ \ 1 STO 01\\\ \ \textbf{ELSE₁}\\\ \ \ \ 𝑥>? 02\\\ \ \ \ \textbf{IF₂}\\\ \ \ \ \ \ 3 STO 01\\\ \ \ \ \textbf{ELSE₂}\\\ \ \ \ \ \ 2 STO 01\\\ \ \ \ \textbf{ENDIF₂}\\\ \ \textbf{ENDIF₁}\\RTN}
 
 % ===================================================================================================
-\section{Examples for WHILE, DO, ENDWHILE}
+\section{Examples for DO, WHILE, ENDDO}
 \label{while}
 
     \subsection{An ordinary run}
 
     Halve \reg{X} until it no longer exceeds 1. Register 01 counts the passes. The value stays in \reg{X} and the bound sits in register 00, so the test
-    is a single step directly before the \cmd{DO}.
+    is a single step directly before the \cmd{WHILE}.
 
-    \prog{LBL 'HALF'\\\ \ 0 STO 01\ \ 1 STO 00\ \ DROP𝑥 DROP𝑥\\\ \ \textbf{WHILE₁}\\\ \ \ \ 𝑥>? 00\\\ \ \textbf{DO₁}\\\ \ \ \ 2 /\ \ INCR 01\\\ \ \textbf{ENDWHILE₁}\\RTN}
+    \prog{LBL 'HALF'\\\ \ 0 STO 01\ \ 1 STO 00\ \ DROP𝑥 DROP𝑥\\\ \ \textbf{DO₁}\\\ \ \ \ 𝑥>? 00\\\ \ \textbf{WHILE₁}\\\ \ \ \ 2 /\ \ INCR 01\\\ \ \textbf{ENDDO₁}\\RTN}
 
     Start with \reg{X} $= 12$. Three passes leave $1.5$, the fourth leaves $0.75$, the test fails, and register 01 reads 4.
 
@@ -365,13 +369,13 @@
 
     The test runs before the body. A test false on entry leaves the body unrun, and register 01 stays 0.
 
-    \prog{LBL 'W0'\\\ \ 0 STO 01\ \ 1 STO 00\\\ \ 0\\\ \ \textbf{WHILE₁}\\\ \ \ \ 𝑥>? 00\\\ \ \textbf{DO₁}\\\ \ \ \ 99 STO 01\\\ \ \textbf{ENDWHILE₁}\\RTN}
+    \prog{LBL 'W0'\\\ \ 0 STO 01\ \ 1 STO 00\\\ \ 0\\\ \ \textbf{DO₁}\\\ \ \ \ 𝑥>? 00\\\ \ \textbf{WHILE₁}\\\ \ \ \ 99 STO 01\\\ \ \textbf{ENDDO₁}\\RTN}
 
-    \subsection{Nested WHILE}
+    \subsection{Nested DO}
 
     Three outer passes, two inner passes each, counted in register 03.
 
-    \prog{LBL 'WW'\\\ \ 3 STO 00\ \ 0 STO 02\ \ 0 STO 03\\\ \ \textbf{WHILE₁}\\\ \ \ \ RCL 00\ \ 𝑥>? 02\ \ ; outer: R00 above 0 ?\\\ \ \textbf{DO₁}\\\ \ \ \ DROP𝑥\ \ 2 STO 01\ \ ; DROP𝑥 not required, just cleaning up litter\\\ \ \ \ \textbf{WHILE₂}\\\ \ \ \ \ \ RCL 01\ \ 𝑥>? 02\ \ ; inner: R01 above 0 ?\\\ \ \ \ \textbf{DO₂}\\\ \ \ \ \ \ DROP𝑥\ \ INCR 03\ \ DECR 01\\\ \ \ \ \textbf{ENDWHILE₂}\\\ \ \ \ DROP𝑥\ \ DECR 00\\\ \ \textbf{ENDWHILE₁}\\RTN}
+    \prog{LBL 'WW'\\\ \ 3 STO 00\ \ 0 STO 02\ \ 0 STO 03\\\ \ \textbf{DO₁}\\\ \ \ \ RCL 00\ \ 𝑥>? 02\ \ ; outer: R00 above 0 ?\\\ \ \textbf{WHILE₁}\\\ \ \ \ DROP𝑥\ \ 2 STO 01\ \ ; DROP𝑥 not required, just cleaning up litter\\\ \ \ \ \textbf{DO₂}\\\ \ \ \ \ \ RCL 01\ \ 𝑥>? 02\ \ ; inner: R01 above 0 ?\\\ \ \ \ \textbf{WHILE₂}\\\ \ \ \ \ \ DROP𝑥\ \ INCR 03\ \ DECR 01\\\ \ \ \ \textbf{ENDDO₂}\\\ \ \ \ DROP𝑥\ \ DECR 00\\\ \ \textbf{ENDDO₁}\\RTN}
 
     Register 03 finishes at 6.
 
@@ -498,11 +502,11 @@
 
     Register 01 reads 5.
 
-    \subsection{WHILE inside FOR}
+    \subsection{DO inside FOR}
 
     For each $n$ from 2 to 5, halve $n$ until it no longer exceeds 1. Register 01 totals the halvings.
 
-    \prog{LBL 'MIXED'\\\ \ 0 STO 01\ \ 1 STO 02\\\ \ 2 5 1\\\ \ \textbf{FOR} 03\\\ \ \ \ RCL 03\\\ \ \ \ \textbf{WHILE₁}\\\ \ \ \ \ \ 𝑥>? 02\\\ \ \ \ \textbf{DO₁}\\\ \ \ \ \ \ 2 /\ \ INCR 01\\\ \ \ \ \textbf{ENDWHILE₁}\\\ \ \ \ DROP𝑥\ \ ; not required, just cleaning up litter\\\ \ \textbf{NEXT} 03\\RTN}
+    \prog{LBL 'MIXED'\\\ \ 0 STO 01\ \ 1 STO 02\\\ \ 2 5 1\\\ \ \textbf{FOR} 03\\\ \ \ \ RCL 03\\\ \ \ \ \textbf{DO₁}\\\ \ \ \ \ \ 𝑥>? 02\\\ \ \ \ \textbf{WHILE₁}\\\ \ \ \ \ \ 2 /\ \ INCR 01\\\ \ \ \ \textbf{ENDDO₁}\\\ \ \ \ DROP𝑥\ \ ; not required, just cleaning up litter\\\ \ \textbf{NEXT} 03\\RTN}
 
     The halvings are $1 + 2 + 2 + 3$, so register 01 reads 8.
 
@@ -536,11 +540,11 @@
     \cmd{VALID} raises it, cursor on the step named, for four faults:
 
     \begin{itemize}
-        \item a closer with nothing open, an \cmd{ELSE}, \cmd{ENDIF}, \cmd{DO} or \cmd{ENDWHILE}. Cursor on the closer.
-        \item a closer of the wrong kind: an \cmd{ENDIF} closing a \cmd{WHILE}, an \cmd{ENDWHILE} closing an \cmd{IF}, an \cmd{ENDIF} closing a
-              \cmd{FOR}, or a \cmd{NEXT} closing an \cmd{IF} or a \cmd{WHILE}. Cursor on the closer.
-        \item an opener never closed, an \cmd{IF} or a \cmd{WHILE} still open at the \cmd{END}. Cursor on the opener.
-        \item a \cmd{WHILE} reaching its \cmd{ENDWHILE} with no \cmd{DO} between them, a loop that could never end. Cursor on the \cmd{WHILE}.
+        \item a closer with nothing open, an \cmd{ELSE}, \cmd{ENDIF}, \cmd{WHILE} or \cmd{ENDDO}. Cursor on the closer.
+        \item a closer of the wrong kind: an \cmd{ENDIF} closing a \cmd{DO}, an \cmd{ENDDO} closing an \cmd{IF}, an \cmd{ENDIF} closing a
+              \cmd{FOR}, or a \cmd{NEXT} closing an \cmd{IF} or a \cmd{DO}. Cursor on the closer.
+        \item an opener never closed, an \cmd{IF} or a \cmd{DO} still open at the \cmd{END}. Cursor on the opener.
+        \item a \cmd{DO} reaching its \cmd{ENDDO} with no \cmd{WHILE} between them, a loop that could never end. Cursor on the \cmd{DO}.
     \end{itemize}
 
     A program that has not been through \cmd{VALID}, which means one loaded with \cmd{AVALID} off, can also stop at a structure step with the same
@@ -552,8 +556,8 @@
         Structure not numbered (do VALID) & a run reaching a step whose partner number is still 0, or a \cmd{FORₓ} or \cmd{NEXTₓ}; also \cmd{WRITEP},
                                   \cmd{XPORTP} or \cmd{⎙PROG} on a program holding any of those, where the refusal covers the whole program and no step
                                   is shown \\
-        IF/DO condition missing & \cmd{VALID} finding a step that is not a test directly before an \cmd{IF} or a \cmd{DO}, cursor on the \cmd{IF} or
-                                  \cmd{DO}; a run reaching an \cmd{IF} or a \cmd{DO} with no test answer pending \\
+        IF/WHILE condition missing & \cmd{VALID} finding a step that is not a test directly before an \cmd{IF} or a \cmd{WHILE}, cursor on the \cmd{IF} or
+                                  \cmd{WHILE}; a run reaching an \cmd{IF} or a \cmd{WHILE} with no test answer pending \\
         NEXT not found          & \cmd{VALID} finding a \cmd{FOR} with no \cmd{NEXT} below it, cursor on the \cmd{FOR}; a run reaching such a \cmd{FOR} \\
         NEXT without FOR        & \cmd{VALID} finding a \cmd{NEXT} with nothing open, or one whose counter differs from the \cmd{FOR} it closes, cursor
                                   on the \cmd{FOR} in that case; a run reaching a \cmd{NEXT} with no loop of its counter running at its level, which
@@ -592,7 +596,7 @@
     \cmd{IF} does the work. It reads the test answer and either runs the true branch or jumps past it. \cmd{ELSE} has one job:
     reached at the end of the true branch, it jumps past its own \cmd{ENDIF}. \cmd{ENDIF} does nothing.
 
-    Nothing of an \cmd{IF} or a \cmd{WHILE} is stored between runs. A \cmd{NEXT} closes its own loop and no other. Editing a program so that the
+    Nothing of an \cmd{IF} or a \cmd{DO} is stored between runs. A \cmd{NEXT} closes its own loop and no other. Editing a program so that the
     \cmd{FOR} of a halted loop moves stops the run when it resumes, with \screen{NEXT without FOR}.
 
     An \cmd{ENDIF} that closes nothing does nothing and the program carries on. An \cmd{ELSE} that closes nothing jumps to the next \cmd{ENDIF} of its
@@ -614,7 +618,7 @@
 
     \cmd{VALID} reads the open program from the top and gives every structure a number of its own, in the order the openers appear. The first \cmd{IF}
     is 1, the next \cmd{IF} anywhere below it is 2, and so on. No number is used twice, so no structure sits inside another of the same number.
-    \cmd{IF} and \cmd{WHILE} count in separate series, because they are different structures and never pair with each other. \cmd{VALID} covers
+    \cmd{IF} and \cmd{DO} count in separate series, because they are different structures and never pair with each other. \cmd{VALID} covers
     the open program and every routine in it, and stops at the \cmd{END}. Programs beyond that are untouched and run normally on whatever numbers they
     carry: \cmd{VALID} on one program neither numbers nor invalidates another.
 
@@ -623,8 +627,8 @@
     routine above, and a boundary between them, make the next \cmd{IF} number 3. A structure still open across the boundary takes a fresh number for its
     members, so unrelated members cannot become illegitimate pairs.
 
-    The same reading checks the structures, so \cmd{VALID} is where a mistake is caught: no test before an \cmd{IF} or \cmd{DO}, an \cmd{ELSE} or
-    \cmd{ENDIF} closing nothing, an \cmd{IF} or \cmd{WHILE} never closed, or structures that overlap. It reports the first such step, leaves the editor
+    The same reading checks the structures, so \cmd{VALID} is where a mistake is caught: no test before an \cmd{IF} or \cmd{WHILE}, an \cmd{ELSE} or
+    \cmd{ENDIF} closing nothing, an \cmd{IF} or \cmd{DO} never closed, or structures that overlap. It reports the first such step, leaves the editor
     on it and numbers nothing. Until it passes, the program cannot be stored at all, and a run stops when it reaches a step the fault left marked. On a
     clean program the editor stays where it was.
 
@@ -640,11 +644,28 @@
     inside \cmd{IF₁} has the inner \cmd{ENDIF₁} close both, and with an \cmd{ELSE} on the outer structure the outer false path lands inside the outer
     true branch and runs the tail of what it should have skipped.
 
+    \subsection{How a listing is laid out}
+    \label{layout}
+
+    A listing stands its steps in columns that follow the structures. A label, a \cmd{GTO}, an \cmd{XEQ}, a \cmd{RTN}, the three loop tokens and
+    \cmd{FOR} and \cmd{NEXT} keep the leftmost column, so the shape of a program is read off that column alone. An ordinary step stands two columns in
+    from there. An \cmd{IF} stands where the step above it stands and its branch two columns further in, so \cmd{ELSE} and \cmd{ENDIF} line up under
+    their own \cmd{IF} and the column a step is written in says which branch it belongs to.
+
+    \prog{LBL 'IND'\\DO₁\\\ \ 𝑥≠? 1.\\WHILE₁\\\ \ INCR Y\\\ \ EVEN?\\\ \ IF₁\\\ \ \ \ 2\\\ \ \ \ ÷\\\ \ ELSE₁\\\ \ \ \ 3\\\ \ \ \ ×\\\ \ ENDIF₁\\ENDDO₁\\RTN}
+
+    The program editor uses the same columns and has room for two levels of \cmd{IF}. A third and deeper \cmd{IF} draws in the second level's column
+    rather than running the step off the right of the screen. An exported listing is a file and is not held to two, so it indents as deep as the
+    program nests.
+
+    The partner number is written as the subscript character itself and not as a typesetting instruction, so an exported listing still reads
+    \cmd{IF₁} when it is opened as plain text rather than in a word processor.
+
 % ===================================================================================================
 \section{Menu Placement, AVALID, and the NEXT Key Rename}
 \label{menus}
 
-    The \menu{STRUCT} menu holds the nine commands in order. \cmd{IF} \cmd{ELSE} \cmd{ENDIF} \cmd{WHILE} \cmd{DO} \cmd{ENDWHILE} fill the first row.
+    The \menu{STRUCT} menu holds the nine commands in order. \cmd{IF} \cmd{ELSE} \cmd{ENDIF} \cmd{DO} \cmd{WHILE} \cmd{ENDDO} fill the first row.
     The second row is \cmd{FOR} \cmd{NEXT}, then two blank keys, then \cmd{AVALID} and \cmd{VALID}. The menu is reached from
     \menu{P.FN} and \menu{P.FN3}, and all nine commands are in the catalogue. \cmd{VALID} edits the program, so it is not programmable.
 

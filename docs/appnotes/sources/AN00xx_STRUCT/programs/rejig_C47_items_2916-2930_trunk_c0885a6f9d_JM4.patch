@@ -1,0 +1,179 @@
+rejig C47 items, one patch replacing JM1, JM2 and JM3: 2916 test→SI, 2917 ANDbits, 2918 ORbits, 2919 XORbits, and the structured set 2920 IF, 2921 ELSE, 2922 ENDIF, 2924 DO, 2925 WHILE, 2926 ENDDO, 2927 FOR, 2928 NEXT, 2929 FORₓ, 2930 NEXTₓ.
+Baseline: the pristine rejig fossil trunk [c0885a6f9d], ~/rejig/rpn/r47/rejig/program/ops.go. Do NOT apply JM1, JM2 or JM3 first, this patch stands alone and supersedes all three.
+Apply from ~/rejig/rpn with:  patch -p0 < rejig_C47_items_2916-2930_trunk_c0885a6f9d_JM4.patch
+Rebuild with:  cd r47/rejig && go build -buildvcs=false -ldflags="-X rejig/mode.Branch=trunk" -o rejig ./cmd/rejig
+
+Item sources: 2916 to 2919 from src/c47/items.c of commit 867444042, the rest from the working tree of 2026-08-11. The three names JM2 carried are now different: 2924 is DO, 2925 is WHILE and 2926 is ENDDO, so a program encoded by a JM2 or JM3 build has DO and WHILE the wrong way round.
+Argument types: test→SI, ANDbits, ORbits and XORbits are TM_VALUE with PTP_NUMBER_8, so ARG_VALUE_8. FOR and NEXT in both forms are TM_STORCL with PTP_REGISTER, so ARG_REGISTER, a numbered register or a quoted variable.
+IF, ELSE, ENDIF, DO, WHILE and ENDDO read NOPARAM in items.c, but that is the keyboard prompt only: VALID writes the partner number and the step still carries it as a byte, so these stay ARG_VALUE_8. Measured, not read: the two-byte form left the true branch unrun, X=-5 where 0 was due, and the three-byte form gave 0 on the true path and 7 on the false.
+2923 STRUCT, 2931 VALID and 2932 AVALID are PTP_DISABLED and get no entry. MaxValidOpCode goes to 2933, the last item of that items.c.
+
+Index: r47/rejig/program/ops.go
+==================================================================
+--- r47/rejig/program/ops.go
++++ r47/rejig/program/ops.go
+@@ -2353,10 +2353,31 @@
+ 	_                                                // 2881 CONV spare
+ 	OP_ProgrammedDeriv                               // 2882 PGMDRV
+ 	OP_1stDerivVar                                   // 2883 f'(𝑥)
+ 	OP_2ndDerivVar                                   // 2884 f"(𝑥)
+ )
++
++// Test bits (2916–2919) and structured programming (2920–2932).
++const (
++	OP_TestToSI       OpCode = 2916 + iota // 2916 test→SI
++	OP_AndBits                             // 2917 ANDbits
++	OP_OrBits                              // 2918 ORbits
++	OP_XorBits                             // 2919 XORbits
++	OP_If                                  // 2920 IF
++	OP_Else                                // 2921 ELSE
++	OP_Endif                               // 2922 ENDIF
++	_                                      // 2923 STRUCT menu, not programmable
++	OP_Do                                  // 2924 DO
++	OP_While                               // 2925 WHILE
++	OP_Enddo                               // 2926 ENDDO
++	OP_For                                 // 2927 FOR
++	OP_Next                                // 2928 NEXT
++	OP_ForNotChecked                       // 2929 FORₓ, the FOR that VALID has not passed
++	OP_NextNotChecked                      // 2930 NEXTₓ, the NEXT that VALID has not passed
++	_                                      // 2931 VALID, coded but PTP_DISABLED
++	_                                      // 2932 AVALID, coded but PTP_DISABLED
++)
+ 
+ // Maximum op code value presently defined at the end of items.c in the
+ // R47 source code.  Duplicated here as a sanity check each time we
+ // sync the tables above with new upstream releases.  Check via:
+ //
+@@ -2366,11 +2387,11 @@
+ // …where that last gives the version number of the *prior* sync point,
+ // showing what has changed in that key file since then.
+ //
+ // NOTE: Also update the tag/describe above to indicate which R47 tip
+ // corresponds to this maximum value.
+-const MaxValidOpCode OpCode = 2885
++const MaxValidOpCode OpCode = 2933
+ 
+ // Special ".END." code hardcoded in _saveProgram() in the R47 code,
+ // distinct from "END" for a single program..
+ const OP_MemoryEnd OpCode = 32767
+ 
+@@ -2496,10 +2517,11 @@
+ 	{OP_AmortInt, "\u03A3INT", ARG_NONE, AliasMap{AltSpelling1: `SIGMAINT`}},
+ 	{OP_AmortNext, "NXTPER", ARG_NONE, AliasMap{R47MenuName: `NEXT`}},
+ 	{OP_AmortP1, "P1", ARG_NONE, nil},
+ 	{OP_AmortP2, "P2", ARG_NONE, nil},
+ 	{OP_AmortPrn, "\u03A3PRN", ARG_NONE, AliasMap{AltSpelling1: `SIGMAPRN`}},
++	{OP_AndBits, "ANDbits", ARG_VALUE_8, nil},
+ 	{OP_Arccos, "cos\u207B\u00B9(\U0001D465)", ARG_NONE, AliasMap{
+ 		R47MenuName:  `ACOS`,
+ 		HP42SName:    `ARCCOS`,
+ 		HP32SIIName:  `ACOS`,
+ 		AltSpelling1: `acos(x)`,
+@@ -3557,10 +3579,11 @@
+ 	{OP_DisplayStack, "dSTACK", ARG_VALUE_8, nil},
+ 	{OP_Divide, "\u00F7", ARG_NONE, AliasMap{
+ 		HP32SIIName:  ``,
+ 		DM32Name:     `\div;`,
+ 		AltSpelling1: `/`}},
++	{OP_Do, "DO", ARG_VALUE_8, nil},
+ 	{OP_Dot, "DOT", ARG_NONE, nil},
+ 	{OP_DropY, "DROP\U0001D466", ARG_NONE, AliasMap{HP42SName: `DROPy`}},
+ 	{OP_DumpMenus, "DUMPMNU", ARG_NONE, nil},
+ 	{OP_EDIT, "EDIT", ARG_NONE, nil},
+ 	{OP_ELEC_3RCL_I93, "3RCLI_(93)", ARG_NONE, AliasMap{AltSpelling1: `3RCLI93`}},
+@@ -3594,10 +3617,13 @@
+ 	{OP_Elliptic_K, "K(m)", ARG_NONE, nil},
+ 	{OP_Elliptic_Pi, "\u03A0(n,m)", ARG_NONE, AliasMap{HP42SName: `Pi(n,m)`}},
+ 	{OP_Elliptic_ab_m, "a,b\u2192m", ARG_NONE, AliasMap{HP42SName: `a,b->m`}},
+ 	{OP_Elliptic_m_to_theta, "m\u2192\u03B8", ARG_NONE, AliasMap{HP42SName: `m->theta`}},
+ 	{OP_Elliptic_theta_to_m, "\u03B8\u2192m", ARG_NONE, AliasMap{HP42SName: `theta->m`}},
++	{OP_Else, "ELSE", ARG_VALUE_8, nil},
++	{OP_Enddo, "ENDDO", ARG_VALUE_8, nil},
++	{OP_Endif, "ENDIF", ARG_VALUE_8, nil},
+ 	{OP_EntryQ, "ENTRY?", ARG_NONE, nil},
+ 	{OP_EqDelete, "EQ.DEL", ARG_NONE, nil},
+ 	{OP_EqEdit, "EQ.EDI", ARG_NONE, nil},
+ 	{OP_EqNew, "EQ.NEW", ARG_NONE, nil},
+ 	{OP_Erf, "erf", ARG_NONE, nil},
+@@ -3793,10 +3819,12 @@
+ 	{OP_Floor, "\u230A\U0001D465\u230B", ARG_NONE, AliasMap{
+ 		HP42SName:    `FLOOR`,
+ 		AltSpelling1: "\u230A;x\u230B;",
+ 		AltSpelling2: `floor(x)`}},
+ 	{OP_FontBrowser, "FBR", ARG_NONE, nil},
++	{OP_For, "FOR", ARG_REGISTER, nil},
++	{OP_ForNotChecked, "FOR_x", ARG_REGISTER, nil},
+ 	{OP_FractionType, "a-b/c", ARG_NONE, nil},
+ 	{OP_From_ms, ".ms\u207B\u00B9", ARG_NONE, AliasMap{HP42SName: `from.ms`}},
+ 	{OP_From_ymd, "\U0001D53B\u2192x", ARG_NONE, AliasMap{
+ 		HP42SName:    `D->x`,
+ 		AltSpelling1: "\u2145\u2192x"}},
+@@ -3899,10 +3927,11 @@
+ 		AltSpelling1:  `xIQR`}},
+ 	{OP_ISE, "ISE", ARG_REGISTER, nil},
+ 	{OP_ISG, "ISG", ARG_REGISTER, AliasMap{HP32SIIName: ``}},
+ 	{OP_ISZ, "ISZ", ARG_REGISTER, nil},
+ 	{OP_IToEffA, "I\u2192EFF/a", ARG_NONE, AliasMap{HP42SName: `I->EFF/a`}},
++	{OP_If, "IF", ARG_VALUE_8, nil},
+ 	{OP_ImEq0Q, "Im=0?", ARG_NONE, nil},
+ 	{OP_ImNe0Q, "Im\u22600?", ARG_NONE, AliasMap{HP42SName: `Im!=0?`}},
+ 	{OP_ImaginaryPart, "Im", ARG_NONE, nil},
+ 	{OP_ImaginaryPlot, "IMPLT", ARG_NONE, nil},
+ 	{OP_InDefault_LI, "iLI", ARG_NONE, AliasMap{
+@@ -4117,16 +4146,19 @@
+ 	{OP_NSWAP, "NSWAP", ARG_VALUE_8, nil},
+ 	{OP_NUMBR_Q, "Number?", ARG_NONE, AliasMap{AltSpelling1: `NUMBR?`}},
+ 	{OP_Neighb, "NEIGHB", ARG_NONE, nil},
+ 	{OP_NewMatrix, "M.NEW", ARG_NONE, AliasMap{
+ 		R47MenuName: `NEW`, AltSpelling1: `NEWMAT`}},
++	{OP_Next, "NEXT", ARG_REGISTER, nil},
++	{OP_NextNotChecked, "NEXT_x", ARG_REGISTER, nil},
+ 	{OP_NextPrime, "NEXTP", ARG_NONE, nil},
+ 	{OP_OPENM, "OPENM", ARG_LABEL, nil},
+ 	{OP_Off, "OFF", ARG_NONE, nil},
+ 	{OP_OldMatrix, "M.OLD", ARG_NONE, AliasMap{R47MenuName: `OLD`}},
+ 	{OP_OpA_Inv, "[A\u207B\u00B9]", ARG_NONE, AliasMap{
+ 		HP42SName: `[A]^-1`, ASCIIMathForm: `[A]^-1`}},
++	{OP_OrBits, "ORbits", ARG_VALUE_8, nil},
+ 	{OP_PCross, "PCROSS", ARG_NONE, nil},
+ 	{OP_PMzoom_In, "+ZOOM", ARG_NONE, nil},
+ 	{OP_PMzoom_Out, "-ZOOM", ARG_NONE, nil},
+ 	{OP_PNorm_CNORM, "CNORM", ARG_NONE, nil},
+ 	{OP_PNorm_NNZ, "NNZ", ARG_NONE, nil},
+@@ -5084,10 +5116,11 @@
+ 		AltSpelling1: `tan(x)`}},
+ 	{OP_Tanh, "tanh(\U0001D465)", ARG_NONE, AliasMap{
+ 		HP32SIIName:  `TANH`,
+ 		HP42SName:    `TANH`,
+ 		AltSpelling1: `tanh(x)`}},
++	{OP_TestToSI, "test→SI", ARG_VALUE_8, AliasMap{AltSpelling1: `test->SI`}},
+ 	{OP_Ticks, "TICKS", ARG_NONE, nil},
+ 	{OP_Time, "Time\u2192\U0001D54B", ARG_NONE, AliasMap{
+ 		HP42SName:    `TIME`,
+ 		AltSpelling1: `Time->T`,
+ 		AltSpelling2: "Time\u2192\u2138"}},
+@@ -5262,10 +5295,11 @@
+ 		AltSpelling1:  `sw`}},
+ 	{OP_WeightedStandardError, "\U0001D460_(\U0001D45A\U0001D464)", ARG_NONE, AliasMap{
+ 		ASCIIMathForm: `s_(mw)`,
+ 		HP42SName:     `s_(mw)`,
+ 		AltSpelling1:  `smw`}},
++	{OP_While, "WHILE", ARG_VALUE_8, nil},
+ 	{OP_Winverse, "W\u207B\u00B9", ARG_NONE, AliasMap{
+ 		ASCIIMathForm: `W^-1`, HP42SName: `W^-1`}},
+ 	{OP_Wnegative, "W_m", ARG_NONE, nil},
+ 	{OP_WordFormat_S_16, "16:2", ARG_NONE, AliasMap{HP42SName: `S16`}},
+ 	{OP_WordFormat_S_32, "32:2", ARG_NONE, AliasMap{HP42SName: `S32`}},
+@@ -5373,10 +5407,11 @@
+ 		AltSpelling1:  `xMAX`}},
+ 	{OP_Xmin, "\U0001D465_(MIN)", ARG_NONE, AliasMap{
+ 		ASCIIMathForm: `x_(MIN)`,
+ 		HP42SName:     `x_(MIN)`,
+ 		AltSpelling1:  `xMIN`}},
++	{OP_XorBits, "XORbits", ARG_VALUE_8, nil},
+ 	{OP_XthRoot, "root(\U0001D465)(\U0001D466)", ARG_NONE, AliasMap{
+ 		DM32Name:     `\powx;\sqrt;y`,
+ 		HP32SIIName:  "\u02E3\u221Ay",
+ 		HP42SName:    `XRTY`,
+ 		AltSpelling1: `root(x)(y)`,
+

@@ -1,302 +1,410 @@
-@ The worked examples of the STRUCT application note, ready to load.
-@ Encode from the repository root with:
-@     ./rejig docs/appnotes/sources/AN00xx_STRUCT/programs/AN00XX_struct_examples.txt -o docs/appnotes/sources/AN00xx_STRUCT/programs/AN00XX_struct_examples.p47
-@ The rejig beside this file is the build that knows items 2920 to 2928, kept here so the examples encode without hunting for a copy.
-@ Each example is a program of its own, so VALID numbers each from 1 and the numbers here are the numbers the note prints.
-
-LBL 'ALLPGM'
-# Runs every example below, in order
-  5 CHS XEQ 'CLMP' DROPX
-  5 CHS XEQ 'SGN1' DROPX
-  150 XEQ 'SPLIT' DROPX
-  12 XEQ 'HALF' DROPX
-  XEQ 'W0'
-  XEQ 'WW'
-  XEQ 'SUM1'
-  XEQ 'FRAC'
-  XEQ 'FRC3'
-  XEQ 'RND1'
-  XEQ 'RND2'
-  XEQ 'RND3'
-  XEQ 'REV'
-  XEQ 'RVFR'
-  XEQ 'F0'
-  XEQ 'TBL'
-  XEQ 'CTRS'
-  XEQ 'EVEN'
-  XEQ 'MIXED'
-  XEQ 'LLOC'
-  XEQ 'ERTN'
-RTN
-END
-
-  REM 'STRUCT note examples: IF, WHILE and FOR'
-
-LBL 'CLMP'
-# IF without ELSE. A negative X comes out as zero, anything else passes through.
-  x<? 0.
-  IF 01
-  CLX
-  ENDIF 01
-RTN
-END
-
-LBL 'SGN1'
-# IF with ELSE. R01 gets -1 when X is negative, else 1.
-  x<? 0.
-  IF 01
-  -1 STO 01
-  ELSE 01
-  1 STO 01
-  ENDIF 01
-RTN
-END
-
-LBL 'SPLIT'
-# Nested IF. X against 0 and 100: R01 gets 1 below, 3 above, 2 between. R02 holds the hundred.
-  100 STO 02  DROPX
-  x<? 0.
-  IF 01
-  1 STO 01
-  ELSE 01
-  x>? 02
-  IF 02
-  3 STO 01
-  ELSE 02
-  2 STO 01
-  ENDIF 02
-  ENDIF 01
-RTN
-END
-
-LBL 'HALF'
-# An ordinary WHILE. Halve X until it no longer exceeds 1. X = 12 gives R01 = 4 and X = 0.75.
-  0 STO 01  1 STO 00  DROPX DROPX
-  WHILE 01
-  x>? 00
-  DO 01
-  2 /  INCR 01
-  ENDWHILE 01
-RTN
-END
-
-LBL 'W0'
-# A test false on entry. The body never runs, so R01 stays 0.
-  0 STO 01  1 STO 00
-  0
-  WHILE 01
-  x>? 00
-  DO 01
-  99 STO 01
-  ENDWHILE 01
-RTN
-END
-
-LBL 'WW'
-# Nested WHILE. Three outer passes, two inner passes each, so R03 finishes at 6.
-  3 STO 00  0 STO 02  0 STO 03
-  WHILE 01
-  RCL 00  x>? 02
-  DO 01
-  DROPX  2 STO 01
-  WHILE 02
-  RCL 01  x>? 02
-  DO 02
-  DROPX  INCR 03  DECR 01
-  ENDWHILE 02
-  DROPX  DECR 00
-  ENDWHILE 01
-RTN
-END
-
-@ The FOR examples. Each NEXT carries the counter its FOR carries.
-
-LBL 'SUM1'
-# The sum of 1 to 100. R01 reads 5050 and the counter ends at 100.
-  0 STO 01
-  1 100 1
-  FOR 00
-  RCL 00 STO+ 01 DROPX
-  NEXT 00
-RTN
-END
-
-LBL 'FRAC'
-# Zero to one in steps of 0.1, counting in the variable aas. Eleven passes, aas ends at 1.
-  0 STO 01
-  0 1 0.1
-  FOR 'aas'
-  INCR 01
-  NEXT 'aas'
-RTN
-END
-
-LBL 'FRC3'
-# A step that misses the end value. Four passes, R01 reads 4 and the counter ends at 0.9.
-  0 STO 01
-  0 1 0.3
-  FOR 00
-  INCR 01
-  NEXT 00
-RTN
-END
-
-LBL 'RND1'
-# Nine steps of 2/9 to 9 x 2/9. Ten passes, the count expected.
-  0 STO 01
-  0
-  2 9 / 9 ×
-  2 9 /
-  FOR 00
-  INCR 01
-  NEXT 00
-RTN
-END
-
-LBL 'RND2'
-# The same with 5/9. Nine passes, one fewer, the counter ending short of the end value.
-  0 STO 01
-  0
-  5 9 / 9 ×
-  5 9 /
-  FOR 00
-  INCR 01
-  NEXT 00
-RTN
-END
-
-LBL 'RND3'
-# Zero to two in steps of 2/3. Four passes, one more, and ab lands exactly on 2.
-  0 STO 01
-  0 2 2 3 /
-  FOR 'ab'
-  INCR 01
-  NEXT 'ab'
-RTN
-END
-
-LBL 'REV'
-# A negative step counts down. Ten down to zero, eleven passes.
-  0 STO 01
-  10
-  0
-  -1
-  FOR 02
-  INCR 01
-  NEXT 02
-RTN
-END
-
-LBL 'RVFR'
-# Down in fractions, counting in the variable named A. Five passes.
-  0 STO 01
-  1
-  0
-  -0.25
-  FOR 'A'
-  INCR 01
-  NEXT 'A'
-RTN
-END
-
-LBL 'F0'
-# The start is already past the end. The body still runs once, so R01 reads 99 and R02 keeps the start 5.
-  0 STO 01
-  5 1 1
-  FOR 02
-  99 STO 01
-  NEXT 02
-RTN
-END
-
-LBL 'TBL'
-# Nested FOR. The 12 x 8 times table, one product a line, ninety six lines.
-  LocR 01
-  1 12 1
-  FOR 'AAA'
-  1 8 1
-  FOR .00
-  RCL 'AAA' RCL .00 × ⎙x DROPX
-  NEXT .00
-  NEXT 'AAA'
-RTN
-END
-
-LBL 'CTRS'
-# One structure three ways. R05 holds 10 so the second counts in R10, and var holds 20 so the third counts in R20.
-  LocR 01
-  1 3 1
-  FOR .00
-  NEXT .00
-  10 STO 05
-  1 ENTER 3 ENTER 1
-  FOR →05
-  NEXT →05
-  20 STO 'var'
-  1 ENTER 3 ENTER 1
-  FOR →'var'
-  NEXT →'var'
-RTN
-END
-
-LBL 'EVEN'
-# IF inside FOR. The even numbers in 1 to 10, so R01 reads 5.
-  0 STO 01
-  1 10 1
-  FOR 00
-  RCL 00
-  EVEN?
-  IF 01
-  INCR 01
-  ENDIF 01
-  DROPX
-  NEXT 00
-RTN
-END
-
-LBL 'MIXED'
-# WHILE inside FOR. Halve each n from 2 to 5 until it no longer exceeds 1. R01 reads 8.
-  0 STO 01  1 STO 02
-  2 5 1
-  FOR 03
-  RCL 03
-  WHILE 01
-  x>? 02
-  DO 01
-  2 /  INCR 01
-  ENDWHILE 01
-  DROPX
-  NEXT 03
-RTN
-END
-
-LBL 'LLOC'
-# A local label inside the body. The odd numbers in 1 to 5, so R01 reads 3.
-  0 STO 01
-  1 5 1
-  FOR 00
-  RCL 00
-  EVEN?
-  GTO 01
-  INCR 01
-  LBL 01
-  DROPX
-  NEXT 00
-RTN
-END
-
-LBL 'ERTN'
-# Leaving the loop early with RTN. R01 reads 105 and the counter ends at 14.
-  0 STO 01  100 STO 02
-  1 1000 1
-  FOR 00
-  RCL 00 STO+ 01 DROPX
-  RCL 01
-  x>? 02
-  IF 01
+LBL ‘ALLPGM’
+  # Runs every example below, in order
+  5
+  CHS
+  XEQ ‘CLMP’
+  DROP𝑥
+  5
+  CHS
+  XEQ ‘SGN1’
+  DROP𝑥
+  150
+  XEQ ‘SPLIT’
+  DROP𝑥
+  12
+  XEQ ‘HALF’
+  DROP𝑥
+  XEQ ‘W0’
+  XEQ ‘WW’
+  XEQ ‘SUM1’
+  XEQ ‘FRAC’
+  XEQ ‘FRC3’
+  XEQ ‘RND1’
+  XEQ ‘RND2’
+  XEQ ‘RND3’
+  XEQ ‘REV’
+  XEQ ‘RVFR’
+  XEQ ‘F0’
+  XEQ ‘TBL’
+  XEQ ‘CTRS’
+  XEQ ‘EVEN’
+  XEQ ‘MIXED’
+  XEQ ‘LLOC’
+  XEQ ‘ERTN’
   RTN
+  END
+
+  # STRUCT note examples: IF, WHILE and FOR
+  LBL ‘CLMP’
+    # IF without ELSE. A negative X comes out as zero, anything else passes through.
+    𝑥<? 0.
+      IF 01
+    CL𝑥
+    ENDIF 01
+    RTN
+  END
+
+  LBL ‘SGN1’
+    # IF with ELSE. R01 gets -1 when X is negative, else 1.
+    𝑥<? 0.
+      IF 01
+    -1
+    STO R01
+    ELSE 01
+    1
+    STO R01
+    ENDIF 01
+    RTN
+  END
+
+  LBL ‘SPLIT’
+    # Nested IF. X against 0 and 100: R01 gets 1 below, 3 above, 2 between. R02 holds the hundred.
+    100
+    STO R02
+    DROP𝑥
+    𝑥<? 0.
+      IF 01
+    1
+    STO R01
+    ELSE 01
+    𝑥>? R02
+      IF 02
+    3
+    STO R01
+    ELSE 02
+    2
+    STO R01
+    ENDIF 02
+    ENDIF 01
+    RTN
+  END
+
+  LBL ‘HALF’
+    # An ordinary WHILE. Halve X until it no longer exceeds 1. X = 12 gives R01 = 4 and X = 0.75.
+    0
+    STO R01
+    1
+    STO R00
+    DROP𝑥
+    DROP𝑥
+    DO 01
+    𝑥>? R00
+      WHILE 01
+    2
+    ÷
+    INCR R01
+    ENDDO 01
+    RTN
+  END
+
+  LBL ‘W0’
+    # A test false on entry. The body never runs, so R01 stays 0.
+    0
+    STO R01
+    1
+    STO R00
+    0
+    DO 01
+    𝑥>? R00
+      WHILE 01
+    99
+    STO R01
+    ENDDO 01
+    RTN
+  END
+
+  LBL ‘WW’
+    # Nested WHILE. Three outer passes, two inner passes each, so R03 finishes at 6.
+    3
+    STO R00
+    0
+    STO R02
+    0
+    STO R03
+    DO 01
+    RCL R00
+    𝑥>? R02
+      WHILE 01
+    DROP𝑥
+    2
+    STO R01
+    DO 02
+    RCL R01
+    𝑥>? R02
+      WHILE 02
+    DROP𝑥
+    INCR R03
+    DECR R01
+    ENDDO 02
+    DROP𝑥
+    DECR R00
+    ENDDO 01
+    RTN
+  END
+
+  LBL ‘SUM1’
+    # The sum of 1 to 100. R01 reads 5050 and the counter ends at 100.
+    0
+    STO R01
+    1
+    100
+    1
+    FOR R00
+    RCL R00
+    STO+ R01
+    DROP𝑥
+    NEXT R00
+    RTN
+  END
+
+  LBL ‘FRAC’
+    # Zero to one in steps of 0.1, counting in the variable aas. Eleven passes, aas ends at 1.
+    0
+    STO R01
+    0
+    1
+    0.1
+    FOR ‘aas’
+    INCR R01
+    NEXT ‘aas’
+    RTN
+  END
+
+  LBL ‘FRC3’
+    # A step that misses the end value. Four passes, R01 reads 4 and the counter ends at 0.9.
+    0
+    STO R01
+    0
+    1
+    0.3
+    FOR R00
+    INCR R01
+    NEXT R00
+    RTN
+  END
+
+  LBL ‘RND1’
+    # Nine steps of 2/9 to 9 x 2/9. Ten passes, the count expected.
+    0
+    STO R01
+    0
+    2
+    9
+    ÷
+    9
+    ×
+    2
+    9
+    ÷
+    FOR R00
+    INCR R01
+    NEXT R00
+    RTN
+  END
+
+  LBL ‘RND2’
+    # The same with 5/9. Nine passes, one fewer, the counter ending short of the end value.
+    0
+    STO R01
+    0
+    5
+    9
+    ÷
+    9
+    ×
+    5
+    9
+    ÷
+    FOR R00
+    INCR R01
+    NEXT R00
+    RTN
+  END
+
+  LBL ‘RND3’
+    # Zero to two in steps of 2/3. Four passes, one more, and ab lands exactly on 2.
+    0
+    STO R01
+    0
+    2
+    2
+    3
+    ÷
+    FOR ‘ab’
+    INCR R01
+    NEXT ‘ab’
+    RTN
+  END
+
+  LBL ‘REV’
+    # A negative step counts down. Ten down to zero, eleven passes.
+    0
+    STO R01
+    10
+    0
+    -1
+    FOR R02
+    INCR R01
+    NEXT R02
+    RTN
+  END
+
+  LBL ‘RVFR’
+    # Down in fractions, counting in the variable named A. Five passes.
+    0
+    STO R01
+    1
+    0
+    -0.25
+    FOR ‘A’
+    INCR R01
+    NEXT ‘A’
+    RTN
+  END
+
+  LBL ‘F0’
+    # The start is already past the end. The body still runs once, so R01 reads 99 and R02 keeps the start 5.
+    0
+    STO R01
+    5
+    1
+    1
+    FOR R02
+    99
+    STO R01
+    NEXT R02
+    RTN
+  END
+
+  LBL ‘TBL’
+    # Nested FOR. The 12 x 8 times table, one product a line, ninety six lines.
+    LocR 01
+    1
+    12
+    1
+    FOR ‘AAA’
+    1
+    8
+    1
+    FOR R.00
+    RCL ‘AAA’
+    RCL R.00
+    ×
+    🖨x
+    DROP𝑥
+    NEXT R.00
+    NEXT ‘AAA’
+    RTN
+  END
+
+  LBL ‘CTRS’
+    # One structure three ways. R05 holds 10 so the second counts in R10, and var holds 20 so the third counts in R20.
+    LocR 01
+    1
+    3
+    1
+    FOR R.00
+    NEXT R.00
+    10
+    STO R05
+    1
+    ENTER
+    3
+    ENTER
+    1
+    FOR →R05
+    NEXT →R05
+    20
+    STO ‘var’
+    1
+    ENTER
+    3
+    ENTER
+    1
+    FOR →‘var’
+    NEXT →‘var’
+    RTN
+  END
+
+  LBL ‘EVEN’
+    # IF inside FOR. The even numbers in 1 to 10, so R01 reads 5.
+    0
+    STO R01
+    1
+    10
+    1
+    FOR R00
+    RCL R00
+    EVEN?
+      IF 01
+    INCR R01
+    ENDIF 01
+    DROP𝑥
+    NEXT R00
+    RTN
+  END
+
+  LBL ‘MIXED’
+    # WHILE inside FOR. Halve each n from 2 to 5 until it no longer exceeds 1. R01 reads 8.
+    0
+    STO R01
+    1
+    STO R02
+    2
+    5
+    1
+    FOR R03
+    RCL R03
+    DO 01
+    𝑥>? R02
+      WHILE 01
+    2
+    ÷
+    INCR R01
+    ENDDO 01
+    DROP𝑥
+    NEXT R03
+    RTN
+  END
+
+  LBL ‘LLOC’
+    # A local label inside the body. The odd numbers in 1 to 5, so R01 reads 3.
+    0
+    STO R01
+    1
+    5
+    1
+    FOR R00
+    RCL R00
+    EVEN?
+      GTO 01
+    INCR R01
+
+    LBL 01
+      DROP𝑥
+      NEXT R00
+      RTN
+  END
+
+  LBL ‘ERTN’
+    # Leaving the loop early with RTN. R01 reads 105 and the counter ends at 14.
+    0
+    STO R01
+    100
+    STO R02
+    1
+    1000
+    1
+    FOR R00
+    RCL R00
+    STO+ R01
+    DROP𝑥
+    RCL R01
+    𝑥>? R02
+      IF 01
+    RTN
   ENDIF 01
-  DROPX
-  NEXT 00
-RTN
-END
+  DROP𝑥
+  NEXT R00
+  RTN
+  END

@@ -221,10 +221,10 @@
     {"ISZ",    0,  0, +2},
     {"ISG",    0,  0, +2},
     //[STRUCT]
-    {"IF",     0, -2,  0},
+    {"IF",     0,  0,  0}, // the IF trio stands at the column of the step above it, and its branch steps two columns in; see structIndent in fnPExport below
     {"ELSE",   0, -2,  0},
-    {"ENDIF",  0, -2,  0},
-    {"ENDWHILE", 0, -2,  0}, // before END below, which it would otherwise match
+    {"ENDIF",  0,  0,  0},
+    {"ENDDO",  0, -2,  0}, // before END below, which it would otherwise match
     {"WHILE",  0, -2,  0},
     {"DOT",    0,  0,  0}, // the dot product, listed here only so the DO row below does not claim it: the compare takes a prefix
     {"DO",     0, -2,  0},
@@ -312,6 +312,7 @@ void fnPExport(void) {
     int8_t  indent;
     bool_t  newLine;
     int8_t  addnextLineIndent = 0;
+    int8_t  structIndent = 0;
     int16_t lastCommandFound = 0;
 
 
@@ -325,8 +326,11 @@ void fnPExport(void) {
 
       indent = 2;
       newLine = false;
+      if(checkOpCodeOfStep(step, ITM_ENDIF) && structIndent > 0) {
+        structIndent -= 2;       // the branch ends here, so the ENDIF prints on the column its IF printed on
+      }
       if(addnextLineIndent != 0 && structDisplayOutdent(step)) {
-        addnextLineIndent = 0;   // the STRUCT tokens keep the label column even directly after a test; asked by opcode, since a name compare here is a prefix match
+        addnextLineIndent = 0;   // the STRUCT tokens take their own column even directly after a test; asked by opcode, since a name compare here is a prefix match
       }
       if(addnextLineIndent == 0) {
         lastCommandFound = findIndents(&newLine, &indent, &addnextLineIndent); //uses tmpString as inpur
@@ -338,6 +342,10 @@ void fnPExport(void) {
           indent += addnextLineIndent;
         }
         addnextLineIndent = 0;
+      }
+      indent += structIndent;
+      if(checkOpCodeOfStep(step, ITM_IF)) {
+        structIndent += 2;       // the branch steps below stand two columns in
       }
 
 

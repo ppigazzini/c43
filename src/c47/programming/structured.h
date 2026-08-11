@@ -13,7 +13,7 @@
 ══════════════════════════════════════════════════════════════════════════════════
 
   IF ₀₁  ELSE ₀₁  ENDIF ₀₁        ┌──────┬──────┬──────┐
-  WHILE ₀₂  DO ₀₂  ENDWHILE ₀₂    │ 139  │ 104  │  01  │   3 bytes each
+  DO ₀₂  WHILE ₀₂  ENDDO ₀₂       │ 139  │ 104  │  01  │   3 bytes each
                                   └──────┴──────┴──────┘
                                     op code       partner
                                     (2 bytes)     number  ← the number lives HERE,
@@ -50,8 +50,8 @@
               DM42 (32-bit) 16 bytes
               sim  (64-bit) 24 bytes, measured 20 entries = 480 bytes
 
-     gets an entry:  ELSE  ENDIF  WHILE  ENDWHILE  FOR  NEXT  FORₓ  NEXTₓ
-     gets nothing :  IF  DO  VALID
+     gets an entry:  ELSE  ENDIF  DO  ENDDO  FOR  NEXT  FORₓ  NEXTₓ
+     gets nothing :  IF  WHILE  VALID
      option off: no structure entries at all
 
 ══════════════════════════════════════════════════════════════════════════════════
@@ -63,7 +63,7 @@
      structOpenedBy      [63] × uint16    126
      structOpenStepNumber[63] × uint16    126
      structOpenNumber    [63] × uint16    126
-     structOpenSawDo     [63] × bool       63
+     structOpenSawWhile  [63] × bool       63
      structOpenCrossed   [63] × bool       63
      structOpenForStep   [63] × pointer   252
                                          ─────
@@ -129,16 +129,16 @@
   void     fnIf                      (uint16_t structureNumber);
   void     fnElse                    (uint16_t structureNumber);
   void     fnEndif                   (uint16_t structureNumber);
-  void     fnWhile                   (uint16_t structureNumber);
   void     fnDo                      (uint16_t structureNumber);
-  void     fnEndwhile                (uint16_t structureNumber);
+  void     fnWhile                   (uint16_t structureNumber);
+  void     fnEnddo                   (uint16_t structureNumber);
   void     fnFor                     (uint16_t regist);
   void     fnNext                    (uint16_t regist);
   void     fnValid                   (uint16_t unusedButMandatoryParameter);
   uint16_t structFusedOp             (uint8_t *step);
   bool_t   structNoLegacySkip        (uint8_t *step);
   bool_t   structOpHasNumber         (uint16_t op);
-  bool_t   structStepIsIfOrDo        (uint8_t *step);
+  bool_t   structStepIsIfOrWhile     (uint8_t *step);
   bool_t   structStepIsJumpTarget    (uint8_t *step);
   bool_t   structDisplayOutdent      (uint8_t *step);
   bool_t   structProgramHasUnnumbered(void);

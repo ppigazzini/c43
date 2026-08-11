@@ -2,7 +2,7 @@
 // SPDX-FileCopyrightText: Copyright The WP43 and C47 Authors
 
 /********************************************//**
- * \file structured.c IF, ELSE, ENDIF, WHILE, DO, ENDWHILE, FOR, NEXT and VALID of the STRUCT programming set
+ * \file structured.c IF, ELSE, ENDIF, DO, WHILE, ENDDO, FOR, NEXT and VALID of the STRUCT programming set
  ***********************************************/
 
 #include "c47.h"
@@ -34,14 +34,14 @@ static uint16_t structOpOfStep(uint8_t *step) {
 
 // True for the STRUCT commands that carry a partner number. Their number reads as subscript digits joined to the name.
 bool_t structOpHasNumber(uint16_t op) {
-  return op == ITM_IF || op == ITM_ELSE || op == ITM_ENDIF || op == ITM_WHILE || op == ITM_DO || op == ITM_ENDWHILE;
+  return op == ITM_IF || op == ITM_ELSE || op == ITM_ENDIF || op == ITM_DO || op == ITM_WHILE || op == ITM_ENDDO;
 }
 
-// True when the step is IF or DO. BST asks: stepping back over a test and the step it feeds treats the pair as the one action stepping forward treats it as.
-bool_t structStepIsIfOrDo(uint8_t *step) {
+// True when the step is IF or WHILE. BST asks: stepping back over a test and the step it feeds treats the pair as the one action stepping forward treats it as.
+bool_t structStepIsIfOrWhile(uint8_t *step) {
   uint16_t op = structOpOfStep(step);
 
-  return op == ITM_IF || op == ITM_DO;
+  return op == ITM_IF || op == ITM_WHILE;
 }
 
 // True for the STRUCT structure tokens, which display at the LBL column in PEM and in XPORTP whatever the option state.
@@ -51,12 +51,12 @@ bool_t structDisplayOutdent(uint8_t *step) {
   return structOpHasNumber(op) || op == ITM_FOR || op == ITM_NEXT;
 }
 
-// True for the STRUCT steps a jump lands on: both branch ends of IF, both ends of WHILE since ENDWHILE goes back to its WHILE, and FOR and NEXT in either form. The label
+// True for the STRUCT steps a jump lands on: both branch ends of IF, both ends of the loop since ENDDO goes back to its DO, and FOR and NEXT in either form. The label
 // scan records each one, so a STRUCT jump is the lookup a GTO to a local label makes.
 bool_t structStepIsJumpTarget(uint8_t *step) {
   uint16_t op = structOpOfStep(step);
 
-  return op == ITM_ELSE || op == ITM_ENDIF || op == ITM_WHILE || op == ITM_ENDWHILE || op == ITM_FOR || op == ITM_NEXT
+  return op == ITM_ELSE || op == ITM_ENDIF || op == ITM_DO || op == ITM_ENDDO || op == ITM_FOR || op == ITM_NEXT
       || op == ITM_FORx || op == ITM_NEXTx;
 }
 
@@ -72,28 +72,28 @@ uint16_t structPlainOp(uint16_t op) {
   return op;
 }
 
-// The op code of the step after 'step' when that step is a complete IF or DO, 0 otherwise. The run loop then runs the test and that step as one action instead of taking
+// The op code of the step after 'step' when that step is a complete IF or WHILE, 0 otherwise. The run loop then runs the test and that step as one action instead of taking
 // the legacy skip. Compiled in every build: without the option a false test would skip the IF and run the branch it did not select. All three bytes must be present,
 // since the caller reads the number as the third one and a program damaged there would read past the end.
 uint16_t structFusedOp(uint8_t *step) {
   uint8_t *next = findNextStep(step);
   uint16_t op = structOpOfStep(next);
 
-  if((op == ITM_IF || op == ITM_DO) && programBytesAvailable(next, 3)) {
+  if((op == ITM_IF || op == ITM_WHILE) && programBytesAvailable(next, 3)) {
     return op;
   }
   return 0;
 }
 
 // True when the step after 'step' must run whatever the test answered. The legacy rule skips the step after a false test, and skipping a structure token breaks the
-// structure silently: a skipped ENDWHILE ends the loop after one pass, a skipped ELSE runs the branch it should have skipped.
+// structure silently: a skipped ENDDO ends the loop after one pass, a skipped ELSE runs the branch it should have skipped.
 bool_t structNoLegacySkip(uint8_t *step) {
   return structFusedOp(step) != 0 || structStepIsJumpTarget(findNextStep(step));
 }
 
 #if !defined(OPTION_STRUCTURED_PGM)
 
-// The items exist in every build so programs stay portable. Without the option the commands only report that they cannot run on this hardware. IF and DO arrive with the
+// The items exist in every build so programs stay portable. Without the option the commands only report that they cannot run on this hardware. IF and WHILE arrive with the
 // test answer still pending, and that display would cover the message, so it is cleared first.
 static void structNotHere(void) {
   temporaryInformation = TI_NO_INFO;
@@ -112,15 +112,15 @@ void fnEndif(uint16_t unusedButMandatoryParameter) {
   structNotHere();
 }
 
-void fnWhile(uint16_t unusedButMandatoryParameter) {
-  structNotHere();
-}
-
 void fnDo(uint16_t unusedButMandatoryParameter) {
   structNotHere();
 }
 
-void fnEndwhile(uint16_t unusedButMandatoryParameter) {
+void fnWhile(uint16_t unusedButMandatoryParameter) {
+  structNotHere();
+}
+
+void fnEnddo(uint16_t unusedButMandatoryParameter) {
   structNotHere();
 }
 
@@ -175,10 +175,10 @@ static bool_t structStepIs(uint8_t *step, uint16_t op) {
   return structOpOfStep(step) == op;
 }
 
-// The structures VALID has open at the step it is reading: what opened each one, whether its DO has been seen, the step number it opened at, the partner number it was
+// The structures VALID has open at the step it is reading: what opened each one, whether its WHILE has been seen, the step number it opened at, the partner number it was
 // given, whether a routine boundary crossed it, and, for a FOR, the step itself. An unclosed structure reports the step number.
 static uint16_t structOpenedBy[STRUCT_MAX_NESTING];
-static bool_t   structOpenSawDo[STRUCT_MAX_NESTING];
+static bool_t   structOpenSawWhile[STRUCT_MAX_NESTING];
 static uint16_t structOpenStepNumber[STRUCT_MAX_NESTING];
 static uint16_t structOpenNumber[STRUCT_MAX_NESTING];
 static bool_t   structOpenCrossed[STRUCT_MAX_NESTING];
@@ -276,7 +276,7 @@ void fnIf(uint16_t structureNumber) {
     return;
   }
   if(temporaryInformation != TI_TRUE && temporaryInformation != TI_FALSE) {
-    displayCalcErrorMessage(ERROR_IF_DO_CONDITION_MISSING, ERR_REGISTER_LINE, REGISTER_X);
+    displayCalcErrorMessage(ERROR_IF_WHILE_CONDITION_MISSING, ERR_REGISTER_LINE, REGISTER_X);
     return;
   }
   if(temporaryInformation == TI_TRUE) {
@@ -316,8 +316,8 @@ void fnEndif(uint16_t structureNumber) {
   fnSkip(0);
 }
 
-// Nothing to do. The test follows it, and the ENDWHILE comes back to the step after this one.
-void fnWhile(uint16_t structureNumber) {
+// Nothing to do. The test follows it, and the ENDDO comes back to the step after this one.
+void fnDo(uint16_t structureNumber) {
   if(programRunStop != PGM_RUNNING) {
     return;
   }
@@ -327,8 +327,8 @@ void fnWhile(uint16_t structureNumber) {
   fnSkip(0);
 }
 
-// The test answer decides the loop: true runs the body, false leaves the structure by jumping past its own ENDWHILE.
-void fnDo(uint16_t structureNumber) {
+// The test answer decides the loop: true runs the body, false leaves the structure by jumping past its own ENDDO.
+void fnWhile(uint16_t structureNumber) {
   if(programRunStop != PGM_RUNNING) {
     return;
   }
@@ -336,7 +336,7 @@ void fnDo(uint16_t structureNumber) {
     return;
   }
   if(temporaryInformation != TI_TRUE && temporaryInformation != TI_FALSE) {
-    displayCalcErrorMessage(ERROR_IF_DO_CONDITION_MISSING, ERR_REGISTER_LINE, REGISTER_X);
+    displayCalcErrorMessage(ERROR_IF_WHILE_CONDITION_MISSING, ERR_REGISTER_LINE, REGISTER_X);
     return;
   }
   if(temporaryInformation == TI_TRUE) {
@@ -345,27 +345,27 @@ void fnDo(uint16_t structureNumber) {
     return;
   }
   temporaryInformation = TI_NO_INFO;
-  if(!structJumpToPartner(structureNumber, ITM_ENDWHILE, 0, true)) {
+  if(!structJumpToPartner(structureNumber, ITM_ENDDO, 0, true)) {
     displayCalcErrorMessage(ERROR_STRUCTURE_INVALID, ERR_REGISTER_LINE, REGISTER_X); // Redundant message, cannot happen with validated program
   }
 }
 
-// Goes back to its own WHILE, landing on the step after it, which is the test. An ENDWHILE that no WHILE opened has nowhere to go and says so.
-void fnEndwhile(uint16_t structureNumber) {
+// Goes back to its own DO, landing on the step after it, which is the test. An ENDDO that no DO opened has nowhere to go and says so.
+void fnEnddo(uint16_t structureNumber) {
   if(programRunStop != PGM_RUNNING) {
     return;
   }
   if(structNumberMissing(structureNumber)) {
     return;
   }
-  // The nearest WHILE above is the loop this closes, unless an ENDWHILE of the same number lies between the two: that one closed it, so nothing is open here and the jump
+  // The nearest DO above is the loop this closes, unless an ENDDO of the same number lies between the two: that one closed it, so nothing is open here and the jump
   // would re-enter a finished loop.
-  const uint16_t whileLabel    = structFindPartner(structureNumber, ITM_WHILE, 0, false);
-  const uint16_t endwhileLabel = structFindPartner(structureNumber, ITM_ENDWHILE, 0, false);
+  const uint16_t doLabel    = structFindPartner(structureNumber, ITM_DO, 0, false);
+  const uint16_t enddoLabel = structFindPartner(structureNumber, ITM_ENDDO, 0, false);
 
-  if(whileLabel < numberOfLabels + numberOfStructureLabels
-  && (endwhileLabel >= numberOfLabels + numberOfStructureLabels || labelList[endwhileLabel].step > labelList[whileLabel].step)) {
-    structJumpToLabel(whileLabel);
+  if(doLabel < numberOfLabels + numberOfStructureLabels
+  && (enddoLabel >= numberOfLabels + numberOfStructureLabels || labelList[enddoLabel].step > labelList[doLabel].step)) {
+    structJumpToLabel(doLabel);
     return;
   }
   displayCalcErrorMessage(ERROR_STRUCTURE_INVALID, ERR_REGISTER_LINE, REGISTER_X); // Redundant message, cannot happen with validated program
@@ -883,7 +883,7 @@ static void structGoToLocalStep(uint16_t localStepNumber) {
   pemCursorIsZerothStep = false;
 }
 
-// The commands that leave a test answer for the step after them, which is what an IF or a DO reads. They are every item a program can hold whose function leaves
+// The commands that leave a test answer for the step after them, which is what an IF or a WHILE reads. They are every item a program can hold whose function leaves
 // temporaryInformation at TI_TRUE or TI_FALSE. A new test command has to be added here as well.
 TO_QSPI const int16_t structTest[] = {
   ITM_ISE,        ITM_ISG,        ITM_ISZ,        ITM_DSE,        ITM_DSL,        ITM_DSZ,
@@ -922,13 +922,13 @@ static void structReportFault(uint16_t localStepNumber, uint16_t error) {
 }
 
 // One walk of the open program, from its first step to its END. It checks the structures and, on the second call, numbers them: every structure gets its own number, in
-// the order the openers appear, IF and WHILE in two series of their own. A fault stops the walk with the editor on the offending step, and nothing is numbered, because
+// the order the openers appear, IF and DO in two series of their own. A fault stops the walk with the editor on the offending step, and nothing is numbered, because
 // the checking call always runs first.
 static bool_t structWalkProgram(bool_t numbering) {
   uint8_t *step = beginOfCurrentProgram;
   uint16_t localStepNumber = 1, depth = 0, previousOp = 0, previousStepOp = 0;
-  uint16_t ifNext = 0, whileNext = 0;
-  bool_t ifPending = true, whilePending = true; // a series that has issued no number since the last boundary has nothing to separate
+  uint16_t ifNext = 0, doNext = 0;
+  bool_t ifPending = true, doPending = true; // a series that has issued no number since the last boundary has nothing to separate
   bool_t forSeen = false;                       // a FOR has taken local registers of its own in this routine, so no LocR may set the count after it
   uint8_t *firstForStep = NULL;                 // that first FOR, which is what a LocR after it would rob
 
@@ -954,18 +954,18 @@ static bool_t structWalkProgram(bool_t numbering) {
           }
           ifPending = true;
         }
-        if(!whilePending) {
-          if(whileNext < STRUCT_MAX_NUMBER) {
-            whileNext++;
+        if(!doPending) {
+          if(doNext < STRUCT_MAX_NUMBER) {
+            doNext++;
           }
-          whilePending = true;
+          doPending = true;
         }
       }
     }
 
-    // The step before an IF or a DO has to leave a test answer. Nothing stands between the two, so this reads the step itself and not the last step that was not a REM.
-    if((op == ITM_IF || op == ITM_DO) && !structOpIsTest(previousStepOp)) {
-      structReportFault(localStepNumber, ERROR_IF_DO_CONDITION_MISSING);
+    // The step before an IF or a WHILE has to leave a test answer. Nothing stands between the two, so this reads the step itself and not the last step that was not a REM.
+    if((op == ITM_IF || op == ITM_WHILE) && !structOpIsTest(previousStepOp)) {
+      structReportFault(localStepNumber, ERROR_IF_WHILE_CONDITION_MISSING);
       return false;
     }
 
@@ -983,7 +983,7 @@ static bool_t structWalkProgram(bool_t numbering) {
       return false;
     }
 
-    // FOR and NEXT go on the same stack as IF and WHILE, so a structure crossing another is caught wherever the crossing happens. They take no number: the counter pairs
+    // FOR and NEXT go on the same stack as IF and DO, so a structure crossing another is caught wherever the crossing happens. They take no number: the counter pairs
     // them, and the counter written on the NEXT has to be the one written on the FOR it closes.
     if(op == ITM_FOR) {
       if(depth >= STRUCT_MAX_NESTING) {
@@ -991,7 +991,7 @@ static bool_t structWalkProgram(bool_t numbering) {
         return false;
       }
       structOpenedBy[depth] = op;
-      structOpenSawDo[depth] = false;
+      structOpenSawWhile[depth] = false;
       structOpenStepNumber[depth] = localStepNumber;
       structOpenCrossed[depth] = false;
       structOpenForStep[depth] = step;
@@ -1010,30 +1010,30 @@ static bool_t structWalkProgram(bool_t numbering) {
       }
       depth--;
     }
-    else if(op == ITM_IF || op == ITM_WHILE) {
+    else if(op == ITM_IF || op == ITM_DO) {
       if(depth >= STRUCT_MAX_NESTING) {
         structReportFault(localStepNumber, ERROR_NESTING_TOO_DEEP);
         return false;
       }
-      if((op == ITM_IF ? ifNext : whileNext) >= STRUCT_MAX_NUMBER) {
+      if((op == ITM_IF ? ifNext : doNext) >= STRUCT_MAX_NUMBER) {
         structReportFault(localStepNumber, ERROR_NESTING_TOO_DEEP);
         return false;
       }
       structOpenedBy[depth] = op;
-      structOpenSawDo[depth] = false;
+      structOpenSawWhile[depth] = false;
       structOpenStepNumber[depth] = localStepNumber;
       structOpenCrossed[depth] = false;
-      structOpenNumber[depth] = (op == ITM_IF) ? ++ifNext : ++whileNext; // every structure takes a number of its own, never one already used
+      structOpenNumber[depth] = (op == ITM_IF) ? ++ifNext : ++doNext; // every structure takes a number of its own, never one already used
       if(op == ITM_IF) {
         ifPending = false;
       }
       else {
-        whilePending = false;
+        doPending = false;
       }
       depth++;
     }
     else if(structOpHasNumber(op)) {
-      const uint16_t opener = (op == ITM_ELSE || op == ITM_ENDIF) ? ITM_IF : ITM_WHILE;
+      const uint16_t opener = (op == ITM_ELSE || op == ITM_ENDIF) ? ITM_IF : ITM_DO;
 
       if(depth == 0) {
         structReportFault(localStepNumber, ERROR_STRUCTURE_INVALID);
@@ -1043,10 +1043,10 @@ static bool_t structWalkProgram(bool_t numbering) {
         structReportFault(localStepNumber, ERROR_STRUCTURE_INVALID);
         return false;
       }
-      if(op == ITM_DO) {
-        structOpenSawDo[depth - 1] = true;
+      if(op == ITM_WHILE) {
+        structOpenSawWhile[depth - 1] = true;
       }
-      if(op == ITM_ENDWHILE && !structOpenSawDo[depth - 1]) { // a loop with no test never ends, so it is a fault and not a run to be started
+      if(op == ITM_ENDDO && !structOpenSawWhile[depth - 1]) { // a loop with no test never ends, so it is a fault and not a run to be started
         structReportFault(structOpenStepNumber[depth - 1], ERROR_STRUCTURE_INVALID);
         return false;
       }
@@ -1056,18 +1056,18 @@ static bool_t structWalkProgram(bool_t numbering) {
     if(structOpHasNumber(op) && depth > 0) {
       const uint16_t level = depth - 1;
 
-      if(structOpenCrossed[level] && op != ITM_IF && op != ITM_WHILE) {
-        if((structOpenedBy[level] == ITM_IF ? ifNext : whileNext) >= STRUCT_MAX_NUMBER) {
+      if(structOpenCrossed[level] && op != ITM_IF && op != ITM_DO) {
+        if((structOpenedBy[level] == ITM_IF ? ifNext : doNext) >= STRUCT_MAX_NUMBER) {
           structReportFault(localStepNumber, ERROR_NESTING_TOO_DEEP);
           return false;
         }
-        structOpenNumber[level] = (structOpenedBy[level] == ITM_IF) ? ++ifNext : ++whileNext;
+        structOpenNumber[level] = (structOpenedBy[level] == ITM_IF) ? ++ifNext : ++doNext;
         structOpenCrossed[level] = false;
         if(structOpenedBy[level] == ITM_IF) {
           ifPending = false;
         }
         else {
-          whilePending = false;
+          doPending = false;
         }
       }
       // The number is the step's third byte. A step damaged shorter than that is left alone: writing it would land on the step after, or on the END.
@@ -1075,7 +1075,7 @@ static bool_t structWalkProgram(bool_t numbering) {
         *(step + 2) = (uint8_t)structOpenNumber[level];
       }
     }
-    if(op == ITM_ENDIF || op == ITM_ENDWHILE) {
+    if(op == ITM_ENDIF || op == ITM_ENDDO) {
       depth--;
     }
     previousStepOp = op;

@@ -1001,9 +1001,9 @@ bool_t isFunctionOldParam16(uint16_t func) {
   void fnIf                        (uint16_t unusedButMandatoryParameter) {}
   void fnElse                      (uint16_t unusedButMandatoryParameter) {}
   void fnEndif                     (uint16_t unusedButMandatoryParameter) {}
-  void fnWhile                     (uint16_t unusedButMandatoryParameter) {}
-  void fnDo                        (uint16_t unusedButMandatoryParameter) {}
-  void fnEndwhile                  (uint16_t unusedButMandatoryParameter) {}
+  void fnDo                     (uint16_t unusedButMandatoryParameter) {}
+  void fnWhile                        (uint16_t unusedButMandatoryParameter) {}
+  void fnEnddo                  (uint16_t unusedButMandatoryParameter) {}
   void fnFor                       (uint16_t unusedButMandatoryParameter) {}
   void fnNext                      (uint16_t unusedButMandatoryParameter) {}
   void fnForNotChecked             (uint16_t unusedButMandatoryParameter) {}
@@ -4830,9 +4830,9 @@ TO_QSPI const item_t indexOfItems[] = {
 /* 2921 */  { fnElse,                          NOPARAM,                  "ELSE",                                           "ELSE",                                          (0 << TAM_MAX_BITS) |     0, CAT_FNCT | SLS_UNCHANGED | US_UNCHANGED | EIM_DISABLED | PTP_SKIP_BACK    | HG_ENABLED         },
 /* 2922 */  { fnEndif,                         NOPARAM,                  "ENDIF",                                          "ENDIF",                                         (0 << TAM_MAX_BITS) |     0, CAT_FNCT | SLS_UNCHANGED | US_UNCHANGED | EIM_DISABLED | PTP_SKIP_BACK    | HG_ENABLED         },
 /* 2923 */  { itemToBeCoded,                   NOPARAM,                  "STRUCT",                                         "STRUCT",                                        (0 << TAM_MAX_BITS) |     0, CAT_MENU | SLS_UNCHANGED | US_UNCHANGED | EIM_DISABLED | PTP_DISABLED     | HG_ENABLED         },
-/* 2924 */  { fnWhile,                         NOPARAM,                  "WHILE",                                          "WHILE",                                         (0 << TAM_MAX_BITS) |     0, CAT_FNCT | SLS_UNCHANGED | US_UNCHANGED | EIM_DISABLED | PTP_SKIP_BACK    | HG_ENABLED         },
-/* 2925 */  { fnDo,                            NOPARAM,                  "DO",                                             "DO",                                            (0 << TAM_MAX_BITS) |     0, CAT_FNCT | SLS_UNCHANGED | US_UNCHANGED | EIM_DISABLED | PTP_SKIP_BACK    | HG_ENABLED         },
-/* 2926 */  { fnEndwhile,                      NOPARAM,                  "ENDWHILE",                                       "ENDWHILE",                                      (0 << TAM_MAX_BITS) |     0, CAT_FNCT | SLS_UNCHANGED | US_UNCHANGED | EIM_DISABLED | PTP_SKIP_BACK    | HG_ENABLED         },
+/* 2924 */  { fnDo,                            NOPARAM,                  "DO",                                             "DO",                                            (0 << TAM_MAX_BITS) |     0, CAT_FNCT | SLS_UNCHANGED | US_UNCHANGED | EIM_DISABLED | PTP_SKIP_BACK    | HG_ENABLED         },
+/* 2925 */  { fnWhile,                         NOPARAM,                  "WHILE",                                          "WHILE",                                         (0 << TAM_MAX_BITS) |     0, CAT_FNCT | SLS_UNCHANGED | US_UNCHANGED | EIM_DISABLED | PTP_SKIP_BACK    | HG_ENABLED         },
+/* 2926 */  { fnEnddo,                         NOPARAM,                  "ENDDO",                                          "ENDDO",                                       (0 << TAM_MAX_BITS) |     0, CAT_FNCT | SLS_UNCHANGED | US_UNCHANGED | EIM_DISABLED | PTP_SKIP_BACK    | HG_ENABLED         },
 /* 2927 */  { fnFor,                           TM_STORCL,                "FOR",                                            "FOR",                                           (0 << TAM_MAX_BITS) |    99, CAT_FNCT | SLS_ENABLED   | US_ENABLED   | EIM_DISABLED | PTP_REGISTER     | HG_ENABLED         },
 /* 2928 */  { fnNext,                          TM_STORCL,                "NEXT",                                           "NEXT",                                          (0 << TAM_MAX_BITS) |    99, CAT_FNCT | SLS_UNCHANGED | US_ENABLED   | EIM_DISABLED | PTP_REGISTER     | HG_ENABLED         },
 /* 2929 */  { fnForNotChecked,                 TM_STORCL,                "FOR" STD_SUB_X,                                  "FOR" STD_SUB_X,                                 (0 << TAM_MAX_BITS) |    99, CAT_NONE | SLS_ENABLED   | US_ENABLED   | EIM_DISABLED | PTP_REGISTER     | HG_ENABLED         },

@@ -37,12 +37,12 @@
 \section{How a jump finds its target}
 \label{jumps}
 
-    Every \cmd{ELSE}, \cmd{ENDIF}, \cmd{WHILE}, \cmd{ENDWHILE}, \cmd{FOR} and \cmd{NEXT} enters the label list
+    Every \cmd{ELSE}, \cmd{ENDIF}, \cmd{DO}, \cmd{ENDDO}, \cmd{FOR} and \cmd{NEXT} enters the label list
     when the program is read, alongside \cmd{LBL 01} and the named labels, marked forms included. For \cmd{IF}
-    and \cmd{WHILE} that list is how a jump finds its target, the same lookup as a jump to a label, and nothing
+    and \cmd{DO} that list is how a jump finds its target, the same lookup as a jump to a label, and nothing
     is stored between runs.
 
-    An \cmd{IF} or a \cmd{WHILE} jumps by its partner number through the label list, and the list spans the whole
+    An \cmd{IF} or a \cmd{DO} jumps by its partner number through the label list, and the list spans the whole
     program. That is why a jump into another routine's structure is taken rather than refused: the number exists
     in the other routine too, and nothing checks the subroutine level.
 
@@ -128,7 +128,60 @@
     The partner number is one operand byte, which is what sets the range at 1 to 255 for each series.
 
     Nesting depth is one \cmd{STRUCT\_MAX\_NESTING} of 63 governing a single stack. The walk pushes \cmd{FOR} on
-    the same stack as \cmd{IF} and \cmd{WHILE}, so the 63 is shared across all three kinds and is not 63 of each.
+    the same stack as \cmd{IF} and \cmd{DO}, so the 63 is shared across all three kinds and is not 63 of each.
+
+% ===================================================================================================
+\section{The listing columns}
+\label{columns}
+
+    Two writers lay a program out: \cmd{XPORTP} in \cmd{fnPExport}, and the editor in \cmd{fnPem}. Both start
+    from a table of command names that gives each command a column, and gives a test a column for the step after
+    it. That table cannot indent on its own, having no memory of what is open, so a count of the open \cmd{IF}
+    structures runs beside it. The count rises by two at an \cmd{IF} and falls by two at an \cmd{ENDIF}, and the
+    fall happens before the \cmd{ENDIF} is written. That is what puts \cmd{ELSE} and \cmd{ENDIF} back on the
+    column their own \cmd{IF} stands on.
+
+    The three loop tokens, \cmd{FOR} and \cmd{NEXT} do not raise the count. They stay on the label column as
+    landmarks, which is why the shape of a program reads off that one column.
+
+    The editor has \cmd{OPTION\_PEM\_STRUCT\_INDENT}. With it off the editor lays a program out as it always did,
+    on three columns at 42, 62 and 82 pixels. With it on it adds ten pixels for every space the exported listing
+    would indent, so the two agree. \cmd{PEM\_MAX\_STRUCT\_INDENT}, four spaces, is where the editor stops
+    indenting. The count itself runs to any depth, so an \cmd{ENDIF} still unwinds correctly and only the drawn
+    column is held back: a third \cmd{IF} and anything deeper shares the second level's column. \cmd{XPORTP}
+    writes a file and is not held back at all.
+
+    The editor's window can open below an \cmd{IF}, so \cmd{fnPem} counts the steps from the top of the program
+    down to the first line shown before it lays anything out. Without that count a scrolled listing would start
+    every screen at the left.
+
+% ===================================================================================================
+\section{The partner number in an exported file}
+\label{subscript}
+
+    \cmd{XPORTP} writes RTF, where a subscript can go two ways: as the character, which the file carries as a
+    Unicode escape, or as the \cmd{sub} control word, which is styling. The partner number goes as the character,
+    U+2080 to U+2089. Styling is lost the moment the file is read as text rather than opened in a word processor,
+    and the partner number is the one thing in a listing that must survive that.
+
+    The change sits in \cmd{stringToRTF} and reaches subscript digits alone. Superscripts of every kind, and
+    subscript letters such as the \cmd{ₓ} of \cmd{FORₓ}, still go out as styling. Names outside this feature
+    carry a subscript digit too, \cmd{STOVEL₁} and the constants \cmd{ε₀} and \cmd{μ₀} among them, and they
+    export the same way now.
+
+% ===================================================================================================
+\section{The loop names against the op codes}
+\label{loopnames}
+
+    The three loop commands read \cmd{WHILE}, \cmd{DO} and \cmd{ENDWHILE} up to revision 0.19. The names moved
+    and the op codes did not: 2924 is still the loop top, 2925 still the step that reads the test, and 2926 still
+    the close. A program stored before the change loads and runs as it was, and no file needs converting.
+
+    The identifiers follow the displayed names rather than the numbers, so \cmd{ITM\_DO} is 2924 and
+    \cmd{ITM\_WHILE} is 2925. Reading the source with the old names in mind is the one way to be misled here.
+
+    The revision history below keeps the names each entry was written with, so entries up to 0.19 say \cmd{WHILE}
+    where the loop top is now \cmd{DO}.
 
 % ===================================================================================================
 \section{Faults a validated program cannot reach}
@@ -139,8 +192,8 @@
 
     \begin{itemize}
         \item a false \cmd{IF} or \cmd{ELSE} finding no \cmd{ELSE} or \cmd{ENDIF} of its number below it
-        \item a false \cmd{DO} finding no \cmd{ENDWHILE} of its number below it
-        \item an \cmd{ENDWHILE} with no \cmd{WHILE} of its number still open above it
+        \item a false \cmd{WHILE} finding no \cmd{ENDDO} of its number below it
+        \item an \cmd{ENDDO} with no \cmd{DO} of its number still open above it
     \end{itemize}
 
     Each carries the comment \lit{// Redundant message, cannot happen with validated program} at its call site.

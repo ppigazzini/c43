@@ -564,6 +564,20 @@ void fnPem(uint16_t unusedButMandatoryParameter) {
     }
 
     int lineOffset = 0, lineOffsetTam = 0;
+    int pemIndent = 0;
+    #if defined(OPTION_PEM_STRUCT_INDENT)
+      // The XPORTP listing columns, held in spaces and worth ten pixels each, so an IF stands its branch on 82 the way the exported listing stands it on four spaces. The
+      // window can open below an IF, so the steps above it are counted before the first line is laid out. The count itself runs to any depth; only the display clamps.
+      int8_t structIndent = 0;
+      for(uint8_t *scanStep = programList[currentProgramNumber - 1].instructionPointer; scanStep != NULL && scanStep < firstDisplayedStep; scanStep = findNextStep(scanStep)) {
+        if(checkOpCodeOfStep(scanStep, ITM_ENDIF) && structIndent > 0) {
+          structIndent -= 2;
+        }
+        if(checkOpCodeOfStep(scanStep, ITM_IF)) {
+          structIndent += 2;
+        }
+      }
+    #endif // OPTION_PEM_STRUCT_INDENT
 
     for(line=firstLine; line<7; line++) {
       nextStep = findNextStep(step);
@@ -586,6 +600,15 @@ void fnPem(uint16_t unusedButMandatoryParameter) {
       lblOrEndOrXeq = checkOpCodeOfStep(step, ITM_LBL) || isAtEndOfProgram(step) || isAtEndOfPrograms(step) || checkOpCodeOfStep(step, ITM_XEQ) || structDisplayOutdent(step);
       lblOrEnd =      checkOpCodeOfStep(step, ITM_LBL) || isAtEndOfProgram(step) || isAtEndOfPrograms(step);
       gto = checkOpCodeOfStep(step, ITM_GTO);
+      #if defined(OPTION_PEM_STRUCT_INDENT)
+        if(checkOpCodeOfStep(step, ITM_ENDIF) && structIndent > 0) {
+          structIndent -= 2;     // the branch ends here, so the ENDIF prints on the column its IF printed on
+        }
+        // The IF trio is an outdent token above, so the twenty pixels bring it back to the column of the step above it, and the nesting carries it on from there. Two
+        // levels is all the 400 pixel screen has room for, so a third and deeper IF draws in the second level column rather than running the step off the right edge.
+        pemIndent = 10 * (structIndent > PEM_MAX_STRUCT_INDENT ? PEM_MAX_STRUCT_INDENT : structIndent)
+                  + ((checkOpCodeOfStep(step, ITM_IF) || checkOpCodeOfStep(step, ITM_ENDIF)) ? 20 : 0);
+      #endif // OPTION_PEM_STRUCT_INDENT
       if(programList[currentProgramNumber - 1].step > 0) {
         if((!pemCursorIsZerothStep && firstDisplayedStepNumber + line - lineOffset == currentStepNumber + 1) || (line == 1 && tam.mode && pemCursorIsZerothStep)) {
           tamOverPemYPos = Y_POSITION_OF_REGISTER_T_LINE + 21 * line;
@@ -666,15 +689,20 @@ void fnPem(uint16_t unusedButMandatoryParameter) {
         linesOfCurrentStep += numberOfExtraLines;
       }
 
-      showString(tmpString, &standardFont, pemLeftOffset(Y_POSITION_OF_REGISTER_T_LINE + 21 * line) + (lblOrEndOrXeq ? 42 : gto ? 82 : 62), Y_POSITION_OF_REGISTER_T_LINE + 21 * line, vmNormal,  false, false);
+      showString(tmpString, &standardFont, pemLeftOffset(Y_POSITION_OF_REGISTER_T_LINE + 21 * line) + (lblOrEndOrXeq ? 42 : gto ? 82 : 62) + pemIndent, Y_POSITION_OF_REGISTER_T_LINE + 21 * line, vmNormal,  false, false);
       offset = 300;
       while(numberOfExtraLines && line <= 5) {
         line++;
-        showString(tmpString + offset, &standardFont, pemLeftOffset(Y_POSITION_OF_REGISTER_T_LINE + 21 * (line)) + 62, Y_POSITION_OF_REGISTER_T_LINE + 21 * (line), vmNormal,  false, false);
+        showString(tmpString + offset, &standardFont, pemLeftOffset(Y_POSITION_OF_REGISTER_T_LINE + 21 * (line)) + 62 + pemIndent, Y_POSITION_OF_REGISTER_T_LINE + 21 * (line), vmNormal,  false, false);
         numberOfExtraLines--;
         offset += 300;
         lineOffset++;
       }
+      #if defined(OPTION_PEM_STRUCT_INDENT)
+        if(checkOpCodeOfStep(step, ITM_IF)) {
+          structIndent += 2;     // the branch steps below stand two columns in
+        }
+      #endif // OPTION_PEM_STRUCT_INDENT
       if(isAtEndOfProgram(step)) {
         programListEnd = true;
         if(*nextStep == 255 && *(nextStep + 1) == 255) {

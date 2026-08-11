@@ -3041,9 +3041,9 @@
 #define ITM_ELSE                    2921 // STRUCT programming
 #define ITM_ENDIF                   2922 // STRUCT programming
 #define MNU_STRUCTPGM               2923 // STRUCT programming
-#define ITM_WHILE                   2924 // STRUCT programming
-#define ITM_DO                      2925 // STRUCT programming
-#define ITM_ENDWHILE                2926 // STRUCT programming
+#define ITM_DO                      2924 // STRUCT programming
+#define ITM_WHILE                   2925 // STRUCT programming
+#define ITM_ENDDO                   2926 // STRUCT programming
 #define ITM_FOR                     2927 // STRUCT programming
 #define ITM_NEXT                    2928 // STRUCT programming
 #define ITM_FORx                    2929 // STRUCT programming, the form of FOR that VALID has not passed

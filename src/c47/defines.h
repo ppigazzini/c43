@@ -70,7 +70,9 @@
 #define OPTION_EDIT_PEM                //                   // Number/parameter editing in PEM
 #define OPTION_DEVPROFILES             //                   // Dev profile shortcuts (JM, RJ, HP35)
 #define OPTION_IR_PRINTING             //                   // Enable printing everywhere
-#define OPTION_STRUCTURED_PGM          //                   // The STRUCT programming commands (IF/ELSE/ENDIF, later WHILE/DO/ENDWHILE, FOR/NEXT)
+#define OPTION_STRUCTURED_PGM          //                   // The STRUCT programming commands (IF/ELSE/ENDIF, DO/WHILE/ENDDO, FOR/NEXT)
+#define OPTION_PEM_STRUCT_INDENT       //                   // PEM lays the steps out in the XPORTP listing columns: an IF stands its branch two columns in
+#define PEM_MAX_STRUCT_INDENT        4 //                   // deepest PEM indent in spaces, so two IF levels draw and a third and deeper share the second column
 
 #undef  OPTION_VECTOR_EDIT  //NOT AN OPTION. TEST, TO REMOVE, TO PHASE OUT. Enable vector editing in matrix editor: to be removed altogether?
 
@@ -819,7 +821,7 @@
 #define ERROR_NO_STRING_IN_ALPHA_REGISTER         64
 #define ERROR_NO_EQUATION_DEFINED                 65
 #define ERROR_NESTING_TOO_DEEP                    66
-#define ERROR_IF_DO_CONDITION_MISSING             67
+#define ERROR_IF_WHILE_CONDITION_MISSING          67
 #define ERROR_NOT_AVAILABLE_HERE                  69
 #define ERROR_STRUCTURE_NOT_NUMBERED              70
 #define ERROR_STRUCTURE_INVALID                   73 // every structure fault VALID reports, and the three a run can still meet in a file it never saw
