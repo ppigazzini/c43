@@ -607,6 +607,7 @@
 #if defined(OLD_HW)
   #undef OPTION_STRUCTURED_PGM
 #endif // OLD_HW
+#define FOR_MAX_LOOPS                   18 // FOR structures that may run at one time, counted over every subroutine level together; 252 bytes on the DM42
 #define STACK_WATERMARK                    // stack high-water mark into the named variables STCKGO, STCKSPN, STCKHI, STCKST, STCKHWM and STCKSPU; see memory.c
 #undef  STACK_WATERMARK
 #define ENABLE_COMPLEXSOLVER_FILE_OUTPUT 0 // 1 for PRINTXY to be done for the complex solver for every iteration; 2 to print the RPN function; Corrupts Reg_K
@@ -819,15 +820,9 @@
 #define ERROR_NO_EQUATION_DEFINED                 65
 #define ERROR_NESTING_TOO_DEEP                    66
 #define ERROR_IF_DO_CONDITION_MISSING             67
-#define ERROR_ELSE_ENDIF_NOT_FOUND                68
 #define ERROR_NOT_AVAILABLE_HERE                  69
 #define ERROR_STRUCTURE_NOT_NUMBERED              70
-#define ERROR_ENDWHILE_NOT_FOUND                  71
-#define ERROR_ENDWHILE_WITHOUT_WHILE              72
-#define ERROR_STRUCTURE_CLOSES_NOTHING            73
-#define ERROR_STRUCTURES_OVERLAP                  74
-#define ERROR_STRUCTURE_NOT_CLOSED                75
-#define ERROR_WHILE_WITHOUT_DO                    76
+#define ERROR_STRUCTURE_INVALID                   73 // every structure fault VALID reports, and the three a run can still meet in a file it never saw
 #define ERROR_NEXT_NOT_FOUND                      77
 #define ERROR_NEXT_WITHOUT_FOR                    78
 #define ERROR_INVALID_COUNTER_REGISTER            79

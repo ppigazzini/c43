@@ -115,7 +115,7 @@
       #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
     }
     else if( !real34CompareEqual(&loopTo, &counter) &&
-        (  real34IsZero(&loopStep) ||
+        (  real34IsZero(&loopStep) ||                         // unreachable, leave a backup in case input filtering change
           (real34CompareGreaterThan(&loopTo, &counter) && real34CompareLessEqual(&loopStep, const34_0)) ||
           (real34CompareLessThan(&loopTo, &counter) && real34CompareGreaterEqual(&loopStep, const34_0))
         )

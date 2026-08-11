@@ -790,4 +790,13 @@ void fnLoadProgram(uint16_t unusedButMandatoryParameter) {
     }
 
     temporaryInformation = TI_PROGRAM_LOADED;
+
+    #if defined(OPTION_STRUCTURED_PGM)
+      if(getSystemFlag(FLAG_AUTOVALID)) {
+        fnValid(NOPARAM); // the load leaves its own program open, so the setting numbers and checks it here, as it does on leaving the program editor
+        if(lastErrorCode == ERROR_NONE) { // VALID clears the confirmation as it leaves, so put it back; where it found a fault that message stands instead
+          temporaryInformation = TI_PROGRAM_LOADED;
+        }
+      }
+    #endif // OPTION_STRUCTURED_PGM
 }

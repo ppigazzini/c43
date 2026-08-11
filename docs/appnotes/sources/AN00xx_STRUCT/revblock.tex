@@ -1,0 +1,91 @@
+\begin{revisions}
+    \revision{0.0}{2026-07-14}{JM. First design. IF/ELSE/ENDIF, WHILE/DO/ENDWHILE and FOR/NEXT considered. FOR settled on the
+                               \cmd{Σₙ} stack layout.}
+    \revision{0.1}{2026-07-14}{JM. Plan revised. Loops carry state and IF carries none. An early return closes the open
+                               structures. The loop position is not saved in state files.}
+    \revision{0.2}{2026-08-06}{JM. NEXT clash resolved. NEXT is used for FOR, and the AMORT soft key NEXT is renamed NXTPER. The
+                               STRUCT menu carries all structured programming commands. Counters widened
+                               to long and short integer, real and complex. REMs allowed before IF and DO. Local labels in scope.
+                               R47 and C47/DM42n only. Error message texts planned.}
+    \revision{0.3}{2026-08-07}{JM. Phase 1 implemented and tested, \cmd{IF} \cmd{ELSE} \cmd{ENDIF}. Spec changed: an \cmd{ELSE} or
+                               \cmd{ENDIF} without IF now stops with a new error. \cmd{FOR} counts by comparing at
+                               every \cmd{NEXT}.}
+    \revision{0.4}{2026-08-08}{JM. Phase 1 re-specified: the STRUCT keywords take a numeric label structure of their own.
+                               The separate ELSE \& ENDIF search and cache is abandoned in favour of local labels.
+                               Phase 1 re-implemented on the label storage and search.}
+    \revision{0.5}{2026-08-09}{JM. Spec changed. IF ELSE ENDIF WHILE DO ENDWHILE take a partner number. FOR and NEXT pair on the
+                               counter with no partner number, FOR taking one operand. A partner number is auto-assigned 00, that is,
+                               not numbered; that step stops the run and cannot be stored. VALID added to number the structures and check
+                               them, VALID not programmable. FOR holds its end value and step in two local registers of its own. The FOR body
+                               always runs at least once, the comparison being at the NEXT. The fixed eight structure nesting limit
+                               falls away, the 99 local registers per subroutine level bound it, so 49 nested FORs per level. LocR
+                               between FOR and NEXT refused. Global labels allowed inside a structure. Versions 0.2 and 0.3
+                               superseded. REMs no longer allowed before IF/DO.}
+    \revision{0.6}{2026-08-09}{JM. Phase 2 implemented and tested, \cmd{WHILE} \cmd{DO} \cmd{ENDWHILE} and \cmd{VALID}, on the phase 1 label
+                               storage. A new partner number now enters as 00 with no prompt, running a 00 stops
+                               the program, storing one is refused, and VALID is the only way numbers are set. Seven messages
+                               added: Structure not numbered, ENDWHILE not found, ENDWHILE without WHILE, Structure closes nothing,
+                               Structures overlap, Structure not closed, WHILE without DO. Only \cmd{FOR} and \cmd{NEXT} remain.}
+    \revision{0.7}{2026-08-09}{JM. An \cmd{ENDWHILE} no longer jumps back into a loop that is already closed. With no open \cmd{WHILE}
+                               of its number above it, it stops with ENDWHILE without WHILE. Inserting or deleting any of the six
+                               numbered commands clears that program's numbers, so VALID must run again. A number above 99 lists as two
+                               subscript X. The partner search stops as soon as it is past the number it seeks.}
+    \revision{0.8}{2026-08-10}{JM. Numbering changed: 1 to 255 for IF and separately for WHILE. Every structure
+                               takes its own sequential number. A RTN or RTN.SKP followed by a label, with only REMs between, steps each series
+                               by one, to force non-pairing. The number lists as subscript digits. VALID leaves the editor where it was,
+                               and moves only to report a
+                               fault. VALID checks the structures. XPORTP and print program refuse an unnumbered program, as
+                               WRITEP already did. PEM messages are boxed.}
+    \revision{0.9}{2026-08-10}{JM. The DM42 build feature is selectable and reports Not available on this hardware when off. A test is now decided by
+                               a list of items. Deleting a program no longer clears the partner numbers of the program after it. Rules gain sub-headings.
+                               A DM42 stores a program holding a 0 by exception, since it has no VALID.}
+    \revision{0.10}{2026-08-10}{JM. Storing and loading gains its own rules, and two of them move there out of the general ones. The structures store
+                               nothing while they run, so a load has nothing of theirs to restore. A state file returns the program and the step the
+                               editor was on, not a run: a run paused inside a subroutine does not carry on after a load. The DM42 build no longer
+                               records a jump table entry for a structure it cannot run.}
+    \revision{0.11}{2026-08-10}{JM. Phase 3 implemented and tested, \cmd{FOR} and \cmd{NEXT}, so all nine commands are in the firmware. Spec changes:
+                               \cmd{NEXT} names its counter, written the same way as on its \cmd{FOR}, and every example here now shows it.
+                               The complex rule is written as the vector sum it is, the loop ending at the first $n$ where $|S + n \cdot I| > |E|$, both
+                               lengths from the origin. The end value and the step are all a \cmd{FOR} has to hold, so it stays at two local registers and
+                               49 nested structures per subroutine level. A \cmd{LocR} between \cmd{FOR} and \cmd{NEXT} stops with \screen{Out of range}.
+                               That covers the loop's own subroutine level only, so a routine called from inside the body still declares its own locals.
+                               A \cmd{GTO} leaving a \cmd{FOR} keeps its two local registers until the routine returns. \cmd{Σₙ}, \cmd{∏ₙ}, \cmd{iΣₙ}
+                               and \cmd{i∏ₙ} now raise \screen{Step of zero}.}
+    \revision{0.12}{2026-08-11}{JM. VALID now checks the FOR structures too. An unpassed FOR or NEXT lists as \cmd{FORₓ} or \cmd{NEXTₓ}, a newly keyed
+                               one enters that way, and such a program can be neither run nor stored. Only a clean VALID takes the \cmd{ₓ} off. VALID reports a FOR with
+                               no NEXT, a NEXT with no FOR, a NEXT naming a different counter, a FOR crossing an IF or a WHILE, and a LocR or PopLR
+                               after the first FOR of a routine, the last a run-time refusal in 0.11. Three rules added: no counter shared with an
+                               enclosing FOR; Step of zero now covers a step too small for the counter's digits; a short integer counter that would
+                               pass the word size ends the loop instead of wrapping. Twenty-five FOR structures may run at one time.}
+    \revision{0.13}{2026-08-11}{JM. \cmd{AVALID} added, on by default: leaving the STRUCT menu with the editor open runs VALID by itself. A run
+                               stopped inside a FOR no longer changes what the next program does, the running loop now knowing which program it
+                               belongs to. Deleting a variable under a running loop no longer breaks it. Recorded, not changed: WRXPall writes a
+                               program that still needs VALID; VALID pairs FOR and NEXT on the operands as written and a run on the registers they
+                               reach; a complex loop counts outwards only; an undeclared local counter gives \screen{Out of range} as it does for
+                               every other command.}
+    \revision{0.14}{2026-08-11}{JM. The two local registers a running FOR holds are now described where they are: after \cmd{LocR} $n$ the end value
+                               is \cmd{.}$n$ and the step is \cmd{.}$n{+}1$, a nested loop takes the next two, and the body may change them in flight,
+                               which works and is not recommended. Also recorded, not changed: storing is refused for the whole program while a run
+                               stops only when it reaches the marked step; a program read from a file carries no mark.}
+    \revision{0.15}{2026-08-11}{JM. Three fixes. The counter-in-use refusal now covers a loop in a routine called from the body, which used to hang
+                               the outer loop instead; local registers stay the exception, being per subroutine level. A start, end value or step that
+                               FOR cannot count with is refused with \screen{Invalid input data type for this operation} rather than running the body once
+                               in silence, and so is a counter the body leaves that way. The \cmd{AVALID} tick box now works from its own soft key
+                               inside the program editor, which is the only place the setting does anything.}
+    \revision{0.16}{2026-08-11}{JM. Loading a state file now ends every loop that was running, the loop's own working values not being in the file.
+                               A loop no longer costs more the further down its program it sits: the \cmd{NEXT} returns to a place the \cmd{FOR} left
+                               rather than counting steps from the top.}
+    \revision{0.17}{2026-08-11}{JM. A running FOR now survives switching the calculator off and on, as IF and WHILE already did. A state file still
+                               ends every running loop, which is what it is specified to do. The running loop table falls from 25 rows to 18, so
+                               eighteen FOR structures may run at one time.}
+    \revision{0.18}{2026-08-11}{JM. Seven messages folded into one, Structure invalid, error 73: ELSE/ENDIF not found, ENDWHILE not found, ENDWHILE
+                               without WHILE, Structure closes nothing, Structures overlap, Structure not closed and WHILE without DO. Each was saying
+                               what the screen already shows, VALID putting the cursor on the step at fault and a run halting on the step it could not
+                               complete. Errors 68, 71, 72, 74, 75 and 76 are free. The errors table is rewritten round the fold, one row per message,
+                               each row naming what VALID catches and what only a run catches.}
+    \revision{0.19}{2026-08-11}{JM. AVALID no longer runs off a menu. It runs as the program editor closes, by EXIT or f PRGM, and as READP loads a
+                               program. A fault now holds the editor open, message boxed, cursor on the step at fault. Short integer loops fixed: the
+                               NEXT was taking the storage of the loop's own step register, so every short integer loop ran once and stopped. A NEXT
+                               whose return address is not usable, after a power cycle, now rebuilds it from the step number once instead of searching
+                               every pass, and stops with NEXT without FOR if an edit has moved the FOR.}
+\end{revisions}

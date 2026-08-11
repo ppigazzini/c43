@@ -246,7 +246,7 @@ void deleteStepsFromTo(uint8_t *from, uint8_t *to) {
   // followed has taken this address, and clearing then would strip a program the user never touched.
   if(structRangeHasNumbered(from, to)) {
     structClearProgramNumbers();
-    structClearForChecked();
+    forClearChecked();
   }
   xcopy(from, to, (firstFreeProgramByte - to) + 2);
   firstFreeProgramByte -= opSize;
@@ -786,7 +786,7 @@ static void _insertInProgram(const uint8_t *dat, uint16_t size) {
     structClearProgramNumbers();
   }
   if(insertedOp == ITM_FORx || insertedOp == ITM_NEXTx) { // a FOR or a NEXT joining the program unchecks the ones already there
-    structClearForChecked();
+    forClearChecked();
   }
   dynamicMenuItem = -1;
   goToGlobalStep(globalStepNumber);

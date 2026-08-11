@@ -3703,11 +3703,6 @@ void showSoftmenuCurrentPart(void) {
 
 
   void popSoftmenu(void) {
-    #if defined(OPTION_STRUCTURED_PGM)
-      // Read before the stack shifts below: this is the menu being closed. Only the STRUCT menu closing on the program editor validates.
-      const bool_t structValidOnExit = getSystemFlag(FLAG_AUTOVALID) && calcMode == CM_PEM && softmenu[softmenuStack[0].softmenuId].menuItem == -MNU_STRUCTPGM;
-    #endif // OPTION_STRUCTURED_PGM
-
     screenUpdatingMode &= ~(SCRUPD_MANUAL_MENU | SCRUPD_SKIP_MENU_ONE_TIME);
     setScreenUpdateFromMenu(currentMenu(), closeMenu);
 
@@ -3766,11 +3761,6 @@ void showSoftmenuCurrentPart(void) {
       jm_show_comment(tmp);
     #endif // PC_BUILD
 
-    #if defined(OPTION_STRUCTURED_PGM)
-      if(structValidOnExit) { // leaving the STRUCT menu numbers what was keyed in, so the structures are checked without the user calling VALID
-        fnValid(NOPARAM);
-      }
-    #endif // OPTION_STRUCTURED_PGM
   }
 
 

@@ -2701,6 +2701,8 @@ void doLoad(uint16_t loadMode, uint16_t s, uint16_t n, uint16_t d, uint16_t load
     }
   }
 
+  forClearLoops(); // a state file carries no running FOR structure
+
   if(loadMode == LM_ALL) {
     while(currentSubroutineLevel > 0) {
       fnReturn(0);

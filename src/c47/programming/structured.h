@@ -70,17 +70,23 @@
                                            756 bytes, fixed, never grows
 
 ══════════════════════════════════════════════════════════════════════════════════
- 4.  RUNNING LOOP TABLE       RAM, static, one row per FOR running anywhere
+ 4.  RUNNING FOR LOOP TABLE   RAM, static, one row per FOR running anywhere
 ══════════════════════════════════════════════════════════════════════════════════
 
-     STRUCT_MAX_LOOPS = 25 loops running at one time, over every subroutine level
+     FOR_MAX_LOOPS = 18 loops running at one time, over every subroutine level
 
-     structLoopCounter[25] × uint16    50
-     structLoopStep   [25] × uint16    50
-     structLoopBase   [25] × uint16    50
-     structLoopLevel  [25] × uint8     25
-                                      ────
-                                       175 bytes, fixed, never grows
+     forLoopTable[18] × forLoop_t     180   saved in backup.cfg
+        counterRegister   uint16   the register counted in
+        localStepNumber   uint16   where the FOR stands in its program, 0 marks the row free
+        localRegisterBase uint16   first of its two local registers, which hold the end value and the increment
+        programNumber     uint16   the program the FOR is in
+        subroutineLevel   uint8    the subroutine level it opened in
+
+     sizeof(forLoop_t) is 10, measured: four uint16 and one uint8, padded to an even size
+
+     forLoopStep[18] × pointer         72   not saved, rebuilt as a loop opens
+                                     ────
+                                      252 bytes, fixed, never grows
 
 ══════════════════════════════════════════════════════════════════════════════════
  5.  A RUNNING FOR            RAM, local registers, allocated by FOR, freed by NEXT
@@ -98,7 +104,8 @@
         small long integer         32 bytes
 
      freed by NEXT when past the end, and by RTN with the level
-     ceiling 99 local registers per subroutine level → 49 FOR nested in one level
+     ceiling 99 local registers per subroutine level → 49 FOR nested in one level,
+     but the 18-row table binds first, so 18 is the depth a program reaches
 
      A running IF or WHILE costs nothing: no stack, no table, no allocation. They
      jump through the label list that already exists.
@@ -117,6 +124,8 @@
 #if !defined(STRUCTURED_H)
   #define STRUCTURED_H
 
+  extern forLoop_t forLoopTable[FOR_MAX_LOOPS];
+
   void     fnIf                      (uint16_t structureNumber);
   void     fnElse                    (uint16_t structureNumber);
   void     fnEndif                   (uint16_t structureNumber);
@@ -126,7 +135,6 @@
   void     fnFor                     (uint16_t regist);
   void     fnNext                    (uint16_t regist);
   void     fnValid                   (uint16_t unusedButMandatoryParameter);
-  void     structClearLoops          (void);
   uint16_t structFusedOp             (uint8_t *step);
   bool_t   structNoLegacySkip        (uint8_t *step);
   bool_t   structOpHasNumber         (uint16_t op);
@@ -136,7 +144,9 @@
   bool_t   structProgramHasUnnumbered(void);
   bool_t   structRangeHasNumbered    (uint8_t *from, uint8_t *to);
   void     structClearProgramNumbers (void);
-  void     structClearForChecked     (void);
+  void     forClearChecked           (void);
+  void     forClearLoops             (void);
+  void     forAdjustCountersAfterVariableDelete(uint16_t deletedVariable);
   void     fnForNotChecked           (uint16_t regist);
   uint16_t structPlainOp             (uint16_t op);
   uint16_t structNotCheckedOp        (uint16_t op);

@@ -1,0 +1,202 @@
+% SPDX-License-Identifier: GFDL-1.3-or-later
+% Copyright The WP43 and C47 Authors
+%
+% AN00XX internals -- STRUCT programming: how the three structures are built, and the development record.
+% Compiled with lualatex. Build from this directory with:
+%
+%   TEXINPUTS=../style: lualatex AN-00XX-C47-R47-Internals-Note-2026-08-11-JM-struct-programming-internals.ltx
+%
+% Run it twice so the table of contents, the page count and the cross references settle.
+%
+% This document is the companion to the STRUCT programming specification and is not for customers. The
+% specification says what the calculator does. This says how, and keeps the development record.
+
+\documentclass[canadian]{article}
+\usepackage{c47appnote}
+
+\notenumber{0XX}
+\noteshorttitle{STRUCT internals}
+\notedate{2026-08-11}
+\notetitle{STRUCT Programming Internals}
+
+\begin{document}
+
+\notehead
+
+    This is the companion to the STRUCT programming specification. Everything here answers how the feature is
+    built, or records how it got there. Nothing here is needed to use the three structures.
+
+    The specification carries the behaviour: what each command does, what is refused, what the limits are and
+    what a user must avoid. It does not refer to this document.
+
+\tableofcontents
+
+\vspace{2em}
+
+% ===================================================================================================
+\section{How a jump finds its target}
+\label{jumps}
+
+    Every \cmd{ELSE}, \cmd{ENDIF}, \cmd{WHILE}, \cmd{ENDWHILE}, \cmd{FOR} and \cmd{NEXT} enters the label list
+    when the program is read, alongside \cmd{LBL 01} and the named labels, marked forms included. For \cmd{IF}
+    and \cmd{WHILE} that list is how a jump finds its target, the same lookup as a jump to a label, and nothing
+    is stored between runs.
+
+    An \cmd{IF} or a \cmd{WHILE} jumps by its partner number through the label list, and the list spans the whole
+    program. That is why a jump into another routine's structure is taken rather than refused: the number exists
+    in the other routine too, and nothing checks the subroutine level.
+
+    A \cmd{NEXT} does not search, and the label list has nothing to do with it, though \cmd{FOR} and \cmd{NEXT}
+    sit there for \cmd{GTO} like any other step. The \cmd{NEXT} looks up the running loop, keyed on the counter
+    register and the subroutine level, and the loop says where to go back to. It holds both the step number of
+    its \cmd{FOR} and an address.
+
+    Where the address cannot be used, after a power cycle for instance, the \cmd{NEXT} finds the \cmd{FOR} by its
+    step number, checks that the step there really is a \cmd{FOR}, and stores a fresh address. That costs one
+    pass and not every pass. If the step at that number is no longer a \cmd{FOR}, which is what an edit does, the
+    run stops with \screen{NEXT without FOR}.
+
+% ===================================================================================================
+\section{The running loop table}
+\label{looptable}
+
+    One static table of eighteen rows, shared by everything running. A row records the program it belongs to and
+    the subroutine level it opened at, so loops of different programs and different levels are told apart, but
+    they all draw on the same eighteen rows.
+
+    \begin{ntable}{@{}>{\raggedright\arraybackslash}p{0.42\textwidth} >{\raggedright\arraybackslash}p{0.44\textwidth}@{}}{What clears a
+                   row.}{tab:rowclear}
+        \hd{Event} & \hd{Effect} \\ \midrule
+        the loop's own \cmd{NEXT} ends the loop & clears its row \\
+        a return past the row's subroutine level & the row is dropped \\
+        a \cmd{FOR} runs at a level where a row of another program sits & that row is dropped, which is what a
+                                                                          stopped run leaves behind \\
+        a \cmd{FOR} reaches a row whose two local registers have gone & the row is recycled \\
+        loading a state file & the whole table is cleared \\
+        restoring \cmd{backup.cfg} & the table is cleared, then the saved rows are read back \\
+    \end{ntable}
+
+    Nothing clears rows at the start of a run. The call that did was removed when it broke \cmd{SST} and
+    \cmd{R/S}. A stopped run's rows are therefore dropped only when another program runs a \cmd{FOR} at that
+    level, and eighteen rows abandoned in one program refuse the nineteenth until that program's routine returns.
+    A different program is unaffected.
+
+    A running \cmd{FOR} holds its end value, its step and its place for as long as the loop is open. The table is
+    in the calculator's own memory, so switching off and on keeps it, as does a battery change, and a run halted
+    inside a body carries on with \cmd{R/S} exactly as it would have done. A reset clears it, as a reset clears
+    everything. A state file does not carry the table, which is why a load ends every loop.
+
+% ===================================================================================================
+\section{The two local registers a loop takes}
+\label{forlocals}
+
+    The end value and the step are held in two ordinary local registers, directly above what the routine
+    declared. After \cmd{LocR} $n$ the first loop takes \cmd{.}$n$ and \cmd{.}$n{+}1$, and each loop inside it
+    takes the next two. \cmd{LocR\#} counts them all, so it reads more than the routine asked for.
+
+    \begin{ntable}{@{}l l@{}}{Two nested loops in a routine that declared \cmd{LocR 02}.}{tab:forlocalmap}
+        \hd{Register} & \hd{Holds} \\ \midrule
+        \cmd{.00} \cmd{.01} & the routine's own two, from its \cmd{LocR} \\
+        \cmd{.02}           & the outer loop's end value \\
+        \cmd{.03}           & the outer loop's step \\
+        \cmd{.04}           & the inner loop's end value \\
+        \cmd{.05}           & the inner loop's step \\
+    \end{ntable}
+
+    \cmd{LocR\#} reads 6 inside that inner body. The pair holds whatever type the loop was given, so a complex
+    loop costs two registers and not four, each holding a complex number.
+
+    Every \cmd{NEXT} reads the end value and the step from those registers afresh, with no copy kept anywhere
+    else. That is why a body writing them changes the loop from that \cmd{NEXT} onwards: 2 stored into the end
+    value of a loop written 1 to 5 by 1 ends it after two passes, and 3 stored into the step of one written 1 to
+    6 by 1 makes it count 1, then 4, then stop.
+
+    The 99 local registers of a subroutine level are shared by the routine and every loop in it. Eighteen loops
+    is thirty-six registers, so the eighteen is reached first at every level and the 99 binds only where the
+    routine has declared most of them itself. A routine that declares \cmd{LocR 98} leaves room for no loop at
+    all.
+
+    \cmd{VALID} refuses a \cmd{LocR} or a \cmd{PopLR} anywhere after the first \cmd{FOR} of a routine, whether or
+    not that loop's \cmd{NEXT} has closed. The walk sets a flag at the first \cmd{FOR} and clears it only at a
+    routine boundary, so the rule is deliberately stricter than a run needs. \cmd{VALID} reads the text and not
+    the run.
+
+% ===================================================================================================
+\section{The partner numbers}
+\label{numbersint}
+
+    The partner number is one operand byte, which is what sets the range at 1 to 255 for each series.
+
+    Nesting depth is one \cmd{STRUCT\_MAX\_NESTING} of 63 governing a single stack. The walk pushes \cmd{FOR} on
+    the same stack as \cmd{IF} and \cmd{WHILE}, so the 63 is shared across all three kinds and is not 63 of each.
+
+% ===================================================================================================
+\section{Faults a validated program cannot reach}
+\label{unreachable}
+
+    \screen{Structure invalid} has three run-time causes that a program \cmd{VALID} has passed cannot produce.
+    They need a file loaded with \cmd{AVALID} off, or a program damaged in memory:
+
+    \begin{itemize}
+        \item a false \cmd{IF} or \cmd{ELSE} finding no \cmd{ELSE} or \cmd{ENDIF} of its number below it
+        \item a false \cmd{DO} finding no \cmd{ENDWHILE} of its number below it
+        \item an \cmd{ENDWHILE} with no \cmd{WHILE} of its number still open above it
+    \end{itemize}
+
+    Each carries the comment \lit{// Redundant message, cannot happen with validated program} at its call site.
+
+% ===================================================================================================
+\section{The short integer word size}
+\label{wordsize}
+
+    The word size and the sign mode in force at each \cmd{NEXT} are what the comparison uses. Changing the word
+    size inside the body does not end a loop. Changing it to one that cannot hold the start, the end value or the
+    step does, because the same bits then mean a different number.
+
+    Measured, forty-eight runs, four sign modes against word sizes 8, 16 and 32. The starting word size makes no
+    difference, so one table covers all three.
+
+    \begin{ntable}{@{}l l l l l@{}}{A short integer loop counting from 1 by 1, passes run.}{tab:wsize}
+        \hd{Body} & \hd{1's compl} & \hd{2's compl} & \hd{Sign and mag} & \hd{Unsigned} \\ \midrule
+        no change, end 12          & 12 & 12 & 12 & 12 \\
+        grows to 64, end 12        & 12 & 12 & 12 & 12 \\
+        shrinks to 4, end 6        & 6  & 6  & 6  & 6 \\
+        shrinks to 4, end 12       & 1  & 1  & 1  & 12 \\
+    \end{ntable}
+
+    Twelve needs four bits and a sign bit. Four bits signed reach 7, four bits unsigned reach 15. Under the three
+    signed modes the end value's bits read as a negative number after the shrink, so the counter at 1 is already
+    past it and the loop ends on the first \cmd{NEXT}. Unsigned, the same bits still read as 12.
+
+    The boundary is the largest value the new size holds in the mode in force. Two's complement narrowing to
+    eight bits, where the signed limit is 127: end 127 runs 127 passes, end 128 runs one. Unsigned, where the
+    limit is 255: end 255 runs 255 passes, end 256 runs one.
+
+    The loop's own registers are not damaged. Reading them after a shrink from 8 to 4 in two's complement gives
+    the end value still \cmd{0c} and the step still 1, exactly as the \cmd{FOR} stored them. Only what those bits
+    mean has changed.
+
+% ===================================================================================================
+\section{The side change to the programmed sums}
+\label{sums}
+
+    \cmd{Σₙ}, \cmd{∏ₙ} and their integer forms given a zero step stop with \screen{Step of zero}. Before this
+    work the divide was skipped on a zero step, so the iteration count came from the end value less the start
+    alone and the engine repeated the first term with a counter that never advanced.
+
+% ===================================================================================================
+\section{Development record}
+\label{revisions}
+
+    The revision history of the specification, kept here in full. The specification itself carries no history.
+
+\input{revblock}
+
+% ===================================================================================================
+\clearpage
+
+\colophon{00.109.04.00a1}
+
+\authorblock{Jaco Mostert}{}{}
+
+\end{document}

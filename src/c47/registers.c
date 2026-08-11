@@ -1023,6 +1023,7 @@ void fnDeleteVariable(uint16_t regist) {
     else if(graphVariabl1 > regist && graphVariabl1 <= LAST_NAMED_VARIABLE) {
       graphVariabl1 -= 1;
     }
+    forAdjustCountersAfterVariableDelete(regist);
   }
   else if(regist >= FIRST_NAMED_VARIABLE && regist < LAST_NAMED_VARIABLE) {
     displayCalcErrorMessage(ERROR_UNDEF_SOURCE_VAR, ERR_REGISTER_LINE, NIM_REGISTER_LINE);

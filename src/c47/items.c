@@ -753,7 +753,8 @@ bool_t isFunctionOldParam16(uint16_t func) {
           case ITM_SCR:
           case ITM_USERMODE:       doNotAddStep =  getSystemFlag(FLAG_ALPHA); break;
           case ITM_EDIT:           doNotAddStep = !getSystemFlag(FLAG_ALPHA); break;
-          case ITM_VALID:          doNotAddStep = true; break; // VALID edits the open program, so in PEM it runs instead of being entered as a step
+          case ITM_VALID:
+          case ITM_AUTOVALID:      doNotAddStep = true; break;
           default:;
         }
 
