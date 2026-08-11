@@ -88,4 +88,30 @@
                                NEXT was taking the storage of the loop's own step register, so every short integer loop ran once and stopped. A NEXT
                                whose return address is not usable, after a power cycle, now rebuilds it from the step number once instead of searching
                                every pass, and stops with NEXT without FOR if an edit has moved the FOR.}
+    \revision{0.20}{2026-08-11}{JM. The loop commands are renamed WHILE DO ENDWHILE to DO WHILE ENDDO, so the test stands at the WHILE. The op codes
+                               do not move: 2924 is still the loop top, 2925 the step that reads the test, 2926 the close. The identifiers follow the
+                               displayed names and not the numbers, so ITM\_DO is 2924 and ITM\_WHILE is 2925, which is the one way to be misled
+                               reading the source. A program stored before the change loads and runs as it was and no file needs converting.
+                               Listing indentation added: XPORTP in fnPExport and the editor in fnPem both run a count of the open IF structures
+                               beside the name table, rising two at an IF and falling two at an ENDIF, the fall before the ENDIF is written, which is
+                               what puts ELSE and ENDIF back on their own IF's column. The loop tokens, FOR and NEXT do not raise the count and keep
+                               the label column. OPTION\_PEM\_STRUCT\_INDENT gives the editor ten pixels a space over its columns at 42, 62 and 82,
+                               with PEM\_MAX\_STRUCT\_INDENT of four spaces; the count itself is unbounded, so only the drawn column is held back.
+                               fnPem counts steps from the top of the program to the first line shown, or a scrolled listing would start flush left.
+                               stringToRTF now writes a subscript digit as the character, U+2080 to U+2089, not the sub control word, so an exported
+                               partner number survives being read as text; superscripts and subscript letters stay styling, and names outside this
+                               feature such as \cmd{STOVEL₁}, \cmd{ε₀} and \cmd{μ₀} export the same way.}
+    \revision{0.21}{2026-08-12}{JM. Deleting the variable a loop counts in now ends that loop, and its NEXT stops with NEXT without FOR. The loop held
+                               the index and not the name, so a delete shifted the table under it and it counted on in a different variable, silently.
+                               The delete is the only moment the calculator still knows which variable it was, so that is where the loop is ended.
+                               Recorded, not changed: a return past a row's subroutine level does not drop the row at the return, the sweep running at
+                               the next FOR or NEXT; the sweep drops a row of another program only at the same subroutine level, so a loop running
+                               deeper meets what is left, one row giving Invalid counter register and eighteen giving Nesting too deep; the level is a
+                               uint8\_t, so a loop opened at level 256 or deeper records a level that is not its own and its NEXT stops with NEXT
+                               without FOR, level 255 closing normally; the LocR walk sets its flag at the first FOR and clears it at a routine
+                               boundary, which is stricter than a run needs in the straight case and not strict enough across a GTO, where the second
+                               routine's PopLR and LocR come before its own first FOR, pass VALID and take the running loop's registers, the run-time
+                               guard missing it because it counts how many registers the level holds and not which ones; the load check covers only
+                               the last program in a file; and editing a program paused inside a FOR refuses the NEXT with Invalid counter register,
+                               leaving the start, the end value and the step on the stack, while deleting the FOR itself closes the loop cleanly.}
 \end{revisions}

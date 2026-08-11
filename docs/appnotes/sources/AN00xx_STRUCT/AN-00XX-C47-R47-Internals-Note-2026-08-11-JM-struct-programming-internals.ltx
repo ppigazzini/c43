@@ -68,7 +68,11 @@
                    row.}{tab:rowclear}
         \hd{Event} & \hd{Effect} \\ \midrule
         the loop's own \cmd{NEXT} ends the loop & clears its row \\
-        a return past the row's subroutine level & the row is dropped \\
+        a return past the row's subroutine level & the row is dropped, but not at the return: the sweep runs at
+                                                   the next \cmd{FOR} or \cmd{NEXT}, so the row stands until
+                                                   one of those is reached \\
+        the variable a row counts in is deleted & that row is dropped, and its \cmd{NEXT} then stops with
+                                                  \screen{NEXT without FOR} \\
         a \cmd{FOR} runs at a level where a row of another program sits & that row is dropped, which is what a
                                                                           stopped run leaves behind \\
         a \cmd{FOR} reaches a row whose two local registers have gone & the row is recycled \\
@@ -79,7 +83,12 @@
     Nothing clears rows at the start of a run. The call that did was removed when it broke \cmd{SST} and
     \cmd{R/S}. A stopped run's rows are therefore dropped only when another program runs a \cmd{FOR} at that
     level, and eighteen rows abandoned in one program refuse the nineteenth until that program's routine returns.
-    A different program is unaffected.
+
+    Another program is not clear of them. The sweep drops a row of another program only at the same subroutine
+    level, so a loop that runs deeper meets the rows that are left: one gives \screen{Invalid counter register}
+    where it wants the same counter, and eighteen give \screen{Nesting too deep} because no row is free. The
+    level is held in a \cmd{uint8\_t}, so a loop opened at subroutine level 256 or deeper records a level that is
+    not its own and its \cmd{NEXT} stops with \screen{NEXT without FOR}. Level 255 closes normally.
 
     A running \cmd{FOR} holds its end value, its step and its place for as long as the loop is open. The table is
     in the calculator's own memory, so switching off and on keeps it, as does a battery change, and a run halted
@@ -117,9 +126,12 @@
     all.
 
     \cmd{VALID} refuses a \cmd{LocR} or a \cmd{PopLR} anywhere after the first \cmd{FOR} of a routine, whether or
-    not that loop's \cmd{NEXT} has closed. The walk sets a flag at the first \cmd{FOR} and clears it only at a
-    routine boundary, so the rule is deliberately stricter than a run needs. \cmd{VALID} reads the text and not
-    the run.
+    not that loop's \cmd{NEXT} has closed. The walk sets a flag at the first \cmd{FOR} and clears it at a routine
+    boundary. Stricter than a run needs in the straight case, and not strict enough where a \cmd{GTO} carries the
+    run across a boundary the walk treats as a fresh start: the second routine's \cmd{PopLR} and \cmd{LocR} come
+    before its own first \cmd{FOR}, so they pass, and they take the registers of the loop still running. The
+    run-time guard does not catch it either, since it counts the registers the level holds rather than which
+    ones they are. \cmd{VALID} reads the text and not the run, and this is where that shows.
 
 % ===================================================================================================
 \section{The partner numbers}
@@ -248,7 +260,7 @@
 % ===================================================================================================
 \clearpage
 
-\colophon{00.109.04.00a1}
+\colophon{00.109.03.04a0.int +++}
 
 \authorblock{Jaco Mostert}{}{}
 

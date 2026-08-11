@@ -420,13 +420,17 @@ static void forDropDeadLoops(void) {
   }
 }
 
-// Deleting a named variable compacts the table and moves every variable above it down one, so a running loop counting in one of those follows its counter. A loop whose
-// own counter is the variable deleted keeps the number, and its NEXT then finds no loop of that counter and says so.
+// Deleting a named variable compacts the table and moves every variable above it down one, so a running loop counting in one of those follows its counter. A loop
+// counting in the variable deleted has lost what it counts in, and the number it holds now names whatever moves into that slot, so the loop ends here. The delete is
+// the only place that is known without the name: a NEXT reading a register number alone cannot tell a variable from the one that replaced it.
 void forAdjustCountersAfterVariableDelete(uint16_t deletedVariable) {
   uint16_t row;
 
   for(row = 0; row < FOR_MAX_LOOPS; row++) {
-    if(forLoopTable[row].localStepNumber != 0 && forLoopTable[row].counterRegister > deletedVariable
+    if(forLoopTable[row].localStepNumber != 0 && forLoopTable[row].counterRegister == deletedVariable) {
+      forLoopTable[row].localStepNumber = 0;
+    }
+    else if(forLoopTable[row].localStepNumber != 0 && forLoopTable[row].counterRegister > deletedVariable
     && forLoopTable[row].counterRegister <= LAST_NAMED_VARIABLE) {
       forLoopTable[row].counterRegister -= 1;
     }
