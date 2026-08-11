@@ -828,7 +828,11 @@
 #define ERROR_STRUCTURES_OVERLAP                  74
 #define ERROR_STRUCTURE_NOT_CLOSED                75
 #define ERROR_WHILE_WITHOUT_DO                    76
-#define LAST_ERROR_MESSAGE                        76
+#define ERROR_NEXT_NOT_FOUND                      77
+#define ERROR_NEXT_WITHOUT_FOR                    78
+#define ERROR_INVALID_COUNTER_REGISTER            79
+#define ERROR_STEP_OF_ZERO                        80
+#define LAST_ERROR_MESSAGE                        80
 
 //Status output messages for time consuming tasks, to keep user informed
 #define LOADING_STATE_FILE                       100
@@ -1025,8 +1029,9 @@
 #define FLAG_PDIFF                            0x806D
 #define FLAG_PSHADE                           0x806E //47
 #define FLAG_SBadm                            0x806F //48
+#define FLAG_AUTOVALID                        0x8070 //49
 
-#define NUMBER_OF_SYSTEM_FLAGS                 64+48 // We can have a maximum of 128 system flags
+#define NUMBER_OF_SYSTEM_FLAGS                 64+49 // We can have a maximum of 128 system flags
 
                                                      // only used as bit count for setting change detection
 #define SETTING_AMODE                         0x0080 // current angle mode

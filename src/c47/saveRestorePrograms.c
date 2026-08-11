@@ -228,6 +228,9 @@
     {"WHILE",  0, -2,  0},
     {"DOT",    0,  0,  0}, // the dot product, listed here only so the DO row below does not claim it: the compare takes a prefix
     {"DO",     0, -2,  0},
+    {"NEXTP",  0,  0,  0}, // the next prime, listed here only so the NEXT row below does not claim it, the same prefix case as DOT
+    {"NEXT",   0, -2,  0},
+    {"FOR",    0, -2,  0},
     //[P.FN1]
     {"LBL",    1, -2,  0},
     {"GTO",    0, -2,  0},

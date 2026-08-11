@@ -806,6 +806,11 @@ int16_t executeOneStep(uint8_t *step) {
       return -1;
     }
 
+    case ITM_NEXT: {      //  2928
+      _executeOp(step, op, PARAM_REGISTER); // NEXT places the step pointer itself, back to its FOR on a further pass and past itself on the last one
+      return -1;
+    }
+
     case 0x7fff: {        // 32767  .END.
       screenUpdatingMode = SCRUPD_AUTO;
       fnReturn(0);

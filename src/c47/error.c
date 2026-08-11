@@ -101,10 +101,10 @@ TO_QSPI const char commonBugScreenMessages[NUMBER_OF_BUG_SCREEN_MESSAGES][SIZE_O
   ENTRY(e074, "Structures overlap") /*  74 */ \
   ENTRY(e075, "Structure not closed") /*  75 */ \
   ENTRY(e076, "WHILE without DO") /*  76 */ \
-  ENTRY(e077, "") /*  77 */ \
-  ENTRY(e078, "") /*  78 */ \
-  ENTRY(e079, "") /*  79 */ \
-  ENTRY(e080, "") /*  80 */ \
+  ENTRY(e077, "NEXT not found") /*  77 */ \
+  ENTRY(e078, "NEXT without FOR") /*  78 */ \
+  ENTRY(e079, "Invalid counter register") /*  79 */ \
+  ENTRY(e080, "Step of zero") /*  80 */ \
   ENTRY(e081, "") /*  81 */ \
   ENTRY(e082, "") /*  82 */ \
   ENTRY(e083, "") /*  83 */ \

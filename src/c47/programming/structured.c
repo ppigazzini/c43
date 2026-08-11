@@ -2,13 +2,13 @@
 // SPDX-FileCopyrightText: Copyright The WP43 and C47 Authors
 
 /********************************************//**
- * \file structured.c IF, ELSE, ENDIF, WHILE, DO, ENDWHILE and VALID of the STRUCT programming set
+ * \file structured.c IF, ELSE, ENDIF, WHILE, DO, ENDWHILE, FOR, NEXT and VALID of the STRUCT programming set
  ***********************************************/
 
 #include "c47.h"
 
-// The op code of a step, 0 when the step cannot be read. It carries the bounds check the reads here need: the step after a test has not been reached yet,
-// so the second byte of a two-byte op can lie past the end of program memory.
+// The op code of a step, 0 when the step cannot be read. Bounds checked: the step after a test is not reached yet, so the second byte of a two-byte op code can lie past
+// the end of program memory.
 static uint16_t structOpOfStep(uint8_t *step) {
   uint16_t stepOp;
 
@@ -30,7 +30,7 @@ bool_t structOpHasNumber(uint16_t op) {
   return op == ITM_IF || op == ITM_ELSE || op == ITM_ENDIF || op == ITM_WHILE || op == ITM_DO || op == ITM_ENDWHILE;
 }
 
-// True when the step is IF or DO. BST asks, so that stepping backwards treats a test and the step it feeds as the one action stepping forwards does.
+// True when the step is IF or DO. BST asks: stepping back over a test and the step it feeds treats the pair as the one action stepping forward treats it as.
 bool_t structStepIsIfOrDo(uint8_t *step) {
   uint16_t op = structOpOfStep(step);
 
@@ -39,21 +39,46 @@ bool_t structStepIsIfOrDo(uint8_t *step) {
 
 // True for the STRUCT structure tokens, which display at the LBL column in PEM and in XPORTP whatever the option state.
 bool_t structDisplayOutdent(uint8_t *step) {
-  return structOpHasNumber(structOpOfStep(step));
+  uint16_t op = structPlainOp(structOpOfStep(step));
+
+  return structOpHasNumber(op) || op == ITM_FOR || op == ITM_NEXT;
 }
 
-// True for the STRUCT steps a jump lands on: the two branch ends of IF, and both ends of WHILE, since ENDWHILE goes back to its WHILE. The label scan
-// records each one, so every STRUCT jump is the lookup a GTO to a local label makes.
+// True for the STRUCT steps a jump lands on: both branch ends of IF, both ends of WHILE since ENDWHILE goes back to its WHILE, and FOR and NEXT in either form. The label
+// scan records each one, so a STRUCT jump is the lookup a GTO to a local label makes.
 bool_t structStepIsJumpTarget(uint8_t *step) {
   uint16_t op = structOpOfStep(step);
 
-  return op == ITM_ELSE || op == ITM_ENDIF || op == ITM_WHILE || op == ITM_ENDWHILE;
+  return op == ITM_ELSE || op == ITM_ENDIF || op == ITM_WHILE || op == ITM_ENDWHILE || op == ITM_FOR || op == ITM_NEXT
+      || op == ITM_FORx || op == ITM_NEXTx;
 }
 
-// The op code of the step after 'step' when that step is a complete IF or DO, 0 otherwise. The run loop then runs the test and that step as one action
-// instead of taking the legacy skip. Compiled in every build: without the option the IF must still be reached, or a false test would skip it and run the
-// branch it did not select. All three bytes must be present, since the caller reads the number as the third one, and a program damaged at that point
-// would read past the end.
+// The not checked form of a FOR or a NEXT. A new step enters the program in that form. Everything else is itself.
+uint16_t structNotCheckedOp(uint16_t op) {
+  if(op == ITM_FOR) {
+    return ITM_FORx;
+  }
+  if(op == ITM_NEXT) {
+    return ITM_NEXTx;
+  }
+  return op;
+}
+
+// The plain form of a step VALID has marked as not checked. The two forms differ only in the op code, so everything that reads a program asks this and sees the
+// structure, while the run and the file writer test for the marked form and refuse it.
+uint16_t structPlainOp(uint16_t op) {
+  if(op == ITM_FORx) {
+    return ITM_FOR;
+  }
+  if(op == ITM_NEXTx) {
+    return ITM_NEXT;
+  }
+  return op;
+}
+
+// The op code of the step after 'step' when that step is a complete IF or DO, 0 otherwise. The run loop then runs the test and that step as one action instead of taking
+// the legacy skip. Compiled in every build: without the option a false test would skip the IF and run the branch it did not select. All three bytes must be present,
+// since the caller reads the number as the third one and a program damaged there would read past the end.
 uint16_t structFusedOp(uint8_t *step) {
   uint8_t *next = findNextStep(step);
   uint16_t op = structOpOfStep(next);
@@ -64,16 +89,16 @@ uint16_t structFusedOp(uint8_t *step) {
   return 0;
 }
 
-// True when the step after 'step' must run whatever the test answered. The legacy rule skips the step after a false test, and skipping a structure token
-// would break the structure with no message: a skipped ENDWHILE leaves the loop after one pass and a skipped ELSE runs the branch it should have skipped.
+// True when the step after 'step' must run whatever the test answered. The legacy rule skips the step after a false test, and skipping a structure token breaks the
+// structure silently: a skipped ENDWHILE ends the loop after one pass, a skipped ELSE runs the branch it should have skipped.
 bool_t structNoLegacySkip(uint8_t *step) {
   return structFusedOp(step) != 0 || structStepIsJumpTarget(findNextStep(step));
 }
 
 #if !defined(OPTION_STRUCTURED_PGM)
 
-// The items exist in every build so programs stay portable; without the option the commands only report that they cannot run on this hardware. IF and DO
-// are reached with the test answer still pending, and that display would cover the message, so it goes first.
+// The items exist in every build so programs stay portable. Without the option the commands only report that they cannot run on this hardware. IF and DO arrive with the
+// test answer still pending, and that display would cover the message, so it is cleared first.
 static void structNotHere(void) {
   temporaryInformation = TI_NO_INFO;
   displayCalcErrorMessage(ERROR_NOT_AVAILABLE_HERE, ERR_REGISTER_LINE, REGISTER_X);
@@ -103,12 +128,24 @@ void fnEndwhile(uint16_t unusedButMandatoryParameter) {
   structNotHere();
 }
 
+void fnFor(uint16_t regist) {
+  structNotHere();
+}
+
+void fnNext(uint16_t regist) {
+  structNotHere();
+}
+
 void fnValid(uint16_t unusedButMandatoryParameter) {
   structNotHere();
 }
 
-// Without the option there is no VALID to put the numbers in, so a program is never refused for carrying 0, an edit clears nothing, and no step of a
-// program the editor is working on carries a number to clear. The program editor calls all three whatever the build, so all three are here.
+// No FOR runs on this hardware, so there are no running loops to forget.
+void structClearLoops(void) {
+}
+
+// Without the option there is no VALID to write the numbers, so a program is never refused for carrying 0 and an edit has nothing to clear. The program editor calls all
+// of these whatever the build.
 bool_t structProgramHasUnnumbered(void) {
   return false;
 }
@@ -118,6 +155,18 @@ bool_t structRangeHasNumbered(uint8_t *from, uint8_t *to) {
 }
 
 void structClearProgramNumbers(void) {
+}
+
+void structClearForChecked(void) {
+}
+
+void fnForNotChecked(uint16_t regist) {
+  structNotHere();
+}
+
+// Without the option there is no VALID, so a step keyed in enters as itself and a DM42 stores a program as it was loaded.
+uint16_t structNotCheckedOp(uint16_t op) {
+  return op;
 }
 
 #else // OPTION_STRUCTURED_PGM
@@ -130,18 +179,36 @@ static bool_t structStepIs(uint8_t *step, uint16_t op) {
   return structOpOfStep(step) == op;
 }
 
-// The structures VALID has open at the step it is looking at: the op that opened each one, whether its DO has been seen, and the step number it opened
-// at, which is what an unclosed structure reports.
+// The structures VALID has open at the step it is reading: what opened each one, whether its DO has been seen, the step number it opened at, the partner number it was
+// given, whether a routine boundary crossed it, and, for a FOR, the step itself. An unclosed structure reports the step number.
 static uint16_t structOpenedBy[STRUCT_MAX_NESTING];
 static bool_t   structOpenSawDo[STRUCT_MAX_NESTING];
 static uint16_t structOpenStepNumber[STRUCT_MAX_NESTING];
 static uint16_t structOpenNumber[STRUCT_MAX_NESTING];
 static bool_t   structOpenCrossed[STRUCT_MAX_NESTING];
+static uint8_t *structOpenForStep[STRUCT_MAX_NESTING];
 
-// A structure number runs from 01 to 99. Anything outside that was never numbered. The listing shows a number above 99 as its last two digits, so a
-// hand-made file carrying one reads as 00 and is treated as one.
+// True when the two steps carry the same counter. Both are a FOR or a NEXT, so the operand runs from the third byte to the end of the step. The bytes are compared as
+// they stand: the written form is what pairs them, and an indirect operand is not resolved.
+static bool_t structStepsSameCounter(uint8_t *forStep, uint8_t *nextStep) {
+  uint8_t *forEnd = findNextStep(forStep);
+  uint8_t *nextEnd = findNextStep(nextStep);
+  uint16_t byte;
+
+  if(forEnd == NULL || nextEnd == NULL || (forEnd - forStep) != (nextEnd - nextStep)) {
+    return false;
+  }
+  for(byte = 2; byte < (uint16_t)(forEnd - forStep); byte++) {
+    if(*(forStep + byte) != *(nextStep + byte)) {
+      return false;
+    }
+  }
+  return true;
+}
+
+// A partner number runs from 1 to STRUCT_MAX_NUMBER, which is the whole range one operand byte holds. 0 is what an unnumbered step carries.
 static bool_t structNumberIsValid(uint16_t structureNumber) {
-  return structureNumber != 0 && structureNumber <= STRUCT_MAX_NUMBER; // one operand byte, so only 0 is out of range
+  return structureNumber != 0 && structureNumber <= STRUCT_MAX_NUMBER;
 }
 
 // Running an unnumbered step stops the program.
@@ -154,10 +221,9 @@ static bool_t structNumberMissing(uint16_t structureNumber) {
   return true;
 }
 
-// The nearest recorded structure step of this number: the nearest below when 'below' is set, the nearest above otherwise. Only the op codes named are
-// considered, and 'secondOp' is 0 when one op ends the search. scanLabelsAndPrograms() recorded every one of them in the label list, after the real
-// labels, in program and step order, so the walk stops as soon as it is past what it is looking for and program memory is never scanned. Nearest and
-// never wrapping is what lets the same number serve several structures, as long as they follow one another rather than nest.
+// The nearest recorded structure step of this number, below the step in hand when 'below' is set and above it otherwise. Only the op codes named count, and 'secondOp' is
+// 0 when one op ends the search. scanLabelsAndPrograms() holds them all in the label list, after the real labels, in program and step order, so the walk stops once it is
+// past its target and program memory is never scanned. Nearest, and never wrapping, lets one number serve structures that follow one another rather than nest.
 static uint16_t structFindPartner(uint16_t structureNumber, uint16_t firstOp, uint16_t secondOp, bool_t below) {
   const uint16_t lastLabel = numberOfLabels + numberOfStructureLabels;
   const uint16_t programStep = programList[currentProgramNumber - 1].step;
@@ -229,8 +295,8 @@ void fnIf(uint16_t structureNumber) {
   }
 }
 
-// Closes the true branch by jumping past its own ENDIF. An ELSE that no IF opened is reached the same way and jumps the same way. Only the ENDIF ends
-// this search, since a second ELSE of the same structure belongs to the branch it is skipping.
+// Closes the true branch by jumping past its own ENDIF. An ELSE no IF opened is reached and jumps the same way. Only ENDIF ends the search: a second ELSE of the same
+// structure belongs to the branch being skipped.
 void fnElse(uint16_t structureNumber) {
   if(programRunStop != PGM_RUNNING) {
     return;
@@ -296,8 +362,8 @@ void fnEndwhile(uint16_t structureNumber) {
   if(structNumberMissing(structureNumber)) {
     return;
   }
-  // The nearest WHILE above is the loop this closes, unless an ENDWHILE of the same number lies between the two: that one closed it, so nothing is open
-  // here and the jump would re-enter a finished loop.
+  // The nearest WHILE above is the loop this closes, unless an ENDWHILE of the same number lies between the two: that one closed it, so nothing is open here and the jump
+  // would re-enter a finished loop.
   const uint16_t whileLabel    = structFindPartner(structureNumber, ITM_WHILE, 0, false);
   const uint16_t endwhileLabel = structFindPartner(structureNumber, ITM_ENDWHILE, 0, false);
 
@@ -309,12 +375,333 @@ void fnEndwhile(uint16_t structureNumber) {
   displayCalcErrorMessage(ERROR_ENDWHILE_WITHOUT_WHILE, ERR_REGISTER_LINE, REGISTER_X);
 }
 
-// True when the byte range holds a numbered STRUCT step. The editor asks before it inserts or deletes a range.
+#define STRUCT_FOR_LOCALS   2  // the end value and the step, the two values a running FOR holds for itself
+#define STRUCT_MAX_LOCALS  99  // what allocateLocalRegisters() permits a subroutine level, so 49 FOR structures nest in one level
+
+// True for the registers a counter may not be: the four stack registers, A to D, and LastX. Everything else STO can address is allowed.
+static bool_t structCounterIsRefused(uint16_t regist) {
+  return regist >= REGISTER_X && regist <= REGISTER_L;
+}
+
+#define STRUCT_MAX_LOOPS   25  // FOR structures that can be running at one time, counted over every subroutine level
+
+// One row per running FOR: the counter register, the step the FOR sits at, the first of its two local registers, and the subroutine level it opened in. A row is filled
+// as the loop opens and zeroed as it closes, so a step of 0, which no program has, marks it free. The row is what a NEXT trusts: it reads the two local registers only
+// because a row says a loop of its counter runs at its level, and a program cannot write a row.
+static uint16_t structLoopCounter[STRUCT_MAX_LOOPS];
+static uint16_t structLoopStep[STRUCT_MAX_LOOPS];
+static uint16_t structLoopBase[STRUCT_MAX_LOOPS];
+static uint8_t  structLoopLevel[STRUCT_MAX_LOOPS];
+
+// True when the two registers the row names are still there. LocR and PopLR set the count outright, so either can delete them under a running loop, and the row alone
+// would then send the NEXT to whatever took their place.
+static bool_t structLoopRegistersLive(uint16_t row) {
+  return structLoopBase[row] + STRUCT_FOR_LOCALS <= FIRST_LOCAL_REGISTER + currentNumberOfLocalRegisters;
+}
+
+// Every row goes when a run starts from the top, since nothing of an earlier run is still running.
+void structClearLoops(void) {
+  uint16_t row;
+
+  for(row = 0; row < STRUCT_MAX_LOOPS; row++) {
+    structLoopStep[row] = 0;
+  }
+}
+
+// The rows of levels deeper than the one now running are loops that a RTN left, and their registers went with the level.
+static void structDropDeadLoops(void) {
+  uint16_t row;
+
+  for(row = 0; row < STRUCT_MAX_LOOPS; row++) {
+    if(structLoopStep[row] != 0 && structLoopLevel[row] > currentSubroutineLevel) {
+      structLoopStep[row] = 0;
+    }
+  }
+}
+
+// The running loop counting in this register at this level, or STRUCT_MAX_LOOPS when there is none.
+static uint16_t structLoopOfCounter(uint16_t counter) {
+  uint16_t row;
+
+  for(row = 0; row < STRUCT_MAX_LOOPS; row++) {
+    if(structLoopStep[row] != 0 && structLoopLevel[row] == currentSubroutineLevel && structLoopCounter[row] == counter) {
+      return row;
+    }
+  }
+  return STRUCT_MAX_LOOPS;
+}
+
+// The running loop that opened at this step and level: this FOR reached a second time with its loop still open. BST then SST does that, and so does a GTO onto it. The
+// loop carries on rather than taking a second pair of registers.
+static uint16_t structLoopOfStep(void) {
+  uint16_t row;
+
+  for(row = 0; row < STRUCT_MAX_LOOPS; row++) {
+    if(structLoopStep[row] == currentLocalStepNumber && structLoopLevel[row] == currentSubroutineLevel) {
+      return row;
+    }
+  }
+  return STRUCT_MAX_LOOPS;
+}
+
+// A free row, or STRUCT_MAX_LOOPS when all 25 are running.
+static uint16_t structFreeLoopRow(void) {
+  uint16_t row;
+
+  for(row = 0; row < STRUCT_MAX_LOOPS; row++) {
+    if(structLoopStep[row] == 0) {
+      return row;
+    }
+  }
+  return STRUCT_MAX_LOOPS;
+}
+
+// True when a loop of this level opened at a later step than the row given, so it is inside that one and still running. Loops nest in the text, so the innermost is
+// always the latest step and owns the pair at the top of the level. Closing an outer loop first is a crossed structure.
+static bool_t structInnerLoopStillOpen(uint16_t row) {
+  uint16_t other;
+
+  for(other = 0; other < STRUCT_MAX_LOOPS; other++) {
+    if(structLoopStep[other] != 0 && structLoopLevel[other] == currentSubroutineLevel && structLoopStep[other] > structLoopStep[row]) {
+      return true;
+    }
+  }
+  return false;
+}
+
+// True when a NEXT closes the FOR now running, somewhere below it in the same program. RTN does not end the search: an RTN inside the body is the early exit the
+// specification allows, and stopping there would refuse a loop that is written correctly.
+static bool_t structForHasNext(void) {
+  uint8_t *step = findNextStep(currentStep);
+  uint16_t depth = 0;
+
+  while(step != NULL && !isAtEndOfProgram(step) && !isAtEndOfPrograms(step)) {
+    if(structStepIs(step, ITM_FOR)) {
+      depth++;
+    }
+    else if(structStepIs(step, ITM_NEXT)) {
+      if(depth == 0) {
+        return true;
+      }
+      depth--;
+    }
+    step = findNextStep(step);
+  }
+  return false;
+}
+
+// True when the two registers hold the same value. Long and short integers compare exactly. A complex value is compared part by part, the ordinary compare having no
+// meaning for it.
+static bool_t structValuesEqual(uint16_t first, uint16_t second) {
+  int8_t cmp;
+
+  if(getRegisterDataType(first) == dtComplex34 || getRegisterDataType(second) == dtComplex34) {
+    real_t firstRe, firstIm, secondRe, secondIm;
+    bool_t cmplx;
+
+    if(!getRegisterAsComplexOrAnyRealQuiet(first,  &firstRe,  &firstIm,  &cmplx)
+    || !getRegisterAsComplexOrAnyRealQuiet(second, &secondRe, &secondIm, &cmplx)) {
+      return false;
+    }
+    realSubtract(&firstRe, &secondRe, &firstRe, &ctxtReal39);
+    realSubtract(&firstIm, &secondIm, &firstIm, &ctxtReal39);
+    return realIsZero(&firstRe) && realIsZero(&firstIm);
+  }
+  return registerCmp(first, second, &cmp) && cmp == 0;
+}
+
+// True when adding the step to the value leaves it where it was, so no number of passes reaches the end. A step of zero is the plain case; a step too small for the
+// value's digits, and a value so large that the step rounds away, are the same fault and take the same message. The sum is worked in the stack the way NEXT works it, so
+// the two agree digit for digit.
+static bool_t structStepCannotMove(uint16_t value, uint16_t stepReg) {
+  bool_t same;
+
+  copySourceRegisterToDestRegister(REGISTER_X, SAVED_REGISTER_X);
+  copySourceRegisterToDestRegister(REGISTER_Y, SAVED_REGISTER_Y);
+  copySourceRegisterToDestRegister(stepReg, REGISTER_X);
+  copySourceRegisterToDestRegister(value, REGISTER_Y);
+  addition[getRegisterDataType(REGISTER_X)][getRegisterDataType(REGISTER_Y)]();
+  same = (lastErrorCode == ERROR_NONE) && structValuesEqual(REGISTER_X, value);
+  copySourceRegisterToDestRegister(SAVED_REGISTER_X, REGISTER_X);
+  copySourceRegisterToDestRegister(SAVED_REGISTER_Y, REGISTER_Y);
+  return same;
+}
+
+// True when the counter has passed the end value, which ends the loop. A real or integer counter compares against the end directly, upwards for a positive step and
+// downwards for a negative one, in an arithmetic that keeps a long integer exact. A complex value in any of the three compares two lengths from the origin instead, the
+// counter's against the end value's, squared so no root is needed and no answer changes.
+static bool_t structCounterPastEnd(uint16_t counter, uint16_t endReg, uint16_t stepReg) {
+  int8_t cmp;
+
+  if(getRegisterDataType(counter) == dtComplex34 || getRegisterDataType(endReg) == dtComplex34
+  || getRegisterDataType(stepReg) == dtComplex34) {
+    real_t counterRe, counterIm, endRe, endIm, reach, target, term;
+    bool_t cmplx;
+
+    if(!getRegisterAsComplexOrAnyRealQuiet(counter, &counterRe, &counterIm, &cmplx)
+    || !getRegisterAsComplexOrAnyRealQuiet(endReg,  &endRe,     &endIm,     &cmplx)) {
+      return true; // a value the arithmetic cannot read ends the loop instead of running for ever
+    }
+    realMultiply(&counterRe, &counterRe, &reach,  &ctxtReal39);
+    realMultiply(&counterIm, &counterIm, &term,   &ctxtReal39);
+    realAdd(&reach, &term, &reach, &ctxtReal39);
+    realMultiply(&endRe, &endRe, &target, &ctxtReal39);
+    realMultiply(&endIm, &endIm, &term,   &ctxtReal39);
+    realAdd(&target, &term, &target, &ctxtReal39);
+    realCompare(&reach, &target, &term, &ctxtReal39);
+    return !realIsZero(&term) && realIsPositive(&term);
+  }
+
+  real_t step39;
+
+  if(!registerCmp(counter, endReg, &cmp) || !getRegisterAsAnyRealQuiet(stepReg, &step39)) {
+    return true;
+  }
+  return realIsPositive(&step39) ? (cmp > 0) : (cmp < 0);
+}
+
+// True when the step carried the counter the wrong way. A short integer does that when the addition passes the word size and wraps: the counter reappears at the far end
+// and can never reach its end value. The loop ends there, holding the last value that did not wrap.
+static bool_t structStepWentBackwards(uint16_t sum, uint16_t counter, uint16_t stepReg) {
+  int8_t cmp;
+  real_t step39;
+
+  if(getRegisterDataType(counter) == dtComplex34 || getRegisterDataType(sum) == dtComplex34) {
+    return false; // a complex counter has no direction, and its own length test ends the loop
+  }
+  if(!registerCmp(sum, counter, &cmp) || !getRegisterAsAnyRealQuiet(stepReg, &step39)) {
+    return false;
+  }
+  return realIsPositive(&step39) ? (cmp < 0) : (cmp > 0);
+}
+
+// One step of the counter, and whether that step passed the end. The addition runs in the stack the way an arithmetic store does, borrowing the same two saved registers,
+// so a NEXT costs what a STO+ costs and leaves X and Y as it found them. The result is written back only when the loop runs again: a step past the end is not taken and
+// the counter keeps the value the last pass ran with.
+static bool_t structStepAndTest(uint16_t counter, uint16_t endReg, uint16_t stepReg) {
+  bool_t past;
+
+  copySourceRegisterToDestRegister(REGISTER_X, SAVED_REGISTER_X);
+  copySourceRegisterToDestRegister(REGISTER_Y, SAVED_REGISTER_Y);
+  copySourceRegisterToDestRegister(stepReg, REGISTER_X);
+  copySourceRegisterToDestRegister(counter, REGISTER_Y);
+  if(getRegisterDataType(REGISTER_Y) == dtShortInteger) {
+    *(REGISTER_SHORT_INTEGER_DATA(REGISTER_Y)) &= shortIntegerMask;
+  }
+  addition[getRegisterDataType(REGISTER_X)][getRegisterDataType(REGISTER_Y)]();
+  if(lastErrorCode == ERROR_NONE && structValuesEqual(REGISTER_X, counter)) { // the counter has grown until the step rounds away, so the end is now
+    displayCalcErrorMessage(ERROR_STEP_OF_ZERO, ERR_REGISTER_LINE, REGISTER_X); // unreachable whatever the FOR was given
+  }
+  past = (lastErrorCode != ERROR_NONE) || structStepWentBackwards(REGISTER_X, counter, stepReg) || structCounterPastEnd(REGISTER_X, endReg, stepReg);
+  if(!past) {
+    fnStore(counter);
+  }
+  copySourceRegisterToDestRegister(SAVED_REGISTER_X, REGISTER_X);
+  copySourceRegisterToDestRegister(SAVED_REGISTER_Y, REGISTER_Y);
+  return past;
+}
+
+// FOR opens a counted structure. The start comes from Z, the end from Y and the step from X, the layout Σₙ uses, and all three leave the stack. The start goes to the
+// counter; the end and the step go to two local registers of the structure's own, above whatever the routine declared. The body always runs once, because the comparison
+// is at the NEXT.
+void fnFor(uint16_t regist) {
+  if(programRunStop != PGM_RUNNING) {
+    return;
+  }
+  if(structCounterIsRefused(regist) || !isRegInRange(regist)) { // the quiet range test, so the counter's own message is the one that shows
+    displayCalcErrorMessage(ERROR_INVALID_COUNTER_REGISTER, ERR_REGISTER_LINE, REGISTER_X);
+    return;
+  }
+  if(structStepCannotMove(REGISTER_Z, REGISTER_X)) { // the start plus the step, against the start
+    displayCalcErrorMessage(ERROR_STEP_OF_ZERO, ERR_REGISTER_LINE, REGISTER_X);
+    return;
+  }
+  if(!structForHasNext()) {
+    displayCalcErrorMessage(ERROR_NEXT_NOT_FOUND, ERR_REGISTER_LINE, REGISTER_X);
+    return;
+  }
+  structDropDeadLoops();
+  uint16_t row = structLoopOfStep();
+  uint16_t base = currentNumberOfLocalRegisters;
+
+  if(row < STRUCT_MAX_LOOPS && structLoopRegistersLive(row)) {
+    return; // this FOR is running already, reached again by BST or by a GTO, so its loop carries on untouched and the stack is left alone
+  }
+  {
+    if(row < STRUCT_MAX_LOOPS) { // the row outlived its registers, which a run that ended inside the loop does, so it is free again
+      structLoopStep[row] = 0;
+    }
+    if(structLoopOfCounter(regist) < STRUCT_MAX_LOOPS) { // a loop of this level already counts in it, so neither could ever end
+      displayCalcErrorMessage(ERROR_INVALID_COUNTER_REGISTER, ERR_REGISTER_LINE, REGISTER_X);
+      return;
+    }
+    row = structFreeLoopRow();
+    if(row >= STRUCT_MAX_LOOPS || base + STRUCT_FOR_LOCALS > STRUCT_MAX_LOCALS) {
+      displayCalcErrorMessage(ERROR_NESTING_TOO_DEEP, ERR_REGISTER_LINE, REGISTER_X);
+      return;
+    }
+    allocateLocalRegisters(base + STRUCT_FOR_LOCALS);
+    if(lastErrorCode != ERROR_NONE) {
+      return;
+    }
+    structLoopCounter[row] = regist;
+    structLoopBase[row] = FIRST_LOCAL_REGISTER + base; // where its two registers are, not merely that they are on top
+    structLoopLevel[row] = currentSubroutineLevel;
+    structLoopStep[row] = currentLocalStepNumber; // last, since it is what marks the row taken
+  }
+  copySourceRegisterToDestRegister(REGISTER_Y, FIRST_LOCAL_REGISTER + base);
+  copySourceRegisterToDestRegister(REGISTER_X, FIRST_LOCAL_REGISTER + base + 1);
+  fnDrop(NOPARAM);
+  fnDrop(NOPARAM);
+  fnStore(regist); // the start stands in X now, so the counter is filled the way any STO fills its target
+  fnDrop(NOPARAM);
+}
+
+// NEXT steps the counter and decides the pass. A row for a running loop of its counter at its own subroutine level is what says the two local registers at the top of the
+// level are its own: a stray NEXT, a body reached by a GTO, and a jump over the FOR all arrive with no such row. Past the end the registers and the row go and the run
+// carries on below, otherwise it returns to the step after the FOR, which the row names.
+void fnNext(uint16_t regist) {
+  if(programRunStop != PGM_RUNNING) {
+    return;
+  }
+  if(structCounterIsRefused(regist) || !isRegInRange(regist)) {
+    displayCalcErrorMessage(ERROR_INVALID_COUNTER_REGISTER, ERR_REGISTER_LINE, REGISTER_X);
+    return;
+  }
+  structDropDeadLoops();
+  const uint16_t row = structLoopOfCounter(regist);
+
+  // A loop of this level that opened at a later step is inside this one and still running, so this NEXT closes out of order. Registers that are no longer there are a
+  // LocR or a PopLR that deleted them under the loop, and reading whatever took their place would answer wrongly and say nothing.
+  if(row >= STRUCT_MAX_LOOPS || structInnerLoopStillOpen(row) || !structLoopRegistersLive(row)) {
+    displayCalcErrorMessage(ERROR_NEXT_WITHOUT_FOR, ERR_REGISTER_LINE, REGISTER_X);
+    return;
+  }
+  const uint16_t base = structLoopBase[row];
+
+  const bool_t past = structStepAndTest(regist, base, base + 1);
+
+  if(lastErrorCode != ERROR_NONE) {
+    return;
+  }
+  if(!past) {
+    currentLocalStepNumber = structLoopStep[row] + 1; // the step after the FOR, from the row, so no search is made on a pass
+    defineCurrentStep();
+    return;
+  }
+  structLoopStep[row] = 0;
+  allocateLocalRegisters(structLoopBase[row] - FIRST_LOCAL_REGISTER); // back to what the level held before this FOR grew it
+  fnSkip(0);
+}
+
+// True when the byte range holds a STRUCT step that pairs: a numbered step, or a FOR or a NEXT. The editor asks before it inserts or deletes a range.
 bool_t structRangeHasNumbered(uint8_t *from, uint8_t *to) {
   uint8_t *step = from;
 
   while(step != NULL && step < to) {
-    if(structOpHasNumber(structOpOfStep(step))) {
+    const uint16_t op = structPlainOp(structOpOfStep(step));
+
+    if(structOpHasNumber(op) || op == ITM_FOR || op == ITM_NEXT) { // a FOR or a NEXT leaving the program unpairs the rest as surely as a numbered step
       return true;
     }
     step = findNextStep(step);
@@ -322,8 +709,8 @@ bool_t structRangeHasNumbered(uint8_t *from, uint8_t *to) {
   return false;
 }
 
-// Set every partner number of the open program back to 0. An edit that adds or removes a numbered step can leave the rest paired wrongly, and the
-// numbers are what the run and the file writer check, so they go and VALID puts them back.
+// Set every partner number of the open program back to 0. An edit that adds or removes a numbered step can leave the rest paired wrongly, and the numbers are what the
+// run and the file writer check, so they go and VALID puts them back.
 void structClearProgramNumbers(void) {
   uint8_t *step = beginOfCurrentProgram;
 
@@ -337,15 +724,75 @@ void structClearProgramNumbers(void) {
   }
 }
 
-// True when a structure step of the selected program carries a number outside 01 to 99. Such a program can be neither stored nor run, so the file writer
-// asks before it opens the file. The caller has already selected the program.
+// The marked form of a FOR or a NEXT. Only VALID writes it and only VALID takes it off. Reaching one in a run means VALID has not passed the structure since it was last
+// edited, so the run stops with the message the numbered structures give for the same thing.
+void fnForNotChecked(uint16_t regist) {
+  temporaryInformation = TI_NO_INFO;
+  displayCalcErrorMessage(ERROR_STRUCTURE_NOT_NUMBERED, ERR_REGISTER_LINE, REGISTER_X);
+}
+
+// Write the marked form of a FOR or a NEXT over the step given. Both forms are two op code bytes and carry the same counter, so only the second byte changes and no step
+// moves.
+static void structMarkNotChecked(uint8_t *step) {
+  uint16_t op = structOpOfStep(step);
+
+  if(op == ITM_FOR) {
+    *(step + 1) = ITM_FORx & 0xff;
+  }
+  else if(op == ITM_NEXT) {
+    *(step + 1) = ITM_NEXTx & 0xff;
+  }
+}
+
+// Take the mark off every FOR and NEXT of the open program. VALID does this only when the walk found no fault in them.
+static void structClearMarks(void) {
+  uint8_t *step = beginOfCurrentProgram;
+
+  while(step != NULL && step < endOfCurrentProgram && !isAtEndOfProgram(step) && !isAtEndOfPrograms(step)) {
+    uint16_t op = structOpOfStep(step);
+
+    if(op == ITM_FORx) {
+      *(step + 1) = ITM_FOR & 0xff;
+    }
+    else if(op == ITM_NEXTx) {
+      *(step + 1) = ITM_NEXT & 0xff;
+    }
+    step = findNextStep(step);
+  }
+}
+
+// Forget that VALID has checked the FOR structures of the open program: every FOR and NEXT goes back to the not checked form. An edit that adds or removes a FOR or a
+// NEXT calls this, as it calls the number clearing above, and for the same reason: what is left may pair wrongly.
+void structClearForChecked(void) {
+  uint8_t *step = beginOfCurrentProgram;
+
+  while(step != NULL && step < endOfCurrentProgram && !isAtEndOfProgram(step) && !isAtEndOfPrograms(step)) {
+    uint16_t op = structOpOfStep(step);
+
+    if(op == ITM_FOR) {
+      *(step + 1) = ITM_FORx & 0xff;
+    }
+    else if(op == ITM_NEXT) {
+      *(step + 1) = ITM_NEXTx & 0xff;
+    }
+    step = findNextStep(step);
+  }
+}
+
+// True when a structure step of the selected program carries no valid partner number, or is a FOR or a NEXT that VALID has not passed. Such a program can be neither
+// stored nor run, so the file writer asks before it opens the file. The caller has already selected the program.
 bool_t structProgramHasUnnumbered(void) {
   uint8_t *step = beginOfCurrentProgram;
 
   while(step != NULL && step < endOfCurrentProgram && !isAtEndOfProgram(step) && !isAtEndOfPrograms(step)) {
     uint8_t *nextStep = findNextStep(step);
 
-    if(structOpHasNumber(structOpOfStep(step)) && nextStep != NULL && nextStep - step >= 3 && !structNumberIsValid(*(step + 2))) {
+    const uint16_t op = structOpOfStep(step);
+
+    if(op == ITM_FORx || op == ITM_NEXTx) { // VALID has not passed this structure, so the program can be neither stored nor run
+      return true;
+    }
+    if(structOpHasNumber(op) && nextStep != NULL && nextStep - step >= 3 && !structNumberIsValid(*(step + 2))) {
       return true;
     }
     step = nextStep;
@@ -353,8 +800,7 @@ bool_t structProgramHasUnnumbered(void) {
   return false;
 }
 
-// A paused run owns the program pointer: it is where R/S resumes. VALID reads the program and must leave that alone, so it only moves the editor when
-// no run is waiting.
+// A paused run owns the program pointer: it is where R/S resumes. VALID reads the program and must leave that alone, so it only moves the editor when no run is waiting.
 static bool_t structMayMoveThePointer(void) {
   return programRunStop == PGM_STOPPED;
 }
@@ -368,8 +814,8 @@ static void structGoToLocalStep(uint16_t localStepNumber) {
   pemCursorIsZerothStep = false;
 }
 
-// The commands that leave a test answer for the step after them, which is what an IF or a DO reads. They are every item a program can hold whose
-// function leaves temporaryInformation at TI_TRUE or TI_FALSE. A new test command has to be added here as well.
+// The commands that leave a test answer for the step after them, which is what an IF or a DO reads. They are every item a program can hold whose function leaves
+// temporaryInformation at TI_TRUE or TI_FALSE. A new test command has to be added here as well.
 TO_QSPI const int16_t structTest[] = {
   ITM_ISE,        ITM_ISG,        ITM_ISZ,        ITM_DSE,        ITM_DSL,        ITM_DSZ,
   ITM_XEQU,       ITM_XNE,        ITM_XEQUP0,     ITM_XEQUM0,     ITM_XAEQU,      ITM_XLT,
@@ -406,29 +852,32 @@ static void structReportFault(uint16_t localStepNumber, uint16_t error) {
   displayCalcErrorMessage(error, ERR_REGISTER_LINE, REGISTER_X);
 }
 
-// One walk of the open program, from its first step to its END. It checks the structures and, on the second call, numbers them: every structure gets
-// its own number, in the order the openers appear, IF and WHILE in two series of their own. A fault stops the walk with the editor on the offending
-// step, and nothing is numbered, because the checking call always runs first.
+// One walk of the open program, from its first step to its END. It checks the structures and, on the second call, numbers them: every structure gets its own number, in
+// the order the openers appear, IF and WHILE in two series of their own. A fault stops the walk with the editor on the offending step, and nothing is numbered, because
+// the checking call always runs first.
 static bool_t structWalkProgram(bool_t numbering) {
   uint8_t *step = beginOfCurrentProgram;
   uint16_t localStepNumber = 1, depth = 0, previousOp = 0, previousStepOp = 0;
   uint16_t ifNext = 0, whileNext = 0;
   bool_t ifPending = true, whilePending = true; // a series that has issued no number since the last boundary has nothing to separate
+  bool_t forSeen = false;                       // a FOR has taken local registers of its own in this routine, so no LocR may set the count after it
+  uint8_t *firstForStep = NULL;                 // that first FOR, which is what a LocR after it would rob
 
   while(step != NULL && step < endOfCurrentProgram && !isAtEndOfProgram(step) && !isAtEndOfPrograms(step)) {
-    uint16_t op = structOpOfStep(step);
+    uint16_t op = structPlainOp(structOpOfStep(step)); // a step VALID marked last time is checked again as the structure it is
     uint8_t *nextStep = findNextStep(step);
 
-    // A label after a return starts the next routine, with any number of REMs between the two. A structure still open there closes in a routine of its
-    // own, so it is marked and its closers take a number of their own, which its opener does not carry. No jump then pairs the two.
+    // A label after a return starts the next routine, with any number of REMs between the two. A structure still open there closes in a routine of its own, so it is
+    // flagged as crossed and its closers take a fresh number, which its opener does not carry. No jump then pairs the two.
     if(op == ITM_LBL && (previousOp == ITM_RTN || previousOp == ITM_RTNP1)) {
       uint16_t open;
 
+      forSeen = false; // the next routine declares its own local registers from the start
       for(open = 0; open < depth; open++) {
         structOpenCrossed[open] = true;
       }
-      // The new routine starts above the numbers of the one before it. One boundary costs one number, however many boundaries follow one another. A
-      // structure open across the boundary takes a fresh number for its closers, which separates it already, so no step is spent on top of that.
+      // The new routine starts above the numbers of the one before it. One boundary costs one number, however many boundaries follow one another. A structure open across
+      // the boundary takes a fresh number for its closers, which separates it already, so no step is spent on top of that.
       if(depth == 0) {
         if(!ifPending) {
           if(ifNext < STRUCT_MAX_NUMBER) {
@@ -445,14 +894,54 @@ static bool_t structWalkProgram(bool_t numbering) {
       }
     }
 
-    // The step before an IF or a DO has to leave a test answer. Nothing stands between the two, so this reads the step itself and not the last step
-    // that was not a REM.
+    // The step before an IF or a DO has to leave a test answer. Nothing stands between the two, so this reads the step itself and not the last step that was not a REM.
     if((op == ITM_IF || op == ITM_DO) && !structOpIsTest(previousStepOp)) {
       structReportFault(localStepNumber, ERROR_IF_DO_CONDITION_MISSING);
       return false;
     }
 
-    if(op == ITM_IF || op == ITM_WHILE) {
+    // A FOR takes two local registers at the top of its level and a NEXT reads them back. LocR and PopLR set the count outright, so either of them after the first FOR of
+    // the routine would take that pair away. The routine declares what it needs before its first FOR, and the count is left alone after.
+    if(op == ITM_FOR) {
+      if(!forSeen) {
+        firstForStep = step;
+      }
+      forSeen = true;
+    }
+    else if(forSeen && (op == ITM_LocR || op == ITM_POPLR)) {
+      structMarkNotChecked(firstForStep); // the LocR is the offending step, but the FOR whose registers it would take is what must not run
+      structReportFault(localStepNumber, ERROR_OUT_OF_RANGE);
+      return false;
+    }
+
+    // FOR and NEXT go on the same stack as IF and WHILE, so a structure crossing another is caught wherever the crossing happens. They take no number: the counter pairs
+    // them, and the counter written on the NEXT has to be the one written on the FOR it closes.
+    if(op == ITM_FOR) {
+      if(depth >= STRUCT_MAX_NESTING) {
+        structReportFault(localStepNumber, ERROR_NESTING_TOO_DEEP);
+        return false;
+      }
+      structOpenedBy[depth] = op;
+      structOpenSawDo[depth] = false;
+      structOpenStepNumber[depth] = localStepNumber;
+      structOpenCrossed[depth] = false;
+      structOpenForStep[depth] = step;
+      depth++;
+    }
+    else if(op == ITM_NEXT) {
+      if(depth == 0 || structOpenedBy[depth - 1] != ITM_FOR) {
+        structMarkNotChecked(step);
+        structReportFault(localStepNumber, depth == 0 ? ERROR_NEXT_WITHOUT_FOR : ERROR_STRUCTURES_OVERLAP);
+        return false;
+      }
+      if(!structStepsSameCounter(structOpenForStep[depth - 1], step)) {
+        structMarkNotChecked(structOpenForStep[depth - 1]);
+        structReportFault(structOpenStepNumber[depth - 1], ERROR_NEXT_WITHOUT_FOR);
+        return false;
+      }
+      depth--;
+    }
+    else if(op == ITM_IF || op == ITM_WHILE) {
       if(depth >= STRUCT_MAX_NESTING) {
         structReportFault(localStepNumber, ERROR_NESTING_TOO_DEEP);
         return false;
@@ -493,8 +982,8 @@ static bool_t structWalkProgram(bool_t numbering) {
         return false;
       }
     }
-    // A closer takes the number its opener was given, unless a routine boundary came between them, when it takes a fresh one instead. Both passes
-    // allocate, so both count the same numbers.
+    // A closer takes the number its opener was given, unless a routine boundary came between them, when it takes a fresh one instead. Both passes allocate, so both count
+    // the same numbers.
     if(structOpHasNumber(op) && depth > 0) {
       const uint16_t level = depth - 1;
 
@@ -529,8 +1018,15 @@ static bool_t structWalkProgram(bool_t numbering) {
   }
 
   if(depth > 0) {
-    structReportFault(structOpenStepNumber[depth - 1], ERROR_STRUCTURE_NOT_CLOSED); // the innermost one still open
+    // The innermost one still open. A FOR reaching the END with no NEXT is that message rather than the general one, and the cursor lands on the FOR.
+    if(structOpenedBy[depth - 1] == ITM_FOR) {
+      structMarkNotChecked(structOpenForStep[depth - 1]);
+    }
+    structReportFault(structOpenStepNumber[depth - 1], structOpenedBy[depth - 1] == ITM_FOR ? ERROR_NEXT_NOT_FOUND : ERROR_STRUCTURE_NOT_CLOSED);
     return false;
+  }
+  if(numbering) { // the checking call passed, so nothing here is marked any more
+    structClearMarks();
   }
   return true;
 }

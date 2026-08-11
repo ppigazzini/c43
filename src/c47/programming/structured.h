@@ -4,6 +4,116 @@
 /********************************************//**
  * \file structured.h
  ***********************************************/
+
+/*
+ STRUCT memory. Byte counts are for the DM42, 32-bit pointers.
+
+══════════════════════════════════════════════════════════════════════════════════
+ 1.  PROGRAM MEMORY          persistent, travels with the program
+══════════════════════════════════════════════════════════════════════════════════
+
+  IF ₀₁  ELSE ₀₁  ENDIF ₀₁        ┌──────┬──────┬──────┐
+  WHILE ₀₂  DO ₀₂  ENDWHILE ₀₂    │ 139  │ 104  │  01  │   3 bytes each
+                                  └──────┴──────┴──────┘
+                                    op code       partner
+                                    (2 bytes)     number  ← the number lives HERE,
+                                                            the third byte, nowhere else
+
+  FOR / NEXT, four operand forms  ┌──────┬──────┬──────┐
+      FOR 01      numbered        │ 139  │ 111  │  01  │   3 bytes
+      FOR A       lettered        └──────┴──────┴──────┘   3 bytes
+      FOR →01     indirect        ┌──────┬──────┬──────┬──────┐
+                                  │ 139  │ 111  │ 254  │  01  │   4 bytes
+                                  └──────┴──────┴──────┴──────┘
+      FOR 'CTR'   named           ┌──────┬──────┬──────┬──────┬───────────┐
+                                  │ 139  │ 111  │ 253  │  3   │ C   T   R │   4 + name
+                                  └──────┴──────┴──────┴──────┴───────────┘
+                                                  tag    len
+                                  no partner number byte on FOR or NEXT
+
+  FORₓ 139 113   NEXTₓ 139 114    the not checked forms, same length and same operand,
+                                  second op code byte only
+
+  VALID 139 115   AUTOVALID 139 116                  2 bytes each, no operand
+
+══════════════════════════════════════════════════════════════════════════════════
+ 2.  LABEL LIST               RAM, rebuilt by scanLabelsAndPrograms on every edit
+══════════════════════════════════════════════════════════════════════════════════
+
+  One labelList_t per jump target. Appended after the real labels, so label indices
+  never move.
+
+     entry ┌─────────┬─────────┬───────────────┬────────────────────┐
+           │ program │  step   │ labelPointer  │ instructionPointer │
+           │  int16  │  int32  │    pointer    │      pointer       │
+           └─────────┴─────────┴───────────────┴────────────────────┘
+              DM42 (32-bit) 16 bytes
+              sim  (64-bit) 24 bytes, measured 20 entries = 480 bytes
+
+     gets an entry:  ELSE  ENDIF  WHILE  ENDWHILE  FOR  NEXT  FORₓ  NEXTₓ
+     gets nothing :  IF  DO  VALID
+     option off: no structure entries at all
+
+══════════════════════════════════════════════════════════════════════════════════
+ 3.  VALID WALK ARRAYS        RAM, static, resident whenever the option is on
+══════════════════════════════════════════════════════════════════════════════════
+
+     STRUCT_MAX_NESTING = 63 open structures
+
+     structOpenedBy      [63] × uint16    126
+     structOpenStepNumber[63] × uint16    126
+     structOpenNumber    [63] × uint16    126
+     structOpenSawDo     [63] × bool       63
+     structOpenCrossed   [63] × bool       63
+     structOpenForStep   [63] × pointer   252
+                                         ─────
+                                           756 bytes, fixed, never grows
+
+══════════════════════════════════════════════════════════════════════════════════
+ 4.  RUNNING LOOP TABLE       RAM, static, one row per FOR running anywhere
+══════════════════════════════════════════════════════════════════════════════════
+
+     STRUCT_MAX_LOOPS = 25 loops running at one time, over every subroutine level
+
+     structLoopCounter[25] × uint16    50
+     structLoopStep   [25] × uint16    50
+     structLoopBase   [25] × uint16    50
+     structLoopLevel  [25] × uint8     25
+                                      ────
+                                       175 bytes, fixed, never grows
+
+══════════════════════════════════════════════════════════════════════════════════
+ 5.  A RUNNING FOR            RAM, local registers, allocated by FOR, freed by NEXT
+══════════════════════════════════════════════════════════════════════════════════
+
+     FOR takes  Z=start  Y=end  X=step, and keeps two of them:
+
+     local level ┌─────────────────┬─────────────────┐
+        top ──►  │  base+0  END    │  base+1  STEP   │   the counter itself is an
+                 └─────────────────┴─────────────────┘   ordinary register, no extra
+                   4-byte header     4-byte header       cost
+
+     value size follows the type handed to FOR, measured:
+        real34 end and step        40 bytes
+        small long integer         32 bytes
+
+     freed by NEXT when past the end, and by RTN with the level
+     ceiling 99 local registers per subroutine level → 49 FOR nested in one level
+
+     A running IF or WHILE costs nothing: no stack, no table, no allocation. They
+     jump through the label list that already exists.
+
+══════════════════════════════════════════════════════════════════════════════════
+ 6.  QSPI                     flash, not RAM
+══════════════════════════════════════════════════════════════════════════════════
+
+     structTest[62] × int16 = 124 bytes, the items VALID accepts as a condition
+
+*/
+
+
+
+
 #if !defined(STRUCTURED_H)
   #define STRUCTURED_H
 
@@ -13,7 +123,10 @@
   void     fnWhile                   (uint16_t structureNumber);
   void     fnDo                      (uint16_t structureNumber);
   void     fnEndwhile                (uint16_t structureNumber);
+  void     fnFor                     (uint16_t regist);
+  void     fnNext                    (uint16_t regist);
   void     fnValid                   (uint16_t unusedButMandatoryParameter);
+  void     structClearLoops          (void);
   uint16_t structFusedOp             (uint8_t *step);
   bool_t   structNoLegacySkip        (uint8_t *step);
   bool_t   structOpHasNumber         (uint16_t op);
@@ -23,4 +136,8 @@
   bool_t   structProgramHasUnnumbered(void);
   bool_t   structRangeHasNumbered    (uint8_t *from, uint8_t *to);
   void     structClearProgramNumbers (void);
+  void     structClearForChecked     (void);
+  void     fnForNotChecked           (uint16_t regist);
+  uint16_t structPlainOp             (uint16_t op);
+  uint16_t structNotCheckedOp        (uint16_t op);
 #endif // !STRUCTURED_H

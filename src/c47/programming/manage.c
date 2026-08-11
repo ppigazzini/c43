@@ -246,6 +246,7 @@ void deleteStepsFromTo(uint8_t *from, uint8_t *to) {
   // followed has taken this address, and clearing then would strip a program the user never touched.
   if(structRangeHasNumbered(from, to)) {
     structClearProgramNumbers();
+    structClearForChecked();
   }
   xcopy(from, to, (firstFreeProgramByte - to) + 2);
   firstFreeProgramByte -= opSize;
@@ -783,6 +784,9 @@ static void _insertInProgram(const uint8_t *dat, uint16_t size) {
   scanLabelsAndPrograms();
   if(structOpHasNumber(insertedOp)) { // a numbered step joining the program repairs nothing, so VALID numbers them all again
     structClearProgramNumbers();
+  }
+  if(insertedOp == ITM_FORx || insertedOp == ITM_NEXTx) { // a FOR or a NEXT joining the program unchecks the ones already there
+    structClearForChecked();
   }
   dynamicMenuItem = -1;
   goToGlobalStep(globalStepNumber);
@@ -1419,10 +1423,12 @@ static void _pemCloseAngleInput(int item) {
   }
 }
 
-void insertStepInProgram(const int16_t func) {
+void insertStepInProgram(const int16_t newFunc) {
                                 #if defined(DEBUG_PGM)
                                   print_caller(NULL);
                                 #endif
+  // A FOR or a NEXT enters in the form VALID has not passed, as a new partner number enters as 00. VALID has to run before the program will.
+  const int16_t func = structNotCheckedOp(newFunc);
   uint32_t opBytes = (func >= 128) ? 2 : 1;
 
   if(func == ITM_END) {

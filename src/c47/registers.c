@@ -1567,10 +1567,10 @@ int16_t indirectAddressing(calcRegister_t regist, uint16_t parameterType, int16_
   int16_t value;
   bool_t isValidAlpha = false;
   #if defined(PC_BUILD)
-    printf("parameterType %u\n", parameterType);
-    fflush(stdout);
-    printf("currentNumberOfLocalFlags %u\n", currentNumberOfLocalFlags);
-    fflush(stdout);
+    //printf("parameterType %u\n", parameterType);
+    //fflush(stdout);
+    //printf("currentNumberOfLocalFlags %u\n", currentNumberOfLocalFlags);
+    //fflush(stdout);
   #endif   // PC_BUILD
 
   switch(parameterType) {
@@ -2481,6 +2481,7 @@ bool_t isFunctionAllowingNewVariable(uint16_t op) {
     case ITM_Tex:
     case ITM_INTEGRAL:
     case ITM_INTEGRAL_YX:
+    case ITM_FOR:
       return true;
 
     default:

@@ -192,7 +192,7 @@ IPGRP1x,                             xxx,        0,                             
 3,                                   0,          FLAG_PFX_ALL,                   xxx,             xxx,                  xxx,                    xxx,             xxx,             xxx,
 3,                                   0,          FLAG_DREAL,                     xxx,             xxx,                  xxx,                    xxx,             xxx,             xxx,
 3,                                   1,          xxx,                            xxx,             FLAG_DREAL,           FLAG_DREAL,             xxx,             xxx,             xxx,
-
+3,                                   1,          FLAG_AUTOVALID,                 xxx,             FLAG_AUTOVALID,       FLAG_AUTOVALID,         FLAG_AUTOVALID,  xxx,             xxx,
 
 
 DenMaX,                              xxx,        64,                             xxx,             120,                  999,                    64,              xxx,             xxx,

@@ -1,0 +1,59 @@
+rejig STRUCT ops: adds items 2927 FOR and 2928 NEXT, argument type ARG_REGISTER, because items.c gives both TM_STORCL and PTP_REGISTER, not the value byte IF/WHILE take.
+Baseline: rejig fossil trunk [c0885a6f9d] with rejig_STRUCT_ops_2920-2922_trunk_c0885a6f9d_JM1.patch and rejig_STRUCT_ops_2924-2926_trunk_c0885a6f9d_JM2.patch already applied, ~/rejig/rpn/r47/rejig/program/ops.go.
+Apply from ~/rejig/rpn with:  patch -p0 < rejig_STRUCT_ops_2927-2928_trunk_c0885a6f9d_JM3.patch
+Rebuild with:  cd r47/rejig && go build -buildvcs=false -ldflags="-X rejig/mode.Branch=trunk" -o rejig ./cmd/rejig
+MaxValidOpCode stays at the 2929 JM2 set, since 2929 VALID is still the last coded item.
+
+Index: r47/rejig/program/ops.go
+==================================================================
+--- r47/rejig/program/ops.go
++++ r47/rejig/program/ops.go
+@@ -2354,21 +2354,21 @@
+ 	OP_ProgrammedDeriv                               // 2882 PGMDRV
+ 	OP_1stDerivVar                                   // 2883 f'(𝑥)
+ 	OP_2ndDerivVar                                   // 2884 f"(𝑥)
+ )
+ 
+-// Structured programming (2920–2926).
++// Structured programming (2920–2928).
+ const (
+ 	OP_If       OpCode = 2920 + iota // 2920 IF
+ 	OP_Else                          // 2921 ELSE
+ 	OP_Endif                         // 2922 ENDIF
+ 	_                                // 2923 STRUCT menu, not programmable
+ 	OP_While                         // 2924 WHILE
+ 	OP_Do                            // 2925 DO
+ 	OP_Endwhile                      // 2926 ENDWHILE
+-	//                               // 2927 FOR, named but not yet coded
+-	//                               // 2928 NEXT, named but not yet coded
++	OP_For                           // 2927 FOR
++	OP_Next                          // 2928 NEXT
+ 	//                               // 2929 VALID, coded but PTP_DISABLED
+ )
+ 
+ // Maximum op code value presently defined at the end of items.c in the
+ // R47 source code.  Duplicated here as a sanity check each time we
+@@ -3811,10 +3811,11 @@
+ 	{OP_Floor, "\u230A\U0001D465\u230B", ARG_NONE, AliasMap{
+ 		HP42SName:    `FLOOR`,
+ 		AltSpelling1: "\u230A;x\u230B;",
+ 		AltSpelling2: `floor(x)`}},
+ 	{OP_FontBrowser, "FBR", ARG_NONE, nil},
++	{OP_For, "FOR", ARG_REGISTER, nil},
+ 	{OP_FractionType, "a-b/c", ARG_NONE, nil},
+ 	{OP_From_ms, ".ms\u207B\u00B9", ARG_NONE, AliasMap{HP42SName: `from.ms`}},
+ 	{OP_From_ymd, "\U0001D53B\u2192x", ARG_NONE, AliasMap{
+ 		HP42SName:    `D->x`,
+ 		AltSpelling1: "\u2145\u2192x"}},
+@@ -4136,10 +4137,11 @@
+ 	{OP_NSWAP, "NSWAP", ARG_VALUE_8, nil},
+ 	{OP_NUMBR_Q, "Number?", ARG_NONE, AliasMap{AltSpelling1: `NUMBR?`}},
+ 	{OP_Neighb, "NEIGHB", ARG_NONE, nil},
+ 	{OP_NewMatrix, "M.NEW", ARG_NONE, AliasMap{
+ 		R47MenuName: `NEW`, AltSpelling1: `NEWMAT`}},
++	{OP_Next, "NEXT", ARG_REGISTER, nil},
+ 	{OP_NextPrime, "NEXTP", ARG_NONE, nil},
+ 	{OP_OPENM, "OPENM", ARG_LABEL, nil},
+ 	{OP_Off, "OFF", ARG_NONE, nil},
+ 	{OP_OldMatrix, "M.OLD", ARG_NONE, AliasMap{R47MenuName: `OLD`}},
+ 	{OP_OpA_Inv, "[A\u207B\u00B9]", ARG_NONE, AliasMap{

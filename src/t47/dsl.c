@@ -217,7 +217,7 @@ static bool_t registerCatFn(Jim_Interp *interp, const char *name, void *idx, cha
   if(compareString(name, name, CMP_NAME) != 0) {
     return FALSE;  // not a "name"
   }
-  static const char *exprCommands[] = {"+", "-", "*", "/", "%", "IF", "WHILE", "FOR", NULL};
+  static const char *exprCommands[] = {"+", "-", "*", "/", "%", "IF", "WHILE", "FOR", "INCR", NULL};
   for(int i = 0; exprCommands[i] != NULL; ++i) {
     if(strcmp(cmdName, exprCommands[i]) == 0) {
       return FALSE;  // do not shadow Jim expr arithmetic or control commands (lowercasing happens below); xeq IF etc. still reaches the STRUCT ops

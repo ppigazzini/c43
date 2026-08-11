@@ -2351,7 +2351,7 @@
 #define SFL_PDIFF                   2296
 #define SFL_PSHADE                  2297
 #define SFL_SBadm                   2298
-#define SFL_2299                    2299
+#define SFL_AUTOVALID               2299
 #define SFL_2300                    2300
 #define SFL_2301                    2301
 #define SFL_2302                    2302
@@ -3046,10 +3046,10 @@
 #define ITM_ENDWHILE                2926 // STRUCT programming
 #define ITM_FOR                     2927 // STRUCT programming
 #define ITM_NEXT                    2928 // STRUCT programming
-#define ITM_VALID                   2929 // STRUCT programming
-#define ITM_2930                    2930 // STRUCT programming spare
-#define ITM_2931                    2931 // STRUCT programming spare
-#define ITM_2932                    2932 // STRUCT programming spare
+#define ITM_FORx                    2929 // STRUCT programming, the form of FOR that VALID has not passed
+#define ITM_NEXTx                   2930 // STRUCT programming, the form of NEXT that VALID has not passed
+#define ITM_VALID                   2931 // STRUCT programming
+#define ITM_AUTOVALID               2932 // STRUCT programming
 
 #define LAST_ITEM                   2933
 

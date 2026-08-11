@@ -575,6 +575,7 @@
   \par\medskip\needspace{4\baselineskip}%
   \small
   \begin{longtable}{@{}l l >{\raggedright\arraybackslash}p{\dimexpr\textwidth-\revwidth\relax}@{}}
+  \caption{The revision history of this note.}\label{tab:revisions} \\
   \toprule
   \hd{Rev} & \hd{Date} & \hd{Description} \\
   \midrule
@@ -586,9 +587,7 @@
   \bottomrule
   \endlastfoot
 }{%
-  \end{longtable}%
-  \addtocounter{table}{-1}% the history carries no caption, so it must not consume a table number
-  \par\medskip}
+  \end{longtable}\par\medskip}
 \newcommand{\revision}[3]{#1 & #2 & #3 \\}
 
 % ---------------------------------------------------------------------------------------------------
