@@ -333,6 +333,9 @@ void resetKeytimers(void) {
 
   void Setup_MultiPresses(int16_t result) {                            //Setup and start double press for DROP timer, and check for second press
     JM_auto_doublepress_autodrop_enabled = 0;                          //JM TIMER CLRDROP. Autodrop means double click normal key.
+    if(currentMenu() == -MNU_SHOW) {                                   //blank menu: SHOW, WHO or a programmed plot is on screen, so no key arms a timer
+      return;
+    }
     int16_t tmp = 0;
     if(calcMode == CM_NORMAL && result == ITM_BACKSPACE && tam.mode == 0 && !getSystemFlag(FLAG_CLX_DROP)) {             //Set up backspace double click to DROP
       tmp = ITM_DROP;
@@ -360,6 +363,9 @@ void resetKeytimers(void) {
     int16_t longpressDelayedkey1 = 0;                                   //To Setup the timer locally for the next timed stage
             longpressDelayedkey2 = 0;                                   //To Store the next timed stage
             longpressDelayedkey3 = 0;                                   //To Store the next timed stage
+    if(currentMenu() == -MNU_SHOW) {                                    //blank menu: SHOW, WHO or a programmed plot is on screen, so no key arms a timer
+      return;
+    }
 
 
     int16_t           tmpp_ = getSystemFlag(FLAG_USER) ? kbd_usr[key_no].primary  : kbd_std[key_no].primary;
