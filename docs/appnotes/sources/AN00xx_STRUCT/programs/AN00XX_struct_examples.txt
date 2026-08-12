@@ -17,6 +17,8 @@ LBL ‘ALLPGM’
   XEQ ‘W0’
   XEQ ‘WW’
   XEQ ‘SUM1’
+  XEQ ‘YS’
+  XEQ ‘YR’
   XEQ ‘FRAC’
   XEQ ‘FRC3’
   XEQ ‘RND1’
@@ -154,6 +156,32 @@ LBL ‘ALLPGM’
     STO+ R01
     DROP𝑥
     NEXT R00
+    RTN
+  END
+
+  LBL ‘YS’
+    # The same sum with FORyx, two numbers instead of three. R01 reads 5050 and the counter ends at 100.
+    0
+    STO R01
+    1
+    100
+    FOR𝑦ˣ R00
+    RCL R00
+    STO+ R01
+    DROP𝑥
+    NEXT R00
+    RTN
+  END
+
+  LBL ‘YR’
+    # FORyx counting down, the end value below the start. Ten down to zero, eleven passes, R01 reads 11.
+    0
+    STO R01
+    10
+    0
+    FOR𝑦ˣ R02
+    INCR R01
+    NEXT R02
     RTN
   END
 

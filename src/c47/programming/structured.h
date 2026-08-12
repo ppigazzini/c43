@@ -34,6 +34,9 @@
   FORₓ 139 113   NEXTₓ 139 114    the not checked forms, same length and same operand,
                                   second op code byte only
 
+  FORʸˣ 139 117  FORʸˣₓ 139 118   the FOR that works out its own step, and its not checked
+                                  form, the same four operand forms and the same NEXT
+
   VALID 139 115   AUTOVALID 139 116                  2 bytes each, no operand
 
 ══════════════════════════════════════════════════════════════════════════════════
@@ -50,7 +53,7 @@
               DM42 (32-bit) 16 bytes
               sim  (64-bit) 24 bytes, measured 20 entries = 480 bytes
 
-     gets an entry:  ELSE  ENDIF  DO  ENDDO  FOR  NEXT  FORₓ  NEXTₓ
+     gets an entry:  ELSE  ENDIF  DO  ENDDO  FOR  NEXT  FORₓ  NEXTₓ  FORʸˣ  FORʸˣₓ
      gets nothing :  IF  WHILE  VALID
      option off: no structure entries at all
 
@@ -92,7 +95,8 @@
  5.  A RUNNING FOR            RAM, local registers, allocated by FOR, freed by NEXT
 ══════════════════════════════════════════════════════════════════════════════════
 
-     FOR takes  Z=start  Y=end  X=step, and keeps two of them:
+     FOR takes  Z=start  Y=end  X=step, and keeps two of them. FORʸˣ takes
+     Y=start  X=end and makes the step itself, after which it is the same loop:
 
      local level ┌─────────────────┬─────────────────┐
         top ──►  │  base+0  END    │  base+1  STEP   │   the counter itself is an
@@ -133,6 +137,7 @@
   void     fnWhile                   (uint16_t structureNumber);
   void     fnEnddo                   (uint16_t structureNumber);
   void     fnFor                     (uint16_t regist);
+  void     fnForYx                   (uint16_t regist);
   void     fnNext                    (uint16_t regist);
   void     fnValid                   (uint16_t unusedButMandatoryParameter);
   uint16_t structFusedOp             (uint8_t *step);

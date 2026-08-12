@@ -37,8 +37,8 @@
 \section{How a jump finds its target}
 \label{jumps}
 
-    Every \cmd{ELSE}, \cmd{ENDIF}, \cmd{DO}, \cmd{ENDDO}, \cmd{FOR} and \cmd{NEXT} enters the label list
-    when the program is read, alongside \cmd{LBL 01} and the named labels, marked forms included. For \cmd{IF}
+    Every \cmd{ELSE}, \cmd{ENDIF}, \cmd{DO}, \cmd{ENDDO}, \cmd{FOR}, \cmd{FOR𝑦ˣ} and \cmd{NEXT} enters the label
+    list when the program is read, alongside \cmd{LBL 01} and the named labels, marked forms included. For \cmd{IF}
     and \cmd{DO} that list is how a jump finds its target, the same lookup as a jump to a label, and nothing
     is stored between runs.
 
@@ -127,11 +127,52 @@
 
     \cmd{VALID} refuses a \cmd{LocR} or a \cmd{PopLR} anywhere after the first \cmd{FOR} of a routine, whether or
     not that loop's \cmd{NEXT} has closed. The walk sets a flag at the first \cmd{FOR} and clears it at a routine
-    boundary. Stricter than a run needs in the straight case, and not strict enough where a \cmd{GTO} carries the
-    run across a boundary the walk treats as a fresh start: the second routine's \cmd{PopLR} and \cmd{LocR} come
-    before its own first \cmd{FOR}, so they pass, and they take the registers of the loop still running. The
-    run-time guard does not catch it either, since it counts the registers the level holds rather than which
-    ones they are. \cmd{VALID} reads the text and not the run, and this is where that shows.
+    boundary. That is stricter than a run needs where the program runs straight through, and not strict enough
+    where a \cmd{GTO} carries the run across a boundary the walk reads as a fresh start. The second routine's
+    \cmd{PopLR} and \cmd{LocR} come before its own first \cmd{FOR}, so they pass, and they take the registers of
+    the loop still running. The run-time guard misses it too, counting how many registers the level holds rather
+    than which ones. \cmd{VALID} reads the text and not the run, and this is where that shows.
+
+% ===================================================================================================
+\section{The FOR that works out its own step}
+\label{foryx}
+
+    \cmd{FOR𝑦ˣ} is op code 2933 and its unchecked form \cmd{FOR𝑦ˣₓ} is 2934. Both are two bytes, 139 117 and
+    139 118, which puts the pair in the same block as \cmd{FOR} at 139 111 and \cmd{FORₓ} at 139 113, so the
+    mark is written by changing the second op code byte and no step moves. The operand is the counter, in the
+    four forms \cmd{FOR} takes, and there is no third form for \cmd{NEXT}: one \cmd{NEXT} closes either.
+
+    \cmd{fnForYx} reads the start from \reg{Y} and the end value from \reg{X}, works out the step, pushes it and
+    calls \cmd{fnFor}. There is one loop and not two: every rule, every message and every table row belongs to
+    \cmd{FOR}, and \cmd{FOR𝑦ˣ} is a few lines in front of it. The lift that makes room for the step sets the lift
+    flag first, or the end value would not reach \reg{Y} when the step before it left the flag clear.
+
+    \cmd{structPlainOp} maps both \cmd{FOR𝑦ˣ} forms to \cmd{FOR}, as it already mapped \cmd{FORₓ}. Everything
+    that reads a program asks it, so \cmd{VALID}, the listing columns, the jump targets and the address a
+    \cmd{NEXT} rebuilds needed no case of their own. Only the item table, which is what runs a step and what
+    draws it, tells the two apart.
+
+    The step is built in the type the start carries, rather than built once and converted: a long integer start
+    gets a long integer 1, a real start a real 1, a short integer start a short integer 1 in that value's own
+    base, and a complex start a complex 1. Every pass stores the sum back into the counter, so a step of another
+    type would change the counter's type by the second pass. Measured, five types read back after the loop: real
+    stays real, long integer stays long integer, short integer stays short integer, complex stays complex, and a
+    long integer start with a complex end value stays a long integer.
+
+    A short integer 1 that counts down is made by \cmd{convertUInt64ToShortIntegerRegister} with the sign set,
+    which is 0 less 1 in the sign mode in force: \cmd{(\textasciitilde 1)+1} in two's complement and unsigned,
+    \cmd{\textasciitilde 1} in one's complement, and 1 plus the sign bit in sign and magnitude. It is not a
+    negated 1. Unsigned has no negative, so those bits read as a large positive number, the start is past the end
+    and the body runs once, which is what \cmd{FOR} does given $-1$ there.
+
+    \begin{ntable}{@{}l l l l l@{}}{\cmd{FOR𝑦ˣ} counting 1 to 12 and 12 to 1, passes run, 24 measured runs at
+                   word sizes 8, 16 and 32.}{tab:yxsi}
+        \hd{Direction} & \hd{1's compl} & \hd{2's compl} & \hd{Sign and mag} & \hd{Unsigned} \\ \midrule
+        up, 1 to 12                & 12 & 12 & 12 & 12 \\
+        down, 12 to 1              & 12 & 12 & 12 & 1 \\
+    \end{ntable}
+
+    The word size makes no difference to any of the 24, so one row covers all three.
 
 % ===================================================================================================
 \section{The partner numbers}

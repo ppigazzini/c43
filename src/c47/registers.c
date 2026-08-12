@@ -2483,6 +2483,7 @@ bool_t isFunctionAllowingNewVariable(uint16_t op) {
     case ITM_INTEGRAL:
     case ITM_INTEGRAL_YX:
     case ITM_FOR:
+    case ITM_FORYX:
       return true;
 
     default:

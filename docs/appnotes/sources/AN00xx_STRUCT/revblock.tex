@@ -114,4 +114,19 @@
                                guard missing it because it counts how many registers the level holds and not which ones; the load check covers only
                                the last program in a file; and editing a program paused inside a FOR refuses the NEXT with Invalid counter register,
                                leaving the start, the end value and the step on the stack, while deleting the FOR itself closes the loop cleanly.}
+    \revision{0.22}{2026-08-12}{JM. \cmd{FOR𝑦ˣ} added, op code 2933, with its not checked form \cmd{FOR𝑦ˣₓ} at 2934, so the mark is the second op code
+                               byte as it is for \cmd{FOR}. It is given a start in Y and an end value in X and makes the step itself, a 1 towards the
+                               end value, then hands three values to the ordinary \cmd{FOR}, so there is one loop and not two. The 1 is built in the
+                               type the start carries, which keeps the counter's type across every pass. A short integer 1 counting down is 0 less 1 in
+                               the sign mode in force and not a 1 negated. structPlainOp maps both forms to \cmd{FOR}, so \cmd{VALID}, the listing
+                               columns, the jump targets and the resume check needed no case of their own. Measured: 24 short integer runs, four sign
+                               modes against word sizes 8, 16 and 32, counting up and counting down; every one counts 12 passes except counting down
+                               unsigned, where there is no negative step, which runs the body once as the start-past-end rule says. The menu row two now
+                               reads \cmd{FOR}, \cmd{FOR𝑦ˣ}, \cmd{NEXT}, a blank key, \cmd{AVALID}, \cmd{VALID}.}
+    \revision{0.23}{2026-08-12}{JM. Correction to 0.21, which said running a program from the top clears the loops a stopped run left open. It does not,
+                               and the internals note was right: nothing sweeps at the start of a run, the sweep runs at a FOR. Measured, one row left
+                               open by a run stopped inside its body: a program with no FOR ran to its END and the row was still there, a deeper loop on
+                               the same counter was still refused with Invalid counter register, and running the same program again left it as it was. A
+                               FOR of another program at that same subroutine level frees the place, as does resuming the paused run so its own NEXT
+                               closes the loop. The specification sentence is replaced by those two.}
 \end{revisions}

@@ -51,19 +51,19 @@ bool_t structDisplayOutdent(uint8_t *step) {
   return structOpHasNumber(op) || op == ITM_FOR || op == ITM_NEXT;
 }
 
-// True for the STRUCT steps a jump lands on: both branch ends of IF, both ends of the loop since ENDDO goes back to its DO, and FOR and NEXT in either form. The label
+// True for the STRUCT steps a jump lands on: both branch ends of IF, both ends of the loop since ENDDO goes back to its DO, and FOR and NEXT in every form. The label
 // scan records each one, so a STRUCT jump is the lookup a GTO to a local label makes.
 bool_t structStepIsJumpTarget(uint8_t *step) {
-  uint16_t op = structOpOfStep(step);
+  uint16_t op = structPlainOp(structOpOfStep(step));
 
-  return op == ITM_ELSE || op == ITM_ENDIF || op == ITM_DO || op == ITM_ENDDO || op == ITM_FOR || op == ITM_NEXT
-      || op == ITM_FORx || op == ITM_NEXTx;
+  return op == ITM_ELSE || op == ITM_ENDIF || op == ITM_DO || op == ITM_ENDDO || op == ITM_FOR || op == ITM_NEXT;
 }
 
-// The plain form of a step VALID has marked as not checked. The two forms differ only in the op code, so everything that reads a program asks this and sees the
-// structure, while the run and the file writer test for the marked form and refuse it.
+// The plain form of a step VALID has marked as not checked, and the plain FOR of a FORyx. The forms differ only in the op code, so everything that reads a program asks
+// this and sees the structure, while the run and the file writer test for the marked form and refuse it. FORyx differs from FOR only in where its step comes from, and
+// once it is running it is a FOR, so every walk of a program treats the two alike and only the item table tells them apart.
 uint16_t structPlainOp(uint16_t op) {
-  if(op == ITM_FORx) {
+  if(op == ITM_FORx || op == ITM_FORYX || op == ITM_FORYXx) {
     return ITM_FOR;
   }
   if(op == ITM_NEXTx) {
@@ -125,6 +125,10 @@ void fnEnddo(uint16_t unusedButMandatoryParameter) {
 }
 
 void fnFor(uint16_t regist) {
+  structNotHere();
+}
+
+void fnForYx(uint16_t regist) {
   structNotHere();
 }
 
@@ -510,10 +514,10 @@ static bool_t forHasNext(void) {
   uint16_t depth = 0;
 
   while(step != NULL && !isAtEndOfProgram(step) && !isAtEndOfPrograms(step)) {
-    if(structStepIs(step, ITM_FOR)) {
+    if(structPlainOp(structOpOfStep(step)) == ITM_FOR) {
       depth++;
     }
-    else if(structStepIs(step, ITM_NEXT)) {
+    else if(structPlainOp(structOpOfStep(step)) == ITM_NEXT) {
       if(depth == 0) {
         return true;
       }
@@ -706,6 +710,57 @@ void fnFor(uint16_t regist) {
   fnDrop(NOPARAM);
 }
 
+// FORyx opens the same structure as FOR from two values instead of three: the start in Y and the end in X. The step is not asked for, it is made here, a 1 that counts
+// towards the end, so a loop that counts down needs nothing said and can be given no step that never arrives. A complex value has no direction to read, so it takes a
+// plain 1 and the loop ends on the length test a complex FOR already makes. The 1 is made in the type the start carries, since the counter takes the type of the sum
+// every pass stores back into it and a step of another type would change what the counter is. A short integer 1 counting down is 0 less 1 in the sign mode in force,
+// which is what a negative short integer is there, rather than a 1 negated. Stepping the stack up leaves the three values FOR reads, and FOR does the rest.
+void fnForYx(uint16_t regist) {
+  if(programRunStop != PGM_RUNNING) {
+    return;
+  }
+  if(!forValueCanCount(REGISTER_Y) || !forValueCanCount(REGISTER_X)) {
+    displayCalcErrorMessage(ERROR_INVALID_DATA_TYPE_FOR_OP, ERR_REGISTER_LINE, REGISTER_X);
+    return;
+  }
+  const uint32_t startType = getRegisterDataType(REGISTER_Y);
+  const uint32_t startBase = getRegisterShortIntegerBase(REGISTER_Y);
+  int8_t cmp;
+  bool_t down = false;
+
+  if(startType != dtComplex34 && getRegisterDataType(REGISTER_X) != dtComplex34) {
+    down = registerCmp(REGISTER_Y, REGISTER_X, &cmp) && cmp > 0; // the start stands above the end, so the count runs down to it
+  }
+  setSystemFlag(FLAG_ASLIFT); // the end value has to reach Y whatever the step before this one left behind, so the lift is not the conditional one
+  liftStack();
+  switch(startType) {
+    case dtShortInteger: {
+      convertUInt64ToShortIntegerRegister(down ? 1 : 0, 1, startBase, REGISTER_X);
+      break;
+    }
+    case dtLongInteger: {
+      longInteger_t stepValue;
+
+      longIntegerInit(stepValue);
+      int32ToLongInteger(down ? -1 : 1, stepValue);
+      convertLongIntegerToLongIntegerRegister(stepValue, REGISTER_X);
+      longIntegerFree(stepValue);
+      break;
+    }
+    case dtComplex34: {
+      reallocateRegister(REGISTER_X, dtComplex34, 0, amNone);
+      real34Copy(const34_1, REGISTER_REAL34_DATA(REGISTER_X));
+      real34Copy(const34_0, REGISTER_IMAG34_DATA(REGISTER_X));
+      break;
+    }
+    default: { // liftStack() has made X a real34 already, so only the value is left to write
+      int32ToReal34(down ? -1 : 1, REGISTER_REAL34_DATA(REGISTER_X));
+      break;
+    }
+  }
+  fnFor(regist);
+}
+
 // NEXT steps the counter and decides the pass. A row for a running loop of its counter at its own subroutine level is what says the two local registers at the top of the
 // level are its own: a stray NEXT, a body reached by a GTO, and a jump over the FOR all arrive with no such row. Past the end the registers and the row go and the run
 // carries on below, otherwise it returns to the step after the FOR, which the row names.
@@ -804,6 +859,9 @@ uint16_t structNotCheckedOp(uint16_t op) {
   if(op == ITM_FOR) {
     return ITM_FORx;
   }
+  if(op == ITM_FORYX) {
+    return ITM_FORYXx;
+  }
   if(op == ITM_NEXT) {
     return ITM_NEXTx;
   }
@@ -817,6 +875,9 @@ static void structMarkNotChecked(uint8_t *step) {
 
   if(op == ITM_FOR) {
     *(step + 1) = ITM_FORx & 0xff;
+  }
+  else if(op == ITM_FORYX) {
+    *(step + 1) = ITM_FORYXx & 0xff;
   }
   else if(op == ITM_NEXT) {
     *(step + 1) = ITM_NEXTx & 0xff;
@@ -844,12 +905,14 @@ static void forRewriteMarks(uint16_t fromFor, uint16_t toFor, uint16_t fromNext,
 // Take the mark off every FOR and NEXT of the open program. VALID does this only when the walk found no fault in them.
 static void structClearMarks(void) {
   forRewriteMarks(ITM_FORx, ITM_FOR, ITM_NEXTx, ITM_NEXT);
+  forRewriteMarks(ITM_FORYXx, ITM_FORYX, ITM_NEXTx, ITM_NEXT); // the second walk finds only the FORyx steps, the NEXT of the first walk being plain already
 }
 
 // Forget that VALID has checked the FOR structures of the open program: every FOR and NEXT goes back to the not checked form. An edit that adds or removes a FOR or a
 // NEXT calls this, as it calls the number clearing above, and for the same reason: what is left may pair wrongly.
 void forClearChecked(void) {
   forRewriteMarks(ITM_FOR, ITM_FORx, ITM_NEXT, ITM_NEXTx);
+  forRewriteMarks(ITM_FORYX, ITM_FORYXx, ITM_NEXT, ITM_NEXTx); // the second walk finds only the FORyx steps, the NEXT of the first walk being marked already
 }
 
 // True when a structure step of the selected program carries no valid partner number, or is a FOR or a NEXT that VALID has not passed. Such a program can be neither
@@ -862,7 +925,7 @@ bool_t structProgramHasUnnumbered(void) {
 
     const uint16_t op = structOpOfStep(step);
 
-    if(op == ITM_FORx || op == ITM_NEXTx) { // VALID has not passed this structure, so the program can be neither stored nor run
+    if(op == ITM_FORx || op == ITM_NEXTx || op == ITM_FORYXx) { // VALID has not passed this structure, so the program can be neither stored nor run
       return true;
     }
     if(structOpHasNumber(op) && nextStep != NULL && nextStep - step >= 3 && !structNumberIsValid(*(step + 2))) {
