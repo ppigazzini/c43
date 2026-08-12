@@ -1805,7 +1805,7 @@ bool_t nimWhenButtonPressed = false;                  //PHM eRPN 2021-07
   #if defined(DMCP_BUILD)
     void btnPressed(void *data) {
   #endif //DMCP_BUILD
-      showScreenDismissed = (SHOWMODE || currentMenu() == -MNU_SHOW);
+      showScreenDismissed = (currentMenu() == -MNU_SHOW && !SHOWMODE);   //dismisses the WHO screen only; a real SHOW handled in processKeyAction.
       if(showScreenDismissed) {
         closeShowMenu();
       }
