@@ -5687,10 +5687,10 @@ static void displayLRtemporaryInformation(char *prefix1, char *prefix2, char *pr
           printf("   >>> _selectiveClearScreen: lcd_fill_rect SCRUPD_MANUAL_MENU | SCRUPD_SKIP_MENU_ONE_TIME\n");
         #endif // PC_BUILD && MONITOR_CLRSCR
         lcd_fill_rect(  LeftGraphInfoX,    topLeftMenuInclBorderY,     widthGraphInfoBox,    menuHeightInclBorder, LCD_SET_VALUE);
-        if((!GRAPHMODE || menu(0) == -MNU_PLOT_FUNC) && currentMenu() != -MNU_SHOW) {                                                                                      // not in GRAPHMODE, clear the little triangle area indicating more menus
+        if((!GRAPHMODE || menu(0) == -MNU_PLOT_FUNC) && temporaryInformation != TI_WHO) {                                                                                  // not in GRAPHMODE, clear the little triangle area indicating more menus
           lcd_fill_rect(LeftGraphInfoX,    topLeftMenuInclBorderY - 3, 20,                   6,                    LCD_SET_VALUE);
         }
-        if(!GRAPHMODE && currentMenu() != -MNU_SHOW) {                                                                                                                   // in GRAPHMODE, protect the square graph area
+        if(!GRAPHMODE && temporaryInformation != TI_WHO) {                                                                                                               // in GRAPHMODE, protect the square graph area
           lcd_fill_rect(widthGraphInfoBox, topLeftMenuInclBorderY,     widthGraphInclBorder, menuHeightInclBorder, LCD_SET_VALUE);
         }
       }
