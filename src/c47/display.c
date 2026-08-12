@@ -3508,7 +3508,6 @@ void fnC47Show(uint16_t fnShow_param) {
       printf(">>> ---- clearScreenOld from display.c fnC47Show\n");
     #endif // PC_BUILD && MONITOR_CLRSCR
       //      clearScreenOld(!clrStatusBar, clrRegisterLines, !clrSoftkeys); //Clear screen content while NEW SHOW
-    refreshScreen(153);
 
     SHOW_reset();
 
@@ -3967,6 +3966,8 @@ goBreak1:
     displayFormatDigits = savedDisplayFormatDigits;
     systemFlags0 = ssf0;
     systemFlags1 = ssf1;
+
+    refreshScreen(153);
 
     #if defined(VERBOSE_SCREEN) && defined(PC_BUILD)
       printf("SHOW:Done |%s|\n", tmpString);
