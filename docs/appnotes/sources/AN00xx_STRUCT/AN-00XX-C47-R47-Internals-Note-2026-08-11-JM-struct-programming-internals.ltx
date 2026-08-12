@@ -142,8 +142,8 @@
     mark is written by changing the second op code byte and no step moves. The operand is the counter, in the
     four forms \cmd{FOR} takes, and there is no third form for \cmd{NEXT}: one \cmd{NEXT} closes either.
 
-    \cmd{fnForYx} reads the start from \reg{Y} and the end value from \reg{X}, works out the step, pushes it and
-    calls \cmd{fnFor}. There is one loop and not two: every rule, every message and every table row belongs to
+    \cmd{fnForYx} reads the start from \reg{Y} and the end value from \reg{X}, reads the direction off the two,
+    pushes a 1 and calls \cmd{fnFor}, marking the row it opened where the loop descends. There is one loop and not two: every rule, every message and every table row belongs to
     \cmd{FOR}, and \cmd{FOR𝑦ˣ} is a few lines in front of it. The lift that makes room for the step sets the lift
     flag first, or the end value would not reach \reg{Y} when the step before it left the flag clear.
 
@@ -159,17 +159,19 @@
     stays real, long integer stays long integer, short integer stays short integer, complex stays complex, and a
     long integer start with a complex end value stays a long integer.
 
-    A short integer 1 that counts down is made by \cmd{convertUInt64ToShortIntegerRegister} with the sign set,
-    which is 0 less 1 in the sign mode in force: \cmd{(\textasciitilde 1)+1} in two's complement and unsigned,
-    \cmd{\textasciitilde 1} in one's complement, and 1 plus the sign bit in sign and magnitude. It is not a
-    negated 1. Unsigned has no negative, so those bits read as a large positive number, the start is past the end
-    and the body runs once, which is what \cmd{FOR} does given $-1$ there.
+    Nothing negative is built. The step is a plain 1 whichever way the loop runs, and a descending loop is marked
+    in its row by \cmd{stepDescends}, on which \cmd{NEXT} subtracts that 1 instead of adding it. That is what
+    carries a countdown through unsigned, where there is no negative 1 but 1 is taken away like any other. The
+    byte lands in what was padding, so a row is still 10 bytes and the table still 252. The two direction tests
+    read the row rather than the sign of the step, since an unsigned value has no sign to read: an all-ones
+    pattern reads as a large positive number and would send a descending loop past its end on the first
+    \cmd{NEXT}. Plain \cmd{FOR} is untouched and adds the step it was handed, whichever way that step points.
 
     \begin{ntable}{@{}l l l l l@{}}{\cmd{FOR𝑦ˣ} counting 1 to 12 and 12 to 1, passes run, 24 measured runs at
                    word sizes 8, 16 and 32.}{tab:yxsi}
         \hd{Direction} & \hd{1's compl} & \hd{2's compl} & \hd{Sign and mag} & \hd{Unsigned} \\ \midrule
         up, 1 to 12                & 12 & 12 & 12 & 12 \\
-        down, 12 to 1              & 12 & 12 & 12 & 1 \\
+        down, 12 to 1              & 12 & 12 & 12 & 12 \\
     \end{ntable}
 
     The word size makes no difference to any of the 24, so one row covers all three.
@@ -189,22 +191,24 @@
 
     Two writers lay a program out: \cmd{XPORTP} in \cmd{fnPExport}, and the editor in \cmd{fnPem}. Both start
     from a table of command names that gives each command a column, and gives a test a column for the step after
-    it. That table cannot indent on its own, having no memory of what is open, so a count of the open \cmd{IF}
-    structures runs beside it. The count rises by two at an \cmd{IF} and falls by two at an \cmd{ENDIF}, and the
-    fall happens before the \cmd{ENDIF} is written. That is what puts \cmd{ELSE} and \cmd{ENDIF} back on the
-    column their own \cmd{IF} stands on.
+    it. Only \cmd{LBL}, \cmd{END} and \cmd{.END.} take a column of their own there, two to the left of an
+    ordinary step. That table cannot indent on its own, having no memory of what is open, so a count of the open
+    structures runs beside it. The count rises by two at an opener and falls by two at a closer, and the fall
+    happens before the closer is written, which is what puts a closer back on the column its opener stands on.
+    \cmd{structStepOpensIndent} and \cmd{structStepClosesIndent} answer which is which, and they read
+    \cmd{structPlainOp}, so a marked \cmd{FORₓ} indents exactly as the plain form does.
 
-    The three loop tokens, \cmd{FOR} and \cmd{NEXT} do not raise the count. They stay on the label column as
-    landmarks, which is why the shape of a program reads off that one column.
+    \cmd{ELSE} and \cmd{WHILE} take a two column outdent from the table while the count still holds the body in,
+    which stands them on their opener's column without closing anything.
 
     The editor has \cmd{OPTION\_PEM\_STRUCT\_INDENT}. With it off the editor lays a program out as it always did,
-    on three columns at 42, 62 and 82 pixels. With it on it adds ten pixels for every space the exported listing
-    would indent, so the two agree. \cmd{PEM\_MAX\_STRUCT\_INDENT}, four spaces, is where the editor stops
-    indenting. The count itself runs to any depth, so an \cmd{ENDIF} still unwinds correctly and only the drawn
-    column is held back: a third \cmd{IF} and anything deeper shares the second level's column. \cmd{XPORTP}
-    writes a file and is not held back at all.
+    on the columns at 42 and 62 pixels. With it on it adds ten pixels for every space the exported listing would
+    indent, so the two agree. \cmd{PEM\_MAX\_STRUCT\_INDENT}, four spaces, is where the editor stops indenting.
+    The count itself runs to any depth, so a closer still unwinds correctly and only the drawn column is held
+    back: a third structure and anything deeper shares the second level's column. \cmd{XPORTP} writes a file and
+    is not held back at all.
 
-    The editor's window can open below an \cmd{IF}, so \cmd{fnPem} counts the steps from the top of the program
+    The editor's window can open inside a structure, so \cmd{fnPem} counts the steps from the top of the program
     down to the first line shown before it lays anything out. Without that count a scrolled listing would start
     every screen at the left.
 

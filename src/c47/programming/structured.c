@@ -44,11 +44,32 @@ bool_t structStepIsIfOrWhile(uint8_t *step) {
   return op == ITM_IF || op == ITM_WHILE;
 }
 
-// True for the STRUCT structure tokens, which display at the LBL column in PEM and in XPORTP whatever the option state.
+// True for the STRUCT structure tokens. A test indents the step after it, and these take their own column instead.
 bool_t structDisplayOutdent(uint8_t *step) {
   uint16_t op = structPlainOp(structOpOfStep(step));
 
   return structOpHasNumber(op) || op == ITM_FOR || op == ITM_NEXT;
+}
+
+// True for the step that opens a structure. A listing stands its body two columns in from here.
+bool_t structStepOpensIndent(uint8_t *step) {
+  uint16_t op = structPlainOp(structOpOfStep(step));
+
+  return op == ITM_IF || op == ITM_DO || op == ITM_FOR;
+}
+
+// True for the step that closes a structure. It stands on the column its opener stands on, so the count falls before it is written.
+bool_t structStepClosesIndent(uint8_t *step) {
+  uint16_t op = structPlainOp(structOpOfStep(step));
+
+  return op == ITM_ENDIF || op == ITM_ENDDO || op == ITM_NEXT;
+}
+
+// True for the step that stands on its opener's column without closing it, so the body below it stays indented. The exported listing takes this from the name table.
+bool_t structStepOnOpenerColumn(uint8_t *step) {
+  uint16_t op = structPlainOp(structOpOfStep(step));
+
+  return op == ITM_ELSE || op == ITM_WHILE;
 }
 
 // True for the STRUCT steps a jump lands on: both branch ends of IF, both ends of the loop since ENDDO goes back to its DO, and FOR and NEXT in every form. The label
@@ -575,9 +596,9 @@ static bool_t forStepCannotMove(uint16_t value, uint16_t stepReg) {
 }
 
 // True when the counter has passed the end value, which ends the loop. A real or integer counter compares against the end directly, upwards for a positive step and
-// downwards for a negative one, in an arithmetic that keeps a long integer exact. A complex value in any of the three compares two lengths from the origin instead, the
-// counter's against the end value's, squared so no root is needed and no answer changes.
-static bool_t forCounterPastEnd(uint16_t counter, uint16_t endReg, uint16_t stepReg) {
+// downwards for a negative one or a descending row, in an arithmetic that keeps a long integer exact. A complex value in any of the three compares two lengths from the
+// origin instead, the counter's against the end value's, squared so no root is needed and no answer changes.
+static bool_t forCounterPastEnd(uint16_t counter, uint16_t endReg, uint16_t stepReg, bool_t descends) {
   int8_t cmp;
 
   if(getRegisterDataType(counter) == dtComplex34 || getRegisterDataType(endReg) == dtComplex34
@@ -604,12 +625,12 @@ static bool_t forCounterPastEnd(uint16_t counter, uint16_t endReg, uint16_t step
   if(!registerCmp(counter, endReg, &cmp) || !getRegisterAsAnyRealQuiet(stepReg, &step39)) {
     return true;
   }
-  return realIsPositive(&step39) ? (cmp > 0) : (cmp < 0);
+  return (descends || !realIsPositive(&step39)) ? (cmp < 0) : (cmp > 0);
 }
 
 // True when the step carried the counter the wrong way. A short integer does that when the addition passes the word size and wraps: the counter reappears at the far end
 // and can never reach its end value. The loop ends there, holding the last value that did not wrap.
-static bool_t forStepWentBackwards(uint16_t sum, uint16_t counter, uint16_t stepReg) {
+static bool_t forStepWentBackwards(uint16_t sum, uint16_t counter, uint16_t stepReg, bool_t descends) {
   int8_t cmp;
   real_t step39;
 
@@ -619,13 +640,13 @@ static bool_t forStepWentBackwards(uint16_t sum, uint16_t counter, uint16_t step
   if(!registerCmp(sum, counter, &cmp) || !getRegisterAsAnyRealQuiet(stepReg, &step39)) {
     return false;
   }
-  return realIsPositive(&step39) ? (cmp < 0) : (cmp > 0);
+  return (descends || !realIsPositive(&step39)) ? (cmp > 0) : (cmp < 0);
 }
 
-// One step of the counter, and whether that step passed the end. The addition runs in the stack the way an arithmetic store does, borrowing the same two saved registers,
-// so a NEXT costs what a STO+ costs and leaves X and Y as it found them. The result is written back only when the loop runs again: a step past the end is not taken and
-// the counter keeps the value the last pass ran with.
-static bool_t forStepAndTest(uint16_t counter, uint16_t endReg, uint16_t stepReg) {
+// One step of the counter, and whether that step passed the end. The arithmetic runs in the stack the way an arithmetic store does, borrowing the same two saved
+// registers, so a NEXT costs what a STO+ costs and leaves X and Y as it found them. A descending row subtracts the increment where the others add it. The result is
+// written back only when the loop runs again: a step past the end is not taken and the counter keeps the value the last pass ran with.
+static bool_t forStepAndTest(uint16_t counter, uint16_t endReg, uint16_t stepReg, bool_t descends) {
   snap_t snapX, snapY;
   bool_t past;
 
@@ -636,11 +657,16 @@ static bool_t forStepAndTest(uint16_t counter, uint16_t endReg, uint16_t stepReg
   if(getRegisterDataType(REGISTER_Y) == dtShortInteger) {
     *(REGISTER_SHORT_INTEGER_DATA(REGISTER_Y)) &= shortIntegerMask;
   }
-  addition[getRegisterDataType(REGISTER_X)][getRegisterDataType(REGISTER_Y)]();
+  if(descends) {
+    subtraction[getRegisterDataType(REGISTER_X)][getRegisterDataType(REGISTER_Y)]();
+  }
+  else {
+    addition[getRegisterDataType(REGISTER_X)][getRegisterDataType(REGISTER_Y)]();
+  }
   if(lastErrorCode == ERROR_NONE && forValuesEqual(REGISTER_X, counter)) { // the counter has grown until the step rounds away, so the end is now
     displayCalcErrorMessage(ERROR_STEP_OF_ZERO, ERR_REGISTER_LINE, REGISTER_X); // unreachable whatever the FOR was given
   }
-  past = (lastErrorCode != ERROR_NONE) || forStepWentBackwards(REGISTER_X, counter, stepReg) || forCounterPastEnd(REGISTER_X, endReg, stepReg);
+  past = (lastErrorCode != ERROR_NONE) || forStepWentBackwards(REGISTER_X, counter, stepReg, descends) || forCounterPastEnd(REGISTER_X, endReg, stepReg, descends);
   if(!past) {
     fnStore(counter);
   }
@@ -699,6 +725,7 @@ void fnFor(uint16_t regist) {
   forLoopTable[row].localRegisterBase = FIRST_LOCAL_REGISTER + base; // where its two registers are, not merely that they are on top
   forLoopTable[row].subroutineLevel   = currentSubroutineLevel;
   forLoopTable[row].programNumber     = currentProgramNumber;
+  forLoopTable[row].stepDescends      = 0; // FOR adds the step it was handed, whichever way it points
   forLoopStep[row]                 = currentStep; // where the FOR stands, so a pass returns to it without counting steps from the top of the program
   forLoopTable[row].localStepNumber   = currentLocalStepNumber; // last, since it is what marks the row taken
 
@@ -710,11 +737,9 @@ void fnFor(uint16_t regist) {
   fnDrop(NOPARAM);
 }
 
-// FORyx opens the same structure as FOR from two values instead of three: the start in Y and the end in X. The step is not asked for, it is made here, a 1 that counts
-// towards the end, so a loop that counts down needs nothing said and can be given no step that never arrives. A complex value has no direction to read, so it takes a
-// plain 1 and the loop ends on the length test a complex FOR already makes. The 1 is made in the type the start carries, since the counter takes the type of the sum
-// every pass stores back into it and a step of another type would change what the counter is. A short integer 1 counting down is 0 less 1 in the sign mode in force,
-// which is what a negative short integer is there, rather than a 1 negated. Stepping the stack up leaves the three values FOR reads, and FOR does the rest.
+// FORyx opens the same structure as FOR from the start in Y and the end in X. The step is a 1 in the start's type, so the counter holds one type throughout. An end
+// below the start marks the row descending and NEXT subtracts that 1, so nothing negative is built and unsigned counts down. A complex value has no direction and counts
+// up. The lift leaves the three values FOR reads.
 void fnForYx(uint16_t regist) {
   if(programRunStop != PGM_RUNNING) {
     return;
@@ -735,14 +760,14 @@ void fnForYx(uint16_t regist) {
   liftStack();
   switch(startType) {
     case dtShortInteger: {
-      convertUInt64ToShortIntegerRegister(down ? 1 : 0, 1, startBase, REGISTER_X);
+      convertUInt64ToShortIntegerRegister(0, 1, startBase, REGISTER_X);
       break;
     }
     case dtLongInteger: {
       longInteger_t stepValue;
 
       longIntegerInit(stepValue);
-      int32ToLongInteger(down ? -1 : 1, stepValue);
+      int32ToLongInteger(1, stepValue);
       convertLongIntegerToLongIntegerRegister(stepValue, REGISTER_X);
       longIntegerFree(stepValue);
       break;
@@ -754,11 +779,18 @@ void fnForYx(uint16_t regist) {
       break;
     }
     default: { // liftStack() has made X a real34 already, so only the value is left to write
-      int32ToReal34(down ? -1 : 1, REGISTER_REAL34_DATA(REGISTER_X));
+      int32ToReal34(1, REGISTER_REAL34_DATA(REGISTER_X));
       break;
     }
   }
   fnFor(regist);
+  if(down && lastErrorCode == ERROR_NONE) { // the row at this step and level, which FOR has just filled or found already running
+    const uint16_t row = forLoopOfStep();
+
+    if(row < FOR_MAX_LOOPS) {
+      forLoopTable[row].stepDescends = 1;
+    }
+  }
 }
 
 // NEXT steps the counter and decides the pass. A row for a running loop of its counter at its own subroutine level is what says the two local registers at the top of the
@@ -788,7 +820,7 @@ void fnNext(uint16_t regist) {
     return;
   }
 
-  const bool_t past = forStepAndTest(regist, base, base + 1);
+  const bool_t past = forStepAndTest(regist, base, base + 1, forLoopTable[row].stepDescends != 0);
 
   if(lastErrorCode != ERROR_NONE) {
     return;

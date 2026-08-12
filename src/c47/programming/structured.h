@@ -146,6 +146,9 @@
   bool_t   structStepIsIfOrWhile     (uint8_t *step);
   bool_t   structStepIsJumpTarget    (uint8_t *step);
   bool_t   structDisplayOutdent      (uint8_t *step);
+  bool_t   structStepOpensIndent     (uint8_t *step);
+  bool_t   structStepClosesIndent    (uint8_t *step);
+  bool_t   structStepOnOpenerColumn  (uint8_t *step);
   bool_t   structProgramHasUnnumbered(void);
   bool_t   structRangeHasNumbered    (uint8_t *from, uint8_t *to);
   void     structClearProgramNumbers (void);

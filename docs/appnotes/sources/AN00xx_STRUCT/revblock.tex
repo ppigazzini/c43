@@ -129,4 +129,13 @@
                                the same counter was still refused with Invalid counter register, and running the same program again left it as it was. A
                                FOR of another program at that same subroutine level frees the place, as does resuming the paused run so its own NEXT
                                closes the loop. The specification sentence is replaced by those two.}
+    \revision{0.24}{2026-08-13}{JM. Two corrections to 0.22. \cmd{FOR𝑦ˣ} counting down now subtracts a 1 instead of adding a negative one: the row carries
+                               a stepDescends byte, set where the end lies below the start, on which \cmd{NEXT} subtracts and the two direction tests read
+                               the row rather than the sign of the step. An unsigned value has no sign to read, so the all-ones pattern read as a large
+                               positive and sent a descending loop past its end on the first \cmd{NEXT}. The byte lands in what was padding, so a row is
+                               still 10 bytes. Measured: the same 24 runs now count 12 passes both ways in all four sign modes. And the listing indents in
+                               the ordinary way: \cmd{LBL}, \cmd{END} and \cmd{.END.} keep the leftmost column and nothing else does, every structure
+                               indents its body two columns through structStepOpensIndent and structStepClosesIndent, and \cmd{GTO}, \cmd{XEQ} and
+                               \cmd{RTN} lost their outdent, as did \cmd{GTO}'s extra editor indent at 82 pixels. Both writers changed together and the
+                               editor was checked off the screen.}
 \end{revisions}

@@ -221,21 +221,21 @@
     {"ISZ",    0,  0, +2},
     {"ISG",    0,  0, +2},
     //[STRUCT]
-    {"IF",     0,  0,  0}, // the IF trio stands at the column of the step above it, and its branch steps two columns in; see structIndent in fnPExport below
-    {"ELSE",   0, -2,  0},
+    {"IF",     0,  0,  0}, // an opener stands at the column of the step above it and its body two columns in; see structIndent in fnPExport below
+    {"ELSE",   0, -2,  0}, // ELSE and WHILE stand on their opener's column while the count still holds the body in
     {"ENDIF",  0,  0,  0},
-    {"ENDDO",  0, -2,  0}, // before END below, which it would otherwise match
+    {"ENDDO",  0,  0,  0}, // before END below, which it would otherwise match
     {"WHILE",  0, -2,  0},
     {"DOT",    0,  0,  0}, // the dot product, listed here only so the DO row below does not claim it: the compare takes a prefix
-    {"DO",     0, -2,  0},
+    {"DO",     0,  0,  0},
     {"NEXTP",  0,  0,  0}, // the next prime, listed here only so the NEXT row below does not claim it, the same prefix case as DOT
-    {"NEXT",   0, -2,  0},
-    {"FOR",    0, -2,  0},
+    {"NEXT",   0,  0,  0},
+    {"FOR",    0,  0,  0},
     //[P.FN1]
     {"LBL",    1, -2,  0},
-    {"GTO",    0, -2,  0},
-    {"XEQ",    0, -2,  0},
-    {"RTN",    0, -2,  0},
+    {"GTO",    0,  0,  0},
+    {"XEQ",    0,  0,  0},
+    {"RTN",    0,  0,  0},
     {"END",    0, -2,  0},
     {".END.",  0, -2,  0},
 
@@ -326,8 +326,8 @@ void fnPExport(void) {
 
       indent = 2;
       newLine = false;
-      if(checkOpCodeOfStep(step, ITM_ENDIF) && structIndent > 0) {
-        structIndent -= 2;       // the branch ends here, so the ENDIF prints on the column its IF printed on
+      if(structStepClosesIndent(step) && structIndent > 0) {
+        structIndent -= 2;       // the body ends here, so the closer prints on the column its opener printed on
       }
       if(addnextLineIndent != 0 && structDisplayOutdent(step)) {
         addnextLineIndent = 0;   // the STRUCT tokens take their own column even directly after a test; asked by opcode, since a name compare here is a prefix match
@@ -344,8 +344,8 @@ void fnPExport(void) {
         addnextLineIndent = 0;
       }
       indent += structIndent;
-      if(checkOpCodeOfStep(step, ITM_IF)) {
-        structIndent += 2;       // the branch steps below stand two columns in
+      if(structStepOpensIndent(step)) {
+        structIndent += 2;       // the body steps below stand two columns in
       }
 
 
