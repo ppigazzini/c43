@@ -3510,6 +3510,7 @@ void fnC47Show(uint16_t fnShow_param) {
       //      clearScreenOld(!clrStatusBar, clrRegisterLines, !clrSoftkeys); //Clear screen content while NEW SHOW
 
     SHOW_reset();
+    overrideShowBottomLine = 0;                          //the real34 page sets it again below; every other page keeps the standard line at two registers
 
 
 
