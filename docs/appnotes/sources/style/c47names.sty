@@ -69,6 +69,9 @@
 \NeedsTeXFormat{LaTeX2e}
 \ProvidesPackage{c47names}[2026/08/11 v0.1 C47/R47 semantic markup]
 
+% warnink below is a colour, and \HW and \TODO print in it.
+\RequirePackage{xcolor}
+
 % Fallbacks for the three things this package borrows from the design
 % layer. Each is a \providecommand, so whichever design package is
 % loaded first wins and these are no-ops:
