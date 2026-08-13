@@ -682,13 +682,7 @@ static void cache_commit(bool_t *valid, real_t *cacheResult, const real_t *resul
 
 // zero sign is part of the key
 static bool_t cacheKeyEqual(const real_t *a, const real_t *b) {
-  if(!realCompareEqual(a, b)) {
-    return false;
-  }
-  if(realIsZero(a) && (realIsNegative(a) != realIsNegative(b))) {
-    return false;
-  }
-  return true;
+  return realCompareIdentical(a, b);
 }
 
 #if defined(CACHE_VERIFY)

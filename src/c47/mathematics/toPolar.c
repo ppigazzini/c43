@@ -6,12 +6,13 @@
  ***********************************************/
 
 
+#include "c47.h"
+
 #if !defined PC_BUILD
   #undef CACHE_DEBUG
 #endif //PC_BUILD
 
 
-#include "c47.h"
 static void fnToPolar(uint16_t unusedButMandatoryParameter);
 
 
@@ -185,13 +186,7 @@ void real34RectangularToPolar(const real34_t *real34, const real34_t *imag34, re
 
 // zero sign is part of the key
 static bool_t rectKeyEqual(const real_t *a, const real_t *b) {
-  if(!realCompareEqual(a, b)) {
-    return false;
-  }
-  if(realIsZero(a) && (realIsNegative(a) != realIsNegative(b))) {
-    return false;
-  }
-  return true;
+  return realCompareIdentical(a, b);
 }
 
 // Cached wrapper for realRectangularToPolar. Cache is caller-owned (rectToPolarCache_t) and must be passed by pointer. The caller creates it as { .valid = false },
