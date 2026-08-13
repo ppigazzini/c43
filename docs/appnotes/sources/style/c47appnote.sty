@@ -476,36 +476,23 @@
   {\caption{\can@chartcap}\label{\can@chartlab}\end{figure}}
 
 % ---------------------------------------------------------------------------------------------------
-% Semantic markup
+% Semantic markup — now in c47names.sty
 %
-% \cmd    a command as it appears in the catalog                U.CALC
-% \vr     a named variable                                      U.TAB
-% \reg    a stack register or a labelled display field          X
-% \file   a path in the source tree                             src/testSuite/tests
-% \menu   a menu, named as the catalog names it                 UNCT
-% \HW     a figure that still has to be read off real hardware
-% \TODO   a hole in the draft; both of these print in the accent on purpose
+% \cmd, \vr, \reg, \file, \menu, \HW and \TODO used to be defined here. They moved to c47names.sty so
+% that the owner's manual at https://gitlab.com/h2x/c47-wiki and these notes stop maintaining two
+% drifting copies of the same vocabulary. Read that file: it documents every macro, and why each one
+% is shaped the way it is.
+%
+% Nothing an author types changes. \cmd{SLVP}, \vr{U.TAB}, \reg{X}, \file{src/testSuite/tests},
+% \menu{UNCT}, \HW{...} and \TODO{...} all still work, with the same arguments. The package adds
+% \cmdi, \cmdM, \cmdmenu, \cmdmenui, \cmdmenuM, \menuat, \flag and \ann, which the manual needed and
+% these notes may now use. The one visible difference is that \menu{UNCT} now prints [UNCT]; see the
+% \menu commentary in c47names.sty, which also gives the one-line renewcommand that reverses it.
+%
+% Required AFTER the palette and \mkey above, though c47names defers its own fallbacks to
+% \AtBeginDocument so the order is not load-bearing.
 % ---------------------------------------------------------------------------------------------------
-\newcommand{\cmd}[1]{\texttt{#1}}
-\newcommand{\vr}[1]{\texttt{#1}}
-\newcommand{\reg}[1]{\textbf{#1}}
-% A path breaks after its slashes instead of running past the margin, and never inside a filename, and
-% unlike \path it survives a moving argument, so it can go in a caption. The argument is taken as a
-% string, so no escaping is needed for the underscores in a source filename.
-\ExplSyntaxOn
-\tl_new:N \l__can_path_tl
-\cs_new_protected:Npn \__can_path:n #1
-  {
-    \tl_set:Nn \l__can_path_tl {#1}
-    \tl_replace_all:Nnn \l__can_path_tl { / } { / \allowbreak }
-    \tl_use:N \l__can_path_tl
-  }
-\cs_generate_variant:Nn \__can_path:n { e }
-\NewDocumentCommand \file { m } { \texttt { \__can_path:e { \tl_to_str:n {#1} } } }
-\ExplSyntaxOff
-\newcommand{\menu}[1]{\texttt{#1}}
-\newcommand{\HW}[1]{\textcolor{warnink}{\textbf{[\lsc{hardware}: #1]}}}
-\newcommand{\TODO}[1]{\textcolor{warnink}{\textbf{[\lsc{todo}: #1]}}}
+\RequirePackage{c47names}
 
 % ---------------------------------------------------------------------------------------------------
 % Front matter
