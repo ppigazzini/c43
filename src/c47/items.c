@@ -463,7 +463,7 @@ bool_t isFunctionOldParam16(uint16_t func) {
 
     if(funcIsProgramStopControl) {
       screenUpdatingMode &= ~SCRUPD_MANUAL_STATUSBAR;
-      if(currentSubroutineLevel == 0) {
+      if(currentSubroutineLevel == 0 && programRunStop != PGM_RUNNING) {   // a subroutine return inside a running program is not a halt; do not do statusBar
         forceSBupdate();
         screenUpdatingMode = SCRUPD_AUTO;
       }
