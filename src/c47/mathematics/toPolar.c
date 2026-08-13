@@ -6,12 +6,13 @@
  ***********************************************/
 
 
+#include "c47.h"
+
 #if !defined PC_BUILD
   #undef CACHE_DEBUG
 #endif //PC_BUILD
 
 
-#include "c47.h"
 static void fnToPolar(uint16_t unusedButMandatoryParameter);
 
 
