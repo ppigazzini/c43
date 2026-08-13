@@ -138,4 +138,10 @@
                                indents its body two columns through structStepOpensIndent and structStepClosesIndent, and \cmd{GTO}, \cmd{XEQ} and
                                \cmd{RTN} lost their outdent, as did \cmd{GTO}'s extra editor indent at 82 pixels. Both writers changed together and the
                                editor was checked off the screen.}
+    \revision{0.25}{2026-08-13}{JM. \cmd{REPEAT}/\cmd{UNTIL} written into both notes, specified and not built, every line of it marked (TBD). It is
+                               \cmd{DO} with the test at the far end, so the body always runs once. Items 2935 and 2936 are taken, PTP\_SKIP\_BACK, three
+                               bytes each with a partner number of a third series. The two functions are the existing four rearranged: \cmd{REPEAT} falls
+                               into the body as \cmd{DO} does, and \cmd{UNTIL} jumps back as \cmd{ENDDO} does on false and falls through as \cmd{WHILE}
+                               does on true. structOpHasNumber, the walk's counters, structFusedOp, structNoLegacySkip and the two indent helpers each
+                               gain a case, and the name table two rows. The menu has no free place for the pair, which is the open question. (TBD)}
 \end{revisions}
