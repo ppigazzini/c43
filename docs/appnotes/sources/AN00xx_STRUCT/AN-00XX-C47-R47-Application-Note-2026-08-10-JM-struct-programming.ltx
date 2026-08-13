@@ -29,6 +29,9 @@
 
     All ten commands are implemented, and every result stated here is read off a build.
 
+    A fourth structure, \cmd{REPEAT}/\cmd{UNTIL}, is specified in this note and is not built. (TBD) Every line that describes it carries (TBD), and
+    nothing marked that way has been run. (TBD) The item numbers are taken, 2935 and 2936. (TBD)
+
 \tableofcontents
 
 \vspace{2em}
@@ -65,6 +68,9 @@
     \revision{0.24}{2026-08-13}{A listing now indents in the ordinary way. Only \cmd{LBL} and \cmd{END} keep the leftmost column, every structure
                                indents its body two columns, and \cmd{GTO}, \cmd{XEQ} and \cmd{RTN} are ordinary steps. \cmd{FOR𝑦ˣ} now counts down in
                                every sign mode, unsigned included, by subtracting its 1 rather than adding a negative one.}
+    \revision{0.25}{2026-08-13}{\cmd{REPEAT}/\cmd{UNTIL} specified, not built. It is the loop that tests after the body, so the body always runs once,
+                               where \cmd{DO} tests before it. Items 2935 and 2936 are taken. Every line of it carries (TBD), and where its two keys go
+                               in a menu that is already full is not settled. (TBD)}
 \end{revisions}
 
 % ===================================================================================================
@@ -85,6 +91,9 @@
         \cmd{FOR𝑦ˣ}    & a counter & opens the same structure from a start and an end alone, and works out its own step \\
         \cmd{NEXT}     & a counter & steps the counter and repeats until the count is done; it closes either \cmd{FOR} \\
         \midrule
+        \cmd{REPEAT}   & 1 to 255 & marks the top of the structure; the body follows it (TBD) \\
+        \cmd{UNTIL}    & 1 to 255 & uses the answer of the test directly before it; true ends the structure, false goes back to the body (TBD) \\
+        \midrule
         \cmd{VALID}    & none & validates and numbers the structures in PEM and reports the first fault found; Section \ref{numbers} \\
     \end{ntable}
 
@@ -98,6 +107,7 @@
         \cmd{IF} \cmd{ELSE} \cmd{ENDIF}      & 1 to 255, in its own series & 63 levels, shared & no limit \\
         \cmd{DO} \cmd{WHILE} \cmd{ENDDO}     & 1 to 255, in its own series & 63 levels, shared & no limit \\
         \cmd{FOR} \cmd{FOR𝑦ˣ} \cmd{NEXT}     & none; the counter names the partner & 63 levels, shared & 18 \\
+        \cmd{REPEAT} \cmd{UNTIL} (TBD)       & 1 to 255, in its own series (TBD) & 63 levels, shared (TBD) & no limit (TBD) \\
     \end{ntable}
 
     Nesting depth counts how many structures stand one inside another at a step. The 63 is one count over all three kinds together, not 63 of each, so a
@@ -211,6 +221,22 @@
         \item A \cmd{DO} whose test is false on entry does not run the body at all.
         \item \cmd{ENDDO} returns to the step after its own \cmd{DO}, which is the test, so the test runs on every pass.
         \item A \cmd{DO} needs its \cmd{WHILE}. Without one, \cmd{VALID} refuses it.
+    \end{itemize}
+    \subsection*{REPEAT, UNTIL (TBD)}
+    \noindent\rule{\linewidth}{0.4pt}
+    \begin{itemize}
+        \item \cmd{REPEAT}... structures nest freely, regardless of subroutine depth, to the same depth limit. Nothing is stored while one runs, so any
+              number of them may be running at once. (TBD)
+        \item The test is at the \cmd{UNTIL}, after the body, which is what separates this structure from \cmd{DO}. (TBD)
+        \item The body always runs at least once, whatever the test would have answered. (TBD)
+        \item \cmd{UNTIL} reads the answer of the test directly before it, as \cmd{IF} and \cmd{WHILE} do. True ends the structure and the run carries on
+              below. False returns to the step after its own \cmd{REPEAT}. (TBD)
+        \item No step stands between the test and its \cmd{UNTIL}, not even a \cmd{REM}, and \cmd{VALID} reports \screen{IF/WHILE condition missing} on
+              that step as it does for the other two. (TBD)
+        \item \cmd{REPEAT} and \cmd{UNTIL} take a partner number of their own series, 1 to 255, so \cmd{REPEAT₁} is closed by \cmd{UNTIL₁} and by no
+              other. \cmd{VALID} puts the numbers in as it does for \cmd{IF} and \cmd{DO}. (TBD)
+        \item A \cmd{REPEAT} never closed, and an \cmd{UNTIL} with nothing open above it, are both \screen{Structure invalid}. (TBD)
+        \item \cmd{RTN}, \cmd{RTN.SKP} and \cmd{END} inside the body act as an early exit and end the structure cleanly, as they do for the others. (TBD)
     \end{itemize}
     \subsection*{FOR, NEXT}
     \noindent\rule{\linewidth}{0.4pt}
@@ -551,6 +577,37 @@
     the variable \vr{var} holds a 20. The named register must exist, or the \cmd{FOR} errors.
 
 % ===================================================================================================
+\section{Examples for REPEAT, UNTIL (TBD)}
+\label{repeat}
+
+    Nothing in this section has been run. Every listing shows what the structure is specified to do. (TBD)
+
+    \subsection{An ordinary run (TBD)}
+
+    Halve \reg{X} until it no longer exceeds 1, the same job \cmd{HALF} does with a \cmd{DO}. Register 01 counts the passes and the bound sits in
+    register 00, so the test is a single step directly before the \cmd{UNTIL}. (TBD)
+
+    \prog{LBL 'RHLF'\\\ \ 0 STO 01\ \ 1 STO 00\ \ DROP𝑥 DROP𝑥\\\ \ \textbf{REPEAT₁}\\\ \ \ \ 2 /\ \ INCR 01\\\ \ \ \ 𝑥≤? 00\\\ \ \textbf{UNTIL₁}\\RTN}
+
+    Start with \reg{X} $= 12$. Four passes leave $0.75$, the test is true, and register 01 reads 4. (TBD)
+
+    \subsection{The body always runs (TBD)}
+
+    The difference from \cmd{DO} is the whole point of the structure. A test that is true on entry still leaves the body run once, where the \cmd{DO} of
+    Section \ref{while} leaves it unrun. Register 01 reads 99. (TBD)
+
+    \prog{LBL 'R0'\\\ \ 0 STO 01\ \ 1 STO 00\\\ \ 0\\\ \ \textbf{REPEAT₁}\\\ \ \ \ 99 STO 01\\\ \ \ \ 𝑥≤? 00\\\ \ \textbf{UNTIL₁}\\RTN}
+
+    \subsection{Nested REPEAT (TBD)}
+
+    Three outer passes, two inner passes each, counted in register 03. The partner numbers are what pair them, so the inner structure closes on its own
+    \cmd{UNTIL₂}. (TBD)
+
+    \prog{LBL 'RR'\\\ \ 3 STO 00\ \ 0 STO 02\ \ 0 STO 03\\\ \ \textbf{REPEAT₁}\\\ \ \ \ 2 STO 01\\\ \ \ \ \textbf{REPEAT₂}\\\ \ \ \ \ \ INCR 03\ \ DECR 01\\\ \ \ \ \ \ RCL 01\ \ 𝑥≤? 02\\\ \ \ \ \textbf{UNTIL₂}\\\ \ \ \ DROP𝑥\ \ DECR 00\\\ \ \ \ RCL 00\ \ 𝑥≤? 02\\\ \ \textbf{UNTIL₁}\\RTN}
+
+    Register 03 finishes at 6. (TBD)
+
+% ===================================================================================================
 \section{The Structures Mixed}
 \label{mixed}
 
@@ -607,6 +664,8 @@
               \cmd{FOR}, or a \cmd{NEXT} closing an \cmd{IF} or a \cmd{DO}. Cursor on the closer.
         \item an opener never closed, an \cmd{IF} or a \cmd{DO} still open at the \cmd{END}. Cursor on the opener.
         \item a \cmd{DO} reaching its \cmd{ENDDO} with no \cmd{WHILE} between them, a loop that could never end. Cursor on the \cmd{DO}.
+        \item the same four for \cmd{REPEAT} and \cmd{UNTIL}: an \cmd{UNTIL} with nothing open, an \cmd{UNTIL} closing an \cmd{IF} or a \cmd{DO}, a
+              \cmd{REPEAT} still open at the \cmd{END}, and a step before the \cmd{UNTIL} that leaves no test answer. (TBD)
     \end{itemize}
 
     A program that has not been through \cmd{VALID}, which means one loaded with \cmd{AVALID} off, can also stop at a structure step with the same
@@ -614,12 +673,13 @@
 
     \begin{ntable}{@{}l >{\raggedright\arraybackslash}p{0.52\textwidth}@{}}{The error messages and what raises each.}{tab:errors}
         \hd{Message} & \hd{Raised by} \\ \midrule
-        Structure invalid       & a structure put together wrongly, in any of the four ways listed above \\
+        Structure invalid       & a structure put together wrongly, in any of the four ways listed above, \cmd{REPEAT} and \cmd{UNTIL} included (TBD) \\
         Structure not numbered (do VALID) & a run reaching a step whose partner number is still 0, or a \cmd{FORₓ}, \cmd{FOR𝑦ˣₓ} or \cmd{NEXTₓ}; also \cmd{WRITEP},
                                   \cmd{XPORTP} or \cmd{⎙PROG} on a program holding any of those, where the refusal covers the whole program and no step
                                   is shown \\
         IF/WHILE condition missing & \cmd{VALID} finding a step that is not a test directly before an \cmd{IF} or a \cmd{WHILE}, cursor on the \cmd{IF} or
-                                  \cmd{WHILE}; a run reaching an \cmd{IF} or a \cmd{WHILE} with no test answer pending \\
+                                  \cmd{WHILE}; a run reaching an \cmd{IF} or a \cmd{WHILE} with no test answer pending; the same for an \cmd{UNTIL}, whose
+                                  test stands directly before it (TBD) \\
         NEXT not found          & \cmd{VALID} finding a \cmd{FOR} with no \cmd{NEXT} below it, cursor on the \cmd{FOR}; a run reaching such a \cmd{FOR} \\
         NEXT without FOR        & \cmd{VALID} finding a \cmd{NEXT} with nothing open, or one whose counter differs from the \cmd{FOR} it closes, cursor
                                   on the \cmd{FOR} in that case; a run reaching a \cmd{NEXT} with no loop of its counter running at its level, which
@@ -679,7 +739,8 @@
 
     \cmd{VALID} reads the open program from the top and gives every structure a number of its own, in the order the openers appear. The first \cmd{IF}
     is 1, the next \cmd{IF} anywhere below it is 2, and so on. No number is used twice, so no structure sits inside another of the same number.
-    \cmd{IF} and \cmd{DO} count in separate series, because they are different structures and never pair with each other. \cmd{VALID} covers
+    \cmd{IF} and \cmd{DO} count in separate series, because they are different structures and never pair with each other. \cmd{REPEAT} takes a third
+    series of its own, for the same reason. (TBD) \cmd{VALID} covers
     the open program and every routine in it, and stops at the \cmd{END}. Programs beyond that are untouched and run normally on whatever numbers they
     carry: \cmd{VALID} on one program neither numbers nor invalidates another.
 
@@ -718,6 +779,9 @@
     stays indented. \cmd{ENDIF}, \cmd{ENDDO} and \cmd{NEXT} come back to that level to close. A step's column thus names the body it belongs to, and its
     distance from the margin gives the depth.
 
+    \cmd{REPEAT} indents its body the same way and \cmd{UNTIL} comes back to close, so the test standing directly above the \cmd{UNTIL} is the last
+    indented step of the body. (TBD)
+
     \prog{LBL 'IND'\\\ \ DO₁\\\ \ \ \ 𝑥≠? 1.\\\ \ WHILE₁\\\ \ \ \ INCR Y\\\ \ \ \ EVEN?\\\ \ \ \ IF₁\\\ \ \ \ \ \ 2\\\ \ \ \ \ \ ÷\\\ \ \ \ ELSE₁\\\ \ \ \ \ \ 3\\\ \ \ \ \ \ ×\\\ \ \ \ ENDIF₁\\\ \ ENDDO₁\\\ \ RTN\\END}
 
     The screen is narrower than a file. The program editor draws two levels of indent and no more, so a third structure and anything deeper share the
@@ -731,14 +795,22 @@
 \section{Menu Placement, AVALID, and the NEXT Key Rename}
 \label{menus}
 
-    The \menu{STRUCT} menu holds the ten commands in order. \cmd{IF} \cmd{ELSE} \cmd{ENDIF} \cmd{DO} \cmd{WHILE} \cmd{ENDDO} fill the first row.
-    The second row is \cmd{FOR} \cmd{FOR𝑦ˣ} \cmd{NEXT}, then one blank key, then \cmd{AVALID} and \cmd{VALID}. The menu is reached from
-    \menu{P.FN} and \menu{P.FN3}, and all ten commands are in the catalogue. \cmd{VALID} edits the program, so it is not programmable.
+    The \menu{STRUCT} menu holds the whole set, and its order is the order they are learned in. The first row, unshifted, is \cmd{IF} \cmd{ELSE}
+    \cmd{ENDIF} \cmd{DO} \cmd{WHILE} \cmd{ENDDO}. The second row, f shifted, is \cmd{FOR} \cmd{FOR𝑦ˣ} \cmd{NEXT}, a blank key, then \cmd{REPEAT} and
+    \cmd{UNTIL} (TBD). \cmd{AVALID} and \cmd{VALID} move to the g shifted row, in its fifth and sixth places (TBD). The menu is reached from \menu{P.FN}
+    and \menu{P.FN3}, and every command is in the catalogue as well. \cmd{VALID} edits the program, so it is not programmable.
+
+    \begin{ntable}{@{}l l l l l l l@{}}{The \menu{STRUCT} menu, three rows of six.}{tab:menu}
+        \hd{Row} & \hd{1} & \hd{2} & \hd{3} & \hd{4} & \hd{5} & \hd{6} \\ \midrule
+        unshifted & \cmd{IF}  & \cmd{ELSE}   & \cmd{ENDIF} & \cmd{DO} & \cmd{WHILE} & \cmd{ENDDO} \\
+        f shifted & \cmd{FOR} & \cmd{FOR𝑦ˣ}  & \cmd{NEXT}  &          & \cmd{REPEAT} (TBD) & \cmd{UNTIL} (TBD) \\
+        g shifted &           &              &             &          & \cmd{AVALID} (TBD) & \cmd{VALID} (TBD) \\
+    \end{ntable}
 
     \cmd{VALID} may be keyed anywhere, not only in the editor. Outside the editor it works on the program the step pointer sits in, numbers it and
     reports its first fault, and it moves the editor position only when no run is paused.
 
-    \cmd{AVALID} is a setting, not a command. It is a soft key of its own, the fifth of the second row, and it carries a tick box. It is on when the
+    \cmd{AVALID} is a setting, not a command. It is a soft key of its own, the fifth of the g shifted row, and it carries a tick box. It is on when the
     calculator leaves the factory. With it on, \cmd{VALID} runs by itself at two points. The first is when the program editor closes, by \cmd{EXIT} or
     by \fkey{PRGM}, the key that moves between normal mode and the editor. The numbers therefore go in, and the \cmd{ₓ} marks come off, without a key of
     their own. The second is when \cmd{READP} loads a program, so a file arrives numbered and checked. Leaving the editor is the moment the program is
