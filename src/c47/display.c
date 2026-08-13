@@ -783,8 +783,11 @@ overRange:
     numDigits -= digitsToTruncate;
     lastDigit -= digitsToTruncate;
 
-    // Round the final 9s
+    // Round the final 9s.
     if(bcd[lastDigit+1] == 9) {
+      // Clearing lastDigit+1 to prevent the "Round the displayed number"
+      // step to bump the same digit a second time.
+      bcd[lastDigit+1] = 0;
       bcd[lastDigit]++;
 
       // Transfert the carry
