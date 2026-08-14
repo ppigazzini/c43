@@ -82,6 +82,10 @@
 
      FOR_MAX_LOOPS = 18 loops running at one time, over every subroutine level, 4 on the DM42
 
+     VALID counts the FOR structures written one inside another and refuses more than this.
+     FORs reached through a series of XEQ commands can only be counted at run time, so the
+     table can still run out at a FOR that VALID passed.
+
      forLoopTable[18] × forLoop_t     180   saved in backup.cfg, 40 on the DM42
         counterRegister   uint16   the register counted in
         localStepNumber   uint16   where the FOR stands in its program, 0 marks the row free
