@@ -471,14 +471,14 @@ void forClearLoops(void) {
   }
 }
 
-// The rows of levels deeper than the one now running are loops that a RTN left, and their registers went with the level. A row of this level naming another program is a
-// loop a run stopped inside and never returned to: a program called from a body runs a level deeper, so nothing of this level can still belong to another program.
+// forLoopRegistersLive compares the row's first register number against the last local register the level now running owns. A row of this
+// level failing that test has lost the two registers its NEXT reads, so its localStepNumber is set to 0 and another loop may take the row.
 static void forDropDeadLoops(void) {
   uint16_t row;
 
   for(row = 0; row < FOR_MAX_LOOPS; row++) {
     if(forLoopTable[row].localStepNumber != 0 && (forLoopTable[row].subroutineLevel > currentSubroutineLevel
-    || (forLoopTable[row].subroutineLevel == currentSubroutineLevel && forLoopTable[row].programNumber != currentProgramNumber))) {
+    || (forLoopTable[row].subroutineLevel == currentSubroutineLevel && (forLoopTable[row].programNumber != currentProgramNumber || !forLoopRegistersLive(row))))) {
       forLoopTable[row].localStepNumber = 0;
     }
   }
