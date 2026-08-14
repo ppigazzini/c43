@@ -153,4 +153,11 @@
                                nothing open both giving Structure invalid, a REM between the test and the UNTIL giving IF/WHILE condition missing, and
                                the menu rows read off the screen. The R0 listing of 0.25 was wrong and is corrected: it left the 99 in X, so the test
                                read the 99 and the loop never ended.}
+    \revision{0.27}{2026-08-14}{JM. A DM42 set of the three limits, chosen by OLD\_HW: STRUCT\_MAX\_NUMBER 10, STRUCT\_MAX\_NESTING 10 and
+                               FOR\_MAX\_LOOPS 4, against 255, 63 and 18. Static cost 176 bytes against 1008, the loop table 56 against 252, which is
+                               what the DM42 has room for. Nothing else differs between the builds. The indent settings are renamed and split per
+                               writer: OPTION\_STRUCT\_INDENT gates both, PEM\_STRUCT\_INDENT and PEM\_MAX\_STRUCT\_LEVELS are 2 and 4, and
+                               XPORTP\_STRUCT\_INDENT and XPORTP\_MAX\_STRUCT\_LEVELS are 2 and 99. The editor therefore draws four levels where it
+                               drew two, the count still running to any depth. Listings corrected: the division key is the obelus and not a slash,
+                               RR was leaving litter on the stack, and LLOC shows the skipped GTO indented under its test.}
 \end{revisions}

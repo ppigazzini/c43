@@ -266,12 +266,22 @@
     \cmd{ELSE} and \cmd{WHILE} take a two column outdent from the table while the count still holds the body in,
     which stands them on their opener's column without closing anything.
 
-    The editor has \cmd{OPTION\_PEM\_STRUCT\_INDENT}. With it off the editor lays a program out as it always did,
-    on the columns at 42 and 62 pixels. With it on it adds ten pixels for every space the exported listing would
-    indent, so the two agree. \cmd{PEM\_MAX\_STRUCT\_INDENT}, four spaces, is where the editor stops indenting.
-    The count itself runs to any depth, so a closer still unwinds correctly and only the drawn column is held
-    back: a third structure and anything deeper shares the second level's column. \cmd{XPORTP} writes a file and
-    is not held back at all.
+    Both writers are under \cmd{OPTION\_STRUCT\_INDENT}. With it off they lay a program out as they did before
+    \cmd{STRUCT}, the editor on the columns at 42 and 62 pixels. With it on the editor adds ten pixels for every
+    space the exported listing would indent, so the two agree.
+
+    Each writer has its own pair of sizes, how far a level indents and how many levels are drawn.
+
+    \begin{ntable}{@{}l l l@{}}{The indent sizes of the two writers.}{tab:indentsizes}
+        \hd{Writer} & \hd{Spaces a level} & \hd{Levels drawn} \\ \midrule
+        the editor & \cmd{PEM\_STRUCT\_INDENT}, 2    & \cmd{PEM\_MAX\_STRUCT\_LEVELS}, 4 \\
+        \cmd{XPORTP} & \cmd{XPORTP\_STRUCT\_INDENT}, 2 & \cmd{XPORTP\_MAX\_STRUCT\_LEVELS}, 99 \\
+    \end{ntable}
+
+    No program nests ninety-nine deep, so a file is never held back.
+
+    The count itself runs to any depth whatever those sizes say, so a closer still unwinds correctly and only the
+    drawn column is held back: in the editor the fifth level and anything deeper shares the fourth level's column.
 
     The editor's window can open inside a structure, so \cmd{fnPem} counts the steps from the top of the program
     down to the first line shown before it lays anything out. Without that count a scrolled listing would start

@@ -74,6 +74,9 @@
                                \cmd{DO}'s stands before it, so the body always runs at least once. It carries a partner number of its own series and
                                \cmd{VALID} checks it. \cmd{REPEAT} and \cmd{UNTIL} take the last two f shifted keys, and \cmd{AVALID} and \cmd{VALID}
                                move down to the g shifted row.}
+    \revision{0.27}{2026-08-14}{A DM42 build may now include the feature, on smaller limits: ten levels of nesting, four \cmd{FOR} loops running at
+                               once, and partner numbers 1 to 10 in each series. The program editor indents four levels where it drew two, and a
+                               listing shows the division sign the key carries.}
 \end{revisions}
 
 % ===================================================================================================
@@ -440,7 +443,7 @@
     1, and register 01 counts the passes. The value stays in \reg{X} and the bound sits in register 00, so the test is a single step directly before
     the \cmd{WHILE}.
 
-    \prog{LBL 'HALF'\\0 STO 01\ \ 1 STO 00\ \ DROP𝑥 DROP𝑥\\\textbf{DO₁}\\\ \ 𝑥>? 00\\\textbf{WHILE₁}\\\ \ 2 /\ \ INCR 01\\\textbf{ENDDO₁}\\RTN}
+    \prog{LBL 'HALF'\\0 STO 01\ \ 1 STO 00\ \ DROP𝑥 DROP𝑥\\\textbf{DO₁}\\\ \ 𝑥>? 00\\\textbf{WHILE₁}\\\ \ 2 ÷\ \ INCR 01\\\textbf{ENDDO₁}\\RTN}
 
     Start with \reg{X} $= 12$. Three passes leave $1.5$ and the fourth leaves $0.75$, at which the test fails. Register 01 reads 4.
 
@@ -515,14 +518,14 @@
 
     The first counts from 0 to $9 \times 2/9 = 2.0$ in steps of $2/9$. It runs the ten passes expected of it.
 
-    \prog{LBL 'RND1'\\0 STO 01\\0\\2 9 / 9 ×\\2 9 /\\\textbf{FOR} 00\\\ \ INCR 01\\\textbf{NEXT} 00\\RTN}
+    \prog{LBL 'RND1'\\0 STO 01\\0\\2 9 ÷ 9 ×\\2 9 ÷\\\textbf{FOR} 00\\\ \ INCR 01\\\textbf{NEXT} 00\\RTN}
 
     Register 01 reads 10.
 
     The second is the same loop with $5/9$, counting from 0 to $9 \times 5/9 = 5.0$. It runs nine passes, one fewer than expected, because the ninth
     addition lands past the end and the pass on the end value never runs.
 
-    \prog{LBL 'RND2'\\0 STO 01\\0\\5 9 / 9 ×\\5 9 /\\\textbf{FOR} 00\\\ \ INCR 01\\\textbf{NEXT} 00\\RTN}
+    \prog{LBL 'RND2'\\0 STO 01\\0\\5 9 ÷ 9 ×\\5 9 ÷\\\textbf{FOR} 00\\\ \ INCR 01\\\textbf{NEXT} 00\\RTN}
 
     Register 01 reads 9, and the counter ends at $4.444444444444444444444444444444447$.
 
@@ -530,7 +533,7 @@
     $0.6666666666666666666666666666666667$, is a little over two thirds, so three of them should overshoot 2. The additions round the other way, land
     exactly on 2, and a fourth pass runs.
 
-    \prog{LBL 'RND3'\\0 STO 01\\0 2 2 3 /\\\textbf{FOR} 'ab'\\\ \ INCR 01\\\textbf{NEXT} 'ab'\\RTN}
+    \prog{LBL 'RND3'\\0 STO 01\\0 2 2 3 ÷\\\textbf{FOR} 'ab'\\\ \ INCR 01\\\textbf{NEXT} 'ab'\\RTN}
 
     Register 01 reads 4, and \vr{ab} ends at 2, which is the end value.
 
@@ -605,7 +608,7 @@
     The test is the step directly before the \cmd{UNTIL}, and true is what ends the loop. This program halves \reg{X} until it no longer exceeds 1,
     with the bound in register 00 and the passes counted in register 01.
 
-    \prog{LBL 'RHLF'\\0 STO 01\ \ 1 STO 00\ \ DROP𝑥 DROP𝑥\\\textbf{REPEAT₁}\\\ \ 2 /\ \ INCR 01\\\ \ 𝑥≤? 00\\\textbf{UNTIL₁}\\RTN}
+    \prog{LBL 'RHLF'\\0 STO 01\ \ 1 STO 00\ \ DROP𝑥 DROP𝑥\\\textbf{REPEAT₁}\\\ \ 2 ÷\ \ INCR 01\\\ \ 𝑥≤? 00\\\textbf{UNTIL₁}\\RTN}
 
     Start with \reg{X} $= 12$. Four passes leave $0.75$, the test is true, and register 01 reads 4.
 
@@ -622,7 +625,7 @@
     \cmd{REPEAT} structures nest, each with its own partner number, so the inner structure closes on its own \cmd{UNTIL₂}. This program runs three
     outer passes with two inner passes inside each of them, and register 03 counts the inner passes.
 
-    \prog{LBL 'RR'\\3 STO 00\ \ 0 STO 02\ \ 0 STO 03\\\textbf{REPEAT₅}\\\ \ 2 STO 01\\\ \ \textbf{REPEAT₆}\\\ \ \ \ INCR 03\ \ DECR 01\\\ \ \ \ RCL 01\ \ 𝑥≤? 02\\\ \ \textbf{UNTIL₆}\\\ \ DROP𝑥\ \ DECR 00\\\ \ RCL 00\ \ 𝑥≤? 02\\\textbf{UNTIL₅}\\RTN}
+    \prog{LBL 'RR'\\3 STO 00\ \ 0 STO 02\ \ 0 STO 03\ \ DROP𝑥\\\textbf{REPEAT₅}\\\ \ 2 STO 01\ \ DROP𝑥\\\ \ \textbf{REPEAT₆}\\\ \ \ \ INCR 03\ \ DECR 01\\\ \ \ \ RCL 01\ \ 𝑥≤? 02\\\ \ \textbf{UNTIL₆}\\\ \ DROP𝑥\ \ DECR 00\\\ \ RCL 00\ \ 𝑥≤? 02\\\textbf{UNTIL₅}\\RTN}
 
     Register 03 finishes at 6.
 
@@ -643,7 +646,7 @@
     A \cmd{DO} nests inside a \cmd{FOR} body just as an \cmd{IF} does. This program takes each $n$ from 2 to 5 and halves it until it no longer exceeds
     1, and register 01 totals the halvings.
 
-    \prog{LBL 'MIXED'\\0 STO 01\ \ 1 STO 02\\2 5 1\\\textbf{FOR} 03\\\ \ RCL 03\\\ \ \textbf{DO₈}\\\ \ \ \ 𝑥>? 02\\\ \ \textbf{WHILE₈}\\\ \ \ \ 2 /\ \ INCR 01\\\ \ \textbf{ENDDO₈}\\\ \ DROP𝑥\ \ ; not required, just cleaning up litter\\\textbf{NEXT} 03\\RTN}
+    \prog{LBL 'MIXED'\\0 STO 01\ \ 1 STO 02\\2 5 1\\\textbf{FOR} 03\\\ \ RCL 03\\\ \ \textbf{DO₈}\\\ \ \ \ 𝑥>? 02\\\ \ \textbf{WHILE₈}\\\ \ \ \ 2 ÷\ \ INCR 01\\\ \ \textbf{ENDDO₈}\\\ \ DROP𝑥\ \ ; not required, just cleaning up litter\\\textbf{NEXT} 03\\RTN}
 
     The halvings are $1 + 2 + 2 + 3$, so register 01 reads 8.
 
@@ -653,7 +656,7 @@
     Local labels and the older test-and-jump style keep working inside a structure. \cmd{EVEN?} with a \cmd{GTO} skips the count for even numbers,
     jumping to \cmd{LBL 01} further down the same body. Register 01 counts the odd numbers in 1 to 5.
 
-    \prog{LBL 'LLOC'\\0 STO 01\\1 5 1\\\textbf{FOR} 00\\\ \ RCL 00\\\ \ EVEN?\\\ \ GTO 01\\\ \ INCR 01\\\ \ LBL 01\\\ \ DROP𝑥\ \ ; not required, just cleaning up litter\\\textbf{NEXT} 00\\RTN}
+    \prog{LBL 'LLOC'\\0 STO 01\\1 5 1\\\textbf{FOR} 00\\\ \ RCL 00\\\ \ EVEN?\\\ \ \ \ GTO 01\\\ \ INCR 01\\\ \ LBL 01\\\ \ DROP𝑥\ \ ; not required, just cleaning up litter\\\textbf{NEXT} 00\\RTN}
 
     Register 01 reads 3. The jump stays inside the structure, which is what keeps it safe.
 
@@ -803,8 +806,8 @@
 
     \prog{LBL 'IND'\\\ \ DO₁\\\ \ \ \ 𝑥≠? 1.\\\ \ WHILE₁\\\ \ \ \ INCR Y\\\ \ \ \ EVEN?\\\ \ \ \ IF₁\\\ \ \ \ \ \ 2\\\ \ \ \ \ \ ÷\\\ \ \ \ ELSE₁\\\ \ \ \ \ \ 3\\\ \ \ \ \ \ ×\\\ \ \ \ ENDIF₁\\\ \ ENDDO₁\\\ \ RTN\\END}
 
-    The screen is narrower than a file. The program editor draws two levels of indent and no more, so a third structure and anything deeper share the
-    second level's column rather than pushing steps off the right-hand edge. An exported listing has no such limit and indents as deep as the program
+    The screen is narrower than a file. The program editor draws four levels of indent and no more, so the fifth level and anything deeper shares the
+    fourth level's column rather than pushing steps off the right-hand edge. An exported listing has no such limit and indents as deep as the program
     nests.
 
     A partner number is the subscript character itself, not a typesetting instruction, so an exported listing still reads \cmd{IF₁} when it is opened

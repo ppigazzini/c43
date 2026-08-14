@@ -788,6 +788,12 @@ void fnForYx(uint16_t regist) {
   if(programRunStop != PGM_RUNNING) {
     return;
   }
+  forDropDeadLoops();
+  const uint16_t running = forLoopOfStep();
+
+  if(running < FOR_MAX_LOOPS && forLoopRegistersLive(running)) {
+    return; // this FOR is running already, reached again by BST or by a GTO, so the test below it decides the pass and the stack is left alone
+  }
   if(!forValueCanCount(REGISTER_Y) || !forValueCanCount(REGISTER_X)) {
     displayCalcErrorMessage(ERROR_INVALID_DATA_TYPE_FOR_OP, ERR_REGISTER_LINE, REGISTER_X);
     return;
@@ -1069,7 +1075,7 @@ static void structReportFault(uint16_t localStepNumber, uint16_t error) {
 // the checking call always runs first.
 static bool_t structWalkProgram(bool_t numbering) {
   uint8_t *step = beginOfCurrentProgram;
-  uint16_t localStepNumber = 1, depth = 0, previousOp = 0, previousStepOp = 0;
+  uint16_t localStepNumber = 1, depth = 0, forDepth = 0, previousOp = 0, previousStepOp = 0;
   uint16_t ifNext = 0, doNext = 0, repeatNext = 0;
   bool_t ifPending = true, doPending = true, repeatPending = true; // a series that has issued no number since the last boundary has nothing to separate
   bool_t forSeen = false;                       // a FOR has taken local registers of its own in this routine, so no LocR may set the count after it
@@ -1079,8 +1085,8 @@ static bool_t structWalkProgram(bool_t numbering) {
     uint16_t op = structPlainOp(structOpOfStep(step)); // a step VALID marked last time is checked again as the structure it is
     uint8_t *nextStep = findNextStep(step);
 
-    // A label after a return starts the next routine, with any number of REMs between the two. A structure still open there closes in a routine of its own, so it is
-    // flagged as crossed and its closers take a fresh number, which its opener does not carry. No jump then pairs the two.
+    // A label after a return starts the next routine, with any number of REMs between the two. A structure still open there would close in a routine of its own, which
+    // no jump could pair with its opener, so it is flagged as crossed and refused when its closer is reached.
     if(op == ITM_LBL && (previousOp == ITM_RTN || previousOp == ITM_RTNP1)) {
       uint16_t open;
 
@@ -1089,7 +1095,7 @@ static bool_t structWalkProgram(bool_t numbering) {
         structOpenCrossed[open] = true;
       }
       // The new routine starts above the numbers of the one before it. One boundary costs one number, however many boundaries follow one another. A structure open across
-      // the boundary takes a fresh number for its closers, which separates it already, so no step is spent on top of that.
+      // the boundary is refused at its closer, so it never reaches this count.
       if(depth == 0) {
         if(!ifPending) {
           if(ifNext < STRUCT_MAX_NUMBER) {
@@ -1116,6 +1122,10 @@ static bool_t structWalkProgram(bool_t numbering) {
     // not a REM.
     if((op == ITM_IF || op == ITM_WHILE || op == ITM_UNTIL) && !structOpIsTest(previousStepOp)) {
       structReportFault(localStepNumber, ERROR_IF_WHILE_CONDITION_MISSING);
+      #if (EXTRA_INFO_ON_CALC_ERROR == 1)
+        sprintf(errorMessage, "step %" PRIu16 ":", localStepNumber);
+        moreInfoOnError("In function structWalkProgram:", errorMessage, "the step above this IF, WHILE or UNTIL is not a test", NULL);
+      #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
       return false;
     }
 
@@ -1129,17 +1139,26 @@ static bool_t structWalkProgram(bool_t numbering) {
     }
     else if(forSeen && (op == ITM_LocR || op == ITM_POPLR)) {
       structMarkNotChecked(firstForStep); // the LocR is the offending step, but the FOR whose registers it would take is what must not run
-      structReportFault(localStepNumber, ERROR_OUT_OF_RANGE);
+      structReportFault(localStepNumber, ERROR_STRUCTURE_INVALID);
+      #if (EXTRA_INFO_ON_CALC_ERROR == 1)
+        sprintf(errorMessage, "step %" PRIu16 ":", localStepNumber);
+        moreInfoOnError("In function structWalkProgram:", errorMessage, "this LocR or PopLR stands below a FOR and would take the registers that FOR holds", NULL);
+      #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
       return false;
     }
 
     // FOR and NEXT go on the same stack as IF and DO, so a structure crossing another is caught wherever the crossing happens. They take no number: the counter pairs
     // them, and the counter written on the NEXT has to be the one written on the FOR it closes.
     if(op == ITM_FOR) {
-      if(depth >= STRUCT_MAX_NESTING) {
+      if(depth >= STRUCT_MAX_NESTING || forDepth >= FOR_MAX_LOOPS) { // more FOR structures inside one another than the table has rows could never all run
         structReportFault(localStepNumber, ERROR_NESTING_TOO_DEEP);
+        #if (EXTRA_INFO_ON_CALC_ERROR == 1)
+          sprintf(errorMessage, "step %" PRIu16 ":", localStepNumber);
+          moreInfoOnError("In function structWalkProgram:", errorMessage, "this FOR passes STRUCT_MAX_NESTING open structures or FOR_MAX_LOOPS nested FOR", NULL);
+        #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
         return false;
       }
+      forDepth++;
       structOpenedBy[depth] = op;
       structOpenSawWhile[depth] = false;
       structOpenStepNumber[depth] = localStepNumber;
@@ -1151,22 +1170,39 @@ static bool_t structWalkProgram(bool_t numbering) {
       if(depth == 0 || structOpenedBy[depth - 1] != ITM_FOR) {
         structMarkNotChecked(step);
         structReportFault(localStepNumber, depth == 0 ? ERROR_NEXT_WITHOUT_FOR : ERROR_STRUCTURE_INVALID);
+        #if (EXTRA_INFO_ON_CALC_ERROR == 1)
+          sprintf(errorMessage, "step %" PRIu16 ":", localStepNumber);
+          moreInfoOnError("In function structWalkProgram:", errorMessage, "this NEXT has no FOR open, or the structure it would close is not a FOR", NULL);
+        #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
         return false;
       }
       if(!forStepsSameCounter(structOpenForStep[depth - 1], step)) {
         structMarkNotChecked(structOpenForStep[depth - 1]);
         structReportFault(structOpenStepNumber[depth - 1], ERROR_NEXT_WITHOUT_FOR);
+        #if (EXTRA_INFO_ON_CALC_ERROR == 1)
+          sprintf(errorMessage, "step %" PRIu16 ":", structOpenStepNumber[depth - 1]);
+          moreInfoOnError("In function structWalkProgram:", errorMessage, "the NEXT below this FOR counts in another register", NULL);
+        #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
         return false;
       }
+      forDepth--;
       depth--;
     }
     else if(op == ITM_IF || op == ITM_DO || op == ITM_REPEAT) {
       if(depth >= STRUCT_MAX_NESTING) {
         structReportFault(localStepNumber, ERROR_NESTING_TOO_DEEP);
+        #if (EXTRA_INFO_ON_CALC_ERROR == 1)
+          sprintf(errorMessage, "step %" PRIu16 ":", localStepNumber);
+          moreInfoOnError("In function structWalkProgram:", errorMessage, "this opener passes STRUCT_MAX_NESTING structures open at once", NULL);
+        #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
         return false;
       }
       if((op == ITM_IF ? ifNext : op == ITM_DO ? doNext : repeatNext) >= STRUCT_MAX_NUMBER) {
-        structReportFault(localStepNumber, ERROR_NESTING_TOO_DEEP);
+        structReportFault(localStepNumber, ERROR_STRUCTURE_INVALID);
+        #if (EXTRA_INFO_ON_CALC_ERROR == 1)
+          sprintf(errorMessage, "step %" PRIu16 ":", localStepNumber);
+          moreInfoOnError("In function structWalkProgram:", errorMessage, "the partner numbers of this opener's family are used up at STRUCT_MAX_NUMBER", NULL);
+        #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
         return false;
       }
       structOpenedBy[depth] = op;
@@ -1190,10 +1226,18 @@ static bool_t structWalkProgram(bool_t numbering) {
 
       if(depth == 0) {
         structReportFault(localStepNumber, ERROR_STRUCTURE_INVALID);
+        #if (EXTRA_INFO_ON_CALC_ERROR == 1)
+          sprintf(errorMessage, "step %" PRIu16 ":", localStepNumber);
+          moreInfoOnError("In function structWalkProgram:", errorMessage, "this closer has no structure open above it", NULL);
+        #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
         return false;
       }
       if(structOpenedBy[depth - 1] != opener) {
         structReportFault(localStepNumber, ERROR_STRUCTURE_INVALID);
+        #if (EXTRA_INFO_ON_CALC_ERROR == 1)
+          sprintf(errorMessage, "step %" PRIu16 ":", localStepNumber);
+          moreInfoOnError("In function structWalkProgram:", errorMessage, "this closer does not match the structure it would close", NULL);
+        #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
         return false;
       }
       if(op == ITM_WHILE) {
@@ -1201,30 +1245,25 @@ static bool_t structWalkProgram(bool_t numbering) {
       }
       if(op == ITM_ENDDO && !structOpenSawWhile[depth - 1]) { // a loop with no test never ends, so it is a fault and not a run to be started
         structReportFault(structOpenStepNumber[depth - 1], ERROR_STRUCTURE_INVALID);
+        #if (EXTRA_INFO_ON_CALC_ERROR == 1)
+          sprintf(errorMessage, "step %" PRIu16 ":", structOpenStepNumber[depth - 1]);
+          moreInfoOnError("In function structWalkProgram:", errorMessage, "this DO has no WHILE, so its loop could never end", NULL);
+        #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
         return false;
       }
     }
-    // A closer takes the number its opener was given, unless a routine boundary came between them, when it takes a fresh one instead. Both passes allocate, so both count
-    // the same numbers.
+    // A closer takes the number its opener was given. A routine boundary between the two leaves nothing that can pair them at run time, so the structure is refused and
+    // the editor lands on its opener.
     if(structOpHasNumber(op) && depth > 0) {
       const uint16_t level = depth - 1;
 
       if(structOpenCrossed[level] && op != ITM_IF && op != ITM_DO && op != ITM_REPEAT) {
-        if((structOpenedBy[level] == ITM_IF ? ifNext : structOpenedBy[level] == ITM_DO ? doNext : repeatNext) >= STRUCT_MAX_NUMBER) {
-          structReportFault(localStepNumber, ERROR_NESTING_TOO_DEEP);
-          return false;
-        }
-        structOpenNumber[level] = (structOpenedBy[level] == ITM_IF) ? ++ifNext : (structOpenedBy[level] == ITM_DO) ? ++doNext : ++repeatNext;
-        structOpenCrossed[level] = false;
-        if(structOpenedBy[level] == ITM_IF) {
-          ifPending = false;
-        }
-        else if(structOpenedBy[level] == ITM_DO) {
-          doPending = false;
-        }
-        else {
-          repeatPending = false;
-        }
+        structReportFault(structOpenStepNumber[level], ERROR_STRUCTURE_INVALID);
+        #if (EXTRA_INFO_ON_CALC_ERROR == 1)
+          sprintf(errorMessage, "step %" PRIu16 ":", structOpenStepNumber[level]);
+          moreInfoOnError("In function structWalkProgram:", errorMessage, "this structure opens in one routine and closes in another", NULL);
+        #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
+        return false;
       }
       // The number is the step's third byte. A step damaged shorter than that is left alone: writing it would land on the step after, or on the END.
       if(numbering && nextStep != NULL && nextStep - step >= 3) {
@@ -1248,6 +1287,10 @@ static bool_t structWalkProgram(bool_t numbering) {
       structMarkNotChecked(structOpenForStep[depth - 1]);
     }
     structReportFault(structOpenStepNumber[depth - 1], structOpenedBy[depth - 1] == ITM_FOR ? ERROR_NEXT_NOT_FOUND : ERROR_STRUCTURE_INVALID);
+    #if (EXTRA_INFO_ON_CALC_ERROR == 1)
+      sprintf(errorMessage, "step %" PRIu16 ":", structOpenStepNumber[depth - 1]);
+      moreInfoOnError("In function structWalkProgram:", errorMessage, "this structure reaches the END of the program still open", NULL);
+    #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
     return false;
   }
   if(numbering) { // the checking call passed, so nothing here is marked any more

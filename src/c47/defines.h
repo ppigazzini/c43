@@ -820,14 +820,14 @@
 #define ERROR_NO_EQUATION_DEFINED                 65
 #define ERROR_NESTING_TOO_DEEP                    66
 #define ERROR_IF_WHILE_CONDITION_MISSING          67
-#define ERROR_NOT_AVAILABLE_HERE                  69
-#define ERROR_STRUCTURE_NOT_NUMBERED              70
-#define ERROR_STRUCTURE_INVALID                   73 // every structure fault VALID reports, and the three a run can still meet in a file it never saw
-#define ERROR_NEXT_NOT_FOUND                      77
-#define ERROR_NEXT_WITHOUT_FOR                    78
-#define ERROR_INVALID_COUNTER_REGISTER            79
-#define ERROR_STEP_OF_ZERO                        80
-#define LAST_ERROR_MESSAGE                        80
+#define ERROR_NOT_AVAILABLE_HERE                  68
+#define ERROR_STRUCTURE_NOT_NUMBERED              69
+#define ERROR_STRUCTURE_INVALID                   70
+#define ERROR_NEXT_NOT_FOUND                      71
+#define ERROR_NEXT_WITHOUT_FOR                    72
+#define ERROR_INVALID_COUNTER_REGISTER            73
+#define ERROR_STEP_OF_ZERO                        74
+#define LAST_ERROR_MESSAGE                        74
 
 //Status output messages for time consuming tasks, to keep user informed
 #define LOADING_STATE_FILE                       100

@@ -571,7 +571,7 @@ void fnPem(uint16_t unusedButMandatoryParameter) {
     #if defined(OPTION_STRUCT_INDENT)
       // The editor draws the columns the exported listing writes, one indent being PEM_STRUCT_INDENT spaces and a space ten pixels. The window can open inside a
       // structure, so the levels above it are counted before the first line is laid out. The count runs to any depth; only the drawn column is clamped.
-      int8_t structLevel = 0;
+      int8_t structLevel = 0, drawLevel = 0;
       for(uint8_t *scanStep = programList[currentProgramNumber - 1].instructionPointer; scanStep != NULL && scanStep < firstDisplayedStep; scanStep = findNextStep(scanStep)) {
         if(structStepClosesIndent(scanStep) && structLevel > 0) {
           structLevel--;
@@ -613,10 +613,11 @@ void fnPem(uint16_t unusedButMandatoryParameter) {
         if(structStepClosesIndent(step) && structLevel > 0) {
           structLevel--;         // the body ends here, so the closer prints on the column its opener printed on
         }
+        // ELSE and WHILE come back one indent to their opener's column, which is the outdent the exported listing takes from its name table. The outdent comes off the
+        // level, not off the column, so a clamped ELSE lands on its opener's column instead of one left of it.
+        drawLevel = structLevel - (structStepOnOpenerColumn(step) && structLevel > 0 ? 1 : 0);
         // PEM_MAX_STRUCT_LEVELS is what the 400 pixel screen has room for, so anything deeper draws in that column rather than running the step off the right edge.
-        // ELSE and WHILE come back one indent to their opener's column, which is the outdent the exported listing takes from its name table.
-        pemIndent = 10 * PEM_STRUCT_INDENT * (structLevel > PEM_MAX_STRUCT_LEVELS ? PEM_MAX_STRUCT_LEVELS : structLevel)
-                  - (structStepOnOpenerColumn(step) ? 10 * PEM_STRUCT_INDENT : 0);
+        pemIndent = 10 * PEM_STRUCT_INDENT * (drawLevel > PEM_MAX_STRUCT_LEVELS ? PEM_MAX_STRUCT_LEVELS : drawLevel);
       #endif // OPTION_STRUCT_INDENT
       if(programList[currentProgramNumber - 1].step > 0) {
         if((!pemCursorIsZerothStep && firstDisplayedStepNumber + line - lineOffset == currentStepNumber + 1) || (line == 1 && tam.mode && pemCursorIsZerothStep)) {
@@ -686,7 +687,7 @@ void fnPem(uint16_t unusedButMandatoryParameter) {
       int numberOfExtraLines = 0;
       int offset = 0;
       const char *endStr = NULL;
-      while(offset <= 1500 && (*(endStr = stringAfterPixels(tmpString + offset, &standardFont, 337, false, false)) != 0)) {
+      while(offset <= 1500 && (*(endStr = stringAfterPixels(tmpString + offset, &standardFont, 337 - pemIndent, false, false)) != 0)) { // the step is drawn pemIndent further right, so that much less of it fits the line
         int lineByteLength = endStr - (tmpString + offset);
         numberOfExtraLines++;
         xcopy(tmpString + offset + 300, tmpString + offset + lineByteLength, stringByteLength(endStr) + 1);

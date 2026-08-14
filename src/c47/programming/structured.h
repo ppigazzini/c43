@@ -14,14 +14,14 @@
 
   IF ₀₁  ELSE ₀₁  ENDIF ₀₁        ┌──────┬──────┬──────┐
   DO ₀₂  WHILE ₀₂  ENDDO ₀₂       │ 139  │ 104  │  01  │   3 bytes each
-                                  └──────┴──────┴──────┘
+  REPEAT ₀₃  UNTIL ₀₃             └──────┴──────┴──────┘
                                     op code       partner
                                     (2 bytes)     number  ← the number lives HERE,
                                                             the third byte, nowhere else
 
   FOR / NEXT, four operand forms  ┌──────┬──────┬──────┐
       FOR 01      numbered        │ 139  │ 111  │  01  │   3 bytes
-      FOR A       lettered        └──────┴──────┴──────┘   3 bytes
+      FOR I       lettered        └──────┴──────┴──────┘   3 bytes, A to D and the stack are refused
       FOR →01     indirect        ┌──────┬──────┬──────┬──────┐
                                   │ 139  │ 111  │ 254  │  01  │   4 bytes
                                   └──────┴──────┴──────┴──────┘
@@ -36,6 +36,9 @@
 
   FORʸˣ 139 117  FORʸˣₓ 139 118   the FOR that works out its own step, and its not checked
                                   form, the same four operand forms and the same NEXT
+
+  REPEAT 139 119  UNTIL 139 120    the loop that tests at the bottom, three bytes each with a partner
+                                  number, the same as IF and DO
 
   VALID 139 115   AUTOVALID 139 116                  2 bytes each, no operand
 
@@ -53,7 +56,7 @@
               DM42 (32-bit) 16 bytes
               sim  (64-bit) 24 bytes, measured 20 entries = 480 bytes
 
-     gets an entry:  ELSE  ENDIF  DO  ENDDO  FOR  NEXT  FORₓ  NEXTₓ  FORʸˣ  FORʸˣₓ
+     gets an entry:  ELSE  ENDIF  DO  ENDDO  REPEAT  UNTIL  FOR  NEXT  FORₓ  NEXTₓ  FORʸˣ  FORʸˣₓ
      gets nothing :  IF  WHILE  VALID
      option off: no structure entries at all
 
@@ -61,35 +64,37 @@
  3.  VALID WALK ARRAYS        RAM, static, resident whenever the option is on
 ══════════════════════════════════════════════════════════════════════════════════
 
-     STRUCT_MAX_NESTING = 63 open structures
+     STRUCT_MAX_NESTING = 63 open structures on the R47, the DM42n and the simulator, 10 on the DM42
 
-     structOpenedBy      [63] × uint16    126
-     structOpenStepNumber[63] × uint16    126
-     structOpenNumber    [63] × uint16    126
-     structOpenSawWhile  [63] × bool       63
-     structOpenCrossed   [63] × bool       63
-     structOpenForStep   [63] × pointer   252
-                                         ─────
-                                           756 bytes, fixed, never grows
+                                       63      10
+     structOpenedBy      × uint16     126      20
+     structOpenStepNumber× uint16     126      20
+     structOpenNumber    × uint16     126      20
+     structOpenSawWhile  × bool        63      10
+     structOpenCrossed   × bool        63      10
+     structOpenForStep   × pointer    252      40
+                                     ─────   ─────
+                                       756     120 bytes, fixed, never grows
 
 ══════════════════════════════════════════════════════════════════════════════════
  4.  RUNNING FOR LOOP TABLE   RAM, static, one row per FOR running anywhere
 ══════════════════════════════════════════════════════════════════════════════════
 
-     FOR_MAX_LOOPS = 18 loops running at one time, over every subroutine level
+     FOR_MAX_LOOPS = 18 loops running at one time, over every subroutine level, 4 on the DM42
 
-     forLoopTable[18] × forLoop_t     180   saved in backup.cfg
+     forLoopTable[18] × forLoop_t     180   saved in backup.cfg, 40 on the DM42
         counterRegister   uint16   the register counted in
         localStepNumber   uint16   where the FOR stands in its program, 0 marks the row free
         localRegisterBase uint16   first of its two local registers, which hold the end value and the increment
         programNumber     uint16   the program the FOR is in
+        stepDescends      uint8    NEXT subtracts the increment instead of adding it
         subroutineLevel   uint8    the subroutine level it opened in
 
-     sizeof(forLoop_t) is 10, measured: four uint16 and one uint8, padded to an even size
+     sizeof(forLoop_t) is 10, measured: four uint16 and two uint8, which is why stepDescends cost nothing
 
-     forLoopStep[18] × pointer         72   not saved, rebuilt as a loop opens
+     forLoopStep[18] × pointer         72   not saved, rebuilt as a loop opens, 16 on the DM42
                                      ────
-                                      252 bytes, fixed, never grows
+                                      252 bytes, fixed, never grows, 56 on the DM42
 
 ══════════════════════════════════════════════════════════════════════════════════
  5.  A RUNNING FOR            RAM, local registers, allocated by FOR, freed by NEXT
