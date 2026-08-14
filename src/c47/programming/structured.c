@@ -727,6 +727,13 @@ void fnFor(uint16_t regist) {
   if(programRunStop != PGM_RUNNING) {
     return;
   }
+  forDropDeadLoops();
+  uint16_t row = forLoopOfStep();
+  uint16_t base = currentNumberOfLocalRegisters;
+
+  if(row < FOR_MAX_LOOPS && forLoopRegistersLive(row)) {
+    return; // this FOR is running already, reached again by BST or by a GTO, so its loop carries on untouched and the stack is left alone
+  }
   if(!isRegInRange(regist)) { // the quiet range test, so the counter's own message is the one that shows
     displayCalcErrorMessage(ERROR_INVALID_COUNTER_REGISTER, ERR_REGISTER_LINE, REGISTER_X);
     return;
@@ -742,13 +749,6 @@ void fnFor(uint16_t regist) {
   if(!forHasNext()) {
     displayCalcErrorMessage(ERROR_NEXT_NOT_FOUND, ERR_REGISTER_LINE, REGISTER_X);
     return;
-  }
-  forDropDeadLoops();
-  uint16_t row = forLoopOfStep();
-  uint16_t base = currentNumberOfLocalRegisters;
-
-  if(row < FOR_MAX_LOOPS && forLoopRegistersLive(row)) {
-    return; // this FOR is running already, reached again by BST or by a GTO, so its loop carries on untouched and the stack is left alone
   }
   if(row < FOR_MAX_LOOPS) { // the row outlived its registers, which a run that ended inside the loop does, so it is free again
     forLoopTable[row].localStepNumber = 0;
