@@ -1128,7 +1128,8 @@ static bool_t structWalkProgram(bool_t numbering) {
       structReportFault(localStepNumber, ERROR_STRUCTURE_INVALID);
       #if (EXTRA_INFO_ON_CALC_ERROR == 1)
         sprintf(errorMessage, "step %" PRIu16 ":", localStepNumber);
-        moreInfoOnError("In function structWalkProgram:", errorMessage, "this LocR or PopLR stands below a FOR and would take the registers that FOR holds", NULL);
+        moreInfoOnError("In function structWalkProgram:", errorMessage,
+                        "this LocR or PopLR comes below a FOR of the same routine, and a jump can put the run back inside that loop", NULL);
       #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
       return false;
     }
@@ -1140,7 +1141,9 @@ static bool_t structWalkProgram(bool_t numbering) {
         structReportFault(localStepNumber, ERROR_NESTING_TOO_DEEP);
         #if (EXTRA_INFO_ON_CALC_ERROR == 1)
           sprintf(errorMessage, "step %" PRIu16 ":", localStepNumber);
-          moreInfoOnError("In function structWalkProgram:", errorMessage, "this FOR passes STRUCT_MAX_NESTING open structures or FOR_MAX_LOOPS nested FOR", NULL);
+          moreInfoOnError("In function structWalkProgram:", errorMessage,
+                          depth >= STRUCT_MAX_NESTING ? "this FOR passes STRUCT_MAX_NESTING structures open at once"
+                                                      : "this FOR passes FOR_MAX_LOOPS FOR structures inside one another", NULL);
         #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
         return false;
       }
@@ -1158,16 +1161,18 @@ static bool_t structWalkProgram(bool_t numbering) {
         structReportFault(localStepNumber, depth == 0 ? ERROR_NEXT_WITHOUT_FOR : ERROR_STRUCTURE_INVALID);
         #if (EXTRA_INFO_ON_CALC_ERROR == 1)
           sprintf(errorMessage, "step %" PRIu16 ":", localStepNumber);
-          moreInfoOnError("In function structWalkProgram:", errorMessage, "this NEXT has no FOR open, or the structure it would close is not a FOR", NULL);
+          moreInfoOnError("In function structWalkProgram:", errorMessage, "this NEXT has no open FOR to close, and what is open here was opened by something else", NULL);
         #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
         return false;
       }
       if(!forStepsSameCounter(structOpenForStep[depth - 1], step)) {
+        // a FOR and NEXT are paired by their common counter register. This NEXT's counter is different from the open FOR, so it closes nothing and the FOR has no NEXT.
         structMarkNotChecked(structOpenForStep[depth - 1]);
-        structReportFault(structOpenStepNumber[depth - 1], ERROR_NEXT_WITHOUT_FOR);
+        structReportFault(structOpenStepNumber[depth - 1], ERROR_NEXT_NOT_FOUND);
         #if (EXTRA_INFO_ON_CALC_ERROR == 1)
           sprintf(errorMessage, "step %" PRIu16 ":", structOpenStepNumber[depth - 1]);
-          moreInfoOnError("In function structWalkProgram:", errorMessage, "the NEXT below this FOR counts in another register", NULL);
+          moreInfoOnError("In function structWalkProgram:", errorMessage,
+                          "the NEXT below this FOR counts in a different register, so this FOR has no matching NEXT", NULL);
         #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
         return false;
       }

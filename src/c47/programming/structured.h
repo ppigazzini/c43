@@ -21,7 +21,7 @@
 
   FOR / NEXT, four operand forms  ┌──────┬──────┬──────┐
       FOR 01      numbered        │ 139  │ 111  │  01  │   3 bytes
-      FOR I       lettered        └──────┴──────┴──────┘   3 bytes, A to D and the stack are refused
+      FOR I       lettered        └──────┴──────┴──────┘   3 bytes, every letter counts
       FOR →01     indirect        ┌──────┬──────┬──────┬──────┐
                                   │ 139  │ 111  │ 254  │  01  │   4 bytes
                                   └──────┴──────┴──────┴──────┘
@@ -40,7 +40,8 @@
   REPEAT 139 119  UNTIL 139 120    the loop that tests at the bottom, three bytes each with a partner
                                   number, the same as IF and DO
 
-  VALID 139 115   AUTOVALID 139 116                  2 bytes each, no operand
+  VALID 139 115   AUTOVALID 139 116  never enter a program: items.c sets doNotAddStep on
+                                  both, so they cost no program memory
 
 ══════════════════════════════════════════════════════════════════════════════════
  2.  LABEL LIST               RAM, rebuilt by scanLabelsAndPrograms on every edit
