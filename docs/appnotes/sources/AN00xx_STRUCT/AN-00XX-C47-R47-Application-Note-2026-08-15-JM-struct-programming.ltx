@@ -21,7 +21,7 @@
 \notehead
 
     This note specifies structured programming for the C47 and R47. It adds four structures.
-    \cmd{IF}/\cmd{ELSE}/\cmd{ENDIF} takes a decision. \cmd{DO}/\cmd{WHILE}/\cmd{ENDDO} repeats while a condition holds. \cmd{REPEAT}/\cmd{UNTIL}
+    \cmd{IF}/\cmd{ELSE}/\cmd{ENDIF} takes a decision. \cmd{DO}/\cmd{WHILE}/\cmd{ENDDO} repeats while a test is true. \cmd{REPEAT}/\cmd{UNTIL}
     repeats until one becomes true, and tests at the far end so its body always runs at least once. \cmd{FOR}/\cmd{NEXT} repeats a counted number of
     times. They replace chains of tests and \cmd{GTO} jumps, so a program reads in the order it runs.
 
@@ -29,7 +29,7 @@
     any of the twelve commands with the message \screen{Not available on this hardware}.
 
     A DM42 build may include a reduced version of the feature instead. It has the same twelve commands and the same rules, on smaller limits: ten
-    levels of nesting of any kind, no more than four of them \cmd{FOR} loops, and partner numbers 1 to 10 for \cmd{IF}, 1 to 10 for \cmd{DO} and 1 to
+    levels of nesting of any kind, no more than four of them \cmd{FOR} structures, and partner numbers 1 to 10 for \cmd{IF}, 1 to 10 for \cmd{DO} and 1 to
     10 for \cmd{REPEAT}. Every limit in this note is the full one unless the DM42 figure is given beside it.
 
     All twelve commands are implemented, and every result stated here is read off a build.
@@ -48,35 +48,40 @@
                                separately for \cmd{DO}, shown as subscript digits. \cmd{XPORTP} and print refuse an unnumbered program as
                                \cmd{WRITEP} already did, and a DM42 reports \screen{Not available on this hardware}.}
     \revision{0.10}{2026-08-10}{Storing and loading gain rules of their own. A state file returns the program and the step the editor was on and
-                               never a run, so a run paused inside a subroutine does not carry on after a load.}
+                               never a run, so a run paused inside a subroutine does not resume after a load.}
     \revision{0.12}{2026-08-11}{\cmd{FOR} and \cmd{NEXT} work, so all nine commands are in. \cmd{NEXT} names its counter, spelled as on its
-                               \cmd{FOR}. A \cmd{FOR} or \cmd{NEXT} that \cmd{VALID} has not passed lists as \cmd{FORₓ} or \cmd{NEXTₓ}, and the
+                               \cmd{FOR}. A \cmd{FOR} or \cmd{NEXT} that \cmd{VALID} has not checked lists as \cmd{FORₓ} or \cmd{NEXTₓ}, and the
                                program can be neither run nor stored until it has.}
-    \revision{0.19}{2026-08-11}{\cmd{AVALID} ships on and runs \cmd{VALID} as the editor closes and as \cmd{READP} loads a program; a fault holds the
+    \revision{0.19}{2026-08-11}{\cmd{AVALID} ships on and runs \cmd{VALID} as the editor closes and as \cmd{READP} loads a program; a fault keeps the
                                editor open on the step at fault. The seven structure messages become one, \screen{Structure invalid}. Eighteen
-                               \cmd{FOR} loops may run at once.}
-    \revision{0.20}{2026-08-11}{The loop now reads \cmd{DO}, \cmd{WHILE} and \cmd{ENDDO}, so the test stands at the \cmd{WHILE} where the name says it
-                               should. Only the names change, so a program written before this loads and runs exactly as it did. A listing indents an
-                               \cmd{IF} branch by two columns, and an exported listing keeps its partner numbers when read as plain text.}
-    \revision{0.21}{2026-08-12}{Deleting the variable a loop counts in now ends the loop. Four traps written up: loops left open by a stopped run can
-                               block another program, editing a program paused inside a loop breaks it, only the last program in a file is checked,
-                               and a jump out of a loop defeats \cmd{LocR}.}
+                               \cmd{FOR} structures may run at once.}
+    \revision{0.20}{2026-08-11}{The repeating structure now reads \cmd{DO}, \cmd{WHILE} and \cmd{ENDDO}, so the test sits at the \cmd{WHILE} where the
+                               name states it should. Only the names change, so a program written before this loads and runs exactly as it did. A
+                               listing indents an \cmd{IF} branch by two columns, and an exported listing keeps its partner numbers when read as plain
+                               text.}
+    \revision{0.21}{2026-08-12}{Deleting the variable a \cmd{FOR} counts in now ends it. Four traps written up: structures left open by a stopped run
+                               can block another program, editing a program paused inside one breaks it, only the last program in a file is checked,
+                               and a jump out of a \cmd{FOR} defeats \cmd{LocR}.}
     \revision{0.22}{2026-08-12}{\cmd{FOR𝑦ˣ} joins the set, a tenth command. It takes a start and an end, no step, and works the step out itself: 1
                                towards the end, so a start above the end counts down. It is a \cmd{FOR} in every other way and closes on the same
                                \cmd{NEXT}. The menu row now reads \cmd{FOR}, \cmd{FOR𝑦ˣ}, \cmd{NEXT}.}
-    \revision{0.23}{2026-08-12}{Correction to 0.21. Starting a program does not free the loops a stopped run left open. Measured: a program reaching no
-                               \cmd{FOR} at that level leaves them, and so does running it again. A \cmd{FOR} of another program at that level frees the
-                               place, and so does resuming the paused run.}
+    \revision{0.23}{2026-08-12}{Correction to 0.21. Starting a program does not free the places a stopped run left taken. Measured: a program reaching
+                               no \cmd{FOR} at that level leaves them, and so does running it again. A \cmd{FOR} of another program at that level frees
+                               the place, and so does resuming the paused run.}
     \revision{0.24}{2026-08-13}{A listing now indents in the ordinary way. Only \cmd{LBL} and \cmd{END} keep the leftmost column, every structure
                                indents its body two columns, and \cmd{GTO}, \cmd{XEQ} and \cmd{RTN} are ordinary steps. \cmd{FOR𝑦ˣ} now counts down in
                                every sign mode, unsigned included, by subtracting its 1 rather than adding a negative one.}
-    \revision{0.25}{2026-08-13}{\cmd{REPEAT}/\cmd{UNTIL} works, making four structures and twelve commands. Its test stands after the body, where
-                               \cmd{DO}'s stands before it, so the body always runs at least once. It carries a partner number of its own series and
+    \revision{0.25}{2026-08-13}{\cmd{REPEAT}/\cmd{UNTIL} works, making four structures and twelve commands. Its test comes after the body, where
+                               \cmd{DO}'s comes before it, so the body always runs at least once. It takes a partner number of its own series and
                                \cmd{VALID} checks it. \cmd{REPEAT} and \cmd{UNTIL} take the last two f shifted keys, and \cmd{AVALID} and \cmd{VALID}
                                move down to the g shifted row.}
-    \revision{0.27}{2026-08-14}{A DM42 build may now include the feature, on smaller limits: ten levels of nesting, four \cmd{FOR} loops running at
-                               once, and partner numbers 1 to 10 in each series. The program editor indents four levels where it drew two, and a
-                               listing shows the division sign the key carries.}
+    \revision{0.27}{2026-08-14}{A DM42 build may now include the feature, on smaller limits: ten levels of nesting, four \cmd{FOR} structures running
+                               at once, and partner numbers 1 to 10 in each series. The program editor indents four levels where it drew two, and a
+                               listing shows the division sign printed on the key.}
+    \revision{0.28}{2026-08-15}{Wording only, and nothing the calculator does has changed. One name is now used for one thing throughout, so a
+                               repeating structure is named by its command, a body runs iterations, and the two ends of a structure are its opening and
+                               closing commands. Three statements were wrong and are corrected: \cmd{SST} steps through four structures, the condition
+                               message is \screen{IF/WHILE/UNTIL condition missing}, and the \cmd{FOR𝑦ˣ} stack operands are given once, plainly.}
 \end{revisions}
 
 % ===================================================================================================
@@ -116,14 +121,14 @@
         \cmd{REPEAT} \cmd{UNTIL}       & 1 to 255, in its own series & 63 levels, shared & no limit \\
     \end{ntable}
 
-    Nesting depth counts how many structures stand one inside another at a step. The 63 is one count over all four kinds together, not 63 of each, so a
-    \cmd{DO} inside an \cmd{IF} is two of the 63. \cmd{IF}, \cmd{DO} and \cmd{REPEAT} hold nothing while they run, so any number of them may be running
-    at once. A \cmd{FOR} holds its end value, its step and its place, and 18 may be running at one time, counted over every subroutine level together.
+    Nesting depth counts how many structures sit one inside another at a step. The 63 is one count over all four kinds together, not 63 of each, so a
+    \cmd{DO} inside an \cmd{IF} is two of the 63. \cmd{IF}, \cmd{DO} and \cmd{REPEAT} store nothing while they run, so any number of them may be running
+    at once. A \cmd{FOR} keeps its end value, its step and its place, and 18 may be running at one time, counted over every subroutine level together.
 
-    How many structures a program holds one after another is a separate matter. For \cmd{IF}, \cmd{DO} and \cmd{REPEAT} the partner numbers bound it at
-    255 of each series. \cmd{FOR} and \cmd{NEXT} take no number, so nothing bounds them but program memory: a program may
-    hold any number of \cmd{FOR} structures one after another, so long as no more than 18 run at once. \cmd{VALID} reports \screen{Nesting too deep} when
-    a limit it can see is exceeded.
+    How many structures a program contains one after another is a separate matter. For \cmd{IF}, \cmd{DO} and \cmd{REPEAT} the partner numbers bound it
+    at 255 of each series. \cmd{FOR} and \cmd{NEXT} take no number, so nothing bounds them but program memory: a program may contain any number of
+    \cmd{FOR} structures one after another, so long as no more than 18 run at once. \cmd{VALID} reports \screen{Nesting too deep} for a nesting limit it
+    can see, and \screen{Structure invalid} when a series runs out of numbers.
 
     A DM42 build that includes the feature works to smaller limits, and to nothing else that is smaller. The commands, the rules, the counter forms and
     the messages are those of any other build.
@@ -132,16 +137,17 @@
         \hd{Limit} & \hd{R47, DM42n} & \hd{DM42} \\ \midrule
         Partner numbers, in each series      & 1 to 255 & 1 to 10 \\
         Nesting depth, all four kinds shared & 63 levels & 10 levels \\
-        \cmd{FOR} loops running at one time  & 18 & 4 \\
+        \cmd{FOR} structures running at one time & 18 & 4 \\
     \end{ntable}
 
     \cmd{FOR}, \cmd{FOR𝑦ˣ} and \cmd{NEXT} store and display no number. The counter name identifies the partner: \cmd{NEXT 'AAA'} belongs to
-    \cmd{FOR 'AAA'}. A nested loop needs a different counter, so no subscript number is needed to tell the two apart. The counter on \cmd{NEXT} is checked
-    against the loop that is running. Structures nest and never overlap.
+    \cmd{FOR 'AAA'}. A nested \cmd{FOR} needs a different counter, so no subscript number is needed to tell the two apart. The counter on \cmd{NEXT} is
+    checked against the \cmd{FOR} that is running. Structures nest and never overlap.
 
-    \cmd{FOR𝑦ˣ} does what \cmd{FOR} does, it counts. The difference is in the input parameters from the stack: \cmd{FOR} takes a Z = start, an Y = end value and Z = a step, while \cmd{FOR𝑦ˣ}
-    takes only Y = start and X = end values. Structurally they are the same, with the same counter forms, the same \cmd{NEXT},
-    the same limits and the same messages. Every fact below of \cmd{FOR} holds for \cmd{FOR𝑦ˣ} and vice versa unless it stated otherwise.
+    \cmd{FOR𝑦ˣ} counts as \cmd{FOR} counts. The difference is what each takes off the stack. \cmd{FOR} takes the start from \reg{Z}, the end value from
+    \reg{Y} and the step from \reg{X}, while \cmd{FOR𝑦ˣ} takes the start from \reg{Y} and the end value from \reg{X}. In every other respect they are
+    one structure, with the same counter forms, the same \cmd{NEXT}, the same limits and the same messages. Every rule below written of \cmd{FOR}
+    applies to \cmd{FOR𝑦ˣ}, and the reverse, unless it states otherwise.
 
 % ===================================================================================================
 \needspace{8\baselineskip}
@@ -154,35 +160,35 @@
         \item Structures (\cmd{IF}..., \cmd{DO}..., \cmd{FOR}...) nest and mix freely.
         \item A structure is meant to stay inside one subroutine level, and nothing checks that. An \cmd{IF} or a \cmd{DO} jumps by its partner number,
               and the same number exists in the other routine too. A jump into another routine's structure is therefore taken, and it does something
-              well defined and meaningless. \cmd{FOR} and \cmd{NEXT} cannot cross. A \cmd{NEXT} at a different subroutine level finds no loop of its
-              counter, and stops with \screen{NEXT without FOR}.
+              well defined and meaningless. \cmd{FOR} and \cmd{NEXT} cannot cross. A \cmd{NEXT} at a different subroutine level finds no \cmd{FOR} of
+              its counter, and stops with \screen{NEXT without FOR}.
         \item Labels are allowed within a structure, local and global alike, and do not influence the structures. A label alone is an ordinary step;
               only a return followed by a label starts a new routine. \cmd{VALID} validates every structure.
         \item An \cmd{ENDIF} reached by a \cmd{GTO} into the structure acts as a plain \cmd{LBL} and does nothing.
-        \item A \cmd{GTO} into the body of a \cmd{FOR} skips the \cmd{FOR} itself, so that loop never starts and its \cmd{NEXT} stops with
-              \screen{NEXT without FOR}. A \cmd{NEXT} looks for a loop of its own counter at its own subroutine level, so it never closes an outer loop
-              instead. An outer \cmd{FOR} that was already running is untouched. The same applies to a jump over one \cmd{FOR} into another.
-        \item A \cmd{GTO} into the body of an \cmd{IF}, a \cmd{DO} or a \cmd{REPEAT} is not refused. Their halves find each other by the partner number,
-              which is in the program and owes nothing to how the body was entered, so the structure runs from where the jump landed and ends normally.
-              Only \cmd{FOR} refuses, because only \cmd{FOR} must be opened before it can be closed.
+        \item A \cmd{GTO} into the body of a \cmd{FOR} skips the \cmd{FOR} itself, so it never starts. Its \cmd{NEXT} then stops with
+              \screen{NEXT without FOR}. A \cmd{NEXT} looks for a \cmd{FOR} of its own counter at its own subroutine level, so it never closes an
+              outer one instead. An outer \cmd{FOR} already running is untouched. The same applies to a jump over one \cmd{FOR} into another.
+        \item A \cmd{GTO} into the body of an \cmd{IF}, a \cmd{DO} or a \cmd{REPEAT} is not refused. Their two halves find each other by the partner
+              number, which is in the program and owes nothing to how the body was entered, so the structure runs from where the jump landed and ends
+              normally. Only \cmd{FOR} refuses, because only \cmd{FOR} must be opened before it can be closed.
         \item \cmd{RTN}, \cmd{RTN.SKP} and \cmd{END} inside a structure act as an early exit and end it cleanly.
         \item A \cmd{GTO} or \cmd{XEQ} leaving a \cmd{DO} or \cmd{FOR} still operates, and the structure resumes on return. A \cmd{GTO} that never
-              comes back leaves the \cmd{FOR} open, holding its two local registers and one of the 18 places, until the routine returns. A program that
+              comes back leaves the \cmd{FOR} open, keeping its two local registers and one of the 18 places, until the routine returns. A program that
               does this often enough runs out of places, and the nineteenth \cmd{FOR} stops with \screen{Nesting too deep}.
         \item \cmd{R/S} or \cmd{EXIT} pauses a run. \cmd{R/S} resumes it with the structures intact.
-        \item \cmd{EXIT} while paused stops the program and clears the ! icon, but a running \cmd{FOR} stays open and holds one of the eighteen places.
-              A later loop then meets it: \screen{Invalid counter register} on the same counter, \screen{Nesting too deep} when all eighteen are taken.
-              Only two things free a slot: a \cmd{FOR} of another program at that subroutine level, or resuming the paused run so its \cmd{NEXT}
-              closes the loop.
+        \item \cmd{EXIT} while paused stops the program and clears the ! icon, but a running \cmd{FOR} stays open and keeps one of the eighteen places.
+              A later \cmd{FOR} then meets it: \screen{Invalid counter register} on the same counter, \screen{Nesting too deep} when all eighteen are
+              taken. Only two things free a place: a \cmd{FOR} of another program at that subroutine level, or resuming the paused run so its
+              \cmd{NEXT} closes the structure.
         \item Do not edit a program that is paused inside a \cmd{FOR}. Insert a step above the \cmd{FOR}, resume, and the \cmd{NEXT} is refused with
               \screen{Invalid counter register}, leaving the start, the end value and the step on the stack. Deleting the \cmd{FOR} itself closes the
-              loop cleanly. Stop the run first.
-        \item \cmd{SST} steps through all three structures normally.
+              structure cleanly. Stop the run first.
+        \item \cmd{SST} steps through all four structures normally.
         \item A test is the step directly before \cmd{IF} or \cmd{WHILE}. Any command that leaves a test answer will do: the comparisons such as
-              \cmd{𝑥=? 0.} and \cmd{𝑥>?}, the flag tests such as \cmd{FS?}, and the loop counters \cmd{ISG}, \cmd{DSE} and their family. A loop counter
-              still counts: \cmd{ISG 02} before an \cmd{IF} increments register 02 whether the branch runs or not.
-        \item No step stands between the test and its \cmd{IF} or \cmd{WHILE}, not even a \cmd{REM}. \cmd{VALID} checks this and reports IF/WHILE condition
-              missing.
+              \cmd{𝑥=? 0.} and \cmd{𝑥>?}, the flag tests such as \cmd{FS?}, and the counting commands \cmd{ISG}, \cmd{DSE} and their family. A counting
+              command still counts: \cmd{ISG 02} before an \cmd{IF} increments register 02 whether the branch runs or not.
+        \item No step comes between the test and its \cmd{IF} or \cmd{WHILE}, not even a \cmd{REM}. \cmd{VALID} checks this and reports
+              \screen{IF/WHILE/UNTIL condition missing}.
         \item A new partner number enters as 0, with no prompt, and a \cmd{FOR}, a \cmd{FOR𝑦ˣ} or a \cmd{NEXT} enters unchecked and lists as
               \cmd{FORₓ}, \cmd{FOR𝑦ˣₓ} or \cmd{NEXTₓ}. The 0 and the \cmd{ₓ} are the same idea: the step has not been through \cmd{VALID}. \cmd{VALID}
               is the only command that clears either, and it clears every one in the open program at once.
@@ -195,12 +201,14 @@
               cursor sits on the step at fault. Pressing \cmd{EXIT} again only clears the message, and the press after that is refused again. There are
               three ways out: fix the step under the cursor, clear \cmd{AVALID}, or \cmd{GTO} to a sound program and leave from there.
         \item \cmd{VALID} validates the structures, numbers the partners and reports the first fault found in a scan of the current program.
-        \item Inserting or deleting any of the six numbered commands sets every partner number of that program back to 0, so \cmd{VALID} must run
-              again. With \cmd{AVALID} on, which is how the calculator ships, it does so on its own as the editor closes.
-        \item Every structure of a program carries its own number. Numbers run 1 to 255, separately for \cmd{IF} and for \cmd{DO}.
-        \item A \cmd{RTN} or \cmd{RTN.SKP} followed by a label, with nothing but \cmd{REM}s (if any) allowed between the two, starts a new routine. That
-              boundary steps each series by one, so a structure cannot match across a routine end. It steps by one however many boundaries follow one
-              another, and a series that has issued no number since the last boundary does not step again.
+        \item Inserting or deleting any of the eight numbered commands sets every partner number in the program back to 0, so \cmd{VALID} must run
+              again. With \cmd{AVALID} on, which is how the calculator ships, it runs by itself as the editor closes.
+        \item Every structure takes a number of its own, 1 to 255, and \cmd{IF}, \cmd{DO} and \cmd{REPEAT} number in three separate series.
+        \item A \cmd{RTN} or \cmd{RTN.SKP}, then any number of \cmd{REM}s, then a \cmd{LBL}, marks where one routine ends and the next begins. That is a
+              boundary.
+        \item No structure may cross a boundary. Its opening command would be in one routine and its closing command in the next, and nothing pairs
+              across the two. \cmd{VALID} refuses such a program and reports \screen{Structure invalid} on the closing command.
+        \item Numbers are not reset at a boundary and are never issued twice, so each routine's numbers are its own.
         \item \cmd{VALID} leaves the editor on the step it was on. On a fault it moves to the offending step.
         \item Local labels are \cmd{LBL 01}, \cmd{LBL A} and \cmd{LBL :A:}. Global labels are the quoted names. A structure may contain labels, and can
               accommodate jumps to them. Section \ref{locals} shows one.
@@ -212,16 +220,15 @@
               build has no \cmd{VALID} and so no such refusal: a DM42 writes a program an R47 would refuse.
         \item \cmd{IF} and \cmd{DO} store nothing while they run, so a load has nothing of theirs to restore. The partner numbers are in the
               program and the jump targets are rebuilt from it.
-        \item A state file returns the program and the step the editor was on but does not restore the true/false condtion and the open loops, 
-              so a load ends every openloop: \cmd{R/S} starts at the editor's step, and a \cmd{NEXT} reached from there stops with \screen{NEXT without FOR}. A run paused
-              inside a subroutine does not carry on either, the return to the caller not being kept.
+        \item A state file returns the program and the step the editor was on. It keeps neither a pending test answer nor a running \cmd{FOR}, so a
+              load ends every open one: \cmd{R/S} starts at the editor's step, and a \cmd{NEXT} reached from there stops with
+              \screen{NEXT without FOR}. A run paused inside a subroutine does not resume either, the return to the caller not being kept.
         \item With \cmd{AVALID} on, \cmd{READP} checks and numbers a program as it loads, so it needs no \cmd{VALID} of its own. A sound file reports
               \screen{Program file loaded}. A faulty one reports the fault instead, \screen{Structure invalid} for an \cmd{IF} with no \cmd{ENDIF},
               with the cursor on that \cmd{IF}. The program is loaded either way, and it is the current program, so fix the step in front of you. The
               file need not be read again.
-        \item C47/R47 \cmd{WRITEP} saves only ony one complete program per p47 file and only this program is checked as it loads. A file with
-              several programs as can be manufactured by rejig, is also only checked the last program, so the user must test additional programs. with \cmd{VALID} on each of those.
-        \item With \cmd{AVALID} off, a loaded file is taken as it stands and needs \cmd{VALID} keyed on it.
+        \item \cmd{WRITEP} saves one complete program to a p47 file, and that one program is the one checked as it loads. A file holding several
+              programs, which only rejig can make, has its last program checked and no other, so key \cmd{VALID} on each of the rest.
     \end{itemize}
     \subsection*{IF, ELSE, ENDIF}
     \noindent\rule{\linewidth}{0.4pt}
@@ -238,7 +245,7 @@
               partner number finds the step to jump to, as it does for \cmd{IF}...
         \item The test is at the \cmd{WHILE}, before the body. A false test skips the body.
         \item A \cmd{DO} whose test is false on entry does not run the body at all.
-        \item \cmd{ENDDO} returns to the step after its own \cmd{DO}, which is the test, so the test runs on every pass.
+        \item \cmd{ENDDO} returns to the step after its own \cmd{DO}, which is the test, so the test runs on every iteration.
         \item A \cmd{DO} needs its \cmd{WHILE}. Without one, \cmd{VALID} refuses it.
     \end{itemize}
     \subsection*{REPEAT, UNTIL}
@@ -248,10 +255,10 @@
               number of them may be running at once.
         \item The test is at the \cmd{UNTIL}, after the body, which is what separates this structure from \cmd{DO}.
         \item The body always runs at least once, whatever the test would have answered.
-        \item \cmd{UNTIL} reads the answer of the test directly before it, as \cmd{IF} and \cmd{WHILE} do. True ends the structure and the run carries on
-              below. False returns to the step after its own \cmd{REPEAT}.
-        \item No step stands between the test and its \cmd{UNTIL}, not even a \cmd{REM}, exactly as for \cmd{IF} and \cmd{WHILE}. \cmd{VALID} reports
-              \screen{IF/WHILE condition missing} on that step.
+        \item \cmd{UNTIL} reads the answer of the test directly before it, as \cmd{IF} and \cmd{WHILE} do. True ends the structure and the run
+              continues below. False returns to the step after its own \cmd{REPEAT}.
+        \item No step comes between the test and its \cmd{UNTIL}, not even a \cmd{REM}, exactly as for \cmd{IF} and \cmd{WHILE}. \cmd{VALID} reports
+              \screen{IF/WHILE/UNTIL condition missing} on that step.
         \item \cmd{REPEAT} and \cmd{UNTIL} take a partner number of their own series, 1 to 255, so \cmd{REPEAT₁} is closed by \cmd{UNTIL₁} and by no
               other. \cmd{VALID} puts the numbers in as it does for \cmd{IF} and \cmd{DO}.
         \item A \cmd{REPEAT} never closed, and an \cmd{UNTIL} with nothing open above it, are both \screen{Structure invalid}.
@@ -261,53 +268,54 @@
     \noindent\rule{\linewidth}{0.4pt}
     \begin{itemize}
         \item Every item in this list is valid for \cmd{FOR𝑦ˣ} too. The last four points are \cmd{FOR𝑦ˣ}'s own.
-        \item A \cmd{FOR} loop always runs at least once.
+        \item A \cmd{FOR} always runs its body at least once.
         \item The comparison is at the \cmd{NEXT}, and it is made on the value the \cmd{NEXT} works out, the counter plus the step. Past the end value,
-              that value is thrown away and the loop ends, so the counter itself never goes past the end.
+              that value is thrown away and the structure ends, so the counter itself never goes past the end.
         \item A \cmd{FOR} whose start value is already past the end runs the body once.
         \item \cmd{NEXT} names its counter, and the counter is compulsory: the operand prompt will not close without one, and deleting the operand
               means deleting the step. It is spelled exactly as on its \cmd{FOR}. \cmd{VALID} compares the two as they are written, so \cmd{FOR →05} and
               \cmd{NEXT 10} are refused even where both reach register 10. The \cmd{ₓ} goes on the \cmd{FOR} and the editor lands there, that being the
               step which must not run.
-        \item A \cmd{FOR} takes two local registers of its own, allocated automatically above any the routine declares, and releases them when the loop
-              ends. The routine and all FORs share the 99 local registers of the subroutine level, and a called routine starts again at 99.
+        \item A \cmd{FOR} takes two local registers of its own, allocated automatically above any the routine declares, and releases them when it
+              ends. The routine and all its \cmd{FOR} structures share the 99 local registers of the subroutine level, and a called routine starts again
+              at 99.
         \item A routine declares its local registers before its first \cmd{FOR}. \cmd{VALID} refuses a \cmd{LocR} or a \cmd{PopLR} anywhere after the
-              first \cmd{FOR} of a routine, with \screen{Out of range}, whether or not that loop's \cmd{NEXT} has closed. A routine called from inside
+              first \cmd{FOR} of a routine, with \screen{Out of range}, whether or not that \cmd{NEXT} has closed. A routine called from inside
               the body has a level of its own and declares its registers as usual.
-        \item A jump out of a loop gets past that check. The routine it lands in declares its registers before its own first \cmd{FOR}, so \cmd{VALID}
-              passes it, but the registers it takes are the running loop's. A loop written to run three times then runs nine, quietly. Do not declare
-              local registers in a routine a loop jumps into.
-        \item A \cmd{FOR} may not count where another loop is already counting. The second loop would otherwise refill the first loop's counter on
-              every pass, and neither could end. It stops with \screen{Invalid counter register}. \cmd{VALID} catches a \cmd{FOR} written with
-              the counter of a \cmd{FOR} enclosing it. A run catches a loop counting in that register whatever the text says, including a loop in a
+        \item A jump out of a \cmd{FOR} gets past that check. The routine it lands in declares its registers before its own first \cmd{FOR}, so
+              \cmd{VALID} accepts it, but the registers it takes are the running structure's. A \cmd{FOR} written to run three times then runs nine,
+              quietly. Do not declare local registers in a routine a \cmd{FOR} jumps into.
+        \item A \cmd{FOR} may not count where another is already counting. The second would otherwise refill the first one's counter on every
+              iteration, and neither could end. It stops with \screen{Invalid counter register}. \cmd{VALID} catches a \cmd{FOR} written with
+              the counter of a \cmd{FOR} enclosing it. A run catches one counting in that register whatever the text states, including a \cmd{FOR} in a
               routine called from the body, which no reading of the text could see.
         \item Local registers are the exception: \cmd{.00} in a called routine and \cmd{.00} in its caller are two different registers, so both may count
               at once. Every other kind of counter is one register at every subroutine level.
         \item The counter may be a long or short integer, a real or a complex number. A start, an end value or a step of any other kind is refused with
-              \screen{Invalid input data type for this operation}, as is a counter the body has left as something other than those four by the time the
-              \cmd{NEXT} reads it.
-        \item The registers X, Y, Z, T, A, B, C, D and L cannot serve as the counter. The lettered registers I, J and K can, as can the statistical
-              registers.
+              \screen{Invalid input data type for this operation}. A body that leaves one of them as another kind is refused with the same message at
+              the \cmd{NEXT}.
+        \item Any register may serve as the counter, the stack registers included. A counter in \reg{X}, \reg{Y}, \reg{Z}, \reg{T}, A, B, C or D needs
+              care, because the body must return it to that register before the \cmd{NEXT} reads it. Drop the stack, or leave the count elsewhere, and
+              the count runs on something other than what was intended. \cmd{L} works and is not recommended, since almost every operation writes it.
         \item A step the counter cannot feel is refused with \screen{Step of zero}, whether the step is a plain zero, too small for the counter's
               digits, or the counter is already so large that the step rounds away. The test is the counter plus the step against the counter, made at
               the \cmd{FOR} and again at every \cmd{NEXT}. It is made in the counter's own arithmetic, so a long integer, which is exact at any size,
               and a short integer, which any step moves, can never trip it. Only a real or a complex counter can.
-        \item A short integer counter that passes the word size wraps to the far end and can never reach its own end value, so the loop ends there
-              holding the last value that did not wrap. That is a clean end and raises no message. At word size 8 in two's complement, 120 to 127 by 5
-              runs two passes and ends at 125. In unsigned mode a negative step is a large positive one, so counting down starts past its end and runs
-              the body once, which is the start-past-end rule and not a fault.
-        \item A short integer loop holds its start, its end value and its step in the word size in force. Change the word size inside the body and any
-              of those three that no longer fits the new size is no longer the value the loop was given, so the loop ends at the next \cmd{NEXT},
-              quietly and with no message. It is not the change that ends the loop but the value that will not fit: counting to 127 and narrowing to
-              eight bits signed runs to the end, counting to 128 stops after one pass. Widening never ends a loop.
+        \item A short integer counter that goes past the word size wraps to the far end and can never reach its own end value, so counting ends there
+              on the last value that did not wrap. That is a clean end and raises no message. At word size 8 in two's complement, 120 to 127 by 5
+              runs two iterations and ends at 125. In unsigned mode a negative step is a large positive one, so counting down starts past its end and
+              runs the body once, which is the start-past-end rule and not a fault.
+        \item A short integer \cmd{FOR} keeps its start, its end value and its step in the word size in force. Change the word size inside the body and
+              any of those three that no longer fits the new size is no longer the value it was given, so it ends at the next \cmd{NEXT},
+              quietly and with no message. It is not the change that ends it but the value that will not fit: counting to 127 and narrowing to
+              eight bits signed runs to the end, counting to 128 stops after one iteration. Widening never ends a count.
         \item Eighteen \cmd{FOR} structures may run at one time, four on a DM42 build, counted over every subroutine level together. A nineteenth, or a
-              fifth, stops at its \cmd{FOR} with
-              \screen{Nesting too deep}. The step after the loops never runs, and the program is stopped rather than paused, so \cmd{R/S} starts again
-              instead of resuming.
+              fifth, stops at its \cmd{FOR} with \screen{Nesting too deep}. The step after them never runs, and the program is stopped rather than
+              paused, so \cmd{R/S} starts again instead of resuming.
         \item \cmd{FOR𝑦ˣ} takes the start from \reg{Y} and the end value from \reg{X}, and no step. The step is always 1, and the end value sets its
               direction: an end below the start makes every \cmd{NEXT} subtract that 1 rather than add a negative one.
-        \item That 1 takes the start's type, real, long integer or short integer, so the counter holds one type throughout, as \cmd{NEXT} requires.
-        \item A complex start or end has no direction to read, so the step is 1 and the loop ends on the length test of Section \ref{for}.
+        \item That 1 takes the start's type, real, long integer or short integer, so the counter keeps one type throughout, as \cmd{NEXT} requires.
+        \item A complex start or end has no direction to read, so the step is 1 and counting ends on the length test of Section \ref{for}.
         \item Counting down therefore works in every sign mode, unsigned included, nothing negative ever being built.
     \end{itemize}
     \noindent\rule{\linewidth}{0.4pt}
@@ -321,58 +329,76 @@
 
     \begin{warning}
     Put nothing between the test and its \cmd{IF} or \cmd{WHILE}, not even a \cmd{REM}. An intervening step leaves no test answer for the \cmd{IF} to read.
-    \cmd{VALID} reports \screen{IF/WHILE condition missing} on that step, and a run reaching it stops with the same message. The listings in this note
+    \cmd{VALID} reports \screen{IF/WHILE/UNTIL condition missing} on that step, and a run reaching it stops with the same message. The listings in this note
     therefore recall a counter inside the branch, never between the test and its \cmd{IF}.
     \end{warning}
 
     \subsection{The FOR values and counter types}
 
     \cmd{FOR} takes the start value from \reg{Z}, the end value from \reg{Y} and the step from \reg{X}, which is the same layout as \cmd{Σₙ}. It drops
-    all three off the stack, exactly as three \cmd{DROP𝑥} steps would. Nothing is cleared: \reg{T} falls twice, and \reg{X} holds whatever lay below the
+    all three off the stack, exactly as three \cmd{DROP𝑥} steps would. Nothing is cleared: \reg{T} falls twice, and \reg{X} keeps whatever lay below the
     start. In a program the three values are three plain number steps, `1 100 1'. The counter is a register or a variable, and the body may read it and
     write it.
 
     \cmd{FOR𝑦ˣ} takes the start value from \reg{Y} and the end value from \reg{X}, and drops both, as two \cmd{DROP𝑥} steps would. In a program the two
-    values are two plain number steps, `1 100'. It then works out the step and opens the loop. The stack ends where it would have ended had the step
-    been keyed as a third number.
+    values are two plain number steps, `1 100'. It then works out the step and opens the structure. The stack ends where it would have ended had the
+    step been keyed as a third number.
 
-    \cmd{FOR} initiates the counter with the start value. Each \cmd{NEXT} adds the step to the counter and compares the result with the end value
-    A result past the end ends the loop, and the counter keeps its last value. The body repeats the runs from the step
-    after the \cmd{FOR}. A negative step counts down, where past the end means below it. Since the comparison is at the \cmd{NEXT}, the body always runs
-    at least once, even if the start would already be past the end.
+    \cmd{FOR} fills the counter with the start value. Each \cmd{NEXT} adds the step to the counter and compares the result with the end value. A result
+    past the end ends the structure, and the counter keeps its last value. Otherwise the body runs again from the step after the \cmd{FOR}. A negative
+    step counts down, where past the end means below it. The comparison is at the \cmd{NEXT}, so the body always runs at least once, even when the start
+    is already past the end.
 
-    \emph{The counter keeps its last value} means the value the last pass ran with, and not that value plus one more of the loop's step. \cmd{NEXT}
-    works out the next value, compares it, and writes it to the counter only when the loop runs again. The addition that would go past the end is
-    therefore never kept. \cmd{SUM1} in Section \ref{for} ends with the counter at 100 and not at 101, \cmd{FRC3} at $0.9$ and not at $1.2$, and
-    \cmd{F0}, whose start is already past its end, at the start value 5.
+    \emph{The counter keeps its last value} means the value the last iteration ran with, and not that value plus one more step. \cmd{NEXT} works out the
+    next value, compares it, and writes it to the counter only when the body is to run again. The addition that would go past the end is therefore never
+    kept. \cmd{SUM1} in Section \ref{for} ends with the counter at 100 and not at 101, \cmd{FRC3} at $0.9$ and not at $1.2$, and \cmd{F0}, whose start
+    is already past its end, at the start value 5.
 
-    The control values, that is the end value and the step, are held for the structure in two local registers of \cmd{FOR}'s own, directly above any
-    the routine declared. The \cmd{LocR} request need not allow for them, the allocation being automatic. Each nested loop adds two more, and each loop
+    The control values, that is the end value and the step, are kept for the structure in two local registers of \cmd{FOR}'s own, directly above any
+    the routine declared. The \cmd{LocR} request need not allow for them, the allocation being automatic. Each nested \cmd{FOR} adds two more, and each
     releases its pair when it ends. The counter is a separate thing again, the user's own register or variable, and stays available to the body.
 
-    A body that addresses more local registers than the routine declared reaches the loop's own pair, and writing them changes the loop from the next
-    \cmd{NEXT} onwards. Store 2 into the end value of a loop written 1 to 5 by 1 and it ends after two passes. This works and is not recommended:
-    nothing at the \cmd{FOR} tells the reader that its figures change, so the loop no longer says what it does. Where the limit is meant to move, use a
-    \cmd{DO}.
+    A body that addresses more local registers than the routine declared reaches that pair, and writing them changes the count from the next
+    \cmd{NEXT} onwards. Store 2 into the end value of a \cmd{FOR} written 1 to 5 by 1 and it ends after two iterations. This works and is not
+    recommended: nothing at the \cmd{FOR} tells the reader that its figures change, so the listing no longer states what it does. Where the limit is
+    meant to move, use a \cmd{DO}.
 
     \begin{itemize}
         \item Long integer: exact at any size, up to the 1000 digit limit.
-        \item Short integer: counts within the active word size, and the loop ends where a further step would pass it and wrap.
+        \item Short integer: counts within the active word size, and counting ends where a further step would go past it and wrap.
         \item Real: additions round to SDIGS digits (default 34). Section \ref{for} shows end value behaviour.
-        \item Complex: the loop ends when the counter vector grows longer than the end value. Both lengths are measured from the origin, so a complex
-              loop counts outwards only. A start of $10+10i$ with an end of $1+1i$ is already past its end and runs the body once, whatever the step.
-              A step pointing inwards cannot loop for ever: repeated addition of a fixed step carries the counter away without bound whatever direction
+        \item Complex: counting ends when the counter vector grows longer than the end value. Both lengths are measured from the origin, so a complex
+              count runs outwards only. A start of $10+10i$ with an end of $1+1i$ is already past its end and runs the body once, whatever the step.
+              A step pointing inwards cannot run for ever: repeated addition of a fixed step takes the counter away without bound whatever direction
               it points, and a step whose repeated addition would not move the counter is refused at the \cmd{FOR}. Section \ref{for} shows it.
     \end{itemize}
 
+    The start, the end value and the step need not be of one type. The counter takes the start's value and its type, and every \cmd{NEXT} adds the step
+    to it, so the counter widens to the wider of the two types. Short integer is the narrowest, then long integer, then real, then complex.
+
+    \begin{ntable}{@{}l l l l l@{}}{The counter's type, from the start and the step.}{tab:mixtypes}
+        \hd{Start} & \hd{+ short int} & \hd{+ long int} & \hd{+ real} & \hd{+ complex} \\ \midrule
+        short integer & short integer & long integer & real & complex \\
+        long integer  & long integer  & long integer & real & complex \\
+        real          & real          & real         & real & complex \\
+        complex       & complex       & complex      & complex & complex \\
+    \end{ntable}
+
+    The end value's type does not change the counter's type. It decides the comparison: a complex end value anywhere makes the count compare lengths
+    from the origin, so a real counter of 1 stepping by 1 towards an end of $9+9i$ runs to 12, that length being $12.7$.
+
+    A start, an end value or a step of any other type is refused at the \cmd{FOR}, and the body never runs. The message is
+    \screen{Invalid input data type for this operation}. The \cmd{NEXT} tests the same three on every iteration, so a body that writes one of them as
+    another type stops the run with that message rather than ending the count quietly.
+
     \begin{warning}
-    With a non-integer counter, rounding may add one pass or take one away against the count expected. Nine steps of $5/9$, from 0 towards
-    $9 \times 5/9$, falls one pass short. Section \ref{for} gives examples.
+    With a non-integer counter, rounding may add one iteration or take one away against the count expected. Nine steps of $5/9$, from 0 towards
+    $9 \times 5/9$, falls one iteration short. Section \ref{for} gives examples.
     \end{warning}
 
-    A step so small the counter cannot feel it is refused rather than run. A real counter carries 34 digits, so a counter of $10^{34}$ plus a step of 1
-    gives the counter back unchanged, and no number of passes would ever reach the end. The calculator adds the step to the start when the \cmd{FOR}
-    opens, finds the sum equal to the start, and stops with \screen{Step of zero}. The same happens later in a loop whose counter grows into that range.
+    A step so small the counter cannot feel it is refused rather than run. A real counter has 34 digits, so a counter of $10^{34}$ plus a step of 1
+    gives the counter back unchanged, and no number of iterations would ever reach the end. The calculator adds the step to the start when the \cmd{FOR}
+    opens, finds the sum equal to the start, and stops with \screen{Step of zero}. The same happens later where a counter grows into that range.
 
 % ===================================================================================================
 \section{The Counter Forms}
@@ -384,18 +410,19 @@
         \hd{Written} & \hd{Counter} & \hd{Notes} \\ \midrule
         \cmd{FOR 00}      & global register 00           & likewise \cmd{FOR 01} and so on \\
         \cmd{FOR .00}     & local register .00           & the routine needs \cmd{LocR} first \\
-        \cmd{FOR I}       & lettered register I          & I, J and K are allowed; A to D and L are not \\
+        \cmd{FOR I}       & lettered register I          & any letter, the stack included; a stack counter must be back in its own register at the
+                                                           \cmd{NEXT}, and \cmd{L} is not recommended \\
         \cmd{FOR 'A'}     & the variable named A         & the quotes make it a variable \\
         \cmd{FOR 'AAA'}   & the variable named AAA       & any variable name \\
-        \cmd{FOR →05}     & the register that 05 names   & register 05 holds the target number \\
+        \cmd{FOR →05}     & the register that 05 names   & register 05 gives the target number \\
         \cmd{FOR →'var'}  & the register that var names  & as above, through a variable \\
     \end{ntable}
 
-    A run resolves the two indirect forms again on every pass, while \cmd{VALID} compares the operands as they are written. So a body that writes a new
-    target into the pointer register moves the counter: \cmd{NEXT →05} then looks up whatever register 05 now names, no loop is counting in it, and the
-    run stops with \screen{NEXT without FOR}. The pairing is on the loop that is running, not on the text.
+    A run resolves the two indirect forms again on every iteration, while \cmd{VALID} compares the operands as they are written. So a body that writes a new
+    target into the pointer register moves the counter: \cmd{NEXT →05} then looks up whatever register 05 now names, no \cmd{FOR} is counting in it, and the
+    run stops with \screen{NEXT without FOR}. The pairing is on the \cmd{FOR} that is running, not on the text.
 
-    Deleting the loop variable, its \cmd{NEXT} then stops with \screen{NEXT without FOR}. Deleting any other variable is
+    Deleting the counter variable ends the count, and its \cmd{NEXT} then stops with \screen{NEXT without FOR}. Deleting any other variable is
     safe.
 
 % ===================================================================================================
@@ -405,7 +432,7 @@
     \begin{warning}
     An \cmd{IF} either continues into the body or branches to the next \cmd{ELSE} or \cmd{ENDIF} of its own partner number below it. \cmd{VALID} numbers
     the structures, so a jump to an unpaired structure cannot arise and a structure must stay inside its own routine. \cmd{VALID} reports a missing
-    \cmd{ENDIF} as \screen{Structure invalid}, cursor on the \cmd{IF}. In a program \cmd{VALID} has not passed, the run instead searches to the
+    \cmd{ENDIF} as \screen{Structure invalid}, cursor on the \cmd{IF}. In a program \cmd{VALID} has not checked, the run instead searches to the
     \cmd{END} and stops with the same message on the step it could not complete.
     \end{warning}
 
@@ -416,22 +443,22 @@
 
     \prog{LBL 'CLMP'\\𝑥<? 0.\\\textbf{IF₁}\\\ \ CL𝑥\\\textbf{ENDIF₁}\\RTN}
 
-    A negative \reg{X} comes out as zero. Anything else passes through unchanged.
+    A negative \reg{X} comes out as zero. Anything else goes through unchanged.
 
     \subsection{IF with ELSE}
 
     An \cmd{ELSE} opens the branch that runs when the test is false. This program stores $-1$ in register 01 for a negative \reg{X}, and $1$ for
     anything else.
 
-    \prog{LBL 'SGN1'\\𝑥<? 0.\\\textbf{IF₃}\\\ \ -1 STO 01\\\textbf{ELSE₃}\\\ \ 1 STO 01\\\textbf{ENDIF₃}\\RTN}
+    \prog{LBL 'SGN1'\\𝑥<? 0.\\\textbf{IF₂}\\\ \ -1 STO 01\\\textbf{ELSE₂}\\\ \ 1 STO 01\\\textbf{ENDIF₂}\\RTN}
 
     \subsection{Nested IF}
 
-    An \cmd{IF} may stand inside the branch of another, and \cmd{VALID} gives the two different numbers so that each \cmd{ENDIF} closes its own. This
+    An \cmd{IF} may sit inside the branch of another, and \cmd{VALID} gives the two different numbers so that each \cmd{ENDIF} closes its own. This
     program classifies \reg{X} against 0 and 100: below 0 the class is 1, above 100 it is 3, and between the two it is 2. Register 01 takes the class,
-    and register 02 holds the hundred.
+    and register 02 keeps the hundred.
 
-    \prog{LBL 'SPLIT'\\100 STO 02 DROP𝑥\\𝑥<? 0.\\\textbf{IF₅}\\\ \ 1 STO 01\\\textbf{ELSE₅}\\\ \ 𝑥>? 02\\\ \ \textbf{IF₆}\\\ \ \ \ 3 STO 01\\\ \ \textbf{ELSE₆}\\\ \ \ \ 2 STO 01\\\ \ \textbf{ENDIF₆}\\\textbf{ENDIF₅}\\RTN}
+    \prog{LBL 'SPLIT'\\100 STO 02 DROP𝑥\\𝑥<? 0.\\\textbf{IF₃}\\\ \ 1 STO 01\\\textbf{ELSE₃}\\\ \ 𝑥>? 02\\\ \ \textbf{IF₄}\\\ \ \ \ 3 STO 01\\\ \ \textbf{ELSE₄}\\\ \ \ \ 2 STO 01\\\ \ \textbf{ENDIF₄}\\\textbf{ENDIF₃}\\RTN}
 
 % ===================================================================================================
 \section{Examples for DO, WHILE, ENDDO}
@@ -439,27 +466,27 @@
 
     \subsection{An ordinary run}
 
-    The test at the \cmd{WHILE} runs before every pass, so the body repeats only while it holds. This program halves \reg{X} until it no longer exceeds
-    1, and register 01 counts the passes. The value stays in \reg{X} and the bound sits in register 00, so the test is a single step directly before
+    The test at the \cmd{WHILE} runs before every iteration, so the body repeats only while it is true. This program halves \reg{X} until it no longer exceeds
+    1, and register 01 counts the iterations. The value stays in \reg{X} and the bound sits in register 00, so the test is a single step directly before
     the \cmd{WHILE}.
 
     \prog{LBL 'HALF'\\0 STO 01\ \ 1 STO 00\ \ DROP𝑥 DROP𝑥\\\textbf{DO₁}\\\ \ 𝑥>? 00\\\textbf{WHILE₁}\\\ \ 2 ÷\ \ INCR 01\\\textbf{ENDDO₁}\\RTN}
 
-    Start with \reg{X} $= 12$. Three passes leave $1.5$ and the fourth leaves $0.75$, at which the test fails. Register 01 reads 4.
+    Start with \reg{X} $= 12$. Three iterations leave $1.5$ and the fourth leaves $0.75$, at which the test fails. Register 01 reads 4.
 
     \subsection{When the body never runs}
 
-    A test false on entry skips the body altogether, so a \cmd{DO} may run no passes at all. This program enters with \reg{X} at 0 against a bound of 1,
+    A test false on entry skips the body altogether, so a \cmd{DO} may run no iterations at all. This program enters with \reg{X} at 0 against a bound of 1,
     and register 01 keeps its 0.
 
-    \prog{LBL 'W0'\\0 STO 01\ \ 1 STO 00\\0\\\textbf{DO₃}\\\ \ 𝑥>? 00\\\textbf{WHILE₃}\\\ \ 99 STO 01\\\textbf{ENDDO₃}\\RTN}
+    \prog{LBL 'W0'\\0 STO 01\ \ 1 STO 00\\0\\\textbf{DO₂}\\\ \ 𝑥>? 00\\\textbf{WHILE₂}\\\ \ 99 STO 01\\\textbf{ENDDO₂}\\RTN}
 
     \subsection{Nested DO}
 
-    \cmd{DO} structures nest, each with its own partner number and its own test. This program runs three outer passes with two inner passes inside each
-    of them, and register 03 counts the inner passes.
+    \cmd{DO} structures nest, each with its own partner number and its own test. This program runs three outer iterations with two inner iterations inside each
+    of them, and register 03 counts the inner iterations.
 
-    \prog{LBL 'WW'\\3 STO 00\ \ 0 STO 02\ \ 0 STO 03\\\textbf{DO₅}\\\ \ RCL 00\ \ 𝑥>? 02\ \ ; outer: R00 above 0 ?\\\textbf{WHILE₅}\\\ \ DROP𝑥\ \ 2 STO 01\ \ ; DROP𝑥 not required, just cleaning up litter\\\ \ \textbf{DO₆}\\\ \ \ \ RCL 01\ \ 𝑥>? 02\ \ ; inner: R01 above 0 ?\\\ \ \textbf{WHILE₆}\\\ \ \ \ DROP𝑥\ \ INCR 03\ \ DECR 01\\\ \ \textbf{ENDDO₆}\\\ \ DROP𝑥\ \ DECR 00\\\textbf{ENDDO₅}\\RTN}
+    \prog{LBL 'WW'\\3 STO 00\ \ 0 STO 02\ \ 0 STO 03\\\textbf{DO₃}\\\ \ RCL 00\ \ 𝑥>? 02\ \ ; outer: R00 above 0 ?\\\textbf{WHILE₃}\\\ \ DROP𝑥\ \ 2 STO 01\ \ ; DROP𝑥 not required, just cleaning up litter\\\ \ \textbf{DO₄}\\\ \ \ \ RCL 01\ \ 𝑥>? 02\ \ ; inner: R01 above 0 ?\\\ \ \textbf{WHILE₄}\\\ \ \ \ DROP𝑥\ \ INCR 03\ \ DECR 01\\\ \ \textbf{ENDDO₄}\\\ \ DROP𝑥\ \ DECR 00\\\textbf{ENDDO₃}\\RTN}
 
     Register 03 finishes at 6.
 
@@ -488,7 +515,7 @@
     \subsection{Counting down with \cmd{FOR𝑦ˣ}}
 
     An end below the start counts down, and \cmd{FOR𝑦ˣ} still takes no step. This program counts 10 down to 0 in register 02, and register 01 counts
-    the passes.
+    the iterations.
 
     \prog{LBL 'YR'\\0 STO 01\\10\\0\\\textbf{FOR𝑦ˣ} 02\\\ \ INCR 01\\\textbf{NEXT} 02\\RTN}
 
@@ -496,7 +523,7 @@
 
     \subsection{Counting in fractions}
 
-    A counter and a step need not be integers. This program counts 0 to 1 in steps of $0.1$, with the counter in the variable \vr{aas}. Eleven passes
+    A counter and a step need not be integers. This program counts 0 to 1 in steps of $0.1$, with the counter in the variable \vr{aas}. Eleven iterations
     run, because both ends count.
 
     \prog{LBL 'FRAC'\\0 STO 01\\0 1 0.1\\\textbf{FOR} 'aas'\\\ \ INCR 01\\\textbf{NEXT} 'aas'\\RTN}
@@ -506,7 +533,7 @@
     \subsection{A step that does not land on the end value}
 
     A step that never lands on the end value stops short of it. This program counts 0 to 1 in steps of $0.3$, so the counter takes 0, $0.3$,
-    $0.6$ and $0.9$. The next value would be $1.2$, past the end, so the loop ends there having run four passes.
+    $0.6$ and $0.9$. The next value would be $1.2$, past the end, so counting ends there after four iterations.
 
     \prog{LBL 'FRC3'\\0 STO 01\\0 1 0.3\\\textbf{FOR} 00\\\ \ INCR 01\\\textbf{NEXT} 00\\RTN}
 
@@ -514,24 +541,24 @@
 
     \subsection{The expected count, one fewer, and one more}
 
-    A non-integer \cmd{FOR} may give the expected count, one fewer, or one more, depending on the numbers. One loop of each follows.
+    A non-integer \cmd{FOR} may give the expected count, one fewer, or one more, depending on the numbers. One of each follows.
 
-    The first counts from 0 to $9 \times 2/9 = 2.0$ in steps of $2/9$. It runs the ten passes expected of it.
+    The first counts from 0 to $9 \times 2/9 = 2.0$ in steps of $2/9$. It runs the ten iterations expected of it.
 
     \prog{LBL 'RND1'\\0 STO 01\\0\\2 9 ÷ 9 ×\\2 9 ÷\\\textbf{FOR} 00\\\ \ INCR 01\\\textbf{NEXT} 00\\RTN}
 
     Register 01 reads 10.
 
-    The second is the same loop with $5/9$, counting from 0 to $9 \times 5/9 = 5.0$. It runs nine passes, one fewer than expected, because the ninth
-    addition lands past the end and the pass on the end value never runs.
+    The second uses $5/9$, counting from 0 to $9 \times 5/9 = 5.0$. It runs nine iterations, one fewer than expected, because the ninth
+    addition lands past the end and the iteration on the end value never runs.
 
     \prog{LBL 'RND2'\\0 STO 01\\0\\5 9 ÷ 9 ×\\5 9 ÷\\\textbf{FOR} 00\\\ \ INCR 01\\\textbf{NEXT} 00\\RTN}
 
     Register 01 reads 9, and the counter ends at $4.444444444444444444444444444444447$.
 
-    The third counts from 0 to 2 in steps of $2/3$, and runs one pass more than expected. The stored step,
+    The third counts from 0 to 2 in steps of $2/3$, and runs one iteration more than expected. The stored step,
     $0.6666666666666666666666666666666667$, is a little over two thirds, so three of them should overshoot 2. The additions round the other way, land
-    exactly on 2, and a fourth pass runs.
+    exactly on 2, and a fourth iteration runs.
 
     \prog{LBL 'RND3'\\0 STO 01\\0 2 2 3 ÷\\\textbf{FOR} 'ab'\\\ \ INCR 01\\\textbf{NEXT} 'ab'\\RTN}
 
@@ -542,30 +569,30 @@
     The start $S$, the end $E$ and the step $I$ may all be complex numbers.
 
     The counting rule does not change, and is written as vectors. Each \cmd{NEXT} forms the ordinary vector sum $S + n \cdot I$ and compares its length with the length
-    of the end value. The loop ends at the first $n$ where $|S + n \cdot I| > |E|$, and runs again while the length is shorter or equal. Both lengths
+    of the end value. Counting ends at the first $n$ where $|S + n \cdot I| > |E|$, and runs again while the length is shorter or equal. Both lengths
     are measured from the origin.
 
     Take a start of 0, an end value of $4+4i$ and a step of $1+1i$. The end value is $5.657$ long and one step is $1.414$. The counter takes 0, $1+1i$, $2+2i$, $3+3i$, $4+4i$; at
-    $4+4i$ its length is $5.657$, the same as the end value's, so that pass runs. The next value $5+5i$ is $7.071$ long and therefore past, so the
-    \cmd{FOR} ends after five passes with the counter at $4+4i$. With the end at $4.5+4.5i$, which is $6.364$ long, $4+4i$ at $5.657$ is still short
-    enough and that pass runs, and $5+5i$ at $7.071$ is past, so the \cmd{FOR} again ends with the counter at $4+4i$.
+    $4+4i$ its length is $5.657$, the same as the end value's, so that iteration runs. The next value $5+5i$ is $7.071$ long and therefore past, so the
+    \cmd{FOR} ends after five iterations with the counter at $4+4i$. With the end at $4.5+4.5i$, which is $6.364$ long, $4+4i$ at $5.657$ is still short
+    enough and that iteration runs, and $5+5i$ at $7.071$ is past, so the \cmd{FOR} again ends with the counter at $4+4i$.
 
     Nothing is divided, and the angles play no part. The test is one length against another. Only when the counter's length is the greater does the
     \cmd{FOR} end.
 
-    Lengths are never negative, so a complex \cmd{FOR} always runs at least one pass. Repeated addition of a fixed step carries the counter away without
-    bound, so the end value's length is passed sooner or later and the \cmd{FOR} always ends. A start already longer than the end value ends the loop on
+    Lengths are never negative, so a complex \cmd{FOR} always runs at least one iteration. Repeated addition of a fixed step takes the counter away without
+    bound, so the end value's length is exceeded sooner or later and the \cmd{FOR} always ends. A start already longer than the end value ends counting on
     the first \cmd{NEXT}, exactly as a real start past its end does.
 
     \subsection{Counting down}
 
-    A negative step counts down, where past the end means below it. This program counts 10 down to 0 in register 02, for eleven passes.
+    A negative step counts down, where past the end means below it. This program counts 10 down to 0 in register 02, for eleven iterations.
 
     \prog{LBL 'REV'\\0 STO 01\\10\\0\\-1\\\textbf{FOR} 02\\\ \ INCR 01\\\textbf{NEXT} 02\\RTN}
 
     \subsection{Counting down in fractions}
 
-    A counter may be a variable rather than a register. This program counts 1 down to 0 in steps of $-0.25$, five passes, counting in the
+    A counter may be a variable rather than a register. This program counts 1 down to 0 in steps of $-0.25$, five iterations, counting in the
     \emph{variable} named A. The quotes make it the variable, because a bare A is the stack register A, which \cmd{FOR} refuses.
 
     \prog{LBL 'RVFR'\\0 STO 01\\1\\0\\-0.25\\\textbf{FOR} 'A'\\\ \ INCR 01\\\textbf{NEXT} 'A'\\RTN}
@@ -588,44 +615,44 @@
 
     \subsection{The indirect counter forms}
 
-    A counter may be named directly, or through a register or a variable that holds its number. This program runs a three-pass loop in each of those
+    A counter may be named directly, or through a register or a variable that gives its number. This program runs a three-iteration count in each of those
     forms.
 
     \prog{LBL 'CTRS'\\LocR 01\\1 3 1\\\textbf{FOR} .00\\\textbf{NEXT} .00\\10 STO 05\\1 ENTER 3 ENTER 1\\\textbf{FOR} →05\\\textbf{NEXT} →05\\20 STO 'var'\\1 ENTER 3 ENTER 1\\\textbf{FOR} →'var'\\\textbf{NEXT} →'var'\\RTN}
 
-    The first counts in local register .00. The second counts in register 10, because register 05 holds a 10. The third counts in register 20, because
-    the variable \vr{var} holds a 20. The named register must exist, or the \cmd{FOR} errors.
+    The first counts in local register .00. The second counts in register 10, because register 05 contains a 10. The third counts in register 20, because
+    the variable \vr{var} contains a 20. The named register must exist, or the \cmd{FOR} errors.
 
 % ===================================================================================================
 \section{Examples for REPEAT, UNTIL}
 \label{repeat}
 
-    The test stands at the far end of the body, at the \cmd{UNTIL}, and true is what ends the loop. The body therefore always runs at least once, which
+    The test comes at the far end of the body, at the \cmd{UNTIL}, and true is what ends the structure. The body therefore always runs at least once, which
     is the difference from \cmd{DO}.
 
     \subsection{An ordinary run}
 
-    The test is the step directly before the \cmd{UNTIL}, and true is what ends the loop. This program halves \reg{X} until it no longer exceeds 1,
-    with the bound in register 00 and the passes counted in register 01.
+    The test is the step directly before the \cmd{UNTIL}, and true is what ends the structure. This program halves \reg{X} until it no longer exceeds 1,
+    with the bound in register 00 and the iterations counted in register 01.
 
     \prog{LBL 'RHLF'\\0 STO 01\ \ 1 STO 00\ \ DROP𝑥 DROP𝑥\\\textbf{REPEAT₁}\\\ \ 2 ÷\ \ INCR 01\\\ \ 𝑥≤? 00\\\textbf{UNTIL₁}\\RTN}
 
-    Start with \reg{X} $= 12$. Four passes leave $0.75$, the test is true, and register 01 reads 4.
+    Start with \reg{X} $= 12$. Four iterations leave $0.75$, the test is true, and register 01 reads 4.
 
     \subsection{The body always runs}
 
     The test is not read until the body has run, so a test true on entry costs the body nothing. This program enters with the test already true and
     register 01 still reads 99, where \cmd{W0} of Section \ref{while} leaves its body unrun. The \cmd{DROP𝑥} matters: the test reads \reg{X}, so the
-    body must leave the value it is meant to test there. A 99 left in \reg{X} would be tested instead, and the loop would never end.
+    body must leave the value it is meant to test there. A 99 left in \reg{X} would be tested instead, and the structure would never end.
 
-    \prog{LBL 'R0'\\0 STO 01\ \ 1 STO 00\\0\\\textbf{REPEAT₃}\\\ \ 99 STO 01 DROP𝑥\\\ \ 𝑥≤? 00\\\textbf{UNTIL₃}\\RTN}
+    \prog{LBL 'R0'\\0 STO 01\ \ 1 STO 00\\0\\\textbf{REPEAT₂}\\\ \ 99 STO 01 DROP𝑥\\\ \ 𝑥≤? 00\\\textbf{UNTIL₂}\\RTN}
 
     \subsection{Nested REPEAT}
 
     \cmd{REPEAT} structures nest, each with its own partner number, so the inner structure closes on its own \cmd{UNTIL₂}. This program runs three
-    outer passes with two inner passes inside each of them, and register 03 counts the inner passes.
+    outer iterations with two inner iterations inside each of them, and register 03 counts the inner ones.
 
-    \prog{LBL 'RR'\\3 STO 00\ \ 0 STO 02\ \ 0 STO 03\ \ DROP𝑥\\\textbf{REPEAT₅}\\\ \ 2 STO 01\ \ DROP𝑥\\\ \ \textbf{REPEAT₆}\\\ \ \ \ INCR 03\ \ DECR 01\\\ \ \ \ RCL 01\ \ 𝑥≤? 02\\\ \ \textbf{UNTIL₆}\\\ \ DROP𝑥\ \ DECR 00\\\ \ RCL 00\ \ 𝑥≤? 02\\\textbf{UNTIL₅}\\RTN}
+    \prog{LBL 'RR'\\3 STO 00\ \ 0 STO 02\ \ 0 STO 03\ \ DROP𝑥\\\textbf{REPEAT₃}\\\ \ 2 STO 01\ \ DROP𝑥\\\ \ \textbf{REPEAT₄}\\\ \ \ \ INCR 03\ \ DECR 01\\\ \ \ \ RCL 01\ \ 𝑥≤? 02\\\ \ \textbf{UNTIL₄}\\\ \ DROP𝑥\ \ DECR 00\\\ \ RCL 00\ \ 𝑥≤? 02\\\textbf{UNTIL₃}\\RTN}
 
     Register 03 finishes at 6.
 
@@ -635,9 +662,9 @@
 
     \subsection{IF inside FOR}
 
-    An \cmd{IF} stands inside a \cmd{FOR} body like any other step. This program counts the even numbers in 1 to 10.
+    An \cmd{IF} sits inside a \cmd{FOR} body like any other step. This program counts the even numbers in 1 to 10.
 
-    \prog{LBL 'EVEN'\\0 STO 01\\1 10 1\\\textbf{FOR} 00\\\ \ RCL 00\\\ \ EVEN?\\\ \ \textbf{IF₈}\\\ \ \ \ INCR 01\\\ \ \textbf{ENDIF₈}\\\ \ DROP𝑥\ \ ; not required, just cleaning up litter\\\textbf{NEXT} 00\\RTN}
+    \prog{LBL 'EVEN'\\0 STO 01\\1 10 1\\\textbf{FOR} 00\\\ \ RCL 00\\\ \ EVEN?\\\ \ \textbf{IF₅}\\\ \ \ \ INCR 01\\\ \ \textbf{ENDIF₅}\\\ \ DROP𝑥\ \ ; not required, just cleaning up litter\\\textbf{NEXT} 00\\RTN}
 
     Register 01 reads 5.
 
@@ -646,7 +673,7 @@
     A \cmd{DO} nests inside a \cmd{FOR} body just as an \cmd{IF} does. This program takes each $n$ from 2 to 5 and halves it until it no longer exceeds
     1, and register 01 totals the halvings.
 
-    \prog{LBL 'MIXED'\\0 STO 01\ \ 1 STO 02\\2 5 1\\\textbf{FOR} 03\\\ \ RCL 03\\\ \ \textbf{DO₈}\\\ \ \ \ 𝑥>? 02\\\ \ \textbf{WHILE₈}\\\ \ \ \ 2 ÷\ \ INCR 01\\\ \ \textbf{ENDDO₈}\\\ \ DROP𝑥\ \ ; not required, just cleaning up litter\\\textbf{NEXT} 03\\RTN}
+    \prog{LBL 'MIXED'\\0 STO 01\ \ 1 STO 02\\2 5 1\\\textbf{FOR} 03\\\ \ RCL 03\\\ \ \textbf{DO₅}\\\ \ \ \ 𝑥>? 02\\\ \ \textbf{WHILE₅}\\\ \ \ \ 2 ÷\ \ INCR 01\\\ \ \textbf{ENDDO₅}\\\ \ DROP𝑥\ \ ; not required, just cleaning up litter\\\textbf{NEXT} 03\\RTN}
 
     The halvings are $1 + 2 + 2 + 3$, so register 01 reads 8.
 
@@ -664,28 +691,28 @@
     \label{earlyrtn}
 
     A \cmd{RTN} inside a structure closes every structure open above it and returns. This program leaves its \cmd{FOR} the moment the running sum
-    passes 100, the \cmd{RTN} ending the \cmd{IF} and the \cmd{FOR} together.
+    exceeds 100, the \cmd{RTN} ending the \cmd{IF} and the \cmd{FOR} together.
 
-    \prog{LBL 'ERTN'\\0 STO 01\ \ 100 STO 02\\1 1000 1\\\textbf{FOR} 00\\\ \ RCL 00 STO+ 01 DROP𝑥\\\ \ RCL 01\\\ \ 𝑥>? 02\\\ \ \textbf{IF₁₀}\\\ \ \ \ RTN\\\ \ \textbf{ENDIF₁₀}\\\ \ DROP𝑥\ \ ; not required, just cleaning up litter\\\textbf{NEXT} 00\\RTN}
+    \prog{LBL 'ERTN'\\0 STO 01\ \ 100 STO 02\\1 1000 1\\\textbf{FOR} 00\\\ \ RCL 00 STO+ 01 DROP𝑥\\\ \ RCL 01\\\ \ 𝑥>? 02\\\ \ \textbf{IF₆}\\\ \ \ \ RTN\\\ \ \textbf{ENDIF₆}\\\ \ DROP𝑥\ \ ; not required, just cleaning up litter\\\textbf{NEXT} 00\\RTN}
 
-    The sum first passes 100 at $n = 14$, where $1 + \cdots + 14 = 105$. Register 01 reads 105 and the counter ends at 14.
+    The sum first exceeds 100 at $n = 14$, where $1 + \cdots + 14 = 105$. Register 01 reads 105 and the counter ends at 14.
 
 % ===================================================================================================
 \section{Errors}
 \label{errors}
 
-    One message covers every way a structure can be put together wrongly. \screen{Structure invalid} says that much and no more, because the screen
-    already says the rest: \cmd{VALID} puts the cursor on the step at fault, and a run halts on the step it could not complete. The listing in front of
+    One message covers every way a structure can be put together wrongly. \screen{Structure invalid} states that much and no more, because the screen
+    already shows the rest: \cmd{VALID} puts the cursor on the step at fault, and a run halts on the step it could not complete. The listing in front of
     the reader names the fault more exactly than a message ever could.
 
     \cmd{VALID} raises it, cursor on the step named, for four faults:
 
     \begin{itemize}
-        \item a closer with nothing open, an \cmd{ELSE}, \cmd{ENDIF}, \cmd{WHILE} or \cmd{ENDDO}. Cursor on the closer.
-        \item a closer of the wrong kind: an \cmd{ENDIF} closing a \cmd{DO}, an \cmd{ENDDO} closing an \cmd{IF}, an \cmd{ENDIF} closing a
-              \cmd{FOR}, or a \cmd{NEXT} closing an \cmd{IF} or a \cmd{DO}. Cursor on the closer.
-        \item an opener never closed, an \cmd{IF} or a \cmd{DO} still open at the \cmd{END}. Cursor on the opener.
-        \item a \cmd{DO} reaching its \cmd{ENDDO} with no \cmd{WHILE} between them, a loop that could never end. Cursor on the \cmd{DO}.
+        \item a closing command with nothing open, an \cmd{ELSE}, \cmd{ENDIF}, \cmd{WHILE} or \cmd{ENDDO}. Cursor on it.
+        \item a closing command of the wrong kind: an \cmd{ENDIF} closing a \cmd{DO}, an \cmd{ENDDO} closing an \cmd{IF}, an \cmd{ENDIF} closing a
+              \cmd{FOR}, or a \cmd{NEXT} closing an \cmd{IF} or a \cmd{DO}. Cursor on it.
+        \item an opening command never closed, an \cmd{IF} or a \cmd{DO} still open at the \cmd{END}. Cursor on it.
+        \item a \cmd{DO} reaching its \cmd{ENDDO} with no \cmd{WHILE} between them, a structure that could never end. Cursor on the \cmd{DO}.
         \item the same four for \cmd{REPEAT} and \cmd{UNTIL}: an \cmd{UNTIL} with nothing open, an \cmd{UNTIL} closing an \cmd{IF} or a \cmd{DO}, a
               \cmd{REPEAT} still open at the \cmd{END}, and a step before the \cmd{UNTIL} that leaves no test answer.
     \end{itemize}
@@ -695,35 +722,37 @@
 
     \begin{ntable}{@{}l >{\raggedright\arraybackslash}p{0.52\textwidth}@{}}{The error messages and what raises each.}{tab:errors}
         \hd{Message} & \hd{Raised by} \\ \midrule
-        Structure invalid       & a structure put together wrongly, in any of the four ways listed above, \cmd{REPEAT} and \cmd{UNTIL} included \\
+        Structure invalid       & a structure put together wrongly, in any of the four ways listed above, \cmd{REPEAT} and \cmd{UNTIL} included; a
+                                  program needing more than 255 numbers in one series; a structure opening in one routine and closing in another; a
+                                  \cmd{LocR} or \cmd{PopLR} below a \cmd{FOR} \\
         Structure not numbered (do VALID) & a run reaching a step whose partner number is still 0, or a \cmd{FORₓ}, \cmd{FOR𝑦ˣₓ} or \cmd{NEXTₓ}; also \cmd{WRITEP},
                                   \cmd{XPORTP} or \cmd{⎙PROG} on a program holding any of those, where the refusal covers the whole program and no step
                                   is shown \\
-        IF/WHILE condition missing & \cmd{VALID} finding a step that is not a test directly before an \cmd{IF} or a \cmd{WHILE}, cursor on the \cmd{IF} or
+        IF/WHILE/UNTIL condition missing & \cmd{VALID} finding a step that is not a test directly before an \cmd{IF} or a \cmd{WHILE}, cursor on the \cmd{IF} or
                                   \cmd{WHILE}; a run reaching an \cmd{IF} or a \cmd{WHILE} with no test answer pending; the same for an \cmd{UNTIL}, whose
-                                  test stands directly before it \\
+                                  test comes directly before it \\
         NEXT not found          & \cmd{VALID} finding a \cmd{FOR} with no \cmd{NEXT} below it, cursor on the \cmd{FOR}; a run reaching such a \cmd{FOR} \\
         NEXT without FOR        & \cmd{VALID} finding a \cmd{NEXT} with nothing open, or one whose counter differs from the \cmd{FOR} it closes, cursor
-                                  on the \cmd{FOR} in that case; a run reaching a \cmd{NEXT} with no loop of its counter running at its level, which
+                                  on the \cmd{FOR} in that case; a run reaching a \cmd{NEXT} with no \cmd{FOR} of its counter running at its level, which
                                   covers a body entered by a \cmd{GTO} over the \cmd{FOR}, a stray \cmd{NEXT}, a \cmd{NEXT} closing out of order while
-                                  an inner loop is still open, an indirect counter the body has moved, and a counter variable the body has deleted;
+                                  an inner \cmd{FOR} is still open, an indirect counter the body has moved, and a counter variable the body has deleted;
                                   a run reaching a \cmd{NEXT} whose two local registers a \cmd{LocR} or a \cmd{PopLR} has taken away \\
-        Invalid counter register & a \cmd{FOR} or \cmd{NEXT} given X, Y, Z, T, A, B, C, D or L, or an indirect operand landing on one of those; a
-                                  \cmd{FOR} opening on a register a running loop already counts in, at the same subroutine level, or at any level where
-                                  the counter is not a local register. The second is run time only: \cmd{FOR 00} inside \cmd{FOR 00} passes \cmd{VALID}
+        Invalid counter register & a \cmd{FOR} or \cmd{NEXT} given a register that does not exist, an indirect operand landing on one; a
+                                  \cmd{FOR} opening on a register a running one already counts in, at the same subroutine level, or at any level where
+                                  the counter is not a local register. The second is run time only: \cmd{FOR 00} inside \cmd{FOR 00} clears \cmd{VALID}
                                   and is refused at the inner \cmd{FOR} when it runs \\
-        Out of range            & \cmd{VALID} finding a \cmd{LocR} or a \cmd{PopLR} after the first \cmd{FOR} of a routine, whether or not that loop has
+        Out of range            & \cmd{VALID} finding a \cmd{LocR} or a \cmd{PopLR} after the first \cmd{FOR} of a routine, whether or not that \cmd{FOR} has
                                   closed; also a counter register that does not exist, such as \cmd{FOR .00} in a routine with no \cmd{LocR}, which is
                                   the ordinary range refusal every command makes \\
         Invalid input data type for this operation & a start, an end value or a step that \cmd{FOR} cannot count with, that is anything but a long
                                   integer, a short integer, a real or a complex number; also a counter the body has left as some other type by the time
                                   the \cmd{NEXT} reads it \\
         Step of zero            & a step of plain zero; a step too small for the counter's digits, tested at the \cmd{FOR} with the start and again at
-                                  every \cmd{NEXT} with the counter as it then stands; \cmd{Σₙ}, \cmd{∏ₙ}, \cmd{iΣₙ} and \cmd{i∏ₙ} given a zero step \\
-        Nesting too deep        & \cmd{VALID} finding structures nested past 63 levels, counting all four kinds on one stack, or a program needing more
-                                  than 255 numbers in one series; a run reaching a \cmd{FOR} whose two local registers would pass 99 for the subroutine
-                                  level, or a nineteenth loop while eighteen are running. A DM42 build raises it at 10 levels, 10 numbers and a fifth
-                                  loop, per Table \ref{tab:dm42} \\
+                                  every \cmd{NEXT} with the counter as it then reads; \cmd{Σₙ}, \cmd{∏ₙ}, \cmd{iΣₙ} and \cmd{i∏ₙ} given a zero step \\
+        Nesting too deep        & \cmd{VALID} finding structures nested past 63 levels, counting all four kinds on one stack, or more than 18 \cmd{FOR}
+                                  structures one inside another; a run reaching a \cmd{FOR} whose two local registers would go past 99 for the subroutine
+                                  level, or a nineteenth \cmd{FOR} while eighteen are running. A DM42 build raises it at 10 levels and a fifth, per
+                                  Table \ref{tab:dm42} \\
         Not available on this hardware & any of the twelve commands run on a DM42 build that leaves the feature out \\
     \end{ntable}
 
@@ -740,10 +769,10 @@
     \cmd{IF} does the work. It reads the test answer and either runs the true branch or jumps past it. \cmd{ELSE} has one job:
     reached at the end of the true branch, it jumps past its own \cmd{ENDIF}. \cmd{ENDIF} does nothing.
 
-    Nothing of an \cmd{IF} or a \cmd{DO} is stored between runs. A \cmd{NEXT} closes its own loop and no other. Editing a program so that the
-    \cmd{FOR} of a halted loop moves stops the run when it resumes, with \screen{NEXT without FOR}.
+    Nothing of an \cmd{IF} or a \cmd{DO} is stored between runs. A \cmd{NEXT} closes its own \cmd{FOR} and no other. Editing a program so that the
+    \cmd{FOR} of a halted run moves stops it when it resumes, with \screen{NEXT without FOR}.
 
-    An \cmd{ENDIF} that closes nothing does nothing and the program carries on. An \cmd{ELSE} that closes nothing jumps to the next \cmd{ENDIF} of its
+    An \cmd{ENDIF} that closes nothing does nothing and the program continues. An \cmd{ELSE} that closes nothing jumps to the next \cmd{ENDIF} of its
     number.
 
     A second \cmd{ELSE} of the same number is not refused. Each one jumps to the \cmd{ENDIF}, so only the branch before the first \cmd{ELSE} reached
@@ -760,29 +789,27 @@
     program. The last two need \cmd{AVALID}, which ships on, so most of the time it runs without being asked. Everything below describes that run,
     however it started.
 
-    \cmd{VALID} reads the open program from the top and gives every structure a number of its own, in the order the openers appear. The first \cmd{IF}
-    is 1, the next \cmd{IF} anywhere below it is 2, and so on. No number is used twice, so no structure sits inside another of the same number.
-    \cmd{IF} and \cmd{DO} count in separate series, because they are different structures and never pair with each other. \cmd{REPEAT} takes a third
-    series of its own, for the same reason. \cmd{VALID} covers
-    the open program and every routine in it, and stops at the \cmd{END}. Programs beyond that are untouched and run normally on whatever numbers they
-    carry: \cmd{VALID} on one program neither numbers nor invalidates another.
+    \cmd{VALID} reads the open program from the top and gives every structure a number of its own, in the order the opening commands appear. The first \cmd{IF}
+    is 1, the next \cmd{IF} below it is 2, and so on to the \cmd{END}. No number is used twice, so no structure sits inside another of the same number.
+    \cmd{IF}, \cmd{DO} and \cmd{REPEAT} count in three separate series, being different structures that never pair with each other. \cmd{VALID} covers
+    the open program and every routine in it, and stops at the \cmd{END}. Programs beyond that are untouched, so \cmd{VALID} on one program neither
+    numbers nor invalidates another.
 
-    A \cmd{RTN} or \cmd{RTN.SKP} followed by a label, with nothing but \cmd{REM}s (if any) allowed between the two, starts a new routine. Each series steps
-    its count by one there, so a number used above the boundary is never issued again below it. The listing shows this as a gap: an \cmd{IF₁} in the
-    routine above, and a boundary between them, make the next \cmd{IF} number 3. A structure still open across the boundary takes a fresh number for its
-    members, so unrelated members cannot become illegitimate pairs.
+    Within one program, a routine ends at a \cmd{RTN} or \cmd{RTN.SKP} followed by any number of \cmd{REM}s and then a \cmd{LBL} or the \cmd{END}. That
+    is a boundary. A structure left open at a boundary can pair with nothing below it, so \cmd{VALID} refuses the program and reports
+    \screen{Structure invalid} with the cursor on the closing command, below the boundary.
 
     The same reading checks the structures, so \cmd{VALID} is where a mistake is caught: no test before an \cmd{IF} or \cmd{WHILE}, an \cmd{ELSE} or
     \cmd{ENDIF} closing nothing, an \cmd{IF} or \cmd{DO} never closed, or structures that overlap. It reports the first such step, leaves the editor
-    on it and numbers nothing. Until it passes, the program cannot be stored at all, and a run stops when it reaches a step the fault left marked. On a
+    on it and numbers nothing. Until it is clean, the program cannot be stored at all, and a run stops when it reaches a step the fault left marked. On a
     clean program the editor stays where it was.
 
     The numbers come from \cmd{VALID} alone. A 0 among numbered neighbours marks a program that has been edited and needs \cmd{VALID} again.
 
     \cmd{VALID} overwrites the numbers that are there, and the editor has no undo.
 
-    Every numbered listing in this note carries the numbers \cmd{VALID} gives it, and every \cmd{FOR} and \cmd{NEXT} is shown as \cmd{VALID} leaves it,
-    with no mark. Every snippet of code can be found in the sources part of this note.   
+    Every numbered listing in this note shows the numbers \cmd{VALID} gives it, and every \cmd{FOR} and \cmd{NEXT} is shown as \cmd{VALID} leaves it,
+    with no mark. Every listing here is in the file of examples beside this note.
 
     Unique numbering exists to stop one structure sitting inside another of the same number. Only a hand-edited file can still produce it. \cmd{IF₁}
     inside \cmd{IF₁} has the inner \cmd{ENDIF₁} close both, and with an \cmd{ELSE} on the outer structure the outer false path lands inside the outer
@@ -791,18 +818,19 @@
     \subsection{How a listing is laid out}
     \label{layout}
 
-    Indentation carries the shape of a program, so the structures can be seen without being traced step by step.
+    A listing is indented to show its structures. The calculator does the indenting, and you key no spaces.
 
-    The left margin belongs to \cmd{LBL} and \cmd{END} alone. Every other step is set two columns in, and the routines of a program are therefore found
-    by running an eye down that one column.
+    The left margin belongs to the program's opening \cmd{LBL} and its \cmd{END}. Every step below is set two columns in, a later \cmd{LBL} among them,
+    since a label after the first is an ordinary step. The example listings in this note each begin at a later \cmd{LBL}, which is why their steps share
+    the label's own column.
 
-    Each structure indents what it holds. \cmd{IF}, \cmd{DO}, \cmd{FOR} and \cmd{FOR𝑦ˣ} stand at the level of the step above them, with their body two
-    columns further in. \cmd{ELSE} and \cmd{WHILE} divide a body without leaving it, so they stand at their opener's level while the body around them
-    stays indented. \cmd{ENDIF}, \cmd{ENDDO} and \cmd{NEXT} come back to that level to close. A step's column thus names the body it belongs to, and its
-    distance from the margin gives the depth.
+    An opening command takes the column of the step above it, and the steps down to its closing command are two columns further in. The opening
+    commands are \cmd{IF}, \cmd{DO}, \cmd{REPEAT}, \cmd{FOR} and \cmd{FOR𝑦ˣ}. \cmd{ELSE} and \cmd{WHILE} divide a body without leaving it, so they return to their opening command's column while the
+    body around them stays indented. \cmd{ENDIF}, \cmd{ENDDO}, \cmd{UNTIL} and \cmd{NEXT} come back to that column to close. A step's column thus names
+    the body it belongs to, and its distance from the margin gives the depth.
 
-    \cmd{REPEAT} indents its body the same way and \cmd{UNTIL} comes back to close, so the test standing directly above the \cmd{UNTIL} is the last
-    indented step of the body.
+    A test and the \cmd{IF}, \cmd{WHILE} or \cmd{UNTIL} below it share one column, the two being one action. A test in the older style indents the
+    step it may skip instead, so \cmd{EVEN?} with a \cmd{GTO} under it puts that \cmd{GTO} one level in. Section \ref{locals} shows one.
 
     \prog{LBL 'IND'\\\ \ DO₁\\\ \ \ \ 𝑥≠? 1.\\\ \ WHILE₁\\\ \ \ \ INCR Y\\\ \ \ \ EVEN?\\\ \ \ \ IF₁\\\ \ \ \ \ \ 2\\\ \ \ \ \ \ ÷\\\ \ \ \ ELSE₁\\\ \ \ \ \ \ 3\\\ \ \ \ \ \ ×\\\ \ \ \ ENDIF₁\\\ \ ENDDO₁\\\ \ RTN\\END}
 
@@ -817,7 +845,7 @@
 \section{Menu Placement, AVALID, and the NEXT Key Rename}
 \label{menus}
 
-    The \menu{STRUCT} menu holds the whole set, a structure at a time. The first row, unshifted, is \cmd{IF} \cmd{ELSE}
+    The \menu{STRUCT} menu gives the whole set, a structure at a time. The first row, unshifted, is \cmd{IF} \cmd{ELSE}
     \cmd{ENDIF} \cmd{DO} \cmd{WHILE} \cmd{ENDDO}. The second row, f shifted, is \cmd{FOR} \cmd{FOR𝑦ˣ} \cmd{NEXT}, a blank key, then \cmd{REPEAT} and
     \cmd{UNTIL}. \cmd{AVALID} and \cmd{VALID} sit in the g shifted row, in its fifth and sixth places. The menu is reached from \menu{P.FN}
     and \menu{P.FN3}, and every command is in the catalogue as well. \cmd{VALID} edits the program, so it is not programmable.
@@ -832,11 +860,11 @@
     \cmd{VALID} may be keyed anywhere, not only in the editor. Outside the editor it works on the program the step pointer sits in, numbers it and
     reports its first fault, and it moves the editor position only when no run is paused.
 
-    \cmd{AVALID} is a setting, not a command. It is a soft key of its own, the fifth of the g shifted row, and it carries a tick box. It is on when the
+    \cmd{AVALID} is a setting, not a command. It is a soft key of its own, the fifth of the g shifted row, and it shows a tick box. It is on when the
     calculator leaves the factory. With it on, \cmd{VALID} runs by itself at two points. The first is when the program editor closes, by \cmd{EXIT} or
     by \fkey{PRGM}, the key that moves between normal mode and the editor. The numbers therefore go in, and the \cmd{ₓ} marks come off, without a key of
     their own. The second is when \cmd{READP} loads a program, so a file arrives numbered and checked. Leaving the editor is the moment the program is
-    finished with, which is why the run happens there. A fault holds the editor open, with the message boxed and the cursor on the step at fault, so a
+    finished with, which is why the run happens there. A fault keeps the editor open, with the message boxed and the cursor on the step at fault, so a
     program cannot be left in a state it cannot run from. Turn the setting off and \cmd{VALID} is keyed by hand instead, at whatever moment suits. That
     is the only difference the setting makes. The checks, the numbering and the messages are the same either way.
 

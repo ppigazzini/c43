@@ -70,7 +70,7 @@
         \hd{Event} & \hd{Effect} \\ \midrule
         the loop's own \cmd{NEXT} ends the loop & clears its row \\
         a return past the row's subroutine level & the row is dropped, but not at the return: the sweep runs at
-                                                   the next \cmd{FOR} or \cmd{NEXT}, so the row stands until
+                                                   the next \cmd{FOR} or \cmd{NEXT}, so the row survives until
                                                    one of those is reached \\
         the variable a row counts in is deleted & that row is dropped, and its \cmd{NEXT} then stops with
                                                   \screen{NEXT without FOR} \\
@@ -213,7 +213,7 @@
 
     The plan missed one thing. The run loop in \cmd{lblGtoXeq.c} has a case listing the six numbered structure
     commands, which hands each to \cmd{\_executeOp} with \cmd{PARAM\_SKIP\_BACK} and returns $-1$ so that the
-    step pointer the command placed is the one that stands. Without \cmd{REPEAT} and \cmd{UNTIL} in that case
+    step pointer the command placed is the one kept. Without \cmd{REPEAT} and \cmd{UNTIL} in that case
     they fell to the default, which reads the operand type off the item table and returns 1, and the run walked
     on to the next step instead of jumping. It cost one measurement to find: the halving loop ran its body once
     and stopped, where four passes were expected.
@@ -228,6 +228,14 @@
     Nesting depth is one \cmd{STRUCT\_MAX\_NESTING} of 63 governing a single stack. The walk pushes \cmd{FOR} on
     the same stack as \cmd{IF}, \cmd{DO} and \cmd{REPEAT}, so the 63 is shared across all four kinds and is not
     63 of each.
+
+    A routine boundary sets \cmd{structOpenCrossed} on every level open at that point, and the next closer to
+    arrive is refused, its opener being in another routine where no jump could reach it. \cmd{FOR} and \cmd{NEXT}
+    carry no partner number, so the test that reads the flag never meets them, and the \cmd{NEXT} arm reads the
+    flag for itself.
+
+    The three counters run straight through a boundary and only ever rise, so no number is issued twice and each
+    routine's numbers are its own.
 
     \subsection{The DM42 set}
     \label{dm42int}
@@ -259,12 +267,18 @@
     it. Only \cmd{LBL}, \cmd{END} and \cmd{.END.} take a column of their own there, two to the left of an
     ordinary step. That table cannot indent on its own, having no memory of what is open, so a count of the open
     structures runs beside it. The count rises by two at an opener and falls by two at a closer, and the fall
-    happens before the closer is written, which is what puts a closer back on the column its opener stands on.
+    happens before the closer is written, which is what puts a closer back on its opener's column.
     \cmd{structStepOpensIndent} and \cmd{structStepClosesIndent} answer which is which, and they read
     \cmd{structPlainOp}, so a marked \cmd{FORₓ} indents exactly as the plain form does.
 
     \cmd{ELSE} and \cmd{WHILE} take a two column outdent from the table while the count still holds the body in,
-    which stands them on their opener's column without closing anything.
+    which returns them to their opener's column without closing anything.
+
+    That account of the \cmd{LBL} column does not reproduce the reference export,
+    \cmd{AN00XX\_struct\_examples.rtf} in the \cmd{programs} folder beside the notes. There the program's opening
+    \cmd{LBL} and its \cmd{END} are two columns left of an ordinary step, as described, but every later
+    \cmd{LBL} takes the ordinary step column, and its routine's steps share it. The listings in
+    the two user notes follow the file. Why a later \cmd{LBL} is not outdented is not established here.
 
     Both writers are under \cmd{OPTION\_STRUCT\_INDENT}. With it off they lay a program out as they did before
     \cmd{STRUCT}, the editor on the columns at 42 and 62 pixels. With it on the editor adds ten pixels for every
@@ -329,6 +343,76 @@
     \end{itemize}
 
     Each carries the comment \lit{// Redundant message, cannot happen with validated program} at its call site.
+
+% ===================================================================================================
+\section{A counter in a stack register}
+\label{stackcounter}
+
+    A stack register is an ordinary counter to the loop, and no rule refuses one. Two places had to stop
+    borrowing the register they were writing before that could hold. A loop counting in \reg{X} found both.
+
+    \cmd{fnFor} filled the counter and then dropped the stack once more, so a counter in \reg{X} was overwritten
+    before the body ever read it: the first read gave 0 rather than the start. The start is now held aside across
+    that drop and written after it.
+
+    \cmd{forStepAndTest} borrowed \reg{X} and \reg{Y} for the arithmetic, which is what the addition table needs
+    and what \cmd{STO+} does in \lit{\_storeOp}. With the counter in \reg{X} the step was copied over the counter,
+    the counter was then compared against itself, and \lit{forValuesEqual} was always true, so every first pass
+    raised \screen{Step of zero}. The counter's value is now held aside before the scratch is taken and written
+    back after the stack is restored, which also removes the need for the \lit{regist != REGISTER\_X} guard
+    \cmd{STO+} carries. \cmd{forStepCannotMove} had the same shape and took the same change.
+
+    Measured after both: a loop of 1 to 20 counting in \reg{X}, \reg{Y}, \reg{Z}, \reg{T}, A, B, C, D, \reg{L},
+    \reg{I} and register 00 gives twenty passes and a counter of 20 in every one.
+
+    No code can hold the counter still while the body moves the stack. The specification puts that on the user:
+    the counter must be back in its own register at the \cmd{NEXT}.
+
+% ===================================================================================================
+\section{To fix: the loop's two registers are not type checked}
+\label{tofix}
+
+    \textbf{What is wrong.} The values a loop is given are type tested and the two it keeps are not. \cmd{fnFor}
+    tests the start, the end value and the step with \lit{forValueCanCount()} before it opens the loop, and
+    \cmd{fnNext} tests the counter with the same call before it steps it. Nothing tests the two local registers
+    the loop holds, although \cmd{fnNext} reads them on every pass and the body may write them as freely as it
+    writes the counter.
+
+    \textbf{What it produces.} Measured one data type at a time in each place, thirty-six cases. Every type
+    \cmd{FOR} does not accept is refused correctly in the three values it is given, and correctly in the counter,
+    with \screen{Invalid input data type for this operation}. Written by the body into the end value or the step,
+    eleven of the twelve end the loop quietly and let the program carry on, and the twelfth does not return at
+    all.
+
+    \begin{ntable}{@{}l >{\raggedright\arraybackslash}p{0.30\textwidth} >{\raggedright\arraybackslash}p{0.34\textwidth}@{}}{A type \cmd{FOR} cannot
+                   count with, written by the body. Measured.}{tab:badtypes}
+        \hd{Written into} & \hd{Type} & \hd{What happens} \\ \midrule
+        the counter        & any of the six & refused with the type message, correct \\
+        the end value      & string, matrix, complex matrix, configuration & the loop ends after one pass, no message \\
+        the end value      & time    & the loop runs eighteen passes, then ends, no message \\
+        the end value      & date    & the run never returns; killed twice at 30 s \\
+        the step           & string, date, time, matrix, complex matrix & the loop ends after one pass, no message \\
+        the step           & configuration & the run stops, the only guarded case of the six \\
+    \end{ntable}
+
+    \textbf{What to do.} In \cmd{fnNext}, beside the existing counter test, test the two registers the row names
+    before they reach the arithmetic:
+
+    \begin{lstlisting}[style=c47code]
+if(!forValueCanCount(base) || !forValueCanCount(base + 1)) {
+  displayCalcErrorMessage(ERROR_INVALID_DATA_TYPE_FOR_OP, ERR_REGISTER_LINE, REGISTER_X);
+  return;
+}
+    \end{lstlisting}
+
+    \textbf{Why there and not elsewhere.} The two registers are read at the \cmd{NEXT} and nowhere else, and the
+    \cmd{NEXT} is the only place that knows which two the loop owns. The test already exists and is already
+    applied to the counter two lines above, so every value the loop reads then answers to one rule. Checking at
+    the \cmd{FOR} would not do, the values being sound when the loop opens and changed by the body afterwards.
+
+    \textbf{What the fix would hide.} A date in the end value does not return. The type test would stop it
+    reaching the arithmetic and the hang would go, but why a date there does not return is not established, and
+    neither is why a time gives eighteen passes. Both are worth finding before the guard goes in.
 
 % ===================================================================================================
 \section{The short integer word size}

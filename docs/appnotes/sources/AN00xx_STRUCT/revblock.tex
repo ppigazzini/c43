@@ -88,7 +88,7 @@
                                NEXT was taking the storage of the loop's own step register, so every short integer loop ran once and stopped. A NEXT
                                whose return address is not usable, after a power cycle, now rebuilds it from the step number once instead of searching
                                every pass, and stops with NEXT without FOR if an edit has moved the FOR.}
-    \revision{0.20}{2026-08-11}{JM. The loop commands are renamed WHILE DO ENDWHILE to DO WHILE ENDDO, so the test stands at the WHILE. The op codes
+    \revision{0.20}{2026-08-11}{JM. The loop commands are renamed WHILE DO ENDWHILE to DO WHILE ENDDO, so the test sits at the WHILE. The op codes
                                do not move: 2924 is still the loop top, 2925 the step that reads the test, 2926 the close. The identifiers follow the
                                displayed names and not the numbers, so ITM\_DO is 2924 and ITM\_WHILE is 2925, which is the one way to be misled
                                reading the source. A program stored before the change loads and runs as it was and no file needs converting.
@@ -147,7 +147,7 @@
                                question.}
     \revision{0.26}{2026-08-13}{JM. \cmd{REPEAT}/\cmd{UNTIL} built to that plan, items 2935 and 2936, and the (TBD) marks come off. The plan missed the
                                run loop: the six numbered structure commands share a case in lblGtoXeq.c that returns $-1$ so the step pointer the
-                               command placed stands, and without the two new ops in it they fell to the default and the jump was walked over. Measured
+                               command placed is kept, and without the two new ops in it they fell to the default and the jump was walked over. Measured
                                before and after on the halving loop, one pass against four. Also measured: 4 passes and X at 0.75 on RHLF, the body
                                running once on R0, 6 on the nested RR, three number series each starting at 1, a REPEAT with no UNTIL and an UNTIL with
                                nothing open both giving Structure invalid, a REM between the test and the UNTIL giving IF/WHILE condition missing, and
@@ -160,4 +160,12 @@
                                XPORTP\_STRUCT\_INDENT and XPORTP\_MAX\_STRUCT\_LEVELS are 2 and 99. The editor therefore draws four levels where it
                                drew two, the count still running to any depth. Listings corrected: the division key is the obelus and not a slash,
                                RR was leaving litter on the stack, and LLOC shows the skipped GTO indented under its test.}
+    \revision{0.28}{2026-08-15}{JM. Documentation only, no firmware change. The guide gains a section on where the commands are, with three captures
+                               taken from a --reset simulator run: the program editor with a structure in it, the P.FN menu, and the STRUCT menu. The
+                               STRUCT capture confirms the menu table already in the specification note, measured rather than asserted. Both user notes
+                               are swept for the words banned in \_Project\_Improvements/CONTRACT.md clause 19, so a repeating structure is now named by
+                               its command or called a structure, an iteration is an iteration, and the two halves are the opening and closing
+                               commands. Three faults found in the sweep: SST was written as stepping three structures where REPEAT makes four, one
+                               rule gave the condition message without UNTIL in its name, and the \cmd{FOR𝑦ˣ} paragraph mixed three notations for the stack
+                               operands. The listing layout section of the specification note now matches the guide's wording.}
 \end{revisions}
