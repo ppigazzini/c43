@@ -801,7 +801,9 @@ int16_t executeOneStep(uint8_t *step) {
     case ITM_ENDIF:       //  2922
     case ITM_DO:          //  2924
     case ITM_WHILE:       //  2925
-    case ITM_ENDDO: {     //  2926
+    case ITM_ENDDO:       //  2926
+    case ITM_REPEAT:      //  2935
+    case ITM_UNTIL: {     //  2936
       _executeOp(step, op, PARAM_SKIP_BACK); // each carries the number of its structure, an operand type with no indirect form
       return -1;
     }

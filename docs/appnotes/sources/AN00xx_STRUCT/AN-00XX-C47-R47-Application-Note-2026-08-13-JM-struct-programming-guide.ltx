@@ -26,18 +26,17 @@
     program did was to follow the jumps by hand. Structured programming ends that. A decision is written between \cmd{IF} and \cmd{ENDIF}, a loop
     between \cmd{FOR} and \cmd{NEXT}, and the shape on the screen is the shape of the run.
 
-    Three structures do the work. \cmd{IF}/\cmd{ELSE}/\cmd{ENDIF} chooses between two paths. \cmd{DO}/\cmd{WHILE}/\cmd{ENDDO} repeats for as long as
-    something stays true. \cmd{FOR}/\cmd{NEXT} repeats a counted number of times. Whatever you write with \cmd{GTO} today, one of those three says it
-    more plainly.
+    Four structures do the work. \cmd{IF}/\cmd{ELSE}/\cmd{ENDIF} chooses between two paths. \cmd{DO}/\cmd{WHILE}/\cmd{ENDDO} repeats for as long as
+    something stays true. \cmd{REPEAT}/\cmd{UNTIL} repeats until something becomes true. \cmd{FOR}/\cmd{NEXT} repeats a counted number of times.
 
     \textbf{How to read this note.} Work through it in order, keying the programs in as you go. Each section takes one structure, says what it is for,
-    shows a program short enough to type, and then names the traps. Nothing is held back for later.
+    shows a program short enough to type, and then names the traps.
 
     \textbf{What you need before you start.} Nothing new. The commands sit on one menu, they are ordinary program steps, and the calculator checks your
     structures for you as you leave the editor and tells you where the fault is.
 
-    \textbf{Where the rules are.} This is the guide. The companion note, the STRUCT Programming Specification, carries every rule, every limit and every
-    message in full. When you want to know exactly what is allowed, go there. When you want to learn the set, stay here.
+    \textbf{Where the rules are.} The companion note, the STRUCT Programming Specification, carries every rule, every limit and every message in full.
+    Go there when you want to know exactly what is allowed.
 
 \tableofcontents
 
@@ -47,9 +46,9 @@
 \section{The shape of a structure}
 \label{shape}
 
-    Every structure is a pair of steps with your own program between them. One step opens it, one closes it, and what lies between is called the body.
-    \cmd{IF} opens and \cmd{ENDIF} closes. \cmd{DO} opens and \cmd{ENDDO} closes. \cmd{FOR} opens and \cmd{NEXT} closes. Learn that shape once and all
-    three read the same way.
+    Every structure is a pair of steps, one opening and one closing, with your own program between them. That middle part is called the body.
+    \cmd{IF} opens and \cmd{ENDIF} closes. \cmd{DO} opens and \cmd{ENDDO} closes. \cmd{REPEAT} opens and \cmd{UNTIL} closes. \cmd{FOR} opens and
+    \cmd{NEXT} closes.
 
     Two commands are not part of a pair. \cmd{ELSE} divides an \cmd{IF} into a true half and a false half. \cmd{WHILE} is where a \cmd{DO} puts its
     test. Neither opens nor closes anything.
@@ -57,24 +56,23 @@
     One command is not a program step at all. \cmd{VALID} reads the program you are editing, pairs every opener with its closer, and tells you where the
     first mistake is. You will rarely key it, because the calculator runs it for you when you leave the editor. Section \ref{checks} is about that.
 
-    A structure may hold another structure. A loop inside a loop, a decision inside a loop, a loop inside one branch of a decision: all of these are
-    ordinary and none of them needs anything said. What is never allowed is a half overlap, closing the outer structure while the inner one is still
-    open. The calculator refuses that, and a listing makes it obvious long before you run anything.
+    A structure may hold another structure. A loop inside a loop, a decision inside a loop and a loop inside one branch of a decision are all ordinary,
+    and none of them needs a rule of its own. What is never allowed is a half overlap, closing the outer structure while the inner one is still open.
+    The calculator refuses that, and a listing shows it long before you run anything.
 
 % ===================================================================================================
 \section{Your first decision: IF, ELSE, ENDIF}
 \label{first}
 
     A decision needs a question. On this calculator a question is a test step, and the tests are the ones you already know: \cmd{𝑥<? 0.} and its family,
-    the flag tests such as \cmd{FS?}, \cmd{EVEN?}, and so on. The rule is simply that the test comes first and the \cmd{IF} comes directly after it.
+    the flag tests such as \cmd{FS?}, \cmd{EVEN?}, and so on. The test comes first and the \cmd{IF} comes directly after it.
 
-    Here is the whole idea in five steps. If \reg{X} is negative, make it zero.
+    This program makes \reg{X} zero when it is negative.
 
-    \prog{LBL 'CLMP'\\\ \ 𝑥<? 0.\\\ \ \textbf{IF₁}\\\ \ \ \ CL𝑥\\\ \ \textbf{ENDIF₁}\\RTN}
+    \prog{LBL 'CLMP'\\𝑥<? 0.\\\textbf{IF₁}\\\ \ CL𝑥\\\textbf{ENDIF₁}\\RTN}
 
-    Read it as a sentence. Is \reg{X} below zero? If so, clear \reg{X}. End of decision. A negative \reg{X} comes out as zero and anything else passes
-    through untouched. Compare that with the older way, where the test skips a step and jumps to a label further down, and the reader has to find the
-    label to learn what was decided.
+    A negative \reg{X} comes out as zero and anything else passes through untouched. Written the older way the test skips a step and jumps to a label
+    further down, and the reader has to find that label to learn what was decided.
 
     The small subscript on \cmd{IF₁} and \cmd{ENDIF₁} is the calculator's way of saying that these two belong together. You never type it. It appears
     when you leave the editor and the check runs.
@@ -84,20 +82,18 @@
     \cmd{ELSE} gives the decision a second half, which runs when the test is false. This program stores $-1$ for a negative \reg{X} and $1$ for
     anything else.
 
-    \prog{LBL 'SGN1'\\\ \ 𝑥<? 0.\\\ \ \textbf{IF₁}\\\ \ \ \ -1 STO 01\\\ \ \textbf{ELSE₁}\\\ \ \ \ 1 STO 01\\\ \ \textbf{ENDIF₁}\\RTN}
+    \prog{LBL 'SGN1'\\𝑥<? 0.\\\textbf{IF₃}\\\ \ -1 STO 01\\\textbf{ELSE₃}\\\ \ 1 STO 01\\\textbf{ENDIF₃}\\RTN}
 
-    Exactly one of the two halves runs, never both. \cmd{ELSE} is optional: leave it out and a false test simply skips to the \cmd{ENDIF}, as in
-    \cmd{CLMP} above.
+    Exactly one of the two halves runs. \cmd{ELSE} is optional: leave it out and a false test skips to the \cmd{ENDIF}, as in \cmd{CLMP} above.
 
     \subsection{A decision inside a decision}
 
     Put an \cmd{IF} inside a branch and you have a decision with three outcomes. This program classifies \reg{X} against 0 and 100. Below 0 the class is
     1, above 100 it is 3, and between the two it is 2.
 
-    \prog{LBL 'SPLIT'\\\ \ 100 STO 02 DROP𝑥\\\ \ 𝑥<? 0.\\\ \ \textbf{IF₁}\\\ \ \ \ 1 STO 01\\\ \ \textbf{ELSE₁}\\\ \ \ \ 𝑥>? 02\\\ \ \ \ \textbf{IF₂}\\\ \ \ \ \ \ 3 STO 01\\\ \ \textbf{ELSE₂}\\\ \ \ \ \ \ 2 STO 01\\\ \ \ \ \textbf{ENDIF₂}\\\ \ \textbf{ENDIF₁}\\RTN}
+    \prog{LBL 'SPLIT'\\100 STO 02 DROP𝑥\\𝑥<? 0.\\\textbf{IF₅}\\\ \ 1 STO 01\\\textbf{ELSE₅}\\\ \ 𝑥>? 02\\\ \ \textbf{IF₆}\\\ \ \ \ 3 STO 01\\\ \ \textbf{ELSE₆}\\\ \ \ \ 2 STO 01\\\ \ \textbf{ENDIF₆}\\\textbf{ENDIF₅}\\RTN}
 
-    The two structures carry different numbers, so each \cmd{ENDIF} closes its own \cmd{IF} and there is no doubt about which is which. The indent says
-    the same thing to the eye.
+    The two structures carry different numbers, so each \cmd{ENDIF} closes its own \cmd{IF}, and the indent shows the same pairing.
 
     \begin{warning}
     Put nothing between a test and its \cmd{IF}, not even a \cmd{REM}. The \cmd{IF} reads the answer the test left, and any step in between throws that
@@ -113,20 +109,59 @@
 
     This program halves \reg{X} until it no longer exceeds 1, counting the passes in register 01.
 
-    \prog{LBL 'HALF'\\\ \ 0 STO 01\ \ 1 STO 00\ \ DROP𝑥 DROP𝑥\\\ \ \textbf{DO₁}\\\ \ \ \ 𝑥>? 00\\\ \ \textbf{WHILE₁}\\\ \ \ \ 2 /\ \ INCR 01\\\ \ \textbf{ENDDO₁}\\RTN}
+    \prog{LBL 'HALF'\\0 STO 01\ \ 1 STO 00\ \ DROP𝑥 DROP𝑥\\\textbf{DO₁}\\\ \ 𝑥>? 00\\\textbf{WHILE₁}\\\ \ 2 /\ \ INCR 01\\\textbf{ENDDO₁}\\RTN}
 
     Start with \reg{X} at 12. Three passes leave $1.5$ and the fourth leaves $0.75$, at which the test fails and the loop ends. Register 01 reads 4.
 
-    Three parts, three jobs. \cmd{DO} marks the top and does nothing else. \cmd{WHILE} asks the question. \cmd{ENDDO} sends the run back to the test.
-    Because the test comes first, a \cmd{DO} whose question is false at the outset runs its body no times at all, which is often exactly what you want.
+    \cmd{DO} marks the top and does nothing else. \cmd{WHILE} asks the question. \cmd{ENDDO} sends the run back to the test.
+    Because the test comes first, a \cmd{DO} whose question is false at the outset runs its body no times at all.
 
-    \prog{LBL 'W0'\\\ \ 0 STO 01\ \ 1 STO 00\\\ \ 0\\\ \ \textbf{DO₁}\\\ \ \ \ 𝑥>? 00\\\ \ \textbf{WHILE₁}\\\ \ \ \ 99 STO 01\\\ \ \textbf{ENDDO₁}\\RTN}
+    \prog{LBL 'W0'\\0 STO 01\ \ 1 STO 00\\0\\\textbf{DO₃}\\\ \ 𝑥>? 00\\\textbf{WHILE₃}\\\ \ 99 STO 01\\\textbf{ENDDO₃}\\RTN}
 
     Register 01 keeps its 0 here, because the body never ran.
 
     \begin{warning}
     A \cmd{DO} with no \cmd{WHILE} in it is a loop that can never end. The calculator will not accept one, and says so when you leave the editor.
     \end{warning}
+
+% ===================================================================================================
+\section{Repeating until something happens: REPEAT, UNTIL}
+\label{repeatloop}
+
+    The test sits at the far end, at the \cmd{UNTIL}, and asks whether to stop rather than whether to go on. True ends the loop, false sends the run
+    back to the top.
+
+    Because the question is asked at the end, the body has already run by the time anyone asks it. A \cmd{REPEAT} loop therefore always runs at least
+    once, which is the whole difference from \cmd{DO}. Use \cmd{REPEAT} when the work has to happen before you can tell whether it needs doing again.
+
+    \prog{LBL 'RHLF'\\0 STO 01\ \ 1 STO 00\ \ DROP𝑥 DROP𝑥\\\textbf{REPEAT₁}\\\ \ 2 /\ \ INCR 01\\\ \ 𝑥≤? 00\\\textbf{UNTIL₁}\\RTN}
+
+    Start with \reg{X} at 12 and four passes leave $0.75$, at which the test is true and the loop ends. Register 01 reads 4, which is what \cmd{HALF}
+    gives, because a starting value above the bound gives both loops the same work.
+
+    \prog{LBL 'R0'\\0 STO 01\ \ 1 STO 00\\0\\\textbf{REPEAT₃}\\\ \ 99 STO 01 DROP𝑥\\\ \ 𝑥≤? 00\\\textbf{UNTIL₃}\\RTN}
+
+    Register 01 reads 99: the body ran once even though the test was true from the start.
+
+    \begin{warning}
+    The \cmd{DROP𝑥} in that listing matters. The test reads \reg{X}, so whatever the body leaves in \reg{X} is what gets tested. Leave the 99 there and
+    the test asks about the 99 rather than the value you meant, and the loop never ends. The step directly before the \cmd{UNTIL} must be the test you
+    intend, with the value you intend under it.
+    \end{warning}
+
+    \subsection{Nesting}
+
+    \cmd{REPEAT} loops nest like the others, each with its own number and its own test.
+
+    \prog{LBL 'RR'\\3 STO 00\ \ 0 STO 02\ \ 0 STO 03\ \ DROP𝑥\\\textbf{REPEAT₅}\\\ \ 2 STO 01\ \ DROP𝑥\\\ \ \textbf{REPEAT₆}\\\ \ \ \ INCR 03\ \ DECR 01\\\ \ \ \ RCL 01\ \ 𝑥≤? 02\\\ \ \textbf{UNTIL₆}\\\ \ DROP𝑥\ \ DECR 00\\\ \ RCL 00\ \ 𝑥≤? 02\\\textbf{UNTIL₅}\\RTN}
+
+    Three outer passes with two inner passes in each, so register 03 finishes at 6.
+
+    \subsection{Which loop to use}
+
+    Ask when the question can first be answered. If it can be answered before any work is done, and the answer may be no, use \cmd{DO}: the body then
+    runs no times when it should not run at all. If the question only makes sense after the work, use \cmd{REPEAT}. If you know the number of passes
+    before you start, neither of them is the right tool and Section \ref{forloop} has it.
 
 % ===================================================================================================
 \section{Counting: FOR, \cmd{FOR𝑦ˣ}, NEXT}
@@ -136,29 +171,29 @@
     a register or a variable of your choosing.
 
     \cmd{FOR} takes those three numbers off the stack, the start from \reg{Z}, the end from \reg{Y} and the step from \reg{X}. In a program they are
-    simply three number steps written one after another.
+    three number steps written one after another.
 
-    \prog{LBL 'SUM1'\\\ \ 0 STO 01\\\ \ 1 100 1\\\ \ \textbf{FOR} 00\\\ \ \ \ RCL 00 STO+ 01 DROP𝑥\\\ \ \textbf{NEXT} 00\\RTN}
+    \prog{LBL 'SUM1'\\0 STO 01\\1 100 1\\\textbf{FOR} 00\\\ \ RCL 00 STO+ 01 DROP𝑥\\\textbf{NEXT} 00\\RTN}
 
     That adds the integers 1 to 100. Register 01 reads 5050 and the counter ends at 100.
 
     \subsection{When the step is one: \cmd{FOR𝑦ˣ}}
 
     Most loops step by one, and writing that 1 every time is noise. \cmd{FOR𝑦ˣ} takes two numbers instead of three, a start and an end, and works the
-    step out itself. The same sum:
+    step out itself. Here it adds the integers 1 to 100 again.
 
-    \prog{LBL 'YS'\\\ \ 0 STO 01\\\ \ 1 100\\\ \ \textbf{FOR𝑦ˣ} 00\\\ \ \ \ RCL 00 STO+ 01 DROP𝑥\\\ \ \textbf{NEXT} 00\\RTN}
+    \prog{LBL 'YS'\\0 STO 01\\1 100\\\textbf{FOR𝑦ˣ} 00\\\ \ RCL 00 STO+ 01 DROP𝑥\\\textbf{NEXT} 00\\RTN}
 
-    Register 01 reads 5050 again. Better still, an end below the start counts down without being told, so this counts 10 down to 0 in eleven passes:
+    Register 01 reads 5050 again. An end below the start counts down without being told, so this counts 10 down to 0 in eleven passes:
 
-    \prog{LBL 'YR'\\\ \ 0 STO 01\\\ \ 10\\\ \ 0\\\ \ \textbf{FOR𝑦ˣ} 02\\\ \ \ \ INCR 01\\\ \ \textbf{NEXT} 02\\RTN}
+    \prog{LBL 'YR'\\0 STO 01\\10\\0\\\textbf{FOR𝑦ˣ} 02\\\ \ INCR 01\\\textbf{NEXT} 02\\RTN}
 
     Reach for \cmd{FOR𝑦ˣ} first. Reach for \cmd{FOR} when the step is anything other than one.
 
     \subsection{The counter is yours}
 
     The name after \cmd{FOR} says where to count, and it is written the way \cmd{STO} is written: \cmd{FOR 00} for a register, \cmd{FOR 'AAA'} for a
-    variable, \cmd{FOR .00} for a local register, and the indirect forms too. The body may read that counter freely, which is what makes the loop useful.
+    variable, \cmd{FOR .00} for a local register, and the indirect forms too. The body may read that counter freely.
 
     The same name goes on the \cmd{NEXT}, and that is what pairs the two. It follows that a loop inside another loop must count somewhere else, and the
     calculator checks it. The stack registers \reg{X}, \reg{Y}, \reg{Z}, \reg{T}, A to D and \reg{L} cannot be counters; I, J and K can.
@@ -166,11 +201,11 @@
     \subsection{The body always runs once}
 
     The comparison happens at the \cmd{NEXT}, not at the \cmd{FOR}. A loop therefore always runs its body at least once, even when the start is already
-    past the end. This is worth remembering, because it differs from the \cmd{DO} loop of Section \ref{doloop}, which may run no passes at all.
+    past the end, where the \cmd{DO} loop of Section \ref{doloop} may run no passes at all.
 
-    \prog{LBL 'F0'\\\ \ 0 STO 01\\\ \ 5 1 1\\\ \ \textbf{FOR} 02\\\ \ \ \ 99 STO 01\\\ \ \textbf{NEXT} 02\\RTN}
+    \prog{LBL 'F0'\\0 STO 01\\5 1 1\\\textbf{FOR} 02\\\ \ 99 STO 01\\\textbf{NEXT} 02\\RTN}
 
-    Register 01 reads 99: the body ran, once.
+    Register 01 reads 99, so the body ran once.
 
     \subsection{Where the counter finishes}
 
@@ -181,9 +216,9 @@
 
     A counter need not be a whole number. This one runs 0 to 1 in steps of $0.1$, eleven passes, because both ends count.
 
-    \prog{LBL 'FRAC'\\\ \ 0 STO 01\\\ \ 0 1 0.1\\\ \ \textbf{FOR} 'aas'\\\ \ \ \ INCR 01\\\ \ \textbf{NEXT} 'aas'\\RTN}
+    \prog{LBL 'FRAC'\\0 STO 01\\0 1 0.1\\\textbf{FOR} 'aas'\\\ \ INCR 01\\\textbf{NEXT} 'aas'\\RTN}
 
-    A step that does not land on the end simply stops short of it. From 0 to 1 by $0.3$ the counter takes 0, $0.3$, $0.6$ and $0.9$; the next value
+    A step that does not land on the end stops short of it. From 0 to 1 by $0.3$ the counter takes 0, $0.3$, $0.6$ and $0.9$; the next value
     would be $1.2$, past the end, so the loop ends with four passes behind it.
 
     \begin{warning}
@@ -195,7 +230,7 @@
 
     A loop inside a loop needs only a second counter. This prints the $12 \times 8$ times table, one product to a line.
 
-    \prog{LBL 'TBL'\\\ \ LocR 01\\\ \ 1 12 1\\\ \ \textbf{FOR} 'AAA'\\\ \ \ \ 1 8 1\\\ \ \ \ \textbf{FOR} .00\\\ \ \ \ \ \ RCL 'AAA' RCL .00 × ⎙x DROP𝑥\\\ \ \ \ \textbf{NEXT} .00\\\ \ \textbf{NEXT} 'AAA'\\RTN}
+    \prog{LBL 'TBL'\\LocR 01\\1 12 1\\\textbf{FOR} 'AAA'\\\ \ 1 8 1\\\ \ \textbf{FOR} .00\\\ \ \ \ RCL 'AAA' RCL .00 × ⎙x DROP𝑥\\\ \ \textbf{NEXT} .00\\\textbf{NEXT} 'AAA'\\RTN}
 
     Ninety-six lines print, eight for each row of the table. Note where the \cmd{LocR} stands: a routine declares its local registers before its first
     \cmd{FOR}, never after one. A loop quietly takes two local registers of its own while it runs, and declaring more in the middle would take them away
@@ -207,19 +242,24 @@
 
     Structures mix as freely as they nest. An \cmd{IF} inside a \cmd{FOR} body is the commonest thing you will write:
 
-    \prog{LBL 'EVEN'\\\ \ 0 STO 01\\\ \ 1 10 1\\\ \ \textbf{FOR} 00\\\ \ \ \ RCL 00\\\ \ \ \ EVEN?\\\ \ \ \ \textbf{IF₁}\\\ \ \ \ \ \ INCR 01\\\ \ \ \ \textbf{ENDIF₁}\\\ \ \ \ DROP𝑥\\\ \ \textbf{NEXT} 00\\RTN}
+    \prog{LBL 'EVEN'\\0 STO 01\\1 10 1\\\textbf{FOR} 00\\\ \ RCL 00\\\ \ EVEN?\\\ \ \textbf{IF₈}\\\ \ \ \ INCR 01\\\ \ \textbf{ENDIF₈}\\\ \ DROP𝑥\\\textbf{NEXT} 00\\RTN}
 
     Register 01 reads 5, the count of even numbers in 1 to 10.
 
     Older habits keep working inside a structure too. A local label and a \cmd{GTO} to it are still allowed, so long as the jump stays inside the body it
-    started in. What you must not do is jump into the middle of a structure from outside it, because the opening step is then never run and the closing
-    step has nothing to close.
+    started in.
+
+    Do not jump into the middle of a structure from outside it. The calculator will not always stop you, and what happens depends on which structure you
+    landed in. A \cmd{FOR} says so at once: the \cmd{FOR} step was never run, so the \cmd{NEXT} has no loop to close and the program stops with
+    \screen{NEXT without FOR}. An \cmd{IF}, a \cmd{DO} or a \cmd{REPEAT} says nothing at all, because their two halves find each other by the number they
+    carry rather than by having been run. Jump into a \cmd{REPEAT} body and the loop simply runs from where you landed, which is rarely what was meant
+    and never obvious to the next reader.
 
     \subsection{Leaving early}
 
     A \cmd{RTN} inside a structure closes everything open above it and returns. That is the tidy way out of a deep nest the moment an answer is found.
 
-    \prog{LBL 'ERTN'\\\ \ 0 STO 01\ \ 100 STO 02\\\ \ 1 1000 1\\\ \ \textbf{FOR} 00\\\ \ \ \ RCL 00 STO+ 01 DROP𝑥\\\ \ \ \ RCL 01\\\ \ \ \ 𝑥>? 02\\\ \ \ \ \textbf{IF₁}\\\ \ \ \ \ \ RTN\\\ \ \ \ \textbf{ENDIF₁}\\\ \ \ \ DROP𝑥\\\ \ \textbf{NEXT} 00\\RTN}
+    \prog{LBL 'ERTN'\\0 STO 01\ \ 100 STO 02\\1 1000 1\\\textbf{FOR} 00\\\ \ RCL 00 STO+ 01 DROP𝑥\\\ \ RCL 01\\\ \ 𝑥>? 02\\\ \ \textbf{IF₁₀}\\\ \ \ \ RTN\\\ \ \textbf{ENDIF₁₀}\\\ \ DROP𝑥\\\textbf{NEXT} 00\\RTN}
 
     The running sum first passes 100 at $n = 14$, where the total is 105, and the \cmd{RTN} ends the \cmd{IF} and the \cmd{FOR} together.
 
@@ -264,12 +304,10 @@
 \section{When something goes wrong}
 \label{wrong}
 
-    A handful of messages covers nearly everything, and each names a specific mistake.
-
     \screen{Structure invalid} means the structures do not pair up: a closer with nothing open, a closer of the wrong kind, an opener never closed, or a
     \cmd{DO} with no \cmd{WHILE}. The cursor is on the step at fault, and the listing in front of you says the rest.
 
-    \screen{IF/WHILE condition missing} means a step has come between a test and its \cmd{IF} or \cmd{WHILE}. Take the step out.
+    \screen{IF/WHILE condition missing} means a step has come between a test and its \cmd{IF}, \cmd{WHILE} or \cmd{UNTIL}. Take the step out.
 
     \screen{Structure not numbered (do VALID)} means the program has been edited and not checked since. Leave the editor with \cmd{AVALID} on, or key
     \cmd{VALID}.
@@ -282,15 +320,26 @@
     \screen{Step of zero} means the step could never move the counter, so the loop could never end.
 
     \screen{Nesting too deep} means a limit has been reached: 63 structures one inside another, 255 numbers in one series, or a nineteenth loop while
-    eighteen are already running.
+    eighteen are already running. Section \ref{dm42} gives the smaller DM42 figures.
 
-    \screen{Not available on this hardware} means the program is being run on a DM42, where the feature is not built. It still loads and lists there.
+    \screen{Not available on this hardware} means the program is being run on a DM42 build that leaves the feature out. It still loads and lists there.
+
+% ===================================================================================================
+\section{On a DM42}
+\label{dm42}
+
+    A DM42 build may include the feature, and then everything in this guide applies to it. The commands, the rules and the messages are the same. Only
+    the limits are smaller, because a DM42 has less room to hold a structure open.
+
+    You may nest ten levels of any kind, no more than four of them \cmd{FOR} loops, and number ten \cmd{IF} structures, ten \cmd{DO} structures and ten
+    \cmd{REPEAT} structures in one program. Pass any of those and the calculator says \screen{Nesting too deep}. On an R47 or a DM42n the same limits
+    are 63 levels, eighteen loops and 255 numbers of each kind, which is more than a program written by hand is likely to reach.
+
+    A DM42 build without the feature loads and lists a structured program but will not run one.
 
 % ===================================================================================================
 \section{Traps worth knowing}
 \label{traps}
-
-    None of these is common, and every one of them has caught somebody.
 
     \textbf{Do not edit a program that is paused inside a loop.} Stop the run first. Inserting a step above the \cmd{FOR} and resuming leaves the
     \cmd{NEXT} with nothing to close.
@@ -314,10 +363,10 @@
 \section{Where to go next}
 \label{next}
 
-    You now have the whole set. The companion note, the STRUCT Programming Specification, carries the exact rules: every limit, every message, the
-    counter types and the arithmetic, and the cases where a fractional count surprises you. It is written to be looked things up in.
+    The companion note, the STRUCT Programming Specification, carries the exact rules: every limit, every message, the
+    counter types and the arithmetic, and the cases where a fractional count surprises you. It is written for looking things up.
 
-    The programs in this guide are in the file beside it, one routine each, so they can be loaded and run rather than typed.
+    The programs in this guide are in the file beside it, one routine each in a single program, so they can be loaded and run rather than typed.
 
 % ===================================================================================================
 \clearpage

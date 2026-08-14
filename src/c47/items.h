@@ -3052,8 +3052,10 @@
 #define ITM_AUTOVALID               2932 // STRUCT programming
 #define ITM_FORYX                   2933 // STRUCT programming, the FOR that is given a start and an end and works out its own step
 #define ITM_FORYXx                  2934 // STRUCT programming, the form of FORyx that VALID has not passed
+#define ITM_REPEAT                  2935 // STRUCT programming, the loop that tests at the end
+#define ITM_UNTIL                   2936 // STRUCT programming, its test and closer
 
-#define LAST_ITEM                   2935
+#define LAST_ITEM                   2937
 
 #define SCREENDUMP                    9875 // Used to signal screen dump operated (not to be confused with SNAP)
 #define NOPARAM                       9876 // Item for function who don't need an item

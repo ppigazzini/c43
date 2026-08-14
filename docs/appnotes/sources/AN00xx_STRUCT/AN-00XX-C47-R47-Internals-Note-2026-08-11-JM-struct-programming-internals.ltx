@@ -60,9 +60,10 @@
 \section{The running loop table}
 \label{looptable}
 
-    One static table of eighteen rows, shared by everything running. A row records the program it belongs to and
-    the subroutine level it opened at, so loops of different programs and different levels are told apart, but
-    they all draw on the same eighteen rows.
+    One static table of \cmd{FOR\_MAX\_LOOPS} rows, eighteen here and four on a DM42 build, shared by everything
+    running. A row records the program it belongs to and the subroutine level it opened at, so loops of different
+    programs and different levels are told apart, but they all draw on the same rows. Section \ref{dm42int} gives
+    both sets of limits.
 
     \begin{ntable}{@{}>{\raggedright\arraybackslash}p{0.42\textwidth} >{\raggedright\arraybackslash}p{0.44\textwidth}@{}}{What clears a
                    row.}{tab:rowclear}
@@ -177,46 +178,77 @@
     The word size makes no difference to any of the 24, so one row covers all three.
 
 % ===================================================================================================
-\section{REPEAT and UNTIL (TBD)}
+\section{REPEAT and UNTIL}
 \label{repeatint}
 
-    Nothing here is built. It is the shape the structure takes if it is, written down while the rest is fresh.
-    Every line carries (TBD).
+    This section was written as a plan and the structure was built to it. The plan was one thing short, which is
+    the last paragraph.
 
     \cmd{REPEAT} is item 2935 and \cmd{UNTIL} is 2936, both \cmd{PTP\_SKIP\_BACK} like the other numbered
     structures, so each is two op code bytes and a third byte holding its partner number: 139 119 and 139 120.
-    (TBD)
 
     It is \cmd{DO} with the test moved to the far end. \cmd{fnRepeat} does nothing but let the run fall into the
     body, exactly as \cmd{fnDo} does. \cmd{fnUntil} reads the test answer the step before it left, and on false
     jumps back to the step after its own \cmd{REPEAT}, which is the jump \cmd{fnEnddo} already makes; on true it
     falls through, which is what \cmd{fnWhile} does on true. So the two functions are the existing four
-    rearranged, and no new jump machinery is needed. (TBD)
+    rearranged, and no new jump machinery is needed.
 
     Both enter the label list, since the backward jump is the same lookup a \cmd{GTO} to a local label makes.
     \cmd{structOpHasNumber} gains them, and the walk in \cmd{structWalkProgram} gains a third counter beside
-    \cmd{ifNext} and \cmd{doNext}, stepped at a routine boundary in the same way. (TBD)
+    \cmd{ifNext} and \cmd{doNext}, stepped at a routine boundary in the same way. \cmd{structStepIsIfOrWhile}
+    gains \cmd{UNTIL} as well, so \cmd{BST} steps back over a test and its \cmd{UNTIL} together, stepping forward
+    already treating the two as one action. Measured on one program holding an \cmd{IF}, a \cmd{REPEAT} and a
+    \cmd{DO}: the three series each start at 1, so it lists \cmd{IF₁}, \cmd{REPEAT₁} and \cmd{DO₁}.
 
     \cmd{structFusedOp} and \cmd{structNoLegacySkip} gain \cmd{UNTIL}, or a false test would skip it and the loop
-    would close on the pass it should have repeated. That is the same trap the other two tests have. (TBD)
+    would close on the pass it should have repeated. That is the same trap the other two tests have.
 
     For the listing, \cmd{structStepOpensIndent} gains \cmd{REPEAT} and \cmd{structStepClosesIndent} gains
     \cmd{UNTIL}, and nothing else changes: the name table needs a \cmd{REPEAT} row and an \cmd{UNTIL} row at
-    column 0, and \cmd{UNTIL} must sit above \cmd{U} prefixes it would otherwise claim. (TBD)
+    column 0, and \cmd{UNTIL} must sit above \cmd{U} prefixes it would otherwise claim.
 
-    The menu takes them in the two places \cmd{AVALID} and \cmd{VALID} hold now, the fifth and sixth of the f
-    shifted row, and those two move six on, to the fifth and sixth of the g shifted row. \cmd{menu\_STRUCTPGM}
-    grows from twelve entries to eighteen, which is one array and nothing else. (TBD)
+    The menu takes them in the two places \cmd{AVALID} and \cmd{VALID} held, the fifth and sixth of the f
+    shifted row, and those two moved to the fifth and sixth of the g shifted row. \cmd{menu\_STRUCTPGM} grew
+    from twelve entries to eighteen, which was one array and nothing else.
+
+    The plan missed one thing. The run loop in \cmd{lblGtoXeq.c} has a case listing the six numbered structure
+    commands, which hands each to \cmd{\_executeOp} with \cmd{PARAM\_SKIP\_BACK} and returns $-1$ so that the
+    step pointer the command placed is the one that stands. Without \cmd{REPEAT} and \cmd{UNTIL} in that case
+    they fell to the default, which reads the operand type off the item table and returns 1, and the run walked
+    on to the next step instead of jumping. It cost one measurement to find: the halving loop ran its body once
+    and stopped, where four passes were expected.
 
 % ===================================================================================================
 \section{The partner numbers}
 \label{numbersint}
 
     The partner number is one operand byte, which is what sets the range at 1 to 255 for each series. A third
-    series for \cmd{REPEAT} costs one more counter in the walk and nothing in the program. (TBD)
+    series for \cmd{REPEAT} costs one more counter in the walk and nothing in the program.
 
     Nesting depth is one \cmd{STRUCT\_MAX\_NESTING} of 63 governing a single stack. The walk pushes \cmd{FOR} on
-    the same stack as \cmd{IF} and \cmd{DO}, so the 63 is shared across all three kinds and is not 63 of each.
+    the same stack as \cmd{IF}, \cmd{DO} and \cmd{REPEAT}, so the 63 is shared across all four kinds and is not
+    63 of each.
+
+    \subsection{The DM42 set}
+    \label{dm42int}
+
+    Three defines carry the limits and \cmd{OLD\_HW} chooses between two sets of them. The whole difference
+    between a DM42 build and any other is those three numbers.
+
+    \begin{ntable}{@{}l l l@{}}{The two sets of limits.}{tab:dm42int}
+        \hd{Define} & \hd{\cmd{OLD\_HW}} & \hd{R47, DM42n, simulator} \\ \midrule
+        \cmd{STRUCT\_MAX\_NUMBER}  & 10 & 255 \\
+        \cmd{STRUCT\_MAX\_NESTING} & 10 & 63 \\
+        \cmd{FOR\_MAX\_LOOPS}      &  4 & 18 \\
+    \end{ntable}
+
+    \cmd{STRUCT\_MAX\_NUMBER} is the highest partner number a program may hold, and 255 is what one operand byte
+    reaches, so the DM42 figure is a chosen bound and not a format one. \cmd{STRUCT\_MAX\_NESTING} is the depth
+    \cmd{VALID} can hold open at once. \cmd{FOR\_MAX\_LOOPS} is the row count of the running loop table of
+    Section \ref{looptable}.
+
+    The static cost is 176 bytes against 1008, of which the loop table is 56 against 252. That is what a DM42 has
+    room for.
 
 % ===================================================================================================
 \section{The listing columns}

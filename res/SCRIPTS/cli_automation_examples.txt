@@ -259,6 +259,9 @@ Notes:
   menu <name>    opens the real softmenu headless, so menu-open side effects fire without keys (e.g. menu XFCNS above).
   error mid-run  a calculator error makes every later step do nothing: put the step under test last, or markers lie.
   tsvfn <file>   redirects TSV output; it APPENDS, delete the old .T47.TSV first.
+  one END only   a program file carries ONE program and therefore ONE END, at the very bottom. Routines are LBL blocks ending in RTN, one after another,
+                 with no END between them. A file with an END in the middle is several programs, and that is not allowed anywhere in this project: only
+                 the last program of such a file is checked as it loads, its structure numbers restart, and a listing of it reads as separate pieces.
 
 The same keystroke through each front end: GTK or non-GTK: See in brackets below:
   Each block gives the same input to ./t47, to ./c47 --headless and to ./c47, then repeats it by the other route. The tag says whether that run made a Gtk

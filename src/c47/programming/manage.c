@@ -518,6 +518,9 @@ void fnPem(uint16_t unusedButMandatoryParameter) {
     uint16_t stepsThatWouldBeDisplayed = 7;
     uint8_t *step, *nextStep;
     bool_t lblOrEnd;
+    #if !defined(OPTION_STRUCT_INDENT)
+      bool_t lblOrEndOrXeq, gto;
+    #endif // !OPTION_STRUCT_INDENT
     bool_t inTamMode = tam.mode && programList[currentProgramNumber - 1].step > 0;
     uint16_t numberOfSteps = getNumberOfSteps();
     uint16_t linesOfCurrentStep = 1;
@@ -565,19 +568,19 @@ void fnPem(uint16_t unusedButMandatoryParameter) {
 
     int lineOffset = 0, lineOffsetTam = 0;
     int pemIndent = 0;
-    #if defined(OPTION_PEM_STRUCT_INDENT)
-      // The XPORTP listing columns, held in spaces and worth ten pixels each, so an opener stands its body on 82 the way the exported listing stands it on four spaces. The
-      // window can open inside a structure, so the steps above it are counted before the first line is laid out. The count itself runs to any depth; only the display clamps.
-      int8_t structIndent = 0;
+    #if defined(OPTION_STRUCT_INDENT)
+      // The editor draws the columns the exported listing writes, one indent being PEM_STRUCT_INDENT spaces and a space ten pixels. The window can open inside a
+      // structure, so the levels above it are counted before the first line is laid out. The count runs to any depth; only the drawn column is clamped.
+      int8_t structLevel = 0;
       for(uint8_t *scanStep = programList[currentProgramNumber - 1].instructionPointer; scanStep != NULL && scanStep < firstDisplayedStep; scanStep = findNextStep(scanStep)) {
-        if(structStepClosesIndent(scanStep) && structIndent > 0) {
-          structIndent -= 2;
+        if(structStepClosesIndent(scanStep) && structLevel > 0) {
+          structLevel--;
         }
         if(structStepOpensIndent(scanStep)) {
-          structIndent += 2;
+          structLevel++;
         }
       }
-    #endif // OPTION_PEM_STRUCT_INDENT
+    #endif // OPTION_STRUCT_INDENT
 
     for(line=firstLine; line<7; line++) {
       nextStep = findNextStep(step);
@@ -597,16 +600,24 @@ void fnPem(uint16_t unusedButMandatoryParameter) {
         if( !(!runningOnSimOrUSB && !emptyKeyBuffer() && key_empty() == 1) ||(firstDisplayedStepNumber + line - lineOffset == currentStepNumber)) {
       #endif
 
-      lblOrEnd =      checkOpCodeOfStep(step, ITM_LBL) || isAtEndOfProgram(step) || isAtEndOfPrograms(step);
-      #if defined(OPTION_PEM_STRUCT_INDENT)
-        if(structStepClosesIndent(step) && structIndent > 0) {
-          structIndent -= 2;     // the body ends here, so the closer prints on the column its opener printed on
+      #if defined(OPTION_STRUCT_INDENT)
+        // The left margin holds the first label of the program, END and .END., and nothing else. Every other step hangs one indent in, later labels with them.
+        lblOrEnd =      (checkOpCodeOfStep(step, ITM_LBL) && firstDisplayedLocalStepNumber + line - lineOffset + lineOffsetTam == 1)
+                     || isAtEndOfProgram(step) || isAtEndOfPrograms(step);
+      #else // OPTION_STRUCT_INDENT
+        lblOrEndOrXeq = checkOpCodeOfStep(step, ITM_LBL) || isAtEndOfProgram(step) || isAtEndOfPrograms(step) || checkOpCodeOfStep(step, ITM_XEQ);
+        lblOrEnd =      checkOpCodeOfStep(step, ITM_LBL) || isAtEndOfProgram(step) || isAtEndOfPrograms(step);
+        gto = checkOpCodeOfStep(step, ITM_GTO);
+      #endif // OPTION_STRUCT_INDENT
+      #if defined(OPTION_STRUCT_INDENT)
+        if(structStepClosesIndent(step) && structLevel > 0) {
+          structLevel--;         // the body ends here, so the closer prints on the column its opener printed on
         }
-        // Two levels is all the 400 pixel screen has room for, so a third and deeper structure draws in the second level column rather than running the step off the
-        // right edge. ELSE and WHILE come back twenty pixels to their opener's column, which is the outdent the exported listing takes from its name table.
-        pemIndent = 10 * (structIndent > PEM_MAX_STRUCT_INDENT ? PEM_MAX_STRUCT_INDENT : structIndent)
-                  - (structStepOnOpenerColumn(step) ? 20 : 0);
-      #endif // OPTION_PEM_STRUCT_INDENT
+        // PEM_MAX_STRUCT_LEVELS is what the 400 pixel screen has room for, so anything deeper draws in that column rather than running the step off the right edge.
+        // ELSE and WHILE come back one indent to their opener's column, which is the outdent the exported listing takes from its name table.
+        pemIndent = 10 * PEM_STRUCT_INDENT * (structLevel > PEM_MAX_STRUCT_LEVELS ? PEM_MAX_STRUCT_LEVELS : structLevel)
+                  - (structStepOnOpenerColumn(step) ? 10 * PEM_STRUCT_INDENT : 0);
+      #endif // OPTION_STRUCT_INDENT
       if(programList[currentProgramNumber - 1].step > 0) {
         if((!pemCursorIsZerothStep && firstDisplayedStepNumber + line - lineOffset == currentStepNumber + 1) || (line == 1 && tam.mode && pemCursorIsZerothStep)) {
           tamOverPemYPos = Y_POSITION_OF_REGISTER_T_LINE + 21 * line;
@@ -687,7 +698,11 @@ void fnPem(uint16_t unusedButMandatoryParameter) {
         linesOfCurrentStep += numberOfExtraLines;
       }
 
-      showString(tmpString, &standardFont, pemLeftOffset(Y_POSITION_OF_REGISTER_T_LINE + 21 * line) + (lblOrEnd ? 42 : 62) + pemIndent, Y_POSITION_OF_REGISTER_T_LINE + 21 * line, vmNormal,  false, false);
+      #if defined(OPTION_STRUCT_INDENT)
+        showString(tmpString, &standardFont, pemLeftOffset(Y_POSITION_OF_REGISTER_T_LINE + 21 * line) + (lblOrEnd ? 42 : 42 + 10 * PEM_STRUCT_INDENT) + pemIndent, Y_POSITION_OF_REGISTER_T_LINE + 21 * line, vmNormal,  false, false);
+      #else // OPTION_STRUCT_INDENT
+        showString(tmpString, &standardFont, pemLeftOffset(Y_POSITION_OF_REGISTER_T_LINE + 21 * line) + (lblOrEndOrXeq ? 42 : gto ? 82 : 62), Y_POSITION_OF_REGISTER_T_LINE + 21 * line, vmNormal,  false, false);
+      #endif // OPTION_STRUCT_INDENT
       offset = 300;
       while(numberOfExtraLines && line <= 5) {
         line++;
@@ -696,11 +711,11 @@ void fnPem(uint16_t unusedButMandatoryParameter) {
         offset += 300;
         lineOffset++;
       }
-      #if defined(OPTION_PEM_STRUCT_INDENT)
+      #if defined(OPTION_STRUCT_INDENT)
         if(structStepOpensIndent(step)) {
-          structIndent += 2;     // the body steps below stand two columns in
+          structLevel++;         // the body steps below stand one level further in
         }
-      #endif // OPTION_PEM_STRUCT_INDENT
+      #endif // OPTION_STRUCT_INDENT
       if(isAtEndOfProgram(step)) {
         programListEnd = true;
         if(*nextStep == 255 && *(nextStep + 1) == 255) {

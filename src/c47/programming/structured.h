@@ -128,7 +128,28 @@
 #if !defined(STRUCTURED_H)
   #define STRUCTURED_H
 
+#undef    OPTION_STRUCT_INDENT               // PEM and XPORTP indent a structure's body; off gives the columns of the build before STRUCT
+#if defined(OPTION_STRUCTURED_PGM)
+#if defined(OLD_HW)                          // the DM42 set: 176 bytes of static RAM, which is what its RAM has room for
+  #define STRUCT_MAX_NUMBER               10 // the highest partner number a program may hold
+  #define STRUCT_MAX_NESTING              10 // the deepest nesting VALID can hold open at once
+  #define FOR_MAX_LOOPS                    4 // FOR structures that may run at one time, counted over every subroutine level together; 56 bytes
+#else // OLD_HW                              // the R47, the DM42n and the simulator: 1008 bytes of static RAM
+  #define STRUCT_MAX_NUMBER              255 // the highest partner number, which is what one operand byte holds
+  #define STRUCT_MAX_NESTING              63 // the deepest nesting VALID can hold open at once
+  #define FOR_MAX_LOOPS                   18 // FOR structures that may run at one time, counted over every subroutine level together; 252 bytes
+#endif // OLD_HW
+  #define FOR_LOCALS                       2 // the end value and the increment, the two values a running FOR holds for itself
+  #define FOR_MAX_LOCALS                  99 // what allocateLocalRegisters() permits a subroutine level, so 49 FOR structures fit one level, above the 18 the table holds
+  // Display
+  #define OPTION_STRUCT_INDENT               // PEM and XPORTP indent a structure's body; off gives the columns of the build before STRUCT
+  #define PEM_STRUCT_INDENT                2 // spaces a structure indents its body by in the editor
+  #define PEM_MAX_STRUCT_LEVELS            4 // levels the editor indents; deeper structures all share that column, the 400 pixel screen being the limit
+  #define XPORTP_STRUCT_INDENT             2 // spaces a structure indents its body by in an exported listing
+  #define XPORTP_MAX_STRUCT_LEVELS        99 // levels an exported listing indents; a file has no width limit, so this is effectively no limit
+
   extern forLoop_t forLoopTable[FOR_MAX_LOOPS];
+#endif // OPTION_STRUCTURED_PGM
 
   void     fnIf                      (uint16_t structureNumber);
   void     fnElse                    (uint16_t structureNumber);
@@ -136,6 +157,8 @@
   void     fnDo                      (uint16_t structureNumber);
   void     fnWhile                   (uint16_t structureNumber);
   void     fnEnddo                   (uint16_t structureNumber);
+  void     fnRepeat                  (uint16_t structureNumber);
+  void     fnUntil                   (uint16_t structureNumber);
   void     fnFor                     (uint16_t regist);
   void     fnForYx                   (uint16_t regist);
   void     fnNext                    (uint16_t regist);

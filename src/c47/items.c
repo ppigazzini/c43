@@ -1001,9 +1001,11 @@ bool_t isFunctionOldParam16(uint16_t func) {
   void fnIf                        (uint16_t unusedButMandatoryParameter) {}
   void fnElse                      (uint16_t unusedButMandatoryParameter) {}
   void fnEndif                     (uint16_t unusedButMandatoryParameter) {}
-  void fnDo                     (uint16_t unusedButMandatoryParameter) {}
-  void fnWhile                        (uint16_t unusedButMandatoryParameter) {}
-  void fnEnddo                  (uint16_t unusedButMandatoryParameter) {}
+  void fnDo                        (uint16_t unusedButMandatoryParameter) {}
+  void fnWhile                     (uint16_t unusedButMandatoryParameter) {}
+  void fnEnddo                     (uint16_t unusedButMandatoryParameter) {}
+  void fnRepeat                    (uint16_t unusedButMandatoryParameter) {}
+  void fnUntil                     (uint16_t unusedButMandatoryParameter) {}
   void fnFor                       (uint16_t unusedButMandatoryParameter) {}
   void fnForYx                     (uint16_t unusedButMandatoryParameter) {}
   void fnNext                      (uint16_t unusedButMandatoryParameter) {}
@@ -4842,7 +4844,9 @@ TO_QSPI const item_t indexOfItems[] = {
 /* 2932 */  { SetSetting,                      FLAG_AUTOVALID,           "AVALID",                                         "AVALID",                                        (0 << TAM_MAX_BITS) |     0, CAT_FNCT | SLS_UNCHANGED | US_UNCHANGED | EIM_DISABLED | PTP_DISABLED     | HG_ENABLED         },
 /* 2933 */  { fnForYx,                         TM_STORCL,                "FOR" STD_YX,                                     "FOR" STD_YX,                                    (0 << TAM_MAX_BITS) |    99, CAT_FNCT | SLS_ENABLED   | US_ENABLED   | EIM_DISABLED | PTP_REGISTER     | HG_ENABLED         },
 /* 2934 */  { fnForNotChecked,                 TM_STORCL,                "FOR" STD_YX STD_SUB_X,                           "FOR" STD_YX STD_SUB_X,                          (0 << TAM_MAX_BITS) |    99, CAT_NONE | SLS_ENABLED   | US_ENABLED   | EIM_DISABLED | PTP_REGISTER     | HG_ENABLED         },
+/* 2935 */  { fnRepeat,                        NOPARAM,                  "REPEAT",                                         "REPEAT",                                        (0 << TAM_MAX_BITS) |     0, CAT_FNCT | SLS_UNCHANGED | US_UNCHANGED | EIM_DISABLED | PTP_SKIP_BACK    | HG_ENABLED         },
+/* 2936 */  { fnUntil,                         NOPARAM,                  "UNTIL",                                          "UNTIL",                                         (0 << TAM_MAX_BITS) |     0, CAT_FNCT | SLS_UNCHANGED | US_UNCHANGED | EIM_DISABLED | PTP_SKIP_BACK    | HG_ENABLED         },
 
-/* 2935 */  { itemToBeCoded,                NOPARAM,                     "",                                               "Last item",                                    (0 << TAM_MAX_BITS) |     0, CAT_NONE | SLS_ENABLED   | US_UNCHANGED | EIM_DISABLED | PTP_DISABLED     | HG_ENABLED         },
+/* 2937 */  { itemToBeCoded,                NOPARAM,                     "",                                               "Last item",                                    (0 << TAM_MAX_BITS) |     0, CAT_NONE | SLS_ENABLED   | US_UNCHANGED | EIM_DISABLED | PTP_DISABLED     | HG_ENABLED         },
 
 };

@@ -19,6 +19,11 @@ LBL ‘ALLPGM’
   XEQ ‘SUM1’
   XEQ ‘YS’
   XEQ ‘YR’
+  12
+  XEQ ‘RHLF’
+  DROP𝑥
+  XEQ ‘R0’
+  XEQ ‘RR’
   XEQ ‘FRAC’
   XEQ ‘FRC3’
   XEQ ‘RND1’
@@ -34,7 +39,6 @@ LBL ‘ALLPGM’
   XEQ ‘LLOC’
   XEQ ‘ERTN’
   RTN
-  END
 
   # STRUCT note examples: IF, WHILE and FOR
   LBL ‘CLMP’
@@ -44,7 +48,6 @@ LBL ‘ALLPGM’
     CL𝑥
     ENDIF 01
     RTN
-  END
 
   LBL ‘SGN1’
     # IF with ELSE. R01 gets -1 when X is negative, else 1.
@@ -57,7 +60,6 @@ LBL ‘ALLPGM’
     STO R01
     ENDIF 01
     RTN
-  END
 
   LBL ‘SPLIT’
     # Nested IF. X against 0 and 100: R01 gets 1 below, 3 above, 2 between. R02 holds the hundred.
@@ -79,7 +81,6 @@ LBL ‘ALLPGM’
     ENDIF 02
     ENDIF 01
     RTN
-  END
 
   LBL ‘HALF’
     # An ordinary WHILE. Halve X until it no longer exceeds 1. X = 12 gives R01 = 4 and X = 0.75.
@@ -97,7 +98,6 @@ LBL ‘ALLPGM’
     INCR R01
     ENDDO 01
     RTN
-  END
 
   LBL ‘W0’
     # A test false on entry. The body never runs, so R01 stays 0.
@@ -113,7 +113,6 @@ LBL ‘ALLPGM’
     STO R01
     ENDDO 01
     RTN
-  END
 
   LBL ‘WW’
     # Nested WHILE. Three outer passes, two inner passes each, so R03 finishes at 6.
@@ -142,7 +141,6 @@ LBL ‘ALLPGM’
     DECR R00
     ENDDO 01
     RTN
-  END
 
   LBL ‘SUM1’
     # The sum of 1 to 100. R01 reads 5050 and the counter ends at 100.
@@ -157,7 +155,6 @@ LBL ‘ALLPGM’
     DROP𝑥
     NEXT R00
     RTN
-  END
 
   LBL ‘YS’
     # The same sum with FORyx, two numbers instead of three. R01 reads 5050 and the counter ends at 100.
@@ -171,7 +168,6 @@ LBL ‘ALLPGM’
     DROP𝑥
     NEXT R00
     RTN
-  END
 
   LBL ‘YR’
     # FORyx counting down, the end value below the start. Ten down to zero, eleven passes, R01 reads 11.
@@ -183,7 +179,63 @@ LBL ‘ALLPGM’
     INCR R01
     NEXT R02
     RTN
-  END
+
+  LBL ‘RHLF’
+    # The halving loop written with REPEAT. X = 12 gives R01 = 4 and X = 0.75, the same as HALF.
+    0
+    STO R01
+    1
+    STO R00
+    DROP𝑥
+    DROP𝑥
+    REPEAT 01
+    2
+    ÷
+    INCR R01
+    𝑥≤? R00
+    UNTIL 01
+    RTN
+
+  LBL ‘R0’
+    # The body runs once even where the test is true on entry, which is where DO differs. R01 reads 99.
+    0
+    STO R01
+    1
+    STO R00
+    0
+    REPEAT 01
+    99
+    STO R01
+    DROP𝑥
+    𝑥≤? R00
+    UNTIL 01
+    RTN
+
+  LBL ‘RR’
+    # Nested REPEAT. Three outer passes, two inner passes each, so R03 finishes at 6.
+    3
+    STO R00
+    0
+    STO R02
+    0
+    STO R03
+    DROP𝑥
+    REPEAT 01
+    2
+    STO R01
+    DROP𝑥
+    REPEAT 02
+    INCR R03
+    DECR R01
+    RCL R01
+    𝑥≤? R02
+    UNTIL 02
+    DROP𝑥
+    DECR R00
+    RCL R00
+    𝑥≤? R02
+    UNTIL 01
+    RTN
 
   LBL ‘FRAC’
     # Zero to one in steps of 0.1, counting in the variable aas. Eleven passes, aas ends at 1.
@@ -196,7 +248,6 @@ LBL ‘ALLPGM’
     INCR R01
     NEXT ‘aas’
     RTN
-  END
 
   LBL ‘FRC3’
     # A step that misses the end value. Four passes, R01 reads 4 and the counter ends at 0.9.
@@ -209,7 +260,6 @@ LBL ‘ALLPGM’
     INCR R01
     NEXT R00
     RTN
-  END
 
   LBL ‘RND1’
     # Nine steps of 2/9 to 9 x 2/9. Ten passes, the count expected.
@@ -228,7 +278,6 @@ LBL ‘ALLPGM’
     INCR R01
     NEXT R00
     RTN
-  END
 
   LBL ‘RND2’
     # The same with 5/9. Nine passes, one fewer, the counter ending short of the end value.
@@ -247,7 +296,6 @@ LBL ‘ALLPGM’
     INCR R01
     NEXT R00
     RTN
-  END
 
   LBL ‘RND3’
     # Zero to two in steps of 2/3. Four passes, one more, and ab lands exactly on 2.
@@ -262,7 +310,6 @@ LBL ‘ALLPGM’
     INCR R01
     NEXT ‘ab’
     RTN
-  END
 
   LBL ‘REV’
     # A negative step counts down. Ten down to zero, eleven passes.
@@ -275,7 +322,6 @@ LBL ‘ALLPGM’
     INCR R01
     NEXT R02
     RTN
-  END
 
   LBL ‘RVFR’
     # Down in fractions, counting in the variable named A. Five passes.
@@ -288,7 +334,6 @@ LBL ‘ALLPGM’
     INCR R01
     NEXT ‘A’
     RTN
-  END
 
   LBL ‘F0’
     # The start is already past the end. The body still runs once, so R01 reads 99 and R02 keeps the start 5.
@@ -302,7 +347,6 @@ LBL ‘ALLPGM’
     STO R01
     NEXT R02
     RTN
-  END
 
   LBL ‘TBL’
     # Nested FOR. The 12 x 8 times table, one product a line, ninety six lines.
@@ -323,7 +367,6 @@ LBL ‘ALLPGM’
     NEXT R.00
     NEXT ‘AAA’
     RTN
-  END
 
   LBL ‘CTRS’
     # One structure three ways. R05 holds 10 so the second counts in R10, and var holds 20 so the third counts in R20.
@@ -352,7 +395,6 @@ LBL ‘ALLPGM’
     FOR →‘var’
     NEXT →‘var’
     RTN
-  END
 
   LBL ‘EVEN’
     # IF inside FOR. The even numbers in 1 to 10, so R01 reads 5.
@@ -370,7 +412,6 @@ LBL ‘ALLPGM’
     DROP𝑥
     NEXT R00
     RTN
-  END
 
   LBL ‘MIXED’
     # WHILE inside FOR. Halve each n from 2 to 5 until it no longer exceeds 1. R01 reads 8.
@@ -393,7 +434,6 @@ LBL ‘ALLPGM’
     DROP𝑥
     NEXT R03
     RTN
-  END
 
   LBL ‘LLOC’
     # A local label inside the body. The odd numbers in 1 to 5, so R01 reads 3.
@@ -412,7 +452,6 @@ LBL ‘ALLPGM’
       DROP𝑥
       NEXT R00
       RTN
-  END
 
   LBL ‘ERTN’
     # Leaving the loop early with RTN. R01 reads 105 and the counter ends at 14.

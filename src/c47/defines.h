@@ -70,9 +70,7 @@
 #define OPTION_EDIT_PEM                //                   // Number/parameter editing in PEM
 #define OPTION_DEVPROFILES             //                   // Dev profile shortcuts (JM, RJ, HP35)
 #define OPTION_IR_PRINTING             //                   // Enable printing everywhere
-#define OPTION_STRUCTURED_PGM          //                   // The STRUCT programming commands (IF/ELSE/ENDIF, DO/WHILE/ENDDO, FOR/NEXT)
-#define OPTION_PEM_STRUCT_INDENT       //                   // PEM lays the steps out in the XPORTP listing columns: an IF stands its branch two columns in
-#define PEM_MAX_STRUCT_INDENT        4 //                   // deepest PEM indent in spaces, so two IF levels draw and a third and deeper share the second column
+#define OPTION_STRUCTURED_PGM          //                   // STRUCT: IF/ELSE/ENDIF, DO/WHILE/ENDDO, FOR/NEXT, REPEAT/UNTIL; 63 nesting levels, 18 FOR loops, 255 numbers
 
 #undef  OPTION_VECTOR_EDIT  //NOT AN OPTION. TEST, TO REMOVE, TO PHASE OUT. Enable vector editing in matrix editor: to be removed altogether?
 
@@ -284,6 +282,7 @@
             #undef  OPTION_VECTOR        // ✓ 13672 bytes // Vector 12952 saving if ELEC is not in; 9568 saving if ELEC is in
             #undef  OPTION_SLVP_POLY     // ✓  2024 bytes // SLVP general polynomial roots (companion matrix through the EIGEN QR solver)
             #undef  OPTION_INFSUMS       // ?   400 bytes // Infinity sum with the early stop; the plain programmable sum and product stay
+            #undef  OPTION_STRUCTURED_PGM// ✓  5873 bytes // The DM42 can include STRUCT at 10 nesting levels, 4 FOR loops, and 10 IF, 10 DO and 10 REPEAT numbers
     #define OPTION_TVM_AMORT             // ✓  1648 bytes // Use additional AMORT in tvm
     #define OPTION_DATAFILE              // ✓  2112 bytes // Without register/variable .d47 export & import
 
@@ -609,12 +608,6 @@
 #else // !OLD_HW
   #define PLOT_NESTING_ALLOWED           1
 #endif // OLD_HW
-// The STRUCT programming commands are for the R47 and the DM42n. The DM42 keeps the items, so programs stay portable, but cannot run them. This gates
-// on OLD_HW, not on the flash-package blocks above, so the exclusion holds whichever DM42 package is built.
-#if defined(OLD_HW)
-  #undef OPTION_STRUCTURED_PGM
-#endif // OLD_HW
-#define FOR_MAX_LOOPS                   18 // FOR structures that may run at one time, counted over every subroutine level together; 252 bytes on the DM42
 #define STACK_WATERMARK                    // stack high-water mark into the named variables STCKGO, STCKSPN, STCKHI, STCKST, STCKHWM and STCKSPU; see memory.c
 #undef  STACK_WATERMARK
 #define ENABLE_COMPLEXSOLVER_FILE_OUTPUT 0 // 1 for PRINTXY to be done for the complex solver for every iteration; 2 to print the RPN function; Corrupts Reg_K
