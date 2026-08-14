@@ -1882,6 +1882,54 @@ calcRegister_t findNamedLabel(const char *labelName, uint8_t labelType) {
 
 
 
+// The label list index of the program a command names, for every command that keeps a program rather than jumping to it: PGMSLV, PGMINT, PGMPLT, PGMDRV, VARMNU,
+// the sums and products, and the interactive arm of SOLVE, the integral, PLT f and the derivatives. A local label 00 to 99 or A to l is searched in the running
+// program the way GTO and XEQ search it, a named label arrives already resolved, and a lettered register names a global label. INVALID_VARIABLE comes back with
+// the reason already reported, so every caller stores only on a good answer and none of them repeats the three cases. caller is the "In function x:" text.
+calcRegister_t findProgramLabel(uint16_t label, const char *caller) {
+  if(label <= LAST_LOCAL_LABEL) { // Local label from 00 to 99 or from A to l
+    for(uint16_t lbl=0; lbl<numberOfLabels; lbl++) {
+      if(labelList[lbl].program > currentProgramNumber) { // After the current program
+        break;
+      }
+      if(labelList[lbl].program == currentProgramNumber && labelList[lbl].step < 0 && *(labelList[lbl].labelPointer) == label && *(labelList[lbl].labelPointer - 1) == ITM_LBL) {
+        return lbl + FIRST_LABEL;
+      }
+    }
+    displayCalcErrorMessage(ERROR_LABEL_NOT_FOUND, ERR_REGISTER_LINE, REGISTER_X);
+    #if (EXTRA_INFO_ON_CALC_ERROR == 1)
+      sprintf(errorMessage, "there is no local label %02u in current program", label);
+      moreInfoOnError(caller, errorMessage, NULL, NULL);
+    #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
+    return INVALID_VARIABLE;
+  }
+  if(FIRST_LABEL <= label && label <= LAST_LABEL) {
+    return label;
+  }
+  if(REGISTER_X <= label && label <= REGISTER_T) { // Interactive mode
+    char buf[2];
+    buf[0] = letteredRegisterName((calcRegister_t)label);
+    buf[1] = 0;
+    label = findNamedLabel(buf, GLOBAL_LABELS);
+    if(label == INVALID_VARIABLE) {
+      displayCalcErrorMessage(ERROR_LABEL_NOT_FOUND, ERR_REGISTER_LINE, REGISTER_X);
+      #if (EXTRA_INFO_ON_CALC_ERROR == 1)
+        sprintf(errorMessage, "string '%s' is not a named label", buf);
+        moreInfoOnError(caller, errorMessage, NULL, NULL);
+      #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
+    }
+    return label;
+  }
+  displayCalcErrorMessage(ERROR_OUT_OF_RANGE, ERR_REGISTER_LINE, REGISTER_X);
+  #if (EXTRA_INFO_ON_CALC_ERROR == 1)
+    sprintf(errorMessage, "unexpected parameter %u", label);
+    moreInfoOnError(caller, errorMessage, NULL, NULL);
+  #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
+  return INVALID_VARIABLE;
+}
+
+
+
 calcRegister_t findNamedLabelWithDuplicate(const char *labelName, int16_t dupNum, uint8_t labelType) {
   if((labelType == ALL_LABELS) || (labelType == LOCAL_LABELS)) {       // Start searching for local named labels
     bool_t labelFound = false;
