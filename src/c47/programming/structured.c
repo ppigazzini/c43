@@ -440,11 +440,6 @@ void fnUntil(uint16_t structureNumber) {
   displayCalcErrorMessage(ERROR_STRUCTURE_INVALID, ERR_REGISTER_LINE, REGISTER_X); // Redundant message, cannot happen with validated program
 }
 
-// True for the registers a counter may not be: the four stack registers, A to D, and LastX. Everything else STO can address is allowed.
-static bool_t forCounterIsRefused(uint16_t regist) {
-  return regist >= REGISTER_X && regist <= REGISTER_L;
-}
-
 // The running FOR structures. A row is filled as a loop opens and its step set back to 0 as it closes. The row is what a NEXT trusts: it reads the two local registers only
 // because a row says a loop of its counter runs at its level, and a program cannot write a row. The table is saved with the calculator, so a loop survives a power cycle.
 forLoop_t forLoopTable[FOR_MAX_LOOPS];
@@ -630,10 +625,11 @@ static bool_t forStepCannotMove(uint16_t value, uint16_t stepReg) {
 
   saveRegisterSnapshot(REGISTER_X, &snapX);
   saveRegisterSnapshot(REGISTER_Y, &snapY);
+  copySourceRegisterToDestRegister(value, TEMP_REGISTER_1);
   copySourceRegisterToDestRegister(stepReg, REGISTER_X);
-  copySourceRegisterToDestRegister(value, REGISTER_Y);
+  copySourceRegisterToDestRegister(TEMP_REGISTER_1, REGISTER_Y);
   addition[getRegisterDataType(REGISTER_X)][getRegisterDataType(REGISTER_Y)]();
-  same = (lastErrorCode == ERROR_NONE) && forValuesEqual(REGISTER_X, value);
+  same = (lastErrorCode == ERROR_NONE) && forValuesEqual(REGISTER_X, TEMP_REGISTER_1);
   restoreRegisterSnapshot(REGISTER_X, &snapX);
   restoreRegisterSnapshot(REGISTER_Y, &snapY);
   return same;
@@ -696,8 +692,9 @@ static bool_t forStepAndTest(uint16_t counter, uint16_t endReg, uint16_t stepReg
 
   saveRegisterSnapshot(REGISTER_X, &snapX);
   saveRegisterSnapshot(REGISTER_Y, &snapY);
+  copySourceRegisterToDestRegister(counter, TEMP_REGISTER_1);
   copySourceRegisterToDestRegister(stepReg, REGISTER_X);
-  copySourceRegisterToDestRegister(counter, REGISTER_Y);
+  copySourceRegisterToDestRegister(TEMP_REGISTER_1, REGISTER_Y);
   if(getRegisterDataType(REGISTER_Y) == dtShortInteger) {
     *(REGISTER_SHORT_INTEGER_DATA(REGISTER_Y)) &= shortIntegerMask;
   }
@@ -707,15 +704,19 @@ static bool_t forStepAndTest(uint16_t counter, uint16_t endReg, uint16_t stepReg
   else {
     addition[getRegisterDataType(REGISTER_X)][getRegisterDataType(REGISTER_Y)]();
   }
-  if(lastErrorCode == ERROR_NONE && forValuesEqual(REGISTER_X, counter)) { // the counter has grown until the step rounds away, so the end is now
-    displayCalcErrorMessage(ERROR_STEP_OF_ZERO, ERR_REGISTER_LINE, REGISTER_X); // unreachable whatever the FOR was given
+  if(lastErrorCode == ERROR_NONE && forValuesEqual(REGISTER_X, TEMP_REGISTER_1)) { // the counter has grown until the step rounds away, so the end is now
+    displayCalcErrorMessage(ERROR_STEP_OF_ZERO, ERR_REGISTER_LINE, REGISTER_X);    // unreachable whatever the FOR was given
   }
-  past = (lastErrorCode != ERROR_NONE) || forStepWentBackwards(REGISTER_X, counter, stepReg, descends) || forCounterPastEnd(REGISTER_X, endReg, stepReg, descends);
+  past = (lastErrorCode != ERROR_NONE) || forStepWentBackwards(REGISTER_X, TEMP_REGISTER_1, stepReg, descends)
+      || forCounterPastEnd(REGISTER_X, endReg, stepReg, descends);
   if(!past) {
-    fnStore(counter);
+    copySourceRegisterToDestRegister(REGISTER_X, TEMP_REGISTER_1);
   }
   restoreRegisterSnapshot(REGISTER_X, &snapX);
   restoreRegisterSnapshot(REGISTER_Y, &snapY);
+  if(!past) {
+    copySourceRegisterToDestRegister(TEMP_REGISTER_1, counter);
+  }
   return past;
 }
 
@@ -726,7 +727,7 @@ void fnFor(uint16_t regist) {
   if(programRunStop != PGM_RUNNING) {
     return;
   }
-  if(forCounterIsRefused(regist) || !isRegInRange(regist)) { // the quiet range test, so the counter's own message is the one that shows
+  if(!isRegInRange(regist)) { // the quiet range test, so the counter's own message is the one that shows
     displayCalcErrorMessage(ERROR_INVALID_COUNTER_REGISTER, ERR_REGISTER_LINE, REGISTER_X);
     return;
   }
@@ -777,8 +778,9 @@ void fnFor(uint16_t regist) {
   copySourceRegisterToDestRegister(REGISTER_X, FIRST_LOCAL_REGISTER + base + 1);
   fnDrop(NOPARAM);
   fnDrop(NOPARAM);
-  fnStore(regist); // the start stands in X now, so the counter is filled the way any STO fills its target
-  fnDrop(NOPARAM);
+  copySourceRegisterToDestRegister(REGISTER_X, TEMP_REGISTER_1); // the start goes aside for the last drop and fills the counter after it: a counter in a stack register
+  fnDrop(NOPARAM);                                               // would otherwise be written and then moved over by that drop
+  copySourceRegisterToDestRegister(TEMP_REGISTER_1, regist);
 }
 
 // FORyx opens the same structure as FOR from the start in Y and the end in X. The step is a 1 in the start's type, so the counter holds one type throughout. An end
@@ -850,7 +852,7 @@ void fnNext(uint16_t regist) {
   if(programRunStop != PGM_RUNNING) {
     return;
   }
-  if(forCounterIsRefused(regist) || !isRegInRange(regist)) {
+  if(!isRegInRange(regist)) {
     displayCalcErrorMessage(ERROR_INVALID_COUNTER_REGISTER, ERR_REGISTER_LINE, REGISTER_X);
     return;
   }
