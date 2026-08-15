@@ -1206,7 +1206,8 @@ smallFont:
     allElementsInColAreIntegers[j] = allowIntegerDisplay;
     if(allElementsInColAreIntegers[j]) {
       for(int i = 0; i < maxRows; i++) {
-        if(!real34IsAnInteger(&matrix->matrixElements[i*cols+j]) ){
+        if(!real34IsAnInteger(&matrix->matrixElements[i*cols+j]) || (real34Digits(&matrix->matrixElements[i*cols+j]) > 1 && real34GetExponent(&matrix->matrixElements[i*cols+j]) + real34Digits(&matrix->matrixElements[i*cols+j]) - 1 >= 15) ){
+          // integer column is in FIX 0, and >1E15 would clamp the digits out after the decimal in E-form. Take the col out of integer mode when too big for display.
           allElementsInColAreIntegers[j]=false;
           break;
         }
@@ -1450,7 +1451,7 @@ int16_t getRealMatrixColumnWidths(const real34Matrix_t *matrix, int16_t prefixWi
 
         uint8_t toBeAngle = amNone;
         displayVectorAngle(matrix, j, rows, cols, &toBeAngle);
-        uint16_t calcDigits = displayFormat == DF_ALL ? k : 15;
+        uint16_t calcDigits = (displayFormat == DF_ALL && !allElementsInColAreIntegers[j]) ? k : 15;   // an all-integer column is at 15-d hence measured at 15 digits
         extractVectorElement34(matrix, j, (i+sRow)*cols+j+sCol, rows, cols, &r34Val, &toBeAngle, calcDigits, &aa, &bb, &cc);
 
         bool_t r34sign = real34IsNegative(&r34Val);
