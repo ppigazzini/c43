@@ -3000,9 +3000,9 @@
 #define ITM_2879                    2879 // General items / any items spare (alpha 00.109.04.00a1: CONV spare)
 #define ITM_2880                    2880 // General items / any items spare (alpha 00.109.04.00a1: CONV spare)
 #define ITM_2881                    2881 // General items / any items spare (alpha 00.109.04.00a1: CONV spare)
-#define ITM_2882                    2882 // General items / any items spare (alpha 00.109.04.00a1: PGMDRV)
-#define ITM_2883                    2883 // General items / any items spare (alpha 00.109.04.00a1: F1DRV)
-#define ITM_2884                    2884 // General items / any items spare (alpha 00.109.04.00a1: F2DRV)
+#define ITM_PGMDRV                  2882
+#define ITM_F1DRV                   2883
+#define ITM_F2DRV                   2884
 #define ITM_2885                    2885 // General items / any items spare (alpha 00.109.04.00a1: LAST_ITEM)
 #define ITM_2886                    2886 // General items / any items spare
 #define ITM_2887                    2887 // General items / any items spare
