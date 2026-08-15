@@ -10,6 +10,8 @@
 #include "c47.h"
 
 #define addFlag true
+#define STRIP_INTEGER_MATRIX_RADIX true
+
 
   any34Matrix_t         openMatrixMIMPointer;
   uint16_t              scrollRow;
@@ -1355,6 +1357,11 @@ real_t aa, bb, cc;
         }
         extractVectorElement34(matrix, j, (i+sRow)*cols+j+sCol, rows, cols, &element, &toBeAngle, digits, &aa, &bb, &cc);
         real34ToDisplayString(&element, toBeAngle, tmpString, font, colWidth[j], digits, LIMITEXP, FRONTSPACE, cols*rows > 3 ? LIMITIRFRAC : LIGHTIRFRAC);
+        #if STRIP_INTEGER_MATRIX_RADIX
+          if(allElementsInColAreIntegers[j]) {
+            stripTrailingRadix(tmpString);
+          }
+        #endif //STRIP_INTEGER_MATRIX_RADIX
 
         if(toDisplay) {
           if(forEditor && matSelRow == (i + sRow) && matSelCol == (j + sCol)) {
@@ -1469,6 +1476,11 @@ int16_t getRealMatrixColumnWidths(const real34Matrix_t *matrix, int16_t prefixWi
 
 
         real34ToDisplayString(&r34Val, toBeAngle, tmpString, font, maxWidth, calcDigits, LIMITEXP, FRONTSPACE, cols*rows > 3 ? LIMITIRFRAC : LIGHTIRFRAC);
+        #if STRIP_INTEGER_MATRIX_RADIX
+          if(allElementsInColAreIntegers[j]) {
+            stripTrailingRadix(tmpString);
+          }
+        #endif //STRIP_INTEGER_MATRIX_RADIX
         if(displayFormat == DF_ALL && !noFix && strstr(tmpString, STD_SUB_10)) { // something like SCI
           noFix = true;
           totalWidth = 0;
