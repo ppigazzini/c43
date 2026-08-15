@@ -394,6 +394,10 @@ void defineCurrentProgramFromGlobalStepNumber(int16_t globalStepNumber) {
     }
   }
 
+  if(currentProgramNumber == 0) {   // 1 based; a step number under the first program's start leaves the while at 0
+    currentProgramNumber = 1;
+  }
+
   if(currentProgramNumber == numberOfPrograms) {
     endOfCurrentProgram = programList[currentProgramNumber - 1].instructionPointer + _getProgramSize();
   }
