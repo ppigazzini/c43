@@ -2986,6 +2986,8 @@
 #define ITM_MIKtoK100K              2868
 #define ITM_K100KtoMIK              2869
 
+// A spare spoken for by a project carries that project in brackets, as the entries below do.  Do not take a
+// marked spare: ask the project first, and mark your own block here when a project claims one.
 #define ITM_2870                    2870 // General items / any items spare (alpha 00.109.04.00a1: CONV spare)
 #define ITM_2871                    2871 // General items / any items spare (alpha 00.109.04.00a1: CONV spare)
 #define ITM_2872                    2872 // General items / any items spare (alpha 00.109.04.00a1: CONV spare)
@@ -2998,9 +3000,9 @@
 #define ITM_2879                    2879 // General items / any items spare (alpha 00.109.04.00a1: CONV spare)
 #define ITM_2880                    2880 // General items / any items spare (alpha 00.109.04.00a1: CONV spare)
 #define ITM_2881                    2881 // General items / any items spare (alpha 00.109.04.00a1: CONV spare)
-#define ITM_2882                    2882 // General items / any items spare (alpha 00.109.04.00a1: PGMDRV)
-#define ITM_2883                    2883 // General items / any items spare (alpha 00.109.04.00a1: F1DRV)
-#define ITM_2884                    2884 // General items / any items spare (alpha 00.109.04.00a1: F2DRV)
+#define ITM_PGMDRV                  2882
+#define ITM_F1DRV                   2883
+#define ITM_F2DRV                   2884
 #define ITM_2885                    2885 // General items / any items spare (alpha 00.109.04.00a1: LAST_ITEM)
 #define ITM_2886                    2886 // General items / any items spare
 #define ITM_2887                    2887 // General items / any items spare
@@ -3032,10 +3034,10 @@
 #define ITM_2913                    2913 // General items / any items spare
 #define ITM_2914                    2914 // General items / any items spare
 #define ITM_2915                    2915 // General items / any items spare
-#define ITM_2916                    2916 // General items / any items spare
-#define ITM_2917                    2917 // General items / any items spare
-#define ITM_2918                    2918 // General items / any items spare
-#define ITM_2919                    2919 // General items / any items spare
+#define ITM_2916                    2916 // General items / any items spare (reserved: Logic extension, test to SI)
+#define ITM_2917                    2917 // General items / any items spare (reserved: Logic extension, ANDbits)
+#define ITM_2918                    2918 // General items / any items spare (reserved: Logic extension, ORbits)
+#define ITM_2919                    2919 // General items / any items spare (reserved: Logic extension, XORbits)
 
 #define ITM_IF                      2920 // STRUCT programming
 #define ITM_ELSE                    2921 // STRUCT programming

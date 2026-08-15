@@ -783,8 +783,11 @@ overRange:
     numDigits -= digitsToTruncate;
     lastDigit -= digitsToTruncate;
 
-    // Round the final 9s
+    // Round the final 9s.
     if(bcd[lastDigit+1] == 9) {
+      // Clearing lastDigit+1 to prevent the "Round the displayed number"
+      // step to bump the same digit a second time.
+      bcd[lastDigit+1] = 0;
       bcd[lastDigit]++;
 
       // Transfert the carry
@@ -1821,6 +1824,7 @@ void angle34ToDisplayString2(const real34_t *angle34, uint8_t modeIn, char *disp
     realSubtract(&angleDms, &seconds, &angleDms, &ctxtReal39);
     angleDms.exponent += 2; // angleDms = angleDms * 100
 
+    realToIntegralValue(&angleDms, &angleDms, DEC_ROUND_HALF_UP, &ctxtReal39);
     fs = realToUint32C47(&angleDms, NULL);
     s  = realToUint32C47(&seconds, NULL);
     m  = realToUint32C47(&minutes, NULL);
