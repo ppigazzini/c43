@@ -10,6 +10,8 @@
 #include "c47.h"
 
 #define addFlag true
+#define STRIP_INTEGER_MATRIX_RADIX true
+
 
   any34Matrix_t         openMatrixMIMPointer;
   uint16_t              scrollRow;
@@ -1168,7 +1170,8 @@ void showRealMatrix(const real34Matrix_t *matrix, int16_t prefixWidth, bool_t to
   strcpy(errorMessage, "[");
 
   uint16_t maxCols = cols > MATRIX_MAX_COLUMNS ? MATRIX_MAX_COLUMNS : cols;
-  const uint16_t maxRows = rows > MATRIX_MAX_ROWS ? MATRIX_MAX_ROWS : rows;
+  const uint16_t rowLimit = (!regXposition && prefixWidth > 0) ? MATRIX_MAX_ROWS : MATRIX_MAX_ROWS_ON_STACK;   //top of screen placement has room for more rows
+  const uint16_t maxRows = rows > rowLimit ? rowLimit : rows;
     if(maxCols + sCol >= cols) {
       maxCols = cols - sCol;
     }
@@ -1206,7 +1209,9 @@ smallFont:
     allElementsInColAreIntegers[j] = allowIntegerDisplay;
     if(allElementsInColAreIntegers[j]) {
       for(int i = 0; i < maxRows; i++) {
-        if(!real34IsAnInteger(&matrix->matrixElements[i*cols+j]) ){
+        const real34_t *element = &matrix->matrixElements[(i+sRow)*cols+j+sCol];
+        if(!real34IsAnInteger(element) || (real34Digits(element) > 1 && real34GetExponent(element) + real34Digits(element) - 1 >= 15) ){
+          // integer column is in FIX 0, and >1E15 would clamp the digits out after the decimal in E-form. Take the col out of integer mode when too big for display.
           allElementsInColAreIntegers[j]=false;
           break;
         }
@@ -1353,6 +1358,11 @@ real_t aa, bb, cc;
         }
         extractVectorElement34(matrix, j, (i+sRow)*cols+j+sCol, rows, cols, &element, &toBeAngle, digits, &aa, &bb, &cc);
         real34ToDisplayString(&element, toBeAngle, tmpString, font, colWidth[j], digits, LIMITEXP, FRONTSPACE, cols*rows > 3 ? LIMITIRFRAC : LIGHTIRFRAC);
+        #if STRIP_INTEGER_MATRIX_RADIX
+          if(allElementsInColAreIntegers[j]) {
+            stripTrailingRadix(tmpString);
+          }
+        #endif //STRIP_INTEGER_MATRIX_RADIX
 
         if(toDisplay) {
           if(forEditor && matSelRow == (i + sRow) && matSelCol == (j + sCol)) {
@@ -1450,8 +1460,8 @@ int16_t getRealMatrixColumnWidths(const real34Matrix_t *matrix, int16_t prefixWi
 
         uint8_t toBeAngle = amNone;
         displayVectorAngle(matrix, j, rows, cols, &toBeAngle);
-        uint16_t calcDigits = displayFormat == DF_ALL ? k : 15;
-        extractVectorElement34(matrix, j, (i+sRow)*cols+j+sCol, rows, cols, &r34Val, &toBeAngle, calcDigits, &aa, &bb, &cc);
+        uint16_t calcDigits = (displayFormat == DF_ALL && !allElementsInColAreIntegers[j]) ? k : 15;   // an all-integer column is at 15-d hence measured at 15 digits
+        extractVectorElement34(matrix, j, (i+sRow)*actualCols+j+sCol, rows, cols, &r34Val, &toBeAngle, calcDigits, &aa, &bb, &cc);   // a row steps by the matrix width, not by the count of columns on screen
 
         bool_t r34sign = real34IsNegative(&r34Val);
         real34SetPositiveSign(&r34Val);
@@ -1467,6 +1477,11 @@ int16_t getRealMatrixColumnWidths(const real34Matrix_t *matrix, int16_t prefixWi
 
 
         real34ToDisplayString(&r34Val, toBeAngle, tmpString, font, maxWidth, calcDigits, LIMITEXP, FRONTSPACE, cols*rows > 3 ? LIMITIRFRAC : LIGHTIRFRAC);
+        #if STRIP_INTEGER_MATRIX_RADIX
+          if(allElementsInColAreIntegers[j]) {
+            stripTrailingRadix(tmpString);
+          }
+        #endif //STRIP_INTEGER_MATRIX_RADIX
         if(displayFormat == DF_ALL && !noFix && strstr(tmpString, STD_SUB_10)) { // something like SCI
           noFix = true;
           totalWidth = 0;
@@ -1527,9 +1542,9 @@ int16_t getRealMatrixColumnWidths(const real34Matrix_t *matrix, int16_t prefixWi
     }
     for(int j = 0; j < maxCols; j++) {
       colWidth[j] = (maxLeftWidth[j] + maxRightWidth[j]);
-      totalWidth += colWidth[j] + stringWidth(STD_SPACE_FIGURE, font, true, true) * 2;
+      totalWidth += colWidth[j] + stringWidth(STD_SPACE_FIGURE, font, true, true);   // one gap per column and a 3 pixel end margin, the sum the drawing code lays out, so the fit is neither heavy nor light
     }
-    totalWidth -= stringWidth(STD_SPACE_FIGURE, font, true, true);
+    totalWidth -= stringWidth(STD_SPACE_FIGURE, font, true, true) - 3;
     if(noFix) {
       displayFormat = DF_ALL;
       displayFormatDigits = dspDigits;
@@ -1584,7 +1599,8 @@ void showComplexMatrix(const complex34Matrix_t *matrix, int16_t prefixWidth, ang
   sCol = boundScrollColumn(forEditor, sCol, cols);
 
   int maxCols = cols > MATRIX_MAX_COLUMNS ? MATRIX_MAX_COLUMNS : cols;
-  const int maxRows = rows > MATRIX_MAX_ROWS ? MATRIX_MAX_ROWS : rows;
+  const int rowLimit = (!regXposition && prefixWidth > 0) ? MATRIX_MAX_ROWS : MATRIX_MAX_ROWS_ON_STACK;   //top of screen placement has room for more rows
+  const int maxRows = rows > rowLimit ? rowLimit : rows;
 
   int16_t matSelRow = colVector ? getJRegisterAsInt(true) : getIRegisterAsInt(true);
   int16_t matSelCol = colVector ? getIRegisterAsInt(true) : getJRegisterAsInt(true);
