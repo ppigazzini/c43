@@ -538,7 +538,9 @@ char letteredRegisterName(calcRegister_t regist) {
     }
 
     // Update date and time
-    showDateTime();
+    if(!screenHoldsDrawnPixels) {                          // if not CLLCD, PIXEL, POINT or AGRAPH painted
+      showDateTime();
+    }
 
     lcd_refresh();
     refresh_gui();
@@ -576,7 +578,7 @@ char letteredRegisterName(calcRegister_t regist) {
     }
 
     // Update date and time
-    if(showDateTime()) {
+    if(!screenHoldsDrawnPixels && showDateTime()) {        // if not CLLCD, PIXEL, POINT or AGRAPH painted
       dmcpResetAutoOff();
       fnPollTimerApp();
     }
