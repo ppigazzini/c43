@@ -12,7 +12,8 @@
   //#define MATRIX_LINE_WIDTH_LARGE      120
   //#define MATRIX_LINE_WIDTH_SMALL      93
   //#define MATRIX_CHAR_LEN              30
-  #define MATRIX_MAX_ROWS              5
+  #define MATRIX_MAX_ROWS              10
+  #define MATRIX_MAX_ROWS_ON_STACK     5   // matrix on stack grows from the X line up
   #define MATRIX_MAX_COLUMNS           11
 
   /**

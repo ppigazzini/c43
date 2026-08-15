@@ -1170,7 +1170,8 @@ void showRealMatrix(const real34Matrix_t *matrix, int16_t prefixWidth, bool_t to
   strcpy(errorMessage, "[");
 
   uint16_t maxCols = cols > MATRIX_MAX_COLUMNS ? MATRIX_MAX_COLUMNS : cols;
-  const uint16_t maxRows = rows > MATRIX_MAX_ROWS ? MATRIX_MAX_ROWS : rows;
+  const uint16_t rowLimit = (!regXposition && prefixWidth > 0) ? MATRIX_MAX_ROWS : MATRIX_MAX_ROWS_ON_STACK;   //top of screen placement has room for more rows
+  const uint16_t maxRows = rows > rowLimit ? rowLimit : rows;
     if(maxCols + sCol >= cols) {
       maxCols = cols - sCol;
     }
@@ -1598,7 +1599,8 @@ void showComplexMatrix(const complex34Matrix_t *matrix, int16_t prefixWidth, ang
   sCol = boundScrollColumn(forEditor, sCol, cols);
 
   int maxCols = cols > MATRIX_MAX_COLUMNS ? MATRIX_MAX_COLUMNS : cols;
-  const int maxRows = rows > MATRIX_MAX_ROWS ? MATRIX_MAX_ROWS : rows;
+  const int rowLimit = (!regXposition && prefixWidth > 0) ? MATRIX_MAX_ROWS : MATRIX_MAX_ROWS_ON_STACK;   //top of screen placement has room for more rows
+  const int maxRows = rows > rowLimit ? rowLimit : rows;
 
   int16_t matSelRow = colVector ? getJRegisterAsInt(true) : getIRegisterAsInt(true);
   int16_t matSelCol = colVector ? getIRegisterAsInt(true) : getJRegisterAsInt(true);

@@ -3948,6 +3948,9 @@ goBreak1:
         clearScreenOld(!clrStatusBar, clrRegisterLines, clrSoftkeys);
         dispM(showRegis, tmpString + 2100);                   //then display the matrix
         drawSinglePixelFullWidthLine(Y_POSITION_OF_REGISTER_T_LINE-4);
+        hourGlassIconEnabled = false;                         //clear hourglass as refresh below is skipped
+        showHideHourGlass();
+        screenUpdatingMode |= (SCRUPD_MANUAL_MENU | SCRUPD_MANUAL_STACK);   //the matrix is drawn here, refresh to leave the stack and menu
         temporaryInformation = TI_SHOWNOTHING;                //then tell the system it is in show nothing mode,
         if(programRunStop == PGM_RUNNING) {   //this needs to be checked - maybe needed for all show items not only here
           refreshScreen(150);
