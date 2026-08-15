@@ -1470,6 +1470,14 @@ static void convertOldMatrixHeaderToNewMatrixHeader(calcRegister_t regist) {
       temporaryInformation = TI_NO_INFO;
     }
 
+    // Prior 0's occur in older cfg files. This repairs them to 1, without having a file version check
+    if(currentLocalStepNumber == 0) {
+      currentLocalStepNumber = 1;
+    }
+    if(currentProgramNumber == 0) {
+      currentProgramNumber = 1;
+    }
+
     scanLabelsAndPrograms();
     defineCurrentProgramFromGlobalStepNumber(currentLocalStepNumber + abs(programList[currentProgramNumber - 1].step) - 1);
     defineCurrentStep();
