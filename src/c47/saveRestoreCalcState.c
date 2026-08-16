@@ -300,7 +300,7 @@ void convertOldMenuNumbers(void) {
   convertOldMenuItems(userMenuItems, nbrOfElements(userMenuItems));
   convertOldMenuItems(userAlphaItems, nbrOfElements(userAlphaItems));
   if(userMenus != NULL) {
-    uint16_t menusInPool = (uint16_t)(TO_BYTES(RAM_SIZE_IN_BLOCKS) / sizeof(userMenu_t));   // numberOfUserMenus comes from the file on the backup path, so bound the walk
+    uint16_t menusInPool = (uint16_t)((TO_BYTES(RAM_SIZE_IN_BLOCKS) - TO_BYTES(TO_C47MEMPTR(userMenus))) / sizeof(userMenu_t));   // numberOfUserMenus from backup file, count clamped to the space left after userMenus
     uint16_t numberOfMenus = numberOfUserMenus < menusInPool ? numberOfUserMenus : menusInPool;
     for(uint16_t m = 0; m < numberOfMenus; m++) {
       convertOldMenuItems(userMenus[m].menuItem, nbrOfElements(userMenus[m].menuItem));
@@ -2150,7 +2150,7 @@ int64_t stringToInt64(const char *str) {
         freeC47Blocks(userKeyLabel, TO_BLOCKS(userKeyLabelSize));
         userKeyLabelSize = 37/*keys*/ * 6/*states*/ * 1/*byte terminator*/ + 1/*byte sentinel*/;
         userKeyLabel = allocC47Blocks(TO_BLOCKS(userKeyLabelSize));
-        if(userKeyLabel == NULL) {                                              // the memset below writes through this pointer, and this section's entries then walk it
+        if(userKeyLabel == NULL) {                                              // the memset below writes through this pointer, and this section's entries then index it
           userKeyLabelSize = 0;
           displayCalcErrorMessage(ERROR_RAM_FULL, ERR_REGISTER_LINE, REGISTER_X);
         }
@@ -2180,7 +2180,7 @@ int64_t stringToInt64(const char *str) {
           str = skip_to_space_newline(str);
           if(*str == ' ') {
             str = skip_space(str);
-            // 37*6 is the ceiling userKeyLabel is allocated to above, and the one setUserKeyArgument walks to; the key comes from the file.
+            // 37*6 is the ceiling userKeyLabel is allocated to above, and the one setUserKeyArgument indexes to; the key comes from the file.
             if((*str != '\n') && (*str != 0) && key < 37/*keys*/ * 6/*states*/) {
               utf8ToStringWithLength((uint8_t *)str, tmpString + TMP_STR_LENGTH / 2, sizeof(userMenuItems[0].argumentName));
               setUserKeyArgument(key, tmpString + TMP_STR_LENGTH / 2);
