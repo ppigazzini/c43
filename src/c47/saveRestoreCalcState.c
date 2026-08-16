@@ -268,46 +268,42 @@ static int16_t convertOldMenuLink(int16_t item) {
 }
 
 
-static void convertOldMenuKeyboard(calcKey_t *keys, uint16_t numberOfKeys) {
-  for(uint16_t k = 0; k < numberOfKeys; k++) {                                  // keyId is a key number and never an item, so it is left alone
-    keys[k].primary     = convertOldMenuLink(keys[k].primary);
-    keys[k].fShifted    = convertOldMenuLink(keys[k].fShifted);
-    keys[k].gShifted    = convertOldMenuLink(keys[k].gShifted);
-    keys[k].keyLblAim   = convertOldMenuLink(keys[k].keyLblAim);
-    keys[k].primaryAim  = convertOldMenuLink(keys[k].primaryAim);
-    keys[k].fShiftedAim = convertOldMenuLink(keys[k].fShiftedAim);
-    keys[k].gShiftedAim = convertOldMenuLink(keys[k].gShiftedAim);
-    keys[k].primaryTam  = convertOldMenuLink(keys[k].primaryTam);
+static void convertOldMenuItems(userMenuItem_t *items, uint16_t numberOfItems) {
+  for(uint16_t i = 0; i < numberOfItems; i++) {
+    items[i].item = convertOldMenuLink(items[i].item);
   }
+}
+
+
+static void convertOldMenuKeyboard(calcKey_t *keys, uint16_t numberOfKeys, int16_t *normFunc) {
+  int16_t *item = &keys[0].primary;                                             // calcKey_t is nine int16_t; keyId comes first and is a key number, never an item
+  for(uint16_t k = 0; k < numberOfKeys; k++, item += sizeof(calcKey_t) / sizeof(int16_t)) {
+    for(uint16_t f = 0; f < sizeof(calcKey_t) / sizeof(int16_t) - 1; f++) {
+      item[f] = convertOldMenuLink(item[f]);
+    }
+  }
+  *normFunc = convertOldMenuLink(*normFunc);                                    // the Norm key is written back into kbd_usr on the next TO_USER, so it converts too
 }
 
 
 static void convertOldMenuConfigRegister(calcRegister_t regist) {
   if(getRegisterDataType(regist) == dtConfig) {                                 // STOCFG copied the whole user keyboard into the descriptor, and RCLCFG copies it back
     dtConfigDescriptor_t *cfg = REGISTER_CONFIG_DATA(regist);
-    convertOldMenuKeyboard(cfg->kbd_usr, nbrOfElements(cfg->kbd_usr));
-    cfg->Norm_Key_00.func = convertOldMenuLink(cfg->Norm_Key_00.func);
+    convertOldMenuKeyboard(cfg->kbd_usr, nbrOfElements(cfg->kbd_usr), &cfg->Norm_Key_00.func);
   }
 }
 
 
 // Runs once after a file older than the renumbering has been read, so the menu links it stored reach the menus they name.
 void convertOldMenuNumbers(void) {
-  convertOldMenuKeyboard(kbd_usr, nbrOfElements(kbd_usr));
-  Norm_Key_00.func = convertOldMenuLink(Norm_Key_00.func);                      // the Norm key is written back into kbd_usr on the next TO_USER, so it converts too
-  for(uint16_t i = 0; i < nbrOfElements(userMenuItems); i++) {
-    userMenuItems[i].item  = convertOldMenuLink(userMenuItems[i].item);
-  }
-  for(uint16_t i = 0; i < nbrOfElements(userAlphaItems); i++) {
-    userAlphaItems[i].item = convertOldMenuLink(userAlphaItems[i].item);
-  }
+  convertOldMenuKeyboard(kbd_usr, nbrOfElements(kbd_usr), &Norm_Key_00.func);
+  convertOldMenuItems(userMenuItems, nbrOfElements(userMenuItems));
+  convertOldMenuItems(userAlphaItems, nbrOfElements(userAlphaItems));
   if(userMenus != NULL) {
     uint16_t menusInPool = (uint16_t)(TO_BYTES(RAM_SIZE_IN_BLOCKS) / sizeof(userMenu_t));   // numberOfUserMenus comes from the file on the backup path, so bound the walk
     uint16_t numberOfMenus = numberOfUserMenus < menusInPool ? numberOfUserMenus : menusInPool;
     for(uint16_t m = 0; m < numberOfMenus; m++) {
-      for(uint16_t i = 0; i < nbrOfElements(userMenus[m].menuItem); i++) {
-        userMenus[m].menuItem[i].item = convertOldMenuLink(userMenus[m].menuItem[i].item);
-      }
+      convertOldMenuItems(userMenus[m].menuItem, nbrOfElements(userMenus[m].menuItem));
     }
   }
   for(calcRegister_t regist = FIRST_GLOBAL_REGISTER; regist <= LAST_GLOBAL_REGISTER; regist++) {
