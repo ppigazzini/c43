@@ -3046,7 +3046,7 @@ void doLoad(uint16_t loadMode, uint16_t s, uint16_t n, uint16_t d, uint16_t load
     while(!ioEof() && restoreOneSection(loadMode, s, n, d, allowUserKeys)) {
     }
 
-    if(loadedVersion < 10000028 && (loadMode == LM_ALL || loadMode == LM_SYSTEM_STATE)) {   // menu items renumbered into one block: move the stored menu links
+    if(loadedVersion < 10000028) {                                              // menu items renumbered into one block: move the stored menu links. Incl. LOADR and LOADV which restore a Conf register
       convertOldMenuNumbers();
     }
 
