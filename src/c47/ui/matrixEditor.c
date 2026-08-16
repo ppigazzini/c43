@@ -1170,7 +1170,7 @@ void showRealMatrix(const real34Matrix_t *matrix, int16_t prefixWidth, bool_t to
   strcpy(errorMessage, "[");
 
   uint16_t maxCols = cols > MATRIX_MAX_COLUMNS ? MATRIX_MAX_COLUMNS : cols;
-  const uint16_t rowLimit = (!regXposition && prefixWidth > 0) ? MATRIX_MAX_ROWS : MATRIX_MAX_ROWS_ON_STACK;   //top of screen placement has room for more rows
+  const uint16_t rowLimit = (!regXposition && prefixWidth > 0) ? (SHOWMODE ? MATRIX_MAX_ROWS : MATRIX_MAX_ROWS_ON_VIEW) : MATRIX_MAX_ROWS_ON_STACK;
   const uint16_t maxRows = rows > rowLimit ? rowLimit : rows;
     if(maxCols + sCol >= cols) {
       maxCols = cols - sCol;
@@ -1303,16 +1303,7 @@ if(toDisplay) {
       }
   }
   else if(!regXposition && prefixWidth > 0) {
-    clearRegisterLine(REGISTER_T, true, true);
-      if(rows >= 2) {
-        clearRegisterLine(REGISTER_Z, true, true);
-      }
-      if(rows >= (font == &standardFont ? 4 : 3)) {
-        clearRegisterLine(REGISTER_Y, true, true);
-      }
-      if(rows == 4 && font != &standardFont) {
-        clearRegisterLine(REGISTER_X, true, true);
-      }
+    lcd_fill_rect(X_POS, Y_POS - (maxRows - 1) * fontHeight, stringWidth("[", font, true, true) + baseWidth + stringWidth(endChar, font, true, true), (maxRows - 1) * fontHeight + (font == &numericFont ? NUMERIC_FONT_HEIGHT : STANDARD_FONT_HEIGHT), LCD_SET_VALUE); //blank the area behind the matrix
   }
 }
   const uint16_t displayFormat1 = displayFormat;
@@ -1599,7 +1590,7 @@ void showComplexMatrix(const complex34Matrix_t *matrix, int16_t prefixWidth, ang
   sCol = boundScrollColumn(forEditor, sCol, cols);
 
   int maxCols = cols > MATRIX_MAX_COLUMNS ? MATRIX_MAX_COLUMNS : cols;
-  const int rowLimit = (!regXposition && prefixWidth > 0) ? MATRIX_MAX_ROWS : MATRIX_MAX_ROWS_ON_STACK;   //top of screen placement has room for more rows
+  const int rowLimit = (!regXposition && prefixWidth > 0) ? (SHOWMODE ? MATRIX_MAX_ROWS : MATRIX_MAX_ROWS_ON_VIEW) : MATRIX_MAX_ROWS_ON_STACK;   // VIEW/SHOW/Stack
   const int maxRows = rows > rowLimit ? rowLimit : rows;
 
   int16_t matSelRow = colVector ? getJRegisterAsInt(true) : getIRegisterAsInt(true);
