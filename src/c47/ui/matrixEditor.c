@@ -908,6 +908,7 @@ void mimRunFunction(int16_t func, uint16_t param) {
   real34_t re, im, re1, im1;
   bool_t converted = false;
   bool_t liftStackFlag = getSystemFlag(FLAG_ASLIFT);
+  bool_t dyadic = false;
 
   if(isComplex) {
     real34Copy(VARIABLE_REAL34_DATA(&openMatrixMIMPointer.complexMatrix.matrixElements[i * openMatrixMIMPointer.header.matrixColumns + j]), &re1);
@@ -918,7 +919,8 @@ void mimRunFunction(int16_t func, uint16_t param) {
     real34SetZero(&im1);
   }
 
-  mimEnter(true);
+  mimEnter(true);                                                           //mimEnter converts the matrix to complex value if complex mim entry                           
+  isComplex = (getRegisterDataType(matrixIndex) == dtComplex34Matrix);      //Check again if the type cnaged to complex
   clearSystemFlag(FLAG_ASLIFT);
   lastErrorCode = ERROR_NONE;
 
@@ -940,7 +942,40 @@ void mimRunFunction(int16_t func, uint16_t param) {
     real34Copy(&re, REGISTER_REAL34_DATA(REGISTER_X));
   }
 
+  saveForUndo();                                                           //an error in the editor destroys the undo buffer, re-store the stack
+  switch(func) {                                                           //dyadic fn needs the mx input copied to Y prior to the operation
+    case ITM_ADD:
+    case ITM_SUB:
+    case ITM_MULT:
+    case ITM_DIV:
+    case ITM_PC:
+    case ITM_DELTAPC:
+    case ITM_YX:
+    case ITM_XTHROOT: {
+      dyadic = true;
+      if(isComplex) {
+        reallocateRegister(REGISTER_Y, dtComplex34, 0, amNone);
+        real34Copy(&re1, REGISTER_REAL34_DATA(REGISTER_Y));
+        real34Copy(&im1, REGISTER_IMAG34_DATA(REGISTER_Y));
+      }
+      else {
+        reallocateRegister(REGISTER_Y, dtReal34, 0, amNone);
+        real34Copy(&re1, REGISTER_REAL34_DATA(REGISTER_Y));
+      }
+      break;
+    }
+    default: {
+      break;
+    }
+  }
+
   reallyRunFunction(func, param);
+
+  if(dyadic) {                                                             //the editor left the stack as it was; undo buffer to restore the stack
+    for(calcRegister_t regist=getStackTop(); regist>=REGISTER_Y; regist--) {
+      copySourceRegisterToDestRegister(SAVED_REGISTER_X - REGISTER_X + regist, regist);
+    }
+  }
 
   switch(getRegisterDataType(REGISTER_X)) {
       case dtLongInteger: {
