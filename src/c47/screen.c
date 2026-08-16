@@ -5576,18 +5576,29 @@ static void displayLRtemporaryInformation(char *prefix1, char *prefix2, char *pr
   #define displayF (useSmallShifts ? STD_f : STD_MODE_F)
   #define displayG (useSmallShifts ? STD_g : STD_MODE_G)
 
+  static bool_t shiftGlyphOnScreen = false;
+
   void clearShiftState(void) {
     uint32_t fcol, frow, gcol, grow;
+    if(!shiftGlyphOnScreen) {                                                                                //no shift was drawn, no clear is needed
+      return;
+    }
+    shiftGlyphOnScreen = false;
     getGlyphBounds(displayF, 0, &standardFont, &fcol, &frow);
     getGlyphBounds(displayG, 0, &standardFont, &gcol, &grow);
-    lcd_fill_rect(X_SHIFT, Y_SHIFT, (fcol > gcol ? fcol : gcol), (frow > grow ? frow : grow), LCD_SET_VALUE);
+    lcd_fill_rect(X_SHIFT, Y_SHIFT, (fcol > gcol ? fcol : gcol), (frow > grow ? frow : grow), LCD_SET_VALUE);//clear shift glyph area
+    if(calcMode == CM_MIM && matrixIndex != INVALID_VARIABLE && Y_SHIFT ) {                                  //in Mx editor, top left border is also cleared
+      showMatrixEditor();
+    }
   }
 
   void showShiftStateF(void) {
+        shiftGlyphOnScreen = true;
         showGlyph(displayF, &standardFont, X_SHIFT, Y_SHIFT, vmNormal, true, true, false); // f is pixel 4+8+3 wide
   }
 
   void showShiftStateG(void) {
+        shiftGlyphOnScreen = true;
         showGlyph(displayG, &standardFont, X_SHIFT, Y_SHIFT, vmNormal, true, true, false); // g is pixel 4+10+1 wide
   }
 
