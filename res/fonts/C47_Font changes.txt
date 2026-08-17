@@ -493,3 +493,14 @@ Added QRNZ to NUM font
      U+2404   ␄          HP42S EOT picture
   MOVE to
      U+2592   ▒           HP42S checkered block
+
+
+2026-08-17
+  Change in STD font the U+242E US glyph one pixel wider to not jump when exchanging with UK
+  Add to Std & Num & NumBold font:
+     U+2215   ∕           Superscript Slash
+     U+2E33   ⸳            Superscript dot
+     U+2E34   ⸴            Superscript comma
+
+
+
