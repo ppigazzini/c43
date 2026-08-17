@@ -1171,6 +1171,24 @@ noPolarVector:
 #define NUMERIC_FONT_HEIGHT_ (NUMERIC_FONT_HEIGHT - 4)        // reduce font spacing to easily bind the matrix lines without any complicated pixel manipulation
 #define STANDARD_FONT_HEIGHT_ (STANDARD_FONT_HEIGHT - 2)      // reduce font spacing to easily bind the matrix lines without any complicated pixel manipulation
 
+void getRealMatrixIntegerColumns(const real34Matrix_t *matrix, uint16_t dispFormat, uint16_t cols, uint16_t sRow, uint16_t sCol, uint16_t maxRows, uint16_t maxCols, bool_t *allElementsInColAreIntegers) {
+  // the one copy of the integer-column rule, used by the viewer and by updateMatrixHeightCache so the height cache and the drawn matrix cannot drift apart
+  bool_t allowIntegerDisplay = dispFormat != DF_ENG && dispFormat != DF_UN && dispFormat != DF_SF && !(isMatrixVector(maxRows, maxCols) && (is3dVectorPolarSPH(matrix->header.mtag) || is3dVectorPolarCYL(matrix->header.mtag) || is2dVectorPolar(matrix->header.mtag)));
+  for(int j = 0; j < maxCols; j++) {
+    allElementsInColAreIntegers[j] = allowIntegerDisplay;
+    if(allElementsInColAreIntegers[j]) {
+      for(int i = 0; i < maxRows; i++) {
+        const real34_t *element = &matrix->matrixElements[(i+sRow)*cols+j+sCol];
+        if(!real34IsAnInteger(element) || (real34Digits(element) > 1 && real34GetExponent(element) + real34Digits(element) - 1 >= 15) ){
+          // integer column is in FIX 0, and >1E15 would clamp the digits out after the decimal in E-form. Take the col out of integer mode when too big for display.
+          allElementsInColAreIntegers[j]=false;
+          break;
+        }
+      }
+    }
+  }
+}
+
 void showRealMatrix(const real34Matrix_t *matrix, int16_t prefixWidth, bool_t toDisplay, bool_t regXposition) {
   int rows = matrix->header.matrixRows;
   int cols = matrix->header.matrixColumns;
@@ -1239,20 +1257,7 @@ smallFont:
     Y_POS += (maxRows == 1 ? STANDARD_FONT_HEIGHT_ : REGISTER_LINE_HEIGHT - STANDARD_FONT_HEIGHT_);
   }
 
-  bool_t allowIntegerDisplay = tmpDisplayFormat != DF_ENG && tmpDisplayFormat != DF_UN && tmpDisplayFormat != DF_SF && !(isMatrixVector(maxRows, maxCols) && (is3dVectorPolarSPH(matrix->header.mtag) || is3dVectorPolarCYL(matrix->header.mtag) || is2dVectorPolar(matrix->header.mtag)));
-  for(int j = 0; j < maxCols; j++) {
-    allElementsInColAreIntegers[j] = allowIntegerDisplay;
-    if(allElementsInColAreIntegers[j]) {
-      for(int i = 0; i < maxRows; i++) {
-        const real34_t *element = &matrix->matrixElements[(i+sRow)*cols+j+sCol];
-        if(!real34IsAnInteger(element) || (real34Digits(element) > 1 && real34GetExponent(element) + real34Digits(element) - 1 >= 15) ){
-          // integer column is in FIX 0, and >1E15 would clamp the digits out after the decimal in E-form. Take the col out of integer mode when too big for display.
-          allElementsInColAreIntegers[j]=false;
-          break;
-        }
-      }
-    }
-  }
+  getRealMatrixIntegerColumns(matrix, tmpDisplayFormat, cols, sRow, sCol, maxRows, maxCols, allElementsInColAreIntegers);
 
   int16_t baseWidth = (leftEllipsis ? stringWidth(STD_ELLIPSIS " ", font, true, true) : 0) + (rightEllipsis ? stringWidth(" " STD_ELLIPSIS, font, true, true) : 0);
   int16_t mtxWidth = getRealMatrixColumnWidths(matrix, prefixWidth, font, colWidth, rPadWidth, &digits, maxCols, allElementsInColAreIntegers);
@@ -1260,7 +1265,7 @@ smallFont:
   mtxWidth = abs(mtxWidth);
   totalWidth = baseWidth + mtxWidth;
 
-  if(displayFormat == DF_ALL && noFix) {
+  if(displayFormat == DF_ALL && noFix && getSystemFlag(FLAG_M_ALL)) { //user format kept unless M.ALL allows the bias to make it fit
     displayFormat = getSystemFlag(FLAG_ENGOVR) ? DF_ENG : DF_SCI;
     displayFormatDigits = digits;
   }
@@ -1472,7 +1477,7 @@ int16_t getRealMatrixColumnWidths(const real34Matrix_t *matrix, int16_t prefixWi
       if(displayFormat == DF_ALL) {
         *digits = k;
       }
-    if(displayFormat == DF_ALL && noFix) { // something like SCI
+    if(displayFormat == DF_ALL && noFix && getSystemFlag(FLAG_M_ALL)) { // something like SCI
       displayFormat = getSystemFlag(FLAG_ENGOVR) ? DF_ENG : DF_SCI;
       displayFormatDigits = k;
     }
