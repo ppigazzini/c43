@@ -13,7 +13,7 @@
 #endif // !OPTION_DATAFILE
 
 // This is used for the state files
-#define configFileVersion                  10000026 // FLAG_SBadm
+#define configFileVersion                  10000027 // FLAG_M_ALL
 #define VersionAllowed                     10000005 // This code will not autoload versions earlier than this
 /*
 10000001 // arbitrary starting point version 10 000 001
@@ -44,6 +44,7 @@
 10000024 // 2026-06-21 FLAG_SIGIP
 10000025 // 2026-07-03 FLAG_PDIFF PINTG PRMS PSHADE
 10000026 // 2026-07-14 FLAG_SBadm
+10000027 // 2026-08-17 FLAG_M_ALL
 
 Current version defaults all non-loaded settings from previous version files correctly
 */
@@ -1840,6 +1841,9 @@ int64_t stringToInt64(const char *str) {
         }
         if(loadedVersion < 10000026) {
           setSystemFlag(FLAG_SBadm); //the angular mode annunciator is on per default
+        }
+        if(loadedVersion < 10000027) { // inclusive of this version, set the M.ALL
+          setSystemFlag(FLAG_M_ALL);
         }
 
         // Ensure valid relations between FLAG_FRACT, FLAG_IRFRAC and FLAG_IRFRQ

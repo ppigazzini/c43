@@ -1239,7 +1239,7 @@ smallFont:
     Y_POS += (maxRows == 1 ? STANDARD_FONT_HEIGHT_ : REGISTER_LINE_HEIGHT - STANDARD_FONT_HEIGHT_);
   }
 
-  bool_t allowIntegerDisplay = !(isMatrixVector(maxRows, maxCols) && (is3dVectorPolarSPH(matrix->header.mtag) || is3dVectorPolarCYL(matrix->header.mtag) || is2dVectorPolar(matrix->header.mtag)));
+  bool_t allowIntegerDisplay = tmpDisplayFormat != DF_ENG && tmpDisplayFormat != DF_UN && tmpDisplayFormat != DF_SF && !(isMatrixVector(maxRows, maxCols) && (is3dVectorPolarSPH(matrix->header.mtag) || is3dVectorPolarCYL(matrix->header.mtag) || is2dVectorPolar(matrix->header.mtag)));
   for(int j = 0; j < maxCols; j++) {
     allElementsInColAreIntegers[j] = allowIntegerDisplay;
     if(allElementsInColAreIntegers[j]) {
@@ -1271,8 +1271,10 @@ smallFont:
       goto smallFont;
     }
     else {
-      displayFormat = DF_SCI;
-      displayFormatDigits = 3;
+      if(tmpDisplayFormat == DF_ALL || getSystemFlag(FLAG_M_ALL)) { //user format used unless ALL will be biased to make it fit
+        displayFormat = DF_SCI;
+        displayFormatDigits = 3;
+      }
       mtxWidth = getRealMatrixColumnWidths(matrix, prefixWidth, font, colWidth, rPadWidth, &digits, maxCols, allElementsInColAreIntegers);
       noFix = (mtxWidth < 0);
       mtxWidth = abs(mtxWidth);
@@ -1670,8 +1672,10 @@ smallFont:
       goto smallFont;
     }
     else {
-      displayFormat = DF_SCI;
-      displayFormatDigits = 2;
+      if(tmpDisplayFormat == DF_ALL || getSystemFlag(FLAG_M_ALL)) { //user format used unless ALL will be biased to make it fit
+        displayFormat = DF_SCI;
+        displayFormatDigits = 2;
+      }
       clearSystemFlag(FLAG_MULTx);
       totalWidth = baseWidth + getComplexMatrixColumnWidths(matrix, prefixWidth, font, colWidth, colWidth_r, colWidth_i, rPadWidth_r, rPadWidth_i, &digits, maxCols, angleMode, polarMode);
       if(totalWidth > maxWidth) {
