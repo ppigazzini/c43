@@ -512,8 +512,9 @@ Added QRNZ to NUM font
      U+012D   ĭ           Latin small i with breve        (lĭ, chĭ, yĭn; the i loses its dot as î does)
      U+012B   ī           Latin small i with macron       (jīn)
      U+2004               Three-per-em space, empty glyph, advance 160 = em/3 on the 32 grid   (tr oz)
-     U+00C5   Å           Latin capital A with ring       (ångström; the A body shortened to rows 8-27 / 9-29 to fit the ring)
+     U+00C5   Å           Latin capital A with ring       (ångström; the A body shortened to rows 8-27 / 9-29 to fit the ring)      
   Accents sit in rows 4-9 above the x-height like the existing î; grave = the î right arm, breve a shallow bowl
   ending level with it, macron one row higher; 3 px strokes in Num, 4 px in NumBold. Nothing else in either font changed.
 
-
+2026-08-18
+  Re-ordered the new glyphs above (same date) to be in Unicode sequence in fonts
