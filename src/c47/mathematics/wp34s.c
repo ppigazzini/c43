@@ -781,6 +781,158 @@ static void cache2_call(cache2_t *c, trig2Compute_t compute, const char *name, c
 }
 
 
+// The precision atan actually computes at. Requests above 39 go to the Taylor path at 75.
+// At or below 39 the table path honours the request plus a couple of guard digits: about a
+// dozen chained operations cost roughly one digit of accumulated rounding, measured as a
+// steady 0.8 to 1.0 digits at every precision from 3 up to 39, so computing two beyond the
+// request returns what the caller asked for with a digit to spare. The cap at 39 is why
+// atan has always returned 38 correct digits to a 39 digit caller, table path or not.
+//
+// No lower floor: the loss is proportional, not a cliff, so a caller asking for little
+// gets little quickly. Graph plotting narrows ctxtReal39 to significantDigits + 3, as low
+// as 4, and pays for 6 rather than for 39.
+//
+// Both compute functions and the cache wrapper must agree on this, or the cache could hand
+// a low precision result to a high precision request.
+#define ATAN_GUARD_DIGITS 2
+static int32_t atanEffectiveDigits(int32_t requestedDigits) {
+  if(requestedDigits > 39) {
+    return 75;
+  }
+  requestedDigits += ATAN_GUARD_DIGITS;
+  return (requestedDigits > 39) ? 39 : requestedDigits;
+}
+
+
+// atan(j/16) for j = 1..15; the ends are const_0 and const39_piOn4
+static const real_t * const atanTable[17] = {
+  const_0,        const39_atanT01, const39_atanT02, const39_atanT03, const39_atanT04,
+  const39_atanT05, const39_atanT06, const39_atanT07, const39_atanT08, const39_atanT09,
+  const39_atanT10, const39_atanT11, const39_atanT12, const39_atanT13, const39_atanT14,
+  const39_atanT15, const39_piOn4
+};
+
+// P(v) with v = u*u. The coefficients alternate in sign, so only their magnitudes are
+// stored and the Horner loop alternates add and subtract; that also lets the first four
+// come straight from the exact Taylor values already in the constant blob.
+#define ATAN_COEFFICIENTS 11
+static const real_t * const atanPoly[ATAN_COEFFICIENTS] = {
+  const_1,          const39_1on3,     const_1on5,       const39_1on7,
+  const39_atanP04,  const39_atanP05,  const39_atanP06,  const39_atanP07,
+  const39_atanP08,  const39_atanP09,  const39_atanP10
+};
+
+
+/********************************************//**
+ * \brief atan for requests at or below 39 digits
+ *
+ * Reduces through the addition formula against a 1/16 spaced table
+ *
+ *     a = |x|, and a > 1 is inverted by atan(a) = pi/2 - atan(1/a)
+ *     j = round(16a),  c = j/16,  u = (a - c)/(1 + a*c)   so |u| <= 1/32
+ *     atan(a) = atanTable[j] + u * P(u*u)
+ *
+ * which costs one division where the Taylor path spent three square roots, and then
+ * finishes with a fixed length polynomial instead of a convergence loop. Horner starts
+ * below the top term once u is small enough that the leading terms cannot reach the
+ * requested precision, so small arguments stay cheap.
+ *
+ * Truncation error is 1.6e-41. At 39 digits this returns about 38 correct digits, a
+ * little better than the Taylor path it replaces.
+ ***********************************************/
+static void WP34S_Atan_table_compute(const real_t *x, real_t *angle, realContext_t *realContext) {
+  real_t a, u, v, p, w;
+  bool_t neg, invert;
+  bool_t err = false;
+  int32_t j, k, top, exponent, savedContextDigits;
+
+  if(realIsNaN(x)) {
+    realSetNaN(angle);
+    return;
+  }
+
+  savedContextDigits  = realContext->digits;
+  realContext->digits = atanEffectiveDigits(savedContextDigits);
+
+  neg = realIsNegative(x);
+  realCopy(x, &a);
+  if(neg) {
+    realChangeSign(&a);
+  }
+
+  invert = realCompareGreaterThan(&a, const_1);
+  if(invert) {
+    realDivide(const_1, &a, &a, realContext);   // 1/inf is 0, which lands on j = 0 and gives pi/2
+  }
+
+  // j = round(16a); a is in [0, 1] here, so j is in [0, 16]
+  int32ToReal(16, &w);
+  realMultiply(&a, &w, &w, realContext);
+  realToIntegralValue(&w, &w, DEC_ROUND_HALF_UP, realContext);
+  j = realToInt32C47(&w, &err);
+  if(err || j < 0) {
+    j = 0;
+  }
+  else if(j > 16) {
+    j = 16;
+  }
+
+  // c = j/16 exactly, then u = (a - c)/(1 + a*c)
+  int32ToReal(j, &w);
+  realMultiply(&w, const_1on16, &w, realContext);
+  realMultiply(&a, &w, &v, realContext);
+  realAdd(&v, const_1, &v, realContext);
+  realSubtract(&a, &w, &u, realContext);
+  realDivide(&u, &v, &u, realContext);
+
+  realMultiply(&u, &u, &v, realContext);        // v = u*u
+
+  // v^k drops below the last digit being computed once k * |log10 v| passes that many
+  // digits, so every coefficient above that index is dead weight. The + 6 is slack: it
+  // costs at most one extra term and keeps the cut clear of the rounding noise.
+  top = ATAN_COEFFICIENTS - 1;
+  if(realIsZero(&v)) {
+    top = 0;
+  }
+  else {
+    exponent = -realGetExponent(&v);
+    if(exponent > 0) {
+      int32_t needed = (realContext->digits + 6 + exponent - 1) / exponent;
+      if(needed < top) {
+        top = needed;
+      }
+    }
+  }
+
+  // atanPoly holds magnitudes; the coefficient at an odd index is the negative of it
+  realCopy(atanPoly[top], &p);
+  if(top & 1) {
+    realChangeSign(&p);
+  }
+  for(k = top - 1; k >= 0; k--) {
+    realMultiply(&p, &v, &p, realContext);
+    if(k & 1) {
+      realSubtract(&p, atanPoly[k], &p, realContext);
+    }
+    else {
+      realAdd(&p, atanPoly[k], &p, realContext);
+    }
+  }
+  realMultiply(&p, &u, &p, realContext);
+  realAdd(&p, atanTable[j], angle, realContext);
+
+  if(invert) {
+    realSubtract(const39_piOn2, angle, angle, realContext);
+  }
+  if(neg) {
+    realChangeSign(angle);
+  }
+
+  realContext->digits = savedContextDigits;
+}
+
+
+// The Taylor series with sqrt halving, now reached only for requests above 39 digits.
 static void WP34S_Atan_75_compute(const real_t *x, real_t *angle, realContext_t *realContext) {
   bool_t doEpsilon = false;
   // The eight working reals come from the heap, not the frame: 480 of this function's 656 bytes, on the integrand path of a plotted integral. The 1071 digit twin below
@@ -844,8 +996,10 @@ static void WP34S_Atan_75_helper(const real_t *x, real_t *angle, realContext_t *
   #if defined(CACHE_DEBUG)
     print_caller("WP34S_Atan");             // traced here, not in cache1_call: print_caller reports its own caller
   #endif // CACHE_DEBUG
-  int32_t effDigits = (realContext->digits > 39) ? 75 : 39; // precision WP34S_Atan_75_compute forces, not the request
-  cache1_call(&atanCache, WP34S_Atan_75_compute, "WP34S_Atan", x, angle, effDigits, realContext);
+  int32_t effDigits = atanEffectiveDigits(realContext->digits); // precision actually computed at, not the request
+  cache1_call(&atanCache,
+              (effDigits > 39) ? WP34S_Atan_75_compute : WP34S_Atan_table_compute,
+              "WP34S_Atan", x, angle, effDigits, realContext);
 }
 
 
