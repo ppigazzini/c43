@@ -2,7 +2,7 @@ LBL ‘ALLPGM’
   # Runs every example below, in order
   5
   CHS
-  XEQ ‘CLMP’
+  XEQ ‘NEG1-X’
   DROP𝑥
   5
   CHS
@@ -41,11 +41,11 @@ LBL ‘ALLPGM’
   RTN
 
   # STRUCT note examples: IF, WHILE and FOR
-  LBL ‘CLMP’
-    # IF without ELSE. A negative X comes out as zero, anything else passes through.
+  LBL ‘NEG1-X’
+    # IF without ELSE. A negative X comes out as 1-X, anything else passes through.
     𝑥<? 0.
       IF 01
-    CL𝑥
+    1 - CHS
     ENDIF 01
     RTN
 
