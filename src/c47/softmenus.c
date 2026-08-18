@@ -2265,14 +2265,6 @@ void showKey(const char *label, int16_t x1, int16_t x2, int16_t y1, int16_t y2, 
       showString(ll, &standardFont, (x1 + x2 - w)/2, y1 + 2, videoMode, false, false);
     }                                                                                              //JM & dr ^^
 
-    #if defined(JM_LINE2_DRAW)
-    if(showCb >= 0) {
-      if(videoMode == vmNormal) {
-        JM_LINE2(x2, y2);
-      }
-    }
-    #endif // JM_LINE2_DRAW
-
   //EXTRA DRAWINGS FOR RADIO_BUTTON AND CHECK_BOX
   if(showCb >= 0) {
     if(videoMode == vmNormal) {

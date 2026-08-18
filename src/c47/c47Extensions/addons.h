@@ -68,7 +68,6 @@ void fnDisplayFormatCycle       (uint16_t unusedButMandatoryParameter);
 //JM To determine the menu number for a given menuId          //JMvv
 int16_t mm(int16_t id);
 //vv EXTRA DRAWINGS FOR RADIO_BUTTON AND CHECK_BOX
-void JM_LINE2(uint32_t xx, uint32_t yy);
 void RB_CHECKED(uint32_t xx, uint32_t yy);
 void RB_UNCHECKED(uint32_t xx, uint32_t yy);
 void CB_CHECKED(uint32_t xx, uint32_t yy);
