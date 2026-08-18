@@ -2351,9 +2351,9 @@
 #define SFL_PDIFF                   2296
 #define SFL_PSHADE                  2297
 #define SFL_SBadm                   2298
-#define SFL_2299                    2299
-#define SFL_2300                    2300
-#define SFL_2301                    2301
+#define SFL_AUTOVALID               2299
+#define SFL_M_ALL                   2300
+#define SFL_PL_2L                   2301
 #define SFL_2302                    2302
 #define SFL_2303                    2303
 #define SFL_2304                    2304
@@ -2828,8 +2828,8 @@
 #define ITM_M_SQRT                  2727
 #define ITM_RCLVEL                  2728
 #define ITM_STOVEL                  2729
-#define ITM_2730                    2730
-#define ITM_2731                    2731 //spares for Matrix/Vector
+#define ITM_M_ALL                   2730
+#define ITM_PL_2L                   2731
 #define ITM_PGMPLT                  2732
 #define MNU_2733                    2733
 #define ITM_PLTf                    2734
