@@ -47,6 +47,7 @@ void graphResetCommon() {
   clearSystemFlag(FLAG_NVECT);
   setSystemFlag(FLAG_PLINE);
   setSystemFlag(FLAG_PBOX);
+  clearSystemFlag(FLAG_PL_2L);
   clearSystemFlag(FLAG_PCURVE);
   clearSystemFlag(FLAG_PCROS);
   clearSystemFlag(FLAG_PPLUS);
