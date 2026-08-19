@@ -2455,6 +2455,14 @@ void fnInDefault(uint16_t inputDefault) {
 }
 
 
+// A restore takes this byte from a file unchecked, and a value outside the four reaches no branch of initLocalRegisters() and no case in closeNim().
+void set_def_Input_Default(void) {
+  if(Input_Default != ID_43S && Input_Default != ID_DP && Input_Default != ID_CPXDP && Input_Default != ID_LI) {
+    Input_Default = ID_43S;
+  }
+}
+
+
 void fnByteShortcutsS(uint16_t size) { //JM POC BASE2 vv
   fnSetWordSize(size);
   fnIntegerMode(SIM_2COMPL);
@@ -2464,17 +2472,6 @@ void fnByteShortcutsS(uint16_t size) { //JM POC BASE2 vv
 void fnByteShortcutsU(uint16_t size) {
   fnSetWordSize(size);
   fnIntegerMode(SIM_UNSIGN);
-}
-
-
-void doubleToXRegisterReal34(double x) { //Convert from double to X register REAL34
-  setSystemFlag(FLAG_ASLIFT);
-  liftStack();
-  reallocateRegister(REGISTER_X, dtReal34, 0, amNone);
-  snprintf(tmpString, TMP_STR_LENGTH, "%.16e", x);
-  stringToReal34(tmpString, REGISTER_REAL34_DATA(REGISTER_X));
-  //adjustResult(REGISTER_X, false, false, REGISTER_X, -1, -1);
-  setSystemFlag(FLAG_ASLIFT);
 }
 
 
@@ -2540,25 +2537,6 @@ void fnRCL(int16_t inp) { //DONE
   else {
     fnRecall(inp);
   }
-}
-
-
-double convert_to_double(calcRegister_t regist) { //Convert from X register to double
-  double y;
-  real_t tmpy;
-  switch(getRegisterDataType(regist)) {
-    case dtLongInteger:
-      convertLongIntegerRegisterToReal(regist, &tmpy, &ctxtReal39);
-      break;
-    case dtReal34:
-      real34ToReal(REGISTER_REAL34_DATA(regist), &tmpy);
-      break;
-    default:
-      return 0;
-  }
-  realToString(&tmpy, tmpString);
-  y = (float)stringToDouble(tmpString);
-  return y;
 }
 
 
