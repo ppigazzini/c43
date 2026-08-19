@@ -25,6 +25,18 @@
 
 \notehead
 
+% DRAFT banner. The filename says DRAFT, so the page says it too, in the one accent colour the
+% design spends on warnings.
+\par\vspace{-0.8em}
+\noindent{\color{warnink}\rule{\textwidth}{1pt}}\par
+\vspace{3pt}
+\noindent{\fontsize{38}{42}\selectfont\bfseries\color{warnink}DRAFT}\par
+\vspace{2pt}
+\noindent{\fontsize{9}{12}\selectfont\color{warnink}Not issued. The rules and the limits here are still being settled.}\par
+\vspace{3pt}
+\noindent{\color{warnink}\rule{\textwidth}{1pt}}\par
+\vspace{1.4em}
+
     This note specifies structured programming for the C47 and R47. It adds four structures.
     \cmd{IF}/\cmd{ELSE}/\cmd{ENDIF} takes a decision. \cmd{DO}/\cmd{WHILE}/\cmd{ENDDO} repeats while a test is true. \cmd{REPEAT}/\cmd{UNTIL}
     repeats until one becomes true, and tests at the far end so its body always runs at least once. \cmd{FOR}/\cmd{NEXT} repeats a counted number of
@@ -783,7 +795,7 @@
                                   structures one inside another; a run reaching a \cmd{FOR} whose two local registers would go past 99 for the subroutine
                                   level, or a nineteenth \cmd{FOR} while eighteen are running. A DM42 build raises it at 10 levels and a fifth, per
                                   Table \ref{tab:dm42} \\
-        Not available on this hardware & any of the twelve commands run on a DM42 build that leaves the feature out \\
+        Not available on this hardware & any of the twelve commands run on a DM42 build that does not include the feature \\
     \end{ntable}
 
     \screen{Nesting too deep} is not this feature's alone. The solver engine raises it too, so the row above is not the whole list of what can produce it.
@@ -850,23 +862,23 @@
 
     A listing is indented to show its structures. The calculator does the indenting, and you key no spaces.
 
-    The left margin belongs to the program's opening \cmd{LBL} and its \cmd{END}. Every step below is set two columns in, a later \cmd{LBL} among them,
+    The left margin belongs to the program's opening \cmd{LBL} and its \cmd{END}. Every step below is set two spaces in, a later \cmd{LBL} among them,
     since a label after the first is an ordinary step. The example listings in this note each begin at a later \cmd{LBL}, which is why their steps share
-    the label's own column.
+    the label's own indent.
 
-    An opening command takes the column of the step above it, and the steps down to its closing command are two columns further in. The opening
-    commands are \cmd{IF}, \cmd{DO}, \cmd{REPEAT}, \cmd{FOR} and \cmd{FOR𝑦ˣ}. \cmd{ELSE} and \cmd{WHILE} divide a body without leaving it, so they return to their opening command's column while the
-    body around them stays indented. \cmd{ENDIF}, \cmd{ENDDO}, \cmd{UNTIL} and \cmd{NEXT} come back to that column to close. A step's column thus names
+    An opening command takes the indent of the step above it, and the steps down to its closing command are two spaces further in. The opening
+    commands are \cmd{IF}, \cmd{DO}, \cmd{REPEAT}, \cmd{FOR} and \cmd{FOR𝑦ˣ}. \cmd{ELSE} and \cmd{WHILE} divide a body without leaving it, so they return to the previous indent while the
+    body around them stays indented. \cmd{ENDIF}, \cmd{ENDDO}, \cmd{UNTIL} and \cmd{NEXT} come back to that indent to close. A step's indent thus names
     the body it belongs to, and its distance from the margin gives the depth.
 
-    A test and the \cmd{IF} below it share one column, the two being one action. A \cmd{WHILE} or an \cmd{UNTIL} is different: its test is a step of
-    the body and stays indented, while the \cmd{WHILE} or \cmd{UNTIL} returns to its opening command's column. A test in the older style indents the
+    A test and the \cmd{IF} below it are not indented and are a single action. A \cmd{WHILE} or an \cmd{UNTIL} is different: its test is a step of
+    the body and stays indented, while the \cmd{WHILE} or \cmd{UNTIL} returns to the previous indent. A test in the older style indents the
     step it may skip instead, so \cmd{EVEN?} with a \cmd{GTO} under it puts that \cmd{GTO} one level in. Section \ref{locals} shows one.
 
     \prog{LBL 'MIXED'\\CL𝑥\\STO 01\\1\\STO 02\\2\\5\\1\\\textbf{FOR} 03\\\ \ RCL 03\\\ \ \textbf{DO₅}\\\ \ \ \ 𝑥>? 02\\\ \ \textbf{WHILE₅}\\\ \ \ \ 2\\\ \ \ \ ÷\\\ \ \ \ INCR 01\\\ \ \textbf{ENDDO₅}\\\ \ DROP𝑥\\\textbf{NEXT} 03\\RTN}
 
     The screen is narrower than a file. The program editor draws four levels of indent and no more, so the fifth level and anything deeper shares the
-    fourth level's column rather than pushing steps off the right-hand edge. An exported listing has no such limit and indents as deep as the program
+    fourth level's indent rather than pushing steps off the right-hand edge. An exported listing has no such limit and indents as deep as the program
     nests.
 
     A partner number is the subscript character itself, not a typesetting instruction, so an exported listing still reads \cmd{IF₁} when it is opened
