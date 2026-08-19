@@ -1,19 +1,24 @@
 % SPDX-License-Identifier: GFDL-1.3-or-later
 % Copyright The WP43 and C47 Authors
 %
-% AN00XX -- STRUCT programming: the IF/ELSE/ENDIF, DO/WHILE/ENDDO and FOR/NEXT specification.
+% AN0007 -- STRUCT programming: the IF/ELSE/ENDIF, DO/WHILE/ENDDO and FOR/NEXT specification.
 % Compiled with lualatex. Build from this directory with:
 %
-%   TEXINPUTS=../style: lualatex AN-00XX-C47-R47-Application-Note-2026-08-10-JM-struct-programming.ltx
+%   TEXINPUTS=../style: lualatex AN-0007-C47-R47-Application-Note-2026-08-19-JM-struct-programming.ltx
 %
 % Run it twice so the table of contents, the page count and the cross references settle.
 
 \documentclass[canadian]{article}
 \usepackage{c47appnote}
 
-\notenumber{0XX}
+% c47appnote sets JuliaMono at Scale=0.80, which reads smaller than the words beside it, most
+% visibly for \cmd{FOR𝑦ˣ} in a heading. Match the x-height of the body face instead, so a command
+% name is the same size as the text around it everywhere in this note.
+\IfFontExistsTF{JuliaMono}{\setmonofont{JuliaMono}[Scale=MatchLowercase]}{}
+
+\notenumber{0007}
 \noteshorttitle{STRUCT programming}
-\notedate{2026-08-10}
+\notedate{2026-08-19}
 \notetitle{STRUCT Programming Specification}
 
 \begin{document}
@@ -78,10 +83,11 @@
     \revision{0.27}{2026-08-14}{A DM42 build may now include the feature, on smaller limits: ten levels of nesting, four \cmd{FOR} structures running
                                at once, and partner numbers 1 to 10 in each series. The program editor indents four levels where it drew two, and a
                                listing shows the division sign printed on the key.}
-    \revision{0.28}{2026-08-15}{Wording only, and nothing the calculator does has changed. One name is now used for one thing throughout, so a
-                               repeating structure is named by its command, a body runs iterations, and the two ends of a structure are its opening and
-                               closing commands. Three statements were wrong and are corrected: \cmd{SST} steps through four structures, the condition
-                               message is \screen{IF/WHILE/UNTIL condition missing}, and the \cmd{FOR𝑦ˣ} stack operands are given once, plainly.}
+    \revision{0.28}{2026-08-15}{Wording edits. Corrections: \cmd{SST} steps through four structures, and the condition message is
+                               \screen{IF/WHILE/UNTIL condition missing}.}
+    \revision{0.29}{2026-08-19}{Examples rewritten from problems in the HP manuals, using the variable names those manuals use, with a references
+                               section. Correction: a test is printed on the same column as its \cmd{IF}, and not as its \cmd{WHILE} or
+                               \cmd{UNTIL}. Command names are now set at the size of the words around them.}
 \end{revisions}
 
 % ===================================================================================================
@@ -351,7 +357,7 @@
 
     \emph{The counter keeps its last value} means the value the last iteration ran with, and not that value plus one more step. \cmd{NEXT} works out the
     next value, compares it, and writes it to the counter only when the body is to run again. The addition that would go past the end is therefore never
-    kept. \cmd{SUM1} in Section \ref{for} ends with the counter at 100 and not at 101, \cmd{FRC3} at $0.9$ and not at $1.2$, and \cmd{F0}, whose start
+    kept. \cmd{DISPL} in Section \ref{for} ends with the counter at 15 and not at 20, \cmd{FRC3} at $0.9$ and not at $1.2$, and \cmd{F0}, whose start
     is already past its end, at the start value 5.
 
     The control values, that is the end value and the step, are kept for the structure in two local registers of \cmd{FOR}'s own, directly above any
@@ -438,12 +444,12 @@
 
     \subsection{IF without ELSE}
 
-    An \cmd{IF} with no \cmd{ELSE} runs its body on a true test and skips it on a false one. This program uses that to make \reg{X} zero when it is
-    negative, testing \reg{X} against 0 directly so that nothing needs setting up first.
+    An \cmd{IF} with no \cmd{ELSE} runs its body on a true test and skips it on a false one. This program uses that to replace a negative \reg{X} with
+    $1-x$, testing \reg{X} against 0 directly so that nothing needs setting up first.
 
-    \prog{LBL 'CLMP'\\𝑥<? 0.\\\textbf{IF₁}\\\ \ CL𝑥\\\textbf{ENDIF₁}\\RTN}
+    \prog{LBL 'NEG1-X'\\REM 'IF without ELSE. A negative X comes out as 1-X, anything else is unchanged.'\\𝑥<? 0.\\\textbf{IF₁}\\\ \ 1\\\ \ -\\\ \ CHS\\\textbf{ENDIF₁}\\RTN}
 
-    A negative \reg{X} comes out as zero. Anything else goes through unchanged.
+    An \reg{X} of $-5$ comes out as 6. Anything zero or above goes through unchanged.
 
     \subsection{IF with ELSE}
 
@@ -454,11 +460,15 @@
 
     \subsection{Nested IF}
 
-    An \cmd{IF} may sit inside the branch of another, and \cmd{VALID} gives the two different numbers so that each \cmd{ENDIF} closes its own. This
-    program classifies \reg{X} against 0 and 100: below 0 the class is 1, above 100 it is 3, and between the two it is 2. Register 01 takes the class,
-    and register 02 keeps the hundred.
+    An \cmd{IF} may sit inside the branch of another, and \cmd{VALID} gives each one a number of its own so that every \cmd{ENDIF} closes the right
+    structure. This program classifies a triangle by its three sides, which is the decision a solver takes before it starts. The sides sit in
+    \vr{S1}, \vr{S2} and \vr{S3}, the names HP42S PE\&T gives them. Register 01 gets 3 for equilateral, 2 for isosceles and 1 for scalene, and the
+    sides 5, 5 and 8 give 2.
 
-    \prog{LBL 'SPLIT'\\100 STO 02 DROP𝑥\\𝑥<? 0.\\\textbf{IF₃}\\\ \ 1 STO 01\\\textbf{ELSE₃}\\\ \ 𝑥>? 02\\\ \ \textbf{IF₄}\\\ \ \ \ 3 STO 01\\\ \ \textbf{ELSE₄}\\\ \ \ \ 2 STO 01\\\ \ \textbf{ENDIF₄}\\\textbf{ENDIF₃}\\RTN}
+    \prog{LBL 'TRI3'\\REM 'Based HP42S PE\&T p17'\\REM 'Sides in S1, S2 and S3, the names HP42S PE\&T uses'\\5 STO 'S1' DROP𝑥\\5 STO 'S2' DROP𝑥\\8 STO 'S3' DROP𝑥\\RCL 'S1'\\𝑥=? 'S2'\ \ \ \ \ \ \ ; first two sides equal ?\\\textbf{IF₃}\\\ \ RCL 'S2'\\\ \ 𝑥=? 'S3'\ \ \ \ \ ; and the third as well ?\\\ \ \textbf{IF₄}\\\ \ \ \ 3 STO 01\ \ \ ; all three equal, equilateral\\\ \ \textbf{ELSE₄}\\\ \ \ \ 2 STO 01\ \ \ ; two equal, isosceles\\\ \ \textbf{ENDIF₄}\\\textbf{ELSE₃}\\\ \ RCL 'S2'\\\ \ 𝑥=? 'S3'\ \ \ \ \ ; try the other two pairs\\\ \ \textbf{IF₅}\\\ \ \ \ 2 STO 01\\\ \ \textbf{ELSE₅}\\\ \ \ \ RCL 'S1'\\\ \ \ \ 𝑥=? 'S3'\\\ \ \ \ \textbf{IF₆}\\\ \ \ \ \ \ 2 STO 01\\\ \ \ \ \textbf{ELSE₆}\\\ \ \ \ \ \ 1 STO 01\ ; no pair equal, scalene\\\ \ \ \ \textbf{ENDIF₆}\\\ \ \textbf{ENDIF₅}\\\textbf{ENDIF₃}\\RTN}
+
+    The problem is the side-side-side triangle of the HP42S PE\&T, p17, where the three sides give the
+    three angles. The classification is what decides whether that calculation is worth starting.
 
 % ===================================================================================================
 \section{Examples for DO, WHILE, ENDDO}
@@ -479,14 +489,14 @@
     A test false on entry skips the body altogether, so a \cmd{DO} may run no iterations at all. This program enters with \reg{X} at 0 against a bound of 1,
     and register 01 keeps its 0.
 
-    \prog{LBL 'W0'\\0 STO 01\ \ 1 STO 00\\0\\\textbf{DO₂}\\\ \ 𝑥>? 00\\\textbf{WHILE₂}\\\ \ 99 STO 01\\\textbf{ENDDO₂}\\RTN}
+    \prog{LBL 'W0'\\CL𝑥 STO 01\ \ 1 STO 00\\0\\\textbf{DO₂}\\\ \ 𝑥>? 00\\\textbf{WHILE₂}\\\ \ 99 STO 01\\\textbf{ENDDO₂}\\RTN}
 
     \subsection{Nested DO}
 
     \cmd{DO} structures nest, each with its own partner number and its own test. This program runs three outer iterations with two inner iterations inside each
     of them, and register 03 counts the inner iterations.
 
-    \prog{LBL 'WW'\\3 STO 00\ \ 0 STO 02\ \ 0 STO 03\\\textbf{DO₃}\\\ \ RCL 00\ \ 𝑥>? 02\ \ ; outer: R00 above 0 ?\\\textbf{WHILE₃}\\\ \ DROP𝑥\ \ 2 STO 01\ \ ; DROP𝑥 not required, just cleaning up litter\\\ \ \textbf{DO₄}\\\ \ \ \ RCL 01\ \ 𝑥>? 02\ \ ; inner: R01 above 0 ?\\\ \ \textbf{WHILE₄}\\\ \ \ \ DROP𝑥\ \ INCR 03\ \ DECR 01\\\ \ \textbf{ENDDO₄}\\\ \ DROP𝑥\ \ DECR 00\\\textbf{ENDDO₃}\\RTN}
+    \prog{LBL 'WW'\\3 STO 00\ \ CL𝑥 STO 02\ \ CL𝑥 STO 03\\\textbf{DO₃}\\\ \ RCL 00\ \ 𝑥>? 02\ \ ; outer: R00 above 0 ?\\\textbf{WHILE₃}\\\ \ DROP𝑥\ \ 2 STO 01\ \ ; DROP𝑥 not required, just cleaning up litter\\\ \ \textbf{DO₄}\\\ \ \ \ RCL 01\ \ 𝑥>? 02\ \ ; inner: R01 above 0 ?\\\ \ \textbf{WHILE₄}\\\ \ \ \ DROP𝑥\ \ INCR 03\ \ DECR 01\\\ \ \textbf{ENDDO₄}\\\ \ DROP𝑥\ \ DECR 00\\\textbf{ENDDO₃}\\RTN}
 
     Register 03 finishes at 6.
 
@@ -496,46 +506,57 @@
 
     \subsection{Counting up}
 
-    \cmd{FOR} is given three values, a start, an end and a step. This program adds the integers 1 to 100, counting in register 00 and totalling in
-    register 01.
+    \cmd{FOR} is given three values, a start, an end and a step. This program works out where a body is at successive times, from the equation of
+    motion at constant velocity, $x = x_0 + vt$. It counts the time in \vr{COUNT}, from 0 to 15 seconds in steps of 5, with $x_0 = 10$ m in \vr{x0} and
+    $v = 20$ m/s in \vr{v}. Those are the names HP42S PE\&T gives them.
 
-    \prog{LBL 'SUM1'\\0 STO 01\\1 100 1\\\textbf{FOR} 00\\\ \ RCL 00 STO+ 01 DROP𝑥\ \ ; DROP𝑥 not required, just cleaning up litter\\\textbf{NEXT} 00\\RTN}
+    \prog{LBL 'DISPL'\\REM 'Based HP42S PE\&T p41'\\REM 'x = x0 + v t, at t = 0 to 15 s in 5 s steps'\\10 STO 'x0' DROP𝑥\ \ ; HP42S PE\&T 03: INPUT 'x0'\\20 STO 'v' DROP𝑥\ \ \ ; HP42S PE\&T 04: INPUT 'v'\\CL𝑥 STO 03 DROP𝑥\\15 STO 'tF' DROP𝑥\ \ ; HP42S PE\&T 05: INPUT 'tF'\\5 STO 'STEP' DROP𝑥\ ; HP42S PE\&T 06: INPUT 'STEP'\\0\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ ; t starts at 0\\RCL 'tF'\\RCL 'STEP'\ \ \ \ \ \ \ \ \ ; HP42S PE\&T 07 to 16 pack these two into one counter\\\textbf{FOR} 'COUNT'\ \ \ \ \ \ \ \ ; HP42S PE\&T 17: LBL 01\\\ \ RCL 'COUNT'\ \ \ \ \ \ ; HP42S PE\&T 18,19: RCL 'COUNT' then IP, the time\\\ \ RCL 'v'\\\ \ ×\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ ; HP42S PE\&T 20: RCL× 'v'\\\ \ RCL 'x0'\\\ \ +\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ ; HP42S PE\&T 21: RCL+ 'x0'\\\ \ STO 'x'\ \ \ \ \ \ \ \ \ \ ; HP42S PE\&T 22: STO 'x'\\\ \ STO+ 03\\\ \ DROP𝑥\ \ \ \ \ \ \ \ \ \ \ \ ; HP42S PE\&T 23: CLX\\\textbf{NEXT} 'COUNT'\ \ \ \ \ \ \ ; HP42S PE\&T 25,26: ISG 'COUNT' and GTO 01\\RTN}
 
-    Register 01 reads 5050 and the counter ends at 100.
+    The four values of $x$ are 10, 110, 210 and 310 metres. \vr{x} keeps the last of them, register 03 totals all four at 640, and \vr{COUNT}
+    ends at 15 and not at 20.
+
+    This is the \cmd{DISPL} program of the HP42S PE\&T, p41, where the same count is written with a
+    counter built by hand, an \cmd{ISG} and a \cmd{GTO}. \cmd{FOR} and \cmd{NEXT} are the same count written as one structure.
 
     \subsection{Counting up with \cmd{FOR𝑦ˣ}}
 
     \cmd{FOR𝑦ˣ} is given two values, a start and an end, and works the step out for itself. This program adds the integers 1 to 100, counting in
     register 00 and totalling in register 01.
 
-    \prog{LBL 'YS'\\0 STO 01\\1 100\\\textbf{FOR𝑦ˣ} 00\\\ \ RCL 00 STO+ 01 DROP𝑥\ \ ; DROP𝑥 not required, just cleaning up litter\\\textbf{NEXT} 00\\RTN}
+    \prog{LBL 'YS'\\CL𝑥 STO 01\\1 100\\\textbf{FOR𝑦ˣ} 00\\\ \ RCL 00 STO+ 01 DROP𝑥\ \ ; DROP𝑥 not required, just cleaning up litter\\\textbf{NEXT} 00\\RTN}
 
-    Register 01 reads 5050 and the counter ends at 100, which is what \cmd{SUM1} produces from an explicit step of 1.
+    Register 01 reads 5050 and the counter ends at 100. Written with \cmd{FOR}, the same count needs a third value, an explicit step of 1.
 
     \subsection{Counting down with \cmd{FOR𝑦ˣ}}
 
     An end below the start counts down, and \cmd{FOR𝑦ˣ} still takes no step. This program counts 10 down to 0 in register 02, and register 01 counts
     the iterations.
 
-    \prog{LBL 'YR'\\0 STO 01\\10\\0\\\textbf{FOR𝑦ˣ} 02\\\ \ INCR 01\\\textbf{NEXT} 02\\RTN}
+    \prog{LBL 'YR'\\CL𝑥 STO 01\\10\\0\\\textbf{FOR𝑦ˣ} 02\\\ \ INCR 01\\\textbf{NEXT} 02\\RTN}
 
     Register 01 reads 11 and the counter ends at 0.
 
-    \subsection{Counting in fractions}
+    \subsection{Sweeping a range}
 
-    A counter and a step need not be integers. This program counts 0 to 1 in steps of $0.1$, with the counter in the variable \vr{aas}. Eleven iterations
-    run, because both ends count.
+    The step sets how coarsely a range is sampled. This program sweeps an angle from 10 to 90 degrees in steps of 20, counting in the variable
+    \vr{ang}, and totals the sine of each angle. The first step is \cmd{DEG}, because the sine of an angle depends on the angular mode and the
+    program sets the mode it needs rather than take the one it finds. HP15C AFH samples its field intensity at 10, 30 and 50 degrees, and keeps
+    each reading as \vr{E}.
 
-    \prog{LBL 'FRAC'\\0 STO 01\\0 1 0.1\\\textbf{FOR} 'aas'\\\ \ INCR 01\\\textbf{NEXT} 'aas'\\RTN}
+    \prog{LBL 'FRAC'\\REM 'Based HP15C AFH p23'\\REM 'Sweeps 10 to 90 degrees in 20 degree steps'\\DEG\ \ \ \ \ \ \ ; HP15C AFH samples in degrees, so the mode is set here\\CL𝑥 STO 01\\CL𝑥 STO 02 DROP𝑥\\10\ \ \ \ \ \ \ \ ; HP15C AFH first sample angle\\90\ \ \ \ \ \ \ \ ; the last\\20\ \ \ \ \ \ \ \ ; HP15C AFH steps 10, 30, 50 by hand\\\textbf{FOR} 'ang'\\\ \ INCR 01\\\ \ RCL 'ang'\\\ \ SIN\ \ \ \ \ ; HP15C AFH evaluates its field intensity E\\\ \ STO 'E'\ ; HP15C AFH keeps E for the comparison that follows\\\ \ STO+ 02\\\ \ DROP𝑥\\\textbf{NEXT} 'ang'\\RTN}
 
-    Register 01 reads 11 and \vr{aas} ends at 1.
+    Five angles are visited, 10, 30, 50, 70 and 90, because both ends count. Register 01 reads 5, \vr{ang} ends at 90, and register 02 keeps
+    $3.379385241571816768108218554649464$.
+
+    The sweep is the one the HP15C AFH uses on p23, where an engineer samples the field intensity of a broadcasting
+    tower at 10, 30 and 50 degrees to find where its minimum lies.
 
     \subsection{A step that does not land on the end value}
 
     A step that never lands on the end value stops short of it. This program counts 0 to 1 in steps of $0.3$, so the counter takes 0, $0.3$,
     $0.6$ and $0.9$. The next value would be $1.2$, past the end, so counting ends there after four iterations.
 
-    \prog{LBL 'FRC3'\\0 STO 01\\0 1 0.3\\\textbf{FOR} 00\\\ \ INCR 01\\\textbf{NEXT} 00\\RTN}
+    \prog{LBL 'FRC3'\\CL𝑥 STO 01\\0 1 0.3\\\textbf{FOR} 00\\\ \ INCR 01\\\textbf{NEXT} 00\\RTN}
 
     Register 01 reads 4 and the counter ends at $0.9$.
 
@@ -545,14 +566,14 @@
 
     The first counts from 0 to $9 \times 2/9 = 2.0$ in steps of $2/9$. It runs the ten iterations expected of it.
 
-    \prog{LBL 'RND1'\\0 STO 01\\0\\2 9 ÷ 9 ×\\2 9 ÷\\\textbf{FOR} 00\\\ \ INCR 01\\\textbf{NEXT} 00\\RTN}
+    \prog{LBL 'RND1'\\CL𝑥 STO 01\\0\\2 9 ÷ 9 ×\\2 9 ÷\\\textbf{FOR} 00\\\ \ INCR 01\\\textbf{NEXT} 00\\RTN}
 
     Register 01 reads 10.
 
     The second uses $5/9$, counting from 0 to $9 \times 5/9 = 5.0$. It runs nine iterations, one fewer than expected, because the ninth
     addition lands past the end and the iteration on the end value never runs.
 
-    \prog{LBL 'RND2'\\0 STO 01\\0\\5 9 ÷ 9 ×\\5 9 ÷\\\textbf{FOR} 00\\\ \ INCR 01\\\textbf{NEXT} 00\\RTN}
+    \prog{LBL 'RND2'\\CL𝑥 STO 01\\0\\5 9 ÷ 9 ×\\5 9 ÷\\\textbf{FOR} 00\\\ \ INCR 01\\\textbf{NEXT} 00\\RTN}
 
     Register 01 reads 9, and the counter ends at $4.444444444444444444444444444444447$.
 
@@ -560,7 +581,7 @@
     $0.6666666666666666666666666666666667$, is a little over two thirds, so three of them should overshoot 2. The additions round the other way, land
     exactly on 2, and a fourth iteration runs.
 
-    \prog{LBL 'RND3'\\0 STO 01\\0 2 2 3 ÷\\\textbf{FOR} 'ab'\\\ \ INCR 01\\\textbf{NEXT} 'ab'\\RTN}
+    \prog{LBL 'RND3'\\CL𝑥 STO 01\\0 2 2 3 ÷\\\textbf{FOR} 'ab'\\\ \ INCR 01\\\textbf{NEXT} 'ab'\\RTN}
 
     Register 01 reads 4, and \vr{ab} ends at 2, which is the end value.
 
@@ -588,21 +609,21 @@
 
     A negative step counts down, where past the end means below it. This program counts 10 down to 0 in register 02, for eleven iterations.
 
-    \prog{LBL 'REV'\\0 STO 01\\10\\0\\-1\\\textbf{FOR} 02\\\ \ INCR 01\\\textbf{NEXT} 02\\RTN}
+    \prog{LBL 'REV'\\CL𝑥 STO 01\\10\\0\\-1\\\textbf{FOR} 02\\\ \ INCR 01\\\textbf{NEXT} 02\\RTN}
 
     \subsection{Counting down in fractions}
 
     A counter may be a variable rather than a register. This program counts 1 down to 0 in steps of $-0.25$, five iterations, counting in the
     \emph{variable} named A. The quotes make it the variable, because a bare A is the stack register A, which \cmd{FOR} refuses.
 
-    \prog{LBL 'RVFR'\\0 STO 01\\1\\0\\-0.25\\\textbf{FOR} 'A'\\\ \ INCR 01\\\textbf{NEXT} 'A'\\RTN}
+    \prog{LBL 'RVFR'\\CL𝑥 STO 01\\1\\0\\-0.25\\\textbf{FOR} 'A'\\\ \ INCR 01\\\textbf{NEXT} 'A'\\RTN}
 
     \subsection{When the start is already past the end}
 
     The comparison is at the \cmd{NEXT}, so a body runs once even when the start is already past the end. This program starts at 5 with an end of 1 and
     a step of 1: register 01 reads 99, and register 02 keeps the start value 5.
 
-    \prog{LBL 'F0'\\0 STO 01\\5 1 1\\\textbf{FOR} 02\\\ \ 99 STO 01\\\textbf{NEXT} 02\\RTN}
+    \prog{LBL 'F0'\\CL𝑥 STO 01\\5 1 1\\\textbf{FOR} 02\\\ \ 99 STO 01\\\textbf{NEXT} 02\\RTN}
 
     \subsection{Nested FOR}
 
@@ -613,15 +634,18 @@
 
     Ninety-six lines print, eight for each row of the table.
 
-    \subsection{The indirect counter forms}
+    \subsection{The counter as an address}
 
-    A counter may be named directly, or through a register or a variable that gives its number. This program runs a three-iteration count in each of those
-    forms.
+    A counter may be a named variable as readily as a register, and the body may use it to reach another register. This program counts in \vr{COUNT},
+    the name HP42S PE\&T gives it, and zeroes the block from register 11 to register 15.
 
-    \prog{LBL 'CTRS'\\LocR 01\\1 3 1\\\textbf{FOR} .00\\\textbf{NEXT} .00\\10 STO 05\\1 ENTER 3 ENTER 1\\\textbf{FOR} →05\\\textbf{NEXT} →05\\20 STO 'var'\\1 ENTER 3 ENTER 1\\\textbf{FOR} →'var'\\\textbf{NEXT} →'var'\\RTN}
+    \prog{LBL 'CLEAR'\\REM 'Based HP42S PE\&T p44'\\REM 'Zeroes the block R11..R15 through the counter'\\7 STO 11 DROP𝑥\\7 STO 12 DROP𝑥\\7 STO 13 DROP𝑥\\7 STO 14 DROP𝑥\\7 STO 15 DROP𝑥\\CL𝑥 STO 01 DROP𝑥\\11\ \ \ \ \ \ \ \ \ \ \ \ \ ; HP42S PE\&T 03,04: FIRST? prompt\\15\ \ \ \ \ \ \ \ \ \ \ \ \ ; HP42S PE\&T 06,07: LAST? prompt\\1\\\textbf{FOR} 'COUNT'\ \ \ \ ; HP42S PE\&T 11: LBL 10\\\ \ 0\ \ \ \ \ \ \ \ \ \ \ \ ; HP42S PE\&T 12\\\ \ STO →'COUNT'\ ; HP42S PE\&T 13: STO IND 'COUNT'\\\ \ DROP𝑥\\\ \ INCR 01\\\textbf{NEXT} 'COUNT'\ \ \ ; HP42S PE\&T 14,15: ISG 'COUNT' and GTO 10\\RTN}
 
-    The first counts in local register .00. The second counts in register 10, because register 05 contains a 10. The third counts in register 20, because
-    the variable \vr{var} contains a 20. The named register must exist, or the \cmd{FOR} errors.
+    Every one of the five registers reads 0 afterwards and register 01 reads 5. The five sevens are there only so that a run proves the clearing
+    happened.
+
+    \cmd{STO →00} stores into the register that register 00 names, so the counter is the address. The HP42S PE\&T gives the same task on p44, where the first and the last register have to be packed into one counter of the form
+    \lit{first.last} and stepped with \cmd{ISG}. \cmd{FOR} takes the first and the last as two of its own three values, so nothing has to be packed.
 
 % ===================================================================================================
 \section{Examples for REPEAT, UNTIL}
@@ -645,14 +669,14 @@
     register 01 still reads 99, where \cmd{W0} of Section \ref{while} leaves its body unrun. The \cmd{DROP𝑥} matters: the test reads \reg{X}, so the
     body must leave the value it is meant to test there. A 99 left in \reg{X} would be tested instead, and the structure would never end.
 
-    \prog{LBL 'R0'\\0 STO 01\ \ 1 STO 00\\0\\\textbf{REPEAT₂}\\\ \ 99 STO 01 DROP𝑥\\\ \ 𝑥≤? 00\\\textbf{UNTIL₂}\\RTN}
+    \prog{LBL 'R0'\\CL𝑥 STO 01\ \ 1 STO 00\\0\\\textbf{REPEAT₂}\\\ \ 99 STO 01 DROP𝑥\\\ \ 𝑥≤? 00\\\textbf{UNTIL₂}\\RTN}
 
     \subsection{Nested REPEAT}
 
     \cmd{REPEAT} structures nest, each with its own partner number, so the inner structure closes on its own \cmd{UNTIL₂}. This program runs three
     outer iterations with two inner iterations inside each of them, and register 03 counts the inner ones.
 
-    \prog{LBL 'RR'\\3 STO 00\ \ 0 STO 02\ \ 0 STO 03\ \ DROP𝑥\\\textbf{REPEAT₃}\\\ \ 2 STO 01\ \ DROP𝑥\\\ \ \textbf{REPEAT₄}\\\ \ \ \ INCR 03\ \ DECR 01\\\ \ \ \ RCL 01\ \ 𝑥≤? 02\\\ \ \textbf{UNTIL₄}\\\ \ DROP𝑥\ \ DECR 00\\\ \ RCL 00\ \ 𝑥≤? 02\\\textbf{UNTIL₃}\\RTN}
+    \prog{LBL 'RR'\\3 STO 00\ \ CL𝑥 STO 02\ \ CL𝑥 STO 03\ \ DROP𝑥\\\textbf{REPEAT₃}\\\ \ 2 STO 01\ \ DROP𝑥\\\ \ \textbf{REPEAT₄}\\\ \ \ \ INCR 03\ \ DECR 01\\\ \ \ \ RCL 01\ \ 𝑥≤? 02\\\ \ \textbf{UNTIL₄}\\\ \ DROP𝑥\ \ DECR 00\\\ \ RCL 00\ \ 𝑥≤? 02\\\textbf{UNTIL₃}\\RTN}
 
     Register 03 finishes at 6.
 
@@ -662,18 +686,24 @@
 
     \subsection{IF inside FOR}
 
-    An \cmd{IF} sits inside a \cmd{FOR} body like any other step. This program counts the even numbers in 1 to 10.
+    An \cmd{IF} sits inside a \cmd{FOR} body like any other step. This program searches the block from register 11 to register 15 for the largest
+    value it contains, keeping that value in register 01 and the register it came from in register 02.
 
-    \prog{LBL 'EVEN'\\0 STO 01\\1 10 1\\\textbf{FOR} 00\\\ \ RCL 00\\\ \ EVEN?\\\ \ \textbf{IF₅}\\\ \ \ \ INCR 01\\\ \ \textbf{ENDIF₅}\\\ \ DROP𝑥\ \ ; not required, just cleaning up litter\\\textbf{NEXT} 00\\RTN}
+    \prog{LBL 'MAXR'\\REM 'Based HP42S PE\&T p152'\\REM 'Largest of R11..R15, and where it was found'\\3 STO 11 DROP𝑥\\17 STO 12 DROP𝑥\\8 STO 13 DROP𝑥\\42 STO 14 DROP𝑥\\11 STO 15 DROP𝑥\\-99 STO 01 DROP𝑥\ ; below normal limit\\-77 STO 02 DROP𝑥\ ; below normal limit\\11 15 1\\\textbf{FOR} 00\ \ \ \ \ \ \ \ \ \ \ ; HP42S PE\&T 06: LBL 01\\\ \ RCL →00\ \ \ \ \ \ \ \ ; HP42S PE\&T 07: RCLEL, the next element\\\ \ 𝑥>? 01\ \ \ \ \ \ \ \ \ ; HP42S PE\&T 10: X≥Y?, against the best so far\\\ \ \textbf{IF₇}\ \ \ \ \ \ \ \ \ \ \ \ ; HP42S PE\&T 11,12: GTO 04 true, GTO 03 false\\\ \ \ \ STO 01\ \ \ \ \ \ \ ; HP42S PE\&T 16: the new best is kept\\\ \ \ \ RCL 00\\\ \ \ \ STO 02\ \ \ \ \ \ \ ; HP42S PE\&T 17: RCLIJ, where it was found\\\ \ \ \ DROP𝑥\\\ \ \textbf{ENDIF₇}\\\ \ DROP𝑥\\\textbf{NEXT} 00\ \ \ \ \ \ \ \ \ \ ; HP42S PE\&T 22,23: J+ then FC? 77\\RCL 02\\RCL 01\ \ \ \ \ \ \ \ \ \ \ ; HP42S PE\&T returns the element in X and where it was found in Y\\RTN}
 
-    Register 01 reads 5.
+    Register 01 reads 42 and register 02 reads 14, so the largest of 3, 17, 8, 42 and 11 was found in register 14. The last two steps leave the same
+    pair on the stack, the value in \reg{X} and its place in \reg{Y}, which is how HP42S PE\&T returns them. The $-99$ and $-77$ are starting values
+    below the normal limit, so a run that did nothing is not mistaken for a run that found something.
+
+    The HP42S PE\&T searches a matrix the same way on p152, stepping through it with \cmd{J+} and reading a flag to
+    learn where the data ends. Here the block is five registers and the \cmd{FOR} counts them, so the search is the structure rather than a flag.
 
     \subsection{DO inside FOR}
 
     A \cmd{DO} nests inside a \cmd{FOR} body just as an \cmd{IF} does. This program takes each $n$ from 2 to 5 and halves it until it no longer exceeds
     1, and register 01 totals the halvings.
 
-    \prog{LBL 'MIXED'\\0 STO 01\ \ 1 STO 02\\2 5 1\\\textbf{FOR} 03\\\ \ RCL 03\\\ \ \textbf{DO₅}\\\ \ \ \ 𝑥>? 02\\\ \ \textbf{WHILE₅}\\\ \ \ \ 2 ÷\ \ INCR 01\\\ \ \textbf{ENDDO₅}\\\ \ DROP𝑥\ \ ; not required, just cleaning up litter\\\textbf{NEXT} 03\\RTN}
+    \prog{LBL 'MIXED'\\CL𝑥 STO 01\ \ 1 STO 02\\2 5 1\\\textbf{FOR} 03\\\ \ RCL 03\\\ \ \textbf{DO₅}\\\ \ \ \ 𝑥>? 02\\\ \ \textbf{WHILE₅}\\\ \ \ \ 2 ÷\ \ INCR 01\\\ \ \textbf{ENDDO₅}\\\ \ DROP𝑥\ \ ; not required, just cleaning up litter\\\textbf{NEXT} 03\\RTN}
 
     The halvings are $1 + 2 + 2 + 3$, so register 01 reads 8.
 
@@ -683,7 +713,7 @@
     Local labels and the older test-and-jump style keep working inside a structure. \cmd{EVEN?} with a \cmd{GTO} skips the count for even numbers,
     jumping to \cmd{LBL 01} further down the same body. Register 01 counts the odd numbers in 1 to 5.
 
-    \prog{LBL 'LLOC'\\0 STO 01\\1 5 1\\\textbf{FOR} 00\\\ \ RCL 00\\\ \ EVEN?\\\ \ \ \ GTO 01\\\ \ INCR 01\\\ \ LBL 01\\\ \ DROP𝑥\ \ ; not required, just cleaning up litter\\\textbf{NEXT} 00\\RTN}
+    \prog{LBL 'LLOC'\\CL𝑥 STO 01\\1 5 1\\\textbf{FOR} 00\\\ \ RCL 00\\\ \ EVEN?\\\ \ \ \ GTO 01\\\ \ INCR 01\\\ \ LBL 01\\\ \ DROP𝑥\ \ ; not required, just cleaning up litter\\\textbf{NEXT} 00\\RTN}
 
     Register 01 reads 3. The jump stays inside the structure, which is what keeps it safe.
 
@@ -693,7 +723,7 @@
     A \cmd{RTN} inside a structure closes every structure open above it and returns. This program leaves its \cmd{FOR} the moment the running sum
     exceeds 100, the \cmd{RTN} ending the \cmd{IF} and the \cmd{FOR} together.
 
-    \prog{LBL 'ERTN'\\0 STO 01\ \ 100 STO 02\\1 1000 1\\\textbf{FOR} 00\\\ \ RCL 00 STO+ 01 DROP𝑥\\\ \ RCL 01\\\ \ 𝑥>? 02\\\ \ \textbf{IF₆}\\\ \ \ \ RTN\\\ \ \textbf{ENDIF₆}\\\ \ DROP𝑥\ \ ; not required, just cleaning up litter\\\textbf{NEXT} 00\\RTN}
+    \prog{LBL 'ERTN'\\CL𝑥 STO 01\ \ 100 STO 02\\1 1000 1\\\textbf{FOR} 00\\\ \ RCL 00 STO+ 01 DROP𝑥\\\ \ RCL 01\\\ \ 𝑥>? 02\\\ \ \textbf{IF₆}\\\ \ \ \ RTN\ \ \ \ \ \ \ \ \ \ \ \ \ ; early return\\\ \ \textbf{ENDIF₆}\\\ \ DROP𝑥\ \ ; not required, just cleaning up litter\\\textbf{NEXT} 00\\RTN}
 
     The sum first exceeds 100 at $n = 14$, where $1 + \cdots + 14 = 105$. Register 01 reads 105 and the counter ends at 14.
 
@@ -829,10 +859,11 @@
     body around them stays indented. \cmd{ENDIF}, \cmd{ENDDO}, \cmd{UNTIL} and \cmd{NEXT} come back to that column to close. A step's column thus names
     the body it belongs to, and its distance from the margin gives the depth.
 
-    A test and the \cmd{IF}, \cmd{WHILE} or \cmd{UNTIL} below it share one column, the two being one action. A test in the older style indents the
+    A test and the \cmd{IF} below it share one column, the two being one action. A \cmd{WHILE} or an \cmd{UNTIL} is different: its test is a step of
+    the body and stays indented, while the \cmd{WHILE} or \cmd{UNTIL} returns to its opening command's column. A test in the older style indents the
     step it may skip instead, so \cmd{EVEN?} with a \cmd{GTO} under it puts that \cmd{GTO} one level in. Section \ref{locals} shows one.
 
-    \prog{LBL 'IND'\\\ \ DO₁\\\ \ \ \ 𝑥≠? 1.\\\ \ WHILE₁\\\ \ \ \ INCR Y\\\ \ \ \ EVEN?\\\ \ \ \ IF₁\\\ \ \ \ \ \ 2\\\ \ \ \ \ \ ÷\\\ \ \ \ ELSE₁\\\ \ \ \ \ \ 3\\\ \ \ \ \ \ ×\\\ \ \ \ ENDIF₁\\\ \ ENDDO₁\\\ \ RTN\\END}
+    \prog{LBL 'MIXED'\\CL𝑥\\STO 01\\1\\STO 02\\2\\5\\1\\\textbf{FOR} 03\\\ \ RCL 03\\\ \ \textbf{DO₅}\\\ \ \ \ 𝑥>? 02\\\ \ \textbf{WHILE₅}\\\ \ \ \ 2\\\ \ \ \ ÷\\\ \ \ \ INCR 01\\\ \ \textbf{ENDDO₅}\\\ \ DROP𝑥\\\textbf{NEXT} 03\\RTN}
 
     The screen is narrower than a file. The program editor draws four levels of indent and no more, so the fifth level and anything deeper shares the
     fourth level's column rather than pushing steps off the right-hand edge. An exported listing has no such limit and indents as deep as the program
@@ -873,6 +904,20 @@
 
 % ===================================================================================================
 \clearpage
+\begingroup
+\small
+\begin{thebibliography}{99}
+\bibitem{HP42S} Hewlett-Packard Company, \emph{HP-42S RPN Scientific: Programming Examples and
+    Techniques}, edition 1, July 1988. Reorder number 00042-90020, manufacturing number 00042-90019.
+    Corvallis Division, 1000 N.E. Circle Blvd., Corvallis, Oregon 97330, USA.
+    \copyright{} Hewlett-Packard Company 1988. Used as HP42S PE\&T in the text, with the page of the
+    annotated listing.
+\bibitem{HP15C} Hewlett-Packard Company, \emph{HP-15C Advanced Functions Handbook}, August 1982.
+    Part number 00015-90011, printed in the U.S.A. Hewlett-Packard Company, Palo Alto, California
+    94304, USA. \copyright{} Hewlett-Packard Company 1982, 2012 Hewlett-Packard Development Company,
+    LP. Used as HP15C AFH in the text.
+\end{thebibliography}
+\endgroup
 
 \colophon{00.109.03.04a0.int +++}
 

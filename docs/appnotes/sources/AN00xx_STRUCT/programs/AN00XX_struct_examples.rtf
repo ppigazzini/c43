@@ -1,483 +1,611 @@
 {\rtf1\ansi\ansicpg1252\deff0\nouicompat{\fonttbl{\f0\fnil\fcharset0 C47__StandardFont;}}{\pard\sl240\slmult1\f0\fs24\lang9\f0\loch
 C47 Program file export: Export format version 3, C47 program version 1.
  \par
-0000: { Prgm #2/2: 3672 bytes / 450 steps } \par
+0000: { Prgm #2/2: 4493 bytes / 577 steps } \par
 \par
 0001:  LBL \u8216?ALLPGM\u8217?\par
 0002:    REM \u8216?Runs every example below, in order\u8217?\par
 0003:    5\par
 0004:    CHS\par
-0005:    XEQ \u8216?CLMP\u8217?\par
+0005:    XEQ \u8216?NEG1-X\u8217?\par
 0006:    DROPx\par
 0007:    5\par
 0008:    CHS\par
 0009:    XEQ \u8216?SGN1\u8217?\par
 0010:    DROPx\par
-0011:    150\par
-0012:    XEQ \u8216?SPLIT\u8217?\par
-0013:    DROPx\par
-0014:    12\par
-0015:    XEQ \u8216?HALF\u8217?\par
-0016:    DROPx\par
-0017:    XEQ \u8216?W0\u8217?\par
-0018:    XEQ \u8216?WW\u8217?\par
-0019:    XEQ \u8216?SUM1\u8217?\par
-0020:    XEQ \u8216?YS\u8217?\par
-0021:    XEQ \u8216?YR\u8217?\par
-0022:    12\par
-0023:    XEQ \u8216?RHLF\u8217?\par
-0024:    DROPx\par
-0025:    XEQ \u8216?R0\u8217?\par
-0026:    XEQ \u8216?RR\u8217?\par
-0027:    XEQ \u8216?FRAC\u8217?\par
-0028:    XEQ \u8216?FRC3\u8217?\par
-0029:    XEQ \u8216?RND1\u8217?\par
-0030:    XEQ \u8216?RND2\u8217?\par
-0031:    XEQ \u8216?RND3\u8217?\par
-0032:    XEQ \u8216?REV\u8217?\par
-0033:    XEQ \u8216?RVFR\u8217?\par
-0034:    XEQ \u8216?F0\u8217?\par
-0035:    XEQ \u8216?TBL\u8217?\par
-0036:    XEQ \u8216?CTRS\u8217?\par
-0037:    XEQ \u8216?EVEN\u8217?\par
-0038:    XEQ \u8216?MIXED\u8217?\par
-0039:    XEQ \u8216?LLOC\u8217?\par
-0040:    XEQ \u8216?ERTN\u8217?\par
-0041:    RTN\par
-0042:    REM \u8216?STRUCT note examples: IF, WHILE and FOR\u8217?\par
+0011:    XEQ \u8216?TRI3\u8217?\par
+0012:    12\par
+0013:    XEQ \u8216?HALF\u8217?\par
+0014:    DROPx\par
+0015:    XEQ \u8216?W0\u8217?\par
+0016:    XEQ \u8216?WW\u8217?\par
+0017:    XEQ \u8216?DISPL\u8217?\par
+0018:    XEQ \u8216?YS\u8217?\par
+0019:    XEQ \u8216?YR\u8217?\par
+0020:    XEQ \u8216?POLY\u8217?\par
+0021:    12\par
+0022:    XEQ \u8216?RHLF\u8217?\par
+0023:    DROPx\par
+0024:    XEQ \u8216?R0\u8217?\par
+0025:    XEQ \u8216?RR\u8217?\par
+0026:    XEQ \u8216?FRAC\u8217?\par
+0027:    XEQ \u8216?FRC3\u8217?\par
+0028:    XEQ \u8216?RND1\u8217?\par
+0029:    XEQ \u8216?RND2\u8217?\par
+0030:    XEQ \u8216?RND3\u8217?\par
+0031:    XEQ \u8216?REV\u8217?\par
+0032:    XEQ \u8216?RVFR\u8217?\par
+0033:    XEQ \u8216?F0\u8217?\par
+0034:    XEQ \u8216?TBL\u8217?\par
+0035:    XEQ \u8216?CLEAR\u8217?\par
+0036:    XEQ \u8216?MAXR\u8217?\par
+0037:    XEQ \u8216?MIXED\u8217?\par
+0038:    XEQ \u8216?LLOC\u8217?\par
+0039:    XEQ \u8216?ERTN\u8217?\par
+0040:    RTN\par
+0041:    REM \u8216?STRUCT note examples: IF, WHILE and FOR\u8217?\par
 \par
-0043:    LBL \u8216?CLMP\u8217?\par
-0044:    REM \u8216?IF without ELSE. A negative X comes out as zero, anything else passes through.\u8217?\par
-0045:    x< ? 0.\par
-0046:    IF\u8321?\par
-0047:      CLX\par
-0048:    ENDIF\u8321?\par
-0049:    RTN\par
+0042:    LBL \u8216?NEG1-X\u8217?\par
+0043:    REM \u8216?IF without ELSE. A negative X comes out as 1-X, anything else is unchanged.\u8217?\par
+0044:    x< ? 0.\par
+0045:    IF\u8321?\par
+0046:      1\par
+0047:      -\par
+0048:      CHS\par
+0049:    ENDIF\u8321?\par
+0050:    RTN\par
 \par
-0050:    LBL \u8216?SGN1\u8217?\par
-0051:    REM \u8216?IF with ELSE. R01 gets -1 when X is negative, else 1.\u8217?\par
-0052:    x< ? 0.\par
-0053:    IF\u8322?\par
-0054:      -1\par
-0055:      STO 01\par
-0056:    ELSE\u8322?\par
-0057:      1\par
-0058:      STO 01\par
-0059:    ENDIF\u8322?\par
-0060:    RTN\par
+0051:    LBL \u8216?SGN1\u8217?\par
+0052:    REM \u8216?IF with ELSE. R01 gets -1 when X is negative, else 1.\u8217?\par
+0053:    x< ? 0.\par
+0054:    IF\u8322?\par
+0055:      -1\par
+0056:      STO 01\par
+0057:    ELSE\u8322?\par
+0058:      1\par
+0059:      STO 01\par
+0060:    ENDIF\u8322?\par
+0061:    RTN\par
 \par
-0061:    LBL \u8216?SPLIT\u8217?\par
-0062:    REM \u8216?Nested IF. X against 0 and 100: R01 gets 1 below, 3 above, 2 between. R02 holds the hundred.\u8217?\par
-0063:    100\par
-0064:    STO 02\par
-0065:    DROPx\par
-0066:    x< ? 0.\par
-0067:    IF\u8323?\par
-0068:      1\par
-0069:      STO 01\par
-0070:    ELSE\u8323?\par
-0071:      x> ? 02\par
-0072:      IF\u8324?\par
-0073:        3\par
-0074:        STO 01\par
-0075:      ELSE\u8324?\par
-0076:        2\par
-0077:        STO 01\par
-0078:      ENDIF\u8324?\par
-0079:    ENDIF\u8323?\par
-0080:    RTN\par
+0062:    LBL \u8216?TRI3\u8217?\par
+0063:    REM \u8216?Based HP42S PE&T p17\u8217?\par
+0064:    REM \u8216?Sides in S1, S2 and S3, the names HP42S PE&T uses. R01 gets 3 equilateral, 2 isosceles, 1 scalene.\u8217?\par
+0065:    5\par
+0066:    STO \u8216?S1\u8217?\par
+0067:    DROPx\par
+0068:    5\par
+0069:    STO \u8216?S2\u8217?\par
+0070:    DROPx\par
+0071:    8\par
+0072:    STO \u8216?S3\u8217?\par
+0073:    DROPx\par
+0074:    RCL \u8216?S1\u8217?\par
+0075:    x= ? \u8216?S2\u8217?\par
+0076:    IF\u8323?\par
+0077:      RCL \u8216?S2\u8217?\par
+0078:      x= ? \u8216?S3\u8217?\par
+0079:      IF\u8324?\par
+0080:        3\par
+0081:        STO 01\par
+0082:      ELSE\u8324?\par
+0083:        2\par
+0084:        STO 01\par
+0085:      ENDIF\u8324?\par
+0086:    ELSE\u8323?\par
+0087:      RCL \u8216?S2\u8217?\par
+0088:      x= ? \u8216?S3\u8217?\par
+0089:      IF\u8325?\par
+0090:        2\par
+0091:        STO 01\par
+0092:      ELSE\u8325?\par
+0093:        RCL \u8216?S1\u8217?\par
+0094:        x= ? \u8216?S3\u8217?\par
+0095:        IF\u8326?\par
+0096:          2\par
+0097:          STO 01\par
+0098:        ELSE\u8326?\par
+0099:          1\par
+0100:          STO 01\par
+0101:        ENDIF\u8326?\par
+0102:      ENDIF\u8325?\par
+0103:    ENDIF\u8323?\par
+0104:    RTN\par
 \par
-0081:    LBL \u8216?HALF\u8217?\par
-0082:    REM \u8216?An ordinary WHILE. Halve X until it no longer exceeds 1. X = 12 gives R01 = 4 and X = 0.75.\u8217?\par
-0083:    0\par
-0084:    STO 01\par
-0085:    1\par
-0086:    STO 00\par
-0087:    DROPx\par
-0088:    DROPx\par
-0089:    DO\u8321?\par
-0090:      x> ? 00\par
-0091:    WHILE\u8321?\par
-0092:      2\par
-0093:      \u247?\par
-0094:      INCR 01\par
-0095:    ENDDO\u8321?\par
-0096:    RTN\par
+0105:    LBL \u8216?HALF\u8217?\par
+0106:    REM \u8216?An ordinary WHILE. Halve X until it no longer exceeds 1. X = 12 gives R01 = 4 and X = 0.75.\u8217?\par
+0107:    0\par
+0108:    STO 01\par
+0109:    1\par
+0110:    STO 00\par
+0111:    DROPx\par
+0112:    DROPx\par
+0113:    DO\u8321?\par
+0114:      x> ? 00\par
+0115:    WHILE\u8321?\par
+0116:      2\par
+0117:      \u247?\par
+0118:      INCR 01\par
+0119:    ENDDO\u8321?\par
+0120:    RTN\par
 \par
-0097:    LBL \u8216?W0\u8217?\par
-0098:    REM \u8216?A test false on entry. The body never runs, so R01 stays 0.\u8217?\par
-0099:    0\par
-0100:    STO 01\par
-0101:    1\par
-0102:    STO 00\par
-0103:    0\par
-0104:    DO\u8322?\par
-0105:      x> ? 00\par
-0106:    WHILE\u8322?\par
-0107:      99\par
-0108:      STO 01\par
-0109:    ENDDO\u8322?\par
-0110:    RTN\par
+0121:    LBL \u8216?W0\u8217?\par
+0122:    REM \u8216?A test false on entry. The body never runs, so R01 stays 0.\u8217?\par
+0123:    CLX\par
+0124:    STO 01\par
+0125:    1\par
+0126:    STO 00\par
+0127:    0\par
+0128:    DO\u8322?\par
+0129:      x> ? 00\par
+0130:    WHILE\u8322?\par
+0131:      99\par
+0132:      STO 01\par
+0133:    ENDDO\u8322?\par
+0134:    RTN\par
 \par
-0111:    LBL \u8216?WW\u8217?\par
-0112:    REM \u8216?Nested WHILE. Three outer passes, two inner passes each, so R03 finishes at 6.\u8217?\par
-0113:    3\par
-0114:    STO 00\par
-0115:    0\par
-0116:    STO 02\par
-0117:    0\par
-0118:    STO 03\par
-0119:    DO\u8323?\par
-0120:      RCL 00\par
-0121:      x> ? 02\par
-0122:    WHILE\u8323?\par
-0123:      DROPx\par
-0124:      2\par
-0125:      STO 01\par
-0126:      DO\u8324?\par
-0127:        RCL 01\par
-0128:        x> ? 02\par
-0129:      WHILE\u8324?\par
-0130:        DROPx\par
-0131:        INCR 03\par
-0132:        DECR 01\par
-0133:      ENDDO\u8324?\par
-0134:      DROPx\par
-0135:      DECR 00\par
-0136:    ENDDO\u8323?\par
-0137:    RTN\par
+0135:    LBL \u8216?WW\u8217?\par
+0136:    REM \u8216?Nested WHILE. Three outer iterations, two inner each, so R03 finishes at 6.\u8217?\par
+0137:    3\par
+0138:    STO 00\par
+0139:    CLX\par
+0140:    STO 02\par
+0141:    CLX\par
+0142:    STO 03\par
+0143:    DO\u8323?\par
+0144:      RCL 00\par
+0145:      x> ? 02\par
+0146:    WHILE\u8323?\par
+0147:      DROPx\par
+0148:      2\par
+0149:      STO 01\par
+0150:      DO\u8324?\par
+0151:        RCL 01\par
+0152:        x> ? 02\par
+0153:      WHILE\u8324?\par
+0154:        DROPx\par
+0155:        INCR 03\par
+0156:        DECR 01\par
+0157:      ENDDO\u8324?\par
+0158:      DROPx\par
+0159:      DECR 00\par
+0160:    ENDDO\u8323?\par
+0161:    RTN\par
 \par
-0138:    LBL \u8216?SUM1\u8217?\par
-0139:    REM \u8216?The sum of 1 to 100. R01 reads 5050 and the counter ends at 100.\u8217?\par
-0140:    0\par
-0141:    STO 01\par
-0142:    1\par
-0143:    100\par
-0144:    1\par
-0145:    FOR 00\par
-0146:      RCL 00\par
-0147:      STO+ 01\par
-0148:      DROPx\par
-0149:    NEXT 00\par
-0150:    RTN\par
-\par
-0151:    LBL \u8216?YS\u8217?\par
-0152:    REM \u8216?The same sum with FORyx, two numbers instead of three. R01 reads 5050 and the counter ends at 100.\u8217?\par
-0153:    0\par
-0154:    STO 01\par
-0155:    1\par
-0156:    100\par
-0157:    FOR\u10736? 00\par
-0158:      RCL 00\par
-0159:      STO+ 01\par
-0160:      DROPx\par
-0161:    NEXT 00\par
-0162:    RTN\par
-\par
-0163:    LBL \u8216?YR\u8217?\par
-0164:    REM \u8216?FORyx counting down, the end value below the start. Ten down to zero, eleven passes, R01 reads 11.\u8217?\par
-0165:    0\par
-0166:    STO 01\par
-0167:    10\par
-0168:    0\par
-0169:    FOR\u10736? 02\par
-0170:      INCR 01\par
-0171:    NEXT 02\par
-0172:    RTN\par
-\par
-0173:    LBL \u8216?RHLF\u8217?\par
-0174:    REM \u8216?The halving loop written with REPEAT. X = 12 gives R01 = 4 and X = 0.75, the same as HALF.\u8217?\par
-0175:    0\par
-0176:    STO 01\par
-0177:    1\par
-0178:    STO 00\par
+0162:    LBL \u8216?DISPL\u8217?\par
+0163:    REM \u8216?Based HP42S PE&T p41\u8217?\par
+0164:    REM \u8216?x = x0 + v t, at t = 0 to 15 s in 5 s steps\u8217?\par
+0165:    10\par
+0166:    STO \u8216?x0\u8217?\par
+0167:    DROPx\par
+0168:    20\par
+0169:    STO \u8216?v\u8217?\par
+0170:    DROPx\par
+0171:    CLX\par
+0172:    STO 03\par
+0173:    DROPx\par
+0174:    15\par
+0175:    STO \u8216?tF\u8217?\par
+0176:    DROPx\par
+0177:    5\par
+0178:    STO \u8216?STEP\u8217?\par
 0179:    DROPx\par
-0180:    DROPx\par
-0181:    REPEAT\u8321?\par
-0182:      2\par
-0183:      \u247?\par
-0184:      INCR 01\par
-0185:      x\u8804? ? 00\par
-0186:    UNTIL\u8321?\par
-0187:    RTN\par
+0180:    0\par
+0181:    RCL \u8216?tF\u8217?\par
+0182:    RCL \u8216?STEP\u8217?\par
+0183:    FOR \u8216?COUNT\u8217?\par
+0184:      RCL \u8216?COUNT\u8217?\par
+0185:      RCL \u8216?v\u8217?\par
+0186:      \u215?\par
+0187:      RCL \u8216?x0\u8217?\par
+0188:      +\par
+0189:      STO \u8216?x\u8217?\par
+0190:      STO+ 03\par
+0191:      DROPx\par
+0192:    NEXT \u8216?COUNT\u8217?\par
+0193:    RTN\par
 \par
-0188:    LBL \u8216?R0\u8217?\par
-0189:    REM \u8216?The body runs once even where the test is true on entry, which is where DO differs. R01 reads 99.\u8217?\par
-0190:    0\par
-0191:    STO 01\par
-0192:    1\par
-0193:    STO 00\par
-0194:    0\par
-0195:    REPEAT\u8322?\par
-0196:      99\par
-0197:      STO 01\par
-0198:      DROPx\par
-0199:      x\u8804? ? 00\par
-0200:    UNTIL\u8322?\par
-0201:    RTN\par
+0194:    LBL \u8216?YS\u8217?\par
+0195:    REM \u8216?The same sum with FORyx, two numbers instead of three. R01 reads 5050 and the counter ends at 100.\u8217?\par
+0196:    CLX\par
+0197:    STO 01\par
+0198:    1\par
+0199:    100\par
+0200:    FOR\u10736? 00\par
+0201:      RCL 00\par
+0202:      STO+ 01\par
+0203:      DROPx\par
+0204:    NEXT 00\par
+0205:    RTN\par
 \par
-0202:    LBL \u8216?RR\u8217?\par
-0203:    REM \u8216?Nested REPEAT. Three outer passes, two inner passes each, so R03 finishes at 6.\u8217?\par
-0204:    3\par
-0205:    STO 00\par
-0206:    0\par
-0207:    STO 02\par
-0208:    0\par
-0209:    STO 03\par
-0210:    DROPx\par
-0211:    REPEAT\u8323?\par
-0212:      2\par
-0213:      STO 01\par
-0214:      DROPx\par
-0215:      REPEAT\u8324?\par
-0216:        INCR 03\par
-0217:        DECR 01\par
-0218:        RCL 01\par
-0219:        x\u8804? ? 02\par
-0220:      UNTIL\u8324?\par
-0221:      DROPx\par
-0222:      DECR 00\par
-0223:      RCL 00\par
-0224:      x\u8804? ? 02\par
-0225:    UNTIL\u8323?\par
-0226:    RTN\par
+0206:    LBL \u8216?YR\u8217?\par
+0207:    REM \u8216?FORyx counting down, the end value below the start. Ten down to zero, eleven iterations.\u8217?\par
+0208:    REM \u8216?R01 reads 11 and R03 totals the counter, 10+9+...+0 = 55.\u8217?\par
+0209:    CLX\par
+0210:    STO 01\par
+0211:    CLX\par
+0212:    STO 03\par
+0213:    10\par
+0214:    0\par
+0215:    FOR\u10736? 02\par
+0216:      INCR 01\par
+0217:      RCL 02\par
+0218:      STO+ 03\par
+0219:      DROPx\par
+0220:    NEXT 02\par
+0221:    RTN\par
 \par
-0227:    LBL \u8216?FRAC\u8217?\par
-0228:    REM \u8216?Zero to one in steps of 0.1, counting in the variable aas. Eleven passes, aas ends at 1.\u8217?\par
-0229:    0\par
-0230:    STO 01\par
-0231:    0\par
-0232:    1\par
-0233:    0.1\par
-0234:    FOR \u8216?aas\u8217?\par
-0235:      INCR 01\par
-0236:    NEXT \u8216?aas\u8217?\par
-0237:    RTN\par
+0222:    LBL \u8216?POLY\u8217?\par
+0223:    REM \u8216?Horner. p(x) = 2x^3 - 6x^2 + 2x - 1 written as ((2x - 6)x + 2)x - 1\u8217?\par
+0224:    REM \u8216?At x = 3 the running value in X goes 2, 0, 2, 5, so X ends at 5\u8217?\par
+0225:    -1\par
+0226:    STO 11\par
+0227:    DROPx\par
+0228:    2\par
+0229:    STO 12\par
+0230:    DROPx\par
+0231:    -6\par
+0232:    STO 13\par
+0233:    DROPx\par
+0234:    2\par
+0235:    STO 14\par
+0236:    DROPx\par
+0237:    3\par
+0238:    STO \u8216?x\u8217?\par
+0239:    DROPx\par
+0240:    CLX\par
+0241:    14\par
+0242:    11\par
+0243:    FOR\u10736? 00\par
+0244:      RCL\u215? \u8216?x\u8217?\par
+0245:      RCL+ \u8594?00\par
+0246:    NEXT 00\par
+0247:    RTN\par
 \par
-0238:    LBL \u8216?FRC3\u8217?\par
-0239:    REM \u8216?A step that misses the end value. Four passes, R01 reads 4 and the counter ends at 0.9.\u8217?\par
-0240:    0\par
-0241:    STO 01\par
-0242:    0\par
-0243:    1\par
-0244:    0.3\par
-0245:    FOR 00\par
-0246:      INCR 01\par
-0247:    NEXT 00\par
-0248:    RTN\par
-\par
-0249:    LBL \u8216?RND1\u8217?\par
-0250:    REM \u8216?Nine steps of 2/9 to 9 x 2/9. Ten passes, the count expected.\u8217?\par
+0248:    LBL \u8216?RHLF\u8217?\par
+0249:    REM \u8216?Based HP15C AFH p22\u8217?\par
+0250:    REM \u8216?The halving structure written with REPEAT. X = 12 gives R01 = 4 and X = 0.75, the same as HALF.\u8217?\par
 0251:    0\par
 0252:    STO 01\par
-0253:    0\par
-0254:    2\par
-0255:    9\par
-0256:    \u247?\par
-0257:    9\par
-0258:    \u215?\par
-0259:    2\par
-0260:    9\par
-0261:    \u247?\par
-0262:    FOR 00\par
-0263:      INCR 01\par
-0264:    NEXT 00\par
-0265:    RTN\par
+0253:    1\par
+0254:    STO 00\par
+0255:    DROPx\par
+0256:    DROPx\par
+0257:    REPEAT\u8321?\par
+0258:      2\par
+0259:      \u247?\par
+0260:      INCR 01\par
+0261:      x\u8804? ? 00\par
+0262:    UNTIL\u8321?\par
+0263:    RTN\par
 \par
-0266:    LBL \u8216?RND2\u8217?\par
-0267:    REM \u8216?The same with 5/9. Nine passes, one fewer, the counter ending short of the end value.\u8217?\par
-0268:    0\par
-0269:    STO 01\par
-0270:    0\par
-0271:    5\par
-0272:    9\par
-0273:    \u247?\par
-0274:    9\par
-0275:    \u215?\par
-0276:    5\par
-0277:    9\par
-0278:    \u247?\par
-0279:    FOR 00\par
-0280:      INCR 01\par
-0281:    NEXT 00\par
-0282:    RTN\par
+0264:    LBL \u8216?R0\u8217?\par
+0265:    REM \u8216?Based HP15C AFH p22\u8217?\par
+0266:    REM \u8216?The body runs once even where the test is true on entry, which is where DO differs. R01 reads 99.\u8217?\par
+0267:    CLX\par
+0268:    STO 01\par
+0269:    1\par
+0270:    STO 00\par
+0271:    0\par
+0272:    REPEAT\u8322?\par
+0273:      99\par
+0274:      STO 01\par
+0275:      DROPx\par
+0276:      x\u8804? ? 00\par
+0277:    UNTIL\u8322?\par
+0278:    RTN\par
 \par
-0283:    LBL \u8216?RND3\u8217?\par
-0284:    REM \u8216?Zero to two in steps of 2/3. Four passes, one more, and ab lands exactly on 2.\u8217?\par
-0285:    0\par
-0286:    STO 01\par
-0287:    0\par
-0288:    2\par
-0289:    2\par
-0290:    3\par
-0291:    \u247?\par
-0292:    FOR \u8216?ab\u8217?\par
-0293:      INCR 01\par
-0294:    NEXT \u8216?ab\u8217?\par
-0295:    RTN\par
+0279:    LBL \u8216?RR\u8217?\par
+0280:    REM \u8216?Nested REPEAT. Three outer iterations, two inner each, so R03 finishes at 6.\u8217?\par
+0281:    3\par
+0282:    STO 00\par
+0283:    CLX\par
+0284:    STO 02\par
+0285:    CLX\par
+0286:    STO 03\par
+0287:    DROPx\par
+0288:    REPEAT\u8323?\par
+0289:      2\par
+0290:      STO 01\par
+0291:      DROPx\par
+0292:      REPEAT\u8324?\par
+0293:        INCR 03\par
+0294:        DECR 01\par
+0295:        RCL 01\par
+0296:        x\u8804? ? 02\par
+0297:      UNTIL\u8324?\par
+0298:      DROPx\par
+0299:      DECR 00\par
+0300:      RCL 00\par
+0301:      x\u8804? ? 02\par
+0302:    UNTIL\u8323?\par
+0303:    RTN\par
 \par
-0296:    LBL \u8216?REV\u8217?\par
-0297:    REM \u8216?A negative step counts down. Ten down to zero, eleven passes.\u8217?\par
-0298:    0\par
-0299:    STO 01\par
-0300:    10\par
-0301:    0\par
-0302:    -1\par
-0303:    FOR 02\par
-0304:      INCR 01\par
-0305:    NEXT 02\par
-0306:    RTN\par
+0304:    LBL \u8216?FRAC\u8217?\par
+0305:    REM \u8216?Based HP15C AFH p23\u8217?\par
+0306:    REM \u8216?Sweeps 10 to 90 degrees in 20 degree steps, five angles, and totals sin of each\u8217?\par
+0307:    DEG\par
+0308:    CLX\par
+0309:    STO 01\par
+0310:    CLX\par
+0311:    STO 02\par
+0312:    DROPx\par
+0313:    10\par
+0314:    90\par
+0315:    20\par
+0316:    FOR \u8216?ang\u8217?\par
+0317:      INCR 01\par
+0318:      RCL \u8216?ang\u8217?\par
+0319:      SIN\par
+0320:      STO \u8216?E\u8217?\par
+0321:      STO+ 02\par
+0322:      DROPx\par
+0323:    NEXT \u8216?ang\u8217?\par
+0324:    RTN\par
 \par
-0307:    LBL \u8216?RVFR\u8217?\par
-0308:    REM \u8216?Down in fractions, counting in the variable named A. Five passes.\u8217?\par
-0309:    0\par
-0310:    STO 01\par
-0311:    1\par
-0312:    0\par
-0313:    -0.25\par
-0314:    FOR \u8216?A\u8217?\par
-0315:      INCR 01\par
-0316:    NEXT \u8216?A\u8217?\par
-0317:    RTN\par
+0325:    LBL \u8216?FRC3\u8217?\par
+0326:    REM \u8216?A step that misses the end value. Four iterations, R01 reads 4 and the counter ends at 0.9.\u8217?\par
+0327:    CLX\par
+0328:    STO 01\par
+0329:    0\par
+0330:    1\par
+0331:    0.3\par
+0332:    FOR 00\par
+0333:      INCR 01\par
+0334:    NEXT 00\par
+0335:    RTN\par
 \par
-0318:    LBL \u8216?F0\u8217?\par
-0319:    REM \u8216?The start is already past the end. The body still runs once, so R01 reads 99 and R02 keeps the start 5.\u8217?\par
-0320:    0\par
-0321:    STO 01\par
-0322:    5\par
-0323:    1\par
-0324:    1\par
-0325:    FOR 02\par
-0326:      99\par
-0327:      STO 01\par
-0328:    NEXT 02\par
-0329:    RTN\par
+0336:    LBL \u8216?RND1\u8217?\par
+0337:    REM \u8216?Nine steps of 2/9 to 9 x 2/9. Ten iterations, the count expected.\u8217?\par
+0338:    CLX\par
+0339:    STO 01\par
+0340:    0\par
+0341:    2\par
+0342:    9\par
+0343:    \u247?\par
+0344:    9\par
+0345:    \u215?\par
+0346:    2\par
+0347:    9\par
+0348:    \u247?\par
+0349:    FOR 00\par
+0350:      INCR 01\par
+0351:    NEXT 00\par
+0352:    RTN\par
 \par
-0330:    LBL \u8216?TBL\u8217?\par
-0331:    REM \u8216?Nested FOR. The 12 x 8 times table, one product a line, ninety six lines.\u8217?\par
-0332:    LocR 01\par
-0333:    1\par
-0334:    12\par
-0335:    1\par
-0336:    FOR \u8216?AAA\u8217?\par
-0337:      1\par
-0338:      8\par
-0339:      1\par
-0340:      FOR .00\par
-0341:        RCL \u8216?AAA\u8217?\par
-0342:        RCL .00\par
-0343:        \u215?\par
-0344:        \u9113?x\par
-0345:        DROPx\par
-0346:      NEXT .00\par
-0347:    NEXT \u8216?AAA\u8217?\par
-0348:    RTN\par
+0353:    LBL \u8216?RND2\u8217?\par
+0354:    REM \u8216?The same with 5/9. Nine iterations, one fewer, the counter ending short of the end value.\u8217?\par
+0355:    CLX\par
+0356:    STO 01\par
+0357:    0\par
+0358:    5\par
+0359:    9\par
+0360:    \u247?\par
+0361:    9\par
+0362:    \u215?\par
+0363:    5\par
+0364:    9\par
+0365:    \u247?\par
+0366:    FOR 00\par
+0367:      INCR 01\par
+0368:    NEXT 00\par
+0369:    RTN\par
 \par
-0349:    LBL \u8216?CTRS\u8217?\par
-0350:    REM \u8216?One structure three ways. R05 holds 10 so the second counts in R10, and var holds 20 so the third counts in R20.\u8217?\par
-0351:    LocR 01\par
-0352:    1\par
-0353:    3\par
-0354:    1\par
-0355:    FOR .00\par
-0356:    NEXT .00\par
-0357:    10\par
-0358:    STO 05\par
-0359:    1\par
-0360:    ENTER\par
-0361:    3\par
-0362:    ENTER\par
-0363:    1\par
-0364:    FOR \u8594?05\par
-0365:    NEXT \u8594?05\par
-0366:    20\par
-0367:    STO \u8216?var\u8217?\par
-0368:    1\par
-0369:    ENTER\par
-0370:    3\par
-0371:    ENTER\par
-0372:    1\par
-0373:    FOR \u8594?\u8216?var\u8217?\par
-0374:    NEXT \u8594?\u8216?var\u8217?\par
-0375:    RTN\par
+0370:    LBL \u8216?RND3\u8217?\par
+0371:    REM \u8216?Zero to two in steps of 2/3. Four iterations, one more, and ab lands exactly on 2.\u8217?\par
+0372:    CLX\par
+0373:    STO 01\par
+0374:    0\par
+0375:    2\par
+0376:    2\par
+0377:    3\par
+0378:    \u247?\par
+0379:    FOR \u8216?ab\u8217?\par
+0380:      INCR 01\par
+0381:    NEXT \u8216?ab\u8217?\par
+0382:    RTN\par
 \par
-0376:    LBL \u8216?EVEN\u8217?\par
-0377:    REM \u8216?IF inside FOR. The even numbers in 1 to 10, so R01 reads 5.\u8217?\par
-0378:    0\par
-0379:    STO 01\par
-0380:    1\par
-0381:    10\par
-0382:    1\par
-0383:    FOR 00\par
-0384:      RCL 00\par
-0385:      EVEN?\par
-0386:      IF\u8325?\par
-0387:        INCR 01\par
-0388:      ENDIF\u8325?\par
-0389:      DROPx\par
-0390:    NEXT 00\par
-0391:    RTN\par
+0383:    LBL \u8216?REV\u8217?\par
+0384:    REM \u8216?A negative step counts down. Ten down to zero, eleven iterations.\u8217?\par
+0385:    REM \u8216?R01 reads 11 and R03 totals 55, the same as YR, which counts the same range with FORyx.\u8217?\par
+0386:    CLX\par
+0387:    STO 01\par
+0388:    CLX\par
+0389:    STO 03\par
+0390:    10\par
+0391:    0\par
+0392:    -1\par
+0393:    FOR 02\par
+0394:      INCR 01\par
+0395:      RCL 02\par
+0396:      STO+ 03\par
+0397:      DROPx\par
+0398:    NEXT 02\par
+0399:    RTN\par
 \par
-0392:    LBL \u8216?MIXED\u8217?\par
-0393:    REM \u8216?WHILE inside FOR. Halve each n from 2 to 5 until it no longer exceeds 1. R01 reads 8.\u8217?\par
-0394:    0\par
-0395:    STO 01\par
-0396:    1\par
-0397:    STO 02\par
-0398:    2\par
-0399:    5\par
-0400:    1\par
-0401:    FOR 03\par
-0402:      RCL 03\par
-0403:      DO\u8325?\par
-0404:        x> ? 02\par
-0405:      WHILE\u8325?\par
-0406:        2\par
-0407:        \u247?\par
-0408:        INCR 01\par
-0409:      ENDDO\u8325?\par
-0410:      DROPx\par
-0411:    NEXT 03\par
-0412:    RTN\par
+0400:    LBL \u8216?RVFR\u8217?\par
+0401:    REM \u8216?Down in fractions, counting in the variable named A. Five iterations.\u8217?\par
+0402:    CLX\par
+0403:    STO 01\par
+0404:    1\par
+0405:    0\par
+0406:    -0.25\par
+0407:    FOR \u8216?A\u8217?\par
+0408:      INCR 01\par
+0409:    NEXT \u8216?A\u8217?\par
+0410:    RTN\par
 \par
-0413:    LBL \u8216?LLOC\u8217?\par
-0414:    REM \u8216?A local label inside the body. The odd numbers in 1 to 5, so R01 reads 3.\u8217?\par
-0415:    0\par
-0416:    STO 01\par
+0411:    LBL \u8216?F0\u8217?\par
+0412:    REM \u8216?The start is already past the end. The body still runs once, so R01 reads 99 and R02 keeps the start 5.\u8217?\par
+0413:    CLX\par
+0414:    STO 01\par
+0415:    5\par
+0416:    1\par
 0417:    1\par
-0418:    5\par
-0419:    1\par
-0420:    FOR 00\par
-0421:      RCL 00\par
-0422:      EVEN?\par
-0423:        GTO 01\par
-0424:      INCR 01\par
+0418:    FOR 02\par
+0419:      99\par
+0420:      STO 01\par
+0421:    NEXT 02\par
+0422:    RTN\par
 \par
-0425:      LBL 01\par
-0426:      DROPx\par
-0427:    NEXT 00\par
-0428:    RTN\par
+0423:    LBL \u8216?TBL\u8217?\par
+0424:    REM \u8216?Nested FOR. The 12 x 8 times table, one product a line, ninety six lines.\u8217?\par
+0425:    LocR 01\par
+0426:    1\par
+0427:    12\par
+0428:    1\par
+0429:    FOR \u8216?AAA\u8217?\par
+0430:      1\par
+0431:      8\par
+0432:      1\par
+0433:      FOR .00\par
+0434:        RCL \u8216?AAA\u8217?\par
+0435:        RCL .00\par
+0436:        \u215?\par
+0437:        \u9113?x\par
+0438:        DROPx\par
+0439:      NEXT .00\par
+0440:    NEXT \u8216?AAA\u8217?\par
+0441:    RTN\par
 \par
-0429:    LBL \u8216?ERTN\u8217?\par
-0430:    REM \u8216?Leaving the loop early with RTN. R01 reads 105 and the counter ends at 14.\u8217?\par
-0431:    0\par
-0432:    STO 01\par
-0433:    100\par
-0434:    STO 02\par
-0435:    1\par
-0436:    1\u8200?000\par
-0437:    1\par
-0438:    FOR 00\par
-0439:      RCL 00\par
-0440:      STO+ 01\par
-0441:      DROPx\par
-0442:      RCL 01\par
-0443:      x> ? 02\par
-0444:      IF\u8326?\par
-0445:        RTN\par
-0446:      ENDIF\u8326?\par
-0447:      DROPx\par
-0448:    NEXT 00\par
-0449:    RTN\par
-0450:  END\par
+0442:    LBL \u8216?CLEAR\u8217?\par
+0443:    REM \u8216?Based HP42S PE&T p44\u8217?\par
+0444:    REM \u8216?Zeroes the block R11..R15 through the counter, then counts what it cleared\u8217?\par
+0445:    7\par
+0446:    STO 11\par
+0447:    DROPx\par
+0448:    7\par
+0449:    STO 12\par
+0450:    DROPx\par
+0451:    7\par
+0452:    STO 13\par
+0453:    DROPx\par
+0454:    7\par
+0455:    STO 14\par
+0456:    DROPx\par
+0457:    7\par
+0458:    STO 15\par
+0459:    DROPx\par
+0460:    CLX\par
+0461:    STO 01\par
+0462:    DROPx\par
+0463:    11\par
+0464:    15\par
+0465:    1\par
+0466:    FOR \u8216?COUNT\u8217?\par
+0467:      CLX\par
+0468:      STO \u8594?\u8216?COUNT\u8217?\par
+0469:      DROPx\par
+0470:      INCR 01\par
+0471:    NEXT \u8216?COUNT\u8217?\par
+0472:    RTN\par
+\par
+0473:    LBL \u8216?MAXR\u8217?\par
+0474:    REM \u8216?Based HP42S PE&T p152\u8217?\par
+0475:    REM \u8216?Largest of R11..R15. R01 keeps it, R02 keeps its register number.\u8217?\par
+0476:    3\par
+0477:    STO 11\par
+0478:    DROPx\par
+0479:    17\par
+0480:    STO 12\par
+0481:    DROPx\par
+0482:    8\par
+0483:    STO 13\par
+0484:    DROPx\par
+0485:    42\par
+0486:    STO 14\par
+0487:    DROPx\par
+0488:    11\par
+0489:    STO 15\par
+0490:    DROPx\par
+0491:    -99\par
+0492:    STO 01\par
+0493:    DROPx\par
+0494:    -77\par
+0495:    STO 02\par
+0496:    DROPx\par
+0497:    11\par
+0498:    15\par
+0499:    1\par
+0500:    FOR 00\par
+0501:      RCL \u8594?00\par
+0502:      x> ? 01\par
+0503:      IF\u8327?\par
+0504:        STO 01\par
+0505:        RCL 00\par
+0506:        STO 02\par
+0507:        DROPx\par
+0508:      ENDIF\u8327?\par
+0509:      DROPx\par
+0510:    NEXT 00\par
+0511:    RCL 02\par
+0512:    RCL 01\par
+0513:    RTN\par
+\par
+0514:    LBL \u8216?MIXED\u8217?\par
+0515:    REM \u8216?WHILE inside FOR. Halve each n from 2 to 5 until it no longer exceeds 1. R01 reads 8.\u8217?\par
+0516:    CLX\par
+0517:    STO 01\par
+0518:    1\par
+0519:    STO 02\par
+0520:    2\par
+0521:    5\par
+0522:    1\par
+0523:    FOR 03\par
+0524:      RCL 03\par
+0525:      DO\u8325?\par
+0526:        x> ? 02\par
+0527:      WHILE\u8325?\par
+0528:        2\par
+0529:        \u247?\par
+0530:        INCR 01\par
+0531:      ENDDO\u8325?\par
+0532:      DROPx\par
+0533:    NEXT 03\par
+0534:    RTN\par
+\par
+0535:    LBL \u8216?LLOC\u8217?\par
+0536:    REM \u8216?A local label inside the body. The odd numbers in 1 to 5, so R01 reads 3.\u8217?\par
+0537:    REM \u8216?R02 totals them, 1+3+5 = 9. The GTO skips both the count and the total for an even number.\u8217?\par
+0538:    CLX\par
+0539:    STO 01\par
+0540:    CLX\par
+0541:    STO 02\par
+0542:    1\par
+0543:    5\par
+0544:    1\par
+0545:    FOR 00\par
+0546:      RCL 00\par
+0547:      EVEN?\par
+0548:        GTO 01\par
+0549:      INCR 01\par
+0550:      STO+ 02\par
+\par
+0551:      LBL 01\par
+0552:      DROPx\par
+0553:    NEXT 00\par
+0554:    RTN\par
+\par
+0555:    LBL \u8216?ERTN\u8217?\par
+0556:    REM \u8216?Based HP42S PE&T p152\u8217?\par
+0557:    REM \u8216?Leaving the structure early with RTN. R01 reads 105 and the counter ends at 14.\u8217?\par
+0558:    CLX\par
+0559:    STO 01\par
+0560:    100\par
+0561:    STO 02\par
+0562:    1\par
+0563:    1\u8200?000\par
+0564:    1\par
+0565:    FOR 00\par
+0566:      RCL 00\par
+0567:      STO+ 01\par
+0568:      DROPx\par
+0569:      RCL 01\par
+0570:      x> ? 02\par
+0571:      IF\u8328?\par
+0572:        RTN\par
+0573:      ENDIF\u8328?\par
+0574:      DROPx\par
+0575:    NEXT 00\par
+0576:    RTN\par
+0577:  END\par
 }}
