@@ -398,8 +398,11 @@ void generateAllConstants(void) {
          generateConstant("1e_16",          1, EXACT,  "+1e-16"                                                       );
          generateConstant("1e_12",          1, EXACT,  "+1e-12"                                                       );
          generateConstant("1e_6",           1, EXACT,  "+1e-06"                                                       );
-         generateConstant("1on16",          4, EXACT,  "+0.0625"                                                      );
+         generateConstant("1on15",         39, APPROX, "+6.666666666666666666666666666666666666666666666666666667e-02");
+         generateConstant("1on13",         39, APPROX, "+7.692307692307692307692307692307692307692307692307692308e-02");
+         generateConstant("1on11",         39, APPROX, "+9.090909090909090909090909090909090909090909090909090909e-02");
          generateConstant("1on10",          1, EXACT,  "+1e-01"                                                       );
+         generateConstant("1on9",          39, APPROX, "+1.111111111111111111111111111111111111111111111111111111e-01");
          generateConstant("1on7",          39, APPROX, "+1.428571428571428571428571428571428571428571428571428571e-01");
          generateConstant("1on5",           1, EXACT,  "+0.2"                                                         );
          generateConstant("1on4",           2, EXACT,  "+0.25"                                                        );
@@ -824,46 +827,22 @@ void generateAllConstants(void) {
                          );
 
 
-         // ---------------------------------------------------------------------------------
          // atan at 39 digits and below: see WP34S_Atan_table_compute in mathematics/wp34s.c.
-         // The argument is reduced by atan(a) = atan(j/16) + atan((a - j/16)/(1 + a*j/16)),
-         // which leaves |u| <= 1/32, then a polynomial in u^2 finishes the job.
-         //
-         // atanT01..15 are atan(j/16); j = 0 is const_0 and j = 16 is const39_piOn4, so the
-         // ends are not stored.
-         //
-         // The polynomial coefficients alternate in sign and are stored as magnitudes, the
-         // Horner loop alternating add and subtract. The first four are the exact Taylor
-         // values and come from const_1, const39_1on3, const_1on5 and const39_1on7; only
-         // atanP04..10 are fitted. Constraining those four costs a factor 4 in the fit
-         // (6.4e-41 against 1.6e-41 fully free) and buys two things: atan(x) for tiny x is
-         // exactly x by construction rather than by rounding luck, and four of the eleven
-         // coefficients can be checked by inspection. Both errors sit far below the 5e-40
-         // the 39 digit table constants contribute anyway, so the delivered accuracy is the
-         // same either way: about 38 correct digits.
-         generateConstant("atanT01",       39, APPROX, "+6.24188099959573484739791129855051136062738878e-02"          ); // atan(1/16)
-         generateConstant("atanT02",       39, APPROX, "+1.24354994546761435031354849163871025573170192e-01"          ); // atan(2/16)
-         generateConstant("atanT03",       39, APPROX, "+1.85347949995694764886025961228544644515266439e-01"          ); // atan(3/16)
-         generateConstant("atanT04",       39, APPROX, "+2.44978663126864154172082481211275810914144098e-01"          ); // atan(4/16)
-         generateConstant("atanT05",       39, APPROX, "+3.02884868374971405560556094505558213291539411e-01"          ); // atan(5/16)
-         generateConstant("atanT06",       39, APPROX, "+3.58770670270572220395920063926460499776975656e-01"          ); // atan(6/16)
-         generateConstant("atanT07",       39, APPROX, "+4.12410441597387306899791289667126937046808192e-01"          ); // atan(7/16)
-         generateConstant("atanT08",       39, APPROX, "+4.63647609000806116214256231461214402028537054e-01"          ); // atan(8/16)
-         generateConstant("atanT09",       39, APPROX, "+5.12389460310737706666601020584259254421232063e-01"          ); // atan(9/16)
-         generateConstant("atanT10",       39, APPROX, "+5.58599315343562435971508216401661270346447583e-01"          ); // atan(10/16)
-         generateConstant("atanT11",       39, APPROX, "+6.02287346134964181682122694204232909999471740e-01"          ); // atan(11/16)
-         generateConstant("atanT12",       39, APPROX, "+6.43501108793284386802809228717322638041510591e-01"          ); // atan(12/16)
-         generateConstant("atanT13",       39, APPROX, "+6.82316554874748078256429981711152993142930010e-01"          ); // atan(13/16)
-         generateConstant("atanT14",       39, APPROX, "+7.18829999621624505417014151525904653951419120e-01"          ); // atan(14/16)
-         generateConstant("atanT15",       39, APPROX, "+7.53151280962194389524739370269028881600093907e-01"          ); // atan(15/16)
-         generateConstant("atanP04",       39, APPROX, "+1.11111111111111111111109704987017567729712333e-01"          ); // ~ 1/9
-         generateConstant("atanP05",       39, APPROX, "+9.09090909090909090728646836369628909167575365e-02"          ); // ~ 1/11
-         generateConstant("atanP06",       39, APPROX, "+7.69230769230768286349805004812932711678139946e-02"          ); // ~ 1/13
-         generateConstant("atanP07",       39, APPROX, "+6.66666666664032226320968970120176515210827268e-02"          ); // ~ 1/15
-         generateConstant("atanP08",       39, APPROX, "+5.88235289861329027772515121289354086129575086e-02"          ); // ~ 1/17
-         generateConstant("atanP09",       39, APPROX, "+5.26311786793388260738661970183033223848869681e-02"          ); // ~ 1/19
-         generateConstant("atanP10",       39, APPROX, "+4.74153334955433851684443686288325761644389039e-02"          ); // ~ 1/21
-         // ---------------------------------------------------------------------------------
+         generateConstant("atan1on10",     39, APPROX, "+9.96686524911620273784461198780205902432783225e-02"          );
+         generateConstant("atan2on10",     39, APPROX, "+1.97395559849880758370049765194790293447585104e-01"          );
+         generateConstant("atan3on10",     39, APPROX, "+2.91456794477867091995604621432891193503167599e-01"          );
+         generateConstant("atan4on10",     39, APPROX, "+3.80506377112364886303587916810433104497405714e-01"          );
+         generateConstant("atan5on10",     39, APPROX, "+4.63647609000806116214256231461214402028537054e-01"          );
+         generateConstant("atan6on10",     39, APPROX, "+5.40419500270584155443578364608599910135148251e-01"          );
+         generateConstant("atan7on10",     39, APPROX, "+6.10725964389208616543758876490236093818503066e-01"          );
+         generateConstant("atan8on10",     39, APPROX, "+6.74740942223552663056520973609813615074006255e-01"          );
+         generateConstant("atan9on10",     39, APPROX, "+7.32815101786506591640792072734280251985755679e-01"          );
+         // Not 1/(2k+1): the free coefficients of a minimax fit over |u| <= 1/20 at 39 digits.
+         generateConstant("atanP08",       39, APPROX, "+5.88235294117635483734738191199420912622753155e-02"          ); // ~ 1/17
+         generateConstant("atanP09",       39, APPROX, "+5.26315789443942758667128543544940282091645887e-02"          ); // ~ 1/19
+         generateConstant("atanP10",       39, APPROX, "+4.76190446023476911807542251871257726274481032e-02"          ); // ~ 1/21
+         generateConstant("atanP11",       39, APPROX, "+4.34767486097412251055138336790895484367719034e-02"          ); // ~ 1/23
+         generateConstant("atanP12",       39, APPROX, "+3.96246778934737269592105123305741380722977897e-02"          ); // ~ 1/25
 
          generateConstant34("0",           "+0.000000000000000000000000000000000e+00"); // 0 must be the 1st const34 constant
          generateConstant34("_4712",       "-4.712000000000000000000000000000000e+03");

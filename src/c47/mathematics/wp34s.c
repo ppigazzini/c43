@@ -804,32 +804,38 @@ static int32_t atanEffectiveDigits(int32_t requestedDigits) {
 }
 
 
-// atan(j/16) for j = 1..15; the ends are const_0 and const39_piOn4
-static const real_t * const atanTable[17] = {
-  const_0,        const39_atanT01, const39_atanT02, const39_atanT03, const39_atanT04,
-  const39_atanT05, const39_atanT06, const39_atanT07, const39_atanT08, const39_atanT09,
-  const39_atanT10, const39_atanT11, const39_atanT12, const39_atanT13, const39_atanT14,
-  const39_atanT15, const39_piOn4
+// atan(j/10) for j = 1..9; the ends are const_0 and const39_piOn4. The step must divide a
+// power of ten so that j/step is exact at every working precision: a tenth is, 1/12 is not,
+// and its rounding would break the identity the reduction rests on.
+#define ATAN_TABLE_STEP 10
+static const real_t * const atanTable[ATAN_TABLE_STEP + 1] = {
+  const_0,            const39_atan1on10,  const39_atan2on10,  const39_atan3on10,
+  const39_atan4on10,  const39_atan5on10,  const39_atan6on10,  const39_atan7on10,
+  const39_atan8on10,  const39_atan9on10,  const39_piOn4
 };
 
-// P(v) with v = u*u. The coefficients alternate in sign, so only their magnitudes are
-// stored and the Horner loop alternates add and subtract; that also lets the first four
-// come straight from the exact Taylor values already in the constant blob.
-#define ATAN_COEFFICIENTS 11
+// P(v) with v = u*u, magnitudes only (the loop below negates v instead of tracking signs).
+// Eight of the thirteen were constrained to the Taylor coefficients +-1/(2k+1) and only
+// atanP08..12 left free for the fit. Eight constraints still land at 2.9e-41 against a
+// 1e-40 budget, so they cost no extra term; a ninth would not fit. Holding the first at
+// exactly 1 is what makes atan(x) come out as exactly x for tiny x rather than merely
+// rounding to it.
+#define ATAN_COEFFICIENTS 13
 static const real_t * const atanPoly[ATAN_COEFFICIENTS] = {
   const_1,          const39_1on3,     const_1on5,       const39_1on7,
-  const39_atanP04,  const39_atanP05,  const39_atanP06,  const39_atanP07,
-  const39_atanP08,  const39_atanP09,  const39_atanP10
+  const39_1on9,     const39_1on11,    const39_1on13,    const39_1on15,
+  const39_atanP08,  const39_atanP09,  const39_atanP10,  const39_atanP11,
+  const39_atanP12
 };
 
 
 /********************************************//**
  * \brief atan for requests at or below 39 digits
  *
- * Reduces through the addition formula against a 1/16 spaced table
+ * Reduces through the addition formula against a tenth spaced table
  *
  *     a = |x|, and a > 1 is inverted by atan(a) = pi/2 - atan(1/a)
- *     j = round(16a),  c = j/16,  u = (a - c)/(1 + a*c)   so |u| <= 1/32
+ *     j = round(10a),  c = j/10,  u = (a - c)/(1 + a*c)   so |u| <= 1/20
  *     atan(a) = atanTable[j] + u * P(u*u)
  *
  * which costs one division where the Taylor path spent three square roots, and then
@@ -837,13 +843,14 @@ static const real_t * const atanPoly[ATAN_COEFFICIENTS] = {
  * below the top term once u is small enough that the leading terms cannot reach the
  * requested precision, so small arguments stay cheap.
  *
- * Truncation error is 1.6e-41. At 39 digits this returns about 38 correct digits, a
- * little better than the Taylor path it replaces.
+ * Truncation error is 2.9e-41 as the coefficients are stored, an order of magnitude under
+ * the 5e-40 the 39 digit table constants contribute anyway, so the polynomial is not what
+ * limits the answer. At 39 digits this returns about 38 correct digits, a little better
+ * than the Taylor path it replaces.
  ***********************************************/
 static void WP34S_Atan_table_compute(const real_t *x, real_t *angle, realContext_t *realContext) {
-  real_t a, u, v, p, w;
+  real_t a, u, v, p, c;
   bool_t neg, invert;
-  bool_t err = false;
   int32_t j, k, top, exponent, savedContextDigits;
 
   if(realIsNaN(x)) {
@@ -854,42 +861,39 @@ static void WP34S_Atan_table_compute(const real_t *x, real_t *angle, realContext
   savedContextDigits  = realContext->digits;
   realContext->digits = atanEffectiveDigits(savedContextDigits);
 
-  neg = realIsNegative(x);
-  realCopy(x, &a);
-  if(neg) {
-    realChangeSign(&a);
-  }
+  neg = realIsNegative(x);                        // kept: the result is negated again at the end
+  realCopyAbs(x, &a);
 
   invert = realCompareGreaterThan(&a, const_1);
   if(invert) {
     realDivide(const_1, &a, &a, realContext);   // 1/inf is 0, which lands on j = 0 and gives pi/2
   }
 
-  // j = round(16a); a is in [0, 1] here, so j is in [0, 16]
-  int32ToReal(16, &w);
-  realMultiply(&a, &w, &w, realContext);
-  realToIntegralValue(&w, &w, DEC_ROUND_HALF_UP, realContext);
-  j = realToInt32C47(&w, &err);
-  if(err || j < 0) {
-    j = 0;
-  }
-  else if(j > 16) {
-    j = 16;
-  }
+  // j = round(10a), always in [0, 10] and used directly as the index into atanTable. c is
+  // borrowed for the scaled copy here and holds the table centre from the next block on.
+  // Multiplying by ten in a decimal representation is nothing but a shift of the exponent,
+  // so the scaling is free and exact; the rounding is left to realToIntegralValue. a is |x|
+  // with anything above 1 inverted, and rounding 1/a can reach 1 but never pass it, so 10a
+  // stays inside [0, 10] and no clamp is needed. realToInt32C47 cannot break that either:
+  // every one of its failure paths returns 0.
+  realCopy(&a, &c);
+  c.exponent++;
+  realToIntegralValue(&c, &c, DEC_ROUND_HALF_UP, realContext);
+  j = realToInt32C47(&c, NULL);
 
-  // c = j/16 exactly, then u = (a - c)/(1 + a*c)
-  int32ToReal(j, &w);
-  realMultiply(&w, const_1on16, &w, realContext);
-  realMultiply(&a, &w, &v, realContext);
+  // c = j/10, exact for the same reason and for j = 0 too, since a zero stays a zero
+  int32ToReal(j, &c);
+  c.exponent--;
+  realMultiply(&a, &c, &v, realContext);
   realAdd(&v, const_1, &v, realContext);
-  realSubtract(&a, &w, &u, realContext);
+  realSubtract(&a, &c, &u, realContext);
   realDivide(&u, &v, &u, realContext);
 
   realMultiply(&u, &u, &v, realContext);        // v = u*u
 
   // v^k drops below the last digit being computed once k * |log10 v| passes that many
-  // digits, so every coefficient above that index is dead weight. The + 6 is slack: it
-  // costs at most one extra term and keeps the cut clear of the rounding noise.
+  // digits, so every coefficient above that index is dead weight. The + 6 keeps the cut a
+  // few digits clear of the rounding noise, at the cost of at most one extra term.
   top = ATAN_COEFFICIENTS - 1;
   if(realIsZero(&v)) {
     top = 0;
@@ -904,19 +908,14 @@ static void WP34S_Atan_table_compute(const real_t *x, real_t *angle, realContext
     }
   }
 
-  // atanPoly holds magnitudes; the coefficient at an odd index is the negative of it
+  // The series alternates: c0 - c1*v + c2*v^2 - ... = c0 - v*(c1 - v*(c2 - ...)). Negating v
+  // turns every Horner step into the same p*(-v) + c operation, so atanPoly can hold plain
+  // magnitudes and neither the loop nor its seed needs to track the sign.
+  realChangeSign(&v);
   realCopy(atanPoly[top], &p);
-  if(top & 1) {
-    realChangeSign(&p);
-  }
   for(k = top - 1; k >= 0; k--) {
     realMultiply(&p, &v, &p, realContext);
-    if(k & 1) {
-      realSubtract(&p, atanPoly[k], &p, realContext);
-    }
-    else {
-      realAdd(&p, atanPoly[k], &p, realContext);
-    }
+    realAdd(&p, atanPoly[k], &p, realContext);
   }
   realMultiply(&p, &u, &p, realContext);
   realAdd(&p, atanTable[j], angle, realContext);
@@ -2869,3 +2868,4 @@ void WP34S_OrthoPoly(uint16_t kind, const real_t *rX, const real_t *rN, const re
   realCopy(&rT1, res);
 #endif //defined(OPTION_ORTHO)
 }
+
