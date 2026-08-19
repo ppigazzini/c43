@@ -1609,6 +1609,8 @@ smallFont:
   bool_t rightEllipsis = (cols > maxCols) && (cols > maxCols + sCol);
   bool_t leftEllipsis = (sCol > 0);
   int16_t digits;
+  decContext polarCtx = ctxtReal39;
+  polarCtx.digits = 15;
 
     if(!regXposition && prefixWidth > 0) {
       Y_POS = Y_POSITION_OF_REGISTER_T_LINE - REGISTER_LINE_HEIGHT + 1 + maxRows * fontHeight;
@@ -1698,8 +1700,8 @@ smallFont:
         real_t x, y;
         real34ToReal(VARIABLE_REAL34_DATA(&matrix->matrixElements[(i+sRow)*cols+j+sCol]), &x);
         real34ToReal(VARIABLE_IMAG34_DATA(&matrix->matrixElements[(i+sRow)*cols+j+sCol]), &y);
-        realRectangularToPolar(&x, &y, &x, &y, &ctxtReal39);
-        convertAngleFromTo(&y, amRadian, angleMode, &ctxtReal39);
+        realRectangularToPolar(&x, &y, &x, &y, &polarCtx);
+        convertAngleFromTo(&y, amRadian, angleMode, &polarCtx);
         realToReal34(&x, &re);
         realToReal34(&y, &im);
       }
@@ -1774,6 +1776,9 @@ int16_t getComplexMatrixColumnWidths(const complex34Matrix_t *matrix, int16_t pr
   const int cols = (actualCols > maxCols) ? maxCols : actualCols;   // clamp for safety
   const int maxRows = rows > MATRIX_MAX_ROWS ? MATRIX_MAX_ROWS : rows;
   const bool_t forEditor = matrix == &openMatrixMIMPointer.complexMatrix;
+  decContext polarCtx = ctxtReal39;
+  polarCtx.digits = 10;
+
   const uint16_t sRow = forEditor ? scrollRow : 0;
   const uint16_t sCol = forEditor ? scrollColumn : 0;
   const int16_t maxWidth = MATRIX_LINE_WIDTH - prefixWidth;
@@ -1807,8 +1812,8 @@ int16_t getComplexMatrixColumnWidths(const complex34Matrix_t *matrix, int16_t pr
           real_t x, y;
           real34ToReal(VARIABLE_REAL34_DATA(&c34Val), &x);
           real34ToReal(VARIABLE_IMAG34_DATA(&c34Val), &y);
-          realRectangularToPolar(&x, &y, &x, &y, &ctxtReal39);
-          convertAngleFromTo(&y, amRadian, angleMode, &ctxtReal39);
+          realRectangularToPolar(&x, &y, &x, &y, &polarCtx);
+          convertAngleFromTo(&y, amRadian, angleMode, &polarCtx);
           realToReal34(&x, VARIABLE_REAL34_DATA(&c34Val));
           realToReal34(&y, VARIABLE_IMAG34_DATA(&c34Val));
         }
