@@ -9,7 +9,7 @@
 // VARIOUS OPTIONS
 //*********************************
 
-#define VERSION1 "00.109.03.04a0.int"       // major release . minor release . tracked build . internal OR un/tracked OR subrelease : Alpha / Beta / RC1
+#define VERSION1 "00.109.04.00b0"       // major release . minor release . tracked build . internal OR un/tracked OR subrelease : Alpha / Beta / RC1
 
 // Version 00.109.02.07b11   Public Release C47 & R47
 // Version 00.109.02.07b12   Public Release C47 & R47 launch
@@ -24,6 +24,7 @@
 // Version 00.109.03.02a0    Public C47 & R47 ALPHA version test vectors only
 // Version 00.109.03.02b0    Public C47 & R47
 // Version 00.109.03.03b0    Public C47 & R47
+// Version 00.109.04.00b0    Public C47 & R47
 
 #if !defined(CALCMODEL)
   #define CALCMODEL USER_C47               // USER_C47 or USER_R47
@@ -1934,6 +1935,7 @@ static inline uint8_t regCtoKS(const int16_t regC) {
 #define TI_AMORT_P2                              141
 #define TI_DATA_LOADED                           142
 #define TI_DATA_SAVED                            143
+#define TI_DERIV_STEP                            144
 
 #define SET_TI_TRUE_FALSE(condition)               do { temporaryInformation = TI_FALSE + (condition); } while(0) // TI_TRUE must be TI_FALSE + 1
 
