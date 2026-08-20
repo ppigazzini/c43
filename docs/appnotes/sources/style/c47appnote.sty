@@ -71,6 +71,7 @@
 \RequirePackage{needspace}
 \RequirePackage{array}
 \RequirePackage{booktabs}
+\RequirePackage{longtable}
 \RequirePackage{microtype}
 \RequirePackage{titlesec}
 \RequirePackage{caption}
@@ -552,17 +553,28 @@
   \end{minipage}\par
   \vspace{1.6em}}
 
-% Revision history. One \revision per line, newest last.
+% Revision history. One \revision per line, newest last. A longtable, because the history only grows:
+% past one page it breaks and repeats the head, where a tabular ran off the bottom of the page. The
+% description column takes the rest of the measure, as every other table does, so the block stays short.
+\newlength{\revwidth}
+\setlength{\revwidth}{87pt}% the Rev and Date columns plus the two column gaps, measured
 \newenvironment{revisions}{%
   \par\medskip\needspace{4\baselineskip}%
-  \begin{center}\small
-  \begin{tabular}{@{}l l >{\raggedright\arraybackslash}p{0.60\textwidth}@{}}
+  \small
+  \begin{longtable}{@{}l l >{\raggedright\arraybackslash}p{\dimexpr\textwidth-\revwidth\relax}@{}}
+  \caption{The revision history of this note.}\label{tab:revisions} \\
   \toprule
   \hd{Rev} & \hd{Date} & \hd{Description} \\
   \midrule
-}{%
+  \endfirsthead
+  \toprule
+  \hd{Rev} & \hd{Date} & \hd{Description} \\
+  \midrule
+  \endhead
   \bottomrule
-  \end{tabular}\end{center}\par\medskip}
+  \endlastfoot
+}{%
+  \end{longtable}\par\medskip}
 \newcommand{\revision}[3]{#1 & #2 & #3 \\}
 
 % ---------------------------------------------------------------------------------------------------

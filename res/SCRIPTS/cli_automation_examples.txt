@@ -75,6 +75,9 @@ Named variable as a program operand:
   reads "invalid command name". Delete one from inside a short program, the step being  CLV 'cvb'  between an  LBL 'DEL'  and its  RTN.
   Unsure how an operand should be written? Decode a shipped program and copy the glyphs it prints:  ./rejig docs/appnotes/sources/AN0022/func.p47 -o out.txt  (look for
   lines such as  RCL ‘x’).
+  The indirect forms are the arrow with no space after it:  →05  is the register that register 05 names and  →'var'  the register the variable var names. They work on
+  any step taking a register, so  RCL →05,  PGMPLT →01  and  FOR →'var'  all encode, and both forms are resolved again every time the step runs. res/PROGRAMS/INTDEMO.txt
+  is a shipped listing using them.
 
 A program named as an operand needs a named label:
   PGMSLV, PGMPLT, PGMINT and PGMDRV take the program they are to run as their operand, and that program has to be reached by a name: a global label in quotes,
@@ -102,18 +105,32 @@ Export / import a register data file (.d47) (GUI EXPreg / IMPORTr need a file ch
   (expreg <reg> <file>; impreg <file>; reg name as for reg, e.g. X, 00, A. The filename is verbatim, so the folder must exist; the GUI keeps .d47 in DATA/.)
   (Headless there is no chooser to open, so a file function reached without a filename stops with a cannot-read/write error and a note on stderr. Always name the file.)
 
+Name the file for a keyboard-driven file function (iofile):
+  readp, impreg, expreg, expnrg, xportp and savest name their own file, but a file function reached by a key press or by  item  has no name to work from and stops
+  headless with  no file chooser without a GUI.  iofile <filename>  sets that name and calls nothing, so the next file function takes it. It is one shot: whichever
+  file call comes first consumes it. That is what lets the keyboard path itself be tested rather than the DSL twin of it. READP by key, from the I/O menu, f row, key one:
+  ./t47 --reset --exec 'iofile av.p47; menu {I/O}; press @f; press F1; snap'    (Program file loaded, and the program is in memory)
+  The same three presses with no iofile in front of them stop at the chooser note, which is the way to tell the two paths apart in a test.
+
 Write your own TSV from a running program (⎙xy, flag ⎙ACT clear):
   With  ⎙ACT  clear, which is how a fresh sim starts,  ⎙xy  writes one tab separated line to a dated  DATA\*.REGS.TSV  instead of printing it: register X in
   the first column, register Y in the second. Push the value first and the label second, so the label lands in X:  RCL 00 'MY CASE' ⎙xy DROPX DROPX.  A running program
   can therefore log a row per step of a long test and you read the file afterwards. Send the rows where you want them with  tsvfn <name>  before the run.
+  That name takes a full path, exactly as snap does, so  tsvfn /Users/me/work/tbl  writes /Users/me/work/tbl.T47.TSV and nothing lands in the folder the sim was
+  started from. Delete the file first: tsvfn appends to whatever is there.
   The printer glyph is U+2399 ⎙, the print screen symbol, not the U+1F5A8 🖨 printer emoji. Typed with the emoji the run stops at "system flag not found".
   The file is opened, written and closed for each line, so a row already written survives whatever a later step does. Nothing is written while the calculator is on the
   graph screen, so a program that has just plotted needs  CLSTK  first, which leaves the graph without stopping the run (CLRMOD and EXIT leave it too but both stop the
   program, and EXITALL only closes menus).
   A real is written through the display format: 7080 as a real comes out 7.08E+3. Store a count as a long integer and it is written as its digits.
 
-Jim Tcl scripting (the DSL is Jim: set/expr/while/if/puts all work; incr does nothing, step with expr):
+Jim Tcl scripting (the DSL is Jim: set, expr, while, if, for and puts all work):
   ./t47 --reset --exec 'set s 0; set n 0; while {$n < 5} {set n [expr {$n + 1}]; set s [expr {$s + $n}]}; puts "sum=$s"'   (sum=15)
+  Step a script variable with  set n [expr {$n + 1}]  and never with Jim's incr. The calculator's INCR is registered under that name, so  incr n
+  adds one to a register called n and leaves the script variable where it was, and a loop stepped that way never ends. The calculator's own
+  INCR is the point of the name:  incr 01  adds one to register 01.
+  The names Jim keeps are +, -, *, /, %, if, while and for, because a script cannot be written without them and the calculator's IF, WHILE and FOR
+  are still reached with  xeq {IF}  and the rest. Every other calculator name is registered as itself.
 
 Register / named variable / flag write and read (complex values in braces; strings and more forms in values.t47):
   ./t47 --reset --exec 'reg 05 3.5; var myv 2.5; flag SPCRES 1; puts "R05=[reg 05] myv=[var myv] SPCRES=[flag SPCRES]"'
@@ -228,6 +245,13 @@ Setting CONVhp, the flag that lays a conversion softkey out the HP way round. Ev
   The flag moves the units from one side of the key to the other and turns the arrows round with them; it changes nothing else. The same softkey runs the same
   conversion either way, measured on Volume: F1, which gives 16.387064 with the flag set and with it clear.
 
+Menu names menu cannot reach, and names needing braces:
+  menu finds a softmenu by the name on the key that opens it, so a name carrying punctuation needs quoting or braces exactly as a command does:
+  menu {I/O} for the I/O menu, menu {P.FN3} for that one. A slash or a colon unquoted splits the line or reads as another word.
+  A DYNAMIC menu has no name to find. P.FN is built at the moment it is shown and carries -MNU_DYNAMIC in the menu table, so  menu {P.FN}  answers
+  'P.FN' not found however it is spelled, and the same holds for any other menu built that way. Reach those with keys: they are where the calculator
+  already is, or a softkey away from it. P.FN is the base menu of the program editor, so entering PEM opens it with no menu command at all.
+
 Power cycle (backup.cfg; savest above is a SAVE file, no calcMode in it):
   ./c47 --reset --exec '<setup>; off'   (off: writes backup.cfg, exits)
   ./c47 --exec 'puts "R07=[reg 07]"'    (no --reset: restores it)
@@ -251,6 +275,9 @@ Notes:
   menu <name>    opens the real softmenu headless, so menu-open side effects fire without keys (e.g. menu XFCNS above).
   error mid-run  a calculator error makes every later step do nothing: put the step under test last, or markers lie.
   tsvfn <file>   redirects TSV output; it APPENDS, delete the old .T47.TSV first.
+  one END only   a program file carries ONE program and therefore ONE END, at the very bottom. Routines are LBL blocks ending in RTN, one after another,
+                 with no END between them. A file with an END in the middle is several programs, and that is not allowed anywhere in this project: only
+                 the last program of such a file is checked as it loads, its structure numbers restart, and a listing of it reads as separate pieces.
 
 The same keystroke through each front end: GTK or non-GTK: See in brackets below:
   Each block gives the same input to ./t47, to ./c47 --headless and to ./c47, then repeats it by the other route. The tag says whether that run made a Gtk
