@@ -4195,13 +4195,18 @@ void showSoftmenuCurrentPart(void) {
 // input param is (PageNumber << 14) +MenuNumber
 void fnPseudoMenu(uint16_t target) {
   uint16_t menu = (int16_t)(target & 0x3fff);
-  if(menu == MNU_PLOT_FUNC && !(graphToRemainOnScreen || (calcMode == CM_GRAPH))) {
-    return;
+  if(menu == MNU_PLOT_FUNC) {
+    if(!(graphToRemainOnScreen || (calcMode == CM_GRAPH))) {
+      return;                              // no graph on screen
+    }
+    if(plotStatMx[0] == 'S') {
+      menu = MNU_PLOT_STAT;
+    }
+    else if(plotStatMx[0] != 'D') {
+      return;                              // graph up, tag neither D nor S
+    }
   }
   menuPageNumber = target >> 14;
-  if (menu == MNU_PLOT_FUNC && calcMode == CM_GRAPH && plotStatMx[0] != 'D') {
-    menu =  MNU_PLOT_STAT;
-  }
   fnOpenMenu(menu);
 }
 
