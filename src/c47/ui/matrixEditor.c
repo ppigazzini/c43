@@ -908,6 +908,7 @@ void mimRunFunction(int16_t func, uint16_t param) {
   real34_t re, im, re1, im1;
   bool_t converted = false;
   bool_t liftStackFlag = getSystemFlag(FLAG_ASLIFT);
+  bool_t dyadic = false;
 
   if(isComplex) {
     real34Copy(VARIABLE_REAL34_DATA(&openMatrixMIMPointer.complexMatrix.matrixElements[i * openMatrixMIMPointer.header.matrixColumns + j]), &re1);
@@ -918,7 +919,8 @@ void mimRunFunction(int16_t func, uint16_t param) {
     real34SetZero(&im1);
   }
 
-  mimEnter(true);
+  mimEnter(true);                                                           //mimEnter converts the matrix to complex value if complex mim entry                           
+  isComplex = (getRegisterDataType(matrixIndex) == dtComplex34Matrix);      //Check again if the type cnaged to complex
   clearSystemFlag(FLAG_ASLIFT);
   lastErrorCode = ERROR_NONE;
 
@@ -940,7 +942,40 @@ void mimRunFunction(int16_t func, uint16_t param) {
     real34Copy(&re, REGISTER_REAL34_DATA(REGISTER_X));
   }
 
+  saveForUndo();                                                           //an error in the editor destroys the undo buffer, re-store the stack
+  switch(func) {                                                           //dyadic fn needs the mx input copied to Y prior to the operation
+    case ITM_ADD:
+    case ITM_SUB:
+    case ITM_MULT:
+    case ITM_DIV:
+    case ITM_PC:
+    case ITM_DELTAPC:
+    case ITM_YX:
+    case ITM_XTHROOT: {
+      dyadic = true;
+      if(isComplex) {
+        reallocateRegister(REGISTER_Y, dtComplex34, 0, amNone);
+        real34Copy(&re1, REGISTER_REAL34_DATA(REGISTER_Y));
+        real34Copy(&im1, REGISTER_IMAG34_DATA(REGISTER_Y));
+      }
+      else {
+        reallocateRegister(REGISTER_Y, dtReal34, 0, amNone);
+        real34Copy(&re1, REGISTER_REAL34_DATA(REGISTER_Y));
+      }
+      break;
+    }
+    default: {
+      break;
+    }
+  }
+
   reallyRunFunction(func, param);
+
+  if(dyadic) {                                                             //the editor left the stack as it was; undo buffer to restore the stack
+    for(calcRegister_t regist=getStackTop(); regist>=REGISTER_Y; regist--) {
+      copySourceRegisterToDestRegister(SAVED_REGISTER_X - REGISTER_X + regist, regist);
+    }
+  }
 
   switch(getRegisterDataType(REGISTER_X)) {
       case dtLongInteger: {
@@ -1136,6 +1171,24 @@ noPolarVector:
 #define NUMERIC_FONT_HEIGHT_ (NUMERIC_FONT_HEIGHT - 4)        // reduce font spacing to easily bind the matrix lines without any complicated pixel manipulation
 #define STANDARD_FONT_HEIGHT_ (STANDARD_FONT_HEIGHT - 2)      // reduce font spacing to easily bind the matrix lines without any complicated pixel manipulation
 
+void getRealMatrixIntegerColumns(const real34Matrix_t *matrix, uint16_t dispFormat, uint16_t cols, uint16_t sRow, uint16_t sCol, uint16_t maxRows, uint16_t maxCols, bool_t *allElementsInColAreIntegers) {
+  // the one copy of the integer-column rule, used by the viewer and by updateMatrixHeightCache so the height cache and the drawn matrix cannot drift apart
+  bool_t allowIntegerDisplay = dispFormat != DF_ENG && dispFormat != DF_UN && dispFormat != DF_SF && !(isMatrixVector(maxRows, maxCols) && (is3dVectorPolarSPH(matrix->header.mtag) || is3dVectorPolarCYL(matrix->header.mtag) || is2dVectorPolar(matrix->header.mtag)));
+  for(int j = 0; j < maxCols; j++) {
+    allElementsInColAreIntegers[j] = allowIntegerDisplay;
+    if(allElementsInColAreIntegers[j]) {
+      for(int i = 0; i < maxRows; i++) {
+        const real34_t *element = &matrix->matrixElements[(i+sRow)*cols+j+sCol];
+        if(!real34IsAnInteger(element) || (real34Digits(element) > 1 && real34GetExponent(element) + real34Digits(element) - 1 >= 15) ){
+          // integer column is in FIX 0, and >1E15 would clamp the digits out after the decimal in E-form. Take the col out of integer mode when too big for display.
+          allElementsInColAreIntegers[j]=false;
+          break;
+        }
+      }
+    }
+  }
+}
+
 void showRealMatrix(const real34Matrix_t *matrix, int16_t prefixWidth, bool_t toDisplay, bool_t regXposition) {
   int rows = matrix->header.matrixRows;
   int cols = matrix->header.matrixColumns;
@@ -1170,7 +1223,7 @@ void showRealMatrix(const real34Matrix_t *matrix, int16_t prefixWidth, bool_t to
   strcpy(errorMessage, "[");
 
   uint16_t maxCols = cols > MATRIX_MAX_COLUMNS ? MATRIX_MAX_COLUMNS : cols;
-  const uint16_t rowLimit = (!regXposition && prefixWidth > 0) ? MATRIX_MAX_ROWS : MATRIX_MAX_ROWS_ON_STACK;   //top of screen placement has room for more rows
+  const uint16_t rowLimit = (!regXposition && prefixWidth > 0) ? (SHOWMODE ? MATRIX_MAX_ROWS : MATRIX_MAX_ROWS_ON_VIEW) : MATRIX_MAX_ROWS_ON_STACK;
   const uint16_t maxRows = rows > rowLimit ? rowLimit : rows;
     if(maxCols + sCol >= cols) {
       maxCols = cols - sCol;
@@ -1204,20 +1257,7 @@ smallFont:
     Y_POS += (maxRows == 1 ? STANDARD_FONT_HEIGHT_ : REGISTER_LINE_HEIGHT - STANDARD_FONT_HEIGHT_);
   }
 
-  bool_t allowIntegerDisplay = !(isMatrixVector(maxRows, maxCols) && (is3dVectorPolarSPH(matrix->header.mtag) || is3dVectorPolarCYL(matrix->header.mtag) || is2dVectorPolar(matrix->header.mtag)));
-  for(int j = 0; j < maxCols; j++) {
-    allElementsInColAreIntegers[j] = allowIntegerDisplay;
-    if(allElementsInColAreIntegers[j]) {
-      for(int i = 0; i < maxRows; i++) {
-        const real34_t *element = &matrix->matrixElements[(i+sRow)*cols+j+sCol];
-        if(!real34IsAnInteger(element) || (real34Digits(element) > 1 && real34GetExponent(element) + real34Digits(element) - 1 >= 15) ){
-          // integer column is in FIX 0, and >1E15 would clamp the digits out after the decimal in E-form. Take the col out of integer mode when too big for display.
-          allElementsInColAreIntegers[j]=false;
-          break;
-        }
-      }
-    }
-  }
+  getRealMatrixIntegerColumns(matrix, tmpDisplayFormat, cols, sRow, sCol, maxRows, maxCols, allElementsInColAreIntegers);
 
   int16_t baseWidth = (leftEllipsis ? stringWidth(STD_ELLIPSIS " ", font, true, true) : 0) + (rightEllipsis ? stringWidth(" " STD_ELLIPSIS, font, true, true) : 0);
   int16_t mtxWidth = getRealMatrixColumnWidths(matrix, prefixWidth, font, colWidth, rPadWidth, &digits, maxCols, allElementsInColAreIntegers);
@@ -1225,7 +1265,7 @@ smallFont:
   mtxWidth = abs(mtxWidth);
   totalWidth = baseWidth + mtxWidth;
 
-  if(displayFormat == DF_ALL && noFix) {
+  if(displayFormat == DF_ALL && noFix && getSystemFlag(FLAG_M_ALL)) { //user format kept unless M.ALL allows the bias to make it fit
     displayFormat = getSystemFlag(FLAG_ENGOVR) ? DF_ENG : DF_SCI;
     displayFormatDigits = digits;
   }
@@ -1236,8 +1276,10 @@ smallFont:
       goto smallFont;
     }
     else {
-      displayFormat = DF_SCI;
-      displayFormatDigits = 3;
+      if(tmpDisplayFormat == DF_ALL || getSystemFlag(FLAG_M_ALL)) { //user format used unless ALL will be biased to make it fit
+        displayFormat = DF_SCI;
+        displayFormatDigits = 3;
+      }
       mtxWidth = getRealMatrixColumnWidths(matrix, prefixWidth, font, colWidth, rPadWidth, &digits, maxCols, allElementsInColAreIntegers);
       noFix = (mtxWidth < 0);
       mtxWidth = abs(mtxWidth);
@@ -1303,16 +1345,7 @@ if(toDisplay) {
       }
   }
   else if(!regXposition && prefixWidth > 0) {
-    clearRegisterLine(REGISTER_T, true, true);
-      if(rows >= 2) {
-        clearRegisterLine(REGISTER_Z, true, true);
-      }
-      if(rows >= (font == &standardFont ? 4 : 3)) {
-        clearRegisterLine(REGISTER_Y, true, true);
-      }
-      if(rows == 4 && font != &standardFont) {
-        clearRegisterLine(REGISTER_X, true, true);
-      }
+    lcd_fill_rect(X_POS, Y_POS - (maxRows - 1) * fontHeight, stringWidth("[", font, true, true) + baseWidth + stringWidth(endChar, font, true, true), (maxRows - 1) * fontHeight + (font == &numericFont ? NUMERIC_FONT_HEIGHT : STANDARD_FONT_HEIGHT), LCD_SET_VALUE); //blank the area behind the matrix
   }
 }
   const uint16_t displayFormat1 = displayFormat;
@@ -1444,7 +1477,7 @@ int16_t getRealMatrixColumnWidths(const real34Matrix_t *matrix, int16_t prefixWi
       if(displayFormat == DF_ALL) {
         *digits = k;
       }
-    if(displayFormat == DF_ALL && noFix) { // something like SCI
+    if(displayFormat == DF_ALL && noFix && getSystemFlag(FLAG_M_ALL)) { // something like SCI
       displayFormat = getSystemFlag(FLAG_ENGOVR) ? DF_ENG : DF_SCI;
       displayFormatDigits = k;
     }
@@ -1599,7 +1632,7 @@ void showComplexMatrix(const complex34Matrix_t *matrix, int16_t prefixWidth, ang
   sCol = boundScrollColumn(forEditor, sCol, cols);
 
   int maxCols = cols > MATRIX_MAX_COLUMNS ? MATRIX_MAX_COLUMNS : cols;
-  const int rowLimit = (!regXposition && prefixWidth > 0) ? MATRIX_MAX_ROWS : MATRIX_MAX_ROWS_ON_STACK;   //top of screen placement has room for more rows
+  const int rowLimit = (!regXposition && prefixWidth > 0) ? (SHOWMODE ? MATRIX_MAX_ROWS : MATRIX_MAX_ROWS_ON_VIEW) : MATRIX_MAX_ROWS_ON_STACK;   // VIEW/SHOW/Stack
   const int maxRows = rows > rowLimit ? rowLimit : rows;
 
   int16_t matSelRow = colVector ? getJRegisterAsInt(true) : getIRegisterAsInt(true);
@@ -1644,8 +1677,10 @@ smallFont:
       goto smallFont;
     }
     else {
-      displayFormat = DF_SCI;
-      displayFormatDigits = 2;
+      if(tmpDisplayFormat == DF_ALL || getSystemFlag(FLAG_M_ALL)) { //user format used unless ALL will be biased to make it fit
+        displayFormat = DF_SCI;
+        displayFormatDigits = 2;
+      }
       clearSystemFlag(FLAG_MULTx);
       totalWidth = baseWidth + getComplexMatrixColumnWidths(matrix, prefixWidth, font, colWidth, colWidth_r, colWidth_i, rPadWidth_r, rPadWidth_i, &digits, maxCols, angleMode, polarMode);
       if(totalWidth > maxWidth) {

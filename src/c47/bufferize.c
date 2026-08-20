@@ -208,6 +208,14 @@ TO_QSPI const fInMim_t MimFunctionsType1[] =
 
 TO_QSPI const fInMim_t MimFunctionsType2[] =
   {   //function
+    {ITM_ADD        },
+    {ITM_SUB        },
+    {ITM_MULT       },
+    {ITM_DIV        },
+    {ITM_PC         },
+    {ITM_DELTAPC    },
+    {ITM_YX         },
+    {ITM_XTHROOT    },
     {ITM_SQUARE     },
     {ITM_CUBE       },
     {ITM_SQUAREROOTX},
