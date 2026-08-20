@@ -849,24 +849,32 @@ static const real_t * const atanPoly[ATAN_COEFFICIENTS] = {
  * than the Taylor path it replaces.
  ***********************************************/
 static void WP34S_Atan_table_compute(const real_t *x, real_t *angle, realContext_t *realContext) {
-  real_t a, u, v, p, c;
+  REAL_T_ALLOC(a, 39);   // also the accumulator further down
+  REAL_T_ALLOC(u, 39);
+  REAL_T_ALLOC(v, 39);
+  REAL_T_ALLOC(c, 39);
   bool_t neg, invert;
   int32_t j, k, top, exponent, savedContextDigits;
 
+  if(a == NULL || u == NULL || v == NULL || c == NULL) {
+    displayCalcErrorMessage(ERROR_RAM_FULL, ERR_REGISTER_LINE, REGISTER_X);
+    goto freeWork;
+  }
+
   if(realIsNaN(x)) {
     realSetNaN(angle);
-    return;
+    goto freeWork;
   }
 
   savedContextDigits  = realContext->digits;
   realContext->digits = atanEffectiveDigits(savedContextDigits);
 
   neg = realIsNegative(x);                        // kept: the result is negated again at the end
-  realCopyAbs(x, &a);
+  realCopyAbs(x, a);
 
-  invert = realCompareGreaterThan(&a, const_1);
+  invert = realCompareGreaterThan(a, const_1);
   if(invert) {
-    realDivide(const_1, &a, &a, realContext);   // 1/inf is 0, which lands on j = 0 and gives pi/2
+    realDivide(const_1, a, a, realContext);   // 1/inf is 0, which lands on j = 0 and gives pi/2
   }
 
   // j = round(10a), always in [0, 10] and used directly as the index into atanTable. c is
@@ -876,30 +884,30 @@ static void WP34S_Atan_table_compute(const real_t *x, real_t *angle, realContext
   // with anything above 1 inverted, and rounding 1/a can reach 1 but never pass it, so 10a
   // stays inside [0, 10] and no clamp is needed. realToInt32C47 cannot break that either:
   // every one of its failure paths returns 0.
-  realCopy(&a, &c);
-  c.exponent++;
-  realToIntegralValue(&c, &c, DEC_ROUND_HALF_UP, realContext);
-  j = realToInt32C47(&c, NULL);
+  realCopy(a, c);
+  c->exponent++;
+  realToIntegralValue(c, c, DEC_ROUND_HALF_UP, realContext);
+  j = realToInt32C47(c, NULL);
 
   // c = j/10, exact for the same reason and for j = 0 too, since a zero stays a zero
-  int32ToReal(j, &c);
-  c.exponent--;
-  realMultiply(&a, &c, &v, realContext);
-  realAdd(&v, const_1, &v, realContext);
-  realSubtract(&a, &c, &u, realContext);
-  realDivide(&u, &v, &u, realContext);
+  int32ToReal(j, c);
+  c->exponent--;
+  realMultiply(a, c, v, realContext);
+  realAdd(v, const_1, v, realContext);
+  realSubtract(a, c, u, realContext);
+  realDivide(u, v, u, realContext);
 
-  realMultiply(&u, &u, &v, realContext);        // v = u*u
+  realMultiply(u, u, v, realContext);        // v = u*u
 
   // v^k drops below the last digit being computed once k * |log10 v| passes that many
   // digits, so every coefficient above that index is dead weight. The + 6 keeps the cut a
   // few digits clear of the rounding noise, at the cost of at most one extra term.
   top = ATAN_COEFFICIENTS - 1;
-  if(realIsZero(&v)) {
+  if(realIsZero(v)) {
     top = 0;
   }
   else {
-    exponent = -realGetExponent(&v);
+    exponent = -realGetExponent(v);
     if(exponent > 0) {
       int32_t needed = (realContext->digits + 6 + exponent - 1) / exponent;
       if(needed < top) {
@@ -909,16 +917,16 @@ static void WP34S_Atan_table_compute(const real_t *x, real_t *angle, realContext
   }
 
   // The series alternates: c0 - c1*v + c2*v^2 - ... = c0 - v*(c1 - v*(c2 - ...)). Negating v
-  // turns every Horner step into the same p*(-v) + c operation, so atanPoly can hold plain
+  // turns every Horner step into the same acc*(-v) + c operation, so atanPoly can hold plain
   // magnitudes and neither the loop nor its seed needs to track the sign.
-  realChangeSign(&v);
-  realCopy(atanPoly[top], &p);
+  realChangeSign(v);
+  realCopy(atanPoly[top], a);
   for(k = top - 1; k >= 0; k--) {
-    realMultiply(&p, &v, &p, realContext);
-    realAdd(&p, atanPoly[k], &p, realContext);
+    realMultiply(a, v, a, realContext);
+    realAdd(a, atanPoly[k], a, realContext);
   }
-  realMultiply(&p, &u, &p, realContext);
-  realAdd(&p, atanTable[j], angle, realContext);
+  realMultiply(a, u, a, realContext);
+  realAdd(a, atanTable[j], angle, realContext);
 
   if(invert) {
     realSubtract(const39_piOn2, angle, angle, realContext);
@@ -928,6 +936,12 @@ static void WP34S_Atan_table_compute(const real_t *x, real_t *angle, realContext
   }
 
   realContext->digits = savedContextDigits;
+
+freeWork:
+  REAL_T_FREE(a, 39);
+  REAL_T_FREE(u, 39);
+  REAL_T_FREE(v, 39);
+  REAL_T_FREE(c, 39);
 }
 
 
