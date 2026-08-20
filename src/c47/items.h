@@ -2349,8 +2349,8 @@
 #define SFL_PSHADE                  2297
 #define SFL_SBadm                   2298
 #define SFL_AUTOVALID               2299
-#define SFL_2300                    2300
-#define SFL_2301                    2301
+#define SFL_M_ALL                   2300
+#define SFL_PL_2L                   2301
 #define SFL_2302                    2302
 #define SFL_2303                    2303
 #define SFL_2304                    2304

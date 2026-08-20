@@ -44,7 +44,7 @@
 10000024 // 2026-06-21 FLAG_SIGIP
 10000025 // 2026-07-03 FLAG_PDIFF PINTG PRMS PSHADE
 10000026 // 2026-07-14 FLAG_SBadm
-10000027 // 2026-08-11 FLAG_AUTOVALID
+10000027 // 2026-08-11 FLAG_AUTOVALID; 2026-08-17 FLAG_M_ALL
 10000028 // 2026-08-16 Menu items renumbered into one block; 10000027 is taken on release branch 4.00a2
 
 Current version defaults all non-loaded settings from previous version files correctly
@@ -2101,7 +2101,8 @@ int64_t stringToInt64(const char *str) {
         if(loadedVersion < 10000026) {
           setSystemFlag(FLAG_SBadm); //the angular mode annunciator is on per default
         }
-        if(loadedVersion < 10000027) {
+        if(loadedVersion < 10000027) { // inclusive of this version, set the M.ALL
+          setSystemFlag(FLAG_M_ALL);
           setSystemFlag(FLAG_AUTOVALID); //VALID runs by itself on leaving the STRUCT menu per default
         }
 
