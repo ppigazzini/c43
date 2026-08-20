@@ -4199,7 +4199,7 @@ void fnPseudoMenu(uint16_t target) {
     return;
   }
   menuPageNumber = target >> 14;
-  if (menu == MNU_PLOT_FUNC && calcMode == CM_GRAPH) {
+  if (menu == MNU_PLOT_FUNC && calcMode == CM_GRAPH && plotStatMx[0] != 'D') {
     menu =  MNU_PLOT_STAT;
   }
   fnOpenMenu(menu);
