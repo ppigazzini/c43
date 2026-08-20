@@ -87,6 +87,12 @@ void fnPline(uint16_t unusedButMandatoryParameter) {
 }
 
 
+void fnP2line(uint16_t unusedButMandatoryParameter) {
+  flipSystemFlag(FLAG_PL_2L);
+  fnPlotSQ(0);
+}
+
+
 void fnPcros(uint16_t unusedButMandatoryParameter) {
   flipSystemFlag(FLAG_PCROS);
   fnPlotSQ(0);
