@@ -489,6 +489,7 @@ bool_t isFunctionOldParam16(uint16_t func) {
       case ITM_SHADE:
       case ITM_PBOX:
       case ITM_PCURVE:
+      case ITM_PL_2L:
       case ITM_VECT:
       case ITM_SHOWX:
       case ITM_SHOWY:
@@ -1472,6 +1473,7 @@ bool_t isFunctionOldParam16(uint16_t func) {
   void fnDumpMenusWrapper         (uint16_t unusedButMandatoryParameter) {}  //JM
   void fnCFGsettings              (uint16_t unusedButMandatoryParameter) {}
   void fnPline                    (uint16_t unusedButMandatoryParameter) {}
+  void fnP2line                   (uint16_t unusedButMandatoryParameter) {}
   void fnPcros                    (uint16_t unusedButMandatoryParameter) {}
   void fnPplus                    (uint16_t unusedButMandatoryParameter) {}
   void fnPbox                     (uint16_t unusedButMandatoryParameter) {}
@@ -4155,9 +4157,9 @@ TO_QSPI const item_t indexOfItems[] = {
 /* 2296 */  { fnGetSystemFlag,                 FLAG_PDIFF ,                 "PLdiff",                                      "PLdiff",                                      (0 << TAM_MAX_BITS) |     0, CAT_SYFL | SLS_ENABLED   | US_UNCHANGED | EIM_DISABLED | PTP_DISABLED     | HG_ENABLED         },
 /* 2297 */  { fnGetSystemFlag,                 FLAG_PSHADE,                 "PLshad",                                      "PLshad",                                      (0 << TAM_MAX_BITS) |     0, CAT_SYFL | SLS_ENABLED   | US_UNCHANGED | EIM_DISABLED | PTP_DISABLED     | HG_ENABLED         },
 /* 2298 */  { fnGetSystemFlag,                 FLAG_SBadm,                  "SBadm",                                       "SBadm",                                       (0 << TAM_MAX_BITS) |     0, CAT_SYFL | SLS_ENABLED   | US_UNCHANGED | EIM_DISABLED | PTP_DISABLED     | HG_ENABLED         },
-/* 2299 */  { itemToBeCoded,                   NOPARAM,                     "2299",                                        "2299",                                        (0 << TAM_MAX_BITS) |     0, CAT_FREE | SLS_ENABLED   | US_UNCHANGED | EIM_DISABLED | PTP_DISABLED     | HG_ENABLED         },
-/* 2300 */  { itemToBeCoded,                   NOPARAM,                     "2300",                                        "2300",                                        (0 << TAM_MAX_BITS) |     0, CAT_FREE | SLS_ENABLED   | US_UNCHANGED | EIM_DISABLED | PTP_DISABLED     | HG_ENABLED         },
-/* 2301 */  { itemToBeCoded,                   NOPARAM,                     "2301",                                        "2301",                                        (0 << TAM_MAX_BITS) |     0, CAT_FREE | SLS_ENABLED   | US_UNCHANGED | EIM_DISABLED | PTP_DISABLED     | HG_ENABLED         },
+/* 2299 */  { fnGetSystemFlag,                 FLAG_AUTOVALID,              "AVALID",                                      "AVALID",                                      (0 << TAM_MAX_BITS) |     0, CAT_SYFL | SLS_ENABLED   | US_UNCHANGED | EIM_DISABLED | PTP_DISABLED     | HG_ENABLED         },
+/* 2300 */  { fnGetSystemFlag,                 FLAG_M_ALL,                  "M.ALL",                                       "M.ALL",                                       (0 << TAM_MAX_BITS) |     0, CAT_SYFL | SLS_ENABLED   | US_UNCHANGED | EIM_DISABLED | PTP_DISABLED     | HG_ENABLED         },
+/* 2301 */  { fnGetSystemFlag,                 FLAG_PL_2L,                  "PL2lin",                                      "PL2lin",                                      (0 << TAM_MAX_BITS) |     0, CAT_SYFL | SLS_ENABLED   | US_UNCHANGED | EIM_DISABLED | PTP_DISABLED     | HG_ENABLED         },
 /* 2302 */  { itemToBeCoded,                   NOPARAM,                     "2302",                                        "2302",                                        (0 << TAM_MAX_BITS) |     0, CAT_FREE | SLS_ENABLED   | US_UNCHANGED | EIM_DISABLED | PTP_DISABLED     | HG_ENABLED         },
 /* 2303 */  { itemToBeCoded,                   NOPARAM,                     "2303",                                        "2303",                                        (0 << TAM_MAX_BITS) |     0, CAT_FREE | SLS_ENABLED   | US_UNCHANGED | EIM_DISABLED | PTP_DISABLED     | HG_ENABLED         },
 /* 2304 */  { itemToBeCoded,                   NOPARAM,                     "2304",                                        "2304",                                        (0 << TAM_MAX_BITS) |     0, CAT_FREE | SLS_ENABLED   | US_UNCHANGED | EIM_DISABLED | PTP_DISABLED     | HG_ENABLED         },
@@ -4614,8 +4616,8 @@ TO_QSPI const item_t indexOfItems[] = {
 /* 2727 */  { fnMatrixSquareRoot,              NOPARAM,                     "M.SQRT",                                      "MSQRT",                                       (0 << TAM_MAX_BITS) |     0, CAT_FNCT | SLS_ENABLED   | US_ENABLED   | EIM_DISABLED | PTP_NONE         | HG_ENABLED         | RESULT_IN_X },
 /* 2728 */  { fnRecallVElement,                TM_VALUE,                    "RCLVEL",                                      "RCLVEL",                                      (0 << TAM_MAX_BITS) |  4096, CAT_FNCT | SLS_UNCHANGED | US_ENABLED   | EIM_DISABLED | PTP_NUMBER_16    | HG_ENABLED         | RESULT_IN_X },
 /* 2729 */  { fnStoreVElement,                 TM_VALUE,                    "STOVEL",                                      "STOVEL",                                      (0 << TAM_MAX_BITS) |  4096, CAT_FNCT | SLS_UNCHANGED | US_ENABLED   | EIM_DISABLED | PTP_NUMBER_16    | HG_ENABLED         },
-/* 2730 */  { itemToBeCoded,                   NOPARAM,                     "2730",                                        "2730",                                        (0 << TAM_MAX_BITS) |     0, CAT_FREE | SLS_UNCHANGED | US_UNCHANGED | EIM_DISABLED | PTP_DISABLED     | HG_ENABLED         },
-/* 2731 */  { itemToBeCoded,                   NOPARAM,                     "2731",                                        "2731",                                        (0 << TAM_MAX_BITS) |     0, CAT_FREE | SLS_UNCHANGED | US_UNCHANGED | EIM_DISABLED | PTP_DISABLED     | HG_ENABLED         },
+/* 2730 */  { SetSetting,                      FLAG_M_ALL,                  "M.ALL",                                       "M.ALL",                                       (0 << TAM_MAX_BITS) |     0, CAT_FNCT | SLS_UNCHANGED | US_UNCHANGED | EIM_DISABLED | PTP_DISABLED     | HG_ENABLED         },
+/* 2731 */  { fnP2line,                        NOPARAM,                     "2LINE",                                       "2LINE",                                       (0 << TAM_MAX_BITS) |     0, CAT_NONE | SLS_UNCHANGED | US_UNCHANGED | EIM_DISABLED | PTP_DISABLED     | HG_ENABLED         },
 /* 2732 */  { fnPgmPlt,                        TM_LBLONLY,                  "PGMPLT",                                      "PGMPLT",                                      (0 << TAM_MAX_BITS) |    99, CAT_FNCT | SLS_ENABLED   | US_ENABLED   | EIM_DISABLED | PTP_LABEL        | HG_ENABLED         },
 /* 2733 */  { itemToBeCoded,                   NOPARAM,                     "2733",                                        "2733",                                        (0 << TAM_MAX_BITS) |     0, CAT_FREE | SLS_UNCHANGED | US_UNCHANGED | EIM_DISABLED | PTP_DISABLED     | HG_ENABLED         },
 /* 2734 */  { fnMvarPlot,                      TM_SOLVE,                    "PLT" STD_SPACE_4_PER_EM "f",                  "PLT" STD_SPACE_4_PER_EM "f",                  (0 << TAM_MAX_BITS) |    99, CAT_FNCT | SLS_ENABLED   | US_UNCHANGED | EIM_DISABLED | PTP_REGISTER     | HG_ENABLED         },

@@ -147,6 +147,7 @@ TO_QSPI const radiocb_t indexOfRadioCbEepromItems[] = {
   {ITM_INTG,             FLAG_PINTG  ,           CB_JC},  // graph EQN & PLSTAT options
   {ITM_DIFF,             FLAG_PDIFF  ,           CB_JC},  // graph EQN & PLSTAT options
   {ITM_SHADE,            FLAG_PSHADE ,           CB_JC},  // graph EQN & PLSTAT options
+  {ITM_PL_2L,            FLAG_PL_2L  ,           CB_JC},  // graph PLSTAT option
   {CHR_num,              FLAG_NUMLOCK     ,      CB_JC},  //
   {ITM_USERMODE,         FLAG_USER        ,      CB_JC},  //
   {ITM_SH_LONGPRESS,     FLAG_SH_LONGPRESS,      CB_JC},  //
@@ -290,6 +291,7 @@ TO_QSPI const uint16_t systemFlagParams[] = {  // CB_JC CHECK BOX System flags c
   FLAG_PINTG,
   FLAG_PDIFF,
   FLAG_PSHADE,
+  FLAG_PL_2L,
   FLAG_NUMLOCK,
   FLAG_USER,
   FLAG_SH_LONGPRESS,
