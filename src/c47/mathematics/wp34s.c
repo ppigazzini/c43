@@ -12,6 +12,10 @@
  ******************************************************/
 
 
+#if !defined(PC_BUILD)
+  #undef CACHE_DEBUG
+  #undef CACHE_VERIFY
+#endif
 
 /****************************************************************************************************
  * Modified for direct handling of 1071 digit contexts.
@@ -190,7 +194,7 @@ static void doWP34S_SinCosTanTaylor(real_t* angle, bool* sinNeg, bool* cosNeg, b
 // Called directly 75 digits max, by by agm, sin, sinc, cos, tan, multiple elliptic functions, exp (complex), fib, gd, tanh, WP34S_Zeta
 //
 // Have to be careful here to ensure that every function we call can handle the increased size of the numbers we're using.
-static void C47_WP34S_Cvt2RadSinCosTan_75temp(const real_t *an, angularMode_t angularMode, real_t *sinOut, real_t *cosOut, real_t *tanOut, realContext_t *realContext) {
+static void C47_WP34S_Cvt2RadSinCosTan_75_helper(const real_t *an, angularMode_t angularMode, real_t *sinOut, real_t *cosOut, real_t *tanOut, realContext_t *realContext) {
   bool_t sinNeg = false, cosNeg = false, swap = false;
   real_t angle;
 
@@ -432,7 +436,7 @@ void C47_WP34S_Cvt2RadSinCosTan(const real_t *an, angularMode_t angularMode, rea
     else
   #endif // OPTION_XFN_1000
   {
-    C47_WP34S_Cvt2RadSinCosTan_75temp(an, angularMode, sinOut, cosOut, tanOut, realContext);
+    C47_WP34S_Cvt2RadSinCosTan_75_helper(an, angularMode, sinOut, cosOut, tanOut, realContext);
   }
 }
 
@@ -646,7 +650,303 @@ static bool_t doAtan(real_t *a, real_t *angle, real_t *a2, real_t *t, real_t *j,
 }
 
 
-static void WP34S_Atan_75temp(const real_t *x, real_t *angle, realContext_t *realContext) {
+// ---------------------------------------------------------------------------
+// Generic cache helpers for 1-input and 2-input trig wrappers
+//
+// Each cache is a single most-recent-call slot. The stored result is treated as
+// a pure function of the key: the input value(s), the effective compute
+// precision, and the rounding mode. Nothing else in realContext (emax/emin/
+// clamp) changes an angle result, whose magnitude is always O(1), and the
+// angular-mode conversion happens in the caller AFTER the cache, so the angular
+// mode is deliberately not part of the key.
+//
+// The caches are global single slots. cache*_call therefore writes the key and
+// the result together AFTER computing, never a bare key before: a reentrant
+// call (a display refresh computing another angle mid-computation, say) can only
+// leave its OWN complete, correct pair, which the outer call then overwrites
+// with its own - there is no window where a stale key and a fresh result coexist.
+// This ordering is the reason the wrappers are safe without any in-progress flag
+// or scheduling assumption; do not move cache_prepare before compute. Build with
+// CACHE_VERIFY to recompute on every hit and abort on any mismatch, which turns
+// the "key is complete" assumption into a checked one.
+// ---------------------------------------------------------------------------
+typedef struct { bool_t valid; int32_t digits; int32_t round; real_t x, result;    } cache1_t;
+typedef struct { bool_t valid; int32_t digits; int32_t round; real_t y, x, result; } cache2_t;
+
+typedef void (*trig1Compute_t)(const real_t *x, real_t *out, realContext_t *ctx);
+typedef void (*trig2Compute_t)(const real_t *y, const real_t *x, real_t *out, realContext_t *ctx);
+
+static void cache_commit(bool_t *valid, real_t *cacheResult, const real_t *result) {
+  if(!realIsSpecial(result)) { realCopy(result, cacheResult); *valid = true; }
+}
+
+// zero sign is part of the key
+static bool_t cacheKeyEqual(const real_t *a, const real_t *b) {
+  return realCompareIdentical(a, b);
+}
+
+#if defined(CACHE_VERIFY)
+  static void cacheVerifyFail(const char *which) {
+    // stderr is unbuffered: abort() would drop a buffered stdout line.
+    fprintf(stderr, "CACHE_VERIFY_MISMATCH in %s: a cache hit disagreed with a fresh recompute\n", which);
+    fflush(stderr);
+    abort();
+  }
+#endif // CACHE_VERIFY
+
+// digits is the effective compute precision, not the request
+static bool_t cache1_check(cache1_t *c, const real_t *x, real_t *result, int32_t digits, realContext_t *ctx) {
+  if(c->valid && digits == c->digits && (int32_t)ctx->round == c->round && cacheKeyEqual(&c->x, x)) {
+    realCopy(&c->result, result);
+    return true;
+  }
+  return false;
+}
+static void cache1_prepare(cache1_t *c, const real_t *x, int32_t digits, realContext_t *ctx) {
+  realCopy(x, &c->x);
+  c->digits = digits;
+  c->round  = (int32_t)ctx->round;
+  c->valid  = false;
+}
+
+static bool_t cache2_check(cache2_t *c, const real_t *y, const real_t *x, real_t *result, int32_t digits, realContext_t *ctx) {
+  if(c->valid && digits == c->digits && (int32_t)ctx->round == c->round && cacheKeyEqual(&c->y, y) && cacheKeyEqual(&c->x, x)) {
+    realCopy(&c->result, result);
+    return true;
+  }
+  return false;
+}
+static void cache2_prepare(cache2_t *c, const real_t *y, const real_t *x, int32_t digits, realContext_t *ctx) {
+  realCopy(y, &c->y);
+  realCopy(x, &c->x);
+  c->digits = digits;
+  c->round  = (int32_t)ctx->round;
+  c->valid  = false;
+}
+
+// One cached 1-input trig call. Copies the input first (so `compute` is safe even
+// when the caller aliases in==out), returns a hit, otherwise computes and stores
+// key+result together (see the ordering note above). Under CACHE_VERIFY every hit
+// is recomputed and compared, so an incomplete key aborts loudly instead of
+// returning a stale value.
+static void cache1_call(cache1_t *c, trig1Compute_t compute, const char *name, const real_t *x, real_t *out, int32_t effDigits, realContext_t *ctx) {
+  real_t localX;
+  realCopy(x, &localX);
+  if(cache1_check(c, &localX, out, effDigits, ctx)) {
+    #if defined(CACHE_DEBUG)
+      printf("   %s: quick return for repeated value\n", name);
+    #endif // CACHE_DEBUG
+    #if defined(CACHE_VERIFY)
+      real_t verify;
+      compute(&localX, &verify, ctx);
+      if(!cacheKeyEqual(&verify, out)) { cacheVerifyFail(name); }
+    #endif // CACHE_VERIFY
+    return;
+  }
+  #if defined(CACHE_DEBUG)
+    printf("%s: long process calc\n", name);
+  #endif // CACHE_DEBUG
+  compute(&localX, out, ctx);                 // compute first: any nested call leaves its own complete pair
+  cache1_prepare(c, &localX, effDigits, ctx); // then stamp this call's key
+  cache_commit(&c->valid, &c->result, out);   // and result, together
+  #if !defined(CACHE_DEBUG) && !defined(CACHE_VERIFY)
+    (void)name;
+  #endif
+}
+
+static void cache2_call(cache2_t *c, trig2Compute_t compute, const char *name, const real_t *y, const real_t *x, real_t *out, int32_t effDigits, realContext_t *ctx) {
+  real_t localY, localX;
+  realCopy(y, &localY);
+  realCopy(x, &localX);
+  if(cache2_check(c, &localY, &localX, out, effDigits, ctx)) {
+    #if defined(CACHE_DEBUG)
+      printf("   %s: quick return for repeated value\n", name);
+    #endif // CACHE_DEBUG
+    #if defined(CACHE_VERIFY)
+      real_t verify;
+      compute(&localY, &localX, &verify, ctx);
+      if(!cacheKeyEqual(&verify, out)) { cacheVerifyFail(name); }
+    #endif // CACHE_VERIFY
+    return;
+  }
+  #if defined(CACHE_DEBUG)
+    printf("%s: long process calc\n", name);
+  #endif // CACHE_DEBUG
+  compute(&localY, &localX, out, ctx);                 // compute first (see cache1_call)
+  cache2_prepare(c, &localY, &localX, effDigits, ctx); // then stamp key
+  cache_commit(&c->valid, &c->result, out);            // and result, together
+  #if !defined(CACHE_DEBUG) && !defined(CACHE_VERIFY)
+    (void)name;
+  #endif
+}
+
+
+// The precision atan actually computes at. Requests above 39 go to the Taylor path at 75.
+// At or below 39 the table path honours the request plus a couple of guard digits: about a
+// dozen chained operations cost roughly one digit of accumulated rounding, measured as a
+// steady 0.8 to 1.0 digits at every precision from 3 up to 39, so computing two beyond the
+// request returns what the caller asked for with a digit to spare. The cap at 39 is why
+// atan has always returned 38 correct digits to a 39 digit caller, table path or not.
+//
+// No lower floor: the loss is proportional, not a cliff, so a caller asking for little
+// gets little quickly. Graph plotting narrows ctxtReal39 to significantDigits + 3, as low
+// as 4, and pays for 6 rather than for 39.
+//
+// Both compute functions and the cache wrapper must agree on this, or the cache could hand
+// a low precision result to a high precision request.
+#define ATAN_GUARD_DIGITS 2
+static int32_t atanEffectiveDigits(int32_t requestedDigits) {
+  if(requestedDigits > 39) {
+    return 75;
+  }
+  requestedDigits += ATAN_GUARD_DIGITS;
+  return (requestedDigits > 39) ? 39 : requestedDigits;
+}
+
+
+// atan(j/10) for j = 1..9; the ends are const_0 and const39_piOn4. The step must divide a
+// power of ten so that j/step is exact at every working precision: a tenth is, 1/12 is not,
+// and its rounding would break the identity the reduction rests on.
+#define ATAN_TABLE_STEP 10
+static const real_t * const atanTable[ATAN_TABLE_STEP + 1] = {
+  const_0,            const39_atan1on10,  const39_atan2on10,  const39_atan3on10,
+  const39_atan4on10,  const39_atan5on10,  const39_atan6on10,  const39_atan7on10,
+  const39_atan8on10,  const39_atan9on10,  const39_piOn4
+};
+
+// P(v) with v = u*u, magnitudes only (the loop below negates v instead of tracking signs).
+// Eight of the thirteen were constrained to the Taylor coefficients +-1/(2k+1) and only
+// atanP08..12 left free for the fit. Eight constraints still land at 2.9e-41 against a
+// 1e-40 budget, so they cost no extra term; a ninth would not fit. Holding the first at
+// exactly 1 is what makes atan(x) come out as exactly x for tiny x rather than merely
+// rounding to it.
+#define ATAN_COEFFICIENTS 13
+static const real_t * const atanPoly[ATAN_COEFFICIENTS] = {
+  const_1,          const39_1on3,     const_1on5,       const39_1on7,
+  const39_1on9,     const39_1on11,    const39_1on13,    const39_1on15,
+  const39_atanP08,  const39_atanP09,  const39_atanP10,  const39_atanP11,
+  const39_atanP12
+};
+
+
+/********************************************//**
+ * \brief atan for requests at or below 39 digits
+ *
+ * Reduces through the addition formula against a tenth spaced table
+ *
+ *     a = |x|, and a > 1 is inverted by atan(a) = pi/2 - atan(1/a)
+ *     j = round(10a),  c = j/10,  u = (a - c)/(1 + a*c)   so |u| <= 1/20
+ *     atan(a) = atanTable[j] + u * P(u*u)
+ *
+ * which costs one division where the Taylor path spent three square roots, and then
+ * finishes with a fixed length polynomial instead of a convergence loop. Horner starts
+ * below the top term once u is small enough that the leading terms cannot reach the
+ * requested precision, so small arguments stay cheap.
+ *
+ * Truncation error is 2.9e-41 as the coefficients are stored, an order of magnitude under
+ * the 5e-40 the 39 digit table constants contribute anyway, so the polynomial is not what
+ * limits the answer. At 39 digits this returns about 38 correct digits, a little better
+ * than the Taylor path it replaces.
+ ***********************************************/
+static void WP34S_Atan_table_compute(const real_t *x, real_t *angle, realContext_t *realContext) {
+  REAL_T_ALLOC(a, 39);   // also the accumulator further down
+  REAL_T_ALLOC(u, 39);
+  REAL_T_ALLOC(v, 39);
+  REAL_T_ALLOC(c, 39);
+  bool_t neg, invert;
+  int32_t j, k, top, exponent, savedContextDigits;
+
+  if(a == NULL || u == NULL || v == NULL || c == NULL) {
+    displayCalcErrorMessage(ERROR_RAM_FULL, ERR_REGISTER_LINE, REGISTER_X);
+    goto freeWork;
+  }
+
+  if(realIsNaN(x)) {
+    realSetNaN(angle);
+    goto freeWork;
+  }
+
+  savedContextDigits  = realContext->digits;
+  realContext->digits = atanEffectiveDigits(savedContextDigits);
+
+  neg = realIsNegative(x);                        // kept: the result is negated again at the end
+  realCopyAbs(x, a);
+
+  invert = realCompareGreaterThan(a, const_1);
+  if(invert) {
+    realDivide(const_1, a, a, realContext);   // 1/inf is 0, which lands on j = 0 and gives pi/2
+  }
+
+  // j = round(10a), always in [0, 10] and used directly as the index into atanTable. c is
+  // borrowed for the scaled copy here and holds the table centre from the next block on.
+  // Multiplying by ten in a decimal representation is nothing but a shift of the exponent,
+  // so the scaling is free and exact; the rounding is left to realToIntegralValue. a is |x|
+  // with anything above 1 inverted, and rounding 1/a can reach 1 but never pass it, so 10a
+  // stays inside [0, 10] and no clamp is needed. realToInt32C47 cannot break that either:
+  // every one of its failure paths returns 0.
+  realCopy(a, c);
+  c->exponent++;
+  realToIntegralValue(c, c, DEC_ROUND_HALF_UP, realContext);
+  j = realToInt32C47(c, NULL);
+
+  // c = j/10, exact for the same reason and for j = 0 too, since a zero stays a zero
+  int32ToReal(j, c);
+  c->exponent--;
+  realMultiply(a, c, v, realContext);
+  realAdd(v, const_1, v, realContext);
+  realSubtract(a, c, u, realContext);
+  realDivide(u, v, u, realContext);
+
+  realMultiply(u, u, v, realContext);        // v = u*u
+
+  // v^k drops below the last digit being computed once k * |log10 v| passes that many
+  // digits, so every coefficient above that index is dead weight. The + 6 keeps the cut a
+  // few digits clear of the rounding noise, at the cost of at most one extra term.
+  top = ATAN_COEFFICIENTS - 1;
+  if(realIsZero(v)) {
+    top = 0;
+  }
+  else {
+    exponent = -realGetExponent(v);
+    if(exponent > 0) {
+      int32_t needed = (realContext->digits + 6 + exponent - 1) / exponent;
+      if(needed < top) {
+        top = needed;
+      }
+    }
+  }
+
+  // The series alternates: c0 - c1*v + c2*v^2 - ... = c0 - v*(c1 - v*(c2 - ...)). Negating v
+  // turns every Horner step into the same acc*(-v) + c operation, so atanPoly can hold plain
+  // magnitudes and neither the loop nor its seed needs to track the sign.
+  realChangeSign(v);
+  realCopy(atanPoly[top], a);
+  for(k = top - 1; k >= 0; k--) {
+    realMultiply(a, v, a, realContext);
+    realAdd(a, atanPoly[k], a, realContext);
+  }
+  realMultiply(a, u, a, realContext);
+  realAdd(a, atanTable[j], angle, realContext);
+
+  if(invert) {
+    realSubtract(const39_piOn2, angle, angle, realContext);
+  }
+  if(neg) {
+    realChangeSign(angle);
+  }
+
+  realContext->digits = savedContextDigits;
+
+freeWork:
+  REAL_T_FREE(a, 39);
+  REAL_T_FREE(u, 39);
+  REAL_T_FREE(v, 39);
+  REAL_T_FREE(c, 39);
+}
+
+
+// The Taylor series with sqrt halving, now reached only for requests above 39 digits.
+static void WP34S_Atan_75_compute(const real_t *x, real_t *angle, realContext_t *realContext) {
   bool_t doEpsilon = false;
   // The eight working reals come from the heap, not the frame: 480 of this function's 656 bytes, on the integrand path of a plotted integral. The 1071 digit twin below
   // keeps its stack buffers untouched.
@@ -702,6 +1002,20 @@ freeWork:
 }
 
 
+// Cached wrapper for WP34S_Atan. Returns the previous result when the input,
+// effective precision and rounding mode all match; see cache1_call.
+static cache1_t atanCache;
+static void WP34S_Atan_75_helper(const real_t *x, real_t *angle, realContext_t *realContext) {
+  #if defined(CACHE_DEBUG)
+    print_caller("WP34S_Atan");             // traced here, not in cache1_call: print_caller reports its own caller
+  #endif // CACHE_DEBUG
+  int32_t effDigits = atanEffectiveDigits(realContext->digits); // precision actually computed at, not the request
+  cache1_call(&atanCache,
+              (effDigits > 39) ? WP34S_Atan_75_compute : WP34S_Atan_table_compute,
+              "WP34S_Atan", x, angle, effDigits, realContext);
+}
+
+
 #if defined(OPTION_XFN_1000)
 static void C47do_WP34S_Atan_1071_helper(const real_t *x, real_t *angle, realContext_t *realContext) {
   // The eight working reals come from the heap, not the frame: eight 1071 digit decNumbers at 724 bytes is 5792 of this function's 5864 byte frame, the largest frame in
@@ -746,7 +1060,7 @@ void C47_WP34S_Atan(const real_t *x, real_t *angle, realContext_t *realContext) 
     else
   #endif // OPTION_XFN_1000
   {
-    WP34S_Atan_75temp(x, angle, realContext);
+    WP34S_Atan_75_helper(x, angle, realContext);
   }
 }
 
@@ -869,7 +1183,7 @@ static bool_t doAtan2(const real_t *y, const real_t *x, real_t *atan, real_t *r,
 }
 
 
-static void WP34S_Atan2_75temp(const real_t *y, const real_t *x, real_t *atan, realContext_t *realContext) {
+static void WP34S_Atan2_75_compute(const real_t *y, const real_t *x, real_t *atan, realContext_t *realContext) {
   real_t r, t;
   int32_t savedContextDigits = realContext->digits;
   if(realContext->digits > 75) {
@@ -881,6 +1195,19 @@ static void WP34S_Atan2_75temp(const real_t *y, const real_t *x, real_t *atan, r
   }
   realContext->digits = savedContextDigits;
 }
+
+
+// Cached wrapper for WP34S_Atan2. Returns the previous result when both inputs,
+// the effective precision and rounding mode match; see cache2_call.
+static cache2_t atan2Cache;
+static void WP34S_Atan2_75_helper(const real_t *y, const real_t *x, real_t *atan, realContext_t *realContext) {
+  #if defined(CACHE_DEBUG)
+    print_caller("WP34S_Atan2");            // traced here, not in cache2_call: print_caller reports its own caller
+  #endif // CACHE_DEBUG
+  int32_t effDigits = (realContext->digits > 75) ? 75 : realContext->digits; // precision WP34S_Atan2_75_compute computes at
+  cache2_call(&atan2Cache, WP34S_Atan2_75_compute, "WP34S_Atan2", y, x, atan, effDigits, realContext);
+}
+
 
 #if defined(OPTION_XFN_1000)
 static void C47do_WP34S_Atan2_1071_helper(const real_t *y, const real_t *x, real_t *atan, realContext_t *realContext) {
@@ -910,7 +1237,7 @@ void C47_WP34S_Atan2(const real_t *y, const real_t *x, real_t *atan, realContext
     else
   #endif // OPTION_XFN_1000
   {
-    WP34S_Atan2_75temp(y, x, atan, realContext);
+    WP34S_Atan2_75_helper(y, x, atan, realContext);
   }
 }
 
@@ -937,7 +1264,7 @@ static bool_t doAsin(const real_t *x, real_t *angle, real_t *abx, real_t *z, rea
 }
 
 
-static void WP34S_Asin_75temp(const real_t *x, real_t *angle, realContext_t *realContext) {
+static void WP34S_Asin_75_compute(const real_t *x, real_t *angle, realContext_t *realContext) {
   real_t abx, z;
   int32_t savedContextDigits = realContext->digits;
   if(realContext->digits > 75) {
@@ -949,6 +1276,18 @@ static void WP34S_Asin_75temp(const real_t *x, real_t *angle, realContext_t *rea
   }
   realContext->digits = savedContextDigits;
 }
+
+
+// Cached wrapper for WP34S_Asin. See cache1_call.
+static cache1_t asinCache;
+static void WP34S_Asin_75_helper(const real_t *x, real_t *angle, realContext_t *realContext) {
+  #if defined(CACHE_DEBUG)
+    print_caller("WP34S_Asin");             // traced here, not in cache1_call: print_caller reports its own caller
+  #endif // CACHE_DEBUG
+  int32_t effDigits = (realContext->digits > 75) ? 75 : realContext->digits; // precision WP34S_Asin_75_compute computes at
+  cache1_call(&asinCache, WP34S_Asin_75_compute, "WP34S_Asin", x, angle, effDigits, realContext);
+}
+
 
 #if defined(OPTION_XFN_1000)
 static void C47do_WP34S_Asin_1071_helper(const real_t *x, real_t *angle, realContext_t *realContext) {
@@ -978,7 +1317,7 @@ void C47_WP34S_Asin(const real_t *x, real_t *angle, realContext_t *realContext) 
     else
   #endif // OPTION_XFN_1000
   {
-    WP34S_Asin_75temp(x, angle, realContext);
+    WP34S_Asin_75_helper(x, angle, realContext);
   }
 }
 
@@ -1011,7 +1350,7 @@ static bool_t doAcos(const real_t *x, real_t *angle, real_t *abx, real_t *z, rea
 }
 
 
-static void WP34S_Acos_75temp(const real_t *x, real_t *angle, realContext_t *realContext) {
+static void WP34S_Acos_75_compute(const real_t *x, real_t *angle, realContext_t *realContext) {
   real_t abx, z;
   int32_t savedContextDigits = realContext->digits;
   if(realContext->digits > 75) {
@@ -1023,6 +1362,18 @@ static void WP34S_Acos_75temp(const real_t *x, real_t *angle, realContext_t *rea
   }
   realContext->digits = savedContextDigits;
 }
+
+
+// Cached wrapper for WP34S_Acos. See cache1_call.
+static cache1_t acosCache;
+static void WP34S_Acos_75_helper(const real_t *x, real_t *angle, realContext_t *realContext) {
+  #if defined(CACHE_DEBUG)
+    print_caller("WP34S_Acos");             // traced here, not in cache1_call: print_caller reports its own caller
+  #endif // CACHE_DEBUG
+  int32_t effDigits = (realContext->digits > 75) ? 75 : realContext->digits; // precision WP34S_Acos_75_compute computes at
+  cache1_call(&acosCache, WP34S_Acos_75_compute, "WP34S_Acos", x, angle, effDigits, realContext);
+}
+
 
 #if defined(OPTION_XFN_1000)
 static void C47do_WP34S_Acos_1071_helper(const real_t *x, real_t *angle, realContext_t *realContext) {
@@ -1052,7 +1403,7 @@ void C47_WP34S_Acos(const real_t *x, real_t *angle, realContext_t *realContext) 
     else
   #endif // OPTION_XFN_1000
   {
-    WP34S_Acos_75temp(x, angle, realContext);
+    WP34S_Acos_75_helper(x, angle, realContext);
   }
 }
 
@@ -2531,3 +2882,4 @@ void WP34S_OrthoPoly(uint16_t kind, const real_t *rX, const real_t *rN, const re
   realCopy(&rT1, res);
 #endif //defined(OPTION_ORTHO)
 }
+

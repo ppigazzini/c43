@@ -7,7 +7,7 @@ matter, and both keyboard maps.
 It replaces the ~50 lines of definitions that AN0029, AN0030 and AN0031 each carried inline, with a
 comment in each saying to consolidate them once all three had landed.
 
-**AN0032 is the template and the reference.** Copy `../AN0032/` to start a new note, and read AN0032
+**AN0032 is the template and the reference.** Copy `../AN0032_Template/` to start a new note, and read AN0032
 itself for what every construct looks like and when to use it.
 
 ## Using it
@@ -67,9 +67,50 @@ published name, `AN00NN YYYY-MM-DD C47 R47 XX Short Title.pdf`.
 | Listings | styles `c47text`, `c47code`, `c47inline`; `\lit` |
 | Tables | `ntable`, `\hd`, booktabs rules |
 | Charts | `nchart`, styles `canaxis` `canA` `canB` `canC` `canaccent` `canpoints` `canbars` `canemph` `canrest` |
-| Markup | `\cmd` `\vr` `\reg` `\menu` `\file` `\lsc` `\swatch` `\HW` `\TODO` |
+| Markup | `\lsc` `\swatch` — the rest moved to `c47names.sty`, below |
 | Front matter | `\notenumber` `\noteshorttitle` `\notedate` `\notetitle` `\notehead`, `revisions` + `\revision` |
 | Back matter | `\colophon`, `\authorblock`, `\authors` + `\contributor`, `\keyboardappendix`, `\ckeyboard` `\rkeyboard`, `\kc` `\shiftcell` |
+
+# c47names.sty
+
+The **naming** vocabulary: the macros that say what a piece of text *is*, as opposed to how it looks.
+`c47appnote.sty` requires it, so a note that loads `c47appnote` gets all of it and needs no extra
+`\usepackage`.
+
+It is a separate file because it is shared. The same package is loaded by the unofficial C47/R47
+owner's manual at <https://gitlab.com/h2x/c47-wiki>, which has its own typography and must not inherit
+ours. Keeping the vocabulary in one file is what lets that manual's checkers — which validate every
+`\cmd` against the firmware's own `items.c` and `softmenus.c` — be pointed at these notes too.
+
+| macro | means | renders |
+| --- | --- | --- |
+| `\cmd{X}` | a command as the catalog names it | `SLVP` |
+| `\cmdi{KEY}{X}` | ditto, with an explicit index key | `SLVP` |
+| `\cmdM{$…$}` | ditto, maths argument | |
+| `\cmdmenu{X}` | a command as its soft-key labels it | soft-key cap |
+| `\cmdmenui{KEY}{X}` | ditto, with an explicit index key | soft-key cap |
+| `\cmdmenuM{$…$}` | ditto, maths argument | soft-key cap |
+| `\menu{NAME}` | a menu | `[UNCT]` |
+| `\menuat{NAME}{SLOT}` | a position within one | `[EQN] F6` |
+| `\flag{X}` | a user or system flag | `FLAG_CPXRES` |
+| `\ann{X}` | a status-bar annunciator | **`RAD`** |
+| `\vr{X}` | a named variable | `U.TAB` |
+| `\reg{X}` | a stack register or display field | **X** |
+| `\file{X}` | a path in the source tree | `src/testSuite/tests` |
+| `\HW{X}` / `\TODO{X}` | draft markers, in the accent | |
+
+`\cmd`, `\vr`, `\reg`, `\menu`, `\file`, `\HW` and `\TODO` were defined in `c47appnote.sty` until
+2026-08-11 and take the same arguments as before. The rest are new here.
+
+Two things are worth knowing before you write a new one:
+
+- **`\menu{UNCT}` now prints `[UNCT]`.** That is the only visible change the move made to these notes.
+  The brackets come from the manual, where command names and menu names appear on nearly every page and
+  need to be distinguishable. One `\renewcommand` in `c47appnote.sty` reverses it.
+- **Nothing in `c47names.sty` may take an optional argument.** An optional argument makes a macro
+  self-protecting, so a `\cmd` inside a `\caption` survives into the `.lot` unexpanded and re-fires its
+  `\index` when the List of Tables is typeset. That is why the index-key forms are `\cmdi{KEY}{X}` and
+  not `\cmd[KEY]{X}`. The file's own header explains it at length.
 
 ## Credit
 

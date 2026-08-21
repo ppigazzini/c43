@@ -11,34 +11,10 @@
 #undef  INTEGRATEDEBUG
 
 void fnPgmInt(uint16_t label) {
-  if(FIRST_LABEL <= label && label <= LAST_LABEL) {
+  label = findProgramLabel(label, "In function fnPgmInt:");
+  if(label != INVALID_VARIABLE) {
     currentSolverProgram = label - FIRST_LABEL;
     currentSolverStatus &= ~SOLVER_STATUS_USES_FORMULA;
-  }
-  else if(REGISTER_X <= label && label <= REGISTER_T) {
-    // Interactive mode
-    char buf[2];
-    buf[0] = letteredRegisterName((calcRegister_t)label);
-    buf[1] = 0;
-    label = findNamedLabel(buf, GLOBAL_LABELS);
-    if(label == INVALID_VARIABLE) {
-      displayCalcErrorMessage(ERROR_LABEL_NOT_FOUND, ERR_REGISTER_LINE, REGISTER_X);
-      #if (EXTRA_INFO_ON_CALC_ERROR == 1)
-        sprintf(errorMessage, "string '%s' is not a named label", buf);
-        moreInfoOnError("In function fnPgmInt:", errorMessage, NULL, NULL);
-      #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
-    }
-    else {
-      currentSolverProgram = label - FIRST_LABEL;
-      currentSolverStatus &= ~SOLVER_STATUS_USES_FORMULA;
-    }
-  }
-  else {
-    displayCalcErrorMessage(ERROR_OUT_OF_RANGE, ERR_REGISTER_LINE, REGISTER_X);
-    #if (EXTRA_INFO_ON_CALC_ERROR == 1)
-      sprintf(errorMessage, "unexpected parameter %u", label);
-      moreInfoOnError("In function fnPgmInt:", errorMessage, NULL, NULL);
-    #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
   }
 }
 
@@ -80,7 +56,7 @@ void _fnIntegrate(uint16_t labelOrVariable, bool_t XY) {
   //  stringToASCII(yyy, yy1);
   //printf("currentSolverProgram %u = %s\n", currentSolverProgram, yy1);
 
-  if((FIRST_LABEL <= labelOrVariable && labelOrVariable <= LAST_LABEL) || (REGISTER_X <= labelOrVariable && labelOrVariable <= REGISTER_T)) {
+  if((FIRST_UC_LOCAL_LABEL <= labelOrVariable && labelOrVariable <= LAST_LOCAL_LABEL) || (FIRST_LABEL <= labelOrVariable && labelOrVariable <= LAST_LABEL) || (REGISTER_X <= labelOrVariable && labelOrVariable <= REGISTER_T)) {
     // Interactive mode
     fnPgmInt(labelOrVariable);
     if(lastErrorCode == ERROR_NONE) {
@@ -375,7 +351,7 @@ static void _integratorIteration(void) {
 //      at really bigs/small points (up to 1e±199 in DBLOFF mode and
 //      1e±3088 in DBLON mode). Ensure that your integrand program
 //      behaves as expected for such arguments (you may consider to set
-//      flag D in some circumstances)
+//      SPCRES in some circumstances)
 //    - the double exponential method relies on the function to be
 //      integrated being analytic over the integration interval, except,
 //      perhaps, at the interval ends. Thus, if it is known that the
@@ -425,11 +401,11 @@ static void DEI_xeq_user(calcRegister_t regist, const real_t *x, real_t *res, re
     _integratorIteration();
     //printReal34ToConsole(REGISTER_REAL34_DATA(REGISTER_X), "", "\n"); fflush(stdout);
     real34ToReal(REGISTER_REAL34_DATA(REGISTER_X), res);
-    if(realIsSpecial(res)) { // do not stop in error (if flag D was set)
+    if(realIsSpecial(res)) { // do not stop in error (if SPCRES was set)
       realSetZero(res);
     }
     //if(d) {
-    //  setSystemFlag(FLAG_SPCRES); // set flag D for internal calculations
+    //  setSystemFlag(FLAG_SPCRES); // set SPCRES for internal calculations
     //}
   }
   else { // DEI_bad_absc::
