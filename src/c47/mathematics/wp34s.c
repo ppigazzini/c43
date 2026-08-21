@@ -856,6 +856,10 @@ static void WP34S_Atan_table_compute(const real_t *x, real_t *angle, realContext
   bool_t neg, invert;
   int32_t j, k, top, exponent, savedContextDigits;
 
+  // The four 39 digit heap reals are smaller than the declared real_t. GCC's bounds checker gives warning; example fix from graph.c
+  #pragma GCC diagnostic push
+  #pragma GCC diagnostic ignored "-Warray-bounds"
+
   if(a == NULL || u == NULL || v == NULL || c == NULL) {
     displayCalcErrorMessage(ERROR_RAM_FULL, ERR_REGISTER_LINE, REGISTER_X);
     goto freeWork;
@@ -936,6 +940,7 @@ static void WP34S_Atan_table_compute(const real_t *x, real_t *angle, realContext
   }
 
   realContext->digits = savedContextDigits;
+  #pragma GCC diagnostic pop
 
 freeWork:
   REAL_T_FREE(a, 39);
