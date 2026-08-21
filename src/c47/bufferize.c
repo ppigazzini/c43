@@ -54,6 +54,9 @@ uint16_t convertItemToSubOrSup(uint16_t item, int16_t subOrSup) {
           case ITM_PLUS:     return ITM_SUP_PLUS;
           case ITM_MINUS:    return ITM_SUP_MINUS;
           case ITM_pi:       return ITM_SUP_pi;
+          case ITM_SLASH:    return ITM_SUP_SLASH;
+          case ITM_PERIOD:   return ITM_SUP_DOT;
+          case ITM_COMMA:    return ITM_SUP_COMMA;
           default:           return item;
         }
       }
