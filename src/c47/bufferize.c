@@ -615,22 +615,10 @@ TO_QSPI static const numStr NumMsg[] = { { "^0" }, { "^1" }, { "^2" }, { "^3" },
               ix++;
             }
             T_cursorPos = in;
-            char ixaa[AIM_BUFFER_LENGTH];                           //prepare temporary aimBuffer
-            xcopy(ixaa, aimBuffer, in);                             //copy everything up to the cursor position
-            ixaa[in]=0;                                             //stop new buffer at cursor position to be able to insert new character
-
-            //          strcat(ixaa, indexOfItems[item].itemSoftmenuName);       //add new character
             uint16_t nq = stringByteLength(indexOfItems[item].itemSoftmenuName);
-            xcopy(ixaa + in, indexOfItems[item].itemSoftmenuName, nq+1);
-            ixaa[in + nq]=0;
-
-            //          strcat(ixaa, aimBuffer + in);                            //copy rest of the aimbuffer
             uint16_t nr = stringByteLength(aimBuffer + in);
-            xcopy(ixaa + in + nq, aimBuffer + in, nr+1);
-            ixaa[in + nq + nr]=0;
-
-            //          strcpy(aimBuffer, ixaa);                                 //return temporary string to aimBuffer
-            xcopy(aimBuffer, ixaa, stringByteLength(ixaa)+1);
+            xcopy(aimBuffer + in + nq, aimBuffer + in, nr + 1);      //shift the tail, its terminator included
+            xcopy(aimBuffer + in, indexOfItems[item].itemSoftmenuName, nq);
 
             T_cursorPos = stringNextGlyph(aimBuffer, T_cursorPos);  //place the cursor at the next glyph boundary
             //JMCURSOR ^^ REPLACES THE FOLLOWING XCOPY, WHICH NORMALLY JUST ADDS A CHARACTER TO THE END OF THE STRING
