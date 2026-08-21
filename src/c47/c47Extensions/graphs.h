@@ -23,6 +23,7 @@
 void    graph_reset        (void);
 void    fnClGrf            (uint16_t unusedButMandatoryParameter);
 void    fnPline            (uint16_t unusedButMandatoryParameter);
+void    fnP2line           (uint16_t unusedButMandatoryParameter);
 void    fnPcros            (uint16_t unusedButMandatoryParameter);
 void    fnPplus            (uint16_t unusedButMandatoryParameter);
 void    fnPbox             (uint16_t unusedButMandatoryParameter);

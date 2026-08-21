@@ -1859,12 +1859,7 @@ void angle34ToDisplayString2(const real34_t *angle34, uint8_t modeIn, char *disp
     displayFormatDigits = savedDisplayFormatDigits;
     displayFormat       = savedDisplayFormat;
     //remove the '.' radix indicating it is a real
-    int32_t slen = (int32_t)strlen(degStr);
-    int32_t mlen = (Rx[0] & 0x80) ? (int32_t)strlen(RADIX34_MARK_STRING) : (int32_t)strlen(Rx);
-    const char *marker = (Rx[0] & 0x80) ? RADIX34_MARK_STRING : Rx;
-    if(slen >= mlen && strcmp(degStr + slen - mlen, marker) == 0) {
-      degStr[slen - mlen] = '\0';
-    }
+    stripTrailingRadix(degStr);
 
 
     char tt[4];
@@ -3959,6 +3954,9 @@ goBreak1:
         clearScreenOld(!clrStatusBar, clrRegisterLines, clrSoftkeys);
         dispM(showRegis, tmpString + 2100);                   //then display the matrix
         drawSinglePixelFullWidthLine(Y_POSITION_OF_REGISTER_T_LINE-4);
+        hourGlassIconEnabled = false;                         //clear hourglass as refresh below is skipped
+        showHideHourGlass();
+        screenUpdatingMode |= (SCRUPD_MANUAL_MENU | SCRUPD_MANUAL_STACK);   //the matrix is drawn here, refresh to leave the stack and menu
         temporaryInformation = TI_SHOWNOTHING;                //then tell the system it is in show nothing mode,
         if(programRunStop == PGM_RUNNING) {   //this needs to be checked - maybe needed for all show items not only here
           refreshScreen(150);

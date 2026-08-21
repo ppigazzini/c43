@@ -22,6 +22,8 @@
 1010     // Change constant format in equation, adding a # prefix
 1011     // Added reserve variables UY, LY, UEST, LEST.
 1016     // Graph defaults changing from float to real
+1017     // FLAG_SBadm
+1018     // FLAG_M_ALL
 1019     // 2026-08-16 Menu items renumbered into one block; 1017 and 1018 are taken on release branch 4.00a2
 */
 
@@ -1264,6 +1266,9 @@ static void convertOldMatrixHeaderToNewMatrixHeader(calcRegister_t regist) {
     }
     if(backupVersion < 1017) {
       setSystemFlag(FLAG_SBadm); //the angular mode annunciator is on per default
+    }
+    if(backupVersion < 1018) {
+      setSystemFlag(FLAG_M_ALL); // inclusive of this version, set the M.ALL
     }
     if(backupVersion < 1019) {                                                   // menu items renumbered into one block: move the stored menu links
       convertOldMenuNumbers();
