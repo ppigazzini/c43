@@ -788,7 +788,23 @@ void fnBatteryVoltage(uint16_t unusedButMandatoryParameter) {
   #if defined(DMCP_BUILD)
 //    int32ToReal(get_vbat(), &value);
     int tmpVbat = get_vbat();
-    int32ToReal(tmpVbat < vbatVIntegrated ? tmpVbat : vbatVIntegrated, &value);
+    if(tmpVbat < vbatVIntegrated) {
+      vbatVIntegrated = tmpVbat;             // Use BATT# outside the sampling schedule to pull the intgrator down. Any opportunity to keep it down in addition to the schedule
+    }
+    int32ToReal(tmpVbat, &value);
+  #endif // DMCP_BUILD
+
+  value.exponent -= 3; // value = value / 1000
+  convertRealToResultRegister(&value, REGISTER_X, amNone);   // the actual reading, lifted to Y by the integrator push below
+  setSystemFlag(FLAG_ASLIFT);
+  liftStack();
+
+  #if defined(PC_BUILD)
+    int32ToReal(3100, &value);
+  #endif // PC_BUILD
+
+  #if defined(DMCP_BUILD)
+    int32ToReal(vbatVIntegrated, &value);    // after the pull-down above this equals the previous min(reading, integrator) result
   #endif // DMCP_BUILD
 
   temporaryInformation = TI_BATTV;
