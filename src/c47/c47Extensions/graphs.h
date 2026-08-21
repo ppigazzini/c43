@@ -56,5 +56,6 @@ extern  real_t *const x_max;
 extern  real_t *const y_min;
 extern  real_t *const y_max;
 extern  int8_t   PLOT_ZMY;
+extern  bool_t   plotXYroute;
 
 #endif // !GRAPHS_H
