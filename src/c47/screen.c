@@ -2064,8 +2064,7 @@ return res;
   bool_t showingProbMenu(void) {
     int cur = -softmenu[softmenuStack[0].softmenuId].menuItem;
 
-    return (cur >= PROBMENUSTART1 && cur <= PROBMENUEND1) ||
-           (cur >= PROBMENUSTART2 && cur <= PROBMENUEND2);
+    return cur >= PROBMENUSTART && cur <= PROBMENUEND;
   }
 
 //#define DEBUG_SHOWNAME

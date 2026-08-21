@@ -229,6 +229,15 @@ conversion as a program step:  1  stone→kg  gives 6.35029318.
   ./t47 --reset -e 'nim 12; menu "Temp:"; press F5; puts "K=[reg X]"'      (12 °F -> 262.0388888888888888888888888888889 K, the fifth)
   ./t47 --reset -e 'nim 1; menu "Mass:"; press @f; press F1'               (1 stone -> 6.35029318 kg, the seventh, so the f shift and F1)
 
+Setting CONVhp, the flag that lays a conversion softkey out the HP way round. Every CONV capture depends on it, so a bmp comparison must state which way it was:
+  The flag is named CONVⓗⓟ, the two letters being the circled h U+24D7 and the circled p U+24DF. flag takes the name as UTF-8 and converts it internally, so those
+  are the two characters to type. The tidy subscript pair ₕₚ is a different pair of glyphs and the run stops at "system flag not found". There is no number route
+  either: the flag is 0x8042, above the range flag reads as a digit string, so a bare number answers "flag number out of range".
+  ./t47 --reset -e 'puts "hp=[flag CONVⓗⓟ]"'                                (1, the factory setting, so an untouched --reset capture is always the HP layout)
+  ./t47 --reset -e 'flag CONVⓗⓟ 0; menu "Volume:"; snap'                    (cleared, the first key reads flozUK ->|<- galUK instead of galUK <-|-> flozUK)
+  The flag moves the units from one side of the key to the other and turns the arrows round with them; it changes nothing else. The same softkey runs the same
+  conversion either way, measured on Volume: F1, which gives 16.387064 with the flag set and with it clear.
+
 Menu names menu cannot reach, and names needing braces:
   menu finds a softmenu by the name on the key that opens it, so a name carrying punctuation needs quoting or braces exactly as a command does:
   menu {I/O} for the I/O menu, menu {P.FN3} for that one. A slash or a colon unquoted splits the line or reads as another word.
