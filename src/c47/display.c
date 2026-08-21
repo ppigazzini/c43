@@ -3041,8 +3041,7 @@ bool_t vectorToDisplayString(calcRegister_t regist, char *displayString) {
     if(isMatrixVector(matrixHeader->matrixRows, matrixHeader->matrixColumns)) {
       real34Matrix_t matrix;
       linkToRealMatrixRegister(regist, &matrix);
-      showRealMatrix(&matrix, 0, !toDisplayVectorMatrix, regXp);
-      sprintf(displayString, "%s", errorMessage);
+      showRealMatrix(&matrix, 0, regXp, displayString);
       //if(stringWidth(tmpString, &numericFont, true, true) + 1 > SCREEN_WIDTH) {
       //  return false;     //this is to revert to [4x4 Matrix] if the digits in the default standard font is too wide. Not needed as it is managed by reducing the font
       //}
@@ -3191,7 +3190,7 @@ static void dispM(uint16_t regist, char * prefix) {
   if(getRegisterDataType(regist) == dtReal34Matrix) {
     real34Matrix_t matrix;
     linkToRealMatrixRegister(regist, &matrix);
-    showRealMatrix(&matrix, prefixWidth, toDisplayVectorMatrix, !regXp);
+    showRealMatrix(&matrix, prefixWidth, !regXp, NULL);
     //printf("#### tmpString=%s prefix=%s prefixWidth=%u lastErrorCode=%u temporaryInformation=%u\n",tmpString, prefix, prefixWidth, lastErrorCode, temporaryInformation);
     if(lastErrorCode != 0) {
       refreshRegisterLine(errorMessageRegisterLine);
