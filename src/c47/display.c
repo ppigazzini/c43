@@ -2796,6 +2796,12 @@ void timeToDisplayString(calcRegister_t regist, char *displayString, bool_t igno
   bool_t isValid12hTime = false, isAfternoon = false;
   uint8_t savedDisplayFormat = displayFormat, savedDisplayFormatDigits = displayFormatDigits;
 
+  // The fraction loop below never ends on a NaN, and under ignoreTDisp there is no digit cap to stop it.
+  if(real34IsNaN(REGISTER_REAL34_DATA(regist))) {
+    real34ToString(REGISTER_REAL34_DATA(regist), displayString);
+    return;
+  }
+
   real34ToReal(REGISTER_REAL34_DATA(regist), &real);
   sign = realIsNegative(&real);
 
