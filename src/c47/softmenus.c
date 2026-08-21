@@ -140,7 +140,7 @@ TO_QSPI const int16_t menu_LOOP[]        = { ITM_DSE,                       ITM_
 
 TO_QSPI const int16_t menu_STRUCTPGM[]   = { ITM_IF,                        ITM_ELSE,                   ITM_ENDIF,                ITM_DO,                ITM_WHILE,                   ITM_ENDDO,
                                              ITM_FOR,                       ITM_FORYX,                  ITM_NEXT,                 ITM_NULL,              ITM_REPEAT,                  ITM_UNTIL,
-                                             ITM_NULL,                      ITM_NULL,                   ITM_NULL,                 ITM_NULL,              ITM_AUTOVALID,               ITM_VALID                     };
+                                             -MNU_LOOP,                     -MNU_TEST,                  ITM_NULL,                 ITM_NULL,              ITM_AUTOVALID,               ITM_VALID                     };
 
 /*      Menu name                           <----------------------------------------------------------------------------- 6 functions ---------------------------------------------------------------------------->  */
 /*                                          <---------------------------------------------------------------------- 6 f shifted functions ------------------------------------------------------------------------->  */
