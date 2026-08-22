@@ -1748,9 +1748,12 @@ TO_QSPI static const numStr NumMsg[] = { { "^0" }, { "^1" }, { "^2" }, { "^3" },
           }
         }
         else if(nimNumberPart == NP_INT_10 && lastIntegerBase == 0) {
-          done = true;
           nimNumberPart = NP_REAL_FLOAT_PART;
           closeNim();               //JM
+          return;
+        }
+        else if(nimNumberPart == NP_REAL_EXPONENT) {
+          closeNim();
           return;
         }
         break;
@@ -1988,6 +1991,9 @@ TO_QSPI static const numStr NumMsg[] = { { "^0" }, { "^1" }, { "^2" }, { "^3" },
           default:
             screenUpdatingMode &= ~SCRUPD_SKIP_STACK_ONE_TIME;
             closeNim();
+            if(calcMode == CM_NIM && item > 0) {    // close refused, NIM stays open: a function does nothing more, a menu still opens
+              keyActionProcessed = true;
+            }
         }
       }
       if(calcMode != CM_NIM) {
@@ -2692,7 +2698,9 @@ TO_QSPI static const numStr NumMsg[] = { { "^0" }, { "^1" }, { "^2" }, { "^3" },
     #endif //OPTION_IR_PRINTING
 
     closeNim_exit:
-    nimNumberPart = NP_EMPTY;   //Added to ensure test for nimNumberPart in insertStepInProgram() will have the correct value
+    if(calcMode != CM_NIM) {      // a refused close keeps NIM open
+      nimNumberPart = NP_EMPTY;   //Added to ensure test for nimNumberPart in insertStepInProgram() will have the correct value
+    }
   }
 
 
