@@ -1542,7 +1542,7 @@ int16_t getRealMatrixColumnWidths(const real34Matrix_t *matrix, int16_t prefixWi
           }
         }
         else {
-          if(r34sign && strstr(tmpString, "/")) {
+          if(r34sign && (strstr(tmpString, "/") || strstr(tmpString, STD_ALMOST_EQUAL))) {
             width += stringWidth("-", font, true, true);
           }
           rPadWidth[i * MATRIX_MAX_COLUMNS + j] = width | exponentOutOfRange;
@@ -1885,7 +1885,7 @@ int16_t getComplexMatrixColumnWidths(const complex34Matrix_t *matrix, int16_t pr
             }
         }
         else {
-          if(c34sign && strstr(tmpString, "/")) {
+          if(c34sign && (strstr(tmpString, "/") || strstr(tmpString, STD_ALMOST_EQUAL))) {
             width += stringWidth("-", font, true, true);
           }
           rPadWidth_r[i * MATRIX_MAX_COLUMNS + j] = width | exponentOutOfRange;
