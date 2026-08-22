@@ -208,8 +208,6 @@ void fnRecallConfig(uint16_t regist) {
     __attribute__((unused)) int16_t compatibility_int1;     //for use in spare slots below
     __attribute__((unused)) bool_t compatibility_byte00;    //for use in spare slots below
     __attribute__((unused)) uint8_t compatibility_byte1;    //for use in spare slots below
-    __attribute__((unused)) bool_t compatibility_byte2 ;    //for use in spare slots below
-    __attribute__((unused)) bool_t compatibility_byte3 ;    //for use in spare slots below
     __attribute__((unused)) bool_t compatibility_byte4 ;    //for use in spare slots below
     __attribute__((unused)) bool_t compatibility_byte5 ;    //for use in spare slots below
     __attribute__((unused)) bool_t compatibility_byte6 ;    //for use in spare slots below
@@ -295,8 +293,9 @@ void fnRecallConfig(uint16_t regist) {
       Norm_Key_00.funcParam[cut] = 0;                                         // a descriptor that carries its own terminator inside the field is unchanged
     }
     recallFromDtConfigDescriptor(Norm_Key_00.used);
-    recallFromDtConfigDescriptor(    compatibility_byte2);
-    recallFromDtConfigDescriptor(    compatibility_byte3);
+    recallFromDtConfigDescriptor(grpGroupingHex);
+    recallFromDtConfigDescriptor(grpGroupingBin);
+    grpGroupingHexBinDefault();
     recallFromDtConfigDescriptor(    compatibility_byte4);
     recallFromDtConfigDescriptor(    compatibility_byte5);
     recallFromDtConfigDescriptor(    compatibility_byte6);

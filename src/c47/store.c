@@ -368,8 +368,6 @@ void fnStoreConfig(uint16_t regist) {
   int16_t compatibility_int1  = 0;               //defaults to use when settings are removed
   bool_t compatibility_byte00 = false;           //defaults to use when settings are removed
   uint8_t compatibility_byte1 = 0;               //defaults to use when settings are removed
-  bool_t compatibility_byte2  = false;           //defaults to use when settings are removed
-  bool_t compatibility_byte3  = false;           //defaults to use when settings are removed
   bool_t compatibility_byte4  = false;           //defaults to use when settings are removed
   bool_t compatibility_byte5  = false;           //defaults to use when settings are removed
   bool_t compatibility_byte6  = false;           //defaults to use when settings are removed
@@ -445,8 +443,8 @@ void fnStoreConfig(uint16_t regist) {
   storeToDtConfigDescriptor(Norm_Key_00.func);
   xcopy(configToStore->Norm_Key_00.funcParam, Norm_Key_00.funcParam, sizeof(Norm_Key_00.funcParam));
   storeToDtConfigDescriptor(Norm_Key_00.used);
-  storeToDtConfigDescriptor(    compatibility_byte2);
-  storeToDtConfigDescriptor(    compatibility_byte3);
+  storeToDtConfigDescriptor(grpGroupingHex);
+  storeToDtConfigDescriptor(grpGroupingBin);
   storeToDtConfigDescriptor(    compatibility_byte4);
   storeToDtConfigDescriptor(    compatibility_byte5);
   storeToDtConfigDescriptor(    compatibility_byte6);

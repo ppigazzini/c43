@@ -2199,8 +2199,8 @@
 #define ITM_JUL_GREG_1873           2149
 #define ITM_JUL_GREG_1949           2150
 #define ITM_2151                    2151 // General items / any items spare
-#define ITM_2152                    2152 // General items / any items spare
-#define ITM_2153                    2153 // General items / any items spare
+#define ITM_GRP_HEX                 2152
+#define ITM_GRP_BIN                 2153
 #define ITM_SETFDIGS                2154
 #define ITM_GRP_L                   2155
 #define ITM_GRP1_L_OF               2156
