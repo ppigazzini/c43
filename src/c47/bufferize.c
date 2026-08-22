@@ -1546,7 +1546,6 @@ TO_QSPI static const numStr NumMsg[] = { { "^0" }, { "^1" }, { "^2" }, { "^3" },
         }
 
         aimBuffer[lastChar--] = 0;
-
         if((calcMode != CM_MIM) && (lastChar == -1 || (lastChar == 0 && aimBuffer[0] == '+'))) {
           screenUpdatingMode &= ~SCRUPD_SKIP_STACK_ONE_TIME;
           calcModeNormal();
@@ -1745,9 +1744,11 @@ TO_QSPI static const numStr NumMsg[] = { { "^0" }, { "^1" }, { "^2" }, { "^3" },
             return;
           }
         }
-        else {                      //JM
-          done = true;              //JM
+        else if(nimNumberPart == NP_INT_10 && lastIntegerBase == 0) {
+          done = true;
+          nimNumberPart = NP_REAL_FLOAT_PART;
           closeNim();               //JM
+          return;
         }
         break;
       }
