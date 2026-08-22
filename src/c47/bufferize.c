@@ -2086,7 +2086,7 @@ TO_QSPI static const numStr NumMsg[] = { { "^0" }, { "^1" }, { "^2" }, { "^3" },
       case NP_INT_BASE:                  // +123AB#16.    ; Change GROUPWIDTH_LEFT from user selection to this table, for entry
         switch(lastIntegerBase) {
           case  0: GROUPWIDTH_LEFT = GROUPWIDTH_LEFTM; break;
-          case  2: GROUPWIDTH_LEFT = 4; break;
+          case  2: GROUPWIDTH_LEFT = grpGroupingBin; break;
           case  3: GROUPWIDTH_LEFT = 3; break;
           case  4: GROUPWIDTH_LEFT = 2; break;
           case  5:
@@ -2100,12 +2100,12 @@ TO_QSPI static const numStr NumMsg[] = { { "^0" }, { "^1" }, { "^2" }, { "^3" },
           case 13:
           case 14:
           case 15: GROUPWIDTH_LEFT = 3; break;
-          case 16: GROUPWIDTH_LEFT = 2; break;
+          case 16: GROUPWIDTH_LEFT = grpGroupingHex; break;
           default: ;
         }
         break;
-      case NP_INT_16:                    // +123AB.       ; Change to 2 for hex.
-        GROUPWIDTH_LEFT = 2;
+      case NP_INT_16:                    // +123AB.       ; Change to HEXGRP for hex.
+        GROUPWIDTH_LEFT = grpGroupingHex;
         break;
       default: ;
     }                                                         //JMGAP ^^
