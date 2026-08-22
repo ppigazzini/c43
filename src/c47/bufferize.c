@@ -1488,6 +1488,9 @@ TO_QSPI static const numStr NumMsg[] = { { "^0" }, { "^1" }, { "^2" }, { "^3" },
               nimNumberPart = nimRealPart;
               //debugNIM();
               lastChar--;
+              if(nimNumberPart == NP_INT_10 && aimBuffer[lastChar - 1] == '.') {
+                lastChar--;
+              }
             }
             break;
           }
