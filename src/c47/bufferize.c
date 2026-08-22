@@ -2406,12 +2406,12 @@ TO_QSPI static const numStr NumMsg[] = { { "^0" }, { "^1" }, { "^2" }, { "^3" },
         }
         bool_t is_i     = nimNumberPart == NP_COMPLEX_INT_PART && aimBuffer[lastChar] == 'i';
         bool_t is_theta = nimNumberPart == NP_COMPLEX_INT_PART && aimBuffer[lastChar-1]*256 + aimBuffer[lastChar]*256 == 0xa221;
-        if((is_i || is_theta) && !getSystemFlag(FLAG_POLAR)) { // complex i
-          aimBuffer[++lastChar] = '1';                                                   //JM 2020-06-22 CHANGED FROM "1" to "0". DEFAULTING TO 0+0xi WHEN ABORTING CC ENTRY. #6072aee
-          aimBuffer[lastChar + 1] = 0;                                                   //JM 2023-09-18 reverted partially (for RECT) from "0" to "1", specifically for a blank i
+        if((is_i || is_theta) && !((getSystemFlag(FLAG_POLAR) && !temporaryFlagRect) || temporaryFlagPolar)) { //  i          //JM 2026-08-22 nothing typed after ix: the imaginary part becomes 1, in POLAR mode too
+          aimBuffer[++lastChar] = '1';                                                                                        //JM 2020-06-22 CHANGED FROM "1" to "0". DEFAULTING TO 0+0xi WHEN ABORTING CC ENTRY. #6072aee
+          aimBuffer[lastChar + 1] = 0;                                                                                        //JM 2023-09-18 reverted partially (for RECT) from "0" to "1", specifically for a blank i
         }
-        else if((is_i || is_theta) && getSystemFlag(FLAG_POLAR)) { // complex measured angle
-          aimBuffer[++lastChar] = '0';                                                   //JM 2020-06-22 CHANGED FROM "1" to '0'. DEFAULTING TO 0+0xi WHEN ABORTING CC ENTRY. #6072aee
+        else if((is_i || is_theta) && ((getSystemFlag(FLAG_POLAR) && !temporaryFlagRect) || temporaryFlagPolar)) { // i_pol   //JM 2026-08-22 nothing typed after i_pol: the angle becomes 0, in RECT mode too
+          aimBuffer[++lastChar] = '0';                                                                                        //JM 2020-06-22 CHANGED FROM "1" to '0'. DEFAULTING TO 0+0xi WHEN ABORTING CC ENTRY. #6072aee
           aimBuffer[lastChar + 1] = 0;
         }
 
