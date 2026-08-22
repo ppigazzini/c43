@@ -171,6 +171,7 @@ const funcTest_t funcTestNoParam[] = {
   {"fnStoreVElement",        fnStoreVElement       },
   {"fnRecallVElement",       fnRecallVElement      },
   {"fnStoreVector",          fnStoreVector         },
+  {"fnStoreVectorX",         fnStoreVectorX        },
   {"fnRecallVector",         fnRecallVector        },
   // Matrix creation and dimensions (FARG = register number where one is taken).
   {"fnNewMatrix",            fnNewMatrix           },

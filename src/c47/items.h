@@ -2017,7 +2017,7 @@
 #define ITM_V4toSTK                 1967
 #define ITM_stkexV4                 1968
 #define ITM_VtoEQ                   1969
-#define ITM_1970                    1970
+#define ITM_RXtoVEC                 1970
 #define ITM_1971                    1971
 #define ITM_1972                    1972
 #define ITM_1973                    1973
