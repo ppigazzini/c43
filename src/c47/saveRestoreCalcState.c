@@ -44,7 +44,6 @@
 10000024 // 2026-06-21 FLAG_SIGIP
 10000025 // 2026-07-03 FLAG_PDIFF PINTG PRMS PSHADE
 10000026 // 2026-07-14 FLAG_SBadm
-10000027 // 2026-08-11 FLAG_AUTOVALID; 2026-08-17 FLAG_M_ALL
 10000028 // 2026-08-16 Menu items renumbered into one block; 10000027 is taken on release branch 4.00a2
 
 Current version defaults all non-loaded settings from previous version files correctly
@@ -404,28 +403,28 @@ static void registerNumberToString(calcRegister_t regist, char *name) {
 }
 #endif // OPTION_DATAFILE
 
-//Utility to add angle and polar markers
-static void textTag(char *str, const uint8_t angle, const uint8_t polmode) {
+//Utility to add angle and polar markers, bounded to size bytes including the NUL
+static void textTag(char *str, size_t size, const uint8_t angle, const uint8_t polmode) {
   if(angle != amNone) {
     switch(getTagAngularMode(angle)) {
       case amDegree: {
-        strcat(str, ":DEG");
+        strncat(str, ":DEG", size - strlen(str) - 1);
         break;
       }
       case amDMS: {
-        strcat(str, ":DMS");
+        strncat(str, ":DMS", size - strlen(str) - 1);
         break;
       }
       case amRadian: {
-        strcat(str, ":RAD");
+        strncat(str, ":RAD", size - strlen(str) - 1);
         break;
       }
       case amMultPi: {
-        strcat(str, ":MULTPI");
+        strncat(str, ":MULTPI", size - strlen(str) - 1);
         break;
       }
       case amGrad: {
-        strcat(str, ":GRAD");
+        strncat(str, ":GRAD", size - strlen(str) - 1);
         break;
       }
       case amNone: {
@@ -438,7 +437,7 @@ static void textTag(char *str, const uint8_t angle, const uint8_t polmode) {
     }
   }
   if((polmode & amPolar) == amPolar) {
-    strcat(str, "p");
+    strncat(str, "p", size - strlen(str) - 1);
   }
 }
 
@@ -494,9 +493,8 @@ void _updateConstantsInEquations(void) {
 //#endif
 
 #define isXFN true
-char aimBuffer1[400];             //The concurrent use of the global aimBuffer
-                                  //does not work. See tmpString.
-                                  //Temporary solution is to use a local variable of sufficient length for the target.
+static char aimBuffer1[16];       //Holds a register's 4 character type tag plus the ":MULTPI" and "p" markers textTag() appends, so 13 bytes at most.
+_Static_assert(sizeof(aimBuffer1) >= sizeof("Cplx" ":MULTPI" "p"), "aimBuffer1 too small for the longest type tag");
 
   static void UI64toString(uint64_t value, char * tmpRegisterString);
   static void registerToSaveString(calcRegister_t regist, bool_t isXFNRegister) {
@@ -516,7 +514,7 @@ char aimBuffer1[400];             //The concurrent use of the global aimBuffer
         strcpy(aimBuffer1, "RXFN");
         angularMode_t am;
         if(getAngleModeForRegister3r(regist, &am)) {
-          textTag(aimBuffer1, am, 0);
+          textTag(aimBuffer1, sizeof(aimBuffer1), am, 0);
         }
       } else {
         aimBuffer1[0] = 0;
@@ -562,7 +560,7 @@ char aimBuffer1[400];             //The concurrent use of the global aimBuffer
       case dtReal34: {
         real34ToString(REGISTER_REAL34_DATA(regist), tmpRegisterString);
         strcpy(aimBuffer1, "Real");
-        textTag(aimBuffer1, getRegisterAngularMode(regist), 0);
+        textTag(aimBuffer1, sizeof(aimBuffer1), getRegisterAngularMode(regist), 0);
         break;
       }
 
@@ -588,7 +586,7 @@ char aimBuffer1[400];             //The concurrent use of the global aimBuffer
           real34ToString(REGISTER_IMAG34_DATA(regist), tmpRegisterString + strlen(tmpRegisterString));
         }
         strcpy(aimBuffer1, "Cplx");
-        textTag(aimBuffer1, getRegisterAngularMode(regist), getComplexRegisterPolarMode(regist));
+        textTag(aimBuffer1, sizeof(aimBuffer1), getRegisterAngularMode(regist), getComplexRegisterPolarMode(regist));
         break;
       }
 
@@ -631,14 +629,14 @@ char aimBuffer1[400];             //The concurrent use of the global aimBuffer
       case dtReal34Matrix: {
         sprintf(tmpRegisterString, "%" PRIu16 " %" PRIu16, REGISTER_MATRIX_HEADER(regist)->matrixRows, REGISTER_MATRIX_HEADER(regist)->matrixColumns);
         strcpy(aimBuffer1, "Rema");
-        textTag(aimBuffer1, isRegisterMatrixVector(regist) ? getVectorRegisterAngularMode(regist) : amNone, isRegisterMatrixVector(regist) ? getVectorRegisterPolarMode(regist) : 0);
+        textTag(aimBuffer1, sizeof(aimBuffer1), isRegisterMatrixVector(regist) ? getVectorRegisterAngularMode(regist) : amNone, isRegisterMatrixVector(regist) ? getVectorRegisterPolarMode(regist) : 0);
         break;
       }
 
       case dtComplex34Matrix: {
         sprintf(tmpRegisterString, "%" PRIu16 " %" PRIu16, REGISTER_MATRIX_HEADER(regist)->matrixRows, REGISTER_MATRIX_HEADER(regist)->matrixColumns);
         strcpy(aimBuffer1, "Cxma");
-        textTag(aimBuffer1, (getRegisterTag(regist) & amPolar) == 0 ? amNone : getRegisterAngularMode(regist), getRegisterTag(regist) & amPolar);
+        textTag(aimBuffer1, sizeof(aimBuffer1), (getRegisterTag(regist) & amPolar) == 0 ? amNone : getRegisterAngularMode(regist), getRegisterTag(regist) & amPolar);
         break;
       }
 
@@ -1180,6 +1178,8 @@ void doSave(uint16_t saveType) {
         sprintf(tmpString, "grpGroupingGr1LeftOverflow\n%" PRIu8  "\n",     grpGroupingGr1LeftOverflow);   save(tmpString, strlen(tmpString));
         sprintf(tmpString, "grpGroupingGr1Left\n%"         PRIu8  "\n",     grpGroupingGr1Left);           save(tmpString, strlen(tmpString));
         sprintf(tmpString, "grpGroupingRight\n%"           PRIu8  "\n",     grpGroupingRight);             save(tmpString, strlen(tmpString));
+        sprintf(tmpString, "grpGroupingHex\n%"             PRIu8  "\n",     grpGroupingHex);               save(tmpString, strlen(tmpString));
+        sprintf(tmpString, "grpGroupingBin\n%"             PRIu8  "\n",     grpGroupingBin);               save(tmpString, strlen(tmpString));
         sprintf(tmpString, "roundingMode\n%"               PRIu8  "\n",     roundingMode);                 save(tmpString, strlen(tmpString));
         sprintf(tmpString, "displayStack\n%"               PRIu8  "\n",     displayStack);                 save(tmpString, strlen(tmpString));
         UI64toString(pcg32_global.state, yy1);
@@ -2615,6 +2615,12 @@ int64_t stringToInt64(const char *str) {
           else if(strcmp2(aimBuffer, "grpGroupingGr1LeftOverflow" ) == 0) { grpGroupingGr1LeftOverflow = toUint8(tmpString);  } // This is to correct a bug in version 00000005-6, to be compatible to the old files
           else if(strcmp2(aimBuffer, "grpGroupingGr1Left"         ) == 0) { grpGroupingGr1Left         = toUint8(tmpString);  } // This is to correct a bug in version 00000005-6, to be compatible to the old files
           else if(strcmp2(aimBuffer, "grpGroupingRight"           ) == 0) { grpGroupingRight           = toUint8(tmpString);  } // This is to correct a bug in version 00000005-6, to be compatible to the old files
+          else if(strcmp(aimBuffer, "grpGroupingHex"              ) == 0) { grpGroupingHex             = toUint8(tmpString);
+            grpGroupingHexBinDefault();
+          }
+          else if(strcmp(aimBuffer, "grpGroupingBin"              ) == 0) { grpGroupingBin             = toUint8(tmpString);
+            grpGroupingHexBinDefault();
+          }
           else if(strcmp(aimBuffer, "roundingMode"                ) == 0) { roundingMode               = toUint8(tmpString);  }
           else if(strcmp(aimBuffer, "displayStack"                ) == 0) { displayStack               = toUint8(tmpString);  }
           else if(strcmp(aimBuffer, "rngState"                    ) == 0) {

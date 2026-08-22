@@ -54,6 +54,9 @@ uint16_t convertItemToSubOrSup(uint16_t item, int16_t subOrSup) {
           case ITM_PLUS:     return ITM_SUP_PLUS;
           case ITM_MINUS:    return ITM_SUP_MINUS;
           case ITM_pi:       return ITM_SUP_pi;
+          case ITM_SLASH:    return ITM_SUP_SLASH;
+          case ITM_PERIOD:   return ITM_SUP_DOT;
+          case ITM_COMMA:    return ITM_SUP_COMMA;
           default:           return item;
         }
       }
@@ -205,6 +208,14 @@ TO_QSPI const fInMim_t MimFunctionsType1[] =
 
 TO_QSPI const fInMim_t MimFunctionsType2[] =
   {   //function
+    {ITM_ADD        },
+    {ITM_SUB        },
+    {ITM_MULT       },
+    {ITM_DIV        },
+    {ITM_PC         },
+    {ITM_DELTAPC    },
+    {ITM_YX         },
+    {ITM_XTHROOT    },
     {ITM_SQUARE     },
     {ITM_CUBE       },
     {ITM_SQUAREROOTX},
@@ -604,22 +615,10 @@ TO_QSPI static const numStr NumMsg[] = { { "^0" }, { "^1" }, { "^2" }, { "^3" },
               ix++;
             }
             T_cursorPos = in;
-            char ixaa[AIM_BUFFER_LENGTH];                           //prepare temporary aimBuffer
-            xcopy(ixaa, aimBuffer, in);                             //copy everything up to the cursor position
-            ixaa[in]=0;                                             //stop new buffer at cursor position to be able to insert new character
-
-            //          strcat(ixaa, indexOfItems[item].itemSoftmenuName);       //add new character
             uint16_t nq = stringByteLength(indexOfItems[item].itemSoftmenuName);
-            xcopy(ixaa + in, indexOfItems[item].itemSoftmenuName, nq+1);
-            ixaa[in + nq]=0;
-
-            //          strcat(ixaa, aimBuffer + in);                            //copy rest of the aimbuffer
             uint16_t nr = stringByteLength(aimBuffer + in);
-            xcopy(ixaa + in + nq, aimBuffer + in, nr+1);
-            ixaa[in + nq + nr]=0;
-
-            //          strcpy(aimBuffer, ixaa);                                 //return temporary string to aimBuffer
-            xcopy(aimBuffer, ixaa, stringByteLength(ixaa)+1);
+            xcopy(aimBuffer + in + nq, aimBuffer + in, nr + 1);      //shift the tail, its terminator included
+            xcopy(aimBuffer + in, indexOfItems[item].itemSoftmenuName, nq);
 
             T_cursorPos = stringNextGlyph(aimBuffer, T_cursorPos);  //place the cursor at the next glyph boundary
             //JMCURSOR ^^ REPLACES THE FOLLOWING XCOPY, WHICH NORMALLY JUST ADDS A CHARACTER TO THE END OF THE STRING
@@ -1489,6 +1488,9 @@ TO_QSPI static const numStr NumMsg[] = { { "^0" }, { "^1" }, { "^2" }, { "^3" },
               nimNumberPart = nimRealPart;
               //debugNIM();
               lastChar--;
+              if(nimNumberPart == NP_INT_10 && aimBuffer[lastChar - 1] == '.') {
+                lastChar--;
+              }
             }
             break;
           }
@@ -1547,7 +1549,6 @@ TO_QSPI static const numStr NumMsg[] = { { "^0" }, { "^1" }, { "^2" }, { "^3" },
         }
 
         aimBuffer[lastChar--] = 0;
-
         if((calcMode != CM_MIM) && (lastChar == -1 || (lastChar == 0 && aimBuffer[0] == '+'))) {
           screenUpdatingMode &= ~SCRUPD_SKIP_STACK_ONE_TIME;
           calcModeNormal();
@@ -1746,9 +1747,14 @@ TO_QSPI static const numStr NumMsg[] = { { "^0" }, { "^1" }, { "^2" }, { "^3" },
             return;
           }
         }
-        else {                      //JM
-          done = true;              //JM
+        else if(nimNumberPart == NP_INT_10 && lastIntegerBase == 0) {
+          nimNumberPart = NP_REAL_FLOAT_PART;
           closeNim();               //JM
+          return;
+        }
+        else if(nimNumberPart == NP_REAL_EXPONENT) {
+          closeNim();
+          return;
         }
         break;
       }
@@ -1985,6 +1991,9 @@ TO_QSPI static const numStr NumMsg[] = { { "^0" }, { "^1" }, { "^2" }, { "^3" },
           default:
             screenUpdatingMode &= ~SCRUPD_SKIP_STACK_ONE_TIME;
             closeNim();
+            if(calcMode == CM_NIM && item > 0) {    // close refused, NIM stays open: a function does nothing more, a menu still opens
+              keyActionProcessed = true;
+            }
         }
       }
       if(calcMode != CM_NIM) {
@@ -2087,7 +2096,7 @@ TO_QSPI static const numStr NumMsg[] = { { "^0" }, { "^1" }, { "^2" }, { "^3" },
       case NP_INT_BASE:                  // +123AB#16.    ; Change GROUPWIDTH_LEFT from user selection to this table, for entry
         switch(lastIntegerBase) {
           case  0: GROUPWIDTH_LEFT = GROUPWIDTH_LEFTM; break;
-          case  2: GROUPWIDTH_LEFT = 4; break;
+          case  2: GROUPWIDTH_LEFT = grpGroupingBin; break;
           case  3: GROUPWIDTH_LEFT = 3; break;
           case  4: GROUPWIDTH_LEFT = 2; break;
           case  5:
@@ -2101,12 +2110,12 @@ TO_QSPI static const numStr NumMsg[] = { { "^0" }, { "^1" }, { "^2" }, { "^3" },
           case 13:
           case 14:
           case 15: GROUPWIDTH_LEFT = 3; break;
-          case 16: GROUPWIDTH_LEFT = 2; break;
+          case 16: GROUPWIDTH_LEFT = grpGroupingHex; break;
           default: ;
         }
         break;
-      case NP_INT_16:                    // +123AB.       ; Change to 2 for hex.
-        GROUPWIDTH_LEFT = 2;
+      case NP_INT_16:                    // +123AB.       ; Change to HEXGRP for hex.
+        GROUPWIDTH_LEFT = grpGroupingHex;
         break;
       default: ;
     }                                                         //JMGAP ^^
@@ -2689,7 +2698,9 @@ TO_QSPI static const numStr NumMsg[] = { { "^0" }, { "^1" }, { "^2" }, { "^3" },
     #endif //OPTION_IR_PRINTING
 
     closeNim_exit:
-    nimNumberPart = NP_EMPTY;   //Added to ensure test for nimNumberPart in insertStepInProgram() will have the correct value
+    if(calcMode != CM_NIM) {      // a refused close keeps NIM open
+      nimNumberPart = NP_EMPTY;   //Added to ensure test for nimNumberPart in insertStepInProgram() will have the correct value
+    }
   }
 
 

@@ -189,7 +189,7 @@ TO_QSPI const int16_t menu_STRUCTPGM[]   = { ITM_IF,                        ITM_
 TO_QSPI const int16_t menu_MATX[]        = {
                                              ITM_M_NEW,                     ITM_M_TRANSP,               ITM_M_EDI,                ITM_M_EDIN,            ITM_SIM_EQ,                  -MNU_VECT,
                                              ITM_MIDENT,                    ITM_M_DIM,                  ITM_M_DIM_GR,             ITM_M_DIMNQ,           ITM_M_CONCATB,               ITM_M_CONCATR,
-                                             ITM_REGtoVEC,                  ITM_VECtoREG,               ITM_STOVEL,               ITM_RCLVEL,            ITM_NULL,                    ITM_NULL,
+                                             ITM_REGtoVEC,                  ITM_VECtoREG,               ITM_STOVEL,               ITM_RCLVEL,            ITM_NULL,                    ITM_M_ALL,
 
                                              ITM_M_INV,                     EIG_SQRT,                   ITM_RSUM,                 ITM_CSUM,              ITM_M_DET,                   -MNU_VECT,
                                              ITM_PNORM,                     ITM_UNITV,                  ITM_M_TRANSP,             ITM_VANGLE,            ITM_DOT_PROD,                ITM_CROSS_PROD,
@@ -1017,7 +1017,11 @@ TO_QSPI const int16_t menu_PLOT_STAT[]    = {
 
                                              ITM_DIFF,                  ITM_INTG,                  ITM_NULL,                  ITM_NULL,                  ITM_NULL,                  ITM_NULL,
                                              ITM_RMS,                   ITM_SHADE,                 ITM_NULL,                  ITM_NULL,                  ITM_NULL,                  ITM_NULL,
-                                             ITM_NVECT,                 ITM_VECT,                  ITM_NULL,                  ITM_NULL,                  ITM_NULL,                  ITM_NULL                  };
+                                             ITM_NVECT,                 ITM_VECT,                  ITM_NULL,                  ITM_NULL,                  ITM_NULL,                  ITM_NULL,
+
+                                             ITM_PL_2L,                 ITM_NULL,                  ITM_NULL,                  ITM_NULL,                  ITM_NULL,                  ITM_NULL,
+                                             ITM_NULL,                  ITM_NULL,                  ITM_NULL,                  ITM_NULL,                  ITM_NULL,                  ITM_NULL,
+                                             ITM_NULL,                  ITM_NULL,                  ITM_NULL,                  ITM_NULL,                  ITM_NULL,                  ITM_NULL                  };
 
 
 TO_QSPI const int16_t menu_ALPHA[]       = { -MNU_ALPHA_OMEGA,             -MNU_ALPHAMATH,             -MNU_ALPHAMISC,           -MNU_ALPHAINTL,         ITM_T_LEFT_ARROW,            ITM_T_RIGHT_ARROW,
@@ -1025,9 +1029,9 @@ TO_QSPI const int16_t menu_ALPHA[]       = { -MNU_ALPHA_OMEGA,             -MNU_
                                              CHR_case,                      CHR_num,                    ITM_SCR,                  ITM_USERMODE,          ITM_T_UP_ARROW,              ITM_T_DOWN_ARROW                 };   //DL
 
 
-TO_QSPI const int16_t menu_GAP_L[]       = { ITM_GAPPER_L,                  ITM_GAPCOM_L,               ITM_GAPDOT_L,             ITM_GAPNARAPO_L,       ITM_GAPSPC_L,                ITM_GAPNIL_L,
-                                             ITM_GAPWIDPER_L,               ITM_GAPWIDCOM_L,            ITM_GAPWIDDOT_L,          ITM_GAPAPO_L,          ITM_GAPDBLSPC_L,             ITM_GAPUND_L,
-                                             ITM_GRP_L,                     ITM_GRP1_L,                 ITM_GRP1_L_OF,            ITM_NULL,              ITM_GAPNARSPC_L,             ITM_NULL                         };
+TO_QSPI const int16_t menu_GAP_L[]       = { ITM_GAPPER_L,                  ITM_GAPCOM_L,               ITM_GAPDOT_L,             ITM_GAPNARAPO_L,       ITM_GAPNIL_L,                ITM_GAPSPC_L,                
+                                             ITM_GAPWIDPER_L,               ITM_GAPWIDCOM_L,            ITM_GAPWIDDOT_L,          ITM_GAPAPO_L,          ITM_GAPUND_L,                ITM_GAPDBLSPC_L,             
+                                             ITM_GRP_L,                     ITM_GRP1_L,                 ITM_GRP1_L_OF,            ITM_GRP_HEX,           ITM_GRP_BIN,                 ITM_GAPNARSPC_L                  };
 
 TO_QSPI const int16_t menu_GAP_RX[]      = { ITM_GAPPER_RX,                 ITM_GAPCOM_RX,              ITM_GAPDOT_RX,            ITM_GAPWIDPER_RX,      ITM_GAPWIDCOM_RX,            ITM_GAPWIDDOT_RX };
 
@@ -2188,8 +2192,9 @@ static uint32_t trimSoftKeyName(uint16_t lim, char *l, int mode, int comp, bool_
   if(w >= lim) {                                                                   // fits already? leave alone
     int16_t arrowEnd = -1;                                                        // byte index just past first arrow, or -1 if none
     for(int16_t i = 0; l[i] != 0 && l[i+1] != 0; i++) {
-      if((STD_RIGHT_ARROW[0] == l[i] && STD_RIGHT_ARROW[1] == l[i+1]) ||
-         (STD_LEFT_ARROW[0]  == l[i] && STD_LEFT_ARROW[1]  == l[i+1])) {
+      if((STD_RIGHT_ARROW[0]       == l[i] && STD_RIGHT_ARROW[1]       == l[i+1]) ||
+         (STD_RIGHT_SHORT_ARROW[0] == l[i] && STD_RIGHT_SHORT_ARROW[1] == l[i+1]) ||
+         (STD_LEFT_ARROW[0]        == l[i] && STD_LEFT_ARROW[1]        == l[i+1])) {
         arrowEnd = i + 2;
         break;
       }
@@ -2214,8 +2219,9 @@ static uint32_t trimSoftKeyName(uint16_t lim, char *l, int mode, int comp, bool_
 static uint32_t trimSoftKeyNameFromLeft(uint16_t lim, char *l, int mode, int comp, bool_t withLeadingEmptyRows, bool_t withEndingEmptyRows) {
   uint32_t w = stringWidthC47(l, mode, comp, withLeadingEmptyRows, withEndingEmptyRows);
   while(w >= lim && l[0] != 0 && l[1] != 0) {
-    if((STD_RIGHT_ARROW[0] == l[0] && STD_RIGHT_ARROW[1] == l[1]) ||
-       (STD_LEFT_ARROW[0]  == l[0] && STD_LEFT_ARROW[1]  == l[1])) {
+    if((STD_RIGHT_ARROW[0]       == l[0] && STD_RIGHT_ARROW[1]       == l[1]) ||
+       (STD_RIGHT_SHORT_ARROW[0] == l[0] && STD_RIGHT_SHORT_ARROW[1] == l[1]) ||
+       (STD_LEFT_ARROW[0]        == l[0] && STD_LEFT_ARROW[1]        == l[1])) {
       break;
     }
     int16_t step = stringNextGlyph(l, 0);
@@ -2234,10 +2240,35 @@ static uint32_t trimSoftKeyNameFromLeft(uint16_t lim, char *l, int mode, int com
 }
 
 
-// Trim the correct side, depending if an odd or even softkey. Trim to the arrow, and if still too wide, trim from the other side as well.
+// Swap every long right arrow in a label for the short one, in place (both are two bytes). Returns whether anything changed.
+static bool_t shortenRightArrows(char *l) {
+  bool_t changed = false;
+  for(int16_t i = 0; l[i] != 0 && l[i+1] != 0; i++) {
+    if(STD_RIGHT_ARROW[0] == l[i] && STD_RIGHT_ARROW[1] == l[i+1]) {
+      l[i]   = STD_RIGHT_SHORT_ARROW[0];
+      l[i+1] = STD_RIGHT_SHORT_ARROW[1];
+      changed = true;
+      i++;
+    }
+  }
+  return changed;
+}
+
+
+// Trim the correct side, depending if an odd or even softkey. A label too wide for the slot first trades its long right arrow for the short one
+// (4 px each in the compressed standard font) and is kept whole if that is enough; otherwise trim to the arrow, and if still too wide, trim from the other side as well.
 static uint32_t trimKey(char* itemName, int x) {
   uint16_t lim = (x == 5) ? 65 : 66;
-  uint32_t w;
+  uint32_t w = stringWidthC47(itemName, stdNoEnlarge, 1, false, false);
+  if(w < lim) {
+    return w;
+  }
+  if(shortenRightArrows(itemName)) {
+    w = stringWidthC47(itemName, stdNoEnlarge, 1, false, false);
+    if(w < lim) {
+      return w;
+    }
+  }
   if((x & 1) == 0) { //even
     w = trimSoftKeyName(lim, itemName, stdNoEnlarge, 1, false, false);
     if(w >= lim) {
@@ -2677,6 +2708,10 @@ static void changeSoftKey(int16_t itemNr, char * itemName, videoMode_t * vm, int
       case ITM_GRP1_L_OF:*showValue = grpGroupingGr1LeftOverflow;
                         break;
       case ITM_GRP_R  : *showValue = grpGroupingRight;
+                        break;
+      case ITM_GRP_HEX: *showValue = grpGroupingHex;
+                        break;
+      case ITM_GRP_BIN: *showValue = grpGroupingBin;
                         break;
       default: ;
       }
@@ -4196,11 +4231,20 @@ void showSoftmenuCurrentPart(void) {
 
 // input param is (PageNumber << 14) +MenuNumber
 void fnPseudoMenu(uint16_t target) {
-  if(((int16_t)(target & 0x3fff)) == MNU_PLOT_FUNC && !(graphToRemainOnScreen || (calcMode == CM_GRAPH))) {
-    return;
+  uint16_t menu = (int16_t)(target & 0x3fff);
+  if(menu == MNU_PLOT_FUNC) {
+    if(!(graphToRemainOnScreen || (calcMode == CM_GRAPH))) {
+      return;                              // no graph on screen
+    }
+    if(plotStatMx[0] == 'S') {
+      menu = MNU_PLOT_STAT;
+    }
+    else if(plotStatMx[0] != 'D') {
+      return;                              // graph up, tag neither D nor S
+    }
   }
   menuPageNumber = target >> 14;
-  fnOpenMenu(((int16_t)(target & 0x3fff)));
+  fnOpenMenu(menu);
 }
 
 

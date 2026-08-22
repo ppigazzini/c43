@@ -2199,8 +2199,8 @@
 #define ITM_JUL_GREG_1873           2149
 #define ITM_JUL_GREG_1949           2150
 #define ITM_2151                    2151 // General items / any items spare
-#define ITM_2152                    2152 // General items / any items spare
-#define ITM_2153                    2153 // General items / any items spare
+#define ITM_GRP_HEX                 2152
+#define ITM_GRP_BIN                 2153
 #define ITM_SETFDIGS                2154
 #define ITM_GRP_L                   2155
 #define ITM_GRP1_L_OF               2156
@@ -2508,9 +2508,9 @@
 #define ITM_j_CIRC                  2445
 #define ITM_k_CIRC                  2446
 #define ITM_phi_m                   2447
-#define ITM_2448                    2448
-#define ITM_2449                    2449
-#define ITM_2450                    2450
+#define ITM_SUP_SLASH               2448
+#define ITM_SUP_DOT                 2449
+#define ITM_SUP_COMMA               2450
 #define ITM_2451                    2451
 #define ITM_2452                    2452
 #define ITM_2453                    2453
@@ -2822,8 +2822,8 @@
 #define ITM_M_SQRT                  2727
 #define ITM_RCLVEL                  2728
 #define ITM_STOVEL                  2729
-#define ITM_2730                    2730
-#define ITM_2731                    2731 //spares for Matrix/Vector
+#define ITM_M_ALL                   2730
+#define ITM_PL_2L                   2731
 #define ITM_PGMPLT                  2732
 #define ITM_2733                    2733 // General items / any items spare
 #define ITM_PLTf                    2734
