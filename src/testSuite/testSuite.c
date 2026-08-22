@@ -19,6 +19,7 @@ extern const int16_t menu_alpha_intl[];
 extern const int16_t menu_REGIST[];
 extern const softmenu_t softmenu[];
 const char *_ioFileNameFromFilePath(ioFilePath_t path); // the suite's own HAL (hal/io.c); no public header declares it
+static uint32_t parseComplexLiteral(char *r, char *real, char *imag, char *angMod, bool_t *polarLiteral); // the In: and Out: Cplx literal, rectangular or polar
 char line[100000], lastInParameters[10000], fileName[1000], *filePath, filePathName[2000], registerExpectedAndValue[2400], realString[2400];
 char testCaseName[1000], testCasePrefix[1000], testCaseSuffix[1000];
 int32_t lineNumber, numTestsFile, numTestsTotal, successfulTests, failedTests;
@@ -3735,58 +3736,9 @@ var1:
       strToShortInteger(r, regist);
     }
     else if(strcmp(l, "CPLX") == 0) {
-      // remove beginning and ending " and removing leading spaces
-      xcopy(r, r + 1, strlen(r));
-      while(r[0] == ' ') {
-        xcopy(r, r + 1, strlen(r));
-      }
-      r[strlen(r) - 1] = 0;
-
-      // find the i separating the real and imagynary part
-      i = 0;
-      while(r[i] != 'i' && r[i] != 0) {
-        i++;
-      }
-      if(r[i] == 0) {
-        printf("\nMalformed register complex34 value. Missing i between real and imaginary part.\n");
-        abortTest();
-      }
-
-      // separate real and imaginary part
-      r[i] = 0;
-      strcpy(real, r);
-      strcpy(imag, r + i + 1);
-
-      // remove leading spaces
-      while(imag[0] == ' ') {
-        xcopy(imag, imag + 1, strlen(imag));
-      }
-
-      // removing trailing spaces from real part
-      while(real[strlen(real) - 1] == ' ') {
-        real[strlen(real) - 1] = 0;
-      }
-
-      // removing trailing spaces from imaginary part
-      while(imag[strlen(imag) - 1] == ' ') {
-        imag[strlen(imag) - 1] = 0;
-      }
-
-      // replace , with . in the real part
-      for(i=0; i<(int)strlen(real); i++) {
-        if(real[i] == ',') {
-          real[i] = '.';
-        }
-      }
-
-      // replace , with . in the imaginary part
-      for(i=0; i<(int)strlen(imag); i++) {
-        if(imag[i] == ',') {
-          imag[i] = '.';
-        }
-      }
-
-      reallocateRegister(regist, dtComplex34, 0, amNone);
+      bool_t polarLiteral;
+      am = parseComplexLiteral(r, real, imag, angMod, &polarLiteral);
+      reallocateRegister(regist, dtComplex34, 0, am);
       stringToReal34(real, REGISTER_REAL34_DATA(regist));
       stringToReal34(imag, REGISTER_IMAG34_DATA(regist));
     }
@@ -3941,12 +3893,44 @@ var1:
       }
     }
     else if(strcmp(l, "CXMA") == 0) {
-      // remove beginning and ending " and removing leading spaces
+      // an optional :∠DEG after the closing quote tags the whole matrix polar in that angular mode, the state →POLAR leaves on a complex matrix
+      am = amNone;
+      i = 0;
+      while(r[i] != ':' && r[i] != 0) {
+        i++;
+      }
+      if(r[i] == ':' && strncmp(r + i + 1, "\xe2\x88\xa0", 3) == 0) {
+        r[i] = 0;
+        strcpy(angMod, r + i + 4);
+        if(strcmp(angMod, "DEG"   ) == 0) {
+          am = amDegree | amPolar;
+        }
+        else if(strcmp(angMod, "DMS"   ) == 0) {
+          am = amDMS | amPolar;
+        }
+        else if(strcmp(angMod, "RAD"   ) == 0) {
+          am = amRadian | amPolar;
+        }
+        else if(strcmp(angMod, "MULTPI") == 0) {
+          am = amMultPi | amPolar;
+        }
+        else if(strcmp(angMod, "GRAD"  ) == 0) {
+          am = amGrad | amPolar;
+        }
+        else {
+          printf("\nMalformed register complex34 matrix angular mode. Unknown angular mode after the matrix.\n");
+          abortTest();
+        }
+      }
+
+      // remove beginning and ending " and removing leading spaces; the closing quote stays on the value when a tag follows it
       xcopy(r, r + 1, strlen(r));
       while(r[0] == ' ') {
         xcopy(r, r + 1, strlen(r));
       }
-      r[strlen(r) - 1] = 0;
+      if(r[0] != 0 && r[strlen(r) - 1] == '"') {
+        r[strlen(r) - 1] = 0;
+      }
 
       // 'M'
       if(r[0] == 'M') {
@@ -4023,6 +4007,9 @@ var1:
               while(r[0] == ' ') {
                 xcopy(r, r + 1, strlen(r));
               }
+            }
+            if(am != amNone) {
+              setRegisterTag(regist, am);
             }
           }
           else {
@@ -4114,6 +4101,133 @@ void inParameters(char *token) {
   }
 }
 
+
+
+// A complex literal is either "re i im", rectangular and untagged, or "magnitude ∠ angle" (ang also accepted) with the angular mode after the
+// closing quote, "3 ∠ 60":DEG. The polar form is converted the way the NIM close does in bufferize.c and tagged mode | amPolar. r arrives as
+// the quoted value with the optional :MODE after it and leaves as the real part text; real and imag leave as rectangular text.
+static uint32_t parseComplexLiteral(char *r, char *real, char *imag, char *angMod, bool_t *polarLiteral) {
+  uint32_t am = amNone;
+  int32_t i, separatorLength = 1;
+
+  *polarLiteral = false;
+  i = 0;
+  while(r[i] != ':' && r[i] != 0) {
+    i++;
+  }
+  if(r[i] == ':') {
+    r[i] = 0;
+    strcpy(angMod, r + i + 1);
+    if(strcmp(angMod, "DEG"   ) == 0) {
+      am = amDegree;
+    }
+    else if(strcmp(angMod, "DMS"   ) == 0) {
+      am = amDMS;
+    }
+    else if(strcmp(angMod, "RAD"   ) == 0) {
+      am = amRadian;
+    }
+    else if(strcmp(angMod, "MULTPI") == 0) {
+      am = amMultPi;
+    }
+    else if(strcmp(angMod, "GRAD"  ) == 0) {
+      am = amGrad;
+    }
+    else {
+      printf("\nMalformed register complex34 angular mode. Unknown angular mode after complex value.\n");
+      abortTest();
+    }
+  }
+
+  // remove beginning and ending " and removing leading spaces; the closing quote stays on the value when a tag follows it
+  xcopy(r, r + 1, strlen(r));
+  while(r[0] == ' ') {
+    xcopy(r, r + 1, strlen(r));
+  }
+  if(r[0] != 0 && r[strlen(r) - 1] == '"') {
+    r[strlen(r) - 1] = 0;
+  }
+
+  // find the ∠ or ang separating magnitude and angle, else the i separating the real and imagynary part
+  i = 0;
+  while(strncmp(r + i, "\xe2\x88\xa0", 3) != 0 && strncmp(r + i, "ang", 3) != 0 && r[i] != 0) {
+    i++;
+  }
+  if(r[i] != 0) {
+    *polarLiteral = true;
+    separatorLength = 3;
+  }
+  else {
+    i = 0;
+    while(r[i] != 'i' && r[i] != 0) {
+      i++;
+    }
+  }
+  if(r[i] == 0) {
+    printf("\nMalformed register complex34 value. Missing i between real and imaginary part.\n");
+    abortTest();
+  }
+  if(*polarLiteral != (am != amNone)) {
+    printf("\nMalformed register complex34 value. A polar literal takes an angular mode after the closing quote and a rectangular one takes none.\n");
+    abortTest();
+  }
+
+  // separate real and imaginary part
+  r[i] = 0;
+  strcpy(real, r);
+  strcpy(imag, r + i + separatorLength);
+
+  // remove leading spaces
+  while(imag[0] == ' ') {
+    xcopy(imag, imag + 1, strlen(imag));
+  }
+
+  // removing trailing spaces from real part
+  while(real[strlen(real) - 1] == ' ') {
+    real[strlen(real) - 1] = 0;
+  }
+
+  // removing trailing spaces from imaginary part
+  while(imag[strlen(imag) - 1] == ' ') {
+    imag[strlen(imag) - 1] = 0;
+  }
+
+  // replace , with . in the real part
+  for(i=0; i<(int)strlen(real); i++) {
+    if(real[i] == ',') {
+      real[i] = '.';
+    }
+  }
+
+  // replace , with . in the imaginary part
+  for(i=0; i<(int)strlen(imag); i++) {
+    if(imag[i] == ',') {
+      imag[i] = '.';
+    }
+  }
+
+  if(*polarLiteral) {
+    real_t magnitude, theta;
+    real34_t re34, im34;
+    stringToReal34(real, &re34);
+    stringToReal34(imag, &im34);
+    real34ToReal(&re34, &magnitude);
+    real34ToReal(&im34, &theta);
+    convertAngleFromTo(&theta, am, amRadian, &ctxtReal39);
+    if(realCompareLessThan(&magnitude, const_0)) {
+      realSetPositiveSign(&magnitude);
+      realAdd(&theta, const39_pi, &theta, &ctxtReal39);
+    }
+    realPolarToRectangular(&magnitude, &theta, &magnitude, &theta, &ctxtReal39); // theta in radian
+    realToReal34(&magnitude, &re34);
+    realToReal34(&theta,     &im34);
+    real34ToString(&re34, real);
+    real34ToString(&im34, imag);
+    strcpy(r, real);
+    am |= amPolar;
+  }
+  return am;
+}
 
 
 void checkRegisterType(calcRegister_t regist, char letter, uint32_t expectedDataType, uint32_t expectedTag) {
@@ -5010,57 +5124,20 @@ var2:
       }
     }
     else if(strcmp(l, "CPLX") == 0) {
+      bool_t polarLiteral;
+      uint32_t expectedTag = parseComplexLiteral(r, real, imag, angMod, &polarLiteral);
       checkRegisterType(regist, letter, dtComplex34, amNone);
-
-      // remove beginning and ending " and removing leading spaces
-      xcopy(r, r + 1, strlen(r));
-      while(r[0] == ' ') {
-        xcopy(r, r + 1, strlen(r));
-      }
-      r[strlen(r) - 1] = 0;
-
-      // find the i separating the real and imagynary part
-      i = 0;
-      while(r[i] != 'i' && r[i] != 0) {
-        i++;
-      }
-      if(r[i] == 0) {
-        printf("\nMalformed register complex34 value. Missing i between real and imaginary part.\n");
+      if(polarLiteral && getRegisterTag(regist) != expectedTag) {               // only a polar literal asserts the tag, an untagged one never did
+        if(letter == 0) {
+          printf("\nRegister %d should be a complex tagged polar %s but its tag is %u!\n", regist, angMod, getRegisterTag(regist));
+          printf("R%d = ", regist);
+        }
+        else {
+          printf("\nRegister %c should be a complex tagged polar %s but its tag is %u!\n", letter, angMod, getRegisterTag(regist));
+          printf("R%c = ", letter);
+        }
+        printRegisterToConsole(regist, "", "\n");
         abortTest();
-      }
-
-      // separate real and imaginary part
-      r[i] = 0;
-      strcpy(real, r);
-      strcpy(imag, r + i + 1);
-
-      // remove leading spaces
-      while(imag[0] == ' ') {
-        xcopy(imag, imag + 1, strlen(imag));
-      }
-
-      // removing trailing spaces from real part
-      while(real[strlen(real) - 1] == ' ') {
-        real[strlen(real) - 1] = 0;
-      }
-
-      // removing trailing spaces from imaginary part
-      while(imag[strlen(imag) - 1] == ' ') {
-        imag[strlen(imag) - 1] = 0;
-      }
-
-      // replace , with . in the real part
-      for(i=0; i<(int)strlen(real); i++) {
-        if(real[i] == ',') {
-          real[i] = '.';
-        }
-      }
-
-      // replace , with . in the imaginary part
-      for(i=0; i<(int)strlen(imag); i++) {
-        if(imag[i] == ',') {
-          imag[i] = '.';
-        }
       }
 
       stringToReal34(real, &expectedReal34);
