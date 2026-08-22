@@ -3045,7 +3045,7 @@ bool_t vectorToDisplayString(calcRegister_t regist, char *displayString) {
       //if(stringWidth(tmpString, &numericFont, true, true) + 1 > SCREEN_WIDTH) {
       //  return false;     //this is to revert to [4x4 Matrix] if the digits in the default standard font is too wide. Not needed as it is managed by reducing the font
       //}
-      return true;
+      return displayString[0] != 0;                    // empty means showRealMatrix refused, then shows [n×n Matrix]
     }
   }
   return false;

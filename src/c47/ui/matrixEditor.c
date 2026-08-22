@@ -1189,9 +1189,8 @@ void getRealMatrixIntegerColumns(const real34Matrix_t *matrix, uint16_t dispForm
   }
 }
 
-// A NULL dest draws the matrix; otherwise it collects a vector as a string and nothing is drawn.
-// dest doubles as the scratch for each element, which is why the element is written onto its end.
-// temString is only used if dest==0 so passing tmpString as dest is allowed.
+// dest NULL draws the matrix. dest non-NULL collects a one-row vector into dest as a string and draws nothing. Each element is formatted at the end of dest,
+// so dest is also the element scratch. tmpString is touched only when dest is NULL, so tmpString itself is a valid dest.
 void showRealMatrix(const real34Matrix_t *matrix, int16_t prefixWidth, bool_t regXposition, char *dest) {
   int rows = matrix->header.matrixRows;
   int cols = matrix->header.matrixColumns;
@@ -1220,7 +1219,7 @@ void showRealMatrix(const real34Matrix_t *matrix, int16_t prefixWidth, bool_t re
     rows = 1;
   }
 
-  // No support to write a full 2d matrix to dest yet.
+  // one row only: a multi-row matrix or the editor's matrix gives an empty dest and shows [n×n Matrix]
   if(dest != NULL && (forEditor || rows > 1)) {
     dest[0] = 0;
     return;
