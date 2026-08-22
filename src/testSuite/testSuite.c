@@ -709,6 +709,8 @@ const funcTest_t funcTestNoParam[] = {
   {"fnMenuGapR",             fnMenuGapR            },
   {"fnMenuGapRX",            fnMenuGapRX           },
   {"fnSettingsDispFormatGrpL", fnSettingsDispFormatGrpL},
+  {"fnSettingsDispFormatGrpHex", fnSettingsDispFormatGrpHex},
+  {"fnSettingsDispFormatGrpBin", fnSettingsDispFormatGrpBin},
   {"fnSettingsDispFormatGrpR", fnSettingsDispFormatGrpR},
   {"fnClAll",                fnClAll               },
   {"fnWho",                  fnWho                 },

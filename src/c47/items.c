@@ -1535,6 +1535,8 @@ bool_t isFunctionOldParam16(uint16_t func) {
   void fnSettingsDispFormatGrp1L  (uint16_t unusedButMandatoryParameter) {}
   void fnSettingsDispFormatGrp1Lo (uint16_t unusedButMandatoryParameter) {}
   void fnSettingsDispFormatGrpR   (uint16_t unusedButMandatoryParameter) {}
+  void fnSettingsDispFormatGrpHex (uint16_t unusedButMandatoryParameter) {}
+  void fnSettingsDispFormatGrpBin (uint16_t unusedButMandatoryParameter) {}
   void fnSetGapChar               (uint16_t unusedButMandatoryParameter) {}
   void fnMenuGapL                 (uint16_t unusedButMandatoryParameter) {}
   void fnMenuGapR                 (uint16_t unusedButMandatoryParameter) {}
@@ -4022,8 +4024,8 @@ TO_QSPI const item_t indexOfItems[] = {
 /* 2149 */  { fnSetFirstGregorianDay,          ITM_JUL_GREG_1873,           "JG.1873",                                     "JG.1873",                                     (0 << TAM_MAX_BITS) |     0, CAT_FNCT | SLS_UNCHANGED | US_UNCHANGED | EIM_DISABLED | PTP_NONE         | HG_ENABLED         },
 /* 2150 */  { fnSetFirstGregorianDay,          ITM_JUL_GREG_1949,           "JG.1949",                                     "JG.1949",                                     (0 << TAM_MAX_BITS) |     0, CAT_FNCT | SLS_UNCHANGED | US_UNCHANGED | EIM_DISABLED | PTP_NONE         | HG_ENABLED         },
 /* 2151 */  { itemToBeCoded,                   NOPARAM,                     "2151",                                        "2151",                                        (0 << TAM_MAX_BITS) |     0, CAT_FREE | SLS_UNCHANGED | US_UNCHANGED | EIM_DISABLED | PTP_DISABLED     | HG_ENABLED         },
-/* 2152 */  { itemToBeCoded,                   NOPARAM,                     "2152",                                        "2152",                                        (0 << TAM_MAX_BITS) |     0, CAT_FREE | SLS_UNCHANGED | US_UNCHANGED | EIM_DISABLED | PTP_DISABLED     | HG_ENABLED         },
-/* 2153 */  { itemToBeCoded,                   NOPARAM,                     "2153",                                        "2153",                                        (0 << TAM_MAX_BITS) |     0, CAT_FREE | SLS_UNCHANGED | US_UNCHANGED | EIM_DISABLED | PTP_DISABLED     | HG_ENABLED         },
+/* 2152 */  { fnSettingsDispFormatGrpHex,      TM_VALUE,                    "HXGRP",                                       "HXGRP",                                       (2 << TAM_MAX_BITS) |    16, CAT_FNCT | SLS_ENABLED   | US_ENABLED   | EIM_DISABLED | PTP_NUMBER_8     | HG_ENABLED         },
+/* 2153 */  { fnSettingsDispFormatGrpBin,      TM_VALUE,                    "BNGRP",                                       "BNGRP",                                       (3 << TAM_MAX_BITS) |    64, CAT_FNCT | SLS_ENABLED   | US_ENABLED   | EIM_DISABLED | PTP_NUMBER_8     | HG_ENABLED         },
 /* 2154 */  { fnSetFractionDigits,             TM_VALUE,                    "FDIGS",                                       "FDIGS",                                       (0 << TAM_MAX_BITS) |    34, CAT_FNCT | SLS_ENABLED   | US_ENABLED   | EIM_DISABLED | PTP_NUMBER_8     | HG_ENABLED         },
 /* 2155 */  { fnSettingsDispFormatGrpL,        TM_VALUE,                    "IPGRP",                                       "IPGRP",                                       (2 << TAM_MAX_BITS) |     9, CAT_FNCT | SLS_ENABLED   | US_ENABLED   | EIM_DISABLED | PTP_NUMBER_8     | HG_ENABLED         },
 /* 2156 */  { fnSettingsDispFormatGrp1Lo,      TM_VALUE,                    "IPGRP1x",                                     "IPGRP1x",                                     (0 << TAM_MAX_BITS) |     9, CAT_FNCT | SLS_ENABLED   | US_ENABLED   | EIM_DISABLED | PTP_NUMBER_8     | HG_ENABLED         },

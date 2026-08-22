@@ -5351,7 +5351,7 @@ static void displayLRtemporaryInformation(char *prefix1, char *prefix2, char *pr
             }
 #endif //OPTION_VECTOR
 
-            showRealMatrix(&matrix, prefixWidth, toDisplayVectorMatrix, !(temporaryInformation == TI_VIEW_REGISTER && origRegist == REGISTER_T));
+            showRealMatrix(&matrix, prefixWidth, !(temporaryInformation == TI_VIEW_REGISTER && origRegist == REGISTER_T), NULL);
             if(lastErrorCode != 0) {
               refreshRegisterLine(errorMessageRegisterLine);
             }
@@ -5373,15 +5373,12 @@ static void displayLRtemporaryInformation(char *prefix1, char *prefix2, char *pr
             }
 
 
-            char preserveErrorMessage[ERROR_MESSAGE_LENGTH];
-            xcopy(preserveErrorMessage, errorMessage, ERROR_MESSAGE_LENGTH); // maintain the errormessage string, which is used for TI's earlier.
             if((regist == REGISTER_Z || regist == REGISTER_T) && !runningOnSimOrUSB) {
               real34MatrixToDisplayString(regist, tmpString);
             }
             else if(!vectorToDisplayString(regist, tmpString)) {
               real34MatrixToDisplayString(regist, tmpString);
             }
-            xcopy(errorMessage, preserveErrorMessage, ERROR_MESSAGE_LENGTH); // maintain the errormessage string, which is used for TI's earlier.
 
 
 

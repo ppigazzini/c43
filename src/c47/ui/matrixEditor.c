@@ -543,7 +543,7 @@ void showMatrixEditor() {
   if(aimBuffer[0] == 0) {
     clearRegisterLine(NIM_REGISTER_LINE, true, true);
     if(getRegisterDataType(matrixIndex) == dtReal34Matrix) {
-      showRealMatrix(&openMatrixMIMPointer.realMatrix, 0, toDisplayVectorMatrix, !regXp);
+      showRealMatrix(&openMatrixMIMPointer.realMatrix, 0, !regXp, NULL);
     }
     else {
       showComplexMatrix(&openMatrixMIMPointer.complexMatrix, 0, currentAngularMode, getSystemFlag(FLAG_POLAR), !regXp);
@@ -1189,7 +1189,9 @@ void getRealMatrixIntegerColumns(const real34Matrix_t *matrix, uint16_t dispForm
   }
 }
 
-void showRealMatrix(const real34Matrix_t *matrix, int16_t prefixWidth, bool_t toDisplay, bool_t regXposition) {
+// dest NULL draws the matrix. dest non-NULL collects a one-row vector into dest as a string and draws nothing. Each element is formatted at the end of dest,
+// so dest is also the element scratch. tmpString is touched only when dest is NULL, so tmpString itself is a valid dest.
+void showRealMatrix(const real34Matrix_t *matrix, int16_t prefixWidth, bool_t regXposition, char *dest) {
   int rows = matrix->header.matrixRows;
   int cols = matrix->header.matrixColumns;
   //printf("matrix->header.mtag = %d\n",matrix->header.mtag);
@@ -1217,10 +1219,19 @@ void showRealMatrix(const real34Matrix_t *matrix, int16_t prefixWidth, bool_t to
     rows = 1;
   }
 
+  // one row only: a multi-row matrix or the editor's matrix gives an empty dest and shows [n×n Matrix]
+  if(dest != NULL && (forEditor || rows > 1)) {
+    dest[0] = 0;
+    return;
+  }
+
   sCol = boundScrollColumn(forEditor, sCol, cols);
 
-  toDisplay |= forEditor || rows > 1;
-  strcpy(errorMessage, "[");
+  const bool_t toDisplay = (dest == NULL);
+
+  if(dest != NULL) {
+    strcpy(dest, "[");
+  }
 
   uint16_t maxCols = cols > MATRIX_MAX_COLUMNS ? MATRIX_MAX_COLUMNS : cols;
   const uint16_t rowLimit = (!regXposition && prefixWidth > 0) ? (SHOWMODE ? MATRIX_MAX_ROWS : MATRIX_MAX_ROWS_ON_VIEW) : MATRIX_MAX_ROWS_ON_STACK;
@@ -1376,8 +1387,19 @@ real_t aa, bb, cc;
         displayFormatDigits = displayFormatDigits1;
       }
 
+      char *elem;
+      if(dest == NULL) {
+        elem = tmpString;
+      }
+      else {
+        if(j > 0) {
+          strcat(dest, " ");
+        }
+        elem = dest + stringByteLength(dest);
+      }
+
       if(((i == maxRows - 1) && (rows > maxRows + sRow)) || ((j == maxCols) && rightEllipsis) || ((i == 0) && (sRow > 0))) {
-        strcpy(tmpString, " " STD_ELLIPSIS);
+        strcpy(elem, " " STD_ELLIPSIS);
         vm = vmNormal;
       }
       else {
@@ -1390,10 +1412,11 @@ real_t aa, bb, cc;
           digits = 15;
         }
         extractVectorElement34(matrix, j, (i+sRow)*cols+j+sCol, rows, cols, &element, &toBeAngle, digits, &aa, &bb, &cc);
-        real34ToDisplayString(&element, toBeAngle, tmpString, font, colWidth[j], digits, LIMITEXP, FRONTSPACE, cols*rows > 3 ? LIMITIRFRAC : LIGHTIRFRAC);
+        real34ToDisplayString(&element, toBeAngle, elem, font, colWidth[j], digits, LIMITEXP, FRONTSPACE, cols*rows > 3 ? LIMITIRFRAC : LIGHTIRFRAC);
+
         #if STRIP_INTEGER_MATRIX_RADIX
           if(allElementsInColAreIntegers[j]) {
-            stripTrailingRadix(tmpString);
+            stripTrailingRadix(elem);
           }
         #endif //STRIP_INTEGER_MATRIX_RADIX
 
@@ -1408,14 +1431,9 @@ real_t aa, bb, cc;
         }
       }
       if(toDisplay) {
-        width = stringWidth(tmpString, font, true, true) + 1;
-        showString(tmpString, font, X_POS + 5 + colX + (((j == maxCols) && rightEllipsis) ? -stringWidth(" ", font, true, true) : (colWidth[j] - width) - rPadWidth[i * MATRIX_MAX_COLUMNS + j]), Y_POS - (maxRows -1 -i) * fontHeight, vm, true, false);
+        width = stringWidth(elem, font, true, true) + 1;
+        showString(elem, font, X_POS + 5 + colX + (((j == maxCols) && rightEllipsis) ? -stringWidth(" ", font, true, true) : (colWidth[j] - width) - rPadWidth[i * MATRIX_MAX_COLUMNS + j]), Y_POS - (maxRows -1 -i) * fontHeight, vm, true, false);
         colX += colWidth[j] + stringWidth(STD_SPACE_FIGURE, font, true, true) - 1;
-      } else {
-        if(j > 0) {
-          strcat(errorMessage, " ");
-        }
-        strcat(errorMessage, tmpString);
       }
     }
 //end string creation
@@ -1426,21 +1444,16 @@ real_t aa, bb, cc;
       if(colVector == true) {
         showString(STD_SUP_BOLD_T, font, X_POS + stringWidth("[", font, true, true) + stringWidth(endChar, font, true, true) + baseWidth, Y_POS - (maxRows -1 -i) * fontHeight, vmNormal, true, false);
       }
-    } else {
-      strcat(errorMessage, endChar);
+    }
+    if(dest != NULL) {
+      strcat(dest, endChar);
       if(colVector == true) {
-        strcat(errorMessage, STD_SUP_BOLD_T);
+        strcat(dest, STD_SUP_BOLD_T);
       }
     }
 
   }
 
-// I suspect strongly this is test code previously not removed. Keeping in here until we are sure. JM 2025-05-16
-// It interferes by printing vectors in X while the vector is locaed in say T
-// why do we have this ????  if(!toDisplay) {
-// why do we have this ????    //printf("sss:%s\n", errorMessage);
-// why do we have this ????    showString(errorMessage, font, X_POS, Y_POS - (maxRows -1) * fontHeight, vm, true, false);
-// why do we have this ????  }
 
   displayFormat = tmpDisplayFormat;
   displayFormatDigits = tmpDisplayFormatDigits;
@@ -1542,7 +1555,7 @@ int16_t getRealMatrixColumnWidths(const real34Matrix_t *matrix, int16_t prefixWi
           }
         }
         else {
-          if(r34sign && strstr(tmpString, "/")) {
+          if(r34sign && (strstr(tmpString, "/") || strstr(tmpString, STD_ALMOST_EQUAL))) {
             width += stringWidth("-", font, true, true);
           }
           rPadWidth[i * MATRIX_MAX_COLUMNS + j] = width | exponentOutOfRange;
@@ -1885,7 +1898,7 @@ int16_t getComplexMatrixColumnWidths(const complex34Matrix_t *matrix, int16_t pr
             }
         }
         else {
-          if(c34sign && strstr(tmpString, "/")) {
+          if(c34sign && (strstr(tmpString, "/") || strstr(tmpString, STD_ALMOST_EQUAL))) {
             width += stringWidth("-", font, true, true);
           }
           rPadWidth_r[i * MATRIX_MAX_COLUMNS + j] = width | exponentOutOfRange;
