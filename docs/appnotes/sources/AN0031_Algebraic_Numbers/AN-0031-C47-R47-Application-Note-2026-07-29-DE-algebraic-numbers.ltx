@@ -64,6 +64,10 @@
     \revision{0.4}{2026-08-02}{The polynomial line captured from the simulator and both TODO markers
         resolved; the timing figure worded as the simulator estimate it is.  \texttt{SLVP} has
         landed, so the \texttt{POLY} menu carries all three solvers.}
+    \revision{0.5}{2026-08-23}{Captures retaken on current firmware: integer elements of a real
+        vector display without the trailing radix mark, matching how this note has always printed
+        them.  The capture recipes now live beside the screens.  Colophon added; the option cost
+        re-measured on current firmware.}
 \end{revisions}
 
 \section{What is Being Computed}
@@ -165,7 +169,7 @@
 
     They are available on the \textbf{DM42n and on the simulator only}.  They are compiled out of
     all four original-DM42 packages, as \texttt{res/PACKAGES.md} records.  The cost on DM42n is
-    \textbf{4{,}080 bytes of flash and 96 bytes of static RAM}, measured with
+    \textbf{3{,}896 bytes of flash and 96 bytes of static RAM}, measured with
     \texttt{arm-none-eabi-size} on \file{build.dmcp5/src/c47-dmcp5/C47.elf} with and without
     \texttt{OPTION\_ALGDEP}.
 
@@ -374,7 +378,7 @@
     \texttt{LINDEP} vector      & 2 to 11 elements \\
     Input precision             & 34 significant digits \\
     Confidence margin           & 8 digits \\
-    Flash cost (DM42n)          & 4{,}080 bytes \\
+    Flash cost (DM42n)          & 3{,}896 bytes \\
     Static RAM                  & 96 bytes \\
     Availability                & DM42n and simulator only \\
     \end{tabular}
@@ -402,6 +406,8 @@
     Algorithm 2.6.7, the integral LLL, is the one implemented here.
 
 \end{thebibliography}
+
+\colophon{0.109.04.00}
 
 \authorblock{David Emerson}{https://davidemerson.com}{d@nnix.com}
 
