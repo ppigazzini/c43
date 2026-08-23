@@ -1774,7 +1774,12 @@ void fnConvertStkToMx(uint16_t constVector1) {
   uint32_t ang2Dx, ang2Dy, ang3Dx, ang3Dy, ang3Dz;
   bool_t validPolarInput, valid2DRInput, validSPHInput, validCYLInput, valid3DRInput;
 
-  if(!is_2D3D_Register_Ready(&ang2Dx, &ang2Dy, &ang3Dx, &ang3Dy, &ang3Dz, &validPolarInput, &valid2DRInput, &validSPHInput, &validCYLInput, &valid3DRInput, constVector)) {
+  if(complexCoefs) {                                   // a complex is a value, never a vector angle: its polar tag does not make a SPH or CYL input
+    ang2Dx = ang2Dy = ang3Dx = ang3Dy = ang3Dz = amNone;
+    validPolarInput = valid2DRInput = validSPHInput = validCYLInput = false;
+    valid3DRInput = true;
+  }
+  else if(!is_2D3D_Register_Ready(&ang2Dx, &ang2Dy, &ang3Dx, &ang3Dy, &ang3Dz, &validPolarInput, &valid2DRInput, &validSPHInput, &validCYLInput, &valid3DRInput, constVector)) {
     displayCalcErrorMessage(ERROR_INVALID_DATA_TYPE_FOR_POLAR_RECT, ERR_REGISTER_LINE, REGISTER_X);
     #if (EXTRA_INFO_ON_CALC_ERROR == 1)
       sprintf(errorMessage, "No valid coordinates for 2D/3D Rect/Polar/Spherical/Cylindrical");
@@ -1885,6 +1890,19 @@ void fnConvertStkToMx(uint16_t constVector1) {
       else {
         realToReal34(&x[elements-1-i].r, &matrix.matrixElements[i]);
       }
+    }
+  }
+
+  if(constVector1 == M_CR_zyx) {                       // ELEC M is the 3x1 column, the transpose of the vector row
+    if(complexCoefs) {
+      transposeComplexMatrix(&matrixC, &matrixC);
+      REGISTER_MATRIX_HEADER(REGISTER_X)->matrixRows    = matrixC.header.matrixRows;
+      REGISTER_MATRIX_HEADER(REGISTER_X)->matrixColumns = matrixC.header.matrixColumns;
+    }
+    else {
+      transposeRealMatrix(&matrix, &matrix);
+      REGISTER_MATRIX_HEADER(REGISTER_X)->matrixRows    = matrix.header.matrixRows;
+      REGISTER_MATRIX_HEADER(REGISTER_X)->matrixColumns = matrix.header.matrixColumns;
     }
   }
 
@@ -2075,7 +2093,9 @@ void fnConvertMxToStk(uint16_t param1) { //first try the vector type in lower ni
     temporaryInformation = TI_VECTORCOMP_3DCYL;
   }
   else if((constVector == VECT_CR_zyx || constVector == VECT_CR_zxy) && ang3Dy == amNone && ang3Dx == amNone) { //RECT
-    setRegisterAngularMode(REGISTER_Y, ang3Dy);
+    if(getRegisterDataType(TEMP_REGISTER_1) == dtReal34Matrix) {     // a complex element keeps the polar tag copied from the matrix
+      setRegisterAngularMode(REGISTER_Y, ang3Dy);
+    }
     temporaryInformation = TI_VECTORCOMP_3DRECT;
   }
 #endif //OPTION_VECTOR || OPTION_ELEC
@@ -2610,91 +2630,6 @@ void timeToReal34(uint16_t hms) { //always 24 hour time;
 }
 
 
-void dms34ToReal34(uint16_t dms) {
-  real34_t angle34;
-  calcRegister_t regist = REGISTER_X;
-  real34_t d34, m34, s34, fs34;
-  real34Copy(REGISTER_REAL34_DATA(regist), &angle34);
-
-  uint32_t m, s, fs;
-  int16_t sign;
-
-  real_t temp, degrees, minutes, seconds;
-
-  real34ToReal(&angle34, &temp);
-
-  sign = 1 - 2*realIsNegative(&temp);
-  realSetPositiveSign(&temp);
-
-  // Get the degrees
-  realToIntegralValue(&temp, &degrees, DEC_ROUND_DOWN, &ctxtReal39);
-
-  // Get the minutes
-  realSubtract(&temp, &degrees, &temp, &ctxtReal39);
-  temp.exponent += 2; // temp = temp * 100
-  realToIntegralValue(&temp, &minutes, DEC_ROUND_DOWN, &ctxtReal39);
-
-  // Get the seconds
-  realSubtract(&temp, &minutes, &temp, &ctxtReal39);
-  temp.exponent += 2; // temp = temp * 100
-  realToIntegralValue(&temp, &seconds, DEC_ROUND_DOWN, &ctxtReal39);
-
-  // Get the fractional seconds
-  realSubtract(&temp, &seconds, &temp, &ctxtReal39);
-  temp.exponent += 2; // temp = temp * 100
-
-  fs = realToUint32C47(&temp, NULL);
-  s  = realToUint32C47(&seconds, NULL);
-  m  = realToUint32C47(&minutes, NULL);
-
-  if(fs >= 100) {
-    fs -= 100;
-    s++;
-  }
-
-  if(s >= 60) {
-    s -= 60;
-    m++;
-  }
-
-  if(m >= 60)  {
-    m -= 60;
-    realAdd(&degrees, const_1, &degrees, &ctxtReal39);
-  }
-
-  real34_t *ptr;
-  switch(dms)  {
-    case 0: //d
-      realToReal34(&degrees, &d34);
-      ptr = &d34;
-      break;
-
-    case 1: //m
-      int32ToReal34(m, &m34);
-      ptr = &m34;
-      break;
-
-    case 2: //s
-      int32ToReal34(fs, &fs34);
-      real34Divide(&fs34, const34_100, &fs34);
-
-      int32ToReal34(s, &s34);
-      real34Add(&s34, &fs34, &s34);
-
-      ptr = &s34;
-      break;
-
-    default: ptr = NULL; // cannot happen
-  }
-
-  if(sign == -1) {
-    real34ChangeSign(ptr);
-  }
-  reallocateRegister(regist, dtReal34, 0, amNone);
-  real34Copy(ptr, REGISTER_REAL34_DATA(regist));
-}
-
-
 void notSexa(void) {
   copySourceRegisterToDestRegister(REGISTER_L, REGISTER_X);
   displayCalcErrorMessage(ERROR_INVALID_DATA_TYPE_FOR_OP, ERR_REGISTER_LINE, REGISTER_X);
@@ -2709,10 +2644,7 @@ void fnHrDeg(uint16_t unusedButMandatoryParameter) {
   if(!saveLastX()) {
     return;
   }
-  if(getRegisterAngularMode(REGISTER_X) == amDMS && getRegisterDataType(REGISTER_X) == dtReal34) {
-    dms34ToReal34(0);
-  }
-  else if(getRegisterDataType(REGISTER_X) == dtTime) {
+  if(getRegisterDataType(REGISTER_X) == dtTime) {
     timeToReal34(0);
   }
   else {
@@ -2726,7 +2658,9 @@ void fnMinute(uint16_t unusedButMandatoryParameter) {
     return;
   }
   if(getRegisterAngularMode(REGISTER_X) == amDMS && getRegisterDataType(REGISTER_X) == dtReal34) {
-    dms34ToReal34(1);
+    fnTo_ms(0);
+    timeToReal34(1);
+    temporaryInformation = TI_NO_INFO; // the conversion sets TI_FROM_DMS; the result is a plain real
   }
   else if(getRegisterDataType(REGISTER_X) == dtTime) {
     timeToReal34(1);
@@ -2742,7 +2676,9 @@ void fnSecond(uint16_t unusedButMandatoryParameter){
     return;
   }
   if(getRegisterAngularMode(REGISTER_X) == amDMS && getRegisterDataType(REGISTER_X) == dtReal34) {
-    dms34ToReal34(2);
+    fnTo_ms(0);
+    timeToReal34(2);
+    temporaryInformation = TI_NO_INFO; // the conversion sets TI_FROM_DMS; the result is a plain real
   }
   else if(getRegisterDataType(REGISTER_X) == dtTime) {
     timeToReal34(2);
@@ -2758,16 +2694,7 @@ void fnTimeTo(uint16_t unusedButMandatoryParameter) {
     return;
   }
 
-  if(getRegisterAngularMode(REGISTER_X) == amDMS && getRegisterDataType(REGISTER_X) == dtReal34) {
-    dms34ToReal34(0);
-    liftStack();
-    copySourceRegisterToDestRegister(REGISTER_L, REGISTER_X);
-    dms34ToReal34(1);
-    liftStack();
-    copySourceRegisterToDestRegister(REGISTER_L, REGISTER_X);
-    dms34ToReal34(2);
-  }
-  else if(getRegisterDataType(REGISTER_X) == dtTime) {
+  if(getRegisterDataType(REGISTER_X) == dtTime) {
     timeToReal34(0);
     liftStack();
     copySourceRegisterToDestRegister(REGISTER_L, REGISTER_X);

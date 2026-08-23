@@ -44,6 +44,7 @@
 10000024 // 2026-06-21 FLAG_SIGIP
 10000025 // 2026-07-03 FLAG_PDIFF PINTG PRMS PSHADE
 10000026 // 2026-07-14 FLAG_SBadm
+10000027 // 2026-08-17 FLAG_M_ALL
 10000028 // 2026-08-16 Menu items renumbered into one block; 10000027 is taken on release branch 4.00a2
 
 Current version defaults all non-loaded settings from previous version files correctly
@@ -1178,6 +1179,8 @@ void doSave(uint16_t saveType) {
         sprintf(tmpString, "grpGroupingGr1LeftOverflow\n%" PRIu8  "\n",     grpGroupingGr1LeftOverflow);   save(tmpString, strlen(tmpString));
         sprintf(tmpString, "grpGroupingGr1Left\n%"         PRIu8  "\n",     grpGroupingGr1Left);           save(tmpString, strlen(tmpString));
         sprintf(tmpString, "grpGroupingRight\n%"           PRIu8  "\n",     grpGroupingRight);             save(tmpString, strlen(tmpString));
+        sprintf(tmpString, "grpGroupingHex\n%"             PRIu8  "\n",     grpGroupingHex);               save(tmpString, strlen(tmpString));
+        sprintf(tmpString, "grpGroupingBin\n%"             PRIu8  "\n",     grpGroupingBin);               save(tmpString, strlen(tmpString));
         sprintf(tmpString, "roundingMode\n%"               PRIu8  "\n",     roundingMode);                 save(tmpString, strlen(tmpString));
         sprintf(tmpString, "displayStack\n%"               PRIu8  "\n",     displayStack);                 save(tmpString, strlen(tmpString));
         UI64toString(pcg32_global.state, yy1);
@@ -2099,6 +2102,9 @@ int64_t stringToInt64(const char *str) {
         if(loadedVersion < 10000026) {
           setSystemFlag(FLAG_SBadm); //the angular mode annunciator is on per default
         }
+        if(loadedVersion < 10000027) { // inclusive of this version, set the M.ALL
+          setSystemFlag(FLAG_M_ALL);
+        }
 
         // Ensure valid relations between FLAG_FRACT, FLAG_IRFRAC and FLAG_IRFRQ
         if(getSystemFlag(FLAG_FRACT)) {
@@ -2609,6 +2615,12 @@ int64_t stringToInt64(const char *str) {
           else if(strcmp2(aimBuffer, "grpGroupingGr1LeftOverflow" ) == 0) { grpGroupingGr1LeftOverflow = toUint8(tmpString);  } // This is to correct a bug in version 00000005-6, to be compatible to the old files
           else if(strcmp2(aimBuffer, "grpGroupingGr1Left"         ) == 0) { grpGroupingGr1Left         = toUint8(tmpString);  } // This is to correct a bug in version 00000005-6, to be compatible to the old files
           else if(strcmp2(aimBuffer, "grpGroupingRight"           ) == 0) { grpGroupingRight           = toUint8(tmpString);  } // This is to correct a bug in version 00000005-6, to be compatible to the old files
+          else if(strcmp(aimBuffer, "grpGroupingHex"              ) == 0) { grpGroupingHex             = toUint8(tmpString);
+            grpGroupingHexBinDefault();
+          }
+          else if(strcmp(aimBuffer, "grpGroupingBin"              ) == 0) { grpGroupingBin             = toUint8(tmpString);
+            grpGroupingHexBinDefault();
+          }
           else if(strcmp(aimBuffer, "roundingMode"                ) == 0) { roundingMode               = toUint8(tmpString);  }
           else if(strcmp(aimBuffer, "displayStack"                ) == 0) { displayStack               = toUint8(tmpString);  }
           else if(strcmp(aimBuffer, "rngState"                    ) == 0) {
