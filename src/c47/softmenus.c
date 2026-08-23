@@ -2830,6 +2830,7 @@ bool_t savedspace(int16_t itemNr) {  //strike out all SAVED_SPACE items
 
     #if !defined(OPTION_SLVP_POLY)
       case ITM_SLVP:
+      case ITM_VtoEQ:
     #endif // !OPTION_SLVP
 
     #if !defined(OPTION_ELLIPTIC)

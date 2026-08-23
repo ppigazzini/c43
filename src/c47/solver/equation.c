@@ -259,6 +259,7 @@ void deleteEquation(uint16_t equationId) {
 
 
 void fnVecToEqn(uint16_t unusedButMandatoryParameter) {
+#if defined(OPTION_SLVP_POLY)
   real34Matrix_t x;
   real34_t absC;
   uint16_t rows, cols;
@@ -360,6 +361,7 @@ void fnVecToEqn(uint16_t unusedButMandatoryParameter) {
   reallocateRegister(REGISTER_X, dtString, TO_BLOCKS(len), amNone);      // x dangles from here: the linked matrix memory is gone
   xcopy(REGISTER_STRING_DATA(REGISTER_X), tmpString, len);
   adjustResult(REGISTER_X, false, false, REGISTER_X, -1, -1);
+#endif // OPTION_SLVP_POLY
 }
 
 

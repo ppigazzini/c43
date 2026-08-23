@@ -29,20 +29,20 @@
 
     The first half of this note is about using the function: what it takes, what it returns, and six worked
     examples ending with an internal rate of return.  The second half is about what happens behind the
-    keystroke: the companion matrix, the QR eigensolver that C47 already carries, what accuracy to expect
+    keystroke: the companion matrix, the QR eigensolver that C47 already has, what accuracy to expect
     and where the limits are.
 
     Numerical results in this document are of three kinds.  Results computed by hand are given with their
     working, so the reader can check them.  Results the C47 test suite asserts are identified by the file
-    that asserts them, \file{src/testSuite/tests/slvp.txt}, which holds thirty-three cases covering every
+    that asserts them, \file{src/testSuite/tests/slvp.txt}, with thirty-eight cases covering every
     path through the function.  Independent confirmations were computed with 60-digit decimal arithmetic
     outside the calculator and are marked as such.  Nothing in this note has to be read off real hardware.
 
     \begin{warning}
     \cmd{SLVP} ships on the DM42n and the R47, and in the simulator.  It is not in any DM42 package: the
     DM42 flash images are full to within a kilobyte, and \cmd{SLVP} needs the eigensolver
-    (\cmd{OPTION\_EIGEN}) beneath it.  On a DM42 the catalog shows \cmd{SLVP} struck through, which is the
-    calculator's way of saying a function exists in the family but not in this build.
+    (\cmd{OPTION\_EIGEN}) beneath it.  On a DM42 the catalog shows \cmd{SLVP} struck through, which marks a
+    function that exists in the family but not in this build.
     \end{warning}
 
 \tableofcontents
@@ -69,14 +69,15 @@
 
     A polynomial is handed to \cmd{SLVP} as a vector of its coefficients, highest degree first, the same
     order in which the polynomial is written on paper.  Every power must have its slot, so a polynomial
-    with no $x^2$ term carries an explicit 0 in the $x^2$ position:
+    with no $x^2$ term takes an explicit 0 in the $x^2$ position:
 
     \[ 2x^3 - 3x + 5 \;=\; 2x^3 \,+\, 0x^2 \,-\, 3x \,+\, 5 \quad\Longrightarrow\quad [\,2,\ 0,\ -3,\ 5\,] \]
 
     The vector may be a row or a column, and its elements may be real or complex.  A vector of $m$
-    elements describes a polynomial of degree $m-1$, and \cmd{SLVP} returns exactly $m-1$ roots, always.
+    elements with a nonzero leading coefficient describes a polynomial of degree $m-1$, and \cmd{SLVP}
+    returns exactly $m-1$ roots.
 
-    Two zero patterns are handled the way algebra handles them.  Leading zeros carry no degree, so
+    Two zero patterns are handled the way algebra handles them.  Leading zeros contribute no degree, so
     $[\,0,\ 0,\ 1,\ -3,\ 2\,]$ is simply the quadratic $x^2-3x+2$: they are dropped silently, which is the
     same convention \cmd{SLVC} uses when its leading coefficient is zero.  Trailing zeros each contribute
     one exact root at 0, so $x^4-3x^3+2x^2$ returns $[\,2,\ 1,\ 0,\ 0\,]$ without the solver ever running
@@ -97,9 +98,9 @@
     \keys{\key{1}\quad\mkey{$\rightarrow$}\quad\key{3}\ \key{+/-}\quad\mkey{$\rightarrow$}\quad\key{2}}
 
     \shot{01-entry}{The editor with two coefficients stored and the third, 2, being typed into element
-    1;3.  The editor's own menu carries the arrows; \lsc{wrap} and \lsc{grow} govern what the cursor does
+    1;3.  The editor's own menu shows the arrows; \lsc{wrap} and \lsc{grow} govern what the cursor does
     at the last element.  The tiny \reg{S} over \reg{L} at the top right is the simulator's stack-lift
-    indicator; real hardware carries the battery gauge there.}
+    indicator; real hardware shows the battery gauge there.}
 
     Close the editor and run the solver.  \cmd{SLVP} sits beside its family in the \menu{POLY} menu,
     reached from the g row of \menu{ADV}:
@@ -193,8 +194,8 @@
     Complex elements are typed in the editor the same way they are typed into the stack, with
     \key{$i$} between the parts.  The suite also asserts $x^4+ix^3-2$, a quartic with complex
     coefficients whose four roots were confirmed outside the calculator by 60-digit residual evaluation.
-    One of them is exactly $i$, and it comes back carrying a real part of $-4\times10^{-40}$: for
-    complex coefficients \cmd{SLVP} delivers the solver's raw values, and Section \ref{accuracy} says
+    One of them is exactly $i$, and it comes back with a real part of $-4\times10^{-40}$: for
+    complex coefficients \cmd{SLVP} delivers the solver's raw values, and Section \ref{accuracy} explains
     why it must.
 
     \subsection{Deflation}
@@ -217,12 +218,12 @@
     \seq{[\,60,\ 50,\ 40,\ 30,\ -100\,]\quad\fkey{ADV}\quad\gmkey{POLY}\quad\mkey{SLVP}}{X:\ \ [\,\ldots\ \ 0.8007\ldots\ \ \ldots\,]}
 
     The one positive real root is $v = 0.80071529\ldots$; the other three roots are the complex artefacts
-    every cash-flow polynomial carries, and they are ignored.  Then $r = 1/v - 1 = 0.248883\ldots$, an
+    every cash-flow polynomial produces, and they are ignored.  Then $r = 1/v - 1 = 0.248883\ldots$, an
     internal rate of return of 24.888\,\%.  Checked by hand: at $r = 24.888\,\%$ the four discounted
     inflows sum to $100.000$.
 
     \begin{tip}
-    Sign-change counting says how many positive real roots to expect: one sign change in the cash flow,
+    Sign-change counting predicts how many positive real roots to expect: one sign change in the cash flow,
     one positive root, and the IRR is unambiguous.  A flow with more sign changes can have several
     positive roots, and \cmd{SLVP} shows all of them, which is precisely what the single-answer IRR
     button on a financial calculator cannot do.
@@ -303,16 +304,16 @@
     \subsection{Accuracy}
     \label{accuracy}
 
-    For well-separated roots the answer is simply correct to the display: the engine carries 75 digits and
+    For well-separated roots the answer is correct to the display: the engine works at 75 digits and
     the register keeps 34.  The Wilkinson polynomial of degree 10, whose roots $1,\ldots,10$ are the
     classical stress test for coefficient sensitivity, comes back as the exact integers to all 34 digits;
     the suite asserts it.
 
     Repeated roots are different, and no algorithm escapes it: a root of multiplicity $m$ is determined by
     the coefficients only to about $75/m$ digits.  $(x-1)^4$ returns a tight cluster of four values within
-    $3\times10^{-18}$ of 1, two of them carrying imaginary parts of about $7\times10^{-19}$, and the result
+    $3\times10^{-18}$ of 1, two of them with imaginary parts of about $7\times10^{-19}$, and the result
     is typed complex because that is what the numbers are.  The suite bakes these exact cluster values in,
-    with a comment saying why, so any change to this behaviour will show.  Read a tight cluster with tiny
+    with a comment on why, so any change to this behaviour will show.  Read a tight cluster with tiny
     imaginary parts as a repeated real root; the cluster diameter tells you the multiplicity's worth of
     digits you still have.
 
@@ -321,7 +322,7 @@
     convergence residue, not data: a near-real conjugate pair $a\pm bi$ enters the real coefficients
     through $b^2$, which caps how small a genuine $b$ can be at roughly 17 orders below $a$.  Stripping
     the residue is what lets $x^2+1$ return $\pm i$ with the real parts exactly zero.  Complex
-    coefficients carry independent exponents for the two parts, so a genuinely tiny component
+    coefficients have independent exponents for the two parts, so a genuinely tiny component
     \emph{is} encodable there, no threshold is safe, and \cmd{SLVP} delivers the solver's raw values:
     the exact root $i$ of $x^4+ix^3-2$ arrives with a harmless $-4\times10^{-40}$ real part, which is
     the honest answer.
@@ -332,7 +333,7 @@
     The QR workspace grows as the square of the degree, in 75-digit reals, taken from calculator memory
     and returned when done.  On the 256-KiB pool of the DM42n and R47 the practical ceiling is around
     degree 14; beyond it \cmd{SLVP} refuses with \lsc{ram full} before touching the stack, and the suite
-    asserts a degree-20 refusal to pin the behaviour.  The two-term closed form of Section
+    asserts a degree-20 refusal.  The two-term closed form of Section
     \ref{circulant} needs no matrix, so $x^{100}=1$ is fine.  The Wilkinson polynomial of degree 10
     solves in about nine hundred QR iterations; a repeated-root cluster drives the iteration to its cap
     and takes visibly longer, which is the hourglass you may see on a hard polynomial.
@@ -369,7 +370,7 @@
 \section{Availability and Cost}
 \label{cost}
 
-    \cmd{SLVP} is gated by \cmd{OPTION\_SLVP}, which requires \cmd{OPTION\_EIGEN} beneath it and is
+    \cmd{SLVP} is gated by \cmd{OPTION\_SLVP\_POLY}, which requires \cmd{OPTION\_EIGEN} beneath it and is
     enabled for the DM42n, the R47 and the simulator.  All four DM42 packages exclude it; the measured
     cost of the option on the DM42n build, with the arm-gnu 13.2.Rel1 toolchain, is 2\,024 bytes of flash
     and no static RAM at all: every working byte is borrowed from calculator memory for the duration of
