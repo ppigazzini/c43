@@ -55,6 +55,9 @@
         family description follows.}
     \revision{0.3}{2026-08-02}{The solver family moved into the new \menu{POLY} menu (!1683); every
         keying line and capture follows.}
+    \revision{0.4}{2026-08-23}{\menu{POLY} sits at g\,F4 of \menu{ADV} now that \cmd{SLVP} left that
+        menu; the \menu{POLY} g row gained R$_X$nn$\rightarrow$V and V$\rightarrow$Rnn; integer elements
+        of a real vector display without the trailing radix mark.  Captures and result lines follow.}
 \end{revisions}
 
 % ===================================================================================================
@@ -98,7 +101,7 @@
     Close the editor and run the solver.  \cmd{SLVP} sits beside its family in the \menu{POLY} menu,
     reached from the g row of \menu{ADV}:
 
-    \seq{\key{EXIT}\quad\fkey{ADV}\quad\gmkey{POLY}\quad\mkey{SLVP}}{X:\ \ [\,2.\ \ 1.\,]}
+    \seq{\key{EXIT}\quad\fkey{ADV}\quad\gmkey{POLY}\quad\mkey{SLVP}}{X:\ \ [\,2\ \ 1\,]}
 
     \shotpair{02-poly}{03-roots}{Left, the \menu{POLY} menu with the coefficient vector in \reg{X}: the
     solver family \cmd{SLVQ}, \cmd{SLVC}, \cmd{SLVP} fills the front row.  Right, the answer: both roots of
@@ -130,7 +133,7 @@
 
     The polynomial $(x-1)(x-2)(x-3)(x-4)(x-5) = x^5-15x^4+85x^3-225x^2+274x-120$:
 
-    \seq{[\,1,\ -15,\ 85,\ -225,\ 274,\ -120\,]\quad\fkey{ADV}\quad\gmkey{POLY}\quad\mkey{SLVP}}{X:\ \ [\,5.\ 4.\ 3.\ 2.\ 1.\,]}
+    \seq{[\,1,\ -15,\ 85,\ -225,\ 274,\ -120\,]\quad\fkey{ADV}\quad\gmkey{POLY}\quad\mkey{SLVP}}{X:\ \ [\,5\ 4\ 3\ 2\ 1\,]}
 
     All five roots to 34 digits.  The test suite asserts this case, and it is deliberately the same
     polynomial the \cmd{EIGVAL} tests have solved as a hand-built companion matrix since the eigensolver
@@ -173,7 +176,7 @@
 
     $x^4-3x^3+2x^2$ is $x^2(x-1)(x-2)$:
 
-    \seq{[\,1,\ -3,\ 2,\ 0,\ 0\,]\quad\fkey{ADV}\quad\gmkey{POLY}\quad\mkey{SLVP}}{X:\ \ [\,2.\ 1.\ 0.\ 0.\,]}
+    \seq{[\,1,\ -3,\ 2,\ 0,\ 0\,]\quad\fkey{ADV}\quad\gmkey{POLY}\quad\mkey{SLVP}}{X:\ \ [\,2\ 1\ 0\ 0\,]}
 
     The two zero roots are exact and cost nothing: the solver runs on the deflated quadratic only.
 
@@ -367,7 +370,7 @@
 \end{thebibliography}
 \endgroup
 
-\colophon{0.109.04.00.RC1}
+\colophon{0.109.04.00}
 
 \authorblock{David Emerson}{https://davidemerson.com}{d@nnix.com}
 
