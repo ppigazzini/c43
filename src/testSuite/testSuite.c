@@ -86,6 +86,7 @@ void covAmort(uint16_t which);
 void covAmortNext(uint16_t which);
 void covEqSet(uint16_t which);
 void covEqClear(uint16_t unusedButMandatoryParameter);
+void covVecToEqnRoundTrip(uint16_t unusedButMandatoryParameter);
 void covLoadGraphPgms(uint16_t unusedButMandatoryParameter);
 void covLoadNestedPgms(uint16_t unusedButMandatoryParameter);
 void covBmpName(uint16_t which);
@@ -171,6 +172,7 @@ const funcTest_t funcTestNoParam[] = {
   {"fnStoreVElement",            fnStoreVElement                },
   {"fnRecallVElement",           fnRecallVElement               },
   {"fnStoreVector",              fnStoreVector                  },
+  {"fnStoreVectorX",             fnStoreVectorX                 },
   {"fnRecallVector",             fnRecallVector                 },
   // Matrix creation and dimensions (FARG = register number where one is taken).
   {"fnNewMatrix",                fnNewMatrix                    },
@@ -269,6 +271,7 @@ const funcTest_t funcTestNoParam[] = {
   {"fnStateRoundtrip",           covStateRoundtrip,           1 },
   {"fnShortIntWSRestoreCov",     covShortIntWordSizeRestore,  1 },
   {"fnEqCalcCov",                covEqCalc,                   1 },
+  {"fnVecToEqnRtCov",            covVecToEqnRoundTrip,        1 },
   {"fnDerivEqCov",               covDerivEq,                  1 },
   {"fnSolveRootCov",             covSolveRoot,                1 },
   {"fnCpxSolveRootCov",          covCpxSolveRoot,             1 },
@@ -588,6 +591,7 @@ const funcTest_t funcTestNoParam[] = {
   {"fnSlvc",                     fnSlvc                         },
   {"fnSlvp",                     fnSlvp                         },
   {"fnSlvq",                     fnSlvq                         },
+  {"fnVecToEqn",                 fnVecToEqn                     },
   {"fnSquare",                   fnSquare                       },
   {"fnSr",                       fnSr                           },
   {"fnStoreIJ",                  fnStoreIJ                      },
@@ -970,6 +974,26 @@ void covEqCalc(uint16_t formulaIndex) {
   // Store the corpus input (X) into the named variable A so a formula can reference it; this exercises the variable-resolution path in the parser.
   reallyRunFunction(ITM_STO, findOrAllocateNamedVariable("A"));
   setEquation(currentFormula, covFormulae[formulaIndex]);
+  fnEqCalc(NOPARAM);
+}
+
+void covVecToEqnRoundTrip(uint16_t unusedButMandatoryParameter) {
+  // Full loop for V->EQ: the coefficient vector in X becomes polynomial text (fnVecToEqn), the text is posted into the formula store by the true programmed
+  // X.SWAP branch (an editor buffer only exists interactively, so programRunStop is forced to PGM_RUNNING around the call), and fnEqCalc evaluates the stored
+  // formula at the eval point from Y, bound to the named variable X. Proves the rendered text re-parses through the equation engine, E notation included.
+  const uint8_t savedRunStop = programRunStop;
+  if(numberOfFormulae == 0) {
+    fnEqNew(NOPARAM);
+  }
+  fnVecToEqn(NOPARAM);                                           // X: vector -> polynomial text, L: the vector
+  if(lastErrorCode != ERROR_NONE) {
+    return;
+  }
+  programRunStop = PGM_RUNNING;
+  fnXSWAP(0);                                                    // the programmed swap: the text goes into the store, the previous formula text lands in X
+  programRunStop = savedRunStop;
+  fnDrop(NOPARAM);                                               // drop the swapped-out text: the eval point from Y is in X now
+  reallyRunFunction(ITM_STO, findOrAllocateNamedVariable("X"));
   fnEqCalc(NOPARAM);
 }
 

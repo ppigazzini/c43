@@ -29,20 +29,20 @@
 
     The first half of this note is about using the function: what it takes, what it returns, and six worked
     examples ending with an internal rate of return.  The second half is about what happens behind the
-    keystroke: the companion matrix, the QR eigensolver that C47 already carries, what accuracy to expect
+    keystroke: the companion matrix, the QR eigensolver that C47 already has, what accuracy to expect
     and where the limits are.
 
     Numerical results in this document are of three kinds.  Results computed by hand are given with their
     working, so the reader can check them.  Results the C47 test suite asserts are identified by the file
-    that asserts them, \file{src/testSuite/tests/slvp.txt}, which holds thirty-three cases covering every
+    that asserts them, \file{src/testSuite/tests/slvp.txt}, with thirty-eight cases covering every
     path through the function.  Independent confirmations were computed with 60-digit decimal arithmetic
     outside the calculator and are marked as such.  Nothing in this note has to be read off real hardware.
 
     \begin{warning}
     \cmd{SLVP} ships on the DM42n and the R47, and in the simulator.  It is not in any DM42 package: the
     DM42 flash images are full to within a kilobyte, and \cmd{SLVP} needs the eigensolver
-    (\cmd{OPTION\_EIGEN}) beneath it.  On a DM42 the catalog shows \cmd{SLVP} struck through, which is the
-    calculator's way of saying a function exists in the family but not in this build.
+    (\cmd{OPTION\_EIGEN}) beneath it.  On a DM42 the catalog shows \cmd{SLVP} struck through, which marks a
+    function that exists in the family but not in this build.
     \end{warning}
 
 \tableofcontents
@@ -53,6 +53,17 @@
     \revision{0.1}{2026-07-30}{First draft, written alongside the implementation.}
     \revision{0.2}{2026-07-30}{\cmd{SLVQ}/\cmd{SLVC} gained the coefficient-vector form (!1678); the
         family description follows.}
+    \revision{0.3}{2026-08-02}{The solver family moved into the new \menu{POLY} menu (!1683); every
+        keying line and capture follows.}
+    \revision{0.4}{2026-08-23}{\menu{POLY} sits at g\,F4 of \menu{ADV} now that \cmd{SLVP} left that
+        menu; the \menu{POLY} g row gained \cmd{R\textsubscript{Xnn}$\rightarrow$V} and
+        \cmd{V$\rightarrow$R\textsubscript{nn}}; integer elements of a real vector display without the
+        trailing radix mark.  Captures and result lines follow.}
+    \revision{0.5}{2026-08-23}{Entering from the stack: Section \ref{stackentry} covers the
+        \cmd{R\textsubscript{Xnn}$\rightarrow$V} path.}
+    \revision{0.6}{2026-08-24}{V$\rightarrow$EQ joins \cmd{SLVP} behind \cmd{OPTION\_SLVP\_POLY}
+        (Jaco); the option's current name in the cost section, the \file{slvp.txt} count at
+        thirty-eight, and an editing pass.}
 \end{revisions}
 
 % ===================================================================================================
@@ -61,14 +72,15 @@
 
     A polynomial is handed to \cmd{SLVP} as a vector of its coefficients, highest degree first, the same
     order in which the polynomial is written on paper.  Every power must have its slot, so a polynomial
-    with no $x^2$ term carries an explicit 0 in the $x^2$ position:
+    with no $x^2$ term takes an explicit 0 in the $x^2$ position:
 
     \[ 2x^3 - 3x + 5 \;=\; 2x^3 \,+\, 0x^2 \,-\, 3x \,+\, 5 \quad\Longrightarrow\quad [\,2,\ 0,\ -3,\ 5\,] \]
 
     The vector may be a row or a column, and its elements may be real or complex.  A vector of $m$
-    elements describes a polynomial of degree $m-1$, and \cmd{SLVP} returns exactly $m-1$ roots, always.
+    elements with a nonzero leading coefficient describes a polynomial of degree $m-1$, and \cmd{SLVP}
+    returns exactly $m-1$ roots.
 
-    Two zero patterns are handled the way algebra handles them.  Leading zeros carry no degree, so
+    Two zero patterns are handled the way algebra handles them.  Leading zeros contribute no degree, so
     $[\,0,\ 0,\ 1,\ -3,\ 2\,]$ is simply the quadratic $x^2-3x+2$: they are dropped silently, which is the
     same convention \cmd{SLVC} uses when its leading coefficient is zero.  Trailing zeros each contribute
     one exact root at 0, so $x^4-3x^3+2x^2$ returns $[\,2,\ 1,\ 0,\ 0\,]$ without the solver ever running
@@ -89,17 +101,17 @@
     \keys{\key{1}\quad\mkey{$\rightarrow$}\quad\key{3}\ \key{+/-}\quad\mkey{$\rightarrow$}\quad\key{2}}
 
     \shot{01-entry}{The editor with two coefficients stored and the third, 2, being typed into element
-    1;3.  The editor's own menu carries the arrows; \lsc{wrap} and \lsc{grow} govern what the cursor does
+    1;3.  The editor's own menu shows the arrows; \lsc{wrap} and \lsc{grow} govern what the cursor does
     at the last element.  The tiny \reg{S} over \reg{L} at the top right is the simulator's stack-lift
-    indicator; real hardware carries the battery gauge there.}
+    indicator; real hardware shows the battery gauge there.}
 
-    Close the editor and run the solver.  \cmd{SLVP} sits beside its family on the g row of the
-    \menu{ADV} menu:
+    Close the editor and run the solver.  \cmd{SLVP} sits beside its family in the \menu{POLY} menu,
+    reached from the g row of \menu{ADV}:
 
-    \seq{\key{EXIT}\quad\fkey{ADV}\quad\gmkey{SLVP}}{X:\ \ [\,2.\ \ 1.\,]}
+    \seq{\key{EXIT}\quad\fkey{ADV}\quad\gmkey{POLY}\quad\mkey{SLVP}}{X:\ \ [\,2\ \ 1\,]}
 
-    \shotpair{02-adv}{03-roots}{Left, the \menu{ADV} menu with the coefficient vector in \reg{X}: the
-    solver family \cmd{SLVQ}, \cmd{SLVC}, \cmd{SLVP} sits on the g row.  Right, the answer: both roots of
+    \shotpair{02-poly}{03-roots}{Left, the \menu{POLY} menu with the coefficient vector in \reg{X}: the
+    solver family \cmd{SLVQ}, \cmd{SLVC}, \cmd{SLVP} fills the front row.  Right, the answer: both roots of
     $x^2-3x+2$, largest magnitude first.}
 
     That is the whole of it.  The result replaces \reg{X}, the coefficient vector goes to \reg{L} as
@@ -111,6 +123,28 @@
     root vector back in \reg{X}.  Section \ref{progentry} gives the three-step program this note used to
     prove it.
     \end{note}
+
+    \subsection{Entering from the stack}
+    \label{stackentry}
+
+    The editor is not the only way in.  \cmd{R\textsubscript{Xnn}$\rightarrow$V} on the g row of
+    \menu{POLY} builds the vector from values already on the stack: type the coefficients in writing
+    order, then the count, and answer its register prompt with the \mkey{Y} soft key.  For the same
+    $x^2-3x+2$:
+
+    \seq{\key{1}\quad\key{ENTER}\quad\key{3}\ \key{+/-}\quad\key{ENTER}\quad\key{2}\quad\key{ENTER}\quad
+         \key{3}\quad\gmkey{R\textsubscript{Xnn}$\rightarrow$V}\quad\mkey{Y}}{X:\ \ [\,1\ -3\ 2\,]}
+
+    The count in \reg{X} sizes the vector and moves to \reg{L}; the registers above it are read in the
+    order the stack is displayed, so the vector holds the coefficients exactly as they were typed.  And
+    it is a recall, not a move: nothing drops, the coefficients are still in \reg{Y}, \reg{Z} and
+    \reg{T} afterwards.  Seven stack registers sit above the count, so this path reaches degree six;
+    the same function pointed at a numbered register instead of \reg{Y} fills from \reg{R00}--\reg{R99}
+    and reaches any degree \cmd{SLVP} can solve.  Run \mkey{SLVP} on the result exactly as above.
+
+    \shot{06-stack}{The vector built from the stack.  The count that was in \reg{X} has gone to
+    \reg{L}, and because \cmd{R\textsubscript{Xnn}$\rightarrow$V} recalls rather than moves, the three
+    coefficients still sit in \reg{Y}, \reg{Z} and \reg{T} above the result.}
 
     \subsection{Reading the result}
 
@@ -128,7 +162,7 @@
 
     The polynomial $(x-1)(x-2)(x-3)(x-4)(x-5) = x^5-15x^4+85x^3-225x^2+274x-120$:
 
-    \seq{[\,1,\ -15,\ 85,\ -225,\ 274,\ -120\,]\quad\fkey{ADV}\quad\gmkey{SLVP}}{X:\ \ [\,5.\ 4.\ 3.\ 2.\ 1.\,]}
+    \seq{[\,1,\ -15,\ 85,\ -225,\ 274,\ -120\,]\quad\fkey{ADV}\quad\gmkey{POLY}\quad\mkey{SLVP}}{X:\ \ [\,5\ 4\ 3\ 2\ 1\,]}
 
     All five roots to 34 digits.  The test suite asserts this case, and it is deliberately the same
     polynomial the \cmd{EIGVAL} tests have solved as a hand-built companion matrix since the eigensolver
@@ -138,7 +172,7 @@
 
     $x^2 - 2x + 5$ has no real roots.  \cmd{SLVP} does not need to be told:
 
-    \seq{[\,1,\ -2,\ 5\,]\quad\fkey{ADV}\quad\gmkey{SLVP}}{X:\ \ [\,1.+i2.\ \ 1.-i2.\,]}
+    \seq{[\,1,\ -2,\ 5\,]\quad\fkey{ADV}\quad\gmkey{POLY}\quad\mkey{SLVP}}{X:\ \ [\,1.+i2.\ \ 1.-i2.\,]}
 
     \shot{04-cpx}{The conjugate pair $1\pm2i$.  The result vector is complex, and \cmd{CPXRES} has been
     set on the way out, so later real operations that stray into the complex plane will follow.}
@@ -147,7 +181,7 @@
 
     Ask for the five fifth roots of 32 by solving $x^5 - 32 = 0$:
 
-    \seq{[\,1,\ 0,\ 0,\ 0,\ 0,\ -32\,]\quad\fkey{ADV}\quad\gmkey{SLVP}}{X:\ \ [\,2.\ \ 0.618\ldots+i1.902\ldots\ \ \ldots\,]}
+    \seq{[\,1,\ 0,\ 0,\ 0,\ 0,\ -32\,]\quad\fkey{ADV}\quad\gmkey{POLY}\quad\mkey{SLVP}}{X:\ \ [\,2.\ \ 0.618\ldots+i1.902\ldots\ \ \ldots\,]}
 
     All five sit on the circle of radius 2, in angle order starting from the real root.  The suite asserts
     every one to 34 digits against the closed forms $2\cos(2\pi k/5) + 2i\sin(2\pi k/5)$, whose real parts
@@ -158,20 +192,20 @@
 
     Coefficients may be complex.  $x^2 - 3ix - 2$ factors as $(x-i)(x-2i)$:
 
-    \seq{[\,1,\ -3i,\ -2\,]\quad\fkey{ADV}\quad\gmkey{SLVP}}{X:\ \ [\,0.+i2.\ \ 0.+i1.\,]}
+    \seq{[\,1,\ -3i,\ -2\,]\quad\fkey{ADV}\quad\gmkey{POLY}\quad\mkey{SLVP}}{X:\ \ [\,0.+i2.\ \ 0.+i1.\,]}
 
     Complex elements are typed in the editor the same way they are typed into the stack, with
     \key{$i$} between the parts.  The suite also asserts $x^4+ix^3-2$, a quartic with complex
     coefficients whose four roots were confirmed outside the calculator by 60-digit residual evaluation.
-    One of them is exactly $i$, and it comes back carrying a real part of $-4\times10^{-40}$: for
-    complex coefficients \cmd{SLVP} delivers the solver's raw values, and Section \ref{accuracy} says
+    One of them is exactly $i$, and it comes back with a real part of $-4\times10^{-40}$: for
+    complex coefficients \cmd{SLVP} delivers the solver's raw values, and Section \ref{accuracy} explains
     why it must.
 
     \subsection{Deflation}
 
     $x^4-3x^3+2x^2$ is $x^2(x-1)(x-2)$:
 
-    \seq{[\,1,\ -3,\ 2,\ 0,\ 0\,]\quad\fkey{ADV}\quad\gmkey{SLVP}}{X:\ \ [\,2.\ 1.\ 0.\ 0.\,]}
+    \seq{[\,1,\ -3,\ 2,\ 0,\ 0\,]\quad\fkey{ADV}\quad\gmkey{POLY}\quad\mkey{SLVP}}{X:\ \ [\,2\ 1\ 0\ 0\,]}
 
     The two zero roots are exact and cost nothing: the solver runs on the deflated quadratic only.
 
@@ -184,15 +218,15 @@
     \[ 60v^4 + 50v^3 + 40v^2 + 30v - 100 = 0 , \]
     which is a coefficient vector, latest cash flow first:
 
-    \seq{[\,60,\ 50,\ 40,\ 30,\ -100\,]\quad\fkey{ADV}\quad\gmkey{SLVP}}{X:\ \ [\,\ldots\ \ 0.8007\ldots\ \ \ldots\,]}
+    \seq{[\,60,\ 50,\ 40,\ 30,\ -100\,]\quad\fkey{ADV}\quad\gmkey{POLY}\quad\mkey{SLVP}}{X:\ \ [\,\ldots\ \ 0.8007\ldots\ \ \ldots\,]}
 
     The one positive real root is $v = 0.80071529\ldots$; the other three roots are the complex artefacts
-    every cash-flow polynomial carries, and they are ignored.  Then $r = 1/v - 1 = 0.248883\ldots$, an
+    every cash-flow polynomial produces, and they are ignored.  Then $r = 1/v - 1 = 0.248883\ldots$, an
     internal rate of return of 24.888\,\%.  Checked by hand: at $r = 24.888\,\%$ the four discounted
     inflows sum to $100.000$.
 
     \begin{tip}
-    Sign-change counting says how many positive real roots to expect: one sign change in the cash flow,
+    Sign-change counting predicts how many positive real roots to expect: one sign change in the cash flow,
     one positive root, and the IRR is unambiguous.  A flow with more sign changes can have several
     positive roots, and \cmd{SLVP} shows all of them, which is precisely what the single-answer IRR
     button on a financial calculator cannot do.
@@ -273,16 +307,16 @@
     \subsection{Accuracy}
     \label{accuracy}
 
-    For well-separated roots the answer is simply correct to the display: the engine carries 75 digits and
+    For well-separated roots the answer is correct to the display: the engine works at 75 digits and
     the register keeps 34.  The Wilkinson polynomial of degree 10, whose roots $1,\ldots,10$ are the
     classical stress test for coefficient sensitivity, comes back as the exact integers to all 34 digits;
     the suite asserts it.
 
     Repeated roots are different, and no algorithm escapes it: a root of multiplicity $m$ is determined by
     the coefficients only to about $75/m$ digits.  $(x-1)^4$ returns a tight cluster of four values within
-    $3\times10^{-18}$ of 1, two of them carrying imaginary parts of about $7\times10^{-19}$, and the result
+    $3\times10^{-18}$ of 1, two of them with imaginary parts of about $7\times10^{-19}$, and the result
     is typed complex because that is what the numbers are.  The suite bakes these exact cluster values in,
-    with a comment saying why, so any change to this behaviour will show.  Read a tight cluster with tiny
+    with a comment on why, so any change to this behaviour will show.  Read a tight cluster with tiny
     imaginary parts as a repeated real root; the cluster diameter tells you the multiplicity's worth of
     digits you still have.
 
@@ -291,7 +325,7 @@
     convergence residue, not data: a near-real conjugate pair $a\pm bi$ enters the real coefficients
     through $b^2$, which caps how small a genuine $b$ can be at roughly 17 orders below $a$.  Stripping
     the residue is what lets $x^2+1$ return $\pm i$ with the real parts exactly zero.  Complex
-    coefficients carry independent exponents for the two parts, so a genuinely tiny component
+    coefficients have independent exponents for the two parts, so a genuinely tiny component
     \emph{is} encodable there, no threshold is safe, and \cmd{SLVP} delivers the solver's raw values:
     the exact root $i$ of $x^4+ix^3-2$ arrives with a harmless $-4\times10^{-40}$ real part, which is
     the honest answer.
@@ -302,7 +336,7 @@
     The QR workspace grows as the square of the degree, in 75-digit reals, taken from calculator memory
     and returned when done.  On the 256-KiB pool of the DM42n and R47 the practical ceiling is around
     degree 14; beyond it \cmd{SLVP} refuses with \lsc{ram full} before touching the stack, and the suite
-    asserts a degree-20 refusal to pin the behaviour.  The two-term closed form of Section
+    asserts a degree-20 refusal.  The two-term closed form of Section
     \ref{circulant} needs no matrix, so $x^{100}=1$ is fine.  The Wilkinson polynomial of degree 10
     solves in about nine hundred QR iterations; a repeated-root cluster drives the iteration to its cap
     and takes visibly longer, which is the hourglass you may see on a hard polynomial.
@@ -331,7 +365,7 @@
     Open a new program with \key{XEQ}\,\key{.}\,\key{.} and switch to program-entry mode with
     \fkey{PRGM}.  Start the label with \gkey{LBL}, then \fkey{$\alpha$}, type
     \key{P}\,\key{S}\,\key{L}\,\key{V}, and \key{ENTER}.  \cmd{SLVP} itself goes in from the catalog or
-    from \fkey{ADV} exactly as it is run interactively.  Leave program-entry mode with \fkey{PRGM}.  With
+    from the \menu{POLY} menu exactly as it is run interactively.  Leave program-entry mode with \fkey{PRGM}.  With
     the coefficient vector in \reg{X}, \key{XEQ} \cmd{PSLV} returns the roots, and a wrong input mid-program
     halts with the same errors as Table \ref{tab:errors}.
 
@@ -339,7 +373,7 @@
 \section{Availability and Cost}
 \label{cost}
 
-    \cmd{SLVP} is gated by \cmd{OPTION\_SLVP}, which requires \cmd{OPTION\_EIGEN} beneath it and is
+    \cmd{SLVP} is gated by \cmd{OPTION\_SLVP\_POLY}, which requires \cmd{OPTION\_EIGEN} beneath it and is
     enabled for the DM42n, the R47 and the simulator.  All four DM42 packages exclude it; the measured
     cost of the option on the DM42n build, with the arm-gnu 13.2.Rel1 toolchain, is 2\,024 bytes of flash
     and no static RAM at all: every working byte is borrowed from calculator memory for the duration of
@@ -365,7 +399,7 @@
 \end{thebibliography}
 \endgroup
 
-\colophon{0.109.04.00.RC1}
+\colophon{0.109.04.00}
 
 \authorblock{David Emerson}{https://davidemerson.com}{d@nnix.com}
 
