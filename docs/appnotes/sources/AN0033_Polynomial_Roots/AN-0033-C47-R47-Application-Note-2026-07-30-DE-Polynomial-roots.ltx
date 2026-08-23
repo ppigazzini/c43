@@ -56,8 +56,11 @@
     \revision{0.3}{2026-08-02}{The solver family moved into the new \menu{POLY} menu (!1683); every
         keying line and capture follows.}
     \revision{0.4}{2026-08-23}{\menu{POLY} sits at g\,F4 of \menu{ADV} now that \cmd{SLVP} left that
-        menu; the \menu{POLY} g row gained R$_X$nn$\rightarrow$V and V$\rightarrow$Rnn; integer elements
-        of a real vector display without the trailing radix mark.  Captures and result lines follow.}
+        menu; the \menu{POLY} g row gained \cmd{R\textsubscript{Xnn}$\rightarrow$V} and
+        \cmd{V$\rightarrow$R\textsubscript{nn}}; integer elements of a real vector display without the
+        trailing radix mark.  Captures and result lines follow.}
+    \revision{0.5}{2026-08-23}{Entering from the stack: Section \ref{stackentry} covers the
+        \cmd{R\textsubscript{Xnn}$\rightarrow$V} path.}
 \end{revisions}
 
 % ===================================================================================================
@@ -116,6 +119,28 @@
     root vector back in \reg{X}.  Section \ref{progentry} gives the three-step program this note used to
     prove it.
     \end{note}
+
+    \subsection{Entering from the stack}
+    \label{stackentry}
+
+    The editor is not the only way in.  \cmd{R\textsubscript{Xnn}$\rightarrow$V} on the g row of
+    \menu{POLY} builds the vector from values already on the stack: type the coefficients in writing
+    order, then the count, and answer its register prompt with the \mkey{Y} soft key.  For the same
+    $x^2-3x+2$:
+
+    \seq{\key{1}\quad\key{ENTER}\quad\key{3}\ \key{+/-}\quad\key{ENTER}\quad\key{2}\quad\key{ENTER}\quad
+         \key{3}\quad\gmkey{R\textsubscript{Xnn}$\rightarrow$V}\quad\mkey{Y}}{X:\ \ [\,1\ -3\ 2\,]}
+
+    The count in \reg{X} sizes the vector and moves to \reg{L}; the registers above it are read in the
+    order the stack is displayed, so the vector holds the coefficients exactly as they were typed.  And
+    it is a recall, not a move: nothing drops, the coefficients are still in \reg{Y}, \reg{Z} and
+    \reg{T} afterwards.  Seven stack registers sit above the count, so this path reaches degree six;
+    the same function pointed at a numbered register instead of \reg{Y} fills from \reg{R00}--\reg{R99}
+    and reaches any degree \cmd{SLVP} can solve.  Run \mkey{SLVP} on the result exactly as above.
+
+    \shot{06-stack}{The vector built from the stack.  The count that was in \reg{X} has gone to
+    \reg{L}, and because \cmd{R\textsubscript{Xnn}$\rightarrow$V} recalls rather than moves, the three
+    coefficients still sit in \reg{Y}, \reg{Z} and \reg{T} above the result.}
 
     \subsection{Reading the result}
 
