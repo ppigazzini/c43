@@ -46,7 +46,7 @@ TO_QSPI const int16_t menu_CLK[]         = { ITM_DATE,                      ITM_
 
 TO_QSPI const int16_t menu_CLR[]         = { ITM_CLSIGMA,                   ITM_CLMENU,                 ITM_CLCVAR,               ITM_CLALPHA,            ITM_CLX,                     ITM_CLSTK,
                                              ITM_CLFALL,                    ITM_CLMALL,                 ITM_CLVALL,               ITM_CLD,                ITM_CLLCD,                   ITM_CLREGS,
-                                             ITM_RESET,                     ITM_CLRMOD,                 ITM_CLTVM,                ITM_CLGRF,              ITM_NULL,                   -MNU_DELETE                   };
+                                             ITM_RESET,                     ITM_CLRMOD,                 ITM_CLTVM,                ITM_CLGRF,              ITM_CLSTRUC,                -MNU_DELETE                   };
 
 /*      Menu name                           <----------------------------------------------------------------------------- 6 functions ---------------------------------------------------------------------------->  */
 /*                                          <---------------------------------------------------------------------- 6 f shifted functions ------------------------------------------------------------------------->  */
@@ -140,7 +140,7 @@ TO_QSPI const int16_t menu_LOOP[]        = { ITM_DSE,                       ITM_
 
 TO_QSPI const int16_t menu_STRUCTPGM[]   = { ITM_IF,                        ITM_ELSE,                   ITM_ENDIF,                ITM_DO,                ITM_WHILE,                   ITM_ENDDO,
                                              ITM_FOR,                       ITM_FORYX,                  ITM_NEXT,                 ITM_NULL,              ITM_REPEAT,                  ITM_UNTIL,
-                                             -MNU_LOOP,                     -MNU_TEST,                  ITM_NULL,                 ITM_NULL,              ITM_AUTOVALID,               ITM_VALID                     };
+                                             ITM_CLSTRUC,                   -MNU_LOOP,                  -MNU_TEST,                ITM_NULL,              ITM_AUTOVALID,               ITM_VALID                     };
 
 /*      Menu name                           <----------------------------------------------------------------------------- 6 functions ---------------------------------------------------------------------------->  */
 /*                                          <---------------------------------------------------------------------- 6 f shifted functions ------------------------------------------------------------------------->  */

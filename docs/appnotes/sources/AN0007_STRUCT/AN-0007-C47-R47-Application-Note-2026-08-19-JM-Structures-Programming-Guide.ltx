@@ -69,6 +69,9 @@
     \revision{0.29}{2026-08-19}{Examples rewritten from problems in the HP manuals, using the variable names those manuals use, and a
                                references section names the two books. A test is printed on the column of its \cmd{IF}, and not of its
                                \cmd{WHILE} or \cmd{UNTIL}.}
+    \revision{0.30}{2026-08-24}{A stack register may now hold the counter; if the body uses the stack, have it back in \reg{X} at the \cmd{NEXT}, and
+                               \reg{L} is not recommended. Deleting a variable a running \cmd{FOR} counts on no longer hangs, and the counter, end value
+                               and step types are tabled. \cmd{CLSTRUC} added, first on the \menu{STRUCT} shifted row and fifth on the \menu{CLR} row.}
 \end{revisions}
 
 \vspace{2em}
@@ -124,6 +127,7 @@
         \midrule
         \cmd{AVALID}  & tick box; if checked, auto executes \cmd{VALID} when leaving PEM \\
         \cmd{VALID}   & enumerates and validates the structures \\
+        \cmd{CLSTRUC} & exits every open structure, stops the run, goes to step 1 and sets that program's numbers back to 0 \\
     \end{ntable}
 
 % ===================================================================================================
@@ -232,7 +236,7 @@
     start, neither of them is the right tool and Section \ref{forloop} has it.
 
 % ===================================================================================================
-\section{Counting: FOR, \cmd{FOR𝑦ˣ}, NEXT}
+\section{Counting: FOR, \textbf{\cmd{FOR𝑦ˣ}}, NEXT}
 \label{forloop}
 
     Use this structure when you know how many iterations you want. You tell it where to start, where to end and how big a step to take, and it counts
@@ -414,7 +418,7 @@
 \label{wrong}
 
     \screen{Structure invalid} means the structures do not pair up: a closing command with nothing open, a closing command of the wrong kind, an
-    opening command never closed, a \cmd{DO} with no \cmd{WHILE}, or a \cmd{LocR} after a \cmd{FOR}. The cursor is on the step at fault, and the
+    opening command never closed, a \cmd{DO} with no \cmd{WHILE}, or a \cmd{LocR} below the first \cmd{FOR} of a routine. The cursor is on the step at fault, and the
     listing in front of you gives the rest.
 
     \screen{IF/WHILE/UNTIL condition missing} means a step has come between a test and its \cmd{IF}, \cmd{WHILE} or \cmd{UNTIL}. Take the step out.
@@ -454,16 +458,21 @@
 \section{Traps worth knowing}
 \label{traps}
 
-    \textbf{Do not edit a program that is paused inside a \cmd{FOR}.} Stop the run first. Inserting a step above the \cmd{FOR} and resuming leaves the
-    \cmd{NEXT} with nothing to close.
+    \textbf{Do not edit a program that is paused inside a \cmd{FOR}.} Stop the run first, or use \cmd{CLSTRUC}. Inserting a step above the
+    \cmd{FOR} and resuming leaves the \cmd{NEXT} with nothing to close.
 
-    \textbf{\cmd{EXIT} stops a run but does not close its \cmd{FOR} structures.} A \cmd{FOR} left open occupies one of the eighteen slots until another
-    \cmd{FOR} runs at that level.
+    \textbf{\cmd{EXIT} stops a run but does not close its \cmd{FOR} structures.} A \cmd{FOR} left open occupies one of the eighteen slots until
+    another \cmd{FOR} runs at that level, or until \cmd{CLSTRUC} clears it.
+
+    \textbf{\cmd{CLSTRUC} is the way out of a run that has left something open.} It exits every open structure and returns from every subroutine
+    that has not returned. It stops a paused or running program and clears the ! icon.
+    It then goes to step 1 of the program the pointer was in. That program's partner numbers go back to 0 and its \cmd{FOR} and \cmd{NEXT} steps back
+    to \cmd{FORₓ} and \cmd{NEXTₓ}, so \cmd{VALID} must run again before it will run or be stored. No other program in memory is touched.
 
     \textbf{Keep a structure inside one routine.} A \cmd{RTN} followed by a \cmd{LBL} begins the next routine, and a structure opened above that point
     cannot be closed below it. The calculator refuses such a program and puts the cursor on the closing command.
 
-    \textbf{Declare local registers before the first \cmd{FOR} of a routine.} A \cmd{FOR} takes two local registers of its own, and a \cmd{LocR} after
+    \textbf{Declare local registers before the first \cmd{FOR} of a routine.} A \cmd{FOR} declares two local registers of its own, and a \cmd{LocR} below
     it interferes with the local registers.
 
     \textbf{Do not jump out of a \cmd{FOR} into a routine that declares local registers.} The check cannot see that one, and the count then runs

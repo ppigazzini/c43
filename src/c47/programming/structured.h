@@ -173,6 +173,7 @@
   void     fnForYx                   (uint16_t regist);
   void     fnNext                    (uint16_t regist);
   void     fnValid                   (uint16_t unusedButMandatoryParameter);
+  void     fnClearStructures         (uint16_t unusedButMandatoryParameter);
   uint16_t structFusedOp             (uint8_t *step);
   bool_t   structNoLegacySkip        (uint8_t *step);
   bool_t   structOpHasNumber         (uint16_t op);
