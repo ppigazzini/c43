@@ -84,11 +84,13 @@
         a \cmd{FOR} reaches a row whose two local registers have gone & the row is recycled \\
         loading a state file & the whole table is cleared \\
         restoring \cmd{backup.cfg} & the table is cleared, then the saved rows are read back \\
+        \cmd{CLSTRUC} & the whole table is cleared, and every subroutine level returns with it \\
     \end{ntable}
 
     Nothing clears rows at the start of a run. The call that did was removed when it broke \cmd{SST} and
     \cmd{R/S}. A stopped run's rows are therefore dropped only when another program runs a \cmd{FOR} at that
-    level, and eighteen rows abandoned in one program refuse the nineteenth until that program's routine returns.
+    level, or when \cmd{CLSTRUC} is keyed, and eighteen rows abandoned in one program refuse the nineteenth until
+    that program's routine returns.
 
     Another program is not clear of them. The sweep drops a row of another program only at the same subroutine
     level, so a \cmd{FOR} that runs deeper meets the rows that are left: one gives \screen{Invalid counter register}
@@ -348,6 +350,33 @@
     \end{itemize}
 
     Each has the comment \lit{// Redundant message, cannot happen with validated program} at its call site.
+
+% ===================================================================================================
+\section{What CLSTRUC clears}
+\label{clstruc}
+
+    \cmd{CLSTRUC} is item 2937, the slot reserved for the feature, and it is not programmable, for the same
+    reason \cmd{VALID} is not: a step that stops its own run has nothing sensible to do. It sits on the
+    \menu{STRUCT} menu at the first key of the g row, and on \menu{CLR} at the fifth key of its g row.
+
+    It does four things, in this order. The FOR table is cleared outright, every row. Every subroutine level
+    then returns, the same unwind \lit{fnClP} makes before it deletes a program, with one more return after the
+    last so the level the run started in gives up its local registers too. The run is stopped, which is also
+    what takes the \screen{!} off the status bar, that icon being drawn for \lit{PGM\_WAITING} alone. The step
+    pointer then goes to the top of the program it was in, and that program's partner numbers go back to 0 and
+    its \cmd{FOR} and \cmd{NEXT} steps back to the marked forms.
+
+    \begin{ntable}{@{}l l l@{}}{A run paused two levels deep inside two FOR structures. Measured.}{tab:clstruc}
+        \hd{} & \hd{before} & \hd{after} \\ \midrule
+        \cmd{LocR\#}          & 5     & 0 \\
+        the \screen{!} icon   & shown & gone \\
+        the listing           & at the halted step & at step 0000, \cmd{FORₓ} \\
+        running the program   & resumes            & \screen{Structure not numbered (do VALID)} \\
+    \end{ntable}
+
+    The five is the callee's three from its own \cmd{LocR} and the FOR structure's two. \lit{structClearProgramNumbers}
+    and \lit{forClearChecked} scan from \lit{beginOfCurrentProgram} to \lit{endOfCurrentProgram}, so the numbers
+    go in the open program alone. A caller keeps its own and stops at its call instead.
 
 % ===================================================================================================
 \section{A counter in a stack register}

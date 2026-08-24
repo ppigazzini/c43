@@ -167,4 +167,21 @@
                                simulator, section \ref{examplereadings}. Correction: a test is printed on the same column as its IF,
                                and not as its WHILE or UNTIL. Guide edited from the marked-up hard copy of 2026-08-19: POLY added for the
                                descending count, and command names set at body size.}
+    \revision{0.30}{2026-08-24}{JM. A stack register may now hold the counter. forCounterIsRefused is deleted and its two call sites test
+                               isRegInRange alone, so X Y Z T A B C D L and I J K are all accepted. Three collisions that the bar had been
+                               hiding are fixed, since the addition dispatch runs on X and Y alone and was overwriting a counter kept there:
+                               fnFor copies the start to TEMP\_REGISTER\_1 before its last drop and writes the counter after it, and
+                               forStepAndTest and forStepCannotMove test through TEMP\_REGISTER\_1 and write the counter after the snapshot
+                               is restored. store.c's \_storeOp is the precedent for borrowing X and Y that way. A body that uses the stack
+                               must have the counter back in X at the NEXT, and L is not recommended, since the NEXT writes it. Deleting a
+                               variable a running FOR structure counts on no longer hangs: forAdjustCountersAfterVariableDelete clears the
+                               row when the deleted register is the counter, where it had only shifted the higher registers down. Counter
+                               types documented in the specification: start, end value and step may each be short integer, long integer,
+                               real or complex, the counter widening to the wider of the start and the step; any other type is refused at
+                               the FOR and at every NEXT with Invalid input data type for this operation.
+                               CLSTRUC added, item 2937, fnClearStructures. It clears the FOR table, returns every open subroutine
+                               level, stops a running or paused program, drops the ! icon, moves the step pointer to the top of the open
+                               program and puts that program's partner numbers back to 0, so the next VALID allocates them afresh. Only the
+                               open program is touched, structClearProgramNumbers and forClearChecked scanning from beginOfCurrentProgram to
+                               endOfCurrentProgram. It sits on STRUCT g F1, \cmd{LOOP} and TEST moving to g F2 and g F3, and on CLR g F5.}
 \end{revisions}

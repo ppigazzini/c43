@@ -1012,6 +1012,7 @@ bool_t isFunctionOldParam16(uint16_t func) {
   void fnNext                      (uint16_t unusedButMandatoryParameter) {}
   void fnForNotChecked             (uint16_t unusedButMandatoryParameter) {}
   void fnValid                     (uint16_t unusedButMandatoryParameter) {}
+  void fnClearStructures           (uint16_t unusedButMandatoryParameter) {}
   void fnIsConverged               (uint16_t unusedButMandatoryParameter) {}
   void fnGetLocR                   (uint16_t unusedButMandatoryParameter) {}
   void fnSwapRealImaginary         (uint16_t unusedButMandatoryParameter) {}
@@ -4850,7 +4851,7 @@ TO_QSPI const item_t indexOfItems[] = {
 /* 2934 */  { fnForNotChecked,                 TM_STORCL,                   "FOR" STD_YX STD_SUB_X,                        "FOR" STD_YX STD_SUB_X,                        (0 << TAM_MAX_BITS) |    99, CAT_NONE | SLS_ENABLED   | US_ENABLED   | EIM_DISABLED | PTP_REGISTER     | HG_ENABLED         },
 /* 2935 */  { fnRepeat,                        NOPARAM,                     "REPEAT",                                      "REPEAT",                                      (0 << TAM_MAX_BITS) |     0, CAT_FNCT | SLS_UNCHANGED | US_UNCHANGED | EIM_DISABLED | PTP_SKIP_BACK    | HG_ENABLED         },
 /* 2936 */  { fnUntil,                         NOPARAM,                     "UNTIL",                                       "UNTIL",                                       (0 << TAM_MAX_BITS) |     0, CAT_FNCT | SLS_UNCHANGED | US_UNCHANGED | EIM_DISABLED | PTP_SKIP_BACK    | HG_ENABLED         },
-/* 2937 */  { itemToBeCoded,                   NOPARAM,                     "2937",                                        "2937",                                        (0 << TAM_MAX_BITS) |     0, CAT_FREE | SLS_UNCHANGED | US_UNCHANGED | EIM_DISABLED | PTP_DISABLED     | HG_ENABLED         }, // reserved: STRUCT, spare
+/* 2937 */  { fnClearStructures,               NOPARAM,                     "CLSTRUC",                                     "CLSTRUC",                                     (0 << TAM_MAX_BITS) |     0, CAT_FNCT | SLS_UNCHANGED | US_UNCHANGED | EIM_DISABLED | PTP_DISABLED     | HG_ENABLED         },
 /* 2938 */  { itemToBeCoded,                   NOPARAM,                     "2938",                                        "2938",                                        (0 << TAM_MAX_BITS) |     0, CAT_FREE | SLS_UNCHANGED | US_UNCHANGED | EIM_DISABLED | PTP_DISABLED     | HG_ENABLED         }, // reserved: STRUCT, spare
 /* 2939 */  { itemToBeCoded,                   NOPARAM,                     "2939",                                        "2939",                                        (0 << TAM_MAX_BITS) |     0, CAT_FREE | SLS_UNCHANGED | US_UNCHANGED | EIM_DISABLED | PTP_DISABLED     | HG_ENABLED         }, // reserved: STRUCT, spare
 /* 2940 */  { itemToBeCoded,                   NOPARAM,                     "2940",                                        "2940",                                        (0 << TAM_MAX_BITS) |     0, CAT_FREE | SLS_UNCHANGED | US_UNCHANGED | EIM_DISABLED | PTP_DISABLED     | HG_ENABLED         }, // reserved: STRUCT, spare

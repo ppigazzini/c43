@@ -3048,7 +3048,7 @@
 #define ITM_FORYXx                  2934 // STRUCT programming, the form of FORyx that VALID has not passed
 #define ITM_REPEAT                  2935 // STRUCT programming, the loop that tests at the end
 #define ITM_UNTIL                   2936 // STRUCT programming, its test and closer
-#define ITM_2937                    2937 // General items / any items spare (reserved: STRUCT, spare)
+#define ITM_CLSTRUC                 2937 // STRUCT programming
 #define ITM_2938                    2938 // General items / any items spare (reserved: STRUCT, spare)
 #define ITM_2939                    2939 // General items / any items spare (reserved: STRUCT, spare)
 #define ITM_2940                    2940 // General items / any items spare (reserved: STRUCT, spare)

@@ -164,6 +164,10 @@ void fnValid(uint16_t unusedButMandatoryParameter) {
   structNotHere();
 }
 
+void fnClearStructures(uint16_t unusedButMandatoryParameter) {
+  structNotHere();
+}
+
 // Without the option there is no VALID to write the numbers, so a program is never refused for carrying 0 and an edit has nothing to clear. The program editor calls all
 // of these whatever the build.
 bool_t structProgramHasUnnumbered(void) {
@@ -1308,6 +1312,25 @@ void fnValid(uint16_t unusedButMandatoryParameter) {
     defineFirstDisplayedStep();
     pemCursorIsZerothStep = editedZeroth;
   }
+  temporaryInformation = TI_NO_INFO;
+}
+
+// CLSTRUC leaves every structure that is open and every subroutine that has not returned, stops the run, and puts the step pointer at the top of the program. Nothing of
+// the run is left: no loop holds a row or a pair of local registers, no level holds its locals, and the ! icon goes with the paused state. The partner numbers of that
+// program go back to 0 and its FOR and NEXT steps back to the marked form, so VALID allocates the numbers again before the program can be stored or run.
+void fnClearStructures(uint16_t unusedButMandatoryParameter) {
+  const uint16_t theProgram = currentProgramNumber;
+
+  forClearLoops();
+  while(currentSubroutineLevel > 0) { // the same unwind fnClP makes before it deletes a program, and for the same reason
+    fnReturn(0);
+  }
+  fnReturn(0); // once more, which is what frees the local registers of the level the run started in
+  programRunStop = PGM_STOPPED; // a paused or running program is stopped, and the ! icon goes with PGM_WAITING
+  goToPgmStep(theProgram, 1);
+  defineCurrentProgramFromCurrentStep(); // the two calls below read the open program, which the step above has just settled
+  structClearProgramNumbers();
+  forClearChecked();
   temporaryInformation = TI_NO_INFO;
 }
 
