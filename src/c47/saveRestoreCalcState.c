@@ -362,19 +362,6 @@ static uint32_t toUint32(const char *str) {
   return strtoul(str, NULL, 10);
 }
 
-// Floating point conversion function: accepts '.' or ',' in the file regardless of the locale, so config files written under one region setting load correctly under another
-float stringToFloat(const char *str) {
-  char buf[48];
-  const char radix = *localeconv()->decimal_point;
-  uint32_t i = 0;
-  while(str[i] != 0 && i < sizeof(buf) - 1) {
-    buf[i] = (str[i] == '.' || str[i] == ',') ? radix : str[i];
-    i++;
-  }
-  buf[i] = 0;
-  return strtof(buf, NULL);
-}
-
 // Lettered-register names for registers FIRST_LETTERED_REGISTER..LAST_SPARE_REGISTER (100..125), in register-number order:
 //   100=X 101=Y 102=Z 103=T 104=A 105=B 106=C 107=D 108=L 109=I 110=J 111=K 112=M 113=N 114=P 115=Q 116=R 117=S 118=E 119=F 120=G 121=H 122=O 123=U 124=V 125=W
 static const char registerLetters[] = "XYZTABCDLIJKMNPQRSEFGHOUVW";
