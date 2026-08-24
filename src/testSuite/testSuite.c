@@ -980,7 +980,7 @@ void covEqCalc(uint16_t formulaIndex) {
 void covVecToEqnRoundTrip(uint16_t unusedButMandatoryParameter) {
   // Full loop for V->EQ: the coefficient vector in X becomes polynomial text (fnVecToEqn), the text is posted into the formula store by the true programmed
   // X.SWAP branch (an editor buffer only exists interactively, so programRunStop is forced to PGM_RUNNING around the call), and fnEqCalc evaluates the stored
-  // formula at the eval point from Y, bound to the named variable X. Proves the rendered text re-parses through the equation engine, E notation included.
+  // formula at the eval point from Y, bound to the named variable x. Proves the rendered text re-parses through the equation engine, E notation included.
   const uint8_t savedRunStop = programRunStop;
   if(numberOfFormulae == 0) {
     fnEqNew(NOPARAM);
@@ -993,7 +993,7 @@ void covVecToEqnRoundTrip(uint16_t unusedButMandatoryParameter) {
   fnXSWAP(0);                                                    // the programmed swap: the text goes into the store, the previous formula text lands in X
   programRunStop = savedRunStop;
   fnDrop(NOPARAM);                                               // drop the swapped-out text: the eval point from Y is in X now
-  reallyRunFunction(ITM_STO, findOrAllocateNamedVariable("X"));
+  reallyRunFunction(ITM_STO, findOrAllocateNamedVariable("x"));
   fnEqCalc(NOPARAM);
 }
 
@@ -5585,7 +5585,7 @@ var2:
                   }
 
                   if(!real34AreEqual(VARIABLE_REAL34_DATA(REGISTER_COMPLEX34_MATRIX_ELEMENTS(regist) + element), &expectedReal34)) {
-                    char str[404];
+                    char str[4006]; // large enough for "%s %cix %s" with real[2000] and imag[2000]
                     sprintf(str, "%s %cix %s", real, imag[0] == '-' ? '-' : '+', imag + (imag[0] == '-' ? 1 : 0));
                     expectedAndShouldBeValueForElement(regist, letter, element / cols + 1, element % cols + 1, str, registerExpectedAndValue);
                     if(relativeErrorReal34(&expectedReal34, VARIABLE_REAL34_DATA(REGISTER_COMPLEX34_MATRIX_ELEMENTS(regist) + element), "real", regist, letter) == RE_INACCURATE) {
@@ -5593,7 +5593,7 @@ var2:
                     }
                   }
                   else if(!real34AreEqual(VARIABLE_IMAG34_DATA(REGISTER_COMPLEX34_MATRIX_ELEMENTS(regist) + element), &expectedImag34)) {
-                    char str[404];
+                    char str[4006]; // large enough for "%s %cix %s" with real[2000] and imag[2000]
                     sprintf(str, "%s %cix %s", real, imag[0] == '-' ? '-' : '+', imag + (imag[0] == '-' ? 1 : 0));
                     expectedAndShouldBeValueForElement(regist, letter, element / cols + 1, element % cols + 1, str, registerExpectedAndValue);
                     if(relativeErrorReal34(&expectedImag34, VARIABLE_IMAG34_DATA(REGISTER_COMPLEX34_MATRIX_ELEMENTS(regist) + element), "imaginary", regist, letter) == RE_INACCURATE) {
