@@ -21,19 +21,21 @@ reproducible on any machine. `snap <name>` writes `<name>.bmp`.
 | shot | command |
 | --- | --- |
 | 01-entry | `./c47 --reset --exec 'press "@k 28"; press "@k 12"; press "@k 30"; press @f; press "@k 20"; press F1; press F3; press "@k 28"; press F6; press "@k 30"; press "@k 14"; press F6; press "@k 29"; snap c1entry'` |
-| 02-adv | as 01, then `press "@k 32"; press @f; press "@k 19"; snap c2adv` |
-| 03-roots | as 02, then `press @g; press F3; snap c3roots` |
-| 04-cpx | as 01 with elements 1, -2, 5 (`"@k 28"` F6 `"@k 29"` `"@k 14"` F6 `"@k 24"`), then EXIT, ADV, `@g` F3, `snap c4cpx` |
-| 05-error | `./c47 --reset --exec 'press "@k 28"; press "@k 12"; press "@k 28"; press @f; press "@k 20"; press F1; press F3; press "@k 24"; press "@k 32"; press @f; press "@k 19"; press @g; press F3; snap c5error'` |
+| 02-poly | as 01, then `press "@k 32"; press @f; press "@k 19"; press @g; press F4; snap c2poly` |
+| 03-roots | as 02, then `press F3; snap c3roots` |
+| 04-cpx | as 01 with elements 1, -2, 5 (`"@k 28"` F6 `"@k 29"` `"@k 14"` F6 `"@k 24"`), then EXIT, ADV, `@g` F4, F3, `snap c4cpx` |
+| 05-error | `./c47 --reset --exec 'press "@k 28"; press "@k 12"; press "@k 28"; press @f; press "@k 20"; press F1; press F3; press "@k 24"; press "@k 32"; press @f; press "@k 19"; press @g; press F4; press F3; snap c5error'` |
+| 06-stack | `1 ENTER 3 +/- ENTER 2 ENTER 3`, then POLY, `@g` F5 (Rxnn→V), F4 (the Y soft key of the register prompt) |
 
 The sequences in full, one line per shot, ready to paste:
 
 ```
 ./c47 --reset --exec 'press "@k 28"; press "@k 12"; press "@k 30"; press @f; press "@k 20"; press F1; press F3; press "@k 28"; press F6; press "@k 30"; press "@k 14"; press F6; press "@k 29"; snap c1entry'
-./c47 --reset --exec 'press "@k 28"; press "@k 12"; press "@k 30"; press @f; press "@k 20"; press F1; press F3; press "@k 28"; press F6; press "@k 30"; press "@k 14"; press F6; press "@k 29"; press "@k 32"; press @f; press "@k 19"; snap c2adv'
-./c47 --reset --exec 'press "@k 28"; press "@k 12"; press "@k 30"; press @f; press "@k 20"; press F1; press F3; press "@k 28"; press F6; press "@k 30"; press "@k 14"; press F6; press "@k 29"; press "@k 32"; press @f; press "@k 19"; press @g; press F3; snap c3roots'
-./c47 --reset --exec 'press "@k 28"; press "@k 12"; press "@k 30"; press @f; press "@k 20"; press F1; press F3; press "@k 28"; press F6; press "@k 29"; press "@k 14"; press F6; press "@k 24"; press "@k 32"; press @f; press "@k 19"; press @g; press F3; snap c4cpx'
-./c47 --reset --exec 'press "@k 28"; press "@k 12"; press "@k 28"; press @f; press "@k 20"; press F1; press F3; press "@k 24"; press "@k 32"; press @f; press "@k 19"; press @g; press F3; snap c5error'
+./c47 --reset --exec 'press "@k 28"; press "@k 12"; press "@k 30"; press @f; press "@k 20"; press F1; press F3; press "@k 28"; press F6; press "@k 30"; press "@k 14"; press F6; press "@k 29"; press "@k 32"; press @f; press "@k 19"; press @g; press F4; snap c2poly'
+./c47 --reset --exec 'press "@k 28"; press "@k 12"; press "@k 30"; press @f; press "@k 20"; press F1; press F3; press "@k 28"; press F6; press "@k 30"; press "@k 14"; press F6; press "@k 29"; press "@k 32"; press @f; press "@k 19"; press @g; press F4; press F3; snap c3roots'
+./c47 --reset --exec 'press "@k 28"; press "@k 12"; press "@k 30"; press @f; press "@k 20"; press F1; press F3; press "@k 28"; press F6; press "@k 29"; press "@k 14"; press F6; press "@k 24"; press "@k 32"; press @f; press "@k 19"; press @g; press F4; press F3; snap c4cpx'
+./c47 --reset --exec 'press "@k 28"; press "@k 12"; press "@k 28"; press @f; press "@k 20"; press F1; press F3; press "@k 24"; press "@k 32"; press @f; press "@k 19"; press @g; press F4; press F3; snap c5error'
+./c47 --reset --exec 'press "@k 28"; press "@k 12"; press "@k 30"; press "@k 14"; press "@k 12"; press "@k 29"; press "@k 12"; press "@k 30"; press @f; press "@k 19"; press @g; press F4; press @g; press F5; press F4; snap c6stack'
 ```
 
 ## Scale for print
