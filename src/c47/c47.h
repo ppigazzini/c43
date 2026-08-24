@@ -49,8 +49,6 @@
 
     #endif // PC_BUILD
 
-    #include <locale.h>
-
     #if defined(DMCP_BUILD)
       #define DBG_PRINT
 
