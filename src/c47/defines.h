@@ -1970,7 +1970,8 @@ static inline uint8_t regCtoKS(const int16_t regC) {
 #define CATALOG_ALLVARS                           20
 #define CATALOG_NUMBRS                            21
 #define CATALOG_FCNS_EIM                          22
-#define NUMBER_OF_CATALOGS                        23
+#define CATALOG_USRMENU                           23
+#define NUMBER_OF_CATALOGS                        24
 
 // String comparison type
 #define CMP_BINARY                                 0
