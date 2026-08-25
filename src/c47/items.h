@@ -3372,7 +3372,6 @@
 #define CONFIRMED                   9877 // Confirmation for RESET, CLPALL, CLALL
 #define NOT_CONFIRMED               9878 // Confirmation for RESET, CLPALL, CLALL
 
-#define MNU_SPARE                   9998
 #define ITM_PROD_SIGN               9999 // Multiplication sign × or ·
 
 #define INVALID_MENU                LAST_ITEM
