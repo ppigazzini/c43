@@ -1464,8 +1464,8 @@ void fnShowVersion(uint16_t option) {  //KEYS VERSION LOADED
 
 
 void fnClearAllFin (uint16_t unusedButMandatoryParameter) {
-  fnRstTvm(NOPARAM);                                                          // the TVM variables, i%, pp/a, cp/a and Beg
-  Sett(_TVM);                                                                 // then the rest of the group: amortisation range, plot ranges and the solver's known flags
+  Sett(_TVM);                                                                 // the whole FIN group: the TVM variables and i%, pp/a, cp/a, Beg, the amortisation range and the solver's known flags
+  fnRefreshState();
 }
 
 

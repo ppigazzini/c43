@@ -980,38 +980,53 @@ void fnTvmVar(uint16_t variable) {
 
 
 
-void tvmSyncIp(calcRegister_t written) {                      // automatic I%/a <-> i% coupling: a write to one recomputes the other in 39 digits, i% = I%/a / 12
-  real_t v;
+void tvmSyncIp(calcRegister_t written) {                      // automatic I%/a <-> i% coupling in 39 digits. i% is the engine's own rate per period: iA/pperA, and
+  real_t v, pperA, cperA, r, t;                               // (1 + (iA/100)/pperA/r)^r - 1 when r = cperA/pperA differs from 1, the same expression tvmEquation uses
+  real34ToReal(REGISTER_REAL34_DATA(RESERVED_VARIABLE_PPERONA), &pperA);
+  real34ToReal(REGISTER_REAL34_DATA(RESERVED_VARIABLE_CPERONA), &cperA);
+  if(realIsZero(&pperA)) {                                    // no payment frequency to convert with: leave the partner as it stands
+    return;
+  }
+  realDivide(&cperA, &pperA, &r, &ctxtReal39);
   if(written == RESERVED_VARIABLE_IPONA) {
     real34ToReal(REGISTER_REAL34_DATA(RESERVED_VARIABLE_IPONA), &v);
-    realDivide(&v, const_12, &v, &ctxtReal39);
+    realDivide(&v, &pperA, &v, &ctxtReal39);
+    if(!(realIsZero(&r) || realCompareEqual(const_1, &r))) {
+      realDivide(&v, const_100, &v, &ctxtReal39);
+      realDivide(&v, &r, &v, &ctxtReal39);
+      WP34S_Ln1P(&v, &t, &ctxtReal39);
+      realMultiply(&t, &r, &t, &ctxtReal39);
+      WP34S_ExpM1(&t, &v, &ctxtReal39);
+      realMultiply(&v, const_100, &v, &ctxtReal39);
+    }
     realToReal34(&v, REGISTER_REAL34_DATA(RESERVED_VARIABLE_IP));
   }
   else {
     real34ToReal(REGISTER_REAL34_DATA(RESERVED_VARIABLE_IP), &v);
-    realMultiply(&v, const_12, &v, &ctxtReal39);
+    if(!(realIsZero(&r) || realCompareEqual(const_1, &r))) {   // invert the above: iA = 100 * pperA * r * ((1 + i)^(1/r) - 1)
+      realDivide(&v, const_100, &v, &ctxtReal39);
+      WP34S_Ln1P(&v, &t, &ctxtReal39);
+      realDivide(&t, &r, &t, &ctxtReal39);
+      WP34S_ExpM1(&t, &v, &ctxtReal39);
+      realMultiply(&v, &r, &v, &ctxtReal39);
+      realMultiply(&v, const_100, &v, &ctxtReal39);
+    }
+    realMultiply(&v, &pperA, &v, &ctxtReal39);
     realToReal34(&v, REGISTER_REAL34_DATA(RESERVED_VARIABLE_IPONA));
   }
 }
 
 void fnClrTvm(uint16_t unusedButMandatoryParameter) {         // CLRTVM: clears only the TVM variables n, I%/a, i%, PV, PMT, FV
   const calcRegister_t tvmVars[] = { RESERVED_VARIABLE_NPPER, RESERVED_VARIABLE_IPONA, RESERVED_VARIABLE_IP, RESERVED_VARIABLE_PV, RESERVED_VARIABLE_PMT, RESERVED_VARIABLE_FV };
-  real_t realt;
-  int32ToReal(0, &realt);
-  for(uint_fast8_t i = 0; i < nbrOfElements(tvmVars); i++) {
-    reallocateRegister(tvmVars[i], dtReal34, 0, amNone);
-    realToReal34(&realt, REGISTER_REAL34_DATA(tvmVars[i]));
+  for(uint_fast8_t i = 0; i < nbrOfElements(tvmVars); i++) {   // a reserved variable is permanently dtReal34, so no reallocateRegister is needed or accepted here
+    real34SetZero(REGISTER_REAL34_DATA(tvmVars[i]));
   }
 }
 
 void fnRstTvm(uint16_t unusedButMandatoryParameter) {         // RSTTVM: CLRTVM plus pp/a = cp/a = 12 and Beg cleared (ENDPMT set)
-  real_t realt;
   fnClrTvm(NOPARAM);
-  int32ToReal(12, &realt);
-  reallocateRegister(RESERVED_VARIABLE_PPERONA, dtReal34, 0, amNone);
-  realToReal34(&realt, REGISTER_REAL34_DATA(RESERVED_VARIABLE_PPERONA));
-  reallocateRegister(RESERVED_VARIABLE_CPERONA, dtReal34, 0, amNone);
-  realToReal34(&realt, REGISTER_REAL34_DATA(RESERVED_VARIABLE_CPERONA));
+  int32ToReal34(12, REGISTER_REAL34_DATA(RESERVED_VARIABLE_PPERONA));
+  int32ToReal34(12, REGISTER_REAL34_DATA(RESERVED_VARIABLE_CPERONA));
   setSystemFlag(FLAG_ENDPMT);
   fnRefreshState();
 }
@@ -1026,13 +1041,13 @@ void fnTvmBegToggle(uint16_t unusedButMandatoryParameter) {   // Beg softkey: to
   fnRefreshState();
 }
 
-void fnTvmVarIp(uint16_t unusedButMandatoryParameter) {       // i% softkey: the rate per period. The engine holds I%/a, so a store goes to i% and the sync writes I%/a, and a solve result is scaled back to the period rate
-  real_t v;
+void fnTvmVarIp(uint16_t unusedButMandatoryParameter) {       // i% softkey: the rate per period. The engine holds I%/a, so a store goes to i% and the sync writes I%/a; a solve
+  real_t v;                                                   // runs the engine on I%/a, whose write syncs i%, and the answer line takes i% itself rather than converting X a second time
   ensureTvmContext();
   if(currentSolverStatus & SOLVER_STATUS_READY_TO_EXECUTE || programRunStop == PGM_RUNNING || programRunStop == PGM_PAUSED || testing) {
     fnTvmVar(RESERVED_VARIABLE_IPONA);
-    if(lastErrorCode == ERROR_NONE && getRegisterAsRealQuiet(REGISTER_X, &v)) {
-      realDivide(&v, const_12, &v, &ctxtReal39);
+    if(lastErrorCode == ERROR_NONE) {
+      real34ToReal(REGISTER_REAL34_DATA(RESERVED_VARIABLE_IP), &v);
       reallocateRegister(REGISTER_X, dtReal34, 0, amNone);
       convertRealToReal34ResultRegister(&v, REGISTER_X);
       currentSolverVariable = RESERVED_VARIABLE_IP;                  // the answer line names i%, not the annual rate the engine solved
