@@ -1440,9 +1440,9 @@
 #define ITM_1398                    1398 // General items / any items spare
 #define ITM_1399                    1399 // General items / any items spare
 #define ITM_1400                    1400 // General items / any items spare
-#define ITM_1401                    1401 // General items / any items spare
-#define ITM_1402                    1402 // General items / any items spare
-#define ITM_1403                    1403 // General items / any items spare
+#define VAR_Ip                      1401
+#define ITM_CLRTVM                  1402
+#define ITM_RSTTVM                  1403
 
 
 #define ITM_1COMPL                  1404
@@ -1489,11 +1489,11 @@
 #define ITM_DEG                     1445
 #define ITM_LOADEDFILE              1446
 #define ITM_SA                      1447
-#define ITM_1448                    1448 // General items / any items spare
+#define ITM_PMT_Beg                 1448
 #define ITM_DOT_PROD                1449
 #define ITM_DSTACK                  1450
 #define ITM_DMS                     1451
-#define ITM_CLTVM                   1452
+#define ITM_CLFIN                   1452
 #define ITM_DMY                     1453
 #define ITM_DtoJ                    1454
 #define ITM_DELITM                  1455
@@ -2723,7 +2723,7 @@
 #define ITM_2636                    2636
 #define ITM_2637                    2637
 #define ITM_2638                    2638 // General items / any items spare
-#define ITM_2639                    2639 // General items / any items spare
+#define ITM_STORCL_IP               2639
 #define ITM_STORCL_NPPER            2640
 #define ITM_STORCL_IPonA            2641
 #define ITM_STORCL_PV               2642
@@ -3365,7 +3365,69 @@
 #define ITM_3242                    3242 // General items / any items spare (reserved: Logic extension, spare)
 #define ITM_3243                    3243 // General items / any items spare (reserved: Logic extension, spare)
 
-#define LAST_ITEM                   3244
+// FIN2 block reservation: one run of 60 for the FIN12C project; items from the bottom up, menus from the top down. Content arrives with the FIN12C MR.
+#define ITM_3244                    3244 // General items / any items spare (reserved: FIN2)
+#define ITM_3245                    3245 // General items / any items spare (reserved: FIN2)
+#define ITM_3246                    3246 // General items / any items spare (reserved: FIN2)
+#define ITM_3247                    3247 // General items / any items spare (reserved: FIN2)
+#define ITM_3248                    3248 // General items / any items spare (reserved: FIN2)
+#define ITM_3249                    3249 // General items / any items spare (reserved: FIN2)
+#define ITM_3250                    3250 // General items / any items spare (reserved: FIN2)
+#define ITM_3251                    3251 // General items / any items spare (reserved: FIN2)
+#define ITM_3252                    3252 // General items / any items spare (reserved: FIN2)
+#define ITM_3253                    3253 // General items / any items spare (reserved: FIN2)
+#define ITM_3254                    3254 // General items / any items spare (reserved: FIN2)
+#define ITM_3255                    3255 // General items / any items spare (reserved: FIN2)
+#define ITM_3256                    3256 // General items / any items spare (reserved: FIN2)
+#define ITM_3257                    3257 // General items / any items spare (reserved: FIN2)
+#define ITM_3258                    3258 // General items / any items spare (reserved: FIN2)
+#define ITM_3259                    3259 // General items / any items spare (reserved: FIN2)
+#define ITM_3260                    3260 // General items / any items spare (reserved: FIN2)
+#define ITM_3261                    3261 // General items / any items spare (reserved: FIN2)
+#define ITM_3262                    3262 // General items / any items spare (reserved: FIN2)
+#define ITM_3263                    3263 // General items / any items spare (reserved: FIN2)
+#define ITM_3264                    3264 // General items / any items spare (reserved: FIN2)
+#define ITM_3265                    3265 // General items / any items spare (reserved: FIN2)
+#define ITM_3266                    3266 // General items / any items spare (reserved: FIN2)
+#define ITM_3267                    3267 // General items / any items spare (reserved: FIN2)
+#define ITM_3268                    3268 // General items / any items spare (reserved: FIN2)
+#define ITM_3269                    3269 // General items / any items spare (reserved: FIN2)
+#define ITM_3270                    3270 // General items / any items spare (reserved: FIN2)
+#define ITM_3271                    3271 // General items / any items spare (reserved: FIN2)
+#define ITM_3272                    3272 // General items / any items spare (reserved: FIN2)
+#define ITM_3273                    3273 // General items / any items spare (reserved: FIN2)
+#define ITM_3274                    3274 // General items / any items spare (reserved: FIN2)
+#define ITM_3275                    3275 // General items / any items spare (reserved: FIN2)
+#define ITM_3276                    3276 // General items / any items spare (reserved: FIN2)
+#define ITM_3277                    3277 // General items / any items spare (reserved: FIN2)
+#define ITM_3278                    3278 // General items / any items spare (reserved: FIN2)
+#define ITM_3279                    3279 // General items / any items spare (reserved: FIN2)
+#define ITM_3280                    3280 // General items / any items spare (reserved: FIN2)
+#define ITM_3281                    3281 // General items / any items spare (reserved: FIN2)
+#define ITM_3282                    3282 // General items / any items spare (reserved: FIN2)
+#define ITM_3283                    3283 // General items / any items spare (reserved: FIN2)
+#define ITM_3284                    3284 // General items / any items spare (reserved: FIN2)
+#define ITM_3285                    3285 // General items / any items spare (reserved: FIN2)
+#define ITM_3286                    3286 // General items / any items spare (reserved: FIN2)
+#define ITM_3287                    3287 // General items / any items spare (reserved: FIN2)
+#define ITM_3288                    3288 // General items / any items spare (reserved: FIN2)
+#define ITM_3289                    3289 // General items / any items spare (reserved: FIN2)
+#define ITM_3290                    3290 // General items / any items spare (reserved: FIN2)
+#define ITM_3291                    3291 // General items / any items spare (reserved: FIN2)
+#define ITM_3292                    3292 // General items / any items spare (reserved: FIN2)
+#define ITM_3293                    3293 // General items / any items spare (reserved: FIN2)
+#define ITM_3294                    3294 // General items / any items spare (reserved: FIN2)
+#define ITM_3295                    3295 // General items / any items spare (reserved: FIN2)
+#define ITM_3296                    3296 // General items / any items spare (reserved: FIN2)
+#define ITM_3297                    3297 // General items / any items spare (reserved: FIN2)
+#define ITM_3298                    3298 // General items / any items spare (reserved: FIN2)
+#define ITM_3299                    3299 // General items / any items spare (reserved: FIN2)
+#define ITM_3300                    3300 // General items / any items spare (reserved: FIN2)
+#define ITM_3301                    3301 // General items / any items spare (reserved: FIN2)
+#define ITM_3302                    3302 // General items / any items spare (reserved: FIN2)
+#define ITM_3303                    3303 // General items / any items spare (reserved: FIN2)
+
+#define LAST_ITEM                   3304
 
 #define SCREENDUMP                  9875 // Used to signal screen dump operated (not to be confused with SNAP)
 #define NOPARAM                     9876 // Item for function who don't need an item

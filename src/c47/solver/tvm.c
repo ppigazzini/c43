@@ -980,6 +980,79 @@ void fnTvmVar(uint16_t variable) {
 
 
 
+void tvmSyncIp(calcRegister_t written) {                      // automatic I%/a <-> i% coupling: a write to one recomputes the other in 39 digits, i% = I%/a / 12
+  real_t v;
+  if(written == RESERVED_VARIABLE_IPONA) {
+    real34ToReal(REGISTER_REAL34_DATA(RESERVED_VARIABLE_IPONA), &v);
+    realDivide(&v, const_12, &v, &ctxtReal39);
+    realToReal34(&v, REGISTER_REAL34_DATA(RESERVED_VARIABLE_IP));
+  }
+  else {
+    real34ToReal(REGISTER_REAL34_DATA(RESERVED_VARIABLE_IP), &v);
+    realMultiply(&v, const_12, &v, &ctxtReal39);
+    realToReal34(&v, REGISTER_REAL34_DATA(RESERVED_VARIABLE_IPONA));
+  }
+}
+
+void fnClrTvm(uint16_t unusedButMandatoryParameter) {         // CLRTVM: clears only the TVM variables n, I%/a, i%, PV, PMT, FV
+  const calcRegister_t tvmVars[] = { RESERVED_VARIABLE_NPPER, RESERVED_VARIABLE_IPONA, RESERVED_VARIABLE_IP, RESERVED_VARIABLE_PV, RESERVED_VARIABLE_PMT, RESERVED_VARIABLE_FV };
+  real_t realt;
+  int32ToReal(0, &realt);
+  for(uint_fast8_t i = 0; i < nbrOfElements(tvmVars); i++) {
+    reallocateRegister(tvmVars[i], dtReal34, 0, amNone);
+    realToReal34(&realt, REGISTER_REAL34_DATA(tvmVars[i]));
+  }
+}
+
+void fnRstTvm(uint16_t unusedButMandatoryParameter) {         // RSTTVM: CLRTVM plus pp/a = cp/a = 12 and Beg cleared (ENDPMT set)
+  real_t realt;
+  fnClrTvm(NOPARAM);
+  int32ToReal(12, &realt);
+  reallocateRegister(RESERVED_VARIABLE_PPERONA, dtReal34, 0, amNone);
+  realToReal34(&realt, REGISTER_REAL34_DATA(RESERVED_VARIABLE_PPERONA));
+  reallocateRegister(RESERVED_VARIABLE_CPERONA, dtReal34, 0, amNone);
+  realToReal34(&realt, REGISTER_REAL34_DATA(RESERVED_VARIABLE_CPERONA));
+  setSystemFlag(FLAG_ENDPMT);
+  fnRefreshState();
+}
+
+void fnTvmBegToggle(uint16_t unusedButMandatoryParameter) {   // Beg softkey: toggles begin mode, the inverse of ENDPMT
+  if(getSystemFlag(FLAG_ENDPMT)) {
+    clearSystemFlag(FLAG_ENDPMT);
+  }
+  else {
+    setSystemFlag(FLAG_ENDPMT);
+  }
+  fnRefreshState();
+}
+
+void fnTvmVarIp(uint16_t unusedButMandatoryParameter) {       // i% softkey: the rate per period. The engine holds I%/a, so a store goes to i% and the sync writes I%/a, and a solve result is scaled back to the period rate
+  real_t v;
+  ensureTvmContext();
+  if(currentSolverStatus & SOLVER_STATUS_READY_TO_EXECUTE || programRunStop == PGM_RUNNING || programRunStop == PGM_PAUSED || testing) {
+    fnTvmVar(RESERVED_VARIABLE_IPONA);
+    if(lastErrorCode == ERROR_NONE && getRegisterAsRealQuiet(REGISTER_X, &v)) {
+      realDivide(&v, const_12, &v, &ctxtReal39);
+      reallocateRegister(REGISTER_X, dtReal34, 0, amNone);
+      convertRealToReal34ResultRegister(&v, REGISTER_X);
+      currentSolverVariable = RESERVED_VARIABLE_IP;                  // the answer line names i%, not the annual rate the engine solved
+    }
+  }
+  else {
+    fnToReal(NOPARAM);
+    if(lastErrorCode == ERROR_NONE) {
+      currentSolverStatus |= SOLVER_STATUS_TVM_APPLICATION;
+      currentSolverVariable = RESERVED_VARIABLE_IP;
+      tvmIKnown = false;
+      reallyRunFunction(ITM_STO, RESERVED_VARIABLE_IP);
+      currentSolverStatus |= SOLVER_STATUS_READY_TO_EXECUTE;
+      temporaryInformation = TI_SOLVER_VARIABLE;
+    }
+    adjustResult(REGISTER_X, false, false, REGISTER_X, -1, -1);
+    setSystemFlag(FLAG_ASLIFT);
+  }
+}
+
 void fnTvmBeginMode(uint16_t unusedButMandatoryParameter) {
   clearSystemFlag(FLAG_ENDPMT);
 }
@@ -1042,6 +1115,7 @@ void fnEffToI(uint16_t unusedButMandatoryParameter) {
     realMultiply(&tmp, &cperA, &tmp, &ctxtReal39);
 
     realToReal34(&tmp, REGISTER_REAL34_DATA(RESERVED_VARIABLE_IPONA));
+    tvmSyncIp(RESERVED_VARIABLE_IPONA);
     reallocateRegister(REGISTER_X, dtReal34, 0, amNone);
     convertRealToReal34ResultRegister(&tmp, REGISTER_X);
 
