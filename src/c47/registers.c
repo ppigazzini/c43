@@ -1579,6 +1579,9 @@ void copySourceRegisterToDestRegister(calcRegister_t sourceRegister, calcRegiste
   if(origDestRegister == RESERVED_VARIABLE_IPONA || origDestRegister == RESERVED_VARIABLE_IP) {
     tvmSyncIp(origDestRegister);
   }
+  else if(origDestRegister == RESERVED_VARIABLE_PPERONA || origDestRegister == RESERVED_VARIABLE_CPERONA) {   // the frequency changed, so the pair must be recomputed:
+    tvmSyncIp(currentMenu() == -MNU_TVM2 ? RESERVED_VARIABLE_IP : RESERVED_VARIABLE_IPONA);                   // TVM2 holds i% and moves I%/a, every other menu holds I%/a
+  }
 }
 
 
