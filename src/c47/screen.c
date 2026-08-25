@@ -6618,14 +6618,10 @@ void fnPoint(uint16_t unusedButMandatoryParameter) {
 
 void fnAGraph(uint16_t regist) {
     int32_t x, y;
-    uint32_t gramod;
-    longInteger_t liGramod;
+    uint32_t gramod = graMod;
     getPixelPos(&x, &y);
     x= abs(x);
     y= abs(y);
-    convertLongIntegerRegisterToLongInteger(RESERVED_VARIABLE_GRAMOD, liGramod);
-    longIntegerToUInt32(liGramod, gramod);
-    longIntegerFree(liGramod);
     if(lastErrorCode == ERROR_NONE) {
       if(getRegisterDataType(regist) == dtShortInteger) {
         uint64_t val;
