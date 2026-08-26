@@ -3352,10 +3352,6 @@ char sstmp[16];
     stringToUtf8(tt, lbl);
   }
 
-  if(strcmp((char *)lbl, "CATALOG") == 0 && key->keyId == 85) {
-    lbl[3] = 0;
-  }
-
   if(key->primary == ITM_SHIFTg && key->keyId == 71) {
     strcpy((char *)lbl,"      "); //blank the dots above the shift g key, if it is shift g specifically instead of shift f/g
   }
