@@ -117,6 +117,8 @@
   #define ifLongIntegerDoAngleReduction true
   bool_t getRegisterAsRealAngle(calcRegister_t reg, real_t *val, angularMode_t *xAngularMode, bool_t reduceLongintegerAngle);
   bool_t getRegisterAsLongInt(calcRegister_t reg, longInteger_t val, bool_t *fractional);
+  bool_t getRegisterAsUint32Param(uint16_t regist, uint32_t *value);
+  bool_t getRegisterAsInt32Param(uint16_t regist, int32_t *value);
   bool_t getRegisterAsShortInt(calcRegister_t reg, bool_t *sign, uint64_t *val, bool_t *overflow, bool_t *fractional);
   bool_t getRegisterAsRawShortInt(calcRegister_t reg, uint64_t *val, uint32_t *base);
 

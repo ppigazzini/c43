@@ -1353,6 +1353,27 @@ bool_t getRegisterAsLongInt(calcRegister_t reg, longInteger_t val, bool_t *fract
   return err == ERROR_NONE;
 }
 
+bool_t getRegisterAsUint32Param(uint16_t regist, uint32_t *value) {   // For setters' non-negative long integer, returned as uint32
+  longInteger_t lgInt;
+  bool_t ok = getRegisterAsLongInt(regist, lgInt, NULL);
+  if(ok) {
+    ok = longIntegerCompareInt(lgInt, 0) >= 0;
+    longIntegerToUInt32(lgInt, *value);
+  }
+  longIntegerFree(lgInt);
+  return ok;
+}
+
+bool_t getRegisterAsInt32Param(uint16_t regist, int32_t *value) {     // signed variant of getRegisterAsUint32Param
+  longInteger_t lgInt;
+  bool_t ok = getRegisterAsLongInt(regist, lgInt, NULL);
+  if(ok) {
+    longIntegerToInt32(lgInt, *value);
+  }
+  longIntegerFree(lgInt);
+  return ok;
+}
+
 static void longIntegerAngleReduction(calcRegister_t regist, angularMode_t angularMode, real_t *reducedAngle, bool_t reduceLongintegerAngle) {
   uint32_t oneTurn;
   longInteger_t angle;

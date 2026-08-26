@@ -1635,6 +1635,8 @@ bool_t isFunctionOldParam16(uint16_t func) {
   void fnMatrixFind               (uint16_t unusedButMandatoryParameter) {}
 
   void fnGetADM                   (uint16_t unusedButMandatoryParameter) {}
+  void fnGetGRAMOD                (uint16_t unusedButMandatoryParameter) {}
+  void fnSetGRAMOD                (uint16_t unusedButMandatoryParameter) {}
   void fnSetADM                   (uint16_t unusedButMandatoryParameter) {}
   void fnSetISM                   (uint16_t unusedButMandatoryParameter) {}
   void fnGetREALDF                (uint16_t unusedButMandatoryParameter) {}
@@ -4632,8 +4634,8 @@ TO_QSPI const item_t indexOfItems[] = {
 /* 2738 */  { itemToBeCoded,                   NOPARAM,                     "2738",                                        "2738",                                        (0 << TAM_MAX_BITS) |     0, CAT_FREE | SLS_UNCHANGED | US_UNCHANGED | EIM_DISABLED | PTP_DISABLED     | HG_ENABLED         },
 /* 2739 */  { itemToBeCoded,                   TM_REGISTER,                 "M.CNCTR",                                     "CNCATR",                                      (0 << TAM_MAX_BITS) |    99, CAT_FNCT | SLS_ENABLED   | US_ENABLED   | EIM_DISABLED | PTP_REGISTER     | HG_ENABLED         | RESULT_IN_X },
 /* 2740 */  { itemToBeCoded,                   NOPARAM,                     "2740",                                        "2740",                                        (0 << TAM_MAX_BITS) |     0, CAT_FREE | SLS_UNCHANGED | US_UNCHANGED | EIM_DISABLED | PTP_DISABLED     | HG_ENABLED         },
-/* 2741 */  { itemToBeCoded,                   NOPARAM,                     "2741",                                        "2741",                                        (0 << TAM_MAX_BITS) |     0, CAT_FREE | SLS_UNCHANGED | US_UNCHANGED | EIM_DISABLED | PTP_DISABLED     | HG_ENABLED         },
-/* 2742 */  { itemToBeCoded,                   NOPARAM,                     "2742",                                        "2742",                                        (0 << TAM_MAX_BITS) |     0, CAT_FREE | SLS_UNCHANGED | US_UNCHANGED | EIM_DISABLED | PTP_DISABLED     | HG_ENABLED         },
+/* 2741 */  { fnGetGRAMOD,                     NOPARAM,                     "GRMOD#",                                      "GRMOD#",                                      (0 << TAM_MAX_BITS) |     0, CAT_FNCT | SLS_ENABLED   | US_ENABLED   | EIM_DISABLED | PTP_NONE         | HG_ENABLED         | RESULT_IN_X },
+/* 2742 */  { fnSetGRAMOD,                  REGISTER_X,                     "GRMOD",                                       "GRMOD",                                       (0 << TAM_MAX_BITS) |    99, CAT_FNCT | SLS_ENABLED   | US_ENABLED   | EIM_DISABLED | PTP_NONE         | HG_ENABLED         | RESULT_IN_X },
 
 /* 2743 */  UNIT_CONV(constFactorKnotMps     , multiply         ,            "knot"                               STD_RIGHT_ARROW                                                ,            "knot"                               STD_RIGHT_ARROW                                                ),
 /* 2744 */  UNIT_CONV(constFactorKnotMps     , divide           ,            "m/s"                                STD_RIGHT_ARROW                                                ,            "m/s"                                STD_RIGHT_ARROW                                                ),

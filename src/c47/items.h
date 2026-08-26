@@ -1231,7 +1231,7 @@
 #define VAR_PPERonA                 1198
 #define VAR_PMT                     1199
 #define VAR_PV                      1200
-#define VAR_GRAMOD                  1201
+#define VAR_1201                    1201
 #define VAR_MATA                    1202
 #define VAR_MATB                    1203
 #define VAR_MATX                    1204
@@ -2833,8 +2833,8 @@
 #define ITM_2738                    2738 // General items / any items spare
 #define ITM_M_CONCATR               2739
 #define ITM_2740                    2740
-#define ITM_2741                    2741
-#define ITM_2742                    2742
+#define ITM_GET_GRAMOD              2741
+#define ITM_SET_GRAMOD              2742
 #define ITM_KNOTtoMPS               2743
 #define ITM_MPStoKNOT               2744
 #define ITM_DEGPStoRADPS            2745
