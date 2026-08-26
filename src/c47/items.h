@@ -3264,8 +3264,8 @@
 #define MNU_XXFCNS                  3143
 #define MNU_YESNO                   3144
 #define MNU_POLY                    3145
-#define ITM_3146                    3146 // General items / any items spare (reserved: Menus)
-#define ITM_3147                    3147 // General items / any items spare (reserved: Menus)
+#define MNU_USRMENU                 3146
+#define MNU_USRMENUS                3147
 #define ITM_3148                    3148 // General items / any items spare (reserved: Menus)
 #define ITM_3149                    3149 // General items / any items spare (reserved: Menus)
 #define ITM_3150                    3150 // General items / any items spare (reserved: Menus)
@@ -3371,6 +3371,7 @@
 #define NOPARAM                     9876 // Item for function who don't need an item
 #define CONFIRMED                   9877 // Confirmation for RESET, CLPALL, CLALL
 #define NOT_CONFIRMED               9878 // Confirmation for RESET, CLPALL, CLALL
+
 #define ITM_PROD_SIGN               9999 // Multiplication sign × or ·
 
 #define INVALID_MENU                LAST_ITEM
