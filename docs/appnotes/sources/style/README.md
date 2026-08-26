@@ -60,7 +60,7 @@ published name, `AN00NN YYYY-MM-DD C47 R47 XX Short Title.pdf`.
 
 | Group | Commands |
 | --- | --- |
-| Keys | `\key` `\fkey` `\gkey` `\mkey` `\fmkey` `\gmkey` `\lkey` |
+| Keys | `\key` `\fkey` `\gkey` `\mkey` `\fmkey` `\gmkey` `\lkey` — drawn here, *declared* in `c47names.sty` |
 | Display | `\screen` `\prog` `\seq` `\keys` |
 | Captures | `\shot` `\shotpair` `\shotfig` |
 | Callouts | `note` `tip` `warning` |
@@ -111,6 +111,43 @@ Two things are worth knowing before you write a new one:
   self-protecting, so a `\cmd` inside a `\caption` survives into the `.lot` unexpanded and re-fires its
   `\index` when the List of Tables is typeset. That is why the index-key forms are `\cmdi{KEY}{X}` and
   not `\cmd[KEY]{X}`. The file's own header explains it at length.
+
+### Umbrellas
+
+v1.0 adds the **keystroke** vocabulary. These are the macros a note already writes; what is new is that
+`c47names.sty` now says what each one *means*, while `c47appnote.sty` and the manual's `c47design.sty`
+go on drawing them their own way:
+
+| macro | means |
+| --- | --- |
+| `\key{7}` | press the key whose primary legend is 7 |
+| `\fkey{MODE}` | f shift, then the key whose orange label is MODE |
+| `\gkey{CLK}` | g shift, then the key whose blue label is CLK |
+| `\mkey{DEG}` | a soft key, named by the label the display prints above it |
+| `\fmkey{U.P}` | f shift, then the soft key carrying U.P on its orange row |
+| `\gmkey{REGR}` | g shift, then the soft key carrying REGR on its blue row |
+| `\lkey{f}` | a long press |
+| `\mvia{\gkey{TRG}}{\fkey{F5}}` | how a soft key is reached: which menu, which of its eighteen slots |
+
+Nothing there draws anything you will see. Each is a deferred `\providecommand`, so this package's TikZ
+caps win outright in a note and the manual's win in the manual, and the plain fallbacks matter only to a
+document that loads `c47names.sty` on its own. What the declaration buys is a written contract: the
+manual's `refdb47-check-keys.py` validates a legend against the firmware's own `assign.c`, and it can
+only be pointed at these notes once `\fkey` means one thing in both trees.
+
+`\mvia` and the three shifted/long forms cross in opposite directions — `\mvia` comes from the manual,
+`\fmkey` `\gmkey` `\lkey` from these notes — so each side gains what the other had already proved.
+
+Two parts of that contract are not met on this side yet, and nothing looks wrong today:
+
+- **An empty argument means the shift key itself**, not a shifted key with a blank legend. The manual
+  writes `\fkey{}` 24 times and `\gkey{}` 26; `\fmkey{}` and `\gmkey{}` read the same way. A design
+  layer should emit the shift badge alone and no cap. All four of ours draw an empty cap, which no note
+  has hit because none of them writes an empty argument.
+- **A drawn cap has to be robust.** A tikzpicture cannot survive being written to a `.toc` and cannot run
+  inside a PDF bookmark at all, so a `\key` in a section title needs `\DeclareRobustCommand` and
+  `\texorpdfstring`. `c47design.sty` does that; ours are plain `\newcommand`. No note puts a cap in a
+  heading so far.
 
 ## Credit
 
