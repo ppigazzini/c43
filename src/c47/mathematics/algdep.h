@@ -8,8 +8,9 @@
   #define ALGDEP_H
 
   /**
-   * Highest degree the lattice is allowed to reach. Bounds the GMP working set, which grows linearly in the degree: measured 832 bytes at degree 1 and
-   * 7008 at degree 12, so 10 costs about 5.4 kB. A 34 digit input cannot support a useful relation past degree 8 in any case.
+   * Highest degree the lattice is allowed to reach. Bounds the GMP working set, which grows with the square of the degree: measured 800 bytes at degree 1
+   * and 9216 at degree 10 on a refusal sweep, beside the fixed 5240 byte lattice frame in the arena. A 34 digit input cannot support a useful relation
+   * past degree 8 in any case.
    */
   #define ALGDEP_MAX_DEGREE   10
 

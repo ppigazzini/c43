@@ -55,14 +55,18 @@ static algdepLattice_t *latticeAlloc(void) {
     return NULL;
   }
   longInteger_t *p = (longInteger_t *)L;
-  for(size_t i = 0; i < ALGDEP_MPZ_COUNT; i++) longIntegerInit(p[i]);
+  for(size_t i = 0; i < ALGDEP_MPZ_COUNT; i++) {
+    longIntegerInit(p[i]);
+  }
   return L;
 }
 
 // Every mpz_init above needs its mpz_clear on every exit path: the test suite fails the run on a GMP leak through gmpMemInBytes.
 static void latticeFree(algdepLattice_t *L) {
   longInteger_t *p = (longInteger_t *)L;
-  for(size_t i = 0; i < ALGDEP_MPZ_COUNT; i++) longIntegerFree(p[i]);
+  for(size_t i = 0; i < ALGDEP_MPZ_COUNT; i++) {
+    longIntegerFree(p[i]);
+  }
   freeC47Blocks(L, TO_BLOCKS(sizeof(algdepLattice_t)));
 }
 
@@ -105,8 +109,12 @@ static void latticeReduceStep(algdepLattice_t *L, int k, int l) {
 }
 
 static void latticeSwap(algdepLattice_t *L, int k, int kmax) {
-  for(int t = 0; t < L->m; t++) mpz_swap(L->b[k - 1][t], L->b[k - 2][t]);
-  for(int j = 1; j <= k - 2; j++) mpz_swap(L->lam[k][j], L->lam[k - 1][j]);
+  for(int t = 0; t < L->m; t++) {
+    mpz_swap(L->b[k - 1][t], L->b[k - 2][t]);
+  }
+  for(int j = 1; j <= k - 2; j++) {
+    mpz_swap(L->lam[k][j], L->lam[k - 1][j]);
+  }
 
   mpz_mul(L->t0, L->d[k - 2], L->d[k]);                      // t0 = (d[k-2]*d[k] + lam^2) / d[k-1], the new d[k-1]
   mpz_mul(L->t1, L->lam[k][k - 1], L->lam[k][k - 1]);
@@ -127,7 +135,7 @@ static void latticeSwap(algdepLattice_t *L, int k, int kmax) {
   mpz_set(L->d[k - 1], L->t0);
 }
 
-// Returns false on dependent input or on a guard trip; d[k] == 0 cannot arise from the ALGDEP lattice, whose identity block makes the rows independent.
+// Returns false on dependent input or on a guard trip; d[k] == 0 cannot arise from the fnAlgdep lattice, whose identity block makes the rows independent.
 static bool_t latticeReduce(algdepLattice_t *L) {
   int  n = L->n, k = 2, kmax = 1;
   long guard = 0;
@@ -149,8 +157,12 @@ static bool_t latticeReduce(algdepLattice_t *L) {
           mpz_sub(L->t1, L->t1, L->t2);
           mpz_divexact(L->t0, L->t1, L->d[i - 1]);
         }
-        if(j < k) mpz_set(L->lam[k][j], L->t0);
-        else      mpz_set(L->d[k],      L->t0);
+        if(j < k) {
+          mpz_set(L->lam[k][j], L->t0);
+        }
+        else {
+          mpz_set(L->d[k], L->t0);
+        }
       }
       if(mpz_sgn(L->d[k]) == 0) {
         return false;
@@ -171,7 +183,9 @@ static bool_t latticeReduce(algdepLattice_t *L) {
         k = (k - 1 > 2) ? k - 1 : 2;
       }
       else {
-        for(int l = k - 2; l >= 1; l--) latticeReduceStep(L, k, l);
+        for(int l = k - 2; l >= 1; l--) {
+          latticeReduceStep(L, k, l);
+        }
         k++;
         break;
       }
@@ -192,33 +206,56 @@ static bool_t realToScaledInteger(const real_t *x, longInteger_t n, int32_t *k) 
   realToString(x, str);
 
   const char *p = str;
-  if(*p == '-') { neg = true; p++; }
-  else if(*p == '+') p++;
+  if(*p == '-') {
+    neg = true;
+    p++;
+  }
+  else if(*p == '+') {
+    p++;
+  }
 
   for(; *p; p++) {
-    if(*p == '.') { seenDot = true; continue; }
+    if(*p == '.') {
+      seenDot = true;
+      continue;
+    }
     if(*p == 'E' || *p == 'e') {
       seenExp = true;
       p++;
-      if(*p == '-') { expSign = -1; p++; }
-      else if(*p == '+') p++;
-      for(; *p >= '0' && *p <= '9'; p++) expo = expo * 10 + (*p - '0');
+      if(*p == '-') {
+        expSign = -1;
+        p++;
+      }
+      else if(*p == '+') {
+        p++;
+      }
+      for(; *p >= '0' && *p <= '9'; p++) {
+        expo = expo * 10 + (*p - '0');
+      }
       break;
     }
     if(*p < '0' || *p > '9') {
       return false;                                          // NaN, Infinity, or anything else that is not a finite number
     }
-    if(di < (int32_t)sizeof(digits) - 1) digits[di++] = *p;
-    if(seenDot) frac++;
+    if(di < (int32_t)sizeof(digits) - 1) {
+      digits[di++] = *p;
+    }
+    if(seenDot) {
+      frac++;
+    }
   }
   digits[di] = 0;
   if(di == 0) {
     return false;
   }
-  if(seenExp) expo *= expSign;
+  if(seenExp) {
+    expo *= expSign;
+  }
 
   stringToLongInteger(digits, 10, n);
-  if(neg) longIntegerChangeSign(n);
+  if(neg) {
+    longIntegerChangeSign(n);
+  }
 
   *k = frac - expo;
   if(*k < 0) {
@@ -237,14 +274,13 @@ static bool_t realToScaledInteger(const real_t *x, longInteger_t n, int32_t *k) 
 
 typedef struct {
   bool_t  found;
-  bool_t  exact;                                             // residual is identically zero, as for a rational
   int32_t degree;
   int32_t surplus;
 } algdepOutcome_t;
 
 
-// Scores one reduced row against the acceptance rule, common to both commands: the i-th value is powN[i]*p10[i], which ALGDEP fills with N^i and
-// 10^(kdec*(degree-i)) and LINDEP fills with the entry and its denominator. Sharing it is not only smaller, it is what stops the two paths drifting apart:
+// Scores one reduced row against the acceptance rule, common to both commands: the i-th value is powN[i]*p10[i], which fnAlgdep fills with N^i and
+// 10^(kdec*(degree-i)) and fnLindep fills with the entry and its denominator. Sharing it is not only smaller, it is what stops the two paths drifting apart:
 // the residual-is-zero case was fixed once in each of them before this existed.
 // Reuses t0..t3 and dotProd, which are free once the reduction has finished.
 static __attribute__((noinline)) bool_t scoreCandidate(algdepLattice_t *L, int32_t cand, int32_t count, int32_t *surplusOut) {
@@ -260,7 +296,9 @@ static __attribute__((noinline)) bool_t scoreCandidate(algdepLattice_t *L, int32
   mpz_set_ui(HEIGHT, 0);
 
   for(int32_t i = 0; i < count; i++) {
-    if(mpz_sgn(L->b[cand][i]) != 0) allZero = false;
+    if(mpz_sgn(L->b[cand][i]) != 0) {
+      allZero = false;
+    }
     mpz_mul(TERM, L->powN[i], L->p10[i]);                    // the i-th value, scaled to the common denominator
 
     mpz_mul(ABSCOEF, L->b[cand][i], TERM);
@@ -272,7 +310,9 @@ static __attribute__((noinline)) bool_t scoreCandidate(algdepLattice_t *L, int32
     mpz_add(TYPICAL, TYPICAL, TERM);                         // the size a random combination of this height would reach
 
     mpz_abs(ABSCOEF, L->b[cand][i]);
-    if(mpz_cmp(ABSCOEF, HEIGHT) > 0) mpz_set(HEIGHT, ABSCOEF);
+    if(mpz_cmp(ABSCOEF, HEIGHT) > 0) {
+      mpz_set(HEIGHT, ABSCOEF);
+    }
   }
   if(allZero || mpz_sgn(TYPICAL) == 0) {
     return false;
@@ -281,7 +321,9 @@ static __attribute__((noinline)) bool_t scoreCandidate(algdepLattice_t *L, int32
   int32_t confidence = (mpz_sgn(RESIDUAL) == 0)
                      ? ALGDEP_MAX_CONFIDENCE
                      : (int32_t)longIntegerBase10Digits(TYPICAL) - (int32_t)longIntegerBase10Digits(RESIDUAL);
-  if(confidence > ALGDEP_MAX_CONFIDENCE) confidence = ALGDEP_MAX_CONFIDENCE;
+  if(confidence > ALGDEP_MAX_CONFIDENCE) {
+    confidence = ALGDEP_MAX_CONFIDENCE;
+  }
 
   *surplusOut = confidence - count * (int32_t)longIntegerBase10Digits(HEIGHT);
   return *surplusOut >= ALGDEP_MARGIN;
@@ -309,7 +351,9 @@ static void trySingleDegree(algdepLattice_t *L, const longInteger_t bigN, int32_
     longIntegerPowerUIntUInt(10, (uint32_t)(kdec * (degree - i)), L->p10[i]);   // exponentiations instead of (degree+1).
   }
   for(int i = 0; i <= degree; i++) {
-    for(int j = 0; j <= degree; j++) mpz_set_ui(L->b[i][j], (i == j) ? 1 : 0);
+    for(int j = 0; j <= degree; j++) {
+      mpz_set_ui(L->b[i][j], (i == j) ? 1 : 0);
+    }
     longIntegerPowerUIntUInt(10, (uint32_t)(kdec * i), den);
     mpz_mul(num, scale, L->powN[i]);
     mpz_mul_2exp(quo, num, 1); mpz_add(quo, quo, den);       // nint(num/den)
@@ -328,13 +372,21 @@ static void trySingleDegree(algdepLattice_t *L, const longInteger_t bigN, int32_
       continue;
     }
     mpz_set_ui(term, 0);                                     // primitive part, then a positive leading coefficient
-    for(int i = 0; i <= degree; i++) longIntegerGcd(term, L->b[cand][i], term);
     for(int i = 0; i <= degree; i++) {
-      if(mpz_sgn(term) != 0) mpz_divexact(L->coeff[i], L->b[cand][i], term);
-      else                   mpz_set(L->coeff[i], L->b[cand][i]);
+      longIntegerGcd(term, L->b[cand][i], term);
+    }
+    for(int i = 0; i <= degree; i++) {
+      if(mpz_sgn(term) != 0) {
+        mpz_divexact(L->coeff[i], L->b[cand][i], term);
+      }
+      else {
+        mpz_set(L->coeff[i], L->b[cand][i]);
+      }
     }
     if(mpz_sgn(L->coeff[degree]) < 0) {
-      for(int i = 0; i <= degree; i++) mpz_neg(L->coeff[i], L->coeff[i]);
+      for(int i = 0; i <= degree; i++) {
+        mpz_neg(L->coeff[i], L->coeff[i]);
+      }
     }
     out->found   = true;
     out->degree  = degree;
@@ -376,7 +428,9 @@ static bool_t algdepSearch(algdepLattice_t *L, const real_t *x, int32_t maxDegre
   // budget: for x = 1e400 no degree is possible at all. Testing it here refuses in constant time instead of reducing a lattice to reach the same answer, and it
   // keeps 10^(kdec*i) bounded, which matters because GMP aborts rather than failing when an allocation cannot be met.
   int32_t magnitude = (int32_t)longIntegerBase10Digits(bigN) - kdec;
-  if(magnitude < 0) magnitude = -magnitude;
+  if(magnitude < 0) {
+    magnitude = -magnitude;
+  }
 
   for(int32_t degree = 1; degree <= maxDegree && !out->found; degree++) {
     if(magnitude > 0 && degree * magnitude > ALGDEP_MAX_CONFIDENCE - ALGDEP_MARGIN) {
@@ -408,29 +462,50 @@ static void buildPolynomialString(algdepLattice_t *L, int32_t degree) {
     bool_t negative = mpz_sgn(L->coeff[i]) < 0;
 
     if(first) {
-      if(negative) { xcopy(algdepPoly + at, "-", 1); at += 1; }
+      if(negative) {
+        xcopy(algdepPoly + at, "-", 1);
+        at += 1;
+      }
     }
     else {
-      xcopy(algdepPoly + at, negative ? " - " : " + ", 3); at += 3;
+      xcopy(algdepPoly + at, negative ? " - " : " + ", 3);
+      at += 3;
     }
 
     mpz_abs(L->t0, L->coeff[i]);
     if(mpz_cmp_ui(L->t0, 1) != 0 || i == 0) {                // a unit coefficient is written only when it is the constant term
       longIntegerToString(L->t0, 10, number);
       int32_t len = (int32_t)stringByteLength(number);
-      if(at + len >= ALGDEP_POLY_LEN - 8) { at = 0; break; }
-      xcopy(algdepPoly + at, number, len); at += len;
+      if(at + len >= ALGDEP_POLY_LEN - 8) {
+        at = 0;
+        break;
+      }
+      xcopy(algdepPoly + at, number, len);
+      at += len;
     }
     if(i >= 1) {
-      if(at + 2 >= ALGDEP_POLY_LEN - 8) { at = 0; break; }
-      xcopy(algdepPoly + at, "x", 1); at += 1;
+      if(at + 2 >= ALGDEP_POLY_LEN - 8) {
+        at = 0;
+        break;
+      }
+      xcopy(algdepPoly + at, "x", 1);
+      at += 1;
     }
     if(i >= 2) {                                             // exponent 1 is implied, so it is never printed
-      char sup[8]; int32_t si = 0, e = i;
-      if(e >= 10) { sup[si++] = '\xa1'; sup[si++] = (char)(0x60 + e / 10); }
-      sup[si++] = '\xa1'; sup[si++] = (char)(0x60 + e % 10);
-      if(at + si >= ALGDEP_POLY_LEN - 2) { at = 0; break; }
-      xcopy(algdepPoly + at, sup, si); at += si;
+      char    sup[8];
+      int32_t si = 0, e = i;
+      if(e >= 10) {
+        sup[si++] = '\xa1';
+        sup[si++] = (char)(0x60 + e / 10);
+      }
+      sup[si++] = '\xa1';
+      sup[si++] = (char)(0x60 + e % 10);
+      if(at + si >= ALGDEP_POLY_LEN - 2) {
+        at = 0;
+        break;
+      }
+      xcopy(algdepPoly + at, sup, si);
+      at += si;
     }
     first = false;
   }
@@ -468,7 +543,8 @@ void fnAlgdep(uint16_t maxDegree) {
     displayCalcErrorMessage(ERROR_ARG_EXCEEDS_FUNCTION_DOMAIN, ERR_REGISTER_LINE, REGISTER_X);
     return;
   }
-  if(!saveLastX()) {                                         // the input is consumed; LASTx has to carry it, as fnSlvq does
+  if(!saveLastX()) {                                         // the input is consumed, so LASTx carries it, as fnSlvq's does; a refusal is an error, and runFunction's undo()
+    // restores LASTx with the rest of the stack, so on that path LASTx keeps what it had
     return;
   }
   if((L = latticeAlloc()) == NULL) {
@@ -503,7 +579,8 @@ void fnAlgdep(uint16_t maxDegree) {
 }
 
 
-// Integer relation over a supplied vector: same kernel, but the lattice column carries the vector entries rather than the powers of one value.
+// Integer relation over a supplied vector: same kernel, but the lattice column carries the vector entries rather than the powers of one value. The result
+// is a row, as fnAlgdep's is, whichever way the input vector lay.
 void fnLindep(uint16_t unusedButMandatoryParameter) {
   real34Matrix_t   matrix;
   algdepLattice_t *L;
@@ -531,14 +608,23 @@ void fnLindep(uint16_t unusedButMandatoryParameter) {
   bool_t  finite = true;
   int32_t maxK = 0, maxMag = -0x7FFFFFFF, minMag = 0x7FFFFFFF;
   for(uint16_t i = 0; i < count && finite; i++) {
-    real_t v; int32_t k;
+    real_t  v;
+    int32_t k;
     real34ToReal(&matrix.matrixElements[i], &v);
-    if(realIsSpecial(&v) || !realToScaledInteger(&v, entryN, &k)) finite = false;
+    if(realIsSpecial(&v) || !realToScaledInteger(&v, entryN, &k)) {
+      finite = false;
+    }
     else {
-      if(k > maxK) maxK = k;
+      if(k > maxK) {
+        maxK = k;
+      }
       int32_t mag = (int32_t)longIntegerBase10Digits(entryN) - k;   // log10 of the entry, not its count of decimal places: 1 and 1.414... are both magnitude 1
-      if(mag > maxMag) maxMag = mag;
-      if(mag < minMag) minMag = mag;
+      if(mag > maxMag) {
+        maxMag = mag;
+      }
+      if(mag < minMag) {
+        minMag = mag;
+      }
     }
   }
   longIntegerFree(entryN);
@@ -549,12 +635,12 @@ void fnLindep(uint16_t unusedButMandatoryParameter) {
     #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
     return;
   }
-  if(!saveLastX()) {                                         // the vector in X is consumed, so LASTx carries it, as it does for ALGDEP
+  if(!saveLastX()) {                                         // the vector in X is consumed, so LASTx carries it, as fnAlgdep's does; a refusal undoes it the same way
     return;
   }
   // Entries spread over more decades than the digit budget cannot share a relation of any usable height, so this refuses the impossible case and bounds the
-  // powers of ten the construction would otherwise follow. It is the LINDEP twin of the magnitude test in algdepSearch, refusing after LASTx is written like
-  // that test does; placed here it also spares the lattice allocation.
+  // powers of ten the construction would otherwise follow. It is the fnLindep twin of the magnitude test in algdepSearch; placed here it also spares the
+  // lattice allocation.
   if(maxMag - minMag > ALGDEP_MAX_CONFIDENCE - ALGDEP_MARGIN) {
     reportNoRelation("In function fnLindep:", "no integer relation stands out among entries this far apart in magnitude,");
     return;
@@ -570,11 +656,14 @@ void fnLindep(uint16_t unusedButMandatoryParameter) {
   L->n = (int16_t)count;
   L->m = (int16_t)(count + 1);
   for(uint16_t i = 0; i < count; i++) {
-    real_t v; int32_t k = 0;
+    real_t  v;
+    int32_t k = 0;
     real34ToReal(&matrix.matrixElements[i], &v);
     realToScaledInteger(&v, L->powN[i], &k);                 // cannot fail, the entries were validated above; parsed into powN once, the candidate loop reads it back
     longIntegerPowerUIntUInt(10, (uint32_t)(maxK - k), L->p10[i]);
-    for(uint16_t j = 0; j < count; j++) mpz_set_ui(L->b[i][j], (i == j) ? 1 : 0);
+    for(uint16_t j = 0; j < count; j++) {
+      mpz_set_ui(L->b[i][j], (i == j) ? 1 : 0);
+    }
     longIntegerPowerUIntUInt(10, (uint32_t)k, den);          // nint(10^S * v_i), exactly as trySingleDegree builds its column: scaling the column any harder
     mpz_mul(num, scale, L->powN[i]);                         // than the identity block stops LLL feeling the cost of a large coefficient, and it then finds
     mpz_mul_2exp(quo, num, 1); mpz_add(quo, quo, den);       // the exact relation that always exists among truncated decimals
@@ -590,11 +679,15 @@ void fnLindep(uint16_t unusedButMandatoryParameter) {
       if(!scoreCandidate(L, (int32_t)cand, (int32_t)count, &surplus)) {
         continue;
       }
-      for(uint16_t i = 0; i < count; i++) mpz_set(L->coeff[i], L->b[cand][i]);
+      for(uint16_t i = 0; i < count; i++) {
+        mpz_set(L->coeff[i], L->b[cand][i]);
+      }
       for(uint16_t i = 0; i < count; i++) {                  // first non-zero coefficient positive, so the reported relation is deterministic
         if(mpz_sgn(L->coeff[i]) != 0) {
           if(mpz_sgn(L->coeff[i]) < 0) {
-            for(uint16_t j = 0; j < count; j++) mpz_neg(L->coeff[j], L->coeff[j]);
+            for(uint16_t j = 0; j < count; j++) {
+              mpz_neg(L->coeff[j], L->coeff[j]);
+            }
           }
           break;
         }
@@ -613,9 +706,11 @@ void fnLindep(uint16_t unusedButMandatoryParameter) {
 
   real34Matrix_t result;
   liftStack();
-  if(initMatrixRegister(REGISTER_X, count, 1, false)) {
+  if(initMatrixRegister(REGISTER_X, 1, count, false)) {
     linkToRealMatrixRegister(REGISTER_X, &result);
-    for(uint16_t i = 0; i < count; i++) convertLongIntegerToReal34(L->coeff[i], &result.matrixElements[i]);
+    for(uint16_t i = 0; i < count; i++) {
+      convertLongIntegerToReal34(L->coeff[i], &result.matrixElements[i]);
+    }
   }
   reallocateRegister(REGISTER_Y, dtReal34, 0, amNone);
   int32ToReal34(surplus, REGISTER_REAL34_DATA(REGISTER_Y));

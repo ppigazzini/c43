@@ -1,17 +1,18 @@
 ;*****************************************************************************
 ;** Coverage: algebraic number identification (algdep.c).                    **
 ;** fnAlgdepCov drives fnAlgdep / fnLindep directly rather than through the  **
-;** ALGDEP items, so the fixture is independent of the keyboard and menu     **
-;** wiring. FARG selects the form under test:                                **
-;**   0  ALGDEP  to degree 6,  coefficient vector left in X                  **
-;**   1  ALGDEP  to degree 6,  rendered polynomial left in X as a string     **
-;**   2  LINDEP  over the vector already in X                                **
-;**   3  ALGDEP  to degree 10                                                **
-;**   4  ALGDEP  to degree 2                                                 **
+;** x->POLY and V->SUM=0 items, so the fixture is independent of the         **
+;** keyboard and menu wiring. FARG selects the form under test:              **
+;**   0  x->POLY  to degree 6,  coefficient vector left in X                 **
+;**   1  x->POLY  to degree 6,  rendered polynomial left in X as a string    **
+;**   2  V->SUM=0 over the vector already in X                               **
+;**   3  x->POLY  to degree 10                                               **
+;**   4  x->POLY  to degree 2                                                **
 ;**                                                                          **
 ;** The coefficient vector is a ROW, HIGHEST DEGREE FIRST: the convention    **
 ;** SLVP, SLVQ and SLVC read, so SLVC consumes the result as it stands, and  **
 ;** for a quadratic v3->zyx lands a, b, c in Z, Y, X as SLVQ reads them.     **
+;** V->SUM=0 returns a row too, whichever way its input vector lay.          **
 ;**                                                                          **
 ;** THE REFUSALS MATTER MORE THAN THE IDENTIFICATIONS. A confident wrong     **
 ;** polynomial is worse than no answer, so pi and e are asserted to raise    **
@@ -125,14 +126,20 @@ Out: EC=0 RX=Stri:"4x - 3"
 
 
 ;-----------------------------------------------------------------------------
-; LINDEP. The same lattice, but the column carries the vector entries rather
+; V->SUM=0. The same lattice, but the column carries the vector entries rather
 ; than the powers of one value.
 ;-----------------------------------------------------------------------------
 
 ; (1, sqrt2, 1+sqrt2) satisfies 1 + sqrt2 - (1+sqrt2) = 0
 Func: fnAlgdepCov
 In:  FARG=2 RX=ReMa:"M3,1[1,1.414213562373095048801688724209698,2.414213562373095048801688724209698]"
-Out: EC=0 RX=ReMa:"M3,1[1,1,-1]"
+Out: EC=0 RX=ReMa:"M1,3[1,1,-1]"
+
+; ln 2, ln 3, ln 6 as the LN key returns them: ln 2 + ln 3 - ln 6 = 0, the AN0031 worked
+; example, surplus 31
+Func: fnAlgdepCov
+In:  FARG=2 RX=ReMa:"M1,3[0.6931471805599453094172321214581766,1.098612288668109691395245236922526,1.791759469228055000812477358380702]"
+Out: EC=0 RX=ReMa:"M1,3[1,1,-1]" RY=Real:"31"
 
 ; a vector with no small integer relation must refuse
 Func: fnAlgdepCov
@@ -193,18 +200,18 @@ Out: EC=20
 
 
 ;-----------------------------------------------------------------------------
-; LINDEP edges: the smallest vector it accepts, and one that is over length.
+; V->SUM=0 edges: the smallest vector it accepts, and one that is over length.
 ;-----------------------------------------------------------------------------
 
 ; (1, 0.5) satisfies 1*1 - 2*0.5 = 0
 Func: fnAlgdepCov
 In:  FARG=2 RX=ReMa:"M2,1[1,0.5]"
-Out: EC=0 RX=ReMa:"M2,1[1,-2]"
+Out: EC=0 RX=ReMa:"M1,2[1,-2]"
 
 ; a row vector must work exactly as a column vector does
 Func: fnAlgdepCov
 In:  FARG=2 RX=ReMa:"M1,2[1,0.5]"
-Out: EC=0 RX=ReMa:"M2,1[1,-2]"
+Out: EC=0 RX=ReMa:"M1,2[1,-2]"
 
 ; 12 elements is past the 11 the lattice can hold
 Func: fnAlgdepCov
@@ -264,7 +271,7 @@ Out: EC=0 SD=6 RX=ReMa:"M1,3[1,-9876543,-1]" RY=Real:"10"
 
 Func: fnAlgdepCov
 In:  SD=6 FARG=2 RX=ReMa:"M2,1[1,1234567]"
-Out: EC=0 SD=6 RX=ReMa:"M2,1[1234567,-1]"
+Out: EC=0 SD=6 RX=ReMa:"M1,2[1234567,-1]"
 
 ; back to unrounded, and the baseline identification still stands
 Func: fnAlgdepCov

@@ -3,8 +3,8 @@
 ;** Each root is computed exactly from the REDUCED coefficients and rounded **
 ;** to 34 significant digits, the width a register carries, then handed to  **
 ;** ALGDEP, which must return that same primitive polynomial back.          **
-;** Heights span 3 to 90000, which straddles the documented degree 2 limit  **
-;** of about 1e8 without approaching it.                                    **
+;** Heights span 2 to 88059, well inside the documented degree 2 limit of   **
+;** about 1e8.                                                              **
 ;*****************************************************************************
 In: FL_SPCRES=0 FL_CPXRES=0 SD=0 RMODE=0 IM=2compl SS=4 WS=64 AM=RAD
 

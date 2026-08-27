@@ -4,7 +4,7 @@
 ;** theorem confirms there is no rational root (which for an integer cubic  **
 ;** means irreducible over Q), and the real root is refined by Newton at 70 **
 ;** digits then rounded to the 34 a register carries. ALGDEP must return    **
-;** that same cubic. Heights span 2 to 1800.                                **
+;** that same cubic. Heights span 1 to 1783.                                **
 ;*****************************************************************************
 In: FL_SPCRES=0 FL_CPXRES=0 SD=0 RMODE=0 IM=2compl SS=4 WS=64 AM=RAD
 
