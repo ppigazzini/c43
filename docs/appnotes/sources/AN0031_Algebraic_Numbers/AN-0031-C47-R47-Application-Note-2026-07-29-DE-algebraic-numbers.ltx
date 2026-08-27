@@ -16,6 +16,10 @@
 \notedate{2026-08-26}
 \notetitle{Algebraic Number Identification}
 
+% The two key names carry glyphs, so they are spelt once here.
+\newcommand{\xtopoly}{x\ensuremath{\rightarrow}POLY}
+\newcommand{\vtosum}{V\ensuremath{\rightarrow}\ensuremath{\Sigma}=0}
+
 % Two credit lines where the design package gives one. Built from the package's own \can@authoropen,
 % \can@authorlabel, \canauthorline and \can@authorclose, so the rule, the label face, the spacing
 % and the licence are identical to \authorblock. The labels sit in a fixed box so the names align.
@@ -37,15 +41,15 @@
 \notehead
 
     This document describes the algebraic number identification commands of the C47/R47 calculator:
-    \texttt{ALGDEP} and \texttt{LINDEP}.
+    \texttt{\xtopoly} and \texttt{\vtosum}.
 
     You have a decimal number.  You suspect it is not an arbitrary decimal but the root of some
-    polynomial with whole-number coefficients.  \texttt{ALGDEP} finds that polynomial, or reports
+    polynomial with whole-number coefficients.  \texttt{\xtopoly} finds that polynomial, or reports
     that it found none it can verify.
 
     That is the reverse of what a calculator normally does.  Everywhere else the machine takes an
     exact description and produces a decimal.  Here it takes a decimal and recovers an exact
-    description.  In Section \ref{demo} the solver returns a root as 34 digits, \texttt{ALGDEP}
+    description.  In Section \ref{demo} the solver returns a root as 34 digits, \texttt{\xtopoly}
     turns those digits back into $x^3 - x - 1$, and \texttt{SLVC} then solves that polynomial
     exactly.
 
@@ -67,7 +71,7 @@
           suite asserts names the case that asserts it, in \file{src/testSuite/tests/algdep_cov.txt}.
     \item Judging the engine across a range rather than on one case needs many cases, and the two
           generated corpora \file{algfunc_gen.txt} and \file{algfunc_cub.txt} are 150 irreducible
-          quadratics of height 3 to 90000 and 90 irreducible cubics of height 2 to 1800.  Each root
+          quadratics of height 2 to 88059 and 90 irreducible cubics of height 1 to 1783.  Each root
           is computed exactly and rounded to the 34 digits a register keeps, and the engine returns
           the right polynomial for all 240.
     \item A figure that still has to be read off real hardware cannot be checked here, and is
@@ -94,6 +98,11 @@
     \revision{0.6}{2026-08-26}{JM. A worked \texttt{LINDEP} example added, with its capture.  The
         \texttt{POLY} menu now shows the vector conversions, so the text names them where it
         described them as pending.  The timing estimate takes the hardware marker.}
+    \revision{0.7}{2026-08-26}{DE. The keys are named \texttt{\xtopoly} and \texttt{\vtosum}, and
+        \texttt{\vtosum} returns a row, like \texttt{\xtopoly}.  Every keystroke sequence run on the
+        simulator and every figure re-derived: LASTx after a refusal, the zero polynomial's
+        coefficient order, the catalog and \texttt{v$\leftrightarrow$v} keying, the corpus heights
+        and \texttt{SLVC}'s working precision corrected.  All five captures retaken.}
 \end{revisions}
 
 \section{What the Commands Compute}
@@ -106,13 +115,13 @@
     degree one polynomial $qx - p = 0$.
 
     Of all the polynomials a given number satisfies, one has the lowest degree.  That one is the
-    \emph{minimal polynomial}, and it is what \texttt{ALGDEP} returns.  The sweep runs upward from
+    \emph{minimal polynomial}, and it is what \texttt{\xtopoly} returns.  The sweep runs upward from
     degree 1, so the first polynomial it verifies is the minimal one and never a multiple of it.
     This is why $0.75$ comes back as $4x - 3$ and not as some quadratic that also vanishes there
     (case \texttt{FARG=0 RX=Real:"0.75"}).
 
     Not every number is algebraic.  $\pi$ and $e$ are \emph{transcendental}: they satisfy no integer
-    polynomial of any degree.  \texttt{ALGDEP} refuses both.
+    polynomial of any degree.  \texttt{\xtopoly} refuses both.
 
     \subsection{What the answer is worth}
 
@@ -127,19 +136,19 @@
 
     \subsection{The names}
 
-    Both names are taken from PARI/GP.  Its \texttt{algdep()} and \texttt{lindep()} are what every
-    computer algebra system and the integer relation literature call these two operations.
-    \texttt{ALGDEP} finds an ALGebraic DEPendence, the integer polynomial its argument is a root of.
-    \texttt{LINDEP} finds an integer LINear DEPendence among the entries of a vector.  Keeping the
-    established names means a search for either one reaches thirty years of literature about this
-    algorithm.
+    \texttt{\xtopoly} takes the number in X to the integer polynomial it is a root of.
+    \texttt{\vtosum} takes the vector in X to the integer combination of its elements that sums to
+    zero.  Both names say what comes out.  The literature knows the two operations as
+    \texttt{algdep()} and \texttt{lindep()}, the names PARI/GP gave them, and a search for either
+    reaches thirty years of work on this algorithm; the source and the test suite keep those names
+    internally, in \file{src/c47/mathematics/algdep.c}.
 
 \section{The Envelope}
 \label{envelope}
 
     Both commands search for a \emph{relation}: a short list of whole numbers that reduces the input
-    to zero.  For \texttt{ALGDEP} the list is the coefficients of a polynomial, one entry longer than
-    its degree $d$, and the polynomial vanishes at the number in X.  For \texttt{LINDEP} the list
+    to zero.  For \texttt{\xtopoly} the list is the coefficients of a polynomial, one entry longer than
+    its degree $d$, and the polynomial vanishes at the number in X.  For \texttt{\vtosum} the list
     multiplies the elements of the vector in X, and the products sum to zero.  The \emph{height} $H$
     of a relation is its largest coefficient, ignoring sign.
 
@@ -188,16 +197,17 @@
 \label{where}
 
     Both live on the \texttt{POLY} menu, the home of the whole polynomial family.  The solvers
-    \texttt{SLVQ}, \texttt{SLVC} and \texttt{SLVP} are on its unshifted row with the two stack
-    exchanges, and the vector conversions are on its g row.  \texttt{POLY} hangs off the
-    \texttt{ADV} menu, and the identification pair sits on its f row:
+    \texttt{SLVQ}, \texttt{SLVC} and \texttt{SLVP} are on its unshifted row with
+    V$\rightarrow$EQ and the two stack exchanges, and its g row carries the stack and register
+    conversions.  \texttt{POLY} hangs off the \texttt{ADV} menu, and the identification pair sits
+    on its f row:
 
-    \keys{\fkey{ADV}\quad\gmkey{POLY}\quad\fmkey{ALGDEP}\ \ \fmkey{LINDEP}}
+    \keys{\fkey{ADV}\quad\gmkey{POLY}\quad\fmkey{\xtopoly}\ \ \fmkey{\vtosum}}
 
-    They are also in the function catalog under their own names, which is the route to take when the
-    menu page is not in front of you:
+    They are also in the function catalog under their own names, for when the menu is not in front
+    of you:
 
-    \keys{\fkey{CAT}\quad\mkey{FCNS}\quad scroll to \gmkey{ALGDEP}, \gmkey{LINDEP}}
+    \keys{\fkey{CAT}\quad\mkey{FCNS}\quad page to \texttt{\xtopoly} or \texttt{\vtosum}}
 
     They are available on the \textbf{DM42n and on the simulator only}.  They are compiled out of
     all four original-DM42 packages, as \texttt{res/PACKAGES.md} records.  The cost on DM42n is
@@ -208,12 +218,12 @@
 \section{Command Reference}
 \label{cmdref}
 
-    \subsection{ALGDEP}
+    \subsection{\texorpdfstring{\xtopoly}{x→POLY}}
 
-    \texttt{ALGDEP} takes a maximum degree, 1 to 10, as its argument.  The number is in X.  The
+    \texttt{\xtopoly} takes a maximum degree, 1 to 10, as its argument.  The number is in X.  The
     degree is prompted for after the command, in the way \texttt{STO} prompts for a register:
 
-    \keys{\emph{number in} \reg{X}\quad\fkey{ADV}\ \ \gmkey{POLY}\ \ \fmkey{ALGDEP}\ \ \key{3}}
+    \keys{\emph{number in} \reg{X}\quad\fkey{ADV}\ \ \gmkey{POLY}\ \ \fmkey{\xtopoly}\ \ \key{3}}
 
     It returns the coefficient vector in X, as a row, and the surplus in Y.  Coefficients are
     \textbf{highest degree first}, the convention every polynomial command on this machine reads:
@@ -232,42 +242,43 @@
 
     The vector form means nothing has to be retyped.  \texttt{SLVQ} and \texttt{SLVC} accept a
     coefficient vector in X directly, redirecting on its length: 3 elements solve the quadratic and
-    4 the cubic.  So one key solves \texttt{ALGDEP}'s result, which is the round trip Section
+    4 the cubic.  So one key solves \texttt{\xtopoly}'s result, which is the round trip Section
     \ref{demo} demonstrates.
 
     When the coefficients are wanted on the stack instead, the vector conversions do it.  For a
     quadratic, \gmkey{v$_3\!\rightarrow$zyx} on the \texttt{POLY} g row places $a$ in \reg{Z}, $b$
     in \reg{Y} and $c$ in \reg{X}, which is the stack order \texttt{SLVQ} reads.  Highest degree
     first is what makes that placement come out right.  The same conversions are on the
-    \gmkey{v$\leftrightarrow$v} menu.
+    \mkey{v$\leftrightarrow$v} menu, which \texttt{MATX} reaches through \mkey{VECTOR}.
 
-    \subsection{LINDEP}
+    \subsection{\texorpdfstring{\vtosum}{V→Σ=0}}
 
-    \texttt{LINDEP} takes no argument.  X is a row or column vector of 2 to 11 real elements:
+    \texttt{\vtosum} takes no argument.  X is a row or column vector of 2 to 11 real elements:
 
-    \keys{\emph{vector in} \reg{X}\quad\fkey{ADV}\ \ \gmkey{POLY}\ \ \fmkey{LINDEP}}
+    \keys{\emph{vector in} \reg{X}\quad\fkey{ADV}\ \ \gmkey{POLY}\ \ \fmkey{\vtosum}}
 
     The command looks for integers $a_i$, not all zero, with
     \[
         a_1 v_1 + a_2 v_2 + \cdots + a_n v_n = 0 .
     \]
-    It returns the coefficient vector in X and the surplus in Y, with the first non-zero coefficient
-    made positive so the answer is deterministic.
+    It returns the coefficient vector in X, as a row whichever way the input lay, and the surplus in
+    Y, with the first non-zero coefficient made positive so the answer is deterministic.
 
     The same envelope applies, with $n$ in place of $d+1$: an $n$ element relation of height $H$
     needs $n \log_{10} H \le 26$.
 
-    \textbf{A worked example.}  \texttt{LINDEP} finds the whole-number law connecting several
+    \textbf{A worked example.}  \texttt{\vtosum} finds the whole-number law connecting several
     numbers, when one exists.  The three numbers here are the natural logarithms of 2, 3 and 6, and
     nothing tells the command where they came from.  Key them, then build the vector with the
     conversion on the \texttt{POLY} g row:
 
     \keys{\key{2}\ \ \key{LN}\quad\key{3}\ \ \key{LN}\quad\key{6}\ \ \key{LN}}
 
-    \keys{\fkey{ADV}\ \ \gmkey{POLY}\ \ \gmkey{zyx$\rightarrow$v$_3$}\ \ \fmkey{LINDEP}}
+    \keys{\fkey{ADV}\ \ \gmkey{POLY}\ \ \gmkey{zyx$\rightarrow$v$_3$}\ \ \fmkey{\vtosum}}
 
     \shot{alglindep}{The relation among $\ln 2$, $\ln 3$ and $\ln 6$, recovered from the decimals
-    alone.  The vector was built as a column, so X prints it transposed.}
+    alone.  The \texttt{ijk} mark at the left is what the machine shows beside any three-element
+    vector.}
 
     X reads $[\,1\ \ 1\ \ {-1}\,]$ and Y reads 31.  The relation is $\ln 2 + \ln 3 - \ln 6 = 0$,
     which is $2 \times 3 = 6$ read through the logarithm.  The three decimals were the only input.
@@ -313,13 +324,13 @@
           \[ 1.324717957244746025960908854478097 \]
     \item Identify it:
 
-          \keys{\fkey{ADV}\ \ \gmkey{POLY}\ \ \fmkey{ALGDEP}\ \ \key{3}}
+          \keys{\fkey{ADV}\ \ \gmkey{POLY}\ \ \fmkey{\xtopoly}\ \ \key{3}}
 
           X now reads $[\,1\ \ 0\ \ {-1}\ \ {-1}\,]$: the polynomial $x^3 - x - 1$, highest
           degree first, in the form \texttt{SLVC} consumes as it is.
-    \item Solve that polynomial exactly:
+    \item Solve that polynomial exactly.  \texttt{POLY} is still up, so \texttt{SLVC} is one key:
 
-          \keys{\fkey{ADV}\ \ \gmkey{SLVC}}
+          \keys{\mkey{SLVC}}
 
           \texttt{SLVC} sees the 4 element vector and solves the cubic those coefficients describe.
     \end{enumerate}
@@ -327,7 +338,7 @@
     \shot{algslvc}{The round trip closed: \texttt{SLVC} returns the conjugate pair and the real root,
     and the real root is the number the sequence started from.}
 
-    \texttt{SLVC} returns all three roots as a vector in X and runs at 159 digits internally.  The
+    \texttt{SLVC} returns all three roots as a vector in X, working at 75 digits internally.  The
     complex conjugate pair is $-0.66235898 \pm 0.56227951\,i$, and the real root is
     $1.324717957244746026$, which is the number the sequence started from.  A matrix in gives a
     matrix out.  Had the coefficients been supplied on the stack, the roots would have come back on
@@ -343,8 +354,8 @@
 
     \subsection{Zero}
 
-    Zero is the root of the polynomial $x$, and that is what \texttt{ALGDEP} returns for it: the
-    coefficients $0, 1$ at the full surplus of 34.  It is answered directly rather than through the
+    Zero is the root of the polynomial $x$, and that is what \texttt{\xtopoly} returns for it: the
+    coefficients $[\,1\ \ 0\,]$ at the full surplus of 34.  It is answered directly rather than through the
     lattice, because the candidate row for it scores a typical size of zero, which the acceptance
     rule cannot tell apart from an empty row.
 
@@ -352,20 +363,22 @@
 
     A relation of degree $d$ costs $d \log_{10}|x|$ digits of the budget before a single coefficient
     is written.  For $10^{400}$ that is 400 digits per degree against a budget of 26, so no degree is
-    possible and the engine refuses immediately, without building a lattice at all.  \texttt{LINDEP}
+    possible and the engine refuses immediately, without building a lattice at all.  \texttt{\vtosum}
     applies the same test to the spread of magnitudes across the vector.
 
     \subsection{LASTx}
 
-    Both commands consume X, so both write the input to LASTx before starting, in the way
-    \texttt{SLVQ} does.  That is true on the refusal paths too: if \texttt{ALGDEP} declines, X is
-    untouched and LASTx has a copy of it.
+    Both commands consume X, so both write the input to LASTx, in the way \texttt{SLVQ} does, and a
+    result leaves it there: after \texttt{\xtopoly} identifies the golden ratio, LASTx holds the
+    golden ratio.  A refusal is an error, and an error on this machine undoes the command it stopped,
+    LASTx included.  So when \texttt{\xtopoly} declines, X is untouched and LASTx still holds what
+    it held before the command, not the value that was refused.
 
 \section{When It Refuses}
 
     Refusal is a normal outcome.
 
-    \keys{\fkey{$\pi$}\quad\fkey{ADV}\ \ \gmkey{POLY}\ \ \fmkey{ALGDEP}\ \ \key{6}}
+    \keys{\fkey{$\pi$}\quad\fkey{ADV}\ \ \gmkey{POLY}\ \ \fmkey{\xtopoly}\ \ \key{6}}
 
     \shot{algrefuse}{$\pi$ offered at degree 6.  The engine declines, and \reg{X} is left exactly
     as it was.}
@@ -413,16 +426,17 @@
     converts once, at the input, and everything after that is integer arithmetic.  The residual
     check is exact for the same reason.
 
-    The working set grows linearly with the degree, from about 830 bytes at degree 1 to about 5.4
-    kilobytes at the degree 10 limit.  It is bounded before the first allocation, because the GMP
-    library aborts on allocation failure rather than returning an error.
+    The lattice frame is a fixed 5.2 kilobytes in the calculator arena, and the GMP storage behind
+    it grows with the square of the degree, from about 800 bytes at degree 1 to 9.2 kilobytes at the
+    degree 10 limit.  The degree cap bounds it before the first allocation, because the GMP library
+    aborts on allocation failure rather than returning an error.
 
 \section{Limits and Costs}
 
     \begin{ntable}{l|l}{The limits of the two commands, and what the option costs on a DM42n.}{tbl:limits}
     \hd{item}                   & \hd{value} \\ \midrule
     Maximum degree              & 10 \\
-    \texttt{LINDEP} vector      & 2 to 11 elements \\
+    \texttt{\vtosum} vector     & 2 to 11 elements \\
     Input precision             & 34 significant digits \\
     Confidence margin           & 8 digits \\
     Flash cost (DM42n)          & 3{,}896 bytes \\
@@ -433,7 +447,7 @@
     A search sweeps every degree up to the limit, and each degree is a full lattice reduction, so a
     refusal costs more than an identification: it has to exhaust the whole range before it can
     refuse.  Measured on the desktop simulator over 2000 repetitions, the worst case is $\pi$
-    refused at degree 10, which takes 2.09\,ms against a 0.03\,ms harness baseline, so about 2\,ms
+    refused at degree 10, which takes 2.06\,ms against a 0.02\,ms harness baseline, so about 2\,ms
     of actual work.  Scaling for the DM42n's 80\,MHz core and 32 bit GMP limbs puts that in the
     region of a few tenths of a second.  \HW{timing}
 
