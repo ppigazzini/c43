@@ -17,7 +17,7 @@
 ;** THE REFUSALS MATTER MORE THAN THE IDENTIFICATIONS. A confident wrong     **
 ;** polynomial is worse than no answer, so pi and e are asserted to raise    **
 ;** ERROR_NO_ROOT_FOUND (20) rather than return something plausible. The     **
-;** guard is the surplus rule in trySingleDegree: a candidate is reported    **
+;** guard is the margin rule in trySingleDegree : a candidate is reported    **
 ;** only when the residual beats a random integer combination of the same    **
 ;** height by ALGDEP_MARGIN digits more than the relation costs to write     **
 ;** down. That rule was measured at zero false positives over 400 pseudo-    **
@@ -136,7 +136,7 @@ In:  FARG=2 RX=ReMa:"M3,1[1,1.414213562373095048801688724209698,2.41421356237309
 Out: EC=0 RX=ReMa:"M1,3[1,1,-1]"
 
 ; ln 2, ln 3, ln 6 as the LN key returns them: ln 2 + ln 3 - ln 6 = 0, the AN0031 worked
-; example, surplus 31
+; example, margin 31
 Func: fnAlgdepCov
 In:  FARG=2 RX=ReMa:"M1,3[0.6931471805599453094172321214581766,1.098612288668109691395245236922526,1.791759469228055000812477358380702]"
 Out: EC=0 RX=ReMa:"M1,3[1,1,-1]" RY=Real:"31"
@@ -149,16 +149,16 @@ Out: EC=20
 
 ;-----------------------------------------------------------------------------
 ; Stack and register discipline. The command consumes X, so LASTx must carry
-; the input, and the surplus reported in Y is the whole basis for trusting the
+; the input, and the margin reported in Y is the whole basis for trusting the 
 ; answer: if the acceptance rule ever drifts, these are what catch it.
 ;-----------------------------------------------------------------------------
 
-; golden ratio: coefficients in X, surplus in Y, input preserved in LASTx
+; golden ratio: coefficients in X, margin in Y, input preserved in LASTx
 Func: fnAlgdepCov
 In:  FARG=0 RX=Real:"1.618033988749894848204586834365638"
 Out: EC=0 RX=ReMa:"M1,3[1,-1,-1]" RY=Real:"31" RL=Real:"1.618033988749894848204586834365638"
 
-; plastic number surplus
+; plastic number margin
 Func: fnAlgdepCov
 In:  FARG=0 RX=Real:"1.324717957244746025960908854478097"
 Out: EC=0 RY=Real:"29"
@@ -241,11 +241,11 @@ Out: EC=0 RX=ReMa:"M1,2[1,0]" RY=Real:"34"
 ;-----------------------------------------------------------------------------
 ; The engine returns the SIMPLEST relation consistent with the digits supplied,
 ; which is what integer relation detection means: a value close to a simple
-; number is reported as that number, and the surplus is what says how much of
+; number is reported as that number, and the margin is what says how much of 
 ; the input actually backed the answer. These two pin that behaviour, because a
 ; reader who does not expect it will read the result as a wrong answer.
-;   phi to full precision           -> surplus 31, a real identification
-;   1 + 1e-13, i.e. 14 digits       -> x - 1 at surplus 11, correctly marginal
+;   phi to full precision           -> margin 31, a real identification
+;   1 + 1e-13, i.e. 14 digits       -> x - 1 at margin 11, correctly marginal
 ;-----------------------------------------------------------------------------
 
 Func: fnAlgdepCov

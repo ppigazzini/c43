@@ -4,7 +4,7 @@
 ;**                                                                         **
 ;** This is the regression that matters most. A confident wrong polynomial  **
 ;** is worse than no answer, and the only thing standing between the two is **
-;** the surplus rule in scoreCandidate. Loosen ALGDEP_MARGIN, drop the      **
+;** the margin rule in scoreCandidate. Loosen ALGDEP_MARGIN, drop the       **
 ;** ALGDEP_MAX_CONFIDENCE cap, or let the residual-is-zero case through      **
 ;** unguarded, and these start passing back polynomials.                    **
 ;*****************************************************************************

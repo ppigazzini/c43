@@ -275,7 +275,7 @@ static bool_t realToScaledInteger(const real_t *x, longInteger_t n, int32_t *k) 
 typedef struct {
   bool_t  found;
   int32_t degree;
-  int32_t surplus;
+  int32_t margin;
 } algdepOutcome_t;
 
 
@@ -283,7 +283,7 @@ typedef struct {
 // 10^(kdec*(degree-i)) and fnLindep fills with the entry and its denominator. Sharing it is not only smaller, it is what stops the two paths drifting apart:
 // the residual-is-zero case was fixed once in each of them before this existed.
 // Reuses t0..t3 and dotProd, which are free once the reduction has finished.
-static __attribute__((noinline)) bool_t scoreCandidate(algdepLattice_t *L, int32_t cand, int32_t count, int32_t *surplusOut) {
+static __attribute__((noinline)) bool_t scoreCandidate(algdepLattice_t *L, int32_t cand, int32_t count, int32_t *marginOut) {
   #define RESIDUAL L->t0
   #define TYPICAL  L->t1
   #define HEIGHT   L->t2
@@ -325,8 +325,8 @@ static __attribute__((noinline)) bool_t scoreCandidate(algdepLattice_t *L, int32
     confidence = ALGDEP_MAX_CONFIDENCE;
   }
 
-  *surplusOut = confidence - count * (int32_t)longIntegerBase10Digits(HEIGHT);
-  return *surplusOut >= ALGDEP_MARGIN;
+  *marginOut = confidence - count * (int32_t)longIntegerBase10Digits(HEIGHT);
+  return *marginOut >= ALGDEP_MARGIN;
   #undef RESIDUAL
   #undef TYPICAL
   #undef HEIGHT
@@ -367,8 +367,8 @@ static void trySingleDegree(algdepLattice_t *L, const longInteger_t bigN, int32_
   }
 
   for(int32_t cand = 0; cand <= degree; cand++) {
-    int32_t surplus = 0;
-    if(!scoreCandidate(L, cand, degree + 1, &surplus)) {
+    int32_t margin = 0;
+    if(!scoreCandidate(L, cand, degree + 1, &margin)) {
       continue;
     }
     mpz_set_ui(term, 0);                                     // primitive part, then a positive leading coefficient
@@ -390,7 +390,7 @@ static void trySingleDegree(algdepLattice_t *L, const longInteger_t bigN, int32_
     }
     out->found   = true;
     out->degree  = degree;
-    out->surplus = surplus;
+    out->margin  = margin;
     break;
   }
 
@@ -419,7 +419,7 @@ static bool_t algdepSearch(algdepLattice_t *L, const real_t *x, int32_t maxDegre
     mpz_set_ui(L->coeff[1], 1);
     out->found   = true;
     out->degree  = 1;
-    out->surplus = ALGDEP_MAX_CONFIDENCE;
+    out->margin  = ALGDEP_MAX_CONFIDENCE;
     longIntegerFree(bigN);
     return true;
   }
@@ -573,7 +573,7 @@ void fnAlgdep(uint16_t maxDegree) {
     temporaryInformation = TI_ALGDEP_POLY;                   // only when the matrix write succeeded, so a RAM full error keeps its message line
   }
   reallocateRegister(REGISTER_Y, dtReal34, 0, amNone);
-  int32ToReal34(out.surplus, REGISTER_REAL34_DATA(REGISTER_Y));
+  int32ToReal34(out.margin, REGISTER_REAL34_DATA(REGISTER_Y));
 
   latticeFree(L);
 }
@@ -673,10 +673,10 @@ void fnLindep(uint16_t unusedButMandatoryParameter) {
   }
 
   bool_t found = false;
-  int32_t surplus = 0;
+  int32_t margin = 0;
   if(latticeReduce(L)) {
     for(uint16_t cand = 0; cand < count && !found; cand++) {
-      if(!scoreCandidate(L, (int32_t)cand, (int32_t)count, &surplus)) {
+      if(!scoreCandidate(L, (int32_t)cand, (int32_t)count, &margin)) {
         continue;
       }
       for(uint16_t i = 0; i < count; i++) {
@@ -713,7 +713,7 @@ void fnLindep(uint16_t unusedButMandatoryParameter) {
     }
   }
   reallocateRegister(REGISTER_Y, dtReal34, 0, amNone);
-  int32ToReal34(surplus, REGISTER_REAL34_DATA(REGISTER_Y));
+  int32ToReal34(margin, REGISTER_REAL34_DATA(REGISTER_Y));
   latticeFree(L);
 }
 

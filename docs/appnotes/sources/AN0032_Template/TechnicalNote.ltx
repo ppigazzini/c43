@@ -1,0 +1,66 @@
+% SPDX-License-Identifier: GFDL-1.3-or-later
+% Copyright The WP43 and C47 Authors
+%
+% AN0032 -- The technical note template. A TechnicalNote.ltx sits beside its note's .ltx and holds the
+% working material behind the note: what was measured, how, what was decided and why. It is source
+% only; its PDF is never copied to docs/appnotes. Build from this directory with
+%
+%   TEXINPUTS=../style: lualatex TechnicalNote.ltx
+%
+% twice, so the table of contents and the cross references settle.
+
+\documentclass[canadian]{article}
+\usepackage{c47appnote}
+
+\notenumber{032}
+\noteshorttitle{Template, technical note}
+\notedate{2026-08-27}
+\notetitle{The Application Note Template: Technical Note}
+
+\begin{document}
+
+\notehead
+
+\technicalnotehead{0032}
+
+    The rule for what goes where is short.  Everything a user needs in order to learn or operate the
+    feature is in the application note.  Everything else is here: the measurements behind a figure the
+    note quotes, the method that produced a capture, the alternatives that were considered and why one
+    was taken, the traps that cost time, the checks that were run and what they found.  Write it so
+    that a maintainer, or a later reader with a search box, can find the reasoning without reading the
+    firmware, and do not write it for reading end to end.
+
+\tableofcontents
+
+\vspace{2em}
+
+\begin{revisions}
+    \revision{0.1}{2026-08-27}{DE.  First version, alongside \file{c47appnote.sty} v1.2 and its
+                               \cmd{technicalnotehead}.}
+\end{revisions}
+
+\section{The shape of an entry}
+
+    One section per topic, and each section answers three things: what was measured or decided, how,
+    and what it rests on.  A figure is stated with the command or the test case that produced it, so
+    it can be reproduced.  A decision names the alternative it displaced.
+
+    \subsection{What was measured}
+
+    State the figure and the instrument: the test harness over 2000 repetitions, \texttt{arm-none-eabi-size}
+    on the linked image, a capture from the simulator at \texttt{-{}-reset}.  Give the baseline the figure
+    is measured against.
+
+    \subsection{How}
+
+    The command line, the script, the test list.  A recipe that cannot be re-run is not a recipe.
+
+    \subsection{What it rests on}
+
+    The test case that pins the figure, or the statement that nothing pins it yet.
+
+\colophon{0.109.04.00}
+
+\authorblock{David Emerson}{https://davidemerson.com}{d@nnix.com}
+
+\end{document}

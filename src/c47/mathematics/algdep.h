@@ -21,12 +21,12 @@
   #define ALGDEP_SCALE        30
 
   /**
-   * Digits of surplus a candidate must clear before it is reported. Zero false positives over 400 pseudo random 34 digit values swept to degree 6.
+   * Digits of margin a candidate must clear before it is reported: the confidence less the digits the relation itself takes to specify. Zero false positives over 400 pseudo random 34 digit values swept to degree 6.
    */
   #define ALGDEP_MARGIN       8
 
   /**
-   * Ceiling on the confirmation surplus. A 34 digit register value is a RATIONAL, so an exact integer relation among its powers always exists at some height;
+   * Ceiling on the confidence, and so on the margin. A 34 digit register value is a RATIONAL, so an exact integer relation among its powers always exists at some height;
    * treating a zero residual as infinite confidence would report that relation instead of refusing. The input carries 34 digits and no verification can be
    * worth more than the data behind it.
    */
