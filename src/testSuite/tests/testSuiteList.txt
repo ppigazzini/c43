@@ -258,6 +258,8 @@ slvc
 slvp
 slvq
 stkexV4
+vtoeq
+vecreg
 agm
 
 decomp
@@ -502,6 +504,8 @@ shortint_restore_cov
 serialize_cov
 
 graphs_cov
+
+realtodouble_cov
 
 nested_cov
 
