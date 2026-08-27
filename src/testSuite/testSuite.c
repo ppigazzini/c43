@@ -76,6 +76,9 @@ void covMatrixEditorScroll(uint16_t which);
 void covIntegratePgm(uint16_t unusedButMandatoryParameter);
 void covNamedVariableCache(uint16_t unusedButMandatoryParameter);
 void covSumProd(uint16_t which);
+#if defined(OPTION_ALGDEP)
+  void covAlgdep(uint16_t which);
+#endif // OPTION_ALGDEP
 void covISumProd(uint16_t which);
 void covProgramFlow(uint16_t which);
 void covTvm(uint16_t which);
@@ -302,6 +305,7 @@ const funcTest_t funcTestNoParam[] = {
   {"fnIntegratePgmCov",          covIntegratePgm,             1 },
   {"fnNamedVarCacheCov",         covNamedVariableCache,       1 },
   {"fnSumProdCov",               covSumProd,                  1 },
+  {"fnAlgdepCov",                covAlgdep,                   1 },
   {"fnISumProdCov",              covISumProd,                 1 },
   {"fnProgramFlowCov",           covProgramFlow,              1 },
   {"fnTvmCov",                   covTvm,                      1 },
@@ -2290,6 +2294,35 @@ void covSumProd(uint16_t which) {
     fnProgrammableSum(label);
   }
 }
+
+#if defined(OPTION_ALGDEP)
+  // Algebraic number identification (algdep.c). The corpus supplies the value in X and FARG selects the form under test, so the fixture stays independent of the
+  // keyboard and menu wiring. Driving fnAlgdep directly also means the TM_VALUE degree bound is exercised by the command rows, not silently bypassed here.
+  //   0  x->POLY to degree 6,  coefficient vector left in X
+  //   1  x->POLY to degree 6,  the rendered polynomial left in X as a string
+  //   2  V->SUM=0 over the vector already in X
+  //   3  x->POLY to degree 10, for the cases that need the full sweep
+  //   4  x->POLY to degree 2,  so a lower bound provably refuses what degree 6 finds
+  void covAlgdep(uint16_t which) {
+    switch(which) {
+      case 1: {
+        fnAlgdep(6);
+        if(lastErrorCode == ERROR_NONE) {
+          const char *poly = algdepPolynomialString();
+          int32_t     len  = (int32_t)stringByteLength(poly);
+          reallocateRegister(REGISTER_X, dtString, TO_BLOCKS(len + 1), amNone);
+          xcopy(REGISTER_STRING_DATA(REGISTER_X), poly, len + 1);
+        }
+        break;
+      }
+      case 2:  fnLindep(NOPARAM); break;
+      case 3:  fnAlgdep(10);  break;
+      case 4:  fnAlgdep(2);   break;
+      default: fnAlgdep(6);   break;
+    }
+  }
+#endif // OPTION_ALGDEP
+
 
 void covISumProd(uint16_t which) {
   // Program-based indexed (long-integer) summation / product (isumprod.c). fnProgrammableiSum / fnProgrammableiProduct run the loaded program T (f(n)=n^2,

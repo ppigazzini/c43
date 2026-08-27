@@ -36,7 +36,7 @@
 %      chartink, and a chart gets at most that one. See the Charts section below for the arithmetic.
 
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{c47appnote}[2026/07/29 v1.1 C47/R47 application note design language]
+\ProvidesPackage{c47appnote}[2026/08/27 v1.2 C47/R47 application note design language]
 
 \newif\ifcan@fonts    \can@fontstrue
 \newif\ifcan@sansmath \can@sansmathtrue
@@ -379,6 +379,26 @@
   borderline west={1.6pt}{0pt}{warnink}, title={\lsc{Warning}}, #1}
 
 % ---------------------------------------------------------------------------------------------------
+% Technical note
+%
+% \technicalnotehead{NNN}     the fixed opening of a TechnicalNote.ltx, before \tableofcontents
+%
+% A note may keep a TechnicalNote.ltx beside its .ltx: the working material behind the note, in the
+% same format, built with the same command, and never copied to docs/appnotes. Everything a user needs
+% in order to learn or operate the feature belongs in the note itself; the technical note is where the
+% rest goes, so that the note can be short and the detail is not lost. The head says so in the same
+% words every time, so a reader landing on the file knows at once what it is and what it is not.
+% ---------------------------------------------------------------------------------------------------
+\newcommand{\technicalnotehead}[1]{%
+  \begin{warning}[title={\lsc{Technical note}}]
+    This file is the technical companion to application note AN#1, and it is not part of it.  It is
+    machine-generated working material: the reasoning, measurements and checks behind the note, kept
+    as a record, checked for the facts it states but not edited for reading.  Everything a user needs
+    in order to learn or operate the feature is in the application note.  Nothing here is required to
+    use the calculator.
+  \end{warning}}
+
+% ---------------------------------------------------------------------------------------------------
 % Listing styles
 %
 % c47text   a plain-text excerpt: a state file, a t47 script, a menu dump
@@ -595,7 +615,7 @@
   Display face      & JuliaMono, from \href{https://juliamono.netlify.app}{juliamono.netlify.app} \\
   \addlinespace
   Typeset with      & \texttt{lualatex}, TeX Live 2025 \\
-  Design language   & \texttt{c47appnote} v1.1, \file{docs/appnotes/sources/style} \\
+  Design language   & \texttt{c47appnote} v1.2, \file{docs/appnotes/sources/style} \\
   Charts            & \texttt{pgfplots}, one hue and the grey magnitude ramp \\
   \addlinespace
   Screen captures   & the GTK simulator at \texttt{-{}-reset}, upscaled 3$\times$ with a point filter \\
