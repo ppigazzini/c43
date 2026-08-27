@@ -3119,7 +3119,51 @@ static void setScreenUpdateFromMenu(int16_t id, menuOps_t op) {
 
 bool_t BASE_OVERRIDEONCE = false;
 
+static int16_t menuTopLineY     = 0;                                                     // the row the menu top line and its triangles are drawn on
+static bool_t  menuTopLineShown = false;                                                 // false while the open menu has no top line
+
+void showMenuTopLine(void) {
+  int16_t x;
+
+  if(!menuTopLineShown) {
+    return;
+  }
+
+  for(x=0; x < (GRAPHMODE ? SCREEN_WIDTH / 3 : SCREEN_WIDTH); x++) {
+    if(x%8 < 4) {
+      setBlackPixel(x, menuTopLineY);
+    }
+    else {
+      setWhitePixel(x, menuTopLineY);
+    }
+  }
+
+                                   //JMvv    //triangle centre point  // Triangles indicating more menus
+  #define t 5
+  #define t_o (1.6*t)                                                        //offset
+  #define tt_o 2                                                             //total offset
+  lcd_fill_rect(0, (uint32_t)(menuTopLineY-t), 20, t+1, 0);                  // (see screen.c: _selectiveClearScreen)
+  uint32_t xx;
+  for(xx=0; xx<=t; xx++) {
+    if(!catalog) {
+      lcd_fill_rect(xx,       (uint32_t)(tt_o-t + menuTopLineY-xx+t),   2*(t-xx), 1, true );
+      lcd_fill_rect(xx + t_o, (uint32_t)(tt_o-t + menuTopLineY-t+xx+t), 2*(t-xx), 1, true );
+    }
+    else {
+      if(xx!=t) {
+        lcd_fill_rect(xx,                  (uint32_t)(tt_o-t + menuTopLineY-xx+t),   2, 1, true );
+        lcd_fill_rect(xx+ 2*(t-xx)-1,      (uint32_t)(tt_o-t + menuTopLineY-xx+t),   2, 1, true );
+        lcd_fill_rect(xx+ t_o,             (uint32_t)(tt_o-t + menuTopLineY-t+xx+t), 2, 1, true );
+        lcd_fill_rect(xx+ t_o+ 2*(t-xx)-1, (uint32_t)(tt_o-t + menuTopLineY-t+xx+t), 2, 1, true );
+      }
+    }
+                                                                      //JM ^^
+  }
+}
+
+
 void showSoftmenuCurrentPart(void) {
+  menuTopLineShown = false;
   if(currentMenu() == -MNU_HOME) {
     changeToHOME();
   }
@@ -3618,37 +3662,9 @@ void showSoftmenuCurrentPart(void) {
       yDotted = 217 - SOFTMENU_HEIGHT * yDotted;
 
       if(dottedTopLine && (!GRAPHMODE || softmenu[m].menuItem == -MNU_PLOT_FUNC)) {
-        for(x=0; x < (GRAPHMODE ? SCREEN_WIDTH / 3 : SCREEN_WIDTH); x++) {
-          if(x%8 < 4) {
-            setBlackPixel(x, yDotted);
-          }
-          else {
-            setWhitePixel(x, yDotted);
-          }
-        }
-
-
-                                         //JMvv    //triangle centre point  // Triangles indicating more menus
-        #define t 5
-        #define t_o (1.6*t)                                                        //offset
-        #define tt_o 2                                                             //total offset
-        lcd_fill_rect(0, (uint32_t)(yDotted-t), 20, t+1, 0);                       // (see screen.c: _selectiveClearScreen)
-        uint32_t xx;
-        for(xx=0; xx<=t; xx++) {
-          if(!catalog) {
-            lcd_fill_rect(xx,       (uint32_t)(tt_o-t + yDotted-xx+t),   2*(t-xx), 1, true );
-            lcd_fill_rect(xx + t_o, (uint32_t)(tt_o-t + yDotted-t+xx+t), 2*(t-xx), 1, true );
-          }
-          else {
-            if(xx!=t) {
-              lcd_fill_rect(xx,                  (uint32_t)(tt_o-t + yDotted-xx+t),   2, 1, true );
-              lcd_fill_rect(xx+ 2*(t-xx)-1,      (uint32_t)(tt_o-t + yDotted-xx+t),   2, 1, true );
-              lcd_fill_rect(xx+ t_o,             (uint32_t)(tt_o-t + yDotted-t+xx+t), 2, 1, true );
-              lcd_fill_rect(xx+ t_o+ 2*(t-xx)-1, (uint32_t)(tt_o-t + yDotted-t+xx+t), 2, 1, true );
-            }
-          }
-                                                                            //JM ^^
-        }
+        menuTopLineY     = yDotted;
+        menuTopLineShown = true;
+        showMenuTopLine();
       }
     }
     showShiftState(); //JM

@@ -6011,6 +6011,9 @@ static void displayLRtemporaryInformation(char *prefix1, char *prefix2, char *pr
             lcd_refresh_dma();             //If this is not here, menu generation is not reliable, and presses are missed. Not sure why.
           #endif //DMCP_BUILD
         }
+        else {
+          showMenuTopLine();               //the stack clear and the X line take the top rows of the menu, so draw them again when the menu itself is not drawn
+        }
         if(programRunStop == PGM_STOPPED || programRunStop == PGM_WAITING) {
           hourGlassIconEnabled = false;
         }
