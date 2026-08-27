@@ -3418,6 +3418,9 @@ void fnC47Show(uint16_t fnShow_param) {
 
     displayFormat = DF_ALL;
     displayFormatDigits = 0;
+    // Stash the user format
+    showMatrixUserDisplayFormat = savedDisplayFormat;
+    showMatrixUserDisplayFormatDigits = savedDisplayFormatDigits;
     clearSystemFlag(FLAG_IRFRAC);
 
 

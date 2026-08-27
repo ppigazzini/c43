@@ -1170,6 +1170,7 @@ noPolarVector:
 
 #define NUMERIC_FONT_HEIGHT_ (NUMERIC_FONT_HEIGHT - 4)        // reduce font spacing to easily bind the matrix lines without any complicated pixel manipulation
 #define STANDARD_FONT_HEIGHT_ (STANDARD_FONT_HEIGHT - 2)      // reduce font spacing to easily bind the matrix lines without any complicated pixel manipulation
+#define UNSHRUNK_WIDTH        9999                            // above any rendered string, so real34ToDisplayString keeps the requested digit count
 
 void getRealMatrixIntegerColumns(const real34Matrix_t *matrix, uint16_t dispFormat, uint16_t cols, uint16_t sRow, uint16_t sCol, uint16_t maxRows, uint16_t maxCols, bool_t *allElementsInColAreIntegers) {
   // the one copy of the integer-column rule, used by the viewer and by updateMatrixHeightCache so the height cache and the drawn matrix cannot drift apart
@@ -1189,6 +1190,84 @@ void getRealMatrixIntegerColumns(const real34Matrix_t *matrix, uint16_t dispForm
   }
 }
 
+// The SHOW vertical vector test
+// A plain vector shows one element per line; tagged and polar vectors keep the one-line form, and so does the stack line during an active SHOW state.
+static bool_t showsVerticalVector(const matrixHeader_t *header, int16_t prefixWidth, bool_t regXposition) {
+  const uint32_t rows = header->matrixRows;
+  const uint32_t cols = header->matrixColumns;
+  return SHOWMODE && prefixWidth > 0 && !regXposition
+      && (rows == 1 || cols == 1) && rows * cols >= 2
+      && getTagAngularMode(header->mtag) == amNone && !is2dVectorPolar(header->mtag);
+}
+
+// The vertical vector budget
+// Screen width less prefix, brackets and the ^T of a transposed row vector.
+static int16_t showsVerticalVectorMaxWidth(const matrixHeader_t *header, const font_t *font, int16_t prefixWidth) {
+  return SCREEN_WIDTH - 1 - prefixWidth - stringWidth("[", font, true, true) - stringWidth(STD_MAT_BR, font, true, true) - (header->matrixRows == 1 ? stringWidth(STD_SUP_BOLD_T, font, true, true) : 0);
+}
+
+// SHOW format and vector reshape
+// M.ALL set: the optimised ALL page. M.ALL clear: the stashed user format. A row vector folds to a column, marked ^T.
+static bool_t reshapeVerticalVector(const matrixHeader_t *header, int16_t prefixWidth, bool_t regXposition, int *rows, int *cols, bool_t *colVector, bool_t *transposedVector) {
+  const bool_t verticalVector = showsVerticalVector(header, prefixWidth, regXposition);
+  *colVector = false;
+  *transposedVector = false;
+  if(SHOWMODE && prefixWidth > 0) {
+    displayFormat = getSystemFlag(FLAG_M_ALL) ? DF_ALL : showMatrixUserDisplayFormat;
+    displayFormatDigits = getSystemFlag(FLAG_M_ALL) ? 0 : showMatrixUserDisplayFormatDigits;   // one M.ALL page, digits 0
+  }
+  if(verticalVector) {
+    if(*rows == 1) {                                   // a row vector folds, marked ^T
+      *transposedVector = true;
+      *rows = *cols;
+      *cols = 1;
+    }
+  }
+  else if(*cols == 1 && *rows > 1) {
+    *colVector = true;
+    *cols = *rows;
+    *rows = 1;
+  }
+  return verticalVector;
+}
+
+// The SIG fit of one value
+// Lowers the SIG count with the window at 34; the internal width shrink flips plain values to sci. Returns true when digits shed.
+static bool_t sigFitReal34(const real34_t *value, uint8_t tag, char *dest, const font_t *font, int16_t budget, bool_t frontSpace) {
+  const uint8_t tmpDigits = displayFormatDigits;
+  int ddFree = 33;
+  for(int dd = 33; dd >= 1; dd--) {                    // SIG n shows n+1 digits
+    displayFormatDigits = dd;
+    real34ToDisplayString(value, tag, dest, font, UNSHRUNK_WIDTH, 34, LIMITEXP, frontSpace, LIMITIRFRAC);
+    if(strstr(dest, STD_SUB_10) == NULL) {             // the unconstrained best count
+      ddFree = dd;
+      break;
+    }
+  }
+  int chosen = 0;
+  int fallback = 0;
+  for(int dd = 33; dd >= 1; dd--) {
+    displayFormatDigits = dd;
+    real34ToDisplayString(value, tag, dest, font, UNSHRUNK_WIDTH, 34, LIMITEXP, frontSpace, LIMITIRFRAC);
+    if(stringWidth(dest, font, true, true) <= budget) {
+      if(strstr(dest, STD_SUB_10) == NULL) {           // plain wins over sci
+        chosen = dd;
+        break;
+      }
+      if(fallback == 0) {
+        fallback = dd;                                 // sci-only fallback count
+      }
+    }
+  }
+  if(chosen == 0) {
+    chosen = fallback > 0 ? fallback : 1;
+    displayFormatDigits = chosen;
+    real34ToDisplayString(value, tag, dest, font, UNSHRUNK_WIDTH, 34, LIMITEXP, frontSpace, LIMITIRFRAC);
+  }
+  displayFormatDigits = tmpDigits;
+  return chosen < ddFree;                              // shed when below the free fit
+}
+
 // dest NULL draws the matrix. dest non-NULL collects a one-row vector into dest as a string and draws nothing. Each element is formatted at the end of dest,
 // so dest is also the element scratch. tmpString is touched only when dest is NULL, so tmpString itself is a valid dest.
 void showRealMatrix(const real34Matrix_t *matrix, int16_t prefixWidth, bool_t regXposition, char *dest) {
@@ -1202,7 +1281,7 @@ void showRealMatrix(const real34Matrix_t *matrix, int16_t prefixWidth, bool_t re
   const font_t *font;
   int16_t fontHeight = NUMERIC_FONT_HEIGHT_;
   int16_t maxWidth = MATRIX_LINE_WIDTH - prefixWidth;
-  int16_t colWidth[MATRIX_MAX_COLUMNS] = {}, rPadWidth[MATRIX_MAX_ROWS * MATRIX_MAX_COLUMNS] = {};
+  int16_t colWidth[MATRIX_MAX_COLUMNS] = {}, rPadWidth[MATRIX_MAX_ROWS_ON_SHOW * MATRIX_MAX_COLUMNS] = {};
   bool_t allElementsInColAreIntegers[MATRIX_MAX_COLUMNS] = {};
   const bool_t forEditor = matrix == &openMatrixMIMPointer.realMatrix;
   const uint16_t sRow = forEditor ? scrollRow : 0;
@@ -1212,12 +1291,12 @@ void showRealMatrix(const real34Matrix_t *matrix, int16_t prefixWidth, bool_t re
 
   Y_POS = Y_POSITION_OF_REGISTER_X_LINE - NUMERIC_FONT_HEIGHT_;
 
-  bool_t colVector = false;
-  if(cols == 1 && rows > 1) {
-    colVector = true;
-    cols = rows;
-    rows = 1;
-  }
+  // Reshape and page format
+  bool_t colVector, transposedVector;
+  const bool_t verticalVector = reshapeVerticalVector(&matrix->header, prefixWidth, regXposition, &rows, &cols, &colVector, &transposedVector);
+  const uint16_t showFormat = displayFormat;           // restored on the font retry
+  const bool_t showPage = SHOWMODE && prefixWidth > 0 && !regXposition;   // the SHOW page, never the stack line
+  const bool_t fixPage = showPage && displayFormat == DF_FIX;
 
   // one row only: a multi-row matrix or the editor's matrix gives an empty dest and shows [n×n Matrix]
   if(dest != NULL && (forEditor || rows > 1)) {
@@ -1233,8 +1312,9 @@ void showRealMatrix(const real34Matrix_t *matrix, int16_t prefixWidth, bool_t re
     strcpy(dest, "[");
   }
 
+  // The row limit per context
   uint16_t maxCols = cols > MATRIX_MAX_COLUMNS ? MATRIX_MAX_COLUMNS : cols;
-  const uint16_t rowLimit = (!regXposition && prefixWidth > 0) ? (SHOWMODE ? MATRIX_MAX_ROWS : MATRIX_MAX_ROWS_ON_VIEW) : MATRIX_MAX_ROWS_ON_STACK;
+  const uint16_t rowLimit = (!regXposition && prefixWidth > 0) ? (SHOWMODE ? MATRIX_MAX_ROWS_ON_SHOW : MATRIX_MAX_ROWS_ON_VIEW) : MATRIX_MAX_ROWS_ON_STACK;
   const uint16_t maxRows = rows > rowLimit ? rowLimit : rows;
     if(maxCols + sCol >= cols) {
       maxCols = cols - sCol;
@@ -1245,13 +1325,21 @@ void showRealMatrix(const real34Matrix_t *matrix, int16_t prefixWidth, bool_t re
 
   videoMode_t vm = vmNormal;
 
+  // The font choice
   font = &numericFont;
-  if(rows >= (forEditor ? 4 : 5)){
+  if(rows >= (showPage ? 6 : (forEditor ? 4 : 5)) || (verticalVector && displayFormat == DF_SF && getSystemFlag(FLAG_SIGZEROS))){   // SHOW fits 5 numeric rows; padded SIG takes the small font
 smallFont:
     font = &standardFont;
     fontHeight = STANDARD_FONT_HEIGHT_;
     Y_POS = Y_POSITION_OF_REGISTER_X_LINE - STANDARD_FONT_HEIGHT_;
     //maxWidth = MATRIX_LINE_WIDTH_SMALL * 4 - 20;
+  }
+  // The vertical page layout
+  if(verticalVector) {
+    maxWidth = showsVerticalVectorMaxWidth(&matrix->header, font, prefixWidth);   // same budget the column-width function fits against
+  }
+  if(maxRows > MATRIX_MAX_ROWS) {
+    fontHeight = STANDARD_FONT_HEIGHT_ - 1;                      // 11 rows at 19 px fit the screen
   }
 
   if(!forEditor) {
@@ -1268,10 +1356,11 @@ smallFont:
     Y_POS += (maxRows == 1 ? STANDARD_FONT_HEIGHT_ : REGISTER_LINE_HEIGHT - STANDARD_FONT_HEIGHT_);
   }
 
-  getRealMatrixIntegerColumns(matrix, tmpDisplayFormat, cols, sRow, sCol, maxRows, maxCols, allElementsInColAreIntegers);
+  // Measure the column widths
+  getRealMatrixIntegerColumns(matrix, displayFormat, cols, sRow, sCol, maxRows, maxCols, allElementsInColAreIntegers);   // the selected page format
 
   int16_t baseWidth = (leftEllipsis ? stringWidth(STD_ELLIPSIS " ", font, true, true) : 0) + (rightEllipsis ? stringWidth(" " STD_ELLIPSIS, font, true, true) : 0);
-  int16_t mtxWidth = getRealMatrixColumnWidths(matrix, prefixWidth, font, colWidth, rPadWidth, &digits, maxCols, allElementsInColAreIntegers);
+  int16_t mtxWidth = getRealMatrixColumnWidths(matrix, prefixWidth, regXposition, font, colWidth, rPadWidth, &digits, maxCols, allElementsInColAreIntegers);
   bool_t noFix = (mtxWidth < 0);
   mtxWidth = abs(mtxWidth);
   totalWidth = baseWidth + mtxWidth;
@@ -1280,22 +1369,23 @@ smallFont:
     displayFormat = getSystemFlag(FLAG_ENGOVR) ? DF_ENG : DF_SCI;
     displayFormatDigits = digits;
   }
-  if(totalWidth > maxWidth || leftEllipsis) {
+  // Shed digits: retry small font
+  if(totalWidth > maxWidth || leftEllipsis || (showPage && font == &numericFont && digits < 34)) {
     if(font == &numericFont) {
-      displayFormat = tmpDisplayFormat;
+      displayFormat = showFormat;
       displayFormatDigits = tmpDisplayFormatDigits;
       goto smallFont;
     }
     else {
-      if(tmpDisplayFormat == DF_ALL || getSystemFlag(FLAG_M_ALL)) { //user format used unless ALL will be biased to make it fit
-        displayFormat = DF_SCI;
+      if(tmpDisplayFormat == DF_ALL || getSystemFlag(FLAG_M_ALL)) {     // user format used unless ALL will be biased to make it fit
+        displayFormat = getSystemFlag(FLAG_ENGOVR) ? DF_ENG : DF_SCI;   // ENGOVR decides the exponent form everywhere
         displayFormatDigits = 3;
       }
-      mtxWidth = getRealMatrixColumnWidths(matrix, prefixWidth, font, colWidth, rPadWidth, &digits, maxCols, allElementsInColAreIntegers);
+      mtxWidth = getRealMatrixColumnWidths(matrix, prefixWidth + baseWidth, regXposition, font, colWidth, rPadWidth, &digits, maxCols, allElementsInColAreIntegers);   // the ellipsis takes its width off the budget, else the fit is measured without it
       noFix = (mtxWidth < 0);
       mtxWidth = abs(mtxWidth);
       totalWidth = baseWidth + mtxWidth;
-      if(totalWidth > maxWidth) {
+      if(totalWidth > maxWidth && maxCols > 1) {     // the width call fits without the ellipsis the caller adds, so an unfloored shrink strips every column
         maxCols--;
         goto smallFont;
       }
@@ -1321,6 +1411,7 @@ smallFont:
   baseWidth -= stringWidth(STD_SPACE_FIGURE, font, true, true);
   baseWidth += 3;
 
+  // Brackets and x position
   char endChar[6];
   endChar[0] = 0;
   #if defined(OPTION_VECTOR)
@@ -1344,6 +1435,7 @@ smallFont:
     X_POS = SCREEN_WIDTH - 1 - ((colVector ? stringWidth("[", font, true, true) + stringWidth(endChar, font, true, true) + stringWidth(STD_SUP_BOLD_T, font, true, true) : stringWidth("[", font, true, true) + stringWidth(endChar, font, true, true)) + baseWidth) - (font == &standardFont ? 0 : 1);
   }
 
+// Blank the page area
 if(toDisplay) {
   if(forEditor) {
     clearRegisterLine(REGISTER_X, true, true);
@@ -1356,12 +1448,13 @@ if(toDisplay) {
       }
   }
   else if(!regXposition && prefixWidth > 0) {
-    lcd_fill_rect(X_POS, Y_POS - (maxRows - 1) * fontHeight, stringWidth("[", font, true, true) + baseWidth + stringWidth(endChar, font, true, true), (maxRows - 1) * fontHeight + (font == &numericFont ? NUMERIC_FONT_HEIGHT : STANDARD_FONT_HEIGHT), LCD_SET_VALUE); //blank the area behind the matrix
+    lcd_fill_rect(X_POS, Y_POS - (maxRows - 1) * fontHeight, stringWidth("[", font, true, true) + baseWidth + stringWidth(endChar, font, true, true) + (transposedVector ? stringWidth(STD_SUP_BOLD_T, font, true, true) : 0), (maxRows - 1) * fontHeight + (font == &numericFont ? NUMERIC_FONT_HEIGHT : STANDARD_FONT_HEIGHT), LCD_SET_VALUE); //blank the area behind the matrix
   }
   else {   // the stack position: a partial refresh leaves stale register text in the band the matrix covers
     lcd_fill_rect(X_POS, Y_POS - (maxRows - 1) * fontHeight, stringWidth("[", font, true, true) + baseWidth + stringWidth(endChar, font, true, true), (maxRows - 1) * fontHeight + (font == &numericFont ? NUMERIC_FONT_HEIGHT_ : STANDARD_FONT_HEIGHT_), LCD_SET_VALUE);
   }
 }
+  // Draw the rows
   const uint16_t displayFormat1 = displayFormat;
   const uint8_t displayFormatDigits1 = displayFormatDigits;
 
@@ -1412,10 +1505,15 @@ real_t aa, bb, cc;
         real34_t element;
 
         if(displayFormat != DF_ALL) {
-          digits = 15;
+          digits = fixPage ? 33 : (showPage ? 34 : 15);   // SHOW opens to 34 digits; the FIX page window is 33 so e33 up takes the sci form
         }
         extractVectorElement34(matrix, j, (i+sRow)*cols+j+sCol, rows, cols, &element, &toBeAngle, digits, &aa, &bb, &cc);
-        real34ToDisplayString(&element, toBeAngle, elem, font, colWidth[j], digits, LIMITEXP, FRONTSPACE, cols*rows > 3 ? LIMITIRFRAC : LIGHTIRFRAC);
+        if(displayFormat == DF_SF && verticalVector) {
+          sigFitReal34(&element, toBeAngle, elem, font, maxWidth - 4, FRONTSPACE);   // same budget as measured
+        }
+        else {
+          real34ToDisplayString(&element, toBeAngle, elem, font, colWidth[j], digits, LIMITEXP, FRONTSPACE, cols*rows > 3 ? LIMITIRFRAC : LIGHTIRFRAC);
+        }
 
         #if STRIP_INTEGER_MATRIX_RADIX
           if(allElementsInColAreIntegers[j]) {
@@ -1457,31 +1555,62 @@ real_t aa, bb, cc;
 
   }
 
+  if(toDisplay && transposedVector) {                  // the ^T on the closing bracket
+    showString(STD_SUP_BOLD_T, font, X_POS + stringWidth("[", font, true, true) + stringWidth(STD_MAT_BR, font, true, true) + baseWidth, Y_POS, vmNormal, true, false);
+  }
 
+  // Restore the format globals
   displayFormat = tmpDisplayFormat;
   displayFormatDigits = tmpDisplayFormatDigits;
 
 }
 
-int16_t getRealMatrixColumnWidths(const real34Matrix_t *matrix, int16_t prefixWidth, const font_t *font, int16_t *colWidth, int16_t *rPadWidth, int16_t *digits, uint16_t maxCols, bool_t *allElementsInColAreIntegers) {
+int16_t getRealMatrixColumnWidths(const real34Matrix_t *matrix, int16_t prefixWidth, bool_t regXposition, const font_t *font, int16_t *colWidth, int16_t *rPadWidth, int16_t *digits, uint16_t maxCols, bool_t *allElementsInColAreIntegers) {
+  // The measured page shape
   char tmpString[200];
-  const bool_t colVector = matrix->header.matrixColumns == 1 && matrix->header.matrixRows > 1;
-  const int rows = colVector ? 1 : matrix->header.matrixRows;
-  const int actualCols = colVector ? matrix->header.matrixRows : matrix->header.matrixColumns;
+  const bool_t showPage = SHOWMODE && prefixWidth > 0 && !regXposition;   // the SHOW page, never the stack line
+  const bool_t fixPage = showPage && displayFormat == DF_FIX;
+  const bool_t verticalVector = showsVerticalVector(&matrix->header, prefixWidth, regXposition);   // one shared column under SHOW
+  const bool_t colVector = !verticalVector && matrix->header.matrixColumns == 1 && matrix->header.matrixRows > 1;
+  const int rows = verticalVector ? matrix->header.matrixRows * matrix->header.matrixColumns : colVector ? 1 : matrix->header.matrixRows;
+  const int actualCols = verticalVector ? 1 : colVector ? matrix->header.matrixRows : matrix->header.matrixColumns;
   const int cols = (actualCols > maxCols) ? maxCols : actualCols;   // clamp for safety
-  const int maxRows = rows > MATRIX_MAX_ROWS ? MATRIX_MAX_ROWS : rows;
+  const int rowLimit = showPage ? MATRIX_MAX_ROWS_ON_SHOW : MATRIX_MAX_ROWS;   // SHOW takes more rows
+  const int maxRows = rows > rowLimit ? rowLimit : rows;
   const bool_t forEditor = matrix == &openMatrixMIMPointer.realMatrix;
   const uint16_t sRow = forEditor ? scrollRow : 0;
   const uint16_t sCol = forEditor ? scrollColumn : 0;
-  const int16_t maxWidth = MATRIX_LINE_WIDTH - prefixWidth;
+  // The width budget
+  const int16_t maxWidth = verticalVector ? showsVerticalVectorMaxWidth(&matrix->header, font, prefixWidth) : MATRIX_LINE_WIDTH - prefixWidth;
   int16_t totalWidth = 0;
   int16_t maxRightWidth[MATRIX_MAX_COLUMNS] = {};
   int16_t maxLeftWidth[MATRIX_MAX_COLUMNS] = {};
   const int16_t exponentOutOfRange = 0x4000;
   bool_t noFix = false; const int16_t dspDigits = displayFormatDigits;
+  bool_t sfShed = false;                               // a row shed digits
 
+  // The SHOW starting count
   uint16_t startDigitCountDown = max(min(displayFormatDigits*(displayFormat == DF_ALL ? 2 : 1), max((50/cols-2), 0) ), 10);
-  if(isMatrix3dVector(rows, cols)) {
+  if(showPage) {
+    startDigitCountDown = 34;   // start at full precision
+    if(displayFormat == DF_SF) {
+      startDigitCountDown = 33;                        // SIG n shows n+1 digits
+    }
+    else if(displayFormat == DF_FIX) {                 // cap FIX at 34 total digits
+      int16_t maxE = 0;
+      for(int i = 0; i < maxRows; i++) {
+        for(int j = 0; j < maxCols; j++) {
+          const real34_t *e34 = &matrix->matrixElements[(i+sRow)*actualCols+j+sCol];
+          const int16_t e = real34IsZero(e34) ? 0 : real34GetExponent(e34) + real34Digits(e34) - 1;
+          if(!allElementsInColAreIntegers[j] && e > maxE && e <= 32) {   // plain-renderable rows only; e33 up takes the sci form through the 33 window
+            maxE = e;
+          }
+        }
+      }
+      startDigitCountDown = max(min(33 - maxE, 99), 1);
+    }
+  }
+  else if(isMatrix3dVector(rows, cols)) {
     startDigitCountDown = 5;
   }
   else if(isMatrix2dVector(rows, cols)) {
@@ -1491,6 +1620,10 @@ int16_t getRealMatrixColumnWidths(const real34Matrix_t *matrix, int16_t prefixWi
   begin:
   for(int k = startDigitCountDown; k >= 1; k--) {                                    //HERE IS THE TIME WASTER - CYCLING THROUGH 15 PRECISIONS !! REDUCE SIGNIFICANTLY from 15 to settingx2 or setting
       if(displayFormat == DF_ALL) {
+        *digits = k;
+      }
+      else if(showPage) {   // the shared maximised count
+        displayFormatDigits = (displayFormat == DF_SF && verticalVector) ? 34 : k;
         *digits = k;
       }
     if(displayFormat == DF_ALL && noFix && getSystemFlag(FLAG_M_ALL)) { // something like SCI
@@ -1507,9 +1640,10 @@ int16_t getRealMatrixColumnWidths(const real34Matrix_t *matrix, int16_t prefixWi
         real34_t r34Val;
 //      real34Copy(&matrix->matrixElements[(i+sRow)*cols+j+sCol], &r34Val);
 
+        // Measure one element
         uint8_t toBeAngle = amNone;
         displayVectorAngle(matrix, j, rows, cols, &toBeAngle);
-        uint16_t calcDigits = (displayFormat == DF_ALL && !allElementsInColAreIntegers[j]) ? k : 15;   // an all-integer column is at 15-d hence measured at 15 digits
+        uint16_t calcDigits = (displayFormat == DF_ALL && !allElementsInColAreIntegers[j]) ? k : (fixPage ? 33 : (showPage ? 34 : 15));   // integer columns at 15 digits, SHOW at 34; the FIX page window is 33
         extractVectorElement34(matrix, j, (i+sRow)*actualCols+j+sCol, rows, cols, &r34Val, &toBeAngle, calcDigits, &aa, &bb, &cc);   // a row steps by the matrix width, not by the count of columns on screen
 
         bool_t r34sign = real34IsNegative(&r34Val);
@@ -1525,7 +1659,15 @@ int16_t getRealMatrixColumnWidths(const real34Matrix_t *matrix, int16_t prefixWi
         }
 
 
-        real34ToDisplayString(&r34Val, toBeAngle, tmpString, font, maxWidth, calcDigits, LIMITEXP, FRONTSPACE, cols*rows > 3 ? LIMITIRFRAC : LIGHTIRFRAC);
+        if(displayFormat == DF_SF && verticalVector) {
+          if(sigFitReal34(&r34Val, toBeAngle, tmpString, font, maxWidth - 4, FRONTSPACE)) {   // per-row SIG self-fit
+            sfShed = true;
+          }
+        }
+        else {
+          // no internal shrink under SHOW: it hides shed digits and flips SIG to sci; the k countdown does the fitting
+          real34ToDisplayString(&r34Val, toBeAngle, tmpString, font, showPage ? UNSHRUNK_WIDTH : maxWidth, calcDigits, LIMITEXP, FRONTSPACE, cols*rows > 3 ? LIMITIRFRAC : LIGHTIRFRAC);
+        }
         #if STRIP_INTEGER_MATRIX_RADIX
           if(allElementsInColAreIntegers[j]) {
             stripTrailingRadix(tmpString);
@@ -1540,9 +1682,10 @@ int16_t getRealMatrixColumnWidths(const real34Matrix_t *matrix, int16_t prefixWi
           goto begin; // redo
         }
 
+        // Align on the radix
         int16_t width = stringWidth(tmpString, font, true, true) + 1;
         rPadWidth[i * MATRIX_MAX_COLUMNS + j] = 0;
-        if(strstr(tmpString, ".") || strstr(tmpString, ",")) {
+        if((strstr(tmpString, ".") || strstr(tmpString, ",")) && !(verticalVector && displayFormat == DF_SF)) {   // vector SIG skips the line-up
           for(char *xStr = tmpString; *xStr != 0; xStr++) {
             if(((displayFormat != DF_ENG && (displayFormat != DF_ALL || !getSystemFlag(FLAG_ENGOVR))) && (*xStr == '.' || *xStr == ',')) ||
                ((displayFormat == DF_ENG || (displayFormat == DF_ALL && getSystemFlag(FLAG_ENGOVR))) && xStr[0] == (char)0x80 && (xStr[1] == (char)0x87 || xStr[1] == (char)0xd7))) {  //STD_CROSS
@@ -1569,6 +1712,7 @@ int16_t getRealMatrixColumnWidths(const real34Matrix_t *matrix, int16_t prefixWi
     displayFormat = displayFormat1;
     displayFormatDigits = displayFormatDigits1;
 
+    // Exponent rows widen the column
     for(int i = 0; i < maxRows; i++) {
       for(int j = 0; j < maxCols; j++) {
         if(rPadWidth[i * MATRIX_MAX_COLUMNS + j] & exponentOutOfRange) {
@@ -1589,6 +1733,7 @@ int16_t getRealMatrixColumnWidths(const real34Matrix_t *matrix, int16_t prefixWi
         }
       }
     }
+    // Sum and test the fit
     for(int j = 0; j < maxCols; j++) {
       colWidth[j] = (maxLeftWidth[j] + maxRightWidth[j]);
       totalWidth += colWidth[j] + stringWidth(STD_SPACE_FIGURE, font, true, true);   // one gap per column and a 3 pixel end margin, the sum the drawing code lays out, so the fit is neither heavy nor light
@@ -1598,11 +1743,11 @@ int16_t getRealMatrixColumnWidths(const real34Matrix_t *matrix, int16_t prefixWi
       displayFormat = DF_ALL;
       displayFormatDigits = dspDigits;
     }
-    if(displayFormat != DF_ALL) {
+    if(displayFormat != DF_ALL && !showPage) {
       break;
     }
     else if(totalWidth <= maxWidth) {
-      *digits = k;
+      *digits = (showPage && k == startDigitCountDown && !sfShed) ? 34 : k;   // nothing shed: the font retry rests
       break;
     }
     else if(k > 1) {
@@ -1627,7 +1772,7 @@ void showComplexMatrix(const complex34Matrix_t *matrix, int16_t prefixWidth, ang
   int16_t fontHeight = NUMERIC_FONT_HEIGHT_;
   int16_t maxWidth = MATRIX_LINE_WIDTH - prefixWidth;
   int16_t colWidth[MATRIX_MAX_COLUMNS] = {}, colWidth_r[MATRIX_MAX_COLUMNS] = {}, colWidth_i[MATRIX_MAX_COLUMNS] = {};
-  int16_t rPadWidth_r[MATRIX_MAX_ROWS * MATRIX_MAX_COLUMNS] = {}, rPadWidth_i[MATRIX_MAX_ROWS * MATRIX_MAX_COLUMNS] = {};
+  int16_t rPadWidth_r[MATRIX_MAX_ROWS_ON_SHOW * MATRIX_MAX_COLUMNS] = {}, rPadWidth_i[MATRIX_MAX_ROWS_ON_SHOW * MATRIX_MAX_COLUMNS] = {};
   const bool_t forEditor = matrix == &openMatrixMIMPointer.complexMatrix;
   const uint16_t sRow = forEditor ? scrollRow : 0;
   uint16_t sCol = forEditor ? scrollColumn : 0;
@@ -1638,17 +1783,16 @@ void showComplexMatrix(const complex34Matrix_t *matrix, int16_t prefixWidth, ang
 
   Y_POS = Y_POSITION_OF_REGISTER_X_LINE - NUMERIC_FONT_HEIGHT_;
 
-  bool_t colVector = false;
-  if(cols == 1 && rows > 1) {
-    colVector = true;
-    cols = rows;
-    rows = 1;
-  }
+  // Reshape and page format
+  bool_t colVector, transposedVector;
+  const bool_t verticalVector = reshapeVerticalVector(&matrix->header, prefixWidth, regXposition, &rows, &cols, &colVector, &transposedVector);
+  const bool_t showPage = SHOWMODE && prefixWidth > 0 && !regXposition;   // the SHOW page, never the stack line
+  const bool_t fixPage = showPage && displayFormat == DF_FIX;
 
   sCol = boundScrollColumn(forEditor, sCol, cols);
 
   int maxCols = cols > MATRIX_MAX_COLUMNS ? MATRIX_MAX_COLUMNS : cols;
-  const int rowLimit = (!regXposition && prefixWidth > 0) ? (SHOWMODE ? MATRIX_MAX_ROWS : MATRIX_MAX_ROWS_ON_VIEW) : MATRIX_MAX_ROWS_ON_STACK;   // VIEW/SHOW/Stack
+  const int rowLimit = (!regXposition && prefixWidth > 0) ? (SHOWMODE ? MATRIX_MAX_ROWS_ON_SHOW : MATRIX_MAX_ROWS_ON_VIEW) : MATRIX_MAX_ROWS_ON_STACK;   // VIEW/SHOW/Stack
   const int maxRows = rows > rowLimit ? rowLimit : rows;
 
   int16_t matSelRow = colVector ? getJRegisterAsInt(true) : getIRegisterAsInt(true);
@@ -1659,13 +1803,35 @@ void showComplexMatrix(const complex34Matrix_t *matrix, int16_t prefixWidth, ang
       maxCols = cols - sCol;
     }
 
+  // The font choice
   font = &numericFont;
-  if(rows >= (forEditor ? 4 : 5)) {
+  if(rows >= (showPage ? 6 : (forEditor ? 4 : 5)) || (verticalVector && displayFormat == DF_SF && getSystemFlag(FLAG_SIGZEROS))) {   // SHOW fits 5 numeric rows; padded SIG takes the small font
 smallFont:
     font = &standardFont;
     fontHeight = STANDARD_FONT_HEIGHT_;
     Y_POS = Y_POSITION_OF_REGISTER_X_LINE - STANDARD_FONT_HEIGHT_ + 2;
     //maxWidth = MATRIX_LINE_WIDTH_SMALL * 4 - 20;
+  }
+  // The vertical page layout
+  if(verticalVector) {
+    // same budget plus figure space
+    maxWidth = showsVerticalVectorMaxWidth(&matrix->header, font, prefixWidth) + stringWidth(STD_SPACE_FIGURE, font, true, true);
+  }
+  // The SIG part budget
+  int16_t sfPartWidth = 0;
+  if(verticalVector && displayFormat == DF_SF) {
+    if(polarMode) {
+      strcpy(tmpString, STD_SPACE_4_PER_EM STD_MEASURED_ANGLE STD_SPACE_4_PER_EM);
+    }
+    else {
+      strcpy(tmpString, "+");
+      strcat(tmpString, COMPLEX_UNIT);
+      strcat(tmpString, PRODUCT_SIGN);
+    }
+    sfPartWidth = (maxWidth - stringWidth(tmpString, font, true, true) - stringWidth(STD_SPACE_FIGURE, font, true, true) - 2) / 2;
+  }
+  if(maxRows > MATRIX_MAX_ROWS) {
+    fontHeight = STANDARD_FONT_HEIGHT_ - 1;                      // 11 rows at 19 px fit the screen
   }
 
     if(!forEditor) {
@@ -1682,9 +1848,11 @@ smallFont:
       Y_POS += (maxRows == 1 ? STANDARD_FONT_HEIGHT_ : REGISTER_LINE_HEIGHT - STANDARD_FONT_HEIGHT_);
     }
 
+    // Measure the column widths
     int16_t baseWidth = (leftEllipsis ? stringWidth(STD_ELLIPSIS " ", font, true, true) : 0) + (rightEllipsis ? stringWidth(STD_ELLIPSIS, font, true, true) : 0);
-  totalWidth = baseWidth + getComplexMatrixColumnWidths(matrix, prefixWidth, font, colWidth, colWidth_r, colWidth_i, rPadWidth_r, rPadWidth_i, &digits, maxCols, angleMode, polarMode);
-  if(totalWidth > maxWidth || leftEllipsis) {
+  totalWidth = baseWidth + getComplexMatrixColumnWidths(matrix, prefixWidth, regXposition, font, colWidth, colWidth_r, colWidth_i, rPadWidth_r, rPadWidth_i, &digits, maxCols, angleMode, polarMode);
+  // Shed digits: retry small font
+  if(totalWidth > maxWidth || leftEllipsis || (showPage && font == &numericFont && digits < 34)) {
     if(font == &numericFont) {
       goto smallFont;
     }
@@ -1694,12 +1862,12 @@ smallFont:
     }
     else {
       if(tmpDisplayFormat == DF_ALL || getSystemFlag(FLAG_M_ALL)) { //user format used unless ALL will be biased to make it fit
-        displayFormat = DF_SCI;
+        displayFormat = getSystemFlag(FLAG_ENGOVR) ? DF_ENG : DF_SCI;   // ENGOVR decides the exponent form everywhere
         displayFormatDigits = 2;
       }
       clearSystemFlag(FLAG_MULTx);
-      totalWidth = baseWidth + getComplexMatrixColumnWidths(matrix, prefixWidth, font, colWidth, colWidth_r, colWidth_i, rPadWidth_r, rPadWidth_i, &digits, maxCols, angleMode, polarMode);
-      if(totalWidth > maxWidth) {
+      totalWidth = baseWidth + getComplexMatrixColumnWidths(matrix, prefixWidth + baseWidth, regXposition, font, colWidth, colWidth_r, colWidth_i, rPadWidth_r, rPadWidth_i, &digits, maxCols, angleMode, polarMode);   // the ellipsis takes its width off the budget
+      if(totalWidth > maxWidth && maxCols > 1) {     // the width call fits without the ellipsis the caller adds, so an unfloored shrink strips every column
         maxCols--;
         goto smallFont;
       }
@@ -1729,6 +1897,7 @@ smallFont:
       X_POS = SCREEN_WIDTH - ((colVector ? stringWidth("[]" STD_SUP_BOLD_T, font, true, true) : stringWidth("[]", font, true, true)) + baseWidth) - (font == &standardFont ? 0 : 1);
     }
 
+  // Blank the page area
   if(forEditor) {
     clearRegisterLine(REGISTER_X, true, true);
     clearRegisterLine(REGISTER_Y, true, true);
@@ -1755,6 +1924,7 @@ smallFont:
     lcd_fill_rect(X_POS, Y_POS - (maxRows - 1) * fontHeight, (colVector ? stringWidth("[]" STD_SUP_BOLD_T, font, true, true) : stringWidth("[]", font, true, true)) + baseWidth, (maxRows - 1) * fontHeight + (font == &numericFont ? NUMERIC_FONT_HEIGHT : STANDARD_FONT_HEIGHT), LCD_SET_VALUE);
   }
 
+  // Draw the rows
   for(int i = 0; i < maxRows; i++) {
     int16_t colX = stringWidth("[", font, true, true);
     showString((maxRows == 1) ? "[" : (i == 0) ? STD_MAT_TL : (i + 1 == maxRows) ? STD_MAT_BL : STD_MAT_ML, font, X_POS + 1, Y_POS - (maxRows -1 - i) * fontHeight, vmNormal, true, false);
@@ -1784,7 +1954,12 @@ smallFont:
       }
       else {
         tmpString[0] = 0;
-        real34ToDisplayString(&re, amNone, tmpString, font, colWidth_r[j], displayFormat == DF_ALL ? digits : 15, LIMITEXP, FRONTSPACE, LIMITIRFRAC);
+        if(displayFormat == DF_SF && verticalVector) {
+          sigFitReal34(&re, amNone, tmpString, font, sfPartWidth, FRONTSPACE);   // same budget as measured
+        }
+        else {
+          real34ToDisplayString(&re, amNone, tmpString, font, colWidth_r[j], displayFormat == DF_ALL ? digits : (fixPage ? 33 : (showPage ? 34 : 15)), LIMITEXP, FRONTSPACE, LIMITIRFRAC);
+        }
         if(forEditor && matSelRow == (i + sRow) && matSelCol == (j + sCol)) {
           lcd_fill_rect(X_POS + colX, Y_POS - (maxRows -1 -i) * fontHeight, colWidth[j], font == &numericFont ? 32 : 20, LCD_EMPTY_VALUE);
           vm = vmReverse;
@@ -1816,7 +1991,12 @@ smallFont:
         }
         showString(tmpString, font, X_POS + colX + colWidth_r[j] + (width - stringWidth(tmpString, font, true, true)), Y_POS - (maxRows -1 -i) * fontHeight, vm, true, false);
 
-        real34ToDisplayString(&im, polarMode ? angleMode : amNone, tmpString, font, colWidth_i[j], displayFormat == DF_ALL ? digits : 15, LIMITEXP, !FRONTSPACE, LIMITIRFRAC);
+        if(displayFormat == DF_SF && verticalVector) {
+          sigFitReal34(&im, polarMode ? angleMode : amNone, tmpString, font, sfPartWidth, !FRONTSPACE);   // same budget as measured
+        }
+        else {
+          real34ToDisplayString(&im, polarMode ? angleMode : amNone, tmpString, font, colWidth_i[j], displayFormat == DF_ALL ? digits : (fixPage ? 33 : (showPage ? 34 : 15)), LIMITEXP, !FRONTSPACE, LIMITIRFRAC);
+        }
         width = stringWidth(tmpString, font, true, true) + 1;
         showString(tmpString, font, X_POS + colX + colWidth_r[j] + cpxUnitWidth + (((j == maxCols - 1) && rightEllipsis) ? 0 : (colWidth_i[j] - width) - rPadWidth_i[i * MATRIX_MAX_COLUMNS + j]), Y_POS - (maxRows -1 -i) * fontHeight, vm, true, false);
       }
@@ -1828,6 +2008,11 @@ smallFont:
     }
   }
 
+  if(transposedVector) {                               // the ^T on the closing bracket
+    showString(STD_SUP_BOLD_T, font, X_POS + stringWidth("[", font, true, true) + stringWidth(STD_MAT_BR, font, true, true) + baseWidth - 1, Y_POS, vmNormal, true, false);
+  }
+
+  // Restore the format globals
   displayFormat = tmpDisplayFormat;
   displayFormatDigits = tmpDisplayFormatDigits;
   exponentLimit = tmpExponentLimit;
@@ -1836,24 +2021,33 @@ smallFont:
     }
 }
 
-int16_t getComplexMatrixColumnWidths(const complex34Matrix_t *matrix, int16_t prefixWidth, const font_t *font, int16_t *colWidth, int16_t *colWidth_r, int16_t *colWidth_i, int16_t *rPadWidth_r, int16_t *rPadWidth_i, int16_t *digits, uint16_t maxCols, angularMode_t angleMode, bool_t polarMode) {
+int16_t getComplexMatrixColumnWidths(const complex34Matrix_t *matrix, int16_t prefixWidth, bool_t regXposition, const font_t *font, int16_t *colWidth, int16_t *colWidth_r, int16_t *colWidth_i, int16_t *rPadWidth_r, int16_t *rPadWidth_i, int16_t *digits, uint16_t maxCols, angularMode_t angleMode, bool_t polarMode) {
+  // The measured page shape
   char tmpString[200];
-  const bool_t colVector = matrix->header.matrixColumns == 1 && matrix->header.matrixRows > 1;
-  const int rows = colVector ? 1 : matrix->header.matrixRows;
-  const int actualCols = colVector ? matrix->header.matrixRows : matrix->header.matrixColumns;
+  const bool_t showPage = SHOWMODE && prefixWidth > 0 && !regXposition;   // the SHOW page, never the stack line
+  const bool_t fixPage = showPage && displayFormat == DF_FIX;
+  const bool_t verticalVector = showsVerticalVector(&matrix->header, prefixWidth, regXposition);   // one shared column under SHOW
+  const bool_t colVector = !verticalVector && matrix->header.matrixColumns == 1 && matrix->header.matrixRows > 1;
+  const int rows = verticalVector ? matrix->header.matrixRows * matrix->header.matrixColumns : colVector ? 1 : matrix->header.matrixRows;
+  const int actualCols = verticalVector ? 1 : colVector ? matrix->header.matrixRows : matrix->header.matrixColumns;
   const int cols = (actualCols > maxCols) ? maxCols : actualCols;   // clamp for safety
-  const int maxRows = rows > MATRIX_MAX_ROWS ? MATRIX_MAX_ROWS : rows;
+  const int rowLimit = showPage ? MATRIX_MAX_ROWS_ON_SHOW : MATRIX_MAX_ROWS;   // SHOW takes more rows
+  const int maxRows = rows > rowLimit ? rowLimit : rows;
   const bool_t forEditor = matrix == &openMatrixMIMPointer.complexMatrix;
   const uint16_t sRow = forEditor ? scrollRow : 0;
   const uint16_t sCol = forEditor ? scrollColumn : 0;
-  const int16_t maxWidth = MATRIX_LINE_WIDTH - prefixWidth;
+  // The width budget
+  // widened by one figure space
+  const int16_t maxWidth = verticalVector ? showsVerticalVectorMaxWidth(&matrix->header, font, prefixWidth) + stringWidth(STD_SPACE_FIGURE, font, true, true) : MATRIX_LINE_WIDTH - prefixWidth;
   int16_t totalWidth = 0;
   int16_t maxRightWidth_r[MATRIX_MAX_COLUMNS] = {};
   int16_t maxLeftWidth_r[MATRIX_MAX_COLUMNS] = {};
   int16_t maxRightWidth_i[MATRIX_MAX_COLUMNS] = {};
   int16_t maxLeftWidth_i[MATRIX_MAX_COLUMNS] = {};
   const int16_t exponentOutOfRange = 0x4000;
+  bool_t sfShed = false;                               // a part shed digits
 
+  // The complex unit width
   uint16_t cpxUnitWidth;
   if(polarMode) {
     strcpy(tmpString, STD_SPACE_4_PER_EM STD_MEASURED_ANGLE STD_SPACE_4_PER_EM);
@@ -1864,9 +2058,38 @@ int16_t getComplexMatrixColumnWidths(const complex34Matrix_t *matrix, int16_t pr
     strcat(tmpString, PRODUCT_SIGN);
   }
   cpxUnitWidth = stringWidth(tmpString, font, true, true);
+  // half the line per part
+  const int16_t sfPartWidth = (maxWidth - cpxUnitWidth - stringWidth(STD_SPACE_FIGURE, font, true, true) - 2) / 2;
 
-  for(int k = max(min(displayFormatDigits*(displayFormat == DF_ALL ? 2 : 1), max((50/cols-2), 0) ), 10); k >= 1; k--) {                                    //HERE IS THE TIME WASTER - CYCLING THROUGH 15 PRECISIONS !! REDUCE SIGNIFICANTLY from 15 to settingx2 or setting
+  // The SHOW starting count
+  int startDigitCountDown = showPage ? 34 :   // start at full precision
+                            max(min(displayFormatDigits*(displayFormat == DF_ALL ? 2 : 1), max((50/cols-2), 0) ), 10);
+  if(showPage && displayFormat == DF_SF) {
+    startDigitCountDown = 33;                          // SIG n shows n+1 digits
+  }
+  else if(showPage && displayFormat == DF_FIX) {   // cap FIX at 34 total digits
+    int16_t maxE = 0;
+    for(int i = 0; i < maxRows; i++) {
+      for(int j = 0; j < maxCols; j++) {
+        const complex34_t *c34 = &matrix->matrixElements[(i+sRow)*actualCols+j+sCol];
+        const int16_t eRe = real34IsZero(VARIABLE_REAL34_DATA(c34)) ? 0 : real34GetExponent(VARIABLE_REAL34_DATA(c34)) + real34Digits(VARIABLE_REAL34_DATA(c34)) - 1;
+        const int16_t eIm = real34IsZero(VARIABLE_IMAG34_DATA(c34)) ? 0 : real34GetExponent(VARIABLE_IMAG34_DATA(c34)) + real34Digits(VARIABLE_IMAG34_DATA(c34)) - 1;
+        if(eRe > maxE && eRe <= 32) {   // plain-renderable parts only; e33 up takes the sci form through the 33 window
+          maxE = eRe;
+        }
+        if(eIm > maxE && eIm <= 32) {
+          maxE = eIm;
+        }
+      }
+    }
+    startDigitCountDown = max(min(33 - maxE, 99), 1);
+  }
+  for(int k = startDigitCountDown; k >= 1; k--) {                                    //HERE IS THE TIME WASTER - CYCLING THROUGH 15 PRECISIONS !! REDUCE SIGNIFICANTLY from 15 to settingx2 or setting
       if(displayFormat == DF_ALL) {
+        *digits = k;
+      }
+      else if(showPage) {   // the shared maximised count
+        displayFormatDigits = (displayFormat == DF_SF && verticalVector) ? 34 : k;
         *digits = k;
       }
     for(int i = 0; i < maxRows; i++) {
@@ -1883,12 +2106,21 @@ int16_t getComplexMatrixColumnWidths(const complex34Matrix_t *matrix, int16_t pr
           realToReal34(&y, VARIABLE_IMAG34_DATA(&c34Val));
         }
 
+        // Measure the real part
         rPadWidth_r[i * MATRIX_MAX_COLUMNS + j] = 0;
         real34SetPositiveSign(VARIABLE_REAL34_DATA(&c34Val));
         bool_t c34sign = real34IsNegative(&matrix->matrixElements[(i+sRow)*actualCols+j+sCol]);
-        real34ToDisplayString(VARIABLE_REAL34_DATA(&c34Val), amNone, tmpString, font, maxWidth, displayFormat == DF_ALL ? k : 15, LIMITEXP, FRONTSPACE, LIMITIRFRAC);
+        if(displayFormat == DF_SF && verticalVector) {
+          if(sigFitReal34(VARIABLE_REAL34_DATA(&c34Val), amNone, tmpString, font, sfPartWidth, FRONTSPACE)) {   // per-part SIG self-fit
+            sfShed = true;
+          }
+        }
+        else {
+          // no internal shrink under SHOW: it hides shed digits and flips SIG to sci; the k countdown does the fitting
+          real34ToDisplayString(VARIABLE_REAL34_DATA(&c34Val), amNone, tmpString, font, showPage ? UNSHRUNK_WIDTH : maxWidth, displayFormat == DF_ALL ? k : (fixPage ? 33 : (showPage ? 34 : 15)), LIMITEXP, FRONTSPACE, LIMITIRFRAC);
+        }
         int16_t width = stringWidth(tmpString, font, true, true) + 1;
-        if(strstr(tmpString, ".") || strstr(tmpString, ",")) {
+        if((strstr(tmpString, ".") || strstr(tmpString, ",")) && !(verticalVector && displayFormat == DF_SF)) {   // vector SIG skips the line-up
           for(char *xStr = tmpString; *xStr != 0; xStr++) {
             if(((displayFormat != DF_ENG && (displayFormat != DF_ALL || !getSystemFlag(FLAG_ENGOVR))) && (*xStr == '.' || *xStr == ',')) ||
                ((displayFormat == DF_ENG || (displayFormat == DF_ALL && getSystemFlag(FLAG_ENGOVR))) && xStr[0] == (char)0x80 && (xStr[1] == (char)0x87 || xStr[1] == (char)0xd7))) {  //STD_CROSS
@@ -1910,15 +2142,24 @@ int16_t getComplexMatrixColumnWidths(const complex34Matrix_t *matrix, int16_t pr
           rPadWidth_r[i * MATRIX_MAX_COLUMNS + j] = width | exponentOutOfRange;
         }
 
+        // Measure the imaginary part
         rPadWidth_i[i * MATRIX_MAX_COLUMNS + j] = 0;
         c34sign = false;
         if(!polarMode) {
           c34sign = real34IsNegative(&matrix->matrixElements[(i+sRow)*actualCols+j+sCol]);
           real34SetPositiveSign(VARIABLE_IMAG34_DATA(&c34Val));
         }
-        real34ToDisplayString(VARIABLE_IMAG34_DATA(&c34Val), polarMode ? angleMode : amNone, tmpString, font, maxWidth, displayFormat == DF_ALL ? k : 15, LIMITEXP, !FRONTSPACE, LIMITIRFRAC);
+        if(displayFormat == DF_SF && verticalVector) {
+          if(sigFitReal34(VARIABLE_IMAG34_DATA(&c34Val), polarMode ? angleMode : amNone, tmpString, font, sfPartWidth, !FRONTSPACE)) {
+            sfShed = true;
+          }
+        }
+        else {
+          // no internal shrink under SHOW: it hides shed digits and flips SIG to sci; the k countdown does the fitting
+          real34ToDisplayString(VARIABLE_IMAG34_DATA(&c34Val), polarMode ? angleMode : amNone, tmpString, font, showPage ? UNSHRUNK_WIDTH : maxWidth, displayFormat == DF_ALL ? k : (fixPage ? 33 : (showPage ? 34 : 15)), LIMITEXP, !FRONTSPACE, LIMITIRFRAC);
+        }
         width = stringWidth(tmpString, font, true, true) + 1;
-        if(strstr(tmpString, ".") || strstr(tmpString, ",")) {
+        if((strstr(tmpString, ".") || strstr(tmpString, ",")) && !(verticalVector && displayFormat == DF_SF)) {   // vector SIG skips the line-up
           for(char *xStr = tmpString; *xStr != 0; xStr++) {
             if(((displayFormat != DF_ENG && (displayFormat != DF_ALL || !getSystemFlag(FLAG_ENGOVR))) && (*xStr == '.' || *xStr == ',')) ||
                ((displayFormat == DF_ENG || (displayFormat == DF_ALL && getSystemFlag(FLAG_ENGOVR))) && xStr[0] == (char)0x80 && (xStr[1] == (char)0x87 || xStr[1] == (char)0xd7))) {  //STD_CROSS
@@ -1941,6 +2182,7 @@ int16_t getComplexMatrixColumnWidths(const complex34Matrix_t *matrix, int16_t pr
         }
       }
     }
+    // Exponent rows widen the column
     for(int i = 0; i < maxRows; i++) {
       for(int j = 0; j < maxCols; j++) {
         if(rPadWidth_r[i * MATRIX_MAX_COLUMNS + j] & exponentOutOfRange) {
@@ -1973,6 +2215,7 @@ int16_t getComplexMatrixColumnWidths(const complex34Matrix_t *matrix, int16_t pr
         }
       }
     }
+    // Sum and test the fit
     for(int j = 0; j < maxCols; j++) {
       colWidth_r[j] = maxLeftWidth_r[j] + maxRightWidth_r[j];
       colWidth_i[j] = maxLeftWidth_i[j] + maxRightWidth_i[j];
@@ -1980,11 +2223,11 @@ int16_t getComplexMatrixColumnWidths(const complex34Matrix_t *matrix, int16_t pr
       totalWidth += colWidth[j] + stringWidth(STD_SPACE_FIGURE, font, true, true) * 2;
     }
     totalWidth -= stringWidth(STD_SPACE_FIGURE, font, true, true);
-    if(displayFormat != DF_ALL) {
+    if(displayFormat != DF_ALL && !showPage) {
       break;
     }
     else if(totalWidth <= maxWidth) {
-      *digits = k;
+      *digits = (showPage && k == startDigitCountDown && !sfShed) ? 34 : k;   // nothing shed: the font retry rests
       break;
     }
     else if(k > 1) {
