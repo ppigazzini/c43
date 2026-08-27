@@ -126,8 +126,8 @@ TO_QSPI const int16_t menu_INFO[]        = { ITM_VERS,                      ITM_
                                              ITM_GETRANGE,                  ITM_GETHIDE,                ITM_GETSDIGS,             ITM_GETFDIGS,          ITM_BESTFQ,                  ITM_WSIZEQ,
                                              ITM_GET_JUL_GREG,              ITM_GET_WOY,                ITM_NULL,                 ITM_NULL,              ITM_NULL,                    ITM_NULL,
 
-                                             ITM_GET_ADM,                   ITM_GET_ISM,                ITM_GET_REALDF,           ITM_GET_NDEC,          ITM_GET_DMX,                  ITM_NULL,
-                                             ITM_SET_ADM,                   ITM_SET_ISM,                ITM_SET_REALDF,           ITM_SET_NDEC,          ITM_SET_DMX,                  ITM_NULL,
+                                             ITM_GET_ADM,                   ITM_GET_ISM,                ITM_GET_REALDF,           ITM_GET_NDEC,          ITM_GET_DMX,                  ITM_GET_GRAMOD,
+                                             ITM_SET_ADM,                   ITM_SET_ISM,                ITM_SET_REALDF,           ITM_SET_NDEC,          ITM_SET_DMX,                  ITM_SET_GRAMOD,
 };
 
 TO_QSPI const int16_t menu_INTS[]        = { ITM_A,                         ITM_B,                      ITM_C,                    ITM_D,                 ITM_E,                       ITM_F,
@@ -471,7 +471,7 @@ TO_QSPI const int16_t menu_XXFCNS[]    =   { ITM_DEG2_XFN,                  ITM_
 /*                                          <---------------------------------------------------------------------- 6 f shifted functions ------------------------------------------------------------------------->  */
 /*                                          <---------------------------------------------------------------------- 6 g shifted functions ------------------------------------------------------------------------->  */
 TO_QSPI const int16_t menu_CATALOG[]     = { -MNU_FCNS,                    -MNU_CONST,                  -MNU_CHARS,               -MNU_PROGS,            -MNU_VARS,                   -MNU_MENUS,
-                                              ITM_NULL,                    ITM_NULL,                    ITM_NULL,                 ITM_NULL,              ITM_NULL,                     ITM_KEYMAP,                   };
+                                              ITM_NULL,                    ITM_NULL,                    ITM_NULL,                 ITM_NULL,              ITM_KEYMAP,                  -MNU_USRMENUS,              };
 
 TO_QSPI const int16_t menu_AIMCATALOG[]  = { -MNU_MyAlpha,                 -MNU_ALPHA_OMEGA,            -MNU_ALPHAMATH,           -MNU_ALPHAMISC,        -MNU_ALPHAINTL,              ITM_KEYMAP                    };
 
@@ -486,7 +486,7 @@ TO_QSPI const int16_t menu_DELETE[]      = {  ITM_DELALL,                   ITM_
                                               ITM_NULL,                     ITM_NULL,                   ITM_NULL,                  ITM_NULL,              ITM_NULL,                    ITM_NULL,
                                               ITM_NULL,                     ITM_NULL,                   ITM_NULL,                  ITM_NULL,              ITM_NULL,                    ITM_DELITM,                  };
 
-TO_QSPI const int16_t menu_DELITM[]      = {  ITM_NULL,                     ITM_NULL,                   ITM_NULL,                 -MNU_PROGS,            -MNU_VARS,                   -MNU_MENUS                    };
+TO_QSPI const int16_t menu_DELITM[]      = {  ITM_NULL,                     ITM_NULL,                   ITM_NULL,                 -MNU_PROGS,            -MNU_VARS,                   -MNU_USRMENUS               };
 
 TO_QSPI const int16_t menu_YESNO[]       = {  ITM_NULL,                     ITM_YES,                    ITM_NULL,                  ITM_NULL,              ITM_NO,                      ITM_NULL                     };
 
@@ -867,7 +867,8 @@ TO_QSPI const int16_t menu_TamLabel[]    = { ITM_INDIRECTION,               -MNU
 
 TO_QSPI const int16_t menu_TamLocalLabel[]= { ITM_NULL,                     -MNU_PROG,                  ITM_alpha,                ITM_NULL,              ITM_NULL,                    ITM_NULL                      };
 
-TO_QSPI const int16_t menu_TamMenu []    = { ITM_INDIRECTION,               -MNU_MENU,                  ITM_INDIRECT_X,           ITM_INDIRECT_Y,        ITM_INDIRECT_Z,              ITM_INDIRECT_T                };
+TO_QSPI const int16_t menu_TamMenu []    = { ITM_INDIRECTION,               -MNU_MENU,                  ITM_INDIRECT_X,           ITM_INDIRECT_Y,        ITM_INDIRECT_Z,              ITM_INDIRECT_T,
+                                             ITM_NULL,                      -MNU_USRMENU,             ITM_NULL,                 ITM_NULL,              ITM_NULL,                    ITM_NULL                      };
 
 TO_QSPI const int16_t menu_TamLabelOnly[]= { ITM_INDIRECTION,               -MNU_PROG,                  ITM_COLON,                ITM_NULL,              ITM_NULL,                    ITM_NULL                      };
 
@@ -1070,10 +1071,10 @@ TO_QSPI const softmenu_t softmenu[] = {
 /* 015 */  {.menuItem = -MNU_CONFIGS,       .numItems = 0,                                        .softkeyItem = NULL             },
 /* 016 */  {.menuItem = -MNU_ALLVARS,       .numItems = 0,                                        .softkeyItem = NULL             },
 /* 017 */  {.menuItem = -MNU_MVAR,          .numItems = 0,                                        .softkeyItem = NULL             },
-/* 018 */  {.menuItem = -MNU_MENUS,         .numItems = 0,                                        .softkeyItem = NULL             },
+/* 018 */  {.menuItem = -MNU_USRMENUS,      .numItems = 0,                                        .softkeyItem = NULL             },
 /* 019 */  {.menuItem = -MNU_DYNAMIC,       .numItems = 0,                                        .softkeyItem = NULL             },
 /* 020 */  {.menuItem = -ITM_MENU,          .numItems = 0,                                        .softkeyItem = NULL             },
-/* 021 */  {.menuItem = -MNU_MENU,          .numItems = 0,                                        .softkeyItem = NULL             },
+/* 021 */  {.menuItem = -MNU_USRMENU,       .numItems = 0,                                        .softkeyItem = NULL             },
 /* 022 */  {.menuItem = -MNU_TAMFLAG,       .numItems = sizeof(menu_TamFlag       )/sizeof(int16_t), .softkeyItem = menu_TamFlag        },       // NOTE !! do not add menus here, add them at the end. The menu numbers are fixed for the Wiki references. 2024-02-21 jm
 /* 023 */  {.menuItem = -MNU_SYSFL,         .numItems = sizeof(menu_SYSFL         )/sizeof(int16_t), .softkeyItem = menu_SYSFL          },       // NOTE !! do not add menus here, add them at the end. The menu numbers are fixed for the Wiki references. 2024-02-21 jm
 /* 024 */  {.menuItem = -MNU_ALPHAINTL,     .numItems = sizeof(menu_alpha_INTL    )/sizeof(int16_t), .softkeyItem = menu_alpha_INTL     },       // NOTE !! do not add menus here, add them at the end. The menu numbers are fixed for the Wiki references. 2024-02-21 jm
@@ -1239,9 +1240,11 @@ TO_QSPI const softmenu_t softmenu[] = {
 /* 184 */  {.menuItem = -MNU_CONV_P_LOAD,   .numItems = sizeof(menu_CONV_PLoad    )/sizeof(int16_t), .softkeyItem = menu_CONV_PLoad     },       // NOTE !! do not add menus here, add them at the end. The menu numbers are fixed for the Wiki references. 2024-02-21 jm
 /* 185 */  {.menuItem = -MNU_TAMLOCALLABEL, .numItems = sizeof(menu_TamLocalLabel )/sizeof(int16_t), .softkeyItem = menu_TamLocalLabel  },       // NOTE !! do not add menus here, add them at the end. The menu numbers are fixed for the Wiki references. 2024-02-21 jm
 /* 186 */  {.menuItem = -MNU_POLY,          .numItems = sizeof(menu_POLY          )/sizeof(int16_t), .softkeyItem = menu_POLY           },       // NOTE !! do not add menus here, add them at the end. The menu numbers are fixed for the Wiki references. 2024-02-21 jm
-/* 187 */  {.menuItem = -MNU_STRUCTPGM,     .numItems = sizeof(menu_STRUCTPGM     )/sizeof(int16_t), .softkeyItem = menu_STRUCTPGM      },       // NOTE !! do not add menus here, add them at the end. The menu numbers are fixed for the Wiki references. 2024-02-21 jm
+/* 187 */  {.menuItem = -MNU_MENU,          .numItems = sizeof(menu_MENUS         )/sizeof(int16_t), .softkeyItem = menu_MENUS          },       // NOTE !! do not add menus here, add them at the end. The menu numbers are fixed for the Wiki references. 2024-02-21 jm
+/* 188 */  {.menuItem = -MNU_MENUS,         .numItems = sizeof(menu_MENUS         )/sizeof(int16_t), .softkeyItem = menu_MENUS          },       // NOTE !! do not add menus here, add them at the end. The menu numbers are fixed for the Wiki references. 2024-02-21 jm
+/* 189 */  {.menuItem = -MNU_STRUCTPGM,     .numItems = sizeof(menu_STRUCTPGM     )/sizeof(int16_t), .softkeyItem = menu_STRUCTPGM      },       // NOTE !! do not add menus here, add them at the end. The menu numbers are fixed for the Wiki references. 2024-02-21 jm
 
-/* 188 */  {.menuItem =  0,                 .numItems = 0,                                           .softkeyItem = NULL                }
+/* 190 */  {.menuItem =  0,                 .numItems = 0,                                           .softkeyItem = NULL                }
 
 
 };
@@ -1266,10 +1269,10 @@ dynamicSoftmenu_t dynamicSoftmenu[NUMBER_OF_DYNAMIC_SOFTMENUS] = {
 /*  15 */  {.menuItem = -MNU_CONFIGS, .numItems = 0, .menuContent = NULL},
 /*  16 */  {.menuItem = -MNU_ALLVARS, .numItems = 0, .menuContent = NULL},
 /*  17 */  {.menuItem = -MNU_MVAR,    .numItems = 0, .menuContent = NULL},
-/*  18 */  {.menuItem = -MNU_MENUS,   .numItems = 0, .menuContent = NULL},
+/*  18 */  {.menuItem = -MNU_USRMENUS,.numItems = 0, .menuContent = NULL},
 /*  19 */  {.menuItem = -MNU_DYNAMIC, .numItems = 0, .menuContent = NULL},
 /*  20 */  {.menuItem = -ITM_MENU,    .numItems = 0, .menuContent = NULL},
-/*  20 */  {.menuItem = -MNU_MENU,    .numItems = 0, .menuContent = NULL},
+/*  20 */  {.menuItem = -MNU_USRMENU, .numItems = 0, .menuContent = NULL},
 };
 
 
@@ -1823,8 +1826,8 @@ static void _dynmenuConstructMVarsFromPgm(uint16_t label, uint16_t *numberOfByte
         break;
       }
 
-      case MNU_MENU:
-      case MNU_MENUS: {
+      case MNU_USRMENU:
+      case MNU_USRMENUS: {
         numberOfBytes = 1;
         numberOfGlobalLabels = 0;
         memset(tmpString, 0, TMP_STR_LENGTH);
@@ -1835,17 +1838,6 @@ static void _dynmenuConstructMVarsFromPgm(uint16_t label, uint16_t *numberOfByte
             xcopy(tmpString + 15 * numberOfGlobalLabels, userMenus[i].menuName, len);
             numberOfGlobalLabels++;
             numberOfBytes += 1 + len;
-          }
-        }
-
-        if(softmenu[softmenuStack[1].softmenuId].menuItem != -ITM_DELITM) {     // Don't include predefined menus for DELITM
-          for(i=0; i<LAST_ITEM && numberOfGlobalLabels<MAX_DYNMENU_SLOTS; i++) {
-            if((indexOfItems[i].status & CAT_STATUS) == CAT_MENU && indexOfItems[i].itemCatalogName[0] != 0 /* && i != MNU_CATALOG && i != MNU_MENUS && i != MNU_MENU */) {
-              int16_t len = stringByteLength(indexOfItems[i].itemCatalogName);
-              xcopy(tmpString + 15 * numberOfGlobalLabels, indexOfItems[i].itemCatalogName, len);
-              numberOfGlobalLabels++;
-              numberOfBytes += 1 + len;
-            }
           }
         }
 
@@ -3133,7 +3125,51 @@ static void setScreenUpdateFromMenu(int16_t id, menuOps_t op) {
 
 bool_t BASE_OVERRIDEONCE = false;
 
+static int16_t menuTopLineY     = 0;                                                     // the row the menu top line and its triangles are drawn on
+static bool_t  menuTopLineShown = false;                                                 // false while the open menu has no top line
+
+void showMenuTopLine(void) {
+  int16_t x;
+
+  if(!menuTopLineShown) {
+    return;
+  }
+
+  for(x=0; x < (GRAPHMODE ? SCREEN_WIDTH / 3 : SCREEN_WIDTH); x++) {
+    if(x%8 < 4) {
+      setBlackPixel(x, menuTopLineY);
+    }
+    else {
+      setWhitePixel(x, menuTopLineY);
+    }
+  }
+
+                                   //JMvv    //triangle centre point  // Triangles indicating more menus
+  #define t 5
+  #define t_o (1.6*t)                                                        //offset
+  #define tt_o 2                                                             //total offset
+  lcd_fill_rect(0, (uint32_t)(menuTopLineY-t), 20, t+1, 0);                  // (see screen.c: _selectiveClearScreen)
+  uint32_t xx;
+  for(xx=0; xx<=t; xx++) {
+    if(!catalog) {
+      lcd_fill_rect(xx,       (uint32_t)(tt_o-t + menuTopLineY-xx+t),   2*(t-xx), 1, true );
+      lcd_fill_rect(xx + t_o, (uint32_t)(tt_o-t + menuTopLineY-t+xx+t), 2*(t-xx), 1, true );
+    }
+    else {
+      if(xx!=t) {
+        lcd_fill_rect(xx,                  (uint32_t)(tt_o-t + menuTopLineY-xx+t),   2, 1, true );
+        lcd_fill_rect(xx+ 2*(t-xx)-1,      (uint32_t)(tt_o-t + menuTopLineY-xx+t),   2, 1, true );
+        lcd_fill_rect(xx+ t_o,             (uint32_t)(tt_o-t + menuTopLineY-t+xx+t), 2, 1, true );
+        lcd_fill_rect(xx+ t_o+ 2*(t-xx)-1, (uint32_t)(tt_o-t + menuTopLineY-t+xx+t), 2, 1, true );
+      }
+    }
+                                                                      //JM ^^
+  }
+}
+
+
 void showSoftmenuCurrentPart(void) {
+  menuTopLineShown = false;
   if(currentMenu() == -MNU_HOME) {
     changeToHOME();
   }
@@ -3280,8 +3316,8 @@ void showSoftmenuCurrentPart(void) {
                 stringCopy(itemName, (char *)ptr);
                 //printf(">>>> %u %u %s %s \n", x, y, itemName, userMenuItems[x + 6*y].argumentName);
                 switch(-softmenu[m].menuItem) {
-                  case MNU_MENU:
-                  case MNU_MENUS: {
+                  case MNU_USRMENU:
+                  case MNU_USRMENUS: {
                     vm = vmReverse;
                     break;
                   }
@@ -3454,14 +3490,17 @@ void showSoftmenuCurrentPart(void) {
               menu++;
             }
 
-            if(item == -MNU_ASN_N && calcModel == USER_C47) {
+            if(item == -MNU_ASN_N && calcModel == USER_C47 && !(softmenu[m].menuItem == -MNU_MENU || softmenu[m].menuItem == -MNU_MENUS)) {
               showSoftkey(STD_SIGMA "+ KEY", x, y-currentFirstItem/6, vmReverse, true, true, NOVAL, NOVAL, NOTEXT);
             }
-            else if(item == -MNU_ASN_N && isR47FAM) {
+            else if(item == -MNU_ASN_N && isR47FAM  && !(softmenu[m].menuItem == -MNU_MENU || softmenu[m].menuItem == -MNU_MENUS)) {
               showSoftkey(STD_BOX " KEY", x, y-currentFirstItem/6, vmReverse, true, true, NOVAL, NOVAL, NOTEXT);
             }
             else if(item == -MNU_HOME || item == -MNU_PFN ) {  //softmenu[menu].menuItem == 0, or does not exist
               showSoftkey(indexOfItems[-item].itemSoftmenuName, x, y-currentFirstItem/6, vmReverse, true, true, NOVAL, NOVAL, NOTEXT);
+            }
+            else if(softmenu[m].menuItem == -MNU_MENU || softmenu[m].menuItem == -MNU_MENUS) {
+              showSoftkey(indexOfItems[-item].itemCatalogName, x, y-currentFirstItem/6, vmReverse, true, true, NOVAL, NOVAL, NOTEXT);
             }
             else if(softmenu[menu].menuItem == 0) {
               sprintf(errorMessage, "In function showSoftmenuCurrentPart: softmenu ID %" PRId16 " not found!", item);
@@ -3629,37 +3668,9 @@ void showSoftmenuCurrentPart(void) {
       yDotted = 217 - SOFTMENU_HEIGHT * yDotted;
 
       if(dottedTopLine && (!GRAPHMODE || softmenu[m].menuItem == -MNU_PLOT_FUNC)) {
-        for(x=0; x < (GRAPHMODE ? SCREEN_WIDTH / 3 : SCREEN_WIDTH); x++) {
-          if(x%8 < 4) {
-            setBlackPixel(x, yDotted);
-          }
-          else {
-            setWhitePixel(x, yDotted);
-          }
-        }
-
-
-                                         //JMvv    //triangle centre point  // Triangles indicating more menus
-        #define t 5
-        #define t_o (1.6*t)                                                        //offset
-        #define tt_o 2                                                             //total offset
-        lcd_fill_rect(0, (uint32_t)(yDotted-t), 20, t+1, 0);                       // (see screen.c: _selectiveClearScreen)
-        uint32_t xx;
-        for(xx=0; xx<=t; xx++) {
-          if(!catalog) {
-            lcd_fill_rect(xx,       (uint32_t)(tt_o-t + yDotted-xx+t),   2*(t-xx), 1, true );
-            lcd_fill_rect(xx + t_o, (uint32_t)(tt_o-t + yDotted-t+xx+t), 2*(t-xx), 1, true );
-          }
-          else {
-            if(xx!=t) {
-              lcd_fill_rect(xx,                  (uint32_t)(tt_o-t + yDotted-xx+t),   2, 1, true );
-              lcd_fill_rect(xx+ 2*(t-xx)-1,      (uint32_t)(tt_o-t + yDotted-xx+t),   2, 1, true );
-              lcd_fill_rect(xx+ t_o,             (uint32_t)(tt_o-t + yDotted-t+xx+t), 2, 1, true );
-              lcd_fill_rect(xx+ t_o+ 2*(t-xx)-1, (uint32_t)(tt_o-t + yDotted-t+xx+t), 2, 1, true );
-            }
-          }
-                                                                            //JM ^^
-        }
+        menuTopLineY     = yDotted;
+        menuTopLineShown = true;
+        showMenuTopLine();
       }
     }
     showShiftState(); //JM
@@ -3725,7 +3736,7 @@ void showSoftmenuCurrentPart(void) {
 
     if((softmenu[softmenuId].menuItem == -MNU_CONVCHEF || softmenu[softmenuId].menuItem == -MNU_CONVV) &&
       ((menu(1) == -MNU_UNITCONV) ||
-       (menu(1) == -MNU_MENUS && menu(2) == -MNU_CATALOG) )
+       ((menu(1) == -MNU_MENUS || menu(1) == -MNU_USRMENUS) && menu(2) == -MNU_CATALOG) )
       ) {
       softmenuStack[0].firstItem = getSystemFlag(FLAG_US) ? 18 : 0;
     }

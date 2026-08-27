@@ -11,7 +11,7 @@
 
 // This is used for the backup.cfg simulator backup file
 // The variable backupVersion is used in the connection
-#define BACKUP_VERSION                     1019     // Menu items renumbered into one block
+#define BACKUP_VERSION                     1020     // GRAMOD moved from the reserved variable table to the graMod global
 /*
 1004     // Replace Norm_Key_00_VAR by the structure Norm_Key_00;
 1005     // 2024-09-06 Remove superfluous reporting when old cfg file items are not found in new files
@@ -420,8 +420,6 @@ static void convertOldMatrixHeaderToNewMatrixHeader(calcRegister_t regist) {
     saveStateValue(&lrChosenUndo,                   sizeof(lrChosenUndo),                                        "lrChosenUndo",                   "uint16");
     saveStateValue(&lastPlotMode,                   sizeof(lastPlotMode),                                        "lastPlotMode",                   "uint16");
     saveStateValue(&plotSelection,                  sizeof(plotSelection),                                       "plotSelection",                  "uint16");
-    saveStateValue(&graph_dx,                       sizeof(graph_dx),                                            "graph_dx",                       "double");
-    saveStateValue(&graph_dy,                       sizeof(graph_dy),                                            "graph_dy",                       "double");
     saveStateValue(&roundedTicks,                   sizeof(roundedTicks),                                        "roundedTicks",                   "bool");
     saveStateValue(&PLOT_AXIS,                      sizeof(PLOT_AXIS),                                           "PLOT_AXIS",                      "bool");
     saveStateValue(&PLOT_ZMY,                       sizeof(PLOT_ZMY),                                            "PLOT_ZMY",                       "int8");
@@ -571,6 +569,8 @@ static void convertOldMatrixHeaderToNewMatrixHeader(calcRegister_t regist) {
     saveStateValue(&ramPtr,                         sizeof(ramPtr),                                              "currentStepOffset",              "uint32"); // currentStep offset within block
 
     saveStateValue(ram,                             TO_BYTES(RAM_SIZE_IN_BLOCKS),                                "ram",                            "hexDump");
+
+    saveStateValue(&graMod,                         sizeof(graMod),                                              "graMod",                         "uint8");
 
     // If you create a new parameter, proceed as following:
     //saveStateValue(&newParam,                       sizeof(newParam),                                            "newParam",                       "parameterType");
@@ -921,6 +921,17 @@ static void convertOldMatrixHeaderToNewMatrixHeader(calcRegister_t regist) {
     numberOfAllocatedMemoryRegions = restoredAllocatedRegions;
 
     restoreStateValue(ram,                             TO_BYTES(RAM_SIZE_IN_BLOCKS),                                "ram",                            "hexDump");
+
+    graMod = 0;
+    if(backupVersion >= 1020) {
+      restoreStateValue(&graMod,                         sizeof(graMod),                                              "graMod",                         "uint8");
+    }
+    else { // pre-1020 backups: GRAMOD as a long integer reserved variable in the ram image, offset 36: take its value over, convert, then clear
+      strLgIntHeader_t *ptr = TO_PCMEMPTR(36);
+      uint32_t oldGramod = *(uint32_t *)(ptr + 1);
+      graMod = (oldGramod <= 3) ? oldGramod : 0;
+      memset(TO_PCMEMPTR(36), 0, REAL34_SIZE_IN_BYTES);
+    }
     // The size argument is what stops the reader writing off the end, so it is the room the destination has, the way every other call here passes a sizeof().
     // These writes cannot leave their table whatever count the file carries.
     restoreStateValue(freeMemoryRegions,               sizeof(*freeMemoryRegions) * MAX_FREE_REGIONS,               "freeMemoryRegions",              "hexDump"); // as config.c allocates it
@@ -1118,8 +1129,6 @@ static void convertOldMatrixHeaderToNewMatrixHeader(calcRegister_t regist) {
     restoreStateValue(&PLOT_ZOOM,                      sizeof(PLOT_ZOOM),                                           "PLOT_ZOOM",                      "uint8");
     restoreStateValue(&plotmode,                       sizeof(plotmode),                                            "plotmode",                       "int8");
     if(backupVersion >= 1016) {
-      restoreStateValue(&graph_dx,                     sizeof(graph_dx),                                            "graph_dx",                       "double");
-      restoreStateValue(&graph_dy,                     sizeof(graph_dy),                                            "graph_dy",                       "double");
       restoreStateValue(&tick_int_x,                   sizeof(tick_int_x),                                          "tick_int_x",                     "double");
       restoreStateValue(&tick_int_y,                   sizeof(tick_int_y),                                          "tick_int_y",                     "double");
       restoreStateValue(x_min,                         REAL_SIZE_IN_BYTES(34),                                      "x_min",                          "real");
@@ -1128,8 +1137,6 @@ static void convertOldMatrixHeaderToNewMatrixHeader(calcRegister_t regist) {
       restoreStateValue(y_max,                         REAL_SIZE_IN_BYTES(34),                                      "y_max",                          "real");
     }
     else { //pre-1016 backups stored the graph settings as float: convert each once; the next save writes the new types
-      migrateFloatValue(&graph_dx,                     "graph_dx",                       "double");
-      migrateFloatValue(&graph_dy,                     "graph_dy",                       "double");
       migrateFloatValue(&tick_int_x,                   "tick_int_x",                     "double");
       migrateFloatValue(&tick_int_y,                   "tick_int_y",                     "double");
       migrateFloatValue(x_min,                         "x_min",                          "real");
