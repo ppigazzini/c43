@@ -13,7 +13,7 @@
 
 \notenumber{031}
 \noteshorttitle{Algebraic Numbers}
-\notedate{2026-08-26}
+\notedate{2026-08-27}
 \notetitle{Algebraic Number Identification}
 
 % The two key names use glyphs, so they are spelt once here.
@@ -88,6 +88,9 @@
     \revision{0.8}{2026-08-27}{JM. Wording pass: one word for the margin, plain digits in place of
         the envelope and the cost metaphor, and the sources named.  Testing moves to its own
         section.}
+    \revision{0.9}{2026-08-27}{DE. The working material moves to \file{TechnicalNote.ltx} beside
+        the source, per Jaco's proposal; the note points at it.  The PARI/GP citation named for
+        \texttt{algdep} alone, which is the entry that carries it.}
 \end{revisions}
 
 \section{What the Commands Compute}
@@ -463,7 +466,8 @@
     The corpora are \file{algfunc_gen.txt}, 150 irreducible quadratics of height 2 to 88059, and
     \file{algfunc_cub.txt}, 90 irreducible cubics of height 1 to 1783.  Each root is computed
     exactly and rounded to the 34 digits a register keeps, and the engine returns the right
-    polynomial for all 240.
+    polynomial for all 240.  The working material behind the note, the measurements, checks and
+    recipes, is in \file{TechnicalNote.ltx} beside its source.
 
 
 \begin{thebibliography}{9}
@@ -483,7 +487,7 @@
     Jonathan M.\ Borwein, Petr Lison\v{e}k,
     \emph{Applications of integer relation algorithms},
     Discrete Mathematics 217 (2000), 65--82.
-    The survey PARI/GP's own documentation points at for \texttt{algdep} and \texttt{lindep}.
+    The survey PARI/GP's own documentation points at for \texttt{algdep}.
 
 \end{thebibliography}
 
