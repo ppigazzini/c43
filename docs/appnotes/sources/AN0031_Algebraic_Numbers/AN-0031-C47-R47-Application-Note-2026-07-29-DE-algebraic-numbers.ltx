@@ -16,7 +16,7 @@
 \notedate{2026-08-26}
 \notetitle{Algebraic Number Identification}
 
-% The two key names carry glyphs, so they are spelt once here.
+% The two key names use glyphs, so they are spelt once here.
 \newcommand{\xtopoly}{x\ensuremath{\rightarrow}POLY}
 \newcommand{\vtosum}{V\ensuremath{\rightarrow}\ensuremath{\Sigma}=0}
 
@@ -40,43 +40,25 @@
 
 \notehead
 
-    This document describes the algebraic number identification commands of the C47/R47 calculator:
-    \texttt{\xtopoly} and \texttt{\vtosum}.
+    \texttt{\xtopoly} and \texttt{\vtosum} are the algebraic number identification commands of the
+    C47/R47 calculator.
 
     You have a decimal number.  You suspect it is not an arbitrary decimal but the root of some
     polynomial with whole-number coefficients.  \texttt{\xtopoly} finds that polynomial, or reports
-    that it found none it can verify.
+    that it found none.
 
     That is the reverse of what a calculator normally does.  Everywhere else the machine takes an
     exact description and produces a decimal.  Here it takes a decimal and recovers an exact
     description.  In Section \ref{demo} the solver returns a root as 34 digits, \texttt{\xtopoly}
-    turns those digits back into $x^3 - x - 1$, and \texttt{SLVC} then solves that polynomial
-    exactly.
+    turns those digits back into $x^3 - x - 1$, and \texttt{SLVC} solves that polynomial exactly.
 
-    The commands work because a register keeps 34 significant decimal digits.  Identification is a
-    search for a needle in a haystack of integer vectors, and the number of digits you have is what
-    tells the needle from the hay.  At the ten or twelve digits of an ordinary calculator there is
-    nothing to find.
+    The commands work because a register keeps 34 significant decimal digits.  Identification
+    searches a large set of integer vectors for one that fits the number.  How many digits you have
+    is what separates a real fit from a coincidence.  At the ten or twelve digits of an ordinary
+    calculator there is nothing to find.
 
-    Section \ref{envelope} states exactly what can and cannot be identified from 34 digits.  Read it
+    Section \ref{reach} states what can and cannot be identified from 34 digits.  Read it
     before trusting a result.
-
-    Every number in this document can be checked.
-
-    \begin{itemize}
-    \item Checking a result yourself needs its working, so a result computed by hand is given with
-          its working.
-    \item Looking a result up needs a source, so a result quoted from a reference is marked as such.
-    \item Knowing that the firmware still returns a result needs a test, so a result the C47 test
-          suite asserts names the case that asserts it, in \file{src/testSuite/tests/algdep_cov.txt}.
-    \item Judging the engine across a range rather than on one case needs many cases, and the two
-          generated corpora \file{algfunc_gen.txt} and \file{algfunc_cub.txt} are 150 irreducible
-          quadratics of height 2 to 88059 and 90 irreducible cubics of height 1 to 1783.  Each root
-          is computed exactly and rounded to the 34 digits a register keeps, and the engine returns
-          the right polynomial for all 240.
-    \item A figure that still has to be read off real hardware cannot be checked here, and is
-          printed with a marker in red.
-    \end{itemize}
 
 \tableofcontents
 
@@ -103,6 +85,9 @@
         simulator and every figure re-derived: LASTx after a refusal, the zero polynomial's
         coefficient order, the catalog and \texttt{v$\leftrightarrow$v} keying, the corpus heights
         and \texttt{SLVC}'s working precision corrected.  All five captures retaken.}
+    \revision{0.8}{2026-08-27}{JM. Wording pass: one word for the margin, plain digits in place of
+        the envelope and the cost metaphor, and the sources named.  Testing moves to its own
+        section.}
 \end{revisions}
 
 \section{What the Commands Compute}
@@ -115,47 +100,57 @@
     degree one polynomial $qx - p = 0$.
 
     Of all the polynomials a given number satisfies, one has the lowest degree.  That one is the
-    \emph{minimal polynomial}, and it is what \texttt{\xtopoly} returns.  The sweep runs upward from
+    \emph{minimal polynomial}, and it is what \texttt{\xtopoly} returns.  The search runs upward from
     degree 1, so the first polynomial it verifies is the minimal one and never a multiple of it.
-    This is why $0.75$ comes back as $4x - 3$ and not as some quadratic that also vanishes there
+    This is why $0.75$ comes back as $4x - 3$ and not as some quadratic that is also zero there
     (case \texttt{FARG=0 RX=Real:"0.75"}).
 
     Not every number is algebraic.  $\pi$ and $e$ are \emph{transcendental}: they satisfy no integer
     polynomial of any degree.  \texttt{\xtopoly} refuses both.
 
-    \subsection{What the answer is worth}
+    \subsection{What the answer proves}
 
-    \textbf{The result is a verified candidate, not a proof.}  The engine is working from 34 digits.
-    It reports a polynomial when that polynomial annihilates those 34 digits far better than any
-    integer vector of comparable size could do by chance.  It is not a proof that the polynomial
-    annihilates the true number.
+    \textbf{The result is a verified candidate, not a proof.}  The engine works from 34 digits.
+    It reports a polynomial only when that polynomial comes far nearer to zero at those 34 digits
+    than coefficients that large would reach by chance.  It is not a proof that the polynomial
+    is exactly zero at the true number.
 
-    The measure the engine uses is the \emph{surplus}, returned in Y, in decimal digits.  A surplus
-    of 29 means the relation is confirmed 29 digits beyond what it cost to write down.  Section
-    \ref{surplus} explains how to read it.
+    The measure the engine uses is the \emph{margin}, returned in Y, in decimal digits.  A margin
+    of 29 means the relation is confirmed 29 digits further than it takes to specify it.  Section
+    \ref{margin} explains what it means.
 
     \subsection{The names}
 
     \texttt{\xtopoly} takes the number in X to the integer polynomial it is a root of.
     \texttt{\vtosum} takes the vector in X to the integer combination of its elements that sums to
-    zero.  Both names say what comes out.  The literature knows the two operations as
-    \texttt{algdep()} and \texttt{lindep()}, the names PARI/GP gave them, and a search for either
-    reaches thirty years of work on this algorithm; the source and the test suite keep those names
-    internally, in \file{src/c47/mathematics/algdep.c}.
+    zero.
 
-\section{The Envelope}
-\label{envelope}
+    The method belongs to integer relation detection, surveyed by Borwein and Lison\v{e}k
+    \cite{BL}.  Lenstra, Lenstra and Lov\'asz published lattice reduction in 1982
+    \cite{LLL}, and recovering a minimal polynomial from a decimal approximation was among its first
+    applications.  The exact-integer form implemented here is Algorithm 2.6.7 of Henri Cohen's
+    \emph{A Course in Computational Algebraic Number Theory} \cite{Cohen}.  The operation names come
+    from PARI/GP, the system Cohen's group began at Bordeaux in 1985.  \texttt{\xtopoly} is that
+    system's \texttt{algdep} and \texttt{\vtosum} is its \texttt{lindep}.  There \texttt{algdep} is
+    \texttt{lindep} taken over the powers of the number.  One kernel serves both, and this engine is
+    built the same way.  The C source, the build option and the test suite use the original algorithm
+    names internally, so \file{src/c47/mathematics/algdep.c} is where to find the implementation of
+    \texttt{\xtopoly} and \texttt{\vtosum}.
+
+\section{The Reach of 34 Digits}
+\label{reach}
 
     Both commands search for a \emph{relation}: a short list of whole numbers that reduces the input
     to zero.  For \texttt{\xtopoly} the list is the coefficients of a polynomial, one entry longer than
-    its degree $d$, and the polynomial vanishes at the number in X.  For \texttt{\vtosum} the list
+    its degree $d$, and the polynomial is zero at the number in X.  For \texttt{\vtosum} the list
     multiplies the elements of the vector in X, and the products sum to zero.  The \emph{height} $H$
     of a relation is its largest coefficient, ignoring sign.
 
-    A relation is paid for out of the digits the input supplies, and a register supplies 34.  The
-    \emph{envelope} is the set of relations cheap enough to be told from a coincidence at that width.
+    A relation is believable only when the input is known to enough digits, and a register supplies
+    34.  Larger coefficients and higher degrees need more of them.  A relation that fits inside 34
+    digits is within reach, and one that needs more is not.
 
-    Writing a relation of degree $d$ and height $H$ down costs about
+    Confirming a relation of degree $d$ and height $H$ needs about
     \[
         (d+1)\log_{10} H
     \]
@@ -165,7 +160,7 @@
         (d+1)\log_{10} H \;\le\; 26 .
     \]
 
-    \begin{ntable}{c|l}{The largest coefficient recoverable from 34 digits, by degree.}{tbl:envelope}
+    \begin{ntable}{c|l}{The largest coefficient recoverable from 34 digits, by degree.}{tbl:reach}
     \hd{degree} & \hd{largest coefficient that can be recovered} \\ \midrule
     1 & about $10^{13}$ \\
     2 & about $10^{8}$ \\
@@ -184,23 +179,23 @@
     \[
         x^8 - 40x^6 + 352x^4 - 960x^2 + 576 ,
     \]
-    of degree 8 and height 960.  Writing that down costs $9 \times \log_{10} 960 \approx 27$ of the
+    of degree 8 and height 960.  Confirming it needs $9 \times \log_{10} 960 \approx 27$ of the
     34 digits available, which leaves less than the 8 digit margin.  The engine refuses it, and that
-    refusal is correct rather than a shortcoming: at 34 digits there is not enough evidence to tell
-    that relation from a coincidence.  The test suite asserts the refusal (case \texttt{FARG=3}), so
-    that a future change which starts ``finding'' it is caught.
+    refusal is correct rather than a shortcoming: at 34 digits there is not enough evidence to
+    separate that relation from a coincidence.  The test suite asserts the refusal (case
+    \texttt{FARG=3}), so that a future change which starts ``finding'' it is caught.
 
     Raising the degree limit does not help.  The limit is the number of digits in the input, and no
     amount of internal precision manufactures information the input never had.
 
-\section{Where the Commands Live}
+\section{Finding the Commands}
 \label{where}
 
-    Both live on the \texttt{POLY} menu, the home of the whole polynomial family.  The solvers
+    Both are on the \texttt{POLY} menu with the rest of the polynomial family.  The solvers
     \texttt{SLVQ}, \texttt{SLVC} and \texttt{SLVP} are on its unshifted row with
-    V$\rightarrow$EQ and the two stack exchanges, and its g row carries the stack and register
-    conversions.  \texttt{POLY} hangs off the \texttt{ADV} menu, and the identification pair sits
-    on its f row:
+    V$\rightarrow$EQ and the two stack exchanges, and its g row shows the stack and register
+    conversions.  \texttt{POLY} opens from the \texttt{ADV} menu, and the two commands are on its
+    f row:
 
     \keys{\fkey{ADV}\quad\gmkey{POLY}\quad\fmkey{\xtopoly}\ \ \fmkey{\vtosum}}
 
@@ -225,29 +220,29 @@
 
     \keys{\emph{number in} \reg{X}\quad\fkey{ADV}\ \ \gmkey{POLY}\ \ \fmkey{\xtopoly}\ \ \key{3}}
 
-    It returns the coefficient vector in X, as a row, and the surplus in Y.  Coefficients are
-    \textbf{highest degree first}, the convention every polynomial command on this machine reads:
+    It returns the coefficient vector in X, as a row, and the margin in Y.  Coefficients are
+    \textbf{highest degree first}, the convention every polynomial command on this machine uses:
     $x^3 - x - 1$ comes back as $[\,1\ \ 0\ \ {-1}\ \ {-1}\,]$.
 
     \shot{algdep}{The plastic number $1.324717957244746025960908854478097$ offered at degree 3 and
-    identified as $x^3 - x - 1$, with 29 digits of surplus.}
+    identified as $x^3 - x - 1$, with 29 digits of margin.}
 
-    \shot{algti}{What the command shows first: the relation rendered as a polynomial across the
-    X line.  The line lasts until the next keypress, which returns the X display to the coefficient
-    vector of the previous figure.  The renderer is asserted by the test suite (case
+    \shot{algti}{The command shows the relation as a polynomial across the X line before it shows
+    the vector.  The line lasts until the next keypress, which returns the X display to the
+    coefficient vector of the previous figure.  The renderer is asserted by the test suite (case
     \texttt{FARG=1}, which checks \texttt{4x - 3}).}
 
-    \subsection{The hand-off}
+    \subsection{Passing the result to a solver}
     \label{handoff}
 
     The vector form means nothing has to be retyped.  \texttt{SLVQ} and \texttt{SLVC} accept a
     coefficient vector in X directly, redirecting on its length: 3 elements solve the quadratic and
-    4 the cubic.  So one key solves \texttt{\xtopoly}'s result, which is the round trip Section
-    \ref{demo} demonstrates.
+    4 the cubic.  So one key solves \texttt{\xtopoly}'s result.  Section \ref{demo} shows the round
+    trip.
 
     When the coefficients are wanted on the stack instead, the vector conversions do it.  For a
     quadratic, \gmkey{v$_3\!\rightarrow$zyx} on the \texttt{POLY} g row places $a$ in \reg{Z}, $b$
-    in \reg{Y} and $c$ in \reg{X}, which is the stack order \texttt{SLVQ} reads.  Highest degree
+    in \reg{Y} and $c$ in \reg{X}, which is the stack order \texttt{SLVQ} takes.  Highest degree
     first is what makes that placement come out right.  The same conversions are on the
     \mkey{v$\leftrightarrow$v} menu, which \texttt{MATX} reaches through \mkey{VECTOR}.
 
@@ -257,19 +252,19 @@
 
     \keys{\emph{vector in} \reg{X}\quad\fkey{ADV}\ \ \gmkey{POLY}\ \ \fmkey{\vtosum}}
 
-    The command looks for integers $a_i$, not all zero, with
+    The command searches for integers $a_i$, not all zero, with
     \[
         a_1 v_1 + a_2 v_2 + \cdots + a_n v_n = 0 .
     \]
-    It returns the coefficient vector in X, as a row whichever way the input lay, and the surplus in
+    It returns the coefficient vector in X, as a row whichever way the input lay, and the margin in
     Y, with the first non-zero coefficient made positive so the answer is deterministic.
 
-    The same envelope applies, with $n$ in place of $d+1$: an $n$ element relation of height $H$
+    The same reach applies, with $n$ in place of $d+1$: an $n$ element relation of height $H$
     needs $n \log_{10} H \le 26$.
 
-    \textbf{A worked example.}  \texttt{\vtosum} finds the whole-number law connecting several
+    \textbf{An example.}  \texttt{\vtosum} finds the whole-number law connecting several
     numbers, when one exists.  The three numbers here are the natural logarithms of 2, 3 and 6, and
-    nothing tells the command where they came from.  Key them, then build the vector with the
+    the command is given nothing but their decimals.  Key them, then build the vector with the
     conversion on the \texttt{POLY} g row:
 
     \keys{\key{2}\ \ \key{LN}\quad\key{3}\ \ \key{LN}\quad\key{6}\ \ \key{LN}}
@@ -280,42 +275,43 @@
     alone.  The \texttt{ijk} mark at the left is what the machine shows beside any three-element
     vector.}
 
-    X reads $[\,1\ \ 1\ \ {-1}\,]$ and Y reads 31.  The relation is $\ln 2 + \ln 3 - \ln 6 = 0$,
+    X contains $[\,1\ \ 1\ \ {-1}\,]$ and Y contains 31.  The relation is $\ln 2 + \ln 3 - \ln 6 = 0$,
     which is $2 \times 3 = 6$ read through the logarithm.  The three decimals were the only input.
 
-\section{Reading the Surplus}
-\label{surplus}
+\section{What the Margin Means}
+\label{margin}
 
-    The surplus in Y answers the question ``how much better than chance is this?''
+    The margin in Y answers the question ``how much better than chance is this?''  30 is
+    convincing.  9 is not.
 
     The engine compares two quantities.  The first is the residual: how close the candidate
-    polynomial comes to zero at your number.  The second is the size a random integer combination of
-    the same coefficient height would typically reach.  The ratio, in digits, is the confidence.
-    Subtract the digits the relation cost to specify, and what is left is the surplus.
+    polynomial comes to zero at your number.  The second is the size a random combination with
+    coefficients as large as the candidate's would typically reach.  The ratio, in digits, is the
+    confidence.  Subtract the digits the relation itself requires, and what is left is the margin.
 
     \textbf{The engine returns the simplest relation consistent with the digits you supplied.}  That
     is what integer relation detection means.  A value that is merely \emph{close} to a simple
     number is reported as that simple number.  Hand it $1.0000000000001$ and it answers $x - 1$.
-    That is not a mistake; with fourteen digits on offer there is no evidence for anything more
-    complicated.  The surplus shows this, coming back as 11 rather than the 31 a genuine
-    full-precision identification earns.  Read the surplus before believing the polynomial.
+    That is not a mistake.  With fourteen digits on offer there is no evidence for anything more
+    complicated.  The margin shows this: it comes back as 11, where a genuine full-precision
+    identification gives 31.  Read the margin before believing the polynomial.
 
-    A surplus of 20 or more is a result to rely on.  A surplus in the 8 to 12 range is at the edge
-    of the envelope: the relation is probably real, but adding digits to the input would settle it.
-    Below 8 the engine does not report at all.
+    A margin of 20 or more is a result to rely on.  A margin in the 8 to 12 range is at the limit of
+    what 34 digits can settle: the relation is probably real, but more digits in the input would
+    decide it.  Below 8 the engine does not report at all.
 
-    That threshold was chosen by measurement, not taste.  Four hundred pseudo-random 34 digit values
-    were put through the shipped engine, swept first to degree 6 and then to the full degree 10
+    That threshold was chosen by measurement.  Four hundred pseudo-random 34 digit values
+    were put through the shipped engine, run first to degree 6 and then to the full degree 10
     limit.  All eight hundred runs refused: \textbf{zero} false positives.  Two hundred of those
-    cases are kept as \file{src/testSuite/tests/algfunc_fp.txt} so that any future loosening of the
-    rule is caught rather than discovered.
+    cases are kept as \file{src/testSuite/tests/algfunc_fp.txt}, so any future loosening of the rule
+    fails a test instead of reaching a user.
 
-    The surplus is also capped at 34, deliberately.  A 34 digit register value is itself a rational
+    The margin is also capped at 34, deliberately.  A 34 digit register value is itself a rational
     number, so an exact integer relation among its powers always exists at some height.  Without the
     cap, a residual of exactly zero would read as infinite confidence and the engine would report
-    that relation instead of refusing.  No verification can be worth more than the data behind it.
+    that relation instead of refusing.  A verification cannot be stronger than the data behind it.
 
-\section{The Worked Demonstration}
+\section{The Worked Example}
 \label{demo}
 
     \begin{enumerate}
@@ -326,13 +322,13 @@
 
           \keys{\fkey{ADV}\ \ \gmkey{POLY}\ \ \fmkey{\xtopoly}\ \ \key{3}}
 
-          X now reads $[\,1\ \ 0\ \ {-1}\ \ {-1}\,]$: the polynomial $x^3 - x - 1$, highest
+          X now contains $[\,1\ \ 0\ \ {-1}\ \ {-1}\,]$: the polynomial $x^3 - x - 1$, highest
           degree first, in the form \texttt{SLVC} consumes as it is.
     \item Solve that polynomial exactly.  \texttt{POLY} is still up, so \texttt{SLVC} is one key:
 
           \keys{\mkey{SLVC}}
 
-          \texttt{SLVC} sees the 4 element vector and solves the cubic those coefficients describe.
+          \texttt{SLVC} takes the 4 element vector and solves the cubic those coefficients describe.
     \end{enumerate}
 
     \shot{algslvc}{The round trip closed: \texttt{SLVC} returns the conjugate pair and the real root,
@@ -350,29 +346,30 @@
         a computer algebra system.
     \end{note}
 
-\section{Three Answers Worth Knowing}
+\section{Three Special Cases}
 
     \subsection{Zero}
 
     Zero is the root of the polynomial $x$, and that is what \texttt{\xtopoly} returns for it: the
-    coefficients $[\,1\ \ 0\,]$ at the full surplus of 34.  It is answered directly rather than through the
-    lattice, because the candidate row for it scores a typical size of zero, which the acceptance
-    rule cannot tell apart from an empty row.
+    coefficients $[\,1\ \ 0\,]$ at the full margin of 34.  It is answered directly rather than
+    through the lattice, because the candidate row for it scores a typical size of zero, which the
+    acceptance rule cannot separate from an empty row.
 
     \subsection{Very large and very small values}
 
-    A relation of degree $d$ costs $d \log_{10}|x|$ digits of the budget before a single coefficient
-    is written.  For $10^{400}$ that is 400 digits per degree against a budget of 26, so no degree is
+    For a very large or very small $x$, the magnitude alone consumes $d \log_{10}|x|$ of the input
+    digits at degree $d$.  For $10^{400}$ that is 400 digits per degree against the 26 available, so
+    no degree is
     possible and the engine refuses immediately, without building a lattice at all.  \texttt{\vtosum}
     applies the same test to the spread of magnitudes across the vector.
 
     \subsection{LASTx}
 
-    Both commands consume X, so both write the input to LASTx, in the way \texttt{SLVQ} does, and a
-    result leaves it there: after \texttt{\xtopoly} identifies the golden ratio, LASTx holds the
-    golden ratio.  A refusal is an error, and an error on this machine undoes the command it stopped,
-    LASTx included.  So when \texttt{\xtopoly} declines, X is untouched and LASTx still holds what
-    it held before the command, not the value that was refused.
+    Both commands consume X, so both write the input to LASTx, in the way \texttt{SLVQ} does.  After
+    a result it is still there: identify the golden ratio, and LASTx contains the golden ratio.  A
+    refusal is an error, and an error on this machine undoes the command it stopped,
+    LASTx included.  So when \texttt{\xtopoly} declines, X is untouched and LASTx still contains
+    what it contained before the command, not the value that was refused.
 
 \section{When It Refuses}
 
@@ -384,16 +381,16 @@
     as it was.}
 
     The response is \texttt{No root found}, and X is left exactly as it was.  This is not a
-    limitation being hit; it is the correct answer.  $\pi$ is transcendental, so no integer
-    polynomial of any degree has it as a root, and a machine that returned one would be wrong.
+    limitation.  It is the correct answer.  $\pi$ is transcendental, so no integer polynomial of any
+    degree has it as a root, and a machine that returned one would be wrong.
 
     Three situations produce a refusal:
 
     \begin{itemize}
     \item the number is transcendental, as with $\pi$ and $e$;
-    \item the number is algebraic but its relation is outside the envelope of Section
-          \ref{envelope}, as with $\sqrt{2}+\sqrt{3}+\sqrt{5}$;
-    \item the number is algebraic and within the envelope, but of higher degree than the limit you
+    \item the number is algebraic but its relation is out of reach at 34 digits, Section
+          \ref{reach}, as with $\sqrt{2}+\sqrt{3}+\sqrt{5}$;
+    \item the number is algebraic and within reach, but of higher degree than the limit you
           gave.  Ask for more degrees.
     \end{itemize}
 
@@ -412,8 +409,8 @@
     \]
     where $e_i$ is the $i$-th unit vector.  A short vector in this lattice has a small last
     component, which means $\sum a_i x^i$ is nearly zero, while the identity block on the left keeps
-    the coefficients $a_i$ themselves small.  Reducing the lattice therefore searches exactly the
-    space of interest, and the coefficients are read straight off the identity block.
+    the coefficients $a_i$ themselves small.  Reducing the lattice therefore searches the candidate
+    relations and nothing else, and the coefficients are read straight off the identity block.
 
     The reduction is the integral LLL algorithm, which keeps the Gram determinants and the
     Gram-Schmidt coefficients as \emph{exact integers} rather than as floating point.  It uses the
@@ -438,18 +435,36 @@
     Maximum degree              & 10 \\
     \texttt{\vtosum} vector     & 2 to 11 elements \\
     Input precision             & 34 significant digits \\
-    Confidence margin           & 8 digits \\
+    Minimum margin              & 8 digits \\
     Flash cost (DM42n)          & 3{,}896 bytes \\
     Static RAM                  & 96 bytes \\
     Availability                & DM42n and simulator only \\
     \end{ntable}
 
-    A search sweeps every degree up to the limit, and each degree is a full lattice reduction, so a
-    refusal costs more than an identification: it has to exhaust the whole range before it can
-    refuse.  Measured on the desktop simulator over 2000 repetitions, the worst case is $\pi$
+    A search runs through every degree up to the limit, and each degree is a full lattice reduction,
+    so a refusal takes longer than an identification: it has to exhaust the whole range before it
+    can refuse.  Measured on the desktop simulator over 2000 repetitions, the worst case is $\pi$
     refused at degree 10, which takes 2.06\,ms against a 0.02\,ms harness baseline, so about 2\,ms
     of actual work.  Scaling for the DM42n's 80\,MHz core and 32 bit GMP limbs puts that in the
     region of a few tenths of a second.  \HW{timing}
+
+\section{Testing}
+
+    Every figure in this note states where it came from.
+
+    \begin{itemize}
+    \item A figure computed by hand is given with its working.
+    \item A figure quoted from a reference is marked as such.
+    \item A figure the test suite checks names its case in \file{src/testSuite/tests/algdep_cov.txt}.
+    \item A figure about the engine over a range comes from the two generated corpora, and rests on
+          all 240 of their cases.
+    \end{itemize}
+
+    The corpora are \file{algfunc_gen.txt}, 150 irreducible quadratics of height 2 to 88059, and
+    \file{algfunc_cub.txt}, 90 irreducible cubics of height 1 to 1783.  Each root is computed
+    exactly and rounded to the 34 digits a register keeps, and the engine returns the right
+    polynomial for all 240.
+
 
 \begin{thebibliography}{9}
 
@@ -463,6 +478,12 @@
     \emph{A Course in Computational Algebraic Number Theory},
     Springer, Graduate Texts in Mathematics 138, 1993.
     Algorithm 2.6.7, the integral LLL, is the one implemented here.
+
+\bibitem{BL}
+    Jonathan M.\ Borwein, Petr Lison\v{e}k,
+    \emph{Applications of integer relation algorithms},
+    Discrete Mathematics 217 (2000), 65--82.
+    The survey PARI/GP's own documentation points at for \texttt{algdep} and \texttt{lindep}.
 
 \end{thebibliography}
 
