@@ -48,7 +48,7 @@ void sortOneCatalog(const char *menuName, int catalogType, int16_t generationTyp
                           && strcmp(indexOfItems[item].itemCatalogName, "PROG")
 
                         :    strcmp(indexOfItems[item].itemCatalogName, "CATALOG") 
-                          && (strcmp(indexOfItems[item].itemCatalogName, "MENU") || !isFCNS) // ensure MENU is not excluded from FCNS
+                          && (strcmp(indexOfItems[item].itemCatalogName, "MENU") || isFCNS) // ensure MENU is not excluded from FCNS
                           && strcmp(indexOfItems[item].itemCatalogName, "MENUS") // CATALOG, MENU and MENUS are not in another catalog
                      );
     if((indexOfItems[item].status & CAT_STATUS) == catalogType && include) {
