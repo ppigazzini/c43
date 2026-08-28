@@ -34,6 +34,10 @@
  * Did some attempts to be more precise but they ended up too 
  * complex and heavy. (Jolbas)
  *
+ * If the result of the above change which cleans up the residue, wants to be a negative real, i.e. -𝝅 rad,
+ * it is not a possible root, e.g. xrooty(-5i, 0.5) = .5th root of (5∠-𝝅/2) = (5∠-𝝅/2)(5∠-𝝅/2) = 25∠-𝝅 with
+ * -𝝅 out of the range (-𝝅, 𝝅], so add 2𝝅 which gives 25∠+𝝅 =  -25 and -25^0.5 = 5i ≠ -5i; so not a root.
+ * 
  * \return true and r in rReal, rImag; false when no such r exists
  ***********************************************/
 static bool_t cpxXthRoot(const real_t *yReal, const real_t *yImag, const real_t *xReal, const real_t *xImag,
@@ -103,6 +107,11 @@ static bool_t cpxXthRoot(const real_t *yReal, const real_t *yImag, const real_t 
       realChangeSign(&k);
     }
     realMultiply(&k, const39_2pi, &k, realContext);              // k·2·pi
+  }
+
+  if(realIsNegative(&lnRImag) && realCompareAbsEqual(&lnRImag, const39_pi)
+     && !(realIsZero(xImag) && realIsAnInteger(xReal))) {
+    return false;                                                // exp gives Arg r = +pi, so this r is not a root
   }
 
   realAdd(&lnYImag, &k, &lnRReal, realContext);
