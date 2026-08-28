@@ -141,6 +141,8 @@ REFERENCES = [
  '     https://en.wikipedia.org/w/index.php?title=Foe_(unit)&oldid=1360897827 (accessed 2026-07-10)',
  '[23] ISO 80000-3 (Quantities and units - Space and time) / IEC 80000-13: level of a power quantity in dB uses the',
  '     decade factor 10, level of a field (root-power) quantity the factor 20',
+ '[24] NATO/artillery angular mil: the circle is divided into 6400 mils (NATO STANAG 2934 artillery procedures);',
+ '     the division is a definition of the unit, so 1 deg = 6400/360 mil exactly',
 ]
 
 #**************************************************************************************************
@@ -160,6 +162,7 @@ REF = {
   '100':          (D(100),               'definitional integer of the per-100 fuel economy '
                                          'unit family (no external source applicable)'),
   '1e_12':        (D('1e-12'),           'metric prefix scale [1]'),
+  '3600':         (D(3600),              'second of arc = 1/3600 degree, so 3600 arcsec/deg [1]'),
   '1000':         (D(1000),              'tonne = 1000 kg [1]'),
   '10000':        (D(10000),             'hectare = 10^4 m^2 [1]'),
   '0':            (D(0),                 'additive identity, exact by definition'),
@@ -325,6 +328,10 @@ REF = {
   # angular speed
   'RpmDegps':     (D(6),                 'rpm = 360/60 = 6 deg/s exactly [1]'),
   'RpmRadps':     (PI / 30,              'rpm = 2 pi/60 = pi/30 rad/s [15]'),
+
+  # angle
+  'DegToMil':     (D(6400) / 360,        'NATO mil = 1/6400 revolution, so 6400/360 mil/deg [24]'),
+  'DegToMrad':    (PI / 180 * 1000,      'deg = pi/180 rad = pi/180 x 1000 mrad [1][15]'),
 
   # time
   'YearToS':      (D('365.2425') * DAY,  'Gregorian mean year = 365.2425 d = 31556952 s [20]'),
