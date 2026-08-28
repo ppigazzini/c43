@@ -229,9 +229,9 @@ its blank status bar instead.
 
 Conversions have no command name: the CONV menu items are outside the catalog, so none is registered and xeq answers "not found as label or function". Drive a
 conversion as a program step:  1  stone→kg  gives 6.35029318.
-  The other route needs no program: menu opens the conversion softmenu headless and its softkeys run the items. F1..F6 are items 1 to 6, @f F1..F6 items 7 to 12,
-  @g F1..F6 items 13 to 18, and "@k 22" pages on to item 19. The menu name is the label on the softkey that opens it, colon and all: Temp: for temperature,
-  Mass: for mass.
+  The other route needs no program: menu opens the conversion softmenu headless and its softkeys run the items. bottom row F1..F6 are items 1 to 6, middle row
+  (fF1..fF6) @f F1..F6 items 7 to 12, top row (gF1..gF6) @g F1..F6 items 13 to 18, and "@k 22" pages on to item 19. The menu name is the label on the softkey that
+  opens it, colon and all: Temp: for temperature, Mass: for mass.
   ./t47 --reset -e 'nim 12; menu "Temp:"; press F1; puts "F=[reg X]"'      (12 °C -> 53.6 °F, the first item of Temp:)
   ./t47 --reset -e 'nim 12; menu "Temp:"; press F5; puts "K=[reg X]"'      (12 °F -> 262.0388888888888888888888888888889 K, the fifth)
   ./t47 --reset -e 'nim 1; menu "Mass:"; press @f; press F1'               (1 stone -> 6.35029318 kg, the seventh, so the f shift and F1)
