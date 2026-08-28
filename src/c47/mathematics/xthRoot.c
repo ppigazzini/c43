@@ -109,11 +109,6 @@ static bool_t cpxXthRoot(const real_t *yReal, const real_t *yImag, const real_t 
     realMultiply(&k, const39_2pi, &k, realContext);              // k·2·pi
   }
 
-  if(realIsNegative(&lnRImag) && realCompareAbsEqual(&lnRImag, const39_pi)
-     && !(realIsZero(xImag) && realIsAnInteger(xReal))) {
-    return false;                                                // exp gives Arg r = +pi, so this r is not a root
-  }
-
   realAdd(&lnYImag, &k, &lnRReal, realContext);
   realMultiply(xImag, &lnRReal, &lnRReal, realContext);
   realFMA(xReal, &lnYReal, &lnRReal, &lnRReal, realContext);
@@ -129,6 +124,9 @@ static bool_t cpxXthRoot(const real_t *yReal, const real_t *yImag, const real_t 
   // Remove residue due to going through polar form and back
   realCopyAbs(&lnRImag, &k);
   if(realCompareEqual(&k, const39_pi)) {
+    if(realIsNegative(&lnRImag) && !(realIsZero(xImag) && realIsAnInteger(xReal))) {
+      return false;                                              // exp gives Arg r = +pi, so this r is not a root
+    }
     realSetZero(rImag);
   }
   else if(realCompareEqual(&k, const39_piOn2)) {
