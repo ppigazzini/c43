@@ -18,7 +18,7 @@
 
 \notenumber{020}
 \noteshorttitle{Matrix and Vector}
-\notedate{2026-08-29}
+\notedate{2026-08-30}
 \notetitle{Matrix and Vector Menus, including Vectors 2D and 3D}
 
 % The calculator's own display font, taken from the firmware tree so a quotation of the screen
@@ -61,6 +61,9 @@
 % agrees. It is removed once every result in the note has been checked.
 \newcommand{\rechecked}{\hfill\rlap{\hspace{1.6em}\fontsize{6}{7}\selectfont\color{soft}Re-checked}}
 
+% The same mark for a statement re-run in the simulator after a correction.
+\newcommand{\retested}{\hfill\rlap{\hspace{1.6em}\fontsize{6}{7}\selectfont\color{soft}Re-tested}}
+
 % A capture inside a table cell, at the width the source document gave it, or at the column
 % width where that is narrower.
 \newsavebox{\tbsbox}
@@ -102,16 +105,23 @@
 
 \begin{revisions}
     \revision{0}{2026-07-15}{JM.  First issue, as a word-processor document.}
-    \revision{1}{2026-08-29}{JM.  Audit corrections: the RSUM and CSUM result shapes, the cross
-                             product operand order, the QR factorisation stated as unpivoted
-                             Householder, the supported p range, the stored shape of a column
-                             entry, and the cube root on the p-norm example.  The two practical
-                             problems restated in our own wording with our own figures.  Physics
-                             mode spherical and cylindrical labels moved to the ISO 80000-2
-                             letters.  Reference list added.}
-    \revision{2}{2026-08-29}{JM.  Moved onto the application note template.  The vector display
-                             conventions of Section \ref{display} added, with a capture of every
-                             label the two flags can produce.}
+    \revision{0.1}{2026-08-30}{JM.  Audit corrections: the RSUM and CSUM result shapes, the cross
+                               product operand order, the QR factorisation stated as unpivoted
+                               Householder, the supported p range, the stored shape of a column
+                               entry, and the cube root on the p-norm example.  The two practical
+                               problems restated in our own wording with our own figures.  Physics
+                               mode spherical and cylindrical labels moved to the ISO 80000-2
+                               letters.  Reference list added.}
+    \revision{0.2}{2026-08-30}{JM.  Moved onto the application note template.  The vector display
+                               conventions of Section \ref{display} added, with a capture of every
+                               label the two flags can produce.}
+    \revision{0.3}{2026-08-30}{JM.  DOT corrected wherever it is described: it takes two vectors of
+                               equal length, not two conforming matrices.  Measured in the simulator,
+                               where 3×3 with 3×3 is refused and a 3×1 with a 1×3 returns 14.  The
+                               three DOT results of the note re-run and marked in the margin, 11, 12
+                               and 10.  The angle conversion results of Table \ref{tab:scalar}
+                               realigned to their keystroke lines.  The vector arrows restored to the
+                               SIM EQ entry.  C47/R47 written in that order throughout.}
 \end{revisions}
 
 % ===================================================================================================
@@ -120,7 +130,7 @@
 
     A scalar is a single number. An ordered list of single numbers is a vector {\calcfont ΁}. A rectangular arrangement of i rows and j columns of single numbers is a matrix M. A vector is the special case where one of those dimensions is 1. The single number statement here includes complex numbers. 
 
-    The R47/C47 supports matrices of arbitrary dimension, with 1×2, 2×1, 1×3 or 3×1 matrices automatically recognised and handled as 2D vectors ({\calcfont ΁₂}){\calcfont{} }or 3D vectors ({\calcfont ΁₃}) respectively. Any single-row or single-column matrix is treated as a generic vector V. Both real and complex matrices M and vectors V are supported throughout, but 2D and 3D vectors are defined as real only.
+    The C47/R47 supports matrices of arbitrary dimension, with 1×2, 2×1, 1×3 or 3×1 matrices automatically recognised and handled as 2D vectors ({\calcfont ΁₂}){\calcfont{} }or 3D vectors ({\calcfont ΁₃}) respectively. Any single-row or single-column matrix is treated as a generic vector V. Both real and complex matrices M and vectors V are supported throughout, but 2D and 3D vectors are defined as real only.
 
     Matrix addition and subtraction require identical dimensions. Multiplying an i×n matrix by an n×j matrix yields an i×j result. Scalar operations like LOG, SIN, |x| and many more apply element-wise. 
 
@@ -132,9 +142,9 @@
 
     Several norms are available for any matrix or vector in x. For a vector the p-norm is ‖x‖ₚ = $\sqrt[p]{\Sigma|x_{i}|^{p}\,}$, supported for integer p from 1 to 9 and for ∞, and including 0 for convenience although NNZ is not a norm. For a matrix the three practically important cases are not all instances of that formula. ‖x‖₁ is the induced norm, the maximum column sum of absolute element values. ‖x‖∞ is the induced norm, the maximum row sum of absolute element values. ‖x‖₂ is the entrywise Frobenius norm $\sqrt{Σ|xᵢⱼ|^{2}\,}$, which reduces to the Euclidean magnitude for a vector. For integer p from 3 to 9 the matrix result is the entrywise p-norm [6].
 
-    For 2D and 3D vectors {\calcfont ΁}, the R47/C47 provides a function set covering coordinate conversions, norms, inter-vector distance and angle, and cross product. Dot product is available for any conforming matrices. The axis labels follow the ijk convention (optionally xyz). All vectors are stored in rectangular form; polar, cylindrical and spherical representations are display modes only.
+    For 2D and 3D vectors {\calcfont ΁}, the C47/R47 provides a function set covering coordinate conversions, norms, inter-vector distance and angle, and cross product. Dot product is available for two vectors of equal length. The axis labels follow the ijk convention (optionally xyz). All vectors are stored in rectangular form; polar, cylindrical and spherical representations are display modes only.
 
-    \shot[0.98\textwidth]{a20-00}{The matrix and vector menu structure for R47/C47.
+    \shot[0.98\textwidth]{a20-00}{The matrix and vector menu structure for C47/R47.
     \menu{MATX} has three pages and \menu{VECTOR} two, and the \calc{΁←→΁}
     conversion menu at the foot of the picture is where the two flags sit.}
 
@@ -172,7 +182,7 @@
 \addlinespace
 {\calcfont M.QR} & Decomposes M into an orthogonal matrix times an upper triangular matrix; underlies eigenvalue computation. \\
 \addlinespace
-{\calcfont DOT} & Dot product of two conforming matrices; returns the scalar Σaᵢⱼbᵢⱼ. \\
+{\calcfont DOT} & Dot product of two vectors of equal length; returns the scalar Σxᵢyᵢ. Either operand is a row or a column, and the two need not match in orientation. An operand with more than one row and more than one column is refused.\retested \\
 \addlinespace
 {\calcfont CROSS} & Cross product of two 2D or 3D vectors, returning y × x, the first operand entered crossed into the second. Two 3D operands return a 3D vector orthogonal to both; two 2D operands return a 3D vector normal to their plane. \\
 \addlinespace
@@ -182,7 +192,7 @@
 \addlinespace
 {\calcfont UNITV} & Returns the unit vector/matrix in x; equivalent to {\calcfont x/||x||₂}, x being either M or {\calcfont ΁}. The resulting unit vector will have {\calcfont ||x||₂ = 1.} \\
 \addlinespace
-{\calcfont SIM EQ} & Solves $[A]\cdot X = B$ for the unknown $X$ given coefficient matrix $[A]$ and constant vector $B$. \\
+{\calcfont SIM EQ} & Solves $[A]\cdot \vec{X} = \vec{B}$ for the unknown $\vec{X}$ given coefficient matrix $[A]$ and constant vector $\vec{B}$. \\
 \addlinespace
 \end{longtable}
 
@@ -298,7 +308,7 @@ M.QR of A   (upper triangular factor R, Householder, no pivoting) & {\ttfamily \
 \endhead
 \bottomrule
 \endfoot
-DOT of X and Y & {\ttfamily 3×1 + 1×2 + 2×3 = 3+2+6 = 11} \\
+DOT of X and Y & {\ttfamily 3×1 + 1×2 + 2×3 = 3+2+6 = 11}\retested \\
 \addlinespace
 CROSS of X and Y & {\ttfamily (1×3−2×2)i + (2×1−3×3)j + (3×2−1×1)k} \newline {\ttfamily = [ -1~~-7~~5 ]} \\
 \addlinespace
@@ -380,7 +390,7 @@ SIM EQ: AX = B \newline C in Mat\_A; B in Mat\_B; result Mat\_X & {\ttfamily X �
 \section{Vectors, 2D and 3D}
 \label{vectors}
 
-    Vectors are fundamental objects in physics and engineering, yet scientific calculators have historically given them limited native support. This application note describes the R47/C47 vector implementation, which treats 2D and 3D vectors as first-class register objects with full polar, cylindrical and spherical display support.
+    Vectors are fundamental objects in physics and engineering, yet scientific calculators have historically given them limited native support. This application note describes the C47/R47 vector implementation, which treats 2D and 3D vectors as first-class register objects with full polar, cylindrical and spherical display support.
 
     The core design philosophy is clean: vectors are always stored in rectangular form. Polar, cylindrical and spherical representations are a display and entry convenience, not a separate storage format. This means all element-wise arithmetic operates on the underlying rectangular values and always returns a rectangular result, regardless of how the vector was entered or is currently displayed.
 
@@ -597,7 +607,7 @@ STO/RCL VEL1, 2, nn & Store/Recall vector element & Accesses only the rectangula
 \begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.22\textwidth} >{\raggedright\arraybackslash}p{0.24\textwidth} >{\raggedright\arraybackslash}p{0.24\textwidth} >{\raggedright\arraybackslash}p{0.20\textwidth}@{}}\toprule
 \tblshot{53.4mm}{a20-05} \newline Copied from MODE/TRG & Scalar numbers entered as angles and converted to other angle modes: & {\calcfont 123 [⇒DEG]} \newline {\calcfont 123 [⇒DEG] [⇒RAD]} & {\calcfont X: 123.°} \newline {\calcfont X: 2.147r} \\
 \addlinespace
-\tblshot{17.6mm}{a20-06} \newline Copied from Keyboard/TRG & Angles entered as the current ADM; tagged angles converted to other angle modes: & {\calcfont [DEG] } \newline {\calcfont 123 [DRG]} \newline {\calcfont [RAD] } \newline {\calcfont 123 [DRG]} \newline {\calcfont [DRG]} & {\calcfont X: 123.°} \newline {\calcfont X: 123.r} \newline {\calcfont X: 7830.423g} \\
+\tblshot{17.6mm}{a20-06} \newline Copied from Keyboard/TRG & Angles entered as the current ADM; tagged angles converted to other angle modes: & {\calcfont [DEG] } \newline {\calcfont 123 [DRG]} \newline {\calcfont [RAD] } \newline {\calcfont 123 [DRG]} \newline {\calcfont [DRG]} & \mbox{} \newline {\calcfont X: 123.°} \newline {\calcfont{} } \newline {\calcfont X: 123.r} \newline {\calcfont X: 7830.423g} \\
 \addlinespace
 \bottomrule\end{tabular}\end{minipage}\end{center}
 
@@ -637,7 +647,7 @@ STO/RCL VEL1, 2, nn & Store/Recall vector element & Accesses only the rectangula
 \addlinespace
 \tblshot{16.8mm}{a20-19} & Angle between M or {\calcfont ΁ }in x and y & {\calcfont [2. 3.][3. 2.] ∠΁,΁} & {\calcfont X: 22.620°} \\
 \addlinespace
-\tblshot{18.3mm}{a20-20} & Dot product of M or {\calcfont ΁ }in x and y & {\calcfont [2. 3.][3. 2.] dot} & {\calcfont X: 12} \\
+\tblshot{18.3mm}{a20-20} & Dot product of {\calcfont ΁ }in x and y & {\calcfont [2. 3.][3. 2.] dot} & {\calcfont X: 12}\retested \\
 \addlinespace
 \tblshot{18.3mm}{a20-21} & Cross product of {\calcfont ΁ }in x and y & {\calcfont [2. 3.][3. 2.] cross} & {\calcfont X:[ijk] [0. 0. -5]} \\
 \addlinespace
@@ -681,7 +691,7 @@ STO/RCL VEL1, 2, nn & Store/Recall vector element & Accesses only the rectangula
 \addlinespace
 \tblshot{16.8mm}{a20-37} & Angle between M or {\calcfont ΁ }in x and y & {\calcfont [1. 2. 3.][3. 2. 1.] [∠͸,ȳ]} & {\calcfont 0.775r} \\
 \addlinespace
-\tblshot{18.3mm}{a20-38} & Dot product of M or {\calcfont ΁ }in x and y & {\calcfont [1. 2. 3.][3. 2. 1.] [dot]} & {\calcfont 10} \\
+\tblshot{18.3mm}{a20-38} & Dot product of {\calcfont ΁ }in x and y & {\calcfont [1. 2. 3.][3. 2. 1.] [dot]} & {\calcfont 10}\retested \\
 \addlinespace
 \tblshot{18.3mm}{a20-39} & Cross product of {\calcfont ΁ }in x and y & {\calcfont [1. 2. 3.][3. 2. 1.] [cross]} & {\calcfont [-4. 8. -4]} \\
 \addlinespace
