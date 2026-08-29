@@ -102,8 +102,16 @@
     {\newcommand{\ckeyfont}{\sffamily}%
      \PackageWarning{c47appnote}{C47__StandardFont.ttf not found; the key legends take the body
        face.}}
+  % The face a drawn key label is set in. Heros has no Unicode subscripts, so a soft key named Sigma
+  % sub n printed as a bare Sigma and the note still built. c47names sets a key in \texttt for that
+  % reason. This keeps Heros and takes only the glyphs it lacks from the mono face.
+  \IfFontExistsTF{JuliaMono}
+    {\directlua{luaotfload.add_fallback("c47keyfb", {"JuliaMono:mode=node;"})}%
+     \newfontfamily\ckeylabel{TeX Gyre Heros}[Scale=0.94, RawFeature={fallback=c47keyfb}]}
+    {\newcommand{\ckeylabel}{\sffamily}}
 \else
   \newcommand{\ckeyfont}{\sffamily}
+  \newcommand{\ckeylabel}{\sffamily}
 \fi
 
 % Sans mathematics needs unicode-math, which supplies its own symbols; without it the keyboard maps
@@ -256,7 +264,7 @@
 % is square: these reproduce a moulded key, not a user-interface button.
 % ---------------------------------------------------------------------------------------------------
 \tikzset{keybase/.style={rounded corners=1pt, minimum height=3.6mm, inner ysep=0pt,
-  inner xsep=2.6pt, font=\sffamily\footnotesize}}
+  inner xsep=2.6pt, font=\ckeylabel\footnotesize}}
 \newcommand{\kbx}[3]{\tikz[baseline=(n.base)]{\node[keybase, draw=#1, line width=0.55pt,
   fill=white, text=#2] (n) {\strut #3};}}
 \newcommand{\shsq}[2]{\tikz[baseline=(s.base)]{\node[keybase, sharp corners, inner xsep=2.2pt,
