@@ -127,15 +127,24 @@ The word `rest` is refused as a word only. `restore`, `restart` and `register` a
 Three fixed terms. The helper in `conversionUnits.c` is `conversionPartner()` and its callers use that name. Reactive power is `Mvar`, capital M and lower case var, never
 MVAr or MVAR, except in a marked quotation. `canonical` in an identifier is `standardise`, as in `standardiseComplex`, with `stdTmp` for a scratch buffer.
 
-One further group is refused in prose only, that is in merge request text, commit notes and documents, and it is accepted in code comments where it names the
-construct in front of the reader: loop, pass, closer, opener, holds, say, walk, walks, walking, sweep, sweeps, sweeping. In prose write clamp, iterate over, search, or read
-every entry of.
+These words are refused in prose, that is in merge request text, commit notes and documents. Each one is accepted in a code comment, where it names the construct in
+front of the reader.
+
+| Refused in prose | Written instead |
+|---|---|
+| loop, loops, looping | iterate over, repeat, the iteration |
+| pass, passes | reading, round, hand to |
+| opener, closer | the opening step, the closing step |
+| hold, holds, holding | contains, takes, keeps, is written in |
+| say, says | states, reports, is displayed |
+| walk, walks, walking | read every entry of, step through |
+| sweep, sweeps, sweeping | search, searches, a reading of every entry |
 
 Filler to delete on sight: simply, just, of course, note that, it is worth remembering, better still, actually, basically.
 
 Verbs a machine cannot do, refused wherever the calculator, the code or a register is the subject. Grep for them, do not judge them by impression:
 
-`reads  tells  says  knows  thinks  believes  sees  wants  expects  lives  looks for  holds  carries  learns  decides  understands  lies`
+`reads  tells  says  knows  thinks  believes  sees  wants  expects  lives  looks for  hold  holds  holding  carries  learns  decides  understands  lies`
 
 A register contains a value and a person reads it. Where the machine has to be the subject, write what it does mechanically: takes, returns, displays, refuses, reports, searches, uses,
 consumes, writes.
