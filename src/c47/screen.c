@@ -2681,9 +2681,9 @@ void createSubstrings(uint8_t number) {
     if(temporaryInformation == TI_VECTORCOMP_3DSPH && getRegisterDataType(regist) == dtReal34 && regist >= REGISTER_X && regist <= REGISTER_Z) {   //3D Components SPH
       if(getSystemFlag(FLAG_3DPHYS)) {
         switch(regist) {
-          case REGISTER_Z: {snprintf(prefix, 50, "[%s  ] =",        STD_rho);                          break;}
-          case REGISTER_Y: {snprintf(prefix, 50, "[ %s%s ] =",      STD_phi_m, _e2());                 break;}
-          case REGISTER_X: {snprintf(prefix, 50, "[  %s%s%s] =",    STD_theta_m, _e0(), _e1());        break;}
+          case REGISTER_Z: {snprintf(prefix, 50, "[r  ] =");                                           break;}
+          case REGISTER_Y: {snprintf(prefix, 50, "[ %s%s ] =",      STD_theta_m, _e2());               break;}
+          case REGISTER_X: {snprintf(prefix, 50, "[  %s%s%s] =",    STD_phi_m, _e0(), _e1());          break;}
           default:;
         }
       } else {
@@ -2697,11 +2697,20 @@ void createSubstrings(uint8_t number) {
     }
 
     else if(temporaryInformation == TI_VECTORCOMP_3DCYL && getRegisterDataType(regist) == dtReal34 && regist >= REGISTER_X && regist <= REGISTER_Z) {   //3D Components CYL
-      switch(regist) {
-        case REGISTER_Z: {snprintf(prefix, 50, "[r  ] =");                                             break;}
-        case REGISTER_Y: {snprintf(prefix, 50, "[ %s%s%s ] =", STD_theta_m, _e0(), _e1());             break;}
-        case REGISTER_X: {snprintf(prefix, 50, "[  %s] =",     e2());                                  break;}
-        default:;
+      if(getSystemFlag(FLAG_3DPHYS)) {
+        switch(regist) {
+          case REGISTER_Z: {snprintf(prefix, 50, "[%s  ] =",     STD_rho);                             break;}
+          case REGISTER_Y: {snprintf(prefix, 50, "[ %s%s%s ] =", STD_phi_m, _e0(), _e1());             break;}
+          case REGISTER_X: {snprintf(prefix, 50, "[  %s] =",     e2());                                break;}
+          default:;
+        }
+      } else {
+        switch(regist) {
+          case REGISTER_Z: {snprintf(prefix, 50, "[r  ] =");                                           break;}
+          case REGISTER_Y: {snprintf(prefix, 50, "[ %s%s%s ] =", STD_theta_m, _e0(), _e1());           break;}
+          case REGISTER_X: {snprintf(prefix, 50, "[  %s] =",     e2());                                break;}
+          default:;
+        }
       }
     }
 
@@ -2734,10 +2743,10 @@ void createSubstrings(uint8_t number) {
       if(getVectorRegisterPolarMode(regist) == amPolarSPH) {  //3D
         if(getSystemFlag(FLAG_3DPHYS)) {
           if(shrt) {
-            snprintf(prefix, 50, "%s%s%s", STD_rho, STD_phi_m, STD_theta_m);   // [rho phi_z th_xy] PHYS
+            snprintf(prefix, 50, "%s%s%s", "r", STD_theta_m, STD_phi_m);   // [r th_z phi_xy] PHYS
           }
           else {
-            snprintf(prefix, 50, "[%s%s%s%s%s%s%s%s]" STD_SUB_P, STD_rho, interspace, STD_phi_m, _e2(), interspace, STD_theta_m, _e0(), _e1());   // [rho phi_z th_xy] PHYS
+            snprintf(prefix, 50, "[%s%s%s%s%s%s%s%s]" STD_SUB_P, "r", interspace, STD_theta_m, _e2(), interspace, STD_phi_m, _e0(), _e1());   // [r th_z phi_xy] PHYS
           }
         }
         else {
@@ -2750,11 +2759,21 @@ void createSubstrings(uint8_t number) {
         }
       }
       else if(getVectorRegisterPolarMode(regist) == amPolarCYL) {
-        if(shrt) {
-          snprintf(prefix, SCREEN_WIDTH, "%s%s%s", "r", STD_theta_m, e2());                       // [r th_xy z]
+        if(getSystemFlag(FLAG_3DPHYS)) {
+          if(shrt) {
+            snprintf(prefix, SCREEN_WIDTH, "%s%s%s", STD_rho, STD_phi_m, e2());                       // [rho phi_xy z] PHYS
+          }
+          else {
+            snprintf(prefix, SCREEN_WIDTH, "[%s%s%s%s%s%s%s]" STD_SUB_P, STD_rho, interspace, STD_phi_m, _e0(), _e1(), interspace, e2());                       // [rho phi_xy z] PHYS
+          }
         }
         else {
-          snprintf(prefix, SCREEN_WIDTH, "[%s%s%s%s%s%s%s]", "r", interspace, STD_theta_m, _e0(), _e1(), interspace, e2());                       // [r th_xy z]
+          if(shrt) {
+            snprintf(prefix, SCREEN_WIDTH, "%s%s%s", "r", STD_theta_m, e2());                       // [r th_xy z]
+          }
+          else {
+            snprintf(prefix, SCREEN_WIDTH, "[%s%s%s%s%s%s%s]" STD_SUB_M, "r", interspace, STD_theta_m, _e0(), _e1(), interspace, e2());                       // [r th_xy z]
+          }
         }
       }
       else {
