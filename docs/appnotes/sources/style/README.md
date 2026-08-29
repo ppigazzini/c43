@@ -29,16 +29,51 @@ the colophon.
 
 ## Building
 
-The style file is one directory up from the note, so `TEXINPUTS` has to point at it. From the note's
-own directory, twice, so the table of contents, the page count and the cross references settle:
+Two scripts build a note and publish it in one command. Run either from the note's own directory, with
+the source file and the published name.
+
+`../build-note-100.sh` publishes the PDF at the size LaTeX wrote it.
+
+```
+zsh ../build-note-100.sh AN-00NN-C47-R47-Application-Note-YYYY-MM-DD-XX-slug.ltx \
+    "../../AN00NN YYYY-MM-DD C47 R47 XX Short Title.pdf"
+```
+
+`../build-note-115.sh` takes the same two arguments and magnifies the finished PDF to 115%. It calls the
+first script with the scale, so there is one build and two sizes.
+
+Both do four things.
+
+- They run lualatex three times.
+- They report the page count, the errors, the missing characters, the overfull boxes and the warnings.
+- They write the PDF to `docs/appnotes/` under its published name.
+- They clear every build artefact out of the source folder.
+
+`build-note-100.sh` takes an optional third argument, any other scale. At 1 it copies the PDF and never
+calls Ghostscript. Leave the published name off and the script stops after the build, writing
+`<note>-out.pdf` beside the source and clearing nothing.
+
+The published name is an argument because it cannot be derived. AN0023 is dated 2026-07-30 in its source
+name and 2026-08-01 in its published one, and the initials differ as well.
+
+**Three runs, not two.** Measured on AN0032 on 2026-08-29: the second run still reports `Label(s) may
+have changed. Rerun to get cross-references right.` and the third reports nothing.
+
+**The magnification is a post-process, not a setting in `c47appnote.sty`.** LaTeX composes the pages and
+writes the file. The script then rescales each page of that file about its centre, so pagination cannot
+move: the type is larger on the same sheet and the margins run off the edge. Measured on AN0032 page 5 at
+150 dpi, the ink sits 0.787 in from the top edge unscaled and 0.080 in at 115%. That is inside the
+hardware margin of most printers, so the running head and the footer are clipped on paper and are correct
+on screen. 111.8% is the largest scale that keeps 0.25 in clear at the head.
+
+By hand, the style file is one directory up from the note, so `TEXINPUTS` has to point at it, and the
+trailing colon keeps the default search path:
 
 ```
 TEXINPUTS=../style: lualatex AN-00NN-C47-R47-Application-Note-YYYY-MM-DD-XX-slug.ltx
-TEXINPUTS=../style: lualatex AN-00NN-C47-R47-Application-Note-YYYY-MM-DD-XX-slug.ltx
 ```
 
-The trailing colon keeps the default search path. Then copy the PDF to `docs/appnotes/` under the
-published name, `AN00NN YYYY-MM-DD C47 R47 XX Short Title.pdf`.
+Run that three times, then copy the PDF to `docs/appnotes/` under the published name.
 
 ## Requirements
 
