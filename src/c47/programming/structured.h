@@ -92,7 +92,7 @@
         localStepNumber   uint16   where the FOR stands in its program, 0 marks the row free
         localRegisterBase uint16   first of its two local registers, which hold the end value and the increment
         programNumber     uint16   the program the FOR is in
-        stepDescends      uint8    NEXT subtracts the increment instead of adding it
+        stepDescends      uint8    two bits: NEXT subtracts the increment instead of adding it, and the FOR compared before the first pass
         subroutineLevel   uint8    the subroutine level it opened in
 
      sizeof(forLoop_t) is 10, measured: four uint16 and two uint8, which is why stepDescends cost nothing
@@ -150,6 +150,10 @@
   #define FOR_MAX_LOOPS                   18 // FOR structures that may run at one time, counted over every subroutine level together; 252 bytes
 #endif // OLD_HW
   #define FOR_LOCALS                       2 // the end value and the increment, the two values a running FOR holds for itself
+  // The two bits of forLoop_t.stepDescends. They share the byte the descending flag already had, so a row is still 10 bytes and backup.cfg keeps its layout: a file
+  // written before FOR71B holds 0 or 1 there and reads back as a bottom tested loop, which is what it was.
+  #define FOR_STEP_DESCENDS             0x01 // NEXT subtracts the increment instead of adding it
+  #define FOR_TOP_TESTED                0x02 // the FOR compared before the first pass, so a start past the end runs no pass at all
   #define FOR_MAX_LOCALS                  99 // what allocateLocalRegisters() permits a subroutine level, so 49 FOR structures fit one level, above the 18 the table holds
   // Display
   #define OPTION_STRUCT_INDENT               // PEM and XPORTP indent a structure's body; off gives the columns of the build before STRUCT
@@ -171,6 +175,7 @@
   void     fnUntil                   (uint16_t structureNumber);
   void     fnFor                     (uint16_t regist);
   void     fnForYx                   (uint16_t regist);
+  void     fnFor71B                  (uint16_t regist);
   void     fnNext                    (uint16_t regist);
   void     fnValid                   (uint16_t unusedButMandatoryParameter);
   void     fnClearStructures         (uint16_t unusedButMandatoryParameter);

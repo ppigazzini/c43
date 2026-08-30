@@ -813,6 +813,11 @@ int16_t executeOneStep(uint8_t *step) {
       return -1;
     }
 
+    case ITM_FOR71B: {    //  2938
+      _executeOp(step, op, PARAM_REGISTER); // FOR71B places the step pointer itself, into the body or past its NEXT when the start is already past the end
+      return -1;
+    }
+
     case 0x7fff: {        // 32767  .END.
       screenUpdatingMode = SCRUPD_AUTO;
       fnReturn(0);
