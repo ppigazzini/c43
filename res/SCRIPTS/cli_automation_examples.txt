@@ -138,6 +138,11 @@ Register / named variable / flag write and read (complex values in braces; strin
   A one-letter name given to var is the lettered register, not a variable of that name:  var x 5  writes stack register X, the same rule as  STO A  in a program. Name
   a variable with two letters or more and it is unambiguous. The single letter reads as the named variable on the solver and integrator operands only, so  xeq SOLVE x
   and  ∫f d x  do reach a variable called x.
+  reg decides the type from the text, so a value that reads as a number is stored as one and never as a string:  reg X 0123456789  gives a long integer and reads back
+  123456789, the leading zero gone. Text a number parser refuses is stored as a string:  reg X ABCDEFGHIJ  gives a 10 glyph string and  +  on two of them concatenates.
+  Write a string test with letters or glyphs, never with digits, or the case silently tests arithmetic instead:
+  ./t47 --reset -e 'reg X 0123456789; puts "X=[reg X]"'                                  (123456789, a long integer)
+  ./t47 --reset -e 'reg X ABCDEFGHIJ; puts "X=[reg X]"'                                  (ABCDEFGHIJ, a string)
 
 Distribution functions take their parameters from the stat registers, not from the stack:
   Only the value goes in X. The Weibull pdf reads the shape from Q and the scale from S, so a scripted call writes those two with reg and keys in the value alone.
@@ -209,7 +214,7 @@ so TAM and softmenu decode need press. Matrix editor, cursor to 2;2:
   (lowercase i = @f @k 08; F2 opens αMath, @k 22 x3 pages to the ℂ ℐ ℕ ℚ ℝ ℤ row, @g F1 = ℂ. After i ℂ a typed 1 is complex; ℝ = @g F5 for i ℝ.)
 
 SHOW (all-digit view). With the default snap one show is enough. Under --snapskiprefresh nothing repaints, so the capture holds the screen from before and you need a
-second show, or a page key, to paint the first. One page per run:
+second show, or a page key, to paint the first. A capture no longer ends the view, so one run takes as many pages as you ask for, each after its own R/S:
   long int, big font:    ./t47 --reset --exec 'nim 123456789012345678901234567890; show; snap'
   long int, small font:  ./t47 --reset --exec 'nim 2; nim 1500; yˣ; show; snap'   (over 170 glyphs)
   real, 34 digits:       ./t47 --reset --exec 'nim 1; nim 3; ÷; show; snap'
@@ -217,7 +222,11 @@ second show, or a page key, to paint the first. One page per run:
   page 2:                ./t47 --reset --exec 'nim 2; nim 1500; yˣ; show; press R/S; snap'
   tiny font:             ./t47 --reset --exec 'nim 2; nim 1500; yˣ; show; press R/S; press R/S; snap'
   other register:        ./t47 --reset --exec 'nim 7; nim 9; show; press "@k 17"; snap'   ("@k 17" up and "@k 22" down step to another register)
+  every page, one run:   ./t47 --reset --exec 'nim 2; nim 1500; yˣ; show; snap p1; press R/S; snap p2; press R/S; snap p3; press R/S; snap p4'
   (R/S cycles small-font pages of 10 lines, then tiny, then back to page 1; a page count over 2 needs a longer number.)
+  A string pages the same way: big font up to four lines, then standard pages, then tiny, then back. A page with more to come ends in an ellipsis and the next one starts
+  on the glyph it replaced, so nothing is dropped or repeated:
+  ./t47 --reset --exec 'reg X ABCDEFGHIJ; show; snap s1; press R/S; snap s2; press R/S; snap s3'      (s1 big font, s2 standard, s3 tiny)
 
 Temporary information screens (WHO, VERS, STO/RCL and the rest of the TI_ set): a plain snap captures these on its own.
   ./t47 --reset --exec 'who; snap'
