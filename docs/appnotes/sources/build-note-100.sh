@@ -51,7 +51,8 @@ tr -d "\n" < $NOTE.pass3.txt | grep -o "Output written on [^(]*([0-9]* pages" ||
 echo "--- errors ---"
 grep -c "^!" $NOTE.pass3.txt || true
 echo "--- missing characters ---"
-grep -c "Missing character" $NOTE.pass3.txt || true
+MISSING=$(grep -c "Missing character" $NOTE.pass3.txt || true)
+echo $MISSING
 echo "--- overfull ---"
 grep -c "Overfull" $NOTE.pass3.txt || true
 echo "--- warnings ---"
@@ -60,6 +61,14 @@ grep -n "Warning\|warning:" $NOTE.pass3.txt || echo "none"
 if [[ ! -f $NOTE.pdf ]]; then
   echo "build-note-100.sh: no PDF was written. Read $DIR/$NOTE.pass3.txt." 1>&2
   exit 1
+fi
+
+# A character the font does not have is dropped and the build still succeeds, so the note publishes with the character silently gone. Measured on AN0005
+# 2026-08-29: a soft key named with a Unicode subscript printed as a bare letter. Stop here instead, and name the characters.
+if [[ $MISSING != 0 ]]; then
+  echo "build-note-100.sh: $MISSING character(s) are not in the font asked for them. Nothing is published." 1>&2
+  grep "Missing character" $NOTE.pass3.txt | sort -u 1>&2
+  exit 3
 fi
 
 TARGET=$OUT
