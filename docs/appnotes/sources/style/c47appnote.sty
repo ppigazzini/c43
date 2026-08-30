@@ -676,16 +676,39 @@
 % \ckeyboard  \rkeyboard        the whole map, ready to drop on a page
 % \keyboardappendix             both maps, each on its own page, labelled fig:ckbd and fig:rkbd
 % ---------------------------------------------------------------------------------------------------
+% The key legends are set at twice the size the first draft used, 18pt on the key and 12.6pt for the
+% f and g labels.
+%
+% \kbnarrow narrows the drawing. Every key width and every x coordinate is multiplied by it, and the row
+% pitch and the key height are left alone, so the keys stop being wide and squat and the whole
+% picture loses the same fraction of its width. \resizebox takes the same fraction of the text
+% width, so narrowing the drawing does not magnify what is inside it.
+\newcommand{\kbnarrow}{0.666}
+% The legends are twice the size they were, so the band between two key rows now has to hold two
+% lines of 12.6pt rather than two of 6.3pt. \kbtall opens the row pitch by the same measure, which
+% keeps a clear gap between one key's g label and the next key's f label. There is page height for
+% it: the drawing still finishes well inside the text block.
+\newcommand{\kbtall}{1.15}
+\newlength{\kbw}
+\newlength{\kbxp}
+\newlength{\kbyp}
 \tikzset{kbcell/.style={draw=keyink, line width=0.6pt, rounded corners=1pt, fill=white,
-  minimum height=8mm, inner sep=1pt, font=\ckeyfont\small, text=keyink}}
+  minimum height=8mm, inner sep=1pt, font=\ckeyfont\fontsize{18}{20}\selectfont, text=keyink}}
 \newcommand{\kc}[6]{%
-  \node[kbcell, minimum width=#3 mm] at (#1 mm,#2 mm) {#5};%
-  \node[font=\ckeyfont\fontsize{6.3}{7}\selectfont, text=fcol, anchor=south] at (#1 mm,#2 mm+5.1mm) {#4};%
-  \node[font=\ckeyfont\fontsize{6.3}{7}\selectfont, text=gcol, anchor=north] at (#1 mm,#2 mm-5.1mm) {#6};}
-\newcommand{\shiftcell}[4]{\node[kbcell, minimum width=#3 mm] at (#1 mm,#2 mm) {#4};}
+  \setlength{\kbw}{#3mm}\setlength{\kbw}{\kbnarrow\kbw}%
+  \setlength{\kbxp}{#1mm}\setlength{\kbxp}{\kbnarrow\kbxp}%
+  \setlength{\kbyp}{#2mm}\setlength{\kbyp}{\kbtall\kbyp}%
+  \node[kbcell, minimum width=\kbw] at (\kbxp,\kbyp) {#5};%
+  \node[font=\ckeyfont\fontsize{12.6}{14}\selectfont, text=fcol, anchor=south] at (\kbxp,\kbyp+5.1mm) {#4};%
+  \node[font=\ckeyfont\fontsize{12.6}{14}\selectfont, text=gcol, anchor=north] at (\kbxp,\kbyp-5.1mm) {#6};}
+\newcommand{\shiftcell}[4]{%
+  \setlength{\kbw}{#3mm}\setlength{\kbw}{\kbnarrow\kbw}%
+  \setlength{\kbxp}{#1mm}\setlength{\kbxp}{\kbnarrow\kbxp}%
+  \setlength{\kbyp}{#2mm}\setlength{\kbyp}{\kbtall\kbyp}%
+  \node[kbcell, minimum width=\kbw] at (\kbxp,\kbyp) {#4};}
 
 \newcommand{\ckeyboard}{%
-\begin{center}\resizebox{\textwidth}{!}{\begin{tikzpicture}[x=1mm,y=1mm]
+\begin{center}\resizebox{\kbnarrow\textwidth}{!}{\begin{tikzpicture}[x=1mm,y=1mm]
 \kc{12}{0}{22}{→I}{Σ+}{a b/c}
 \kc{36}{0}{22}{y⒙}{1/x}{\#}
 \kc{60}{0}{22}{xⅢ}{√x}{.ms}
@@ -726,7 +749,7 @@
 \end{tikzpicture}}\end{center}}
 
 \newcommand{\rkeyboard}{%
-\begin{center}\resizebox{\textwidth}{!}{\begin{tikzpicture}[x=1mm,y=1mm]
+\begin{center}\resizebox{\kbnarrow\textwidth}{!}{\begin{tikzpicture}[x=1mm,y=1mm]
 \kc{12}{0}{22}{i}{xⅢ}{→R}
 \kc{36}{0}{22}{i⊚}{√x}{→P}
 \kc{60}{0}{22}{x!}{1/x}{.ms}
