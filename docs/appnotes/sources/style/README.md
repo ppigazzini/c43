@@ -42,6 +42,11 @@ zsh ../build-note-100.sh AN-00NN-C47-R47-Application-Note-YYYY-MM-DD-XX-slug.ltx
 `../build-note-115.sh` takes the same two arguments and magnifies the finished PDF to 115%. It calls the
 first script with the scale, so there is one build and two sizes.
 
+**`build-note-115.sh` is the one that publishes.** The file in `docs/appnotes/` is the 115% build, under
+the published name. `build-note-100.sh` is for checking a note while it is being written: run it with no
+published name, which writes `<note>-out.pdf` beside the source and leaves `docs/appnotes/` alone. Give
+it a published name and it warns, because both scripts write the same file and the last one to run wins.
+
 Both do four things.
 
 - They run lualatex three times.
