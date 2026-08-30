@@ -45,8 +45,8 @@ The arithmetic is the whole point of this calculator. This section is not negoti
 - Types: `real34_t` is the 34-digit result type, `real_t` is the wide working type of up to 75 digits.
 - Declare a working real with `REAL_T_PTR` for a frame value or `REAL_T_ALLOC` for a heap value. Every `REAL_T_ALLOC` has its matching `REAL_T_FREE` on every exit
   route, the error routes included. State in the merge request where each one is freed.
-- The contexts are `ctxtReal34`, `ctxtReal39`, `ctxtReal51` and `ctxtReal75`, declared in `src/c47/c47.h`. Intermediate work behind a 34-digit result is done at 51
-  digits. A function that changes a context saves and restores all four together.
+- The contexts are `ctxtReal34`, `ctxtReal39`, `ctxtReal51` and `ctxtReal75`, declared in `src/c47/c47.h`. Intermediate work behind a 34-digit result is normally done at
+  the mentioned context digits. Context can be changed for a reason and a function that changes any fixed context, saves and restores all four together before returning.
 - **The accuracy margin is 34 digits.** A comparator width or a test tolerance is never evidence that a result is accurate: the test suite detects regression, it does
   not certify correctness. An unexplained digit difference is a blocker, reported plainly as unexplained, never sized against a threshold to make it acceptable.
 - No `float` and no `double` anywhere on the route to a user-visible numeric result.
@@ -74,7 +74,8 @@ The arithmetic is the whole point of this calculator. This section is not negoti
   long series of `real_t` values in a frame.
 - Flash is for code. QSPI is for constant tables only, never for code.
 - Every move of a value from the frame to the heap is a lifetime change. State where it is freed, confirm every exit route frees it, and confirm what a re-entrant
-  call does with it. A `static` pointer behind a NULL guard is shared by every caller.
+  call does with it. A `static` pointer allocated once behind a NULL check is not a cache. It is one buffer for the whole program, and a second call that starts before
+  the first has finished writes over the first call's numbers.
 - A hardware build is reported with its C47.pgm flash size.
 
 ## 7. Text, glyphs and items
@@ -122,6 +123,8 @@ below is refused, find the verb that states the mechanism instead of reaching fo
 | pin, pinned, pinning, in the sense of fixing an expected value | assert the value, the reference cfg, clamp |
 | rest, in both senses | stops on, stays on, lands on; and the others, and so on |
 
+The word `carry` is allowed only in the context of an actual `carry flag` and in no other case.
+
 The word `rest` is refused as a word only. `restore`, `restart` and `register` are unaffected.
 
 Three fixed terms. The helper in `conversionUnits.c` is `conversionPartner()` and its callers use that name. Reactive power is `Mvar`, capital M and lower case var, never
@@ -146,8 +149,8 @@ Verbs a machine cannot do, refused wherever the calculator, the code or a regist
 
 `reads  tells  says  knows  thinks  believes  sees  wants  expects  lives  looks for  hold  holds  holding  carries  learns  decides  understands  lies`
 
-A register contains a value and a person reads it. Where the machine has to be the subject, write what it does mechanically: takes, returns, displays, refuses, reports, searches, uses,
-consumes, writes.
+A register contains a value and a person reads it. Where the machine has to be the subject, write what it does mechanically: takes, returns, displays, refuses, reports,
+searches, uses, consumes, writes.
 
 ## 9. The simulator DSL and the command line
 
