@@ -85,6 +85,10 @@ Run that three times, then copy the PDF to `docs/appnotes/` under the published 
 - **lualatex.** The package calls `\RequireLuaTeX` and stops under pdflatex or xelatex.
 - **TeX Live 2023 or later**, for TeX Gyre Heros, New Computer Modern Sans Math, tcolorbox, titlesec,
   tocloft, booktabs, pgfplots and unicode-math. Nothing else has to be installed.
+- **`res/fonts/C47__StandardFont.ttf`**, the calculator's own display font, taken from this repository
+  four directories above a note. The key legends on the keyboard maps are set in it, and it is the only
+  face that has the firmware's glyphs. Without it the legends fall back to the body face, which has none
+  of them, and the build stops on the missing characters rather than publishing a map with holes in it.
 - **JuliaMono**, from <https://juliamono.netlify.app>. This is the one font the package cannot supply
   from TeX Live. The `\screen` and `\prog` boxes reproduce the calculator display and need its glyphs
   literally. Without it the package falls back to DejaVu Sans Mono and warns during the build.
