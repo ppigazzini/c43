@@ -545,3 +545,6 @@ Added QRNZ to NUM font
      U+24DC   ⓜ           Subscript m                    (hp_M)                       the same, 11 px
   Advance as the regular glyph carries. Nothing else in the font changed; the raster differs only in the ten new records.
   NUMBER_OF_GLYPH_ROWS 285 -> 290: five glyph rows new to the NumBold font.
+
+2026-08-30
+  U+2113   ℓ   Change tinyfont liter glyph
