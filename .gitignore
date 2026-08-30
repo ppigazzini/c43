@@ -55,10 +55,7 @@ tags
 /testPgms_stamp
 /src/generated/*
 !/src/generated/constantsVerification.txt
-AGENTS.md
-
-# Over_score testing agent coding
-AGENTS.md
+# AGENTS.md and CLAUDE.md are tracked deliberately: they give the contribution rules to every clone.
 
 # Created by https://www.toptal.com/developers/gitignore/api/macos,windows,linux,codeblocks,valgrind,vscode
 # Edit at https://www.toptal.com/developers/gitignore?templates=macos,windows,linux,codeblocks,valgrind,vscode
