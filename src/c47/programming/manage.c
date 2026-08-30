@@ -831,7 +831,7 @@ static void _insertInProgram(const uint8_t *dat, uint16_t size) {
   if(structOpHasNumber(insertedOp)) { // a numbered step joining the program repairs nothing, so VALID numbers them all again
     structClearProgramNumbers();
   }
-  if(insertedOp == ITM_FORx || insertedOp == ITM_NEXTx || insertedOp == ITM_FORYXx) { // a FOR or a NEXT joining the program unchecks the ones already there
+  if(insertedOp == ITM_FORx || insertedOp == ITM_NEXTx || insertedOp == ITM_FORYXx || insertedOp == ITM_FORTOPx) { // a FOR or a NEXT joining the program unchecks the ones already there
     forClearChecked();
   }
   dynamicMenuItem = -1;

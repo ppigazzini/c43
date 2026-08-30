@@ -1,9 +1,9 @@
-rejig C47 STRUCT items 2920-2936: IF, ELSE, ENDIF, DO, WHILE, ENDDO, FOR, NEXT, FORx, NEXTx, FORy^x, FORy^x_x, REPEAT, UNTIL.
-Baseline: pristine rejig fossil rejig-v0.31.0 [9979c5e7c6], checkout ~/rpn. Stands alone; no other patch before or after it.
-Apply from ~/rpn with:  patch -p0 < rejig_C47_items_2920-2936_rejig-v0.31.0_9979c5e7c6.patch
+rejig C47 STRUCT items 2920-2939: IF, ELSE, ENDIF, DO, WHILE, ENDDO, FOR, NEXT, FORx, NEXTx, FORy^x, FORy^x_x, REPEAT, UNTIL, FOR^TOP, FOR^TOP_x.
+Baseline: pristine rejig fossil rejig-v0.31.0 [9979c5e7c6], checkout ~/rpn. Stands alone; no other patch before or after it. Supersedes rejig_C47_items_2920-2936_rejig-v0.31.0_9979c5e7c6.patch, which it contains in full.
+Apply from ~/rpn with:  patch -p0 < rejig_C47_items_2920-2939_rejig-v0.31.0_9979c5e7c6.patch
 Rebuild and install with:  cd r47/rejig && make install    (or: go build -ldflags="-X rejig/mode.Branch=trunk" ./cmd/rejig)
 
-Item source: src/c47/items.c of C47 branch STRUCT---Structured-programming, commit 2c567636e (2026-08-16), rows 2916-2937; LAST_ITEM 2937 in items.h.
+Item source: src/c47/items.c of C47 branch STRUCT---Structured-programming, rows 2916-2939; LAST_ITEM 3244 in items.h.
   2916-2919  itemToBeCoded, PTP_DISABLED, reserved       -> no entry
   2920-2922  IF ELSE ENDIF      NOPARAM,   PTP_SKIP_BACK -> ARG_VALUE_8
   2923       STRUCT menu,       PTP_DISABLED             -> no entry
@@ -12,20 +12,22 @@ Item source: src/c47/items.c of C47 branch STRUCT---Structured-programming, comm
   2931-2932  VALID AVALID,      PTP_DISABLED             -> no entry
   2933-2934  FORy^x FORy^x_x    TM_STORCL, PTP_REGISTER  -> ARG_REGISTER
   2935-2936  REPEAT UNTIL       NOPARAM,   PTP_SKIP_BACK -> ARG_VALUE_8
-  MaxValidOpCode 2885 -> 2937.
+  2937       CLSTRUC,           PTP_DISABLED             -> no entry
+  2938-2939  FOR^TOP FOR^TOP_x  TM_STORCL, PTP_REGISTER  -> ARG_REGISTER
+  MaxValidOpCode 2885 -> 2939.
+New since the 2920-2936 patch: items 2937, 2938 and 2939 only. Everything before them is unchanged from that patch.
+FOR^TOP is a second FOR, not a change to the first. FOR compares at its NEXT, so its body always runs once. FOR^TOP compares the start against the end before any pass, where the HP-71B and ANSI BASIC put it, so a start already past the end runs no pass at all. Both take the same three values and the same register argument, so the encoding is identical in shape to FOR; only the op code differs. FOR^TOP_x is its VALID-not-yet-passed twin, as FORx is FOR's, and is CAT_NONE so the user never sees it in a catalogue.
 Encoding: programming/manage.c case PTP_SKIP_BACK writes op bytes + one parameter byte (the structure number VALID fills in, 0 until then), no indirect form, the same shape as BACK and SKIP, hence ARG_VALUE_8. programming/nextStep.c PARAM_SKIP_BACK tail length 0 confirms one byte. The FOR family takes a register, variable or indirect target like STO, hence ARG_REGISTER.
-Names: canonical FORₓ / NEXTₓ use U+2093, FOR𝑦ˣ uses U+1D466 U+02E3, per rejig's convention of real Unicode over C47 private glyphs; the C47 code points U+24E7 (STD_SUB_X) and U+29F0 (STD_YX) that XPORTP emits are AltSpelling1, ASCII FOR_x / NEXT_x / FORy^x / FORy^x_x are AltSpelling2, as for ∫𝑦ˣ. Not covered: the firmware's own text form for numbered block ops, IF₁ with subscript digits (decode.c structOpHasNumber); rejig writes and reads the BACK/SKIP form IF 01.
+Names: canonical FORₓ / NEXTₓ use U+2093, FOR𝑦ˣ uses U+1D466 U+02E3, FORᵀᴼᴾ uses U+1D40 U+1D3C U+1D3E, per rejig's convention of real Unicode over C47 private glyphs; the C47 code points U+24E7 (STD_SUB_X), U+29F0 (STD_YX) and U+24C9 U+24C4 U+24C5 (STD_SUP_T STD_SUP_O STD_SUP_P) that XPORTP emits are AltSpelling1, ASCII FOR_x / NEXT_x / FORy^x / FORy^x_x / FOR^TOP / FOR^TOP_x are AltSpelling2, as for ∫𝑦ˣ. Not covered: the firmware's own text form for numbered block ops, IF₁ with subscript digits (decode.c structOpHasNumber); rejig writes and reads the BACK/SKIP form IF 01.
 Taskfile.yaml: install and clean use rejig{{exeExt}} so cp/rm find rejig.exe on Windows; no-op elsewhere.
 input/repig.go: FOR and NEXT are also RePIG «block» keywords; the existing reserved-word rule now also guards compileWordWithPrefixArg, so inside a block they stay RePIG syntax as before (TestRePIGMalformedForRejected), and the R47 ops are used outside blocks, as the RePIG doc already says for CASE.
-Verified 2026-08-18 on rejig-v0.31.0, Go 1.26.5, windows/amd64: go test ./... all ok; tests/roundtrip 53/53 OK; AN00XX_struct_examples.p47 decodes with every op above and re-encodes byte-identical (after CRLF normalisation of the git checkout).
+Verified 2026-08-30 on rejig-v0.31.0, Go 1.26.5, darwin/arm64: patch -p0 applies to a fresh checkout, all three files clean, no rejects; go test ./... 20 packages ok; the binary built from the patched checkout has an op table identical to the shipped one, all 1607 rows; AN0007_struct_examples.p47, which carries a FOR^TOP step, decodes and re-encodes byte-identical, where the previous shipped binary stops at that step with "range exceeded opCode=2938 max=2937".
 
 Index: r47/rejig/Taskfile.yaml
 ==================================================================
 --- r47/rejig/Taskfile.yaml	
 +++ r47/rejig/Taskfile.yaml	
-@@ -47,20 +47,20 @@
-       - |
-         for d in ~/.local/bin ~/bin /usr/local/bin
+@@ -49,8 +49,8 @@
          do
            if [ -w $d ]
            then
@@ -36,7 +38,7 @@ Index: r47/rejig/Taskfile.yaml
            fi
          done
  
-   clean:
+@@ -58,7 +58,7 @@
      desc: Remove build products
      cmds:
        - go clean -cache -testcache
@@ -45,19 +47,17 @@ Index: r47/rejig/Taskfile.yaml
        - rm -f rejig-*.{zip,tar.xz}
        - rm -f coverage.* intcov.*
        - rm -f input/repig_parser.go
- 
-   lint:
 
 Index: r47/rejig/input/repig.go
 ==================================================================
 --- r47/rejig/input/repig.go	
 +++ r47/rejig/input/repig.go	
-@@ -1511,12 +1511,25 @@
+@@ -1511,10 +1511,23 @@
  		c.dropXAt(L),
  		c.literalRealAt(L, "1"),
  		c.lblAt(L, endLabel),
- 	}
- }
++	}
++}
 +
 +// RePIG keywords that are also R47 op names (C47 STRUCT items FOR and
 +// NEXT) stay reserved inside «blocks»: use the R47 ops outside blocks.
@@ -65,9 +65,9 @@ Index: r47/rejig/input/repig.go
 +	switch strings.ToUpper(text) {
 +	case "FOR", "NEXT", "STEP", "BREAK", "CONT":
 +		return true
-+	}
+ 	}
 +	return false
-+}
+ }
  
  func (c *repigCompiler) compileWordWithPrefixArg(n repigWordNode, rest []repigNode) ([]program.Op, int, error) {
 +	if repigReservedWord(n.text) {
@@ -76,11 +76,7 @@ Index: r47/rejig/input/repig.go
  	if strings.EqualFold(n.text, "LSTO") && len(rest) > 0 {
  		if nameNode, ok := rest[0].(repigNameNode); ok {
  			add, err := c.compileWordWithName(n, nameNode.text, false)
- 			return add, 1, err
- 		}
-@@ -1738,12 +1751,11 @@
- 	top := c.loopStack[len(c.loopStack)-1]
- 	return []program.Op{c.gtoAt(n.repigLine(), top.contLabel)}, nil
+@@ -1740,8 +1753,7 @@
  }
  
  func (c *repigCompiler) compileWord(n repigWordNode) ([]program.Op, error) {
@@ -90,20 +86,15 @@ Index: r47/rejig/input/repig.go
  		return nil, c.err(n, "%q is reserved RePIG syntax", n.text)
  	}
  	switch n.text {
- 	case "==":
- 		return c.booleanComparisonAt(n.repigLine(), program.OP_XEqual), nil
 
 Index: r47/rejig/program/ops.go
 ==================================================================
 --- r47/rejig/program/ops.go	
 +++ r47/rejig/program/ops.go	
-@@ -2353,10 +2353,38 @@
- 	_                                                // 2881 CONV spare
- 	OP_ProgrammedDeriv                               // 2882 PGMDRV
- 	OP_1stDerivVar                                   // 2883 f'(𝑥)
+@@ -2356,6 +2356,37 @@
  	OP_2ndDerivVar                                   // 2884 f"(𝑥)
  )
-+
+ 
 +// Structured programming ops, C47 branch STRUCT---Structured-programming,
 +// items.c 2920–2936.  Items 2885–2919 are spare or reserved
 +// (itemToBeCoded, PTP_DISABLED) and get no entry.  The block ops IF, ELSE,
@@ -130,31 +121,28 @@ Index: r47/rejig/program/ops.go
 +	OP_ForYxNotChecked                      // 2934 FOR𝑦02E32093, a FOR𝑦02E3 that VALID has not passed
 +	OP_Repeat                               // 2935 REPEAT
 +	OP_Until                                // 2936 UNTIL
++	_                                       // 2937 CLSTRUC, PTP_DISABLED
++	OP_ForTop                               // 2938 FORᵀᴼᴾ, a FOR that tests before the first pass
++	OP_ForTopNotChecked                     // 2939 FORᵀᴼᴾₓ, a FORᵀᴼᴾ that VALID has not passed
 +)
- 
++
  // Maximum op code value presently defined at the end of items.c in the
  // R47 source code.  Duplicated here as a sanity check each time we
  // sync the tables above with new upstream releases.  Check via:
- //
-@@ -2366,11 +2394,14 @@
- // …where that last gives the version number of the *prior* sync point,
- // showing what has changed in that key file since then.
+@@ -2368,7 +2399,11 @@
  //
  // NOTE: Also update the tag/describe above to indicate which R47 tip
  // corresponds to this maximum value.
 -const MaxValidOpCode OpCode = 2885
 +//
-+// 2937 is LAST_ITEM in items.h of the C47 STRUCT---Structured-programming
-+// branch, the "Last item" sentinel row of items.c.
-+const MaxValidOpCode OpCode = 2937
++// 2939 is the highest op code this table defines, FORᵀᴼᴾₓ of the C47
++// STRUCT---Structured-programming branch.  The comparisons that use this
++// are ">", so the value is the last code accepted, not one past it.
++const MaxValidOpCode OpCode = 2939
  
  // Special ".END." code hardcoded in _saveProgram() in the R47 code,
  // distinct from "END" for a single program..
- const OP_MemoryEnd OpCode = 32767
- 
-@@ -3557,10 +3588,11 @@
- 	{OP_DisplayStack, "dSTACK", ARG_VALUE_8, nil},
- 	{OP_Divide, "\u00F7", ARG_NONE, AliasMap{
+@@ -3559,6 +3594,7 @@
  		HP32SIIName:  ``,
  		DM32Name:     `\div;`,
  		AltSpelling1: `/`}},
@@ -162,11 +150,7 @@ Index: r47/rejig/program/ops.go
  	{OP_Dot, "DOT", ARG_NONE, nil},
  	{OP_DropY, "DROP\U0001D466", ARG_NONE, AliasMap{HP42SName: `DROPy`}},
  	{OP_DumpMenus, "DUMPMNU", ARG_NONE, nil},
- 	{OP_EDIT, "EDIT", ARG_NONE, nil},
- 	{OP_ELEC_3RCL_I93, "3RCLI_(93)", ARG_NONE, AliasMap{AltSpelling1: `3RCLI93`}},
-@@ -3594,10 +3626,13 @@
- 	{OP_Elliptic_K, "K(m)", ARG_NONE, nil},
- 	{OP_Elliptic_Pi, "\u03A0(n,m)", ARG_NONE, AliasMap{HP42SName: `Pi(n,m)`}},
+@@ -3596,6 +3632,9 @@
  	{OP_Elliptic_ab_m, "a,b\u2192m", ARG_NONE, AliasMap{HP42SName: `a,b->m`}},
  	{OP_Elliptic_m_to_theta, "m\u2192\u03B8", ARG_NONE, AliasMap{HP42SName: `m->theta`}},
  	{OP_Elliptic_theta_to_m, "\u03B8\u2192m", ARG_NONE, AliasMap{HP42SName: `theta->m`}},
@@ -176,17 +160,21 @@ Index: r47/rejig/program/ops.go
  	{OP_EntryQ, "ENTRY?", ARG_NONE, nil},
  	{OP_EqDelete, "EQ.DEL", ARG_NONE, nil},
  	{OP_EqEdit, "EQ.EDI", ARG_NONE, nil},
- 	{OP_EqNew, "EQ.NEW", ARG_NONE, nil},
- 	{OP_Erf, "erf", ARG_NONE, nil},
-@@ -3793,10 +3828,21 @@
- 	{OP_Floor, "\u230A\U0001D465\u230B", ARG_NONE, AliasMap{
- 		HP42SName:    `FLOOR`,
+@@ -3795,6 +3834,25 @@
  		AltSpelling1: "\u230A;x\u230B;",
  		AltSpelling2: `floor(x)`}},
  	{OP_FontBrowser, "FBR", ARG_NONE, nil},
 +	{OP_For, "FOR", ARG_REGISTER, nil},
 +	{OP_ForNotChecked, "FOR\u2093", ARG_REGISTER, AliasMap{
 +		AltSpelling1: "FOR\u24E7", AltSpelling2: `FOR_x`}},
++	{OP_ForTop, "FOR\u1D40\u1D3C\u1D3E", ARG_REGISTER, AliasMap{
++		ASCIIMathForm: `FOR^TOP`,
++		AltSpelling1:  "FOR\u24C9\u24C4\u24C5",
++		AltSpelling2:  `FOR^TOP`}},
++	{OP_ForTopNotChecked, "FOR\u1D40\u1D3C\u1D3E\u2093", ARG_REGISTER, AliasMap{
++		ASCIIMathForm: `FOR^TOP_x`,
++		AltSpelling1:  "FOR\u24C9\u24C4\u24C5\u24E7",
++		AltSpelling2:  `FOR^TOP_x`}},
 +	{OP_ForYx, "FOR\U0001D466\u02E3", ARG_REGISTER, AliasMap{
 +		ASCIIMathForm: `FORy^x`,
 +		AltSpelling1:  "FOR\u29F0",
@@ -198,11 +186,7 @@ Index: r47/rejig/program/ops.go
  	{OP_FractionType, "a-b/c", ARG_NONE, nil},
  	{OP_From_ms, ".ms\u207B\u00B9", ARG_NONE, AliasMap{HP42SName: `from.ms`}},
  	{OP_From_ymd, "\U0001D53B\u2192x", ARG_NONE, AliasMap{
- 		HP42SName:    `D->x`,
- 		AltSpelling1: "\u2145\u2192x"}},
-@@ -3899,10 +3945,11 @@
- 		AltSpelling1:  `xIQR`}},
- 	{OP_ISE, "ISE", ARG_REGISTER, nil},
+@@ -3901,6 +3959,7 @@
  	{OP_ISG, "ISG", ARG_REGISTER, AliasMap{HP32SIIName: ``}},
  	{OP_ISZ, "ISZ", ARG_REGISTER, nil},
  	{OP_IToEffA, "I\u2192EFF/a", ARG_NONE, AliasMap{HP42SName: `I->EFF/a`}},
@@ -210,11 +194,7 @@ Index: r47/rejig/program/ops.go
  	{OP_ImEq0Q, "Im=0?", ARG_NONE, nil},
  	{OP_ImNe0Q, "Im\u22600?", ARG_NONE, AliasMap{HP42SName: `Im!=0?`}},
  	{OP_ImaginaryPart, "Im", ARG_NONE, nil},
- 	{OP_ImaginaryPlot, "IMPLT", ARG_NONE, nil},
- 	{OP_InDefault_LI, "iLI", ARG_NONE, AliasMap{
-@@ -4117,10 +4164,13 @@
- 	{OP_NSWAP, "NSWAP", ARG_VALUE_8, nil},
- 	{OP_NUMBR_Q, "Number?", ARG_NONE, AliasMap{AltSpelling1: `NUMBR?`}},
+@@ -4119,6 +4178,9 @@
  	{OP_Neighb, "NEIGHB", ARG_NONE, nil},
  	{OP_NewMatrix, "M.NEW", ARG_NONE, AliasMap{
  		R47MenuName: `NEW`, AltSpelling1: `NEWMAT`}},
@@ -224,11 +204,7 @@ Index: r47/rejig/program/ops.go
  	{OP_NextPrime, "NEXTP", ARG_NONE, nil},
  	{OP_OPENM, "OPENM", ARG_LABEL, nil},
  	{OP_Off, "OFF", ARG_NONE, nil},
- 	{OP_OldMatrix, "M.OLD", ARG_NONE, AliasMap{R47MenuName: `OLD`}},
- 	{OP_OpA_Inv, "[A\u207B\u00B9]", ARG_NONE, AliasMap{
-@@ -4576,10 +4626,11 @@
- 	{OP_RegCopy, "R-COPY", ARG_NONE, nil},
- 	{OP_RegSort, "R-SORT", ARG_NONE, nil},
+@@ -4578,6 +4640,7 @@
  	{OP_RegSwap, "R-SWAP", ARG_NONE, nil},
  	{OP_RegisterBrowser, "REGS", ARG_NONE, nil},
  	{OP_Remainder, "RMD", ARG_NONE, nil},
@@ -236,11 +212,7 @@ Index: r47/rejig/program/ops.go
  	{OP_Reset, "RESET", ARG_NONE, nil},
  	{OP_ResetTVM, "CLTVM", ARG_NONE, nil},
  	{OP_ResetTimerApp, "RESET\u29D6", ARG_NONE, AliasMap{
- 		HP42SName: `ResetTimer`}},
- 	{OP_Return_RTNSKP, "RTN.SKP", ARG_NONE, nil},
-@@ -5181,10 +5232,11 @@
- 		AltSpelling1:  "Unfm\u216b;1"}},
- 	{OP_Unfm_L, "UnfmLeft", ARG_NONE, AliasMap{AltSpelling1: "Unfm\u25ed"}},
+@@ -5189,6 +5252,7 @@
  	{OP_Unfm_P, "Unfm_p", ARG_NONE, AliasMap{AltSpelling1: `Unfmp`}},
  	{OP_Unfm_R, "UnfmRight", ARG_NONE, AliasMap{AltSpelling1: "Unfm\u25ee"}},
  	{OP_UnitVector, "UNITV", ARG_NONE, AliasMap{AltSpelling1: `UVEC`}},
@@ -248,11 +220,7 @@ Index: r47/rejig/program/ops.go
  	{OP_UpperGamma_xy, "\u0393_(xy)", ARG_NONE, AliasMap{
  		HP42SName:    `upperGamma(xy)`,
  		AltSpelling1: "\u0393xy"}},
- 	{OP_UpperQuartileXY, "\U0001D465_(Q3)", ARG_NONE, AliasMap{
- 		ASCIIMathForm: `x_(Q3)`,
-@@ -5262,10 +5314,11 @@
- 		AltSpelling1:  `sw`}},
- 	{OP_WeightedStandardError, "\U0001D460_(\U0001D45A\U0001D464)", ARG_NONE, AliasMap{
+@@ -5270,6 +5334,7 @@
  		ASCIIMathForm: `s_(mw)`,
  		HP42SName:     `s_(mw)`,
  		AltSpelling1:  `smw`}},
@@ -260,6 +228,3 @@ Index: r47/rejig/program/ops.go
  	{OP_Winverse, "W\u207B\u00B9", ARG_NONE, AliasMap{
  		ASCIIMathForm: `W^-1`, HP42SName: `W^-1`}},
  	{OP_Wnegative, "W_m", ARG_NONE, nil},
- 	{OP_WordFormat_S_16, "16:2", ARG_NONE, AliasMap{HP42SName: `S16`}},
- 	{OP_WordFormat_S_32, "32:2", ARG_NONE, AliasMap{HP42SName: `S32`}},
-

@@ -813,8 +813,8 @@ int16_t executeOneStep(uint8_t *step) {
       return -1;
     }
 
-    case ITM_FOR71B: {    //  2938
-      _executeOp(step, op, PARAM_REGISTER); // FOR71B places the step pointer itself, into the body or past its NEXT when the start is already past the end
+    case ITM_FORTOP: {    //  2938
+      _executeOp(step, op, PARAM_REGISTER); // FORTOP places the step pointer itself, into the body or past its NEXT when the start is already past the end
       return -1;
     }
 
