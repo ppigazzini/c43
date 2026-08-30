@@ -548,3 +548,7 @@ Added QRNZ to NUM font
 
 2026-08-30
   U+2113   ℓ   Change tinyfont liter glyph
+
+2026-08-30
+  Added to Num Bold font:
+    U+2073   E              Outline E
