@@ -810,7 +810,7 @@ typedef struct {
   uint16_t localStepNumber;    ///< Where the FOR stands in its program, as currentLocalStepNumber counts
   uint16_t localRegisterBase;  ///< First of the two local registers holding the end value and the increment
   uint16_t programNumber;      ///< Program the FOR is in
-  uint8_t  stepDescends;       ///< NEXT subtracts the increment instead of adding it
+  uint8_t  stepDescends;       ///< FOR_STEP_DESCENDS and FOR_TOP_TESTED, the two bits of structured.h
   uint8_t  subroutineLevel;    ///< Subroutine level the loop opened in
 } forLoop_t;
 

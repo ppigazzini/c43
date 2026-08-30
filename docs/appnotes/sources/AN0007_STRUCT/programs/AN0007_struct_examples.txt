@@ -31,6 +31,7 @@ LBL ‘ALLPGM’
   XEQ ‘REV’
   XEQ ‘RVFR’
   XEQ ‘F0’
+  XEQ ‘F71’
   XEQ ‘TBL’
   XEQ ‘CLEAR’
   XEQ ‘MAXR’
@@ -337,7 +338,7 @@ LBL ‘ALLPGM’
     RTN
 
   @ HP-15C Advanced Functions Handbook, Finding Local Extremes of a Function, p23. The engineer
-  @ there samples the field intensity at 10, 30 and 50 degrees by hand, one keystroke sequence per
+  @ there samples the field intensity at 10, 30 and 50 degrees, one keystroke sequence per
   @ angle, to find where to look for the minimum. There is no program to quote. What is taken is
   @ the sweep itself, written as one structure so the calculator does the repeating.
   LBL ‘FRAC’
@@ -351,7 +352,7 @@ LBL ‘ALLPGM’
     DROP𝑥
     10               ; HP15C AFH first sample angle
     90               ; the last
-    20               ; HP15C AFH steps 10, 30, 50 by hand. The step is what sets the sampling
+    20               ; HP15C AFH steps 10, 30, 50. The step is what sets the sampling
     FOR ‘ang’
     INCR R01
     RCL ‘ang’
@@ -469,6 +470,20 @@ LBL ‘ALLPGM’
     1
     1
     FOR R02
+    99
+    STO R01
+    NEXT R02
+    RTN
+
+  @ The same three values counted by FOR71B, which compares before the first pass.
+  LBL ‘F71’
+    # Start past the end, and FOR71B compares first, so no pass runs and R01 keeps its 0.
+    CL𝑥
+    STO R01
+    5
+    1
+    1
+    FOR⁷¹ᴮ R02
     99
     STO R01
     NEXT R02

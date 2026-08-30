@@ -79,7 +79,7 @@ bool_t structStepIsJumpTarget(uint8_t *step) {
 // this and sees the structure, while the run and the file writer test for the marked form and refuse it. FORyx differs from FOR only in where its step comes from, and
 // once it is running it is a FOR, so every walk of a program treats the two alike and only the item table tells them apart.
 uint16_t structPlainOp(uint16_t op) {
-  if(op == ITM_FORx || op == ITM_FORYX || op == ITM_FORYXx) {
+  if(op == ITM_FORx || op == ITM_FORYX || op == ITM_FORYXx || op == ITM_FOR71B || op == ITM_FOR71Bx) {
     return ITM_FOR;
   }
   if(op == ITM_NEXTx) {
@@ -165,6 +165,10 @@ void fnValid(uint16_t unusedButMandatoryParameter) {
 }
 
 void fnClearStructures(uint16_t unusedButMandatoryParameter) {
+  structNotHere();
+}
+
+void fnFor71B(uint16_t regist) {
   structNotHere();
 }
 
@@ -573,9 +577,10 @@ static bool_t forInnerLoopStillOpen(uint16_t row) {
 
 // True when a NEXT closes the FOR now running, somewhere below it in the same program. RTN does not end the search: an RTN inside the body is the early exit the
 // specification allows, and stopping there would refuse a loop that is written correctly.
-static bool_t forHasNext(void) {
+static uint8_t *forNextOfThisFor(uint16_t *stepsAhead) {
   uint8_t *step = findNextStep(currentStep);
   uint16_t depth = 0;
+  uint16_t ahead = 1;
 
   while(step != NULL && !isAtEndOfProgram(step) && !isAtEndOfPrograms(step)) {
     if(structPlainOp(structOpOfStep(step)) == ITM_FOR) {
@@ -583,13 +588,21 @@ static bool_t forHasNext(void) {
     }
     else if(structPlainOp(structOpOfStep(step)) == ITM_NEXT) {
       if(depth == 0) {
-        return true;
+        if(stepsAhead != NULL) {
+          *stepsAhead = ahead;
+        }
+        return step;
       }
       depth--;
     }
     step = findNextStep(step);
+    ahead++;
   }
-  return false;
+  return NULL;
+}
+
+static bool_t forHasNext(void) {
+  return forNextOfThisFor(NULL) != NULL;
 }
 
 // True when the two registers hold the same value. Long and short integers compare exactly. A complex value is compared part by part, the ordinary compare having no
@@ -774,7 +787,7 @@ void fnFor(uint16_t regist) {
   forLoopTable[row].localRegisterBase = FIRST_LOCAL_REGISTER + base; // where its two registers are, not merely that they are on top
   forLoopTable[row].subroutineLevel   = currentSubroutineLevel;
   forLoopTable[row].programNumber     = currentProgramNumber;
-  forLoopTable[row].stepDescends      = 0; // FOR adds the step it was handed, whichever way it points
+  forLoopTable[row].stepDescends      = 0; // both bits clear: FOR adds the step it was handed, whichever way it points, and compares at its NEXT
   forLoopStep[row]                 = currentStep; // where the FOR stands, so a pass returns to it without counting steps from the top of the program
   forLoopTable[row].localStepNumber   = currentLocalStepNumber; // last, since it is what marks the row taken
 
@@ -844,9 +857,52 @@ void fnForYx(uint16_t regist) {
     const uint16_t row = forLoopOfStep();
 
     if(row < FOR_MAX_LOOPS) {
-      forLoopTable[row].stepDescends = 1;
+      forLoopTable[row].stepDescends |= FOR_STEP_DESCENDS;
     }
   }
+}
+
+// FOR71B opens the same structure as FOR from the same three values, and the one difference is where the first comparison happens. FOR compares at its NEXT, so a body
+// always runs once. FOR71B compares the start against the end before any pass, which is where the HP-71B and ANSI BASIC put it, so a start already past the end runs no
+// pass at all and the run carries on below the NEXT. Every later pass is decided at the NEXT exactly as before, so the two forms differ in that first comparison and in
+// nothing else. The row is marked FOR_TOP_TESTED for the listing and for a restore; the arithmetic reads the mark nowhere, the comparison here having already happened.
+void fnFor71B(uint16_t regist) {
+  if(programRunStop != PGM_RUNNING) {
+    return;
+  }
+  forDropDeadLoops();
+  const uint16_t entered = forLoopOfStep();
+  const bool_t reEntered = entered < FOR_MAX_LOOPS && forLoopRegistersLive(entered); // BST or a GTO back to this step, so the loop is running and nothing is compared
+
+  fnFor(regist);
+  if(lastErrorCode != ERROR_NONE) {
+    return;
+  }
+  const uint16_t row = forLoopOfStep();
+
+  if(row >= FOR_MAX_LOOPS) {
+    return;
+  }
+  forLoopTable[row].stepDescends |= FOR_TOP_TESTED;
+
+  const uint16_t base = forLoopTable[row].localRegisterBase;
+
+  if(!reEntered && forCounterPastEnd(regist, base, base + 1, (forLoopTable[row].stepDescends & FOR_STEP_DESCENDS) != 0)) {
+    uint16_t ahead = 0;
+    uint8_t *nextStep = forNextOfThisFor(&ahead);
+
+    if(nextStep == NULL) { // fnFor refuses a FOR with no NEXT below it, so this cannot be reached from a program that got this far
+      displayCalcErrorMessage(ERROR_NEXT_NOT_FOUND, ERR_REGISTER_LINE, REGISTER_X);
+      return;
+    }
+    forLoopTable[row].localStepNumber = 0;                                                          // the row goes, no pass having been run
+    allocateLocalRegisters(forLoopTable[row].localRegisterBase - FIRST_LOCAL_REGISTER);              // and the two registers with it
+    currentLocalStepNumber += ahead + 1;
+    currentStep = findNextStep(nextStep);
+    return;
+  }
+  currentLocalStepNumber++; // this step places its own pointer, as NEXT does, so the body is entered from here
+  currentStep = findNextStep(currentStep);
 }
 
 // NEXT steps the counter and decides the pass. A row for a running loop of its counter at its own subroutine level is what says the two local registers at the top of the
@@ -882,7 +938,7 @@ void fnNext(uint16_t regist) {
     return;
   }
 
-  const bool_t past = forStepAndTest(regist, base, base + 1, forLoopTable[row].stepDescends != 0);
+  const bool_t past = forStepAndTest(regist, base, base + 1, (forLoopTable[row].stepDescends & FOR_STEP_DESCENDS) != 0);
 
   if(lastErrorCode != ERROR_NONE) {
     return;
@@ -955,6 +1011,9 @@ uint16_t structNotCheckedOp(uint16_t op) {
   }
   if(op == ITM_FORYX) {
     return ITM_FORYXx;
+  }
+  if(op == ITM_FOR71B) {
+    return ITM_FOR71Bx;
   }
   if(op == ITM_NEXT) {
     return ITM_NEXTx;
@@ -1325,7 +1384,7 @@ void fnClearStructures(uint16_t unusedButMandatoryParameter) {
   while(currentSubroutineLevel > 0) { // the same unwind fnClP makes before it deletes a program, and for the same reason
     fnReturn(0);
   }
-  fnReturn(0); // once more, which is what frees the local registers of the level the run started in
+  cleanLocalFlagsAndRegisters(); // the level the run started in gives up its locals, all fnReturn does at level 0 beyond a step position goToPgmStep sets below
   programRunStop = PGM_STOPPED; // a paused or running program is stopped, and the ! icon goes with PGM_WAITING
   goToPgmStep(theProgram, 1);
   defineCurrentProgramFromCurrentStep(); // the two calls below read the open program, which the step above has just settled

@@ -14,10 +14,49 @@
 \documentclass[canadian]{article}
 \usepackage{c47appnote}
 
-% c47appnote sets JuliaMono at Scale=0.80, which reads smaller than the words beside it, most
-% visibly for \cmd{FOR𝑦ˣ} in a heading. Match the x-height of the body face instead, so a command
+% c47appnote sets JuliaMono at Scale=0.80, which is set smaller than the words beside it, most
+% visibly for \cmd{FOR⧰} in a heading. Match the x-height of the body face instead, so a command
 % name is the same size as the text around it everywhere in this note.
 \IfFontExistsTF{JuliaMono}{\setmonofont{JuliaMono}[Scale=MatchLowercase]}{}
+
+% A command name, a menu label, a variable name and a line of display are calculator text, so they are set in the calculator's own face and print the glyph
+% the firmware draws. The name written here is the one the catalogue gives, which is what \cmd means, so FOR⧰ and not the rejig spelling: the font is
+% indexed by the calculator's own code points and a rejig glyph is absent from it. No fallback, deliberately, because a fallback would draw a
+% lookalike for a name that is wrong instead of failing the build. The font has no bold, so bold is synthesised.
+% A \prog listing is a rejig listing and not calculator text, and neither is source code, so \prog, \lit and the C listings keep the mono face.
+\newfontfamily\calcface{C47__StandardFont.ttf}[Path=../../../../res/fonts/, Scale=MatchLowercase,
+  AutoFakeBold=1.6]
+\renewcommand{\cmdi}[2]{\cnameindexcmd{#1}{\calcface #2}}
+\renewcommand{\cmdM}[1]{{\calcface #1}}
+\renewcommand{\menu}[1]{{\calcface [#1]}}
+\renewcommand{\vr}[1]{{\calcface #1}}
+\renewcommand{\screen}[1]{\tikz[baseline=(n.base)]{\node[draw=keyink!55, line width=0.5pt,
+  rounded corners=1pt, fill=lcdbg, inner xsep=6pt, inner ysep=3pt,
+  font=\calcface\small] (n) {\strut #1};}}
+
+% This note keeps the development record in full, five pages of it, so its history is far longer than a page. c47appnote sets the block in a tabular, which
+% cannot break, and the entries past the first page are dropped from the PDF with no error and no warning. A longtable breaks and repeats the head. Local to
+% this note: a history that fits a page needs none of this, and the shared design language is right to keep the simpler form.
+\usepackage{longtable}
+\newlength{\revwidth}
+\setlength{\revwidth}{87pt}% the Rev and Date columns plus the two column gaps, measured
+\renewenvironment{revisions}{%
+  \par\medskip\needspace{4\baselineskip}%
+  \small
+  \begin{longtable}{@{}l l >{\raggedright\arraybackslash}p{\dimexpr\textwidth-\revwidth\relax}@{}}
+  \caption{The revision history of this note.}\label{tab:revisions} \\
+  \toprule
+  \hd{Rev} & \hd{Date} & \hd{Description} \\
+  \midrule
+  \endfirsthead
+  \toprule
+  \hd{Rev} & \hd{Date} & \hd{Description} \\
+  \midrule
+  \endhead
+  \bottomrule
+  \endlastfoot
+}{%
+  \end{longtable}\par\medskip}
 
 \notenumber{0007}
 \noteshorttitle{STRUCT internals}
@@ -42,7 +81,7 @@
 \section{How a jump finds its target}
 \label{jumps}
 
-    Every \cmd{ELSE}, \cmd{ENDIF}, \cmd{DO}, \cmd{ENDDO}, \cmd{FOR}, \cmd{FOR𝑦ˣ} and \cmd{NEXT} enters the label
+    Every \cmd{ELSE}, \cmd{ENDIF}, \cmd{DO}, \cmd{ENDDO}, \cmd{FOR}, \cmd{FOR⧰} and \cmd{NEXT} enters the label
     list when the program is read, alongside \cmd{LBL 01} and the named labels, marked forms included. For \cmd{IF}
     and \cmd{DO} that list is how a jump finds its target, the same lookup as a jump to a label, and nothing
     is stored between runs.
@@ -65,7 +104,7 @@
 \section{The running FOR table}
 \label{looptable}
 
-    One static table of \cmd{FOR\_MAX\_LOOPS} rows, eighteen here and four on a DM42 build, shared by everything
+    One static table of \lit{FOR_MAX_LOOPS} rows, eighteen here and four on a DM42 build, shared by everything
     running. A row records the program it belongs to and the subroutine level it opened at, so FOR structures of different
     programs and different levels are told apart, but they all draw on the same rows. Section \ref{dm42int} gives
     both sets of limits.
@@ -74,7 +113,7 @@
                    row.}{tab:rowclear}
         \hd{Event} & \hd{Effect} \\ \midrule
         the FOR structure's own \cmd{NEXT} ends the FOR structure & clears its row \\
-        a return past the row's subroutine level & the row is dropped, but not at the return: the sweep runs at
+        a return past the row's subroutine level & the row is dropped, but not at the return: the search runs at
                                                    the next \cmd{FOR} or \cmd{NEXT}, so the row survives until
                                                    one of those is reached \\
         the variable a row counts in is deleted & that row is dropped, and its \cmd{NEXT} then stops with
@@ -83,7 +122,7 @@
                                                                           stopped run leaves behind \\
         a \cmd{FOR} reaches a row whose two local registers have gone & the row is recycled \\
         loading a state file & the whole table is cleared \\
-        restoring \cmd{backup.cfg} & the table is cleared, then the saved rows are read back \\
+        restoring \file{backup.cfg} & the table is cleared, then the saved rows are read back \\
         \cmd{CLSTRUC} & the whole table is cleared, and every subroutine level returns with it \\
     \end{ntable}
 
@@ -92,10 +131,10 @@
     level, or when \cmd{CLSTRUC} is keyed, and eighteen rows abandoned in one program refuse the nineteenth until
     that program's routine returns.
 
-    Another program is not clear of them. The sweep drops a row of another program only at the same subroutine
+    Another program is not clear of them. The search drops a row of another program only at the same subroutine
     level, so a \cmd{FOR} that runs deeper meets the rows that are left: one gives \screen{Invalid counter register}
-    where it wants the same counter, and eighteen give \screen{Nesting too deep} because no row is free. The
-    level is held in a \cmd{uint8\_t}, so a FOR structure opened at subroutine level 256 or deeper records a level that is
+    where it takes the same counter, and eighteen give \screen{Nesting too deep} because no row is free. The
+    level is held in a \lit{uint8_t}, so a FOR structure opened at subroutine level 256 or deeper records a level that is
     not its own and its \cmd{NEXT} stops with \screen{NEXT without FOR}. Level 255 closes normally.
 
     A running \cmd{FOR} keeps its end value, its step and its place for as long as the FOR structure is open. The table is
@@ -109,7 +148,7 @@
 
     The end value and the step are held in two ordinary local registers, directly above what the routine
     declared. After \cmd{LocR} $n$ the first FOR structure takes \cmd{.}$n$ and \cmd{.}$n{+}1$, and each FOR structure inside it
-    takes the next two. \cmd{LocR\#} counts them all, so it reads more than the routine asked for.
+    takes the next two. \cmd{LocR\#} counts them all, so it returns more than the routine asked for.
 
     \begin{ntable}{@{}l l@{}}{Two nested FOR structures in a routine that declared \cmd{LocR 02}.}{tab:forlocalmap}
         \hd{Register} & \hd{Keeps} \\ \midrule
@@ -120,10 +159,10 @@
         \cmd{.05}           & the inner FOR structure's step \\
     \end{ntable}
 
-    \cmd{LocR\#} reads 6 inside that inner body. The pair keeps whatever type the FOR structure was given, so a complex
-    FOR structure costs two registers and not four, each holding a complex number.
+    \cmd{LocR\#} returns 6 inside that inner body. The pair keeps whatever type the FOR structure was given, so a complex
+    FOR structure costs two registers and not four, each containing a complex number.
 
-    Every \cmd{NEXT} reads the end value and the step from those registers afresh, with no copy kept anywhere
+    Every \cmd{NEXT} takes the end value and the step from those registers afresh, with no copy kept anywhere
     else. That is why a body writing them changes the FOR structure from that \cmd{NEXT} onwards: 2 stored into the end
     value of a FOR structure written 1 to 5 by 1 ends it after two iterations, and 3 stored into the step of one written 1 to
     6 by 1 makes it count 1, then 4, then stop.
@@ -136,29 +175,29 @@
     \cmd{VALID} refuses a \cmd{LocR} or a \cmd{PopLR} anywhere after the first \cmd{FOR} of a routine, whether or
     not that FOR structure's \cmd{NEXT} has closed. The scan sets a flag at the first \cmd{FOR} and clears it at a routine
     boundary. That is stricter than a run needs where the program runs straight through, and not strict enough
-    where a \cmd{GTO} moves the run across a boundary the scan reads as a fresh start. The second routine's
-    \cmd{PopLR} and \cmd{LocR} come before its own first \cmd{FOR}, so they are accepted, and they take the registers of
-    the FOR structure still running. The run-time guard misses it too, counting how many registers the level keeps rather
-    than which ones. \cmd{VALID} reads the text and not the run, and this is where that shows.
+    where a \cmd{GTO} moves the run across a boundary the scan takes as a fresh start. The second routine's
+    \cmd{PopLR} and \cmd{LocR} come before its own first \cmd{FOR}, so they are accepted, and they set the count outright,
+    which puts the second routine's own registers where the running FOR structure's two are. The run-time guard misses it
+    too, counting how many registers the level keeps rather than which ones. \cmd{VALID} covers the text and not the run, and this is where that shows.
 
 % ===================================================================================================
 \section{The FOR that works out its own step}
 \label{foryx}
 
-    \cmd{FOR𝑦ˣ} is op code 2933 and its unchecked form \cmd{FOR𝑦ˣₓ} is 2934. Both are two bytes, 139 117 and
-    139 118, which puts the pair in the same block as \cmd{FOR} at 139 111 and \cmd{FORₓ} at 139 113, so the
+    \cmd{FOR⧰} is op code 2933 and its unchecked form \cmd{FOR⧰ⓧ} is 2934. Both are two bytes, 139 117 and
+    139 118, which puts the pair in the same block as \cmd{FOR} at 139 111 and \cmd{FORⓧ} at 139 113, so the
     mark is written by changing the second op code byte and no step moves. The operand is the counter, in the
     four forms \cmd{FOR} takes, and there is no third form for \cmd{NEXT}: one \cmd{NEXT} closes either.
 
-    \cmd{fnForYx} reads the start from \reg{Y} and the end value from \reg{X}, reads the direction off the two,
-    pushes a 1 and calls \cmd{fnFor}, marking the row it opened where the FOR structure descends. There is one FOR structure and not two: every rule, every message and every table row belongs to
-    \cmd{FOR}, and \cmd{FOR𝑦ˣ} is a few lines in front of it. The lift that makes room for the step sets the lift
+    \lit{fnForYx} takes the start from \reg{Y} and the end value from \reg{X}, works the direction out from the two,
+    pushes a 1 and calls \lit{fnFor}, marking the row it opened where the FOR structure descends. There is one FOR structure and not two: every rule, every message and every table row belongs to
+    \cmd{FOR}, and \cmd{FOR⧰} is a few lines in front of it. The lift that makes room for the step sets the lift
     flag first, or the end value would not reach \reg{Y} when the step before it left the flag clear.
 
-    \cmd{structPlainOp} maps both \cmd{FOR𝑦ˣ} forms to \cmd{FOR}, as it already mapped \cmd{FORₓ}. Everything
-    that reads a program asks it, so \cmd{VALID}, the listing columns, the jump targets and the address a
+    \lit{structPlainOp} maps both \cmd{FOR⧰} forms to \cmd{FOR}, as it already mapped \cmd{FORⓧ}. Everything
+    that steps through a program asks it, so \cmd{VALID}, the listing columns, the jump targets and the address a
     \cmd{NEXT} rebuilds needed no case of their own. Only the item table, which is what runs a step and what
-    draws it, tells the two apart.
+    draws it, separates the two.
 
     The step is built in the type the start has, rather than built once and converted: a long integer start
     gets a long integer 1, a real start a real 1, a short integer start a short integer 1 in that value's own
@@ -168,14 +207,14 @@
     long integer start with a complex end value stays a long integer.
 
     Nothing negative is built. The step is a plain 1 whichever way the FOR structure runs, and a descending FOR structure is marked
-    in its row by \cmd{stepDescends}, on which \cmd{NEXT} subtracts that 1 instead of adding it. That is what
+    in its row by \lit{stepDescends}, on which \cmd{NEXT} subtracts that 1 instead of adding it. That is what
     allows a countdown through unsigned, where there is no negative 1 but 1 is taken away like any other. The
     byte lands in what was padding, so a row is still 10 bytes and the table still 252. The two direction tests
     read the row rather than the sign of the step, since an unsigned value has no sign to read: an all-ones
-    pattern reads as a large positive number and would send a descending FOR structure past its end on the first
+    pattern is a large positive number and would send a descending FOR structure past its end on the first
     \cmd{NEXT}. Plain \cmd{FOR} is untouched and adds the step it was handed, whichever way that step points.
 
-    \begin{ntable}{@{}l l l l l@{}}{\cmd{FOR𝑦ˣ} counting 1 to 12 and 12 to 1, iterations run, 24 measured runs at
+    \begin{ntable}{@{}l l l l l@{}}{\cmd{FOR⧰} counting 1 to 12 and 12 to 1, iterations run, 24 measured runs at
                    word sizes 8, 16 and 32.}{tab:yxsi}
         \hd{Direction} & \hd{1's compl} & \hd{2's compl} & \hd{Sign and mag} & \hd{Unsigned} \\ \midrule
         up, 1 to 12                & 12 & 12 & 12 & 12 \\
@@ -185,43 +224,78 @@
     The word size makes no difference to any of the 24, so one row covers all three.
 
 % ===================================================================================================
+\section{The FOR that compares before the first iteration}
+\label{for71bint}
+
+    \cmd{FORⅧⅡⒷ} is item 2938 and its unchecked form \cmd{FORⅧⅡⒷⓧ} is 2939, two bytes each, 139 122 and 139 123. The name is
+    \lit{STD_SUP_7 STD_SUP_1 STD_SUP_B} after \lit{FOR}, which the catalogue prints as \cmd{FORⅧⅡⒷ}, and \lit{--dslcommands} lists it at that spelling.
+    The operand is the counter in the forms \cmd{FOR} takes.
+
+    \lit{fnFor} and \lit{fnNext} are not touched. \lit{fnFor71B} opens the row through \lit{fnFor}, so every refusal, every allocation and every
+    message is the one \cmd{FOR} makes, and then compares the counter against the end value with \lit{forCounterPastEnd}, the same call the \cmd{NEXT}
+    ends a count with. Past the end it clears the row, gives the two local registers back and places the step pointer below the \cmd{NEXT}. Otherwise it
+    places the pointer at the step after itself. Either way it places its own pointer, so \lit{ITM_FOR71B} joins \lit{ITM_NEXT} in \lit{lblGtoXeq.c} as
+    a case that returns $-1$.
+
+    \lit{forHasNext} became \lit{forNextOfThisFor}, which returns the step it found and how many steps ahead it is, because placing the pointer below
+    the \cmd{NEXT} needs both. \lit{structPlainOp} maps both new forms to \lit{ITM_FOR}, so \cmd{VALID}, the listing columns, the jump targets and the
+    address a \cmd{NEXT} rebuilds needed no case of their own.
+
+    \textbf{Where the mark is kept.} \lit{stepDescends} is now two bits, \lit{FOR_STEP_DESCENDS} and \lit{FOR_TOP_TESTED}. A row is still 10 bytes and
+    \file{backup.cfg} keeps its layout, and a file written before this has 0 or 1 there and reads back as a bottom tested count, which is what it was.
+    The mark is for the row and a restore; the arithmetic never reads it, the comparison at the \cmd{FOR} having already happened.
+
+    That packing cost one measurement to find. \lit{fnNext} tested the whole byte for the descending direction, so the new bit made every \cmd{NEXT}
+    subtract: a count of 1 to 5 ran one iteration instead of five, with no message. Three sites now test the bit.
+
+    \begin{ntable}{@{}l l l l@{}}{The two FOR forms on the same three values. Measured.}{tab:for71b}
+        \hd{Start, end, step} & \hd{Command} & \hd{Iterations} & \hd{Counter after} \\ \midrule
+        5, 1, 1   & \cmd{FOR}      & 1 & 5 \\
+        5, 1, 1   & \cmd{FORⅧⅡⒷ} & 0 & 5 \\
+        1, 5, 1   & \cmd{FORⅧⅡⒷ} & 5 & 5 \\
+        5, 1, $-1$ & \cmd{FORⅧⅡⒷ} & 5 & 1 \\
+    \end{ntable}
+
+    The first two rows are \cmd{F0} and \cmd{F71} of the example file, which differ in that one command and nothing else.
+
+% ===================================================================================================
 \section{REPEAT and UNTIL}
 \label{repeatint}
 
     This section was written as a plan and the structure was built to it. The plan was one thing short, which is
     the last paragraph.
 
-    \cmd{REPEAT} is item 2935 and \cmd{UNTIL} is 2936, both \cmd{PTP\_SKIP\_BACK} like the other numbered
-    structures, so each is two op code bytes and a third byte holding its partner number: 139 119 and 139 120.
+    \cmd{REPEAT} is item 2935 and \cmd{UNTIL} is 2936, both \lit{PTP_SKIP_BACK} like the other numbered
+    structures, so each is two op code bytes and a third byte containing its partner number: 139 119 and 139 120.
 
-    It is \cmd{DO} with the test moved to the far end. \cmd{fnRepeat} does nothing but let the run fall into the
-    body, exactly as \cmd{fnDo} does. \cmd{fnUntil} reads the test answer the step before it left, and on false
-    jumps back to the step after its own \cmd{REPEAT}, which is the jump \cmd{fnEnddo} already makes; on true it
-    falls through, which is what \cmd{fnWhile} does on true. So the two functions are the existing four
+    It is \cmd{DO} with the test moved to the far end. \lit{fnRepeat} does nothing but let the run fall into the
+    body, exactly as \lit{fnDo} does. \lit{fnUntil} takes the test answer the step before it left, and on false
+    jumps back to the step after its own \cmd{REPEAT}, which is the jump \lit{fnEnddo} already makes; on true it
+    falls through, which is what \lit{fnWhile} does on true. So the two functions are the existing four
     rearranged, and no new jump machinery is needed.
 
     Both enter the label list, since the backward jump is the same lookup a \cmd{GTO} to a local label makes.
-    \cmd{structOpHasNumber} gains them, and the scan in \cmd{structWalkProgram} gains a third counter beside
-    \cmd{ifNext} and \cmd{doNext}, stepped at a routine boundary in the same way. \cmd{structStepIsIfOrWhile}
+    \lit{structOpHasNumber} gains them, and the scan in \lit{structWalkProgram} gains a third counter beside
+    \lit{ifNext} and \lit{doNext}, stepped at a routine boundary in the same way. \lit{structStepIsIfOrWhile}
     gains \cmd{UNTIL} as well, so \cmd{BST} steps back over a test and its \cmd{UNTIL} together, stepping forward
-    already treating the two as one action. Measured on one program holding an \cmd{IF}, a \cmd{REPEAT} and a
+    already treating the two as one action. Measured on one program containing an \cmd{IF}, a \cmd{REPEAT} and a
     \cmd{DO}: the three series each start at 1, so it lists \cmd{IF₁}, \cmd{REPEAT₁} and \cmd{DO₁}.
 
-    \cmd{structFusedOp} and \cmd{structNoLegacySkip} gain \cmd{UNTIL}, or a false test would skip it and the REPEAT structure
+    \lit{structFusedOp} and \lit{structNoLegacySkip} gain \cmd{UNTIL}, or a false test would skip it and the REPEAT structure
     would close on the iteration it should have repeated. That is the same trap the other two tests have.
 
-    For the listing, \cmd{structStepOpensIndent} gains \cmd{REPEAT} and \cmd{structStepClosesIndent} gains
+    For the listing, \lit{structStepOpensIndent} gains \cmd{REPEAT} and \lit{structStepClosesIndent} gains
     \cmd{UNTIL}, and nothing else changes: the name table needs a \cmd{REPEAT} row and an \cmd{UNTIL} row at
     column 0, and \cmd{UNTIL} must sit above \cmd{U} prefixes it would otherwise claim.
 
     The menu takes them in the two places \cmd{AVALID} and \cmd{VALID} held, the fifth and sixth of the f
-    shifted row, and those two moved to the fifth and sixth of the g shifted row. \cmd{menu\_STRUCTPGM} grew
+    shifted row, and those two moved to the fifth and sixth of the g shifted row. \lit{menu_STRUCTPGM} grew
     from twelve entries to eighteen, which was one array and nothing else.
 
-    The plan missed one thing. The run dispatcher in \cmd{lblGtoXeq.c} has a case listing the six numbered structure
-    commands, which hands each to \cmd{\_executeOp} with \cmd{PARAM\_SKIP\_BACK} and returns $-1$ so that the
+    The plan missed one thing. The run dispatcher in \file{lblGtoXeq.c} has a case listing the six numbered structure
+    commands, which hands each to \lit{_executeOp} with \lit{PARAM_SKIP_BACK} and returns $-1$ so that the
     step pointer the command placed is the one kept. Without \cmd{REPEAT} and \cmd{UNTIL} in that case
-    they fell to the default, which reads the operand type off the item table and returns 1, and the run walked
+    they fell to the default, which takes the operand type off the item table and returns 1, and the run walked
     on to the next step instead of jumping. It cost one measurement to find: the halving REPEAT structure ran its body once
     and stopped, where four iterations were expected.
 
@@ -232,13 +306,13 @@
     The partner number is one operand byte, which is what sets the range at 1 to 255 for each series. A third
     series for \cmd{REPEAT} costs one more counter in the scan and nothing in the program.
 
-    Nesting depth is one \cmd{STRUCT\_MAX\_NESTING} of 63 governing a single stack. The scan pushes \cmd{FOR} on
+    Nesting depth is one \lit{STRUCT_MAX_NESTING} of 63 governing a single stack. The scan pushes \cmd{FOR} on
     the same stack as \cmd{IF}, \cmd{DO} and \cmd{REPEAT}, so the 63 is shared across all four kinds and is not
     63 of each.
 
-    A routine boundary sets \cmd{structOpenCrossed} on every level open at that point, and the next closing command to
+    A routine boundary sets \lit{structOpenCrossed} on every level open at that point, and the next closing command to
     arrive is refused, its opening command being in another routine where no jump could reach it. \cmd{FOR} and \cmd{NEXT}
-    have no partner number, so the test that reads the flag never meets them, and the \cmd{NEXT} arm reads the
+    have no partner number, so the test that checks the flag never meets them, and the \cmd{NEXT} arm checks the
     flag for itself.
 
     The three counters run straight through a boundary and only ever rise, so no number is issued twice and each
@@ -247,19 +321,19 @@
     \subsection{The DM42 set}
     \label{dm42int}
 
-    Three defines set the limits and \cmd{OLD\_HW} chooses between two sets of them. The whole difference
+    Three defines set the limits and \lit{OLD_HW} chooses between two sets of them. The whole difference
     between a DM42 build and any other is those three numbers.
 
     \begin{ntable}{@{}l l l@{}}{The two sets of limits.}{tab:dm42int}
-        \hd{Define} & \hd{\cmd{OLD\_HW}} & \hd{R47, DM42n, simulator} \\ \midrule
-        \cmd{STRUCT\_MAX\_NUMBER}  & 10 & 255 \\
-        \cmd{STRUCT\_MAX\_NESTING} & 10 & 63 \\
-        \cmd{FOR\_MAX\_LOOPS}      &  4 & 18 \\
+        \hd{Define} & \hd{\texttt{OLD\_HW}} & \hd{R47, DM42n, simulator} \\ \midrule
+        \lit{STRUCT_MAX_NUMBER}  & 10 & 255 \\
+        \lit{STRUCT_MAX_NESTING} & 10 & 63 \\
+        \lit{FOR_MAX_LOOPS}      &  4 & 18 \\
     \end{ntable}
 
-    \cmd{STRUCT\_MAX\_NUMBER} is the highest partner number a program may hold, and 255 is what one operand byte
-    reaches, so the DM42 figure is a chosen bound and not a format one. \cmd{STRUCT\_MAX\_NESTING} is the depth
-    \cmd{VALID} can hold open at once. \cmd{FOR\_MAX\_LOOPS} is the row count of the running FOR table of
+    \lit{STRUCT_MAX_NUMBER} is the highest partner number a program may contain, and 255 is what one operand byte
+    reaches, so the DM42 figure is a chosen bound and not a format one. \lit{STRUCT_MAX_NESTING} is the depth
+    \cmd{VALID} can keep open at once. \lit{FOR_MAX_LOOPS} is the row count of the running FOR table of
     Section \ref{looptable}.
 
     The static cost is 176 bytes against 1008, of which the FOR table is 56 against 252. That is what a DM42 has
@@ -269,25 +343,25 @@
 \section{The listing columns}
 \label{columns}
 
-    Two writers lay a program out: \cmd{XPORTP} in \cmd{fnPExport}, and the editor in \cmd{fnPem}. Both start
+    Two writers lay a program out: \cmd{XPORTP} in \lit{fnPExport}, and the editor in \lit{fnPem}. Both start
     from a table of command names that gives each command a column, and gives a test a column for the step after
     it. Only \cmd{LBL}, \cmd{END} and \cmd{.END.} take a column of their own there, two to the left of an
     ordinary step. That table cannot indent on its own, having no memory of what is open, so a count of the open
     structures runs beside it. The count rises by two at an opening command and falls by two at a closing command, and the fall
     happens before the closing command is written, which is what puts a closing command back on its opening command's column.
-    \cmd{structStepOpensIndent} and \cmd{structStepClosesIndent} answer which is which, and they read
-    \cmd{structPlainOp}, so a marked \cmd{FORₓ} indents exactly as the plain form does.
+    \lit{structStepOpensIndent} and \lit{structStepClosesIndent} answer which is which, and they read
+    \lit{structPlainOp}, so a marked \cmd{FORⓧ} indents exactly as the plain form does.
 
     \cmd{ELSE} and \cmd{WHILE} take a two column outdent from the table while the count still keeps the body in,
     which returns them to their opening command's column without closing anything.
 
     That account of the \cmd{LBL} column does not reproduce the reference export,
-    \cmd{AN0007\_struct\_examples.rtf} in the \cmd{programs} folder beside the notes. There the program's opening
+    \file{AN0007_struct_examples.rtf} in the \file{programs} folder beside the notes. There the program's opening
     \cmd{LBL} and its \cmd{END} are two columns left of an ordinary step, as described, but every later
     \cmd{LBL} takes the ordinary step column, and its routine's steps share it. The listings in
     the two user notes follow the file. Why a later \cmd{LBL} is not outdented is not established here.
 
-    Both writers are under \cmd{OPTION\_STRUCT\_INDENT}. With it off they lay a program out as they did before
+    Both writers are under \lit{OPTION_STRUCT_INDENT}. With it off they lay a program out as they did before
     \cmd{STRUCT}, the editor on the columns at 42 and 62 pixels. With it on the editor adds ten pixels for every
     space the exported listing would indent, so the two agree.
 
@@ -295,8 +369,8 @@
 
     \begin{ntable}{@{}l l l@{}}{The indent sizes of the two writers.}{tab:indentsizes}
         \hd{Writer} & \hd{Spaces a level} & \hd{Levels drawn} \\ \midrule
-        the editor & \cmd{PEM\_STRUCT\_INDENT}, 2    & \cmd{PEM\_MAX\_STRUCT\_LEVELS}, 4 \\
-        \cmd{XPORTP} & \cmd{XPORTP\_STRUCT\_INDENT}, 2 & \cmd{XPORTP\_MAX\_STRUCT\_LEVELS}, 99 \\
+        the editor & \lit{PEM_STRUCT_INDENT}, 2    & \lit{PEM_MAX_STRUCT_LEVELS}, 4 \\
+        \cmd{XPORTP} & \lit{XPORTP_STRUCT_INDENT}, 2 & \lit{XPORTP_MAX_STRUCT_LEVELS}, 99 \\
     \end{ntable}
 
     No program nests ninety-nine deep, so a file is never held back.
@@ -304,7 +378,7 @@
     The count itself runs to any depth whatever those sizes state, so a closing command still unwinds correctly and only the
     drawn column is held back: in the editor the fifth level and anything deeper shares the fourth level's column.
 
-    The editor's window can open inside a structure, so \cmd{fnPem} counts the steps from the top of the program
+    The editor's window can open inside a structure, so \lit{fnPem} counts the steps from the top of the program
     down to the first line shown before it lays anything out. Without that count a scrolled listing would start
     every screen at the left.
 
@@ -313,12 +387,12 @@
 \label{subscript}
 
     \cmd{XPORTP} writes RTF, where a subscript can go two ways: as the character, which the file writes as a
-    Unicode escape, or as the \cmd{sub} control word, which is styling. The partner number goes as the character,
+    Unicode escape, or as the \lit{sub} control word, which is styling. The partner number goes as the character,
     U+2080 to U+2089. Styling is lost the moment the file is read as text rather than opened in a word processor,
     and the partner number is the one thing in a listing that must survive that.
 
-    The change sits in \cmd{stringToRTF} and reaches subscript digits alone. Superscripts of every kind, and
-    subscript letters such as the \cmd{ₓ} of \cmd{FORₓ}, still go out as styling. Names outside this feature
+    The change sits in \lit{stringToRTF} and reaches subscript digits alone. Superscripts of every kind, and
+    subscript letters such as the \cmd{ⓧ} of \cmd{FORⓧ}, still go out as styling. Names outside this feature
     have a subscript digit too, \cmd{STOVEL₁} and the constants \cmd{ε₀} and \cmd{μ₀} among them, and they
     export the same way now.
 
@@ -327,11 +401,11 @@
 \label{loopnames}
 
     The three commands read \cmd{WHILE}, \cmd{DO} and \cmd{ENDWHILE} up to revision 0.19. The names moved
-    and the op codes did not: 2924 is still the structure top, 2925 still the step that reads the test, and 2926 still
+    and the op codes did not: 2924 is still the structure top, 2925 still the step that takes the test, and 2926 still
     the close. A program stored before the change loads and runs as it was, and no file needs converting.
 
-    The identifiers follow the displayed names rather than the numbers, so \cmd{ITM\_DO} is 2924 and
-    \cmd{ITM\_WHILE} is 2925. Reading the source with the old names in mind is the one way to be misled here.
+    The identifiers follow the displayed names rather than the numbers, so \lit{ITM_DO} is 2924 and
+    \lit{ITM_WHILE} is 2925. Reading the source with the old names in mind is the one way to be misled here.
 
     The revision history below keeps the names each entry was written with, so entries up to 0.19 state \cmd{WHILE}
     where the structure top is now \cmd{DO}.
@@ -355,61 +429,61 @@
 \section{What CLSTRUC clears}
 \label{clstruc}
 
-    \cmd{CLSTRUC} is item 2937, the slot reserved for the feature, and it is not programmable, for the same
-    reason \cmd{VALID} is not: a step that stops its own run has nothing sensible to do. It sits on the
+    \cmd{CLSTRUC} is item 2937, one of the slots reserved for the feature. It is not programmable, for the
+    same reason \cmd{VALID} is not: a step that stops its own run has nothing sensible to do. It sits on the
     \menu{STRUCT} menu at the first key of the g row, and on \menu{CLR} at the fifth key of its g row.
 
-    It does four things, in this order. The FOR table is cleared outright, every row. Every subroutine level
-    then returns, the same unwind \lit{fnClP} makes before it deletes a program, with one more return after the
-    last so the level the run started in gives up its local registers too. The run is stopped, which is also
-    what takes the \screen{!} off the status bar, that icon being drawn for \lit{PGM\_WAITING} alone. The step
-    pointer then goes to the top of the program it was in, and that program's partner numbers go back to 0 and
-    its \cmd{FOR} and \cmd{NEXT} steps back to the marked forms.
+    It does four things, in this order. Every row of the FOR table is cleared. Every subroutine level then
+    returns, the same unwind \lit{fnClP} makes before it deletes a program. One more return follows the last, so
+    the level the run started in gives up its local registers too. The run is stopped. That is what takes the
+    \screen{!} off the status bar, since the icon is drawn for \lit{PGM\_WAITING} alone. The step pointer then
+    goes to the top of the program it was in. That program's partner numbers go back to 0, and its \cmd{FOR} and
+    \cmd{NEXT} steps back to the marked forms.
 
-    \begin{ntable}{@{}l l l@{}}{A run paused two levels deep inside two FOR structures. Measured.}{tab:clstruc}
+    \begin{ntable}{@{}l l l@{}}{A run paused two levels deep inside two FOR structures, \cmd{LocR\#} read before and after. Measured.}{tab:clstruc}
         \hd{} & \hd{before} & \hd{after} \\ \midrule
         \cmd{LocR\#}          & 5     & 0 \\
         the \screen{!} icon   & shown & gone \\
-        the listing           & at the halted step & at step 0000, \cmd{FORₓ} \\
+        the listing           & at the halted step & at step 0000, \cmd{FORⓧ} \\
         running the program   & resumes            & \screen{Structure not numbered (do VALID)} \\
     \end{ntable}
 
     The five is the callee's three from its own \cmd{LocR} and the FOR structure's two. \lit{structClearProgramNumbers}
-    and \lit{forClearChecked} scan from \lit{beginOfCurrentProgram} to \lit{endOfCurrentProgram}, so the numbers
-    go in the open program alone. A caller keeps its own and stops at its call instead.
+    and \lit{forClearChecked} scan from \lit{beginOfCurrentProgram} to \lit{endOfCurrentProgram}, so only the open
+    program's numbers go to 0. A calling program keeps its own numbers, and its listing stays at the call step.
 
 % ===================================================================================================
 \section{A counter in a stack register}
 \label{stackcounter}
 
     A stack register is an ordinary counter to the FOR structure, and no rule refuses one. Two places had to stop
-    borrowing the register they were writing before that could hold. A FOR structure counting in \reg{X} found both.
+    borrowing the register they were writing before that could work. A FOR structure counting in \reg{X} found both.
 
-    \cmd{fnFor} filled the counter and then dropped the stack once more, so a counter in \reg{X} was overwritten
+    \lit{fnFor} filled the counter and then dropped the stack once more, so a counter in \reg{X} was overwritten
     before the body ever read it: the first read gave 0 rather than the start. The start is now held aside across
     that drop and written after it.
 
-    \cmd{forStepAndTest} borrowed \reg{X} and \reg{Y} for the arithmetic, which is what the addition table needs
+    \lit{forStepAndTest} borrowed \reg{X} and \reg{Y} for the arithmetic, which is what the addition table needs
     and what \cmd{STO+} does in \lit{\_storeOp}. With the counter in \reg{X} the step was copied over the counter,
     the counter was then compared against itself, and \lit{forValuesEqual} was always true, so every first iteration
     raised \screen{Step of zero}. The counter's value is now held aside before the scratch is taken and written
     back after the stack is restored, which also removes the need for the \lit{regist != REGISTER\_X} guard
-    \cmd{STO+} has. \cmd{forStepCannotMove} had the same shape and took the same change.
+    \cmd{STO+} has. \lit{forStepCannotMove} had the same shape and took the same change.
 
     Measured after both: a FOR structure of 1 to 20 counting in \reg{X}, \reg{Y}, \reg{Z}, \reg{T}, A, B, C, D, \reg{L},
     \reg{I} and register 00 gives twenty iterations and a counter of 20 in every one.
 
-    No code can hold the counter still while the body moves the stack. The specification puts that on the user:
+    No code can keep the counter still while the body moves the stack. The specification puts that on the user:
     the counter must be back in its own register at the \cmd{NEXT}.
 
 % ===================================================================================================
 \section{To fix: the FOR structure's two registers are not type checked}
 \label{tofix}
 
-    \textbf{What is wrong.} The values a FOR structure is given are type tested and the two it keeps are not. \cmd{fnFor}
+    \textbf{What is wrong.} The values a FOR structure is given are type tested and the two it keeps are not. \lit{fnFor}
     tests the start, the end value and the step with \lit{forValueCanCount()} before it opens the FOR structure, and
-    \cmd{fnNext} tests the counter with the same call before it steps it. Nothing tests the two local registers
-    the FOR structure keeps, although \cmd{fnNext} reads them on every iteration and the body may write them as freely as it
+    \lit{fnNext} tests the counter with the same call before it steps it. Nothing tests the two local registers
+    the FOR structure keeps, although \lit{fnNext} takes them on every iteration and the body may write them as freely as it
     writes the counter.
 
     \textbf{What it produces.} Measured one data type at a time in each place, thirty-six cases. Every type
@@ -429,7 +503,7 @@
         the step           & configuration & the run stops, the only guarded case of the six \\
     \end{ntable}
 
-    \textbf{What to do.} In \cmd{fnNext}, beside the existing counter test, test the two registers the row names
+    \textbf{What to do.} In \lit{fnNext}, beside the existing counter test, test the two registers the row names
     before they reach the arithmetic:
 
     \begin{lstlisting}[style=c47code]
@@ -440,8 +514,8 @@ if(!forValueCanCount(base) || !forValueCanCount(base + 1)) {
     \end{lstlisting}
 
     \textbf{Why there and not elsewhere.} The two registers are read at the \cmd{NEXT} and nowhere else, and the
-    \cmd{NEXT} is the only place that knows which two the FOR structure owns. The test already exists and is already
-    applied to the counter two lines above, so every value the FOR structure reads then answers to one rule. Checking at
+    \cmd{NEXT} is the only place where the two the FOR structure owns are identified. The test already exists and is already
+    applied to the counter two lines above, so every value the FOR structure takes then answers to one rule. Checking at
     the \cmd{FOR} would not do, the values being sound when the FOR structure opens and changed by the body afterwards.
 
     \textbf{What the fix would hide.} A date in the end value does not return. The type test would stop it
@@ -453,7 +527,7 @@ if(!forValueCanCount(base) || !forValueCanCount(base + 1)) {
 \label{wordsize}
 
     The word size and the sign mode in force at each \cmd{NEXT} are what the comparison uses. Changing the word
-    size inside the body does not end a FOR structure. Changing it to one that cannot hold the start, the end value or the
+    size inside the body does not end a FOR structure. Changing it to one that cannot contain the start, the end value or the
     step does, because the same bits then mean a different number.
 
     Measured, forty-eight runs, four sign modes against word sizes 8, 16 and 32. The starting word size makes no
@@ -483,7 +557,7 @@ if(!forValueCanCount(base) || !forValueCanCount(base + 1)) {
 \section{The side change to the programmed sums}
 \label{sums}
 
-    \cmd{Σₙ}, \cmd{∏ₙ} and their integer forms given a zero step stop with \screen{Step of zero}. Before this
+    \cmd{∑⒩}, \cmd{∏⒩} and their integer forms given a zero step stop with \screen{Step of zero}. Before this
     work the divide was skipped on a zero step, so the iteration count came from the end value less the start
     alone and the engine repeated the first term with a counter that never advanced.
 
@@ -520,7 +594,7 @@ if(!forValueCanCount(base) || !forValueCanCount(base + 1)) {
     one letter name resolves to the lettered register of that name rather than to a variable, which is what \cmd{STO x}
     does on the calculator as well. \reg{X}, \reg{V} and \reg{E} are all lettered registers, so a script asking for
     \vr{x}, \vr{v} or \vr{E} is given the register. Measured: with \reg{X} set to 777, \reg{V} to 111 and \reg{E} to
-    222 after a \cmd{DISPL} run, the script reads back exactly those three. The rule is in \lit{dslParseRegisterArg}
+    222 after a \cmd{DISPL} run, the script returns exactly those three. The rule is in \lit{dslParseRegisterArg}
     in \lit{value.c}, where only a solver or integrator operand takes a single letter as a variable, and there is no
     quoted form that overrides it. Longer names are unaffected, \vr{x0}, \vr{tF}, \vr{STEP} and \vr{COUNT} all
     reading correctly. The three are read instead by a short program that recalls them into ordinary registers, which

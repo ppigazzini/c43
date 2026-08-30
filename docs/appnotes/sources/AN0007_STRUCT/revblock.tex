@@ -1,6 +1,6 @@
 \begin{revisions}
     \revision{0.0}{2026-07-14}{JM. First design. IF/ELSE/ENDIF, WHILE/DO/ENDWHILE and FOR/NEXT considered. FOR settled on the
-                               \cmd{Σₙ} stack layout.}
+                               \cmd{∑⒩} stack layout.}
     \revision{0.1}{2026-07-14}{JM. Plan revised. FOR structures keep state and IF keeps none. An early return closes the open
                                structures. The FOR structure position is not saved in state files.}
     \revision{0.2}{2026-08-06}{JM. NEXT clash resolved. NEXT is used for FOR, and the AMORT soft key NEXT is renamed NXTPER. The
@@ -49,10 +49,10 @@
                                lengths from the origin. The end value and the step are all a \cmd{FOR} has to hold, so it stays at two local registers and
                                49 nested structures per subroutine level. A \cmd{LocR} between \cmd{FOR} and \cmd{NEXT} stops with \screen{Out of range}.
                                That covers the FOR structure's own subroutine level only, so a routine called from inside the body still declares its own locals.
-                               A \cmd{GTO} leaving a \cmd{FOR} keeps its two local registers until the routine returns. \cmd{Σₙ}, \cmd{∏ₙ}, \cmd{iΣₙ}
-                               and \cmd{i∏ₙ} now raise \screen{Step of zero}.}
-    \revision{0.12}{2026-08-11}{JM. VALID now checks the FOR structures too. An unpassed FOR or NEXT lists as \cmd{FORₓ} or \cmd{NEXTₓ}, a newly keyed
-                               one enters that way, and such a program can be neither run nor stored. Only a clean VALID takes the \cmd{ₓ} off. VALID reports a FOR with
+                               A \cmd{GTO} leaving a \cmd{FOR} keeps its two local registers until the routine returns. \cmd{∑⒩}, \cmd{∏⒩}, \cmd{i∑⒩}
+                               and \cmd{i∏⒩} now raise \screen{Step of zero}.}
+    \revision{0.12}{2026-08-11}{JM. VALID now checks the FOR structures too. An unpassed FOR or NEXT lists as \cmd{FORⓧ} or \cmd{NEXTⓧ}, a newly keyed
+                               one enters that way, and such a program can be neither run nor stored. Only a clean VALID takes the \cmd{ⓧ} off. VALID reports a FOR with
                                no NEXT, a NEXT with no FOR, a NEXT naming a different counter, a FOR crossing an IF or a WHILE, and a LocR or PopLR
                                after the first FOR of a routine, the last a run-time refusal in 0.11. Three rules added: no counter shared with an
                                enclosing FOR; Step of zero now covers a step too small for the counter's digits; a short integer counter that would
@@ -114,7 +114,7 @@
                                guard missing it because it counts how many registers the level keeps and not which ones; the load check covers only
                                the last program in a file; and editing a program paused inside a FOR refuses the NEXT with Invalid counter register,
                                leaving the start, the end value and the step on the stack, while deleting the FOR itself closes the FOR structure cleanly.}
-    \revision{0.22}{2026-08-12}{JM. \cmd{FOR𝑦ˣ} added, op code 2933, with its not checked form \cmd{FOR𝑦ˣₓ} at 2934, so the mark is the second op code
+    \revision{0.22}{2026-08-12}{JM. \cmd{FOR⧰} added, op code 2933, with its not checked form \cmd{FOR⧰ⓧ} at 2934, so the mark is the second op code
                                byte as it is for \cmd{FOR}. It is given a start in Y and an end value in X and makes the step itself, a 1 towards the
                                end value, then hands three values to the ordinary \cmd{FOR}, so there is one FOR structure and not two. The 1 is built in the
                                type the start takes, which keeps the counter's type across every iteration. A short integer 1 counting down is 0 less 1 in
@@ -122,14 +122,14 @@
                                columns, the jump targets and the resume check needed no case of their own. Measured: 24 short integer runs, four sign
                                modes against word sizes 8, 16 and 32, counting up and counting down; every one counts 12 iterations except counting down
                                unsigned, where there is no negative step, which runs the body once as the start-past-end rule states. The menu row two now
-                               reads \cmd{FOR}, \cmd{FOR𝑦ˣ}, \cmd{NEXT}, a blank key, \cmd{AVALID}, \cmd{VALID}.}
+                               reads \cmd{FOR}, \cmd{FOR⧰}, \cmd{NEXT}, a blank key, \cmd{AVALID}, \cmd{VALID}.}
     \revision{0.23}{2026-08-12}{JM. Correction to 0.21, which said running a program from the top clears the FOR structures a stopped run left open. It does not,
                                and the internals note was right: nothing sweeps at the start of a run, the sweep runs at a FOR. Measured, one row left
                                open by a run stopped inside its body: a program with no FOR ran to its END and the row was still there, a deeper FOR structure on
                                the same counter was still refused with Invalid counter register, and running the same program again left it as it was. A
                                FOR of another program at that same subroutine level frees the place, as does resuming the paused run so its own NEXT
                                closes the FOR structure. The specification sentence is replaced by those two.}
-    \revision{0.24}{2026-08-13}{JM. Two corrections to 0.22. \cmd{FOR𝑦ˣ} counting down now subtracts a 1 instead of adding a negative one: the row takes
+    \revision{0.24}{2026-08-13}{JM. Two corrections to 0.22. \cmd{FOR⧰} counting down now subtracts a 1 instead of adding a negative one: the row takes
                                a stepDescends byte, set where the end lies below the start, on which \cmd{NEXT} subtracts and the two direction tests read
                                the row rather than the sign of the step. An unsigned value has no sign to read, so the all-ones pattern read as a large
                                positive and sent a descending FOR structure past its end on the first \cmd{NEXT}. The byte lands in what was padding, so a row is
@@ -184,4 +184,26 @@
                                program and puts that program's partner numbers back to 0, so the next VALID allocates them afresh. Only the
                                open program is touched, structClearProgramNumbers and forClearChecked scanning from beginOfCurrentProgram to
                                endOfCurrentProgram. It sits on STRUCT g F1, \cmd{LOOP} and TEST moving to g F2 and g F3, and on CLR g F5.}
+    \revision{0.31}{2026-08-30}{JM. Documentation only, a review pass over the three notes against AGENTS.md 8.3 and the style guide.
+                               Three corrections, each measured on a build of this branch, t47 of 2026-08-30. A LocR or PopLR below the first
+                               FOR of a routine is refused with Structure invalid, structured.c line 1132, where the specification's error table
+                               also carried an Out of range row for it; that row now covers a missing counter register alone. A bare lettered
+                               register counts: FOR A over 1 to 5, with A seeded 777 as a marker, gives five iterations and A at 5, where the
+                               counting down example said FOR refuses one. NEXT not found is raised by a FOR with no NEXT below it in its own
+                               routine, error 71, and the guide's message list did not have it. The guide also gave the \cmd{FOR⧰} step as 1 or -1
+                               in its key table and its text, where the step is a plain 1 subtracted to count down, as revision 0.24 settled.
+                               The command count is fourteen, AVALID and CLSTRUC counted with the twelve, of which eleven are program steps.}
+    \revision{0.32}{2026-08-30}{JM. FOR\lit{71B} added, items 2938 and 2939, op bytes 139 122 and 139 123, name STD\_SUP\_7 STD\_SUP\_1 STD\_SUP\_B after
+                               FOR. It takes the same three values as FOR and compares the start against the end before the body is entered, so a start
+                               already past the end runs no body at all. fnFor and fnNext are unchanged: fnFor71B opens the row through fnFor, compares
+                               with forCounterPastEnd, and either clears the row and places the step pointer below the NEXT or places it at the step
+                               after itself, so ITM\_FOR71B joins ITM\_NEXT in lblGtoXeq.c as a case returning -1. forHasNext became forNextOfThisFor
+                               and returns the step it found with how far ahead it is. structPlainOp maps both new forms to ITM\_FOR, so VALID, the
+                               listing columns, the jump targets and the address a NEXT rebuilds needed no case of their own. The mark is a second bit
+                               of stepDescends, FOR\_TOP\_TESTED beside FOR\_STEP\_DESCENDS, so a row is still 10 bytes and backup.cfg keeps its layout.
+                               Measured on t47 of 2026-08-30: 5 1 1 runs 0 iterations against FOR's 1, 1 5 1 runs 5, 5 1 -1 runs 5, and the counter is
+                               left at 5, 5, 5 and 1. The bit packing cost one measurement: fnNext tested the whole byte for the direction, so the new
+                               bit made every NEXT subtract and 1 to 5 ran one iteration; three sites now test the bit. The menu takes it at STRUCT f F3,
+                               after FOR and \cmd{FOR⧰}, with NEXT moving to f F4 and the blank going, and F71 is added to the example file as F0 with the one
+                               command changed.}
 \end{revisions}
