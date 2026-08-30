@@ -75,7 +75,7 @@
 
 % \twoshot{left}{left label}{right}{right label}
 % Two captures side by side, each with its own label. A frameless one row table forces the
-% spacing, so the 3DXYZ clear capture sits left and the 3DXYZ set capture right.
+% spacing, so the 3Dxyz clear capture sits left and the 3Dxyz set capture right.
 \newlength{\tshalf}\setlength{\tshalf}{0.46\textwidth}
 \newcommand{\twoshot}[4]{\par\medskip\noindent
   \setlength{\fboxsep}{0pt}\setlength{\fboxrule}{0.4pt}%
@@ -122,6 +122,18 @@
                                and 10.  The angle conversion results of Table \ref{tab:scalar}
                                realigned to their keystroke lines.  The vector arrows restored to the
                                SIM EQ entry.  C47/R47 written in that order throughout.}
+    \revision{0.4}{2026-08-30}{JM.  Every result re-run in the simulator and marked in the margin.
+                               Nine corrections: the cross product of X and Y, printed with the wrong
+                               sign; the two unpack lines of Table 16, with X and Y the wrong way
+                               round; 0.83295 for 0.83205; the 3D unit vector keys, written with a 2
+                               subscript; the 3D angle, in radians where the table is in degrees; √x
+                               listed as element-wise on a vector, where the route is 0.5 yˣ, with
+                               1/x and -1 yˣ named beside it; the conversion line that used that
+                               root; the Section 1 caption,
+                               which described a picture that is not there; and the flag written
+                               3DXYZ, which the calculator names 3Dxyz.  Every capture re-shot from
+                               this build on the softkey grid, one size per key, and those of
+                               Section 7 with the \calc{΁←→΁} setting page open.}
 \end{revisions}
 
 % ===================================================================================================
@@ -144,9 +156,13 @@
 
     For 2D and 3D vectors {\calcfont ΁}, the C47/R47 provides a function set covering coordinate conversions, norms, inter-vector distance and angle, and cross product. Dot product is available for two vectors of equal length. The axis labels follow the ijk convention (optionally xyz). All vectors are stored in rectangular form; polar, cylindrical and spherical representations are display modes only.
 
-    \shot[0.98\textwidth]{a20-00}{The matrix and vector menu structure for C47/R47.
-    \menu{MATX} has three pages and \menu{VECTOR} two, and the \calc{΁←→΁}
-    conversion menu at the foot of the picture is where the two flags sit.}
+    \menu{MATX} has three pages and \menu{VECTOR} two.  The \calc{΁←→΁} conversion menu below is
+    reached from the fifth key of either \menu{VECTOR} page, and is where the two display flags sit.
+
+    \shot[0.98\textwidth]{a20-00}{The \calc{΁←→΁} vector conversion menu.  The bottom row moves a
+    vector to or from the stack, one key each way for 2D, 3D and 4D.  The middle row exchanges them
+    in one step.  The top row is the complex and register conversions, with 3DPHYS and 3Dxyz on its
+    last two keys.}
 
 % ===================================================================================================
 \section{Matrix and Vector Functions}
@@ -234,17 +250,17 @@ Y  = & {\ttfamily [ 3~~1~~2 ]} \\
 \endhead
 \bottomrule
 \endfoot
-RSUM of A & {\ttfamily [ 2~~3~~10 ]ᵀ} \\
+RSUM of A & {\ttfamily [ 2~~3~~10 ]ᵀ}\rechecked \\
 \addlinespace
-RSUM of B & {\ttfamily [ 1~~2~~3 ]ᵀ} \\
+RSUM of B & {\ttfamily [ 1~~2~~3 ]ᵀ}\rechecked \\
 \addlinespace
-RSUM of X & {\ttfamily [ 6 ]} \\
+RSUM of X & {\ttfamily [ 6 ]}\rechecked \\
 \addlinespace
-CSUM of A & {\ttfamily [ 7~~1~~7 ]} \\
+CSUM of A & {\ttfamily [ 7~~1~~7 ]}\rechecked \\
 \addlinespace
-CSUM of B & {\ttfamily [ 6 ]} \\
+CSUM of B & {\ttfamily [ 6 ]}\rechecked \\
 \addlinespace
-CSUM of X & {\ttfamily [ 1~~2~~3 ]} \\
+CSUM of X & {\ttfamily [ 1~~2~~3 ]}\rechecked \\
 \addlinespace
 \end{longtable}
 
@@ -258,27 +274,27 @@ CSUM of X & {\ttfamily [ 1~~2~~3 ]} \\
 \endhead
 \bottomrule
 \endfoot
-NNZ  ‖x‖₀  of A & {\ttfamily = 8~~(one zero at row 2, col 2)} \\
+NNZ  ‖x‖₀  of A & {\ttfamily = 8~~(one zero at row 2, col 2)}\rechecked \\
 \addlinespace
-NNZ  ‖x‖₀  of B and X & {\ttfamily = 3} \\
+NNZ  ‖x‖₀  of B and X & {\ttfamily = 3}\rechecked \\
 \addlinespace
-RNORM  ‖x‖∞  of A & {\ttfamily row 1: 1+2+3 = 6} \newline {\ttfamily row 2: 4+0+1 = 5} \newline {\ttfamily row 3: 2+3+5 = 10~~→~~RNORM = 10} \\
+RNORM  ‖x‖∞  of A & {\ttfamily row 1: 1+2+3 = 6} \newline {\ttfamily row 2: 4+0+1 = 5} \newline {\ttfamily row 3: 2+3+5 = 10~~→~~RNORM = 10}\rechecked \\
 \addlinespace
-RNORM  ‖x‖∞  of B  (column vector) & {\ttfamily max(1, 2, 3) = 3~~(each row one element)} \\
+RNORM  ‖x‖∞  of B  (column vector) & {\ttfamily max(1, 2, 3) = 3~~(each row one element)}\rechecked \\
 \addlinespace
-RNORM  ‖x‖∞  of X  (row vector) & {\ttfamily 1+2+3 = 6~~(one row, all elements)} \\
+RNORM  ‖x‖∞  of X  (row vector) & {\ttfamily 1+2+3 = 6~~(one row, all elements)}\rechecked \\
 \addlinespace
-CNORM  ‖x‖₁  of A & {\ttfamily col 1: 1+4+2 = 7} \newline {\ttfamily col 2: 2+0+3 = 5} \newline {\ttfamily col 3: 3+1+5 = 9~~→~~CNORM = 9} \\
+CNORM  ‖x‖₁  of A & {\ttfamily col 1: 1+4+2 = 7} \newline {\ttfamily col 2: 2+0+3 = 5} \newline {\ttfamily col 3: 3+1+5 = 9~~→~~CNORM = 9}\rechecked \\
 \addlinespace
-CNORM  ‖x‖₁  of B  (column vector) & {\ttfamily 1+2+3 = 6~~(one col, all elements)} \\
+CNORM  ‖x‖₁  of B  (column vector) & {\ttfamily 1+2+3 = 6~~(one col, all elements)}\rechecked \\
 \addlinespace
-CNORM  ‖x‖₁  of X  (row vector) & {\ttfamily max(1, 2, 3) = 3~~(each column one element)} \\
+CNORM  ‖x‖₁  of X  (row vector) & {\ttfamily max(1, 2, 3) = 3~~(each column one element)}\rechecked \\
 \addlinespace
-ENORM  ‖x‖₂  of A & $\sqrt{1+4+9+16+0+1+4+9+25} = \sqrt{69} \approx 8.307$ \\
+ENORM  ‖x‖₂  of A & $\sqrt{1+4+9+16+0+1+4+9+25} = \sqrt{69} \approx 8.307$\rechecked \\
 \addlinespace
-ENORM  ‖x‖₂  of B and X & $\sqrt{1+4+9} = \sqrt{14} \approx 3.742$ \\
+ENORM  ‖x‖₂  of B and X & $\sqrt{1+4+9} = \sqrt{14} \approx 3.742$\rechecked \\
 \addlinespace
-‖x‖₃  of A & $\sqrt[3]{1+8+27+64+0+1+8+27+125} = \sqrt[3]{261} \approx 6.391$ \\
+‖x‖₃  of A & $\sqrt[3]{1+8+27+64+0+1+8+27+125} = \sqrt[3]{261} \approx 6.391$\rechecked \\
 \addlinespace
 \end{longtable}
 
@@ -310,7 +326,7 @@ M.QR of A   (upper triangular factor R, Householder, no pivoting) & {\ttfamily \
 \endfoot
 DOT of X and Y & {\ttfamily 3×1 + 1×2 + 2×3 = 3+2+6 = 11}\retested \\
 \addlinespace
-CROSS of X and Y & {\ttfamily (1×3−2×2)i + (2×1−3×3)j + (3×2−1×1)k} \newline {\ttfamily = [ -1~~-7~~5 ]} \\
+CROSS of X and Y & {\ttfamily (2×2−3×1)i + (3×3−1×2)j + (1×1−2×3)k} \newline {\ttfamily = [ 1~~7~~-5 ]}\retested \\
 \addlinespace
 \end{longtable}
 
@@ -324,9 +340,9 @@ CROSS of X and Y & {\ttfamily (1×3−2×2)i + (2×1−3×3)j + (3×2−1×1)k} 
 \endhead
 \bottomrule
 \endfoot
-|A|  determinant of A & {\ttfamily 1×(0×5−(−1)×3) − (−2)×(4×5−(−1)×2) + 3×(4×3−0×2)} \newline {\ttfamily = 3 + 44 + 36 = 83} \\
+|A|  determinant of A & {\ttfamily 1×(0×5−(−1)×3) − (−2)×(4×5−(−1)×2) + 3×(4×3−0×2)} \newline {\ttfamily = 3 + 44 + 36 = 83}\rechecked \\
 \addlinespace
-{}[A]⁻¹  inverse of A & {\ttfamily = (1/83) × \matbox{@{\hspace{0.7em}}r@{\hspace{0.7em}}r@{\hspace{0.7em}}r@{\hspace{0.5em}}}{3 & 19 & 2\\-22 & -1 & 13\\12 & -7 & 8}} \newline {\ttfamily ≈ \matbox{@{\hspace{0.7em}}r@{\hspace{0.7em}}r@{\hspace{0.7em}}r@{\hspace{0.5em}}}{0.036 & 0.229 & 0.024\\-0.265 & -0.012 & 0.157\\0.145 & -0.084 & 0.096}} \\
+{}[A]⁻¹  inverse of A & {\ttfamily = (1/83) × \matbox{@{\hspace{0.7em}}r@{\hspace{0.7em}}r@{\hspace{0.7em}}r@{\hspace{0.5em}}}{3 & 19 & 2\\-22 & -1 & 13\\12 & -7 & 8}} \newline {\ttfamily ≈ \matbox{@{\hspace{0.7em}}r@{\hspace{0.7em}}r@{\hspace{0.7em}}r@{\hspace{0.5em}}}{0.036 & 0.229 & 0.024\\-0.265 & -0.012 & 0.157\\0.145 & -0.084 & 0.096}}\rechecked \\
 \addlinespace
 \end{longtable}
 
@@ -340,9 +356,9 @@ CROSS of X and Y & {\ttfamily (1×3−2×2)i + (2×1−3×3)j + (3×2−1×1)k} 
 \endhead
 \bottomrule
 \endfoot
-UNITV of B  =  B/‖B‖₂ & {\ttfamily = [ 1/√14~~2/√14~~3/√14 ]ᵀ} \newline {\ttfamily ≈ [ 0.267~~0.535~~0.802 ]ᵀ} \\
+UNITV of B  =  B/‖B‖₂ & {\ttfamily = [ 1/√14~~2/√14~~3/√14 ]ᵀ} \newline {\ttfamily ≈ [ 0.267~~0.535~~0.802 ]ᵀ}\rechecked \\
 \addlinespace
-SIM EQ  solves  A·X = B \newline A in Mat\_A; B in Mat\_B; result => Mat\_X \newline or use RCL A [M]\textasciicircum{}-1 RCL B {\ttfamily ×} & {\ttfamily = (1/83)×[ 47~~15~~22 ]ᵀ} \newline {\ttfamily ≈ [ 0.566~~0.181~~0.265 ]ᵀ} \\
+SIM EQ  solves  A·X = B \newline A in Mat\_A; B in Mat\_B; result => Mat\_X \newline or use RCL A [M]\textasciicircum{}-1 RCL B {\ttfamily ×} & {\ttfamily = (1/83)×[ 47~~15~~22 ]ᵀ} \newline {\ttfamily ≈ [ 0.566~~0.181~~0.265 ]ᵀ}\rechecked \\
 \addlinespace
 \end{longtable}
 
@@ -358,31 +374,31 @@ SIM EQ  solves  A·X = B \newline A in Mat\_A; B in Mat\_B; result => Mat\_X \ne
 \endfoot
 Change variables: & {\ttfamily B = [1 2 3]T} \newline {\ttfamily X = [4 5 6]} \newline {\ttfamily A = \matbox{@{\hspace{0.7em}}r@{\hspace{0.7em}}r@{\hspace{0.7em}}r@{\hspace{0.5em}}}{1 & 2 & 3\\4 & 5 & 6\\7 & 8 & 9}~~~~C = \matbox{@{\hspace{0.7em}}r@{\hspace{0.7em}}r@{\hspace{0.7em}}r@{\hspace{0.5em}}}{1 & 2 & 1\\0 & 1 & 3\\2 & 0 & 1}} \\
 \addlinespace
-RSUM of A in x & {\ttfamily [6, 15, 24]} \\
+RSUM of A in x & {\ttfamily [6, 15, 24]}\rechecked \\
 \addlinespace
-CSUM of A in x & {\ttfamily [12, 15, 18]} \\
+CSUM of A in x & {\ttfamily [12, 15, 18]}\rechecked \\
 \addlinespace
-NNZ of A in x = ‖x‖₀ & {\ttfamily 9} \\
+NNZ of A in x = ‖x‖₀ & {\ttfamily 9}\rechecked \\
 \addlinespace
-RNORM of A in x = ‖x‖∞ $=\max_{1\le i\le m}\sum_{j=1}^{n}|a_{ij}|$ & {\ttfamily max([6, 15, 24]) = 24} \\
+RNORM of A in x = ‖x‖∞ $=\max_{1\le i\le m}\sum_{j=1}^{n}|a_{ij}|$ & {\ttfamily max([6, 15, 24]) = 24}\rechecked \\
 \addlinespace
-CNORM of A in x = ‖x‖₁ $=\max_{1\le j\le n}\sum_{i=1}^{m}|a_{ij}|$ & {\ttfamily max([12, 15, 18]) = 18} \\
+CNORM of A in x = ‖x‖₁ $=\max_{1\le j\le n}\sum_{i=1}^{m}|a_{ij}|$ & {\ttfamily max([12, 15, 18]) = 18}\rechecked \\
 \addlinespace
-ENORM of A in x = ‖x‖₂ $=\sqrt{\sum_{i=1}^{n}|x_{i}|^{2}\,}$ & $=\sqrt{1^{2}+2^{2}+3^{2}+4^{2}+5^{2}+6^{2}+7^{2}+8^{2}+9^{2}\,}$ \newline $=\sqrt{285} \approx 16.88$ \\
+ENORM of A in x = ‖x‖₂ $=\sqrt{\sum_{i=1}^{n}|x_{i}|^{2}\,}$ & $=\sqrt{1^{2}+2^{2}+3^{2}+4^{2}+5^{2}+6^{2}+7^{2}+8^{2}+9^{2}\,}$ \newline $=\sqrt{285} \approx 16.88$\rechecked \\
 \addlinespace
-‖x‖ₚ of A in x $=\sqrt[p]{\sum_{j=1}^{n}\sum_{i=1}^{m}|x_{ij}|^{p}\,}$, p = 3 & {\small $=\sqrt[3]{1+8+27+64+125+216+343+512+729}$} \newline $=\sqrt[3]{2025} \approx 12.65$ \\
+‖x‖ₚ of A in x $=\sqrt[p]{\sum_{j=1}^{n}\sum_{i=1}^{m}|x_{ij}|^{p}\,}$, p = 3 & {\small $=\sqrt[3]{1+8+27+64+125+216+343+512+729}$} \newline $=\sqrt[3]{2025} \approx 12.65$\rechecked \\
 \addlinespace
-A × B   matrix product of A in x and B in y & {\ttfamily \matbox{@{\hspace{0.7em}}r@{\hspace{0.7em}}r@{\hspace{0.7em}}r@{\hspace{0.5em}}}{1 & 2 & 3\\4 & 5 & 6\\7 & 8 & 9}~●~[1 2 3]T~=~\matbox{@{\hspace{0.7em}}l@{\hspace{0.5em}}}{1*1 + 2*2 + 3*3\\4*1 + 5*2 + 6*3\\7*1 + 8*2 + 9*3}} \newline {\ttfamily = [14 32 50]T} \\
+A × B   matrix product of A in x and B in y & {\ttfamily \matbox{@{\hspace{0.7em}}r@{\hspace{0.7em}}r@{\hspace{0.7em}}r@{\hspace{0.5em}}}{1 & 2 & 3\\4 & 5 & 6\\7 & 8 & 9}~●~[1 2 3]T~=~\matbox{@{\hspace{0.7em}}l@{\hspace{0.5em}}}{1*1 + 2*2 + 3*3\\4*1 + 5*2 + 6*3\\7*1 + 8*2 + 9*3}} \newline {\ttfamily = [14 32 50]T}\rechecked \\
 \addlinespace
-CROSS of B in x and B in y & {\ttfamily = [2*3-3*2, 3*1-1*3, 1*2-2*1]T} \newline {\ttfamily = [0 0 0]T} \\
+CROSS of B in x and B in y & {\ttfamily = [2*3-3*2, 3*1-1*3, 1*2-2*1]T} \newline {\ttfamily = [0 0 0]T}\rechecked \\
 \addlinespace
-{}[M]⁻¹of C in x & {\ttfamily = \matbox{@{\hspace{0.7em}}r@{\hspace{0.7em}}r@{\hspace{0.7em}}r@{\hspace{0.5em}}}{1/11 & -2/11 & 5/11\\6/11 & -1/11 & -3/11\\-2/11 & 4/11 & 1/11} (use IRFRAC mode)} \\
+{}[M]⁻¹of C in x & {\ttfamily = \matbox{@{\hspace{0.7em}}r@{\hspace{0.7em}}r@{\hspace{0.7em}}r@{\hspace{0.5em}}}{1/11 & -2/11 & 5/11\\6/11 & -1/11 & -3/11\\-2/11 & 4/11 & 1/11} (use IRFRAC mode)}\rechecked \\
 \addlinespace
-|M|of C in x & {\ttfamily = 11} \\
+|M|of C in x & {\ttfamily = 11}\rechecked \\
 \addlinespace
-UNITV of B in x = B/‖B‖₂ & {\ttfamily = [1/√14, 2/√14, 3/√14]}ᵀ{\ttfamily{} } \newline {\ttfamily ≈ [0.267, 0.535, 0.802]}ᵀ \\
+UNITV of B in x = B/‖B‖₂ & {\ttfamily = [1/√14, 2/√14, 3/√14]}ᵀ{\ttfamily{} } \newline {\ttfamily ≈ [0.267, 0.535, 0.802]}ᵀ\rechecked \\
 \addlinespace
-SIM EQ: AX = B \newline C in Mat\_A; B in Mat\_B; result Mat\_X & {\ttfamily X ≈ [1.09 -0.455 0.818]} \\
+SIM EQ: AX = B \newline C in Mat\_A; B in Mat\_B; result Mat\_X & {\ttfamily X ≈ [1.09 -0.455 0.818]}\rechecked \\
 \addlinespace
 \end{longtable}
 
@@ -406,7 +422,7 @@ SIM EQ: AX = B \newline C in Mat\_A; B in Mat\_B; result Mat\_X & {\ttfamily X �
 
     All vectors are stored as rectangular 1×2, 2×1, 1×3 or 3×1 matrices, in the shape in which they were entered. Polar, cylindrical and spherical forms are display representations only, controlled by register tagging. Any matrix function will clear the polar tag and return the vector to the default rectangular display state.
 
-    Example: All element wise operations (+, -, ×, /, y\textasciicircum{}x, √x, etc.) are executed on the underlying rectangular coordinate values, regardless of the polar display status of the vector.
+    Example: All element wise operations (+, -, ×, /, y\textasciicircum{}x, etc.) are executed on the underlying rectangular coordinate values, regardless of the polar display status of the vector.  Take an element-wise square root with {\calcfont 0.5 [yˣ]} and an element-wise reciprocal with {\calcfont -1 [yˣ]}.  The actual keys are matrix functions: √x is the matrix square root and 1/x the matrix inverse. Both refuse a vector.\retested
 
 \prog{{\normalfont [}{\calcfont 3 4 5] 2 [×]}{\normalfont{} will result in }{\calcfont [6 8 10]}\\{\calcfont [3 4 5] [→SPH] 2 [×]}{\normalfont{} will result in }{\calcfont [6 8 10]}\\{\calcfont [5 0.927r 5]C [3 4 5] [+] }{\normalfont will result in }{\calcfont [6 8 10]}}
 
@@ -427,14 +443,14 @@ STO/RCL VEL1, 2, n: & Vector element recalls underlying rectangular coordinates 
 
     All vectors stored as rectangular [i j] (2D) or [i j k] (3D). 
 
-    An alternative display using x \& y, i.e. [x y] and [x y z] is available using the option flag [{\calcfont 3DXYZ]} in both the{\calcfont{}~~΁←→΁~~}vector conversion menu and the system flags in CFLG menu.
+    An alternative display using x \& y, i.e. [x y] and [x y z] is available using the option flag [{\calcfont 3Dxyz]} in both the{\calcfont{}~~΁←→΁~~}vector conversion menu and the system flags in CFLG menu.
 
     Display modes tag the stored rectangular values; all element-wise operations act on the underlying rectangular components. Component ordering by display mode:
 
 \begin{center}\small\begin{minipage}{\linewidth}\centering
 \captionsetup{type=table}\caption{Component ordering by display mode.  The three stack registers are read Z, Y, X.}\label{tab:order}
 \begin{tabular}{@{}l ccc @{\hspace{3.2em}} ccc@{}}\toprule
- & \multicolumn{3}{c@{\hspace{3.2em}}}{\hd{{\calcfont 3DXYZ clear}}} & \multicolumn{3}{c}{\hd{{\calcfont 3DXYZ set}}} \\
+ & \multicolumn{3}{c@{\hspace{3.2em}}}{{\calcfont 3Dxyz}~\hd{clear}} & \multicolumn{3}{c}{{\calcfont 3Dxyz}~\hd{set}} \\
 \midrule
 Display mode & Z & Y & X & Z & Y & X \\
 Cartesian 2D &  & i & j &  & x & y \\
@@ -446,13 +462,13 @@ Cylindrical 3D & r & θᵢⱼ & k & r & θxy & z \\
 \begin{center}\small\begin{minipage}{\linewidth}\centering
 \captionsetup{type=table}\caption{Spherical component ordering, Math mode against Physics mode.  The elements are the same values in a different order, under different letters.}\label{tab:sph}
 \begin{tabular}{@{}l ccc @{\hspace{3.2em}} ccc@{}}\toprule
- & \multicolumn{3}{c@{\hspace{3.2em}}}{\hd{{\calcfont 3DXYZ} clear}} & \multicolumn{3}{c}{\hd{{\calcfont 3DXYZ} set}} \\
+ & \multicolumn{3}{c@{\hspace{3.2em}}}{{\calcfont 3Dxyz}~\hd{clear}} & \multicolumn{3}{c}{{\calcfont 3Dxyz}~\hd{set}} \\
 \midrule
-Math Vectors & \multicolumn{6}{c@{\hspace{3.2em}}}{\hd{{\calcfont 3DPHYS clear}}} \\
+Math Vectors & \multicolumn{6}{c@{\hspace{3.2em}}}{{\calcfont 3DPHYS}~\hd{clear}} \\
 \midrule
 Spherical 3D & ρ & θᵢⱼ & φₖ & ρ & θxy & φz \\
 \midrule
-Physics Vectors & \multicolumn{6}{c@{\hspace{3.2em}}}{\hd{{\calcfont 3DPHYS set}}} \\
+Physics Vectors & \multicolumn{6}{c@{\hspace{3.2em}}}{{\calcfont 3DPHYS}~\hd{set}} \\
 Spherical 3D & r & θₖ & φᵢⱼ & r & θz & φxy \\
 \bottomrule\end{tabular}\end{minipage}\end{center}
 
@@ -474,17 +490,17 @@ Spherical 3D & r & θₖ & φᵢⱼ & r & θz & φxy \\
     \item A suffix on the closing bracket for the 3D polar forms: M for Math and P for Physics.
 \end{itemize}
 
-    Two settings control the label. 3DXYZ selects the basis symbols, i, j, k when clear and x, y, z when set. 3DPHYS selects the convention for the 3D polar forms, Math when clear and Physics when set. Both flags appear in the v̄↔v̄ conversion menu and in the system flags under CFLG.
+    Two settings control the label. 3Dxyz selects the basis symbols, i, j, k when clear and x, y, z when set. 3DPHYS selects the convention for the 3D polar forms, Math when clear and Physics when set. Both flags appear in the v̄↔v̄ conversion menu and in the system flags under CFLG.
 
     The superscript after the closing bracket is the display tag of the stored value: P polar, C cylindrical, S spherical. All vectors are stored in rectangular form.
 
     \subsection{2D Vectors}
 
-    A 2D vector has one angle, so the Math and Physics setting does not apply to it and the label has no M or P suffix. The basis symbols and the angle subscript follow 3DXYZ in the same way as the 3D labels.
+    A 2D vector has one angle, so the Math and Physics setting does not apply to it and the label has no M or P suffix. The basis symbols and the angle subscript follow 3Dxyz in the same way as the 3D labels.
 
-\twoshot{vdc-00}{Rectangular, 3DXYZ clear. Label [ij], values [1. 2.]}{vdc-01}{Rectangular, 3DXYZ set. Label [xy], values [1. 2.]}
+\twoshot{vdc-00}{Rectangular, 3Dxyz clear. Label [ij], values [1. 2.]}{vdc-01}{Rectangular, 3Dxyz set. Label [xy], values [1. 2.]}
 
-\twoshot{vdc-02}{Polar, 3DXYZ clear. Label [rθij], values [2.24, 63.4°], tagged polar}{vdc-03}{Polar, 3DXYZ set. Label [rθxy], values [2.24, 63.4°], tagged polar}
+\twoshot{vdc-02}{Polar, 3Dxyz clear. Label [rθij], values [2.24, 63.4°], tagged polar}{vdc-03}{Polar, 3Dxyz set. Label [rθxy], values [2.24, 63.4°], tagged polar}
 
     The radius is $\sqrt{1^{2} + 2^{2}\,}$ = 2.24 and the angle is arctan(2/1) = 63.4°.
 
@@ -492,7 +508,7 @@ Spherical 3D & r & θₖ & φᵢⱼ & r & θz & φxy \\
 
     The two rectangular labels select the symbol set only. The elements are identical, the first is the x component, the second y and the third z.
 
-\twoshot{vdc-04}{3DXYZ clear. Label ijk. v = 1i + 2j + 3k}{vdc-05}{3DXYZ set. Label xyz. v = 1x̂ + 2ŷ + 3ẑ}
+\twoshot{vdc-04}{3Dxyz clear. Label ijk. v = 1i + 2j + 3k}{vdc-05}{3Dxyz set. Label xyz. v = 1x̂ + 2ŷ + 3ẑ}
 
     \subsection{3D Cylindrical}
 
@@ -500,9 +516,9 @@ Spherical 3D & r & θₖ & φᵢⱼ & r & θz & φxy \\
 
     v = [2.24, 63.4°, 3] where the radius is $\sqrt{1^{2} + 2^{2}\,}$ = 2.24, the azimuth is arctan(2/1) = 63.4°, and the third element is 3. The values are the same in both modes. The radius symbol and the angle symbol follow the convention.
 
-\twoshot{vdc-06}{Math mode, 3DXYZ clear. Label [rθij k]M}{vdc-07}{Math mode, 3DXYZ set. Label [rθxy z]M}
+\twoshot{vdc-06}{Math mode, 3Dxyz clear. Label [rθij k]M}{vdc-07}{Math mode, 3Dxyz set. Label [rθxy z]M}
 
-\twoshot{vdc-08}{Physics mode, 3DXYZ clear. Label [ρφij k]P}{vdc-09}{Physics mode, 3DXYZ set. Label [ρφxy z]P}
+\twoshot{vdc-08}{Physics mode, 3Dxyz clear. Label [ρφij k]P}{vdc-09}{Physics mode, 3Dxyz set. Label [ρφxy z]P}
 
 \shot[0.52\textwidth]{vdc-10}{Cylindrical coordinates of P (1, 2, 3)}
 
@@ -510,9 +526,9 @@ Spherical 3D & r & θₖ & φᵢⱼ & r & θz & φxy \\
 
     The two modes differ in element order and in the letters. Math mode gives radius, azimuth, then the angle from the third axis. Physics mode gives radius, the angle from the third axis, then azimuth.
 
-\twoshot{vdc-11}{Math mode, 3DXYZ clear. Label [ρθij φk]M, values [3.74, 63.4°, 36.7°]}{vdc-12}{Math mode, 3DXYZ set. Label [ρθxy φz]M, values [3.74, 63.4°, 36.7°]}
+\twoshot{vdc-11}{Math mode, 3Dxyz clear. Label [ρθij φk]M, values [3.74, 63.4°, 36.7°]}{vdc-12}{Math mode, 3Dxyz set. Label [ρθxy φz]M, values [3.74, 63.4°, 36.7°]}
 
-\twoshot{vdc-13}{Physics mode, 3DXYZ clear. Label [rθk φij]P, values [3.74, 36.7°, 63.4°]}{vdc-14}{Physics mode, 3DXYZ set. Label [rθz φxy]P, values [3.74, 36.7°, 63.4°]}
+\twoshot{vdc-13}{Physics mode, 3Dxyz clear. Label [rθk φij]P, values [3.74, 36.7°, 63.4°]}{vdc-14}{Physics mode, 3Dxyz set. Label [rθz φxy]P, values [3.74, 36.7°, 63.4°]}
 
     The radius is $\sqrt{1^{2} + 2^{2} + 3^{2}\,}$ = 3.74, the azimuth is 63.4° and the angle from the third axis is arccos(3 / 3.74) = 36.7°.
 
@@ -540,7 +556,7 @@ Distance from the k axis & r & ρ & 2.24 \\
 Axial coordinate & k or z & k or z & 3 \\
 \bottomrule\end{tabular}\end{minipage}\end{center}
 
-    With 3DXYZ set, the subscripts in the second and third columns are xy and z in place of ij and k.
+    With 3Dxyz set, the subscripts in the second and third columns are xy and z in place of ij and k.
 
     Both sources are openly licensed, OpenStax under CC BY 4.0 and LibreTexts under CC BY-SA 4.0. The two spherical figures and the cylindrical figure were redrawn from their definitions.
 
@@ -592,9 +608,9 @@ Longpress {\calcfont ←} (EDIT) & EDIT {\calcfont ΁₂} or {\calcfont ΁₃} P
 \addlinespace
 STO/RCL VEL1, 2, nn & Store/Recall vector element & Accesses only the rectangular components \\
 \addlinespace
-\tblshot{53.4mm}{a20-01} \newline \tblshot{17.6mm}{a20-02} &  {\calcfont [→P] }conversion from rect to {\calcfont ΁₂} or {\calcfont ΁₃} & No conversion from rectangular to polar with  the Angle type \\
+\tblshot{54mm}{a20-01} \newline \tblshot{18mm}{a20-02} &  {\calcfont [→P] }conversion from rect to {\calcfont ΁₂} or {\calcfont ΁₃} & No conversion from rectangular to polar with  the Angle type \\
 \addlinespace
-\tblshot{35.1mm}{a20-03} \newline \tblshot{53.3mm}{a20-04} & Change to input polar directly from stack & No implied conversion from rectangular to polar with  the polar type selection \\
+\tblshot{36mm}{a20-03} \newline \tblshot{54mm}{a20-04} & Change to input polar directly from stack & No implied conversion from rectangular to polar with  the polar type selection \\
 \addlinespace
 \bottomrule\end{tabular}\end{minipage}\end{center}
 
@@ -605,9 +621,9 @@ STO/RCL VEL1, 2, nn & Store/Recall vector element & Accesses only the rectangula
 \begin{center}\small\begin{minipage}{\linewidth}\centering
 \captionsetup{type=table}\caption{Angle entry and angle conversion, reached from either vector page.}\label{tab:scalar}
 \begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.22\textwidth} >{\raggedright\arraybackslash}p{0.24\textwidth} >{\raggedright\arraybackslash}p{0.24\textwidth} >{\raggedright\arraybackslash}p{0.20\textwidth}@{}}\toprule
-\tblshot{53.4mm}{a20-05} \newline Copied from MODE/TRG & Scalar numbers entered as angles and converted to other angle modes: & {\calcfont 123 [⇒DEG]} \newline {\calcfont 123 [⇒DEG] [⇒RAD]} & {\calcfont X: 123.°} \newline {\calcfont X: 2.147r} \\
+\tblshot{54mm}{a20-05} \newline Copied from MODE/TRG & Scalar numbers entered as angles and converted to other angle modes: & {\calcfont 123 [⇒DEG]} \newline {\calcfont 123 [⇒DEG] [⇒RAD]} & {\calcfont X: 123.°} \newline {\calcfont X: 2.147r} \\
 \addlinespace
-\tblshot{17.6mm}{a20-06} \newline Copied from Keyboard/TRG & Angles entered as the current ADM; tagged angles converted to other angle modes: & {\calcfont [DEG] } \newline {\calcfont 123 [DRG]} \newline {\calcfont [RAD] } \newline {\calcfont 123 [DRG]} \newline {\calcfont [DRG]} & \mbox{} \newline {\calcfont X: 123.°} \newline {\calcfont{} } \newline {\calcfont X: 123.r} \newline {\calcfont X: 7830.423g} \\
+\tblshot{18mm}{a20-06} \newline Copied from Keyboard/TRG & Angles entered as the current ADM; tagged angles converted to other angle modes: & {\calcfont [DEG] } \newline {\calcfont 123 [DRG]} \newline {\calcfont [RAD] } \newline {\calcfont 123 [DRG]} \newline {\calcfont [DRG]} & \mbox{} \newline {\calcfont X: 123.°} \newline {\calcfont{} } \newline {\calcfont X: 123.r} \newline {\calcfont X: 7830.423g} \\
 \addlinespace
 \bottomrule\end{tabular}\end{minipage}\end{center}
 
@@ -617,7 +633,7 @@ STO/RCL VEL1, 2, nn & Store/Recall vector element & Accesses only the rectangula
 
 \twoshot{a20-07}{The 2D vector menu on the C47.}{a20-08}{The 2D vector menu on the R47.}
 
-    All examples using default {\calcfont 3DXYZ} clear:
+    All examples using default {\calcfont 3Dxyz} clear:
 
 \begin{longtable}{@{}p{0.15\textwidth} >{\raggedright\arraybackslash}p{0.20\textwidth} >{\raggedright\arraybackslash}p{0.30\textwidth} >{\raggedright\arraybackslash}p{0.25\textwidth}@{}}
 \caption{Every 2D vector operation, with the keystrokes and the result each leaves.}\label{tab:v2d}\\
@@ -629,31 +645,31 @@ STO/RCL VEL1, 2, nn & Store/Recall vector element & Accesses only the rectangula
 \endhead
 \bottomrule
 \endfoot
-\tblshot{18.3mm}{a20-09} & Creating 2D vector; to and from YX on stack: & {\calcfont 4 ENTER 1 [yx⇄΁₂]} \newline {\calcfont 4 ENTER 1 [DRG][yx⇄΁₂]} \newline {\calcfont [4. 1.] [yx⇄΁₂]} \newline {\calcfont [4. 1.°]⒑[yx⇄΁₂]} & {\calcfont X: [ij] [4. 1.]} \newline {\calcfont X:[rθij][4. 1.°]⒑} \newline {\calcfont X: 4.Y:1.} \newline {\calcfont X: 4.Y:1.°} \\
+\tblshot{18mm}{a20-09} & Creating 2D vector; to and from YX on stack: & {\calcfont 4 ENTER 1 [yx⇄΁₂]} \newline {\calcfont 4 ENTER 1 [DRG][yx⇄΁₂]} \newline {\calcfont [4. 1.] [yx⇄΁₂]} \newline {\calcfont [4. 1.°]⒑[yx⇄΁₂]} & {\calcfont X: [ij] [4. 1.]} \newline {\calcfont X:[rθij][4. 1.°]⒑} \newline {\calcfont Y: 4. X: 1.} \newline {\calcfont Y: 4. X: 1.°}\retested \\
 \addlinespace
-\tblshot{18.3mm}{a20-10} & Creating 2D vector;  \newline - to and from stack: \newline - to and from complex no in x: & {\calcfont 1[i]2 [ℂ⇄΁₂]} \newline {\calcfont [DEG] 1 [i⊚] 2 [ℂ⇄΁₂]} \newline {\calcfont [1 4] [ℂ⇄΁₂]} & {\calcfont X:[ij] [1. 2.]} \newline {\calcfont X:[rθij][1. 2.°]⒑} \newline {\calcfont X: 1.+i4.} \\
+\tblshot{18mm}{a20-10} & Creating 2D vector;  \newline - to and from stack: \newline - to and from complex no in x: & {\calcfont 1[i]2 [ℂ⇄΁₂]} \newline {\calcfont [DEG] 1 [i⊚] 2 [ℂ⇄΁₂]} \newline {\calcfont [1 4] [ℂ⇄΁₂]} & {\calcfont X:[ij] [1. 2.]} \newline {\calcfont X:[rθij][1. 2.°]⒑} \newline {\calcfont X: 1.+i4.}\rechecked \\
 \addlinespace
-\tblshot{35.1mm}{a20-11} \newline Standard g-shifted keys & Rectangular <> Polar commands: & {\calcfont 3 ENTER 4 [yx⇄΁₂] [→P]} \newline {\calcfont 2 [i⊚] 60 [ℂ⇄΁₂] [→R]} & {\calcfont X:[rθij][5., 53.13°]⒑} \newline {\calcfont X:[ij] [1. 1.732]} \\
+\tblshot{36mm}{a20-11} \newline Standard g-shifted keys & Rectangular <> Polar commands: & {\calcfont 3 ENTER 4 [yx⇄΁₂] [→P]} \newline {\calcfont 2 [i⊚] 60 [ℂ⇄΁₂] [→R]} & {\calcfont X:[rθij][5., 53.13°]⒑} \newline {\calcfont X:[ij] [1. 1.732]}\rechecked \\
 \addlinespace
-\tblshot{53.4mm}{a20-12} \newline \tblshot{17.6mm}{a20-13} & Change {\calcfont ΁₂} (polar) angle mode, e.g. to Multπ: & {\calcfont 2 [i⊚] 60 [ℂ⇄΁₂] [⇒MUL}π{\calcfont ]} & {\calcfont X: [2. 0.333ⱥ⒓]⒑} \\
+\tblshot{54mm}{a20-12} \newline \tblshot{18mm}{a20-13} & Change {\calcfont ΁₂} (polar) angle mode, e.g. to Multπ: & {\calcfont 2 [i⊚] 60 [ℂ⇄΁₂] [⇒MUL}π{\calcfont ]} & {\calcfont X: [2. 0.333ⱥ⒓]⒑}\rechecked \\
 \addlinespace
-\tblshot{35.1mm}{a20-14} & Create a new unit vector of length 1: & {\calcfont ΁₂[10] 2 * ΁₂[01] 3 * +} \newline {\calcfont ΁₂[10] 3 * ΁₂[01] 2 * +} & {\calcfont Y:[ij] [2. 3.]} \newline {\calcfont X:[ij] [3. 2.]} \\
+\tblshot{36mm}{a20-14} & Create a new unit vector of length 1: & {\calcfont ΁₂[10] 2 * ΁₂[01] 3 * +} \newline {\calcfont ΁₂[10] 3 * ΁₂[01] 2 * +} & {\calcfont Y:[ij] [2. 3.]} \newline {\calcfont X:[ij] [3. 2.]}\rechecked \\
 \addlinespace
-\tblshot{16.8mm}{a20-15} \tblshot{18.3mm}{a20-16} & Euclidean Norm of V in x & {\calcfont [3. 4.] ENORM} & {\calcfont X: 5.} \\
+\tblshot{18mm}{a20-15} \tblshot{18mm}{a20-16} & Euclidean Norm of V in x & {\calcfont [3. 4.] ENORM} & {\calcfont X: 5.}\rechecked \\
 \addlinespace
-\tblshot{18.3mm}{a20-17} & Create equivalent unit length vector from M or {\calcfont ΁ }in x & {\calcfont [3. 2.] UNITV} \newline {\calcfont [0.83295 0.5547] [→P]} & {\calcfont Y:[ij] [0.83295 0.5547]} \newline {\calcfont X:[rθij][1. 33.690°]} \\
+\tblshot{18mm}{a20-17} & Create equivalent unit length vector from M or {\calcfont ΁ }in x & {\calcfont [3. 2.] UNITV} \newline {\calcfont [0.83205 0.5547] [→P]} & {\calcfont Y:[ij] [0.83205 0.5547]} \newline {\calcfont X:[rθij][1. 33.690°]}\retested \\
 \addlinespace
-\tblshot{16.8mm}{a20-18} & Distance between M or {\calcfont ΁ }in x and y & {\calcfont [2. 3.][3. 2.] [͸-ȳ]} & {\calcfont X: 1.4142} \\
+\tblshot{18mm}{a20-18} & Distance between M or {\calcfont ΁ }in x and y & {\calcfont [2. 3.][3. 2.] [͸-ȳ]} & {\calcfont X: 1.4142}\rechecked \\
 \addlinespace
-\tblshot{16.8mm}{a20-19} & Angle between M or {\calcfont ΁ }in x and y & {\calcfont [2. 3.][3. 2.] ∠΁,΁} & {\calcfont X: 22.620°} \\
+\tblshot{18mm}{a20-19} & Angle between M or {\calcfont ΁ }in x and y & {\calcfont [2. 3.][3. 2.] ∠΁,΁} & {\calcfont X: 22.620°}\rechecked \\
 \addlinespace
-\tblshot{18.3mm}{a20-20} & Dot product of {\calcfont ΁ }in x and y & {\calcfont [2. 3.][3. 2.] dot} & {\calcfont X: 12}\retested \\
+\tblshot{18mm}{a20-20} & Dot product of {\calcfont ΁ }in x and y & {\calcfont [2. 3.][3. 2.] dot} & {\calcfont X: 12}\retested \\
 \addlinespace
-\tblshot{18.3mm}{a20-21} & Cross product of {\calcfont ΁ }in x and y & {\calcfont [2. 3.][3. 2.] cross} & {\calcfont X:[ijk] [0. 0. -5]} \\
+\tblshot{18mm}{a20-21} & Cross product of {\calcfont ΁ }in x and y & {\calcfont [2. 3.][3. 2.] cross} & {\calcfont X:[ijk] [0. 0. -5]}\rechecked \\
 \addlinespace
-\tblshot{18.1mm}{a20-22} \newline \tblshot{36.6mm}{a20-23} & Single direction  vector <> stack conversions:  & {\calcfont 1 ENTER 30°~~[yx→΁₂]} \newline {\calcfont [1., 30°]⒑ [΁₂→yx]} & {\calcfont [1., 30°]⒑} \newline {\calcfont Y: 1} \newline {\calcfont X: 30°} \\
+\tblshot{18mm}{a20-22} \newline \tblshot{36mm}{a20-23} & Single direction  vector <> stack conversions:  & {\calcfont 1 ENTER 30°~~[yx→΁₂]} \newline {\calcfont [1., 30°]⒑ [΁₂→yx]} & {\calcfont [1., 30°]⒑} \newline {\calcfont Y: 1} \newline {\calcfont X: 30°}\rechecked \\
 \addlinespace
-\tblshot{18.1mm}{a20-24} \newline \tblshot{36.6mm}{a20-25} & Single direction  vector <> complex conversions:  & {\calcfont 1 [i⊚] 30°~~[ℂ→΁₂]} \newline {\calcfont [1., 30°]⒑ [΁₂→ℂ]} & {\calcfont [1., 30°]⒑} \newline {\calcfont 1∡30°} \\
+\tblshot{18mm}{a20-24} \newline \tblshot{36mm}{a20-25} & Single direction  vector <> complex conversions:  & {\calcfont 1 [i⊚] 30°~~[ℂ→΁₂]} \newline {\calcfont [1., 30°]⒑ [΁₂→ℂ]} & {\calcfont [1., 30°]⒑} \newline {\calcfont 1∡30°}\rechecked \\
 \addlinespace
 \end{longtable}
 
@@ -663,7 +679,7 @@ STO/RCL VEL1, 2, nn & Store/Recall vector element & Accesses only the rectangula
 
 \twoshot{a20-26}{The 3D vector menu on the C47.}{a20-27}{The 3D vector menu on the R47.}
 
-    All examples using default {\calcfont 3DXYZ} clear, {\calcfont 3DPHYS} clear:
+    All examples using default {\calcfont 3Dxyz} clear, {\calcfont 3DPHYS} clear:
 
 \begin{longtable}{@{}p{0.15\textwidth} >{\raggedright\arraybackslash}p{0.20\textwidth} >{\raggedright\arraybackslash}p{0.30\textwidth} >{\raggedright\arraybackslash}p{0.25\textwidth}@{}}
 \caption{Every 3D vector operation, with the keystrokes and the result each leaves.}\label{tab:v3d}\\
@@ -675,27 +691,27 @@ STO/RCL VEL1, 2, nn & Store/Recall vector element & Accesses only the rectangula
 \endhead
 \bottomrule
 \endfoot
-\tblshot{17.7mm}{a20-28} & Creating 3D vector; to and from YX on stack: & {\calcfont 1 EXIT 2 EXIT 3 [zyx⇄΁₃] } \newline {\calcfont 1 EXIT 2° EXIT 3° [zyx⇄΁₃] } \newline {\calcfont 1 EXIT 2° EXIT 3 [zyx⇄΁₃] } \newline {\calcfont [1. 2.° 3.°]S [zyx⇄΁₃]} \newline {\calcfont [1. 2.° 3.]C [zyx⇄΁₃] } \newline {\calcfont [1. 2. 3.] [zyx⇄΁₃] } & {\calcfont X:[ijk] [1. 2. 3.]} \newline {\calcfont X:[ρ θij ϕk] [1. 2.° 3.°]S} \newline {\calcfont X:[rθij k] [1. 2.° 3.]C} \newline {\calcfont Z: 1.; Y: 2.°; X: 3.°} \newline {\calcfont Z: 1.; Y: 2.°; X: 3.} \newline {\calcfont Z: 1.; Y: 2.; X: 3.} \\
+\tblshot{18mm}{a20-28} & Creating 3D vector; to and from YX on stack: & {\calcfont 1 EXIT 2 EXIT 3 [zyx⇄΁₃] } \newline {\calcfont 1 EXIT 2° EXIT 3° [zyx⇄΁₃] } \newline {\calcfont 1 EXIT 2° EXIT 3 [zyx⇄΁₃] } \newline {\calcfont [1. 2.° 3.°]S [zyx⇄΁₃]} \newline {\calcfont [1. 2.° 3.]C [zyx⇄΁₃] } \newline {\calcfont [1. 2. 3.] [zyx⇄΁₃] } & {\calcfont X:[ijk] [1. 2. 3.]} \newline {\calcfont X:[ρ θij ϕk] [1. 2.° 3.°]S} \newline {\calcfont X:[rθij k] [1. 2.° 3.]C} \newline {\calcfont Z: 1.; Y: 2.°; X: 3.°} \newline {\calcfont Z: 1.; Y: 2.°; X: 3.} \newline {\calcfont Z: 1.; Y: 2.; X: 3.}\rechecked \\
 \addlinespace
-\tblshot{53.3mm}{a20-29} & Rectangular <> Spherical <> Cylindrical conversion ( [{\calcfont →P]} does [{\calcfont →SPH]}) & {\calcfont [1. 2.° 3.°]S [→R]} \newline {\calcfont [1. 30.° 1.]C [→SPH] } \newline {\calcfont [3.×√2 π/6r π/4r]S [→CYL] } \newline {\calcfont [8. 30° 3.] [→R]} \newline {\calcfont [3. 1. 0.]sqrt[→SPH] }  & {\calcfont X:[ijk][0.052 0.002 .999]} \newline {\calcfont X:[ρθij ϕk][√2 30.° 45.°]S} \newline {\calcfont X: [rθij k] [3. π/6r 3.]C} \newline {\calcfont X:[ijk] [4.×√3 4. 3.]} \newline {\calcfont X:[ρθij ϕk] [2. 30° 90°]S} \\
+\tblshot{54mm}{a20-29} & Rectangular <> Spherical <> Cylindrical conversion ( [{\calcfont →P]} does [{\calcfont →SPH]}) & {\calcfont [1. 2.° 3.°]S [→R]} \newline {\calcfont [1. 30.° 1.]C [→SPH] } \newline {\calcfont [3.×√2 π/6r π/4r]S [→CYL] } \newline {\calcfont [8. 30° 3.] [→R]} \newline {\calcfont [3. 1. 0.] 0.5 [yˣ] [→SPH] }  &{\calcfont X:[ijk][0.052 0.002 .999]} \newline {\calcfont X:[ρθij ϕk][√2 30.° 45.°]S} \newline {\calcfont X: [rθij k] [3. π/6r 3.]C} \newline {\calcfont X:[ijk] [4.×√3 4. 3.]} \newline {\calcfont X:[ρθij ϕk] [2. 30° 90°]S}\rechecked \\
 \addlinespace
-\tblshot{53.3mm}{a20-30} \newline \tblshot{17.6mm}{a20-31} & Change SPH or CYL  vector angle mode, e.g. To Multπ: & {\calcfont [1. -1.57r 3.14r]S [⇒MUL}π{\calcfont ]} & {\calcfont X:[ρθij ϕk][1. -0.5πr 1.πr]S} \\
+\tblshot{54mm}{a20-30} \newline \tblshot{18mm}{a20-31} & Change SPH or CYL  vector angle mode, e.g. To Multπ: & {\calcfont [1. -1.57r 3.14r]S [⇒MUL}π{\calcfont ]} & {\calcfont X:[ρθij ϕk][1. -0.5πr 1.πr]S}\rechecked \\
 \addlinespace
-\tblshot{53.3mm}{a20-32} & Create a new unit vector of length 1: & {\calcfont ΁₂[100] 2 × ΁₂[010] 3 × +} \newline {\calcfont ΁₂[010] 3 × ΁₂[001] 2 × +} & {\calcfont X:[ijk] [2. 3. 0]} \newline {\calcfont X:[ijk] [0. 3. 2]} \\
+\tblshot{54mm}{a20-32} & Create a new unit vector of length 1: & {\calcfont ΁₃[100] 2 × ΁₃[010] 3 × +} \newline {\calcfont ΁₃[010] 3 × ΁₃[001] 2 × +} & {\calcfont X:[ijk] [2. 3. 0]} \newline {\calcfont X:[ijk] [0. 3. 2]}\retested \\
 \addlinespace
-\tblshot{16.8mm}{a20-33} \tblshot{18.3mm}{a20-34} & Euclidean Norm of V in x & {\calcfont X:[ijk] [2. 3. 6.] ENORM} & {\calcfont X: 7} \\
+\tblshot{18mm}{a20-33} \tblshot{18mm}{a20-34} & Euclidean Norm of V in x & {\calcfont X:[ijk] [2. 3. 6.] ENORM} & {\calcfont X: 7}\rechecked \\
 \addlinespace
-\tblshot{18.3mm}{a20-35} & Create equivalent unit length vector from M or {\calcfont ΁ }in x & {\calcfont [3. 2. 1.] UNITV} & {\calcfont X: [0.802 0.535 0.267]} \\
+\tblshot{18mm}{a20-35} & Create equivalent unit length vector from M or {\calcfont ΁ }in x & {\calcfont [3. 2. 1.] UNITV} & {\calcfont X: [0.802 0.535 0.267]}\rechecked \\
 \addlinespace
-\tblshot{16.8mm}{a20-36} & Distance between M or {\calcfont ΁ }in x and y & {\calcfont [1. 2. 3.][3. 2. 1.] [͸-ȳ]} & {\calcfont 2.×√2} \\
+\tblshot{18mm}{a20-36} & Distance between M or {\calcfont ΁ }in x and y & {\calcfont [1. 2. 3.][3. 2. 1.] [͸-ȳ]} & {\calcfont 2.×√2}\rechecked \\
 \addlinespace
-\tblshot{16.8mm}{a20-37} & Angle between M or {\calcfont ΁ }in x and y & {\calcfont [1. 2. 3.][3. 2. 1.] [∠͸,ȳ]} & {\calcfont 0.775r} \\
+\tblshot{18mm}{a20-37} & Angle between M or {\calcfont ΁ }in x and y & {\calcfont [1. 2. 3.][3. 2. 1.] [∠͸,ȳ]} & {\calcfont 44.415°}\retested \\
 \addlinespace
-\tblshot{18.3mm}{a20-38} & Dot product of {\calcfont ΁ }in x and y & {\calcfont [1. 2. 3.][3. 2. 1.] [dot]} & {\calcfont 10}\retested \\
+\tblshot{18mm}{a20-38} & Dot product of {\calcfont ΁ }in x and y & {\calcfont [1. 2. 3.][3. 2. 1.] [dot]} & {\calcfont 10}\retested \\
 \addlinespace
-\tblshot{18.3mm}{a20-39} & Cross product of {\calcfont ΁ }in x and y & {\calcfont [1. 2. 3.][3. 2. 1.] [cross]} & {\calcfont [-4. 8. -4]} \\
+\tblshot{18mm}{a20-39} & Cross product of {\calcfont ΁ }in x and y & {\calcfont [1. 2. 3.][3. 2. 1.] [cross]} & {\calcfont [-4. 8. -4]}\rechecked \\
 \addlinespace
-\tblshot{18.1mm}{a20-40} \newline \tblshot{36.6mm}{a20-41} & Single direction  vector conversions & {\calcfont 1 EXIT 2 EXIT 3 [zyx→΁₃] } \newline {\calcfont [1. 2.° 3.°]S [zyx→΁₃]} & {\calcfont X:[ijk] [1. 2. 3.]} \newline {\calcfont Z: 1.; Y: 2.°; X: 3.°} \\
+\tblshot{18mm}{a20-40} \newline \tblshot{36mm}{a20-41} & Single direction  vector conversions & {\calcfont 1 EXIT 2 EXIT 3 [zyx→΁₃] } \newline {\calcfont [1. 2.° 3.°]S [zyx→΁₃]} & {\calcfont X:[ijk] [1. 2. 3.]} \newline {\calcfont Z: 1.; Y: 2.°; X: 3.°}\rechecked \\
 \addlinespace
 \end{longtable}
 
@@ -717,7 +733,7 @@ STO/RCL VEL1, 2, nn & Store/Recall vector element & Accesses only the rectangula
 
     z = 5
 
-    >> Output: [r, θij, zk] = {\calcfont [5 53.130° 5]C} 
+    >> Output: [r, θij, zk] = {\calcfont [5 53.130° 5]C}\rechecked
 
     \subsection{Cylindrical to Spherical}
 
@@ -731,7 +747,7 @@ STO/RCL VEL1, 2, nn & Store/Recall vector element & Accesses only the rectangula
 
     φ = arctan(5/5) = 45°
 
-    >> Output: [ρ, θij, φk] = {\calcfont [7.071, 53.130°, 45°]S}
+    >> Output: [ρ, θij, φk] = {\calcfont [7.071, 53.130°, 45°]S}\rechecked
 
     \subsection{Spherical to Cartesian}
 
@@ -745,7 +761,7 @@ STO/RCL VEL1, 2, nn & Store/Recall vector element & Accesses only the rectangula
 
     z = 7.071 · cos(45°) = 7.071 · 0.707 = 5
 
-    >> Output: [ijk]~r~= 3i~+ 4j~+ 5k~= {\calcfont [3 4 5]}
+    >> Output: [ijk]~r~= 3i~+ 4j~+ 5k~= {\calcfont [3 4 5]}\rechecked
 
     \subsection{Rectangular to Polar}
 
@@ -757,7 +773,7 @@ STO/RCL VEL1, 2, nn & Store/Recall vector element & Accesses only the rectangula
 
     θᵢⱼ = arctan(4/3) = 53.130°
 
-    >> Output: [r, θᵢⱼ] = {\calcfont [5 53.130°]P}
+    >> Output: [r, θᵢⱼ] = {\calcfont [5 53.130°]P}\rechecked
 
     \subsection{Polar to Rectangular}
 
@@ -769,7 +785,7 @@ STO/RCL VEL1, 2, nn & Store/Recall vector element & Accesses only the rectangula
 
     y = 5 · sin(53.130°) = 5 · 0.8 = 4
 
-    >> Output: r = 3i + 4j = {\calcfont [3 4]}
+    >> Output: r = 3i + 4j = {\calcfont [3 4]}\rechecked
 
 % ===================================================================================================
 \section{Practical 2D Vector Problem: Aircraft Ground Speed and Course}
@@ -777,7 +793,7 @@ STO/RCL VEL1, 2, nn & Store/Recall vector element & Accesses only the rectangula
 
     An aircraft flies at an air speed of 150 knots on a heading of 045°. A wind of 40 knots blows from a bearing of 025°. The ground velocity is the air velocity less the wind vector. Find the ground speed and the course. Adapted from a worked example in the HP-25 Owner's Handbook [1].
 
-    Using R47, assuming default ADM = DEG. The example is displayed in SIG 3. All angles are referenced to the same 90° x-axis, input, intermediate and output, so the 90° navigation offset from mathematical vector references does not have to be considered:
+    Using R47, assuming default ADM = DEG, and the display at its default setting. All angles are referenced to the same 90° x-axis, input, intermediate and output, so the 90° navigation offset from mathematical vector references does not have to be considered:\retested
 
 \begin{keying}
     \step{{\calcfont 150 ENTER 45 [DRG][yx⇄΁₂]} {\calcfont STO ‘AirVel’} }{}
@@ -808,7 +824,7 @@ same 90\textdegree{} x-axis.}
     \step{- {\calcfont [→P]} {\calcfont STO ‘AuxTh’}}{}
 \end{keying}
 
-    Result: 18.4190 MN at 75.3613° from the reference direction.
+    Result: 18.4190 MN at 75.3613° from the reference direction.\rechecked
 
 \shot[0.60\textwidth]{sketch-thrust}{The required resultant, the locked main engine thrust,
 and the auxiliary thrust that closes the triangle.}
