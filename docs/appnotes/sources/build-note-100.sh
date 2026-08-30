@@ -76,6 +76,12 @@ if [[ -z $TARGET ]]; then
   TARGET=$NOTE-out.pdf
 fi
 
+# Both scripts write the same published name, so the file in docs/appnotes/ is whichever ran last.
+# The 115% build is the one that ships; say so when this one is about to overwrite it.
+if [[ -n $OUT && ( $SCALE == 1 || $SCALE == 1.0 ) ]]; then
+  echo "build-note-100.sh: publishing at 100%. The file in docs/appnotes/ is the 115% build." 1>&2
+fi
+
 if [[ $SCALE == 1 || $SCALE == 1.0 ]]; then
   cp $NOTE.pdf "$TARGET"
 else
