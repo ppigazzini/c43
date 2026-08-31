@@ -36,6 +36,19 @@
 % the maps are meant to use them. And \klXSQ is U+2162, which is a Roman numeral everywhere except in
 % this font, where U+2160 to U+2169 are STD_SUP_0 to STD_SUP_9. It is the superscript 2 itself, not a
 % substitute for it, and U+00B2 cannot be used because the font has no such character.
+%
+% ---------------------------------------------------------------------------------------------------
+% The other direction: a rejig spelling in a \cmd
+%
+% rejig writes the same names in ordinary Unicode, so a name copied out of a listing into a \cmd carries
+% characters this font does not draw. FORⓉⓄⓅ is U+24C9 U+24C4 U+24C5 in the catalog and FORᵀᴼᴾ is
+% U+1D40 U+1D3C U+1D3E in a listing; FOR𝑦ˣ and CL𝑥 use U+1D466 and U+1D465. Those belong in \prog, which
+% is set in JuliaMono, and never in \cmd.
+%
+% FORᵀᴼᴾ is the one to watch, because it half works: U+1D40 is in this font and U+1D3C and U+1D3E are not,
+% so the build reports two missing characters where the name has three. A partial count reads as a font
+% problem rather than as the wrong spelling. c47appnote.sty declares no fallback on the calculator face
+% for exactly this reason: a wrong spelling stops the build instead of printing a lookalike.
 % ---------------------------------------------------------------------------------------------------
 
 \NeedsTeXFormat{LaTeX2e}
