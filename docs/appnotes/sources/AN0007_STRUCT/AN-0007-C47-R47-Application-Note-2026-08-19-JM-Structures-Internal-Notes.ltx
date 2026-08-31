@@ -140,8 +140,8 @@
 
     Every \cmd{NEXT} takes the end value and the step from those registers afresh, with no copy kept anywhere
     else. That is why a body writing them changes the FOR structure from that \cmd{NEXT} onwards: 2 stored into the end
-    value of a FOR structure written 1 to 5 by 1 ends it after two iterations, and 3 stored into the step of one written 1 to
-    6 by 1 makes it count 1, then 4, then stop.
+    value of a FOR structure written 1 to 5 step 1 ends it after two iterations, and 3 stored into the step of one written 1 to
+    6 step 1 makes it count 1, then 4, then stop.
 
     The 99 local registers of a subroutine level are shared by the routine and every FOR structure in it. Eighteen FOR structures
     is thirty-six registers, so the eighteen is reached first at every level and the 99 binds only where the
@@ -437,14 +437,38 @@
 
     \textbf{Keyed inside the editor.} \lit{items.c} sets \lit{doNotAddStep} on \cmd{CLSTRUC} beside \cmd{VALID} and
     \cmd{AVALID}, so the press reaches \lit{fnClearStructures} instead of \lit{addStepInProgram}, and no step joins the
-    program. The four effects are the ones above: measured on the same halted structure, \cmd{LocR\#} reads 6 before and
-    0 after by either route, and the program is 66 bytes and 11 steps before and after. Leaving the editor calls
+    program. The four effects are the ones above: measured on the same halted structure, \cmd{LocR\#} reads 6 before and 0
+    after by either route, the program is 66 bytes and 11 steps before and after, and the listing opens at step 0000 both
+    ways. \lit{goToPgmStep} sets the step, and \lit{pemCursorIsZerothStep} is set beside it, which is what the editor draws
+    step 0000 from; without it the cursor stayed on 0001 when the press came from inside. Leaving the editor calls
     \lit{fnValid}, which numbers the program again, so the cleared numbers survive the exit only where \cmd{AVALID} is
     clear. Measured: with it clear the next run reports \screen{Structure not numbered (do VALID)}.
 
     The five is the callee's three from its own \cmd{LocR} and the FOR structure's two. \lit{structClearProgramNumbers}
     and \lit{forClearChecked} scan from \lit{beginOfCurrentProgram} to \lit{endOfCurrentProgram}, so only the open
     program's numbers go to 0. A calling program keeps its own numbers, and its listing stays at the call step.
+
+% ===================================================================================================
+\section{The END that splits a program}
+\label{endsplit}
+
+    The editor works on one program, and \cmd{AVALID} checks that one as the editor closes. A keyed \cmd{END} is the only
+    way to leave a program behind without the editor leaving: it splits the open program at the cursor and the editor
+    follows the lower half. \cmd{GTO} does not do it. In \lit{CM\_PEM} \lit{fnGoto} takes its \lit{else} branch and
+    inserts a \cmd{GTO} step, measured: \cmd{GTO} \lit{'AAA'} keyed from another program's listing entered the listing as
+    a step and the editor stayed where it was. Scrolling does not do it either.
+
+    So the check goes at the split. \lit{structWalkProgram} takes a \lit{stopAt} and stops there instead of at the
+    \cmd{END}, and \lit{structEndSplitsWell} calls it with \lit{currentStep}, which is where the new \cmd{END} goes.
+    \lit{insertStepInProgram} refuses \cmd{ITM\_END} when that walk faults and \cmd{AVALID} is on.
+
+    Measured on a program of \cmd{LBL} \lit{'AAA'}, \cmd{x<? 0.}, \cmd{IF}, \cmd{1}, \cmd{STO 01}, \cmd{ENDIF},
+    \cmd{RTN}. Before the change, an \cmd{END} keyed on the \cmd{1} made four programs of three: the upper half kept
+    \cmd{IF₁} with no closing command, the lower half \cmd{ENDIF₁} with no opening command, both still numbered. The exit check caught the
+    lower half only, and the upper half ran without a word, \cmd{XEQ} \lit{'AAA'} on a positive X leaving R01 at 0. After
+    the change the same keys leave the program at 23 bytes and 8 steps, report \screen{Structure invalid} and put the
+    cursor on the \cmd{IF}. An \cmd{END} keyed on the \cmd{LBL}, where nothing is open, still splits; with \cmd{AVALID}
+    clear so does the one on the \cmd{1}.
 
 % ===================================================================================================
 \section{A counter in a stack register}

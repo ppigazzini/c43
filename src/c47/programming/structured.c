@@ -1167,15 +1167,15 @@ static void structReportFault(uint16_t localStepNumber, uint16_t error) {
 
 // One walk of the open program, from its first step to its END. It checks the structures and, on the second call, numbers them: every structure gets its own number, in
 // the order the openers appear, IF and DO in two series of their own. A fault stops the walk with the editor on the offending step, and nothing is numbered, because
-// the checking call always runs first.
-static bool_t structWalkProgram(bool_t numbering) {
+// the checking call always runs first. A stopAt walks to that step instead of to the END, which is where a keyed END would put one.
+static bool_t structWalkProgram(bool_t numbering, const uint8_t *stopAt) {
   uint8_t *step = beginOfCurrentProgram;
   uint16_t localStepNumber = 1, depth = 0, forDepth = 0, previousOp = 0, previousStepOp = 0;
   uint16_t ifNext = 0, doNext = 0, repeatNext = 0;
   bool_t forSeen = false;                       // a FOR has taken local registers of its own in this routine, so no LocR may set the count after it
   uint8_t *firstForStep = NULL;                 // that first FOR, which is what a LocR after it would rob
 
-  while(step != NULL && step < endOfCurrentProgram && !isAtEndOfProgram(step) && !isAtEndOfPrograms(step)) {
+  while(step != NULL && (stopAt == NULL || step < stopAt) && step < endOfCurrentProgram && !isAtEndOfProgram(step) && !isAtEndOfPrograms(step)) {
     uint16_t op = structPlainOp(structOpOfStep(step)); // a step VALID marked last time is checked again as the structure it is
     uint8_t *nextStep = findNextStep(step);
 
@@ -1194,6 +1194,7 @@ static bool_t structWalkProgram(bool_t numbering) {
     // The step before an IF, a WHILE or an UNTIL has to leave a test answer. Nothing stands between the two, so this reads the step itself and not the last step that was
     // not a REM.
     if((op == ITM_IF || op == ITM_WHILE || op == ITM_UNTIL) && !structOpIsTest(previousStepOp)) {
+      structClearProgramNumbers(); // the step keyed above the test is neither numbered nor a FOR, so nothing else takes the numbers off
       structReportFault(localStepNumber, ERROR_IF_WHILE_CONDITION_MISSING);
       #if (EXTRA_INFO_ON_CALC_ERROR == 1)
         sprintf(errorMessage, "step %" PRIu16 ":", localStepNumber);
@@ -1384,14 +1385,14 @@ static bool_t structWalkProgram(bool_t numbering) {
 // Numbers the structures of the open program and reports the first fault. It is not programmable: it edits the program.
 void fnValid(uint16_t unusedButMandatoryParameter) {
   defineCurrentProgramFromCurrentStep();
-  if(!structWalkProgram(false)) {
+  if(!structWalkProgram(false, NULL)) {
     return;
   }
   const uint16_t editedStep   = currentLocalStepNumber;         // VALID numbers the program and leaves the editor exactly as it found it,
   const uint16_t editedFirst  = firstDisplayedLocalStepNumber;  // the step under the cursor and the step at the top of the window both
   const bool_t   editedZeroth = pemCursorIsZerothStep;
 
-  (void)structWalkProgram(true); // the checking call above passed, so this one cannot fault
+  (void)structWalkProgram(true, NULL); // the checking call above passed, so this one cannot fault
   if(structMayMoveThePointer()) {
     currentLocalStepNumber = editedStep;
     defineCurrentStep();
@@ -1400,6 +1401,13 @@ void fnValid(uint16_t unusedButMandatoryParameter) {
     pemCursorIsZerothStep = editedZeroth;
   }
   temporaryInformation = TI_NO_INFO;
+}
+
+// True when the steps above the cursor check out as a program by themselves. An END keyed there splits the program in two and the editor follows the second half, so
+// AVALID reaches that one on the way out; the first half is left behind and nothing else would ever check it.
+bool_t structEndSplitsWell(void) {
+  defineCurrentProgramFromCurrentStep();
+  return structWalkProgram(false, currentStep);
 }
 
 // CLSTRUC leaves every structure that is open and every subroutine that has not returned, stops the run, and puts the step pointer at the top of the program. Nothing of
@@ -1415,6 +1423,7 @@ void fnClearStructures(uint16_t unusedButMandatoryParameter) {
   cleanLocalFlagsAndRegisters(); // the level the run started in gives up its locals, all fnReturn does at level 0 beyond a step position goToPgmStep sets below
   programRunStop = PGM_STOPPED; // a paused or running program is stopped, and the ! icon goes with PGM_WAITING
   goToPgmStep(theProgram, 1);
+  pemCursorIsZerothStep = true; // the editor draws step 0000 from this, so the listing opens at the top by either route
   defineCurrentProgramFromCurrentStep(); // the two calls below read the open program, which the step above has just settled
   structClearProgramNumbers();
   forClearChecked();

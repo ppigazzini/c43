@@ -542,6 +542,10 @@ static void _restoreEditorPosition(const editorPosition_t *position) {
 
 void _exportProgram(uint16_t label, ioFilePath_t path) {
     editorPosition_t savedPosition;
+    if(calcMode == CM_PEM) { // _selectProgram below reaches fnGoto, which inserts a GTO step rather than moving while the editor is open
+      displayCalcErrorMessage(ERROR_OPERATION_UNDEFINED, ERR_REGISTER_LINE, REGISTER_X);
+      return;
+    }
     _saveEditorPosition(&savedPosition);
 
     #if defined(DMCP_BUILD)
@@ -577,16 +581,16 @@ void _exportProgram(uint16_t label, ioFilePath_t path) {
 
 
 void fnExportProgram(uint16_t label) {
-  if(calcMode == CM_PEM) { // _exportProgram selects a program between saving and restoring the editor position, and a run started after that does not return
-    displayCalcErrorMessage(ERROR_OPERATION_UNDEFINED, ERR_REGISTER_LINE, REGISTER_X);
-    return;
-  }
   _exportProgram(label, ioPathExportRTFProgram);
 }
 
 
 
 void _saveProgram(uint16_t label, ioFilePath_t path) {
+    if(calcMode == CM_PEM) { // as in _exportProgram above: _selectProgram reaches fnGoto, which inserts a GTO step while the editor is open
+      displayCalcErrorMessage(ERROR_OPERATION_UNDEFINED, ERR_REGISTER_LINE, REGISTER_X);
+      return;
+    }
     uint32_t programVersion = PROGRAM_VERSION;
     //char tmpString[3000];           //The concurrent use of the global tmpString
     //                                //as target does not work while the source is at
@@ -668,6 +672,10 @@ void fnSaveProgram(uint16_t label) {
 
 
 void fnSaveAllPrograms(uint16_t unusedButMandatoryParameter) {
+  if(calcMode == CM_PEM) { // it selects each program itself, so it needs the same refusal the two above make
+    displayCalcErrorMessage(ERROR_OPERATION_UNDEFINED, ERR_REGISTER_LINE, REGISTER_X);
+    return;
+  }
   #if defined(PC_BUILD)
     const uint16_t savedCurrentLocalStepNumber = currentLocalStepNumber;
     uint16_t savedCurrentProgramNumber = currentProgramNumber;

@@ -62,7 +62,7 @@
 
      gets an entry:  ELSE  ENDIF  DO  ENDDO  REPEAT  UNTIL  FOR  NEXT  FORₓ  NEXTₓ  FORʸˣ  FORʸˣₓ
                      FORᵀᴼᴾ  FORᵀᴼᴾₓ
-     gets nothing :  IF  WHILE  VALID  CLSTRUC
+     gets nothing :  IF  WHILE  VALID  AVALID  CLSTRUC
      option off: no structure entries at all
 
 ══════════════════════════════════════════════════════════════════════════════════
@@ -120,7 +120,7 @@
 
      value size follows the type handed to FOR, measured:
         real34 end and step        40 bytes
-        small long integer         32 bytes
+        small long integer         24 bytes
 
      freed by NEXT when past the end, and by RTN with the level
      ceiling 99 local registers per subroutine level → 49 FOR nested in one level,
@@ -193,6 +193,7 @@
   bool_t   structStepOpensIndent     (uint8_t *step);
   bool_t   structStepClosesIndent    (uint8_t *step);
   bool_t   structStepOnOpenerColumn  (uint8_t *step);
+  bool_t   structEndSplitsWell       (void);
   bool_t   structProgramHasUnnumbered(void);
   bool_t   structRangeHasNumbered    (uint8_t *from, uint8_t *to);
   void     structClearProgramNumbers (void);

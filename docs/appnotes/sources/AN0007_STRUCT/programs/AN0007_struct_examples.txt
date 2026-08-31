@@ -463,30 +463,40 @@ LBL ‘ALLPGM’
 
   @ A start already past its end, kept because it shows where the comparison is made.
   LBL ‘F0’
-    # The start is already past the end. The body still runs once, so R01 contains 99 and R02 keeps the start 5.
+    # Two FOR/NEXT loops. At RTN, R01 contains 99, R02 the start value of 5 and R03 the last iteration value 3.
     CL𝑥
     STO R01
     5
     1
     1
-    FOR R02
+    FOR R02          ; The first FOR starts with the end value exceeding the start and runs once.
     99
     STO R01
     NEXT R02
+    1
+    3
+    1
+    FOR R03          ; The second FOR runs 1 to 3 
+    NEXT R03
     RTN
 
-  @ The same three values counted by FORTOP, which compares before the first pass.
+  @ The same two loops under FORTOP, which compares before the first iteration.
   LBL ‘FTOP’
-    # Start past the end, and FORTOP compares first, so no pass runs and R01 keeps its 0.
+    # Two FORTOP/NEXT loops, F0 with the two FOR steps changed. At RTN, R01 contains 0, R02 the start value of 5 and R03 the value 4, one past the end.
     CL𝑥
     STO R01
     5
     1
     1
-    FORᵀᴼᴾ R02
+    FORᵀᴼᴾ R02       ; The first FORTOP starts with the end value exceeding the start and runs no iteration.
     99
     STO R01
     NEXT R02
+    1
+    3
+    1
+    FORᵀᴼᴾ R03       ; The second FORTOP runs 1 to 3
+    NEXT R03
     RTN
 
   @ A times table, the plainest nested count there is.
