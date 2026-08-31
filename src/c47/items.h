@@ -3050,8 +3050,8 @@
 #define ITM_REPEAT                  2935 // STRUCT programming, the loop that tests at the end
 #define ITM_UNTIL                   2936 // STRUCT programming, its test and closer
 #define ITM_CLSTRUC                 2937 // STRUCT programming
-#define ITM_FOR71B                  2938 // STRUCT programming, the FOR that compares before the first pass
-#define ITM_FOR71Bx                 2939 // STRUCT programming, the form of FOR71B that VALID has not passed
+#define ITM_FORTOP                  2938 // STRUCT programming, the FOR that compares before the first pass
+#define ITM_FORTOPx                 2939 // STRUCT programming, the form of FORTOP that VALID has not passed
 #define ITM_2940                    2940 // General items / any items spare (reserved: STRUCT, spare)
 #define ITM_2941                    2941 // General items / any items spare (reserved: STRUCT, spare)
 #define ITM_2942                    2942 // General items / any items spare (reserved: STRUCT, spare)

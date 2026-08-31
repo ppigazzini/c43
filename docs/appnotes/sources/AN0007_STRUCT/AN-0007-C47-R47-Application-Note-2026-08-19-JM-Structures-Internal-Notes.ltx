@@ -34,30 +34,6 @@
   rounded corners=1pt, fill=lcdbg, inner xsep=6pt, inner ysep=3pt,
   font=\calcface\small] (n) {\strut #1};}}
 
-% This note keeps the development record in full, five pages of it, so its history is far longer than a page. c47appnote sets the block in a tabular, which
-% cannot break, and the entries past the first page are dropped from the PDF with no error and no warning. A longtable breaks and repeats the head. Local to
-% this note: a history that fits a page needs none of this, and the shared design language is right to keep the simpler form.
-\usepackage{longtable}
-\newlength{\revwidth}
-\setlength{\revwidth}{87pt}% the Rev and Date columns plus the two column gaps, measured
-\renewenvironment{revisions}{%
-  \par\medskip\needspace{4\baselineskip}%
-  \small
-  \begin{longtable}{@{}l l >{\raggedright\arraybackslash}p{\dimexpr\textwidth-\revwidth\relax}@{}}
-  \caption{The revision history of this note.}\label{tab:revisions} \\
-  \toprule
-  \hd{Rev} & \hd{Date} & \hd{Description} \\
-  \midrule
-  \endfirsthead
-  \toprule
-  \hd{Rev} & \hd{Date} & \hd{Description} \\
-  \midrule
-  \endhead
-  \bottomrule
-  \endlastfoot
-}{%
-  \end{longtable}\par\medskip}
-
 \notenumber{0007}
 \noteshorttitle{STRUCT internals}
 \notedate{2026-08-19}
@@ -225,16 +201,16 @@
 
 % ===================================================================================================
 \section{The FOR that compares before the first iteration}
-\label{for71bint}
+\label{fortopint}
 
-    \cmd{FORⅧⅡⒷ} is item 2938 and its unchecked form \cmd{FORⅧⅡⒷⓧ} is 2939, two bytes each, 139 122 and 139 123. The name is
-    \lit{STD_SUP_7 STD_SUP_1 STD_SUP_B} after \lit{FOR}, which the catalogue prints as \cmd{FORⅧⅡⒷ}, and \lit{--dslcommands} lists it at that spelling.
+    \cmd{FORⓉⓄⓅ} is item 2938 and its unchecked form \cmd{FORⓉⓄⓅⓧ} is 2939, two bytes each, 139 122 and 139 123. The name is
+    \lit{STD_SUP_T STD_SUP_O STD_SUP_P} after \lit{FOR}, which the catalogue prints as \cmd{FORⓉⓄⓅ}, and \lit{--dslcommands} lists it at that spelling.
     The operand is the counter in the forms \cmd{FOR} takes.
 
-    \lit{fnFor} and \lit{fnNext} are not touched. \lit{fnFor71B} opens the row through \lit{fnFor}, so every refusal, every allocation and every
+    \lit{fnFor} and \lit{fnNext} are not touched. \lit{fnForTop} opens the row through \lit{fnFor}, so every refusal, every allocation and every
     message is the one \cmd{FOR} makes, and then compares the counter against the end value with \lit{forCounterPastEnd}, the same call the \cmd{NEXT}
     ends a count with. Past the end it clears the row, gives the two local registers back and places the step pointer below the \cmd{NEXT}. Otherwise it
-    places the pointer at the step after itself. Either way it places its own pointer, so \lit{ITM_FOR71B} joins \lit{ITM_NEXT} in \lit{lblGtoXeq.c} as
+    places the pointer at the step after itself. Either way it places its own pointer, so \lit{ITM_FORTOP} joins \lit{ITM_NEXT} in \lit{lblGtoXeq.c} as
     a case that returns $-1$.
 
     \lit{forHasNext} became \lit{forNextOfThisFor}, which returns the step it found and how many steps ahead it is, because placing the pointer below
@@ -242,21 +218,27 @@
     address a \cmd{NEXT} rebuilds needed no case of their own.
 
     \textbf{Where the mark is kept.} \lit{stepDescends} is now two bits, \lit{FOR_STEP_DESCENDS} and \lit{FOR_TOP_TESTED}. A row is still 10 bytes and
-    \file{backup.cfg} keeps its layout, and a file written before this has 0 or 1 there and reads back as a bottom tested count, which is what it was.
-    The mark is for the row and a restore; the arithmetic never reads it, the comparison at the \cmd{FOR} having already happened.
+    \file{backup.cfg} keeps its layout, and a file written before this has 0 or 1 there, which is taken as a bottom tested count, which is what it was.
+    Byte 8 of the ten is \lit{stepDescends}, and a capture of \file{backup.cfg} across a power cycle shows 2 there for \cmd{FORⓉⓄⓅ} against 0 for
+    \cmd{FOR}.
+
+    \textbf{What the mark decides.} \lit{fnNext} takes it as its \lit{keepLastStep} argument, beside the direction bit, and \lit{forStepAndTest} uses it
+    to choose what the counter ends at. A bottom tested row is given the addition only when the body is to run again. A top tested row is given it on the
+    last step as well, so the counter ends one step past the end value. Neither is given a step that could not be taken: an arithmetic error and a short
+    integer that wrapped the word size both leave the counter as it was, there being no value worth keeping.
 
     That packing cost one measurement to find. \lit{fnNext} tested the whole byte for the descending direction, so the new bit made every \cmd{NEXT}
     subtract: a count of 1 to 5 ran one iteration instead of five, with no message. Three sites now test the bit.
 
-    \begin{ntable}{@{}l l l l@{}}{The two FOR forms on the same three values. Measured.}{tab:for71b}
+    \begin{ntable}{@{}l l l l@{}}{The two FOR forms on the same three values. Measured.}{tab:fortop}
         \hd{Start, end, step} & \hd{Command} & \hd{Iterations} & \hd{Counter after} \\ \midrule
         5, 1, 1   & \cmd{FOR}      & 1 & 5 \\
-        5, 1, 1   & \cmd{FORⅧⅡⒷ} & 0 & 5 \\
-        1, 5, 1   & \cmd{FORⅧⅡⒷ} & 5 & 5 \\
-        5, 1, $-1$ & \cmd{FORⅧⅡⒷ} & 5 & 1 \\
+        5, 1, 1   & \cmd{FORⓉⓄⓅ} & 0 & 5 \\
+        1, 5, 1   & \cmd{FORⓉⓄⓅ} & 5 & 5 \\
+        5, 1, $-1$ & \cmd{FORⓉⓄⓅ} & 5 & 1 \\
     \end{ntable}
 
-    The first two rows are \cmd{F0} and \cmd{F71} of the example file, which differ in that one command and nothing else.
+    The first two rows are \cmd{F0} and \cmd{FTOP} of the example file, which differ in that one command and nothing else.
 
 % ===================================================================================================
 \section{REPEAT and UNTIL}

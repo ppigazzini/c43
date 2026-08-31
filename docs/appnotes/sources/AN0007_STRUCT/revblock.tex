@@ -193,17 +193,37 @@
                                routine, error 71, and the guide's message list did not have it. The guide also gave the \cmd{FOR⧰} step as 1 or -1
                                in its key table and its text, where the step is a plain 1 subtracted to count down, as revision 0.24 settled.
                                The command count is fourteen, AVALID and CLSTRUC counted with the twelve, of which eleven are program steps.}
-    \revision{0.32}{2026-08-30}{JM. FOR\lit{71B} added, items 2938 and 2939, op bytes 139 122 and 139 123, name STD\_SUP\_7 STD\_SUP\_1 STD\_SUP\_B after
+    \revision{0.32}{2026-08-30}{JM. FOR\lit{TOP} added, items 2938 and 2939, op bytes 139 122 and 139 123, name STD\_SUP\_T STD\_SUP\_O STD\_SUP\_P after
                                FOR. It takes the same three values as FOR and compares the start against the end before the body is entered, so a start
-                               already past the end runs no body at all. fnFor and fnNext are unchanged: fnFor71B opens the row through fnFor, compares
+                               already past the end runs no body at all. fnFor and fnNext are unchanged: fnForTop opens the row through fnFor, compares
                                with forCounterPastEnd, and either clears the row and places the step pointer below the NEXT or places it at the step
-                               after itself, so ITM\_FOR71B joins ITM\_NEXT in lblGtoXeq.c as a case returning -1. forHasNext became forNextOfThisFor
+                               after itself, so ITM\_FORTOP joins ITM\_NEXT in lblGtoXeq.c as a case returning -1. forHasNext became forNextOfThisFor
                                and returns the step it found with how far ahead it is. structPlainOp maps both new forms to ITM\_FOR, so VALID, the
                                listing columns, the jump targets and the address a NEXT rebuilds needed no case of their own. The mark is a second bit
                                of stepDescends, FOR\_TOP\_TESTED beside FOR\_STEP\_DESCENDS, so a row is still 10 bytes and backup.cfg keeps its layout.
                                Measured on t47 of 2026-08-30: 5 1 1 runs 0 iterations against FOR's 1, 1 5 1 runs 5, 5 1 -1 runs 5, and the counter is
                                left at 5, 5, 5 and 1. The bit packing cost one measurement: fnNext tested the whole byte for the direction, so the new
                                bit made every NEXT subtract and 1 to 5 ran one iteration; three sites now test the bit. The menu takes it at STRUCT f F3,
-                               after FOR and \cmd{FOR⧰}, with NEXT moving to f F4 and the blank going, and F71 is added to the example file as F0 with the one
+                               after FOR and \cmd{FOR⧰}, with NEXT moving to f F4 and the blank going, and FTOP is added to the example file as F0 with the one
                                command changed.}
+    \revision{0.33}{2026-08-30}{JM. The command is named \cmd{FORⓉⓄⓅ}, STD\_SUP\_T STD\_SUP\_O STD\_SUP\_P, for the top of the loop where it makes its
+                               comparison. It carried a superscript 71B at 0.32, after the machine that placed the test there. Item numbers, op bytes and
+                               behaviour are unchanged; every identifier moved with the name, and no token changed length, so no column moved.
+                               \cmd{VALID} now passes it. Five places pair a FOR with its unchecked twin and all five knew ITM\_FORx and ITM\_FORYXx and not
+                               ITM\_FORTOPx: structClearMarks, so VALID never took the mark off; forClearChecked, so an edit left a stale pass; structMark\-
+                               NotChecked, so a faulty one was left reading as passed; structProgramHasUnnumbered, so the store and export guard did not see
+                               it; and manage.c, so one joining the program did not unpass the rest. Measured on t47 of 2026-08-30, keyed through the
+                               \menu{STRUCT} menu rather than loaded: VALID leaves FORTOP where plain FOR is left, an inserted FORTOP returns a passed FOR and
+                               NEXT to their unchecked forms, an unclosed one reports NEXT not found and stays unchecked, and a program whose only unchecked
+                               step is a FORTOP refuses to export. A .p47 cannot reach any of this: readp passes the structures as it loads, which is why
+                               every earlier test, all of them run from a file, saw none of it.}
+    \revision{0.34}{2026-08-31}{JM. FORTOP ends with its counter one step past the end value, which is the fourth and last of the ANSI BASIC counter
+                               values and the only one it did not already match. forStepAndTest takes a keepLastStep argument beside the direction bit
+                               and splits its single test in three: unusable covers an arithmetic error and a short integer that wrapped the word size,
+                               past adds the end comparison, and writeBack is not past, or past with the flag and a usable step. An unusable step is
+                               written back for neither form. fnNext takes the FOR\_TOP\_TESTED bit from the row, which until now was written and never
+                               used. Measured on t47 of 2026-08-31: 1 to 3 by 1 ends at 4, 1 to 5 by 2 at 7, 3 to 1 by $-1$ at 0, a start already past
+                               the end at the start value, and an exit from inside at the value in play. FOR and \cmd{FOR⧰} end at 3, 5, 1 and 5 as before.
+                               The mark was proved to reach every NEXT first, by a temporary counting probe: single, nested either way round, sequential
+                               with row reuse, re-entered by a GTO, and across a power cycle, where byte 8 of the saved row shows 2 against 0.}
 \end{revisions}

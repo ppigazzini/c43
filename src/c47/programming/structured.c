@@ -79,7 +79,7 @@ bool_t structStepIsJumpTarget(uint8_t *step) {
 // this and sees the structure, while the run and the file writer test for the marked form and refuse it. FORyx differs from FOR only in where its step comes from, and
 // once it is running it is a FOR, so every walk of a program treats the two alike and only the item table tells them apart.
 uint16_t structPlainOp(uint16_t op) {
-  if(op == ITM_FORx || op == ITM_FORYX || op == ITM_FORYXx || op == ITM_FOR71B || op == ITM_FOR71Bx) {
+  if(op == ITM_FORx || op == ITM_FORYX || op == ITM_FORYXx || op == ITM_FORTOP || op == ITM_FORTOPx) {
     return ITM_FOR;
   }
   if(op == ITM_NEXTx) {
@@ -168,7 +168,7 @@ void fnClearStructures(uint16_t unusedButMandatoryParameter) {
   structNotHere();
 }
 
-void fnFor71B(uint16_t regist) {
+void fnForTop(uint16_t regist) {
   structNotHere();
 }
 
@@ -701,11 +701,10 @@ static bool_t forStepWentBackwards(uint16_t sum, uint16_t counter, uint16_t step
 }
 
 // One step of the counter, and whether that step passed the end. The arithmetic runs in the stack the way an arithmetic store does, borrowing the same two saved
-// registers, so a NEXT costs what a STO+ costs and leaves X and Y as it found them. A descending row subtracts the increment where the others add it. The result is
-// written back only when the loop runs again: a step past the end is not taken and the counter keeps the value the last pass ran with.
-static bool_t forStepAndTest(uint16_t counter, uint16_t endReg, uint16_t stepReg, bool_t descends) {
+// registers, so a NEXT costs what a STO+ costs and leaves X and Y as it found them. A descending row subtracts the increment where the others add it.
+static bool_t forStepAndTest(uint16_t counter, uint16_t endReg, uint16_t stepReg, bool_t descends, bool_t keepLastStep) {
   snap_t snapX, snapY;
-  bool_t past;
+  bool_t past, unusable, writeBack;
 
   saveRegisterSnapshot(REGISTER_X, &snapX);
   saveRegisterSnapshot(REGISTER_Y, &snapY);
@@ -724,14 +723,18 @@ static bool_t forStepAndTest(uint16_t counter, uint16_t endReg, uint16_t stepReg
   if(lastErrorCode == ERROR_NONE && forValuesEqual(REGISTER_X, TEMP_REGISTER_1)) { // the counter has grown until the step rounds away, so the end is now
     displayCalcErrorMessage(ERROR_STEP_OF_ZERO, ERR_REGISTER_LINE, REGISTER_X);    // unreachable whatever the FOR was given
   }
-  past = (lastErrorCode != ERROR_NONE) || forStepWentBackwards(REGISTER_X, TEMP_REGISTER_1, stepReg, descends)
-      || forCounterPastEnd(REGISTER_X, endReg, stepReg, descends);
-  if(!past) {
+  unusable = (lastErrorCode != ERROR_NONE) || forStepWentBackwards(REGISTER_X, TEMP_REGISTER_1, stepReg, descends);
+  past = unusable || forCounterPastEnd(REGISTER_X, endReg, stepReg, descends);
+  // A bottom tested row keeps the value its last pass ran with. A top tested row keeps the step that failed instead, one past the end, because its comparison belongs
+  // at the FOR: that is the value the FOR would have refused, and it is what the BASICs leave behind. Writing a failed step looks wrong and is the point of the flag.
+  // An unusable step is never written either way: X then contains a wrapped or errored value the loop never produced, so the counter keeps what it had.
+  writeBack = !past || (keepLastStep && !unusable);
+  if(writeBack) {
     copySourceRegisterToDestRegister(REGISTER_X, TEMP_REGISTER_1);
   }
   restoreRegisterSnapshot(REGISTER_X, &snapX);
   restoreRegisterSnapshot(REGISTER_Y, &snapY);
-  if(!past) {
+  if(writeBack) {
     copySourceRegisterToDestRegister(TEMP_REGISTER_1, counter);
   }
   return past;
@@ -862,11 +865,11 @@ void fnForYx(uint16_t regist) {
   }
 }
 
-// FOR71B opens the same structure as FOR from the same three values, and the one difference is where the first comparison happens. FOR compares at its NEXT, so a body
-// always runs once. FOR71B compares the start against the end before any pass, which is where the HP-71B and ANSI BASIC put it, so a start already past the end runs no
+// FORTOP opens the same structure as FOR from the same three values, and the one difference is where the first comparison happens. FOR compares at its NEXT, so a body
+// always runs once. FORTOP compares the start against the end before any pass, which is where the HP-71B and ANSI BASIC put it, so a start already past the end runs no
 // pass at all and the run carries on below the NEXT. Every later pass is decided at the NEXT exactly as before, so the two forms differ in that first comparison and in
-// nothing else. The row is marked FOR_TOP_TESTED for the listing and for a restore; the arithmetic reads the mark nowhere, the comparison here having already happened.
-void fnFor71B(uint16_t regist) {
+// nothing else. The row is marked FOR_TOP_TESTED, which its NEXT uses to decide what the counter keeps on the way out: a top tested loop leaves it one step past the end.
+void fnForTop(uint16_t regist) {
   if(programRunStop != PGM_RUNNING) {
     return;
   }
@@ -938,7 +941,7 @@ void fnNext(uint16_t regist) {
     return;
   }
 
-  const bool_t past = forStepAndTest(regist, base, base + 1, (forLoopTable[row].stepDescends & FOR_STEP_DESCENDS) != 0);
+  const bool_t past = forStepAndTest(regist, base, base + 1, (forLoopTable[row].stepDescends & FOR_STEP_DESCENDS) != 0, (forLoopTable[row].stepDescends & FOR_TOP_TESTED) != 0);
 
   if(lastErrorCode != ERROR_NONE) {
     return;
@@ -1012,8 +1015,8 @@ uint16_t structNotCheckedOp(uint16_t op) {
   if(op == ITM_FORYX) {
     return ITM_FORYXx;
   }
-  if(op == ITM_FOR71B) {
-    return ITM_FOR71Bx;
+  if(op == ITM_FORTOP) {
+    return ITM_FORTOPx;
   }
   if(op == ITM_NEXT) {
     return ITM_NEXTx;
@@ -1031,6 +1034,9 @@ static void structMarkNotChecked(uint8_t *step) {
   }
   else if(op == ITM_FORYX) {
     *(step + 1) = ITM_FORYXx & 0xff;
+  }
+  else if(op == ITM_FORTOP) {
+    *(step + 1) = ITM_FORTOPx & 0xff;
   }
   else if(op == ITM_NEXT) {
     *(step + 1) = ITM_NEXTx & 0xff;
@@ -1059,6 +1065,7 @@ static void forRewriteMarks(uint16_t fromFor, uint16_t toFor, uint16_t fromNext,
 static void structClearMarks(void) {
   forRewriteMarks(ITM_FORx, ITM_FOR, ITM_NEXTx, ITM_NEXT);
   forRewriteMarks(ITM_FORYXx, ITM_FORYX, ITM_NEXTx, ITM_NEXT); // the second walk finds only the FORyx steps, the NEXT of the first walk being plain already
+  forRewriteMarks(ITM_FORTOPx, ITM_FORTOP, ITM_NEXTx, ITM_NEXT); // and the third only the FORTOP steps, for the same reason
 }
 
 // Forget that VALID has checked the FOR structures of the open program: every FOR and NEXT goes back to the not checked form. An edit that adds or removes a FOR or a
@@ -1066,6 +1073,7 @@ static void structClearMarks(void) {
 void forClearChecked(void) {
   forRewriteMarks(ITM_FOR, ITM_FORx, ITM_NEXT, ITM_NEXTx);
   forRewriteMarks(ITM_FORYX, ITM_FORYXx, ITM_NEXT, ITM_NEXTx); // the second walk finds only the FORyx steps, the NEXT of the first walk being marked already
+  forRewriteMarks(ITM_FORTOP, ITM_FORTOPx, ITM_NEXT, ITM_NEXTx); // and the third only the FORTOP steps, for the same reason
 }
 
 // True when a structure step of the selected program carries no valid partner number, or is a FOR or a NEXT that VALID has not passed. Such a program can be neither
@@ -1078,7 +1086,7 @@ bool_t structProgramHasUnnumbered(void) {
 
     const uint16_t op = structOpOfStep(step);
 
-    if(op == ITM_FORx || op == ITM_NEXTx || op == ITM_FORYXx) { // VALID has not passed this structure, so the program can be neither stored nor run
+    if(op == ITM_FORx || op == ITM_NEXTx || op == ITM_FORYXx || op == ITM_FORTOPx) { // VALID has not passed this structure, so the program can be neither stored nor run
       return true;
     }
     if(structOpHasNumber(op) && nextStep != NULL && nextStep - step >= 3 && !structNumberIsValid(*(step + 2))) {

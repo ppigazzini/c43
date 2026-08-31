@@ -31,30 +31,6 @@
   rounded corners=1pt, fill=lcdbg, inner xsep=6pt, inner ysep=3pt,
   font=\calcface\small] (n) {\strut #1};}}
 
-% This note has been through thirty-one revisions, so its history is longer than a page. c47appnote sets the block in a tabular, which cannot break, and the
-% entries past the first page are dropped from the PDF with no error and no warning. A longtable breaks and repeats the head. Local to this note: a history
-% that fits a page needs none of this, and the shared design language is right to keep the simpler form.
-\usepackage{longtable}
-\newlength{\revwidth}
-\setlength{\revwidth}{87pt}% the Rev and Date columns plus the two column gaps, measured
-\renewenvironment{revisions}{%
-  \par\medskip\needspace{4\baselineskip}%
-  \small
-  \begin{longtable}{@{}l l >{\raggedright\arraybackslash}p{\dimexpr\textwidth-\revwidth\relax}@{}}
-  \caption{The revision history of this note.}\label{tab:revisions} \\
-  \toprule
-  \hd{Rev} & \hd{Date} & \hd{Description} \\
-  \midrule
-  \endfirsthead
-  \toprule
-  \hd{Rev} & \hd{Date} & \hd{Description} \\
-  \midrule
-  \endhead
-  \bottomrule
-  \endlastfoot
-}{%
-  \end{longtable}\par\medskip}
-
 \notenumber{0007}
 \noteshorttitle{STRUCT programming}
 \notedate{2026-08-19}
@@ -144,8 +120,15 @@
     \revision{0.31}{2026-08-30}{The set is fourteen commands, \cmd{AVALID} and \cmd{CLSTRUC} counted with the twelve, eleven of them
                                program steps. Corrections: a \cmd{LocR} below a \cmd{FOR} gives \screen{Structure invalid}, a bare lettered
                                register counts, and the \menu{STRUCT} table gains its g row.}
-    \revision{0.32}{2026-08-30}{\cmd{FORⅧⅡⒷ} joins the set, a fifteenth command and a twelfth program step. It compares before the
-                               first iteration, so a start past the end runs none. Section \ref{for71b}.}
+    \revision{0.32}{2026-08-30}{\cmd{FORⓉⓄⓅ} joins the set, a fifteenth command and a twelfth program step. It compares before the
+                               first iteration, so a start past the end runs none. Section \ref{fortop}.}
+    \revision{0.33}{2026-08-30}{The command is named \cmd{FORⓉⓄⓅ}, for the top of the loop where it makes its comparison. It carried
+                               a superscript 71B at 0.32, after the machine that placed the test there. \cmd{VALID} now passes it: five
+                               places that pair a \cmd{FOR} with its unchecked form knew the other two and not this one, so the step
+                               stayed unchecked for ever and the program could be neither stored nor run.}
+    \revision{0.34}{2026-08-31}{\cmd{FORⓉⓄⓅ} ends with its counter one step past the end value, matching ANSI BASIC on all four counter values: the
+                               refusal at the start, the counter after that refusal, the counter at an exit from inside, and the counter after a
+                               structure that ran to its end. \cmd{FOR} and \cmd{FOR⧰} are unchanged.}
 \end{revisions}
 
 % ===================================================================================================
@@ -164,7 +147,7 @@
         \midrule
         \cmd{FOR}      & a counter & opens a counted structure, Section \ref{counters} \\
         \cmd{FOR⧰}    & a counter & the same, from a start and an end, working out its own step \\
-        \cmd{FORⅧⅡⒷ}  & a counter & the same three values, compared first, Section \ref{for71b} \\
+        \cmd{FORⓉⓄⓅ}  & a counter & the same three values, compared first, Section \ref{fortop} \\
         \cmd{NEXT}     & a counter & steps the counter and repeats; closes any of the three \\
         \midrule
         \cmd{REPEAT}   & 1 to 255 & marks the top of the structure; the body follows it \\
@@ -331,7 +314,7 @@
     \noindent\rule{\linewidth}{0.4pt}
     \begin{itemize}
         \item Every item in this list is valid for \cmd{FOR⧰} except the last three points, which are \cmd{FOR⧰} only.
-        \item A \cmd{FOR} always runs its body at least once. \cmd{FORⅧⅡⒷ} is the one exception, and Section \ref{for71b} gives it.
+        \item A \cmd{FOR} always runs its body at least once. \cmd{FORⓉⓄⓅ} is the one exception, and Section \ref{fortop} gives it.
         \item The comparison is at the \cmd{NEXT}, and it is made on the value the \cmd{NEXT} calculates, that is the counter plus the step. Past
               the end value, \cmd{NEXT} exits and does not update the counter.
         \item A \cmd{FOR} whose start value is already past the end runs the body once.
@@ -401,10 +384,15 @@
     after the \cmd{FOR}. A negative step counts down. The comparison is at the \cmd{NEXT}, so the body always runs at least once, until exit at the
     \cmd{NEXT}.
 
-    \emph{The counter keeps its last value} means the value the last iteration ran with, and not that value plus one more step. \cmd{NEXT} works out the
-    next value, compares it, and writes it to the counter only when the body is to run again. The addition that would go past the end is therefore never
-    kept. \cmd{DISPL} in Section \ref{for} ends with the counter at 15 and not at 20, \cmd{FRC3} at $0.9$ and not at $1.2$, and \cmd{F0}, with a start
-    already past its end, at the start value 5.
+    \emph{The counter keeps its last value} applies to \cmd{FOR} and \cmd{FOR⧰}, and means the value the last iteration ran with, not that value plus one
+    more step. \cmd{NEXT} works out the next value, compares it, and writes it to the counter only when the body is to run again. The addition that would
+    go past the end is therefore never kept. \cmd{DISPL} in Section \ref{for} ends with the counter at 15 and not at 20, \cmd{FRC3} at $0.9$ and not at
+    $1.2$, and \cmd{F0}, with a start already past its end, at the start value 5.
+
+    \cmd{FORⓉⓄⓅ} is the exception and keeps the addition that ended it, one step past the end, which is where ANSI BASIC and the HP-71B leave theirs. The
+    write is refused only where there is no value worth keeping: an arithmetic error, and a short integer whose step wrapped the word size. Measured, 1 to
+    3 by 1 ends at 4, 1 to 5 by 2 at 7, and 3 to 1 by $-1$ at 0. \cmd{FTOP}, whose start is already past its end, runs no body and ends at the start value
+    5, since no \cmd{NEXT} runs.
 
     The control values, that is the end value and the step, are placed with the structure in two local registers to its own level, directly above any
     the routine declared. The \cmd{LocR} request must not allow for them, the allocation is automatic. Each nested \cmd{FOR} adds two more, and each
@@ -452,10 +440,10 @@
     gives the counter back unchanged, and no number of iterations would ever reach the end. The calculator adds the step to the start when the \cmd{FOR}
     opens, finds the sum equal to the start, and stops with \screen{Step of zero}. The same happens later where a counter grows into that range.
 
-    \subsection{\cmd{FORⅧⅡⒷ}, the count that compares first}
-    \label{for71b}
+    \subsection{\cmd{FORⓉⓄⓅ}, the count that compares first}
+    \label{fortop}
 
-    \cmd{FORⅧⅡⒷ} opens the same structure as \cmd{FOR} from the same three values, and it compares the start against the end before the body is
+    \cmd{FORⓉⓄⓅ} opens the same structure as \cmd{FOR} from the same three values, and it compares the start against the end before the body is
     entered. A start already past the end runs no body at all and the program continues at the step below the \cmd{NEXT}. The HP-71B and the BASICs
     written to the ANSI standard compare there, and the name is that.
 
@@ -468,10 +456,10 @@
         \item \cmd{NEXT} closes it and is written no differently.
     \end{itemize}
 
-    \cmd{F71} of the example file is \cmd{F0} with the one command changed, so the pair states the difference and nothing else. Both start at 5 with an
+    \cmd{FTOP} of the example file is \cmd{F0} with the one command changed, so the pair states the difference and nothing else. Both start at 5 with an
     end of 1 and a step of 1.
 
-    \prog{LBL 'F71'\\CL𝑥 STO 01\\5 1 1\\\textbf{FORⅧⅡⒷ} 02\\\ \ 99 STO 01\\\textbf{NEXT} 02\\RTN}
+    \prog{LBL 'FTOP'\\CL𝑥 STO 01\\5 1 1\\\textbf{FORⓉⓄⓅ} 02\\\ \ 99 STO 01\\\textbf{NEXT} 02\\RTN}
 
     Register 01 contains 0 and register 02 contains 5. \cmd{F0}, which is \cmd{FOR}, leaves register 01 at 99 and register 02 at 5.
 
@@ -479,7 +467,7 @@
 \section{The Counter Forms}
 \label{counters}
 
-    \cmd{FOR}, \cmd{FOR⧰}, \cmd{FORⅧⅡⒷ} and \cmd{NEXT} address the counter the same way \cmd{STO} addresses a target:
+    \cmd{FOR}, \cmd{FOR⧰}, \cmd{FORⓉⓄⓅ} and \cmd{NEXT} address the counter the same way \cmd{STO} addresses a target:
 
     \begin{ntable}{@{}l l >{\raggedright\arraybackslash}p{0.44\textwidth}@{}}{The counter operand forms.}{tab:counters}
         \hd{Written} & \hd{Counter} & \hd{Notes} \\ \midrule
@@ -946,7 +934,7 @@
 \label{menus}
 
     The \menu{STRUCT} menu gives the whole set, a structure at a time. The first row, unshifted, is \cmd{IF} \cmd{ELSE}
-    \cmd{ENDIF} \cmd{DO} \cmd{WHILE} \cmd{ENDDO}. The second row, f shifted, is \cmd{FOR} \cmd{FOR⧰} \cmd{FORⅧⅡⒷ} \cmd{NEXT}, then \cmd{REPEAT} and
+    \cmd{ENDIF} \cmd{DO} \cmd{WHILE} \cmd{ENDDO}. The second row, f shifted, is \cmd{FOR} \cmd{FOR⧰} \cmd{FORⓉⓄⓅ} \cmd{NEXT}, then \cmd{REPEAT} and
     \cmd{UNTIL}. The third row, g shifted, is \cmd{CLSTRUC}, the \menu{LOOP} and \menu{TEST} menus, a blank key, then \cmd{AVALID} and
     \cmd{VALID}. The menu is reached from \menu{P.FN}
     and \menu{P.FN3}, and every command is in the catalogue as well. \cmd{VALID} edits the program, so it is not programmable.
@@ -954,7 +942,7 @@
     \begin{ntable}{@{}l l l l l l l@{}}{The \menu{STRUCT} menu, three rows of six.}{tab:menu}
         \hd{Row} & \hd{1} & \hd{2} & \hd{3} & \hd{4} & \hd{5} & \hd{6} \\ \midrule
         unshifted & \cmd{IF}  & \cmd{ELSE}   & \cmd{ENDIF} & \cmd{DO} & \cmd{WHILE} & \cmd{ENDDO} \\
-        f shifted & \cmd{FOR} & \cmd{FOR⧰}  & \cmd{FORⅧⅡⒷ} & \cmd{NEXT} & \cmd{REPEAT} & \cmd{UNTIL} \\
+        f shifted & \cmd{FOR} & \cmd{FOR⧰}  & \cmd{FORⓉⓄⓅ} & \cmd{NEXT} & \cmd{REPEAT} & \cmd{UNTIL} \\
         g shifted & \cmd{CLSTRUC} & \menu{LOOP} & \menu{TEST} &      & \cmd{AVALID} & \cmd{VALID} \\
     \end{ntable}
 

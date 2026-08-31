@@ -31,7 +31,7 @@ LBL ‘ALLPGM’
   XEQ ‘REV’
   XEQ ‘RVFR’
   XEQ ‘F0’
-  XEQ ‘F71’
+  XEQ ‘FTOP’
   XEQ ‘TBL’
   XEQ ‘CLEAR’
   XEQ ‘MAXR’
@@ -475,15 +475,15 @@ LBL ‘ALLPGM’
     NEXT R02
     RTN
 
-  @ The same three values counted by FOR71B, which compares before the first pass.
-  LBL ‘F71’
-    # Start past the end, and FOR71B compares first, so no pass runs and R01 keeps its 0.
+  @ The same three values counted by FORTOP, which compares before the first pass.
+  LBL ‘FTOP’
+    # Start past the end, and FORTOP compares first, so no pass runs and R01 keeps its 0.
     CL𝑥
     STO R01
     5
     1
     1
-    FOR⁷¹ᴮ R02
+    FORᵀᴼᴾ R02
     99
     STO R01
     NEXT R02

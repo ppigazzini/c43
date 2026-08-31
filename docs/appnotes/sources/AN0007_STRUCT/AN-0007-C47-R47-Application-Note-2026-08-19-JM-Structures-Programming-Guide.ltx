@@ -88,8 +88,12 @@
                                types are tabled. \cmd{CLSTRUC} added, on the \menu{STRUCT} and \menu{CLR} g rows.}
     \revision{0.31}{2026-08-30}{Correction: \cmd{FOR⧰} steps by 1 and subtracts it to count down, where the text gave 1 or $-1$.
                                \screen{NEXT not found} added to the messages.}
-    \revision{0.32}{2026-08-30}{\cmd{FORⅧⅡⒷ} joins the set, third on the \menu{STRUCT} f row. It compares before the first iteration,
+    \revision{0.32}{2026-08-30}{\cmd{FORⓉⓄⓅ} joins the set, third on the \menu{STRUCT} f row. It compares before the first iteration,
                                so a start past the end runs none.}
+    \revision{0.33}{2026-08-30}{The command is named \cmd{FORⓉⓄⓅ}, for the top of the loop where it makes its comparison. It carried
+                               a superscript 71B at 0.32, after the machine that placed the test there.}
+    \revision{0.34}{2026-08-31}{\cmd{FORⓉⓄⓅ} ends with its counter one step past the end value, where \cmd{FOR} and \cmd{FOR⧰} end with the value the
+                               last iteration ran with.}
 \end{revisions}
 
 \vspace{2em}
@@ -139,7 +143,7 @@
         \midrule
         \cmd{FOR}     & counts, given a start, an end and a step \\
         \cmd{FOR⧰}   & counts, given a start and an end, stepping by 1 \\
-        \cmd{FORⅧⅡⒷ}  & counts as \cmd{FOR}, comparing before the first iteration \\
+        \cmd{FORⓉⓄⓅ}  & counts as \cmd{FOR}, comparing before the first iteration \\
         \cmd{NEXT}    & steps the counter and repeats \\
         \cmd{REPEAT}  & marks the top; continues to execute the body \\
         \cmd{UNTIL}   & if true ends, if false repeats the body \\
@@ -253,7 +257,7 @@
     start, neither of them is the right tool and Section \ref{forloop} has it.
 
 % ===================================================================================================
-\section{Counting: FOR, \textbf{\cmd{FOR⧰}}, \textbf{\cmd{FORⅧⅡⒷ}}, NEXT}
+\section{Counting: FOR, \textbf{\cmd{FOR⧰}}, \textbf{\cmd{FORⓉⓄⓅ}}, NEXT}
 \label{forloop}
 
     Use a "FOR" structure when you know how many iterations you want. You tell it where to start, where to end and the step size, and it counts
@@ -310,32 +314,35 @@
     \cmd{FOR} and \cmd{FOR⧰} make the comparison at the end of the structure, at the \cmd{NEXT} and not at the \cmd{FOR}, in the same way the
     HP-28/48 (RPL) and Microsoft BASIC did it. The body always runs at least once, even when the start value is already past the end value.
 
-    \cmd{FORⅧⅡⒷ} however makes the comparison at the start, at the \cmd{FORⅧⅡⒷ}, in the same way Pascal, C, ANSI BASIC and the HP-71B did.
+    \cmd{FORⓉⓄⓅ} however makes the comparison at the start, at the \cmd{FORⓉⓄⓅ}, in the same way Pascal, C, ANSI BASIC and the HP-71B did.
 
     \prog{LBL 'F0'\\CL𝑥 STO 01\\5 1 1\\\textbf{FOR} 02\\\ \ 99 STO 01\\\textbf{NEXT} 02\\RTN}
 
     Register 01 contains 99, so the body ran once, and register 02 keeps the start value 5.
 
-    \subsection{A FOR/NEXT loop that may not run: \cmd{FORⅧⅡⒷ}}
+    \subsection{A FOR/NEXT loop that may not run: \cmd{FORⓉⓄⓅ}}
 
-    \cmd{FORⅧⅡⒷ} counts as \cmd{FOR} does but compares at a different point in the loop. It is set up with the same inputs as \cmd{FOR} in the
-    three stack registers, but compares the start against the end before the body loop is entered. A start already exceeding the end value runs does not run at all and
-    the program continues at the step after the \cmd{NEXT}. Every later comparison is at the \cmd{NEXT}, exactly as in \cmd{FOR}, so the two differ in the
-    first comparison and in nothing else.
+    \cmd{FORⓉⓄⓅ} counts as \cmd{FOR} does but compares at the top of the structure. \cmd{FORⓉⓄⓅ} is set up with the same inputs as \cmd{FOR} in the
+    three stack registers, and initially compares the start against the end and a start already exceeding the end value runs no body at all,
+    and the program continues at the step after the \cmd{NEXT}. Every later comparison is at the \cmd{NEXT}, exactly as in \cmd{FOR}, so the two differ in
+    the first comparison and in what the counter ends at.
 
     Use it where the count could legitimately require no iteration, such as a block of registers with nothing in it yet, or a table with no rows.
     Written with \cmd{FOR} instead, a program would need an \cmd{IF} and a \cmd{GTO} around the whole structure to skip it.
 
-    \cmd{F71} is \cmd{F0} with the one command, the \cmd{FOR}, changed.
+    \cmd{FTOP} is \cmd{F0} with the one command, the \cmd{FOR}, changed.
 
-    \prog{LBL 'F71'\\CL𝑥 STO 01\\5 1 1\\\textbf{FOR⁷¹ᴮ} 02\\\ \ 99 STO 01\\\textbf{NEXT} 02\\RTN}
+    \prog{LBL 'FTOP'\\CL𝑥 STO 01\\5 1 1\\\textbf{FORᵀᴼᴾ} 02\\\ \ 99 STO 01\\\textbf{NEXT} 02\\RTN}
 
     Register 01 contains 0, so the body did not run, and register 02 keeps the start value 5.
 
     \subsection{Counter finish}
 
-    The counter keeps the value at the end of the last iteration. \cmd{NEXT} works out the next value, compares it with the end, and updates the
-    counter only if the body is to run again. So \cmd{DISPL} in Section \ref{forloop} ends with its counter at 15 and not at 20.
+    \cmd{FOR} and \cmd{FOR⧰} keep the value the last iteration ran with. \cmd{NEXT} works out the next value, compares it with the end, and updates
+    the counter only if the body is to run again. So \cmd{DISPL} in Section \ref{forloop} ends with its counter at 15 and not at 20.
+
+    \cmd{FORⓉⓄⓅ} keeps the value that ended it, one step past the end, which is also where ANSI BASIC leaves theirs. From 1 to 3 by 1 it ends
+    at 4. A \cmd{FORⓉⓄⓅ} that does not run the body ends with the counter at the start value, as \cmd{FTOP} above ends at 5.
 
     \subsection{Sampling a range}
 
@@ -430,7 +437,7 @@
     \begin{itemize}
         \item The program's opening \cmd{LBL} and its \cmd{END} are at the left margin. Every other step is two spaces in, later labels among them.
         \item An opening command takes the indent of the step above it, and the steps down to its closing command are two spaces further in. The
-              opening commands are \cmd{IF}, \cmd{DO}, \cmd{REPEAT}, \cmd{FOR}, \cmd{FOR⧰} and \cmd{FORⅧⅡⒷ}; the closing commands are \cmd{ENDIF}, \cmd{ENDDO},
+              opening commands are \cmd{IF}, \cmd{DO}, \cmd{REPEAT}, \cmd{FOR}, \cmd{FOR⧰} and \cmd{FORⓉⓄⓅ}; the closing commands are \cmd{ENDIF}, \cmd{ENDDO},
               \cmd{UNTIL} and \cmd{NEXT}.
         \item \cmd{ELSE} and \cmd{WHILE} return to the previous indent.
     \end{itemize}

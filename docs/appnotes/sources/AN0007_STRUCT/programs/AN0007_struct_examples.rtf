@@ -1,7 +1,7 @@
 {\rtf1\ansi\ansicpg1252\deff0\nouicompat{\fonttbl{\f0\fnil\fcharset0 C47__StandardFont;}}{\pard\sl240\slmult1\f0\fs24\lang9\f0\loch
 C47 Program file export: Export format version 3, C47 program version 1.
  \par
-0000: { Prgm #2/2: 4621 bytes / 590 steps } \par
+0000: { Prgm #2/2: 4623 bytes / 590 steps } \par
 \par
 0001:  LBL \u8216?ALLPGM\u8217?\par
 0002:    REM \u8216?Runs every example below, in order\u8217?\par
@@ -36,7 +36,7 @@ C47 Program file export: Export format version 3, C47 program version 1.
 0031:    XEQ \u8216?REV\u8217?\par
 0032:    XEQ \u8216?RVFR\u8217?\par
 0033:    XEQ \u8216?F0\u8217?\par
-0034:    XEQ \u8216?F71\u8217?\par
+0034:    XEQ \u8216?FTOP\u8217?\par
 0035:    XEQ \u8216?TBL\u8217?\par
 0036:    XEQ \u8216?CLEAR\u8217?\par
 0037:    XEQ \u8216?MAXR\u8217?\par
@@ -448,14 +448,14 @@ C47 Program file export: Export format version 3, C47 program version 1.
 0422:    NEXT 02\par
 0423:    RTN\par
 \par
-0424:    LBL \u8216?F71\u8217?\par
-0425:    REM \u8216?Start past the end, and FOR71B compares first, so no pass runs and R01 keeps its 0.\u8217?\par
+0424:    LBL \u8216?FTOP\u8217?\par
+0425:    REM \u8216?Start past the end, and FORTOP compares first, so no pass runs and R01 keeps its 0.\u8217?\par
 0426:    CLX\par
 0427:    STO 01\par
 0428:    5\par
 0429:    1\par
 0430:    1\par
-0431:    FOR\super 7\nosupersub \super 1\nosupersub \super B\nosupersub  02\par
+0431:    FOR\super T\nosupersub \super O\nosupersub \super P\nosupersub  02\par
 0432:      99\par
 0433:      STO 01\par
 0434:    NEXT 02\par
