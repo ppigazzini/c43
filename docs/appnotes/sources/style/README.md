@@ -120,6 +120,18 @@ Run that three times, then copy the PDF to `docs/appnotes/` under the published 
 `items.c` item 97, and each spelling is correct in its own macro. Undo runs the other way: the catalog names
 it `UNDO`, item 1723, and `⎌` is its soft-key label, which is `\cmdmenu`.
 
+# c47keys.sty
+
+The **spelling** of a key legend, written once. It defines the 25 legends that need a glyph from
+`C47__StandardFont.ttf`, one `\kl…` macro each, named after what the key does rather than after the glyph it
+is drawn with. `c47appnote.sty` requires it, and both keyboard maps name their legends instead of spelling
+them.
+
+Every definition gives the codepoint and the `fonts.h` macro the glyph comes from, so a spelling can be
+checked against the firmware without leaving the repository. A legend that is plain ASCII is not defined
+here, and is typed into the map directly. The owner's manual can load the file the same way it loads
+`c47names.sty`.
+
 # c47names.sty
 
 The **naming** vocabulary: the macros that say what a piece of text *is*, as opposed to how it looks.
