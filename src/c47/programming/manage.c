@@ -1478,6 +1478,13 @@ void insertStepInProgram(const int16_t newFunc) {
   uint32_t opBytes = (func >= 128) ? 2 : 1;
 
   if(func == ITM_END) {
+    #if defined(OPTION_STRUCTURED_PGM)
+      // The split leaves the steps above the END behind, out of the editor's reach and out of AVALID's on the way out. AVALID checks them here instead, and holds the
+      // END back on a fault, as it holds the editor on one.
+      if(getSystemFlag(FLAG_AUTOVALID) && !structEndSplitsWell()) {
+        return;
+      }
+    #endif // OPTION_STRUCTURED_PGM
     firstDisplayedLocalStepNumber = 0;
   }
 

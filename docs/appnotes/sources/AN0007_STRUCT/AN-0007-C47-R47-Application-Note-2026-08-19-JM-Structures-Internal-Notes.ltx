@@ -140,8 +140,8 @@
 
     Every \cmd{NEXT} takes the end value and the step from those registers afresh, with no copy kept anywhere
     else. That is why a body writing them changes the FOR structure from that \cmd{NEXT} onwards: 2 stored into the end
-    value of a FOR structure written 1 to 5 by 1 ends it after two iterations, and 3 stored into the step of one written 1 to
-    6 by 1 makes it count 1, then 4, then stop.
+    value of a FOR structure written 1 to 5 step 1 ends it after two iterations, and 3 stored into the step of one written 1 to
+    6 step 1 makes it count 1, then 4, then stop.
 
     The 99 local registers of a subroutine level are shared by the routine and every FOR structure in it. Eighteen FOR structures
     is thirty-six registers, so the eighteen is reached first at every level and the 99 binds only where the
@@ -224,8 +224,13 @@
 
     \textbf{What the mark decides.} \lit{fnNext} takes it as its \lit{keepLastStep} argument, beside the direction bit, and \lit{forStepAndTest} uses it
     to choose what the counter ends at. A bottom tested row is given the addition only when the body is to run again. A top tested row is given it on the
-    last step as well, so the counter ends one step past the end value. Neither is given a step that could not be taken: an arithmetic error and a short
-    integer that wrapped the word size both leave the counter as it was, there being no value worth keeping.
+    last step as well, so the counter ends one step past the end value. Neither is given a step that could not be taken: an arithmetic error, a short integer
+    that wrapped the word size, and a step out of range under a cleared \cmd{SPCRES} all leave the counter as it was, there being no value worth keeping.
+
+    That last one is not free. The counter step runs the addition table directly and cannot call \lit{adjustResult}, which drops the stack and undoes the
+    whole step where this one borrows \reg{X} and \reg{Y} and puts them back. The refusal \lit{adjustResult} makes is therefore made here instead, in
+    \lit{forRefuseInfinite}, in the shape the \screen{Step of zero} test beside it already uses. Without it the addition table returned Infinity and the
+    top tested write-back stored it in the user's counter, on a calculator told to refuse exactly that. Found by round 10 auditor B.
 
     That packing cost one measurement to find. \lit{fnNext} tested the whole byte for the descending direction, so the new bit made every \cmd{NEXT}
     subtract: a count of 1 to 5 ran one iteration instead of five, with no message. Three sites now test the bit.
@@ -234,8 +239,8 @@
         \hd{Start, end, step} & \hd{Command} & \hd{Iterations} & \hd{Counter after} \\ \midrule
         5, 1, 1   & \cmd{FOR}      & 1 & 5 \\
         5, 1, 1   & \cmd{FORⓉⓄⓅ} & 0 & 5 \\
-        1, 5, 1   & \cmd{FORⓉⓄⓅ} & 5 & 5 \\
-        5, 1, $-1$ & \cmd{FORⓉⓄⓅ} & 5 & 1 \\
+        1, 5, 1   & \cmd{FORⓉⓄⓅ} & 5 & 6 \\
+        5, 1, $-1$ & \cmd{FORⓉⓄⓅ} & 5 & 0 \\
     \end{ntable}
 
     The first two rows are \cmd{F0} and \cmd{FTOP} of the example file, which differ in that one command and nothing else.
@@ -430,9 +435,40 @@
         running the program   & resumes            & \screen{Structure not numbered (do VALID)} \\
     \end{ntable}
 
+    \textbf{Keyed inside the editor.} \lit{items.c} sets \lit{doNotAddStep} on \cmd{CLSTRUC} beside \cmd{VALID} and
+    \cmd{AVALID}, so the press reaches \lit{fnClearStructures} instead of \lit{addStepInProgram}, and no step joins the
+    program. The four effects are the ones above: measured on the same halted structure, \cmd{LocR\#} reads 6 before and 0
+    after by either route, the program is 66 bytes and 11 steps before and after, and the listing opens at step 0000 both
+    ways. \lit{goToPgmStep} sets the step, and \lit{pemCursorIsZerothStep} is set beside it, which is what the editor draws
+    step 0000 from; without it the cursor stayed on 0001 when the press came from inside. Leaving the editor calls
+    \lit{fnValid}, which numbers the program again, so the cleared numbers survive the exit only where \cmd{AVALID} is
+    clear. Measured: with it clear the next run reports \screen{Structure not numbered (do VALID)}.
+
     The five is the callee's three from its own \cmd{LocR} and the FOR structure's two. \lit{structClearProgramNumbers}
     and \lit{forClearChecked} scan from \lit{beginOfCurrentProgram} to \lit{endOfCurrentProgram}, so only the open
     program's numbers go to 0. A calling program keeps its own numbers, and its listing stays at the call step.
+
+% ===================================================================================================
+\section{The END that splits a program}
+\label{endsplit}
+
+    The editor works on one program, and \cmd{AVALID} checks that one as the editor closes. A keyed \cmd{END} is the only
+    way to leave a program behind without the editor leaving: it splits the open program at the cursor and the editor
+    follows the lower half. \cmd{GTO} does not do it. In \lit{CM\_PEM} \lit{fnGoto} takes its \lit{else} branch and
+    inserts a \cmd{GTO} step, measured: \cmd{GTO} \lit{'AAA'} keyed from another program's listing entered the listing as
+    a step and the editor stayed where it was. Scrolling does not do it either.
+
+    So the check goes at the split. \lit{structWalkProgram} takes a \lit{stopAt} and stops there instead of at the
+    \cmd{END}, and \lit{structEndSplitsWell} calls it with \lit{currentStep}, which is where the new \cmd{END} goes.
+    \lit{insertStepInProgram} refuses \cmd{ITM\_END} when that walk faults and \cmd{AVALID} is on.
+
+    Measured on a program of \cmd{LBL} \lit{'AAA'}, \cmd{x<? 0.}, \cmd{IF}, \cmd{1}, \cmd{STO 01}, \cmd{ENDIF},
+    \cmd{RTN}. Before the change, an \cmd{END} keyed on the \cmd{1} made four programs of three: the upper half kept
+    \cmd{IF₁} with no closing command, the lower half \cmd{ENDIF₁} with no opening command, both still numbered. The exit check caught the
+    lower half only, and the upper half ran without a word, \cmd{XEQ} \lit{'AAA'} on a positive X leaving R01 at 0. After
+    the change the same keys leave the program at 23 bytes and 8 steps, report \screen{Structure invalid} and put the
+    cursor on the \cmd{IF}. An \cmd{END} keyed on the \cmd{LBL}, where nothing is open, still splits; with \cmd{AVALID}
+    clear so does the one on the \cmd{1}.
 
 % ===================================================================================================
 \section{A counter in a stack register}

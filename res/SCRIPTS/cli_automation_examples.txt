@@ -18,10 +18,6 @@ keyboard types, such as Weibl⒫ or ∜Ȳ. That is the reason the list exists.
 A name carrying a bracket or a quote is not a fallback case either. It is missing from --dslcommands because either one breaks Jim parsing, so it is never registered
 as a bare command, and xeq and catfn still reach it by its catalog name. Braces protect it:  xeq {f'} vv  and  xeq {f"} vv  differentiate against the variable vv.
 
-WARNING: no item whose name is written >NNNN< is free to use. Those are legacy entries, kept only so an old program still decodes. They are in no catalogue and in no
---dslcommands list, and only an item number reaches one. Running one quietly does nothing: item 1475 (>f'(x)<) leaves X as it was and says nothing at all. If a number
-is all you have, check items.c before using it.
-
 CAUTION, calculator state: the sim starts from backup.cfg (t47) or backupR47.cfg (R47-based t47) in the working folder.
 DSP, HIDE, grouping and profile change how numbers render in stack, menus and graph text, so bmp comparisons hold only against the same setup.
 --reset = factory defaults, cfg not loaded: produce reference bmps from a --reset run and they reproduce on any machine.
@@ -265,6 +261,19 @@ Menu names menu cannot reach, and names needing braces:
   A DYNAMIC menu has no name to find. P.FN is built at the moment it is shown and carries -MNU_DYNAMIC in the menu table, so  menu {P.FN}  answers
   'P.FN' not found however it is spelled, and the same holds for any other menu built that way. Reach those with keys: they are where the calculator
   already is, or a softkey away from it. P.FN is the base menu of the program editor, so entering PEM opens it with no menu command at all.
+
+The program editor from the keyboard, and reading where the cursor ended up:
+  PRGM is the f shift on R/S, so PEM is entered with  press @f; press "@k 35".  The cursor moves on "@k 17" and "@k 22", and the editor's own bottom row is
+  LBL GTO XEQ RTN END P.FN1, so F5 keys an END. Nothing in the DSL reports which program the editor is in. Write the state and read it back instead: off writes
+  backup.cfg in the folder the sim was started from, and currentProgramNumber, currentLocalStepNumber and numberOfPrograms are plain lines in it. Copy t47 into a
+  scratch folder and run it there, or the run overwrites the backup.cfg you already have.
+    ./t47 --reset --exec 'readp av.p47; gto AAA; press @f; press "@k 35"; press "@k 22"; off'
+    grep -E '^(currentProgramNumber|currentLocalStepNumber|numberOfPrograms):' backup.cfg
+  Two facts a test of the editor depends on, both measured 2026-08-31. readp ADDS a program rather than replacing one, so a fresh sim that loads one program contains two
+  and the editor opens in the loaded one. GTO inside PEM does not move: GTO, then the PROG softkey, then the label softkey, entered a GTO 'AAA' step into the listing
+  and left the cursor where it was. Reach another program with  gto  before entering PEM, never from inside it.
+  An END keyed in PEM splits the open program at the cursor, and with AVALID set an END between an opening command and its closing command is refused with
+  Structure invalid and nothing inserted. Assert on the program size, which the editor prints on its step 0000 line, and capture it.
 
 Power cycle (backup.cfg; savest above is a SAVE file, no calcMode in it):
   ./c47 --reset --exec '<setup>; off'   (off: writes backup.cfg, exits)

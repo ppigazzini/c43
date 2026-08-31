@@ -51,7 +51,7 @@
                                That covers the FOR structure's own subroutine level only, so a routine called from inside the body still declares its own locals.
                                A \cmd{GTO} leaving a \cmd{FOR} keeps its two local registers until the routine returns. \cmd{∑⒩}, \cmd{∏⒩}, \cmd{i∑⒩}
                                and \cmd{i∏⒩} now raise \screen{Step of zero}.}
-    \revision{0.12}{2026-08-11}{JM. VALID now checks the FOR structures too. An unpassed FOR or NEXT lists as \cmd{FORⓧ} or \cmd{NEXTⓧ}, a newly keyed
+    \revision{0.12}{2026-08-11}{JM. VALID now checks the FOR structures too. An unchecked FOR or NEXT lists as \cmd{FORⓧ} or \cmd{NEXTⓧ}, a newly keyed
                                one enters that way, and such a program can be neither run nor stored. Only a clean VALID takes the \cmd{ⓧ} off. VALID reports a FOR with
                                no NEXT, a NEXT with no FOR, a NEXT naming a different counter, a FOR crossing an IF or a WHILE, and a LocR or PopLR
                                after the first FOR of a routine, the last a run-time refusal in 0.11. Three rules added: no counter shared with an
@@ -184,10 +184,10 @@
                                program and puts that program's partner numbers back to 0, so the next VALID allocates them afresh. Only the
                                open program is touched, structClearProgramNumbers and forClearChecked scanning from beginOfCurrentProgram to
                                endOfCurrentProgram. It sits on STRUCT g F1, \cmd{LOOP} and TEST moving to g F2 and g F3, and on CLR g F5.}
-    \revision{0.31}{2026-08-30}{JM. Documentation only, a review pass over the three notes against AGENTS.md 8.3 and the style guide.
+    \revision{0.31}{2026-08-30}{JM. Documentation only, a review reading of the three notes against AGENTS.md 8.3 and the style guide.
                                Three corrections, each measured on a build of this branch, t47 of 2026-08-30. A LocR or PopLR below the first
                                FOR of a routine is refused with Structure invalid, structured.c line 1132, where the specification's error table
-                               also carried an Out of range row for it; that row now covers a missing counter register alone. A bare lettered
+                               also showed an Out of range row for it; that row now covers a missing counter register alone. A bare lettered
                                register counts: FOR A over 1 to 5, with A seeded 777 as a marker, gives five iterations and A at 5, where the
                                counting down example said FOR refuses one. NEXT not found is raised by a FOR with no NEXT below it in its own
                                routine, error 71, and the guide's message list did not have it. The guide also gave the \cmd{FOR⧰} step as 1 or -1
@@ -206,24 +206,69 @@
                                bit made every NEXT subtract and 1 to 5 ran one iteration; three sites now test the bit. The menu takes it at STRUCT f F3,
                                after FOR and \cmd{FOR⧰}, with NEXT moving to f F4 and the blank going, and FTOP is added to the example file as F0 with the one
                                command changed.}
-    \revision{0.33}{2026-08-30}{JM. The command is named \cmd{FORⓉⓄⓅ}, STD\_SUP\_T STD\_SUP\_O STD\_SUP\_P, for the top of the loop where it makes its
-                               comparison. It carried a superscript 71B at 0.32, after the machine that placed the test there. Item numbers, op bytes and
+    \revision{0.33}{2026-08-30}{JM. The command is named \cmd{FORⓉⓄⓅ}, STD\_SUP\_T STD\_SUP\_O STD\_SUP\_P, for the top of the structure where it makes its
+                               comparison. Item numbers, op bytes and
                                behaviour are unchanged; every identifier moved with the name, and no token changed length, so no column moved.
-                               \cmd{VALID} now passes it. Five places pair a FOR with its unchecked twin and all five knew ITM\_FORx and ITM\_FORYXx and not
-                               ITM\_FORTOPx: structClearMarks, so VALID never took the mark off; forClearChecked, so an edit left a stale pass; structMark\-
-                               NotChecked, so a faulty one was left reading as passed; structProgramHasUnnumbered, so the store and export guard did not see
-                               it; and manage.c, so one joining the program did not unpass the rest. Measured on t47 of 2026-08-30, keyed through the
-                               \menu{STRUCT} menu rather than loaded: VALID leaves FORTOP where plain FOR is left, an inserted FORTOP returns a passed FOR and
-                               NEXT to their unchecked forms, an unclosed one reports NEXT not found and stays unchecked, and a program whose only unchecked
-                               step is a FORTOP refuses to export. A .p47 cannot reach any of this: readp passes the structures as it loads, which is why
+                               \cmd{VALID} now accepts it. Five places pair a FOR with its unchecked twin and all five knew ITM\_FORx and ITM\_FORYXx and not
+                               ITM\_FORTOPx, and a sixth site outside that family: isFunctionAllowingNewVariable in registers.c, which lets FORTOP create a
+                               named counter that does not exist yet, as FOR does. Measured, FORTOP 1 to 3 step 1 in a new variable qq ends with qq at 4. The five
+                               are structClearMarks, so VALID never took the mark off; forClearChecked, so an edit left a step still marked as checked;
+                               structMark\-NotChecked, so a faulty one was left reading as checked; structProgramHasUnnumbered, so the store and export guard
+                               did not see it; and manage.c, so one joining the program did not take the marks off the others. Measured on t47 of 2026-08-30,
+                               keyed through the \menu{STRUCT} menu rather than loaded: VALID leaves FORTOP where plain FOR is left, an inserted FORTOP returns
+                               a checked FOR and NEXT to their unchecked forms, an unclosed one reports NEXT not found and stays unchecked, and a program whose
+                               only unchecked step is a FORTOP refuses to export. A .p47 cannot reach any of this: readp checks the structures as it loads, which is why
                                every earlier test, all of them run from a file, saw none of it.}
     \revision{0.34}{2026-08-31}{JM. FORTOP ends with its counter one step past the end value, which is the fourth and last of the ANSI BASIC counter
                                values and the only one it did not already match. forStepAndTest takes a keepLastStep argument beside the direction bit
                                and splits its single test in three: unusable covers an arithmetic error and a short integer that wrapped the word size,
                                past adds the end comparison, and writeBack is not past, or past with the flag and a usable step. An unusable step is
-                               written back for neither form. fnNext takes the FOR\_TOP\_TESTED bit from the row, which until now was written and never
-                               used. Measured on t47 of 2026-08-31: 1 to 3 by 1 ends at 4, 1 to 5 by 2 at 7, 3 to 1 by $-1$ at 0, a start already past
+                               written back for neither form. Round 10, auditor D: the Horner example is renamed POLY\_H, POLY now being a command, and
+                               its CLx becomes a 0. CLx clears X without enabling the lift, so the 14 after it replaced the zero and the running value
+                               Horner started from was whatever the caller left in Y. Measured in ALLPGM order: 167 before, 5 after, against 5 cold both
+                               ways. CLSTRUC gains doNotAddStep in items.c beside VALID and AVALID, so the press reaches
+                               fnClearStructures inside the editor instead of addStepInProgram, where it did nothing at all; measured, LocR\# 6 to 0 by
+                               either route and the program 66 bytes and 11 steps before and after. The stale comment at saveRestoreCalcState.c:2090 said
+                               VALID runs on leaving the STRUCT menu; it runs on leaving the editor, keyboard.c:2345.
+                               fnNext takes the FOR\_TOP\_TESTED bit from the row, which until now was written and never
+                               used. Measured on t47 of 2026-08-31: 1 to 3 step 1 ends at 4, 1 to 5 step 2 at 7, 3 to 1 step $-1$ at 0, a start already past
                                the end at the start value, and an exit from inside at the value in play. FOR and \cmd{FOR⧰} end at 3, 5, 1 and 5 as before.
                                The mark was proved to reach every NEXT first, by a temporary counting probe: single, nested either way round, sequential
                                with row reuse, re-entered by a GTO, and across a power cycle, where byte 8 of the saved row shows 2 against 0.}
+    \revision{0.36}{2026-08-31}{JM. Round 10 re-audit, auditors A, B, C and D. CLSTRUC sets the step with goToPgmStep(theProgram, 1) by either route, but the
+                               editor draws step 0000 from pemCursorIsZerothStep, which nothing set, so the cursor stayed on 0001 when the press came from
+                               inside the editor and on 0000 when it came from outside. fnClearStructures now sets the flag beside the call and both routes
+                               open at 0000, measured on one halted structure. VALID's condition-missing site cleared no numbers, so a program it refused
+                               was still stored and exported: 618 bytes went out after the refusal, and none does now. The CM\_PEM refusal moved from
+                               fnExportProgram to \_exportProgram, \_saveProgram and fnSaveAllPrograms, the two that call \_selectProgram and the one that
+                               selects for itself. The cause is established: \_selectProgram reaches fnGoto, which inserts a GTO step rather than moving
+                               while the editor is open, lblGtoXeq.c:93, so WRXPall corrupted the open program and hung as XPORTP did. Measured, WRXPall
+                               from the editor now reports and the program is unchanged at 66 bytes and 11 steps. structured.h: the long integer end and
+                               step pair is 24 bytes and not 32, measured by a parity trio against a no-FOR control, 258116, 258076 and 258092; and AVALID
+                               joins the list of steps that get no label entry. tab:limits and the no-number sentence in the specification enumerated two FOR forms where there have been
+                               three since 0.32; FORTOP obeys both, measured, eighteen nested running and nineteen refused exactly as FOR is, and its
+                               listing shows no number. The guide's key table is captioned by shift row, the table being in press order and the menu
+                               drawn g on top. Two guide claims corrected. The counter step refuses an out of range result and never a
+                               domain one: forRefuseInfinite tests real34IsInfinite alone, and adjustRealRegister's NaN branch is written else if(0 \&\&
+                               real34IsNaN(val)), dead in every build. Measured, a counter step whose sum is NaN reports nothing, writes nothing back and
+                               runs on. Second, an out of range step stops the program, and that restores the stack, so a counter in a lettered or stack
+                               register ends at what it held before the structure and not at the last iteration's value. Measured against its twin: the
+                               counter in A reads 0 where the counter in R00 reads 6E6144, both having reached 6E6144 on their last iteration. F0
+                               and FTOP each gain a second count, 1 to 3 step 1, so the pair shows both differences and not only the body that does not run:
+                               measured, F0 leaves 99, 5 and 3 where FTOP leaves 0, 5 and 4. AVALID gains the END that splits a program, the only way to leave a
+                               program behind without the editor leaving: GTO in the editor inserts a step and does not move, measured. structWalkProgram takes
+                               a stopAt and insertStepInProgram refuses the END when the steps above the cursor do not check out on their own. Before the change an
+                               END keyed inside an IF left both halves numbered and unchecked, and the upper half ran without a word; now the program is
+                               unchanged at 23 bytes and 8 steps with the cursor on the IF. An END where nothing is open still splits, and so does one keyed
+                               with AVALID clear.}
+    \revision{0.35}{2026-08-31}{JM. Round 10, auditor B. The counter step ran the addition table directly and never reached adjustResult, so SPCRES had no
+                               effect on it: with the flag clear the same addition that an ordinary program step refuses returned Infinity, and the top
+                               tested write-back then stored Infinity in the user's counter. Reproduced with a control, the identical addition as a plain
+                               step leaving its marker at -77 while the FOR gave counter=Infinity. adjustResult cannot be called from there, since it
+                               drops the stack and undoes the whole step where forStepAndTest borrows X and Y and puts them back, so forRefuseInfinite
+                               makes the same refusal beside the Step of zero test. Both forms now keep 6E6144, the last good value, and Infinity is still
+                               kept where SPCRES permits it. Also corrected: rows 3 and 4 of tab:fortop printed the pre-0.34 counter values 5 and 1 where
+                               this build gives 6 and 0, and both notes claimed a refusal that did not cover the overflow. The guide gains the two cases
+                               where the last step cannot be taken; the 8 bit unsigned count 250 to 255 step 3 ending at 253 was reproduced before it was
+                               written.}
 \end{revisions}

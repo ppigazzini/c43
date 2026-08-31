@@ -10,6 +10,16 @@
 % Run it twice so the table of contents, the page count and the cross references settle.
 %
 % The companion specification note gives the rules and the limits in full. This teaches the set.
+%
+% Refused words: AGENTS.md 8.3 governs, and its second table refuses "loop" in prose. "FOR/NEXT loop" is
+% approved by JM as the name of the construct. These two uses of it are approved and are not to be
+% reworded. They are given as their own text, to be found by grep; a line number goes stale.
+%
+%   Most FOR/NEXT loops step by one, and writing that 1 every time is tedious.
+%   \subsection{A FOR/NEXT loop that may run no iteration: \cmd{FORⓉⓄⓅ}}
+%
+% Any other use of a refused word is a defect. A refused word inside a revision entry is a record of what
+% was changed and is left as written.
 
 \documentclass[canadian]{article}
 \usepackage{c47appnote}
@@ -87,13 +97,17 @@
     \revision{0.30}{2026-08-24}{A stack register may now be the counter, and \reg{L} is not recommended. The counter, end value and step
                                types are tabled. \cmd{CLSTRUC} added, on the \menu{STRUCT} and \menu{CLR} g rows.}
     \revision{0.31}{2026-08-30}{Correction: \cmd{FOR⧰} steps by 1 and subtracts it to count down, where the text gave 1 or $-1$.
-                               \screen{NEXT not found} added to the messages.}
+                               NEXT not found added to the messages.}
     \revision{0.32}{2026-08-30}{\cmd{FORⓉⓄⓅ} joins the set, third on the \menu{STRUCT} f row. It compares before the first iteration,
                                so a start past the end runs none.}
-    \revision{0.33}{2026-08-30}{The command is named \cmd{FORⓉⓄⓅ}, for the top of the loop where it makes its comparison. It carried
-                               a superscript 71B at 0.32, after the machine that placed the test there.}
+    \revision{0.33}{2026-08-30}{The command is named \cmd{FORⓉⓄⓅ}, for the top of the structure where it makes its comparison.}
     \revision{0.34}{2026-08-31}{\cmd{FORⓉⓄⓅ} ends with its counter one step past the end value, where \cmd{FOR} and \cmd{FOR⧰} end with the value the
                                last iteration ran with.}
+    \revision{0.35}{2026-08-31}{Counter finish names the two cases where that last step cannot be taken, so the counter ends at the value the last
+                               iteration ran with instead.}
+    \revision{0.36}{2026-08-31}{Corrections to Counter finish: an out of range step is refused and a domain one is not, and a counter in a stack or
+                               lettered register ends at what it held before the structure, the refusal restoring the stack.}
+    \revision{0.37}{2026-08-31}{With \cmd{AVALID} set, an \cmd{END} keyed inside a structure is refused. The keyboard maps are appended.}
 \end{revisions}
 
 \vspace{2em}
@@ -111,7 +125,8 @@
     We have two special commands that are not part of a pair. \cmd{ELSE} divides an \cmd{IF} into a true half and a false half. \cmd{WHILE} is
     defined to be where a \cmd{DO} puts its test.
 
-    One command is not a program step at all. \cmd{VALID} steps through the program you are editing, pairs every opening command with its closing command, and
+    Three commands are not program steps at all, \cmd{VALID}, \cmd{AVALID} and \cmd{CLSTRUC}. Pressing one runs it and adds no
+    program step. \cmd{VALID} steps through the program you are editing, pairs every opening command with its closing command, and
     reports where the first mistake is. You will rarely key it, because the calculator runs it for you when you leave the editor. Section
     \ref{checks} is about that.
 
@@ -132,7 +147,7 @@
 
     \figshot[0.72\textwidth]{struct-menu.png}{Fig. 3. \menu{STRUCT}}
 
-    \begin{ntable}{@{}l >{\raggedright\arraybackslash}p{0.52\textwidth}@{}}{The \menu{STRUCT} keys, in the order they are drawn.}{tab:structkeys}
+    \begin{ntable}{@{}l >{\raggedright\arraybackslash}p{0.52\textwidth}@{}}{The \menu{STRUCT} keys, by shift row.}{tab:structkeys}
         \hd{Key} & \hd{What it does} \\ \midrule
         \cmd{IF}      & if true, continues to execute after the \cmd{IF} \\
         \cmd{ELSE}    & if false, jumps to the branch at \cmd{ELSE} \\
@@ -148,9 +163,11 @@
         \cmd{REPEAT}  & marks the top; continues to execute the body \\
         \cmd{UNTIL}   & if true ends, if false repeats the body \\
         \midrule
-        \cmd{AVALID}  & tick box; if checked, auto executes \cmd{VALID} when leaving PEM \\
+        \cmd{CLSTRUC} & exits every open structure, stops the run, goes to the top of that program and sets its numbers back to 0 \\
+        \menu{LOOP}   & opens the \menu{LOOP} menu, \cmd{DSE}, \cmd{ISG}, etc. \\
+        \menu{TEST}   & opens the \menu{TEST} menu with the comparisons \\
+        \cmd{AVALID}  & tick box; if checked, auto executes \cmd{VALID} when leaving PEM and before an \cmd{END} splits a program \\
         \cmd{VALID}   & enumerates and validates the structures \\
-        \cmd{CLSTRUC} & exits every open structure, stops the run, goes to step 1 and sets that program's numbers back to 0 \\
     \end{ntable}
 
 % ===================================================================================================
@@ -272,12 +289,12 @@
     time counts from 0 to 15 seconds in steps of 5, so the four answers are 10, 110, 210 and 310 metres. \vr{x} keeps the last, register 03 totals
     all four at 640, and \vr{COUNT} ends at 15.
 
-    It refers to the \cmd{DISPL} program of the HP42S PE\&T\textsuperscript{\cite{HP42S}}, p41, where their count needs a counter built by an \cmd{ISG} and a \cmd{GTO}. We use a
+    This is the \cmd{DISPL} program of the HP42S PE\&T\textsuperscript{\cite{HP42S}}, p41, where the count needs a counter built by an \cmd{ISG} and a \cmd{GTO}. We use a
     \cmd{FOR}/\cmd{NEXT}.
 
     \subsection{When the step is one: \cmd{FOR⧰}}
 
-    Most often FOR/NEXT loops step by one, and writing that 1 every time is tedious. \cmd{FOR⧰} takes two numbers instead of three, a start and an end, and uses a step
+    Most FOR/NEXT loops step by one, and writing that 1 every time is tedious. \cmd{FOR⧰} takes two numbers instead of three, a start and an end, and uses a step
     of 1, subtracting it where the end is below the start. Here we add the integers 1 to 100 again.
 
     \prog{LBL 'YS'\\CL𝑥 STO 01\\1 100\\\textbf{FOR𝑦ˣ} 00\\\ \ RCL 00 STO+ 01 DROP𝑥\\\textbf{NEXT} 00\\RTN}
@@ -289,10 +306,10 @@
     $x$, and add the next coefficient down. The four coefficients sit in registers 11 to 14, $a_0$ in 11 up to $a_3$ in 14, so the count runs 14
     down to 11.
 
-    \prog{LBL 'POLY'\\REM 'Horner. p(x) = 2x\textasciicircum{}3 - 6x\textasciicircum{}2 + 2x - 1 written as ((2x - 6)x + 2)x - 1'\\REM 'At x = 3 the running value in X goes 2, 0, 2, 5, so X ends at 5'\\-1 STO 11 DROP𝑥\ ; a0, the constant\\2 STO 12 DROP𝑥\ \ ; a1\\-6 STO 13 DROP𝑥\ ; a2\\2 STO 14 DROP𝑥\ \ ; a3, the highest power\\3 STO 'x' DROP𝑥\ ; the point to evaluate at\\CL𝑥\ \ \ \ \ \ \ \ \ \ \ \ \ ; clears X, which keeps the running value from here on\\14\\11\\\textbf{FOR𝑦ˣ} 00\ \ \ \ \ \ \ \ ; counts down 14, 13, 12, 11, one register per coefficient\\\ \ RCL× 'x'\ \ \ \ \ \ ; the running value times x\\\ \ RCL+ →00\ \ \ \ \ \ ; plus the coefficient in this register, one line of Horner's rule\\\textbf{NEXT} 00\\RTN}
+    \prog{LBL 'POLY\_H'\\REM 'Horner. p(x) = 2x\textasciicircum{}3 - 6x\textasciicircum{}2 + 2x - 1 written as ((2x - 6)x + 2)x - 1'\\REM 'At x = 3 the running value in X goes 2, 0, 2, 5, so X ends at 5'\\-1 STO 11 DROP𝑥\ ; a0, the constant\\2 STO 12 DROP𝑥\ \ ; a1\\-6 STO 13 DROP𝑥\ ; a2\\2 STO 14 DROP𝑥\ \ ; a3, the highest power\\3 STO 'x' DROP𝑥\ ; the point to evaluate at\\0\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ ; the running value\\14\\11\\\textbf{FOR𝑦ˣ} 00\ \ \ \ \ \ \ \ ; counts down 14, 13, 12, 11, one register per coefficient\\\ \ RCL× 'x'\ \ \ \ \ \ ; the running value times x\\\ \ RCL+ →00\ \ \ \ \ \ ; plus the coefficient in this register, one line of Horner's rule\\\textbf{NEXT} 00\\RTN}
 
-    The running value stays in \reg{X}. \cmd{CLX} clears it before the count. \cmd{RCL×} and \cmd{RCL+} work on \reg{X} in place. \cmd{FOR⧰}
-    takes its two numbers off the stack.
+    The running value is kept in \reg{X} and starts at 0. \cmd{RCL×} and \cmd{RCL+} work on \reg{X} in place. \cmd{FOR⧰} takes its two numbers off
+    the stack.
 
     At $x = 3$ the running value goes 2, 0, 2 and 5, one for each coefficient. \reg{X} contains 5 and the counter ends at 11.
 
@@ -301,7 +318,7 @@
     \subsection{FOR counter selection}
 
     The name after \cmd{FOR} states where to count, and it is written the way \cmd{STO} is written: \cmd{FOR 00} for a register, \cmd{FOR 'AAA'} for a
-    variable, \cmd{FOR .00} for a local register, a letter for a lettered register, and the indirect forms too. The body may read that counter freely.
+    variable, \cmd{FOR .00} for a local register, a letter for a lettered register, and the indirect forms too. The body may recall that counter freely.
 
     The same name goes on the \cmd{NEXT}, and that is what pairs the two. It follows that a count within another count must use a different register,
     and the calculator checks for that.
@@ -314,35 +331,66 @@
     \cmd{FOR} and \cmd{FOR⧰} make the comparison at the end of the structure, at the \cmd{NEXT} and not at the \cmd{FOR}, in the same way the
     HP-28/48 (RPL) and Microsoft BASIC did it. The body always runs at least once, even when the start value is already past the end value.
 
-    \cmd{FORⓉⓄⓅ} however makes the comparison at the start, at the \cmd{FORⓉⓄⓅ}, in the same way Pascal, C, ANSI BASIC and the HP-71B did.
+    \cmd{FORⓉⓄⓅ} however makes the comparison at the start, at the \cmd{FORⓉⓄⓅ}, in the same way Pascal, C, and ANSI BASIC did.
 
-    \prog{LBL 'F0'\\CL𝑥 STO 01\\5 1 1\\\textbf{FOR} 02\\\ \ 99 STO 01\\\textbf{NEXT} 02\\RTN}
+    \prog{LBL 'F0'\\CL𝑥 STO 01\\5 1 1\\\textbf{FOR} 02\ \ \ \ \ \ \ \ ; The first FOR starts with the end value exceeding the start and runs once.\\\ \ 99 STO 01\\\textbf{NEXT} 02\\1 3 1\\\textbf{FOR} 03\ \ \ \ \ \ \ \ ; The second FOR runs 1 to 3\\\textbf{NEXT} 03\\RTN}
 
-    Register 01 contains 99, so the body ran once, and register 02 keeps the start value 5.
+    At \cmd{RTN}, register 01 contains 99, register 02 the start value 5 and register 03 the value 3, the last iteration value.
 
-    \subsection{A FOR/NEXT loop that may not run: \cmd{FORⓉⓄⓅ}}
+    \subsection{A FOR/NEXT loop that may run no iteration: \cmd{FORⓉⓄⓅ}}
 
-    \cmd{FORⓉⓄⓅ} counts as \cmd{FOR} does but compares at the top of the structure. \cmd{FORⓉⓄⓅ} is set up with the same inputs as \cmd{FOR} in the
-    three stack registers, and initially compares the start against the end and a start already exceeding the end value runs no body at all,
-    and the program continues at the step after the \cmd{NEXT}. Every later comparison is at the \cmd{NEXT}, exactly as in \cmd{FOR}, so the two differ in
-    the first comparison and in what the counter ends at.
+    \cmd{FORⓉⓄⓅ} counts as \cmd{FOR} does but compares at the top of the structure. It is set up with the same inputs as \cmd{FOR} in the
+    three stack registers, and it compares the start against the end before the body. A start already exceeding the end value runs no body at all,
+    and the program continues at the step after the \cmd{NEXT}. The two forms differ in that comparison and in what the counter ends at. Section
+    \ref{arith} gives where each form does its arithmetic and its comparison.
 
     Use it where the count could legitimately require no iteration, such as a block of registers with nothing in it yet, or a table with no rows.
     Written with \cmd{FOR} instead, a program would need an \cmd{IF} and a \cmd{GTO} around the whole structure to skip it.
 
-    \cmd{FTOP} is \cmd{F0} with the one command, the \cmd{FOR}, changed.
+    \cmd{FTOP} is \cmd{F0} with the two \cmd{FOR} steps changed and nothing else.
 
-    \prog{LBL 'FTOP'\\CL𝑥 STO 01\\5 1 1\\\textbf{FORᵀᴼᴾ} 02\\\ \ 99 STO 01\\\textbf{NEXT} 02\\RTN}
+    \prog{LBL 'FTOP'\\CL𝑥 STO 01\\5 1 1\\\textbf{FORᵀᴼᴾ} 02\ \ \ \ \ ; The first FORTOP starts with the end value exceeding the start and runs no iteration.\\\ \ 99 STO 01\\\textbf{NEXT} 02\\1 3 1\\\textbf{FORᵀᴼᴾ} 03\ \ \ \ \ ; The second FORTOP runs 1 to 3\\\textbf{NEXT} 03\\RTN}
 
-    Register 01 contains 0, so the body did not run, and register 02 keeps the start value 5.
+    At \cmd{RTN}, register 01 contains 0, register 02 the start value 5 and register 03 the value 4, one past the end. \cmd{F0} leaves 99, 5 and 3.
 
     \subsection{Counter finish}
 
     \cmd{FOR} and \cmd{FOR⧰} keep the value the last iteration ran with. \cmd{NEXT} works out the next value, compares it with the end, and updates
     the counter only if the body is to run again. So \cmd{DISPL} in Section \ref{forloop} ends with its counter at 15 and not at 20.
 
-    \cmd{FORⓉⓄⓅ} keeps the value that ended it, one step past the end, which is also where ANSI BASIC leaves theirs. From 1 to 3 by 1 it ends
-    at 4. A \cmd{FORⓉⓄⓅ} that does not run the body ends with the counter at the start value, as \cmd{FTOP} above ends at 5.
+    \cmd{FORⓉⓄⓅ} keeps the value that ended it, one step past the end, which is also where ANSI BASIC leaves its. From 1 to 3 step 1 it ends
+    at 4. A \cmd{FORⓉⓄⓅ} that does not run the body ends with the counter at the start value. From 5 to 1 step 1, \cmd{FTOP} above ends at 5.
+
+    \cmd{FORⓉⓄⓅ} cannot always take that last step, and where it cannot the counter ends at the value of the last iteration instead. Examples: A short
+    integer step that runs past the maximum size determined by the word size cannot be taken, and neither can a step that takes a counter out of range
+    while \cmd{SPCRES} is clear. An 8 bit unsigned count from 250 to 255 step 3 ends at 253. The out of range step also stops the program, and that 
+    restores the stack, so a counter in \reg{X} to \reg{T} or \reg{A} to \reg{D} ends at what it held before the structure rather than at the last iteration's value.
+    This is another reason why it is not recommended to use stack registers as counters.
+
+    \subsection{The arithmetic and the comparison}
+    \label{arith}
+
+    \textbf{The arithmetic.} The counter is set to the start value when the program reaches the \cmd{FOR}, \cmd{FOR⧰} or \cmd{FORⓉⓄⓅ}. Each time the
+    program reaches the matching \cmd{NEXT}, the step is added to the counter and the sum becomes the new counter value. That addition is the whole of
+    the structure's arithmetic, and all three forms make it at the \cmd{NEXT}.
+
+    The end value and the step are taken from the stack once, when the structure opens. A register that supplied one of them may be changed afterwards
+    and the count does not change. A count from 1 to the contents of register 05 (which has a value of 3), at a step of 1, runs three iterations even if
+    register 05 is changed during the run.
+
+    The counter is not fixed in that way, because that it is where the addition is made to. A counter written to changes the count. From 1 to 6
+    step 1, with the iteration additonally adding 1 to the counter, runs three iterations and not six.
+
+    \textbf{The comparison.} The new counter value is compared with the end value in the direction the step points. A value that does not exceed the
+    end value runs the body again, from the step after the \cmd{FOR}. A value that exceeds it ends the structure, and the program continues at the
+    step after the \cmd{NEXT}.
+
+    \cmd{FOR} and \cmd{FOR⧰} make that comparison at the \cmd{NEXT} and nowhere else. The body therefore runs at least once, whatever the three values
+    are, and the counter is left at the value the last iteration ran with.
+
+    \cmd{FORⓉⓄⓅ} makes one comparison more, at the \cmd{FORⓉⓄⓅ} itself, before the body is entered. A start value already exceeding the end runs no iteration
+    and the program jumps to the step after the \cmd{NEXT}. A count that does run ends with the counter at the value the failed comparison was made
+    on, one step past the end. With \cmd{FORⓉⓄⓅ} from 1 to 5 step 2 ends at 7 and from 3 to 1 step $-1$ at 0, where \cmd{FOR} from 1 to 5 step 2 ends at 5.
 
     \subsection{Sampling a range}
 
@@ -354,7 +402,7 @@
 
     Five angles are used, 10, 30, 50, 70 and 90. It is the sampling an engineer uses in the HP15C AFH\textsuperscript{\cite{HP15C}} on p23, of the field intensity of a broadcasting tower, to find where its minimum is.
 
-    A counter need not be a whole number, and a step that does not land on the end stops short of it. From 0 to 1 by $0.3$ the counter takes 0, $0.3$,
+    A counter need not be a whole number, and a step that does not land on the end stops short of it. From 0 to 1 step $0.3$ the counter takes 0, $0.3$,
     $0.6$ and $0.9$; the next value would be $1.2$, past the end, so counting ends after four iterations.
 
     \begin{warning}
@@ -409,10 +457,15 @@
 \label{checks}
 
     You do not have to get the numbering right, and you do not have to spot your own unclosed structures. \cmd{VALID} does both. It steps through the program
-    from the top, pairs every opening command with its closing command, numbers each pair, and stops at the first thing that does not make sense.
+    from the top, pairs every opening command with its closing command, numbers each pair, and stops at the first thing that does not make sense. It works on
+    one program only, the one the cursor is in, and finishes at that program's \cmd{END}. The programs after it are left exactly as they were.
 
-    It runs by itself at two moments: when you leave the program editor, and when \cmd{READP} loads a program. That is the \cmd{AVALID} setting, and it
-    is on by default.
+    With \cmd{AVALID} set \cmd{VALID} runs by itself in three cases: when you leave the program editor, when \cmd{READP} loads a program, and when you key
+    an \cmd{END} in the middle of a program. The \cmd{AVALID} setting is on by default.
+
+    An \cmd{END} keyed in the middle of a program splits it in two, and a structure cannot be split. Key one between a \cmd{FOR} and its \cmd{NEXT}, or
+    between an \cmd{IF} and its \cmd{ENDIF}, and it is refused with the cursor on the opening command and nothing inserted. Close the structure first,
+    key the \cmd{END} outside it, or turn \cmd{AVALID} off and take the job on yourself.
 
     What you see when it is happy is nothing at all. What you see when it is not is the editor staying open, a boxed message, and the cursor sitting on
     the step at fault. Fix that step and leave again.
@@ -468,8 +521,11 @@
     \screen{Structure not numbered (do VALID)} means the program has been edited and not checked since. Leave the editor with \cmd{AVALID} on, or key
     \cmd{VALID}.
 
-    \screen{NEXT without FOR} means a \cmd{NEXT} was reached with no \cmd{FOR} of the same counter running. The usual causes are a jump into a \cmd{FOR}
-    body from outside, a \cmd{NEXT} whose counter does not match its \cmd{FOR}, and editing a program while a run is paused inside a \cmd{FOR}.
+    \screen{NEXT without FOR} means a \cmd{NEXT} was reached with no \cmd{FOR} of the same counter running. The two causes are a jump into a \cmd{FOR}
+    body from outside, and a \cmd{NEXT} whose counter does not match its \cmd{FOR}. Editing a program paused inside a \cmd{FOR} structure gives a different
+    message or none: a step keyed above the \cmd{FOR} and then resumed reports \screen{Invalid counter register}, and one keyed below the \cmd{NEXT}
+    reports nothing and runs to the \cmd{RTN} with the structure still open. Key \cmd{CLSTRUC} first: it ends the run and closes every structure the
+    run left open, and the program is then safe to edit.
 
     \screen{NEXT not found} means a \cmd{FOR} has no \cmd{NEXT} below it in its own routine, so the structure reaches the \cmd{END} still open. The cursor
     is on the \cmd{FOR}.
@@ -511,8 +567,12 @@
 
     \textbf{\cmd{CLSTRUC} is the way out of a run that has left something open.} It exits every open structure and returns from every subroutine
     that has not returned. It stops a paused or running program and clears the ! icon.
-    The step pointer then goes to step 1 of the program it was in. That program's partner numbers go back to 0 and its \cmd{FOR} and \cmd{NEXT} steps back
+    The step pointer then goes to the first step of the program it was called in, and the listing opens at step 0000 by either route. That program's partner numbers
+    go back to 0 and its \cmd{FOR} and \cmd{NEXT} steps back
     to \cmd{FORⓧ} and \cmd{NEXTⓧ}, so \cmd{VALID} must run again before it will run or be stored. No other program in memory is touched.
+
+    It does the same from within the program editor, and adds no step. Leaving the editor runs \cmd{VALID}, which puts the partner numbers back, so a program
+    left with its numbers cleared only occurs when you have \cmd{AVALID} cleared when leaving the editor.
 
     \textbf{Keep a structure inside one routine.} A \cmd{RTN} followed by a \cmd{LBL} begins the next routine, and a structure opened above that point
     cannot be closed below it. The calculator refuses such a program and puts the cursor on the closing command.
@@ -523,8 +583,8 @@
     \textbf{Do not jump out of a \cmd{FOR} into a routine that declares local registers.} The check cannot see that one, and the count then runs
     against the wrong registers.
 
-    \textbf{Only the last program in a file is checked as it loads.} \cmd{WRITEP} writes one program, so its files are covered. A rejig generated program may
-    have multiple programs in one load. Only the last one will be auto-checked and the others must be manually checked with \cmd{VALID}.
+    \textbf{Only the last program in a file is checked as it loads.} \cmd{WRITEP} writes one program, so its files are covered. A rejig generated file may
+    contain several programs. Only the last is checked as it loads, and the others need \cmd{VALID} keyed on each.
 
 % ===================================================================================================
 \section{Where to go next}
@@ -532,6 +592,9 @@
 
     The companion note, the STRUCT Programming Specification, gives the exact rules: every limit, every message, the
     counter types and the arithmetic.
+
+% ===================================================================================================
+\keyboardappendix
 
 % ===================================================================================================
 \clearpage

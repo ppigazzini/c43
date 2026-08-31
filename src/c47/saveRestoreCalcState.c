@@ -2094,7 +2094,7 @@ int64_t stringToInt64(const char *str) {
         }
         if(loadedVersion < 10000027) { // inclusive of this version, set the M.ALL
           setSystemFlag(FLAG_M_ALL);
-          setSystemFlag(FLAG_AUTOVALID); //VALID runs by itself on leaving the STRUCT menu per default
+          setSystemFlag(FLAG_AUTOVALID); //VALID runs by itself on leaving the program editor per default
         }
 
         // Ensure valid relations between FLAG_FRACT, FLAG_IRFRAC and FLAG_IRFRQ
