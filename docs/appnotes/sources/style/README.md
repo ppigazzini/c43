@@ -115,6 +115,11 @@ Run that three times, then copy the PDF to `docs/appnotes/` under the published 
 | Front matter | `\notenumber` `\noteshorttitle` `\notedate` `\notetitle` `\notehead`, `revisions` + `\revision` |
 | Back matter | `\colophon`, `\authorblock`, `\authors` + `\contributor`, `\keyboardappendix`, `\ckeyboard` `\rkeyboard`, `\kc` `\shiftcell` |
 
+**A key legend is not always the command name.** `\key` and the keyboard maps print the legend on the bezel.
+`\cmd` prints the name in the catalog. The change-sign key is `+/-` on the bezel and `CHS` in the catalog,
+`items.c` item 97, and each spelling is correct in its own macro. Undo runs the other way: the catalog names
+it `UNDO`, item 1723, and `⎌` is its soft-key label, which is `\cmdmenu`.
+
 # c47names.sty
 
 The **naming** vocabulary: the macros that say what a piece of text *is*, as opposed to how it looks.
