@@ -689,6 +689,11 @@
 % The key legends are set at twice the size the first draft used, 18pt on the key and 12.6pt for the
 % f and g labels.
 %
+% x² is drawn as xⅢ, U+2162. C47__StandardFont.ttf has no U+00B2, and \ckeyfont takes no fallback, so
+% U+00B2 in a map is dropped and build-note-100.sh stops on the missing character. U+2160 to U+2169
+% are the font's superscript digits, which makes U+2162 the superscript 2. The \prog and \screen boxes
+% are set in JuliaMono and write x² with U+00B2, so one key is spelled two ways in a note.
+%
 % \kbnarrow narrows the drawing. Every key width and every x coordinate is multiplied by it, and the row
 % pitch and the key height are left alone, so the keys stop being wide and squat and the whole
 % picture loses the same fraction of its width. \resizebox takes the same fraction of the text
