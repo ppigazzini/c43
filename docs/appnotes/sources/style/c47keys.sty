@@ -1,0 +1,75 @@
+% SPDX-License-Identifier: GFDL-1.3-or-later
+% Copyright The WP43 and C47 Authors
+%
+% c47keys.sty: the spelling of a key legend, written once.
+%
+% A legend printed on a keyboard map and the same legend named in prose are the same string. Until now
+% every one of them was typed by hand wherever it appeared. The two maps in c47appnote.sty print 213
+% legends between them, 99 of those strings appear on both machines, so most were typed twice.
+%
+% Typing them twice is invisible when it goes wrong. Nine legends in the maps spelled a firmware glyph
+% with the nearest ASCII letter (e for the Euler number, i for the imaginary unit, x for the radicand
+% under a root sign), so the map printed a character the calculator does not show. Proofreading does
+% not catch that, because the wrong glyph looks like the right one, and a reader searching the
+% catalogue for what the note prints does not find it.
+%
+% This package is that spelling, written once. It is loaded by c47appnote.sty and the C47/R47 owner's
+% manual can load it too, the same way both already load c47names.sty: a legend is then the same
+% string in a map, in an application note and in the manual, because all three name it rather than
+% spell it.
+%
+% ---------------------------------------------------------------------------------------------------
+% What is in here and what is not
+%
+% Only the legends that need a glyph from C47__StandardFont.ttf. A legend that is plain ASCII (ACOS,
+% STO, ENTER, 7) is still typed where it appears: there is nothing about it that can go wrong
+% invisibly, and naming it would cost a lookup for no gain.
+%
+% Each macro is named \kl<WHAT>, for "key legend", after what the key does rather than after the glyph
+% it is drawn with. Every glyph is given with the firmware macro it comes from, in src/c47/fonts.h.
+% Those names are the reason to trust the string: fonts.h stores each one as a two-byte private
+% sequence 0xPP 0xSS, which is the Unicode codepoint ((PP & 0x7F) << 8) | SS, and that is the decode
+% given below.
+%
+% Two of them are worth reading twice. STD_x_UNDER_ROOT is Ϳ (U+037F), not the letter x, and
+% STD_y_UNDER_ROOT is Ȳ (U+0232), not the letter y: the firmware has its own glyphs for a radicand and
+% the maps are meant to use them. And \klXSQ is U+2162, which is a Roman numeral everywhere except in
+% this font, where U+2160 to U+2169 are STD_SUP_0 to STD_SUP_9. It is the superscript 2 itself, not a
+% substitute for it, and U+00B2 cannot be used because the font has no such character.
+% ---------------------------------------------------------------------------------------------------
+
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{c47keys}[2026/08/31 v1.0 C47/R47 key legend spellings]
+
+% --- arithmetic and the stack ----------------------------------------------------------------------
+\newcommand{\klMUL}{×}          % U+00D7  STD_CROSS
+\newcommand{\klDIV}{÷}          % U+00F7  STD_DIVIDE
+\newcommand{\klBACKSP}{←}       % U+2190  STD_LEFT_ARROW
+\newcommand{\klUP}{↑}           % U+2191  STD_UP_ARROW
+\newcommand{\klDOWN}{↓}         % U+2193  STD_DOWN_ARROW
+\newcommand{\klRUP}{R↑}         % U+2191  STD_UP_ARROW
+\newcommand{\klRDOWN}{R↓}       % U+2193  STD_DOWN_ARROW
+\newcommand{\klXEXY}{x⇄y}       % U+21C4  STD_RIGHT_OVER_LEFT_ARROW
+
+% --- powers and roots ------------------------------------------------------------------------------
+\newcommand{\klXSQ}{xⅢ}         % U+2162  STD_SUP_2                 the superscript 2, see above
+\newcommand{\klYX}{yˣ}          % U+02E3  STD_SUP_BOLD_x
+\newcommand{\klTENX}{10ˣ}       % U+02E3  STD_SUP_BOLD_x
+\newcommand{\klEX}{ⅇˣ}          % U+2147  STD_EulerE + U+02E3  STD_SUP_BOLD_x
+\newcommand{\klSQRT}{√Ϳ}        % U+221A  STD_SQUARE_ROOT + U+037F  STD_x_UNDER_ROOT
+\newcommand{\klXROOTY}{∜Ȳ}      % U+221C  STD_xTH_ROOT + U+0232  STD_y_UNDER_ROOT
+
+% --- complex numbers and angles --------------------------------------------------------------------
+\newcommand{\klI}{ⅈ}            % U+2148  STD_op_i
+\newcommand{\klICPX}{ⅈ⊚}        % U+2148  STD_op_i + U+229A  STD_SUB_SUN
+\newcommand{\klANGLE}{∡}        % U+2221  STD_MEASURED_ANGLE
+\newcommand{\klTOR}{→R}         % U+2192  STD_RIGHT_ARROW
+\newcommand{\klTOP}{→P}         % U+2192  STD_RIGHT_ARROW
+\newcommand{\klTOI}{→I}         % U+2192  STD_RIGHT_ARROW
+
+% --- Greek on the bezel ----------------------------------------------------------------------------
+\newcommand{\klALPHA}{α}        % U+03B1  STD_alpha
+\newcommand{\klALPHAFN}{α.FN}   % U+03B1  STD_alpha
+\newcommand{\klPI}{π}           % U+03C0  STD_pi
+\newcommand{\klSIGMAPLUS}{Σ+}   % U+03A3  STD_SIGMA
+\newcommand{\klDPCT}{Δ\%}       % U+0394  STD_DELTA
