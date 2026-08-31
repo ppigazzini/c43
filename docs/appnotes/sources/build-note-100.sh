@@ -28,7 +28,9 @@
 set -e
 
 LTX=$1
-OUT=$2
+# Absolute before the cd below, or a relative name would be taken relative to the note's
+# folder: run from sources/ with out.pdf and the file lands two directories away.
+OUT=${2:+${2:a}}
 SCALE=${3:-1}
 
 if [[ -z $LTX || ! -f $LTX ]]; then
@@ -49,7 +51,8 @@ done
 echo "--- pages ---"
 tr -d "\n" < $NOTE.pass3.txt | grep -o "Output written on [^(]*([0-9]* pages" || echo "NO PDF"
 echo "--- errors ---"
-grep -c "^!" $NOTE.pass3.txt || true
+ERRORS=$(grep -c "^!" $NOTE.pass3.txt || true)
+echo $ERRORS
 echo "--- missing characters ---"
 MISSING=$(grep -c "Missing character" $NOTE.pass3.txt || true)
 echo $MISSING
@@ -61,6 +64,14 @@ grep -n "Warning\|warning:" $NOTE.pass3.txt || echo "none"
 if [[ ! -f $NOTE.pdf ]]; then
   echo "build-note-100.sh: no PDF was written. Read $DIR/$NOTE.pass3.txt." 1>&2
   exit 1
+fi
+
+# A LaTeX error leaves a PDF behind, so the note published with the error in it and the script
+# exited 0. The count was printed and nothing read it. Stop on it, the same way as below.
+if [[ $ERRORS != 0 ]]; then
+  echo "build-note-100.sh: $ERRORS LaTeX error(s). Nothing is published." 1>&2
+  grep -A2 "^!" $NOTE.pass3.txt 1>&2
+  exit 4
 fi
 
 # A character the font does not have is dropped and the build still succeeds, so the note publishes with the character silently gone. Measured on AN0005
