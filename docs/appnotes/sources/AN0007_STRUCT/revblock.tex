@@ -217,4 +217,13 @@
                                NEXT to their unchecked forms, an unclosed one reports NEXT not found and stays unchecked, and a program whose only unchecked
                                step is a FORTOP refuses to export. A .p47 cannot reach any of this: readp passes the structures as it loads, which is why
                                every earlier test, all of them run from a file, saw none of it.}
+    \revision{0.34}{2026-08-31}{JM. FORTOP ends with its counter one step past the end value, which is the fourth and last of the ANSI BASIC counter
+                               values and the only one it did not already match. forStepAndTest takes a keepLastStep argument beside the direction bit
+                               and splits its single test in three: unusable covers an arithmetic error and a short integer that wrapped the word size,
+                               past adds the end comparison, and writeBack is not past, or past with the flag and a usable step. An unusable step is
+                               written back for neither form. fnNext takes the FOR\_TOP\_TESTED bit from the row, which until now was written and never
+                               used. Measured on t47 of 2026-08-31: 1 to 3 by 1 ends at 4, 1 to 5 by 2 at 7, 3 to 1 by $-1$ at 0, a start already past
+                               the end at the start value, and an exit from inside at the value in play. FOR and \cmd{FOR⧰} end at 3, 5, 1 and 5 as before.
+                               The mark was proved to reach every NEXT first, by a temporary counting probe: single, nested either way round, sequential
+                               with row reuse, re-entered by a GTO, and across a power cycle, where byte 8 of the saved row shows 2 against 0.}
 \end{revisions}

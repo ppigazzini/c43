@@ -204,7 +204,7 @@
 \label{fortopint}
 
     \cmd{FORⓉⓄⓅ} is item 2938 and its unchecked form \cmd{FORⓉⓄⓅⓧ} is 2939, two bytes each, 139 122 and 139 123. The name is
-    \lit{STD_SUP_7 STD_SUP_1 STD_SUP_B} after \lit{FOR}, which the catalogue prints as \cmd{FORⓉⓄⓅ}, and \lit{--dslcommands} lists it at that spelling.
+    \lit{STD_SUP_T STD_SUP_O STD_SUP_P} after \lit{FOR}, which the catalogue prints as \cmd{FORⓉⓄⓅ}, and \lit{--dslcommands} lists it at that spelling.
     The operand is the counter in the forms \cmd{FOR} takes.
 
     \lit{fnFor} and \lit{fnNext} are not touched. \lit{fnForTop} opens the row through \lit{fnFor}, so every refusal, every allocation and every
@@ -218,8 +218,14 @@
     address a \cmd{NEXT} rebuilds needed no case of their own.
 
     \textbf{Where the mark is kept.} \lit{stepDescends} is now two bits, \lit{FOR_STEP_DESCENDS} and \lit{FOR_TOP_TESTED}. A row is still 10 bytes and
-    \file{backup.cfg} keeps its layout, and a file written before this has 0 or 1 there and reads back as a bottom tested count, which is what it was.
-    The mark is for the row and a restore; the arithmetic never reads it, the comparison at the \cmd{FOR} having already happened.
+    \file{backup.cfg} keeps its layout, and a file written before this has 0 or 1 there, which is taken as a bottom tested count, which is what it was.
+    Byte 8 of the ten is \lit{stepDescends}, and a capture of \file{backup.cfg} across a power cycle shows 2 there for \cmd{FORⓉⓄⓅ} against 0 for
+    \cmd{FOR}.
+
+    \textbf{What the mark decides.} \lit{fnNext} takes it as its \lit{keepLastStep} argument, beside the direction bit, and \lit{forStepAndTest} uses it
+    to choose what the counter ends at. A bottom tested row is given the addition only when the body is to run again. A top tested row is given it on the
+    last step as well, so the counter ends one step past the end value. Neither is given a step that could not be taken: an arithmetic error and a short
+    integer that wrapped the word size both leave the counter as it was, there being no value worth keeping.
 
     That packing cost one measurement to find. \lit{fnNext} tested the whole byte for the descending direction, so the new bit made every \cmd{NEXT}
     subtract: a count of 1 to 5 ran one iteration instead of five, with no message. Three sites now test the bit.

@@ -126,6 +126,9 @@
                                a superscript 71B at 0.32, after the machine that placed the test there. \cmd{VALID} now passes it: five
                                places that pair a \cmd{FOR} with its unchecked form knew the other two and not this one, so the step
                                stayed unchecked for ever and the program could be neither stored nor run.}
+    \revision{0.34}{2026-08-31}{\cmd{FORⓉⓄⓅ} ends with its counter one step past the end value, matching ANSI BASIC on all four counter values: the
+                               refusal at the start, the counter after that refusal, the counter at an exit from inside, and the counter after a
+                               structure that ran to its end. \cmd{FOR} and \cmd{FOR⧰} are unchanged.}
 \end{revisions}
 
 % ===================================================================================================
@@ -381,10 +384,15 @@
     after the \cmd{FOR}. A negative step counts down. The comparison is at the \cmd{NEXT}, so the body always runs at least once, until exit at the
     \cmd{NEXT}.
 
-    \emph{The counter keeps its last value} means the value the last iteration ran with, and not that value plus one more step. \cmd{NEXT} works out the
-    next value, compares it, and writes it to the counter only when the body is to run again. The addition that would go past the end is therefore never
-    kept. \cmd{DISPL} in Section \ref{for} ends with the counter at 15 and not at 20, \cmd{FRC3} at $0.9$ and not at $1.2$, and \cmd{F0}, with a start
-    already past its end, at the start value 5.
+    \emph{The counter keeps its last value} applies to \cmd{FOR} and \cmd{FOR⧰}, and means the value the last iteration ran with, not that value plus one
+    more step. \cmd{NEXT} works out the next value, compares it, and writes it to the counter only when the body is to run again. The addition that would
+    go past the end is therefore never kept. \cmd{DISPL} in Section \ref{for} ends with the counter at 15 and not at 20, \cmd{FRC3} at $0.9$ and not at
+    $1.2$, and \cmd{F0}, with a start already past its end, at the start value 5.
+
+    \cmd{FORⓉⓄⓅ} is the exception and keeps the addition that ended it, one step past the end, which is where ANSI BASIC and the HP-71B leave theirs. The
+    write is refused only where there is no value worth keeping: an arithmetic error, and a short integer whose step wrapped the word size. Measured, 1 to
+    3 by 1 ends at 4, 1 to 5 by 2 at 7, and 3 to 1 by $-1$ at 0. \cmd{FTOP}, whose start is already past its end, runs no body and ends at the start value
+    5, since no \cmd{NEXT} runs.
 
     The control values, that is the end value and the step, are placed with the structure in two local registers to its own level, directly above any
     the routine declared. The \cmd{LocR} request must not allow for them, the allocation is automatic. Each nested \cmd{FOR} adds two more, and each

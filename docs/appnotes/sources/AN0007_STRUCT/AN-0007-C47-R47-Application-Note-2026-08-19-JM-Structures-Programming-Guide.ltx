@@ -92,6 +92,8 @@
                                so a start past the end runs none.}
     \revision{0.33}{2026-08-30}{The command is named \cmd{FORⓉⓄⓅ}, for the top of the loop where it makes its comparison. It carried
                                a superscript 71B at 0.32, after the machine that placed the test there.}
+    \revision{0.34}{2026-08-31}{\cmd{FORⓉⓄⓅ} ends with its counter one step past the end value, where \cmd{FOR} and \cmd{FOR⧰} end with the value the
+                               last iteration ran with.}
 \end{revisions}
 
 \vspace{2em}
@@ -320,10 +322,10 @@
 
     \subsection{A FOR/NEXT loop that may not run: \cmd{FORⓉⓄⓅ}}
 
-    \cmd{FORⓉⓄⓅ} counts as \cmd{FOR} does but compares at a different point in the loop. It is set up with the same inputs as \cmd{FOR} in the
-    three stack registers, but compares the start against the end before the body loop is entered. A start already exceeding the end value runs does not run at all and
-    the program continues at the step after the \cmd{NEXT}. Every later comparison is at the \cmd{NEXT}, exactly as in \cmd{FOR}, so the two differ in the
-    first comparison and in nothing else.
+    \cmd{FORⓉⓄⓅ} counts as \cmd{FOR} does but compares at the top of the structure. \cmd{FORⓉⓄⓅ} is set up with the same inputs as \cmd{FOR} in the
+    three stack registers, and initially compares the start against the end and a start already exceeding the end value runs no body at all,
+    and the program continues at the step after the \cmd{NEXT}. Every later comparison is at the \cmd{NEXT}, exactly as in \cmd{FOR}, so the two differ in
+    the first comparison and in what the counter ends at.
 
     Use it where the count could legitimately require no iteration, such as a block of registers with nothing in it yet, or a table with no rows.
     Written with \cmd{FOR} instead, a program would need an \cmd{IF} and a \cmd{GTO} around the whole structure to skip it.
@@ -336,8 +338,11 @@
 
     \subsection{Counter finish}
 
-    The counter keeps the value at the end of the last iteration. \cmd{NEXT} works out the next value, compares it with the end, and updates the
-    counter only if the body is to run again. So \cmd{DISPL} in Section \ref{forloop} ends with its counter at 15 and not at 20.
+    \cmd{FOR} and \cmd{FOR⧰} keep the value the last iteration ran with. \cmd{NEXT} works out the next value, compares it with the end, and updates
+    the counter only if the body is to run again. So \cmd{DISPL} in Section \ref{forloop} ends with its counter at 15 and not at 20.
+
+    \cmd{FORⓉⓄⓅ} keeps the value that ended it, one step past the end, which is also where ANSI BASIC leaves theirs. From 1 to 3 by 1 it ends
+    at 4. A \cmd{FORⓉⓄⓅ} that does not run the body ends with the counter at the start value, as \cmd{FTOP} above ends at 5.
 
     \subsection{Sampling a range}
 

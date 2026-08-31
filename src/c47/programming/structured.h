@@ -153,7 +153,7 @@
   // The two bits of forLoop_t.stepDescends. They share the byte the descending flag already had, so a row is still 10 bytes and backup.cfg keeps its layout: a file
   // written before FORTOP holds 0 or 1 there and reads back as a bottom tested loop, which is what it was.
   #define FOR_STEP_DESCENDS             0x01 // NEXT subtracts the increment instead of adding it
-  #define FOR_TOP_TESTED                0x02 // the FOR compared before the first pass, so a start past the end runs no pass at all
+  #define FOR_TOP_TESTED                0x02 // the FOR compared before the first pass, so a start past the end runs no pass and its NEXT leaves the counter past the end
   #define FOR_MAX_LOCALS                  99 // what allocateLocalRegisters() permits a subroutine level, so 49 FOR structures fit one level, above the 18 the table holds
   // Display
   #define OPTION_STRUCT_INDENT               // PEM and XPORTP indent a structure's body; off gives the columns of the build before STRUCT
