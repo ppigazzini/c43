@@ -120,6 +120,21 @@ not ours to redistribute. No checker uses it. Having it here *would*
 help anyone writing documentation, so it is worth asking about
 separately rather than assuming the answer.
 
+## Two things already done, so they are not promises
+
+* **The export can leave that column out.** RefDB47 gained
+  `export tsv --no-curated`, which omits it from the three tables where
+  it appears. The column is last in each, so dropping it is a suffix
+  truncation and consumers notice nothing. Verified: the default export
+  is byte-identical to before, and the manual's checkers still succeed
+  against the reduced set: 3250 `\cmd` uses with 0 unknown and 0
+  unresolved, 264 `\menu` uses with 0 bad, 480 key legends with 0
+  findings.
+* **The manual's checkers already run from a plain tracked directory**,
+  with no sibling checkout and no database, given only the TSVs. That is
+  what makes the layout above possible without anyone here installing
+  anything.
+
 ## One cost this would create
 
 The eight build jobs here have no `changes:` gating, so once
