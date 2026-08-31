@@ -85,6 +85,10 @@ Run that three times, then copy the PDF to `docs/appnotes/` under the published 
 - **lualatex.** The package calls `\RequireLuaTeX` and stops under pdflatex or xelatex.
 - **TeX Live 2023 or later**, for TeX Gyre Heros, New Computer Modern Sans Math, tcolorbox, titlesec,
   tocloft, booktabs, pgfplots and unicode-math. Nothing else has to be installed.
+- **`res/fonts/C47__StandardFont.ttf`**, the calculator's own display font, taken from this repository
+  four directories above a note. The key legends on the keyboard maps are set in it, and it is the only
+  face that has the firmware's glyphs. Without it the legends fall back to the body face, which has none
+  of them, and the build stops on the missing characters rather than publishing a map with holes in it.
 - **JuliaMono**, from <https://juliamono.netlify.app>. This is the one font the package cannot supply
   from TeX Live. The `\screen` and `\prog` boxes reproduce the calculator display and need its glyphs
   literally. Without it the package falls back to DejaVu Sans Mono and warns during the build.
@@ -110,6 +114,38 @@ Run that three times, then copy the PDF to `docs/appnotes/` under the published 
 | Markup | `\lsc` `\swatch` — the rest moved to `c47names.sty`, below |
 | Front matter | `\notenumber` `\noteshorttitle` `\notedate` `\notetitle` `\notehead`, `revisions` + `\revision` |
 | Back matter | `\colophon`, `\authorblock`, `\authors` + `\contributor`, `\keyboardappendix`, `\ckeyboard` `\rkeyboard`, `\kc` `\shiftcell` |
+
+**A key legend is not always the command name.** `\key` and the keyboard maps print the legend on the bezel.
+`\cmd` prints the name in the catalog. The change-sign key is `+/-` on the bezel and `CHS` in the catalog,
+`items.c` item 97, and each spelling is correct in its own macro. Undo runs the other way: the catalog names
+it `UNDO`, item 1723, and `⎌` is its soft-key label, which is `\cmdmenu`.
+
+**A command name and a listing of it are spelled differently.** `\cmd` is set in the calculator's own face, so
+every character in its argument has to be one the firmware draws. `\prog` is a rejig listing set in JuliaMono,
+and rejig writes the same names in ordinary Unicode. `FORⓉⓄⓅ` is U+24C9 U+24C4 U+24C5 in a `\cmd` and `FORᵀᴼᴾ`
+is U+1D40 U+1D3C U+1D3E in a `\prog`; `FOR𝑦ˣ` and `CL𝑥` use U+1D466 and U+1D465, which the calculator font
+also does not have. Neither spelling is wrong. Each belongs in one macro and not the other.
+
+`FORᵀᴼᴾ` in a `\cmd` is the one to watch, because it half works. U+1D40 `ᵀ` is in the calculator font and
+U+1D3C `ᴼ` and U+1D3E `ᴾ` are not, so the build reports two missing characters where the name has three, and a
+partial count reads as a font problem rather than as the wrong spelling. There is no fallback on the
+calculator face, deliberately, so any such spelling stops the build instead of printing a lookalike.
+
+Checking a note is a scan of every `\cmd`, `\cmdi`, `\cmdM`, `\cmdmenu`, `\menu`, `\vr` and `\screen` argument
+against the font's own cmap. On AN0007, 2026-08-31: 1491 arguments, 88 distinct codepoints, all of them drawn
+by the font, and the four above confined to `\prog`.
+
+# c47keys.sty
+
+The **spelling** of a key legend, written once. It defines the 25 legends that need a glyph from
+`C47__StandardFont.ttf`, one `\kl…` macro each, named after what the key does rather than after the glyph it
+is drawn with. `c47appnote.sty` requires it, and both keyboard maps name their legends instead of spelling
+them.
+
+Every definition gives the codepoint and the `fonts.h` macro the glyph comes from, so a spelling can be
+checked against the firmware without leaving the repository. A legend that is plain ASCII is not defined
+here, and is typed into the map directly. The owner's manual can load the file the same way it loads
+`c47names.sty`.
 
 # c47names.sty
 
