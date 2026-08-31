@@ -1,0 +1,5 @@
+# Build artefacts a no-publish run leaves beside the source, where the root
+# .gitignore does not reach them. The pass logs are the diagnostic when a
+# build stops, so they are kept on disk and only kept out of git.
+*.pass[0-9].txt
+*-out.pdf

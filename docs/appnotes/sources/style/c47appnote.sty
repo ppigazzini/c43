@@ -534,6 +534,16 @@
 \RequirePackage{c47names}
 
 % ---------------------------------------------------------------------------------------------------
+% Key legend spellings
+%
+% The legends that need a glyph from the calculator font are named in c47keys.sty rather than typed
+% here. The two maps below spell 99 legends the same way as each other, so each was written twice, and
+% nine of them were written wrong: an ASCII letter where the firmware has its own glyph. Naming them
+% makes the two maps share one spelling, and lets a note or the manual name the same legend in prose.
+% ---------------------------------------------------------------------------------------------------
+\RequirePackage{c47keys}
+
+% ---------------------------------------------------------------------------------------------------
 % Front matter
 %
 % The four macros below are set in the preamble. \notehead prints the masthead from them, and the
@@ -711,6 +721,10 @@
 % The key legends are set at twice the size the first draft used, 18pt on the key and 12.6pt for the
 % f and g labels.
 %
+% x² is drawn as \klXSQ, the superscript 2 at U+2162. c47keys.sty gives the reason. The \prog and
+% \screen boxes are set in JuliaMono and write x² with U+00B2, which the calculator font does not have,
+% so one key is spelled two ways in a note.
+%
 % \kbnarrow narrows the drawing. Every key width and every x coordinate is multiplied by it, and the row
 % pitch and the key height are left alone, so the keys stop being wide and squat and the whole
 % picture loses the same fraction of its width. \resizebox takes the same fraction of the text
@@ -741,36 +755,36 @@
 
 \newcommand{\ckeyboard}{%
 \begin{center}\resizebox{\kbnarrow\textwidth}{!}{\begin{tikzpicture}[x=1mm,y=1mm]
-\kc{12}{0}{22}{→I}{Σ+}{a b/c}
-\kc{36}{0}{22}{y⒙}{1/x}{\#}
-\kc{60}{0}{22}{xⅢ}{√x}{.ms}
-\kc{84}{0}{22}{10⒙}{LOG}{.d}
-\kc{108}{0}{22}{e⒙}{LN}{LBL}
-\kc{132}{0}{22}{α}{XEQ}{GTO}
-\kc{12}{-21}{22}{|x|}{STO}{∡}
-\kc{36}{-21}{22}{\%}{RCL}{Δ\%}
-\kc{60}{-21}{22}{π}{R↓}{⒙√y}
-\kc{84}{-21}{22}{ASIN}{SIN}{i}
-\kc{108}{-21}{22}{ACOS}{COS}{→R}
-\kc{132}{-21}{22}{ATAN}{TAN}{→P}
+\kc{12}{0}{22}{\klTOI}{\klSIGMAPLUS}{a b/c}
+\kc{36}{0}{22}{\klYX}{1/x}{\#}
+\kc{60}{0}{22}{\klXSQ}{\klSQRT}{.ms}
+\kc{84}{0}{22}{\klTENX}{LOG}{.d}
+\kc{108}{0}{22}{\klEX}{LN}{LBL}
+\kc{132}{0}{22}{\klALPHA}{XEQ}{GTO}
+\kc{12}{-21}{22}{|x|}{STO}{\klANGLE}
+\kc{36}{-21}{22}{\%}{RCL}{\klDPCT}
+\kc{60}{-21}{22}{\klPI}{\klRDOWN}{\klXROOTY}
+\kc{84}{-21}{22}{ASIN}{SIN}{\klI}
+\kc{108}{-21}{22}{ACOS}{COS}{\klTOR}
+\kc{132}{-21}{22}{ATAN}{TAN}{\klTOP}
 \kc{24}{-42}{46}{COMPLEX}{ENTER}{CPX}
-\kc{60}{-42}{22}{LASTx}{x⇄y}{STK}
+\kc{60}{-42}{22}{LASTx}{\klXEXY}{STK}
 \kc{84}{-42}{22}{MODE}{+/-}{TRG}
 \kc{108}{-42}{22}{DISP}{EEX}{EXP}
-\kc{132}{-42}{22}{UNDO}{←}{CLR}
-\kc{14.4}{-63}{27}{BST}{↑}{REGS}
+\kc{132}{-42}{22}{UNDO}{\klBACKSP}{CLR}
+\kc{14.4}{-63}{27}{BST}{\klUP}{REGS}
 \kc{43.2}{-63}{27}{EQN}{7}{HOME}
 \kc{72}{-63}{27}{ADV}{8}{FIN}
 \kc{100.8}{-63}{27}{MATX}{9}{X.FN}
-\kc{129.6}{-63}{27}{STAT}{÷}{PLOT}
-\kc{14.4}{-84}{27}{SST}{↓}{FLGS}
+\kc{129.6}{-63}{27}{STAT}{\klDIV}{PLOT}
+\kc{14.4}{-84}{27}{SST}{\klDOWN}{FLGS}
 \kc{43.2}{-84}{27}{BASE}{4}{BITS}
 \kc{72}{-84}{27}{CONV}{5}{CLK}
 \kc{100.8}{-84}{27}{FLAG}{6}{REAL}
-\kc{129.6}{-84}{27}{PROB}{×}{INTS}
+\kc{129.6}{-84}{27}{PROB}{\klMUL}{INTS}
 \shiftcell{14.4}{-105}{27}{\textcolor{fcol}{f}\,/\,\textcolor{gcol}{g}}
 \kc{43.2}{-105}{27}{ASN}{1}{KEYS}
-\kc{72}{-105}{27}{USER}{2}{α.FN}
+\kc{72}{-105}{27}{USER}{2}{\klALPHAFN}
 \kc{100.8}{-105}{27}{P.FN}{3}{LOOP}
 \kc{129.6}{-105}{27}{PRINT}{-}{I/O}
 \kc{14.4}{-126}{27}{OFF}{EXIT}{SNAP}
@@ -782,37 +796,37 @@
 
 \newcommand{\rkeyboard}{%
 \begin{center}\resizebox{\kbnarrow\textwidth}{!}{\begin{tikzpicture}[x=1mm,y=1mm]
-\kc{12}{0}{22}{i}{xⅢ}{→R}
-\kc{36}{0}{22}{i⊚}{√x}{→P}
+\kc{12}{0}{22}{\klI}{\klXSQ}{\klTOR}
+\kc{36}{0}{22}{\klICPX}{\klSQRT}{\klTOP}
 \kc{60}{0}{22}{x!}{1/x}{.ms}
-\kc{84}{0}{22}{⒙√y}{y⒙}{.d}
-\kc{108}{0}{22}{10⒙}{LOG}{→I}
-\kc{132}{0}{22}{e⒙}{LN}{\#}
-\kc{12}{-21}{22}{|x|}{STO}{∡}
-\kc{36}{-21}{22}{\%}{RCL}{Δ\%}
-\kc{60}{-21}{22}{π}{R↓}{R↑}
+\kc{84}{0}{22}{\klXROOTY}{\klYX}{.d}
+\kc{108}{0}{22}{\klTENX}{LOG}{\klTOI}
+\kc{132}{0}{22}{\klEX}{LN}{\#}
+\kc{12}{-21}{22}{|x|}{STO}{\klANGLE}
+\kc{36}{-21}{22}{\%}{RCL}{\klDPCT}
+\kc{60}{-21}{22}{\klPI}{\klRDOWN}{\klRUP}
 \kc{84}{-21}{22}{USER}{DRG}{ASN}
 \shiftcell{108}{-21}{22}{\textcolor{fcol}{f}}
 \shiftcell{132}{-21}{22}{\textcolor{gcol}{g}}
 \kc{24}{-42}{46}{COMPLEX}{ENTER}{CPX}
-\kc{60}{-42}{22}{LASTx}{x⇄y}{STK}
+\kc{60}{-42}{22}{LASTx}{\klXEXY}{STK}
 \kc{84}{-42}{22}{DISP}{+/-}{TRG}
 \kc{108}{-42}{22}{PFX}{EEX}{EXP}
-\kc{132}{-42}{22}{UNDO}{←}{CLR}
-\kc{14.4}{-63}{27}{α}{XEQ}{GTO}
+\kc{132}{-42}{22}{UNDO}{\klBACKSP}{CLR}
+\kc{14.4}{-63}{27}{\klALPHA}{XEQ}{GTO}
 \kc{43.2}{-63}{27}{SIN}{7}{ASIN}
 \kc{72}{-63}{27}{COS}{8}{ACOS}
 \kc{100.8}{-63}{27}{TAN}{9}{ATAN}
-\kc{129.6}{-63}{27}{STAT}{÷}{PLOT}
-\kc{14.4}{-84}{27}{BST}{↑}{REGS}
+\kc{129.6}{-63}{27}{STAT}{\klDIV}{PLOT}
+\kc{14.4}{-84}{27}{BST}{\klUP}{REGS}
 \kc{43.2}{-84}{27}{BASE}{4}{BITS}
 \kc{72}{-84}{27}{INTS}{5}{REAL}
 \kc{100.8}{-84}{27}{MATX}{6}{X.FN}
-\kc{129.6}{-84}{27}{EQN}{×}{ADV}
-\kc{14.4}{-105}{27}{SST}{↓}{FLGS}
+\kc{129.6}{-84}{27}{EQN}{\klMUL}{ADV}
+\kc{14.4}{-105}{27}{SST}{\klDOWN}{FLGS}
 \kc{43.2}{-105}{27}{PREF}{1}{KEYS}
 \kc{72}{-105}{27}{CONV}{2}{CLK}
-\kc{100.8}{-105}{27}{FLAG}{3}{α.FN}
+\kc{100.8}{-105}{27}{FLAG}{3}{\klALPHAFN}
 \kc{129.6}{-105}{27}{PROB}{-}{FIN}
 \kc{14.4}{-126}{27}{OFF}{EXIT}{INFO}
 \kc{43.2}{-126}{27}{VIEW}{0}{I/O}
