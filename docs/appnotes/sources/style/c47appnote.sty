@@ -93,6 +93,25 @@
      \PackageWarning{c47appnote}{JuliaMono not found; falling back to DejaVu Sans Mono.\MessageBreak
        Calculator glyphs in screen and program boxes may not render.\MessageBreak
        Install JuliaMono from https://juliamono.netlify.app}}
+  % The calculator's own display font, for the key legends of the keyboard maps: a key is printed
+  % with the glyph the firmware draws rather than a mathematical lookalike. The path is relative to
+  % a note's own source directory, which is where the note is built.
+  \IfFileExists{../../../../res/fonts/C47__StandardFont.ttf}
+    {\newfontfamily\ckeyfont{C47__StandardFont.ttf}[Path=../../../../res/fonts/,
+       Scale=MatchLowercase]}
+    {\newcommand{\ckeyfont}{\sffamily}%
+     \PackageWarning{c47appnote}{C47__StandardFont.ttf not found; the key legends take the body
+       face.}}
+  % The face a drawn key label is set in. Heros has no Unicode subscripts, so a soft key named Sigma
+  % sub n printed as a bare Sigma and the note still built. c47names sets a key in \texttt for that
+  % reason. This keeps Heros and takes only the glyphs it lacks from the mono face.
+  \IfFontExistsTF{JuliaMono}
+    {\directlua{luaotfload.add_fallback("c47keyfb", {"JuliaMono:mode=node;"})}%
+     \newfontfamily\ckeylabel{TeX Gyre Heros}[Scale=0.94, RawFeature={fallback=c47keyfb}]}
+    {\newcommand{\ckeylabel}{\sffamily}}
+\else
+  \newcommand{\ckeyfont}{\sffamily}
+  \newcommand{\ckeylabel}{\sffamily}
 \fi
 
 % Sans mathematics needs unicode-math, which supplies its own symbols; without it the keyboard maps
@@ -245,7 +264,7 @@
 % is square: these reproduce a moulded key, not a user-interface button.
 % ---------------------------------------------------------------------------------------------------
 \tikzset{keybase/.style={rounded corners=1pt, minimum height=3.6mm, inner ysep=0pt,
-  inner xsep=2.6pt, font=\sffamily\footnotesize}}
+  inner xsep=2.6pt, font=\ckeylabel\footnotesize}}
 \newcommand{\kbx}[3]{\tikz[baseline=(n.base)]{\node[keybase, draw=#1, line width=0.55pt,
   fill=white, text=#2] (n) {\strut #3};}}
 \newcommand{\shsq}[2]{\tikz[baseline=(s.base)]{\node[keybase, sharp corners, inner xsep=2.2pt,
@@ -496,7 +515,8 @@
 % ---------------------------------------------------------------------------------------------------
 % Front matter
 %
-% Set these four in the preamble. \notehead prints the masthead and the running heads follow from them.
+% The four macros below are set in the preamble. \notehead prints the masthead from them, and the
+% running heads take the same values.
 % ---------------------------------------------------------------------------------------------------
 \newcommand{\can@number}{000}
 \newcommand{\can@short}{Untitled}
@@ -506,14 +526,13 @@
 \newcommand{\noteshorttitle}[1]{\renewcommand{\can@short}{#1}}
 \newcommand{\notedate}[1]{\renewcommand{\can@date}{#1}}
 \newcommand{\notetitle}[1]{\renewcommand{\can@title}{#1}}
-% There is deliberately no byline here. The author is named once, in \authorblock at the back, beside
-% the colophon; a name under the title would only repeat it.
+% There is no byline here. The author is named once, in \authorblock at the back, beside the
+% colophon. A second name under the title repeats it.
 
-% Running heads. Quiet, letterspaced, one hairline under the header and none under the footer. The
-% page number is the only thing on the furniture printed in full ink, because it is the only thing a
-% reader ever looks for there.
-% Prose furniture is set in the grotesque and letterspaced; anything machine-readable -- a note
-% number, a date, a page count -- is set in the display face, so a value never looks like a word.
+% The running heads are letterspaced and set in the quiet ink, with one hairline under the header and
+% none under the footer. The page number is the only part of the furniture printed in full ink.
+% Prose furniture is set in the grotesque and letterspaced. Anything machine-readable, a note number,
+% a date or a page count, is set in the display face, so a value and a word are never in one face.
 \fancyhf{}
 \newcommand{\can@furniture}{\fontsize{7.4}{9}\selectfont\color{soft}}
 \newcommand{\can@meta}{\ttfamily\fontsize{7.8}{9}\selectfont\color{soft}}
@@ -527,15 +546,16 @@
 \renewcommand{\headrule}{{\color{keyink!25}\can@headrule}}
 \pagestyle{fancy}
 
-% The masthead page carries no running head, because the masthead is one. The footer stays put so the
-% page numbering reads the same on every page.
+% The masthead page prints no running head, because the masthead already names the note and the date.
+% The footer is unchanged, so the page numbering runs the same on every page.
 \fancypagestyle{canfirst}{%
   \fancyhf{}%
   \fancyfoot[R]{{\can@meta\textcolor{keyink}{\textbf{\thepage}}/\pageref{LastPage}}}%
   \renewcommand{\headrulewidth}{0pt}%
   \renewcommand{\footrulewidth}{0pt}}
 
-% \notehead   the masthead: a datasheet header, flush left, closed by the one 1pt rule in the design
+% \notehead   the masthead: a datasheet header, flush left, closed by the one 1pt rule in the design.
+%             The licence identifier comes above that rule, so nothing is printed after it.
 \newcommand{\notehead}{%
   \thispagestyle{canfirst}%
   \noindent\begin{minipage}{\textwidth}
@@ -545,10 +565,10 @@
     {\color{keyink!25}\rule{\textwidth}{0.4pt}}\par
     \vspace{9pt}
     {\fontsize{21}{24}\selectfont\bfseries\color{keyink}\can@title}\par
-    \vspace{9pt}
-    {\color{keyink}\rule{\textwidth}{1pt}}\par
-    \vspace{2.5pt}
+    \vspace{6pt}
     {\can@meta GFDL-1.3-or-later}\par
+    \vspace{4pt}
+    {\color{keyink}\rule{\textwidth}{1pt}}\par
   \end{minipage}\par
   \vspace{1.6em}}
 
@@ -656,48 +676,76 @@
 % \ckeyboard  \rkeyboard        the whole map, ready to drop on a page
 % \keyboardappendix             both maps, each on its own page, labelled fig:ckbd and fig:rkbd
 % ---------------------------------------------------------------------------------------------------
+% The key legends are set at twice the size the first draft used, 18pt on the key and 12.6pt for the
+% f and g labels.
+%
+% x² is drawn as xⅢ, U+2162. C47__StandardFont.ttf has no U+00B2, and \ckeyfont takes no fallback, so
+% U+00B2 in a map is dropped and build-note-100.sh stops on the missing character. U+2160 to U+2169
+% are the font's superscript digits, which makes U+2162 the superscript 2. The \prog and \screen boxes
+% are set in JuliaMono and write x² with U+00B2, so one key is spelled two ways in a note.
+%
+% \kbnarrow narrows the drawing. Every key width and every x coordinate is multiplied by it, and the row
+% pitch and the key height are left alone, so the keys stop being wide and squat and the whole
+% picture loses the same fraction of its width. \resizebox takes the same fraction of the text
+% width, so narrowing the drawing does not magnify what is inside it.
+\newcommand{\kbnarrow}{0.666}
+% The legends are twice the size they were, so the band between two key rows now has to hold two
+% lines of 12.6pt rather than two of 6.3pt. \kbtall opens the row pitch by the same measure, which
+% keeps a clear gap between one key's g label and the next key's f label. There is page height for
+% it: the drawing still finishes well inside the text block.
+\newcommand{\kbtall}{1.15}
+\newlength{\kbw}
+\newlength{\kbxp}
+\newlength{\kbyp}
 \tikzset{kbcell/.style={draw=keyink, line width=0.6pt, rounded corners=1pt, fill=white,
-  minimum height=8mm, inner sep=1pt, font=\sffamily\small\bfseries, text=keyink}}
+  minimum height=8mm, inner sep=1pt, font=\ckeyfont\fontsize{18}{20}\selectfont, text=keyink}}
 \newcommand{\kc}[6]{%
-  \node[kbcell, minimum width=#3 mm] at (#1 mm,#2 mm) {#5};%
-  \node[font=\sffamily\fontsize{6.3}{7}\selectfont, text=fcol, anchor=south] at (#1 mm,#2 mm+5.1mm) {#4};%
-  \node[font=\sffamily\fontsize{6.3}{7}\selectfont, text=gcol, anchor=north] at (#1 mm,#2 mm-5.1mm) {#6};}
-\newcommand{\shiftcell}[4]{\node[kbcell, minimum width=#3 mm] at (#1 mm,#2 mm) {#4};}
+  \setlength{\kbw}{#3mm}\setlength{\kbw}{\kbnarrow\kbw}%
+  \setlength{\kbxp}{#1mm}\setlength{\kbxp}{\kbnarrow\kbxp}%
+  \setlength{\kbyp}{#2mm}\setlength{\kbyp}{\kbtall\kbyp}%
+  \node[kbcell, minimum width=\kbw] at (\kbxp,\kbyp) {#5};%
+  \node[font=\ckeyfont\fontsize{12.6}{14}\selectfont, text=fcol, anchor=south] at (\kbxp,\kbyp+5.1mm) {#4};%
+  \node[font=\ckeyfont\fontsize{12.6}{14}\selectfont, text=gcol, anchor=north] at (\kbxp,\kbyp-5.1mm) {#6};}
+\newcommand{\shiftcell}[4]{%
+  \setlength{\kbw}{#3mm}\setlength{\kbw}{\kbnarrow\kbw}%
+  \setlength{\kbxp}{#1mm}\setlength{\kbxp}{\kbnarrow\kbxp}%
+  \setlength{\kbyp}{#2mm}\setlength{\kbyp}{\kbtall\kbyp}%
+  \node[kbcell, minimum width=\kbw] at (\kbxp,\kbyp) {#4};}
 
 \newcommand{\ckeyboard}{%
-\begin{center}\resizebox{\textwidth}{!}{\begin{tikzpicture}[x=1mm,y=1mm]
-\kc{12}{0}{22}{$\rightarrow$I}{$\Sigma$+}{a b/c}
-\kc{36}{0}{22}{$y^{x}$}{$1/x$}{\#}
-\kc{60}{0}{22}{$x^{2}$}{$\sqrt{x}$}{.ms}
-\kc{84}{0}{22}{$10^{x}$}{LOG}{.d}
-\kc{108}{0}{22}{$e^{x}$}{LN}{LBL}
-\kc{132}{0}{22}{$\alpha$}{XEQ}{GTO}
-\kc{12}{-21}{22}{$|x|$}{STO}{$\measuredangle$}
-\kc{36}{-21}{22}{\%}{RCL}{$\Delta$\%}
-\kc{60}{-21}{22}{$\pi$}{R$\downarrow$}{$\sqrt[x]{y}$}
-\kc{84}{-21}{22}{ASIN}{SIN}{\textit{i}}
-\kc{108}{-21}{22}{ACOS}{COS}{$\rightarrow$R}
-\kc{132}{-21}{22}{ATAN}{TAN}{$\rightarrow$P}
+\begin{center}\resizebox{\kbnarrow\textwidth}{!}{\begin{tikzpicture}[x=1mm,y=1mm]
+\kc{12}{0}{22}{→I}{Σ+}{a b/c}
+\kc{36}{0}{22}{yˣ}{1/x}{\#}
+\kc{60}{0}{22}{xⅢ}{√Ϳ}{.ms}
+\kc{84}{0}{22}{10ˣ}{LOG}{.d}
+\kc{108}{0}{22}{ⅇˣ}{LN}{LBL}
+\kc{132}{0}{22}{α}{XEQ}{GTO}
+\kc{12}{-21}{22}{|x|}{STO}{∡}
+\kc{36}{-21}{22}{\%}{RCL}{Δ\%}
+\kc{60}{-21}{22}{π}{R↓}{∜Ȳ}
+\kc{84}{-21}{22}{ASIN}{SIN}{ⅈ}
+\kc{108}{-21}{22}{ACOS}{COS}{→R}
+\kc{132}{-21}{22}{ATAN}{TAN}{→P}
 \kc{24}{-42}{46}{COMPLEX}{ENTER}{CPX}
-\kc{60}{-42}{22}{LASTx}{x$\rightleftarrows$y}{STK}
-\kc{84}{-42}{22}{MODE}{+/$-$}{TRG}
+\kc{60}{-42}{22}{LASTx}{x⇄y}{STK}
+\kc{84}{-42}{22}{MODE}{+/-}{TRG}
 \kc{108}{-42}{22}{DISP}{EEX}{EXP}
-\kc{132}{-42}{22}{UNDO}{$\leftarrow$}{CLR}
-\kc{14.4}{-63}{27}{BST}{$\uparrow$}{REGS}
+\kc{132}{-42}{22}{UNDO}{←}{CLR}
+\kc{14.4}{-63}{27}{BST}{↑}{REGS}
 \kc{43.2}{-63}{27}{EQN}{7}{HOME}
 \kc{72}{-63}{27}{ADV}{8}{FIN}
 \kc{100.8}{-63}{27}{MATX}{9}{X.FN}
-\kc{129.6}{-63}{27}{STAT}{$\div$}{PLOT}
-\kc{14.4}{-84}{27}{SST}{$\downarrow$}{FLGS}
+\kc{129.6}{-63}{27}{STAT}{÷}{PLOT}
+\kc{14.4}{-84}{27}{SST}{↓}{FLGS}
 \kc{43.2}{-84}{27}{BASE}{4}{BITS}
 \kc{72}{-84}{27}{CONV}{5}{CLK}
 \kc{100.8}{-84}{27}{FLAG}{6}{REAL}
-\kc{129.6}{-84}{27}{PROB}{$\times$}{INTS}
+\kc{129.6}{-84}{27}{PROB}{×}{INTS}
 \shiftcell{14.4}{-105}{27}{\textcolor{fcol}{f}\,/\,\textcolor{gcol}{g}}
 \kc{43.2}{-105}{27}{ASN}{1}{KEYS}
-\kc{72}{-105}{27}{USER}{2}{$\alpha$.FN}
+\kc{72}{-105}{27}{USER}{2}{α.FN}
 \kc{100.8}{-105}{27}{P.FN}{3}{LOOP}
-\kc{129.6}{-105}{27}{PRINT}{$-$}{I/O}
+\kc{129.6}{-105}{27}{PRINT}{-}{I/O}
 \kc{14.4}{-126}{27}{OFF}{EXIT}{SNAP}
 \kc{43.2}{-126}{27}{VIEW}{0}{STOPW}
 \kc{72}{-126}{27}{SHOW}{.}{INFO}
@@ -706,39 +754,39 @@
 \end{tikzpicture}}\end{center}}
 
 \newcommand{\rkeyboard}{%
-\begin{center}\resizebox{\textwidth}{!}{\begin{tikzpicture}[x=1mm,y=1mm]
-\kc{12}{0}{22}{\textit{i}}{$x^{2}$}{$\rightarrow$R}
-\kc{36}{0}{22}{\textit{i}$_{\odot}$}{$\sqrt{x}$}{$\rightarrow$P}
-\kc{60}{0}{22}{$x!$}{$1/x$}{.ms}
-\kc{84}{0}{22}{$\sqrt[x]{y}$}{$y^{x}$}{.d}
-\kc{108}{0}{22}{$10^{x}$}{LOG}{$\rightarrow$I}
-\kc{132}{0}{22}{$e^{x}$}{LN}{\#}
-\kc{12}{-21}{22}{$|x|$}{STO}{$\measuredangle$}
-\kc{36}{-21}{22}{\%}{RCL}{$\Delta$\%}
-\kc{60}{-21}{22}{$\pi$}{R$\downarrow$}{R$\uparrow$}
+\begin{center}\resizebox{\kbnarrow\textwidth}{!}{\begin{tikzpicture}[x=1mm,y=1mm]
+\kc{12}{0}{22}{ⅈ}{xⅢ}{→R}
+\kc{36}{0}{22}{ⅈ⊚}{√Ϳ}{→P}
+\kc{60}{0}{22}{x!}{1/x}{.ms}
+\kc{84}{0}{22}{∜Ȳ}{yˣ}{.d}
+\kc{108}{0}{22}{10ˣ}{LOG}{→I}
+\kc{132}{0}{22}{ⅇˣ}{LN}{\#}
+\kc{12}{-21}{22}{|x|}{STO}{∡}
+\kc{36}{-21}{22}{\%}{RCL}{Δ\%}
+\kc{60}{-21}{22}{π}{R↓}{R↑}
 \kc{84}{-21}{22}{USER}{DRG}{ASN}
 \shiftcell{108}{-21}{22}{\textcolor{fcol}{f}}
 \shiftcell{132}{-21}{22}{\textcolor{gcol}{g}}
 \kc{24}{-42}{46}{COMPLEX}{ENTER}{CPX}
-\kc{60}{-42}{22}{LASTx}{x$\rightleftarrows$y}{STK}
-\kc{84}{-42}{22}{DISP}{+/$-$}{TRG}
+\kc{60}{-42}{22}{LASTx}{x⇄y}{STK}
+\kc{84}{-42}{22}{DISP}{+/-}{TRG}
 \kc{108}{-42}{22}{PFX}{EEX}{EXP}
-\kc{132}{-42}{22}{UNDO}{$\leftarrow$}{CLR}
-\kc{14.4}{-63}{27}{$\alpha$}{XEQ}{GTO}
+\kc{132}{-42}{22}{UNDO}{←}{CLR}
+\kc{14.4}{-63}{27}{α}{XEQ}{GTO}
 \kc{43.2}{-63}{27}{SIN}{7}{ASIN}
 \kc{72}{-63}{27}{COS}{8}{ACOS}
 \kc{100.8}{-63}{27}{TAN}{9}{ATAN}
-\kc{129.6}{-63}{27}{STAT}{$\div$}{PLOT}
-\kc{14.4}{-84}{27}{BST}{$\uparrow$}{REGS}
+\kc{129.6}{-63}{27}{STAT}{÷}{PLOT}
+\kc{14.4}{-84}{27}{BST}{↑}{REGS}
 \kc{43.2}{-84}{27}{BASE}{4}{BITS}
 \kc{72}{-84}{27}{INTS}{5}{REAL}
 \kc{100.8}{-84}{27}{MATX}{6}{X.FN}
-\kc{129.6}{-84}{27}{EQN}{$\times$}{ADV}
-\kc{14.4}{-105}{27}{SST}{$\downarrow$}{FLGS}
+\kc{129.6}{-84}{27}{EQN}{×}{ADV}
+\kc{14.4}{-105}{27}{SST}{↓}{FLGS}
 \kc{43.2}{-105}{27}{PREF}{1}{KEYS}
 \kc{72}{-105}{27}{CONV}{2}{CLK}
-\kc{100.8}{-105}{27}{FLAG}{3}{$\alpha$.FN}
-\kc{129.6}{-105}{27}{PROB}{$-$}{FIN}
+\kc{100.8}{-105}{27}{FLAG}{3}{α.FN}
+\kc{129.6}{-105}{27}{PROB}{-}{FIN}
 \kc{14.4}{-126}{27}{OFF}{EXIT}{INFO}
 \kc{43.2}{-126}{27}{VIEW}{0}{I/O}
 \kc{72}{-126}{27}{SHOW}{.}{a b/c}
