@@ -755,7 +755,8 @@ bool_t isFunctionOldParam16(uint16_t func) {
           case ITM_USERMODE:       doNotAddStep =  getSystemFlag(FLAG_ALPHA); break;
           case ITM_EDIT:           doNotAddStep = !getSystemFlag(FLAG_ALPHA); break;
           case ITM_VALID:
-          case ITM_AUTOVALID:      doNotAddStep = true; break;
+          case ITM_AUTOVALID:
+          case ITM_CLSTRUC:        doNotAddStep = true; break;
           default:;
         }
 

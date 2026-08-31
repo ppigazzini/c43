@@ -577,6 +577,10 @@ void _exportProgram(uint16_t label, ioFilePath_t path) {
 
 
 void fnExportProgram(uint16_t label) {
+  if(calcMode == CM_PEM) { // _exportProgram selects a program between saving and restoring the editor position, and a run started after that does not return
+    displayCalcErrorMessage(ERROR_OPERATION_UNDEFINED, ERR_REGISTER_LINE, REGISTER_X);
+    return;
+  }
   _exportProgram(label, ioPathExportRTFProgram);
 }
 

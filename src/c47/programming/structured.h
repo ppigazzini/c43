@@ -40,8 +40,11 @@
   REPEAT 139 119  UNTIL 139 120    the loop that tests at the bottom, three bytes each with a partner
                                   number, the same as IF and DO
 
+  FORᵀᴼᴾ 139 122  FORᵀᴼᴾₓ 139 123  the FOR that compares before the first pass, and its not
+                                  checked form, the same operand forms and the same NEXT
+
   VALID 139 115   AUTOVALID 139 116  never enter a program: items.c sets doNotAddStep on
-                                  both, so they cost no program memory
+  CLSTRUC 139 121                 all three, so they cost no program memory
 
 ══════════════════════════════════════════════════════════════════════════════════
  2.  LABEL LIST               RAM, rebuilt by scanLabelsAndPrograms on every edit
@@ -58,7 +61,8 @@
               sim  (64-bit) 24 bytes, measured 20 entries = 480 bytes
 
      gets an entry:  ELSE  ENDIF  DO  ENDDO  REPEAT  UNTIL  FOR  NEXT  FORₓ  NEXTₓ  FORʸˣ  FORʸˣₓ
-     gets nothing :  IF  WHILE  VALID
+                     FORᵀᴼᴾ  FORᵀᴼᴾₓ
+     gets nothing :  IF  WHILE  VALID  CLSTRUC
      option off: no structure entries at all
 
 ══════════════════════════════════════════════════════════════════════════════════
@@ -105,7 +109,8 @@
  5.  A RUNNING FOR            RAM, local registers, allocated by FOR, freed by NEXT
 ══════════════════════════════════════════════════════════════════════════════════
 
-     FOR takes  Z=start  Y=end  X=step, and keeps two of them. FORʸˣ takes
+     FOR takes  Z=start  Y=end  X=step, and keeps two of them. FORᵀᴼᴾ takes the same
+     three and differs only in comparing before the first pass. FORʸˣ takes
      Y=start  X=end and makes the step itself, after which it is the same loop:
 
      local level ┌─────────────────┬─────────────────┐

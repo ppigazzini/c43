@@ -94,6 +94,8 @@
                                a superscript 71B at 0.32, after the machine that placed the test there.}
     \revision{0.34}{2026-08-31}{\cmd{FORⓉⓄⓅ} ends with its counter one step past the end value, where \cmd{FOR} and \cmd{FOR⧰} end with the value the
                                last iteration ran with.}
+    \revision{0.35}{2026-08-31}{Counter finish names the two cases where that last step cannot be taken, so the counter ends at the value the last
+                               iteration ran with instead.}
 \end{revisions}
 
 \vspace{2em}
@@ -111,7 +113,8 @@
     We have two special commands that are not part of a pair. \cmd{ELSE} divides an \cmd{IF} into a true half and a false half. \cmd{WHILE} is
     defined to be where a \cmd{DO} puts its test.
 
-    One command is not a program step at all. \cmd{VALID} steps through the program you are editing, pairs every opening command with its closing command, and
+    Three commands are not program steps at all, \cmd{VALID}, \cmd{AVALID} and \cmd{CLSTRUC}. Pressing one runs it and adds no
+    program step. \cmd{VALID} steps through the program you are editing, pairs every opening command with its closing command, and
     reports where the first mistake is. You will rarely key it, because the calculator runs it for you when you leave the editor. Section
     \ref{checks} is about that.
 
@@ -148,9 +151,11 @@
         \cmd{REPEAT}  & marks the top; continues to execute the body \\
         \cmd{UNTIL}   & if true ends, if false repeats the body \\
         \midrule
+        \cmd{CLSTRUC} & exits every open structure, stops the run, goes to the top of that program and sets its numbers back to 0 \\
+        \menu{LOOP}   & opens the loop menu, \cmd{DSE}, \cmd{ISG} and their kind \\
+        \menu{TEST}   & opens the comparison menu \\
         \cmd{AVALID}  & tick box; if checked, auto executes \cmd{VALID} when leaving PEM \\
         \cmd{VALID}   & enumerates and validates the structures \\
-        \cmd{CLSTRUC} & exits every open structure, stops the run, goes to step 1 and sets that program's numbers back to 0 \\
     \end{ntable}
 
 % ===================================================================================================
@@ -289,10 +294,10 @@
     $x$, and add the next coefficient down. The four coefficients sit in registers 11 to 14, $a_0$ in 11 up to $a_3$ in 14, so the count runs 14
     down to 11.
 
-    \prog{LBL 'POLY'\\REM 'Horner. p(x) = 2x\textasciicircum{}3 - 6x\textasciicircum{}2 + 2x - 1 written as ((2x - 6)x + 2)x - 1'\\REM 'At x = 3 the running value in X goes 2, 0, 2, 5, so X ends at 5'\\-1 STO 11 DROP𝑥\ ; a0, the constant\\2 STO 12 DROP𝑥\ \ ; a1\\-6 STO 13 DROP𝑥\ ; a2\\2 STO 14 DROP𝑥\ \ ; a3, the highest power\\3 STO 'x' DROP𝑥\ ; the point to evaluate at\\CL𝑥\ \ \ \ \ \ \ \ \ \ \ \ \ ; clears X, which keeps the running value from here on\\14\\11\\\textbf{FOR𝑦ˣ} 00\ \ \ \ \ \ \ \ ; counts down 14, 13, 12, 11, one register per coefficient\\\ \ RCL× 'x'\ \ \ \ \ \ ; the running value times x\\\ \ RCL+ →00\ \ \ \ \ \ ; plus the coefficient in this register, one line of Horner's rule\\\textbf{NEXT} 00\\RTN}
+    \prog{LBL 'POLY\_H'\\REM 'Horner. p(x) = 2x\textasciicircum{}3 - 6x\textasciicircum{}2 + 2x - 1 written as ((2x - 6)x + 2)x - 1'\\REM 'At x = 3 the running value in X goes 2, 0, 2, 5, so X ends at 5'\\-1 STO 11 DROP𝑥\ ; a0, the constant\\2 STO 12 DROP𝑥\ \ ; a1\\-6 STO 13 DROP𝑥\ ; a2\\2 STO 14 DROP𝑥\ \ ; a3, the highest power\\3 STO 'x' DROP𝑥\ ; the point to evaluate at\\0\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ ; the running value\\14\\11\\\textbf{FOR𝑦ˣ} 00\ \ \ \ \ \ \ \ ; counts down 14, 13, 12, 11, one register per coefficient\\\ \ RCL× 'x'\ \ \ \ \ \ ; the running value times x\\\ \ RCL+ →00\ \ \ \ \ \ ; plus the coefficient in this register, one line of Horner's rule\\\textbf{NEXT} 00\\RTN}
 
-    The running value stays in \reg{X}. \cmd{CLX} clears it before the count. \cmd{RCL×} and \cmd{RCL+} work on \reg{X} in place. \cmd{FOR⧰}
-    takes its two numbers off the stack.
+    The running value is kept in \reg{X} and starts at 0. \cmd{RCL×} and \cmd{RCL+} work on \reg{X} in place. \cmd{FOR⧰} takes its two numbers off
+    the stack.
 
     At $x = 3$ the running value goes 2, 0, 2 and 5, one for each coefficient. \reg{X} contains 5 and the counter ends at 11.
 
@@ -342,7 +347,9 @@
     the counter only if the body is to run again. So \cmd{DISPL} in Section \ref{forloop} ends with its counter at 15 and not at 20.
 
     \cmd{FORⓉⓄⓅ} keeps the value that ended it, one step past the end, which is also where ANSI BASIC leaves theirs. From 1 to 3 by 1 it ends
-    at 4. A \cmd{FORⓉⓄⓅ} that does not run the body ends with the counter at the start value, as \cmd{FTOP} above ends at 5.
+    at 4. A \cmd{FORⓉⓄⓅ} that does not run the body ends with the counter at the start value, in above example \cmd{FTOP} ends at 5. Where that last step cannot be
+    taken, the counter ends at the value of the last iteration: a short integer step that runs past the word size, and, with \cmd{SPCRES} clear,
+    a step that takes the counter out of range or domain. Another example: an 8 bit unsigned count from 250 to 255 by 3 ends at 253.
 
     \subsection{Sampling a range}
 
@@ -468,8 +475,11 @@
     \screen{Structure not numbered (do VALID)} means the program has been edited and not checked since. Leave the editor with \cmd{AVALID} on, or key
     \cmd{VALID}.
 
-    \screen{NEXT without FOR} means a \cmd{NEXT} was reached with no \cmd{FOR} of the same counter running. The usual causes are a jump into a \cmd{FOR}
-    body from outside, a \cmd{NEXT} whose counter does not match its \cmd{FOR}, and editing a program while a run is paused inside a \cmd{FOR}.
+    \screen{NEXT without FOR} means a \cmd{NEXT} was reached with no \cmd{FOR} of the same counter running. The two causes are a jump into a \cmd{FOR}
+    body from outside, and a \cmd{NEXT} whose counter does not match its \cmd{FOR}. Editing a program paused inside a \cmd{FOR} structure gives a different
+    message or none: a step keyed above the \cmd{FOR} and then resumed reports \screen{Invalid counter register}, and one keyed below the \cmd{NEXT}
+    reports nothing and runs to the \cmd{RTN} with the structure still open. Key \cmd{CLSTRUC} first: it ends the run and closes every structure the
+    run left open, and the program is then safe to edit.
 
     \screen{NEXT not found} means a \cmd{FOR} has no \cmd{NEXT} below it in its own routine, so the structure reaches the \cmd{END} still open. The cursor
     is on the \cmd{FOR}.
@@ -511,8 +521,11 @@
 
     \textbf{\cmd{CLSTRUC} is the way out of a run that has left something open.} It exits every open structure and returns from every subroutine
     that has not returned. It stops a paused or running program and clears the ! icon.
-    The step pointer then goes to step 1 of the program it was in. That program's partner numbers go back to 0 and its \cmd{FOR} and \cmd{NEXT} steps back
+    The step pointer then goes to the top of the program it was called in, step 0000. That program's partner numbers go back to 0 and its \cmd{FOR} and \cmd{NEXT} steps back
     to \cmd{FORⓧ} and \cmd{NEXTⓧ}, so \cmd{VALID} must run again before it will run or be stored. No other program in memory is touched.
+
+    It does the same from within the program editor, and adds no step. Leaving the editor runs \cmd{VALID}, which puts the partner numbers back, so a program
+    left with its numbers cleared only occurs when you have \cmd{AVALID} cleared when leaving the editor.
 
     \textbf{Keep a structure inside one routine.} A \cmd{RTN} followed by a \cmd{LBL} begins the next routine, and a structure opened above that point
     cannot be closed below it. The calculator refuses such a program and puts the cursor on the closing command.

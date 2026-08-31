@@ -700,6 +700,14 @@ static bool_t forStepWentBackwards(uint16_t sum, uint16_t counter, uint16_t step
   return (descends || !realIsPositive(&step39)) ? (cmp > 0) : (cmp < 0);
 }
 
+// The out of range refusal adjustResult makes for every other addition. adjustResult itself cannot be called here: it drops the stack and undoes the whole step,
+// where the caller borrows X and Y and puts them back.
+static void forRefuseInfinite(calcRegister_t regist, real34_t *value) {
+  if(real34IsInfinite(value)) {
+    displayCalcErrorMessage(real34IsPositive(value) ? ERROR_OVERFLOW_PLUS_INF : ERROR_OVERFLOW_MINUS_INF, ERR_REGISTER_LINE, regist);
+  }
+}
+
 // One step of the counter, and whether that step passed the end. The arithmetic runs in the stack the way an arithmetic store does, borrowing the same two saved
 // registers, so a NEXT costs what a STO+ costs and leaves X and Y as it found them. A descending row subtracts the increment where the others add it.
 static bool_t forStepAndTest(uint16_t counter, uint16_t endReg, uint16_t stepReg, bool_t descends, bool_t keepLastStep) {
@@ -720,14 +728,22 @@ static bool_t forStepAndTest(uint16_t counter, uint16_t endReg, uint16_t stepReg
   else {
     addition[getRegisterDataType(REGISTER_X)][getRegisterDataType(REGISTER_Y)]();
   }
+  if(!getSystemFlag(FLAG_SPCRES) && lastErrorCode == ERROR_NONE) { // out of range, which every other addition refuses under this flag
+    if(getRegisterDataType(REGISTER_X) == dtReal34) {
+      forRefuseInfinite(REGISTER_X, REGISTER_REAL34_DATA(REGISTER_X));
+    }
+    else if(getRegisterDataType(REGISTER_X) == dtComplex34) {
+      forRefuseInfinite(REGISTER_X, REGISTER_REAL34_DATA(REGISTER_X));
+      forRefuseInfinite(REGISTER_X, REGISTER_IMAG34_DATA(REGISTER_X));
+    }
+  }
   if(lastErrorCode == ERROR_NONE && forValuesEqual(REGISTER_X, TEMP_REGISTER_1)) { // the counter has grown until the step rounds away, so the end is now
     displayCalcErrorMessage(ERROR_STEP_OF_ZERO, ERR_REGISTER_LINE, REGISTER_X);    // unreachable whatever the FOR was given
   }
   unusable = (lastErrorCode != ERROR_NONE) || forStepWentBackwards(REGISTER_X, TEMP_REGISTER_1, stepReg, descends);
   past = unusable || forCounterPastEnd(REGISTER_X, endReg, stepReg, descends);
-  // A bottom tested row keeps the value its last pass ran with. A top tested row keeps the step that failed instead, one past the end, because its comparison belongs
-  // at the FOR: that is the value the FOR would have refused, and it is what the BASICs leave behind. Writing a failed step looks wrong and is the point of the flag.
-  // An unusable step is never written either way: X then contains a wrapped or errored value the loop never produced, so the counter keeps what it had.
+  // A bottom tested row keeps the value its last pass ran with, a top tested row the step that failed, one past the end, its comparison belonging at the FOR.
+  // An unusable step is written for neither: X then contains a wrapped or errored value the loop never produced.
   writeBack = !past || (keepLastStep && !unusable);
   if(writeBack) {
     copySourceRegisterToDestRegister(REGISTER_X, TEMP_REGISTER_1);
@@ -1249,6 +1265,9 @@ static bool_t structWalkProgram(bool_t numbering) {
       }
       // the crossing test further down only reads steps with a partner number, and a FOR and a NEXT have none, so this pair is tested here
       if(structOpenCrossed[depth - 1]) {
+        // Marked before the report: a boundary between a FOR and its NEXT is neither a numbered step nor a FOR, so nothing else takes the pair out of the passed form.
+        structMarkNotChecked(structOpenForStep[depth - 1]);
+        structMarkNotChecked(step);
         structReportFault(localStepNumber, ERROR_STRUCTURE_INVALID); // the NEXT is the offending step: the FOR above the boundary is written correctly
         #if (EXTRA_INFO_ON_CALC_ERROR == 1)
           sprintf(errorMessage, "step %" PRIu16 ":", localStepNumber);
@@ -1320,6 +1339,7 @@ static bool_t structWalkProgram(bool_t numbering) {
       const uint16_t level = depth - 1;
 
       if(structOpenCrossed[level] && op != ITM_IF && op != ITM_DO && op != ITM_REPEAT) {
+        structClearProgramNumbers(); // numbers left in place would leave the program storable, exportable and runnable
         structReportFault(localStepNumber, ERROR_STRUCTURE_INVALID); // this step is the offending one: the opener above the boundary is written correctly
         #if (EXTRA_INFO_ON_CALC_ERROR == 1)
           sprintf(errorMessage, "step %" PRIu16 ":", localStepNumber);

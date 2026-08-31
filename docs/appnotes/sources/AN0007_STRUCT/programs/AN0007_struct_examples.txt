@@ -17,7 +17,7 @@ LBL ‘ALLPGM’
   XEQ ‘DISPL’
   XEQ ‘YS’
   XEQ ‘YR’
-  XEQ ‘POLY’
+  XEQ ‘POLY_H’
   12
   XEQ ‘RHLF’
   DROP𝑥
@@ -213,7 +213,7 @@ LBL ‘ALLPGM’
 
   @ The same count as DISPL written with two values instead of three.
   LBL ‘YS’
-    # The same sum with FORyx, two numbers instead of three. R01 reads 5050 and the counter ends at 100.
+    # The same sum with FORyx, two numbers instead of three. R01 contains 5050 and the counter ends at 100.
     CL𝑥
     STO R01
     1
@@ -228,7 +228,7 @@ LBL ‘ALLPGM’
   @ Counting down with no step given.
   LBL ‘YR’
     # FORyx counting down, the end value below the start. Ten down to zero, eleven iterations.
-    # R01 reads 11 and R03 totals the counter, 10+9+...+0 = 55.
+    # R01 contains 11 and R03 totals the counter, 10+9+...+0 = 55.
     CL𝑥
     STO R01
     CL𝑥
@@ -245,7 +245,7 @@ LBL ‘ALLPGM’
 
   @ Horner's rule reads the coefficients from the highest power down, which is a count that has to
   @ run backwards. FORyx takes the end below the start and needs no step for it.
-  LBL ‘POLY’
+  LBL ‘POLY_H’
     # Horner. p(x) = 2x^3 - 6x^2 + 2x - 1 written as ((2x - 6)x + 2)x - 1
     # At x = 3 the running value in X goes 2, 0, 2, 5, so X ends at 5
     -1
@@ -263,7 +263,7 @@ LBL ‘ALLPGM’
     3
     STO ‘x’          ; the point to evaluate at
     DROP𝑥
-    CL𝑥             ; clears X, which keeps the running value from here on
+    0                ; the running value
     14
     11
     FOR𝑦ˣ R00        ; counts down 14, 13, 12, 11, one register per coefficient
@@ -296,7 +296,7 @@ LBL ‘ALLPGM’
   @ taken before anything can be judged, so the body must run whatever the test would have said.
   LBL ‘R0’
     # Based HP15C AFH p22
-    # The body runs once even where the test is true on entry, which is where DO differs. R01 reads 99.
+    # The body runs once even where the test is true on entry, which is where DO differs. R01 contains 99.
     CL𝑥
     STO R01
     1
@@ -365,7 +365,7 @@ LBL ‘ALLPGM’
 
   @ A step that never lands on the end value. The numbers are chosen to show the rule.
   LBL ‘FRC3’
-    # A step that misses the end value. Four iterations, R01 reads 4 and the counter ends at 0.9.
+    # A step that misses the end value. Four iterations, R01 contains 4 and the counter ends at 0.9.
     CL𝑥
     STO R01
     0
@@ -432,7 +432,7 @@ LBL ‘ALLPGM’
   @ The counting down of YR written with an explicit negative step.
   LBL ‘REV’
     # A negative step counts down. Ten down to zero, eleven iterations.
-    # R01 reads 11 and R03 totals 55, the same as YR, which counts the same range with FORyx.
+    # R01 contains 11 and R03 totals 55, the same as YR, which counts the same range with FORyx.
     CL𝑥
     STO R01
     CL𝑥
@@ -463,7 +463,7 @@ LBL ‘ALLPGM’
 
   @ A start already past its end, kept because it shows where the comparison is made.
   LBL ‘F0’
-    # The start is already past the end. The body still runs once, so R01 reads 99 and R02 keeps the start 5.
+    # The start is already past the end. The body still runs once, so R01 contains 99 and R02 keeps the start 5.
     CL𝑥
     STO R01
     5
@@ -595,7 +595,7 @@ LBL ‘ALLPGM’
 
   @ One structure inside another of a different kind.
   LBL ‘MIXED’
-    # WHILE inside FOR. Halve each n from 2 to 5 until it no longer exceeds 1. R01 reads 8.
+    # WHILE inside FOR. Halve each n from 2 to 5 until it no longer exceeds 1. R01 contains 8.
     CL𝑥
     STO R01
     1
@@ -618,7 +618,7 @@ LBL ‘ALLPGM’
 
   @ A local label and a GTO inside a body, kept to show the older style still works there.
   LBL ‘LLOC’
-    # A local label inside the body. The odd numbers in 1 to 5, so R01 reads 3.
+    # A local label inside the body. The odd numbers in 1 to 5, so R01 contains 3.
     # R02 totals them, 1+3+5 = 9. The GTO skips both the count and the total for an even number.
     CL𝑥
     STO R01
@@ -644,7 +644,7 @@ LBL ‘ALLPGM’
   @ which is what RTN inside a structure is for.
   LBL ‘ERTN’
     # Based HP42S PE&T p152
-    # Leaving the structure early with RTN. R01 reads 105 and the counter ends at 14.
+    # Leaving the structure early with RTN. R01 contains 105 and the counter ends at 14.
     CL𝑥
     STO R01
     100

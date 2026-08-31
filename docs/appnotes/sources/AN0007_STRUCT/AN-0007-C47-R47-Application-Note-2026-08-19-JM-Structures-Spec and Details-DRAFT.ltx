@@ -122,13 +122,14 @@
                                register counts, and the \menu{STRUCT} table gains its g row.}
     \revision{0.32}{2026-08-30}{\cmd{FORⓉⓄⓅ} joins the set, a fifteenth command and a twelfth program step. It compares before the
                                first iteration, so a start past the end runs none. Section \ref{fortop}.}
-    \revision{0.33}{2026-08-30}{The command is named \cmd{FORⓉⓄⓅ}, for the top of the loop where it makes its comparison. It carried
-                               a superscript 71B at 0.32, after the machine that placed the test there. \cmd{VALID} now passes it: five
+    \revision{0.33}{2026-08-30}{The command is named \cmd{FORⓉⓄⓅ}, for the top of the loop where it makes its comparison. \cmd{VALID} now passes it: five
                                places that pair a \cmd{FOR} with its unchecked form knew the other two and not this one, so the step
                                stayed unchecked for ever and the program could be neither stored nor run.}
     \revision{0.34}{2026-08-31}{\cmd{FORⓉⓄⓅ} ends with its counter one step past the end value, matching ANSI BASIC on all four counter values: the
                                refusal at the start, the counter after that refusal, the counter at an exit from inside, and the counter after a
                                structure that ran to its end. \cmd{FOR} and \cmd{FOR⧰} are unchanged.}
+    \revision{0.35}{2026-08-31}{The counter step refuses an out of range result while \cmd{SPCRES} is clear, as every other addition does. Without that
+                               it returned Infinity and \cmd{FORⓉⓄⓅ} stored it in the counter. Found by round 10 auditor B.}
 \end{revisions}
 
 % ===================================================================================================
@@ -233,9 +234,10 @@
               structure cleanly. Stop the run first, or use \cmd{CLSTRUC}.
         \item \cmd{SST} steps through all four structures normally.
         \item \cmd{CLSTRUC} exits every open structure and returns from every subroutine that has not returned, so no slot, no local register and
-              no pending return remains. It stops a paused or running program, and the step pointer then goes to step 1 of the program it was in.
+              no pending return remains. It stops a paused or running program, and the step pointer then goes to the top of the program it was called in, step 0000.
               That program's partner numbers go back to 0 and its \cmd{FOR} and \cmd{NEXT} steps back to \cmd{FORⓧ} and \cmd{NEXTⓧ}. No other program is
-              touched. It is not programmable.
+              touched. It is not programmable, and it does the same from inside the program editor without adding a step. Leaving the editor runs
+              \cmd{VALID} and numbers the program again, so \cmd{AVALID} is cleared first where the cleared numbers are to survive the exit.
         \item A test is the step directly before \cmd{IF} or \cmd{WHILE}. Comparisons such as \cmd{x= ? 0.} and \cmd{x> ?}, flag tests such as
               \cmd{FS?}, and \cmd{PRIME?} are examples.
         \item No step may come between the test and its \cmd{IF} or \cmd{WHILE}, not even a \cmd{REM}. \cmd{VALID} checks this and
@@ -316,7 +318,8 @@
         \item Every item in this list is valid for \cmd{FOR⧰} except the last three points, which are \cmd{FOR⧰} only.
         \item A \cmd{FOR} always runs its body at least once. \cmd{FORⓉⓄⓅ} is the one exception, and Section \ref{fortop} gives it.
         \item The comparison is at the \cmd{NEXT}, and it is made on the value the \cmd{NEXT} calculates, that is the counter plus the step. Past
-              the end value, \cmd{NEXT} exits and does not update the counter.
+              the end value, \cmd{NEXT} exits and does not update the counter. A \cmd{NEXT} closing a \cmd{FORⓉⓄⓅ} does update it, Section
+              \ref{fortop}, which is the second point on which that form differs.
         \item A \cmd{FOR} whose start value is already past the end runs the body once.
         \item \cmd{NEXT} names its counter exactly as on its \cmd{FOR}. \cmd{VALID} compares the two, so \cmd{FOR →05} and
               \cmd{NEXT 10} are refused even where both may reach register 10.
@@ -389,8 +392,9 @@
     go past the end is therefore never kept. \cmd{DISPL} in Section \ref{for} ends with the counter at 15 and not at 20, \cmd{FRC3} at $0.9$ and not at
     $1.2$, and \cmd{F0}, with a start already past its end, at the start value 5.
 
-    \cmd{FORⓉⓄⓅ} is the exception and keeps the addition that ended it, one step past the end, which is where ANSI BASIC and the HP-71B leave theirs. The
-    write is refused only where there is no value worth keeping: an arithmetic error, and a short integer whose step wrapped the word size. Measured, 1 to
+    \cmd{FORⓉⓄⓅ} is the exception and keeps the addition that ended it, one step past the end, which is where ANSI BASIC leaves it. The
+    write is refused only where there is no value worth keeping: an arithmetic error, a short integer whose step wrapped the word size, and a step that
+    takes the counter out of range while \cmd{SPCRES} is clear. Measured, 1 to
     3 by 1 ends at 4, 1 to 5 by 2 at 7, and 3 to 1 by $-1$ at 0. \cmd{FTOP}, whose start is already past its end, runs no body and ends at the start value
     5, since no \cmd{NEXT} runs.
 
@@ -444,14 +448,13 @@
     \label{fortop}
 
     \cmd{FORⓉⓄⓅ} opens the same structure as \cmd{FOR} from the same three values, and it compares the start against the end before the body is
-    entered. A start already past the end runs no body at all and the program continues at the step below the \cmd{NEXT}. The HP-71B and the BASICs
-    written to the ANSI standard compare there, and the name is that.
+    entered. A start already past the end runs no body at all and the program continues at the step below the \cmd{NEXT}. Refer ANSI BASIC.
 
     \begin{itemize}
         \item Every rule of \cmd{FOR} applies, the counter forms, the types, the limits and the messages included.
         \item The comparison at the \cmd{FOR} is the one \cmd{NEXT} makes: past the end value in the direction the step points.
-        \item A start past its end leaves the counter at the start value, the two local registers freed and the row cleared, exactly as the last
-              \cmd{NEXT} of a count that did run would leave them.
+        \item A start past its end leaves the counter at the start value, the two local registers freed and the row cleared. No \cmd{NEXT} runs, so
+              nothing writes the counter.
         \item Every later comparison is the \cmd{NEXT}'s, so a count that runs at all runs the same iterations \cmd{FOR} would.
         \item \cmd{NEXT} closes it and is written no differently.
     \end{itemize}
@@ -459,7 +462,7 @@
     \cmd{FTOP} of the example file is \cmd{F0} with the one command changed, so the pair states the difference and nothing else. Both start at 5 with an
     end of 1 and a step of 1.
 
-    \prog{LBL 'FTOP'\\CL𝑥 STO 01\\5 1 1\\\textbf{FORⓉⓄⓅ} 02\\\ \ 99 STO 01\\\textbf{NEXT} 02\\RTN}
+    \prog{LBL 'FTOP'\\CL𝑥 STO 01\\5 1 1\\\textbf{FORᵀᴼᴾ} 02\\\ \ 99 STO 01\\\textbf{NEXT} 02\\RTN}
 
     Register 01 contains 0 and register 02 contains 5. \cmd{F0}, which is \cmd{FOR}, leaves register 01 at 99 and register 02 at 5.
 
@@ -658,7 +661,8 @@
     Nothing is divided, and the angles play no part. The test is one length against another. Only when the counter's length is the greater does the
     \cmd{FOR} end.
 
-    Lengths are never negative, so a complex \cmd{FOR} always runs at least one iteration. Repeated addition of a fixed step takes the counter away without
+    Lengths are never negative, so a complex \cmd{FOR} or \cmd{FOR⧰} always runs at least one iteration. A complex \cmd{FORⓉⓄⓅ} runs none where the start
+    is already the longer: measured, a start of $9+9i$ against an end of $1+1i$ runs no iteration and leaves the counter at $9+9i$. Repeated addition of a fixed step takes the counter away without
     bound, so the end value's length is exceeded sooner or later and the \cmd{FOR} always ends. A start already longer than the end value ends counting on
     the first \cmd{NEXT}, exactly as a real start past its end does.
 
@@ -840,7 +844,7 @@
                                   structures one inside another; a run reaching a \cmd{FOR} whose two local registers would go past 99 for the subroutine
                                   level, or a nineteenth \cmd{FOR} while eighteen are running. A DM42 build raises it at 10 levels and a fifth, per
                                   Table \ref{tab:dm42} \\
-        Not available on this hardware & any of the eleven program steps run on a DM42 build that does not include the feature \\
+        Not available on this hardware & any of the twelve program steps run on a DM42 build that does not include the feature \\
     \end{ntable}
 
     \screen{Nesting too deep} is not this feature's alone. The solver engine raises it too, so the row above is not the whole list of what can produce it.

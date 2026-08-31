@@ -207,10 +207,12 @@
                                after FOR and \cmd{FOR⧰}, with NEXT moving to f F4 and the blank going, and FTOP is added to the example file as F0 with the one
                                command changed.}
     \revision{0.33}{2026-08-30}{JM. The command is named \cmd{FORⓉⓄⓅ}, STD\_SUP\_T STD\_SUP\_O STD\_SUP\_P, for the top of the loop where it makes its
-                               comparison. It carried a superscript 71B at 0.32, after the machine that placed the test there. Item numbers, op bytes and
+                               comparison. Item numbers, op bytes and
                                behaviour are unchanged; every identifier moved with the name, and no token changed length, so no column moved.
                                \cmd{VALID} now passes it. Five places pair a FOR with its unchecked twin and all five knew ITM\_FORx and ITM\_FORYXx and not
-                               ITM\_FORTOPx: structClearMarks, so VALID never took the mark off; forClearChecked, so an edit left a stale pass; structMark\-
+                               ITM\_FORTOPx, and a sixth site outside that family: isFunctionAllowingNewVariable in registers.c, which lets FORTOP create a
+                               named counter that does not exist yet, as FOR does. Measured, FORTOP 1 to 3 by 1 in a new variable qq ends with qq at 4. The five
+                               are structClearMarks, so VALID never took the mark off; forClearChecked, so an edit left a stale pass; structMark\-
                                NotChecked, so a faulty one was left reading as passed; structProgramHasUnnumbered, so the store and export guard did not see
                                it; and manage.c, so one joining the program did not unpass the rest. Measured on t47 of 2026-08-30, keyed through the
                                \menu{STRUCT} menu rather than loaded: VALID leaves FORTOP where plain FOR is left, an inserted FORTOP returns a passed FOR and
@@ -221,9 +223,26 @@
                                values and the only one it did not already match. forStepAndTest takes a keepLastStep argument beside the direction bit
                                and splits its single test in three: unusable covers an arithmetic error and a short integer that wrapped the word size,
                                past adds the end comparison, and writeBack is not past, or past with the flag and a usable step. An unusable step is
-                               written back for neither form. fnNext takes the FOR\_TOP\_TESTED bit from the row, which until now was written and never
+                               written back for neither form. Round 10, auditor D: the Horner example is renamed POLY\_H, POLY now being a command, and
+                               its CLx becomes a 0. CLx clears X without enabling the lift, so the 14 after it replaced the zero and the running value
+                               Horner started from was whatever the caller left in Y. Measured in ALLPGM order: 167 before, 5 after, against 5 cold both
+                               ways. CLSTRUC gains doNotAddStep in items.c beside VALID and AVALID, so the press reaches
+                               fnClearStructures inside the editor instead of addStepInProgram, where it did nothing at all; measured, LocR\# 6 to 0 by
+                               either route and the program 66 bytes and 11 steps before and after. The stale comment at saveRestoreCalcState.c:2090 said
+                               VALID runs on leaving the STRUCT menu; it runs on leaving the editor, keyboard.c:2345.
+                               fnNext takes the FOR\_TOP\_TESTED bit from the row, which until now was written and never
                                used. Measured on t47 of 2026-08-31: 1 to 3 by 1 ends at 4, 1 to 5 by 2 at 7, 3 to 1 by $-1$ at 0, a start already past
                                the end at the start value, and an exit from inside at the value in play. FOR and \cmd{FOR⧰} end at 3, 5, 1 and 5 as before.
                                The mark was proved to reach every NEXT first, by a temporary counting probe: single, nested either way round, sequential
                                with row reuse, re-entered by a GTO, and across a power cycle, where byte 8 of the saved row shows 2 against 0.}
+    \revision{0.35}{2026-08-31}{JM. Round 10, auditor B. The counter step ran the addition table directly and never reached adjustResult, so SPCRES had no
+                               effect on it: with the flag clear the same addition that an ordinary program step refuses returned Infinity, and the top
+                               tested write-back then stored Infinity in the user's counter. Reproduced with a control, the identical addition as a plain
+                               step leaving its marker at -77 while the loop gave counter=Infinity. adjustResult cannot be called from there, since it
+                               drops the stack and undoes the whole step where forStepAndTest borrows X and Y and puts them back, so forRefuseInfinite
+                               makes the same refusal beside the Step of zero test. Both forms now keep 6E6144, the last good value, and Infinity is still
+                               kept where SPCRES permits it. Also corrected: rows 3 and 4 of tab:fortop printed the pre-0.34 counter values 5 and 1 where
+                               this build gives 6 and 0, and both notes claimed a refusal that did not cover the overflow. The guide gains the two cases
+                               where the last step cannot be taken; the 8 bit unsigned count 250 to 255 by 3 ending at 253 was reproduced before it was
+                               written.}
 \end{revisions}
