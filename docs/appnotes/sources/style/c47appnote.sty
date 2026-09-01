@@ -23,14 +23,14 @@
 %   1. fcol and gcol mean "reached through the f shift" and "reached through the g shift". Nothing
 %      else may use them: not a heading, not a rule, not a running head, not a callout.
 %
-%   2. A filled panel is the calculator's own screen. \screen and \prog carry the lcdbg wash because
+%   2. A filled panel is the calculator's own screen. \screen and \prog take the lcdbg wash because
 %      they reproduce the display. Everything else -- tables, listings, callouts -- is unfilled and
 %      bounded by hairlines, so a fill on the page always means the same thing.
 %
-%   3. Rules carry weight in one direction only: 1pt closes the masthead, 0.7pt opens and closes a
+%   3. Rules take weight in one direction only: 1pt closes the masthead, 0.7pt opens and closes a
 %      table, 0.4pt is every other hairline. No double rules and no vertical rules anywhere.
 %
-%   4. A chart tells its series apart by dash pattern and marker, not by hue. Rule 1 leaves almost no
+%   4. A chart separates its series by dash pattern and marker, not by hue. Rule 1 leaves almost no
 %      hue space: orange and blue are the shifts and red is the warning accent, and exactly one further
 %      hue clears all three under protanopia, deuteranopia, tritanopia and normal vision. It is
 %      chartink, and a chart gets at most that one. See the Charts section below for the arithmetic.
@@ -116,7 +116,7 @@
 \fi
 
 % Sans mathematics needs unicode-math, which supplies its own symbols; without it the keyboard maps
-% still need \measuredangle and \rightleftarrows, so amssymb has to stand in. Every combination of
+% still need \measuredangle and \rightleftarrows, so amssymb has to take its place. Every combination of
 % the two options has to leave one of the two loaded.
 \newif\ifcan@umath \can@umathfalse
 \ifcan@fonts \ifcan@sansmath \can@umathtrue \fi \fi
@@ -148,7 +148,7 @@
 %
 % Seven colours, and two of them are spoken for by rule 1 above. There is deliberately no hue for a
 % note or a tip: their titles tell them apart, which is cheaper than teaching the reader two more
-% colours. Tints of keyink do the rest of the work.
+% colours. Tints of keyink do the remaining work.
 % ---------------------------------------------------------------------------------------------------
 \definecolor{keyink}{HTML}{1B1B1B}
 \definecolor{soft}{HTML}{6B6A65}
@@ -171,7 +171,7 @@
 \definecolor{seq4}{HTML}{918F89}
 \definecolor{seq5}{HTML}{B4B2AB}
 
-% \swatch{colour}   a palette chip, outlined so a near-white fill still reads
+% \swatch{colour}   a palette chip, outlined so a near-white fill still shows
 \newcommand{\swatch}[1]{\tikz[baseline=-0.6ex]{\filldraw[fill=#1, draw=keyink!45,
   line width=0.3pt] (0,0) rectangle (7mm,2.6mm);}}
 
@@ -180,7 +180,7 @@
 %
 % Numbers hang into the left margin so every heading and every paragraph starts on one vertical spine.
 % A hairline opens each section; subsections get space instead, which is cheaper and quieter. No size
-% inflation: a section is \large and a subsection is body size, and the weight carries the hierarchy.
+% inflation: a section is \large and a subsection is body size, and the weight shows the hierarchy.
 % ---------------------------------------------------------------------------------------------------
 \titleformat{\section}[block]
   {\titlerule\vspace{8pt}\normalfont\large\bfseries\color{keyink}}
@@ -204,7 +204,7 @@
 % ---------------------------------------------------------------------------------------------------
 % Contents
 %
-% No dot leaders. The page number sits flush right and the space between carries the eye, which is
+% No dot leaders. The page number sits flush right and the space between leads the eye, which is
 % what the leaders were for.
 % ---------------------------------------------------------------------------------------------------
 \renewcommand{\cftsecleader}{\hfill}
@@ -235,7 +235,7 @@
 % Tables
 %
 % booktabs throughout: \toprule, one \midrule under the head, \bottomrule. Never a vertical rule,
-% never a double rule. Head cells go in \hd, which letterspaces them so the head reads as furniture
+% never a double rule. Head cells go in \hd, which letterspaces them so the head is read as furniture
 % without needing a rule of its own.
 %
 %   \begin{ntable}{@{}l l@{}}{The caption sentence.}{tab:label}
@@ -265,7 +265,7 @@
 % is square: these reproduce a moulded key, not a user-interface button.
 % ---------------------------------------------------------------------------------------------------
 \tikzset{keybase/.style={rounded corners=1pt, minimum height=3.6mm, inner ysep=0pt,
-  inner xsep=2.6pt, font=\ckeylabel\footnotesize}}
+  inner xsep=2.6pt, font=\ckeyfont\footnotesize}}
 \newcommand{\kbx}[3]{\tikz[baseline=(n.base)]{\node[keybase, draw=#1, line width=0.55pt,
   fill=white, text=#2] (n) {\strut #3};}}
 \newcommand{\shsq}[2]{\tikz[baseline=(s.base)]{\node[keybase, sharp corners, inner xsep=2.2pt,
@@ -276,8 +276,8 @@
 % \fkey{MODE}      f shift, then the key whose orange label is MODE
 % \gkey{CLK}       g shift, then the key whose blue label is CLK
 % \mkey{DEG}       a soft key, named by the label the screen prints above it
-% \fmkey{U.P}      f shift, then the soft key carrying U.P on its orange row
-% \gmkey{REGR}     g shift, then the soft key carrying REGR on its blue row
+% \fmkey{U.P}      f shift, then the soft key printed with U.P on its orange row
+% \gmkey{REGR}     g shift, then the soft key printed with REGR on its blue row
 % \lkey{f}         a long press
 \newcommand{\key}[1]{\kbx{keyink}{keyink}{#1}}
 \newcommand{\fkey}[1]{\shsq{fcol}{f}\hspace{1.3pt}\kbx{fcol}{fcol}{#1}}
@@ -298,7 +298,7 @@
 % \screen{X: 7}    one line of display, inline
 \newcommand{\screen}[1]{\tikz[baseline=(n.base)]{\node[draw=keyink!55, line width=0.5pt,
   rounded corners=1pt, fill=lcdbg, inner xsep=6pt, inner ysep=3pt,
-  font=\ttfamily\small] (n) {\strut #1};}}
+  font=\ckeyfont\small] (n) {\strut #1};}}
 
 % \seq{keystrokes}{result}   a keystroke line and what it leaves on the display
 % \keys{keystrokes}          a keystroke line with nothing to show for it yet
@@ -420,10 +420,10 @@
 % ---------------------------------------------------------------------------------------------------
 % Listing styles
 %
-% c47text   a plain-text excerpt: a state file, a t47 script, a menu dump
+% c47text   a plain-text excerpt: a state file, a t47 script, a menu capture
 % c47code   C source from the firmware
 %
-% Unfilled and closed top and bottom by the same hairline a table uses, so a listing reads as a
+% Unfilled and closed top and bottom by the same hairline a table uses, so a listing is read as a
 % tabulated block rather than as a shaded panel. Per rule 2 the fill is reserved for \screen and
 % \prog, which is what keeps a quotation of the calculator distinguishable from a quotation of a file.
 % ---------------------------------------------------------------------------------------------------
@@ -456,7 +456,7 @@
 %
 %   violet #8A5CC7  collapses against gcol   dE 3.4 (protan)   -- unusable
 %   ochre  #8A6B00  collapses against warnink dE 2.5 (deutan)  -- unusable
-%   teal   #00918A  fails the chroma floor at C 0.089          -- reads as grey
+%   teal   #00918A  fails the chroma floor at C 0.089          -- shows as grey
 %   teal   #00A099  clears warnink, fcol and gcol on all pairs -- THE ONE THAT PASSES
 %
 % So a chart gets one hue, and identity for a second or third series comes from dash pattern and
@@ -515,7 +515,7 @@
   {\caption{\can@chartcap}\label{\can@chartlab}\end{figure}}
 
 % ---------------------------------------------------------------------------------------------------
-% Semantic markup — now in c47names.sty
+% Semantic markup -- now in c47names.sty
 %
 % \cmd, \vr, \reg, \file, \menu, \HW and \TODO used to be defined here. They moved to c47names.sty so
 % that the owner's manual at https://gitlab.com/h2x/c47-wiki and these notes stop maintaining two
@@ -532,6 +532,22 @@
 % \AtBeginDocument so the order is not load-bearing.
 % ---------------------------------------------------------------------------------------------------
 \RequirePackage{c47names}
+
+% The face calculator text is printed in. c47names.sty declares what \cmd, \menu and \vr MEAN and sets
+% them in \texttt; the face is this file's decision, per that package's rule 2. A command name, a menu
+% name and a variable name are all strings the calculator itself draws, so they are drawn in the font the
+% firmware draws them with, and so is a key cap and a \screen line. \prog keeps the mono face: it quotes a
+% rejig listing, which spells the same names in ordinary Unicode. c47keys.sty gives that distinction in full.
+\newcommand{\ctext}[1]{{\ckeyfont #1}}
+% \entry{150}   a literal the reader keys in: a number, a variable name, a value read back.
+% It is calculator text, so it takes the calculator face, and it is not a key, so it takes no box.
+% \entry{150}\quad\cmdmenu{ENTER}\quad\entry{45} shows two literals with a key between them.
+\newcommand{\entry}[1]{\ctext{#1}}
+\renewcommand{\cmdi}[2]{\cnameindexcmd{#1}\ctext{#2}}
+\renewcommand{\cmdM}[1]{\ctext{#1}}
+\renewcommand{\menu}[1]{\ctext{[#1]}}
+\renewcommand{\menuat}[2]{\ctext{[#1]\,#2}}
+\renewcommand{\vr}[1]{\ctext{#1}}
 
 % ---------------------------------------------------------------------------------------------------
 % Key legend spellings
@@ -730,7 +746,7 @@
 % picture loses the same fraction of its width. \resizebox takes the same fraction of the text
 % width, so narrowing the drawing does not magnify what is inside it.
 \newcommand{\kbnarrow}{0.666}
-% The legends are twice the size they were, so the band between two key rows now has to hold two
+% The legends are twice the size they were, so the band between two key rows now has to contain two
 % lines of 12.6pt rather than two of 6.3pt. \kbtall opens the row pitch by the same measure, which
 % keeps a clear gap between one key's g label and the next key's f label. There is page height for
 % it: the drawing still finishes well inside the text block.
