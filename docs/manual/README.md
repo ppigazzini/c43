@@ -137,15 +137,16 @@ already requires avoids that whole class of per-distribution surprise.
 
 ### Continuous integration
 
-Built by hand for now: `make pdf` in this directory, as above. The
-merge request that brought the manual here proposes a `manual` job on
-this repository's pipeline, gated on the paths that actually change the
-PDF, together with the path gating the eight firmware jobs still lack.
-Until that lands, a chapter edit runs no CI at all.
+The `manual` job in `.gitlab-ci.yml` runs `make -C docs/manual pdf` on
+the `texlive/texlive:latest` image and keeps the PDF as an artefact. It
+runs when a commit touches `docs/manual/`, `docs/styles/`,
+`docs/refdb47/data/` or the CI file itself, through the shared
+`.manual-source-changes` anchor. Submodules are off for that job: a
+TeX Live build has no use for the firmware's.
 
-In the manual's previous home the same build ran in three flavours,
-gated by a `.pdf-source-changes` anchor. That anchor is the model for
-the proposed job.
+The eight firmware jobs have the matching gate, `.firmware-rules`, so a
+chapter edit no longer runs a macOS build. A tag always builds
+everything, because `upload` and `release` take those artefacts.
 
 
 ### Required packages
