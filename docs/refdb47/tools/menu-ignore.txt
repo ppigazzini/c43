@@ -1,0 +1,52 @@
+# Whitelist for the \menu{} / \menuat{} check in
+# refdb47-check-commands.py — menu names that should not fail even
+# though they are not a name any menu displays under.
+#
+# One canonicalised form per line (Unicode, post-canonicalisation —
+# what the checker prints in the "→ '...'" suffix). Lines starting
+# with `#` are comments.
+#
+# Separate from cmd-ignore.txt on purpose. These are exempt as *menu*
+# names only; nothing here is exempted as a command name.
+#
+# Use sparingly. A menu named by anything other than what the reader
+# sees on the bezel is normally a bug — that is the whole point of the
+# check. In particular, never whitelist a softmenus.c array identifier
+# (the checker calls those out as MENU-ARRAY and tells you the display
+# name to use instead).
+
+# Notation legend. \menu{NAME}{Fn} in 01-introduction.tex §1.6 is the
+# entry that *defines* the notation; NAME is a metavariable, not a menu.
+NAME
+
+# The manual's "menu.page" shorthand — a menu name, a dot, and a page
+# number *within* that already-open menu — needs no entries here any
+# more. The checker strips a trailing `.<digits>` and validates the
+# base, so MODE.4, PREF.4 and α.FN.1 pass on MODE / PREF / α.FN, while
+# \menu{IO.2} is still reported as an array identifier instead of
+# slipping through a whitelist. The convention is documented at
+# 01-introduction.tex:224 "Menu-reference notation": \menu{PREF}{F1}
+# names the key action that opens the menu, and \menu{PREF.4}{F1} is
+# "used only when prose specifically points at page 4 within that
+# already-open menu".
+#
+# The three below carry that suffix and still need an entry, because
+# stripping it leaves a base that is not a display name either. This is
+# the genuinely open question:
+#
+#   α.1, α.2          base "α" is not a display name. MNU_ALPHA shows
+#                     as ALPHA, MNU_MyAlpha as Myα — and 17-alpha.tex:115
+#                     calls \menu{α.1}{f F1} the way *into* the Myα menu.
+#   CFLG (SYS.FL).4   base "CFLG (SYS.FL)" is not a display name either;
+#                     it is written \cmd{CFLG (SYS.FL)} at
+#                     31-menuref.tex:183, i.e. as a command, not a menu.
+α.1
+α.2
+CFLG (SYS.FL).4
+
+# Catalog paths, not soft-menus. CAT is a real display name (MNU_CATALOG
+# and friends); the dotted suffix selects a catalog section, which the
+# firmware does not expose as a separate menu name. `\cmd{CAT.FCNS}`
+# and its five siblings are whitelisted on the command side too, in
+# tools/cmd-ignore.txt.
+CAT.FCNS

@@ -1,0 +1,130 @@
+variant	code	enum_name	kind	message	doc_source
+C47	0	ERROR_NONE	error	No error	
+C47	1	ERROR_ARG_EXCEEDS_FUNCTION_DOMAIN	error	An argument exceeds the function domain	
+C47	2	ERROR_BAD_TIME_OR_DATE_INPUT	error	Bad time or date input	
+C47	3	ERROR_UNDEFINED_OPCODE	error	Undefined op-code	
+C47	4	ERROR_OVERFLOW_PLUS_INF	error	Overflow at +∞	
+C47	5	ERROR_OVERFLOW_MINUS_INF	error	Overflow at -∞	
+C47	6	ERROR_LABEL_NOT_FOUND	error	No such label found	
+C47	7	ERROR_FUNCTION_NOT_FOUND	error	No such function	
+C47	8	ERROR_OUT_OF_RANGE	error	Out of range	
+C47	9	ERROR_INVALID_INTEGER_INPUT	error	Illegal digit in integer input for this base	
+C47	10	ERROR_INPUT_TOO_LONG	error	Input is too long	
+C47	11	ERROR_RAM_FULL	error	RAM is full	
+C47	12	ERROR_STACK_CLASH	error	Stack clash	
+C47	13	ERROR_OPERATION_UNDEFINED	error	Operation is undefined in this mode	
+C47	14	ERROR_WORD_SIZE_TOO_SMALL	error	Word size is too small	
+C47	15	ERROR_TOO_FEW_DATA	error	Too few data points for this statistic	
+C47	16	ERROR_INVALID_DISTRIBUTION_PARAM	error	Distribution parameter out of valid range	
+C47	17	ERROR_IO	error	I/O error	
+C47	18	ERROR_INVALID_CORRUPTED_DATA	error	Invalid or corrupted data	
+C47	19	ERROR_FLASH_MEMORY_WRITE_PROTECTED	error	Flash memory is write protected	
+C47	20	ERROR_NO_ROOT_FOUND	error	No root found	
+C47	21	ERROR_MATRIX_MISMATCH	error	Matrix mismatch	
+C47	22	ERROR_SINGULAR_MATRIX	error	Singular matrix	
+C47	23	ERROR_FLASH_MEMORY_FULL	error	Flash memory is full	
+C47	24	ERROR_INVALID_DATA_TYPE_FOR_OP	error	Invalid input data type for this operation	
+C47	25	ERROR_NO_MVAR_FOUND	error	No MVAR found in selected program	
+C47	26	ERROR_ENTER_NEW_NAME	error	Please enter a NEW name	
+C47	27	ERROR_CANNOT_DELETE_PREDEF_ITEM	error	Cannot delete a predefined item	
+C47	28	ERROR_NO_SUMMATION_DATA	error	No statistic data present	
+C47	29	ERROR_ITEM_TO_BE_CODED	error	Item to be coded	
+C47	30	ERROR_FUNCTION_TO_BE_CODED	error	Function to be coded for that data type	
+C47	31	ERROR_INPUT_DATA_TYPE_NOT_MATCHING	error	Input data types do not match	
+C47	32	ERROR_WRITE_PROTECTED_SYSTEM_FLAG	error	This system flag is write protected	
+C47	33	ERROR_STRING_WOULD_BE_TOO_LONG	error	Output would exceed 508 characters	
+C47	34	ERROR_EMPTY_STRING	error	This does not work with an empty string	
+C47	35	ERROR_CANNOT_READ_FILE	error	No backup data found	
+C47	36	ERROR_UNDEF_SOURCE_VAR	error	Undefined source variable	
+C47	37	ERROR_WRITE_PROTECTED_VAR	error	This variable is write protected	
+C47	38	ERROR_NO_MATRIX_INDEXED	error	No matrix indexed	
+C47	39	ERROR_NOT_ENOUGH_MEMORY_FOR_NEW_MATRIX	error	Not enough memory for such a matrix	
+C47	40	ERROR_NO_ERRORS_CALCULABLE	error	No errors for selected model	
+C47	41	ERROR_LARGE_DELTA_AND_OPPOSITE_SIGN	error	Large Δ and opposite signs, may be a pole	
+C47	42	ERROR_SOLVER_REACHED_LOCAL_EXTREMUM	error	Solver reached local extremum, no root	
+C47	43	ERROR_INITIAL_GUESS_OUT_OF_DOMAIN	error	≥1 initial guess lies out of the domain	
+C47	44	ERROR_FUNCTION_VALUES_LOOK_CONSTANT	error	The function values seem constant	
+C47	45	ERROR_SYNTAX_ERROR_IN_EQUATION	error	Syntax error in this equation	
+C47	46	ERROR_EQUATION_TOO_COMPLEX	error	This equation formula is too complex	
+C47	47	ERROR_CANNOT_ASSIGN_HERE	error	This item cannot be assigned here	
+C47	48	ERROR_INVALID_NAME	error	Invalid name	
+C47	49	ERROR_TOO_MANY_VARIABLES	error	Too many variables	unlikely
+C47	50	ERROR_NON_PROGRAMMABLE_COMMAND	error	Non-programmable command, please remove	
+C47	51	ERROR_NO_GLOBAL_LABEL	error	No global label in this program	
+C47	52	ERROR_INVALID_DATA_TYPE_FOR_POLAR_RECT	error	Invalid input data type for polar/rect mode	
+C47	53	ERROR_BAD_INPUT	error	Bad input	This error is not in ReM and cannot occur (theoretically).
+C47	54	ERROR_NO_PROGRAM_SPECIFIED	error	No program specified	
+C47	55	ERROR_CANNOT_WRITE_FILE	error	Cannot write file 	
+C47	56	ERROR_OLD_ITEM_TO_REPLACE	error	Function has changed, please replace	
+C47	57	ERROR_VARIABLE_NOT_SELECTED	error	Variable required, please select variable	
+C47	58	ERROR_IPX_INVALID_FOR_SI	error	HEX/DEC/OCT/BIN not usable with iCPX	
+C47	59	ERROR_UNDEF_MENU	error	Undefined menu name	
+C47	60	ERROR_SOLVER_ABORT	error	Operation aborted	
+C47	61	ERROR_RESERVED_VARIABLE_NAME	error	Reserved variable name	
+C47	62	ERROR_INVALID_TYPE_XFN	error	Invalid register type/angle	
+C47	63	ERROR_PRINTING_DISABLED	error	Printing Is Disabled	
+C47	64	ERROR_NO_STRING_IN_ALPHA_REGISTER	error	No string in alpha register	
+C47	65	ERROR_NO_EQUATION_DEFINED	error	No equation defined	
+C47	66	ERROR_NESTING_TOO_DEEP	error	Nesting too deep	
+C47	67	ERROR_IF_WHILE_CONDITION_MISSING	error	IF/WHILE/UNTIL condition missing	
+C47	68	ERROR_NOT_AVAILABLE_HERE	error	Not available on this hardware	
+C47	69	ERROR_STRUCTURE_NOT_NUMBERED	error	Structure not numbered (do VALID)	
+C47	70	ERROR_STRUCTURE_INVALID	error	Structure invalid	
+C47	71	ERROR_NEXT_NOT_FOUND	error	NEXT not found	
+C47	72	ERROR_NEXT_WITHOUT_FOR	error	NEXT without FOR	
+C47	73	ERROR_INVALID_COUNTER_REGISTER	error	Invalid counter register	
+C47	74	ERROR_STEP_OF_ZERO	error	Step of zero	
+C47	75		spare		
+C47	76		spare		
+C47	77		spare		
+C47	78		spare		
+C47	79		spare		
+C47	80		spare		
+C47	81		spare		
+C47	82		spare		
+C47	83		spare		
+C47	84		spare		
+C47	85		spare		
+C47	86		spare		
+C47	87		spare		
+C47	88		spare		
+C47	89		spare		
+C47	90		spare		
+C47	91		spare		
+C47	92		spare		
+C47	93		spare		
+C47	94		spare		
+C47	95		spare		
+C47	96		spare		
+C47	97		spare		
+C47	98		spare		
+C47	99		spare		
+C47	100	LOADING_STATE_FILE	status	 Loading state file ...	
+C47	101	SAVING_STATE_FILE	status	 Saving state file ...	
+C47	102	RESTORING_STATS	status	 Loading stats ...	
+C47	103	COMPLEX_SOLVER	status	 Solving for real/complex root ...	
+C47	104	GRAPHING	status	 Calculating graph coordinates ...	
+C47	105	RECALC_SUMS	status	 Re-calculating sums ... 	
+C47	106	REAL_SOLVER	status	 Solving for real root ...	TI Messages (incomplete)
+C47	107	TI_Backup_restored	info	Backup restored	
+C47	108	TI_State_file_restored	info	State file loaded	
+C47	109	TI_Saved_programs_and_equations	info	Programs and equations loaded	
+C47	110	TI_appended	info	appended	
+C47	111	TI_Saved_global_and_local_registers	info	Global and local registers loaded	
+C47	112	TI_w_local_flags_restored	info	(w/ local flags)	
+C47	113	TI_Saved_system_settings_restored	info	System settings loaded	
+C47	114	TI_Saved_statistic_data_restored	info	Statistical data loaded	
+C47	115	TI_Saved_user_variables_restored	info	User variables loaded	
+C47	116	TI_Program_file_loaded	info	Program file loaded	
+C47	117	TI_All_user_flags_cleared	info	All global user flags cleared	
+C47	118	TI_All_data_prgms_cleared	info	All data, programs and definitions cleared	
+C47	119	TI_All_user_menus_cleared	info	All user menus cleared	
+C47	120	TI_All_user_vars_cleared	info	All user variables cleared	
+C47	121	TI_All_user_prgms_deleted	info	All user programs deleted	
+C47	122	TI_All_user_menus_deleted	info	All user menus deleted	
+C47	123	TI_All_user_vars_deleted	info	All user variables deleted	
+C47	124	TI_Data_file_loaded	info	Data file loaded	
+C47	125	TI_Data_file_saved	info	Data file saved	TI & ERROR Messages
+C47	126	TI_Not_on_simulator	info	Not available on the simulator	
+C47	127	TI_Only_on_simulator	info	Only available on the simulator	
+C47	128	ERROR_TI_UNDO_FAILED	error	Undo failed: likely no memory	
