@@ -1,0 +1,500 @@
+% =============================================================================
+\chapter{Matrices, Vectors, and Polynomials}\label{ch:matrix}
+% =============================================================================
+
+Matrices and vectors are first-class stack objects. The R47
+distinguishes \emph{real matrices} (type 6) from \emph{complex
+matrices} (type 7), with complex matrices further sub-typed by
+polar/rectangular tag and ADM.
+
+\section{Creating a matrix}
+
+\begin{tabularx}{\textwidth}{lX}
+\toprule
+\textbf{Cmd} & \textbf{Effect} \\
+\midrule
+\cmd{M.NEW}     & create a new empty matrix; prompts for rows and columns;
+                  pushes onto stack \\
+\cmd{M.OLD}     & open an existing matrix from a named variable for editing \\
+\cmdi{M.DIM}{M.DIM\,reg} & re-dimension the matrix stored in named register \texttt{reg}
+                  to a new rows $\times$ columns \\
+\cmd{M.EDIT}    & enter the matrix editor on the matrix in $X$ \\
+\cmdi{M.EDITN}{M.EDITN\,reg} & enter the matrix editor on the named matrix
+                  in \texttt{reg} \\
+\cmdi{INDEX}{INDEX\,reg} & set the matrix index pointer to the named matrix in
+                  \texttt{reg} and reset $(I, J)$ to $(1, 1)$ \\
+\bottomrule
+\end{tabularx}
+
+\section{The matrix editor}
+
+\cmd{M.EDIT} opens a per-cell editor. The display shows a small
+window of the matrix; the column and row of the current element are
+highlighted. Within the editor:
+
+\begin{itemize}[leftmargin=*,nosep]
+\item Numeric input updates the current element on \key{ENTER}.
+\item \key{$\uparrow$} and \key{$\downarrow$} move a row up or down.
+Columns are soft-keys, not keyboard keys: \menuat{M\_EDIT}{F5} moves
+left and \menuat{M\_EDIT}{F6} right. There is no right-arrow key on the
+keyboard at all, and \key{$\leftarrow$} is backspace, which edits the
+current cell rather than leaving it. \menu{M\_EDIT} repeats
+$\uparrow$ and $\downarrow$ on \menuat{M\_EDIT}{f F5} and
+\menuat{M\_EDIT}{f F6} for anyone who prefers the menu throughout.
+\item \key{EXIT} leaves the editor; the matrix on the stack is
+updated.
+\item \cmd{M.GROW} appends a new row at the current edge;
+\cmd{M.WRAP} wraps around at the edge instead.
+\item \cmd{M.GOTO} jumps to a specific row/column.
+\item \cmd{M.INSC}, \cmd{M.INSR} insert a column / row;
+\cmd{M.DELC}, \cmd{M.DELR} delete.
+\end{itemize}
+
+The flag \flag{GROW} (\ann{grow} or \ann{wrap} in the status bar)
+sets the default boundary behaviour.
+
+\section{Matrix arithmetic}
+
+The four arithmetic operators (\cmd{+}, \cmd{-}, \cmdM{$\times$},
+\cmdM{$\div$}) all work on matrices in the obvious way:
+
+\begin{itemize}[leftmargin=*,nosep]
+\item \cmd{+}, \cmd{-} on two matrices: element-wise.
+\item \cmdM{$\times$} on a matrix and a scalar: scalar multiplication.
+\item \cmdM{$\times$} on two matrices: matrix product, with the usual
+shape requirement (\(Y\) is $m\times k$, $X$ is $k\times n$, result
+is $m\times n$).
+\item \cmdM{$\div$} treats the divisor as if multiplied by its inverse;
+shape rules apply.
+\end{itemize}
+
+The unary verbs:
+
+\begin{tabularx}{\textwidth}{lX}
+\toprule
+\textbf{Cmd} & \textbf{Effect} \\
+\midrule
+\cmdM{$[M]^{-1}$} & matrix inverse (on $X$) \\
+\cmdM{$[M]^\top$} & transpose \\
+\cmdM{$|M|$}      & determinant (synonym: \cmd{>DET<}) \\
+\cmd{ENORM}      & Euclidean / Frobenius norm (square root of the
+                   element-square sum) \\
+\cmd{RNORM}      & row norm: max absolute row sum (the matrix
+                   $\infty$-norm) \\
+\cmd{CNORM}      & column norm: max absolute column sum (the matrix
+                   $1$-norm) \\
+\cmd{NNZ}        & count of non-zero elements \\
+\cmd{M.LU}       & LU decomposition (returns $L$, $U$, $P$) \\
+\cmd{M.QR}       & QR decomposition \\
+\cmd{EIGVAL}     & eigenvalues (returns a vector) \\
+\cmd{EIGVEC}     & eigenvectors (returns a matrix) \\
+\cmd{SIM\_EQ}    & open the simultaneous-equation sub-menu (see
+                   \autoref{sec:simeq}) \\
+\cmd{M.CNCTR}    & concatenate two matrices row-wise (synonym:
+                   \cmdmenu{CNCATR}) \\
+\cmd{M.CNCTB}    & concatenate column-wise (synonym: \cmdmenu{CNCATB}) \\
+\bottomrule
+\end{tabularx}
+
+\section{Vectors}
+
+A vector is a 1-row or 1-column matrix. The R47 has dedicated verbs
+for the common vector operations:
+
+\begin{tabularx}{\textwidth}{lX}
+\toprule
+\textbf{Cmd} & \textbf{Effect} \\
+\midrule
+\cmd{DOT}    & dot product of two vectors \\
+\cmd{CROSS}  & cross product of two 3-vectors \\
+\cmd{UNITV}  & unit vector ($X / |X|$) \\
+\cmdM{$\to$POL$_{cx}$} & 2D vector $\to$ polar pair \\
+\cmdM{$\to$POL$_{hp}$} & HP-style polar conversion (with \flag{RP$_{hp}$}) \\
+\cmdM{$\to$RECT$_{cx}$} & polar pair $\to$ 2D vector \\
+\cmdM{$\to$CYL}, \cmdM{$\to$SPH} & tag a 3-vector as cylindrical/spherical \\
+\cmdM{$\to$RECT}    & convert tag to rectangular \\
+\bottomrule
+\end{tabularx}
+
+\section{Polynomials: the \menu{POLY} menu}\label{sec:poly-menu}
+
+Read a vector as a list of coefficients, highest power first, and it
+is a polynomial. \autoref{sec:poly-vector} sets out that
+representation; the verbs that use it, together with the ones that
+build such a vector out of the stack or a register range, are
+collected in the \menu{POLY} soft-menu at \menuat{ADV}{g F4} --- press
+\gkey{ADV}, then \gmkey{POLY}.
+
+\par\noindent\centerline{\menuimage{POLY}}
+
+\noindent The unshifted row solves and converts to equation text, the
+g row moves coefficients between the stack, the registers and a
+vector. The f row is empty. \autoref{sec:slvp} covers the solving;
+\refan{0033} is the full treatment.
+
+\begin{tabularx}{\textwidth}{lX}
+\toprule
+\textbf{Cmd} & \textbf{Effect} \\
+\midrule
+\cmd{SLVQ}   & quadratic: coefficients from $Z, Y, X$, or a
+               coefficient vector in $X$ \\
+\cmd{SLVC}   & cubic: coefficients from $T, Z, Y, X$, or the same
+               coefficient vector \\
+\cmd{SLVP}   & every root of a polynomial of any degree; coefficient
+               vector only (\autoref{sec:slvp}) \\
+\cmdM{V\,$\to$\,EQ} & write the coefficient vector in $X$ out as
+               equation text \\
+\cmdM{zyx$\leftrightarrow$\,$\bar{v}_3$} & exchange $Z, Y, X$ with a
+               3-element vector, in whichever direction $X$ calls for \\
+\cmdM{tzyx$\leftrightarrow$\,$\bar{v}_4$} & the same for $T, Z, Y, X$
+               and a 4-element vector \\
+\midrule
+\cmdM{zyx\,$\to$\,$\bar{v}_3$} & compose a 3-element vector from
+               $Z, Y, X$ \\
+\cmdM{$\bar{v}_3$\,$\to$\,zyx} & decompose it back to $Z, Y, X$ \\
+\cmdM{tzyx\,$\to$\,$\bar{v}_4$} & compose a 4-element vector from
+               $T, Z, Y, X$ \\
+\cmdM{$\bar{v}_4$\,$\to$\,tzyx} & decompose it back to $T, Z, Y, X$ \\
+\cmdM{R$_{Xnn}$$\to$V} & build a vector of $n$ elements, $n$ taken
+               from $X$, filled from the stack or from an ascending
+               register range \\
+\cmdM{V$\to$R$_{nn}$}  & copy the elements of the vector in $X$ out to
+               an ascending register range \\
+\bottomrule
+\end{tabularx}
+
+\subsection{Building the coefficient vector}
+
+The matrix editor (\cmd{M.NEW}, \cmd{M.EDIT}) is the general way in,
+and for a long polynomial it is the only comfortable one. For a short
+one the g row is quicker, because the coefficients are usually typed
+anyway.
+
+\cmdM{zyx\,$\to$\,$\bar{v}_3$} packs $Z, Y, X$ into a $1\times3$ vector
+in the order the stack is displayed, so a quadratic keyed as $a$,
+$b$, $c$ becomes $[\,a,\ b,\ c\,]$ --- already highest power first.
+\cmdM{tzyx\,$\to$\,$\bar{v}_4$} does the same for four registers and a
+cubic. Both have an inverse on the next soft key, and the unshifted
+\cmdM{zyx$\leftrightarrow$\,$\bar{v}_3$} and
+\cmdM{tzyx$\leftrightarrow$\,$\bar{v}_4$} pick the direction from what
+is in $X$: a vector there unpacks, anything else packs.
+
+\begin{note}
+The three-element pair is the same machinery as the tagged 3D vectors
+below, so it consults \flag{3DPHYS} --- but only when $X$ and $Y$ carry
+angle tags. Plain untagged coefficients are packed in stack order and
+nothing else happens to them.
+\end{note}
+
+Beyond four coefficients the stack runs out. \cmdM{R$_{Xnn}$$\to$V}
+takes the element count from $X$ and then prompts for where to read
+from: answer with $Y$ and it fills from the stack registers above the
+count, which reaches degree six, answer with a numbered register and
+it fills from R00--R99 instead, which reaches any degree
+\cmd{SLVP} can solve. It recalls rather than moves --- the
+source values are still there afterwards. \cmdM{V$\to$R$_{nn}$} is the
+way back out, and is also how a root vector is unpacked into registers
+one root at a time.
+
+\begin{example}
+Both roots of $x^2 - 3x + 2$, from the stack, without the editor: key
+the coefficients in writing order, pack them, and solve.
+
+\begin{keyseq}
+\begin{enumerate}[leftmargin=*,nosep]
+\item 1 \key{ENTER} 3 \key{CHS} \key{ENTER} 2 --- the coefficients,
+in writing order.
+\item \gkey{ADV}, then \gmkey{POLY}.
+\item \gkey{F1} (\cmdmenuM{zyx\,$\to$\,$\bar{v}_3$}) packs them into
+$[\,1\ \ {-3}\ \ 2\,]$.
+\item \key{F1} (\cmdmenu{SLVQ}) solves.
+\end{enumerate}
+\end{keyseq}
+
+\noindent $X$ holds $[\,2\ \ 1\,]$: both roots, largest magnitude
+first. The coefficient vector has gone to \cmd{LASTx}, and the rest of
+the stack is untouched.
+\end{example}
+
+\subsection{The same program without the formula}
+
+\autoref{example:quad-input} and \autoref{example:quad-varmnu} solve
+$ax^2 + bx + c = 0$ by keying the quadratic formula in, and differ
+only in how they collect $a$, $b$ and $c$ from the user. The
+coefficient vector removes the formula instead of the prompts:
+
+\begin{example}\label{example:quad-vector}
+\rpnprogram{QUAD_vector}
+
+\cmdi{XEQ}{XEQ\,'QUADV'} with $a$, $b$, $c$ in $Z$, $Y$, $X$ returns the
+larger-magnitude root in $X$ and the whole root vector in $Y$. Drop
+the \cmd{RCLVEL} step and it returns the vector alone. There is no
+discriminant, no $2a$, and no branch for complex roots: $x^2 + x + 1$
+comes back as the conjugate pair the same way $x^2 - 3x + 2$ comes
+back as $[\,2\ \ 1\,]$.
+
+Written this way the program also generalises in a way the other two
+cannot: replace \cmd{SLVQ} with \cmd{SLVP} and the same three working
+steps solve a polynomial of any degree, with only the vector
+construction changing.
+\end{example}
+
+\subsection{From vector to equation: \cmdM{V\,$\to$\,EQ}}\label{sec:vtoeq}
+
+A coefficient vector says what the polynomial is but cannot be
+plotted, differentiated or integrated. \cmdM{V\,$\to$\,EQ} closes that
+gap: it takes a real coefficient vector in $X$ and leaves a string,
+the same polynomial written out in the equation syntax of
+\autoref{ch:equations}. So $[\,1,\ -2,\ -4\,]$ becomes
+\texttt{X\textasciicircum2-2$\times$X-4}, and
+$[\,0,\ 3,\ 1\,]$ becomes \texttt{3$\times$X+1}.
+
+The text is the polynomial as one would write it rather than a
+transcript of the array: a leading zero is dropped, a zero coefficient
+contributes no term, and a coefficient of 1 leaves only the power. The
+vector goes to \cmd{LASTx}, as \cmd{SLVP} leaves it. Complex
+coefficients have no equation rendering and are refused. The verb
+shares \cmd{SLVP}'s build option, so the DM42 packages that lack the
+one lack the other (\autoref{sec:slvp}).
+
+To make the string an equation, load it into the editor with
+\cmd{X.EDIT} --- the alpha-mode verb of \autoref{ch:alpha} also
+serves the equation editor, and in a program it stores the string in
+$X$ as the current equation, creating one if none exists.
+\cmd{X.SWAP} does the same and hands the previous equation text back
+in $X$. From there the whole of \autoref{ch:equations} applies:
+\cmdmenu{f Graph}, the derivative and integral menus, and the solver
+for one root near a guess. Use \cmd{SLVP} when every root is wanted
+at once, and the equation when the polynomial is to be treated as a
+function.
+
+\section{Example: solve a 3$\times$3 system}
+
+Solve $A\,\mathbf{x} = \mathbf{b}$ where
+\[
+A = \begin{pmatrix} 1 & 2 & 3 \\ 2 & 5 & 3 \\ 1 & 0 & 8 \end{pmatrix},
+\quad
+\mathbf{b} = \begin{pmatrix} 6 \\ 7 \\ 9 \end{pmatrix}.
+\]
+
+\noindent The simultaneous-equation menu \cmd{SIM\_EQ}
+(\autoref{sec:simeq}) reads the coefficient matrix from the named
+variable \vr{Mat\_A}, the constant vector from \vr{Mat\_B}, and
+writes the solution to \vr{Mat\_X}:
+
+\begin{example}
+\begin{quote}\ttfamily
+SIM\_EQ\quad 3 ENTER \\
+Mat A\quad 1\,$\to$\,2\,$\to$\,3\,$\to$\,2\,$\to$\,5\,$\to$\,3\,$\to$\,1\,$\to$\,0\,$\to$\,8\quad EXIT \\
+Mat B\quad 6\,$\downarrow$\,7\,$\downarrow$\,9\quad EXIT \\
+Mat X
+\end{quote}
+\noindent $\to \mathbf{x} = (-15,\ 8,\ 3)^\top$.
+\end{example}
+
+\noindent To verify, store $\mathbf{x}$ back into \vr{Mat\_B}
+and use matrix multiplication: \texttt{RCL 'Mat\_A' RCL 'Mat\_B'
+\(\times\)} reproduces the original right-hand side
+$(6,\ 7,\ 9)^\top$.
+
+\section{Element-wise access}
+
+The indexed matrix is the matrix marked by \cmd{INDEX} (often the
+matrix in $X$ at the time of the call). Element access uses the
+$(I, J)$ register pair:
+
+\begin{tabularx}{\textwidth}{lX}
+\toprule
+\textbf{Cmd} & \textbf{Effect} \\
+\midrule
+\cmd{STOIJ}     & set $I, J$ from $X, Y$ \\
+\cmd{RCLIJ}     & recall $I, J$ to $X, Y$ \\
+\cmd{STOEL}     & store $X$ into element $(I, J)$ \\
+\cmd{RCLEL}     & recall element $(I, J)$ to $X$ \\
+\cmdi{STOVEL}{STOVEL\,n} & store $X$ into element $n$ (TAM) of the vector in $Y$ \\
+\cmdi{RCLVEL}{RCLVEL\,n} & recall element $n$ \\
+\bottomrule
+\end{tabularx}
+
+\subsection{Column extremes}
+
+\cmd{M.CMAX} and \cmd{M.CMIN} reduce the indexed matrix to the largest
+and smallest value in a column. Both appear on the matrix soft-menu as
+\cmdmenu{CMAX} and \cmdmenu{CMIN}.
+
+\begin{quote}\ttfamily
+INDEX 'MatA'\quad 2 M.CMAX
+\end{quote}
+
+\noindent leaves the largest entry of column~2. Useful for pivoting by
+hand, and for scaling a column before a fit.
+
+\section{Tagged 3D vectors}
+
+3D vectors carry an optional tag distinguishing rectangular,
+cylindrical, and spherical interpretations:
+
+\begin{itemize}[nosep]
+\item Untagged: rectangular $(x, y, z)$.
+\item \cmdM{$\to$CYL}: cylindrical $(\rho, \varphi, z)$.
+\item \cmdM{$\to$SPH}: spherical $(r, \theta, \varphi)$.
+\end{itemize}
+
+The verbs \cmdM{$\to$RECT}, \cmdM{$\to$CYL}, \cmdM{$\to$SPH} convert
+between tags (changing the underlying numeric components in the
+process).
+
+\section{Saving and loading matrices}
+
+Matrices stored in named variables persist across reset. To export to
+the host PC:
+
+\begin{itemize}[leftmargin=*,nosep]
+\item \cmd{M.SAV} writes the named matrix as a TSV file in
+\texttt{DATA/}.
+\item \cmd{M.SAV+} appends to an existing TSV.
+\item \cmd{M.GETM} reads from a TSV file back into a matrix.
+\item \cmd{M.PUTM} writes from a matrix to a named TSV.
+\end{itemize}
+
+The TSV format is human-readable and importable into spreadsheet
+software.
+
+\section{Vector geometry: parallelogram area}
+
+The area of a parallelogram spanned by two 3-vectors
+$\mathbf{v}_1$, $\mathbf{v}_2$ equals the Frobenius norm of their
+cross product, $A = \|\mathbf{v}_1 \times \mathbf{v}_2\|$. The
+calculator handles this without any decomposition.
+
+\paragraph{\hpPET, p.~155.} The parallelogram with edges
+$\mathbf{v}_1 = (-3, -2, 2)$ and $\mathbf{v}_2 = (-2, 2, 3)$ from
+the origin.
+
+\begin{example}
+Create $\mathbf{v}_1$ and $\mathbf{v}_2$ as $1{\times}3$ row vectors:
+\begin{quote}\ttfamily
+M.NEW  1 ENTER 3 ENTER\quad EDITN 'V1' \\
+-3\,$\to$\,-2\,$\to$\,2\quad EXIT \\
+M.NEW  1 ENTER 3 ENTER\quad EDITN 'V2' \\
+-2\,$\to$\,2\,$\to$\,3\quad EXIT
+\end{quote}
+
+\noindent Compute $A = \|\mathbf{v}_1 \times \mathbf{v}_2\|$:
+\begin{quote}\ttfamily
+RCL 'V1'\quad RCL 'V2'\quad CROSS\quad ENORM
+\end{quote}
+\noindent $\to 15.0000$.
+\end{example}
+
+\noindent The HP-42S workflow uses the \texttt{FCN $\downarrow$ FNRM}
+menu path to reach the Frobenius norm; on C47/R47 it is exposed
+directly as \cmd{ENORM}.
+
+\section{Coordinate transformations}
+
+A point $\mathbf{P}$ in the original system, translated to a new
+origin $\mathbf{T}$ and then rotated by an angle $\theta$ about a
+unit axis $\hat{\mathbf{n}}$, transforms to
+\[
+\mathbf{P}' = [(\mathbf{P}{-}\mathbf{T})\!\cdot\!\hat{\mathbf{n}}]\,
+              \hat{\mathbf{n}}\,(1{-}\cos\theta)
+            + (\mathbf{P}{-}\mathbf{T})\cos\theta
+            + [(\mathbf{P}{-}\mathbf{T})\times\hat{\mathbf{n}}]\sin\theta.
+\]
+The inverse (new $\to$ old) uses $\sin(-\theta) = -\sin\theta$ and
+adds $\mathbf{T}$ back at the end. The HP-42S \texttt{COORD}
+program (p.~161, ``A Three-Dimensional Translation with Rotation'')
+implements this with a programmable \texttt{KEY n XEQ} menu --- it
+runs on C47/R47 with one rename: the HP-42S \texttt{VARMENU} verb
+is named \cmd{VARMNU} here. The \cmd{INPUT}, \cmd{CLMENU}, and
+prompt primitives are otherwise unchanged.
+
+\section{Simultaneous equations and \texorpdfstring{SIM\_EQ}{SIM\_EQ}}\label{sec:simeq}
+
+The \cmd{SIM\_EQ} sub-menu solves
+$A\mathbf{x} = \mathbf{b}$ directly. The interface mirrors the
+HP-42S \texttt{MATRIX SIMQ} flow:
+
+\begin{enumerate}[leftmargin=*,nosep]
+\item Open \cmd{SIM\_EQ}; specify the number of unknowns $n$.
+\item Edit the coefficient matrix \vr{Mat\_A} ($n \times n$).
+\item Edit the constant vector \vr{Mat\_B} ($n \times 1$).
+\item \cmdmenu{Mat X} returns the solution vector $\mathbf{x}$.
+\end{enumerate}
+
+\paragraph{Four-loop resistive circuit (\hpPET, p.~163).} A
+four-loop network with $V = 34\,\text{V}$ source and all eight
+resistors equal to $1\,\Omega$ gives the loop equations
+\[
+\begin{pmatrix}2 & -1 & 0 & 0\\ -1 & 3 & -1 & 0\\ 0 & -1 & 3 & -1\\ 0 & 0 & -1 & 3\end{pmatrix}
+\begin{pmatrix}I_1\\I_2\\I_3\\I_4\end{pmatrix}
+= \begin{pmatrix}34\\0\\0\\0\end{pmatrix}.
+\]
+
+\begin{example}
+\begin{quote}\ttfamily
+SIM\_EQ\quad 4 ENTER \\
+Mat A\quad 2\,$\to$\,-1\,$\to$\,0\,$\to$\,0\,$\to$\,-1\,$\to$\,3\,\ldots\quad EXIT \\
+Mat B\quad 34\,$\downarrow$\,0\,$\downarrow$\,0\,$\downarrow$\,0\quad EXIT \\
+Mat X
+\end{quote}
+\noindent $\to I_1 = 21$, $I_2 = 8$, $I_3 = 3$, $I_4 = 1\,\text{A}$.
+\end{example}
+
+\paragraph{Same circuit with capacitors (complex coefficients,
+p.~166).} Substituting $R_i - j/(\omega C_i)$ for each diagonal
+term turns the system complex. The C47/R47 difference: instead of
+the HP-42S \cmd{COMPLEX} toggle on a real matrix, you can build the
+matrix as type \emph{complex} directly --- enter each element as a
+complex number during \cmdmenu{Mat A} editing, and \cmdmenu{Mat X} returns
+the four loop currents as complex values in one step.
+
+\section{Using the solver with matrices}
+
+For systems whose coefficients depend on a parameter to be solved
+for (e.g.\ ``what supply voltage produces $I_1 = 1\,\text{A}$?''),
+the same \vr{Mat\_A}/\vr{Mat\_B}/\vr{Mat\_X} machinery can be
+wrapped in an \cmd{MVAR}-declaring program and invoked from the
+ADV solver (\autoref{ch:equations}). The HP-42S manual
+(p.~169, ``Using the Solver to Find the Value of an Element in the
+Coefficient Matrix'') walks through this for a circuit-current
+target; the recipe is the same on C47/R47 with the variables
+exposed via \cmd{MVAR}.
+
+\section{Other useful matrix verbs}
+
+\begin{tabularx}{\textwidth}{lX}
+\toprule
+\textbf{Cmd} & \textbf{Effect} \\
+\midrule
+\cmd{M.FIND} (rendered as \cmdmenu{FIND} in the soft-menu) &
+locate a value in the indexed matrix \\
+\cmd{M.SQR?}          & test whether the matrix in $X$ is square \\
+\cmd{M.SQRT}          & matrix square root \\
+\cmdmenu{[A]}, \cmdmenuM{[A$^{-1}$]} (ELEC) & symmetrical-component
+(Fortescue) transformation matrices (\autoref{sec:elec}) \\
+\cmdM{zyx$\to$M}, \cmdM{M$\to$zyx} & convert a 3-element stack
+triplet to a 3$\times$1 matrix and back --- the bridge between
+the ELEC triple-register workflow and matrix-based methods \\
+\bottomrule
+\end{tabularx}
+
+\section{See also}
+
+\begin{itemize}[leftmargin=*,nosep]
+\item \refan{0020} covers the same ground note-style, with the
+2D and 3D vector function set, the norms, and worked coordinate
+conversions.
+\item \refan{0033} is the full treatment of \cmd{SLVP} and the
+polynomial family, including the accuracy argument for repeated roots.
+\item \autoref{ch:math}, \autoref{sec:elec} for matrix-free
+three-phase calculations using ELEC triple registers.
+\item HP-42S \emph{Programming Examples and Techniques}, Chapter 5
+``Matrices'' (pp.~146--177): vector geometry, coordinate
+transformations, simultaneous equations, and matrix operations in
+programs. All
+example programs run unchanged on C47/R47; see
+\autoref{ch:programming}, ``Compatibility with HP-42S
+programs''.
+\end{itemize}

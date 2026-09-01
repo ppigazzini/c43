@@ -1,0 +1,705 @@
+% =============================================================================
+% C47 & R47 Calculator — Owner's Manual (unofficial, derivative documentation)
+% =============================================================================
+%
+% Compile with LuaLaTeX (migrated from XeLaTeX 2026-08-05; the design
+% language shared with c43's application notes is LuaTeX-only):
+%     make pdf                   % preferred — latexmk, runs to convergence
+%     lualatex -shell-escape C47_R47_calc.tex   % twice, for ToC/refs
+%
+% -shell-escape is required: c47glyphs.sty binds the C47 firmware TTF
+% by filename. See tex/.latexmkrc for the engine settings and
+% tex/CLAUDE.md for how to tell a build actually passed.
+%
+% Pandoc conversion (requires pandoc):
+%     pandoc -s C47_R47_calc.tex -o C47_R47_calc.html
+%     pandoc -s C47_R47_calc.tex -o C47_R47_calc.md
+%
+% Sources: R47v0 Reference pages, the C47 community Wiki at
+% https://gitlab.com/h2x/c47-wiki, 47calc.com, the SwissMicros R47 product
+% page, and prior art from the WP 34S Owner's Manual (used as a structural
+% template only -- text is original, paraphrased).
+%
+% License: GNU Free Documentation License v1.3+ (matching the upstream
+% reference material).
+% =============================================================================
+
+\documentclass[
+    11pt,
+    a4paper,
+    DIV=12,
+    parskip=half,
+    headings=small,
+    bibliography=totoc,
+    listof=totoc,
+    numbers=noenddot,
+    chapterprefix=true,
+    open=any,
+    twoside=false,
+]{scrreprt}
+
+% ---- Design language: fonts, palette, keycaps ------------------------------
+\usepackage[book]{c47design}
+
+% --- C47 display fonts + private-glyph routing -------------------------------
+\usepackage{c47glyphs}
+
+\usepackage{microtype}
+\usepackage[english]{babel}
+% amsmath / amssymb / unicode-math are loaded by c47design — the maths
+% setup is coupled to the font pairing, so the package owns both.
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{caption}
+\usepackage{alltt}                  % spaces-preserving env for rpncode listings
+\usepackage{tcolorbox}
+\tcbuselibrary{breakable,skins}
+\usepackage{tikz}
+\usetikzlibrary{positioning,calc,shapes.geometric,arrows.meta,fit,backgrounds}
+\usepackage[
+    pdftitle={C47 \& R47 Calculator -- An Unofficial Owner's Manual},
+    pdfauthor={Compiled from public C47/R47 reference material},
+    pdfsubject={SwissMicros C47/R47 calculator user manual},
+    colorlinks=true,
+    linkcolor=blue!50!black,
+    urlcolor=blue!50!black,
+    citecolor=blue!50!black,
+    bookmarksnumbered=true,
+]{hyperref}
+
+% imakeidx: load after hyperref so index page-number refs hyperlink.
+\usepackage{imakeidx}
+\makeindex[name=commands,title={Command and Menu Index},columns=2,intoc]
+
+% \autoref{ch:foo}  →  "Chapter N"     (capitalised, hyperlinked)
+% \autoref{sec:foo} →  "Section N.M"
+% KOMA-Script's scrreprt defines these lowercase; force capitals
+% via AtBeginDocument so we override after the class loads.
+\AtBeginDocument{%
+  \renewcommand{\chapterautorefname}{Chapter}%
+  \renewcommand{\sectionautorefname}{Section}%
+  \renewcommand{\subsectionautorefname}{Section}%
+  \renewcommand{\subsubsectionautorefname}{Section}%
+}
+
+% ---- Colours ----------------------------------------------------------------
+% Palette lives in c47design.sty (semantic fcol/gcol + book chrome).
+
+% ---- Custom command shortcuts ----------------------------------------------
+% \key / \fkey / \gkey live in c47design.sty; switch rendering with
+% \keystyle{caps} or \keystyle{text}.
+% The semantic vocabulary — \cmd, \cmdmenu, \menu, \flag, \ann and the
+% rest — lives in c47names.sty, which the c47 repository owns and the
+% application notes load as well, so both document families share one
+% vocabulary. tex/c47names.sty is a vendored copy, byte-identical to
+% upstream and checked by `make check-c47names`. See docs/c47names.md.
+%
+% Load order matters: c47design.sty (line 42) must come first, because
+% c47names defers every appearance decision to that layer's \mkey.
+\usepackage{c47names}
+
+% The manual carries a command index; the application notes do not, so
+% the index write is a hook that c47names leaves empty by default.
+% \index goes before \texttt so a page break between them keeps the
+% entry on the right page.
+%
+% |hyperpage is makeindex's encapsulation syntax, which is exactly why
+% a command name containing | ! " or @ needs \cmdi{KEY}{X} with the
+% character quoted — see the \cmdi commentary in c47names.sty, and
+% check tex/commands.ilg for "rejected" after every build.
+%
+% Keep both hooks fragile (plain \newcommand, no optional argument):
+% see rule 1 at the top of c47names.sty for what happens otherwise.
+\renewcommand{\cnameindexcmd}[1]{\index[commands]{#1|hyperpage}}
+\renewcommand{\cnameindexmenu}[1]{\index[commands]{#1|hyperpage}}
+
+% "(menu)" means a MENU, and nothing else.
+%
+% \cmdmenu marks a soft-key LABEL, not a menu -- ITM_LBL is one item
+% whose catalog_name and softmenu_name are both "LBL", and there is no
+% menu_LBL[] in softmenus.c. Suffixing its index entry with "(menu)"
+% invented a menu that does not exist, and did it for 41 labels whose
+% two names are identical, each of which then sat next to its own
+% catalog entry: "LBL, 122" then "LBL (menu), 122". \cnameindexmenu
+% above therefore indexes the bare label; FIND (catalog M.FIND) is
+% still findable as FIND, which is what the reader saw on the key.
+%
+% What was missing is the opposite: \menu and \menuat had no index
+% hook at all, so not one real menu -- P.FN, EQN, CLK -- reached a
+% back-matter index titled "Command and Menu Index". They get the
+% suffix now, and are the only things that do.
+%
+% c47names.sty is vendored from c43 and must stay byte-identical
+% (`make check-c47names`), so \menu and \menuat are renewed here
+% rather than hooked there. Sending \cnameindexmenuname upstream, so
+% the application notes can opt in the same way they do for the other
+% two hooks, is tracked in tex/TODO.md.
+%
+% \menui / \menuati carry an explicit index key, exactly as \cmdi does
+% for \cmd, and for the same two reasons: an index key cannot contain
+% $...$, and the manual's "menu.page" shorthand appends a page number
+% that is not part of the menu's name: the page-2 form of PREF must
+% index under PREF, not under a headword of its own -- otherwise one
+% menu scatters across as many headwords as it has pages, which is
+% the defect this branch's sibling commit removed from RCL and STO.
+\newcommand{\cnameindexmenuname}[1]{\index[commands]{#1 (menu)|hyperpage}}
+\renewcommand{\menu}[1]{\cnameindexmenuname{#1}\texttt{[#1]}}
+\renewcommand{\menuat}[2]{\cnameindexmenuname{#1}\texttt{[#1]\,#2}}
+\newcommand{\menui}[2]{\cnameindexmenuname{#1}\texttt{[#2]}}
+\newcommand{\menuati}[3]{\cnameindexmenuname{#1}\texttt{[#2]\,#3}}
+\newcommand{\R}[1]{\texttt{R#1}}      % register R<n>
+\newcommand{\trishift}{\ensuremath{\rotatebox[origin=c]{90}{\(\circ\!\circ\!\circ\)}}}  % triple-shift glyph
+\newcommand{\bsmash}{\ensuremath{\Updownarrow}}    % stand-in glyph for HOME$\bsmash$/MyM$\bsmash$
+
+% ---- \rpntab: visible indent that survives PDF text extraction -------------
+% Use inside an rpncode environment at the start of a continuation line
+% (right after \\) to indent the line under its parent LBL.  The visible
+% result is a ~2 em gap (≈4 monospace character widths).
+%
+% Visible 2 em indent for continuation lines of an rpncode block.
+% This is for human readability of the PDF only; PDF text-extraction
+% paths (pdftotext -raw, wl-paste, Evince/Okular copy) strip all
+% leading whitespace per line, so the indent does not survive to
+% the clipboard.  Readers who want clean rejig parsing of a copied
+% block must add `sed 's/^/ /'` (or equivalent) to their pipeline ---
+% see Section "The rejig translator" in tex/16-programming.tex.
+\newcommand{\rpntab}{\hspace*{2em}}
+
+% ---- \menuimage{NAME}[page][width]: refdb47 menu BMP/PNG sidecar -----------
+% NAME is the sanitized softmenu name as it appears in
+% input/refdb47/menu_images.tsv (col 1). PAGE defaults to 1.
+% WIDTH defaults to 0.45\linewidth (a sensible inline size for the
+% 400x69 px monochrome PNG; ~70 mm in A4 DIV=12).
+%
+% The actually-used PNGs are committed under tex/figures/menus/ so
+% the PDF build (incl. CI) doesn't need pixi / rejig / t47. Stage a
+% new menu via `make refdb47-stage-menu IMG=NAME`, which copies
+% input/refdb47/menu_images/NAME.1.png (regenerated by
+% `make refdb47-data`) into tex/figures/menus/. Then commit it.
+%
+% Note: dynamic softmenus (HOME, MyMenu, the catalog softmenus that
+% are populated at runtime) are NOT in the static export — the c43
+% dumper skips entries with numItems == 0 at compile time. There's
+% no PNG to stage for those.
+%
+% Three named variants avoid LaTeX optional-arg ambiguities:
+%   \menuimage{ADV}              page 1, default width
+%   \menuimagep{ADV}{2}          page 2, default width
+%   \menuimagepw{ADV}{1}{0.7\linewidth}  full control
+\newcommand{\menuimage}[1]{\menuimagepw{#1}{1}{0.45\linewidth}}
+\newcommand{\menuimagep}[2]{\menuimagepw{#1}{#2}{0.45\linewidth}}
+\newcommand{\menuimagepw}[3]{%
+  \IfFileExists{figures/menus/#1.#2.png}{%
+    \includegraphics[width=#3,keepaspectratio]%
+      {figures/menus/#1.#2.png}%
+  }{%
+    % Missing PNG — either a typo or a contributor referenced a menu
+    % they haven't staged yet via `make refdb47-stage-menu IMG=NAME`.
+    \framebox[#3]{\small\itshape menu image #1.#2 missing — run \texttt{make refdb47-stage-menu IMG=#1}}%
+  }%
+}
+
+% ---- \rpnfont: Latin Modern Mono + a math-glyph fallback -------------------
+% rejig's canonical op spellings use Unicode that no monospace font
+% carries: 𝑥 𝑦 𝜋 (Mathematical Alphanumerics, U+1D400 block), 𝒿
+% (Mathematical Script), ₙ (Latin Subscripts), ˣ (Modifier Letters).
+% Measured on a full system font set, U+1D4BF is in zero monospace
+% families and U+1D465/6 in one; Nerd Fonts do not help, as they patch
+% icon ranges, not U+1D400.
+%
+% So instead of choosing a different mono face, we keep Latin Modern
+% Mono and let luaotfload supply the missing glyphs per character from
+% two fonts that TeX Live already ships: tex-gyre-math covers the
+% U+1D400 block plus ⇄ ⋅ ϕ √, and Noto Sans Mono adds the two it
+% lacks, ₙ (U+2099) and ˣ (U+02E3). CI therefore needs no new font.
+%
+% Both are named by FILE, not by family. A family-name lookup sends
+% luaotfload to the fontconfig database, which is machine-dependent and
+% fails outright in a container: "Font ... not found" aborts the run
+% with "invalid font identifier". kpathsea finds these two anywhere a
+% TeX Live is installed.
+%
+% Scoped to listings on purpose: it changes the face inside rpncode
+% only, leaving every \texttt in the body on the metrics it has today.
+\ifLuaTeX
+  \directlua{luaotfload.add_fallback("rpnmathfb",
+    {"file:texgyredejavu-math.otf:mode=node;",
+     "file:NotoSansMono-Regular.ttf:mode=node;"})}
+  \newfontfamily\rpnfont{Latin Modern Mono}[RawFeature={fallback=rpnmathfb}]
+\else
+  % XeLaTeX/pdfLaTeX have no luaotfload fallback mechanism; listings
+  % render as before, i.e. missing glyphs stay missing.
+  \providecommand{\rpnfont}{\ttfamily}
+\fi
+
+% ---- rpncode environment: worked RPN programs that round-trip with rejig ---
+% Use \begin{rpncode}…\end{rpncode} (instead of \begin{quote}\ttfamily…\end{quote})
+% for any program listing the reader might want to copy out of the PDF and feed
+% to `rejig -f utf8 -t utf8 -`.  Inside the body:
+%   - `^` and `_` are catcode 12, so literal `y^x`, `a_b`, `m_(PL)` round-trip
+%     into rejig's accepted ASCII-style spellings without LaTeX escaping.
+%   - No math markup ($…$) — use literal Unicode (π, ÷, ×, ∑, →, ↓, ⇄) or
+%     rejig-accepted ASCII aliases (∑n for Σₙ, y^x for yˣ, sqrt(x) for √𝑥,
+%     Hk for Hₖ, gamma for γ) because PDF copy-n-paste flattens math glyphs.
+%   - Sub/superscript and math-italic Unicode (ₙ, ₖ, ˣ, 𝑥, 𝒿) DOES render
+%     here as of the \rpnfont fallback above, so rejig's canonical
+%     spelling is safe in a listing. The ASCII aliases remain equally
+%     valid input and stay in hand-written blocks.  See tex/CLAUDE.md
+%     "RPN code blocks" for the full conventions.
+\newenvironment{rpncode}{%
+  % Built on `alltt` (preserves runs of spaces and source newlines
+  % literally, but keeps LaTeX macros expandable — so `\rpntab`
+  % still works). Within alltt, `^`, `_`, `#` are already literal
+  % characters, so the old quote+\ttfamily-based catcode juggling
+  % is no longer needed.
+  %
+  % Existing rpncode blocks throughout the manual terminate every
+  % line with `\\` to force a line break under the old quote-based
+  % env. In alltt the source newline IS the line break, so `\\` is
+  % redundant. To avoid a wholesale retrofit of every block, we
+  % redefine `\\` locally to a no-op — existing source survives
+  % unchanged.
+  \begingroup
+  \let\\\relax
+  \begin{quote}%
+  \begin{alltt}%
+  \rpnfont
+}{%
+  \end{alltt}%
+  \end{quote}%
+  \endgroup
+}
+
+% ---- rpntrace: a listing beside the stack it produces ----------------------
+% Program on the left, one column per stack register on the right, so a
+% reader sees what each keystroke did rather than being told. The shape
+% is Thomas Klemm's (MoHPC #222411): the columns are the stack AFTER the
+% step, and X is leftmost, nearest the instruction that changed it. What
+% Klemm leaves implicit -- "clear if you know that X Y Z T are shown" --
+% is a header row here, because a manual cannot assume its audience.
+%
+% X leftmost runs the other way from figures/r47-stack.tex, which draws
+% X at the bottom the way the display does. Both orientations are
+% idiomatic and Klemm's own post uses each: horizontal-from-X for a
+% trace, vertical-from-X for a result. The caption should say so.
+%
+% THE SEMICOLON IS LOAD-BEARING. `pdftotext -raw` flattens a table row
+% into one line, so an extracted trace reads
+%
+%     02 RCL ‘X’ ; x
+%
+% and rejig skips from `;` to end of line -- the stack columns come back
+% out as an annotation and the listing still parses. Measured, both ways:
+% without the `;` the same extraction dies on `no such op "x"`. That is
+% why the `;` is inserted by the column preamble rather than left to the
+% author: every row must have one, including the blank ones. rejig also
+% swallows the leading step numbers, so those are free.
+%
+% Usage -- the body is an ordinary tabular body, `&`-separated:
+%
+%     \begin{rpntrace}{a x -- ax*x+bx+c}
+%     LBL ‘HORNER’ &         &   &  &  \\
+%     RCL ‘X’      & x       &   &  &  \\
+%     ENTER        & x       & x &  &  \\
+%     \end{rpntrace}
+%
+% Four registers is the working default: nearly every teaching example
+% touches three at most, and eight columns plus the code does not fit
+% the text block. \begin{rpntraceviii} is the same thing at eight, set
+% smaller and allowed to run wide.
+%
+% Annotations live on the C47 wire like any other comment: write
+% `ax*x+bx+c`, not `ax²+bx+c`. Superscript two comes back off the wire
+% as Ⅲ and rejig warns "charset discrepancy remapped on decode" -- the
+% same trap as ⁿ and — on the EQ1 listing.
+\newcounter{rpnstep}
+\newcommand{\rpnsemi}{\textcolor{soft}{;}\hspace{1.2em}}
+% Step numbers are OFF by default: they are Klemm's convention for a
+% listing a reader is matching against a program already in the machine,
+% and they earn their place only where the prose refers to a step by
+% number. \begin{rpntrace}[num]{...} turns them on.
+% The number sits in a fixed-width box so the header can carry two
+% labels over one column: `step` over the numbers, `input` over what you
+% actually press. They are different things and the header has to say
+% so -- with numbering off there is no step, only input, and a column
+% headed `step` over a list of keystrokes is simply wrong.
+\newlength{\rpnnumwd}\setlength{\rpnnumwd}{2.6em}
+% Column gaps are lengths, not literals, because the four- and
+% eight-register forms want different ones. Four registers has room to
+% breathe and should use it -- a trace is read across, and cramped
+% columns make the eye lose the row. Eight registers has to earn its
+% width back: twice the columns in the same measure, so the gaps
+% tighten and the whole table drops a size.
+\newlength{\rpnsepwd}    % input column to the semicolon
+\newlength{\rpngapwd}    % between stack registers
+\newlength{\rpnnotewd}   % last register to the note
+% The number is drawn but contributes nothing to the PDF text layer:
+% it is furniture for the prose to point at, not something you type.
+% rejig would have swallowed it either way -- it skips leading step
+% numbers -- but a reader selecting the trace should get the listing,
+% not the listing with numbers down the side. Same ActualText={} span
+% \cdesign@nocopy uses for shift badges (c47design.sty, which loads
+% accsupp); safe unnested here, since a number opens no span of its own.
+% Drawn, but contributing nothing to the PDF text layer: the number is
+% furniture for the prose to point at, not something anyone types.
+%
+% THE FIRST ROW OF A TRACE MUST NOT BEGIN WITH A MULTI-DIGIT INTEGER.
+% rejig decides once per block, from its first op line, whether the
+% listing carries Klemm step numbers -- and if that line starts with a
+% 2+ digit integer it says yes and strips the leading number from EVERY
+% row. One bad first row silently loses a literal from all of them. A
+% first row starting with an op, a single digit, or a decimal is safe,
+% and so is any program trace, which starts with LBL.
+% tools/refdb47-check-trace.py enforces this.
+\newcommand{\rpnstepnoon}{%
+  \stepcounter{rpnstep}%
+  \makebox[\rpnnumwd][l]{%
+    \BeginAccSupp{ActualText={}}%
+    \textcolor{soft}{\footnotesize\ifnum\value{rpnstep}<10 0\fi\arabic{rpnstep}}%
+    \EndAccSupp{}}%
+}
+\newcommand{\rpnstepnooff}{}
+\newcommand{\rpnheadon}{\makebox[\rpnnumwd][l]{\rpnhead{step}}\rpnhead{input}}
+\newcommand{\rpnheadoff}{\rpnhead{input}}
+% The heading comment belongs over the input, not over the step
+% numbers: starting it in the step column reads as though the comment
+% were itself a numbered step. Indented by exactly the number box, so
+% its `;` lines up with the first op below it.
+\newcommand{\rpnsigindenton}{\hspace*{\rpnnumwd}}
+\newcommand{\rpnsigindentoff}{}
+\let\rpnsigindent\rpnsigindentoff
+\let\rpnstepno\rpnstepnooff
+\let\rpnstephead\rpnheadoff
+\newcommand{\rpnhead}[1]{\textcolor{soft}{\footnotesize\textsf{#1}}}
+% Single-letter column types, as \newcolumntype requires. No other
+% column type is defined anywhere in this document or its style files.
+%   R  step number, generated by the counter -- never in the source
+%   P  the program step
+%   S  first stack cell: carries the load-bearing semicolon
+%   G  further stack cells
+%   C  a note on the row -- optional, and free: a tabular row may carry
+%      fewer cells than the preamble has columns, so every trace written
+%      before this column existed still works with no note. It sits to
+%      the right of the stack, hence still right of the `;`, so it
+%      extracts as part of the same annotation.
+% The step number is folded into the op column rather than given one of
+% its own: a column with only a >{...} prefix still consumes a field, so
+% a separate one would shift every row by one. \quad, not \  -- a
+% control space leaves no gap pdftotext can see, and the number then
+% extracts glued to the op as `01LBL`.
+\newcolumntype{P}{>{\rpnstepno\rpnfont}l}
+\newcolumntype{S}{>{\rpnsemi\rpnfont}l}
+\newcolumntype{G}{>{\rpnfont}l}
+% The note is suppressed on copy for the same reason the step number
+% is, and it has a second reason of its own: sitting far right, a PDF
+% viewer's own text extraction treats the gap as a column break and
+% puts the note on a line of its own, splitting the listing a reader is
+% trying to copy. Out of the text layer, both problems go away.
+\newcolumntype{C}{>{\rpnfont\color{soft}\BeginAccSupp{ActualText={}}}l<{\EndAccSupp{}}}
+% Options are comma-separated keys, tested with \in@ so order does not
+% matter: `num` numbers the steps, `dense` drops a size and tightens
+% the gaps.
+%
+% Density is a property of how much a row carries, not of how many
+% registers it shows. A trace whose input cells are whole
+% sub-expressions needs it at four registers just as the eight-register
+% form needs it always. Measured on the Mach trace in \autoref{sec:mach}:
+% its widest row runs past the paper edge at body size and fits inside
+% the text block dense. Four registers with short rows -- HORNER, the
+% tutorial's two -- must NOT be dense: a trace is read across, and
+% cramped columns make the eye lose the row.
+\makeatletter
+\newenvironment{rpntrace}[2][]{%
+  \setcounter{rpnstep}{0}%
+  \in@{num}{#1}%
+  \ifin@ \let\rpnstepno\rpnstepnoon \let\rpnstephead\rpnheadon
+         \let\rpnsigindent\rpnsigindenton
+  \else  \let\rpnstepno\rpnstepnooff \let\rpnstephead\rpnheadoff
+         \let\rpnsigindent\rpnsigindentoff \fi
+  \in@{dense}{#1}%
+  \ifin@
+    \setlength{\rpnsepwd}{2em}\setlength{\rpngapwd}{1.5em}%
+    \setlength{\rpnnotewd}{2em}%
+    \def\rpntracesize{\footnotesize}%
+  \else
+    \setlength{\rpnsepwd}{3.5em}\setlength{\rpngapwd}{2.5em}%
+    \setlength{\rpnnotewd}{3em}%
+    \def\rpntracesize{}%
+  \fi
+  \par\vspace{0.7\baselineskip}\rpntracesize
+  \noindent\begin{tabular}{@{}P@{\hspace{\rpnsepwd}}S@{\hspace{\rpngapwd}}G@{\hspace{\rpngapwd}}G@{\hspace{\rpngapwd}}G@{\hspace{\rpnnotewd}}C@{}}
+  \toprule
+  \multicolumn{1}{@{}l}{\rpnstephead} &
+  \multicolumn{1}{@{}l}{\hphantom{\rpnsemi}\rpnhead{X}} &
+  \multicolumn{1}{l}{\rpnhead{Y}} &
+  \multicolumn{1}{l}{\rpnhead{Z}} &
+  \multicolumn{1}{l}{\rpnhead{T}} &
+  \multicolumn{1}{l@{}}{\rpnhead{note}} \\
+  \midrule
+  \multicolumn{6}{@{}l@{}}{\rpnsigindent\rpnfont\textcolor{soft}{; #2}}\\
+}{%
+  % The closing \\ is supplied HERE, not by the trace file, whose last
+  % row therefore ends without one -- exactly as program.tex's last line
+  % does. It has to be this way round: LaTeX's \input leaves its own
+  % bookkeeping tokens after the file's last line, and if that line
+  % already closed its row those tokens open a fresh cell, putting
+  % \bottomrule inside it (`Misplaced \noalign`). Left open, they land
+  % harmlessly at the end of the final cell instead.
+  \\
+  \bottomrule
+  \end{tabular}%
+  \par\vspace{0.7\baselineskip}%
+}
+\makeatother
+% The heading row says what the trace is for, and it is mandatory: a
+% trace that cannot say what goes in and what comes out is not
+% finished. Klemm heads his listings with Forth's `( in -- out )`,
+% which is compact and exact and means nothing to a reader who has not
+% met Forth -- and this is a manual whose chapter 2 audience has not.
+% So it is a plain comment in plain words: `add 19% to 200 -- result:
+% 238`. No parentheses, nothing to decode; `--` is just a dash. Write
+% the stack effect that way where it genuinely is one, and English
+% everywhere else.
+%
+% It is a \multicolumn, so it takes neither a step number nor the
+% column's semicolon -- it carries one literally, being a comment in
+% its own right. Keep it on the C47 wire like any other annotation.
+
+% rpntrace8: the same thing showing all eight registers, for the places
+% where the upper half is the point (SSIZE8, STOS/RCLS, a program that
+% genuinely runs deep). Denser by necessity -- twice the columns in the
+% same measure -- so it sets \footnotesize and tightens every gap. Rows
+% carry nine cells rather than five; as ever the trailing ones may be
+% omitted, so a note is optional here too.
+\makeatletter
+\newenvironment{rpntrace8}[2][]{%
+  \setcounter{rpnstep}{0}%
+  \in@{num}{#1}%
+  \ifin@ \let\rpnstepno\rpnstepnoon \let\rpnstephead\rpnheadon
+         \let\rpnsigindent\rpnsigindenton
+  \else  \let\rpnstepno\rpnstepnooff \let\rpnstephead\rpnheadoff
+         \let\rpnsigindent\rpnsigindentoff \fi
+  \par\vspace{0.7\baselineskip}\footnotesize
+  \setlength{\rpnsepwd}{2em}\setlength{\rpngapwd}{1.1em}%
+  \setlength{\rpnnotewd}{1.5em}%
+  \noindent\begin{tabular}{@{}P@{\hspace{\rpnsepwd}}S@{\hspace{\rpngapwd}}G@{\hspace{\rpngapwd}}G@{\hspace{\rpngapwd}}G@{\hspace{\rpngapwd}}G@{\hspace{\rpngapwd}}G@{\hspace{\rpngapwd}}G@{\hspace{\rpngapwd}}G@{\hspace{\rpnnotewd}}C@{}}
+  \toprule
+  \multicolumn{1}{@{}l}{\rpnstephead} &
+  \multicolumn{1}{@{}l}{\hphantom{\rpnsemi}\rpnhead{X}} &
+  \multicolumn{1}{l}{\rpnhead{Y}} & \multicolumn{1}{l}{\rpnhead{Z}} &
+  \multicolumn{1}{l}{\rpnhead{T}} & \multicolumn{1}{l}{\rpnhead{A}} &
+  \multicolumn{1}{l}{\rpnhead{B}} & \multicolumn{1}{l}{\rpnhead{C}} &
+  \multicolumn{1}{l}{\rpnhead{D}} &
+  \multicolumn{1}{l@{}}{\rpnhead{note}} \\
+  \midrule
+  \multicolumn{10}{@{}l@{}}{\rpnsigindent\rpnfont\textcolor{soft}{; #2}}\\
+}{%
+  \\
+  \bottomrule
+  \end{tabular}%
+  \par\vspace{0.7\baselineskip}%
+}
+\makeatother
+
+% \rpntracefile{NAME}: the trace beside tex/programs/NAME/trace.tex.
+\newcommand{\rpntracefile}[3][]{%
+  \begin{rpntrace}[#1]{#3}\input{programs/#2/trace.tex}\end{rpntrace}%
+}
+
+\newcommand{\rpnprogram}[1]{%
+  \begin{rpncode}%
+  \input{programs/#1/program.tex}%
+  \end{rpncode}%
+}
+
+% ---- Source-citation macros (HP literature, hyperlinked once) -------------
+% Use these at the first reference to each book inside a chapter or
+% worked-example block so the reader gets a clickable link to the
+% archived English-language PDF on literature.hpcalc.org. Subsequent
+% in-context references can stay short (e.g. just `p.~84`).
+\newcommand{\hpPET}{\href{https://literature.hpcalc.org/items/934}{HP-42S \emph{Programming Examples and Techniques}}~(HP,~1988)}
+\newcommand{\hpOM}{\href{https://literature.hpcalc.org/items/929}{HP-42S \emph{Owner's Manual}}~(HP,~1988)}
+\newcommand{\hpFAH}{\href{https://literature.hpcalc.org/items/577}{HP-15C \emph{Advanced Functions Handbook}}~(HP)}
+
+% ---- \refan{NNNN}: cite a c43 application note ----------------------------
+% Chapters name the note and nothing else; the number, date, authors and
+% URL live once, in the generated table in \autoref{ch:appnotes}. Writing
+% the URL per citation is what produced four dead links when c43 renamed
+% every note, and an AN0025 citation whose URL and link text disagreed
+% about the date.
+%
+% Four digits, because that is what the filenames use (AN0025, not
+% AN025) and they are the authority. \hyperlink, not \autoref: the anchor
+% is a \hypertarget inside a longtable cell, which has no counter of its
+% own to step.
+\newcommand{\refan}[1]{\hyperlink{an:#1}{Application Note~#1}}
+
+% ---- Note / tip / warning / C47-specific boxes -----------------------------
+\newtcolorbox{note}[1][]{%
+    colback=boxback,colframe=boxink!60,
+    title=\textbf{Note}, fonttitle=\bfseries,
+    breakable,enhanced,
+    left=4pt,right=4pt,top=2pt,bottom=2pt,
+    boxrule=0.4pt,#1
+}
+\newtcolorbox{tip}[1][]{%
+    colback=green!5,colframe=green!50!black,
+    title=\textbf{Tip}, fonttitle=\bfseries,
+    breakable,enhanced,
+    left=4pt,right=4pt,top=2pt,bottom=2pt,
+    boxrule=0.4pt,#1
+}
+\newtcolorbox{warning}[1][]{%
+    colback=red!5,colframe=red!60!black,
+    title=\textbf{Caution}, fonttitle=\bfseries,
+    breakable,enhanced,
+    left=4pt,right=4pt,top=2pt,bottom=2pt,
+    boxrule=0.4pt,#1
+}
+\newtcolorbox{c47box}[1][]{%
+    colback=warnink!5,colframe=warnink!70,
+    title=\textbf{C47 difference}, fonttitle=\bfseries,
+    breakable,enhanced,
+    left=4pt,right=4pt,top=2pt,bottom=2pt,
+    boxrule=0.4pt,#1
+}
+\newtcolorbox{example}[1][]{%
+    colback=blue!2,colframe=boxink!40,
+    title=\textbf{Example}, fonttitle=\bfseries,
+    breakable,enhanced,
+    left=4pt,right=4pt,top=2pt,bottom=2pt,
+    boxrule=0.4pt,#1
+}
+
+\captionsetup{font=small,labelfont=bf}
+
+% ---- Title ------------------------------------------------------------------
+% \BuildDate: catcode of % → 12 so os.date("%F") can be written literally.
+% \directlua is LuaTeX-only, so guard it — a pdfLaTeX or XeLaTeX build
+% degrades to a placeholder instead of dying on an undefined control
+% sequence. (No comments inside the group: % is a printable character
+% in there.)
+\begingroup
+  \catcode`\%=12
+  \ifLuaTeX
+    \gdef\BuildDate{\directlua{tex.sprint(os.date("%F"))}}
+  \else
+    \gdef\BuildDate{(no date avail.)}
+  \fi
+\endgroup
+
+% \fwVersion / \fwCommit / \fwDate — which firmware this edition
+% describes. Hand-maintained because input/provenance.tex is gitignored
+% and so absent from every CI build; see the file's own header.
+\input{firmware}
+
+\title{\textbf{C47 \& R47 Calculator}\\[0.4em]
+\Large An Unofficial Owner's Manual}
+\subtitle{For the SwissMicros R47 calculator and the C47 software\\(running on DM42 / DM42n hardware)}
+\author{Compiled from public C47/R47 reference material\\\small in the spirit of the WP 34S Owner's Manual}
+\date{Edition for R47v0 -- built \BuildDate}
+
+\begin{document}
+
+\maketitle
+\thispagestyle{empty}
+
+\begin{center}\small
+This document is a derivative work based on the R47v0 reference pages
+and on the C47 community wiki, both
+\textcopyright\ The C47/R47 Development Team and contributors. This
+compilation may be copied, distributed, and modified under the terms of
+the GNU Free Documentation License v1.3 or later, see
+\url{https://www.gnu.org/licenses/fdl-1.3.html}.\\[0.5em]
+\textit{Not affiliated with SwissMicros, Hewlett-Packard, or the
+WP\,34S/WP\,43 development teams.}
+\end{center}
+
+\vfill
+
+\begin{tcolorbox}[colback=boxback,colframe=boxink!50,title={About this manual}]
+This manual introduces the R47v0 firmware in the spirit of the WP\,34S
+Owner's Manual: a topic-led narrative backed by reference tables. It
+weaves together two upstream sources --- the dry-but-authoritative
+\emph{R47v0 Reference} pages, and the more conversational
+\href{https://gitlab.com/h2x/c47-wiki}{\emph{C47 community Wiki}}
+--- into a single document. It is not a complete catalog of every function: the
+upstream references and the live wiki remain the canonical sources.
+Where the C47 software (running on a DM42/DM42n with a custom keypad
+overlay) differs materially from the R47 hardware, callouts marked
+\emph{C47 difference} flag the change.
+\end{tcolorbox}
+
+% Which firmware this edition describes, and when it was typeset.
+% Asked for in Jaco's 2026-06-10 review: a reader holding a PDF has
+% no other way to tell which release it documents.
+\begin{center}\small
+Describes C47/R47 firmware \texttt{\fwVersion}
+(c43 branch \texttt{\fwBranch}, commit \texttt{\fwCommit},
+\fwDate).\\
+Manual typeset \BuildDate.
+\end{center}
+
+\clearpage
+% Widen TOC section-number boxes so two-digit nn.mm entries
+% (e.g. 17.11) keep a space before the title text. KOMA's
+% default numwidth fits n.mm only when n is single-digit.
+\DeclareTOCStyleEntry[numwidth=3em]{tocline}{section}
+\DeclareTOCStyleEntry[numwidth=3.6em]{tocline}{subsection}
+\tableofcontents
+\clearpage
+
+% --- Chapter ordering (file names retained for stable cross-refs) -----
+% Tutorial flow:
+% Drawn keycaps here: a reader still learning the calculator benefits
+% from seeing the physical key. Chapter files are untouched by this --
+% they keep writing \key{ENTER}. See tex/c47design.sty.
+\keystyle{caps}
+\input{01-introduction.tex}
+\input{02-quickstart.tex}
+\input{03-stack.tex}
+\input{04-numentry.tex}
+\input{05-datatypes.tex}
+\input{06-tagging.tex}
+\input{07-complex.tex}
+\input{08-fractions.tex}
+\input{10-registers.tex}
+\input{11-mathfn.tex}
+\input{12-stats.tex}
+\input{13-tvm.tex}
+\input{14-base.tex}
+\input{15-matrix.tex}
+% Authoring (alpha before programming so programs can reference AIM):
+\input{17-alpha.tex}
+\input{16-programming.tex}
+\input{18-userassign.tex}
+\input{20-equations.tex}
+\input{21-plotting.tex}
+\input{23-files.tex}
+\input{24-errors.tex}
+% Part 2: installation, customisation, appendices
+% Back to the compact form: these chapters are dense reference tables
+% (flags, the function catalogue, the menu index) where a drawn cap on
+% every row costs space and adds no information for a reader who already
+% knows the keyboard.
+\keystyle{text}
+\input{25-install.tex}
+\input{26-customisation.tex}
+\input{28-shortcuts.tex}
+\input{19-stopwatch.tex}      % moved to appendices
+\input{09-statusbar.tex}      % moved to appendices (deep ref tables)
+\input{29-flagref.tex}
+\input{30-fnref.tex}
+\input{31-menuref.tex}
+\input{32-keyboard.tex}
+\input{34-appnotes.tex}
+\input{33-resources.tex}
+
+\printindex[commands]
+
+\end{document}

@@ -1,0 +1,51 @@
+LBL ‘γ_Brent’ \\
+\rpntab 1 \\
+\rpntab 100 \\
+\rpntab 1 \\
+\rpntab Σₙ ‘denom’ \\
+\rpntab STO R01 \\
+\rpntab 1 \\
+\rpntab 100 \\
+\rpntab 1 \\
+\rpntab Σₙ ‘numer’ \\
+\rpntab STO R02 \\
+
+\rpntab ; numer/denom is already gamma \\
+\rpntab ; label naming of AppNote corrected \\
+\rpntab RCL R01 \\
+\rpntab ÷ \\
+\rpntab RTN \\
+
+LBL ‘HarmN’ \\
+\rpntab 1/𝑥 \\
+\rpntab RTN \\
+
+LBL ‘denom’ \\
+\rpntab ; denominator of Brent's formula \\
+\rpntab ; using n = 30 and p = 2 \\
+\rpntab 30 \\
+\rpntab RCL T \\
+\rpntab 𝑦ˣ \\
+\rpntab RCL T \\
+\rpntab 𝑥! \\
+\rpntab ÷ \\
+\rpntab 2 \\
+\rpntab 𝑦ˣ \\
+\rpntab RTN \\
+
+LBL ‘numer’ \\
+\rpntab ; numerator of Brent's formula \\
+\rpntab ; using n = 30 and ‘denom’ \\
+\rpntab XEQ ‘denom’ \\
+\rpntab STO R11 \\
+\rpntab 1 \\
+\rpntab RCL T \\
+\rpntab 1 \\
+\rpntab Σₙ ‘HarmN’ \\
+\rpntab 30 \\
+\rpntab ln(𝑥) \\
+\rpntab - \\
+\rpntab RCL R11 \\
+\rpntab × \\
+\rpntab RTN \\
+END

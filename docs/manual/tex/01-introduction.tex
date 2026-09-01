@@ -1,0 +1,379 @@
+% =============================================================================
+\part{Tutorial}\label{part:tutorial}
+% =============================================================================
+
+% =============================================================================
+\chapter{Introduction}\label{ch:intro}
+% =============================================================================
+
+\section{What is the R47?}
+
+The R47 is a programmable RPN scientific calculator built by SwissMicros
+in collaboration with the C47/R47 development team. Inside the metal
+case it is a SwissMicros DM42n board (ARM Cortex-M33, 64\,Mbit flash,
+400$\times$240 transflective memory LCD, USB-C, CR2032 battery) running
+the C47/R47 firmware on top of the DMCP5 platform. What sets it apart
+from a stock DM42n is the keyboard: 43 keys laid out from scratch around
+two shift keys (\fkey{} orange and \gkey{} blue), with no compromises
+made toward HP-42S compatibility on the legends.
+
+The C47/R47 firmware lineage runs back through WP\,43 to the WP\,34S,
+and then to the HP-42S and HP-41C in spirit. Mike Cowlishaw's
+\texttt{decNumber} library underpins the 34-digit decimal arithmetic.
+If you have used a WP\,34S, the conceptual world of integer modes,
+base conversions, complex numbers as first-class stack citizens,
+statistical distributions, and a programmable solver/integrator will
+feel familiar --- but almost every menu and many key bindings have
+been redesigned.
+
+The calculator is neither a clone of the HP-42S nor a re-skin of
+\href{https://thomasokken.com/free42/}{Free42}. It is a new design that
+took the HP-42S and the WP\,34S as points of departure and asked:
+\emph{what would a 21st-century RPN calculator look like, with a
+high-resolution always-on display, a proper file system, USB
+connectivity, programmable keys, and 34-digit decimal arithmetic from
+the start?}
+
+\subsection{Capabilities at a glance}
+
+\begin{itemize}[leftmargin=*,nosep]
+\item High-resolution 400$\times$240 display with 4 stack levels
+visible (of 4 or 8 stack registers), up to 3 rows of soft-key menus,
+and a permanently-shown status bar.
+\item 34 digits of decimal precision; exponent range up to $\pm 6145$;
+up to ${\sim}1\,000$ named user variables.
+\item Real, complex (rectangular and polar), long-integer,
+short-integer (any base 2--16, word size 1--64 bits), date, time,
+string, matrix, and vector data types --- all first class on the
+stack. Rational and irrational fractions are a display mode atop
+the real type rather than a separate data type.
+\item Extensive scientific catalog: trigonometric and hyperbolic, log and
+exp, gamma family, Bessel, Lambert $W$, Jacobi elliptics, Riemann
+$\zeta$, prime factorisation, AGM, $\dots$
+\item Two-variable statistics with nine selectable best-fit models,
+plus seventeen parametric probability distributions (PDF/CDF/ICDF/PPF).
+\item Equation editor with solver, complex solver, numerical
+integrator, derivatives, and basic plotting.
+\item Time value of money including amortisation, date/time
+arithmetic, built-in real-time clock, stopwatch with running, lap,
+and countdown timers.
+\item Built-in unit conversions and 83-entry constants menu; each
+value is stored at the precision it warrants, from 9--15 digits for
+measured CODATA quantities up to 39 digits for mathematical constants
+($\pi$, $e$, Euler--Mascheroni $\gamma$, the golden ratio, Catalan's
+$G$, Khinchin, $\ldots$).
+\item Keystroke programmable with tests, flags, looping, branching,
+local registers, and local flags.
+\item User-customisable keyboard (\texttt{USER} mode) and soft-key
+menus (\menu{HOME}, \menu{MyM}, \menu{P.FN}, plus
+user-defined ones), permanently visible across the bottom of the
+screen rather than recalled on demand.
+\item I/O to built-in flash memory or via USB mass storage for
+backing up and restoring states, programs, configurations, and
+statistics.
+\end{itemize}
+
+\subsection{What this manual covers}
+
+This manual is structured in three parts:
+
+\begin{description}[style=nextline]
+\item[Part~\ref{part:tutorial}: Tutorial.] Concepts, walkthroughs, and
+examples. If you are new to the R47, read this part in order;
+if you are coming from another RPN calculator, you can skim the
+chapters on stack, RPN, and number entry, but you will still want to
+pay attention to the chapters on tagging, fractions, complex numbers,
+USER mode, the alpha subsystem, and programming.
+
+\item[Part~\ref{part:reference}: Reference.] Topical reference for the
+features that need a closer look: registers, mathematical functions,
+statistics, time-value-of-money, base modes, matrices, programming,
+the alpha subsystem, USER mode, the stopwatch, equations, plotting,
+communication, and errors.
+
+\item[Part~\ref{part:appendices}: Installation, customisation, and
+appendices.] Practical material that does not fit a topical chapter:
+installing or updating the firmware, recipes for typical
+customisations, an RPN primer for newcomers, the long-press shortcuts
+reference, an alphabetical catalog excerpt, the named-flag reference,
+the menu index, the keyboard layout sketch, and the resources/credits/
+licence chapter.
+\end{description}
+
+\subsection{What this manual does \emph{not} cover}
+
+The upstream reference and the live wiki go into greater depth
+than is reproduced here:
+
+\begin{itemize}[nosep]
+\item the full alphabetical
+\href{https://47calc.com/doc/R47/Catalog/}{\emph{Function catalog}};
+\item the full \emph{Menu catalog} with screenshot of every page;
+\item the full \emph{Application Notes}, which work through topical
+examples --- \autoref{ch:appnotes} lists all 28 of them;
+\item bezel ordering, do-it-yourself overlay options, and DMCP
+firmware revisions.
+\end{itemize}
+
+This manual concentrates on what most users need most of the time,
+plus a deliberately curated reference that fits in one volume.
+
+\section{R47 versus C47 versus DM42n}\label{sec:r47-vs-c47}
+
+\begin{itemize}[leftmargin=*]
+\item \textbf{R47} -- Cosmetically, this is a variant on the DM42n
+hardware, with different legends printed on the faceplate and buttons,
+plus other details like the title on the display bezel and the
+machine-specific details printed on the back. Aside from allowing all
+the functions to be laid out to better match the many new features in
+the firmware relative to the HP-42S, this also allowed adding a second
+shift key (blue, \gkey{}) to ease access to the R47's three-level
+menus. The R47 is therefore a reskinned DM42n with the community R47
+firmware preloaded by SwissMicros, and sold directly by them.
+
+\item \textbf{C47} -- The R47 firmware was initially developed on the
+older DM42 platform, with the intent that only a custom keyboard bezel
+overlay be applied to the faceplate. The key caps were left as in the
+HP-42S -- including its single shift key -- to avoid the need for a
+small, easily-damaged sticker on each key cap.  These constraints forced
+several compromises that were later lifted in the R47 redesign.
+
+\begin{c47box}
+Compared to the two shift keys on the R47, the single shift inherited
+from the DM42 in the C47 produces what is arguably the single biggest
+difference between the two machines. In order to allow access to as much
+of the R47 functionality as possible, the C47's second shift state
+(\gkey{}, blue) can only be reached by pressing the DM42's single
+physical shift key twice in succession; a third tap cycles back to
+unshifted.  This also impacts the way a C47 accesses the shifted
+functions \emph{above} these two shift keys on the R47, \menu{HOME}
+and \menu{MyM}; they become long presses of \fkey{} and \gkey{},
+governed by \flag{KEY.LP}. The full set of shift-layout options
+(including the ``blank key'' variants that free up one shift slot) lives
+in \autoref{ch:custom}.
+\end{c47box}
+
+R47 firmware variants continue to be built this way for the benefit of
+those continuing on with their C47s, plus those who wish to convert a
+preexisting DM42 or DM42n rather than buy a new R47.
+
+Because the DM42 has half the program flash space of the DM42n, and the
+complete R47 firmware has expanded past that halfway point, the C47
+firmware is presently shipped in 4 separate DM42 builds, each with a
+different subset of features crammed into that half-sized space,
+relative to the DM42n-based R47.
+
+(There is a fifth C47 firmware build for the DM42n, with very nearly the
+same feature set as on the R47, differing in small details to match the
+cosmetic hardware differences.)
+
+Unless you are comparing a C47 side-by-side with an R47, these
+differences are not readily apparent at the keyboard level, where the
+constraints of the 43 available keys --- including the shift keys ---
+allow direct access to roughly 100 of the 1500+ operations in the
+firmware.
+The primary differences are at the softmenu and programming levels,
+where the remaining operations are exposed.
+
+\item \textbf{DM42n} -- SwissMicros designed this hardware to host a
+\href{https://thomasokken.com/free42/}{Free42}-based HP-42S revival, but
+they left the design sufficiently open that alternate third-party
+firmware could replace it. This same hardware --- ARM Cortex-M33,
+64\,Mbit flash, 400$\times$240 transflective memory LCD, USB-C, CR2032
+battery --- powers the R47, and the openness allows an existing DM42n
+to be converted to a C47.
+
+\item \textbf{DMCP5} -- The SwissMicros firmware-platform layer that
+C47/R47 runs on top of (replacing the older DMCP on the original
+DM42). DMCP5 provides USB mass storage, the \textsc{System Menu},
+on/off, screenshot facilities, and the flash-loading mechanism. You
+can return to the DMCP menu through \menuat{PREF}{F1} \cmd{DMCP}
+(R47) or \menuat{MODE}{f F1} (C47).
+
+\item \textbf{The simulator} -- A PC build of the same firmware exists
+for Windows, GNU/Linux, and macOS. It accepts a startup switch to
+choose the keymap (\texttt{-{}-R47} for the R47 layout). All
+command-level behaviour, scripts, and \texttt{.s47} state files are
+binary-compatible across hardware and simulator.
+\end{itemize}
+
+\paragraph{Major menu-name differences.} Almost every soft-menu the
+firmware exposes carries the same name on C47 and R47. The two
+prominent exceptions are the preferences menu and the trigonometric
+menu:
+
+\begin{tabularx}{\linewidth}{l l X}
+\toprule
+Purpose & C47 menu & R47 menu \\
+\midrule
+Preferences and display modes & \cmd{MODE} & \cmd{PREF} \\
+Trigonometric and angle-tagging verbs &
+  \texttt{TRG\_C47} (with \texttt{TRG\_C47\_MORE} overflow) &
+  \cmd{TRG} \\
+\bottomrule
+\end{tabularx}
+
+\noindent The contents and per-page slot layout of \texttt{TRG\_C47}
+vs \cmd{TRG} differ in detail; see \autoref{sec:tagging} for the
+page-by-page comparison c47box.
+\cmd{MODE} on C47 carries the trigonometric display-mode verbs
+(\cmd{DEG} / \cmd{RAD} / \cmd{GRAD}) on its first page; on R47 those
+live in \cmd{TRG} instead, and \cmd{PREF} starts directly with
+\cmd{DMCP} / \cmd{ActUSB} / \cmd{eRPN}.
+
+\paragraph{Menu-reference notation.} Throughout this manual,
+\verb|\menuat{PREF}{F1}| (rendered as \menuat{PREF}{F1}) names the
+\emph{key action} that opens the menu — press the key shown in the
+second argument and the menu opens to its first page. The form
+\verb|\menuati{PREF}{PREF.2}{F1}| (rendered as \menuati{PREF}{PREF.2}{F1}) is used
+only when prose specifically points at page~2 \emph{within} that
+already-open menu — e.g. when telling the reader which page carries
+a particular item. A page holds \emph{eighteen} entries — the six
+soft-keys unshifted, then f-shifted, then g-shifted — so an item's page
+is its position in the menu divided by 18, not by 6.
+
+That count is not a convention of this manual. It is how the firmware
+itself paginates a soft-menu, and how the upstream \emph{Menu catalog}
+listed above presents one: a block per page, headed \emph{Page~1},
+\emph{Page~2}, \ldots, with its three rows labelled \emph{unshifted},
+\emph{f-shift} and \emph{g-shift}. A page reference here therefore
+names the same page that catalog shows, and the second argument picks
+the row and column within it — \menuat{CAT}{f F6} is the sixth
+soft-key of the f-shift row. To move between pages of an open menu,
+press \key{$\uparrow$} for the next page and \key{$\downarrow$} for the
+previous one; both wrap round, and a menu short enough to fit on one
+page ignores them.
+
+\paragraph{Whose machine the instructions describe.} This manual is
+written primarily from the R47's perspective. Where the C47 behaves
+differently, that difference is set aside in a \emph{C47 difference}
+box --- like the one earlier in this section --- rather than folded
+into the surrounding sentence, so the running text stays followable on
+either machine.
+
+\section{The lineage: where R47 came from}
+
+If you are coming from another calculator or want context for the
+design choices, a brief lineage helps.
+
+\begin{description}[style=nextline]
+\item[HP-41C / HP-42S (1979 / 1988).] The Hewlett-Packard ancestors
+that fixed the conventions: 4-level stack, alpha mode, programmability
+by recording key presses, soft-key menus, and the function-by-name
+catalog. The R47 inherits the look and feel of the HP-42S more
+closely than that of any other ancestor, while differing in hundreds
+of ways which add up to a distinct whole --- from the trivial
+(\texttt{X\(\uparrow\)2} vs \(x^2\)) to the profound (a singular
+alpha register on the HP-42S vs the R47's fully generalised string
+data type). It is best read as \emph{reminiscent of} the HP
+forty-series classics rather than a proper superset.
+
+\item[WP\,34S (2011 onward).] An open-source firmware re-write that
+ran on HP-30b (and alternatively HP-20b) hardware and added integer
+modes, base conversions, statistical distributions, the integrator,
+and the solver as first-class features. The R47 inherits a great
+deal more than the menus from this period: much of the math engine,
+including Mike Cowlishaw's \texttt{decNumber} library used at
+128-bit width, dates from the WP\,34S. (On the WP\,34S itself
+128-bit decNumber was opt-in via the \texttt{DBLON} setting --- not
+because of math-engine limits, but because 64-bit decimal
+floating-point already exceeded what the HP-30b display could show.)
+
+\item[WP\,43 (\textit{late 2010s onward}).] An open-source successor
+that targeted SwissMicros DM42 hardware specifically. Its central
+contribution was not the 34-digit \texttt{decNumber} arithmetic
+(already present in the WP\,34S ancestor) but the 3-line soft-key
+menu system enabled by the DM42's far larger screen and dedicated
+soft-key row --- which in turn made the third shift unnecessary.
+Both the 3-line menus and the two-shift keyboard pass through into
+the 47-series.
+
+\item[C43 / C47 (\textit{2023 onward}).] The C47 project began as a
+fork of WP\,43 (initially WP43C, then C43, then C47 in January 2023).
+A core design goal was that the calculator should work \emph{without
+a custom bezel} on a stock DM42 keyboard --- hence the single-shift
+behaviour and many UI tweaks.
+
+\item[R47 (\textit{2025}).] The hardware product. SwissMicros builds
+the device; the C47/R47 team supplies the firmware. The bezel is now
+permanent (the R47 keys are screen-printed in the new layout), but the
+calculator otherwise runs the same C47 firmware.
+\end{description}
+
+\section{Conventions used in this manual}
+
+\begin{description}[style=nextline]
+\item[\key{KEY}] A physical key on the R47 (e.g.~\key{ENTER},
+\key{R/S}).
+\item[\fkey{NAME}] The function reached with the yellow \texttt{f}
+shift. \textbf{\texttt{NAME} is the shifted function} --- the yellow
+legend above the key --- not the key's own label: \fkey{i} means
+``press \texttt{f}, then the key whose yellow legend is
+\texttt{i}''. On the C47/DM42 the shift is one tap of the single
+shift key.
+\item[\gkey{NAME}] The same for the blue \texttt{g} shift, naming the
+blue legend. On the C47/DM42 this is two taps of the single shift key.
+\item[\menuat{NAME}{Fn}] Menu page \texttt{NAME}, soft-key \texttt{Fn}.
+For example \menuat{DISP}{F4} reads ``in the \texttt{DISP} menu,
+page~1, press soft-key \texttt{F4}''.
+\item[\cmdmenu{LABEL}] A \emph{soft-key label} as the display shows it
+above \key{F1}--\key{F6}. Drawn in grey, not as a white key, because
+it lives on the screen rather than on the bezel. Where the route is
+not obvious, the menu and the soft key follow in grey:
+\cmdmenu{$\Rightarrow$MUL$\pi$}\mvia{\gkey{TRG}}{\fkey{F5}} reads
+``open \menu{TRG} with the \texttt{g} shift, then press
+\texttt{f}\,\key{F5}''.
+\item[\cmd{NAME}] On-screen calculator text. This can refer to
+named identifiers, commands, functions, settings, variables,
+registers, flags, or status-bar indicators.
+\end{description}
+
+\textbf{The same notation is drawn two ways.} In the tutorial chapters
+keys and soft-key labels appear as boxes; in the reference part they
+are written compactly, so \key{ENTER} becomes \texttt{[ENTER]} and a
+soft-key label loses its grey box. The meaning is identical --- only
+the depiction changes, and no difference should be read into it. The
+reference chapters are dense with key names, where full boxes would
+crowd the tables.
+
+\textbf{Digits and alpha text carry no box at all}, and are written as
+you would type them: \fkey{i} between \emph{0.5} and \emph{0.75}
+assembles a complex number. A box marks something that exists on the
+machine --- a key, or a label on the screen --- and a number you key
+in is neither. \autoref{ch:alpha} covers alpha entry itself, where the
+keys \emph{are} the subject and are drawn accordingly.
+
+\begin{tip}
+There are orange and blue legends above most keys on the R47. If
+you forget what is where, \cmd{KEYMAP} (\menuat{KEYS}{F6}) walks
+you through every keyboard layer; for the full reference see
+\refan{0018}.
+\end{tip}
+
+\section{What you should know about RPN before reading further}
+
+The R47 is uncompromisingly RPN. If you have never used an RPN
+calculator before, read \autoref{sec:rpn-primer} (the RPN primer) first
+and then come back. The short version: RPN takes operands first,
+operators afterwards. \texttt{3 4 +} computes \(3+4\); \texttt{3
+ENTER 4 +} on the R47 does the same. The stack is a small bag of
+intermediate results that the calculator manages for you.
+
+\section{Getting help while you read}
+
+The R47 itself can be a useful companion to this manual. Key tools:
+
+\begin{itemize}[leftmargin=*,nosep]
+\item \cmd{CAT.FCNS} (\menu{CAT}) --- alphabetical catalog of every
+function. Press a letter to jump to that band.
+\item \cmd{CAT.MENUS} --- list of every menu, helpful when you forget
+where a soft-key lives.
+\item \cmd{KEYMAP} (\menuat{KEYS}{F6}) --- visual map of every key
+in every shift state, including USER-mode assignments.
+\item \cmd{FLGS} (\gkey{$\downarrow$}) --- interactive flag browser.
+\item \cmd{REGS} (\gkey{$\uparrow$}) --- register/variable browser.
+\item \cmd{INFO} menu --- ``what version am I running'', ``how much
+RAM is free'', and other diagnostics.
+\end{itemize}
+
+You will encounter all of these in the chapters that follow.

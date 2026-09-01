@@ -1,0 +1,35 @@
+# The third QUAD variant. QUAD_input and QUAD_varmnu differ in how they
+# collect a, b and c; this one differs in what it does with them: the
+# coefficient vector replaces the quadratic formula, so there is no
+# discriminant, no 2a, and no separate path for complex roots.
+#
+# Verified on t47 (R47 Sim 00.109.04.00b0, SHA 8a57cc2c) on 2026-08-26.
+# 𝑧𝑦𝑥→𝑣̄₃ packs Z, Y, X in stack order (highest power first); SLVQ
+# routes a matrix in X to solveCoefficientVector() (c47
+# src/c47/mathematics/slvq.c:26 and slvc.c:187), which returns the
+# roots as a 1×n row vector sorted by descending magnitude. RCLVEL 1
+# lifts the first of them into X and leaves the vector in Y.
+
+name = "QUADV"
+description = "Quadratic roots via the coefficient vector: pack a, b, c from Z, Y, X and hand them to SLVQ; returns the larger-magnitude root in X and the root vector in Y."
+
+[mode]
+drg = "DEG"
+
+[[case]]
+name = "x2-3x+2"
+stack_in = [1.0, -3.0, 2.0]     # (x-1)(x-2)
+expect_stack = [2.0]            # roots 2 and 1, largest magnitude first
+tolerance = 1e-30
+
+[[case]]
+name = "2x2-7x+3"
+stack_in = [2.0, -7.0, 3.0]     # (2x-1)(x-3), leading coefficient != 1
+expect_stack = [3.0]
+tolerance = 1e-30
+
+[[case]]
+name = "x2-x-6"
+stack_in = [1.0, -1.0, -6.0]    # (x-3)(x+2), one negative root
+expect_stack = [3.0]
+tolerance = 1e-30

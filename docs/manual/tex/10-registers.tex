@@ -1,0 +1,332 @@
+% =============================================================================
+\part{Reference}\label{part:reference}
+% =============================================================================
+
+% =============================================================================
+\chapter{Memory: Registers, Variables, Flags}\label{ch:registers}
+% =============================================================================
+
+\section{Numbered, lettered, and local registers}
+
+The R47 has 100 \emph{numbered registers} \R{00}--\R{99}, plus 26
+\emph{lettered registers} (Table~\ref{tab:letteredregs}), plus an
+effectively unlimited number of \emph{named variables} created on
+demand (typically up to ${\sim}1\,000$ user variables coexist).
+
+\begin{table}[h]
+\centering
+\caption{Lettered registers and their numerical aliases.}
+\label{tab:letteredregs}
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Letter} & \textbf{Number} & \textbf{Special use} \\
+\midrule
+$X, Y, Z, T$ & 100, 101, 102, 103 & Stack levels 1--4 \\
+$A, B, C, D$ & 104, 105, 106, 107 & Stack levels 5--8 (with \flag{SSIZE8}) \\
+$L$          & 108                & Last $X$ \\
+$I, J$       & 109, 110           & Matrix row / column index \\
+$K$          & 111                & Solver/MVAR ``current variable''; FACTORS leftover \\
+$M, N, P, Q, R, S$ & 211--216     & Distribution parameters (mean, df, prob., shape, rate, scale) \\
+$E, F, G, H$ & 217--220           & General purpose; $G, H, K$ also hold the last prime factors \\
+$O, U, V, W$ & 221--224           & General purpose \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Indirection through ``\cmdM{$\to$}'' (the prefix in TAM menus) lets a
+function operate on register \texttt{R<n>} where the index $n$ comes
+from another register or variable.
+
+\begin{example}
+Store $42$ in \R{15}, then recall via indirection through $X$:
+
+\noindent\texttt{42 STO 15}\quad (direct store)\\
+\texttt{15 ENTER}\quad (put 15 on the stack)\\
+\texttt{RCL F1 $\to$ X}\quad (the soft-menu shows ``$\to$'' as the
+indirection arrow; \texttt{X} as the indirect register; result is 42)
+\end{example}
+
+The \texttt{REGS} catalog (\gkey{$\uparrow$}) browses all registers
+and variables. Inside \texttt{REGS}, press \key{.} to switch between
+register and variable view, \key{R/S} to switch between contents and
+storage view, and the letter keys \key{A}--\key{Z} or any two-digit
+number to jump.
+
+\section{Default contents and the demo registers}
+
+A factory-fresh R47 (or one just \cmd{RESET}) ships with registers
+\R{10}--\R{38} pre-loaded with mathematically interesting values --- a
+sum-of-three-cubes equal to $3$, a sum equal to $42$, several large
+primes (Carol, Kynea, repunit, Woodall), $\pi$ to 100 decimals, the
+product of the first 100 primes, and the trace of a heart-shaped
+parametric curve. They are pleasant fodder for testing, but if you
+want them out of the way, \cmd{CLREGS} (\menu{CLR}) wipes them.
+You will also want to delete the demo programs (\cmd{DELPALL}) and
+the bundled \texttt{testPgms.bin} / \texttt{XEQM} sample programs
+from the flash drive.
+
+\section{Local registers and flags}
+
+Programs allocate local registers \texttt{R.00}--\texttt{R.98} and
+local flags \texttt{.00}--\texttt{.31} via \cmd{LocR}; on subroutine
+return they are released. Local registers shadow the global numbered
+ones for the duration of the routine.
+
+\noindent{\footnotesize\textit{(Listing convention: text after
+\texttt{;} is annotation, not keystrokes ---
+see \autoref{ch:programming}.)}}
+
+\begin{rpncode}
+LBL ‘mySub’ \\
+\rpntab ; allocate local registers .00, .01, .02 (and 32 local flags) \\
+\rpntab 3 LocR \\
+\rpntab ; X into local 0 \\
+\rpntab STO .00 \\
+\rpntab ; (... do work, scribble in .00 .01 .02 ...) \\
+\rpntab ; locals released, caller's R00..R02 intact \\
+\rpntab RTN
+\end{rpncode}
+
+The argument to \cmd{LocR} is the count of local \emph{registers}
+needed; the local flag pool is always 32. Programs that need more
+locals can call \cmd{LocR} with a larger count, up to register
+\texttt{R.98}.
+
+\section{Storage variants of \cmd{STO} and \cmd{RCL}}
+
+The classical \cmd{STO+}, \cmd{STO-}, \cmdM{STO$\times$}, \cmdM{STO$\div$}
+arithmetic-store variants are present, and the equivalents for
+\cmd{RCL} are present too. There are also \cmdM{STO$\uparrow$},
+\cmdM{STO$\downarrow$} (store maximum, minimum) and \cmdM{RCL$\uparrow$},
+\cmdM{RCL$\downarrow$}.
+
+\subsection{The full table of \cmd{STO} variants}
+
+\begin{tabularx}{\textwidth}{lX}
+\toprule
+\textbf{Cmd} & \textbf{Effect} \\
+\midrule
+\cmd{STO}    & store $X$ into the named register / variable \\
+\cmd{STO+}   & add $X$ to the register; if it is a string, concatenate \\
+\cmd{STO-}   & subtract $X$ from the register \\
+\cmdM{STO$\times$} & multiply by $X$ \\
+\cmdM{STO$\div$}   & divide by $X$ \\
+\cmdM{STO$\uparrow$} & store $\max(X, \text{reg})$ \\
+\cmdM{STO$\downarrow$} & store $\min(X, \text{reg})$ \\
+\cmd{STOS}   & store the entire stack into a contiguous register block \\
+\cmd{STOEL}  & store $X$ into the current element of the indexed matrix \\
+\cmd{STOIJ}  & set the matrix indices $I, J$ \\
+\cmd{STOVEL} & store $X$ into element $n$ (TAM) of the vector/matrix in $Y$ \\
+\cmd{STOCFG} & store the entire configuration \\
+\cmd{STOSEQ} & store a sequence (alpha buffer) \\
+\bottomrule
+\end{tabularx}
+
+\section{Flags 00--99 and the lettered flags}
+
+The R47 maintains 100 general-purpose flags (\texttt{00}--\texttt{99})
+plus the lettered flags \texttt{A}--\texttt{Z} (numbers 100--224, see
+the \texttt{R47v0\_Flags\_p1} reference page for the
+unintuitive-but-consistent assignment). Manipulate them with:
+
+\begin{itemize}[nosep]
+\item \cmdi{SF}{SF\,n} -- set flag $n$;
+\item \cmdi{CF}{CF\,n} -- clear flag $n$;
+\item \cmdi{FF}{FF\,n} -- flip flag $n$;
+\item \cmdi{FS?}{FS?\,n}, \cmdi{FC?}{FC?\,n} -- test set/clear; obey the do-if-true
+rule (\autoref{sec:diftrue}).
+\end{itemize}
+
+\cmd{FLGS} (\gkey{$\downarrow$}) opens an interactive flag browser.
+\cmd{STATUS} (in the \cmd{INFO} menu) gives a one-screen overview of
+the most important named flags.
+
+\subsection{Flag categories}
+
+The 100 numbered general-purpose flags are entirely user-defined; the
+calculator does not consult them. The lettered flags (\texttt{A}
+through \texttt{Z}, plus \texttt{X}, \texttt{Y}, \texttt{Z}, \texttt{T}
+mapped to stack-position flags 100--103) are similarly user-defined.
+
+The \emph{system} flags carry behaviour, and have descriptive names
+(\flag{eRPN}, \flag{POLAR}, \flag{ALPHA}, \dots). Most are programmable
+(\cmd{SF}, \cmd{CF}, \cmd{FS?}, \cmd{FC?}); a few are read-only
+(\flag{LOWBAT}, \flag{USB}, \flag{INTING}, \flag{SOLVING}, \dots).
+
+The full list is in \autoref{ch:flagref}.
+
+\section{Variable naming rules}\label{sec:varnames}
+
+A name is one to seven glyphs. The first has to be a \emph{letter} ---
+Latin (accented forms included), Greek, or a sub- or superscript letter
+--- never a digit. After the first glyph anything goes except the space
+and the operator characters \texttt{+ - * / : \^{} ( ) = ; | !},
+\texttt{$\times$} and \texttt{$\div$}. So digits and indices are free
+after the first position: \vr{a0}, \vr{\rpnfont a₀}, \vr{x²}, \vr{tmp}, \vr{maxIter}
+are all legal names.
+
+Sub- and superscript glyphs \emph{fold} to their plain form when a name
+is looked up, so \vr{\rpnfont a₀} and \vr{a0} are one variable, not two. There is
+exactly one deliberate exception: superscript \texttt{²} is left out of
+the folding, so \vr{x²} and \vr{x2} stay distinct.
+
+\begin{note}
+Quoting is what separates a variable from a register, and it matters
+most for one-letter names. In a program, \cmd{STO} \texttt{‘E’} stores
+into the \emph{variable} \texttt{E} and leaves the lettered register
+\texttt{E} untouched; \cmd{STO} \texttt{E} stores into the register. At
+the keyboard the same split is the \fkey{$\alpha$} key: a bare letter
+keyed into the prompt is the register, while \fkey{$\alpha$} followed by
+the letters and \key{ENTER} names a variable (\autoref{sec:tam}). Both
+cases are true of upper and lower case alike --- \texttt{a} keyed
+straight into the prompt is register \texttt{A}.
+\end{note}
+
+\subsection{Names the machine has already spoken for}
+
+Three groups, in three quite different senses.
+
+\paragraph{Reserved variables.} These seventeen names always reach the
+machine's own variable, so you cannot have one of your own by that name:
+\cmd{ACC}, \cmdM{$\uparrow$Lim}, \cmdM{$\downarrow$Lim},
+\cmdM{$\uparrow$Est}, \cmdM{$\downarrow$Est}, \cmdM{$\uparrow$X},
+\cmdM{$\downarrow$X}, \cmdM{$\uparrow$Y}, \cmdM{$\downarrow$Y},
+\vr{GRAMOD}, and the TVM set \cmd{FV}, \vr{I\%/a}, \vr{NPPER},
+\vr{PPER/a}, \cmd{PMT}, \cmd{PV}, \vr{CPER/a}. This is a feature as
+often as a trap: a quoted \cmd{STO} on \cmd{ACC} is how a program sets
+the integration accuracy, and on \cmdM{$\downarrow$Lim} the lower limit.
+
+\paragraph{Lettered registers.} \texttt{A}--\texttt{Z} are registers,
+not variables, and four to eight of them are the stack
+(\autoref{sec:ssize}). A variable named \texttt{A} is legal and distinct
+from register \texttt{A}, but every reader --- and you, six months on
+--- will misread it. Avoid single letters for anything you mean to keep.
+
+\paragraph{Statistics and distributions.} The curve-fit coefficients
+\autoref{ch:stats} writes as $a_0$, $a_1$, $a_2$ are notation, not
+variables: the fit returns them on the stack and reserves no name. The distribution parameters are
+the other way round --- \menu{PROB} reads them from the \emph{lettered
+registers} \texttt{M}, \texttt{N}, \texttt{P}, \texttt{Q}, \texttt{R},
+\texttt{S} (Table~\ref{tab:letteredregs}), so those registers are spoken
+for while the names are not.
+
+\subsection{Names inside an equation}
+
+The equation parser is the one place where an ordinary-looking name can
+mean something else, and the list is short:
+
+\begin{itemize}[leftmargin=*,nosep]
+\item \texttt{π} is the constant $\pi$.
+\item \texttt{i} and \texttt{j} --- and the operator forms
+\cmdM{ⅈ}, \cmdM{ⅉ} --- are the imaginary unit.
+\item Every \emph{other} constant needs a \texttt{\#} prefix:
+\texttt{\#c} is the speed of light, \texttt{\#e} the elementary charge,
+\texttt{\#G}, \texttt{\#R} and the rest likewise
+(\autoref{sec:constants}).
+\end{itemize}
+
+\noindent Everything else in an equation is a variable. \texttt{a},
+\texttt{c}, \texttt{e}, \texttt{k}, \texttt{x}, \texttt{y}, \texttt{z},
+even {\rpnfont τ}, are yours to use; solving \texttt{c*2-8} gives
+$c = 4$, not a statement about light.
+
+\begin{warning}
+\texttt{i} and \texttt{j} are the two to keep away from. A variable
+called \texttt{i} works everywhere else and then silently becomes the
+imaginary unit the moment it appears in an equation. Use \vr{ii},
+\vr{idx} or \vr{n} for a loop counter.
+\end{warning}
+
+\begin{note}
+Firmware before 2025-07-23 was much stricter: a new variable could not
+share a name with \emph{any} built-in function, menu, constant, reserved
+variable or system flag, and constants inside equations were spelled
+without the \texttt{\#}. Both rules were relaxed together, and old
+formulas are migrated on load by inserting the \texttt{\#}. Advice
+written against the older firmware --- including earlier editions of
+this manual, which warned off \texttt{a}, \texttt{c}, \texttt{e} and
+\texttt{k} --- no longer applies. Only \emph{menu} names must still be
+unique.
+\end{note}
+
+\subsection{Naming conventions in user programs}
+
+The C47 wiki recommends:
+
+\begin{itemize}[leftmargin=*,nosep]
+\item Three-character lowercase names for short-lived locals: \vr{tmp},
+\vr{acc}, \vr{ctr}.
+\item Camel-case for long-lived program variables: \vr{maxIter},
+\vr{lastResult}.
+\item All-caps prefix for global state: \cmd{CFG}, \cmd{LOG}.
+\item Reserved symbols (\cmdmenuM{$\Sigma$}, \cmdmenuM{$\Delta$}, etc.) for
+mathematical state.
+\end{itemize}
+
+These are stylistic only; the firmware does not enforce them.
+
+\section{Memory housekeeping}
+
+\cmd{MEM\#} (in the \menu{INFO} menu) reports free RAM. To maximise
+free RAM:
+
+\begin{enumerate}[nosep]
+\item Remove \texttt{testPgms.bin} from the flash drive (or
+\cmd{DELPALL} after a load);
+\item \cmd{CLREGS} the demo registers;
+\item Familiarise yourself with the \menu{CLR} menu and pick exactly
+which family of clutter you want to wipe (programs, variables,
+matrices, statistics, key assignments, menus, $\Sigma$ data, \dots).
+\end{enumerate}
+
+\begin{tip}
+Every customisation costs a small amount of memory. For data-hungry
+work, keep an alternate \texttt{.s47} state file with lean menus and
+no demo content; \cmd{LOADST} that one when you start a session, then
+\cmd{LOADST} your everyday state when you are done.
+\end{tip}
+
+\section{The \menu{CLR} menu}
+
+\cmd{CLR} groups the various ``clear'' verbs:
+
+\begin{tabularx}{\textwidth}{lX}
+\toprule
+\textbf{Cmd} & \textbf{Effect} \\
+\midrule
+\cmd{CLX}     & clear $X$ (replace with 0) \\
+\cmd{CLSTK}   & clear the entire stack (registers $X$ through $T$ or $D$) \\
+\cmd{CLREGS}  & clear all numbered registers \R{00}--\R{99} \\
+\cmd{CLVall}  & clear all named variables \\
+\cmd{CLMall}  & clear all named matrices \\
+\cmdM{CL$\Sigma$} & clear the statistics matrix \\
+\cmd{CLFALL}  & clear all flags \\
+\cmd{CLLCD}   & clear LCD (display refresh) \\
+\cmd{CLMENU}  & clear the current user menu \\
+\cmd{CLRMOD}  & clear modes (long-press \key{EXIT}) \\
+\cmd{CLCVAR}  & clear current variable list \\
+\cmd{RESET}   & full factory reset (asks for confirmation) \\
+\bottomrule
+\end{tabularx}
+
+\section{The \menu{DELETE} menu}
+
+\cmd{DELETE} groups the per-item delete verbs (more surgical than
+\cmd{CL\dots all}). Names below are the catalog spellings;
+\cmd{DELPALL} is the one member of the family whose soft key is
+labelled differently --- the display shows \cmdmenu{DELPall}:
+
+\begin{tabularx}{\textwidth}{lX}
+\toprule
+\textbf{Cmd} & \textbf{Effect} \\
+\midrule
+\cmd{DELITM}  & delete an item by name (program, variable, or menu --- a sub-menu lets you choose the category) \\
+\cmd{DELP}    & delete a single program \\
+\cmd{DELPALL} & delete all programs \\
+\cmd{DELall}  & delete \emph{everything} the user has created (asks twice) \\
+\cmd{DELBkup} & delete backup files in flash \\
+\cmd{DELMall} & delete all matrices \\
+\cmd{DELVall} & delete all variables \\
+\bottomrule
+\end{tabularx}

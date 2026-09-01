@@ -1,0 +1,172 @@
+% =============================================================================
+\chapter{Long-Press and Multi-Press Shortcuts}\label{ch:shortcuts}
+% =============================================================================
+
+\begin{longtable}{@{}p{0.30\textwidth}p{0.27\textwidth}p{0.40\textwidth}@{}}
+\caption{Selected long- and multi-press shortcuts.}\\
+\toprule
+\textbf{Combo} & \textbf{Command} & \textbf{Effect} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Combo} & \textbf{Command} & \textbf{Effect} \\
+\midrule
+\endhead
+double \key{$\leftarrow$}    & \cmd{DROPx}   & Drop $X$ from the stack (when \flag{$\leftarrow$DROP} clear). \\
+long-press \key{$\leftarrow$} & \cmd{CLSTK}  & Clear the entire stack. \\
+long-press \key{$\leftarrow$} (NIM) & \cmd{CLN} & Clear the entry buffer. \\
+long-press \key{EXIT}        & \cmd{CLRMOD}  & Exit all menus, modes, fractions, \texttt{\#BASE}. \\
+long-press \key{XEQ}         & \cmdM{$\alpha$} & Open alpha entry. \\
+long-press \fkey{} (NM)      & \cmd{HOME}    & Open the \menu{HOME} menu (if \flag{KEY.LP}). \\
+long-press \gkey{} (NM)      & \cmd{MyMenu}  & Open the \menu{MyM} menu. \\
+triple-press \fkey{}/\gkey{} & \cmd{HOME} or \cmd{MyMenu} & Whichever of \flag{HOME\bsmash}, \flag{MyM\bsmash} is set. \\
+long-press \key{EXIT} (NM)   & \cmd{SNAP}    & Take a screenshot. \\
+\fkey{}+\key{CHS}            & \cmd{SNAP}    & DMCP screenshot shortcut. \\
+double-press soft-key (math) & f-shifted     & Equivalent to \fkey{} + soft-key. \\
+press-and-hold soft-key (math) & f-shifted, then g-shifted, then NOP & Cycle, release on the wanted state. \\
+\fkey{}+\key{ENTER} (AIM)    & \cmd{X.EDIT}  & Edit the current $X$-string. \\
+long-press \fkey{CASE UP} / \fkey{CASE DN} (AIM) & \cmd{CAPS} cycle & Walk a$\to$A$\to$symbols. \\
+\bottomrule
+\end{longtable}
+
+\section{Long-press \key{EXIT}: a context-sensitive escape ladder}
+
+A long press on \key{EXIT} displays a short sequence in the top-left
+of the screen. Release on whichever option you want; release on
+\cmd{NOP} to cancel.
+
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Mode} & \textbf{R47 sequence} & \textbf{C47 sequence} \\
+\midrule
+Normal (NM)   & \cmd{EXIT}~--~\cmd{SNAP}~--~\cmd{CLRMOD}~--~\cmd{NOP}    & \cmd{EXIT}~--~\cmd{MyMenu}~--~\cmd{CLRMOD}~--~\cmd{NOP} \\
+Numeric (NIM) & \cmd{EXIT}~--~\cmd{SNAP}~--~\cmd{CLRMOD}~--~\cmd{NOP}    & \cmd{EXIT}~--~\cmd{MyMenu}~--~\cmd{CLRMOD}~--~\cmd{NOP} \\
+Program (PEM) & \cmd{EXIT}~--~\cmd{P.FN}~--~\cmd{SNAP}~--~\cmd{CLRMOD}~--~\cmd{NOP} & \cmd{EXIT}~--~\cmd{P.FN}~--~\cmd{MyMenu}~--~\cmd{CLRMOD}~--~\cmd{NOP} \\
+Alpha (AIM)   & \cmd{EXIT}~--~\cmd{Myα}~--~\cmd{CLRMOD}~--~\cmd{NOP}    & \cmd{EXIT}~--~\cmd{Myα}~--~\cmd{CLRMOD}~--~\cmd{NOP} \\
+Equation (EIM)& \cmd{EXIT}~--~\cmd{Myα}~--~\cmd{CLRMOD}~--~\cmd{NOP}    & \cmd{EXIT}~--~\cmd{Myα}~--~\cmd{CLRMOD}~--~\cmd{NOP} \\
+\bottomrule
+\end{tabular}
+
+\section{Long-press \key{$\leftarrow$}: clear ladder}
+
+Same idea on the backspace key: clear options appropriate to the
+current mode.
+
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Mode} & \textbf{Sequence (R47 and C47)} & \textbf{Detail} \\
+\midrule
+Normal (NM)    & \cmd{CLX}*~--~\cmd{CLSTK}~--~\cmd{EDIT}~--~\cmd{NOP} & \cmd{CLSTK}: clear stack \\
+Numeric (NIM)  & \cmd{BKSPC}~--~\cmd{CLN}~--~\cmd{NOP}                & \cmd{CLN}: clear numeric input buffer \\
+Program (PEM)  & \cmd{BKSPC}~--~\cmd{EDIT}~--~\cmd{NOP}               & \cmd{EDIT}: edit current text \\
+Alpha (AIM)    & \cmd{BKSPC}~--~\cmd{CLA}~--~\cmd{EDIT}~--~\cmd{NOP}  & \cmd{CLA}: clear alpha input buffer \\
+Equation (EIM) & \cmd{BKSPC}~--~\cmd{CLA}~--~\cmd{EDIT}~--~\cmd{NOP}  & \cmd{CLA}: clear equation (alpha) input buffer \\
+\bottomrule
+\end{tabular}
+
+\noindent *\cmd{CLX} is replaced by \cmd{DROPx} when the flag
+\flag{$\leftarrow$DROP} is set.
+
+\section{Long-press \key{ENTER} in AIM/EIM}
+
+Long-pressing \key{ENTER} while editing alpha or an equation shows
+the sequence \cmd{X.EDIT}~--~\cmdmenu{↵}~--~\cmd{NOP}. \cmdmenu{↵} inserts
+the carriage-return character used with
+\cmd{AVIEW} to add a typewriter-style indent.
+
+\section{White-letter trick in EIM}
+
+In Equation Input Mode a long press on a key that bears a
+white alpha label A--Z (and some punctuation) inserts the key's
+\emph{top label} into the equation rather than the digit on the key.
+This lets you reach digits and operators in EIM by tapping briefly
+and white letters by holding --- a much faster equation-entry flow
+than constantly toggling case lock.
+
+\section{Long-press behaviour, customised}
+
+The flags listed in the table below tune the long-press machinery:
+function-key and math-key cycle modes, menu f/g highlighting, the
+double-tap behaviour, and the shift time-out. They all live on the
+third page of \fkey{PREF}.
+
+\begin{tabular}{@{}lp{0.7\textwidth}@{}}
+\toprule
+\textbf{Setting} & \textbf{Meaning} \\
+\midrule
+\cmd{F.14}    & function-key long-press skips f and g \\
+\cmd{F.124}   & function-key long-press skips g \\
+\cmd{F.1234}  & function-key long-press cycles unshifted$\to$f$\to$g$\to$NOP \\
+\cmd{M.14}    & math-key long-press skips f and g \\
+\cmd{M.124}   & math-key long-press skips g \\
+\cmd{M.1234}  & math-key long-press cycles unshifted$\to$f$\to$g$\to$NOP \\
+\cmd{fg.GR}   & grey-style soft-key indicator bands \\
+\cmd{fg.LIM}  & limited f/g highlighting \\
+\cmd{fg.FUL}  & full f/g highlighting (default) \\
+\cmd{g.2Tp}   & double-tap function keys for g-shift \\
+\cmd{SH.4s}   & shift state times out after 4 seconds \\
+\bottomrule
+\end{tabular}
+
+\section{Reaching shifted functions without the shift key}
+
+If you do not enjoy double-tapping the shift key, the long-press
+cycle on math keys is for you. With \flag{M.1234} set, holding any
+math key (above the numeric pad) walks through:
+
+\begin{quote}\ttfamily
+unshifted $\to$ f-shifted $\to$ g-shifted $\to$ NOP
+\end{quote}
+
+Release on the desired state. The currently-selected state is shown
+in the top-left of the screen. \cmd{NOP} is a safe ``release without
+firing anything'' state if you started a long-press by accident.
+
+The same logic applies to the soft-keys (\flag{F.1234}, etc.) and to
+the \key{$\leftarrow$} key (whose long-press cycle is
+\cmd{CLX}~$\to$~\cmd{CLSTK}~$\to$~\cmd{EDIT}~$\to$~\cmd{NOP}).
+
+\subsection*{Two HP-41C-style exceptions to \cmd{M.14}}
+
+With \flag{M.14} set, math-key long-press skips the f and g
+shifts --- with two exceptions designed to keep the HP-41C feel:
+
+\begin{itemize}[leftmargin=*,nosep]
+\item Long-press on \key{XEQ} cycles \cmd{XEQ}~--~\cmdM{$\alpha$}~--~\cmd{NOP}
+(quick access to alpha entry).
+\item Long-press on \key{DRG} cycles \cmd{DRG}~--~\cmd{USER}~--~\cmd{NOP}
+(quick access to USER mode).
+\end{itemize}
+
+This mirrors the HP-41C habit of using long-press on \key{XEQ} for
+alpha-mode entry. \cmd{M.124} and \cmd{M.1234} apply the cycle
+uniformly to all math keys, dropping these exceptions.
+
+\subsection*{Long-press on number-entry keys}
+
+Long-pressing a digit key (0--9), the decimal point, \key{E}, or
+\key{EEX} has \emph{no effect}: number-entry keys do not participate
+in the long-press cycle. Long-pressing an operator key
+($+\,-\,\times\,\div$), an arrow key, or \key{R/S} simply releases
+on \cmd{NOP}.
+
+\section{Double-press shortcuts}
+
+Some keys have specific double-press meanings:
+
+\begin{itemize}[leftmargin=*,nosep]
+\item \key{$\leftarrow$} double: \cmd{DROPx} (when
+\flag{$\leftarrow$DROP} is clear).
+\item \key{.}\,\key{.} (in a number entry): improper-fraction
+shortcut. \texttt{13..16} enters the fraction $13/16$ directly.
+\item \key{.}\,\key{.} (rare): used in \cmd{GTO}\,.. to mean
+``end of program memory''.
+\end{itemize}
+
+\section{Triple-press}
+
+\flag{HOME\bsmash} and \flag{MyM\bsmash} (mutually exclusive) bind a
+quick triple-press of \fkey{}/\gkey{} to \cmd{HOME} or \cmd{MyMenu}
+respectively. This is the C47-era shortcut for hardware with only
+one shift key. On the R47 (two physical shift keys), the long-press
+on \fkey{} or \gkey{} is the more natural route.

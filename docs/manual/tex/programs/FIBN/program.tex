@@ -1,0 +1,24 @@
+LBL ‘FIBN’ \\
+\rpntab LocR 01 \\
+\rpntab 𝑥=? 0. \\
+\rpntab\rpntab RTN \\
+\rpntab 1 \\
+\rpntab - \\
+\rpntab 𝑥=? 0. \\
+\rpntab\rpntab GTO :ONE: \\
+\rpntab STO R.00 \\
+\rpntab 0 \\
+\rpntab 1 \\
+
+\rpntab LBL :LOOP: \\
+\rpntab\rpntab + \\
+\rpntab\rpntab LAST𝑥 \\
+\rpntab\rpntab 𝑥⇄𝑦 \\
+\rpntab\rpntab DSE R.00 \\
+\rpntab\rpntab\rpntab GTO :LOOP: \\
+\rpntab\rpntab RTN \\
+
+\rpntab LBL :ONE: \\
+\rpntab\rpntab 1 \\
+\rpntab\rpntab RTN \\
+END

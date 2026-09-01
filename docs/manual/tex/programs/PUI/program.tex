@@ -1,0 +1,12 @@
+; the program \\
+LBL ‘PUI’ \\
+\rpntab ; declare 3 variables \\
+\rpntab MVAR ‘pow’ \\
+\rpntab MVAR ‘vlt’ \\
+\rpntab MVAR ‘cur’ \\
+
+\rpntab ; body: P = U I, rearranged so 0 = U I - P \\
+\rpntab RCL ‘vlt’ \\
+\rpntab RCL× ‘cur’ \\
+\rpntab RCL- ‘pow’ \\
+END

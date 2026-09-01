@@ -1,0 +1,30 @@
+#!/usr/bin/env sh
+# tools/refdb47 — thin wrapper that invokes the refdb47 CLI from a
+# sibling-checkout RefDB47 via pixi. The wrapper exists so the
+# Makefile and other tools never have to inline the
+# `cd … && PYTHONPATH=src pixi run python -m refdb47.cli` dance.
+#
+# Override the source location by exporting REFDB47_DIR before
+# calling, e.g.:
+#
+#   REFDB47_DIR=$HOME/forks/refdb47 tools/refdb47 export tsv
+#
+# All arguments after the script name are passed through to
+# `python -m refdb47.cli`.
+
+set -eu
+
+: "${REFDB47_DIR:=../raprism--refdb47}"
+
+if [ ! -d "$REFDB47_DIR" ]; then
+    printf >&2 'tools/refdb47: REFDB47_DIR=%s is not a directory.\n' "$REFDB47_DIR"
+    printf >&2 'Pass `REFDB47_DIR=<path>` (default: ../raprism--refdb47) or clone the repo.\n'
+    exit 1
+fi
+
+if ! command -v pixi >/dev/null 2>&1; then
+    printf >&2 'tools/refdb47: `pixi` not on PATH; install per RefDB47 README.\n'
+    exit 1
+fi
+
+exec env -C "$REFDB47_DIR" PYTHONPATH=src pixi run python -m refdb47.cli "$@"

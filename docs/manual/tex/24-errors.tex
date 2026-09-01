@@ -1,0 +1,297 @@
+% =============================================================================
+\chapter{Errors and Recovery}\label{ch:errors}
+% =============================================================================
+
+\section{Anatomy of an error}
+
+When the R47 cannot complete an operation, it pauses, displays a
+short error message in the temporary-information area at the top of
+the stack, and refuses further work until you press \key{EXIT} or any
+other key. The stack is left in the state it had \emph{before} the
+failed operation: errors are atomic, and \cmd{LASTx} is reliable for
+recovery.
+
+The error number is available programmatically through
+\cmd{LSTERR\#}, which returns the most recent code (or 0 if no error
+has occurred since the last clear). \cmdi{ERR}{ERR\,n} raises a chosen
+error from inside a program.
+
+\section{The error catalogue}
+
+\begin{longtable}{@{}p{0.07\textwidth}p{0.85\textwidth}@{}}
+\caption{R47 error codes (1--74) and status messages (100--126).}
+\label{tab:errors}\\
+\toprule
+\textbf{Code} & \textbf{Message} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Code} & \textbf{Message} \\
+\midrule
+\endhead
+0  & No error \\
+1  & An argument exceeds the function domain \\
+2  & Bad time or date input \\
+3  & Undefined op-code \\
+4  & Overflow at $+\infty$ \\
+5  & Overflow at $-\infty$ \\
+6  & No such label found \\
+7  & No such function \\
+8  & Out of range \\
+9  & Illegal digit in integer input for this base \\
+10 & Input is too long \\
+11 & RAM is full \\
+12 & Stack clash \\
+13 & Operation is undefined in this mode \\
+14 & Word size is too small \\
+15 & Too few data points for this statistic \\
+16 & Distribution parameter out of valid range \\
+17 & I/O error \\
+18 & Invalid or corrupted data \\
+19 & Flash memory is write protected \\
+20 & No root found \\
+21 & Matrix mismatch \\
+22 & Singular matrix \\
+23 & Flash memory is full \\
+24 & Invalid input data type for this operation \\
+25 & No MVAR found in selected program \\
+26 & Please enter a NEW name \\
+27 & Cannot delete a predefined item \\
+28 & No statistic data present \\
+29 & Item to be coded \\
+30 & Function to be coded for that data type \\
+31 & Input data types do not match \\
+32 & This system flag is write protected \\
+33 & Output would exceed 508 characters \\
+34 & This does not work with an empty string \\
+35 & No backup data found \\
+36 & Undefined source variable \\
+37 & This variable is write protected \\
+38 & No matrix indexed \\
+39 & Not enough memory for such a matrix \\
+40 & No errors for selected model \\
+41 & Large $\Delta$ and opposite signs, may be a pole \\
+42 & Solver reached local extremum, no root \\
+43 & $\ge 1$ initial guess lies out of the domain \\
+44 & The function values seem constant \\
+45 & Syntax error in this equation \\
+46 & This equation formula is too complex \\
+47 & This item cannot be assigned here \\
+48 & Invalid name \\
+49 & Too many variables \\
+50 & Non-programmable command, please remove \\
+51 & No global label in this program \\
+52 & Invalid input data type for polar/rect mode \\
+53 & Bad input \\
+54 & No program specified \\
+55 & Cannot write file \\
+56 & Function has changed, please replace \\
+57 & Variable required, please select variable \\
+58 & HEX/DEC/OCT/BIN not usable with iCPX \\
+59 & Undefined menu name \\
+60 & Operation aborted \\
+61 & Reserved variable name \\
+62 & Invalid register type/angle \\
+63 & Printing Is Disabled \\
+64 & No string in alpha register \\
+65 & No equation defined \\
+66 & Nesting too deep \\
+67 & IF/WHILE/UNTIL condition missing \\
+68 & Not available on this hardware \\
+69 & Structure not numbered (do VALID) \\
+70 & Structure invalid \\
+71 & NEXT not found \\
+72 & NEXT without FOR \\
+73 & Invalid counter register \\
+74 & Step of zero \\
+\midrule
+100--106 & Status: ``Loading\dots'', ``Saving\dots'', ``Re-calculating sums\dots'', etc. \\
+107--123 & ``Backup restored'', ``State file loaded'', ``Programs loaded'', ``All user variables cleared'', etc. \\
+124--126 & Simulator-only or hardware-only diagnostics. \\
+\bottomrule
+\end{longtable}
+
+Codes 67--74 all come from the structured-programming set. Six of them
+are raised by \cmd{VALID} while it checks a program, before anything
+runs; \autoref{sec:struct-valid} says what each one means and how to
+clear it.
+
+\section{Suppressing one expected error}
+
+\flag{IGN1ER} (Ignore one error) suppresses the next error and clears
+itself afterwards. The intended use is in programs that try a
+``risky'' operation and want to continue silently if it fails:
+
+\begin{quote}\ttfamily
+SF 'IGN1ER' \\
+RCL 'maybe-undefined' \\
+FS? 'IGN1ER'        ; if the recall failed, error was ignored \\
+   GTO 'fallback'   ; \dots so use the fallback path \\
+\dots
+\end{quote}
+
+\flag{IGN1ER} clears automatically when the suppressed error is
+consumed.
+
+\section{Special results: \flag{SPCRES}}
+
+When \flag{SPCRES} is \texttt{SET} (default), $\pm\infty$ and NaN do
+not raise errors --- they propagate through subsequent operations as
+their mathematical conventions dictate. Clearing \flag{SPCRES} makes
+non-finite results raise errors 4 (overflow at $+\infty$), 5 (overflow
+at $-\infty$), or 1 (domain) as appropriate.
+
+For most exploratory work, leave \flag{SPCRES} set. For numerical
+work where a NaN is a sign of trouble, clearing it can save you
+hours of debugging.
+
+\section{Solver and integrator non-error returns}
+
+The solver and integrator return result codes (Table~\ref{tab:solver}
+in \autoref{ch:math}) that are not errors but \emph{statuses}.
+Code 0 is success; codes 1--5 indicate various imperfections (pole,
+local extremum, out-of-domain guess, constant function, no root).
+The solver returns these silently into the result; check with
+\cmd{LSTERR\#} or by inspecting the marker in the temporary
+information.
+
+\section{Recovery checklist}
+
+If you find yourself in trouble:
+
+\begin{enumerate}[leftmargin=*,nosep]
+\item Long-press \key{EXIT} (\cmd{CLRMOD}) to escape any menu / mode.
+\item \cmd{LASTx} to recover the most recent consumed value.
+\item \cmd{UNDO} to reverse the last stack operation.
+\item Long-press \key{$\leftarrow$} (\cmd{CLSTK}) to clear the stack.
+\item \cmd{LOADST} or \cmd{LOAD} to restore a known-good state.
+\item As a last resort, the pinhole reset at the back of the
+calculator. After reset, \cmd{SAVEAUT} is auto-loaded; you are back
+to your last saved configuration.
+\end{enumerate}
+
+\section{Boot failures and DM42 recovery}
+
+The above checklist assumes a running calculator. If the device
+fails to boot at all --- the screen stays blank, no splash, no
+DMCP menu --- the cause is almost always one of:
+
+\begin{itemize}[leftmargin=*,nosep]
+\item a \textbf{corrupted state} (the calculator tries to restore
+the last saved state on boot and fails);
+\item a \textbf{damaged or mismatched QSPI area} (the
+firmware-resource partition was overwritten with an incompatible
+image, e.g.\ during a firmware swap where the \texttt{.pgm} and
+\texttt{qspi} versions disagree).
+\end{itemize}
+
+Hardware failures are rare and not user-serviceable --- if the
+recovery procedures below all fail, post on the
+\href{https://forum.swissmicros.com/}{SwissMicros forum}
+before sending the unit in.
+
+\subsection*{Special reset key combinations}
+
+These are platform-level (DMCP) shortcuts, available on every
+DM42/DM42n/R47. Hold a frontpanel key while pressing the
+back-panel \cmd{RESET} pinhole; release the frontpanel key after
+the beep.
+
+\begin{tabular}{@{}l p{0.62\textwidth}@{}}
+\toprule
+\textbf{Combination} & \textbf{Effect} \\
+\midrule
+\cmd{RESET} alone        & Normal reboot; restores the last saved state \\
+\cmd{RESET}\,+\,\key{$-$} & Boot without loading the saved state (recovery from corrupt state); shows ``Memory Clear'' \\
+\cmd{RESET}\,+\,\key{F1}  & Jump straight into the DMCP menu instead of starting the calculator program \\
+\cmd{RESET}\,+\,\key{F6}  & Jump straight into the keyboard-test diagnostics screen \\
+\cmd{RESET}\,+\,\key{+}   & Jump straight into USB mass-storage mode --- only works when the unit was running the DM42 software before the reset \\
+\bottomrule
+\end{tabular}
+
+\noindent See the
+\href{https://technical.swissmicros.com/dmcp/devel/dmcp_devel_manual/}{DMCP development manual},
+chapter 4, for the authoritative reference.
+
+\subsection*{Battery diagnostics}
+
+The CR2032 coin cell powering the R47 is nominally 3\,V but in
+practice ranges from $\sim$3.3\,V (fresh) down to $\sim$2\,V
+(end-of-life). The chip's brownout reset (BOR) threshold is around
+1.7\,V; the R47 firmware begins warning at a conservative 2.5\,V
+to leave margin against transient sags under load. Cell internal
+resistance (ESR) starts around 10\,$\Omega$ on a fresh cell and
+rises with age, particularly near end-of-life --- and ESR matters
+more than open-circuit voltage for ``can the cell still drive the
+CPU through a key-down or long program loop''.
+
+A simple in-firmware diagnostic: run a representative load (a
+nested computation or a short busy loop) and watch the battery
+voltage indicator. If \flag{SBbatV} is set, the status-bar icon
+fills proportionally between 2.05\,V and 3.05\,V, giving an
+at-a-glance health gauge. A multimeter measurement of the cell's
+open-circuit voltage is a poor predictor of remaining life: it does
+not test the cell under load, so a fresh-looking 3.0\,V reading can
+mask a high-ESR cell that browns out immediately upon key-down.
+USB-C powering bypasses the cell entirely (\autoref{ch:files}).
+
+\subsection*{Bricked calculator: capacitor discharge}
+
+If no key press, no \cmd{RESET}, no keyboard combination produces a
+response:
+
+\begin{enumerate}[leftmargin=*,nosep]
+\item Remove the battery.
+\item Briefly short the $+$ and $-$ contacts of the battery holder
+with a paperclip (carefully --- avoid touching the surrounding
+PCB).
+\item Wait a few seconds, replace the battery.
+\end{enumerate}
+
+This discharges the on-board capacitors and forces a true cold-boot
+to factory defaults. Most ``unresponsive'' DM42 units recover this
+way.
+
+\subsection*{Re-flashing the firmware from FAT}
+
+When you can reach the DMCP menu but the calculator program will
+not start --- typical after a half-completed firmware swap:
+
+\begin{enumerate}[leftmargin=*]
+\item From the DMCP menu, \texttt{6.~Activate USB Disk}. Mount the
+FAT drive on a host PC. (If the USB cable is a charge-only cable,
+the PC will not see the calculator --- use a data-capable cable.)
+\item Copy the calculator's contents to the PC as a backup.
+\item Back on the calculator, \texttt{5.~Format FAT Disk} to
+ensure a clean filesystem, then \texttt{6.~Activate USB Disk}
+again.
+\item \begin{sloppypar}Download the
+\href{https://technical.swissmicros.com/dm42/firmware/}{official
+DMCP+firmware bundle} --- typically a file named like
+\texttt{DMCP\_flash\_3.24\_DM42-3.22.bin}. Copy it to the
+calculator's FAT root.\end{sloppypar}
+\item Eject the USB drive from the PC. If the calculator detects
+the new flash file automatically, let it complete. Otherwise, from
+the DMCP menu pick \texttt{4.~Flash firmware from FAT}.
+\item After successful flash you are back in DM42/Free42. Reactivate
+the USB disk and restore your previous data (programs, state files)
+on top of the new tree. If a state file refuses to load, fall back
+to \texttt{Load Clean State}, then re-import data manually.
+\end{enumerate}
+
+\begin{warning}
+Don't interrupt the flash. Power loss during \texttt{Flash firmware
+from FAT} can leave the unit truly bricked --- USB-power the
+calculator if the battery is suspect.
+\end{warning}
+
+\subsection*{F1 trick during a \texttt{.pgm}/\texttt{.qspi} mismatch}
+
+If the calculator restarts and hangs because the loaded
+\texttt{.pgm} firmware is incompatible with the current
+\texttt{.qspi} image (or vice-versa), press \key{F1} \emph{while}
+holding the \cmd{RESET} pinhole at the back. This forces a jump
+to the DMCP menu instead of running the broken program, giving
+you the chance to load a fresh \texttt{.qspi} or to revert to the
+matching firmware. This is the most common ``soft brick'' during
+C47/R47 $\leftrightarrow$ Free42 swaps.

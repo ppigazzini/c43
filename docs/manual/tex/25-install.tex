@@ -1,0 +1,458 @@
+% =============================================================================
+\part{Installation, Customisation, and Appendices}\label{part:appendices}
+% =============================================================================
+
+% =============================================================================
+\chapter{Installation and Updates}\label{ch:install}
+% =============================================================================
+
+\section{Where to get the firmware}
+
+The official distribution is hosted at \href{https://47calc.com/}{47calc.com}.
+You will find:
+
+\begin{itemize}[leftmargin=*,nosep]
+\item the \textbf{R47 binary}, intended for DM42n hardware running
+DMCP5;
+\item the \textbf{C47 binary} in two flavours --- one for older DM42
+boards running DMCP, one for DM42n boards running DMCP5;
+\item the \textbf{simulator} package for Windows, GNU/Linux, and macOS
+(the latter two also via Homebrew or MacPorts as documented in the
+C47 wiki);
+\item self-build sources on
+\href{https://gitlab.com/rpncalculators/c43}{GitLab}
+(C47 historical repository name; the R47 build flag controls the keymap).
+\end{itemize}
+
+\begin{tip}
+If you own a DM42 (older hardware), you want the C47 binary in the
+\texttt{DMCP} flavour. If you own a DM42n (newer hardware released
+with the DM32), you want the \texttt{DMCP5} flavour. The R47
+hardware is always DMCP5.
+\end{tip}
+
+\section{Updating the DM42 DMCP firmware}
+
+DMCP is the underlying SwissMicros platform. Updating it is
+independent of updating the C47/R47 firmware; SwissMicros ships
+occasional DMCP revisions. The C47 wiki documents the procedure in
+detail; in summary:
+
+\begin{enumerate}[leftmargin=*,nosep]
+\item Fully charge or replace the battery; plug in USB power as
+insurance.
+\item Activate the USB disk: \menuat{PREF}{F1} \cmd{DMCP},
+\texttt{6.~Activate USB Disk}.
+\item Copy the new \texttt{DM42\_*.pgm} (or \texttt{DM42n\_*.pgm})
+file from SwissMicros into the root of the mounted drive.
+\item Eject from the host. The calculator returns to DMCP.
+\item In DMCP, \texttt{3.~Load Program}, pick the new file, confirm.
+The flash is rewritten.
+\item Reboot via DMCP \texttt{4.~SETUP / Other / Reset}, or by
+removing the battery briefly.
+\end{enumerate}
+
+\section{Converting a DM42 into a C47}
+
+The conversion overwrites Free42 with C47:
+
+\begin{enumerate}[leftmargin=*,nosep]
+\item Activate the USB disk as above.
+\item Copy \texttt{C47-DM42-x.y.z.pgm} into the drive's root.
+\item Eject. In DMCP \texttt{3.~Load Program}, pick the file,
+confirm.
+\item On reboot the C47 splash appears; the calculator is now a C47.
+\end{enumerate}
+
+The keypad bezel/overlay is a separate purchase from
+\href{https://47calc.com/}{47calc.com} (polycarbonate or card-stock options) or
+do-it-yourself with the supplied print template.
+
+\subsection{Installing the QSPI binary}
+
+Some C47 versions require an additional QSPI binary in the calculator's
+flash. The DMCP entry \texttt{4.~Load QSPI from FAT} reads
+\texttt{DM42\_qspi.bin} (or \texttt{DM42n\_qspi.bin}) from the drive
+root and writes it to the calculator's QSPI flash. This is a one-time
+step per firmware family; subsequent updates within the same family
+do not need it again.
+
+\section{Updating C47/R47 to the latest version}
+
+Same procedure as DMCP update, but with the C47/R47 \texttt{.pgm}
+file. Your state files, programs, and customisations survive a
+firmware update; if you are nervous, \cmd{SAVEAUT} or \cmd{SAVEST}
+first.
+
+\section{Reverting a C47 back to a DM42}
+
+If you decide C47 is not for you and want Free42 back:
+
+\begin{enumerate}[leftmargin=*,nosep]
+\item Activate USB disk.
+\item Copy the latest SwissMicros \texttt{DM42\_*.pgm} (Free42) file
+from SwissMicros into the root.
+\item Eject, in DMCP \texttt{3.~Load Program}, confirm. After reboot
+the calculator runs Free42 again.
+\end{enumerate}
+
+The DM42 keys are physically fixed --- they keep the legends of the
+DM42 hardware, which is why C47 and R47 ship with bezels in the
+first place. Removing the bezel is harmless and reversible.
+
+\section{Resetting to factory defaults}
+
+Insert a paperclip into the recessed pinhole on the back of the
+calculator (DM42, DM42n, R47 all have one) for a hardware reset.
+After reset, C47/R47 boots back into whatever \cmd{SAVEAUT} most
+recently wrote. The combination ``\cmd{RESET} via the \menu{CLR}
+menu'' (software reset) plus reflashing wipes everything.
+
+\section{Building from source}
+
+All three firmware variants --- C47 for DM42, C47 for DM42n, and
+R47 --- are built from the
+\href{https://gitlab.com/rpncalculators/c43}{same repository}
+(the historical name; the C47 codebase lives there). The high-level steps are: get the
+source, run the OS-specific preparation, then \texttt{make} the
+target you want.
+
+\subsection{Get the source}
+
+Two options. Either download a release archive from the
+\href{https://gitlab.com/rpncalculators/c43/-/releases}{releases page}
+(or the auto-generated \texttt{c43-master.zip}), or use git:
+
+\begin{quote}\ttfamily
+git clone --recurse-submodules\\
+\hspace*{2em}https://gitlab.com/rpncalculators/c43.git
+\end{quote}
+
+\noindent The \texttt{--recurse-submodules} flag pulls the DMCP and
+DMCP5 SDK dependencies automatically. The repository is
+$> 1$\,GB; for a faster clone add \texttt{--depth 1
+--no-single-branch}:
+
+\begin{quote}\ttfamily
+git clone --recurse-submodules --depth 1 --no-single-branch\\
+\hspace*{2em}https://gitlab.com/rpncalculators/c43.git
+\end{quote}
+
+\noindent To check out a specific tagged release:
+\texttt{git fetch origin refs/tags/00.109.02.07b11} followed by
+\texttt{git switch tags/00.109.02.07b11}.
+
+If you got the source as an archive (no git), you still need the
+DMCP SDKs --- clone them manually into the appropriate subfolder:
+
+\begin{quote}\ttfamily
+git clone --depth 1\\
+\hspace*{2em}https://github.com/swissmicros/DMCP\_SDK.git\\
+\hspace*{2em}dep/DMCP\_SDK\\
+git clone --depth 1\\
+\hspace*{2em}https://github.com/swissmicros/DMCP5\_SDK.git\\
+\hspace*{2em}dep/DMCP5\_SDK
+\end{quote}
+
+\subsection{OS-specific preparation}
+
+The wiki has detailed prerequisite lists per platform. Briefly:
+
+\begin{description}[leftmargin=1.5em,style=nextline]
+\item[Linux] \begin{sloppypar}
+Core build packages (Ubuntu / Debian):
+\texttt{git}, \texttt{ninja-build}, \texttt{pkg-config},
+\texttt{build-essential}, \texttt{libgtk-3-dev},
+\texttt{libgmp-dev}, \texttt{libminizip-dev}, \texttt{meson},
+\texttt{cmake}, \texttt{zip}.
+On Arch the equivalent is
+\texttt{git meson ninja base-devel gtk3 gmp zip}
+(via \texttt{pacman -S --needed}).
+\texttt{xlsxio} is not packaged in Debian/Ubuntu --- build from the
+\href{https://github.com/brechtsanders/xlsxio}{upstream source}
+with \texttt{cmake}/\texttt{make install}; Arch users can pull
+\texttt{xlsxio} from the AUR (\texttt{yay -S xlsxio}).
+On Ubuntu 26.04 LTS the cmake-4.x default needs the policy flag
+\texttt{-DCMAKE\_POLICY\_VERSION\_MINIMUM=3.5} when building
+xlsxio. Optional add-ons: \texttt{libpulse-dev} (BEEP/TONE),
+\texttt{ccache} (compilation cache), \texttt{sphinx-common}
++ \texttt{doxygen} (source documentation),
+\texttt{gcc-arm-none-eabi} (only when building the DMCP firmware
+target, not the desktop simulator). See
+\href{https://gitlab.com/h2x/c47-wiki/-/wikis/Build-preparations-for-Linux}%
+{Build-preparations-for-Linux} on the wiki for full step-by-step
+instructions.
+\end{sloppypar}
+\item[macOS] Homebrew or MacPorts; install the GNU toolchain and
+GTK. See
+\href{https://gitlab.com/h2x/c47-wiki/-/wikis/Build-preparations-for-macOS}%
+{Build-preparations-for-macOS}.
+\item[Windows] MSYS2 with mingw-w64; see
+\href{https://gitlab.com/h2x/c47-wiki/-/wikis/Build-preparations-for-Windows}%
+{Build-preparations-for-Windows}.
+\end{description}
+
+\subsection{Build targets}
+
+From the source root:
+
+\begin{tabular}{@{}l l@{}}
+\toprule
+\textbf{Command} & \textbf{Produces} \\
+\midrule
+\texttt{make clean}                & wipe build artefacts \\
+\texttt{make sim}                  & desktop simulator with GTK GUI \\
+\texttt{make dist\_linux}          & \texttt{c47-linux.zip} bundle for Linux \\
+\texttt{make dist\_macos}          & \texttt{c47-macos.zip} bundle \\
+\texttt{make dist\_windows}        & \texttt{c47-windows.zip} bundle \\
+\midrule
+\texttt{make dmcp}                 & C47 for original DM42 hardware \\
+\texttt{make dmcpr47}              & R47 firmware for original DM42 hardware \\
+\texttt{make dmcp5}                & C47 for DM42n / DM32 hardware \\
+\texttt{make dmcp5r47}             & \textbf{R47 firmware for DM42n / R47 hardware} \\
+\texttt{make dist\_dmcp}           & zip-packaged DM42 firmware \\
+\texttt{make dist\_dmcpr47}        & zip-packaged R47/DM42 firmware (\texttt{r47-dmcp.zip}) \\
+\texttt{make dist\_dmcp5}          & zip-packaged DM42n firmware \\
+\texttt{make dist\_dmcp5r47}       & zip-packaged R47 firmware (\texttt{r47-dmcp5.zip}) \\
+\midrule
+\texttt{make test}                 & build and run the test suite \\
+\texttt{make docs}                 & generate code documentation \\
+\bottomrule
+\end{tabular}
+
+\begin{sloppypar}\noindent The simulator runs with \texttt{./c47} (or \texttt{./r47}
+for an R47 build), \texttt{./c47 -{}-landscape} (or \texttt{./r47
+-{}-landscape}), or the corresponding \texttt{-{}-portrait} variant;
+on Linux and macOS the PulseAudio daemon must be running for the
+beep sound. The TrueType fonts in \texttt{res/fonts/}
+(\texttt{C47\_\_StandardFont.ttf},
+\texttt{C47\_\_NumericFont.ttf},
+\texttt{C47\_\_TinyFont.ttf}) must
+be installed on the host system for the GTK simulator to render
+keyboard labels correctly. (This same font family drives the
+on-screen rendering inside the firmware itself --- see the
+typography note at the start of this manual.)
+\end{sloppypar}
+
+\subsection{Code coverage and documentation}
+
+After \texttt{make test} you can generate a coverage report:
+
+\begin{quote}\ttfamily
+cd build.sim\\
+ninja coverage-html
+\end{quote}
+
+\noindent Open \texttt{build.sim/meson-logs/coveragereport/index.html}
+in a browser. The documentation target produces Doxygen-rendered
+HTML at \texttt{build.sim/docs/html/index.html}.
+
+\subsection{Keeping a clone up to date}
+
+Within a clone (any branch):
+
+\begin{quote}\ttfamily
+git fetch \\
+git pull        \textit{; or} git reset -{}-hard HEAD \textit{to abandon local edits} \\
+git branch -a   \textit{; list available branches} \\
+git switch master
+\end{quote}
+
+\begin{sloppypar}\noindent To track a development branch, create a local tracking
+branch: \texttt{git switch -c interesting-branch
+origin/interesting-branch}.\end{sloppypar}
+
+\subsection{Variant: SSH access for contributors}
+
+If you've been granted commit access, switch the clone URL to SSH
+authentication. Generate a key
+(\texttt{ssh-keygen -t ed25519}), add the public half to your
+GitLab account under \texttt{Preferences} $\to$ \texttt{SSH Keys},
+then edit the existing clone's \texttt{.git/config} so that the
+\texttt{origin} remote reads:
+
+\begin{quote}\ttfamily
+[remote "origin"]\\
+\hspace*{1em}url = git@gitlab.com:rpncalculators/c43.git
+\end{quote}
+
+\noindent --- or clone fresh with the SSH URL.
+
+\section{A technical overview of the source}
+
+For readers building from source --- or just curious about what lives
+inside the binary --- this section sketches the architecture.
+
+\subsection{Lineage and naming}
+
+The current C47/R47 firmware descends from a chain of forks:
+\textbf{WP\,34S} (P.~Dale, W.~Bonin et al., 2010s) $\to$
+\textbf{WP\,43S} $\to$ \textbf{WP\,43} (W.~Bonin, P.~Dale,
+J.~Mostert, B.~Titmus et al.) $\to$
+\textbf{WP\,43C} $\to$ \textbf{C43} $\to$ \textbf{C47} (J.~Mostert
+et al.). References to all five historical names still surface
+throughout the source tree and the docs --- they all refer to the
+project as it stands today. The repository on GitLab is
+called \texttt{rpncalculators/c43} for historical reasons; the
+firmware that builds from it is C47 (DM42/DM42n) or R47 (custom
+SwissMicros hardware).
+
+\subsection{Repository layout}
+
+The relevant top-level directories (under
+\texttt{gitlab.com/rpncalculators/c43}):
+
+\begin{tabular}{@{}l p{0.58\textwidth}@{}}
+\toprule
+\textbf{Path} & \textbf{Contents} \\
+\midrule
+\texttt{src/c47/}                   & The C codebase, $\sim$67\,000 lines across 227 .c files and 241 .h files: stack, registers, datatypes, display, keyboard, menus, programming engine, solver, integrator, plotting, IR printing, statistics, ELEC, TVM, etc. \\
+\texttt{src/c47/core/}              & Low-level memory pool (\texttt{freeList}) used by the calculator's heap. \\
+\texttt{src/c47/c47Extensions/}     & Post-WP43 additions: graphs, the \texttt{JM} extension namespace, keyboard tweaks, radio-button catalogs, on-screen inline tests. \\
+\texttt{src/c47/browsers/}          & The catalog/inspector UIs (registers, flags, key assignments, fonts). \\
+\texttt{src/c47/generated/}         & Auto-generated tables (catalog entries, constants, test programs) produced from a master spreadsheet by helpers in \texttt{src/generateCatalogs}, \texttt{src/generateConstants}, \texttt{src/generateTestPgms}. \\
+\texttt{src/c47-dmcp/}, \texttt{src/c47-dmcp5/} & Hardware-specific glue (interrupts, I/O, sleep, IR transmit) wrapping the SwissMicros SDKs. \\
+\texttt{src/c47-gtk/}               & GTK shell for the desktop simulator. \\
+\texttt{dep/}                       & Vendored dependencies: decNumber (math library), DMCP\_SDK and DMCP5\_SDK (SwissMicros platform). \\
+\texttt{subprojects/}               & Meson-wrap dependencies: GMP (\texttt{gmp-6.2.1} / \texttt{6.3.0}). \\
+\texttt{res/}                       & Resources: fonts, icons, keymaps, default state files, sample programs, splash images. \\
+\texttt{PROGRAMS/}                  & Sample user programs shipped in the firmware distribution. \\
+\bottomrule
+\end{tabular}
+
+\subsection{Core math library: decNumber (IBM)}
+
+The arbitrary-precision decimal arithmetic comes from IBM's
+\textbf{decNumber} library by Mike Cowlishaw, vendored at
+\texttt{dep/decNumberICU/} under the ICU License
+($\sim$BSD-style). decNumber is what lets the calculator carry 34
+digits in routine operation and ramp up to 51, 75, 159, or 1000
+digits for specific subsystems:
+
+\begin{itemize}[leftmargin=*,nosep]
+\item \textbf{34 digits}: default display precision; the publicly
+visible accuracy of every operation.
+\item \textbf{39\,/\,51 digits}: solver / integrator working precision
+(controllable via \cmd{SDIGS}).
+\item \textbf{75 digits}: experimental ``high-precision'' build for
+torture tests (App Note 012e).
+\item \textbf{159 digits}: cubic solver \cmd{SLVC} and eigenvalue/vector
+routines \cmd{EIGVAL}/\cmd{EIGVEC} internal precision (\texttt{OPTION\_CUBIC\_159},
+\texttt{OPTION\_EIGEN\_159}).
+\item \textbf{1000 + 34 digits}: XFN composite type
+(\texttt{OPTION\_XFN\_1000}; see \autoref{sec:xfn}). Disabled on
+the original DM42 because the platform stack cannot accommodate the
+larger transient buffers.
+\item \textbf{2139 digits}: internal modulo-$2\pi$ reduction so
+that 1000-digit integer inputs to trig functions return
+correctly-rounded 34-digit results.
+\end{itemize}
+
+decNumber's \texttt{DECNUMBER\_FASTMUL} build flag enables faster
+multiplication at the cost of more code space; the meson option of
+the same name selects it.
+
+\subsection{Platform: SwissMicros DMCP}
+
+The DM42, DM42n, and R47 are built on the SwissMicros DMCP firmware
+platform, which provides bootloader, USB mass-storage, IR transmit,
+LCD driver, power management, and the application loader. Two
+generations:
+
+\begin{itemize}[leftmargin=*,nosep]
+\item \textbf{DMCP} (older, DM42): older STM32 hardware, single-bank
+flash with the \texttt{.pgm} application replacing the running
+firmware in-place.
+\item \textbf{DMCP5} (newer, DM42n / R47): more flash and RAM, a
+QSPI second-bank with a \texttt{.qspi.bin} resource partition
+holding fonts and assets, and a higher CPU clock (48\,MHz on
+battery, 160\,MHz on USB).
+\end{itemize}
+
+Both SDKs ship as binary-only ARM Cortex-M libraries with C
+headers, distributed under SwissMicros's own license. The
+\texttt{C47/R47} build links against them via the vendored
+\texttt{dep/DMCP\_SDK/} and \texttt{dep/DMCP5\_SDK/} trees.
+
+\subsection{Build system}
+
+A top-level \texttt{Makefile} drives the build; the simulator and
+firmware images go through \textbf{Meson + Ninja} under
+\texttt{build.sim} / \texttt{build.dmcp} / \texttt{build.dmcp5}.
+Out-of-tree \texttt{gmp} is fetched and unpacked via Meson's
+\emph{wrap} mechanism. The simulator pulls in \texttt{libgtk-3},
+\texttt{libxlsxio} (for spreadsheet I/O during catalog regeneration),
+and the host's standard C library; the firmware targets link
+statically against the ARM newlib that ships with the toolchain.
+
+The Makefile's user-facing targets (see \autoref{ch:install},
+``Build targets'') include separate \texttt{dmcp}\,/\,\texttt{dmcpr47}
+and \texttt{dmcp5}\,/\,\texttt{dmcp5r47} entries because the C47
+(`make dmcp*`) and R47 (`make dmcp*r47`) firmwares differ in their
+keymap and a handful of default settings --- they share the bulk of
+the codebase.
+
+\subsection{Feature packages and \texttt{defines.h}}
+
+The original DM42 hardware has tight ROM constraints; the codebase
+accommodates this through compile-time feature toggles in
+\texttt{src/c47/defines.h}. A representative selection:
+
+\begin{tabular}{@{}l p{0.55\textwidth}@{}}
+\toprule
+\textbf{Macro} & \textbf{Effect} \\
+\midrule
+\texttt{HARDWARE\_MODEL}        & \texttt{HWM\_DM42}, \texttt{HWM\_DM42n}, or \texttt{HWM\_DM32} --- selects per-device defaults and feature gates \\
+\texttt{OPTION\_TVM\_FORMULAS}  & Analytical TVM closed-form solutions (vs.\ pure iterative) \\
+\texttt{OPTION\_TVM\_NEWTON}    & Newton--Raphson refinement inside the TVM Brent solver \\
+\texttt{OPTION\_TVM\_AMORT}     & Full amortisation menu \\
+\texttt{OPTION\_CUBIC\_159}     & 159-digit precision in the cubic solver \texttt{SLVC} \\
+\texttt{OPTION\_EIGEN\_159}     & 159-digit precision in the eigenvalue routine \\
+\texttt{OPTION\_XFN\_1000}      & XFN 1000-digit subsystem (excluded on DM42) \\
+\texttt{OPTION\_ELEC}           & ELEC menu (three-phase power, triple registers) \\
+\texttt{IR\_PRINTING}           & IR printer subsystem (DM42n and R47 only --- excluded from DM42 by ROM constraints) \\
+\texttt{LONGPRESS\_CFG}         & Configurable long-press behaviour \\
+\texttt{TWO\_FILE\_PGM}         & Build a paired \texttt{.pgm} + \texttt{.qspi.bin} package \\
+\texttt{SAVE\_SPACE\_DM42\_*}   & A family of ROM-reduction toggles disabling browsers, \cmd{SHOW}, programming, \cmd{SLVC}/\cmd{SLVQ}/\cmdmenuM{$\zeta$}/$\beta$, etc. Each \texttt{\_n} freezes one chunk; the four named DM42 packages are simply different combinations. \\
+\bottomrule
+\end{tabular}
+
+\noindent The four shipped DM42 \emph{packages} (\texttt{Pkg1}\,--\,\texttt{Pkg4})
+are selected with \texttt{make DMCP\_PACKAGE=}\textit{n}. They trade
+specific feature subsets against the ROM budget (the table in
+\texttt{home.md} on the wiki documents which features survive in
+which package).
+
+\subsection{Display fonts}
+
+The on-screen rendering is driven by three TrueType faces in
+\texttt{res/fonts/}:
+\texttt{C47\_\_StandardFont.ttf} (display + keyboard legends),
+\texttt{C47\_\_NumericFont.ttf} (the large digits in the result
+area), and \texttt{C47\_\_TinyFont.ttf} (status-bar text). All three
+are custom faces with the 15-bit subset and 217-entry discrepancy
+table described in \autoref{ch:alpha}. The repository also
+includes the FontCreator\,15 and FontForge source files
+(\texttt{C47\_Font\,changes.txt}, \texttt{FontCreator15 Home
+details/}, \texttt{FontForge details/}, and the cross-reference
+spreadsheet \texttt{sortingOrder.xlsx}) for contributors who want to
+add new glyphs.
+
+\subsection{Licences}
+
+\begin{itemize}[leftmargin=*,nosep]
+\item \textbf{C47/R47 source code}: GPL v3 (\texttt{COPYING}).
+\item \textbf{decNumber}: ICU License (BSD-style, permissive).
+\item \textbf{GMP}: LGPL v3 / GPL v2 (dual; used only for the
+desktop-simulator build).
+\item \textbf{DMCP/DMCP5 SDK}: SwissMicros proprietary license; the
+SDKs ship as redistributable binary blobs.
+\item \textbf{TrueType fonts}: GPL-aligned, included in the source
+tree.
+\end{itemize}
+
+\noindent The combination of GPL-v3 sources, ICU-licensed decNumber,
+and a proprietary-but-redis\-tributable SwissMicros SDK produces a
+firmware image whose binary form is GPL-v3 compliant: anyone may
+redistribute the firmware provided the C47/R47 source code is
+available, which it is.

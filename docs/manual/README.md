@@ -1,0 +1,219 @@
+# C47 & R47 Calculator — Unofficial Owner's Manual — Source Bundle
+
+A ~260-page LaTeX manual for the SwissMicros C47 (DM42 / DM42n) and
+R47 calculator firmware.
+
+The title still says *Unofficial*. Whether it stays is the open question
+of the merge request that brought the document here, and it is the
+maintainers' to answer.
+
+**Writing for the manual?** Start with [`doc/authoring.md`](doc/authoring.md)
+— the contributor orientation (conventions in one minute, the `.sty`
+framework, the RefDB47 tool recipes, how to submit). This file is the
+build-and-inventory half; that one is the authoring half.
+
+**See also:** [`doc/refdb47.md`](doc/refdb47.md) for the RefDB47
+integration (`\menuimage`, `\cmd` checker, `\rpnprogram` checker, key
+checker), [`../refdb47/README.md`](../refdb47/README.md) for the tables
+themselves, and [`../styles/README.md`](../styles/README.md) for the
+style layer this shares with `docs/appnotes/`.
+
+## Building
+
+TeX Live and nothing else. No Python, no pixi, no database, no network.
+
+```sh
+cd docs/manual
+make pdf       # latexmk runs lualatex until refs converge (3 passes);
+               #   the PDF lands beside this file and is gitignored
+make watch     # rebuild on every source change
+make clean     # remove aux files in tex/
+make distclean # remove aux files AND the PDF
+```
+
+Two things come from outside this directory and both are in this
+repository, so nothing has to be installed for them:
+
+* `docs/styles/` holds the style layer, shared with the application
+  notes. The Makefile puts it on `TEXINPUTS`.
+* `res/fonts/` holds the calculator's own faces. `c47glyphs.sty` asks
+  for them by name, and the Makefile points `OSFONTDIR` at that
+  directory. In the manual's previous home this needed the fonts
+  installed on the machine, and CI cloned this repository to get them.
+
+## History
+
+The manual was written and published at
+<https://gitlab.com/h2x/c47-wiki> up to 2026-09-01. That repository
+holds the full commit history, the release PDFs and the issue thread,
+and stays as the record of it.
+
+## Contents
+
+```
+C47_R47_calc.tex          master document (preamble + \input{...} list)
+01-introduction.tex       Chapter 1
+02-quickstart.tex         Chapter 2
+03-stack.tex              Chapter 3
+04-numentry.tex           Chapter 4
+05-datatypes.tex          Chapter 5
+06-tagging.tex            Chapter 6
+07-complex.tex            Chapter 7
+08-fractions.tex          Chapter 8
+09-statusbar.tex          Chapter 9
+10-registers.tex          Chapter 10
+11-mathfn.tex             Chapter 11
+12-stats.tex              Chapter 12
+13-tvm.tex                Chapter 13
+14-base.tex               Chapter 14
+15-matrix.tex             Chapter 15
+16-programming.tex        Chapter 16
+17-alpha.tex              Chapter 17
+18-userassign.tex         Chapter 18
+19-stopwatch.tex          Chapter 19
+20-equations.tex          Chapter 20
+21-plotting.tex           Chapter 21
+23-files.tex              Chapter 23
+24-errors.tex             Chapter 24
+25-install.tex            Chapter 25
+26-customisation.tex      Chapter 26
+27-rpn-intro.tex          Chapter 27
+28-shortcuts.tex          Chapter 28
+29-flagref.tex            Chapter 29
+30-fnref.tex              Chapter 30
+31-menuref.tex            Chapter 31
+32-keyboard.tex           Chapter 32
+33-resources.tex          Chapter 33
+figures/r47-display.tex   TikZ figure: screen layout
+figures/r47-keyboard.tex  TikZ figure: keyboard sketch
+figures/r47-stack.tex     TikZ figure: stack diagram
+figures/r47-statusbar.tex TikZ figure: status bar diagram
+```
+
+## Build directly (without the Makefile)
+
+**LuaLaTeX** is the engine. From inside this `tex/` directory:
+
+```sh
+lualatex -shell-escape C47_R47_calc.tex
+lualatex -shell-escape C47_R47_calc.tex   # second pass for ToC and cross-references
+```
+
+Output: `C47_R47_calc.pdf` (220 pages).
+
+`make pdf` is preferred: it goes through `latexmk`, which reruns until
+cross-references converge (a third pass is usually needed once the
+index is in play) and passes the flags in `tex/.latexmkrc` —
+`-shell-escape`, `-interaction=nonstopmode`, `-file-line-error`. That
+last one matters when reading the log: errors are printed as
+`./07-complex.tex:304: …` and do **not** start with `!`, so grepping
+for `!` finds nothing on a failed build.
+
+### C47 display fonts
+
+The C47 display fonts (`C47__StandardFont.ttf`,
+`C47__NumericFont.ttf`, `C47__TinyFont.ttf`) must be installed for
+the calculator-screen glyphs to render correctly; the firmware
+distribution ships them under `res/fonts/` in
+[`rpncalculators/c43`](https://gitlab.com/rpncalculators/c43).
+Copy the three TTFs into a font directory the system picks up
+(`~/.local/share/fonts/` works on Linux) and run `fc-cache -fv`.
+
+They are a hard requirement, not a nicety, and they cover more than
+screen captures: `c47glyphs.sty` routes a keycap legend the R47 really
+carries — ⎌ (U+238C, the f-shift of ←) — to the Standard face, along
+with ⏻, ⭡ and ⭣. No sans font in TeX Live has ⎌ at all, and a missing
+glyph inside a `\key{}` cap prints as a silent blank, so a build
+without these fonts is wrong without ever saying so.
+
+Routing through the firmware fonts is deliberate: the alternative was a
+`luaotfload` fallback onto `FreeSerif.otf`, which is TeX Live's
+`gnu-freefont` package. That only ships in `collection-fontsextra`, so
+`scheme-full` (the `install-tl` default) has it but the smaller schemes
+do not, and Debian/Ubuntu package it separately as `fonts-freefont-otf`
+— only *recommended* by `texlive-fonts-extra`, so an
+`--no-install-recommends` install lacks it. Reusing the fonts the manual
+already requires avoids that whole class of per-distribution surprise.
+
+### Continuous integration
+
+Built by hand for now: `make pdf` in this directory, as above. The
+merge request that brought the manual here proposes a `manual` job on
+this repository's pipeline, gated on the paths that actually change the
+PDF, together with the path gating the eight firmware jobs still lack.
+Until that lands, a chapter edit runs no CI at all.
+
+In the manual's previous home the same build ran in three flavours,
+gated by a `.pdf-source-changes` anchor. That anchor is the model for
+the proposed job.
+
+
+### Required packages
+
+KOMA-Script (`scrreprt`), `microtype`, `babel`, `amsmath`, `amssymb`,
+`graphicx`, `xcolor`, `booktabs`, `tabularx`, `longtable`, `array`,
+`enumitem`, `caption`, `tcolorbox` (with libraries `breakable` and
+`skins`), `tikz` (libraries `positioning`, `calc`, `shapes.geometric`,
+`arrows.meta`, `fit`, `backgrounds`), `hyperref`, `iftex`, `fontspec`
+(Unicode engines only — LuaLaTeX here).
+
+All of the above are part of a standard TeX Live distribution.
+
+### Alternative engines
+
+The manual built under **XeLaTeX** until 2026-08-05 and the source
+still guards for it (`iftex`), but that path is no longer exercised —
+CI and `make pdf` are LuaLaTeX-only. The two reasons for the move are
+recorded in `tex/.latexmkrc`: upstream c43's shared appnote design
+language is LuaTeX-only, and LuaTeX writes a cleaner PDF text layer
+(ff/fi/fl come back out of `pdftotext` as ASCII rather than as
+U+FB00-block glyphs — 26 of them under XeLaTeX, 0 here), which this
+repo needs because listings must survive copy-paste into `rejig`.
+
+`pdflatex` compiles but loses Unicode glyphs from the status-bar and
+font-browser areas; `c47glyphs.sty` degrades those to typewriter.
+
+## Pandoc conversions
+
+```sh
+pandoc -s C47_R47_calc.tex -o C47_R47_calc.html
+pandoc -s C47_R47_calc.tex -o C47_R47_calc.md
+```
+
+Pandoc emits warnings on a few mathematical macros (square roots
+written as `\sqrt{}` with empty argument as a typographic shorthand);
+these warnings are cosmetic — the output renders correctly with
+MathJax or KaTeX.
+
+## License
+
+GNU Free Documentation License v1.3 or later, matching the upstream
+R47v0 reference pages and C47 community wiki.
+
+## Sources of fact
+
+- the [C47 community wiki](https://gitlab.com/h2x/c47-wiki/-/wikis/home)
+- the R47v0 reference pages at [47calc.com](https://47calc.com/)
+- the C47/R47 application notes (sources tracked in the
+  [c43 GitLab repo](https://gitlab.com/rpncalculators/c43))
+- the [R47 Calculator Explorer](https://47explorer.dansbeesllc.com/)
+  by Dan's Bees LLC
+- the [tangentsoft.com R47 articles](https://tangentsoft.com/rpn/wiki?name=R47:+A+Beginner%27s+Journey)
+  by Warren Young
+- the HP-42S Owner's Manual and Programming Examples and Techniques
+  (Hewlett-Packard, 1988)
+- the [WP\,34S Owner's Manual](https://literature.hpcalc.org/items/2265),
+  edition 3.3 (unofficial) — structural template for this manual
+- the [c43 source tree](https://gitlab.com/rpncalculators/c43)
+
+## Other branches in this repository
+
+- **`main`** — the community-wiki container (this branch's original
+  purpose). The wiki pages live in the GitLab Wiki UI, not in tree.
+- **`Wiki-to-ConTeXt`** — a parallel ConTeXt-based rendering of the
+  wiki content (`Wiki-edited.{tex,pdf}`).
+
+## Conventions inside the manual
+
+See the introduction chapter for the typographic conventions (key
+press notation, menu paths, command names, flag names, etc.).

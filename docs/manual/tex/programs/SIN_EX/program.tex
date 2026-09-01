@@ -1,0 +1,38 @@
+LBL ‘SIN_EX’ \\
+\rpntab ; reset the stats accumulator \\
+\rpntab CLΣ \\
+
+\rpntab ; radian mode for SIN \\
+\rpntab RAD \\
+
+\rpntab ; loop counter R00 \\
+\rpntab 51 \\
+\rpntab STO R00 \\
+
+\rpntab LBL ‘LOOP1’ \\
+\rpntab\rpntab ; x = ((R00-1)/-25 + 1) * 2π \\
+\rpntab\rpntab RCL R00 \\
+\rpntab\rpntab 1 \\
+\rpntab\rpntab - \\
+\rpntab\rpntab 25 \\
+\rpntab\rpntab CHS \\
+\rpntab\rpntab ÷ \\
+\rpntab\rpntab 1 \\
+\rpntab\rpntab + \\
+\rpntab\rpntab 2 \\
+\rpntab\rpntab 𝜋 \\
+\rpntab\rpntab × \\
+\rpntab\rpntab × \\
+
+\rpntab\rpntab ; Y = sin(x), X = x \\
+\rpntab\rpntab ENTER \\
+\rpntab\rpntab sin(𝑥) \\
+\rpntab\rpntab 𝑥⇄𝑦 \\
+
+\rpntab\rpntab ; append (x, sin x) to STATS \\
+\rpntab\rpntab Σ+ \\
+\rpntab\rpntab DSZ R00 \\
+\rpntab\rpntab\rpntab GTO ‘LOOP1’ \\
+\rpntab\rpntab RTN \\
+END \\
+.END.

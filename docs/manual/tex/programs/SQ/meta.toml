@@ -1,0 +1,25 @@
+# Metadata for the SQ program in tex/programs/SQ/program.rpn
+#
+# The refdb47-check-programs.py driver reads this to drive t47:
+# rejig translates program.rpn to a .p47 byte-code file, then t47
+# (the c43 headless build) is invoked via Jim Tcl to preload the
+# stack, `readp` the program, `xeq` it, and snapshot the result.
+# Each `[[case]]` block produces one PASS / FAIL line.
+
+name = "SQ"
+description = "Square the X register (ENTER × ; X² with Y untouched after pop)."
+
+[mode]
+drg = "DEG"
+
+[[case]]
+name = "two-squared"
+stack_in = [2]              # X = 2
+expect_stack = [4.0]        # X = 4 after ENTER ×
+tolerance = 1e-30
+
+[[case]]
+name = "negative-three-squared"
+stack_in = [-3]
+expect_stack = [9.0]
+tolerance = 1e-30

@@ -1,0 +1,263 @@
+% =============================================================================
+\chapter{The Alpha Subsystem}\label{ch:alpha}
+% =============================================================================
+
+R47 has a dedicated \emph{Alpha Input Mode (AIM)} with a complete
+upper-case, lower-case, super-/sub-script, Greek, and symbol set.
+Enter AIM with \fkey{$\alpha$}, or by long-pressing
+\key{XEQ}. The status bar shows \ann{A}, \ann{a}, \ann{$\infty$} (the
+super-/sub-/normal-script lock indicator), and case-lock arrows.
+
+\section{Entering and leaving AIM}
+
+\begin{itemize}[leftmargin=*,nosep]
+\item \fkey{$\alpha$} opens AIM.
+\item \key{ENTER} closes AIM and pushes the alpha buffer as a string
+onto the stack.
+\item \key{EXIT} closes AIM, discarding the buffer.
+\item \cmd{CLA} (long-press \key{$\leftarrow$} in AIM) clears the
+buffer.
+\item \cmd{CLN} (in NIM, not AIM) is the analogue for the numeric
+buffer.
+\end{itemize}
+
+\section{Case lock and shift}
+
+While in AIM:
+
+\begin{itemize}[leftmargin=*,nosep]
+\item \fkey{CASE UP} cycles case lock upwards
+(a~$\to$~A~$\to$~symbols);
+\item \fkey{CASE DN} cycles it downwards;
+\item \gkey{$\uparrow$} / \gkey{$\downarrow$} cycle the
+super-/normal-/sub-script lock;
+\item \key{f} on its own flips the case of just the next character
+(\texttt{$<$f$>$lipchar});
+\item \key{g} on its own sets the next character to numeric or
+g-shifted (\texttt{di$<$g$>$it});
+\item \fkey{X.EDIT} enters edit mode on the current
+$X$-string;
+\item long-press \key{ENTER} edits a stack string in place.
+\end{itemize}
+
+\section{The character set}
+
+The R47 supports a generous Unicode subset. Categories include:
+
+\begin{itemize}[leftmargin=*,nosep]
+\item Basic Latin (ASCII 0x20--0x7e).
+\item Latin extended (Western European accents, Czech, Polish, etc.).
+\item Greek (upper and lower case, with the few archaic letters used
+in physics).
+\item Mathematical operators ($\sum$, $\prod$, $\int$, $\partial$,
+$\nabla$, $\in$, $\notin$, $\subseteq$, $\cup$, $\cap$, etc.).
+\item Arrows in eight directions.
+\item Subscript and superscript digits.
+\item Roman numerals.
+\item Enclosed letters (the rivetted-button look in user menus).
+\item Black-letter mathematical sets ($\mathbb{C}$, $\mathbb{R}$,
+$\mathbb{Q}$, $\mathbb{N}$, $\mathbb{Z}$, $\mathbb{D}$).
+\end{itemize}
+
+The full set is browsable through \cmd{FBR} (\menuati{α.FN}{$\alpha$.FN.1}{F1}).
+The font browser has 36 pages; navigate with \key{$\uparrow$},
+\key{$\downarrow$}, or by jumping to a specific code page. To insert
+a character into the alpha buffer, use \cmdM{x$\to\alpha$} from the
+font-browser screen.
+
+\section{Common alpha-mode menus}
+
+\begin{itemize}[leftmargin=*,nosep]
+\item \texttt{Α..Ω} -- Greek capitals.
+\item \texttt{α..ω} -- Greek lowercase.
+\item \texttt{$\alpha$Math} -- mathematical operators.
+\item \texttt{$\alpha$Misc} -- punctuation and miscellany.
+\item \texttt{$\alpha$INTL} -- international (accents, special
+characters).
+\item \menu{Myα} -- user-customisable alpha quick-reference.
+\end{itemize}
+
+\section{The alpha entry buffer is not a register}
+
+The alpha entry buffer is a separate area from the stack. It is
+\emph{not} a directly addressable alpha register --- you cannot
+\cmdM{STO\,'$\alpha$'}. Instead, in AIM, the \cmd{X.SWAP} command
+(\menu{ALPHA}) swaps the alpha buffer with the string equivalent
+of $X$.
+
+Building a display message does not need the alpha buffer at all,
+though. A string and a number simply add: \cmd{+} concatenates $Y$ and
+$X$, formatting the number the way the display would. Since
+\cmd{AVIEW} wants a register, park the result in one and show it from
+there:
+
+\begin{quote}\ttfamily
+\dots                ; X holds the numeric result \\
+'\,°F = '           ; X = literal, Y = the value \\
+x$<>$y              ; value back on top \\
++                   ; X = '°F = 68.' \\
+STO R.00 \\
+DROPx \\
+AVIEW R.00          ; show it \\
+RTN
+\end{quote}
+
+\section{The Font Browser and \menu{Myα}}
+
+The \texttt{$\alpha$.FN} menu offers the font browser
+(\cmd{FBR}, on \menuati{α.FN}{$\alpha$.FN.1}{F1}), \cmdM{x$\to\alpha$}
+(append the character whose \emph{code} is in $X$), \cmdM{$\alpha\to$x} (parse the
+current string as a number), and the various $\alpha$ stack/string
+operations: \cmdM{$\alpha$LENG}, \cmdM{$\alpha$POS},
+\cmdM{$\alpha$SL}, \cmdM{$\alpha$SR}, \cmdM{$\alpha$RL}, \cmdM{$\alpha$RR},
+\cmdM{$\alpha$PARSE}.
+
+The \menu{Myα} menu, opened from \menuati{α}{$\alpha$.1}{f F1} (or by
+long-pressing \fkey{} in AIM if \flag{KEY.LP} is set), is a
+user-customisable alpha quick-reference with rivetted slots into
+which you can pin frequently used characters via \cmdmenu{ASN} (see
+\autoref{ch:assignment}).
+
+\section{Alpha string functions}
+
+\begin{tabularx}{\textwidth}{lX}
+\toprule
+\textbf{Cmd} & \textbf{Effect} \\
+\midrule
+\cmdM{$\alpha$LENG} & length of the alpha buffer in characters \\
+\cmdM{$\alpha$POS\,'sub'} & position of substring in alpha; 0 if not found \\
+\cmdM{$\alpha$SL\,n} & shift alpha left by $n$ characters \\
+\cmdM{$\alpha$SR\,n} & shift alpha right by $n$ \\
+\cmdM{$\alpha$RL\,n} & rotate alpha left \\
+\cmdM{$\alpha$RR\,n} & rotate alpha right \\
+\cmdM{$\alpha$PARSE} & parse alpha as a numeric expression and push the result \\
+\cmdM{x$\to\alpha$} & append the character with code $X$ (as HP-42S \texttt{XTOA}); $X<32768$. Takes a destination register \\
+\cmdM{$\alpha\to$x} & parse alpha as a number into $X$ \\
+\cmd{X.SWAP}      & swap alpha buffer with $X$ \\
+\cmd{X.EDIT}      & edit $X$ as a string \\
+\cmdi{AVIEW}{AVIEW\,reg}  & display the contents of a register (the
+                    A-prefix is vestigial from HP-42S; on C47/R47
+                    \cmd{AVIEW} and \cmd{VIEW} have identical
+                    semantics) \\
+\cmdi{VIEW}{VIEW\,reg}   & display the contents of a register \\
+\cmdi{PROMPT}{PROMPT\,reg} & display a register and pause for \key{R/S} \\
+\cmdi{INPUT}{INPUT\,'name'} & display alpha as a prompt and store the user's input into the named variable \\
+\bottomrule
+\end{tabularx}
+
+\section{Example: prompt for input in a program}
+
+A program that prompts the user for a temperature and converts to
+Fahrenheit. On C47/R47 \cmd{PROMPT} and \cmd{AVIEW} take a register
+argument (the firmware folds the HP-42S ``argless = show the alpha
+buffer'' idiom into the register-display family), so a prompt or
+result string built on the stack is first stowed in a local
+register and then displayed from there.
+
+\begin{example}
+\rpnprogram{C2F}
+
+\noindent When run, the program shows ``\texttt{Temp °C?\,}'' from
+local register \texttt{R.00} and waits. After the user types a
+value and presses \key{R/S} the input lands in $X$; the program
+converts and displays e.g.\ ``\texttt{°F = 68.}'' from \texttt{R.01}
+--- the trailing radix mark is the current display format showing an
+integer, not part of the message.
+\end{example}
+
+\section{Editing alpha strings on the stack}
+
+A string sitting in $X$ can be edited in place. Press
+\cmd{X.EDIT} (\menuati{α}{$\alpha$.2}{F2}) and the string opens in AIM with the cursor at the
+end. Edit, then \key{ENTER} closes and stores the modified string back
+to $X$.
+
+\section{Alpha as an annunciator}
+
+When AIM is active, the status bar shows the case-lock state:
+\ann{A} for upper-case lock, \ann{a} for lower-case, \ann{$\infty$}
+for either super- or sub-script lock. The two-letter \emph{ASM
+search} (Alpha Selection Mode) appears as inverted letters when you
+are jumping in a long catalog list by typing the first one or two
+letters.
+
+\section{The C47 font: characters, encoding, and ``not quite Unicode''}
+
+The on-screen character rendering --- on the calculator, in the
+desktop simulator, and on this manual's own typography for quoted
+display strings (see the \texttt{\textbackslash rsym}/\texttt{\textbackslash rsymN}/%
+\texttt{\textbackslash rsymT} macros in the preamble) --- comes from a
+custom TrueType font family shipped with the firmware:
+\texttt{C47\_\_StandardFont.ttf}, \texttt{C47\_\_NumericFont.ttf}, and
+\texttt{C47\_\_TinyFont.ttf}. The family defines 707 glyphs spanning
+a 15-bit subset of Unicode.
+
+\subsection*{The 15-bit encoding scheme}
+
+Internally the calculator encodes each character as a
+\texttt{uint16\_t} value, with the top bit reserved as a
+``non-ASCII'' marker: characters in the ASCII range
+($\le$ \texttt{0x7F}) are stored as a single byte; any other
+character is stored as two bytes with the high bit of the first byte
+set. This is the standard saving of RAM and flash space (most text
+strings are ASCII-dominant) but it means that only 15 bits of
+codepoint space ($\sim\!32\,768$ glyphs) are addressable.
+
+The high-bit trick stores a Unicode character such as
+\texttt{U+221A} (\texttt{$\sqrt{}$}, the square-root sign) as the
+two bytes \texttt{0xA2 0x1A} = \texttt{0x8000 | 0x221A}.
+
+\subsection*{Documented Unicode discrepancies}
+
+The C47 font deliberately overlays a number of Unicode codepoints
+with calculator-specific glyphs. Warren Young's
+\emph{R47: Character Set} wiki article documents 217 discrepancies,
+classified as follows:
+
+\begin{tabular}{@{}r p{0.62\textwidth}@{}}
+\toprule
+\textbf{Count} & \textbf{Class} \\
+\midrule
+1   & diacritic mismatch (\texttt{ķ} rendered as \texttt{k̂}) \\
+1   & \texttt{ℐ} rendered as double-struck capital I \\
+1   & \texttt{∜} (fourth root) rendered as $x$\textsuperscript{th} root \\
+1   & \texttt{⇀} short-armed arrow \\
+1   & \texttt{⇄} (rightwards-leftwards harpoons) drawn in HP ``swap'' style \\
+1   & \texttt{ẝ} misused as the f-shift indicator \\
+1   & \texttt{Ϳ} (Coptic ``yot'') misused as $x$-under-root \\
+1   & \texttt{Ȳ} ($y$-under-root proxy) \\
+10  & superscript Arabic digits in the Roman-numeral block (I--X) \\
+27  & unassigned Unicode codepoints overloaded with C47 glyphs \\
+57  & reassignments (e.g.\ $\Delta$/$\nabla$ glyphs over \texttt{⇉}/\texttt{⇋}) \\
+114 & similar meaning, different rendering (e.g.\ \texttt{Ⓩ} as a $Z$-superscript) \\
+\midrule
+217 & total \\
+\bottomrule
+\end{tabular}
+
+\subsection*{Practical consequences}
+
+\begin{itemize}[leftmargin=*,nosep]
+\item \cmd{XPORTP} writes program listings in RTF that reference the
+C47 font by name. Open the file in a word processor that has
+\texttt{C47\_\_StandardFont.ttf} installed and the listing renders
+as intended.
+\item Copy-pasting a character from an \cmd{XPORTP} listing into a
+document that uses a different font may silently change its
+\emph{meaning} (the $x$\textsuperscript{th}-root glyph would
+revisually morph into a fourth-root glyph, for example).
+\item For the same reason, the desktop GTK simulator requires the
+font to be installed on the host system or the keypad bezel
+legends and on-screen display render with the host's default font
+substitutions --- visibly garbled to anyone familiar with the
+actual calculator.
+\end{itemize}
+
+\begin{tip}
+This manual uses the C47 font for display-mimic strings via the
+LaTeX macros \texttt{\textbackslash rsym\{…\}} (Standard),
+\texttt{\textbackslash rsymN\{…\}} (Numeric) and
+\texttt{\textbackslash rsymT\{…\}} (Tiny). Build with LuaLaTeX --- the
+engine this manual uses --- for the macros to take effect; pdfLaTeX
+silently falls back to typewriter.
+\end{tip}

@@ -1,0 +1,52 @@
+# Iterative Fibonacci, written with the STRUCT structures added in
+# 00.109.04.00a3.Internal. Same algorithm as tex/programs/fib, whose
+# loop is a numbered LBL with a DSE and a GTO; this one exists so the
+# chapter can show one algorithm in both styles.
+#
+# The IF guard is not decoration: a FOR body always runs at least once,
+# because the comparison is at the NEXT and not at the FOR
+# (dep/c47/src/c47/programming/structured.c:725 fnFor), so n = 0 has to
+# be answered before the count starts.
+#
+# The listing carries the structure numbers rejig requires as arguments
+# (IF 01 / ENDIF 01). On the calculator you never key them: VALID
+# allocates them, and AVALID runs VALID on leaving PEM and on READP
+# (keyboard.c:2344, saveRestorePrograms.c:826). VALID, AVALID and
+# CLSTRUC are marked PTP_DISABLED in items.c, so they are not program
+# steps and never appear in a listing.
+
+name = "fibS"
+description = "Iterative Fibonacci F_n written with STRUCT: an IF guard around a FORyx/NEXT count."
+
+[mode]
+drg = "DEG"
+
+[[case]]
+name = "fibs-0"
+stack_in = [0.0]
+expect_stack = [0.0]
+tolerance = 1e-30
+
+[[case]]
+name = "fibs-1"
+stack_in = [1.0]
+expect_stack = [1.0]
+tolerance = 1e-30
+
+[[case]]
+name = "fibs-2"
+stack_in = [2.0]
+expect_stack = [1.0]
+tolerance = 1e-30
+
+[[case]]
+name = "fibs-10"
+stack_in = [10.0]
+expect_stack = [55.0]
+tolerance = 1e-30
+
+[[case]]
+name = "fibs-20"
+stack_in = [20.0]
+expect_stack = [6765.0]
+tolerance = 1e-30

@@ -1,0 +1,34 @@
+% R47 stack — classical 4-level and 8-level
+\begin{tikzpicture}[
+    every node/.style={font=\small\sffamily},
+    reg/.style={draw,thick,minimum width=2.4cm,minimum height=0.6cm,inner sep=2pt},
+    let/.style={font=\small\ttfamily},
+]
+% 4-level stack on the left
+\node[anchor=south] at (0,5.4) {\textbf{4-level stack (\texttt{SSIZE4})}};
+\foreach \i/\name in {0/X,1/Y,2/Z,3/T} {
+   \node[reg] (l\i) at (0,\i*0.7) {\name};
+}
+\node[anchor=north,font=\footnotesize] at (0,-0.5) {\(L\) (last X) is independent};
+
+% Arrows on the left stack
+\draw[->,thick] (l3.east) ++(0.4,0) -- ++(0,-0.7) node[midway,right]{\footnotesize roll \(\downarrow\)};
+\draw[->,thick] (l0.west) ++(-0.4,0) -- ++(0,0.7*3) node[midway,left]{\footnotesize lift};
+
+% 8-level stack on the right
+\node[anchor=south] at (6,5.4) {\textbf{8-level stack (\texttt{SSIZE8})}};
+\foreach \i/\name in {0/X,1/Y,2/Z,3/T,4/A,5/B,6/C,7/D} {
+   \node[reg] (r\i) at (6,\i*0.7) {\name};
+}
+\node[anchor=north,font=\footnotesize] at (6,-0.5)
+    {\textit{A--D = lettered registers 104--107}};
+
+% Arrows on the right stack
+\draw[->,thick] (r7.east) ++(0.4,0) -- ++(0,-0.7) node[midway,right]{\footnotesize roll \(\downarrow\)};
+\draw[->,thick] (r0.west) ++(-0.4,0) -- ++(0,0.7*7) node[midway,left]{\footnotesize lift};
+
+% Last-X register
+\node[reg,fill=blue!8] (lastx) at (3,-2.2) {L (last X)};
+\node[anchor=west,font=\footnotesize] at (lastx.east) {\(\leftarrow\) updated whenever an op consumes \(X\)};
+
+\end{tikzpicture}

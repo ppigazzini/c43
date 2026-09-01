@@ -1,0 +1,54 @@
+# Metadata for the fib program in tex/programs/fib/program.rpn.
+#
+# Iterative Fibonacci: takes n on X, returns F_n on X. Uses a
+# single local register R.00 as the loop counter; the running
+# (a, b) pair stays on the stack via the `+ / LASTx / x<>y`
+# rotation trick (LASTx returns the X-value before the last
+# operation, so it brings back the previous b after the addition
+# consumed it).
+#
+# The chapter's original `RCL Z 1 - / + / x<>y / DSE Z` form
+# expected the loop counter to ride on stack-Z, but on R47/C47
+# `x=? Y` consumes X — so after the two literal pushes (F_0,
+# F_1) the original n is no longer at Z, and the loop body's
+# `+` further shifts whatever's at Z down to Y. The simulator
+# confirms this: the original program with n=20 ends at
+# X=1, Y=0, Z=20 (a remnant of the failed RCL-based setup).
+# Moving the counter to a named local register (R.00) and using
+# DSE on it is the minimal robust fix.
+
+name = "fib"
+description = "Iterative Fibonacci F_n; takes n on X, returns F_n."
+
+[mode]
+drg = "DEG"
+
+[[case]]
+name = "fib-0"
+stack_in = [0.0]
+expect_stack = [0.0]        # F_0 = 0
+tolerance = 1e-30
+
+[[case]]
+name = "fib-1"
+stack_in = [1.0]
+expect_stack = [1.0]        # F_1 = 1
+tolerance = 1e-30
+
+[[case]]
+name = "fib-2"
+stack_in = [2.0]
+expect_stack = [1.0]        # F_2 = 1
+tolerance = 1e-30
+
+[[case]]
+name = "fib-10"
+stack_in = [10.0]
+expect_stack = [55.0]       # F_10 = 55
+tolerance = 1e-30
+
+[[case]]
+name = "fib-20"
+stack_in = [20.0]
+expect_stack = [6765.0]     # F_20 = 6765 — the chapter's headline test
+tolerance = 1e-30

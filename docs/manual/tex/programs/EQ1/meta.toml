@@ -1,0 +1,13 @@
+# Metadata for the EQ1 program in tex/programs/EQ1/program.tex.
+#
+# The Σₙ worked example of tex/16-programming.tex §"Programmable sums
+# and products": EQ1 is the summand, called once per index by the
+# Σₙ aggregator, which pre-loads the current n into all four stack
+# levels. Verify Σ n pⁿ = p/(p-1)² for |p|<1.
+
+name = "EQ1"
+description = "One term n·pⁿ of Σ n pⁿ; the summand the Σn aggregator calls per index."
+skip = "Σn callee: needs the aggregator around it and p preloaded into variable P, neither of which the stack_in harness can set up. Render-only."
+
+[mode]
+drg = "DEG"

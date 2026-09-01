@@ -1,0 +1,5 @@
+# The built PDF. CI publishes it as an artefact; nobody commits it.
+C47_R47_calc.pdf
+
+# Ghostscript and latexmk leftovers that land beside the Makefile
+*.synctex.gz
