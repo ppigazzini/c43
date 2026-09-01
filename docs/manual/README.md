@@ -148,6 +148,16 @@ The eight firmware jobs have the matching gate, `.firmware-rules`, so a
 chapter edit no longer runs a macOS build. A tag always builds
 everything, because `upload` and `release` take those artefacts.
 
+**Reading the built PDF.** Open the pipeline of the commit or the merge
+request, then `manual` → Job artifacts → Browse, and take
+`docs/manual/C47_R47_calc.pdf`. Nothing is published to the package
+registry from here, so the artefact is the copy to read.
+
+One case the gate cannot cover: a commit that edits `.gitlab-ci.yml`
+matches both anchors, because the file is listed in each. The commit
+that introduces the gate therefore builds everything, once. Every
+commit after it is gated normally.
+
 
 ### Required packages
 
