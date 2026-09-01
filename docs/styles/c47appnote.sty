@@ -94,10 +94,18 @@
        Calculator glyphs in screen and program boxes may not render.\MessageBreak
        Install JuliaMono from https://juliamono.netlify.app}}
   % The calculator's own display font, for the key legends of the keyboard maps: a key is printed
-  % with the glyph the firmware draws rather than a mathematical lookalike. The path is relative to
-  % a note's own source directory, which is where the note is built.
-  \IfFileExists{../../../../res/fonts/C47__StandardFont.ttf}
-    {\newfontfamily\ckeyfont{C47__StandardFont.ttf}[Path=../../../../res/fonts/,
+  % with the glyph the firmware draws rather than a mathematical lookalike. build-note-100.sh sets
+  % C47_FONT_DIR from its own location, so this file assumes nothing about how deep the document
+  % being built sits. The owner's manual under docs/manual/ uses the same package from a different
+  % depth, which is why the relative path below is the fallback rather than the rule. A by-hand
+  % lualatex run from a note's own folder is still fine: the fallback is the path it always used.
+  %
+  % No digit in the macro name. A control sequence is letters only, so \c47@fontdir would parse as
+  % \c followed by the text 47@fontdir, the file would never be found, and the note would build with
+  % the fallback face and 24 missing characters. Measured on AN0032 on 2026-09-01.
+  \edef\ckey@fontdir{\directlua{tex.sprint(os.getenv("C47_FONT_DIR") or "../../../../res/fonts/")}}
+  \IfFileExists{\ckey@fontdir C47__StandardFont.ttf}
+    {\newfontfamily\ckeyfont{C47__StandardFont.ttf}[Path=\ckey@fontdir,
        Scale=MatchLowercase]}
     {\newcommand{\ckeyfont}{\sffamily}%
      \PackageWarning{c47appnote}{C47__StandardFont.ttf not found; the key legends take the body

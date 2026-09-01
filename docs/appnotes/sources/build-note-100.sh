@@ -42,7 +42,13 @@ NOTE=${LTX:t:r}
 DIR=${LTX:a:h}
 cd $DIR
 
-export TEXINPUTS=../style:
+# The style files are shared with the owner's manual under docs/manual/, so they sit at docs/styles/ rather than beside the notes. Both document
+# families reach them through TEXINPUTS.
+export TEXINPUTS=../../../styles:
+# c47appnote.sty needs the calculator font from res/fonts/ in the firmware tree. A note is built in its own folder, so a relative path there would fix
+# how deep that folder sits. This is worked out from the script's own location instead, and the style file keeps the relative path as a fallback for a
+# by-hand lualatex run.
+export C47_FONT_DIR=${0:a:h}/../../../res/fonts/
 for pass in 1 2 3; do
   lualatex -interaction=nonstopmode $NOTE.ltx > $NOTE.pass$pass.txt 2>&1 || true
 done
