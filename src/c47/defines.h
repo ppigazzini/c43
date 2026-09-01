@@ -564,6 +564,7 @@
 #define TO_KB_ACTV_CURSOR  480
 #define TO_KB_ACTV_SHORT    40
 #define PROGRAM_KB_ACTV  60000
+#define TO_KB_ACTV_ZERO      0
 
 
 #define JMSHOWCODES_KB3   // top line right   Single Double Triple
