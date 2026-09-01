@@ -36,6 +36,28 @@
 % the maps are meant to use them. And \klXSQ is U+2162, which is a Roman numeral everywhere except in
 % this font, where U+2160 to U+2169 are STD_SUP_0 to STD_SUP_9. It is the superscript 2 itself, not a
 % substitute for it, and U+00B2 cannot be used because the font has no such character.
+%
+% ---------------------------------------------------------------------------------------------------
+% The other direction: a rejig spelling in a \cmd
+%
+% rejig writes the same names in ordinary Unicode, so a name copied out of a listing into a \cmd takes
+% characters this font does not draw. FORⓉⓄⓅ is U+24C9 U+24C4 U+24C5 in the catalog and FORᵀᴼᴾ is
+% U+1D40 U+1D3C U+1D3E in a listing; FOR𝑦ˣ and CL𝑥 use U+1D466 and U+1D465. Those belong in \prog, which
+% is set in JuliaMono, and never in \cmd.
+%
+% FORᵀᴼᴾ is the one to watch, because it half works: U+1D40 is in this font and U+1D3C and U+1D3E are not,
+% so the build reports two missing characters where the name has three. A partial count is read as a font
+% problem rather than as the wrong spelling. c47appnote.sty declares no fallback on the calculator face
+% for exactly this reason: a wrong spelling stops the build instead of printing a lookalike.
+%
+% U+1D40 is drawn because the firmware has a glyph of its own for it: STD_SUP_BOLD_T. There is no bold
+% superscript O or P, so those two are absent. The three characters of the catalogue name come from the
+% other superscript family instead, STD_SUP_T STD_SUP_O STD_SUP_P at U+24C9 U+24C4 U+24C5, and the font
+% draws all three. Two families, and the name takes one of them whole.
+%
+% The pair that is hardest to tell apart by eye is superscript and subscript P: STD_SUP_P is U+24C5 Ⓟ and
+% STD_SUB_P is U+24DF ⓟ. The lower case pair is the same trap, STD_SUP_p at U+2491 and STD_SUB_p at U+24AB.
+% The firmware uses all four. Read the codepoint, never the shape.
 % ---------------------------------------------------------------------------------------------------
 
 \NeedsTeXFormat{LaTeX2e}
@@ -66,6 +88,44 @@
 \newcommand{\klTOR}{→R}         % U+2192  STD_RIGHT_ARROW
 \newcommand{\klTOP}{→P}         % U+2192  STD_RIGHT_ARROW
 \newcommand{\klTOI}{→I}         % U+2192  STD_RIGHT_ARROW
+
+% --- the 2D and 3D vector menus -------------------------------------------------------------------
+% Where a legend comes from. fonts.h gives the GLYPH, items.c gives the STRING: the two name fields of
+% an item are the catalogue name and the soft-key name, and the soft-key name is the legend the menu
+% draws. Spelling one from a screen capture or from a word-processor document is how AN0020 came to
+% print the exchange arrow U+21C4 on nine keys where the firmware draws U+2194. The item number is
+% given for each so the spelling can be rechecked without leaving the repository.
+%
+% STD_SPACE_6_PER_EM separates the parts of these legends. U+2006 is in the font and draws nothing, so
+% the literal trips the build's missing-character check; \, takes its place.
+\newcommand{\klEXYXV}{yx↔\,΁₂}          % item 2495  "yx" STD_LEFT_RIGHT_ARROWS SEP V_2
+\newcommand{\klEXZYXV}{zyx↔\,΁₃}        % item 2496  "zyx" STD_LEFT_RIGHT_ARROWS SEP V_3
+\newcommand{\klEXCPXV}{ℂ↔\,΁₂}          % item 2492  STD_COMPLEX_C STD_LEFT_RIGHT_ARROWS SEP V_2
+\newcommand{\klYXTOV}{yx\,→\,΁₂}        % item 2475  "yx" S_RAR_S V_2
+\newcommand{\klVTOYX}{΁₂\,→\,yx}        % item 2477  V_2 S_RAR_S "yx"
+\newcommand{\klZYXTOV}{zyx\,→\,΁₃}      % item 2702  "zyx" S_RAR_S V_3
+\newcommand{\klVTOZYX}{΁₃\,→\,zyx}      % item 2703  V_3 S_RAR_S "zyx"
+\newcommand{\klCPXTOV}{ℂ→\,΁₂}          % item 2493  STD_COMPLEX_C STD_RIGHT_ARROW SEP V_2
+\newcommand{\klVTOCPX}{΁₂→ℂ}            % item 2494  V_2 STD_RIGHT_ARROW STD_COMPLEX_C
+\newcommand{\klVDIST}{||\,͸-ȳ\,||₂}      % item 2472  "||" SEP STD_x_BAR "-" STD_y_BAR SEP "||" STD_SUB_2
+\newcommand{\klVANG}{∡\,͸,\,ȳ}          % item 1745  STD_MEASURED_ANGLE SEP STD_x_BAR "," SEP STD_y_BAR
+\newcommand{\klVECCONV}{΁←→\,΁}         % item 3140  V_BAR STD_LEFT_ARROW STD_RIGHT_ARROW SEP V_BAR
+\newcommand{\klVIIi}{΁₂[10]}            % item 2490
+\newcommand{\klVIIj}{΁₂[01]}            % item 2491
+\newcommand{\klVIIIi}{΁₃[100]}          % item 2479
+\newcommand{\klVIIIj}{΁₃[010]}          % item 2480
+\newcommand{\klVIIIk}{΁₃[001]}          % item 2481
+
+% --- vectors and barred variables ----------------------------------------------------------------
+% The firmware draws a barred variable as one glyph rather than as a letter under a combining bar, and
+% the vector glyph takes a subscript for the 2D and 3D forms. \klVECII and \klVECIII are the legends
+% of the yx and zyx exchange keys; the others name the same glyphs where prose uses them as symbols.
+\newcommand{\klVEC}{΁}          % U+0381  STD_v_BAR
+\newcommand{\klVECII}{΁₂}        % U+0381  STD_v_BAR + U+2082  STD_SUB_2
+\newcommand{\klVECIII}{΁₃}       % U+0381  STD_v_BAR + U+2083  STD_SUB_3
+\newcommand{\klXBAR}{͸}         % U+0378  STD_x_BAR
+\newcommand{\klYBAR}{ȳ}         % U+0233  STD_y_BAR
+\newcommand{\klABAR}{ā}         % U+0101  STD_a_MACRON
 
 % --- Greek on the bezel ----------------------------------------------------------------------------
 \newcommand{\klALPHA}{α}        % U+03B1  STD_alpha
