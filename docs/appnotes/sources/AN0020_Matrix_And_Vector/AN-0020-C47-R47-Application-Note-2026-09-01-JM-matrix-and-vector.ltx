@@ -11,6 +11,21 @@
 % The note sets every quotation of the calculator in the firmware's own display font, which it
 % takes from res/fonts/C47__StandardFont.ttf by a path relative to this directory. Build from
 % this directory or that path does not resolve.
+%
+% TWO RULES THIS NOTE IS HELD TO.
+%
+%   1. A table breaks across a page only when the whole table cannot fit on one. Everything shorter
+%      than a page stays together, and the surrounding space is adjusted to make room rather than the
+%      table being allowed to split. A longtable is for a table that must break; a table that fits
+%      goes in a tabular inside a centred minipage, as Tables 3, 14 and 15 do, and moves as one block.
+%
+%   2. Every capture is taken with BOLD set, SIG0 clear and SIG 2. --reset leaves BOLD clear and
+%      SIG0 set, so all three are given in every run:
+%
+%        ./t47 --reset --exec 'flag BOLD 1; flag SIG0 0; sig 2; ...; snap'
+%
+%      The recipe is recorded at res/SCRIPTS/cli_automation_examples.txt. Taken at the defaults, the
+%      value line is light and carries trailing zeros, and the note no longer matches its own text.
 
 \documentclass[canadian]{article}
 \usepackage{c47appnote}
@@ -105,6 +120,8 @@
                              over from the first issue: its menu map of the matrix and vector pages,
                              and the three R47 captures of Section \ref{thrust}, both needing new
                              captures.}
+    \revision{1.01}{2026-09-01}{JM.  Section \ref{display} captures re-shot at BOLD set, SIG0 clear,
+                                SIG 2.  Tables \ref{tab:worked0} and \ref{tab:v2d} no longer split.}
 \end{revisions}
 
 % ===================================================================================================
@@ -193,14 +210,9 @@
 
     \subsection{The example matrices and vectors}
 
-\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.44\textwidth} @{\hspace{1em}}>{\raggedright\arraybackslash}p{0.50\textwidth}@{}}
-\caption{The matrices and vectors the groups below work with.}\label{tab:worked0}\\
-\toprule
-\endfirsthead
-\toprule
-\endhead
-\bottomrule
-\endfoot
+\begin{center}\small\begin{minipage}{\linewidth}\centering
+\captionsetup{type=table}\caption{The matrices and vectors the groups below work with.}\label{tab:worked0}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.44\textwidth} @{\hspace{1em}}>{\raggedright\arraybackslash}p{0.50\textwidth}@{}}\toprule
 A  = & \entry{\matbox{@{\hspace{0.7em}}r@{\hspace{0.7em}}r@{\hspace{0.7em}}r@{\hspace{0.5em}}}{1 & -2 & 3\\4 & 0 & -1\\2 & 3 & 5}} \\
 \addlinespace
 B  = & \entry{[ 1~~2~~3 ]ᵀ} \\
@@ -209,7 +221,7 @@ X  = & \entry{[ 1~~2~~3 ]} \\
 \addlinespace
 Y  = & \entry{[ 3~~1~~2 ]} \\
 \addlinespace
-\end{longtable}
+\bottomrule\end{tabular}\end{minipage}\end{center}
 
     \subsection{Row and Column Operations}
 
@@ -475,7 +487,7 @@ Spherical 3D & \ctext{r} & \ctext{θ⒦} & \ctext{ϕ⒤⒥} & \ctext{r} & \ctext
 
     A 2D vector has one angle, so the Math and Physics setting does not apply to it and the label has no \ctext{ⓜ} or \ctext{ⓟ} suffix. The basis symbols and the angle subscript follow \ctext{3Dxyz} in the same way as the 3D labels.
 
-\twoshot{vdc-00}{Rectangular, \ctext{3Dxyz} clear. Label \ctext{[i\klhair j]}, values \ctext{[1.00 2.00]}}{vdc-01}{Rectangular, \ctext{3Dxyz} set. Label \ctext{[x\klhair y]}, values \ctext{[1.00 2.00]}}
+\twoshot{vdc-00}{Rectangular, \ctext{3Dxyz} clear. Label \ctext{[i\klhair j]}, values \ctext{[1. 2.]}}{vdc-01}{Rectangular, \ctext{3Dxyz} set. Label \ctext{[x\klhair y]}, values \ctext{[1. 2.]}}
 
 \twoshot{vdc-02}{Polar, \ctext{3Dxyz} clear. Label \ctext{[r\klhair θ⒤⒥]}, values \ctext{[2.24, 63.4°]}, tagged polar}{vdc-03}{Polar, \ctext{3Dxyz} set. Label \ctext{[r\klhair θ⒳⒴]}, values \ctext{[2.24, 63.4°]}, tagged polar}
 
@@ -491,7 +503,7 @@ Spherical 3D & \ctext{r} & \ctext{θ⒦} & \ctext{ϕ⒤⒥} & \ctext{r} & \ctext
 
     Two elements change from the rectangular form. The radius is the distance from the third axis, the angle is the azimuth measured in the plane of the first two axes from the first axis, and the third element is unchanged.
 
-    v = \ctext{[2.24 63.4° 3.00]⒄} where the radius is $\sqrt{1^{2} + 2^{2}\,}$ = \ctext{2.24}, the azimuth is arctan(2/1) = \ctext{63.4°}, and the third element is \ctext{3}. The values are the same in both modes. The radius symbol and the angle symbol follow the convention.
+    v = \ctext{[2.24 63.4° 3.]⒄} where the radius is $\sqrt{1^{2} + 2^{2}\,}$ = \ctext{2.24}, the azimuth is arctan(2/1) = \ctext{63.4°}, and the third element is \ctext{3}. The values are the same in both modes. The radius symbol and the angle symbol follow the convention.
 
 \twoshot{vdc-06}{Math mode, \ctext{3Dxyz} clear. Label \ctext{[r\klhair θ⒤⒥\klhair k]ⓜ}}{vdc-07}{Math mode, \ctext{3Dxyz} set. Label \ctext{[r\klhair θ⒳⒴\klhair z]ⓜ}}
 
@@ -614,6 +626,10 @@ Axial coordinate & \ctext{k} or \ctext{z} & \ctext{k} or \ctext{z} & \ctext{3} \
 
     All examples using default \ctext{3Dxyz} clear:
 
+% the table is a page tall, so it takes a page of its own, and its row gap is tightened to the point
+% where the whole of it fits and the closing rule is not left alone on the page after
+\pagebreak
+\begingroup\setlength{\defaultaddspace}{0.2em}
 \begin{longtable}{@{}p{0.15\textwidth} >{\raggedright\arraybackslash}p{0.20\textwidth} >{\raggedright\arraybackslash}p{0.30\textwidth} >{\raggedright\arraybackslash}p{0.25\textwidth}@{}}
 \caption{Every 2D vector operation, with the keystrokes and the result each leaves.}\label{tab:v2d}\\
 \toprule
@@ -650,7 +666,7 @@ Axial coordinate & \ctext{k} or \ctext{z} & \ctext{k} or \ctext{z} & \ctext{3} \
 \addlinespace
 \tblshot{18mm}{a20-24} \newline \tblshot{36mm}{a20-25} & Single direction  vector <> complex conversions:  & \entry{1}\ \cmdmenu{\klICPX}\ \entry{30°}\ \cmdmenu{\klCPXTOV} \newline \entry{[1., 30°]⒑}\ \cmdmenu{\klVTOCPX} & \ctext{[1., 30°]⒑} \newline \ctext{1∡30°} \\
 \addlinespace
-\end{longtable}
+\end{longtable}\endgroup
 
 % ===================================================================================================
 \section{3D Vector Operations}
@@ -660,6 +676,9 @@ Axial coordinate & \ctext{k} or \ctext{z} & \ctext{k} or \ctext{z} & \ctext{3} \
 
     All examples using default \ctext{3Dxyz} clear, \ctext{3DPHYS} clear:
 
+% a page tall, so the same treatment as Table \ref{tab:v2d}: its own page and a tightened row gap
+\pagebreak
+\begingroup\setlength{\defaultaddspace}{0.2em}
 \begin{longtable}{@{}p{0.15\textwidth} >{\raggedright\arraybackslash}p{0.20\textwidth} >{\raggedright\arraybackslash}p{0.30\textwidth} >{\raggedright\arraybackslash}p{0.25\textwidth}@{}}
 \caption{Every 3D vector operation, with the keystrokes and the result each leaves.}\label{tab:v3d}\\
 \toprule
@@ -692,7 +711,7 @@ Axial coordinate & \ctext{k} or \ctext{z} & \ctext{k} or \ctext{z} & \ctext{3} \
 \addlinespace
 \tblshot{18mm}{a20-40} \newline \tblshot{36mm}{a20-41} & Single direction  vector conversions & \entry{1}\ \cmdmenu{EXIT}\ \entry{2}\ \cmdmenu{EXIT}\ \entry{3}\ \cmdmenu{\klZYXTOV} \newline \entry{[1. 2.° 3.°]⒔}\ \cmdmenu{\klZYXTOV} & \ctext{X:[i\klhair j\klhair k] [1. 2. 3.]} \newline \ctext{Z: 1.; Y: 2.°; X: 3.°} \\
 \addlinespace
-\end{longtable}
+\end{longtable}\endgroup
 
 % ===================================================================================================
 \section{2D and 3D Examples with Formulas}
