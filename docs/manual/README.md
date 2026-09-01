@@ -158,6 +158,12 @@ matches both anchors, because the file is listed in each. The commit
 that introduces the gate therefore builds everything, once. Every
 commit after it is gated normally.
 
+**A trap worth knowing.** GitLab reads the skip token anywhere in a
+commit message, including in a sentence that talks *about* it. A message
+saying a commit does not carry the token does carry it, and the whole
+pipeline is skipped with no job run and no error. Name it as "the skip
+token" in prose, never in its literal form.
+
 
 ### Required packages
 
