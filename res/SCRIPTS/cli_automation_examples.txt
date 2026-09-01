@@ -241,6 +241,8 @@ Notes:
   stale binary   a t47 older than the source fails silently, with a NaN result or a run that never returns, never an error. Check ls -l t47 against your last
                  edit and rebuild before believing a reading.
   snap <name>    writes <name>.bmp plus <name>.REGS.TSV.T47.TSV (stack as TSV) instead of the timestamp name.
+  snapmenu <name>  captures the softkey menu band only, 400 by 69. Same two files, same path rules, same optional name as snap.
+  snapx <name>     captures the register X line only, 400 by 39, the big bold numericFont band above the menu.
   menu <name>    opens the real softmenu headless, so menu-open side effects fire without keys (e.g. menu XFCNS above).
   error mid-run  a calculator error makes every later step do nothing: put the step under test last, or markers lie.
   tsvfn <file>   redirects TSV output; it APPENDS, delete the old .T47.TSV first.
@@ -309,3 +311,14 @@ snap takes a path:
   writes case1.bmp and case1.REGS.TSV.T47.TSV in that folder. The path is used verbatim and is relative to the folder you ran the sim from, so a c47 run
   needs an absolute one. The folder must already exist: a missing folder prints ">>> SNAP: cannot open" and the script carries on.
   Sim only. On the calculator the name stays short, for the DMCP DATA\ folder.
+
+snapmenu and snapx, the two part-screen captures:
+  snapmenu writes the softkey menu band alone, the three rows at the bottom of the screen. snapx writes the band above it, the register X line drawn in the big bold
+  numericFont. Both take the same optional name as snap and write the same two files, so  snapmenu case1  gives case1.bmp and case1.REGS.TSV.T47.TSV. Everything
+  else is snap as well: the redraw, --snapskiprefresh, a path in the name, and the stack written to the TSV.
+    ./t47 --reset -e 'press ENTER; nim 2; nim 3; xeq +; menu STK; snapmenu mnu; snapx xln'
+  mnu.bmp comes out 400 by 69 and xln.bmp 400 by 39, against 400 by 240 for a plain snap. The two bands are screen rows 171 to 239 and 132 to 170, and each one is
+  byte for byte those rows of a full snap taken in the same run.
+  snapmenu writes the band --dumpMenus1 writes: on the STK menu the capture is byte for byte the Menu_075_p1_STK.bmp of a --dumpMenus1 run.
+  A --reset run opens on the start-up splash and the register lines keep it until a key is pressed, which is what the press above is for. The menu band is painted
+  from the start, so snapmenu needs no key.

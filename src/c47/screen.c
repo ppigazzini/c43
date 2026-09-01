@@ -6297,6 +6297,12 @@ static void displayLRtemporaryInformation(char *prefix1, char *prefix2, char *pr
   }
 
 
+#if defined(PC_BUILD)
+  static int32_t snapRowFirst = 0;                    // the band fnScreenDump() writes, in screen rows, the whole screen unless SNAPMENU or SNAPX sets the pair,
+  static int32_t snapRowLast  = SCREEN_HEIGHT - 1;    // and consumes it there, as it consumes _ioFileNameOverride, so the capture after a banded one is the whole screen
+#endif // PC_BUILD
+
+
 // SNAP details compiled during the rationalization of TI, and DAT prints on SNAP
 // ACCESS FROM:   Ctrl+S, SNAP key, SNAP softkey, R47 longpress EXIT, DSL snap, PRLCD with PRTACT clear.
 // WRITERS:       fnScreenDump on PC, standardScreenDump on DMCP. The GTK mockup calls fnScreenDump too.
@@ -6343,6 +6349,24 @@ void fnSNAP(uint16_t unusedButMandatoryParameter) {
 }
 
 
+#if defined(PC_BUILD)
+  // SNAPMENU writes the softkey menu band alone, rows 171 to 239, the band fnMenuDump() writes for --dumpMenus1. Everything else is SNAP, the file names included.
+  void fnSNAPMENU(uint16_t unusedButMandatoryParameter) {
+    snapRowFirst = Y_POSITION_OF_MENU_TOP;
+    snapRowLast  = SCREEN_HEIGHT - 1;
+    fnSNAP(unusedButMandatoryParameter);
+  }
+
+
+  // SNAPX writes the band above the menu, the register X line in the big bold numericFont, rows 132 to 170. Everything else is SNAP, the file names and the TSV included.
+  void fnSNAPX(uint16_t unusedButMandatoryParameter) {
+    snapRowFirst = Y_POSITION_OF_REGISTER_X_LINE;
+    snapRowLast  = Y_POSITION_OF_MENU_TOP - 1;
+    fnSNAP(unusedButMandatoryParameter);
+  }
+#endif // PC_BUILD
+
+
 void fnScreenDump(uint16_t unusedButMandatoryParameter) {
   #if defined(PC_BUILD)
     paintDateTimeForCapture();
@@ -6352,9 +6376,15 @@ void fnScreenDump(uint16_t unusedButMandatoryParameter) {
     time_t rawTime;
     struct tm *timeInfo;
     int32_t x, y;
+    int32_t yFirst = snapRowFirst;                    // the band this capture writes, taken before the reset that follows, so every fwrite here uses the one pair of rows
+    int32_t yLast  = snapRowLast;
+    int32_t yRows  = yLast - yFirst + 1;
     uint32_t uint32;
     uint16_t uint16;
     uint8_t  uint8;
+
+    snapRowFirst = 0;
+    snapRowLast  = SCREEN_HEIGHT - 1;
 
     time(&rawTime);
     timeInfo = localtime(&rawTime);
@@ -6385,7 +6415,7 @@ void fnScreenDump(uint16_t unusedButMandatoryParameter) {
 
     fwrite("BM", 1, 2, bmp);        // Offset 0x00  0  BMP header
 
-    uint32 = (SCREEN_WIDTH/8 * SCREEN_HEIGHT) + 610;
+    uint32 = (SCREEN_WIDTH/8 * yRows) + 610;
     fwrite(&uint32, 1, 4, bmp);     // Offset 0x02  2  File size
 
     uint32 = 0;
@@ -6400,7 +6430,7 @@ void fnScreenDump(uint16_t unusedButMandatoryParameter) {
     uint32 = SCREEN_WIDTH;
     fwrite(&uint32, 1, 4, bmp);     // Offset 0x12 18  Bitmap width
 
-    uint32 = SCREEN_HEIGHT;
+    uint32 = yRows;
     fwrite(&uint32, 1, 4, bmp);     // Offset 0x16 22  Bitmap height
 
     uint16 = 0x0001;
@@ -6412,7 +6442,7 @@ void fnScreenDump(uint16_t unusedButMandatoryParameter) {
     uint32 = 0;
     fwrite(&uint32, 1, 4, bmp);     // Offset 0x1e 30  Compression
 
-    uint32 = 0x000030c0;
+    uint32 = (SCREEN_WIDTH/8 + 2) * yRows;   // 0x30c0 for the whole screen, the literal this replaces; the row is 50 bytes of pixels and 2 of padding, 52 in all
     fwrite(&uint32, 1, 4, bmp);     // Offset 0x22 34  Size of bitmap data (including padding)
 
     uint32 = 0x00000b13; // 2835 pixels/m (72 dpi), same as DMCP standardScreenDump so sim and hardware BMPs compare identical. Was 0x1a7c = 6780 pixels/m, chosen for life-size printing: 400 px / 6780 px/m = 59.0 mm, the physical LCD width
@@ -6461,7 +6491,7 @@ void fnScreenDump(uint16_t unusedButMandatoryParameter) {
     // Offset 0x82  bit map data
     uint16 = 0;
     uint32 = 0;
-    for(y=SCREEN_HEIGHT-1; y>=0; y--) {
+    for(y=yLast; y>=yFirst; y--) {
       for(x=0; x<SCREEN_WIDTH; x++) {
         uint8 <<= 1;
         if(lcd_buffer_pixel_on((uint32_t)x, (uint32_t)y)) {
