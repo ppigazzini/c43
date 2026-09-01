@@ -29,22 +29,66 @@ the colophon.
 
 ## Building
 
-The style file is one directory up from the note, so `TEXINPUTS` has to point at it. From the note's
-own directory, twice, so the table of contents, the page count and the cross references settle:
+Two scripts build a note and publish it in one command. Run either from the note's own directory, with
+the source file and the published name.
+
+`../build-note-100.sh` publishes the PDF at the size LaTeX wrote it.
+
+```
+zsh ../build-note-100.sh AN-00NN-C47-R47-Application-Note-YYYY-MM-DD-XX-slug.ltx \
+    "../../AN00NN YYYY-MM-DD C47 R47 XX Short Title.pdf"
+```
+
+`../build-note-115.sh` takes the same two arguments and magnifies the finished PDF to 115%. It calls the
+first script with the scale, so there is one build and two sizes.
+
+**`build-note-115.sh` is the one that publishes.** The file in `docs/appnotes/` is the 115% build, under
+the published name. `build-note-100.sh` is for checking a note while it is being written: run it with no
+published name, which writes `<note>-out.pdf` beside the source and leaves `docs/appnotes/` alone. Give
+it a published name and it warns, because both scripts write the same file and the last one to run wins.
+
+Both do four things.
+
+- They run lualatex three times.
+- They report the page count, the errors, the missing characters, the overfull boxes and the warnings.
+- They write the PDF to `docs/appnotes/` under its published name.
+- They clear every build artefact out of the source folder.
+
+`build-note-100.sh` takes an optional third argument, any other scale. At 1 it copies the PDF and never
+calls Ghostscript. Leave the published name off and the script stops after the build, writing
+`<note>-out.pdf` beside the source and clearing nothing.
+
+The published name is an argument because it cannot be derived. AN0023 is dated 2026-07-30 in its source
+name and 2026-08-01 in its published one, and the initials differ as well.
+
+**Three runs, not two.** Measured on AN0032 on 2026-08-29: the second run still reports `Label(s) may
+have changed. Rerun to get cross-references right.` and the third reports nothing.
+
+**The magnification is a post-process, not a setting in `c47appnote.sty`.** LaTeX composes the pages and
+writes the file. The script then rescales each page of that file about its centre, so pagination cannot
+move: the type is larger on the same sheet and the margins run off the edge. Measured on AN0032 page 5 at
+150 dpi, the ink sits 0.787 in from the top edge unscaled and 0.080 in at 115%. That is inside the
+hardware margin of most printers, so the running head and the footer are clipped on paper and are correct
+on screen. 111.8% is the largest scale that keeps 0.25 in clear at the head.
+
+By hand, the style file is one directory up from the note, so `TEXINPUTS` has to point at it, and the
+trailing colon keeps the default search path:
 
 ```
 TEXINPUTS=../style: lualatex AN-00NN-C47-R47-Application-Note-YYYY-MM-DD-XX-slug.ltx
-TEXINPUTS=../style: lualatex AN-00NN-C47-R47-Application-Note-YYYY-MM-DD-XX-slug.ltx
 ```
 
-The trailing colon keeps the default search path. Then copy the PDF to `docs/appnotes/` under the
-published name, `AN00NN YYYY-MM-DD C47 R47 XX Short Title.pdf`.
+Run that three times, then copy the PDF to `docs/appnotes/` under the published name.
 
 ## Requirements
 
 - **lualatex.** The package calls `\RequireLuaTeX` and stops under pdflatex or xelatex.
 - **TeX Live 2023 or later**, for TeX Gyre Heros, New Computer Modern Sans Math, tcolorbox, titlesec,
   tocloft, booktabs, pgfplots and unicode-math. Nothing else has to be installed.
+- **`res/fonts/C47__StandardFont.ttf`**, the calculator's own display font, taken from this repository
+  four directories above a note. The key legends on the keyboard maps are set in it, and it is the only
+  face that has the firmware's glyphs. Without it the legends fall back to the body face, which has none
+  of them, and the build stops on the missing characters rather than publishing a map with holes in it.
 - **JuliaMono**, from <https://juliamono.netlify.app>. This is the one font the package cannot supply
   from TeX Live. The `\screen` and `\prog` boxes reproduce the calculator display and need its glyphs
   literally. Without it the package falls back to DejaVu Sans Mono and warns during the build.
@@ -70,6 +114,23 @@ published name, `AN00NN YYYY-MM-DD C47 R47 XX Short Title.pdf`.
 | Markup | `\lsc` `\swatch` — the rest moved to `c47names.sty`, below |
 | Front matter | `\notenumber` `\noteshorttitle` `\notedate` `\notetitle` `\notehead`, `revisions` + `\revision` |
 | Back matter | `\colophon`, `\authorblock`, `\authors` + `\contributor`, `\keyboardappendix`, `\ckeyboard` `\rkeyboard`, `\kc` `\shiftcell` |
+
+**A key legend is not always the command name.** `\key` and the keyboard maps print the legend on the bezel.
+`\cmd` prints the name in the catalog. The change-sign key is `+/-` on the bezel and `CHS` in the catalog,
+`items.c` item 97, and each spelling is correct in its own macro. Undo runs the other way: the catalog names
+it `UNDO`, item 1723, and `⎌` is its soft-key label, which is `\cmdmenu`.
+
+# c47keys.sty
+
+The **spelling** of a key legend, written once. It defines the 25 legends that need a glyph from
+`C47__StandardFont.ttf`, one `\kl…` macro each, named after what the key does rather than after the glyph it
+is drawn with. `c47appnote.sty` requires it, and both keyboard maps name their legends instead of spelling
+them.
+
+Every definition gives the codepoint and the `fonts.h` macro the glyph comes from, so a spelling can be
+checked against the firmware without leaving the repository. A legend that is plain ASCII is not defined
+here, and is typed into the map directly. The owner's manual can load the file the same way it loads
+`c47names.sty`.
 
 # c47names.sty
 
