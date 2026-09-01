@@ -39,10 +39,10 @@
 % visibly different brackets. A rule is the same shape at every height.
 \newsavebox{\matsbox}
 \newlength{\matfull}
-\newcommand{\matbktL}{\vbox{\hrule height0.5pt width3.2pt
-  \hbox{\vrule width0.5pt height\matfull}\hrule height0.5pt width3.2pt}}
-\newcommand{\matbktR}{\vbox{\hrule height0.5pt width3.2pt
-  \hbox to 3.2pt{\hfill\vrule width0.5pt height\matfull}\hrule height0.5pt width3.2pt}}
+\newcommand{\matbktL}{\vbox{\hrule height1.2pt width3.6pt
+  \hbox{\vrule width1.2pt height\matfull}\hrule height1.2pt width3.6pt}}
+\newcommand{\matbktR}{\vbox{\hrule height1.2pt width3.6pt
+  \hbox to 3.6pt{\hfill\vrule width1.2pt height\matfull}\hrule height1.2pt width3.6pt}}
 \newcommand{\matbox}[2]{%
   \sbox{\matsbox}{\begin{tabular}{@{}#1}#2\end{tabular}}%
   \setlength{\matfull}{\dimexpr\ht\matsbox+\dp\matsbox+3pt\relax}%
@@ -268,27 +268,27 @@ Y  = & \entry{[ 3~~1~~2 ]} \\
 \endhead
 \bottomrule
 \endfoot
-\cmd{NNZ}  ‖x‖₀  of A & = 8~~(one zero at row 2, col 2) \\
+\cmd{NNZ}  ‖x‖₀  of A & = \ctext{8}~~(one zero at row 2, col 2) \\
 \addlinespace
-\cmd{NNZ}  ‖x‖₀  of B and X & = 3 \\
+\cmd{NNZ}  ‖x‖₀  of B and X & = \ctext{3} \\
 \addlinespace
-\cmd{RNORM}  ‖x‖∞  of A & row 1: 1+2+3 = 6 \newline row 2: 4+0+1 = 5 \newline row 3: 2+3+5 = 10~~→~~\cmd{RNORM} = 10 \\
+\cmd{RNORM}  ‖x‖∞  of A & row 1: 1+2+3 = 6 \newline row 2: 4+0+1 = 5 \newline row 3: 2+3+5 = 10~~→~~\cmd{RNORM} = \ctext{10} \\
 \addlinespace
-\cmd{RNORM}  ‖x‖∞  of B  (column vector) & max(1, 2, 3) = 3~~(each row one element) \\
+\cmd{RNORM}  ‖x‖∞  of B  (column vector) & max(1, 2, 3) = \ctext{3}~~(each row one element) \\
 \addlinespace
-\cmd{RNORM}  ‖x‖∞  of X  (row vector) & 1+2+3 = 6~~(one row, all elements) \\
+\cmd{RNORM}  ‖x‖∞  of X  (row vector) & 1+2+3 = \ctext{6}~~(one row, all elements) \\
 \addlinespace
-\cmd{CNORM}  ‖x‖₁  of A & col 1: 1+4+2 = 7 \newline col 2: 2+0+3 = 5 \newline col 3: 3+1+5 = 9~~→~~\cmd{CNORM} = 9 \\
+\cmd{CNORM}  ‖x‖₁  of A & col 1: 1+4+2 = 7 \newline col 2: 2+0+3 = 5 \newline col 3: 3+1+5 = 9~~→~~\cmd{CNORM} = \ctext{9} \\
 \addlinespace
-\cmd{CNORM}  ‖x‖₁  of B  (column vector) & 1+2+3 = 6~~(one col, all elements) \\
+\cmd{CNORM}  ‖x‖₁  of B  (column vector) & 1+2+3 = \ctext{6}~~(one col, all elements) \\
 \addlinespace
-\cmd{CNORM}  ‖x‖₁  of X  (row vector) & max(1, 2, 3) = 3~~(each column one element) \\
+\cmd{CNORM}  ‖x‖₁  of X  (row vector) & max(1, 2, 3) = \ctext{3}~~(each column one element) \\
 \addlinespace
-\cmd{ENORM}  ‖x‖₂  of A & $\sqrt{1+4+9+16+0+1+4+9+25} = \sqrt{69} \approx 8.307$ \\
+\cmd{ENORM}  ‖x‖₂  of A & $\sqrt{1+4+9+16+0+1+4+9+25} = \sqrt{69} \approx{}$~\ctext{8.307} \\
 \addlinespace
-\cmd{ENORM}  ‖x‖₂  of B and X & $\sqrt{1+4+9} = \sqrt{14} \approx 3.742$ \\
+\cmd{ENORM}  ‖x‖₂  of B and X & $\sqrt{1+4+9} = \sqrt{14} \approx{}$~\ctext{3.742} \\
 \addlinespace
-‖x‖₃  of A & $\sqrt[3]{1+8+27+64+0+1+8+27+125} = \sqrt[3]{261} \approx 6.391$ \\
+‖x‖₃  of A & $\sqrt[3]{1+8+27+64+0+1+8+27+125} = \sqrt[3]{261} \approx{}$~\ctext{6.391} \\
 \addlinespace
 \end{longtable}
 
@@ -318,7 +318,7 @@ Y  = & \entry{[ 3~~1~~2 ]} \\
 \endhead
 \bottomrule
 \endfoot
-\cmd{DOT} of X and Y & 3×1 + 1×2 + 2×3 = 3+2+6 = 11 \\
+\cmd{DOT} of X and Y & 3×1 + 1×2 + 2×3 = 3+2+6 = \ctext{11} \\
 \addlinespace
 \cmd{CROSS} of X and Y & (2×2−3×1)i + (3×3−1×2)j + (1×1−2×3)k \newline \ctext{= [ 1~~7~~-5 ]} \\
 \addlinespace
@@ -334,7 +334,7 @@ Y  = & \entry{[ 3~~1~~2 ]} \\
 \endhead
 \bottomrule
 \endfoot
-\cmd{|M|}  determinant of A & 1×(0×5−(−1)×3) − (−2)×(4×5−(−1)×2) + 3×(4×3−0×2) \newline = 3 + 44 + 36 = 83 \\
+\cmd{|M|}  determinant of A & 1×(0×5−(−1)×3) − (−2)×(4×5−(−1)×2) + 3×(4×3−0×2) \newline = 3 + 44 + 36 = \ctext{83} \\
 \addlinespace
 \cmd{[M]}⁻¹  inverse of A & \ctext{= (1/83) × \matbox{@{\hspace{0.7em}}r@{\hspace{0.7em}}r@{\hspace{0.7em}}r@{\hspace{0.5em}}}{3 & 19 & 2\\-22 & -1 & 13\\12 & -7 & 8}} \newline \ctext{≈ \matbox{@{\hspace{0.7em}}r@{\hspace{0.7em}}r@{\hspace{0.7em}}r@{\hspace{0.5em}}}{0.036 & 0.229 & 0.024\\-0.265 & -0.012 & 0.157\\0.145 & -0.084 & 0.096}} \\
 \addlinespace
@@ -374,13 +374,13 @@ Change variables: & \entry{B = [1 2 3]ᵀ} \newline \entry{X = [4 5 6]} \newline
 \addlinespace
 \cmd{NNZ} of A in x = ‖x‖₀ & \ctext{9} \\
 \addlinespace
-\cmd{RNORM} of A in x = ‖x‖∞ $=\max_{1\le i\le m}\sum_{j=1}^{n}|a_{ij}|$ & max([6, 15, 24]) = 24 \\
+\cmd{RNORM} of A in x = ‖x‖∞ $=\max_{1\le i\le m}\sum_{j=1}^{n}|a_{ij}|$ & max([6, 15, 24]) = \ctext{24} \\
 \addlinespace
-\cmd{CNORM} of A in x = ‖x‖₁ $=\max_{1\le j\le n}\sum_{i=1}^{m}|a_{ij}|$ & max([12, 15, 18]) = 18 \\
+\cmd{CNORM} of A in x = ‖x‖₁ $=\max_{1\le j\le n}\sum_{i=1}^{m}|a_{ij}|$ & max([12, 15, 18]) = \ctext{18} \\
 \addlinespace
-\cmd{ENORM} of A in x = ‖x‖₂ $=\sqrt{\sum_{i=1}^{n}|x_{i}|^{2}\,}$ & $=\sqrt{1^{2}+2^{2}+3^{2}+4^{2}+5^{2}+6^{2}+7^{2}+8^{2}+9^{2}\,}$ \newline $=\sqrt{285} \approx 16.88$ \\
+\cmd{ENORM} of A in x = ‖x‖₂ $=\sqrt{\sum_{i=1}^{n}|x_{i}|^{2}\,}$ & $=\sqrt{1^{2}+2^{2}+3^{2}+4^{2}+5^{2}+6^{2}+7^{2}+8^{2}+9^{2}\,}$ \newline $=\sqrt{285} \approx{}$~\ctext{16.88} \\
 \addlinespace
-‖x‖ₚ of A in x $=\sqrt[p]{\sum_{j=1}^{n}\sum_{i=1}^{m}|x_{ij}|^{p}\,}$, p = 3 & {\small $=\sqrt[3]{1+8+27+64+125+216+343+512+729}$} \newline $=\sqrt[3]{2025} \approx 12.65$ \\
+‖x‖ₚ of A in x $=\sqrt[p]{\sum_{j=1}^{n}\sum_{i=1}^{m}|x_{ij}|^{p}\,}$, p = 3 & {\small $=\sqrt[3]{1+8+27+64+125+216+343+512+729}$} \newline $=\sqrt[3]{2025} \approx{}$~\ctext{12.65} \\
 \addlinespace
 \cmd{×}   matrix product of A in x and B in y & \ctext{\matbox{@{\hspace{0.7em}}r@{\hspace{0.7em}}r@{\hspace{0.7em}}r@{\hspace{0.5em}}}{1 & 2 & 3\\4 & 5 & 6\\7 & 8 & 9}~·~[1~2~3]ᵀ} \newline \ctext{=~\matbox{@{\hspace{0.7em}}l@{\hspace{0.5em}}}{1×1 + 2×2 + 3×3\\4×1 + 5×2 + 6×3\\7×1 + 8×2 + 9×3}} \newline \ctext{= [14 32 50]ᵀ} \\
 \addlinespace
@@ -416,12 +416,12 @@ Change variables: & \entry{B = [1 2 3]ᵀ} \newline \entry{X = [4 5 6]} \newline
 
     All vectors are stored as rectangular 1×2, 2×1, 1×3 or 3×1 matrices, in the shape in which they were entered. Polar, cylindrical and spherical forms are display representations only, controlled by register tagging. Any matrix function will clear the polar tag and return the vector to the default rectangular display state.
 
-    Example: All element wise operations (+, -, ×, /, y\textasciicircum{}x, etc.) are executed on the underlying rectangular coordinate values, regardless of the polar display status of the vector.
+    Example: All element wise operations (\cmdmenu{+}, \cmdmenu{-}, \cmdmenu{×}, \cmdmenu{/}, \cmdmenu{\klYX}, and so on) are executed on the underlying rectangular coordinate values, regardless of the polar display status of the vector.
 
     \begin{warning}
-    \cmdmenu{√x} and \cmdmenu{1/x} are matrix functions, not element-wise ones: the matrix square root
-    and the matrix inverse.  Both refuse a vector.  For an element-wise root take \entry{0.5}\ \cmdmenu{yˣ},
-    and for an element-wise reciprocal \entry{-1}\ \cmdmenu{yˣ}.
+    \cmdmenu{\klSQRT} and \cmdmenu{1/x} are matrix functions, not element-wise ones: the matrix square root
+    and the matrix inverse.  Both refuse a vector.  For an element-wise root take \entry{0.5}\ \cmdmenu{\klYX},
+    and for an element-wise reciprocal \entry{-1}\ \cmdmenu{\klYX}.
     \end{warning}
 
 \prog{\entry{[3 4 5]}\ \entry{2}\ \cmdmenu{×}{\normalfont{} will result in }\ctext{[6 8 10]}\\\entry{[3 4 5]}\ \cmdmenu{→SPH}\ \entry{2}\ \cmdmenu{×}{\normalfont{} will result in }\ctext{[6 8 10]}\\\entry{[5 0.927r 5]C}\ \entry{[3 4 5]}\ \cmdmenu{+}{\normalfont{} will result in }\ctext{[6 8 10]}}
@@ -452,11 +452,11 @@ Change variables: & \entry{B = [1 2 3]ᵀ} \newline \entry{X = [4 5 6]} \newline
 \begin{tabular}{@{}l ccc @{\hspace{3.2em}} ccc@{}}\toprule
  & \multicolumn{3}{c@{\hspace{3.2em}}}{\ctext{3Dxyz}~\hd{clear}} & \multicolumn{3}{c}{\ctext{3Dxyz}~\hd{set}} \\
 \midrule
-Display mode & Z & Y & X & Z & Y & X \\
-Cartesian 2D &  & i & j &  & x & y \\
-Cartesian 3D & i & j & k & x & y & z \\
-Polar 2D &  & r & θᵢⱼ &  & r & θxy \\
-Cylindrical 3D & r & θᵢⱼ & k & r & θxy & z \\
+Display mode & \ctext{Z} & \ctext{Y} & \ctext{X} & \ctext{Z} & \ctext{Y} & \ctext{X} \\
+Cartesian 2D &  & \ctext{i} & \ctext{j} &  & \ctext{x} & \ctext{y} \\
+Cartesian 3D & \ctext{i} & \ctext{j} & \ctext{k} & \ctext{x} & \ctext{y} & \ctext{z} \\
+Polar 2D &  & \ctext{r} & \ctext{θ⒤⒥} &  & \ctext{r} & \ctext{θ⒳⒴} \\
+Cylindrical 3D & \ctext{r} & \ctext{θ⒤⒥} & \ctext{k} & \ctext{r} & \ctext{θ⒳⒴} & \ctext{z} \\
 \bottomrule\end{tabular}\end{minipage}\end{center}
 
 \begin{center}\small\begin{minipage}{\linewidth}\centering
@@ -466,10 +466,10 @@ Cylindrical 3D & r & θᵢⱼ & k & r & θxy & z \\
 \midrule
 Math Vectors & \multicolumn{6}{c@{\hspace{3.2em}}}{\ctext{3DPHYS}~\hd{clear}} \\
 \midrule
-Spherical 3D & ρ & θᵢⱼ & φₖ & ρ & θxy & φz \\
+Spherical 3D & \ctext{ρ} & \ctext{θ⒤⒥} & \ctext{φ⒦} & \ctext{ρ} & \ctext{θ⒳⒴} & \ctext{φ⒵} \\
 \midrule
 Physics Vectors & \multicolumn{6}{c@{\hspace{3.2em}}}{\ctext{3DPHYS}~\hd{set}} \\
-Spherical 3D & r & θₖ & φᵢⱼ & r & θz & φxy \\
+Spherical 3D & \ctext{r} & \ctext{θ⒦} & \ctext{φ⒤⒥} & \ctext{r} & \ctext{θ⒵} & \ctext{φ⒳⒴} \\
 \bottomrule\end{tabular}\end{minipage}\end{center}
 
     The Math and Physics spherical modes differ in element order and in the symbols. Math mode writes ρ, the azimuth θᵢⱼ in the i-j plane, then φₖ from the k axis. Physics mode writes r, θₖ from the k axis, then the azimuth φᵢⱼ, which is the naming used by ISO 80000-2 and by the physics and electromagnetics literature \cite{ISO80000, Ellingson, OpenStax}. The cylindrical labels follow the same split, with r and θᵢⱼ in Math mode and ρ and φᵢⱼ in Physics mode. The ij and k subscripts on the angles, state clearly the relation to the axis in both modes.
@@ -502,7 +502,7 @@ Spherical 3D & r & θₖ & φᵢⱼ & r & θz & φxy \\
 
 \twoshot{vdc-02}{Polar, \ctext{3Dxyz} clear. Label \ctext{[rθij]}, values \ctext{[2.24, 63.4°]}, tagged polar}{vdc-03}{Polar, \ctext{3Dxyz} set. Label \ctext{[rθxy]}, values \ctext{[2.24, 63.4°]}, tagged polar}
 
-    The radius is $\sqrt{1^{2} + 2^{2}\,}$ = 2.24 and the angle is arctan(2/1) = 63.4°.
+    The radius is $\sqrt{1^{2} + 2^{2}\,}$ = \ctext{2.24} and the angle is arctan(2/1) = \ctext{63.4°}.
 
     \subsection{3D Rectangular}
 
@@ -514,7 +514,7 @@ Spherical 3D & r & θₖ & φᵢⱼ & r & θz & φxy \\
 
     Two elements change from the rectangular form. The radius is the distance from the third axis, the angle is the azimuth measured in the plane of the first two axes from the first axis, and the third element is unchanged.
 
-    v = [2.24, 63.4°, 3] where the radius is $\sqrt{1^{2} + 2^{2}\,}$ = 2.24, the azimuth is arctan(2/1) = 63.4°, and the third element is 3. The values are the same in both modes. The radius symbol and the angle symbol follow the convention.
+    v = [2.24, 63.4°, 3] where the radius is $\sqrt{1^{2} + 2^{2}\,}$ = \ctext{2.24}, the azimuth is arctan(2/1) = 63.4°, and the third element is 3. The values are the same in both modes. The radius symbol and the angle symbol follow the convention.
 
 \twoshot{vdc-06}{Math mode, \ctext{3Dxyz} clear. Label \ctext{[rθij k]M}}{vdc-07}{Math mode, \ctext{3Dxyz} set. Label \ctext{[rθxy z]M}}
 
@@ -530,7 +530,7 @@ Spherical 3D & r & θₖ & φᵢⱼ & r & θz & φxy \\
 
 \twoshot{vdc-13}{Physics mode, \ctext{3Dxyz} clear. Label \ctext{[rθk φij]P}, values \ctext{[3.74, 36.7°, 63.4°]}}{vdc-14}{Physics mode, \ctext{3Dxyz} set. Label \ctext{[rθz φxy]P}, values \ctext{[3.74, 36.7°, 63.4°]}}
 
-    The radius is $\sqrt{1^{2} + 2^{2} + 3^{2}\,}$ = 3.74, the azimuth is 63.4° and the angle from the third axis is arccos(3 / 3.74) = 36.7°.
+    The radius is $\sqrt{1^{2} + 2^{2} + 3^{2}\,}$ = \ctext{3.74}, the azimuth is \ctext{63.4°} and the angle from the third axis is arccos(3 / 3.74) = \ctext{36.7°}.
 
     \subsection{Relation to Published Conventions}
 
@@ -549,10 +549,10 @@ Spherical 3D & r & θₖ & φᵢⱼ & r & θz & φxy \\
 \begin{tabular}{@{}l c c @{\hspace{2.4em}} r@{}}\toprule
 \hd{Quantity} & \hd{Math mode} & \hd{Physics mode} & \hd{Value} \\
 \midrule
-Distance from the origin & ρ & r & 3.74 \\
-Azimuth, in the i-j plane & θij & φij & 63.4° \\
-Angle from the k axis & φk & θk & 36.7° \\
-Distance from the k axis & r & ρ & 2.24 \\
+Distance from the origin & \ctext{ρ} & \ctext{r} & \ctext{3.74} \\
+Azimuth, in the i-j plane & \ctext{θ⒤⒥} & \ctext{φ⒤⒥} & \ctext{63.4°} \\
+Angle from the k axis & \ctext{φ⒦} & \ctext{θ⒦} & \ctext{36.7°} \\
+Distance from the k axis & \ctext{r} & \ctext{ρ} & \ctext{2.24} \\
 Axial coordinate & k or z & k or z & 3 \\
 \bottomrule\end{tabular}\end{minipage}\end{center}
 
@@ -693,7 +693,7 @@ Axial coordinate & k or z & k or z & 3 \\
 \endfoot
 \tblshot{18mm}{a20-28} & Creating 3D vector; to and from YX on stack: & \entry{1}\ \cmdmenu{EXIT}\ \entry{2}\ \cmdmenu{EXIT}\ \entry{3}\ \cmdmenu{\klEXZYXV} \newline \entry{1}\ \cmdmenu{EXIT}\ \entry{2°}\ \cmdmenu{EXIT}\ \entry{3°}\ \cmdmenu{\klEXZYXV} \newline \entry{1}\ \cmdmenu{EXIT}\ \entry{2°}\ \cmdmenu{EXIT}\ \entry{3}\ \cmdmenu{\klEXZYXV} \newline \entry{[1. 2.° 3.°]S}\ \cmdmenu{\klEXZYXV} \newline \entry{[1. 2.° 3.]C}\ \cmdmenu{\klEXZYXV} \newline \entry{[1. 2. 3.]}\ \cmdmenu{\klEXZYXV} & \ctext{X:[ijk] [1. 2. 3.]} \newline \ctext{X:[ρ θij ϕk] [1. 2.° 3.°]S} \newline \ctext{X:[rθij k] [1. 2.° 3.]C} \newline \ctext{Z: 1.; Y: 2.°; X: 3.°} \newline \ctext{Z: 1.; Y: 2.°; X: 3.} \newline \ctext{Z: 1.; Y: 2.; X: 3.} \\
 \addlinespace
-\tblshot{54mm}{a20-29} & Rectangular <> Spherical <> Cylindrical conversion ( \cmdmenu{→P} does \cmdmenu{→SPH}) & \entry{[1. 2.° 3.°]S}\ \cmdmenu{→R} \newline \entry{[1. 30.° 1.]C}\ \cmdmenu{→SPH} \newline \entry{[3.×√2 π/6r π/4r]S}\ \cmdmenu{→CYL} \newline \entry{[8. 30° 3.]}\ \cmdmenu{→R} \newline \entry{[3. 1. 0.]}\ \entry{0.5}\ \cmdmenu{yˣ}\ \cmdmenu{→SPH}  &\ctext{X:[ijk][0.052 0.002 .999]} \newline \ctext{X:[ρθij ϕk][√2 30.° 45.°]S} \newline \ctext{X: [rθij k] [3. π/6r 3.]C} \newline \ctext{X:[ijk] [4.×√3 4. 3.]} \newline \ctext{X:[ρθij ϕk] [2. 30° 90°]S} \\
+\tblshot{54mm}{a20-29} & Rectangular <> Spherical <> Cylindrical conversion ( \cmdmenu{→P} does \cmdmenu{→SPH}) & \entry{[1. 2.° 3.°]S}\ \cmdmenu{→R} \newline \entry{[1. 30.° 1.]C}\ \cmdmenu{→SPH} \newline \entry{[3.×√2 π/6r π/4r]S}\ \cmdmenu{→CYL} \newline \entry{[8. 30° 3.]}\ \cmdmenu{→R} \newline \entry{[3. 1. 0.]}\ \entry{0.5}\ \cmdmenu{\klYX}\ \cmdmenu{→SPH}  &\ctext{X:[ijk][0.052 0.002 .999]} \newline \ctext{X:[ρθij ϕk][√2 30.° 45.°]S} \newline \ctext{X: [rθij k] [3. π/6r 3.]C} \newline \ctext{X:[ijk] [4.×√3 4. 3.]} \newline \ctext{X:[ρθij ϕk] [2. 30° 90°]S} \\
 \addlinespace
 \tblshot{54mm}{a20-30} \newline \tblshot{18mm}{a20-31} & Change SPH or CYL  vector angle mode, e.g. To Multπ: & \entry{[1. -1.57r 3.14r]S}\ \cmdmenu{⇒MULπ} & \ctext{X:[ρθij ϕk][1. -0.5πr 1.πr]S} \\
 \addlinespace
@@ -727,11 +727,11 @@ Axial coordinate & k or z & k or z & 3 \\
 
     Convert: [x, y, z] → [r, θ, z] where r = $\sqrt{x^{2} + y^{2}\,}$, θ = atan2(y/x), z = z
 
-    r = $\sqrt{3^{2} + 4^{2}\,}$ = $\sqrt{25\,}$ = 5
+    r = $\sqrt{3^{2} + 4^{2}\,}$ = $\sqrt{25\,}$ = \ctext{5}
 
-    θ = arctan(4/3) = 53.130°
+    θ = arctan(4/3) = \ctext{53.130°}
 
-    z = 5
+    z = \ctext{5}
 
     >> Output: [r, θij, zk] = \ctext{[5 53.130° 5]C}
 
@@ -741,11 +741,11 @@ Axial coordinate & k or z & k or z & 3 \\
 
     Convert: [r, θij, zk] → [ρ, θij, φk] where ρ = $\sqrt{r^{2} + z^{2}\,}$, θ = θ, φ = atan2(r/z)
 
-    ρ = $\sqrt{5^{2} + 5^{2}\,}$ = $\sqrt{50\,}$ = 7.071
+    ρ = $\sqrt{5^{2} + 5^{2}\,}$ = $\sqrt{50\,}$ = \ctext{7.071}
 
-    θ = 53.130°
+    θ = \ctext{53.130°}
 
-    φ = arctan(5/5) = 45°
+    φ = arctan(5/5) = \ctext{45°}
 
     >> Output: [ρ, θij, φk] = \ctext{[7.071, 53.130°, 45°]S}
 
@@ -755,11 +755,11 @@ Axial coordinate & k or z & k or z & 3 \\
 
     Convert: [ρ, θᵢⱼ, φₖ] → xi~+ yj~+ zk~where x = ρ·sin(φₖ)·cos(θᵢⱼ), y = ρ·sin(φₖ)·sin(θᵢⱼ), z = ρ·cos(φₖ)
 
-    x = 7.071 · sin(45°) · cos(53.130°) = 7.071 · 0.707 · 0.6 = 3
+    x = 7.071 · sin(45°) · cos(53.130°) = 7.071 · 0.707 · 0.6 = \ctext{3}
 
-    y = 7.071 · sin(45°) · sin(53.130°) = 7.071 · 0.707 · 0.8 = 4
+    y = 7.071 · sin(45°) · sin(53.130°) = 7.071 · 0.707 · 0.8 = \ctext{4}
 
-    z = 7.071 · cos(45°) = 7.071 · 0.707 = 5
+    z = 7.071 · cos(45°) = 7.071 · 0.707 = \ctext{5}
 
     >> Output: [ijk]~r~= 3i~+ 4j~+ 5k~= \ctext{[3 4 5]}
 
@@ -769,9 +769,9 @@ Axial coordinate & k or z & k or z & 3 \\
 
     Convert: [x, y] → [r, θᵢⱼ] where r = $\sqrt{x^{2} + y^{2}\,}$, θᵢⱼ = atan2(y/x)
 
-    r = $\sqrt{3^{2} + 4^{2}\,}$ = $\sqrt{25\,}$ = 5
+    r = $\sqrt{3^{2} + 4^{2}\,}$ = $\sqrt{25\,}$ = \ctext{5}
 
-    θᵢⱼ = arctan(4/3) = 53.130°
+    θᵢⱼ = arctan(4/3) = \ctext{53.130°}
 
     >> Output: [r, θᵢⱼ] = \ctext{[5 53.130°]P}
 
@@ -781,9 +781,9 @@ Axial coordinate & k or z & k or z & 3 \\
 
     Convert: [r, θᵢⱼ] → xi~+ yj~where x = r·cos(θᵢⱼ), y = r·sin(θᵢⱼ)
 
-    x = 5 · cos(53.130°) = 5 · 0.6 = 3
+    x = 5 · cos(53.130°) = 5 · 0.6 = \ctext{3}
 
-    y = 5 · sin(53.130°) = 5 · 0.8 = 4
+    y = 5 · sin(53.130°) = 5 · 0.8 = \ctext{4}
 
     >> Output: r = 3i + 4j = \ctext{[3 4]}
 
@@ -805,7 +805,7 @@ Axial coordinate & k or z & k or z & 3 \\
 bearing and stored by name.}
 
 \shot[0.62\textwidth]{a20-44}{The ground velocity, the air velocity less the wind, converted
-back to polar. The result is 113.24 knots on a course of 051.94\textdegree.}
+back to polar. The result is \ctext{113.24} knots on a course of \ctext{051.94°}.}
 
 \shot[0.60\textwidth]{sketch-aircraft}{The three vectors. All angles are measured from the
 same 90\textdegree{} x-axis.}
@@ -824,7 +824,7 @@ same 90\textdegree{} x-axis.}
     \step{\cmdmenu{-}\ \cmdmenu{→P} \cmdmenu{STO}\ \vr{'AuxTh'}}{}
 \end{keying}
 
-    Result: 18.4190 MN at 75.3613° from the reference direction.
+    Result: \ctext{18.4190} MN at \ctext{75.3613°} from the reference direction.
 
 \shot[0.60\textwidth]{sketch-thrust}{The required resultant, the locked main engine thrust,
 and the auxiliary thrust that closes the triangle.}
