@@ -1440,9 +1440,9 @@
 #define ITM_1398                    1398 // General items / any items spare
 #define ITM_1399                    1399 // General items / any items spare
 #define ITM_1400                    1400 // General items / any items spare
-#define ITM_1401                    1401 // General items / any items spare
-#define ITM_1402                    1402 // General items / any items spare
-#define ITM_1403                    1403 // General items / any items spare
+#define VAR_Ip                      1401
+#define ITM_CLRTVM                  1402
+#define ITM_RSTTVM                  1403
 
 
 #define ITM_1COMPL                  1404
@@ -1489,11 +1489,11 @@
 #define ITM_DEG                     1445
 #define ITM_LOADEDFILE              1446
 #define ITM_SA                      1447
-#define ITM_1448                    1448 // General items / any items spare
+#define ITM_PMT_Beg                 1448
 #define ITM_DOT_PROD                1449
 #define ITM_DSTACK                  1450
 #define ITM_DMS                     1451
-#define ITM_CLTVM                   1452
+#define ITM_CLFIN                   1452
 #define ITM_DMY                     1453
 #define ITM_DtoJ                    1454
 #define ITM_DELITM                  1455
@@ -2723,7 +2723,7 @@
 #define ITM_2636                    2636
 #define ITM_2637                    2637
 #define ITM_2638                    2638 // General items / any items spare
-#define ITM_2639                    2639 // General items / any items spare
+#define ITM_STORCL_IP               2639
 #define ITM_STORCL_NPPER            2640
 #define ITM_STORCL_IPonA            2641
 #define ITM_STORCL_PV               2642

@@ -278,7 +278,7 @@ bool_t isFunctionOldParam16(uint16_t func) {
         ) {                                                            //allow interactive functions to clear the SolverReady flag
       currentSolverStatus &= ~SOLVER_STATUS_READY_TO_EXECUTE;
     }
-    if(indexOfItems[func].func != fnTvmVar && (calcMode == CM_NORMAL || calcMode == CM_NIM) &&
+    if(indexOfItems[func].func != fnTvmVar && indexOfItems[func].func != fnTvmVarIp && (calcMode == CM_NORMAL || calcMode == CM_NIM) &&
         currentMenu() == -MNU_TVM &&
         (currentSolverStatus & SOLVER_STATUS_TVM_APPLICATION)) {       //clear execute flag, to prioritise entry, on all keys except the actual variable keys
       currentSolverStatus &= ~SOLVER_STATUS_READY_TO_EXECUTE;
@@ -1390,6 +1390,10 @@ bool_t isFunctionOldParam16(uint16_t func) {
   void fnTvmVar                    (uint16_t unusedButMandatoryParameter) {}
   void fnTvmBeginMode              (uint16_t unusedButMandatoryParameter) {}
   void fnTvmEndMode                (uint16_t unusedButMandatoryParameter) {}
+  void fnClrTvm                    (uint16_t unusedButMandatoryParameter) {}
+  void fnRstTvm                    (uint16_t unusedButMandatoryParameter) {}
+  void fnTvmBegToggle              (uint16_t unusedButMandatoryParameter) {}
+  void fnTvmVarIp                  (uint16_t unusedButMandatoryParameter) {}
   void fnAssign                    (uint16_t unusedButMandatoryParameter) {}
   void fnItemTimerApp              (uint16_t unusedButMandatoryParameter) {}
   void fnAddTimerApp               (uint16_t unusedButMandatoryParameter) {}
@@ -1555,7 +1559,7 @@ bool_t isFunctionOldParam16(uint16_t func) {
   void fnConfirmationYes          (uint16_t unusedButMandatoryParameter) {}   //DL
   void fnConfirmationNo           (uint16_t unusedButMandatoryParameter) {}   //DL
   void fnLoadedFile               (uint16_t unusedButMandatoryParameter) {}
-  void fnResetTVM                 (uint16_t unusedButMandatoryParameter) {}
+  void fnClearAllFin              (uint16_t unusedButMandatoryParameter) {}
   void fnEff                      (uint16_t unusedButMandatoryParameter) {}
   void fnEffToI                   (uint16_t unusedButMandatoryParameter) {}
   void pemAlphaEdit               (uint16_t unusedButMandatoryParameter) {}
@@ -3257,9 +3261,9 @@ TO_QSPI const item_t indexOfItems[] = {
 /* 1398 */  { itemToBeCoded,                   NOPARAM,                     "1398",                                        "1398",                                        (0 << TAM_MAX_BITS) |     0, CAT_FREE | SLS_UNCHANGED | US_UNCHANGED | EIM_DISABLED | PTP_DISABLED     | HG_ENABLED         },
 /* 1399 */  { itemToBeCoded,                   NOPARAM,                     "1399",                                        "1399",                                        (0 << TAM_MAX_BITS) |     0, CAT_FREE | SLS_UNCHANGED | US_UNCHANGED | EIM_DISABLED | PTP_DISABLED     | HG_ENABLED         },
 /* 1400 */  { itemToBeCoded,                   NOPARAM,                     "1400",                                        "1400",                                        (0 << TAM_MAX_BITS) |     0, CAT_FREE | SLS_UNCHANGED | US_UNCHANGED | EIM_DISABLED | PTP_DISABLED     | HG_ENABLED         },
-/* 1401 */  { itemToBeCoded,                   NOPARAM,                     "1401",                                        "1401",                                        (0 << TAM_MAX_BITS) |     0, CAT_FREE | SLS_UNCHANGED | US_UNCHANGED | EIM_DISABLED | PTP_DISABLED     | HG_ENABLED         },
-/* 1402 */  { itemToBeCoded,                   NOPARAM,                     "1402",                                        "1402",                                        (0 << TAM_MAX_BITS) |     0, CAT_FREE | SLS_UNCHANGED | US_UNCHANGED | EIM_DISABLED | PTP_DISABLED     | HG_ENABLED         },
-/* 1403 */  { itemToBeCoded,                   NOPARAM,                     "1403",                                        "1403",                                        (0 << TAM_MAX_BITS) |     0, CAT_FREE | SLS_UNCHANGED | US_UNCHANGED | EIM_DISABLED | PTP_DISABLED     | HG_ENABLED         },
+/* 1401 */  { fnTvmVarIp,                      RESERVED_VARIABLE_IP,        "i%",                                          "i%",                                          (0 << TAM_MAX_BITS) |     0, CAT_RVAR | SLS_UNCHANGED | US_UNCHANGED | EIM_DISABLED | PTP_NONE         | HG_ENABLED         },
+/* 1402 */  { fnClrTvm,                        NOPARAM,                     "CLRTVM",                                      "CLRTVM",                                      (0 << TAM_MAX_BITS) |     0, CAT_FNCT | SLS_ENABLED   | US_ENABL_XEQ | EIM_DISABLED | PTP_NONE         | HG_ENABLED         },
+/* 1403 */  { fnRstTvm,                        NOPARAM,                     "RSTTVM",                                      "RSTTVM",                                      (0 << TAM_MAX_BITS) |     0, CAT_FNCT | SLS_ENABLED   | US_ENABL_XEQ | EIM_DISABLED | PTP_NONE         | HG_ENABLED         },
 
 
 /* 1404 */  { fnIntegerMode,                   SIM_1COMPL,                  "1COMPL",                                      "1COMPL",                                      (0 << TAM_MAX_BITS) |     0, CAT_FNCT | SLS_ENABLED   | US_ENABLED   | EIM_DISABLED | PTP_NONE         | HG_ENABLED         },
@@ -3306,11 +3310,11 @@ TO_QSPI const item_t indexOfItems[] = {
 /* 1445 */  { fnAngularMode,                   amDegree,                    "DEG",                                         "DEG",                                         (0 << TAM_MAX_BITS) |     0, CAT_FNCT | SLS_ENABLED   | US_ENABLED   | EIM_DISABLED | PTP_NONE         | HG_ENABLED         },
 /* 1446 */  { fnLoadedFile,                    NOPARAM,                     "STATE#",                                      "STATE#",                                      (0 << TAM_MAX_BITS) |     0, CAT_FNCT | SLS_ENABLED   | US_ENABLED   | EIM_DISABLED | PTP_NONE         | HG_ENABLED         | RESULT_IN_X },
 /* 1447 */  { fnStatSa,                        NOPARAM,                     "s(a)",                                        "s(a)",                                        (0 << TAM_MAX_BITS) |     0, CAT_FNCT | SLS_ENABLED   | US_ENABLED   | EIM_DISABLED | PTP_NONE         | HG_ENABLED         | RESULT_IN_X },
-/* 1448 */  { itemToBeCoded,                   NOPARAM,                     "1448",                                        "1448",                                        (0 << TAM_MAX_BITS) |     0, CAT_FREE | SLS_UNCHANGED | US_UNCHANGED | EIM_DISABLED | PTP_DISABLED     | HG_ENABLED         },
+/* 1448 */  { fnTvmBegToggle,                  NOPARAM,                     "PmtBeg",                                      "Beg",                                         (0 << TAM_MAX_BITS) |     0, CAT_FNCT | SLS_UNCHANGED | US_UNCHANGED | EIM_DISABLED | PTP_DISABLED     | HG_ENABLED         },
 /* 1449 */  { fnDot,                           NOPARAM,                     "DOT",                                         "dot",                                         (0 << TAM_MAX_BITS) |     0, CAT_FNCT | SLS_ENABLED   | US_ENABLED   | EIM_DISABLED | PTP_NONE         | HG_ENABLED         | RESULT_IN_X },
 /* 1450 */  { fnDisplayStack,                  TM_VALUE,                    "dSTACK",                                      "dSTACK",                                      (1 << TAM_MAX_BITS) |     4, CAT_FNCT | SLS_ENABLED   | US_ENABLED   | EIM_DISABLED | PTP_NUMBER_8     | HG_ENABLED         },
 /* 1451 */  { fnAngularMode,                   amDMS,                       "D.MS",                                        "D.MS",                                        (0 << TAM_MAX_BITS) |     0, CAT_FNCT | SLS_ENABLED   | US_ENABLED   | EIM_DISABLED | PTP_NONE         | HG_ENABLED         },
-/* 1452 */  { fnResetTVM,                      NOPARAM,                     "CLTVM",                                       "CLTVM",                                       (0 << TAM_MAX_BITS) |     0, CAT_FNCT | SLS_ENABLED   | US_ENABL_XEQ | EIM_DISABLED | PTP_NONE         | HG_ENABLED         },
+/* 1452 */  { fnClearAllFin,                   NOPARAM,                     "CLFIN",                                       "CLFIN",                                       (0 << TAM_MAX_BITS) |     0, CAT_FNCT | SLS_ENABLED   | US_ENABL_XEQ | EIM_DISABLED | PTP_NONE         | HG_ENABLED         },
 /* 1453 */  { fnSetDateFormat,                 ITM_DMY,                     "DMY",                                         "DMY",                                         (0 << TAM_MAX_BITS) |     0, CAT_FNCT | SLS_ENABLED   | US_ENABLED   | EIM_DISABLED | PTP_NONE         | HG_ENABLED         },
 /* 1454 */  { fnDateToJulian,                  NOPARAM,                     DT STD_RIGHT_ARROW "J",                        DT STD_RIGHT_ARROW "J",                        (0 << TAM_MAX_BITS) |     0, CAT_FNCT | SLS_ENABLED   | US_ENABLED   | EIM_DISABLED | PTP_NONE         | HG_ENABLED         | RESULT_IN_X },
 /* 1455 */  { fnDeleteVariable,                TM_DELITM,                   "DELITM",                                      "DELITM",                                      (0 << TAM_MAX_BITS) |     0, CAT_FNCT | SLS_UNCHANGED | US_CANCEL    | EIM_DISABLED | PTP_REGISTER     | HG_ENABLED         },
@@ -4522,7 +4526,7 @@ TO_QSPI const item_t indexOfItems[] = {
 /* 2636 */  { itemToBeCoded,                   NOPARAM,                     "2636_rsv",                                    "2636_rsv",                                    (0 << TAM_MAX_BITS) |     0, CAT_FREE | SLS_UNCHANGED | US_UNCHANGED | EIM_DISABLED | PTP_DISABLED    | HG_ENABLED          },
 /* 2637 */  { itemToBeCoded,                   NOPARAM,                     "2637_rsv",                                    "2637_rsv",                                    (0 << TAM_MAX_BITS) |     0, CAT_FREE | SLS_UNCHANGED | US_UNCHANGED | EIM_DISABLED | PTP_DISABLED    | HG_ENABLED          },
 /* 2638 */  { itemToBeCoded,                   NOPARAM,                     "2638",                                        "2638",                                        (0 << TAM_MAX_BITS) |     0, CAT_FREE | SLS_UNCHANGED | US_UNCHANGED | EIM_DISABLED | PTP_DISABLED     | HG_ENABLED         },
-/* 2639 */  { itemToBeCoded,                   NOPARAM,                     "2639",                                        "2639",                                        (0 << TAM_MAX_BITS) |     0, CAT_FREE | SLS_UNCHANGED | US_UNCHANGED | EIM_DISABLED | PTP_DISABLED     | HG_ENABLED         },
+/* 2639 */  { addItemToBuffer,                 RESERVED_VARIABLE_IP,        "i%",                                          "i%",                                          (0 << TAM_MAX_BITS) |     0, CAT_NONE | SLS_UNCHANGED | US_UNCHANGED | EIM_DISABLED | PTP_DISABLED     | HG_DISABLED        },
 /* 2640 */  { addItemToBuffer,                 RESERVED_VARIABLE_NPPER,     "n",                                           "n",                                           (0 << TAM_MAX_BITS) |     0, CAT_NONE | SLS_UNCHANGED | US_UNCHANGED | EIM_DISABLED | PTP_DISABLED     | HG_DISABLED        },
 /* 2641 */  { addItemToBuffer,                 RESERVED_VARIABLE_IPONA,     "I/a",                                         "I/a",                                         (0 << TAM_MAX_BITS) |     0, CAT_NONE | SLS_UNCHANGED | US_UNCHANGED | EIM_DISABLED | PTP_DISABLED     | HG_DISABLED        },
 /* 2642 */  { addItemToBuffer,                 RESERVED_VARIABLE_PV,        "PV",                                          "PV",                                          (0 << TAM_MAX_BITS) |     0, CAT_NONE | SLS_UNCHANGED | US_UNCHANGED | EIM_DISABLED | PTP_DISABLED     | HG_DISABLED        },
