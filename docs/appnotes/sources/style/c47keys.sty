@@ -89,6 +89,13 @@
 \newcommand{\klTOP}{→P}         % U+2192  STD_RIGHT_ARROW
 \newcommand{\klTOI}{→I}         % U+2192  STD_RIGHT_ARROW
 
+% --- spacing inside a legend ----------------------------------------------------------------------
+% Two firmware spaces have no printable glyph, so they are set as a width rather than typed.
+% STD_SPACE_6_PER_EM U+2006 separates the parts of a legend; \, is close enough at 1/6 em.
+% STD_SPACE_HAIR U+200A separates the elements of a display label; the font gives it an advance of
+% 50/1000 em, so \klhair sets exactly that. Neither draws anything; both take width.
+\newcommand{\klhair}{\hspace{0.05em}}
+
 % --- the 2D and 3D vector menus -------------------------------------------------------------------
 % Where a legend comes from. fonts.h gives the GLYPH, items.c gives the STRING: the two name fields of
 % an item are the catalogue name and the soft-key name, and the soft-key name is the legend the menu
@@ -115,6 +122,13 @@
 \newcommand{\klVIIIi}{΁₃[100]}          % item 2479
 \newcommand{\klVIIIj}{΁₃[010]}          % item 2480
 \newcommand{\klVIIIk}{΁₃[001]}          % item 2481
+
+% --- the matrix inverse and transpose -------------------------------------------------------------
+% items.c 1704 and 1705 carry the superscript inside the name, drawn with the firmware's own
+% superscript family: STD_SUP_MINUS U+216B and STD_SUP_1 U+2161, not U+207B U+00B9, which this font
+% does not have.
+\newcommand{\klMINV}{[M]ⅫⅡ}      % item 1705  "[M]" STD_SUP_MINUS STD_SUP_1
+\newcommand{\klMTRANS}{[M]⊤}     % item 1704  "[M]" STD_TRANSPOSED, U+22A4, not the U+1D40 superscript T
 
 % --- vectors and barred variables ----------------------------------------------------------------
 % The firmware draws a barred variable as one glyph rather than as a letter under a combining bar, and
