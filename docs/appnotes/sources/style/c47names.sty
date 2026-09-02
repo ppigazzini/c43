@@ -1,4 +1,4 @@
-% c47names.sty — the shared C47/R47 naming vocabulary: the macros that
+% c47names.sty -- the shared C47/R47 naming vocabulary: the macros that
 % say what a piece of text IS (a command, a menu, a flag, a variable),
 % as opposed to how it looks.
 %
@@ -9,7 +9,7 @@
 % about what \cmd means.
 %
 % That agreement is the point. The manual runs three checkers over its
-% own source — refdb47-check-commands, -check-keys and -check-stamp —
+% own source -- refdb47-check-commands, -check-keys and -check-stamp --
 % which verify every \cmd, \cmdmenu and key legend against RefDB47, a
 % regenerable SQLite mirror of this firmware's items.c, softmenus.c,
 % assign.c, defines.h and fonts.h. Those checkers can only be pointed
@@ -20,7 +20,7 @@
 %
 % Two document families describe this firmware: the application notes
 % in this tree, and the owner's manual in h2x/c47-wiki. They should
-% look different, and they do — that is c47appnote.sty's job here and
+% look different, and they do -- that is c47appnote.sty's job here and
 % c47design.sty's job there. What they should NOT differ on is what a
 % piece of markup means, and until now they did:
 %
@@ -42,15 +42,44 @@
 % at \menu below.
 %
 % ---------------------------------------------------------------------
+% What v1.0 adds: umbrellas
+%
+% v0.1 shipped 2026-08-11, with Jaco's \RequirePackage{xcolor} fix on
+% 2026-08-13. This is v1.0: with the keystroke family declared, the file
+% covers what both document families write.
+%
+% v0.1 moved the naming macros here and left the keystroke macros where
+% they were. So the same vocabulary is still declared twice, one layer
+% down: \key, \fkey, \gkey and \mkey are defined in c47appnote.sty and
+% again -- twice, once per \keystyle -- in the manual's c47design.sty,
+% with nothing anywhere saying what they MEAN. The gap is not
+% theoretical. An EMPTY argument to a shift macro means the shift key
+% itself in the manual -- \fkey{} 24 times, \gkey{} 26 -- where the same
+% macro in c47appnote.sty would draw a stray empty cap for it.
+%
+% An umbrella closes that without touching either design: the meaning is
+% declared and documented here, the drawing stays where it is. Every
+% umbrella is a deferred \providecommand, so a design package that
+% defines the macro wins outright and no document changes appearance.
+% What they buy:
+%
+%   * one written contract per keystroke concept -- which is what
+%     refdb47-check-keys.py validates a legend against, and it can only
+%     be pointed at both document families once the contract is shared;
+%   * three macros the manual lacks (\fmkey, \gmkey, \lkey) and one the
+%     notes lack (\mvia), each already proven in the other tree;
+%   * a document that loads c47names.sty ALONE still compiles.
+%
+% ---------------------------------------------------------------------
 % Two rules this package will not break
 %
-% 1. EVERY MACRO HERE IS FRAGILE (plain \newcommand — no
-%    \NewDocumentCommand, no optional arguments, no
+% 1. EVERY MACRO THAT WRITES AN INDEX ENTRY IS FRAGILE (plain
+%    \newcommand -- no \NewDocumentCommand, no optional arguments, no
 %    \DeclareRobustCommand).
 %
 %    A macro with an optional argument is self-protecting. Inside a
 %    \caption or a \section title it therefore survives into the .lot /
-%    .toc *unexpanded* and runs again when that list is typeset — at
+%    .toc *unexpanded* and runs again when that list is typeset -- at
 %    which point its \index fires with a front-matter page number. A
 %    fragile macro instead expands at write time, where
 %    \addcontentsline's \let\index\relax neutralises it. This is not
@@ -59,15 +88,27 @@
 %    (h2x/c47-wiki, tex/DONE.md, 2026-08-11). Hence \cmdi{KEY}{X} rather than
 %    \cmd[KEY]{X}, and \menuat rather than \menu with an optional slot.
 %
+%    The rule is about the index write, not about robustness for its own
+%    sake, and v0.1 overstated it: \file below is a \NewDocumentCommand
+%    and therefore robust ON PURPOSE -- it writes no index entry and is
+%    wanted inside a caption, where a fragile \texttt would break. The
+%    keystroke umbrellas are the same case. Read the rule as: nothing
+%    that can fire \index may be self-protecting.
+%
 % 2. APPEARANCE BELONGS TO THE DESIGN LAYER. Anything that draws a key
-%    cap defers to that layer's \mkey — c47appnote.sty's here,
-%    c47design.sty's in the manual. This package decides only which
+%    cap defers to that layer's \mkey -- c47appnote.sty's here,
+%    c47design.sty's in the manual. This package settles only which
 %    concept is which.
+%
+%    That is also the whole of what an umbrella does. It states a
+%    meaning and supplies a plain fallback for a document that has no
+%    design layer at all; the moment one is loaded, the fallback is a
+%    no-op. An umbrella never draws anything a reader can see.
 %
 % ---------------------------------------------------------------------
 
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{c47names}[2026/08/11 v0.1 C47/R47 semantic markup]
+\ProvidesPackage{c47names}[2026/08/25 v1.0 C47/R47 semantic markup]
 
 % warnink below is a colour, and \HW and \TODO print in it.
 \RequirePackage{xcolor}
@@ -76,9 +117,11 @@
 % layer. Each is a \providecommand, so whichever design package is
 % loaded first wins and these are no-ops:
 %
-%   \mkey    soft-key cap        — c47design.sty and c47appnote.sty both have it
-%   \lsc     letter-spaced caps  — c47appnote.sty only
-%   warnink  the accent colour   — both
+%   \lsc     letter-spaced caps  -- c47appnote.sty only
+%   warnink  the accent colour   -- both
+%
+% \mkey used to be borrowed here too. It is now declared alongside the
+% keystroke family below, on the same terms.
 %
 % The fallbacks exist so the package is usable on its own and so
 % adoption cannot fail on a missing definition in whichever tree
@@ -90,18 +133,72 @@
 % non-question: whoever defines these during the preamble wins, and
 % these apply only if nobody did.
 \AtBeginDocument{%
-  \providecommand{\mkey}[1]{\texttt{#1}}%
   \providecommand{\lsc}[1]{\MakeUppercase{#1}}%
   \@ifundefined{color@warnink}{\definecolor{warnink}{HTML}{B3261E}}{}%
 }
 
 % ---------------------------------------------------------------------
+% Keystrokes -- the umbrella family
+%
+% What the reader is told to press. The concepts are shared; the caps
+% are not. c47appnote.sty draws them in TikZ, c47design.sty draws them
+% two ways (\keystyle{caps} and \keystyle{text}), and this package draws
+% nothing a reader can see.
+%
+% \key{7}        press the key whose primary legend is 7
+% \fkey{MODE}    f shift, then the key whose orange label is MODE
+% \gkey{CLK}     g shift, then the key whose blue label is CLK
+% \mkey{DEG}     a soft key, named by the label the display prints
+%                above it -- this is \cmdmenu's renderer
+% \fmkey{U.P}    f shift, then the soft key printed with U.P on its orange row
+% \gmkey{REGR}   g shift, then the soft key printed with REGR on its blue row
+% \lkey{f}       a long press
+% \mvia{X}{Y}    how a soft key is reached -- which menu, which of its
+%                eighteen slots -- set after the label it annotates:
+%                \cmdmenu{$\Rightarrow$MUL$\pi$}\mvia{\gkey{TRG}}{\fkey{F5}}
+%
+% THE EMPTY ARGUMENT IS PART OF THE CONTRACT. \fkey{} and \gkey{} mean
+% the shift key ITSELF, not a shifted key with a blank legend -- the
+% manual writes \fkey{} 24 times and \gkey{} 26. The soft-key forms
+% \fmkey{} and \gmkey{} read the same way; nothing writes them yet. A
+% design layer must emit the badge alone and no cap, which the fallbacks
+% below do. This is written down here precisely because all four of
+% c47appnote.sty's shift macros do the opposite, and nothing else in
+% either tree states which reading is right.
+%
+% ROBUSTNESS IS THE DESIGN LAYER'S JOB, and it is not optional for a
+% drawn cap: a tikzpicture cannot survive being written to a .toc, and
+% cannot run inside a PDF bookmark at all. A \key in a section title
+% therefore needs \DeclareRobustCommand plus \texorpdfstring -- see rule
+% 1 above for why the index macros here need the opposite. c47design.sty
+% does this; c47appnote.sty's \key is fragile, which no note has tripped
+% over only because none of them puts a cap in a heading.
+%
+% All eight are \providecommand and deferred to \AtBeginDocument, so
+% load order is a non-question and no existing document changes.
+% ---------------------------------------------------------------------
+\newcommand{\cname@shift}[3]{%
+  \textsf{\textbf{#1}}%
+  \if\relax\detokenize{#3}\relax\else\,#2{#3}\fi}
+
+\AtBeginDocument{%
+  \providecommand{\key}[1]{\textsf{\textbf{[#1]}}}%
+  \providecommand{\mkey}[1]{\texttt{#1}}%
+  \providecommand{\fkey}[1]{\cname@shift{f}{\key}{#1}}%
+  \providecommand{\gkey}[1]{\cname@shift{g}{\key}{#1}}%
+  \providecommand{\fmkey}[1]{\cname@shift{f}{\mkey}{#1}}%
+  \providecommand{\gmkey}[1]{\cname@shift{g}{\mkey}{#1}}%
+  \providecommand{\lkey}[1]{\key{#1}\,\textsf{\footnotesize\lsc{long}}}%
+  \providecommand{\mvia}[2]{\nobreakspace(#1\hspace{0.55em}#2)}%
+}
+
+% ---------------------------------------------------------------------
 % Index hooks
 %
-% The manual carries a command index; the application notes do not.
+% The manual has a command index; the application notes do not.
 % Rather than fork \cmd, the index write is a hook that defaults to
-% nothing. A document that wants an index redefines the two hooks in
-% its preamble — see the manual's C47_R47_calc.tex for the live
+% nothing. A document needing an index redefines the two hooks in
+% its preamble -- see the manual's C47_R47_calc.tex for the live
 % example:
 %
 %   \renewcommand{\cnameindexcmd}[1]{\index[commands]{#1|hyperpage}}
@@ -121,23 +218,29 @@
 %
 % \cmdi exists because makeindex reserves | ! " and @, and C47 command
 % names use three of them as ordinary text: |x|, x!, f". Left
-% unquoted each fails silently and differently — a rejected entry, a
+% unquoted each fails silently and differently -- a rejected entry, a
 % stray sub-entry, or a literal "NAME|hyperpage" with a dead page
 % reference. Quote by doubling behind a quote character:
 %
 %   \cmdi{x"!}{x!}      \cmdi{"|x"|}{|x|}      \cmdi{f""}{f"}
 %
 % The second use of \cmdi has nothing to do with quoting: a keystroke
-% repeated for effect should still index under the single command —
+% repeated for effect should still index under the single command --
 % \cmdi{ENTER}{ENTER\,ENTER\,ENTER}.
 %
 % The M forms exist only because an index key cannot contain $…$.
-% Choose between \cmd and \cmdmenu by what the name IS — a catalog
-% identifier or a bezel label — never by whether it happens to contain
+% Choose between \cmd and \cmdmenu by what the name IS -- a catalog
+% identifier or a display label -- never by whether it happens to contain
 % maths.
+%
+% \cmd is \cmdi with the name used as its own index key, and states so
+% rather than repeating the definition -- one place to change how a
+% command name is set. \cmdM cannot be written that way: \cmdi with an
+% empty key would emit \index{|hyperpage}, a rejected entry rather than
+% no entry.
 % ---------------------------------------------------------------------
-\newcommand{\cmd}[1]{\cnameindexcmd{#1}\texttt{#1}}
 \newcommand{\cmdi}[2]{\cnameindexcmd{#1}\texttt{#2}}
+\newcommand{\cmd}[1]{\cmdi{#1}{#1}}
 \newcommand{\cmdM}[1]{\texttt{#1}}
 
 % ---------------------------------------------------------------------
@@ -147,12 +250,14 @@
 % \cmdmenui{KEY}{X}  ditto, with an explicit index key
 % \cmdmenuM{$…$}     ditto, math argument, never indexed
 %
-% M.FIND is labelled FIND on its soft-key; \cmdmenu{FIND} says "this
-% is that bezel label", which is what refdb47-check-commands.py checks
+% M.FIND is labelled FIND on its soft-key; \cmdmenu{FIND} states "this
+% is that display label", which is what refdb47-check-commands.py checks
 % against softmenu_name rather than catalog_name.
+%
+% Same relationship as \cmd to \cmdi, for the same reason.
 % ---------------------------------------------------------------------
-\newcommand{\cmdmenu}[1]{\cnameindexmenu{#1}\mkey{#1}}
 \newcommand{\cmdmenui}[2]{\cnameindexmenu{#1}\mkey{#2}}
+\newcommand{\cmdmenu}[1]{\cmdmenui{#1}{#1}}
 \newcommand{\cmdmenuM}[1]{\mkey{#1}}
 
 % ---------------------------------------------------------------------
@@ -163,12 +268,12 @@
 %
 % This is the one place where the two definitions genuinely conflicted:
 % \menu took one argument here and two in the manual. They are not the
-% same concept — the manual's second argument is a soft-key position
-% *inside* the menu, not part of its name — so the resolution is two
+% same concept -- the manual's second argument is a soft-key position
+% *inside* the menu, not part of its name -- so the resolution is two
 % macros rather than one macro with two arities.
 %
 % \menu keeps THIS tree's one-argument signature. All 14 call-sites in
-% the application notes stand unchanged; the manual absorbed all 68 of
+% the application notes are unchanged; the manual absorbed all 68 of
 % the edits on its side.
 %
 % THE ONE VISIBLE CHANGE IN THIS MERGE REQUEST: the brackets. They are
@@ -191,7 +296,7 @@
 %
 % Manual-only today; neither is defined in c47appnote.sty, so both
 % move across unopposed. \flag is checkable against refdb47's `flag`
-% table on the same footing as \cmd — see the migration path in the
+% table on the same footing as \cmd -- see the migration path in the
 % proposal.
 % ---------------------------------------------------------------------
 \newcommand{\flag}[1]{\texttt{#1}}

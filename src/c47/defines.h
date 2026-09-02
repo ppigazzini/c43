@@ -1525,6 +1525,7 @@ static inline uint8_t regCtoKS(const int16_t regC) {
 
 #define NUMBER_OF_DYNAMIC_SOFTMENUS               22
 #define SOFTMENU_HEIGHT                           23
+#define Y_POSITION_OF_MENU_TOP                   (SCREEN_HEIGHT - SOFTMENU_HEIGHT*3) // 171, first row of the three softkey rows, where fnMenuDump() and SNAPMENU start
 
 
 // Status bar updating mode
@@ -1970,7 +1971,8 @@ static inline uint8_t regCtoKS(const int16_t regC) {
 #define CATALOG_ALLVARS                           20
 #define CATALOG_NUMBRS                            21
 #define CATALOG_FCNS_EIM                          22
-#define NUMBER_OF_CATALOGS                        23
+#define CATALOG_USRMENU                           23
+#define NUMBER_OF_CATALOGS                        24
 
 // String comparison type
 #define CMP_BINARY                                 0
@@ -2098,7 +2100,7 @@ static inline uint8_t regCtoKS(const int16_t regC) {
 #define SIGMA_YMAX   (statisticalSumsPointer + SUM_YMAX  ) // could be a real34. No, this must be old. SIGMA_** is a Real.
 
 #define MAX_NUMBER_OF_GLYPHS_IN_STRING           508 //WP=196: Change to 512 less 3, Also change error message 33, and AIM_BUFFER_LENGTH, and MAXLINES
-#define NUMBER_OF_GLYPH_ROWS                     284 //Used in the font browser application
+#define NUMBER_OF_GLYPH_ROWS                     291 //Used in the font browser application
 
 #define YY_OFF                                     2 // 2 is off and gets transferred to bit 15 (32768 + YY)
 #define YY_TRACKING                                1 // 1 gets transferred to bit 14 (16384 + YY)

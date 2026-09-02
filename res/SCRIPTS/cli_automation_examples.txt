@@ -114,6 +114,11 @@ Register / named variable / flag write and read (complex values in braces; strin
   A one-letter name given to var is the lettered register, not a variable of that name:  var x 5  writes stack register X, the same rule as  STO A  in a program. Name
   a variable with two letters or more and it is unambiguous. The single letter reads as the named variable on the solver and integrator operands only, so  xeq SOLVE x
   and  ∫f d x  do reach a variable called x.
+  reg decides the type from the text, so a value that reads as a number is stored as one and never as a string:  reg X 0123456789  gives a long integer and reads back
+  123456789, the leading zero gone. Text a number parser refuses is stored as a string:  reg X ABCDEFGHIJ  gives a 10 glyph string and  +  on two of them concatenates.
+  Write a string test with letters or glyphs, never with digits, or the case silently tests arithmetic instead:
+  ./t47 --reset -e 'reg X 0123456789; puts "X=[reg X]"'                                  (123456789, a long integer)
+  ./t47 --reset -e 'reg X ABCDEFGHIJ; puts "X=[reg X]"'                                  (ABCDEFGHIJ, a string)
 
 Distribution functions take their parameters from the stat registers, not from the stack:
   Only the value goes in X. The Weibull pdf reads the shape from Q and the scale from S, so a scripted call writes those two with reg and keys in the value alone.
@@ -142,6 +147,11 @@ State save/load and register assertions (savest/loadst take a filename):
   (m.dim dims a register to Y x X reals, rcl recalls it, 42dim# drops the X-matrix dimensions to Y=rows, X=cols.
    reg <name> reads a register's display string but returns <unsupported> for a matrix, so assert dimensions via 42DIM#.
    Register data also moves through hand-written .d47 files; format in AN0025.)
+
+Build a 3D vector, tag it spherical, and capture it under the VECTOR menu:
+  ./t47 --reset --exec 'flag BOLD 1; flag SIG0 0; sig 2; nim 1; nim 2; nim 3; xeq "zyx↔ ΁₃"; →sph; openm VECTOR; snap'
+  (nim fills Z, Y then X. →sph tags the display, the stored value stays rectangular. openm and menu VECTOR give byte-identical captures.
+   flag reaches BOLD and SIG0; the bold and sig0 commands only set. Defaults are BOLD clear, SIG0 set. Screen: [ρθᵢⱼφₖ]M [ 3.74  63.4°  36.7° ]S.)
 
 A function a softmenu starts, headless (the equation derivative):
   menu <name> officially opens the menu and works on headless too. Use braces because an apostrophe is not Jim quoting, and a script file because
@@ -185,7 +195,7 @@ so TAM and softmenu decode need press. Matrix editor, cursor to 2;2:
   (lowercase i = @f @k 08; F2 opens αMath, @k 22 x3 pages to the ℂ ℐ ℕ ℚ ℝ ℤ row, @g F1 = ℂ. After i ℂ a typed 1 is complex; ℝ = @g F5 for i ℝ.)
 
 SHOW (all-digit view). With the default snap one show is enough. Under --snapskiprefresh nothing repaints, so the capture holds the screen from before and you need a
-second show, or a page key, to paint the first. One page per run:
+second show, or a page key, to paint the first. A capture no longer ends the view, so one run takes as many pages as you ask for, each after its own R/S:
   long int, big font:    ./t47 --reset --exec 'nim 123456789012345678901234567890; show; snap'
   long int, small font:  ./t47 --reset --exec 'nim 2; nim 1500; yˣ; show; snap'   (over 170 glyphs)
   real, 34 digits:       ./t47 --reset --exec 'nim 1; nim 3; ÷; show; snap'
@@ -193,7 +203,11 @@ second show, or a page key, to paint the first. One page per run:
   page 2:                ./t47 --reset --exec 'nim 2; nim 1500; yˣ; show; press R/S; snap'
   tiny font:             ./t47 --reset --exec 'nim 2; nim 1500; yˣ; show; press R/S; press R/S; snap'
   other register:        ./t47 --reset --exec 'nim 7; nim 9; show; press "@k 17"; snap'   ("@k 17" up and "@k 22" down step to another register)
+  every page, one run:   ./t47 --reset --exec 'nim 2; nim 1500; yˣ; show; snap p1; press R/S; snap p2; press R/S; snap p3; press R/S; snap p4'
   (R/S cycles small-font pages of 10 lines, then tiny, then back to page 1; a page count over 2 needs a longer number.)
+  A string pages the same way: big font up to four lines, then standard pages, then tiny, then back. A page with more to come ends in an ellipsis and the next one starts
+  on the glyph it replaced, so nothing is dropped or repeated:
+  ./t47 --reset --exec 'reg X ABCDEFGHIJ; show; snap s1; press R/S; snap s2; press R/S; snap s3'      (s1 big font, s2 standard, s3 tiny)
 
 Temporary information screens (WHO, VERS, STO/RCL and the rest of the TI_ set): a plain snap captures these on its own.
   ./t47 --reset --exec 'who; snap'
@@ -205,9 +219,9 @@ its blank status bar instead.
 
 Conversions have no command name: the CONV menu items are outside the catalog, so none is registered and xeq answers "not found as label or function". Drive a
 conversion as a program step:  1  stone→kg  gives 6.35029318.
-  The other route needs no program: menu opens the conversion softmenu headless and its softkeys run the items. F1..F6 are items 1 to 6, @f F1..F6 items 7 to 12,
-  @g F1..F6 items 13 to 18, and "@k 22" pages on to item 19. The menu name is the label on the softkey that opens it, colon and all: Temp: for temperature,
-  Mass: for mass.
+  The other route needs no program: menu opens the conversion softmenu headless and its softkeys run the items. bottom row F1..F6 are items 1 to 6, middle row
+  (fF1..fF6) @f F1..F6 items 7 to 12, top row (gF1..gF6) @g F1..F6 items 13 to 18, and "@k 22" pages on to item 19. The menu name is the label on the softkey that
+  opens it, colon and all: Temp: for temperature, Mass: for mass.
   ./t47 --reset -e 'nim 12; menu "Temp:"; press F1; puts "F=[reg X]"'      (12 °C -> 53.6 °F, the first item of Temp:)
   ./t47 --reset -e 'nim 12; menu "Temp:"; press F5; puts "K=[reg X]"'      (12 °F -> 262.0388888888888888888888888888889 K, the fifth)
   ./t47 --reset -e 'nim 1; menu "Mass:"; press @f; press F1'               (1 stone -> 6.35029318 kg, the seventh, so the f shift and F1)
@@ -232,6 +246,8 @@ Notes:
   stale binary   a t47 older than the source fails silently, with a NaN result or a run that never returns, never an error. Check ls -l t47 against your last
                  edit and rebuild before believing a reading.
   snap <name>    writes <name>.bmp plus <name>.REGS.TSV.T47.TSV (stack as TSV) instead of the timestamp name.
+  snapmenu <name>  captures the softkey menu band only, 400 by 69. Same two files, same path rules, same optional name as snap.
+  snapx <name>     captures the register X line only, 400 by 39, the big bold numericFont band above the menu.
   menu <name>    opens the real softmenu headless, so menu-open side effects fire without keys (e.g. menu XFCNS above).
   error mid-run  a calculator error makes every later step do nothing: put the step under test last, or markers lie.
   tsvfn <file>   redirects TSV output; it APPENDS, delete the old .T47.TSV first.
@@ -300,3 +316,14 @@ snap takes a path:
   writes case1.bmp and case1.REGS.TSV.T47.TSV in that folder. The path is used verbatim and is relative to the folder you ran the sim from, so a c47 run
   needs an absolute one. The folder must already exist: a missing folder prints ">>> SNAP: cannot open" and the script carries on.
   Sim only. On the calculator the name stays short, for the DMCP DATA\ folder.
+
+snapmenu and snapx, the two part-screen captures:
+  snapmenu writes the softkey menu band alone, the three rows at the bottom of the screen. snapx writes the band above it, the register X line drawn in the big bold
+  numericFont. Both take the same optional name as snap and write the same two files, so  snapmenu case1  gives case1.bmp and case1.REGS.TSV.T47.TSV. Everything
+  else is snap as well: the redraw, --snapskiprefresh, a path in the name, and the stack written to the TSV.
+    ./t47 --reset -e 'press ENTER; nim 2; nim 3; xeq +; menu STK; snapmenu mnu; snapx xln'
+  mnu.bmp comes out 400 by 69 and xln.bmp 400 by 39, against 400 by 240 for a plain snap. The two bands are screen rows 171 to 239 and 132 to 170, and each one is
+  byte for byte those rows of a full snap taken in the same run.
+  snapmenu writes the band --dumpMenus1 writes: on the STK menu the capture is byte for byte the Menu_075_p1_STK.bmp of a --dumpMenus1 run.
+  A --reset run opens on the start-up splash and the register lines keep it until a key is pressed, which is what the press above is for. The menu band is painted
+  from the start, so snapmenu needs no key.
