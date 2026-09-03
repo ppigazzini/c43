@@ -895,7 +895,9 @@ void doSave(uint16_t saveType) {
 
 #if defined(DMCP_BUILD)
   // Don't pass through if the power is insufficient
-  if( power_check_screen() ) {
+  bool_t lowPower = power_check_screen();
+  screenUpdatingMode = SCRUPD_AUTO;                         // the power check drew straight to the LCD, bypassing lcd_buffer
+  if(lowPower) {
     free(tmpString);
     return;
   }
