@@ -34,7 +34,7 @@ The root `.clang-format` is the authority and `clang-format -i src/c47/<file>.c`
 - `case` labels indented inside the `switch`.
 - Include order is left as authored. The formatter does not sort it and neither do you.
 - A hand-aligned table is protected with `// clang-format off` and `// clang-format on` fences.
-- Code column limit is 180. Comment width is section 8.
+- Code column limit is 180, however a code line is never wrapped for length. Not to be conflated with comment width in section 8.
 
 ## 3. Decimal arithmetic
 
