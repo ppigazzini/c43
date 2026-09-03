@@ -18,7 +18,7 @@ static inline void print_caller(const char *format, ...) {}
 
 #if defined(DMCP_BUILD)
   static inline void _lcdRefresh(void) {
-    lcd_forced_refresh();
+    lcd_refresh();
   }
   static inline void _lcdSBRefresh(void) {
     lcd_refresh_lines(0, 20);

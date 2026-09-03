@@ -3433,10 +3433,12 @@ RELEASE_END:
 
 
 void fnKeyEnter(uint16_t unusedButMandatoryParameter) {
-  doRefreshSoftMenu = true;     //dr
     uint8_t effectiveCalcMode = calcMode;
     if(GRAPHMODE && programRunStop == PGM_RUNNING) {   // a program running under CM_GRAPH or CM_PLOT_STAT (e.g. plot(int) integrand, programmed HPLOT) needs normal ENTER dup, not the empty interactive-graph case
       effectiveCalcMode = CM_NORMAL;
+    }
+    if(effectiveCalcMode != CM_NORMAL) {     // in CM_NORMAL the softmenu isn't touched
+      doRefreshSoftMenu = true;
     }
     switch(effectiveCalcMode) {
       case CM_NORMAL: {
