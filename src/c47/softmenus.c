@@ -3132,11 +3132,12 @@ bool_t BASE_OVERRIDEONCE = false;
 
 static int16_t menuTopLineY     = 0;                                                     // the row the menu top line and its triangles are drawn on
 static bool_t  menuTopLineShown = false;                                                 // false while the open menu has no top line
+static int16_t menuTopLineMenu  = 0;                                                     // the menu the drawn top line belongs to
 
 void showMenuTopLine(void) {
   int16_t x;
 
-  if(!menuTopLineShown) {
+  if(!menuTopLineShown || menuTopLineMenu != currentMenu()) {                            // SHOW and WHO put the blank menu up over the screen, so the recorded line is no longer on it
     return;
   }
 
@@ -3675,6 +3676,7 @@ void showSoftmenuCurrentPart(void) {
       if(dottedTopLine && (!GRAPHMODE || softmenu[m].menuItem == -MNU_PLOT_FUNC)) {
         menuTopLineY     = yDotted;
         menuTopLineShown = true;
+        menuTopLineMenu  = currentMenu();
         showMenuTopLine();
       }
     }
