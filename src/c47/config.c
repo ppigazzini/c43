@@ -927,6 +927,9 @@ void fnSetADM(uint16_t regist) {
   if(getRegisterAsUint32Param(regist, &value) && value < nbrOfElements(admToAngularMode)) {
     fnAngularMode(admToAngularMode[value]);
   }
+  else if(lastErrorCode == ERROR_NONE) {
+    displayCalcErrorMessage(ERROR_OUT_OF_RANGE, ERR_REGISTER_LINE, REGISTER_X);
+  }
 }
 
 
@@ -962,7 +965,13 @@ void fnSetISM(uint16_t regist) {
       case 2:  shortIntegerMode = SIM_2COMPL; break;
       case 1:  shortIntegerMode = SIM_1COMPL; break;
       case 0:  shortIntegerMode = SIM_UNSIGN; break;
-      default: shortIntegerMode = SIM_SIGNMT; break;
+      case -1: shortIntegerMode = SIM_SIGNMT; break;                                             // the four values shortIntegerModeValue() returns
+      default: {
+        if(lastErrorCode == ERROR_NONE) {
+          displayCalcErrorMessage(ERROR_OUT_OF_RANGE, ERR_REGISTER_LINE, REGISTER_X);
+        }
+        break;
+      }
     }
   }
 }
@@ -978,7 +987,10 @@ void fnGetDMX(uint16_t unusedButMandatoryParameter) {
 void fnSetDMX(uint16_t regist) {
   uint32_t value;
   if(getRegisterAsUint32Param(regist, &value)) {
-    fnDenMax(value);
+    fnDenMax(value > MAX_DENMAX ? MAX_DENMAX : value);                                           // fnDenMax takes a uint16_t, so an unbounded value wraps into range instead of clamping
+  }
+  else if(lastErrorCode == ERROR_NONE) {
+    displayCalcErrorMessage(ERROR_OUT_OF_RANGE, ERR_REGISTER_LINE, REGISTER_X);
   }
 }
 
@@ -995,6 +1007,9 @@ void fnSetREALDF                (uint16_t regist) {
   if(getRegisterAsUint32Param(regist, &value) && value <= DF_UN) {
     displayFormat = value;
   }
+  else if(lastErrorCode == ERROR_NONE) {
+    displayCalcErrorMessage(ERROR_OUT_OF_RANGE, ERR_REGISTER_LINE, REGISTER_X);
+  }
 }
 
 
@@ -1007,7 +1022,10 @@ void fnGetNDEC(uint16_t unusedButMandatoryParameter) {
 void fnSetNDEC(uint16_t regist) {
   uint32_t value;
   if(getRegisterAsUint32Param(regist, &value)) {
-    fnDisplayFormatDsp(value);
+    fnDisplayFormatDsp(value > DSP_MAX ? DSP_MAX : value);                                       // fnDisplayFormatDsp takes a uint16_t, so an unbounded value wraps into range instead of clamping
+  }
+  else if(lastErrorCode == ERROR_NONE) {
+    displayCalcErrorMessage(ERROR_OUT_OF_RANGE, ERR_REGISTER_LINE, REGISTER_X);
   }
 }
 
