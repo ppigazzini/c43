@@ -34,7 +34,7 @@ The root `.clang-format` is the authority and `clang-format -i src/c47/<file>.c`
 - `case` labels indented inside the `switch`.
 - Include order is left as authored. The formatter does not sort it and neither do you.
 - A hand-aligned table is protected with `// clang-format off` and `// clang-format on` fences.
-- Code column limit is 180. Comment width is section 8.
+- Code column limit is 180, however a code line is never wrapped for length. Not to be conflated with comment width in section 8.
 
 ## 3. Decimal arithmetic
 
@@ -47,6 +47,8 @@ The arithmetic is the whole point of this calculator. This section is not negoti
   route, the error routes included. State in the merge request where each one is freed.
 - The contexts are `ctxtReal34`, `ctxtReal39`, `ctxtReal51` and `ctxtReal75`, declared in `src/c47/c47.h`. Intermediate work behind a 34-digit result is normally done at
   the mentioned context digits. Context can be changed for a reason and a function that changes any fixed context, saves and restores all four together before returning.
+- Before increasing the context digits or using a wider context, perform an error analysis (either backwards or forwards) and try to determine if there is
+  a numerically better approach that avoids the increase.
 - **The accuracy margin is 34 digits.** A comparator width or a test tolerance is never evidence that a result is accurate: the test suite detects regression, it does
   not certify correctness. An unexplained digit difference is a blocker, reported plainly as unexplained, never sized against a threshold to make it acceptable.
 - No `float` and no `double` anywhere on the route to a user-visible numeric result.
