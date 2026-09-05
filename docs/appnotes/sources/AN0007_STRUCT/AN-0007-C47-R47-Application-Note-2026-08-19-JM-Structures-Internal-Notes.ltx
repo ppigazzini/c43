@@ -12,7 +12,7 @@
 % specification states what the calculator does. This states how, and keeps the development record.
 
 \documentclass[canadian]{article}
-\usepackage{c47appnote}
+\usepackage[revmenu]{c47appnote}
 
 % c47appnote sets JuliaMono at Scale=0.80, which is set smaller than the words beside it, most
 % visibly for \cmd{FOR⧰} in a heading. Match the x-height of the body face instead, so a command
@@ -28,7 +28,7 @@
   AutoFakeBold=1.6]
 \renewcommand{\cmdi}[2]{\cnameindexcmd{#1}{\calcface #2}}
 \renewcommand{\cmdM}[1]{{\calcface #1}}
-\renewcommand{\menu}[1]{{\calcface [#1]}}
+\renewcommand{\menu}[1]{\rmenu{\calcface #1}}
 \renewcommand{\vr}[1]{{\calcface #1}}
 \renewcommand{\screen}[1]{\tikz[baseline=(n.base)]{\node[draw=keyink!55, line width=0.5pt,
   rounded corners=1pt, fill=lcdbg, inner xsep=6pt, inner ysep=3pt,

@@ -22,7 +22,7 @@
 % was changed and is left as written.
 
 \documentclass[canadian]{article}
-\usepackage{c47appnote}
+\usepackage[revmenu]{c47appnote}
 
 % c47appnote sets JuliaMono at Scale=0.80, which is set smaller than the words beside it, most
 % visibly for \cmd{FOR⧰} in a heading. Match the x-height of the body face instead, so a command
@@ -38,7 +38,7 @@
   AutoFakeBold=1.6]
 \renewcommand{\cmdi}[2]{\cnameindexcmd{#1}{\calcface #2}}
 \renewcommand{\cmdM}[1]{{\calcface #1}}
-\renewcommand{\menu}[1]{{\calcface [#1]}}
+\renewcommand{\menu}[1]{\rmenu{\calcface #1}}
 \renewcommand{\vr}[1]{{\calcface #1}}
 \renewcommand{\screen}[1]{\tikz[baseline=(n.base)]{\node[draw=keyink!55, line width=0.5pt,
   rounded corners=1pt, fill=lcdbg, inner xsep=6pt, inner ysep=3pt,
@@ -108,6 +108,8 @@
     \revision{0.36}{2026-08-31}{Corrections to Counter finish: an out of range step is refused and a domain one is not, and a counter in a stack or
                                lettered register ends at what it held before the structure, the refusal restoring the stack.}
     \revision{0.37}{2026-08-31}{With \cmd{AVALID} set, an \cmd{END} keyed inside a structure is refused. The keyboard maps are appended.}
+    \revision{0.38}{2026-09-05}{A menu name is printed as the display prints it, in reverse video. \cmd{DISPL} and \cmd{TBL} use
+                               \cmd{RCL×} and \cmd{RCL+} where two steps did the work of one.}
 \end{revisions}
 
 \vspace{2em}
@@ -283,7 +285,7 @@
     \cmd{FOR} takes three numbers off the stack, the start from \reg{Z}, the end from \reg{Y} and the step from \reg{X}. In a program they are
     three number steps written one after another.
 
-    \prog{LBL 'DISPL'\\REM 'Based HP42S PE\&T p41'\\REM 'x = x0 + v t, at t = 0 to 15 s in 5 s steps'\\10 STO 'x0' DROP𝑥\ \ ; HP42S PE\&T 03: INPUT 'x0'\\20 STO 'v' DROP𝑥\ \ \ ; HP42S PE\&T 04: INPUT 'v'\\CL𝑥 STO 03 DROP𝑥\\15 STO 'tF' DROP𝑥\ \ ; HP42S PE\&T 05: INPUT 'tF'\\5 STO 'STEP' DROP𝑥\ ; HP42S PE\&T 06: INPUT 'STEP'\\0\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ ; t starts at 0\\RCL 'tF'\\RCL 'STEP'\ \ \ \ \ \ \ \ \ ; HP42S PE\&T 07 to 16 pack these two into one counter\\\textbf{FOR} 'COUNT'\ \ \ \ \ \ \ \ ; HP42S PE\&T 17: LBL 01\\\ \ RCL 'COUNT'\ \ \ \ \ \ ; HP42S PE\&T 18,19: RCL 'COUNT' then IP, the time\\\ \ RCL 'v'\\\ \ ×\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ ; HP42S PE\&T 20: RCL× 'v'\\\ \ RCL 'x0'\\\ \ +\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ ; HP42S PE\&T 21: RCL+ 'x0'\\\ \ STO 'x'\ \ \ \ \ \ \ \ \ \ ; HP42S PE\&T 22: STO 'x'\\\ \ STO+ 03\\\ \ DROP𝑥\ \ \ \ \ \ \ \ \ \ \ \ ; HP42S PE\&T 23: CLX\\\textbf{NEXT} 'COUNT'\ \ \ \ \ \ \ ; HP42S PE\&T 25,26: ISG 'COUNT' and GTO 01\\RTN}
+    \prog{LBL 'DISPL'\\REM 'Based HP42S PE\&T p41'\\REM 'x = x0 + v t, at t = 0 to 15 s in 5 s steps'\\10 STO 'x0' DROP𝑥\ \ ; HP42S PE\&T 03: INPUT 'x0'\\20 STO 'v' DROP𝑥\ \ \ ; HP42S PE\&T 04: INPUT 'v'\\CL𝑥 STO 03 DROP𝑥\\15 STO 'tF' DROP𝑥\ \ ; HP42S PE\&T 05: INPUT 'tF'\\5 STO 'STEP' DROP𝑥\ ; HP42S PE\&T 06: INPUT 'STEP'\\0\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ ; t starts at 0\\RCL 'tF'\\RCL 'STEP'\ \ \ \ \ \ \ \ \ ; HP42S PE\&T 07 to 16 pack these two into one counter\\\textbf{FOR} 'COUNT'\ \ \ \ \ \ \ \ ; HP42S PE\&T 17: LBL 01\\\ \ RCL 'COUNT'\ \ \ \ \ \ ; HP42S PE\&T 18,19: RCL 'COUNT' then IP, the time\\\ \ RCL× 'v'\ \ \ \ \ \ \ \ \ \ ; HP42S PE\&T 20: RCL× 'v'\\\ \ RCL+ 'x0'\ \ \ \ \ \ \ \ \ ; HP42S PE\&T 21: RCL+ 'x0'\\\ \ STO 'x'\ \ \ \ \ \ \ \ \ \ ; HP42S PE\&T 22: STO 'x'\\\ \ STO+ 03\\\ \ DROP𝑥\ \ \ \ \ \ \ \ \ \ \ \ ; HP42S PE\&T 23: CLX\\\textbf{NEXT} 'COUNT'\ \ \ \ \ \ \ ; HP42S PE\&T 25,26: ISG 'COUNT' and GTO 01\\RTN}
 
     That works out where a moving body is at successive times, from $x = x_0 + vt$, with $x_0 = 10$ m in \vr{x0} and $v = 20$ m/s in \vr{v}, the names HP42S PE\&T\textsuperscript{\cite{HP42S}} gives them. The
     time counts from 0 to 15 seconds in steps of 5, so the four answers are 10, 110, 210 and 310 metres. \vr{x} keeps the last, register 03 totals
@@ -349,7 +351,7 @@
 
     \cmd{FTOP} is \cmd{F0} with the two \cmd{FOR} steps changed and nothing else.
 
-    \prog{LBL 'FTOP'\\CL𝑥 STO 01\\5 1 1\\\textbf{FORᵀᴼᴾ} 02\ \ \ \ \ ; The first FORTOP starts with the end value exceeding the start and runs no iteration.\\\ \ 99 STO 01\\\textbf{NEXT} 02\\1 3 1\\\textbf{FORᵀᴼᴾ} 03\ \ \ \ \ ; The second FORTOP runs 1 to 3\\\textbf{NEXT} 03\\RTN}
+    \prog{LBL 'FTOP'\\CL𝑥 STO 01\\5 1 1\\\textbf{FORᵀᴼᴾ} 02\ \ \ \ \ ; The FORᵀᴼᴾ starts with the end value exceeding the start and runs no iteration.\\\ \ 99 STO 01\\\textbf{NEXT} 02\\1 3 1\\\textbf{FORᵀᴼᴾ} 03\ \ \ \ \ ; The FORᵀᴼᴾ runs 1 to 3\\\textbf{NEXT} 03\\RTN}
 
     At \cmd{RTN}, register 01 contains 0, register 02 the start value 5 and register 03 the value 4, one past the end. \cmd{F0} leaves 99, 5 and 3.
 
@@ -414,7 +416,7 @@
 
     A count within a count needs only a second counter. This prints the $12 \times 8$ times table, one product to a line.
 
-    \prog{LBL 'TBL'\\LocR 01\\1 12 1\\\textbf{FOR} 'AAA'\\\ \ 1 8 1\\\ \ \textbf{FOR} .00\\\ \ \ \ RCL 'AAA' RCL .00 × ⎙x DROP𝑥\\\ \ \textbf{NEXT} .00\\\textbf{NEXT} 'AAA'\\RTN}
+    \prog{LBL 'TBL'\\LocR 01\\1 12 1\\\textbf{FOR} 'AAA'\\\ \ 1 8 1\\\ \ \textbf{FOR} .00\\\ \ \ \ RCL 'AAA' RCL× .00 ⎙x DROP𝑥\\\ \ \textbf{NEXT} .00\\\textbf{NEXT} 'AAA'\\RTN}
 
     Ninety-six lines print, eight for each row of the table. Note where the \cmd{LocR} is: a routine declares its local registers before its first
     \cmd{FOR}, never after one. A running \cmd{FOR} takes two local registers at the top of the level, and a \cmd{LocR} below it sets the count
