@@ -73,19 +73,19 @@ bool_t blockMonitoring = false;
   //Bands are commit counts: 400+ over four hundred, 100+ over one hundred, the plain band the rest. Within a band, most commits first.
   TO_QSPI static const char whoStr2[] = "Coders 400+ :" spc1 "Jaco Mostert," spc1 "Martin Lorang," spc1 "MihailJP," spc1 "Paul Dale."
                                        "\n"
-                                       "Coders 100+ :" spc1 "Didier Lachieze," spc1 "Walter Bonin," spc1 "Benjamin Titmus," spc1 "Pasquale Pigazzini," spc1
+                                       "Coders 100+ :" spc1 "Didier Lachieze," spc1 "Walter Bonin," spc1 "Benjamin Titmus," spc1 "   Pasquale Pigazzini," spc1
                                        "David Emerson."
                                        "\n"
-                                       "Coders      :" spc1 "Warren Young," spc1 "Bj" STD_o_DIARESIS "rn Jadelius," spc1 "Ralf Ahlbrink," spc1 "Philippe Martens," spc1
-                                       "Gert Menke," spc1 "John Boydon," spc1 "Ian Abbott," spc1 "R" STD_e_ACUTE "my Trotin," spc1 "fridlmue," spc1 "Dani Rau," spc1
-                                       "Harald Overbeek," spc1 "Will Rutherdale," spc1 "Nigel Dowrick," spc1 "Sviatoslav Feshchenko," spc1 "H" STD_a_RING "kon Hansen."
+                                       "Coders      :" spc1 "Warren Young," spc1 "Bj" STD_o_DIARESIS "rn Jadelius," spc1 "Ralf Ahlbrink," spc1 "      Philippe Martens," spc1
+                                       "Gert Menke," spc1 "John Boydon," spc1 "Ian Abbott," spc1 "R" STD_e_ACUTE "my      Trotin," spc1 "fridlmue," spc1 "Dani Rau," spc1
+                                       "Harald Overbeek," spc1 "Will Rutherdale," spc1 "  Nigel Dowrick," spc1 "Sviatoslav Feshchenko," spc1 "H" STD_a_RING "kon Hansen."
                                        "\n"
                                        "Doccers 400+:" spc1 "Robbert Jan van Meenen," spc1 "Ralf Ahlbrink."
                                        "\n"
                                        "Doccers     :" spc1 "Hartmut Bromkamp," spc1 "Mike Leffel," spc1 "Jaco Mostert," spc1 "Marcel Dan," spc1
-                                       "H" STD_a_RING "kon Hansen," spc1 "Michael Peter," spc1 "A. Vosough," spc1 "Will Rutherdale," spc1 "Martin Lorang," spc1
-                                       "Warren Young," spc1 "Philippe Martens." spc1
-                                       "Testers:" spc1 "Barry Mead." spc1
+                                       "H" STD_a_RING "kon Hansen," spc1 "Michael Peter," spc1 "A. Vosough," spc1 "Will Rutherdale," spc1 "Martin Lorang," spc
+                                       "Warren Young," spc "Philippe Martens." spc
+                                       "Testers:" spc "Barry Mead." spc1
                                        "Porters:" spc1 "Marcel Dan" spc "(iOS, Android, Web)," spc1 "paletochen" spc "(Android)," spc1
                                        "Pasquale Pigazzini" spc "(Android)."
                                        "\n"
