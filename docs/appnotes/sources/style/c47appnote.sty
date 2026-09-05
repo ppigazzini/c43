@@ -544,7 +544,7 @@
 % \menu names a menu in prose. Two renderings, and the package option picks which:
 %   default    [FINPREF]        the manual's convention, brackets to separate a menu from a command
 %   revmenu    a reverse badge  the display's own convention, which the soft-key captures show
-% Either way \rmenu is available directly, for a place that wants the badge whatever the option says.
+% Either way \rmenu is available directly, for a place that needs the badge under either option.
 \ifcan@revmenu
   \renewcommand{\menu}[1]{\rmenu{#1}}
 \else
