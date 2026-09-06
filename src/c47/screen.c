@@ -3338,9 +3338,9 @@ static void displayLRtemporaryInformation(char *prefix1, char *prefix2, char *pr
       }
     #endif //DMCP
 
-    /* The function name is drawn over the T line. refreshScreen pushes the screen in the middle of its own composition on the hardware, so a register drawn into
-     * that band reaches the LCD before the name is put back at the end. The register refresh returns instead, and hideFuncName marks the band when the name
-     * comes down.
+    /* The function name is drawn over the T line, and nothing draws it a second time: showFunctionName runs from the key handling, never from a composition. A T
+     * register drawn into that band would overwrite the name, and the next push would take it off the screen early. The register refresh returns instead, and
+     * hideFuncName marks the band when the name comes down.
      */
     if(functionNameOnScreen && regist == REGISTER_T) {
       return;
@@ -6121,13 +6121,13 @@ static void displayLRtemporaryInformation(char *prefix1, char *prefix2, char *pr
         }
         if(!(screenUpdatingMode & (SCRUPD_MANUAL_MENU | SCRUPD_SKIP_MENU_ONE_TIME))) {
           showSoftmenuCurrentPart();
-          #if defined(DMCP_BUILD)
-            lcd_refresh_dma();             //If this is not here, menu generation is not reliable, and presses are missed. Not sure why.
-          #endif //DMCP_BUILD
         }
         else {
           showMenuTopLine();               //the stack clear and the X line take the top rows of the menu, so draw them again when the menu itself is not drawn
         }
+        #if defined(DMCP_BUILD)
+          lcd_refresh_dma();               //the only push on this path: it was inside the menu redraw above, where a protected menu left the composition unpushed
+        #endif //DMCP_BUILD
         if(programRunStop == PGM_STOPPED || programRunStop == PGM_WAITING) {
           hourGlassIconEnabled = false;
         }
