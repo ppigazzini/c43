@@ -46,7 +46,7 @@ TO_QSPI const int16_t menu_CLK[]         = { ITM_DATE,                      ITM_
 
 TO_QSPI const int16_t menu_CLR[]         = { ITM_CLSIGMA,                   ITM_CLMENU,                 ITM_CLCVAR,               ITM_CLALPHA,            ITM_CLX,                     ITM_CLSTK,
                                              ITM_CLFALL,                    ITM_CLMALL,                 ITM_CLVALL,               ITM_CLD,                ITM_CLLCD,                   ITM_CLREGS,
-                                             ITM_RESET,                     ITM_CLRMOD,                 ITM_CLTVM,                ITM_CLGRF,              ITM_CLSTRUC,                -MNU_DELETE                   };
+                                             ITM_RESET,                     ITM_CLRMOD,                 ITM_CLFIN,                ITM_CLGRF,              ITM_CLSTRUC,                   -MNU_DELETE                   };
 
 /*      Menu name                           <----------------------------------------------------------------------------- 6 functions ---------------------------------------------------------------------------->  */
 /*                                          <---------------------------------------------------------------------- 6 f shifted functions ------------------------------------------------------------------------->  */
@@ -106,9 +106,18 @@ TO_QSPI const int16_t menu_FIN[]         = { ITM_SIGMAPLUS ,                ITM_
 /*                                          <---------------------------------------------------------------------- 6 f shifted functions ------------------------------------------------------------------------->  */
 /*                                          <---------------------------------------------------------------------- 6 g shifted functions ------------------------------------------------------------------------->  */
 
-TO_QSPI const int16_t menu_TVM[]         = { VAR_NPPER,                     VAR_IPonA,                  VAR_PV,                   VAR_PMT,               VAR_FV,                      VAR_PPERonA,
-                                             ITM_CLTVM,                     ITM_EFFTOI,                 ITM_ITOEFF,               ITM_NULL,              ITM_NULL,                    VAR_CPERonA,
-                                             ITM_BEGINP,                    ITM_ENDP,                   ITM_SETSIG2,              ITM_NULL,              ITM_NULL,                    -MNU_AMORT                    };
+TO_QSPI const int16_t menu_TVM[]         = { VAR_NPPER,                     VAR_IPonA,                  VAR_PV,                   VAR_PMT,               VAR_FV,                      ITM_CLRTVM,
+                                             ITM_SETSIG2,                   VAR_Ip,                     ITM_PMT_Beg,              VAR_PPERonA,           VAR_CPERonA,                 ITM_RSTTVM,
+                                             ITM_EFFTOI,                    ITM_ITOEFF,                 ITM_NULL,                 ITM_NULL,              ITM_NULL,                    -MNU_AMORT                    };
+//NEW
+//TO_QSPI const int16_t menu_TVM[]         = { VAR_NPPER,                     VAR_IPonA,                  VAR_PV,                   VAR_PMT,               VAR_FV,                      ITM_CLRTVM,
+//                                             ITM_SETSIG2,                   VAR_Ip,                     ITM_PMT_Beg,              VAR_PPERonA,           VAR_CPERonA,                 ITM_RSTTVM,
+//                                             ITM_EFFTOI,                    ITM_ITOEFF,                 ITM_NULL,                 ITM_NULL,              ITM_NULL,                    -MNU_AMORT                    };
+//OLD
+//TO_QSPI const int16_t menu_TVM[]         = { VAR_NPPER,                     VAR_IPonA,                  VAR_PV,                   VAR_PMT,               VAR_FV,                      VAR_PPERonA,
+//                                             ITM_CLFIN,                     ITM_EFFTOI,                 ITM_ITOEFF,               ITM_NULL,              ITM_NULL,                    VAR_CPERonA,
+//                                             ITM_BEGINP,                    ITM_ENDP,                   ITM_SETSIG2,              ITM_NULL,              ITM_NULL,                    -MNU_AMORT                    };
+
 
 TO_QSPI const int16_t menu_AMORT[]       = { ITM_AMORT_P1,                  ITM_AMORT_P2,               ITM_AMORT_INT,            ITM_AMORT_PRN,         ITM_AMORT_BAL,               ITM_AMORT_NXT,
                                              ITM_NULL,                      ITM_NULL,                   ITM_NULL,                 ITM_NULL,              ITM_NULL,                    ITM_NULL,
@@ -221,7 +230,7 @@ TO_QSPI const int16_t menu_VECT[]        = {
 
 TO_QSPI const int16_t menu_VECCONV[]     = {
                                              ITM_STKtoV2,                   ITM_V2toSTK,                ITM_STKtoV3,              ITM_V3toSTK,           ITM_STKtoV4,                 ITM_V4toSTK,
-                                             ITM_stkexV2,                   ITM_NULL,                   ITM_stkexV3,              ITM_NULL,              ITM_stkexV4,                 ITM_NULL,              
+                                             ITM_stkexV2,                   ITM_NULL,                   ITM_stkexV3,              ITM_NULL,              ITM_stkexV4,                 ITM_NULL,
                                              ITM_CPXtoV,                    ITM_VtoCPX,                 ITM_VECtoREG,             ITM_REGtoVEC,          ITM_3DPHYS,                  ITM_3DXYZ
                                            };
 
@@ -560,9 +569,9 @@ TO_QSPI const int16_t menu_ConvM[]        = {
                                                     ITM_CARATtoG,             ITM_GtoCARAT,             ITM_JINtoKG,              ITM_KGtoJIN,              ITM_LIANGtoKG,            ITM_KGtoLIANG,
                                                     ITM_UNSLUGtoKG,           ITM_KGtoUNSLUG,           ITM_UNSLINCHtoKG,         ITM_KGtoUNSLINCH,         ITM_UNSLINCHtoKG,         ITM_KGtoUNSLINCH};
 TO_QSPI const int16_t menu_Misc[]        = {
-                                                    ITM_HMStoHR,              ITM_HRtoHMS,              ITM_NMtoLBFFT,            ITM_LBFFTtoNM,            ITM_FRtoDB,               ITM_DBtoFR,
-                                                    ITM_YEARtoS,              ITM_StoYEAR,              ITM_NULL,                 ITM_NULL,                 ITM_PRtoDB,               ITM_DBtoPR,
-                                                    ITM_NULL,                 ITM_NULL,                 ITM_NULL,                 ITM_NULL,                 ITM_NULL,                 ITM_NULL};
+                                                    ITM_HMStoHR,              ITM_HRtoHMS,              ITM_VtoDBV,               ITM_DBVtoV,               ITM_FRtoDB,               ITM_DBtoFR,
+                                                    ITM_YEARtoS,              ITM_StoYEAR,              ITM_WtoDBW,               ITM_DBWtoW,               ITM_PRtoDB,               ITM_DBtoPR,
+                                                    ITM_NMtoLBFFT,            ITM_LBFFTtoNM,            ITM_MWtoDBM,              ITM_DBMtoMW,              ITM_NULL,                 ITM_NULL};
 TO_QSPI const int16_t menu_ConvP[]        = {
                                                     ITM_HPEtoW,               ITM_WtoHPE,               ITM_HPUKtoW,              ITM_WtoHPUK,              ITM_HPMtoW,               ITM_WtoHPM,
                                                     ITM_NULL,                 ITM_NULL,                 ITM_NULL,                 ITM_NULL,                 ITM_NULL,                 ITM_NULL,
@@ -620,7 +629,7 @@ TO_QSPI const int16_t menu_ConvYmmv[]       = {
                                                     ITM_NULL,                 ITM_NULL,                 ITM_NULL,                 ITM_NULL,                 ITM_NULL,                 ITM_NULL,
 
                                                     ITM_MIKtoK100K,           ITM_K100KtoMIK,           ITM_MIKtoK100M,           ITM_K100MtoMIK,           ITM_KMKtoK100K,           ITM_K100KtoKMK,
-                                                    ITM_MGEUStoK100K,         ITM_K100KtoMGEUS,         ITM_MGEUStoK100M,         ITM_K100MtoMGEUS,         ITM_KMLEtoK100K,          ITM_K100KtoKMLE, 
+                                                    ITM_MGEUStoK100K,         ITM_K100KtoMGEUS,         ITM_MGEUStoK100M,         ITM_K100MtoMGEUS,         ITM_KMLEtoK100K,          ITM_K100KtoKMLE,
                                                     ITM_MGEUKtoK100K,         ITM_K100KtoMGEUK,         ITM_MGEUKtoK100M,         ITM_K100MtoMGEUK,         ITM_K100MtoK100K,         ITM_K100KtoK100M};
 
 TO_QSPI const int16_t menu_ConvChef[]       = {
@@ -860,12 +869,12 @@ TO_QSPI const int16_t menu_TamRcl[]      = { ITM_INDIRECTION,               -MNU
                                              ITM_Config,                    ITM_Stack,                  ITM_dddVEL,               ITM_NULL,              ITM_Min,                     ITM_Max,
                                              ITM_dddEL,                     ITM_dddIJ,                  ITM_dddVEL1,              ITM_dddVEL2,           ITM_dddVEL3,                 -MNU_REG                      };
 
-TO_QSPI const int16_t menu_TamStoTVM[]   = { ITM_STORCL_NPPER,              ITM_STORCL_IPonA,           ITM_STORCL_PV,            ITM_STORCL_PMT,        ITM_STORCL_FV,               VAR_PPERonA,
-                                             ITM_NULL,                      ITM_NULL,                   ITM_NULL,                 ITM_NULL,              ITM_NULL,                    VAR_CPERonA,
+TO_QSPI const int16_t menu_TamStoTVM[]   = { ITM_STORCL_NPPER,              ITM_STORCL_IPonA,           ITM_STORCL_PV,            ITM_STORCL_PMT,        ITM_STORCL_FV,               ITM_NULL,
+                                             ITM_NULL,                      ITM_STORCL_IP,              ITM_NULL,                 VAR_PPERonA,           VAR_CPERonA,                 ITM_NULL,
                                              ITM_INDIRECTION,               -MNU_VAR,                   ITM_Min,                  ITM_Max,               ITM_NULL,                    -MNU_REG                     };
 
-TO_QSPI const int16_t menu_TamRclTVM[]   = { ITM_STORCL_NPPER,              ITM_STORCL_IPonA,           ITM_STORCL_PV,            ITM_STORCL_PMT,        ITM_STORCL_FV,               VAR_PPERonA,
-                                             ITM_NULL,                      ITM_NULL,                   ITM_NULL,                 ITM_NULL,              ITM_NULL,                    VAR_CPERonA,
+TO_QSPI const int16_t menu_TamRclTVM[]   = { ITM_STORCL_NPPER,              ITM_STORCL_IPonA,           ITM_STORCL_PV,            ITM_STORCL_PMT,        ITM_STORCL_FV,               ITM_NULL,
+                                             ITM_NULL,                      ITM_STORCL_IP,              ITM_NULL,                 VAR_PPERonA,           VAR_CPERonA,                 ITM_NULL,
                                              ITM_INDIRECTION,               -MNU_VAR,                   ITM_Min,                  ITM_Max,               ITM_NULL,                    -MNU_REG                     };
 
 TO_QSPI const int16_t menu_TamShuffle[]  = { ITM_NULL,                      ITM_NULL,                   ITM_REG_X,                ITM_REG_Y,             ITM_REG_Z,                   ITM_REG_T                     };
@@ -1043,8 +1052,8 @@ TO_QSPI const int16_t menu_ALPHA[]       = { -MNU_ALPHA_OMEGA,             -MNU_
                                              CHR_case,                      CHR_num,                    ITM_SCR,                  ITM_USERMODE,          ITM_T_UP_ARROW,              ITM_T_DOWN_ARROW                 };   //DL
 
 
-TO_QSPI const int16_t menu_GAP_L[]       = { ITM_GAPPER_L,                  ITM_GAPCOM_L,               ITM_GAPDOT_L,             ITM_GAPNARAPO_L,       ITM_GAPNIL_L,                ITM_GAPSPC_L,                
-                                             ITM_GAPWIDPER_L,               ITM_GAPWIDCOM_L,            ITM_GAPWIDDOT_L,          ITM_GAPAPO_L,          ITM_GAPUND_L,                ITM_GAPDBLSPC_L,             
+TO_QSPI const int16_t menu_GAP_L[]       = { ITM_GAPPER_L,                  ITM_GAPCOM_L,               ITM_GAPDOT_L,             ITM_GAPNARAPO_L,       ITM_GAPNIL_L,                ITM_GAPSPC_L,
+                                             ITM_GAPWIDPER_L,               ITM_GAPWIDCOM_L,            ITM_GAPWIDDOT_L,          ITM_GAPAPO_L,          ITM_GAPUND_L,                ITM_GAPDBLSPC_L,
                                              ITM_GRP_L,                     ITM_GRP1_L,                 ITM_GRP1_L_OF,            ITM_GRP_HEX,           ITM_GRP_BIN,                 ITM_GAPNARSPC_L                  };
 
 TO_QSPI const int16_t menu_GAP_RX[]      = { ITM_GAPPER_RX,                 ITM_GAPCOM_RX,              ITM_GAPDOT_RX,            ITM_GAPWIDPER_RX,      ITM_GAPWIDCOM_RX,            ITM_GAPWIDDOT_RX };
@@ -1253,8 +1262,7 @@ TO_QSPI const softmenu_t softmenu[] = {
 /* 188 */  {.menuItem = -MNU_MENUS,         .numItems = sizeof(menu_MENUS         )/sizeof(int16_t), .softkeyItem = menu_MENUS          },       // NOTE !! do not add menus here, add them at the end. The menu numbers are fixed for the Wiki references. 2024-02-21 jm
 /* 189 */  {.menuItem = -MNU_STRUCTPGM,     .numItems = sizeof(menu_STRUCTPGM     )/sizeof(int16_t), .softkeyItem = menu_STRUCTPGM      },       // NOTE !! do not add menus here, add them at the end. The menu numbers are fixed for the Wiki references. 2024-02-21 jm
 
-/* 190 */  {.menuItem =  0,                 .numItems = 0,                                           .softkeyItem = NULL                }
-
+/* 189 */  {.menuItem =  0,                 .numItems = 0,                                           .softkeyItem = NULL                }
 
 };
 
@@ -2595,6 +2603,7 @@ static void changeSoftKey(int16_t itemNr, char * itemName, videoMode_t * vm, int
 
       case ITM_STORCL_FV     :
       case ITM_STORCL_IPonA  :
+      case ITM_STORCL_IP     :
       case ITM_STORCL_NPPER  :
       case ITM_STORCL_PPERonA:
       case ITM_STORCL_CPERonA:
@@ -2602,6 +2611,7 @@ static void changeSoftKey(int16_t itemNr, char * itemName, videoMode_t * vm, int
       case ITM_STORCL_PV     :
 
       case VAR_IPonA   :
+      case VAR_Ip      :
       case VAR_NPPER   :
       case VAR_PPERonA :
       case VAR_CPERonA :
@@ -3141,11 +3151,12 @@ bool_t BASE_OVERRIDEONCE = false;
 
 static int16_t menuTopLineY     = 0;                                                     // the row the menu top line and its triangles are drawn on
 static bool_t  menuTopLineShown = false;                                                 // false while the open menu has no top line
+static int16_t menuTopLineMenu  = 0;                                                     // the menu the drawn top line belongs to
 
 void showMenuTopLine(void) {
   int16_t x;
 
-  if(!menuTopLineShown) {
+  if(!menuTopLineShown || menuTopLineMenu != currentMenu()) {                            // SHOW and WHO put the blank menu up over the screen, so the recorded line is no longer on it
     return;
   }
 
@@ -3684,6 +3695,7 @@ void showSoftmenuCurrentPart(void) {
       if(dottedTopLine && (!GRAPHMODE || softmenu[m].menuItem == -MNU_PLOT_FUNC)) {
         menuTopLineY     = yDotted;
         menuTopLineShown = true;
+        menuTopLineMenu  = currentMenu();
         showMenuTopLine();
       }
     }

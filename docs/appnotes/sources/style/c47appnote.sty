@@ -40,8 +40,10 @@
 
 \newif\ifcan@fonts    \can@fontstrue
 \newif\ifcan@sansmath \can@sansmathtrue
+\newif\ifcan@revmenu  \can@revmenufalse
 \DeclareOption{nofonts}{\can@fontsfalse}
 \DeclareOption{serifmath}{\can@sansmathfalse}
+\DeclareOption{revmenu}{\can@revmenutrue}
 \DeclareOption*{\PackageWarning{c47appnote}{Unknown option '\CurrentOption'}}
 \ProcessOptions\relax
 
@@ -288,6 +290,21 @@
 \newcommand{\gmkey}[1]{\shsq{gcol}{g}\hspace{1.3pt}\mkey{#1}}
 \newcommand{\lkey}[1]{\kbx{keyink}{keyink}{#1}\kern1.2pt%
   \raisebox{0.15ex}{\color{soft}\fontsize{6.4}{7}\selectfont\sffamily\lsc{long}}}
+
+% \rmenu{FINPREF}  a soft key that opens a menu, drawn the way the display draws it
+%
+% The calculator prints a menu-opening key in the soft-key band in reverse video: the label in the
+% paper colour on a solid ground, against the outlined keys either side of it. \mkey is the outlined
+% form and this is the filled one, so a reader can tell a key that opens a menu from a key that runs
+% a function without being told which is which. The captures in the notes show the same thing.
+%
+% \frmenu and \grmenu take the f and g shift badge, as \fmkey and \gmkey do for a plain soft key.
+% Robust, because \menu goes in captions and a tikz picture expanded into a moving argument stops
+% the run with an undefined control sequence out of tikz's own catcode setup.
+\DeclareRobustCommand{\rmenu}[1]{\tikz[baseline=(n.base)]{\node[keybase, draw=keyink,
+  line width=0.5pt, fill=keyink, text=lcdbg] (n) {\strut #1};}}
+\DeclareRobustCommand{\frmenu}[1]{\shsq{fcol}{f}\hspace{1.3pt}\rmenu{#1}}
+\DeclareRobustCommand{\grmenu}[1]{\shsq{gcol}{g}\hspace{1.3pt}\rmenu{#1}}
 
 % ---------------------------------------------------------------------------------------------------
 % The display
@@ -545,7 +562,15 @@
 \newcommand{\entry}[1]{\ctext{#1}}
 \renewcommand{\cmdi}[2]{\cnameindexcmd{#1}\ctext{#2}}
 \renewcommand{\cmdM}[1]{\ctext{#1}}
-\renewcommand{\menu}[1]{\ctext{[#1]}}
+% \menu names a menu in prose. Two renderings, and the package option picks which:
+%   default    [FINPREF]        the manual's convention, brackets to separate a menu from a command
+%   revmenu    a reverse badge  the display's own convention, which the soft-key captures show
+% Either way \rmenu is available directly, for a place that needs the badge under either option.
+\ifcan@revmenu
+  \renewcommand{\menu}[1]{\rmenu{#1}}
+\else
+  \renewcommand{\menu}[1]{\ctext{[#1]}}
+\fi
 \renewcommand{\menuat}[2]{\ctext{[#1]\,#2}}
 \renewcommand{\vr}[1]{\ctext{#1}}
 
@@ -786,7 +811,7 @@
 \kc{24}{-42}{46}{COMPLEX}{ENTER}{CPX}
 \kc{60}{-42}{22}{LASTx}{\klXEXY}{STK}
 \kc{84}{-42}{22}{MODE}{+/-}{TRG}
-\kc{108}{-42}{22}{DISP}{EEX}{EXP}
+\kc{108}{-42}{22}{DISP}{E}{EXP}
 \kc{132}{-42}{22}{UNDO}{\klBACKSP}{CLR}
 \kc{14.4}{-63}{27}{BST}{\klUP}{REGS}
 \kc{43.2}{-63}{27}{EQN}{7}{HOME}
@@ -826,7 +851,7 @@
 \shiftcell{132}{-21}{22}{\textcolor{gcol}{g}}
 \kc{24}{-42}{46}{COMPLEX}{ENTER}{CPX}
 \kc{60}{-42}{22}{LASTx}{\klXEXY}{STK}
-\kc{84}{-42}{22}{DISP}{+/-}{TRG}
+\kc{84}{-42}{22}{DISP}{CHS}{TRG}
 \kc{108}{-42}{22}{PFX}{EEX}{EXP}
 \kc{132}{-42}{22}{UNDO}{\klBACKSP}{CLR}
 \kc{14.4}{-63}{27}{\klALPHA}{XEQ}{GTO}

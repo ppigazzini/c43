@@ -124,9 +124,10 @@ number it came from, so it can be rechecked without leaving the repository. Add 
 than typing it into a note.
 
 **A key legend is not always the command name.** `\key` and the keyboard maps print the legend on the bezel.
-`\cmd` prints the name in the catalog. The change-sign key is `+/-` on the bezel and `CHS` in the catalog,
-`items.c` item 97, and each spelling is correct in its own macro. Undo runs the other way: the catalog names
-it `UNDO`, item 1723, and `⎌` is its soft-key label, which is `\cmdmenu`.
+`\cmd` prints the name in the catalog. The change-sign key is `+/-` on the C47 bezel, `CHS` on the R47 bezel
+and `CHS` in the catalog, `items.c` item 97, and each spelling is correct in its own macro. The exponent key
+is `E` on the C47 bezel and `EEX` on the R47. Undo runs the other way: the catalog names it `UNDO`, item 1723,
+and `⎌` is its soft-key label, which is `\cmdmenu`.
 
 **A command name and a listing of it are spelled differently. `\prog` shows what rejig prints, `\cmd` the
 name in the catalogue.** `\cmd` is set in the calculator's own face, so

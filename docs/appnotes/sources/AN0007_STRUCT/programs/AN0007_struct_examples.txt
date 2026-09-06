@@ -201,10 +201,8 @@ LBL ‘ALLPGM’
     RCL ‘STEP’       ; HP42S PE&T 07 to 16 pack these two into one counter
     FOR ‘COUNT’      ; HP42S PE&T 17: LBL 01
     RCL ‘COUNT’      ; HP42S PE&T 18,19: RCL ‘COUNT’ then IP, the time
-    RCL ‘v’
-    ×                ; HP42S PE&T 20: RCL× ‘v’
-    RCL ‘x0’
-    +                ; HP42S PE&T 21: RCL+ ‘x0’
+    RCL× ‘v’         ; HP42S PE&T 20: RCL× ‘v’
+    RCL+ ‘x0’        ; HP42S PE&T 21: RCL+ ‘x0’
     STO ‘x’          ; HP42S PE&T 22: STO ‘x’
     STO+ R03
     DROP𝑥            ; HP42S PE&T 23: CLX
@@ -488,14 +486,14 @@ LBL ‘ALLPGM’
     5
     1
     1
-    FORᵀᴼᴾ R02       ; The first FORTOP starts with the end value exceeding the start and runs no iteration.
+    FORᵀᴼᴾ R02       ; The FORᵀᴼᴾ starts with the end value exceeding the start and runs no iteration.
     99
     STO R01
     NEXT R02
     1
     3
     1
-    FORᵀᴼᴾ R03       ; The second FORTOP runs 1 to 3
+    FORᵀᴼᴾ R03       ; The FORᵀᴼᴾ runs 1 to 3
     NEXT R03
     RTN
 
@@ -512,8 +510,7 @@ LBL ‘ALLPGM’
     1
     FOR R.00
     RCL ‘AAA’
-    RCL R.00
-    ×
+    RCL× R.00
     🖨x
     DROP𝑥
     NEXT R.00
