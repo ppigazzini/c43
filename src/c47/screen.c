@@ -5915,6 +5915,10 @@ static void displayLRtemporaryInformation(char *prefix1, char *prefix2, char *pr
         }
       #endif //DMCP_BUILD
 
+      if(functionNameOnScreen) {     // nothing under the name changes while it is up, and the listing redraw would mark those rows and push the name off the screen
+        return;
+      }
+
       #if defined(DMCP_BUILD)
         if(!runningOnSimOrUSB) {
           // partial clearscreen, no menu update, no statusbar update on battery
