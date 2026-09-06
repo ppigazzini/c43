@@ -5,6 +5,8 @@
 #include "version.h"
 
 static void refreshRegisterLineRestoreT(void);
+static bool_t shiftGlyphOnScreen = false;                        // set where the f or g glyph is drawn, cleared where it is taken off
+static bool_t functionNameOnScreen = false;                      // set where showFunctionName puts a name up, cleared where hideFunctionName takes it down
 static void _refreshPemScreen(void);
 
 
@@ -24,6 +26,16 @@ static void _refreshPemScreen(void);
   #endif
   #define isShiftOffset      (funcNameOffset_x == shiftOffset && !SHOWMODE)
   #define funcNameOffset_str (isShiftOffset ? "  " : "")
+
+
+// NAME BOX
+//  define CHAMFERED_FN_NAME_FRAME to draw the function name box with round corners
+//  Takes three pixels off each corner, which is what the frame around a function name looks like in the program editor
+  #undef CHAMFERED_FN_NAME_FRAME
+//  FUNC_FRAME_MIN_WIDTH is the minimum width function name assumed. The default od 80 comes form being the 90th percentile of widths of all current names including the
+//  text expansion in the CONV names, measured over the 3347 item names as drawFuncName sizes them: half are 46 pixels or less, 90 percent are 79 or less.
+//  Nine names in ten give a box of exactly this width. This is the visual effect I am after, comparable with the original PEM box method.
+  #define FUNC_FRAME_MIN_WIDTH 80
 
 void setLastintegerBasetoZero(void) {
   if(lastIntegerBase != 0) {
@@ -542,10 +554,9 @@ char letteredRegisterName(calcRegister_t regist) {
     if(showFunctionNameCounter > 0) {
       showFunctionNameCounter -= SCREEN_REFRESH_PERIOD;
       if(showFunctionNameCounter <= 0) {
-        hideFunctionName();
         tmpString[0] = 0;
-        showFunctionName(ITM_NOP, 0, "SF:R");
-      }
+        showFunctionName(ITM_NOP, 0, "SF:R");   // no hide first: the new name covers the same band, and taking the old one
+      }                                         //   down would mark that band for a push in between
     }
 
     // Update date and time
@@ -582,10 +593,9 @@ char letteredRegisterName(calcRegister_t regist) {
     if(showFunctionNameCounter>0) {
       showFunctionNameCounter -= FAST_SCREEN_REFRESH_PERIOD;
       if(showFunctionNameCounter <= 0) {
-        hideFunctionName();
         tmpString[0] = 0;
-        showFunctionName(ITM_NOP, 0, "SF:R");
-      }
+        showFunctionName(ITM_NOP, 0, "SF:R");   // no hide first: the new name covers the same band, and taking the old one
+      }                                         //   down would mark that band for a push in between
     }
 
     // Update date and time
@@ -659,6 +669,60 @@ void execTimerApp(uint16_t timerType) {
     return 415-x;
   }
 
+
+  /* One LCD line of scratch, shared by every temporary overlay.
+   *
+   * A line is loaded from lcd_buffer, drawn on, and pushed with LCD_write_line. lcd_buffer itself is never written, so a band refresh puts the screen back.
+   * The buffer is not re-entrant: no overlay draws from inside another one.
+   */
+  #define FUNC_FRAME_MARGIN 8                                  // blank columns between a framed box's left edge and the first glyph
+  #if defined(CHAMFERED_FN_NAME_FRAME)
+    #define FUNC_FRAME_CHAMFER 3                               // pixels taken off each corner of the box
+  #else // !CHAMFERED_FN_NAME_FRAME
+    #define FUNC_FRAME_CHAMFER 0                               // square corners
+  #endif // CHAMFERED_FN_NAME_FRAME
+
+  static uint8_t lcdLineBuf[LCD_LINE_BUF_SIZE];
+
+  static void lineLoad(uint16_t row) {
+    memcpy(lcdLineBuf, &lcd_buffer[52 * row], 52);           // 52 and not LCD_LINE_BUF_SIZE: the two bytes beyond are the next line's header
+  }
+
+  static inline void lineFlush(void) {
+    LCD_write_line(lcdLineBuf);
+  }
+
+  static inline void lineSetBlackPixel(uint16_t x) {
+    if(x < SCREEN_WIDTH) {
+      uint16_t b = getLine_buffer_bit(x);
+      lcdLineBuf[b >> 3] &= ~(1u << (b & 7u));
+    }
+  }
+
+
+  static inline void lineSetPixelBit(uint16_t x, uint8_t bit) {   // writes a bit value, not a colour: for a pattern defined against the pixels already there
+    if(x < SCREEN_WIDTH) {
+      uint16_t b = getLine_buffer_bit(x);
+      if(bit) {
+        lcdLineBuf[b >> 3] |= 1u << (b & 7u);
+      }
+      else {
+        lcdLineBuf[b >> 3] &= ~(1u << (b & 7u));
+      }
+    }
+  }
+
+  static void lineSetWhiteRange(uint16_t x0, uint16_t x1) {
+    if(x1 > SCREEN_WIDTH) {
+      x1 = SCREEN_WIDTH;
+    }
+    while(x0 < x1) {
+      uint16_t b = getLine_buffer_bit(x0++);
+      lcdLineBuf[b >> 3] |= 1u << (b & 7u);
+    }
+  }
+
+
   uint16_t yUnderlined = 3;
   void underline_softkey(uint16_t xSoftkeyMask, uint16_t ySoftkey) {
     if(calcMode == CM_REGISTER_BROWSER || calcMode == CM_FLAG_BROWSER || calcMode == CM_FONT_BROWSER || (!getSystemFlag(FLAG_FGLNFUL) && !getSystemFlag(FLAG_FGLNLIM))  ) {
@@ -677,7 +741,7 @@ void execTimerApp(uint16_t timerType) {
     if(ySoftkey > 2) {
       return;
     }
-    uint8_t temp_line[LCD_LINE_BUF_SIZE], tempByte, xBg[6], xIndex, line;
+    uint8_t xBg[6], xIndex, line;
     uint16_t j, buff_bit, colIncrease = greyType ? 5 : 2;
     maxLine = 238 - SOFTMENU_HEIGHT * (ySoftkey);
     // Get current background from corner pixels
@@ -687,26 +751,85 @@ void execTimerApp(uint16_t timerType) {
     }
     // Draw shade pattern without changing lcd_buffer
     for(line = maxLine - lineCount + 1; line <= maxLine; line++) {
-      memcpy(temp_line, &lcd_buffer[52 * line], LCD_LINE_BUF_SIZE);
+      lineLoad(line);
       for(xIndex = 0; xIndex < 6; xIndex++) {
         if(xSoftkeyMask>>xIndex & 1u) {
           j = KEY_X[xIndex] + 1;
           j += greyType ? mod(2*line-j, 5) : mod(j+line, 2);
           for(; j < KEY_X[xIndex + 1]; j += colIncrease) {
-            buff_bit = getLine_buffer_bit(j);
-            tempByte = temp_line[buff_bit / 8];
-            if(xBg[xIndex]){
-              tempByte = tempByte & ~(1u<<mod(buff_bit, 8));
-            }
-            else {
-              tempByte = tempByte | (1u<<mod(buff_bit, 8));
-            }
-            temp_line[buff_bit/8] = tempByte;
+            lineSetPixelBit(j, !xBg[xIndex]);             // the complement of the key face, whichever bit value that is
           }
         }
       }
-      temp_line[0] = 0;
-      LCD_write_line (temp_line);
+      lineFlush();
+    }
+  }
+
+
+#define FUNC_FRAME_Y (Y_POSITION_OF_REGISTER_T_LINE + 5)
+
+
+  static void hideFuncName(void) {
+    uint16_t line;
+    for(line = FUNC_FRAME_Y; line < FUNC_FRAME_Y + STANDARD_FONT_HEIGHT + 1; line++) {
+      lcd_line_addr(line);                                   // no push here: the next lcd_refresh takes the band out
+    }
+  }
+
+  /* Function name, drawn straight to the LCD. */
+  static void drawFuncName(const char *str) {
+    uint16_t xStart = funcNameOffset_x;
+    uint16_t y = FUNC_FRAME_Y;
+
+    if(y + STANDARD_FONT_HEIGHT >= SCREEN_HEIGHT) {           // the bottom row of the box is the one that has to fit, not the top row
+      return;
+    }
+
+    for(uint16_t yRel = 0; yRel < STANDARD_FONT_HEIGHT + 1; yRel++) {
+      uint16_t offset = 0, xPos = xStart + FUNC_FRAME_MARGIN, lastColsAfter = 0;
+
+      lineLoad(y + yRel);
+      while(str[offset] != 0) {
+        int16_t glyphId = findGlyphExact(&standardFont, charCodeFromString(str, &offset));
+        if(glyphId < 0) {
+          continue;                                          // unknown code point: skipped
+        }
+        const glyph_t *glyph = standardFont.glyphs + glyphId;
+        uint16_t advance = glyph->colsBeforeGlyph + glyph->colsGlyph + glyph->colsAfterGlyph;
+        int16_t row     = yRel - 1 - glyph->rowsAboveGlyph;
+
+        lineSetWhiteRange(xPos, xPos + advance);
+        if(row >= 0 && row < (uint16_t)(glyph->rowsGlyph)) {
+          const uint8_t *data = (const uint8_t *)glyph->data + row * ((glyph->colsGlyph + 7) >> 3);
+          for(uint16_t col = 0; col < glyph->colsGlyph; col++) {
+            if(data[col >> 3] & (0x80u >> (col & 7u))) {
+              lineSetBlackPixel(xPos + glyph->colsBeforeGlyph + col);
+            }
+          }
+        }
+        xPos += advance;
+        lastColsAfter = glyph->colsAfterGlyph;
+      }
+      xPos += FUNC_FRAME_MARGIN - lastColsAfter;                // the last glyph's letter spacing is not part of the box
+      if(xPos - xStart < FUNC_FRAME_MIN_WIDTH) {                // a short name keeps the box at the minimum, and the width the name does not cover is blanked here,
+        lineSetWhiteRange(xPos - FUNC_FRAME_MARGIN, xStart + FUNC_FRAME_MIN_WIDTH - FUNC_FRAME_MARGIN);   //   because only the glyph cells and the two margins are
+        xPos = xStart + FUNC_FRAME_MIN_WIDTH;                   //   cleared to blank part of the register line showing through the widened box
+      }
+      int16_t edge = min(yRel, STANDARD_FONT_HEIGHT - yRel);   // signed: the chamfer is 0 for a square box, and an unsigned min against it never compares
+      if(edge == 0) {                                          // the top row and the bottom row are the horizontal rules, each one shortened by the chamfer at both ends
+        uint16_t fx;
+        for(fx = xStart + FUNC_FRAME_CHAMFER; fx < xPos - FUNC_FRAME_CHAMFER; fx++) {
+          lineSetBlackPixel(fx);
+        }
+      }
+      else {
+        edge = FUNC_FRAME_CHAMFER - min(edge, FUNC_FRAME_CHAMFER);   // how far this row sets its two sides in, zero for every row below the corner
+        lineSetBlackPixel(xStart + edge);
+        lineSetWhiteRange(xStart + edge + 1, xStart + FUNC_FRAME_MARGIN);
+        lineSetWhiteRange(xPos - FUNC_FRAME_MARGIN, xPos - 1 - edge);
+        lineSetBlackPixel(xPos - 1 - edge);
+      }
+      lineFlush();
     }
   }
 
@@ -1893,28 +2016,6 @@ return res;
   }
 
 
-  static void force_Registerrefresh(calcRegister_t regist, bool_t clearTop, bool_t clearBottom) {
-    if(REGISTER_X <= regist && regist <= REGISTER_T) {
-      uint32_t yStart = Y_POSITION_OF_REGISTER_X_LINE - REGISTER_LINE_HEIGHT*(regist - REGISTER_X);
-      uint32_t height = 32;
-
-      if(clearTop) {
-        yStart -= 4;
-        height += 4;
-      }
-
-      if(clearBottom) {
-        height += 4;
-        if(regist == REGISTER_X) {
-          height += 3;
-        }
-      }
-
-      _lcdBandRefresh(yStart, height);
-    }
-  }
-
-
   static bool_t _printHalfSecUpdate_Integer(uint8_t mode, char *txt, int32_t loop, bool_t clearZ, bool_t clearT, bool_t disp) {
     char tmps[100];
     bool_t ret_value = false;
@@ -2092,7 +2193,6 @@ return res;
     int16_t item = (int16_t)itm;
     //printf("---Function par:%4u %4u-- converted %4u--arg:|%s|-=- L=%d\n", itm, (int16_t)itm, item, arg , stringByteLength(arg));
     char functionName[64];
-    char padding[64];
     functionName[0] = 0;
     showFunctionNameArg = NULL;
 
@@ -2152,28 +2252,13 @@ return res;
     if(tam.alpha && ((item == ITM_BACKSPACE) || (item == ITM_T_LEFT_ARROW) || (item == ITM_T_RIGHT_ARROW))) {               // For smooth display in tam.alpha
       return;
     }
-
     if(functionName[0] != 0) {
-      bool_t overLapPossible = (calcMode == CM_PEM);
-      padding[0] = 0;
-      if(overLapPossible) {
-        stringCopy(padding, " ");
+      if(shiftGlyphOnScreen) {                                  // the clear below marks those rows: push it now, so the overlay goes on a clean band
+        clearShiftState();
+        _lcdRefresh();
       }
-      #define typWidth 120 //stringWidth(" WWWWWW     ", &standardFont, true, true);
-      stringCopy(padding + stringByteLength(padding), functionName);
-      stringCopy(padding + stringByteLength(padding), "       ");
-      if(calcMode == CM_ASSIGN || ((PROBMENU || XXFNMODEACTIVE || stringWidth(padding, &standardFont, true, true) + 1 /*JM 20*/ + lineTWidth > SCREEN_WIDTH) && calcMode != CM_PEM)) {
-        clearRegisterLine(REGISTER_T, true, false);
-      }
-      // Clear SHIFT f and SHIFT g in case they were present (otherwise they will be obscured by the function name)
-      clearShiftState();
-      int xx = showString(padding, &standardFont, funcNameOffset_x, Y_POSITION_OF_REGISTER_T_LINE + 6, vmNormal, true, true);      //JM
-      if(overLapPossible) {
-        plotrect(funcNameOffset_x, Y_POSITION_OF_REGISTER_T_LINE + 6, max(xx, funcNameOffset_x + typWidth), Y_POSITION_OF_REGISTER_T_LINE + 6 + STANDARD_FONT_HEIGHT - 1);
-        if(xx < funcNameOffset_x + typWidth) {
-          lcd_fill_rect(xx, Y_POSITION_OF_REGISTER_T_LINE + 6 + 1, funcNameOffset_x + typWidth - xx, STANDARD_FONT_HEIGHT - 2, LCD_SET_VALUE);
-        }
-      }
+      drawFuncName(functionName);
+      functionNameOnScreen = true;
     }
     if(temporaryInformation != TI_NO_INFO) {
       if(item != ITM_SNAP) {            //SNAP captures the screen as it stands, so the long press that runs it keeps the TI
@@ -2186,25 +2271,13 @@ return res;
 
 
   void hideFunctionName(void) {
-    if(tmpString[0] != 0 || calcMode!=CM_AIM) {
-      if(calcMode != CM_PEM) {
-        if(!tam.alpha || (showFunctionNameItem != ITM_BACKSPACE &&               // For smooth display in tam.alpha
-                          showFunctionNameItem != ITM_T_LEFT_ARROW &&
-                          showFunctionNameItem != ITM_T_RIGHT_ARROW &&
-                          showFunctionNameItem != ITM_NULL)) {
-          refreshRegisterLineRestoreT();                                                //JM DO NOT CHANGE BACK TO CLEARING ONLY A SHORT PIECE. CHANGED IN TWEAKED AS WELL>
-          force_Registerrefresh(REGISTER_T, true, true);
-        }
+    if(functionNameOnScreen) {                                                          // lcd_buffer was never touched, so the band refresh is the whole job
+      hideFuncName();
+      if(calcMode == CM_PEM) {                                                          // the listing was never damaged: only what clearShiftState took is redrawn
+        displayShiftAndTamBuffer();
       }
-      else {
-        _refreshPemScreen();
-        //force reset is done at _refreshPemScreen
-      }
-// this seems to cause an undue delay for large matrices, and I cannot see why it should be reprinted (and the cached heights updated
-//      if(getRegisterDataType(REGISTER_X) == dtReal34Matrix || getRegisterDataType(REGISTER_X) == dtReal34Matrix) {
-//        refreshRegisterLine(REGISTER_X);
-//      }
     }
+    functionNameOnScreen = false;
     showFunctionNameItem = 0;
     showFunctionNameCounter = 0;
   }
@@ -3275,6 +3348,14 @@ static void displayLRtemporaryInformation(char *prefix1, char *prefix2, char *pr
       }
     #endif //DMCP
 
+    /* The function name is drawn over the T line, and nothing draws it a second time: showFunctionName runs from the key handling, never from a composition. A T
+     * register drawn into that band would overwrite the name, and the next push would take it off the screen early. The register refresh returns instead, and
+     * hideFuncName marks the band when the name comes down.
+     */
+    if(functionNameOnScreen && regist == REGISTER_T) {
+      return;
+    }
+
                                       #if defined(PC_BUILD) && defined(MONITOR_CLRSCR)
                                         printf(">>> refreshRegisterLine   register=%u screenUpdatingMode=%d temporaryInformation=%u BASEMODEACTIVE=%u, lastIntegerBase=%u\n", regist, screenUpdatingMode, temporaryInformation, BASEMODEACTIVE, lastIntegerBase);
                                         #if defined(ANALYSE_REFRESH)
@@ -3360,7 +3441,7 @@ static void displayLRtemporaryInformation(char *prefix1, char *prefix2, char *pr
 
       else if(temporaryInformation == TI_WHO) {
         if(regist == REGISTER_X) {
-          clearScreenOld(!clrStatusBar, clrRegisterLines, clrSoftkeys);   //clear before the blank menu goes up: the MNU_SHOW guards in _selectiveClearScreen skip the graph rects
+          clearScreenExcludingStatusBar(203);   // the region guards in _selectiveClearScreen leave part of the menu strip uncleared
           showSoftmenu(-MNU_SHOW);
           showStringEnhanced(whoStr1, &standardFont, 1, Y_POSITION_OF_REGISTER_T_LINE +30 -25, vmNormal, true, true, NO_compress, NO_raise, DO_Show, NO_Bold, DO_LF);
           showStringEnhanced(whoStr2, &tinyFont,     1, Y_POSITION_OF_REGISTER_X_LINE +50 -62, vmNormal, true, true, NO_compress, NO_raise, DO_Show, NO_Bold, DO_LF);
@@ -5636,8 +5717,6 @@ static void displayLRtemporaryInformation(char *prefix1, char *prefix2, char *pr
   #define displayF (useSmallShifts ? STD_f : STD_MODE_F)
   #define displayG (useSmallShifts ? STD_g : STD_MODE_G)
 
-  static bool_t shiftGlyphOnScreen = false;
-
   void clearShiftState(void) {
     uint32_t fcol, frow, gcol, grow;
     if(!shiftGlyphOnScreen) {                                                                                //no shift was drawn, no clear is needed
@@ -5653,11 +5732,17 @@ static void displayLRtemporaryInformation(char *prefix1, char *prefix2, char *pr
   }
 
   void showShiftStateF(void) {
+        if(functionNameOnScreen) {                               // a function name is displayed: it is what the glyph was taken off for
+          return;
+        }
         shiftGlyphOnScreen = true;
         showGlyph(displayF, &standardFont, X_SHIFT, Y_SHIFT, vmNormal, true, true, false); // f is pixel 4+8+3 wide
   }
 
   void showShiftStateG(void) {
+        if(functionNameOnScreen) {                               // a function name is displayed: it is what the glyph was taken off for
+          return;
+        }
         shiftGlyphOnScreen = true;
         showGlyph(displayG, &standardFont, X_SHIFT, Y_SHIFT, vmNormal, true, true, false); // g is pixel 4+10+1 wide
   }
@@ -5844,6 +5929,10 @@ static void displayLRtemporaryInformation(char *prefix1, char *prefix2, char *pr
           return;
         }
       #endif //DMCP_BUILD
+
+      if(functionNameOnScreen) {     // nothing under the name changes while it is up, and the listing redraw would mark those rows and push the name off the screen
+        return;
+      }
 
       #if defined(DMCP_BUILD)
         if(!runningOnSimOrUSB) {
@@ -6061,13 +6150,13 @@ static void displayLRtemporaryInformation(char *prefix1, char *prefix2, char *pr
         }
         if(!(screenUpdatingMode & (SCRUPD_MANUAL_MENU | SCRUPD_SKIP_MENU_ONE_TIME))) {
           showSoftmenuCurrentPart();
-          #if defined(DMCP_BUILD)
-            lcd_refresh_dma();             //If this is not here, menu generation is not reliable, and presses are missed. Not sure why.
-          #endif //DMCP_BUILD
         }
         else {
           showMenuTopLine();               //the stack clear and the X line take the top rows of the menu, so draw them again when the menu itself is not drawn
         }
+        #if defined(DMCP_BUILD)
+          lcd_refresh_dma();               //the only push on this path: it was inside the menu redraw above, where a protected menu left the composition unpushed
+        #endif //DMCP_BUILD
         if(programRunStop == PGM_STOPPED || programRunStop == PGM_WAITING) {
           hourGlassIconEnabled = false;
         }
