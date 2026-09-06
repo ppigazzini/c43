@@ -2991,15 +2991,15 @@
 #define ITM_2877                    2877 // General items / any items spare (reserved: Units, Pa→kPa)
 #define ITM_2878                    2878 // General items / any items spare (reserved: Units, kWh→J)
 #define ITM_2879                    2879 // General items / any items spare (reserved: Units, J→kWh)
-#define ITM_2880                    2880 // General items / any items spare (CONV spare)
-#define ITM_2881                    2881 // General items / any items spare (CONV spare)
+#define ITM_MWtoDBM                 2880
+#define ITM_DBMtoMW                 2881
 #define ITM_PGMDRV                  2882
 #define ITM_F1DRV                   2883
 #define ITM_F2DRV                   2884
-#define ITM_2885                    2885 // General items / any items spare (CONV spare)
-#define ITM_2886                    2886 // General items / any items spare (CONV spare)
-#define ITM_2887                    2887 // General items / any items spare (CONV spare)
-#define ITM_2888                    2888 // General items / any items spare (CONV spare)
+#define ITM_WtoDBW                  2885
+#define ITM_DBWtoW                  2886
+#define ITM_VtoDBV                  2887
+#define ITM_DBVtoV                  2888
 #define ITM_2889                    2889 // General items / any items spare (CONV spare)
 #define ITM_2890                    2890 // General items / any items spare (CONV spare)
 #define ITM_2891                    2891 // General items / any items spare (CONV spare)
