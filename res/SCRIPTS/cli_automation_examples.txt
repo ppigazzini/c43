@@ -194,8 +194,23 @@ Keyboard path (press): F1..F6 softkeys, @f/@g shifts, @k NN physical key (NN = 0
 so TAM and softmenu decode need press. Matrix editor, cursor to 2;2:
 
   press never reaches the key release code. F1..F6 and @k NN call the key code direct; a single ASCII char, ENTER and R/S go in as Gtk key events in the GUI c47 and
-  call the key code direct headless. Only a mouse click on an on-screen button raises a release, so anything a key does when it is let go cannot be
-  scripted: check it by hand in the GUI. SHOW paging runs on the press and scripts fine.
+  call the key code direct headless. What press cannot give a key is any duration, so neither long press ladder steps under it: use hold, below.
+  SHOW paging runs on the press and scripts fine.
+
+  A key kept down (hold): hold <key> <ms> presses the key, services the timers for that many milliseconds, then releases it. It takes "@k NN" and F1..F6
+  only, the two forms that have a press and a release of their own. A long press works through a ladder of stages, one stage per timeout while the key stays
+  down, and the stage the key is on when it is let go is the one that runs. That is what the readings below distinguish:
+  ./t47 --reset -e 'nim 5; nim 7; hold "@k 16" 200'       X=0 Y=5, the plain BACKSPACE, no stage reached
+  ./t47 --reset -e 'nim 5; nim 7; hold "@k 16" 1000'      X=0 Y=0, the first stage, CLSTK at 800 ms
+  ./t47 --reset -e 'nim 5; nim 7; hold "@k 16" 3200'      X=7 Y=5, past the last stage, so the release does nothing at all
+  ./t47 --reset -e 'nim 12; menu "Temp:"; hold F1 600'    -447.67, softkey 7, the f stage of the softkey ladder at 476 ms
+  ./t47 --reset -e 'nim 12; menu "Temp:"; hold F1 1400'   12, past the last stage of that ladder as well
+  On a softkey, hold is for the stages only. Below the first stage it runs nothing: hold F1 at 0, 100 and 300 ms all leave 12 in X, where press F1 on the
+  same menu gives 53.6. The cause is not established. Drive a plain softkey with press, and use hold only from the first stage upward.
+  The stage times are JM_TO_CL_LONG, 800 ms per stage for a normal key, and the TIME_FN_* set for a softkey, all in defines.h. Which stages a key offers
+  depends on the M and F long press settings, so a reading taken under one setting does not transfer to another.
+  A headless run returns before c47-gtk.c configures the timer callbacks, which leaves the array with pointers that were never set, and the first timeout
+  would end the run. hold installs the same list the GUI installs before it presses, so no script needs to do it.
 
   A name taking a TAM argument is not scriptable at all: m.editn answers "'M.EDITN' not scriptable". Reach it with press.
 
