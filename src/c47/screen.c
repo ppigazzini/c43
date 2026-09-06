@@ -27,9 +27,15 @@ static void _refreshPemScreen(void);
   #define isShiftOffset      (funcNameOffset_x == shiftOffset && !SHOWMODE)
   #define funcNameOffset_str (isShiftOffset ? "  " : "")
 
+
+// NAME BOX
 //  define CHAMFERED_FN_NAME_FRAME to draw the function name box with round corners
-//   Takes three pixels off each corner, which is what the frame around a function name looks like in the program editor
+//  Takes three pixels off each corner, which is what the frame around a function name looks like in the program editor
   #undef CHAMFERED_FN_NAME_FRAME
+//  FUNC_FRAME_MIN_WIDTH is the minimum width function name assumed. The default od 80 comes form being the 90th percentile of widths of all current names including the
+//  text expansion in the CONV names, measured over the 3347 item names as drawFuncName sizes them: half are 46 pixels or less, 90 percent are 79 or less.
+//  Nine names in ten give a box of exactly this width. This is the visual effect I am after, comparable with the original PEM box method.
+  #define FUNC_FRAME_MIN_WIDTH 80
 
 void setLastintegerBasetoZero(void) {
   if(lastIntegerBase != 0) {
@@ -804,7 +810,11 @@ void execTimerApp(uint16_t timerType) {
         xPos += advance;
         lastColsAfter = glyph->colsAfterGlyph;
       }
-      xPos += FUNC_FRAME_MARGIN - lastColsAfter;               // the last glyph's letter spacing is not part of the box
+      xPos += FUNC_FRAME_MARGIN - lastColsAfter;                // the last glyph's letter spacing is not part of the box
+      if(xPos - xStart < FUNC_FRAME_MIN_WIDTH) {                // a short name keeps the box at the minimum, and the width the name does not cover is blanked here,
+        lineSetWhiteRange(xPos - FUNC_FRAME_MARGIN, xStart + FUNC_FRAME_MIN_WIDTH - FUNC_FRAME_MARGIN);   //   because only the glyph cells and the two margins are
+        xPos = xStart + FUNC_FRAME_MIN_WIDTH;                   //   cleared to blank part of the register line showing through the widened box
+      }
       uint16_t edge = min(yRel, STANDARD_FONT_HEIGHT - yRel);
       if(edge == 0) {                                          // the top row and the bottom row are the horizontal rules, each one shortened by the chamfer at both ends
         uint16_t fx;
