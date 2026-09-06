@@ -551,7 +551,7 @@ void _exportProgram(uint16_t label, ioFilePath_t path) {
     #if defined(DMCP_BUILD)
       // Don't pass through if the power is insufficient
       bool_t lowPower = power_check_screen();
-      screenUpdatingMode = SCRUPD_AUTO;                     // the power check drew straight to the LCD, bypassing lcd_buffer
+      screenUpdatingMode = SCRUPD_AUTO;
       if(lowPower) {
         return;
       }
@@ -604,7 +604,7 @@ void _saveProgram(uint16_t label, ioFilePath_t path) {
     #if defined(DMCP_BUILD)
       // Don't pass through if the power is insufficient
       bool_t lowPower = power_check_screen();
-      screenUpdatingMode = SCRUPD_AUTO;                     // the power check drew straight to the LCD, bypassing lcd_buffer
+      screenUpdatingMode = SCRUPD_AUTO;
       if(lowPower) {
         return;
       }
