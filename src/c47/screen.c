@@ -27,6 +27,10 @@ static void _refreshPemScreen(void);
   #define isShiftOffset      (funcNameOffset_x == shiftOffset && !SHOWMODE)
   #define funcNameOffset_str (isShiftOffset ? "  " : "")
 
+//  define CHAMFERED_FN_NAME_FRAME to draw the function name box with round corners
+//   Takes three pixels off each corner, which is what the frame around a function name looks like in the program editor
+  #undef CHAMFERED_FN_NAME_FRAME
+
 void setLastintegerBasetoZero(void) {
   if(lastIntegerBase != 0) {
     lastIntegerBase = 0;
@@ -663,9 +667,14 @@ void execTimerApp(uint16_t timerType) {
   /* One LCD line of scratch, shared by every temporary overlay.
    *
    * A line is loaded from lcd_buffer, drawn on, and pushed with LCD_write_line. lcd_buffer itself is never written, so a band refresh puts the screen back.
+   * The buffer is not re-entrant: no overlay draws from inside another one.
    */
-  #define frameMargin 8                                        // blank columns between a framed box's left edge and the first glyph
-  #define funcFrameChamfer 3                                   // pixels taken off each corner of the box
+  #define FUNC_FRAME_MARGIN 8                                  // blank columns between a framed box's left edge and the first glyph
+  #if defined(CHAMFERED_FN_NAME_FRAME)
+    #define FUNC_FRAME_CHAMFER 3                               // pixels taken off each corner of the box
+  #else // !CHAMFERED_FN_NAME_FRAME
+    #define FUNC_FRAME_CHAMFER 0                               // square corners
+  #endif // CHAMFERED_FN_NAME_FRAME
 
   static uint8_t lcdLineBuf[LCD_LINE_BUF_SIZE];
 
@@ -766,16 +775,16 @@ void execTimerApp(uint16_t timerType) {
     uint16_t xStart = funcNameOffset_x;
     uint16_t y = FUNC_FRAME_Y;
 
-    if(y >= SCREEN_HEIGHT) {
+    if(y + STANDARD_FONT_HEIGHT >= SCREEN_HEIGHT) {           // the bottom row of the box is the one that has to fit, not the top row
       return;
     }
 
     for(uint16_t yRel = 0; yRel < STANDARD_FONT_HEIGHT + 1; yRel++) {
-      uint16_t offset = 0, xPos = xStart + frameMargin, lastColsAfter = 0;
+      uint16_t offset = 0, xPos = xStart + FUNC_FRAME_MARGIN, lastColsAfter = 0;
 
       lineLoad(y + yRel);
       while(str[offset] != 0) {
-        int16_t glyphId = findGlyph(&standardFont, charCodeFromString(str, &offset));
+        int16_t glyphId = findGlyphExact(&standardFont, charCodeFromString(str, &offset));
         if(glyphId < 0) {
           continue;                                          // unknown code point: skipped
         }
@@ -795,19 +804,19 @@ void execTimerApp(uint16_t timerType) {
         xPos += advance;
         lastColsAfter = glyph->colsAfterGlyph;
       }
-      xPos += frameMargin - lastColsAfter;                     // the last glyph's letter spacing is not part of the box
+      xPos += FUNC_FRAME_MARGIN - lastColsAfter;               // the last glyph's letter spacing is not part of the box
       uint16_t edge = min(yRel, STANDARD_FONT_HEIGHT - yRel);
-      edge = funcFrameChamfer - min(edge, funcFrameChamfer);
-      if(edge == funcFrameChamfer) {
+      if(edge == 0) {                                          // the top row and the bottom row are the horizontal rules, each one shortened by the chamfer at both ends
         uint16_t fx;
-        for(fx = xStart + funcFrameChamfer; fx < xPos - funcFrameChamfer; fx++) {
+        for(fx = xStart + FUNC_FRAME_CHAMFER; fx < xPos - FUNC_FRAME_CHAMFER; fx++) {
           lineSetBlackPixel(fx);
         }
       }
       else {
+        edge = FUNC_FRAME_CHAMFER - min(edge, FUNC_FRAME_CHAMFER);   // how far this row sets its two sides in, zero for every row below the corner
         lineSetBlackPixel(xStart + edge);
-        lineSetWhiteRange(xStart + edge + 1, xStart + frameMargin);
-        lineSetWhiteRange(xPos - frameMargin, xPos - 1 - edge);
+        lineSetWhiteRange(xStart + edge + 1, xStart + FUNC_FRAME_MARGIN);
+        lineSetWhiteRange(xPos - FUNC_FRAME_MARGIN, xPos - 1 - edge);
         lineSetBlackPixel(xPos - 1 - edge);
       }
       lineFlush();
