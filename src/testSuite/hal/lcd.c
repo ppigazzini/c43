@@ -85,8 +85,10 @@ bool_t lcd_buffer_pixel_on(uint32_t x, uint32_t y) {
 
 uint8_t *lcd_line_addr(int row) {
   ensureLcdBuffer();
-  if(row < 0 || row >= SCREEN_HEIGHT) {
-    return lcd_buffer + 2;
+  if(row < 0 || row >= SCREEN_HEIGHT) {    // the same refusal as the c47-gtk twin, so an out of range row cannot differ between the two builds
+    char tmp[1000];
+    sprintf(tmp, "row = %" PRIi32 ", it should be >= 0 and < %" PRIi32 "!\n", (int32_t)row, (int32_t)SCREEN_HEIGHT);
+    abortf(tmp);
   }
   lcd_buffer[52 * row] = 1u;               // marks the line dirty, as DMCP does
   return lcd_buffer + 52 * row + 2;

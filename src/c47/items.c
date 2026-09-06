@@ -350,7 +350,7 @@ bool_t isFunctionOldParam16(uint16_t func) {
       #endif // DMCP_BUILD
 */
 
-    screenUpdatingMode &= SCRUPD_MANUAL_MENU;                 // the stack and the status bar are drawn again; the menu keeps what btnReleased decided about it
+    screenUpdatingMode &= SCRUPD_MANUAL_MENU;                 // the stack and the status bar are drawn again; the menu keeps what btnReleased set for it
     }
 
     else { //PGM_RUNNING MODE
