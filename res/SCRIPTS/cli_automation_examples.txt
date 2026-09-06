@@ -133,6 +133,13 @@ Register / named variable / flag write and read (complex values in braces; strin
   ./t47 --reset -e 'reg X 0123456789; puts "X=[reg X]"'                                  (123456789, a long integer)
   ./t47 --reset -e 'reg X ABCDEFGHIJ; puts "X=[reg X]"'                                  (ABCDEFGHIJ, a string)
 
+Complex values (braces do NOT make one: reg X {1 + ix2} and var xx {1 + ix2} both store the TEXT; no command builds a complex matrix):
+  ./t47 --reset -e 'nim 0; nim 1; cc'                                                    (0 + ix1, CC takes Y as the real part and X as the imaginary)
+  ./t47 --reset -e 'nim 1; chs; xeq √Ϳ'                                                  (0 + ix1, the root of minus one; COMPLEX is NOT the imaginary unit)
+  ./t47 --reset -e 'press i'                                                             (0 + ix1, the i key)
+  ./t47 --reset -e 'nim 2; nim 2; m.dim 00; rcl 00; press i; xeq +'                      (adding i to a real matrix makes the whole matrix a CxMa of [0 i1])
+  ./t47 --reset -e 'xeq op_A'                                                            (the ELEC key [A], a ready 3 by 3 CxMa; bare op_a is the scalar a, so xeq)
+
 Distribution functions take their parameters from the stat registers, not from the stack:
   Only the value goes in X. The Weibull pdf reads the shape from Q and the scale from S, so a scripted call writes those two with reg and keys in the value alone.
   The normal pdf reads the mean from M and the standard deviation from S. Which registers a distribution uses differs from one distribution to the next.
