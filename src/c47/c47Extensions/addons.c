@@ -3152,7 +3152,8 @@ bool_t checkForAndChange(char *displayString, const real_t *valueReal, const rea
       changeToSub(smallestDenom, denomStr);                                                                     // "/12"
     }
 
-    if((resultingIntStr[stringByteLength(resultingIntStr)-1]==' ' || resultingIntStr[max(0, stringByteLength(resultingIntStr)-1)]==0) &&  denomStr[0]=='/' && cStr[0]==0) {
+    const int16_t last = (int16_t)stringByteLength(resultingIntStr) - 1;
+    if((last < 0 || resultingIntStr[last] == ' ' || resultingIntStr[last] == 0) && denomStr[0] == '/' && cStr[0] == 0) {
       sprintf(tmpstr, STD_SUP_1 "%s", denomStr);
       strcpy(denomStr, tmpstr);
     }
