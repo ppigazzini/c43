@@ -2729,8 +2729,12 @@ RELEASE_END:
                       printf("Switch - default: processKeyAction: calcMode=%d itemToBeAssigned=%d item=%d SHOWMODE=%u\n", calcMode, itemToBeAssigned, item, SHOWMODE);
                     #endif //PC_BUILD
           if(calcMode == CM_ASSIGN && itemToBeAssigned != 0 && item == ITM_USERMODE) {
+            uint16_t cnt = SOFTMENU_STACK_SIZE - 1;  // popSoftmenu() re-pushes HOME under FLAG_BASE_HOME, so the condition alone never ends
             while(softmenuStack[0].softmenuId > 1) {
               popSoftmenu();
+              if(cnt-- == 0) {
+                break;
+              }
             }
             if(previousCalcMode == CM_AIM) {
               softmenuStack[0].softmenuId = 1;
