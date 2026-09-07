@@ -421,6 +421,7 @@ void resetKeytimers(void) {
       if(   ((key_no >= 0 && key_no < 15) && (LongPressM == RBX_M1234 || LongPressM == RBX_M124))  //any mathkeys
          || (/*(key_no >= 0 && key_no < 15) && (LongPressM == RBX_M14) && */(tmpp_ == ITM_DRG && tmpf_ == ITM_USERMODE ) ) //DRG anywhere mathkeys
          || (tmpp_ == ITM_XEQ && tmpf_ == ITM_AIM)                                               //anywhere
+         || ((tmpp_ == ITM_ADD || tmpp_ == ITM_SUB || tmpp_ == ITM_MULT || tmpp_ == ITM_DIV) && (LongPressM == RBX_M1234 || LongPressM == RBX_M124))  //the four arithmetic keys, anywhere
         ) {
         if(!shiftF && !shiftG && !(lastIntegerBase >= 2 && getSystemFlag(FLAG_TOPHEX) && key_no >= 0 && key_no <= 5)) { //accept NIM but do not react, stay on default 0 0 0
           longpressDelayedkey1 = tmpf_;
