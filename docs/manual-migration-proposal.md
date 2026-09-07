@@ -67,7 +67,7 @@ findings are yours to use either way.
 
 | question | answer |
 |---|---|
-| How big is the manual? | 129 files, 28.2 MiB packed, against this repository's 1.69 GiB |
+| How big is the manual? | 115 files, 0.76 MB of sources, against this repository's 1.68 GiB pack |
 | What does it need to build? | TeX Live, nothing else |
 | New tooling to install? | None. No Python, no pixi, no rejig, no t47, no database |
 | Licence clash? | No. Manual GFDL-1.3+, notes GFDL-1.3-or-later, code GPL-3.0-only. `docs/appnotes` is already a differently-licensed tree here |
@@ -98,7 +98,7 @@ README. `build-note-115.sh` needs nothing, because it delegates.
 ## The reference data
 
 The checkers read tables parsed from this firmware's own source. They
-would be committed under `docs/refdb47/data/`, about 1.04 MB of TSV, so
+would be committed under `docs/refdb47/data/`, about 1.10 MB of TSV, so
 that running a checker needs Python and the tracked files and nothing
 else.
 
