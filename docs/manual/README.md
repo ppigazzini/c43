@@ -44,9 +44,9 @@ repository, so nothing has to be installed for them:
 ## History
 
 The manual was written and published at
-<https://gitlab.com/h2x/c47-wiki> up to 2026-09-01. That repository
-holds the full commit history, the release PDFs and the issue thread,
-and stays as the record of it.
+<https://gitlab.com/h2x/c47-wiki> up to 2026-09-07, the state imported
+here. That repository holds the full commit history, the release PDFs
+and the issue thread, and stays as the record of it.
 
 ## Contents
 
@@ -99,7 +99,7 @@ lualatex -shell-escape C47_R47_calc.tex
 lualatex -shell-escape C47_R47_calc.tex   # second pass for ToC and cross-references
 ```
 
-Output: `C47_R47_calc.pdf` (220 pages).
+Output: `C47_R47_calc.pdf` (259 pages).
 
 `make pdf` is preferred: it goes through `latexmk`, which reruns until
 cross-references converge (a third pass is usually needed once the

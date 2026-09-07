@@ -148,13 +148,18 @@ suppress important small digits in tiny numbers.
 instead of powers of ten: \texttt{2.7\,k} instead of \texttt{2.7E3}.
 \end{itemize}
 
-\subsection{Showing all the digits: \cmd{SHOW}}
+\subsection{Showing all the digits: \cmd{SHOW}}\label{sec:show}
 
 When you \emph{do} need to see all 34 digits of a real number that the
 display mode is hiding, press \fkey{SHOW}. The screen redraws with
 group separators on every digit and survives until you press another
 key. \cmd{SHOW} is non-destructive --- it does not change the value or
 the mode.
+
+When the value is longer than one screen, \key{R/S} pages on to the
+rest instead of dismissing the display; keep pressing until it runs
+out. That is what makes \cmd{SHOW} usable on a 1000-digit XFN triplet
+(\autoref{sec:xfn}), where three further presses are needed.
 
 \subsection{The \cmd{SCIOVR} / \cmd{ENGOVR} settings}
 

@@ -66,7 +66,8 @@ the range $(-\pi, \pi]$ and is tagged in the current ADM.
 \cmd{XRDP}, \cmd{XRSD} & extended-precision variants \\
 \cmd{MANT}   & extract the mantissa as a real \\
 \cmd{EXPT}   & extract the exponent \\
-\cmd{DECOMP} & split a real into mantissa, exponent, and sign \\
+\cmd{SIGN}   & extract the sign \\
+\cmd{DECOMP} & write $X$ as an improper fraction: numerator into $Y$, denominator into $X$ \\
 \bottomrule
 \end{tabularx}
 
@@ -605,6 +606,11 @@ for problems where the regular 34-digit precision of the calculator
 is insufficient --- chiefly large-integer trigonometry, calculator
 forensics, and number-theoretic explorations.
 
+Opt-in is literal: the verbs below do nothing until you are in the
+menu that holds them. Press \gkey{X.FN}, then \gkey{}\,\key{F4} for
+\cmd{XFCNS}. Leaving that menu ends the mode, which is the usual reason
+a keystroke sequence copied from elsewhere appears to do nothing.
+
 \subsection{The composite (\texorpdfstring{$X\cdot Y+Z$}{X·Y+Z})
 data type}
 
@@ -640,14 +646,18 @@ Rounding   & \cmdi{XRDP}{XRDP\,n}, \cmdi{XRSD}{XRSD\,n}, \texttt{[$\times$][+]} 
 \begin{example}
 \textbf{The easy way.} Press \cmdM{X$\pi$}. The display shows a
 triplet whose $X\cdot Y+Z$ value is $\pi$ to 1000 visible digits.
-\cmd{SHOW} reveals all of them on a multi-line screen.
+\cmd{SHOW} reveals them on a multi-line screen --- one screenful at a
+time, so press \key{R/S} three more times to walk through the rest
+(\autoref{sec:show}).
 
 \textbf{From $\arccos(0)$.}
 \begin{quote}\ttfamily
-RAD\quad 0 ENTER ENTER ENTER\quad XACOS\quad
-2 ENTER 0 ENTER ENTER\quad XMULT
+RAD\quad 0 X$\to$XFN\quad XACOS\quad 2 X$\to$XFN\quad XMULT
 \end{quote}
-gives $2\arccos(0) = \pi$ to 1000 digits.
+gives $2\arccos(0) = \pi$ to 1000 digits. Build each operand with
+\cmdM{X$\to$XFN} rather than by keying three registers by hand: it is
+shorter, and it produces the triplet the XFN routines expect instead of
+one that merely resembles it.
 
 \textbf{Verify $\sin(\pi) \approx 0$:}
 \begin{quote}\ttfamily

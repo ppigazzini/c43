@@ -23,23 +23,26 @@ For the build side (which `.tex` files are where, how to run
 ## Pre-flight
 
 ```sh
-git clone <this-repo> && cd c47-wiki
-git checkout LaTeX      # the working branch; the tex/ sources on main lag behind
-make pdf                # build the manual; output is C47_R47_calc.pdf at repo root
-make refdb47-data       # optional: populate input/refdb47/ for the tool-assisted workflows below
+cd docs/manual
+make pdf                # build the manual; C47_R47_calc.pdf lands beside the Makefile
 ```
 
-The PDF build needs LuaLaTeX (TeX Live) + the C47 display fonts —
-[`tex/README.md`](../tex/README.md) covers both. `make refdb47-data`
-additionally needs [pixi](https://pixi.sh/) and a sibling
-checkout of [`raprism/refdb47`](https://gitlab.com/raprism/refdb47);
-without it the `\menuimage`/`\cmd`/`\rpnprogram` macros still
-render in the PDF (placeholder for missing menu PNGs), but the
-checker and emit tools are unavailable.
+TeX Live is the only requirement. The C47 display fonts come from
+`res/fonts/` in this repository — the Makefile points `OSFONTDIR` at
+them, so nothing is installed and nothing is cloned.
+
+The checkers in *Using the RefDB47 tools* below read
+[`docs/refdb47/data/`](../../refdb47/data/), which is tracked, so they
+need Python and nothing else. Only *regenerating* those tables
+(`make refdb47-data`) needs [pixi](https://pixi.sh/) and a checkout of
+[`raprism/refdb47`](https://gitlab.com/raprism/refdb47) — see
+[`docs/refdb47/README.md`](../../refdb47/README.md). Without either,
+every macro still renders and the PDF still builds; a missing menu PNG
+draws a placeholder frame.
 
 ## Writing conventions in one minute
 
-[`tex/CLAUDE.md`](../tex/CLAUDE.md) is the long-form spec; the three rules
+[`tex/CLAUDE.md`](https://gitlab.com/h2x/c47-wiki/-/blob/main/tex/CLAUDE.md) is the long-form spec; the three rules
 that catch first-time contributors:
 
 1. **Verify every claim against a source.** Local PDF (HP-42S
@@ -63,15 +66,16 @@ that catch first-time contributors:
 ## The markup defined in `C47_R47_calc.tex`
 
 The naming vocabulary lives in
-[`tex/c47names.sty`](../tex/c47names.sty), which the manual shares
+[`tex/c47names.sty`](../../styles/c47names.sty), which the manual shares
 with the c47 application notes; the preamble of
 [`tex/C47_R47_calc.tex`](../tex/C47_R47_calc.tex) loads it, fills in
 its index hooks and adds what is only ours (`\R`, the `\menuimage`
 family). Each macro carries a comment at its definition.
 
-`tex/c47names.sty` is a **vendored copy** — the file is owned by the
-c47 firmware repository, and `make check-c47names` fails if ours
-differs from it by a byte. Edit it there, not here.
+`c47names.sty` lives at [`docs/styles/`](../../styles/), one copy,
+shared with the application notes. It used to be vendored into the
+manual's own repository with a `make check-c47names` target to catch
+drift; both are gone, because there is nothing left to drift apart.
 
 Since **v1.0** it covers two families, not one. The naming macros
 (`\cmd`, `\menu`, `\flag`, …) it defines outright; the keystroke macros
@@ -168,7 +172,7 @@ Two rules do most of the work:
   Yes, that query keys on the array name: it is the right key to *look
   things up by* and the wrong string to *print*. An empty result means
   no array is called TRG — never that the menu doesn't exist.
-  [`refdb47.md`](../docs/refdb47.md) has the join that converts one to the
+  [`refdb47.md`](refdb47.md) has the join that converts one to the
   other.
 
 * **Flags, annunciators and registers take the plain forms.** No index
@@ -345,7 +349,7 @@ contract rather than being a house habit of ours.
 mirror of the c43 firmware (every menu, item, flag, key binding,
 appnote citation). Five workflows below let you call it from
 within an editing session — all are local-only; CI doesn't need
-them. [`refdb47.md`](../docs/refdb47.md) has the long-form reference.
+them. [`refdb47.md`](refdb47.md) has the long-form reference.
 
 ### `\menuimage{NAME}` — embed a screenshot of a soft-menu
 
@@ -384,7 +388,7 @@ every `[[case]]` headlessly and report PASS/FAIL. For programs that
 can't drive headless (interactive `INPUT`/`PROMPT`, solver `MVAR`,
 side-effects-on-flags-only), add `skip = "reason"` to `meta.toml`
 and the checker render-only's the program. See
-[`refdb47.md`](../docs/refdb47.md) for the full `meta.toml`
+[`refdb47.md`](refdb47.md) for the full `meta.toml`
 schema.
 
 ### `make refdb47-check-commands` — validate `\cmd{}`, `\cmdmenu{}` and `\menu{}` args
@@ -476,22 +480,14 @@ either — see `tex/TODO.md`). Adding an entry hides a real mismatch from review
 the argument first, and reach for the whitelist only when the prose is
 right and RefDB47 has no name for what it describes.
 
-### `make check-c47names` — after touching the shared vocabulary
+### Touching the shared vocabulary
 
-`tex/c47names.sty` is owned by the c47 firmware repository and vendored
-here byte-for-byte, so that `\cmd`, `\menu` and `\flag` mean the same
-thing in the manual and in the application notes.
-
-```sh
-make check-c47names
-```
-
-It prints the revision it compared against and passes silently on a
-match; any local edit comes back as a unified diff and a failure. The
-revision is the one RefDB47 pins in `dep/c47`, falling back to c47
-`origin/master` while the pinned release predates the file — the target
-says which it used. Without a c47 checkout it skips, like the RefDB47
-checkers; point it elsewhere with `C47_DIR=<path>`.
+`\cmd`, `\menu` and `\flag` are defined in
+[`docs/styles/c47names.sty`](../../styles/c47names.sty), which the
+manual and the application notes both load. An edit there changes both
+documents at once, so rebuild a note as well as the manual before
+proposing one. There is no drift check any more, and none is needed:
+the file has one copy in this repository.
 
 A macro you need that the package does not have is a change to make in
 the c47 repository first. Anything genuinely local — `\R`, the
@@ -551,7 +547,7 @@ stale.
 
 ## AI-assisted contributions (Claude Code / etc.)
 
-[`tex/CLAUDE.md`](../tex/CLAUDE.md) is auto-loaded into the context of every
+[`tex/CLAUDE.md`](https://gitlab.com/h2x/c47-wiki/-/blob/main/tex/CLAUDE.md) is auto-loaded into the context of every
 [Claude Code](https://claude.com/claude-code) session opened in
 this repository. Drop into a session with `claude` from the repo
 root and the conventions above (verify-against-a-source rule,
@@ -575,7 +571,7 @@ recipe from this file.
 
 When a reviewer's feedback lands as a forum quote or audit email,
 the [*handling third-party feedback*
-procedure](../tex/CLAUDE.md#todomd--handling-third-party-feedback) in
+procedure](https://gitlab.com/h2x/c47-wiki/-/blob/main/tex/CLAUDE.md#todomd--handling-third-party-feedback) in
 `CLAUDE.md` walks through how to fold it into `TODO.md` so the
 verbatim quote stays distinct from the working tasks — both human
 and AI contributors should follow it.
@@ -588,13 +584,13 @@ and AI contributors should follow it.
   repo, and is fed only by `tools/promote-latex.sh <old> <new>` —
   never by merging `LaTeX` into `main` (their merge base predates
   `tex/`, so a direct merge conflicts on every file). See
-  [`tex/CLAUDE.md`](../tex/CLAUDE.md), *Branches and releases*.
+  [`tex/CLAUDE.md`](https://gitlab.com/h2x/c47-wiki/-/blob/main/tex/CLAUDE.md), *Branches and releases*.
 - Commit message: short imperative subject (≤72 chars), one-line
   blank, then a wrapped body explaining the *why* (not the *what*
   — the diff is the *what*). Co-Author trailers welcome for AI-
   assisted edits.
-- TODO/DONE: open work goes in [`tex/TODO.md`](../tex/TODO.md); closed audits
-  get a dated batch entry in [`tex/DONE.md`](../tex/DONE.md) and are removed
+- TODO/DONE: open work goes in [`tex/TODO.md`](https://gitlab.com/h2x/c47-wiki/-/blob/main/tex/TODO.md); closed audits
+  get a dated batch entry in [`tex/DONE.md`](https://gitlab.com/h2x/c47-wiki/-/blob/main/tex/DONE.md) and are removed
   from `TODO.md` per the CLAUDE.md procedure step 6. Reviewer
   feedback (forum quote, audit email) gets its own `### …` block
   under `## User Bug Reports` until fully resolved.
@@ -604,16 +600,16 @@ and AI contributors should follow it.
 
 ## Where to look next
 
-- [`tex/README.md`](../tex/README.md) — the per-chapter file inventory and
+- [`tex/README.md`](../README.md) — the per-chapter file inventory and
   build/CI details.
-- [`tex/CLAUDE.md`](../tex/CLAUDE.md) — the full writing conventions (command
+- [`tex/CLAUDE.md`](https://gitlab.com/h2x/c47-wiki/-/blob/main/tex/CLAUDE.md) — the full writing conventions (command
   macros, RPN code rules, application-note citation pattern, glyph
   routing for missing characters, etc.).
-- [`refdb47.md`](../docs/refdb47.md) — the RefDB47
+- [`refdb47.md`](refdb47.md) — the RefDB47
   integration reference (full `\menuimage` / `\cmd` checker /
   `\rpnprogram` / emit-tool docs).
-- [`tex/TODO.md`](../tex/TODO.md) — open work, weighted `++` / `+` / `/` / `o`.
-- [`tex/DONE.md`](../tex/DONE.md) — closed audit batches (the short canonical
+- [`tex/TODO.md`](https://gitlab.com/h2x/c47-wiki/-/blob/main/tex/TODO.md) — open work, weighted `++` / `+` / `/` / `o`.
+- [`tex/DONE.md`](https://gitlab.com/h2x/c47-wiki/-/blob/main/tex/DONE.md) — closed audit batches (the short canonical
   record; git history carries the verbatim per-task trail).
 
 Reading offline? `tools/md2pdf.sh docs/AUTHORS-manual.md` renders any of

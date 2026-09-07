@@ -101,18 +101,17 @@ stack is concerned nothing did: typing a number fills the
 \emph{number-input buffer} (NIM), and the stack is untouched until
 something commits it. \key{ENTER} is one such thing, and an operator is
 another --- which is why \texttt{4}~\cmdM{$\times$} is one row and not
-two. The \texttt{4} never reaches the stack on its own.
+two. The operator does both jobs at once: it commits the buffer exactly
+as \key{ENTER} would, lifting the typed value in and pushing the
+topmost register off the end of the stack, and then executes. Both
+halves fall between one keystroke and the next, so what the trace
+records is where the stack lands, never the lifted state in between.
 \autoref{sec:nim} has the details.
 
-$Y$ stays empty throughout, and that is worth a second look, because it
-is the eRPN default doing exactly what the tip above describes:
-\key{ENTER} moves \texttt{6} out of NIM into $X$ and stops there. Under
-classical RPN it would duplicate, and row 02 would read \texttt{6} in
-$X$ \emph{and} $Y$ (\autoref{sec:erpn}; outside NIM \key{ENTER} always
-duplicates, whichever mode is set). The stack still does the work
-either way --- each
-operator lifts its operand in, uses it, and drops the result back into
-$X$ --- but this chain never needs to hold two values at once between
+$Y$ reads empty in every row, which is worth a second look, because it
+is not that the stack stayed out of the way --- it is that each lift is
+undone by the operation that follows it, and this chain never needs to
+hold two values at once between
 keystrokes. \autoref{sec:horner} is where it does.
 
 Notice that you never had to write down ``put 24 aside, then \dots''.
@@ -214,7 +213,9 @@ the bottom, f-shifted in the middle, g-shifted on top); pressing
 \begin{figure}[ht]
 \centering
 \input{figures/r47-display.tex}
-\caption{Schematic layout of the R47 screen (default settings, \texttt{SSIZE4}).}
+\caption{Schematic layout of the R47 screen, at default settings. The
+stack area shows four registers; with the default \flag{SSIZE8} those
+are the lower four of eight (\autoref{sec:ssize}).}
 \label{fig:display}
 \end{figure}
 
@@ -226,14 +227,23 @@ seen via \cmd{REGS} or by rolling them down.
 
 \subsection{Temporary information area}
 
-Many commands display a brief informational note at the top-left of the
-stack area: ``\texttt{CLSTK}'', ``\texttt{Norml: PDF}'', etc. This
-\emph{temporary information} (TI) helps confirm what just ran. It
-disappears with the next operation; there is no verb to recall it.
+Three different things write into the stack area, and they are easy to
+mistake for one another.
 
-(\cmd{LASTT\#} sounds related but is unrelated: it returns the elapsed
-ticks since the previous operation. In normal mode it is essentially a
-benchmark; in a program it acts like a stopwatch lap timer.)
+\begin{itemize}[leftmargin=*,nosep]
+\item \emph{While a key is held down}, the top left names the function
+that will run when you let go --- ``\texttt{CLSTK}'', and eventually
+``\texttt{NOP}'' if you keep holding. Nothing has happened yet; this is
+a preview, and it is what \autoref{sec:get-out} tells you to watch for.
+\item \emph{After certain operations}, a short note appears in the left
+margin of the register line it belongs to: ``\texttt{Norml: PDF}''.
+This is the \emph{temporary information} (TI), and it confirms what
+just ran. It disappears with the next operation or with \key{EXIT};
+there is no verb to recall it.
+\item \emph{During a lengthy operation}, progress is reported on line
+$T$ and refreshed as the work proceeds. It clears when the operation
+finishes.
+\end{itemize}
 
 \section{Be lenient: get out of trouble fast}\label{sec:get-out}
 
@@ -261,7 +271,7 @@ keys (including \key{.} and \key{EEX}) do \emph{not} support long
 presses, for technical reasons. The other keys all do.
 \end{warning}
 
-\subsection{Undo}
+\subsection{Undo}\label{sec:undo}
 
 \cmd{UNDO} (\fkey{⎌}, or the catalog) reverses
 the last stack operation. The undo buffer is a single step deep; it is
@@ -275,12 +285,14 @@ Most of the R47's expressive power lives in soft-key menus. A menu
 page shows up to three rows of six soft-key items --- the unshifted
 row on the bottom, the f-shifted row in the middle, the g-shifted
 row on top --- and \fkey{} or \gkey{} selects which row
-\key{F1}--\key{F6} addresses. All three rows are visible at once;
-the lighter labels printed on the keyboard above each soft key match
-the f- and g-shifted positions. The flag \flag{fg.FUL} (\texttt{SET}
+\key{F1}--\key{F6} addresses. All three rows are visible at once.
+On the C47 --- the bezel that comes with a DM42 or DM42n conversion ---
+the lighter labels printed above each soft key match the f- and
+g-shifted positions. The flag \flag{fg.FUL} (\texttt{SET}
 by default) underlines the entire active row to indicate the shift;
-\flag{fg.LIM} underlines only the columns whose shifted label is
-non-empty; \flag{fg.GR} (\texttt{CLEAR} by default) switches the
+\flag{fg.LIM} underlines the whole row too, but only when that row
+carries at least one non-empty label, so an entirely blank shift row
+draws nothing; \flag{fg.GR} (\texttt{CLEAR} by default) switches the
 shifted labels to a gray tint (underlining off).
 
 \par\noindent\centerline{\menuimage{EXP}}
@@ -395,8 +407,10 @@ but not where it lives in the menus.
 \item[\cmd{CAT.MENUS}] All menus, used by \cmd{ASSIGN}.
 \item[\cmd{CAT.PROGS}] User programs.
 \item[\cmd{CAT.VARS}] User variables.
-\item[\cmd{CAT.CHARS}] All printable Unicode characters in the firmware
-font (the \emph{Font Browser}, also reachable as \cmd{FBR}).
+\item[\cmd{CAT.CHARS}] All printable characters, for picking one into
+alpha entry. Distinct from the \emph{Font Browser} \cmd{FBR}, which is
+not a catalog at all but a viewer for the firmware font: it walks the
+codepoints and shows what each glyph looks like.
 \item[\cmd{CAT.CNST}] The 83 named constants.
 \end{description}
 
@@ -443,8 +457,10 @@ still reachable via the \flag{g.2Tp} double-tap described below).
 arithmetic snappy.
 \item \flag{g.2Tp}: a quick double-tap of a function key reaches the
 g-shifted variant without using \gkey{}.
-\item \flag{SH.4s}: shift state times out after 4~seconds (default is
-shorter).
+\item \flag{SH.4s}: with this set, a pending shift state cancels itself
+after 4~seconds. It is \texttt{CLEAR} by default, so a shift normally
+waits indefinitely, and it applies only to layouts where f and g share
+one key --- the C47, and the R47 layouts built that way.
 \end{itemize}
 
 \section{The DMCP system menu and the USB disk}

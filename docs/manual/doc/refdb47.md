@@ -9,7 +9,7 @@ what the macros produce.
 
 Contributor-facing recipes (the short version of each workflow, in the
 order you meet them while writing a chapter) are in
-[`AUTHORS-manual.md`](../docs/AUTHORS-manual.md); this file is the long-form
+[`AUTHORS-manual.md`](authoring.md); this file is the long-form
 reference behind them.
 
 For the RefDB47-side guide (the CLI, the schema) see
@@ -508,7 +508,7 @@ pdf` adds the database and app-note revisions on top.
 
 * [`refdb47/doc/usage.md`](https://gitlab.com/raprism/refdb47/-/blob/main/doc/usage.md) — RefDB47 CLI reference.
 * [`refdb47/doc/integration-latex-wiki.md`](https://gitlab.com/raprism/refdb47/-/blob/main/doc/integration-latex-wiki.md) — the matching wiki-consumer guide on the RefDB47 side.
-* [`AUTHORS-manual.md`](../docs/AUTHORS-manual.md) — contributor orientation; the short-form recipes for everything above.
-* [`../tex/README.md`](../tex/README.md) — build, file inventory, CI.
-* [`../tex/CLAUDE.md`](../tex/CLAUDE.md) — wiki contributor conventions.
-* [`../tex/TODO.md`](../tex/TODO.md) — open tasks.
+* [`AUTHORS-manual.md`](authoring.md) — contributor orientation; the short-form recipes for everything above.
+* [`../tex/README.md`](../README.md) — build, file inventory, CI.
+* [`../tex/CLAUDE.md`](https://gitlab.com/h2x/c47-wiki/-/blob/main/tex/CLAUDE.md) — wiki contributor conventions.
+* [`../tex/TODO.md`](https://gitlab.com/h2x/c47-wiki/-/blob/main/tex/TODO.md) — open tasks.

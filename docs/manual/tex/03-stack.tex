@@ -304,8 +304,14 @@ move up. (This step is what \flag{eRPN} suppresses --- see
 With \flag{SSIZE8} set, the four \emph{upper} stack registers
 $A, B, C, D$ \emph{are} the lettered registers $A$--$D$ for storage.
 Storing into register \texttt{A} when the 8-level stack is active
-therefore overwrites the stack. Registers $E$--$Z$ are independent of
-the stack regardless of \flag{SSIZE8}. See \autoref{ch:registers}.
+therefore overwrites the stack. The same is true one level down and at
+any stack size: $X, Y, Z, T$ are themselves the lettered registers
+$X$--$T$, so \cmd{STO}~\texttt{Y} and \cmd{RCL}~\texttt{Z} address the
+stack directly --- harder to use than $A$--$D$, but occasionally just
+what a program wants. Of the remaining letters, $I, J, K$ are the
+matrix registers and $M, N, P, Q, R, S$ the statistical ones, which
+leaves $E, F, G, H, O, U, V, W$ as storage that nothing else claims.
+See \autoref{ch:registers}.
 \end{note}
 
 \subsection{Why might you want 4 instead of 8?}
@@ -338,9 +344,12 @@ decade.
 
 \begin{tip}
 You can switch back and forth at will: \cmd{SSIZE8} (or its setting
-form \flag{SSIZE8}) toggles. Switching from 8 to 4 truncates registers
-$A$--$D$ to nothing (they revert to plain lettered registers); the
-visible stack is unaffected.
+form \flag{SSIZE8}) toggles. Switching does not touch what $A$--$D$
+hold; it changes who may write to them. At \flag{SSIZE4} they are
+ordinary lettered registers and keep their contents until you store
+something else there. At \flag{SSIZE8} they are the top of the stack,
+so the next roll or lift will overwrite them. The visible stack is
+unaffected either way.
 \end{tip}
 
 \section{eRPN versus classical RPN}\label{sec:erpn}
@@ -436,7 +445,7 @@ rather than lifting).
 \cmd{CLX}                     & replace $X$ with $0$                                 & \key{$\leftarrow$} (depending on \flag{$\leftarrow$DROP}) \\
 \cmd{CLSTK}                   & clear all stack registers                            & long-press \key{$\leftarrow$}, or \menuat{CLR}{F6} \\
 \cmd{LASTx}                   & recall last value consumed in $X$ (register $L$)    & catalog or \menu{STK} \\
-\cmd{B.SWP}                   & swap two stack registers (TAM)                       & catalog \\
+\cmd{B.SWP}                   & swap the byte order inside a short integer --- nothing to do with the stack & catalog \\
 \cmd{NDROP}, \cmd{NDUP}, \cmd{NSWAP} & generalised drop/duplicate/swap of $n$ items & \menu{MULTSTK} menu \\
 \cmd{3DROP}, \cmd{3DUP}, \cmd{3SWAP}, \cmd{4SWAP} & shortcuts for triplet/quadruplet operations & \menu{MULTSTK} menu \\
 \cmdM{z$\rightleftarrows$}    & swap $Z$ and $X$                                     & catalog \\
@@ -449,14 +458,10 @@ rather than lifting).
 \bottomrule
 \end{tabularx}
 
-\begin{c47box}
-On the C47 layout for the DM42, the dedicated \key{$\leftarrow$} key
-defaults to \cmd{CLX} (clear $X$), not \cmd{DROPx}; the flag
-\flag{$\leftarrow$DROP} reverses this. The R47 hardware ships with the
-HP-42S-like \cmd{DROPx} on a double-press and \cmd{CLX} on a single
-press --- inspect the \texttt{KEYS}/\texttt{KEYMAP} catalog to confirm
-your unit's mapping.
-\end{c47box}
+\noindent The \key{$\leftarrow$} key behaves the same way on every
+layout, C47 and R47 alike: a single press is \cmd{CLX}, a double press
+is \cmd{DROPx}. Setting \flag{$\leftarrow$DROP} makes \cmd{DROPx} the
+single-press action instead. The flag is \texttt{CLEAR} by default.
 
 \subsection{LASTx as a safety net}
 
@@ -472,26 +477,38 @@ You computed $\sin(30^\circ)$ but forgot you were in radians, so
 --- result $0.5$. The original was never lost.
 \end{example}
 
+\noindent For plain undoing, \cmd{UNDO} (\autoref{sec:undo}) is usually
+the better reflex: it puts the whole stack back as it was, where
+\cmd{LASTx} hands you one value and leaves you to rebuild around it.
+\cmd{LASTx} keeps two advantages. It survives longer --- the undo
+buffer is one step deep and the next operation spends it, while $L$
+holds its value until something else consumes $X$ --- and it gives you
+the consumed operand as a value, which is what you want when you mean
+to \emph{use} it again rather than to take a step back.
+
 \section{Injecting and inspecting stack values}
 
 It is sometimes useful to put a value directly into a specific stack
 register. Press \key{STO}, navigate to one of \texttt{X, Y, Z, T}
 (or, on the 8-stack, also \texttt{A, B, C, D}) in the soft-menu, and
 the value of $X$ is written into the chosen slot. The
-\menu{STK} menu collects further verbs, including
-\cmd{B.SWP} (swap two stack registers), \cmd{NSWAP}, and so on.
+\menu{STK} menu collects further verbs: \cmd{NSWAP}, \cmd{NDUP},
+\cmd{NDROP} and so on.
 
 To browse the entire register file (stack, lettered, and numbered),
 press \gkey{$\uparrow$} for \cmd{REGS}. Inside \cmd{REGS}, \key{.}
 toggles between register and variable view, \key{R/S} toggles between
 contents and storage view, \key{RCL} recalls the highlighted item to
-$X$, and a letter or two-digit number jumps directly.
+$X$, and a letter or two-digit number jumps directly. \key{$\uparrow$}
+and \key{$\downarrow$} move ten lines at a time.
 
 \subsection{Save and restore the entire stack as a unit}
 
 \cmd{STOS} (or \key{STO} \cmdmenu{Stack} from the TAM menu) writes all 4
-or 8 stack registers into a contiguous block of named or numbered
-registers as a single operation. \cmd{RCLS} reads them back. This is
+or 8 stack registers into a contiguous block of registers as a single
+operation. The destination is a \emph{numbered} register --- global
+\texttt{00}--\texttt{99} or local \texttt{.00}--\texttt{.98} --- not a
+named one, and it is refused if the block would overlap the stack. \cmd{RCLS} reads them back. This is
 the cleanest way for a subroutine to save the caller's stack, do work,
 and restore.
 
@@ -542,7 +559,8 @@ will break under \flag{eRPN}.
 
 \subsection{Stack queries}
 
-A handful of tests inspect stack metadata without consuming values:
+A handful of tests report what sort of value $X$ holds, without
+consuming it:
 
 \begin{tabularx}{\textwidth}{lX}
 \toprule
@@ -558,7 +576,6 @@ A handful of tests inspect stack metadata without consuming values:
 \cmd{SPEC?}  & $X$ is $\pm\infty$ or NaN. \\
 \cmd{NaN?}   & $X$ is NaN. \\
 \cmdM{$\pm\infty$?} & $X$ is $\pm\infty$. \\
-\cmd{LASTT\#} & elapsed ticks since the previous command (no truth value, just a measurement). \\
 \bottomrule
 \end{tabularx}
 
@@ -594,6 +611,10 @@ $\sqrt{}$
 \end{quote}
 
 \noindent Result: $6$.
+
+\noindent Nothing here needs a named variable. Because $Y$ is a
+lettered register like any other (\autoref{sec:ssize}), \cmd{STO}~$Y$
+--- or simply \key{ENTER} --- and \cmd{RCL}~$Y$ do the same job.
 \end{example}
 
 \noindent Notice how using a named variable to hold $s$ makes the
