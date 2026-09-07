@@ -1,142 +1,150 @@
-variant	code	code_hex	enum_name	name_ascii	kind	doc_source
-C47	100	0x64	FLAG_X	X	lettered	
-C47	101	0x65	FLAG_Y	Y	lettered	
-C47	102	0x66	FLAG_Z	Z	lettered	
-C47	103	0x67	FLAG_T	T	lettered	
-C47	104	0x68	FLAG_A	A	lettered	
-C47	105	0x69	FLAG_B	B	lettered	
-C47	106	0x6a	FLAG_C	C	lettered	
-C47	107	0x6b	FLAG_D	D	lettered	
-C47	108	0x6c	FLAG_L	L	lettered	
-C47	109	0x6d	FLAG_I	I	lettered	
-C47	110	0x6e	FLAG_J	J	lettered	
-C47	111	0x6f	FLAG_K	K	lettered	
-C47	211	0xd3	FLAG_M	M	lettered	
-C47	212	0xd4	FLAG_N	N	lettered	
-C47	213	0xd5	FLAG_P	P	lettered	
-C47	214	0xd6	FLAG_Q	Q	lettered	
-C47	215	0xd7	FLAG_R	R	lettered	
-C47	216	0xd8	FLAG_S	S	lettered	
-C47	217	0xd9	FLAG_E	E	lettered	
-C47	218	0xda	FLAG_F	F	lettered	
-C47	219	0xdb	FLAG_G	G	lettered	
-C47	220	0xdc	FLAG_H	H	lettered	
-C47	221	0xdd	FLAG_O	O	lettered	
-C47	222	0xde	FLAG_U	U	lettered	
-C47	223	0xdf	FLAG_V	V	lettered	
-C47	224	0xe0	FLAG_W	W	lettered	System flags
-C47	32768	0x8000	FLAG_TDM24	TDM24	system	The system flags
-C47	32772	0x8004	FLAG_CPXRES	CPXRES	system	
-C47	32773	0x8005	FLAG_CPXj	CPXj	system	And TDM24 MUST be
-C47	32774	0x8006	FLAG_POLAR	POLAR	system	the first.
-C47	32775	0x8007	FLAG_FRACT	FRACT	system	
-C47	32776	0x8008	FLAG_PROPFR	PROPFR	system	
-C47	32777	0x8009	FLAG_DENANY	DENANY	system	
-C47	32778	0x800a	FLAG_DENFIX	DENFIX	system	
-C47	32779	0x800b	FLAG_CARRY	CARRY	system	
-C47	32780	0x800c	FLAG_OVERFLOW	OVERFLOW	system	
-C47	32781	0x800d	FLAG_LEAD0	LEAD0	system	
-C47	32782	0x800e	FLAG_ALPHA	ALPHA	system	
-C47	32785	0x8011	FLAG_AMORT_HP12C	AMORT_HP12C	system	
-C47	32786	0x8012	FLAG_IMPLOT	IMPLOT	system	
-C47	32787	0x8013	FLAG_TRACE	TRACE	system	
-C47	32788	0x8014	FLAG_USER	USER	system	
-C47	32790	0x8016	FLAG_SLOW	SLOW	system	
-C47	32791	0x8017	FLAG_SPCRES	SPCRES	system	
-C47	32792	0x8018	FLAG_SSIZE8	SSIZE8	system	
-C47	32793	0x8019	FLAG_QUIET	QUIET	system	
-C47	32795	0x801b	FLAG_MULTx	MULTx	system	
-C47	32796	0x801c	FLAG_ENGOVR	ENGOVR	system	
-C47	32797	0x801d	FLAG_GROW	GROW	system	
-C47	32798	0x801e	FLAG_AUTOFF	AUTOFF	system	
-C47	32799	0x801f	FLAG_AUTXEQ	AUTXEQ	system	
-C47	32801	0x8021	FLAG_NUMIN	NUMIN	system	
-C47	32802	0x8022	FLAG_ALPIN	ALPIN	system	
-C47	32804	0x8024	FLAG_IGN1ER	IGN1ER	system	
-C47	32810	0x802a	FLAG_FRCSRN	FRCSRN	system	
-C47	32811	0x802b	FLAG_HPRP	HPRP	system	
-C47	32812	0x802c	FLAG_SBdate	SBdate	system	
-C47	32813	0x802d	FLAG_SBtime	SBtime	system	
-C47	32814	0x802e	FLAG_SBcr	SBcr	system	
-C47	32815	0x802f	FLAG_SBcpx	SBcpx	system	
-C47	32816	0x8030	FLAG_SBang	SBang	system	
-C47	32817	0x8031	FLAG_SBfrac	SBfrac	system	
-C47	32818	0x8032	FLAG_SBint	SBint	system	
-C47	32819	0x8033	FLAG_SBmx	SBmx	system	
-C47	32820	0x8034	FLAG_SBtvm	SBtvm	system	
-C47	32821	0x8035	FLAG_SBoc	SBoc	system	
-C47	32822	0x8036	FLAG_SBss	SBss	system	
-C47	32823	0x8037	FLAG_SBstpw	SBstpw	system	
-C47	32824	0x8038	FLAG_SBser	SBser	system	
-C47	32825	0x8039	FLAG_SBprn	SBprn	system	
-C47	32826	0x803a	FLAG_SBbatV	SBbatV	system	
-C47	32827	0x803b	FLAG_SBshfR	SBshfR	system	
-C47	32828	0x803c	FLAG_HPBASE	HPBASE	system	
-C47	32829	0x803d	FLAG_2TO10	2TO10	system	
-C47	32830	0x803e	FLAG_SH_LONGPRESS	SH_LONGPRESS	system	
-C47	32832	0x8040	FLAG_MONIT	MONIT	system	MONIT MUST be the first of the second flag word
-C47	32833	0x8041	FLAG_FRCYC	FRCYC	system	
-C47	32834	0x8042	FLAG_HPCONV	HPCONV	system	shifted here from 0x8044
-C47	32835	0x8043	FLAG_NUMLOCK	NUMLOCK	system	
-C47	32836	0x8044	FLAG_CPXMULT	CPXMULT	system	
-C47	32837	0x8045	FLAG_ERPN	ERPN	system	
-C47	32838	0x8046	FLAG_LARGELI	LARGELI	system	
-C47	32839	0x8047	FLAG_IRFRAC	IRFRAC	system	
-C47	32841	0x8049	FLAG_PFX_ALL	PFX_ALL	system	
-C47	32842	0x804a	FLAG_DREAL	DREAL	system	
-C47	32843	0x804b	FLAG_CPXPLOT	CPXPLOT	system	
-C47	32844	0x804c	FLAG_SHOWX	SHOWX	system	
-C47	32845	0x804d	FLAG_SHOWY	SHOWY	system	
-C47	32846	0x804e	FLAG_PBOX	PBOX	system	
-C47	32847	0x804f	FLAG_PCROS	PCROS	system	16
-C47	32848	0x8050	FLAG_PPLUS	PPLUS	system	
-C47	32849	0x8051	FLAG_PLINE	PLINE	system	
-C47	32850	0x8052	FLAG_SCALE	SCALE	system	
-C47	32851	0x8053	FLAG_VECT	VECT	system	
-C47	32852	0x8054	FLAG_NVECT	NVECT	system	
-C47	32853	0x8055	FLAG_US	US	system	
-C47	32854	0x8056	FLAG_MNUp1	MNUp1	system	
-C47	32855	0x8057	FLAG_SBwoy	SBwoy	system	
-C47	32856	0x8058	FLAG_TOPHEX	TOPHEX	system	
-C47	32857	0x8059	FLAG_BCD	BCD	system	
-C47	32858	0x805a	FLAG_PCURVE	PCURVE	system	
-C47	32859	0x805b	FLAG_CLX_DROP	CLX_DROP	system	
-C47	32860	0x805c	FLAG_BASE_MYM	BASE_MYM	system	
-C47	32861	0x805d	FLAG_G_DOUBLETAP	G_DOUBLETAP	system	
-C47	32862	0x805e	FLAG_BASE_HOME	BASE_HOME	system	
-C47	32863	0x805f	FLAG_MYM_TRIPLE	MYM_TRIPLE	system	32
-C47	32864	0x8060	FLAG_HOME_TRIPLE	HOME_TRIPLE	system	
-C47	32865	0x8061	FLAG_SHFT_4s	SHFT_4s	system	
-C47	32866	0x8062	FLAG_FGLNLIM	FGLNLIM	system	
-C47	32867	0x8063	FLAG_FGLNFUL	FGLNFUL	system	
-C47	32868	0x8064	FLAG_FGGR	FGGR	system	
-C47	32869	0x8065	FLAG_3DPHYS	3DPHYS	system	
-C47	32870	0x8066	FLAG_3DXYZ	3DXYZ	system	
-C47	32871	0x8067	FLAG_PRTEN	PRTEN	system	
-C47	32872	0x8068	FLAG_NORM	NORM	system	41
-C47	32873	0x8069	FLAG_BOLD	BOLD	system	42
-C47	32874	0x806a	FLAG_SIGZEROS	SIGZEROS	system	43
-C47	32875	0x806b	FLAG_PRMS	PRMS	system	
-C47	32876	0x806c	FLAG_PINTG	PINTG	system	
-C47	32877	0x806d	FLAG_PDIFF	PDIFF	system	
-C47	32878	0x806e	FLAG_PSHADE	PSHADE	system	47
-C47	32879	0x806f	FLAG_SBadm	SBadm	system	48
-C47	32880	0x8070	FLAG_AUTOVALID	AUTOVALID	system	49
-C47	32882	0x8072	FLAG_M_ALL	M_ALL	system	50
-C47	32883	0x8073	FLAG_PL_2L	PL_2L	system	51
-C47	49153	0xc001	FLAG_YMD	YMD	system	MUST be in the same
-C47	49154	0xc002	FLAG_DMY	DMY	system	order as the items
-C47	49155	0xc003	FLAG_MDY	MDY	system	in items.c and items.h
-C47	49167	0xc00f	FLAG_alphaCAP	alphaCAP	system	
-C47	49168	0xc010	FLAG_RUNTIM	RUNTIM	system	
-C47	49173	0xc015	FLAG_LOWBAT	LOWBAT	system	
-C47	49178	0xc01a	FLAG_WRAPEND	WRAPEND	system	
-C47	49184	0xc020	FLAG_PRTACT	PRTACT	system	
-C47	49187	0xc023	FLAG_ASLIFT	ASLIFT	system	
-C47	49189	0xc025	FLAG_INTING	INTING	system	
-C47	49190	0xc026	FLAG_SOLVING	SOLVING	system	
-C47	49191	0xc027	FLAG_VMDISP	VMDISP	system	
-C47	49192	0xc028	FLAG_USB	USB	system	
-C47	49193	0xc029	FLAG_ENDPMT	ENDPMT	system	
-C47	49215	0xc03f	FLAG_WRAPEDG	WRAPEDG	system	
-C47	49224	0xc048	FLAG_IRFRQ	IRFRQ	system	
+# SPDX-License-Identifier: GPL-3.0-only AND GFDL-1.3-or-later
+# Generated by refdb47 from the c47 firmware source. Parsed from that
+# source and under the same licence as it, GPL-3.0-only, Copyright The
+# C47/R47 Development Team. The doc_curated column is documentation prose
+# by RJvM, used with permission under the GNU Free Documentation License,
+# Version 1.3 or any later version published by the Free Software
+# Foundation; with no Invariant Sections, no Front-Cover Texts, and no
+# Back-Cover Texts. Every other column is GPL-3.0-only as above.
+variant	code	code_hex	enum_name	name_ascii	kind	doc_source	doc_curated
+C47	100	0x64	FLAG_X	X	lettered		Flag X (100)
+C47	101	0x65	FLAG_Y	Y	lettered		Flag Y (101)
+C47	102	0x66	FLAG_Z	Z	lettered		Flag Z (102)
+C47	103	0x67	FLAG_T	T	lettered		Flag T (103)
+C47	104	0x68	FLAG_A	A	lettered		Flag A (104)
+C47	105	0x69	FLAG_B	B	lettered		Flag B (105)
+C47	106	0x6a	FLAG_C	C	lettered		Flag C (106)
+C47	107	0x6b	FLAG_D	D	lettered		Flag D (107)
+C47	108	0x6c	FLAG_L	L	lettered		Flag L (108)
+C47	109	0x6d	FLAG_I	I	lettered		Flag I (109)
+C47	110	0x6e	FLAG_J	J	lettered		Flag J (110)
+C47	111	0x6f	FLAG_K	K	lettered		Flag K (111)
+C47	211	0xd3	FLAG_M	M	lettered		Flag M (211)
+C47	212	0xd4	FLAG_N	N	lettered		Flag N (212)
+C47	213	0xd5	FLAG_P	P	lettered		Flag P (213)
+C47	214	0xd6	FLAG_Q	Q	lettered		Flag Q (214)
+C47	215	0xd7	FLAG_R	R	lettered		Flag R (215)
+C47	216	0xd8	FLAG_S	S	lettered		Flag S (216)
+C47	217	0xd9	FLAG_E	E	lettered		Flag E (217)
+C47	218	0xda	FLAG_F	F	lettered		Flag F (218)
+C47	219	0xdb	FLAG_G	G	lettered		Flag G (219)
+C47	220	0xdc	FLAG_H	H	lettered		Flag H (220)
+C47	221	0xdd	FLAG_O	O	lettered		Flag O (221)
+C47	222	0xde	FLAG_U	U	lettered		Flag U (222)
+C47	223	0xdf	FLAG_V	V	lettered		Flag V (223)
+C47	224	0xe0	FLAG_W	W	lettered	System flags	Flag W (224)
+C47	32768	0x8000	FLAG_TDM24	TDM24	system	The system flags	SET for 24h time display ; CLEAR for 12h time display
+C47	32772	0x8004	FLAG_CPXRES	CPXRES	system		SET for ℂomplex results ; CLEAR for ℝeal results only
+C47	32773	0x8005	FLAG_CPXj	CPXj	system	And TDM24 MUST be	SET for displaying ⅉ as the imaginary number ; CLEAR for displaying ⅈ as the imaginary number
+C47	32774	0x8006	FLAG_POLAR	POLAR	system	the first.	SET for polar notation ; CLEAR for rectangular notation
+C47	32775	0x8007	FLAG_FRACT	FRACT	system		SET for fractions mode ; CLEAR for fractions mode inactive
+C47	32776	0x8008	FLAG_PROPFR	PROPFR	system		SET for proper fractions (mixed fractions) ; CLEAR for improper fractions
+C47	32777	0x8009	FLAG_DENANY	DENANY	system		SET for any denominator (up to value set interactively from menu DISP (DMX TAM variant) and from menu [INFO.3] f F5 (DMX)) in fraction display mode ; CLEAR for fixed denominator in fraction display mode
+C47	32778	0x800a	FLAG_DENFIX	DENFIX	system		SET for fixed denominator (set interactively from menu DISP (DMX TAM variant) and from menu [INFO.3] f F5 (DMX)) in fraction display mode ; CLEAR for any denominator in fraction display mode
+C47	32779	0x800b	FLAG_CARRY	CARRY	system		SET for carry (bit) ; CLEAR for carry (bit) inactive
+C47	32780	0x800c	FLAG_OVERFLOW	OVERFLOW	system		SET for overflow ; CLEAR for no overflow
+C47	32781	0x800d	FLAG_LEAD0	LEAD0	system		SET for leading zeros (shortint bases 2, 4, 8, 16) ; CLEAR for no leading zeros (shortint bases 2, 4, 8, 16)
+C47	32782	0x800e	FLAG_ALPHA	ALPHA	system		SET for alpha input mode ; CLEAR for alpha input mode inactive
+C47	32785	0x8011	FLAG_AMORT_HP12C	AMORT_HP12C	system		SET for HP12C standard precision of 2 decimals ; CLEAR for full C47 accuracy
+C47	32786	0x8012	FLAG_IMPLOT	IMPLOT	system		SET for plotting imaginary part ; CLEAR for plotting real part
+C47	32787	0x8013	FLAG_TRACE	TRACE	system		SET for printer mode Trace (flag ⎙NORM is CLEAR) or printer mode Stack trace (flag ⎙NORM is SET) ; CLEAR for printer mode Manual (flag ⎙NORM is CLEAR) or printer mode Normal (flag ⎙NORM is SET)
+C47	32788	0x8014	FLAG_USER	USER	system		SET for USER mode ; CLEAR for Normal Mode
+C47	32790	0x8016	FLAG_SLOW	SLOW	system		SET for slow mode ; CLEAR for slow mode inactive
+C47	32791	0x8017	FLAG_SPCRES	SPCRES	system		SET for special results ; CLEAR for special results inactive
+C47	32792	0x8018	FLAG_SSIZE8	SSIZE8	system		SET for 8 register stack ; CLEAR for 4 register stack
+C47	32793	0x8019	FLAG_QUIET	QUIET	system		SET for beeper disabled ; CLEAR for beeper enabled
+C47	32795	0x801b	FLAG_MULTx	MULTx	system		SET for displaying multiplication symbol × ; CLEAR for displaying multiplication symbol ·
+C47	32796	0x801c	FLAG_ENGOVR	ENGOVR	system		SET for displaying large ℝeal numbers in engineering notation ; CLEAR for displaying large ℝeal numbers in scientific notation
+C47	32797	0x801d	FLAG_GROW	GROW	system		SET for grow (matrix edit) ; CLEAR for wrap (matrix edit)
+C47	32798	0x801e	FLAG_AUTOFF	AUTOFF	system		SET for automatic shutdown ; CLEAR for automatic shutdown inactive
+C47	32799	0x801f	FLAG_AUTXEQ	AUTXEQ	system		SET for auto execute program ; CLEAR for auto execute program inactive
+C47	32801	0x8021	FLAG_NUMIN	NUMIN	system		SET for numeric entry ; CLEAR for numeric entry inactive
+C47	32802	0x8022	FLAG_ALPIN	ALPIN	system		SET for alpha entry ; CLEAR for alpha entry inactive
+C47	32804	0x8024	FLAG_IGN1ER	IGN1ER	system		SET for calculator ignoring next error ; CLEAR for calculator not ignoring error(s)
+C47	32810	0x802a	FLAG_FRCSRN	FRCSRN	system		SET for displaying register name in fractions mode ; CLEAR for not displaying register name in fractions mode
+C47	32811	0x802b	FLAG_HPRP	HPRP	system		SET for x : Re ; y : Im (RECT) ; r ; θ (POLAR) in X, Y ; CLEAR for y : Im ; x : Re (RECT) ; θ ; r (POLAR) in X, Y
+C47	32812	0x802c	FLAG_SBdate	SBdate	system		SET for displaying date (CLK ; YY) in status bar ; CLEAR for not displaying date (CLK ; YY) in status bar
+C47	32813	0x802d	FLAG_SBtime	SBtime	system		SET for displaying time (HH24:MM ; HH:MMam/pm) in status bar ; CLEAR for not displaying time (HH24:MM ; HH:MMam/pm) in status bar
+C47	32814	0x802e	FLAG_SBcr	SBcr	system		SET for displaying ℂomplex results (ℂ ; ℝ) in status bar ; CLEAR for not displaying ℂomplex results (ℂ ; ℝ) in status bar
+C47	32815	0x802f	FLAG_SBcpx	SBcpx	system		SET for displaying ℂomplex mode (∟ ; ⊙) in status bar ; CLEAR for not displaying ℂomplex mode (∟ ; ⊙) in status bar
+C47	32816	0x8030	FLAG_SBang	SBang	system		SET for displaying angle symbol (∡) in status bar ; CLEAR for not displaying angle symbol (∡) in status bar
+C47	32817	0x8031	FLAG_SBfrac	SBfrac	system		SET for displaying Fractions Mode and #BASE Mode (a ⒃/n ; ⒃/n ; [+≈] ; a ⒃/c× ℐ ; ⒃/c× ℐ ; [+≈] ; #BASE ; #KEYⓐ₋ⓕ) in status bar ; CLEAR for not displaying Fractions Mode and #BASE Mode (a ⒃/n ; ⒃/n ; [+≈] ; a ⒃/c× ℐ ; ⒃/c× ℐ ; [+≈] ; #BASE ; #KEYⓐ₋ⓕ) in status bar
+C47	32818	0x8032	FLAG_SBint	SBint	system		SET for displaying integer mode (<w>:<m>) in status bar ; CLEAR for not displaying integer mode (<w>:<m>) in status bar
+C47	32819	0x8033	FLAG_SBmx	SBmx	system		SET for displaying matrix mode (wrap ; grow) in status bar ; CLEAR for not displaying matrix mode (wrap ; grow) in status bar
+C47	32820	0x8034	FLAG_SBtvm	SBtvm	system		SET for displaying TVM mode (END ; BEG) in status bar ; CLEAR for not displaying TVM mode (END ; BEG) in status bar
+C47	32821	0x8035	FLAG_SBoc	SBoc	system		SET for displaying overflow/carry mode (⒐ ; ⒞) in status bar ; CLEAR for not displaying overflow/carry mode (⒐ ; ⒞) in status bar
+C47	32822	0x8036	FLAG_SBss	SBss	system		SET for displaying stack size (8 ; 4) in status bar ; CLEAR for not displaying stack size (8 ; 4) in status bar
+C47	32823	0x8037	FLAG_SBstpw	SBstpw	system		SET for displaying stopwatch running (⏱) in status bar ; CLEAR for not displaying stopwatch running (⏱) in status bar
+C47	32824	0x8038	FLAG_SBser	SBser	system		SET for displaying serial I/O (↕) in status bar ; CLEAR for not displaying serial I/O (↕) in status bar
+C47	32825	0x8039	FLAG_SBprn	SBprn	system		SET for displaying printing (⎙) in status bar ; CLEAR for not displaying printing (⎙) in status bar
+C47	32826	0x803a	FLAG_SBbatV	SBbatV	system		SET for displaying battery depletion (␵) in status bar ; CLEAR for not displaying battery depletion (␵) in status bar
+C47	32827	0x803b	FLAG_SBshfR	SBshfR	system		SET for displaying shift on the right (ẝ ; ẟ) in status bar ; CLEAR for displaying shift on the left (ẝ ; ẟ) in status bar
+C47	32828	0x803c	FLAG_HPBASE	HPBASE	system		SET for applying number base to the whole stack ; CLEAR for applyng number base to X only
+C47	32829	0x803d	FLAG_2TO10	2TO10	system		SET for binary prefixes in UNIT display mode ; CLEAR for decimal prefixes in UNIT display mode
+C47	32830	0x803e	FLAG_SH_LONGPRESS	SH_LONGPRESS	system		SET for longpress shortcuts for single shift keys ; CLEAR for longpress f and g shortcuts inactive
+C47	32832	0x8040	FLAG_MONIT	MONIT	system	MONIT MUST be the first of the second flag word	SET for displaying iteration status ; CLEAR for not displaying iteration status
+C47	32833	0x8041	FLAG_FRCYC	FRCYC	system		SET for full cycle on key a b/c (g [Σ+]) ; CLEAR for limited cycle on key a b/c (g [Σ+])
+C47	32834	0x8042	FLAG_HPCONV	HPCONV	system	shifted here from 0x8044	SET for <to> ←|→ <to> unit conversion buttons ; CLEAR for <from> →|← <from> unit conversion buttons
+C47	32835	0x8043	FLAG_NUMLOCK	NUMLOCK	system		SET for numlock ; CLEAR for numlock inactive
+C47	32836	0x8044	FLAG_CPXMULT	CPXMULT	system		SET for displaying ℂomplex multiplier ; CLEAR for not displaying ℂomplex multiplier
+C47	32837	0x8045	FLAG_ERPN	ERPN	system		SET for interactive Entry RPN mode ; CLEAR for interactive Entry RPN mode inactive
+C47	32838	0x8046	FLAG_LARGELI	LARGELI	system		
+C47	32839	0x8047	FLAG_IRFRAC	IRFRAC	system		SET for irrational fractions mode ; CLEAR for irrational fractions mode inactive ; IRFRAC gives fractional results only if a simple fraction exists ; on battery power, matrices and vectors are ignored to prevent heavy calculations
+C47	32841	0x8049	FLAG_PFX_ALL	PFX_ALL	system		SET for showing full range of SI prefixes in UNIT display mode ; CLEAR for showing limited range of SI prefixes in UNIT display mode
+C47	32842	0x804a	FLAG_DREAL	DREAL	system		SET for displaying Long integers as ℝeal ; CLEAR for not displaying Long integers as ℝeal
+C47	32843	0x804b	FLAG_CPXPLOT	CPXPLOT	system		SET for ℂomplex plot ; CLEAR for ℂomplex plot inactive
+C47	32844	0x804c	FLAG_SHOWX	SHOWX	system		SET for autoscaling to show x-axis ; CLEAR for not autoscaling to show x-axis
+C47	32845	0x804d	FLAG_SHOWY	SHOWY	system		SET for autoscaling to show y-axis ; CLEAR for not autoscaling to show y-axis
+C47	32846	0x804e	FLAG_PBOX	PBOX	system		SET for box markers ; CLEAR for box markers inactive
+C47	32847	0x804f	FLAG_PCROS	PCROS	system	16	SET for cross markers ; CLEAR for cross markers inactive
+C47	32848	0x8050	FLAG_PPLUS	PPLUS	system		SET for plus markers ; CLEAR for plus markers inactive
+C47	32849	0x8051	FLAG_PLINE	PLINE	system		SET for connecting graph points using line segments ; CLEAR for not connecting graph points using line segments
+C47	32850	0x8052	FLAG_SCALE	SCALE	system		SET for forcing autoscale on x- and y-axis to be the same ; CLEAR for not forcing autoscale on x- and y-axis to be the same
+C47	32851	0x8053	FLAG_VECT	VECT	system		SET for anti-clockwise vectors ; CLEAR for anti-clockwise vectors inactive
+C47	32852	0x8054	FLAG_NVECT	NVECT	system		SET for clockwise vectors ; CLEAR for clockwise vectors inactive
+C47	32853	0x8055	FLAG_US	US	system		SET for US unit preference ; CLEAR for UK unit preference
+C47	32854	0x8056	FLAG_MNUp1	MNUp1	system		SET for menu opens on p1 ; CLEAR for menu opens on page last used
+C47	32855	0x8057	FLAG_SBwoy	SBwoy	system		SET for displaying Week of Year and day number (Ww#-d#) in status bar ; CLEAR for not displaying Week of Year and day number (Ww#-d#) in status bar
+C47	32856	0x8058	FLAG_TOPHEX	TOPHEX	system		SET for row 2 keys to enter digits A-F in #BASE Mode ; CLEAR for row 2 keys to work normally
+C47	32857	0x8059	FLAG_BCD	BCD	system		SET for binary coded decimal (BCD) display of Long integer in #BASE Mode ; CLEAR for binary coded decimal display inactive
+C47	32858	0x805a	FLAG_PCURVE	PCURVE	system		SET for [future] curve smoothing ; CLEAR for [future] curve smoothing inactive
+C47	32859	0x805b	FLAG_CLX_DROP	CLX_DROP	system		SET for [←] executing DROPx (when not in NIM) ; CLEAR for [←] executing CLX (when not in NIM)
+C47	32860	0x805c	FLAG_BASE_MYM	BASE_MYM	system		SET for MyMenu shown ; CLEAR for MyMenu not shown
+C47	32861	0x805d	FLAG_G_DOUBLETAP	G_DOUBLETAP	system		SET for double tap function keys for g-shift ; CLEAR for double tap function keys inactive
+C47	32862	0x805e	FLAG_BASE_HOME	BASE_HOME	system		SET for HOME menu shown ; CLEAR for HOME menu not shown
+C47	32863	0x805f	FLAG_MYM_TRIPLE	MYM_TRIPLE	system	32	SET for MyMenu activated by triple and longerpress f/g-shift ; CLEAR for MyMenu f/g shortcut inactive
+C47	32864	0x8060	FLAG_HOME_TRIPLE	HOME_TRIPLE	system		SET for HOME menu activated by triple and longerpress f/g-shift ; CLEAR for HOME menu f/g shortcut inactive
+C47	32865	0x8061	FLAG_SHFT_4s	SHFT_4s	system		SET for shift time-out of 4s ; CLEAR for shift time-out of 4s inactive
+C47	32866	0x8062	FLAG_FGLNLIM	FGLNLIM	system		SET for menu f,g-highlighting limited ; CLEAR for menu f,g-highlighting limited inactive
+C47	32867	0x8063	FLAG_FGLNFUL	FGLNFUL	system		SET for menu f,g-highlighting full ; CLEAR for menu f,g-highlighting full inactive
+C47	32868	0x8064	FLAG_FGGR	FGGR	system		SET for menu f,g-highlighting grey ; CLEAR for menu f,g-highlighting grey inactive
+C47	32869	0x8065	FLAG_3DPHYS	3DPHYS	system		SET for Physics conventions in spherical polar vectors ; CLEAR for Math conventions in spherical polar vectors
+C47	32870	0x8066	FLAG_3DXYZ	3DXYZ	system		SET for xyz (rθz) display of vectors ; CLEAR for ijk (rθk) display of vectors
+C47	32871	0x8067	FLAG_PRTEN	PRTEN	system		SET for printing enabled ; CLEAR for printing disabled
+C47	32872	0x8068	FLAG_NORM	NORM	system	41	SET for printer mode Normal (flag ⎙TRACE is CLEAR) or printer mode Stack trace (flag ⎙TRACE is SET) ; CLEAR for printer mode Manual (flag ⎙TRACE is CLEAR) or printer mode Trace (flag ⎙TRACE is SET)
+C47	32873	0x8069	FLAG_BOLD	BOLD	system	42	SET for bold font mode ; CLEAR for regular font mode
+C47	32874	0x806a	FLAG_SIGZEROS	SIGZEROS	system	43	SET for applying SIG zeros ; CLEAR for not applying SIG zeros
+C47	32875	0x806b	FLAG_PRMS	PRMS	system		SET for adding the graphical root mean square curve, accumulated from left to right ; CLEAR for not adding the RMS curve
+C47	32876	0x806c	FLAG_PINTG	PINTG	system		SET for adding the graphical integral curve, calculated from the point-to-point discrete integral ; CLEAR for not adding the integral curve
+C47	32877	0x806d	FLAG_PDIFF	PDIFF	system		SET for adding the graphical point-to-point differential of the main graph ; CLEAR for not adding the differential curve
+C47	32878	0x806e	FLAG_PSHADE	PSHADE	system	47	SET for shading the trapezoid integral from the graph points ; CLEAR for not shading the curve
+C47	32879	0x806f	FLAG_SBadm	SBadm	system	48	SET for displaying degree symbol (°) in status bar ; CLEAR for not displaying degree symbol (°) in status bar
+C47	32880	0x8070	FLAG_AUTOVALID	AUTOVALID	system	49	
+C47	32882	0x8072	FLAG_M_ALL	M_ALL	system	50	
+C47	32883	0x8073	FLAG_PL_2L	PL_2L	system	51	
+C47	49153	0xc001	FLAG_YMD	YMD	system	MUST be in the same	SET for YYYY-MM-DD display mode ; CLEAR for YYYY-MM-DD display mode inactive
+C47	49154	0xc002	FLAG_DMY	DMY	system	order as the items	SET for DD.MM.YYYY display mode ; CLEAR for DD.MM.YYYY display mode inactive
+C47	49155	0xc003	FLAG_MDY	MDY	system	in items.c and items.h	SET for MM/DD/YYYY display mode ; CLEAR for MM/DD/YYYY display mode inactive
+C47	49167	0xc00f	FLAG_alphaCAP	alphaCAP	system		SET for alpha capslock ; CLEAR for alpha capslock inactive
+C47	49168	0xc010	FLAG_RUNTIM	RUNTIM	system		SET for stopwatch running ; CLEAR for stopwatch not running
+C47	49173	0xc015	FLAG_LOWBAT	LOWBAT	system		SET for low battery voltage ; CLEAR for no low battery voltage
+C47	49178	0xc01a	FLAG_WRAPEND	WRAPEND	system		SET for wrap end ; CLEAR for wrap end inactive
+C47	49184	0xc020	FLAG_PRTACT	PRTACT	system		SET for infrared print port active ; CLEAR for infrared print port inactive
+C47	49187	0xc023	FLAG_ASLIFT	ASLIFT	system		SET for automatic stack lift ; CLEAR for automatic stack lift inactive
+C47	49189	0xc025	FLAG_INTING	INTING	system		SET for integrator running ; CLEAR for integrator not running
+C47	49190	0xc026	FLAG_SOLVING	SOLVING	system		SET for solver running ; CLEAR for solver not running
+C47	49191	0xc027	FLAG_VMDISP	VMDISP	system		SET for variable menu displayed ; CLEAR for variable menu not displayed
+C47	49192	0xc028	FLAG_USB	USB	system		SET for calculator running on USB power ; CLEAR for calculator running on battery power
+C47	49193	0xc029	FLAG_ENDPMT	ENDPMT	system		SET for TVM end payments ; CLEAR for TVM begin payments
+C47	49215	0xc03f	FLAG_WRAPEDG	WRAPEDG	system		SET for wrap edge ; CLEAR for wrap edge inactive
+C47	49224	0xc048	FLAG_IRFRQ	IRFRQ	system		SET for irrational fractions mode preferred ; CLEAR for irrational fractions mode not preferred

@@ -111,10 +111,11 @@ refdb47-data:
 	else \
 	  echo "(skipping menu-images: t47 not at $(T47_BINARY))"; \
 	fi
-	@# --no-curated: the doc_curated column is hand written prose, much of
-	@# it from outside this project, and no checker uses it. Everything
-	@# committed under docs/refdb47/data/ is firmware derived.
-	$(REFDB47_RUN) export tsv --no-curated
+	@# The full export, doc_curated included. That column is RJvM's
+	@# documentation prose, shared with permission under GFDL-1.3-or-later
+	@# while the firmware derived columns stay GPL-3.0-only; each file
+	@# states both in the # block above its header row.
+	$(REFDB47_RUN) export tsv
 	@for f in items menus keyboard flags errors; do \
 	  cp $(REFDB47_DIR)/output/tsv/$$f.utf8.tsv $(REFDB47_OUT)/; \
 	done

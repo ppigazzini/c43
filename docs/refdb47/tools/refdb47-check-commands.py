@@ -262,6 +262,25 @@ _MENU_MACROS = frozenset({"menu", "menuat"})
 _MENU_PAGE_RE = re.compile(r"^(?P<base>.+)\.(?P<page>\d+)$")
 
 
+
+def without_banner(lines):
+    """Yield a RefDB47 TSV's lines with its leading ``#`` licence block gone.
+
+    Every file the exporter writes opens with a `#` block naming the
+    licence of its columns: GPL-3.0-only for everything parsed from the
+    firmware, GFDL-1.3-or-later for `doc_curated`. RJvM asked for the
+    statement to sit in each file rather than in a LICENSE beside them,
+    so it cannot be separated from the data, and the cost is this skip.
+
+    Only the leading block goes. A `#` further down is data.
+    """
+    it = iter(lines)
+    for line in it:
+        if not line.startswith("#"):
+            yield line
+            break
+    yield from it
+
 def strip_menu_page(canonical: str) -> tuple[str, str | None]:
     """Split a `NAME.PAGE` menu reference into ``(base, page)``.
 
@@ -640,7 +659,7 @@ def load_known(items_tsv: Path) -> tuple[set[str], set[str], set[str], set[str]]
     enum: set[str] = set()
     catalog: set[str] = set()
     with items_tsv.open(encoding="utf-8") as f:
-        reader = csv.DictReader(f, delimiter="\t")
+        reader = csv.DictReader(without_banner(f), delimiter="\t")
         for row in reader:
             if row.get("enum_name"):
                 enum.add(row["enum_name"])
@@ -688,7 +707,7 @@ def load_menu_names(
     # resolves to the wrong one.
     folded: dict[str, str | None] = {}
     with items_tsv.open(encoding="utf-8") as f:
-        for row in csv.DictReader(f, delimiter="\t"):
+        for row in csv.DictReader(without_banner(f), delimiter="\t"):
             enum_name = row.get("enum_name") or ""
             name = row.get("softmenu_name") or row.get("catalog_name")
             if not enum_name.startswith("MNU_"):
@@ -733,7 +752,7 @@ def load_menu_names(
     array_to_display: dict[str, str | None] = {}
     if menus_tsv is not None and menus_tsv.exists():
         with menus_tsv.open(encoding="utf-8") as f:
-            for row in csv.DictReader(f, delimiter="\t"):
+            for row in csv.DictReader(without_banner(f), delimiter="\t"):
                 array = row.get("menu")
                 if array and array not in array_to_display:
                     array_to_display[array] = display_of(array)

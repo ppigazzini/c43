@@ -68,6 +68,25 @@ from pathlib import Path
 _KEY_RE = re.compile(r"\\(key|fkey|gkey|lkey)\{")
 
 
+
+def without_banner(lines):
+    """Yield a RefDB47 TSV's lines with its leading ``#`` licence block gone.
+
+    Every file the exporter writes opens with a `#` block naming the
+    licence of its columns: GPL-3.0-only for everything parsed from the
+    firmware, GFDL-1.3-or-later for `doc_curated`. RJvM asked for the
+    statement to sit in each file rather than in a LICENSE beside them,
+    so it cannot be separated from the data, and the cost is this skip.
+
+    Only the leading block goes. A `#` further down is data.
+    """
+    it = iter(lines)
+    for line in it:
+        if not line.startswith("#"):
+            yield line
+            break
+    yield from it
+
 def _read_braced(s: str, open_idx: int) -> tuple[str, int] | None:
     """Balanced-brace read, matching refdb47-check-commands.py."""
     depth = 0
@@ -162,7 +181,7 @@ def legends(kbd_tsv: Path) -> dict[tuple[str, str], set[str]]:
     """(family, layer) -> set of legends on that layer."""
     out: dict[tuple[str, str], set[str]] = {}
     with kbd_tsv.open(encoding="utf-8") as f:
-        for row in csv.DictReader(f, delimiter="\t"):
+        for row in csv.DictReader(without_banner(f), delimiter="\t"):
             name = row.get("item_softmenu_name") or ""
             if name:
                 out.setdefault((row["family"], row["layer"]), set()).add(name)
