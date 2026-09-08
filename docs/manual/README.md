@@ -92,14 +92,39 @@ figures/r47-statusbar.tex TikZ figure: status bar diagram
 
 ## Build directly (without the Makefile)
 
-**LuaLaTeX** is the engine. From inside this `tex/` directory:
+**LuaLaTeX** is the engine. Two things the Makefile sets have to be set
+by hand, because the style layer and the fonts sit outside this
+directory: `TEXINPUTS` for `docs/styles/`, and `OSFONTDIR` for the
+display fonts in `res/fonts/`. Without the first the run stops at
+`File 'c47design.sty' not found`; without the second it finishes and
+quietly draws the calculator glyphs in a substitute face.
+
+From inside this `tex/` directory:
 
 ```sh
+export TEXINPUTS=../../styles:
+export OSFONTDIR=$(cd ../../../res/fonts && pwd)
 lualatex -shell-escape C47_R47_calc.tex
-lualatex -shell-escape C47_R47_calc.tex   # second pass for ToC and cross-references
+lualatex -shell-escape C47_R47_calc.tex
+lualatex -shell-escape C47_R47_calc.tex   # third pass: the index and the last cross-references
 ```
 
-Output: `C47_R47_calc.pdf` (259 pages).
+On Windows the same two variables take `;` as the list separator, and
+the trailing one is not optional: drop it and the standard TeX tree
+stops being searched.
+
+```bat
+set TEXINPUTS=..\..\styles;
+set OSFONTDIR=..\..\..\res\fonts
+```
+
+Three passes, not two. `imakeidx` runs `makeindex` from inside the
+document, which is what `-shell-escape` is for, so the Command Index
+needs one more pass than the cross-references alone. After two,
+LuaLaTeX still reports `Label(s) may have changed`.
+
+Output: `C47_R47_calc.pdf` (259 pages), written **beside the sources**
+in `tex/`. `make pdf` puts it one level up, next to the Makefile.
 
 `make pdf` is preferred: it goes through `latexmk`, which reruns until
 cross-references converge (a third pass is usually needed once the
