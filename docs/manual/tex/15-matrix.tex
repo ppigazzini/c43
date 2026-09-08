@@ -313,8 +313,16 @@ $(I, J)$ register pair:
 \cmd{RCLEL}     & recall element $(I, J)$ to $X$ \\
 \cmdi{STOVEL}{STOVEL\,n} & store $X$ into element $n$ (TAM) of the vector in $Y$ \\
 \cmdi{RCLVEL}{RCLVEL\,n} & recall element $n$ \\
+\cmd{M.GETM}    & take a block of $Y$ rows by $X$ columns out of the indexed matrix, starting at $(I, J)$, and return it in $X$ \\
+\cmd{M.PUTM}    & write the matrix in $X$ into the indexed matrix, starting at $(I, J)$ \\
 \bottomrule
 \end{tabularx}
+
+\noindent The last two are the block-sized counterparts of \cmd{STOEL}
+and \cmd{RCLEL}: same indexed matrix, same $(I, J)$ starting element,
+a submatrix instead of one value. \cmd{M.PUTM} refuses with
+\texttt{Out of range} (error~8) when the block would not fit from
+$(I, J)$ onwards.
 
 \subsection{Column extremes}
 
@@ -344,21 +352,39 @@ The verbs \cmdM{$\to$RECT}, \cmdM{$\to$CYL}, \cmdM{$\to$SPH} convert
 between tags (changing the underlying numeric components in the
 process).
 
-\section{Saving and loading matrices}
+\section{Getting a matrix off the calculator}\label{sec:matrix-export}
 
-Matrices stored in named variables persist across reset. To export to
-the host PC:
+Matrices stored in named variables persist across reset. There is no
+matrix file verb: nothing writes one named matrix to a file, and
+nothing reads one back. What exists is \cmd{SNAP}, which exports the
+\emph{stack}, and takes any matrix it finds there along with it.
 
-\begin{itemize}[leftmargin=*,nosep]
-\item \cmd{M.SAV} writes the named matrix as a TSV file in
-\texttt{DATA/}.
-\item \cmd{M.SAV+} appends to an existing TSV.
-\item \cmd{M.GETM} reads from a TSV file back into a matrix.
-\item \cmd{M.PUTM} writes from a matrix to a named TSV.
-\end{itemize}
+\cmd{SNAP} does two things in one press. It writes the display as a
+bitmap, and it appends the stack registers to a tab-separated file
+under \texttt{DATA/}, named after the date and time and ending
+\texttt{.REGS.TSV}. Under \flag{SSIZE8} that is $X$ through $D$, under
+\flag{SSIZE4} $X$ through $T$; in alpha mode the alpha buffer is
+written instead. Setting \flag{PRTACT} sends the same content to the
+IR printer and no file is written. On the simulator both files land
+beside the executable rather than in \texttt{DATA/} and
+\texttt{SCREENS/}.
 
-The TSV format is human-readable and importable into spreadsheet
-software.
+A register holding a matrix is written out inline, and its size decides
+whether it travels at all. A real matrix is serialised while
+rows $\times$ columns $\times$ 46 stays below 2560 bytes, which allows
+up to $7{\times}7$; a complex element costs 92 bytes, so the limit
+there is $5{\times}5$. A larger one is replaced in the file by the text
+\texttt{Real matrix 8x8 too large for transfer} and the export still
+succeeds, so read the file rather than trust the press.
+
+The result opens in a spreadsheet. The transfer is one-way: no verb
+loads numbers from a file back into a register or a matrix.
+
+\begin{note}
+\cmd{M.SAV} and \cmd{M.SAV+} are not matrix verbs, despite the prefix.
+They are two of the built-in MyMenu ribbons, covered in
+\autoref{ch:assignment}.
+\end{note}
 
 \section{Vector geometry: parallelogram area}
 
