@@ -118,10 +118,9 @@ set TEXINPUTS=..\..\styles;
 set OSFONTDIR=..\..\..\res\fonts
 ```
 
-Three passes, not two. `imakeidx` runs `makeindex` from inside the
-document, which is what `-shell-escape` is for, so the Command Index
-needs one more pass than the cross-references alone. After two,
-LuaLaTeX still reports `Label(s) may have changed`.
+The third pass is the Command Index: `imakeidx` calls `makeindex` from
+inside the document, which is what `-shell-escape` is for, so it
+settles one run after the cross-references.
 
 Output: `C47_R47_calc.pdf` (259 pages), written **beside the sources**
 in `tex/`. `make pdf` puts it one level up, next to the Makefile.
