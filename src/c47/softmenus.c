@@ -2434,7 +2434,7 @@ static void placeSubscript(int16_t itemNr, bool_t flt, float tmpF, char *itemNam
     else {
       bool_t convertedRealPerfectly;
       char tmpBuf[100];
-      // 400 / 6 is the key. trimKey cuts the right hand side, the value, off any drawn string of 66 px or more, and the narrowest key carries one column of frame inside
+      // 400 / 6 is the key. trimKey cuts the right hand side, the value, off any drawn string of 66 px or more, and the narrowest key takes one column of frame inside
       // that, so 65 is the limit. Measured over 576 keys, the subscript form drawn is never wider than the string tested here.
       strcpy(tmpS, formatDoubleWidth((REGISTER_REAL34_DATA(indexOfItems[itemNr%10000].param)), 4, itemName, &convertedRealPerfectly, 400 / 6 - 1, tmpBuf, 60));
       //printReal34ToConsole(REGISTER_REAL34_DATA(indexOfItems[itemNr%10000].param), "formatDoubleWidth1(", ", 4, \"QQ\", convertedRealPerfectly");
