@@ -2434,7 +2434,9 @@ static void placeSubscript(int16_t itemNr, bool_t flt, float tmpF, char *itemNam
     else {
       bool_t convertedRealPerfectly;
       char tmpBuf[100];
-      strcpy(tmpS, formatDoubleWidth((REGISTER_REAL34_DATA(indexOfItems[itemNr%10000].param)), 4, itemName, &convertedRealPerfectly, 400 / 6 - 2 - 4, tmpBuf, 60));
+      // 400 / 6 is the key. trimKey cuts the right hand side, the value, off any drawn string of 66 px or more, and the narrowest key carries one column of frame inside
+      // that, so 65 is the limit. Measured over 576 keys, the subscript form drawn is never wider than the string tested here.
+      strcpy(tmpS, formatDoubleWidth((REGISTER_REAL34_DATA(indexOfItems[itemNr%10000].param)), 4, itemName, &convertedRealPerfectly, 400 / 6 - 1, tmpBuf, 60));
       //printReal34ToConsole(REGISTER_REAL34_DATA(indexOfItems[itemNr%10000].param), "formatDoubleWidth1(", ", 4, \"QQ\", convertedRealPerfectly");
       //printf(") => %s and convertedRealPerfectly = %d\n", tmpS, convertedRealPerfectly);
       if(tmpS[0] == '?' ||  strchr(tmpS, 'E') != NULL) {    // ?? if no cenversion too place, cut string length and try again; If E on the first try, try again with wider
@@ -2462,7 +2464,7 @@ static void placeSubscript(int16_t itemNr, bool_t flt, float tmpF, char *itemNam
                break;
           default:;
         }
-        strcpy(tmpS, formatDoubleWidth((REGISTER_REAL34_DATA(indexOfItems[itemNr%10000].param)), 4, itemName, &convertedRealPerfectly, 400 / 6 - 2 - 4, tmpBuf, 60));
+        strcpy(tmpS, formatDoubleWidth((REGISTER_REAL34_DATA(indexOfItems[itemNr%10000].param)), 4, itemName, &convertedRealPerfectly, 400 / 6 - 1, tmpBuf, 60));
         //printReal34ToConsole(REGISTER_REAL34_DATA(indexOfItems[itemNr%10000].param), "formatDoubleWidth2(", ", 4, \"Q\", convertedRealPerfectly");
         //printf(") => %s and success = %d\n", tmpS, convertedRealPerfectly);
       }
@@ -2470,8 +2472,11 @@ static void placeSubscript(int16_t itemNr, bool_t flt, float tmpF, char *itemNam
   }
 
   radixProcess(tmpSS, tmpS);
-  //for very short numerics, add one space
-  if(stringByteLength(tmpSS) < 4) {
+  //for very short numerics, add one space, and only where the key still holds it: the width tests above were made on the value without this space, and a key already at
+  // the limit would lose the value to trimKey.
+  char padded[128];
+  snprintf(padded, sizeof(padded), "%s" STD_SPACE_3_PER_EM "%s", itemName, tmpSS);
+  if(stringByteLength(tmpSS) < 4 && stringWidthC47(padded, stdNoEnlarge, !nocompress, false, false) < (400 / 6 - 1)) {
     sprintf(tmpS, STD_SPACE_3_PER_EM "%s", tmpSS);
   }
   else {
