@@ -6052,9 +6052,6 @@ static void displayLRtemporaryInformation(char *prefix1, char *prefix2, char *pr
         }
         if(!(screenUpdatingMode & (SCRUPD_MANUAL_MENU | SCRUPD_SKIP_MENU_ONE_TIME))) {
           showSoftmenuCurrentPart();
-          #if defined(DMCP_BUILD)
-            lcd_refresh_dma();             //If this is not here, menu generation is not reliable, and presses are missed. Not sure why.
-          #endif //DMCP_BUILD
         }
         else {
           showMenuTopLine();               //the stack clear and the X line take the top rows of the menu, so draw them again when the menu itself is not drawn
@@ -6067,6 +6064,10 @@ static void displayLRtemporaryInformation(char *prefix1, char *prefix2, char *pr
         //  refreshStatusBar();
         //}
         refreshStatusBar();
+
+        #if defined(DMCP_BUILD)
+          lcd_refresh_dma();               //the whole repaint reaches the display, not only the menu: a screen drawn with the menu suppressed never left the buffer
+        #endif //DMCP_BUILD
 
         #if (REAL34_WIDTH_TEST == 1)
           for(int y=Y_POSITION_OF_REGISTER_Y_LINE; y<Y_POSITION_OF_REGISTER_Y_LINE + 2*REGISTER_LINE_HEIGHT; y++ ) {
