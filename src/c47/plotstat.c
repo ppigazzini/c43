@@ -1065,7 +1065,7 @@ char* formatDoubleWidth(real34_t *real34, int digits, char* itemName, bool_t* su
     realLog10(&real, &reall10, &ctxtReal39);
     const int32_t exp10 = realToInt32C47(&reall10, NULL);
     for(int ddd = 8; ddd >= 2; ddd--) {
-      if(exp10 < digits) {                                                       // the integer part fits the significant count, so SIG carries the whole ladder here
+      if(exp10 < digits) {                                                       // the integer part fits the significant count, so SIG runs the whole ladder here
         displayFormat = DF_SF;                                                   // and ends on one digit at ddd 2, the same floor the SCI arm below has
         displayFormatDigits = min(digits, ddd - 2);
       }
@@ -1074,7 +1074,7 @@ char* formatDoubleWidth(real34_t *real34, int digits, char* itemName, bool_t* su
         displayFormatDigits = 0;
       }
       else {                                                                     // ddd digits cannot hold the number, so real34ToDisplayString2 leaves its FIX block and
-        displayFormat = DF_SF;                                                   // prints the SCI form, whose mantissa length is displayFormatDigits. FIX carries no
+        displayFormat = DF_SF;                                                   // prints the SCI form, whose mantissa length is displayFormatDigits. FIX has no
         displayFormatDigits = min(digits, ddd - 2);                              // such count, and its 0 gave that form one digit: 1234567 as 1E6. SF is the mode that
       }                                                                          // holds one. The ladder ends on that same single digit at ddd 2, so nothing that used
                                                                                  // to fit stops fitting
