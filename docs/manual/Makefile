@@ -18,7 +18,13 @@
 # verifies it, and the tables it verifies against are committed at
 # docs/refdb47/data/.
 
-export TEXINPUTS := ../../styles:$(TEXINPUTS)
+# The list separator follows the TeX build, not the shell or the OS: a
+# Windows lualatex reads `;`, and a `:` there makes the whole value one
+# entry, so the standard search path is never appended. Ask the
+# installation which one it prints. With no kpsewhich the answer is the
+# Unix one, which is what this line did before.
+TEXSEP := $(if $(findstring ;,$(shell kpsewhich --show-path=tex)),;,:)
+export TEXINPUTS := ../../styles$(TEXSEP)$(TEXINPUTS)
 export OSFONTDIR := $(abspath ../../res/fonts)
 
 DOC     := C47_R47_calc
