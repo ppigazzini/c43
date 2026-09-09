@@ -261,6 +261,18 @@ This covers the case where the `.ltx` is one author's and an annex bound behind 
 is another's, which is how AN0023 comes out as `WGR JM` in its PDF filename and `WGR` in its source
 filename. The initials in the filename and the lines in the block have to name the same people.
 
+## Technical note
+
+A note may keep a `TechnicalNote.ltx` beside its `.ltx`. It is the working material behind the note:
+the reasoning, the measurements, the checks, the recipes, everything that a maintainer or a later
+reader may want and a user does not. It uses the same preamble and builds with the same command, and
+it opens with `\technicalnotehead{NNN}`, which prints the same warning in every note: machine-generated
+working material, checked for its facts but not edited for reading, not part of the note.
+
+The rule for what goes where: everything a user needs in order to learn or operate the feature is in
+the application note. Everything else goes to the technical note. The technical note is source only;
+its PDF is never copied to `docs/appnotes`.
+
 ## Colours
 
 Seven colours, and two of them are spoken for. `fcol` (orange, `DE6E10`) means "reached through the f

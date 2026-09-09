@@ -1,0 +1,498 @@
+% SPDX-License-Identifier: GFDL-1.3-or-later
+% Copyright The WP43 and C47 Authors
+%
+% AN0031 -- Application note for the algebraic number identification commands on the C47/R47 calculator.
+% Compiled with lualatex, and with the shared design language in ../style/c47appnote.sty. Build with
+%
+%   TEXINPUTS=../style: lualatex AN-0031-C47-R47-Application-Note-2026-07-29-DE-algebraic-numbers.ltx
+%
+% twice, so the table of contents, the page count and the cross references settle.
+
+\documentclass[canadian]{article}
+\usepackage{c47appnote}
+
+\notenumber{031}
+\noteshorttitle{Algebraic Numbers}
+\notedate{2026-08-27}
+\notetitle{Algebraic Number Identification}
+
+% The two key names use glyphs, so they are spelt once here.
+\newcommand{\xtopoly}{x\ensuremath{\rightarrow}POLY}
+\newcommand{\vtosum}{V\ensuremath{\rightarrow}\ensuremath{\Sigma}=0}
+
+% Two credit lines where the design package gives one. Built from the package's own \can@authoropen,
+% \can@authorlabel, \canauthorline and \can@authorclose, so the rule, the label face, the spacing
+% and the licence are identical to \authorblock. The labels sit in a fixed box so the names align.
+\makeatletter
+\newlength{\can@creditlabel}\setlength{\can@creditlabel}{4.6em}
+\newcommand{\creditline}[4]{%
+  \noindent\makebox[\can@creditlabel][l]{\can@authorlabel{#1}}%
+  \canauthorline{#2}{#3}{#4}\par}
+\newcommand{\authoreditsblock}[6]{%
+  \can@authoropen
+  \creditline{Author}{#1}{#2}{#3}%
+  \vspace{4pt}
+  \creditline{Edits}{#4}{#5}{#6}%
+  \can@authorclose}
+\makeatother
+
+\begin{document}
+
+\notehead
+
+    \texttt{\xtopoly} and \texttt{\vtosum} are the algebraic number identification commands of the
+    C47/R47 calculator.
+
+    You have a decimal number.  You suspect it is not an arbitrary decimal but the root of some
+    polynomial with whole-number coefficients.  \texttt{\xtopoly} finds that polynomial, or reports
+    that it found none.
+
+    That is the reverse of what a calculator normally does.  Everywhere else the machine takes an
+    exact description and produces a decimal.  Here it takes a decimal and recovers an exact
+    description.  In Section \ref{demo} the solver returns a root as 34 digits, \texttt{\xtopoly}
+    turns those digits back into $x^3 - x - 1$, and \texttt{SLVC} solves that polynomial exactly.
+
+    The commands work because a register keeps 34 significant decimal digits.  Identification
+    searches a large set of integer vectors for one that fits the number.  How many digits you have
+    is what separates a real fit from a coincidence.  At the ten or twelve digits of an ordinary
+    calculator there is nothing to find.
+
+    Section \ref{reach} states what can and cannot be identified from 34 digits.  Read it
+    before trusting a result.
+
+\tableofcontents
+
+\vspace{2em}
+
+\begin{revisions}
+    \revision{0.1}{2026-07-29}{DE. First draft against firmware 0.109.04.00b0, circulated for comment.}
+    \revision{0.2}{2026-07-29}{DE. Moved to the shared design language in \file{sources/style/c47appnote.sty}.}
+    \revision{0.3}{2026-07-30}{DE. Reworked per review: the coefficient vector is a row, highest degree
+        first; \texttt{ALGDEPS} is gone, \texttt{SLVQ}/\texttt{SLVC} consume the vector directly;
+        the names are explained.}
+    \revision{0.4}{2026-08-02}{DE. The polynomial line captured from the simulator and both TODO markers
+        resolved; the timing figure worded as the simulator estimate it is.  \texttt{SLVP} has
+        landed, so the \texttt{POLY} menu shows all three solvers.}
+    \revision{0.5}{2026-08-23}{DE. Captures retaken on current firmware: integer elements of a real
+        vector display without the trailing radix mark, matching how this note has always printed
+        them.  The capture recipes now live beside the screens.  Colophon added; the option cost
+        re-measured on current firmware.}
+    \revision{0.6}{2026-08-26}{JM. A worked \texttt{LINDEP} example added, with its capture.  The
+        \texttt{POLY} menu now shows the vector conversions, so the text names them where it
+        described them as pending.  The timing estimate takes the hardware marker.}
+    \revision{0.7}{2026-08-26}{DE. The keys are named \texttt{\xtopoly} and \texttt{\vtosum}, and
+        \texttt{\vtosum} returns a row, like \texttt{\xtopoly}.  Every keystroke sequence run on the
+        simulator and every figure re-derived: LASTx after a refusal, the zero polynomial's
+        coefficient order, the catalog and \texttt{v$\leftrightarrow$v} keying, the corpus heights
+        and \texttt{SLVC}'s working precision corrected.  All five captures retaken.}
+    \revision{0.8}{2026-08-27}{JM. Wording pass: one word for the margin, plain digits in place of
+        the envelope and the cost metaphor, and the sources named.  Testing moves to its own
+        section.}
+    \revision{0.9}{2026-08-27}{DE. The working material moves to \file{TechnicalNote.ltx} beside
+        the source, per Jaco's proposal; the note points at it.  The PARI/GP citation named for
+        \texttt{algdep} alone, which is the entry that carries it.}
+\end{revisions}
+
+\section{What the Commands Compute}
+
+    \subsection{Algebraic numbers}
+
+    A number is \emph{algebraic} when it is a root of some polynomial with integer coefficients.
+    $\sqrt{2}$ is algebraic because it satisfies $x^2 - 2 = 0$.  The golden ratio is algebraic
+    because it satisfies $x^2 - x - 1 = 0$.  Every rational $p/q$ is algebraic, satisfying the
+    degree one polynomial $qx - p = 0$.
+
+    Of all the polynomials a given number satisfies, one has the lowest degree.  That one is the
+    \emph{minimal polynomial}, and it is what \texttt{\xtopoly} returns.  The search runs upward from
+    degree 1, so the first polynomial it verifies is the minimal one and never a multiple of it.
+    This is why $0.75$ comes back as $4x - 3$ and not as some quadratic that is also zero there
+    (case \texttt{FARG=0 RX=Real:"0.75"}).
+
+    Not every number is algebraic.  $\pi$ and $e$ are \emph{transcendental}: they satisfy no integer
+    polynomial of any degree.  \texttt{\xtopoly} refuses both.
+
+    \subsection{What the answer proves}
+
+    \textbf{The result is a verified candidate, not a proof.}  The engine works from 34 digits.
+    It reports a polynomial only when that polynomial comes far nearer to zero at those 34 digits
+    than coefficients that large would reach by chance.  It is not a proof that the polynomial
+    is exactly zero at the true number.
+
+    The measure the engine uses is the \emph{margin}, returned in Y, in decimal digits.  A margin
+    of 29 means the relation is confirmed 29 digits further than it takes to specify it.  Section
+    \ref{margin} explains what it means.
+
+    \subsection{The names}
+
+    \texttt{\xtopoly} takes the number in X to the integer polynomial it is a root of.
+    \texttt{\vtosum} takes the vector in X to the integer combination of its elements that sums to
+    zero.
+
+    The method belongs to integer relation detection, surveyed by Borwein and Lison\v{e}k
+    \cite{BL}.  Lenstra, Lenstra and Lov\'asz published lattice reduction in 1982
+    \cite{LLL}, and recovering a minimal polynomial from a decimal approximation was among its first
+    applications.  The exact-integer form implemented here is Algorithm 2.6.7 of Henri Cohen's
+    \emph{A Course in Computational Algebraic Number Theory} \cite{Cohen}.  The operation names come
+    from PARI/GP, the system Cohen's group began at Bordeaux in 1985.  \texttt{\xtopoly} is that
+    system's \texttt{algdep} and \texttt{\vtosum} is its \texttt{lindep}.  There \texttt{algdep} is
+    \texttt{lindep} taken over the powers of the number.  One kernel serves both, and this engine is
+    built the same way.  The C source, the build option and the test suite use the original algorithm
+    names internally, so \file{src/c47/mathematics/algdep.c} is where to find the implementation of
+    \texttt{\xtopoly} and \texttt{\vtosum}.
+
+\section{The Reach of 34 Digits}
+\label{reach}
+
+    Both commands search for a \emph{relation}: a short list of whole numbers that reduces the input
+    to zero.  For \texttt{\xtopoly} the list is the coefficients of a polynomial, one entry longer than
+    its degree $d$, and the polynomial is zero at the number in X.  For \texttt{\vtosum} the list
+    multiplies the elements of the vector in X, and the products sum to zero.  The \emph{height} $H$
+    of a relation is its largest coefficient, ignoring sign.
+
+    A relation is believable only when the input is known to enough digits, and a register supplies
+    34.  Larger coefficients and higher degrees need more of them.  A relation that fits inside 34
+    digits is within reach, and one that needs more is not.
+
+    Confirming a relation of degree $d$ and height $H$ needs about
+    \[
+        (d+1)\log_{10} H
+    \]
+    digits.  The engine has 34, and it requires a margin of 8 digits before it reports a relation, so
+    the usable region is
+    \[
+        (d+1)\log_{10} H \;\le\; 26 .
+    \]
+
+    \begin{ntable}{c|l}{The largest coefficient recoverable from 34 digits, by degree.}{tbl:reach}
+    \hd{degree} & \hd{largest coefficient that can be recovered} \\ \midrule
+    1 & about $10^{13}$ \\
+    2 & about $10^{8}$ \\
+    3 & about $10^{6}$ \\
+    4 & about $10^{5}$ \\
+    6 & about $10^{3}$ \\
+    8 & about $10^{2}$ \\
+    \end{ntable}
+
+    In practice this covers the golden ratio, the plastic number, the silver ratio,
+    $\sqrt{2}+\sqrt{3}$, the roots of small integer cubics and quartics, and the eigenvalues of
+    $2\times2$ and modest $3\times3$ integer matrices.
+
+    It does \textbf{not} cover a generic $5\times5$ integer matrix eigenvalue, which needs roughly
+    49 digits.  Nor does it cover $\sqrt{2}+\sqrt{3}+\sqrt{5}$, whose minimal polynomial is
+    \[
+        x^8 - 40x^6 + 352x^4 - 960x^2 + 576 ,
+    \]
+    of degree 8 and height 960.  Confirming it needs $9 \times \log_{10} 960 \approx 27$ of the
+    34 digits available, which leaves less than the 8 digit margin.  The engine refuses it, and that
+    refusal is correct rather than a shortcoming: at 34 digits there is not enough evidence to
+    separate that relation from a coincidence.  The test suite asserts the refusal (case
+    \texttt{FARG=3}), so that a future change which starts ``finding'' it is caught.
+
+    Raising the degree limit does not help.  The limit is the number of digits in the input, and no
+    amount of internal precision manufactures information the input never had.
+
+\section{Finding the Commands}
+\label{where}
+
+    Both are on the \texttt{POLY} menu with the rest of the polynomial family.  The solvers
+    \texttt{SLVQ}, \texttt{SLVC} and \texttt{SLVP} are on its unshifted row with
+    V$\rightarrow$EQ and the two stack exchanges, and its g row shows the stack and register
+    conversions.  \texttt{POLY} opens from the \texttt{ADV} menu, and the two commands are on its
+    f row:
+
+    \keys{\fkey{ADV}\quad\gmkey{POLY}\quad\fmkey{\xtopoly}\ \ \fmkey{\vtosum}}
+
+    They are also in the function catalog under their own names, for when the menu is not in front
+    of you:
+
+    \keys{\fkey{CAT}\quad\mkey{FCNS}\quad page to \texttt{\xtopoly} or \texttt{\vtosum}}
+
+    They are available on the \textbf{DM42n and on the simulator only}.  They are compiled out of
+    all four original-DM42 packages, as \texttt{res/PACKAGES.md} records.  The cost on DM42n is
+    \textbf{3{,}896 bytes of flash and 96 bytes of static RAM}, measured with
+    \texttt{arm-none-eabi-size} on \file{build.dmcp5/src/c47-dmcp5/C47.elf} with and without
+    \texttt{OPTION\_ALGDEP}.
+
+\section{Command Reference}
+\label{cmdref}
+
+    \subsection{\texorpdfstring{\xtopoly}{x→POLY}}
+
+    \texttt{\xtopoly} takes a maximum degree, 1 to 10, as its argument.  The number is in X.  The
+    degree is prompted for after the command, in the way \texttt{STO} prompts for a register:
+
+    \keys{\emph{number in} \reg{X}\quad\fkey{ADV}\ \ \gmkey{POLY}\ \ \fmkey{\xtopoly}\ \ \key{3}}
+
+    It returns the coefficient vector in X, as a row, and the margin in Y.  Coefficients are
+    \textbf{highest degree first}, the convention every polynomial command on this machine uses:
+    $x^3 - x - 1$ comes back as $[\,1\ \ 0\ \ {-1}\ \ {-1}\,]$.
+
+    \shot{algdep}{The plastic number $1.324717957244746025960908854478097$ offered at degree 3 and
+    identified as $x^3 - x - 1$, with 29 digits of margin.}
+
+    \shot{algti}{The command shows the relation as a polynomial across the X line before it shows
+    the vector.  The line lasts until the next keypress, which returns the X display to the
+    coefficient vector of the previous figure.  The renderer is asserted by the test suite (case
+    \texttt{FARG=1}, which checks \texttt{4x - 3}).}
+
+    \subsection{Passing the result to a solver}
+    \label{handoff}
+
+    The vector form means nothing has to be retyped.  \texttt{SLVQ} and \texttt{SLVC} accept a
+    coefficient vector in X directly, redirecting on its length: 3 elements solve the quadratic and
+    4 the cubic.  So one key solves \texttt{\xtopoly}'s result.  Section \ref{demo} shows the round
+    trip.
+
+    When the coefficients are wanted on the stack instead, the vector conversions do it.  For a
+    quadratic, \gmkey{v$_3\!\rightarrow$zyx} on the \texttt{POLY} g row places $a$ in \reg{Z}, $b$
+    in \reg{Y} and $c$ in \reg{X}, which is the stack order \texttt{SLVQ} takes.  Highest degree
+    first is what makes that placement come out right.  The same conversions are on the
+    \mkey{v$\leftrightarrow$v} menu, which \texttt{MATX} reaches through \mkey{VECTOR}.
+
+    \subsection{\texorpdfstring{\vtosum}{V→Σ=0}}
+
+    \texttt{\vtosum} takes no argument.  X is a row or column vector of 2 to 11 real elements:
+
+    \keys{\emph{vector in} \reg{X}\quad\fkey{ADV}\ \ \gmkey{POLY}\ \ \fmkey{\vtosum}}
+
+    The command searches for integers $a_i$, not all zero, with
+    \[
+        a_1 v_1 + a_2 v_2 + \cdots + a_n v_n = 0 .
+    \]
+    It returns the coefficient vector in X, as a row whichever way the input lay, and the margin in
+    Y, with the first non-zero coefficient made positive so the answer is deterministic.
+
+    The same reach applies, with $n$ in place of $d+1$: an $n$ element relation of height $H$
+    needs $n \log_{10} H \le 26$.
+
+    \textbf{An example.}  \texttt{\vtosum} finds the whole-number law connecting several
+    numbers, when one exists.  The three numbers here are the natural logarithms of 2, 3 and 6, and
+    the command is given nothing but their decimals.  Key them, then build the vector with the
+    conversion on the \texttt{POLY} g row:
+
+    \keys{\key{2}\ \ \key{LN}\quad\key{3}\ \ \key{LN}\quad\key{6}\ \ \key{LN}}
+
+    \keys{\fkey{ADV}\ \ \gmkey{POLY}\ \ \gmkey{zyx$\rightarrow$v$_3$}\ \ \fmkey{\vtosum}}
+
+    \shot{alglindep}{The relation among $\ln 2$, $\ln 3$ and $\ln 6$, recovered from the decimals
+    alone.  The \texttt{ijk} mark at the left is what the machine shows beside any three-element
+    vector.}
+
+    X contains $[\,1\ \ 1\ \ {-1}\,]$ and Y contains 31.  The relation is $\ln 2 + \ln 3 - \ln 6 = 0$,
+    which is $2 \times 3 = 6$ read through the logarithm.  The three decimals were the only input.
+
+\section{What the Margin Means}
+\label{margin}
+
+    The margin in Y answers the question ``how much better than chance is this?''  30 is
+    convincing.  9 is not.
+
+    The engine compares two quantities.  The first is the residual: how close the candidate
+    polynomial comes to zero at your number.  The second is the size a random combination with
+    coefficients as large as the candidate's would typically reach.  The ratio, in digits, is the
+    confidence.  Subtract the digits the relation itself requires, and what is left is the margin.
+
+    \textbf{The engine returns the simplest relation consistent with the digits you supplied.}  That
+    is what integer relation detection means.  A value that is merely \emph{close} to a simple
+    number is reported as that simple number.  Hand it $1.0000000000001$ and it answers $x - 1$.
+    That is not a mistake.  With fourteen digits on offer there is no evidence for anything more
+    complicated.  The margin shows this: it comes back as 11, where a genuine full-precision
+    identification gives 31.  Read the margin before believing the polynomial.
+
+    A margin of 20 or more is a result to rely on.  A margin in the 8 to 12 range is at the limit of
+    what 34 digits can settle: the relation is probably real, but more digits in the input would
+    decide it.  Below 8 the engine does not report at all.
+
+    That threshold was chosen by measurement.  Four hundred pseudo-random 34 digit values
+    were put through the shipped engine, run first to degree 6 and then to the full degree 10
+    limit.  All eight hundred runs refused: \textbf{zero} false positives.  Two hundred of those
+    cases are kept as \file{src/testSuite/tests/algfunc_fp.txt}, so any future loosening of the rule
+    fails a test instead of reaching a user.
+
+    The margin is also capped at 34, deliberately.  A 34 digit register value is itself a rational
+    number, so an exact integer relation among its powers always exists at some height.  Without the
+    cap, a residual of exactly zero would read as infinite confidence and the engine would report
+    that relation instead of refusing.  A verification cannot be stronger than the data behind it.
+
+\section{The Worked Example}
+\label{demo}
+
+    \begin{enumerate}
+    \item Solve something, or otherwise arrive at a number.  Here the real root of $x^3 - x - 1$,
+          the smallest Pisot number, also called the plastic number:
+          \[ 1.324717957244746025960908854478097 \]
+    \item Identify it:
+
+          \keys{\fkey{ADV}\ \ \gmkey{POLY}\ \ \fmkey{\xtopoly}\ \ \key{3}}
+
+          X now contains $[\,1\ \ 0\ \ {-1}\ \ {-1}\,]$: the polynomial $x^3 - x - 1$, highest
+          degree first, in the form \texttt{SLVC} consumes as it is.
+    \item Solve that polynomial exactly.  \texttt{POLY} is still up, so \texttt{SLVC} is one key:
+
+          \keys{\mkey{SLVC}}
+
+          \texttt{SLVC} takes the 4 element vector and solves the cubic those coefficients describe.
+    \end{enumerate}
+
+    \shot{algslvc}{The round trip closed: \texttt{SLVC} returns the conjugate pair and the real root,
+    and the real root is the number the sequence started from.}
+
+    \texttt{SLVC} returns all three roots as a vector in X, working at 75 digits internally.  The
+    complex conjugate pair is $-0.66235898 \pm 0.56227951\,i$, and the real root is
+    $1.324717957244746026$, which is the number the sequence started from.  A matrix in gives a
+    matrix out.  Had the coefficients been supplied on the stack, the roots would have come back on
+    the stack.
+
+    \begin{note}[title={\lsc{The Round Trip}}]
+        The round trip is the point.  A decimal went in; an exact polynomial came out; and the exact
+        polynomial was then solved in closed form, recovering the decimal.  Nothing in that chain is
+        a computer algebra system.
+    \end{note}
+
+\section{Three Special Cases}
+
+    \subsection{Zero}
+
+    Zero is the root of the polynomial $x$, and that is what \texttt{\xtopoly} returns for it: the
+    coefficients $[\,1\ \ 0\,]$ at the full margin of 34.  It is answered directly rather than
+    through the lattice, because the candidate row for it scores a typical size of zero, which the
+    acceptance rule cannot separate from an empty row.
+
+    \subsection{Very large and very small values}
+
+    For a very large or very small $x$, the magnitude alone consumes $d \log_{10}|x|$ of the input
+    digits at degree $d$.  For $10^{400}$ that is 400 digits per degree against the 26 available, so
+    no degree is
+    possible and the engine refuses immediately, without building a lattice at all.  \texttt{\vtosum}
+    applies the same test to the spread of magnitudes across the vector.
+
+    \subsection{LASTx}
+
+    Both commands consume X, so both write the input to LASTx, in the way \texttt{SLVQ} does.  After
+    a result it is still there: identify the golden ratio, and LASTx contains the golden ratio.  A
+    refusal is an error, and an error on this machine undoes the command it stopped,
+    LASTx included.  So when \texttt{\xtopoly} declines, X is untouched and LASTx still contains
+    what it contained before the command, not the value that was refused.
+
+\section{When It Refuses}
+
+    Refusal is a normal outcome.
+
+    \keys{\fkey{$\pi$}\quad\fkey{ADV}\ \ \gmkey{POLY}\ \ \fmkey{\xtopoly}\ \ \key{6}}
+
+    \shot{algrefuse}{$\pi$ offered at degree 6.  The engine declines, and \reg{X} is left exactly
+    as it was.}
+
+    The response is \texttt{No root found}, and X is left exactly as it was.  This is not a
+    limitation.  It is the correct answer.  $\pi$ is transcendental, so no integer polynomial of any
+    degree has it as a root, and a machine that returned one would be wrong.
+
+    Three situations produce a refusal:
+
+    \begin{itemize}
+    \item the number is transcendental, as with $\pi$ and $e$;
+    \item the number is algebraic but its relation is out of reach at 34 digits, Section
+          \ref{reach}, as with $\sqrt{2}+\sqrt{3}+\sqrt{5}$;
+    \item the number is algebraic and within reach, but of higher degree than the limit you
+          gave.  Ask for more degrees.
+    \end{itemize}
+
+    The engine does not distinguish the three.  If you have reason to believe a relation exists,
+    raise the degree first.  If that does not help, the input probably does not have enough correct
+    digits.  Digits that are themselves the output of a long computation may be fewer than they
+    look.
+
+\section{How It Works}
+
+    The search is a lattice reduction.  For a target degree $d$, build the $(d+1) \times (d+2)$
+    integer matrix whose row $i$ is
+    \[
+        \left[\; e_i \;\middle|\; \mathrm{round}\!\left(10^{30} \, x^i\right) \;\right],
+        \qquad i = 0 \ldots d,
+    \]
+    where $e_i$ is the $i$-th unit vector.  A short vector in this lattice has a small last
+    component, which means $\sum a_i x^i$ is nearly zero, while the identity block on the left keeps
+    the coefficients $a_i$ themselves small.  Reducing the lattice therefore searches the candidate
+    relations and nothing else, and the coefficients are read straight off the identity block.
+
+    The reduction is the integral LLL algorithm, which keeps the Gram determinants and the
+    Gram-Schmidt coefficients as \emph{exact integers} rather than as floating point.  It uses the
+    GMP arbitrary-precision library that C47 already links for \texttt{PRIME?} and
+    \texttt{FACTORS}, so the arithmetic costs no additional code.  Working exactly matters here:
+    decNumber rounds silently at the context width and sets no flag, so an intermediate kept in
+    floating point would make the exactness claim false.
+
+    A register value is exactly $N/10^k$ for an integer $N$ of at most 34 digits.  The engine
+    converts once, at the input, and everything after that is integer arithmetic.  The residual
+    check is exact for the same reason.
+
+    The lattice frame is a fixed 5.2 kilobytes in the calculator arena, and the GMP storage behind
+    it grows with the square of the degree, from about 800 bytes at degree 1 to 9.2 kilobytes at the
+    degree 10 limit.  The degree cap bounds it before the first allocation, because the GMP library
+    aborts on allocation failure rather than returning an error.
+
+\section{Limits and Costs}
+
+    \begin{ntable}{l|l}{The limits of the two commands, and what the option costs on a DM42n.}{tbl:limits}
+    \hd{item}                   & \hd{value} \\ \midrule
+    Maximum degree              & 10 \\
+    \texttt{\vtosum} vector     & 2 to 11 elements \\
+    Input precision             & 34 significant digits \\
+    Minimum margin              & 8 digits \\
+    Flash cost (DM42n)          & 3{,}896 bytes \\
+    Static RAM                  & 96 bytes \\
+    Availability                & DM42n and simulator only \\
+    \end{ntable}
+
+    A search runs through every degree up to the limit, and each degree is a full lattice reduction,
+    so a refusal takes longer than an identification: it has to exhaust the whole range before it
+    can refuse.  Measured on the desktop simulator over 2000 repetitions, the worst case is $\pi$
+    refused at degree 10, which takes 2.06\,ms against a 0.02\,ms harness baseline, so about 2\,ms
+    of actual work.  Scaling for the DM42n's 80\,MHz core and 32 bit GMP limbs puts that in the
+    region of a few tenths of a second.  \HW{timing}
+
+\section{Testing}
+
+    Every figure in this note states where it came from.
+
+    \begin{itemize}
+    \item A figure computed by hand is given with its working.
+    \item A figure quoted from a reference is marked as such.
+    \item A figure the test suite checks names its case in \file{src/testSuite/tests/algdep_cov.txt}.
+    \item A figure about the engine over a range comes from the two generated corpora, and rests on
+          all 240 of their cases.
+    \end{itemize}
+
+    The corpora are \file{algfunc_gen.txt}, 150 irreducible quadratics of height 2 to 88059, and
+    \file{algfunc_cub.txt}, 90 irreducible cubics of height 1 to 1783.  Each root is computed
+    exactly and rounded to the 34 digits a register keeps, and the engine returns the right
+    polynomial for all 240.  The working material behind the note, the measurements, checks and
+    recipes, is in \file{TechnicalNote.ltx} beside its source.
+
+
+\begin{thebibliography}{9}
+
+\bibitem{LLL}
+    A.\ K.\ Lenstra, H.\ W.\ Lenstra, L.\ Lov\'asz,
+    \emph{Factoring polynomials with rational coefficients},
+    Mathematische Annalen 261 (1982), 515--534.
+
+\bibitem{Cohen}
+    Henri Cohen,
+    \emph{A Course in Computational Algebraic Number Theory},
+    Springer, Graduate Texts in Mathematics 138, 1993.
+    Algorithm 2.6.7, the integral LLL, is the one implemented here.
+
+\bibitem{BL}
+    Jonathan M.\ Borwein, Petr Lison\v{e}k,
+    \emph{Applications of integer relation algorithms},
+    Discrete Mathematics 217 (2000), 65--82.
+    The survey PARI/GP's own documentation points at for \texttt{algdep}.
+
+\end{thebibliography}
+
+\colophon{0.109.04.00}
+
+\authoreditsblock{David Emerson}{https://davidemerson.com}{d@nnix.com}{Jaco Mostert}{}{jaco@cocoon-creations.com}
+
+\end{document}

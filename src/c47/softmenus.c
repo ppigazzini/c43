@@ -195,6 +195,14 @@ TO_QSPI const int16_t menu_STRUCTPGM[]   = { ITM_IF,                        ITM_
   #define ADV_SLVQ ITM_NULL
   #define ADV_SLVC ITM_NULL
 #endif // OPTION_SLVQ_SLVC
+
+#if defined(OPTION_ALGDEP)
+  #define ALG_DEP  ITM_XtoPOLY
+  #define ALG_LIN  ITM_VtoSUM0
+#else // OPTION_ALGDEP: blank x->POLY V->SUM=0 so the packages without the option render POLY with those keys empty; the menu itself stays, it carries SLVQ SLVC
+  #define ALG_DEP  ITM_NULL
+  #define ALG_LIN  ITM_NULL
+#endif // OPTION_ALGDEP
 TO_QSPI const int16_t menu_MATX[]        = {
                                              ITM_M_NEW,                     ITM_M_TRANSP,               ITM_M_EDI,                ITM_M_EDIN,            ITM_SIM_EQ,                  -MNU_VECT,
                                              ITM_MIDENT,                    ITM_M_DIM,                  ITM_M_DIM_GR,             ITM_M_DIMNQ,           ITM_M_CONCATB,               ITM_M_CONCATR,
@@ -748,8 +756,9 @@ TO_QSPI const int16_t menu_ADV[]         = { ITM_SIGMAn,                    ITM_
                                              ITM_iSIGMAn,                   ITM_iPIn,                      ITM_PGMPLT,                  ITM_PGMINT,                   ITM_PGMSLV,                   ITM_PGMDRV,
                                              ITM_SIGMAnINF,                 ADV_SLVQ,                      ADV_SLVC,                   -MNU_POLY,                    ITM_NULL,                      ITM_F2DRV                 };
 
+// x->POLY and V->SUM=0, the identification pair, take the f row; fF3 stays reserved for the EQ->V inverse.
 TO_QSPI const int16_t menu_POLY[]        = { ADV_SLVQ,                      ADV_SLVC,                     ADV_SLVP,                     ITM_VtoEQ,                    ITM_stkexV3,                  ITM_stkexV4,
-                                             ITM_NULL,                      ITM_NULL,                     ITM_NULL,                     ITM_NULL,                     ITM_NULL,                     ITM_NULL,
+                                             ALG_DEP,                       ALG_LIN,                      ITM_NULL,                     ITM_NULL,                     ITM_NULL,                     ITM_NULL,
                                              ITM_STKtoV3,                   ITM_V3toSTK,                  ITM_STKtoV4,                  ITM_V4toSTK,                  ITM_RXtoVEC,                  ITM_VECtoREG              };
 
 TO_QSPI const int16_t menu_1stDeriv[]    = { ITM_NULL,                      ITM_NULL,                     ITM_NULL,                     ITM_NULL,                    -MNU_GRAPHS,                   ITM_FPHERE                };
@@ -2796,6 +2805,11 @@ bool_t savedspace(int16_t itemNr) {  //strike out all SAVED_SPACE items
       case ITM_NEXTP  :
       case ITM_PRIME  :
     #endif // !OPTION_PRIME
+
+    #if !defined(OPTION_ALGDEP)
+      case ITM_XtoPOLY:
+      case ITM_VtoSUM0:
+    #endif // !OPTION_ALGDEP
 
     #if !defined(OPTION_FACTOR)
       case -MNU_NUMTHEORY:
