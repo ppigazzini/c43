@@ -33,11 +33,16 @@ pacman -S mingw-w64-ucrt-x86_64-texlive-core \
           mingw-w64-ucrt-x86_64-texlive-latex-extra \
           mingw-w64-ucrt-x86_64-texlive-fonts-recommended \
           mingw-w64-ucrt-x86_64-texlive-pictures \
-          mingw-w64-ucrt-x86_64-texlive-luatex
+          mingw-w64-ucrt-x86_64-texlive-luatex \
+          mingw-w64-ucrt-x86_64-texlive-extra-utils
 ```
 
+`extra-utils` is there for `latexmk`, which `make pdf` drives.
+`makeindex`, which `imakeidx` calls for the Command Index, comes with
+`texlive-core`.
+
 The `texlive-full` group works too and installs 36 packages, 17 of them
-language support this document has no use for. The six above were
+language support this document has no use for. The seven above were
 measured on MSYS2 with TeX Live 2026: every class and package the
 manual loads resolves under `kpsewhich`. That measurement covers
 availability rather than a complete build.
