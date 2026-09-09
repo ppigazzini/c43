@@ -18,6 +18,7 @@
   void assignToMyAlpha            (uint16_t position);
   void assignToUserMenu           (uint16_t position);
   void assignToKey                (const char *data);
+  extern bool_t bulkAssign;                                       //set while a whole menu is being filled, so that the caller repaints once at the end, not per position
 
   void initUserKeyArgument        (void);
   void setUserKeyArgument         (uint16_t position, const char *name);

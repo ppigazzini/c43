@@ -3864,6 +3864,7 @@ void showSoftmenuCurrentPart(void) {
     #if defined(PC_BUILD) && defined(VERBOSE_MINIMUM)
       printf("----------- ############################ CREATING HOME #########################\n");
     #endif // PC_BUILD
+    bulkAssign = true;
     for(uint16_t ii=0; ii<18; ii++) {
       itemToBeAssigned = ITM_ENTER;
       screenUpdatingMode = ~SCRUPD_AUTO;
@@ -3876,6 +3877,7 @@ void showSoftmenuCurrentPart(void) {
       last_CM = 240;
       assignToUserMenu(ii);
     }
+    bulkAssign = false;
     screenUpdatingMode = SCRUPD_AUTO;
     refreshScreen(170);
     itemToBeAssigned = itemToBeAssignedMeM;
@@ -3894,6 +3896,7 @@ void showSoftmenuCurrentPart(void) {
     #if defined(PC_BUILD) && defined(VERBOSE_MINIMUM)
       printf("----------- ############################ CREATING PFN #########################\n");
     #endif // PC_BUILD
+    bulkAssign = true;
     for(uint16_t ii=0; ii<18; ii++) {
       itemToBeAssigned = ITM_ENTER;
       screenUpdatingMode = ~SCRUPD_AUTO;
@@ -3906,6 +3909,7 @@ void showSoftmenuCurrentPart(void) {
       last_CM = 240;
       assignToUserMenu(ii);
     }
+    bulkAssign = false;
     screenUpdatingMode = SCRUPD_AUTO;
     refreshScreen(171);
     itemToBeAssigned = itemToBeAssignedMeM;
