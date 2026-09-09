@@ -34,12 +34,17 @@ pacman -S mingw-w64-ucrt-x86_64-texlive-core \
           mingw-w64-ucrt-x86_64-texlive-fonts-recommended \
           mingw-w64-ucrt-x86_64-texlive-pictures \
           mingw-w64-ucrt-x86_64-texlive-luatex \
-          mingw-w64-ucrt-x86_64-texlive-extra-utils
+          mingw-w64-ucrt-x86_64-texlive-extra-utils \
+          mingw-w64-ucrt-x86_64-texlive-fonts-extra
 ```
 
 `extra-utils` is there for `latexmk`, which `make pdf` drives.
 `makeindex`, which `imakeidx` calls for the Command Index, comes with
-`texlive-core`.
+`texlive-core`. `fonts-extra` carries Noto Sans Mono, one of the two
+faces the listing fallback in `tex/C47_R47_calc.tex` reaches for; the
+other, TeX Gyre DejaVu Math, is in `fonts-recommended`. Without Noto
+the fallback has an empty slot and the run stops in
+`luaotfload-fallback.lua`.
 
 The `texlive-full` group works too and installs 36 packages, 17 of them
 language support this document has no use for. The seven above were
