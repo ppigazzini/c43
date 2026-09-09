@@ -216,6 +216,9 @@ so TAM and softmenu decode need press. Matrix editor, cursor to 2;2:
   same menu gives 53.6. The cause is not established. Drive a plain softkey with press, and use hold only from the first stage upward.
   The stage times are JM_TO_CL_LONG, 800 ms per stage for a normal key, and the TIME_FN_* set for a softkey, all in defines.h. Which stages a key offers
   depends on the M and F long press settings, so a reading taken under one setting does not transfer to another.
+  hold takes a third word, a capture name, the same optional name snap takes, and it captures while the key is still down, not after the release.
+  Only a capture taken during the press shows which stage the key is on, because the release repaints that line:
+  ./t47 --reset --snapskiprefresh -e 'nim 0.5; hold "@k 09" 3000 nopcap'   nopcap.bmp has NOP on the T line, the stage a run out lands on
   A headless run returns before c47-gtk.c configures the timer callbacks, which leaves the array with pointers that were never set, and the first timeout
   would end the run. hold installs the same list the GUI installs before it presses, so no script needs to do it.
 
