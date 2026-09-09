@@ -54,6 +54,7 @@ bool_t                 lastProgramListEnd;
 bool_t                 programListEnd;
 bool_t                 pemCursorIsZerothStep;
 bool_t                 skippedStackLines = false;
+bool_t                 bulkAssign = false;
 bool_t                 iterations = false;
 bool_t                 explicitTaylorIterVisibilitySelection = false;
 
