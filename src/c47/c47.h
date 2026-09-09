@@ -308,6 +308,7 @@
   extern bool_t                 programListEnd;
   extern bool_t                 pemCursorIsZerothStep;
   extern bool_t                 skippedStackLines;
+  extern bool_t                 bulkAssign;
   extern bool_t                 iterations;
   extern bool_t                 explicitTaylorIterVisibilitySelection;
 
