@@ -79,6 +79,12 @@ The arithmetic is the whole point of this calculator. This section is not negoti
   call does with it. A `static` pointer allocated once behind a NULL check is not a cache. It is one buffer for the whole program, and a second call that starts before
   the first has finished writes over the first call's numbers.
 - A hardware build is reported with its C47.pgm flash size.
+- **Every set of new items, is gated by an `OPTION_` macro**, defined in the common list at the top of `src/c47/defines.h` and undefined under `//Options common
+  to all hardware packages 1-4`, never inside one package block. `OPTION_INFSUMS` is the shape to copy, in `defines.h`, `items.c` and `solver/sumprod.c`: the item table
+  row stays, its function becoming `itemToBeCoded`, so the item is struck through on its menu and in the catalogue.
+- The merge request reports the package 4 flash figure with the option on and off, `make PKG=4 dmcp_pkg4` each time, and the difference replaces the `?` in the
+  `defines.h` comment. The ARM cross toolchain is required for this. A merge request without the figure is rejected. Any other route is a proposal to the project
+  owners, never a change.
 
 ## 7. Text, glyphs and items
 
@@ -193,3 +199,4 @@ that file, and a run driven from a memory of it produces a result nobody can tru
 8. A hard-coded item number.
 9. Tabs, four-space indent, or an opening brace on its own line.
 10. A banned word in a comment or in the merge request text.
+11. A new item without its `OPTION_` gate, or without its measured package 4 flash figure.
