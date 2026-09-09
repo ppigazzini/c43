@@ -39,8 +39,7 @@ pacman -S mingw-w64-ucrt-x86_64-texlive-core \
 The `texlive-full` group works too and installs 36 packages, 17 of them
 language support this document has no use for. The six above were
 measured on MSYS2 with TeX Live 2026: every class and package the
-manual loads resolves under `kpsewhich`, including the
-`ScriptExtensions.txt` that luaotfload wants. That measurement covers
+manual loads resolves under `kpsewhich`. That measurement covers
 availability rather than a complete build.
 
 ```sh
