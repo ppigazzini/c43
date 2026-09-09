@@ -854,14 +854,12 @@ void assignToMyAlpha(uint16_t position) {
 }
 
 
-bool_t bulkAssign = false;         //set while a whole menu is being filled, so that the caller repaints once at the end instead of once for every position written
-
 void assignToUserMenu(uint16_t position) {
   if(position < 18) {
     _assignItem(&userMenus[currentUserMenu].menuItem[position]);
   }
   cachedDynamicMenu = 0;
-  if(!bulkAssign) {
+  if(!bulkAssign) {                //a whole menu being filled repaints once at the end, from the caller that filled it, instead of once for every position written
     refreshScreen(22);
   }
 }
