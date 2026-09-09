@@ -1,0 +1,6 @@
+name = "C2F"
+description = "Celsius-to-Fahrenheit converter with interactive PROMPT and AVIEW: prompts the user for a temperature in °C, converts, and displays °F via a register-backed alpha template."
+skip = "Interactive PROMPT/AVIEW with mandatory register args — see tex/CLAUDE.md's 'C2F' cautionary note about the HP-42S argless-AVIEW idiom not applying on C47/R47. Cannot drive headless."
+
+[mode]
+drg = "DEG"

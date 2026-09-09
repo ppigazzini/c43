@@ -1,0 +1,1489 @@
+% =============================================================================
+\chapter{Programming}\label{ch:programming}
+% =============================================================================
+
+The R47 is keystroke-programmable in the HP-41/HP-42S sense: a
+program is a sequence of recorded key presses, with named labels
+(\cmd{LBL}), branches (\cmd{GTO}, \cmd{XEQ}, \cmd{RTN}), tests
+(\cmd{x> ?}, \cmd{FS?}, \dots), local registers (\cmd{LocR}),
+loop primitives (\cmd{ISG}, \cmd{DSE}, \dots), and an alpha mode for
+strings.
+
+\begin{note}\label{note:listings-convention}
+\textbf{About the program listings.}
+Code blocks in this manual are typeset in the UTF-8 text form
+understood by the \texttt{rejig} translator: one operation per
+line (or space-separated for compactness), \cmd{ENTER} spelled
+out, alpha literals enclosed in curled single quotes
+(\texttt{‘foo’}), and an optional \texttt{;}- or
+\texttt{\#}-annotation showing running stack content or a brief
+comment. \textbf{Everything after a
+\texttt{;} or \texttt{\#} is annotation only --- do not type it
+into PEM.} The single-quote convention is load-bearing: writing
+\cmdi{MVAR}{MVAR\,'A'} encodes a named variable, whereas bare
+\cmdi{MVAR}{MVAR\,A} encodes a reference to lettered register
+\texttt{A} and is silently ignored by \cmd{VARMNU}
+(\autoref{sec:mvar-quoting}).  Continuation lines below
+each \cmd{LBL} are indented for readability.  The full
+copy-from-PDF $\to$ \texttt{rejig} $\to$ \texttt{.p47}
+workflow is detailed in \autoref{sec:rejig} at the end of
+this chapter.
+\end{note}
+
+\section{Program-entry mode (PEM)}
+
+If you have not keyed a program in before, work through
+\autoref{sec:hello-world} first --- it enters, names and runs one in
+seven steps. This section is the reference for what that was doing.
+
+\fkey{PRGM} toggles PEM. The status bar shows the current
+step number. Most keys \emph{record} themselves rather than executing;
+exceptions:
+
+\begin{itemize}[leftmargin=*,nosep]
+\item \key{$\leftarrow$} backs up over the current step and lets you
+overwrite it.
+\item \cmd{EDIT} (long-press \key{$\leftarrow$}) opens the step in
+edit mode for fine-grained correction.
+\item Navigation keys (arrows, \cmd{SST}, \cmd{BST}) move the
+program pointer without recording.
+\item \cmd{DELP} deletes the entire program currently being edited.
+\end{itemize}
+
+\section{Program input and output}\label{sec:io-primer}
+
+Before getting into flow control and loops it pays to nail down the
+short vocabulary every program uses to talk to the user. Five verbs
+cover the everyday cases on C47/R47:
+
+\begin{tabularx}{\textwidth}{lX}
+\toprule
+\cmd{STOP}        & Halt execution where you are. \key{R/S}
+                    resumes at the next step. Useful for ``pause
+                    so the user can look at the stack''. \\
+\cmdi{VIEW}{VIEW\,reg}   & Display the contents of \texttt{reg} (a named
+                    or numbered register) without halting; execution
+                    continues at the next step. \\
+\cmdi{AVIEW}{AVIEW\,reg}  & Functionally identical to \cmd{VIEW} on
+                    C47/R47 (the A-prefix is vestigial from
+                    HP-42S). Both verbs show one register; the
+                    HP-42S ``argless = show the alpha buffer''
+                    idiom does not survive here. \\
+\cmdi{PROMPT}{PROMPT\,reg} & Display \texttt{reg} \emph{and} halt. \key{R/S}
+                    resumes. Conventionally used with an
+                    alpha-string register holding the prompt
+                    message. \\
+\cmdi{INPUT}{INPUT\,'name'} & Display the named variable as a prompt
+                    (\texttt{name=current\_value?}) and halt for
+                    the user to key in a new value plus \key{R/S}.
+                    The new value lands in \texttt{'name'} \emph{and}
+                    in $X$; \key{$\leftarrow$} cancels without
+                    storing. \\
+\bottomrule
+\end{tabularx}
+
+\medskip\noindent For multi-parameter programs there is a sixth
+verb pair that displays \emph{all} the parameters as a menu the
+user can edit in any order: \cmdi{MVAR}{MVAR\,'name'} declares a menu
+variable, \cmdi{VARMNU}{VARMNU\,'PROG'} opens the variable menu for program
+\texttt{PROG}. \autoref{sec:varmnu-as-ui} introduces the
+\cmd{MVAR}/\cmd{VARMNU} idiom on its own; the solver-driven form
+follows in \autoref{sec:mvar-quoting}.
+
+\paragraph{Quadratic formula --- the \cmd{INPUT} baseline.}
+Solve $ax^2 + bx + c = 0$ for the two roots
+$x_{1,2} = \frac{-b \pm \sqrt{b^2-4ac}}{2a}$. With \flag{CPXRES}
+set (the default), $\sqrt{D}$ returns a complex number when the
+discriminant is negative, so the same program handles both real
+and complex roots.
+
+\begin{example}\label{example:quad-input}
+\rpnprogram{QUAD_input}
+
+\cmdi{XEQ}{XEQ\,'QUAD'} prompts for \texttt{a}, \texttt{b}, and
+\texttt{c} in turn (three \cmd{INPUT} halts, three \key{R/S}
+resumes), then computes and displays \texttt{x1} and \texttt{x2}.
+The named registers \texttt{'a'}, \texttt{'b'}, \texttt{'c'},
+\texttt{'d'}, \texttt{'x1'}, \texttt{'x2'} persist after the run
+--- \cmdi{RCL}{RCL\,'x1'} re-fetches either root at any later moment.
+
+Try $x^2 - 3x + 2 = 0$ (\texttt{a=1, b=−3, c=2}): the program
+displays \texttt{x1 = 2} and \texttt{x2 = 1}. Then try
+$x^2 + x + 1 = 0$ (\texttt{a=1, b=1, c=1}): with
+\flag{CPXRES} set the program returns the complex conjugate pair
+$-0.5 \pm 0.866i$.
+\end{example}
+
+\noindent Two more versions of this program appear later, each
+changing one thing about it. \autoref{example:quad-varmnu} keeps the
+arithmetic and replaces the three \cmd{INPUT} halts with a variable
+menu the user can fill in any order. \autoref{example:quad-vector}
+keeps the input and replaces the arithmetic: the coefficients become a
+vector, \cmd{SLVQ} reads that vector as a polynomial, and the
+quadratic formula disappears from the listing entirely.
+
+\section{Labels and flow control}
+
+Programs are organised into global \cmd{LBL} blocks (named
+\cmdi{LBL}{LBL\,'foo'}) and local labels \cmdi{LBL}{LBL\,00}\dots\cmdi{LBL}{LBL\,99},
+\cmdi{LBL}{LBL\,A}\dots\cmdi{LBL}{LBL\,L} or \cmdi{LBL}{LBL\,a}\dots\cmdi{LBL}{LBL\,l} --- 124
+in all. Branches use \cmd{GTO} for
+unconditional jumps and \cmd{XEQ} for subroutine calls; subroutines
+return with \cmd{RTN} or \cmd{RTN.SKP}. Labels and jumps are one of the
+two ways a program's flow can be written; the other is the
+\menu{STRUCT} set of matched blocks (\autoref{sec:struct}), and the two
+mix freely inside one program.
+
+Local labels can only be jumped to from \emph{within the same global
+labelled block} (i.e.\ once the program pointer is positioned inside
+the program). \cmdi{XEQ}{XEQ\,01} from the keyboard, after a \cmd{GTO}\,..
+that has un-anchored the pointer, will fail with \texttt{Error 6 --
+No such label found} unless you first \cmd{GTO} a global label.
+
+\subsection{Local \emph{named} labels}\label{sec:local-named-labels}
+
+Newer firmware adds a third kind: a local label with a \emph{name}
+rather than a number or a letter. It is written between colons, and
+the colons are part of the syntax:
+
+\begin{quote}\ttfamily
+LBL :LOOP:\qquad GTO :LOOP:\qquad XEQ :helper:
+\end{quote}
+
+The scope is the same as any other local label --- the enclosing
+global \cmd{LBL} block --- so two programs may both use
+\texttt{:LOOP:} without colliding.
+
+To key one, press \fkey{:} at the label prompt. That switches the
+prompt into local-named-label mode and offers the names the program
+already uses, so what you type after it is the name itself. Only the
+opening colon is a keystroke: the closing one is supplied, and both
+appear when the step is listed back. Typing a name stops at seven
+characters, because transient alpha entry closes the field there; a
+program \emph{loaded} from a file may carry a longer name, up to the
+format's 14-byte limit, and runs unchanged.
+
+They cost nothing over \cmdi{LBL}{LBL\,01} and read far better in a long
+program, where the numbered labels quickly stop meaning anything.
+
+\begin{example}
+Iterative Fibonacci, $F_n$ from $n$ in $X$. The two jump targets say
+what they are for:
+
+\rpnprogram{FIBN}
+
+\noindent \texttt{20 XEQ 'FIBN'} returns \texttt{6765}. The loop keeps
+the running pair on the stack and counts down in \R{00}; \texttt{:ONE:}
+catches $n = 1$, which would otherwise fall into the loop with a
+counter of zero.
+\end{example}
+
+The skip family is unique to the R47/C47 firmware:
+
+\begin{tabularx}{\textwidth}{lX}
+\toprule
+\cmdi{SKIP}{SKIP\,n} & Skip the next $n$ program steps. \\
+\cmd{RCL.SKP} & Recall, then skip the next step (use after a test). \\
+\cmd{XEQ.SKP} & Call a subroutine, then skip the next step. \\
+\cmd{RTN.SKP} & Return from a subroutine \emph{and} skip the step
+following the calling \cmd{XEQ}. \\
+\cmdi{CASE}{CASE\,nn} & Skip as far as the number in register \texttt{nn}
+says: a 1 runs the next step, a 2 the one after it, and so on. \\
+\bottomrule
+\end{tabularx}
+
+\cmd{CASE} is the machine's multi-way choice, and it is a computed
+skip rather than a block. It reads an integer from the register,
+variable or indirect target it is given --- a real is truncated
+towards zero, and anything that is not a number raises
+\texttt{Invalid data type} --- and then skips that many steps less one.
+The usual arrangement is a run of \cmd{GTO}s directly after it, one
+per branch, so the value picks the branch:
+
+\begin{quote}\ttfamily
+CASE 00\qquad GTO :small:\qquad GTO :medium:\qquad GTO :large:
+\end{quote}
+
+\noindent Out-of-range values do not raise an error, they saturate:
+below 1 nothing is skipped, so the first branch runs, and at 65535 or
+above the skip runs off the end of the program. Guard the register
+yourself if the value can stray.
+
+\subsection{The \cmd{BACK} verb}
+
+\cmdi{BACK}{BACK\,n} jumps backwards by $n$ steps. \cmd{BST}/\cmd{SST}
+move the program pointer one step at a time without executing.
+
+\subsection{Structured blocks}\label{sec:struct}
+
+Labels and jumps are not the only way to shape a program. The
+\menu{STRUCT} set writes a decision or a loop as a pair of steps, one
+opening and one closing, with the program it governs --- the
+\emph{body} --- between them. The shape of the program is then in the
+listing itself, rather than something the reader has to reconstruct
+from where the jumps land.
+
+This is not HP-42S RPN. On a 42S a decision is a test, a skipped step
+and a \cmd{GTO} to a label further down, and a count is an \cmd{ISG}
+paired with a jump back --- the arrangement
+\autoref{sec:hp42s-compat} describes. The structured set replaces
+those chains outright, which is why \refan{0007} presents each of its
+examples as a port: the original 42S steps sit in the comments beside
+the structure that absorbed them. A program written this way does not
+travel back to a 42S.
+
+What it borrows is vocabulary, not machinery. \cmd{IF} / \cmd{ELSE} /
+\cmd{ENDIF} and \cmd{DO} \dots\ \cmd{ENDDO} are spelled as FORTRAN\,77
+spells them, \cmd{REPEAT} / \cmd{UNTIL} as Pascal does, \cmd{FOR} /
+\cmd{NEXT} as BASIC does --- all of them settled long before any
+calculator ran them. A reader who has met them elsewhere already knows
+the shapes.
+
+Nor is this new to HP calculators as a whole. Structured programming
+has been available on them for decades, chiefly on the RPL machines
+from the HP-28C onwards, which have had \texttt{IF} / \texttt{THEN} /
+\texttt{ELSE} / \texttt{END}, \texttt{FOR} / \texttt{NEXT},
+\texttt{DO} / \texttt{UNTIL} and \texttt{WHILE} / \texttt{REPEAT}
+all along. What is new is
+having it in the \emph{keystroke-programmed} line --- the HP-41 and
+HP-42S lineage the C47/R47 continues --- where a decision had always
+meant a test, a skipped step and a \cmd{GTO}. The join shows: the
+condition a structure reads is still an ordinary do-if-true test
+(\autoref{sec:diftrue}), evaluated by the step before it, not an
+expression the structure evaluates for itself.
+
+There is no multi-way choice among them: nothing spells \emph{switch} or
+\emph{case}. RPL has a \texttt{CASE} structure; this machine's
+\cmd{CASE} is a different animal, the computed skip described under
+\autoref{sec:local-named-labels}, which picks one of a run of
+\cmd{GTO}s by number and belongs to no structure --- \cmd{VALID} does
+not number it, and \cmd{CLSTRUC} does not clear it.
+
+Four structures, and two steps that belong to no pair:
+
+\begin{tabularx}{\textwidth}{lX}
+\toprule
+\textbf{Structure} & \textbf{What it does} \\
+\midrule
+\cmd{IF} \dots\ \cmd{ENDIF} & runs the body when the test was true
+(\autoref{sec:struct-if}) \\
+\cmd{DO} \dots\ \cmd{ENDDO} & repeats the body while a test stays true
+(\autoref{sec:struct-do}) \\
+\cmd{REPEAT} \dots\ \cmd{UNTIL} & repeats the body until a test becomes
+true (\autoref{sec:struct-repeat}) \\
+\cmd{FOR} \dots\ \cmd{NEXT} & counts, in three forms
+(\autoref{sec:struct-for}) \\
+\midrule
+\cmd{ELSE} & divides an \cmd{IF} into its true and its false half \\
+\cmd{WHILE} & is where a \cmd{DO} loop reads its test \\
+\bottomrule
+\end{tabularx}
+
+\medskip\noindent The set lives on one menu, \menu{STRUCT}. It hangs
+off the programmer's menu at
+\cmdmenu{STRUCT}\mvia{\gkey{P.FN}}{\fkey{F4}}, and permanently off
+\menu{P.FN3} at that menu's own \gkey{F5}. Its shifted rows open
+\menu{LOOP} and \menu{TEST} in turn, so the tests a structure needs are
+one keypress away:
+
+\par\noindent\centerline{\menuimage{STRUCT}}
+
+Structures nest and mix freely: a count inside a count, a decision
+inside a count, a count inside the true half of a decision. What is
+never allowed is \emph{overlap} --- closing the outer structure while
+an inner one is still open. Nor may a structure span a routine
+boundary, which is a \cmd{RTN} followed by a \cmd{LBL}: a structure
+opened above such a boundary cannot be closed below it.
+
+Nothing here retires \cmd{GTO} and \cmd{XEQ}. A structure is built from
+ordinary program steps, and a local label with a \cmd{GTO} to it still
+works inside a body, so long as the jump stays inside the body it
+started in. Jumping \emph{into} a body from outside is the case to
+avoid: an \cmd{IF}, a \cmd{DO} or a \cmd{REPEAT} will not notice, since
+their two halves find each other by their structure number and not by
+having been entered, while a \cmd{FOR} stops at its \cmd{NEXT} with
+\texttt{Error 72 -- NEXT without FOR}, the \cmd{FOR} step itself never
+having run.
+
+\subsubsection{Structure numbers, \cmd{VALID} and \cmd{AVALID}}
+\label{sec:struct-valid}
+
+Each pair is matched by a \emph{structure number}, shown as a subscript
+on the step --- \cmd{IF} and its \cmd{ENDIF} carry the same one. You
+never key it. \cmd{VALID} reads the program you are editing, pairs
+every opening step with its closing step, numbers each pair, and stops
+at the first step that does not make sense, leaving the cursor on it. The
+numbers run from 1 to 255 in each of three independent series
+(\cmd{IF}, \cmd{DO}, \cmd{REPEAT}), and up to 63 structures may be open
+at once.
+
+\cmd{FOR} and \cmd{NEXT} carry no number: the counter is what pairs
+them, so \cmdi{NEXT}{NEXT\,'ang'} closes \cmdi{FOR}{FOR\,'ang'}. It follows that a count
+inside another count must use a second counter, and \cmd{VALID} checks
+that too.
+
+You will rarely key \cmd{VALID} yourself, because \cmd{AVALID}
+(the \flag{AUTOVALID} setting, on by default) runs it for you at the
+two moments that matter: on leaving program-entry mode, and when
+\cmd{READP} loads a program. When it is happy you see nothing at all;
+when it is not, the editor stays open on the offending step with the
+message in a box.
+
+Until a structure has been numbered it can be neither run nor stored.
+A freshly keyed \cmd{IF} shows no subscript yet, and a freshly keyed
+\cmd{FOR} or \cmd{NEXT} lists as \cmd{FORⓧ} or \cmd{NEXTⓧ}; both mean
+``not checked since the last edit'', and running one stops with
+\texttt{Error 69 -- Structure not numbered (do VALID)}. Inserting or
+deleting a structure step clears the numbers of that whole program, so
+the next check re-allocates them --- which is why the numbers you see
+may change as a program grows.
+
+\cmd{CLSTRUC} is the way out of a run that has left something open. It
+leaves every open structure, returns from every subroutine that has not
+returned, stops the run, goes to step~1 of that program and clears that
+program's structure numbers, so \cmd{VALID} must pass again before it
+will run or be stored. No other program is touched. It sits on
+\menu{STRUCT} and, for reach, on \menu{CLR}:
+\cmdmenu{CLSTRUC}\mvia{\gkey{CLR}}{\gkey{F5}}.
+
+\begin{note}
+\cmd{VALID}, \cmd{AVALID} and \cmd{CLSTRUC} are not program steps ---
+the firmware marks all three non-programmable, and keying one inside
+program-entry mode records nothing. They will therefore never appear in
+a listing. Every other command in the set is an ordinary step.
+\end{note}
+
+On the calculator a structure's body is indented two spaces per level
+--- in the program editor, four levels deep before the screen runs out
+of width, and in an \cmd{XPORTP} listing without that limit. A test and
+its \cmd{IF} share a column, because the two are one action; a
+\cmd{WHILE} or an \cmd{UNTIL} steps back out while its test stays with
+the body. The keystroke examples below follow those columns. The
+generated listings do not: they come from \texttt{rejig}, which prints
+one step per line and indents nothing.
+
+The listings in this chapter write the structure number out in full
+--- \texttt{IF 01}, \texttt{ENDIF 01} --- because \texttt{rejig} has no
+\cmd{VALID} to run and needs the pairing spelled out
+(\autoref{sec:rejig}). On the calculator you key the bare command.
+
+\paragraph{When a structure is wrong.} \cmd{VALID} and the run share
+eight messages, all of them in \autoref{tab:errors}:
+
+\begin{itemize}[leftmargin=*,nosep]
+\item \texttt{Structure invalid} --- the structures do not pair up: a
+closing step with nothing open, a closing step of the wrong kind, an
+opening step never closed, or a \cmd{DO} with no \cmd{WHILE} in it.
+\item \texttt{IF/WHILE/UNTIL condition missing} --- a step has come
+between a test and the structure step that reads its answer.
+\item \texttt{Structure not numbered (do VALID)} --- the program has
+been edited and not re-checked since.
+\item \texttt{NEXT not found} --- a \cmd{FOR} reached the \cmd{END} of
+the program with no \cmd{NEXT} to close it.
+\item \texttt{NEXT without FOR} --- a \cmd{NEXT} was reached with no
+\cmd{FOR} of the same counter running, usually after a jump into the
+body from outside.
+\item \texttt{Invalid counter register} --- the counter does not exist,
+or another \cmd{FOR} is already counting in it.
+\item \texttt{Step of zero} --- the step could never move the counter,
+so the count could never end.
+\item \texttt{Not available on this hardware} --- a DM42 build compiled
+without the feature. It loads and lists a structured program, but will
+not run one.
+\end{itemize}
+
+\section{The do-if-true rule}\label{sec:diftrue}
+
+All test functions follow the classical \emph{do-if-true} rule. The
+single program step following the test is executed only when the test
+returns true; if the test returns false, that step is skipped:
+
+\begin{quote}\ttfamily
+\dots \\
+x<? Y           ; if X $<$ Y then\dots \\
+   GTO 'small'  ; \dots branch to label 'small' \\
+\dots
+\end{quote}
+
+The skipped step is \emph{exactly one} step --- not until the next
+\cmd{LBL}, not a structured block. Use \cmdi{SKIP}{SKIP\,n} for longer skips,
+or chain \cmd{XEQ.SKP} / \cmd{RTN.SKP}.
+
+\subsection{The one exception: \cmd{IF}, \cmd{WHILE} and \cmd{UNTIL}}
+\label{sec:diftrue-struct}
+
+When the step directly after a test is \cmd{IF}, \cmd{WHILE} or
+\cmd{UNTIL}, the skip does not happen. The test and that step run as a
+single action, and what a false answer does is decided by the structure
+rather than by the skip: an \cmd{IF} jumps to its \cmd{ELSE} or, where
+there is none, past its \cmd{ENDIF}, a \cmd{WHILE} leaves the loop past
+its \cmd{ENDDO}, an \cmd{UNTIL} goes back to its \cmd{REPEAT}.
+Everywhere else the do-if-true rule is exactly as above.
+
+The reason is that a skipped structure step would break the structure
+silently --- a skipped \cmd{ENDDO} ends a loop after one pass, a
+skipped \cmd{ELSE} runs the half it was meant to jump over.
+
+\begin{warning}
+Nothing may stand between a test and its \cmd{IF}, \cmd{WHILE} or
+\cmd{UNTIL}, not even a \cmd{REM}. The structure step reads the answer
+the test left behind, and any step in between discards it.
+\cmd{VALID} catches this before you can run it, reporting
+\texttt{Error 67 -- IF/WHILE/UNTIL condition missing} with the cursor
+on the step at fault.
+\end{warning}
+
+\subsection{Choosing with \cmd{IF}, \cmd{ELSE} and \cmd{ENDIF}}
+\label{sec:struct-if}
+
+Written as a structure, the branch above needs no label at all. The
+test comes first, the \cmd{IF} directly after it, and \cmd{ENDIF}
+closes the body:
+
+\begin{quote}\ttfamily
+\dots \\
+x<? Y           ; if X $<$ Y then\dots \\
+IF              ; \dots run the body \\
+\rpntab \dots \\
+ENDIF \\
+\dots
+\end{quote}
+
+\cmd{ELSE} gives the decision a second half, taken when the test was
+false. One half or the other runs, never both, and both leave through
+the \cmd{ENDIF}:
+
+\begin{quote}\ttfamily
+x<? 0.          ; X negative? \\
+IF \\
+\rpntab -1 \\
+\rpntab STO R01 \\
+ELSE \\
+\rpntab 1 \\
+\rpntab STO R01 \\
+ENDIF
+\end{quote}
+
+\cmd{ELSE} is optional, and leaving it out gives the first form above.
+Put an \cmd{IF} inside a half and the decision gains a third outcome:
+structures nest 63 deep (\autoref{sec:struct-valid}), and the indent in
+the listing shows which \cmd{ENDIF} closes which \cmd{IF}.
+
+A \cmd{RTN} inside a structure is a clean early exit: it closes
+everything open above it and returns. That is the tidy way out of a
+deep nest the moment the answer is known.
+
+\begin{note}
+Neither model replaces the other. Do-if-true with \cmd{SKIP} and
+\cmd{GTO} is the compact form, and it is what an HP-42S program you
+port already uses (\autoref{sec:hp42s-compat}). A structure costs a few
+more steps and shows the reader what the program does. \refan{0007} is
+the full guide to the structured set, with worked examples for each of
+the four structures.
+\end{note}
+
+\subsection{The 27 tests}
+
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Cmd} & \textbf{Returns true if$\dots$} & \\
+\midrule
+\cmdi{x= ?}{x= ?\,reg}      & $X$ equals \texttt{reg}    & \\
+\cmdM{x$\neq$ ?reg} & $X$ differs              & \\
+\cmdi{x< ?}{x< ?\,reg}      & $X$ less than             & \\
+\cmdM{x$\le$ ?reg}  & less than or equal       & \\
+\cmdi{x> ?}{x> ?\,reg}      & greater than              & \\
+\cmdM{x$\ge$ ?reg}  & greater than or equal    & \\
+\cmdM{x$\approx$ ?reg} & approximately equal   & \\
+\cmd{x=+0?}, \cmd{x=-0?} & $X$ is signed zero    & \\
+\cmd{ODD?}, \cmd{EVEN?} & integer parity         & \\
+\cmd{NUMBR?}        & $X$ is any number          & \\
+\cmd{INT?}          & $X$ is a long integer      & \\
+\cmd{ℝ?}            & $X$ is real                & \\
+\cmd{ℂ?}            & $X$ is complex             & \\
+\cmd{Re=0?}, \cmd{Im=0?} & complex parts test    & \\
+\cmdM{Re$\neq$0?}, \cmdM{Im$\neq$0?} & ditto       & \\
+\cmd{NaN?}, \cmdM{$\pm\infty$?} & specials       & \\
+\cmd{SPEC?}         & special (NaN or infinity)  & \\
+\cmd{FS?}, \cmd{FC?} & flag set / clear          & \\
+\cmd{FS?S}, \cmd{FS?C}, \cmd{FS?F} & test and set/clear/flip & \\
+\cmd{LBL?}          & label exists               & \\
+\cmd{ISM\#}         & sign mode in current short integer & \\
+\cmd{LEAP?}         & date is leap-year          & \\
+\cmd{CONVG?}        & convergence test           & \\
+\cmd{Config?}       & $X$ is a Configuration     & \\
+\cmd{ULP}           & unit in last place         & \\
+\bottomrule
+\end{tabular}
+
+\section{Loops}
+
+A loop is written either with the older skip-and-jump primitives, which
+this section takes first, or as one of the three loop structures of the
+\menu{STRUCT} set (\autoref{sec:struct}). Both are ordinary program
+steps and both can appear in the same program.
+
+The \menu{LOOP} menu, on the second page of \gkey{P.FN} and on the
+third row of \menu{STRUCT}, gives:
+
+\begin{itemize}[leftmargin=*,nosep]
+\item \cmdi{INCR}{INCR\,reg}, \cmdi{DECR}{DECR\,reg} --- bare $\pm 1$ on a register.
+\item \cmdi{ISG}{ISG\,reg} (increment, skip on greater),
+\cmdi{DSE}{DSE\,reg} (decrement, skip on equal),
+\cmdi{DSZ}{DSZ\,reg} (decrement, skip on zero),
+\cmdi{DSL}{DSL\,reg} (decrement, skip on less),
+\cmdi{ISE}{ISE\,reg} (increment, skip on equal),
+\cmdi{ISZ}{ISZ\,reg} (increment, skip on zero) --- HP-style loop primitives
+that obey the do-if-true rule.
+\end{itemize}
+
+For \cmd{ISG}/\cmd{DSE}, the controlling register holds a packed
+value of the form \texttt{c.fffss}, where \texttt{c} is the loop
+counter, \texttt{fff} the final threshold, and \texttt{ss} the step
+(default 1). Any of these can also be a named variable.
+
+\subsection{\cmd{DO}, \cmd{WHILE}, \cmd{ENDDO} --- the test at the top}
+\label{sec:struct-do}
+
+Use this shape when you do not know how many passes are needed, only
+when to stop. \cmd{DO} marks the top and does nothing else, the test
+sits at the \cmd{WHILE} and is read before every pass, and \cmd{ENDDO}
+sends the program back to that test:
+
+\begin{quote}\ttfamily
+0 STO R01 \\
+1 STO R00 \\
+DROPx DROPx     ; the bound is set, X is the value \\
+DO \\
+\rpntab x> ?R00 ; still above the bound? \\
+WHILE \\
+\rpntab 2 $\div$ \\
+\rpntab INCR R01 \\
+ENDDO
+\end{quote}
+
+Entered with 12 in $X$, that halves four times and leaves $0.75$, with
+the pass count in \R{01}. Because the test comes first, a \cmd{DO}
+whose test is false at the outset runs its body \emph{no} times at all
+--- which is the whole reason to prefer it over \cmd{REPEAT}.
+
+A \cmd{DO} with no \cmd{WHILE} inside it could never end, and
+\cmd{VALID} refuses one.
+
+\subsection{\cmd{REPEAT}, \cmd{UNTIL} --- the test at the bottom}
+\label{sec:struct-repeat}
+
+Here the test sits after the body, at the \cmd{UNTIL}, and it asks
+whether to \emph{stop}: true ends the structure, false goes back to the
+\cmd{REPEAT}. The body has therefore already run by the time the test
+is read, so a \cmd{REPEAT} structure always makes at least one pass.
+Reach for it when the work has to happen before there is anything to
+judge --- a first estimate, a first sample, a first read.
+
+\begin{quote}\ttfamily
+0 STO R01 \\
+1 STO R00 \\
+DROPx DROPx \\
+REPEAT \\
+\rpntab 2 $\div$ \\
+\rpntab INCR R01 \\
+\rpntab x$\le$ ?R00 \\
+UNTIL
+\end{quote}
+
+\begin{warning}
+The step directly before the \cmd{UNTIL} must be the test you intend,
+and the test reads $X$ --- so whatever the body leaves in $X$ is what
+gets tested. A body that leaves a result there and forgets to
+\cmd{DROPx} it tests that result instead, and the loop never ends.
+\end{warning}
+
+\subsection{\cmd{FOR}, \cmd{FOR\(_\mathrm{y}^\mathrm{x}\)}, \cmd{NEXT} --- counting}
+\label{sec:struct-for}
+
+Use a count when the number of passes is known before the loop starts.
+\cmd{FOR} takes three values off the stack --- the start from $Z$, the
+end from $Y$ and the step from $X$, the same layout \cmdM{$\sum_n$}
+uses --- and counts in a register or variable you name:
+
+\begin{quote}\ttfamily
+10 90 20 \\
+FOR 'ang'       ; 10, 30, 50, 70, 90 \\
+\rpntab RCL 'ang' \\
+\rpntab sin \\
+\rpntab STO+ R02 \\
+\rpntab DROPx \\
+NEXT 'ang'
+\end{quote}
+
+The counter is written the way a \cmd{STO} argument is written:
+\cmdi{FOR}{FOR\,00} for a numbered register, \cmdi{FOR}{FOR\,'ang'} for a variable,
+\texttt{FOR\,.00} for a local register, a letter for a lettered
+register, and the indirect forms too. The same name goes on the \cmd{NEXT}, and
+that is what pairs the two, so a count inside a count needs a second
+counter. A stack register works but wants care: the body has to put the
+counter back before the \cmd{NEXT} reads it, and the \cmd{LASTx}
+register is a poor choice because almost every operation writes it.
+
+\cmd{FOR\(_\mathrm{y}^\mathrm{x}\)} is the two-value form. It takes the start from $Y$ and the
+end from $X$ and works the step out itself: $+1$, or $-1$ when the end
+lies below the start. Use it for steps of one in either direction, and
+\cmd{FOR} when the step is anything else.
+
+\cmd{FORⓉⓄⓅ} is the form that may run no pass at all. It takes the same
+three values as \cmd{FOR}, and the same counter, but makes its first
+comparison at the top of the structure instead of at the \cmd{NEXT}: a
+start already past the end runs no body, and the program continues at
+the step after the \cmd{NEXT}. Every later comparison is at the
+\cmd{NEXT}, exactly as in \cmd{FOR}. Reach for it where the count can
+legitimately be empty --- a block of registers with nothing in it yet, a
+table with no rows --- which written with \cmd{FOR} needs an \cmd{IF}
+and a \cmd{GTO} around the whole structure to skip it. It sits on the
+second page of \menu{STRUCT}, between \cmd{FOR\(_\mathrm{y}^\mathrm{x}\)} and \cmd{NEXT}.
+
+Three rules are worth remembering:
+
+\begin{itemize}[leftmargin=*,nosep]
+\item \textbf{With \cmd{FOR} and \cmd{FOR\(_\mathrm{y}^\mathrm{x}\)} the body always runs
+once.} The comparison is at the \cmd{NEXT}, not at the \cmd{FOR}, so a
+count whose start is already past its end still makes one pass.
+\cmd{FORⓉⓄⓅ} is the form that does not, and is the answer where that
+matters.
+\item \textbf{The counter keeps the last value that ran.} \cmd{NEXT}
+works out the next value, compares it against the end, and writes it
+back only if there is to be another pass. A sweep from 0 to 15 in steps
+of 5 therefore ends with its counter at 15, not at 20. \cmd{FORⓉⓄⓅ}
+ends differently: it leaves the counter one step past the end, where
+ANSI BASIC leaves its own, so 1 to 3 in steps of 1 ends at 4, and a
+\cmd{FORⓉⓄⓅ} whose body never ran leaves the counter at the start
+value.
+\item \textbf{Declare local registers before the first \cmd{FOR} of a
+routine.} A running \cmd{FOR} takes two local registers of its own for
+the end value and the step, so a \cmd{LocR} below it moves the ground
+under the loop. \cmd{VALID} reports that one.
+\end{itemize}
+
+Counters need not be whole numbers, and a step that does not land on
+the end value simply stops short of it: 0 to 1 in steps of $0.3$ takes
+0, $0.3$, $0.6$ and $0.9$ and ends there, four passes. With fractional
+steps expect the count to be out by one now and then --- nine steps of
+$5/9$ from 0 towards $9 \times 5/9$ fall one pass short, because the
+ninth addition lands just past the end. That is decimal rounding, not a
+fault.
+
+Eighteen \cmd{FOR} structures may run at one time, counted across every
+subroutine level together. \key{EXIT} stops a run but does \emph{not}
+close its counts, and a \cmd{FOR} left open keeps one of the eighteen
+slots until the run resumes, another \cmd{FOR} takes its level, or
+\cmd{CLSTRUC} clears it (\autoref{sec:struct-valid}).
+
+\subsection{Which loop to reach for}
+
+\begin{tabularx}{\textwidth}{lX}
+\toprule
+\textbf{Shape} & \textbf{When} \\
+\midrule
+\cmd{FOR} / \cmd{NEXT} & the number of passes is known before the loop
+starts \\
+\cmd{FORⓉⓄⓅ} / \cmd{NEXT} & the same, and the count may legitimately
+be empty \\
+\cmd{DO} / \cmd{ENDDO} & the test can be read before any work is done,
+and may already be false \\
+\cmd{REPEAT} / \cmd{UNTIL} & the test only makes sense after the work \\
+\cmd{ISG} / \cmd{DSE} with \cmd{GTO} & porting an HP-42S program, or
+squeezing a short loop into the fewest steps \\
+\bottomrule
+\end{tabularx}
+
+\subsection{Programmable sums and products}
+
+\cmdM{$\sum_n$}, \cmdM{$\prod_n$} (real) and \cmdM{i$\sum_n$},
+\cmdM{i$\prod_n$} (integer) iterate over an integer range and
+accumulate the sum or product of a user-supplied function chosen via
+the \menu{TamLblOnly} menu. With $Z, Y, X = $ start, stop, step:
+
+\begin{example}
+Verify $\sum_{n=0}^\infty n p^n = p/(p-1)^2$ for $|p|<1$. Store
+$p = 0.4$ in variable \texttt{P}, and key in the summand $n\cdot p^n$:
+
+\rpnprogram{EQ1}
+
+\noindent Then \texttt{0\,ENTER 100\,ENTER 1\,$\sum_n$\,EQ1}
+gives $\approx 1.111\,1$ as expected.
+\end{example}
+
+The integer variants \cmdM{i$\sum_n$} and \cmdM{i$\prod_n$} keep the
+result as a long integer when both inputs and intermediate values are
+integers --- handy for combinatorial sums.
+
+\begin{tip}
+During each iteration of \cmdM{$\sum_n$} / \cmdM{$\prod_n$}, the
+current index $n$ is pre-loaded into all four stack levels
+(T = Z = Y = X = $n$). This lets the iteration body freely consume
+$n$ off X while keeping a copy elsewhere via \cmdi{RCL}{RCL\,T},
+\cmdM{x$\rightleftarrows$y}, \cmdM{x$\rightleftarrows$z}, etc.\ without
+having to \cmdi{ENTER}{ENTER\,ENTER\,ENTER}. The body should leave one
+result on X; the accumulator behind the scenes does the sum or
+product.
+\end{tip}
+
+\paragraph{Ramanujan's $\pi$ series.} The famous formula
+\[
+\frac{1}{\pi} \;=\; \frac{\sqrt{8}}{9801}
+\sum_{n=0}^{\infty} \frac{(4n)!}{(n!)^4}\,\frac{1103 + 26390 n}{396^{4n}}
+\]
+converges $\sim 8$ digits per term, so 5 terms suffice for the
+full 34-digit precision. Two labels: \texttt{'SR'} computes one term
+given $n$ on $X$, and \texttt{'SRSEQ'} drives the \cmdM{∑$_n$} accumulator
+over $n=0$ to the bound on $X$, then converts the running sum to
+$\pi$ and subtracts the built-in constant to expose the residual.
+
+\begin{example}
+\rpnprogram{SRSEQ}
+
+\noindent Run with \texttt{4 XEQ 'SRSEQ'}: the difference from the
+built-in $\pi$ is $0$ (full 34-digit agreement) after the 5th term.
+\end{example}
+
+\paragraph{Euler--Mascheroni $\gamma$ by Brent's formula.} Source:
+\refan{0009}, by J.~Ongena and J.~Mostert. The same ground is covered
+again, and brought up to date, in \refan{0005}, which is the one to
+read on when a sum may be stopped
+early and what that costs.
+\[
+\gamma \;=\; \lim_{n\to\infty}
+\frac{\displaystyle\sum_{k=0}^{\infty}\!(n^k/k!)^p\,(H_k - \ln n)}%
+{\displaystyle\sum_{k=0}^{\infty}\!(n^k/k!)^p},
+\qquad H_n = \sum_{k=1}^{n}\frac1k
+\]
+With $n = 30$, $p = 2$, 100 terms give 25 digits;
+$p = 4$ gives full 34-digit precision. Implementation uses three
+small RPN programs that each \cmdM{$\sum_n$}-iterate over the
+appropriate range, illustrating how nested \cmdM{$\sum_n$} calls
+re-use the calculator's stack-pre-load discipline:
+
+\begin{example}
+\rpnprogram{gamma_Brent}
+
+\medskip\noindent To verify, subtract the C47 built-in
+\cmdmenu{c.eul.masc} (which holds $\gamma$ to full precision): the
+residual is $\approx 6.7\!\times\!10^{-25}$ at $p=2$ and
+$\approx 1\!\times\!10^{-34}$ at $p=4$.
+\end{example}
+
+\noindent The listing above is a \emph{revised} version of the
+program given in AppNote~009. The original AppNote swapped the names
+\texttt{'numer'} and \texttt{'denom'} --- the sub-program labelled
+\texttt{'numer'} actually computed the denominator and vice-versa ---
+which made the bare ratio compute $1/\gamma$, and the AppNote then
+applied a final \cmd{1/x} to invert back. The version above corrects
+the label naming, so \texttt{'numer'} truly is the numerator and
+\texttt{'denom'} the denominator; the trailing \cmd{1/x} is dropped
+because the ratio is now $\gamma$ directly. The main entry point is
+renamed \texttt{'γ\_Brent'} (searchable by its result rather than by
+the AppNote's helper name \texttt{'EulerM'}), and \texttt{'numer'} now
+\cmd{XEQ}s \texttt{'denom'} rather than duplicating the inner sum.
+
+\section{Specifying function parameters --- TAM}\label{sec:tam}
+
+Many functions take an \emph{argument} after them: \cmd{STO},
+\cmd{RCL}, \cmd{SF}, \cmd{LBL}, \cmd{GTO}, \cmd{XEQ}, etc. The R47
+enters a \emph{transient alpha mode (TAM)} for these, with a
+context-aware soft-menu that shows the legal completions. While in
+TAM:
+
+\begin{itemize}[leftmargin=*,nosep]
+\item Direct one-character entry works for the lettered registers
+\texttt{A--Z};
+\item Two-digit entry works for numbered registers \texttt{00--99};
+\item \fkey{$\alpha$} starts spelling a multi-character variable name;
+\item The leftmost soft-button (\,$\to$\,) chooses \emph{indirection}:
+the next thing entered is interpreted as ``register \emph{whose value
+points at} the actual target''.
+\end{itemize}
+
+The shortcut menus \menu{TamSto} and \menu{TamRcl} expose
+\cmdmenu{Stack} (the entire 4 or 8-register block as one bundle),
+\cmdmenu{Config} (the configuration type), \cmdM{$\dots$\,IJ},
+\cmdM{$\dots$\,EL}, \cmdM{$\dots$\,VEL$_{nn}$} (matrix index, current
+element, vector element), \cmdM{$\dots$\,Min}, \cmdM{$\dots$\,Max}
+(the ``store min/max'' verbs).
+
+\subsection{Indirect register addressing}
+
+Indirection is the heart of programmable register access. The pointer
+and the value have to live in different places: keying the value puts
+it in $X$, so $X$ cannot also hold the pointer. Put the target's
+\emph{number} in a register first, then store through it. To write 42
+into the register named by \R{00}:
+
+\begin{quote}\ttfamily
+7 STO 00\qquad ; R00 now points at R07 \\
+42 STO ($\to$) 00
+\end{quote}
+
+\noindent The TAM menu shows \texttt{$\to$} as the leftmost
+soft-button; pick it and pick \texttt{00}, and the calculator stores
+into \texttt{R<value of R00>} --- here \R{07}, not \R{00}.
+
+\section{Subroutine calling and returning}
+
+\cmdi{XEQ}{XEQ\,'name'} pushes the current program location onto the
+internal call stack, jumps to the named label, and runs until
+\cmd{RTN} pops back. Local registers and flags allocated by
+\cmd{LocR} are released on \cmd{RTN}.
+
+\cmd{RTN.SKP} returns and skips one step at the call site --- the
+trick used to implement test-like subroutines that return ``true''
+(via \cmd{RTN}) or ``false'' (via \cmd{RTN.SKP}).
+
+\subsection{\cmd{VARMNU} as a standalone input UI}\label{sec:varmnu-as-ui}
+
+The \cmd{INPUT}-driven \texttt{'QUAD'} of
+\autoref{example:quad-input} works, but it forces the user through
+\texttt{a}, \texttt{b}, \texttt{c} \emph{in that fixed order} ---
+three sequential halts, three \key{R/S} presses, and there is no
+graceful way to back up and tweak \texttt{a} after entering
+\texttt{c}. The HP-42S Owner's Manual (p.~125) called this out as
+the canonical reason to reach for the \cmd{VARMNU} idiom instead:
+\emph{``Using a variable menu may be the most efficient way for a
+program to input values for several variables.''} The user keys
+in numbers and presses softkeys in any order, watches the values
+update on screen, then presses \key{R/S} once to release the
+program. C47/R47 carries the same mechanism: \cmdi{MVAR}{MVAR\,'name'}
+declares a menu variable, \cmdi{VARMNU}{VARMNU\,'PROG'} opens the variable
+menu built from the \cmd{MVAR}s following \cmdi{LBL}{LBL\,'PROG'},
+\cmd{STOP} hands control to the user, and \cmd{EXITALL} closes
+the menu once the program resumes.
+
+\paragraph{Quadratic formula --- the \cmd{VARMNU} upgrade.}
+Same arithmetic as \autoref{example:quad-input}, with the three
+\cmd{INPUT}s replaced by an \cmd{MVAR}/\cmd{VARMNU} block:
+
+\begin{example}\label{example:quad-varmnu}
+\rpnprogram{QUAD_varmnu}
+
+\cmdi{XEQ}{XEQ\,'QUAD'} pops up a three-softkey menu \texttt{a},
+\texttt{b}, \texttt{c}. The user keys in numbers and presses
+softkeys to store them (see \emph{The STO/softkey gotcha} below);
+softkeys without a fresh number simply show the current value.
+\key{R/S} releases the program from \cmd{STOP}; the arithmetic
+runs and the two roots appear via \cmd{VIEW}.
+\end{example}
+
+\noindent Three operational points that catch first-time users
+of variable menus:
+
+\begin{description}[style=nextline]
+\item[Any-order entry / edit / view.] The user can press the
+softkeys in any sequence and revisit a variable to tweak it
+before releasing the program. With \cmd{INPUT} the order is
+baked into the program and there is no backtracking.
+
+\item[The \cmd{STO} / softkey gotcha.] When a number is sitting
+in $X$ (\textsc{nim} input has been confirmed with \key{ENTER}
+or by typing a fresh value), pressing one of the variable
+softkeys \emph{stores} the value into that variable. But on a
+\emph{stale} $X$ --- one already on the stack from earlier ---
+the same softkey is interpreted as ``run the program with the
+variable name in lettered register \texttt{K}''. To force the
+store path explicitly, press \cmd{STO} first, then the softkey;
+that always stores regardless of \textsc{nim} state.
+
+\item[\cmd{VIEW} vs \cmd{RCL}.] Outside the program, to inspect
+a stored value without disturbing the stack use \cmd{VIEW}
+(long-press \gkey{} on the \key{0} key, or \fkey{VIEW} from the
+\menu{ADV} menu; the message disappears when you release the
+key). Plain \cmd{RCL} also shows the value but pushes it onto
+$X$, lifting the stack.
+\end{description}
+
+\medskip\noindent Once the variable-menu UI is comfortable, the
+same pattern extends naturally to programs that hand the solver
+back to the user --- the topic of the next subsection.
+
+\subsection{The MVAR convention for solver-friendly programs}\label{sec:mvar-quoting}
+
+A program intended to be driven by the solver declares its
+parameters as \cmd{MVAR}s at the top, immediately after the
+opening \cmd{LBL}. \autoref{ch:math}, ``The \cmd{MVAR}
+declaration'', introduces the bare pattern with the
+single-equation Ohm's-law example \texttt{'PUI'}; this section
+covers the driver-program flow used when a wrapping program
+hands the solver back to the user.
+
+\begin{warning}
+The argument to \cmd{MVAR} \emph{must} be a single-quoted
+\emph{named variable} --- \cmdi{MVAR}{MVAR\,'A'}, never bare
+\cmdi{MVAR}{MVAR\,A}. The bare form encodes ``lettered register A''
+(register code~104), not a string label, and the dynamic-menu
+builder driving \cmd{VARMNU} skips it silently --- the
+resulting variable menu is empty (just an \texttt{!}
+``program waiting'' annunciator, no softkeys).  In the
+on-calculator program editor, enter the quoted form by pressing
+\cmd{MVAR}, switching into alpha (long-press \key{EXIT}, or the
+alpha-softkey shown by TAM), typing the name, and pressing
+\key{ENTER}.
+
+The same single-quoted convention applies to every
+label-style argument: \cmd{LBL}, \cmd{XEQ}, \cmd{GTO},
+\cmd{PGMSLV}, \cmd{VARMNU}, \cmd{SOLVE},
+\cmdM{$\int f\,d\square$}. Variable / label names are
+limited to 15 bytes (\autoref{ch:registers}); pure-ASCII
+names use one byte each, so the practical ceiling for
+ASCII-only names is 15 characters.
+
+\medskip\noindent\textbf{No comment between \cmd{LBL} and the
+first \cmd{MVAR}.}  The dynamic-menu builder
+(\texttt{softmenus.c:1484} in c43) walks instructions starting
+at the first step after the named \cmd{LBL} and stops as soon
+as the next step is anything other than an \cmd{MVAR}
+with string-name operand --- including a \texttt{\#}- or
+\texttt{;}-comment, which is encoded as an \cmd{REM} step
+(opcode 1554) by \texttt{rejig} and the on-calc editor.  Put
+the four (or however many) \cmdi{MVAR}{MVAR\,'name'} lines
+\emph{immediately} below the opening \cmd{LBL} with nothing
+between them; any descriptive comments belong after the last
+\cmd{MVAR}.  The HP-42S Owner's Manual (p.~125) puts it
+exactly the same way: ``the calculator builds the variable
+menu using the \cmd{MVAR} instructions \emph{immediately
+following} the specified label''.
+\end{warning}
+
+\subsubsection{Driving the solver from a program}
+
+The HP-42S Owner's Manual (p.~126, \texttt{SAREA} example)
+gives the canonical flow for a program that wraps a solver
+session:
+
+\begin{enumerate}[leftmargin=*,nosep]
+\item Identify the target program with \cmdi{PGMSLV}{PGMSLV\,'target'}.
+\item Build its variable menu with \cmdi{VARMNU}{VARMNU\,'target'}.
+\item \cmd{STOP} so the user can enter known values and press a
+softkey to nominate the unknown.
+\end{enumerate}
+
+On the HP-42S the name of the softkey just pressed lands in
+the Alpha register, where the program can read it back. On the
+R47/C47 the corresponding name lands in lettered register
+\texttt{K} (R~111) --- but only when the softkey is pressed
+\emph{without first keying in a numeric value} (no NIM input;
+see \texttt{R47v0\_Registers.pdf}). This makes
+\texttt{SOLVE$\to$K} (\cmd{SOLVE} indirect via \texttt{K}) the
+natural ``solve for whatever the user just selected'' idiom.
+
+\paragraph{Box surface area --- R47 modernisation of HP-42S
+\texttt{SAREA}.} The HP-42S Owner's Manual (pp.~125--128)
+introduces \cmd{VARMNU} with a three-variable surface-area
+example: given length \texttt{L}, height \texttt{H}, and
+width \texttt{W}, compute $S = 2(LH + LW + HW)$. Recasting that
+as a \emph{solver} function with \texttt{S} as a fourth \cmd{MVAR}
+lets us solve for any one of $S$, $L$, $H$, $W$ given the other
+three:
+
+\begin{example}\label{example:boxsurf}
+\begin{samepage}
+\rpnprogram{BOXSURF}
+\end{samepage}
+
+\begin{samepage}
+\rpnprogram{FMENU}
+\end{samepage}
+
+To use: \texttt{XEQ\,'FMENU'}. The four softkeys
+\texttt{S}, \texttt{L}, \texttt{H}, \texttt{W} appear and the
+status bar shows the \texttt{!} ``program waiting''
+annunciator. Store any three values --- e.g.\
+\texttt{5.5\,[L]}, \texttt{2\,[H]}, \texttt{3.75\,[W]},
+the HP-42S manual's worked inputs --- then press the fourth
+softkey \emph{without} first keying a number; that writes the
+variable name into register \texttt{K}. Press \key{R/S} to
+resume from \cmd{STOP}: execution reaches \texttt{SOLVE$\to$K},
+which resolves the indirection and solves \texttt{BOXSURF} for
+the chosen variable. Pressing \texttt{S} produces
+$S = 78.25$\,cm$^2$, the same answer printed on p.~128 of
+the HP-42S manual.
+\end{example}
+
+\begin{tip}
+If the target variable is fixed --- say you always solve for
+\texttt{S} --- replace \texttt{SOLVE$\to$K} with the direct
+\cmdi{SOLVE}{SOLVE\,'S'} and drop the press-without-input step.
+Register \texttt{K}'s automatic role only matters when you
+want ``solve for whichever softkey the user just touched''.
+\end{tip}
+
+\section{Catalog of programmable commands}
+
+Most catalog functions are programmable. A few are explicitly
+non-programmable (e.g.\ \cmd{KEYMAP} browser, \cmd{REGS} browser,
+\cmd{FLGS} browser, the \cmd{HOME}/\cmd{MyMenu} editors). When you
+try to record one of these, the calculator displays
+\texttt{Error 50 -- Non-programmable command, please remove}.
+
+\section{Saving and exporting programs}
+
+Programs are kept in flash, so they survive battery removal. Use
+\menu{I/O} for the I/O verbs:
+
+\begin{itemize}[leftmargin=*,nosep]
+\item \cmd{WRITEP} writes a binary \texttt{.p47} file. \cmd{READP}
+re-imports it.
+\item \cmd{XPORTP} writes a human-readable \texttt{.txt} file in the
+\texttt{PROGRAMS/} folder, exactly as the program looks on the
+calculator screen. There is currently no on-calculator
+\texttt{.txt}~$\to$~binary converter, but \texttt{.txt} files are
+excellent documentation and source-control material. The recommended
+habit: \cmd{WRITEP} \emph{and} \cmd{XPORTP} every program you care
+about.
+\item \cmd{LOADP} loads all programs from a binary file (there is no
+corresponding \cmd{SAVEP}); \cmd{WRXPall} exports \emph{all} programs
+as human-readable text in one go.
+\item \cmdM{LOAD$\Sigma$} imports the statistics matrix (there is no
+separate \cmdM{SAVE$\Sigma$}).
+\item \cmd{SAVEAUT}, \cmd{SAVEST}, \cmd{LOADST} the calculator state.
+\end{itemize}
+
+\section{Example: a Fibonacci program}
+
+A small iterative \texttt{'fib'} program that takes an integer $n$
+in $X$ and returns $F_n$:
+
+\begin{example}
+\rpnprogram{fib}
+
+\noindent Test: \texttt{20 XEQ 'fib'} returns $6\,765 = F_{20}$.
+\end{example}
+
+\noindent A more elegant version uses the closed-form Binet
+expression and the golden-ratio constant \cmdM{$\varphi$}:
+$F_n = (\varphi^n - (1-\varphi)^n)/\sqrt{5}$. For large $n$ the
+closed form loses precision; the iterative form above is exact.
+
+\subsection{The same algorithm as a structure}\label{sec:fib-struct}
+
+\texttt{'fib'} above is written the way an HP-42S program is written:
+a numbered \cmd{LBL}, a \cmd{DSE} on the counter, and a \cmd{GTO} back
+to the top. Written with the \menu{STRUCT} set
+(\autoref{sec:struct}) the same algorithm needs no label and no jump.
+The count becomes a \cmd{FOR\(_\mathrm{y}^\mathrm{x}\)} from 1 to $n$, and the $n = 0$ case ---
+which the counted loop cannot answer, because a \cmd{FOR} body always
+makes one pass (\autoref{sec:struct-for}) --- becomes the \cmd{IF}
+that guards it:
+
+% unbreakable: the listing must survive a copy-paste out of the PDF in
+% one piece (tex/CLAUDE.md, "rejig round-trip requirement"), and a page
+% number landing between two steps breaks that.
+\begin{example}[unbreakable]
+\rpnprogram{fibS}
+
+\noindent Test: \texttt{20 XEQ 'fibS'} returns $6\,765$, as
+\texttt{'fib'} does. \texttt{R.01} and \texttt{R.02} carry the running
+pair $(F_{k-1}, F_k)$, \texttt{R.03} is the counter, and the seven
+steps between \cmd{FOR\(_\mathrm{y}^\mathrm{x}\)} and \cmd{NEXT} are
+the whole recurrence.
+\end{example}
+
+\noindent The structured version is four steps longer, and what those
+four steps buy is a loop you can see: its extent is the distance from
+\cmd{FOR\(_\mathrm{y}^\mathrm{x}\)} to \cmd{NEXT}, with no jump target
+to chase and no counter packed into a register format. Note the
+structure number on \cmd{IF} and \cmd{ENDIF} --- keyed in on the
+calculator both would be bare, and \cmd{VALID} would supply the pairing
+(\autoref{sec:struct-valid}).
+
+\section{Example: zero-intercept regression \texttt{'LR0'}}\label{sec:lr0}
+
+The built-in linear fit \cmd{LinF}\,/\,\cmd{L.R.}\
+(\autoref{ch:stats}, \autoref{sec:linF}) computes the
+two-parameter model $y = a_0 + a_1 x$.  For data known to pass
+through the origin --- physical proportionality laws, sensor
+calibration to a zero baseline, anything where $a_0$ is set to
+zero by construction --- the one-parameter fit
+\[
+  y \;=\; a_1\,x,
+  \qquad
+  a_1 \;=\; \frac{\sum xy}{\sum x^2},
+  \qquad
+  s_{a_1} \;=\; \sqrt{\frac{\sum y^2 / \sum x^2 \;-\; a_1^{2}}{n-1}}
+\]
+is the right tool: it has one fewer degree of freedom, a smaller
+variance on $a_1$ for genuinely-zero-intercept data, and bypasses
+the catalog's two-parameter machinery.  The R47 has no built-in
+verb for it, but the accumulators it needs
+($\sum xy$, $\sum x^2$, $\sum y^2$, $n\sum$) are all maintained
+by \cmdM{$\Sigma+$} just as for the regular fit.
+
+\noindent The program below reads those accumulators, computes
+$a_1$ and $s_{a_1}$, and reports both alongside the data count:
+
+\begin{example}\label{example:lr0}
+\rpnprogram{LR0}
+
+\medskip\noindent To use: enter data with \cmdM{$\Sigma+$} as for
+any regression (see \autoref{sec:stats-enter}), then
+\texttt{XEQ\,'LR0'}. The alpha display shows the model template,
+$s_{a_1}$, $a_1$, and $n\Sigma$ stacked.
+\end{example}
+
+\noindent Two pieces are worth noting because they recur in
+stats-extension programs:
+
+\begin{itemize}[leftmargin=*,nosep]
+\item the \cmdi{AVIEW}{AVIEW\,'reg'} variant takes a register and uses
+its alpha contents as the display template, so the label set is
+authored once (the local register \texttt{R.00}) and re-used at
+display time --- a R47 extension over HP-42S's plain
+\cmd{AVIEW};
+\item the guard \cmd{x> ?1.} branches to the regression body only
+when at least two data points are present; otherwise \cmdi{ERR}{ERR\,24}
+is raised explicitly (the firmware's own ``Invalid input data
+type'' error, repurposed here for ``insufficient data'' --- a
+deliberate choice since with $n \le 1$ the slope and its standard
+deviation are ill-defined).
+\end{itemize}
+
+\section{Debugging programs}
+
+\begin{itemize}[leftmargin=*,nosep]
+\item \cmd{SST} steps one instruction at a time. Each press shows the
+about-to-execute step at the top of the screen.
+\item \cmd{BST} steps backward without executing.
+\item \cmdi{PAUSE}{PAUSE\,n} pauses execution for $n$ tenths of a second; useful
+for showing intermediate values.
+\item \cmdi{VIEW}{VIEW\,reg} displays the contents of a register without
+disturbing the stack.
+\item \cmd{AVIEW} displays the alpha buffer.
+\item \cmd{LSTERR\#} returns the last error code.  In rejig
+listings this verb appears as \texttt{LSTERR\#}, the rejig
+pretty-print form for ``recall last error code''. (Up to rejig 0.29
+it was written \texttt{*LSTERR}; 0.30.0 moved every getter from a
+leading \texttt{*} to a trailing \texttt{\#}, with no alias for the
+old form.)
+\item \cmdi{ERR}{ERR\,n} raises a chosen error inside a program (testing
+your error handling).
+\item \cmd{IGN1ER} swallows the next error.
+\end{itemize}
+
+\section{Example: \texorpdfstring{\cmdM{$\Sigma+$}}{Sigma+}
+column swap with error handling \texttt{'SwapXY'}}\label{sec:swapxy}
+
+A common slip when entering regression data is to forget that
+\cmdM{$\Sigma+$} takes $y$ in $Y$ and $x$ in $X$ ($y$ keyed
+\emph{first}, before \cmd{ENTER}) --- the opposite of the
+order people often write on paper.  When the slip is caught
+after the fact, the cure is to swap columns~1 and~2 of the
+\cmd{STATS} matrix in place; all accumulators are recomputed
+automatically.
+
+\noindent \texttt{'SwapXY'} performs the swap and uses the
+\cmd{IGN1ER} flag together with \cmd{LSTERR\#} to check whether a
+\cmd{STATS} matrix even exists --- a textbook pattern for guarded
+firmware calls:
+
+\begin{example}\label{example:swapxy}
+\rpnprogram{SwapXY}
+\end{example}
+
+\noindent How the error handling works:
+
+\begin{enumerate}[leftmargin=*,nosep]
+\item Constant \texttt{28} (\emph{No statistic data present},
+\autoref{ch:errors}) is stashed in local \texttt{R.00} as
+the sentinel.
+\item \cmdi{SF}{SF\,'IGN1ER'} arms ``ignore the next error''.
+\item \cmdM{n$\Sigma$} attempts to read the matrix size; if no
+matrix exists, error~28 fires but is swallowed by the armed
+\cmd{IGN1ER}.  Either way execution continues to the next step.
+\item \cmd{LSTERR\#} pushes the most recently swallowed error
+code (0 if none).
+\item \cmd{x= ?} against \texttt{R.00} branches to \texttt{LBL\,E}
+when that code equals our sentinel~28, i.e.\ ``the call failed
+because no data was present''.
+\item Happy path: \cmdi{INDEX}{INDEX\,'STATS'} opens the matrix; the
+constants \texttt{1} and \texttt{2} are the source/target column
+indices for \cmdM{M.C$\rightleftarrows$C} (matrix column swap);
+\cmdi{NDROP}{NDROP\,05} cleans the five intermediate values off the
+stack; \cmdi{CF}{CF\,'IGN1ER'} re-arms normal error reporting and we
+return.
+\item Error path \texttt{LBL\,E}: load the alpha-template,
+\cmd{3DROP} the stack, \cmdi{AVIEW}{AVIEW\,reg} to display the
+explanation.
+\end{enumerate}
+
+\noindent The pattern --- sentinel constant, \cmd{IGN1ER} +
+\cmd{LSTERR\#} + \cmd{x= ?} test, branch to a labelled error handler
+--- is the canonical idiom for any R47 program that needs to
+recover from a known-possible firmware error rather than abort.
+
+\section{Further reading: ``Lazy Programming''}
+
+The C47 wiki page \href{https://gitlab.com/h2x/c47-wiki/-/wikis/Lazy-Programming:-Writing-Simple-R47/Lazy-Programming:-Writing-Simple-R47-C47-Programs}{\emph{Lazy
+Programming: Writing Simple R47/C47 Programs}} is a beginner-friendly
+companion to this chapter. Its philosophy:
+keep \cmd{GTO}, \cmd{DSZ}, and the test-skip family at arm's
+length and lean on the stack and \cmd{LASTx} as much as possible.
+
+A taste of what it covers:
+
+\begin{itemize}[leftmargin=*,nosep]
+\item \textbf{Example A/B} --- evaluate $f(x) = 3x^2 - 2x + 1$ as a
+straight stack pipeline with no branching, using \cmd{LASTx} to
+re-use $x$.
+\item \textbf{Example C} --- fixed-point iteration (find roots of
+$x = g(x)$) by repeatedly running a program and watching the
+stack converge.
+\item \textbf{Example D} --- local-variable factorial with
+\cmd{LocR} / \texttt{LSTO}, illustrating stack-safe parameter passing.
+\item \textbf{Example E} --- stack-preserving factorial using
+\cmd{LASTx} to avoid clobbering the caller's $X$.
+\item \textbf{Integration A/B} --- two recipes for putting a
+function under \cmdM{$\int$f\,d}: via the EQN editor (algebraic,
+fast to write) and via the ADV menu (RPN, more flexible).
+\end{itemize}
+
+The page is short and example-driven; recommended after working
+through this chapter's \emph{Hello, world} and Fibonacci examples
+but before tackling the HP-42S \emph{Programming Examples and
+Techniques} book in earnest.
+
+\section{The \menu{P.FN} programmer's menu}
+
+\menu{P.FN} is a user-customisable menu specifically for
+programming. By default it contains \cmd{LBL}, \cmd{GTO}, \cmd{XEQ},
+\cmd{RTN}, \cmd{END}, and \cmd{EDIT}, together with links to the
+built-in programmer-function pages \menu{P.FN1}, \menu{P.FN2},
+and \menu{P.FN3}; you can extend it with whatever verbs you find
+yourself reaching for during program authoring.
+
+\section{Compatibility with HP-42S programs}\label{sec:hp42s-compat}
+
+The C47/R47 programming model is a superset of the HP-42S model via
+the WP43 / WP34S lineage. The majority of HP-42S keystroke programs
+--- including the ones in HP's \emph{Programming Examples and
+Techniques} (1988) --- run unchanged. The most useful porting
+notes are listed below.
+
+\subsection*{Command mapping}
+
+\begin{tabular}{@{}p{0.27\textwidth} p{0.24\textwidth} p{0.41\textwidth}@{}}
+\toprule
+\textbf{HP-42S} & \textbf{C47 / R47} & \textbf{Notes} \\
+\midrule
+\texttt{MVARA\,'\textit{n}'}      & \cmdi{MVAR}{MVAR\,'\textit{n}'} & C47/R47 has no answer-marker variant; the variable you solve for is automatically the result \\
+\texttt{LBL\,"name"}, \texttt{XEQ\,"name"} & \cmdi{LBL}{LBL\,'name'}, \cmdi{XEQ}{XEQ\,'name'} & 7-char limit identical \\
+\cmd{ASSIGN}                  & \cmdmenu{ASN}                 & Same idea (\autoref{ch:assignment}) \\
+\texttt{CUSTOM} menu             & \cmd{MyMenu}, \cmd{HOME}, \cmd{P.FN}, \cmd{Myα} & Four built-in user menus + arbitrary user-created menus \\
+\texttt{$\to$HMS}, \texttt{$\to$HR} & \cmdM{HR$\to$HMS}, \cmdM{HMS$\to$HR}       & Renamed to show direction explicitly \\
+\cmd{CPXRES}, \cmd{POLAR}, \cmd{RECT}, \cmd{COMPLEX} & Identical & Same toggles, same flag positions \\
+\cmd{FS?}, \cmd{FS?C}, \cmd{CF}, \cmd{SF}; flag 22  & Identical & NIM flag 22 (\flag{NIM}) behaves the same \\
+\cmd{INPUT}, \cmd{VIEW}, \cmd{PROMPT}, \cmd{AVIEW}, \cmd{MENU}, \cmd{STOP}, \cmd{BEEP} & Identical & One-for-one \\
+\texttt{KEY\,n\,XEQ}, \texttt{KEY\,n\,GTO}, \cmd{CLMENU} & Identical & Programmable-menu syntax unchanged \\
+\texttt{VARMENU\,'lbl'}              & \cmdi{VARMNU}{VARMNU\,'lbl'}  & Renamed in C47/R47 \\
+\texttt{ALENG}                       & \cmdM{$\alpha$LENG}  & Renamed \\
+\texttt{ASTO\,ST\,X}, \texttt{STO\,IND\,ST\,X} & Identical    & Indirect via stack works \\
+\bottomrule
+\end{tabular}
+
+\subsection*{What C47/R47 adds with no HP-42S equivalent}
+
+\begin{itemize}[leftmargin=*,nosep]
+\item Long-integer, fraction, date, time, and tagged-angle data
+types (\autoref{ch:datatypes}).
+\item Programmable sums and products: \cmdM{$\sum_n$}, \cmdM{$\prod_n$},
+\cmdM{i$\sum_n$}, \cmdM{i$\prod_n$} (\autoref{sec:diftrue}'s
+neighbouring section).
+\item The equation editor (\autoref{ch:equations}) with symbolic
+differentiation \cmd{f'}, \cmdi{f""}{f"} and complex-plane plotting
+\cmd{CXPLT}.
+\item Solver result codes 0--5 (\autoref{ch:equations}) and a
+39-digit internal solver --- the HP-42S works at 12 decimal digits.
+\item Stopwatch (\autoref{ch:stopwatch}), plotting subsystem
+(\autoref{ch:plotting}).
+\end{itemize}
+
+\subsection*{Worked port: HP-42S projectile-motion example}
+
+\hpPET, p.~84, ``Using the Solver to Find Two Real Solutions'',
+introduces solver bias with the two-roots ballistic problem: ``a ball thrown upwards with initial velocity
+$v_0 = 15$\,m/s from $y_0 = 2$\,m reaches $y = 5$\,m at two times
+$t_1$ and $t_2$.'' The equation of motion
+\[
+y = y_0 + v_0 t + \tfrac{1}{2} g t^2
+\]
+is rearranged so the right side equals zero. The HP-42S listing
+ports verbatim:
+
+\rpnprogram{MOTION}
+
+Open the solver and enter the knowns:
+\begin{quote}\ttfamily
+ADV\quad SOLVE\quad α\,MOTION\,ENTER \\
+5 [y]\quad 2 [y0]\quad 15 [v0] \\
+0 [t]\quad 1 [t]\quad [t]\quad \(\to\) 0.2151 (the upward crossing $t_1$) \\
+1 [t]\quad 20 [t]\quad [t]\quad \(\to\) 2.8461 (the downward crossing $t_2$)
+\end{quote}
+
+Identical numbers, identical keystrokes (modulo the
+\cmd{MVAR} vs.\ \cmd{MVARA} cosmetic difference). The technique ---
+re-supplying a wider bracket to find the second root --- is the same
+solver-bias idea used in \autoref{ch:tvm} for multi-rate TVM
+problems.
+
+\begin{tip}
+A modest dividend of porting: in C47/R47 the converged $t_1$ and
+$t_2$ are exact to roughly 30 digits (39-digit internal solver),
+whereas the HP-42S delivers 10. For science-class problems this
+rarely matters; for ill-conditioned ones (very small step sizes,
+near-tangent crossings, conditioning that kills the 12-digit
+solver) it does.
+\end{tip}
+
+\subsection*{Other examples worth porting}
+
+The following HP-42S examples are particularly instructive and
+port without changes (page numbers from \hpPET):
+
+\begin{itemize}[leftmargin=*,nosep]
+\item Simple resistive circuit / Ohm's law solver (p.~87) --- the
+canonical first MVAR program.
+\item Complex RC-circuit \texttt{EIZ} program with \cmd{VARMNU}
+(pp.~90--98) --- demonstrates indirect register access via
+\texttt{STO IND ST X} and the polar/rectangular toggle.
+\item Programmable menu, flag 22, and the explicit-vs.-iterative
+TVM2 program (pp.~99--108) --- educational counterpart to the
+built-in \menu{FIN} menu.
+\item Discontinuous functions, poles, Case 1/2 root behaviour
+(pp.~110--124) --- maps directly onto the C47/R47 solver result
+codes 1--4.
+\item Multifunction plots and complex-matrix plotting (Chapter~7,
+``Graphics and Plotting'', pp.~199--219) --- direct port; R47's
+$400\!\times\!240$ screen is more generous than the HP-42S
+131$\!\times\!16$.
+\end{itemize}
+
+See \autoref{ch:resources} for bibliographic details.
+
+\section{The \texttt{rejig} translator and copy-n-paste workflow}\label{sec:rejig}
+
+The worked programs throughout this manual are written in a
+plain-text dialect meant to be round-tripped through the
+command-line \texttt{rejig}
+tool\footnote{\href{https://tangentsoft.com/rpn/rejig}%
+{\texttt{tangentsoft.com/rpn/rejig}} --- by Warren Young,
+MIT-licensed program / CC BY-NC-SA~4.0 docs.}. \texttt{rejig}
+converts R47 programs between this UTF-8 text form, the binary
+\texttt{.p47} understood by \cmdi{LOAD}{LOAD\,'PROG'}, HP-42S
+\texttt{.raw}, and several DM-series formats (DM32 /
+HP-32SII / HP-15C).
+
+Local named labels round-trip with both colons written out, as
+\texttt{LBL :LOOP:}. \texttt{rejig} reads text and has no prompt
+state to lean on, so for it the colons are syntax rather than the mode
+switch they are on the calculator (\autoref{sec:local-named-labels}).
+
+\subsection{Copy-n-paste from the PDF}
+
+Every code block typeset with the standard listing convention
+(Note~\ref{note:listings-convention}) is selectable in your
+PDF reader. To convert a block to a binary R47 program:
+
+\begin{enumerate}[leftmargin=*,nosep]
+\item Select the program block in the PDF (typically a triple-click
+on the first line plus shift-click on the last \cmd{END}
+selects the whole listing).
+\item Copy to the clipboard (Ctrl-C or the reader's
+\emph{Copy text} menu item).
+\item Pipe the clipboard straight through \texttt{rejig}:
+\begin{quote}\footnotesize\ttfamily
+wl-paste -t text~|~rejig -f utf8 -t utf8 -~~\# Wayland (sanity check) \\
+wl-paste -t text~|~rejig -f utf8 -t p47 -o foo.p47~~\# Wayland (binary out) \\
+xclip -o -selection clipboard~|~rejig -f utf8 -t p47 -o foo.p47~~\# X11
+\end{quote}
+\item Copy the resulting \texttt{foo.p47} onto the R47's USB
+storage (or the C47 simulator's \texttt{HOME/programs}
+directory) and \cmdi{READP}{READP\,'foo'}.
+\end{enumerate}
+
+\subsection{About the PDF indent}
+
+Listings in this manual are indented under each \cmd{LBL} to make
+the program structure visible in the PDF. The indent is a typesetting
+hint, \emph{not} character data: PDF text extractors
+(\texttt{pdftotext\,-raw}, \texttt{wl-paste}, Evince/Okular
+\emph{Copy text}) all strip leading whitespace per line as part of
+their normalisation, so what lands on your clipboard is flush-left.
+
+Earlier rejig versions then tripped on a heuristic that treated a
+flush-left line of the form ``\texttt{NUMBER op}'' (e.g.\
+\texttt{30 RCL T}, \texttt{1 100 1 ∑n}) as an HP-42S printout step
+number and silently dropped the leading number, so the documented
+clipboard recipe used to include a \texttt{sed} prefix that prepended
+a space to every line. Trunk rejig $\geq$ \texttt{ac1023937e}
+(2026-05-26) carries Warren Young's ``first substantial line'' rule
+which suppresses the step-number heuristic except when an HP-42S
+listing explicitly numbers its first line, so the \texttt{sed} step
+is no longer needed and was retired in May 2026.
+
+\subsection{What the listings look like}
+
+A short program follows the canonical \texttt{rejig} layout:
+
+\begin{rpncode}
+LBL ‘HW’ \\
+\rpntab ‘Hello!’ AVIEW \\
+\rpntab RTN
+\end{rpncode}
+
+Conventions you will see in this chapter and elsewhere:
+
+\begin{itemize}[leftmargin=*,nosep]
+\item One operation per line, or several space-separated on one
+line for compactness.
+\item Continuation lines below each \cmd{LBL} are indented for
+readability in the PDF; the indent does not survive PDF
+extraction, but current \texttt{rejig} parses the resulting
+flush-left listing without any pre-processing (see the
+``About the PDF indent'' note above).
+\item Comments use \texttt{;} (the legacy HP form, accepted on
+input) or \texttt{\#} (the form \texttt{rejig} re-emits on its
+own pretty-print).
+\item Sub- and super-script Unicode characters that the LaTeX
+fonts cannot render are spelled with \texttt{rejig}'s accepted
+ASCII aliases instead --- \texttt{y\^{}x} for $y^{x}$,
+\texttt{∑n} for $\sum_n$, \texttt{sqrt(x)} for $\sqrt{x}$,
+\texttt{Hk} for $H_k$, \texttt{gamma} for $\gamma$. Both
+spellings round-trip through \texttt{rejig}; the ASCII form is
+used in the PDF so the copy never carries a glyph the
+calculator's font cannot draw.
+\end{itemize}
+
+The \href{https://tangentsoft.com/rpn/rejig/doc/}{reference \texttt{rejig} docs}
+describe the full input grammar. The ASCII aliases listed above are
+used only where the canonical Unicode form is a sub/superscript or
+mathematical italic that the typewriter font cannot render; literal
+\texttt{π}, \texttt{∑}, \texttt{∫}, \texttt{γ}, \texttt{⎙} and the
+arrow family appear unchanged in listings.
+
+\section{Verifiable program listings (prototype)}\label{sec:rpnprogram-prototype}
+
+A small but growing set of programs in this chapter is authored as
+\textbf{single source-of-truth files} under \texttt{tex/programs/\textit{NAME}/}
+rather than inline \texttt{rpncode} blocks. The chapter still renders
+the program identically; what changes is that the same text the reader
+sees is also executed by the c43 \texttt{t47} headless build, against
+a list of inputs and expected stacks declared in
+\texttt{tex/programs/\textit{NAME}/meta.toml}. A wiki contributor runs
+\texttt{make refdb47-check-programs}; the listing is verified to do
+what the prose claims, or the build reports the discrepancy.
+
+The first such program is \texttt{SQ}, which squares the X register
+by duplicating it onto Y and multiplying. Inputs $\{2,\, -3\}$ are
+expected to produce $\{4,\, 9\}$ on X.
+
+\rpnprogram{SQ}
+
+The metadata file \texttt{tex/programs/SQ/meta.toml} carries the
+mode (DRG), the per-case stack preload, and the expected post-run X
+value with a tolerance. Adding a new verifiable program is one new
+directory: \texttt{program.tex} + \texttt{meta.toml}.

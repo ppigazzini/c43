@@ -1,0 +1,221 @@
+% =============================================================================
+\chapter{Fractions, in Detail}\label{ch:fractions}
+% =============================================================================
+
+R47 has \emph{two} parallel fraction modes:
+
+\begin{description}[style=nextline]
+\item[\flag{FRACT}] Rational fractions with a maximum denominator
+\cmd{D.MAX} (set by \cmd{DMX}, default 64; range 2--9999, with
+\texttt{0} meaning ``32500''). When \flag{DENFIX} is set, the
+denominator is exactly \cmd{D.MAX}; when \flag{DENANY} is set, it can
+be any integer up to \cmd{D.MAX}; with both clear, the denominator is
+an integer divisor of \cmd{D.MAX}. The status-bar annunciator shows
+\ann{a$_b$/n} (proper) or \ann{$_b$/n} (improper) and a
+\ann{[+$\approx$]} when \cmd{FDIGS}~$<$~34 (an approximate match was
+found).
+\item[\flag{IRFRAC}] Irrational fractions: the same as above but the
+result is allowed to include a multiplicative factor of $\sqrt{2}$,
+$\sqrt{3}$, $\sqrt{5}$, $\sqrt{7}$, $\varphi$, $\pi^{-3}$, $\pi^{-2}$,
+$\sqrt{\pi}$, $\pi$, $\pi^2$, $\mathrm{e}^{-2}$, $\mathrm{e}^{-1}$,
+$\mathrm{e}$, or $\mathrm{e}^{2}$, with tolerance $10^{-35}$. Unlike
+\flag{FRACT}, \flag{IRFRAC} only displays a fractional form when a
+simple one exists --- otherwise the value stays decimal.
+\end{description}
+
+\flag{FRACT} and \flag{IRFRAC} cannot both be set at the same time. To
+exit either, press \gkey{.d} or long-press \key{EXIT}
+(\cmd{CLRMOD}).
+
+The cycle on \gkey{.} (\cmd{a b/c}) walks proper $\to$ improper
+$\to$ improper-rational-with-irrationals $\to$ off, with the exact set
+of stops controlled by \flag{FRCYC}.
+
+\section{Reading a fraction display}
+
+When the display shows \texttt{> 0\,3/32} after entering $0.1$ and
+toggling fractions on with \cmdi{D.MAX}{D.MAX = 64}, the leading \texttt{>}
+means: the actual stack value is \emph{greater than} the displayed
+fraction. Because $3/32 = 0.09375$ is the closest match to $0.1$ that
+$\le 64$ allows, the calculator prefers to be honest about the
+mismatch rather than pretend.
+
+If \flag{FRCSRN} is \texttt{SET}, the prefix shows the register
+($x, y, z, t$) plus the relation symbol ($<$, $=$, $>$, $\approx$)
+between the displayed fraction and the actual value, which is
+invaluable when chasing approximation drift.
+
+Set \cmdi{D.MAX}{D.MAX = 100} (\fkey{DISP} \cmd{DMX} \texttt{100}) and
+$0.1$ becomes the exact $1/10$, with no inequality marker.
+
+\section{Setting the maximum denominator}
+
+\cmd{D.MAX} defaults to 64. That is the firmware's own default and not
+an HP inheritance --- the HP-15C, sometimes named as its source, has no
+fraction mode at all. What earns 64 its place is that it is a power of
+two, which is exactly what the default flag combination wants: with
+\flag{DENFIX} and \flag{DENANY} both clear the denominator has to
+divide \cmd{D.MAX}, so 64 offers halves, quarters, eighths and so on
+down to sixty-fourths, and nothing else --- the subdivisions of an inch
+rule. For specific applications:
+
+\begin{itemize}[leftmargin=*,nosep]
+\item Currency to the cent: \cmdi{D.MAX}{D.MAX = 100}.
+\item Tape measure (1/16 inch): \cmdi{D.MAX}{D.MAX = 16}.
+\item Music intervals (rational fractions of an octave):
+\cmdi{D.MAX}{D.MAX = 1200} (matches the cents subdivision).
+\item Random rational approximations: \cmdi{D.MAX}{D.MAX = 9999} for the
+finest, or \cmdi{D.MAX}{D.MAX = 0} for the maximum (32\,500).
+\end{itemize}
+
+The accessible D.MAX read-only variable holds the current value;
+\cmd{DMX} or \cmdM{DMX$_{64}$} sets it.
+
+\section{The \texttt{DENFIX} / \texttt{DENANY} interaction}
+
+The two flags interact as in Table~\ref{tab:denflag}.
+
+\begin{table}[ht]
+\centering
+\caption{The four combinations of \flag{DENFIX} and \flag{DENANY}.}
+\label{tab:denflag}
+\small
+\begin{tabular}{@{}llp{0.55\textwidth}@{}}
+\toprule
+\flag{DENFIX} & \flag{DENANY} & \textbf{Effect} \\
+\midrule
+clear & clear & Denominator is an \emph{integer divisor} of \cmd{D.MAX}. With \cmdi{D.MAX}{D.MAX = 64} a fraction may have denominator 64, 32, 16, 8, 4, 2, or 1. Often the choice the calculator finds for ``cleanest fit''. \\
+clear & set   & Denominator is \emph{any} integer up to \cmd{D.MAX}. The calculator searches for the best fit; you may get \texttt{> 0 1/3} with \cmdi{D.MAX}{D.MAX = 64}. \\
+set   & clear & Denominator is \emph{exactly} \cmd{D.MAX}. Useful for ``time in 60ths of a minute'' or similar fixed-grid uses. \\
+set   & set   & Forbidden; the firmware enforces the mutual exclusion. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Entering fractions}
+
+Three input forms work, all in NIM:
+
+\begin{itemize}[leftmargin=*]
+\item \texttt{a.b.c\,ENTER} --- mixed fraction $a + b/c$.
+Example: \texttt{1.3.8\,ENTER} stores $1\,3/8 = 11/8$.
+\item \texttt{b..c\,ENTER} --- improper fraction $b/c$.
+Example: \texttt{13..16\,ENTER} stores $13/16$.
+\item \texttt{a.bcd\dots\,ENTER} --- ordinary decimal, then \gkey{.}
+to convert.
+\end{itemize}
+
+These input forms are available regardless of the current display mode,
+but entering them \emph{will} enable \flag{FRACT} automatically.
+The underlying value stored is the exact rational (e.g.\ \texttt{3..16}
+stores $3/16 = 0.1875$ exactly).
+
+\begin{example}
+Add $0.8125$ and $3/16$:
+\texttt{0.8125\,ENTER 3..16\,+}.
+The result is $1.0$ (because $0.8125 + 0.1875 = 1$).
+Note that the \texttt{3..16} entry enables \flag{FRACT}, so the
+display shows \texttt{1 0/1} rather than \texttt{1.}.
+\end{example}
+
+\section{Cycling display modes}
+
+Each press of \gkey{.} (\cmd{a b/c}) advances:
+
+\begin{enumerate}[nosep]
+\item proper rational: \texttt{4 23/32}
+\item improper rational: \texttt{151/32}
+\item proper rational with irrationals: \texttt{$\approx \pi/2 + \pi$}
+\item improper rational with irrationals
+\item back to off, if \flag{FRCYC} is \emph{clear}; with \flag{FRCYC}
+  set the cycle loops indefinitely through the four modes without
+  returning to off.
+\end{enumerate}
+
+The annunciators distinguish the modes: \ann{a\,b/n} is proper
+rational, \ann{$_b$/n} improper, \ann{a\,b/n$\cdot \mathcal{I}$}
+proper irrational, \ann{$_b$/n$\cdot \mathcal{I}$} improper
+irrational. The \ann{[+$\approx$]} marker indicates that the
+approximation tolerance \cmd{FDIGS} is less than 34, so the displayed
+fraction may not be exact.
+
+\section{One-touch toggling via the \texttt{$\Sigma$+} key}
+
+A common customisation: assign \cmd{a b/c} to the
+\key{$\Sigma$+} key  % keys-ok: C47 key; the R47 has a blank key in this position
+in normal mode (via \gkey{KEYS} \texttt{+NRM}).
+Then:
+
+\begin{itemize}[nosep]
+\item In normal (non-USER) mode: \key{$\Sigma$+} toggles  % keys-ok: C47 key; the R47 has a blank key in this position
+\flag{FRACT}/\flag{IRFRAC}.
+\item For statistics, instead use the menu item \cmdM{$\Sigma$+} from
+\menuat{STAT}{F1}.
+\end{itemize}
+
+\section{Example: irrational fractions}
+
+Set \cmdi{D.MAX}{D.MAX = 25}, \flag{IRFRAC} on, ADM = \cmd{RAD}.
+
+\begin{example}
+\noindent
+\texttt{0.24 ENTER $\pi$ $\times$}\quad gives the decimal
+$0.7539\dots$ in $X$. The display, with irrational fractions on,
+reads:
+
+\begin{quote}\ttfamily
+$\approx 6 \cdot \pi / 25$
+\end{quote}
+
+\noindent because $0.24 = 6/25$, so the product is $6\pi/25$.
+
+\medskip\noindent Now \texttt{$\sqrt{2}$ 2 $\div$}:
+
+\begin{quote}\ttfamily
+$\approx \sqrt{2}/2$
+\end{quote}
+
+\noindent because the calculator recognises $\sqrt{2}/2$ as a known
+irrational fraction.
+\end{example}
+
+\noindent The \cmd{IRFRAC} mode does \emph{not} display irrational
+forms when no clean fit exists; e.g.\ a decimal like $0.137829\dots$
+stays decimal. This is unlike \cmd{FRACT}, which always shows
+\emph{some} fraction, marking inequalities with $<$ and $>$.
+
+\section{Approximation tolerance \cmd{FDIGS}}
+
+\cmdi{FDIGS}{FDIGS\,n} ($1 \le n \le 34$) sets how many significant digits the
+fraction-finder must match before displaying an approximation. The
+default is 34 (require an exact match within the floating-point
+representation).
+
+Lowering \cmd{FDIGS} loosens the criterion. With \cmdi{FDIGS}{FDIGS\,8} the
+calculator might display $0.142857\,142\,857$ as $1/7$ even though
+the underlying real has more digits than that match. The display
+prefixes the result with $\approx$ when approximation is in play.
+
+\section{Fractions in programs}
+
+Fraction modes are display-only --- they do not change the underlying
+real value. A program that sets \flag{FRACT} just to display its
+result as a fraction can do so without affecting the arithmetic. The
+program should also \cmd{CLRMOD} or \cmd{.d} on entry/exit to avoid
+inheriting the caller's fraction state inadvertently.
+
+\section{Approximations of $\pi$, $\mathrm{e}$, $\varphi$}
+
+\flag{IRFRAC} recognises a fixed list of irrational ``atoms'':
+the surds $\sqrt{2}, \sqrt{3}, \sqrt{5}, \sqrt{7}$;
+the golden ratio $\varphi$;
+the powers of $\pi$: $\pi^{-3}, \pi^{-2}, \sqrt{\pi}, \pi, \pi^2$;
+and the powers of $\mathrm{e}$: $\mathrm{e}^{-2}, \mathrm{e}^{-1},
+\mathrm{e}, \mathrm{e}^2$. A value that is a clean rational
+multiple of one of these displays as such. Combinations (like
+$\sqrt{2}\,\sqrt{3}$ or $\pi + \mathrm{e}$) are not recognised.
+
+\begin{tip}
+On battery power, \flag{IRFRAC} skips matrices and vectors to keep
+display refresh snappy. On USB power the full search runs.
+\end{tip}

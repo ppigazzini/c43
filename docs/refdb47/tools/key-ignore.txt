@@ -1,0 +1,23 @@
+# Legends accepted by refdb47-check-keys.py that are deliberately not
+# keyboard items. Separate from cmd-ignore.txt on purpose: a command name
+# must not be able to whitelist a key legend — they are different
+# vocabularies, and one file for both would hide exactly the class of
+# error this checker exists to catch.
+#
+# A key that is real but belongs to another machine does NOT go here.
+# Mark that line `% keys-ok: <why>` instead, so the intent is visible
+# where it applies (see _ALLOW_RE in the checker).
+#
+# One line per legend, each with its reason.
+
+# The notation legend in 01-introduction.tex §1.4 defines the macros
+# using a placeholder argument.
+KEY
+
+# The classic HP name for the power key. The R47 prints EXIT; the manual
+# mentions ON only to connect the two for readers coming from a 42S.
+ON
+
+# The notation legend in 01-introduction.tex §1.4 again: `\fkey{NAME}` and
+# `\gkey{NAME}` show the macro shape, they do not name a key.
+NAME

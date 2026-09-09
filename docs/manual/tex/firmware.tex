@@ -1,0 +1,39 @@
+% =============================================================================
+% Firmware snapshot this edition describes --- set by hand.
+% =============================================================================
+%
+% Why by hand: the generated input/provenance.tex carries the same facts
+% and more, but input/ is gitignored, so CI never has it. Every released
+% PDF is a CI build. These three macros are therefore the only firmware
+% identification a reader of a release actually sees, which is what
+% Jaco's 2026-06-10 review asked for.
+%
+% Refresh whenever refdb47 re-ingests a new firmware tag:
+%
+%   cd <refdb47>/dep/c47
+%   git describe --tags                    -->  \fwVersion
+%   git log -1 --format=%h                 -->  \fwCommit
+%   git log -1 --format=%cd --date=short   -->  \fwDate
+%
+% \fwBranch is the fourth, and it is not checked by
+% refdb47-check-stamp, because refdb47 pins a commit and a commit has
+% no branch. Set it whenever the pin is not a release tag -- as of
+% 2026-08-31 it is c43's 00.109.04.00a3.Internal, the only ref that
+% carries structured programming. It exists so a reader can tell at a
+% glance that this edition documents an unreleased branch: the three
+% checked macros above say *which* commit, but `-424-g517ab2543` does
+% not say *whose* branch. Empty it again when the pin returns to a tag,
+% and the print sites fall back to naming the version alone.
+%
+% Then cross-check against input/provenance.tex after `make refdb47-data`
+% --- it is generated from refdb47's db_meta, i.e. from what was actually
+% ingested, so a mismatch means these values are stale, not that the
+% generator is wrong.
+%
+% \fwDate is the date of the firmware commit, not of this manual. The
+% manual's own build date is \BuildDate, defined in C47_R47_calc.tex.
+
+\newcommand{\fwVersion}{00.109.04.00b0-424-g517ab2543}
+\newcommand{\fwCommit}{517ab2543e}
+\newcommand{\fwDate}{2026-08-31}
+\newcommand{\fwBranch}{00.109.04.00a3.Internal}

@@ -1,0 +1,338 @@
+% =============================================================================
+\chapter{User Mode and Key Assignment}\label{ch:assignment}
+\chaptermark{User Mode \& Key Assignment}
+% =============================================================================
+
+R47 has a separate \emph{USER mode} (\flag{USER}) in which the entire
+keyboard --- primary, f-shifted, and g-shifted --- can be remapped to
+any function, menu, program, variable, character, or assignable
+keyword. Toggle USER mode with \fkey{USER}; the
+\ann{USER} annunciator appears in the status bar.
+
+\section{The \texttt{ASN} workflow}
+
+To assign in normal mode (i.e.\ to define a USER-mode keystroke):
+
+\begin{keyseq}
+\begin{enumerate}[leftmargin=*]
+\item Press \gkey{ASN}.
+\item Pick the target with one of:
+\begin{itemize}[nosep]
+\item another keyboard press (function);
+\item a navigation through the catalog (\texttt{CAT.FCNS},
+\texttt{CAT.MENUS}, \texttt{CAT.PROGS}, \texttt{CAT.VARS});
+\item the alpha entry, by spelling the function name and pressing
+\key{ENTER}.
+\end{itemize}
+\item Press the destination key (or soft-button on a user menu).
+\end{enumerate}
+\end{keyseq}
+
+Alpha-mode assignment uses \cmdmenu{ASN} from \menuati{α}{$\alpha$.1}{f F4} and
+binds an AIM-key or a slot in the \cmd{Myα} menu. To unassign, repeat
+the recipe and press \key{ENTER} as the source.
+
+A handful of names need to be \emph{spelled} rather than picked
+because they are also keys themselves: \cmd{ENTER} for the
+\key{ENTER} key, \cmd{BKSPC} for \key{$\leftarrow$}, \cmd{USER} for
+\fkey{USER}, \cmd{EXIT} for \key{EXIT}, \cmd{UP} / \cmd{DOWN} for the
+arrows. The shifts \fkey{} and \gkey{} themselves can only be assigned
+via the catalog and never to the physical \key{f} and \key{g} keys
+--- or the single \key{f/g} key on the layouts that combine them ---
+which carry their identity.
+
+\section{What can be assigned}
+
+\begin{itemize}[leftmargin=*,nosep]
+\item Functions (any catalog item).
+\item Menus (\cmd{CAT.MENUS}).
+\item User programs (\cmd{CAT.PROGS}).
+\item Variables (\cmd{CAT.VARS}).
+\item Single characters (in alpha-mode assignment).
+\item Special keywords: \cmd{NOP}, \cmd{HOME}, \cmd{MyMenu},
+\cmd{P.FN}, \cmdM{$\alpha$}, \cmd{USER}, \cmd{UP}, \cmd{DOWN},
+\cmd{BKSPC}, \cmd{EXIT}, \cmd{ENTER}, \cmd{f/g}.
+\end{itemize}
+
+\section{User menus, ribbons, and rivets}
+
+User menus (\cmd{HOME}, \cmd{MyMenu}, \cmd{Myα}, \cmd{P.FN}, plus any
+created by \cmdmenu{ASN} to a not-yet-existing name) display \emph{rivets} (small dots in the
+corners of soft-buttons) to indicate that they are assignable
+targets. The full assignment map is browsable through \cmd{KEYMAP}
+(\menuat{CAT}{f F6}); from inside \cmd{KEYMAP}, the \key{.} key
+toggles between the standard layout and the user layout.
+
+\subsection{The \menu{HOME}, \menu{MyM}, and \menu{P.FN} menus}
+
+Three special user-defined menus exist out of the box:
+
+\begin{itemize}[leftmargin=*]
+\item \menu{HOME} (long-press \fkey{}, or via \flag{HOME$\bsmash$})
+--- the menu that pops up when all menus are exited (provided
+\flag{HOMEb} is set). Default contents: a mix of common scientific
+operations.
+\item \menu{MyM} (long-press \gkey{}, or via \flag{MyM$\bsmash$})
+--- a quickly-reachable ribbon of user-pinned commands. Default:
+\cmd{M.ENG} ribbon.
+\item \menu{P.FN} (long-press \key{EXIT} in PEM, or via
+\gkey{P.FN}) --- a programmer's menu, defaulted to \cmd{LBL},
+\cmd{GTO}, \cmd{XEQ}, \cmd{RTN}, \cmd{END}, and \cmd{EDIT}, with
+links to the built-in programmer-function pages \menu{P.FN1},
+\menu{P.FN2}, and \menu{P.FN3}.
+\end{itemize}
+
+\flag{HOMEb} and \flag{MyMb} are mutually exclusive (only one of the
+two can be the menu shown when all others are dismissed); the same is
+true of the triple-shift shortcuts \flag{HOME$\bsmash$} /
+\flag{MyM$\bsmash$}.
+
+\subsection{The ten built-in MyMenu ribbons}
+
+The \menu{RIBBONS} menu (\gkey{KEYS} \cmdmenu{RIBBONS}) packages
+common task-specific MyMenu loadouts. They are starting points: load
+one, then customise from there with \cmdmenu{ASN}. Page 1 holds the
+six everyday ribbons; page 2 adds four fuller "+" variants for the
+financial, save/load, C47, and R47 sets.
+
+\begin{description}[style=nextline]
+\item[\cmd{M.CPX}] Functions for working with complex numbers
+(\cmd{COMPLEX}, \cmdM{$\to$RECT}, \cmdM{$\to$POLAR}, $\Re$, $\Im$,
+\cmd{CONJ}).
+\item[\cmd{M.ENG}] Engineering shortcuts: the \menu{CPX} and
+\menu{MATX} menus, \cmd{$\pi$}, \cmd{ⅈ} (the i/j-shift key), and the
+\menu{TRG} menu --- the exact set is chosen automatically by keyboard
+layout (C47 vs.\ R47).
+\item[\cmd{M.FIN}] Time-value-of-money keys.
+\item[\cmd{M.SAV}] State management: \cmd{SAVE}, \cmd{LOAD},
+\cmd{SAVEAUT}, \cmd{SAVEST}, \cmd{LOADST}, \cmd{SNAP}.
+\item[\cmd{M.C47}] Functions that on the C47 layout require an
+inconvenient shift, surfaced unshifted in MyMenu.
+\item[\cmd{M.R47}] The R47-keyboard equivalent: surfaces the
+analogous functions for the R47 layout.
+\item[\cmd{M.FIN+}] A denser percentage/TVM toolkit: \cmd{\%+MG},
+\cmd{\%T}, \cmd{\%}, \cmdM{$\Delta$\%}, and the \menu{TVM} and
+\menu{FIN} menus.
+\item[\cmd{M.SAV+}] State management focused on program files:
+\cmd{DMCP}, \cmd{ActUSB}, \cmd{WRITEP}, \cmd{READP}, \cmd{SAVEST},
+\cmd{LOADST}.
+\item[\cmd{M.C47+}] A second C47 ribbon page: \cmd{DRG}, \cmd{DSP},
+\cmd{dℤ.0}, \cmd{FF}, \cmdM{R$\uparrow$}, \cmd{x!}.
+\item[\cmd{M.R47+}] A second R47 ribbon page: \cmd{STOPW}, \cmd{DSP},
+\cmd{dℤ.0}, \cmd{FF}, and the \menu{LOOP} and \menu{TEST} menus.
+\end{description}
+
+Each \cmd{M.\textit{xxx}} command \emph{replaces} the bottom row of
+the current MyMenu with that ribbon's contents, leaving rows above it
+untouched. So you can mix and match: keep your custom upper rows, and
+swap the bottom row's mood when you change tasks.
+
+\subsection{Creating, deleting, and editing menus}
+
+\paragraph{New menu.} \gkey{ASN} \fkey{USER}, then spell a name,
+\key{ENTER}. The new (empty) menu is created. Open it via
+\fkey{CAT} \cmd{MENUS}, navigate to the name, and press a soft-key.
+Then \gkey{ASN} again to populate.
+
+\paragraph{Add an item.} Open the target menu. \gkey{ASN}, pick the
+function (by key, catalog, or alpha), and finally press the
+soft-button where you want it (using \fkey{} or \gkey{} to choose
+upper rows in a multi-row menu).
+
+\paragraph{Add a sub-menu.} Open the target menu. \gkey{ASN}
+\fkey{CAT} \cmd{MENUS}, navigate to the sub-menu's name, select it,
+\key{EXIT} to leave the catalog (the soft-button row now shows the
+target menu's slots in editable state), then press the soft-button.
+
+\paragraph{Delete an item (replace with NOP).} Open the menu.
+\gkey{ASN} \key{ENTER}, then press the soft-button to clear.
+\key{ENTER} as the source maps to the special \cmd{NOP}
+(no-operation) entry.
+
+\paragraph{Delete a whole user menu.} \cmd{DELITM} \menu{MENUS},
+pick the menu, confirm. Pre-defined menus are write-protected.
+
+\paragraph{Note on label discrepancies.} When you assign an item from
+a pre-existing menu to your custom menu, the menu label and the
+underlying function name may differ. For example, the \cmd{DISP}
+sub-menu \cmdmenu{RADIX} contains an item labelled \cmdmenu{PER.} that, when
+pressed, shows \cmd{RPER.} in the top-left of the screen --- that is
+the actual function name in the catalog. Labels are constrained by
+soft-button width; full names live in \cmd{CAT.FCNS}.
+
+\section{Special key assignments in normal mode (+NRM)}
+
+A small number of keys can carry alternative \emph{normal-mode}
+assignments alongside their USER-mode ones --- most notably the
+\key{$\Sigma$+} key, which can be re-bound to toggle fraction modes,  % keys-ok: C47 key; the R47 has a blank key in this position
+or to open a different menu. The \menu{▢Σ+KEY} sub-menu of
+\menu{KEYS} (\gkey{KEYS} \cmdmenu{▢Σ+KEY}) lists the available
+targets: \cmd{⇢Σ+} (restore the statistics-add default), \cmd{⇢USER}
+(make it a USER-mode toggle), \cmd{⇢α}, \cmd{⇢SNAP}, \cmd{⇢STPW},
+and a few others. After any such assignment, the original
+\key{$\Sigma$+} (statistics-add) is still reachable through  % keys-ok: C47 key; the R47 has a blank key in this position
+\menuat{STAT}{F1}.
+
+\section{The \cmd{KEYMAP} browser}
+
+\cmd{KEYMAP} (\menuat{CAT}{f F6}) shows the current keyboard
+assignments in a visual layout matching the calculator. By default
+it shows USER-mode assignments; press \key{.} to toggle to
+normal-mode (with USER assignments dimmed where the same key has both).
+Use \key{$\uparrow$} and \key{$\downarrow$} to walk through the
+unshifted, f-shifted, and g-shifted layers.
+
+\section{Example: a custom unit-conversion menu}
+
+Suppose you frequently convert between Celsius and Fahrenheit. Both
+directions are already built in --- \cmdmenu{°C→°F} and
+\cmdmenu{°F→°C} sit in \cmd{CONV} \cmdmenu{Temp:} --- so the work is
+not writing the arithmetic but putting those two keys where one press
+reaches them. Build a menu of your own:
+
+\begin{example}
+\begin{keyseq}
+\begin{enumerate}[nosep]
+\item \gkey{ASN} \fkey{USER}, name it \texttt{tempK}, \key{ENTER}.
+\item Open via \fkey{CAT} \cmd{MENUS}, navigate to \texttt{tempK},
+press its soft-button (the menu opens, empty).
+\item Open the \texttt{tempK} menu, \gkey{ASN}, navigate to
+\cmd{CONV} \cmdmenu{Temp:} \cmdmenu{°C→°F}, press \key{F1};
+\gkey{ASN}, navigate to \cmdmenu{°F→°C}, press \key{F2}.
+\item \cmd{SAVEAUT}.
+\end{enumerate}
+\end{keyseq}
+\end{example}
+
+\noindent Now assigning \texttt{tempK} to a free \cmd{MyMenu} slot
+makes Celsius/Fahrenheit conversion two presses away.
+
+\paragraph{When two keys fuse, and how to stop them.}
+\cmdmenu{°C→°F} and \cmdmenu{°F→°C} are each other's built-in
+partner, so the two keys sit side by side unchanged. Two conversions
+of the same quantity which are \emph{not} partners behave
+differently: put \cmdmenu{°C→K} on \key{F3} and \cmdmenu{°R→K} on
+\key{F4} and the calculator merges them into one $\leftrightarrow$
+pair bridging Celsius and Rankine --- a combination
+\cmdmenu{Temp:} itself does not offer. It does this automatically,
+and there is no setting to decline it
+(\autoref{sec:custom-conv-pairs}). Welcome when you wanted the
+bridge; in the way when you wanted two separate one-way keys.
+
+% breakable=false: the box is ten lines, and splitting it could put
+% the listing's tail alone at a page top. That matters beyond looks --
+% `pdftotext -raw` glues the folio to whatever starts a page, and a
+% listing line that arrives as `158LBL ‘C2K’` fails tex/CLAUDE.md's
+% copy-paste check because rejig cannot parse it. Kept whole, the
+% box's own title line always precedes the listing, so the folio has
+% something else to stick to.
+\begin{example}[breakable=false]
+To keep them separate, put each conversion behind a one-line program
+and assign the programs instead:
+
+\rpnprogram{C2K}
+
+\noindent A user-menu slot holding a program stores it as an
+\cmd{XEQ} of the label, not as a conversion, so the pairing never
+looks at it and each key goes on doing its own single conversion.
+\end{example}
+
+\section{Example: unit-bumping with a user menu}
+
+Here is a slightly larger example showing the three layers of
+assignment: programs assigned to physical keys, then those keys
+gathered into a user menu, then the user menu surfaced on a long
+press of the shift key.
+
+\begin{example}
+\noindent\textbf{Step 1 --- write three tiny programs.}
+\begin{rpncode}
+LBL ‘→UNIT’ UNIT 04 RTN \\
+LBL ‘↑UNIT’ 1.E3 × RTN \\
+LBL ‘↓UNIT’ 1.E3 ÷ RTN
+\end{rpncode}
+(\texttt{$\to$UNIT} sets engineering-unit display mode 4;
+\texttt{$\uparrow$UNIT} and \texttt{$\downarrow$UNIT} scale by $10^3$.
+The arrows \cmdM{$\uparrow$} and \cmdM{$\downarrow$} are on the second
+page of the \texttt{$\alpha$Misc} catalog.)
+
+\textbf{Step 2 --- assign to keys.}
+\begin{quote}\ttfamily
+ASN  f CAT PROGS  $\to$UNIT  1/x \\
+ASN  PROGS  $\uparrow$UNIT  f $\alpha$ 'UP' ENTER \\
+ASN  PROGS  $\downarrow$UNIT  f $\alpha$ 'DOWN' ENTER
+\end{quote}
+Press \fkey{USER} to verify with \cmd{KEYMAP}: \key{1/x} now shows
+\texttt{$\to$UNIT}, the up arrow shows \texttt{$\uparrow$UNIT}, the down
+arrow \texttt{$\downarrow$UNIT}.
+
+In USER mode, type a value and press \key{1/x} to set the engineering
+display mode, then \key{$\uparrow$} / \key{$\downarrow$} to step the
+exponent up and down by 3.
+
+\textbf{Step 3 --- gather in a user menu.}
+\begin{quote}\ttfamily
+KEYS RESETS KEYS.R           ; wipe the per-key assignments \\
+ASN USER 'TESTMNU'           ; create empty user menu \\
+f CAT MENUS T TESTMNU        ; open it \\
+ASN f CAT PROGS $\to$UNIT EXIT F1 \\
+ASN f CAT PROGS $\uparrow$UNIT EXIT F5 \\
+ASN f CAT PROGS $\downarrow$UNIT EXIT F6
+\end{quote}
+TESTMNU now holds the three programs in its primary row.
+
+\textbf{Step 4 --- long-press shortcut to the menu.}
+\begin{quote}\ttfamily
+ASN f CAT MENUS T TESTMNU long\_press\_on\_Yellow\_Shift
+\end{quote}
+(The ``destination key'' for the assignment is the long-press
+gesture, captured by performing the long press during the
+\cmdmenu{ASN} sequence.) Now in USER mode a long press on the yellow
+shift key opens TESTMNU directly --- replacing the default \cmd{HOME}
+target for that gesture. Verify in \cmd{KEYMAP}'s g-shift plane.
+\end{example}
+
+\section{Customising the \key{$\Sigma$+} key (C47) or Blank key (R47)}  % keys-ok: C47 key; the R47 has a blank key in this position
+
+The C47 \key{$\Sigma$+} key can be re-bound in \emph{normal} mode  % keys-ok: C47 key; the R47 has a blank key in this position
+via \menu{KEYS} $>$ \cmdmenu{▢Σ+KEY}. Picking \cmd{⇢USER}
+makes the key a USER-mode toggle:
+
+\begin{quote}\ttfamily
+KEYS $>$ $\Sigma$+ KEY $>$ ⇢USER       ; toggle in normal mode \\
+($\Sigma$+ key now opens USER mode) \\
+ASN f $\alpha$ 'USER' ENTER $\Sigma$+     ; in USER mode, also toggle USER off
+\end{quote}
+The \key{$\Sigma$+} key now toggles USER mode in both directions.  % keys-ok: C47 key; the R47 has a blank key in this position
+The default statistics-add function remains reachable from
+\menuat{STAT}{F1}.
+
+For a custom menu shortcut, the same idea: in USER mode assign
+\texttt{TESTMNU} to \key{$\Sigma$+} with \cmdM{ASN f CAT MENUS T  % keys-ok: C47 key; the R47 has a blank key in this position
+TESTMNU $\Sigma$+}, then transfer the assignment to normal mode with
+\menu{KEYS} $>$ \cmdmenu{▢Σ+KEY} $>$ \cmdM{U$\to$N}. To restore
+the default, \menu{KEYS} $>$ \cmd{RESETS} $>$ \cmd{KEYS.R}, or
+\menu{KEYS} $>$ \cmdmenu{▢Σ+KEY} $>$ \cmd{⇢$\Sigma$+}.
+
+On the R47, the analogous customisation targets the \emph{Blank
+key} --- whichever of the two physical shift keys has been demoted
+from f/g duty to a programmable primary key. Configure shift-key
+roles in \menu{KEYS}: pick a row from \cmd{f g} / \cmdM{\_f\^g~▢}
+/ \cmdM{▢~\_f\^g} to designate one shift as the dual-shift
+(combined f/g via single/double press) and the other as the Blank.
+Then assign with \cmd{▢ KEY} similarly to the \cmdmenu{▢Σ+KEY}
+flow above.
+
+\section{Resetting USER mode}
+
+\cmd{RESET} (in \menu{CLR} menu) wipes everything; less drastic
+options:
+
+\begin{itemize}[leftmargin=*,nosep]
+\item \cmd{HOME.R} resets the \cmd{HOME} menu to its default contents.
+\item \cmd{MyM.R} resets \cmd{MyMenu} to default.
+\item \cmd{Myα.R} resets the \cmd{Myα} alpha quick-reference.
+\item \cmd{PFN.R} resets \cmd{P.FN}.
+\item \menu{KEYS} \menu{RESETS} sub-menu has further
+fine-grained reset verbs.
+\end{itemize}

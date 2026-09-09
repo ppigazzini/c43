@@ -1,0 +1,216 @@
+% =============================================================================
+\chapter{Plotting}\label{ch:plotting}
+% =============================================================================
+
+The R47 has two plotting subsystems: \emph{statistics plots} (drawn
+from the \cmd{STATS} matrix) and \emph{function graphs} (drawn from a
+named equation). Both share a single plotting back-end and the same
+window/zoom controls.
+
+\section{Plotting from data: \cmd{PLSTAT}}
+
+With at least three points in the \cmd{STATS} matrix, \cmd{PLSTAT}
+plots them along with the chosen regression line. The \cmd{MODEL}
+sub-menu of \cmd{REGR} (\autoref{ch:stats}) controls which
+families are tried; whichever has the highest correlation is plotted.
+
+\subsection{The \cmd{ASSESS} cycle}
+
+When several families are competitive, \cmd{ASSESS} cycles through
+them, redrawing each candidate's line on top of the points. The
+soft-key \cmd{NXTFIT} steps to the next family. Pressing \key{EXIT}
+keeps the most recently displayed fit.
+
+\subsection{Histograms}
+
+\cmd{HISTOX} bins the $X$-values from the \cmd{STATS} matrix into
+the system matrix \cmd{HISTO} and plots a bar chart. \cmd{HISTOY}
+does the same for the $Y$-column. The bin count and edges can be
+configured from the \cmd{HIST} sub-menu.
+
+\section{Function graphs}
+
+The equation editor (\autoref{ch:equations}) lets you plot any
+single-variable expression. After defining \texttt{name: rhs}, open
+the equation, choose \menu{f Graph}, and the function is plotted
+over the current $x$-range.
+
+\cmd{PLTFCNS} opens the plot-functions menu, which collects the
+drawing verbs in one place rather than reaching them through the
+equation each time.
+
+The window is governed by four reserved variables:
+\cmdM{$\downarrow$X}, \cmdM{$\uparrow$X}, \cmdM{$\downarrow$Y},
+\cmdM{$\uparrow$Y}. Default values are typically $-10$ to $10$ on both
+axes; the autoscale flags \flag{PLx.ax}, \flag{PLy.ax},
+\flag{PLxy:1} let the calculator choose for you.
+
+\subsection{Marker style and line drawing}
+
+The \menu{PLOT} menu has three flags for marker style:
+
+\begin{itemize}[leftmargin=*,nosep]
+\item \flag{PLbox} (default): draw box markers at each data point.
+\item \flag{PLcros}: cross markers.
+\item \flag{PLplus}: plus markers.
+\item \flag{PLcurve}: curve (smooth) markers.
+\end{itemize}
+
+These are mutually exclusive (setting one clears the others).
+\flag{PLline} (default \texttt{SET}) joins the points with line
+segments; clearing it gives a scatter plot.
+
+\subsection{Vector plots}
+
+Setting \flag{PLvec} or \flag{PLnvec} interprets coordinate pairs as
+2D vectors anchored at the origin and rotates the convention
+(\flag{PLvec} = anti-clockwise from $+x$; \flag{PLnvec} =
+clockwise from $+y$, i.e.\ navigation bearing). \flag{PLcxp} switches
+to a complex-plane plot.
+
+\section{Plot interaction}
+
+Inside a plot:
+
+\begin{tabularx}{\textwidth}{lX}
+\toprule
+\textbf{Key} & \textbf{Effect} \\
+\midrule
+\key{$\uparrow$}, \key{$\downarrow$} & page through the \menu{PLFUNC} soft-menu \\
+\cmdM{$-$ZOOM}, \cmdM{$+$ZOOM}       & zoom in / out (page~1, g-shift) \\
+\cmd{POINT}                       & inspect a specific $(x,y)$ on the curve \\
+\cmd{CENTRL}                      & re-centre the window \\
+\cmd{AGRAPH}                      & re-draw \\
+\cmd{CLGRF}                       & clear plot area \\
+\cmd{HPLOT}                       & toggle the high-resolution plot \\
+\cmd{SNAP}                        & save the current plot as a bitmap \\
+\key{EXIT}                        & leave the plot \\
+\bottomrule
+\end{tabularx}
+
+There is no panning by arrow key. The R47 has no right-arrow key, and
+\key{$\uparrow$} / \key{$\downarrow$} page the soft-menu while a plot is
+up, because \menu{PLFUNC} is long enough to scroll. Move the view by
+setting its bounds instead: \menuat{PLFUNC}{F1} and \menuat{PLFUNC}{F2}
+take the lower and upper $x$, and the \menu{Graphs} sub-menu
+(\menuati{PLFUNC}{PLFUNC.2}{g F1}) adds the matching $y$ pair --- or use
+\cmd{CENTRL} to re-centre on what is already drawn.
+
+\section{Saving plots}
+
+\cmd{SNAP} writes a bitmap to \texttt{SCREENS/} on the flash drive
+along with a short text file describing the stack contents at the
+time. The combination is enough to reconstruct what was plotted.
+
+\section{Plotting from EQN: \cmd{Draw} vs.\ \cmd{Draw\(_\mathrm{y}^\mathrm{x}\)}}
+
+Once an equation is selected in the EQN editor, \menuat{EQN}{f F6}
+--- the soft-key labelled \texttt{f Graph} --- jumps straight into the
+plotting feature. Two ``draw'' verbs differ in
+where they read the $x$-range from:
+
+\begin{itemize}[leftmargin=*,nosep]
+\item \cmd{Draw} uses the stored window limits
+$\downarrow$X\,/\,$\uparrow$X (\cmd{Graphs} menu, soft-keys F1/F2).
+\item \cmd{Draw\(_\mathrm{y}^\mathrm{x}\)} reads the limits directly
+from the stack: $Y$ as the left edge, $X$ as the right edge. The
+small ``\,$_\mathrm{y}^\mathrm{x}$\,'' badge on the key reminds you.
+\end{itemize}
+
+In both cases the database of plotted points is generated once;
+subsequent zoom/pan/style operations are pure render-time
+transformations and do \emph{not} re-evaluate the equation.
+
+\subsection*{Auto-scaling and axes}
+
+The default behaviour fits the calculated $x$-range exactly and
+chooses a $y$-range tight enough to fill the screen. Two consequences:
+
+\begin{itemize}[leftmargin=*,nosep]
+\item The $x$- and $y$-tick scales are generally different
+(rectangular but not square pixels). The header shows e.g.\
+\texttt{x 0.100/tick, y 0.050/tick}.
+\item The $x$- or $y$-axis can be off-screen if the autoscaled range
+does not include zero. The \cmd{X.AXIS} / \cmd{Y.AXIS} toggles on
+page~2 of the plot menu force the corresponding axis into the
+visible area at the cost of some empty margin.
+\end{itemize}
+
+\flag{PLxy:1} (\cmd{X:Y=1} toggle, page~1 of the plot menu) forces
+1:1 axis scaling so circles look like circles. Combine with
+\cmdM{$-$ZOOM} / \cmdM{$+$ZOOM} on page~1 to enlarge or shrink the
+viewport without recalculating.
+
+The bottom-left corner coordinate and the top-right corner
+coordinate are always shown at the top-left of the display in
+parentheses. Reading them is the quickest way to confirm what
+range is actually rendered.
+
+\subsection*{The plot menu pages}
+
+\begin{description}[leftmargin=1.5em,style=nextline]
+\item[Page 1] \cmdM{$-$ZOOM}\textsubscript{$n$},
+\cmdM{$+$ZOOM}\textsubscript{$n$} (steps the zoom counter $n$ up or
+down), \cmd{X:Y=1}, \cmd{PLTRST} (reset zoom/pan/aspect, do
+\emph{not} recalculate), \cmdM{$\downarrow$X}\textsubscript{$v$},
+\cmdM{$\uparrow$X}\textsubscript{$v$}.
+\item[Page 2] \cmd{Graphs} (back to the input menu),
+\cmd{SNAP} (screenshot --- also reachable via long-press \key{EXIT}
+or \fkey{} \key{CHS}), \cmd{CXPLT} (plot the complex result of a
+function onto $\Re$/$\Im$ axes --- see App Note 011a),
+\cmd{LISTXY} (dump the coordinate list; likely to be removed in
+future firmware), \cmd{X.AXIS}, \cmd{Y.AXIS}.
+\item[Page 3] \cmd{LINE}, \cmd{BOX}, \cmd{CROSS}, \cmd{PLUS} ---
+marker and line-style toggles (same as the flags listed above).
+\item[Page 4] \cmd{N.VECT}, \cmd{VECT} --- draw each coordinate pair
+as a vector. \cmd{N.VECT} sets a compass plane with North on the
+$+y$-axis and clockwise rotation, which is the natural convention
+for navigation. \cmdM{$\int$AREA} (trapezoid integral),
+\cmdM{$\Delta$y/$\Delta$x} (numerical-difference graph),
+\cmdM{$\Sigma$ȳ$\Delta$x} (cumulative trapezoid sum),
+\cmd{RMS} (cumulative root-mean-square average).
+The analytic counterparts \cmdM{$\int$f}, \cmd{f'}, \cmdi{f""}{f"}
+are in the \cmd{EQN} menu.
+\end{description}
+
+\section{Plotting complex-valued equations}
+
+When an equation produces complex values, \cmd{Draw}/\cmd{Draw\(_\mathrm{y}^\mathrm{x}\)}
+plots only the real part on the $y$-axis against the swept variable
+on the $x$-axis. To visualise both the real and imaginary parts,
+press \cmd{CXPLT} on page 2 of the plot menu --- this samples the
+function at 40--80 values of the swept variable and plots the
+$\langle\Re f, \Im f\rangle$ pairs as points on the complex plane.
+For $f(\theta) = \mathrm{e}^{\mathrm{i}\theta}$ between $\theta = 0$
+and $\theta = 2\pi$, the result is the unit circle (after
+\cmd{X:Y=1} for a square aspect ratio).
+
+\section{Plotting an arbitrary STAT-fed graph}
+
+You can also plot a curve from the \cmd{STATS} matrix without
+defining an equation: write the function as a short program that
+generates $(x, y)$ pairs and stores them via \cmdM{$\Sigma+$}.
+
+\paragraph{Two cycles of a sine wave.} 51 evenly spaced points from
+$-2\pi$ to $+2\pi$:
+
+\begin{example}
+\rpnprogram{SIN_EX}
+
+\noindent Run it: \texttt{XEQ 'SIN\_EX'}; takes about 10\,s on
+battery, much less on USB power. Then \cmd{PLSTAT} from the
+\menu{PLOT} menu draws the wave.
+\end{example}
+
+\begin{tip}
+USB power dramatically speeds up matrix generation and graph
+rendering --- the DMCP CPU clocks down on battery to save power.
+For long graphing experiments it is worth tethering.
+\end{tip}
+
+\section{See also}
+
+For step-by-step plotting examples see \refan{0002}, \refan{0003}
+and \refan{0013}; for plotting equations with the solver/integrator
+and the EQN menu plumbing see \refan{0011} and
+\autoref{ch:equations}.

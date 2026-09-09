@@ -71,12 +71,15 @@ move: the type is larger on the same sheet and the margins run off the edge. Mea
 hardware margin of most printers, so the running head and the footer are clipped on paper and are correct
 on screen. 111.8% is the largest scale that keeps 0.25 in clear at the head.
 
-By hand, the style file is one directory up from the note, so `TEXINPUTS` has to point at it, and the
-trailing colon keeps the default search path:
+By hand, the style files sit at `docs/styles/`, which is three directories up from a note, so `TEXINPUTS`
+has to point at them, and the trailing colon keeps the default search path:
 
 ```
-TEXINPUTS=../style: lualatex AN-00NN-C47-R47-Application-Note-YYYY-MM-DD-XX-slug.ltx
+TEXINPUTS=../../../styles: lualatex AN-00NN-C47-R47-Application-Note-YYYY-MM-DD-XX-slug.ltx
 ```
+
+They are one level above `docs/appnotes/` because the owner's manual under `docs/manual/` uses the same
+files. `build-note-100.sh` sets this for you, along with `C47_FONT_DIR`.
 
 Run that three times, then copy the PDF to `docs/appnotes/` under the published name.
 

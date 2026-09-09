@@ -1,0 +1,25 @@
+# Metadata for the SRSEQ program in tex/programs/SRSEQ/program.rpn.
+#
+# Two-label Ramanujan π series:
+#
+#   1/π = sqrt(8)/9801 × Σₙ (4n)!/(n!)⁴ × (1103+26390n)/396^{4n}
+#
+# `SR` computes one term given n on X (called per term by `SRSEQ`'s
+# Σn aggregator). `SRSEQ` is the entry point: takes the upper bound
+# of the sum on X, sums terms 0..n, applies sqrt(8)/9801 + 1/x to
+# convert to π, then subtracts the built-in π to expose the
+# residual. With 4 (i.e. 5 terms n=0..4), the residual is exactly
+# zero at the calculator's 34-digit precision — the chapter's
+# headline test `4 XEQ 'SRSEQ'`.
+
+name = "SRSEQ"
+description = "Ramanujan π series; 4 XEQ SRSEQ → 0 (5 terms suffice for 34-digit agreement with built-in π)."
+
+[mode]
+drg = "DEG"
+
+[[case]]
+name = "5-terms"
+stack_in = [4.0]            # n = 4 → sum terms 0..4 (5 terms)
+expect_stack = [0.0]        # 1/π estimate matches built-in π exactly at 34 digits
+tolerance = 1e-33

@@ -1,0 +1,6 @@
+name = "BOXSURF"
+description = "Rectangular-box surface area S = 2(LH + LW + HW) as a 4-variable MVAR solver function; driven via ADV SOLVE (or FMENU)."
+skip = "Solver MVAR program; driven via ADV SOLVE / PGMSLV, not by direct xeq with stack args."
+
+[mode]
+drg = "DEG"

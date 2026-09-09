@@ -1,0 +1,463 @@
+% c47design.sty — the shared C47/R47 document design language.
+%
+% Two very different documents exist in this ecosystem: a 220-page
+% reference manual (serif, A4, book measure) and 6-22 page application
+% notes (sans, letter, 1.25in margins). They *should* look different, so
+% this package does not impose one typography on both. Instead it offers
+% the two established pairings as named options and lets a document pick,
+% or opt out entirely and set its own.
+%
+%   \usepackage[book]{c47design}     Latin Modern Roman / Mono + CM math
+%                                    -- the manual's identity (default)
+%   \usepackage[note]{c47design}     TeX Gyre Heros / JuliaMono +
+%                                    NewCMSansMath -- matches upstream
+%                                    c43's docs/appnotes design
+%   \usepackage[nofonts]{c47design}  set no fonts; the document does it
+%
+% Known limitation of `note': it loads unicode-math, which interacts
+% badly with hyperref when a *section title* contains maths -- the build
+% fails with "Improper alphabetic constant". Titles like
+% \section{Approximations of $\pi$} must be wrapped as
+% \texorpdfstring{$\pi$}{pi} (a pattern this manual already uses in
+% three chapters). The reference manual has 17 such titles and ships
+% with `book', so this does not affect it today; a document written for
+% `note' from the start rarely puts maths in headings.
+%
+% What is genuinely shared, and what this package is actually for, is the
+% *vocabulary* rather than the fonts: the semantic palette, the keycap
+% rendering, and the callout rules. Fonts are an option precisely because
+% they are the part that legitimately differs.
+%
+% Naming note: this is deliberately not called `c47appnote`. Upstream's
+% package of that name carries the same design language but is scoped to
+% one document kind, and it sets fonts unconditionally.
+%
+% SPDX-License-Identifier: GFDL-1.3-or-later
+% Copyright 2023--2026 The C47 Development Team and contributors
+
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{c47design}[2026/08/05 v1.0 C47/R47 shared document design language]
+
+\RequirePackage{iftex}
+
+% ---- options ---------------------------------------------------------------
+% Plain switch options rather than a key-value interface: this mirrors
+% upstream's `nofonts` / `serifmath` style, and an author who is not a
+% LaTeX specialist can copy one word.
+%
+% The switch names avoid digits on purpose: \newif silently misfires
+% on a name containing them -- \newif\ifc47d@setfonts typesets stray
+% characters in the preamble and fails with "Missing \begin{document}",
+% while \ifcdesign@setfonts is fine. Do not reintroduce `c47' here.
+\newif\ifcdesign@setfonts  \cdesign@setfontstrue
+\newif\ifcdesign@notefonts \cdesign@notefontsfalse
+
+\DeclareOption{book}{\cdesign@setfontstrue\cdesign@notefontsfalse}
+\DeclareOption{note}{\cdesign@setfontstrue\cdesign@notefontstrue}
+\DeclareOption{nofonts}{\cdesign@setfontsfalse}
+\DeclareOption*{\PackageWarning{c47design}{Unknown option '\CurrentOption'}}
+\ExecuteOptions{book}
+\ProcessOptions\relax
+
+% ---- maths + fonts ---------------------------------------------------------
+% amsmath is wanted either way; what follows it differs per pairing, so
+% the document must not load amssymb or unicode-math itself.
+\RequirePackage{amsmath}
+\ifcdesign@setfonts
+\ifPDFTeX
+    % pdfTeX cannot reach either pairing; fall back to something that at
+    % least compiles. Unicode coverage will be poor -- build with lualatex.
+    \RequirePackage[utf8]{inputenc}
+    \RequirePackage[T1]{fontenc}
+    \RequirePackage{lmodern}
+\else
+    \RequirePackage{fontspec}
+    \ifcdesign@notefonts
+        % --- `note`: the application-note pairing -----------------------
+        % Matches upstream c43 docs/appnotes/sources/style/c47appnote.sty
+        % so a note built here and a note built there look the same.
+        \setmainfont{TeX Gyre Heros}[Scale=0.94, Ligatures=TeX]
+        \setsansfont{TeX Gyre Heros}[Scale=0.94, Ligatures=TeX]
+        % Mono deliberately without Ligatures=TeX -- see the note in the
+        % `book` branch; the same paste-safety rule applies here.
+        \IfFontExistsTF{JuliaMono}
+            {\setmonofont{JuliaMono}[Scale=0.80]}
+            {\setmonofont{DejaVu Sans Mono}[Scale=0.80]%
+             \PackageWarning{c47design}{JuliaMono not found; falling back to
+                DejaVu Sans Mono.\MessageBreak
+                Install it from https://juliamono.netlify.app}}
+        % unicode-math replaces amsmath's CM math, and is incompatible
+        % with amssymb -- loading both is a hard error. That is why this
+        % package owns the math setup rather than leaving it to the
+        % document: the maths and the text fonts are one choice, not two.
+        % \mathbb and \square (the only amssymb commands the manual uses)
+        % are both provided by unicode-math.
+        \RequirePackage{unicode-math}
+        \setmathfont{NewCMSansMath-Regular.otf}
+        % amssymb spellings the manual uses that unicode-math does not
+        % define. \providecommand is no use here: LaTeX2e already defines
+        % \Box as an error stub ("not provided in base LaTeX2e"), so it
+        % has to be re-let after unicode-math has supplied \square.
+        % Without this a document written against the `book' pairing
+        % fails under `note', and the two options would not actually be
+        % interchangeable. Add to this list only what is really used.
+        \AtBeginDocument{\let\Box\square}
+        \newfontfamily{\unicodefont}{TeX Gyre Heros}[Scale=0.94]
+    \else
+        % --- `book`: the reference-manual pairing -----------------------
+        % Apply Ligatures=TeX explicitly to main + sans only, NOT as a
+        % global default. The monospace font must keep ASCII characters
+        % verbatim so that code blocks (\texttt, \ttfamily, \verb,
+        % quote+\ttfamily) round-trip through PDF copy-n-paste: ' stays '
+        % (not curly ’), -- stays -- (not en-dash), `` stays `` (not “).
+        % This is required for code blocks to be pasteable into `rejig`.
+        \setmainfont{Latin Modern Roman}[
+            Extension      = .otf,
+            UprightFont    = lmroman10-regular,
+            BoldFont       = lmroman10-bold,
+            ItalicFont     = lmroman10-italic,
+            BoldItalicFont = lmroman10-bolditalic,
+            SmallCapsFont  = lmromancaps10-regular,
+            Ligatures      = TeX]
+        \setsansfont{Latin Modern Sans}[
+            Extension      = .otf,
+            UprightFont    = lmsans10-regular,
+            BoldFont       = lmsans10-bold,
+            ItalicFont     = lmsans10-oblique,
+            BoldItalicFont = lmsans10-boldoblique,
+            Ligatures      = TeX]
+        \setmonofont{Latin Modern Mono}[
+            Extension      = .otf,
+            UprightFont    = lmmono10-regular,
+            BoldFont       = lmmonolt10-bold,
+            ItalicFont     = lmmono10-italic,
+            BoldItalicFont = lmmonolt10-boldoblique,
+            Scale          = 0.95]
+        \newfontfamily{\unicodefont}{Latin Modern Sans}[
+            Extension      = .otf,
+            UprightFont    = lmsans10-regular]
+        % Classic CM maths. Safe to pair with amssymb; unicode-math is not.
+        \RequirePackage{amssymb}
+    \fi
+\fi
+\fi
+
+% ---- palette ---------------------------------------------------------------
+% Semantic colours, adopted from upstream c43's appnote design language so
+% the two document families agree. Upstream's values are the measured
+% ones: sources/style/README.md carries a colour-blindness argument
+% (deltaE >= 15 normal vision, >= 8 protanopia/deuteranopia) behind them.
+%
+% RULE, inherited from upstream and worth keeping: fcol and gcol mean
+% "reached through the f shift" and "reached through the g shift", and
+% nothing else. Not a heading, not a rule, not a callout frame. The
+% manual previously used its `r47blue' for BOTH the g-shift badge and
+% tcolorbox frames, which is exactly the drift this rule prevents --
+% hence the separate boxink/boxback below.
+\RequirePackage{xcolor}
+% accsupp lets a span declare what it contributes to the PDF text layer,
+% independently of what it draws. Used by \cdesign@nocopy to keep shift
+% badges and menu-access notes off the clipboard: they are instructions
+% to a pair of hands, not part of a command sequence.
+\RequirePackage{accsupp}
+\definecolor{keyink}{HTML}{1B1B1B}    % key legend / cap outline
+\definecolor{soft}{HTML}{6B6A65}      % de-emphasised annotation
+\definecolor{fcol}{HTML}{DE6E10}      % f shift, and only f shift
+\definecolor{gcol}{HTML}{2C6DB5}      % g shift, and only g shift
+\definecolor{menufill}{HTML}{E9E7E2}  % soft-key (menu) cap wash
+\definecolor{menuline}{HTML}{B9B5AC}  % soft-key cap outline
+\definecolor{lcdbg}{HTML}{F2F3EA}     % the calculator display
+
+% Manual-specific chrome. Deliberately NOT the shift colours: these keep
+% the book's existing callout appearance unchanged.
+\definecolor{boxink}{RGB}{30,80,160}
+\definecolor{boxback}{RGB}{240,240,245}
+\definecolor{warnink}{RGB}{160,40,40}
+
+% ---- keycaps ---------------------------------------------------------------
+% Two renderings of the same three macros, chosen with \keystyle:
+%
+%   \keystyle{text}   [ENTER]        -- compact, good in dense reference
+%                                       tables and inline prose
+%   \keystyle{caps}   drawn keycap   -- shows the physical key, good when
+%                                       teaching someone the calculator
+%
+% Switch as often as you like, including between chapters; it is just a
+% macro redefinition. **No call-site ever changes** -- authors keep
+% writing \key{ENTER} and never think about which style is active.
+%
+% The drawn style follows upstream's geometry (a boxed legend with a
+% filled square shift badge) because that reproduces a moulded key
+% rather than a user-interface button.
+%
+% Implemented with \fcolorbox rather than TikZ, and that is not a detail:
+% ~377 keycaps appear in the tutorial chapters, and one inline
+% tikzpicture each pushed the build past *ten minutes* (baseline: 20s).
+% \fcolorbox is ordinary LaTeX box work and costs almost nothing. The
+% only thing lost is the 1pt corner rounding -- and upstream's own note
+% says the corners are "nearly square" on purpose, so square corners
+% stay faithful to the intent.
+
+% \cdesign@cap{<draw+text colour>}{<body>} -- one drawn cap.
+%
+% Two backends draw the same cap; pick with \keyshape:
+%
+%   \keyshape{tikz}   rounded corners, matching upstream's appnote
+%                     package exactly (default)
+%   \keyshape{box}    \fcolorbox, square corners, no TikZ dependency
+%
+% Measured on 400 caps: box 0.60s, tikz 1.60s. TikZ is ~2.7x the cost
+% per cap but that is ~1s across this whole manual, so rounding is
+% affordable and is the default. The box backend stays for documents
+% that would rather not pull in TikZ, and as a fallback if a TikZ
+% interaction ever bites again.
+%
+% Whichever backend is active, two things keep a cap from disturbing the
+% paragraph it sits in:
+%
+%  1. It is drawn at \footnotesize inside 11pt text, with tight padding,
+%     so it fits within the space a normal line already occupies.
+%  2. \raisebox declares its height and depth to be exactly the line's
+%     own strut, so TeX's baselineskip logic never sees anything taller
+%     than ordinary text and cannot stretch the line. Measured: line
+%     gaps of 14.2pt and 15.3pt against a 13.5pt norm before this clamp,
+%     and none after.
+%
+% Centring the legend, done by measurement rather than by guesswork.
+%
+% The obvious approach -- a strut, or a rule symmetric about the
+% baseline -- does not work, because it is symmetric about the *baseline*
+% and not about the legend's ink. An all-caps legend like ENTER sits
+% entirely above the baseline, so any descender allowance below it shows
+% up as extra space under the letters. That is what made both our first
+% attempt and upstream's own caps look bottom-heavy.
+%
+% So: box the legend, measure it, and shift it by half the difference
+% between its height and depth. That puts the ink's optical centre on
+% the baseline whatever the legend contains -- ENTER, $\leftarrow$, or
+% something with a descender. A symmetric rule then enforces a uniform
+% minimum size, and because it is now symmetric about the *centred* ink,
+% the padding above and below comes out equal.
+\newsavebox{\cdesign@sb}
+\newcommand{\cdesign@legend}[1]{%
+  \sbox\cdesign@sb{\footnotesize\sffamily #1}%
+  \raisebox{\dimexpr(\dp\cdesign@sb-\ht\cdesign@sb)/2\relax}{\usebox\cdesign@sb}%
+  \rule[-1.35mm]{0pt}{2.7mm}}
+\newcommand{\cdesign@legendb}[1]{%
+  \sbox\cdesign@sb{\footnotesize\sffamily\bfseries #1}%
+  \raisebox{\dimexpr(\dp\cdesign@sb-\ht\cdesign@sb)/2\relax}{\usebox\cdesign@sb}%
+  \rule[-1.35mm]{0pt}{2.7mm}}
+
+% --- backend: \fcolorbox -----------------------------------------------
+\newcommand{\cdesign@cap@box}[2]{%
+  {\setlength{\fboxrule}{0.5pt}\setlength{\fboxsep}{1.6pt}%
+   \raisebox{0pt}[\ht\strutbox][\dp\strutbox]{%
+     $\vcenter{\hbox{\fcolorbox{#1}{white}{%
+        \textcolor{#1}{\cdesign@legend{#2}}}}}$}}}
+\newcommand{\cdesign@badge@box}[2]{%
+  {\setlength{\fboxsep}{1.6pt}%
+   \raisebox{0pt}[\ht\strutbox][\dp\strutbox]{%
+     $\vcenter{\hbox{\colorbox{#1}{%
+        \textcolor{white}{\cdesign@legendb{#2}}}}}$}}}
+% Soft-key cap: same geometry as a physical key, but light grey on light
+% grey -- `menuline' outline over the `menufill' wash -- where a physical
+% key is dark on white. That contrast difference is the whole point: a
+% label on the display is not something you press, and the reader should
+% be able to tell the two apart without reading either. It also follows
+% what the HP manuals do (HP-42S OM, HP-15C, HP-48 QSG), where the menu
+% label is a soft grey tab under the display and physical keys are not.
+\newcommand{\cdesign@mcap@box}[1]{%
+  {\setlength{\fboxrule}{0.5pt}\setlength{\fboxsep}{1.6pt}%
+   \raisebox{0pt}[\ht\strutbox][\dp\strutbox]{%
+     $\vcenter{\hbox{\fcolorbox{menuline}{menufill}{%
+        \textcolor{keyink}{\cdesign@legend{#1}}}}}$}}}
+
+% --- backend: TikZ (rounded, matches upstream) --------------------------
+\RequirePackage{tikz}
+\tikzset{cdesign@keybase/.style={rounded corners=1pt, minimum height=3.0mm,
+  inner ysep=0pt, inner xsep=1.6pt, font=\sffamily\footnotesize}}
+% Positioned with \vcenter, exactly like the box backend -- NOT with
+% TikZ's baseline=(n.base). Since \cdesign@legend deliberately shifts the
+% legend so its *ink* is centred on the baseline, anchoring the node's
+% baseline would hang the whole cap below the line: its top border landed
+% around mid-x-height. \vcenter centres the finished cap on the maths
+% axis, so both backends sit identically against the text.
+\newcommand{\cdesign@cap@tikz}[2]{%
+  \raisebox{0pt}[\ht\strutbox][\dp\strutbox]{%
+    $\vcenter{\hbox{%
+      \tikz{\node[cdesign@keybase, draw=#1, line width=0.5pt,
+        fill=white, text=#1, inner sep=1.6pt] (n) {\cdesign@legend{#2}};}}}$}}
+\newcommand{\cdesign@badge@tikz}[2]{%
+  \raisebox{0pt}[\ht\strutbox][\dp\strutbox]{%
+    $\vcenter{\hbox{%
+      \tikz{\node[cdesign@keybase, sharp corners, draw=#1, line width=0.5pt,
+        fill=#1, text=white, inner sep=1.6pt] (s) {\cdesign@legendb{#2}};}}}$}}
+\newcommand{\cdesign@mcap@tikz}[1]{%
+  \raisebox{0pt}[\ht\strutbox][\dp\strutbox]{%
+    $\vcenter{\hbox{%
+      \tikz{\node[cdesign@keybase, draw=menuline, line width=0.5pt,
+        fill=menufill, text=keyink, inner sep=1.6pt] (m)
+        {\cdesign@legend{#1}};}}}$}}
+
+% \keyshape{tikz|box} -- choose the backend. Independent of \keystyle:
+% \keystyle picks *whether* keys are drawn at all, \keyshape picks *how*.
+\newcommand{\cdesign@cap}[2]{}
+\newcommand{\cdesign@badge}[2]{}
+\newcommand{\cdesign@mcap}[1]{}
+\newcommand{\keyshape}[1]{%
+  \expandafter\let\expandafter\cdesign@cap\csname cdesign@cap@#1\endcsname
+  \expandafter\let\expandafter\cdesign@badge\csname cdesign@badge@#1\endcsname
+  \expandafter\let\expandafter\cdesign@mcap\csname cdesign@mcap@#1\endcsname}
+\keyshape{tikz}
+
+% 51 call-sites write \fkey{} / \gkey{} with an EMPTY argument, meaning
+% "the f shift key itself" rather than a shifted key. Under the drawn
+% style an empty cap would be a stray empty box, so emit the badge alone.
+% Draw it, but contribute nothing to the PDF text layer.
+\newcommand{\cdesign@nocopy}[1]{\BeginAccSupp{ActualText={}}#1\EndAccSupp{}}
+
+% The two cases differ on the clipboard, deliberately:
+%   \fkey{}   the shift key IS the subject -- must copy as "f".
+%   \fkey{i}  the shift is a modifier; a program contains i, not a
+%             keystroke, so the badge is suppressed and the copy is "i".
+\newcommand{\cdesign@shifted}[3]{%
+  \if\relax\detokenize{#3}\relax
+    \cdesign@badge{#1}{#2}%
+  \else
+    \cdesign@nocopy{\cdesign@badge{#1}{#2}}%
+    \hspace{1.3pt}\cdesign@cap{#1}{#3}%
+  \fi}
+
+% The soft-key sibling of \cdesign@shifted: same badge, but the cap it
+% precedes is a display label rather than a physical key. \fmkey{} /
+% \gmkey{} with an empty argument mean the shift key itself, exactly as
+% \fkey{} / \gkey{} do -- that reading is c47names.sty's contract, not
+% ours to reinterpret.
+\newcommand{\cdesign@mshifted}[3]{%
+  \if\relax\detokenize{#3}\relax
+    \cdesign@badge{#1}{#2}%
+  \else
+    \cdesign@nocopy{\cdesign@badge{#1}{#2}}%
+    \hspace{1.3pt}\cdesign@mcap{#3}%
+  \fi}
+
+% The tag \lkey hangs off a cap. Suppressed on copy for the same reason
+% as the shift badge and \mvia: "LONG" says how to press the key, and a
+% program contains the key, not the adverb.
+\newcommand{\cdesign@long}{%
+  \cdesign@nocopy{\kern1.2pt\raisebox{0.15ex}{%
+    \color{soft}\fontsize{6.4}{7}\selectfont\sffamily LONG}}}
+
+% \texorpdfstring comes from hyperref, which this package must not
+% require -- a note or a test document may legitimately not load it.
+% Without hyperref there are no PDF bookmarks to protect, so the
+% document form is simply used.
+\providecommand{\texorpdfstring}[2]{#1}
+
+\newcommand{\keystyle}[1]{\csname cdesign@keystyle@#1\endcsname}
+
+% \DeclareRobustCommand, not \renewcommand, and this matters: a section
+% title is written to the .toc and to hyperref's bookmarks, and a
+% fragile \key expands *during that write*, dropping a tikzpicture into
+% a context where catcodes are mangled. The result was
+% "\tikz@deactivatthings -> Undefined control sequence" repeated without
+% end -- under nonstopmode that looks exactly like a hung build, and was
+% originally misdiagnosed as TikZ being slow. (It is not: 400 caps cost
+% 1.6s against 0.6s for the box backend.) Robust macros are written
+% unexpanded and re-executed later in a normal typesetting context.
+\newcommand{\cdesign@keystyle@text}{%
+  \DeclareRobustCommand{\key}[1]{\textsf{\textbf{[##1]}}}%
+  \DeclareRobustCommand{\fkey}[1]{\textcolor{fcol!80!black}{\textsf{\textbf{f}}}\,\key{##1}}%
+  \DeclareRobustCommand{\gkey}[1]{\textcolor{gcol}{\textsf{\textbf{g}}}\,\key{##1}}%
+  \DeclareRobustCommand{\mkey}[1]{\texttt{##1}}%
+  \DeclareRobustCommand{\fmkey}[1]{\textcolor{fcol!80!black}{\textsf{\textbf{f}}}\,\mkey{##1}}%
+  \DeclareRobustCommand{\gmkey}[1]{\textcolor{gcol}{\textsf{\textbf{g}}}\,\mkey{##1}}%
+  \DeclareRobustCommand{\lkey}[1]{\key{##1}\cdesign@long}}
+
+% Each drawn form is wrapped in \texorpdfstring: a keycap is a
+% tikzpicture, and TikZ cannot run inside a PDF bookmark string, so a
+% \key{} in a section title would otherwise abort the build with
+% "Argument of \pgfkeys@temp has an extra }". Four section titles in
+% this manual do exactly that. The second argument is what the bookmark
+% gets -- the same compact form the text style uses.
+\newcommand{\cdesign@keystyle@caps}{%
+  \DeclareRobustCommand{\key}[1]{\texorpdfstring{\cdesign@cap{keyink}{##1}}{[##1]}}%
+  \DeclareRobustCommand{\fkey}[1]{\texorpdfstring{\cdesign@shifted{fcol}{f}{##1}}{f [##1]}}%
+  \DeclareRobustCommand{\gkey}[1]{\texorpdfstring{\cdesign@shifted{gcol}{g}{##1}}{g [##1]}}%
+  \DeclareRobustCommand{\mkey}[1]{\texorpdfstring{\cdesign@mcap{##1}}{##1}}%
+  \DeclareRobustCommand{\fmkey}[1]{\texorpdfstring{\cdesign@mshifted{fcol}{f}{##1}}{f ##1}}%
+  \DeclareRobustCommand{\gmkey}[1]{\texorpdfstring{\cdesign@mshifted{gcol}{g}{##1}}{g ##1}}%
+  \DeclareRobustCommand{\lkey}[1]{\texorpdfstring{\cdesign@cap{keyink}{##1}\cdesign@long}{##1 long}}}
+
+% Declare them so \renewcommand above always has something to replace,
+% then pick the conservative default: a document that says nothing gets
+% the compact form it had before this package existed.
+% \mkey{X} -- a soft-key (display) label. Rendered as a grey-washed cap
+% under \keystyle{caps} and as plain \texttt under \keystyle{text}. The
+% document's \cmdmenu delegates its *appearance* here while keeping
+% ownership of its index entry; \cmd stays plain in both styles, since
+% it names a catalog identifier rather than something on the display.
+\newcommand{\key}[1]{}
+\newcommand{\fkey}[1]{}
+\newcommand{\gkey}[1]{}
+\newcommand{\mkey}[1]{}
+\newcommand{\fmkey}[1]{}
+\newcommand{\gmkey}[1]{}
+\newcommand{\lkey}[1]{}
+\keystyle{text}
+
+% \mvia{<how the menu is opened>}{<which soft key>} -- the access note
+% that follows a soft-key cap, e.g.
+%
+%   \cmdmenu{$\Rightarrow$MUL$\pi$}\mvia{\gkey{TRG}}{\fkey{F5}}
+%
+% A soft-key label alone does not tell the reader how to get to it, and
+% both halves are needed: which menu, and which of its eighteen slots.
+% Eighteen because a screen holds three rows of six -- c47's
+% keyboard.c:15 computes `itemShift = (shiftF ? 6 : (shiftG ? 12 : 0))'
+% and indexes softkeyItem[firstItem + itemShift + fn], so refdb47's
+% `menu.page' within a screen IS the shift row: page 0 = F1..F6,
+% page 1 = f-F1..f-F6, page 2 = g-F1..g-F6. Query it with
+%
+%   SELECT page, slot FROM menu WHERE name = 'TRG';
+%
+% Set in \footnotesize and `soft' so the note stays subordinate to the
+% label it annotates.
+% Suppressed on copy for the same reason as the shift badge: it says
+% how to reach the label, which is not part of what you would type.
+% \cdesign@nocopy is neutralised INSIDE the span, and that is load-bearing:
+% the arguments are \gkey{TRG} / \fkey{F5}, whose badges each open an
+% AccSupp span of their own. Nested ActualText spans do not compose --
+% the inner ones split the outer, so its ActualText={} stopped applying
+% and the annotation leaked into the text layer out of order, as
+% "F5 );" and "TRG" on separate lines. Flattening to one span fixes it.
+\DeclareRobustCommand{\mvia}[2]{%
+  \cdesign@nocopy{\nobreakspace\textcolor{soft}{\footnotesize
+    \let\cdesign@nocopy\@firstofone
+    (#1\hspace{0.55em}#2)}}}
+
+% ---- keyseq: a keystroke walkthrough, which is NOT program code ------------
+% The manual has two code-shaped blocks and they are not interchangeable:
+%
+%   rpncode   a program listing. Must survive copy-paste into rejig
+%             verbatim -- see tex/CLAUDE.md "RPN code blocks".
+%   keyseq    what a pair of hands does: shifts, menu navigation, prose
+%             asides. Not a program; it never round-trips.
+%
+% Marking the second in the source is the point: a writer opening
+% \begin{keyseq} knows not to reach for rejig conventions, and a reader
+% sees a block that deliberately looks unlike a listing -- a thin rule
+% rather than rpncode's monospace indent.
+%
+% Copy behaviour is a separate mechanism (\cdesign@nocopy on the shift
+% badges and \mvia). A keyseq still isn't a program, but pasting one now
+% yields "0.5 i 0.75 ENTER" rather than "0.5 f i 0.75 ENTER".
+\RequirePackage{tcolorbox}
+\tcbuselibrary{skins,breakable}
+\newtcolorbox{keyseq}{%
+  enhanced, blanker, breakable,
+  borderline west={0.6pt}{0pt}{soft!55},
+  left=8pt, right=0pt, top=3pt, bottom=3pt,
+  before skip=\medskipamount, after skip=\medskipamount}
+
+\endinput
