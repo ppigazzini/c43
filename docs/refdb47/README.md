@@ -54,7 +54,7 @@ cp /tmp/refdb47/{items,menus,keyboard,flags,errors}.utf8.tsv docs/refdb47/data/
 ```
 
 Refresh after any change to `items.c`, `softmenus.c`, `assign.c`,
-`defines.h` or `fonts.h`, and say in the commit message which firmware
+`defines.h` or `fonts.h`, and state in the commit message which firmware
 revision the new files describe.
 
 ## The checkers
@@ -83,7 +83,7 @@ CI job as it is.
 `UNKNOWN` means the name is in no table. That is usually a typo or a
 lookalike glyph, and it is what the checkers are for. `ARG` means the
 argument reads as a command plus an operand, such as `RCL A`. Read those:
-most are correct, and the rest are the interesting ones.
+most are correct, and the others are the interesting ones.
 
 A name that is genuinely absent from the firmware, and named in a
 document on purpose, goes in the matching ignore file with a line saying
