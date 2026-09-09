@@ -587,7 +587,7 @@
 \begingroup
   \catcode`\%=12
   \ifLuaTeX
-    \gdef\BuildDate{\directlua{tex.sprint(os.date("%F"))}}
+    \gdef\BuildDate{\directlua{tex.sprint(os.date("%Y-%m-%d"))}}
   \else
     \gdef\BuildDate{(no date avail.)}
   \fi
