@@ -31,20 +31,32 @@
     \newcommand{\c47numsym}[1]{\texttt{#1}}
     \newcommand{\c47tinysym}[1]{\texttt{#1}}
 \else
+    % Loaded by file, not by name. A name goes through luaotfload's
+    % database, which answers with whichever copy it indexed first: on a
+    % machine that has the calculator's fonts installed, that is the
+    % installed one, and OSFONTDIR does not displace it. Measured on
+    % Windows 2026-09-09, where a build resolved C47__StandardFont to
+    % c:/users/.../windows/fonts/ while res/fonts/ sat in OSFONTDIR.
+    % c47appnote.sty takes the same route for the same reason.
+    %
+    % No digit in the macro name: a control sequence is letters only, so
+    % \c47@fontdir would parse as \c followed by text.
+    \edef\cglyphs@fontdir{\directlua{tex.sprint(os.getenv("C47_FONT_DIR")
+        or "../../../res/fonts/")}}
     % \font primitive avoids fontspec's name re-tokenization, so the
-    % double-underscore in the family name survives intact. We just need
+    % double-underscore in the file name survives intact. We just need
     % to give underscore letter-catcode at \font-definition time.
     \begingroup
     \catcode`\_=11\relax
-    \global\font\rfontstd="C47__StandardFont:" at 10pt\relax
-    \global\font\rfontnum="C47__NumericFont:" at 10.5pt\relax
-    \global\font\rfonttiny="C47__TinyFont:" at 9.5pt\relax
+    \global\font\rfontstd="[\cglyphs@fontdir C47__StandardFont.ttf]:" at 10pt\relax
+    \global\font\rfontnum="[\cglyphs@fontdir C47__NumericFont.ttf]:" at 10.5pt\relax
+    \global\font\rfonttiny="[\cglyphs@fontdir C47__TinyFont.ttf]:" at 9.5pt\relax
     % Smaller cuts of the Standard face, so a calculator glyph shrinks
     % with its surroundings instead of staying at 10pt. Without these a
     % glyph inside a \footnotesize keycap or a \small table cell renders
     % at full size and visibly outgrows its neighbours.
-    \global\font\rfontstd@viii="C47__StandardFont:" at 8pt\relax
-    \global\font\rfontstd@ix="C47__StandardFont:" at 9pt\relax
+    \global\font\rfontstd@viii="[\cglyphs@fontdir C47__StandardFont.ttf]:" at 8pt\relax
+    \global\font\rfontstd@ix="[\cglyphs@fontdir C47__StandardFont.ttf]:" at 9pt\relax
     \endgroup
     % Deliberately conservative: 10pt remains the choice for \normalsize
     % and anything larger, so body text is unchanged. Only genuinely
@@ -149,8 +161,8 @@
     % (⎌ is glyph 523, `otfinfo -u' lists uni238C), which matters
     % because no sans face TeX Live ships has ⎌ at all -- left
     % unrouted it prints as a silent blank keycap.
-    \newunicodechar{⎌}{{\fontspec{C47__StandardFont}⎌}} % U+238C  undo (R47 f-shift of ←)
-    \newunicodechar{⏻}{{\fontspec{C47__StandardFont}⏻}} % U+23FB  power symbol (R47 OFF label)
-    \newunicodechar{⭡}{{\fontspec{C47__StandardFont}⭡}} % U+2B61  up block arrow (R47 BST label)
-    \newunicodechar{⭣}{{\fontspec{C47__StandardFont}⭣}} % U+2B63  down block arrow (R47 SST label)
+    \newunicodechar{⎌}{{\fontspec{C47__StandardFont.ttf}[Path=\cglyphs@fontdir]⎌}} % U+238C  undo (R47 f-shift of ←)
+    \newunicodechar{⏻}{{\fontspec{C47__StandardFont.ttf}[Path=\cglyphs@fontdir]⏻}} % U+23FB  power symbol (R47 OFF label)
+    \newunicodechar{⭡}{{\fontspec{C47__StandardFont.ttf}[Path=\cglyphs@fontdir]⭡}} % U+2B61  up block arrow (R47 BST label)
+    \newunicodechar{⭣}{{\fontspec{C47__StandardFont.ttf}[Path=\cglyphs@fontdir]⭣}} % U+2B63  down block arrow (R47 SST label)
 \fi

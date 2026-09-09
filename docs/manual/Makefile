@@ -8,11 +8,10 @@
 #   docs/styles/   the style layer, shared with docs/appnotes/. Reached
 #                  through TEXINPUTS below, because latexmk chdirs into
 #                  tex/ before lualatex runs.
-#   res/fonts/     the calculator's own faces. c47glyphs.sty asks for
-#                  them by name, so OSFONTDIR points luaotfload at the
-#                  firmware tree. Before the move this needed the fonts
-#                  installed on the machine, and CI cloned c43 to get
-#                  them.
+#   res/fonts/     the calculator's own faces. c47glyphs.sty opens them
+#                  by file, so C47_FONT_DIR below names the directory.
+#                  Before the move this needed the fonts installed on
+#                  the machine, and CI cloned c43 to get them.
 #
 # Nothing else is needed: TeX Live builds this document. RefDB47 only
 # verifies it, and the tables it verifies against are committed at
@@ -25,7 +24,10 @@
 # Unix one, which is what this line did before.
 TEXSEP := $(if $(findstring ;,$(shell kpsewhich --show-path=tex)),;,:)
 export TEXINPUTS := ../../styles$(TEXSEP)$(TEXINPUTS)
-export OSFONTDIR := $(abspath ../../res/fonts)
+# c47glyphs.sty loads the three faces by file, so this is a directory
+# it opens rather than a hint to a font database. Trailing slash: the
+# style file concatenates it with the file name.
+export C47_FONT_DIR := $(abspath ../../res/fonts)/
 
 DOC     := C47_R47_calc
 TEXDIR  := tex

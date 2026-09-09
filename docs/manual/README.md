@@ -61,9 +61,10 @@ repository, so nothing has to be installed for them:
 
 * `docs/styles/` holds the style layer, shared with the application
   notes. The Makefile puts it on `TEXINPUTS`.
-* `res/fonts/` holds the calculator's own faces. `c47glyphs.sty` asks
-  for them by name, and the Makefile points `OSFONTDIR` at that
-  directory. In the manual's previous home this needed the fonts
+* `res/fonts/` holds the calculator's own faces. `c47glyphs.sty` opens
+  them by file, and the Makefile names that directory in
+  `C47_FONT_DIR`. A name would go through luaotfload's database, which
+  answers with an installed copy where one exists. In the manual's previous home this needed the fonts
   installed on the machine, and CI cloned this repository to get them.
 
 ## History
@@ -119,7 +120,7 @@ figures/r47-statusbar.tex TikZ figure: status bar diagram
 
 **LuaLaTeX** is the engine. Two things the Makefile sets have to be set
 by hand, because the style layer and the fonts sit outside this
-directory: `TEXINPUTS` for `docs/styles/`, and `OSFONTDIR` for the
+directory: `TEXINPUTS` for `docs/styles/`, and `C47_FONT_DIR` for the
 display fonts in `res/fonts/`. Without the first the run stops at
 `File 'c47design.sty' not found`; without the second it finishes and
 quietly draws the calculator glyphs in a substitute face.
@@ -128,7 +129,7 @@ From inside this `tex/` directory:
 
 ```sh
 export TEXINPUTS=../../styles:
-export OSFONTDIR=$(cd ../../../res/fonts && pwd)
+export C47_FONT_DIR=$(cd ../../../res/fonts && pwd)/
 lualatex -shell-escape C47_R47_calc.tex
 lualatex -shell-escape C47_R47_calc.tex
 lualatex -shell-escape C47_R47_calc.tex   # third pass: the index and the last cross-references
@@ -138,7 +139,7 @@ On Windows the same two variables take `;` as the list separator:
 
 ```bat
 set TEXINPUTS=..\..\styles;
-set OSFONTDIR=..\..\..\res\fonts
+set C47_FONT_DIR=..\..\..\res\fonts\
 ```
 
 **The separator follows the TeX build, not the shell.** An MSYS2, Git

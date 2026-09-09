@@ -28,7 +28,7 @@ make pdf                # build the manual; C47_R47_calc.pdf lands beside the Ma
 ```
 
 TeX Live is the only requirement. The C47 display fonts come from
-`res/fonts/` in this repository — the Makefile points `OSFONTDIR` at
+`res/fonts/` in this repository — the Makefile points `C47_FONT_DIR` at
 them, so nothing is installed and nothing is cloned.
 
 The checkers in *Using the RefDB47 tools* below read
