@@ -109,14 +109,35 @@ lualatex -shell-escape C47_R47_calc.tex
 lualatex -shell-escape C47_R47_calc.tex   # third pass: the index and the last cross-references
 ```
 
-On Windows the same two variables take `;` as the list separator, and
-the trailing one is not optional: drop it and the standard TeX tree
-stops being searched.
+On Windows the same two variables take `;` as the list separator:
 
 ```bat
 set TEXINPUTS=..\..\styles;
 set OSFONTDIR=..\..\..\res\fonts
 ```
+
+The trailing separator is not decoration. With it, the value extends
+the standard search path; without it, the value replaces the path, the
+current directory drops out of the search, and the run stops at
+`I can't find file 'C47_R47_calc.tex'` before any package is read.
+
+**The separator follows the TeX build, not the shell.** An MSYS2, Git
+Bash or Cygwin prompt looks like Unix while the lualatex underneath it
+is a Windows binary, and a Windows binary reads `;`. A value written
+`../../styles:` then arrives as a single entry whose name ends in a
+colon, with no empty element to extend the path. Forward slashes are
+fine either way; only the separator matters. Measured on MSYS2: the
+shell hands the variable over unchanged, so what is typed is what
+kpathsea receives.
+
+One command shows which of the two you have, run from `tex/`:
+
+```sh
+kpsewhich --show-path=tex
+```
+
+About 30 entries, beginning `../../styles` then `.`, means the value
+took. One entry means it did not.
 
 The third pass is the Command Index: `imakeidx` calls `makeindex` from
 inside the document, which is what `-shell-escape` is for, so it
