@@ -22,6 +22,27 @@ style layer this shares with `docs/appnotes/`.
 
 TeX Live and nothing else. No Python, no pixi, no database, no network.
 
+On Windows that comes from MSYS2, where the package prefix follows the
+shell: `mingw-w64-ucrt-x86_64-` in a UCRT64 prompt,
+`mingw-w64-x86_64-` in MINGW64.
+
+```sh
+pacman -Syu                  # update first, and reopen the shell if asked
+pacman -S mingw-w64-ucrt-x86_64-texlive-core \
+          mingw-w64-ucrt-x86_64-texlive-latex-recommended \
+          mingw-w64-ucrt-x86_64-texlive-latex-extra \
+          mingw-w64-ucrt-x86_64-texlive-fonts-recommended \
+          mingw-w64-ucrt-x86_64-texlive-pictures \
+          mingw-w64-ucrt-x86_64-texlive-luatex
+```
+
+The `texlive-full` group works too and installs 36 packages, 17 of them
+language support this document has no use for. The six above were
+measured on MSYS2 with TeX Live 2026: every class and package the
+manual loads resolves under `kpsewhich`, including the
+`ScriptExtensions.txt` that luaotfload wants. That measurement covers
+availability rather than a complete build.
+
 ```sh
 cd docs/manual
 make pdf       # latexmk runs lualatex until refs converge (3 passes);
