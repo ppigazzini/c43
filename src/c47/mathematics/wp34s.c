@@ -1921,17 +1921,26 @@ void WP34S_ArcCosh(const real_t *xin, real_t *res, realContext_t *realContext) {
 
 void WP34S_ArcTanh(const real_t *x, real_t *res, realContext_t *realContext) {
   real_t y, z;
+  const bool_t negative = realIsNegative(x);
 
   if(realIsNaN(x)) {
     realSetNaN(res);
+    return;
+  }
+  if(realIsZero(x)) {
+    if(negative) {
+      realDivide(const__1, const_plusInfinity, res, realContext);
+    } else {
+      realSetZero(res);
+    }
+    return;
   }
 
-  // Not the obvious formula but more stable...
-  realSubtract(const_1, x, &z, realContext);      // z = 1-x
-  realDivide(x, &z, &y, realContext);             // y = x / (1-x)
-  realMultiply(&y, const_2, &z, realContext);     // z = 2x / (1-x)
-  WP34S_Ln1P(&z, &y, realContext);                // y = ln(1 + 2x / (1-x))
-  realMultiply(&y, const_1on2, res, realContext); // res = ln(1 + 2x / (1-x)) / 2
+  WP34S_Ln1P(x, &y, realContext);
+  realMinus(x, &z, realContext);
+  WP34S_Ln1P(&z, &z, realContext);
+  realSubtract(&y, &z, &y, realContext);
+  realMultiply(&y, const_1on2, res, realContext);
 }
 
 

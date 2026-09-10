@@ -8,35 +8,68 @@
 #include "c47.h"
 
 static void arctanhCplx(void) {
-  //                    1       1 + (a + ib)
-  // arctanh(a + i b) = - * ln( ------------ )
-  //                    2       1 - (a + ib)
+  real_t a, aAbs, b, denominator, numerator, temp;
 
-  real_t numerReal, denomReal;
-  real_t numerImag, denomImag;
-
-  if(!getRegisterAsComplex(REGISTER_X, &denomImag, &numerImag)) {
+  if(!getRegisterAsComplex(REGISTER_X, &a, &b)) {
     return;
   }
 
-  // numer = 1 + (a + ib)
-  realAdd(&denomImag, const_1, &numerReal, &ctxtReal39);
+  if(realIsNaN(&a) || realIsNaN(&b)) {
+    realSetNaN(&numerator);
+    realSetNaN(&denominator);
+    convertComplexToResultRegister(&numerator, &denominator, REGISTER_X);
+    return;
+  }
 
-  // denom = 1 - (a + ib)
-  realSubtract(const_1, &denomImag, &denomReal, &ctxtReal39);
-  realMinus(&numerImag, &denomImag, &ctxtReal39);
+  if(realIsInfinite(&a) || realIsInfinite(&b)) {
+    realSetZero(&numerator);
+    if(realIsNegative(&a)) {
+      realSetNegativeSign(&numerator);
+    }
+    realCopy(const39_piOn2, &denominator);
+    if(realIsNegative(&b)) {
+      realSetNegativeSign(&denominator);
+    }
+    convertComplexToResultRegister(&numerator, &denominator, REGISTER_X);
+    return;
+  }
 
-  // numer = (1 + (a + ib)) / (1 - (a + ib)
-  divComplexComplex(&numerReal, &numerImag, &denomReal, &denomImag, &numerReal, &numerImag, &ctxtReal39);
+  if(realIsZero(&b) && realCompareAbsEqual(&a, const_1)) {
+    realCopy(realIsNegative(&a) ? const_minusInfinity : const_plusInfinity, &numerator);
+    realCopy(&b, &denominator);
+    convertComplexToResultRegister(&numerator, &denominator, REGISTER_X);
+    return;
+  }
 
-  // numer = ln((1 + (a + ib)) / (1 - (a + ib))
-  lnComplex(&numerReal, &numerImag, &numerReal, &numerImag, &ctxtReal39);
+  // Re(atanh(a+bi)) = sign(a)/4 * ln(1 + 4|a|/((1-|a|)²+b²)).
+  realCopyAbs(&a, &aAbs);
+  if(realIsZero(&a)) {
+    realCopy(&a, &numerator);
+  } else {
+    realSubtract(const_1, &aAbs, &denominator, &ctxtReal39);
+    realMultiply(&denominator, &denominator, &denominator, &ctxtReal39);
+    realFMA(&b, &b, &denominator, &denominator, &ctxtReal39);
+    realMultiply(&aAbs, const_4, &numerator, &ctxtReal39);
+    realDivide(&numerator, &denominator, &numerator, &ctxtReal39);
+    WP34S_Ln1P(&numerator, &numerator, &ctxtReal39);
+    realMultiply(&numerator, const_1on2, &numerator, &ctxtReal39);
+    realMultiply(&numerator, const_1on2, &numerator, &ctxtReal39);
+    if(realIsNegative(&a)) {
+      realSetNegativeSign(&numerator);
+    }
+  }
 
-  // 1/2 * ln((1 + (a + ib)) / (1 - (a + ib))
-  realMultiply(&numerReal, const_1on2, &numerReal, &ctxtReal39);
-  realMultiply(&numerImag, const_1on2, &numerImag, &ctxtReal39);
+  // Im(atanh(a+bi)) = atan2(2b, (1-a)(1+a)-b²)/2.
+  realSubtract(const_1, &a, &denominator, &ctxtReal39);
+  realAdd(const_1, &a, &temp, &ctxtReal39);
+  realMultiply(&denominator, &temp, &denominator, &ctxtReal39);
+  realMinus(&b, &temp, &ctxtReal39);
+  realFMA(&temp, &b, &denominator, &denominator, &ctxtReal39);
+  realMultiply(&b, const_2, &temp, &ctxtReal39);
+  C47_WP34S_Atan2(&temp, &denominator, &denominator, &ctxtReal39);
+  realMultiply(&denominator, const_1on2, &denominator, &ctxtReal39);
 
-  convertComplexToResultRegister(&numerReal, &numerImag, REGISTER_X);
+  convertComplexToResultRegister(&numerator, &denominator, REGISTER_X);
 }
 
 
@@ -49,7 +82,8 @@ static void arctanhReal(void) {
   }
 
   if(realIsZero(&x)) {
-    r = const_0;
+    WP34S_ArcTanh(&x, &x, &ctxtReal39);
+    r = &x;
   }
   else {
     if(realCompareEqual(&x, const_1)) {
