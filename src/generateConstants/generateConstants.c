@@ -393,6 +393,7 @@ void generateAllConstants(void) {
          generateConstant("_4",             1, EXACT,  "-4"                                                           );
          generateConstant("_1",             1, EXACT,  "-1"                                                           );
          generateConstant("1oneE",         39, APPROX, "+3.678794411714423215955237701614608674458111310317678345e-01");
+         generateConstant("1e_71",          1, EXACT,  "+1e-71"                                                       );
          generateConstant("1e_49",          1, EXACT,  "+1e-49"                                                       );
          generateConstant("1e_37",          1, EXACT,  "+1e-37"                                                       );
          generateConstant("1e_34",          1, EXACT,  "+1e-34"                                                       );

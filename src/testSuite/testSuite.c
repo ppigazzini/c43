@@ -440,6 +440,7 @@ const funcTest_t funcTestNoParam[] = {
   {"fnEigenvalues",              fnEigenvalues                  },
   {"fnEigenvectors",             fnEigenvectors                 },
   {"fnExchangeStkToMx",          fnExchangeStkToMx              },
+  {"fnEllipse",                  fnEllipse                      },
   {"fnEllipticE",                fnEllipticE                    },
   {"fnEllipticEphi",             fnEllipticEphi                 },
   {"fnEllipticFphi",             fnEllipticFphi                 },

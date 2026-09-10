@@ -16,7 +16,18 @@ typedef enum {
 static int _realAgm(AGM_MODE mode, const real_t *a, const real_t *b, real_t *c, real_t *res, real_t *_a, real_t *_b, size_t _sz, realContext_t *realContext) {
   real_t aReal, bReal, cReal;
   real_t cCoeff;
+  const real_t *tol;
   int n = 0;
+
+  if(realContext->digits <= 39) {
+    tol = const_1e_37;
+  }
+  else if(realContext->digits <= 51) {
+    tol = const_1e_49;
+  }
+  else {
+    tol = const_1e_71;
+  }
 
   realCopy(a, &aReal);
   realCopy(b, &bReal);
@@ -29,7 +40,7 @@ static int _realAgm(AGM_MODE mode, const real_t *a, const real_t *b, real_t *c, 
   }
 
 
-  while(!WP34S_RelativeError(&aReal, &bReal, const_1e_37, realContext)) {
+  while(!WP34S_RelativeError(&aReal, &bReal, tol, realContext)) {
     if(mode==AGM_MODE_E) {
       realMultiply(&cCoeff, const_2, &cCoeff, realContext);
       realSubtract(&aReal, &bReal, &cReal, realContext);     // c = a - b
@@ -64,7 +75,18 @@ static int _complexAgm(AGM_MODE mode, const real_t *ar, const real_t *ai, const 
   real_t aImag, bImag, cImag;
   real_t aArg, bArg, cArg;
   real_t cCoeff;
+  const real_t *tol;
   int n = 0;
+
+  if(realContext->digits <= 39) {
+    tol = const_1e_37;
+  }
+  else if(realContext->digits <= 51) {
+    tol = const_1e_49;
+  }
+  else {
+    tol = const_1e_71;
+  }
 
   realCopy(ar, &aReal);
   realCopy(ai, &aImag);
@@ -80,7 +102,7 @@ static int _complexAgm(AGM_MODE mode, const real_t *ar, const real_t *ai, const 
     realCopy(&bImag, _bi);
   }
 
-  while(!WP34S_RelativeError(&aReal, &bReal, const_1e_37, realContext) || !WP34S_RelativeError(&aImag, &bImag, const_1e_37, realContext)) {
+  while(!WP34S_RelativeError(&aReal, &bReal, tol, realContext) || !WP34S_RelativeError(&aImag, &bImag, tol, realContext)) {
     if(mode==AGM_MODE_E) {
       realMultiply(&cCoeff, const_2, &cCoeff, realContext);
       realSubtract(&aReal, &bReal, &cReal, realContext);

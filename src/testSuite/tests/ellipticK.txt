@@ -123,3 +123,12 @@ Out: EC=0 FL_CPXRES=1 FL_ASLIFT=1 RL=Real:"3" RX=Cplx:"1.00107738045610623607965
 ;=======================================
 In:  AM=DEG FL_ASLIFT=0 FL_CPXRES=0 RX=Cplx:"0i1"
 Out: EC=24 FL_CPXRES=0 FL_ASLIFT=0 RX=Cplx:"0i1"
+
+
+; Positive-real transformations immediately above the branch point at m=1.
+In: RMODE=0 FL_CPXRES=1 RZ=Real:"1e34" RY=Cplx:"39.37894839552164440513132324520835i-1.570796326794896619231321691639751" RX=Real:"1.000000000000000000000000000000001"
+Out: EC=0
+Func: fnSubtract
+Out: EC=0
+Func: fnMultiply
+Out: EC=0 RX=Cplx:"0i0"

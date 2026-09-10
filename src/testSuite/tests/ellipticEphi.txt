@@ -298,3 +298,16 @@ Out: EC=0 FL_CPXRES=1 FL_ASLIFT=1 RL=Cplx:"0i-1" RX=Cplx:"0.04759357808650868334
 
 In:  AM=RAD FL_ASLIFT=0 FL_CPXRES=0 RY=Real:"-1" RX=Cplx:"1i-1"
 Out: EC=0 FL_CPXRES=1 FL_ASLIFT=1 RL=Cplx:"1i-1" RX=Cplx:"0.9069677658503001646973009391424660i-1.392400953848556097708914246785097"
+
+
+; Direct Carlson form for a negative parameter and a tiny amplitude.
+In: AM=RAD RT=Real:"1e70" RZ=Real:"1e-34" RY=Real:"-1" RX=Real:"1e-34"
+Out: EC=0
+Func: fnSubtract
+Out: EC=0
+Func: fnMultiply
+Out: EC=0 RX=Real:"0"
+Func: fnEllipticEphi
+; Tiny real component of a complex argument near the imaginary axis.
+In: AM=RAD RY=Real:"0.5" RX=Cplx:"1e-34i1"
+Out: EC=0 RX=Cplx:"1.300211107001823709959489695208941e-34i1.093479305392135700863364643157361"
