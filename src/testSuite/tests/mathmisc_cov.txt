@@ -94,6 +94,12 @@ Out: EC=0 R00=Real:"4"
 Func: fnDec
 In:  FARG=0 R00=Real:"-0.5" RX=Real:"1"
 Out: EC=0 R00=Real:"-1.5"
+Func: fnInc
+In:  FARG=0 R00=Cplx:"1.25 i -2.5" RX=Real:"1"
+Out: EC=0 R00=Cplx:"2.25 i -2.5"
+Func: fnDec
+In:  FARG=0 R00=Time:"12:00:00" RX=Real:"1"
+Out: EC=0 R00=Time:"11:00:00"
 Func: fnDec
 In:  FARG=0 R00=LonI:"9" RX=Real:"1"
 Out: EC=0 R00=LonI:"8"
