@@ -8,7 +8,7 @@
 #include "c47.h"
 
 void sqrt1Px2Complex(const real_t *real, const real_t *imag, real_t *resReal, real_t *resImag, realContext_t *realContext) {
-  real_t x, y;
+  real_t magnitude, x, y;
 
   if(realIsZero(imag)) {
     if(realIsInfinite(real)) {
@@ -32,10 +32,34 @@ void sqrt1Px2Complex(const real_t *real, const real_t *imag, real_t *resReal, re
   realFMA(imag, imag, const__1, &x, realContext);
   realChangeSign(&x);
   realFMA(real, real, &x, &x, realContext);
-  realMultiply(real, imag, &y, realContext);
-  realAdd(&y, &y, &y, realContext);
-  sqrtComplex(&x, &y, resReal, resImag, realContext);
+  realAdd(real, real, &y, realContext);
+  realMultiply(&y, imag, &y, realContext);
+
+  if(realIsZero(&y)) {
+    sqrtComplex(&x, &y, resReal, resImag, realContext);
+  }
+  else {
+    complexMagnitude(&x, &y, &magnitude, realContext);
+    if(realIsNegative(&x)) {
+      realSubtract(&magnitude, &x, resImag, realContext);
+      realDivideBy2(resImag, realContext);
+      realSquareRoot(resImag, resImag, realContext);
+      if(realIsNegative(&y)) {
+        realChangeSign(resImag);
+      }
+      realDivide(&y, resImag, resReal, realContext);
+      realDivideBy2(resReal, realContext);
+    }
+    else {
+      realAdd(&magnitude, &x, resReal, realContext);
+      realDivideBy2(resReal, realContext);
+      realSquareRoot(resReal, resReal, realContext);
+      realDivide(&y, resReal, resImag, realContext);
+      realDivideBy2(resImag, realContext);
+    }
+  }
 }
+
 
 
 
@@ -76,7 +100,7 @@ static void sqrt1Px2Cplx(void) {
     return;
   }
 
-  sqrt1Px2Complex(&zReal, &zImag, &zReal, &zImag, &ctxtReal75);
+  sqrt1Px2Complex(&zReal, &zImag, &zReal, &zImag, &ctxtReal39);
 
   convertComplexToResultRegister(&zReal, &zImag, REGISTER_X);
 }
