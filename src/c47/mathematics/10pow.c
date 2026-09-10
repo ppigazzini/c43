@@ -11,6 +11,28 @@ static void tenPowReal(void);
 
 
 void realPower10(const real_t *x, real_t *res, realContext_t *realContext) {
+  bool_t error;
+  int32_t exponent;
+
+  if(!realIsSpecial(x)) {
+    exponent = realToInt32C47(x, &error);
+    if(!error && exponent <= DECQUAD_Emax && exponent >= DECQUAD_Emin - DECQUAD_Pmax + 1 && exponent < realContext->emax && exponent > realContext->emin) {
+      REAL_T_PTR(integerPart, 39);
+
+      int32ToReal(exponent, integerPart);
+      realSubtract(x, integerPart, res, realContext);
+      if(realIsZero(res)) {
+        realSetOne(res);
+      }
+      else {
+        realMultiply(res, const39_ln10, res, realContext);
+        realExp(res, res, realContext);
+      }
+      res->exponent += exponent;
+      return;
+    }
+  }
+
   realMultiply(x, const39_ln10, res, realContext);
   realExp(res, res, realContext);
 }
@@ -119,7 +141,28 @@ void intPowCplx(const real_t *lnBase) {
 }
 
 static void tenPowCplx(void) {
-  intPowCplx(const39_ln10);
+  REAL_T_PTR(a, 75);
+  REAL_T_PTR(b, 75);
+  REAL_T_PTR(factor, 39);
+
+  if(!getRegisterAsComplex(REGISTER_X, a, b)) {
+    return;
+  }
+
+  if(realIsZero(b)) {
+    realPower10(a, a, &ctxtReal39);
+    realSetZero(b);
+    convertComplexToResultRegister(a, b, REGISTER_X);
+    return;
+  }
+
+  realPower10(a, factor, &ctxtReal39);
+  realMultiply(const75_ln10, b, b, &ctxtReal75);
+  realPolarToRectangular(const_1, b, a, b, &ctxtReal75);
+  realMultiply(factor, a, a, &ctxtReal39);
+  realMultiply(factor, b, b, &ctxtReal39);
+
+  convertComplexToResultRegister(a, b, REGISTER_X);
 }
 
 
