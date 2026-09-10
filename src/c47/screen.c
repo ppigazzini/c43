@@ -6226,9 +6226,6 @@ static void displayLRtemporaryInformation(char *prefix1, char *prefix2, char *pr
         else {
           showMenuTopLine();               //the stack clear and the X line take the top rows of the menu, so draw them again when the menu itself is not drawn
         }
-        #if defined(DMCP_BUILD)
-          lcd_refresh_dma();               //the only push on this path: it was inside the menu redraw above, where a protected menu left the composition unpushed
-        #endif //DMCP_BUILD
         if(programRunStop == PGM_STOPPED || programRunStop == PGM_WAITING) {
           hourGlassIconEnabled = false;
         }
