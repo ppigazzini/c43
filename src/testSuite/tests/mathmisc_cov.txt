@@ -67,6 +67,43 @@ Func: fnSdr
 In:  FARG=2 RX=Real:"123.456"
 Out: EC=0 RX=Real:"1.23456"
 
+; Decimal shifts are exact before the Real34 exponent limit is applied.
+Func: fnSdl
+In:  FARG=1 RMODE=4 RX=Real:"9.999999999999999999999999999999999e6144"
+Out: EC=0 RX=Real:"9.999999999999999999999999999999999e6144"
+Func: fnSdl
+In:  FARG=1 RMODE=5 FL_SPCRES=1 RX=Real:"9.999999999999999999999999999999999e6144"
+Out: EC=0 RX=Real:"inf"
+Func: fnSdl
+In:  FARG=1 RMODE=4 RX=Real:"-9.999999999999999999999999999999999e6144"
+Out: EC=0 RX=Real:"-9.999999999999999999999999999999999e6144"
+Func: fnSdl
+In:  FARG=1 RMODE=6 FL_SPCRES=1 RX=Real:"-9.999999999999999999999999999999999e6144"
+Out: EC=0 RX=Real:"-inf"
+Func: fnSdr
+In:  FARG=1 RMODE=0 RX=Real:"1e-6176"
+Out: EC=0 RX=Real:"0"
+Func: fnSdr
+In:  FARG=1 RMODE=5 RX=Real:"1e-6176"
+Out: EC=0 RX=Real:"1e-6176"
+Func: fnSdr
+In:  FARG=1 RMODE=6 RX=Real:"-1e-6176"
+Out: EC=0 RX=Real:"-1e-6176"
+Func: fnSdl
+In:  FARG=99 RMODE=3 FL_SPCRES=1 RX=Real:"-inf"
+Out: EC=0 RX=Real:"-inf"
+Func: fnSdr
+In:  FARG=99 RMODE=6 FL_SPCRES=1 RX=Real:"NaN"
+Out: EC=0 RX=Real:"NaN"
+
+; Non-real decimal shifts report a type error.
+Func: fnSdl
+In:  FARG=2 RX=Cplx:"1 i 2"
+Out: EC=24 RX=Cplx:"1 i 2"
+Func: fnSdr
+In:  FARG=2 RX=ReMa:"M1,2[1,2]"
+Out: EC=24 RX=ReMa:"M1,2[1,2]"
+
 
 ; integer check across modes (0 plain, 1 even, 2 odd, 3 fp) on integer and fractional X
 Func: fnCheckInteger

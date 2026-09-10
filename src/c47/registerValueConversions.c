@@ -1685,7 +1685,12 @@ void processRealComplexDyadicFunction(void (*realf)(void), void (*complexf)(void
     goto fin;
   }
   else if(typeY == dtComplex34Matrix && xNumber) {
-    elementwiseCxmaCplx(complexf);
+    if(complexf != NULL) {
+      elementwiseCxmaCplx(complexf);
+    }
+    else {
+      badTypeError(REGISTER_Y);
+    }
     goto fin;
   }
 
