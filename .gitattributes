@@ -8,6 +8,12 @@
 # Fix line endings so they are consistent
 * text=auto
 
+# The RefDB47 exports keep the CRLF endings `refdb47 export tsv` writes,
+# so a refreshed file diffs against the old one line by line instead of
+# whole. `* text=auto` above would otherwise store them with LF, and
+# every refresh would read as a full rewrite of a 3245 row table.
+docs/refdb47/data/*.tsv -text
+
 *.c    text
 *.css  text
 *.csv  text

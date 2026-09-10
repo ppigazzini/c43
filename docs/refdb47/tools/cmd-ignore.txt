@@ -1,0 +1,257 @@
+# Whitelist for refdb47-check-commands.py — entries that should not
+# fail the check even though they don't match a refdb47 catalog name.
+#
+# One canonicalised form per line (Unicode, post-canonicalisation —
+# what the checker prints in the "→ '...'" suffix). Lines starting
+# with `#` are comments.
+#
+# Use sparingly: every entry hides a real mismatch from review. Prefer
+# to (a) fix the wiki's \cmd{} arg to match refdb47, or (b) extend
+# the canonicalisation table in refdb47-check-commands.py, or
+# (c) confirm with the firmware author that the prose is correct and
+# refdb47's catalog name is the one that needs updating.
+
+# Mathematical typesetting that has no firmware catalog form — these
+# are notation, not commands. Add more here as they're confirmed.
+x²
+eˣ
+√[3]{}
+√[x]{y}
+
+# Jacobi elliptic functions — the manual names them by their standard
+# mathematical symbols; the firmware catalog has no entry under these
+# spellings.
+
+# refdb47's *decode* of a firmware private glyph lands on an unrelated
+# but assigned codepoint, so the catalog name is an encoding artifact
+# and the LaTeX on the left is the correct human reading.
+#
+# The superscript family (x², Norml⁻¹, (χ²)⁻¹, [M]⁻¹, .ms⁻¹, W⁻¹) was
+# fixed upstream on 2026-08-05 — refdb47 now populates its
+# `rejig_canonical` column and exports that, so those entries have been
+# removed from this list. What remains below still needs the same
+# treatment in refdb47; do not "fix" the manual for them.
+#
+#   eˣ-1      firmware ⅇˣ-1     (U+2147 double-struck e)
+#   Z(ϕ,m)    firmware Ζ(ϕ,m)   (U+0396 Greek capital Zeta homoglyph)
+#   ℂ→𝕍₂      firmware ℂ→ v̅₂    (thin space + v-with-overline)
+#   √x        firmware √Ϳ       (U+037F Greek Yot, ITM_SQUAREROOTX's
+#                                radicand-placeholder glyph, also bare
+#                                as ITM_x_UNDER_ROOT)
+#   ∛x        firmware ∛Ϳ       (ITM_CUBEROOT, same Ϳ placeholder)
+#   ∜x        firmware ∜Ȳ       (ITM_XTHROOT; U+0232 Y-with-macron,
+#                                ITM_y_UNDER_ROOT's root-index glyph)
+eˣ-1
+Z(ϕ,m)
+√x
+∛x
+∜x
+
+# `◮` is the firmware's distribution-variant marker: one catalog entry
+# `Norml◮` covers the lower-tail / upper-tail / inverse forms that the
+# manual lists separately. The manual's split is the more useful
+# documentation, so it stays.
+
+# TODO(confirm with firmware author): ITM_ABS's catalog name is
+# literally `>ABS<`. The `>…<` bracketing marks other entries too
+# (`>FV<`, `>cp/a<`, `>RCLVEL<`) and looks like a display convention
+# rather than part of the name, so the manual's plain `ABS` is probably
+# right and refdb47 is reporting the raw catalog text.
+ABS
+
+# `STATS` is the firmware's name for the statistics *matrix*, set in
+# c43 `config.c:1309` (`strcpy(statMx, "STATS")`). It is a reserved
+# variable name, not a catalog item, so refdb47 -- which exports items
+# -- will never list it. `\cmd{STATS}` is right: it is the
+# rejig-round-trippable identifier a listing writes as `INDEX 'STATS'`.
+STATS
+STOSTATS
+STO STATS
+
+# The notation legend at 01-introduction.tex §1.6 defines its own
+# macros by example, so its \item args are metavariables, not real
+# firmware names: `\item[\cmdmenu{LABEL}]`, `\item[\cmd{NAME}]`. NAME
+# also appears via `\item[\menuat{NAME}{Fn}]` -- whitelisted separately
+# in menu-ignore.txt, since the two whitelists are deliberately kept
+# apart (a string exempt as a menu name must not also be exempt as a
+# command name for free).
+LABEL
+NAME
+
+# "⇒angle" -- \cmdM{$\Rightarrow$\textit{angle}} in 06-tagging.tex
+# (Method 3, four sites) names a *family* of tagging verbs (⇒DEG,
+# ⇒RAD, ⇒GRAD, ⇒D.MS, ⇒MUL$\pi$), not one firmware name. \textit{angle}
+# is prose emphasis on the word "angle", not a catalog identifier.
+⇒angle
+
+# "⇒ADM" -- 06-tagging.tex:32, "(equivalent to \cmdM{$\Rightarrow$ADM})".
+# ADM (Angle Default Mode) is a *setting*, not a fixed unit like DEG/RAD/
+# GRAD, so there is no dedicated ⇒ADM tagging verb to invoke -- this is
+# the author's gloss for "tag it as if with ⇒[the current ADM]", built
+# from two real names (`\cmd{ADM}` a real catalog entry, ⇒ the real
+# prefix on ⇒DEG etc.) that were never combined by firmware itself.
+⇒ADM
+
+# "⇄tzyx" -- \cmdmenu{$\rightleftarrows$\,tzyx} in 03-stack.tex's verb
+# table (the "shuffle" row). ITM_SHUFFLE's softmenu_name is the bare
+# icon "⇄" -- there is no fixed destination, since which four registers
+# get permuted depends on the pattern requested. "tzyx" is the author's
+# own mnemonic for one such pattern ("reverses top-to-bottom",
+# per the same table row), matching how ITM_LEFT_RIGHT_ARROWS's bare
+# "↔" is annotated below.
+⇄tzyx
+
+# "i⊙" / "j⊙" -- 05-datatypes.tex:160, 07-complex.tex:67/:168. \cmd{i}
+# is real (ITM_i); ⊙ is real (ITM_POLAR_char, the bare polar-mode
+# connector glyph the firmware inserts after a leading i/j keystroke),
+# but there is no single catalog/softmenu entry spelled "i⊙" or "j⊙" --
+# the compound describes the two-keystroke gesture (constructor key,
+# then the connector the display shows), not one firmware name.
+i⊙
+j⊙
+
+# "from↔to" -- 06-tagging.tex:310, defining the notation the very next
+# sentence uses: "typeset as \cmdmenu{from↔to} in both the manual and
+# on the soft-key labels". A metavariable template, not a real menu
+# item -- same role as NAME/LABEL above, just introduced inline rather
+# than in the §1.6 legend.
+from↔to
+
+# "km↔mi" -- 06-tagging.tex:318/:353, a worked example of the from↔to
+# template for one specific unit pair. ITM_LEFT_RIGHT_ARROWS confirms
+# "↔" alone is a real, bare firmware glyph (used generically across
+# conversion pairs, matching the ⇄tzyx reasoning above); no catalog
+# entry pins one specific pair to it, so km/mi is the author's own
+# annotation of which pair this particular soft-key is.
+km↔mi
+
+# Catalog-section paths, not commands. `\cmd{CAT}` alone is a real
+# catalog entry (MNU_CATALOG and friends); the dotted suffix selects a
+# section within it, which the firmware does not expose as a separate
+# catalog/softmenu name of its own -- same reasoning as the CAT.FCNS
+# entry in menu-ignore.txt (kept there too, since \menu{} and \cmd{}
+# whitelists are deliberately separate). All six sections the manual
+# names: 01-introduction.tex §1.6, 02-quickstart.tex §2.x.
+CAT.CHARS
+CAT.CNST
+CAT.FCNS
+CAT.MENUS
+CAT.PROGS
+CAT.VARS
+
+# Separator-glyph soft-keys, 04-numentry.tex §*Separator settings* and
+# §*What determines the radix*. Every one of these firmware names
+# genuinely includes a trailing sample of the punctuation it inserts --
+# confirmed against items.utf8.tsv, e.g. ITM_GAPWIDPER_L/_R/_RX is
+# "WPER ➉" not "WPER", ITM_GAPSPC_L/_R is "SPC␣" not "SPC". The table
+# deliberately drops it: a second column ("Glyph") already spells out
+# in words what each row inserts ("wide period", "punctuation space"),
+# so repeating the sample character in the soft-key cap itself would be
+# redundant in the typeset table, not missing information. TICK' is the
+# narrow-tick row's own name (real spelling is "TICKʼ", a modifier
+# letter apostrophe glued on with no space -- WTICK's real name has a
+# space); kept as the author wrote it rather than introducing a
+# hard-to-type Unicode character into the printed column for no
+# reader-facing gain.
+NSPC
+SPC
+TICK'
+WCOM
+WDOT
+WPER
+WSPC
+WTICK
+
+# "CL… all" -- \cmd{CL\dots all} in 10-registers.tex's DELETE-menu
+# intro, contrasting DELETE's per-item verbs against the broader
+# "clear everything" family (CLREGS, CLPALL, CLST, …). A family
+# placeholder, same role as CAT.*/⇒angle above, not one firmware name.
+CL… all
+
+# "∫ fd□" -- \cmdM{$\int f\,d\square$}, the numerical integrator
+# (11-mathfn.tex:616, 16-programming.tex:510). refdb47 has related
+# integrator entries (MNU_Sf "∫f", ITM_Sfdx_VAR "∫fdx VarL" / "∫fdx E",
+# a bare "∫_y^x" stack-argument form) but none spelled with a plain □
+# placeholder for the integration variable -- the variable name is
+# filled in dynamically on-device, not a fixed glyph. □ is the
+# author's generic "a name goes here" notation, not a literal catalog
+# string.
+∫ fd□
+
+# "Xxx" -- 12-stats.tex's own explicit menu-prefix placeholder ("Each
+# distribution offers four verbs, derived from the menu prefix Xxx"),
+# standing for any of the 17 real distribution names (Binom, Cauch,
+# …). \cmdM{Xxx$_p$} / $\blacktriangleleft$ / $\blacktriangleright$ /
+# $^{-1}$ describe the *shape* every distribution's four verbs share,
+# not one firmware name -- same role as ⇒angle above.
+Xxx⁻¹
+Xxx◭
+Xxx◮
+Xxx⒫
+
+# "M.xxx" -- 18-userassign.tex:108, \cmd{M.\textit{xxx}} standing for
+# any of the five real MyMenu ribbon commands introduced two lines
+# above (ITM_RIBBON_CPX "M.CPX", _FIN "M.FIN", _SAV "M.SAV", _C47
+# "M.C47", _R47 "M.R47") -- same family-placeholder role as Xxx above.
+M.xxx
+
+# "▢ KEY" -- 18-userassign.tex:276, the R47 Blank-key analogue of the
+# C47 "▢Σ+KEY" menu named two lines above. Not a catalog/softmenu
+# string of its own, but not an author invention either: ITM_USER_R47bk_fg's
+# own doc_curated text says so verbatim -- "the [▢] key is the hotkey
+# that can be used for special key assignments in NORMAL mode, using
+# menu ▢ KEY".
+▢ KEY
+
+# NPV / IRR / MIRR -- 13-tvm.tex, explicitly documented as *absent*:
+# "Net-present-value, internal-rate-of-return and modified-IRR verbs
+# (NPV / IRR / MIRR) do not exist in the current firmware." Naming
+# them here is the whole point of the sentence, not an error -- an
+# UNKNOWN report would be correct for a claim that they exist, but
+# this one says the opposite.
+IRR
+MIRR
+NPV
+
+# "EFF↔I/a" -- 13-tvm.tex:7, summarising both directions of a real
+# conversion pair in one mention (ITM_EFFTOI "EFF→I/a", ITM_ITOEFF
+# "I→EFF/a") -- same "author writes ↔ for a confirmed bidirectional
+# pair" pattern as from↔to/km↔mi above.
+EFF↔I/a
+
+# "HMS" -- 11-mathfn.tex:255/:385, naming the "HP-compatible alias"
+# family without a direction arrow (ITM_HMStoHR "HMS→", ITM_HRtoHMS
+# "HR→" are the two real, directional catalog names, both spelled out
+# in full a few lines later via \cmdM{HMS$\to$HR}/\cmdM{HR$\to$HMS}).
+# Same "informal family root, exact form given nearby" pattern as
+# EFF↔I/a above. ("HR" alone happens to satisfy the checker's <letter>
+# argument shape against register H and needs no whitelisting, but is
+# the same kind of informal reference.)
+HMS
+
+# "ENTERENTERENTER" -- \cmdi{ENTER}{ENTER\,ENTER\,ENTER}
+# (16-programming.tex:301). \cmdi{KEY}{DISPLAY} indexes under KEY but
+# the checker validates DISPLAY (by design -- most \cmdi uses are
+# quoting the same name two ways, see tex/c47names.sty). Here DISPLAY
+# is deliberately not a firmware name at all: it is "press ENTER three
+# times", spelled out because ENTER, ENTER, ENTER is how you'd type it.
+ENTERENTERENTER
+
+# "SAVEΣ" -- \cmdM{SAVE$\Sigma$}, 16-programming.tex:622, explicitly
+# documented as *absent*: "there is no separate SAVEΣ" (contrasted
+# with the real \cmdM{LOAD$\Sigma$}). Naming it is the point of the
+# sentence, not an error -- same reasoning as NPV/IRR/MIRR above.
+SAVEΣ
+
+# "x⇄z" -- 16-programming.tex:300, alongside the real \cmdM{x$\rightleftarrows$y}
+# (ITM_XexY). ITM_Xex's bare "x⇄" is the generic swap-X-with-target
+# gesture; "x⇄y" got its own dedicated verb, "x⇄z" did not, so this is
+# the same "bare firmware icon + the author's own target label" pattern
+# as ⇄tzyx / from↔to above, not a distinct wrong name.
+x⇄z
+
+# "LAP→…" -- \cmdM{LAP$\to$\dots}, 19-stopwatch.tex:65, naming the
+# LAP→ family without picking a destination (ITM_TIMER_R_L "LAP→R",
+# ITM_TIMER_SIGMA_L "LAP→Σ" are the two real forms) -- same
+# family-placeholder role as CL… all / Xxx above.
+LAP→…

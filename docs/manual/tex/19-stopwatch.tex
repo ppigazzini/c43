@@ -1,0 +1,140 @@
+% =============================================================================
+\chapter{The Stopwatch}\label{ch:stopwatch}
+% =============================================================================
+
+The stopwatch (\cmd{STOPW}, no default key assignment, available via
+the catalog) is a small sub-application with its own keymap. It
+maintains three timers: a running total, a lap timer, and a
+countdown timer.
+
+\section{The stopwatch keymap}
+
+Inside the stopwatch:
+
+\begin{tabularx}{\textwidth}{llX}
+\toprule
+\textbf{Key} & \textbf{Cmd} & \textbf{Effect} \\
+\midrule
+\key{R/S}              & \cmd{R/S}                     & start / stop the running timer \\
+\key{$\leftarrow$}     & \cmd{RESET}                   & reset the running and lap timers \\
+\key{ENTER}            & \cmdM{TIM$\to$R}               & store the running time in register \texttt{R<CRA>}, then increment \texttt{CRA} \\
+\key{.}                & \cmdM{LAP$\to$R}               & store the lap time, increment \texttt{CRA}, reset the lap timer \\
+\key{$\Sigma$+}        & \cmdM{TIM$\to\Sigma$}          & append the time to the \texttt{STATS} matrix \\  % keys-ok: C47 key; the R47 has a blank key in this position
+\key{+}                & \cmdM{LAP$\to\Sigma$}          & append the lap time to \texttt{STATS} and reset the lap timer \\
+\key{0}--\key{9}       & ---                           & enter a digit into the \texttt{CRA} (Current Register Address) \\
+\key{$\uparrow$}, \key{$\downarrow$} & ---             & increment / decrement \texttt{CRA} \\
+\fkey{F2}              & \cmd{REGS}                    & open the register browser \\
+\fkey{F3}              & \cmd{RCL}                     & recall a register value into the running timer \\
+                       & \cmd{RCL⧖}                    & recall a register value into the countdown timer \\
+\fkey{F5}              & \cmd{0.1s}                    & toggle tenths-of-second display \\
+                       & \cmd{PLSTAT}                  & plot the \texttt{STATS} matrix (from within the stopwatch) \\
+                       & \cmdM{CL$\Sigma$}              & clear all statistics data (\texttt{STATS} and \texttt{HISTO} matrices) \\
+\gkey{SNAP}            & \cmd{SNAP}                    & save screenshot bitmap; also save stack / alpha buffer as text \\
+\key{EXIT}             & ---                           & leave the app (the running timer keeps running) \\
+\bottomrule
+\end{tabularx}
+
+\noindent The entries without a key column are catalog verbs
+reachable from the stopwatch context but without a dedicated key
+mapping; \cmd{PLSTAT} and \cmdM{CL$\Sigma$} in particular are most
+useful after a run of \cmdM{TIM$\to\Sigma$} / \cmdM{LAP$\to\Sigma$}
+populated the \texttt{STATS} matrix.
+
+The flag \flag{RUNTIM} is set while the running timer counts; the
+\ann{⏱} annunciator (\flag{SBstw}) reflects this.
+\cmd{RCL⧖} loads a stored time into the countdown
+timer.
+
+\section{Anatomy of the display}
+
+The running total timer sits in the upper-left of the stopwatch
+display. The lap timer (when laps have been measured) appears in the
+upper-right with a \ann{T} indicator next to the running total. The
+countdown timer (when set) appears below the running timer with a
+⧖ superscript indicator.
+
+The CRA (Current Register Address) is shown in square brackets ---
+this is the register where the next \cmdM{TIM$\to$R} or \cmdM{LAP$\to$R}
+will store. Increment with \key{$\uparrow$}, decrement with
+\key{$\downarrow$}, or set directly by typing two digits.
+
+\section{Use cases}
+
+\paragraph{Lap timing.} Useful for benchmarking R47 programs:
+\cmd{STOPW}, \key{R/S} to start, run the program, \key{R/S} again to
+stop, \cmdM{LAP$\to$R} to record. The lap timer resets on each
+\cmdM{LAP$\to$\dots} so successive intervals end up in successive
+registers.
+
+\paragraph{Countdown.} \cmd{RCL⧖} loads a register
+value (a decimal-hour number or a time tag) into the countdown timer.
+When the countdown reaches zero, a beep sounds. Useful as a kitchen
+timer or pomodoro tool.
+
+Set a 25-minute pomodoro countdown:
+
+\begin{example}
+\begin{quote}\ttfamily
+0.4167 STO R.00      ; 25/60 = 0.4167 dec-hour \\
+STOPW                ; enter stopwatch \\
+F3                    ; brings up RCL menu \\
+RCL$\langle$⧖$\rangle$ R.00 ; load 25 min into countdown \\
+R/S                  ; start
+\end{quote}
+
+\noindent The display shows the countdown with \ann{⧖} below the
+running timer. A beep at zero signals the end. Press \cmd{RESET}
+(\key{$\leftarrow$}) to clear and reuse.
+\end{example}
+
+\paragraph{Statistical timing.} \cmdM{TIM$\to\Sigma$} appends the
+running time to the \cmd{STATS} matrix. After several runs, the
+statistical functions (\cmdM{$\bar{x}$}, \cmd{s}, \cmdM{$\sigma$}) tell
+you mean and variability of your timed event.
+
+\section{The stopwatch as a benchmarking tool}
+
+The most common professional use of \cmd{STOPW} is to benchmark
+calculator code. The pattern:
+
+\begin{quote}\ttfamily
+STOPW              ; enter stopwatch \\
+RESET (\(\leftarrow\))   ; clear timers \\
+R/S (start) \\
+EXIT               ; leave stopwatch (timer keeps running) \\
+XEQ 'mySlowProgram' \\
+STOPW              ; re-enter \\
+R/S (stop) \\
+TIM\(\to\)R          ; record into a register
+\end{quote}
+
+\noindent The recorded time can then be compared with a reference
+implementation by running the same protocol again.
+
+\section{The \cmd{LASTT\#} alternative}
+
+For benchmarks of \emph{single} commands or short sequences,
+\cmd{LASTT\#} is more convenient than the stopwatch. \cmd{LASTT\#}
+returns the elapsed ticks since the previous command. Inside a
+program, it returns the ticks since the previous \cmd{LASTT\#} call,
+giving you a lap timer in code.
+
+Time \cmd{FACTORS} on a chosen integer:
+
+\begin{example}
+\begin{quote}\ttfamily
+2147483647 ENTER FACTORS LASTT?
+\end{quote}
+
+\noindent The result on the stack after \cmd{LASTT\#} is the elapsed
+tick count for the factorisation step. One tick is roughly
+$100\,\mathrm{ms}$.
+\end{example}
+
+\section{Resetting and re-entering}
+
+Pressing \key{EXIT} in the stopwatch leaves the app, but the running
+timer keeps counting (so an incidental key-press in the main calculator
+does not lose your measurement). Re-enter via \cmd{STOPW} and the
+display picks up where it left off. Press \key{$\leftarrow$}
+(\cmd{RESET}) inside the stopwatch to zero everything.

@@ -1,0 +1,30 @@
+LBL ‘LR0’ \\
+\rpntab ; zero-intercept linear regression \\
+\rpntab ; reports a1 and its standard deviation \\
+\rpntab LocR 01 \\
+\rpntab ‘ y = a1·x + 0↵s1 =↵a1 =↵nΣ =’ \\
+\rpntab STO R.00 \\
+\rpntab R↓ \\
+\rpntab nΣ \\
+\rpntab 𝑥>? 1. \\
+\rpntab\rpntab GTO 00 \\
+\rpntab ERR 24 \\
+
+\rpntab LBL 00 \\
+\rpntab\rpntab Σ𝑥𝑦 \\
+\rpntab\rpntab Σ𝑥² \\
+\rpntab\rpntab ÷ \\
+\rpntab\rpntab ENTER \\
+\rpntab\rpntab 𝑥² \\
+\rpntab\rpntab CHS \\
+\rpntab\rpntab Σ𝑦² \\
+\rpntab\rpntab Σ𝑥² \\
+\rpntab\rpntab ÷ \\
+\rpntab\rpntab + \\
+\rpntab\rpntab nΣ \\
+\rpntab\rpntab 1 \\
+\rpntab\rpntab - \\
+\rpntab\rpntab ÷ \\
+\rpntab\rpntab √𝑥 \\
+\rpntab\rpntab AVIEW R.00 \\
+END

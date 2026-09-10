@@ -1,0 +1,379 @@
+% =============================================================================
+\chapter{Communication and Files}\label{ch:files}
+% =============================================================================
+
+\section{USB mass-storage}
+
+The R47 mounts as a USB mass-storage device when activated through
+the DMCP menu. The recipe:
+
+\begin{enumerate}[leftmargin=*,nosep]
+\item Plug the USB-C cable into the host computer.
+\item \menuat{PREF}{F1} \cmd{DMCP}.
+\item Press \texttt{6.~Activate USB Disk}.
+\item The R47 disk appears on the host as a small (16~MB-class)
+removable drive.
+\end{enumerate}
+
+In descending order of safety, the ways to detach from the host are:
+
+\begin{enumerate}[leftmargin=*,nosep]
+\item Eject from the host operating system (Finder, Explorer,
+\texttt{umount}). The OS flushes its filesystem cache before
+releasing the device --- safest.
+\item Press \key{EXIT} on the calculator. A negotiated ejection;
+fine for normal use.
+\item Unplug the USB cable cold. Acceptable only when there has
+been no write activity for some seconds, and the OS-side cache is
+known to be flushed.
+\end{enumerate}
+
+The R47/C47 FAT is a small, hand-managed filesystem; corruption from
+an unflushed cache is recoverable with \texttt{Format FAT Disk}
+(DMCP menu) but you lose the current contents.
+
+\subsection{What the FAT holds}
+
+The on-board FAT stores:
+
+\begin{itemize}[leftmargin=*,nosep]
+\item firmware images during the update process
+   (\texttt{*.pgm}, \texttt{*.qspi.bin});
+\item BMP-formatted ``OFF mode'' images that paint on screen when
+   the unit is switched off (a personalisation);
+\item state files (\texttt{*.s47}) and program files
+   (\texttt{*.p47}, \texttt{*.p47u}, \texttt{*.txt});
+\item screenshots from \cmd{SNAP} (\texttt{SCREENS/*});
+\item TSV data files from \cmd{SAVEAUT} and printer
+   ``print-to-file'' (\texttt{DATA/*.TSV});
+\item data interchange files from \cmd{EXPreg}
+    and for incoming \cmd{IMPORTr} (\texttt{DATA/*.d47}).
+\end{itemize}
+
+\subsection{Power source and CPU clock}
+
+When a USB-C cable is connected, the R47 automatically switches
+from coin-cell power to USB power. The USB icon appears in the
+top-right of the status bar to confirm. Two consequences:
+
+\begin{itemize}[leftmargin=*,nosep]
+\item The CPU clock rises from 48\,MHz (battery) to 160\,MHz (USB),
+a $\sim$3.3$\times$ speed-up. Long-running operations
+(matrix decompositions, plotting loops, programmed sums with many
+iterations, 1000-digit XFN trig) benefit substantially. The
+calculator's TVM benchmarks (\autoref{ch:tvm}) show 3--10$\times$
+speed differences between battery and USB.
+\item The auto-sleep timeout is \emph{not} disabled on USB power.
+A running stopwatch keeps the calculator awake while the
+\menu{STOPW} menu is visible; otherwise idle sleep still applies.
+\end{itemize}
+
+USB Power Delivery is not used --- the R47 fits well within the
+baseline USB~2.0 power envelope.
+
+\section{Folder layout on the flash drive}
+
+\begin{description}[style=nextline]
+\item[\texttt{STATE/}] State files (\cmd{SAVEST}, \cmd{LOADST}). Each
+file is named \texttt{<your-name>.s47}.
+\item[\texttt{PROGRAMS/}] Exported program files. Binary:
+\texttt{*.p47} (\cmd{WRITEP}, \cmd{READP}). Text:
+\texttt{*.txt} (\cmd{XPORTP}; human-readable, currently
+import-only via the calculator's program editor).
+\item[\texttt{DATA/}] TSV exports. \cmd{SAVEAUT} writes
+\texttt{<timestamp>.AUTO.TSV} as a fallback when the auto-save
+mechanism is not the binary \texttt{R47auto.sav}; \cmd{FACTORS} on a
+value with more than 34 digits writes
+\texttt{<YYYYMMDDHHMMSS00>.REGS.TSV}.
+\item[\texttt{SCREENS/}] Bitmap screenshots from \cmd{SNAP}.
+\item[\texttt{HELP/}] Optional help text files (the firmware ships
+without them; users have produced unofficial bundles).
+\item[\texttt{R47.sav}, \texttt{R47auto.sav}] Anonymous and
+auto-loaded state files (in the drive root).
+\end{description}
+
+\section{Screenshots: \cmd{SNAP}}
+
+\cmd{SNAP} takes a screenshot. There are several routes:
+
+\begin{itemize}[leftmargin=*,nosep]
+\item Long-press \key{EXIT} in normal mode (\cmd{SNAP} appears in
+the top-left).
+\item \fkey{} + \key{CHS} (the DMCP-level shortcut, works at any
+time including in DMCP itself).
+\item Programmatically: include \cmd{SNAP} in a program.
+\end{itemize}
+
+Each call produces two files in \texttt{SCREENS/}: a PNG-shaped bitmap
+and a small text file dumping the stack contents at the time. The
+clicking sound is the shutter-feedback BEEP.
+
+\section{Programs: import / export}
+
+\cmd{WRITEP} writes one binary \texttt{.p47} file per program;
+\cmd{XPORTP} writes the human-readable \texttt{.txt} version with
+exactly the listing you would see on the calculator's program editor
+screen. The recommended habit is to call both verbs whenever you
+care about a program. Re-importing the binary form is
+\cmd{READP}; the text form has to be re-typed (no on-calculator
+\texttt{.txt}-to-binary converter exists yet).
+
+\section{Data interchange}
+
+The R47 is able to export data of any type to a text based file
+where it can be processed on a PC, such as being read by a
+user program or imported to a spreadsheet.
+
+The export command is \cmd{EXPreg} (\menuati{I/O}{I/O.2}{F1}).  It prompts for which
+register is to be exported and then which file name is the target.
+
+The R47 can also import data of the same format.  The import command is
+\cmd{IMPORTr}, also in \menu{I/O}.  % exact position: \menuati{I/O}{I/O.2}{F6}
+It prompts for the file name; the file itself names the destination of
+each register it carries, so an import restores to the registers and
+variables it was written from.
+
+All data types are supported, including long integers, real or complex matrices,
+complex numbers, and timestamps.  The rules for representing each data type
+unambiguously, as well as examples of use, are given in
+\refan{0025}.
+
+\section{State files}
+
+State files (\texttt{.s47}, \texttt{.sav}) are binary and contain:
+all general-purpose registers, all named variables, all flags, all
+key assignments, the contents of \cmd{STATS}, the equation list, the
+program list, and the user menus. They do \emph{not} contain the
+clock setting (which is DMCP-side) or the firmware version itself.
+
+Loading a state file into a different firmware version generally
+works, with the caveat that newly-introduced features are simply
+absent from the old state and that removed features will be silently
+dropped on save.
+
+\section{Serial I/O}
+
+The R47 has a UART pin available on the hardware connector (DM42n).
+Setting \flag{RUNIO} engages the serial subsystem; the
+\ann{$\updownarrow$} status-bar icon (\flag{SBser}) confirms.
+
+\section{IR printer}
+
+The C47/R47 print subsystem is an evolution of the HP-42S printing
+implementation. It drives infrared thermal printers through the
+DM42n's IR LED.
+
+\begin{c47box}
+Due to ROM-space constraints, printing is currently supported on the
+DM42n and R47 hardware only; the original DM42 does not have the
+print code in its build.
+\end{c47box}
+
+\subsection{Supported printers}
+
+\begin{description}[style=nextline,leftmargin=1.5em]
+\item[HP-82240A/B] The classic 24-column, 8-line, 166-pixel-wide HP
+thermal printer that originally shipped with the HP-42S. Set with
+\cmd{82240} in the printer-type sub-menu.
+\item[Martel MCP8850B / MCP7850B] Modern HPIR-protocol thermal
+printers; 48-character lines and 384-pixel resolution. Set with
+\cmd{Martel}. The Midtronics 182-003A/B is a re-badged Martel.
+\end{description}
+
+The Martel printers are advertised as 82240-compatible but do not
+implement the rare 0x04 ``leave print head at right'' control code
+(they print it as ``$\frac{1}{4}$'' instead). This matters for raw
+control sequences but not for normal C47/R47 output.
+
+\subsection{The \cmd{PRINT} menu}
+
+Two pages of soft keys. Page 1: mode selection (\cmd{MAN},
+\cmd{NORM}, \cmd{TRACE}, \cmd{⎙TRACE}); printer on/off
+(\cmd{⎙ON} / \cmd{⎙OFF}); raw character
+output (\cmd{⎙\#}, \cmd{⎙CHAR},
+\cmd{⎙LIST}); register dumps
+(\cmd{⎙ADV}, \cmd{⎙STK},
+\cmd{⎙x}, \cmd{⎙r},
+\cmdM{⎙$\alpha$}, \cmd{⎙PROG}). Page 2:
+\cmd{⎙XFN}, \cmd{⎙ALLr},
+\cmd{⎙WIDTH}, \cmd{⎙LCD},
+\cmdM{⎙$\Sigma$}, \cmd{⎙xy},
+\cmd{⎙REGS}, \cmd{⎙TAB},
+\cmd{⎙USER}.
+
+A separate printer-settings sub-menu picks the active printer
+(\cmd{82240} or \cmd{Martel}), sets the print mode
+(\cmd{⎙MODE}, currently mode 0 only), and the inter-line
+delay (\cmd{⎙DLAY}\,$nn$, in DMCP ticks; default 18 is the
+maximum and works with any battery state).
+
+\subsection{Print mode and the four control flags}
+
+Four flags govern what happens when you press a print verb:
+
+\begin{tabularx}{\textwidth}{l X}
+\toprule
+\textbf{Flag} & \textbf{Meaning} \\
+\midrule
+\cmd{⎙NORM} (flag 16 on HP-42S)  & set $\Rightarrow$ normal print mode \\
+\cmd{⎙TRACE} (flag 15)           & set $\Rightarrow$ trace print mode \\
+\cmd{⎙EN} (21)     & ``Printer Enable'' --- programs honour print verbs \\
+\cmd{⎙ACT} (55)   & ``Printer Active'' --- only set/cleared by \cmd{⎙ON} / \cmd{⎙OFF} \\
+\bottomrule
+\end{tabularx}
+
+\noindent The combinations:
+\begin{center}
+\begin{tabular}{ll|l}
+\toprule
+\cmd{TRACE} & \cmd{NORM} & Effective mode \\
+\midrule
+clear   & clear   & Manual (only explicit print verbs print) \\
+clear   & set     & Normal (also prints keystroke entries and results) \\
+set     & clear   & Trace (also prints intermediate values) \\
+set     & set     & Trace with stack (full stack printed each step) \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The \cmd{MAN}, \cmd{NORM}, \cmd{TRACE}, \cmd{⎙TRACE} soft keys are
+the convenient way to set these two flags together.
+
+\subsection*{When does a print verb actually print?}
+
+For ordinary \cmd{⎙x}, \cmd{⎙r},
+\cmd{⎙STK}, etc.:
+
+\begin{center}
+\begin{tabular}{ll|lll|lll}
+\toprule
+\multicolumn{2}{c|}{Flags} & \multicolumn{3}{c|}{From keyboard} & \multicolumn{3}{c}{From a program} \\
+\cmd{⎙ACT} & \cmd{⎙EN} & MAN & NORM & TRACE & MAN & NORM & TRACE \\
+\midrule
+clear & clear & --   & --   & --   & ign. & ign. & ign. \\
+clear & set   & --   & --   & --   & \multicolumn{3}{c}{stop with ``Printing Is Disabled''} \\
+set   & clear & print & print & print & ign. & ign. & ign. \\
+set   & set   & print & print & print & print & print & print \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+(\cmd{VIEW}/\cmd{AVIEW} follow the same logic but additionally
+\emph{stop} the running program if printer is set up but not active.
+\cmd{PROMPT} only prints if both flags are set and the mode is not
+\cmd{MAN}.)
+
+\subsection{Print commands}
+
+\begin{description}[leftmargin=1.5em,style=nextline]
+\item[\cmd{⎙ON} / \cmd{⎙OFF}] Enable
+or disable the printer. Sets/clears both \cmd{⎙ACT} and \cmd{⎙EN}.
+\item[\cmd{⎙ADV}] Advance the paper one line; flushes
+the print buffer.
+\item[\cmd{⎙TAB}\,$n$] Position the head to column $n$
+(0--165 for HP-82240, 0--383 for Martel). If $n$ is behind the
+current position, a line-feed is inserted.
+\item[\cmd{⎙x}] Print the X register, right-justified,
+trailing \texttt{***} marker.
+\item[\cmd{⎙xy}] Print X and Y on one line as a
+two-column row. Numbers only, max 11 chars per column.
+\item[\cmd{⎙r}] Print a named register/variable,
+labelled with its name.
+\item[\cmdM{⎙$\alpha$}] Print a string register as text
+left-justified (no quotes, no label).
+\item[\cmd{⎙STK}] Print the stack registers (T, Z, Y, X
+or D, C, B, A, T, Z, Y, X with SSIZE8).
+\item[\cmd{⎙ALLr}] All global registers (A--W,
+R00--R99) plus any currently allocated locals.
+\item[\cmd{⎙REGS}] Range of data registers from the
+\texttt{sss.nn} value in X (start $sss$, count $nn$). e.g.\ 10.08 in X
+prints R10--R17.
+\item[\cmdM{⎙$\Sigma$}] All statistics summation
+registers ($n$, $\Sigma x$, $\Sigma y$, $\Sigma x^2$, $\Sigma xy$,
+$\Sigma\ln x$, $\Sigma\ln y$ and the cross terms used for regression).
+\item[\cmd{⎙XFN}] Print X, Y, Z as a triple
+(``XFN-number'' format used by certain reports).
+\item[\cmd{⎙LCD}] Full graphic copy of the display
+(Martel) or the stack area only (HP-82240, due to resolution).
+\item[\cmd{⎙PROG}] Print one program (prompted by
+name); in TRACE mode uses the dense single-line HP-41 layout, otherwise
+one instruction per line.
+\item[\cmd{⎙LIST}\,$n$] Print $n$ lines starting at the
+current program pointer.
+\item[\cmd{⎙USER}] All user variables, then all global
+program labels.
+\item[\cmd{⎙\#}\,$n$] Send a single raw byte
+(0--255) to the printer (control codes, ESC sequences, etc.).
+\item[\cmd{⎙CHAR}\,$u$] Send a Unicode character: maps
+to the printer's Roman-8 set if possible, otherwise printed as a
+graphic glyph.
+\item[\cmd{⎙WIDTH}] Return in X the column count that a
+given string occupies on the current printer (handy when laying out
+tabulated reports programmatically).
+\item[\cmd{⎙DLAY}\,$n$] Inter-line delay in ticks.
+Adjust if a fast printer is dropping lines or a slow one is buffering.
+\end{description}
+
+\subsection{Print-to-file fallback}
+
+If \cmd{⎙OFF} is in effect (no IR target), some print
+verbs append their output to a TSV file in \texttt{DATA/} rather than
+silently discarding. The filename has the form
+\texttt{<YYYYMMDDHHMMSS00>.REGS.TSV}; a new file is started after
+two minutes of inactivity. Useful for capturing register dumps when
+no printer is attached.
+
+\subsection{Output format by data type}
+
+\begin{description}[leftmargin=1.5em,style=nextline]
+\item[Long integers] Printed in full, wrapping across lines if
+necessary.
+\item[Reals] Single line with \texttt{E} for the exponent;
+degree/radian/grad/DMS/multPi suffixes follow display conventions.
+\item[Complex] Two parts each printed as reals; may overlap two lines.
+\item[Time, date] Match the on-display format (DMY, MDY, YMD;
+\texttt{HH:MM:SS.dec}).
+\item[String] Quoted form via \cmd{⎙r} (with the
+register label); unquoted via \cmdM{⎙$\alpha$}.
+\item[Matrix] HP-42S layout: \texttt{[~$m \times n$~Matrix~]} header
+followed by element list row by row. Complex matrices show
+\texttt{[~$m \times n$~Cpx~Matrix~]}.
+\item[Short integer (any base)] Trailing \texttt{\#}\textit{base}
+suffix.
+\item[Configuration data] (registers saved with \cmd{STOCFG}) print
+as the literal text \texttt{Config.\ data} --- the binary contents
+are not user-readable.
+\end{description}
+
+\subsection{Simulator printing}
+
+Both desktop simulators forward print output over UDP, the same
+interface used by HP-82240 emulators:
+
+\begin{itemize}[leftmargin=*,nosep]
+\item Christoph Giesselink's
+\href{https://hp.giesselink.com/hp82240b.htm}{HP82240B simulator}
+on Windows.
+Enable ``Graphic'' to get a second window that mirrors what would
+print on the physical paper (the text-only window only shows
+characters from the printer font, not graphic glyphs).
+\item Pascal Meheut's
+\href{https://sourceforge.net/projects/wp34s/files/emulator/}{WP\,34s Qt emulator}
+on Linux, macOS, and Windows. On Linux you may need
+\texttt{libqtgui4} from \texttt{ppa:rock-core/qt4}.
+\end{itemize}
+
+In both cases launch the printer simulator first, then in the
+C47/R47 simulator's \cmd{PRINT} menu activate
+\cmd{⎙ON} and start sending. The print annunciator in
+the status bar lights whenever the calculator is transmitting.
+
+\section{Time and date}
+
+The system clock lives in DMCP, not in the R47/C47 firmware. Reach
+the DMCP date/time setter via the \texttt{5.~Settings} item of the
+DMCP menu (\menuat{PREF}{F1} \cmd{DMCP} \texttt{5}).
+
+The R47 reads the clock through \cmdM{Time$\to$ℸ},
+\cmdM{Date$\to$ⅅ}, and \cmd{TICKS} (a millisecond counter).
+\cmd{SETTIM} and \cmd{SETDAT} set them programmatically.

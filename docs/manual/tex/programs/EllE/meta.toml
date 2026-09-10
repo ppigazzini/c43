@@ -1,0 +1,6 @@
+name = "EllE"
+description = "Inverse of the incomplete elliptic integral of the second kind E(φ, m): given arc length u and modulus m, solve for the amplitude x. Three MVAR variables driven by ADV SOLVE 'EllE'."
+skip = "Solver MVAR program; driven via ADV SOLVE, not by direct xeq with stack args."
+
+[mode]
+drg = "DEG"

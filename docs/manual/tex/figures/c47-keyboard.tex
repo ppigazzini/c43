@@ -1,0 +1,157 @@
+% C47 keyboard sketch, hand-tuned from the auto-emit produced by
+%   tools/refdb47-emit-tex.py layout C47 --style sketch
+% The C47 runs on the DM42 hardware (HP-42S physical key layout), so
+% rows 2-3 carry six columns of math keys and the combined HP-42S-
+% style cycle-shift (\fkey{}/\gkey{}/unshifted via long-press) lives
+% at row 7 column 1, where the R47's down-arrow sits. Yellow legends
+% are \fkey{}-shifted, blue legends are \gkey{}-shifted.
+\begin{tikzpicture}[
+    every node/.style={font=\scriptsize\sffamily},
+    k/.style   ={draw,rounded corners=2pt,minimum width=1.4cm,minimum height=0.95cm,
+                 inner sep=1pt,align=center},
+    yel/.style ={inner sep=0pt,font=\tiny\sffamily,
+                 text=orange!85!black,anchor=south},
+    blu/.style ={inner sep=0pt,font=\tiny\sffamily,
+                 text=blue!70!black,anchor=north},
+    soft/.style={draw,fill=blue!6,minimum width=1.4cm,minimum height=0.6cm},
+    alf/.style ={inner sep=0pt,font=\tiny\sffamily,
+                 text=gray!50!black,anchor=south east},
+]
+\def\dx{1.55}
+\def\dy{1.35}
+
+% --- Soft-key row F1..F6 under the screen ----------------------------
+% Six soft keys with alpha-mode shortcuts A..F, matching the HP-42S /
+% DM42 bezel.
+\foreach \i/\a in {1/A,2/B,3/C,4/D,5/E,6/F} {
+  \node[soft] at ({(\i-1)*\dx},6*\dy+0.5) {\bfseries F\i};
+  \node[alf]  at ({(\i-1)*\dx + 0.65},6*\dy+0.8) {\a};
+}
+\draw[thick,fill=gray!4]
+    (-0.8,6*\dy+1.2) rectangle ({(5)*\dx + 1.4 + 0.05 + 0.7},6*\dy+5);
+\node[font=\itshape\small] at ({2.5*\dx + 0.7},6*\dy+3) {(screen, 400$\times$240, status bar above)};
+
+% --- Row 2: Sigma+, 1/x, sqrt(x), LOG, LN, XEQ ----------------------
+% C47 differs from the R47 row 2 (which is x^2/sqrt/1/x/y^x/LOG/LN):
+% on the HP-42S layout, x^2 / y^x live on shifts of other keys.
+\foreach \i/\m/\f/\g in {%
+  0/{$\Sigma+$}/{$\to$R}/{$\Sigma-$},
+  1/{$^1\!/x$}/{$y^x$}/{\#},
+  2/{$\sqrt{x}$}/{$x^2$}/{.ms},
+  3/{LOG}/{$10^x$}/{.d},
+  4/{LN}/{$e^x$}/{LBL},
+  5/{XEQ}/{$[\alpha]$}/{GTO}%
+} {
+  \node[k] at ({\i*\dx},5*\dy) {\textbf{\m}};
+  \node[yel] at ({\i*\dx},5*\dy+0.5) {\f};
+  \node[blu] at ({\i*\dx},5*\dy-0.5) {\g};
+}
+% Row 2 alpha labels: G, H, I, J, K, L.
+\foreach \i/\a in {0/G,1/H,2/I,3/J,4/K,5/L} {
+  \node[alf] at ({\i*\dx + 0.65},5*\dy + 0.4) {\a};
+}
+
+% --- Row 3: STO, RCL, R-down, SIN, COS, TAN -------------------------
+% R47 puts sin/cos/tan on row 5 with the numeric pad; on C47 they live
+% on row 3 (HP-42S layout), and there are no dedicated f/g shift keys
+% on this row — shift is the combined cycle-key at row 7 col 1.
+\foreach \i/\m/\f/\g in {%
+  0/{STO}/{COMPLEX}/{$\angle$},
+  1/{RCL}/{\%}/{$\Delta$\%},
+  2/{R$\downarrow$}/{$\pi$}/{R$\uparrow$},
+  3/{SIN}/{ASIN}/{$\imath$},
+  4/{COS}/{ACOS}/{$\to$REC},
+  5/{TAN}/{ATAN}/{$\to$POL}%
+} {
+  \node[k] at ({\i*\dx},4*\dy) {\textbf{\m}};
+  \node[yel] at ({\i*\dx},4*\dy+0.5) {\f};
+  \node[blu] at ({\i*\dx},4*\dy-0.5) {\g};
+}
+\foreach \i/\a in {0/M,1/N,2/O,3/P,4/Q,5/R} {
+  \node[alf] at ({\i*\dx + 0.65},4*\dy + 0.4) {\a};
+}
+
+% --- Row 4: ENTER (wide), x<>y, CHS, EEX, BKSP ----------------------
+\node[k,minimum width=2.95cm] at ({0.5*\dx-0.05},3*\dy) {\textbf{ENTER}};
+\node[yel] at ({0.5*\dx-0.05},3*\dy+0.5) {COMPLEX};
+\node[blu] at ({0.5*\dx-0.05},3*\dy-0.5) {CPX};
+
+\foreach \i/\m/\f/\g in {%
+  2/{x$\rightleftarrows$y}/{LASTx}/{STK},
+  3/{CHS}/{MODE}/{TRG},
+  4/{EEX}/{DISP}/{EXP},
+  5/{$\leftarrow$}/{UNDO}/{CLR}%
+} {
+  \node[k] at ({\i*\dx},3*\dy) {\textbf{\m}};
+  \node[yel] at ({\i*\dx},3*\dy+0.5) {\f};
+  \node[blu] at ({\i*\dx},3*\dy-0.5) {\g};
+}
+\foreach \i/\a in {2/S,3/T,4/U,5/{$\leftarrow$}} {
+  \node[alf] at ({\i*\dx + 0.65},3*\dy + 0.4) {\a};
+}
+
+% --- Row 5: up-arrow, 7, 8, 9, divide -------------------------------
+\foreach \i/\m/\f/\g in {%
+  0/{$\uparrow$}/{BST}/{R$\uparrow$},
+  1/{7}/{EQN}/{HOME},
+  2/{8}/{ADV}/{FIN},
+  3/{9}/{MATX}/{X.FN},
+  4/{$\div$}/{STAT}/{PLOT}%
+} {
+  \node[k] at ({\i*\dx},2*\dy) {\textbf{\m}};
+  \node[yel] at ({\i*\dx},2*\dy+0.5) {\f};
+  \node[blu] at ({\i*\dx},2*\dy-0.5) {\g};
+}
+\foreach \i/\a in {0/{HOME},1/V,2/W,3/X,4/Y} {
+  \node[alf] at ({\i*\dx + 0.65},2*\dy + 0.4) {\a};
+}
+
+% --- Row 6: down-arrow, 4, 5, 6, multiply ---------------------------
+\foreach \i/\m/\f/\g in {%
+  0/{$\downarrow$}/{SST}/{FLGS},
+  1/{4}/{BASE}/{BITS},
+  2/{5}/{CONV}/{CLK},
+  3/{6}/{FLAG}/{PARTS},
+  4/{$\times$}/{PROB}/{INTS}%
+} {
+  \node[k] at ({\i*\dx},1*\dy) {\textbf{\m}};
+  \node[yel] at ({\i*\dx},1*\dy+0.5) {\f};
+  \node[blu] at ({\i*\dx},1*\dy-0.5) {\g};
+}
+\foreach \i/\a in {0/{END},1/Z,2/{,},3/{?},4/{\textvisiblespace}} {
+  \node[alf] at ({\i*\dx + 0.65},1*\dy + 0.4) {\a};
+}
+
+% --- Row 7: <fg> (shift cycle), 1, 2, 3, minus ----------------------
+% Unlike R47, C47 has a single combined shift key that cycles
+% unshifted -> f -> g -> NOP via long-press. Shown filled to mark it
+% as the shift key.
+\node[k,fill=yellow!15] at ({0*\dx},0*\dy) {\textbf{$\langle$fg$\rangle$}};
+\foreach \i/\m/\f/\g in {%
+  1/{1}/{ASN}/{KEYS},
+  2/{2}/{USER}/{$\alpha$.FN},
+  3/{3}/{P.FN}/{LOOP},
+  4/{$-$}/{PRINT}/{I/O}%
+} {
+  \node[k] at ({\i*\dx},0*\dy) {\textbf{\m}};
+  \node[yel] at ({\i*\dx},0*\dy+0.5) {\f};
+  \node[blu] at ({\i*\dx},0*\dy-0.5) {\g};
+}
+
+% --- Row 8: EXIT, 0, ., R/S, plus -----------------------------------
+\foreach \i/\m/\f/\g in {%
+  0/{EXIT}/{\scalebox{0.65}{⏻}}/{SNAP},
+  1/{0}/{VIEW}/{TIMER},
+  2/{.}/{SHOW}/{INFO},
+  3/{R/S}/{PRGM}/{TEST},
+  4/{$+$}/{CAT}/{CNST}%
+} {
+  \node[k] at ({\i*\dx},-1*\dy) {\textbf{\m}};
+  \node[yel] at ({\i*\dx},-1*\dy+0.5) {\f};
+  \node[blu] at ({\i*\dx},-1*\dy-0.5) {\g};
+}
+\foreach \i/\a in {0/{EXIT}} {
+  \node[alf] at ({\i*\dx + 0.65},-1*\dy + 0.4) {\a};
+}
+
+\end{tikzpicture}

@@ -1,0 +1,20 @@
+# LaTeX build artifacts
+*.aux
+*.log
+*.toc
+*.out
+*.lof
+*.lot
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.bbl
+*.blg
+*.idx
+*.ilg
+*.ind
+*.xdv
+missfont.log
+
+# AUCTeX (Emacs) intermediates: per-file *.el style information
+auto/

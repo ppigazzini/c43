@@ -1,0 +1,285 @@
+% =============================================================================
+\chapter{Working with Complex Numbers --- a Worked Tour}\label{ch:complex-workflows}
+% =============================================================================
+
+To make \autoref{sec:complex-fundamentals} concrete, this chapter
+adds three complex numbers expressed in different formats and shows
+four different ways to do it. The example is taken from
+\refan{0001}.
+
+\section{The example}
+
+\begin{itemize}[nosep]
+\item $0.5 + 0.75\,\mathrm{i}$ (rectangular)
+\item $1.5 \angle 30^\circ$ (polar, degrees)
+\item $2 \angle \pi/4$ (polar, radians)
+\end{itemize}
+
+The expected sum, displayed in rectangular form, is roughly
+$3.213 + 2.914\,\mathrm{i}$; in polar with degrees, roughly
+$4.338 \angle 42.206^\circ$; in polar with radians, roughly
+$4.338 \angle 0.737\,\mathrm{rad}$.
+
+There are at least four routes to the same answer. They are all
+equivalent --- the choice is a matter of personal style.
+
+\section{Method 1 --- via the mode settings in the \menu{TRG} and \menu{CPX} menus}
+
+Set the calculator mode to match the format of the number you are
+about to enter, then assemble with \fkey{COMPLEX}.
+
+\begin{keyseq}
+\begin{enumerate}[leftmargin=*,nosep]
+\item \gkey{CPX}, set \cmdmenu{RECT}; \gkey{TRG}, set \cmdmenu{DEG}.
+\item 0.5 \key{ENTER} 0.75 \fkey{COMPLEX}\\
+$\to$ rectangular complex $0.5 + 0.75\mathrm{i}$ on the stack.
+\item \gkey{CPX}, set \cmdmenu{POLAR}.
+\item 1.5 \key{ENTER} 30 \fkey{COMPLEX}\\
+$\to$ polar complex $1.5 \angle 30^\circ$ below the first.
+\item Switch ADM to radians (\cmd{RAD}).
+\item 2 \fkey{$\pi$} 4 \key{$\div$} \fkey{COMPLEX}\\
+$\to$ polar complex $2 \angle \pi/4$ below the others.
+\item \key{$+$} twice to sum.
+\end{enumerate}
+\end{keyseq}
+
+You will end up with a polar-radian display because the third operand
+was polar-radian. To re-cast the result, use \cmdM{$\Rightarrow$DEG}
+(or \cmdM{$\to$RECT}).
+
+\section{Method 2 --- via the \menu{TRG} menu}
+
+\menu{TRG} provides the conversion verbs without leaving the
+calculator's current mode. Particularly useful with mixed-format input:
+
+\begin{keyseq}
+\begin{enumerate}[leftmargin=*,nosep]
+\item in \gkey{CPX}, select rectangular mode using \gkey{F5}
+\item in \gkey{TRG}, locate \cmdM{$\to$R}, \cmdM{$\Rightarrow$DEG},
+\cmdM{$\Rightarrow$RAD}, \cmdM{$\Rightarrow$MUL$\pi$} (all in \menu{TRG});
+\item 0.5 \key{ENTER} 0.75 \fkey{COMPLEX}.
+\item 1.5 \key{ENTER} 30 \cmdmenu{$\Rightarrow$DEG} \fkey{COMPLEX}.
+\item 2 \key{ENTER} .25 \cmdmenu{$\Rightarrow$MUL$\pi$} \fkey{COMPLEX}.
+\item \key{$+$} twice to sum.
+\item Convert with \cmdM{$\Rightarrow$DEG}, \cmdM{$\to$RECT} as desired.
+\end{enumerate}
+\end{keyseq}
+
+It is worth knowing which of the two things
+\cmdmenu{$\Rightarrow$MUL$\pi$} is doing. Applied
+to a bare real it attaches a unit and leaves the number alone, which is
+the use above. Applied to a value that already carries an angle tag it
+\emph{converts}: a $\theta$ tagged as $0.25$ radians becomes
+$0.0796\,\pi$. The same holds for \cmdM{$\Rightarrow$DEG} and
+\cmdM{$\Rightarrow$RAD}.
+
+The last complex entry step is interesting: because the angle is tagged as a
+multiple of $\pi$, the constructor honours the tag regardless of the
+current ADM. This is tagging in action.
+
+\section{Method 3 --- direct entry with \cmd{i} and \cmdM{i$\odot$}}
+
+The shortest path. Both constructors are f-shifted on the R47:
+\fkey{i} (rectangular) and \fkey{i$\odot$} (polar).
+
+Digits are shown as you would type them, without keycaps; only named
+keys and soft-key labels are drawn.
+
+\begin{keyseq}
+\begin{enumerate}[leftmargin=*,nosep]
+\item 0.5 \fkey{i} 0.75 \key{ENTER}.
+\item 1.5 \fkey{i$\odot$} 30 \key{ENTER}, with the angular mode set to
+\cmd{DEG}.
+\item 2 \fkey{i$\odot$} .25 \key{ENTER}, with the angular mode set to
+\cmdM{MUL$\pi$}.
+\item \key{$+$} twice to sum.
+\end{enumerate}
+\end{keyseq}
+
+\section{Method 4 --- a custom \cmd{MyMenu}}
+
+The most pragmatic answer: pin the six functions you actually use to
+\cmd{MyMenu} once and never hunt them again.
+
+\begin{keyseq}
+\begin{enumerate}[leftmargin=*,nosep]
+\item Make sure \cmd{MyMenu} is open (\key{EXIT} repeatedly, or
+long-press \gkey{} if \flag{KEY.LP} is set).
+\item \gkey{ASN}, navigate to or spell each of \cmd{DEG}, \cmd{RAD},
+\cmd{RECT}, \cmd{POLAR}, $\pi$, \cmd{COMPLEX}, and assign each to one
+of \key{F1}--\key{F6}.
+\item \cmd{SAVEAUT} so the menu survives a reset.
+\end{enumerate}
+\end{keyseq}
+
+Now the entire exercise is six soft-key presses plus number entry.
+
+\section{Common complex operations}
+
+Once the value is on the stack, the \menu{CPX} menu (\gkey{CPX}) provides:
+
+\begin{tabularx}{\textwidth}{lX}
+\toprule
+\textbf{Cmd} & \textbf{Effect} \\
+\midrule
+\cmd{Re}        & real part of $X$ \\
+\cmd{Im}        & imaginary part of $X$ \\
+\cmdi{"|x"|}{|x|}       & magnitude (\,$\sqrt{a^2+b^2}$\,) \\
+\cmdM{$\angle$}  & argument $\theta$ \\
+\cmd{CONJ}      & complex conjugate \\
+\cmdM{Re$\rightleftarrows$Im} & swap real and imaginary parts \\
+\cmdM{$\to$RECT}, \cmdM{$\to$POLAR} & switch display format \\
+\cmdM{ℂ$\to$ℝ}    & strip imaginary part if zero \\
+\cmd{Re=0?}, \cmd{Im=0?}, \cmdM{Re$\neq$0?}, \cmdM{Im$\neq$0?} & component tests (in \menu{TEST} menu) \\
+\bottomrule
+\end{tabularx}
+
+\subsection{The \cmd{CROSS} and \cmd{DOT} idioms}
+
+Complex multiplication has a geometric interpretation that makes
+\cmd{CROSS} (cross product) and \cmd{DOT} (dot product) useful:
+treating a complex as a 2-vector, $\Re(\bar{a}\,b)$ is the dot
+product and $\Im(\bar{a}\,b)$ is the cross product. The R47 has
+\cmd{DOT} and \cmd{CROSS} verbs that work directly on complex
+numbers, no conversion needed.
+
+\section{Complex roots: more than one}
+
+\cmdmenuM{$\sqrt{}$} on a complex returns the principal square root. For
+the full set of $n$th roots, the equation solver is the simplest
+approach: write the equation $x^n - a = 0$, set up an estimate that
+hints at the desired root, and let \cmd{cpxSlv} find it. Repeated
+calls with different starting estimates yield different roots.
+
+Find the cube roots of $-8$:
+
+\begin{example}
+\begin{quote}\ttfamily
+EQ.NEW : 'cube' \\
+   x\textasciicircum 3 + 8 \\
+ENTER \\
+ADV cpxSlv 'cube'
+\end{quote}
+
+\noindent With initial estimate $X = 2 + 0.1\mathrm{i}$,
+\cmd{cpxSlv} finds $1 + \sqrt{3}\,\mathrm{i}$. With $X = -2$, it
+finds the real root $-2$. With $X = 1 - 0.1\mathrm{i}$, it finds
+the conjugate $1 - \sqrt{3}\,\mathrm{i}$. Result code 200 indicates
+the conjugate has been confirmed.
+\end{example}
+
+\section{Common pitfalls}
+
+\paragraph{Forgetting to switch ADM.} If your global ADM is degrees
+but you type a polar complex with the angle in radians (\cmdM{i$\odot$}
+of $\pi/4$), the calculator interprets $\pi/4$ as
+$45^\circ \cdot \pi/180 \approx 0.785^\circ$, not as a 45-degree
+angle. Either switch ADM beforehand, or tag the angle --- but tag the
+right number: \cmdM{$\Rightarrow$RAD} applies to the $0.785$ you typed,
+while \cmdM{$\Rightarrow$MUL$\pi$} applies to $0.25$, the multiple
+itself.
+
+\paragraph{The \texttt{j} surprise.} If \flag{CPX$\mathrm{j}$} is
+\texttt{SET}, the imaginary unit is displayed as \texttt{j}. The
+constructor verb is still called \cmd{i} (the keyboard label may show
+\texttt{j} on a C47 with engineering bezel) and the value is the
+same; only the display changes.
+
+\paragraph{Polar-radian display when you wanted polar-degrees.} The
+last-used unit ``wins''. If your last polar input was in radians, the
+sum will display in radians. Use \cmdM{$\Rightarrow$DEG} after the sum
+to re-cast.
+
+\section{Seeing it all on the stack}
+
+A handy debugging trick is to convert each input to all formats while
+it sits on the stack:
+
+\noindent{\footnotesize\textit{(Listing convention: text after
+\texttt{;} is annotation, not keystrokes ---
+see \autoref{ch:programming}.)}}
+
+\begin{quote}\ttfamily
+0.5 i 0.75 ENTER       ; rectangular \\
+ENTER $\to$POLAR \cmdM{$\Rightarrow$DEG} ; polar-deg copy on top \\
+ENTER \cmdM{$\Rightarrow$RAD}            ; polar-rad copy on top \\
+\end{quote}
+
+\noindent The stack now shows the same complex value three times in
+three formats. Drop two before continuing.
+
+\section{Worked engineering example: cable sizing under fault}
+
+\paragraph{The problem (Jaco Mostert, App Note 001a).}
+Size the XLPE aluminium cable connecting a neutral earthing
+transformer to the 33\,kV terminals of an 80\,MVA, 132/33\,kV
+transformer. The 132\,kV system has a fault level of 16.5\,kA at
+$X/R = 10$; the transformer has impedance 11\,\% at $X/R = 28.67$;
+the back-up protection clears a fault in 0.5\,s.
+
+The calculation chains: source impedance referred to 33\,kV side
+$\to$ added to transformer impedance $\to$ short-circuit current
+at the 33\,kV side $\to$ minimum cable cross-section via the
+adiabatic equation $A = \sqrt{I^2 t}/94$.
+
+\begin{example}
+\noindent\textbf{Engineering display setup} (R47):
+\begin{quote}\ttfamily
+DISP F5 SIG 3        ; 3 significant digits \\
+$\uparrow$ F2 CPX$j$ F4 CPXmul F6 MULT$\cdot$  ; complex format ``1.234+j$\cdot$4.567'' \\
+TRG F1 DEG           ; angles in degrees \\
+CPX F5 RECT          ; rectangular output
+\end{quote}
+
+\textbf{Source impedance at 132\,kV} (4.619 $\Omega\angle 84.29°$):
+\begin{quote}\ttfamily
+132 EEX 3 ENTER\quad 3 $\sqrt{x}$ $\div$\quad 16.5 EEX 3 $\div$\quad 10 ATAN COMPLEX
+\end{quote}
+
+\textbf{Referred to 33\,kV} ($Z_{s33} = Z/n^2$ with $n = 132/33$):
+\begin{quote}\ttfamily
+132 ENTER 33 $\div$\quad $x^2$\quad $\div$\quad STO 'zs33'
+\end{quote}
+$\to 0.02872 + j\!\cdot\!0.2872\;\Omega$.
+
+\textbf{Transformer impedance} ($Z_t = (Z\%/100)\,V^2/S$ at
+33\,kV, with angle from $X/R$):
+\begin{quote}\ttfamily
+33 EEX 3\quad $x^2$\quad 80 EEX 6 $\div$\quad 11 \%\quad 28.67 ATAN COMPLEX\quad STO 'zt33'
+\end{quote}
+$\to 1.497\;\Omega\angle 88.00°$.
+
+\textbf{Fault current at 33\,kV} ($I = (V/\sqrt{3})/(Z_s + Z_t)$):
+\begin{quote}\ttfamily
+RCL 'zs33'\quad +\quad 33 EEX 3 ENTER\quad 3 $\sqrt{x}$ $\div$\quad x$\rightleftarrows$y $\div$\quad |x|
+\end{quote}
+$\to 10\,670\,\text{A}$.
+
+\textbf{Minimum cable area}:
+\begin{quote}\ttfamily
+$x^2$\quad 0.5 $\times$\quad $\sqrt{x}$\quad 94 $\div$
+\end{quote}
+$\to 80.27\,\text{mm}^2$. Round up to the next standard cable:
+95\,mm$^2$.
+\end{example}
+
+\paragraph{Key takeaways:}
+\begin{itemize}[leftmargin=*,nosep]
+\item Once a number is in complex notation, \cmdM{$\to$POLAR} and
+\cmdM{$\to$RECT} affect display only --- internal storage is always
+rectangular.
+\item Calculations are correct regardless of display format; polar
+and rectangular can be mixed freely.
+\item A tagged angle as input to \cmd{COMPLEX} is interpreted as the
+complex argument, and the result inherits the tag's angular display
+mode for polar display.
+\item For per-unit (p.u.) calculations one would use \cmdi{FIX}{FIX\,3}
+instead of \cmdi{SIG}{SIG\,3}; the example is in absolute units to
+exercise \cmd{SIG} formatting.
+\end{itemize}
+
+(C47 keystrokes for the same problem differ slightly --- consult
+App Note 001a for the side-by-side comparison, including the use of
+the C47 Prefix menu with multipliers \texttt{.k} and \texttt{.M}, and
+the alternative real-number formulation with \cmdmenuM{$\to$R}/%
+\cmdmenuM{$\to$P} when complex notation is not used.)

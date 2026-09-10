@@ -1,0 +1,168 @@
+% c47glyphs.sty — bind the C47 firmware display fonts and route the
+% calculator's private glyphs through them.
+%
+% Self-contained on purpose: it sets no document fonts, defines no
+% colours and expresses no design opinion, so any C47/R47 document can
+% load it regardless of its own typography. That independence is
+% deliberate — upstream's application-note package has no equivalent and
+% relies on JuliaMono, which does not cover the firmware's private
+% data-type and status markers.
+%
+% Provides \rsym / \rsymN / \rsymT (Standard / Numeric / Tiny faces) and
+% ~50 \newunicodechar redirections so that glyphs like ℂ ⅅ ⅈ ◭ ◮ render
+% correctly wherever they appear in prose, including inside \texttt and
+% \cmd. Under pdfTeX it degrades to \texttt.
+%
+% SPDX-License-Identifier: GFDL-1.3-or-later
+% Copyright 2023--2026 The C47 Development Team and contributors
+
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{c47glyphs}[2026/08/05 v1.0 C47/R47 firmware glyph binding]
+
+\RequirePackage{iftex}
+\ifPDFTeX\else\RequirePackage{fontspec}\RequirePackage{newunicodechar}\fi
+
+% --- C47 display fonts (symbol/glyph coverage for screen captures) ---------
+% These are the same TTFs that ship with the C47 firmware / simulator and
+% drive the on-screen rendering of the calculator. Available when building
+% with XeLaTeX/LuaLaTeX; for pdfLaTeX we degrade to typewriter.
+\ifPDFTeX
+    \newcommand{\c47sym}[1]{\texttt{#1}}
+    \newcommand{\c47numsym}[1]{\texttt{#1}}
+    \newcommand{\c47tinysym}[1]{\texttt{#1}}
+\else
+    % Loaded by file, not by name. A name goes through luaotfload's
+    % database, which answers with whichever copy it indexed first: on a
+    % machine that has the calculator's fonts installed, that is the
+    % installed one, and OSFONTDIR does not displace it. Measured on
+    % Windows 2026-09-09, where a build resolved C47__StandardFont to
+    % c:/users/.../windows/fonts/ while res/fonts/ sat in OSFONTDIR.
+    % c47appnote.sty takes the same route for the same reason.
+    %
+    % No digit in the macro name: a control sequence is letters only, so
+    % \c47@fontdir would parse as \c followed by text.
+    \edef\cglyphs@fontdir{\directlua{tex.sprint(os.getenv("C47_FONT_DIR")
+        or "../../../res/fonts/")}}
+    % \font primitive avoids fontspec's name re-tokenization, so the
+    % double-underscore in the file name survives intact. We just need
+    % to give underscore letter-catcode at \font-definition time.
+    \begingroup
+    \catcode`\_=11\relax
+    \global\font\rfontstd="[\cglyphs@fontdir C47__StandardFont.ttf]:" at 10pt\relax
+    \global\font\rfontnum="[\cglyphs@fontdir C47__NumericFont.ttf]:" at 10.5pt\relax
+    \global\font\rfonttiny="[\cglyphs@fontdir C47__TinyFont.ttf]:" at 9.5pt\relax
+    % Smaller cuts of the Standard face, so a calculator glyph shrinks
+    % with its surroundings instead of staying at 10pt. Without these a
+    % glyph inside a \footnotesize keycap or a \small table cell renders
+    % at full size and visibly outgrows its neighbours.
+    \global\font\rfontstd@viii="[\cglyphs@fontdir C47__StandardFont.ttf]:" at 8pt\relax
+    \global\font\rfontstd@ix="[\cglyphs@fontdir C47__StandardFont.ttf]:" at 9pt\relax
+    \endgroup
+    % Deliberately conservative: 10pt remains the choice for \normalsize
+    % and anything larger, so body text is unchanged. Only genuinely
+    % small contexts pick a smaller cut.
+    \newcommand{\rfontstd@pick}{%
+      \ifdim\f@size\p@<8.5\p@ \rfontstd@viii
+      \else\ifdim\f@size\p@<9.5\p@ \rfontstd@ix
+      \else \rfontstd\fi\fi}
+    \newcommand{\rsym}[1]{{\rfontstd@pick #1}}
+    \newcommand{\rsymN}[1]{{\rfontnum #1}}
+    \newcommand{\rsymT}[1]{{\rfonttiny #1}}
+\fi
+
+% Latin Modern Mono lacks the calculator-specific glyphs (data-type
+% markers, status indicators, soft arrows, Greek). The C47 Standard
+% font covers all of them, so we redirect each problem codepoint
+% through \rsym{} regardless of the surrounding \texttt / \cmd context.
+\ifPDFTeX\else
+    \usepackage{newunicodechar}
+    % Each block below is sorted by Unicode codepoint to make it
+    % easy to spot duplicates and to insert new entries in the
+    % right place. Group by usage, not by codepoint range.
+    %
+    % C47 status / data-type / mode markers (only in C47 Standard)
+    \newunicodechar{Ȳ}{\rsym{Ȳ}}        % U+0232  root-index placeholder (∜Ȳ)
+    \newunicodechar{ȳ}{\rsym{ȳ}}        % U+0233  cumulative-sum marker (ΣȳΔx)
+    \newunicodechar{ẝ}{\rsym{ẝ}}        % U+1E9D  string-type marker
+    \newunicodechar{ℂ}{\rsym{ℂ}}        % U+2102  complex
+    \newunicodechar{ℐ}{\rsym{ℐ}}        % U+2110  integer
+    \newunicodechar{ℝ}{\rsym{ℝ}}        % U+211D  real
+    \newunicodechar{ℤ}{\rsym{ℤ}}        % U+2124  integers (flag 'dℤ.0')
+    \newunicodechar{ℸ}{\rsym{ℸ}}        % U+2138
+    \newunicodechar{ⅅ}{\rsym{ⅅ}}        % U+2145  date
+    \newunicodechar{ⅇ}{\rsym{ⅇ}}        % U+2147  double-struck e (ⅇˣ, ⅇˣ-1)
+    \newunicodechar{ⅈ}{\rsym{ⅈ}}        % U+2148  imaginary unit i
+    \newunicodechar{ⅉ}{\rsym{ⅉ}}        % U+2149  imaginary unit j (CPXⅉ)
+    \newunicodechar{⊚}{\rsym{⊚}}        % U+229A
+    \newunicodechar{⎙}{\rsym{⎙}}        % U+2399  printer (verbs ⎙ON, ⎙x, ⎙STK, ...)
+    \newunicodechar{⏱}{\rsym{⏱}}        % U+23F1  stopwatch
+    \newunicodechar{Ⓩ}{\rsym{Ⓩ}}        % U+24E9  short-integer
+    \newunicodechar{▢}{\rsym{▢}}        % U+25A2  soft-menu marker
+    \newunicodechar{◭}{\rsym{◭}}        % U+25ED  distribution lower tail (Norml◭)
+    \newunicodechar{◮}{\rsym{◮}}        % U+25EE  distribution upper tail (Norml◮)
+    \newunicodechar{⧖}{\rsym{⧖}}        % U+29D6  hourglass / wait
+    % C47 subscript / superscript letter glyphs (STD_SUB_H/P/S/U, STD_SUP_n)
+    \newunicodechar{⒏}{\rsym{⒏}}        % U+248F  "8."
+    \newunicodechar{ⓗ}{\rsym{ⓗ}}        % U+24D7  sub H (hyperbolic)
+    \newunicodechar{ⓟ}{\rsym{ⓟ}}        % U+24DF  sub P
+    \newunicodechar{ⓢ}{\rsym{ⓢ}}        % U+24E2  sub S
+    \newunicodechar{ⓤ}{\rsym{ⓤ}}        % U+24E4  sub U
+    \newunicodechar{ⓧ}{\rsym{ⓧ}}        % U+24E7  sub x (STRUCT "not checked": FORⓧ, NEXTⓧ)
+    % STD_SUP_T/O/P, the three capitals that spell FORⓉⓄⓅ. Circled
+    % capitals, not the lowercase subscript letters above: U+24C5 Ⓟ
+    % is a different glyph from U+24DF ⓟ and the firmware uses both.
+    \newunicodechar{Ⓣ}{\rsym{Ⓣ}}        % U+24C9  sup T (FORⓉⓄⓅ)
+    \newunicodechar{Ⓞ}{\rsym{Ⓞ}}        % U+24C4  sup O (FORⓉⓄⓅ)
+    \newunicodechar{Ⓟ}{\rsym{Ⓟ}}        % U+24C5  sup P (FORⓉⓄⓅ)
+    % Universal glyphs (Greek, arrows, math, Roman) — C47 Standard
+    % covers these too, so we route them through \rsym{} for visual
+    % consistency with the calculator-specific markers.
+    \newunicodechar{Ϳ}{\rsym{Ϳ}}        % U+037F  Greek yot
+    \newunicodechar{΁}{\rsym{΁}}        % U+0381  (reserved Greek slot)
+    \newunicodechar{α}{\rsym{α}}        % U+03B1  alpha
+    \newunicodechar{γ}{\rsym{γ}}        % U+03B3  gamma (worked examples)
+    \newunicodechar{π}{\rsym{π}}        % U+03C0  pi (math constants, worked examples)
+    \newunicodechar{ω}{\rsym{ω}}        % U+03C9  omega
+    \newunicodechar{⧰}{\rsym{⧰}}        % U+29F0  integration bounds y→x (rejig: ∫⧰)
+    \newunicodechar{Ⅲ}{\rsym{Ⅲ}}        % U+2162  Roman III
+    \newunicodechar{→}{\rsym{→}}        % U+2192  rightwards arrow
+    \newunicodechar{↵}{\rsym{↵}}        % U+21B5  carriage return
+    \newunicodechar{⇀}{\rsym{⇀}}        % U+21C0  right harpoon
+    % U+21C4 swap (paired arrows) — routed to the ordinary math glyph
+    % \rightleftarrows, NOT \rsym{}: the C47 Standard font's own outline
+    % for this one codepoint renders as garbled/jagged pixels at text
+    % sizes (confirmed at 1200dpi render, both in an rpncode listing and
+    % in running prose — every other routed glyph nearby is fine, so
+    % this looks like a defect isolated to this glyph in that font, not
+    % a routing or font-size issue). \rightleftarrows is already used
+    % throughout the manual via \cmdM{...} and renders correctly, so
+    % this makes the literal-character spelling match it visually.
+    \newunicodechar{⇄}{\ensuremath{\rightleftarrows}}
+    \newunicodechar{⇉}{\rsym{⇉}}        % U+21C9  paired right arrows
+    % U+21D2 opens the eight angle-tagging verbs (⇒DEG, ⇒RAD, ⇒MULπ,
+    % ⇒D.MS …). Latin Modern has it in neither the roman nor the mono
+    % face, so before this line a literal ⇒ printed as nothing at all —
+    % which is how `refdb47-emit-verb-card VERB='⇒MULπ'` came to emit a
+    % snippet no chapter could \input. The manual's own prose sidesteps
+    % it by writing $\Rightarrow$ in math, so the gap stayed invisible.
+    \newunicodechar{⇒}{\rsym{⇒}}        % U+21D2  angle-tagging verbs
+    \newunicodechar{⇋}{\rsym{⇋}}        % U+21CB  equilibrium
+    \newunicodechar{⇢}{\rsym{⇢}}        % U+21E2  dashed right arrow
+    \newunicodechar{∑}{\rsym{∑}}        % U+2211  n-ary summation (rejig: ∑n for Σₙ)
+    \newunicodechar{∫}{\rsym{∫}}        % U+222B  integral (rejig: ∫⧰ for IntegrateYX)
+    \newunicodechar{∜}{\rsym{∜}}        % U+221C  fourth root
+    \newunicodechar{∡}{\rsym{∡}}        % U+2221  measured angle
+    \newunicodechar{∥}{\rsym{∥}}        % U+2225  parallel to
+    \newunicodechar{⋅}{\rsym{⋅}}        % U+22C5  dot operator (RWDOT's wide-dot
+                                        % radix glyph — distinct from RDOT's
+                                        % U+00B7 middle dot, already routed via
+                                        % \cdot in the command checker's _LATEX_MAP)
+    % R47 keycap legends. The C47 Standard font carries all four
+    % (⎌ is glyph 523, `otfinfo -u' lists uni238C), which matters
+    % because no sans face TeX Live ships has ⎌ at all -- left
+    % unrouted it prints as a silent blank keycap.
+    \newunicodechar{⎌}{{\fontspec{C47__StandardFont.ttf}[Path=\cglyphs@fontdir]⎌}} % U+238C  undo (R47 f-shift of ←)
+    \newunicodechar{⏻}{{\fontspec{C47__StandardFont.ttf}[Path=\cglyphs@fontdir]⏻}} % U+23FB  power symbol (R47 OFF label)
+    \newunicodechar{⭡}{{\fontspec{C47__StandardFont.ttf}[Path=\cglyphs@fontdir]⭡}} % U+2B61  up block arrow (R47 BST label)
+    \newunicodechar{⭣}{{\fontspec{C47__StandardFont.ttf}[Path=\cglyphs@fontdir]⭣}} % U+2B63  down block arrow (R47 SST label)
+\fi

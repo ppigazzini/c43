@@ -1,0 +1,193 @@
+% =============================================================================
+\chapter{Resources, Credits, and Licence}\label{ch:resources}
+% =============================================================================
+
+\section{Where to read more}
+
+\begin{itemize}[leftmargin=*]
+\item \textbf{R47v0 Reference pages} (the source for most of this
+manual, including full annunciator, flag, error, function, and menu
+lists): \url{https://47calc.com/doc/doc.html}.
+\item \textbf{C47 community wiki} (the source for most of the
+narrative chapters): \url{https://gitlab.com/h2x/c47-wiki/-/wikis/home}.
+\item \textbf{C47 unofficial wiki on Miraheze}: \url{https://c47.miraheze.org}.
+\item \textbf{47calc.com FAQ}: \url{https://47calc.com/faq.html}.
+\item \textbf{c43 application notes} --- 28 worked examples and
+feature tours published alongside the firmware; the full list, with a
+link to the newest edition of each, is \autoref{ch:appnotes}.
+\item \textbf{R47: A Beginner's Journey} by Warren Young
+(tangentsoft.com): \url{https://tangentsoft.com/rpn/wiki?name=R47:+A+Beginner%27s+Journey}.
+A topically-organised end-user blog/wiki on the R47, with detailed
+articles on the character set (the Unicode-discrepancy table in
+\autoref{ch:alpha} is drawn from there), locale presets,
+swaps, battery diagnostics, USB-C behaviour, and an
+\emph{R47 programming-model differences from HP-42S} article.
+License: CC BY-NC-SA 4.0; factual content reused here under
+fair-use / non-copyrightable-fact principles with attribution.
+\item \textbf{rejig} by Warren Young --- the command-line
+translator that round-trips R47 programs between the UTF-8 text
+form used by every code block in this manual, the binary
+\texttt{.p47} understood by \cmdi{LOAD}{LOAD\,'PROG'}, HP-42S
+\texttt{.raw}, and several DM-series formats (DM32 / HP-32SII,
+HP-15C, HP-16C): \url{https://tangentsoft.com/rpn/rejig}.
+MIT-licensed (program) / CC BY-NC-SA 4.0 (documentation).
+\item \textbf{R47 Calculator Explorer} by Dan's Bees LLC:
+\url{https://47explorer.dansbeesllc.com/}. An interactive live
+calculator paired with a complete cross-referenced catalog of every
+key, softmenu, system flag, and constant. Search across 2\,600+
+items, click a key to read its plain-language explanation, browse
+the 99+ system flags. Machine-readable JSON exports
+(\texttt{/data/keys.json}, \texttt{/data/menus.json}) make it the
+practical reference for keyboard layout and menu structure --- the
+keyboard sketch in \autoref{ch:keyboard} is generated against
+this dataset.
+\item \textbf{47calc.com's application-note page}:
+\url{https://47calc.com/} $\to$ ``Application Notes''. A mirror,
+and it lags c43 --- prefer \autoref{ch:appnotes}, which is built
+from the upstream directory itself.
+\item \textbf{SwissMicros R47 product page}:
+\url{https://www.swissmicros.com/en/products/r47}.
+\item \textbf{SwissMicros forum}, where the development team and
+community discuss bugs, features, and tips:
+\url{https://forum.swissmicros.com/viewforum.php?f=41}.
+\item \textbf{WP\,34S Owner's Manual}, 3rd edition 3.3 (unofficial),
+by W.~Bonin et al. ---
+\url{https://literature.hpcalc.org/items/2265} (PDF). The
+structural inspiration for the present document: chapter ordering,
+the typographic conventions, the worked-example boxes, and many of
+the cross-reference tables follow the WP\,34S OM closely. Most
+WP\,34S programming examples run with cosmetic edits on C47/R47
+since the math kernel descends directly from WP\,34S.
+\item \textbf{\hpOM} --- the original reference for the
+keystroke programming model that C47/R47 still uses. 362 pages;
+the literature.hpcalc.org link above is the canonical archived
+scan.
+\item \textbf{\hpPET} --- 240 pages of worked solver, integration,
+matrix, statistics, and graphics programs. \emph{Almost every example
+runs unchanged on C47/R47}; see the porting checklist in
+\autoref{ch:programming}, Section ``Compatibility with HP-42S
+programs''.
+\item \textbf{An Alternative HP-42S/Free42 Manual} by Russ Jones
+--- a modernised re-presentation of the HP-42S reference material
+in 41 pages, useful as a tutorial-style cross-reference.
+\item \textbf{Free42} by T.~Okken
+(\url{https://thomasokken.com/free42/}) --- the open-source HP-42S
+re-implementation that DM42/C47 build on. The Free42 website includes
+a comprehensive function-reference section covering the full HP-42S
+behavioural subset, useful as a practical alphabetical lookup for
+C47/R47.
+\item \begin{sloppypar}\textbf{DMCP user manual} (the underlying SwissMicros platform):
+\url{https://technical.swissmicros.com/dm42/doc/dm42_user_manual.html}.\end{sloppypar}
+\item \textbf{Source code for C47/R47}:
+\url{https://gitlab.com/rpncalculators/c43} (historical name).
+\item \textbf{decNumber library}: Mike Cowlishaw's decimal arithmetic
+library that underpins the 34-digit precision.
+\url{https://speleotrove.com/decimal/}.
+\end{itemize}
+
+\section{Credits}
+
+This compilation rests on the work of many --- those who built the
+\href{https://gitlab.com/h2x/c47-wiki/-/wikis/home}{C47/R47 community
+wiki} it draws on, and those who have since read, corrected and
+extended this manual's own source (in alphabetical order, with their
+git pseudonyms where applicable):
+
+\begin{itemize}[leftmargin=*,nosep]
+\item \textbf{Ralf Ahlbrink} (\texttt{@raprism}) --- structural
+maintenance, ConTeXt rendering, build automation;
+\item \textbf{Hartmut Bromkamp} (\texttt{@DudeMcGee}) --- substantial
+content edits across multiple guides;
+\item \textbf{H2X} (\texttt{@h2x}) --- wiki host and curator;
+\item \textbf{Mike Leffel} --- contributions to programming-related
+pages;
+\item \textbf{Martin Lorang} (\texttt{@Over\_score}) --- content
+edits;
+\item \textbf{Philippe~M.} --- contributions to user-facing pages;
+\item \textbf{Robbert Jan van Meenen} (\texttt{@RJvM}) --- 47calc.com
+reference PDF maintainer;
+\item \textbf{Jaco Mostert} (\texttt{@Jaco}) --- bulk of the
+application-notes corpus (18 of the 28 in \autoref{ch:appnotes});
+\item \textbf{Michael Peter} --- content contributions;
+\item \textbf{Will Rutherdale} (\texttt{@wgrutherdale}) --- application
+note 0023 (Elliptic Functions), and sustained review of this manual
+itself: corrections and additions across the introductory,
+number-entry, tagging and mathematical chapters, together with error
+reports that prompted a good many more;
+\item \textbf{Armin Vosough} (\texttt{@avosough}) --- early wiki
+authorship, ``What is C47?'' / quick-start material;
+\item \textbf{Warren Young} --- tangentsoft.com R47 wiki, with
+detailed articles on the character set, setup, swaps, USB-C,
+battery health, programming-model differences (used here under
+CC BY-NC-SA 4.0 with attribution).
+\end{itemize}
+
+\noindent The firmware itself derives from \textbf{WP\,43}
+(W.~Bonin, P.~Dale, J.~Mostert, B.~Titmus and many others; see the
+\texttt{c43} and \texttt{wp43} GitLab repositories' git history for
+the full list),
+which derives from \textbf{WP\,34S} (W.~Bonin, P.~Dale), which
+derives from the HP-42S behaviour reverse-engineered by T.~Okken
+in Free42. The \texttt{decNumber} library is by M.~Cowlishaw
+(IBM, ICU License). The C47 display-font family was hand-crafted
+by the C47 team using FontCreator/FontForge.
+Apologies in advance for any contributor omitted here ---
+please raise an issue on the wiki repository and the next edition
+will fix it.
+
+This document is a compilation; nothing in it is original
+mathematical or technical content. Where it adds value is in the
+curation: bringing the upstream reference pages and the more
+conversational community wiki into a single book-length narrative,
+in the style of the WP\,34S Owner's Manual.
+
+\subsection{Reference-data provenance}
+
+The command names, soft-menu layouts, flag lists and keyboard tables in
+this manual are generated from the calculator's own source rather than
+transcribed, so they are only as current as the snapshot they were built
+from. This edition was compiled against:
+
+\IfFileExists{../input/provenance.tex}{%
+  \input{../input/provenance.tex}%
+}{%
+  % No generated provenance (input/ is gitignored, so this is every CI
+  % build). Fall back to the hand-maintained firmware macros rather than
+  % printing nothing --- the firmware version is the fact a reader
+  % actually needs, and it is also stamped on page 2.
+  \begin{description}
+    \item[Calculator firmware] c43/c47 \fwVersion\ (branch
+      \texttt{\fwBranch}, commit \texttt{\fwCommit}, \fwDate)
+  \end{description}
+  \noindent\emph{Built without the RefDB47 reference database, so the
+  database and application-note revisions are not recorded here. Run
+  \texttt{make refdb47-data} and rebuild for the complete set.}
+}
+
+\section{Licence}
+
+The upstream R47v0 reference pages are
+\textcopyright\ The C47/R47 Development Team. The C47 wiki is
+\textcopyright\ 2023--2026 The C47 Development Team. Both are
+released under the GNU Free Documentation License v1.3 or later, with
+no Invariant Sections, no Front-Cover Texts, and no Back-Cover Texts.
+This derivative compilation is released under the same terms; see
+\url{https://www.gnu.org/licenses/fdl-1.3.html} for the full licence
+text.
+
+\section{Final note}
+
+If you find errors, missing or misleading explanations about calculator
+functions, then please create \emph{preferably} a merge request with direct
+\texttt{tex}-file changes or a description of suggested changes in
+\texttt{tex/TODO.md}. Do this for the \emph{LaTeX} branch of
+\href{https://gitlab.com/h2x/c47-wiki}{the `C47 Wiki' Gitlab repository}.
+Another option would be to create an issue (via `Work Items') on this Gitlab
+site, but due to the additional work, attention and editing actions can be
+significantly delayed. If you have any questions about procedures, you can post
+in the SwissMicros forum, section `R47/C47'.
+
+The upstream reference and ultimately the source code is the source of truth;
+this manual is a community compilation that aims to track it.
+
+`Happy calculating!'

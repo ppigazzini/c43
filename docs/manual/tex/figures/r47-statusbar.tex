@@ -1,0 +1,34 @@
+% Schematic R47 status bar
+\begin{tikzpicture}[
+    every node/.style={font=\scriptsize\sffamily},
+    zone/.style={draw,thin,minimum height=0.55cm,inner sep=2pt,fill=blue!4},
+]
+\def\W{15.5}
+\node[zone,minimum width=2.0cm,anchor=west] (date) at (0,0) {\ttfamily 2026-05-02};
+\node[zone,minimum width=1.6cm,anchor=west] (time) at (date.east) {\ttfamily 12:34};
+\node[zone,minimum width=1.0cm,anchor=west] (cpx)  at (time.east) {\(\angle\)\(\,\mathbb{C}\)};
+\node[zone,minimum width=1.0cm,anchor=west] (ang)  at (cpx.east)  {\(^{\circ}\)};
+\node[zone,minimum width=2.0cm,anchor=west] (frac) at (ang.east)  {\ttfamily a\,\(_b\)/64};
+\node[zone,minimum width=1.4cm,anchor=west] (int)  at (frac.east) {\ttfamily 64:2};
+\node[zone,minimum width=0.8cm,anchor=west] (oc)   at (int.east)  {\(\circ_o\)};
+\node[zone,minimum width=1.0cm,anchor=west] (tvm)  at (oc.east)   {END};
+\node[zone,minimum width=0.8cm,anchor=west] (ss)   at (tvm.east)  {\textbf{8}};
+\node[zone,minimum width=0.8cm,anchor=west] (alf)  at (ss.east)   {A\,a};
+\node[zone,minimum width=0.8cm,anchor=west] (bat)  at (alf.east)  {\(\Box\)};
+\node[zone,minimum width=0.6cm,anchor=west] (usb)  at (bat.east)  {\(\leftrightarrow\)};
+
+% labels below
+\node[anchor=north,font=\tiny] at (date.south)  {date};
+\node[anchor=north,font=\tiny] at (time.south)  {clock};
+\node[anchor=north,font=\tiny] at (cpx.south)   {complex};
+\node[anchor=north,font=\tiny] at (ang.south)   {angle};
+\node[anchor=north,font=\tiny] at (frac.south)  {fraction};
+\node[anchor=north,font=\tiny] at (int.south)   {word};
+\node[anchor=north,font=\tiny] at (oc.south)    {ovf/c};
+\node[anchor=north,font=\tiny] at (tvm.south)   {TVM};
+\node[anchor=north,font=\tiny] at (ss.south)    {stack};
+\node[anchor=north,font=\tiny] at (alf.south)   {alpha};
+\node[anchor=north,font=\tiny] at (bat.south)   {batt};
+\node[anchor=north,font=\tiny] at (usb.south)   {USB};
+
+\end{tikzpicture}

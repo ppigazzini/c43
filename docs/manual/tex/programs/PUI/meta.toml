@@ -1,0 +1,6 @@
+name = "PUI"
+description = "Power/voltage/current relation P = U·I as a 3-MVAR solver function (rearranged so the residual is zero at solution). Demonstrates the MVAR/SOLVE pattern in ch:equations."
+skip = "Solver MVAR program; driven via ADV SOLVE, not by direct xeq with stack args."
+
+[mode]
+drg = "DEG"

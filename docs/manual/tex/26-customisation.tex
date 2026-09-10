@@ -1,0 +1,203 @@
+% =============================================================================
+\chapter{Customisation Recipes}\label{ch:custom}
+% =============================================================================
+
+A grab-bag of small tweaks that most users want sooner or later. All
+assume you will \cmd{SAVEAUT} when you are done.
+
+\paragraph{Decimal comma instead of dot.} \fkey{DISP} \cmd{RADIX}.
+For full European-style number display in one shot, navigate to the
+top of the \cmd{DISP} menu and pick \texttt{S.EUR}.
+
+\paragraph{Pick a regional preset.} Page~3 of the \fkey{DISP} menu
+exposes six pre-canned locale settings, each adjusting time format,
+date format, radix separator, and the grouping rules for the
+integer and fractional parts of a number:
+
+\begin{tabular}{@{}l l l c l l@{}}
+\toprule
+\textbf{Preset} & \textbf{Time} & \textbf{Date}       & \textbf{Radix} & \textbf{Integer grp.}     & \textbf{Fraction grp.} \\
+\midrule
+\cmd{S.CHN} (China)  & 24-hour & YYYY-MM-DD          & \cmdmenu{PER.} & 4, \cmdmenu{COM,}          & 4, \cmdmenu{COM,} \\
+\cmd{S.EUR} (Europe) & 24-hour & DD.MM.YYYY          & \cmdmenu{COM,} & 3, \cmdmenu{SPC}          & 3, \cmdmenu{SPC} \\
+\cmd{S.IND} (India)  & 24-hour & DD.MM.YYYY          & \cmdmenu{PER.} & mixed 3+2, \cmdmenu{COM,}  & 2, \cmdmenu{COM,} \\
+\cmd{S.JPN} (Japan)  & 24-hour & YYYY-MM-DD          & \cmdmenu{PER.} & 3, \cmdmenu{SPC}          & 3, \cmdmenu{SPC} \\
+\cmd{S.UK}  (UK)     & 12-hour & DD.MM.YYYY          & \cmdmenu{PER.} & 3, \cmdmenu{SPC}          & 3, \cmdmenu{SPC} \\
+\cmd{S.USA} (USA)    & 12-hour & MM/DD/YYYY          & \cmdmenu{PER.} & 3, \cmdmenu{COM,}          & \cmdmenu{NONE} \\
+\midrule
+\cmd{S.DFLT}         & --      & ship default        & --    & --                & -- \\
+\bottomrule
+\end{tabular}
+
+\noindent Separator names (\cmdmenu{SPC}, \cmdmenu{COM,}, \cmdmenu{PER.},
+\cmdmenu{NONE}) match Table~\ref{tab:regional}. Each preset is a macro
+that sets a coordinated bundle of flags (\flag{TDM24},
+\flag{YMD}/\flag{DMY}/\flag{MDY}, \flag{RADIX,}/\flag{RADIX.},
+\flag{IPGRP\textit{n}}, \flag{FPGRP\textit{n}}, \dots) plus the
+associated regional settings such as week-start day and the date of
+Gregorian calendar adoption. After applying a preset you can still
+tweak individual flags --- the preset is a starting point, not a
+lock-in.
+
+\paragraph{Imaginary unit \texttt{j} instead of \texttt{i}.}
+\fkey{DISP} \cmd{CPXⅉ} (toggles \flag{CPXⅉ}).
+
+\paragraph{Show a continuous battery icon.}
+\menuati{SYS.FL}{SYS.FL.4}{g F5} toggle \flag{SBbatV}. The icon fills
+proportionally to voltage between $2.05$ and $3.05\,\mathrm{V}$.
+
+\paragraph{Open the \menu{HOME} menu when all menus are closed,
+instead of the bare stack.} Set \flag{HOMEb}; clear \flag{MyMb}. The
+two flags are mutually exclusive.
+
+\paragraph{Show \texttt{MyMenu} on triple-shift.} On hardware with
+\texttt{[f/g]} (single-shift, e.g.\ DM42 + C47), set \flag{MyM\bsmash}.
+On dual-shift R47 hardware, ensure \flag{KEY.LP} is set so a
+long-press of \gkey{} gets you there.
+
+\paragraph{Redefine the \texttt{$\Sigma$+} key for fraction toggling
+in normal mode.} \gkey{KEYS} \texttt{$\to$+NRM}, find
+\cmd{a b/c}, assign. Original \cmdM{$\Sigma$+} is reachable
+via \menuat{STAT}{F1}.
+
+\paragraph{Hide demo content.}
+\cmd{DELPALL} (programs), \cmd{CLREGS} (registers), \cmd{DELBkup}
+(backup files), then \cmd{RESET}; finally remove
+\texttt{testPgms.bin} and \texttt{XEQM*.txt} from the flash drive
+over USB.
+
+\paragraph{Run-on power.} Clear \flag{AUTOFF}: the calculator stays
+on indefinitely. Pair with \flag{SLOW} to reduce battery drain.
+
+\paragraph{Auto-start a program.} Set \flag{AUTXEQ} and have a global
+\cmdi{LBL}{LBL\,'00\_AUTO'} (or whatever name you choose, picked up by name)
+ready in flash. The program runs as soon as the calculator wakes up.
+
+\paragraph{Add \cmd{SAVEAUT} to MyMenu.} Open MyMenu (long-press
+\gkey{} or via the \cmd{CAT.MENUS} \cmd{MyMenu} entry), \gkey{ASN}
+\fkey{CAT} \cmd{FCNS}, scroll to \cmd{SAVEAUT}, \key{ENTER},
+\key{EXIT}, then press the soft-button position you want. From now on
+``save my current state as the auto-load default'' is one tap away.
+
+\paragraph{Indian number formatting.} \fkey{DISP} \cmd{S.IND}, or
+manually \cmdi{IPGRP}{IPGRP\,2} and \cmdi{IPGRP1}{IPGRP1\,3}.
+
+\paragraph{Long-press control.} \fkey{PREF}, third page, navigate to the
+flags \flag{F.14}, \flag{F.124}, \flag{F.1234}, \flag{M.14},
+\flag{M.124}, \flag{M.1234}, \flag{fg.OFF}, \flag{fg.LIM},
+\flag{fg.FUL}, \flag{g.2Tp}, \flag{SH.4s}; pick the cycle behaviour
+you prefer.
+
+\paragraph{HP-42S-style stack discipline.}
+\cmd{SSIZE4} (4-stack), clear \flag{eRPN} (classical RPN), set
+\flag{$\leftarrow$DROP} appropriately for your taste on the backspace
+key. \cmd{SAVEAUT} as ``HP42S compat''.
+
+\paragraph{Dark, minimal status bar.} Clear \flag{SBwoy},
+\flag{SBcr}, \flag{SBoc}, \flag{SBmx}, \flag{SBprn}, \flag{SBser}.
+Keep only date, time, ADM, fraction, integer, stack-size, and
+battery. Re-enable any you find you miss.
+
+\paragraph{Bigger clock display.}  In the DMCP settings (\menuat{PREF}{F1}
+\cmd{DMCP} \texttt{5}), set the clock font size; the C47/R47 firmware
+respects it.
+
+\paragraph{Swap units in unit conversions.}  \flag{CONVⓗⓟ}
+toggles between ``\texttt{from} $\to$ \texttt{to}'' and ``\texttt{to}
+$\to$ \texttt{from}'' soft-buttons in the conversion menus.
+\flag{CONVⓤⓢ} toggles between US and UK customary units.
+
+\paragraph{Custom MyMenu ribbon.} The \cmd{RIBBONS} menu (\gkey{KEYS}
+\cmd{RIBBONS}) has ten preset ribbons across two pages (\cmd{M.CPX},
+\cmd{M.ENG}, \cmd{M.FIN}, \cmd{M.SAV}, \cmd{M.C47}, \cmd{M.R47}, and
+the fuller \cmd{M.FIN+}/\cmd{M.SAV+}/\cmd{M.C47+}/\cmd{M.R47+} on
+page 2 --- see \autoref{ch:assignment}, \emph{The ten built-in
+MyMenu ribbons}). Pick whichever fits the task, then customise the
+upper rows from there. \cmd{SAVEAUT} to keep.
+
+\paragraph{Two startup configurations.}  Save your everyday config
+with \cmd{SAVEAUT}, plus a special-purpose one with
+\cmdi{SAVEST}{SAVEST\,'work'}; switch via \cmdi{LOADST}{LOADST\,'work'} when needed.
+Or use \cmdi{STOCFG}{STOCFG\,n} / \cmdi{RCLCFG}{RCLCFG\,n} for in-RAM switching with
+no file I/O.
+
+\paragraph{Cleaner equation entry.} Set \flag{MULT$\times$} to your
+preferred multiplication symbol; clear \flag{CPXmul} so the imaginary
+unit is appended without a multiplication mark.
+
+\paragraph{Proportional grouping for very long integers.}
+\cmdi{IPGRP1x}{IPGRP1x\,9}: the first group from the radix mark can run to nine
+digits before the next separator kicks in. Useful for displaying SSN
+or telephone numbers as continuous strings.
+
+\section{Setting groups as named programs}
+
+The previous section listed individual setting changes. A natural
+extension is to bundle a whole ``persona'' into a one-button program,
+so that switching between, say, European-engineering mode and
+US-finance mode takes a single \cmd{XEQ}.
+
+Every soft-menu setting in the calculator is a programmable
+command: \cmdi{SIG}{SIG\,3}, \cmd{ENGOVR}, \cmdi{DMX}{DMX\,12},
+\cmdi{SF}{SF\,'IRFRAC'}, \cmdi{CF}{CF\,'CONVⓗⓟ'}, \cmd{S.EUR},
+\cmd{RWDOT\,⋅}, \cmdi{HIDE}{HIDE\,31}, \cmdi{RNG}{RNG\,6143}, \cmd{SSIZE8},
+and so on. Putting them all into a single labelled program turns
+``my preferred setup'' into a saveable, shareable artefact.
+
+\subsection*{Example: a \texttt{SETT} program}
+
+The firmware distribution ships a representative \texttt{SETT.p47}
+in \texttt{PROGRAMS/}. It is a 29-step program that imposes one
+author's preferred European-engineering persona:
+
+\begin{example}
+\rpnprogram{SETT}
+
+\noindent To install: enter the steps in PEM, leave program-entry
+mode, save the binary with \cmdi{WRITEP}{WRITEP\,'SETT'} and the readable
+form with \cmdi{XPORTP}{XPORTP\,'SETT'}. To activate: \cmdi{XEQ}{XEQ\,'SETT'}.
+\end{example}
+
+\noindent A second program could impose a finance persona
+(\cmdi{FIX}{FIX\,2}, \cmd{RWDOT\,⋅}, US conventions, \cmd{CONVⓗⓟ} set,
+\dots) --- switching is then two keystrokes.
+
+\subsection*{Settings the example covers}
+
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Setting} & \textbf{Default} & \textbf{What the example sets} \\
+\midrule
+Display              & SIG/FIX/ENG cycle  & \cmdi{SIG}{SIG\,3} with \cmd{ENGOVR} \\
+Radix                & comma              & wide dot \\
+Multiplier glyph     & $\times$           & $\cdot$ \\
+Complex unit         & $i$ on the right   & $j$ on the left (\cmd{CPXⅉ}, \cmd{CPXmul} clear) \\
+Conversions          & destination on key & \cmd{CONVⓗⓟ} clear (source on key) \\
+Fractions            & off                & \cmd{IRFRAC}, \cmd{PROPFR}, \cmd{DENANY}, \cmdi{DMX}{DMX\,12} \\
+Number range         & $\pm 6145$         & $\pm 6143$ \\
+Tiny numbers         & shown to last digit & \cmdi{HIDE}{HIDE\,31} ($\le 10^{-31}$ shows as $\approx 0$) \\
+Long-integer font    & large              & small (42-digit width); \cmdM{d$\mathbb{Z}$.0} \\
+Stack                & 4-level classic    & 8-level (\cmd{SSIZE8}) with eRPN entry \\
+Exceptions           & complex \& $\infty$ allowed & kept on \\
+\bottomrule
+\end{tabular}
+
+\subsection*{Beyond the example}
+
+A few settings the SETT example leaves at default but which you
+might program into a variant:
+
+\begin{itemize}[leftmargin=*,nosep]
+\item \flag{BASEⓗⓟ}: when set, \cmd{HEX}/\cmd{DEC}/\cmd{OCT}/\cmd{BIN}
+affect only $X$, not the whole stack --- useful when you want $X$ in
+a different base than $Y$/$Z$/$T$.
+\item \cmdi{dSI}{dSI\,1}: shrink the base-mode top banner from 3 lines to
+1 (or 0 for none).
+\item \flag{PFX.All}: extend the SI-prefix range from peta/femto
+($\pm 10^{15}$) to quetta/quecto ($\pm 10^{30}$).
+\item \cmdi{SDIGS}{SDIGS\,16}: reduce the solver's working precision from
+the default 34 down to 16 for faster iteration. Restore
+\cmdi{SDIGS}{SDIGS\,34} afterwards.
+\item \cmdM{i\,$\mathbb{R}$}: force NIM to interpret numbers without a decimal
+as Real rather than Long Integer.
+\end{itemize}

@@ -1,0 +1,165 @@
+% =============================================================================
+\chapter{Status Bar Annunciators}\label{ch:statusbar}
+% =============================================================================
+
+The top line of the display is the status bar. It is divided into
+small zones, each controlled by a master ``\flag{SB\textit{xxx}}''
+flag that decides whether the annunciator is shown at all, plus the
+underlying mode flag that decides \emph{what} is shown. Disabling an
+\flag{SB} flag silences the corresponding annunciator entirely;
+disabling the underlying flag may simply change which symbol appears.
+
+\begin{figure}[ht]
+\centering
+\input{figures/r47-statusbar.tex}
+\caption{Schematic layout of the R47 status bar with default settings.}
+\label{fig:statusbar}
+\end{figure}
+
+\section{The annunciator zones, left to right}
+
+\begin{enumerate}[leftmargin=*]
+\item \textbf{Date} (\flag{SBdate}, \flag{YMD}/\flag{DMY}/\flag{MDY}).
+The current date in the chosen format.
+\item \textbf{Time} (\flag{SBtime}, \flag{TDM24}). The current
+24-hour or 12-hour clock.
+\item \textbf{Week of year} (\flag{SBwoy}). Optional;
+\ann{Ww\#-d\#} format. Useful for ISO calendar work.
+\item \textbf{Complex result} (\flag{SBcr}). Whether complex results
+are produced from real inputs (\flag{CPXRES}).
+\item \textbf{Complex notation} (\flag{SBcpx}). Polar (\ann{$\odot$})
+or rectangular (\ann{$\angle$}) tag for the current complex.
+\item \textbf{Angular display mode} (\flag{SBang}). Symbol for the
+current ADM: $^\circ$, rad, grad, $\cdot\pi$, $^\circ$\,'\,''.
+\item \textbf{Fractions / \texttt{\#BASE}} (\flag{SBfrac}). One zone
+that doubles for fraction modes and base modes.
+\item \textbf{Word size} (\flag{SBint}). Width and signedness of the
+short-integer mode (\ann{64:2}, \ann{32:u}, \ann{8:s}, \dots).
+\item \textbf{Stack size / eRPN} (\flag{SBss}). Digit \ann{8} or
+\ann{4}, normal font for eRPN, inverted for classical.
+\item \textbf{Status icons}: alpha mode (\ann{A\,a\,$\infty$}), busy,
+program running, program waiting, stopwatch running, printer, serial
+I/O, USER, battery, USB, shift state.
+\end{enumerate}
+
+\section{The full annunciator table}
+
+\begin{longtable}{@{}p{0.18\textwidth}p{0.18\textwidth}p{0.55\textwidth}@{}}
+\caption{Selected status-bar annunciators.}
+\label{tab:annunciators-full}\\
+\toprule
+\textbf{Symbol(s)} & \textbf{Master flag} & \textbf{Meaning / mode flag} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Symbol(s)} & \textbf{Master flag} & \textbf{Meaning / mode flag} \\
+\midrule
+\endhead
+\ann{YYYY-MM-DD} \ldots & \flag{SBdate} & Date format: \flag{YMD}/\flag{DMY}/\flag{MDY}. \\
+\ann{HH:MM} / \ann{HH:MMam/pm} & \flag{SBtime} & Clock format set by \flag{TDM24}. \\
+\ann{Ww\#-d\#} & \flag{SBwoy} & Week of year and day number, ISO/Middle East/US rule. \\
+\ann{$^\circ$}, \ann{$^\circ\,'\,''$}, \ann{rad}, \ann{grad}, \ann{$\cdot\pi$} & \flag{SBang} & Current ADM. \\
+\ann{$\angle$}, \ann{$\odot$} & \flag{SBcpx} & Rectangular vs.\ polar complex notation (\flag{POLAR}). \\
+\ann{$\mathbb{C}$}, \ann{$\mathbb{R}$} & \flag{SBcr} & Whether complex results are allowed (\flag{CPXRES}). \\
+\ann{a$_b$/n} \ldots & \flag{SBfrac} & Fraction mode + \texttt{\#BASE} mode + \texttt{KEY$_{a-f}$}. \\
+\ann{<w>:<m>} & \flag{SBint} & Word size and sign mode for short integers. \\
+\ann{$\circ_o$}, \ann{$\circ_c$} & \flag{SBoc} & Overflow / carry. \\
+\ann{wrap} / \ann{grow} & \flag{SBmx} & Matrix-edit boundary behaviour (\flag{GROW}). \\
+\ann{END} / \ann{BEG} & \flag{SBtvm} & TVM end-/begin-payments mode (\flag{ENDPMT}). \\
+\ann{8} / \ann{4} & \flag{SBss} & Stack size (\flag{SSIZE8}); inverted means classical RPN. \\
+\ann{$\circlearrowright$} & \flag{SBstw} & Stopwatch running. \\
+\ann{⎙} (printer) & \flag{SBprn} & Printing active (\flag{PRINTS}). \\
+\ann{$\updownarrow$} & \flag{SBser} & Serial I/O active. \\
+\ann{f} / \ann{g} & \flag{SBshfR} & Shift state, displayed left or right of the bar. \\
+\ann{USER} & --- & USER-mode keymap is active. \\
+\ann{(battery)} & \flag{SBbatV} & Detailed battery indicator vs.\ low-only icon. \\
+\ann{(USB)} & --- & Calculator running on USB power. \\
+\ann{P}, \ann{$\boxtimes$}, \ann{$\square$} & --- & Program running / waiting / busy. \\
+\ann{A}, \ann{a}, \ann{$\infty$} & --- & Alpha case lock indicator. \\
+\bottomrule
+\end{longtable}
+
+\begin{tip}
+If you find the status bar visually noisy, clear the
+\flag{SB\textit{xxx}} flags you do not need (the
+\texttt{CFLG (SYS.FL)} menu groups them) rather than the underlying
+mode flags --- you keep the behaviour but lose the annunciator.
+\end{tip}
+
+\section{Showing the battery voltage}
+
+By default the battery indicator shows up only when the cell is low
+(the small \ann{$\square$} icon). To get a continuously visible
+battery-fill icon proportional to the actual voltage between
+$2.054\,\mathrm{V}$ and $3.045\,\mathrm{V}$, set \flag{SBbatV}: in
+\menuat{PREF}{F6} navigate by the \key{S} key to the flags that
+start with S, find \flag{SBbatV}, and toggle it.
+
+\section{Setting the date and time}
+
+The system clock lives in DMCP, not in the C47/R47 firmware. Reach it
+via \menuat{PREF}{F1} \texttt{DMCP} (R47) or \menuat{MODE}{f F1}
+(C47), then the DMCP entry \texttt{5.~Settings}. Press \key{EXIT}
+several times to return.
+
+\section{Temporary information}
+
+A second informational area, just below the status bar in the
+top-left corner of the stack zone, shows transient ``what just
+happened'' notes: \texttt{CLSTK}, \texttt{Norml: PDF}, the long-press
+key feedback, etc. These are TIs (Temporary Information) and clear on
+the next operation. They are not part of the status bar proper.
+
+\section{Customising what gets shown}
+
+Most of the SB-flags can be toggled from \menuat{PREF}{F6}; the
+relevant menu pages are 1--6. The full list:
+
+\begin{itemize}[leftmargin=*,nosep]
+\item \flag{SBshfR} -- show shift indicator on the right (otherwise
+left).
+\item \flag{SBdate}, \flag{SBtime} -- date and time visibility.
+\item \flag{SBwoy} -- week of year.
+\item \flag{SBcr}, \flag{SBcpx}, \flag{SBang} -- complex/angle.
+\item \flag{SBfrac} -- fraction/\texttt{\#BASE}.
+\item \flag{SBint} -- short-integer word/sign.
+\item \flag{SBoc} -- overflow/carry.
+\item \flag{SBmx} -- matrix edit mode.
+\item \flag{SBtvm} -- TVM end/begin.
+\item \flag{SBss} -- stack size / eRPN.
+\item \flag{SBstw} -- stopwatch running.
+\item \flag{SBprn}, \flag{SBser} -- printer / serial I/O.
+\item \flag{SBbatV} -- detailed battery icon.
+\end{itemize}
+
+\section{Reading the icon area}
+
+The right-hand icons appear only when their condition is true:
+
+\begin{itemize}[leftmargin=*,nosep]
+\item Alpha (\ann{A}, \ann{a}, \ann{$\infty$}) --- AIM is active and
+shows the case-lock state.
+\item Busy (\ann{$\square$}) --- the calculator is computing.
+\item Program running (\ann{P}) --- a program is mid-execution.
+\item Program waiting (\ann{$\boxtimes$}) --- a program is paused for
+\cmd{INPUT} or \cmd{PROMPT}.
+\item Stopwatch (\ann{$\circlearrowright$}).
+\item Printer (\ann{⎙}) --- the IR printer is enabled.
+\item Serial I/O (\ann{$\updownarrow$}).
+\item USER (\ann{USER}, inverted) --- USER-mode keymap is active.
+\item Battery / USB icons.
+\end{itemize}
+
+\section{Putting it together}
+
+A typical R47 status bar at default settings looks roughly like
+
+\begin{quote}\ttfamily
+2026-05-02\ \ 12:34\ \ \(\angle\)\,\textdegree\ \ 64:2\ \ 8\ \ END\ \ ⎙
+\end{quote}
+
+\noindent reading: ISO date, 24-hour time, rectangular complex with
+ADM degrees, 64-bit two's complement short integer mode, 8-stack
+with eRPN, TVM end-payments, USB connected. Each piece can be turned
+off independently. Most users settle on a slimmed-down bar after a
+few weeks of use.

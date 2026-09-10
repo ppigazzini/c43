@@ -1,0 +1,32 @@
+# Metadata for the γ_Brent program in tex/programs/gamma_Brent/program.rpn.
+#
+# The on-disk directory is ASCII (`gamma_Brent`) because LaTeX's
+# `\input{programs/<dir>/program.rpn}` (driven by \rpnprogram) runs
+# through l3 file-name expansion that chokes on a non-ASCII path
+# component. The program's entry label and the `name` field below are
+# the Greek `γ_Brent` — that is what the chapter prose discusses, what
+# renders in the PDF, and what the headless checker `xeq`s.
+#
+# Euler–Mascheroni constant γ by Brent's formula (C47 AppNote 009,
+# revised — see the chapter prose for the numer/denom naming
+# correction). Four labels in one file:
+#
+#   γ_Brent  entry point; drives two Σn sums (denom, numer) over
+#            k=1..100 and returns numer/denom = γ directly.
+#   denom    one denominator term:  (30^k/k!)^2
+#   numer    one numerator term:    denom-term × (H_k − ln 30)
+#   HarmN    per-term body of the inner harmonic-number Σn (1/x)
+#
+# n = 30, p = 2, 100 terms → ~24 digits of γ.
+
+name = "γ_Brent"
+description = "Euler–Mascheroni γ by Brent's formula (AppNote 009, revised); entry LBL 'γ_Brent'; n=30 p=2 100 terms → ~24 digits."
+
+[mode]
+drg = "DEG"
+
+[[case]]
+name = "n30-p2"
+stack_in = []
+expect_stack = [0.5772156649015328606065121]   # γ to 25 sig digits
+tolerance = 1e-22

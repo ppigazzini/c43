@@ -1,0 +1,300 @@
+% =============================================================================
+\chapter{Statistics, Regression, and Distributions}\label{ch:stats}
+% =============================================================================
+
+\section{Entering data}\label{sec:stats-enter}
+
+Data are kept in the system matrix \cmd{STATS}. To add an $(x, y)$
+pair, place $y$ in $Y$ and $x$ in $X$, then press \cmdM{$\Sigma$+}; to
+subtract, \cmdM{$\Sigma-$}. \cmdM{n$\Sigma$} returns the count,
+\cmdM{CL$\Sigma$} clears the data set.
+
+\begin{warning}
+\textbf{Pair order.} \cmdM{$\Sigma+$} consumes $y$ first
+($y$ goes into $Y$ before \cmd{ENTER}; then $x$ goes into $X$).
+This is the opposite of the order most people write on paper
+(``the $x$-coordinate first''), and getting it backwards over a
+whole data set is a common slip.  When you notice after the
+fact, swap columns~1 and~2 of \cmd{STATS} in place using the
+\texttt{'SwapXY'} program in \autoref{ch:programming},
+example~\ref{example:swapxy}; the accumulators are
+recomputed automatically.
+\end{warning}
+
+If you only have one-dimensional data, just put the $x$ values in
+$X$ and press \cmdM{$\Sigma$+}; whatever happens to be in $Y$ at the
+time becomes the $y$ component of the row, but the $y$-using
+statistics (slope, intercept, $\bar{y}$, $\Sigma y$, $\dots$) become
+meaningless.
+
+\cmd{STATS} can also be assigned by hand: \cmdi{STO}{STO\,STATS} a properly
+sized matrix and the accumulator set is recomputed. \cmd{STATS} is
+saved in state files; loading a state recomputes the accumulators
+automatically.
+
+\section{Statistics, regression, best fit}
+
+\begin{sloppypar}
+Beyond the textbook means and standard deviations, R47 maintains the
+full $\Sigma x, \Sigma y, \Sigma x^2, \Sigma xy, \Sigma x^2 y$,
+$\Sigma \ln x, \Sigma \ln y, \Sigma \ln x \cdot \ln y$ and so on
+(see the upstream \texttt{R47v0\_Function\_catalog}
+for the complete list of accumulators).
+\end{sloppypar}
+
+The means menu offers arithmetic ($\bar{x}$), geometric ($\bar{x}_g$),
+harmonic ($\bar{x}_h$), quadratic ($\bar{x}_\mathrm{rms}$), and
+weighted ($\bar{x}_w$) variants. Standard errors $s_m, s_{mw}$ and
+population vs.\ sample standard deviations $\sigma, \sigma_w, s, s_w$
+are all available.
+
+\subsection{The summary statistics functions}
+
+\begin{tabularx}{\textwidth}{lX}
+\toprule
+\textbf{Cmd} & \textbf{Returns} \\
+\midrule
+\cmdM{n$\Sigma$}            & number of data points \\
+\cmdM{$\bar{x}$}            & mean of $x$, mean of $y$ on stack \\
+\cmdM{$\bar{x}_g$}          & geometric mean \\
+\cmdM{$\bar{x}_h$}          & harmonic mean \\
+\cmdM{$\bar{x}_\mathrm{rms}$} & root mean square (quadratic mean) \\
+\cmdM{$\bar{x}_w$}          & weighted mean \\
+\cmd{s}                    & sample standard deviation \\
+\cmdM{$\sigma$}             & population standard deviation \\
+\cmdM{s$_m$}, \cmdM{s$_{mw}$} & standard error of mean, weighted \\
+\cmd{COV}                  & covariance \\
+\cmd{CORR}                 & correlation coefficient $r$ \\
+\cmdM{x$_\mathrm{min}$}, \cmdM{x$_\mathrm{max}$}, \cmdM{x$_\mathrm{medn}$} & min, max, median \\
+\cmdM{x$_{Q1}$}, \cmdM{x$_{Q3}$} & first and third quartile \\
+\cmdM{x$_\mathrm{range}$}, \cmdM{x$_\mathrm{mad}$} & range, median absolute deviation \\
+\cmdM{x$_\mathrm{sum}$}     & total $\sum x$ \\
+\cmd{LR:a0}, \cmd{LR:a1}, \cmd{LR:a2} & regression coefficients (after \cmd{L.R.}) \\
+\bottomrule
+\end{tabularx}
+
+\section{Regression and best-fit selection}\label{sec:linF}
+
+The \menu{MODEL} sub-menu of \menu{REGR} controls which curve-fit
+families are tried by \cmd{L.R.}\ or \cmd{PLSTAT}. Each family adds
+a power-of-two flag bit to \cmd{BestF}:
+
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Family} & \textbf{Bit} & \textbf{Form} \\
+\midrule
+\cmd{LinF}     & 1   & $y = a_0 + a_1 x$ \\
+\cmd{ExpF}     & 2   & $y = a_0\,\mathrm{e}^{a_1 x}$ \\
+\cmd{LogF}     & 4   & $y = a_0 + a_1 \ln x$ \\
+\cmd{PowerF}   & 8   & $y = a_0 x^{a_1}$ \\
+\cmd{RootF}    & 16  & $y = a_0\,a_1^{1/x}$ \\
+\cmd{HypF}     & 32  & $y = (a_0 + a_1 x)^{-1}$ \\
+\cmd{ParabF}   & 64  & $y = a_0 + a_1 x + a_2 x^2$ \\
+\cmd{CauchF}   & 128 & Cauchy peak \\
+\cmd{GaussF}   & 256 & Gaussian peak \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\cmd{AllF} sets all 511 bits; \cmd{ResetF} returns to linear-only;
+\cmd{OrthoF} switches to orthogonal regression. After \cmd{L.R.}, the
+family with the highest correlation coefficient is marked, and the
+coefficients $a_0, a_1, a_2$ end up in \cmd{LR:a0}, \cmd{LR:a1},
+\cmd{LR:a2}.
+
+\cmd{PLSTAT} plots the data plus the chosen regression line;
+\cmd{ASSESS} cycles through the chosen models with their lines
+overlaid, useful when several fits are competitive.
+
+\subsection{Example: linear regression}
+
+Population census data: time series $t = 1990, 2000, 2010, 2020$ and
+\(y = 5.27, 6.12, 6.93, 7.79\) (world population in billions, rough).
+Predict $y$ at $t = 2030$.
+
+\begin{example}
+Reset stats: \texttt{CL$\Sigma$}.
+
+Enter the four points:
+\begin{quote}\ttfamily
+5.27 ENTER 1990 $\Sigma$+ \\
+6.12 ENTER 2000 $\Sigma$+ \\
+6.93 ENTER 2010 $\Sigma$+ \\
+7.79 ENTER 2020 $\Sigma$+
+\end{quote}
+\noindent (Note: the first input is $y$ in $Y$ and the time $t$
+in $X$.)
+
+\medskip\noindent Run \cmd{ResetF} (only linear), then \cmd{L.R.}:
+the result is the slope $a_1 \approx 0.0838$ billion/year and the
+intercept $a_0 \approx -161.3$.
+
+\medskip\noindent Predict for 2030:
+\texttt{2030 LR:a1 \(\times\) LR:a0 +} gives roughly $8.62$ billion.
+\end{example}
+
+\noindent The correlation coefficient \cmd{CORR} is $0.9999$ ---
+the data fit a straight line very closely.
+
+\begin{tip}
+\textbf{Forced zero-intercept variant.} The catalog has no
+built-in for the one-parameter model $y = a_1 x$, but every
+accumulator the closed-form solution needs
+($\sum xy$, $\sum x^2$, $\sum y^2$, $n\Sigma$) is already
+maintained by \cmdM{$\Sigma+$}. The \texttt{'LR0'} program in
+\autoref{ch:programming},
+example~\ref{example:lr0}, reads them and reports
+$a_1$ together with the standard deviation $s_{a_1}$.
+Useful for sensor calibrations and any law known to pass
+through the origin by construction.
+\end{tip}
+
+\section{Distributions}
+
+Seventeen probability distributions are supported (Table~\ref{tab:distr}).
+Each distribution offers four verbs, derived from the menu prefix
+\texttt{Xxx}: the density \cmdM{Xxx$_p$} (PDF), the left-tail
+cumulative \cmdM{Xxx$\blacktriangleleft$} ($\Pr[X \le x]$), the right-tail
+cumulative \cmdM{Xxx$\blacktriangleright$} ($\Pr[X \ge x]$), and the
+inverse \cmdM{Xxx$^{-1}$} (quantile of a probability). The standard
+normal $N(0,1)$ has the additional historical synonym $\Phi$ for
+its left CDF. The parametrised sub-menus
+(\menu{Binom:}, \menu{Cauch:}, \menui{chi2@$\chi^2$:}{$\chi^2$:},
+\menu{DisUni:}, \menu{Expon:}, \menu{F:}, \menu{Geom:},
+\menu{GEV:}, \menu{Hyper:}, \menu{Logis:}, \menu{Norml:},
+\menu{Pareto:}, \menu{Poiss:}, \menui{Φ:}{$\Phi$:}, \menu{t:},
+\menu{Uniform:}, \menu{Weibl:}) all live under \menuat{PROB}{F6}
+\menu{DISTR}. The parameters live in the lettered registers
+$M, N, P, Q, R, S$ as documented in Table~\ref{tab:distr}.
+
+\begin{longtable}{@{}llp{0.55\textwidth}@{}}
+\caption{Distributions and their parameter registers.}
+\label{tab:distr}\\
+\toprule
+\textbf{Menu} & \textbf{Parameters} & \textbf{Distribution} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Menu} & \textbf{Parameters} & \textbf{Distribution} \\
+\midrule
+\endhead
+Binom: & $p$=$P$, $n$=$N$ & Binomial / Negative binomial (discrete) \\
+Cauch: & $x_0$=$M$, $\gamma$=$S$ & Cauchy--Lorentz (continuous) \\
+$\chi^2$: & $\nu$=$M$ & Chi-squared (continuous) \\
+DisUni: & $a$=$M$, $b$=$N$ & Discrete uniform \\
+Expon: & $\lambda$=$R$ & Exponential (continuous) \\
+F: & $d_1$=$M$, $d_2$=$N$ & Fisher's F (continuous) \\
+Geom: & $p$=$P$ & Geometric (discrete) \\
+GEV: & $\mu$=$M$, $\sigma$=$S$, $\xi$=$Q$ & Generalised extreme value \\
+Hyper: & $N$=$M$, $n$=$N$, $K$=$Q$ & Hypergeometric (discrete) \\
+Logis: & $\mu$=$M$, $s$=$S$ & Logistic (continuous) \\
+Norml: & $\mu$=$M$, $\sigma$=$S$ & Normal / log-normal (continuous) \\
+Pareto: & $\mu$=$M$, $\sigma$=$S$, $\alpha$=$Q$ & Pareto (continuous) \\
+Poiss: & $\lambda$=$R$ & Poisson (discrete) \\
+$\Phi$: & --- & Standard normal $N(0,1)$ \\
+t: & $\nu$=$M$ & Student's t (continuous) \\
+Uniform: & $a$=$M$, $b$=$N$ & Continuous uniform \\
+Weibl: & $\lambda$=$S$, $k$=$Q$ & Weibull (continuous) \\
+\bottomrule
+\end{longtable}
+
+\subsection{Example: $z$-score from $\Phi$}
+
+Find the 97.5th percentile of $N(0,1)$ (the famous $z = 1.96$):
+
+\begin{example}
+\noindent\texttt{0.975 $\Phi^{-1}$}\quad gives $1.95996\ldots$.
+
+\medskip\noindent For one-sided tests at $\alpha = 0.05$, take
+$\Phi^{-1}(0.95) = 1.6449$.
+
+\medskip\noindent For a $t$-distribution with $\nu = 10$ degrees of
+freedom, store $10$ into $M$ first (\texttt{10 STO M}), then the
+same call \cmdM{t$^{-1}$(p)} of $0.975$ gives $2.228$.
+\end{example}
+
+\subsection{Example: binomial tail}
+
+A factory's defect rate is 2~\%; in a batch of $n=100$ units, what
+is the probability of \emph{three or more} defects?
+
+\begin{example}
+Set up: $p$ goes in register $P$, $n$ in $N$. Then evaluate the
+right-tail CDF at $x=3$:
+
+\noindent\texttt{0.02 STO P\,~~100 STO N\,~~3 Binom$\blacktriangleright$}\quad gives $0.3233$.
+\end{example}
+
+\noindent So about a 32~\% chance of three or more defects. The
+left-tail form gives the complement:
+2 \cmdM{Binom$\blacktriangleleft$} returns $\Pr[X \le 2] = 0.6767$.
+
+\subsection{Example: Poisson event count}
+
+A call centre averages $\lambda = 4$ calls per minute. What is the
+probability of \emph{exactly five} calls in a given minute?
+
+\begin{example}
+Store $\lambda$ in $R$, then evaluate the discrete density at $x=5$:
+
+\noindent\texttt{4 STO R\,~~5 Poiss$_p$}\quad gives $0.1563$.
+
+\medskip\noindent Cumulative form:
+5 \cmdM{Poiss$\blacktriangleleft$} returns $\Pr[X \le 5] = 0.7851$
+(so $\Pr[X \ge 6] = 0.2149$, equivalently the right-tail value).
+\end{example}
+
+\subsection{Example: chi-squared critical value}
+
+For a $\chi^2$ test with $\nu = 9$ degrees of freedom at the
+$\alpha = 0.05$ significance level (upper tail), what is the
+critical value?
+
+\begin{example}
+\noindent\texttt{9 STO M\,~~0.95 $\chi^{2\,-1}$}\quad gives $16.92$.
+
+\medskip\noindent The same calculator instance evaluates the
+upper-tail probability of an observed $X = 12$ as
+12 \cmdM{$\chi^2$\_$\Phi$R(x)} $= 0.2133$.
+\end{example}
+
+\noindent So a test statistic exceeding $16.92$ rejects the null at
+the 5~\% level.
+
+\section{Histogram and plotting}
+
+\cmd{HISTOX} bins the $x$-column of \cmd{STATS} into a histogram
+matrix (\cmd{HISTO}). \cmd{HISTOY} does the same for $y$. The result
+is a 2-row matrix: row 1 is bin centres, row 2 is counts. \cmd{HPLOT}
+draws it.
+
+\cmd{SCATR} plots a scatter; \cmd{PLSTAT} adds the chosen regression
+line. The flags \flag{PLbox}, \flag{PLcros}, \flag{PLplus} control the
+marker style.
+
+\section{Random numbers}
+
+\cmd{RAN\#} returns a uniform random real in $[0,1)$. \cmd{RANI\#} an
+integer; the range is taken from $X$. The seed is set by \cmd{SEED}
+(integer in $X$); state is preserved across save/load.
+
+For draws from named distributions, set the parameters first, then
+call the distribution's \cmdM{Xxx$^{-1}$} on a uniform random:
+
+\begin{quote}\ttfamily
+0 STO M  1 STO S    ; \(\mu=0, \sigma=1\) \\
+RAN\# Norml$^{-1}$ ; one Gaussian draw
+\end{quote}
+
+\section{Statistics housekeeping}
+
+\begin{itemize}[leftmargin=*,nosep]
+\item \cmdM{CL$\Sigma$} clears the statistics matrix.
+\item \cmd{STATS} (the variable) holds all data; \cmdi{STO}{STO\,STATS}
+re-imports a matrix.
+\item \cmd{HISTO} holds the most recent histogram.
+\item Load with \cmdM{LOAD$\Sigma$}.
+\item \cmdM{n$\Sigma$} reports the number of points; useful in
+programs.
+\end{itemize}

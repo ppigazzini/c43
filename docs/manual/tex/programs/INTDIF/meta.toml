@@ -1,0 +1,6 @@
+name = "INTDIF"
+description = "Automates the FUNC worked example from ch:equations: finds both roots of f(x) = x² + 2x − 2 via PGMSLV, integrates between them via PGMINT, and displays r1 / r2 / ∫ via an AVIEW alpha template stacked in T/Z/Y/X."
+skip = "Drives PGMSLV/PGMINT on FUNC and ends in AVIEW. Cannot drive headless."
+
+[mode]
+drg = "DEG"
