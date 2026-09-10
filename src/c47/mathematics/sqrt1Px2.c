@@ -61,8 +61,8 @@ static void sqrt1Px2Real(void) {
     realSetNaN(&x);
   }
   else {
-    realFMA(&x, &x, const_1, &x, &ctxtReal51);
-    realSquareRoot(&x, &x, &ctxtReal51);
+    realFMA(&x, &x, const_1, &x, &ctxtReal39);
+    realSquareRoot(&x, &x, &ctxtReal39);
   }
   convertRealToResultRegister(&x, REGISTER_X, amNone);
 }
