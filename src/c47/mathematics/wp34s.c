@@ -1891,16 +1891,33 @@ void WP34S_Tanh(const real_t *x, real_t *res, realContext_t *realContext) {
 
 
 void WP34S_ArcSinh(const real_t *x, real_t *res, realContext_t *realContext) {
-  real_t a;
+  real_t a, s;
+  const bool_t negative = realIsNegative(x);
 
-  realMultiply(x, x, &a, realContext);   // a = x²
-  realAdd(&a, const_1, &a, realContext); // a = x² + 1
-  realSquareRoot(&a, &a, realContext);   // a = sqrt(x²+1)
-  realAdd(&a, const_1, &a, realContext); // a = sqrt(x²+1)+1
-  realDivide(x, &a, &a, realContext);    // a = x / (sqrt(x²+1)+1)
-  realAdd(&a, const_1, &a, realContext); // a = x / (sqrt(x²+1)+1) + 1
-  realMultiply(x, &a, &a, realContext);  // y = x * (x / (sqrt(x²+1)+1) + 1)
-  WP34S_Ln1P(&a, res, realContext);      // res = ln(1 + (x * (x / (sqrt(x²+1)+1) + 1)))
+  if(realIsSpecial(x)) {
+    realCopy(x, res);
+    return;
+  }
+  if(realIsZero(x)) {
+    if(negative) {
+      realDivide(const__1, const_plusInfinity, res, realContext);
+    } else {
+      realSetZero(res);
+    }
+    return;
+  }
+
+  realCopyAbs(x, &a);
+  realFMA(&a, &a, const_1, &s, realContext);
+  realSquareRoot(&s, &s, realContext);
+  realAdd(&s, const_1, &s, realContext);
+  realDivide(&a, &s, &s, realContext);
+  realAdd(&s, const_1, &s, realContext);
+  realMultiply(&a, &s, &s, realContext);
+  WP34S_Ln1P(&s, res, realContext);
+  if(negative) {
+    realSetNegativeSign(res);
+  }
 }
 
 
