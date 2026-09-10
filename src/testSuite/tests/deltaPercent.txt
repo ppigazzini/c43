@@ -14,6 +14,18 @@ Func: fnDeltaPercent
 In:  FL_ASLIFT=1 FL_CPXRES=1 RY=Real:"123.456" RX=Real:"456.123"
 Out: EC=0 FL_CPXRES=1 FL_ASLIFT=1 RL=Real:"456.123" RY=Real:"123.456" RX=Real:"269.4619945567651632970451010886469673405909797822706065318818040435"
 
+; A rounded difference needs guard digits before division
+Func: fnDeltaPercent
+In:  RMODE=0 FL_ASLIFT=0 RY=Real:"0.01100000000000000000000000000000001" RX=Real:"0.001000000000000000000000000000000001"
+Out: EC=0 RX=Real:"-90.90909090909090909090909090909091"
+Func: fnSubtract
+In:  RY=Real:"-90.90909090909090909090909090909091"
+Out: EC=0
+Func: fnMultiply
+In:  RY=Real:"1E40"
+Out: EC=0 RX=Real:"0"
+Func: fnDeltaPercent
+
 ;=======================================
 ; Delta%(Long Integer, Real) --> Real
 ;=======================================
