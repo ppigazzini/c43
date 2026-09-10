@@ -114,6 +114,16 @@ Out: EC=0 FL_CPXRES=0 FL_ASLIFT=1 RL=Real:"0.5" RX=Real:"1.102358118407312776323
 In:  AM=DEG FL_ASLIFT=0 FL_CPXRES=0 RM=Real:"5" RN=Real:"3" RX=Real:"0.9"
 Out: EC=0 FL_CPXRES=0 FL_ASLIFT=1 RL=Real:"0.9" RX=Real:"5.309157019496833199054950577095067"
 
+; A finite-bracket fallback is required in the far lower tail.
+Func: fnF_I
+In:  AM=DEG FL_ASLIFT=0 FL_CPXRES=0 RM=Real:"1" RN=Real:"1" RY=Real:"2.467401100272339654708622749969038e-40" RX=Real:"1e-20"
+Out: EC=0
+Func: fnSubtract
+Out: EC=0
+Func: fnMultiply
+In:  RY=Real:"1e74"
+Out: EC=0 RX=Real:"0"
+
 
 
 ;=======================================

@@ -278,7 +278,7 @@ void WP34S_Qf_F(const real_t *x, const real_t *d1, const real_t *d2, real_t *res
         else {
   qf_newton_do_bisect:
           realAdd(&r_low, &r_high, &r_r, realContext);
-          realMultiply(&r_r, const_2, &r_r, realContext);
+          realMultiply(&r_r, const_1on2, &r_r, realContext);
           f_nobisect = true;
         }
         //qf_newton_bisect_out
