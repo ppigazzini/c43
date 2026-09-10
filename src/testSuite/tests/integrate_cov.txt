@@ -39,3 +39,99 @@ Out: EC=6
 Func: fnIntegrateErrCov
 In:  FARG=1 RX=Real:"0"
 Out: EC=54
+
+; finite and infinite interval transformations
+Func: fnIntegrateCov
+In:  FARG=5 RY=Real:"0" RX=Real:"inf"
+Out: EC=0 RX=Real:"1"
+Func: fnIntegrateCov
+In:  FARG=6 RY=Real:"-inf" RX=Real:"0"
+Out: EC=0 RX=Real:"1"
+Func: fnIntegrateCov
+In:  FARG=7 RY=Real:"-inf" RX=Real:"inf"
+Out: EC=0 RX=Real:"1.772453850905516027298167483341145"
+Func: fnIntegrateCov
+In:  FARG=7 RY=Real:"inf" RX=Real:"-inf"
+Out: EC=0 RX=Real:"-1.772453850905516027298167483341145"
+Func: fnIntegrateCov
+In:  FARG=7 RY=Real:"inf" RX=Real:"inf"
+Out: EC=0 RX=Real:"0"
+; integrable endpoint singularities
+Func: fnIntegrateCov
+In:  FARG=8 RY=Real:"0" RX=Real:"1"
+Out: EC=0 RX=Real:"2"
+Func: fnIntegrateCov
+In:  FARG=9 RY=Real:"0" RX=Real:"1"
+Out: EC=0 RX=Real:"-1"
+; cancellation and reversed finite limits
+Func: fnIntegrateCov
+In:  FARG=11 RY=Real:"-1" RX=Real:"1"
+Out: EC=0 RX=Real:"0"
+Func: fnIntegrateCov
+In:  FARG=0 RY=Real:"2" RX=Real:"0"
+Out: EC=0 RX=Real:"-2"
+; odd contamination cancels in the paired whole-line rule
+Func: fnIntegrateCov
+In:  FARG=14 RY=Real:"-inf" RX=Real:"inf"
+Out: EC=0 RX=Real:"1.772453850905516027298167483341145"
+
+; ACC=1e-6 requires eleven-digit quadrature arithmetic. Check the requested
+; relative tolerance, the extended exponent range, and the adjacent ACC range.
+Func: fnIntegrateCheckCov
+In:  FARG=0 RY=Real:"-inf" RX=Real:"inf"
+Out: EC=0 RX=Real:"1"
+Func: fnIntegrateCheckCov
+In:  FARG=1 RY=Real:"1e-1000" RX=Real:"2e-1000"
+Out: EC=0 RX=Real:"1"
+Func: fnIntegrateCheckCov
+In:  FARG=4 RY=Real:"-inf" RX=Real:"inf"
+Out: EC=0 RX=Real:"1"
+; ACC is a magnitude; a negative value must request the same tolerance.
+Func: fnIntegrateCheckCov
+In:  FARG=3 RY=Real:"-inf" RX=Real:"inf"
+Out: EC=0 RX=Real:"1"
+
+; p39 is required even though the integrand samples are real34: p34 makes the
+; constant integral differ from one. The helper compares it exactly.
+In: RMODE=0
+Func: fnIntegrateCheckCov
+In:  FARG=2 RY=Real:"0" RX=Real:"1"
+Out: EC=0 RX=Real:"1"
+; Directed modes retain the requested 34-digit result accuracy.
+In: RMODE=5
+Func: fnIntegrateCov
+In:  FARG=15 RY=Real:"0" RX=Real:"1"
+Out: EC=0 RX=Real:"1"
+In: RMODE=0 RY=Real:"-inf" RX=Real:"inf"
+In: RMODE=5
+Func: fnIntegrateCheckCov
+In:  FARG=0
+Out: EC=0 RX=Real:"1"
+In: RMODE=6
+Func: fnIntegrateCov
+In:  FARG=15 RY=Real:"0" RX=Real:"1"
+Out: EC=0 RX=Real:"1"
+In: RMODE=0 RY=Real:"-inf" RX=Real:"inf"
+In: RMODE=6
+Func: fnIntegrateCheckCov
+In:  FARG=0
+Out: EC=0 RX=Real:"1"
+In: RMODE=0
+
+; Limit conversion accepts real-valued complex input, but rejects nonreal and
+; matrix values without modifying X.
+Func: fnIntegrateCov
+In:  FARG=0 RY=Cplx:"0i0" RX=Real:"1"
+Out: EC=0 RX=Real:"0.5"
+Func: fnIntegrateCov
+In:  FARG=0 RY=Cplx:"0i1" RX=Real:"1"
+Out: EC=24 RX=Real:"1"
+Func: fnIntegrateCov
+In:  FARG=0 RY=Real:"0" RX=ReMa:"M1,1[1]"
+Out: EC=24 RX=ReMa:"M1,1[1]"
+
+; NaN endpoints propagate without entering the quadrature iterations.
+In: FL_SPCRES=1
+Func: fnIntegrateCov
+In:  FARG=0 RY=Real:"NaN" RX=Real:"1"
+Out: EC=0 RX=Real:"NaN"

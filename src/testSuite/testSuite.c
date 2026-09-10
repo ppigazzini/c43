@@ -80,6 +80,7 @@ void covDerivUi(uint16_t which);
 void covSolvePgm(uint16_t unusedButMandatoryParameter);
 void covMvarPageNoProgram(uint16_t unusedButMandatoryParameter);
 void covIntegrate(uint16_t which);
+void covIntegrateCheck(uint16_t which);
 void covIntegrateErr(uint16_t which);
 void covMvarKey(uint16_t which);
 void covMatrixEditorScroll(uint16_t which);
@@ -309,6 +310,7 @@ const funcTest_t funcTestNoParam[] = {
   {"fnDerivUiCov",               covDerivUi,                  1 },
   {"fnSolvePgmCov",              covSolvePgm,                 1 },
   {"fnIntegrateCov",             covIntegrate,                1 },
+  {"fnIntegrateCheckCov",        covIntegrateCheck,           1 },
   {"fnIntegrateErrCov",          covIntegrateErr,             1 },
   {"fnMvarKeyCov",               covMvarKey,                  1 },
   {"fnMatEditScrollCov",         covMatrixEditorScroll,       1 },
@@ -2165,6 +2167,18 @@ void covIntegrate(uint16_t which) {
     "X+1",                            // 2  integral of X+1   over [0,2] = 4
     "X" STD_CROSS "X" STD_CROSS "X",  // 3  integral of X^3   over [0,2] = 4
     "2" STD_CROSS "X",                // 4  integral of 2*X   over [0,3] = 9
+    "EXP(-X)",                        // 5  integral over [0,+inf] = 1
+    "EXP(X)",                         // 6  integral over [-inf,0] = 1
+    "EXP(-X^2)",                      // 7  integral over [-inf,+inf] = sqrt(pi)
+    "X^(-0.5)",                       // 8  endpoint singularity over [0,1], integral = 2
+    "LN(X)",                          // 9  endpoint singularity over [0,1], integral = -1
+    "1",                              // 10 interval width
+    "X",                              // 11 odd cancellation over a symmetric interval
+    "EXP(-X^2)",                      // 12 reduced-context whole-line Gaussian
+    "EXP(-X^2)",                      // 13 adjacent reduced-context whole-line Gaussian
+    "(1+1E4" STD_CROSS "X)" STD_CROSS "EXP(-X^2)", // 14 conditioned whole-line Gaussian
+    "1",                              // 15 finite constant at full accuracy
+    "EXP(-X^2)",                      // 16 negative requested accuracy
   };
   const uint16_t n = sizeof(covIntegrand) / sizeof(covIntegrand[0]);
   if(which >= n) {
@@ -2180,8 +2194,57 @@ void covIntegrate(uint16_t which) {
   // Accuracy: zero the ACC reserved variable, which the integrator reads as the default 1e-32 tolerance. This does not touch X/Y,
   // which carry the limits that fnIntegrateYX reads (upper from X, lower from Y).
   reallocateRegister(RESERVED_VARIABLE_ACC, dtReal34, 0, amNone);
-  int32ToReal34(0, REGISTER_REAL34_DATA(RESERVED_VARIABLE_ACC));
+  if(which == 13) {
+    stringToReal34("3e-6", REGISTER_REAL34_DATA(RESERVED_VARIABLE_ACC));
+  }
+  else if(which == 10 || which == 12) {
+    stringToReal34("1e-6", REGISTER_REAL34_DATA(RESERVED_VARIABLE_ACC));
+  }
+  else if(which == 16) {
+    stringToReal34("-1e-6", REGISTER_REAL34_DATA(RESERVED_VARIABLE_ACC));
+  }
+  else {
+    int32ToReal34(0, REGISTER_REAL34_DATA(RESERVED_VARIABLE_ACC));
+  }
   fnIntegrateYX(var);
+}
+
+void covIntegrateCheck(uint16_t which) {
+  static const uint16_t integrand[] = {12, 10, 15, 16, 13};
+  real_t value, reference, difference, bound;
+  bool_t isAccurate;
+
+  if(which >= sizeof(integrand) / sizeof(integrand[0])) {
+    return;
+  }
+  covIntegrate(integrand[which]);
+  if(lastErrorCode != ERROR_NONE || getRegisterDataType(REGISTER_X) != dtReal34) {
+    return;
+  }
+  real34ToReal(REGISTER_REAL34_DATA(REGISTER_X), &value);
+  if(which == 1) {
+    stringToReal("1e-1000", &reference, &ctxtReal39);
+  }
+  else if(which == 2) {
+    realSetOne(&reference);
+  }
+  else {
+    realCopy(const39_rtpi, &reference);
+  }
+  realSubtract(&value, &reference, &difference, &ctxtReal39);
+  realSetPositiveSign(&difference);
+  if(which == 2) {
+    isAccurate = realIsZero(&difference);
+  }
+  else {
+    realMultiply(realCopyAbs(&reference, &bound), const_1e_6, &bound, &ctxtReal39);
+    if(which == 4) {
+      realMultiply(&bound, const_3, &bound, &ctxtReal39);
+    }
+    isAccurate = realCompareLessEqual(&difference, &bound);
+  }
+  reallocateRegister(REGISTER_X, dtReal34, 0, amNone);
+  int32ToReal34(isAccurate, REGISTER_REAL34_DATA(REGISTER_X));
 }
 
 void covIntegrateErr(uint16_t which) {
