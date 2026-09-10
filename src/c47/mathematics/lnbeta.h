@@ -9,4 +9,6 @@
 
   void fnLnBeta      (uint16_t unusedButMandatoryParameter);
   void LnBeta(const real_t *x, const real_t *y, real_t *res, realContext_t *realContext);
+  void C47_LnBetaPositiveReal(const real_t *x, const real_t *y, real_t *res);
+  void C47_LnBetaPositiveComplex(const real_t *xReal, const real_t *xImag, const real_t *yReal, const real_t *yImag, real_t *resReal, real_t *resImag);
 #endif // !LNBETA_H
