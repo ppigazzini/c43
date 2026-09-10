@@ -10,6 +10,12 @@
 void eulersFormula(const real_t *inReal, const real_t *inImag, real_t *outReal, real_t *outImag, realContext_t *ctxt) {
   real_t zReal, zImag;
 
+  if(realIsZero(inImag)) {
+    realCopy(inReal, &zReal);
+    C47_WP34S_Cvt2RadSinCosTan(&zReal, amRadian, outImag, outReal, NULL, ctxt);
+    return;
+  }
+
   mulComplexi(inReal, inImag, &zReal, &zImag);
   expComplex(&zReal, &zImag, outReal, outImag, ctxt);
 }
@@ -34,7 +40,12 @@ static void eulersFormulaCplx(void) {
     goto end;
   }
 
-  eulersFormula(&zReal, &zImag, &zReal, &zImag, &ctxtReal39);
+  if(realIsZero(&zImag)) {
+    eulersFormula(&zReal, &zImag, &zReal, &zImag, &ctxtReal34);
+  }
+  else {
+    eulersFormula(&zReal, &zImag, &zReal, &zImag, &ctxtReal39);
+  }
   convertComplexToResultRegister(&zReal, &zImag, REGISTER_X);
 
 end:
@@ -63,12 +74,12 @@ static void eulersFormulaReal(void) {
     xAngularMode = getRegisterAngularMode(REGISTER_X);
     if(xAngularMode != amNone) {
       realCopy(&c, &angle);
-      C47_WP34S_Cvt2RadSinCosTan(&angle, xAngularMode, &i, &c, NULL, &ctxtReal39);
+      C47_WP34S_Cvt2RadSinCosTan(&angle, xAngularMode, &i, &c, NULL, &ctxtReal34);
     }
   }
 
   if(type != dtReal34 || xAngularMode == amNone) {
-    eulersFormula(&c, const_0, &c, &i, &ctxtReal39);
+    eulersFormula(&c, const_0, &c, &i, &ctxtReal34);
   }
 
   convertComplexToResultRegister(&c, &i, REGISTER_X);

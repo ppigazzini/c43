@@ -8,7 +8,9 @@ This analysis covers the public real, complex, and matrix entry points for
 E(z) = exp(i z).
 ```
 
-Retain p39 for direct Real34 inputs. This is the narrowest established context among 34, 39, 51, and 75 digits. The implementation delegates its nontrivial work to the audited complex exponential and sine/cosine kernels. The accepted p39-to-p34 boundary effect is outside this analysis.
+Use the selected p34 context for real inputs and for complex inputs on the exact real axis. These routes require only sine and cosine, whose audited helper performs its reduction and series work at wider internal widths before one direct p34 result operation. A single p34 operation is cost-neutral; no chained p34 arithmetic remains on these routes.
+
+Retain p39 for a complex input with nonzero imaginary component. This is the narrowest established context among 34, 39, 51, and 75 digits for the exponential magnitude, trigonometric factors, and closing products. The accepted p39-to-p34 boundary effect is outside this analysis.
 
 ## Finite complex inputs
 
@@ -32,6 +34,20 @@ z = -14149.38539644841072829055748903542 i
 under rounding mode 4. The exact magnitude lies above the decimal128 finite range, but directed conversion requires the largest finite value. P34 overflows inside the exponential and returns infinity; p39 keeps the intermediate until the final conversion and returns `9.999999999999999999999999999999999E6144`.
 
 P51 and p75 add no required margin because the audited exponential and trigonometric results already meet the Real34 target at p39.
+
+## Real inputs and the exact real axis
+
+For real `z=a`, Euler's formula reduces to
+
+```text
+E(a) = cos(a) + i sin(a).
+```
+
+Evaluating `exp(i*a)` would compute the exact magnitude `exp(0)=1` and then multiply both trigonometric factors by one. The revised helper detects an exact zero imaginary input and requests sine and cosine directly at the caller's width. The public real callback requests p34, as does a complex matrix element whose imaginary component is exactly zero.
+
+The completed trigonometric analysis uses p12321 phase reduction on builds with sufficient memory, p75 for the reduced angle, and p51 for the series. The p51 relative arithmetic bound is below `1.6E-46` for a nonzero first-octant component. The closing unary operation then applies the selected p34 mode. Near a trigonometric zero, the phase-reduction analysis supplies an absolute bound. P34 is therefore the narrowest result context for this route, and p39 would add an intermediate conversion without improving the Real34 value under the accepted boundary policy.
+
+Tagged real angles use the same p34 result context after reduction in their source unit. Real and complex matrices invoke the corresponding scalar callback for each element; matrix dispatch adds no arithmetic.
 
 ## Tagged real angles
 
@@ -66,6 +82,6 @@ NaNs retain the complex exponential behavior. Matrices use the same real or comp
 
 ## Tests
 
-The new cases are in the existing `eulersFormula.txt` file-driven suite. They check both components through digit 34 in all seven output modes, source-unit cancellation near 180 degrees, finite phases beside both signs of infinite imaginary part, zero signs through reciprocals, and the directed upper-range result.
+The new cases are in the existing `eulersFormula.txt` file-driven suite. They check both components through digit 34 in all seven output modes, direct exact-axis complex and matrix inputs in directed modes, source-unit cancellation near 180 degrees, finite phases beside both signs of infinite imaginary part, zero signs through reciprocals, and the directed upper-range result.
 
-With the final fixture, the former implementation succeeds in 46 of 55 focused checks. The revised p39 implementation succeeds in all 55. A deliberate p34 mutation succeeds in 54 of 55 and fails the directed range case described above.
+With the final fixture, the implementation before the special-value correction succeeds in 58 of 67 focused checks. The revised implementation succeeds in all 67. A deliberate p34 general-complex mutation succeeds in 66 of 67 and fails the directed range case described above. The p34 real and exact-axis routes succeed in every associated digit-34 check.

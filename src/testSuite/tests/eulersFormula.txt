@@ -174,6 +174,39 @@ Out: EC=0
 Func: fnMultiply
 Out: EC=0 RX=Cplx:"0 i 0"
 
+; Exact-axis complex and matrix inputs use the direct trigonometric result path.
+Func: fnEulersFormula
+In:  RMODE=3 FL_ASLIFT=0 FL_CPXRES=0 RZ=Real:"1e40" RY=Cplx:"0.9553364891256060196423102275680499 i 0.2955202066613395751053207456850274" RX=Cplx:"0.3 i 0"
+Out: EC=0
+Func: fnSubtract
+Out: EC=0
+Func: fnMultiply
+Out: EC=0 RX=Cplx:"0 i 0"
+
+Func: fnEulersFormula
+In:  RMODE=4 FL_ASLIFT=0 FL_CPXRES=0 RZ=Real:"1e40" RY=Cplx:"0.9553364891256060196423102275680498 i 0.2955202066613395751053207456850273" RX=Cplx:"0.3 i 0"
+Out: EC=0
+Func: fnSubtract
+Out: EC=0
+Func: fnMultiply
+Out: EC=0 RX=Cplx:"0 i 0"
+
+Func: fnEulersFormula
+In:  RMODE=3 FL_ASLIFT=0 FL_CPXRES=0 RZ=Real:"1e40" RY=CxMa:"M1,1[0.9553364891256060196423102275680499i0.2955202066613395751053207456850274]" RX=ReMa:"M1,1[0.3]"
+Out: EC=0
+Func: fnSubtract
+Out: EC=0
+Func: fnMultiply
+Out: EC=0 RX=CxMa:"M1,1[0i0]"
+
+Func: fnEulersFormula
+In:  RMODE=4 FL_ASLIFT=0 FL_CPXRES=0 RZ=Real:"1e40" RY=CxMa:"M1,1[0.9553364891256060196423102275680498i0.2955202066613395751053207456850273]" RX=CxMa:"M1,1[0.3i0]"
+Out: EC=0
+Func: fnSubtract
+Out: EC=0
+Func: fnMultiply
+Out: EC=0 RX=CxMa:"M1,1[0i0]"
+
 ; Reduce a tagged angle before converting its small distance from 180 degrees.
 Func: fnEulersFormula
 In:  RMODE=0 FL_ASLIFT=0 FL_CPXRES=0 RZ=Real:"1e70" RY=Cplx:"-1 i 1.745329251994329576923690768488613e-33" RX=Real:"179.9999999999999999999999999999999":DEG
