@@ -2503,36 +2503,123 @@ void WP34S_GammaP(const real_t *x, const real_t *a, real_t *res, realContext_t *
 }
 
 
+static void erfSeries(const real_t *x, real_t *res, realContext_t *realContext) {
+  real_t square, term, sum, previous, numerator, denominator, rootPi;
+  const real_t *pi = realContext->digits > 39 ? const75_pi : const39_pi;
+
+  realMultiply(x, x, &square, realContext);
+  realChangeSign(&square);
+  realSetOne(&term);
+  realSetOne(&sum);
+  for(int32_t n = 1; n < 1000; n++) {
+    realMultiply(&term, &square, &term, realContext);
+    int32ToReal(2 * n - 1, &numerator);
+    realMultiply(&term, &numerator, &term, realContext);
+    int32ToReal(n * (2 * n + 1), &denominator);
+    realDivide(&term, &denominator, &term, realContext);
+    realCopy(&sum, &previous);
+    realAdd(&sum, &term, &sum, realContext);
+    if(realCompareEqual(&sum, &previous)) {
+      break;
+    }
+  }
+  realMultiply(x, &sum, res, realContext);
+  realMultiply(res, const_2, res, realContext);
+  realSquareRoot(pi, &rootPi, realContext);
+  realDivide(res, &rootPi, res, realContext);
+}
+
+
 // erf and erfc were embedded library functions on WP 34S
 void WP34S_Erf(const real_t *x, real_t *res, realContext_t *realContext) {
   real_t p, q;
+  const real_t *pi = realContext->digits > 39 ? const75_pi : const39_pi;
+  bool_t negative;
+
+  if(realIsNaN(x)) {
+    realCopy(x, res);
+    return;
+  }
 
   if(realIsInfinite(x)) {
     int32ToReal(realIsNegative(x) ? -1 : 1, res);
     return;
   }
 
-  realMultiply(x, x, &p, realContext);
-  WP34S_GammaP(&p, const_1on2, &p, realContext, false, false);
-  realSquareRoot(const39_pi, &q, realContext);
-  realDivide(&p, &q, &p, realContext);
-  if(realIsNegative(x)) {
-    realChangeSign(&p);
+  if(realIsZero(x)) {
+    if(realIsNegative(x)) {
+      realDivide(const__1, const_plusInfinity, res, realContext);
+    }
+    else {
+      realSetZero(res);
+    }
+    return;
   }
-  realCopy(&p, res);
-  return;
+
+  negative = realIsNegative(x);
+  if(realCompareAbsLessThan(x, const_1on10)) {
+    erfSeries(x, res, realContext);
+  }
+  else {
+    realMultiply(x, x, &p, realContext);
+    WP34S_GammaP(&p, const_1on2, &p, realContext, false, false);
+    realSquareRoot(pi, &q, realContext);
+    realDivide(&p, &q, res, realContext);
+    if(negative) {
+      realChangeSign(res);
+    }
+  }
+  if(realCompareAbsEqual(res, const_1)) {
+    realNextToward(res, const_0, res, realContext);
+  }
 }
 
 
-#if defined(OPTION_DIST_NORMAL)   // its only step is WP34S_Cdf_Q, which normal.c stubs out with the option
+#if defined(OPTION_DIST_NORMAL)   // erfc remains part of the normal-distribution build option
 void WP34S_Erfc(const real_t *x, real_t *res, realContext_t *realContext) {
-  real_t p;
+  real_t p, q;
+  const real_t *pi = realContext->digits > 39 ? const75_pi : const39_pi;
+  bool_t negative;
 
-  realSquareRoot(const_2, &p, realContext);
-  realMultiply(x, &p, &p, realContext);
-  realChangeSign(&p);
-  WP34S_Cdf_Q(&p, &p, realContext);
-  realMultiply(&p, const_2, res, realContext);
+  if(realIsNaN(x)) {
+    realCopy(x, res);
+    return;
+  }
+  if(realIsInfinite(x)) {
+    realCopy(realIsNegative(x) ? const_2 : const_0, res);
+    return;
+  }
+  if(realIsZero(x)) {
+    realSetOne(res);
+    return;
+  }
+
+  negative = realIsNegative(x);
+  if(realCompareAbsLessThan(x, const_1on10)) {
+    WP34S_Erf(x, &p, realContext);
+    realSubtract(const_1, &p, res, realContext);
+    if(realCompareEqual(res, const_1)) {
+      realNextToward(res, negative ? const_2 : const_0, res, realContext);
+    }
+    return;
+  }
+
+  realMultiply(x, x, &p, realContext);
+  WP34S_GammaP(&p, const_1on2, &p, realContext, true, false);
+  realSquareRoot(pi, &q, realContext);
+  realDivide(&p, &q, &p, realContext);
+  if(negative) {
+    realSubtract(const_2, &p, res, realContext);
+    if(realCompareEqual(res, const_2)) {
+      realNextToward(res, const_0, res, realContext);
+    }
+  }
+  else {
+    realCopy(&p, res);
+    if(realIsZero(res)) {
+      realNextToward(res, const_1, res, realContext);
+    }
+  }
 }
 #endif // OPTION_DIST_NORMAL
 

@@ -7,7 +7,7 @@
 
 #include "c47.h"
 
-// erfc is computed from the normal CDF in normal.c, so it goes with OPTION_DIST_NORMAL
+// erfc remains grouped with OPTION_DIST_NORMAL in the build configuration.
 #if defined(OPTION_DIST_NORMAL)
 static void erfcReal(void) {
   real_t x;
@@ -16,7 +16,7 @@ static void erfcReal(void) {
     return;
   }
 
-  WP34S_Erfc(&x, &x, &ctxtReal39);
+  WP34S_Erfc(&x, &x, &ctxtReal51);
   convertRealToResultRegister(&x, REGISTER_X, amNone);
 }
 #endif // OPTION_DIST_NORMAL
