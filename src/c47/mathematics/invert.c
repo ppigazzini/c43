@@ -46,7 +46,7 @@ static void invertReal(void) {
     return;
   }
   else {
-    realDivide(const_1, &x, &x, &ctxtReal39);
+    realDivide(const_1, &x, &x, &ctxtReal34);
   }
   convertRealToResultRegister(res, REGISTER_X, amNone);
 }
