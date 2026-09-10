@@ -17,11 +17,12 @@
   void solveCoefficientVector(void);
 
   /**
-   * Solve monic cubic equation x^3 + b x^2 + c x + d = 0 at the precision the build options select:
+   * Solve cubic equation a x^3 + b x^2 + c x + d = 0 at the precision the build options select:
    * 159 digits under OPTION_CUBIC_159, 75 otherwise, results rounded to 39 digits.
-   * Parameters as solveCubicEquation, without the context.
+   * Parameters as solveCubicEquation, with the leading coefficient added and without the context.
    */
-  void solveCubic(const real_t *bReal, const real_t *bImag,
+  void solveCubic(const real_t *aReal, const real_t *aImag,
+                  const real_t *bReal, const real_t *bImag,
                   const real_t *cReal, const real_t *cImag,
                   const real_t *dReal, const real_t *dImag,
                         real_t *rReal,       real_t *rImag,
