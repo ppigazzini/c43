@@ -5974,7 +5974,7 @@ void real_QR_decomposition(const real34Matrix_t *matrix, real34Matrix_t *q, real
       }
 
       // Calculate
-      QR_decomposition_householder(mat, matrix->header.matrixRows, matq, matr, &ctxtReal39);
+      QR_decomposition_householder(mat, matrix->header.matrixRows, matq, matr, &ctxtReal75);
       if(lastErrorCode == ERROR_NONE) {
         // Write back
         if(realMatrixInit(q, matrix->header.matrixRows, matrix->header.matrixRows)) {
@@ -6040,7 +6040,7 @@ void complex_QR_decomposition(const complex34Matrix_t *matrix, complex34Matrix_t
       }
 
       // Calculate
-      QR_decomposition_householder(mat, matrix->header.matrixRows, matq, matr, &ctxtReal39);
+      QR_decomposition_householder(mat, matrix->header.matrixRows, matq, matr, &ctxtReal75);
 
       // Write back
       if(complexMatrixInit(q, matrix->header.matrixRows, matrix->header.matrixRows)) {
