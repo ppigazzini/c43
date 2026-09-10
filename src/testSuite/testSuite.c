@@ -1043,12 +1043,23 @@ void covDerivEq(uint16_t order) {
 void covSolveRoot(uint16_t which) {
   // Find a root of a formula with the numeric root solver (fnSolve -> solver() in solve.c). The two guesses come from Y and X on the stack;
   // the solver evaluates the formula (equation.c) each iteration, leaving the result in X. Using a formula avoids a program fixture,
-  // so SOLVER_STATUS_USES_FORMULA is set explicitly. which < 2 uses f(X)=X^2-4 (roots +/-2); which >= 2 uses f(X)=X^2+1, which has no real root,
-  // driving the solver's no-root-found path.
+  // so SOLVER_STATUS_USES_FORMULA is set explicitly. which selects the equation used by the file-driven coverage cases.
   if(numberOfFormulae == 0) {
     fnEqNew(NOPARAM);
   }
-  setEquation(currentFormula, (which >= 2) ? "X^2+1" : "X^2-4");
+  static const char * const formulae[] = {
+    "X^2-4",
+    "X^2-4",
+    "X^2+1",
+    "1E-100*(X^2-2)",
+    "X^2-1E-6000",
+    "X^2-2E6000",
+    "X"
+  };
+  if(which >= sizeof(formulae) / sizeof(formulae[0])) {
+    return;
+  }
+  setEquation(currentFormula, formulae[which]);
   const uint16_t var = findOrAllocateNamedVariable("X");
   currentSolverVariable = var;
   // Reset the solver status to exactly USES_FORMULA: a prior solver-driving test (e.g. the equation derivative) can leave other status bits set that change the
