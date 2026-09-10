@@ -410,6 +410,7 @@ void generateAllConstants(void) {
          generateConstant("1on7",          39, APPROX, "+1.428571428571428571428571428571428571428571428571428571e-01");
          generateConstant("1on5",           1, EXACT,  "+0.2"                                                         );
          generateConstant("1on4",           2, EXACT,  "+0.25"                                                        );
+         generateConstant("3on4",           2, EXACT,  "+0.75"                                                        );
          generateConstant("1on3",          39, APPROX, "+3.333333333333333333333333333333333333333333333333333333e-01");
          generateConstant("1on3",          51, APPROX, "+3.333333333333333333333333333333333333333333333333333333e-01");
          generateConstant("1on2",           1, EXACT,  "+0.5"                                                         );
