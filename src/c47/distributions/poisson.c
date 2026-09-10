@@ -29,14 +29,14 @@
       goto err;
     }
 
-    if(realIsNegative(x)) {
+    if(realIsNaN(x)) {
       displayDomainErrorMessage(ERROR_ARG_EXCEEDS_FUNCTION_DOMAIN, ERR_REGISTER_LINE, REGISTER_X);
       #if (EXTRA_INFO_ON_CALC_ERROR == 1)
-        moreInfoOnError("In function checkParamPoisson:", "cannot calculate for x < 0", NULL, NULL);
+        moreInfoOnError("In function checkParamPoisson:", "x is NaN", NULL, NULL);
       #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
       goto err;
     }
-    else if(realIsZero(i) || realIsNegative(i)) {
+    else if(realIsSpecial(i) || realIsZero(i) || realIsNegative(i)) {
       displayDomainErrorMessage(ERROR_INVALID_DISTRIBUTION_PARAM, ERR_REGISTER_LINE, REGISTER_X);
       #if (EXTRA_INFO_ON_CALC_ERROR == 1)
         moreInfoOnError("In function checkParamPoisson:", "the parameter must be " STD_lambda " > 0", NULL, NULL);
@@ -90,7 +90,7 @@
     real_t val, ans, prob;
 
     if(checkParamPoisson(&val, &prob)) {
-      if(realCompareLessEqual(&val, const_0) || realCompareGreaterEqual(&val, const_1)) {
+      if(realIsNaN(&val) || realCompareLessEqual(&val, const_0) || realCompareGreaterEqual(&val, const_1)) {
         displayDomainErrorMessage(ERROR_ARG_EXCEEDS_FUNCTION_DOMAIN, ERR_REGISTER_LINE, REGISTER_X);
         #if (EXTRA_INFO_ON_CALC_ERROR == 1)
           moreInfoOnError("In function fnPoissonI:", "the argument must be 0 < x < 1", NULL, NULL);
@@ -101,6 +101,16 @@
         return;
       }
       WP34S_Qf_Poisson(&val, &prob, &ans, &ctxtReal39);
+      if(realIsNaN(&ans)) {
+        displayDomainErrorMessage(ERROR_NO_ROOT_FOUND, ERR_REGISTER_LINE, REGISTER_X);
+        #if (EXTRA_INFO_ON_CALC_ERROR == 1)
+          moreInfoOnError("In function fnPoissonI:", "WP34S_Qf_Poisson did not converge", NULL, NULL);
+        #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
+        if(getSystemFlag(FLAG_SPCRES)) {
+          convertRealToResultRegister(const_NaN, REGISTER_X, amNone);
+        }
+        return;
+      }
       convertRealToResultRegister(&ans, REGISTER_X, amNone);
       adjustResult(REGISTER_X, false, false, REGISTER_X, -1, -1);
     }
@@ -131,58 +141,166 @@
   /* One parameter Poisson distribution
    * Real parameter lambda in I.
    */
+  static bool_t poissonParameterIsValid(const real_t *lambda) {
+    return !realIsSpecial(lambda) && realCompareGreaterThan(lambda, const_0);
+  }
+
+
+  static realContext_t *poissonCalculationContext(realContext_t *realContext) {
+    return realContext->digits > 51 ? realContext : &ctxtReal51;
+  }
+
+
+  static realContext_t *poissonProbabilityContext(realContext_t *realContext) {
+    return realContext->digits > 39 ? realContext : &ctxtReal39;
+  }
+
+
+  static void poissonSetPowerOfTen(int32_t exponent, real_t *res) {
+    realSetOne(res);
+    res->exponent = exponent;
+  }
+
+
+  static void poissonAdjustPositiveUnderflow(real_t *value) {
+    real_t minimum, halfMinimum;
+    bool_t roundUp = false;
+
+    poissonSetPowerOfTen(-6176, &minimum);
+    if(!realIsZero(value) && realCompareGreaterEqual(value, &minimum)) {
+      return;
+    }
+    realMultiply(&minimum, const_1on2, &halfMinimum, &ctxtReal39);
+    switch(roundingModeTable[roundingMode]) {
+      case DEC_ROUND_HALF_EVEN:
+      case DEC_ROUND_HALF_DOWN:
+        roundUp = !realIsZero(value) && realCompareGreaterThan(value, &halfMinimum);
+        break;
+      case DEC_ROUND_HALF_UP:
+        roundUp = !realIsZero(value) && realCompareGreaterEqual(value, &halfMinimum);
+        break;
+      case DEC_ROUND_UP:
+      case DEC_ROUND_CEILING:
+        roundUp = true;
+        break;
+      default:
+        break;
+    }
+    if(roundUp) {
+      realCopy(&minimum, value);
+    }
+    else {
+      realSetZero(value);
+    }
+  }
+
+
+  static void poissonLanczosSum(const real_t *argument, real_t *res, realContext_t *realContext) {
+    real_t denominator, sum, term;
+    int32_t index;
+
+    realSetZero(&sum);
+    realAdd(argument, const_29, &denominator, realContext);
+    for(index=28; index>=0; index--) {
+      realDivide((real_t *)(((uint8_t *)const75_gammaC01) + index*REAL_SIZE_IN_BYTES(75)), &denominator, &term, realContext);
+      realAdd(&sum, &term, &sum, realContext);
+      realSubtract(&denominator, const_1, &denominator, realContext);
+    }
+    realAdd(&sum, const75_gammaC00, res, realContext);
+  }
+
+
+  static void poissonLog1pMinus(const real_t *value, real_t *res, realContext_t *realContext) {
+    real_t term, sum, previous, numerator, denominator;
+    int32_t index;
+
+    if(!realCompareAbsLessThan(value, const_1e_6)) {
+      WP34S_Ln1P(value, res, realContext);
+      realSubtract(res, value, res, realContext);
+      return;
+    }
+    realMultiply(value, value, &term, realContext);
+    realMultiply(&term, const_1on2, &term, realContext);
+    realChangeSign(&term);
+    realCopy(&term, &sum);
+    for(index=2; index<100; index++) {
+      realCopy(&sum, &previous);
+      realMultiply(&term, value, &term, realContext);
+      realChangeSign(&term);
+      int32ToReal(index, &numerator);
+      int32ToReal(index + 1, &denominator);
+      realMultiply(&term, &numerator, &term, realContext);
+      realDivide(&term, &denominator, &term, realContext);
+      realAdd(&sum, &term, &sum, realContext);
+      if(realCompareEqual(&sum, &previous)) {
+        break;
+      }
+    }
+    realCopy(&sum, res);
+  }
+
+
+  static void poissonLogDensity(const real_t *x, const real_t *lambda, real_t *res, realContext_t *realContext) {
+    real_t argument, sum, r, delta, logarithm, term;
+
+    if(realCompareLessThan(x, const_205)) {
+      WP34S_Ln(lambda, &logarithm, realContext);
+      realMultiply(&logarithm, x, res, realContext);
+      realSubtract(res, lambda, res, realContext);
+      realAdd(x, const_1, &argument, realContext);
+      WP34S_LnGamma(&argument, &term, realContext);
+      realSubtract(res, &term, res, realContext);
+      return;
+    }
+
+    poissonLanczosSum(x, &sum, realContext);
+    WP34S_Ln(&sum, &sum, realContext);
+    realAdd(x, const_gammaR, &r, realContext);
+    realSubtract(lambda, &r, &delta, realContext);
+    realDivide(&delta, &r, &delta, realContext);
+    if(realCompareAbsLessThan(&delta, const_1e_6)) {
+      poissonLog1pMinus(&delta, &term, realContext);
+      realMultiply(x, &term, res, realContext);
+      realMultiply(const_gammaR, &delta, &term, realContext);
+      realSubtract(res, &term, res, realContext);
+    }
+    else {
+      realDivide(lambda, &r, &logarithm, realContext);
+      WP34S_Ln(&logarithm, &logarithm, realContext);
+      realMultiply(x, &logarithm, res, realContext);
+      realSubtract(&r, lambda, &term, realContext);
+      realAdd(res, &term, res, realContext);
+    }
+    WP34S_Ln(&r, &term, realContext);
+    realMultiply(&term, const_1on2, &term, realContext);
+    realSubtract(res, &term, res, realContext);
+    realSubtract(res, &sum, res, realContext);
+  }
+
+
   void WP34S_Pdf_Poisson(const real_t *x, const real_t *lambda, real_t *res, realContext_t *realContext) {
-    real_t p, q, r;
+    real_t logarithm, value;
+    realContext_t *calculationContext;
 
-    if(realIsNegative(x) /* poisson1_param */ || (!realIsAnInteger(x) /* pdf_poisson_xout */)) {
+    if(!poissonParameterIsValid(lambda) || realIsNaN(x)) {
+      realSetNaN(res);
+      return;
+    }
+    if((realIsNegative(x) && !realIsZero(x)) || !realIsAnInteger(x) || realIsInfinite(x)) {
       realSetZero(res);
       return;
     }
-    WP34S_Ln(lambda, &p, realContext);
-    realMultiply(&p, x, &p, realContext);
-    realSubtract(&p, lambda, &p, realContext);
-    realAdd(x, const_1, &q, realContext);
-    WP34S_LnGamma(&q, &r, realContext);
-    realSubtract(&p, &r, &q, realContext); // ln(PDF) = x*ln(lambda) - lambda - lngamma(x+1)
-    realExp(&q, res, realContext);
+    calculationContext = realCompareLessThan(x, const_205) ? poissonProbabilityContext(realContext) : poissonCalculationContext(realContext);
+    poissonLogDensity(x, lambda, &logarithm, calculationContext);
+    realExp(&logarithm, &value, calculationContext);
+    poissonAdjustPositiveUnderflow(&value);
+    realPlus(&value, res, realContext);
   }
 
-  void WP34S_Cdfu_Poisson(const real_t *x, const real_t *lambda, real_t *res, realContext_t *realContext) {
-    real_t p;
 
-    if(realCompareLessEqual(lambda, const_0)) { // poisson1_param
-      realSetZero(res);
-      return;
-    }
-    // cdfu_poisson_xout
-    realToIntegralValue(x, &p, DEC_ROUND_CEILING, realContext);
-    if(realCompareLessThan(&p, const_1)) {
-      realSetOne(res);
-      return;
-    }
-    if(realIsInfinite(&p)) {
-      realSetZero(res);
-      return;
-    }
-    WP34S_GammaP(lambda, &p, res, realContext, false, true);
-  }
+  static void poissonCdfAtInteger(const real_t *x, const real_t *lambda, real_t *res, realContext_t *realContext) {
+    real_t shape, difference, previous, logarithm, mass;
 
-  void WP34S_Cdf_Poisson(const real_t *x, const real_t *lambda, real_t *res, realContext_t *realContext) {
-    real_t p;
-
-    if(realCompareLessEqual(lambda, const_0)) { // poisson1_param
-      realSetZero(res);
-      return;
-    }
-    // cdf_poisson_xout
-    realToIntegralValue(x, &p, DEC_ROUND_FLOOR, realContext);
-    WP34S_Cdf_Poisson2(&p, lambda, res, realContext);
-  }
-
-  void WP34S_Cdf_Poisson2(const real_t *x, const real_t *lambda, real_t *res, realContext_t *realContext) {
-    real_t p;
-
-    // cdf_poisson
     if(realCompareLessThan(x, const_0)) {
       realSetZero(res);
       return;
@@ -191,22 +309,181 @@
       realSetOne(res);
       return;
     }
-    realAdd(x, const_1, &p, realContext);
-    WP34S_GammaP(lambda, &p, res, realContext, true, true);
+    realAdd(x, const_1, &shape, realContext);
+    realSubtract(&shape, x, &difference, realContext);
+    if(realCompareEqual(&difference, const_1)) {
+      WP34S_GammaP(lambda, &shape, res, realContext, true, true);
+    }
+    else {
+      WP34S_GammaP(lambda, x, &previous, realContext, true, true);
+      poissonLogDensity(x, lambda, &logarithm, &ctxtReal51);
+      realExp(&logarithm, &mass, &ctxtReal51);
+      realAdd(&previous, &mass, res, realContext);
+    }
   }
 
-  void WP34S_Qf_Poisson(const real_t *x, const real_t *lambda, real_t *res, realContext_t *realContext) {
-    real_t p, q;
 
-    if(realCompareLessEqual(lambda, const_0)) { // poisson1_param
+  static void poissonMarkInterior(real_t *value, realContext_t *realContext) {
+    poissonAdjustPositiveUnderflow(value);
+    if(realCompareGreaterEqual(value, const_1)) {
+      realCopy(const_1, value);
+      realNextToward(value, const_0, value, realContext);
+    }
+  }
+
+
+  static void poissonMarkCentralSide(const real_t *integer, const real_t *lambda, real_t *value, realContext_t *realContext) {
+    if(realCompareEqual(integer, lambda) && realCompareEqual(value, const_1on2)) {
+      realNextToward(value, const_1, value, realContext);
+    }
+  }
+
+
+  void WP34S_Cdfu_Poisson(const real_t *x, const real_t *lambda, real_t *res, realContext_t *realContext) {
+    real_t integer, value;
+    realContext_t *calculationContext = poissonProbabilityContext(realContext);
+
+    if(!poissonParameterIsValid(lambda) || realIsNaN(x)) {
+      realSetNaN(res);
+      return;
+    }
+    realToIntegralValue(x, &integer, DEC_ROUND_CEILING, calculationContext);
+    if(realCompareLessThan(&integer, const_1)) {
+      realSetOne(res);
+      return;
+    }
+    if(realIsInfinite(&integer)) {
       realSetZero(res);
       return;
     }
+    WP34S_GammaP(lambda, &integer, &value, calculationContext, false, true);
+    poissonMarkCentralSide(&integer, lambda, &value, calculationContext);
+    poissonMarkInterior(&value, calculationContext);
+    realPlus(&value, res, realContext);
+  }
 
-    // qf_poisson_xout
-    realSquareRoot(lambda, &p, realContext);
-    WP34S_normal_moment_approx(x, &p, lambda, &q, realContext);
-    WP34S_Qf_Newton(QF_NEWTON_POISSON, x, &q, lambda, NULL, NULL, res, realContext);
+
+  void WP34S_Cdf_Poisson(const real_t *x, const real_t *lambda, real_t *res, realContext_t *realContext) {
+    real_t integer;
+
+    if(!poissonParameterIsValid(lambda) || realIsNaN(x)) {
+      realSetNaN(res);
+      return;
+    }
+    realToIntegralValue(x, &integer, DEC_ROUND_FLOOR, poissonProbabilityContext(realContext));
+    WP34S_Cdf_Poisson2(&integer, lambda, res, realContext);
+  }
+
+
+  void WP34S_Cdf_Poisson2(const real_t *x, const real_t *lambda, real_t *res, realContext_t *realContext) {
+    real_t value;
+    realContext_t *calculationContext = poissonProbabilityContext(realContext);
+
+    if(!poissonParameterIsValid(lambda) || realIsNaN(x)) {
+      realSetNaN(res);
+      return;
+    }
+    if(realCompareLessThan(x, const_0)) {
+      realSetZero(res);
+      return;
+    }
+    if(realIsInfinite(x)) {
+      realSetOne(res);
+      return;
+    }
+    poissonCdfAtInteger(x, lambda, &value, calculationContext);
+    poissonMarkCentralSide(x, lambda, &value, calculationContext);
+    poissonMarkInterior(&value, calculationContext);
+    realPlus(&value, res, realContext);
+  }
+
+
+  void WP34S_Qf_Poisson(const real_t *x, const real_t *lambda, real_t *res, realContext_t *realContext) {
+    real_t probability, low, high, width, midpoint, difference, tolerance, largeLambda, value;
+
+    if(realIsNaN(x) || !poissonParameterIsValid(lambda) || realCompareLessThan(x, const_0) || realCompareGreaterThan(x, const_1)) {
+      realSetNaN(res);
+      return;
+    }
+    if(realIsZero(x)) {
+      realSetZero(res);
+      return;
+    }
+    if(realCompareEqual(x, const_1)) {
+      realSetPlusInfinity(res);
+      return;
+    }
+    if(realCompareEqual(x, const_1on2) && realIsAnInteger(lambda)) {
+      realCopy(lambda, res);
+      return;
+    }
+
+    poissonSetPowerOfTen(74, &largeLambda);
+    if(realCompareGreaterEqual(lambda, &largeLambda)) {
+      if(realCompareEqual(x, const_1on2)) {
+        realCopy(lambda, res);
+      }
+      else {
+        realNextToward(lambda, realCompareGreaterThan(x, const_1on2) ? const_plusInfinity : const_0, &value, &ctxtReal39);
+        realCopy(&value, res);
+      }
+      return;
+    }
+
+    poissonCdfAtInteger(const_0, lambda, &probability, &ctxtReal51);
+    if(realCompareGreaterEqual(&probability, x)) {
+      realSetZero(res);
+      return;
+    }
+    realSetZero(&low);
+    realToIntegralValue(lambda, &high, DEC_ROUND_CEILING, &ctxtReal39);
+    if(realCompareLessThan(&high, const_1)) {
+      realSetOne(&high);
+    }
+    for(int32_t iteration=0; iteration<32; iteration++) {
+      poissonCdfAtInteger(&high, lambda, &probability, &ctxtReal51);
+      if(realCompareGreaterEqual(&probability, x)) {
+        break;
+      }
+      realCopy(&high, &low);
+      realMultiply(&high, const_2, &high, &ctxtReal39);
+      if(iteration == 31 || realIsSpecial(&high)) {
+        realSetNaN(res);
+        return;
+      }
+    }
+
+    poissonSetPowerOfTen(-37, &tolerance);
+    for(int32_t iteration=0; iteration<200; iteration++) {
+      realSubtract(&high, &low, &width, &ctxtReal39);
+      if(realCompareLessEqual(&width, const_1)) {
+        realCopy(&high, res);
+        return;
+      }
+      if(!realIsZero(&low) && WP34S_RelativeError(&low, &high, &tolerance, &ctxtReal39)) {
+        realAdd(&low, &high, &value, &ctxtReal39);
+        realMultiply(&value, const_1on2, &value, &ctxtReal39);
+        realCopy(&value, res);
+        return;
+      }
+      realAdd(&low, &high, &midpoint, &ctxtReal39);
+      realMultiply(&midpoint, const_1on2, &midpoint, &ctxtReal39);
+      realToIntegralValue(&midpoint, &midpoint, DEC_ROUND_FLOOR, &ctxtReal39);
+      realSubtract(&midpoint, &low, &difference, &ctxtReal39);
+      if(realIsZero(&difference)) {
+        realCopy(&high, res);
+        return;
+      }
+      poissonCdfAtInteger(&midpoint, lambda, &probability, &ctxtReal51);
+      if(realCompareGreaterEqual(&probability, x)) {
+        realCopy(&midpoint, &high);
+      }
+      else {
+        realCopy(&midpoint, &low);
+      }
+    }
+
+    realSetNaN(res);
   }
 
 #endif // !OPTION_DIST_C
