@@ -72,7 +72,7 @@ void fnPercentT(uint16_t unusedButMandatoryParameter) {
     return;
   }
 
-  if(percentTReal(&xReal, &yReal, &rReal, &ctxtReal39)) {
+  if(percentTReal(&xReal, &yReal, &rReal, &ctxtReal34)) {
     reallocateRegister(REGISTER_X, dtReal34, 0, amNone);
     convertRealToReal34ResultRegister(&rReal, REGISTER_X);
   }
@@ -81,4 +81,3 @@ void fnPercentT(uint16_t unusedButMandatoryParameter) {
 
   temporaryInformation = TI_PERC;
 }
-

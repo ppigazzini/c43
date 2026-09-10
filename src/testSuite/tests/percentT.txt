@@ -76,6 +76,15 @@ In:  FL_ASLIFT=0  RY=Cplx:"123 i 1" RX=LonI:"456"
 Out: EC=24 FL_ASLIFT=0 RY=Cplx:"123 i 1" RX=LonI:"456"
 
 ;=======================================
+; Real34 exponent limits
+;=======================================
+In:  FL_ASLIFT=0 RY=Real:"100" RX=Real:"9.999999999999999999999999999999999E6144"
+Out: EC=0 FL_ASLIFT=1 RY=Real:"100" RX=Real:"9.999999999999999999999999999999999E6144"
+
+In:  FL_ASLIFT=0 RY=Real:"100" RX=Real:"1E-6176"
+Out: EC=0 FL_ASLIFT=1 RY=Real:"100" RX=Real:"1E-6176"
+
+;=======================================
 ; Error case: ERROR_ARG_EXCEEDS_FUNCTION_DOMAIN
 ;=======================================
 In:  FL_ASLIFT=0 FL_SPCRES=1 RY=Real:"0.0" RX=Real:"10.0"
