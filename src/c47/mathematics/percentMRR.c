@@ -61,12 +61,38 @@ static void percentMRR() {
       return;
     }
   }
+  else if(realIsZero(&zReal)) {
+    if(getSystemFlag(FLAG_SPCRES)) {
+      realSetNaN(&q);
+    }
+    else {
+      displayCalcErrorMessage(ERROR_ARG_EXCEEDS_FUNCTION_DOMAIN, ERR_REGISTER_LINE, REGISTER_Z);
+      #if (EXTRA_INFO_ON_CALC_ERROR == 1)
+        moreInfoOnError("In function percentMRR:", "cannot calculate a mean rate over zero periods", NULL, NULL);
+      #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
+      return;
+    }
+  }
   else {
-    realDivide(&xReal, &yReal, &q, &ctxtReal75);        // q = x/y
-    realDivide(const_1, &zReal, &zReal, &ctxtReal75);   // z = 1/z
-    realPower(&q, &zReal, &q, &ctxtReal75);             // q = pow(x/y, 1/z)
-    realSubtract(&q, const_1, &q, &ctxtReal75);         // q = pow(x/y, 1/z) - 1
-    q.exponent += 2;                                    // q = 100 * ( pow(x/y, 1/z) - 1 )
+    realDivide(&xReal, &yReal, &q, &ctxtReal51);
+    if(realCompareGreaterThan(&q, const_0)) {
+      if(realCompareGreaterThan(&q, const_1on2) && realCompareLessThan(&q, const_2)) {
+        realSubtract(&xReal, &yReal, &q, &ctxtReal51); // q = x - y
+        realDivide(&q, &yReal, &q, &ctxtReal51);       // q = x/y - 1
+        WP34S_Ln1P(&q, &q, &ctxtReal51);               // q = ln(x/y)
+      }
+      else {
+        WP34S_Ln(&q, &q, &ctxtReal51);
+      }
+      realDivide(&q, &zReal, &q, &ctxtReal51);       // q = ln(x/y) / z
+      WP34S_ExpM1(&q, &q, &ctxtReal51);              // q = exp(ln(x/y) / z) - 1
+    }
+    else {
+      realDivide(const_1, &zReal, &zReal, &ctxtReal75);
+      realPower(&q, &zReal, &q, &ctxtReal75);
+      realSubtract(&q, const_1, &q, &ctxtReal75);
+    }
+    q.exponent += 2;                                  // q = 100 * (pow(x/y, 1/z) - 1)
   }
 
   convertRealToResultRegister(&q, REGISTER_X, amNone);
