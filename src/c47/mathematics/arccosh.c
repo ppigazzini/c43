@@ -8,40 +8,111 @@
 #include "c47.h"
 
 static void arccoshCplx(void) {
-  real_t a, b, real, imag;
+  real_t a, b;
+  REAL_T_PTR(delta, 39);
+  REAL_T_PTR(imag, 39);
+  REAL_T_PTR(magnitude1, 39);
+  REAL_T_PTR(magnitude2, 39);
+  REAL_T_PTR(real, 39);
+  REAL_T_PTR(temp1, 39);
+  REAL_T_PTR(temp2, 39);
 
   if(!getRegisterAsComplex(REGISTER_X, &a, &b)) {
     return;
   }
 
-  // arccosh(z) = ln(z + sqrt(z² - 1))
-  // calculate z²   real part
-  realMultiply(&b, &b, &real, &ctxtReal39);
-  realChangeSign(&real);
-  realFMA(&a, &a, &real, &real, &ctxtReal39);
+  if(realIsNaN(&a) || realIsNaN(&b)) {
+    realSetNaN(real);
+    realSetNaN(imag);
+  }
+  else if(realIsInfinite(&a) || realIsInfinite(&b)) {
+    const bool_t negativeBranch = (!realIsZero(&a) && realIsNegative(&a)) || (realIsZero(&a) && realIsNegative(&b));
 
-  // calculate z²   imaginary part
-  realMultiply(&a, &b, &imag, &ctxtReal39);
-  realMultiply(&imag, const_2, &imag, &ctxtReal39);
+    realSetPlusInfinity(real);
+    if(negativeBranch) {
+      realSetNegativeSign(real);
+    }
 
-  // calculate z² - 1
-  realSubtract(&real, const_1, &real, &ctxtReal39);
+    realCopy(realIsInfinite(&a) ? const_1 : const_0, temp1);
+    if(realIsNegative(&a)) {
+      realSetNegativeSign(temp1);
+    }
+    realCopy(realIsInfinite(&b) ? const_1 : const_0, temp2);
+    if(realIsNegative(&b) != negativeBranch) {
+      realSetNegativeSign(temp2);
+    }
+    if(realIsZero(&b)) {
+      realSetPositiveSign(temp2);
+    }
+    C47_WP34S_Atan2(temp2, temp1, imag, &ctxtReal39);
+  }
+  else if(realIsZero(&b)) {
+    realCopyAbs(&a, temp1);
+    if(realCompareGreaterThan(temp1, const_1)) {
+      realArcosh(temp1, real, &ctxtReal39);
+      if(realIsNegative(&a)) {
+        realSetNegativeSign(real);
+        realCopy(const39_pi, imag);
+      }
+      else {
+        realSetZero(imag);
+      }
+    }
+    else {
+      realSetZero(real);
+      realSubtract(const_1, &a, temp1, &ctxtReal39);
+      realAdd(const_1, &a, temp2, &ctxtReal39);
+      realMultiply(temp1, temp2, temp1, &ctxtReal39);
+      realSquareRoot(temp1, temp1, &ctxtReal39);
+      C47_WP34S_Atan2(temp1, &a, imag, &ctxtReal39);
+    }
+  }
+  else {
+    const bool_t negativeBranch = (!realIsZero(&a) && realIsNegative(&a)) || (realIsZero(&a) && realIsNegative(&b));
 
-  // calculate sqrt(z² - 1)
-  realRectangularToPolar(&real, &imag, &real, &imag, &ctxtReal39);
-  realSquareRoot(&real, &real, &ctxtReal39);
-  realMultiply(&imag, const_1on2, &imag, &ctxtReal39);
-  realPolarToRectangular(&real, &imag, &real, &imag, &ctxtReal39);
+    // delta = (|z + 1| + |z - 1|) / 2 - 1. Rationalised distance increments preserve delta when its addition to one would round away.
+    realAdd(&a, const_1, temp1, &ctxtReal39);
+    complexMagnitude(temp1, &b, magnitude1, &ctxtReal39);
+    realCopyAbs(temp1, temp1);
+    realAdd(magnitude1, temp1, magnitude1, &ctxtReal39);
 
-  // calculate z + sqrt(z² - 1)
-  realAdd(&a, &real, &real, &ctxtReal39);
-  realAdd(&b, &imag, &imag, &ctxtReal39);
+    realSubtract(&a, const_1, temp1, &ctxtReal39);
+    complexMagnitude(temp1, &b, magnitude2, &ctxtReal39);
+    realCopyAbs(temp1, temp1);
+    realAdd(magnitude2, temp1, magnitude2, &ctxtReal39);
 
-  // calculate ln(z + sqtr(z² - 1))
-  realRectangularToPolar(&real, &imag, &a, &b, &ctxtReal39);
-  WP34S_Ln(&a, &a, &ctxtReal39);
+    realMultiply(&b, &b, delta, &ctxtReal39);
+    realDivide(delta, magnitude1, temp1, &ctxtReal39);
+    realDivide(delta, magnitude2, temp2, &ctxtReal39);
+    realAdd(temp1, temp2, delta, &ctxtReal39);
+    realMultiply(delta, const_1on2, delta, &ctxtReal39);
 
-  convertComplexToResultRegister(&a, &b, REGISTER_X);
+    realCopyAbs(&a, temp1);
+    if(realCompareGreaterThan(temp1, const_1)) {
+      realSubtract(temp1, const_1, temp1, &ctxtReal39);
+      realAdd(delta, temp1, delta, &ctxtReal39);
+    }
+
+    realAdd(delta, const_2, temp1, &ctxtReal39);
+    realMultiply(delta, temp1, temp1, &ctxtReal39);
+    realSquareRoot(temp1, temp1, &ctxtReal39);
+    realAdd(delta, temp1, real, &ctxtReal39);
+    WP34S_Ln1P(real, real, &ctxtReal39);
+    if(negativeBranch) {
+      realSetNegativeSign(real);
+    }
+
+    // Scale cos(v) = a / (1 + delta) and sin(v) = sign(real) b / sqrt(delta(delta + 2)) by their positive common denominator for atan2.
+    realAdd(delta, const_1, temp2, &ctxtReal39);
+    realMultiply(&b, temp2, temp2, &ctxtReal39);
+    if(negativeBranch) {
+      realChangeSign(temp2);
+    }
+    realMultiply(&a, temp1, temp1, &ctxtReal39);
+    C47_WP34S_Atan2(temp2, temp1, imag, &ctxtReal39);
+  }
+
+  convertComplexToResultRegister(real, imag, REGISTER_X);
 }
 
 
@@ -70,7 +141,7 @@ static void arccoshReal(void) {
     }
   }
   else {
-    realArcosh(&x, &x, &ctxtReal75);
+    realArcosh(&x, &x, &ctxtReal39);
   }
 
   convertRealToResultRegister(r, REGISTER_X, amNone);
@@ -79,14 +150,15 @@ static void arccoshReal(void) {
 
 
 void realArcosh(const real_t *x, real_t *res, realContext_t *realContext) {
-  real_t xSquared;
+  real_t delta, root;
 
-  // arccosh(x) = ln(x + sqrt(x² - 1))
-  realMultiply(x, x, &xSquared, realContext);
-  realSubtract(&xSquared, const_1, &xSquared, realContext);
-  realSquareRoot(&xSquared, &xSquared, realContext);
-  realAdd(&xSquared, x, res, realContext);
-  WP34S_Ln(res, res, realContext);
+  // arccosh(x) = ln1p((x - 1) + sqrt((x - 1)(x + 1)))
+  realSubtract(x, const_1, &delta, realContext);
+  realAdd(x, const_1, &root, realContext);
+  realMultiply(&delta, &root, &root, realContext);
+  realSquareRoot(&root, &root, realContext);
+  realAdd(&delta, &root, res, realContext);
+  WP34S_Ln1P(res, res, realContext);
 }
 
 
