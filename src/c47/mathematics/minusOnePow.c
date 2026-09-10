@@ -48,6 +48,39 @@ static void m1PowShoI(void) {
   *(REGISTER_SHORT_INTEGER_DATA(REGISTER_X)) = WP34S_build_value((uint64_t)1, odd);
 }
 
+
+static void setM1PowAxis(const real_t *magnitude, real_t *sector, real_t *resReal, real_t *resImag) {
+  int32_t sectorIndex;
+
+  if(realIsNegative(sector) && !realIsZero(sector)) {
+    realAdd(sector, const_4, sector, &ctxtReal39);
+  }
+  sectorIndex = realToInt32C47(sector, NULL);
+
+  realSetZero(resReal);
+  realSetZero(resImag);
+  switch(sectorIndex) {
+    case 0:
+      realCopy(magnitude, resReal);
+      break;
+    case 1:
+      realCopy(magnitude, resImag);
+      break;
+    case 2:
+      realCopy(magnitude, resReal);
+      realChangeSign(resReal);
+      break;
+    case 3:
+      realCopy(magnitude, resImag);
+      realChangeSign(resImag);
+      break;
+    default:
+      realSetNaN(resReal);
+      realSetNaN(resImag);
+  }
+}
+
+
 static void m1PowReal(void) {
   real_t x, y;
 
@@ -66,7 +99,7 @@ static void m1PowReal(void) {
   if(realIsZero(&x)) {
     convertRealToResultRegister(const_1, REGISTER_X, amNone);
   }
-  else if(realCompareEqual(&x, const_1)) {
+  else if(realCompareAbsEqual(&x, const_1)) {
     convertRealToResultRegister(const__1, REGISTER_X, amNone);
   }
   else { /* Complex result */
@@ -76,8 +109,14 @@ static void m1PowReal(void) {
     const angularMode_t savedAngularMode = currentAngularMode;
     currentAngularMode = amRadian;
 
-    realMultiply(&x, const39_pi, &x, &ctxtReal75);
-    eulersFormula(&x, const_0, &x, &y, &ctxtReal39);
+    realMultiply(&x, const_2, &y, &ctxtReal39);
+    if(realIsAnInteger(&y)) {
+      setM1PowAxis(const_1, &y, &x, &y);
+    }
+    else {
+      realMultiply(&x, const39_pi, &x, &ctxtReal39);
+      eulersFormula(&x, const_0, &x, &y, &ctxtReal39);
+    }
 
     convertComplexToResultRegister(&x, &y, REGISTER_X);
     currentAngularMode = savedAngularMode;
@@ -88,7 +127,7 @@ static void m1PowReal(void) {
 
 
 static void m1PowCplx(void) {
-  real_t zReal, zImag;
+  real_t zReal, zImag, sector, magnitude;
 
   fnSetFlag(FLAG_CPXRES);
   fnRefreshState();
@@ -103,16 +142,29 @@ static void m1PowCplx(void) {
       convertComplexToResultRegister(const_1, const_0, REGISTER_X);
       return;
     }
-    else if(realCompareEqual(&zReal, const_1)) {
+    else if(realCompareAbsEqual(&zReal, const_1)) {
       convertComplexToResultRegister(const__1, const_0, REGISTER_X);
       return;
     }
   }
+
+  if(!realIsNaN(&zReal) && !realIsNaN(&zImag)) {
+    realMultiply(&zReal, const_2, &sector, &ctxtReal39);
+    if(realIsAnInteger(&sector)) {
+      realMultiply(&zImag, const75_pi, &magnitude, &ctxtReal51);
+      realChangeSign(&magnitude);
+      realExp(&magnitude, &magnitude, &ctxtReal51);
+      setM1PowAxis(&magnitude, &sector, &zReal, &zImag);
+      convertComplexToResultRegister(&zReal, &zImag, REGISTER_X);
+      return;
+    }
+  }
+
   angularMode_t savedAngularMode = currentAngularMode;
   currentAngularMode = amRadian;
 
-  mulComplexReal(&zReal, &zImag, const39_pi, &zReal, &zImag, &ctxtReal75);
-  eulersFormula(&zReal, &zImag, &zReal, &zImag, &ctxtReal75);
+  mulComplexReal(&zReal, &zImag, const75_pi, &zReal, &zImag, &ctxtReal51);
+  eulersFormula(&zReal, &zImag, &zReal, &zImag, &ctxtReal51);
 
   convertComplexToResultRegister(&zReal, &zImag, REGISTER_X);
   currentAngularMode = savedAngularMode;
