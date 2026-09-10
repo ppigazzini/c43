@@ -94,6 +94,8 @@ void lnReal(void) {
 
 void lnCplx(void) {
     real_t xReal, xImag;
+    REAL_T_PTR(resultReal, 75);
+    REAL_T_PTR(resultImag, 39);
 
   if(!getRegisterAsComplex(REGISTER_X, &xReal, &xImag)) {
     return;
@@ -107,8 +109,29 @@ void lnCplx(void) {
     return;
   }
 
-  lnComplex(&xReal, &xImag, &xReal, &xImag, &ctxtReal39);   // Ln(0) gives -inf + 0i in there
-  convertComplexToResultRegister(&xReal, &xImag, REGISTER_X);
+  realRectangularToPolar(&xReal, &xImag, resultReal, resultImag, &ctxtReal39);
+  if(realCompareGreaterThan(resultReal, const_1on2) && realCompareLessThan(resultReal, const_2)) {
+    realContext_t nearUnitContext = ctxtReal75;
+    // Factoring the component with greater magnitude keeps its offset from one in working precision, while the other component contributes its square directly.
+    if(realCompareAbsLessThan(&xReal, &xImag)) {
+      realSubtract(&xImag, const_1, resultReal, &nearUnitContext);
+      realAdd(&xImag, const_1, &xImag, &nearUnitContext);
+      realMultiply(resultReal, &xImag, resultReal, &nearUnitContext);
+      realFMA(&xReal, &xReal, resultReal, resultReal, &nearUnitContext);
+    }
+    else {
+      realSubtract(&xReal, const_1, resultReal, &nearUnitContext);
+      realAdd(&xReal, const_1, &xReal, &nearUnitContext);
+      realMultiply(resultReal, &xReal, resultReal, &nearUnitContext);
+      realFMA(&xImag, &xImag, resultReal, resultReal, &nearUnitContext);
+    }
+    WP34S_Ln1P(resultReal, resultReal, &nearUnitContext);
+    realMultiply(resultReal, const_1on2, resultReal, &nearUnitContext);
+  }
+  else {
+    WP34S_Ln(resultReal, resultReal, &ctxtReal39);   // Ln(0) gives -inf + 0i in there
+  }
+  convertComplexToResultRegister(resultReal, resultImag, REGISTER_X);
 }
 
 
