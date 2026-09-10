@@ -9,6 +9,48 @@
 
 #undef DISCRIMINANT //Note the testSuite tests were revised to remove the discriminant
 
+
+/**
+ * \brief Compute the principal square root of a finite complex discriminant.
+ *
+ * The larger component is formed without subtraction.  The smaller component
+ * then follows from the product identity 2*u*v = imag, which retains values
+ * beside either side of the negative-real cut.
+ */
+static void quadraticComplexSquareRoot(const real_t *real, const real_t *imag, real_t *rootReal, real_t *rootImag, realContext_t *realContext) {
+  REAL_T_PTR(magnitude, 75);
+  REAL_T_PTR(component, 75);
+
+  if(realIsSpecial(real) || realIsSpecial(imag)) {
+    sqrtComplex(real, imag, rootReal, rootImag, realContext);
+    return;
+  }
+
+  complexMagnitude(real, imag, magnitude, realContext);
+  if(!realIsNegative(real)) {
+    realAdd(magnitude, real, component, realContext);
+    realMultiply(component, const_1on2, component, realContext);
+    realSquareRoot(component, rootReal, realContext);
+    if(realIsZero(rootReal)) {
+      realSetZero(rootImag);
+    }
+    else {
+      realAdd(rootReal, rootReal, component, realContext);
+      realDivide(imag, component, rootImag, realContext);
+    }
+  }
+  else {
+    realSubtract(magnitude, real, component, realContext);
+    realMultiply(component, const_1on2, component, realContext);
+    realSquareRoot(component, rootImag, realContext);
+    if(realIsNegative(imag)) {
+      realChangeSign(rootImag);
+    }
+    realAdd(rootImag, rootImag, component, realContext);
+    realDivide(imag, component, rootReal, realContext);
+  }
+}
+
 /********************************************//**
  * \brief (c, b, a) ==> (x1, x2, r) c ==> regL
  * enables stack lift and refreshes the stack
@@ -279,31 +321,53 @@ void solveQuadraticEquation(const real_t *aReal, const real_t *aImag, const real
     else {
       // ax² + bx + c = 0   (a and c are not 0 here)
 
+      REAL_T_PTR(acReal, 75);
+      REAL_T_PTR(acImag, 75);
+      REAL_T_PTR(b2Real, 75);
+      REAL_T_PTR(b2Imag, 75);
+      REAL_T_PTR(sqrtReal, 75);
+      REAL_T_PTR(sqrtImag, 75);
+      REAL_T_PTR(qReal, 75);
+      REAL_T_PTR(qImag, 75);
+      REAL_T_PTR(dot, 75);
+      REAL_T_PTR(product, 75);
+      bool_t qUsesMinusRoot;
+
       // r = b² - 4ac
-      realMultiply(const__4, aReal, rReal, realContext);
-      realMultiply(const__4, aImag, rImag, realContext);
-      mulComplexComplex(cReal, cImag, rReal, rImag, rReal, rImag, realContext);
-      mulComplexComplex(bReal, bImag, bReal, bImag, x1Real, x1Imag, realContext);
-      realAdd(x1Real, rReal, rReal, realContext);
-      realAdd(x1Imag, rImag, rImag, realContext);
+      mulComplexComplex(aReal, aImag, cReal, cImag, acReal, acImag, realContext);
+      mulComplexReal(acReal, acImag, const_4, rReal, rImag, realContext);
+      mulComplexComplex(bReal, bImag, bReal, bImag, b2Real, b2Imag, realContext);
+      realSubtract(b2Real, rReal, rReal, realContext);
+      realSubtract(b2Imag, rImag, rImag, realContext);
 
-      // x1 = (-b + sqrt(r)) / 2a
-      realCopy(rReal, x1Real);
-      realCopy(rImag, x1Imag);
-      realRectangularToPolar(x1Real, x1Imag, x1Real, x1Imag, realContext);
-      realSquareRoot(x1Real, x1Real, realContext);
-      realMultiply(x1Imag, const_1on2, x1Imag, realContext);
-      realPolarToRectangular(x1Real, x1Imag, x1Real, x1Imag, realContext);
+      quadraticComplexSquareRoot(rReal, rImag, sqrtReal, sqrtImag, realContext);
 
-      realSubtract(x1Real, bReal, x1Real, realContext);
-      realSubtract(x1Imag, bImag, x1Imag, realContext);
-      realMultiply(x1Real, const_1on2, x1Real, realContext);
-      realMultiply(x1Imag, const_1on2, x1Imag, realContext);
-      divComplexComplex(x1Real, x1Imag, aReal, aImag, x1Real, x1Imag, realContext);
+      // Choose the sign that makes q = -(b +/- sqrt(r))/2 the larger numerator.
+      realMultiply(bImag, sqrtImag, product, realContext);
+      realFMA(bReal, sqrtReal, product, dot, realContext);
+      qUsesMinusRoot = realIsPositive(dot) && !realIsZero(dot);
+      if(qUsesMinusRoot) {
+        realAdd(bReal, sqrtReal, qReal, realContext);
+        realAdd(bImag, sqrtImag, qImag, realContext);
+        realChangeSign(qReal);
+        realChangeSign(qImag);
+      }
+      else {
+        realSubtract(sqrtReal, bReal, qReal, realContext);
+        realSubtract(sqrtImag, bImag, qImag, realContext);
+      }
+      realMultiply(qReal, const_1on2, qReal, realContext);
+      realMultiply(qImag, const_1on2, qImag, realContext);
 
-      // x2 = c / ax1  (x1 connot be 0 here)
-      divComplexComplex(cReal, cImag, aReal, aImag, x2Real, x2Imag, realContext);
-      divComplexComplex(x2Real, x2Imag, x1Real, x1Imag, x2Real, x2Imag, realContext);
+      // Preserve the principal-square-root ordering while using c/q for the smaller numerator.
+      if(qUsesMinusRoot) {
+        divComplexComplex(cReal, cImag, qReal, qImag, x1Real, x1Imag, realContext);
+        divComplexComplex(qReal, qImag, aReal, aImag, x2Real, x2Imag, realContext);
+      }
+      else {
+        divComplexComplex(qReal, qImag, aReal, aImag, x1Real, x1Imag, realContext);
+        divComplexComplex(cReal, cImag, qReal, qImag, x2Real, x2Imag, realContext);
+      }
     }
   }
 }
