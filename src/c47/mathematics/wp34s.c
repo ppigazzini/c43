@@ -2359,6 +2359,117 @@ void mod2Pi(const real_t *x, real_t *res, realContext_t *realContext) {
   WP34S_BigMod(x, const12321_2pi, res, realContext);
 }
 
+static const real_t *const igammaTemmeC0[] = {
+  const39_igammaC0_00, const39_igammaC0_01, const39_igammaC0_02,
+  const39_igammaC0_03, const39_igammaC0_04, const39_igammaC0_05,
+  const39_igammaC0_06, const39_igammaC0_07, const39_igammaC0_08,
+  const39_igammaC0_09, const39_igammaC0_10, const39_igammaC0_11,
+  const39_igammaC0_12
+};
+
+static const real_t *const igammaTemmeC1[] = {
+  const39_igammaC1_00, const39_igammaC1_01, const39_igammaC1_02,
+  const39_igammaC1_03, const39_igammaC1_04, const39_igammaC1_05,
+  const39_igammaC1_06, const39_igammaC1_07, const39_igammaC1_08,
+  const39_igammaC1_09, const39_igammaC1_10
+};
+
+static const real_t *const igammaTemmeC2[] = {
+  const39_igammaC2_00, const39_igammaC2_01, const39_igammaC2_02,
+  const39_igammaC2_03, const39_igammaC2_04, const39_igammaC2_05,
+  const39_igammaC2_06, const39_igammaC2_07, const39_igammaC2_08
+};
+
+static const real_t *const igammaTemmeC3[] = {
+  const39_igammaC3_00, const39_igammaC3_01, const39_igammaC3_02,
+  const39_igammaC3_03, const39_igammaC3_04, const39_igammaC3_05,
+  const39_igammaC3_06
+};
+
+static const real_t *const igammaTemmeC4[] = {
+  const39_igammaC4_00, const39_igammaC4_01, const39_igammaC4_02,
+  const39_igammaC4_03, const39_igammaC4_04
+};
+
+static const real_t *const igammaTemmeC5[] = {
+  const39_igammaC5_00, const39_igammaC5_01, const39_igammaC5_02
+};
+
+static void igammaTemmePolynomial(const real_t *const coefficients[], int32_t count, const real_t *z, real_t *res, realContext_t *realContext) {
+  real_t coefficient;
+
+  realCopy(coefficients[count - 1], res);
+  for(int32_t i = count - 2; i >= 0; i--) {
+    realCopy(coefficients[i], &coefficient);
+    realFMA(res, z, &coefficient, res, realContext);
+  }
+}
+
+
+static void igammaTemmePhi(const real_t *sigma, real_t *res, realContext_t *realContext) {
+  real_t factor, nReal, nPlusOne, previous, term;
+
+  realMultiply(sigma, sigma, &term, realContext);
+  realDivide(&term, const_2, &term, realContext);
+  realCopy(&term, res);
+  realMinus(sigma, &factor, realContext);
+  for(int32_t n = 2; n < 1000; n++) {
+    realMultiply(&term, &factor, &term, realContext);
+    int32ToReal(n, &nReal);
+    realMultiply(&term, &nReal, &term, realContext);
+    int32ToReal(n + 1, &nPlusOne);
+    realDivide(&term, &nPlusOne, &term, realContext);
+    realCopy(res, &previous);
+    realAdd(res, &term, res, realContext);
+    if(realCompareEqual(res, &previous)) {
+      break;
+    }
+  }
+}
+
+
+static void igammaTemmeTail(const real_t *a, const real_t *x, real_t *res, realContext_t *realContext) {
+  real_t correction, exponential, inverseA, phi, scale, sigma, workspace[6], y, z;
+
+  realSubtract(x, a, &sigma, realContext);
+  realDivide(&sigma, a, &sigma, realContext);
+  igammaTemmePhi(&sigma, &phi, realContext);
+  realMultiply(a, &phi, &y, realContext);
+  realMultiply(&phi, const_2, &z, realContext);
+  realSquareRoot(&z, &z, realContext);
+  if(realCompareLessThan(x, a)) {
+    realChangeSign(&z);
+  }
+
+  igammaTemmePolynomial(igammaTemmeC0, 13, &z, &workspace[0], realContext);
+  igammaTemmePolynomial(igammaTemmeC1, 11, &z, &workspace[1], realContext);
+  igammaTemmePolynomial(igammaTemmeC2,  9, &z, &workspace[2], realContext);
+  igammaTemmePolynomial(igammaTemmeC3,  7, &z, &workspace[3], realContext);
+  igammaTemmePolynomial(igammaTemmeC4,  5, &z, &workspace[4], realContext);
+  igammaTemmePolynomial(igammaTemmeC5,  3, &z, &workspace[5], realContext);
+
+  realDivide(const_1, a, &inverseA, realContext);
+  realCopy(&workspace[5], &correction);
+  for(int32_t i = 4; i >= 0; i--) {
+    realFMA(&correction, &inverseA, &workspace[i], &correction, realContext);
+  }
+  realMinus(&y, &exponential, realContext);
+  realExp(&exponential, &exponential, realContext);
+  realMultiply(&correction, &exponential, &correction, realContext);
+  realMultiply(const39_2pi, a, &scale, realContext);
+  realSquareRoot(&scale, &scale, realContext);
+  realDivide(&correction, &scale, &correction, realContext);
+  if(realCompareLessThan(x, a)) {
+    realChangeSign(&correction);
+  }
+
+  // Q(1/2,y) is erfc(sqrt(y)); this recursive call cannot select the large-shape expansion.
+  WP34S_GammaP(&y, const_1on2, res, realContext, true, true);
+  realDivide(res, const_2, res, realContext);
+  realAdd(res, &correction, res, realContext);
+}
+
+
 static void gser(const real_t *a, const real_t *x, const real_t *gln, real_t *res, realContext_t *realContext) {
   real_t ap, del, sum, t, u;
   int32_t i;
@@ -2437,8 +2548,53 @@ static void gcf(const real_t *a, const real_t *x, const real_t *gln, real_t *res
 }
 
 
+static void gserUpper(const real_t *a, const real_t *x, const real_t *lga, real_t *res, realContext_t *realContext, bool_t regularised) {
+  real_t ap, difference, divisor, logPower, logX, power, previous, ratio, scale, series, term;
+
+  WP34S_Ln(x, &logX, realContext);
+  realAdd(a, const_1, &ap, &ctxtReal75);
+  if(realCompareLessEqual(a, const_1e_37)) {
+    realMinus(const39_egamma, &ratio, realContext);
+  }
+  else {
+    WP34S_LnGamma(&ap, &ratio, &ctxtReal75);
+    realDivide(&ratio, a, &ratio, realContext);
+  }
+  realSubtract(&ratio, &logX, &difference, realContext);
+  realMultiply(a, &difference, &difference, realContext);
+  WP34S_ExpM1(&difference, &difference, realContext);
+  realDivide(&difference, a, &difference, realContext);
+
+  realDivide(x, &ap, &term, realContext);
+  realCopy(&term, &series);
+  for(int32_t n = 1; n < 1000; n++) {
+    realMultiply(&term, x, &term, realContext);
+    realChangeSign(&term);
+    realMultiply(&term, &ap, &term, realContext);
+    int32ToReal(n + 1, &divisor);
+    realDivide(&term, &divisor, &term, realContext);
+    realAdd(&ap, const_1, &ap, realContext);
+    realDivide(&term, &ap, &term, realContext);
+    realCopy(&series, &previous);
+    realAdd(&series, &term, &series, realContext);
+    if(realCompareEqual(&series, &previous)) {
+      break;
+    }
+  }
+  realAdd(&difference, &series, &series, realContext);
+  realMultiply(a, &logX, &logPower, realContext);
+  realExp(&logPower, &power, realContext);
+  realMultiply(&power, &series, res, realContext);
+  if(regularised) {
+    realMinus(lga, &scale, realContext);
+    realExp(&scale, &scale, realContext);
+    realMultiply(res, &scale, res, realContext);
+  }
+}
+
+
 void WP34S_GammaP(const real_t *x, const real_t *a, real_t *res, realContext_t *realContext, bool_t upper, bool_t regularised) {
-  real_t z, lga;
+  real_t lga, sigma, threshold, z;
 
   if(realIsNegative(x) || realCompareLessEqual(a, const_0) || realIsNaN(x) || realIsNaN(a) || realIsInfinite(a)) {
     realSetNaN(res);
@@ -2447,17 +2603,34 @@ void WP34S_GammaP(const real_t *x, const real_t *a, real_t *res, realContext_t *
 
   if(realIsInfinite(x)) {
     if(upper) {
-      if(regularised) {
-        realSetOne(res);
-        return;
-      }
-
-      WP34S_Gamma(a, res, realContext);
+      realSetZero(res);
       return;
     }
 
-    realSetZero(res);
+    if(regularised) {
+      realSetOne(res);
+      return;
+    }
+    WP34S_Gamma(a, res, realContext);
     return;
+  }
+
+  if(realCompareGreaterEqual(a, const_2e6)) {
+    realSubtract(x, a, &sigma, realContext);
+    realDivide(&sigma, a, &sigma, realContext);
+    realMultiply(&sigma, &sigma, &sigma, realContext);
+    realDivide(const_20, a, &threshold, realContext);
+    if(realCompareLessThan(&sigma, &threshold)) {
+      if(!regularised) {
+        realSetPlusInfinity(res);
+        return;
+      }
+      igammaTemmeTail(a, x, res, realContext);
+      if(upper != realCompareGreaterEqual(x, a)) {
+        realSubtract(const_1, res, res, realContext);
+      }
+      return;
+    }
   }
 
   realAdd(a, const_1, &lga, realContext);
@@ -2467,6 +2640,10 @@ void WP34S_GammaP(const real_t *x, const real_t *a, real_t *res, realContext_t *
   }
   else {
     realSetZero(&lga);
+  }
+  if(upper && !realIsZero(x) && realCompareLessEqual(x, const_1) && realCompareLessEqual(a, const_1)) {
+    gserUpper(a, x, &lga, res, realContext, regularised);
+    return;
   }
   if(realIsNegative(&z)) {
     /* Deal with a difficult case by using the other expansion */
