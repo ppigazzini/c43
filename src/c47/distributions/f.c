@@ -568,6 +568,24 @@
   }
 
 
+  /********************************************//**
+   * \brief Computes the logarithm of the regularised-beta prefix.
+   ***********************************************/
+  void distributionLogBetaPrefix(const real_t *a, const real_t *b, const real_t *y, const real_t *z, const real_t *logit,
+                                 real_t *res, realContext_t *realContext) {
+    fLogBetaPrefix(a, b, y, z, logit, res, realContext);
+  }
+
+
+  /********************************************//**
+   * \brief Computes both regularised-beta tails from a probability pair and its logit.
+   ***********************************************/
+  bool_t distributionBetaPair(const real_t *a, const real_t *b, const real_t *y, const real_t *z, const real_t *logit,
+                              real_t *lower, real_t *upper, realContext_t *realContext) {
+    return fBetaPair(a, b, y, z, logit, lower, upper, realContext);
+  }
+
+
   static bool_t fEvaluate(const real_t *x, const real_t *d1, const real_t *d2, real_t *lower, real_t *upper, real_t *logPrefix) {
     real_t a, b, logit, term, y, z, largeThreshold;
     realContext_t *calculationContext = &ctxtReal51;
