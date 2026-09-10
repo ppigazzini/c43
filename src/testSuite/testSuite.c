@@ -63,6 +63,7 @@ void covSolveRoot(uint16_t which);
 void covCpxSolveRoot(uint16_t which);
 void covEqSolveDispatch(uint16_t which);
 void covMimRowCol(uint16_t op);
+void covPolarNimClose(uint16_t returnZeroSigns);
 void covIndexedElement(uint16_t op);
 void covDerivErr(uint16_t which);
 void covSolveErr(uint16_t which);
@@ -296,6 +297,7 @@ const funcTest_t funcTestNoParam[] = {
   {"fnCpxSolveRootCov",          covCpxSolveRoot,             1 },
   {"fnEqSolveDispatchCov",       covEqSolveDispatch,          1 },
   {"fnMimRowColCov",             covMimRowCol,                1 },
+  {"fnPolarNimCloseCov",         covPolarNimClose,            1 },
   {"fnIndexedElementCov",        covIndexedElement,           1 },
   {"fnDerivErrCov",              covDerivErr,                 1 },
   {"fnSolveErrCov",              covSolveErr,                 1 },
@@ -1134,6 +1136,45 @@ void covMimRowCol(uint16_t op) {
   mimFinalize();
   calcModeNormal();
 }
+
+
+/**
+ * \brief Closes a polar numeric-entry pair from Y and X and returns the rectangular complex value in X.
+ *
+ * \param[in] returnZeroSigns Returns a two-bit component sign value when nonzero
+ */
+void covPolarNimClose(uint16_t returnZeroSigns) {
+  char magnitudeString[64], thetaString[64];
+  real34_t magnitude, theta;
+
+  real34Copy(REGISTER_REAL34_DATA(REGISTER_Y), &magnitude);
+  real34Copy(REGISTER_REAL34_DATA(REGISTER_X), &theta);
+  real34ToString(&magnitude, magnitudeString);
+  real34ToString(&theta, thetaString);
+
+  strcpy(aimBuffer, magnitudeString);
+  imaginaryMantissaSignLocation = strlen(aimBuffer);
+  if(thetaString[0] == '-') {
+    strcat(aimBuffer, "-i");
+    strcat(aimBuffer, thetaString + 1);
+  }
+  else {
+    strcat(aimBuffer, "+i");
+    strcat(aimBuffer, thetaString);
+  }
+  nimRealPart = NP_REAL_FLOAT_PART;
+  nimNumberPart = NP_COMPLEX_FLOAT_PART;
+  temporaryFlagPolar = true;
+  reallocateRegister(REGISTER_X, dtComplex34, 0, amNone);
+  closeNimWithComplex(REGISTER_REAL34_DATA(REGISTER_X), REGISTER_IMAG34_DATA(REGISTER_X));
+  setComplexRegisterPolarMode(REGISTER_X, amNone);
+  if(returnZeroSigns != 0) {
+    const uint32_t signs = (real34IsNegative(REGISTER_REAL34_DATA(REGISTER_X)) ? 2 : 0) + (real34IsNegative(REGISTER_IMAG34_DATA(REGISTER_X)) ? 1 : 0);
+    reallocateRegister(REGISTER_X, dtReal34, 0, amNone);
+    uInt32ToReal34(signs, REGISTER_REAL34_DATA(REGISTER_X));
+  }
+}
+
 
 void covIndexedElement(uint16_t op) {
   // Run one operation on the INDEXed matrix, the element value going to and coming from X. None of them indexes a matrix, so index R00 with fnIndexMatrix - the

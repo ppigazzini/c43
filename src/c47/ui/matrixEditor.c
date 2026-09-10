@@ -673,12 +673,7 @@ void mimEnter(bool_t commit) {
             if(col == 1) {
               real34ToReal(&real34tmp, &theta);
             }
-            convertAngleFromTo(&theta, ang, amRadian, &ctxtReal39);
-            if(realCompareLessThan(&magnitude, const_0)) {
-              realSetPositiveSign(&magnitude);
-              realAdd(&theta, const_pi, &theta, &ctxtReal39);
-            }
-            realPolarToRectangular(&magnitude, &theta, &magnitude, &theta, &ctxtReal39); // theta in radian
+            realPolarToRectangularInUnit(&magnitude, &theta, ang, &magnitude, &theta, &ctxtReal39);
             realToReal34(&magnitude, &openMatrixMIMPointer.realMatrix.matrixElements[0]);
             realToReal34(&theta,     &openMatrixMIMPointer.realMatrix.matrixElements[1]);
           }

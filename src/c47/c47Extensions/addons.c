@@ -1798,25 +1798,6 @@ void fnConvertStkToMx(uint16_t constVector1) {
     }
   }
 
-
-  //only allow VECT_CR_yx to allow an angle to be processed here, and immediately convert to 2D vector
-  if(validPolarInput) {
-    convertAngleFromTo(&x[0].r, ang2Dx, amRadian, &ctxtReal39);
-    if(realCompareLessThan(&x[1].r, const_0)) {
-      realSetPositiveSign(&x[1].r);
-      realAdd(&x[0].r, const39_pi, &x[0].r, &ctxtReal39);
-    }
-  }
-
-
-  //only allow VECT_CR_zyx to allow an angle to be processed here, and immediately convert to 3D vector
-  if(validSPHInput) {
-    convertAngleFromTo(&x[vecCreate[constVector].x].r, ang3Dx, amRadian, &ctxtReal39);
-    convertAngleFromTo(&x[vecCreate[constVector].y].r, ang3Dy, amRadian, &ctxtReal39);
-  }
-  else if(validCYLInput) {
-    convertAngleFromTo(&x[vecCreate[constVector].y].r, ang3Dy, amRadian, &ctxtReal39);
-  }
 #endif //OPTION_VECTOR || OPTION_ELEC
 
 
@@ -1861,20 +1842,20 @@ void fnConvertStkToMx(uint16_t constVector1) {
 
 #if defined(OPTION_VECTOR) || defined(OPTION_ELEC)
     if(ang2Dx != amNone && ang2Dy == amNone && constVector == VECT_CR_yx) {
-      convertPOLto2D(&x[1].r, &x[0].r, amRadian, &matrix, &ctxtReal39);
+      convertPOLto2D(&x[1].r, &x[0].r, ang2Dx, &matrix, &ctxtReal39);
       matrixRegisterLoaded = true;
     }
     else if(ang3Dx != amNone && ang3Dy != amNone && (constVector == VECT_CR_zyx || constVector == VECT_CR_zxy)) {
       if(constVector == VECT_CR_zxy) {
-        convertSPHto3D(&x[2].r, &x[0].r, &x[1].r, amRadian, &matrix, &ctxtReal39);
+        convertSPHto3D(&x[2].r, &x[0].r, &x[1].r, ang3Dx, ang3Dy, &matrix, &ctxtReal39);
       }
       else {
-        convertSPHto3D(&x[2].r, &x[1].r, &x[0].r, amRadian, &matrix, &ctxtReal39);
+        convertSPHto3D(&x[2].r, &x[1].r, &x[0].r, ang3Dy, ang3Dx, &matrix, &ctxtReal39);
       }
       matrixRegisterLoaded = true;
     }
     else if(ang3Dx == amNone && ang3Dy != amNone && constVector == VECT_CR_zyx) {
-      convertCYLto3D(&x[2].r, &x[1].r, &x[0].r, amRadian, &matrix, &ctxtReal39);
+      convertCYLto3D(&x[2].r, &x[1].r, &x[0].r, ang3Dy, &matrix, &ctxtReal39);
       matrixRegisterLoaded = true;
     }
 #endif //OPTION_VECTOR || OPTION_ELEC

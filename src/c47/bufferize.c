@@ -2323,18 +2323,14 @@ TO_QSPI static const numStr NumMsg[] = { { "^0" }, { "^1" }, { "^2" }, { "^3" },
 
     if((getSystemFlag(FLAG_POLAR) && !temporaryFlagRect) || temporaryFlagPolar) { // polar mode
       if(real34CompareEqual(dest_r, const34_0)) {
+        real34SetZero(dest_r);
         real34SetZero(dest_i);
       }
       else {
         real_t magnitude, theta;
         real34ToReal(dest_r, &magnitude);
         real34ToReal(dest_i, &theta);
-        convertAngleFromTo(&theta, currentAngularMode, amRadian, &ctxtReal39);
-        if(realCompareLessThan(&magnitude, const_0)) {
-          realSetPositiveSign(&magnitude);
-          realAdd(&theta, const39_pi, &theta, &ctxtReal39);
-        }
-        realPolarToRectangular(&magnitude, &theta, &magnitude, &theta, &ctxtReal39); // theta in radian
+        realPolarToRectangularInUnit(&magnitude, &theta, currentAngularMode, &magnitude, &theta, &ctxtReal39);
         realToReal34(&magnitude, dest_r);
         realToReal34(&theta,     dest_i);
       }

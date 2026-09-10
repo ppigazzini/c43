@@ -9457,8 +9457,8 @@ void callByIndexedMatrix(bool_t (*real_f)(real34Matrix_t *), bool_t (*complex_f)
 
 #if defined(OPTION_VECTOR)
   void convert3DtoSPH(const real34Matrix_t *matrix, real_t *r, real_t *th1, real_t *th2, uint8_t am, decContext *ctxtRealDisplay) {
-    real_t x, y, z;
-    _euclideanNormRealMatrix(matrix, 2, r, &ctxtReal39);
+    real_t x, y, z, xyRadius;
+    _euclideanNormRealMatrix(matrix, 2, r, ctxtRealDisplay);
 
     real34ToReal(matrix->matrixElements, &x);
     real34ToReal(matrix->matrixElements + 1, &y);
@@ -9471,9 +9471,8 @@ void callByIndexedMatrix(bool_t (*real_f)(real34Matrix_t *), bool_t (*complex_f)
       goto SPH_ret1;
     }
 
-    C47_WP34S_Atan2(&y, &x, th1, ctxtRealDisplay);
-    realDivide(&z, r, &z, ctxtRealDisplay);
-    C47_WP34S_Acos(&z, th2, ctxtRealDisplay);
+    realRectangularToPolar(&x, &y, &xyRadius, th1, ctxtRealDisplay);
+    C47_WP34S_Atan2(&xyRadius, &z, th2, ctxtRealDisplay);
 
 SPH_ret1:
     convertAngleFromTo(th1, amRadian, am, ctxtRealDisplay);
@@ -9487,24 +9486,17 @@ SPH_ret1:
   }
 
 
-  void convertSPHto3D(real_t *r, real_t *th1, real_t *th2, uint8_t am, real34Matrix_t *matrix, decContext *ctxtRealDisplay) {
-    real_t x, y, z, theta1, theta2, sinTh2;
+  void convertSPHto3D(real_t *r, real_t *th1, real_t *th2, uint8_t am1, uint8_t am2, real34Matrix_t *matrix, decContext *ctxtRealDisplay) {
+    real_t x, y, z, xyRadius;
 
-    realCopy(th1, &theta1);
-    realCopy(th2, &theta2);
-    convertAngleFromTo(&theta1, am, amRadian, ctxtRealDisplay);
-    convertAngleFromTo(&theta2, am, amRadian, ctxtRealDisplay);
-
-    C47_WP34S_Cvt2RadSinCosTan(&theta2, amRadian, NULL,    &z,   NULL, ctxtRealDisplay);
-    realMultiply(r, &z, &z, ctxtRealDisplay);
-    C47_WP34S_Cvt2RadSinCosTan(&theta2, amRadian, &sinTh2, NULL, NULL, ctxtRealDisplay);
-    C47_WP34S_Cvt2RadSinCosTan(&theta1, amRadian, NULL,    &x,   NULL, ctxtRealDisplay);
-    realMultiply(r, &x, &x, ctxtRealDisplay);
-    realMultiply(&x, &sinTh2, &x, ctxtRealDisplay);
-
-    C47_WP34S_Cvt2RadSinCosTan(&theta1, amRadian, &y,      NULL, NULL, ctxtRealDisplay);
-    realMultiply(r, &y, &y, ctxtRealDisplay);
-    realMultiply(&y, &sinTh2, &y, ctxtRealDisplay);
+    realPolarToRectangularInUnit(r, th2, am2, &z, &xyRadius, ctxtRealDisplay);
+    if(realIsZero(&xyRadius)) {
+      realSetZero(&x);
+      realSetZero(&y);
+    }
+    else {
+      realPolarToRectangularInUnit(&xyRadius, th1, am1, &x, &y, ctxtRealDisplay);
+    }
 
     realToReal34(&x, matrix->matrixElements);
     realToReal34(&y, matrix->matrixElements + 1);
@@ -9513,17 +9505,12 @@ SPH_ret1:
 
 
   void convert3DtoCYL(const real34Matrix_t *matrix, real_t *r, real_t *th1, real_t *z, uint8_t am, decContext *ctxtRealDisplay) {
-    real_t x, y, t;
+    real_t x, y;
     real34ToReal(matrix->matrixElements, &x);
     real34ToReal(matrix->matrixElements + 1, &y);
     real34ToReal(matrix->matrixElements + 2, z);
 
-    realMultiply(&x, &x, r, ctxtRealDisplay);
-    realMultiply(&y, &y, &t, ctxtRealDisplay);
-    realAdd(&t, r, r, ctxtRealDisplay);
-    realSquareRoot(r, r, ctxtRealDisplay);
-
-    C47_WP34S_Atan2(&y, &x, th1, ctxtRealDisplay);
+    realRectangularToPolar(&x, &y, r, th1, ctxtRealDisplay);
 
     convertAngleFromTo(th1, amRadian, am, ctxtRealDisplay);
     if(realIsZero(th1)) {
@@ -9533,16 +9520,9 @@ SPH_ret1:
 
 
   void convertCYLto3D(real_t *r, real_t *th1, real_t *z, uint8_t am, real34Matrix_t *matrix, decContext *ctxtRealDisplay) {
-    real_t x, y, theta1;
+    real_t x, y;
 
-    realCopy(th1, &theta1);
-    convertAngleFromTo(&theta1, am, amRadian, ctxtRealDisplay);
-
-    C47_WP34S_Cvt2RadSinCosTan(&theta1, amRadian, NULL, &x, NULL, ctxtRealDisplay);
-    realMultiply(r, &x, &x, ctxtRealDisplay);
-
-    C47_WP34S_Cvt2RadSinCosTan(&theta1, amRadian, &y, NULL, NULL, ctxtRealDisplay);
-    realMultiply(r, &y, &y, ctxtRealDisplay);
+    realPolarToRectangularInUnit(r, th1, am, &x, &y, ctxtRealDisplay);
 
     realToReal34(&x, matrix->matrixElements);
     realToReal34(&y, matrix->matrixElements + 1);
@@ -9565,10 +9545,8 @@ SPH_ret1:
   }
 
   void convertPOLto2D(real_t *r, real_t *th1, uint8_t am, real34Matrix_t *matrix, decContext *ctxtRealDisplay) {
-    real_t x, y, theta1;
-    realCopy(th1, &theta1);
-    convertAngleFromTo(&theta1, am, amRadian, ctxtRealDisplay);
-    realPolarToRectangular(r, &theta1, &x, &y, ctxtRealDisplay);
+    real_t x, y;
+    realPolarToRectangularInUnit(r, th1, am, &x, &y, ctxtRealDisplay);
     realToReal34(&x, matrix->matrixElements);
     realToReal34(&y, matrix->matrixElements + 1);
   }
@@ -9959,7 +9937,7 @@ static bool columnMinMaxReal(real34Matrix_t *matrix, bool calcMax) {
 
 #else //OPTION_VECTOR
   void convert3DtoSPH(const real34Matrix_t *matrix, real_t *r, real_t *th1, real_t *th2, uint8_t am, decContext *ctxtRealDisplay) {;}
-  void convertSPHto3D(real_t *r, real_t *th1, real_t *th2, uint8_t am, real34Matrix_t *matrix, decContext *ctxtRealDisplay) {;}
+  void convertSPHto3D(real_t *r, real_t *th1, real_t *th2, uint8_t am1, uint8_t am2, real34Matrix_t *matrix, decContext *ctxtRealDisplay) {;}
   void convert3DtoCYL(const real34Matrix_t *matrix, real_t *r, real_t *th1, real_t *z, uint8_t am, decContext *ctxtRealDisplay) {;}
   void convertCYLto3D(real_t *r, real_t *th1, real_t *z, uint8_t am, real34Matrix_t *matrix, decContext *ctxtRealDisplay) {;}
   void convert2DtoPOL(const real34Matrix_t *matrix, real_t *r, real_t *th1, uint8_t am, decContext *ctxtRealDisplay) {;}
