@@ -2973,6 +2973,103 @@ void subtractComplexMatrices(const complex34Matrix_t *y, const complex34Matrix_t
 
 
 /* Multiplication */
+
+/**
+ * \brief Add two finite values and retain the rounding residual.
+ *
+ * The greater-magnitude operand is selected for the FastTwoSum identity.
+ */
+static void matrixTwoSum(const real_t *a, const real_t *b, real_t *sum, real_t *error, realContext_t *realContext) {
+  REAL_T_PTR(z, 75);
+  const real_t *larger = a;
+  const real_t *smaller = b;
+
+  if(realCompareAbsLessThan(larger, smaller)) {
+    larger = b;
+    smaller = a;
+  }
+  realAdd(larger, smaller, sum, realContext);
+  realSubtract(sum, larger, z, realContext);
+  realSubtract(smaller, z, error, realContext);
+}
+
+
+/**
+ * \brief Add one value to a two-term compensated accumulator.
+ *
+ * Special values use ordinary addition and discard a finite correction once
+ * the main sum becomes non-finite.
+ */
+static void matrixAccumulate(const real_t *value, real_t *sum, real_t *correction, realContext_t *realContext) {
+  REAL_T_PTR(next, 75);
+  REAL_T_PTR(error, 75);
+
+  if(realIsSpecial(value) || realIsSpecial(sum) || realIsSpecial(correction)) {
+    realAdd(sum, value, sum, realContext);
+    realSetZero(correction);
+    return;
+  }
+  matrixTwoSum(sum, value, next, error, realContext);
+  realAdd(correction, error, correction, realContext);
+  realCopy(next, sum);
+}
+
+
+/**
+ * \brief Accumulate an optionally negated product and its fused residual.
+ *
+ * A product of two Real34 operands has at most 68 coefficient digits.  Its
+ * residual after a p39 product has at most 29 digits and is therefore exact.
+ */
+static void matrixAccumulateProduct(const real_t *a, const real_t *b, bool_t subtract, real_t *sum, real_t *correction, real_t *absoluteSum, realContext_t *realContext) {
+  REAL_T_PTR(product, 75);
+  REAL_T_PTR(residual, 75);
+  REAL_T_PTR(magnitude, 75);
+
+  realMultiply(a, b, product, realContext);
+  if(realIsSpecial(a) || realIsSpecial(b) || realIsSpecial(product)) {
+    if(subtract) {
+      realChangeSign(product);
+    }
+    matrixAccumulate(product, sum, correction, realContext);
+    return;
+  }
+  if(absoluteSum != NULL) {
+    realCopy(product, magnitude);
+    realSetPositiveSign(magnitude);
+    realAdd(absoluteSum, magnitude, absoluteSum, realContext);
+  }
+  realCopy(product, residual);
+  realChangeSign(residual);
+  realFMA(a, b, residual, residual, realContext);
+  if(subtract) {
+    realChangeSign(product);
+    realChangeSign(residual);
+  }
+  matrixAccumulate(product, sum, correction, realContext);
+  matrixAccumulate(residual, sum, correction, realContext);
+}
+
+
+/**
+ * \brief Test whether cancellation merits a p75 accumulator replay.
+ */
+static bool_t matrixNeedsExtendedAccumulator(const real_t *absoluteSum, const real_t *result) {
+  if(realIsZero(absoluteSum) || realIsSpecial(absoluteSum) || realIsSpecial(result)) {
+    return false;
+  }
+  return realIsZero(result) || realGetExponent(absoluteSum) - realGetExponent(result) > 20;
+}
+
+
+/**
+ * \brief Convert a two-term accumulator to one working result.
+ */
+static void matrixFinishAccumulator(const real_t *sum, const real_t *correction, real_t *result, realContext_t *realContext) {
+  realAdd(sum, correction, result, realContext);
+}
+
+
 void multiplyRealMatrix(const real34Matrix_t *matrix, const real34_t *x, real34Matrix_t *res) {
   const uint16_t rows = matrix->header.matrixRows;
   const uint16_t cols = matrix->header.matrixColumns;
@@ -3021,7 +3118,9 @@ void multiplyRealMatrices(const real34Matrix_t *y, const real34Matrix_t *x, real
   const uint16_t iter = y->header.matrixColumns;
   const uint16_t cols = x->header.matrixColumns;
   int32_t i, j, k;
-  real_t sum, prod, p, q;
+  real_t sum, absoluteSum, p, q;
+  realContext_t *dotContext;
+  REAL_T_PTR(correction, 75);
 
   if(y->header.matrixColumns != x->header.matrixRows) {
     res->matrixElements = NULL; // Matrix mismatch
@@ -3032,14 +3131,24 @@ void multiplyRealMatrices(const real34Matrix_t *y, const real34Matrix_t *x, real
   if(realMatrixInit(res, rows, cols)) {
     for(i = 0; i < rows; ++i) {
       for(j = 0; j < cols; ++j) {
-        realSetZero(&sum);
-        realSetZero(&prod);
-        for(k = 0; k < iter; ++k) {
-          real34ToReal(y->matrixElements + (i * iter + k), &p);
-          real34ToReal(x->matrixElements + (k * cols + j), &q);
-          realMultiply(&p, &q, &prod, &ctxtReal39);
-          realAdd(&sum, &prod, &sum, &ctxtReal39);
-        }
+        dotContext = &ctxtReal39;
+        do {
+          realSetZero(&sum);
+          realSetZero(&absoluteSum);
+          realSetZero(correction);
+          for(k = 0; k < iter; ++k) {
+            real34ToReal(y->matrixElements + (i * iter + k), &p);
+            real34ToReal(x->matrixElements + (k * cols + j), &q);
+            matrixAccumulateProduct(&p, &q, false, &sum, correction, &absoluteSum, dotContext);
+          }
+          matrixFinishAccumulator(&sum, correction, &sum, dotContext);
+          if(dotContext == &ctxtReal39 && matrixNeedsExtendedAccumulator(&absoluteSum, &sum)) {
+            dotContext = &ctxtReal75;
+          }
+          else {
+            break;
+          }
+        } while(true);
         realToReal34(&sum, res->matrixElements + (i * cols + j));
       }
     }
@@ -3149,8 +3258,11 @@ void multiplyComplexMatrices(const complex34Matrix_t *y, const complex34Matrix_t
   const uint16_t iter = y->header.matrixColumns;
   const uint16_t cols = x->header.matrixColumns;
   int32_t i, j, k;
-  real_t sumr, prodr, pr, qr;
-  real_t sumi, prodi, pi, qi;
+  real_t sumr, absoluteSumr, prodr, pr, qr;
+  real_t sumi, absoluteSumi, prodi, pi, qi;
+  realContext_t *dotContext;
+  REAL_T_PTR(correctionr, 75);
+  REAL_T_PTR(correctioni, 75);
 
   if(y->header.matrixColumns != x->header.matrixRows) {
     res->matrixElements = NULL; // Matrix mismatch
@@ -3161,19 +3273,40 @@ void multiplyComplexMatrices(const complex34Matrix_t *y, const complex34Matrix_t
   if(complexMatrixInit(res, rows, cols)) {
     for(i = 0; i < rows; ++i) {
       for(j = 0; j < cols; ++j) {
-        realSetZero(&sumr);
-        realSetZero(&sumi);
-        realSetZero(&prodr);
-        realSetZero(&prodi);
-        for(k = 0; k < iter; ++k) {
-          real34ToReal(VARIABLE_REAL34_DATA(y->matrixElements + (i * iter + k)), &pr);
-          real34ToReal(VARIABLE_IMAG34_DATA(y->matrixElements + (i * iter + k)), &pi);
-          real34ToReal(VARIABLE_REAL34_DATA(x->matrixElements + (k * cols + j)), &qr);
-          real34ToReal(VARIABLE_IMAG34_DATA(x->matrixElements + (k * cols + j)), &qi);
-          mulComplexComplex(&pr, &pi, &qr, &qi, &prodr, &prodi, &ctxtReal39);
-          realAdd(&sumr, &prodr, &sumr, &ctxtReal39);
-          realAdd(&sumi, &prodi, &sumi, &ctxtReal39);
-        }
+        dotContext = &ctxtReal39;
+        do {
+          realSetZero(&sumr);
+          realSetZero(&sumi);
+          realSetZero(&absoluteSumr);
+          realSetZero(&absoluteSumi);
+          realSetZero(correctionr);
+          realSetZero(correctioni);
+          for(k = 0; k < iter; ++k) {
+            real34ToReal(VARIABLE_REAL34_DATA(y->matrixElements + (i * iter + k)), &pr);
+            real34ToReal(VARIABLE_IMAG34_DATA(y->matrixElements + (i * iter + k)), &pi);
+            real34ToReal(VARIABLE_REAL34_DATA(x->matrixElements + (k * cols + j)), &qr);
+            real34ToReal(VARIABLE_IMAG34_DATA(x->matrixElements + (k * cols + j)), &qi);
+            if(realIsSpecial(&pr) || realIsSpecial(&pi) || realIsSpecial(&qr) || realIsSpecial(&qi)) {
+              mulComplexComplex(&pr, &pi, &qr, &qi, &prodr, &prodi, dotContext);
+              matrixAccumulate(&prodr, &sumr, correctionr, dotContext);
+              matrixAccumulate(&prodi, &sumi, correctioni, dotContext);
+            }
+            else {
+              matrixAccumulateProduct(&pr, &qr, false, &sumr, correctionr, &absoluteSumr, dotContext);
+              matrixAccumulateProduct(&pi, &qi, true,  &sumr, correctionr, &absoluteSumr, dotContext);
+              matrixAccumulateProduct(&pr, &qi, false, &sumi, correctioni, &absoluteSumi, dotContext);
+              matrixAccumulateProduct(&pi, &qr, false, &sumi, correctioni, &absoluteSumi, dotContext);
+            }
+          }
+          matrixFinishAccumulator(&sumr, correctionr, &sumr, dotContext);
+          matrixFinishAccumulator(&sumi, correctioni, &sumi, dotContext);
+          if(dotContext == &ctxtReal39 && (matrixNeedsExtendedAccumulator(&absoluteSumr, &sumr) || matrixNeedsExtendedAccumulator(&absoluteSumi, &sumi))) {
+            dotContext = &ctxtReal75;
+          }
+          else {
+            break;
+          }
+        } while(true);
         realToReal34(&sumr, VARIABLE_REAL34_DATA(res->matrixElements + (i * cols + j)));
         realToReal34(&sumi, VARIABLE_IMAG34_DATA(res->matrixElements + (i * cols + j)));
       }
@@ -3244,17 +3377,27 @@ uint16_t realVectorSize(const real34Matrix_t *matrix) {
 static void _dotRealVectors(const real34Matrix_t *y, const real34Matrix_t *x, real_t *res, realContext_t *realContext) {
   const uint16_t elements = realVectorSize(y);
   int32_t i;
-  real_t sum, p, q;
+  real_t sum, absoluteSum, p, q;
+  realContext_t *dotContext = realContext;
+  REAL_T_PTR(correction, 75);
 
-  realSetZero(&sum);
-  for(i = 0; i < elements; ++i) {
-    real34ToReal(y->matrixElements + i, &p);
-    real34ToReal(x->matrixElements + i, &q);
-    real_t temp_pq;
-    realFMA(&p, &q, &sum, &temp_pq, realContext);
-    realCopy(&temp_pq, &sum);
-  }
-  realCopy(&sum, res);
+  do {
+    realSetZero(&sum);
+    realSetZero(&absoluteSum);
+    realSetZero(correction);
+    for(i = 0; i < elements; ++i) {
+      real34ToReal(y->matrixElements + i, &p);
+      real34ToReal(x->matrixElements + i, &q);
+      matrixAccumulateProduct(&p, &q, false, &sum, correction, &absoluteSum, dotContext);
+    }
+    matrixFinishAccumulator(&sum, correction, res, dotContext);
+    if(dotContext->digits <= 39 && matrixNeedsExtendedAccumulator(&absoluteSum, res)) {
+      dotContext = &ctxtReal75;
+    }
+    else {
+      break;
+    }
+  } while(true);
 }
 
 
@@ -3322,8 +3465,11 @@ uint16_t complexVectorSize(const complex34Matrix_t *matrix) {
 void dotComplexVectors(const complex34Matrix_t *y, const complex34Matrix_t *x, real34_t *res_r, real34_t *res_i) {
   const uint16_t elements = complexVectorSize(y);
   int32_t i;
-  real_t sumr, prodr, pr, qr;
-  real_t sumi, prodi, pi, qi;
+  real_t sumr, absoluteSumr, prodr, pr, qr;
+  real_t sumi, absoluteSumi, prodi, pi, qi;
+  realContext_t *dotContext = &ctxtReal39;
+  REAL_T_PTR(correctionr, 75);
+  REAL_T_PTR(correctioni, 75);
 
   if((complexVectorSize(y) == 0) || (complexVectorSize(x) == 0) || (complexVectorSize(y) != complexVectorSize(x))) {
     realToReal34(const_NaN, res_r);
@@ -3331,19 +3477,39 @@ void dotComplexVectors(const complex34Matrix_t *y, const complex34Matrix_t *x, r
     return;
   }
 
-  realSetZero(&sumr);
-  realSetZero(&sumi);
-  realSetZero(&prodr);
-  realSetZero(&prodi);
-  for(i = 0; i < elements; ++i) {
-    real34ToReal(VARIABLE_REAL34_DATA(y->matrixElements + i), &pr);
-    real34ToReal(VARIABLE_IMAG34_DATA(y->matrixElements + i), &pi);
-    real34ToReal(VARIABLE_REAL34_DATA(x->matrixElements + i), &qr);
-    real34ToReal(VARIABLE_IMAG34_DATA(x->matrixElements + i), &qi);
-    mulComplexComplex(&pr, &pi, &qr, &qi, &prodr, &prodi, &ctxtReal39);
-    realAdd(&sumr, &prodr, &sumr, &ctxtReal39);
-    realAdd(&sumi, &prodi, &sumi, &ctxtReal39);
-  }
+  do {
+    realSetZero(&sumr);
+    realSetZero(&sumi);
+    realSetZero(&absoluteSumr);
+    realSetZero(&absoluteSumi);
+    realSetZero(correctionr);
+    realSetZero(correctioni);
+    for(i = 0; i < elements; ++i) {
+      real34ToReal(VARIABLE_REAL34_DATA(y->matrixElements + i), &pr);
+      real34ToReal(VARIABLE_IMAG34_DATA(y->matrixElements + i), &pi);
+      real34ToReal(VARIABLE_REAL34_DATA(x->matrixElements + i), &qr);
+      real34ToReal(VARIABLE_IMAG34_DATA(x->matrixElements + i), &qi);
+      if(realIsSpecial(&pr) || realIsSpecial(&pi) || realIsSpecial(&qr) || realIsSpecial(&qi)) {
+        mulComplexComplex(&pr, &pi, &qr, &qi, &prodr, &prodi, dotContext);
+        matrixAccumulate(&prodr, &sumr, correctionr, dotContext);
+        matrixAccumulate(&prodi, &sumi, correctioni, dotContext);
+      }
+      else {
+        matrixAccumulateProduct(&pr, &qr, false, &sumr, correctionr, &absoluteSumr, dotContext);
+        matrixAccumulateProduct(&pi, &qi, true,  &sumr, correctionr, &absoluteSumr, dotContext);
+        matrixAccumulateProduct(&pr, &qi, false, &sumi, correctioni, &absoluteSumi, dotContext);
+        matrixAccumulateProduct(&pi, &qr, false, &sumi, correctioni, &absoluteSumi, dotContext);
+      }
+    }
+    matrixFinishAccumulator(&sumr, correctionr, &sumr, dotContext);
+    matrixFinishAccumulator(&sumi, correctioni, &sumi, dotContext);
+    if(dotContext == &ctxtReal39 && (matrixNeedsExtendedAccumulator(&absoluteSumr, &sumr) || matrixNeedsExtendedAccumulator(&absoluteSumi, &sumi))) {
+      dotContext = &ctxtReal75;
+    }
+    else {
+      break;
+    }
+  } while(true);
   realToReal34(&sumr, res_r);
   realToReal34(&sumi, res_i);
 }
