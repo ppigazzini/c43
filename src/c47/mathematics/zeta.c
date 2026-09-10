@@ -13,11 +13,13 @@
  */
 
 #if defined(OPTION_ZETA_BETA)
-static void zeta_calc_complex(real_t *reg4, real_t *reg5, real_t *reg6, real_t *reg7, realContext_t *realContext) {
+static bool_t zeta_calc_complex(real_t *reg4, real_t *reg5, real_t *reg6, real_t *reg7, realContext_t *realContext) {
   real_t s, p, q, r, reg0, reg1, reg2, reg3, reg8, reg9;
+  const real_t *ln2 = realContext->digits > 39 ? const75_ln2 : const39_ln2;
+  const real_t *piOn2 = realContext->digits > 39 ? const75_piOn2 : const39_piOn2;
 
   realCopyAbs(reg7, &p);
-  realMultiply(const39_piOn2, &p, &q, realContext);
+  realMultiply(piOn2, &p, &q, realContext);
   realMultiply(&p, const_2, &p, realContext);
   WP34S_Ln1P(&p, &p, realContext);
   realAdd(&q, &p, &p, realContext);
@@ -32,6 +34,11 @@ static void zeta_calc_complex(real_t *reg4, real_t *reg5, real_t *reg6, real_t *
   realToIntegralValue(&p, &p, DEC_ROUND_DOWN, realContext);
   realAdd(&p, const_1, &p, realContext);
   realMultiply(&p, const_4, &p, realContext); // for extra digits we have
+  if(realCompareGreaterThan(&p, const_10000)) {
+    realSetNaN(reg4);
+    realSetNaN(reg5);
+    return false;
+  }
   realCopy(&p, &reg0);
   realSetOne(&reg1);
   realCopy(&p, &reg2);
@@ -75,10 +82,10 @@ static void zeta_calc_complex(real_t *reg4, real_t *reg5, real_t *reg6, real_t *
   realDivide(&reg8, reg4, &reg8, realContext);
   realDivide(&reg9, reg4, &reg9, realContext);
   realSubtract(const_1, reg6, &p, realContext);
-  realMultiply(const39_ln2, &p, &p, realContext);
+  realMultiply(ln2, &p, &p, realContext);
   WP34S_ExpM1(&p, &reg1, realContext);
   realMinus(reg7, &p, realContext);
-  realMultiply(&p, const39_ln2, &p, realContext);
+  realMultiply(&p, ln2, &p, realContext);
   realPolarToRectangular(const_1, &p, &q, &p, realContext);
   realSubtract(&q, const_1, &r, realContext);
   realMultiply(&q, &reg1, &q, realContext);
@@ -87,16 +94,27 @@ static void zeta_calc_complex(real_t *reg4, real_t *reg5, real_t *reg6, real_t *
   realAdd(&q, &r, &q, realContext);
 
   divComplexComplex(&reg8, &reg9, &q, &s, reg4, reg5, realContext);
+  return true;
 }
 #endif // OPTION_ZETA_BETA
 
 void ComplexZeta(const real_t *xReal, const real_t *xImag, real_t *resReal, real_t *resImag, realContext_t *realContext) {
 #if defined(OPTION_ZETA_BETA)
   real_t p, q, r, s, reg4, reg5, reg6, reg7, reg10, reg11;
+  const real_t *pi = realContext->digits > 39 ? const75_pi : const39_pi;
 
-  if(realIsZero(xReal) && realIsZero(xImag)) {
-    realCopy(const_1on2, resReal);
-    realChangeSign(resReal);
+  if(realIsZero(xImag)) {
+    WP34S_Zeta(xReal, resReal, realContext);
+    realCopy(xImag, resImag);
+    return;
+  }
+  if(realIsNaN(xReal) || realIsSpecial(xImag) || (realIsInfinite(xReal) && realIsNegative(xReal))) {
+    realSetNaN(resReal);
+    realSetNaN(resImag);
+    return;
+  }
+  if(realIsInfinite(xReal)) {
+    realSetOne(resReal);
     realSetZero(resImag);
     return;
   }
@@ -106,14 +124,22 @@ void ComplexZeta(const real_t *xReal, const real_t *xImag, real_t *resReal, real
   realCopy(xReal, &reg10);
   realCopy(xImag, &reg11);
   if(realCompareGreaterEqual(xReal, const_1on2)) {
-    zeta_calc_complex(&reg4, &reg5, &reg6, &reg7, realContext);
+    if(!zeta_calc_complex(&reg4, &reg5, &reg6, &reg7, realContext)) {
+      realSetNaN(resReal);
+      realSetNaN(resImag);
+      return;
+    }
     realCopy(&reg4, resReal);
     realCopy(&reg5, resImag);
   }
   else { // zeta_neg
     realSubtract(const_1, xReal, &reg6, realContext);
     realChangeSign(&reg7);
-    zeta_calc_complex(&reg4, &reg5, &reg6, &reg7, realContext);
+    if(!zeta_calc_complex(&reg4, &reg5, &reg6, &reg7, realContext)) {
+      realSetNaN(resReal);
+      realSetNaN(resImag);
+      return;
+    }
     realSubtract(const_1, &reg10, &q, realContext);
     realSubtract(const_0, &reg11, &p, realContext);
     realMultiply(&q, const_1on2, &q, realContext);
@@ -125,7 +151,7 @@ void ComplexZeta(const real_t *xReal, const real_t *xImag, real_t *resReal, real
     realMultiply(&q, const_1on2, &reg10, realContext);
     realMultiply(&p, const_1on2, &reg11, realContext);
     realSubtract(&q, const_1on2, &q, realContext);
-    PowerComplex(const39_pi, const_0, &q, &p, &s, &r, realContext);
+    PowerComplex(pi, const_0, &q, &p, &s, &r, realContext);
     mulComplexComplex(&s, &r, &reg4, &reg5, &reg4, &reg5, realContext);
     WP34S_ComplexGamma(&reg10, &reg11, &q, &p, realContext);
 
@@ -142,7 +168,7 @@ static void doRealZeta(void) {
     return;
   }
 
-  WP34S_Zeta(&x, &r, &ctxtReal39);
+  WP34S_Zeta(&x, &r, &ctxtReal75);
   convertRealToResultRegister(&r, REGISTER_X, amNone);
 }
 
@@ -153,11 +179,7 @@ static void doComplexZeta(void) {
     return;
   }
 
-  if(!saveLastX()) {
-    return;
-  }
-
-  ComplexZeta(&xr, &xi, &rr, &ri, &ctxtReal39);
+  ComplexZeta(&xr, &xi, &rr, &ri, &ctxtReal75);
   convertComplexToResultRegister(&rr, &ri, REGISTER_X);
 }
 #endif // OPTION_ZETA_BETA
@@ -174,4 +196,3 @@ void fnZeta(uint16_t unusedButMandatoryParameter) {
   processRealComplexMonadicFunction(&doRealZeta, &doComplexZeta);
 #endif // OPTION_ZETA_BETA
 }
-

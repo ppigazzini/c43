@@ -2983,6 +2983,7 @@ void WP34S_Bernoulli(const real_t *x, real_t *res, bool_t bn_star, realContext_t
 
 static void zeta_calc(const real_t *x, real_t *reg1, real_t *reg7, real_t *res, realContext_t *realContext) {
   real_t p, q, r, s, reg0, reg3, reg4, reg5, reg6;
+  const real_t *ln2 = realContext->digits > 39 ? const75_ln2 : const39_ln2;
   int32_t loop = 0;
 
   int32ToReal(60/*44*/, &reg0);
@@ -3017,7 +3018,7 @@ static void zeta_calc(const real_t *x, real_t *reg1, real_t *reg7, real_t *res, 
   } while(realCompareGreaterThan(&reg0, const_0));
   realDivide(&p, &reg5, &p, realContext);
   realSubtract(const_1, reg1, &r, realContext);
-  realMultiply(const39_ln2, &r, &r, realContext);
+  realMultiply(ln2, &r, &r, realContext);
   WP34S_ExpM1(&r, &q, realContext);
   realDivide(&p, &q, res, realContext);
 }
@@ -3025,11 +3026,24 @@ static void zeta_calc(const real_t *x, real_t *reg1, real_t *reg7, real_t *res, 
 
 void WP34S_Zeta(const real_t *x, real_t *res, realContext_t *realContext) {
   real_t p, q, r, reg1, reg7;
+  const real_t *pi = realContext->digits > 39 ? const75_pi : const39_pi;
+  const real_t *twoPi = realContext->digits > 39 ? const75_2pi : const39_2pi;
 
   if(realIsZero(x)) {
     realCopy(const_1on2, res);
     realChangeSign(res);
     return;
+  }
+  if(realCompareEqual(x, const_1)) {
+    realSetPlusInfinity(res);
+    return;
+  }
+  if(realIsNegative(x) && realIsAnInteger(x)) {
+    realMultiply(x, const_1on2, &p, realContext);
+    if(realIsAnInteger(&p)) {
+      realSetZero(res);
+      return;
+    }
   }
 
   // zeta_int
@@ -3046,8 +3060,8 @@ void WP34S_Zeta(const real_t *x, real_t *res, realContext_t *realContext) {
     realMultiply(&q, &reg7, &q, realContext);
     C47_WP34S_Cvt2RadSinCosTan(&q, amRadian, &r, NULL, NULL, realContext);
     realMultiply(&p, &r, &p, realContext);
-    realDivide(&p, const39_pi, &p, realContext);
-    realPower(const39_2pi, &reg7, &q, realContext);
+    realDivide(&p, pi, &p, realContext);
+    realPower(twoPi, &reg7, &q, realContext);
     realMultiply(&p, &q, &p, realContext);
     realCopy(&reg1, &q);
     WP34S_Gamma(&q, &r, realContext);
