@@ -51,12 +51,68 @@ static void cubeReal(void) {
   convertRealToResultRegister(&x, REGISTER_X, amNone);
 }
 
+/********************************************//**
+ * \brief Cubes a complex number with compensated component factors
+ *
+ * \param[in]  real       real component
+ * \param[in]  imag       imaginary component
+ * \param[out] cubedReal  real component of the cube
+ * \param[out] cubedImag  imaginary component of the cube
+ * \param[in]  realContext work context
+ * \return void
+ ***********************************************/
+static void cubeComplex(const real_t *real, const real_t *imag, real_t *cubedReal, real_t *cubedImag, realContext_t *realContext) {
+  real_t factor, product, term, correction, resultReal, resultImag;
+
+  if(realIsNaN(real) || realIsNaN(imag)) {
+    realSetNaN(cubedReal);
+    realSetNaN(cubedImag);
+    return;
+  }
+
+  if(realIsInfinite(real) || realIsInfinite(imag)) {
+    realCopy(real, &factor);
+    realCopy(imag, &product);
+    setInfiniteComplexAngle((3 * getInfiniteComplexAngle(&factor, &product)) % 8, cubedReal, cubedImag);
+    return;
+  }
+
+  // Real part: a(a^2 - 3b^2)
+  realMultiply(const_3, imag, &factor, realContext);
+  realMultiply(real, real, &product, realContext);
+  realChangeSign(&factor);
+  realFMA(&factor, imag, &product, &term, realContext);
+  realChangeSign(&product);
+  realFMA(real, real, &product, &correction, realContext);
+  realAdd(&correction, &term, &correction, realContext);
+  realMultiply(real, &correction, &resultReal, realContext);
+
+  // Imaginary part: b(3a^2 - b^2)
+  realMultiply(const_3, real, &factor, realContext);
+  realMultiply(&factor, real, &product, realContext);
+  realCopy(imag, &correction);
+  realChangeSign(&correction);
+  realFMA(&correction, imag, &product, &term, realContext);
+  realChangeSign(&product);
+  realFMA(&factor, real, &product, &correction, realContext);
+  realAdd(&correction, &term, &correction, realContext);
+  realMultiply(imag, &correction, &resultImag, realContext);
+
+  if(realIsZero(&resultReal)) {
+    realSetZero(&resultReal);
+  }
+  if(realIsZero(&resultImag)) {
+    realSetZero(&resultImag);
+  }
+  realCopy(&resultReal, cubedReal);
+  realCopy(&resultImag, cubedImag);
+}
+
 static void cubeCplx(void) {
-  real_t a, b, realSquare, imagSquare;
+  real_t a, b;
 
   if(getRegisterAsComplex(REGISTER_X, &a, &b)) {
-    mulComplexComplex(&a, &b, &a, &b, &realSquare, &imagSquare, &ctxtReal39);
-    mulComplexComplex(&realSquare, &imagSquare, &a, &b, &a, &b, &ctxtReal39);
+    cubeComplex(&a, &b, &a, &b, &ctxtReal39);
     convertComplexToResultRegister(&a, &b, REGISTER_X);
   }
 }
