@@ -3,6 +3,38 @@
 
 #include "c47.h"
 
+/********************************************//**
+ * \brief Replaces an approximation with an exact Real34 cube root when one exists
+ *
+ * A nearest 34-digit candidate is reduced before verification. An exact decimal cube
+ * with a 34-digit coefficient has a reduced root coefficient of at most 12 digits, so
+ * two 39-digit multiplications verify it exactly.
+ *
+ * \param[in] operand cube-root operand
+ * \param[in,out] root approximate cube root, replaced when exact
+ * \return void
+ ***********************************************/
+static void correctExactReal34Cube(const real_t *operand, real_t *root) {
+  realContext_t nearestContext = ctxtReal34;
+  real_t nearest, cube;
+
+  if(realIsSpecial(operand)) {
+    return;
+  }
+  nearestContext.round = DEC_ROUND_HALF_EVEN;
+  realPlus(root, &nearest, &nearestContext);
+  realReduce(&nearest, &nearest, &ctxtReal39);
+  if(nearest.digits > 12) {
+    return;
+  }
+  realMultiply(&nearest, &nearest, &cube, &ctxtReal39);
+  realMultiply(&cube, &nearest, &cube, &ctxtReal39);
+  if(realCompareEqual(&cube, operand)) {
+    realCopy(&nearest, root);
+  }
+}
+
+
 static void curtShoI(void) {
   real_t x, operand, nearest, cube;
   int32_t cubeRoot;
@@ -39,11 +71,12 @@ static void curtShoI(void) {
 
 
 void curtReal(void) {
-  real_t x;
+  real_t x, operand;
 
   if(!getRegisterAsReal(REGISTER_X, &x)) {
     return;
   }
+  realCopy(&x, &operand);
 
   if(realIsInfinite(&x) && !getSystemFlag(FLAG_SPCRES)) {
     displayCalcErrorMessage(ERROR_ARG_EXCEEDS_FUNCTION_DOMAIN, ERR_REGISTER_LINE, REGISTER_X);
@@ -61,6 +94,7 @@ void curtReal(void) {
     PowerReal(&x, const39_1on3, &x, &ctxtReal39);
     realSetNegativeSign(&x);
   }
+  correctExactReal34Cube(&operand, &x);
   convertRealToResultRegister(&x, REGISTER_X, amNone);
 }
 
@@ -73,10 +107,16 @@ static  void curtLonI(void) {
 
 
 void curtCplx(void) {
-  real_t a, b;
+  real_t a, b, operandReal;
+  bool_t operandImaginaryZero;
 
   if(getRegisterAsComplex(REGISTER_X, &a, &b)) {
+    realCopy(&a, &operandReal);
+    operandImaginaryZero = realIsZero(&b);
     curtComplex(&a, &b, &a, &b, &ctxtReal39);
+    if(operandImaginaryZero) {
+      correctExactReal34Cube(&operandReal, &a);
+    }
     convertComplexToResultRegister(&a, &b, REGISTER_X);
   }
 }
@@ -98,7 +138,19 @@ void curtComplex75(const real_t *real, const real_t *imag, real_t *resReal, real
       PowerReal(&a, const39_1on3, resReal, realContext);
       realSetNegativeSign(resReal);
     }
-    realSetZero(resImag);
+    realCopy(&b, resImag);
+  }
+  else if(realIsInfinite(&a) && !realIsSpecial(&b)) {
+    realSetPlusInfinity(resReal);
+    if(realIsPositive(&a)) {
+      realSetZero(resImag);
+    }
+    else {
+      realSetPlusInfinity(resImag);
+    }
+    if(realIsNegative(&b)) {
+      realSetNegativeSign(resImag);
+    }
   }
   else {
     realRectangularToPolar(&a, &b, &a, &b, realContext);
