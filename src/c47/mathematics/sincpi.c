@@ -11,25 +11,25 @@
 void sincpiComplex(const real_t *real, const real_t *imag, real_t *resReal, real_t *resImag, realContext_t *realContext) {
   // sin(a + ib) = sin(a)*cosh(b) + i*cos(a)*sinh(b)
   // sinc(a + ib) = sin(a + ib) / (a + ib), for the allowable conditions
-  real_t rr, ii, rmdr;
+  real_t rr, ii;
+  const real_t *pi = realContext->digits > 39 ? const75_pi : const39_pi;
 
   realCopy(real, &rr);
   realCopy(imag, &ii);
-  realDivideRemainder(&rr, const_1, &rmdr, realContext);
 
   if(realIsZero(&rr) && realIsZero(&ii)) {
     realSetOne(resReal);
     realSetZero(resImag);
   }
-  else if(realIsZero(&rmdr) && realIsZero(&ii)) {
+  else if(!realIsSpecial(&rr) && realIsAnInteger(&rr) && realIsZero(&ii)) {
     realSetZero(resReal);
     realSetZero(resImag);
   }
   else {
     real_t sina, cosa, sinhb, coshb, sinR, sinImag;
 
-    realMultiply(&rr, const39_pi, &rr, realContext);
-    realMultiply(&ii, const39_pi, &ii, realContext);
+    realMultiply(&rr, pi, &rr, realContext);
+    realMultiply(&ii, pi, &ii, realContext);
 
     C47_WP34S_Cvt2RadSinCosTan(&rr, amRadian, &sina, &cosa, NULL, realContext);
     WP34S_SinhCosh(&ii, &sinhb, &coshb, realContext);
@@ -78,9 +78,14 @@ static void sincpiReal(void) {
       if(xAngularMode != amNone) {
         convertAngleFromTo(&x, xAngularMode, amRadian, &ctxtReal75);
       }
-      realMultiply(&x, const39_pi, &x, &ctxtReal75);   //This pi is to convert sincpi to sinc for all input, regardless
-      C47_WP34S_Cvt2RadSinCosTan(&x, amRadian, &sine, NULL, NULL, &ctxtReal75);
-      realDivide(&sine, &x, &x, &ctxtReal75);
+      if(realIsAnInteger(&x)) {
+        r = const_0;
+      }
+      else {
+        realMultiply(&x, const75_pi, &x, &ctxtReal75);   //This pi is to convert sincpi to sinc for all input, regardless
+        C47_WP34S_Cvt2RadSinCosTan(&x, amRadian, &sine, NULL, NULL, &ctxtReal75);
+        realDivide(&sine, &x, &x, &ctxtReal75);
+      }
     }
   }
   convertRealToResultRegister(r, REGISTER_X, amNone);
@@ -94,7 +99,7 @@ static void sincpiCplx(void) {
     return;
   }
 
-  sincpiComplex(&zReal, &zImag, &zReal, &zImag, &ctxtReal39);
+  sincpiComplex(&zReal, &zImag, &zReal, &zImag, &ctxtReal75);
 
   convertComplexToResultRegister(&zReal, &zImag, REGISTER_X);
 }

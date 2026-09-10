@@ -164,8 +164,24 @@ In:  FL_ASLIFT=0 FL_CPXRES=0 FL_SPCRES=1 RX=Real:"-inf"
 Out: EC=0 FL_CPXRES=0 FL_ASLIFT=1 RL=Real:"-inf" RX=Real:"0"
 
 
+; Tagged angle reduction precedes conversion to radians, preserving a small distance from 180 degrees.
+In:  AM=RAD FL_ASLIFT=0 FL_CPXRES=0 RX=Real:"179.9999999999999999999999999999999":DEG
+Out: EC=0 FL_CPXRES=0 FL_ASLIFT=1 RL=Real:"179.9999999999999999999999999999999":DEG RX=Real:"5.555555555555555555555555555555559e-34"
+
+Func: fnSinc
+In:  AM=RAD RMODE=0 FL_ASLIFT=0 FL_CPXRES=0 RX=Real:"0.3"
+Out: EC=0
+Func: fnSubtract
+In:  RY=Real:"0.9850673555377985836844024856167579"
+Out: EC=0
+Func: fnMultiply
+In:  RY=Real:"1e40"
+Out: EC=0 RX=Real:"0"
+
+
 ;=======================================
 ; sinc(Complex) --> Complex
 ;=======================================
+Func: fnSinc
 In:  AM=RAD FL_ASLIFT=0 FL_CPXRES=0 RX=Cplx:"6.2 i -7.6"
 Out: EC=0 FL_CPXRES=1 FL_ASLIFT=1 RL=Cplx:"6.2 i -7.6" RX=Cplx:"73.30765508782941569717089533225506 i -70.72657028341247985391812865164582"

@@ -66,14 +66,18 @@ static void sincReal(void) {
       r = const_1;
     }
     else {
+      xAngularMode = amRadian;
       if(type == dtReal34) {
         xAngularMode = getRegisterAngularMode(REGISTER_X);
-        if(xAngularMode != amNone) {
-          convertAngleFromTo(&x, xAngularMode, amRadian, &ctxtReal39);
+        if(xAngularMode == amNone) {
+          xAngularMode = amRadian;
         }
       }
-      C47_WP34S_Cvt2RadSinCosTan(&x, amRadian, &sine, NULL, NULL, &ctxtReal39);
-      realDivide(&sine, &x, &x, &ctxtReal75);
+      C47_WP34S_Cvt2RadSinCosTan(&x, xAngularMode, &sine, NULL, NULL, &ctxtReal39);
+      if(xAngularMode != amRadian) {
+        convertAngleFromTo(&x, xAngularMode, amRadian, &ctxtReal39);
+      }
+      realDivide(&sine, &x, &x, &ctxtReal39);
     }
   }
   convertRealToResultRegister(r, REGISTER_X, amNone);
