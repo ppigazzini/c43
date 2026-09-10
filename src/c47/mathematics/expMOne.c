@@ -9,7 +9,10 @@
 #include "c47.h"
 
 void expM1Complex(const real_t *real, const real_t *imag, real_t *resReal, real_t *resImag, realContext_t *realContext) {
-  real_t z2_real, z2_imag, e_real, e_imag;
+  REAL_T_PTR(z2Real, 75);
+  REAL_T_PTR(z2Imag, 75);
+  REAL_T_PTR(eReal,  75);
+  REAL_T_PTR(eImag,  75);
 
   if(realIsZero(imag)) {
     if(realIsInfinite(real) && realIsNegative(real)) {
@@ -22,9 +25,19 @@ void expM1Complex(const real_t *real, const real_t *imag, real_t *resReal, real_
     return;
   }
 
-  if(realIsSpecial(real) || realIsSpecial(imag)) {
+  if(realIsNaN(real) || realIsSpecial(imag)) {
     realSetNaN(resReal);
     realSetNaN(resImag);
+    return;
+  }
+
+  /* The split identity below has factors that approach zero and infinity for
+   * a large negative real part. Direct subtraction is well-conditioned for
+   * real <= -0.1 and avoids multiplying those factors.
+   */
+  if(realIsInfinite(real) || (realIsNegative(real) && !realCompareAbsLessThan(real, const_1on10))) {
+    expComplex(real, imag, resReal, resImag, realContext);
+    realSubtract(resReal, const_1, resReal, realContext);
     return;
   }
 
@@ -32,20 +45,20 @@ void expM1Complex(const real_t *real, const real_t *imag, real_t *resReal, real_
    *
    * With a bit of algebra it can be shown that:
    *  e^z - 1 = -exp(z/2) * 2*i*sin(i*z/2)
-   * which has no obvious accuracy issues inherent here.
+   * which avoids direct subtraction near the zeros of e^z - 1.
    *
    * The negation and multiplication by i are simplified to negates and swaps.
    */
-  realMultiply(real, const_1on2, &z2_real, realContext);
-  realMultiply(imag, const_1on2, &z2_imag, realContext);
-  expComplex(&z2_real, &z2_imag, &e_real, &e_imag, realContext);
-  realChangeSign(&e_real);
-  realAdd(&e_real, &e_real, &e_real, realContext);
-  realAdd(&e_imag, &e_imag, &e_imag, realContext);
+  realMultiply(real, const_1on2, z2Real, realContext);
+  realMultiply(imag, const_1on2, z2Imag, realContext);
+  expComplex(z2Real, z2Imag, eReal, eImag, realContext);
+  realChangeSign(eReal);
+  realAdd(eReal, eReal, eReal, realContext);
+  realAdd(eImag, eImag, eImag, realContext);
   /* sin(i * z/2) */
-  realChangeSign(&z2_imag);
-  sinComplex(&z2_imag, &z2_real, &z2_real, &z2_imag, realContext);
-  mulComplexComplex(&z2_real, &z2_imag, &e_imag, &e_real, resReal, resImag, realContext);
+  realChangeSign(z2Imag);
+  sinComplex(z2Imag, z2Real, z2Real, z2Imag, realContext);
+  mulComplexComplex(z2Real, z2Imag, eImag, eReal, resReal, resImag, realContext);
 }
 
 void realExpM1(const real_t *x, real_t *res, realContext_t *realContext)
@@ -76,12 +89,16 @@ static void expM1Real(void) {
 
 static void expM1Cplx(void) {
   real_t zReal, zImag;
+  realContext_t *realContext = &ctxtReal75;
 
   if(!getRegisterAsComplex(REGISTER_X, &zReal, &zImag)) {
     return;
   }
 
-  expM1Complex(&zReal, &zImag, &zReal, &zImag, &ctxtReal75);
+  if(realIsInfinite(&zReal) || (realIsNegative(&zReal) && !realCompareAbsLessThan(&zReal, const_1on10))) {
+    realContext = &ctxtReal39;
+  }
+  expM1Complex(&zReal, &zImag, &zReal, &zImag, realContext);
   convertComplexToResultRegister(&zReal, &zImag, REGISTER_X);
 }
 
@@ -96,6 +113,3 @@ static void expM1Cplx(void) {
 void fnExpM1(uint16_t unusedButMandatoryParameter) {
   processRealComplexMonadicFunction(&expM1Real, &expM1Cplx);
 }
-
-
-
