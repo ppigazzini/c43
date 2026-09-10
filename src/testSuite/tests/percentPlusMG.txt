@@ -14,6 +14,15 @@ Func: fnPercentPlusMG
 In:  FL_ASLIFT=1 FL_CPXRES=1 RY=Real:"123.456" RX=Real:"456.123"
 Out: EC=0 FL_CPXRES=1 FL_ASLIFT=1 RL=Real:"456.123" RX=Real:"-34.6666741547162076024294976735566082505201854415468812741665098856"
 
+; The rounded denominator needs guard digits before the final division
+Func: fnPercentPlusMG
+In:  RMODE=0 FL_ASLIFT=0 RY=Real:"87294111.12200914204267302038" RX=Real:"8.474129809663119388084267268E-7"
+Out: EC=0 RX=Real:"87294111.86175077757840218962719058"
+Func: fnSubtract
+In:  RY=Real:"87294111.86175077757840218962719058"
+Out: EC=0 RX=Real:"0"
+Func: fnPercentPlusMG
+
 ;=======================================
 ; %+MG(Long Integer, Real) --> Real
 ;=======================================

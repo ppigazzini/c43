@@ -73,7 +73,7 @@ void fnPercentPlusMG(uint16_t unusedButMandatoryParameter) {
     return;
   }
 
-  if(!percentPlusMGReal(&xReal, &yReal, &rReal, &ctxtReal34)) {
+  if(!percentPlusMGReal(&xReal, &yReal, &rReal, &ctxtReal39)) {
     return;
   }
 
@@ -82,4 +82,3 @@ void fnPercentPlusMG(uint16_t unusedButMandatoryParameter) {
   setRegisterAngularMode(REGISTER_X, amNone);
   adjustResult(REGISTER_X, false, true, REGISTER_X, -1, -1);
 }
-
