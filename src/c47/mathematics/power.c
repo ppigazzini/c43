@@ -203,7 +203,7 @@ static void powReal(void) {
     goto finish;
   }
 
-  PowerReal(&y, &x, &res, &ctxtReal39);
+  PowerReal(&y, &x, &res, realIsAnInteger(&x) ? &ctxtReal39 : &ctxtReal51);
 
   if(realIsNaN(&res) && realIsNegative(&y) && !realIsAnInteger(&x)) {
     if(getFlag(FLAG_CPXRES)) {
@@ -257,6 +257,63 @@ static bool_t setInfiniteComplexPower(const real_t *yReal, const real_t *yImag, 
 }
 
 
+/********************************************//**
+ * \brief Computes the principal logarithm of a finite nonzero complex base
+ *
+ * \param[in] real real component of the base
+ * \param[in] imag imaginary component of the base
+ * \param[out] lnReal logarithm of the magnitude
+ * \param[out] lnImag phase in radians
+ * \param[in] realContext working context
+ * \return void
+ ***********************************************/
+static void lnPowerComplex(const real_t *real, const real_t *imag, real_t *lnReal, real_t *lnImag, realContext_t *realContext) {
+  REAL_T_PTR(delta, 75);
+  REAL_T_PTR(sum, 75);
+
+  realMultiply(real, real, lnReal, realContext);
+  realFMA(imag, imag, lnReal, lnReal, realContext);
+  realSquareRoot(lnReal, lnReal, realContext);
+  C47_WP34S_Atan2(imag, real, lnImag, realContext);
+
+  if(realContext->digits == 75 && realCompareGreaterThan(lnReal, const_1on2) && realCompareLessThan(lnReal, const_2)) {
+    if(realCompareAbsLessThan(real, imag)) {
+      realSubtract(imag, const_1, delta, realContext);
+      realAdd(imag, const_1, sum, realContext);
+      realMultiply(delta, sum, delta, realContext);
+      realFMA(real, real, delta, delta, realContext);
+    } else {
+      realSubtract(real, const_1, delta, realContext);
+      realAdd(real, const_1, sum, realContext);
+      realMultiply(delta, sum, delta, realContext);
+      realFMA(imag, imag, delta, delta, realContext);
+    }
+    WP34S_Ln1P(delta, lnReal, realContext);
+    realMultiply(lnReal, const_1on2, lnReal, realContext);
+  } else {
+    WP34S_Ln(lnReal, lnReal, realContext);
+  }
+}
+
+
+/********************************************//**
+ * \brief Reduces the real exponent for an exact-axis phase
+ *
+ * \param[in] exponent real component of the exponent
+ * \param[in] period phase period in exponent units
+ * \param[out] remainder reduced exponent
+ * \param[in] realContext working context
+ * \return void
+ ***********************************************/
+static void reducePowerExponent(const real_t *exponent, const real_t *period, real_t *remainder, realContext_t *realContext) {
+  if(exponent->digits <= 34 && period->digits <= 34) {
+    WP34S_Real34Remainder(exponent, period, remainder);
+  } else {
+    WP34S_Mod(exponent, period, remainder, realContext);
+  }
+}
+
+
 /*
  * Calculate y^x for complex numbers.
  */
@@ -293,7 +350,7 @@ uint8_t PowerComplex(const real_t *yReal, const real_t *yImag, const real_t *xRe
     }
   }
   else if(realIsZero(yReal) && realIsZero(yImag)) {
-    if(realIsZero(xReal)) {
+    if(realIsNaN(xReal) || realIsNaN(xImag) || realIsZero(xReal)) {
       realSetNaN(rReal);
       realSetNaN(rImag);
     }
@@ -301,6 +358,10 @@ uint8_t PowerComplex(const real_t *yReal, const real_t *yImag, const real_t *xRe
       realSetZero(rReal);
       realSetZero(rImag);
     }
+  }
+  else if(realCompareEqual(xReal, const_1) && realIsZero(xImag) && !realIsNaN(yReal) && !realIsNaN(yImag)) {
+    realCopy(yReal, rReal);
+    realCopy(yImag, rImag);
   }
   else {
     real_t theta;
@@ -313,8 +374,7 @@ uint8_t PowerComplex(const real_t *yReal, const real_t *yImag, const real_t *xRe
     // EXP [ (Xr.LN r) * (-theta Xi)  +   i.(Xi.LN r + (theta . Xr)) ]  [5]
 
 
-    realRectangularToPolar(yReal, yImag, rReal, &theta, realContext);
-    WP34S_Ln(rReal, rReal, realContext);
+    lnPowerComplex(yReal, yImag, rReal, &theta, realContext);
 
     realMultiply(rReal, xImag, rImag, realContext);                 //rImag = Xi.LN r
 
@@ -323,7 +383,7 @@ uint8_t PowerComplex(const real_t *yReal, const real_t *yImag, const real_t *xRe
     bool_t doZeroingReal = false;
     bool_t doZeroingImag = false;
     if(realCompareAbsEqual(yReal, yImag)) {
-      realDivideRemainder(xReal, const_8, &xR, realContext);        // {See [5], if yR=yI then we have theta = pi/4 exact, then we can do a Xr remainder by 8}
+      reducePowerExponent(xReal, const_8, &xR, realContext);        // {See [5], if yR=yI then we have theta = pi/4 exact, then we can do a Xr remainder by 8}
       if(realIsZero(xImag) && realIsAnInteger(&xR)) {              // only compute md when exponent is integer
         md = realToInt32C47(&xR, NULL);
         if(md % 4 == 0) {
@@ -335,7 +395,7 @@ uint8_t PowerComplex(const real_t *yReal, const real_t *yImag, const real_t *xRe
       }
     }
     else if(realIsZero(yReal)) {
-      realDivideRemainder(xReal, const_4, &xR, realContext);        // {See [5], if yR=0 then we have theta = pi/2 exact, then we can do a Xr remainder by 4}
+      reducePowerExponent(xReal, const_4, &xR, realContext);        // {See [5], if yR=0 then we have theta = pi/2 exact, then we can do a Xr remainder by 4}
       if(realIsZero(xImag) && realIsAnInteger(&xR)) {              // only compute md when exponent is integer
         md = realToInt32C47(&xR, NULL);
         if(md % 2 == 0) {
@@ -344,6 +404,12 @@ uint8_t PowerComplex(const real_t *yReal, const real_t *yImag, const real_t *xRe
         else {
           doZeroingReal = true;
         }
+      }
+    }
+    else if(realIsZero(yImag) && realIsNegative(yReal)) {
+      reducePowerExponent(xReal, const_2, &xR, realContext);
+      if(realIsZero(xImag) && realIsAnInteger(&xR)) {
+        doZeroingImag = true;
       }
     }
     else {
@@ -388,7 +454,7 @@ static void powCplx(void) {
     return;
   }
 
-  uint8_t errorCode = PowerComplex(&yReal, &yImag, &xReal, &xImag, &rReal, &rImag, &ctxtReal39);
+  uint8_t errorCode = PowerComplex(&yReal, &yImag, &xReal, &xImag, &rReal, &rImag, &ctxtReal75);
 
   if(errorCode != ERROR_NONE) {
     displayCalcErrorMessage(errorCode, ERR_REGISTER_LINE, REGISTER_X);

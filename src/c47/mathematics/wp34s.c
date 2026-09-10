@@ -1722,7 +1722,7 @@ void WP34S_Ln(const real_t *xin, real_t *res, realContext_t *realContext) {
   }
 
   int32ToReal(expon, &e);
-  realMultiply(&e, realContext->digits == 75 ? const75_ln10 : const39_ln10, &w, realContext);
+  realMultiply(&e, realContext->digits > 39 ? const75_ln10 : const39_ln10, &w, realContext);
   realAdd(res, &w, res, realContext);
 }
 

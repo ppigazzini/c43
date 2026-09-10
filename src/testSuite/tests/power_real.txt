@@ -457,6 +457,77 @@ Out: EC=0
 Func: fnSubtract
 Out: EC=0 RX=Real:"-0"
 
+; Nonintegral real power applies each output rounding mode after p51 work.
+Func: fnPower
+In: RMODE=0 FL_SPCRES=1 FL_CPXRES=0 RT=Real:"1E30" RZ=Real:"1442499588942.764891498298518300550" RY=Real:"1.254554312028456" RX=Real:"123.456"
+Out: EC=0
+Func: fnSubtract
+Out: EC=0
+Func: fnMultiply
+Out: EC=0 RX=Real:"0"
+
+Func: fnPower
+In: RMODE=1 FL_SPCRES=1 FL_CPXRES=0 RT=Real:"1E30" RZ=Real:"1442499588942.764891498298518300550" RY=Real:"1.254554312028456" RX=Real:"123.456"
+Out: EC=0
+Func: fnSubtract
+Out: EC=0
+Func: fnMultiply
+Out: EC=0 RX=Real:"0"
+
+Func: fnPower
+In: RMODE=2 FL_SPCRES=1 FL_CPXRES=0 RT=Real:"1E30" RZ=Real:"1442499588942.764891498298518300550" RY=Real:"1.254554312028456" RX=Real:"123.456"
+Out: EC=0
+Func: fnSubtract
+Out: EC=0
+Func: fnMultiply
+Out: EC=0 RX=Real:"0"
+
+Func: fnPower
+In: RMODE=3 FL_SPCRES=1 FL_CPXRES=0 RT=Real:"1E30" RZ=Real:"1442499588942.764891498298518300550" RY=Real:"1.254554312028456" RX=Real:"123.456"
+Out: EC=0
+Func: fnSubtract
+Out: EC=0
+Func: fnMultiply
+Out: EC=0 RX=Real:"0"
+
+Func: fnPower
+In: RMODE=4 FL_SPCRES=1 FL_CPXRES=0 RT=Real:"1E30" RZ=Real:"1442499588942.764891498298518300549" RY=Real:"1.254554312028456" RX=Real:"123.456"
+Out: EC=0
+Func: fnSubtract
+Out: EC=0
+Func: fnMultiply
+Out: EC=0 RX=Real:"0"
+
+Func: fnPower
+In: RMODE=5 FL_SPCRES=1 FL_CPXRES=0 RT=Real:"1E30" RZ=Real:"1442499588942.764891498298518300550" RY=Real:"1.254554312028456" RX=Real:"123.456"
+Out: EC=0
+Func: fnSubtract
+Out: EC=0
+Func: fnMultiply
+Out: EC=0 RX=Real:"0"
+
+Func: fnPower
+In: RMODE=6 FL_SPCRES=1 FL_CPXRES=0 RT=Real:"1E30" RZ=Real:"1442499588942.764891498298518300549" RY=Real:"1.254554312028456" RX=Real:"123.456"
+Out: EC=0
+Func: fnSubtract
+Out: EC=0
+Func: fnMultiply
+Out: EC=0 RX=Real:"-0"
+
+; A p39 logarithm changes the last result digit after exponent scaling.
+Func: fnPower
+In: RMODE=0 FL_SPCRES=1 FL_CPXRES=0 RZ=Real:"3.355726998278878288774957104441270E+662" RY=Real:"7.623068583195218190252761444302672" RX=Real:"751.0524713127250282194363444318017"
+Out: EC=0
+Func: fnSubtract
+Out: EC=0 RX=Real:"0"
+
+; A p51 logarithm still takes the p39 ln(10) constant and changes the last result digit.
+Func: fnPower
+In: RMODE=0 FL_SPCRES=1 FL_CPXRES=0 RZ=Real:"8.607162811586246953894411553307428E+5487" RY=Real:"8.297010262456967857043679519245368" RX=Real:"5972.146804679021755073184110003969"
+Out: EC=0
+Func: fnSubtract
+Out: EC=0 RX=Real:"0"
+
 Func: fnPower
 In: RMODE=0 FL_SPCRES=1 FL_CPXRES=0 RZ=Real:"6.771868044280319825778153234393313e443" RY=Real:"4.167496955017834746288349629" RX=Real:"716"
 Out: EC=0
