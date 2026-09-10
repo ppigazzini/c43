@@ -15,32 +15,19 @@ static bool_t percentTReal(real_t *xReal, real_t *yReal, real_t *rReal, realCont
   /*
    * Check x and y
    */
-  if(realIsZero(xReal) && realIsZero(yReal)) {
-    if(getSystemFlag(FLAG_SPCRES)) {
-      realSetNaN(rReal);
-    }
-    else {
-      displayCalcErrorMessage(ERROR_ARG_EXCEEDS_FUNCTION_DOMAIN, ERR_REGISTER_LINE, REGISTER_X);
-      #if (EXTRA_INFO_ON_CALC_ERROR == 1)
-        moreInfoOnError("In function percentTReal:", "cannot divide x=0 by y=0", NULL, NULL);
-      #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
-      return false;
-    }
-  }
-  else if(realIsZero(yReal)) {
-    if(getSystemFlag(FLAG_SPCRES)) {
-      realSetPlusInfinity(rReal);
-      rReal->bits |= DECNEG*realIsNegative(xReal);
-    }
-    else {
-      displayCalcErrorMessage(ERROR_ARG_EXCEEDS_FUNCTION_DOMAIN, ERR_REGISTER_LINE, REGISTER_X);
-      #if (EXTRA_INFO_ON_CALC_ERROR == 1)
-        moreInfoOnError("In function percentTReal:", "cannot divide a real by y=0", NULL, NULL);
-      #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
-      return false;
-    }
-  }
-  else {
+  if(realIsZero(xReal) && realIsZero(yReal) && !getSystemFlag(FLAG_SPCRES)) {
+    displayCalcErrorMessage(ERROR_ARG_EXCEEDS_FUNCTION_DOMAIN, ERR_REGISTER_LINE, REGISTER_X);
+    #if (EXTRA_INFO_ON_CALC_ERROR == 1)
+      moreInfoOnError("In function percentTReal:", "cannot divide x=0 by y=0", NULL, NULL);
+    #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
+    return false;
+  } else if(realIsZero(yReal) && !getSystemFlag(FLAG_SPCRES)) {
+    displayCalcErrorMessage(ERROR_ARG_EXCEEDS_FUNCTION_DOMAIN, ERR_REGISTER_LINE, REGISTER_X);
+    #if (EXTRA_INFO_ON_CALC_ERROR == 1)
+      moreInfoOnError("In function percentTReal:", "cannot divide a real by y=0", NULL, NULL);
+    #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
+    return false;
+  } else {
     xReal->exponent += 2;                         // xReal = xReal * 100.0
     realDivide(xReal, yReal, rReal, realContext); // rReal = xReal * 100.0 / yReal
   }

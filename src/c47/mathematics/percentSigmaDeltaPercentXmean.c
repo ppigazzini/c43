@@ -43,12 +43,12 @@ void fnPcSigmaDeltaPcXmean(uint16_t unusedButMandatoryParameter) {
 
   liftStack();
 
-  if(percentSigma(&xReal, &rReal, &ctxtReal75)) {
+  if(percentSigma(&xReal, &rReal, &ctxtReal34)) {
     reallocateRegister(REGISTER_Y, dtReal34, 0, amNone);
     convertRealToReal34ResultRegister(&rReal, REGISTER_Y);
   }
 
-  if(deltaPercentXmeanReal(&xReal, &rReal, &ctxtReal75)) {
+  if(deltaPercentXmeanReal(&xReal, &rReal, &ctxtReal34)) {
     reallocateRegister(REGISTER_X, dtReal34, 0, amNone);
     convertRealToReal34ResultRegister(&rReal, REGISTER_X);
   }
