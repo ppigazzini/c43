@@ -3739,7 +3739,7 @@ void vectorAngle(const real34Matrix_t *y, const real34Matrix_t *x, real34_t *rad
 void WP34S_LU_decomposition(const real34Matrix_t *matrix, real34Matrix_t *lu, uint16_t *p) {
   int i, j, k;
   int pvt;
-  real_t max, t, u;
+  real_t max, t, u, tolerance;
   real_t *tmpMat;
 
   const uint16_t m = matrix->header.matrixRows;
@@ -3759,6 +3759,8 @@ void WP34S_LU_decomposition(const real34Matrix_t *matrix, real34Matrix_t *lu, ui
     }
 
     if(lu->matrixElements) {
+      realCopy(const_1, &tolerance);
+      tolerance.exponent = 2 - ctxtReal75.digits;
       for(i = 0; i < n; i++) {
         for(j = 0; j < n; j++) {
           real34ToReal(lu->matrixElements + (i * n + j), &tmpMat[i * n + j]);
@@ -3803,7 +3805,7 @@ void WP34S_LU_decomposition(const real34Matrix_t *matrix, real34Matrix_t *lu, ui
         for(i = k + 1; i < n; i++) {
           realCopy(&tmpMat[k * n + k], &t);
           realCopy(&tmpMat[i * n + k], &u);
-          realDivide(&u, &t, &max, &ctxtReal39);
+          realDivide(&u, &t, &max, &ctxtReal75);
           realCopy(&max, &tmpMat[i * n + k]);
         }
         /* Update the upper triangular elements */
@@ -3811,11 +3813,11 @@ void WP34S_LU_decomposition(const real34Matrix_t *matrix, real34Matrix_t *lu, ui
           for(j = k + 1; j < n; j++) {
             realCopy(&tmpMat[i * n + k], &t);
             realCopy(&tmpMat[k * n + j], &u);
-            realMultiply(&t, &u, &max, &ctxtReal39);
+            realMultiply(&t, &u, &max, &ctxtReal75);
             realCopy(&tmpMat[i * n + j], &t);
-            realSubtract(&t, &max, &u, &ctxtReal39);
-            realDivide(&u, &t, &max, &ctxtReal39); // condition number
-            if(realCompareAbsLessThan(&max, const_1e_37)) {
+            realSubtract(&t, &max, &u, &ctxtReal75);
+            realDivide(&u, &t, &max, &ctxtReal75); // condition number
+            if(realCompareAbsLessThan(&max, &tolerance)) {
               realSetZero(&tmpMat[i * n + j]); // prevent ill-conditionedness (likely singular)
             }
             else {
@@ -3858,10 +3860,12 @@ void WP34S_LU_decomposition(const real34Matrix_t *matrix, real34Matrix_t *lu, ui
 static bool_t luCpxMat(real_t *tmpMat, uint16_t size, uint16_t *p, realContext_t *realContext) {
   int i, j, k;
   int pvt;
-  real_t max, t, u, v;
+  real_t max, t, u, v, tolerance;
 
   const uint16_t n = size;
 
+  realCopy(const_1, &tolerance);
+  tolerance.exponent = 2 - realContext->digits;
   for(k = 0; k < n; k++) {
     /* Find the pivot row */
     pvt = k;
@@ -3908,12 +3912,11 @@ static bool_t luCpxMat(real_t *tmpMat, uint16_t size, uint16_t *p, realContext_t
         realCopy(&tmpMat[(i * n + j) * 2 + 1], &max);
         realSubtract(&v,   &t, &tmpMat[(i * n + j) * 2    ], realContext);
         realSubtract(&max, &u, &tmpMat[(i * n + j) * 2 + 1], realContext);
-        realDivide(&tmpMat[(i * n + j) * 2    ], &v,   &t, &ctxtReal39); // condition number
-        realDivide(&tmpMat[(i * n + j) * 2 + 1], &max, &u, &ctxtReal39);
-        if(realCompareAbsLessThan(&t, const_1e_37)) {
+        complexMagnitude(&tmpMat[(i * n + j) * 2], &tmpMat[(i * n + j) * 2 + 1], &t, realContext);
+        complexMagnitude(&v, &max, &u, realContext);
+        realDivide(&t, &u, &t, realContext); // condition number
+        if(realCompareAbsLessThan(&t, &tolerance)) {
           realSetZero(&tmpMat[(i * n + j) * 2    ]); // prevent ill-conditionedness
-        }
-        if(realCompareAbsLessThan(&u, const_1e_37)) {
           realSetZero(&tmpMat[(i * n + j) * 2 + 1]);
         }
       }
@@ -3952,7 +3955,7 @@ void complex_LU_decomposition(const complex34Matrix_t *matrix, complex34Matrix_t
         }
       }
 
-      if(luCpxMat(tmpMat, n, p, &ctxtReal39)) {
+      if(luCpxMat(tmpMat, n, p, &ctxtReal75)) {
         for(i = 0; i < n; i++) {
           for(j = 0; j < n; j++) {
             realToReal34(&tmpMat[(i * n + j) * 2    ], VARIABLE_REAL34_DATA(lu->matrixElements + (i * n + j)));
@@ -4123,13 +4126,17 @@ void detRealMatrix(const real34Matrix_t *matrix, real34_t *res) {
     realToReal34(const_NaN, res);
     return;
   }
+  if(n == 1) {
+    real34Copy(matrix->matrixElements, res);
+    return;
+  }
 
   if((lu = allocC47Blocks(n * n * REAL_SIZE_IN_BLOCKS(75) * 2))) {
     for(int i = 0; i < n * n; ++i) {
       real34ToReal(matrix->matrixElements + i, &lu[i * 2]);
       realSetZero(&lu[i * 2 + 1]);
     }
-    detCpxMat(lu, n, &tr, &ti, &ctxtReal51);
+    detCpxMat(lu, n, &tr, &ti, &ctxtReal75);
     freeC47Blocks(lu, n * n * REAL_SIZE_IN_BLOCKS(75) * 2);
     realToReal34(&tr, res);
   }
@@ -4154,13 +4161,18 @@ void detComplexMatrix(const complex34Matrix_t *matrix, real34_t *res_r, real34_t
     realToReal34(const_NaN, res_i);
     return;
   }
+  if(n == 1) {
+    real34Copy(VARIABLE_REAL34_DATA(matrix->matrixElements), res_r);
+    real34Copy(VARIABLE_IMAG34_DATA(matrix->matrixElements), res_i);
+    return;
+  }
 
   if((lu = allocC47Blocks(n * n * REAL_SIZE_IN_BLOCKS(75) * 2))) {
     for(int i = 0; i < n * n; ++i) {
       real34ToReal(VARIABLE_REAL34_DATA(matrix->matrixElements + i), &lu[i * 2    ]);
       real34ToReal(VARIABLE_IMAG34_DATA(matrix->matrixElements + i), &lu[i * 2 + 1]);
     }
-    detCpxMat(lu, n, &tr, &ti, &ctxtReal51);
+    detCpxMat(lu, n, &tr, &ti, &ctxtReal75);
     freeC47Blocks(lu, n * n * REAL_SIZE_IN_BLOCKS(75) * 2);
     realToReal34(&tr, res_r);
     realToReal34(&ti, res_i);
@@ -4357,7 +4369,7 @@ void invertRealMatrix(const real34Matrix_t *matrix, real34Matrix_t *res) {
       }
     }
 
-    if(invCpxMat(tmpMat, n, &ctxtReal39)) {
+    if(invCpxMat(tmpMat, n, n == 1 ? &ctxtReal39 : &ctxtReal75)) {
       if(matrix != res) {
         copyRealMatrix(matrix, res);
       }
@@ -5060,7 +5072,7 @@ void invertComplexMatrix(const complex34Matrix_t *matrix, complex34Matrix_t *res
       }
     }
 
-    if(invCpxMat(tmpMat, n, &ctxtReal39)) {
+    if(invCpxMat(tmpMat, n, n == 1 ? &ctxtReal39 : &ctxtReal75)) {
       if(matrix != res) {
         copyComplexMatrix(matrix, res);
       }

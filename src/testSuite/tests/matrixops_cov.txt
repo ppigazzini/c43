@@ -31,6 +31,51 @@ Out: EC=0 RX=Real:"0"
 Func: fnDeterminant
 In:  RX=CxMa:"M2,2[1i0,0i0,0i0,1i0]"
 Out: EC=0
+; Independent exact arithmetic: 7d-bc leaves all 34 displayed digits below the input scale.
+Func: fnDeterminant
+In:  RMODE=0 RX=ReMa:"M2,2[7,1.234567890123456789012345678901234,0.9876543210987654321098765432109876,0.1741894730528882788945500467626668]"
+Out: EC=0 RX=Real:"3.419971035595208351844841960013016E-34"
+; (1+a)(1-a)=1-a^2 with a=1E-33, so the determinant is exactly 1E-66.
+Func: fnDeterminant
+In:  RMODE=0 RX=ReMa:"M2,2[1,1.000000000000000000000000000000001,0.999999999999999999999999999999999,1]"
+Out: EC=0 RX=Real:"1E-66"
+; (1+ia)(1-ia)=1+a^2 gives the complex-kernel counterpart, exactly -1E-66.
+Func: fnDeterminant
+In:  RMODE=0 RX=CxMa:"M2,2[1i0,1i1E-33,1i-1E-33,1i0]"
+Out: EC=0 RX=Cplx:"-1E-66i0"
+; Intermediate exponents exceed the Real34 range before final conversion.
+Func: fnDeterminant
+In:  RMODE=0 FL_SPCRES=1 RX=ReMa:"M2,2[1E6144,0,0,1E6144]"
+Out: EC=0 RX=Real:"inf"
+Func: fnDeterminant
+In:  RMODE=4 FL_SPCRES=1 RX=ReMa:"M2,2[1E6144,0,0,1E6144]"
+Out: EC=0 RX=Real:"9.999999999999999999999999999999999E6144"
+; The exact determinant 1E-12352 exercises directed conversion at the lower Real34 limit.
+Func: fnDeterminant
+In:  RMODE=0 FL_SPCRES=0 RX=ReMa:"M2,2[1E-6176,0,0,1E-6176]"
+Out: EC=0 RX=Real:"0"
+Func: fnDeterminant
+In:  RMODE=1 FL_SPCRES=0 RX=ReMa:"M2,2[1E-6176,0,0,1E-6176]"
+Out: EC=0 RX=Real:"0"
+Func: fnDeterminant
+In:  RMODE=2 FL_SPCRES=0 RX=ReMa:"M2,2[1E-6176,0,0,1E-6176]"
+Out: EC=0 RX=Real:"0"
+Func: fnDeterminant
+In:  RMODE=3 FL_SPCRES=0 RX=ReMa:"M2,2[1E-6176,0,0,1E-6176]"
+Out: EC=0 RX=Real:"1E-6176"
+Func: fnDeterminant
+In:  RMODE=4 FL_SPCRES=0 RX=ReMa:"M2,2[1E-6176,0,0,1E-6176]"
+Out: EC=0 RX=Real:"0"
+Func: fnDeterminant
+In:  RMODE=5 FL_SPCRES=0 RX=ReMa:"M2,2[1E-6176,0,0,1E-6176]"
+Out: EC=0 RX=Real:"1E-6176"
+Func: fnDeterminant
+In:  RMODE=6 FL_SPCRES=0 RX=ReMa:"M2,2[1E-6176,0,0,1E-6176]"
+Out: EC=0 RX=Real:"0"
+; A one-element determinant preserves its special value exactly.
+Func: fnDeterminant
+In:  RMODE=0 FL_SPCRES=1 RX=ReMa:"M1,1[NaN]"
+Out: EC=0 RX=Real:"NaN"
 
 ; --- inverse: nonsingular 2x2, 3x3, singular (error), complex ---
 Func: fnInvertMatrix
@@ -45,11 +90,105 @@ Out: EC=22
 Func: fnInvertMatrix
 In:  RX=CxMa:"M2,2[1i0,0i0,0i0,2i0]"
 Out: EC=0
+; The inverse of the varied 34-digit determinant case asserts every output component.
+Func: fnInvertMatrix
+In:  RMODE=0 RX=ReMa:"M2,2[7,1.234567890123456789012345678901234,0.9876543210987654321098765432109876,0.1741894730528882788945500467626668]"
+Out: EC=0 RX=ReMa:"M2,2[509330258180307999429969297678236.1,-3609878204446821647919028832099519,-2887902589873469668228265263036020,2.046800960342556519295218885949911E34]"
+; The exactly 1E-66 determinant has an exact inverse despite its large condition number.
+Func: fnInvertMatrix
+In:  RMODE=0 RX=ReMa:"M2,2[1,1.000000000000000000000000000000001,0.999999999999999999999999999999999,1]"
+Out: EC=0 RX=ReMa:"M2,2[1E66,-1.000000000000000000000000000000001E66,-9.99999999999999999999999999999999E65,1E66]"
+; A genuinely complex matrix has determinant -1E-66 and an exact inverse.
+Func: fnInvertMatrix
+In:  RMODE=0 RX=CxMa:"M2,2[1i0,1i1E-33,1i-1E-33,1i0]"
+Out: EC=0 RX=CxMa:"M2,2[-1E66i0,1E66i1E33,1E66i-1E33,-1E66i0]"
+; One real element needs only the p39 reciprocal route. Exact subtraction and scaling assert digit 34 in every result mode.
+Func: fnInvertMatrix
+In:  RMODE=0 RX=ReMa:"M1,1[7]"
+Out: EC=0 RX=ReMa:"M1,1[0.1428571428571428571428571428571429]"
+Func: fnSubtract
+In:  RY=ReMa:"M1,1[0.1428571428571428571428571428571429]"
+Out: EC=0
+Func: fnMultiply
+In:  RY=Real:"1E40"
+Out: EC=0 RX=ReMa:"M1,1[0]"
+Func: fnInvertMatrix
+In:  RMODE=1 RX=ReMa:"M1,1[7]"
+Out: EC=0 RX=ReMa:"M1,1[0.1428571428571428571428571428571429]"
+Func: fnSubtract
+In:  RY=ReMa:"M1,1[0.1428571428571428571428571428571429]"
+Out: EC=0
+Func: fnMultiply
+In:  RY=Real:"1E40"
+Out: EC=0 RX=ReMa:"M1,1[0]"
+Func: fnInvertMatrix
+In:  RMODE=2 RX=ReMa:"M1,1[7]"
+Out: EC=0 RX=ReMa:"M1,1[0.1428571428571428571428571428571429]"
+Func: fnSubtract
+In:  RY=ReMa:"M1,1[0.1428571428571428571428571428571429]"
+Out: EC=0
+Func: fnMultiply
+In:  RY=Real:"1E40"
+Out: EC=0 RX=ReMa:"M1,1[0]"
+Func: fnInvertMatrix
+In:  RMODE=3 RX=ReMa:"M1,1[7]"
+Out: EC=0 RX=ReMa:"M1,1[0.1428571428571428571428571428571429]"
+Func: fnSubtract
+In:  RY=ReMa:"M1,1[0.1428571428571428571428571428571429]"
+Out: EC=0
+Func: fnMultiply
+In:  RY=Real:"1E40"
+Out: EC=0 RX=ReMa:"M1,1[0]"
+Func: fnInvertMatrix
+In:  RMODE=4 RX=ReMa:"M1,1[7]"
+Out: EC=0 RX=ReMa:"M1,1[0.1428571428571428571428571428571428]"
+Func: fnSubtract
+In:  RY=ReMa:"M1,1[0.1428571428571428571428571428571428]"
+Out: EC=0
+Func: fnMultiply
+In:  RY=Real:"1E40"
+Out: EC=0 RX=ReMa:"M1,1[0]"
+Func: fnInvertMatrix
+In:  RMODE=5 RX=ReMa:"M1,1[7]"
+Out: EC=0 RX=ReMa:"M1,1[0.1428571428571428571428571428571429]"
+Func: fnSubtract
+In:  RY=ReMa:"M1,1[0.1428571428571428571428571428571429]"
+Out: EC=0
+Func: fnMultiply
+In:  RY=Real:"1E40"
+Out: EC=0 RX=ReMa:"M1,1[0]"
+Func: fnInvertMatrix
+In:  RMODE=6 RX=ReMa:"M1,1[7]"
+Out: EC=0 RX=ReMa:"M1,1[0.1428571428571428571428571428571428]"
+Func: fnSubtract
+In:  RY=ReMa:"M1,1[0.1428571428571428571428571428571428]"
+Out: EC=0
+Func: fnMultiply
+In:  RY=Real:"1E40"
+Out: EC=0 RX=ReMa:"M1,1[-0]"
+; Wide diagonal scaling remains finite after reciprocal conversion.
+Func: fnInvertMatrix
+In:  RMODE=0 RX=ReMa:"M2,2[1E6144,0,0,1E-6143]"
+Out: EC=0 RX=ReMa:"M2,2[1E-6144,0,0,1E6143]"
+Func: fnInvertMatrix
+In:  RMODE=0 FL_SPCRES=0 RX=ReMa:"M1,1[-0]"
+Out: EC=22
+Func: fnInvertMatrix
+In:  RMODE=0 FL_SPCRES=1 RX=ReMa:"M1,1[inf]"
+Out: EC=0 RX=ReMa:"M1,1[0]"
 
 ; --- decompositions ---
 Func: fnLuDecomposition
 In:  RX=ReMa:"M3,3[4,3,2,1,5,3,2,1,6]"
 Out: EC=0
+; Cancellation in the second pivot exposes digits from two Real34 products.
+Func: fnLuDecomposition
+In:  RMODE=0 RX=ReMa:"M2,2[7,1.234567890123456789012345678901234,0.9876543210987654321098765432109876,0.1741894730528882788945500467626668]"
+Out: EC=0 RZ=ReMa:"M2,2[1,0,0,1]" RY=ReMa:"M2,2[1,0,0.1410934744426807760156966490301411,1]" RX=ReMa:"M2,2[7,1.234567890123456789012345678901234,0,4.885672907993154788349774228590023E-35]"
+; Exact Real34 factors can make a nonzero pivot 66 orders below the matrix scale.
+Func: fnLuDecomposition
+In:  RMODE=0 RX=ReMa:"M2,2[1,1.000000000000000000000000000000001,0.999999999999999999999999999999999,1]"
+Out: EC=0 RZ=ReMa:"M2,2[1,0,0,1]" RY=ReMa:"M2,2[1,0,0.999999999999999999999999999999999,1]" RX=ReMa:"M2,2[1,1.000000000000000000000000000000001,0,1E-66]"
 Func: fnQrDecomposition
 In:  RX=ReMa:"M3,3[12,-51,4,6,167,-68,-4,24,-41]"
 Out: EC=0
