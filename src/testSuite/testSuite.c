@@ -1966,7 +1966,7 @@ void covDerivMvarPgm(uint16_t which) {
 }
 
 void covDerivAccPgm(uint16_t unusedButMandatoryParameter) {
-  // Load the fixtures the derivative accuracy tests differentiate. Seven functions, each reading its argument off the stack, and for each of them a first and a
+  // Load the fixtures the derivative accuracy tests differentiate. Ten functions, each reading its argument off the stack, and for most of them a first and a
   // second derivative wrapper, so every case is an ordinary program run: Func fnExecute with PGM="Xa" and the point in X. The functions are chosen for what they
   // do to the step: e^x is the smooth reference, ln and 1/x have exact rational derivatives at the points used, arcsin is taken beside the end of its domain
   // where a wide stencil samples outside it, tan is taken near its pole, sin is taken 159 periods out where a step relative to x spans many of them, and the
@@ -1986,6 +1986,11 @@ void covDerivAccPgm(uint16_t unusedButMandatoryParameter) {
     LBL2('K', 'e'), ITM_tan,    ITM_RTN,                                        // tan x
     LBL2('K', 'f'), ITM_sin,    ITM_RTN,                                        // sin x
     LBL2('K', 'g'), ITM_EXP, ITM_LITERAL, STRING_REAL34, 4, '1', 'E', '2', '0', ITM_ADD, ITM_RTN,   // e^x + 1E20
+    LBL2('K', 'h'), ITM_SQUAREROOTX, ITM_SQUARE, ITM_RTN,                       // sqrt(x)^2, defined only for x >= 0
+    LBL2('K', 'i'), ITM_SQUAREROOTX, ITM_SQUARE, ITM_LITERAL, STRING_REAL34, 4, '1', 'E', '2', '0', ITM_ADD, ITM_RTN,
+    LBL2('K', 'j'), ITM_SQUAREROOTX, ITM_SQUARE, ITM_LITERAL, STRING_REAL34, 35,
+                    '1', '.', '2', '3', '4', '5', '6', '7', '8', '9', '0', '1', '2', '3', '4', '5', '6', '7',
+                    '8', '9', '0', '1', '2', '3', '4', '5', '6', '7', '8', '9', '0', '1', '2', '3', '4', ITM_MULT, ITM_RTN,
     LBL2('K', 'm'), (uint8_t)((ITM_MVAR >> 8) | 0x80), (uint8_t)(ITM_MVAR & 0xff), STRING_LABEL_VARIABLE, 2, 'z', 'z',                                              \
                     ITM_RCL, STRING_LABEL_VARIABLE, 2, 'z', 'z', ITM_ENTER, ITM_MULT, ITM_RTN,   // zz squared behind MVAR zz, the one fixture that declares one
     LBL2('X', 'a'), DER1('K', 'a'), ITM_RTN,
@@ -1995,6 +2000,9 @@ void covDerivAccPgm(uint16_t unusedButMandatoryParameter) {
     LBL2('X', 'e'), DER1('K', 'e'), ITM_RTN,
     LBL2('X', 'f'), DER1('K', 'f'), ITM_RTN,
     LBL2('X', 'g'), DER1('K', 'g'), ITM_RTN,
+    LBL2('X', 'h'), DER1('K', 'h'), ITM_RTN,
+    LBL2('X', 'i'), DER1('K', 'i'), ITM_RTN,
+    LBL2('X', 'j'), DER1('K', 'j'), ITM_RTN,
     LBL2('Y', 'a'), DER2('K', 'a'), ITM_RTN,
     LBL2('Y', 'b'), DER2('K', 'b'), ITM_RTN,
     LBL2('Y', 'c'), DER2('K', 'c'), ITM_RTN,
@@ -2002,6 +2010,8 @@ void covDerivAccPgm(uint16_t unusedButMandatoryParameter) {
     LBL2('Y', 'e'), DER2('K', 'e'), ITM_RTN,
     LBL2('Y', 'f'), DER2('K', 'f'), ITM_RTN,
     LBL2('Y', 'g'), DER2('K', 'g'), ITM_RTN,
+    LBL2('Y', 'i'), DER2('K', 'i'), ITM_RTN,
+    LBL2('Z', 'f'), DER2('K', 'f'), ITM_LITERAL, STRING_REAL34, 4, '1', 'E', '4', '0', ITM_MULT, ITM_RTN,
     LBL2('X', 'm'), DER1('K', 'm'), ITM_RTN,
     LBL2('Y', 'm'), DER2('K', 'm'), ITM_RTN,
     (uint8_t)((ITM_END >> 8) | 0x80), (uint8_t)(ITM_END & 0xff),
