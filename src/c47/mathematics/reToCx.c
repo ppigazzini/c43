@@ -18,7 +18,6 @@ void fnReToCx(uint16_t unusedButMandatoryParameter) {
   angularMode_t tempAngle = currentAngularMode;
   uint32_t dataTypeX = getRegisterDataType(REGISTER_X);
   uint32_t dataTypeY = getRegisterDataType(REGISTER_Y);
-  bool_t xIsAReal;
 
   if(    (dataTypeX == dtReal34 || dataTypeX == dtLongInteger)
       && (dataTypeY == dtReal34 || dataTypeY == dtLongInteger)) {
@@ -30,13 +29,9 @@ void fnReToCx(uint16_t unusedButMandatoryParameter) {
     fnSetFlag(FLAG_CPXRES);
     fnRefreshState();                                 //drJM
 
-    xIsAReal = true;
     if(getSystemFlag(FLAG_POLAR)) { // polar mode
       if(dataTypeX == dtReal34 && getRegisterAngularMode(REGISTER_X) != amNone) {
         tempAngle = getRegisterAngularMode(REGISTER_X);
-        convertAngle34FromTo(REGISTER_REAL34_DATA(REGISTER_X), getRegisterAngularMode(REGISTER_X), amRadian);
-        setRegisterAngularMode(REGISTER_X, amNone);
-        xIsAReal = false;
       }
     }
 
@@ -64,17 +59,9 @@ void fnReToCx(uint16_t unusedButMandatoryParameter) {
 
         real34ToReal(VARIABLE_REAL34_DATA(&temp), &magnitude);
         real34ToReal(VARIABLE_IMAG34_DATA(&temp), &theta);
-        if(xIsAReal) {
-          convertAngleFromTo(&theta, currentAngularMode, amRadian, &ctxtReal39);
-        }
-        if(realCompareLessThan(&magnitude, const_0)) {
-          realSetPositiveSign(&magnitude);
-          realAdd(&theta, const39_pi, &theta, &ctxtReal39);
-          mod2Pi(&theta, &theta, &ctxtReal39);
-        }
-        realPolarToRectangular(&magnitude, &theta, &magnitude, &theta, &ctxtReal39); // theta in radian
+        realPolarToRectangularInUnit(&magnitude, &theta, tempAngle, &magnitude, &theta, &ctxtReal39);
         convertRealToReal34ResultRegister(&magnitude, REGISTER_X);
-        realToReal34(&theta,     REGISTER_IMAG34_DATA(REGISTER_X));
+        convertRealToImag34ResultRegister(&theta, REGISTER_X);
         setComplexRegisterAngularMode(REGISTER_X, tempAngle);
       }
     }
@@ -110,6 +97,7 @@ void fnReToCx(uint16_t unusedButMandatoryParameter) {
 
           if(getSystemFlag(FLAG_POLAR)) { // polar mode
             if(real34CompareEqual(VARIABLE_REAL34_DATA(&cMat.matrixElements[i]), const34_0)) {
+              real34SetZero(VARIABLE_REAL34_DATA(&cMat.matrixElements[i]));
               real34SetZero(VARIABLE_IMAG34_DATA(&cMat.matrixElements[i]));
             }
             else {
@@ -117,13 +105,7 @@ void fnReToCx(uint16_t unusedButMandatoryParameter) {
 
               real34ToReal(VARIABLE_REAL34_DATA(&cMat.matrixElements[i]), &magnitude);
               real34ToReal(VARIABLE_IMAG34_DATA(&cMat.matrixElements[i]), &theta);
-              convertAngleFromTo(&theta, currentAngularMode, amRadian, &ctxtReal39);
-              if(realCompareLessThan(&magnitude, const_0)) {
-                realSetPositiveSign(&magnitude);
-                realAdd(&theta, const39_pi, &theta, &ctxtReal39);
-                mod2Pi(&theta, &theta, &ctxtReal39);
-              }
-              realPolarToRectangular(&magnitude, &theta, &magnitude, &theta, &ctxtReal39); // theta in radian
+              realPolarToRectangularInUnit(&magnitude, &theta, currentAngularMode, &magnitude, &theta, &ctxtReal39);
               realToReal34(&magnitude, VARIABLE_REAL34_DATA(&cMat.matrixElements[i]));
               realToReal34(&theta,     VARIABLE_IMAG34_DATA(&cMat.matrixElements[i]));
             }

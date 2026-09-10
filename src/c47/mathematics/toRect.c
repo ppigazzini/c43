@@ -206,6 +206,23 @@ void realPolarToRectangular(const real_t *mag, const real_t *the, real_t *real, 
 
 
 /**
+ * \brief Converts a polar pair while retaining the supplied angular unit
+ * through argument reduction.
+ *
+ * \param[in] magnitude Magnitude
+ * \param[in] theta Angle in angularMode
+ * \param[in] angularMode Unit of theta
+ * \param[out] real Real component
+ * \param[out] imag Imaginary component
+ * \param[in] realContext Arithmetic context
+ */
+void realPolarToRectangularInUnit(const real_t *magnitude, const real_t *theta, angularMode_t angularMode,
+                                  real_t *real, real_t *imag, realContext_t *realContext) {
+  polarToRect(magnitude, theta, angularMode, false, real, imag, realContext);
+}
+
+
+/**
  * \brief Converts a magnitude and tagged angle to rectangular components.
  *
  * \param[in] mag Magnitude
