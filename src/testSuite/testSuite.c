@@ -2412,6 +2412,10 @@ void covIntegrate(uint16_t which) {
     "(1+1E4" STD_CROSS "X)" STD_CROSS "EXP(-X^2)", // 14 conditioned whole-line Gaussian
     "1",                              // 15 finite constant at full accuracy
     "EXP(-X^2)",                      // 16 negative requested accuracy
+    "X",                              // 17 NaN requested accuracy
+    "EXP(X)",                         // 18 low-accuracy exponential
+    "1/(1+X)",                        // 19 low-accuracy logarithm integral
+    "EXP(-10" STD_CROSS "X)",         // 20 low-accuracy decaying exponential
   };
   const uint16_t n = sizeof(covIntegrand) / sizeof(covIntegrand[0]);
   if(which >= n) {
@@ -2427,7 +2431,10 @@ void covIntegrate(uint16_t which) {
   // Accuracy: zero the ACC reserved variable, which the integrator reads as the default 1e-32 tolerance. This does not touch X/Y,
   // which carry the limits that fnIntegrateYX reads (upper from X, lower from Y).
   reallocateRegister(RESERVED_VARIABLE_ACC, dtReal34, 0, amNone);
-  if(which == 13) {
+  if(which == 17) {
+    stringToReal34("NaN", REGISTER_REAL34_DATA(RESERVED_VARIABLE_ACC));
+  }
+  else if(which == 13) {
     stringToReal34("3e-6", REGISTER_REAL34_DATA(RESERVED_VARIABLE_ACC));
   }
   else if(which == 10 || which == 12) {
@@ -2436,6 +2443,9 @@ void covIntegrate(uint16_t which) {
   else if(which == 16) {
     stringToReal34("-1e-6", REGISTER_REAL34_DATA(RESERVED_VARIABLE_ACC));
   }
+  else if(which >= 18) {
+    stringToReal34("1e-6", REGISTER_REAL34_DATA(RESERVED_VARIABLE_ACC));
+  }
   else {
     int32ToReal34(0, REGISTER_REAL34_DATA(RESERVED_VARIABLE_ACC));
   }
@@ -2443,7 +2453,7 @@ void covIntegrate(uint16_t which) {
 }
 
 void covIntegrateCheck(uint16_t which) {
-  static const uint16_t integrand[] = {12, 10, 15, 16, 13};
+  static const uint16_t integrand[] = {12, 10, 15, 16, 13, 18, 19, 20};
   real_t value, reference, difference, bound;
   bool_t isAccurate;
 
@@ -2460,6 +2470,15 @@ void covIntegrateCheck(uint16_t which) {
   }
   else if(which == 2) {
     realSetOne(&reference);
+  }
+  else if(which == 5) {
+    stringToReal("1.718281828459045235360287471352663", &reference, &ctxtReal39);
+  }
+  else if(which == 6) {
+    stringToReal("0.6931471805599453094172321214581766", &reference, &ctxtReal39);
+  }
+  else if(which == 7) {
+    stringToReal("0.09999546000702375151484644084844394", &reference, &ctxtReal39);
   }
   else {
     realCopy(const39_rtpi, &reference);

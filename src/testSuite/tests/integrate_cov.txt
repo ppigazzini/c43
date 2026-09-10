@@ -29,8 +29,8 @@ In:  FARG=4 RY=Real:"0" RX=Real:"3"
 Out: EC=0 RX=Real:"9"
 ; zero-width interval [2,2] -> 0
 Func: fnIntegrateCov
-In:  FARG=0 RY=Real:"2" RX=Real:"2"
-Out: EC=0 RX=Real:"0"
+In:  FARG=0 RT=Real:"40" RZ=Real:"30" RY=Real:"2" RX=Real:"2"
+Out: EC=0 RT=Real:"40" RZ=Real:"30" RY=Real:"0" RX=Real:"0"
 ; dispatch errors: unknown label letter -> 6; named var, no program -> 54. The staged-program selection cases
 ; (no-MVAR and MVAR) are fnIntegrateErrCov FARG=2/3 in pgm_solve_cov, which loads the programs.
 Func: fnIntegrateErrCov
@@ -118,6 +118,29 @@ In:  FARG=0
 Out: EC=0 RX=Real:"1"
 In: RMODE=0
 
+; Constant integrands preserve the finite Real34 exponent range.
+Func: fnIntegrateCov
+In:  FARG=15 RY=Real:"1e6143" RX=Real:"2e6143"
+Out: EC=0 RX=Real:"1e6143"
+Func: fnIntegrateCov
+In:  FARG=15 RY=Real:"1e-6143" RX=Real:"2e-6143"
+Out: EC=0 RX=Real:"1e-6143"
+Func: fnIntegrateCov
+In:  FARG=15 RY=Real:"-1e-6176" RX=Real:"1e-6176"
+Out: EC=0 RX=Real:"2e-6176"
+
+; Reduced-context elementary functions remain within the requested 1e-6
+; relative tolerance.
+Func: fnIntegrateCheckCov
+In:  FARG=5 RY=Real:"0" RX=Real:"1"
+Out: EC=0 RX=Real:"1"
+Func: fnIntegrateCheckCov
+In:  FARG=6 RY=Real:"0" RX=Real:"1"
+Out: EC=0 RX=Real:"1"
+Func: fnIntegrateCheckCov
+In:  FARG=7 RY=Real:"0" RX=Real:"1"
+Out: EC=0 RX=Real:"1"
+
 ; Limit conversion accepts real-valued complex input, but rejects nonreal and
 ; matrix values without modifying X.
 Func: fnIntegrateCov
@@ -135,3 +158,7 @@ In: FL_SPCRES=1
 Func: fnIntegrateCov
 In:  FARG=0 RY=Real:"NaN" RX=Real:"1"
 Out: EC=0 RX=Real:"NaN"
+; A NaN requested accuracy propagates without entering an unbounded tail iteration.
+Func: fnIntegrateCov
+In:  FARG=17 RT=Real:"40" RZ=Real:"30" RY=Real:"1" RX=Real:"2"
+Out: EC=0 RT=Real:"40" RZ=Real:"30" RY=Real:"NaN" RX=Real:"NaN"

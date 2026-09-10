@@ -99,18 +99,21 @@ void _fnIntegrate(uint16_t labelOrVariable, bool_t XY) {
     real34ToReal(REGISTER_REAL34_DATA(RESERVED_VARIABLE_ACC),  &acc);
     real34ToReal(REGISTER_REAL34_DATA(RESERVED_VARIABLE_ULIM), &ulim);
     real34ToReal(REGISTER_REAL34_DATA(RESERVED_VARIABLE_LLIM), &llim);
+    calcRegister_t regist = labelOrVariable;  //at this point, it is a register variable
+    saveForUndo();
     realSetPositiveSign(&acc);
-    if(realIsZero(&acc)) { // it may freeze if ACC=0
-      realCopy(const_1e_32, &acc);   //used to be const_1e_6143
-    }
     if(real34CompareEqual(REGISTER_REAL34_DATA(RESERVED_VARIABLE_ULIM), REGISTER_REAL34_DATA(RESERVED_VARIABLE_LLIM) )) {
       realSetZero(&res);
       realSetZero(&acc);
       goto done;
     }
-
-calcRegister_t regist = labelOrVariable;  //at this point, it is a register variable
-saveForUndo();
+    if(realIsNaN(&acc)) {
+      realSetNaN(&res);
+      goto done;
+    }
+    if(realIsZero(&acc)) { // it may freeze if ACC=0
+      realCopy(const_1e_32, &acc);   //used to be const_1e_6143
+    }
 
 #define SPEEDUPEXPERIMENT
 //#undef SPEEDUPEXPERIMENT
