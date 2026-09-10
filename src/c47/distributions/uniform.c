@@ -22,23 +22,30 @@ static bool_t checkParamUniform(real_t *x, real_t *low, real_t *high, real_t *ra
   if(!getRegisterAsReal(REGISTER_X, x) || !getRegisterAsReal(REGISTER_M, low) || !getRegisterAsReal(REGISTER_N, high)) {
     goto err;
   }
-  if(realIsSpecial(x) || realIsSpecial(low) || realIsSpecial(high)) {
+  if(realIsNaN(x)) {
     displayDomainErrorMessage(ERROR_ARG_EXCEEDS_FUNCTION_DOMAIN, ERR_REGISTER_LINE, REGISTER_X);
     #if (EXTRA_INFO_ON_CALC_ERROR == 1)
-      moreInfoOnError("In function checkParamUniform:", "given non-number inputs", NULL, NULL);
+      moreInfoOnError("In function checkParamUniform:", "given NaN argument", NULL, NULL);
+    #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
+    goto err;
+  }
+  if(realIsSpecial(low) || realIsSpecial(high)) {
+    displayDomainErrorMessage(ERROR_INVALID_DISTRIBUTION_PARAM, ERR_REGISTER_LINE, REGISTER_M);
+    #if (EXTRA_INFO_ON_CALC_ERROR == 1)
+      moreInfoOnError("In function checkParamUniform:", "given non-finite limits", NULL, NULL);
     #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
     goto err;
   }
   if(discrete) {
     if(!realIsAnInteger(low)) {
-      displayDomainErrorMessage(ERROR_ARG_EXCEEDS_FUNCTION_DOMAIN, ERR_REGISTER_LINE, REGISTER_M);
+      displayDomainErrorMessage(ERROR_INVALID_DISTRIBUTION_PARAM, ERR_REGISTER_LINE, REGISTER_M);
       #if (EXTRA_INFO_ON_CALC_ERROR == 1)
         moreInfoOnError("In function checkParamUniform:", "given non-integer lower limit", NULL, NULL);
       #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
       goto err;
     }
     if(!realIsAnInteger(high)) {
-      displayDomainErrorMessage(ERROR_ARG_EXCEEDS_FUNCTION_DOMAIN, ERR_REGISTER_LINE, REGISTER_N);
+      displayDomainErrorMessage(ERROR_INVALID_DISTRIBUTION_PARAM, ERR_REGISTER_LINE, REGISTER_N);
       #if (EXTRA_INFO_ON_CALC_ERROR == 1)
         moreInfoOnError("In function checkParamUniform:", "given non-integer upper limit", NULL, NULL);
       #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
@@ -47,9 +54,17 @@ static bool_t checkParamUniform(real_t *x, real_t *low, real_t *high, real_t *ra
   }
 
   if(realCompareGreaterThan(low, high)) {
-    const real_t t = *low;
-    *low = *high;
-    *high = t;
+    real_t t;
+    realCopy(low, &t);
+    realCopy(high, low);
+    realCopy(&t, high);
+  }
+  if(!discrete && realCompareEqual(low, high)) {
+    displayDomainErrorMessage(ERROR_INVALID_DISTRIBUTION_PARAM, ERR_REGISTER_LINE, REGISTER_M);
+    #if (EXTRA_INFO_ON_CALC_ERROR == 1)
+      moreInfoOnError("In function checkParamUniform:", "equal continuous limits", NULL, NULL);
+    #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
+    goto err;
   }
   if(range != NULL) {
     realSubtract(high, low, range, &ctxtReal39);
@@ -105,12 +120,19 @@ void fnUniformL(uint16_t discrete) {
       res = const_1;
     }
     else {
+      const bool_t interior = realCompareLessThan(&x, &h);
       if(discrete) {
         realToIntegralValue(&x, &h, DEC_ROUND_FLOOR, &ctxtReal39);
-        realAdd(&h, const_1, &x, &ctxtReal39);
+        realSubtract(&h, &low, &h, &ctxtReal39);
+        realAdd(&h, const_1, &h, &ctxtReal39);
       }
-      realSubtract(&x, &low, &h, &ctxtReal39);
+      else {
+        realSubtract(&x, &low, &h, &ctxtReal39);
+      }
       realDivide(&h, &range, &x, &ctxtReal39);
+      if(interior && realCompareEqual(&x, const_1)) {
+        realNextToward(&x, const_0, &x, &ctxtReal39);
+      }
     }
     convertRealToResultRegister(res, REGISTER_X, amNone);
     adjustResult(REGISTER_X, false, false, REGISTER_X, -1, -1);
@@ -129,12 +151,19 @@ void fnUniformU(uint16_t discrete) {
       res = const_0;
     }
     else {
+      const bool_t interior = realCompareGreaterThan(&x, &l);
       if(discrete) {
         realToIntegralValue(&x, &l, DEC_ROUND_CEILING, &ctxtReal39);
-        realSubtract(&l, const_1, &x, &ctxtReal39);
+        realSubtract(&high, &l, &l, &ctxtReal39);
+        realAdd(&l, const_1, &l, &ctxtReal39);
       }
-      realSubtract(&high, &x, &l, &ctxtReal39);
+      else {
+        realSubtract(&high, &x, &l, &ctxtReal39);
+      }
       realDivide(&l, &range, &x, &ctxtReal39);
+      if(interior && realCompareEqual(&x, const_1)) {
+        realNextToward(&x, const_0, &x, &ctxtReal39);
+      }
     }
     convertRealToResultRegister(res, REGISTER_X, amNone);
     adjustResult(REGISTER_X, false, false, REGISTER_X, -1, -1);
@@ -148,21 +177,30 @@ void fnUniformI(uint16_t discrete) {
     if(realCompareLessThan(&x, const_0) || realCompareGreaterThan(&x, const_1)) {
       displayDomainErrorMessage(ERROR_ARG_EXCEEDS_FUNCTION_DOMAIN, ERR_REGISTER_LINE, REGISTER_X);
       #if (EXTRA_INFO_ON_CALC_ERROR == 1)
-        moreInfoOnError("In function fnUniformI:", "the argument must be 0 < x < 1", NULL, NULL);
+        moreInfoOnError("In function fnUniformI:", "the argument must be 0 <= x <= 1", NULL, NULL);
       #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
       if(getSystemFlag(FLAG_SPCRES)) {
         convertRealToResultRegister(const_NaN, REGISTER_X, amNone);
       }
       return;
     }
-    // Adjust an exact unity input to not go out of range
-    if(realCompareEqual(&x, const_1)) {
+    if(realIsZero(&x)) {
+      realCopy(&low, &x);
+    }
+    else if(realCompareEqual(&x, const_1)) {
       realCopy(&high, &x);
     }
+    else if(discrete) {
+      realSubtract(&high, &low, &t, &ctxtReal75);
+      realAdd(&t, const_1, &t, &ctxtReal75);
+      realMultiply(&x, &t, &t, &ctxtReal75);
+      realToIntegralValue(&t, &t, DEC_ROUND_CEILING, &ctxtReal75);
+      realSubtract(&t, const_1, &t, &ctxtReal75);
+      realAdd(&low, &t, &x, &ctxtReal75);
+    }
     else {
-      realAdd(&high, const_1, &high, &ctxtReal39);
       linpol(&low, &high, &x, &t);
-      realToIntegralValue(&t, &x, DEC_ROUND_FLOOR, &ctxtReal39);
+      realCopy(&t, &x);
     }
     convertRealToResultRegister(&x, REGISTER_X, amNone);
     adjustResult(REGISTER_X, false, false, REGISTER_X, -1, -1);
