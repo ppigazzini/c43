@@ -43,11 +43,52 @@ static void squareReal(void) {
   convertRealToResultRegister(&x, REGISTER_X, amNone);
 }
 
+/********************************************//**
+ * \brief Squares a complex number with a compensated real component
+ *
+ * \param[in]  real        real component
+ * \param[in]  imag        imaginary component
+ * \param[out] squaredReal real component of the square
+ * \param[out] squaredImag imaginary component of the square
+ * \param[in]  realContext work context
+ * \return void
+ ***********************************************/
+static void squareComplex(const real_t *real, const real_t *imag, real_t *squaredReal, real_t *squaredImag, realContext_t *realContext) {
+  real_t product, tmp, term, resultReal, resultImag;
+
+  if(realIsSpecial(real) || realIsSpecial(imag)) {
+    mulComplexComplex(real, imag, real, imag, squaredReal, squaredImag, realContext);
+    return;
+  }
+
+  // Real part: compensated a^2 - b^2
+  realMultiply(real, real, &product, realContext);
+  realCopy(imag, &tmp);
+  realChangeSign(&tmp);
+  realFMA(&tmp, imag, &product, &term, realContext);
+  realChangeSign(&product);
+  realFMA(real, real, &product, &resultReal, realContext);
+  realAdd(&resultReal, &term, &resultReal, realContext);
+
+  // Imaginary part: 2ab
+  realAdd(real, real, &tmp, realContext);
+  realMultiply(&tmp, imag, &resultImag, realContext);
+
+  if(realIsZero(&resultReal)) {
+    realSetZero(&resultReal);
+  }
+  if(realIsZero(&resultImag)) {
+    realSetZero(&resultImag);
+  }
+  realCopy(&resultReal, squaredReal);
+  realCopy(&resultImag, squaredImag);
+}
+
 static void squareCplx(void) {
   real_t a, b;
 
   if(getRegisterAsComplex(REGISTER_X, &a, &b)) {
-    mulComplexComplex(&a, &b, &a, &b, &a, &b, &ctxtReal39);
+    squareComplex(&a, &b, &a, &b, &ctxtReal39);
     convertComplexToResultRegister(&a, &b, REGISTER_X);
   }
 }
