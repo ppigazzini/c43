@@ -2044,6 +2044,73 @@ static void doMod(const real_t *x, const real_t *y, real_t *res, realContext_t *
 }
 
 
+/**
+ * \brief Calculates the exact truncated remainder of two finite real34 values with 68-digit modular arithmetic.
+ *
+ * \param[in] x Dividend
+ * \param[in] y Divisor
+ * \param[out] res Remainder
+ */
+void WP34S_Real34Remainder(const real_t *x, const real_t *y, real_t *res) {
+  REAL_T_PTR(a, 34);
+  REAL_T_PTR(b, 34);
+  REAL_T_PTR(comparison, 1);
+  REAL_T_PTR(factor, 34);
+  REAL_T_PTR(product, 68);
+  REAL_T_PTR(remainder, 34);
+  realContext_t c = ctxtReal75;
+  int32_t exponentA, exponentB, shift;
+
+  if(realIsSpecial(x) || realIsSpecial(y) || realIsZero(y)) {
+    WP34S_BigMod(x, y, res, &ctxtReal39);
+    return;
+  }
+
+  realCopyAbs(x, a);
+  realCopyAbs(y, b);
+  realCompare(a, b, comparison, &c);
+  if(realIsNegative(comparison)) {
+    realCopy(x, res);
+    return;
+  }
+
+  c.digits = 68;
+  exponentA = a->exponent;
+  exponentB = b->exponent;
+  a->exponent = 0;
+  b->exponent = 0;
+
+  if(exponentA < exponentB) {
+    b->exponent = exponentB - exponentA;
+    realDivideRemainder(a, b, remainder, &c);
+    remainder->exponent += exponentA;
+  }
+  else {
+    shift = exponentA - exponentB;
+    realDivideRemainder(a, b, remainder, &c);
+    realDivideRemainder(const_10, b, factor, &c);
+
+    while(shift != 0) {
+      if((shift & 1) != 0) {
+        realMultiply(remainder, factor, product, &c);
+        realDivideRemainder(product, b, remainder, &c);
+      }
+      shift >>= 1;
+      if(shift != 0) {
+        realMultiply(factor, factor, product, &c);
+        realDivideRemainder(product, b, factor, &c);
+      }
+    }
+    remainder->exponent += exponentB;
+  }
+
+  if(realIsNegative(x)) {
+    realSetNegativeSign(remainder);
+  }
+  realCopy(remainder, res);
+}
+
+
 #if 0
 // Original e900193 fixes 2025-08 Pauli
 // When the memory allocation below is in place, 1E700 SIN (REAL), as well as 700 10^x SIN (LI) results in -NaN
@@ -2887,4 +2954,3 @@ void WP34S_OrthoPoly(uint16_t kind, const real_t *rX, const real_t *rN, const re
   realCopy(&rT1, res);
 #endif //defined(OPTION_ORTHO)
 }
-

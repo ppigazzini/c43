@@ -104,6 +104,7 @@ err1:
  ***********************************************/
 static void rmdReal(void) {
   real_t x, y, r;
+  bool_t real34Operands = getRegisterDataType(REGISTER_X) == dtReal34 && getRegisterDataType(REGISTER_Y) == dtReal34;
 
   if(!getRegisterAsReal(REGISTER_X, &x) || !getRegisterAsReal(REGISTER_Y, &y)) {
     return;
@@ -117,7 +118,12 @@ static void rmdReal(void) {
     return;
   }
 
-  WP34S_BigMod(&y, &x, &r, &ctxtReal39);
+  if(real34Operands) {
+    WP34S_Real34Remainder(&y, &x, &r);
+  }
+  else {
+    WP34S_BigMod(&y, &x, &r, &ctxtReal39);
+  }
   convertRealToResultRegister(&r, REGISTER_X, amNone);
 }
 
