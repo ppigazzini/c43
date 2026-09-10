@@ -2364,35 +2364,86 @@ static const real_t *const igammaTemmeC0[] = {
   const39_igammaC0_03, const39_igammaC0_04, const39_igammaC0_05,
   const39_igammaC0_06, const39_igammaC0_07, const39_igammaC0_08,
   const39_igammaC0_09, const39_igammaC0_10, const39_igammaC0_11,
-  const39_igammaC0_12
+  const39_igammaC0_12, const39_igammaC0_13, const39_igammaC0_14,
+  const39_igammaC0_15, const39_igammaC0_16, const39_igammaC0_17,
+  const39_igammaC0_18, const39_igammaC0_19, const39_igammaC0_20,
+  const39_igammaC0_21, const39_igammaC0_22, const39_igammaC0_23,
+  const39_igammaC0_24, const39_igammaC0_25, const39_igammaC0_26,
+  const39_igammaC0_27, const39_igammaC0_28, const39_igammaC0_29,
+  const39_igammaC0_30
 };
 
 static const real_t *const igammaTemmeC1[] = {
   const39_igammaC1_00, const39_igammaC1_01, const39_igammaC1_02,
   const39_igammaC1_03, const39_igammaC1_04, const39_igammaC1_05,
   const39_igammaC1_06, const39_igammaC1_07, const39_igammaC1_08,
-  const39_igammaC1_09, const39_igammaC1_10
+  const39_igammaC1_09, const39_igammaC1_10, const39_igammaC1_11,
+  const39_igammaC1_12, const39_igammaC1_13, const39_igammaC1_14,
+  const39_igammaC1_15, const39_igammaC1_16, const39_igammaC1_17,
+  const39_igammaC1_18, const39_igammaC1_19, const39_igammaC1_20,
+  const39_igammaC1_21, const39_igammaC1_22, const39_igammaC1_23,
+  const39_igammaC1_24, const39_igammaC1_25, const39_igammaC1_26,
+  const39_igammaC1_27, const39_igammaC1_28
 };
 
 static const real_t *const igammaTemmeC2[] = {
   const39_igammaC2_00, const39_igammaC2_01, const39_igammaC2_02,
   const39_igammaC2_03, const39_igammaC2_04, const39_igammaC2_05,
-  const39_igammaC2_06, const39_igammaC2_07, const39_igammaC2_08
+  const39_igammaC2_06, const39_igammaC2_07, const39_igammaC2_08,
+  const39_igammaC2_09, const39_igammaC2_10, const39_igammaC2_11,
+  const39_igammaC2_12, const39_igammaC2_13, const39_igammaC2_14,
+  const39_igammaC2_15, const39_igammaC2_16, const39_igammaC2_17,
+  const39_igammaC2_18, const39_igammaC2_19, const39_igammaC2_20,
+  const39_igammaC2_21, const39_igammaC2_22, const39_igammaC2_23,
+  const39_igammaC2_24, const39_igammaC2_25, const39_igammaC2_26
 };
 
 static const real_t *const igammaTemmeC3[] = {
   const39_igammaC3_00, const39_igammaC3_01, const39_igammaC3_02,
   const39_igammaC3_03, const39_igammaC3_04, const39_igammaC3_05,
-  const39_igammaC3_06
+  const39_igammaC3_06, const39_igammaC3_07, const39_igammaC3_08,
+  const39_igammaC3_09, const39_igammaC3_10, const39_igammaC3_11,
+  const39_igammaC3_12, const39_igammaC3_13, const39_igammaC3_14,
+  const39_igammaC3_15, const39_igammaC3_16, const39_igammaC3_17,
+  const39_igammaC3_18, const39_igammaC3_19, const39_igammaC3_20,
+  const39_igammaC3_21, const39_igammaC3_22, const39_igammaC3_23,
+  const39_igammaC3_24
 };
 
 static const real_t *const igammaTemmeC4[] = {
   const39_igammaC4_00, const39_igammaC4_01, const39_igammaC4_02,
-  const39_igammaC4_03, const39_igammaC4_04
+  const39_igammaC4_03, const39_igammaC4_04, const39_igammaC4_05,
+  const39_igammaC4_06, const39_igammaC4_07, const39_igammaC4_08,
+  const39_igammaC4_09, const39_igammaC4_10, const39_igammaC4_11,
+  const39_igammaC4_12, const39_igammaC4_13, const39_igammaC4_14,
+  const39_igammaC4_15, const39_igammaC4_16, const39_igammaC4_17,
+  const39_igammaC4_18, const39_igammaC4_19, const39_igammaC4_20,
+  const39_igammaC4_21, const39_igammaC4_22
 };
 
 static const real_t *const igammaTemmeC5[] = {
-  const39_igammaC5_00, const39_igammaC5_01, const39_igammaC5_02
+  const39_igammaC5_00, const39_igammaC5_01, const39_igammaC5_02,
+  const39_igammaC5_03, const39_igammaC5_04, const39_igammaC5_05,
+  const39_igammaC5_06, const39_igammaC5_07, const39_igammaC5_08,
+  const39_igammaC5_09, const39_igammaC5_10, const39_igammaC5_11,
+  const39_igammaC5_12, const39_igammaC5_13, const39_igammaC5_14,
+  const39_igammaC5_15, const39_igammaC5_16
+};
+
+static const real_t *const igammaTemmeC6[] = {
+  const39_igammaC6_00, const39_igammaC6_01, const39_igammaC6_02,
+  const39_igammaC6_03, const39_igammaC6_04, const39_igammaC6_05,
+  const39_igammaC6_06, const39_igammaC6_07, const39_igammaC6_08,
+  const39_igammaC6_09, const39_igammaC6_10, const39_igammaC6_11,
+  const39_igammaC6_12, const39_igammaC6_13, const39_igammaC6_14
+};
+
+static const real_t *const igammaTemmeC7[] = {
+  const39_igammaC7_00, const39_igammaC7_01, const39_igammaC7_02,
+  const39_igammaC7_03, const39_igammaC7_04, const39_igammaC7_05,
+  const39_igammaC7_06, const39_igammaC7_07, const39_igammaC7_08,
+  const39_igammaC7_09, const39_igammaC7_10, const39_igammaC7_11,
+  const39_igammaC7_12
 };
 
 static void igammaTemmePolynomial(const real_t *const coefficients[], int32_t count, const real_t *z, real_t *res, realContext_t *realContext) {
@@ -2429,7 +2480,7 @@ static void igammaTemmePhi(const real_t *sigma, real_t *res, realContext_t *real
 
 
 static void igammaTemmeTail(const real_t *a, const real_t *x, real_t *res, realContext_t *realContext) {
-  real_t correction, exponential, inverseA, phi, scale, sigma, workspace[6], y, z;
+  real_t correction, exponential, inverseA, phi, scale, sigma, workspace[8], y, z;
 
   realSubtract(x, a, &sigma, realContext);
   realDivide(&sigma, a, &sigma, realContext);
@@ -2441,16 +2492,18 @@ static void igammaTemmeTail(const real_t *a, const real_t *x, real_t *res, realC
     realChangeSign(&z);
   }
 
-  igammaTemmePolynomial(igammaTemmeC0, 13, &z, &workspace[0], realContext);
-  igammaTemmePolynomial(igammaTemmeC1, 11, &z, &workspace[1], realContext);
-  igammaTemmePolynomial(igammaTemmeC2,  9, &z, &workspace[2], realContext);
-  igammaTemmePolynomial(igammaTemmeC3,  7, &z, &workspace[3], realContext);
-  igammaTemmePolynomial(igammaTemmeC4,  5, &z, &workspace[4], realContext);
-  igammaTemmePolynomial(igammaTemmeC5,  3, &z, &workspace[5], realContext);
+  igammaTemmePolynomial(igammaTemmeC0, 31, &z, &workspace[0], realContext);
+  igammaTemmePolynomial(igammaTemmeC1, 29, &z, &workspace[1], realContext);
+  igammaTemmePolynomial(igammaTemmeC2, 27, &z, &workspace[2], realContext);
+  igammaTemmePolynomial(igammaTemmeC3, 25, &z, &workspace[3], realContext);
+  igammaTemmePolynomial(igammaTemmeC4, 23, &z, &workspace[4], realContext);
+  igammaTemmePolynomial(igammaTemmeC5, 17, &z, &workspace[5], realContext);
+  igammaTemmePolynomial(igammaTemmeC6, 15, &z, &workspace[6], realContext);
+  igammaTemmePolynomial(igammaTemmeC7, 13, &z, &workspace[7], realContext);
 
   realDivide(const_1, a, &inverseA, realContext);
-  realCopy(&workspace[5], &correction);
-  for(int32_t i = 4; i >= 0; i--) {
+  realCopy(&workspace[7], &correction);
+  for(int32_t i = 6; i >= 0; i--) {
     realFMA(&correction, &inverseA, &workspace[i], &correction, realContext);
   }
   realMinus(&y, &exponential, realContext);
@@ -2594,6 +2647,8 @@ static void gserUpper(const real_t *a, const real_t *x, const real_t *lga, real_
 
 
 void WP34S_GammaP(const real_t *x, const real_t *a, real_t *res, realContext_t *realContext, bool_t upper, bool_t regularised) {
+  int32_t savedContextDigits;
+  bool_t centralTransition;
   real_t lga, sigma, threshold, z;
 
   if(realIsNegative(x) || realCompareLessEqual(a, const_0) || realIsNaN(x) || realIsNaN(a) || realIsInfinite(a)) {
@@ -2615,17 +2670,23 @@ void WP34S_GammaP(const real_t *x, const real_t *a, real_t *res, realContext_t *
     return;
   }
 
-  if(realCompareGreaterEqual(a, const_2e6)) {
+  if(realCompareGreaterEqual(a, const_9000)) {
     realSubtract(x, a, &sigma, realContext);
     realDivide(&sigma, a, &sigma, realContext);
     realMultiply(&sigma, &sigma, &sigma, realContext);
-    realDivide(const_20, a, &threshold, realContext);
-    if(realCompareLessThan(&sigma, &threshold)) {
+    realDivide(const_200, a, &threshold, realContext);
+    centralTransition = realCompareLessThan(&sigma, &threshold);
+    if(centralTransition || realCompareLessEqual(&sigma, const_1on40000)) {
       if(!regularised) {
         realSetPlusInfinity(res);
         return;
       }
+      savedContextDigits = realContext->digits;
+      if(!centralTransition && savedContextDigits < 51) {
+        realContext->digits = 51;
+      }
       igammaTemmeTail(a, x, res, realContext);
+      realContext->digits = savedContextDigits;
       if(upper != realCompareGreaterEqual(x, a)) {
         realSubtract(const_1, res, res, realContext);
       }
