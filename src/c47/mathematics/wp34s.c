@@ -3001,7 +3001,7 @@ void WP34S_Bernoulli(const real_t *x, real_t *res, bool_t bn_star, realContext_t
     return;
   }
   if(realIsZero(x)) {// Bn_0
-    realCopy(bn_star ? const_NaN : const_1, res);
+    realCopy(const_1, res);
     return;
   }
   if(!bn_star) {
@@ -3018,6 +3018,11 @@ void WP34S_Bernoulli(const real_t *x, real_t *res, bool_t bn_star, realContext_t
   }
   else {
     realMultiply(x, const_2, &p, realContext);
+  }
+
+  if(realGetExponent(&p) >= realContext->digits) {
+    realSetNaN(res);
+    return;
   }
 
   // bernoulli
