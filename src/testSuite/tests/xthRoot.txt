@@ -1316,3 +1316,181 @@ Out: EC=0 FL_CPXRES=1 FL_ASLIFT=1 RX=Cplx:"inf i 0"
 
 In:  FL_SPCRES=1 FL_ASLIFT=0 FL_CPXRES=1 RY=Cplx:"inf i 0" RX=Real:"4"
 Out: EC=0 FL_CPXRES=1 FL_ASLIFT=1 RX=Cplx:"inf i 0"
+
+
+;=======================================
+; Real34 identities and exact integer roots
+;=======================================
+Func: fnXthRoot
+In:  RMODE=4 FL_SPCRES=1 FL_CPXRES=0 RZ=Real:"1E6144" RY=Real:"1E6144" RX=Real:"1"
+Out: EC=0
+Func: fnSubtract
+Out: EC=0 RX=Real:"0"
+
+Func: fnXthRoot
+In:  RMODE=4 FL_SPCRES=1 FL_CPXRES=0 RZ=Real:"-1E6144" RY=Real:"-1E6144" RX=Real:"1"
+Out: EC=0
+Func: fnSubtract
+Out: EC=0 RX=Real:"0"
+
+Func: fnXthRoot
+In:  RMODE=4 FL_SPCRES=1 FL_CPXRES=0 RZ=Real:"1E2048" RY=Real:"1E6144" RX=Real:"3"
+Out: EC=0
+Func: fnSubtract
+Out: EC=0 RX=Real:"0"
+
+Func: fnXthRoot
+In:  RMODE=0 FL_SPCRES=1 FL_CPXRES=0 RZ=Real:"1E2048" RY=Real:"1E6144" RX=Real:"3"
+Out: EC=0
+Func: fnSubtract
+Out: EC=0 RX=Real:"0"
+
+Func: fnXthRoot
+In:  RMODE=1 FL_SPCRES=1 FL_CPXRES=0 RZ=Real:"1E2048" RY=Real:"1E6144" RX=Real:"3"
+Out: EC=0
+Func: fnSubtract
+Out: EC=0 RX=Real:"0"
+
+Func: fnXthRoot
+In:  RMODE=2 FL_SPCRES=1 FL_CPXRES=0 RZ=Real:"1E2048" RY=Real:"1E6144" RX=Real:"3"
+Out: EC=0
+Func: fnSubtract
+Out: EC=0 RX=Real:"0"
+
+Func: fnXthRoot
+In:  RMODE=3 FL_SPCRES=1 FL_CPXRES=0 RZ=Real:"1E2048" RY=Real:"1E6144" RX=Real:"3"
+Out: EC=0
+Func: fnSubtract
+Out: EC=0 RX=Real:"0"
+
+Func: fnXthRoot
+In:  RMODE=5 FL_SPCRES=1 FL_CPXRES=0 RZ=Real:"1E2048" RY=Real:"1E6144" RX=Real:"3"
+Out: EC=0
+Func: fnSubtract
+Out: EC=0 RX=Real:"0"
+
+Func: fnXthRoot
+In:  RMODE=6 FL_SPCRES=1 FL_CPXRES=0 RZ=Real:"1E2048" RY=Real:"1E6144" RX=Real:"3"
+Out: EC=0
+Func: fnSubtract
+Out: EC=0 RX=Real:"-0"
+
+Func: fnXthRoot
+In:  RMODE=4 FL_SPCRES=1 FL_CPXRES=0 RZ=Real:"-1E2048" RY=Real:"-1E6144" RX=Real:"3"
+Out: EC=0
+Func: fnSubtract
+Out: EC=0 RX=Real:"0"
+
+Func: fnXthRoot
+In:  RMODE=4 FL_SPCRES=1 FL_CPXRES=0 RZ=Real:"10" RY=Real:"1E6144" RX=Real:"6144"
+Out: EC=0
+Func: fnSubtract
+Out: EC=0 RX=Real:"0"
+
+Func: fnXthRoot
+In:  RMODE=4 FL_SPCRES=0 FL_CPXRES=0 RZ=Real:"123" RY=Real:"28153056843" RX=Real:"5"
+Out: EC=0
+Func: fnSubtract
+Out: EC=0 RX=Real:"0"
+
+Func: fnXthRoot
+In:  RMODE=4 FL_SPCRES=0 FL_CPXRES=0 RZ=Real:"7" RY=Real:"6366805760909027985741435139224001" RX=Real:"40"
+Out: EC=0
+Func: fnSubtract
+Out: EC=0 RX=Real:"0"
+
+
+;=======================================
+; Complex identity and infinite-axis sides
+;=======================================
+Func: fnXthRoot
+In:  RMODE=4 FL_SPCRES=1 FL_CPXRES=1 RZ=Cplx:"1.234567890123456789012345678901234 i -5.678901234567890123456789012345678" RY=Cplx:"1.234567890123456789012345678901234 i -5.678901234567890123456789012345678" RX=Cplx:"1 i 0"
+Out: EC=0
+Func: fnSubtract
+Out: EC=0 RX=Cplx:"0 i 0"
+
+Func: fnXthRoot
+In:  RMODE=4 FL_SPCRES=1 FL_CPXRES=1 RZ=Cplx:"1E2048 i 0" RY=Cplx:"1E6144 i 0" RX=Cplx:"3 i 0"
+Out: EC=0
+Func: fnSubtract
+Out: EC=0 RX=Cplx:"0 i 0"
+
+Func: fnXthRoot
+In:  RMODE=0 FL_SPCRES=1 FL_CPXRES=1 RY=Cplx:"-inf i -1" RX=Cplx:"2 i 0"
+Out: EC=0 RX=Cplx:"0 i -inf"
+
+In:  RMODE=0 FL_SPCRES=1 FL_CPXRES=1 RY=Cplx:"inf i -1" RX=Cplx:"2 i 0"
+Out: EC=0 RX=Cplx:"inf i -0"
+
+In:  RMODE=0 FL_SPCRES=1 FL_CPXRES=1 RY=Cplx:"-inf i -1" RX=Cplx:"1 i 0"
+Out: EC=0 RX=Cplx:"-inf i -1"
+
+
+;=======================================
+; Complex near-axis component and rounding modes
+;=======================================
+Func: fnXthRoot
+In:  RMODE=0 FL_SPCRES=1 FL_CPXRES=1 RT=Real:"1E70" RZ=Cplx:"2.718281828459045235360287471352662 i -4.956687236259292612797915169072768E-36" RY=Cplx:"-1.1 i 0" RX=Cplx:"0.09531017980432486004395212328076509 i 3.141592653589793238462643383279503"
+Out: EC=0
+Func: fnSubtract
+Out: EC=0
+Func: fnMultiply
+Out: EC=0 RX=Cplx:"0 i 0"
+
+Func: fnXthRoot
+In:  RMODE=1 FL_SPCRES=1 FL_CPXRES=1 RT=Real:"1E70" RZ=Cplx:"2.718281828459045235360287471352662 i -4.956687236259292612797915169072768E-36" RY=Cplx:"-1.1 i 0" RX=Cplx:"0.09531017980432486004395212328076509 i 3.141592653589793238462643383279503"
+Out: EC=0
+Func: fnSubtract
+Out: EC=0
+Func: fnMultiply
+Out: EC=0 RX=Cplx:"0 i 0"
+
+Func: fnXthRoot
+In:  RMODE=2 FL_SPCRES=1 FL_CPXRES=1 RT=Real:"1E70" RZ=Cplx:"2.718281828459045235360287471352662 i -4.956687236259292612797915169072768E-36" RY=Cplx:"-1.1 i 0" RX=Cplx:"0.09531017980432486004395212328076509 i 3.141592653589793238462643383279503"
+Out: EC=0
+Func: fnSubtract
+Out: EC=0
+Func: fnMultiply
+Out: EC=0 RX=Cplx:"0 i 0"
+
+Func: fnXthRoot
+In:  RMODE=3 FL_SPCRES=1 FL_CPXRES=1 RT=Real:"1E70" RZ=Cplx:"2.718281828459045235360287471352663 i -4.956687236259292612797915169072768E-36" RY=Cplx:"-1.1 i 0" RX=Cplx:"0.09531017980432486004395212328076509 i 3.141592653589793238462643383279503"
+Out: EC=0
+Func: fnSubtract
+Out: EC=0
+Func: fnMultiply
+Out: EC=0 RX=Cplx:"0 i 0"
+
+Func: fnXthRoot
+In:  RMODE=4 FL_SPCRES=1 FL_CPXRES=1 RT=Real:"1E70" RZ=Cplx:"2.718281828459045235360287471352662 i -4.956687236259292612797915169072767E-36" RY=Cplx:"-1.1 i 0" RX=Cplx:"0.09531017980432486004395212328076509 i 3.141592653589793238462643383279503"
+Out: EC=0
+Func: fnSubtract
+Out: EC=0
+Func: fnMultiply
+Out: EC=0 RX=Cplx:"0 i 0"
+
+Func: fnXthRoot
+In:  RMODE=5 FL_SPCRES=1 FL_CPXRES=1 RT=Real:"1E70" RZ=Cplx:"2.718281828459045235360287471352663 i -4.956687236259292612797915169072767E-36" RY=Cplx:"-1.1 i 0" RX=Cplx:"0.09531017980432486004395212328076509 i 3.141592653589793238462643383279503"
+Out: EC=0
+Func: fnSubtract
+Out: EC=0
+Func: fnMultiply
+Out: EC=0 RX=Cplx:"0 i 0"
+
+Func: fnXthRoot
+In:  RMODE=6 FL_SPCRES=1 FL_CPXRES=1 RT=Real:"1E70" RZ=Cplx:"2.718281828459045235360287471352662 i -4.956687236259292612797915169072768E-36" RY=Cplx:"-1.1 i 0" RX=Cplx:"0.09531017980432486004395212328076509 i 3.141592653589793238462643383279503"
+Out: EC=0
+Func: fnSubtract
+Out: EC=0
+Func: fnMultiply
+Out: EC=0 RX=Cplx:"-0 i -0"
+
+
+; The 75-digit ln(10) term is active when the magnitude has a decimal exponent.
+Func: fnXthRoot
+In:  RMODE=0 FL_SPCRES=1 FL_CPXRES=1 RT=Real:"1E70" RZ=Cplx:"2.718281828459045235360287471352662 i 1.557001000667983372564508220782606E-37" RY=Cplx:"-1.1E6000 i 0" RX=Cplx:"13815.60586814407842896799268022947 i 3.141592653589793238462643383279503"
+Out: EC=0
+Func: fnSubtract
+Out: EC=0
+Func: fnMultiply
+Out: EC=0 RX=Cplx:"0 i 0"

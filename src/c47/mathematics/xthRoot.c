@@ -9,6 +9,122 @@
 #include "c47.h"
 
 /********************************************//**
+ * \brief Replaces an approximation with an exact Real34 root when one exists
+ *
+ * A nearest 34-digit candidate is reduced before verification. Each product is
+ * formed only while its exact coefficient has at most 34 digits, so a 39-digit
+ * multiplication cannot round it. A non-unit coefficient needs at most 112
+ * factors because 2^113 has 35 digits.
+ *
+ * \param[in] operand root operand
+ * \param[in] order positive integral root order
+ * \param[in,out] root approximate root, replaced when exact
+ * \return void
+ ***********************************************/
+static void correctExactReal34Root(const real_t *operand, const real_t *order, real_t *root) {
+  realContext_t nearestContext = ctxtReal34;
+  real_t nearest, power, reducedOperand;
+  bool_t conversionError, negativePower;
+  int32_t n;
+
+  if(realIsSpecial(operand) || realIsZero(operand) || realIsSpecial(order) || !realIsAnInteger(order) || !realIsPositive(order)) {
+    return;
+  }
+  n = realToInt32C47(order, &conversionError);
+  if(conversionError) {
+    return;
+  }
+
+  nearestContext.round = DEC_ROUND_HALF_EVEN;
+  realPlus(root, &nearest, &nearestContext);
+  realReduce(&nearest, &nearest, &ctxtReal39);
+  if(n > 112) {
+    realReduce(operand, &reducedOperand, &ctxtReal39);
+    negativePower = realIsNegative(&nearest) && (n & 1);
+    if(nearest.digits == 1 && nearest.lsu[0] == 1 && reducedOperand.digits == 1 && reducedOperand.lsu[0] == 1
+       && negativePower == realIsNegative(&reducedOperand) && (int64_t)nearest.exponent * n == reducedOperand.exponent) {
+      realCopy(&nearest, root);
+    }
+    return;
+  }
+
+  realSetOne(&power);
+  for(int32_t factor = 0; factor < n; factor++) {
+    if(power.digits + nearest.digits - 1 > 34) {
+      return;
+    }
+    realMultiply(&power, &nearest, &power, &ctxtReal39);
+  }
+  if(realCompareEqual(&power, operand)) {
+    realCopy(&nearest, root);
+  }
+}
+
+/********************************************//**
+ * \brief Computes Log Y with phase constants matching the working precision
+ *
+ * The shared polar conversion uses 39-digit constants for axes and infinities.
+ * This function supplies the 75-digit constants needed by the Real34 complex
+ * root path and retains the side of a finite nonzero imaginary component.
+ *
+ * \param[in] real real component of Y
+ * \param[in] imag imaginary component of Y
+ * \param[out] lnReal logarithm of the magnitude
+ * \param[out] lnImag phase in radians
+ * \param[in] realContext working context
+ * \return void
+ ***********************************************/
+static void lnXthRootComplex(const real_t *real, const real_t *imag, real_t *lnReal, real_t *lnImag, realContext_t *realContext) {
+  const real_t *pi     = realContext->digits > 51 ? const75_pi     : const39_pi;
+  const real_t *piOn2  = realContext->digits > 51 ? const75_piOn2  : const39_piOn2;
+  const real_t *piOn4  = realContext->digits > 51 ? const75_piOn4  : const39_piOn4;
+  const real_t *pi3On4 = realContext->digits > 51 ? const75_3piOn4 : const39_3piOn4;
+
+  lnComplex(real, imag, lnReal, lnImag, realContext);
+  if(realIsNaN(real) || realIsNaN(imag)) {
+    return;
+  }
+
+  if(realIsInfinite(real)) {
+    if(realIsInfinite(imag)) {
+      realCopy(realIsNegative(real) ? pi3On4 : piOn4, lnImag);
+      if(realIsNegative(imag)) {
+        realSetNegativeSign(lnImag);
+      }
+    }
+    else if(realIsPositive(real)) {
+      realSetZero(lnImag);
+      if(realIsNegative(imag)) {
+        realSetNegativeSign(lnImag);
+      }
+    }
+    else {
+      realCopy(pi, lnImag);
+      if(realIsNegative(imag) && !realIsZero(imag)) {
+        realSetNegativeSign(lnImag);
+      }
+    }
+  }
+  else if(realIsInfinite(imag) || realIsZero(real)) {
+    realCopy(piOn2, lnImag);
+    if(realIsNegative(imag)) {
+      realSetNegativeSign(lnImag);
+    }
+  }
+  else if(realIsZero(imag)) {
+    if(realIsNegative(real)) {
+      realCopy(pi, lnImag);
+    }
+    else {
+      realSetZero(lnImag);
+      if(realIsNegative(imag)) {
+        realSetNegativeSign(lnImag);
+      }
+    }
+  }
+}
+
+/********************************************//**
  * \brief find R such that R^X == Y
  *
  * Cases with no solution
@@ -43,6 +159,9 @@
 static bool_t cpxXthRoot(const real_t *yReal, const real_t *yImag, const real_t *xReal, const real_t *xImag,
                            real_t *rReal, real_t *rImag, realContext_t *realContext) {
   real_t x2, lnYReal, lnYImag, lnRReal, lnRImag, k, step;
+  const real_t *pi    = realContext->digits > 51 ? const75_pi    : const39_pi;
+  const real_t *piOn2 = realContext->digits > 51 ? const75_piOn2 : const39_piOn2;
+  const real_t *pi2   = realContext->digits > 51 ? const75_2pi   : const39_2pi;
   bool_t imWasPositive;
 
   if(realIsZero(xReal) && realIsZero(xImag)) {                   // r^0 = 1 whatever r is
@@ -54,6 +173,12 @@ static bool_t cpxXthRoot(const real_t *yReal, const real_t *yImag, const real_t 
     return false;
   }
 
+  if(realCompareEqual(xReal, const_1) && realIsZero(xImag) && !realIsNaN(yReal) && !realIsNaN(yImag)) {
+    realCopy(yReal, rReal);
+    realCopy(yImag, rImag);
+    return true;
+  }
+
   if(realIsZero(yReal) && realIsZero(yImag)) {                   // 0^X = 0 needs Re X > 0
     if(realCompareGreaterThan(xReal, const_0)) {
       realSetZero(rReal);
@@ -63,7 +188,15 @@ static bool_t cpxXthRoot(const real_t *yReal, const real_t *yImag, const real_t 
     return false;
   }
 
-  lnComplex(yReal, yImag, &lnYReal, &lnYImag, realContext);
+  if(realCompareEqual(xReal, const__1) && realIsZero(xImag) && !realIsNaN(yReal) && !realIsNaN(yImag)) {
+    divRealComplex(const_1, yReal, yImag, rReal, rImag, realContext);
+    if(realIsZero(yImag)) {
+      realSetZero(rImag);
+    }
+    return true;
+  }
+
+  lnXthRootComplex(yReal, yImag, &lnYReal, &lnYImag, realContext);
   realMultiply(xReal, xReal, &x2, realContext);
   realFMA(xImag, xImag, &x2, &x2, realContext);                  // |X|²
 
@@ -79,18 +212,18 @@ static bool_t cpxXthRoot(const real_t *yReal, const real_t *yImag, const real_t 
   }
   realSetZero(&k);
 
-  if(realCompareAbsGreaterThan(&lnRImag, const39_pi)) {          // branch 0 is out
+  if(realCompareAbsGreaterThan(&lnRImag, pi)) {                  // branch 0 is out
     if(realIsZero(xReal)) {
       return false;                                              // Im does not depend on k
     }
 
     realCopyAbs(xReal, &step);
-    realMultiply(&step, const39_2pi, &step, realContext);
+    realMultiply(&step, pi2, &step, realContext);
     realDivide(&step, &x2, &step, realContext);                  // k steps for Im
 
     // Steps to bring |Im| back to at most pi.
     realCopyAbs(&lnRImag, &k);
-    realSubtract(&k, const39_pi, &k, realContext);
+    realSubtract(&k, pi, &k, realContext);
     realDivide(&k, &step, &k, realContext);
     realToIntegralValue(&k, &k, DEC_ROUND_CEILING, realContext); // at least 1
 
@@ -99,14 +232,23 @@ static bool_t cpxXthRoot(const real_t *yReal, const real_t *yImag, const real_t 
       realChangeSign(&step);
     }
     realFMA(&k, &step, &lnRImag, &lnRImag, realContext);
-    if(realCompareAbsGreaterThan(&lnRImag, const39_pi)) {
+    if(realCompareAbsGreaterThan(&lnRImag, pi)) {
       return false;                                              // no k gives a valid root
     }
 
     if(imWasPositive == realIsPositive(xReal)) {
       realChangeSign(&k);
     }
-    realMultiply(&k, const39_2pi, &k, realContext);              // k·2·pi
+    realMultiply(&k, pi2, &k, realContext);                      // k·2·pi
+  }
+
+  if(realIsNegative(&lnRImag) && realIsZero(xImag) && !realIsAnInteger(xReal)) {
+    realCopyAbs(&lnRImag, &step);
+    realSubtract(pi, &step, &step, realContext);
+    realSetPositiveSign(&step);
+    if(realIsZero(&step) || step.exponent + step.digits - 1 <= 2 - realContext->digits) {
+      return false;
+    }
   }
 
   realAdd(&lnYImag, &k, &lnRReal, realContext);
@@ -121,15 +263,25 @@ static bool_t cpxXthRoot(const real_t *yReal, const real_t *yImag, const real_t 
     expComplex(&lnRReal, &lnRImag, rReal, rImag, realContext);
   }
 
+  if(realIsZero(&lnRImag) && realIsZero(rImag)) {
+    realSetZero(rImag);
+    if(realIsNegative(&lnRImag)) {
+      realSetNegativeSign(rImag);
+    }
+  }
+  if(realIsPositive(yReal) && realIsZero(yImag) && realIsZero(xImag) && realIsZero(rImag)) {
+    realSetZero(rImag);
+  }
+
   // Remove residue due to going through polar form and back
   realCopyAbs(&lnRImag, &k);
-  if(realCompareEqual(&k, const39_pi)) {
+  if(realCompareEqual(&k, pi)) {
     if(realIsNegative(&lnRImag) && !(realIsZero(xImag) && realIsAnInteger(xReal))) {
       return false;                                              // exp gives Arg r = +pi, so this r is not a root
     }
     realSetZero(rImag);
   }
-  else if(realCompareEqual(&k, const39_piOn2)) {
+  else if(realCompareEqual(&k, piOn2)) {
     realSetZero(rReal);
   }
 
@@ -152,6 +304,9 @@ static void xthRootComplex(const real_t *aa, const real_t *bb, const real_t *cc,
   }
 
   if(cpxXthRoot(aa, bb, cc, dd, &rReal, &rImag, realContext)) {
+    if(realIsPositive(aa) && realIsZero(bb) && realIsZero(dd) && realIsZero(&rImag)) {
+      correctExactReal34Root(aa, cc, &rReal);
+    }
     convertComplexToResultRegister(&rReal, &rImag, REGISTER_X);
     return;
   }
@@ -184,10 +339,11 @@ static void xthRootComplex(const real_t *aa, const real_t *bb, const real_t *cc,
  * \return REGISTER Y unchanged. REGISTER X with result of y^x
  ***********************************************/
 void xthRootReal(const real_t *yy, const real_t *xx, realContext_t *realContext) {
-  real_t r, o, x, y;
+  real_t r, o, order, x, y;
   bool_t haveResult = false;
 
   realCopy(xx, &x);
+  realCopy(xx, &order);
   realCopy(yy, &y);
 
   if(getSystemFlag(FLAG_SPCRES)) {
@@ -249,7 +405,13 @@ void xthRootReal(const real_t *yy, const real_t *xx, realContext_t *realContext)
   }
 
   if(!haveResult) {
-    if(realIsPositive(&y)) {                                       //positive base, no problem, get the power function y^(1/x)
+    if(realCompareEqual(&x, const_1)) {
+      realCopy(&y, &o);
+    }
+    else if(realCompareEqual(&x, const__1)) {
+      realDivide(const_1, &y, &o, realContext);
+    }
+    else if(realIsPositive(&y)) {                                  //positive base, no problem, get the power function y^(1/x)
       realDivide(const_1, &x, &x, realContext);
       PowerReal(&y, &x, &o, realContext);
     }
@@ -272,10 +434,14 @@ void xthRootReal(const real_t *yy, const real_t *xx, realContext_t *realContext)
           #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
           return;
         }
-        xthRootComplex(&y, const_0, &x, const_0, realContext);
+        xthRootComplex(&y, const_0, &x, const_0, &ctxtReal75);
         return;
       }
     }
+  }
+
+  if(realContext->digits == 39) {
+    correctExactReal34Root(yy, &order, &o);
   }
 
   convertRealToResultRegister(&o, REGISTER_X, amNone);
@@ -423,7 +589,7 @@ static void doXthRootCplx(void) {                       //checked
     return;
   }
 
-  xthRootComplex(&a, &b, &c, &d, &ctxtReal39);
+  xthRootComplex(&a, &b, &c, &d, &ctxtReal75);
 }
 
 /********************************************//**
