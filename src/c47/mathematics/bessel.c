@@ -510,11 +510,20 @@ static void bessel(const real_t *alpha, const real_t *x, bool_t neg, real_t *res
 
 #if defined(OPTION_BESSEL)
 void WP34S_BesselJ(const real_t *alpha, const real_t *x, real_t *res, realContext_t *realContext) {
-  real_t a, beta, gamma;
+  real_t a, beta, gamma, parity;
+  bool_t negate = false;
 
-  if(realIsNaN(alpha) || realIsSpecial(x)) {
+  if(realIsSpecial(alpha) || realIsNaN(x)) {
     realSetNaN(res);
     return;
+  }
+  if(realIsInfinite(x)) {
+    realSetZero(res);
+    return;
+  }
+  if(realIsNegative(alpha) && realIsAnInteger(alpha)) {
+    realDivideRemainder(alpha, const_2, &parity, realContext);
+    negate = !realIsZero(&parity);
   }
   if(realIsZero(x)) {
     if(realIsZero(alpha)) {
@@ -522,6 +531,9 @@ void WP34S_BesselJ(const real_t *alpha, const real_t *x, real_t *res, realContex
       return;
     }
     realSetZero(res);
+    if(negate) {
+      realChangeSign(res);
+    }
     return;
   }
   realCopy(alpha, &a);
@@ -548,6 +560,9 @@ void WP34S_BesselJ(const real_t *alpha, const real_t *x, real_t *res, realContex
   }
   else {
     bessel(&a, x, true, res, realContext);
+  }
+  if(negate) {
+    realChangeSign(res);
   }
 }
 #endif // OPTION_BESSEL
@@ -653,14 +668,26 @@ static void bessel2_int_series(const real_t *n, const real_t *x, real_t *res, re
 
 #if defined(OPTION_BESSEL)
 void WP34S_BesselY(const real_t *alpha, const real_t *x, real_t *res, realContext_t *realContext) {
-  real_t a, t, u, s, c, beta, gamma;
+  real_t a, t, u, s, c, beta, gamma, parity;
+  bool_t negate = false;
 
-  if(realIsNaN(alpha) || realIsSpecial(x)) {
+  if(realIsNaN(alpha) || realIsNaN(x)) {
     realSetNaN(res);
     return;
   }
-  else if(realIsZero(x)) {
+  if(realIsInfinite(x)) {
+    realSetZero(res);
+    return;
+  }
+  if(realIsNegative(alpha) && realIsAnInteger(alpha)) {
+    realDivideRemainder(alpha, const_2, &parity, realContext);
+    negate = !realIsZero(&parity);
+  }
+  if(realIsZero(x)) {
     realSetMinusInfinity(res);
+    if(negate) {
+      realChangeSign(res);
+    }
     return;
   }
   else if(realIsInfinite(alpha) || realIsNegative(x)) {
@@ -698,10 +725,13 @@ void WP34S_BesselY(const real_t *alpha, const real_t *x, real_t *res, realContex
     }
   }
   else if(realCompareAbsGreaterThan(x, const_90) && realCompareAbsGreaterThan(x, &gamma)) {
-    bessel_asymptotic_large_x(alpha, x, true, res, realContext);
+    bessel_asymptotic_large_x(&a, x, true, res, realContext);
   }
   else {
-    bessel2_int_series(alpha, x, res, realContext);
+    bessel2_int_series(&a, x, res, realContext);
+  }
+  if(negate) {
+    realChangeSign(res);
   }
 }
 #endif // OPTION_BESSEL

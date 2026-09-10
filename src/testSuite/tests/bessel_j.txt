@@ -260,5 +260,78 @@ Out: EC=0 FL_CPXRES=0 FL_ASLIFT=1 RL=Real:"567" RX=Real:"0.025923912783114677157
 
 
 ;=======================================
+; Integer-order identities and context discriminator
+;=======================================
+
+In:  AM=DEG RMODE=0 FL_ASLIFT=0 FL_CPXRES=0 RY=Real:"-3" RX=Real:"2"
+Out: EC=0 RX=Real:"-0.1289432494744020510987933329692398"
+
+In:  AM=DEG RMODE=0 FL_ASLIFT=0 FL_CPXRES=0 RY=Real:"-101" RX=Real:"90"
+Out: EC=0 RX=Real:"-0.001576321138930474806219937676996754"
+
+In:  AM=DEG RMODE=0 FL_ASLIFT=0 FL_CPXRES=0 RY=Real:"-3" RX=Real:"0"
+Out: EC=0 RX=Real:"0"
+
+In:  AM=DEG RMODE=0 FL_ASLIFT=0 FL_CPXRES=0 RY=Real:"3" RX=Real:"inf"
+Out: EC=0 RX=Real:"0"
+
+Func: fnBesselJ
+In:  RMODE=0 FL_ASLIFT=0 FL_CPXRES=0 RT=Real:"1e40" RZ=Real:"-0.08103026409631476143384437048783915" RY=Real:"3" RX=Real:"90"
+Out: EC=0
+Func: fnSubtract
+Out: EC=0
+Func: fnMultiply
+Out: EC=0 RX=Real:"0"
+
+Func: fnBesselJ
+In:  RMODE=1 FL_ASLIFT=0 FL_CPXRES=0 RT=Real:"1e40" RZ=Real:"-0.08103026409631476143384437048783915" RY=Real:"3" RX=Real:"90"
+Out: EC=0
+Func: fnSubtract
+Out: EC=0
+Func: fnMultiply
+Out: EC=0 RX=Real:"0"
+
+Func: fnBesselJ
+In:  RMODE=2 FL_ASLIFT=0 FL_CPXRES=0 RT=Real:"1e40" RZ=Real:"-0.08103026409631476143384437048783915" RY=Real:"3" RX=Real:"90"
+Out: EC=0
+Func: fnSubtract
+Out: EC=0
+Func: fnMultiply
+Out: EC=0 RX=Real:"0"
+
+Func: fnBesselJ
+In:  RMODE=3 FL_ASLIFT=0 FL_CPXRES=0 RT=Real:"1e40" RZ=Real:"-0.08103026409631476143384437048783915" RY=Real:"3" RX=Real:"90"
+Out: EC=0
+Func: fnSubtract
+Out: EC=0
+Func: fnMultiply
+Out: EC=0 RX=Real:"0"
+
+Func: fnBesselJ
+In:  RMODE=4 FL_ASLIFT=0 FL_CPXRES=0 RT=Real:"1e40" RZ=Real:"-0.08103026409631476143384437048783914" RY=Real:"3" RX=Real:"90"
+Out: EC=0
+Func: fnSubtract
+Out: EC=0
+Func: fnMultiply
+Out: EC=0 RX=Real:"0"
+
+Func: fnBesselJ
+In:  RMODE=5 FL_ASLIFT=0 FL_CPXRES=0 RT=Real:"1e40" RZ=Real:"-0.08103026409631476143384437048783914" RY=Real:"3" RX=Real:"90"
+Out: EC=0
+Func: fnSubtract
+Out: EC=0
+Func: fnMultiply
+Out: EC=0 RX=Real:"0"
+
+Func: fnBesselJ
+In:  RMODE=6 FL_ASLIFT=0 FL_CPXRES=0 RT=Real:"1e40" RZ=Real:"-0.08103026409631476143384437048783915" RY=Real:"3" RX=Real:"90"
+Out: EC=0
+Func: fnSubtract
+Out: EC=0
+Func: fnMultiply
+Out: EC=0 RX=Real:"0"
+
+
+;=======================================
 ; Jn(Complex) --> Error24
 ;=======================================
