@@ -2644,8 +2644,10 @@ void createSubstrings(uint8_t number) {
     jji = lastJ;
     if(iii == 0xFFFF || jji == 0xFFFF) {
       bb  = getRegisterAsRealQuiet(REGISTER_I, &iir) && getRegisterAsRealQuiet(REGISTER_J, &jjr);
-      iii = realToUint32C47(&iir, NULL);
-      jji = realToUint32C47(&jjr, NULL);
+      if(bb) {                                            // a refused I stops the && before the second call, so jjr is unwritten too
+        iii = realToUint32C47(&iir, NULL);
+        jji = realToUint32C47(&jjr, NULL);
+      }
     }
     else {
       bb = true;
@@ -2921,7 +2923,9 @@ void _displayRegType(calcRegister_t regist, char *prefix, int16_t *prefixWidth) 
   TO_QSPI static const char coordMode[][6]    = { "RECT", "POLAR", "RECT", "RECT", "SPH", "CYL" };
   if(regist == REGISTER_X) {
     real_t t;
-    getRegisterAsRealQuiet(REGISTER_X, &t);
+    if(!getRegisterAsRealQuiet(REGISTER_X, &t)) {         // the decode below needs t, and a type the conversion refuses, a date or a string, leaves it unwritten
+      return;
+    }
     int32_t typeIdx = realToInt32C47(&t, NULL);           // integer part: data type
     realMultiply(&t, const_1000, &t, &ctxtReal39);
     int32_t subCode = realToInt32C47(&t, NULL) - 1000*typeIdx;
