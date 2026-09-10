@@ -158,6 +158,20 @@ Out: EC=24 FL_CPXRES=0 FL_ASLIFT=0 RX=Real:"2"
 ; Row sum
 ;=======================================
 Func: fnRowColSum(1)
+; Cancellation-sensitive row sums
+In: RMODE=0 FL_ASLIFT=0 FL_CPXRES=0 IM=2COMPL RX=ReMa:"M1,3[1E100,1,-1E100]"
+Out: EC=0 FL_CPXRES=0 FL_ASLIFT=1 RX=ReMa:"M1,1[1]"
+
+In: RMODE=0 FL_ASLIFT=0 FL_CPXRES=1 IM=2COMPL RX=CxMa:"M1,3[1E100i1E100,1i1,-1E100i-1E100]"
+Out: EC=0 FL_CPXRES=1 FL_ASLIFT=1 RX=CxMa:"M1,1[1i1]"
+
+In: RMODE=0 FL_ASLIFT=0 FL_CPXRES=0 IM=2COMPL RX=ReMa:"M1,5[1E60,1,1E-60,-1E60,-1]"
+Out: EC=0 FL_CPXRES=0 FL_ASLIFT=1
+Func: fnMultiply
+In: RY=Real:"1E60"
+Out: EC=0 RX=ReMa:"M1,1[1]"
+Func: fnRowColSum(1)
+
 In: FL_ASLIFT=0 FL_CPXRES=0 IM=2COMPL RX=ReMa:"M3,2[1,2,3,4,5,6]"
 Out: EC=0 FL_CPXRES=0 FL_ASLIFT=1 RL=ReMa:"M3,2[1,2,3,4,5,6]" RX=ReMa:"M3,1[3,7,11]"
 
@@ -172,6 +186,20 @@ Out: EC=24 FL_CPXRES=0 FL_ASLIFT=0 RX=Real:"2"
 ; Column sum
 ;=======================================
 Func: fnRowColSum(0)
+; Cancellation-sensitive column sums
+In: RMODE=0 FL_ASLIFT=0 FL_CPXRES=0 IM=2COMPL RX=ReMa:"M3,1[1E100,1,-1E100]"
+Out: EC=0 FL_CPXRES=0 FL_ASLIFT=1 RX=ReMa:"M1,1[1]"
+
+In: RMODE=0 FL_ASLIFT=0 FL_CPXRES=1 IM=2COMPL RX=CxMa:"M3,1[1E100i1E100,1i1,-1E100i-1E100]"
+Out: EC=0 FL_CPXRES=1 FL_ASLIFT=1 RX=CxMa:"M1,1[1i1]"
+
+In: RMODE=0 FL_ASLIFT=0 FL_CPXRES=0 IM=2COMPL RX=ReMa:"M5,1[1E60,1,1E-60,-1E60,-1]"
+Out: EC=0 FL_CPXRES=0 FL_ASLIFT=1
+Func: fnMultiply
+In: RY=Real:"1E60"
+Out: EC=0 RX=ReMa:"M1,1[1]"
+Func: fnRowColSum(0)
+
 In: FL_ASLIFT=0 FL_CPXRES=0 IM=2COMPL RX=ReMa:"M3,2[1,2,3,4,5,6]"
 Out: EC=0 FL_CPXRES=0 FL_ASLIFT=1 RL=ReMa:"M3,2[1,2,3,4,5,6]" RX=ReMa:"M1,2[9,12]"
 
@@ -1573,4 +1601,3 @@ Out: EC=0 FL_CPXRES=1 FL_ASLIFT=1 RL=ReMa:"M2,2[1,2,2,1]" RX=CxMa:"M2,2[0.866025
 
 
 TIMEROFF:
-

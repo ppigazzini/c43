@@ -24,6 +24,10 @@ static void realEigenvectors   (const real34Matrix_t *matrix, real34Matrix_t *re
 static void complexEigenvectors(const complex34Matrix_t *matrix, complex34Matrix_t *res);
 #endif // OPTION_EIGEN
 
+static void matrixAccumulateValue(const real_t *value, real_t *sum, real_t *correction, real_t *absoluteSum, realContext_t *realContext);
+static bool_t matrixNeedsExtendedAccumulator(const real_t *absoluteSum, const real_t *result);
+static void matrixFinishAccumulator(const real_t *sum, const real_t *correction, real_t *result, realContext_t *realContext);
+
 
 // Eigenvalue setup
 //unlikely to change:
@@ -1159,7 +1163,11 @@ void fnRowColSum(uint16_t isRow) {
 
   if(getRegisterDataType(REGISTER_X) == dtReal34Matrix) {
     real34Matrix_t x, res;
-    real_t sum, elem;
+    realContext_t *sumContext;
+    REAL_T_PTR(sum, 75);
+    REAL_T_PTR(correction, 75);
+    REAL_T_PTR(absoluteSum, 75);
+    REAL_T_PTR(elem, 75);
     uint16_t outerLimit, innerLimit, cols;
     linkToRealMatrixRegister(REGISTER_X, &x);
     cols       = x.header.matrixColumns;
@@ -1167,12 +1175,24 @@ void fnRowColSum(uint16_t isRow) {
     innerLimit = isRow ? cols                : x.header.matrixRows;
     if(realMatrixInit(&res, isRow ? outerLimit : 1, isRow ? 1 : outerLimit)) {
       for(uint16_t i = 0; i < outerLimit; ++i) {
-        realSetZero(&sum);
-        for(uint16_t j = 0; j < innerLimit; ++j) {
-          real34ToReal(x.matrixElements + (isRow ? i * cols + j : j * cols + i), &elem);
-          realAdd(&sum, &elem, &sum, &ctxtReal39);
-        }
-        realToReal34(&sum, res.matrixElements + i);
+        sumContext = &ctxtReal39;
+        do {
+          realSetZero(sum);
+          realSetZero(correction);
+          realSetZero(absoluteSum);
+          for(uint16_t j = 0; j < innerLimit; ++j) {
+            real34ToReal(x.matrixElements + (isRow ? i * cols + j : j * cols + i), elem);
+            matrixAccumulateValue(elem, sum, correction, absoluteSum, sumContext);
+          }
+          matrixFinishAccumulator(sum, correction, sum, sumContext);
+          if(sumContext == &ctxtReal39 && matrixNeedsExtendedAccumulator(absoluteSum, sum)) {
+            sumContext = &ctxtReal75;
+          }
+          else {
+            break;
+          }
+        } while(true);
+        realToReal34(sum, res.matrixElements + i);
       }
 
       convertReal34MatrixToReal34MatrixRegister(&res, REGISTER_X);
@@ -1188,7 +1208,14 @@ void fnRowColSum(uint16_t isRow) {
   }
   else if(getRegisterDataType(REGISTER_X) == dtComplex34Matrix) {
     complex34Matrix_t x, res;
-    real_t sumr, sumi, elem;
+    realContext_t *sumContext;
+    REAL_T_PTR(sumr, 75);
+    REAL_T_PTR(sumi, 75);
+    REAL_T_PTR(correctionr, 75);
+    REAL_T_PTR(correctioni, 75);
+    REAL_T_PTR(absoluteSumr, 75);
+    REAL_T_PTR(absoluteSumi, 75);
+    REAL_T_PTR(elem, 75);
     uint16_t outerLimit, innerLimit, cols, idx;
     linkToComplexMatrixRegister(REGISTER_X, &x);
     cols       = x.header.matrixColumns;
@@ -1196,17 +1223,32 @@ void fnRowColSum(uint16_t isRow) {
     innerLimit = isRow ? cols                : x.header.matrixRows;
     if(complexMatrixInit(&res, isRow ? outerLimit : 1, isRow ? 1 : outerLimit)) {
       for(uint16_t i = 0; i < outerLimit; ++i) {
-        realSetZero(&sumr);
-        realSetZero(&sumi);
-        for(uint16_t j = 0; j < innerLimit; ++j) {
-          idx = isRow ? i * cols + j : j * cols + i;
-          real34ToReal(VARIABLE_REAL34_DATA(x.matrixElements + idx), &elem);
-          realAdd(&sumr, &elem, &sumr, &ctxtReal39);
-          real34ToReal(VARIABLE_IMAG34_DATA(x.matrixElements + idx), &elem);
-          realAdd(&sumi, &elem, &sumi, &ctxtReal39);
-        }
-        realToReal34(&sumr, VARIABLE_REAL34_DATA(res.matrixElements + i));
-        realToReal34(&sumi, VARIABLE_IMAG34_DATA(res.matrixElements + i));
+        sumContext = &ctxtReal39;
+        do {
+          realSetZero(sumr);
+          realSetZero(sumi);
+          realSetZero(correctionr);
+          realSetZero(correctioni);
+          realSetZero(absoluteSumr);
+          realSetZero(absoluteSumi);
+          for(uint16_t j = 0; j < innerLimit; ++j) {
+            idx = isRow ? i * cols + j : j * cols + i;
+            real34ToReal(VARIABLE_REAL34_DATA(x.matrixElements + idx), elem);
+            matrixAccumulateValue(elem, sumr, correctionr, absoluteSumr, sumContext);
+            real34ToReal(VARIABLE_IMAG34_DATA(x.matrixElements + idx), elem);
+            matrixAccumulateValue(elem, sumi, correctioni, absoluteSumi, sumContext);
+          }
+          matrixFinishAccumulator(sumr, correctionr, sumr, sumContext);
+          matrixFinishAccumulator(sumi, correctioni, sumi, sumContext);
+          if(sumContext == &ctxtReal39 && (matrixNeedsExtendedAccumulator(absoluteSumr, sumr) || matrixNeedsExtendedAccumulator(absoluteSumi, sumi))) {
+            sumContext = &ctxtReal75;
+          }
+          else {
+            break;
+          }
+        } while(true);
+        realToReal34(sumr, VARIABLE_REAL34_DATA(res.matrixElements + i));
+        realToReal34(sumi, VARIABLE_IMAG34_DATA(res.matrixElements + i));
       }
 
       convertComplex34MatrixToComplex34MatrixRegister(&res, REGISTER_X);
@@ -3012,6 +3054,21 @@ static void matrixAccumulate(const real_t *value, real_t *sum, real_t *correctio
   matrixTwoSum(sum, value, next, error, realContext);
   realAdd(correction, error, correction, realContext);
   realCopy(next, sum);
+}
+
+
+/**
+ * \brief Add a value to a compensated sum and its positive magnitude sum.
+ */
+static void matrixAccumulateValue(const real_t *value, real_t *sum, real_t *correction, real_t *absoluteSum, realContext_t *realContext) {
+  REAL_T_PTR(magnitude, 75);
+
+  if(!realIsSpecial(value)) {
+    realCopy(value, magnitude);
+    realSetPositiveSign(magnitude);
+    realAdd(absoluteSum, magnitude, absoluteSum, realContext);
+  }
+  matrixAccumulate(value, sum, correction, realContext);
 }
 
 
