@@ -59,7 +59,15 @@ static void gdCplx(bool_t gd) {
 }
 
 uint8_t GudermannianReal(const real_t *x, real_t *res, realContext_t *realContext) {
-  if(realIsInfinite(x)) {
+  if(realIsZero(x)) {
+    if(realIsNegative(x)) {
+      realDivide(const__1, const_plusInfinity, res, realContext);
+    }
+    else {
+      realSetZero(res);
+    }
+  }
+  else if(realIsInfinite(x)) {
     if(realIsPositive(x)) {
       realCopy(const39_piOn2, res);
     }
@@ -69,41 +77,39 @@ uint8_t GudermannianReal(const real_t *x, real_t *res, realContext_t *realContex
     }
   }
   else {
-    /*
-     * Gd(x) = 2 * Arctan(Exp(x)) - PI/2
-     */
-    realExp(x, res, realContext);
+    // Gd(x) = 2*atan(tanh(x/2)).
+    realMultiply(x, const_1on2, res, realContext);
+    WP34S_Tanh(res, res, realContext);
     C47_WP34S_Atan(res, res, realContext);
     realMultiply(res, const_2, res, realContext);
-    realSubtract(res, const39_piOn2, res, realContext);
-
-    /*
-     * Gd(x) = ArchSin(Tanh(x))
-     */
-    //WP34S_Tanh(x, res, realContext);
-    //WP34S_Asin(res, res, realContext);
   }
 
   return ERROR_NONE;
 }
 
 uint8_t GudermannianComplex(const real_t *xReal, const real_t *xImag, real_t *resReal, real_t *resImag, realContext_t *realContext) {
-  /*
-   * This implementation provides same results as Mathematica.
-   * Gd(x) = 2 * Arctan(Exp(x)) - PI/2
-   */
+  real_t tangentReal, tangentImag, magnitude;
+
+  if(realCompareAbsLessThan(xReal, const_1on10)) {
+    // gd(z)=2*atan(tanh(z/2)) on the local branches near every repeated zero at 2*pi*i*k; the transformed test also finds periodic zeros.
+    realMultiply(xReal, const_1on2, &tangentReal, realContext);
+    realMultiply(xImag, const_1on2, &tangentImag, realContext);
+    TanhComplex(&tangentReal, &tangentImag, &tangentReal, &tangentImag, realContext);
+    complexMagnitude(&tangentReal, &tangentImag, &magnitude, realContext);
+    if(realCompareAbsLessThan(&magnitude, const_1on10)) {
+      ArctanComplex(&tangentReal, &tangentImag, resReal, resImag, realContext);
+      realMultiply(resReal, const_2, resReal, realContext);
+      realMultiply(resImag, const_2, resImag, realContext);
+      return ERROR_NONE;
+    }
+  }
+
+  // The exponential form selects the established branches away from a zero.
   expComplex(xReal, xImag, resReal, resImag, realContext);
   ArctanComplex(resReal, resImag, resReal, resImag, realContext);
-
   realMultiply(resReal, const_2, resReal, realContext);
   realMultiply(resImag, const_2, resImag, realContext);
   realSubtract(resReal, const39_piOn2, resReal, realContext);
-
-  /*
-   * Gd(x) = ArchSin(Tanh(x))
-   */
-  //TanhComplex(xReal, xImag, resReal, resImag, realContext);
-  //ArcsinComplex(resReal, resImag, resReal, resImag, realContext);
 
   return ERROR_NONE;
 }
@@ -111,31 +117,29 @@ uint8_t GudermannianComplex(const real_t *xReal, const real_t *xImag, real_t *re
 uint8_t InverseGudermannianReal(const real_t *x, real_t *res, realContext_t *realContext) {
   uint8_t result = ERROR_NONE;
 
+  if(realIsNaN(x)) {
+    realSetNaN(res);
+    return result;
+  }
+
   /*
    * InvGd(x) = Ln(Tan(x/2 + PI/4))
    */
-  if(!realIsNaN(x) && realCompareAbsLessThan(x, const39_piOn2)) {
+  if(realCompareAbsLessThan(x, const39_piOn2)) {
     if(realIsZero(x)) {
-      realSetZero(res);
+      if(realIsNegative(x)) {
+        realDivide(const__1, const_plusInfinity, res, realContext);
+      }
+      else {
+        realSetZero(res);
+      }
     }
     else {
       real_t sin, cos;
 
-      /*
-       * InvGd(x) = Ln(Tan(x/2 + PI/4))
-       * -PI/2 < x < PI/2
-       */
-      realMultiply(x, const_1on2, res, realContext);                           // r = x/2
-      realAdd(res, const39_piOn4, res, realContext);                           // r = x/2 + pi/4
-      C47_WP34S_Cvt2RadSinCosTan(res, amRadian, &sin, &cos, res, &ctxtReal39); // r = Tan(x/2 + pi/4)
-      WP34S_Ln(res, res, &ctxtReal39);                                         // r = Ln(Tan(x/2 + pi/4))
-
-      /*
-       * InvGd(x) = ArcSinh(Tan(x))
-       * -PI/2 < x < PI/2
-       */
-      //C47_WP34S_Cvt2RadSinCosTan(x, amRadian, &sin, &cos, res, &ctxtReal39);
-      //ArcsinhReal(res, res, &ctxtReal39);
+      // InvGd(x) = asinh(tan(x)), -pi/2 < x < pi/2.
+      C47_WP34S_Cvt2RadSinCosTan(x, amRadian, &sin, &cos, res, realContext);
+      ArcsinhReal(res, res, realContext);
     }
   }
   else {
@@ -146,25 +150,38 @@ uint8_t InverseGudermannianReal(const real_t *x, real_t *res, realContext_t *rea
 }
 
 uint8_t InverseGudermannianComplex(const real_t *xReal, const real_t *xImag, real_t *resReal, real_t *resImag, realContext_t *realContext) {
-  /*
-   * This implementation provides same results as Mathematica.
-   * InvGd(x) = Ln(Tan(x / 2 + PI / 4))
-   */
-  realMultiply(xReal, const_1on2, resReal, realContext);       // r = x/2
+  real_t tangentReal, tangentImag, magnitude, cosine;
+
+  if(realCompareAbsLessThan(xImag, const_1on10)) {
+    TanComplex(xReal, xImag, &tangentReal, &tangentImag, realContext);
+    complexMagnitude(&tangentReal, &tangentImag, &magnitude, realContext);
+    if(realCompareAbsLessThan(&magnitude, const_1on10)) {
+      C47_WP34S_Cvt2RadSinCosTan(xReal, amRadian, NULL, &cosine, NULL, realContext);
+      ArcsinhComplex(&tangentReal, &tangentImag, resReal, resImag, realContext);
+      if(realIsPositive(&cosine)) {
+        // InvGd(z) = asinh(tan(z)) on the branches near 2*pi*k.
+        return ERROR_NONE;
+      }
+
+      // The branches near (2*k+1)*pi differ by reflection and a signed i*pi.
+      realChangeSign(resReal);
+      realChangeSign(resImag);
+      if(realIsNegative(xImag)) {
+        realSubtract(resImag, const39_pi, resImag, realContext);
+      }
+      else {
+        realAdd(resImag, const39_pi, resImag, realContext);
+      }
+      return ERROR_NONE;
+    }
+  }
+
+  // This form preserves the established branches away from a zero.
+  realMultiply(xReal, const_1on2, resReal, realContext);
   realMultiply(xImag, const_1on2, resImag, realContext);
-
-  realAdd(xReal, const39_piOn4, resReal, realContext);         // r = x/2 + pi/2
-
-  TanComplex(resReal, resImag, resReal, resImag, realContext); // r = Tan(x/2 + pi/4)
-  lnComplex(resReal, resImag, resReal, resImag, realContext);  // r = Ln(Tan(x/2 + pi/4))
-
-  /*
-   * InvGd(x) = ArcSinh(Tan(x))
-   */
-  //real_t tReal, tImag;
-  //
-  //TanComplex(xReal, xImag, &tReal, &tImag, realContext);
-  //ArcsinhComplex(&tReal, &tImag, resReal, resImag, realContext);
+  realAdd(resReal, const39_piOn4, resReal, realContext);
+  TanComplex(resReal, resImag, resReal, resImag, realContext);
+  lnComplex(resReal, resImag, resReal, resImag, realContext);
 
   return ERROR_NONE;
 }
