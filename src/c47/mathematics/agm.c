@@ -172,6 +172,37 @@ static void doComplexAGM(void) {
     return;
   }
 
+  if(realIsNaN(&aReal) || realIsNaN(&aImag) || realIsNaN(&bReal) || realIsNaN(&bImag)) {
+    realSetNaN(&rReal);
+    realSetNaN(&rImag);
+    convertComplexToResultRegister(&rReal, &rImag, REGISTER_X);
+    return;
+  }
+
+  if(realIsInfinite(&aReal) || realIsInfinite(&aImag) || realIsInfinite(&bReal) || realIsInfinite(&bImag)) {
+    if(!getSystemFlag(FLAG_SPCRES)) {
+      displayCalcErrorMessage(ERROR_ARG_EXCEEDS_FUNCTION_DOMAIN, ERR_REGISTER_LINE, REGISTER_X);
+      return;
+    }
+
+    if(realIsZero(&aImag) && realIsZero(&bImag) &&
+       realCompareGreaterEqual(&aReal, const_0) && realCompareGreaterEqual(&bReal, const_0)) {
+      if(realIsZero(&aReal) || realIsZero(&bReal)) {
+        realSetZero(&rReal);
+      }
+      else {
+        realSetPlusInfinity(&rReal);
+      }
+      realSetZero(&rImag);
+    }
+    else {
+      realSetNaN(&rReal);
+      realSetNaN(&rImag);
+    }
+    convertComplexToResultRegister(&rReal, &rImag, REGISTER_X);
+    return;
+  }
+
   complexAgm(&aReal, &aImag, &bReal, &bImag, &rReal, &rImag, &ctxtReal75);
   convertComplexToResultRegister(&rReal, &rImag, REGISTER_X);
 }
@@ -181,6 +212,11 @@ static void doRealAGM(void) {
   real_t a, b, r;
 
   if(!getRegisterAsReal(REGISTER_X, &a) || !getRegisterAsReal(REGISTER_Y, &b)) {
+    return;
+  }
+
+  if(realIsNaN(&a) || realIsNaN(&b)) {
+    convertRealToResultRegister(const_NaN, REGISTER_X, amNone);
     return;
   }
 
@@ -202,8 +238,16 @@ static void doRealAGM(void) {
       #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
     }
   }
+  else if(realIsInfinite(&a) || realIsInfinite(&b)) {
+    if(getSystemFlag(FLAG_SPCRES)) {
+      convertRealToResultRegister(const_plusInfinity, REGISTER_X, amNone);
+    }
+    else {
+      displayCalcErrorMessage(ERROR_ARG_EXCEEDS_FUNCTION_DOMAIN, ERR_REGISTER_LINE, REGISTER_X);
+    }
+  }
   else {
-    realAgm(&a, &b, &r, &ctxtReal75);
+    realAgm(&a, &b, &r, &ctxtReal39);
     convertRealToResultRegister(&r, REGISTER_X, amNone);
   }
 }
