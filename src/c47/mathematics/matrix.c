@@ -3379,19 +3379,81 @@ void multiplyComplexMatrices(const complex34Matrix_t *y, const complex34Matrix_t
 }
 
 
+/**
+ * \brief Raise a finite value in [0,1] to a positive integer power.
+ */
+static void matrixPositiveIntegerPower(const real_t *base, uint16_t exponent, real_t *result, realContext_t *realContext) {
+  REAL_T_PTR(factor, 75);
+  REAL_T_PTR(product, 75);
+
+  realCopy(base, factor);
+  realSetOne(result);
+  while(exponent != 0) {
+    if(exponent & 1) {
+      realMultiply(result, factor, product, realContext);
+      realCopy(product, result);
+    }
+    exponent >>= 1;
+    if(exponent != 0) {
+      realMultiply(factor, factor, product, realContext);
+      realCopy(product, factor);
+    }
+  }
+}
+
+
+/**
+ * \brief Take the positive p-th root used to close a scaled matrix norm.
+ */
+static void matrixPositiveIntegerRoot(const real_t *value, const real_t *pReal, uint16_t pParam, real_t *result, realContext_t *realContext) {
+  if(pParam == 1) {
+    realCopy(value, result);
+  }
+  else if(pParam == 2) {
+    realSquareRoot(value, result, realContext);
+  }
+  else {
+    WP34S_Ln(value, result, realContext);
+    realDivide(result, pReal, result, realContext);
+    realExp(result, result, realContext);
+  }
+}
+
+
 /* Euclidean (Frobenius) norm */
 static void _euclideanNormRealMatrix(const real34Matrix_t *matrix, uint16_t pParam, real_t *res, realContext_t *realContext) {
-  real_t elem, pReal, pInv;
-  uInt32ToReal(pParam, &pReal);
-  realDivide(const_1, &pReal, &pInv, realContext);
+  REAL_T_PTR(elem, 75);
+  REAL_T_PTR(scale, 75);
+  REAL_T_PTR(pReal, 75);
+
+  realSetZero(scale);
+  for(int i = 0; i < matrix->header.matrixRows * matrix->header.matrixColumns; ++i) {
+    real34ToReal(matrix->matrixElements + i, elem);
+    realSetPositiveSign(elem);
+    if(realIsNaN(elem)) {
+      realCopy(elem, res);
+      return;
+    }
+    if(realCompareGreaterThan(elem, scale)) {
+      realCopy(elem, scale);
+    }
+  }
+  if(realIsInfinite(scale) || realIsZero(scale)) {
+    realCopy(scale, res);
+    return;
+  }
+
+  uInt32ToReal(pParam, pReal);
   realSetZero(res);
   for(int i = 0; i < matrix->header.matrixRows * matrix->header.matrixColumns; ++i) {
-    real34ToReal(matrix->matrixElements + i, &elem);
-    realSetPositiveSign(&elem);
-    realPower(&elem, &pReal, &elem, realContext);
-    realAdd(res, &elem, res, realContext);
+    real34ToReal(matrix->matrixElements + i, elem);
+    realSetPositiveSign(elem);
+    realDivide(elem, scale, elem, realContext);
+    matrixPositiveIntegerPower(elem, pParam, elem, realContext);
+    realAdd(res, elem, res, realContext);
   }
-  realPower(res, &pInv, res, realContext);
+  matrixPositiveIntegerRoot(res, pReal, pParam, res, realContext);
+  realMultiply(scale, res, res, realContext);
 }
 
 
@@ -3404,19 +3466,43 @@ void euclideanNormRealMatrix(const real34Matrix_t *matrix, uint16_t pParam, real
 
 
 void euclideanNormComplexMatrix(const complex34Matrix_t *matrix, uint16_t pParam, real34_t *res) {
-  real_t elem, imag, pReal, pInv, sum;
-  uInt32ToReal(pParam, &pReal);
-  realDivide(const_1, &pReal, &pInv, &ctxtReal39);
-  realSetZero(&sum);
+  REAL_T_PTR(elem, 75);
+  REAL_T_PTR(imag, 75);
+  REAL_T_PTR(scale, 75);
+  REAL_T_PTR(pReal, 75);
+  REAL_T_PTR(sum, 75);
+
+  realSetZero(scale);
   for(int i = 0; i < matrix->header.matrixRows * matrix->header.matrixColumns; ++i) {
-    real34ToReal(VARIABLE_REAL34_DATA(matrix->matrixElements + i), &elem);
-    real34ToReal(VARIABLE_IMAG34_DATA(matrix->matrixElements + i), &imag);
-    complexMagnitude(&elem, &imag, &elem, &ctxtReal39);
-    realPower(&elem, &pReal, &elem, &ctxtReal39);
-    realAdd(&sum, &elem, &sum, &ctxtReal39);
+    real34ToReal(VARIABLE_REAL34_DATA(matrix->matrixElements + i), elem);
+    real34ToReal(VARIABLE_IMAG34_DATA(matrix->matrixElements + i), imag);
+    complexMagnitude(elem, imag, elem, &ctxtReal39);
+    if(realIsNaN(elem)) {
+      realToReal34(elem, res);
+      return;
+    }
+    if(realCompareGreaterThan(elem, scale)) {
+      realCopy(elem, scale);
+    }
   }
-  realPower(&sum, &pInv, &sum, &ctxtReal39);
-  realToReal34(&sum, res);
+  if(realIsInfinite(scale) || realIsZero(scale)) {
+    realToReal34(scale, res);
+    return;
+  }
+
+  uInt32ToReal(pParam, pReal);
+  realSetZero(sum);
+  for(int i = 0; i < matrix->header.matrixRows * matrix->header.matrixColumns; ++i) {
+    real34ToReal(VARIABLE_REAL34_DATA(matrix->matrixElements + i), elem);
+    real34ToReal(VARIABLE_IMAG34_DATA(matrix->matrixElements + i), imag);
+    complexMagnitude(elem, imag, elem, &ctxtReal39);
+    realDivide(elem, scale, elem, &ctxtReal39);
+    matrixPositiveIntegerPower(elem, pParam, elem, &ctxtReal39);
+    realAdd(sum, elem, sum, &ctxtReal39);
+  }
+  matrixPositiveIntegerRoot(sum, pReal, pParam, sum, &ctxtReal39);
+  realMultiply(scale, sum, sum, &ctxtReal39);
+  realToReal34(sum, res);
 }
 
 
