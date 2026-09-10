@@ -174,6 +174,272 @@ Func: fnPareto2I
 In:  AM=DEG FL_ASLIFT=0 RM=Real:"0" RS=Real:"1" RQ=Real:"2" RX=Real:"0.5"
 Out: EC=0 RX=Real:"0.4142135623730950488016887242096981"
 
+; The survival exponent needs more than p39 near the Real34 lower range.
+Func: fnParetoU
+In:  RMODE=0 RS=Real:"1" RQ=Real:"20000.12345678901234567890123456789" RX=Real:"2"
+Out: EC=0 RX=Real:"2.306335711554963691812736089917255e-6021"
+Func: fnSubtract
+In:  RY=Real:"2.306335711554963691812736089917255e-6021"
+Out: EC=0 RX=Real:"0"
+Func: fnMultiply
+In:  RY=Real:"1e6054"
+Out: EC=0 RX=Real:"0"
+
+; A nonintegral survival power distinguishes p51 from p39 work.
+Func: fnParetoU
+In:  RMODE=0 RS=Real:"1" RQ=Real:"751.0524713127250282194363444318017" RX=Real:"7.623068583195218190252761444302672"
+Out: EC=0 RX=Real:"2.979980196580028296507599701125752e-663"
+Func: fnSubtract
+In:  RY=Real:"2.979980196580028296507599701125752e-663"
+Out: EC=0 RX=Real:"0"
+Func: fnMultiply
+In:  RY=Real:"1e696"
+Out: EC=0 RX=Real:"0"
+
+; A p159 retry retains a 68-place location-scale cancellation.
+Func: fnPareto2I
+In:  RMODE=0 RM=Real:"-4125636888562548868221559797461449" RS=Real:"9960168529794442859224531878561050" RQ=Real:"2" RX=Real:"0.5"
+Out: EC=0 RX=Real:"-3.549672774468308801422504319938411e-35"
+Func: fnSubtract
+In:  RY=Real:"-3.549672774468308801422504319938411e-35"
+Out: EC=0 RX=Real:"0"
+Func: fnMultiply
+In:  RY=Real:"1e68"
+Out: EC=0 RX=Real:"0"
+Func: fnPareto2I
+In:  RMODE=1 RM=Real:"-4125636888562548868221559797461449" RS=Real:"9960168529794442859224531878561050" RQ=Real:"2" RX=Real:"0.5"
+Out: EC=0 RX=Real:"-3.549672774468308801422504319938411e-35"
+Func: fnSubtract
+In:  RY=Real:"-3.549672774468308801422504319938411e-35"
+Out: EC=0 RX=Real:"0"
+Func: fnMultiply
+In:  RY=Real:"1e68"
+Out: EC=0 RX=Real:"0"
+Func: fnPareto2I
+In:  RMODE=2 RM=Real:"-4125636888562548868221559797461449" RS=Real:"9960168529794442859224531878561050" RQ=Real:"2" RX=Real:"0.5"
+Out: EC=0 RX=Real:"-3.549672774468308801422504319938411e-35"
+Func: fnSubtract
+In:  RY=Real:"-3.549672774468308801422504319938411e-35"
+Out: EC=0 RX=Real:"0"
+Func: fnMultiply
+In:  RY=Real:"1e68"
+Out: EC=0 RX=Real:"0"
+Func: fnPareto2I
+In:  RMODE=3 RM=Real:"-4125636888562548868221559797461449" RS=Real:"9960168529794442859224531878561050" RQ=Real:"2" RX=Real:"0.5"
+Out: EC=0 RX=Real:"-3.549672774468308801422504319938412e-35"
+Func: fnSubtract
+In:  RY=Real:"-3.549672774468308801422504319938412e-35"
+Out: EC=0 RX=Real:"0"
+Func: fnMultiply
+In:  RY=Real:"1e68"
+Out: EC=0 RX=Real:"0"
+Func: fnPareto2I
+In:  RMODE=4 RM=Real:"-4125636888562548868221559797461449" RS=Real:"9960168529794442859224531878561050" RQ=Real:"2" RX=Real:"0.5"
+Out: EC=0 RX=Real:"-3.549672774468308801422504319938411e-35"
+Func: fnSubtract
+In:  RY=Real:"-3.549672774468308801422504319938411e-35"
+Out: EC=0 RX=Real:"0"
+Func: fnMultiply
+In:  RY=Real:"1e68"
+Out: EC=0 RX=Real:"0"
+Func: fnPareto2I
+In:  RMODE=5 RM=Real:"-4125636888562548868221559797461449" RS=Real:"9960168529794442859224531878561050" RQ=Real:"2" RX=Real:"0.5"
+Out: EC=0 RX=Real:"-3.549672774468308801422504319938411e-35"
+Func: fnSubtract
+In:  RY=Real:"-3.549672774468308801422504319938411e-35"
+Out: EC=0 RX=Real:"0"
+Func: fnMultiply
+In:  RY=Real:"1e68"
+Out: EC=0 RX=Real:"0"
+Func: fnPareto2I
+In:  RMODE=6 RM=Real:"-4125636888562548868221559797461449" RS=Real:"9960168529794442859224531878561050" RQ=Real:"2" RX=Real:"0.5"
+Out: EC=0 RX=Real:"-3.549672774468308801422504319938412e-35"
+Func: fnSubtract
+In:  RY=Real:"-3.549672774468308801422504319938412e-35"
+Out: EC=0 RX=Real:"0"
+Func: fnMultiply
+In:  RY=Real:"1e68"
+Out: EC=0 RX=Real:"0"
+
+; P75 is selected when the closing sum removes 23 decimal places.
+Func: fnPareto2I
+In:  RMODE=0 RM=Real:"-107578520350" RS=Real:"259717522849" RQ=Real:"2" RX=Real:"0.5"
+Out: EC=0 RX=Real:"1.361299717920188310152531645191683e-12"
+Func: fnSubtract
+In:  RY=Real:"1.361299717920188310152531645191683e-12"
+Out: EC=0 RX=Real:"0"
+Func: fnMultiply
+In:  RY=Real:"1e45"
+Out: EC=0 RX=Real:"0"
+
+; The lower inverse endpoint is the location itself.
+Func: fnPareto2I
+In:  RMODE=0 RM=Real:"1e-34" RS=Real:"1e34" RQ=Real:"2" RX=Real:"0"
+Out: EC=0 RX=Real:"1e-34"
+
+; Shape and scale parameters must be finite and positive.
+Func: fnParetoP
+In:  FL_SPCRES=0 RS=Real:"1" RQ=Real:"0" RX=Real:"2"
+Out: EC=16 RX=Real:"2"
+Func: fnPareto2L
+In:  FL_SPCRES=0 RM=Real:"0" RS=Real:"Infinity" RQ=Real:"2" RX=Real:"2"
+Out: EC=16 RX=Real:"2"
+
+; Independent ordinary type-I values exercise every public calculation.
+Func: fnParetoP
+In:  RMODE=0 RS=Real:"3.25" RQ=Real:"2.75" RX=Real:"7.125"
+Out: EC=0 RX=Real:"0.04457267296807499709397016079710930"
+Func: fnSubtract
+In:  RY=Real:"0.04457267296807499709397016079710930"
+Out: EC=0 RX=Real:"0"
+Func: fnMultiply
+In:  RY=Real:"1e40"
+Out: EC=0 RX=Real:"0"
+Func: fnParetoL
+In:  RS=Real:"3.25" RQ=Real:"2.75" RX=Real:"7.125"
+Out: EC=0 RX=Real:"0.8845162564008965984383500379347623"
+Func: fnSubtract
+In:  RY=Real:"0.8845162564008965984383500379347623"
+Out: EC=0 RX=Real:"0"
+Func: fnMultiply
+In:  RY=Real:"1e40"
+Out: EC=0 RX=Real:"0"
+Func: fnParetoU
+In:  RS=Real:"3.25" RQ=Real:"2.75" RX=Real:"7.125"
+Out: EC=0 RX=Real:"0.1154837435991034015616499620652377"
+Func: fnSubtract
+In:  RY=Real:"0.1154837435991034015616499620652377"
+Out: EC=0 RX=Real:"0"
+Func: fnMultiply
+In:  RY=Real:"1e40"
+Out: EC=0 RX=Real:"0"
+Func: fnParetoI
+In:  RS=Real:"3.25" RQ=Real:"2.75" RX=Real:"0.1234567890123456789012345678901234"
+Out: EC=0 RX=Real:"3.409518560887441626405497262379742"
+Func: fnSubtract
+In:  RY=Real:"3.409518560887441626405497262379742"
+Out: EC=0 RX=Real:"0"
+Func: fnMultiply
+In:  RY=Real:"1e40"
+Out: EC=0 RX=Real:"0"
+
+; Independent ordinary type-II values include a negative location.
+Func: fnPareto2P
+In:  RM=Real:"-7.125" RS=Real:"3.25" RQ=Real:"2.75" RX=Real:"0.375"
+Out: EC=0 RX=Real:"0.009533013226450228392591183525706296"
+Func: fnSubtract
+In:  RY=Real:"0.009533013226450228392591183525706296"
+Out: EC=0 RX=Real:"0"
+Func: fnMultiply
+In:  RY=Real:"1e40"
+Out: EC=0 RX=Real:"0"
+Func: fnPareto2L
+In:  RM=Real:"-7.125" RS=Real:"3.25" RQ=Real:"2.75" RX=Real:"0.375"
+Out: EC=0 RX=Real:"0.9627345846602400162835071916722390"
+Func: fnSubtract
+In:  RY=Real:"0.9627345846602400162835071916722390"
+Out: EC=0 RX=Real:"0"
+Func: fnMultiply
+In:  RY=Real:"1e40"
+Out: EC=0 RX=Real:"0"
+Func: fnPareto2U
+In:  RM=Real:"-7.125" RS=Real:"3.25" RQ=Real:"2.75" RX=Real:"0.375"
+Out: EC=0 RX=Real:"0.03726541533975998371649280832776097"
+Func: fnSubtract
+In:  RY=Real:"0.03726541533975998371649280832776097"
+Out: EC=0 RX=Real:"0"
+Func: fnMultiply
+In:  RY=Real:"1e40"
+Out: EC=0 RX=Real:"0"
+Func: fnPareto2I
+In:  RM=Real:"-7.125" RS=Real:"3.25" RQ=Real:"2.75" RX=Real:"0.1234567890123456789012345678901234"
+Out: EC=0 RX=Real:"-6.965481439112558373594502737620258"
+Func: fnSubtract
+In:  RY=Real:"-6.965481439112558373594502737620258"
+Out: EC=0 RX=Real:"0"
+Func: fnMultiply
+In:  RY=Real:"1e40"
+Out: EC=0 RX=Real:"0"
+
+; Support and probability endpoints are evaluated without transcendental work.
+Func: fnParetoP
+In:  RS=Real:"3" RQ=Real:"2" RX=Real:"3"
+Out: EC=0 RX=Real:"0.6666666666666666666666666666666667"
+Func: fnParetoL
+In:  RS=Real:"3" RQ=Real:"2" RX=Real:"3"
+Out: EC=0 RX=Real:"0"
+Func: fnParetoU
+In:  RS=Real:"3" RQ=Real:"2" RX=Real:"3"
+Out: EC=0 RX=Real:"1"
+Func: fnParetoI
+In:  RS=Real:"3" RQ=Real:"2" RX=Real:"0"
+Out: EC=0 RX=Real:"3"
+Func: fnParetoI
+In:  RS=Real:"3" RQ=Real:"2" RX=Real:"1"
+Out: EC=0 RX=Real:"Infinity"
+Func: fnPareto2P
+In:  RM=Real:"-7" RS=Real:"3" RQ=Real:"2" RX=Real:"-7"
+Out: EC=0 RX=Real:"0.6666666666666666666666666666666667"
+Func: fnPareto2L
+In:  RM=Real:"-7" RS=Real:"3" RQ=Real:"2" RX=Real:"-7"
+Out: EC=0 RX=Real:"0"
+Func: fnPareto2U
+In:  RM=Real:"-7" RS=Real:"3" RQ=Real:"2" RX=Real:"-7"
+Out: EC=0 RX=Real:"1"
+Func: fnPareto2I
+In:  RM=Real:"-7" RS=Real:"3" RQ=Real:"2" RX=Real:"1"
+Out: EC=0 RX=Real:"Infinity"
+
+; Infinite variates have exact finite-support limits.
+Func: fnParetoP
+In:  RS=Real:"3" RQ=Real:"2" RX=Real:"Infinity"
+Out: EC=0 RX=Real:"0"
+Func: fnParetoL
+In:  RS=Real:"3" RQ=Real:"2" RX=Real:"Infinity"
+Out: EC=0 RX=Real:"1"
+Func: fnParetoU
+In:  RS=Real:"3" RQ=Real:"2" RX=Real:"Infinity"
+Out: EC=0 RX=Real:"0"
+
+; Strict-side markers preserve directed results at the Real34 boundary.
+Func: fnPareto2L
+In:  RMODE=5 RM=Real:"0" RS=Real:"1" RQ=Real:"1e-6176" RX=Real:"1"
+Out: EC=0 RX=Real:"1e-6176"
+Func: fnPareto2U
+In:  RMODE=4 RM=Real:"0" RS=Real:"1" RQ=Real:"1e-6176" RX=Real:"1"
+Out: EC=0 RX=Real:"0.9999999999999999999999999999999999"
+
+; Finite overflow honours a directed final conversion.
+Func: fnParetoI
+In:  RMODE=4 RS=Real:"1" RQ=Real:"1e-6176" RX=Real:"0.5"
+Out: EC=0 RX=Real:"9.999999999999999999999999999999999e6144"
+Func: fnParetoP
+In:  RMODE=4 RS=Real:"1e-6176" RQ=Real:"1e6144" RX=Real:"1e-6176"
+Out: EC=0 RX=Real:"9.999999999999999999999999999999999e6144"
+
+; Remaining invalid parameters, arguments, and scalar dispatch cases.
+Func: fnParetoP
+In:  FL_SPCRES=0 RS=Real:"1" RQ=Real:"-2" RX=Real:"2"
+Out: EC=16 RX=Real:"2"
+Func: fnParetoP
+In:  FL_SPCRES=0 RS=Real:"1" RQ=Real:"Infinity" RX=Real:"2"
+Out: EC=16 RX=Real:"2"
+Func: fnPareto2P
+In:  FL_SPCRES=0 RM=Real:"Infinity" RS=Real:"1" RQ=Real:"2" RX=Real:"2"
+Out: EC=16 RX=Real:"2"
+Func: fnParetoP
+In:  FL_SPCRES=0 RS=Real:"3" RQ=Real:"2" RX=Real:"2"
+Out: EC=1 RX=Real:"2"
+Func: fnParetoI
+In:  FL_SPCRES=0 RS=Real:"3" RQ=Real:"2" RX=Real:"1.1"
+Out: EC=1 RX=Real:"1.1"
+Func: fnParetoI
+In:  FL_SPCRES=1 RS=Real:"3" RQ=Real:"2" RX=Real:"NaN"
+Out: EC=0 RX=Real:"NaN"
+Func: fnParetoP
+In:  FL_SPCRES=0 RS=Real:"3" RQ=Real:"2" RX=ReMa:"M1,2[3,4]"
+Out: EC=24 RX=ReMa:"M1,2[3,4]"
+
 ; --- Discrete uniform (low=0, high=10) ---
 Func: fnUniformP
 In:  FARG=1 AM=DEG FL_ASLIFT=0 RMODE=0 RM=Real:"0" RN=Real:"10" RX=Real:"5"
