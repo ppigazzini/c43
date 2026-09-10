@@ -75,3 +75,14 @@ Out: EC=16
 Func: fnGeometricI
 In:  RP=Real:"0.3" RX=Real:"1.5"
 Out: EC=1
+
+; --- GEV: probability domain ---
+Func: fnGEVI
+In:  RM=Real:"0" RS=Real:"1" RQ=Real:"0" RX=Real:"0"
+Out: EC=1
+Func: fnGEVI
+In:  RM=Real:"0" RS=Real:"1" RQ=Real:"0.5" RX=Real:"2"
+Out: EC=1
+Func: fnGEVI
+In:  RM=Real:"0" RS=Real:"1" RQ=Real:"-0.5" RX=Real:"-1"
+Out: EC=1

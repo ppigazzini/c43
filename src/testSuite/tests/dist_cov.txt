@@ -9,7 +9,7 @@ In: FL_SPCRES=0 FL_CPXRES=0 SD=0 RMODE=0 IM=2compl SS=4 WS=64
 ; --- GEV (mu=0, sigma=1, xi=0.1) ---
 Func: fnGEVP
 In:  AM=DEG FL_ASLIFT=0 RM=Real:"0" RS=Real:"1" RQ=Real:"0.1" RX=Real:"1"
-Out: EC=0 RX=Real:"0.1815712591647148349898921639598652"
+Out: EC=0 RX=Real:"0.2383642609200294496036659953523691"
 Func: fnGEVL
 In:  AM=DEG FL_ASLIFT=0 RM=Real:"0" RS=Real:"1" RQ=Real:"0.1" RX=Real:"1"
 Out: EC=0 RX=Real:"0.6800810549704990213774077696403660"
@@ -19,6 +19,132 @@ Out: EC=0 RX=Real:"0.3199189450295009786225922303596340"
 Func: fnGEVI
 In:  AM=DEG FL_ASLIFT=0 RM=Real:"0" RS=Real:"1" RQ=Real:"0.1" RX=Real:"0.5"
 Out: EC=0 RX=Real:"0.3733123212357060602785293524947308"
+
+; The Gumbel case has the full real line as its support.
+Func: fnGEVP
+In:  AM=DEG FL_ASLIFT=0 RM=Real:"0" RS=Real:"1" RQ=Real:"0" RX=Real:"-1"
+Out: EC=0 RX=Real:"0.1793740787340171819619895873183165"
+Func: fnGEVL
+In:  AM=DEG FL_ASLIFT=0 RM=Real:"0" RS=Real:"1" RQ=Real:"0" RX=Real:"-1"
+Out: EC=0 RX=Real:"0.06598803584531253707679018759684642"
+Func: fnGEVR
+In:  AM=DEG FL_ASLIFT=0 RM=Real:"0" RS=Real:"1" RQ=Real:"0" RX=Real:"-1"
+Out: EC=0 RX=Real:"0.9340119641546874629232098124031536"
+
+; xi > 0 has support [mu-sigma/xi,+infinity), here [4,+infinity).
+Func: fnGEVP
+In:  AM=DEG FL_ASLIFT=0 RM=Real:"10" RS=Real:"3" RQ=Real:"0.5" RX=Real:"5"
+Out: EC=0 RX=Real:"1.670056437775369959584829799011418e-14"
+Func: fnGEVL
+In:  AM=DEG FL_ASLIFT=0 RM=Real:"10" RS=Real:"3" RQ=Real:"0.5" RX=Real:"5"
+Out: EC=0 RX=Real:"2.319522830243569388312263609738080e-16"
+Func: fnGEVR
+In:  AM=DEG FL_ASLIFT=0 RM=Real:"10" RS=Real:"3" RQ=Real:"0.5" RX=Real:"5"
+Out: EC=0 RX=Real:"0.9999999999999997680477169756430612"
+Func: fnGEVP
+In:  AM=DEG FL_ASLIFT=0 RM=Real:"10" RS=Real:"3" RQ=Real:"0.5" RX=Real:"3"
+Out: EC=0 RX=Real:"0"
+Func: fnGEVL
+In:  AM=DEG FL_ASLIFT=0 RM=Real:"10" RS=Real:"3" RQ=Real:"0.5" RX=Real:"3"
+Out: EC=0 RX=Real:"0"
+Func: fnGEVR
+In:  AM=DEG FL_ASLIFT=0 RM=Real:"10" RS=Real:"3" RQ=Real:"0.5" RX=Real:"3"
+Out: EC=0 RX=Real:"1"
+
+; xi < 0 has support (-infinity,mu-sigma/xi], here (-infinity,16].
+Func: fnGEVP
+In:  AM=DEG FL_ASLIFT=0 RM=Real:"10" RS=Real:"3" RQ=Real:"-0.5" RX=Real:"5"
+Out: EC=0 RX=Real:"0.02120353011709564458495290530708381"
+Func: fnGEVL
+In:  AM=DEG FL_ASLIFT=0 RM=Real:"10" RS=Real:"3" RQ=Real:"-0.5" RX=Real:"5"
+Out: EC=0 RX=Real:"0.03469668564615650932083202686613715"
+Func: fnGEVR
+In:  AM=DEG FL_ASLIFT=0 RM=Real:"10" RS=Real:"3" RQ=Real:"-0.5" RX=Real:"5"
+Out: EC=0 RX=Real:"0.9653033143538434906791679731338629"
+Func: fnGEVP
+In:  AM=DEG FL_ASLIFT=0 RM=Real:"10" RS=Real:"3" RQ=Real:"-0.5" RX=Real:"17"
+Out: EC=0 RX=Real:"0"
+Func: fnGEVL
+In:  AM=DEG FL_ASLIFT=0 RM=Real:"10" RS=Real:"3" RQ=Real:"-0.5" RX=Real:"17"
+Out: EC=0 RX=Real:"1"
+Func: fnGEVR
+In:  AM=DEG FL_ASLIFT=0 RM=Real:"10" RS=Real:"3" RQ=Real:"-0.5" RX=Real:"17"
+Out: EC=0 RX=Real:"0"
+
+; Finite inverse endpoints and the xi=-1 density at its upper endpoint.
+Func: fnGEVI
+In:  AM=DEG FL_ASLIFT=0 RM=Real:"10" RS=Real:"3" RQ=Real:"0.5" RX=Real:"0"
+Out: EC=0 RX=Real:"4"
+Func: fnGEVI
+In:  AM=DEG FL_ASLIFT=0 RM=Real:"10" RS=Real:"3" RQ=Real:"-0.5" RX=Real:"1"
+Out: EC=0 RX=Real:"16"
+Func: fnGEVP
+In:  AM=DEG FL_ASLIFT=0 RM=Real:"10" RS=Real:"3" RQ=Real:"-1" RX=Real:"13"
+Out: EC=0 RX=Real:"0.3333333333333333333333333333333333"
+
+; Full Real34 density check; scaling exposes a last-place difference.
+Func: fnGEVP
+In:  AM=DEG FL_ASLIFT=0 RMODE=0 RM=Real:"0" RS=Real:"1" RQ=Real:"0.1" RY=Real:"0.2383642609200294496036659953523691" RX=Real:"1"
+Out: EC=0
+Func: fnSubtract
+Out: EC=0
+Func: fnMultiply
+In:  RY=Real:"1e40"
+Out: EC=0 RX=Real:"0"
+
+Func: fnGEVP
+In:  AM=DEG FL_ASLIFT=0 RMODE=1 RM=Real:"0" RS=Real:"1" RQ=Real:"0.1" RY=Real:"0.2383642609200294496036659953523691" RX=Real:"1"
+Out: EC=0
+Func: fnSubtract
+Out: EC=0
+Func: fnMultiply
+In:  RY=Real:"1e40"
+Out: EC=0 RX=Real:"0"
+
+Func: fnGEVP
+In:  AM=DEG FL_ASLIFT=0 RMODE=2 RM=Real:"0" RS=Real:"1" RQ=Real:"0.1" RY=Real:"0.2383642609200294496036659953523691" RX=Real:"1"
+Out: EC=0
+Func: fnSubtract
+Out: EC=0
+Func: fnMultiply
+In:  RY=Real:"1e40"
+Out: EC=0 RX=Real:"0"
+
+Func: fnGEVP
+In:  AM=DEG FL_ASLIFT=0 RMODE=3 RM=Real:"0" RS=Real:"1" RQ=Real:"0.1" RY=Real:"0.2383642609200294496036659953523692" RX=Real:"1"
+Out: EC=0
+Func: fnSubtract
+Out: EC=0
+Func: fnMultiply
+In:  RY=Real:"1e40"
+Out: EC=0 RX=Real:"0"
+
+Func: fnGEVP
+In:  AM=DEG FL_ASLIFT=0 RMODE=4 RM=Real:"0" RS=Real:"1" RQ=Real:"0.1" RY=Real:"0.2383642609200294496036659953523691" RX=Real:"1"
+Out: EC=0
+Func: fnSubtract
+Out: EC=0
+Func: fnMultiply
+In:  RY=Real:"1e40"
+Out: EC=0 RX=Real:"0"
+
+Func: fnGEVP
+In:  AM=DEG FL_ASLIFT=0 RMODE=5 RM=Real:"0" RS=Real:"1" RQ=Real:"0.1" RY=Real:"0.2383642609200294496036659953523692" RX=Real:"1"
+Out: EC=0
+Func: fnSubtract
+Out: EC=0
+Func: fnMultiply
+In:  RY=Real:"1e40"
+Out: EC=0 RX=Real:"0"
+
+Func: fnGEVP
+In:  AM=DEG FL_ASLIFT=0 RMODE=6 RM=Real:"0" RS=Real:"1" RQ=Real:"0.1" RY=Real:"0.2383642609200294496036659953523691" RX=Real:"1"
+Out: EC=0
+Func: fnSubtract
+Out: EC=0
+Func: fnMultiply
+In:  RY=Real:"1e40"
+Out: EC=0 RX=Real:"0"
 
 ; --- Pareto (sigma=1, alpha=2, mu=0) ---
 Func: fnParetoP
