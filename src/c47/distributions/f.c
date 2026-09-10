@@ -28,14 +28,14 @@
       goto err;
     }
 
-    if(!(checkRegisterNoFP(i) || checkRegisterNoFP(j))) {
+    if(!checkRegisterNoFP(i) || !checkRegisterNoFP(j) || realIsSpecial(i) || realIsSpecial(j)) {
       displayDomainErrorMessage(ERROR_INVALID_DISTRIBUTION_PARAM, ERR_REGISTER_LINE, REGISTER_X);
       #if (EXTRA_INFO_ON_CALC_ERROR == 1)
         moreInfoOnError("In function checkParamF:", "d1 or d2 is not an integer", NULL, NULL);
       #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
       goto err;
     }
-    if(realIsNegative(x)) {
+    if(realIsNaN(x) || realIsNegative(x)) {
       displayDomainErrorMessage(ERROR_ARG_EXCEEDS_FUNCTION_DOMAIN, ERR_REGISTER_LINE, REGISTER_X);
       #if (EXTRA_INFO_ON_CALC_ERROR == 1)
         moreInfoOnError("In function checkParamF:", "cannot calculate for x < 0", NULL, NULL);
@@ -96,7 +96,7 @@
     real_t val, ans, d1, d2;
 
     if(checkParamF(&val, &d1, &d2)) {
-      if(realCompareLessEqual(&val, const_0) || realCompareGreaterEqual(&val, const_1)) {
+      if(realIsNaN(&val) || realCompareLessEqual(&val, const_0) || realCompareGreaterEqual(&val, const_1)) {
         displayDomainErrorMessage(ERROR_ARG_EXCEEDS_FUNCTION_DOMAIN, ERR_REGISTER_LINE, REGISTER_X);
         #if (EXTRA_INFO_ON_CALC_ERROR == 1)
           moreInfoOnError("In function fnF_I:", "the argument must be 0 < x < 1", NULL, NULL);
@@ -128,110 +128,652 @@
    * This functions are borrowed from the WP34S project
    ******************************************************/
 
-  void WP34S_Pdf_F(const real_t *x, const real_t *d1, const real_t *d2, real_t *res, realContext_t *realContext) {
-    real_t p, q, r;
-
-    WP34S_Ln(d2, &p, realContext);
-    realMultiply(&p, d2, &p, realContext);
-    realMultiply(d1, x, &q, realContext);
-    WP34S_Ln(&q, &r, realContext);
-    realMultiply(&r, d1, &r, realContext);
-    realAdd(&p, &r, &p, realContext);
-    realAdd(&q, d2, &q, realContext);
-    WP34S_Ln(&q, &q, realContext);
-    realAdd(d1, d2, &r, realContext);
-    realMultiply(&q, &r, &q, realContext);
-    realSubtract(&p, &q, &p, realContext);
-    realMultiply(&p, const_1on2, &p, realContext);
-    realMultiply(d1, const_1on2, &q, realContext);
-    realMultiply(d2, const_1on2, &r, realContext);
-    LnBeta(&r, &q, &q, realContext);
-    realSubtract(&p, &q, &p, realContext);
-    realExp(&p, &p, realContext);
-    realDivide(&p, x, res, realContext);
+  static bool_t fParametersAreValid(const real_t *d1, const real_t *d2) {
+    return !realIsSpecial(d1) && !realIsSpecial(d2) && realCompareGreaterThan(d1, const_0) && realCompareGreaterThan(d2, const_0);
   }
+
+
+  static void fLanczosSum(const real_t *x, real_t *res, realContext_t *realContext) {
+    real_t denominator, sum, term;
+    int32_t k;
+
+    realSetZero(&sum);
+    realAdd(x, const_29, &denominator, realContext);
+    for(k=28; k>=0; k--) {
+      realDivide((real_t *)(((uint8_t *)const75_gammaC01) + k*REAL_SIZE_IN_BYTES(75)), &denominator, &term, realContext);
+      realAdd(&sum, &term, &sum, realContext);
+      realSubtract(&denominator, const_1, &denominator, realContext);
+    }
+    realAdd(&sum, const75_gammaC00, res, realContext);
+  }
+
+
+  static void fLogBeta(const real_t *a, const real_t *b, real_t *res, realContext_t *realContext) {
+    real_t aa, bb, x, sumA, sumB, sumAB, rA, rB, rAB, term, correction;
+
+    realCopy(a, &aa);
+    realCopy(b, &bb);
+    realSetZero(&correction);
+    if(realCompareLessThan(&aa, const_1)) {
+      realDivide(&bb, &aa, &term, realContext);
+      WP34S_Ln1P(&term, &term, realContext);
+      realAdd(&correction, &term, &correction, realContext);
+      realAdd(&aa, const_1, &aa, realContext);
+    }
+    if(realCompareLessThan(&bb, const_1)) {
+      realDivide(&aa, &bb, &term, realContext);
+      WP34S_Ln1P(&term, &term, realContext);
+      realAdd(&correction, &term, &correction, realContext);
+      realAdd(&bb, const_1, &bb, realContext);
+    }
+
+    realSubtract(&aa, const_1, &x, realContext);
+    fLanczosSum(&x, &sumA, realContext);
+    realSubtract(&bb, const_1, &x, realContext);
+    fLanczosSum(&x, &sumB, realContext);
+    realAdd(&aa, &bb, &rAB, realContext);
+    realSubtract(&rAB, const_1, &x, realContext);
+    fLanczosSum(&x, &sumAB, realContext);
+
+    WP34S_Ln(&sumA, &sumA, realContext);
+    WP34S_Ln(&sumB, &sumB, realContext);
+    WP34S_Ln(&sumAB, &sumAB, realContext);
+    realAdd(&aa, const_gammaRm1, &rA, realContext);
+    realAdd(&bb, const_gammaRm1, &rB, realContext);
+    realAdd(&rAB, const_gammaRm1, &rAB, realContext);
+
+    realDivide(&bb, &rA, &term, realContext);
+    WP34S_Ln1P(&term, &term, realContext);
+    realSubtract(&aa, const_1on2, &x, realContext);
+    realMultiply(&term, &x, &term, realContext);
+    realSubtract(&correction, &term, &correction, realContext);
+    realDivide(&aa, &rB, &term, realContext);
+    WP34S_Ln1P(&term, &term, realContext);
+    realSubtract(&bb, const_1on2, &x, realContext);
+    realMultiply(&term, &x, &term, realContext);
+    realSubtract(&correction, &term, &correction, realContext);
+    WP34S_Ln(&rAB, &term, realContext);
+    realMultiply(&term, const_1on2, &term, realContext);
+    realSubtract(&correction, &term, &correction, realContext);
+    realSubtract(&correction, const_gammaRm1, &correction, realContext);
+
+    realAdd(&sumA, &sumB, &term, realContext);
+    realSubtract(&term, &sumAB, &term, realContext);
+    realAdd(&term, &correction, res, realContext);
+  }
+
+
+  static void fLogitToBetaPair(const real_t *logit, real_t *y, real_t *z, realContext_t *realContext) {
+    real_t exponential, denominator, value;
+
+    realCopy(logit, &value);
+    if(realIsNegative(&value)) {
+      realExp(&value, &exponential, realContext);
+      realAdd(const_1, &exponential, &denominator, realContext);
+      realDivide(const_1, &denominator, z, realContext);
+      realMultiply(&exponential, z, y, realContext);
+    }
+    else {
+      realChangeSign(&value);
+      realExp(&value, &exponential, realContext);
+      realAdd(const_1, &exponential, &denominator, realContext);
+      realDivide(const_1, &denominator, y, realContext);
+      realMultiply(&exponential, y, z, realContext);
+    }
+  }
+
+
+  static void fLogBetaPrefix(const real_t *a, const real_t *b, const real_t *y, const real_t *z, const real_t *logit, real_t *res,
+                             realContext_t *realContext) {
+    real_t x, directThreshold, sumA, sumB, sumAB, rA, rB, rAB, logA, logB, term, u, v;
+
+    realSetOne(&directThreshold);
+    directThreshold.exponent = 5;
+    if(realCompareLessThan(a, &directThreshold) || realCompareLessThan(b, &directThreshold)) {
+      fLogBeta(a, b, &term, realContext);
+      realCopy(logit, &x);
+      if(realIsNegative(&x)) {
+        realExp(&x, &v, realContext);
+        WP34S_Ln1P(&v, &v, realContext);
+        realSubtract(&x, &v, &u, realContext);
+        realChangeSign(&v);
+      }
+      else {
+        realChangeSign(&x);
+        realExp(&x, &v, realContext);
+        WP34S_Ln1P(&v, &v, realContext);
+        realMinus(&v, &u, realContext);
+        realSubtract(&x, &v, &v, realContext);
+      }
+      realMultiply(a, &u, &u, realContext);
+      realMultiply(b, &v, &v, realContext);
+      realAdd(&u, &v, &u, realContext);
+      realSubtract(&u, &term, res, realContext);
+      return;
+    }
+
+    realSubtract(a, const_1, &x, realContext);
+    fLanczosSum(&x, &sumA, realContext);
+    realSubtract(b, const_1, &x, realContext);
+    fLanczosSum(&x, &sumB, realContext);
+    realAdd(a, b, &rAB, realContext);
+    realSubtract(&rAB, const_1, &x, realContext);
+    fLanczosSum(&x, &sumAB, realContext);
+    WP34S_Ln(&sumA, &sumA, realContext);
+    WP34S_Ln(&sumB, &sumB, realContext);
+    WP34S_Ln(&sumAB, &sumAB, realContext);
+
+    realAdd(a, const_gammaRm1, &rA, realContext);
+    realAdd(b, const_gammaRm1, &rB, realContext);
+    realAdd(&rAB, const_gammaRm1, &rAB, realContext);
+
+    realMultiply(y, b, &u, realContext);
+    realMultiply(z, a, &v, realContext);
+    realSubtract(&u, &v, &u, realContext);
+    realFMA(const__gammaRm1, z, &u, &u, realContext);
+    realDivide(&u, &rA, &u, realContext);
+    WP34S_Ln1P(&u, &logA, realContext);
+
+    realMultiply(z, a, &u, realContext);
+    realMultiply(y, b, &v, realContext);
+    realSubtract(&u, &v, &u, realContext);
+    realFMA(const__gammaRm1, y, &u, &u, realContext);
+    realDivide(&u, &rB, &u, realContext);
+    WP34S_Ln1P(&u, &logB, realContext);
+
+    realMultiply(a, &logA, &u, realContext);
+    realFMA(b, &logB, &u, &u, realContext);
+    realDivide(b, &rA, &v, realContext);
+    WP34S_Ln1P(&v, &v, realContext);
+    realMultiply(&v, const_1on2, &v, realContext);
+    realSubtract(&u, &v, &u, realContext);
+    realDivide(a, &rB, &v, realContext);
+    WP34S_Ln1P(&v, &v, realContext);
+    realMultiply(&v, const_1on2, &v, realContext);
+    realSubtract(&u, &v, &u, realContext);
+    WP34S_Ln(&rAB, &v, realContext);
+    realMultiply(&v, const_1on2, &v, realContext);
+    realAdd(&u, &v, &u, realContext);
+    realAdd(&u, const_gammaRm1, &u, realContext);
+    realAdd(&sumAB, &u, &u, realContext);
+    realSubtract(&u, &sumA, &u, realContext);
+    realSubtract(&u, &sumB, res, realContext);
+  }
+
+
+  static void fCheckBetaScale(real_t *value) {
+    bool_t negative;
+
+    if(realCompareAbsLessThan(value, const_1e_10000)) {
+      negative = realIsNegative(value);
+      realCopy(const_1e_10000, value);
+      if(negative) {
+        realSetNegativeSign(value);
+      }
+    }
+  }
+
+
+  static void fBetaStep(const real_t *coefficient, real_t *d, real_t *c, realContext_t *realContext) {
+    real_t term, value;
+
+    realFMA(coefficient, d, const_1, &value, realContext);
+    fCheckBetaScale(&value);
+    realDivide(const_1, &value, d, realContext);
+    realDivide(coefficient, c, &term, realContext);
+    realAdd(&term, const_1, c, realContext);
+    fCheckBetaScale(c);
+  }
+
+
+  static bool_t fBetaFraction(const real_t *a, const real_t *b, const real_t *x, real_t *res, realContext_t *realContext) {
+    real_t coefficient, c, d, ab, am1, ap1, m, twiceM, old, term, tolerance, u, v, w;
+    int32_t i, monitor = 0;
+
+    realAdd(a, const_1, &ap1, realContext);
+    realSubtract(a, const_1, &am1, realContext);
+    realAdd(a, b, &ab, realContext);
+    realSetOne(&c);
+    realDivide(x, &ap1, &term, realContext);
+    realFMA(&term, &ab, const__1, &term, realContext);
+    realChangeSign(&term);
+    fCheckBetaScale(&term);
+    realDivide(const_1, &term, &d, realContext);
+    realCopy(&d, res);
+    realSetZero(&m);
+    realSetOne(&tolerance);
+    tolerance.exponent = -42;
+
+    for(i=0; i<1000; i++) {
+      realCopy(res, &old);
+      realAdd(&m, const_1, &m, realContext);
+      realMultiply(&m, const_2, &twiceM, realContext);
+      realSubtract(b, &m, &term, realContext);
+      realMultiply(&term, &m, &u, realContext);
+      realMultiply(&u, x, &term, realContext);
+      realAdd(&am1, &twiceM, &u, realContext);
+      realAdd(a, &twiceM, &v, realContext);
+      realMultiply(&u, &v, &w, realContext);
+      realDivide(&term, &w, &coefficient, realContext);
+      fBetaStep(&coefficient, &d, &c, realContext);
+      realMultiply(res, &d, &term, realContext);
+      realMultiply(&term, &c, res, realContext);
+
+      realAdd(a, &m, &term, realContext);
+      realAdd(&ab, &m, &u, realContext);
+      realMultiply(&term, &u, &w, realContext);
+      realMultiply(&w, x, &w, realContext);
+      realChangeSign(&w);
+      realAdd(a, &twiceM, &term, realContext);
+      realAdd(&ap1, &twiceM, &u, realContext);
+      realMultiply(&term, &u, &v, realContext);
+      realDivide(&w, &v, &coefficient, realContext);
+      fBetaStep(&coefficient, &d, &c, realContext);
+      realMultiply(&d, &c, &term, realContext);
+      realMultiply(res, &term, res, realContext);
+      if(realCompareEqual(&old, res) || WP34S_RelativeError(&old, res, &tolerance, realContext)) {
+        return true;
+      }
+      if(monitorExit(&monitor, "Iter: ")) {
+        return false;
+      }
+    }
+    return false;
+  }
+
+
+  static void fLargeBetaDensity(const real_t *scaledValue, const real_t *scale, const real_t *a, const real_t *b, const real_t *modePrefix,
+                                real_t *res, realContext_t *realContext) {
+    real_t value, logit, y, z, sum, termA, termB, ratioA, ratioB, relativeA, relativeB, factor, n, old, divergence, total, small;
+
+    realMultiply(scaledValue, scale, &value, realContext);
+    WP34S_Ln(a, &logit, realContext);
+    realAdd(&value, &logit, &logit, realContext);
+    WP34S_Ln(b, &value, realContext);
+    realSubtract(&logit, &value, &logit, realContext);
+    fLogitToBetaPair(&logit, &y, &z, realContext);
+    realAdd(a, b, &total, realContext);
+    realDivide(a, &total, &ratioA, realContext);
+    realDivide(b, &total, &ratioB, realContext);
+    realSubtract(&y, &ratioA, &factor, realContext);
+    realDivide(&factor, &ratioA, &relativeA, realContext);
+    realDivide(&factor, &ratioB, &relativeB, realContext);
+    realSetOne(&value);
+    value.exponent = 20;
+    int32ToReal(100, &small);
+    realDivide(const_1, &small, &small, realContext);
+    if(realCompareGreaterThan(&total, &value) && realCompareAbsLessThan(&relativeA, &small) && realCompareAbsLessThan(&relativeB, &small)) {
+      realMultiply(&factor, &relativeA, &termA, realContext);
+      realMultiply(&termA, const_1on2, &termA, realContext);
+      realMultiply(&factor, &relativeB, &termB, realContext);
+      realMultiply(&termB, const_1on2, &termB, realContext);
+      realAdd(&termA, &termB, &sum, realContext);
+      int32ToReal(2, &n);
+      do {
+        realCopy(&sum, &old);
+        realAdd(&n, const_1, &n, realContext);
+        realSubtract(&n, const_1, &value, realContext);
+        realDivide(&value, &n, &value, realContext);
+        realMultiply(&termA, &relativeA, &termA, realContext);
+        realChangeSign(&termA);
+        realMultiply(&termA, &value, &termA, realContext);
+        realMultiply(&termB, &relativeB, &termB, realContext);
+        realMultiply(&termB, &value, &termB, realContext);
+        realAdd(&termA, &termB, &value, realContext);
+        realAdd(&sum, &value, &sum, realContext);
+      } while(!realCompareEqual(&sum, &old));
+      realMultiply(&sum, &total, &divergence, realContext);
+    }
+    else {
+      WP34S_Ln1P(&relativeA, &termA, realContext);
+      realMultiply(a, &termA, &termA, realContext);
+      realMinus(&relativeB, &termB, realContext);
+      WP34S_Ln1P(&termB, &termB, realContext);
+      realMultiply(b, &termB, &termB, realContext);
+      realAdd(&termA, &termB, &divergence, realContext);
+      realChangeSign(&divergence);
+    }
+    realSubtract(modePrefix, &divergence, &value, realContext);
+    realExp(&value, res, realContext);
+    realMultiply(res, scale, res, realContext);
+  }
+
+
+  static void fLargeBetaPair(const real_t *a, const real_t *b, const real_t *logit, real_t *lower, real_t *upper,
+                             realContext_t *realContext) {
+    real_t total, ratioA, ratioB, modeLogit, modePrefix, scale, value, scaledValue, left, right, midpoint, halfWidth;
+    real_t h, u, sinhU, coshU, argument, tanhArgument, coshArgument, node, jacobian, density, term, sum, bound;
+    int32_t k;
+    bool_t calculateLower;
+
+    realAdd(a, b, &total, realContext);
+    realDivide(a, &total, &ratioA, realContext);
+    realDivide(b, &total, &ratioB, realContext);
+    WP34S_Ln(a, &modeLogit, realContext);
+    WP34S_Ln(b, &value, realContext);
+    realSubtract(&modeLogit, &value, &modeLogit, realContext);
+    fLogBetaPrefix(a, b, &ratioA, &ratioB, &modeLogit, &modePrefix, realContext);
+    realMultiply(a, b, &value, realContext);
+    realDivide(&total, &value, &scale, realContext);
+    realSquareRoot(&scale, &scale, realContext);
+    realSubtract(logit, &modeLogit, &value, realContext);
+    realDivide(&value, &scale, &scaledValue, realContext);
+
+    calculateLower = realCompareLessEqual(&scaledValue, const_0);
+    int32ToReal(15, &bound);
+    if(calculateLower) {
+      realMinus(&bound, &left, realContext);
+      if(realCompareLessThan(&scaledValue, &left)) {
+        realCopyAbs(&scaledValue, &value);
+        realDivide(const_50, &value, &value, realContext);
+        realSubtract(&scaledValue, &value, &left, realContext);
+      }
+      realCopy(&scaledValue, &right);
+    }
+    else {
+      realCopy(&scaledValue, &left);
+      realCopy(&bound, &right);
+      if(realCompareGreaterThan(&scaledValue, &right)) {
+        realDivide(const_50, &scaledValue, &value, realContext);
+        realAdd(&scaledValue, &value, &right, realContext);
+      }
+    }
+    realAdd(&left, &right, &midpoint, realContext);
+    realMultiply(&midpoint, const_1on2, &midpoint, realContext);
+    realSubtract(&right, &left, &halfWidth, realContext);
+    realMultiply(&halfWidth, const_1on2, &halfWidth, realContext);
+    int32ToReal(32, &value);
+    realDivide(const_1, &value, &h, realContext);
+    realSetZero(&sum);
+    for(k=-192; k<=192; k++) {
+      int32ToReal(k, &u);
+      realMultiply(&u, &h, &u, realContext);
+      WP34S_SinhCosh(&u, &sinhU, &coshU, realContext);
+      realMultiply(const75_piOn2, &sinhU, &argument, realContext);
+      WP34S_Tanh(&argument, &tanhArgument, realContext);
+      if(realCompareAbsEqual(&tanhArgument, const_1)) {
+        continue;
+      }
+      realFMA(&halfWidth, &tanhArgument, &midpoint, &node, realContext);
+      WP34S_SinhCosh(&argument, &value, &coshArgument, realContext);
+      realMultiply(&coshArgument, &coshArgument, &value, realContext);
+      realMultiply(&halfWidth, const75_piOn2, &jacobian, realContext);
+      realMultiply(&jacobian, &coshU, &jacobian, realContext);
+      realDivide(&jacobian, &value, &jacobian, realContext);
+      fLargeBetaDensity(&node, &scale, a, b, &modePrefix, &density, realContext);
+      realMultiply(&density, &jacobian, &term, realContext);
+      realAdd(&sum, &term, &sum, realContext);
+    }
+    realMultiply(&sum, &h, &sum, realContext);
+    if(calculateLower) {
+      realCopy(&sum, lower);
+      realSubtract(const_1, lower, upper, realContext);
+    }
+    else {
+      realCopy(&sum, upper);
+      realSubtract(const_1, upper, lower, realContext);
+    }
+  }
+
+
+  static bool_t fBetaPair(const real_t *a, const real_t *b, const real_t *y, const real_t *z, const real_t *logit, real_t *lower, real_t *upper,
+                          realContext_t *realContext) {
+    real_t fraction, largeThreshold, logPrefix, threshold, value, term;
+
+    if(realIsZero(y)) {
+      realSetZero(lower);
+      realSetOne(upper);
+      return true;
+    }
+    if(realIsZero(z)) {
+      realSetOne(lower);
+      realSetZero(upper);
+      return true;
+    }
+    if(realCompareEqual(a, b) && realCompareEqual(y, z)) {
+      realCopy(const_1on2, lower);
+      realCopy(const_1on2, upper);
+      return true;
+    }
+    realSetOne(&largeThreshold);
+    largeThreshold.exponent = 5;
+    if(realCompareGreaterEqual(a, &largeThreshold) && realCompareGreaterEqual(b, &largeThreshold)) {
+      fLargeBetaPair(a, b, logit, lower, upper, realContext);
+      return true;
+    }
+
+    fLogBetaPrefix(a, b, y, z, logit, &logPrefix, realContext);
+    realExp(&logPrefix, &value, realContext);
+    realAdd(a, b, &term, realContext);
+    realAdd(&term, const_2, &term, realContext);
+    realAdd(a, const_1, &threshold, realContext);
+    realDivide(&threshold, &term, &threshold, realContext);
+    if(realCompareLessThan(y, &threshold)) {
+      if(!fBetaFraction(a, b, y, &fraction, realContext)) {
+        return false;
+      }
+      realDivide(&fraction, a, &fraction, realContext);
+      realMultiply(&value, &fraction, lower, realContext);
+      realSubtract(const_1, lower, upper, realContext);
+    }
+    else {
+      if(!fBetaFraction(b, a, z, &fraction, realContext)) {
+        return false;
+      }
+      realDivide(&fraction, b, &fraction, realContext);
+      realMultiply(&value, &fraction, upper, realContext);
+      realSubtract(const_1, upper, lower, realContext);
+    }
+    return true;
+  }
+
+
+  static bool_t fEvaluate(const real_t *x, const real_t *d1, const real_t *d2, real_t *lower, real_t *upper, real_t *logPrefix) {
+    real_t a, b, logit, term, y, z, largeThreshold;
+    realContext_t *calculationContext = &ctxtReal51;
+
+    int32ToReal(2, &largeThreshold);
+    largeThreshold.exponent = 5;
+    if(realCompareGreaterEqual(d1, &largeThreshold) && realCompareGreaterEqual(d2, &largeThreshold)) {
+      calculationContext = &ctxtReal75;
+    }
+    WP34S_Ln(x, &logit, calculationContext);
+    WP34S_Ln(d1, &term, calculationContext);
+    realAdd(&logit, &term, &logit, calculationContext);
+    WP34S_Ln(d2, &term, calculationContext);
+    realSubtract(&logit, &term, &logit, calculationContext);
+    fLogitToBetaPair(&logit, &y, &z, calculationContext);
+    realMultiply(d1, const_1on2, &a, calculationContext);
+    realMultiply(d2, const_1on2, &b, calculationContext);
+    if(logPrefix != NULL) {
+      fLogBetaPrefix(&a, &b, &y, &z, &logit, logPrefix, calculationContext);
+    }
+    if(lower != NULL && upper != NULL) {
+      return fBetaPair(&a, &b, &y, &z, &logit, lower, upper, calculationContext);
+    }
+    return true;
+  }
+
+
+  void WP34S_Pdf_F(const real_t *x, const real_t *d1, const real_t *d2, real_t *res, realContext_t *realContext) {
+    real_t logDensity, logX;
+
+    if(realIsNaN(x) || !fParametersAreValid(d1, d2) || realIsNegative(x)) {
+      realSetNaN(res);
+      return;
+    }
+    if(realIsZero(x)) {
+      if(realCompareLessThan(d1, const_2)) {
+        realSetPlusInfinity(res);
+      }
+      else if(realCompareEqual(d1, const_2)) {
+        realSetOne(res);
+      }
+      else {
+        realSetZero(res);
+      }
+      return;
+    }
+    if(realIsInfinite(x)) {
+      realSetZero(res);
+      return;
+    }
+
+    fEvaluate(x, d1, d2, NULL, NULL, &logDensity);
+    WP34S_Ln(x, &logX, &ctxtReal75);
+    realSubtract(&logDensity, &logX, &logDensity, &ctxtReal75);
+    realExp(&logDensity, &logDensity, &ctxtReal75);
+    realPlus(&logDensity, res, realContext);
+  }
+
 
   void WP34S_Cdfu_F(const real_t *x, const real_t *d1, const real_t *d2, real_t *res, realContext_t *realContext) {
-    real_t p, q, r;
+    real_t lower, upper;
 
-    if(realCompareLessEqual(x, const_0)) {
+    if(realIsNaN(x) || !fParametersAreValid(d1, d2) || realIsNegative(x)) {
+      realSetNaN(res);
+      return;
+    }
+    if(realIsZero(x)) {
       realSetOne(res);
       return;
     }
-    if(realIsInfinite(x)) { // assume x is positive here...
+    if(realIsInfinite(x)) {
       realSetZero(res);
       return;
     }
-
-    realMultiply(x, d1, &p, realContext);
-    realAdd(&p, d2, &p, realContext);
-    realDivide(d2, &p, &p, realContext);
-    realMultiply(d2, const_1on2, &q, realContext);
-    realMultiply(d1, const_1on2, &r, realContext);
-    WP34S_betai(&r, &q, &p, res, realContext);
+    if(!fEvaluate(x, d1, d2, &lower, &upper, NULL)) {
+      realSetNaN(res);
+      return;
+    }
+    realPlus(&upper, res, realContext);
   }
+
 
   void WP34S_Cdf_F(const real_t *x, const real_t *d1, const real_t *d2, real_t *res, realContext_t *realContext) {
-    real_t p, q, r;
+    real_t lower, upper;
 
-    if(realCompareLessEqual(x, const_0)) {
+    if(realIsNaN(x) || !fParametersAreValid(d1, d2) || realIsNegative(x)) {
+      realSetNaN(res);
+      return;
+    }
+    if(realIsZero(x)) {
       realSetZero(res);
       return;
     }
-    if(realIsInfinite(x)) { // assume x is positive here...
+    if(realIsInfinite(x)) {
       realSetOne(res);
       return;
     }
-
-    realMultiply(x, d1, &p, realContext);
-    realAdd(&p, d2, &q, realContext);
-    realDivide(&p, &q, &p, realContext);
-    realMultiply(d2, const_1on2, &q, realContext);
-    realMultiply(d1, const_1on2, &r, realContext);
-    WP34S_betai(&q, &r, &p, res, realContext);
+    if(!fEvaluate(x, d1, d2, &lower, &upper, NULL)) {
+      realSetNaN(res);
+      return;
+    }
+    realPlus(&lower, res, realContext);
   }
 
-void WP34S_Qf_F(const real_t *x, const real_t *d1, const real_t *d2, real_t *res, realContext_t *realContext) {
-  real_t p, q, r, s, reg0, reg1, reg2;
 
-  // qf_f_est
-  realCopy(x, &reg0);
-  WP34S_qf_q_est(x, &p, NULL, realContext);
-  realCopy(d1, &r);
-  if(realCompareGreaterThan(&r, const_1)) {
-    realSubtract(&r, const_1, &r, realContext);
-  }
-  realDivide(const_1, &r, &r, realContext);
-  realCopy(d2, &s);
-  if(realCompareGreaterThan(&s, const_1)) {
-    realSubtract(&s, const_1, &s, realContext);
-  }
-  realDivide(const_1, &s, &s, realContext);
-  realCopy(&s, &reg1);
-  realCopy(&r, &reg2);
-  realAdd(&r, &s, &r, realContext);
-  realDivide(const_2, &r, &r, realContext);
-  realMultiply(&p, &p, &s, realContext);
-  realSubtract(&s, const_3, &s, realContext);
-  realDivide(&s, const_6, &s, realContext);
-  realAdd(&s, &r, &q, realContext);
-  realSquareRoot(&q, &q, realContext);
-  realMultiply(&q, &p, &q, realContext);
-  realDivide(&q, &r, &q, realContext);
-  realDivide(const_2, &r, &p, realContext);
-  realMultiply(&p, const39_1on3, &p, realContext);
-  realChangeSign(&p);
-  realAdd(&p, &s, &p, realContext);
-  realDivide(const_5, const_60, &r, realContext), r.exponent += 1;
-  realAdd(&p, &r, &p, realContext);
-  realSubtract(&reg2, &reg1, &r, realContext);
-  realMultiply(&p, &r, &p, realContext);
-  realSubtract(&q, &p, &q, realContext);
-  realMultiply(&q, const_2, &q, realContext);
-  realExp(&q, &q, realContext);
+  static bool_t fInverseLower(const real_t *target, const real_t *d1, const real_t *d2, real_t *res) {
+    real_t a, accuracy, b, bound, derivative, estimateTolerance, high, largeThreshold, logD1, logD2, logit, low, lower, upper, midpoint, proposal, residual, step, tolerance, value, width, y, z;
+    realContext_t *calculationContext = &ctxtReal51;
+    int32_t i;
 
-  WP34S_Qf_Newton(QF_NEWTON_F, &reg0, &q, d1, d2, NULL, res, realContext);
-}
+    int32ToReal(2, &largeThreshold);
+    largeThreshold.exponent = 5;
+    if(realCompareGreaterEqual(d1, &largeThreshold) && realCompareGreaterEqual(d2, &largeThreshold)) {
+      calculationContext = &ctxtReal75;
+    }
+    realMultiply(d1, const_1on2, &a, calculationContext);
+    realMultiply(d2, const_1on2, &b, calculationContext);
+    WP34S_Ln(d1, &logD1, calculationContext);
+    WP34S_Ln(d2, &logD2, calculationContext);
+    int32ToReal(16000, &bound);
+    realMinus(&bound, &low, calculationContext);
+    realCopy(&bound, &high);
+    realSetZero(&value);
+    realSetOne(&tolerance);
+    tolerance.exponent = -40;
+    realSetOne(&estimateTolerance);
+    estimateTolerance.exponent = -38;
+
+    for(i=0; i<320; i++) {
+      realAdd(&value, &logD1, &logit, calculationContext);
+      realSubtract(&logit, &logD2, &logit, calculationContext);
+      fLogitToBetaPair(&logit, &y, &z, calculationContext);
+      if(!fBetaPair(&a, &b, &y, &z, &logit, &lower, &upper, calculationContext)) {
+        return false;
+      }
+      realSubtract(&lower, target, &residual, calculationContext);
+      realMultiply(target, &tolerance, &accuracy, calculationContext);
+      if(realIsZero(&residual) || realCompareAbsLessThan(&residual, &accuracy)) {
+        realExp(&value, res, calculationContext);
+        return true;
+      }
+      if(realIsNegative(&residual)) {
+        realCopy(&value, &low);
+      }
+      else {
+        realCopy(&value, &high);
+      }
+      realSubtract(&high, &low, &width, calculationContext);
+      if(realCompareAbsLessThan(&width, &tolerance)) {
+        realAdd(&low, &high, &value, calculationContext);
+        realMultiply(&value, const_1on2, &value, calculationContext);
+        realExp(&value, res, calculationContext);
+        return true;
+      }
+
+      fLogBetaPrefix(&a, &b, &y, &z, &logit, &derivative, calculationContext);
+      realExp(&derivative, &derivative, calculationContext);
+      realAdd(&low, &high, &midpoint, calculationContext);
+      realMultiply(&midpoint, const_1on2, &midpoint, calculationContext);
+      if(i >= 24 || realIsZero(&derivative)) {
+        realCopy(&midpoint, &proposal);
+      }
+      else {
+        realDivide(&residual, &derivative, &step, calculationContext);
+        realSubtract(&value, &step, &proposal, calculationContext);
+        if(realCompareLessEqual(&proposal, &low) || realCompareGreaterEqual(&proposal, &high)) {
+          realCopy(&midpoint, &proposal);
+        }
+      }
+      realSubtract(&proposal, &value, &step, calculationContext);
+      if(realCompareAbsLessThan(&step, &estimateTolerance)) {
+        realExp(&proposal, res, calculationContext);
+        return true;
+      }
+      realCopy(&proposal, &value);
+    }
+    return false;
+  }
+
+
+  void WP34S_Qf_F(const real_t *x, const real_t *d1, const real_t *d2, real_t *res, realContext_t *realContext) {
+    real_t probability, value;
+    bool_t reciprocal;
+
+    if(realIsNaN(x) || !fParametersAreValid(d1, d2) || realCompareLessEqual(x, const_0) || realCompareGreaterEqual(x, const_1)) {
+      realSetNaN(res);
+      return;
+    }
+    reciprocal = realCompareGreaterThan(x, const_1on2);
+    if(reciprocal) {
+      realSubtract(const_1, x, &probability, &ctxtReal75);
+      if(!fInverseLower(&probability, d2, d1, &value)) {
+        realSetNaN(res);
+        return;
+      }
+      realDivide(const_1, &value, &value, &ctxtReal75);
+    }
+    else {
+      realCopy(x, &probability);
+      if(!fInverseLower(&probability, d1, d2, &value)) {
+        realSetNaN(res);
+        return;
+      }
+    }
+    realPlus(&value, res, realContext);
+  }
 
 
   /**************************************************************************/
