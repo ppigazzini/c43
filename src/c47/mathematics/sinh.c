@@ -7,6 +7,27 @@
 
 #include "c47.h"
 
+static void multiplyHyperbolicByTrig(const real_t *hyperbolic, const real_t *trigonometric, real_t *res) {
+  if(!realIsInfinite(hyperbolic)) {
+    realMultiply(hyperbolic, trigonometric, res, &ctxtReal39);
+  }
+  else if(realIsNaN(trigonometric)) {
+    realSetNaN(res);
+  }
+  else if(realIsZero(trigonometric)) {
+    realCopy(trigonometric, res);
+    if(realIsNegative(hyperbolic)) {
+      realChangeSign(res);
+    }
+  }
+  else {
+    realSetPlusInfinity(res);
+    if(realIsNegative(hyperbolic) != realIsNegative(trigonometric)) {
+      realSetNegativeSign(res);
+    }
+  }
+}
+
 void sinhCoshReal(trigType_t trigType) {
   real_t x;
 
@@ -46,13 +67,13 @@ void sinhCoshCplx(trigType_t trigType) {
 
   if(trigType == trigSin) {
     // sinh(a + i b) = sinh(a) cos(b) + i cosh(a) sin(b)
-    realMultiply(&sinha, &cosb, &a, &ctxtReal39);
-    realMultiply(&cosha, &sinb, &b, &ctxtReal39);
+    multiplyHyperbolicByTrig(&sinha, &cosb, &a);
+    multiplyHyperbolicByTrig(&cosha, &sinb, &b);
   }
   else {
     // cosh(a + i b) = cosh(a) cos(b) + i sinh(a) sin(b)
-    realMultiply(&cosha, &cosb, &a, &ctxtReal39);
-    realMultiply(&sinha, &sinb, &b, &ctxtReal39);
+    multiplyHyperbolicByTrig(&cosha, &cosb, &a);
+    multiplyHyperbolicByTrig(&sinha, &sinb, &b);
   }
 
   convertComplexToResultRegister(&a, &b, REGISTER_X);
