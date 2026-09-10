@@ -3462,8 +3462,14 @@ void WP34S_OrthoPoly(uint16_t kind, const real_t *rX, const real_t *rN, const re
       realAdd(&b, rParam, &b, realContext);
       realAdd(rParam, const_3, &a, realContext);
       realSubtract(&a, rX, &a, realContext);
-      realAdd(rParam, const_1, &rT1, realContext);
-      realSubtract(&rT1, rX, &rT1, realContext);
+      realSubtract(rParam, rX, &p, realContext);
+      realSubtract(const_1, rX, &q, realContext);
+      if(realCompareAbsLessThan(&p, &q)) {
+        realAdd(&p, const_1, &rT1, realContext);
+      }
+      else {
+        realAdd(&q, rParam, &rT1, realContext);
+      }
       ortho_allinc:
       incA = true;
       realSetOne(&incB);
