@@ -24,6 +24,8 @@ void     convertAngleFromTo          (real_t *angle, angularMode_t fromAngularMo
 void     checkDms34                  (real34_t *angle34Dms);
 uint32_t getInfiniteComplexAngle     (real_t *x, real_t *y);
 void     setInfiniteComplexAngle     (uint32_t angle, real_t *x, real_t *y);
+void     realFromDmsToDeg            (const real_t *angleDms, real_t *angleDec, realContext_t *realContext);
+void     realFromDegToDms            (const real_t *angleDec, real_t *angleDms, realContext_t *realContext);
 void     real34FromDmsToDeg          (const real34_t *angleDms, real34_t *angleDec);
 void     real34FromDegToDms          (const real34_t *angleDec, real34_t *angleDms);
 #endif // !CONVERSIONANGLES_H

@@ -9,22 +9,216 @@ In:  FARG=2 RX=Real:"3.14159265"
 Out: EC=0 RX=Real:"3.14"
 Func: fnRdp
 In:  FARG=2 RX=Cplx:"3.14159 i 2.71828"
-Out: EC=0
+Out: EC=0 RX=Cplx:"3.14 i 2.72"
 Func: fnRdp
 In:  FARG=0 RX=LonI:"123456789"
 Out: EC=24
 Func: fnRdp
 In:  FARG=2 RX=ReMa:"M2,2[1.234,5.678,9.012,3.456]"
-Out: EC=0
+Out: EC=0 RX=ReMa:"M2,2[1.23,5.68,9.01,3.46]"
 Func: fnRsd
 In:  FARG=3 RX=Real:"3.14159265"
 Out: EC=0 RX=Real:"3.14"
 Func: fnRsd
 In:  FARG=3 RX=Cplx:"3.14159 i 2.71828"
-Out: EC=0
+Out: EC=0 RX=Cplx:"3.14 i 2.72"
 Func: fnRsd
 In:  FARG=3 RX=ReMa:"M2,2[1.234,5.678,9.012,3.456]"
-Out: EC=0
+Out: EC=0 RX=ReMa:"M2,2[1.23,5.68,9.01,3.46]"
 Func: fnRsd
 In:  FARG=4 RX=Real:"0.000123456"
 Out: EC=0 RX=Real:"0.0001235"
+
+; DMS conversion stays wide until the requested rounding is complete.
+Func: fnRdp
+In:  RMODE=0 FARG=2 RX=Real:"0.01388888888888888888888888888888889":DMS
+Out: EC=0 RX=Real:"0.01666666666666666666666666666666667":DMS
+
+Func: fnRsd
+In:  RMODE=0 FARG=1 RX=Real:"0.004166666666666666666666666666666666":DMS
+Out: EC=0 RX=Real:"0.002777777777777777777777777777777778":DMS
+
+; Rounding preserves tagged special values.
+Func: fnRdp
+In:  FL_SPCRES=1 RMODE=0 FARG=2 RX=Real:"inf":DMS
+Out: EC=0 RX=Real:"inf":DMS
+
+Func: fnRsd
+In:  FL_SPCRES=1 RMODE=0 FARG=2 RX=Time:"inf"
+Out: EC=8 RX=Time:"inf"
+
+; Every selectable rounding mode is applied to an exact decimal-place tie.
+Func: fnRdp
+In:  RMODE=0 FARG=3 RX=Real:"1.2345"
+Out: EC=0 RX=Real:"1.234"
+Func: fnRdp
+In:  RMODE=1 FARG=3 RX=Real:"1.2345"
+Out: EC=0 RX=Real:"1.235"
+Func: fnRdp
+In:  RMODE=2 FARG=3 RX=Real:"1.2345"
+Out: EC=0 RX=Real:"1.234"
+Func: fnRdp
+In:  RMODE=3 FARG=3 RX=Real:"1.2345"
+Out: EC=0 RX=Real:"1.235"
+Func: fnRdp
+In:  RMODE=4 FARG=3 RX=Real:"1.2345"
+Out: EC=0 RX=Real:"1.234"
+Func: fnRdp
+In:  RMODE=5 FARG=3 RX=Real:"1.2345"
+Out: EC=0 RX=Real:"1.235"
+Func: fnRdp
+In:  RMODE=6 FARG=3 RX=Real:"1.2345"
+Out: EC=0 RX=Real:"1.234"
+
+Func: fnRdp
+In:  RMODE=0 FARG=3 RX=Real:"-1.2345"
+Out: EC=0 RX=Real:"-1.234"
+Func: fnRdp
+In:  RMODE=1 FARG=3 RX=Real:"-1.2345"
+Out: EC=0 RX=Real:"-1.235"
+Func: fnRdp
+In:  RMODE=2 FARG=3 RX=Real:"-1.2345"
+Out: EC=0 RX=Real:"-1.234"
+Func: fnRdp
+In:  RMODE=3 FARG=3 RX=Real:"-1.2345"
+Out: EC=0 RX=Real:"-1.235"
+Func: fnRdp
+In:  RMODE=4 FARG=3 RX=Real:"-1.2345"
+Out: EC=0 RX=Real:"-1.234"
+Func: fnRdp
+In:  RMODE=5 FARG=3 RX=Real:"-1.2345"
+Out: EC=0 RX=Real:"-1.234"
+Func: fnRdp
+In:  RMODE=6 FARG=3 RX=Real:"-1.2345"
+Out: EC=0 RX=Real:"-1.235"
+
+; Every selectable rounding mode is applied to an exact significant-digit tie.
+Func: fnRsd
+In:  RMODE=0 FARG=4 RX=Real:"12345"
+Out: EC=0 RX=Real:"12340"
+Func: fnRsd
+In:  RMODE=1 FARG=4 RX=Real:"12345"
+Out: EC=0 RX=Real:"12350"
+Func: fnRsd
+In:  RMODE=2 FARG=4 RX=Real:"12345"
+Out: EC=0 RX=Real:"12340"
+Func: fnRsd
+In:  RMODE=3 FARG=4 RX=Real:"12345"
+Out: EC=0 RX=Real:"12350"
+Func: fnRsd
+In:  RMODE=4 FARG=4 RX=Real:"12345"
+Out: EC=0 RX=Real:"12340"
+Func: fnRsd
+In:  RMODE=5 FARG=4 RX=Real:"12345"
+Out: EC=0 RX=Real:"12350"
+Func: fnRsd
+In:  RMODE=6 FARG=4 RX=Real:"12345"
+Out: EC=0 RX=Real:"12340"
+
+Func: fnRsd
+In:  RMODE=0 FARG=4 RX=Real:"-12345"
+Out: EC=0 RX=Real:"-12340"
+Func: fnRsd
+In:  RMODE=1 FARG=4 RX=Real:"-12345"
+Out: EC=0 RX=Real:"-12350"
+Func: fnRsd
+In:  RMODE=2 FARG=4 RX=Real:"-12345"
+Out: EC=0 RX=Real:"-12340"
+Func: fnRsd
+In:  RMODE=3 FARG=4 RX=Real:"-12345"
+Out: EC=0 RX=Real:"-12350"
+Func: fnRsd
+In:  RMODE=4 FARG=4 RX=Real:"-12345"
+Out: EC=0 RX=Real:"-12340"
+Func: fnRsd
+In:  RMODE=5 FARG=4 RX=Real:"-12345"
+Out: EC=0 RX=Real:"-12340"
+Func: fnRsd
+In:  RMODE=6 FARG=4 RX=Real:"-12345"
+Out: EC=0 RX=Real:"-12350"
+
+; Exponent adjustment does not expose a Real34 input to the p34 exponent limits.
+Func: fnRdp
+In:  RMODE=0 FARG=99 RX=Real:"9.999999999999999999999999999999999E6144"
+Out: EC=0 RX=Real:"9.999999999999999999999999999999999E6144"
+Func: fnRdp
+In:  RMODE=0 FARG=0 RX=Real:"1E-6176"
+Out: EC=0 RX=Real:"0"
+Func: fnRsd
+In:  RMODE=0 FARG=34 RX=Real:"1E-6176"
+Out: EC=0 RX=Real:"1E-6176"
+Func: fnRsd
+In:  RMODE=0 FARG=3 RX=Real:"1.234567890123456789012345678901234E6144"
+Out: EC=0 RX=Real:"1.23E6144"
+Func: fnRdp
+In:  RMODE=5 FARG=0 RX=Real:"-1E-6176"
+Out: EC=0 RX=Real:"-0"
+Func: fnRdp
+In:  RMODE=6 FARG=0 RX=Real:"-1E-6176"
+Out: EC=0 RX=Real:"-1"
+Func: fnRsd
+In:  RMODE=0 FARG=34 RX=Real:"-0"
+Out: EC=0 RX=Real:"-0"
+Func: fnRdp
+In:  RMODE=0 FARG=99 RX=Real:"9.999999999999999999999999999999999E6144":DMS
+Out: EC=0 RX=Real:"9.999999999999999999999999999999999E6144":DMS
+
+; Rectangular complex matrices round each component independently.
+Func: fnRdp
+In:  CM=RECT RMODE=0 FARG=2 RX=CxMa:"M1,2[1.2345i-2.675,-9.995i0.004999]"
+Out: EC=0 RX=CxMa:"M1,2[1.23i-2.68,-10.00i0.00]"
+Func: fnRsd
+In:  CM=RECT RMODE=0 FARG=3 RX=CxMa:"M1,2[1.2345i-2.675,-9.995i0.004999]"
+Out: EC=0 RX=CxMa:"M1,2[1.23i-2.68,-10.0i0.00500]"
+
+; Polar mode rounds magnitude and radian angle before returning to rectangular storage.
+Func: fnRdp
+In:  CM=POLAR RMODE=0 FARG=2 RX=Cplx:"0i2"
+Out: EC=0 RX=Cplx:"0.001592653421466650970817067290708372i1.999999365863669240421059847646654"
+Func: fnRsd
+In:  CM=POLAR RMODE=0 FARG=3 RX=CxMa:"M1,2[0i2,3i4]"
+Out: EC=0 RX=CxMa:"M1,2[0.001592653421466650970817067290708372i1.999999365863669240421059847646654,3.001180741258794277485174481431631i3.999114171700692282698900810340554]"
+
+; Time values retain the p39 base-sixty conversion route.
+Func: fnRdp
+In:  RMODE=0 FARG=3 RX=Time:"12:34:56.789"
+Out: EC=0 RX=Time:"12:35:00"
+Func: fnRsd
+In:  RMODE=0 FARG=4 RX=Time:"12:34:56.789"
+Out: EC=0 RX=Time:"12:35:00"
+
+Func: fnRdp
+In:  RMODE=0 FARG=4 RX=Time:"12:34:56.789"
+Out: EC=0 RX=Time:"12:34:57"
+Func: fnRdp
+In:  RMODE=0 FARG=5 RX=Time:"12:34:56.789"
+Out: EC=0 RX=Time:"12:34:56.8"
+Func: fnRsd
+In:  RMODE=0 FARG=6 RX=Time:"12:34:56.789"
+Out: EC=0 RX=Time:"12:34:57"
+Func: fnRsd
+In:  RMODE=0 FARG=7 RX=Time:"12:34:56.789"
+Out: EC=0 RX=Time:"12:34:56.8"
+
+; Conversion must not move seconds into an adjacent minute field.
+Func: fnRdp
+In:  RMODE=0 FARG=2 RX=Time:"00:00:41.918"
+Out: EC=0 RX=Time:"00:00:00"
+Func: fnRsd
+In:  RMODE=0 FARG=1 RX=Time:"00:00:41.918"
+Out: EC=0 RX=Time:"00:00:40"
+
+Func: fnRdp
+In:  RMODE=0 FARG=2 RX=Time:"00:00:50.00000000000000000000000000000001"
+Out: EC=0 RX=Time:"00:01:00"
+Func: fnRdp
+In:  RMODE=0 FARG=2 RX=Time:"-00:01:41.918"
+Out: EC=0 RX=Time:"-00:01:00"
+
+; Ordinary special values do not enter decimal arithmetic.
+Func: fnRdp
+In:  FL_SPCRES=1 RMODE=0 FARG=2 RX=Real:"inf"
+Out: EC=0 RX=Real:"inf"
+Func: fnRsd
+In:  FL_SPCRES=1 RMODE=0 FARG=2 RX=Real:"NaN"
+Out: EC=0 RX=Real:"NaN"
