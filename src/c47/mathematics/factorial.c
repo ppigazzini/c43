@@ -119,10 +119,16 @@ static void factShoI(void) {
 
 
 static void factReal(void) {
-  real_t x;
+  real_t x, firstInexact;
+  realContext_t *realContext = &ctxtReal39;
 
   if(getRegisterAsReal(REGISTER_X, &x)) {
-    WP34S_Factorial(&x, &x, &ctxtReal39);
+    uInt32ToReal(37u, &firstInexact);
+    if(!realIsSpecial(&x) && realIsAnInteger(&x) &&
+       realCompareGreaterEqual(&x, const_0) && realCompareLessThan(&x, &firstInexact)) {
+      realContext = &ctxtReal34;
+    }
+    WP34S_Factorial(&x, &x, realContext);
     convertRealToResultRegister(&x, REGISTER_X, amNone);
   }
 }
