@@ -50,12 +50,17 @@ Out: EC=24 FL_ASLIFT=0 RX=Stri:"String test"
 ;=======================================
 ; lnGamma(Real Matrix)
 ;=======================================
+Func: fnLnGamma
+In:  RMODE=0 FL_ASLIFT=0 FL_CPXRES=0 RX=ReMa:"M1,2[1.000000000000000000000000000000001,-41.00000000000000000000000000000001]"
+Out: EC=0 FL_CPXRES=0 FL_ASLIFT=1 RL=ReMa:"M1,2[1.000000000000000000000000000000001,-41.00000000000000000000000000000001]" RX=ReMa:"M1,2[-5.772156649015328606065120900824016e-34,-40.35148880565224134434457143726477]"
 
 
 
 ;=======================================
 ; lnGamma(Complex Matrix)
 ;=======================================
+In:  RMODE=0 FL_ASLIFT=0 FL_CPXRES=0 RX=CxMa:"M1,1[-41.00000000000000000000000000000001i1e-34]"
+Out: EC=0 FL_CPXRES=1 FL_ASLIFT=1 RL=CxMa:"M1,1[-41.00000000000000000000000000000001i1e-34]" RX=CxMa:"M1,1[-40.35153880315240799851223802060524i-131.9368917840846507772246819815298]"
 
 
 
@@ -192,3 +197,91 @@ Out: EC=0 FL_CPXRES=1 FL_ASLIFT=1 RL=Cplx:"-100000 i 0.5" RX=Cplx:"-1051298.9106
 ; zero of lnGamma at z=2: residue is O(eps^2) built from O(1) terms
 In:  AM=DEG FL_ASLIFT=0 FL_CPXRES=0 RX=Cplx:"2 i 0.1"
 Out: EC=0 FL_CPXRES=1 FL_ASLIFT=1 RL=Cplx:"2 i 0.1" RX=Cplx:"-0.0032226151388219145093858078268474839407529993991684918026082611 i 0.042345712074442310026955179756001601821472861613665391035628026" ; High-precision reference
+
+
+;=======================================
+; Lanczos context and pole reduction
+;=======================================
+; Independent 768-bit MPFR values. Subtraction asserts digit 34 under every result rounding mode near a zero of lnGamma.
+Func: fnLnGamma
+In:  RMODE=0 FL_ASLIFT=0 FL_CPXRES=0 RZ=Real:"1e70" RY=Real:"-5.772156649015328606065120900824016e-34" RX=Real:"1.000000000000000000000000000000001"
+Out: EC=0
+Func: fnSubtract
+Out: EC=0
+Func: fnMultiply
+Out: EC=0 RX=Real:"0"
+
+Func: fnLnGamma
+In:  RMODE=1 FL_ASLIFT=0 FL_CPXRES=0 RZ=Real:"1e70" RY=Real:"-5.772156649015328606065120900824016e-34" RX=Real:"1.000000000000000000000000000000001"
+Out: EC=0
+Func: fnSubtract
+Out: EC=0
+Func: fnMultiply
+Out: EC=0 RX=Real:"0"
+
+Func: fnLnGamma
+In:  RMODE=2 FL_ASLIFT=0 FL_CPXRES=0 RZ=Real:"1e70" RY=Real:"-5.772156649015328606065120900824016e-34" RX=Real:"1.000000000000000000000000000000001"
+Out: EC=0
+Func: fnSubtract
+Out: EC=0
+Func: fnMultiply
+Out: EC=0 RX=Real:"0"
+
+Func: fnLnGamma
+In:  RMODE=3 FL_ASLIFT=0 FL_CPXRES=0 RZ=Real:"1e70" RY=Real:"-5.772156649015328606065120900824017e-34" RX=Real:"1.000000000000000000000000000000001"
+Out: EC=0
+Func: fnSubtract
+Out: EC=0
+Func: fnMultiply
+Out: EC=0 RX=Real:"0"
+
+Func: fnLnGamma
+In:  RMODE=4 FL_ASLIFT=0 FL_CPXRES=0 RZ=Real:"1e70" RY=Real:"-5.772156649015328606065120900824016e-34" RX=Real:"1.000000000000000000000000000000001"
+Out: EC=0
+Func: fnSubtract
+Out: EC=0
+Func: fnMultiply
+Out: EC=0 RX=Real:"0"
+
+Func: fnLnGamma
+In:  RMODE=5 FL_ASLIFT=0 FL_CPXRES=0 RZ=Real:"1e70" RY=Real:"-5.772156649015328606065120900824016e-34" RX=Real:"1.000000000000000000000000000000001"
+Out: EC=0
+Func: fnSubtract
+Out: EC=0
+Func: fnMultiply
+Out: EC=0 RX=Real:"0"
+
+Func: fnLnGamma
+In:  RMODE=6 FL_ASLIFT=0 FL_CPXRES=0 RZ=Real:"1e70" RY=Real:"-5.772156649015328606065120900824017e-34" RX=Real:"1.000000000000000000000000000000001"
+Out: EC=0
+Func: fnSubtract
+Out: EC=0
+Func: fnMultiply
+Out: EC=0 RX=Real:"0"
+
+; The exact remainder retains the distance from the pole before multiplication by pi.
+Func: fnLnGamma
+In:  RMODE=0 FL_ASLIFT=0 FL_CPXRES=0 RZ=Real:"1e40" RY=Real:"-40.35148880565224134434457143726477" RX=Real:"-41.00000000000000000000000000000001"
+Out: EC=0
+Func: fnSubtract
+Out: EC=0
+Func: fnMultiply
+Out: EC=0 RX=Real:"0"
+
+; Independent 1024-bit Spouge value with Stirling-based winding selection.
+Func: fnLnGamma
+In:  RMODE=0 FL_ASLIFT=0 FL_CPXRES=0 RZ=Real:"1e40" RY=Cplx:"-40.35153880315240799851223802060524 i -131.9368917840846507772246819815298" RX=Cplx:"-41.00000000000000000000000000000001 i 1e-34"
+Out: EC=0
+Func: fnSubtract
+Out: EC=0
+Func: fnMultiply
+Out: EC=0 RX=Cplx:"0 i 0"
+
+; The Stirling reference selects the winding integer for a large imaginary component.
+Func: fnLnGamma
+In:  RMODE=0 FL_ASLIFT=0 FL_CPXRES=0 RZ=Real:"1e40" RY=Cplx:"-7944.622530513054073436031918421655 i 37569.06834866033993788122340388157" RX=Cplx:"-10.25 i 5000"
+Out: EC=0
+Func: fnSubtract
+Out: EC=0
+Func: fnMultiply
+Out: EC=0 RX=Cplx:"0 i 0"

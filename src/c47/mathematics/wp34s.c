@@ -1488,20 +1488,20 @@ static void WP34S_Calc_Gamma_LnGamma_Lanczos(const real_t *xin, real_t *res, boo
   int32_t k, savedContextDigits;
 
   savedContextDigits = realContext->digits;
-  if(realContext->digits < 51) {
-    realContext->digits = 51;
+  if(realContext->digits < 75) {
+    realContext->digits = 75;
   }
 
   realSubtract(xin, const_1, &x, realContext);
   realSetZero(&s);
   realAdd(&x, const_29, &t, realContext);
   for(k=28; k>=0; k--) {
-    realDivide((real_t *)(((uint8_t *)const51_gammaC01) + k*REAL_SIZE_IN_BYTES(51)), &t, &u, realContext);
+    realDivide((real_t *)(((uint8_t *)const75_gammaC01) + k*REAL_SIZE_IN_BYTES(75)), &t, &u, realContext);
     realSubtract(&t, const_1, &t, realContext);
     realAdd(&s, &u, &s, realContext);
   }
 
-  realAdd(&s, const51_gammaC00, &t, realContext);
+  realAdd(&s, const75_gammaC00, &t, realContext);
   WP34S_Ln(&t, &s, realContext);
 
   //  r = z + g + 0.5;
@@ -1588,8 +1588,25 @@ static void WP34S_Gamma_LnGamma(const real_t *xin, const bool_t calculateLnGamma
   WP34S_Calc_Gamma_LnGamma_Lanczos(&t, res, calculateLnGamma, realContext); // t=1-xin or t=xin and res=gamma(xin) or res=lngamma(xin) or res=gamma(1-xin) or res=lngamma(1-xin)
 
   if(reflect) {
-    // figure out xin * PI mod 2PI
+    // Reduce to [-0.5, 0.5] before multiplying by pi, preserving the full distance from a pole without forming an angle close to an integer multiple of pi first.
     WP34S_Mod(xin, const_2, &t, realContext);
+    if(realCompareGreaterThan(&t, const_1on2)) {
+      if(realCompareGreaterThan(&t, const_3on2)) {
+        realSubtract(&t, const_2, &t, realContext);
+      }
+      else {
+        realSubtract(const_1, &t, &t, realContext);
+      }
+    }
+    else if(realIsNegative(&t)) {
+      realMinus(&t, &x, realContext);
+      if(realCompareGreaterThan(&x, const_3on2)) {
+        realAdd(&t, const_2, &t, realContext);
+      }
+      else if(realCompareGreaterThan(&x, const_1on2)) {
+        realSubtract(const__1, &t, &t, realContext);
+      }
+    }
     realMultiply(&t, const39_pi, &t, realContext);                            // t = xin·pi
     C47_WP34S_SinCosTanTaylor_temp75(&t, false, &x, NULL, NULL, realContext); // x = sin(xin·pi)
 
@@ -2008,8 +2025,8 @@ static void WP34S_CalcComplexLnGamma_Lanczos(const real_t *zReal, const real_t *
   int32_t savedContextDigits;
 
   savedContextDigits = realContext->digits;
-  if(realContext->digits < 51) {
-    realContext->digits = 51;
+  if(realContext->digits < 75) {
+    realContext->digits = 75;
   }
 
   realSetZero(&uReal);
@@ -2017,12 +2034,12 @@ static void WP34S_CalcComplexLnGamma_Lanczos(const real_t *zReal, const real_t *
   realAdd(zReal, const_29, &tReal, realContext);
   realCopy(zImag, &tImag);
   for(k=28; k>=0; k--) {
-    divRealComplex((real_t *)(((uint8_t *)const51_gammaC01) + k*REAL_SIZE_IN_BYTES(51)), &tReal, &tImag, &sReal, &sImag, realContext);
+    divRealComplex((real_t *)(((uint8_t *)const75_gammaC01) + k*REAL_SIZE_IN_BYTES(75)), &tReal, &tImag, &sReal, &sImag, realContext);
     realSubtract(&tReal, const_1, &tReal, realContext);
     realAdd(&uReal, &sReal, &uReal, realContext);
     realAdd(&uImag, &sImag, &uImag, realContext);
   }
-  realAdd(&uReal, const51_gammaC00, &tReal, realContext);
+  realAdd(&uReal, const75_gammaC00, &tReal, realContext);
   realCopy(&uImag, &tImag);
   lnComplex(&tReal, &tImag, &sReal, &sImag, realContext);  // (s1, s2)
 
@@ -2048,6 +2065,7 @@ static void WP34S_ComplexGammaLnGamma(const real_t *zReal, const real_t *zImag, 
   real_t sinPiZReal, tReal, uReal, xReal;
   real_t sinPiZImag, tImag, uImag, xImag;
   bool_t reflect = false;
+  bool_t negateSin = false;
 
   // Check for special cases
   if(realIsSpecial(zReal) || realIsSpecial(zImag)) {
@@ -2099,9 +2117,34 @@ static void WP34S_ComplexGammaLnGamma(const real_t *zReal, const real_t *zImag, 
 
   // Finally invert if we started with a negative argument
   if(reflect) {
-    realMultiply(zReal, const39_pi, &tReal, realContext);
+    // Reduce the real component before multiplying by pi and record the parity of the removed integer, which determines the sign of both sine components.
+    WP34S_Mod(zReal, const_2, &tReal, realContext);
+    if(realCompareGreaterThan(&tReal, const_1on2)) {
+      if(realCompareGreaterThan(&tReal, const_3on2)) {
+        realSubtract(&tReal, const_2, &tReal, realContext);
+      }
+      else {
+        realSubtract(&tReal, const_1, &tReal, realContext);
+        negateSin = true;
+      }
+    }
+    else if(realIsNegative(&tReal)) {
+      realMinus(&tReal, &uReal, realContext);
+      if(realCompareGreaterThan(&uReal, const_3on2)) {
+        realAdd(&tReal, const_2, &tReal, realContext);
+      }
+      else if(realCompareGreaterThan(&uReal, const_1on2)) {
+        realAdd(&tReal, const_1, &tReal, realContext);
+        negateSin = true;
+      }
+    }
+    realMultiply(&tReal, const39_pi, &tReal, realContext);
     realMultiply(zImag, const39_pi, &tImag, realContext);
     sinComplex(&tReal, &tImag, &sinPiZReal, &sinPiZImag, realContext);
+    if(negateSin) {
+      realMinus(&sinPiZReal, &sinPiZReal, realContext);
+      realMinus(&sinPiZImag, &sinPiZImag, realContext);
+    }
     if(!calculateLnGamma) {
       mulComplexComplex(&sinPiZReal, &sinPiZImag, resReal, resImag, &uReal, &uImag, realContext);
       divRealComplex(const39_pi, &uReal, &uImag, resReal, resImag, realContext);
