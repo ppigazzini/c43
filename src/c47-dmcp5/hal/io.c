@@ -13,6 +13,7 @@ static bool_t _ioReadEnabled  = false;
 static int _file_selection_helper(const char *title, const char *base_dir, const char *ext, file_sel_fn_t sel_fn, int isSave, char *filename) {
   check_create_dir(base_dir);
   int ret = file_selection_screen(title, base_dir, ext, sel_fn, isSave, isSave, filename);
+  clearScreenStatusBar(204);
   screenUpdatingMode = SCRUPD_AUTO;
   return (ret == MRET_EXIT ? FILE_CANCEL : FILE_OK);
 }
@@ -303,6 +304,7 @@ void show_warning(char *str) {
       break;
     }
   }
+  clearScreenStatusBar(205);
   screenUpdatingMode = SCRUPD_AUTO;
 }
 
