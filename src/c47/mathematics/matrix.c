@@ -68,6 +68,7 @@ static void matrixFinishAccumulator(const real_t *sum, const real_t *correction,
 
   #define eigenTolerance          (min(70, toleranceDigits*2))
   #define blockDetectionTolerance 40
+  #define finalBlockTolerance     30
   #define POST_QR_RELATIVE_BLOCK_CHECK
   #define symmetricTolerance      30
   #define eigenNoiseThreshold     70                                              // clamp rediculously small numbers to zero if smaller than 10^-eigenZeroing
@@ -5727,6 +5728,50 @@ static bool_t isProblematicMatrix(const real_t *matrix, uint16_t size) {
 }
 
 
+/**
+ * scaleEigenMatrix - multiply every finite component by one common exact decimal power so the absolute QR tolerances are relative to the largest input component.
+ */
+static int32_t scaleEigenMatrix(real_t *matrix, uint16_t size) {
+  int32_t scale = -999999;
+
+  for(uint32_t i = 0; i < (uint32_t)size * size * 2; i++) {
+    if(realIsSpecial(matrix + i)) {
+      return 0;
+    }
+    if(!realIsZero(matrix + i)) {
+      scale = max(scale, realGetExponent(matrix + i));
+    }
+  }
+  if(scale == -999999 || scale == 0) {
+    return 0;
+  }
+  for(uint32_t i = 0; i < (uint32_t)size * size * 2; i++) {
+    if(!realIsZero(matrix + i) && !realIsSpecial(matrix + i)) {
+      matrix[i].exponent -= scale;
+    }
+  }
+  return scale;
+}
+
+
+/**
+ * rescaleEigenvalues - multiply the diagonal eigenvalues by the inverse decimal power from scaleEigenMatrix.
+ */
+static void rescaleEigenvalues(real_t *eig, uint16_t size, int32_t scale) {
+  if(scale == 0) {
+    return;
+  }
+  for(uint16_t i = 0; i < size; i++) {
+    for(uint16_t component = 0; component < 2; component++) {
+      real_t *value = eig + (i * size + i) * 2 + component;
+      if(!realIsZero(value) && !realIsSpecial(value)) {
+        value->exponent += scale;
+      }
+    }
+  }
+}
+
+
 
 
 static void QR_decomposition_householder(const real_t *mat, uint16_t size, real_t *q, real_t *r, realContext_t *realContext) {
@@ -5817,11 +5862,10 @@ static void QR_decomposition_householder(const real_t *mat, uint16_t size, real_
       }
       realSquareRoot(&sum, &sum, realContext);
 
-      // Calculate v = u / ||u|| with bounds checking: Create minimum threshold based on realContext precision: Currently for 75 digits precision, use 1E-75 as effective zero
+      // Calculate v = u / ||u|| with a precision-dependent zero threshold.
       real_t min_norm;
-      char threshold_str[20];
-      sprintf(threshold_str, "1E-%d", (int)(realContext->digits));
-      stringToReal(threshold_str, &min_norm, realContext);
+      realSetOne(&min_norm);
+      min_norm.exponent -= realContext->digits;
 
       for(i = 0; i < (size - j); i++) {
         if(realCompareLessThan(&sum, &min_norm)) {
@@ -6856,6 +6900,103 @@ static void solveEigenBlock(real_t *a, real_t *eig, uint16_t size, int first_unc
 }
 
 
+/**
+ * calculateSymmetricEigenvalues - compute the eigenvalues of an exact real symmetric matrix with cyclic Jacobi rotations.
+ */
+static bool_t calculateSymmetricEigenvalues(real_t *matrix, uint16_t size, realContext_t *realContext) {
+  for(uint32_t i = 0; i < (uint32_t)size * size * 2; i++) {
+    if(realIsSpecial(matrix + i)) {
+      return false;
+    }
+  }
+  for(uint16_t row = 0; row < size; row++) {
+    for(uint16_t column = row; column < size; column++) {
+      if(!realIsZero(matrix + (row * size + column) * 2 + 1) ||
+         !realIsZero(matrix + (column * size + row) * 2 + 1) ||
+         !realCompareEqual(matrix + (row * size + column) * 2, matrix + (column * size + row) * 2)) {
+        return false;
+      }
+    }
+  }
+
+  const uint32_t iterationLimit = (uint32_t)size * 12 + 24;
+  for(uint32_t iteration = 0; iteration < iterationLimit; iteration++) {
+    for(uint16_t p = 0; p + 1 < size; p++) {
+      for(uint16_t q = p + 1; q < size; q++) {
+        real_t *apq = matrix + (p * size + q) * 2;
+        if(realIsZero(apq)) {
+          continue;
+        }
+
+        real_t tau, denominator, magnitude, t, c, s, term;
+        realSubtract(matrix + (q * size + q) * 2, matrix + (p * size + p) * 2, &tau, realContext);
+        realMultiply(apq, const_2, &denominator, realContext);
+        realDivide(&tau, &denominator, &tau, realContext);
+        realCopyAbs(&tau, &magnitude);
+        realFMA(&magnitude, &magnitude, const_1, &denominator, realContext);
+        realSquareRoot(&denominator, &denominator, realContext);
+        realAdd(&magnitude, &denominator, &denominator, realContext);
+        realDivide(const_1, &denominator, &t, realContext);
+        if(realIsNegative(&tau)) {
+          realChangeSign(&t);
+        }
+
+        realFMA(&t, &t, const_1, &denominator, realContext);
+        realSquareRoot(&denominator, &denominator, realContext);
+        realDivide(const_1, &denominator, &c, realContext);
+        realMultiply(&t, &c, &s, realContext);
+
+        realMultiply(&t, apq, &term, realContext);
+        realSubtract(matrix + (p * size + p) * 2, &term, matrix + (p * size + p) * 2, realContext);
+        realAdd(matrix + (q * size + q) * 2, &term, matrix + (q * size + q) * 2, realContext);
+        realSetZero(apq);
+        realSetZero(matrix + (q * size + p) * 2);
+
+        for(uint16_t k = 0; k < size; k++) {
+          if(k == p || k == q) {
+            continue;
+          }
+          real_t oldP, oldQ, newP, newQ;
+          realCopy(matrix + (k * size + p) * 2, &oldP);
+          realCopy(matrix + (k * size + q) * 2, &oldQ);
+          realMultiply(&c, &oldP, &newP, realContext);
+          realMultiply(&s, &oldQ, &term, realContext);
+          realSubtract(&newP, &term, &newP, realContext);
+          realMultiply(&c, &oldQ, &newQ, realContext);
+          realFMA(&s, &oldP, &newQ, &newQ, realContext);
+          realCopy(&newP, matrix + (k * size + p) * 2);
+          realCopy(&newP, matrix + (p * size + k) * 2);
+          realCopy(&newQ, matrix + (k * size + q) * 2);
+          realCopy(&newQ, matrix + (q * size + k) * 2);
+        }
+      }
+    }
+
+    real_t offDiagonalMax, diagonalMax, magnitude, tolerance;
+    realSetZero(&offDiagonalMax);
+    realSetOne(&diagonalMax);
+    for(uint16_t row = 0; row < size; row++) {
+      realCopyAbs(matrix + (row * size + row) * 2, &magnitude);
+      if(realCompareLessThan(&diagonalMax, &magnitude)) {
+        realCopy(&magnitude, &diagonalMax);
+      }
+      for(uint16_t column = row + 1; column < size; column++) {
+        realCopyAbs(matrix + (row * size + column) * 2, &magnitude);
+        if(realCompareLessThan(&offDiagonalMax, &magnitude)) {
+          realCopy(&magnitude, &offDiagonalMax);
+        }
+      }
+    }
+    realCopy(&diagonalMax, &tolerance);
+    tolerance.exponent -= 60;
+    if(realCompareLessThan(&offDiagonalMax, &tolerance)) {
+      return true;
+    }
+  }
+  return false;
+}
+
+
 
 #if !defined(OPTION_SLVP_POLY)                                                                     // SLVP feeds its companion matrix through here; without it the engine stays file-local
 static
@@ -6911,6 +7052,7 @@ void calculateEigenvalues(real_t *a, real_t *q, real_t *r, real_t *eig, real_t *
     #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
   }
 
+  const int32_t eigenScale = scaleEigenMatrix(a, size);
   bool_t is_real_symmetric = isRealSymmetric(a, size, realContext);
   #if defined(EIGENDEBUG) || defined(EIGENDEBUGMINIMAL)
     if(is_real_symmetric) {
@@ -6981,14 +7123,20 @@ void calculateEigenvalues(real_t *a, real_t *q, real_t *r, real_t *eig, real_t *
   if(size == 2) {
     calculateEigenvalues22(a, size, eig, eig + 1, eig + 6, eig + 7, is_real_symmetric, realContext);
     sortEigenvalues(eig, size, 0, (size + 1) / 2, size - 1, realContext);
-    dropNoise(eig, size, toleranceDigits);
+    dropNoise(eig, size, 39);
   }
   else if(size == 3) {
     calculateEigenvalues33(a, size, eig, eig + 1, eig + 8, eig + 9, eig + 16, eig + 17, is_real_symmetric, realContext);
     sortEigenvalues(eig, size, 0, (size + 1) / 2, size - 1, realContext);
-    dropNoise(eig, size, toleranceDigits);
+    dropNoise(eig, size, 39);
   }
   else { //size > 3
+    if(is_real_symmetric && calculateSymmetricEigenvalues(eig, size, realContext)) {
+      sortEigenvalues(eig, size, 0, (size + 1) / 2, size - 1, realContext);
+      dropNoise(eig, size, 39);
+      goto eigenvaluesDone;
+    }
+
     #if defined(EIGENDEBUGMINIMAL) || defined(EIGENDEBUG)
       printf("None found, continue setting up QR solve\n");
     #endif //EIGENDEBUGMINIMAL) || defined(EIGENDEBUG)
@@ -7685,13 +7833,13 @@ if(iteration % 20 == 0) {
 
     #if defined(POST_QR_RELATIVE_BLOCK_CHECK)
       // Compute relative threshold based on average diagonal magnitude
-      real_t diag_sum, avg_diag, rel_threshold;
+      real_t diag_sum, avg_diag, rel_threshold, matrixSize;
       sumOfSubSupDiagonalAll("", eig, NULL, size, size, DIAG, &diag_sum, true, realContext);
       // avg_diag = diag_sum / size
-      realCopy(&diag_sum, &avg_diag);
-      avg_diag.exponent -= size;  // Divide by size (~14 ≈ 10)
+      int32ToReal(size, &matrixSize);
+      realDivide(&diag_sum, &matrixSize, &avg_diag, realContext);
       realCopy(&avg_diag, &rel_threshold);
-      rel_threshold.exponent -= 10;
+      rel_threshold.exponent -= finalBlockTolerance;
     #endif //POST_QR_RELATIVE_BLOCK_CHECK
 
 
@@ -7817,7 +7965,7 @@ if(iteration % 20 == 0) {
       printf("=== END CONDITION NUMBER CHECK ===\n");
     #endif
 
-    dropNoise(eig, size, toleranceDigits - extraDigits);
+    dropNoise(eig, size, 39);
 
 
                                                                 #if defined(EIGENDEBUG) || defined(EIGENDEBUGMINIMAL)
@@ -7872,6 +8020,8 @@ if(iteration % 20 == 0) {
                                                                   printf("=== END VERIFICATION ===\n");
                                                                 #endif // EIGENDEBUG
 
+eigenvaluesDone:
+  rescaleEigenvalues(eig, size, eigenScale);
   if((--currentSolverNestingDepth) == 0) {
     clearSystemFlag(FLAG_SOLVING);
   }
@@ -7885,7 +8035,7 @@ if(iteration % 20 == 0) {
 static void calculateEigenvectors(const any34Matrix_t *matrix, bool_t isComplex, real_t *a, real_t *q, real_t *r, real_t *eig, realContext_t *realContext) {
   // Call after the eigenvalues are calculated!
   const uint16_t size = matrix->header.matrixRows;
-  uint16_t       i, j, k;
+  uint16_t       i, j, k = 0;
   real_t         *v = NULL;
   uint16_t       freeUnknowns = 1;
   uint16_t       duplicateEigenvalueCount = 0;
@@ -7895,11 +8045,6 @@ static void calculateEigenvectors(const any34Matrix_t *matrix, bool_t isComplex,
   if(matrix->header.matrixRows == matrix->header.matrixColumns) {
     for(i = 0; i < size * size * 2; i++) {
       realSetZero(r + i);
-    }
-    for(k = 0; k < size; k++) {
-      // Round to 34 digits
-      realPlus(eig + (k * size + k) * 2,     eig + (k * size + k) * 2,     &ctxtReal34);
-      realPlus(eig + (k * size + k) * 2 + 1, eig + (k * size + k) * 2 + 1, &ctxtReal34);
     }
 
     // Fast path: diagonal matrix has trivial unit eigenvectors permuted to match the eigenvalue ordering. The augmented-system technique below
@@ -8246,6 +8391,31 @@ static void complexEigenvalues(const complex34Matrix_t *matrix, complex34Matrix_
 }
 
 
+/**
+ * normaliseEigenvectorColumns - scale every real or complex column to Euclidean unit norm.
+ */
+static void normaliseEigenvectorColumns(real_t *vectors, uint16_t size, realContext_t *realContext) {
+  for(uint16_t column = 0; column < size; column++) {
+    real_t sum;
+    realSetZero(&sum);
+    for(uint16_t row = 0; row < size; row++) {
+      real_t term;
+      realFMA(vectors + (row * size + column) * 2, vectors + (row * size + column) * 2, &sum, &term, realContext);
+      realCopy(&term, &sum);
+      realFMA(vectors + (row * size + column) * 2 + 1, vectors + (row * size + column) * 2 + 1, &sum, &term, realContext);
+      realCopy(&term, &sum);
+    }
+    realSquareRoot(&sum, &sum, realContext);
+    if(!realIsZero(&sum) && !realIsSpecial(&sum)) {
+      for(uint16_t row = 0; row < size; row++) {
+        realDivide(vectors + (row * size + column) * 2,     &sum, vectors + (row * size + column) * 2,     realContext);
+        realDivide(vectors + (row * size + column) * 2 + 1, &sum, vectors + (row * size + column) * 2 + 1, realContext);
+      }
+    }
+  }
+}
+
+
 static void realEigenvectors(const real34Matrix_t *matrix, real34Matrix_t *res, real34Matrix_t *ires) {
   const uint16_t size = matrix->header.matrixRows;
   real_t *bulk, *a, *q, *r, *eig, *previousDiagonal;
@@ -8306,25 +8476,7 @@ static void realEigenvectors(const real34Matrix_t *matrix, real34Matrix_t *res, 
         }
       }
 
-      // Normalize
-      for(j = 0; j < size; j++) {
-        real_t sum;
-        realSetZero(&sum);
-        for(i = 0; i < size; i++) {
-          real_t temp_r1, temp_r2;
-          realFMA(r + (i * size + j) * 2,     r + (i * size + j) * 2,     &sum, &temp_r1, eigenContext);
-          realCopy(&temp_r1, &sum);
-          realFMA(r + (i * size + j) * 2 + 1, r + (i * size + j) * 2 + 1, &sum, &temp_r2, eigenContext);
-          realCopy(&temp_r2, &sum);
-        }
-        realSquareRoot(&sum, &sum, eigenContext);
-        if(!realIsZero(&sum) && !realIsSpecial(&sum)) {
-          for(i = 0; i < size; i++) {
-            realDivide(r + (i * size + j) * 2,     &sum, r + (i * size + j) * 2,     eigenContext);
-            realDivide(r + (i * size + j) * 2 + 1, &sum, r + (i * size + j) * 2 + 1, eigenContext);
-          }
-        }
-      }
+      normaliseEigenvectorColumns(r, size, eigenContext);
 
       // Write back
       if(matrix == res || realMatrixInit(res, size, size)) {
@@ -8424,6 +8576,8 @@ static void complexEigenvectors(const complex34Matrix_t *matrix, complex34Matrix
           goto fail;
         }
       }
+
+      normaliseEigenvectorColumns(r, size, eigenContext);
 
       // Write back
       if(matrix == res || complexMatrixInit(res, size, size)) {

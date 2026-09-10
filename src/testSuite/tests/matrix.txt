@@ -1368,18 +1368,10 @@ Out: EC=11 FL_CPXRES=1 FL_ASLIFT=0 RL=CxMa:"M12,12[0i0,1i0,0i0,0i0,0i0,0i0,0i0,0
 
 ; ===== EIGENVECTOR BUGS =========
 ; ----------------------------------------------------------------------------
-; BUG: EIGVEC-COMPLEX-HERMITIAN-UNNORMALIZED
-; Symptom: For complex Hermitian input [[2,i],[-i,2]] the engine returns
-; eigenvectors (1, -i) and (1, i) instead of dividing by sqrt(2). The real
-; path normalizes correctly; the complex path appears to skip the final
-; normalization step.
-; Likely location: complexEigenvectors after calculateEigenvectors call,
-; missing equivalent of the normalization loop that realEigenvectors does.
-; Re-enable test 025 when fixed.
-; ----------------------------------------------------------------------------
-; TIMER: EIGVEC 025 2x2 Hermitian complex, real eigenvalues from complex input
-; In: FL_ASLIFT=0 FL_CPXRES=1 IM=2COMPL RX=CxMa:"M2,2[2i0,0i1,0i-1,2i0]"
-; Out: EC=0 FL_CPXRES=1 FL_ASLIFT=1 RL=CxMa:"M2,2[2i0,0i1,0i-1,2i0]" RX=CxMa:"M2,2[0.707106781186547524400844362104849039285i0,0.707106781186547524400844362104849039285i0,0i-0.707106781186547524400844362104849039285,0i0.707106781186547524400844362104849039285]"
+; Complex Hermitian columns use the same Euclidean unit norm as real columns.
+TIMER: EIGVEC 025 2x2 Hermitian complex, real eigenvalues from complex input
+In: FL_ASLIFT=0 FL_CPXRES=1 IM=2COMPL RX=CxMa:"M2,2[2i0,0i1,0i-1,2i0]"
+Out: EC=0 FL_CPXRES=1 FL_ASLIFT=1 RL=CxMa:"M2,2[2i0,0i1,0i-1,2i0]" RX=CxMa:"M2,2[0.707106781186547524400844362104849039285i0,0.707106781186547524400844362104849039285i0,0i-0.707106781186547524400844362104849039285,0i0.707106781186547524400844362104849039285]"
 ; Wolfram: Eigensystem[{{2,I},{-I,2}}]
 ; Hermitian -> real eigenvalues {3, 1}.
 
