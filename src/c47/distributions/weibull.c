@@ -23,14 +23,16 @@
       goto err;
     }
 
-    if(realIsNegative(x)) {
-      displayDomainErrorMessage(ERROR_ARG_EXCEEDS_FUNCTION_DOMAIN, ERR_REGISTER_LINE, REGISTER_X);
-      #if (EXTRA_INFO_ON_CALC_ERROR == 1)
-        moreInfoOnError("In function checkParamWeibull:", "cannot calculate for x < 0", NULL, NULL);
-      #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
+    if(realIsNaN(x)) {
+      if(!getSystemFlag(FLAG_SPCRES)) {
+        displayDomainErrorMessage(ERROR_ARG_EXCEEDS_FUNCTION_DOMAIN, ERR_REGISTER_LINE, REGISTER_X);
+        #if (EXTRA_INFO_ON_CALC_ERROR == 1)
+          moreInfoOnError("In function checkParamWeibull:", "x is NaN", NULL, NULL);
+        #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
+      }
       goto err;
     }
-    else if(realIsZero(shape) || realIsNegative(shape) || realIsZero(scale) || realIsNegative(scale)) {
+    else if(realIsSpecial(shape) || realCompareLessEqual(shape, const_0) || realIsSpecial(scale) || realCompareLessEqual(scale, const_0)) {
       displayDomainErrorMessage(ERROR_INVALID_DISTRIBUTION_PARAM, ERR_REGISTER_LINE, REGISTER_X);
       #if (EXTRA_INFO_ON_CALC_ERROR == 1)
         moreInfoOnError("In function checkParamWeibull:", "cannot calculate for b " STD_LESS_EQUAL " 0 or t " STD_LESS_EQUAL " 0", NULL, NULL);
@@ -51,7 +53,7 @@
     real_t val, shape, lifetime, ans;
 
     if(checkParamWeibull(&val, &shape, &lifetime)) {
-      WP34S_Pdf_Weib(&val, &lifetime, &shape, &ans, &ctxtReal39);
+      WP34S_Pdf_Weib(&val, &lifetime, &shape, &ans, &ctxtReal51);
       convertRealToResultRegister(&ans, REGISTER_X, amNone);
       adjustResult(REGISTER_X, false, false, REGISTER_X, -1, -1);
     }
@@ -82,12 +84,14 @@
 
     if(checkParamWeibull(&val, &shape, &lifetime)) {
       if(realCompareLessEqual(&val, const_0) || realCompareGreaterEqual(&val, const_1)) {
-        displayDomainErrorMessage(ERROR_ARG_EXCEEDS_FUNCTION_DOMAIN, ERR_REGISTER_LINE, REGISTER_X);
-        #if (EXTRA_INFO_ON_CALC_ERROR == 1)
-          moreInfoOnError("In function fnWeibullI:", "the argument must be 0 < x < 1", NULL, NULL);
-        #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
         if(getSystemFlag(FLAG_SPCRES)) {
           convertRealToResultRegister(const_NaN, REGISTER_X, amNone);
+        }
+        else {
+          displayDomainErrorMessage(ERROR_ARG_EXCEEDS_FUNCTION_DOMAIN, ERR_REGISTER_LINE, REGISTER_X);
+          #if (EXTRA_INFO_ON_CALC_ERROR == 1)
+            moreInfoOnError("In function fnWeibullI:", "the argument must be 0 < x < 1", NULL, NULL);
+          #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
         }
         return;
       }
@@ -103,68 +107,186 @@
    * This functions are borrowed from the WP34S project
    ******************************************************/
 
-  void WP34S_Pdf_Weib(const real_t *x, const real_t *b, const real_t *t, real_t *res, realContext_t *realContext) {
-    real_t p, q, r;
+  /********************************************//**
+   * \brief Checks a Weibull shape or scale parameter.
+   ***********************************************/
+  static bool_t weibullParameterIsValid(const real_t *value) {
+    return !realIsSpecial(value) && realCompareGreaterThan(value, const_0);
+  }
 
-    realDivide(x, b, &p, realContext);
-    if(realIsSpecial(&p) || realIsNegative(&p) || realIsZero(&p)) {
+
+  /********************************************//**
+   * \brief Retains the strict side of a finite non-endpoint probability.
+   ***********************************************/
+  static void weibullMarkProbability(real_t *value, realContext_t *realContext) {
+    if(realIsZero(value)) {
+      realNextToward(value, const_1, value, realContext);
+    }
+    else if(realCompareEqual(value, const_1)) {
+      realNextToward(value, const_0, value, realContext);
+    }
+  }
+
+
+  /********************************************//**
+   * \brief Retains the positive side of an underflowed finite value.
+   ***********************************************/
+  static void weibullMarkPositive(real_t *value, realContext_t *realContext) {
+    if(realIsZero(value)) {
+      realNextToward(value, const_1, value, realContext);
+    }
+  }
+
+
+  /********************************************//**
+   * \brief Calculates log(x / scale) without forming an unrepresentable ratio.
+   ***********************************************/
+  static void weibullLogRatio(const real_t *x, const real_t *scale, real_t *logRatio, realContext_t *realContext) {
+    REAL_T_PTR(delta, 75);
+
+    realSubtract(x, scale, logRatio, realContext);
+    realDivide(logRatio, scale, logRatio, realContext);
+    realMinus(const_1on2, delta, realContext);
+    if(!realIsSpecial(logRatio) && realCompareGreaterEqual(logRatio, delta)) {
+      WP34S_Ln1P(logRatio, logRatio, realContext);
+    }
+    else {
+      WP34S_Ln(x, logRatio, realContext);
+      WP34S_Ln(scale, delta, realContext);
+      realSubtract(logRatio, delta, logRatio, realContext);
+    }
+  }
+
+
+  /********************************************//**
+   * \brief Calculates log((x / scale)^shape).
+   ***********************************************/
+  static void weibullLogPower(const real_t *x, const real_t *scale, const real_t *shape, real_t *logPower, realContext_t *realContext) {
+    weibullLogRatio(x, scale, logPower, realContext);
+    realMultiply(logPower, shape, logPower, realContext);
+  }
+
+
+  void WP34S_Pdf_Weib(const real_t *x, const real_t *b, const real_t *t, real_t *res, realContext_t *realContext) {
+    REAL_T_PTR(logPower, 75);
+    REAL_T_PTR(logDensity, 75);
+    REAL_T_PTR(work, 75);
+
+    if(realIsNaN(x) || !weibullParameterIsValid(b) || !weibullParameterIsValid(t)) {
+      realSetNaN(res);
+      return;
+    }
+    if(realCompareLessThan(x, const_0) || realIsInfinite(x)) {
       realSetZero(res);
       return;
     }
-    realPower(&p, t, &q, realContext);
-    realMinus(&q, &r, realContext);
-    realExp(&r, &r, realContext);
-    realMultiply(&r, &q, &r, realContext);
-    realDivide(&r, &p, &r, realContext);
-    realMultiply(&r, t, &r, realContext);
-    realDivide(&r, b, res, realContext);
+    if(realIsZero(x)) {
+      if(realCompareLessThan(t, const_1)) {
+        realSetPlusInfinity(res);
+      }
+      else if(realCompareEqual(t, const_1)) {
+        realDivide(const_1, b, res, realContext);
+        weibullMarkPositive(res, realContext);
+      }
+      else {
+        realSetZero(res);
+      }
+      return;
+    }
+
+    weibullLogPower(x, b, t, logPower, realContext);
+    if(realIsInfinite(logPower)) {
+      realSetZero(res);
+      weibullMarkPositive(res, realContext);
+      return;
+    }
+    WP34S_Ln(t, logDensity, realContext);
+    WP34S_Ln(x, work, realContext);
+    realSubtract(logDensity, work, logDensity, realContext);
+    realAdd(logDensity, logPower, logDensity, realContext);
+    realExp(logPower, work, realContext);
+    if(realIsInfinite(work)) {
+      realSetZero(res);
+      weibullMarkPositive(res, realContext);
+      return;
+    }
+    realSubtract(logDensity, work, logDensity, realContext);
+    realExp(logDensity, res, realContext);
+    weibullMarkPositive(res, realContext);
   }
 
   void WP34S_Cdfu_Weib(const real_t *x, const real_t *b, const real_t *t, real_t *res, realContext_t *realContext) {
-    real_t p;
+    REAL_T_PTR(logPower, 75);
+    REAL_T_PTR(power, 75);
 
-    realDivide(x, b, &p, realContext);
-    if(realIsNegative(&p) || realIsZero(&p)) {
+    if(realIsNaN(x) || !weibullParameterIsValid(b) || !weibullParameterIsValid(t)) {
+      realSetNaN(res);
+      return;
+    }
+    if(realCompareLessEqual(x, const_0)) {
       realSetOne(res);
       return;
     }
-    if(realIsSpecial(&p)) {
+    if(realIsInfinite(x)) {
       realSetZero(res);
       return;
     }
-    realPower(&p, t, &p, realContext);
-    realChangeSign(&p);
-    realExp(&p, res, realContext);
+    weibullLogPower(x, b, t, logPower, realContext);
+    realExp(logPower, power, realContext);
+    realChangeSign(power);
+    realExp(power, res, realContext);
+    weibullMarkProbability(res, realContext);
   }
 
   void WP34S_Cdf_Weib(const real_t *x, const real_t *b, const real_t *t, real_t *res, realContext_t *realContext) {
-    real_t p;
+    REAL_T_PTR(logPower, 75);
+    REAL_T_PTR(power, 75);
 
-    realDivide(x, b, &p, realContext);
-    if(realIsNegative(&p) || realIsZero(&p)) {
+    if(realIsNaN(x) || !weibullParameterIsValid(b) || !weibullParameterIsValid(t)) {
+      realSetNaN(res);
+      return;
+    }
+    if(realCompareLessEqual(x, const_0)) {
       realSetZero(res);
       return;
     }
-    if(realIsSpecial(&p)) {
+    if(realIsInfinite(x)) {
       realSetOne(res);
       return;
     }
-    realPower(&p, t, &p, realContext);
-    realChangeSign(&p);
-    WP34S_ExpM1(&p, res, realContext);
+    weibullLogPower(x, b, t, logPower, realContext);
+    realExp(logPower, power, realContext);
+    realChangeSign(power);
+    WP34S_ExpM1(power, res, realContext);
     realChangeSign(res);
+    weibullMarkProbability(res, realContext);
   }
 
   void WP34S_Qf_Weib(const real_t *x, const real_t *b, const real_t *t, real_t *res, realContext_t *realContext) {
-    /* (-ln(1-p) ^ (1/k)) * J */
-    real_t p, q;
+    REAL_T_PTR(p, 75);
+    REAL_T_PTR(logValue, 75);
 
-    realMinus(x, &p, realContext);
-    WP34S_Ln1P(&p, &p, realContext);
-    realChangeSign(&p);
-    realDivide(const_1, t, &q, realContext);
-    realPower(&p, &q, &p, realContext);
-    realMultiply(&p, b, res, realContext);
+    if(realIsNaN(x) || !weibullParameterIsValid(b) || !weibullParameterIsValid(t) || realCompareLessThan(x, const_0) || realCompareGreaterThan(x, const_1)) {
+      realSetNaN(res);
+      return;
+    }
+    if(realIsZero(x)) {
+      realSetZero(res);
+      return;
+    }
+    if(realCompareEqual(x, const_1)) {
+      realSetPlusInfinity(res);
+      return;
+    }
+    realMinus(x, p, realContext);
+    WP34S_Ln1P(p, p, realContext);
+    realChangeSign(p);
+    WP34S_Ln(p, logValue, realContext);
+    realDivide(logValue, t, logValue, realContext);
+    WP34S_Ln(b, p, realContext);
+    realAdd(logValue, p, logValue, realContext);
+    realExp(logValue, res, realContext);
+    weibullMarkPositive(res, realContext);
   }
 
 #endif // !OPTION_DIST_B
