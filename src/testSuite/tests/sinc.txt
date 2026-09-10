@@ -70,6 +70,9 @@ Out: EC=0 FL_CPXRES=0 FL_ASLIFT=1 RL=ReMa:"M2,3[0,-1,2,-3,4,-5]" RX=ReMa:"M2,3[1
 In:  AM=RAD FL_ASLIFT=0 FL_CPXRES=0 RX=CxMa:"M2,3[0,0i-1,2i-1,-3i2,4i3,-5i-4]"
 Out: EC=0 FL_CPXRES=1 FL_ASLIFT=1 RL=CxMa:"M2,3[0,0i-1,2i-1,-3i2,4i3,-5i-4]" RX=CxMa:"M2,3[1,1.17520119364380145688238185059560081516,0.463436448440557500490505430197381993397i0.476246353740925587038479999372948957278,-0.429874301632769268324923894123661839029i0.910271995573413805120905886515831038379,-2.00485148016074583108995904014892885635i-0.13339140010719103862423347459713454294,-2.43824796609890462149894110602600429078i3.49882188352867177412431405145758431161]"
 
+In:  AM=RAD FL_ASLIFT=0 FL_CPXRES=0 RX=CxMa:"M1,1[1e-3000i1e-3000]"
+Out: EC=0 FL_CPXRES=1 FL_ASLIFT=1 RL=CxMa:"M1,1[1e-3000i1e-3000]" RX=CxMa:"M1,1[1i-3.333333333333333333333333333333333e-6001]"
+
 
 
 ;=======================================
@@ -185,3 +188,82 @@ Out: EC=0 RX=Real:"0"
 Func: fnSinc
 In:  AM=RAD FL_ASLIFT=0 FL_CPXRES=0 RX=Cplx:"6.2 i -7.6"
 Out: EC=0 FL_CPXRES=1 FL_ASLIFT=1 RL=Cplx:"6.2 i -7.6" RX=Cplx:"73.30765508782941569717089533225506 i -70.72657028341247985391812865164582"
+
+; The complex series preserves a representable imaginary component when both inputs are tiny.
+Func: fnSinc
+In:  AM=RAD RMODE=0 FL_ASLIFT=0 FL_CPXRES=0 RZ=Real:"1e6034" RY=Real:"-3.333333333333333333333333333333333e-6001" RX=Cplx:"1e-3000 i 1e-3000"
+Out: EC=0 FL_CPXRES=1 RX=Cplx:"1 i -3.333333333333333333333333333333333e-6001"
+Func: fnImaginaryPart
+Out: EC=0
+Func: fnSubtract
+Out: EC=0
+Func: fnMultiply
+Out: EC=0 RX=Real:"0"
+
+; Directed conversion retains the sign of a real correction below the working precision.
+Func: fnSinc
+In:  AM=RAD RMODE=4 FL_ASLIFT=0 FL_CPXRES=0 RX=Cplx:"1e-3000 i 1e-3000"
+Out: EC=0
+Func: fnRealPart
+Out: EC=0
+Func: fnSubtract
+In:  RY=Real:"0.9999999999999999999999999999999999"
+Out: EC=0
+Func: fnMultiply
+In:  RY=Real:"1e40"
+Out: EC=0 RX=Real:"0"
+
+Func: fnSinc
+In:  AM=RAD RMODE=6 FL_ASLIFT=0 FL_CPXRES=0 RX=Cplx:"1e-3000 i 1e-3000"
+Out: EC=0
+Func: fnImaginaryPart
+Out: EC=0
+Func: fnSubtract
+In:  RY=Real:"-3.333333333333333333333333333333334e-6001"
+Out: EC=0
+Func: fnMultiply
+In:  RY=Real:"1e6034"
+Out: EC=0 RX=Real:"-0"
+
+; A finite imaginary argument can overflow sinh while its zero output component remains exact.
+Func: fnSinc
+In:  AM=RAD RMODE=0 FL_SPCRES=1 FL_ASLIFT=0 FL_CPXRES=0 RX=Cplx:"0 i 1e7"
+Out: EC=0 RX=Cplx:"inf i 0"
+
+Func: fnSinc
+In:  AM=RAD RMODE=0 FL_SPCRES=1 FL_ASLIFT=0 FL_CPXRES=0 RX=Cplx:"1 i 1e7"
+Out: EC=0 RX=Cplx:"inf i -inf"
+
+Func: fnSinc
+In:  AM=RAD RMODE=0 FL_SPCRES=1 FL_ASLIFT=0 FL_CPXRES=0 RX=Cplx:"1 i -1e7"
+Out: EC=0 RX=Cplx:"inf i inf"
+
+; Cancellation in the closing complex division requires the exact low product digits available at p75.
+Func: fnSinc
+In:  AM=RAD RMODE=0 FL_ASLIFT=0 FL_CPXRES=0 RX=Cplx:"4 i 3.447777344928863627599412458046536"
+Out: EC=0 RX=Cplx:"-2.976340728428696105254325759276172 i 1.516479786557633130140821279065189e-34"
+Func: fnImaginaryPart
+Out: EC=0
+Func: fnSubtract
+In:  RY=Real:"1.516479786557633130140821279065189e-34"
+Out: EC=0
+Func: fnMultiply
+In:  RY=Real:"1e67"
+Out: EC=0 RX=Real:"0"
+
+; The series and quotient branches agree through digit 34 around the series threshold.
+Func: fnSinc
+In:  AM=RAD RMODE=0 FL_ASLIFT=0 FL_CPXRES=0 RZ=Real:"1e40" RY=Cplx:"0.9999978130001898003542401062396105 i -0.002699999156442885095273152696877976" RX=Cplx:"0.09 i 0.09"
+Out: EC=0
+Func: fnSubtract
+Out: EC=0
+Func: fnMultiply
+Out: EC=0 RX=Cplx:"0 i 0"
+
+Func: fnSinc
+In:  AM=RAD RMODE=0 FL_ASLIFT=0 FL_CPXRES=0 RZ=Real:"1e40" RY=Cplx:"0.9999966666671075837639726529335151 i -0.003333331746031826198491886322578362" RX=Cplx:"0.1 i 0.1"
+Out: EC=0
+Func: fnSubtract
+Out: EC=0
+Func: fnMultiply
+Out: EC=0 RX=Cplx:"0 i 0"

@@ -26,20 +26,9 @@ void sincpiComplex(const real_t *real, const real_t *imag, real_t *resReal, real
     realSetZero(resImag);
   }
   else {
-    real_t sina, cosa, sinhb, coshb, sinR, sinImag;
-
     realMultiply(&rr, pi, &rr, realContext);
     realMultiply(&ii, pi, &ii, realContext);
-
-    C47_WP34S_Cvt2RadSinCosTan(&rr, amRadian, &sina, &cosa, NULL, realContext);
-    WP34S_SinhCosh(&ii, &sinhb, &coshb, realContext);
-
-    realMultiply(&sina, &coshb, resReal, realContext);
-    realMultiply(&cosa, &sinhb, resImag, realContext);
-
-    realCopy(resReal, &sinR);
-    realCopy(resImag, &sinImag);
-    divComplexComplex(&sinR, &sinImag, &rr, &ii, resReal, resImag, realContext);
+    sincComplex(&rr, &ii, resReal, resImag, realContext);
   }
 }
 
