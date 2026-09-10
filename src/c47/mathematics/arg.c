@@ -60,7 +60,7 @@ static void argCplx(void) {
     return;
   }
 
-  realRectangularToPolar(&real, &imag, &real, &imag, &ctxtReal39);
+  C47_WP34S_Atan2(&imag, &real, &imag, &ctxtReal39);
   convertAngleFromTo(&imag, amRadian, currentAngularMode, &ctxtReal39);
 
   reallocateRegister(REGISTER_X, dtReal34, 0, currentAngularMode);
@@ -94,13 +94,16 @@ static void argRema(void) {
 static void argCxma(void) {
   complex34Matrix_t cMat;
   real34Matrix_t rMat;
-  real34_t dummy;
 
   linkToComplexMatrixRegister(REGISTER_X, &cMat);
   if(realMatrixInit(&rMat, cMat.header.matrixRows, cMat.header.matrixColumns)) {
     for(uint16_t i = 0; i < cMat.header.matrixRows * cMat.header.matrixColumns; ++i) {
-      real34RectangularToPolar(VARIABLE_REAL34_DATA(&cMat.matrixElements[i]), VARIABLE_IMAG34_DATA(&cMat.matrixElements[i]), &dummy, &rMat.matrixElements[i]);
-      convertAngle34FromTo(&rMat.matrixElements[i], amRadian, currentAngularMode);
+      real_t real, imag;
+      real34ToReal(VARIABLE_REAL34_DATA(&cMat.matrixElements[i]), &real);
+      real34ToReal(VARIABLE_IMAG34_DATA(&cMat.matrixElements[i]), &imag);
+      C47_WP34S_Atan2(&imag, &real, &imag, &ctxtReal39);
+      convertAngleFromTo(&imag, amRadian, currentAngularMode, &ctxtReal39);
+      realToReal34(&imag, &rMat.matrixElements[i]);
     }
 
     convertReal34MatrixToReal34MatrixRegister(&rMat, REGISTER_X);
