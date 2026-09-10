@@ -3576,19 +3576,19 @@ void crossRealVectors(const real34Matrix_t *y, const real34Matrix_t *x, real34Ma
   real34ToReal(elementsX >= 3 ? x->matrixElements + 2 : const34_0, &b3);
 
   if(realMatrixInit(res, 1, 3)) {
-    realMultiply(&a2, &b3, &p, &ctxtReal39);
-    realMultiply(&a3, &b2, &q, &ctxtReal39);
-    realSubtract(&p, &q, &p, &ctxtReal39);
+    realCopy(&b2, &q);
+    realChangeSign(&q);
+    dotCplx(&a2, &a3, &b3, &q, &p, &ctxtReal39);
     realToReal34(&p, res->matrixElements);
 
-    realMultiply(&a3, &b1, &p, &ctxtReal39);
-    realMultiply(&a1, &b3, &q, &ctxtReal39);
-    realSubtract(&p, &q, &p, &ctxtReal39);
+    realCopy(&b3, &q);
+    realChangeSign(&q);
+    dotCplx(&a3, &a1, &b1, &q, &p, &ctxtReal39);
     realToReal34(&p, res->matrixElements + 1);
 
-    realMultiply(&a1, &b2, &p, &ctxtReal39);
-    realMultiply(&a2, &b1, &q, &ctxtReal39);
-    realSubtract(&p, &q, &p, &ctxtReal39);
+    realCopy(&b1, &q);
+    realChangeSign(&q);
+    dotCplx(&a1, &a2, &b2, &q, &p, &ctxtReal39);
     realToReal34(&p, res->matrixElements + 2);
   }
   else {
@@ -3603,6 +3603,71 @@ void crossRealVectors(const real34Matrix_t *y, const real34Matrix_t *x, real34Ma
 
 uint16_t complexVectorSize(const complex34Matrix_t *matrix) {
   return realVectorSize((const real34Matrix_t *)matrix);
+}
+
+
+/**
+ * \brief Evaluate the difference of two complex products with compensated component sums.
+ *
+ * P39 is used first. A component that loses more than twenty decimal places is evaluated again at p75.
+ *
+ * \param[in] a1r Real component of the first left factor.
+ * \param[in] a1i Imaginary component of the first left factor.
+ * \param[in] b1r Real component of the first right factor.
+ * \param[in] b1i Imaginary component of the first right factor.
+ * \param[in] a2r Real component of the second left factor.
+ * \param[in] a2i Imaginary component of the second left factor.
+ * \param[in] b2r Real component of the second right factor.
+ * \param[in] b2i Imaginary component of the second right factor.
+ * \param[out] resr Real component of the difference.
+ * \param[out] resi Imaginary component of the difference.
+ */
+static void matrixComplexProductDifference(const real_t *a1r, const real_t *a1i, const real_t *b1r, const real_t *b1i,
+                                           const real_t *a2r, const real_t *a2i, const real_t *b2r, const real_t *b2i,
+                                           real_t *resr, real_t *resi) {
+  REAL_T_PTR(correctionr, 75);
+  REAL_T_PTR(correctioni, 75);
+  REAL_T_PTR(secondr, 75);
+  REAL_T_PTR(secondi, 75);
+  real_t sumr, sumi, absoluteSumr, absoluteSumi;
+  realContext_t *workContext = &ctxtReal39;
+
+  if(realIsSpecial(a1r) || realIsSpecial(a1i) || realIsSpecial(b1r) || realIsSpecial(b1i) || realIsSpecial(a2r) || realIsSpecial(a2i) || realIsSpecial(b2r)
+     || realIsSpecial(b2i)) {
+    mulComplexComplex(a1r, a1i, b1r, b1i, resr, resi, &ctxtReal39);
+    mulComplexComplex(a2r, a2i, b2r, b2i, secondr, secondi, &ctxtReal39);
+    realSubtract(resr, secondr, resr, &ctxtReal39);
+    realSubtract(resi, secondi, resi, &ctxtReal39);
+    return;
+  }
+
+  do {
+    realSetZero(&sumr);
+    realSetZero(&sumi);
+    realSetZero(&absoluteSumr);
+    realSetZero(&absoluteSumi);
+    realSetZero(correctionr);
+    realSetZero(correctioni);
+
+    matrixAccumulateProduct(a1r, b1r, false, &sumr, correctionr, &absoluteSumr, workContext);
+    matrixAccumulateProduct(a1i, b1i, true,  &sumr, correctionr, &absoluteSumr, workContext);
+    matrixAccumulateProduct(a2r, b2r, true,  &sumr, correctionr, &absoluteSumr, workContext);
+    matrixAccumulateProduct(a2i, b2i, false, &sumr, correctionr, &absoluteSumr, workContext);
+
+    matrixAccumulateProduct(a1r, b1i, false, &sumi, correctioni, &absoluteSumi, workContext);
+    matrixAccumulateProduct(a1i, b1r, false, &sumi, correctioni, &absoluteSumi, workContext);
+    matrixAccumulateProduct(a2r, b2i, true,  &sumi, correctioni, &absoluteSumi, workContext);
+    matrixAccumulateProduct(a2i, b2r, true,  &sumi, correctioni, &absoluteSumi, workContext);
+
+    matrixFinishAccumulator(&sumr, correctionr, resr, workContext);
+    matrixFinishAccumulator(&sumi, correctioni, resi, workContext);
+    if(workContext == &ctxtReal39 && (matrixNeedsExtendedAccumulator(&absoluteSumr, resr) || matrixNeedsExtendedAccumulator(&absoluteSumi, resi))) {
+      workContext = &ctxtReal75;
+    }
+    else {
+      break;
+    }
+  } while(true);
 }
 
 
@@ -3662,8 +3727,8 @@ void dotComplexVectors(const complex34Matrix_t *y, const complex34Matrix_t *x, r
 void crossComplexVectors(const complex34Matrix_t *y, const complex34Matrix_t *x, complex34Matrix_t *res) {
   const uint16_t elementsY = complexVectorSize(y);
   const uint16_t elementsX = complexVectorSize(x);
-  real_t a1r, a2r, a3r, b1r, b2r, b3r, pr, qr;
-  real_t a1i, a2i, a3i, b1i, b2i, b3i, pi, qi;
+  real_t a1r, a2r, a3r, b1r, b2r, b3r, pr;
+  real_t a1i, a2i, a3i, b1i, b2i, b3i, pi;
 
   if((elementsY == 0) || (elementsX == 0) || (elementsY > 3) || (elementsX > 3)) {
     return; // Not a vector or mismatched
@@ -3684,21 +3749,15 @@ void crossComplexVectors(const complex34Matrix_t *y, const complex34Matrix_t *x,
   real34ToReal(elementsX >= 3 ? VARIABLE_IMAG34_DATA(x->matrixElements + 2) : const34_0, &b3i);
 
   if(complexMatrixInit(res, 1, 3)) {
-    mulComplexComplex(&a2r, &a2i, &b3r, &b3i, &pr, &pi, &ctxtReal39);
-    mulComplexComplex(&a3r, &a3i, &b2r, &b2i, &qr, &qi, &ctxtReal39);
-    realSubtract(&pr, &qr, &pr, &ctxtReal39), realSubtract(&pi, &qi, &pi, &ctxtReal39);
+    matrixComplexProductDifference(&a2r, &a2i, &b3r, &b3i, &a3r, &a3i, &b2r, &b2i, &pr, &pi);
     realToReal34(&pr, VARIABLE_REAL34_DATA(res->matrixElements));
     realToReal34(&pi, VARIABLE_IMAG34_DATA(res->matrixElements));
 
-    mulComplexComplex(&a3r, &a3i, &b1r, &b1i, &pr, &pi, &ctxtReal39);
-    mulComplexComplex(&a1r, &a1i, &b3r, &b3i, &qr, &qi, &ctxtReal39);
-    realSubtract(&pr, &qr, &pr, &ctxtReal39), realSubtract(&pi, &qi, &pi, &ctxtReal39);
+    matrixComplexProductDifference(&a3r, &a3i, &b1r, &b1i, &a1r, &a1i, &b3r, &b3i, &pr, &pi);
     realToReal34(&pr, VARIABLE_REAL34_DATA(res->matrixElements + 1));
     realToReal34(&pi, VARIABLE_IMAG34_DATA(res->matrixElements + 1));
 
-    mulComplexComplex(&a1r, &a1i, &b2r, &b2i, &pr, &pi, &ctxtReal39);
-    mulComplexComplex(&a2r, &a2i, &b1r, &b1i, &qr, &qi, &ctxtReal39);
-    realSubtract(&pr, &qr, &pr, &ctxtReal39), realSubtract(&pi, &qi, &pi, &ctxtReal39);
+    matrixComplexProductDifference(&a1r, &a1i, &b2r, &b2i, &a2r, &a2i, &b1r, &b1i, &pr, &pi);
     realToReal34(&pr, VARIABLE_REAL34_DATA(res->matrixElements + 2));
     realToReal34(&pi, VARIABLE_IMAG34_DATA(res->matrixElements + 2));
   }
