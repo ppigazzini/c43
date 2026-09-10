@@ -26,10 +26,46 @@ void logCyxReal(real_t *y, real_t *x, real_t *result, realContext_t *realContext
   realSubtract(result, x, result, realContext);     // r = ln(y!) - ln((y-x)!) - ln(x!)
 }
 
+/********************************************//**
+ * \brief Evaluates log(C(y,x)) for finite 0 <= x <= y.
+ *
+ * The beta form avoids subtraction between log-Gamma values of size
+ * proportional to y.
+ ***********************************************/
+static void logCyxPositiveReal(const real_t *y, const real_t *x, real_t *result, realContext_t *realContext) {
+  REAL_T_PTR(a, 75);
+  REAL_T_PTR(b, 75);
+  REAL_T_PTR(logBeta, 75);
+  REAL_T_PTR(t, 75);
+
+  realAdd(x, const_1, a, realContext);
+  realSubtract(y, x, b, realContext);
+  realAdd(b, const_1, b, realContext);
+  C47_LnBetaPositiveReal(a, b, logBeta);
+
+  realAdd(y, const_1, t, realContext);
+  WP34S_Ln(t, t, &ctxtReal75);
+  realAdd(t, logBeta, result, realContext);
+  realChangeSign(result);
+}
+
+/********************************************//**
+ * \brief Evaluates log(P(y,x)) for finite 0 <= x <= y.
+ ***********************************************/
+static void logPyxPositiveReal(const real_t *y, const real_t *x, real_t *result, realContext_t *realContext) {
+  REAL_T_PTR(xPlusOne, 75);
+  REAL_T_PTR(logGamma, 75);
+
+  logCyxPositiveReal(y, x, result, realContext);
+  realAdd(x, const_1, xPlusOne, realContext);
+  WP34S_LnGamma(xPlusOne, logGamma, &ctxtReal75);
+  realAdd(result, logGamma, result, realContext);
+}
+
 static void cyxReal(real_t *y, real_t *x, real_t *result, realContext_t *realContext) {
   bool_t inputAreIntegers = (realIsAnInteger(x) && realIsAnInteger(y));
 
-  logCyxReal(y, x, result, realContext);
+  logCyxPositiveReal(y, x, result, realContext);
 
   realExp(result, result, realContext);             // r = y! / ((y-x)! × x!)
 
@@ -81,7 +117,49 @@ static void cyxLong(longInteger_t y, longInteger_t x, longInteger_t result) {
   }
 }
 
+/********************************************//**
+ * \brief Evaluates log(C(y,x)) through log-Beta in its stable half-plane.
+ *
+ * \return true when the transformed arguments have positive real parts.
+ ***********************************************/
+static bool_t logCyxPositiveComplex(const real_t *yReal, const real_t *yImag, const real_t *xReal, const real_t *xImag,
+                                    real_t *rReal, real_t *rImag, realContext_t *realContext) {
+  REAL_T_PTR(aReal, 75);
+  REAL_T_PTR(aImag, 75);
+  REAL_T_PTR(bReal, 75);
+  REAL_T_PTR(bImag, 75);
+  REAL_T_PTR(logBetaReal, 75);
+  REAL_T_PTR(logBetaImag, 75);
+  REAL_T_PTR(tReal, 75);
+  REAL_T_PTR(tImag, 75);
+
+  realAdd(xReal, const_1, aReal, realContext);
+  realCopy(xImag, aImag);
+  realSubtract(yReal, xReal, bReal, realContext);
+  realAdd(bReal, const_1, bReal, realContext);
+  realSubtract(yImag, xImag, bImag, realContext);
+  if(realIsSpecial(aReal) || realIsSpecial(aImag) || realIsSpecial(bReal) || realIsSpecial(bImag) ||
+     !realCompareGreaterThan(aReal, const_0) || !realCompareGreaterThan(bReal, const_0)) {
+    return false;
+  }
+
+  C47_LnBetaPositiveComplex(aReal, aImag, bReal, bImag, logBetaReal, logBetaImag);
+  realAdd(yReal, const_1, tReal, realContext);
+  realCopy(yImag, tImag);
+  lnComplex(tReal, tImag, tReal, tImag, realContext);
+  realAdd(tReal, logBetaReal, rReal, realContext);
+  realAdd(tImag, logBetaImag, rImag, realContext);
+  realChangeSign(rReal);
+  realChangeSign(rImag);
+  return true;
+}
+
 static void cyxCplx(real_t *yReal, real_t *yImag, real_t *xReal, real_t *xImag, real_t *rReal, real_t *rImag, realContext_t *realContext) {
+  if(logCyxPositiveComplex(yReal, yImag, xReal, xImag, rReal, rImag, realContext)) {
+    expComplex(rReal, rImag, rReal, rImag, realContext);
+    return;
+  }
+
   realSubtract(yReal, xReal, rReal, realContext);                // r = y - x
   realSubtract(yImag, xImag, rImag, realContext);
 
@@ -106,16 +184,8 @@ static void cyxCplx(real_t *yReal, real_t *yImag, real_t *xReal, real_t *xImag, 
 static void pyxReal(real_t *y, real_t *x, real_t *result, realContext_t *realContext) {
   bool_t inputAreIntegers = (realIsAnInteger(x) && realIsAnInteger(y));
 
-  realSubtract(y, x, result, realContext);
-  realAdd(result, const_1, result, realContext);
-  WP34S_LnGamma(result, result, realContext);     // r = ln((y-x)!)
-
-  realAdd(y, const_1, y, realContext);
-  WP34S_LnGamma(y, y, realContext);               // y = ln(y!)
-
-  realSubtract(y, result, result, realContext);   // r = ln(y!) - ln((y-x)!)
-
-  realExp(result, result, realContext);           // r = y! / (y-x)!
+  logPyxPositiveReal(y, x, result, realContext);
+  realExp(result, result, realContext);
 
   if(inputAreIntegers && !realIsAnInteger(result)) {
     realToIntegralValue(result, result, DEC_ROUND_HALF_UP, realContext);
@@ -159,6 +229,19 @@ static void pyxLong(longInteger_t y, longInteger_t x, longInteger_t result) {
 }
 
 static void pyxCplx(real_t *yReal, real_t *yImag, real_t *xReal, real_t *xImag, real_t *rReal, real_t *rImag, realContext_t *realContext) {
+  if(logCyxPositiveComplex(yReal, yImag, xReal, xImag, rReal, rImag, realContext)) {
+    REAL_T_PTR(xPlusOneReal, 75);
+    REAL_T_PTR(logGammaReal, 75);
+    REAL_T_PTR(logGammaImag, 75);
+
+    realAdd(xReal, const_1, xPlusOneReal, realContext);
+    WP34S_ComplexLnGamma(xPlusOneReal, xImag, logGammaReal, logGammaImag, realContext);
+    realAdd(rReal, logGammaReal, rReal, realContext);
+    realAdd(rImag, logGammaImag, rImag, realContext);
+    expComplex(rReal, rImag, rReal, rImag, realContext);
+    return;
+  }
+
   realSubtract(yReal, xReal, rReal, realContext);                // r = y - x
   realSubtract(yImag, xImag, rImag, realContext);
 
@@ -233,9 +316,30 @@ end1:
 static void cpyxReal(uint16_t combOrPerm) {
   real_t x, y;
 
-    if(!getRegisterAsReal(REGISTER_X, &x) || !getRegisterAsReal(REGISTER_Y, &y)) {
+  if(!getRegisterAsReal(REGISTER_X, &x) || !getRegisterAsReal(REGISTER_Y, &y)) {
+    return;
+  }
+
+  if(realIsSpecial(&x) || realIsSpecial(&y)) {
+    if(!getSystemFlag(FLAG_SPCRES)) {
+      displayCalcErrorMessage(ERROR_OUT_OF_RANGE, ERR_REGISTER_LINE, REGISTER_X);
       return;
     }
+    REAL_T_PTR(t, 39);
+    if(realIsInfinite(&y) && realIsPositive(&y) && !realIsSpecial(&x) && !realIsNegative(&x)) {
+      if(realIsZero(&x)) {
+        realSetOne(t);
+      }
+      else {
+        realSetPlusInfinity(t);
+      }
+    }
+    else {
+      realSetNaN(t);
+    }
+    convertRealToResultRegister(t, REGISTER_X, amNone);
+    return;
+  }
 
   if(realIsNegative(&x) || realIsNegative(&y) || realCompareGreaterThan(&x, &y)) {
     displayCalcErrorMessage(ERROR_OUT_OF_RANGE, ERR_REGISTER_LINE, REGISTER_X);
@@ -269,8 +373,8 @@ static void cpyxCplx(uint16_t combOrPerm) {
     return;
   }
 
-  (combOrPerm == CP_COMBINATION) ? cyxCplx(&yReal, &yImag, &xReal, &xImag, &tReal, &tImag, &ctxtReal39)
-                                 : pyxCplx(&yReal, &yImag, &xReal, &xImag, &tReal, &tImag, &ctxtReal39);
+  (combOrPerm == CP_COMBINATION) ? cyxCplx(&yReal, &yImag, &xReal, &xImag, &tReal, &tImag, &ctxtReal75)
+                                 : pyxCplx(&yReal, &yImag, &xReal, &xImag, &tReal, &tImag, &ctxtReal75);
 
   convertComplexToResultRegister(&tReal, &tImag, REGISTER_X);
 }
