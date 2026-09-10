@@ -1458,9 +1458,10 @@ void covPolarDisplayCap(uint16_t unusedButMandatoryParameter) {
 }
 
 void covLoadPgm(uint16_t unusedButMandatoryParameter) {
-  // Build and import three labelled RPN programs: S = X^2 - 4 (root at X=2, derivative 2X) for the solver / differentiator / integrator / real summation,
+  // Build and import seven labelled RPN programs: S = X^2 - 4 (root at X=2, derivative 2X) for the solver / differentiator / integrator / real summation,
   // T = X^2 (which returns a long integer for a long-integer counter) for the indexed summation, and M = X^2 behind a leading MVAR "A" so the interactive
-  // integrator accepts it (fnIntegrateErrCov FARG=3). All reach the execProgram branches the formula corpus cannot.
+  // integrator accepts it (fnIntegrateErrCov FARG=3). U, W and QV exercise a cancellation-sensitive sum, a range-sensitive product and mixed real/complex terms.
+  // All reach the execProgram branches the formula corpus cannot.
   // Bytes: LBL name / [MVAR name] / X^2 / [literal 4 / SUB] / END.
   static const uint8_t pgmS[] = {
     ITM_LBL, STRING_LABEL_VARIABLE, 1, 'S',            // LBL "S"
@@ -1480,8 +1481,71 @@ void covLoadPgm(uint16_t unusedButMandatoryParameter) {
     ITM_SQUARE,                                        // X^2
     (uint8_t)((ITM_END >> 8) | 0x80), (uint8_t)(ITM_END & 0xff), // END
   };
+  static const uint8_t pgmU[] = {                       // U: 1E100*(2-X) + 1-(X-2)^2, giving 1E100, 1, -1E100 at X=1,2,3
+    ITM_LBL, STRING_LABEL_VARIABLE, 1, 'U',
+    ITM_LITERAL, STRING_REAL34, 1, '2',
+    ITM_SUB,
+    ITM_CHS,
+    ITM_LITERAL, STRING_REAL34, 5, '1', 'E', '1', '0', '0',
+    ITM_MULT,
+    ITM_XexY,
+    ITM_LITERAL, STRING_REAL34, 1, '2',
+    ITM_SUB,
+    ITM_SQUARE,
+    ITM_LITERAL, STRING_REAL34, 1, '1',
+    ITM_SUB,
+    ITM_CHS,
+    ITM_ADD,
+    ITM_RTN,
+    (uint8_t)((ITM_END >> 8) | 0x80), (uint8_t)(ITM_END & 0xff),
+  };
+  static const uint8_t pgmW[] = {                       // W: 1E6000 for negative X, 1E-6000 otherwise
+    ITM_LBL, STRING_LABEL_VARIABLE, 1, 'W',
+    (uint8_t)((ITM_XGEP0 >> 8) | 0x80), (uint8_t)(ITM_XGEP0 & 0xff),
+    ITM_GTO, STRING_LABEL_VARIABLE, 2, 'W', 'S',
+    ITM_LITERAL, STRING_REAL34, 6, '1', 'E', '6', '0', '0', '0',
+    ITM_RTN,
+    ITM_LBL, STRING_LABEL_VARIABLE, 2, 'W', 'S',
+    ITM_LITERAL, STRING_REAL34, 7, '1', 'E', '-', '6', '0', '0', '0',
+    ITM_RTN,
+    (uint8_t)((ITM_END >> 8) | 0x80), (uint8_t)(ITM_END & 0xff),
+  };
+  static const uint8_t pgmV[] = {                       // QV: 3+4i at X=1, then the real value 2
+    ITM_LBL, STRING_LABEL_VARIABLE, 2, 'Q', 'V',
+    ITM_LITERAL, STRING_REAL34, 1, '1',
+    ITM_SUB,
+    ITM_XEQUP0,
+    ITM_GTO, STRING_LABEL_VARIABLE, 3, 'Q', 'V', 'C',
+    ITM_LITERAL, STRING_REAL34, 1, '2',
+    ITM_RTN,
+    ITM_LBL, STRING_LABEL_VARIABLE, 3, 'Q', 'V', 'C',
+    ITM_LITERAL, STRING_REAL34, 1, '3',
+    ITM_LITERAL, STRING_REAL34, 1, '4',
+    (uint8_t)((ITM_CC >> 8) | 0x80), (uint8_t)(ITM_CC & 0xff),
+    ITM_RTN,
+    (uint8_t)((ITM_END >> 8) | 0x80), (uint8_t)(ITM_END & 0xff),
+  };
+  static const uint8_t pgmC[] = {                       // WC: W's two factors converted to complex values on the real axis
+    ITM_LBL, STRING_LABEL_VARIABLE, 2, 'W', 'C',
+    (uint8_t)((ITM_XGEP0 >> 8) | 0x80), (uint8_t)(ITM_XGEP0 & 0xff),
+    ITM_GTO, STRING_LABEL_VARIABLE, 3, 'W', 'C', 'S',
+    ITM_LITERAL, STRING_REAL34, 6, '1', 'E', '6', '0', '0', '0',
+    ITM_LITERAL, STRING_REAL34, 1, '0',
+    (uint8_t)((ITM_REtoCX >> 8) | 0x80), (uint8_t)(ITM_REtoCX & 0xff),
+    ITM_RTN,
+    ITM_LBL, STRING_LABEL_VARIABLE, 3, 'W', 'C', 'S',
+    ITM_LITERAL, STRING_REAL34, 7, '1', 'E', '-', '6', '0', '0', '0',
+    ITM_LITERAL, STRING_REAL34, 1, '0',
+    (uint8_t)((ITM_REtoCX >> 8) | 0x80), (uint8_t)(ITM_REtoCX & 0xff),
+    ITM_RTN,
+    (uint8_t)((ITM_END >> 8) | 0x80), (uint8_t)(ITM_END & 0xff),
+  };
   covWriteAndLoadPgm(pgmS, sizeof(pgmS));
   covWriteAndLoadPgm(pgmT, sizeof(pgmT));
+  covWriteAndLoadPgm(pgmU, sizeof(pgmU));
+  covWriteAndLoadPgm(pgmW, sizeof(pgmW));
+  covWriteAndLoadPgm(pgmV, sizeof(pgmV));
+  covWriteAndLoadPgm(pgmC, sizeof(pgmC));
   covWriteAndLoadPgm(pgmM, sizeof(pgmM));
 }
 
@@ -2303,14 +2367,15 @@ void covSumProd(uint16_t which) {
   // Program-based summation / product (sumprod.c). fnProgrammableSum / fnProgrammableProduct run the loaded program S (f(n)=n^2-4) for the counter n = Z, Z+X, ...
   // up to Y (from=Z, to=Y, step=X on the stack), accumulating the sum or product of f(n). For n=3,4,5: sum = 5+12+21 = 38, product = 5*12*21 = 1260.
   // Requires the sample programs staged, so its corpus runs after programs.
-  const calcRegister_t label = findNamedLabel("S", GLOBAL_LABELS);
+  const char *name = which == 2 ? "U" : which == 3 ? "W" : which == 4 ? "QV" : which == 7 ? "WC" : "S";
+  const calcRegister_t label = findNamedLabel(name, GLOBAL_LABELS);
   if(label == INVALID_VARIABLE) {
-    printf("\nUnknown global label: S\n");
+    printf("\nUnknown global label: %s\n", name);
     abortTest();
     return;
   }
   currentSolverStatus = 0;
-  if(which == 1) {
+  if(which == 1 || which == 3 || which == 7) {
     fnProgrammableProduct(label);
   }
   else {
