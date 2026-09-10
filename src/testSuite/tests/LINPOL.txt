@@ -104,6 +104,30 @@ Out: EC=0 FL_CPXRES=0 FL_ASLIFT=1 RL=Real:"NaN" RX=Real:"NaN"
 In:  FL_ASLIFT=0 FL_CPXRES=0 FL_SPCRES=1 RZ=Real:"inf" RY=Real:"-89.999999999988888888" RX=Real:"-89.999999999988888888"
 Out: EC=0 FL_CPXRES=0 FL_ASLIFT=1 RL=Real:"-89.999999999988888888" RX=Real:"inf"
 
+; Exact endpoint weights take precedence over an unselected infinity.
+In:  FL_ASLIFT=0 FL_CPXRES=0 FL_SPCRES=1 RZ=Real:"2" RY=Real:"inf" RX=Real:"0"
+Out: EC=0 FL_CPXRES=0 FL_ASLIFT=1 RL=Real:"0" RX=Real:"2"
+
+In:  FL_ASLIFT=0 FL_CPXRES=0 FL_SPCRES=1 RZ=Real:"inf" RY=Real:"3" RX=Real:"1"
+Out: EC=0 FL_CPXRES=0 FL_ASLIFT=1 RL=Real:"1" RX=Real:"3"
+
+; Extrapolation changes the sign of an infinite endpoint when its weight is negative.
+In:  FL_ASLIFT=0 FL_CPXRES=0 FL_SPCRES=1 RZ=Real:"inf" RY=Real:"1" RX=Real:"2"
+Out: EC=0 FL_CPXRES=0 FL_ASLIFT=1 RL=Real:"2" RX=Real:"-inf"
+
+In:  FL_ASLIFT=0 FL_CPXRES=0 FL_SPCRES=1 RZ=Real:"1" RY=Real:"inf" RX=Real:"-1"
+Out: EC=0 FL_CPXRES=0 FL_ASLIFT=1 RL=Real:"-1" RX=Real:"-inf"
+
+In:  FL_ASLIFT=0 FL_CPXRES=0 FL_SPCRES=1 RZ=Real:"inf" RY=Real:"inf" RX=Real:"2"
+Out: EC=0 FL_CPXRES=0 FL_ASLIFT=1 RL=Real:"2" RX=Real:"inf"
+
+In:  FL_ASLIFT=0 FL_CPXRES=0 FL_SPCRES=1 RZ=Real:"inf" RY=Real:"-inf" RX=Real:"2"
+Out: EC=0 FL_CPXRES=0 FL_ASLIFT=1 RL=Real:"2" RX=Real:"-inf"
+
+; The two exact products cancel through 67 decimal places. P51 loses the residue.
+In:  RMODE=0 FL_ASLIFT=0 FL_CPXRES=0 RZ=Real:"-1669324476710274429562172822101162" RY=Real:"3644300365144359323354466838840005" RX=Real:"0.3141592653589793238462643383279503"
+Out: EC=0 FL_CPXRES=0 FL_ASLIFT=1 RL=Real:"0.3141592653589793238462643383279503" RX=Real:"1e-34"
+
 
 
 ;=======================================
@@ -129,4 +153,3 @@ Out: EC=0 FL_CPXRES=1 FL_ASLIFT=1 RL=Real:"0.5" RX=Cplx:"0 i -5"
 ;=======================================
 In:  AM=DEG FL_ASLIFT=0 FL_CPXRES=0 RZ=Real:"10" RY=Cplx:"-10 i -10" RX=Real:"0.5"
 Out: EC=0 FL_CPXRES=1 FL_ASLIFT=1 RL=Real:"0.5" RX=Cplx:"0 i -5"
-

@@ -22,24 +22,44 @@ void linpol(const real_t *a, const real_t *b, const real_t *p, real_t *res) {
   if(realIsNaN(a) || realIsNaN(b) || realIsNaN(p) || realIsInfinite(p)) {
     realSetNaN(res);
   }
-  else if(realIsInfinite(a)) {
-    if(realIsInfinite(b)) {    // both infinite, either NaN or one of them
-      if(realIsNegative(a) == realIsNegative(b)) {
-        realCopy(a, res);
+  else if(realIsZero(p)) {
+    realCopy(a, res);
+  }
+  else if(realCompareEqual(p, const_1)) {
+    realCopy(b, res);
+  }
+  else if(realCompareEqual(a, b)) {
+    realCopy(a, res);
+  }
+  else if(realIsInfinite(a) || realIsInfinite(b)) {
+    bool_t aNegative, bNegative;
+
+    realSubtract(const_1, p, &x, &ctxtReal75);
+    aNegative = realIsNegative(a) != realIsNegative(&x);
+    bNegative = realIsNegative(b) != realIsNegative(p);
+    if(realIsInfinite(a) && realIsInfinite(b)) {
+      if(aNegative != bNegative) {
+        realSetNaN(res);
       }
       else {
-        realSetNaN(res);
+        realSetPlusInfinity(res);
+        if(aNegative) {
+          realChangeSign(res);
+        }
+      }
+    }
+    else if(realIsInfinite(a)) {
+      realCopy(a, res);
+      if(realIsNegative(&x)) {
+        realChangeSign(res);
       }
     }
     else {
-      realCopy(a, res);         // a only is infinite, return a
+      realCopy(b, res);
+      if(realIsNegative(p)) {
+        realChangeSign(res);
+      }
     }
-  }
-  else if(realIsInfinite(b)) {
-    realCopy(b, res);           // b only is infinite, return b
-  }
-  else if(realCompareEqual(a, b)) {
-    realCopy(a, res);           // both same, return one
   }
   else if(realIsNegative(a) != realIsNegative(b)) {
     /* a * b < 0, use linpol = (1 - p) * a + p * b */
