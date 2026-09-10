@@ -26,15 +26,21 @@ static void crossReal(void) {
  ***********************************************/
 void crossCplx(void) {
   real_t xReal, xImag, yReal, yImag;
-  real_t rReal, t;
+  real_t rReal, p, t;
 
   if(!getRegisterAsComplex(REGISTER_X, &xReal, &xImag) || !getRegisterAsComplex(REGISTER_Y, &yReal, &yImag)) {
     return;
   }
 
-  realMultiply(&xReal, &yImag, &t, &ctxtReal75);        // t = xReal * yImag
+  realMultiply(&xReal, &yImag, &p, &ctxtReal39);        // p = RN(xReal * yImag)
+  realCopy(&p, &t);
   realChangeSign(&t);
-  realFMA(&yReal, &xImag, &t, &rReal, &ctxtReal39);     // r = yReal * xImag - t
+  realFMA(&yReal, &xImag, &t, &rReal, &ctxtReal39);     // r = RN(yReal * xImag - p)
+  if(!realIsSpecial(&xReal) && !realIsSpecial(&xImag) && !realIsSpecial(&yReal) && !realIsSpecial(&yImag)) {
+    realFMA(&xReal, &yImag, &t, &p, &ctxtReal39);       // p = xReal * yImag - RN(xReal * yImag)
+    realChangeSign(&p);
+    realAdd(&rReal, &p, &rReal, &ctxtReal39);            // add the product residual
+  }
   convertRealToResultRegister(&rReal, REGISTER_X, amNone);
 }
 
