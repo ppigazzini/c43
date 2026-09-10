@@ -452,23 +452,7 @@ void processCurvefitSelectionAll(uint16_t selection, real_t *RR_, real_t *MX, re
       realSubtract(&TT,     &UU,      &TT, realContext);
       realDivide(&SS,       &TT,      aa1, realContext);
 
-      //       r  = (nn * sumxy - sumx * sumy) / (sqrt (nn * sumx2 - sumx * sumx) * sqrt(nn * sumy2 - sumy * sumy) );
-      realMultiply(SIGMA_N, SIGMA_XY, &SS, realContext);
-      realMultiply(SIGMA_X, SIGMA_Y,  &TT, realContext);
-      realSubtract(&SS,     &TT,      &SS, realContext); // SS is top
-
-      realMultiply(  SIGMA_N, SIGMA_X2, &TT, realContext);
-      realMultiply(  SIGMA_X, SIGMA_X,  &UU, realContext);
-      realSubtract(  &TT,     &UU,      &TT, realContext);
-      realSquareRoot(&TT,     &TT,           realContext); // TT is bottom, factor 1
-
-      realMultiply(  SIGMA_N, SIGMA_Y2, &UU, realContext);
-      realMultiply(  SIGMA_Y, SIGMA_Y,  &VV, realContext);
-      realSubtract(  &UU,     &VV,      &UU, realContext);
-      realSquareRoot(&UU,     &UU,           realContext); // UU is bottom factor 2
-
-      realDivide(&SS, &TT, RR_, realContext);
-      realDivide(RR_, &UU, RR_, realContext); // r
+      // RR_ already contains the centred correlation from fnStatR.
 
       #if defined(STATDEBUG) && defined(PC_BUILD)
         printf("##### Linear\n");
@@ -981,24 +965,7 @@ void processCurvefitSelectionAll(uint16_t selection, real_t *RR_, real_t *MX, re
       realMultiply(aa1,  &M_X, &SS, realContext);
       realSubtract(&M_Y, &SS,  aa0, realContext); // a0
 
-      //r is copied from LINF
-      //       r  = (nn * sumxy - sumx * sumy) / (sqrt (nn * sumx2 - sumx * sumx) * sqrt(nn * sumy2 - sumy * sumy) );
-      realMultiply(SIGMA_N, SIGMA_XY, &SS, realContext);
-      realMultiply(SIGMA_X, SIGMA_Y,  &TT, realContext);
-      realSubtract(&SS,     &TT,      &SS, realContext); // SS is top
-
-      realMultiply(  SIGMA_N, SIGMA_X2, &TT, realContext);
-      realMultiply(  SIGMA_X, SIGMA_X,  &UU, realContext);
-      realSubtract(  &TT,     &UU,      &TT, realContext);
-      realSquareRoot(&TT,     &TT,           realContext); // TT is bottom, factor 1
-
-      realMultiply(  SIGMA_N, SIGMA_Y2, &UU, realContext);
-      realMultiply(  SIGMA_Y, SIGMA_Y,  &VV, realContext);
-      realSubtract(  &UU,     &VV,      &UU, realContext);
-      realSquareRoot(&UU,     &UU,           realContext); // UU is bottom factor 2
-
-      realDivide(&SS, &TT, RR_, realContext);
-      realDivide(RR_, &UU, RR_, realContext); // r
+      // RR_ contains the centred correlation from fnStatR.
 
       #if defined(STATDEBUG) && defined(PC_BUILD)
         printRealToConsole(&S_X, "§§  S_X: ", "\n");

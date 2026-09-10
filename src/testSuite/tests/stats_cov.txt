@@ -241,6 +241,148 @@ Func: fnStandardError
 In:  FARG=0
 Out: EC=0 RX=Real:"3.333333333333333333333333333333333e-14" RY=Real:"3.333333333333333333333333333333333e-14"
 
+; centred cross-products retain covariance beside large means
+Func: fnClSigma
+In:  FARG=0 RX=Real:"0"
+Out: EC=0
+Func: fnSigmaAddRem
+In:  FARG=1 RX=ReMa:"M3,2[100000000000000000000,100000000000000000000,100000000000000000000,100000000000000000000.0000000000001,100000000000000000000.0000000000001,100000000000000000000]"
+Out: EC=0 RX=Real:"100000000000000000000.0000000000001" RY=Real:"100000000000000000000"
+Func: fnSampleCovariance
+In:  FARG=0
+Out: EC=0 RX=Real:"-1.666666666666666666666666666666667e-27"
+Func: fnPopulationCovariance
+In:  FARG=0
+Out: EC=0 RX=Real:"-1.111111111111111111111111111111111e-27"
+Func: fnCoeffDetermination
+In:  FARG=0
+Out: EC=0 RX=Real:"-0.5"
+
+; the 3200-row coefficient growth defeats uncentred p75 subtraction
+Func: fnVarianceCentredCov
+In:  FARG=0
+Out: EC=0
+Func: fnSampleCovariance
+In:  FARG=0
+Out: EC=0 RX=Real:"-9.768677711784932791497342919662394e-34"
+Func: fnPopulationCovariance
+In:  FARG=0
+Out: EC=0 RX=Real:"-9.765625e-34"
+Func: fnCoeffDetermination
+In:  FARG=0
+Out: EC=0 RX=Real:"-0.0003125976867771178493279149734291966"
+Func: fnMinExpStdDev
+In:  FARG=0
+Out: EC=0 RX=Real:"1.767766780224939220806222296620253e-15"
+
+; direct residuals retain a minimum deviation when correlation rounds near one
+Func: fnVarianceCentredCov
+In:  FARG=1
+Out: EC=0
+Func: fnMinExpStdDev
+In:  FARG=0
+Out: EC=0 RX=Real:"7.759835936631705631376296628711847e-34"
+
+Func: fnVarianceCentredCov
+In:  FARG=2
+Out: EC=0
+Func: fnMinExpStdDev
+In:  FARG=0
+Out: EC=0 RX=Real:"0.07739855688918298422688165355951675"
+
+; p75 moments and residuals retain the rounded-products departure from a line
+Func: fnVarianceCentredCov
+In:  FARG=3
+Out: EC=0
+Func: fnMinExpStdDev
+In:  FARG=0
+Out: EC=0 RX=Real:"6.064576098676213715565706554828286e-41"
+Func: fnStatSa
+In:  FARG=0
+Out: EC=0 RX=Real:"2.286759664977343630310186616379295e-41" RY=Real:"3.416607567672368899594653927623601e-41"
+
+; signed cross-products need p75 when 68-digit products nearly cancel
+Func: fnClSigma
+In:  FARG=0 RX=Real:"0"
+Out: EC=0
+Func: fnSigmaAddRem
+In:  FARG=1 RY=Real:"7381275281927092048299803556388233" RX=Real:"9876543210987654321098765432109877"
+Out: EC=0
+Func: fnSigmaAddRem
+In:  FARG=1 RY=Real:"-7381275281927092048299803556388233" RX=Real:"-9876543210987654321098765432109877"
+Out: EC=0
+Func: fnSigmaAddRem
+In:  FARG=1 RY=Real:"-8316929885522185234311580572322940" RX=Real:"8765432109876543210987654321098761"
+Out: EC=0
+Func: fnSigmaAddRem
+In:  FARG=1 RY=Real:"8316929885522185234311580572322940" RX=Real:"-8765432109876543210987654321098761"
+Out: EC=0
+Func: fnSampleCovariance
+In:  FARG=0
+Out: EC=0 RX=Real:"0.6666666666666666666666666666666667"
+Func: fnPopulationCovariance
+In:  FARG=0
+Out: EC=0 RX=Real:"0.5"
+Func: fnCoeffDetermination
+In:  FARG=0
+Out: EC=0 RX=Real:"6.810013604699816737466904321984342e-69"
+
+; covariance needs two observations and parameter errors need three
+Func: fnClSigma
+In:  FARG=0 RX=Real:"0"
+Out: EC=0
+Func: fnSampleCovariance
+In:  FARG=0
+Out: EC=28
+Func: fnSigmaAddRem
+In:  FARG=1 RY=Real:"2" RX=Real:"1"
+Out: EC=0
+Func: fnSampleCovariance
+In:  FARG=0
+Out: EC=15
+Func: fnSigmaAddRem
+In:  FARG=1 RY=Real:"3" RX=Real:"1"
+Out: EC=0
+Func: fnStatSa
+In:  FARG=0
+Out: EC=15
+
+; zero X variance makes correlation undefined while covariance remains zero
+Func: fnSampleCovariance
+In:  FL_SPCRES=1 FARG=0
+Out: EC=0 RX=Real:"0"
+Func: fnCoeffDetermination
+In:  FL_SPCRES=1 FARG=0
+Out: EC=0 RX=Real:"NaN"
+
+; infinite observations propagate through covariance and correlation
+Func: fnClSigma
+In:  FARG=0 RX=Real:"0"
+Out: EC=0
+Func: fnSigmaAddRem
+In:  FL_SPCRES=1 FARG=1 RX=ReMa:"M2,2[Infinity,1,2,3]"
+Out: EC=0 RX=Real:"2" RY=Real:"3"
+Func: fnSampleCovariance
+In:  FL_SPCRES=1 FARG=0
+Out: EC=0 RX=Real:"NaN"
+Func: fnCoeffDetermination
+In:  FL_SPCRES=1 FARG=0
+Out: EC=0 RX=Real:"NaN"
+
+; three exact collinear observations have zero parameter errors
+Func: fnClSigma
+In:  FARG=0 RX=Real:"0"
+Out: EC=0
+Func: fnSigmaAddRem
+In:  FARG=1 RX=ReMa:"M3,2[1,2,2,4,3,6]"
+Out: EC=0 RX=Real:"3" RY=Real:"6"
+Func: fnStatSa
+In:  FL_SPCRES=0 FARG=0
+Out: EC=0 RX=Real:"0" RY=Real:"0"
+Func: fnMinExpStdDev
+In:  FARG=0
+Out: EC=15
+
 Func: fnClSigma
 In:  FARG=0 RX=Real:"0"
 Out: EC=0

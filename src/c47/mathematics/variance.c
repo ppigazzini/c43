@@ -16,6 +16,23 @@ typedef enum {
 } deviationSource_t;
 
 /**
+ * \brief Obtains one stored observation component with its requested transformation.
+ *
+ * \param stats Stored observations
+ * \param row Matrix row
+ * \param cols Matrix column count
+ * \param source Observation component and optional transformation
+ * \param value Result
+ */
+static void statisticalValue(const real34Matrix_t *stats, uint16_t row, uint16_t cols, deviationSource_t source, real_t *value) {
+  const bool_t yColumn = source == DEVIATION_Y || source == DEVIATION_LNY;
+  real34ToReal(stats->matrixElements + row * cols + yColumn, value);
+  if(source == DEVIATION_LNX || source == DEVIATION_LNY) {
+    WP34S_Ln(value, value, &ctxtReal75);
+  }
+}
+
+/**
  * \brief Forms the centred square sum from the stored Real34 observations.
  *
  * \param sumX Stored first moment, weighted when source is DEVIATION_WEIGHTED_X
@@ -43,11 +60,7 @@ static void centredSquareSum(const real_t *sumX, const real_t *numberX, deviatio
   cols = stats.header.matrixColumns;
 
   for(uint16_t i = 0; i < rows; ++i) {
-    const bool_t yColumn = source == DEVIATION_Y || source == DEVIATION_LNY;
-    real34ToReal(stats.matrixElements + i * cols + yColumn, value);
-    if(source == DEVIATION_LNX || source == DEVIATION_LNY) {
-      WP34S_Ln(value, value, &ctxtReal75);
-    }
+    statisticalValue(&stats, i, cols, source, value);
     realSubtract(value, mean, value, realContext);
 
     if(source == DEVIATION_WEIGHTED_X) {
@@ -58,6 +71,94 @@ static void centredSquareSum(const real_t *sumX, const real_t *numberX, deviatio
     else {
       realFMA(value, value, res, res, realContext);
     }
+  }
+}
+
+/**
+ * \brief Forms the centred product sum from the stored Real34 observations.
+ *
+ * \param sumX Stored first moment for the first component
+ * \param sumY Stored first moment for the second component
+ * \param sourceX First observation component and optional transformation
+ * \param sourceY Second observation component and optional transformation
+ * \param res Centred product sum
+ * \param realContext Context used for centred arithmetic
+ */
+static void centredProductSum(const real_t *sumX, const real_t *sumY, deviationSource_t sourceX, deviationSource_t sourceY, real_t *res, realContext_t *realContext) {
+  real34Matrix_t stats;
+  REAL_T_PTR(meanX, 75);
+  REAL_T_PTR(meanY, 75);
+  REAL_T_PTR(x, 75);
+  REAL_T_PTR(y, 75);
+  calcRegister_t regStats;
+  uint16_t rows, cols;
+
+  realDivide(sumX, SIGMA_N, meanX, &ctxtReal75);
+  realDivide(sumY, SIGMA_N, meanY, &ctxtReal75);
+  realSetZero(res);
+
+  strcpy(statMx, "STATS");
+  regStats = findNamedVariable(statMx);
+  linkToRealMatrixRegister(regStats, &stats);
+  rows = stats.header.matrixRows;
+  cols = stats.header.matrixColumns;
+
+  for(uint16_t i = 0; i < rows; ++i) {
+    statisticalValue(&stats, i, cols, sourceX, x);
+    statisticalValue(&stats, i, cols, sourceY, y);
+    realSubtract(x, meanX, x, realContext);
+    realSubtract(y, meanY, y, realContext);
+    realFMA(x, y, res, res, realContext);
+  }
+}
+
+/**
+ * \brief Forms the squared residual sum for a regression line.
+ *
+ * \param sumX Stored first moment for the first component
+ * \param sumY Stored first moment for the second component
+ * \param sourceX First observation component and optional transformation
+ * \param sourceY Second observation component and optional transformation
+ * \param ratio Regression slope, or its reciprocal for a steep line
+ * \param steep Selects the reciprocal-slope residual
+ * \param res Squared residual sum
+ */
+static void centredResidualSquareSum(const real_t *sumX, const real_t *sumY, deviationSource_t sourceX, deviationSource_t sourceY,
+                                     const real_t *ratio, bool_t steep, real_t *res) {
+  real34Matrix_t stats;
+  REAL_T_PTR(meanX, 75);
+  REAL_T_PTR(meanY, 75);
+  REAL_T_PTR(x, 75);
+  REAL_T_PTR(y, 75);
+  REAL_T_PTR(negativeRatio, 75);
+  REAL_T_PTR(residual, 75);
+  calcRegister_t regStats;
+  uint16_t rows, cols;
+
+  realDivide(sumX, SIGMA_N, meanX, &ctxtReal75);
+  realDivide(sumY, SIGMA_N, meanY, &ctxtReal75);
+  realMinus(ratio, negativeRatio, &ctxtReal75);
+  realSetZero(res);
+
+  strcpy(statMx, "STATS");
+  regStats = findNamedVariable(statMx);
+  linkToRealMatrixRegister(regStats, &stats);
+  rows = stats.header.matrixRows;
+  cols = stats.header.matrixColumns;
+
+  for(uint16_t i = 0; i < rows; ++i) {
+    statisticalValue(&stats, i, cols, sourceX, x);
+    statisticalValue(&stats, i, cols, sourceY, y);
+    realSubtract(x, meanX, x, &ctxtReal75);
+    realSubtract(y, meanY, y, &ctxtReal75);
+    if(steep) {
+      realChangeSign(x);
+      realFMA(ratio, y, x, residual, &ctxtReal75);
+    }
+    else {
+      realFMA(negativeRatio, x, y, residual, &ctxtReal75);
+    }
+    realFMA(residual, residual, res, res, &ctxtReal39);
   }
 }
 
@@ -167,61 +268,50 @@ void fnWeightedStandardError(uint16_t unusedButMandatoryParameter) {
 }
 
 void fnStatSX_SY(real_t *SX, real_t *SY){
-  realContext_t *realContext = &ctxtReal75; // Summation data with 75 digits
-  real_t TT, UU;
+  realContext_t *realContext = &ctxtReal39;
+  real_t TT;
   if(checkMinimumDataPoints(const_2)) {
-    realMultiply(SIGMA_N, SIGMA_X2, &TT, realContext);    //do sx
-    realMultiply(SIGMA_X, SIGMA_X, &UU, realContext);
-    realSubtract(&TT, &UU, &TT, realContext);
-    realDivide(&TT, SIGMA_N, &TT, realContext);
-    realSubtract(SIGMA_N, const_1, &UU, realContext);
-    realDivide(&TT, &UU, &TT, realContext);
-    realSquareRoot(&TT, SX, realContext);                 //this is sx
+    realSubtract(SIGMA_N, const_1, &TT, realContext);
+    centredSquareSum(SIGMA_X, SIGMA_N, DEVIATION_X, SX, realContext);
+    realDivide(SX, &TT, SX, realContext);
+    realSquareRoot(SX, SX, realContext);
 
-    realMultiply(SIGMA_N, SIGMA_Y2, &TT, realContext);    //do sy
-    realMultiply(SIGMA_Y, SIGMA_Y, &UU, realContext);
-    realSubtract(&TT, &UU, &TT, realContext);
-    realDivide(&TT, SIGMA_N, &TT, realContext);
-    realSubtract(SIGMA_N, const_1, &UU, realContext);
-    realDivide(&TT, &UU, &TT, realContext);
-    realSquareRoot(&TT, SY, realContext);                 //this is sy
+    centredSquareSum(SIGMA_Y, SIGMA_N, DEVIATION_Y, SY, realContext);
+    realDivide(SY, &TT, SY, realContext);
+    realSquareRoot(SY, SY, realContext);
   }
 }
 
 void fnStatSXY(real_t *SXY){
-  realContext_t *realContext = &ctxtReal75; // Summation data with 75 digits
-  real_t SS, TT;
+  realContext_t *realContext = &ctxtReal75;
+  real_t TT;
   if(checkMinimumDataPoints(const_2)) {
-    realMultiply(SIGMA_N, SIGMA_XY, &SS, realContext);    //do sxy
-    realMultiply(SIGMA_X, SIGMA_Y, &TT, realContext);
-    realSubtract(&SS, &TT, &SS, realContext);
-    realDivide(&SS, SIGMA_N, &SS, realContext);
+    centredProductSum(SIGMA_X, SIGMA_Y, DEVIATION_X, DEVIATION_Y, SXY, realContext);
     realSubtract(SIGMA_N, const_1, &TT, realContext);
-    realDivide(&SS, &TT, SXY, realContext);
+    realDivide(SXY, &TT, SXY, realContext);
   }
 }
 
 void fnPopulationCovariance(uint16_t unusedButMandatoryParameter){    //COVxy
-  realContext_t *realContext = &ctxtReal75; // Summation data with 75 digits
-  real_t TT, SXY;
+  real_t SXY;
   if(checkMinimumDataPoints(const_2)) {
-    fnStatSXY(&SXY);
-    realSubtract(SIGMA_N, const_1, &TT, realContext);
-    realMultiply(&SXY, &TT, &SXY, realContext);
-    realDivide(&SXY, SIGMA_N, &TT, realContext);
+    centredProductSum(SIGMA_X, SIGMA_Y, DEVIATION_X, DEVIATION_Y, &SXY, &ctxtReal75);
+    realDivide(&SXY, SIGMA_N, &SXY, &ctxtReal34);
 
     liftStack();
     setSystemFlag(FLAG_ASLIFT);
     reallocateRegister(REGISTER_X, dtReal34, 0, amNone);
-    convertRealToReal34ResultRegister(&TT, REGISTER_X);
+    convertRealToReal34ResultRegister(&SXY, REGISTER_X);
     temporaryInformation = TI_COV;
   }
 }
 
 void fnSampleCovariance(uint16_t unusedButMandatoryParameter){    //sxy
-  real_t SXY;
+  real_t SXY, TT;
   if(checkMinimumDataPoints(const_2)) {
-    fnStatSXY(&SXY);
+    centredProductSum(SIGMA_X, SIGMA_Y, DEVIATION_X, DEVIATION_Y, &SXY, &ctxtReal75);
+    realSubtract(SIGMA_N, const_1, &TT, &ctxtReal34);
+    realDivide(&SXY, &TT, &SXY, &ctxtReal34);
     liftStack();
     setSystemFlag(FLAG_ASLIFT);
     reallocateRegister(REGISTER_X, dtReal34, 0, amNone);
@@ -231,12 +321,30 @@ void fnSampleCovariance(uint16_t unusedButMandatoryParameter){    //sxy
 }
 
 void fnStatR(real_t *RR, real_t *SXY, real_t *SX, real_t *SY){
-  realContext_t *realContext = &ctxtReal75; // Summation data with 75 digits
+  realContext_t *realContext = &ctxtReal75;
+  real_t rootX, rootY, TT;
   if(checkMinimumDataPoints(const_2)) {
-    fnStatSX_SY(SX, SY);
-    fnStatSXY(SXY);
-    realDivide(SXY, SX, RR, realContext);                //this is sxy/sx
-    realDivide(RR, SY, RR, realContext);                 //this is sxy/sx/sy
+    centredSquareSum(SIGMA_X, SIGMA_N, DEVIATION_X, SX, realContext);
+    centredSquareSum(SIGMA_Y, SIGMA_N, DEVIATION_Y, SY, realContext);
+    centredProductSum(SIGMA_X, SIGMA_Y, DEVIATION_X, DEVIATION_Y, SXY, realContext);
+
+    realSquareRoot(SX, &rootX, realContext);
+    realSquareRoot(SY, &rootY, realContext);
+    realDivide(SXY, &rootX, RR, realContext);
+    realDivide(RR, &rootY, RR, realContext);
+    if(!realIsNaN(RR) && realCompareGreaterThan(RR, const_1)) {
+      realCopy(const_1, RR);
+    }
+    else if(!realIsNaN(RR) && realCompareLessThan(RR, const__1)) {
+      realCopy(const__1, RR);
+    }
+
+    realSubtract(SIGMA_N, const_1, &TT, realContext);
+    realDivide(SX, &TT, SX, realContext);
+    realSquareRoot(SX, SX, realContext);
+    realDivide(SY, &TT, SY, realContext);
+    realSquareRoot(SY, SY, realContext);
+    realDivide(SXY, &TT, SXY, realContext);
   }
 }
 
@@ -256,21 +364,24 @@ void fnCoefficientDetermination(uint16_t unusedButMandatoryParameter){  //r
 }
 
 void fnStatSMI(real_t *SMI){
-  realContext_t *realContext = &ctxtReal75; // Summation data with 75 digits
-  real_t RR, SXY, SX, SY, RR2, SX2, SY2, UU, SS, TT;
+  real_t absCXY, CXX, CXY, ratio, residualSum, scale2, denominator;
   if(checkMinimumDataPoints(const_2)) {
-    fnStatR(&RR, &SXY,    &SX,  &SY);
-    realMultiply(&SX,     &SX,  &SX2, realContext);       //   --> sx^2
-    realMultiply(&SY,     &SY,  &SY2, realContext);       //   --> sy^2
-    realMultiply(&RR,     &RR,  &RR2, realContext);       //   --> r^2
-    realSubtract(const_1, &RR2, &SS,  realContext);       //  sqrt[ (1-r^2) / (r^2.SY2 - SX^2) * SX2.SY2 ]
-
-    realMultiply(&RR2, &SY2, &TT, realContext);
-    realAdd     (&TT,  &SX2, &TT, realContext);
-    realDivide  (&SS,  &TT,  &UU, realContext);
-    realMultiply(&UU,  &SX2, &UU, realContext);
-    realMultiply(&UU,  &SY2, &UU, realContext);           //  --> smi2
-    realSquareRoot(&UU,      SMI, &ctxtReal39);
+    centredSquareSum(SIGMA_X, SIGMA_N, DEVIATION_X, &CXX, &ctxtReal75);
+    centredProductSum(SIGMA_X, SIGMA_Y, DEVIATION_X, DEVIATION_Y, &CXY, &ctxtReal75);
+    realCopyAbs(&CXY, &absCXY);
+    if(realCompareLessEqual(&absCXY, &CXX)) {
+      realDivide(&CXY, &CXX, &ratio, &ctxtReal75);
+      centredResidualSquareSum(SIGMA_X, SIGMA_Y, DEVIATION_X, DEVIATION_Y, &ratio, false, &residualSum);
+    }
+    else {
+      realDivide(&CXX, &CXY, &ratio, &ctxtReal75);
+      centredResidualSquareSum(SIGMA_X, SIGMA_Y, DEVIATION_X, DEVIATION_Y, &ratio, true, &residualSum);
+    }
+    realFMA(&ratio, &ratio, const_1, &scale2, &ctxtReal39);
+    realSubtract(SIGMA_N, const_1, &denominator, &ctxtReal39);
+    realMultiply(&denominator, &scale2, &denominator, &ctxtReal39);
+    realDivide(&residualSum, &denominator, SMI, &ctxtReal39);
+    realSquareRoot(SMI, SMI, &ctxtReal39);
   }
 }
 
@@ -299,7 +410,12 @@ void fnMinExpStdDev(uint16_t unusedButMandatoryParameter){ //smi
  ***********************************************/
 bool_t processCurvefitSA(real_t *SA0, real_t *SA1) {
   realContext_t *realContext = &ctxtReal75; // Summation data with 75 digits
-  real_t RR, MX, SX, SY, RR2, MX2, SX2, SY2, UU, SS, TT, aa0, aa1, aa2, SMI;
+  real_t RR, MX, RR2, MX2, SX2, SY2, UU, SS, TT, aa0, aa1, aa2, SMI;
+  real_t CXX, CXY, meanX, residualSum, slope;
+  const real_t *sumX;
+  const real_t *sumY;
+  deviationSource_t sourceX;
+  deviationSource_t sourceY;
 
   //LINF:   SA0 & SA1: RR2, n, Sy, Sx, Sx^2, Mx^2
   //EXPF:   new value for SY2, SY and use REX
@@ -307,7 +423,7 @@ bool_t processCurvefitSA(real_t *SA0, real_t *SA1) {
   //LOGF:   new values for SX2, SX, MX
   //ORTOF:  new values same as LINF
 
-  if(checkMinimumDataPoints(const_2)) {
+  if(checkMinimumDataPoints(const_3)) {
     realSetZero(&aa0);
     realSetZero(&aa1);
     realSetZero(&aa2);
@@ -328,13 +444,30 @@ bool_t processCurvefitSA(real_t *SA0, real_t *SA1) {
     #endif // STATDEBUG && PC_BUILD
 
 
+    sumX = SIGMA_X;
+    sumY = SIGMA_Y;
+    sourceX = DEVIATION_X;
+    sourceY = DEVIATION_Y;
     switch(orOrtho(lrChosen)) {
       case CF_LINEAR_FITTING:
-      case CF_ORTHOGONAL_FITTING:
-      case CF_EXPONENTIAL_FITTING:
-      case CF_POWER_FITTING:
+      case CF_ORTHOGONAL_FITTING: {
+        break;
+      }
+      case CF_EXPONENTIAL_FITTING: {
+        sumY = SIGMA_lnY;
+        sourceY = DEVIATION_LNY;
+        break;
+      }
+      case CF_POWER_FITTING: {
+        sumX = SIGMA_lnX;
+        sumY = SIGMA_lnY;
+        sourceX = DEVIATION_LNX;
+        sourceY = DEVIATION_LNY;
+        break;
+      }
       case CF_LOGARITHMIC_FITTING: {
-        //All parameters set from processCurvefitSelectionAll
+        sumX = SIGMA_lnX;
+        sourceX = DEVIATION_LNX;
         break;
       }
       default: {
@@ -346,21 +479,19 @@ bool_t processCurvefitSA(real_t *SA0, real_t *SA1) {
       }
     }
 
-    realSquareRoot(&SX2, &SX, realContext);
-    realSquareRoot(&SY2, &SY, realContext);
+    centredSquareSum(sumX, SIGMA_N, sourceX, &CXX, &ctxtReal75);
+    centredProductSum(sumX, sumY, sourceX, sourceY, &CXY, &ctxtReal75);
+    realDivide(&CXY, &CXX, &slope, &ctxtReal75);
+    centredResidualSquareSum(sumX, sumY, sourceX, sourceY, &slope, false, &residualSum);
 
-    //RR2, SY, SX, SX2, MX2 SS, TT, UU > SA1 SA0
-    realSubtract  (const_1, &RR2, &SS, realContext);       //SA1 = f( RR2, n, SY, SX )
-    realSubtract  (SIGMA_N, const_2, &TT, realContext);
-    realDivide    (&SS, &TT, &UU, realContext);
-    realSquareRoot(&UU, &UU, &ctxtReal39);
-    realMultiply  (&UU, &SY, &UU, &ctxtReal39);
-    realDivide    (&UU, &SX, SA1, &ctxtReal39);
+    realSubtract  (SIGMA_N, const_2, &TT, &ctxtReal39);
+    realMultiply  (&TT, &CXX, &UU, &ctxtReal39);
+    realDivide    (&residualSum, &UU, SA1, &ctxtReal39);
+    realSquareRoot(SA1, SA1, &ctxtReal39);
 
-    realSubtract  (SIGMA_N, const_1, &SS, realContext);    //SA0 = f( n, SX2, MX2, SA1 )
-    realDivide    (&SS, SIGMA_N, &SS, realContext);        //SS = (n-1)/n
-    realMultiply  (&SS, &SX2, &SS, realContext);           //SS = SS * SX^2
-    realAdd       (&SS, &MX2, &SS, realContext);
+    realDivide    (sumX, SIGMA_N, &meanX, &ctxtReal75);
+    realDivide    (&CXX, SIGMA_N, &SS, &ctxtReal39);
+    realFMA       (&meanX, &meanX, &SS, &SS, &ctxtReal39);
     realSquareRoot(&SS, &SS, &ctxtReal39);
     realMultiply  (&SS, SA1, SA0, &ctxtReal39);
     return true;

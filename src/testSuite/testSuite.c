@@ -72,6 +72,7 @@ void covLoadStateLongLabel(uint16_t unusedButMandatoryParameter);
 void covIterationTi(uint16_t which);
 void covNamedVariableFold(uint16_t unusedButMandatoryParameter);
 void covStatsRegister(uint16_t unusedButMandatoryParameter);
+void covVarianceCentred(uint16_t unusedButMandatoryParameter);
 void covPolarDisplayCap(uint16_t unusedButMandatoryParameter);
 void covDerivPgm(uint16_t order);
 void covDerivMvarPgm(uint16_t which);
@@ -303,6 +304,7 @@ const funcTest_t funcTestNoParam[] = {
   {"fnIterationTiCov",           covIterationTi,              1 },
   {"fnNamedVarFoldCov",          covNamedVariableFold,        1 },
   {"fnStatsRegisterCov",         covStatsRegister,            1 },
+  {"fnVarianceCentredCov",       covVarianceCentred,           1 },
   {"fnPolarDisplayCapCov",       covPolarDisplayCap,          1 },
   {"fnDerivPgmCov",              covDerivPgm,                 1 },
   {"fnDerivMvarPgmCov",          covDerivMvarPgm,             1 },
@@ -352,6 +354,8 @@ const funcTest_t funcTestNoParam[] = {
   {"fnWeightedStandardError",    fnWeightedStandardError        },
   {"fnPercentileXY",             fnPercentileXY                 },
   {"fnCoeffDetermination",       fnCoefficientDetermination     },
+  {"fnMinExpStdDev",             fnMinExpStdDev,              1 },
+  {"fnStatSa",                   fnStatSa                       },
   {"fnAmortP",                   fnAmortP                       },
   {"fnAmortInt",                 fnAmortInt                     },
   {"fnAmortPrn",                 fnAmortPrn                     },
@@ -1414,6 +1418,77 @@ void covStatsRegister(uint16_t unusedButMandatoryParameter) {
       abortTest();
       return;
     }
+  }
+}
+
+void covVarianceCentred(uint16_t which) {
+  const uint16_t rows = which == 0 ? 3200 : 30;
+  calcRegister_t regStats;
+  real34Matrix_t stats;
+  real34_t base, factor, offset;
+  real_t x, y, product;
+
+  fnClSigma(NOPARAM);
+  regStats = allocateNamedMatrix("STATS", rows, 2);
+  if(regStats == INVALID_VARIABLE) {
+    return;
+  }
+  linkToRealMatrixRegister(regStats, &stats);
+  if(which == 0) {
+    for(uint16_t i = 0; i < rows; ++i) {
+      stringToReal34("999999999999999999999.9999999999998", stats.matrixElements + i * 2);
+      stringToReal34("999999999999999999999.9999999999998", stats.matrixElements + i * 2 + 1);
+    }
+    stringToReal34("999999999999999999999.9999999999999", stats.matrixElements + (rows - 2) * 2);
+    stringToReal34("999999999999999999999.9999999999999", stats.matrixElements + (rows - 1) * 2 + 1);
+  }
+  else if(which == 1) {
+    for(uint16_t i = 0; i < rows; ++i) {
+      uInt32ToReal34(i + 1, stats.matrixElements + i * 2);
+      uInt32ToReal34((i + 1) * 2, stats.matrixElements + i * 2 + 1);
+    }
+    stringToReal34("60.00000000000000000000000000000001", stats.matrixElements + (rows - 1) * 2 + 1);
+  }
+  else if(which == 2) {
+    stringToReal34("1e33", &base);
+    for(uint16_t i = 0; i < rows; ++i) {
+      uInt32ToReal34(i + 1, &offset);
+      real34Add(&base, &offset, stats.matrixElements + i * 2);
+      uInt32ToReal34((i + 1) * 2, &offset);
+      real34Add(&base, &offset, stats.matrixElements + i * 2 + 1);
+    }
+    uInt32ToReal34(61, &offset);
+    real34Add(&base, &offset, stats.matrixElements + (rows - 1) * 2 + 1);
+  }
+  else {
+    stringToReal34("0.7399186288315937266742894445670843", &factor);
+    stringToReal34("0.5864434650420650964750568648637454", &offset);
+    real34Multiply(&factor, &offset, &base);
+    for(uint16_t i = 0; i < 10; ++i) {
+      real34SetZero(stats.matrixElements + i * 2);
+      real34SetZero(stats.matrixElements + i * 2 + 1);
+      real34SetOne(stats.matrixElements + (i + 10) * 2);
+      real34Copy(&factor, stats.matrixElements + (i + 10) * 2 + 1);
+      real34Copy(&offset, stats.matrixElements + (i + 20) * 2);
+      real34Copy(&base, stats.matrixElements + (i + 20) * 2 + 1);
+    }
+  }
+  initStatisticalSums();
+  if(statisticalSumsPointer == NULL) {
+    return;
+  }
+  uInt32ToReal(rows, SIGMA_N);
+  for(uint16_t i = 0; i < rows; ++i) {
+    real34ToReal(stats.matrixElements + i * 2, &x);
+    real34ToReal(stats.matrixElements + i * 2 + 1, &y);
+    realAdd(SIGMA_X, &x, SIGMA_X, &ctxtReal75);
+    realAdd(SIGMA_Y, &y, SIGMA_Y, &ctxtReal75);
+    realMultiply(&x, &x, &product, &ctxtReal75);
+    realAdd(SIGMA_X2, &product, SIGMA_X2, &ctxtReal75);
+    realMultiply(&y, &y, &product, &ctxtReal75);
+    realAdd(SIGMA_Y2, &product, SIGMA_Y2, &ctxtReal75);
+    realMultiply(&x, &y, &product, &ctxtReal75);
+    realAdd(SIGMA_XY, &product, SIGMA_XY, &ctxtReal75);
   }
 }
 
