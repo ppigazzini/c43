@@ -14,7 +14,11 @@ static void powCplx(void);
 void PowerReal(const real_t *y, const real_t *x, real_t *res, realContext_t *realContext) {
   real_t lny;
 
-  if(realIsNegative(y) && realIsAnInteger(x)){
+  realCopyAbs(x, &lny);
+  if(realIsAnInteger(x) && realCompareLessEqual(&lny, const_10p9__1)) {
+    realPower(y, x, res, realContext);
+  }
+  else if(realIsNegative(y) && realIsAnInteger(x)) {
     bool_t isOdd = false;
 
     if(!realIsInfinite(x)) {                             // realIsAnInteger() is true for an infinity, which is neither odd nor even
@@ -25,9 +29,6 @@ void PowerReal(const real_t *y, const real_t *x, real_t *res, realContext_t *rea
     WP34S_Ln(&lny, &lny, realContext);
     realMultiply(x, &lny, res, realContext);
     realExp(res, res, realContext);
-    #if defined(PC_BUILD)
-      fflush(stdout);
-    #endif //PC_BUILD
     if(isOdd) {
       realChangeSign(res);
     }
