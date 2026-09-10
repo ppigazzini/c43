@@ -7,6 +7,42 @@
 
 #include "c47.h"
 
+/********************************************//**
+ * \brief Multiply trigonometric and hyperbolic factors, preserving exact zeros with an infinite factor.
+ *
+ * \param[in] trigonometric Trigonometric factor
+ * \param[in] hyperbolic Hyperbolic factor
+ * \param[out] res Product
+ * \param[in] realContext Working context
+ * \return void
+ ***********************************************/
+void multiplyTrigByHyperbolic(const real_t *trigonometric, const real_t *hyperbolic, real_t *res, realContext_t *realContext) {
+  if(realIsZero(trigonometric)) {
+    realCopy(trigonometric, res);
+    if(!realIsNaN(hyperbolic) && realIsNegative(hyperbolic)) {
+      realChangeSign(res);
+    }
+  }
+  else if(realIsZero(hyperbolic)) {
+    realCopy(hyperbolic, res);
+    if(!realIsNaN(trigonometric) && realIsNegative(trigonometric)) {
+      realChangeSign(res);
+    }
+  }
+  else if(!realIsInfinite(hyperbolic)) {
+    realMultiply(trigonometric, hyperbolic, res, realContext);
+  }
+  else if(realIsNaN(trigonometric)) {
+    realSetNaN(res);
+  }
+  else {
+    realSetPlusInfinity(res);
+    if(realIsNegative(trigonometric) != realIsNegative(hyperbolic)) {
+      realSetNegativeSign(res);
+    }
+  }
+}
+
 void sinComplex(const real_t *real, const real_t *imag, real_t *resReal, real_t *resImag, realContext_t *realContext) {
   // sin(a + ib) = sin(a)*cosh(b) + i*cos(a)*sinh(b)
   real_t sina, cosa, sinhb, coshb;
@@ -14,8 +50,8 @@ void sinComplex(const real_t *real, const real_t *imag, real_t *resReal, real_t 
   C47_WP34S_Cvt2RadSinCosTan(real, amRadian, &sina, &cosa, NULL, realContext);
   WP34S_SinhCosh(imag, &sinhb, &coshb, realContext);
 
-  realMultiply(&sina, &coshb, resReal, realContext);
-  realMultiply(&cosa, &sinhb, resImag, realContext);
+  multiplyTrigByHyperbolic(&sina, &coshb, resReal, realContext);
+  multiplyTrigByHyperbolic(&cosa, &sinhb, resImag, realContext);
 }
 
 
@@ -51,10 +87,10 @@ void sinCosCplx(trigType_t trigType) {
   }
 
   if(trigType == trigSin) {
-    sinComplex(&zReal, &zImag, &zReal, &zImag, &ctxtReal75);
+    sinComplex(&zReal, &zImag, &zReal, &zImag, &ctxtReal39);
   }
   else {
-    cosComplex(&zReal, &zImag, &zReal, &zImag, &ctxtReal75);
+    cosComplex(&zReal, &zImag, &zReal, &zImag, &ctxtReal39);
   }
 
   convertComplexToResultRegister(&zReal, &zImag, REGISTER_X);

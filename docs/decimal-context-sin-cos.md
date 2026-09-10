@@ -2,19 +2,19 @@
 
 ## Scope
 
-This analysis covers the shared sine/cosine angle reducer and Taylor series, the public scalar sine and cosine entry points, and the trigonometric factors used by the public complex entry points. Hyperbolic sine, hyperbolic cosine, and the final complex products require their own analyses, so the complete complex-result claim remains conditional on those results.
+This analysis covers the shared sine/cosine angle reducer and Taylor series and the public scalar, complex, and matrix entry points. The complex conclusion uses the completed analyses of hyperbolic sine and cosine and correctly rounded multiplication.
 
 The analysis treats the accepted 39-to-34-digit boundary effect as out of scope.
 
 ## Recommendations
 
-Use the selected 34-digit context for the public scalar result. Before the result is rounded, use these internal widths:
+Use the selected 34-digit context for the public scalar result and the fixed 39-digit context for a direct complex Real34 input. Before a scalar or complex trigonometric factor is rounded to its caller's width, use these internal widths:
 
 - 12,321 digits for reduction of radians on builds with sufficient memory;
 - 75 digits for source-unit conversion and the reduced radian argument;
 - 51 digits for the sine and cosine Taylor series.
 
-The public complex route retains its 75-digit context. Its real component can have the scale of `cosh(b)` and its imaginary component can have the scale of `sinh(b)`. Narrowing the products depends on the pending hyperbolic-kernel analysis.
+The public complex route needs no 51- or 75-digit closing product. The reusable `sinComplex` and `cosComplex` helpers continue to use the supplied context so wider elliptic and special-function callers keep their requested width.
 
 ## Radian reduction
 
@@ -77,6 +77,31 @@ The helper restores the caller's context only after the 51-digit series. A final
 
 Special inputs retain the existing behavior. Scalar infinities produce NaN, signed zeros are normalized by the shared kernel, and exact degree, gradian, DMS, and multiple-of-pi reductions continue to use their source units before conversion to radians.
 
+## Complex result context
+
+For `z=a+ib`, the two functions use
+
+```text
+sin(z) = sin(a) cosh(b) + i cos(a) sinh(b),
+cos(z) = cos(a) cosh(b) - i sin(a) sinh(b).
+```
+
+Each component is one product. No addition or subtraction combines large opposing terms. The completed hyperbolic analysis bounds the p39 relative error of each finite nonzero hyperbolic factor below `4E-38`. The trigonometric series contributes less than `1.6E-46` before its p39 result rounding. With the fixed half-even p39 context, each factor rounding and the final correctly rounded multiplication contribute at most `u39=5E-39`. Thus, apart from the separately bounded absolute phase-reduction error, the relative component error is less than
+
+```text
+4E-38 + 2u39 + 1.6E-46 + second-order terms < 5.1E-38.
+```
+
+This leaves more than three decimal guard digits before the final Real34 conversion. When a trigonometric component is close to zero, the angle-reduction analysis supplies an absolute error bound and multiplication by the hyperbolic factor supplies the corresponding component bound. The original DM42 reduction-width exception described above also applies to these complex components at extreme exponents.
+
+P34 is too narrow for the public complex work. With all other changes present, a deliberate p34 mutation fails every exact `sin(0.3+0.4i)` check across the seven rounding modes and four directed-mode `cos(0.3+0.4i)` checks. The residuals after scaling by `1E40` range from `1E6` to `1E7`, which corresponds to one to ten Real34 units before scaling. P39 succeeds in every mode. The selected mode is applied only when each p39 component is converted to Real34, so directed work rounding does not perturb either transcendental helper.
+
+Real and complex matrices use the same scalar and complex entry functions for each element.
+
+## Infinite factors
+
+The identity formulas have well-defined exact zero components when either factor is zero, including a zero multiplied by an infinite or NaN factor from the other component. Decimal multiplication instead returns NaN for those special products. The closing product now returns the signed zero first. For the remaining infinite-hyperbolic cases, a NaN trigonometric factor returns NaN and a finite nonzero factor returns the signed infinity. This covers infinite and NaN inputs and a finite imaginary input whose hyperbolic value exceeds the p39 exponent range.
+
 ## Complex adversary
 
 For
@@ -95,4 +120,6 @@ With the former 6,147-digit constant, `sin(x+0i)` had real component approximate
 
 ## Tests
 
-The new cases are in the existing `sin.txt` and `cos.txt` file-driven suites. They cover the scalar exponent limit, the complete complex decimal128 exponent range, all scalar output modes through digit 34, and an independent cosine digit-34 result. With the initial accuracy cases present, the former complex reducer succeeded in 54 of 56 focused cases. The revised reducer and narrower scalar route succeed in all 80 final focused cases. A wider affected-caller set succeeds in all 650 cases, and the complete suite succeeds in all 14,351 cases.
+The cases are in the existing `sin.txt` and `cos.txt` file-driven suites. They cover the scalar exponent limit, the complete complex decimal128 exponent range, all scalar and complex sine output modes through digit 34, all complex cosine output modes through digit 34, ordinary real and complex matrices, and special hyperbolic factors with exact zero components.
+
+With the final cases present, the former public complex route succeeds in 122 of 134 focused checks; all twelve failures are exact zero components returned as NaN. The p34 complex experiment with the special-value correction succeeds in 123 of 134. The p39 route succeeds in all 134 focused checks, and the complete suite succeeds in all 14,990 checks.

@@ -160,3 +160,81 @@ Out: EC=0 FL_CPXRES=1 FL_ASLIFT=1 RL=Cplx:"1 i 1" RX=Cplx:"0.8337300251311490488
 
 In:  AM=RAD FL_ASLIFT=0 FL_CPXRES=0 RX=Cplx:"5.829979800222281883747164188135449e6144 i 0"
 Out: EC=0 FL_CPXRES=1 FL_ASLIFT=1 RL=Cplx:"5.829979800222281883747164188135449e6144 i 0" RX=Cplx:"1 i 0"
+
+; Exact subtraction and scaling check both complex components through digit 34.
+Func: fnCos
+In:  AM=RAD RMODE=0 FL_ASLIFT=0 FL_CPXRES=0 RZ=Real:"1e40" RY=Cplx:"1.032787884202841090259055247834497 i -0.1213856122078739230837539060414512" RX=Cplx:"0.3 i 0.4"
+Out: EC=0
+Func: fnSubtract
+Out: EC=0
+Func: fnMultiply
+Out: EC=0 RX=Cplx:"0 i 0"
+
+Func: fnCos
+In:  AM=RAD RMODE=1 FL_ASLIFT=0 FL_CPXRES=0 RZ=Real:"1e40" RY=Cplx:"1.032787884202841090259055247834497 i -0.1213856122078739230837539060414512" RX=Cplx:"0.3 i 0.4"
+Out: EC=0
+Func: fnSubtract
+Out: EC=0
+Func: fnMultiply
+Out: EC=0 RX=Cplx:"0 i 0"
+
+Func: fnCos
+In:  AM=RAD RMODE=2 FL_ASLIFT=0 FL_CPXRES=0 RZ=Real:"1e40" RY=Cplx:"1.032787884202841090259055247834497 i -0.1213856122078739230837539060414512" RX=Cplx:"0.3 i 0.4"
+Out: EC=0
+Func: fnSubtract
+Out: EC=0
+Func: fnMultiply
+Out: EC=0 RX=Cplx:"0 i 0"
+
+Func: fnCos
+In:  AM=RAD RMODE=3 FL_ASLIFT=0 FL_CPXRES=0 RZ=Real:"1e40" RY=Cplx:"1.032787884202841090259055247834497 i -0.1213856122078739230837539060414513" RX=Cplx:"0.3 i 0.4"
+Out: EC=0
+Func: fnSubtract
+Out: EC=0
+Func: fnMultiply
+Out: EC=0 RX=Cplx:"0 i 0"
+
+Func: fnCos
+In:  AM=RAD RMODE=4 FL_ASLIFT=0 FL_CPXRES=0 RZ=Real:"1e40" RY=Cplx:"1.032787884202841090259055247834496 i -0.1213856122078739230837539060414512" RX=Cplx:"0.3 i 0.4"
+Out: EC=0
+Func: fnSubtract
+Out: EC=0
+Func: fnMultiply
+Out: EC=0 RX=Cplx:"0 i 0"
+
+Func: fnCos
+In:  AM=RAD RMODE=5 FL_ASLIFT=0 FL_CPXRES=0 RZ=Real:"1e40" RY=Cplx:"1.032787884202841090259055247834497 i -0.1213856122078739230837539060414512" RX=Cplx:"0.3 i 0.4"
+Out: EC=0
+Func: fnSubtract
+Out: EC=0
+Func: fnMultiply
+Out: EC=0 RX=Cplx:"0 i 0"
+
+Func: fnCos
+In:  AM=RAD RMODE=6 FL_ASLIFT=0 FL_CPXRES=0 RZ=Real:"1e40" RY=Cplx:"1.032787884202841090259055247834496 i -0.1213856122078739230837539060414513" RX=Cplx:"0.3 i 0.4"
+Out: EC=0
+Func: fnSubtract
+Out: EC=0
+Func: fnMultiply
+Out: EC=0 RX=Cplx:"0 i 0"
+
+; Infinite hyperbolic factors retain exact trigonometric zeros.
+Func: fnCos
+In:  AM=RAD RMODE=0 FL_SPCRES=1 FL_ASLIFT=0 FL_CPXRES=0 RX=Cplx:"0 i inf"
+Out: EC=0 RX=Cplx:"inf i -0"
+
+In:  AM=RAD RMODE=0 FL_SPCRES=1 FL_ASLIFT=0 FL_CPXRES=0 RX=Cplx:"0 i -inf"
+Out: EC=0 RX=Cplx:"inf i 0"
+
+In:  AM=RAD RMODE=0 FL_SPCRES=1 FL_ASLIFT=0 FL_CPXRES=0 RX=Cplx:"0 i 1e7"
+Out: EC=0 RX=Cplx:"inf i -0"
+
+; A zero factor also remains exact when the other factor is NaN.
+In:  AM=RAD RMODE=0 FL_SPCRES=1 FL_ASLIFT=0 FL_CPXRES=0 RX=Cplx:"inf i 0"
+Out: EC=0 RX=Cplx:"NaN i -0"
+
+In:  AM=RAD RMODE=0 FL_SPCRES=1 FL_ASLIFT=0 FL_CPXRES=0 RX=Cplx:"NaN i 0"
+Out: EC=0 RX=Cplx:"NaN i -0"
+
+In:  AM=RAD RMODE=0 FL_SPCRES=1 FL_ASLIFT=0 FL_CPXRES=0 RX=Cplx:"0 i NaN"
+Out: EC=0 RX=Cplx:"NaN i -0"

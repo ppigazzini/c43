@@ -14,8 +14,8 @@ void cosComplex(const real_t *real, const real_t *imag, real_t *resReal, real_t 
   C47_WP34S_Cvt2RadSinCosTan(real, amRadian, &sina, &cosa, NULL, realContext);
   WP34S_SinhCosh(imag, &sinhb, &coshb, realContext);
 
-  realMultiply(&cosa, &coshb, resReal, realContext);
-  realMultiply(&sina, &sinhb, resImag, realContext);
+  multiplyTrigByHyperbolic(&cosa, &coshb, resReal, realContext);
+  multiplyTrigByHyperbolic(&sina, &sinhb, resImag, realContext);
   realChangeSign(resImag);
 }
 
