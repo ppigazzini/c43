@@ -1422,7 +1422,7 @@ static void longIntegerAngleReduction(calcRegister_t regist, angularMode_t angul
 
         longIntegerToString(angle, 10, tmpString);
         decNumberFromString(reducedAngleTmp, tmpString, &c);
-        WP34S_Mod(reducedAngleTmp, const6147_2pi, reducedAngleTmp2, &c);
+        WP34S_Mod(reducedAngleTmp, const12321_2pi, reducedAngleTmp2, &c);
         realPlus(reducedAngleTmp2, reducedAngle, &ctxtReal75);
         longIntegerFree(angle);
         REAL_T_FREE(reducedAngleTmp,  2139);

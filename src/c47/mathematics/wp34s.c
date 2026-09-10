@@ -33,6 +33,78 @@ static void C47_WP34S_SinCosTanTaylor_temp75   (const real_t *angle, bool_t swap
 #endif // OPTION_XFN_1000
 
 
+#if defined(DMCP_BUILD) && HARDWARE_MODEL == HWM_DM42
+  #define RADIAN_REDUCTION_DIGITS 2139
+#else
+  #define RADIAN_REDUCTION_DIGITS 12321
+#endif // defined(DMCP_BUILD) && HARDWARE_MODEL == HWM_DM42
+
+
+/**
+ * \brief Reduces a nonnegative radian angle to the first octant without shortening before quadrant subtraction.
+ *
+ * \param[in,out] angle Radian angle on entry and first-octant angle on return
+ * \param[in,out] sinNeg Sign selector for sine
+ * \param[in,out] cosNeg Sign selector for cosine
+ * \param[in,out] swap Exchange selector for sine and cosine
+ * \param[in] realContext Context for the shortened first-octant result
+ */
+static void reduceRadianToFirstOctant(real_t *angle, bool_t *sinNeg, bool_t *cosNeg, bool_t *swap, realContext_t *realContext) {
+  REAL_T_ALLOC(work, RADIAN_REDUCTION_DIGITS);
+  realContext_t c = *realContext;
+  uint32_t quadrant = 0;
+
+  if(work == NULL) {
+    displayCalcErrorMessage(ERROR_RAM_FULL, ERR_REGISTER_LINE, REGISTER_X);
+    realSetNaN(angle);
+    return;
+  }
+
+  c.digits = RADIAN_REDUCTION_DIGITS;
+  realDivideRemainder(angle, const12321_2pi, work, &c);
+  if(realIsNaN(work)) {
+    realCopy(work, angle);
+    REAL_T_FREE(work, RADIAN_REDUCTION_DIGITS);
+    return;
+  }
+
+  // Four times the remainder identifies its quadrant without shortening a value close to a multiple of pi/2.
+  realMultiply(work, const_4, work, &c);
+  while(realCompareGreaterEqual(work, const12321_2pi)) {
+    realSubtract(work, const12321_2pi, work, &c);
+    quadrant++;
+  }
+
+  switch(quadrant) {
+    case 1:
+      *swap = !(*swap);
+      *cosNeg = !(*cosNeg);
+      break;
+    case 2:
+      *sinNeg = !(*sinNeg);
+      *cosNeg = !(*cosNeg);
+      break;
+    case 3:
+      *swap = !(*swap);
+      *sinNeg = !(*sinNeg);
+      break;
+    default:
+      break;
+  }
+
+  // The value is now four times an angle in [0, pi/2). Fold its upper half before shortening it.
+  realMultiply(work, const_2, work, &c);
+  if(realCompareGreaterThan(work, const12321_2pi)) {
+    realSubtract(work, const12321_2pi, work, &c);
+    realSubtract(const12321_2pi, work, work, &c);
+    *swap = !(*swap);
+  }
+  realDivide(work, const_8, angle, realContext);
+
+  REAL_T_FREE(work, RADIAN_REDUCTION_DIGITS);
+}
+
+
 void reduceAngleToRange(real_t* angle, const real_t** angle45, const real_t** angle90, const real_t** angle180, angularMode_t* angularMode, int32_t savedContextDigits, realContext_t* realContext) {
   switch(*angularMode) {
     case amRadian: {
@@ -102,7 +174,12 @@ static void doWP34S_SinCosTanTaylor(real_t* angle, bool* sinNeg, bool* cosNeg, b
     realSetPositiveSign(angle);
   }
 
-  reduceAngleToRange(angle, &angle45, &angle90, &angle180, &angularMode, savedContextDigits, realContext);
+  if(angularMode == amRadian) {
+    reduceRadianToFirstOctant(angle, sinNeg, cosNeg, swap, realContext);
+  }
+  else {
+    reduceAngleToRange(angle, &angle45, &angle90, &angle180, &angularMode, savedContextDigits, realContext);
+  }
 
   #if defined(DEBUGTAYLOR)
    realToString(angle, tmpString);
@@ -111,21 +188,21 @@ static void doWP34S_SinCosTanTaylor(real_t* angle, bool* sinNeg, bool* cosNeg, b
   #endif //DEBUGTAYLOR
 
   // sin(180+x) = -sin(x), cos(180+x) = -cos(x)
-  if(realCompareGreaterEqual(angle, angle180)) {        // angle >= 180°
+  if(angularMode != amRadian && realCompareGreaterEqual(angle, angle180)) {        // angle >= 180°
     realSubtract(angle, angle180, angle, realContext); // angle - 180° --> angle
     *sinNeg = !(*sinNeg);
     *cosNeg = !(*cosNeg);
   }
 
   // sin(90+x) = cos(x), cos(90+x) = -sin(x)
-  if(realCompareGreaterEqual(angle, angle90)) {        // angle >= 90°
+  if(angularMode != amRadian && realCompareGreaterEqual(angle, angle90)) {        // angle >= 90°
     realSubtract(angle, angle90, angle, realContext); // angle - 90° --> angle
     *swap = true;
     *cosNeg = !(*cosNeg);
   }
 
   // sin(90-x) = cos(x), cos(90-x) = sin(x)
-  if(realCompareEqual(angle, angle45)) { // angle == 45°
+  if(angularMode != amRadian && realCompareEqual(angle, angle45)) { // angle == 45°
     if(sinOut != NULL) {
      realCopy(const39_root2on2, sinOut);
     }
@@ -137,11 +214,16 @@ static void doWP34S_SinCosTanTaylor(real_t* angle, bool* sinNeg, bool* cosNeg, b
     }
   }
   else { // angle < 90
-    if(realCompareGreaterThan(angle, angle45)) {        // angle > 45°
+    if(angularMode != amRadian && realCompareGreaterThan(angle, angle45)) {        // angle > 45°
       realSubtract(angle90, angle, angle, realContext); // 90° - angle  --> angle
       *swap = !(*swap);
     }
-    convertAngleFromTo(angle, angularMode, amRadian, realContext);
+    if(angularMode != amRadian) {
+      convertAngleFromTo(angle, angularMode, amRadian, realContext);
+    }
+    if(savedContextDigits <= 51) {
+      realContext->digits = 51;
+    }
     #if defined(OPTION_XFN_1000)
       if(savedContextDigits >= 1071) {
         C47_WP34S_SinCosTanTaylor_temp1071(angle, *swap, (*swap) ? cosOut : sinOut, (*swap) ? sinOut : cosOut, tanOut, realContext); // angle in radian
@@ -197,6 +279,7 @@ static void doWP34S_SinCosTanTaylor(real_t* angle, bool* sinNeg, bool* cosNeg, b
 static void C47_WP34S_Cvt2RadSinCosTan_75_helper(const real_t *an, angularMode_t angularMode, real_t *sinOut, real_t *cosOut, real_t *tanOut, realContext_t *realContext) {
   bool_t sinNeg = false, cosNeg = false, swap = false;
   real_t angle;
+  realContext_t c = *realContext;
 
   if(realIsNaN(an)) {
     if(sinOut != NULL) {
@@ -213,16 +296,11 @@ static void C47_WP34S_Cvt2RadSinCosTan_75_helper(const real_t *an, angularMode_t
 
   realCopy(an, &angle);
 
-  int32_t savedContextDigits = realContext->digits;
+  int32_t savedContextDigits = c.digits;
 
-  if(realContext->digits > 51) {
-    realContext->digits = 75;
-  }
-  else {
-    realContext->digits = 51;
-  }
+  c.digits = 75;
 
-  doWP34S_SinCosTanTaylor(&angle, &sinNeg, &cosNeg, &swap, sinOut, cosOut, tanOut, angularMode, savedContextDigits, realContext);
+  doWP34S_SinCosTanTaylor(&angle, &sinNeg, &cosNeg, &swap, sinOut, cosOut, tanOut, angularMode, savedContextDigits, &c);
 }
 
 
@@ -2157,7 +2235,7 @@ void WP34S_BigMod_Pauli(const real_t *x, const real_t *y, real_t *res, realConte
 
 // long integer handling: see longIntegerAngleReduction in registerValueConversions.c, case amRadian. A long integer angle never arrives here as an integer. There,
 // longIntegerToString writes it base 10 into tmpString and decNumberFromString reads that into a 2139 digit real, which is the x this function reduces against
-// const6147_2pi, and the result is rounded down to real75 in the same place. Angles over 1000 base 10 digits are refused before the conversion, and that context sits
+// const12321_2pi, and the result is rounded down to real75 in the same place. Angles over 1000 base 10 digits are refused before the conversion, and that context sits
 // at 2139 digits because 6147 overran the stack.
 // The reduction buffer comes from the heap, not the frame: 1436 bytes of this function's 1488 byte frame on the DM42, 8224 on every other build. Argument reduction runs
 // inside the integrand of a plotted integral, so this frame sits under two engine frames.
@@ -2213,7 +2291,7 @@ void WP34S_BigMod(const real_t *x, const real_t *y, real_t *res, realContext_t *
 
 
 void mod2Pi(const real_t *x, real_t *res, realContext_t *realContext) {
-  WP34S_BigMod(x, const6147_2pi, res, realContext);
+  WP34S_BigMod(x, const12321_2pi, res, realContext);
 }
 
 static void gser(const real_t *a, const real_t *x, const real_t *gln, real_t *res, realContext_t *realContext) {

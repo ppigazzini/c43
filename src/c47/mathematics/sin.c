@@ -33,10 +33,10 @@ void sinCosReal(trigType_t trigType) {
   }
   else {
     if(trigType == trigSin) {
-      C47_WP34S_Cvt2RadSinCosTan(r = &x, xAngularMode, &x,   NULL, NULL, &ctxtReal75);
+      C47_WP34S_Cvt2RadSinCosTan(r = &x, xAngularMode, &x,   NULL, NULL, &ctxtReal34);
     }
     else {
-      C47_WP34S_Cvt2RadSinCosTan(r = &x, xAngularMode, NULL, &x,   NULL, &ctxtReal75);
+      C47_WP34S_Cvt2RadSinCosTan(r = &x, xAngularMode, NULL, &x,   NULL, &ctxtReal34);
     }
   }
   convertRealToResultRegister(r, REGISTER_X, amNone);
