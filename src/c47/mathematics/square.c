@@ -39,7 +39,7 @@ static void squareReal(void) {
     return;
   }
 
-  realMultiply(&x, &x, &x, &ctxtReal39);
+  realMultiply(&x, &x, &x, &ctxtReal34);
   convertRealToResultRegister(&x, REGISTER_X, amNone);
 }
 
