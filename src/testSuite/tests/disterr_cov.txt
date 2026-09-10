@@ -26,8 +26,14 @@ Out: EC=16
 Func: fnT_P
 In:  RM=Real:"-1" RX=Real:"0"
 Out: EC=16
+Func: fnT_P
+In:  RM=Real:"NaN" RX=Real:"0"
+Out: EC=16
 Func: fnT_I
 In:  RM=Real:"5" RX=Real:"2"
+Out: EC=1
+Func: fnT_I
+In:  RM=Real:"5" RX=Real:"NaN"
 Out: EC=1
 
 ; --- F: dof N, M ---
