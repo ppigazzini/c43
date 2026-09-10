@@ -73,6 +73,7 @@ void mulComplexi(const real_t *inReal, const real_t *inImag, real_t *productReal
 void mulComplexComplex75(const real_t *factor1Real, const real_t *factor1Imag, const real_t *factor2Real, const real_t *factor2Imag, real_t *productReal, real_t *productImag, realContext_t *realContext) {
   real_t a, b, c, d, p, t;
   bool_t aIsZero, bIsZero, cIsZero, dIsZero, aIsInfinite, bIsInfinite, cIsInfinite, dIsInfinite;
+  bool_t infiniteResult = false;
 
   realCopy(factor1Real, &a);
   aIsZero = realIsZero(&a);
@@ -110,6 +111,37 @@ void mulComplexComplex75(const real_t *factor1Real, const real_t *factor1Imag, c
   //  realPolarToRectangular(&a, &b, productReal, productImag, realContext);
   //}
   else { // perform multiplication in rectangular form using numerically stable approach
+    if(aIsInfinite || bIsInfinite) {
+      if(aIsInfinite) {
+        int32ToReal(realIsNegative(&a) ? -1 : 1, &a);
+      }
+      else {
+        realSetZero(&a);
+      }
+      if(bIsInfinite) {
+        int32ToReal(realIsNegative(&b) ? -1 : 1, &b);
+      }
+      else {
+        realSetZero(&b);
+      }
+      infiniteResult = true;
+    }
+    else if(cIsInfinite || dIsInfinite) {
+      if(cIsInfinite) {
+        int32ToReal(realIsNegative(&c) ? -1 : 1, &c);
+      }
+      else {
+        realSetZero(&c);
+      }
+      if(dIsInfinite) {
+        int32ToReal(realIsNegative(&d) ? -1 : 1, &d);
+      }
+      else {
+        realSetZero(&d);
+      }
+      infiniteResult = true;
+    }
+
     // real part
     realMultiply(&a, &c, &p, realContext);                  // RN(ac)
     realChangeSign(&b);
@@ -125,6 +157,25 @@ void mulComplexComplex75(const real_t *factor1Real, const real_t *factor1Imag, c
     realChangeSign(&p);
     realFMA(&a, &d, &p, productImag, realContext);          // RN(ad - p)
     realAdd(productImag, &t, productImag, realContext);     // RN(RN(bc + p) + RN(ad - p))
+
+    if(infiniteResult) {
+      if(!realIsZero(productReal)) {
+        if(realIsNegative(productReal)) {
+          realSetMinusInfinity(productReal);
+        }
+        else {
+          realSetPlusInfinity(productReal);
+        }
+      }
+      if(!realIsZero(productImag)) {
+        if(realIsNegative(productImag)) {
+          realSetMinusInfinity(productImag);
+        }
+        else {
+          realSetPlusInfinity(productImag);
+        }
+      }
+    }
   }
 }
 
