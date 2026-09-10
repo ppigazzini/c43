@@ -346,6 +346,7 @@ const funcTest_t funcTestNoParam[] = {
   {"fnGeometricSampleStdDev",    fnGeometricSampleStdDev        },
   {"fnGeometricStandardError",   fnGeometricStandardError       },
   {"fnWeightedSampleStdDev",     fnWeightedSampleStdDev         },
+  {"fnWeightedPopulationStdDev", fnWeightedPopulationStdDev     },
   {"fnWeightedStandardError",    fnWeightedStandardError        },
   {"fnPercentileXY",             fnPercentileXY                 },
   {"fnCoeffDetermination",       fnCoefficientDetermination     },

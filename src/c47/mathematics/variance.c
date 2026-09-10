@@ -7,48 +7,95 @@
 
 #include "c47.h"
 
-/* Standard deviations and standard errors.
+typedef enum {
+  DEVIATION_X,
+  DEVIATION_Y,
+  DEVIATION_LNX,
+  DEVIATION_LNY,
+  DEVIATION_WEIGHTED_X
+} deviationSource_t;
+
+/**
+ * \brief Forms the centred square sum from the stored Real34 observations.
  *
- * The computation involves subtraction of large numbers that quite possible
- * are close to each other.  Because of this, the start of the computation is
- * performed using a FMA for the difference.
+ * \param sumX Stored first moment, weighted when source is DEVIATION_WEIGHTED_X
+ * \param numberX Observation count or total weight
+ * \param source Observation component and optional transformation
+ * \param res Centred square sum
+ * \param realContext Context used for centred arithmetic
  */
-static void do_stddev(const real_t *sumXX, const real_t *sumX, const real_t *numberX, int sample, int rootn, int exp, int regIndex) {
+static void centredSquareSum(const real_t *sumX, const real_t *numberX, deviationSource_t source, real_t *res, realContext_t *realContext) {
+  real34Matrix_t stats;
+  REAL_T_PTR(mean, 75);
+  REAL_T_PTR(value, 75);
+  REAL_T_PTR(weight, 51);
+  REAL_T_PTR(square, 51);
+  calcRegister_t regStats;
+  uint16_t rows, cols;
+
+  realDivide(sumX, numberX, mean, &ctxtReal75);
+  realSetZero(res);
+
+  strcpy(statMx, "STATS");
+  regStats = findNamedVariable(statMx);
+  linkToRealMatrixRegister(regStats, &stats);
+  rows = stats.header.matrixRows;
+  cols = stats.header.matrixColumns;
+
+  for(uint16_t i = 0; i < rows; ++i) {
+    const bool_t yColumn = source == DEVIATION_Y || source == DEVIATION_LNY;
+    real34ToReal(stats.matrixElements + i * cols + yColumn, value);
+    if(source == DEVIATION_LNX || source == DEVIATION_LNY) {
+      WP34S_Ln(value, value, &ctxtReal75);
+    }
+    realSubtract(value, mean, value, realContext);
+
+    if(source == DEVIATION_WEIGHTED_X) {
+      realMultiply(value, value, square, realContext);
+      real34ToReal(stats.matrixElements + i * cols + 1, weight);
+      realFMA(weight, square, res, res, realContext);
+    }
+    else {
+      realFMA(value, value, res, res, realContext);
+    }
+  }
+}
+
+/* Standard deviations and standard errors. */
+static void do_stddev(const real_t *sumX, const real_t *numberX, deviationSource_t source, int sample, int rootn, int exp, int regIndex) {
   real_t tempReal1, tempReal2, tempReal3;
   const real_t *p = numberX;
-  realContext_t *realContext = &ctxtReal75; // Summation data with 75 digits
+  realContext_t *coreContext = exp ? &ctxtReal51 : &ctxtReal39;
+  realContext_t *resultContext = &ctxtReal39;
 
-  realDivide(sumX, numberX, &tempReal2, realContext);
-  realChangeSign(&tempReal2);
-  realFMA(sumX, &tempReal2, sumXX, &tempReal1, realContext);
+  centredSquareSum(sumX, numberX, source, &tempReal1, coreContext);
   if(sample) {
-    realSubtract(numberX, const_1, &tempReal3, realContext);
+    realSubtract(numberX, const_1, &tempReal3, coreContext);
     p = &tempReal3;
   }
-  realDivide(&tempReal1, p, &tempReal2, realContext);
+  realDivide(&tempReal1, p, &tempReal2, coreContext);
+  if(rootn) {
+    // Divide before the root to remove a second root and division.
+    realDivide(&tempReal2, numberX, &tempReal2, coreContext);
+  }
   if(realIsNegative(&tempReal2) || realIsZero(&tempReal2)) {
     realSetZero(&tempReal1);
   }
   else {
-    realSquareRoot(&tempReal2, &tempReal1, realContext);
+    realSquareRoot(&tempReal2, &tempReal1, resultContext);
   }
 
   p = &tempReal1;
-  if(rootn) {
-    realSquareRoot(numberX, &tempReal2, realContext);
-    realDivide(&tempReal1, &tempReal2, &tempReal3, realContext);
-    p = &tempReal3;
-  }
   if(exp) {
-    realExp(p, &tempReal2, realContext);
+    realExp(p, &tempReal2, resultContext);
     p = &tempReal2;
   }
   realToReal34(p, REGISTER_REAL34_DATA(regIndex));
 }
 
-static void calculateStandardDeviation(const real_t *sumX2, const real_t *sumX,
+static void calculateStandardDeviation(const real_t *sumX, deviationSource_t sourceX,
                                        const real_t *number,
-                                       const real_t *sumY2, const real_t *sumY,
+                                       const real_t *sumY, deviationSource_t sourceY,
                                        int sample, int rootn, int exp,
                                        int displayInfo) {
   if(checkMinimumDataPoints(const_2)) {
@@ -56,8 +103,8 @@ static void calculateStandardDeviation(const real_t *sumX2, const real_t *sumX,
     setSystemFlag(FLAG_ASLIFT);
     liftStack();
 
-    do_stddev(sumX2, sumX, number, sample, rootn, exp, REGISTER_X);
-    do_stddev(sumY2, sumY, number, sample, rootn, exp, REGISTER_Y);
+    do_stddev(sumX, number, sourceX, sample, rootn, exp, REGISTER_X);
+    do_stddev(sumY, number, sourceY, sample, rootn, exp, REGISTER_Y);
 
     temporaryInformation = displayInfo;
   }
@@ -65,36 +112,43 @@ static void calculateStandardDeviation(const real_t *sumX2, const real_t *sumX,
 
 /* Standard deviation (sample and population) and standard error for arithmetic mean */
 void fnSampleStdDev(uint16_t unusedButMandatoryParameter) {
-  calculateStandardDeviation(SIGMA_X2, SIGMA_X, SIGMA_N, SIGMA_Y2, SIGMA_Y, 1, 0, 0, TI_SAMPLSTDDEV);
+  calculateStandardDeviation(SIGMA_X, DEVIATION_X, SIGMA_N, SIGMA_Y, DEVIATION_Y, 1, 0, 0, TI_SAMPLSTDDEV);
 }
 
 void fnPopulationStdDev(uint16_t unusedButMandatoryParameter) {
-  calculateStandardDeviation(SIGMA_X2, SIGMA_X, SIGMA_N, SIGMA_Y2, SIGMA_Y, 0, 0, 0, TI_POPLSTDDEV);
+  calculateStandardDeviation(SIGMA_X, DEVIATION_X, SIGMA_N, SIGMA_Y, DEVIATION_Y, 0, 0, 0, TI_POPLSTDDEV);
 }
 
 void fnStandardError(uint16_t unusedButMandatoryParameter) {
-  calculateStandardDeviation(SIGMA_X2, SIGMA_X, SIGMA_N, SIGMA_Y2, SIGMA_Y, 1, 1, 0, TI_STDERR);
+  calculateStandardDeviation(SIGMA_X, DEVIATION_X, SIGMA_N, SIGMA_Y, DEVIATION_Y, 1, 1, 0, TI_STDERR);
 }
 
 /* Standard deviation (sample and population) and standard error for geometric mean */
 void fnGeometricSampleStdDev(uint16_t unusedButMandatoryParameter) {
-  calculateStandardDeviation(SIGMA_ln2X, SIGMA_lnX, SIGMA_N, SIGMA_ln2Y, SIGMA_lnY, 1, 0, 1, TI_GEOMSAMPLSTDDEV);
+  calculateStandardDeviation(SIGMA_lnX, DEVIATION_LNX, SIGMA_N, SIGMA_lnY, DEVIATION_LNY, 1, 0, 1, TI_GEOMSAMPLSTDDEV);
 }
 
 void fnGeometricPopulationStdDev(uint16_t unusedButMandatoryParameter) {
-  calculateStandardDeviation(SIGMA_ln2X, SIGMA_lnX, SIGMA_N, SIGMA_ln2Y, SIGMA_lnY, 0, 0, 1, TI_GEOMPOPLSTDDEV);
+  calculateStandardDeviation(SIGMA_lnX, DEVIATION_LNX, SIGMA_N, SIGMA_lnY, DEVIATION_LNY, 0, 0, 1, TI_GEOMPOPLSTDDEV);
 }
 
 void fnGeometricStandardError(uint16_t unusedButMandatoryParameter) {
-  calculateStandardDeviation(SIGMA_ln2X, SIGMA_lnX, SIGMA_N, SIGMA_ln2Y, SIGMA_lnY, 1, 1, 1, TI_GEOMSTDERR);
+  calculateStandardDeviation(SIGMA_lnX, DEVIATION_LNX, SIGMA_N, SIGMA_lnY, DEVIATION_LNY, 1, 1, 1, TI_GEOMSTDERR);
 }
 
 // Weighted standard deviation, standard error
 static void calculateWeightedStandardDeviation(int sample, int rootn, int exp, int display) {
   if(checkMinimumDataPoints(const_2)) {
+    const bool_t invalidWeight = !realIsNaN(SIGMA_Y)
+                              && (sample ? realCompareLessEqual(SIGMA_Y, const_1)
+                                         : realCompareLessEqual(SIGMA_Y, const_0));
+    if(invalidWeight) {
+      displayCalcErrorMessage(ERROR_TOO_FEW_DATA, ERR_REGISTER_LINE, REGISTER_X);
+      return;
+    }
     liftStack();
     setSystemFlag(FLAG_ASLIFT);
-    do_stddev(SIGMA_X2Y, SIGMA_XY, SIGMA_Y, sample, rootn, exp, REGISTER_X);
+    do_stddev(SIGMA_XY, SIGMA_Y, DEVIATION_WEIGHTED_X, sample, rootn, exp, REGISTER_X);
 
     temporaryInformation = display;
   }
