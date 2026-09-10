@@ -2205,7 +2205,8 @@ void WP34S_Real34Remainder(const real_t *x, const real_t *y, real_t *res) {
   int32_t exponentA, exponentB, shift;
 
   if(realIsSpecial(x) || realIsSpecial(y) || realIsZero(y)) {
-    WP34S_BigMod(x, y, res, &ctxtReal39);
+    c.digits = 39;
+    realDivideRemainder(x, y, res, &c);
     return;
   }
 

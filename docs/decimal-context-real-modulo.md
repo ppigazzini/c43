@@ -2,8 +2,9 @@
 
 ## Scope
 
-This analysis covers `modReal` and `rmdReal` when both operands are decimal128 values. Mixed integer and real operations retain the generic wide-remainder route.
-Integer-only operations are outside scope. `WP34S_Mod` and `mod2Pi` perform angle reduction with wider operands and remain separate tasks.
+This analysis covers `modReal` and `rmdReal` when both operands are decimal128 values, including element-wise real matrix dispatch. Mixed integer and real operations
+retain the generic wide-remainder route. Integer-only operations, including `dblMultiplication.c` and `dblDivision.c`, are outside scope because neither file contains a
+decimal, complex or matrix calculation. `WP34S_Mod` and `mod2Pi` perform angle reduction with wider operands and remain separate tasks.
 
 ## Recommendation
 
@@ -79,11 +80,34 @@ implementation and its platform-specific storage choice.
 
 ## Special values
 
-Zero divisors retain the existing domain error in each command. NaN and infinity inputs use `WP34S_BigMod`, preserving the existing decNumber classifications. The
-finite modular method changes neither classification nor sign handling for these values.
+Zero divisors retain the existing domain error in each command. NaN, infinity and zero-divisor inputs to the shared Real34 helper now use one 39-digit
+`realDivideRemainder` operation. Their result is either an exact finite dividend or a non-finite classification, so any context of at least 34 digits gives the same
+answer. A local context copied from `ctxtReal75` avoids changing global status and supplies ample exponent range.
+
+The 39-digit choice is deliberate. A 34-digit decNumber operation has no performance advantage and conversion around chained 34-digit work can make that route slower.
+No public-boundary semantic requires p34 here. The improvement comes from removing the unrelated 12,321-digit allocation, not from reducing p39 to p34.
+
+Finite dividend remainder infinity returns the dividend, infinite dividend remainder a finite divisor returns NaN, and NaNs propagate. A nonzero remainder preserves
+the dividend sign. The shared helper assigns the dividend sign to exact zero, after which the public result adjustment applies the calculator's established
+positive-zero convention to scalar and matrix results. These properties do not depend on the rounding mode.
+
+## Matrix and complex dispatch
+
+The dyadic dispatcher applies `rmdReal` element by element for real matrix/matrix, real matrix/scalar and real scalar/matrix combinations. Each matrix element is a
+decimal128 value, so the same exact 68-digit proof applies independently to every result. Shape mismatches remain matrix errors. The command has no complex callback;
+complex scalars and matrices therefore remain type errors rather than defining a complex remainder.
+
+## Rounding modes and conditioning
+
+All products and remainders in the finite Real34 kernel are exact. The mathematical result has at most 34 coefficient digits and its sign is assigned exactly, so all
+seven calculator rounding modes return the same value. The special branch also has no finite rounding error.
+
+As a function of perturbed real arguments, remainder is discontinuous at integer quotients and has no uniform relative condition bound near zero. That does not weaken
+the result here: decimal128 register values are the exact inputs being reduced, and the modular algorithm returns their exact mathematical remainder. It does not form
+the potentially enormous quotient or subtract two nearly equal wide values.
 
 ## Tests
 
 `modulo.txt` and `remainder.txt` cover the maximum finite dividend against `7E-6176` for every sign combination. Integer congruence gives a coefficient remainder of
 one, so the expected remainder values are `+/-1E-6176`; modulo adjusts the opposite-sign cases to `+/-6E-6176`. The 68-versus-67 adversary above checks the minimum
-working precision. The settled implementation succeeds in all 514 focused file-driven cases.
+working precision under nearest and directed modes. Remainder cases also cover signed zero, NaN, infinities, all three real matrix pairings and a matrix shape error.

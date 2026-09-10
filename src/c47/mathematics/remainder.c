@@ -124,6 +124,9 @@ static void rmdReal(void) {
   else {
     WP34S_BigMod(&y, &x, &r, &ctxtReal39);
   }
+  if(realIsZero(&r)) {
+    realSetPositiveSign(&r);
+  }
   convertRealToResultRegister(&r, REGISTER_X, amNone);
 }
 
