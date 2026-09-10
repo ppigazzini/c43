@@ -434,6 +434,7 @@ const funcTest_t funcTestNoParam[] = {
   {"fnDeltaPercent",             fnDeltaPercent                 },
   {"fnDenMax",                   fnDenMax                       },
   {"fnDeterminant",              fnDeterminant                  },
+  {"fnDisplayFormatTime",        fnDisplayFormatTime            },
   {"fnVectorDist",               fnVectorDist                   },
   {"fnSwapRows",                 fnSwapRows                     },
   {"fnSwapColumns",              fnSwapColumns                  },

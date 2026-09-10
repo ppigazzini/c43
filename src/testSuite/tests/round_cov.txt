@@ -222,3 +222,8 @@ Out: EC=0 RX=Real:"inf"
 Func: fnRsd
 In:  FL_SPCRES=1 RMODE=0 FARG=2 RX=Real:"NaN"
 Out: EC=0 RX=Real:"NaN"
+
+; ROUND keeps an integral date unchanged through its p39 day calculation.
+Func: fnRound
+In:  FL_YMD=1 FL_MDY=0 FL_DMY=0 RMODE=0 FL_ASLIFT=0 RX=Date:"2000.0101"
+Out: EC=0 FL_ASLIFT=1 RL=Date:"2000.0101" RX=Date:"2000.0101"
