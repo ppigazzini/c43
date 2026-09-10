@@ -8,36 +8,21 @@
 #include "c47.h"
 
 static void arccosCplx(void) {
-  real_t a, b, real, imag;
+  real_t xReal, xImag, rReal, rImag;
 
-  if(!getRegisterAsComplex(REGISTER_X, &a, &b)) {
+  if(!getRegisterAsComplex(REGISTER_X, &xReal, &xImag)) {
     return;
   }
 
-  // arccos(z) = -i.ln(z + i.sqrt(1 - z²))
-  // calculate i.sqrt(1 - z²)
-  realMinus(&b, &real, &ctxtReal39);
-  sqrt1Px2Complex(&real, &a, &imag, &real, &ctxtReal39);
-  realChangeSign(&real);
+  ArcsinAcosComplex(&xReal, &xImag, &rReal, &rImag, true, &ctxtReal39);
 
-  // calculate z + i.sqrt(1 - z²)
-  realAdd(&a, &real, &real, &ctxtReal39);
-  realAdd(&b, &imag, &imag, &ctxtReal39);
-
-  // calculate ln(z + i.sqrt(1 - z²))
-  lnComplex(&real, &imag, &real, &imag, &ctxtReal39);
-
-  // calculate = -i.ln(z + i.sqrt(1 - z²))
-  realMinus(&real, &a, &ctxtReal39);
-  realCopy(&imag, &b);
-
-  convertComplexToResultRegister(&b, &a, REGISTER_X);
+  convertComplexToResultRegister(&rReal, &rImag, REGISTER_X);
 }
 
 
 
 static void arccosReal(void) {
-  real_t x;
+  real_t x, y, rImag;
   const real_t *r = &x;
 
   if(!getRegisterAsReal(REGISTER_X, &x)) {
@@ -46,7 +31,12 @@ static void arccosReal(void) {
 
   if(realCompareAbsGreaterThan(&x, const_1)) {
     if(getFlag(FLAG_CPXRES)) {
-      arccosCplx();
+      realSetZero(&y);
+      if(!realIsNegative(&x)) {
+        realSetNegativeSign(&y);
+      }
+      ArcsinAcosComplex(&x, &y, &x, &rImag, true, &ctxtReal39);
+      convertComplexToResultRegister(&x, &rImag, REGISTER_X);
       return;
     }
     else if(getSystemFlag(FLAG_SPCRES)) {

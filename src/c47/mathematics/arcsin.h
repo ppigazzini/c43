@@ -9,5 +9,6 @@
 
   void fnArcsin   (uint16_t unusedButMandatoryParameter);
 
+  uint8_t ArcsinAcosComplex(const real_t *xReal, const real_t *xImag, real_t *rReal, real_t *rImag, bool_t calculateAcos, realContext_t *realContext);
   uint8_t ArcsinComplex(const real_t *xReal, const real_t *xImag, real_t *rReal, real_t *rImag, realContext_t *realContext);
 #endif // !ARCSIN_H

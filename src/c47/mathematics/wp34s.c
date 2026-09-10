@@ -1335,14 +1335,12 @@ static bool_t doAsin(const real_t *x, real_t *angle, real_t *abx, real_t *z, rea
     realSetNaN(angle);
     return false;
   }
-  // angle = 2*atan(x/(1+sqrt(1-x*x)))
-  realMultiply(x, x, z, realContext);
-  realSubtract(const_1, z, z, realContext);
+  // angle = atan2(x, sqrt((1-|x|)*(1+|x|)))
+  realSubtract(const_1, abx, z, realContext);
+  realAdd(const_1, abx, abx, realContext);
+  realMultiply(z, abx, z, realContext);
   realSquareRoot(z, z, realContext);
-  realAdd(z, const_1, z, realContext);
-  realDivide(x, z, z, realContext);
-  C47_WP34S_Atan(z, abx, realContext);
-  realAdd(abx, abx, angle, realContext);
+  C47_WP34S_Atan2(x, z, angle, realContext);
   return true;
 }
 
@@ -1416,19 +1414,12 @@ static bool_t doAcos(const real_t *x, real_t *angle, real_t *abx, real_t *z, rea
     realSetNaN(angle);
     return false;
   }
-  // angle = 2*atan((1-x)/sqrt(1-x*x))
-  if(realCompareEqual(x, const_1)) {
-    realSetZero(angle);
-  }
-  else {
-    realMultiply(x, x, z, realContext);
-    realSubtract(const_1, z, z, realContext);
-    realSquareRoot(z, z, realContext);
-    realSubtract(const_1, x, abx, realContext);
-    realDivide(abx, z, z, realContext);
-    C47_WP34S_Atan(z, abx, realContext);
-    realAdd(abx, abx, angle, realContext);
-  }
+  // angle = atan2(sqrt((1-|x|)*(1+|x|)), x)
+  realSubtract(const_1, abx, z, realContext);
+  realAdd(const_1, abx, abx, realContext);
+  realMultiply(z, abx, z, realContext);
+  realSquareRoot(z, z, realContext);
+  C47_WP34S_Atan2(z, x, angle, realContext);
   return true;
 }
 
