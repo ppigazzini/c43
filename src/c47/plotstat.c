@@ -34,7 +34,7 @@ void statGraphReset(void){
   clearSystemFlag(FLAG_SHOWX);
   clearSystemFlag(FLAG_PLINE);
   realSetZero(y_min);
-  realCopy(const_1, y_max);
+  realSetOne(y_max);
 }
 
 
