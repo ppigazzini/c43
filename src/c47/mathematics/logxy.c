@@ -8,13 +8,16 @@
 #include "c47.h"
 
 
-static void logXYComplex(const real_t *xReal, const real_t *xImag, const real_t *yReal, const real_t *yImag, real_t *rReal, real_t *rImag, realContext_t *realContext) {
-  real_t lnxReal, lnxImag;
+static void logXYComplex(const real_t *xReal, const real_t *xImag,
+                         const real_t *yReal, const real_t *yImag,
+                         real_t *rReal, real_t *rImag) {
+  REAL_T_PTR(lnxReal, 75);
+  REAL_T_PTR(lnxImag, 39);
 
-  // lnComplex handle the case where y = 0+i0.
-  lnComplex(yReal, yImag, rReal, rImag, realContext);                             //   r = Ln(y)
-  lnComplex(xReal, xImag, &lnxReal, &lnxImag, realContext);                       // lnx = Ln(x)
-  divComplexComplex(rReal, rImag, &lnxReal, &lnxImag, rReal, rImag, realContext); // r = Ln(y) / Ln(x)
+  // lnComplexDirect handles the case where y = 0+i0.
+  lnComplexDirect(yReal, yImag, rReal, rImag);     //   r = Ln(y)
+  lnComplexDirect(xReal, xImag, lnxReal, lnxImag); // lnx = Ln(x)
+  divComplexComplex(rReal, rImag, lnxReal, lnxImag, rReal, rImag, &ctxtReal75);
 }
 
 #define COMPLEX_IS_ZERO(real, imag) (realIsZero(real) && (imag==NULL || realIsZero(imag)))
@@ -68,7 +71,7 @@ static void logxy(const real_t *xReal, const real_t *yReal, realContext_t *realC
    */
   if(checkArgs(xReal, NULL, yReal, NULL)) {
     if(realIsNegative(xReal) || realIsNegative(yReal)) {
-      logXYComplex(xReal, const_0, yReal, const_0, &rReal, &rImag, realContext);
+      logXYComplex(xReal, const_0, yReal, const_0, &rReal, &rImag);
 
       if(!realIsZero(&rImag)) {
         if(getFlag(FLAG_CPXRES)) {
@@ -151,7 +154,7 @@ static void logXYCplx(void) {
     return;
   }
   if(checkArgs(&xReal, &xImag, &yReal, &yImag)) {
-    logXYComplex(&xReal, &xImag, &yReal, &yImag, &rReal, &rImag, &ctxtReal39);
+    logXYComplex(&xReal, &xImag, &yReal, &yImag, &rReal, &rImag);
     convertComplexToResultRegister(&rReal, &rImag, REGISTER_X);
   }
 }

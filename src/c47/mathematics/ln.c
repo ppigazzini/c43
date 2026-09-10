@@ -22,6 +22,37 @@ void lnComplex(const real_t *real, const real_t *imag, real_t *lnReal, real_t *l
 }
 
 
+void lnComplexDirect(const real_t *real, const real_t *imag, real_t *lnReal,
+                     real_t *lnImag) {
+  REAL_T_PTR(a, 75);
+  REAL_T_PTR(b, 75);
+
+  realCopy(real, a);
+  realCopy(imag, b);
+  realRectangularToPolar(a, b, lnReal, lnImag, &ctxtReal39);
+  if(realCompareGreaterThan(lnReal, const_1on2) && realCompareLessThan(lnReal, const_2)) {
+    realContext_t nearUnitContext = ctxtReal75;
+    if(realCompareAbsLessThan(a, b)) {
+      realSubtract(b, const_1, lnReal, &nearUnitContext);
+      realAdd(b, const_1, b, &nearUnitContext);
+      realMultiply(lnReal, b, lnReal, &nearUnitContext);
+      realFMA(a, a, lnReal, lnReal, &nearUnitContext);
+    }
+    else {
+      realSubtract(a, const_1, lnReal, &nearUnitContext);
+      realAdd(a, const_1, a, &nearUnitContext);
+      realMultiply(lnReal, a, lnReal, &nearUnitContext);
+      realFMA(b, b, lnReal, lnReal, &nearUnitContext);
+    }
+    WP34S_Ln1P(lnReal, lnReal, &nearUnitContext);
+    realMultiply(lnReal, const_1on2, lnReal, &nearUnitContext);
+  }
+  else {
+    WP34S_Ln(lnReal, lnReal, &ctxtReal39);
+  }
+}
+
+
 
 /**********************************************************************
  * In all the functions below:
@@ -93,9 +124,9 @@ void lnReal(void) {
 
 
 void lnCplx(void) {
-    real_t xReal, xImag;
-    REAL_T_PTR(resultReal, 75);
-    REAL_T_PTR(resultImag, 39);
+  real_t xReal, xImag;
+  REAL_T_PTR(resultReal, 75);
+  REAL_T_PTR(resultImag, 39);
 
   if(!getRegisterAsComplex(REGISTER_X, &xReal, &xImag)) {
     return;
@@ -109,28 +140,7 @@ void lnCplx(void) {
     return;
   }
 
-  realRectangularToPolar(&xReal, &xImag, resultReal, resultImag, &ctxtReal39);
-  if(realCompareGreaterThan(resultReal, const_1on2) && realCompareLessThan(resultReal, const_2)) {
-    realContext_t nearUnitContext = ctxtReal75;
-    // Factoring the component with greater magnitude keeps its offset from one in working precision, while the other component contributes its square directly.
-    if(realCompareAbsLessThan(&xReal, &xImag)) {
-      realSubtract(&xImag, const_1, resultReal, &nearUnitContext);
-      realAdd(&xImag, const_1, &xImag, &nearUnitContext);
-      realMultiply(resultReal, &xImag, resultReal, &nearUnitContext);
-      realFMA(&xReal, &xReal, resultReal, resultReal, &nearUnitContext);
-    }
-    else {
-      realSubtract(&xReal, const_1, resultReal, &nearUnitContext);
-      realAdd(&xReal, const_1, &xReal, &nearUnitContext);
-      realMultiply(resultReal, &xReal, resultReal, &nearUnitContext);
-      realFMA(&xImag, &xImag, resultReal, resultReal, &nearUnitContext);
-    }
-    WP34S_Ln1P(resultReal, resultReal, &nearUnitContext);
-    realMultiply(resultReal, const_1on2, resultReal, &nearUnitContext);
-  }
-  else {
-    WP34S_Ln(resultReal, resultReal, &ctxtReal39);   // Ln(0) gives -inf + 0i in there
-  }
+  lnComplexDirect(&xReal, &xImag, resultReal, resultImag);
   convertComplexToResultRegister(resultReal, resultImag, REGISTER_X);
 }
 
