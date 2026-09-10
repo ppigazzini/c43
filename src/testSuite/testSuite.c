@@ -6336,7 +6336,7 @@ void processLine(void) {
     strcpy(testCaseSuffix, line + 13);
   }
 
-  else if(strncasecmp(line, "ACC: ", 5) == 0) {
+  else if(strncmp(line, "ACC: ", 5) == 0 || strncmp(line, "Acc: ", 5) == 0) {
     // The floor for every case that follows in this file, until the next Acc: line.
     fileSignificantDigits = atoi(line + 5);
   }
