@@ -541,8 +541,25 @@ Out: EC=0 FL_CPXRES=0 FL_ASLIFT=1 RL=Real:"3":DEG RX=Real:"2"
 In:  AM=DEG FL_ASLIFT=0 FL_CPXRES=0 RX=Real:"3" RY=Real:"2":DEG
 Out: EC=0 FL_CPXRES=0 FL_ASLIFT=1 RL=Real:"3" RX=Real:"2":DEG
 
+; Tagged angles are compared after conversion to a common angular mode.
 In:  AM=DEG FL_ASLIFT=0 FL_CPXRES=0 RX=Real:"3":DEG RY=Real:"3":GRAD
-Out: EC=0 FL_CPXRES=0 FL_ASLIFT=1 RL=Real:"3":DEG RX=Real:"3":DEG
+Out: EC=0 FL_CPXRES=0 FL_ASLIFT=1 RL=Real:"3":DEG RX=Real:"3":GRAD
+
+; Signed zero follows IEEE minimum, and a single quiet NaN does not displace a number.
+In:  FL_SPCRES=1 RX=Real:"0" RY=Real:"-0"
+Out: EC=0 RX=Real:"-0"
+In:  FL_SPCRES=1 RX=Real:"-0" RY=Real:"0"
+Out: EC=0 RX=Real:"-0"
+In:  FL_SPCRES=1 RX=Real:"NaN" RY=Real:"2"
+Out: EC=0 RX=Real:"2"
+In:  FL_SPCRES=1 RX=Real:"2" RY=Real:"NaN"
+Out: EC=0 RX=Real:"2"
+In:  FL_SPCRES=1 RX=Real:"inf" RY=Real:"-inf"
+Out: EC=0 RX=Real:"-inf"
+
+; Time is stored in seconds and a plain real is interpreted as hours.
+In:  FL_SPCRES=0 RX=Time:"02:00:00" RY=Real:"1.5"
+Out: EC=0 RX=Real:"1.5"
 
 
 

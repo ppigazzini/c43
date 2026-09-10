@@ -70,6 +70,7 @@ void covLoadPgm(uint16_t unusedButMandatoryParameter);
 void covLoadPgmLongLabel(uint16_t unusedButMandatoryParameter);
 void covLoadStateLongLabel(uint16_t unusedButMandatoryParameter);
 void covIterationTi(uint16_t which);
+void covComparisonTi(uint16_t which);
 void covNamedVariableFold(uint16_t unusedButMandatoryParameter);
 void covStatsRegister(uint16_t unusedButMandatoryParameter);
 void covVarianceCentred(uint16_t unusedButMandatoryParameter);
@@ -158,6 +159,7 @@ const funcTest_t funcTestNoParam[] = {
   {"fnXEqualsTo",                fnXEqualsTo                    },
   {"fnXNotEqual",                fnXNotEqual                    },
   {"fnXAlmostEqual",             fnXAlmostEqual                 },
+  {"fnComparisonTiCov",          covComparisonTi,              1 },
   // Store / recall (FARG = register number; operate on X, and Y/Z for 2/3 variants).
   {"fnStore",                    fnStore                        },
   {"fnRecall",                   fnRecall                       },
@@ -1260,6 +1262,110 @@ void covIterationTi(uint16_t which) {
   }
   reallocateRegister(REGISTER_X, dtReal34, 0, amNone);
   int32ToReal34(temporaryInformation == TI_TRUE ? 1 : 0, REGISTER_REAL34_DATA(REGISTER_X));
+  temporaryInformation = TI_NO_INFO;
+}
+
+/********************************************//**
+ * \brief Expose comparison and error-predicate Boolean results in register X.
+ *
+ * \param[in] which uint16_t
+ * \return void
+ ***********************************************/
+void covComparisonTi(uint16_t which) {
+  real_t x, r;
+  bool_t result = false;
+
+  if(which <= 5) {
+    switch(which) {
+      case 0:
+        fnXEqualsTo(0);
+        break;
+      case 1:
+        fnXNotEqual(0);
+        break;
+      case 2:
+        fnXLessThan(0);
+        break;
+      case 3:
+        fnXLessEqual(0);
+        break;
+      case 4:
+        fnXGreaterThan(0);
+        break;
+      case 5:
+        fnXGreaterEqual(0);
+        break;
+    }
+    result = temporaryInformation == TI_TRUE;
+  }
+  else if(which == 6 || which == 7) {
+    reallocateRegister(TEMP_REGISTER_1, dtReal34, 0, amNone);
+    if(which == 6) {
+      real34SetZero(REGISTER_REAL34_DATA(TEMP_REGISTER_1));
+    }
+    else {
+      real34SetOne(REGISTER_REAL34_DATA(TEMP_REGISTER_1));
+    }
+    fnXEqualsTo(TEMP_REGISTER_1);
+    result = temporaryInformation == TI_TRUE;
+  }
+  else if(which >= 16 && which <= 23) {
+    fnIsConverged(which - 16);
+    result = temporaryInformation == TI_TRUE;
+  }
+  else if(getRegisterAsAnyRealQuiet(REGISTER_X, &x) && getRegisterAsAnyRealQuiet(0, &r)) {
+    switch(which) {
+      case 32:
+        result = realCompareGreaterThan(&x, &r);
+        break;
+      case 33:
+        result = realCompareGreaterEqual(&x, &r);
+        break;
+      case 34:
+        result = realCompareLessThan(&x, &r);
+        break;
+      case 35:
+        result = realCompareLessEqual(&x, &r);
+        break;
+      case 36:
+        result = realCompareAbsGreaterThan(&x, &r);
+        break;
+      case 37:
+        result = realCompareAbsLessThan(&x, &r);
+        break;
+      case 38:
+        result = realCompareEqual(&x, &r);
+        break;
+      case 39:
+        result = realCompareAbsEqual(&x, &r);
+        break;
+      case 42:
+        result = real34CompareGreaterThan(REGISTER_REAL34_DATA(REGISTER_X), REGISTER_REAL34_DATA(0));
+        break;
+      case 43:
+        result = real34CompareGreaterEqual(REGISTER_REAL34_DATA(REGISTER_X), REGISTER_REAL34_DATA(0));
+        break;
+      case 44:
+        result = real34CompareLessThan(REGISTER_REAL34_DATA(REGISTER_X), REGISTER_REAL34_DATA(0));
+        break;
+      case 45:
+        result = real34CompareLessEqual(REGISTER_REAL34_DATA(REGISTER_X), REGISTER_REAL34_DATA(0));
+        break;
+      case 46:
+        result = real34CompareAbsGreaterThan(REGISTER_REAL34_DATA(REGISTER_X), REGISTER_REAL34_DATA(0));
+        break;
+      case 47:
+        result = real34CompareAbsLessThan(REGISTER_REAL34_DATA(REGISTER_X), REGISTER_REAL34_DATA(0));
+        break;
+      case 48:
+        ctxtReal39.status = 0;
+        result = !realCompareGreaterThan(&x, &r) && ctxtReal39.status == 0;
+        break;
+    }
+  }
+
+  reallocateRegister(REGISTER_X, dtReal34, 0, amNone);
+  int32ToReal34(result ? 1 : 0, REGISTER_REAL34_DATA(REGISTER_X));
   temporaryInformation = TI_NO_INFO;
 }
 

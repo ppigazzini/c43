@@ -329,7 +329,7 @@ uint32_t getJulianDayOfWeek(calcRegister_t regist) {
 }
 
 void checkDateRange(const real34_t *date34) {
-  if(real34CompareGreaterEqual(date34, const34_maxDate) || real34IsNegative(date34)) {
+  if(real34IsNaN(date34) || real34CompareGreaterEqual(date34, const34_maxDate) || real34IsNegative(date34)) {
     displayCalcErrorMessage(ERROR_OUT_OF_RANGE, ERR_REGISTER_LINE, REGISTER_X);
     #if (EXTRA_INFO_ON_CALC_ERROR == 1)
       sprintf(errorMessage, "value of date type is too large");
@@ -385,7 +385,7 @@ void checkTimeRange(const real34_t *time34) {
   real34_t t;
 
   real34CopyAbs(time34, &t);
-  if(real34CompareGreaterEqual(&t, const34_maxTime)) {
+  if(real34IsNaN(&t) || real34CompareGreaterEqual(&t, const34_maxTime)) {
     displayCalcErrorMessage(ERROR_OUT_OF_RANGE, ERR_REGISTER_LINE, REGISTER_X);
     #if (EXTRA_INFO_ON_CALC_ERROR == 1)
       sprintf(errorMessage, "value of time type is too large");
