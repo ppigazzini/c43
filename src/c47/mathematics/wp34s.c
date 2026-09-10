@@ -1868,19 +1868,24 @@ void WP34S_SinhCosh(const real_t *x, real_t *sinhOut, real_t *coshOut, realConte
 
 
 void WP34S_Tanh(const real_t *x, real_t *res, realContext_t *realContext) {
+  bool_t negative = realIsNegative(x);
+
   if(realIsNaN(x)) {
     realSetNaN(res);
-  }
-  else if(realCompareAbsGreaterThan(x, const_47)) { // equals 1 to 39 digits
-    realCopy((realIsPositive(x) ? const_1 : const__1), res);
   }
   else {
     real_t a, b;
 
-    realAdd(x, x, &a, realContext);        // a = 2x
-    WP34S_ExpM1(&a, &b, realContext);      // b = exp(2x) - 1
-    realAdd(&b, const_2, &a, realContext); // a = exp(2x) - 1 + 2 = exp(2x) + 1
-    realDivide(&b, &a, res, realContext);  // res = (exp(2x) - 1) / (exp(2x) + 1)
+    realCopyAbs(x, &a);
+    realAdd(&a, &a, &a, realContext);
+    realSetNegativeSign(&a);               // a = -2|x|
+    WP34S_ExpM1(&a, &b, realContext);      // b = exp(-2|x|) - 1
+    realChangeSign(&b);                    // b = 1 - exp(-2|x|)
+    realSubtract(const_2, &b, &a, realContext); // a = 1 + exp(-2|x|)
+    realDivide(&b, &a, res, realContext);
+    if(negative) {
+      realSetNegativeSign(res);
+    }
   }
 }
 
