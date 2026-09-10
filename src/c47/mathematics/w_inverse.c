@@ -25,7 +25,7 @@ static void wInvCplx(void) {
     return;
   }
 
-  WP34S_InverseComplexW(&xr, &xi, &resr, &resi, &ctxtReal39);
+  WP34S_InverseComplexW(&xr, &xi, &resr, &resi, &ctxtReal75);
   convertComplexToResultRegister(&resr, &resi, REGISTER_X);
 }
 

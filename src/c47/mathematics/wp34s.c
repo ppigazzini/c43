@@ -3142,20 +3142,35 @@ void WP34S_Zeta(const real_t *x, real_t *res, realContext_t *realContext) {
  * is Dieter's from a message posted on the 23rd of Sept 2012.
  */
 void WP34S_LambertW(const real_t *x, real_t *res, bool_t negativeBranch, realContext_t *realContext) {
-  real_t p, q, r, reg0, reg1, reg2;
+  real_t e, p, q, r, reg0, reg1, reg2;
   bool_t converged = false;
+  const real_t *tolerance = realContext->digits <= 39 ? const_1e_37 : const_1e_49;
 
-  if(realIsSpecial(x)) {
-   realSetNaN(res);
-   return;
+  if(realIsNaN(x)) {
+    realSetNaN(res);
+    return;
+  }
+  if(realIsInfinite(x)) {
+    if(!negativeBranch && realIsPositive(x)) {
+      realSetPlusInfinity(res);
+    }
+    else {
+      realSetNaN(res);
+    }
+    return;
   }
   if(realIsZero(x)) {
-   realCopy(negativeBranch ? const_minusInfinity : const_0, res);
-   return;
+    if(negativeBranch) {
+      realSetMinusInfinity(res);
+    }
+    else {
+      realCopy(x, res);
+    }
+    return;
   }
   if(negativeBranch && realIsPositive(x)) {
-   realSetNaN(res);
-   return;
+    realSetNaN(res);
+    return;
   }
 
   // LamW0_common
@@ -3163,9 +3178,9 @@ void WP34S_LambertW(const real_t *x, real_t *res, bool_t negativeBranch, realCon
   int32ToReal(7, &reg1);
   int32ToReal(negativeBranch ? 25 : 35, &p), p.exponent -= 2, realChangeSign(&p);
   if(realCompareLessEqual(&reg0, &p)) {
-    realDivide(const_1, const39_eE, &q, realContext);
-    realAdd(&reg0, &q, &q, realContext);
-    realMultiply(&q, const39_eE, &q, realContext);
+    realExp(const_1, &e, realContext);
+    realMultiply(&reg0, &e, &q, realContext);
+    realAdd(&q, const_1, &q, realContext);
     realCopy(&q, &reg2);
     realMultiply(&q, const_2, &q, realContext);
     realSquareRoot(&q, &r, realContext);
@@ -3181,7 +3196,7 @@ void WP34S_LambertW(const real_t *x, real_t *res, bool_t negativeBranch, realCon
       realMinus(&q, &p, realContext);
       WP34S_ExpM1(&p, &p, realContext);
       realMultiply(&p, &reg0, &p, realContext);
-      realMultiply(&p, const39_eE, &p, realContext);
+      realMultiply(&p, &e, &p, realContext);
       realSubtract(&p, &q, &p, realContext);
       realAdd(&p, &reg2, &p, realContext);
       realDivide(&p, &q, &p, realContext);
@@ -3189,7 +3204,7 @@ void WP34S_LambertW(const real_t *x, real_t *res, bool_t negativeBranch, realCon
       if(converged) {
         break;
       }
-      if(WP34S_AbsoluteError(&p, &q, (realContext == &ctxtReal39) ? const_1e_37 : const_1e_49, realContext)) { // test if absolute error
+      if(WP34S_AbsoluteError(&p, &q, tolerance, realContext)) { // test if absolute error
         converged = true;
       }
       realSubtract(&reg1, const_1, &reg1, realContext);
@@ -3233,7 +3248,7 @@ void WP34S_LambertW(const real_t *x, real_t *res, bool_t negativeBranch, realCon
       if(converged) {
         break;
       }
-      if(WP34S_RelativeError(&r, &q, (realContext == &ctxtReal39) ? const_1e_37 : const_1e_49, realContext)) { // test if relative error
+      if(WP34S_RelativeError(&r, &q, tolerance, realContext)) { // test if relative error
         converged = true;
       }
       realSubtract(&reg1, const_1, &reg1, realContext);
@@ -3258,6 +3273,43 @@ void WP34S_LambertW(const real_t *x, real_t *res, bool_t negativeBranch, realCon
  */
 void WP34S_ComplexLambertW(const real_t *xReal, const real_t *xImag, real_t *resReal, real_t *resImag, realContext_t *realContext) {
   real_t pr, pi, qr, qi, zr, zi, wr, wi, tr, ti;
+  const real_t *piConstant = realContext->digits <= 39 ? const39_pi : const75_pi;
+  const real_t *piOn2Constant = realContext->digits <= 39 ? const39_piOn2 : const75_piOn2;
+  const real_t *tolerance = const_1e_37;
+  const bool_t negativeImaginarySide = realIsNegative(xImag);
+  bool_t converged = false;
+
+  if(realIsNaN(xReal) || realIsNaN(xImag) || (realIsInfinite(xReal) && realIsInfinite(xImag))) {
+    realSetNaN(resReal);
+    realSetNaN(resImag);
+    return;
+  }
+  if(realIsInfinite(xReal)) {
+    realSetPlusInfinity(resReal);
+    if(realIsPositive(xReal)) {
+      realSetZero(resImag);
+    }
+    else {
+      realCopy(piConstant, resImag);
+    }
+    if(negativeImaginarySide) {
+      realSetNegativeSign(resImag);
+    }
+    return;
+  }
+  if(realIsInfinite(xImag)) {
+    realSetPlusInfinity(resReal);
+    realCopy(piOn2Constant, resImag);
+    if(negativeImaginarySide) {
+      realSetNegativeSign(resImag);
+    }
+    return;
+  }
+  if(realIsZero(xReal) && realIsZero(xImag)) {
+    realCopy(xReal, resReal);
+    realCopy(xImag, resImag);
+    return;
+  }
 
   realCopy(xReal, &zr), realCopy(xImag, &zi);
   realSetOne(&wr);
@@ -3267,14 +3319,14 @@ void WP34S_ComplexLambertW(const real_t *xReal, const real_t *xImag, real_t *res
   if(realIsZero(&zi) && realIsNegative(&zr) && realCompareGreaterEqual(&zr, const__1)) {
     // Close to -1/e, the series is very slow to converge
     realSetOne(&pr);
-    realCopy(realIsNegative(&pi) ? const__1 : const_1, &pi);
+    realCopy(negativeImaginarySide ? const__1 : const_1, &pi);
   }
   else if(!realIsZero(&pr) || !realIsZero(&pi)) {
     lnComplex(&pr, &pi, &pr, &pi, realContext);
     realCopy(&pr, &wr);
     realCopy(&pi, &wi);
   }
-  while(1) { // LamW_cloop
+  for(int32_t iteration = 0; iteration < 256; iteration++) { // LamW_cloop
     expComplex(&pr, &pi, &qr, &qi, realContext);
     realCopy(&qr, &tr);
     realCopy(&qi, &ti);
@@ -3286,11 +3338,20 @@ void WP34S_ComplexLambertW(const real_t *xReal, const real_t *xImag, real_t *res
     divComplexComplex(&qr, &qi, &tr, &ti, &qr, &qi, realContext);
     realSubtract(&wr, &qr, &wr, realContext);
     realSubtract(&wi, &qi, &wi, realContext);
-    if(WP34S_ComplexAbsError(&wr, &wi, &pr, &pi, const_1e_37, realContext)) {
+    if(WP34S_RelativeError(&wr, &pr, tolerance, realContext) && WP34S_RelativeError(&wi, &pi, tolerance, realContext)) {
+      converged = true;
       break;
     }
     realCopy(&wr, &pr);
     realCopy(&wi, &pi);
+  }
+  if(!converged) {
+    realSetNaN(resReal);
+    realSetNaN(resImag);
+    return;
+  }
+  if(realIsZero(xImag) && negativeImaginarySide) {
+    realSetNegativeSign(&wi);
   }
   realCopy(&wr, resReal);
   realCopy(&wi, resImag);
@@ -3305,6 +3366,11 @@ void WP34S_ComplexLambertW(const real_t *xReal, const real_t *xImag, real_t *res
 void WP34S_InverseW(const real_t *x, real_t *res, realContext_t *realContext) {
   real_t p;
 
+  if(realIsInfinite(x) && realIsNegative(x)) {
+    realSetZero(res);
+    realSetNegativeSign(res);
+    return;
+  }
   realExp(x, &p, realContext);
   realMultiply(&p, x, res, realContext);
 }
@@ -3313,6 +3379,16 @@ void WP34S_InverseW(const real_t *x, real_t *res, realContext_t *realContext) {
 void WP34S_InverseComplexW(const real_t *xReal, const real_t *xImag, real_t *resReal, real_t *resImag, realContext_t *realContext) {
   real_t p, q;
 
+  if(realIsZero(xImag)) {
+    WP34S_InverseW(xReal, resReal, realContext);
+    realSetZero(resImag);
+    return;
+  }
+  if(realIsSpecial(xReal) || realIsSpecial(xImag)) {
+    realSetNaN(resReal);
+    realSetNaN(resImag);
+    return;
+  }
   expComplex(xReal, xImag, &p, &q, realContext);
   mulComplexComplex(&p, &q, xReal, xImag, resReal, resImag, realContext);
 }

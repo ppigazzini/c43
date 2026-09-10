@@ -16,12 +16,12 @@ static void wPosReal(void) {
 
   realCopy(const39_1oneE, &res);
   realSetNegativeSign(&res);
-  if(realCompareGreaterEqual(&x, &res)) {
-    WP34S_LambertW(&x, &res, false, &ctxtReal39);
+  if(realIsNaN(&x) || realCompareGreaterEqual(&x, &res)) {
+    WP34S_LambertW(&x, &res, false, &ctxtReal75);
     convertRealToResultRegister(&res, REGISTER_X, amNone);
   }
   else if(getSystemFlag(FLAG_CPXRES)) {
-    WP34S_ComplexLambertW(&x, const_0, &res, &resi, &ctxtReal39);
+    WP34S_ComplexLambertW(&x, const_0, &res, &resi, &ctxtReal75);
     convertComplexToResultRegister(&res, &resi, REGISTER_X);
   }
   else {
@@ -39,7 +39,7 @@ static void wPosCplx(void) {
     return;
   }
 
-  WP34S_ComplexLambertW(&xr, &xi, &resr, &resi, &ctxtReal39);
+  WP34S_ComplexLambertW(&xr, &xi, &resr, &resi, &ctxtReal75);
   convertComplexToResultRegister(&resr, &resi, REGISTER_X);
 }
 
