@@ -171,7 +171,7 @@ In: V2037=Real:"1"
 In: V2043=Real:"1"
 Out: EC=0 FL_CPXRES=0 FL_ASLIFT=1 V2035=Real:"14.43587132807995697420470129887705" V2040=Real:"14.43587132807995697420470129887705"
 ;Python 14.43587132807995697420470129887704 55108819
-;i% is the synced partner of I%/a. pp/a is 1 here, so the period is the year and i% carries the same number as I%/a
+;i% is the synced partner of I%/a. pp/a is 1 here, so the period is the year and i% has the same number as I%/a
 
 ;Duncan's TVM problems, #P5b with bias;    N=10, i%/a=??, PV=50, PMT=-30, FV=400, pp/a=1, cp/a=1; Expected answer = 53.17221326838472431046024137437116
 Func: fnTvmVar(2035)   ;RESERVED_VARIABLE_IPONA
@@ -1001,3 +1001,84 @@ Out: EC=0 FL_CPXRES=0 FL_ASLIFT=1 RX=Real:"-593.5996882777677726704400818637916"
 Func: fnAmortBal
 In: AM=RAD FL_ASLIFT=1 FL_CPXRES=0 FL_ENDPMT=0
 Out: EC=0 FL_CPXRES=0 FL_ASLIFT=1 RX=Real:"-3.694512097382730823235749296393496E-29"
+
+;===========================================================================
+;Tiny nonzero periodic rate with a large period count, solve PV.
+Func: fnTvmVar(2039)
+In: AM=RAD FL_ASLIFT=0 FL_CPXRES=0 FL_ENDPMT=1 RX=Real:"0" V2036=Real:"1e40" V2035=Real:"1e-38" V2038=Real:"0" V2034=Real:"1" V2037=Real:"1" V2043=Real:"1"
+Out: EC=0 FL_CPXRES=0 FL_ASLIFT=1 V2039=Real:"-0.3678794411714423215955237701614609"
+
+;Tiny nonzero periodic rate with a large period count, solve FV.
+Func: fnTvmVar(2034)
+In: AM=RAD FL_ASLIFT=0 FL_CPXRES=0 FL_ENDPMT=1 RX=Real:"0" V2036=Real:"1e40" V2035=Real:"1e-38" V2039=Real:"1" V2038=Real:"0" V2037=Real:"1" V2043=Real:"1"
+Out: EC=0 FL_CPXRES=0 FL_ASLIFT=1 V2034=Real:"-2.718281828459045235360287471352662"
+
+;Tiny nonzero periodic rate with a large period count, solve PMT.
+Func: fnTvmVar(2038)
+In: AM=RAD FL_ASLIFT=0 FL_CPXRES=0 FL_ENDPMT=1 RX=Real:"0" V2036=Real:"1e40" V2035=Real:"1e-38" V2039=Real:"1" V2034=Real:"0" V2037=Real:"1" V2043=Real:"1"
+Out: EC=0 FL_CPXRES=0 FL_ASLIFT=1 V2038=Real:"-1.581976706869326424385002005109012e-40"
+
+;Tiny nonzero periodic rate, solve N from a ratio of two.
+Func: fnTvmVar(2036)
+In: AM=RAD FL_ASLIFT=0 FL_CPXRES=0 FL_ENDPMT=1 RX=Real:"0" V2035=Real:"1e-38" V2039=Real:"-1" V2038=Real:"0" V2034=Real:"2" V2037=Real:"1" V2043=Real:"1"
+Out: EC=0 FL_CPXRES=0 FL_ASLIFT=1 V2036=Real:"6.931471805599453094172321214581766e39"
+
+;Exact cancellation after an overflowing positive growth factor.
+Func: fnTvmVar(2034)
+In: AM=RAD FL_ASLIFT=0 FL_CPXRES=0 FL_ENDPMT=1 RX=Real:"0" V2036=Real:"1e10" V2035=Real:"100" V2039=Real:"-1" V2038=Real:"1" V2037=Real:"1" V2043=Real:"1"
+Out: EC=0 FL_CPXRES=0 FL_ASLIFT=1 V2034=Real:"1"
+
+;Exact cancellation after an overflowing discount factor.
+Func: fnTvmVar(2039)
+In: AM=RAD FL_ASLIFT=0 FL_CPXRES=0 FL_ENDPMT=1 RX=Real:"0" V2036=Real:"1e10" V2035=Real:"-50" V2038=Real:"1" V2034=Real:"-2" V2037=Real:"1" V2043=Real:"1"
+Out: EC=0 FL_CPXRES=0 FL_ASLIFT=1 V2039=Real:"2"
+
+;Reciprocal form avoids an infinite PMT numerator and denominator.
+Func: fnTvmVar(2038)
+In: AM=RAD FL_ASLIFT=0 FL_CPXRES=0 FL_ENDPMT=1 RX=Real:"0" V2036=Real:"1e10" V2035=Real:"-50" V2039=Real:"0" V2034=Real:"2" V2037=Real:"1" V2043=Real:"1"
+Out: EC=0 FL_CPXRES=0 FL_ASLIFT=1 V2038=Real:"-1"
+
+;N uses ln1p when the future-to-present ratio is near one.
+Func: fnTvmVar(2036)
+In: AM=RAD FL_ASLIFT=0 FL_CPXRES=0 FL_ENDPMT=1 RX=Real:"0" V2035=Real:"1" V2039=Real:"-1.234567890123456789012345678901234" V2038=Real:"0" V2034=Real:"1.234567890123456789012345678901235" V2037=Real:"1" V2043=Real:"1"
+Out: EC=0 FL_CPXRES=0 FL_ASLIFT=1 V2036=Real:"8.140432908641469017985986641907630e-32"
+
+;N with payments uses an algebraic near-unity ratio.
+Func: fnTvmVar(2036)
+In: AM=RAD FL_ASLIFT=0 FL_CPXRES=0 FL_ENDPMT=1 RX=Real:"0" V2035=Real:"1" V2039=Real:"1.234567890123456789012345678901234" V2038=Real:"1" V2034=Real:"-1.234567890123456789012345678901233" V2037=Real:"1" V2043=Real:"1"
+Out: EC=0 FL_CPXRES=0 FL_ASLIFT=1 V2036=Real:"-9.927357117403701187246408759075041e-34"
+
+;PV closing cancellation selects the wider fallback.
+Func: fnTvmVar(2039)
+In: AM=RAD FL_ASLIFT=0 FL_CPXRES=0 FL_ENDPMT=1 RX=Real:"0" V2036=Real:"2" V2035=Real:"1" V2038=Real:"1" V2034=Real:"-2.010000000000000000000000000000001" V2037=Real:"1" V2043=Real:"1"
+Out: EC=0 FL_CPXRES=0 FL_ASLIFT=1 V2039=Real:"9.802960494069208901088128614841682e-34"
+
+;A negative effective rate above minus one hundred has a real nominal rate.
+Func: fnEffToI
+In: AM=RAD FL_ASLIFT=0 FL_CPXRES=0 RX=Real:"-50" V2037=Real:"2" V2043=Real:"2"
+Out: EC=0 FL_CPXRES=0 RX=Real:"-58.57864376269049511983112757903019" V2035=Real:"-58.57864376269049511983112757903019"
+
+;A negative nominal rate has a real effective rate.
+Func: fnEff
+In: AM=RAD FL_ASLIFT=0 FL_CPXRES=0 RX=Real:"0" V2035=Real:"-50" V2043=Real:"2"
+Out: EC=0 FL_CPXRES=0 RX=Real:"-43.75"
+
+;PPER/a uses ln1p when the future-to-present ratio is near one.
+Func: fnTvmVar(2037)
+In: AM=RAD FL_ASLIFT=0 FL_CPXRES=0 FL_ENDPMT=1 RX=Real:"0" V2036=Real:"1" V2035=Real:"1" V2039=Real:"-1.234567890123456789012345678901234" V2038=Real:"0" V2034=Real:"1.234567890123456789012345678901235" V2043=Real:"1"
+Out: EC=0 FL_CPXRES=0 FL_ASLIFT=1 V2037=Real:"12284358967426055754009029804414.47"
+
+;The inverse effective-rate endpoint is outside the real nominal-rate domain.
+Func: fnEffToI
+In: AM=RAD FL_ASLIFT=0 FL_CPXRES=0 RX=Real:"-100" V2043=Real:"2"
+Out: EC=8 FL_CPXRES=0 RX=Real:"-100"
+
+;Directed rounding toward zero for a negative PV.
+Func: fnTvmVar(2039)
+In: AM=RAD RMODE=4 FL_ASLIFT=0 FL_CPXRES=0 FL_ENDPMT=1 RX=Real:"0" V2036=Real:"1e40" V2035=Real:"1e-38" V2038=Real:"0" V2034=Real:"1" V2037=Real:"1" V2043=Real:"1"
+Out: EC=0 FL_CPXRES=0 FL_ASLIFT=1 V2039=Real:"-0.3678794411714423215955237701614608"
+
+;Directed rounding toward minus infinity for the same negative PV.
+Func: fnTvmVar(2039)
+In: AM=RAD RMODE=6 FL_ASLIFT=0 FL_CPXRES=0 FL_ENDPMT=1 RX=Real:"0" V2036=Real:"1e40" V2035=Real:"1e-38" V2038=Real:"0" V2034=Real:"1" V2037=Real:"1" V2043=Real:"1"
+Out: EC=0 FL_CPXRES=0 FL_ASLIFT=1 V2039=Real:"-0.3678794411714423215955237701614609"
