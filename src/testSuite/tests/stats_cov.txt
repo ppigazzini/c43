@@ -112,3 +112,64 @@ Out: EC=0
 Func: fnPercentileXY
 In:  FARG=0 RX=Real:"50"
 Out: EC=0 RX=Real:"3" RY=Real:"6"
+
+; percentile position needs the exact 35-digit product 4*p
+Func: fnClSigma
+In:  FARG=0 RX=Real:"0"
+Out: EC=0
+Func: fnSigmaAddRem
+In:  FARG=1 RY=Real:"0" RX=Real:"0"
+Out: EC=0
+Func: fnSigmaAddRem
+In:  FARG=1 RY=Real:"10" RX=Real:"1"
+Out: EC=0
+Func: fnSigmaAddRem
+In:  FARG=1 RY=Real:"20" RX=Real:"2"
+Out: EC=0
+Func: fnPercentileXY
+In:  FARG=0 RX=Real:"49.99999999999999999999999999999999"
+Out: EC=0 RX=Real:"0.9999999999999999999999999999999996" RY=Real:"9.999999999999999999999999999999996"
+Func: fnSubtract
+In:  RY=Real:"0.9999999999999999999999999999999996"
+Out: EC=0 RX=Real:"0"
+Func: fnMultiply
+In:  RY=Real:"1e34"
+Out: EC=0 RX=Real:"0"
+
+; p39 averaging avoids Real34 range overflow before division by two
+Func: fnClSigma
+In:  FARG=0 RX=Real:"0"
+Out: EC=0
+Func: fnSigmaAddRem
+In:  FARG=1 RY=Real:"1e-6176" RX=Real:"9.999999999999999999999999999999999e6144"
+Out: EC=0
+Func: fnSigmaAddRem
+In:  FARG=1 RY=Real:"1e-6176" RX=Real:"9.999999999999999999999999999999999e6144"
+Out: EC=0
+Func: fnMedianXY
+In:  FARG=0
+Out: EC=0 RX=Real:"9.999999999999999999999999999999999e6144" RY=Real:"1e-6176"
+
+; NaNs sort after numeric values and equal NaNs compare equally
+Func: fnClSigma
+In:  FARG=0 RX=Real:"0"
+Out: EC=0
+Func: fnSigmaAddRem
+In:  FARG=1 RY=Real:"-Infinity" RX=Real:"-Infinity"
+Out: EC=0
+Func: fnSigmaAddRem
+In:  FARG=1 RY=Real:"1" RX=Real:"1"
+Out: EC=0
+Func: fnSigmaAddRem
+In:  FARG=1 RY=Real:"NaN" RX=Real:"NaN"
+Out: EC=0
+Func: fnMedianXY
+In:  FARG=0
+Out: EC=0 RX=Real:"1" RY=Real:"1"
+Func: fnPercentileXY
+In:  FARG=0 RX=Real:"100"
+Out: EC=0 RX=Real:"NaN" RY=Real:"NaN"
+
+Func: fnClSigma
+In:  FARG=0 RX=Real:"0"
+Out: EC=0
