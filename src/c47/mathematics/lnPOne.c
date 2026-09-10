@@ -25,6 +25,10 @@ void lnP1Complex(const real_t *real, const real_t *imag, real_t *lnReal, real_t 
 
   complexMagnitude(real, imag, &t, realContext);
   if(realCompareAbsLessThan(&t, const_1e_6)) {
+    realContext_t seriesContext = *realContext;
+    if(seriesContext.digits > 51) {
+      seriesContext.digits = 51;
+    }
     realCopy(real, &term_real); /* Sequential terms */
     realCopy(imag, &term_imag);
     realCopy(real, &sum_real);  /* Running summation */
@@ -34,16 +38,16 @@ void lnP1Complex(const real_t *real, const real_t *imag, real_t *lnReal, real_t 
       * The assumption is a worst case of five digits per iteration and
       * always using an odd number of iterations.
       */
-    n = (realContext->digits / 5) | 1;
+    n = (seriesContext.digits / 5) | 1;
     for(i = 1; i <= n; i++) {
-      mulComplexComplex(&term_real, &term_imag, real, imag, &term_real, &term_imag, realContext);
+      mulComplexComplex(&term_real, &term_imag, real, imag, &term_real, &term_imag, &seriesContext);
       realChangeSign(&term_real);
       realChangeSign(&term_imag);
       int32ToReal(i + 1, &r);
-      realDivide(&term_real, &r, &t, realContext);
-      realAdd(&sum_real, &t, &sum_real, realContext);
-      realDivide(&term_imag, &r, &t, realContext);
-      realAdd(&sum_imag, &t, &sum_imag, realContext);
+      realDivide(&term_real, &r, &t, &seriesContext);
+      realAdd(&sum_real, &t, &sum_real, &seriesContext);
+      realDivide(&term_imag, &r, &t, &seriesContext);
+      realAdd(&sum_imag, &t, &sum_imag, &seriesContext);
     }
     realCopy(&sum_real, lnReal);
     realCopy(&sum_imag, lnImag);
@@ -56,8 +60,19 @@ void lnP1Complex(const real_t *real, const real_t *imag, real_t *lnReal, real_t 
       realSetZero(lnImag);
     }
     else {
+      realCopy(imag, &sum_imag);
       realRectangularToPolar(&r, imag, lnReal, lnImag, realContext);
-      WP34S_Ln(lnReal, lnReal, realContext);
+      if(realCompareGreaterThan(lnReal, const_1on2) && realCompareLessThan(lnReal, const_2)) {
+        realSubtract(&r, const_1, &t, realContext);
+        realAdd(&r, const_1, &sum_real, realContext);
+        realMultiply(&t, &sum_real, &sum_real, realContext);
+        realFMA(&sum_imag, &sum_imag, &sum_real, &sum_real, realContext);
+        WP34S_Ln1P(&sum_real, lnReal, realContext);
+        realMultiply(lnReal, const_1on2, lnReal, realContext);
+      }
+      else {
+        WP34S_Ln(lnReal, lnReal, realContext);
+      }
     }
   }
   realAdd(real, const_1, &r, realContext);
