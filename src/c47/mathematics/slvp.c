@@ -61,7 +61,7 @@ void fnSlvp(uint16_t unusedButMandatoryParameter) {
 #if defined(OPTION_SLVP_POLY)
   real34Matrix_t xr;
   complex34Matrix_t xc;
-  bool_t complexCoefs, realContent;
+  bool_t complexCoefs, realContent, finiteCoefs;
   uint16_t rows, cols, n, d, k, i;
   uint32_t m, lead, j;
   real_t *coef, *roots;
@@ -107,8 +107,9 @@ void fnSlvp(uint16_t unusedButMandatoryParameter) {
   }
   roots = coef + m * 2;
 
-  realContent = true;                                                    // real coefficients cap how small a genuine root component can be (a near-real pair a+-bi
-  for(j = 0; j < m; j++) {                                               // is encoded through b squared); complex ones carry independent exponents and get no cleanup
+  realContent = true;
+  finiteCoefs = true;
+  for(j = 0; j < m; j++) {
     if(complexCoefs) {
       real34ToReal(VARIABLE_REAL34_DATA(xc.matrixElements + j), coef + j * 2);
       real34ToReal(VARIABLE_IMAG34_DATA(xc.matrixElements + j), coef + j * 2 + 1);
@@ -118,6 +119,7 @@ void fnSlvp(uint16_t unusedButMandatoryParameter) {
       real34ToReal(xr.matrixElements + j, coef + j * 2);
       realSetZero(coef + j * 2 + 1);
     }
+    finiteCoefs = finiteCoefs && !realIsSpecial(coef + j * 2) && !realIsSpecial(coef + j * 2 + 1);
   }
 
   lead = 0;                                                              // a leading zero coefficient carries no degree: drop it silently, the SLVC precedent
@@ -146,9 +148,17 @@ void fnSlvp(uint16_t unusedButMandatoryParameter) {
     if(d == 0) {                                                         // x^n: every root is 0, the appended zeros below are the whole answer
     }
     else if(d == 1) {
-      divComplexComplex(coef + (lead + 1) * 2, coef + (lead + 1) * 2 + 1, aLead, aLead + 1, roots, roots + 1, &ctxtReal75);
-      realChangeSign(roots);
-      realChangeSign(roots + 1);
+      if(realContent && finiteCoefs) {
+        realCopy(coef + (lead + 1) * 2, roots);
+        realChangeSign(roots);
+        realDivide(roots, aLead, roots, &ctxtReal34);
+        realSetZero(roots + 1);
+      }
+      else {
+        divComplexComplex(coef + (lead + 1) * 2, coef + (lead + 1) * 2 + 1, aLead, aLead + 1, roots, roots + 1, &ctxtReal75);
+        realChangeSign(roots);
+        realChangeSign(roots + 1);
+      }
     }
     else {
       bool_t middleZero = true;
@@ -161,10 +171,16 @@ void fnSlvp(uint16_t unusedButMandatoryParameter) {
 
       if(middleZero) {                                                   // x^d = w in closed form: the QR engine refuses this circulant companion shape
         real_t wRe, wIm;
-        divComplexComplex(coef + (lead + d) * 2, coef + (lead + d) * 2 + 1, aLead, aLead + 1, &wRe, &wIm, &ctxtReal75);
+        if(realContent && finiteCoefs) {
+          realDivide(coef + (lead + d) * 2, aLead, &wRe, &ctxtReal39);
+          realSetZero(&wIm);
+        }
+        else {
+          divComplexComplex(coef + (lead + d) * 2, coef + (lead + d) * 2 + 1, aLead, aLead + 1, &wRe, &wIm, &ctxtReal75);
+        }
         realChangeSign(&wRe);
         realChangeSign(&wIm);
-        _rootsOfXdEqualsW(&wRe, &wIm, d, roots, realContent, &ctxtReal75);
+        _rootsOfXdEqualsW(&wRe, &wIm, d, roots, realContent, realContent && finiteCoefs ? &ctxtReal39 : &ctxtReal75);
       }
       else {                                                             // monic companion matrix through the EIGEN QR solver
         const size_t bulkSize = (size_t)REAL_SIZE_IN_BLOCKS(75) * ((size_t)d * d * 2 * 4 + d * 2);
@@ -192,9 +208,16 @@ void fnSlvp(uint16_t unusedButMandatoryParameter) {
         }
         for(i = 0; i < d; i++) {                                         // bottom row element i = -b_i, b_i the monic coefficient of x^i
           real_t *dst = a + ((size_t)(d - 1) * d + i) * 2;
-          divComplexComplex(coef + (lead + d - i) * 2, coef + (lead + d - i) * 2 + 1, aLead, aLead + 1, dst, dst + 1, &ctxtReal75);
-          realChangeSign(dst);
-          realChangeSign(dst + 1);
+          if(realContent && finiteCoefs) {
+            realDivide(coef + (lead + d - i) * 2, aLead, dst, &ctxtReal75);
+            realChangeSign(dst);
+            realSetZero(dst + 1);
+          }
+          else {
+            divComplexComplex(coef + (lead + d - i) * 2, coef + (lead + d - i) * 2 + 1, aLead, aLead + 1, dst, dst + 1, &ctxtReal75);
+            realChangeSign(dst);
+            realChangeSign(dst + 1);
+          }
         }
 
         {                                                                // the engine's circulant screen reads only real parts, so a complex polynomial with purely
@@ -227,18 +250,8 @@ void fnSlvp(uint16_t unusedButMandatoryParameter) {
         for(i = 0; i < d; i++) {
           real_t *re = roots + i * 2;
           real_t *im = re + 1;
-          int32_t topExponent;
           realCopy(eig + ((size_t)i * d + i) * 2,     re);
           realCopy(eig + ((size_t)i * d + i) * 2 + 1, im);
-          if(realContent) {                                               // a component 36 orders below the root's dominant component is QR convergence residue:
-            topExponent = realGetExponent(realIsZero(re) || (!realIsZero(im) && realGetExponent(im) > realGetExponent(re)) ? im : re);
-            if(!realIsZero(re) && realGetExponent(re) < topExponent - 36) { // 34-digit real coefficients cannot encode a root feature that small; complex ones
-              realSetZero(re);                                              // can, so their output stays raw
-            }
-            if(!realIsZero(im) && realGetExponent(im) < topExponent - 36) {
-              realSetZero(im);
-            }
-          }
         }
         freeC47Blocks(bulk, bulkSize);
       }
