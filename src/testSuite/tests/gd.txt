@@ -134,6 +134,16 @@ Out: EC=0 FL_CPXRES=1 FL_ASLIFT=1 RL=Cplx:"0.0 i +0.0" RX=Cplx:"0.0 i +0.0"
 In:  AM=DEG FL_ASLIFT=1 FL_CPXRES=1 RX=Cplx:"12.12 i +2.12"
 Out: EC=0 FL_CPXRES=1 FL_ASLIFT=1 RL=Cplx:"12.12 i +2.12" RX=Cplx:"-4.7123832910932760648398455880162103272549515895136 i +0.000009296074638373011846298231169602567"
 
+; Infinite real components use the phase-dependent limiting branch.
+In:  AM=RAD RMODE=0 FL_SPCRES=1 FL_ASLIFT=0 FL_CPXRES=1 RX=Cplx:"inf i 1"
+Out: EC=0 FL_CPXRES=1 FL_ASLIFT=1 RL=Cplx:"inf i 1" RX=Cplx:"1.570796326794896619231321691639751 i 0"
+
+In:  AM=RAD RMODE=0 FL_SPCRES=1 FL_ASLIFT=0 FL_CPXRES=1 RX=Cplx:"inf i 2"
+Out: EC=0 FL_CPXRES=1 FL_ASLIFT=1 RL=Cplx:"inf i 2" RX=Cplx:"-4.712388980384689857693965074919254 i 0"
+
+In:  AM=RAD RMODE=0 FL_SPCRES=1 FL_ASLIFT=0 FL_CPXRES=1 RX=Cplx:"-inf i 2"
+Out: EC=0 FL_CPXRES=1 FL_ASLIFT=1 RL=Cplx:"-inf i 2" RX=Cplx:"-1.570796326794896619231321691639751 i 0"
+
 ; Both tiny rectangular components must survive the complex formula.
 Func: fnGd
 In:  RMODE=0 FL_ASLIFT=0 FL_CPXRES=1 RZ=Real:"1e140" RY=Cplx:"1e-100 i 2e-100" RX=Cplx:"1e-100 i 2e-100"
@@ -156,6 +166,17 @@ Out: EC=0 RX=Cplx:"0 i 0"
 ; well as the 2.316...e-34 imaginary residual of the Real34 phase.
 Func: fnGd
 In:  RMODE=0 FL_ASLIFT=0 FL_CPXRES=1 RZ=Real:"1e140" RY=Cplx:"1e-100 i 2.316056612012497883580501108153844e-34" RX=Cplx:"1e-100 i 6.283185307179586476925286766559006"
+Out: EC=0
+Func: fnSubtract
+Out: EC=0
+Func: fnMultiply
+Out: EC=0 RX=Cplx:"0 i 0"
+
+Func: fnGd
+
+; The hyperbolic form avoids exponential overflow when a finite real
+; component is large and the phase is on a trigonometric axis.
+In:  RMODE=0 FL_ASLIFT=0 FL_CPXRES=1 RZ=Real:"1e40" RY=Cplx:"1.570796326794896619231321691639751 i 0" RX=Cplx:"3e6 i 1.570796326794896619231321691639751"
 Out: EC=0
 Func: fnSubtract
 Out: EC=0

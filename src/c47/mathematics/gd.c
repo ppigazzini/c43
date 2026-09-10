@@ -59,6 +59,8 @@ static void gdCplx(bool_t gd) {
 }
 
 uint8_t GudermannianReal(const real_t *x, real_t *res, realContext_t *realContext) {
+  const real_t *piOn2 = realContext->digits > 39 ? const75_piOn2 : const39_piOn2;
+
   if(realIsZero(x)) {
     if(realIsNegative(x)) {
       realDivide(const__1, const_plusInfinity, res, realContext);
@@ -69,10 +71,10 @@ uint8_t GudermannianReal(const real_t *x, real_t *res, realContext_t *realContex
   }
   else if(realIsInfinite(x)) {
     if(realIsPositive(x)) {
-      realCopy(const39_piOn2, res);
+      realCopy(piOn2, res);
     }
     else {
-      realCopy(const39_piOn2, res);
+      realCopy(piOn2, res);
       realChangeSign(res);
     }
   }
@@ -88,33 +90,28 @@ uint8_t GudermannianReal(const real_t *x, real_t *res, realContext_t *realContex
 }
 
 uint8_t GudermannianComplex(const real_t *xReal, const real_t *xImag, real_t *resReal, real_t *resImag, realContext_t *realContext) {
-  real_t tangentReal, tangentImag, magnitude;
+  const real_t *twoPi = realContext->digits > 39 ? const75_2pi : const39_2pi;
+  real_t tangentReal, tangentImag, cosine;
+  bool_t nonnegativeReal = !realIsNegative(xReal);
 
-  if(realCompareAbsLessThan(xReal, const_1on10)) {
-    // gd(z)=2*atan(tanh(z/2)) on the local branches near every repeated zero at 2*pi*i*k; the transformed test also finds periodic zeros.
-    realMultiply(xReal, const_1on2, &tangentReal, realContext);
-    realMultiply(xImag, const_1on2, &tangentImag, realContext);
-    TanhComplex(&tangentReal, &tangentImag, &tangentReal, &tangentImag, realContext);
-    complexMagnitude(&tangentReal, &tangentImag, &magnitude, realContext);
-    if(realCompareAbsLessThan(&magnitude, const_1on10)) {
-      ArctanComplex(&tangentReal, &tangentImag, resReal, resImag, realContext);
-      realMultiply(resReal, const_2, resReal, realContext);
-      realMultiply(resImag, const_2, resImag, realContext);
-      return ERROR_NONE;
-    }
-  }
-
-  // The exponential form selects the established branches away from a zero.
-  expComplex(xReal, xImag, resReal, resImag, realContext);
-  ArctanComplex(resReal, resImag, resReal, resImag, realContext);
+  realMultiply(xReal, const_1on2, &tangentReal, realContext);
+  realMultiply(xImag, const_1on2, &tangentImag, realContext);
+  TanhComplex(&tangentReal, &tangentImag, &tangentReal, &tangentImag, realContext);
+  C47_WP34S_Cvt2RadSinCosTan(xImag, amRadian, NULL, &cosine, NULL, realContext);
+  ArctanComplex(&tangentReal, &tangentImag, resReal, resImag, realContext);
   realMultiply(resReal, const_2, resReal, realContext);
   realMultiply(resImag, const_2, resImag, realContext);
-  realSubtract(resReal, const39_piOn2, resReal, realContext);
+
+  // The defining branch differs from 2*atan(tanh(z/2)) by -2*pi when Re(z) is nonnegative and cos(Im(z)) is negative; both tests precede aliased output.
+  if(nonnegativeReal && realIsNegative(&cosine)) {
+    realSubtract(resReal, twoPi, resReal, realContext);
+  }
 
   return ERROR_NONE;
 }
 
 uint8_t InverseGudermannianReal(const real_t *x, real_t *res, realContext_t *realContext) {
+  const real_t *piOn2 = realContext->digits > 39 ? const75_piOn2 : const39_piOn2;
   uint8_t result = ERROR_NONE;
 
   if(realIsNaN(x)) {
@@ -125,7 +122,7 @@ uint8_t InverseGudermannianReal(const real_t *x, real_t *res, realContext_t *rea
   /*
    * InvGd(x) = Ln(Tan(x/2 + PI/4))
    */
-  if(realCompareAbsLessThan(x, const39_piOn2)) {
+  if(realCompareAbsLessThan(x, piOn2)) {
     if(realIsZero(x)) {
       if(realIsNegative(x)) {
         realDivide(const__1, const_plusInfinity, res, realContext);
@@ -150,38 +147,26 @@ uint8_t InverseGudermannianReal(const real_t *x, real_t *res, realContext_t *rea
 }
 
 uint8_t InverseGudermannianComplex(const real_t *xReal, const real_t *xImag, real_t *resReal, real_t *resImag, realContext_t *realContext) {
-  real_t tangentReal, tangentImag, magnitude, cosine;
+  const real_t *pi = realContext->digits > 39 ? const75_pi : const39_pi;
+  real_t tangentReal, tangentImag, sine, cosine;
+  bool_t negativeImag = realIsNegative(xImag);
+  bool_t nonzeroImag = !realIsZero(xImag);
 
-  if(realCompareAbsLessThan(xImag, const_1on10)) {
-    TanComplex(xReal, xImag, &tangentReal, &tangentImag, realContext);
-    complexMagnitude(&tangentReal, &tangentImag, &magnitude, realContext);
-    if(realCompareAbsLessThan(&magnitude, const_1on10)) {
-      C47_WP34S_Cvt2RadSinCosTan(xReal, amRadian, NULL, &cosine, NULL, realContext);
-      ArcsinhComplex(&tangentReal, &tangentImag, resReal, resImag, realContext);
-      if(realIsPositive(&cosine)) {
-        // InvGd(z) = asinh(tan(z)) on the branches near 2*pi*k.
-        return ERROR_NONE;
-      }
+  TanComplex(xReal, xImag, &tangentReal, &tangentImag, realContext);
+  C47_WP34S_Cvt2RadSinCosTan(xReal, amRadian, &sine, &cosine, NULL, realContext);
+  ArcsinhComplex(&tangentReal, &tangentImag, resReal, resImag, realContext);
 
-      // The branches near (2*k+1)*pi differ by reflection and a signed i*pi.
-      realChangeSign(resReal);
-      realChangeSign(resImag);
-      if(realIsNegative(xImag)) {
-        realSubtract(resImag, const39_pi, resImag, realContext);
-      }
-      else {
-        realAdd(resImag, const39_pi, resImag, realContext);
-      }
-      return ERROR_NONE;
+  // The cosine sign selects the asinh(tan(z)) branch; a zero cosine and negative sine select the odd half-period when the imaginary input is nonzero.
+  if(realIsNegative(&cosine) || (realIsZero(&cosine) && realIsNegative(&sine) && nonzeroImag)) {
+    realChangeSign(resReal);
+    realChangeSign(resImag);
+    if(negativeImag) {
+      realSubtract(resImag, pi, resImag, realContext);
+    }
+    else {
+      realAdd(resImag, pi, resImag, realContext);
     }
   }
-
-  // This form preserves the established branches away from a zero.
-  realMultiply(xReal, const_1on2, resReal, realContext);
-  realMultiply(xImag, const_1on2, resImag, realContext);
-  realAdd(resReal, const39_piOn4, resReal, realContext);
-  TanComplex(resReal, resImag, resReal, resImag, realContext);
-  lnComplex(resReal, resImag, resReal, resImag, realContext);
 
   return ERROR_NONE;
 }
