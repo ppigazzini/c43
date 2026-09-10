@@ -17,6 +17,10 @@ void dotCplx(const real_t *xReal, const real_t *xImag, const real_t *yReal, cons
 
   realMultiply(xReal, yReal, &p, realContext);
   realFMA(xImag, yImag, &p, &t, realContext);
+  if(realIsSpecial(xReal) || realIsSpecial(xImag) || realIsSpecial(yReal) || realIsSpecial(yImag)) {
+    realCopy(&t, rReal);
+    return;
+  }
   realChangeSign(&p);
   realFMA(xReal, yReal, &p, rReal, realContext);
   realAdd(rReal, &t, rReal, realContext);
@@ -31,9 +35,10 @@ void dotCplx(const real_t *xReal, const real_t *xImag, const real_t *yReal, cons
  ***********************************************/
 void doDotReal(void) {
   real_t x, y, r;
+  realContext_t *realContext = getRegisterDataType(REGISTER_X) == dtReal34 && getRegisterDataType(REGISTER_Y) == dtReal34 ? &ctxtReal34 : &ctxtReal39;
 
   if(getRegisterAsReal(REGISTER_X, &x) && getRegisterAsReal(REGISTER_Y, &y)) {
-    realMultiply(&x, &y, &r, &ctxtReal39);
+    realMultiply(&x, &y, &r, realContext);
     convertRealToResultRegister(&r, REGISTER_X, amNone);
   }
 }
