@@ -70,7 +70,7 @@ static void derivativeEquation(uint16_t order, uint8_t ti) {
   // FLAG_SOLVING suppresses the per-item undo snapshot, so the one calcDeriv takes before sampling survives to be restored, and it is what lets execProgram run a
   // body at all.
   bool_t solving = getSystemFlag(FLAG_SOLVING);
-  real_t probeValue;
+  real34_t probeValue;   // only the test result is used, and this frame is under every sample
   snap_t savedRegister;
   bool_t restore;
 
@@ -99,7 +99,7 @@ static void derivativeEquation(uint16_t order, uint8_t ti) {
   reallyRunFunction(ITM_RCL, currentSolverVariable);
   // The sampling stores each point in the variable, so its own value is kept here and put back after. A register cannot hold it: for a program the user's code runs
   // in between and reaches every temporary register, which is what used to hand the variable back holding a number out of that program.
-  restore = (currentSolverVariable != INVALID_VARIABLE) && getRegisterAsRealQuiet(currentSolverVariable, &probeValue);
+  restore = (currentSolverVariable != INVALID_VARIABLE) && getRegisterAsReal34Quiet(currentSolverVariable, &probeValue);
   if(restore) {
     saveRegisterSnapshot(currentSolverVariable, &savedRegister);
   }
@@ -133,7 +133,7 @@ void fnPgmDrv(uint16_t label) {
 // As a program step the operand is a variable, the program is the one PGMDRV named and the variable is the parameter.
 static void derivativeVariable(uint16_t variable, uint16_t order, uint8_t ti) {
   bool_t solving;
-  real_t probeValue;
+  real34_t probeValue;   // only the test result is used, and this frame is under every sample
   snap_t savedRegister;
   bool_t restore;
 
@@ -167,7 +167,7 @@ static void derivativeVariable(uint16_t variable, uint16_t order, uint8_t ti) {
   currentSolverVariable = variable;
   reallyRunFunction(ITM_STO, currentSolverVariable);   // the point comes off the stack, as SOLVE takes its guesses and ∫ its limits, and calcDeriv reads it from X
   // The sampling stores each point in the variable, so the given point is kept here and put back after, leaving the variable on the value it was differentiated at.
-  restore = getRegisterAsRealQuiet(currentSolverVariable, &probeValue);
+  restore = getRegisterAsReal34Quiet(currentSolverVariable, &probeValue);
   if(restore) {
     saveRegisterSnapshot(currentSolverVariable, &savedRegister);
   }
