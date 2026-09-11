@@ -79,6 +79,7 @@ void covHistoElement(uint16_t element);
 void covVarianceCentred(uint16_t unusedButMandatoryParameter);
 void covPolarDisplayCap(uint16_t unusedButMandatoryParameter);
 void covDecimalDisplay(uint16_t which);
+void covPrinterNumber(uint16_t unusedButMandatoryParameter);
 void covDerivPgm(uint16_t order);
 void covDerivMvarPgm(uint16_t which);
 void covDerivAccPgm(uint16_t which);
@@ -318,6 +319,7 @@ const funcTest_t funcTestNoParam[] = {
   {"fnVarianceCentredCov",       covVarianceCentred,           1 },
   {"fnPolarDisplayCapCov",       covPolarDisplayCap,          1 },
   {"fnDecimalDisplayCov",        covDecimalDisplay,           1 },
+  {"fnPrinterNumberCov",         covPrinterNumber,            1 },
   {"fnDerivPgmCov",              covDerivPgm,                 1 },
   {"fnDerivMvarPgmCov",          covDerivMvarPgm,             1 },
   {"fnDerivAccPgm",              covDerivAccPgm,              1 },
@@ -1863,6 +1865,42 @@ void covDecimalDisplay(uint16_t which) {
     printf("\ndecimal-display probe %u: actual=|%s| expected=|%s|\n", which, actual, expected);
     abortTest();
   }
+}
+
+void covPrinterNumber(uint16_t unusedButMandatoryParameter) {
+  const dataType_t dataType = getRegisterDataType(REGISTER_X);
+  if(dataType != dtReal34 && dataType != dtComplex34 && dataType != dtComplex34Matrix) {
+    abortTest();
+    return;
+  }
+
+  char formatted[160];
+  const uint8_t savedDisplayFormat = displayFormat;
+  const uint8_t savedDisplayFormatDigits = displayFormatDigits;
+  const bool_t savedTemporaryFlagPolar = temporaryFlagPolar;
+  const uint16_t savedTemporaryInformation = temporaryInformation;
+  displayFormat = DF_ALL;
+  displayFormatDigits = 0;
+  temporaryInformation = TI_NO_INFO;
+  if(dataType == dtReal34) {
+    printerReal34ToStringForTest(REGISTER_REAL34_DATA(REGISTER_X), formatted);
+  }
+  else if(dataType == dtComplex34) {
+    printerComplex34ToStringForTest(REGISTER_REAL34_DATA(REGISTER_X), REGISTER_IMAG34_DATA(REGISTER_X),
+                                   currentAngularMode, unusedButMandatoryParameter != 0, formatted);
+  }
+  else {
+    const complex34_t *element = REGISTER_COMPLEX34_MATRIX_ELEMENTS(REGISTER_X);
+    printerComplex34ToStringForTest(VARIABLE_REAL34_DATA(element), VARIABLE_IMAG34_DATA(element),
+                                   currentAngularMode, unusedButMandatoryParameter != 0, formatted);
+  }
+  displayFormat = savedDisplayFormat;
+  displayFormatDigits = savedDisplayFormatDigits;
+  temporaryFlagPolar = savedTemporaryFlagPolar;
+  temporaryInformation = savedTemporaryInformation;
+
+  reallocateRegister(REGISTER_X, dtString, TO_BLOCKS(stringByteLength(formatted) + 1), amNone);
+  strcpy(REGISTER_STRING_DATA(REGISTER_X), formatted);
 }
 
 void covLoadPgm(uint16_t unusedButMandatoryParameter) {
