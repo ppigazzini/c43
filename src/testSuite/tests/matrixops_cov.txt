@@ -243,6 +243,96 @@ Out: EC=0
 Func: fnVectorDist
 In:  RY=ReMa:"M1,3[0,0,0]" RX=ReMa:"M1,3[3,4,0]"
 Out: EC=0
+; Component subtraction must remain wider than Real34 until the Euclidean norm is complete.
+; The expected result is subtracted and scaled so that a digit-34 error is visible to the comparator.
+Func: fnVectorDist
+In:  RMODE=0 RY=ReMa:"M1,2[1,0.5146678535507867701783243552272027]" RX=ReMa:"M1,2[-1E-34,0]"
+Out: EC=0 RX=Real:"1.124670173641398786712973008083582"
+Func: fnSubtract
+In:  RY=Real:"1.124670173641398786712973008083582"
+Out: EC=0
+Func: fnMultiply
+In:  RY=Real:"1E40"
+Out: EC=0 RX=Real:"0"
+Func: fnVectorDist
+In:  RMODE=1 RY=ReMa:"M1,2[1,0.5146678535507867701783243552272027]" RX=ReMa:"M1,2[-1E-34,0]"
+Out: EC=0 RX=Real:"1.124670173641398786712973008083582"
+Func: fnSubtract
+In:  RY=Real:"1.124670173641398786712973008083582"
+Out: EC=0
+Func: fnMultiply
+In:  RY=Real:"1E40"
+Out: EC=0 RX=Real:"0"
+Func: fnVectorDist
+In:  RMODE=2 RY=ReMa:"M1,2[1,0.5146678535507867701783243552272027]" RX=ReMa:"M1,2[-1E-34,0]"
+Out: EC=0 RX=Real:"1.124670173641398786712973008083582"
+Func: fnSubtract
+In:  RY=Real:"1.124670173641398786712973008083582"
+Out: EC=0
+Func: fnMultiply
+In:  RY=Real:"1E40"
+Out: EC=0 RX=Real:"0"
+Func: fnVectorDist
+In:  RMODE=3 RY=ReMa:"M1,2[1,0.5146678535507867701783243552272027]" RX=ReMa:"M1,2[-1E-34,0]"
+Out: EC=0 RX=Real:"1.124670173641398786712973008083582"
+Func: fnSubtract
+In:  RY=Real:"1.124670173641398786712973008083582"
+Out: EC=0
+Func: fnMultiply
+In:  RY=Real:"1E40"
+Out: EC=0 RX=Real:"0"
+Func: fnVectorDist
+In:  RMODE=4 RY=ReMa:"M1,2[1,0.5146678535507867701783243552272027]" RX=ReMa:"M1,2[-1E-34,0]"
+Out: EC=0 RX=Real:"1.124670173641398786712973008083581"
+Func: fnSubtract
+In:  RY=Real:"1.124670173641398786712973008083581"
+Out: EC=0
+Func: fnMultiply
+In:  RY=Real:"1E40"
+Out: EC=0 RX=Real:"0"
+Func: fnVectorDist
+In:  RMODE=5 RY=ReMa:"M1,2[1,0.5146678535507867701783243552272027]" RX=ReMa:"M1,2[-1E-34,0]"
+Out: EC=0 RX=Real:"1.124670173641398786712973008083582"
+Func: fnSubtract
+In:  RY=Real:"1.124670173641398786712973008083582"
+Out: EC=0
+Func: fnMultiply
+In:  RY=Real:"1E40"
+Out: EC=0 RX=Real:"0"
+Func: fnVectorDist
+In:  RMODE=6 RY=ReMa:"M1,2[1,0.5146678535507867701783243552272027]" RX=ReMa:"M1,2[-1E-34,0]"
+Out: EC=0 RX=Real:"1.124670173641398786712973008083581"
+Func: fnSubtract
+In:  RY=Real:"1.124670173641398786712973008083581"
+Out: EC=0
+Func: fnMultiply
+In:  RY=Real:"1E40"
+Out: EC=0 RX=Real:"-0"
+; Mixed real and complex matrices use component differences before the common scaled norm.
+Func: fnVectorDist
+In:  RMODE=0 RY=CxMa:"M1,1[3i4]" RX=ReMa:"M1,1[0]"
+Out: EC=0 RX=Real:"5"
+Func: fnVectorDist
+In:  RMODE=0 RY=ReMa:"M1,1[0]" RX=CxMa:"M1,1[3i4]"
+Out: EC=0 RX=Real:"5"
+; Matrix broadcasting through the legacy subtraction route remains available.
+Func: fnVectorDist
+In:  RMODE=0 RY=ReMa:"M1,2[3,4]" RX=Real:"0"
+Out: EC=0 RX=Real:"5"
+; Matrix shape mismatches remain errors even when the element counts agree.
+Func: fnVectorDist
+In:  RMODE=0 RY=ReMa:"M1,2[1,2]" RX=ReMa:"M2,1[1,2]"
+Out: EC=21
+; NaN differences take priority, equal infinities are indeterminate, and a finite/infinite difference is infinite.
+Func: fnVectorDist
+In:  RMODE=0 FL_SPCRES=1 RY=ReMa:"M1,2[1,NaN]" RX=ReMa:"M1,2[0,0]"
+Out: EC=0 RX=Real:"NaN"
+Func: fnVectorDist
+In:  RMODE=0 FL_SPCRES=1 RY=ReMa:"M1,1[inf]" RX=ReMa:"M1,1[inf]"
+Out: EC=0 RX=Real:"NaN"
+Func: fnVectorDist
+In:  RMODE=0 FL_SPCRES=1 RY=ReMa:"M1,1[inf]" RX=ReMa:"M1,1[1]"
+Out: EC=0 RX=Real:"inf"
 Func: fnMatrixIdentity
 In:  RY=Real:"3" RX=Real:"3"
 Out: EC=0 RX=ReMa:"M3,3[1,0,0,0,1,0,0,0,1]"

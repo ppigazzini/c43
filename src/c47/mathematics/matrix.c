@@ -1148,9 +1148,133 @@ static void _fnEuclideanNorm(uint16_t pParam) {
 }
 
 
+/**
+ * \brief Calculate the p39 magnitude of one matrix-element difference.
+ *
+ * Real matrices supply an exact zero imaginary component.  Keeping both component differences wide avoids a Real34 conversion between subtraction and magnitude.
+ *
+ * \param[in] yType Data type of the minuend matrix.
+ * \param[in] xType Data type of the subtrahend matrix.
+ * \param[in] element Zero-based element index.
+ * \param[out] magnitude Magnitude of the element difference.
+ */
+static void matrixElementDifferenceMagnitude(uint32_t yType, uint32_t xType, uint16_t element, real_t *magnitude) {
+  REAL_T_PTR(yReal, 39);
+  REAL_T_PTR(yImag, 39);
+  REAL_T_PTR(xReal, 39);
+  REAL_T_PTR(xImag, 39);
+
+  if(yType == dtReal34Matrix) {
+    real34ToReal(REGISTER_REAL34_MATRIX_ELEMENTS(REGISTER_Y) + element, yReal);
+    realSetZero(yImag);
+  }
+  else {
+    const complex34_t *y = REGISTER_COMPLEX34_MATRIX_ELEMENTS(REGISTER_Y) + element;
+    real34ToReal(VARIABLE_REAL34_DATA(y), yReal);
+    real34ToReal(VARIABLE_IMAG34_DATA(y), yImag);
+  }
+
+  if(xType == dtReal34Matrix) {
+    real34ToReal(REGISTER_REAL34_MATRIX_ELEMENTS(REGISTER_X) + element, xReal);
+    realSetZero(xImag);
+  }
+  else {
+    const complex34_t *x = REGISTER_COMPLEX34_MATRIX_ELEMENTS(REGISTER_X) + element;
+    real34ToReal(VARIABLE_REAL34_DATA(x), xReal);
+    real34ToReal(VARIABLE_IMAG34_DATA(x), xImag);
+  }
+
+  realSubtract(yReal, xReal, yReal, &ctxtReal39);
+  if(yType == dtReal34Matrix && xType == dtReal34Matrix) {
+    realSetPositiveSign(yReal);
+    realCopy(yReal, magnitude);
+  }
+  else {
+    realSubtract(yImag, xImag, yImag, &ctxtReal39);
+    complexMagnitude(yReal, yImag, magnitude, &ctxtReal39);
+  }
+}
+
+
+/**
+ * \brief Calculate the Euclidean distance between two equally shaped real or complex matrices.
+ *
+ * Component differences, scaling, the non-negative sum, and the closing square root remain at p39 until the public Real34 conversion.
+ *
+ * \param[in] yType Data type of the minuend matrix.
+ * \param[in] xType Data type of the subtrahend matrix.
+ * \param[in] elements Number of elements in each matrix.
+ * \param[out] distance P39 Euclidean distance.
+ */
+static void matrixEuclideanDistance(uint32_t yType, uint32_t xType, uint16_t elements, real_t *distance) {
+  REAL_T_PTR(elementMagnitude, 39);
+  REAL_T_PTR(scale, 39);
+  REAL_T_PTR(sum, 39);
+
+  realSetZero(scale);
+  for(uint16_t i = 0; i < elements; ++i) {
+    matrixElementDifferenceMagnitude(yType, xType, i, elementMagnitude);
+    if(realIsNaN(elementMagnitude)) {
+      realCopy(elementMagnitude, distance);
+      return;
+    }
+    if(realCompareGreaterThan(elementMagnitude, scale)) {
+      realCopy(elementMagnitude, scale);
+    }
+  }
+  if(realIsInfinite(scale) || realIsZero(scale)) {
+    realCopy(scale, distance);
+    return;
+  }
+
+  realSetZero(sum);
+  for(uint16_t i = 0; i < elements; ++i) {
+    matrixElementDifferenceMagnitude(yType, xType, i, elementMagnitude);
+    realDivide(elementMagnitude, scale, elementMagnitude, &ctxtReal39);
+    realFMA(elementMagnitude, elementMagnitude, sum, sum, &ctxtReal39);
+  }
+  realSquareRoot(sum, distance, &ctxtReal39);
+  realMultiply(scale, distance, distance, &ctxtReal39);
+}
+
+
+/**
+ * \brief Return the Euclidean distance between equally shaped real or complex matrices.
+ *
+ * \param[in] unusedParamButMandatory Unused catalogue parameter.
+ */
 void fnVectorDist(uint16_t unusedParamButMandatory) {
-  fnSubtract(NOPARAM);
-  _fnEuclideanNorm(2);
+  const uint32_t xType = getRegisterDataType(REGISTER_X);
+  const uint32_t yType = getRegisterDataType(REGISTER_Y);
+  REAL_T_PTR(distance, 39);
+
+  if((xType != dtReal34Matrix && xType != dtComplex34Matrix) || (yType != dtReal34Matrix && yType != dtComplex34Matrix)) {
+    fnSubtract(NOPARAM);
+    _fnEuclideanNorm(2);
+    return;
+  }
+
+  if(!saveLastX()) {
+    return;
+  }
+
+  const matrixHeader_t *xHeader = REGISTER_MATRIX_HEADER(REGISTER_X);
+  const matrixHeader_t *yHeader = REGISTER_MATRIX_HEADER(REGISTER_Y);
+  if(xHeader->matrixRows != yHeader->matrixRows || xHeader->matrixColumns != yHeader->matrixColumns) {
+    displayCalcErrorMessage(ERROR_MATRIX_MISMATCH, ERR_REGISTER_LINE, REGISTER_X);
+    #if (EXTRA_INFO_ON_CALC_ERROR == 1)
+      sprintf(errorMessage, "cannot calculate the distance between %d" STD_CROSS "%d and %d" STD_CROSS "%d matrices",
+              yHeader->matrixRows, yHeader->matrixColumns, xHeader->matrixRows, xHeader->matrixColumns);
+      moreInfoOnError("In function fnVectorDist:", errorMessage, NULL, NULL);
+    #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
+  }
+  else {
+    matrixEuclideanDistance(yType, xType, xHeader->matrixRows * xHeader->matrixColumns, distance);
+    reallocateRegister(REGISTER_X, dtReal34, 0, amNone);
+    convertRealToReal34ResultRegister(distance, REGISTER_X);
+  }
+
+  adjustResult(REGISTER_X, true, true, REGISTER_X, REGISTER_Y, -1);
 }
 
 
