@@ -2665,7 +2665,7 @@ int64_t stringToInt64(const char *str) {
           else if(strcmp(aimBuffer, "grpGroupingBin"              ) == 0) { grpGroupingBin             = toUint8(tmpString);
             grpGroupingHexBinDefault();
           }
-          else if(strcmp(aimBuffer, "roundingMode"                ) == 0) { roundingMode               = toUint8(tmpString);  }
+          else if(strcmp(aimBuffer, "roundingMode"                ) == 0) { setRoundingMode(toUint8(tmpString));              }
           else if(strcmp(aimBuffer, "displayStack"                ) == 0) { displayStack               = toUint8(tmpString);  }
           else if(strcmp(aimBuffer, "rngState"                    ) == 0) {
             pcg32_global.state = stringToUint64(tmpString);
