@@ -215,15 +215,13 @@ static bool_t deriv_formula_uses_delta(void) {
 }
 
 
-// The step the user set, which is the step variable. It is taken as it stands and the ladder is not walked at all. False means it was not there, h is left alone,
+// The step the user set, which is the step variable. It is taken unchanged and the ladder is not walked at all. False means it was not there, h is then undefined,
 // and the caller scales it per pass. Asked once per derivative, since none of this can change while the ladder runs.
 static bool_t deriv_user_step(real_t *h, bool_t usesDelta) {
   calcRegister_t deltaX;
-  real_t given;
 
   if(!usesDelta && (deltaX = findNamedVariable(STD_delta STD_SUB_d)) != INVALID_VARIABLE &&
-     getRegisterAsRealQuiet(deltaX, &given) && !realIsZero(&given) && !realIsSpecial(&given)) {
-    realCopy(&given, h);
+     getRegisterAsRealQuiet(deltaX, h) && !realIsZero(h) && !realIsSpecial(h)) {
     return true;
   }
   return false;
@@ -245,17 +243,15 @@ static int32_t deriv_last_shift(void) {
 // Do two estimates of the same derivative, taken a factor of ten apart in h, agree to better than the cancellation the finer one suffers? A sample carries 34 digits
 // and the points are h apart, so differencing them loses the digits they share and the error is about 1e-DERIV_TOLERANCE_DIGITS times ten to the shift, for each
 // order of the derivative. Agreement means the truncation of the coarser estimate is already below that, so the coarser one is the better of the two. The gap
-// between the pair is handed back for the caller to rank the pairs by, whether they agreed or not.
-static bool_t deriv_agrees(const real_t *coarse, const real_t *fine, int shift, uint8_t order, real_t *difference) {
-  real_t tolerance;
-
+// between the pair is handed back for the caller to rank the pairs by, whether they agreed or not. tolerance is the caller's working space.
+static bool_t deriv_agrees(const real_t *coarse, const real_t *fine, int shift, uint8_t order, real_t *difference, real_t *tolerance) {
   realSubtract(fine, coarse, difference, &ctxtReal39);
   if(realIsZero(difference)) {
     return true;
   }
-  realCopyAbs(fine, &tolerance);
-  tolerance.exponent += shift * order - deriv_tolerance_digits();
-  return realCompareAbsLessThan(difference, &tolerance);
+  realCopyAbs(fine, tolerance);
+  tolerance->exponent += shift * order - deriv_tolerance_digits();
+  return realCompareAbsLessThan(difference, tolerance);
 }
 
 
@@ -337,11 +333,10 @@ static void _differentiatorIteration(calcRegister_t label, calcRegister_t variab
   }
 }
 
-// Try to compute a single derivative estimate from a stencil
+// Try to compute a single derivative estimate from a stencil. r takes the weighted sum as it builds, and t is the caller's working space.
 static bool_t calcOneDeriv(const FINITE_DIFF_COEFF *stencil, const real_t fxIn[],
-                           const real_t *h, real_t *r, realContext_t *realContext) {
+                           const real_t *h, real_t *r, real_t *t, realContext_t *realContext) {
   uint16_t i, maxi = 2*stencil->n+1;
-  real_t t, s;
   const real_t * const fx = fxIn + MAX_ORDER - stencil->n;
 
   // Check if all f(x) are defined or not
@@ -352,28 +347,27 @@ static bool_t calcOneDeriv(const FINITE_DIFF_COEFF *stencil, const real_t fxIn[]
   }
 
   // All values are defined where required so calculate the weighted sum
-  realSetZero(&s);
+  realSetZero(r);
   for(i=0; i<maxi; i++) {
     if(stencil->coeff[i] != 0) {
-      int32ToReal(fdValues[stencil->coeff[i]], &t);
-      realFMA(fx+i, &t, &s, &s, realContext);
+      int32ToReal(fdValues[stencil->coeff[i]], t);
+      realFMA(fx+i, t, r, r, realContext);
     }
   }
   // Inefficiently factor in the derivative order
   // It's not a problem since the order can only be 1 or 2 currently
   // For larger orders we need to divide the result by h^order
-  uInt32ToReal(fdValues[stencil->denom], &t);
+  uInt32ToReal(fdValues[stencil->denom], t);
   for(i=0; i<stencil->order; i++) {
-    realMultiply(&t, h, &t, realContext);
+    realMultiply(t, h, t, realContext);
   }
-  realDivide(&s, &t, r, realContext);
+  realDivide(r, t, r, realContext);
   return true;
 }
 
 // Compute the function values f(x + k h), k = -MAX_ORDER .. MAX_ORDER
 static void calcFuncValues(calcRegister_t label, calcRegister_t variable, const real_t *x, real_t fx[MAX_F_EVAL], real_t *h, realContext_t *realContext) {
   int i;
-  real_t t;
 
   for(i=0; i < MAX_F_EVAL; i++) {
     if(lastErrorCode == ERROR_SOLVER_ABORT || programRunStop == PGM_WAITING || exitKeyWaiting()) {
@@ -388,8 +382,8 @@ static void calcFuncValues(calcRegister_t label, calcRegister_t variable, const 
       }
       return;
     }
-    int32ToReal(i - MAX_ORDER, &t);
-    realFMA(&t, h, x, fx + i, realContext);
+    int32ToReal(i - MAX_ORDER, fx + i);   // the multiplier sits in the sample's own slot: FMA may write its result over an operand
+    realFMA(fx + i, h, x, fx + i, realContext);
     _differentiatorIteration(label, variable, fx + i);
   }
 }
@@ -405,7 +399,7 @@ static void calcDeriv(calcRegister_t label, const FINITE_DIFF_COEFF *const *finD
   }
   REAL_T_IN(work, 75, 0, x);
   REAL_T_IN(work, 75, 1, h);
-  REAL_T_IN(work, 75, 2, probeValue);
+  REAL_T_IN(work, 75, 2, scratch);   // the MVAR probe, then working space for calcOneDeriv and deriv_agrees
   REAL_T_IN(work, 75, 3, estimate);
   REAL_T_IN(work, 75, 4, coarse);
   REAL_T_IN(work, 75, 5, gap);
@@ -434,7 +428,7 @@ static void calcDeriv(calcRegister_t label, const FINITE_DIFF_COEFF *const *finD
         goto freeWork;
       }
       lastErrorCode = probeError;
-      if(variable != INVALID_VARIABLE && !getRegisterAsRealQuiet(variable, probeValue)) {
+      if(variable != INVALID_VARIABLE && !getRegisterAsRealQuiet(variable, scratch)) {
         variable = INVALID_VARIABLE;   // differentiate only with respect to something numeric
       }
     }
@@ -449,7 +443,7 @@ static void calcDeriv(calcRegister_t label, const FINITE_DIFF_COEFF *const *finD
         printf("f[x+%dh] = %s\n", i - MAX_ORDER, decNumberToString(fx+i, buf));
       }
       for(i=0; finDiff[i] != NULL; i++) {
-        if(calcOneDeriv(finDiff[i], fx, h, x, &ctxtReal39)) {
+        if(calcOneDeriv(finDiff[i], fx, h, x, scratch, &ctxtReal39)) {
           printf("df/dx = %s\t(%s)\n", decNumberToString(x, buf), finDiff[i]->desc);
         }
       }
@@ -490,7 +484,7 @@ static void calcDeriv(calcRegister_t label, const FINITE_DIFF_COEFF *const *finD
       // Try finite differences until we get a result
       stencil = -1;
       for(i=0; finDiff[i] != NULL; i++) {
-        if(calcOneDeriv(finDiff[i], fx, h, estimate, &ctxtReal39)) {
+        if(calcOneDeriv(finDiff[i], fx, h, estimate, scratch, &ctxtReal39)) {
           stencil = i;
           break;
         }
@@ -506,7 +500,7 @@ static void calcDeriv(calcRegister_t label, const FINITE_DIFF_COEFF *const *finD
         goto found;
       }
       if(stencil == coarseStencil) {
-        if(deriv_agrees(coarse, estimate, shift, finDiff[stencil]->order, gap)) {
+        if(deriv_agrees(coarse, estimate, shift, finDiff[stencil]->order, gap, scratch)) {
           goto settled;
         }
         // The two are a decade apart, so the gap between them is smallest where the truncation of the coarser one and the cancellation of the finer one balance.
@@ -545,10 +539,9 @@ found:
     //Add string, for display at TI
     decContext c = ctxtReal4;
     c.digits = 2;
-    real_t hh;
-    realPlus(h, &hh, &c);
+    realPlus(h, h, &c);   // h is not read again
     strcpy(errorMessage, STD_delta "=");
-    decNumberToString(&hh, errorMessage + stringByteLength(errorMessage));
+    decNumberToString(h, errorMessage + stringByteLength(errorMessage));
     strcat(errorMessage, "; ");
     goto finish;
   }
