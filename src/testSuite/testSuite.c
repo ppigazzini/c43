@@ -72,6 +72,7 @@ void covLoadPgmLongLabel(uint16_t unusedButMandatoryParameter);
 void covLoadStateLongLabel(uint16_t unusedButMandatoryParameter);
 void covIterationTi(uint16_t which);
 void covComparisonTi(uint16_t which);
+void covCheckValueTi(uint16_t which);
 void covNamedVariableFold(uint16_t unusedButMandatoryParameter);
 void covStatsRegister(uint16_t unusedButMandatoryParameter);
 void covHistoElement(uint16_t element);
@@ -162,6 +163,7 @@ const funcTest_t funcTestNoParam[] = {
   {"fnXNotEqual",                fnXNotEqual                    },
   {"fnXAlmostEqual",             fnXAlmostEqual                 },
   {"fnComparisonTiCov",          covComparisonTi,              1 },
+  {"fnCheckValueTiCov",          covCheckValueTi,              1 },
   // Store / recall (FARG = register number; operate on X, and Y/Z for 2/3 variants).
   {"fnStore",                    fnStore                        },
   {"fnRecall",                   fnRecall                       },
@@ -1309,6 +1311,52 @@ void covIterationTi(uint16_t which) {
     case 3: fnIse(0); break;
     case 4: fnDse(0); break;
     case 5: fnDsl(0); break;
+    default: break;
+  }
+  reallocateRegister(REGISTER_X, dtReal34, 0, amNone);
+  int32ToReal34(temporaryInformation == TI_TRUE ? 1 : 0, REGISTER_REAL34_DATA(REGISTER_X));
+  temporaryInformation = TI_NO_INFO;
+}
+
+/********************************************//**
+ * \brief Expose value-predicate Boolean results in register X.
+ *
+ * \param[in] which uint16_t
+ * \return void
+ ***********************************************/
+void covCheckValueTi(uint16_t which) {
+  temporaryInformation = TI_FALSE;
+  switch(which) {
+    case  0: fnCheckNumber(NOPARAM); break;
+    case  1: fnCheckAngle(NOPARAM); break;
+    case  2: fnCheckMatrix(NOPARAM); break;
+    case  3: fnCheckMatrixSquare(NOPARAM); break;
+    case  4: fnCheckNaN(NOPARAM); break;
+    case  5: fnCheckInfinite(NOPARAM); break;
+    case  6: fnCheckSpecial(NOPARAM); break;
+    case  7: fnCheckPlusZero(NOPARAM); break;
+    case  8: fnCheckMinusZero(NOPARAM); break;
+    case  9: fnCheckLessEqualMinusZero(NOPARAM); break;
+    case 10: fnCheckGreaterEqualPlusZero(NOPARAM); break;
+    case 11: fnCheckForZero(ITM_ISREZQ); break;
+    case 12: fnCheckForZero(ITM_ISIMZQ); break;
+    case 13: fnCheckForZero(ITM_ISRENZQ); break;
+    case 14: fnCheckForZero(ITM_ISIMNZQ); break;
+    case 15: fnCheckInteger(CHECK_INTEGER); break;
+    case 16: fnCheckInteger(CHECK_INTEGER_EVEN); break;
+    case 17: fnCheckInteger(CHECK_INTEGER_ODD); break;
+    case 18: fnCheckInteger(CHECK_INTEGER_FP); break;
+    case 19: fnCheckType(dtLongInteger); break;
+    case 20: fnCheckType(dtReal34); break;
+    case 21: fnCheckType(dtComplex34); break;
+    case 22: fnCheckType(dtTime); break;
+    case 23: fnCheckType(dtDate); break;
+    case 24: fnCheckType(dtString); break;
+    case 25: fnCheckType(dtReal34Matrix); break;
+    case 26: fnCheckType(dtComplex34Matrix); break;
+    case 27: fnCheckType(dtShortInteger); break;
+    case 28: fnCheckIsVect2d(NOPARAM); break;
+    case 29: fnCheckIsVect3d(NOPARAM); break;
     default: break;
   }
   reallocateRegister(REGISTER_X, dtReal34, 0, amNone);
