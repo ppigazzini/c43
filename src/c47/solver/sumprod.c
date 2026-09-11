@@ -123,7 +123,9 @@
       scale = realGetExponent(real);
     }
     else {
-      scale = MAX(realGetExponent(real), realGetExponent(imag));
+      const int32_t realExponent = realGetExponent(real);
+      const int32_t imagExponent = realGetExponent(imag);
+      scale = realExponent > imagExponent ? realExponent : imagExponent;
     }
     if((scale > 0 && *exponent > INT64_MAX - scale) || (scale < 0 && *exponent < INT64_MIN - scale)) {
       displayCalcErrorMessage(ERROR_OUT_OF_RANGE, ERR_REGISTER_LINE, REGISTER_X);
@@ -157,8 +159,8 @@
       return;
     }
     adjusted = (int64_t)realGetExponent(value) + exponent;
-    bounded = MIN(adjusted, (int64_t)ctxtReal75.emax);
-    bounded = MAX(bounded, (int64_t)ctxtReal75.emin);
+    bounded = adjusted < (int64_t)ctxtReal75.emax ? adjusted : (int64_t)ctxtReal75.emax;
+    bounded = bounded > (int64_t)ctxtReal75.emin ? bounded : (int64_t)ctxtReal75.emin;
     value->exponent += (int32_t)(bounded - realGetExponent(value));
   }
 
