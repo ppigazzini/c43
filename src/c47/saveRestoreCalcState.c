@@ -3221,17 +3221,17 @@ void fnDeleteBackup(uint16_t confirmation) {
     #if defined(DMCP_BUILD)
       FRESULT result;
       sys_disk_write_enable(1);
-      result = f_unlink("SAVFILES\\C47.sav");
+      result = f_unlink(SAVE_DIR "\\" SAVE_FILE);
       if(result != FR_OK && result != FR_NO_FILE && result != FR_NO_PATH) {
         displayCalcErrorMessage(ERROR_IO, ERR_REGISTER_LINE, REGISTER_X);
       }
-      result = f_unlink("SAVFILES\\C47auto.sav");
+      result = f_unlink(SAVE_DIR "\\" AUTO_SAVE_FILE);
       if(result != FR_OK && result != FR_NO_FILE && result != FR_NO_PATH) {
         displayCalcErrorMessage(ERROR_IO, ERR_REGISTER_LINE, REGISTER_X);
       }
       sys_disk_write_enable(0);
     #else // !DMCP_BUILD
-      int result = remove("SAVFILES/C47.sav");
+      int result = remove(SAVE_DIR "/" SAVE_FILE);
       if(result == -1) {
         int e = errno;
         if(e != ENOENT) {
