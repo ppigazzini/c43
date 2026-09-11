@@ -17,4 +17,4 @@ int dslParseFlagArg         (Jim_Interp *interp, const char *arg, uint16_t *outP
 int dslParseRegisterArg     (Jim_Interp *interp, int16_t op, const char *arg, uint16_t *outParam);
 int parseValueToTempRegister(Jim_Interp *interp, const char *valueArg);
 
-#endif // VALUE_H
+#endif // !VALUE_H

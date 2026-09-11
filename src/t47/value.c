@@ -931,4 +931,4 @@ int parseValueToTempRegister(Jim_Interp *interp, const char *valueArg) {
   return JIM_OK;
 }
 
-#endif
+#endif // PC_BUILD

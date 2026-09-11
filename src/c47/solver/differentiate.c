@@ -37,7 +37,7 @@ TO_QSPI static const FINITE_DIFF_COEFF *const all_second_derivatives[] = {
     &der_2_strict_lower_3,
     NULL
 };
-#endif
+#endif // 0
 
 static void calcDeriv(calcRegister_t label, const FINITE_DIFF_COEFF *const *finDiff);
 static calcRegister_t deriv_pgm_variable(calcRegister_t label, bool_t *usesDelta);
@@ -437,7 +437,7 @@ static void calcDeriv(calcRegister_t label, const FINITE_DIFF_COEFF *const *finD
         }
       }
     }
-#endif
+#endif // 0
     userStep = deriv_user_step(&h, usesDelta);
 
     // Walk the step down a decade at a time. Each step gives one estimate, and two estimates from the same stencil that agree say the coarser step's truncation is
