@@ -559,7 +559,12 @@
     if(realIsZero(extendedResult)) {
       realNextToward(extendedResult, const_1, extendedResult, &realContext);
     }
-    roundToSignificantDigits(extendedResult, res, 34, &realContext);
+    // Keep the source and destination at the same capacity until the value has
+    // been shortened. roundToSignificantDigits copies before rounding when its
+    // pointers differ, so writing a p159 source directly to a real_t would
+    // overrun the latter's p75 storage.
+    roundToSignificantDigits(extendedResult, extendedResult, 34, &realContext);
+    realCopy(extendedResult, res);
   }
 
   /********************************************//**
@@ -576,7 +581,8 @@
     realSubtract(standard, mu, standard, &realContext);
     realDivide(standard, sigma, standard, &realContext);
     normalCdfExtended(standard, extendedResult, &realContext, upper);
-    roundToSignificantDigits(extendedResult, res, 34, &realContext);
+    roundToSignificantDigits(extendedResult, extendedResult, 34, &realContext);
+    realCopy(extendedResult, res);
   }
 
   /********************************************//**
@@ -599,7 +605,8 @@
         realNextToward(extendedResult, const_0, extendedResult, &realContext);
       }
     }
-    roundToSignificantDigits(extendedResult, res, 34, &realContext);
+    roundToSignificantDigits(extendedResult, extendedResult, 34, &realContext);
+    realCopy(extendedResult, res);
   }
 
   /********************************************//**
