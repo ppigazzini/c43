@@ -209,6 +209,7 @@ void clampShortIntegerRegistersToWordSize(void) {
 
 
 
+
 void *getRegisterDataPointer(calcRegister_t regist) {
   if(regist <= LAST_GLOBAL_REGISTER) { // Global register
     return TO_PCMEMPTR(globalRegister[regist].pointerToRegisterData);
@@ -1593,6 +1594,20 @@ void copySourceRegisterToDestRegister(calcRegister_t sourceRegister, calcRegiste
 
 
 
+/********************************************//**
+ * \brief Tests a numeric indirect-register parameter against the allocated public ranges
+ *
+ * \param[in] value  Public register number or internal named-variable number
+ * \return true if the number identifies an available register
+ ***********************************************/
+static bool_t isValidIndirectRegisterParam(int16_t value) {
+  return (value >= FIRST_GLOBAL_REGISTER_IN_KS_CODE && value <= LAST_GLOBAL_REGISTER_IN_KS_CODE)
+      || (value >= FIRST_LOCAL_REGISTER_IN_KS_CODE && value < FIRST_LOCAL_REGISTER_IN_KS_CODE + currentNumberOfLocalRegisters)
+      || (value >= FIRST_STAT_REGISTER_IN_KS_CODE && value <= LAST_SPARE_REGISTERS_IN_KS_CODE)
+      || (value >= FIRST_NAMED_VARIABLE && value < FIRST_NAMED_VARIABLE + numberOfNamedVariables);
+}
+
+
 int16_t indirectAddressing(calcRegister_t regist, uint16_t parameterType, int16_t minValue, int16_t maxValue, bool_t tryAllocate) {
   int16_t value;
   bool_t isValidAlpha = false;
@@ -1636,18 +1651,19 @@ int16_t indirectAddressing(calcRegister_t regist, uint16_t parameterType, int16_
 
   else if(getRegisterDataType(regist) == dtReal34 && parameterType != INDPM_MENU) {
     real34_t maxValue34plusOne;
+    real34_t *parameter = REGISTER_REAL34_DATA(regist);
 
     int32ToReal34(maxValue+1, &maxValue34plusOne);
-    if(real34CompareLessThan(REGISTER_REAL34_DATA(regist), const34_0) || real34CompareGreaterEqual(REGISTER_REAL34_DATA(regist), &maxValue34plusOne)) {
+    if(real34IsSpecial(parameter) || real34CompareLessThan(parameter, const34_0) || real34CompareGreaterEqual(parameter, &maxValue34plusOne)) {
       displayCalcErrorMessage(ERROR_OUT_OF_RANGE, ERR_REGISTER_LINE, REGISTER_X);
       #if (EXTRA_INFO_ON_CALC_ERROR == 1)
-        real34ToString(REGISTER_REAL34_DATA(regist), errorMessage);
+        real34ToString(parameter, errorMessage);
         sprintf(tmpString, "register %" PRId16 " = %s:", regist, errorMessage);
         moreInfoOnError("In function indirectAddressing:", tmpString, "this value is negative or too big!", NULL);
       #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
       return FAILED_INDIRECTION;
     }
-    value = real34ToInt32(REGISTER_REAL34_DATA(regist));
+    value = real34ToInt32(parameter);
   }
 
   else if(getRegisterDataType(regist) == dtLongInteger && parameterType != INDPM_MENU) {
@@ -1736,7 +1752,7 @@ int16_t indirectAddressing(calcRegister_t regist, uint16_t parameterType, int16_
     return FAILED_INDIRECTION;
   }
 
-  if(minValue <= value && (value <= maxValue || isValidAlpha)) {
+  if(minValue <= value && (value <= maxValue || isValidAlpha) && (parameterType != INDPM_REGISTER || isValidAlpha || isValidIndirectRegisterParam(value))) {
     if(parameterType == INDPM_REGISTER) {
       if(value <= LAST_SPARE_REGISTERS_IN_KS_CODE) { // Global register from 00 to 99, Lettered register from X to W, or Local register from .00 to .98
         value = regKStoC(value);
@@ -2227,6 +2243,39 @@ bool_t saveLastX(void) {
 }
 
 
+/********************************************//**
+ * \brief Validates a public register range and expands a zero count
+ *
+ * \param[in]     first   Public register number
+ * \param[in,out] number  Range count
+ * \return true if the range is within one public register-number band
+ ***********************************************/
+static bool_t getRegParamRange(uint16_t first, uint16_t *number) {
+  uint16_t end;
+
+  if(first < REGISTER_X_IN_KS_CODE) {
+    end = REGISTER_X_IN_KS_CODE;
+  }
+  else if(first <= LAST_LETTERED_REGISTER_IN_KS_CODE) {
+    end = LAST_LETTERED_REGISTER_IN_KS_CODE + 1;
+  }
+  else if(first >= FIRST_LOCAL_REGISTER_IN_KS_CODE && first < FIRST_LOCAL_REGISTER_IN_KS_CODE + currentNumberOfLocalRegisters) {
+    end = FIRST_LOCAL_REGISTER_IN_KS_CODE + currentNumberOfLocalRegisters;
+  }
+  else if(first >= FIRST_STAT_REGISTER_IN_KS_CODE && first <= LAST_SPARE_REGISTERS_IN_KS_CODE) {
+    end = LAST_SPARE_REGISTERS_IN_KS_CODE + 1;
+  }
+  else {
+    return false;
+  }
+
+  if(*number == 0) {
+    *number = end - first;
+  }
+  return first + *number <= end;
+}
+
+
 uint8_t getRegParam(bool_t *f, uint16_t *s, uint16_t *n, uint16_t *d) {
   real_t x, p;
 
@@ -2263,58 +2312,21 @@ uint8_t getRegParam(bool_t *f, uint16_t *s, uint16_t *n, uint16_t *d) {
       *d = realToInt32C47(&p, NULL);
     }
 
-    if(*s < REGISTER_X) { // global numbered registers
-      if(*s + *n >= REGISTER_X) {
-        return ERROR_OUT_OF_RANGE;
-      }
-      else if(*n == 0) {
-        *n = REGISTER_X - *s;
-      }
+    if(!getRegParamRange(*s, n)) {
+      return ERROR_OUT_OF_RANGE;
     }
-    else if(*s < FIRST_LOCAL_REGISTER) { // stack and global lettered registers (XYZT ABCD LIJK)
-      if(*s + *n >= FIRST_LOCAL_REGISTER) {
-        return ERROR_OUT_OF_RANGE;
-      }
-      else if(*n == 0) {
-        *n = FIRST_LOCAL_REGISTER - *s;
-      }
-    }
-    else if(*s < FIRST_LOCAL_REGISTER + currentNumberOfLocalRegisters) { // local registers
-      if(*s + *n >= FIRST_LOCAL_REGISTER + currentNumberOfLocalRegisters) {
-        return ERROR_OUT_OF_RANGE;
-      }
-      else if(f && *f) {
-        return ERROR_OUT_OF_RANGE;
-      }
-      else if(*n == 0) {
-        *n = FIRST_LOCAL_REGISTER + currentNumberOfLocalRegisters - *s;
-      }
-    }
-    else {
+    if(f && *f && *s >= FIRST_LOCAL_REGISTER_IN_KS_CODE && *s <= LAST_LOCAL_REGISTER_IN_KS_CODE) {
       return ERROR_OUT_OF_RANGE;
     }
 
-    if(d) {
-      if(*d < REGISTER_X) { // global numbered registers
-        if(*d + *n >= REGISTER_X) {
-          return ERROR_OUT_OF_RANGE;
-        }
-      }
-      else if(*d < FIRST_LOCAL_REGISTER) { // stack and global lettered registers (XYZT ABCD LIJK)
-        if(*d + *n >= FIRST_LOCAL_REGISTER) {
-          return ERROR_OUT_OF_RANGE;
-        }
-      }
-      else if(*d < FIRST_LOCAL_REGISTER + currentNumberOfLocalRegisters) { // local registers
-        if(*d + *n >= FIRST_LOCAL_REGISTER + currentNumberOfLocalRegisters) {
-          return ERROR_OUT_OF_RANGE;
-        }
-      }
-      else {
-        return ERROR_OUT_OF_RANGE;
-      }
+    if(d && !getRegParamRange(*d, n)) {
+      return ERROR_OUT_OF_RANGE;
     }
 
+    *s = regKStoC(*s);
+    if(d) {
+      *d = regKStoC(*d);
+    }
     return ERROR_NONE;
   }
   else {
@@ -2522,4 +2534,3 @@ bool_t isFunctionAllowingNewVariable(uint16_t op) {
       return false;
   }
 }
-

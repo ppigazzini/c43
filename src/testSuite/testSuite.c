@@ -82,6 +82,8 @@ void covVarianceCentred(uint16_t unusedButMandatoryParameter);
 void covPolarDisplayCap(uint16_t unusedButMandatoryParameter);
 void covDecimalDisplay(uint16_t which);
 void covPrinterNumber(uint16_t unusedButMandatoryParameter);
+void covRegParam(uint16_t options);
+void covIndirectRegParam(uint16_t localCount);
 void covDerivPgm(uint16_t order);
 void covDerivMvarPgm(uint16_t which);
 void covDerivAccPgm(uint16_t which);
@@ -324,6 +326,8 @@ const funcTest_t funcTestNoParam[] = {
   {"fnPolarDisplayCapCov",       covPolarDisplayCap,          1 },
   {"fnDecimalDisplayCov",        covDecimalDisplay,           1 },
   {"fnPrinterNumberCov",         covPrinterNumber,            1 },
+  {"fnRegParamCov",              covRegParam,                 1 },
+  {"fnIndirectRegParamCov",      covIndirectRegParam,         1 },
   {"fnDerivPgmCov",              covDerivPgm,                 1 },
   {"fnDerivMvarPgmCov",          covDerivMvarPgm,             1 },
   {"fnDerivAccPgm",              covDerivAccPgm,              1 },
@@ -1958,6 +1962,39 @@ void covPrinterNumber(uint16_t unusedButMandatoryParameter) {
 
   reallocateRegister(REGISTER_X, dtString, TO_BLOCKS(stringByteLength(formatted) + 1), amNone);
   strcpy(REGISTER_STRING_DATA(REGISTER_X), formatted);
+}
+
+void covRegParam(uint16_t options) {
+  const uint8_t savedLocalCount = currentNumberOfLocalRegisters;
+  bool_t negative = false;
+  uint16_t start = 0, number = 0, destination = 0;
+
+  currentNumberOfLocalRegisters = options >> 2;
+  const uint8_t error = getRegParam((options & 1) ? &negative : NULL, &start, &number, (options & 2) ? &destination : NULL);
+  currentNumberOfLocalRegisters = savedLocalCount;
+
+  reallocateRegister(REGISTER_T, dtReal34, 0, amNone);
+  reallocateRegister(REGISTER_Z, dtReal34, 0, amNone);
+  reallocateRegister(REGISTER_Y, dtReal34, 0, amNone);
+  reallocateRegister(REGISTER_X, dtReal34, 0, amNone);
+  uInt32ToReal34(negative, REGISTER_REAL34_DATA(REGISTER_T));
+  uInt32ToReal34(start, REGISTER_REAL34_DATA(REGISTER_Z));
+  uInt32ToReal34(number, REGISTER_REAL34_DATA(REGISTER_Y));
+  uInt32ToReal34(destination, REGISTER_REAL34_DATA(REGISTER_X));
+  lastErrorCode = error;
+}
+
+void covIndirectRegParam(uint16_t localCount) {
+  const uint8_t savedLocalCount = currentNumberOfLocalRegisters;
+
+  currentNumberOfLocalRegisters = localCount;
+  const int16_t result = indirectAddressing(REGISTER_X, INDPM_REGISTER, 0, 99, false);
+  const uint8_t error = lastErrorCode;
+  currentNumberOfLocalRegisters = savedLocalCount;
+
+  reallocateRegister(REGISTER_X, dtReal34, 0, amNone);
+  int32ToReal34(result, REGISTER_REAL34_DATA(REGISTER_X));
+  lastErrorCode = error;
 }
 
 void covLoadPgm(uint16_t unusedButMandatoryParameter) {
