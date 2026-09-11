@@ -2535,6 +2535,11 @@ void covIntegrate(uint16_t which) {
     "EXP(X)",                         // 18 low-accuracy exponential
     "1/(1+X)",                        // 19 low-accuracy logarithm integral
     "EXP(-10" STD_CROSS "X)",         // 20 low-accuracy decaying exponential
+    "1+i",                           // 21 nonreal integrand
+    "EXP(-X^2)",                      // 22 infinite requested accuracy
+    "EXP(-X/1E-6000)",                // 23 narrow semi-infinite exponential
+    "EXP(X/1E-6000)",                 // 24 narrow left semi-infinite exponential
+    "EXP(-X/1E6000)",                 // 25 broad semi-infinite exponential
   };
   const uint16_t n = sizeof(covIntegrand) / sizeof(covIntegrand[0]);
   if(which >= n) {
@@ -2553,6 +2558,9 @@ void covIntegrate(uint16_t which) {
   if(which == 17) {
     stringToReal34("NaN", REGISTER_REAL34_DATA(RESERVED_VARIABLE_ACC));
   }
+  else if(which == 22) {
+    stringToReal34("Infinity", REGISTER_REAL34_DATA(RESERVED_VARIABLE_ACC));
+  }
   else if(which == 13) {
     stringToReal34("3e-6", REGISTER_REAL34_DATA(RESERVED_VARIABLE_ACC));
   }
@@ -2562,7 +2570,7 @@ void covIntegrate(uint16_t which) {
   else if(which == 16) {
     stringToReal34("-1e-6", REGISTER_REAL34_DATA(RESERVED_VARIABLE_ACC));
   }
-  else if(which >= 18) {
+  else if((which >= 18 && which <= 20) || (which >= 23 && which <= 25)) {
     stringToReal34("1e-6", REGISTER_REAL34_DATA(RESERVED_VARIABLE_ACC));
   }
   else {
@@ -2572,7 +2580,7 @@ void covIntegrate(uint16_t which) {
 }
 
 void covIntegrateCheck(uint16_t which) {
-  static const uint16_t integrand[] = {12, 10, 15, 16, 13, 18, 19, 20};
+  static const uint16_t integrand[] = {12, 10, 15, 16, 13, 18, 19, 20, 23, 24, 25};
   real_t value, reference, difference, bound;
   bool_t isAccurate;
 
@@ -2598,6 +2606,12 @@ void covIntegrateCheck(uint16_t which) {
   }
   else if(which == 7) {
     stringToReal("0.09999546000702375151484644084844394", &reference, &ctxtReal39);
+  }
+  else if(which == 8 || which == 9) {
+    stringToReal("1e-6000", &reference, &ctxtReal39);
+  }
+  else if(which == 10) {
+    stringToReal("1e6000", &reference, &ctxtReal39);
   }
   else {
     realCopy(const39_rtpi, &reference);

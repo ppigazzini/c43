@@ -107,8 +107,9 @@ void _fnIntegrate(uint16_t labelOrVariable, bool_t XY) {
       realSetZero(&acc);
       goto done;
     }
-    if(realIsNaN(&acc)) {
+    if(realIsSpecial(&acc)) {
       realSetNaN(&res);
+      realSetNaN(&acc);
       goto done;
     }
     if(realIsZero(&acc)) { // it may freeze if ACC=0
@@ -372,8 +373,7 @@ static void DEI_xeq_user(calcRegister_t regist, const real_t *x, real_t *res, re
     //printReal34ToConsole(REGISTER_REAL34_DATA(regist), "", " -> ");
     _integratorIteration();
     //printReal34ToConsole(REGISTER_REAL34_DATA(REGISTER_X), "", "\n"); fflush(stdout);
-    real34ToReal(REGISTER_REAL34_DATA(REGISTER_X), res);
-    if(realIsSpecial(res)) { // do not stop in error (if SPCRES was set)
+    if(lastErrorCode != ERROR_NONE || !getRegisterAsReal(REGISTER_X, res) || realIsSpecial(res)) { // do not stop in error (if SPCRES was set)
       realSetZero(res);
     }
     //if(d) {
@@ -1147,6 +1147,61 @@ static real_t* exp_sinh_opt_d(calcRegister_t regist, const real_t* a, const real
   }
 
   DEI_xeq_user_adr(regist, a, d, const_2, fl, fr, h2, realContext);
+
+  // Decimal-exponent bisection puts d within one decade of |f(a+d/2)| = 4|f(a+2d)| when d=1 is outside the sampled scale.
+  realCopy(d, lr);
+  realCopyAbs(fl, lfl);
+  realCopyAbs(fr, lfr);
+  if((realIsZero(fl) && realIsZero(fr)) || realCompareLessThan(lfl, lfr)) {
+    real34_t endpoint34, probe34;
+    int32_t lowerExponent;
+    int32_t upperExponent;
+    bool_t exponentBracket = false;
+
+    if(realIsZero(fl) && realIsZero(fr)) {
+      lowerExponent = DECQUAD_Emin - DECQUAD_Pmax + 1;
+      upperExponent = 0;
+      realCopy(lr, s1);
+      s1->exponent += lowerExponent;
+      realAdd(a, s1, h, realContext);
+      realToReal34(a, &endpoint34);
+      realToReal34(h, &probe34);
+      if(!real34CompareEqual(&endpoint34, &probe34)) {
+        DEI_xeq_user_adr(regist, a, s1, const_2, fl, fr, h, realContext);
+        realCopyAbs(fl, lfl);
+        realCopyAbs(fr, lfr);
+        if(IS_FINITE(h) && (!realIsZero(fl) || !realIsZero(fr))) {
+          realCopy(s1, d);
+          realCopy(h, h2);
+          exponentBracket = realCompareLessThan(lfl, lfr);
+        }
+      }
+    }
+    else {
+      lowerExponent = 0;
+      upperExponent = DECQUAD_Emax;
+      exponentBracket = true;
+    }
+
+    while(exponentBracket && upperExponent - lowerExponent > 1) {
+      int32_t exponent = lowerExponent + (upperExponent - lowerExponent) / 2;
+      realCopy(lr, s1);
+      s1->exponent += exponent;
+      DEI_xeq_user_adr(regist, a, s1, const_2, fl, fr, h, realContext);
+      realCopyAbs(fl, lfl);
+      realCopyAbs(fr, lfr);
+      if(IS_FINITE(h) && (!realIsZero(fl) || !realIsZero(fr)) && realCompareLessThan(lfl, lfr)) {
+        lowerExponent = exponent;
+        realCopy(s1, d);
+      }
+      else {
+        upperExponent = exponent;
+      }
+    }
+    if(exponentBracket) {
+      DEI_xeq_user_adr(regist, a, d, const_2, fl, fr, h2, realContext);
+    }
+  }
 
   if(IS_INFINITE(h2) || (realIsZero(fl) && realIsZero(fr))) {
     goto freeWork;

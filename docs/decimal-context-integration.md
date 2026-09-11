@@ -72,8 +72,8 @@ w = r.
 ```
 
 For two infinite limits, sinh-sinh replaces `r` and `w` by `(r-1/r)/2` and `(r+1/r)/2`, then evaluates `c-dr` and `c+dr`. Every transformation operation, weight,
-partial sum and level estimate now uses at most p39. The exp-sinh optimiser searches powers of two for a useful `d`; unsigned shifts make those powers defined C
-arithmetic before conversion to a real.
+partial sum and level estimate now uses at most p39. The exp-sinh optimiser first brackets the scale by decimal exponent when `d = 1` is unsuitable, then searches
+powers of two; unsigned shifts make those powers defined C arithmetic before conversion to a real.
 
 Each abscissa is converted to Real34 before the formula or program executes, and each function value returns through a Real34 register. Wider quadrature arithmetic
 cannot recover information removed by those conversions. For correctly rounded elementary arithmetic at p39, the round-to-nearest unit roundoff is at most
@@ -130,6 +130,53 @@ The main kernel has sixteen heap reals and the exp-sinh optimiser has ten. A p75
 storage to the maximum context reduces their combined peak by 624 bytes. Allocation failure, endpoint rejection, user interruption and normal completion all reach
 `freeWork`; `REAL_T_FREE` releases every value on targets without automatic cleanup, while the cleanup attribute performs the equivalent action on supported hosts.
 
+## Remaining scale and input audit
+
+The exp-sinh map is covariant under a scale change only when its split value `d` changes with the integrand. Its local optimiser balances
+
+```text
+B(d) = |f(a + d/2)| - 4|f(a + 2d)|.
+```
+
+The factor four includes the far-node Jacobian. The former power-of-two search reached at most about five decimal positions from `d = 1`. If both starting samples
+rounded to zero it returned `d = 1`; if both were nonzero but `B(1) < 0`, it could still leave `d` thousands of decimal positions below the useful scale. The
+exp-sinh sum then either returned zero before sampling the integrand or reached the remote mass with an inadequately spaced grid.
+
+Decimal-exponent bisection now precedes the local search in those two cases. It searches the Real34 adjusted-exponent intervals `[-6176, 0]` or `[0, 6144]`, requiring
+at most 13 additional bisections. Powers of ten are formed exactly by changing the exponent of `+1` or `-1`. The selected lower side of the balance is within one
+decimal position of a detected sign change and leaves finite headroom for the far sample; the existing power-of-two stage then refines it. For
+`f(a+x) = exp(-x/S)`, the exact balance occurs at
+
+```text
+d/S = 2 ln(4) / 3 = 0.9241962407465937...
+```
+
+so the exponent bracket is a direct scale estimate for the regression family. General integrands need not have a monotone `B(d)`, and no finite sample method can
+guarantee discovery of an isolated unsampled region. This remains a convergence limitation rather than a decimal-context issue.
+
+The exponent search uses the caller's p39 arithmetic and Real34 formula samples. P51 or p75 would not recover information removed by those samples. Its one p34
+comparison determines whether the minimum probe differs from the finite endpoint on the formula-storage lattice; this single conversion implements a public input
+semantic and is cost-neutral. The dependent balance calculations remain p39, where five nominal working digits separate them from full-width Real34 samples.
+
+Positive or negative infinite `ACC` has no finite ordered tolerance. Entry now returns NaN in both result and reported error, as already done for NaN `ACC`, before
+logarithmic digit classification. Previously the whole-line Gaussian with infinite `ACC` selected a reduced context and returned approximately `1.64048`.
+
+The integrand result now goes through `getRegisterAsReal`. Real-axis complex and integer values therefore retain the established conversion behaviour, while a
+nonreal complex value, matrix or tagged value reports invalid type. Directly interpreting the result storage as Real34 formerly converted `1+i` to `1` and produced
+the real integral one. An existing formula error also contributes zero rather than exposing stale Real34 storage; the public error remains available to the caller.
+
+The scale regressions use the exact identities
+
+```text
+integral(0, infinity, exp(-x/S)) = S,
+integral(-infinity, 0, exp(x/S)) = S.
+```
+
+At `S = 1E-6000`, the former implementation returned zero. At `S = 1E6000`, it returned about `1.4847724404E6001` under the full-accuracy setting. The new
+file-driven checks cover both directions at `1E-6000` and the right tail at `1E6000` with `ACC = 1E-6`; their independent relative-error test accepts only an error at
+or below the requested magnitude. The finite Real34 ceiling still limits an integral whose significant mass requires abscissas beyond `1E6144`; no wider internal
+context repairs a formula input that has already become infinity.
+
 ## Verification
 
 The verified references are exact elementary integrals, `sqrt(pi)`, and direct relative-error checks against the requested tolerance. Deliberately restoring the
@@ -137,6 +184,7 @@ seven-digit `ACC = 1E-6` route made three focused checks fail: the positive-accu
 Gaussian. A deliberate p34 full-accuracy candidate made the exact constant-integral discriminator fail.
 
 Before the entry fixes, the expanded zero-width check returned X = 0, Y = 0, Z = 2 and T = 2 instead of retaining Z = 30 and T = 40. A NaN `ACC` calculation exceeded
-62,398,894 evaluations before manual interruption. The selected implementation succeeds in all 38 expanded file-driven checks for finite, semi-infinite and
+62,398,894 evaluations before manual interruption. The selected implementation succeeds in all 43 expanded file-driven checks for finite, semi-infinite and
 whole-line intervals, endpoint singularities, reversal, cancellation, directed modes, finite exponent extremes, reduced-context elementary functions, type
-conversion, stack reconstruction and NaN propagation. The final clean repository suite succeeds in all 17,914 checks with zero failures and zero GMP allocation.
+conversion, stack reconstruction, special accuracy and semi-infinite scale selection. The final clean repository suite succeeds in all 18,330 checks with zero
+failures and zero GMP allocation.

@@ -162,3 +162,26 @@ Out: EC=0 RX=Real:"NaN"
 Func: fnIntegrateCov
 In:  FARG=17 RT=Real:"40" RZ=Real:"30" RY=Real:"1" RX=Real:"2"
 Out: EC=0 RT=Real:"40" RZ=Real:"30" RY=Real:"NaN" RX=Real:"NaN"
+
+; A nonreal formula value is not a real integrand sample.
+In: FL_SPCRES=0 FL_CPXRES=1
+Func: fnIntegrateCov
+In:  FARG=21 RY=Real:"0" RX=Real:"1"
+Out: EC=24
+
+; Infinite requested accuracy has no finite convergence threshold.
+In: FL_SPCRES=1 FL_CPXRES=0
+Func: fnIntegrateCov
+In:  FARG=22 RY=Real:"-inf" RX=Real:"inf"
+Out: EC=0 RY=Real:"NaN" RX=Real:"NaN"
+
+; Exp-sinh scale selection covers finite scales separated by twelve thousand decades.
+Func: fnIntegrateCheckCov
+In:  FARG=8 RY=Real:"0" RX=Real:"inf"
+Out: EC=0 RX=Real:"1"
+Func: fnIntegrateCheckCov
+In:  FARG=9 RY=Real:"-inf" RX=Real:"0"
+Out: EC=0 RX=Real:"1"
+Func: fnIntegrateCheckCov
+In:  FARG=10 RY=Real:"0" RX=Real:"inf"
+Out: EC=0 RX=Real:"1"
