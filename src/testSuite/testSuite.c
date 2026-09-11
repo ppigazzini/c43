@@ -868,13 +868,55 @@ void covBackupRoundtrip(uint16_t unusedButMandatoryParameter) {
   restoreCalc();
 }
 
+static void covShadowBackupLine(const char *shadowLine);
+
 /**
  * Exercise the decimal-valued fields in backup.cfg at the Real34 range limits
- * and with signed zero, NaN and infinity.
+ * and with valid or invalid text.
  */
-void covBackupDecimalRoundtrip(uint16_t unusedButMandatoryParameter) {
+void covBackupDecimalRoundtrip(uint16_t which) {
   real34_t expectedLo;
-  real_t expectedLastY;
+  REAL_T_PTR(expectedLastY, 39);
+
+  if(which == 5) {
+    stringToReal34("-Infinity", &nBins);
+    loadTestPrograms = false;
+    saveCalc();
+    restoreCalc();
+
+    const bool_t restoredInfinity = real34IsInfinite(&nBins) && real34IsNegative(&nBins);
+    reallocateRegister(REGISTER_X, dtReal34, 0, amNone);
+    int32ToReal34(restoredInfinity ? 1 : 0, REGISTER_REAL34_DATA(REGISTER_X));
+    return;
+  }
+
+  if(which != 0) {
+    loadTestPrograms = false;
+    saveCalc();
+    switch(which) {
+      case 1:
+        covShadowBackupLine("SAVED_SIGMA_LASTY:real:not-a-number");
+        break;
+      case 2:
+        covShadowBackupLine("nBins:real34:1E+9999");
+        break;
+      case 3:
+        covShadowBackupLine("nBins:real34:1.0000000000000000000000000000000001");
+        break;
+      case 4:
+        covShadowBackupLine("SAVED_SIGMA_LASTY:real:1.000000000000000000000000000000000000001");
+        break;
+      default:
+        abortTest();
+        return;
+    }
+    restoreCalc();
+
+    const bool_t retainedDefault = which == 1 || which == 4 ? realIsZero(&SAVED_SIGMA_LASTY) : real34IsZero(&nBins);
+    reallocateRegister(REGISTER_X, dtReal34, 0, amNone);
+    int32ToReal34(retainedDefault ? 1 : 0, REGISTER_REAL34_DATA(REGISTER_X));
+    return;
+  }
 
   stringToReal34("9.999999999999999999999999999999999E6144", &loBinR);
   real34Copy(&loBinR, &expectedLo);
@@ -882,7 +924,7 @@ void covBackupDecimalRoundtrip(uint16_t unusedButMandatoryParameter) {
   stringToReal34("NaN", &hiBinR);
   stringToReal("Infinity", &SAVED_SIGMA_LASTX, &ctxtReal39);
   stringToReal("1E-6176", &SAVED_SIGMA_LASTY, &ctxtReal39);
-  realCopy(&SAVED_SIGMA_LASTY, &expectedLastY);
+  realCopy(&SAVED_SIGMA_LASTY, expectedLastY);
 
   loadTestPrograms = false;
   saveCalc();
@@ -892,7 +934,7 @@ void covBackupDecimalRoundtrip(uint16_t unusedButMandatoryParameter) {
                                  real34IsZero(&nBins) && real34IsNegative(&nBins) &&
                                  real34IsNaN(&hiBinR) &&
                                  realIsInfinite(&SAVED_SIGMA_LASTX) && !realIsNegative(&SAVED_SIGMA_LASTX) &&
-                                 realCompareEqual(&SAVED_SIGMA_LASTY, &expectedLastY);
+                                 realCompareEqual(&SAVED_SIGMA_LASTY, expectedLastY);
   reallocateRegister(REGISTER_X, dtReal34, 0, amNone);
   int32ToReal34(restoredExactly ? 1 : 0, REGISTER_REAL34_DATA(REGISTER_X));
 }
