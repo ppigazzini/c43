@@ -1355,7 +1355,11 @@ static void _row_columnNorm(uint16_t pParam) {
         realSetPositiveSign(&elem);
         realAdd(&sum, &elem, &sum, &ctxtReal39);
       }
-      if(realCompareGreaterThan(&sum, &norm)) {
+      if(realIsNaN(&sum)) {
+        realCopy(&sum, &norm);
+        break;
+      }
+      else if(realCompareGreaterThan(&sum, &norm)) {
         realCopy(&sum, &norm);
       }
     }
@@ -1381,7 +1385,11 @@ static void _row_columnNorm(uint16_t pParam) {
         complexMagnitude(&elem, &imag, &elem, &ctxtReal39);
         realAdd(&sum, &elem, &sum, &ctxtReal39);
       }
-      if(realCompareGreaterThan(&sum, &norm)) {
+      if(realIsNaN(&sum)) {
+        realCopy(&sum, &norm);
+        break;
+      }
+      else if(realCompareGreaterThan(&sum, &norm)) {
         realCopy(&sum, &norm);
       }
     }
