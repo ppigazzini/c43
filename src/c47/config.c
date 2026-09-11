@@ -1824,6 +1824,7 @@ void doFnReset(uint16_t confirmation, bool_t autoSav) {
     tam.mode = 0;
     catalog = CATALOG_NONE;
     memset(lastCatalogPosition, 0, NUMBER_OF_CATALOGS * sizeof(lastCatalogPosition[0]));
+    memset(retainedPageFirstItem, 0, NUMBER_OF_RETAINED_PAGE_MENUS * sizeof(retainedPageFirstItem[0]));
     lastDenominator = 4;
     temporaryInformation = TI_RESET;
 
