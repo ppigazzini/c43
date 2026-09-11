@@ -1344,18 +1344,42 @@ int64_t stringToInt64(const char *str) {
 
   #define STANDARDISED_COMPLEX_LENGTH 200  // one size for standardiseComplex()'s buffers and for every caller's output buffer
 
+  /**
+   * Find the imaginary-unit marker in a complex text value. `Infinity` is a
+   * valid decimal token and contains lower-case `i` characters which are not
+   * separators.
+   */
+  static const char *findComplexImaginaryMarker(const char *text) {
+    const char *p = text;
+
+    while((p = strchr(p, 'i')) != NULL) {
+      const char *word = p;
+      while(word > text && ((word[-1] >= 'A' && word[-1] <= 'Z') || (word[-1] >= 'a' && word[-1] <= 'z'))) {
+        word--;
+      }
+      if((strncmp(word, "Infinity", 8) == 0 || strncmp(word, "infinity", 8) == 0) &&
+         !((word[8] >= 'A' && word[8] <= 'Z') || (word[8] >= 'a' && word[8] <= 'z'))) {
+        p++;
+        continue;
+      }
+      return p;
+    }
+    return NULL;
+  }
+
   // Function to standardize new input to the old state file format, any new complex, into the old "re im" form.
   // Accepts (3-i4) | 3-i4 | +3+i4 | -3-i4 | (+3+i4) | (-3-i4) | 3 -4 | 3 4 | -2.5 1e3 | -2.5e-3+i4 | (-2.5e-3-i4) | i4 | (i4) |
   //         ( 3 - i4 ) | (1.5e2-i2.5e-3) | 0+i0 | -7+i0 | (3 -i4) | 3 -i4 | +3 +i4 | -3 -i4 | ( 3 - i 4 ) | +3 + i4 | 3 - i 4 | (-2.5e-3 - i 4)
   //         (parentheses optional, leading sign optional)
-  // as well as the state file form  "3 -4"  (backward compatibility). Form and free white space is enabled by 'i' (which can never occur in a real number string).
+  // as well as the state file form  "3 -4"  (backward compatibility). Form and free white space is enabled by an imaginary-unit 'i'; the lower-case 'i'
+  // characters within Infinity remain part of that decimal token.
   // 'dest' must be STANDARDISED_COMPLEX_LENGTH bytes: the caller's buffer and the work buffer below are one size, and the length check
   // at the head of the function is what keeps every write inside both of them.
   static void standardiseComplex(const char *src, char *dest) {
     char work[STANDARDISED_COMPLEX_LENGTH];
     char *w = work;
-    char *iPos;
-    bool_t isIform = (strchr(src, 'i') != NULL);
+    const char *iPos;
+    bool_t isIform = (findComplexImaginaryMarker(src) != NULL);
 
     // A data file line is up to TMP_STR_LENGTH bytes and lands here unmeasured, while a complex this calculator can hold is far shorter: a real34 carries
     // 34 significant digits, so the widest legal element - both parts signed, with a radix mark and a four digit exponent - is well under 100 bytes. An
@@ -1394,7 +1418,11 @@ int64_t stringToInt64(const char *str) {
       return;
     }
 
-    iPos = strchr(work, 'i');
+    iPos = findComplexImaginaryMarker(work);
+    if(iPos == NULL) {                                                          // malformed whitespace may have joined text into one decimal token
+      strcpy(dest, work);
+      return;
+    }
     if(iPos == work) {
       sprintf(dest, "0 +%s", iPos + 1);                                          // leading 'i' (e.g. "i4" meaning 0+i4): real part is zero
       return;
@@ -1402,7 +1430,7 @@ int64_t stringToInt64(const char *str) {
 
     {
       char imSign = *(iPos - 1);                                                 // the character right before 'i' is the imaginary sign
-      char *imMag = iPos + 1;                                                    // the imaginary magnitude follows the 'i'
+      const char *imMag = iPos + 1;                                              // the imaginary magnitude follows the 'i'
       size_t realLen = (size_t)(iPos - 1 - work);                                // the real part is everything before that sign
       char realStr[STANDARDISED_COMPLEX_LENGTH];
 
@@ -3271,4 +3299,3 @@ void fnDeleteBackup(uint16_t confirmation) {
     #endif // DMCP_BUILD
   }
 }
-

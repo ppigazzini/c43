@@ -52,7 +52,9 @@ bool_t          screenChange;
 void (*funcToTest)(uint16_t);
 void runPgm(uint16_t unusedButMandatoryParameter);
 void covBackupRoundtrip(uint16_t unusedButMandatoryParameter);
+void covBackupDecimalRoundtrip(uint16_t unusedButMandatoryParameter);
 void covBackupCorruptRegionCount(uint16_t which);
+void covDataDecimalRoundtrip(uint16_t unusedButMandatoryParameter);
 void covConvToSI(uint16_t itemNr);
 void covConvFromSI(uint16_t itemNr);
 void covStateRoundtrip(uint16_t unusedButMandatoryParameter);
@@ -283,7 +285,9 @@ const funcTest_t funcTestNoParam[] = {
   // Backup serializer round-trip: save the whole calculator state to backup.cfg and restore it. Exercises both directions of saveRestoreBackup.c.
   // Resets the calculator, so its corpus test must run last.
   {"fnBackupRoundtrip",          covBackupRoundtrip,          1 },
+  {"fnBackupDecimalCov",         covBackupDecimalRoundtrip,   1 },
   {"fnBackupBadRegionCount",     covBackupCorruptRegionCount, 1 },
+  {"fnDataDecimalRoundtripCov",  covDataDecimalRoundtrip,      1 },
   {"covConvToSI",                covConvToSI,                 1 },
   {"covConvFromSI",              covConvFromSI,               1 },
   {"fnPlotReset",                fnPlotReset                    },
@@ -852,6 +856,35 @@ void covBackupRoundtrip(uint16_t unusedButMandatoryParameter) {
   restoreCalc();
 }
 
+/**
+ * Exercise the decimal-valued fields in backup.cfg at the Real34 range limits
+ * and with signed zero, NaN and infinity.
+ */
+void covBackupDecimalRoundtrip(uint16_t unusedButMandatoryParameter) {
+  real34_t expectedLo;
+  real_t expectedLastY;
+
+  stringToReal34("9.999999999999999999999999999999999E6144", &loBinR);
+  real34Copy(&loBinR, &expectedLo);
+  stringToReal34("-0", &nBins);
+  stringToReal34("NaN", &hiBinR);
+  stringToReal("Infinity", &SAVED_SIGMA_LASTX, &ctxtReal39);
+  stringToReal("1E-6176", &SAVED_SIGMA_LASTY, &ctxtReal39);
+  realCopy(&SAVED_SIGMA_LASTY, &expectedLastY);
+
+  loadTestPrograms = false;
+  saveCalc();
+  restoreCalc();
+
+  const bool_t restoredExactly = real34CompareEqual(&loBinR, &expectedLo) &&
+                                 real34IsZero(&nBins) && real34IsNegative(&nBins) &&
+                                 real34IsNaN(&hiBinR) &&
+                                 realIsInfinite(&SAVED_SIGMA_LASTX) && !realIsNegative(&SAVED_SIGMA_LASTX) &&
+                                 realCompareEqual(&SAVED_SIGMA_LASTY, &expectedLastY);
+  reallocateRegister(REGISTER_X, dtReal34, 0, amNone);
+  int32ToReal34(restoredExactly ? 1 : 0, REGISTER_REAL34_DATA(REGISTER_X));
+}
+
 // Put one parameter line at the front of the backup file that saveCalc() has just written. restoreStateValue() takes the first line whose name matches and stops,
 // so a line prepended here shadows the genuine one further down while the rest of the file - including the hexDump bodies, which are found by walking on from
 // their own header line - stays byte for byte what the calculator wrote. That is the smallest way to hand the parser one corrupt field and nothing else.
@@ -918,6 +951,30 @@ void covBackupCorruptRegionCount(uint16_t which) {
   longIntegerFree(li);
 }
 
+/**
+ * Round-trip a complex Real34 value through the human-readable register data
+ * file and report whether both special-value and signed-zero components were
+ * restored exactly.
+ */
+void covDataDecimalRoundtrip(uint16_t unusedButMandatoryParameter) {
+  reallocateRegister(REGISTER_X, dtComplex34, 0, amNone);
+  stringToReal34("Infinity", REGISTER_REAL34_DATA(REGISTER_X));
+  stringToReal34("-0", REGISTER_IMAG34_DATA(REGISTER_X));
+
+  fnSaveStackRegisters(0);
+  reallocateRegister(REGISTER_X, dtReal34, 0, amNone);
+  int32ToReal34(7, REGISTER_REAL34_DATA(REGISTER_X));
+  fnLoadRegisters(0);
+
+  const bool_t restoredExactly = getRegisterDataType(REGISTER_X) == dtComplex34 &&
+                                 real34IsInfinite(REGISTER_REAL34_DATA(REGISTER_X)) &&
+                                 real34IsPositive(REGISTER_REAL34_DATA(REGISTER_X)) &&
+                                 real34IsZero(REGISTER_IMAG34_DATA(REGISTER_X)) &&
+                                 real34IsNegative(REGISTER_IMAG34_DATA(REGISTER_X));
+  reallocateRegister(REGISTER_X, dtReal34, 0, amNone);
+  int32ToReal34(restoredExactly ? 1 : 0, REGISTER_REAL34_DATA(REGISTER_X));
+}
+
 static void covStoTvm(int32_t value, uint16_t reg) {
   // Store an integer into a register through the calculator's own STO, which types the destination correctly. Seeds the reserved TVM registers and clobbers global
   // registers with a sentinel.
@@ -927,10 +984,10 @@ static void covStoTvm(int32_t value, uint16_t reg) {
 }
 
 static void covClobberRegs(void) {
-  // Overwrite the seeded global registers R00..R05 with a sentinel so a following load must restore them from file for the round-trip assertion to mean anything (a
+  // Overwrite the seeded global registers R00..R08 with a sentinel so a following load must restore them from file for the round-trip assertion to mean anything (a
   // no-op load would leave the sentinel and fail the test). The sentinel is a real, so it also destroys the datatype of the mixed-type registers (R03 complex,
-  // R04 string, R05 short integer) - the load must restore both the value and the type.
-  for(uint16_t r = 0; r < 6; ++r) {
+  // R04 string, R05 short integer, R06 time and R07 date) - the load must restore both the value and its type. R08 supplies the NaN case.
+  for(uint16_t r = 0; r < 9; ++r) {
     covStoTvm(-99999, r);
   }
 }
@@ -943,7 +1000,7 @@ void covStateRoundtrip(uint16_t unusedButMandatoryParameter) {
   // Two save flavours and several load modes are exercised: the full state file (stateSave/stateLoad, c47state.bin) plus a manual save (manualSave,
   // c47.sav) read back one section at a time, covering the loadMode dispatch in restoreOneSection (registers, named variables, statistical sums, system state).
   //
-  // The seeded registers R00..R05 are clobbered with a sentinel after each save and before the matching load, so the corpus assertion that they come back is proof that
+  // The seeded registers R00..R08 are clobbered with a sentinel after each save and before the matching load, so the corpus assertion that they come back is proof that
   // the load actually reads and restores the file - a no-op load would leave the sentinel and fail the test, rather than passing on state that was simply never
   // changed.
   fnSave(SM_STATE_SAVE);
