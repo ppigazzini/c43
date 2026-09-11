@@ -76,6 +76,7 @@ void covIterationTi(uint16_t which);
 void covNamedVariableFold(uint16_t unusedButMandatoryParameter);
 void covStatsRegister(uint16_t unusedButMandatoryParameter);
 void covPolarDisplayCap(uint16_t unusedButMandatoryParameter);
+void covDecimalDisplay(uint16_t which);
 void covDerivPgm(uint16_t order);
 void covDerivMvarPgm(uint16_t which);
 void covDerivAccPgm(uint16_t which);
@@ -306,6 +307,7 @@ const funcTest_t funcTestNoParam[] = {
   {"fnNamedVarFoldCov",          covNamedVariableFold,        1 },
   {"fnStatsRegisterCov",         covStatsRegister,            1 },
   {"fnPolarDisplayCapCov",       covPolarDisplayCap,          1 },
+  {"fnDecimalDisplayCov",        covDecimalDisplay,           1 },
   {"fnDerivPgmCov",              covDerivPgm,                 1 },
   {"fnDerivMvarPgmCov",          covDerivMvarPgm,             1 },
   {"fnDerivAccPgm",              covDerivAccPgm,              1 },
@@ -1458,6 +1460,77 @@ void covPolarDisplayCap(uint16_t unusedButMandatoryParameter) {
       abortTest();
       return;
     }
+  }
+}
+
+void covDecimalDisplay(uint16_t which) {
+  static const struct {
+    bool_t dms;
+    bool_t tdm24;
+    const char *source;
+    const char *expected;
+  } probes[] = {
+    {true,  true,  "Infinity",                                      " " STD_INFINITY STD_DEGREE},
+    {true,  true,  "-Infinity",                                     "-" STD_INFINITY STD_DEGREE},
+    {true,  true,  "NaN",                                           "NaN" STD_DEGREE},
+    {true,  true,  "12.5",                                          NULL},
+    {false, true,  "3599.9999999999999995",                         " 1:00:00"},
+    {false, false, "43199.99999999999995",                          " 12:00:00p.m."},
+    {false, true,  "Infinity",                                      "Infinity"},
+    {false, true,  "-Infinity",                                     "-Infinity"},
+    {false, true,  "NaN",                                           "NaN"},
+  };
+
+  if(which >= nbrOfElements(probes)) {
+    abortTest();
+    return;
+  }
+
+  const uint8_t savedDisplayFormat = displayFormat;
+  const uint8_t savedDisplayFormatDigits = displayFormatDigits;
+  const uint8_t savedTimeDisplayFormatDigits = timeDisplayFormatDigits;
+  const bool_t savedTdm24 = getSystemFlag(FLAG_TDM24);
+  char actual[200], expected[200];
+
+  displayFormat = DF_ALL;
+  displayFormatDigits = 0;
+  timeDisplayFormatDigits = 0;
+  forceSystemFlag(FLAG_TDM24, probes[which].tdm24);
+
+  if(probes[which].dms) {
+    real34_t angle;
+    stringToReal34(probes[which].source, &angle);
+    angle34ToDisplayString2(&angle, amDMS, actual, 34, !LIMITEXP, FRONTSPACE, NOIRFRAC);
+    if(probes[which].expected == NULL) {
+      char radix[4];
+      if(RADIX34_MARK_STRING[1] != 1) {
+        strcpy(radix, RADIX34_MARK_STRING);
+      }
+      else {
+        radix[0] = RADIX34_MARK_STRING[0];
+        radix[1] = 0;
+      }
+      sprintf(expected, " 12%s30%s 0%s00%s", STD_DEGREE, STD_RIGHT_SINGLE_QUOTE, radix, STD_RIGHT_DOUBLE_QUOTE);
+    }
+    else {
+      strcpy(expected, probes[which].expected);
+    }
+  }
+  else {
+    reallocateRegister(REGISTER_X, dtTime, 0, amNone);
+    stringToReal34(probes[which].source, REGISTER_REAL34_DATA(REGISTER_X));
+    timeToDisplayString(REGISTER_X, actual, false);
+    strcpy(expected, probes[which].expected);
+  }
+
+  displayFormat = savedDisplayFormat;
+  displayFormatDigits = savedDisplayFormatDigits;
+  timeDisplayFormatDigits = savedTimeDisplayFormatDigits;
+  forceSystemFlag(FLAG_TDM24, savedTdm24);
+
+  if(strcmp(actual, expected) != 0) {
+    printf("\ndecimal-display probe %u: actual=|%s| expected=|%s|\n", which, actual, expected);
+    abortTest();
   }
 }
 
