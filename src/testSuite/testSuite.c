@@ -75,6 +75,7 @@ void covLoadStateLongLabel(uint16_t unusedButMandatoryParameter);
 void covIterationTi(uint16_t which);
 void covComparisonTi(uint16_t which);
 void covCheckValueTi(uint16_t which);
+void covRealType(uint16_t which);
 void covNamedVariableFold(uint16_t unusedButMandatoryParameter);
 void covStatsRegister(uint16_t unusedButMandatoryParameter);
 void covHistoElement(uint16_t element);
@@ -173,6 +174,7 @@ const funcTest_t funcTestNoParam[] = {
   {"fnXAlmostEqual",             fnXAlmostEqual                 },
   {"fnComparisonTiCov",          covComparisonTi,              1 },
   {"fnCheckValueTiCov",          covCheckValueTi,              1 },
+  {"fnRealTypeCov",              covRealType,                  1 },
   // Store / recall (FARG = register number; operate on X, and Y/Z for 2/3 variants).
   {"fnStore",                    fnStore                        },
   {"fnRecall",                   fnRecall                       },
@@ -1455,6 +1457,239 @@ void covCheckValueTi(uint16_t which) {
   reallocateRegister(REGISTER_X, dtReal34, 0, amNone);
   int32ToReal34(temporaryInformation == TI_TRUE ? 1 : 0, REGISTER_REAL34_DATA(REGISTER_X));
   temporaryInformation = TI_NO_INFO;
+}
+
+/********************************************//**
+ * \brief Check decimal-wrapper conversions, copies, signs, aliases, and storage boundaries.
+ *
+ * \param[in] which uint16_t
+ * \return void
+ ***********************************************/
+void covRealType(uint16_t which) {
+  realContext_t context = ctxtReal75;
+
+  switch(which) {
+    case 0: {
+      static const struct {
+        const char *source;
+        uint32_t result;
+        bool_t error;
+      } cases[] = {
+        {"-0",                                                 0,          false},
+        {"4294967295.999999999999999999999999999999999999", 4294967295u, false},
+        {"4294967296",                                         0,          true },
+        {"-0.1",                                               0,          true },
+        {"Infinity",                                           0,          true },
+        {"NaN",                                                0,          true },
+      };
+
+      for(uint16_t i = 0; i < nbrOfElements(cases); i++) {
+        real_t value;
+        bool_t error = !cases[i].error;
+        stringToReal(cases[i].source, &value, &context);
+        if(realToUint32C47(&value, &error) != cases[i].result || error != cases[i].error) {
+          abortTest();
+          return;
+        }
+      }
+      return;
+    }
+
+    case 1: {
+      static const struct {
+        const char *source;
+        int32_t result;
+        bool_t error;
+      } cases[] = {
+        {"-0",                                                  0,           false},
+        {"2147483647.999999999999999999999999999999999999",  2147483647,  false},
+        {"-2147483648.999999999999999999999999999999999999", INT32_MIN,   false},
+        {"2147483648",                                         0,           true },
+        {"-2147483649",                                        0,           true },
+        {"-Infinity",                                          0,           true },
+        {"NaN",                                                0,           true },
+      };
+
+      for(uint16_t i = 0; i < nbrOfElements(cases); i++) {
+        real_t value;
+        bool_t error = !cases[i].error;
+        stringToReal(cases[i].source, &value, &context);
+        if(realToInt32C47(&value, &error) != cases[i].result || error != cases[i].error) {
+          abortTest();
+          return;
+        }
+      }
+      return;
+    }
+
+    case 2: {
+      typedef union {
+        uint64_t alignment;
+        uint8_t bytes[sizeof(complex34_t) + 4];
+      } copyStorage_t;
+      copyStorage_t sourceStorage, destinationStorage;
+      complex34_t *source = (complex34_t *)(sourceStorage.bytes + 4);
+      complex34_t *destination = (complex34_t *)(destinationStorage.bytes + 4);
+
+      if(((uintptr_t)source & 7u) != 4u || ((uintptr_t)destination & 7u) != 4u) {
+        abortTest();
+        return;
+      }
+      stringToReal34("-0", VARIABLE_REAL34_DATA(source));
+      stringToReal34("sNaN123", VARIABLE_IMAG34_DATA(source));
+      real34SetOne(VARIABLE_REAL34_DATA(destination));
+      real34SetOne(VARIABLE_IMAG34_DATA(destination));
+      real34Copy(VARIABLE_REAL34_DATA(source), VARIABLE_REAL34_DATA(destination));
+      if(memcmp(VARIABLE_REAL34_DATA(source), VARIABLE_REAL34_DATA(destination), sizeof(real34_t)) != 0) {
+        abortTest();
+        return;
+      }
+      complex34Copy(source, destination);
+      if(memcmp(source, destination, sizeof(complex34_t)) != 0) {
+        abortTest();
+      }
+      return;
+    }
+
+    case 3: {
+      real34_t value, original;
+      complex34_t complex, complexOriginal;
+
+      stringToReal34("NaN123", &value);
+      if(!real34IsNaN(&value) || !real34IsPositive(&value)) {
+        abortTest();
+        return;
+      }
+      real34SetNegativeSign(&value);
+      if(!real34IsNaN(&value) || !real34IsNegative(&value)) {
+        abortTest();
+        return;
+      }
+      real34Copy(&value, &original);
+      real34ChangeSign(&value);
+      real34ChangeSign(&value);
+      if(memcmp(&value, &original, sizeof(real34_t)) != 0) {
+        abortTest();
+        return;
+      }
+      real34SetPositiveSign(&value);
+      if(!real34IsNaN(&value) || !real34IsPositive(&value)) {
+        abortTest();
+        return;
+      }
+
+      stringToReal34("-0", VARIABLE_REAL34_DATA(&complex));
+      stringToReal34("Infinity", VARIABLE_IMAG34_DATA(&complex));
+      complex34Copy(&complex, &complexOriginal);
+      complex34ChangeSign(&complex);
+      complex34ChangeSign(&complex);
+      if(memcmp(&complex, &complexOriginal, sizeof(complex34_t)) != 0) {
+        abortTest();
+      }
+      return;
+    }
+
+    case 4: {
+      real_t value, rounded;
+      real34_t left, right, expected, packed;
+      char result[96];
+
+      stringToReal("1.23456", &value, &context);
+      context.digits = 5;
+      context.round = DEC_ROUND_DOWN;
+      realAdd(&value, const_0, &rounded, &context);
+      realToString(&rounded, result);
+      if(strcmp(result, "1.2345") != 0) {
+        abortTest();
+        return;
+      }
+      context.round = DEC_ROUND_CEILING;
+      realPlus(&value, &value, &context);
+      realToString(&value, result);
+      if(strcmp(result, "1.2346") != 0) {
+        abortTest();
+        return;
+      }
+
+      stringToReal34("1.25", &left);
+      stringToReal34("2.5", &right);
+      real34Add(&left, &right, &left);
+      stringToReal34("3.75", &expected);
+      if(!real34CompareEqual(&left, &expected)) {
+        abortTest();
+        return;
+      }
+      real34FMA(&left, const34_2, const34_1, &left);
+      stringToReal34("8.5", &expected);
+      if(!real34CompareEqual(&left, &expected)) {
+        abortTest();
+        return;
+      }
+
+      context = ctxtReal75;
+      stringToReal("1.23456789012345678901234567890123455", &value, &context);
+      realToReal34(&value, &packed);
+      stringToReal34("1.234567890123456789012345678901235", &expected);
+      if(!real34CompareEqual(&packed, &expected)) {
+        abortTest();
+        return;
+      }
+      stringToReal34("-0", &left);
+      real34ToReal(&left, &value);
+      realToReal34(&value, &packed);
+      if(!real34IsZero(&packed) || !real34IsNegative(&packed)) {
+        abortTest();
+      }
+      return;
+    }
+
+    case 5: {
+      const angularMode_t savedAngularMode = currentAngularMode;
+      const bool_t savedTemporaryFlagPolar = temporaryFlagPolar;
+
+      fnEditMatrix(NOPARAM);
+      if(calcMode != CM_MIM) {
+        abortTest();
+        return;
+      }
+      currentAngularMode = amDegree;
+      temporaryFlagPolar = true;
+      mimAddNumber(ITM_op_j_pol);
+      mimEnter(true);
+      currentAngularMode = savedAngularMode;
+      temporaryFlagPolar = savedTemporaryFlagPolar;
+      mimFinalize();
+      calcModeNormal();
+      return;
+    }
+
+    case 6: {
+      REAL_T_PTR(value, 120);
+      realContext_t extendedContext = ctxtReal75;
+      bool_t error = false;
+
+      extendedContext.digits = 120;
+      stringToReal("9999999999999999999999999999999999999999"
+                   "9999999999999999999999999999999999999999"
+                   "9999999999999999999999999999999999999999", value, &extendedContext);
+      if(realToUint32C47(value, &error) != 0 || !error) {
+        abortTest();
+        return;
+      }
+
+      error = true;
+      stringToReal("1234567890.999999999999999999999999999999"
+                   "9999999999999999999999999999999999999999"
+                   "9999999999999999999999999999999999999999", value, &extendedContext);
+      if(realToUint32C47(value, &error) != 1234567890u || error) {
+        abortTest();
+      }
+      return;
+    }
+
+    default:
+      abortTest();
+  }
 }
 
 /********************************************//**

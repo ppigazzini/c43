@@ -856,7 +856,7 @@ void mimAddNumber(int16_t item) {
             realCopy(const39_piOn2, &theta);
             convertAngleFromTo(&theta, amRadian, currentAngularMode, &ctxtReal39);
             real34SetOne(VARIABLE_REAL34_DATA(elm));
-            real34Copy(&theta, VARIABLE_IMAG34_DATA(elm));
+            realToReal34(&theta, VARIABLE_IMAG34_DATA(elm));
           }
           else {
             real34SetZero(VARIABLE_REAL34_DATA(elm));

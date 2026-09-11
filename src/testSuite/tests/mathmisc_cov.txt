@@ -204,3 +204,27 @@ Out: EC=8
 Func: fnTimerInputCov
 In:  RX=Real:"NaN"
 Out: EC=8
+
+; Decimal-wrapper boundaries: unsigned and signed host conversion, 4-byte
+; aligned Real34 copies, sign-bit operations, aliases, and Real34 packing.
+Func: fnRealTypeCov
+In:  FARG=0 RMODE=0
+Out: EC=0
+Func: fnRealTypeCov
+In:  FARG=1 RMODE=0
+Out: EC=0
+Func: fnRealTypeCov
+In:  FARG=2 RMODE=0
+Out: EC=0
+Func: fnRealTypeCov
+In:  FARG=3 RMODE=0
+Out: EC=0
+Func: fnRealTypeCov
+In:  FARG=4 RMODE=0
+Out: EC=0
+Func: fnRealTypeCov
+In:  FARG=5 RX=CxMa:"M1,1[2i3]" RMODE=0
+Out: EC=0 RX=CxMa:"M1,1[1i90]"
+Func: fnRealTypeCov
+In:  FARG=6 RMODE=0
+Out: EC=0
