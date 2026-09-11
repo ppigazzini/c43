@@ -62,6 +62,10 @@ Out: EC=0 FL_ASLIFT=1 RY=Real:"10.0" RX=Real:"4400"
 In:  FL_ASLIFT=0  RY=ShoI:"10#10" RX=Real:"20.0"
 Out: EC=0 FL_ASLIFT=1 RY=ShoI:"10#10" RX=Real:"100.0"
 
+; A real-axis complex scalar is accepted as a real value
+In:  FL_ASLIFT=0 RY=Cplx:"10 i 0" RX=Real:"20"
+Out: EC=0 FL_ASLIFT=1 RY=Cplx:"10 i 0" RX=Real:"100"
+
 ;=======================================
 ; Error case: ERROR_INVALID_DATA_INPUT_FOR_OP
 ;=======================================
@@ -70,6 +74,12 @@ Out: EC=24 FL_ASLIFT=0 RY=ShoI:"10#10" RX=Stri:"ABC"
 
 In:  FL_ASLIFT=0  RY=Real:"10.0" RX=Stri:"ABC"
 Out: EC=24 FL_ASLIFT=0 RY=Real:"10.0" RX=Stri:"ABC"
+
+In:  FL_ASLIFT=0 RY=Cplx:"1 i 1" RX=Real:"10"
+Out: EC=24 FL_ASLIFT=0 RY=Cplx:"1 i 1" RX=Real:"10"
+
+In:  FL_ASLIFT=0 RY=Real:"10" RX=CxMa:"M1,1[1i2]"
+Out: EC=24 FL_ASLIFT=0 RY=Real:"10" RX=CxMa:"M1,1[1i2]"
 
 ;=======================================
 ; Error case: ERROR_ARG_EXCEEDS_FUNCTION_DOMAIN
@@ -91,3 +101,19 @@ Out: EC=1 FL_ASLIFT=0 RY=LonI:"0" RX=Real:"0.0"
 
 In:  FL_ASLIFT=0  RY=Real:"0.0" RX=LonI:"0"
 Out: EC=1 FL_ASLIFT=0 RY=Real:"0.0" RX=LonI:"0"
+
+; Signed zero contributes its sign when special results are enabled
+In:  RMODE=0 FL_SPCRES=1 FL_ASLIFT=0 RY=Real:"-0" RX=Real:"10"
+Out: EC=0 FL_ASLIFT=1 RY=Real:"-0" RX=Real:"-Infinity"
+
+In:  RMODE=0 FL_SPCRES=1 FL_ASLIFT=0 RY=Real:"0" RX=Real:"-10"
+Out: EC=0 FL_ASLIFT=1 RY=Real:"0" RX=Real:"-Infinity"
+
+In:  RMODE=0 FL_SPCRES=1 FL_ASLIFT=0 RY=Real:"-0" RX=Real:"-10"
+Out: EC=0 FL_ASLIFT=1 RY=Real:"-0" RX=Real:"Infinity"
+
+In:  RMODE=0 FL_SPCRES=1 FL_ASLIFT=0 RY=Real:"-0" RX=Real:"0"
+Out: EC=0 FL_ASLIFT=1 RY=Real:"-0" RX=Real:"NaN"
+
+In:  RMODE=0 FL_SPCRES=1 FL_ASLIFT=0 RY=Real:"0" RX=Real:"NaN"
+Out: EC=0 FL_ASLIFT=1 RY=Real:"0" RX=Real:"NaN"

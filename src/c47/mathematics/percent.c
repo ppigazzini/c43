@@ -12,8 +12,8 @@
 //-----------------------------------------------------------------------------
 
 static void percentReal(real_t *xReal, real_t *yReal, real_t *rReal, realContext_t *realContext) {
-  realMultiply(xReal, yReal, rReal, realContext);     // rReal = xReal * yReal
-  rReal->exponent -= 2;                               // rReal = rReal / 100.0
+  xReal->exponent -= 2;                               // xReal = xReal / 100.0
+  realMultiply(xReal, yReal, rReal, realContext);     // rReal = xReal * yReal / 100.0
 }
 
 //=============================================================================

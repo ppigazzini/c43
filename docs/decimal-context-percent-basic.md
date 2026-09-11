@@ -3,16 +3,45 @@
 ## Scope
 
 This analysis covers `fnPercent` and `fnPercentT` for real inputs.  The
-statistics-based percentage functions, margin calculations and mean-relative
-forms need separate multi-operation analyses.
+statistics-based percentage functions are covered by
+`decimal-context-percent-transforms.md`; margin and mean-rate calculations are
+covered by their own audits.
+
+Both public functions use `getRegisterAsReal`.  A complex scalar with a zero
+imaginary component is accepted exactly as a real value.  A non-real complex
+scalar and either matrix type produce the established invalid-data error before
+arithmetic or stack mutation.  There is therefore no complex-valued or matrix
+arithmetic context to select for these commands.
 
 ## `fnPercent`
 
-`percentReal` evaluates `x*y/100`.  The division by 100 is an exact decimal
-exponent adjustment, so the only rounded operation is the multiplication.  A
-single correctly rounded multiplication in `ctxtReal34` returns the required
-real34 result directly.  A context below 34 digits cannot represent every
-exact real34 product.  The existing `ctxtReal34` call is minimal.
+`percentReal` evaluates `x*y/100`.  Division by 100 is an exact decimal exponent
+adjustment, so the only rounded operation is multiplication.  Scaling one
+operand before multiplication makes the rounded operation equal to
+
+```
+fl34((x * 10^-2) * y) = RN34(x*y/100).
+```
+
+This order also keeps range decisions at the final value.  For example,
+`x = 9.999999999999999999999999999999999E6144` and `y = 100` have the exact
+result `x`.  Forming `x*y` first overflows a real34 temporary, after which an
+exponent adjustment cannot recover the finite answer.  Scaling `x` first
+returns the exact endpoint.  At the lower endpoint, scaling `1E-6176` before
+multiplication by 100 likewise returns `1E-6176`.
+
+A single correctly rounded multiplication in `ctxtReal34` returns the required
+real34 result directly.  In each of the three nearest modes its error is at
+most one half ulp; in each of the four directed modes it is less than one ulp.
+A context below 34 digits cannot represent every real34 result.  The p34
+operation is cost-neutral because it is the sole arithmetic operation and
+directly implements the public real34 rounding.  The `ctxtReal34` call is
+therefore minimal.
+
+NaNs, infinities and signed zeros use the multiplication wrapper semantics.
+In particular, zero times infinity produces NaN and the sign of a finite zero
+result is the multiplication sign.  Final overflow and subnormal rounding are
+also selected by that one p34 operation.
 
 ## `fnPercentT`
 

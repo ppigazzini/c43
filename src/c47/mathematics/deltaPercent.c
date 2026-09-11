@@ -29,8 +29,13 @@ static bool_t deltaPercentReal(real_t *xReal, real_t *yReal, real_t *rReal, real
   }
   else if(realIsZero(yReal)) {
     if(getSystemFlag(FLAG_SPCRES)) {
-      realSetPlusInfinity(rReal);
-      rReal->bits |= DECNEG*realIsZero(xReal);
+      if(realIsNaN(xReal)) {
+        realSetNaN(rReal);
+      }
+      else {
+        realSetPlusInfinity(rReal);
+        rReal->bits |= DECNEG*(realIsNegative(xReal) != realIsNegative(yReal));
+      }
     }
     else {
       displayCalcErrorMessage(ERROR_ARG_EXCEEDS_FUNCTION_DOMAIN, ERR_REGISTER_LINE, REGISTER_X);
