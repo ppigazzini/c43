@@ -74,6 +74,7 @@ void covIterationTi(uint16_t which);
 void covComparisonTi(uint16_t which);
 void covNamedVariableFold(uint16_t unusedButMandatoryParameter);
 void covStatsRegister(uint16_t unusedButMandatoryParameter);
+void covHistoElement(uint16_t element);
 void covVarianceCentred(uint16_t unusedButMandatoryParameter);
 void covPolarDisplayCap(uint16_t unusedButMandatoryParameter);
 void covDerivPgm(uint16_t order);
@@ -308,6 +309,7 @@ const funcTest_t funcTestNoParam[] = {
   {"fnIterationTiCov",           covIterationTi,              1 },
   {"fnNamedVarFoldCov",          covNamedVariableFold,        1 },
   {"fnStatsRegisterCov",         covStatsRegister,            1 },
+  {"fnHistoElementCov",          covHistoElement,             1 },
   {"fnVarianceCentredCov",       covVarianceCentred,           1 },
   {"fnPolarDisplayCapCov",       covPolarDisplayCap,          1 },
   {"fnDerivPgmCov",              covDerivPgm,                 1 },
@@ -1585,6 +1587,24 @@ void covStatsRegister(uint16_t unusedButMandatoryParameter) {
       return;
     }
   }
+}
+
+void covHistoElement(uint16_t element) {
+  const calcRegister_t regHisto = findNamedVariable("HISTO");
+  if(regHisto == INVALID_VARIABLE || getRegisterDataType(regHisto) != dtReal34Matrix) {
+    displayCalcErrorMessage(ERROR_MATRIX_MISMATCH, ERR_REGISTER_LINE, REGISTER_X);
+    return;
+  }
+
+  real34Matrix_t histo;
+  linkToRealMatrixRegister(regHisto, &histo);
+  if(element >= histo.header.matrixRows * histo.header.matrixColumns) {
+    displayCalcErrorMessage(ERROR_OUT_OF_RANGE, ERR_REGISTER_LINE, REGISTER_X);
+    return;
+  }
+
+  reallocateRegister(REGISTER_X, dtReal34, 0, amNone);
+  real34Copy(histo.matrixElements + element, REGISTER_REAL34_DATA(REGISTER_X));
 }
 
 void covVarianceCentred(uint16_t which) {
