@@ -765,10 +765,10 @@ void fnRangeXY(uint16_t unusedButMandatoryParameter) {
     setSystemFlag(FLAG_ASLIFT);
     liftStack();
 
-    realSubtract(SIGMA_XMAX, SIGMA_XMIN, &t, &ctxtReal39);
+    realSubtract(SIGMA_XMAX, SIGMA_XMIN, &t, &ctxtReal34);
     convertRealToResultRegister(&t, REGISTER_X, amNone);
 
-    realSubtract(SIGMA_YMAX, SIGMA_YMIN, &t, &ctxtReal39);
+    realSubtract(SIGMA_YMAX, SIGMA_YMIN, &t, &ctxtReal34);
     convertRealToResultRegister(&t, REGISTER_Y, amNone);
 
     temporaryInformation = TI_RANGEX_RANGEY;
