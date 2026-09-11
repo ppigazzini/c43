@@ -57,6 +57,13 @@ retain the margin required by a final Real34 result and match the atan2
 constant selection. A reusable p75 request does not receive a full p75
 special-axis angle; changing that contract requires audits of its p75 callers.
 
+For a finite negative ordinate beside positive infinity, the exact extended
+angle is negative zero. Beside negative infinity it is negative pi. The
+special table now applies the ordinate sign to these two limits. An exact zero
+ordinate retains the established rectangular convention: positive zero on
+the positive axis and positive pi on the negative axis, regardless of the
+stored zero sign.
+
 The rectangular convention maps either sign of an exact imaginary zero on the
 negative real axis to positive pi. At the origin it returns positive zero for
 both radius and angle. NaN input gives two NaNs. Infinite pairs use the exact
@@ -161,4 +168,7 @@ degree adversary in all seven rounding modes.
 
 Before the source-unit change, the focused polar-to-rectangular file succeeded
 in 12 of 13 cases. The new exponent-limit case failed in both components. The
-revised source succeeded in all focused conversion cases.
+source-unit revision succeeded in all retained cases. Reinstating the former
+infinite-abscissa table gives positive pi for `(-infinity,-2)` and fails the
+new negative-axis check. The signed-zero result beside positive infinity is
+made observable by its reciprocal.

@@ -240,7 +240,7 @@ void realRectangularToPolar(const real_t *real, const real_t *imag, real_t *magn
   //  |NaN |any |NaN     |NaN         |   1
   //  |any |NaN |NaN     |NaN         |   2
   //  |-∞  |-∞  |∞       |-3π/4       |   3
-  //  |-∞  |-b  |∞       |π           |   4
+  //  |-∞  |-b  |∞       |-π          |   4
   //  |-∞  |0   |∞       |π           |   5
   //  |-∞  |+b  |∞       |π           |   6
   //  |-∞  |+∞  |∞       |3π/4        |   7
@@ -260,7 +260,7 @@ void realRectangularToPolar(const real_t *real, const real_t *imag, real_t *magn
   //  |+a  |+b  |√(a²+b²)|atan2(+b,+a)|  21
   //  |+a  |+∞  |∞       |π/2         |  22
   //  |+∞  |-∞  |∞       |-π/4        |  23
-  //  |+∞  |-b  |∞       |0           |  24
+  //  |+∞  |-b  |∞       |-0          |  24
   //  |+∞  |0   |∞       |0           |  25
   //  |+∞  |+b  |∞       |0           |  26
   //  |+∞  |+∞  |∞       |π/4         |  27
@@ -291,7 +291,7 @@ void realRectangularToPolar(const real_t *real, const real_t *imag, real_t *magn
       //  | Re | Im | ρ      | θ          |
       //  +----+----+--------+------------+
       //  |+∞  |-∞  |∞       |-π/4        |  23
-      //  |+∞  |-b  |∞       |0           |  24
+      //  |+∞  |-b  |∞       |-0          |  24
       //  |+∞  |0   |∞       |0           |  25
       //  |+∞  |+b  |∞       |0           |  26
       //  |+∞  |+∞  |∞       |π/4         |  27
@@ -304,6 +304,9 @@ void realRectangularToPolar(const real_t *real, const real_t *imag, real_t *magn
       }
       else { // re = +inf  im ≠ infinite
         realSetZero(theta);
+        if(!realIsZero(&im) && realIsNegative(&im)) {
+          realSetNegativeSign(theta);
+        }
       }
     }
     else { // re = -inf
@@ -311,7 +314,7 @@ void realRectangularToPolar(const real_t *real, const real_t *imag, real_t *magn
       //  | Re | Im | ρ      | θ          |
       //  +----+----+--------+------------+
       //  |-∞  |-∞  |∞       |-3π/4       |   3
-      //  |-∞  |-b  |∞       |π           |   4
+      //  |-∞  |-b  |∞       |-π          |   4
       //  |-∞  |0   |∞       |π           |   5
       //  |-∞  |+b  |∞       |π           |   6
       //  |-∞  |+∞  |∞       |3π/4        |   7
@@ -324,6 +327,9 @@ void realRectangularToPolar(const real_t *real, const real_t *imag, real_t *magn
       }
       else { // re = -inf  im ≠ infinite
         realCopy(const39_pi, theta);
+        if(!realIsZero(&im) && realIsNegative(&im)) {
+          realSetNegativeSign(theta);
+        }
       }
     }
 
