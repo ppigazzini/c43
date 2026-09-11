@@ -358,14 +358,13 @@ On the calculator a structure's body is indented two spaces per level
 of width, and in an \cmd{XPORTP} listing without that limit. A test and
 its \cmd{IF} share a column, because the two are one action; a
 \cmd{WHILE} or an \cmd{UNTIL} steps back out while its test stays with
-the body. The keystroke examples below follow those columns. The
-generated listings do not: they come from \texttt{rejig}, which prints
-one step per line and indents nothing.
+the body. The keystroke examples below follow those columns, and so do
+the generated listings: \texttt{rejig} indents each structure's body one
+level deeper than its opening step.
 
-The listings in this chapter write the structure number out in full
---- \texttt{IF 01}, \texttt{ENDIF 01} --- because \texttt{rejig} has no
-\cmd{VALID} to run and needs the pairing spelled out
-(\autoref{sec:rejig}). On the calculator you key the bare command.
+A listing shows the structure number the way the program editor does:
+{\rpnfont IF₁}, {\rpnfont ENDIF₁}. A step \cmd{VALID} has not numbered
+yet shows as {\rpnfont IF₀}.
 
 \paragraph{When a structure is wrong.} \cmd{VALID} and the run share
 eight messages, all of them in \autoref{tab:errors}:
@@ -1087,10 +1086,9 @@ the whole recurrence.
 \noindent The structured version is four steps longer, and what those
 four steps buy is a loop you can see: its extent is the distance from
 \cmd{FOR\(_\mathrm{y}^\mathrm{x}\)} to \cmd{NEXT}, with no jump target
-to chase and no counter packed into a register format. Note the
-structure number on \cmd{IF} and \cmd{ENDIF} --- keyed in on the
-calculator both would be bare, and \cmd{VALID} would supply the pairing
-(\autoref{sec:struct-valid}).
+to chase and no counter packed into a register format. \cmd{IF} and
+\cmd{ENDIF} show structure number~1, which \cmd{VALID} assigns. You key
+both bare (\autoref{sec:struct-valid}).
 
 \section{Example: zero-intercept regression \texttt{'LR0'}}\label{sec:lr0}
 
@@ -1407,8 +1405,9 @@ directory) and \cmdi{READP}{READP\,'foo'}.
 
 \subsection{About the PDF indent}
 
-Listings in this manual are indented under each \cmd{LBL} to make
-the program structure visible in the PDF. The indent is a typesetting
+Listings in this manual are indented under each \cmd{LBL}, and one
+level more inside each structure (\autoref{sec:struct}), to make the
+program structure visible in the PDF. The indent is a typesetting
 hint, \emph{not} character data: PDF text extractors
 (\texttt{pdftotext\,-raw}, \texttt{wl-paste}, Evince/Okular
 \emph{Copy text}) all strip leading whitespace per line as part of
