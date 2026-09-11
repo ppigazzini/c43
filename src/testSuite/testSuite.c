@@ -2140,6 +2140,20 @@ void covProgramFlow(uint16_t which) {
     ITM_LBL, STRING_LABEL_VARIABLE, 1, 'C',
     (uint8_t)((ITM_END >> 8) | 0x80), (uint8_t)(ITM_END & 0xff),
   };
+  static const uint8_t pgmF[] = {                          // F: FORTOP compares squared complex magnitudes that differ at coefficient position 69
+    ITM_LBL, STRING_LABEL_VARIABLE, 1, 'F',
+    ITM_LITERAL, STRING_REAL34, 1, '0',                    // R01 counts body executions
+    ITM_STO, 1,
+    ITM_LITERAL, STRING_COMPLEX34, 8, '1', '+', 'i', '1', 'e', '-', '3', '4', // start: |z|^2 = 1 + 1E-68
+    ITM_LITERAL, STRING_COMPLEX34, 4, '1', '+', 'i', '0',                    // end:   |z|^2 = 1
+    ITM_LITERAL, STRING_COMPLEX34, 4, '1', '+', 'i', '0',                    // step
+    (uint8_t)((ITM_FORTOP >> 8) | 0x80), (uint8_t)(ITM_FORTOP & 0xff), 0,
+    ITM_LITERAL, STRING_REAL34, 1, '1',
+    ITM_STOADD, 1,
+    (uint8_t)((ITM_NEXT >> 8) | 0x80), (uint8_t)(ITM_NEXT & 0xff), 0,
+    ITM_RCL, 1,
+    (uint8_t)((ITM_END >> 8) | 0x80), (uint8_t)(ITM_END & 0xff),
+  };
 
   // Start from an empty program memory (this also drives fnClPAll in manage.c) so
   // the freshly loaded labels are unambiguous and the missing-label lookup in
@@ -2201,6 +2215,11 @@ void covProgramFlow(uint16_t which) {
       };
       covWriteAndLoadPgm(pgmL, sizeof(pgmL));
       fnExecute(findNamedLabel("L", GLOBAL_LABELS));
+      break;
+    }
+    case 7: { // the exact start radius exceeds the end radius by 1E-68, so a top-tested row executes no body pass
+      covWriteAndLoadPgm(pgmF, sizeof(pgmF));
+      fnExecute(findNamedLabel("F", GLOBAL_LABELS));
       break;
     }
     default: break;
