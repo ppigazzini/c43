@@ -359,15 +359,25 @@ void realToIntegralValue(const real_t *source, real_t *destination, enum roundin
 
 
 void convertRealToReal34ResultRegister(const real_t *real, calcRegister_t dest) {
-  real_t rounded;
-  roundToSignificantDigits(real, &rounded, significantDigits == 0 ? 34 : significantDigits, &ctxtReal75);
-  realToReal34(&rounded, REGISTER_REAL34_DATA(dest));
+  if(significantDigits == 0 || significantDigits >= 34) {
+    realToReal34(real, REGISTER_REAL34_DATA(dest));
+  }
+  else {
+    real_t rounded;
+    roundToSignificantDigits(real, &rounded, significantDigits, &ctxtReal34);
+    realToReal34(&rounded, REGISTER_REAL34_DATA(dest));
+  }
 }
 
 void convertRealToImag34ResultRegister(const real_t *real, calcRegister_t dest) {
-  real_t rounded;
-  roundToSignificantDigits(real, &rounded, significantDigits == 0 ? 34 : significantDigits, &ctxtReal75);
-  realToReal34(&rounded, REGISTER_IMAG34_DATA(dest));
+  if(significantDigits == 0 || significantDigits >= 34) {
+    realToReal34(real, REGISTER_IMAG34_DATA(dest));
+  }
+  else {
+    real_t rounded;
+    roundToSignificantDigits(real, &rounded, significantDigits, &ctxtReal34);
+    realToReal34(&rounded, REGISTER_IMAG34_DATA(dest));
+  }
 }
 
 void convertRealToResultRegister(const real_t *x, calcRegister_t dest, angularMode_t angle) {

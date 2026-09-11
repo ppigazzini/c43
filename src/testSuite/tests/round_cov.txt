@@ -227,3 +227,66 @@ Out: EC=0 RX=Real:"NaN"
 Func: fnRound
 In:  FL_YMD=1 FL_MDY=0 FL_DMY=0 RMODE=0 FL_ASLIFT=0 RX=Date:"2000.0101"
 Out: EC=0 FL_ASLIFT=1 RL=Date:"2000.0101" RX=Date:"2000.0101"
+
+; The wide-real result boundary rounds once at the Real34 subnormal floor.
+Func: fnResultConversionCov
+In:  RMODE=0 SD=0 FARG=0
+Out: EC=0 RX=Real:"1E-6176"
+Func: fnResultConversionCov
+In:  RMODE=1 SD=34 FARG=0
+Out: EC=0 RX=Real:"1E-6176"
+Func: fnResultConversionCov
+In:  RMODE=2 SD=34 FARG=0
+Out: EC=0 RX=Real:"1E-6176"
+Func: fnResultConversionCov
+In:  RMODE=3 SD=34 FARG=0
+Out: EC=0 RX=Real:"1E-6176"
+Func: fnResultConversionCov
+In:  RMODE=4 SD=34 FARG=0
+Out: EC=0 RX=Real:"0"
+Func: fnResultConversionCov
+In:  RMODE=5 SD=34 FARG=0
+Out: EC=0 RX=Real:"1E-6176"
+Func: fnResultConversionCov
+In:  RMODE=6 SD=34 FARG=0
+Out: EC=0 RX=Real:"0"
+
+Func: fnResultConversionCov
+In:  RMODE=0 SD=34 FARG=1
+Out: EC=0 RX=Real:"-1E-6176"
+Func: fnResultConversionCov
+In:  RMODE=1 SD=34 FARG=1
+Out: EC=0 RX=Real:"-1E-6176"
+Func: fnResultConversionCov
+In:  RMODE=2 SD=34 FARG=1
+Out: EC=0 RX=Real:"-1E-6176"
+Func: fnResultConversionCov
+In:  RMODE=3 SD=34 FARG=1
+Out: EC=0 RX=Real:"-1E-6176"
+Func: fnResultConversionCov
+In:  RMODE=4 SD=34 FARG=1
+Out: EC=0 RX=Real:"-0"
+Func: fnResultConversionCov
+In:  RMODE=5 SD=34 FARG=1
+Out: EC=0 RX=Real:"-0"
+Func: fnResultConversionCov
+In:  RMODE=6 SD=34 FARG=1
+Out: EC=0 RX=Real:"-1E-6176"
+
+Func: fnResultConversionCov
+In:  RMODE=0 SD=34 FARG=2
+Out: EC=0 RX=Real:"0"
+Func: fnResultConversionCov
+In:  RMODE=3 SD=34 FARG=2
+Out: EC=0 RX=Real:"1E-6176"
+Func: fnResultConversionCov
+In:  RMODE=0 SD=34 FARG=3
+Out: EC=0 RX=Cplx:"1E-6176 i -1E-6176"
+Func: fnResultConversionCov
+In:  FL_SPCRES=1 RMODE=0 SD=34 FARG=4
+Out: EC=0 RX=Cplx:"inf i -0"
+
+; A requested significant-digit reduction precedes the Real34 storage conversion.
+Func: fnResultConversionCov
+In:  RMODE=0 SD=4 FARG=5
+Out: EC=0 RX=Real:"1.235"

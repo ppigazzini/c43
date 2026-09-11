@@ -117,6 +117,7 @@ void covLoadNestedPgms(uint16_t unusedButMandatoryParameter);
 void covBmpName(uint16_t which);
 void covHashBmp(uint16_t which);
 void covRealToDouble(uint16_t unusedButMandatoryParameter);
+void covResultConversion(uint16_t which);
 void covTimerInput(uint16_t unusedButMandatoryParameter);
 
 static const char regNames[] = "XYZTABCDLIJKMNPQRSEFGHOUVW";
@@ -300,6 +301,7 @@ const funcTest_t funcTestNoParam[] = {
   {"fnBmpNameCov",               covBmpName,                  1 },
   {"fnHashBmpCov",               covHashBmp,                  1 },
   {"fnRealToDoubleCov",          covRealToDouble,             1 },
+  {"fnResultConversionCov",      covResultConversion,         1 },
   {"fnTimerInputCov",            covTimerInput,                1 },
   {"fnStateRoundtrip",           covStateRoundtrip,           1 },
   {"fnShortIntWSRestoreCov",     covShortIntWordSizeRestore,  1 },
@@ -3536,6 +3538,42 @@ void covRealToDouble(uint16_t unusedButMandatoryParameter) {
   uInt32ToLongInteger(fails, li);
   convertLongIntegerToLongIntegerRegister(li, REGISTER_X);
   longIntegerFree(li);
+}
+
+/**
+ * Exercises the wide-real to Real34 result boundary.
+ */
+void covResultConversion(uint16_t which) {
+  real_t real, imaginary;
+
+  switch(which) {
+    case 0:
+      stringToReal("5.0000000000000000000000000000000000000001E-6177", &real, &ctxtReal75);
+      convertRealToResultRegister(&real, REGISTER_X, amNone);
+      break;
+    case 1:
+      stringToReal("-5.0000000000000000000000000000000000000001E-6177", &real, &ctxtReal75);
+      convertRealToResultRegister(&real, REGISTER_X, amNone);
+      break;
+    case 2:
+      stringToReal("4.9999999999999999999999999999999999999999E-6177", &real, &ctxtReal75);
+      convertRealToResultRegister(&real, REGISTER_X, amNone);
+      break;
+    case 3:
+      stringToReal("5.0000000000000000000000000000000000000001E-6177", &real, &ctxtReal75);
+      stringToReal("-5.0000000000000000000000000000000000000001E-6177", &imaginary, &ctxtReal75);
+      convertComplexToResultRegister(&real, &imaginary, REGISTER_X);
+      break;
+    case 4:
+      stringToReal("Infinity", &real, &ctxtReal75);
+      stringToReal("-0", &imaginary, &ctxtReal75);
+      convertComplexToResultRegister(&real, &imaginary, REGISTER_X);
+      break;
+    default:
+      stringToReal("1.2345000000000000000000000000000000000001", &real, &ctxtReal75);
+      convertRealToResultRegister(&real, REGISTER_X, amNone);
+      break;
+  }
 }
 
 // The on-disk name of graph <which>'s bitmap. covBmpName points the SNAP capture at it and covHashBmp reads it back; one builder keeps the two from drifting.
