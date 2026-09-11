@@ -5,6 +5,11 @@ and weighted means in `src/c47/mathematics/mean.c`. Statistical accumulators
 are p75 values maintained by `stats.c`; this analysis treats those stored
 values as the inputs to the final mean calculation.
 
+These public functions consume the scalar p75 accumulators. Matrix input is
+expanded into real statistical observations before these functions run, and
+`mean.c` has no complex or elementwise matrix callback. Matrix ingestion and
+p75 accumulation are dependencies outside this final-mean calculation.
+
 Differences caused only by p39-to-p34 final double rounding are outside this
 audit.
 
@@ -16,6 +21,12 @@ one division. Division is correctly rounded in its supplied context, so p34
 computes the selected Real34 result directly. A later conversion to Real34
 does not change it. P39, p51, and p75 add no accuracy under the accepted
 double-rounding policy.
+
+Each direct quotient contains one p34 operation, which is cost-neutral. This
+does not propose p34 for chained arithmetic: geometric and RMS means retain
+p39 across their division and transcendental operation, where repeated p34
+work would have no speed advantage and could require extra unpacking and
+repacking.
 
 The stored sums can lie beyond the Real34 exponent range. That does not force
 a wider division context: the exact quotient determines the result range. For
@@ -104,3 +115,7 @@ succeeds for all 61. A deliberate p34 substitution in the geometric and RMS
 paths succeeds for 60; the RMS discriminator leaves a scaled residual of 1.
 The clean repository run succeeds for 16,496 of 16,496 checks with zero
 GMP-owned bytes.
+
+The later joint mean and order-statistics audit retains every selected mean
+context. Its new special-value correction is confined to percentile handling
+in `median.c`; no mean arithmetic changes are required.

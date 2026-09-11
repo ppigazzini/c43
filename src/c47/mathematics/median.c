@@ -41,6 +41,11 @@ static void computePercentileSorted(real_t *data, uint16_t n, const real_t *p, r
   real_t d, t;
   int k;
 
+  if(realIsNaN(p)) {
+    realSetNaN(percentile);
+    return;
+  }
+
   uInt32ToReal(n + 1, &d);
   realMultiply(&d, p, &t, &ctxtReal39);
   realToIntegralValue(&t, &d, DEC_ROUND_DOWN, &ctxtReal39);

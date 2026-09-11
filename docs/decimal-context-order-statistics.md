@@ -8,11 +8,19 @@ The inputs are Real34 elements copied from the `STATS` matrix. The public
 result is converted to Real34 after the calculation. Differences caused only
 by a p39-to-p34 final double rounding are outside this audit.
 
+The public functions operate on real statistical observations. Matrix input
+is expanded into the real `STATS` matrix before these functions run;
+`median.c` has no complex or general elementwise matrix callback.
+
 ## Sorting
 
 Comparison does not round either operand. Since every value being sorted is a
 Real34 value, p34 is sufficient and p75 adds no accuracy. The comparator now
 uses p34.
+
+This comparison is one p34 operation and is cost-neutral. Arithmetic chains
+in the median family use p39 or the audited p75 interpolation helper; p34 is
+not selected as a speed improvement for those chains.
 
 `decNumberCompare` returns NaN if either operand is NaN. Interpreting that
 result as greater in both operand orders violates the strict ordering required
@@ -29,8 +37,9 @@ t = (n + 1) p,
 ```
 
 where `p` is the requested percentage scaled into `[0,1]`. A matrix dimension
-is a 12-bit value, so `n + 1` has at most five decimal digits. Multiplication
-of that integer by a 34-digit `p` therefore has at most 39 coefficient digits.
+is a 12-bit value, so `n + 1` is at most 4096 and has at most four decimal
+digits. Multiplication of that integer by a 34-digit `p` therefore has at most
+38 coefficient digits.
 The existing p39 multiplication is exact, including its exponent range. The
 integer part, fractional part, and interpolation interval are consequently
 selected from the exact position.
@@ -77,16 +86,26 @@ difference and the p39 exponent range contains every finite Real34 result.
 P34 supplies no guard margin, while p51 and p75 add no established benefit to
 the final 34-digit value.
 
+## NaN percentile parameter
+
+A NaN percentile has no ordered position and must produce NaN. The arithmetic
+position route produces NaN, but conversion of that value to `int32_t` returns
+zero when its error output is omitted. The subsequent endpoint branch then
+returns the minimum sample. `computePercentileSorted` now detects a NaN
+parameter before position arithmetic and writes a NaN result for both X and Y.
+Finite out-of-range parameters retain the existing endpoint saturation.
+
 ## Selected contexts
 
 | Work | Context | Reason |
 | --- | --- | --- |
 | sorting comparisons | p34 | exact comparison of Real34 inputs |
-| percentile position | p39 | exact product of 34-digit `p` and five-digit `n+1` |
+| percentile position | p39 | exact product of 34-digit `p` and four-digit `n+1` |
 | even median and quartiles | p39 | exact 35-digit sum and wide exponent range |
 | MAD deviations | p39 | exact subtraction of two Real34 inputs |
 | IQR subtraction | p39 | five guard digits for the final difference |
 | percentile interpolation | p75 | audited `linpol` dependency |
+| NaN percentile parameter | none | direct NaN result before integer position conversion |
 
 The file-driven cases in `stats_cov.txt` cover the interval-selection
 boundary, maximum finite averaging, minimum subnormal averaging, and the
@@ -104,6 +123,10 @@ arithmetic also succeeded for 44 of the 46 cases. The position discriminator
 left a scaled residual of -4, and averaging two maximum finite values raised
 overflow before division by two. The selected p39 arithmetic succeeds for all
 46 focused cases.
+
+The current `stats_cov.txt` set contains 168 checks. Without the NaN parameter
+guard, 167 succeed and the NaN percentile returns zero in both result
+registers. With the guard, all 168 succeed.
 
 A clean repository test run succeeds for 16,481 of 16,481 checks with zero
 GMP-owned bytes.
