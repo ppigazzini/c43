@@ -81,6 +81,7 @@ void covHistoElement(uint16_t element);
 void covVarianceCentred(uint16_t unusedButMandatoryParameter);
 void covPolarDisplayCap(uint16_t unusedButMandatoryParameter);
 void covDecimalDisplay(uint16_t which);
+void covScreenFma(uint16_t unusedButMandatoryParameter);
 void covPrinterNumber(uint16_t unusedButMandatoryParameter);
 void covRegParam(uint16_t options);
 void covIndirectRegParam(uint16_t localCount);
@@ -327,6 +328,7 @@ const funcTest_t funcTestNoParam[] = {
   {"fnVarianceCentredCov",       covVarianceCentred,           1 },
   {"fnPolarDisplayCapCov",       covPolarDisplayCap,          1 },
   {"fnDecimalDisplayCov",        covDecimalDisplay,           1 },
+  {"fnScreenFmaCov",             covScreenFma,                1 },
   {"fnPrinterNumberCov",         covPrinterNumber,            1 },
   {"fnRegParamCov",              covRegParam,                 1 },
   {"fnIndirectRegParamCov",      covIndirectRegParam,         1 },
@@ -1928,6 +1930,19 @@ void covDecimalDisplay(uint16_t which) {
     printf("\ndecimal-display probe %u: actual=|%s| expected=|%s|\n", which, actual, expected);
     abortTest();
   }
+}
+
+void covScreenFma(uint16_t unusedButMandatoryParameter) {
+  real_t factor1, factor2, term;
+  real34_t result;
+  angularMode_t angle;
+
+  if(!registerFMA(REGISTER_X, &factor1, &factor2, &term, &result, &angle, &ctxtReal34)) {
+    abortTest();
+    return;
+  }
+  reallocateRegister(REGISTER_X, dtReal34, 0, angle);
+  real34Copy(&result, REGISTER_REAL34_DATA(REGISTER_X));
 }
 
 void covPrinterNumber(uint16_t unusedButMandatoryParameter) {
