@@ -1432,7 +1432,7 @@ void fnVectorAngle(uint16_t unusedParamButMandatory) {
 
   if(getRegisterDataType(REGISTER_X) == dtReal34Matrix && getRegisterDataType(REGISTER_Y) == dtReal34Matrix) {
     real34Matrix_t x, y;
-    real34_t res;
+    REAL_T_PTR(res, 39);
     linkToRealMatrixRegister(REGISTER_X, &x);
     linkToRealMatrixRegister(REGISTER_Y, &y);
 
@@ -1444,10 +1444,10 @@ void fnVectorAngle(uint16_t unusedParamButMandatory) {
       #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
     }
     else {
-      vectorAngle(&y, &x, &res);
-      convertAngle34FromTo(&res, amRadian, currentAngularMode);
+      vectorAngle(&y, &x, res);
+      convertAngleFromTo(res, amRadian, currentAngularMode, &ctxtReal39);
       reallocateRegister(REGISTER_X, dtReal34, 0, currentAngularMode);
-      real34Copy(&res, REGISTER_REAL34_DATA(REGISTER_X));
+      convertRealToReal34ResultRegister(res, REGISTER_X);
     }
   }
   else {
@@ -3779,26 +3779,87 @@ void crossComplexVectors(const complex34Matrix_t *y, const complex34Matrix_t *x,
 }
 
 
-void vectorAngle(const real34Matrix_t *y, const real34Matrix_t *x, real34_t *radians) {
+/**
+ * \brief Calculate one compensated component of a real-vector cross product.
+ */
+static void matrixRealVectorCrossComponent(const real34_t *a, const real34_t *b, const real34_t *c, const real34_t *d, real_t *component) {
+  REAL_T_PTR(aReal, 39);
+  REAL_T_PTR(bReal, 39);
+  REAL_T_PTR(cReal, 39);
+  REAL_T_PTR(dReal, 39);
+
+  real34ToReal(a, aReal);
+  real34ToReal(b, bReal);
+  real34ToReal(c, cReal);
+  real34ToReal(d, dReal);
+  if(realIsSpecial(aReal) || realIsSpecial(bReal) || realIsSpecial(cReal) || realIsSpecial(dReal)) {
+    realSetNaN(component);
+    return;
+  }
+  realChangeSign(dReal);
+  dotCplx(aReal, bReal, cReal, dReal, component, &ctxtReal39);
+}
+
+
+/**
+ * \brief Calculate the magnitude of a two- or three-dimensional real-vector cross product.
+ *
+ * Each component uses the compensated two-product kernel at p39.  Keeping the components wide preserves a small angle which would disappear if a cross product
+ * matrix were converted to Real34 before its norm was calculated.
+ */
+static void matrixRealVectorCrossMagnitude(const real34Matrix_t *y, const real34Matrix_t *x, real_t *magnitude) {
   const uint16_t elements = realVectorSize(y);
-  real_t a, b;
+  REAL_T_PTR(c0, 39);
+  REAL_T_PTR(c1, 39);
+  REAL_T_PTR(c2, 39);
+
+  if(elements == 2) {
+    matrixRealVectorCrossComponent(y->matrixElements, y->matrixElements + 1, x->matrixElements + 1, x->matrixElements, magnitude);
+    realSetPositiveSign(magnitude);
+    return;
+  }
+
+  matrixRealVectorCrossComponent(y->matrixElements + 1, y->matrixElements + 2, x->matrixElements + 2, x->matrixElements + 1, c0);
+  matrixRealVectorCrossComponent(y->matrixElements + 2, y->matrixElements,     x->matrixElements,     x->matrixElements + 2, c1);
+  matrixRealVectorCrossComponent(y->matrixElements,     y->matrixElements + 1, x->matrixElements + 1, x->matrixElements,     c2);
+
+  complexMagnitude(c0, c1, magnitude, &ctxtReal39);
+  complexMagnitude(magnitude, c2, magnitude, &ctxtReal39);
+}
+
+
+/**
+ * \brief Calculate the angle between two real vectors in radians.
+ *
+ * \param[in] y A two- or three-dimensional Real34 vector.
+ * \param[in] x A Real34 vector with the same dimension as y.
+ * \param[out] radians The p39 radian result, or NaN for invalid vectors.
+ */
+void vectorAngle(const real34Matrix_t *y, const real34Matrix_t *x, real_t *radians) {
+  const uint16_t elements = realVectorSize(y);
+  REAL_T_PTR(crossMagnitude, 39);
+  REAL_T_PTR(dot, 75);
 
   if((elements == 0) || (realVectorSize(x) == 0) || (elements != realVectorSize(x))) {
-    realToReal34(const_NaN, radians); // Not a vector or mismatched
+    realSetNaN(radians); // Not a vector or mismatched
     return;
   }
 
   if(elements == 2 || elements == 3) {
-    _dotRealVectors(y, x, &a, &ctxtReal39);
-    _euclideanNormRealMatrix(y, 2, &b, &ctxtReal39);
-    realDivide(&a, &b, &a, &ctxtReal39);
-    _euclideanNormRealMatrix(x, 2, &b, &ctxtReal39);
-    realDivide(&a, &b, &a, &ctxtReal39);
-    C47_WP34S_Acos(&a, &a, &ctxtReal39);
-    realToReal34(&a, radians);
+    matrixRealVectorCrossMagnitude(y, x, crossMagnitude);
+    if(realIsNaN(crossMagnitude)) {
+      realCopy(crossMagnitude, radians);
+      return;
+    }
+    _dotRealVectors(y, x, dot, &ctxtReal39);
+    if(realIsZero(crossMagnitude) && realIsZero(dot)) {
+      realSetNaN(radians);
+      return;
+    }
+    C47_WP34S_Atan2(crossMagnitude, dot, radians, &ctxtReal39);
   }
   else {
-    realToReal34(const_NaN, radians);
+    realSetNaN(radians);
   }
 }
 
