@@ -3,9 +3,9 @@
 ## Scope and result
 
 This audit covers `solver()` in `src/c47/solver/solve.c`, its interpolation
-helpers, formula and program evaluation, and the directly coupled TVM caller.
-The complex equation solver and the separate closed-form solvers are outside
-this audit.
+helpers, the scalar evaluator in `src/c47/solver/equation.c`, formula and
+program evaluation, and the directly coupled TVM caller. The complex root
+algorithm and the separate closed-form solvers are outside this audit.
 
 The programmable route now uses a sign bracket as its numerical certificate.
 A residual is accepted as a root only when the Real34 user calculation returns
@@ -24,6 +24,7 @@ caused only by the accepted p39-to-Real34 conversion are outside this audit.
 | --- | ---: | ---: | ---: |
 | formula or RPN program, full precision | p39 | Real34 | `1e-37` relative |
 | formula or RPN program, reduced `SD` | p39 | Real34 | `10^-SD` relative |
+| equation token or intermediate | Real34 | selected result mode | not applicable |
 | graph accuracy | p39 storage, reduced evaluation context | graph setting | graph setting |
 | TVM | p39 solver arithmetic; p51/p75 within TVM formulae | extended real | established TVM setting |
 | returned calculator value | Real34 | selected result mode | not applicable |
@@ -38,7 +39,11 @@ Two Real34 endpoints can require 35 significant digits in their exact sum.
 Consequently a p34 midpoint can round before division by two and can coincide
 with an endpoint before the internal bracket has adequate resolution. P39
 represents that sum with four spare digits and supports the `1e-37` position
-test. P34 therefore has no demonstrated margin for a 34-digit result.
+test. P34 therefore has no demonstrated margin for a 34-digit result. A single
+p34 operation is cost-neutral, but the solver is a dependent arithmetic chain,
+so p34 is neither an accuracy choice nor a speed optimisation here. The
+equation evaluator retains p34 because each token result is a public Real34
+calculator operation, not for performance.
 
 For finite Real34 inputs and function values, the largest adjusted exponent of
 a difference is about 6145, a secant product about 12290, and the products in
@@ -61,6 +66,35 @@ the user calculation, and final conversion. A directed mode can shift the
 sampled zero cell by one Real34 unit, which is part of the quantisation limit
 above. The bracket and fallback conditions depend on ordering and signs, so
 they remain valid for every mode.
+
+## Sign-bracket termination
+
+The interpolation displacement is not a root-error estimate. In particular,
+a secant step can be very small when the endpoint residual magnitudes are very
+different, even though the root remains far from that endpoint. The previous
+position test compared the current best point with the preceding best point.
+It could therefore report success while the opposite-sign interval was wide.
+
+The revised programmable route tests the two current opposite-sign endpoints
+after the candidate has updated the interval. With
+
+```text
+f(x) = (x - 2.1) * exp(44 * (x - 1))
+```
+
+and guesses one and three, the first secant displacement is about one p39 unit
+because the endpoint residual magnitudes differ by about `1.2e38`. The next
+fallback point is two. The former consecutive-point test returned two; the
+revised interval test continues to the exact Real34 root 2.1 in every result
+mode.
+
+Interpolation cancellation can still delay convergence, but it cannot satisfy
+the programmable position criterion. A rejected or repeated proposal selects
+the p39 midpoint. The method reports a normal position result only after the
+relative width of the sign interval meets its target, or after a Real34 sample
+is exactly zero. TVM and graph accuracy keep their established consecutive-
+point tests because their residual scales and termination settings are defined
+by those applications.
 
 ## Position convergence near zero
 
@@ -124,6 +158,40 @@ the initial-guess domain result immediately. Positive and negative zero compare
 equal; the established representable-neighbour search remains in use, and an
 exact zero function value terminates successfully.
 
+## Equation evaluation boundary
+
+The equation parser stores at most ten numeric values and ten operators. A
+numeric literal is converted directly to Real34, and each monadic or dyadic
+item is executed through the normal calculator operation before its Real34
+result is returned to the parser stack. The final `right - left` residual for
+an equality is also one correctly rounded Real34 subtraction. No wider context
+inside `solver()` changes these semantics.
+
+For a well-conditioned chain of `n` basic operations, nearest-mode arithmetic
+has the usual first-order error bound of roughly `n * 5e-34`; a directed mode
+can contribute up to one Real34 unit per operation. Cancellation can amplify
+that bound without limit. For example, `1e34 + 1 - 1e34` evaluates to zero in
+nearest mode and ten in round-toward-positive-infinity. This is the calculator
+expression the solver samples, rather than an extended-precision expression
+tree. Functions invoked by an equation retain their own documented accuracy
+and domain limits.
+
+An imaginary NaN is a component of a complex value, not a marker that the
+value is real. The former evaluator discarded such a component while preparing
+monadic and dyadic operands and while constructing the final result. Thus
+`(1 + NaN i) + 2` became the finite real three, and its magnitude became the
+finite real one. The evaluator now keeps that operand complex; the invoked
+operation propagates the NaN in the normal way.
+
+The left side of an equality is already stored in the parser's private Real34
+pair. The former equality action nevertheless tried to convert the unrelated
+calculator X register to a real. Consequently `2+3=5` failed when evaluation
+began with a matrix in X. Removing that conversion makes the residual depend
+only on the expression. End-of-expression processing now also requires exactly
+one right-side numeric value. A missing right side and adjacent unconnected
+values report the equation syntax error instead of reading outside the active
+numeric stack or silently selecting its top value.
+
 ## File-driven evidence
 
 `src/testSuite/tests/solve_cov.txt` contains cases for:
@@ -133,11 +201,20 @@ exact zero function value terminates successfully.
 - a root near exponent plus 3000;
 - equal finite guesses;
 - NaN and negative-infinite guesses;
-- signed-zero guesses; and
+- signed-zero guesses;
+- a highly skewed residual in all seven result modes; and
 - a non-root local minimum.
+
+`src/testSuite/tests/eq_cov.txt` also covers Real34 chained rounding, an
+incoming matrix at an equality, complex imaginary NaNs through monadic,
+dyadic and equality paths, and malformed final numeric-stack counts.
 
 On the pre-change source the scale case returned `1.333333333333333333333333333333333`,
 the tiny-root case returned `0E-71`, and both invalid guesses reported the pole
-error 41 rather than the domain error 43. The focused solver, equation-dispatch,
-program-solver, TVM, and TVM-coverage files complete successfully after the
-change.
+error 41 rather than the domain error 43. Reinstating only the consecutive-point
+termination makes 40 of the final 47 equation and solver checks successful; the
+seven skewed-residual mode cases all return two. Before the evaluator repairs,
+20 of its 26 then-current checks were successful: the incoming-matrix case,
+three NaN-component cases, and both malformed expressions failed. The focused
+solver, equation, equation-dispatch, TVM and program-solver set is successful
+for all 250 checks with the revised source.

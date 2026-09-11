@@ -1154,18 +1154,29 @@ retryLevel:
         }
       }
 
+      bool_t positionConverged = bb_bb1_converged;
+      if(!(currentSolverStatus & SOLVER_STATUS_TVM_APPLICATION) && !graphAccActive && !extendRange) {
+        if(realCompareAbsLessThan(bb, aa)) {
+          positionConverged = WP34S_RelativeError(aa, bb, tol, &ctxtSolver);
+        }
+        else {
+          positionConverged = WP34S_RelativeError(bb, aa, tol, &ctxtSolver);
+        }
+      }
+
 
       // End conditions
 
       if( (!realIsSpecial(bb2) && b1_b2_Equal ) &&
-        ( (extendRange || bb_bb1_converged) || extremum )  ) {
+        ( (extendRange || positionConverged) || extremum )  ) {
         #if (defined OPTION_TVM_NEWTON) && (defined PC_BUILD) && (defined SOLVERDEBUG2)
           printf("  Exit via first end-condition, newton_polish_mode=%d\n", newton_polish_mode);
         #endif
 
         break;
       }
-      if(!originallyLevel && ((!extendRange && bb_bb1_converged) || b_b1_Equal || fbIsAlmostZero) ) {
+      if(!originallyLevel && ((!extendRange && positionConverged) ||
+          (((currentSolverStatus & SOLVER_STATUS_TVM_APPLICATION) || graphAccActive) && b_b1_Equal) || fbIsAlmostZero) ) {
         #if defined(OPTION_TVM_NEWTON)
           if(currentMethod == SOLVER_METHOD_BRENT &&
              (currentSolverStatus & SOLVER_STATUS_TVM_APPLICATION) &&

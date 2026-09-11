@@ -992,6 +992,12 @@ void covEqCalc(uint16_t formulaIndex) {
     "A" STD_CROSS "A+1",      // 17 variable used twice
     "2+3=5",                  // 18 equation that holds (residual 0)
     "3+4=10",                 // 19 equation residual (RHS-LHS = 10-7 = 3)
+    "A+2",                    // 20 complex variable with a NaN imaginary component
+    "ABS(A)",                 // 21 monadic dispatch retains a complex NaN input
+    "A=2",                    // 22 equality retains a complex NaN left side
+    "1=",                     // 23 equality requires a right operand
+    "1 2",                    // 24 adjacent values cannot leave two numeric results
+    "1E34+1-1E34",            // 25 every formula operation has Real34 result semantics
   };
   const uint16_t n = sizeof(covFormulae) / sizeof(covFormulae[0]);
   if(formulaIndex >= n) {
@@ -1058,7 +1064,8 @@ void covSolveRoot(uint16_t which) {
     "1E-100*(X^2-2)",
     "X^2-1E-6000",
     "X^2-2E6000",
-    "X"
+    "X",
+    "(X-2.1)" STD_CROSS "EXP(44" STD_CROSS "(X-1))"
   };
   if(which >= sizeof(formulae) / sizeof(formulae[0])) {
     return;
