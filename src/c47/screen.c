@@ -3090,7 +3090,7 @@ void _displayRegType(calcRegister_t regist, char *prefix, int16_t *prefixWidth) 
       return;
     }
     int32_t typeIdx = realToInt32C47(&t, NULL);           // integer part: data type
-    realMultiply(&t, const_1000, &t, &ctxtReal39);
+    realMultiply(&t, const_1000, &t, &ctxtReal34);
     int32_t subCode = realToInt32C47(&t, NULL) - 1000*typeIdx;
     int angSub  = subCode / 100;                          // angle: 0=RECT 1=MulPi 2=DMS 3=Deg 4=Grad 5=Rad
     int polRec  = (subCode / 10) % 10;                    // type6: 0=1Dvec 2=2Dvec 3=3DSPH/RECT 4=3DCYL; type7: 0=RECT 1=POLAR
@@ -3447,7 +3447,7 @@ static bool_t displayTrueFalse(calcRegister_t regist) {
 
 
   // Calculates a shortened real, using only reaal34
-  bool_t registerFMA(calcRegister_t regist, real_t* tmp1, real_t* tmp2, real34_t* tmp3, angularMode_t* angle, realContext_t *c) {
+  bool_t registerFMA(calcRegister_t regist, real_t *tmp1, real_t *tmp2, real_t *tmp4, real34_t *tmp3, angularMode_t *angle, realContext_t *c) {
     if(getRegisterDataType(regist) == dtShortInteger || getRegisterDataType(regist+1) == dtShortInteger || getRegisterDataType(regist+2) == dtShortInteger) {  //check for SI, because getRegisterAsRealQuiet will accept SI as leagl number.
       return false;
     }
@@ -3462,12 +3462,10 @@ static bool_t displayTrueFalse(calcRegister_t regist) {
     if(!getRegisterAsRealQuiet(regist+1, tmp2)) {
       return false;
     }
-    realMultiply(tmp1, tmp2, tmp1, c);
-
-    if(!getRegisterAsRealQuiet(regist+2, tmp2)) {
+    if(!getRegisterAsRealQuiet(regist+2, tmp4)) {
       return false;
     }
-    realAdd(tmp1, tmp2, tmp1, c);
+    realFMA(tmp1, tmp2, tmp4, tmp1, c);
     realToReal34(tmp1, tmp3);
     return true;
   }
@@ -4026,7 +4024,7 @@ static void displayLRtemporaryInformation(char *prefix1, char *prefix2, char *pr
           int tmpY = Y_POSITION_OF_REGISTER_X_LINE - REGISTER_LINE_HEIGHT*(REGISTER_T - REGISTER_X);
 
           angularMode_t angle;
-          real_t tmp1, tmp2;
+          real_t tmp1, tmp2, tmp4;
           real34_t tmp3;
           #define FMA_X 19-3
           #define FMA_T -1-3
@@ -4038,7 +4036,7 @@ static void displayLRtemporaryInformation(char *prefix1, char *prefix2, char *pr
           {
             sprintf(tmpString, "X%sY+Z=", PRODUCT_SIGN);
             int xx = showString(tmpString, &standardFont, indentFMA, tmpY + FMA_X, vmNormal, false, true);
-              if(isXFNregisterValid3r(REGISTER_X + (calcMode == CM_NIM ? 1 : 0)) && registerFMA(REGISTER_X + (calcMode == CM_NIM ? 1 : 0), &tmp1, &tmp2, &tmp3, &angle, &ctxtReal39)) {
+              if(isXFNregisterValid3r(REGISTER_X + (calcMode == CM_NIM ? 1 : 0)) && registerFMA(REGISTER_X + (calcMode == CM_NIM ? 1 : 0), &tmp1, &tmp2, &tmp4, &tmp3, &angle, &ctxtReal34)) {
                 tmpString[0] = 0;
                 real34ToDisplayString(&tmp3, angle, tmpString, &standardFont, SCREEN_WIDTH - indentFMA - xx, 34, LIMITEXP, FRONTSPACE, NOIRFRAC);
               } else {
@@ -4049,7 +4047,7 @@ static void displayLRtemporaryInformation(char *prefix1, char *prefix2, char *pr
           if(getSystemFlag(FLAG_SSIZE8)) {
             sprintf(tmpString, "T%sA+B=", PRODUCT_SIGN);
             int xx = showString(tmpString, &standardFont, indentFMA, tmpY + FMA_T, vmNormal, false, true);
-              if(isXFNregisterValid3r(REGISTER_T + (calcMode == CM_NIM ? 1 : 0)) && registerFMA(REGISTER_T + (calcMode == CM_NIM ? 1 : 0), &tmp1, &tmp2, &tmp3, &angle, &ctxtReal39)) {
+              if(isXFNregisterValid3r(REGISTER_T + (calcMode == CM_NIM ? 1 : 0)) && registerFMA(REGISTER_T + (calcMode == CM_NIM ? 1 : 0), &tmp1, &tmp2, &tmp4, &tmp3, &angle, &ctxtReal34)) {
                 tmpString[0] = 0;
                 real34ToDisplayString(&tmp3, angle, tmpString, &standardFont, SCREEN_WIDTH - indentFMA - xx, 34, LIMITEXP, FRONTSPACE, NOIRFRAC);
               } else {
