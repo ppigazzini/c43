@@ -4808,6 +4808,60 @@ static bool_t verifySqrtMatrix(const real34Matrix_t *inputReal,    const real34M
 }
 
 
+/**
+ * \brief Evaluate the principal square root of a symmetric positive-semidefinite 2 by 2 real matrix.
+ *
+ * For A with determinant d, the result is (A + sqrt(d) I) / sqrt(trace(A) + 2 sqrt(d)).
+ *
+ * \param[in] matrix Input matrix.
+ * \param[out] res Result matrix.
+ * \return True when the direct formula is applicable and storage succeeds.
+ */
+static bool_t sqrtSymmetricRealMatrix2x2(const real34Matrix_t *matrix, real34Matrix_t *res) {
+  real_t a, b, d, determinant, negativeB, rootDeterminant, denominator, value;
+
+  if(!real34CompareEqual(matrix->matrixElements + 1, matrix->matrixElements + 2)) {
+    return false;
+  }
+
+  real34ToReal(matrix->matrixElements, &a);
+  real34ToReal(matrix->matrixElements + 1, &b);
+  real34ToReal(matrix->matrixElements + 3, &d);
+  if(realIsNegative(&a) || realIsNegative(&d) || realIsSpecial(&a) || realIsSpecial(&b) || realIsSpecial(&d)) {
+    return false;
+  }
+
+  realCopy(&b, &negativeB);
+  realChangeSign(&negativeB);
+  dotCplx(&a, &b, &d, &negativeB, &determinant, &ctxtReal39);
+  if(realIsNegative(&determinant) || realIsSpecial(&determinant)) {
+    return false;
+  }
+  realSquareRoot(&determinant, &rootDeterminant, &ctxtReal39);
+  realAdd(&a, &d, &denominator, &ctxtReal39);
+  realAdd(&rootDeterminant, &rootDeterminant, &value, &ctxtReal39);
+  realAdd(&denominator, &value, &denominator, &ctxtReal39);
+  if(!realCompareGreaterThan(&denominator, const_0)) {
+    return false;
+  }
+  realSquareRoot(&denominator, &denominator, &ctxtReal39);
+  if(!realMatrixInit(res, 2, 2)) {
+    return false;
+  }
+
+  realAdd(&a, &rootDeterminant, &value, &ctxtReal39);
+  realDivide(&value, &denominator, &value, &ctxtReal39);
+  realToReal34(&value, res->matrixElements);
+  realDivide(&b, &denominator, &value, &ctxtReal39);
+  realToReal34(&value, res->matrixElements + 1);
+  realToReal34(&value, res->matrixElements + 2);
+  realAdd(&d, &rootDeterminant, &value, &ctxtReal39);
+  realDivide(&value, &denominator, &value, &ctxtReal39);
+  realToReal34(&value, res->matrixElements + 3);
+  return true;
+}
+
+
 
 // Compute Y such that Y*Y == matrix. Matrix must be square. On failure res->matrixElements is NULL. Fast paths handle 1x1 and diagonal inputs;
 // otherwise dispatches to the eigendecomposition or Denman-Beavers iteration based on MATRIX_SQRT_USE_EIGEN == 1 or 0.
@@ -4844,6 +4898,13 @@ void sqrtRealMatrix(const real34Matrix_t *matrix, real34Matrix_t *res) {
       }
       realSquareRoot(&a, &a, &ctxtReal39);
       realToReal34(&a, res->matrixElements + (i * n + i));
+    }
+    return;
+  }
+
+  if(n == 2 && sqrtSymmetricRealMatrix2x2(matrix, res)) {
+    if(!verifySqrtMatrix(matrix, res, NULL, NULL)) {
+      goto fail;
     }
     return;
   }
