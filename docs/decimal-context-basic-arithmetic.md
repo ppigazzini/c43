@@ -4,10 +4,10 @@
 
 This analysis covers the user-visible Real34 routes for addition, subtraction,
 multiplication and division, plus the component-wise complex routes which need
-only one real operation per component.  The addition and subtraction audit also
-covers real and complex matrices, mixed scalar/matrix dispatch, and the wide
-`addComplex` and `subComplex` helpers.  It excludes angle conversion, complex
-multiplication, complex division, integers, time, date and strings.
+only one real operation per component.  It also maps angle-tagged and
+scalar/matrix dispatch for these four operations.  The cancellation-sensitive
+complex kernels and matrix products retain their separate analyses.  Integers,
+time, date and strings are outside this analysis.
 
 The accepted result model permits a 39-digit intermediate followed by a
 34-digit conversion even when that sequence differs at the final digit from a
@@ -71,6 +71,34 @@ caller.  Their consumers include solver and graph calculations whose values
 can have more than 34 digits.  Replacing that context with a fixed p34 or p39
 context would narrow those consumers.
 
+## Multiplication and division contexts
+
+The public context choices are:
+
+| Route | Context | Reason |
+| --- | --- | --- |
+| real × real, real / real | p34 | One correctly rounded result operation |
+| real × complex, complex × real, complex / real | p34 per component | Independent result components |
+| complex × complex | p39 | Compensated two-product sums |
+| real / complex | p39 | Squared-norm denominator and two products |
+| complex / complex | p75 | Exact 68-digit products before possibly severe cancellation |
+| one angle and one real | p39 | Arithmetic and angle conversion form one dependency chain |
+| two angles | p34 or p39 | Direct multiplication is one p34 operation; division converts one angle at p39 first |
+
+The p39 complex-multiplication selection follows
+[the complex multiplication analysis](decimal-context-complex-multiply.md).
+The p75 complex-division selection and its cancellation bound follow
+[the complex division analysis](decimal-context-complex-division.md).
+
+For real divided by complex, let `u` be the working unit roundoff.  There is no
+component cancellation: the two numerators are `ac` and `-ad`, while the
+denominator is `c^2 + d^2`.  The denominator relative error is at most
+`2u + u^2`; including the numerator multiplication and final division gives a
+relative error below `4.01u` for p39.  This is below `2.01e-38`, leaving more
+than four guard digits for a Real34 result.  The accepted p39-to-p34 boundary
+exclusion applies.  At p34 this bound exceeds half an output ulp, so p39 is the
+narrowest suitable established context for the chained formula.
+
 ## Matrix routes
 
 The matrix/matrix helpers apply `real34Add` or `real34Subtract` once to each
@@ -91,12 +119,41 @@ matrix element without angle conversion, and matrix results have no angle
 tag.  Existing matrix fixtures establish the same behaviour for degree and
 multiple-of-pi tags in both operand orders.
 
+Multiplication and division use the same raw-number rule for a tagged matrix
+scalar.  The element callback receives an untagged copy of the scalar value.
+Consequently `7:Deg` and `7:MultPi` both act as the coefficient 7; neither is
+converted to the current angular mode.  This established behaviour is retained.
+
+Real matrix scaling uses one p34 multiplication or division per component.
+Complex matrix scaling by a real value either uses independent p34 component
+operations or the p39 general complex helper.  The latter is a chained
+calculation, so p39 is a useful work format under the conversion-cost rule.
+Both choices satisfy the 34-digit result requirement outside the accepted
+p39-to-p34 boundary cases.
+
+When one matrix operand is real and the scalar operand is complex, one factor
+has an exact zero imaginary component.  The p39 complex helper then has no
+numerator cancellation and the `4.01u39` division bound above applies.  No p75
+work is needed for those mixed routes.
+
+For a complex matrix and a complex scalar, either operand order can make a
+quotient component the difference of two 68-digit products.  The former p39
+dispatch retained only about five correct digits in the new cancellation
+examples.  Both public routes now use p75, the narrowest established context
+which represents every input product exactly.  This change applies to
+componentwise scalar/matrix division only; matrix/matrix division remains with
+the matrix linear-algebra implementation.
+
 ## Specials and exponent limits
 
 NaNs, infinities, signed zero, overflow, underflow and subnormal values use the
 project Real34 wrappers and the selected p34 rounding mode.  No wider
 coefficient precision changes the required IEEE result.  With special results
 enabled, signed zeros and non-finite values are retained component by component.
+The real zero-denominator path now delegates its result to `real34Divide`, so
+the quotient sign is the exclusive-or of both operand signs and a NaN numerator
+remains NaN.  The result angle mode follows the same rule as the finite path:
+only an angle numerator divided by an untagged real keeps an angle result.
 With special results disabled, result adjustment reports a positive or negative
 infinity error and restores the inputs; ordinary zero results use the project's
 positive-zero convention.  The same adjustment visits every real or complex
@@ -104,12 +161,15 @@ matrix element.
 
 ## Angle-tagged routes
 
-The angle-tagged scalar paths combine arithmetic with
-`convertAngleFromTo` and use `ctxtReal39`.  Their error includes the conversion
-factor and any range reduction, so the single-operation argument above does
-not establish a narrower context for those paths.  Keeping p39 also avoids a
-chain of p34 conversions.  The accepted p39-to-p34 boundary rule applies when
-the converted result is stored.
+The angle-tagged scalar paths which need unit conversion combine arithmetic
+with `convertAngleFromTo` and use `ctxtReal39`.  Their error includes the
+conversion factor and any range reduction, so the single-operation argument
+above does not establish a narrower context for those paths.  Keeping p39 also
+avoids conversions between chained p34 operations.  Direct multiplication of
+two angles remains one p34 operation and is cost-neutral.  Division of an
+untagged real by a tagged value deliberately uses the stored numeric divisor
+and produces an untagged result.  The accepted p39-to-p34 boundary rule applies
+when a converted result is stored.
 
 ## Verification
 
@@ -122,6 +182,20 @@ The existing file-driven suites exercise the covered routes:
 - `multiplication_real.txt` and the real-scalar cases in
   `multiplication_complex.txt`;
 - `division_real.txt` and the real-scalar cases in `division_complex.txt`.
+
+The multiplication/division closure adds cases to `division_real.txt` and
+`division_complexMatrix.txt`.  The real cases cover all sign combinations for
+finite and infinite numerators over signed zero, NaN over both zero signs, all
+four signed-zero numerator/denominator pairs, both zero signs over NaN, and
+angle-result tags.  The
+matrix cases place the scalar complex-division cancellation examples in both
+operand orders.
+
+On the former source, five new cases failed: three zero-denominator results and
+both matrix cancellation results.  The p39 matrix results retained about five
+correct digits in their small components, with relative errors near `2.5e-6`
+and `2.9e-6`.  Production p75 and wrapper-based zero handling satisfy every
+new case.
 
 The addition/subtraction subset contains 324 successful function invocations.
 The new cases use exact subtraction and scaling by `1e40` to expose result digit

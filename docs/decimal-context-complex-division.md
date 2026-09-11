@@ -8,7 +8,11 @@ This analysis covers the public real34 calculation
 (a+ib)/(c+id)
 \]
 
-through `divCplxCplx` and `divComplexComplex75`. The public route now supplies `ctxtReal75` to the kernel. Scalar-real, integer, matrix, and 159-digit calculations are outside this change.
+through `divCplxCplx` and `divComplexComplex75`. The scalar route supplies
+`ctxtReal75` to the kernel. The same proof now governs complex matrix division
+by a complex scalar and complex scalar division by a complex matrix, since each
+matrix component has four Real34 coefficients. Scalar-real, integer,
+matrix/matrix, and 159-digit calculations are outside this analysis.
 
 For finite real34 inputs and a nonzero denominator, each nonzero 75-digit component has relative error below `1.51e-74`. An exactly zero numerator component remains exactly zero. The result therefore has considerably more than 34 correct significant digits before conversion to real34, including severe component cancellation.
 
@@ -114,13 +118,18 @@ The context change does not alter the kernel's explicit special-value branches:
 - A zero numerator over a finite nonzero denominator returns zero in both components.
 - One infinite numerator component uses the existing zero substitution for the other component before evaluation.
 
-The file-driven tests exercise exact and near cancellation, final real34 overflow and underflow, zero operands, existing infinity cases, and all seven rounding-mode settings.
+The file-driven tests exercise exact and near cancellation, final real34 overflow and underflow, zero operands, existing infinity cases, all seven rounding-mode settings, and both complex scalar/matrix operand orders.
 
 ## Context selection and dependencies
 
 The 75-digit context is the narrowest established context that represents every real34 product exactly. The 34-, 39-, and 51-digit contexts cannot provide the required cancellation guarantee. No wider context is needed for real34 operands.
 
-Other mathematical functions and matrix routes call `divComplexComplex` with contexts selected for their own operand precision. They do not enter the public `divCplxCplx` route and are unchanged. Those callers require separate error analyses because their operands are not necessarily real34 values.
+The two public complex scalar/matrix routes now select p75 explicitly. Mixed
+real-matrix/complex-scalar routes retain p39 because their exact zero imaginary
+coefficient removes component cancellation. Other mathematical functions and
+matrix/matrix routes call `divComplexComplex` with contexts selected for their
+own operand precision. Those callers require separate error analyses because
+their operands are not necessarily Real34 values.
 
 ## Independent and runtime verification
 

@@ -1003,11 +1003,15 @@ void divRealRema(void) {
  * \return void
  ***********************************************/
 void divRemaCplx(void) {
+  complex34Matrix_t matrix;
+
   convertReal34MatrixRegisterToComplex34MatrixRegister(REGISTER_Y, REGISTER_Y);
   if(lastErrorCode != 0) {
     return;
   }
-  divCxmaCplx();
+  linkToComplexMatrixRegister(REGISTER_Y, &matrix);
+  divideComplexMatrix(&matrix, REGISTER_REAL34_DATA(REGISTER_X), REGISTER_IMAG34_DATA(REGISTER_X), &matrix);
+  convertComplex34MatrixToComplex34MatrixRegister(&matrix, REGISTER_X);
 }
 
 
@@ -1019,11 +1023,14 @@ void divRemaCplx(void) {
  * \return void
  ***********************************************/
 void divCplxRema(void) {
+  complex34Matrix_t matrix;
+
   convertReal34MatrixRegisterToComplex34MatrixRegister(REGISTER_X, REGISTER_X);
   if(lastErrorCode != 0) {
     return;
   }
-  divCplxCxma();
+  linkToComplexMatrixRegister(REGISTER_X, &matrix);
+  divideByComplexMatrix(REGISTER_REAL34_DATA(REGISTER_Y), REGISTER_IMAG34_DATA(REGISTER_Y), &matrix, &matrix);
 }
 
 
@@ -1198,8 +1205,12 @@ void divRealCxma(void) {
  ***********************************************/
 void divCxmaCplx(void) {
   complex34Matrix_t matrix;
+  real_t xReal, xImag;
+
   linkToComplexMatrixRegister(REGISTER_Y, &matrix);
-  divideComplexMatrix(&matrix, REGISTER_REAL34_DATA(REGISTER_X), REGISTER_IMAG34_DATA(REGISTER_X), &matrix);
+  real34ToReal(REGISTER_REAL34_DATA(REGISTER_X), &xReal);
+  real34ToReal(REGISTER_IMAG34_DATA(REGISTER_X), &xImag);
+  _divideComplexMatrix(&matrix, &xReal, &xImag, &matrix, &ctxtReal75);
   convertComplex34MatrixToComplex34MatrixRegister(&matrix, REGISTER_X);
 }
 
@@ -1213,8 +1224,12 @@ void divCxmaCplx(void) {
  ***********************************************/
 void divCplxCxma(void) {
   complex34Matrix_t matrix;
+  real_t yReal, yImag;
+
   linkToComplexMatrixRegister(REGISTER_X, &matrix);
-  divideByComplexMatrix(REGISTER_REAL34_DATA(REGISTER_Y), REGISTER_IMAG34_DATA(REGISTER_Y), &matrix, &matrix);
+  real34ToReal(REGISTER_REAL34_DATA(REGISTER_Y), &yReal);
+  real34ToReal(REGISTER_IMAG34_DATA(REGISTER_Y), &yImag);
+  _divideByComplexMatrix(&yReal, &yImag, &matrix, &matrix, &ctxtReal75);
 }
 
 
@@ -1398,21 +1413,21 @@ void divCplxShoI(void) {
  * \return void
  ***********************************************/
 void divRealReal(void) {
-  if(real34IsZero(REGISTER_REAL34_DATA(REGISTER_Y)) && real34IsZero(REGISTER_REAL34_DATA(REGISTER_X))) {
+  angularMode_t yAngularMode, xAngularMode;
+
+  yAngularMode = getRegisterAngularMode(REGISTER_Y);
+  xAngularMode = getRegisterAngularMode(REGISTER_X);
+
+  if(real34IsZero(REGISTER_REAL34_DATA(REGISTER_X))) {
     if(getSystemFlag(FLAG_SPCRES)) {
-      convertRealToReal34ResultRegister(const_NaN, REGISTER_X);
+      real34Divide(REGISTER_REAL34_DATA(REGISTER_Y), REGISTER_REAL34_DATA(REGISTER_X), REGISTER_REAL34_DATA(REGISTER_X));
+      setRegisterAngularMode(REGISTER_X, yAngularMode != amNone && xAngularMode == amNone ? currentAngularMode : amNone);
     }
-    else {
+    else if(real34IsZero(REGISTER_REAL34_DATA(REGISTER_Y))) {
       displayCalcErrorMessage(ERROR_ARG_EXCEEDS_FUNCTION_DOMAIN, ERR_REGISTER_LINE, REGISTER_X);
       #if (EXTRA_INFO_ON_CALC_ERROR == 1)
         moreInfoOnError("In function divRealReal:", "cannot divide 0 by 0", NULL, NULL);
       #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
-    }
-  }
-
-  else if(real34IsZero(REGISTER_REAL34_DATA(REGISTER_X))) {
-    if(getSystemFlag(FLAG_SPCRES)) {
-      realToReal34((real34IsPositive(REGISTER_REAL34_DATA(REGISTER_Y)) ? const_plusInfinity : const_minusInfinity), REGISTER_REAL34_DATA(REGISTER_X));
     }
     else {
       displayCalcErrorMessage(ERROR_ARG_EXCEEDS_FUNCTION_DOMAIN, ERR_REGISTER_LINE, REGISTER_X);
@@ -1423,12 +1438,7 @@ void divRealReal(void) {
   }
 
   else {
-
-
     real_t y, x;
-    angularMode_t yAngularMode, xAngularMode;
-    yAngularMode = getRegisterAngularMode(REGISTER_Y);
-    xAngularMode = getRegisterAngularMode(REGISTER_X);
 
     if(yAngularMode == amNone) { // real / (real or angle)
       real34Divide(REGISTER_REAL34_DATA(REGISTER_Y), REGISTER_REAL34_DATA(REGISTER_X), REGISTER_REAL34_DATA(REGISTER_X));
