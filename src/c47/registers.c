@@ -1384,6 +1384,19 @@ static void adjustRealRegister(calcRegister_t reg, real34_t *val) {
   }
 }
 
+/********************************************//**
+ * \brief round one stored Real34 result to the selected significant digits
+ *
+ * \param[in,out] val stored Real34 result
+ * \return void
+ ***********************************************/
+static void roundReal34ResultToSignificantDigits(real34_t *val) {
+  real_t tmp;
+  real34ToReal(val, &tmp);
+  roundToSignificantDigits(&tmp, &tmp, significantDigits, &ctxtReal34);
+  realToReal34(&tmp, val);
+}
+
 void adjustResult(calcRegister_t res, bool_t dropY, bool_t setCpxRes, calcRegister_t op1, calcRegister_t op2, calcRegister_t op3) {
   uint32_t resultDataType;
   bool_t oneArgumentIsComplex = false;
@@ -1401,6 +1414,46 @@ void adjustResult(calcRegister_t res, bool_t dropY, bool_t setCpxRes, calcRegist
   }
 
   resultDataType = getRegisterDataType(res);
+
+  // Round before checking the public result so an infinity created by SDIGS takes the same special-result route as an infinity created by the function.
+  if(lastErrorCode == 0 && significantDigits > 0 && significantDigits < 34) {
+    switch(resultDataType) {
+      case dtReal34: {
+        roundReal34ResultToSignificantDigits(REGISTER_REAL34_DATA(res));
+        break;
+      }
+
+      case dtComplex34: {
+        roundReal34ResultToSignificantDigits(REGISTER_REAL34_DATA(res));
+        roundReal34ResultToSignificantDigits(REGISTER_IMAG34_DATA(res));
+        break;
+      }
+
+      case dtReal34Matrix: {
+        real34Matrix_t matrix;
+        linkToRealMatrixRegister(res, &matrix);
+        for(uint32_t i = 0; i < matrix.header.matrixRows * matrix.header.matrixColumns; i++) {
+          roundReal34ResultToSignificantDigits(VARIABLE_REAL34_DATA(&matrix.matrixElements[i]));
+        }
+        break;
+      }
+
+      case dtComplex34Matrix: {
+        complex34Matrix_t matrix;
+        linkToComplexMatrixRegister(res, &matrix);
+        for(uint32_t i = 0; i < matrix.header.matrixRows * matrix.header.matrixColumns; i++) {
+          roundReal34ResultToSignificantDigits(VARIABLE_REAL34_DATA(&matrix.matrixElements[i]));
+          roundReal34ResultToSignificantDigits(VARIABLE_IMAG34_DATA(&matrix.matrixElements[i]));
+        }
+        break;
+      }
+
+      default: {
+        break;
+      }
+    }
+  }
+
   if(getSystemFlag(FLAG_SPCRES) == false && lastErrorCode == 0) {
     switch(resultDataType) {
       case dtReal34:
@@ -1461,55 +1514,6 @@ void adjustResult(calcRegister_t res, bool_t dropY, bool_t setCpxRes, calcRegist
   if(setCpxRes && oneArgumentIsComplex && resultDataType != dtString) {
     fnSetFlag(FLAG_CPXRES);
     fnRefreshState();                                 //drJM
-  }
-
-  // Round the register value
-  switch(resultDataType) {
-    real_t tmp;
-
-    case dtReal34: {
-      if(significantDigits == 0 || significantDigits >= 34) {
-        break;
-      }
-
-      real34ToReal(REGISTER_REAL34_DATA(res), &tmp);
-      convertRealToReal34ResultRegister(&tmp, res);
-      break;
-    }
-
-    case dtComplex34: {
-      if(significantDigits == 0 || significantDigits >= 34) {
-        break;
-      }
-
-      real34ToReal(REGISTER_REAL34_DATA(res), &tmp);
-      convertRealToReal34ResultRegister(&tmp, res);
-      real34ToReal(REGISTER_IMAG34_DATA(res), &tmp);
-      convertRealToImag34ResultRegister(&tmp, res);
-      break;
-    }
-
-    case dtReal34Matrix: {
-      if(significantDigits == 0 || significantDigits >= 34) {
-        break;
-      }
-
-      rsdRema(significantDigits);
-      break;
-    }
-
-    case dtComplex34Matrix: {
-      if(significantDigits == 0 || significantDigits >= 34) {
-        break;
-      }
-
-      rsdCxma(significantDigits);
-      break;
-    }
-
-    default: {
-      break;
-    }
   }
 
   if(dropY) {

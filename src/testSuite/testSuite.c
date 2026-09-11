@@ -121,6 +121,7 @@ void covBmpName(uint16_t which);
 void covHashBmp(uint16_t which);
 void covRealToDouble(uint16_t unusedButMandatoryParameter);
 void covResultConversion(uint16_t which);
+void covAdjustResult(uint16_t which);
 void covTimerInput(uint16_t unusedButMandatoryParameter);
 
 static const char regNames[] = "XYZTABCDLIJKMNPQRSEFGHOUVW";
@@ -306,6 +307,7 @@ const funcTest_t funcTestNoParam[] = {
   {"fnHashBmpCov",               covHashBmp,                  1 },
   {"fnRealToDoubleCov",          covRealToDouble,             1 },
   {"fnResultConversionCov",      covResultConversion,         1 },
+  {"fnAdjustResultCov",          covAdjustResult,             1 },
   {"fnTimerInputCov",            covTimerInput,                1 },
   {"fnStateRoundtrip",           covStateRoundtrip,           1 },
   {"fnShortIntWSRestoreCov",     covShortIntWordSizeRestore,  1 },
@@ -3909,6 +3911,16 @@ void covResultConversion(uint16_t which) {
       stringToReal("1.2345000000000000000000000000000000000001", &real, &ctxtReal75);
       convertRealToResultRegister(&real, REGISTER_X, amNone);
       break;
+  }
+}
+
+/**
+ * Applies the common result policy to an input supplied by the corpus.
+ */
+void covAdjustResult(uint16_t which) {
+  calcRegister_t result = which == 0 ? REGISTER_X : REGISTER_Y;
+  if(saveLastX()) {
+    adjustResult(result, false, false, result, -1, -1);
   }
 }
 
