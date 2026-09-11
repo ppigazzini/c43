@@ -60,6 +60,7 @@ void covConvToSI(uint16_t itemNr);
 void covConvFromSI(uint16_t itemNr);
 void covStateRoundtrip(uint16_t unusedButMandatoryParameter);
 void covShortIntWordSizeRestore(uint16_t unusedButMandatoryParameter);
+void covConfigRounding(uint16_t which);
 void covEqCalc(uint16_t unusedButMandatoryParameter);
 void covDerivEq(uint16_t order);
 void covSolveRoot(uint16_t which);
@@ -290,6 +291,7 @@ const funcTest_t funcTestNoParam[] = {
   {"fnRealToDoubleCov",          covRealToDouble,             1 },
   {"fnStateRoundtrip",           covStateRoundtrip,           1 },
   {"fnShortIntWSRestoreCov",     covShortIntWordSizeRestore,  1 },
+  {"fnConfigRoundingCov",        covConfigRounding,           1 },
   {"fnEqCalcCov",                covEqCalc,                   1 },
   {"fnVecToEqnRtCov",            covVecToEqnRoundTrip,        1 },
   {"fnDerivEqCov",               covDerivEq,                  1 },
@@ -922,6 +924,44 @@ static void covClobberRegs(void) {
   }
 }
 
+/**
+ * Compare one exact Real34 midpoint operation with the selected neighbour.
+ */
+static bool_t covMidpointRoundsTo(const char *expectedText) {
+  real34_t one, halfUlp, expected, result;
+
+  stringToReal34("1", &one);
+  stringToReal34("5e-34", &halfUlp);
+  stringToReal34(expectedText, &expected);
+  real34Add(&one, &halfUlp, &result);
+  return real34CompareEqual(&result, &expected);
+}
+
+/**
+ * Verify that the public rounding setter and configuration reset update both
+ * the mode index and the Real34 context.
+ */
+void covConfigRounding(uint16_t which) {
+  bool_t correct;
+
+  if(which == 0) {
+    static const bool_t roundsUp[] = { false, true, false, true, false, true, false };
+    correct = true;
+    for(uint16_t rm = 0; rm < nbrOfElements(roundsUp); ++rm) {
+      fnSetRoundingMode(rm);
+      const char *expected = roundsUp[rm] ? "1.000000000000000000000000000000001" : "1";
+      correct = correct && roundingMode == rm && covMidpointRoundsTo(expected);
+    }
+  }
+  else {
+    fnRoundingMode(RM_HALF_UP);
+    resetOtherConfigurationStuff(true);
+    correct = roundingMode == RM_HALF_EVEN && covMidpointRoundsTo("1");
+  }
+  reallocateRegister(REGISTER_X, dtReal34, 0, amNone);
+  int32ToReal34(correct ? 1 : 0, REGISTER_REAL34_DATA(REGISTER_X));
+}
+
 void covStateRoundtrip(uint16_t unusedButMandatoryParameter) {
   // Save the whole calculator state and load it straight back, driving both the serialize half (doSave) and the deserialize half (doLoad,
   // restoreOneSection) of saveRestoreCalcState.c. In the host build the DMCP power_check_screen() guard is compiled out, so doSave runs.
@@ -934,6 +974,7 @@ void covStateRoundtrip(uint16_t unusedButMandatoryParameter) {
   // the load actually reads and restores the file - a no-op load would leave the sentinel and fail the test, rather than passing on state that was simply never
   // changed.
   fnSave(SM_STATE_SAVE);
+  fnRoundingMode(RM_HALF_EVEN);                                 // the load must recover the saved context selection as well as its index
   covClobberRegs();
   fnLoad(LM_STATE_LOAD);
   fnSave(SM_MANUAL_SAVE);
@@ -942,6 +983,9 @@ void covStateRoundtrip(uint16_t unusedButMandatoryParameter) {
   fnLoad(LM_NAMED_VARIABLES);
   fnLoad(LM_SUMS);
   fnLoad(LM_SYSTEM_STATE);
+  const bool_t roundingRestored = roundingMode == RM_HALF_UP && covMidpointRoundsTo("1.000000000000000000000000000000001");
+  reallocateRegister(REGISTER_X, dtReal34, 0, amNone);
+  int32ToReal34(roundingRestored ? 1 : 0, REGISTER_REAL34_DATA(REGISTER_X));
 }
 
 void covShortIntWordSizeRestore(uint16_t unusedButMandatoryParameter) {

@@ -329,7 +329,6 @@ AMORTP2,                             xxx,        12,                            
 
 void Sett(int16_t grp) {
   int16_t ptr = -1;
-  real_t realt;
 
   while(Settings[++ptr*(_numberOfGrps+2) + 0] != 0) {
     if(Settings[  ptr*(_numberOfGrps+2) + 1 + grp] != xxx) {
@@ -375,9 +374,8 @@ void Sett(int16_t grp) {
         case RESERVED_VARIABLE_PV     :
         case RESERVED_VARIABLE_PPERONA:
         case RESERVED_VARIABLE_CPERONA: {
-            int32ToReal(Settings[ptr*(_numberOfGrps+2) + 1 + grp], &realt);
             reallocateRegister(Settings[ptr*(_numberOfGrps+2) + 0], dtReal34, 0, amNone);
-            realToReal34(&realt, REGISTER_REAL34_DATA(Settings[ptr*(_numberOfGrps+2) + 0]));
+            int32ToReal34(Settings[ptr*(_numberOfGrps+2) + 1 + grp], REGISTER_REAL34_DATA(Settings[ptr*(_numberOfGrps+2) + 0]));
             #if defined(PC_BUILD) && (VERBOSE_LEVEL > -1)
               printf("Sett1A Register %d = ", Settings[ptr*(_numberOfGrps+2) + 0]);
               printRegisterToConsole(Settings[ptr*(_numberOfGrps+2) + 0], " : ", "\n");
@@ -448,7 +446,7 @@ void Sett(int16_t grp) {
 
     Sett(_JM);
 
-    roundingMode = RM_HALF_UP;
+    setRoundingMode(RM_HALF_UP);
     if(!isR47FAM) {
       fnKeysManagement(ITM_RIBBON_C47PL);
     } else {
@@ -762,6 +760,10 @@ void fnGetRoundingMode(uint16_t unusedButMandatoryParameter) {
 }
 
 
+void setRoundingMode(uint16_t RM) {
+  roundingMode = RM;
+  ctxtReal34.round = roundingModeTable[RM];
+}
 
 void fnSetRoundingMode(uint16_t RM) {
   if(displayRoundActive()) {
@@ -769,7 +771,7 @@ void fnSetRoundingMode(uint16_t RM) {
     temporaryInformation = TI_DISPLAY_ROUNDING_MODE_ONLY;
     return;
   }
-  roundingMode = RM;
+  setRoundingMode(RM);
   temporaryInformation = TI_ROUNDING_MODE_ONLY;                                 // a mode key of RMODE sets the mode outright, so the X content is not part of the reading
 }
 
@@ -1006,8 +1008,7 @@ void fnSetFractionDigits(uint16_t S) {
 
 void fnRoundingMode(uint16_t RM) {
   if(RM < nbrOfElements(roundingModeTable)) {
-    roundingMode = RM;
-    ctxtReal34.round = roundingModeTable[RM];
+    setRoundingMode(RM);
   }
   else {
     sprintf(errorMessage, commonBugScreenMessages[bugMsgValueFor], "fnRoundingMode", RM, "RM");
@@ -1145,6 +1146,9 @@ void fnSetISM(uint16_t regist) {
         break;
       }
     }
+  }
+  else if(lastErrorCode == ERROR_NONE) {
+    displayCalcErrorMessage(ERROR_OUT_OF_RANGE, ERR_REGISTER_LINE);
   }
 }
 
@@ -1677,7 +1681,7 @@ void resetOtherConfigurationStuff(bool_t allowUserKeys) {
 
   shortIntegerMode = SIM_2COMPL;                              //64:2
   fnSetWordSize(64);
-  roundingMode = RM_HALF_EVEN;
+  setRoundingMode(RM_HALF_EVEN);
   pcg32_srandom(0x1963073019931121ULL, 0x1995062319981019ULL); // RNG initialisation
   exponentHideLimit = 0;
   lastCenturyHighUsed = 0;

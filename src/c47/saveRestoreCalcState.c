@@ -2822,6 +2822,7 @@ int64_t stringToInt64(const char *str) {
             if(roundingMode > RM_FLOOR) {
               roundingMode = RM_HALF_EVEN;
             }
+            setRoundingMode(roundingMode);
           }
           else if(strcmp(aimBuffer, "displayStack"                ) == 0) { displayStack               = toUint8(tmpString);  }
           else if(strcmp(aimBuffer, "displayRoundingMode"         ) == 0) { displayRoundingMode        = toUint8(tmpString);

@@ -98,6 +98,7 @@ void     fnGetRoundingMode            (uint16_t unusedButMandatoryParameter);
  *
  * \param[in] RM uint16_t
  ***********************************************/
+void     setRoundingMode              (uint16_t RM);
 void     fnSetRoundingMode            (uint16_t RM);
 void     fnSetRoundingModeM           (uint16_t unusedButMandatoryParameter);
 void     fnSetRoundingModeRegist      (uint16_t regist);
