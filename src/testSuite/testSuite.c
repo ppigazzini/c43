@@ -6160,22 +6160,23 @@ void checkExpectedOutParameter(char *p) {
   //Checking error code
   else if(strcmp(l, "EC") == 0) {
     if(   (r[0] >= '0' && r[0] <= '9' && r[1] == 0)
-       || (r[0] >= '0' && r[0] <= '9' && r[1] >= '0' && r[1] <= '9' && r[2] == 0)) {
+       || (r[0] >= '0' && r[0] <= '9' && r[1] >= '0' && r[1] <= '9' && r[2] == 0)
+       || (r[0] >= '0' && r[0] <= '9' && r[1] >= '0' && r[1] <= '9' && r[2] >= '0' && r[2] <= '9' && r[3] == 0)) {
       uint16_t ec = atoi(r);
 
-      if(ec <= NUMBER_OF_ERROR_CODES) {
+      if(ec < NUMBER_OF_ERROR_CODES) {
         if(lastErrorCode != ec) {
           printf("\nLast error code should be %u (%s) but it is %u (%s)!\n", ec, errorMessageOf(ec), lastErrorCode, errorMessageOf(lastErrorCode));
           abortTest();
         }
       }
       else {
-        printf("\nMalformed error code checking. The rvalue must be a number from 0 to 28.\n");
+        printf("\nMalformed error code checking. The rvalue must be a number from 0 to %u.\n", NUMBER_OF_ERROR_CODES - 1);
         abortTest();
       }
     }
     else {
-      printf("\nMalformed error code checking. The rvalue must be a number from 0 to 28.\n");
+      printf("\nMalformed error code checking. The rvalue must be a number from 0 to %u.\n", NUMBER_OF_ERROR_CODES - 1);
       abortTest();
     }
   }
