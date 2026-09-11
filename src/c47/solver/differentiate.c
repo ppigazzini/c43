@@ -10,6 +10,9 @@
 #define DERIV_FIRST_SHIFT       1   // h starts at x/10, the coarsest step a 15 point stencil is worth taking
 #define DERIV_LAST_SHIFT       16   // and stops at x*1e-16, the step this engine used for every stencil before the ladder
 #define DERIV_TOLERANCE_DIGITS 32   // digits a sample carries, less one for the coefficient sum, which is what two estimates are compared against
+#define DERIV_WORK_REALS       (8 + MAX_F_EVAL)   // calcDeriv's heap block: eight reals, then fx
+
+_Static_assert(sizeof(real_t) == REAL_SIZE_IN_BYTES(75), "fx is indexed as a real_t array");
 
 
 #if 0
@@ -394,17 +397,31 @@ static void calcFuncValues(calcRegister_t label, calcRegister_t variable, const 
 
 // Evaluate the function at stencil points and compute "best" estimate
 static void calcDeriv(calcRegister_t label, const FINITE_DIFF_COEFF *const *finDiff) {
-  real_t x, h, probeValue, estimate, coarse, gap, best, bestGap, fx[MAX_F_EVAL];
+  // One heap block for the working reals: this frame is on the stack under every sample and every nested derivative. Freed at freeWork.
+  uint8_t *const work = allocC47Blocks(DERIV_WORK_REALS * REAL_SIZE_IN_BLOCKS(75));
+  if(work == NULL) {
+    displayCalcErrorMessage(ERROR_RAM_FULL, ERR_REGISTER_LINE, REGISTER_X);
+    return;
+  }
+  REAL_T_IN(work, 75, 0, x);
+  REAL_T_IN(work, 75, 1, h);
+  REAL_T_IN(work, 75, 2, probeValue);
+  REAL_T_IN(work, 75, 3, estimate);
+  REAL_T_IN(work, 75, 4, coarse);
+  REAL_T_IN(work, 75, 5, gap);
+  REAL_T_IN(work, 75, 6, best);
+  REAL_T_IN(work, 75, 7, bestGap);
+  REAL_T_IN(work, 75, 8, fx);   // MAX_F_EVAL samples
   snap_t savedRegister;
   calcRegister_t variable = INVALID_VARIABLE;
   bool_t userStep = false, usesDelta = false;
   int i, shift, stencil, coarseStencil = -1, coarseShift = 0, bestShift = 0, lastShift = deriv_last_shift();
 
-  if(!getRegisterAsReal(REGISTER_X, &x)) {
-    return;
+  if(!getRegisterAsReal(REGISTER_X, x)) {
+    goto freeWork;
   }
 
-  if(!realIsSpecial(&x)) {
+  if(!realIsSpecial(x)) {
     if(currentSolverStatus & SOLVER_STATUS_USES_FORMULA) {
       usesDelta = deriv_formula_uses_delta();
     }
@@ -414,10 +431,10 @@ static void calcDeriv(calcRegister_t label, const FINITE_DIFF_COEFF *const *finD
       lastErrorCode = ERROR_NONE;
       variable = deriv_pgm_variable(label, &usesDelta);
       if(lastErrorCode != ERROR_NONE) {   // no room for the MVAR: the user is told, rather than given the wrong answer a fall back to the stack would return
-        return;
+        goto freeWork;
       }
       lastErrorCode = probeError;
-      if(variable != INVALID_VARIABLE && !getRegisterAsRealQuiet(variable, &probeValue)) {
+      if(variable != INVALID_VARIABLE && !getRegisterAsRealQuiet(variable, probeValue)) {
         variable = INVALID_VARIABLE;   // differentiate only with respect to something numeric
       }
     }
@@ -432,13 +449,13 @@ static void calcDeriv(calcRegister_t label, const FINITE_DIFF_COEFF *const *finD
         printf("f[x+%dh] = %s\n", i - MAX_ORDER, decNumberToString(fx+i, buf));
       }
       for(i=0; finDiff[i] != NULL; i++) {
-        if(calcOneDeriv(finDiff[i], fx, &h, &x, &ctxtReal39)) {
-          printf("df/dx = %s\t(%s)\n", decNumberToString(&x, buf), finDiff[i]->desc);
+        if(calcOneDeriv(finDiff[i], fx, h, x, &ctxtReal39)) {
+          printf("df/dx = %s\t(%s)\n", decNumberToString(x, buf), finDiff[i]->desc);
         }
       }
     }
 #endif
-    userStep = deriv_user_step(&h, usesDelta);
+    userStep = deriv_user_step(h, usesDelta);
 
     // Walk the step down a decade at a time. Each step gives one estimate, and two estimates from the same stencil that agree say the coarser step's truncation is
     // already lost in the noise, so the coarser one is taken: it is the one that threw away the fewest digits. A step the user set is taken as it stands, so the
@@ -452,16 +469,16 @@ static void calcDeriv(calcRegister_t label, const FINITE_DIFF_COEFF *const *finD
         saveRegisterSnapshot(variable, &savedRegister);
       }
       if(!userStep) {
-        realCopy(&x, &h);   // the step is relative to x, and at x = 0 it collapses and the weighted sum would be divided by zero
-        if(realIsZero(&h)) {
-          realCopy(const_1, &h);
+        realCopy(x, h);   // the step is relative to x, and at x = 0 it collapses and the weighted sum would be divided by zero
+        if(realIsZero(h)) {
+          realCopy(const_1, h);
         }
-        h.exponent -= shift;
+        h->exponent -= shift;
       }
 
       // Compute the function at the finite difference points
       saveForUndo();
-      calcFuncValues(label, variable, &x, fx, &h, &ctxtReal39);
+      calcFuncValues(label, variable, x, fx, h, &ctxtReal39);
       undo();
       if(variable != INVALID_VARIABLE) {   // undo() rolls back the stack only, so the sampled variable is put back here
         restoreRegisterSnapshot(variable, &savedRegister);
@@ -473,7 +490,7 @@ static void calcDeriv(calcRegister_t label, const FINITE_DIFF_COEFF *const *finD
       // Try finite differences until we get a result
       stencil = -1;
       for(i=0; finDiff[i] != NULL; i++) {
-        if(calcOneDeriv(finDiff[i], fx, &h, &estimate, &ctxtReal39)) {
+        if(calcOneDeriv(finDiff[i], fx, h, estimate, &ctxtReal39)) {
           stencil = i;
           break;
         }
@@ -485,22 +502,22 @@ static void calcDeriv(calcRegister_t label, const FINITE_DIFF_COEFF *const *finD
         continue;
       }
       if(userStep) {
-        realCopy(&estimate, &x);
+        realCopy(estimate, x);
         goto found;
       }
       if(stencil == coarseStencil) {
-        if(deriv_agrees(&coarse, &estimate, shift, finDiff[stencil]->order, &gap)) {
+        if(deriv_agrees(coarse, estimate, shift, finDiff[stencil]->order, gap)) {
           goto settled;
         }
         // The two are a decade apart, so the gap between them is smallest where the truncation of the coarser one and the cancellation of the finer one balance.
         // The coarser member of the closest pair is therefore the best the ladder saw, and it is what the answer falls back to when no pair ever agrees.
-        if(bestShift == 0 || realCompareAbsLessThan(&gap, &bestGap)) {
-          realCopy(&coarse, &best);
-          realCopy(&gap, &bestGap);
+        if(bestShift == 0 || realCompareAbsLessThan(gap, bestGap)) {
+          realCopy(coarse, best);
+          realCopy(gap, bestGap);
           bestShift = coarseShift;
         }
       }
-      realCopy(&estimate, &coarse);
+      realCopy(estimate, coarse);
       coarseStencil = stencil;
       coarseShift = shift;
     }
@@ -508,17 +525,17 @@ static void calcDeriv(calcRegister_t label, const FINITE_DIFF_COEFF *const *finD
       goto noResult;
     }
     if(bestShift != 0) {   // the ladder ran out without a pair ever agreeing, so the closest pair is as near as this function gets
-      realCopy(&best, &coarse);
+      realCopy(best, coarse);
       coarseShift = bestShift;
     }
 
 settled:                      // the coarser of the two estimates is the answer, and its own step is what the display reports
-    realCopy(&x, &h);
-    if(realIsZero(&h)) {
-      realCopy(const_1, &h);
+    realCopy(x, h);
+    if(realIsZero(h)) {
+      realCopy(const_1, h);
     }
-    h.exponent -= coarseShift;
-    realCopy(&coarse, &x);
+    h->exponent -= coarseShift;
+    realCopy(coarse, x);
     goto found;
   }
   goto noResult;
@@ -529,7 +546,7 @@ found:
     decContext c = ctxtReal4;
     c.digits = 2;
     real_t hh;
-    realPlus(&h, &hh, &c);
+    realPlus(h, &hh, &c);
     strcpy(errorMessage, STD_delta "=");
     decNumberToString(&hh, errorMessage + stringByteLength(errorMessage));
     strcat(errorMessage, "; ");
@@ -538,11 +555,14 @@ found:
 
 noResult:;
   // No estimate possible
-  realSetNaN(&x);
+  realSetNaN(x);
   //Add string, for display at TI
   errorMessage[0] = 0;
 
 finish:
-  convertRealToResultRegister(&x, REGISTER_X, amNone);
+  convertRealToResultRegister(x, REGISTER_X, amNone);
+
+freeWork:
+  freeC47Blocks(work, DERIV_WORK_REALS * REAL_SIZE_IN_BLOCKS(75));
 }
 
