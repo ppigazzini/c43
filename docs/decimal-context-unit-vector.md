@@ -1,11 +1,11 @@
-# Decimal context analysis for scalar complex unit vector
+# Decimal context analysis for unit vectors
 
 ## Scope
 
-This analysis covers `unitVectorCplx`, including its use as the complex sign operation. Real and complex matrix normalisation contains length-dependent sums and
-remains a separate lower-priority task. Scalar real and integer values are rejected by the unit-vector command.
+This analysis covers `unitVectorCplx`, including its use as the complex sign operation, and the real and complex matrix routes `unitVectorRema` and
+`unitVectorCxma`. Scalar real and integer values are rejected by the unit-vector command.
 
-## Recommendation
+## Scalar recommendation
 
 Keep all five arithmetic operations in `ctxtReal39`. This is the narrowest suitable established context among 34, 39, 51 and 75 digits. It retains a relative
 working error below `1.51E-38` for each non-zero result component and its wide exponent range contains every intermediate formed from decimal128 inputs. The
@@ -99,7 +99,64 @@ The zero vector has no defined direction. The existing primitive sequence return
 magnitude ratio in decimal arithmetic: the corresponding division forms `infinity/infinity`, while a finite component divided by an infinite norm becomes zero.
 No context width changes these classifications.
 
+## Matrix normalisation
+
+Let `m` be the number of squared real components.  A real matrix has one
+component per entry; a complex matrix has two.  Available storage gives
+`m < 16384` for either route.  Both routes evaluate
+
+```text
+S = sum(x_j^2)
+N = sqrt(S)
+u_j = x_j/N
+```
+
+in `ctxtReal39`.  The terms in `S` are nonnegative, so cancellation cannot
+amplify the summation error.  With `u39=5E-39`, the ordinary dot-product bound
+is
+
+```text
+|S_hat-S|/S <= gamma_m,
+gamma_m = m*u39/(1-m*u39) < 8.20E-35.
+```
+
+Square-root sensitivity divides the leading summation error by two.  Including
+the rounded square root and the closing division gives a conservative relative
+component error below `4.2E-35` for each nonzero finite output component.  This
+is less than one tenth of Real34 unit roundoff.  P39 is therefore the narrowest
+established context for matrix normalisation.  P51 and p75 reduce an error that
+already has a 34-digit margin.
+
+A p34 arithmetic operation is cost-neutral when used alone.  Matrix
+normalisation is a dependent chain with as many as 16384 products and
+additions, followed by a square root and divisions.  P34 adds no work digit and
+has no execution-time advantage for this chain.  Its positive summation bound
+is also about `8.20E-30`, before the closing operations.
+
+The p39 exponent range contains every Real34 square.  Summing fewer than 16384
+terms can add at most five adjusted-exponent places.  The matrix norm and every
+finite quotient therefore remain inside the p39 range.  P34 can underflow or
+overflow the first square even though the unit-vector entries are near one.
+
+For a finite complex matrix, division by the real norm now uses one direct
+division per component.  The general complex-division kernel previously
+formed the norm square and two products before its two divisions.  Removing
+those exact-real-denominator operations reduces the arithmetic count and its
+rounding contribution.  A special numerator or norm still uses the general
+kernel, preserving its established NaN and infinity classifications.  A zero
+norm produces NaN components, as on the scalar route, and a finite nonzero norm
+preserves signed zero.
+
 ## Tests
 
-`unitVector.txt` checks the independently calculated finite result under all seven modes using subtraction and scaling, equal minimum and maximum components,
-extreme component imbalance under nearest and directed rounding, and the zero vector. The settled 39-digit implementation succeeds in all 45 focused cases.
+`unitVector.txt` checks the independently calculated scalar result under all
+seven modes using subtraction and scaling, equal minimum and maximum
+components, extreme component imbalance under nearest and directed rounding,
+and the zero vector.  The matrix cases repeat the full-exponent checks for real
+and complex matrices, amplify the scalar discriminator after placing it in a
+real matrix, and cover zero, signed zero, NaN, and infinity.
+
+A deliberate p34 matrix mutation succeeds in 50 of 56 checks from the first
+matrix corpus.  It fails all four full-exponent cases and both amplified
+finite-result cases.  The selected p39 implementation with the direct finite
+complex divisions succeeds in all 60 checks.
