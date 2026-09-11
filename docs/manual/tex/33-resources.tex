@@ -8,8 +8,7 @@
 \item \textbf{R47v0 Reference pages} (the source for most of this
 manual, including full annunciator, flag, error, function, and menu
 lists): \url{https://47calc.com/doc/doc.html}.
-\item \textbf{C47 community wiki} (the source for most of the
-narrative chapters): \url{https://gitlab.com/h2x/c47-wiki/-/wikis/home}.
+\item \textbf{C47 community wiki}: \url{https://gitlab.com/h2x/c47-wiki/-/wikis/home}.
 \item \textbf{C47 unofficial wiki on Miraheze}: \url{https://c47.miraheze.org}.
 \item \textbf{47calc.com FAQ}: \url{https://47calc.com/faq.html}.
 \item \textbf{c43 application notes} --- 28 worked examples and
@@ -87,11 +86,10 @@ library that underpins the 34-digit precision.
 
 \section{Credits}
 
-This compilation rests on the work of many --- those who built the
+This manual draws on the
 \href{https://gitlab.com/h2x/c47-wiki/-/wikis/home}{C47/R47 community
-wiki} it draws on, and those who have since read, corrected and
-extended this manual's own source (in alphabetical order, with their
-git pseudonyms where applicable):
+wiki} and on everyone who has read, corrected and extended it (in
+alphabetical order, with their git pseudonyms where applicable):
 
 \begin{itemize}[leftmargin=*,nosep]
 \item \textbf{Ralf Ahlbrink} (\texttt{@raprism}) --- structural
@@ -132,14 +130,8 @@ in Free42. The \texttt{decNumber} library is by M.~Cowlishaw
 (IBM, ICU License). The C47 display-font family was hand-crafted
 by the C47 team using FontCreator/FontForge.
 Apologies in advance for any contributor omitted here ---
-please raise an issue on the wiki repository and the next edition
+please open an issue in the c43 repository and the next edition
 will fix it.
-
-This document is a compilation; nothing in it is original
-mathematical or technical content. Where it adds value is in the
-curation: bringing the upstream reference pages and the more
-conversational community wiki into a single book-length narrative,
-in the style of the WP\,34S Owner's Manual.
 
 \subsection{Reference-data provenance}
 
@@ -151,17 +143,14 @@ from. This edition was compiled against:
 \IfFileExists{../input/provenance.tex}{%
   \input{../input/provenance.tex}%
 }{%
-  % No generated provenance (input/ is gitignored, so this is every CI
-  % build). Fall back to the hand-maintained firmware macros rather than
-  % printing nothing --- the firmware version is the fact a reader
-  % actually needs, and it is also stamped on page 2.
+  % No generated provenance (nothing writes input/provenance.tex in
+  % this tree). Fall back to the hand-maintained firmware macros rather
+  % than printing nothing --- the firmware version is the fact a reader
+  % needs, and it is also stamped on page 2.
   \begin{description}
     \item[Calculator firmware] c43/c47 \fwVersion\ (branch
       \texttt{\fwBranch}, commit \texttt{\fwCommit}, \fwDate)
   \end{description}
-  \noindent\emph{Built without the RefDB47 reference database, so the
-  database and application-note revisions are not recorded here. Run
-  \texttt{make refdb47-data} and rebuild for the complete set.}
 }
 
 \section{Licence}
@@ -177,17 +166,13 @@ text.
 
 \section{Final note}
 
-If you find errors, missing or misleading explanations about calculator
-functions, then please create \emph{preferably} a merge request with direct
-\texttt{tex}-file changes or a description of suggested changes in
-\texttt{tex/TODO.md}. Do this for the \emph{LaTeX} branch of
-\href{https://gitlab.com/h2x/c47-wiki}{the `C47 Wiki' Gitlab repository}.
-Another option would be to create an issue (via `Work Items') on this Gitlab
-site, but due to the additional work, attention and editing actions can be
-significantly delayed. If you have any questions about procedures, you can post
-in the SwissMicros forum, section `R47/C47'.
+If you find errors, or missing or misleading explanations, please
+\href{https://gitlab.com/rpncalculators/c43/-/issues/new?issue[label_names][]=documentation}{open
+an issue} with the label \texttt{documentation}, or a merge request
+against \texttt{docs/manual/}, at
+\url{https://gitlab.com/rpncalculators/c43}. Questions about the
+calculator are welcome in the SwissMicros forum, section `R47/C47'.
 
-The upstream reference and ultimately the source code is the source of truth;
-this manual is a community compilation that aims to track it.
+The source code is the source of truth.
 
 `Happy calculating!'

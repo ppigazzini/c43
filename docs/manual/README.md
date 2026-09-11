@@ -1,11 +1,7 @@
-# C47 & R47 Calculator — Unofficial Owner's Manual — Source Bundle
+# C47 & R47 Calculator: Owner's Manual source
 
 A ~260-page LaTeX manual for the SwissMicros C47 (DM42 / DM42n) and
 R47 calculator firmware.
-
-The title still says *Unofficial*. Whether it stays is the open question
-of the merge request that brought the document here, and it is the
-maintainers' to answer.
 
 **Writing for the manual?** Start with [`doc/authoring.md`](doc/authoring.md)
 — the contributor orientation (conventions in one minute, the `.sty`
@@ -289,13 +285,6 @@ R47v0 reference pages and C47 community wiki.
 - the [WP\,34S Owner's Manual](https://literature.hpcalc.org/items/2265),
   edition 3.3 (unofficial) — structural template for this manual
 - the [c43 source tree](https://gitlab.com/rpncalculators/c43)
-
-## Other branches in this repository
-
-- **`main`** — the community-wiki container (this branch's original
-  purpose). The wiki pages live in the GitLab Wiki UI, not in tree.
-- **`Wiki-to-ConTeXt`** — a parallel ConTeXt-based rendering of the
-  wiki content (`Wiki-edited.{tex,pdf}`).
 
 ## Conventions inside the manual
 

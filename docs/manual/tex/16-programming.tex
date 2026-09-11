@@ -1071,7 +1071,7 @@ makes one pass (\autoref{sec:struct-for}) --- becomes the \cmd{IF}
 that guards it:
 
 % unbreakable: the listing must survive a copy-paste out of the PDF in
-% one piece (tex/CLAUDE.md, "rejig round-trip requirement"), and a page
+% one piece (it must round-trip through rejig), and a page
 % number landing between two steps breaks that.
 \begin{example}[unbreakable]
 \rpnprogram{fibS}
@@ -1472,7 +1472,7 @@ rather than inline \texttt{rpncode} blocks. The chapter still renders
 the program identically; what changes is that the same text the reader
 sees is also executed by the c43 \texttt{t47} headless build, against
 a list of inputs and expected stacks declared in
-\texttt{tex/programs/\textit{NAME}/meta.toml}. A wiki contributor runs
+\texttt{tex/programs/\textit{NAME}/meta.toml}. A contributor runs
 \texttt{make refdb47-check-programs}; the listing is verified to do
 what the prose claims, or the build reports the discrepancy.
 
