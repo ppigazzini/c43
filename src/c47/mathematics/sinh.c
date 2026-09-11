@@ -62,18 +62,38 @@ void sinhCoshCplx(trigType_t trigType) {
     return;
   }
 
-  WP34S_SinhCosh(&a, &sinha, &cosha, &ctxtReal39);
-  C47_WP34S_Cvt2RadSinCosTan(&b, amRadian, &sinb, &cosb, NULL, &ctxtReal39);
+  if(realIsInfinite(&a) && realIsSpecial(&b)) {
+    const bool_t negative = realIsNegative(&a);
 
-  if(trigType == trigSin) {
-    // sinh(a + i b) = sinh(a) cos(b) + i cosh(a) sin(b)
-    multiplyHyperbolicByTrig(&sinha, &cosb, &a);
-    multiplyHyperbolicByTrig(&cosha, &sinb, &b);
+    realSetPlusInfinity(&a);
+    if(trigType == trigSin && negative) {
+      realSetNegativeSign(&a);
+    }
+    realSetNaN(&b);
   }
-  else {
-    // cosh(a + i b) = cosh(a) cos(b) + i sinh(a) sin(b)
-    multiplyHyperbolicByTrig(&cosha, &cosb, &a);
-    multiplyHyperbolicByTrig(&sinha, &sinb, &b);
+  else if(realIsZero(&a) && realIsSpecial(&b)) {
+    if(trigType == trigSin) {
+      realSetNaN(&b);
+    }
+    else {
+      realCopy(&a, &b);
+      realSetNaN(&a);
+    }
+  }
+  else if(!(realIsNaN(&a) && realIsZero(&b))) {
+    WP34S_SinhCosh(&a, &sinha, &cosha, &ctxtReal39);
+    C47_WP34S_Cvt2RadSinCosTan(&b, amRadian, &sinb, &cosb, NULL, &ctxtReal39);
+
+    if(trigType == trigSin) {
+      // sinh(a + i b) = sinh(a) cos(b) + i cosh(a) sin(b)
+      multiplyHyperbolicByTrig(&sinha, &cosb, &a);
+      multiplyHyperbolicByTrig(&cosha, &sinb, &b);
+    }
+    else {
+      // cosh(a + i b) = cosh(a) cos(b) + i sinh(a) sin(b)
+      multiplyHyperbolicByTrig(&cosha, &cosb, &a);
+      multiplyHyperbolicByTrig(&sinha, &sinb, &b);
+    }
   }
 
   convertComplexToResultRegister(&a, &b, REGISTER_X);

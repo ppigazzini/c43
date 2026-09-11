@@ -45,6 +45,23 @@ static void tanhCplx(void) {
 uint8_t TanhComplex(const real_t *xReal, const real_t *xImag, real_t *rReal, real_t *rImag, realContext_t *realContext) {
   real_t negImag, tanReal, tanImag;
 
+  if(realIsNaN(xReal) && realIsZero(xImag)) {
+    realCopy(xImag, rImag);
+    realSetNaN(rReal);
+    return ERROR_NONE;
+  }
+
+  if(realIsInfinite(xReal) && realIsSpecial(xImag)) {
+    const bool_t negative = realIsNegative(xReal);
+
+    realCopy(const_1, rReal);
+    if(negative) {
+      realSetNegativeSign(rReal);
+    }
+    realSetZero(rImag);
+    return ERROR_NONE;
+  }
+
   // tanh(z) = -i tan(iz), with iz = -Im(z) + i Re(z).
   realCopy(xImag, &negImag);
   realChangeSign(&negImag);

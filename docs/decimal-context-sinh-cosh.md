@@ -12,6 +12,8 @@ Retain 39 digits for direct scalar and complex Real34 evaluation. This is the na
 
 `WP34S_SinhCosh` must continue to use its caller-supplied context. Wider callers depend on that property.
 
+A single p34 operation has no extra cost. These formulas form chains of at least five arithmetic operations, however, and p34 can add unpack and repack work between those operations. The accuracy experiments already exclude p34, independently of execution cost. P39 supplies the required guard margin without a p34 arithmetic chain.
+
 ## Scalar formulas
 
 For `|x| < 1/2`, the helper evaluates
@@ -69,7 +71,19 @@ P39 is the narrowest established direct context. A deliberate p34 complex mutati
 
 Matrices reuse the same scalar or complex kernel for each element.
 
-## Infinite factors and signed zero
+## Special values and signed zero
+
+Classification, copy, sign, infinity, zero, and NaN operations implement the cases with a special real or imaginary component. They need no decimal context and introduce no rounding error. The direct complex routes now return:
+
+```text
+input                 sinh result       cosh result
+NaN + i(+/-0)         NaN + i(+/-0)     NaN + i(+/-0)
++/-0 + i(NaN/Inf)     +/-0 + iNaN       NaN + i(+/-0)
++Inf + i(NaN/Inf)     +Inf + iNaN       +Inf + iNaN
+-Inf + i(NaN/Inf)     -Inf + iNaN       +Inf + iNaN
+```
+
+The sign of a zero component whose IEC 60559 sign is unspecified follows the corresponding real input. The complex matrix route invokes the same complex function for each element.
 
 IEEE multiplication makes `Infinity * 0` a NaN, but the limiting complex formulas require an exact signed zero when the trigonometric factor is exactly zero. The complex kernel now handles an infinite hyperbolic factor explicitly:
 
@@ -84,3 +98,7 @@ This applies both to infinite real inputs and to finite inputs whose hyperbolic 
 The new cases are in the existing `sinh.txt` and `cosh.txt` file-driven suites. They check all seven scalar output modes through digit 34, ordinary finite complex values through digit 34, infinite real components, exact zero factors, finite overflow, and signed-zero selection.
 
 With the final cases present, the former infinite-factor multiplication succeeds in 312 of 320 focused checks. The revised implementation succeeds in all 320. The p34 scalar experiment succeeds in 313 of the 320 final focused checks, and the p34 complex experiment succeeds in 318 of 320.
+
+The bounded follow-up set combines `sinh.txt`, `cosh.txt`, and `tanh.txt`. Before the special-value repair it succeeds in 193 of 216 checks; all 216 succeed after the repair. The added matrix cases exercise both the real and complex element dispatch.
+
+The clean complete file-driven suite succeeds in all 18,351 checks with zero GMP-owned bytes.

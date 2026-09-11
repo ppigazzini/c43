@@ -10,6 +10,8 @@ The accepted 39-to-34-digit boundary effect is outside this analysis.
 
 Retain 39 digits for public scalar and complex results. This is the narrowest established existing context above the final 34-digit format. Preserve any wider context supplied to `WP34S_Tanh` or `TanhComplex`; the former complex code instead forced all of its operations to 39 digits.
 
+A single p34 operation has no extra cost. The real and complex formulas contain chained arithmetic and can add unpack and repack work at p34. More importantly, the directed-mode experiments and bounds exclude p34 on accuracy grounds. P39 is the minimum useful direct working width.
+
 ## Stable real formula
 
 For `y=|x|`, set
@@ -73,7 +75,18 @@ A deliberate p34 complex mutation fails three of the seven exact ordinary-comple
 
 ## Special values and range
 
-The negative exponential makes `tanh(+/-Infinity)` equal to `+/-1` without a separate magnitude cutoff. A NaN propagates. For complex values, finite imaginary parts beside an infinite real part give the corresponding signed unit real limit and zero imaginary component. An infinite or NaN imaginary part enters the trigonometric special-value behavior documented for tangent.
+Classification and assignment implement the complex cases whose result has a known limiting component:
+
+```text
+input                 result
+NaN + i(+/-0)         NaN + i(+/-0)
++Inf + i(NaN/Inf)     +1 + i0
+-Inf + i(NaN/Inf)     -1 + i0
+```
+
+These operations need no decimal context and introduce no rounding error. Finite real inputs with an infinite or NaN imaginary component continue through the tangent special-value route and return NaN components. The real and complex matrix routes invoke the same element functions as the scalar routes.
+
+The negative exponential makes `tanh(+/-Infinity)` equal to `+/-1` without a separate magnitude cutoff. A NaN propagates. For complex values, finite imaginary parts beside an infinite real part give the corresponding signed unit real limit and zero imaginary component.
 
 The wide argument reducer used by `TanComplex` covers the complete decimal128 imaginary exponent range on builds with sufficient memory. The DM42 reduction limit remains the one documented in the sine/cosine analysis.
 
@@ -81,4 +94,8 @@ The wide argument reducer used by `TanComplex` covers the complete decimal128 im
 
 The new cases are in the existing `tanh.txt` file-driven suite. They check all seven scalar output modes through digit 34, all seven output modes for an ordinary complex value, and the representable imaginary component at `47+i`.
 
-With these cases present, the former complex implementation succeeds in 290 of 291 affected checks and loses the `47+i` component. The revised implementation succeeds in all 291 checks, including the elliptic callers. The final complete-suite result is recorded with the commit.
+With these cases present, the former complex implementation succeeds in 290 of 291 affected checks and loses the `47+i` component. The revised implementation succeeds in all 291 checks, including the elliptic callers.
+
+The bounded follow-up set combines `sinh.txt`, `cosh.txt`, and `tanh.txt`. Before the special-value repair it succeeds in 193 of 216 checks; all 216 succeed after the repair. The added matrix cases exercise both the real and complex element dispatch.
+
+The clean complete file-driven suite succeeds in all 18,351 checks with zero GMP-owned bytes.
