@@ -159,3 +159,48 @@ Out: EC=0
 Func: fnRandomI
 In:  FARG=0 RY=Real:"1" RX=Real:"100"
 Out: EC=0 RX=Real:"14.03867479730860208273123018232058"
+
+; Timer recall converts Real34 hours to milliseconds.  The first value is
+; forty decimal places above the half-millisecond boundary after exact scaling;
+; p34 multiplication loses that direction, while p39 retains it.
+Func: fnTimerInputCov
+In:  RX=Real:"1.388888888888888888888888888888889e-7"
+Out: EC=0 RX=Real:"1"
+Func: fnTimerInputCov
+In:  RX=Real:"1.388888888888888888888888888888888e-7"
+Out: EC=0 RX=Real:"0"
+Func: fnTimerInputCov
+In:  RX=Real:"2.763888888888888888888888888888888e-5"
+Out: EC=0 RX=Real:"99"
+
+; The full uint32 millisecond range is accepted and the next integer rejected.
+Func: fnTimerInputCov
+In:  RX=Real:"1193.046470833333333333333333333333"
+Out: EC=0 RX=Real:"4294967295"
+Func: fnTimerInputCov
+In:  RX=Real:"1193.046471111111111111111111111111"
+Out: EC=8
+Func: fnTimerInputCov
+In:  RX=Time:"4294967.295"
+Out: EC=0 RX=Real:"4294967295"
+Func: fnTimerInputCov
+In:  RX=Time:"4294967.296"
+Out: EC=8
+
+; Signed zero is a valid zero duration.  Specials and negative durations are
+; outside the unsigned timer range.
+Func: fnTimerInputCov
+In:  RX=Real:"-0"
+Out: EC=0 RX=Real:"0"
+Func: fnTimerInputCov
+In:  RX=Time:"-0"
+Out: EC=0 RX=Real:"0"
+Func: fnTimerInputCov
+In:  RX=Real:"-1e-20"
+Out: EC=8
+Func: fnTimerInputCov
+In:  RX=Real:"Infinity"
+Out: EC=8
+Func: fnTimerInputCov
+In:  RX=Real:"NaN"
+Out: EC=8

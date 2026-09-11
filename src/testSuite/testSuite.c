@@ -111,6 +111,7 @@ void covLoadNestedPgms(uint16_t unusedButMandatoryParameter);
 void covBmpName(uint16_t which);
 void covHashBmp(uint16_t which);
 void covRealToDouble(uint16_t unusedButMandatoryParameter);
+void covTimerInput(uint16_t unusedButMandatoryParameter);
 
 static const char regNames[] = "XYZTABCDLIJKMNPQRSEFGHOUVW";
 
@@ -291,6 +292,7 @@ const funcTest_t funcTestNoParam[] = {
   {"fnBmpNameCov",               covBmpName,                  1 },
   {"fnHashBmpCov",               covHashBmp,                  1 },
   {"fnRealToDoubleCov",          covRealToDouble,             1 },
+  {"fnTimerInputCov",            covTimerInput,                1 },
   {"fnStateRoundtrip",           covStateRoundtrip,           1 },
   {"fnShortIntWSRestoreCov",     covShortIntWordSizeRestore,  1 },
   {"fnEqCalcCov",                covEqCalc,                   1 },
@@ -1316,6 +1318,28 @@ void covIterationTi(uint16_t which) {
   reallocateRegister(REGISTER_X, dtReal34, 0, amNone);
   int32ToReal34(temporaryInformation == TI_TRUE ? 1 : 0, REGISTER_REAL34_DATA(REGISTER_X));
   temporaryInformation = TI_NO_INFO;
+}
+
+/********************************************//**
+ * \brief Converts the value in X through the public timer-recall route and
+ * returns the resulting millisecond count in X.
+ *
+ * \param[in] unusedButMandatoryParameter uint16_t
+ * \return void
+ ***********************************************/
+void covTimerInput(uint16_t unusedButMandatoryParameter) {
+  uint32_t value;
+
+  timerStartTime = TIMER_APP_STOPPED;
+  timerValue = 0;
+  fnRecallTimerApp(REGISTER_X);
+  value = timerValue;
+  timerValue = 0;
+
+  if(lastErrorCode == ERROR_NONE) {
+    reallocateRegister(REGISTER_X, dtReal34, 0, amNone);
+    uInt32ToReal34(value, REGISTER_REAL34_DATA(REGISTER_X));
+  }
 }
 
 /********************************************//**
