@@ -72,6 +72,11 @@
     \RequirePackage{lmodern}
 \else
     \RequirePackage{fontspec}
+    % c47glyphs registers the c47fb fallback the faces below are declared with, and a
+    % fallback name that does not exist yet stops the run at \begin{document} with
+    % "invalid font identifier". Loading it here makes the order in the document
+    % irrelevant; it sets no fonts of its own and is safe anywhere.
+    \RequirePackage{c47glyphs}
     \ifcdesign@notefonts
         % --- `note`: the application-note pairing -----------------------
         % Matches upstream c43 docs/appnotes/sources/style/c47appnote.sty
@@ -118,6 +123,7 @@
             ItalicFont     = lmroman10-italic,
             BoldItalicFont = lmroman10-bolditalic,
             SmallCapsFont  = lmromancaps10-regular,
+            RawFeature     = {fallback=c47fb},
             Ligatures      = TeX]
         \setsansfont{Latin Modern Sans}[
             Extension      = .otf,
@@ -125,6 +131,7 @@
             BoldFont       = lmsans10-bold,
             ItalicFont     = lmsans10-oblique,
             BoldItalicFont = lmsans10-boldoblique,
+            RawFeature     = {fallback=c47fb},
             Ligatures      = TeX]
         \setmonofont{Latin Modern Mono}[
             Extension      = .otf,
@@ -132,6 +139,7 @@
             BoldFont       = lmmonolt10-bold,
             ItalicFont     = lmmono10-italic,
             BoldItalicFont = lmmonolt10-boldoblique,
+            RawFeature     = {fallback=c47fb},
             Scale          = 0.95]
         \newfontfamily{\unicodefont}{Latin Modern Sans}[
             Extension      = .otf,

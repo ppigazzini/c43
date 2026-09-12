@@ -1,0 +1,69 @@
+% SPDX-License-Identifier: GFDL-1.3-or-later
+% Copyright 2023--2026 The C47 Development Team and contributors
+%
+% A sample of the calculator's own character set, set in the manual's fonts, to show a writer
+% which glyphs can be typed straight into a chapter. Build it with `make sampleC47font` from
+% docs/manual/; the PDF lands beside the manual's own. The full character set is application
+% note AN0032, which prints every glyph of C47__StandardFont.ttf.
+\documentclass[11pt]{article}
+\usepackage{c47glyphs}
+\usepackage[book]{c47design}
+\usepackage{longtable}
+\usepackage{booktabs}
+
+\newcommand{\nog}{\textcolor{soft}{\sffamily\textendash}}
+
+\begin{document}
+
+\section*{C47 glyphs in the manual's fonts}
+
+Type the character itself. The text faces are Latin Modern, which covers Latin and a few
+symbols, and the calculator's own font sits behind them, so a glyph Latin Modern lacks is
+drawn from C47\_\_StandardFont.ttf instead of being dropped. This works in roman, in sans and
+in \texttt{\textbackslash ttfamily}, and inside \texttt{\textbackslash cmd} and
+\texttt{\textbackslash cmdmenu} with it.
+
+1 k\ensuremath{}ℓ is 1 000 ℓ. The litre sign is ordinary Unicode, U+2113.
+
+Two routes remain for the cases the fallback does not cover.
+
+\begin{itemize}
+  \item \verb|\rsym{X}| sets one glyph in the calculator font at a size matched to the text
+        around it: \rsym{ℓ} \rsym{⎙} \rsym{▢}.
+  \item \verb|\rsym{\char"NNNN}| reaches a code point Unicode does not assign, which no
+        keyboard types: \rsym{\char"0378{}} \rsym{\char"242A{}} \rsym{\char"2435{}}.
+\end{itemize}
+
+The block from 0x0450 is assigned to Cyrillic letters in Unicode, and this font draws the
+calculator's own glyphs there: ѐ ё ђ ѓ є ѕ і ї ј љ њ.
+
+\section*{A sample of the blocks the manual uses}
+
+\begin{longtable}{@{}l*{16}{c}@{}}
+\toprule
+ & 0 & 1 & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9 & A & B & C & D & E & F \\
+\midrule
+\endhead
+0230 & \nog & \nog & Ȳ & ȳ & \nog & \nog & \nog & \nog & \nog & \nog & \nog & \nog & \nog & \nog & \nog & \nog \\
+0390 & ΐ & Α & Β & Γ & Δ & Ε & Ζ & Η & Θ & Ι & Κ & Λ & Μ & Ν & Ξ & Ο \\
+03B0 & ΰ & α & β & γ & δ & ε & ζ & η & θ & ι & κ & λ & μ & ν & ξ & ο \\
+2080 & ₀ & ₁ & ₂ & ₃ & ₄ & ₅ & ₆ & ₇ & ₈ & ₉ & ₊ & ₋ & \nog & \nog & \nog & ₏ \\
+2100 & \nog & \nog & ℂ & \nog & \nog & \nog & \nog & \nog & \nog & \nog & \nog & \nog & \nog & \nog & ℎ & ℏ \\
+2110 & ℐ & \nog & \nog & ℓ & \nog & ℕ & \nog & \nog & \nog & \nog & ℚ & \nog & \nog & ℝ & \nog & \nog \\
+2140 & \nog & \nog & \nog & \nog & \nog & ⅅ & \nog & ⅇ & ⅈ & ⅉ & \nog & \nog & \nog & \nog & \nog & \nog \\
+2190 & ← & ↑ & → & ↓ & ↔ & ↕ & \nog & \nog & \nog & \nog & \nog & \nog & \nog & \nog & \nog & \nog \\
+21C0 & ⇀ & \nog & \nog & \nog & ⇄ & \nog & \nog & \nog & \nog & ⇉ & \nog & ⇋ & ⇌ & \nog & \nog & \nog \\
+2210 & \nog & ∑ & \nog & ∓ & \nog & ∕ & \nog & \nog & ∘ & ∙ & √ & ∛ & ∜ & ∝ & ∞ & ∟ \\
+2220 & ∠ & ∡ & ∢ & ∣ & ∤ & ∥ & ∦ & ∧ & ∨ & ∩ & ∪ & ∫ & ∬ & ∭ & ∮ & ∯ \\
+2390 & \nog & \nog & \nog & ⎓ & \nog & \nog & \nog & \nog & \nog & ⎙ & \nog & \nog & \nog & \nog & \nog & \nog \\
+24D0 & ⓐ & ⓑ & ⓒ & ⓓ & ⓔ & ⓕ & ⓖ & ⓗ & ⓘ & ⓙ & ⓚ & ⓛ & ⓜ & ⓝ & ⓞ & ⓟ \\
+25A0 & \nog & \nog & ▢ & \nog & \nog & \nog & ▦ & \nog & \nog & \nog & ▪ & \nog & \nog & \nog & \nog & \nog \\
+25E0 & \nog & \nog & \nog & \nog & \nog & \nog & \nog & \nog & \nog & \nog & \nog & \nog & \nog & ◭ & ◮ & ◯ \\
+29D0 & \nog & \nog & \nog & \nog & \nog & \nog & ⧖ & \nog & \nog & \nog & \nog & \nog & \nog & \nog & \nog & \nog \\
+\bottomrule
+\end{longtable}
+
+A dash marks a code point the font does not define. AN0032 lists every block and every
+unassigned code.
+
+\end{document}

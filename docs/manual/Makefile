@@ -88,10 +88,17 @@ REFDB47_RUN  = REFDB47_DIR=$(REFDB47_DIR) tools/refdb47
 T47_BINARY ?= $(or $(shell command -v t47),$(shell command -v t47.sh),../../t47)
 
 
-.PHONY: pdf watch clean distclean help refdb47-data refdb47-data-clean
+SAMPLE  := sampleC47font
+
+.PHONY: pdf watch clean distclean help refdb47-data refdb47-data-clean sampleC47font
 
 pdf:
 	$(LATEXMK) $(LMKFLAGS) $(TEXDIR)/$(DOC).tex
+
+# A one-page sample of the calculator's character set in the manual's own fonts, for a writer
+# checking which glyphs can be typed into a chapter. Every glyph of the font is in AN0032.
+sampleC47font:
+	$(LATEXMK) $(LMKFLAGS) $(TEXDIR)/$(SAMPLE).tex
 
 watch:
 	$(LATEXMK) $(LMKFLAGS) -pvc $(TEXDIR)/$(DOC).tex
@@ -334,6 +341,7 @@ refdb47-export-programs:
 help:
 	@echo 'Targets:'
 	@echo '  pdf                  build $(DOC).pdf in repo root (default)'
+	@echo '  sampleC47font        build $(SAMPLE).pdf, the calculator glyph sample'
 	@echo '  watch                rebuild on every source change (latexmk -pvc)'
 	@echo '  clean                remove aux files in $(TEXDIR)/, keep PDF'
 	@echo '  distclean            remove aux files AND the PDF'
