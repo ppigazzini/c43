@@ -20,7 +20,7 @@
 #
 #   cd docs/appnotes/sources/AN0032_Template
 #   zsh ../build-note-100.sh AN-0032-C47-R47-Application-Note-2026-07-29-DE-Template.ltx \
-#       "../../AN0032 2026-08-01 C47 R47 DE Template.pdf"
+#       "../../AN0032-2026-08-01-C47-R47-DE-Template.pdf"
 #
 # Without the second argument the note is built and the result is left beside the source as <note>-out.pdf, and nothing is published or cleared. The
 # published name is never derived: AN0023 is dated 2026-07-30 in its source name and 2026-08-01 in its published one, and its initials differ as well, so
