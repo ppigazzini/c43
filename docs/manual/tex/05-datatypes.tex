@@ -357,6 +357,8 @@ the upstream catalog entry tells you which types are accepted.
 \cmd{NUMBR?} & $X$ is any kind of number. \\
 \cmd{LINT?}  & $X$ is a long integer. \\
 \cmd{SINT?}  & $X$ is a short integer. \\
+\cmd{INT?}   & $X$ is an integer: short, long, or a real whose fractional
+               part is zero. \\
 \cmd{ℝ?}     & $X$ is real (any ADM tag). \\
 \cmd{ANGLE?} & $X$ is real and has an angular tag. \\
 \cmd{ℂ?}     & $X$ is complex. \\
@@ -370,4 +372,5 @@ the upstream catalog entry tells you which types are accepted.
 \bottomrule
 \end{tabularx}
 
-These all read the data type, not the data value and can feed the do-if-true rule (\autoref{sec:diftrue}).
+These test the data type, not the value. Each can feed the do-if-true rule
+(\autoref{sec:diftrue}).
