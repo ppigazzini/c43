@@ -102,15 +102,26 @@ define magnify
 	$(GS) -q -dNOPAUSE -dBATCH -dSAFER -sDEVICE=pdfwrite \
 	  -dAutoRotatePages=/None -dCompatibilityLevel=1.7 -dPDFSETTINGS=/prepress \
 	  -dSubsetFonts=true -dEmbedAllFonts=true \
-	  -sOutputFile=$(1)-scaled.pdf \
+	  -sOutputFile=$(1)115.pdf \
 	  -c "<< /BeginPage { currentpagedevice /PageSize get aload pop 2 div exch 2 div exch 2 copy translate $(SCALE) $(SCALE) scale neg exch neg exch translate } >> setpagedevice" \
 	  -f $(1).pdf
-	mv $(1)-scaled.pdf $(1).pdf
-	@echo "$(1).pdf is the $(SCALE) build"
+	@echo "$(1)115.pdf is the $(SCALE) build of $(1).pdf"
+endef
+
+# The screen size. The page is cut back to the ink plus a margin, so a reader fitting the page
+# to the window gets larger text out of the same type. ONE box is used for the whole file, the
+# union of every page's ink, which is what keeps the enlargement the same on every page: a
+# per-page crop shrinks a sparse page and blows its text up. tools/pdfcrop-uniform.py measures
+# the boxes with Ghostscript and names the two pages that set the size.
+CROPMM ?= 5
+
+define cropuniform
+	@python3 tools/pdfcrop-uniform.py $(1).pdf $(1)Crop.pdf $(CROPMM)
 endef
 
 .PHONY: pdf watch clean distclean help refdb47-data refdb47-data-clean sampleC47font \
-        pdf115 sampleC47font115 pdfHeros115 sampleHerosC47font115
+        pdf115 sampleC47font115 pdfHeros pdfHeros115 sampleC47fontHeros sampleC47fontHeros115 \
+        pdfCrop sampleC47fontCrop pdfHerosCrop sampleC47fontHerosCrop
 
 pdf:
 	$(LATEXMK) $(LMKFLAGS) $(TEXDIR)/$(DOC).tex
@@ -120,8 +131,9 @@ pdf:
 sampleC47font:
 	$(LATEXMK) $(LMKFLAGS) $(TEXDIR)/$(SAMPLE).tex
 
-# The same two documents at the published size. Each builds first, then its own PDF is
-# rescaled in place, so $(DOC).pdf and $(SAMPLE).pdf are the 115% files afterwards.
+# The same two documents at the published size. Each builds first, and the rescaled pages are
+# written to a name of their own, $(DOC)115.pdf and $(SAMPLE)115.pdf, so the plain build stays
+# as it is.
 pdf115: pdf
 	$(call magnify,$(DOC))
 
@@ -131,16 +143,34 @@ sampleC47font115: sampleC47font
 # The same two documents in the application-note text face, TeX Gyre Heros, the free Helvetica
 # the notes are set in. c47design's `heros' option is that face on the book pairing's maths and
 # monospace, and it is passed on the command line rather than edited into the source. The build
-# takes its own job name, so it keeps its own aux files and leaves the Latin Modern PDF alone.
+# takes its own job name, so it keeps its own aux files and writes $(DOC)Heros.pdf beside the
+# Latin Modern one, and the 115% target then adds $(DOC)Heros115.pdf.
 HEROSOPT := \PassOptionsToPackage{heros}{c47design}
 
-pdfHeros115:
-	$(LATEXMK) $(LMKFLAGS) -jobname=$(DOC)-heros -usepretex='$(HEROSOPT)' $(TEXDIR)/$(DOC).tex
-	$(call magnify,$(DOC)-heros)
+pdfHeros:
+	$(LATEXMK) $(LMKFLAGS) -jobname=$(DOC)Heros -usepretex='$(HEROSOPT)' $(TEXDIR)/$(DOC).tex
 
-sampleHerosC47font115:
-	$(LATEXMK) $(LMKFLAGS) -jobname=$(SAMPLE)-heros -usepretex='$(HEROSOPT)' $(TEXDIR)/$(SAMPLE).tex
-	$(call magnify,$(SAMPLE)-heros)
+pdfHeros115: pdfHeros
+	$(call magnify,$(DOC)Heros)
+
+sampleC47fontHeros:
+	$(LATEXMK) $(LMKFLAGS) -jobname=$(SAMPLE)Heros -usepretex='$(HEROSOPT)' $(TEXDIR)/$(SAMPLE).tex
+
+sampleC47fontHeros115: sampleC47fontHeros
+	$(call magnify,$(SAMPLE)Heros)
+
+# The screen builds, one box for the whole file, $(CROPMM) mm of white around the ink.
+pdfCrop: pdf
+	$(call cropuniform,$(DOC))
+
+sampleC47fontCrop: sampleC47font
+	$(call cropuniform,$(SAMPLE))
+
+pdfHerosCrop: pdfHeros
+	$(call cropuniform,$(DOC)Heros)
+
+sampleC47fontHerosCrop: sampleC47fontHeros
+	$(call cropuniform,$(SAMPLE)Heros)
 
 watch:
 	$(LATEXMK) $(LMKFLAGS) -pvc $(TEXDIR)/$(DOC).tex
@@ -384,10 +414,16 @@ help:
 	@echo 'Targets:'
 	@echo '  pdf                  build $(DOC).pdf in repo root (default)'
 	@echo '  sampleC47font        build $(SAMPLE).pdf, the calculator glyph sample'
-	@echo '  pdf115               build $(DOC).pdf and rescale it to $(SCALE)'
-	@echo '  sampleC47font115     build $(SAMPLE).pdf and rescale it to $(SCALE)'
-	@echo '  pdfHeros115          the manual in TeX Gyre Heros, rescaled to $(SCALE)'
-	@echo '  sampleHerosC47font115  the sample in TeX Gyre Heros, rescaled to $(SCALE)'
+	@echo '  pdf115               also write $(DOC)115.pdf at $(SCALE)'
+	@echo '  sampleC47font115     also write $(SAMPLE)115.pdf at $(SCALE)'
+	@echo '  pdfHeros             write $(DOC)Heros.pdf, the manual in TeX Gyre Heros'
+	@echo '  pdfHeros115          also write $(DOC)Heros115.pdf at $(SCALE)'
+	@echo '  sampleC47fontHeros   write $(SAMPLE)Heros.pdf, the sample in TeX Gyre Heros'
+	@echo '  sampleC47fontHeros115 also write $(SAMPLE)Heros115.pdf at $(SCALE)'
+	@echo '  pdfCrop              also write $(DOC)Crop.pdf, cropped to the ink plus $(CROPMM) mm'
+	@echo '  sampleC47fontCrop    also write $(SAMPLE)Crop.pdf, cropped the same way'
+	@echo '  pdfHerosCrop         also write $(DOC)HerosCrop.pdf'
+	@echo '  sampleC47fontHerosCrop also write $(SAMPLE)HerosCrop.pdf'
 	@echo '  watch                rebuild on every source change (latexmk -pvc)'
 	@echo '  clean                remove aux files in $(TEXDIR)/, keep PDF'
 	@echo '  distclean            remove aux files AND the PDF'
