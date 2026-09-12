@@ -7,8 +7,26 @@ packages and `doc/authoring.md` covers writing for the manual.
 ```
 make pdf                    - Build C47_R47_calc.pdf beside this file
 make sampleC47font          - Build sampleC47font.pdf, the calculator glyph sample
+make pdf115                 - Build the manual and rescale it to 115%
+make sampleC47font115       - Build the sample and rescale it to 115%
+make pdfHeros115            - The manual in TeX Gyre Heros, rescaled to 115%
+make sampleHerosC47font115  - The sample in TeX Gyre Heros, rescaled to 115%
 make watch                  - Rebuild on every source change (latexmk -pvc)
 ```
+
+The two 115% targets rescale the PDF from the build they ran, in place and under the same name.
+The page size does not change, so the margins run off the sheet rather than the type getting
+smaller, and pagination cannot move. This is what
+`docs/appnotes/sources/build-note-115.sh` does to an application note, and 115% is the size
+the notes publish at. Pass another factor with `SCALE=`, for example
+`make pdf115 SCALE=1.118`, which is the largest factor that keeps a quarter inch clear at the
+head of an appnote page.
+
+The two `Heros` targets set the body in TeX Gyre Heros, the free Helvetica the application
+notes are set in. They pass `c47design`'s `heros` option on the command line, which changes
+the text faces and leaves the maths and the monospace face as the book pairing has them. Each
+writes its own name, `C47_R47_calc-heros.pdf` and `sampleC47font-heros.pdf`, and keeps its own
+aux files, so the Latin Modern PDFs stay where they are.
 
 ## Checks
 ```

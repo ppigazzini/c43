@@ -90,7 +90,27 @@ T47_BINARY ?= $(or $(shell command -v t47),$(shell command -v t47.sh),../../t47)
 
 SAMPLE  := sampleC47font
 
-.PHONY: pdf watch clean distclean help refdb47-data refdb47-data-clean sampleC47font
+# The published size. The finished PDF is magnified about the centre of each page and the page
+# size stays as it is, so the margins run off the sheet rather than the type getting smaller,
+# and pagination cannot move. This is the post-process docs/appnotes/sources/build-note-115.sh
+# applies to an application note, with one difference: the centre is read from the page itself,
+# because the manual is A4 and the sample takes the article class default.
+SCALE ?= 1.15
+GS    ?= gs
+
+define magnify
+	$(GS) -q -dNOPAUSE -dBATCH -dSAFER -sDEVICE=pdfwrite \
+	  -dAutoRotatePages=/None -dCompatibilityLevel=1.7 -dPDFSETTINGS=/prepress \
+	  -dSubsetFonts=true -dEmbedAllFonts=true \
+	  -sOutputFile=$(1)-scaled.pdf \
+	  -c "<< /BeginPage { currentpagedevice /PageSize get aload pop 2 div exch 2 div exch 2 copy translate $(SCALE) $(SCALE) scale neg exch neg exch translate } >> setpagedevice" \
+	  -f $(1).pdf
+	mv $(1)-scaled.pdf $(1).pdf
+	@echo "$(1).pdf is the $(SCALE) build"
+endef
+
+.PHONY: pdf watch clean distclean help refdb47-data refdb47-data-clean sampleC47font \
+        pdf115 sampleC47font115 pdfHeros115 sampleHerosC47font115
 
 pdf:
 	$(LATEXMK) $(LMKFLAGS) $(TEXDIR)/$(DOC).tex
@@ -99,6 +119,28 @@ pdf:
 # checking which glyphs can be typed into a chapter. Every glyph of the font is in AN0032.
 sampleC47font:
 	$(LATEXMK) $(LMKFLAGS) $(TEXDIR)/$(SAMPLE).tex
+
+# The same two documents at the published size. Each builds first, then its own PDF is
+# rescaled in place, so $(DOC).pdf and $(SAMPLE).pdf are the 115% files afterwards.
+pdf115: pdf
+	$(call magnify,$(DOC))
+
+sampleC47font115: sampleC47font
+	$(call magnify,$(SAMPLE))
+
+# The same two documents in the application-note text face, TeX Gyre Heros, the free Helvetica
+# the notes are set in. c47design's `heros' option is that face on the book pairing's maths and
+# monospace, and it is passed on the command line rather than edited into the source. The build
+# takes its own job name, so it keeps its own aux files and leaves the Latin Modern PDF alone.
+HEROSOPT := \PassOptionsToPackage{heros}{c47design}
+
+pdfHeros115:
+	$(LATEXMK) $(LMKFLAGS) -jobname=$(DOC)-heros -usepretex='$(HEROSOPT)' $(TEXDIR)/$(DOC).tex
+	$(call magnify,$(DOC)-heros)
+
+sampleHerosC47font115:
+	$(LATEXMK) $(LMKFLAGS) -jobname=$(SAMPLE)-heros -usepretex='$(HEROSOPT)' $(TEXDIR)/$(SAMPLE).tex
+	$(call magnify,$(SAMPLE)-heros)
 
 watch:
 	$(LATEXMK) $(LMKFLAGS) -pvc $(TEXDIR)/$(DOC).tex
@@ -342,6 +384,10 @@ help:
 	@echo 'Targets:'
 	@echo '  pdf                  build $(DOC).pdf in repo root (default)'
 	@echo '  sampleC47font        build $(SAMPLE).pdf, the calculator glyph sample'
+	@echo '  pdf115               build $(DOC).pdf and rescale it to $(SCALE)'
+	@echo '  sampleC47font115     build $(SAMPLE).pdf and rescale it to $(SCALE)'
+	@echo '  pdfHeros115          the manual in TeX Gyre Heros, rescaled to $(SCALE)'
+	@echo '  sampleHerosC47font115  the sample in TeX Gyre Heros, rescaled to $(SCALE)'
 	@echo '  watch                rebuild on every source change (latexmk -pvc)'
 	@echo '  clean                remove aux files in $(TEXDIR)/, keep PDF'
 	@echo '  distclean            remove aux files AND the PDF'

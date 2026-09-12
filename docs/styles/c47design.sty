@@ -51,9 +51,15 @@
 % while \ifcdesign@setfonts is fine. Do not reintroduce `c47' here.
 \newif\ifcdesign@setfonts  \cdesign@setfontstrue
 \newif\ifcdesign@notefonts \cdesign@notefontsfalse
+\newif\ifcdesign@heros     \cdesign@herosfalse
 
 \DeclareOption{book}{\cdesign@setfontstrue\cdesign@notefontsfalse}
 \DeclareOption{note}{\cdesign@setfontstrue\cdesign@notefontstrue}
+% `heros' is the book pairing with the application notes' text face, TeX Gyre Heros, the free
+% Helvetica. Maths, monospace and the rest of the pairing are untouched, so a document written
+% for `book' reads the same and only the body face changes. The `note' pairing replaces the
+% maths engine as well, which a document setting a mathematical character in text cannot take.
+\DeclareOption{heros}{\cdesign@setfontstrue\cdesign@notefontsfalse\cdesign@herostrue}
 \DeclareOption{nofonts}{\cdesign@setfontsfalse}
 \DeclareOption*{\PackageWarning{c47design}{Unknown option '\CurrentOption'}}
 \ExecuteOptions{book}
@@ -116,6 +122,17 @@
         % quote+\ttfamily) round-trip through PDF copy-n-paste: ' stays '
         % (not curly ’), -- stays -- (not en-dash), `` stays `` (not “).
         % This is required for code blocks to be pasteable into `rejig`.
+        \ifcdesign@heros
+        % The `heros' option: the notes' text face, on the book pairing's maths and monospace.
+        \setmainfont{TeX Gyre Heros}[
+            Scale          = 0.94,
+            RawFeature     = {fallback=c47fb},
+            Ligatures      = TeX]
+        \setsansfont{TeX Gyre Heros}[
+            Scale          = 0.94,
+            RawFeature     = {fallback=c47fb},
+            Ligatures      = TeX]
+        \else
         \setmainfont{Latin Modern Roman}[
             Extension      = .otf,
             UprightFont    = lmroman10-regular,
@@ -133,6 +150,7 @@
             BoldItalicFont = lmsans10-boldoblique,
             RawFeature     = {fallback=c47fb},
             Ligatures      = TeX]
+        \fi
         \setmonofont{Latin Modern Mono}[
             Extension      = .otf,
             UprightFont    = lmmono10-regular,
