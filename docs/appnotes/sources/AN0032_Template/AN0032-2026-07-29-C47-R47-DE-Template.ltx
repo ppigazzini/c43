@@ -99,15 +99,19 @@
     \subsection{The filename convention}
     \label{filename}
 
-    Two names, and they do not match each other.  The source keeps the long hyphenated form, and the published
-    PDF keeps the older spaced form the collection has always used.
+    Two names, and they do not have to match each other.  Both use hyphens between the words, and no name has
+    a space in it.  The date or the initials may still differ, because a source is one part of what the PDF
+    publishes.
 
 \begin{lstlisting}
-source   docs/appnotes/sources/AN00NN/
-           AN-00NN-C47-R47-Application-Note-YYYY-MM-DD-XX-short-slug.ltx
+source   docs/appnotes/sources/AN00NN_Slug/
+           AN00NN-YYYY-MM-DD-C47-R47-XX-Short-Title.ltx
 PDF      docs/appnotes/
-           AN00NN YYYY-MM-DD C47 R47 XX Short Title.pdf
+           AN00NN-YYYY-MM-DD-C47-R47-XX-Short-Title.pdf
 \end{lstlisting}
+
+    Sources written before this convention use the longer form
+    \file{AN-00NN-C47-R47-Application-Note-YYYY-MM-DD-XX-short-slug.ltx} and are renamed as a task touches them.
 
     \cmd{XX} is the author's initials, and getting them wrong credits the work to somebody else.  The map:
 
