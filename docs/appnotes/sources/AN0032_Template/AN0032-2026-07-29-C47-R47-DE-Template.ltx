@@ -4,7 +4,7 @@
 % AN0032 -- The application note template. Every construct the collection uses, demonstrated once.
 % Compiled with lualatex. Build from this directory with:
 %
-%   TEXINPUTS=../style: lualatex AN-0032-C47-R47-Application-Note-2026-07-29-DE-Template.ltx
+%   TEXINPUTS=../../../styles: lualatex AN0032-2026-07-29-C47-R47-DE-Template.ltx
 %
 % Run it twice so the table of contents, the page count and the cross references settle.
 
@@ -99,15 +99,19 @@
     \subsection{The filename convention}
     \label{filename}
 
-    Two names, and they do not match each other.  The source keeps the long hyphenated form, and the published
-    PDF keeps the older spaced form the collection has always used.
+    Two names, and they do not have to match each other.  Both use hyphens between the words, and no name has
+    a space in it.  The date or the initials may still differ, because a source is one part of what the PDF
+    publishes.
 
 \begin{lstlisting}
-source   docs/appnotes/sources/AN00NN/
-           AN-00NN-C47-R47-Application-Note-YYYY-MM-DD-XX-short-slug.ltx
+source   docs/appnotes/sources/AN00NN_Slug/
+           AN00NN-YYYY-MM-DD-C47-R47-XX-Short-Title.ltx
 PDF      docs/appnotes/
-           AN00NN YYYY-MM-DD C47 R47 XX Short Title.pdf
+           AN00NN-YYYY-MM-DD-C47-R47-XX-Short-Title.pdf
 \end{lstlisting}
+
+    Sources written before this convention use the longer form
+    \file{AN-00NN-C47-R47-Application-Note-YYYY-MM-DD-XX-short-slug.ltx} and are renamed as a task touches them.
 
     \cmd{XX} is the author's initials, and getting them wrong credits the work to somebody else.  The map:
 
@@ -137,8 +141,7 @@ PDF      docs/appnotes/
     \end{warning}
 
     A publication with more than one contributor carries every contributor's initials, in the order their
-    work appears in it.  AN0023 is published as \file{AN0023 2026-04-17 C47 R47 WGR JM Elliptic Incl
-    Anx1.pdf} because Annex 1 is Jaco Mostert's and the note it is bound behind is
+    work appears in it.  AN0023 is published as \file{AN0023-2026-04-17-C47-R47-WGR-JM-Elliptic-Incl-Anx1.pdf} because Annex 1 is Jaco Mostert's and the note it is bound behind is
     William Gordon Rutherdale's.  The source file keeps only the initials of the author of that source,
     so \file{AN-0023-...-WGR-elliptic.ltx} is right even though the PDF built from it says \cmd{WGR JM}.
     The two names disagreeing is not a mistake; the PDF is a bundle and the source is one part of it.
