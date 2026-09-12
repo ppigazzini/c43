@@ -79,7 +79,13 @@ TITLE_ACRONYMS = {"EQN", "RPN", "TVM", "ELEC"}
 # an unrecognised token deserves a complaint.
 INITIALS_RE = re.compile(r"^[A-Z]{2,4}$")
 
-NAME_RE = re.compile(r"^AN(?P<num>\d{4})\s+(?P<date>\d{4}-\d{2}-\d{2})\s+(?P<rest>.+)$")
+# Words are separated by a space or by a hyphen: the published PDFs were
+# renamed to the hyphen form in 2026-09, while older copies keep spaces.
+# The date is captured on its own, so its hyphens stay out of the split.
+SEP = r"[-\s]+"
+NAME_RE = re.compile(
+    r"^AN(?P<num>\d{4})" + SEP + r"(?P<date>\d{4}-\d{2}-\d{2})" + SEP + r"(?P<rest>.+)$"
+)
 
 # LaTeX-special characters that actually occur, or plausibly could, in a
 # title. Backslash is not escaped: a filename containing one would be a
@@ -108,7 +114,7 @@ def parse(filename: str) -> dict:
     if not m:
         raise ValueError(f"cannot parse appnote filename: {filename!r}")
 
-    tokens = m.group("rest").split()
+    tokens = re.split(SEP, m.group("rest"))
     platforms: list[str] = []
     while tokens and tokens[0] in PLATFORMS:
         platforms.append(tokens.pop(0))

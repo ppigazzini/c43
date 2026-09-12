@@ -17,6 +17,10 @@ This applies to human and automated contributors alike. If you are an agent, thi
   contains the maintainers' answer to most problems, and a second pattern for the same problem is reworked. Report the precedent, or its absence, with the diagnosis.
 - **Fresh idiomatic code only in large new blocks.** A new file or a new function follows this document from its first line. An edit inside existing code follows the
   code around it, even where that code is older than these rules.
+- **No space in a file name.** A new file, and any file you rename, takes hyphens or underscores between the words. Both are accepted. A file whose name contains a space and which
+  the task touches is reported to the maintainer with the name proposed for it, and it is renamed only once they agree. The references to it are corrected in the same change: the
+  build scripts, the `.py` and `.ltx` sources, the makefiles and every other place the old name is written. Only the group of files the task touches is renamed. Renaming every other
+  file in the tree is its own merge request and is not done along the way, unless the maintainer asks for it.
 - **Never hand-edit a generated file.** Everything in `src/generated/` comes out of the generators in `src/generateConstants`, `src/generateCatalogs`,
   `src/generateTests` and `src/generateTestPgms`. Change the generator and regenerate.
 
