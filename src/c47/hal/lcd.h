@@ -23,9 +23,6 @@ static inline void print_caller(const char *format, ...) {}
   static inline void _lcdSBRefresh(void) {
     lcd_refresh_lines(0, 20);
   }
-  static inline void _lcdBandRefresh(uint32_t y, uint32_t dy) {
-    lcd_refresh_lines(y, dy);
-  }
   // lcd_fill_rect from dmcp.h
   // lcd_refresh   from dmcp.h
   // LCD_write_line from dmcp.h
@@ -47,7 +44,6 @@ static inline void print_caller(const char *format, ...) {}
    */
   void _lcdRefresh    (void);
   void _lcdSBRefresh  (void);
-  void _lcdBandRefresh(uint32_t y, uint32_t dy);
 
   // mimic DMCP functions
  /**
