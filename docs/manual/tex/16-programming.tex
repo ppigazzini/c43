@@ -481,39 +481,126 @@ the full guide to the structured set, with worked examples for each of
 the four structures.
 \end{note}
 
-\subsection{The 27 tests}
+\subsection{The 62 tests}
 
-\begin{tabular}{@{}lll@{}}
-\toprule
-\textbf{Cmd} & \textbf{Returns true if$\dots$} & \\
-\midrule
-\cmdi{x= ?}{x= ?\,reg}      & $X$ equals \texttt{reg}    & \\
-\cmdM{x$\neq$ ?reg} & $X$ differs              & \\
-\cmdi{x< ?}{x< ?\,reg}      & $X$ less than             & \\
-\cmdM{x$\le$ ?reg}  & less than or equal       & \\
-\cmdi{x> ?}{x> ?\,reg}      & greater than              & \\
-\cmdM{x$\ge$ ?reg}  & greater than or equal    & \\
-\cmdM{x$\approx$ ?reg} & approximately equal   & \\
-\cmd{x=+0?}, \cmd{x=-0?} & $X$ is signed zero    & \\
-\cmd{ODD?}, \cmd{EVEN?} & integer parity         & \\
-\cmd{NUMBR?}        & $X$ is any number          & \\
-\cmd{INT?}          & $X$ is a long integer      & \\
-\cmd{ℝ?}            & $X$ is real                & \\
-\cmd{ℂ?}            & $X$ is complex             & \\
-\cmd{Re=0?}, \cmd{Im=0?} & complex parts test    & \\
-\cmdM{Re$\neq$0?}, \cmdM{Im$\neq$0?} & ditto       & \\
-\cmd{NaN?}, \cmdM{$\pm\infty$?} & specials       & \\
-\cmd{SPEC?}         & special (NaN or infinity)  & \\
-\cmd{FS?}, \cmd{FC?} & flag set / clear          & \\
-\cmd{FS?S}, \cmd{FS?C}, \cmd{FS?F} & test and set/clear/flip & \\
-\cmd{LBL?}          & label exists               & \\
-\cmd{ISM\#}         & sign mode in current short integer & \\
-\cmd{LEAP?}         & date is leap-year          & \\
-\cmd{CONVG?}        & convergence test           & \\
-\cmd{Config?}       & $X$ is a Configuration     & \\
-\cmd{ULP}           & unit in last place         & \\
-\bottomrule
+Each test responds with true or false, used by the step after it. The type
+tests are the same functions as \autoref{sec:typequeries}, listed here for completeness.
+
+\begin{multicols}{2}
+\raggedcolumns
+
+\noindent\textbf{Against a register}\par\nopagebreak\smallskip
+\begin{tabular}{@{}ll@{}}
+\cmdi{x= ?}{x= ?\,reg} & equals \\
+\cmdM{x$\neq$ ?reg}    & differs \\
+\cmdi{x< ?}{x< ?\,reg} & less \\
+\cmdM{x$\le$ ?reg}     & less or equal \\
+\cmdi{x> ?}{x> ?\,reg} & greater \\
+\cmdM{x$\ge$ ?reg}     & greater or equal \\
+\cmdM{x$\approx$ ?reg} & approximately equal \\
 \end{tabular}
+
+\medskip
+\noindent\textbf{Against zero}\par\nopagebreak\smallskip
+\begin{tabular}{@{}ll@{}}
+\cmd{x=+0?}      & $X$ is $+0$ \\
+\cmd{x=-0?}      & $X$ is $-0$ \\
+\cmdM{x$\le$-0?} & $-0$ or less \\
+\cmdM{x$\ge$+0?} & $+0$ or more \\
+\end{tabular}
+
+\medskip
+\noindent\textbf{Counters}\par\nopagebreak\smallskip
+\begin{tabular}{@{}ll@{}}
+\cmd{ISE} & up, equals the limit \\
+\cmd{ISG} & up, greater \\
+\cmd{ISZ} & up, zero \\
+\cmd{DSE} & down, equals the limit \\
+\cmd{DSL} & down, less \\
+\cmd{DSZ} & down, zero \\
+\end{tabular}
+
+\medskip
+\noindent\textbf{Flags and bits}\par\nopagebreak\smallskip
+\begin{tabular}{@{}ll@{}}
+\cmd{FS?}  & flag set \\
+\cmd{FC?}  & flag clear \\
+\cmd{FS?S} & set, then set it \\
+\cmd{FS?C} & set, then clear it \\
+\cmd{FS?F} & set, then flip it \\
+\cmd{FC?S} & clear, then set it \\
+\cmd{FC?C} & clear, then clear it \\
+\cmd{FC?F} & clear, then flip it \\
+\cmd{BS?}  & bit set \\
+\cmd{BC?}  & bit clear \\
+\end{tabular}
+
+\medskip
+\noindent\textbf{Type of $X$}\par\nopagebreak\smallskip
+\begin{tabular}{@{}ll@{}}
+\cmd{NUMBR?}  & any number \\
+\cmd{LINT?}   & long integer \\
+\cmd{SINT?}   & short integer \\
+\cmd{ℝ?}      & real \\
+\cmd{ANGLE?}  & real with an angular tag \\
+\cmd{ℂ?}      & complex \\
+\cmd{ⅅ?}      & date \\
+\cmd{ℸ?}      & time \\
+\cmd{STRI?}   & string \\
+\cmd{Config?} & Configuration \\
+\end{tabular}
+
+\medskip
+\noindent\textbf{Value of $X$}\par\nopagebreak\smallskip
+\begin{tabular}{@{}ll@{}}
+\cmd{INT?}   & whole number, any type \\
+\cmd{FP?}    & real with a fractional part \\
+\cmd{ODD?}   & odd \\
+\cmd{EVEN?}  & even \\
+\cmd{PRIME?} & Prime number \\
+\cmd{LEAP?}  & date in a leap year \\
+\end{tabular}
+
+\medskip
+\noindent\textbf{Special values}\par\nopagebreak\smallskip
+\begin{tabular}{@{}ll@{}}
+\cmd{NaN?}          & Not a Number \\
+\cmdM{$\pm\infty$?} & infinity \\
+\cmd{SPEC?}         & either of the two \\
+\end{tabular}
+
+\medskip
+\noindent\textbf{Parts of a complex}\par\nopagebreak\smallskip
+\begin{tabular}{@{}ll@{}}
+\cmd{Re=0?}       & real part zero \\
+\cmd{Im=0?}       & imaginary part zero \\
+\cmdM{Re$\neq$0?} & real part not zero \\
+\cmdM{Im$\neq$0?} & imaginary part not zero \\
+\end{tabular}
+
+\medskip
+\noindent\textbf{Matrices}\par\nopagebreak\smallskip
+\begin{tabular}{@{}ll@{}}
+\cmd{MATR?}   & matrix of either kind \\
+\cmd{ℝmatx?}  & real matrix \\
+\cmd{ℂmatx?}  & complex matrix \\
+\cmd{M.SQR?}  & square \\
+\cmd{VECT2D?} & 2D vector \\
+\cmd{VECT3D?} & 3D vector \\
+\cmd{M.FIND}  & element found, indexes set \\
+\end{tabular}
+
+\medskip
+\noindent\textbf{Program and system}\par\nopagebreak\smallskip
+\begin{tabular}{@{}ll@{}}
+\cmd{LBL?}   & label exists \\
+\cmd{TOP?}   & in the top routine \\
+\cmd{ENTRY?} & entry flag set \\
+\cmd{KEY?}   & key pressed, code stored \\
+\cmd{CONVG?} & $X$ and $Y$ agree \\
+\end{tabular}
+
+\end{multicols}
 
 \section{Loops}
 
