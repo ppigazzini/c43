@@ -195,6 +195,7 @@ int16_t                lineTWidth;
 int16_t                rbrRegister;
 int16_t                catalog;
 int16_t                lastCatalogPosition[NUMBER_OF_CATALOGS];
+int16_t                retainedPageFirstItem[NUMBER_OF_RETAINED_PAGE_MENUS];
 int16_t                lastKeyItemDetermined = 0;
 bool_t                 lastUserMode = false;         //used in btnReleased and btnFnReleased
 int16_t                lastItem = 0;                 //used in btnReleased, for CM_ASN_BROWSER and SHOW/SCREENDUMP
