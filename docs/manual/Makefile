@@ -252,17 +252,13 @@ refdb47-check-programs:
 # The output IS committed: CI builds from a texlive image with no c43
 # checkout in it. Run `make appnote-list` after c43 adds or revises a
 # note; `make check-appnote-list` says whether the committed file still
-# matches, and is the thing to run before a promotion.
-# Read the notes from the *pinned* firmware, not from a working c43
-# checkout: the manual documents whatever refdb47 pins, and since
-# 2026-08-26 that is a branch rather than master. AN0007 (structured
-# programming) exists only there, so a master-sourced table would omit
-# the one note chapter 17 leans on. APPNOTE_REF makes the generated
-# links permalinks to that same commit instead of blob/master URLs that
-# 404 for notes not yet merged; it falls back to `master` when the
-# submodule cannot be read (no refdb47 checkout, e.g. in CI).
-APPNOTE_DIR  := $(REFDB47_DIR)/dep/c47/docs/appnotes
-APPNOTE_REF  ?= $(or $(shell git -C $(REFDB47_DIR)/dep/c47 rev-parse HEAD 2>/dev/null),master)
+# matches, and is the thing to run before publishing.
+# The notes are in this repository, so the table is built from
+# ../appnotes and needs no checkout of anything else. APPNOTE_REF is
+# what the generated links point at; pass a commit SHA for permalinks
+# to one state of the tree.
+APPNOTE_DIR  := ../appnotes
+APPNOTE_REF  ?= master
 APPNOTE_LIST := $(TEXDIR)/appnotes-list.tex
 
 .PHONY: appnote-list check-appnote-list
