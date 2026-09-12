@@ -100,9 +100,6 @@ void _lcdRefresh(void) {
 void _lcdSBRefresh(void) {
 }
 
-void _lcdBandRefresh(uint32_t y, uint32_t dy) {
-}
-
 void lcd_refresh_lines(uint8_t ln, uint8_t cnt) {
 }
 
