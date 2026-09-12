@@ -217,11 +217,12 @@ def scan(tex: Path) -> list[tuple[int, str, str]]:
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--keyboard", default="input/refdb47/keyboard.utf8.tsv")
+    ap.add_argument("--keyboard", default=str(
+        Path(__file__).resolve().parent.parent / "data" / "keyboard.utf8.tsv"))
     ap.add_argument("--tex", nargs="+", required=True)
     ap.add_argument("--family", default="R47",
                     help="the family the document is written for (default R47)")
-    ap.add_argument("--ignore", default="tools/key-ignore.txt",
+    ap.add_argument("--ignore", default=str(Path(__file__).resolve().parent / "key-ignore.txt"),
                     help="legends that are deliberately not keyboard items; "
                          "separate from cmd-ignore.txt on purpose")
     ap.add_argument("--strict", action="store_true",

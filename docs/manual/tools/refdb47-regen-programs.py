@@ -31,52 +31,27 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from lib.rpn_strip import strip_latex  # noqa: E402
 
-# Three overrides, of two kinds. All are verified against
-# input/refdb47/items.utf8.tsv, and all are round-trip-safe either way
-# (a .p47 stores the opcode, not the display glyph) -- which is exactly
-# why the byte-identity check below cannot catch any of them: rejig
-# accepts both spellings as input for the same op.
+# One override. It is round-trip-safe (a .p47 stores the opcode, not
+# the display glyph), which is why the byte-identity check below cannot
+# catch it: rejig accepts both spellings as input for the same op.
 #
-# The first two are upstream bugs that are FIXED ON TRUNK but not in any
-# release. Keeping them means one generated listing whichever binary is
-# on PATH: a trunk build makes them no-ops, a released 0.31.0 needs
-# them. Drop each row only once a *released* rejig emits the right
-# glyph. Reported on the SwissMicros forum 2026-08-17; Warren: "Those
-# and a few more are sorted out on trunk. I have no immediate plan to
-# ship them as a .1 release. Maybe yes, maybe no."
-#
-#   MULT⋅ -> MULT·   rejig's spelling (U+22C5, dot operator) is
-#       actually ITM_GAPWIDDOT_RX's glyph; ITM_MULTDOT's catalog name
-#       is "MULT·" (U+00B7, middle dot).
-#   RWDOT• -> RWDOT⋅   the same confusion from the other side:
-#       rejig 0.31.0 wrote U+2022 (bullet) where ITM_GAPWIDDOT_RX's
-#       catalog name is "RWDOT ⋅" (U+22C5, dot operator -- items.utf8.tsv
-#       row 2140, and what 26-customisation.tex and c47glyphs.sty use).
-#
-# The third is not a bug and never expires:
-#
-#   CPX𝒿 -> CPXⅉ   NOT a bug -- a deliberate divergence we pin.
+#   CPX𝒿 -> CPXⅉ   NOT a bug -- a deliberate divergence we keep.
 #       rejig canonicalises toward standard Unicode as a core design
 #       value, so it emits U+1D4BF (mathematical script small j) where
-#       the firmware's catalog carries U+2149 (double-struck italic
+#       the firmware's catalog has U+2149 (double-struck italic
 #       small j). Per Warren: U+1D4BF sits beyond the 15-bit ceiling
 #       the C47 two-byte private encoding can address, so the firmware
-#       stands a close-looking lower codepoint in its place and paints
+#       puts a close-looking lower codepoint in its place and paints
 #       U+1D4BF's glyph on it. This manual follows the catalog, not
-#       rejig -- U+2149 is what tex/c47glyphs.sty maps, what refdb47's
-#       export carries (so \cmd{CPXⅉ} resolves under
+#       rejig -- U+2149 is what docs/styles/c47glyphs.sty maps, what
+#       refdb47's export has (so \cmd{CPXⅉ} resolves under
 #       `make refdb47-check-commands`), and what the \cmd/\flag uses in
 #       ch. 2, 5 and 26 already print, including the comment line three
 #       rows above this very op in SETT. Permanent: do not delete.
 #
 # Do NOT "fix" tex/programs/ to match rejig -- fix rejig's output here.
-# Re-check this table whenever the rejig version changes (tex/CLAUDE.md:
-# "the rejig version is part of the contract"), and see tex/TODO.md's
-# "rejig --to latex" entry for the full citation trail.
+# Re-check this table whenever the rejig version changes.
 REJIG_GLYPH_FIXUPS = {
-    # temporary -- fixed on rejig trunk, awaiting a release
-    "MULT⋅": "MULT·",
-    "RWDOT•": "RWDOT⋅",
     # permanent -- rejig canonicalises away from the firmware catalog
     "CPX\U0001d4bf": "CPXⅉ",
 }

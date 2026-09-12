@@ -50,13 +50,9 @@ LMKFLAGS := -r $(TEXDIR)/.latexmkrc -cd -outdir=.. -auxdir=.
 # the checkers need no RefDB47 checkout and no database. Only a refresh
 # does, and only `make refdb47-data` performs one.
 #
-# The move from a symlink to tracked files is the difference that matters
-# here. In the wiki the data was read live out of a sibling checkout, so
-# it was whatever RefDB47 held at that moment and there was no snapshot
-# to pin against. Committed, it is a snapshot by construction, and
-# docs/refdb47/README.md names the firmware revision it describes. The
-# cost is that a refresh is a deliberate commit with a reviewable diff,
-# which is the point rather than the price.
+# Committed, the data is a snapshot by construction, and
+# docs/refdb47/README.md names the firmware revision it describes. A
+# refresh is a deliberate commit with a reviewable diff.
 #
 # For a refresh only (override either via env var):
 #   $(REFDB47_DIR) — RefDB47 checkout with pixi configured.
@@ -67,7 +63,7 @@ LMKFLAGS := -r $(TEXDIR)/.latexmkrc -cd -outdir=.. -auxdir=.
 
 REFDB47_DIR ?= ../../../raprism--refdb47
 # The tables are committed at docs/refdb47/data/, so a fresh clone needs
-# no sibling checkout and no symlink. RefDB47 is needed only to refresh
+# no RefDB47 checkout. RefDB47 is needed only to refresh
 # them; docs/refdb47/README.md gives that command.
 REFDB47_OUT   := $(abspath ../refdb47/data)
 REFDB47_TOOLS := ../refdb47/tools
@@ -79,17 +75,17 @@ REFDB47_TOOLS := ../refdb47/tools
 REFDB47_RUN  = REFDB47_DIR=$(REFDB47_DIR) tools/refdb47
 
 # t47 default resolution: PATH first (shell `command -v`), trying `t47`
-# and then `t47.sh`, before falling back to the c43 worktree
-# sibling-checkout path. The wrapper is named `t47.sh` (2026-08-26,
+# and then `t47.sh`, before falling back to the t47 a build leaves at
+# the repository root. The wrapper is named `t47.sh` (2026-08-26,
 # consolidating an earlier t47-dev.sh), matching c47.sh / r47.sh, which
-# also run -dev binaries without saying so — and the sibling fallback is
+# also run -dev binaries without saying so — and the fallback is
 # a build artefact that the c43 update script's closing `make clean`
 # removes, so on a machine that builds that way PATH is the only route
 # that survives. Override by exporting T47_BINARY or passing it on the
 # make command line. rejig is resolved by
 # tools/refdb47-check-programs.py via `command -v rejig` and doesn't
 # need a Makefile variable.
-T47_BINARY ?= $(or $(shell command -v t47),$(shell command -v t47.sh),../rpncalculators--c43-worktree-branch/t47)
+T47_BINARY ?= $(or $(shell command -v t47),$(shell command -v t47.sh),../../t47)
 
 
 .PHONY: pdf watch clean distclean help refdb47-data refdb47-data-clean
@@ -256,17 +252,13 @@ refdb47-check-programs:
 # The output IS committed: CI builds from a texlive image with no c43
 # checkout in it. Run `make appnote-list` after c43 adds or revises a
 # note; `make check-appnote-list` says whether the committed file still
-# matches, and is the thing to run before a promotion.
-# Read the notes from the *pinned* firmware, not from a working c43
-# checkout: the manual documents whatever refdb47 pins, and since
-# 2026-08-26 that is a branch rather than master. AN0007 (structured
-# programming) exists only there, so a master-sourced table would omit
-# the one note chapter 17 leans on. APPNOTE_REF makes the generated
-# links permalinks to that same commit instead of blob/master URLs that
-# 404 for notes not yet merged; it falls back to `master` when the
-# submodule cannot be read (no refdb47 checkout, e.g. in CI).
-APPNOTE_DIR  := $(REFDB47_DIR)/dep/c47/docs/appnotes
-APPNOTE_REF  ?= $(or $(shell git -C $(REFDB47_DIR)/dep/c47 rev-parse HEAD 2>/dev/null),master)
+# matches, and is the thing to run before publishing.
+# The notes are in this repository, so the table is built from
+# ../appnotes and needs no checkout of anything else. APPNOTE_REF is
+# what the generated links point at; pass a commit SHA for permalinks
+# to one state of the tree.
+APPNOTE_DIR  := ../appnotes
+APPNOTE_REF  ?= master
 APPNOTE_LIST := $(TEXDIR)/appnotes-list.tex
 
 .PHONY: appnote-list check-appnote-list

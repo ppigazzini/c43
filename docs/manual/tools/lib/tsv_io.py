@@ -1,7 +1,7 @@
-"""TSV reader for input/refdb47/*.utf8.tsv.
+"""TSV reader for docs/refdb47/data/*.utf8.tsv.
 
 Thin csv.DictReader wrapper that opens a TSV file by short name
-(e.g. ``read_tsv("keyboard")`` → ``input/refdb47/keyboard.utf8.tsv``)
+(e.g. ``read_tsv("keyboard")`` → ``docs/refdb47/data/keyboard.utf8.tsv``)
 and yields row dicts. Centralises the path convention so individual
 tools (refdb47-emit-tex.py, future emitters) don't reinvent it.
 """
@@ -13,7 +13,23 @@ import sys
 from pathlib import Path
 from typing import Iterator
 
-_DEFAULT_DIR = Path("input/refdb47")
+# docs/manual/tools/lib/ -> docs/refdb47/data/, whatever the cwd.
+_DEFAULT_DIR = Path(__file__).resolve().parents[3] / "refdb47" / "data"
+
+
+def without_banner(lines):
+    """Yield a RefDB47 TSV's lines with its leading ``#`` licence block gone.
+
+    Same helper as in docs/refdb47/tools/: every exported file opens with
+    a `#` block naming the licence of its columns. Only the leading
+    block goes. A `#` further down is data.
+    """
+    it = iter(lines)
+    for line in it:
+        if not line.startswith("#"):
+            yield line
+            break
+    yield from it
 
 
 def tsv_path(name: str, *, base_dir: Path | None = None) -> Path:
@@ -22,7 +38,7 @@ def tsv_path(name: str, *, base_dir: Path | None = None) -> Path:
 
 
 def read_tsv(name: str, *, base_dir: Path | None = None) -> Iterator[dict[str, str]]:
-    """Yield row dicts from `input/refdb47/<name>.utf8.tsv`.
+    """Yield row dicts from `docs/refdb47/data/<name>.utf8.tsv`.
 
     Exits with status 2 (setup error) if the file is missing — the
     canonical CLI convention for tools that depend on the refdb47
@@ -37,5 +53,5 @@ def read_tsv(name: str, *, base_dir: Path | None = None) -> Iterator[dict[str, s
         )
         sys.exit(2)
     with path.open(encoding="utf-8", newline="") as f:
-        reader = csv.DictReader(f, delimiter="\t")
+        reader = csv.DictReader(without_banner(f), delimiter="\t")
         yield from reader

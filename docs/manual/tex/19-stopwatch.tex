@@ -19,7 +19,7 @@ Inside the stopwatch:
 \key{$\leftarrow$}     & \cmd{RESET}                   & reset the running and lap timers \\
 \key{ENTER}            & \cmdM{TIM$\to$R}               & store the running time in register \texttt{R<CRA>}, then increment \texttt{CRA} \\
 \key{.}                & \cmdM{LAP$\to$R}               & store the lap time, increment \texttt{CRA}, reset the lap timer \\
-\key{$\Sigma$+}        & \cmdM{TIM$\to\Sigma$}          & append the time to the \texttt{STATS} matrix \\  % keys-ok: C47 key; the R47 has a blank key in this position
+\key{$\Sigma$+}        & \cmdM{TIM$\to\Sigma$}          & append the time to the \texttt{STATS} matrix \\  % keys-ok: the firmware draws this hint as [Sigma+] on both, softmenus.c:3654
 \key{+}                & \cmdM{LAP$\to\Sigma$}          & append the lap time to \texttt{STATS} and reset the lap timer \\
 \key{0}--\key{9}       & ---                           & enter a digit into the \texttt{CRA} (Current Register Address) \\
 \key{$\uparrow$}, \key{$\downarrow$} & ---             & increment / decrement \texttt{CRA} \\

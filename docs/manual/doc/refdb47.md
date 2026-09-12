@@ -1,6 +1,6 @@
 # RefDB47 integration
 
-This wiki uses [RefDB47](https://gitlab.com/raprism/refdb47) to keep
+The manual uses [RefDB47](https://gitlab.com/raprism/refdb47) to keep
 four classes of data in sync with the c47 firmware: menu screenshots,
 function-catalog names, keyboard legends, and verifiable RPN program
 listings. Each one has a LaTeX macro that anyone can use without
@@ -9,7 +9,7 @@ what the macros produce.
 
 Contributor-facing recipes (the short version of each workflow, in the
 order you meet them while writing a chapter) are in
-[`AUTHORS-manual.md`](authoring.md); this file is the long-form
+[`authoring.md`](authoring.md); this file is the long-form
 reference behind them.
 
 For the RefDB47-side guide (the CLI, the schema) see
@@ -24,21 +24,15 @@ and
 | `tex/figures/menus/*.png` | yes | `make refdb47-stage-menu IMG=NAME` | when a new `\menuimage{NAME}` is added |
 | `tex/programs/<NAME>/program.tex` | yes | `make refdb47-regen-programs` | when adding/changing a program |
 | `tex/programs/<NAME>/meta.toml` | yes | hand-authored | with `program.tex` |
-| `input/refdb47/*` | **no** (gitignored) | `make refdb47-data` | optional — only contributors who run the checkers locally need this |
-| `input/provenance.tex` | **no** (gitignored) | `make refdb47-data` | optional — adds the database and app-note revisions to *Reference-data provenance*; without it that section falls back to `tex/firmware.tex` |
-| `tex/firmware.tex` | yes | hand-maintained | on every firmware-tag bump — it is the only provenance a CI-built release carries |
-| `tools/refdb47-check-*.py` | yes | hand-authored | as needed |
-| `tools/refdb47-emit-*.py` | yes | hand-authored | as needed |
-| `tools/cmd-ignore.txt` | yes | hand-authored | when a typographic `\cmd{...}` use needs whitelisting |
+| `../refdb47/data/*.utf8.tsv` | yes | `make refdb47-data` | after a firmware change the manual should follow |
+| `tex/firmware.tex` | yes | hand-maintained | on every firmware-tag bump |
+| `tools/refdb47-*.py`, `../refdb47/tools/*.py` | yes | hand-authored | as needed |
+| `../refdb47/tools/cmd-ignore.txt` | yes | hand-authored | when a typographic `\cmd{...}` use needs whitelisting |
 
-Tracked files build the PDF; the gitignored ones under `input/` feed
-the local-only checkers, plus the one optional PDF ingredient
-(`provenance.tex`, which the build degrades gracefully without —
-see *`input/provenance.tex`* below for what replaces it).
-
-`input/refdb47` is a **symlink** into the sibling RefDB47 checkout's
-`output/tsv`, created by `make refdb47-data`; `make refdb47-data-clean`
-removes the link and leaves RefDB47 itself alone.
+Every file the PDF and the checkers use is tracked. RefDB47 itself is
+needed only for `make refdb47-data`, which rewrites the five tables, and
+for `make refdb47-stage-menu`, which copies a menu PNG out of RefDB47's
+own `output/tsv/menu_images/`.
 
 ## `\menuimage{NAME}[page][width]` — calculator screenshots
 
@@ -66,7 +60,7 @@ build still succeeds.
 make refdb47-data
 
 # 2. Stage the specific image into the tracked tree.
-make refdb47-stage-menu IMG=FOO       # copies input/refdb47/menu_images/FOO.1.png
+make refdb47-stage-menu IMG=FOO       # copies RefDB47's output/tsv/menu_images/FOO.1.png
                                       # → tex/figures/menus/FOO.1.png
 
 # 3. Use it in a chapter.
@@ -84,18 +78,18 @@ in prose or use a hand-cropped screenshot via plain
 
 ### What menus exist
 
-`input/refdb47/menu_images.tsv` (after `make refdb47-data`) lists
-every available menu name and page count — one BMP and one PNG each,
-289 of them as of the current pinned c43 baseline. The count moves
+RefDB47's `output/tsv/menu_images.tsv` (after `make refdb47-data`)
+lists every available menu name and page count, one BMP and one PNG
+each, 289 of them for the firmware the tables describe. The count moves
 with the firmware, so recount rather than trusting this number:
-`wc -l < input/refdb47/menu_images.tsv` (minus the header row).
+`wc -l < $REFDB47_DIR/output/tsv/menu_images.tsv` (minus the header
+row).
 
 ## `\cmd{NAME}` + the command checker
 
 Six macros name an on-device verb, declared together in
-`tex/c47names.sty` — the naming layer the manual shares with the c47
-application notes, vendored from the c47 repository
-(see [`c47names.md`](c47names.md)).
+`docs/styles/c47names.sty`, the naming layer the manual shares with
+the application notes.
 `tex/C47_R47_calc.tex` loads it and supplies the two index hooks,
 since the appnotes have no index:
 
@@ -127,7 +121,7 @@ than an optional key --- is in the macro comment.
 `tools/refdb47-check-commands.py` reads every such call in a chapter,
 canonicalises LaTeX-math markup (`$\alpha$` → α, `$\bar{x}$` → x̄,
 `^{-1}` → ⁻¹, etc.), and looks the result up in
-`input/refdb47/items.utf8.tsv`.
+`docs/refdb47/data/items.utf8.tsv`.
 
 Three parts of that canonicalisation are worth knowing, because they
 decide how you write a name in the first place:
@@ -179,7 +173,7 @@ The checker reports seven kinds of finding:
   command that takes a value, not an error. See `strip_arg_suffix` in
   `tools/refdb47-check-commands.py`. Informational only.
 * **GAP** — catalog name never referenced in any scanned chapter.
-  Informational; the wiki is a tutorial, not a complete catalogue.
+  Informational; the manual is a tutorial, not a complete catalogue.
 * **CANDIDATE** — `--strict-cmd` only: a `\cmd{}`/`\cmdM{}` whose
   argument matches a softmenu name but no catalog name, i.e. it
   should probably be `\cmdmenu{}`. Off by default, because the
@@ -240,7 +234,7 @@ The command checker validates command *names*; it says nothing about
 key *legends*. That gap is how a mis-decoded `\fkey{xⅢ}` (for `x²`)
 and a set of C47-only trig keys both reached the PDF.
 `tools/refdb47-check-keys.py` closes it against
-`input/refdb47/keyboard.utf8.tsv`.
+`docs/refdb47/data/keyboard.utf8.tsv`.
 
 ```sh
 make refdb47-check-keys                  # scans every tex/*.tex
@@ -272,28 +266,11 @@ intent is visible to a reader:
 the rectangular constructor is \gkey{SIN}; ...  % keys-ok: C47 difference
 ```
 
-## `input/provenance.tex` — what the reference data is made of
+## `tex/firmware.tex`: which firmware this edition describes
 
 A released PDF outlives the checkout that built it, so "which firmware
 does this document describe?" has to be answerable from the document
-itself. `tools/refdb47-emit-provenance.py` (run automatically by
-`make refdb47-data`) writes a small LaTeX snippet recording the c43
-commit and tag the firmware tables were parsed from, the RefDB47
-commit whose parsers produced the data, and the date of the RJvM
-AppNotes xlsx drop the curated descriptions came from.
-
-The c43/RefDB47 pair is read from RefDB47's own `db_meta` singleton
-rather than from whatever the sibling checkout happens to have checked
-out now — `db_meta` records what was actually ingested, which is what
-the exported TSVs reflect.
-
-`tex/33-resources.tex` `\input`s it under *Reference-data provenance*
-behind an `\IfFileExists`.
-
-**The gitignored snippet is absent from every CI build**, and every
-release is a CI build — so the generated version is a local-only
-luxury. What a released PDF actually shows comes from
-**`tex/firmware.tex`**, three hand-maintained macros that are tracked:
+itself. `tex/firmware.tex` defines three hand-maintained macros:
 
 ```latex
 \newcommand{\fwVersion}{00.109.04.00b0}
@@ -301,10 +278,8 @@ luxury. What a released PDF actually shows comes from
 \newcommand{\fwDate}{2026-08-03}
 ```
 
-They are stamped on page 2 under the *About this manual* box, and they
-are what *Reference-data provenance* falls back to — reporting the
-firmware and saying plainly that the database and app-note revisions
-are unrecorded, rather than printing nothing.
+They are stamped on page 2 under the *About this manual* box, and
+*Reference-data provenance* in `tex/33-resources.tex` repeats them.
 
 **Refresh them whenever RefDB47 re-ingests a new firmware tag**, from
 the `dep/c47` submodule:
@@ -327,9 +302,8 @@ make refdb47-check-stamp
 
 It reads truth from RefDB47's `db_meta` — what was actually *ingested*,
 so it matches the exported TSVs — and dates that commit from the
-`dep/c47` submodule. With RefDB47 unreachable it falls back to
-`input/provenance.tex`, which carries the version and commit but no
-date, so `\fwDate` goes unchecked and the run says so.
+`dep/c47` submodule. It needs a RefDB47 checkout; without one it exits
+2 with a message.
 
 * **STALE** — a macro disagrees with RefDB47. Exits 1.
 * **INFO** — something could not be checked, or `db_meta` and the
@@ -338,9 +312,8 @@ date, so `\fwDate` goes unchecked and the run says so.
 * Exit 2 is a setup error: neither source reachable, or the macros are
   missing from `tex/firmware.tex`.
 
-Local-only, like the other checkers. `make pdf` never needs RefDB47 —
-verified by building with `input/` removed entirely: 220 pages, stamp
-intact — and this target is deliberately not wired into it.
+Local-only. `make pdf` never needs RefDB47, and this target is
+deliberately not wired into it.
 
 ## `\rpnprogram{NAME}` + the program checker
 
@@ -404,8 +377,8 @@ tolerance = 1e-30
 
 * `rejig` on `$PATH` — the RPN translator
   ([source](https://tangentsoft.com/rpn/)).
-* The c43 `t47` headless build accessible at
-  `../rpncalculators--c43-worktree-branch/t47` (or via `--t47 PATH`).
+* The c43 `t47` headless build, on `PATH` as `t47` or `t47.sh`, at the
+  repository root, or given via `T47_BINARY` or `--t47 PATH`.
 
 Without those, the checker exits 2 (setup error). The PDF build is
 unaffected — `\rpnprogram{NAME}` always renders.
@@ -453,12 +426,11 @@ comment so a future reader can re-run the same command to refresh.
 
 Cache modes:
 
-- **default** — read `input/refdb47/*.utf8.tsv` (run `make
-  refdb47-data` first if the cache is missing).
-- `--refresh` — run `make refdb47-data` first, then read.
-- `--source firmware` — bypass the cache: shell out to
-  `tools/refdb47 export tsv` into a tempdir and read from there.
-  Use when c43 has just been pulled and the cache is stale.
+- **default**: the tracked `docs/refdb47/data/*.utf8.tsv`.
+- `--refresh`: run `make refdb47-data` first, which rewrites those
+  tables.
+- `--source firmware`: a fresh `tools/refdb47 export tsv` in a tempdir,
+  leaving the tracked tables alone.
 
 Makefile aliases (matching the checker rules):
 
@@ -481,34 +453,21 @@ chapter edit, paralleling the `\menuimage{}` PNG-staging convention.
 
 ## CI
 
-GitLab CI builds the PDF on `LaTeX` pushes, MR events, and `main`
-pushes (the last also uploads a package and cuts a Release), gated on
-diffs touching PDF-relevant paths — the `.pdf-source-changes` anchor
-in `.gitlab-ci.yml` is the source of truth for that gate:
-`tex/**/*.tex`, `tex/**/*.sty`, `tex/.latexmkrc`, `tex/figures/**/*`,
-`tex/programs/**/*`, `Makefile`, `.gitlab-ci.yml`. Note what is *not*
-listed: a commit touching only `*.md`, `docs/`, or `tools/` skips the
-pipeline entirely, so documentation work never cuts a PDF release.
+The `manual` job in the repository's `.gitlab-ci.yml` runs `make -C
+docs/manual pdf` for merge requests and branch pushes that touch
+`docs/manual/`, `docs/styles/` or `docs/refdb47/data/` (the
+`.manual-source-changes` anchor), and keeps the PDF as an artifact for
+a week. It needs TeX Live and nothing else: the fonts come from
+`res/fonts/`, and every file the PDF needs is tracked.
 
-CI uses the texlive base image plus a c43 clone for the display fonts;
-no Python / pixi / RefDB47 needed, because every PDF-required file is
-tracked in git.
-
-The checkers (`refdb47-check-commands`, `refdb47-check-keys`,
-`refdb47-check-programs`) are local-only — running them in CI would
-require pixi + RefDB47 + the c43 t47 binary, which isn't worth the
-image bloat for a content-quality lint that contributors already run
-locally. `refdb47-emit-provenance` is in the same position: `input/` is
-gitignored, so CI never has `input/provenance.tex`. That is why
-`tex/firmware.tex` is tracked and hand-maintained — a CI-built PDF
-still names its firmware, and only a local `make refdb47-data && make
-pdf` adds the database and app-note revisions on top.
+The checkers are not run in CI. `refdb47-check-commands` and
+`refdb47-check-keys` need only Python and the tracked tables;
+`refdb47-check-programs` needs `rejig` and a `t47` build, and
+`refdb47-check-stamp` a RefDB47 checkout.
 
 ## See also
 
 * [`refdb47/doc/usage.md`](https://gitlab.com/raprism/refdb47/-/blob/main/doc/usage.md) — RefDB47 CLI reference.
-* [`refdb47/doc/integration-latex-wiki.md`](https://gitlab.com/raprism/refdb47/-/blob/main/doc/integration-latex-wiki.md) — the matching wiki-consumer guide on the RefDB47 side.
-* [`AUTHORS-manual.md`](authoring.md) — contributor orientation; the short-form recipes for everything above.
-* [`../tex/README.md`](../README.md) — build, file inventory, CI.
-* [`../tex/CLAUDE.md`](https://gitlab.com/h2x/c47-wiki/-/blob/main/tex/CLAUDE.md) — wiki contributor conventions.
-* [`../tex/TODO.md`](https://gitlab.com/h2x/c47-wiki/-/blob/main/tex/TODO.md) — open tasks.
+* [`refdb47/doc/integration-latex-wiki.md`](https://gitlab.com/raprism/refdb47/-/blob/main/doc/integration-latex-wiki.md) — the matching consumer guide on the RefDB47 side.
+* [`authoring.md`](authoring.md) — contributor orientation; the short-form recipes for everything above.
+* [`../README.md`](../README.md) — build and file inventory.

@@ -97,10 +97,9 @@ def _xlsx_modified(path: Path) -> str:
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--refdb47-dir", default="../raprism--refdb47")
-    # Deliberately not under input/refdb47/ — that path is a symlink to
-    # RefDB47's own output/tsv, and this is the wiki's artefact, not
-    # part of RefDB47's export surface.
+    ap.add_argument("--refdb47-dir", default="../../../raprism--refdb47")
+    # Deliberately not under docs/refdb47/data/: this is the manual's
+    # artefact, not part of RefDB47's export surface.
     ap.add_argument("--output", default="input/provenance.tex")
     args = ap.parse_args(argv)
 
