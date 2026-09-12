@@ -19,9 +19,13 @@
 
 \notehead
 
-{\ttfamily 1 kℓ is 1 000 ℓ}
+{\ttfamily 1 kℓ is 1 000 ℓ.} The litre sign is ordinary Unicode
+(U+2113) and the C47 font has it as well, so it can be typed straight into
+the text.
 
-{\ttfamily This is really the C47 special letter at 0x0450, here, you use ѐ to get {\ckeyfont ѐ}.}
+The block from 0x0450 is different: Unicode assigns Cyrillic letters there,
+while the C47 font shows its own glyphs. {\ttfamily Here, you use ѐ to
+get {\ckeyfont ѐ}.}
 
 {\ttfamily You can also use the code directly to get 0x0451 in C47 font, here: {\ckeyfont \char"0451{}}}
 
