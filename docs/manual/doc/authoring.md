@@ -52,6 +52,10 @@ Three rules catch first-time contributors:
    soft-key label (often shorter; e.g. `\cmd{ASSIGN}` for the catalog
    name, `\cmdmenu{ASN}` for the soft-key); `\cmdM{$…$}` for math-mode
    args. The Command Index in the back of the PDF separates these.
+   Never `\texttt{}` for a name the calculator shows: only the `\cmd`,
+   `\cmdmenu` and `\menu` arguments are validated against RefDB47, so a
+   name in `\texttt` goes unchecked. An invented `+NRM` setting survived
+   in two chapters that way until a reviewer found it in 2026-09.
 3. **RPN programs round-trip through `rejig`.** Use
    `\begin{rpncode}…\end{rpncode}` for inline listings; for runnable
    worked-example programs, put the source under
