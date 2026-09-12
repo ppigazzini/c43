@@ -347,31 +347,27 @@ The behaviour is documented per-function in the catalog. When in
 doubt, try and see what happens; an error is always recoverable, and
 the upstream catalog entry tells you which types are accepted.
 
-\section{Type queries inside programs}
+\section{Type queries inside programs}\label{sec:typequeries}
 
 \begin{tabularx}{\textwidth}{lX}
 \toprule
 \textbf{Cmd} & \textbf{Returns true if$\dots$} \\
 \midrule
-\cmd{TYPE} & always; pushes the type code onto the stack as a real. \\
+\cmd{TYPE}   & always; pushes the type code onto the stack as a real. \\
 \cmd{NUMBR?} & $X$ is any kind of number. \\
-\cmd{INT?}   & $X$ is a long integer. \\
+\cmd{LINT?}  & $X$ is a long integer. \\
+\cmd{SINT?}  & $X$ is a short integer. \\
 \cmd{ℝ?}     & $X$ is real (any ADM tag). \\
+\cmd{ANGLE?} & $X$ is real and has an angular tag. \\
 \cmd{ℂ?}     & $X$ is complex. \\
-\cmdM{$\mathbb{D}$?} & $X$ is a date. \\
+\cmd{ⅅ?}     & $X$ is a date. \\
 \cmd{ℸ?}     & $X$ is a time. \\
 \cmd{STRI?}  & $X$ is a string. \\
+\cmd{Config?} & $X$ is a Configuration. \\
 \cmd{ℝmatx?} & $X$ is a real matrix. \\
 \cmd{ℂmatx?} & $X$ is a complex matrix. \\
 \cmd{MATR?}  & $X$ is a matrix of either kind. \\
-\cmd{VECT2D?}, \cmd{VECT3D?} & 2D/3D vector tests. \\
-\cmd{M.SQR?} & matrix is square. \\
-\cmd{SINT?}  & $X$ is a short integer. \\
-\cmd{ODD?}, \cmd{EVEN?} & integer parity tests. \\
-\cmd{LEAP?}  & date in $X$ is in a leap year. \\
-\cmd{Config?} & $X$ is a Configuration. \\
-\cmd{ULP}    & returns the unit in the last place of $X$. \\
 \bottomrule
 \end{tabularx}
 
-These all obey the do-if-true rule (\autoref{sec:diftrue}).
+These all read the data type, not the data value and can feed the do-if-true rule (\autoref{sec:diftrue}).
