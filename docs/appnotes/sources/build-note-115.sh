@@ -8,7 +8,7 @@
 # printers, so the running head and the footer are clipped on paper and are correct on screen.
 #
 #   cd docs/appnotes/sources/AN0032_Template
-#   zsh ../build-note-115.sh AN-0032-C47-R47-Application-Note-2026-07-29-DE-Template.ltx \
+#   zsh ../build-note-115.sh AN0032-2026-07-29-C47-R47-DE-Template.ltx \
 #       "../../AN0032-2026-08-01-C47-R47-DE-Template.pdf"
 set -e
 exec zsh "${0:a:h}/build-note-100.sh" "$1" "$2" 1.15

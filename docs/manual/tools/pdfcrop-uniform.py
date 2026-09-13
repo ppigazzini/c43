@@ -1,30 +1,27 @@
 #!/usr/bin/env python3
-"""Crop a PDF to one page size for every page, with the ink centred on each one.
+"""Crop a PDF to one page size for every page, with every page in the same place.
 
-Ghostscript measures the ink of each page. Every page then gets the same page size, which keeps
-the enlargement equal throughout: a per-page crop shrinks a sparse page and blows its text up.
-Each page is shown through a window of that size, centred on its own ink, so the white is even
-left and right.
+Ghostscript measures the ink of each page.  One window is then taken for the whole file, the union
+of every page's ink plus the margin, and every page is shown through that same window.  The window
+never moves, so a page's text sits exactly where the page before it sat, and the type is the same
+size throughout.
 
-    pdfcrop-uniform.py <in.pdf> <out.pdf> [margin in mm, default 5]
+    pdfcrop-uniform.py <in.pdf> <out.pdf> [side margin in mm, default 5] [top and bottom, default same]
 
-The size is the ink of the PERCENTILE page plus the margin, not the ink of the widest page. One
-wide table would otherwise hand its own extra white to every other page in the book. The few
-pages above that size are reduced to fit, which is the only way to keep the margin and one page
-size at once; the script prints how many are reduced and by how much.
+The window is measured per file, so one document's page size is not another's.  Nothing is cut: the
+window is the union of every page's ink, so the widest page sets the size and every other page gets
+its extra white on the side the wide page needed.
 
 The window is a pdfpages viewport, one \\includepdf per page in a generated LaTeX file, because
-neither ready-made tool can place pages this way: pdfcrop takes one box for the whole file, and
-pdfjam reads the first page's size and applies it to the rest, which cuts every larger page.
+neither ready-made tool can place pages this way: pdfcrop takes one box for the whole file but
+writes it as a CropBox the viewer may ignore, and pdfjam reads the first page's size and applies it
+to the rest, which cuts every larger page.
 """
 import os
 import shutil
 import subprocess
 import sys
 import tempfile
-
-# The page whose ink sets the size. 100 takes the widest page and reduces nothing.
-PERCENTILE = 95
 
 
 def ink_boxes(path):
@@ -40,32 +37,29 @@ def ink_boxes(path):
 
 
 def main():
-    if len(sys.argv) not in (3, 4):
+    if len(sys.argv) not in (3, 4, 5):
         sys.exit(__doc__)
     src, out = os.path.abspath(sys.argv[1]), os.path.abspath(sys.argv[2])
-    margin = float(sys.argv[3]) if len(sys.argv) == 4 else 5.0
-    margin_bp = margin * 72.0 / 25.4
+    side = float(sys.argv[3]) if len(sys.argv) >= 4 else 5.0
+    updown = float(sys.argv[4]) if len(sys.argv) == 5 else side
+    side_bp, updown_bp = side * 72.0 / 25.4, updown * 72.0 / 25.4
 
     boxes = ink_boxes(src)
-    widths = sorted(b[2] - b[0] for b in boxes)
-    heights = sorted(b[3] - b[1] for b in boxes)
-    # The size comes from a percentile rather than the widest page, or one wide table hands its
-    # own white to all 258 others. The pages above it are reduced to fit, which is the only way
-    # to keep both the margin and one page size; the count and the worst reduction are printed.
-    cut = min(len(boxes) - 1, int(round(PERCENTILE / 100.0 * (len(boxes) - 1))))
-    width = widths[cut] + 2 * margin_bp
-    height = heights[cut] + 2 * margin_bp
+    ink = [min(b[0] for b in boxes), min(b[1] for b in boxes),
+           max(b[2] for b in boxes), max(b[3] for b in boxes)]
 
-    body, over = [], []
-    for n, b in enumerate(boxes, 1):
-        cx, cy = (b[0] + b[2]) / 2, (b[1] + b[3]) / 2
-        wide = b[2] - b[0] - (width - 2 * margin_bp)
-        tall = b[3] - b[1] - (height - 2 * margin_bp)
-        if wide > 0.5 or tall > 0.5:
-            over.append((n, max(wide, 0.0), max(tall, 0.0)))
-        body.append('\\includepdf[pages={%d},viewport=%.3f %.3f %.3f %.3f,clip,'
-                    'noautoscale=true,fitpaper=false]{%s}'
-                    % (n, cx - width / 2, cy - height / 2, cx + width / 2, cy + height / 2, src))
+    # The section numbers hang into the left margin, so the leftmost ink is a number and not the text.
+    # A page with no numbered heading shows the text edge itself, and that is the largest left edge in
+    # the file. The difference is added on the right, so the white each side of the text is the same.
+    hang = max(b[0] for b in boxes) - ink[0]
+
+    x0, y0 = ink[0] - side_bp, ink[1] - updown_bp
+    x1, y1 = ink[2] + hang + side_bp, ink[3] + updown_bp
+    width, height = x1 - x0, y1 - y0
+
+    body = ['\\includepdf[pages={%d},viewport=%.3f %.3f %.3f %.3f,clip,'
+            'noautoscale=true,fitpaper=false]{%s}' % (n, x0, y0, x1, y1, src)
+            for n in range(1, len(boxes) + 1)]
 
     doc = ('\\documentclass{article}\n'
            '\\usepackage[paperwidth=%.3fbp,paperheight=%.3fbp,margin=0bp]{geometry}\n'
@@ -85,16 +79,9 @@ def main():
     finally:
         shutil.rmtree(work, ignore_errors=True)
 
-    print('%d pages, page %.1f x %.1f pt, %.1f mm of white around the ink of an ordinary page'
-          % (len(boxes), width, height, margin))
-    print('size taken at the %d%% page' % PERCENTILE)
-    if over:
-        print('%d page(s) run past that size and are cut. Each one is a fault in the source:'
-              % len(over))
-        for n, wide, tall in over:
-            print('  page %d: %.1f pt over the width, %.1f pt over the height' % (n, wide, tall))
-    else:
-        print('no page runs past that size')
+    print('%d pages, page %.1f x %.1f pt, %.1f mm of white at the sides and %.1f top and bottom, '
+          'the same window on every page' % (len(boxes), width, height, side, updown))
+    print('window: ink %.2f %.2f %.2f %.2f' % (ink[0], ink[1], ink[2], ink[3]))
 
 
 main()

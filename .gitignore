@@ -197,3 +197,6 @@ docs/appnotes/sources/**/*.log
 docs/appnotes/sources/**/*.out
 docs/appnotes/sources/**/*.toc
 docs/appnotes/sources/**/*.pdf
+# An annex is not a byproduct. It is a PDF nothing here can rebuild, appended to the note by the Crop
+# target, so it is kept with its note source and tracked.
+!docs/appnotes/sources/**/*-annex.pdf

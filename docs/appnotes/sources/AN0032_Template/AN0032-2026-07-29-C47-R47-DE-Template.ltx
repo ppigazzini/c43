@@ -4,7 +4,7 @@
 % AN0032 -- The application note template. Every construct the collection uses, demonstrated once.
 % Compiled with lualatex. Build from this directory with:
 %
-%   TEXINPUTS=../../../styles: lualatex AN0032-2026-07-29-C47-R47-DE-Template.ltx
+%   make AN0032Crop
 %
 % Run it twice so the table of contents, the page count and the cross references settle.
 
@@ -107,11 +107,15 @@
 source   docs/appnotes/sources/AN00NN_Slug/
            AN00NN-YYYY-MM-DD-C47-R47-XX-Short-Title.ltx
 PDF      docs/appnotes/
-           AN00NN-YYYY-MM-DD-C47-R47-XX-Short-Title.pdf
+           AN00NN-YYYY-MM-DD-C47-R47-XX-Short-TitleCrop.pdf
 \end{lstlisting}
 
-    Sources written before this convention use the longer form
-    \file{AN-00NN-C47-R47-Application-Note-YYYY-MM-DD-XX-short-slug.ltx} and are renamed as a task touches them.
+    The published PDF carries \file{Crop} on the end.  It is the page cut back to the ink, which is what a
+    reader on a screen wants.  Section \ref{building} builds it.
+
+    Sources written before this convention used the longer form
+    \file{AN-00NN-C47-R47-Application-Note-YYYY-MM-DD-XX-short-slug.ltx}.  They were renamed on
+    2026-09-13 and none is left.
 
     \cmd{XX} is the author's initials, and getting them wrong credits the work to somebody else.  The map:
 
@@ -159,20 +163,45 @@ PDF      docs/appnotes/
     \end{warning}
 
     \subsection{Building}
+    \label{building}
 
-    The style file lives one level up from the note, so \cmd{TEXINPUTS} has to point at it.  From the note's
-    own directory:
+    Build from \file{docs/appnotes}, not from the note's own directory, and not by calling
+    \cmd{lualatex} yourself:
 
 \begin{lstlisting}
-TEXINPUTS=../style: lualatex AN-00NN-...-slug.ltx
-TEXINPUTS=../style: lualatex AN-00NN-...-slug.ltx
+make AN00NNCrop
 \end{lstlisting}
 
-    Twice, so the table of contents, the \cmd{lastpage} count and the cross references settle.  The trailing
-    colon on \cmd{TEXINPUTS} matters: it is what keeps the default search path.
+    That builds every \file{.ltx} of \file{sources/AN00NN\_*} and writes two PDFs for each one.
+    \file{AN00NN-...-Short-Title.pdf} is the plain build.  \file{AN00NN-...-Short-TitleCrop.pdf} is the
+    page cut back to the ink, and \emph{that is the one that publishes}.  Run the target twice after
+    changing a cross reference or a heading, so the table of contents settles.
+
+    \file{sources/published.tsv} decides which \file{.ltx} publishes and under what name.  A note with no
+    line in it is built and left beside its own source, which is what a technical note wants.  Add a line
+    when you add a note.
+
+    The other target is \cmd{make AN00NN}, the plain build on its own.  \file{docs/appnotes/BUILD.md}
+    lists them all.
 
     \cmd{lualatex} is required, not optional.  The package calls \cmd{RequireLuaTeX} and will stop under
-    \cmd{pdflatex} or \cmd{xelatex}.
+    \cmd{pdflatex} or \cmd{xelatex}.  The build scripts already call it.
+
+    \subsubsection{An annex bound behind the note}
+
+    A note that publishes with an annex behind it keeps that annex as a PDF in its own source folder,
+    named after the published PDF with \file{-annex} on the end.  The \cmd{Crop} target appends it, at
+    its own page size, after the crop.  AN0023 is the one that has an annex today.
+
+    Only the \cmd{Crop} target appends it.  \cmd{make AN0023} writes the note alone, under the published
+    name and short by the annex.  That file is a working copy and is not the one to send anywhere.
+
+    \begin{warning}
+    Never rebuild an annex here.  AN0023's annex is a Word document and only Windows Word exports it with
+    the right fonts; anything else loses them.  The PDF in the source folder was taken from the previously
+    published file, by dropping the note pages off the front and keeping the annex pages.  Do the same if
+    the annex is revised, from a PDF that Windows Word wrote.
+    \end{warning}
 
 % ===================================================================================================
 \section{The Page}
@@ -932,7 +961,9 @@ static real_t centralDifference(real_t (*f)(real_t), real_t x) {
         \item Copy this directory, rename the \file{.ltx} per Section \ref{filename}, edit the four
               front-matter lines, delete the prose.
         \item Check the author initials against Table \ref{tab:initials}.  There are two Davids.
-        \item Build twice with \lit|TEXINPUTS=../style: lualatex|, under lualatex, with JuliaMono installed.
+        \item Add the note to \file{sources/published.tsv}, then build twice with \lit|make AN00NNCrop|
+              from \file{docs/appnotes}, with JuliaMono installed.  The \file{Crop} PDF is the one that
+              publishes.
         \item \cmd{fcol} orange means the f shift and \cmd{gcol} blue means the g shift.  Nothing else may
               use them.
         \item Check \file{src/c47/softmenus.c} before drawing a soft key, and use \cmd{mkey}, \cmd{fmkey} or

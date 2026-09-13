@@ -19,7 +19,7 @@
 # is the largest scale that keeps 0.25 in clear at the head for printing.
 #
 #   cd docs/appnotes/sources/AN0032_Template
-#   zsh ../build-note-100.sh AN-0032-C47-R47-Application-Note-2026-07-29-DE-Template.ltx \
+#   zsh ../build-note-100.sh AN0032-2026-07-29-C47-R47-DE-Template.ltx \
 #       "../../AN0032-2026-08-01-C47-R47-DE-Template.pdf"
 #
 # Without the second argument the note is built and the result is left beside the source as <note>-out.pdf, and nothing is published or cleared. The
@@ -96,7 +96,7 @@ fi
 # Both scripts write the same published name, so the file in docs/appnotes/ is whichever ran last.
 # The 115% build is the one that ships; say so when this one is about to overwrite it.
 if [[ -n $OUT && ( $SCALE == 1 || $SCALE == 1.0 ) ]]; then
-  echo "build-note-100.sh: publishing at 100%. The file in docs/appnotes/ is the 115% build." 1>&2
+  echo "build-note-100.sh: written at 100%. The file that publishes is the Crop build beside it." 1>&2
 fi
 
 if [[ $SCALE == 1 || $SCALE == 1.0 ]]; then
