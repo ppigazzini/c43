@@ -297,6 +297,86 @@ and use matrix multiplication: \texttt{RCL 'Mat\_A' RCL 'Mat\_B'
 \(\times\)} reproduces the original right-hand side
 $(6,\ 7,\ 9)^\top$.
 
+\section{Conditioning: how far an answer can be trusted}
+\label{sec:matrix-conditioning}
+
+A solve or an inverse can be computed impeccably and still end in digits
+that mean nothing, because the answer inherits the uncertainty of the
+data it was built from. How much of that uncertainty survives is a
+property of the matrix, and two verbs measure it.
+
+\cmd{ENORM} gives the Frobenius norm, the square root of the sum of the
+squares of every element. \cmd{RNORM} gives the row norm, the largest
+row sum of absolute values. The column norm is \cmd{RNORM} of the
+transpose. Either one defines the \emph{condition number} of a square
+matrix,
+\[
+  K(A) = \lVert A \rVert \cdot \lVert A^{-1} \rVert \ \ge\ 1 ,
+\]
+which measures two things at once: how far a small change in $A$ can
+move the solution, and how close $A$ is to a singular matrix.
+
+Its practical use is a digit count. With $p$ digits of working precision
+and an $n \times n$ matrix, the number of decimal digits in the solution
+that can be relied on is about
+\[
+  p - 1 - \log_{10} K(A) - \log_{10} n .
+\]
+The R47 computes to 34 digits, so $p - 1 = 33$.
+
+\begin{example}
+The matrix
+\[
+A = \begin{pmatrix} 33 & 16 & 72 \\ -24 & -10 & -57 \\ -8 & -4 & -17
+\end{pmatrix}
+\]
+has the exact inverse
+\[
+A^{-1} = \begin{pmatrix} -29/3 & -8/3 & -32 \\ 8 & 5/2 & 51/2 \\
+8/3 & 2/3 & 9 \end{pmatrix},
+\]
+which makes it a fair test of a machine (\hpFAH, p.~121). Put it in
+\vr{Mat\_A}, by key or with \cmd{IMPORTr}
+(\autoref{sec:matrix-export}), then:
+
+\begin{quote}\ttfamily
+RCL 'Mat\_A'\quad RNORM \\
+RCL 'Mat\_A'\quad 1/x\quad RNORM \\
+$\times$
+\end{quote}
+
+\noindent $\lVert A \rVert_R = 121$ and
+$\lVert A^{-1} \rVert_R = 133/3$, so $K(A) \approx 5364$ and
+the count is $33 - 3.7 - 0.5 \approx 29$ digits. The computed inverse
+does better than the floor: it matches the exact one in all 34 digits,
+the first element printing as
+\texttt{-9.666666666666666666666666666666667}, which is $-29/3$
+correctly rounded. \cmd{EXPreg} writes the result to a file at that
+full precision (\autoref{sec:data-interchange}).
+\end{example}
+
+\noindent The count is a floor rather than a forecast, and the margin is
+usually generous. An $8\times8$ matrix of the form $360360/(i+j-1)$,
+whose condition number reaches $3.4\times10^{10}$, still inverts to 30
+correct digits here.
+
+\begin{note}
+The same arithmetic on a ten-digit machine leaves about five digits for
+the example above, and none at all for that $8\times8$. This is why the
+HP-15C offers iterative refinement and an extended-precision residual
+for the purpose, and why neither is needed here: 34 digits give 24 of
+headroom over a ten-digit machine, which is more than either technique
+recovers.
+\end{note}
+
+\begin{note}
+A singular matrix is refused rather than approximated. \cmd{1/x} stops
+with \texttt{Singular matrix} (error~22) and \cmdM{$|M|$} returns
+exactly zero. A machine that perturbs a zero pivot instead returns a
+very large inverse, which the reader has to recognise as the warning it
+is.
+\end{note}
+
 \section{Element-wise access}
 
 The indexed matrix is the matrix marked by \cmd{INDEX} (often the
