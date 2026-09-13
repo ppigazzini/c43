@@ -354,12 +354,17 @@ process).
 
 \section{Getting a matrix off the calculator}\label{sec:matrix-export}
 
-Matrices stored in named variables persist across reset. There is no
-matrix file verb: nothing writes one named matrix to a file, and
-nothing reads one back. What exists is \cmd{SNAP}, which exports the
-\emph{stack}, and takes any matrix it finds there along with it.
+Matrices stored in named variables persist across reset. To move one to
+a PC and back, \cmd{EXPreg} exports a register or a named variable to a
+text file and \cmd{IMPORTr} imports it again, at
+\menuati{I/O}{I/O.2}{F1} and \menuati{I/O}{I/O.2}{F6}. A matrix is
+written with a row-and-column header and one matrix row per line, at any
+size. \autoref{sec:data-interchange} describes the pair, and
+\refan{0025} gives the file format.
 
-\cmd{SNAP} does two things in one press. It writes the display as a
+A second route exports the \emph{stack} instead of one matrix, and takes
+any matrix it finds there along with it. \cmd{SNAP} does two things in
+one press. It writes the display as a
 bitmap, and it appends the stack registers to a tab-separated file
 under \texttt{DATA/}, named after the date and time and ending
 \texttt{.REGS.TSV}. Under \flag{SSIZE8} that is $X$ through $D$, under
@@ -377,8 +382,8 @@ there is $5{\times}5$. A larger one is replaced in the file by the text
 \texttt{Real matrix 8x8 too large for transfer} and the export still
 succeeds, so read the file rather than trust the press.
 
-The result opens in a spreadsheet. The transfer is one-way: no verb
-loads numbers from a file back into a register or a matrix.
+The result opens in a spreadsheet. Nothing imports that file again:
+the file \cmd{EXPreg} writes is the one \cmd{IMPORTr} takes back.
 
 \begin{note}
 \cmd{M.SAV} and \cmd{M.SAV+} are not matrix verbs, despite the prefix.
