@@ -7156,6 +7156,70 @@ if(iteration % 20 == 0) {
         } // end of while
       } // end of deflation
 
+      // A real matrix split into 1x1 blocks and clearly complex 2x2 blocks is finished: real shifts only rotate such a block, and the block scan after the
+      // iteration solves it. Every element below the subdiagonal and between two blocks is under 1E-40, a block subdiagonal is at the block threshold or above,
+      // and the discriminant (a - d)^2 + 4bc of each block is below -1E-20 times ((a + d)^2 + |4bc|).
+      if((iteration % 5) == 0 && !converged) {
+        real_t negligible, blockThreshold, mag;
+        bool_t split = true;
+        bool_t complexBlock = false;
+
+        realSetOne(&negligible);
+        negligible.exponent -= blockDetectionTolerance;
+        #if defined(POST_QR_RELATIVE_BLOCK_CHECK)
+          sumOfSubSupDiagonalAll("", eig, NULL, size, size, DIAG, &blockThreshold, true, realContext);
+          blockThreshold.exponent -= size + 10;
+        #else // !POST_QR_RELATIVE_BLOCK_CHECK
+          realCopy(&negligible, &blockThreshold);
+        #endif // POST_QR_RELATIVE_BLOCK_CHECK
+
+        for(i = 2; i < size && split; i++) {
+          for(j = 0; j + 1 < i && split; j++) {
+            complexMagnitude(eig + (i * size + j) * 2, eig + (i * size + j) * 2 + 1, &mag, realContext);
+            split = realCompareLessThan(&mag, &negligible);
+          }
+        }
+
+        i = 0;
+        while(i + 1 < size && split) {
+          complexMagnitude(eig + ((i + 1) * size + i) * 2, eig + ((i + 1) * size + i) * 2 + 1, &mag, realContext);
+          if(realCompareLessThan(&mag, &negligible)) {
+            i++;
+          }
+          else {
+            split = !realCompareLessThan(&mag, &blockThreshold);
+            if(split && i + 2 < size) {
+              complexMagnitude(eig + ((i + 2) * size + i + 1) * 2, eig + ((i + 2) * size + i + 1) * 2 + 1, &mag, realContext);
+              split = realCompareLessThan(&mag, &negligible);
+            }
+            for(j = 0; j < 4 && split; j++) {
+              split = realIsZero(eig + ((i + j / 2) * size + i + j % 2) * 2 + 1);
+            }
+            if(split) {
+              real_t diff, bc, disc, margin;
+              realSubtract(eig + (i * size + i) * 2, eig + ((i + 1) * size + i + 1) * 2, &diff, realContext);
+              realMultiply(&diff, &diff, &disc, realContext);
+              realMultiply(eig + (i * size + i + 1) * 2, eig + ((i + 1) * size + i) * 2, &bc, realContext);
+              realMultiply(&bc, const_4, &bc, realContext);
+              realAdd(&disc, &bc, &disc, realContext);
+              realAdd(eig + (i * size + i) * 2, eig + ((i + 1) * size + i + 1) * 2, &diff, realContext);
+              realMultiply(&diff, &diff, &margin, realContext);
+              realSetPositiveSign(&bc);
+              realAdd(&margin, &bc, &margin, realContext);
+              margin.exponent -= 20;
+              realAdd(&disc, &margin, &disc, realContext);
+              split = !realIsZero(&disc) && realIsNegative(&disc);
+              complexBlock = true;
+            }
+            i += 2;
+          }
+        }
+
+        if(split && complexBlock) {
+          converged = true;
+        }
+      }
+
 
 
 
