@@ -1058,6 +1058,7 @@ see \texttt{R47v0\_Registers.pdf}). This makes
 \texttt{SOLVE$\to$K} (\cmd{SOLVE} indirect via \texttt{K}) the
 natural ``solve for whatever the user just selected'' idiom.
 
+\begin{sloppypar}
 \paragraph{Box surface area --- R47 modernisation of HP-42S
 \texttt{SAREA}.} The HP-42S Owner's Manual (pp.~125--128)
 introduces \cmd{VARMNU} with a three-variable surface-area
@@ -1066,6 +1067,7 @@ width \texttt{W}, compute $S = 2(LH + LW + HW)$. Recasting that
 as a \emph{solver} function with \texttt{S} as a fourth \cmd{MVAR}
 lets us solve for any one of $S$, $L$, $H$, $W$ given the other
 three:
+\end{sloppypar}
 
 \begin{example}\label{example:boxsurf}
 \begin{samepage}

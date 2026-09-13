@@ -57,6 +57,12 @@
     % at full size and visibly outgrows its neighbours.
     \global\font\rfontstd@viii="[\cglyphs@fontdir C47__StandardFont.ttf]:" at 8pt\relax
     \global\font\rfontstd@ix="[\cglyphs@fontdir C47__StandardFont.ttf]:" at 9pt\relax
+    % A named fallback, the route the application notes take and the same mechanism
+    % C47_R47_calc.tex uses for listings: a codepoint the text face lacks is drawn from
+    % the calculator's own font. A document face declared with RawFeature={fallback=c47fb}
+    % picks it up, so a glyph with no \newunicodechar entry below still renders.
+    \directlua{luaotfload.add_fallback("c47fb",
+      {"[\cglyphs@fontdir C47__StandardFont.ttf]:mode=node;"})}
     \endgroup
     % Deliberately conservative: 10pt remains the choice for \normalsize
     % and anything larger, so body text is unchanged. Only genuinely

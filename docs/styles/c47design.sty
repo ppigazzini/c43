@@ -51,9 +51,15 @@
 % while \ifcdesign@setfonts is fine. Do not reintroduce `c47' here.
 \newif\ifcdesign@setfonts  \cdesign@setfontstrue
 \newif\ifcdesign@notefonts \cdesign@notefontsfalse
+\newif\ifcdesign@heros     \cdesign@herosfalse
 
 \DeclareOption{book}{\cdesign@setfontstrue\cdesign@notefontsfalse}
 \DeclareOption{note}{\cdesign@setfontstrue\cdesign@notefontstrue}
+% `heros' is the book pairing with the application notes' text face, TeX Gyre Heros, the free
+% Helvetica. Maths, monospace and the rest of the pairing are untouched, so a document written
+% for `book' reads the same and only the body face changes. The `note' pairing replaces the
+% maths engine as well, which a document setting a mathematical character in text cannot take.
+\DeclareOption{heros}{\cdesign@setfontstrue\cdesign@notefontsfalse\cdesign@herostrue}
 \DeclareOption{nofonts}{\cdesign@setfontsfalse}
 \DeclareOption*{\PackageWarning{c47design}{Unknown option '\CurrentOption'}}
 \ExecuteOptions{book}
@@ -72,6 +78,11 @@
     \RequirePackage{lmodern}
 \else
     \RequirePackage{fontspec}
+    % c47glyphs registers the c47fb fallback the faces below are declared with, and a
+    % fallback name that does not exist yet stops the run at \begin{document} with
+    % "invalid font identifier". Loading it here makes the order in the document
+    % irrelevant; it sets no fonts of its own and is safe anywhere.
+    \RequirePackage{c47glyphs}
     \ifcdesign@notefonts
         % --- `note`: the application-note pairing -----------------------
         % Matches upstream c43 docs/appnotes/sources/style/c47appnote.sty
@@ -111,6 +122,17 @@
         % quote+\ttfamily) round-trip through PDF copy-n-paste: ' stays '
         % (not curly ’), -- stays -- (not en-dash), `` stays `` (not “).
         % This is required for code blocks to be pasteable into `rejig`.
+        \ifcdesign@heros
+        % The `heros' option: the notes' text face, on the book pairing's maths and monospace.
+        \setmainfont{TeX Gyre Heros}[
+            Scale          = 0.94,
+            RawFeature     = {fallback=c47fb},
+            Ligatures      = TeX]
+        \setsansfont{TeX Gyre Heros}[
+            Scale          = 0.94,
+            RawFeature     = {fallback=c47fb},
+            Ligatures      = TeX]
+        \else
         \setmainfont{Latin Modern Roman}[
             Extension      = .otf,
             UprightFont    = lmroman10-regular,
@@ -118,6 +140,7 @@
             ItalicFont     = lmroman10-italic,
             BoldItalicFont = lmroman10-bolditalic,
             SmallCapsFont  = lmromancaps10-regular,
+            RawFeature     = {fallback=c47fb},
             Ligatures      = TeX]
         \setsansfont{Latin Modern Sans}[
             Extension      = .otf,
@@ -125,13 +148,16 @@
             BoldFont       = lmsans10-bold,
             ItalicFont     = lmsans10-oblique,
             BoldItalicFont = lmsans10-boldoblique,
+            RawFeature     = {fallback=c47fb},
             Ligatures      = TeX]
+        \fi
         \setmonofont{Latin Modern Mono}[
             Extension      = .otf,
             UprightFont    = lmmono10-regular,
             BoldFont       = lmmonolt10-bold,
             ItalicFont     = lmmono10-italic,
             BoldItalicFont = lmmonolt10-boldoblique,
+            RawFeature     = {fallback=c47fb},
             Scale          = 0.95]
         \newfontfamily{\unicodefont}{Latin Modern Sans}[
             Extension      = .otf,
