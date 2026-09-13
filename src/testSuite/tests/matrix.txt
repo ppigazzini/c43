@@ -1009,9 +1009,9 @@ Out: EC=0 FL_CPXRES=1 FL_ASLIFT=1 RL=ReMa:"M14,14[1,0,0,0,0,0,0,0,0,0,0,0,0,0,-1
 ;  ▐▌▝█▖▐▙   ▐▌   ▐▌ ▐▌▐▌ ▐▌
 ;  ▐▌ ▐▌ █▄▄▌▐▙▄▄▖▝█▄█▘ █▄█
 ;  ▝▘ ▝▀  ▀▀ ▝▀▀▀▘ ▝▀▘  ▝▀▘                                                        https://patorjk.com/software/taag/#p=display&f=Small+Mono+12&t=RCL60&x=none&v=4&h=0&w=80&we=false
-TIMER: DISABLED NO CONVERGE OSCILLATES 033 RCL60 TEST CASE 20: 5×5 integer in, complex out, companion matrix (100, -300, 200, -100, 10 coefficients) -- Not working in algo. Disabled test to pass testSuite temporarily
-;In: RT=LonI:"0" RZ=LonI:"0" RY=LonI:"0" FL_ASLIFT=0 FL_CPXRES=1 IM=2COMPL RX=ReMa:"M5,5[0,1,0,0,0,0,0,1,0,0,0,0,0,1,0,0,0,0,0,1,100,-300,200,-100,10]"
-;Out: EC=0 FL_CPXRES=1 FL_ASLIFT=1 RL=ReMa:"M5,5[0,1,0,0,0,0,0,1,0,0,0,0,0,1,0,0,0,0,0,1,100,-300,200,-100,10]" RY=CxMa:"M5,5[3.930973095712259496667443556797425i8.005680540385435780405924781128042,0,0,0,0,0,3.930973095712259496667443556797425i-8.005680540385435780405924781128038,0,0,0,0,0,0.8530383331319622753469193428747031i1.477364236754080833984574739166843,0,0,0,0,0,0.8530383331319622758653981820393341i-1.477364236754080833645388946395076,0,0,0,0,0,0.4319771423115564554527953614911131i-3.391857927717606015138231185488567E-19]"
+TIMER: 033 RCL60 TEST CASE 20: 5×5 integer in, complex out, companion matrix (100, -300, 200, -100, 10 coefficients), two complex pairs
+In: RT=LonI:"0" RZ=LonI:"0" RY=LonI:"0" FL_ASLIFT=0 FL_CPXRES=1 IM=2COMPL RX=ReMa:"M5,5[0,1,0,0,0,0,0,1,0,0,0,0,0,1,0,0,0,0,0,1,100,-300,200,-100,10]"
+Out: EC=0 FL_CPXRES=1 FL_ASLIFT=1 RL=ReMa:"M5,5[0,1,0,0,0,0,0,1,0,0,0,0,0,1,0,0,0,0,0,1,100,-300,200,-100,10]" RX=CxMa:"M1,5[3.930973095712259496667443556797425i8.005680540385435780405924781128037,3.930973095712259496667443556797425i-8.005680540385435780405924781128037,0.8530383331319622758653981820982252i1.477364236754080833645388946374897,0.8530383331319622758653981820982252i-1.477364236754080833645388946374897,0.4319771423115564549343165222086994i0]"
 ;Wolfram: Out: EC=0 FL_CPXRES=1 FL_ASLIFT=1 RX=CxMa:"M5,5[3.930973095712259496667443556797425i8.0056805403854357804059247811280374,0,0,0,0,0,3.930973095712259496667443556797425i-8.0056805403854357804059247811280374,0,0,0,0,0,0.8530383331319622758653981820982252i1.4773642367540808336453889463748971,0,0,0,0,0,0.8530383331319622758653981820982252i-1.4773642367540808336453889463748971,0,0,0,0,0,0.4319771423115564549343165222086994]"
 ;N[Eigenvalues[{{0,1,0,0,0},{0,0,1,0,0},{0,0,0,1,0},{0,0,0,0,1},{100,-300,200,-100,10}}], 34]
 ; [0   1   0   0   0  ]
@@ -1087,6 +1087,21 @@ Out: EC=8 FL_CPXRES=0 FL_ASLIFT=0 RX=ReMa:"M4,4[0,1,0,0,0,0,1,0,0,0,0,1,1,0,0,0]
 
 
 
+TIMER: TEST ERROR CASE companion of (x^2+1)^2: the double pair +/- i leaves a 4-row block that does not split, no root found
+In: RT=LonI:"0" RZ=LonI:"0" RY=LonI:"0" FL_ASLIFT=0 FL_CPXRES=1 IM=2COMPL RX=ReMa:"M4,4[0,1,0,0,0,0,1,0,0,0,0,1,-1,0,-2,0]"
+Out: EC=20 FL_CPXRES=1 FL_ASLIFT=0 RX=ReMa:"M4,4[0,1,0,0,0,0,1,0,0,0,0,1,-1,0,-2,0]"
+; Eigenvalues +/- i twice: the 4-row block is not solved, so No root found is displayed. Replace with the eigenvalues once such a block is solved.
+
+TIMER: TEST ERROR CASE companion of (x^2+1)^2 with i added on the diagonal: the blocks stay coupled, no root found
+In: RT=LonI:"0" RZ=LonI:"0" RY=LonI:"0" FL_ASLIFT=0 FL_CPXRES=1 IM=2COMPL RX=CxMa:"M4,4[0i1,1i0,0i0,0i0,0i0,0i1,1i0,0i0,0i0,0i0,0i1,1i0,-1i0,0i0,-2i0,0i1]"
+Out: EC=20 FL_CPXRES=1 RX=CxMa:"M4,4[0i1,1i0,0i0,0i0,0i0,0i1,1i0,0i0,0i0,0i0,0i1,1i0,-1i0,0i0,-2i0,0i1]"
+; Eigenvalues 2i twice and 0 twice: an element below a block is not negligible, so No root found is displayed. Replace with the eigenvalues once such a matrix is solved.
+
+TIMER: 4x4 Jordan block with eigenvalue 0: zero diagonal, so the relative block threshold is 0
+In: RT=LonI:"0" RZ=LonI:"0" RY=LonI:"0" FL_ASLIFT=0 FL_CPXRES=1 IM=2COMPL RX=ReMa:"M4,4[0,1,0,0,0,0,1,0,0,0,0,1,0,0,0,0]"
+Out: EC=0 FL_CPXRES=1 FL_ASLIFT=1 RL=ReMa:"M4,4[0,1,0,0,0,0,1,0,0,0,0,1,0,0,0,0]" RX=ReMa:"M1,4[0,0,0,0]"
+; Every eigenvalue of a nilpotent matrix is exactly 0. With a zero threshold an exact zero below a block has to count as negligible, or No root found is displayed.
+
 ;=======================================
 ; Eigenvectors
 ;=======================================
@@ -1147,6 +1162,11 @@ TIMER: EIGVEC 004 2x2 nilpotent real, defective matrix rejected (BUG FIX VERIFIC
 In: FL_ASLIFT=0 FL_CPXRES=0 IM=2COMPL RT=LonI:"0" RZ=LonI:"0" RY=LonI:"0" RL=ReMa:"M2,2[0,0,1,0]" RX=ReMa:"M2,2[0,0,1,0]"
 Out: EC=22 FL_CPXRES=0 FL_ASLIFT=0 RL=ReMa:"M2,2[0,0,1,0]" RX=ReMa:"M2,2[0,0,1,0]"
 ; Both eigenvalues = 0 with geometric multiplicity 1 (Jordan block).
+
+TIMER: EIGVEC ERROR companion of (x^2+1)^2: no root found from the eigenvalues, and no defective-matrix message on top of it
+In: FL_ASLIFT=0 FL_CPXRES=1 IM=2COMPL RT=LonI:"0" RZ=LonI:"0" RY=LonI:"0" RL=ReMa:"M4,4[0,1,0,0,0,0,1,0,0,0,0,1,-1,0,-2,0]" RX=ReMa:"M4,4[0,1,0,0,0,0,1,0,0,0,0,1,-1,0,-2,0]"
+Out: EC=20 FL_CPXRES=1 FL_ASLIFT=0 RL=ReMa:"M4,4[0,1,0,0,0,0,1,0,0,0,0,1,-1,0,-2,0]" RX=ReMa:"M4,4[0,1,0,0,0,0,1,0,0,0,0,1,-1,0,-2,0]"
+; Eigenvalues +/- i twice: the 4-row block is not solved, so No root found is displayed. Replace with the eigenvectors once such a block is solved.
 
 TIMER: EIGVEC 005 2X2 DIAGONAL COMPLEX, DISTINCT REAL EIGENVALUES, DIAGONAL FAST PATH
 In: FL_ASLIFT=0 FL_CPXRES=0 IM=2COMPL RX=CxMa:"M2,2[1i0,0i0,0i0,2i0]"
