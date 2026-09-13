@@ -1087,6 +1087,11 @@ Out: EC=8 FL_CPXRES=0 FL_ASLIFT=0 RX=ReMa:"M4,4[0,1,0,0,0,0,1,0,0,0,0,1,1,0,0,0]
 
 
 
+TIMER: TEST ERROR CASE companion of (x^2+1)^2: the double pair +/- i leaves a 4-row block that does not split, no root found
+In: RT=LonI:"0" RZ=LonI:"0" RY=LonI:"0" FL_ASLIFT=0 FL_CPXRES=1 IM=2COMPL RX=ReMa:"M4,4[0,1,0,0,0,0,1,0,0,0,0,1,-1,0,-2,0]"
+Out: EC=20 FL_CPXRES=1 FL_ASLIFT=0 RX=ReMa:"M4,4[0,1,0,0,0,0,1,0,0,0,0,1,-1,0,-2,0]"
+; Eigenvalues +/- i twice: the 4-row block is not solved, so No root found is displayed. Replace with the eigenvalues once such a block is solved.
+
 ;=======================================
 ; Eigenvectors
 ;=======================================
@@ -1147,6 +1152,11 @@ TIMER: EIGVEC 004 2x2 nilpotent real, defective matrix rejected (BUG FIX VERIFIC
 In: FL_ASLIFT=0 FL_CPXRES=0 IM=2COMPL RT=LonI:"0" RZ=LonI:"0" RY=LonI:"0" RL=ReMa:"M2,2[0,0,1,0]" RX=ReMa:"M2,2[0,0,1,0]"
 Out: EC=22 FL_CPXRES=0 FL_ASLIFT=0 RL=ReMa:"M2,2[0,0,1,0]" RX=ReMa:"M2,2[0,0,1,0]"
 ; Both eigenvalues = 0 with geometric multiplicity 1 (Jordan block).
+
+TIMER: EIGVEC ERROR companion of (x^2+1)^2: no root found from the eigenvalues, and no defective-matrix message on top of it
+In: FL_ASLIFT=0 FL_CPXRES=1 IM=2COMPL RT=LonI:"0" RZ=LonI:"0" RY=LonI:"0" RL=ReMa:"M4,4[0,1,0,0,0,0,1,0,0,0,0,1,-1,0,-2,0]" RX=ReMa:"M4,4[0,1,0,0,0,0,1,0,0,0,0,1,-1,0,-2,0]"
+Out: EC=20 FL_CPXRES=1 FL_ASLIFT=0 RL=ReMa:"M4,4[0,1,0,0,0,0,1,0,0,0,0,1,-1,0,-2,0]" RX=ReMa:"M4,4[0,1,0,0,0,0,1,0,0,0,0,1,-1,0,-2,0]"
+; Eigenvalues +/- i twice: the 4-row block is not solved, so No root found is displayed. Replace with the eigenvectors once such a block is solved.
 
 TIMER: EIGVEC 005 2X2 DIAGONAL COMPLEX, DISTINCT REAL EIGENVALUES, DIAGONAL FAST PATH
 In: FL_ASLIFT=0 FL_CPXRES=0 IM=2COMPL RX=CxMa:"M2,2[1i0,0i0,0i0,2i0]"

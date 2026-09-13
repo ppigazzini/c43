@@ -1777,6 +1777,9 @@ void fnEigenvalues(uint16_t unusedParamButMandatory) {
       liftStack();
       res.matrixElements = NULL;
       complexEigenvalues(&x, &res);
+      if(res.matrixElements && lastErrorCode != ERROR_NONE && lastErrorCode != ERROR_SOLVER_ABORT) {   // after an error no result is written, as on the real path
+        complexMatrixFree(&res);
+      }
       if(res.matrixElements) {
         convertComplex34MatrixToComplex34MatrixRegister(&res, REGISTER_X);
         adjustResult(REGISTER_X, true, true, REGISTER_X, -1, -1);
@@ -1916,6 +1919,9 @@ void fnEigenvectors(uint16_t unusedParamButMandatory) {
         realMatrixFree(&res);
       }
       else {
+        if(lastErrorCode == ERROR_NO_ROOT_FOUND) {                                               // the error from the eigenvalues is already displayed
+          goto ErrorExit;
+        }
         displayCalcErrorMessage(ERROR_SINGULAR_MATRIX, ERR_REGISTER_LINE, REGISTER_X);
         #if (EXTRA_INFO_ON_CALC_ERROR == 1)
           sprintf(errorMessage, "matrix is defective: no full set of linearly independent eigenvectors");
@@ -1958,6 +1964,9 @@ void fnEigenvectors(uint16_t unusedParamButMandatory) {
         complexMatrixFree(&res);
       }
       else {
+        if(lastErrorCode == ERROR_NO_ROOT_FOUND) {                                               // the error from the eigenvalues is already displayed
+          goto ErrorExit;
+        }
         displayCalcErrorMessage(ERROR_SINGULAR_MATRIX, ERR_REGISTER_LINE, REGISTER_X);
         #if (EXTRA_INFO_ON_CALC_ERROR == 1)
           sprintf(errorMessage, "matrix is defective: no full set of linearly independent eigenvectors");
@@ -7156,8 +7165,8 @@ if(iteration % 20 == 0) {
         } // end of while
       } // end of deflation
 
-      // A real matrix split into 1x1 blocks and clearly complex 2x2 blocks is finished: real shifts only rotate such a block, and the block scan after the
-      // iteration solves it. Every element below the subdiagonal and between two blocks is under 1E-40, a block subdiagonal is at the block threshold or above,
+      // A real matrix split into 1x1 blocks and clearly complex 2x2 blocks is finished: real shifts only rotate such a block, and the block scan after the iteration
+      // solves it. Every element below the subdiagonal and between two blocks is under 1E-40, a block subdiagonal is at the block threshold or above,
       // and the discriminant (a - d)^2 + 4bc of each block is below -1E-20 times ((a + d)^2 + |4bc|).
       if((iteration % 5) == 0 && !converged) {
         real_t negligible, blockThreshold, mag;
@@ -7395,8 +7404,8 @@ if(iteration % 20 == 0) {
     #endif
 
     // Each block of the final quasi-triangular eig is solved on its own, and solveEigenBlock writes the eigenvalues of a 2x2 or 3x3 block on the diagonal of a.
-    // The top-left block that deflation left at activeSize 2 or 3 is one block; below it a subdiagonal element under the threshold ends a block. A 1x1 block,
-    // and a longer block that did not converge, keep the diagonal of a.
+    // The top-left block that deflation left at activeSize 2 or 3 is one block; below it a subdiagonal element under the threshold ends a block. A 1x1 block keeps
+    // the diagonal of a. A longer block did not converge and is reported as no root found, unless an error is already set.
     {
       real_t blockThreshold;
       #if defined(POST_QR_RELATIVE_BLOCK_CHECK)
@@ -7423,6 +7432,13 @@ if(iteration % 20 == 0) {
 
         if(j == i + 1 || j == i + 2) {
           solveEigenBlock(a, eig, size, i, j, is_real_symmetric, realContext);
+        }
+        else if(j > i + 2 && lastErrorCode == ERROR_NONE) {
+          displayCalcErrorMessage(ERROR_NO_ROOT_FOUND, ERR_REGISTER_LINE, REGISTER_X);
+          #if (EXTRA_INFO_ON_CALC_ERROR == 1)
+            sprintf(errorMessage, "rows %d to %d did not split into blocks of at most 3 rows", i, j);
+            moreInfoOnError("In function calculateEigenvalues:", errorMessage, NULL, NULL);
+          #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
         }
       }
     }
@@ -7932,6 +7948,9 @@ static void realEigenvectors(const real34Matrix_t *matrix, real34Matrix_t *res, 
       // Calculate eigenvalues
       calculateEigenvalues(a, q, r, eig, previousDiagonal, size, shifted, false, eigenContext);
       shifted = false;
+      if(lastErrorCode == ERROR_NO_ROOT_FOUND) {                                                  // the eigenvalues did not converge, so no eigenvectors are returned
+        goto fail;
+      }
       calculateEigenvectors((any34Matrix_t *)matrix, false, a, q, r, eig, eigenContext);
 
       // Detect failure: calculateEigenvectors zero-fills any column where it could not find a linearly independent eigenvector (defective matrix).
@@ -7948,11 +7967,7 @@ static void realEigenvectors(const real34Matrix_t *matrix, real34Matrix_t *res, 
           // No linearly independent eigenvector for this column. Caller checks
           // res.matrixElements; fnEigenvectors raises ERROR_SINGULAR_MATRIX,
           // fnMatrixSquareRoot's eigen path falls back silently.
-          res->matrixElements = NULL;
-          res->header.matrixRows = 0;
-          res->header.matrixColumns = 0;
-          freeC47Blocks(bulk, bulkSize);
-          return;
+          goto fail;
         }
       }
 
@@ -8023,6 +8038,13 @@ static void realEigenvectors(const real34Matrix_t *matrix, real34Matrix_t *res, 
       #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
     }
   }
+  return;
+
+fail:
+  res->matrixElements = NULL;
+  res->header.matrixRows = 0;
+  res->header.matrixColumns = 0;
+  freeC47Blocks(bulk, bulkSize);
 }
 
 
@@ -8050,6 +8072,9 @@ static void complexEigenvectors(const complex34Matrix_t *matrix, complex34Matrix
       // Calculate eigenvalues
       calculateEigenvalues(a, q, r, eig, previousDiagonal, size, shifted, false, eigenContext);
       shifted = false;
+      if(lastErrorCode == ERROR_NO_ROOT_FOUND) {                                                  // the eigenvalues did not converge, so no eigenvectors are returned
+        goto fail;
+      }
       calculateEigenvectors((any34Matrix_t *)matrix, true, a, q, r, eig, eigenContext);
 
       // Detect failure: calculateEigenvectors zero-fills any column where it could not find a linearly independent eigenvector (defective matrix).
@@ -8063,11 +8088,7 @@ static void complexEigenvectors(const complex34Matrix_t *matrix, complex34Matrix
           }
         }
         if(allZero) {
-          res->matrixElements = NULL;
-          res->header.matrixRows = 0;
-          res->header.matrixColumns = 0;
-          freeC47Blocks(bulk, bulkSize);
-          return;
+          goto fail;
         }
       }
 
@@ -8096,6 +8117,13 @@ static void complexEigenvectors(const complex34Matrix_t *matrix, complex34Matrix
       #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
     }
   }
+  return;
+
+fail:
+  res->matrixElements = NULL;
+  res->header.matrixRows = 0;
+  res->header.matrixColumns = 0;
+  freeC47Blocks(bulk, bulkSize);
 }
 
 

@@ -200,3 +200,7 @@ Out: EC=0 FL_CPXRES=1 FL_ASLIFT=1 RL=ReMa:"M1,5[1,0,-6,0,25]" RX=CxMa:"M1,4[-2i-
 TIMER: 005 degree 6, three complex pairs
 In:  FL_ASLIFT=0 FL_CPXRES=0 RL=LonI:"852" RX=ReMa:"M1,7[1,0,14,0,49,0,36]"
 Out: EC=0 FL_CPXRES=1 FL_ASLIFT=1 RL=ReMa:"M1,7[1,0,14,0,49,0,36]" RX=CxMa:"M1,6[0i3,0i-3,0i-2,0i2,0i1,0i-1]"
+
+; (x^2 + 1)^2 = x^4 + 2x^2 + 1, roots +/- i twice: the 4-row block is not solved, so No root found is displayed. Replace with the roots once such a block is solved.
+In:  FL_ASLIFT=0 FL_CPXRES=0 RL=LonI:"852" RX=ReMa:"M1,5[1,0,2,0,1]"
+Out: EC=20 FL_CPXRES=0 FL_ASLIFT=0 RL=LonI:"852" RX=ReMa:"M1,5[1,0,2,0,1]"
