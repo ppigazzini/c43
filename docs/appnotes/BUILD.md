@@ -3,15 +3,29 @@
 ## Application Notes
 ```
 make AN0007                 - Build every .ltx of sources/AN0007_* at 100%, under its own name
+make AN0007 stdcrop         - That note, the build that publishes: crop, in TeX Gyre Heros, MARGIN 3,5
 make AN0007 VARIANT=crop    - The same cut back to the ink for the screen, with Crop on the end
 make AN0007 VARIANT=115     - The same magnified to 115%, with 115 on the end
 make all VARIANT=crop       - Every note this folder can build
+make AN0007 PAPER=a4        - The same on A4, written to <name>A4.pdf; PAPER=letter is the default
 make list                   - List the note numbers this folder can build
 ```
 
-`VARIANT` and `MARGIN` are the same variables as in `docs/manual/Makefile`, where the same document is
-`make pdf`. The plain build has no suffix. Every variant writes its own file, so one build never
-overwrites another, and a misspelt value stops the run before any build starts.
+`stdcrop` is a word, not a target. Name it beside any note or beside `all`. It is `VARIANT=crop` at
+this folder's own `MARGIN`, 3 mm at the sides and 5 mm top and bottom. `docs/manual/` has the same
+word, where it also sets the text face; a note is already in TeX Gyre Heros, so here it sets only the
+crop. `MARGIN=` still overrides the margin.
+
+`make AN0007` on its own writes the note at 100% under the published name, with no crop and no annex.
+That is a working copy. It is not the file that publishes.
+
+`VARIANT`, `MARGIN` and `PAPER` are the same variables as in `docs/manual/Makefile`, where the same
+document is `make pdf`. The plain build has no suffix. Every variant writes its own file, so one build
+never overwrites another, and a misspelt value stops the run before any build starts.
+
+`PAPER=a4` moves the note onto A4. The type block stays 6 by 8.5 in and the margins take up the
+difference between the sheets, so the lines break in the same places and the page count is the same.
+A note publishes on letter. `docs/manual/` has the variable the other way round.
 
 `VARIANT=crop` is the screen size. The page is cut back to the ink plus 3 mm at the sides and 5 mm top
 and bottom, so a reader fitting the page to the window gets larger text out of the same type. `MARGIN`
@@ -21,36 +35,32 @@ same all round.
 `VARIANT=115` is the older enlargement, which keeps the paper size and magnifies the type so the
 margins run off the sheet.
 
-One window is taken for the whole note, the union of every page's ink plus the margin, and every page is
-shown through that same window. The window never moves, so the text sits in the same place on every page
-and the type is the same size throughout. Nothing is cut: the widest page sets the window and every other
-page keeps its own white.
+One window is taken for the whole note and every page is shown through it, so the text sits in the same
+place on every page and the type is the same size throughout. Nothing is cut. The window comes from the
+note itself, so one note's page size is not another's.
 
-Each note is measured on its own, so one note's page size is not another's.
+A note's section numbers stand to the left of the body text. The same width is added on the right, so
+the white each side of the text is equal.
 
-`tools/pdfcrop-uniform.py` does the measuring, with Ghostscript. It is the same file as
-`docs/manual/tools/pdfcrop-uniform.py`.
+`../tools/pdfcrop-uniform.py` does the measuring, with Ghostscript. It sits one level up because
+`docs/manual/` runs the same file, the way both reach `docs/styles/`.
 
 ## An Annex Bound Behind A Note
 ```
 sources/AN00NN_Slug/<published name>-annex.pdf  - Appended to the Crop PDF, pages unchanged
 ```
 
-A note that publishes with an annex behind it keeps that annex as a PDF in its own source folder,
-named after the published PDF with `-annex` on the end. The `VARIANT=crop` build appends it, at its own page
-size, after the crop. AN0023 is the one that has one today, in both its source folders.
+A note that publishes with an annex behind it keeps that annex as a PDF in its own source folder, named
+after the published PDF with `-annex` on the end. The `VARIANT=crop` build appends it after the crop, at
+its own page size. AN0023 is the one that has an annex today, in both its source folders.
 
 Only `VARIANT=crop` appends it. `make AN0023` writes the note alone, 15 pages against the 22 that
 publish, under the published name. Do not send that file anywhere.
 
-The annex is not rebuilt here and must not be. AN0023's annex is a Word document, and only Windows Word
-exports it with the right fonts. The PDF in the source folder came out of the previously published file:
-the note pages were dropped off the front and the annex pages kept. Do the same if the annex is ever
-revised, from a PDF that Windows Word wrote.
-
-The annex is appended after the crop, not before, so the crop window is measured from the note alone and
-the annex pages keep the size they were written at. The published file therefore carries two page sizes,
-which is what it carried before.
+The annex is not rebuilt here and must not be. AN0023's annex is a Word document and only Windows Word
+exports it with the right fonts: anything else substitutes the font and drops the Greek letters, with no
+error. The PDF in the source folder was taken from the previously published PDF by removing the note
+pages from the front. Do the same if the annex is revised, from a PDF that Windows Word wrote.
 
 ## Where Each PDF Is Written, And Under What Name
 ```
@@ -68,7 +78,7 @@ or re-titled. A source with no line is a technical note or an internal note, and
 ## The Build Itself
 ```
 sources/build-note-100.sh   - Three lualatex passes; the build behind every target
-tools/pdfcrop-uniform.py    - The screen crop; one page size for the whole PDF, the same window everywhere
+../tools/pdfcrop-uniform.py - The screen crop; one page size for the whole PDF, the same window everywhere
 ```
 
 ## Notes

@@ -49,8 +49,16 @@ export TEXINPUTS=../../../styles:
 # how deep that folder sits. This is worked out from the script's own location instead, and the style file keeps the relative path as a fallback for a
 # by-hand lualatex run.
 export C47_FONT_DIR=${0:a:h}/../../../res/fonts/
+
+# PAPER=a4 moves the note onto A4. c47appnote.sty fixes the type block at 6 by 8.5 in and centres it, so
+# the sheet changes and the lines break in the same places: pagination, the cross references and the page
+# count are the same on both. Anything but a4 is letter, which is what a note publishes on.
+PRETEX=
+if [[ $PAPER == a4 ]]; then
+  PRETEX='\PassOptionsToPackage{a4}{c47appnote}'
+fi
 for pass in 1 2 3; do
-  lualatex -interaction=nonstopmode $NOTE.ltx > $NOTE.pass$pass.txt 2>&1 || true
+  lualatex -interaction=nonstopmode "$PRETEX\input{$NOTE.ltx}" -jobname=$NOTE > $NOTE.pass$pass.txt 2>&1 || true
 done
 
 # lualatex wraps a long file name across two lines, so the newlines come out before the count is read.

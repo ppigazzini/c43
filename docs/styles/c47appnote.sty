@@ -41,18 +41,30 @@
 \newif\ifcan@fonts    \can@fontstrue
 \newif\ifcan@sansmath \can@sansmathtrue
 \newif\ifcan@revmenu  \can@revmenufalse
+% No digit in the switch name: a digit ends a control sequence, so \ifcan@a4 reads as \ifcan@a and a
+% stray 4 that lands in the page.
+\newif\ifcan@afour    \can@afourfalse
 \DeclareOption{nofonts}{\can@fontsfalse}
 \DeclareOption{serifmath}{\can@sansmathfalse}
 \DeclareOption{revmenu}{\can@revmenutrue}
+\DeclareOption{a4}{\can@afourtrue}
+\DeclareOption{letter}{\can@afourfalse}
 \DeclareOption*{\PackageWarning{c47appnote}{Unknown option '\CurrentOption'}}
 \ProcessOptions\relax
 
 \RequirePackage{iftex}
 \RequireLuaTeX
 
-% A 1.25 in margin puts the measure near 75 characters, which is the usual readability target, and
-% leaves the keyboard maps room to sit at close to their natural width.
-\RequirePackage[letterpaper, margin=1.25in]{geometry}
+% The type block, not the margin, is what is fixed. 6 by 8.5 in is the 1.25 in margin of letter paper,
+% which puts the measure near 75 characters, the usual readability target, and leaves the keyboard maps
+% room to sit at close to their natural width.
+%
+% Stating the block rather than the margin is what lets the `a4' option change the sheet and change
+% nothing else: the same block centred on a different sheet breaks the lines in the same places, so
+% pagination, the cross references and the page count are the same on both. A4 is 6 mm narrower and
+% 18 mm taller than letter, and the margins take that up: 1.25 in each side on letter against 1.14 on
+% A4, and 1.25 top and bottom against 1.59.
+\RequirePackage[\ifcan@afour a4paper\else letterpaper\fi, text={6in,8.5in}, centering]{geometry}
 
 % ---------------------------------------------------------------------------------------------------
 % Packages

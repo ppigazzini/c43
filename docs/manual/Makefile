@@ -102,9 +102,31 @@ SAMPLE  := sampleC47font
 # build starts.
 VARIANT ?=
 FONT    ?=
+
+# `stdcrop' named anywhere on the command line is that combination under one word:
+#
+#   make pdf stdcrop       the manual, the build that publishes
+#
+# It is read off the goals rather than taken as a variable, so it is typed as a word and not as
+# NAME=value. docs/appnotes/Makefile has the same word. MARGIN= still overrides the margin.
+ifneq ($(filter stdcrop,$(MAKECMDGOALS)),)
+override VARIANT := crop
+override FONT    := heros
+endif
+
 ifneq ($(filter-out 115 crop,$(VARIANT))$(word 2,$(VARIANT)),)
 $(error VARIANT must be empty, 115 or crop, not '$(VARIANT)')
 endif
+
+# The sheet. The manual is A4 and KOMA's typearea computes its block from that, which is the layout it
+# has always had. PAPER=letter pins that same block on letter paper, so the lines break in the same
+# places and pagination cannot move. tex/C47_R47_calc.tex holds the two figures and the branch.
+# docs/appnotes/Makefile takes the same variable, the other way round: a note publishes on letter.
+PAPER ?= a4
+ifneq ($(filter-out a4 letter,$(PAPER))$(word 2,$(PAPER)),)
+$(error PAPER must be a4 or letter, not '$(PAPER)')
+endif
+PAPERSUFFIX := $(if $(filter letter,$(PAPER)),Letter)
 ifneq ($(filter-out heros,$(FONT))$(word 2,$(FONT)),)
 $(error FONT must be empty or heros, not '$(FONT)')
 endif
@@ -128,8 +150,9 @@ define magnify
 endef
 
 # The screen size. The page is cut back to the ink plus a margin, so a reader fitting the page
-# to the window gets larger text out of the same type. tools/pdfcrop-uniform.py measures the ink
-# with Ghostscript. MARGIN is in mm: one number for all round, or two for the sides and then top
+# to the window gets larger text out of the same type. ../tools/pdfcrop-uniform.py measures the ink
+# with Ghostscript; it lives one level up because docs/appnotes/ runs the same file, the way both
+# reach docs/styles/. MARGIN is in mm: one number for all round, or two for the sides and then top
 # and bottom. It is the same variable as in docs/appnotes/Makefile.
 MARGIN    ?= 5
 comma     := ,
@@ -139,7 +162,7 @@ $(error MARGIN takes one or two numbers in mm, the sides and then top and bottom
 endif
 
 define cropuniform
-	@python3 tools/pdfcrop-uniform.py $(1).pdf $(1)Crop.pdf $(MARGIN_MM)
+	@python3 ../tools/pdfcrop-uniform.py $(1).pdf $(1)Crop.pdf $(MARGIN_MM)
 endef
 
 # The font. c47design's `heros' option is that face on the book pairing's maths and monospace,
@@ -148,20 +171,30 @@ endef
 HEROSOPT   := \PassOptionsToPackage{heros}{c47design}
 FONTSUFFIX := $(if $(FONT),Heros)
 
+# Both settings reach the source the same way, as one pretex. A build that sets either takes its own job
+# name, so it keeps its own aux files and writes its own PDF beside the plain one.
+PRETEX  := $(if $(FONT),$(HEROSOPT))$(if $(PAPERSUFFIX),\def\cpaper{letter})
+SUFFIX  := $(FONTSUFFIX)$(PAPERSUFFIX)
+
 # The document a target names: pdf is the manual, sampleC47font a one-page sample of the
 # calculator's character set in the manual's own fonts, for a writer checking which glyphs can be
 # typed into a chapter. Every glyph of the font is in AN0032.
 docname = $(if $(filter pdf,$@),$(DOC),$(SAMPLE))
 
-.PHONY: pdf watch clean distclean help refdb47-data refdb47-data-clean sampleC47font
+.PHONY: pdf watch clean distclean help refdb47-data refdb47-data-clean sampleC47font stdcrop
 
 pdf sampleC47font:
-	$(LATEXMK) $(LMKFLAGS) $(if $(FONT),-jobname=$(docname)Heros -usepretex='$(HEROSOPT)') $(TEXDIR)/$(docname).tex
+	$(LATEXMK) $(LMKFLAGS) $(if $(SUFFIX),-jobname=$(docname)$(SUFFIX) -usepretex='$(PRETEX)') $(TEXDIR)/$(docname).tex
 ifeq ($(VARIANT),115)
-	$(call magnify,$(docname)$(FONTSUFFIX))
+	$(call magnify,$(docname)$(SUFFIX))
 else ifeq ($(VARIANT),crop)
-	$(call cropuniform,$(docname)$(FONTSUFFIX))
+	$(call cropuniform,$(docname)$(SUFFIX))
 endif
+
+# It only carries the settings, which the block above has already applied, so the recipe has nothing
+# left to do. Name it beside a document.
+stdcrop:
+	@:
 
 watch:
 	$(LATEXMK) $(LMKFLAGS) -pvc $(TEXDIR)/$(DOC).tex
@@ -405,6 +438,7 @@ help:
 	@echo 'Targets:'
 	@echo '  pdf                  build $(DOC).pdf in repo root (default)'
 	@echo '  sampleC47font        build $(SAMPLE).pdf, the calculator glyph sample'
+	@echo '  <target> stdcrop     the build that publishes: crop, TeX Gyre Heros, MARGIN (now $(MARGIN))'
 	@echo '    VARIANT=115        also write <name>115.pdf, magnified to $(SCALE)'
 	@echo '    VARIANT=crop       also write <name>Crop.pdf, cut to the ink plus MARGIN mm (now $(MARGIN))'
 	@echo '    FONT=heros         set the body in TeX Gyre Heros, as <name>Heros.pdf'

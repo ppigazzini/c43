@@ -3,7 +3,8 @@
 #   make AN0007                 every .ltx of sources/AN0007_* at 100%, each PDF under its own name
 #   make AN0007 VARIANT=115     the same at 115%, written to the same name with 115 on the end
 #   make AN0007 VARIANT=crop    the same cut back to the ink for the screen, with Crop on the end
-#   make all VARIANT=crop       every note this folder can build
+#   make AN0007 stdcrop         that note, the build that publishes
+#   make all stdcrop            the same for every note this folder can build
 #   make list                   lists the note numbers this folder can build
 #
 # VARIANT and MARGIN are the same variables as in docs/manual/Makefile, where the same document is
@@ -33,9 +34,35 @@ PUBLISHED := sources/published.tsv
 
 # Which build a note target runs.  A misspelt value stops the run here, before any build starts.
 VARIANT ?=
+
+# `stdcrop' named anywhere on the command line is the settings that publish, under one word:
+#
+#   make AN0007 stdcrop    that note, the build that publishes
+#   make all stdcrop       every note this folder can build
+#
+# It is read off the goals rather than taken as a variable, so it is typed as a word and not as
+# NAME=value.  Here it sets the crop at this Makefile's own MARGIN, 3 mm at the sides and 5 top and
+# bottom; docs/manual/Makefile has the same word and there it sets the text face as well.  MARGIN=
+# on the command line still overrides the margin.
+ifneq ($(filter stdcrop,$(MAKECMDGOALS)),)
+override VARIANT := crop
+endif
+
 ifneq ($(filter-out 115 crop,$(VARIANT))$(word 2,$(VARIANT)),)
 $(error VARIANT must be empty, 115 or crop, not '$(VARIANT)')
 endif
+
+# The sheet.  c47appnote.sty fixes the type block at 6 by 8.5 in and centres it, so the paper changes
+# and nothing else does: the lines break in the same places and the page count is the same.  A note
+# publishes on letter.  docs/manual/Makefile takes the same variable.
+PAPER ?= letter
+ifneq ($(filter-out a4 letter,$(PAPER))$(word 2,$(PAPER)),)
+$(error PAPER must be letter or a4, not '$(PAPER)')
+endif
+export PAPER
+
+# A sheet that is not the one a note publishes on writes its own file, the way every other variant does.
+PAPERSUFFIX := $(if $(filter a4,$(PAPER)),A4)
 
 # The screen size.  The page is cut back to the ink plus a margin, so a reader fitting the page to the
 # window gets larger text out of the same type.
@@ -44,8 +71,8 @@ endif
 # is shown through that same window.  The window never moves, so the text sits in the same place on every
 # page of the note.  Each note is measured on its own, so one note's page size is not another's.
 #
-# tools/pdfcrop-uniform.py does the measuring, with Ghostscript.  It is the same file as
-# docs/manual/tools/pdfcrop-uniform.py.
+# ../tools/pdfcrop-uniform.py does the measuring, with Ghostscript.  It sits one level up because
+# docs/manual/ runs the same file, the way both reach docs/styles/.
 #
 # MARGIN is in mm: one number for all round, or two for the sides and then top and bottom.
 MARGIN    ?= 3,5
@@ -80,7 +107,12 @@ define buildnote
 	echo "$(1)$(3): $$built PDF written"
 endef
 
-.PHONY: list all $(NOTES)
+.PHONY: list all stdcrop $(NOTES)
+
+# It only carries the settings, which the block above has already applied, so the recipe has nothing
+# left to do.  Name it beside a note or beside `all'.
+stdcrop:
+	@:
 
 list:
 	@echo $(NOTES)
@@ -102,7 +134,7 @@ all: $(NOTES)
 # the annex.  That file is a working copy and is not the one to send anywhere.
 $(NOTES):
 ifeq ($(VARIANT),115)
-	$(call buildnote,$@,build-note-115.sh,115)
+	$(call buildnote,$@,build-note-115.sh,$(PAPERSUFFIX)115)
 else ifeq ($(VARIANT),crop)
 	@$(MAKE) $@ VARIANT=
 	@note=$@; \
@@ -113,7 +145,8 @@ else ifeq ($(VARIANT),crop)
 	    base=$${f:t:r}; \
 	    name=$$(awk -F'\t' -v b="$$base" '$$1 == b { print $$2 }' $(PUBLISHED)); \
 	    if [ -z "$$name" ]; then name=$$dir/$$base; fi; \
-	    python3 tools/pdfcrop-uniform.py $$name.pdf $${name}Crop.pdf $(MARGIN_MM); \
+	    name=$${name}$(PAPERSUFFIX); \
+	    python3 ../tools/pdfcrop-uniform.py $$name.pdf $${name}Crop.pdf $(MARGIN_MM); \
 	    annex=$$dir/$${name:t}-annex.pdf; \
 	    if [ -e "$$annex" ]; then \
 	      pdfunite $${name}Crop.pdf $$annex $${name}Crop-with-annex.pdf 2>/dev/null; \
@@ -126,5 +159,5 @@ else ifeq ($(VARIANT),crop)
 	done; \
 	echo "$@: $$cropped Crop PDF written"
 else
-	$(call buildnote,$@,build-note-100.sh,)
+	$(call buildnote,$@,build-note-100.sh,$(PAPERSUFFIX))
 endif

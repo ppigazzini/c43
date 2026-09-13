@@ -4,7 +4,7 @@
 % AN0032 -- The application note template. Every construct the collection uses, demonstrated once.
 % Compiled with lualatex. Build from this directory with:
 %
-%   make AN0032 VARIANT=crop
+%   make AN0032 stdcrop
 %
 % Run it twice so the table of contents, the page count and the cross references settle.
 
@@ -169,13 +169,16 @@ PDF      docs/appnotes/
     \cmd{lualatex} yourself:
 
 \begin{lstlisting}
-make AN00NNCrop
+make AN00NN stdcrop
 \end{lstlisting}
 
     That builds every \file{.ltx} of \file{sources/AN00NN\_*} and writes two PDFs for each one.
     \file{AN00NN-...-Short-Title.pdf} is the plain build.  \file{AN00NN-...-Short-TitleCrop.pdf} is the
     page cut back to the ink, and \emph{that is the one that publishes}.  Run the target twice after
     changing a cross reference or a heading, so the table of contents settles.
+
+    \cmd{stdcrop} is the settings that publish under one word.  The manual has the same word.  On its
+    own, \cmd{make stdcrop} builds every note this folder can.
 
     \file{sources/published.tsv} decides which \file{.ltx} publishes and under what name.  A note with no
     line in it is built and left beside its own source, which is what a technical note wants.  Add a line

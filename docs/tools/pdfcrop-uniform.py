@@ -48,13 +48,28 @@ def main():
     ink = [min(b[0] for b in boxes), min(b[1] for b in boxes),
            max(b[2] for b in boxes), max(b[3] for b in boxes)]
 
-    # The section numbers hang into the left margin, so the leftmost ink is a number and not the text.
-    # A page with no numbered heading shows the text edge itself, and that is the largest left edge in
-    # the file. The difference is added on the right, so the white each side of the text is the same.
-    hang = max(b[0] for b in boxes) - ink[0]
+    # Ink that sticks out past the body text on one side only. The section numbers hang into the left
+    # margin of a note, and a wide table runs past the right of the measure in the manual. Left alone,
+    # the window holds that ink on one side and the text sits off centre on every page.
+    #
+    # The body text edge is read at a percentile of the page edges, not at the extreme: a part title or
+    # a centred figure starts further in still, and one such page taken as the text edge puts its whole
+    # indent on the other side of every page in the file. Measured on the manual 2026-09-13: 240 of 259
+    # pages start at 74.2 pt and one part title at 267.6, so the maximum gave a 198 pt overhang against
+    # the 5 pt the percentile gives.
+    #
+    # Whatever sticks out on one side is then added to the other, so the white each side of the body
+    # text is the same. The page grows by the two overhangs together and by nothing else.
+    lefts = sorted(b[0] for b in boxes)
+    rights = sorted(b[2] for b in boxes)
+    last = len(boxes) - 1
+    text_left = lefts[min(last, int(round(0.95 * last)))]
+    text_right = rights[min(last, int(round(0.05 * last)))]
+    over_left = max(0.0, text_left - ink[0])
+    over_right = max(0.0, ink[2] - text_right)
 
-    x0, y0 = ink[0] - side_bp, ink[1] - updown_bp
-    x1, y1 = ink[2] + hang + side_bp, ink[3] + updown_bp
+    x0, y0 = ink[0] - over_right - side_bp, ink[1] - updown_bp
+    x1, y1 = ink[2] + over_left + side_bp, ink[3] + updown_bp
     width, height = x1 - x0, y1 - y0
 
     body = ['\\includepdf[pages={%d},viewport=%.3f %.3f %.3f %.3f,clip,'
@@ -81,7 +96,8 @@ def main():
 
     print('%d pages, page %.1f x %.1f pt, %.1f mm of white at the sides and %.1f top and bottom, '
           'the same window on every page' % (len(boxes), width, height, side, updown))
-    print('window: ink %.2f %.2f %.2f %.2f' % (ink[0], ink[1], ink[2], ink[3]))
+    print('window: ink %.2f %.2f %.2f %.2f, body text %.2f to %.2f, %.1f pt added left and %.1f right'
+          % (ink[0], ink[1], ink[2], ink[3], text_left, text_right, over_right, over_left))
 
 
 main()
