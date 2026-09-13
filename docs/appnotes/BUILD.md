@@ -3,20 +3,23 @@
 ## Application Notes
 ```
 make AN0007                 - Build every .ltx of sources/AN0007_* at 100%, under its own name
-make AN0007Crop             - The same cut back to the ink for the screen, with Crop on the end
-make AN0032                 - Any note number the sources folder carries
+make AN0007 VARIANT=crop    - The same cut back to the ink for the screen, with Crop on the end
+make AN0007 VARIANT=115     - The same magnified to 115%, with 115 on the end
+make all VARIANT=crop       - Every note this folder can build
 make list                   - List the note numbers this folder can build
 ```
 
-The names follow `docs/manual/Makefile`, where the same document is `pdf` and `pdfCrop`. The plain build
-carries no suffix. Every target writes its own file, so one build never overwrites another.
+`VARIANT` and `MARGIN` are the same variables as in `docs/manual/Makefile`, where the same document is
+`make pdf`. The plain build has no suffix. Every variant writes its own file, so one build never
+overwrites another, and a misspelt value stops the run before any build starts.
 
-A `Crop` target is the screen size. The page is cut back to the ink plus 3 mm at the sides and 5 mm top
-and bottom, so a reader fitting the page to the window gets larger text out of the same type. Change
-them with `CROPMM=` and `CROPMMV=`, for example `make AN0007Crop CROPMM=5 CROPMMV=8`.
+`VARIANT=crop` is the screen size. The page is cut back to the ink plus 3 mm at the sides and 5 mm top
+and bottom, so a reader fitting the page to the window gets larger text out of the same type. `MARGIN`
+changes that, in mm, the sides first: `make AN0007 VARIANT=crop MARGIN=5,8`, or `MARGIN=5` for the
+same all round.
 
-The older enlargement, which keeps the paper size and magnifies the type so the margins run off the
-sheet, is still there. Add `115` to any note target for it.
+`VARIANT=115` is the older enlargement, which keeps the paper size and magnifies the type so the
+margins run off the sheet.
 
 One window is taken for the whole note, the union of every page's ink plus the margin, and every page is
 shown through that same window. The window never moves, so the text sits in the same place on every page
@@ -34,10 +37,10 @@ sources/AN00NN_Slug/<published name>-annex.pdf  - Appended to the Crop PDF, page
 ```
 
 A note that publishes with an annex behind it keeps that annex as a PDF in its own source folder,
-named after the published PDF with `-annex` on the end. The `Crop` target appends it, at its own page
+named after the published PDF with `-annex` on the end. The `VARIANT=crop` build appends it, at its own page
 size, after the crop. AN0023 is the one that has one today, in both its source folders.
 
-Only the `Crop` target appends it. `make AN0023` writes the note alone, 15 pages against the 22 that
+Only `VARIANT=crop` appends it. `make AN0023` writes the note alone, 15 pages against the 22 that
 publish, under the published name. Do not send that file anywhere.
 
 The annex is not rebuilt here and must not be. AN0023's annex is a Word document, and only Windows Word

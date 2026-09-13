@@ -90,6 +90,25 @@ T47_BINARY ?= $(or $(shell command -v t47),$(shell command -v t47.sh),../../t47)
 
 SAMPLE  := sampleC47font
 
+# Two variables choose how `make pdf' and `make sampleC47font' build, and they combine:
+#
+#   VARIANT=       the PDF as LaTeX wrote it (default)
+#   VARIANT=115    also write <name>115.pdf, magnified to 115% about the centre of each page
+#   VARIANT=crop   also write <name>Crop.pdf, cut back to the ink plus MARGIN for the screen
+#   FONT=heros     set the body in TeX Gyre Heros and write <name>Heros.pdf
+#
+# `make pdf VARIANT=crop FONT=heros' writes C47_R47_calcHerosCrop.pdf. Every combination writes its
+# own file, so one build never overwrites another. A misspelt value stops the run here, before any
+# build starts.
+VARIANT ?=
+FONT    ?=
+ifneq ($(filter-out 115 crop,$(VARIANT))$(word 2,$(VARIANT)),)
+$(error VARIANT must be empty, 115 or crop, not '$(VARIANT)')
+endif
+ifneq ($(filter-out heros,$(FONT))$(word 2,$(FONT)),)
+$(error FONT must be empty or heros, not '$(FONT)')
+endif
+
 # The published size. The finished PDF is magnified about the centre of each page and the page
 # size stays as it is, so the margins run off the sheet rather than the type getting smaller,
 # and pagination cannot move. This is the post-process docs/appnotes/sources/build-note-115.sh
@@ -109,68 +128,40 @@ define magnify
 endef
 
 # The screen size. The page is cut back to the ink plus a margin, so a reader fitting the page
-# to the window gets larger text out of the same type. ONE box is used for the whole file, the
-# union of every page's ink, which is what keeps the enlargement the same on every page: a
-# per-page crop shrinks a sparse page and blows its text up. tools/pdfcrop-uniform.py measures
-# the boxes with Ghostscript and names the two pages that set the size.
-CROPMM ?= 5
+# to the window gets larger text out of the same type. tools/pdfcrop-uniform.py measures the ink
+# with Ghostscript. MARGIN is in mm: one number for all round, or two for the sides and then top
+# and bottom. It is the same variable as in docs/appnotes/Makefile.
+MARGIN    ?= 5
+comma     := ,
+MARGIN_MM := $(subst $(comma), ,$(MARGIN))
+ifneq ($(word 3,$(MARGIN_MM)),)
+$(error MARGIN takes one or two numbers in mm, the sides and then top and bottom, not '$(MARGIN)')
+endif
 
 define cropuniform
-	@python3 tools/pdfcrop-uniform.py $(1).pdf $(1)Crop.pdf $(CROPMM)
+	@python3 tools/pdfcrop-uniform.py $(1).pdf $(1)Crop.pdf $(MARGIN_MM)
 endef
 
-.PHONY: pdf watch clean distclean help refdb47-data refdb47-data-clean sampleC47font \
-        pdf115 sampleC47font115 pdfHeros pdfHeros115 sampleC47fontHeros sampleC47fontHeros115 \
-        pdfCrop sampleC47fontCrop pdfHerosCrop sampleC47fontHerosCrop
+# The font. c47design's `heros' option is that face on the book pairing's maths and monospace,
+# and it is set on the command line rather than edited into the source. The build takes its own
+# job name, so it keeps its own aux files and writes <name>Heros.pdf beside the Latin Modern one.
+HEROSOPT   := \PassOptionsToPackage{heros}{c47design}
+FONTSUFFIX := $(if $(FONT),Heros)
 
-pdf:
-	$(LATEXMK) $(LMKFLAGS) $(TEXDIR)/$(DOC).tex
+# The document a target names: pdf is the manual, sampleC47font a one-page sample of the
+# calculator's character set in the manual's own fonts, for a writer checking which glyphs can be
+# typed into a chapter. Every glyph of the font is in AN0032.
+docname = $(if $(filter pdf,$@),$(DOC),$(SAMPLE))
 
-# A one-page sample of the calculator's character set in the manual's own fonts, for a writer
-# checking which glyphs can be typed into a chapter. Every glyph of the font is in AN0032.
-sampleC47font:
-	$(LATEXMK) $(LMKFLAGS) $(TEXDIR)/$(SAMPLE).tex
+.PHONY: pdf watch clean distclean help refdb47-data refdb47-data-clean sampleC47font
 
-# The same two documents at the published size. Each builds first, and the rescaled pages are
-# written to a name of their own, $(DOC)115.pdf and $(SAMPLE)115.pdf, so the plain build stays
-# as it is.
-pdf115: pdf
-	$(call magnify,$(DOC))
-
-sampleC47font115: sampleC47font
-	$(call magnify,$(SAMPLE))
-
-# The same two documents in the application-note text face, TeX Gyre Heros, the free Helvetica
-# the notes are set in. c47design's `heros' option is that face on the book pairing's maths and
-# monospace, and it is passed on the command line rather than edited into the source. The build
-# takes its own job name, so it keeps its own aux files and writes $(DOC)Heros.pdf beside the
-# Latin Modern one, and the 115% target then adds $(DOC)Heros115.pdf.
-HEROSOPT := \PassOptionsToPackage{heros}{c47design}
-
-pdfHeros:
-	$(LATEXMK) $(LMKFLAGS) -jobname=$(DOC)Heros -usepretex='$(HEROSOPT)' $(TEXDIR)/$(DOC).tex
-
-pdfHeros115: pdfHeros
-	$(call magnify,$(DOC)Heros)
-
-sampleC47fontHeros:
-	$(LATEXMK) $(LMKFLAGS) -jobname=$(SAMPLE)Heros -usepretex='$(HEROSOPT)' $(TEXDIR)/$(SAMPLE).tex
-
-sampleC47fontHeros115: sampleC47fontHeros
-	$(call magnify,$(SAMPLE)Heros)
-
-# The screen builds, one box for the whole file, $(CROPMM) mm of white around the ink.
-pdfCrop: pdf
-	$(call cropuniform,$(DOC))
-
-sampleC47fontCrop: sampleC47font
-	$(call cropuniform,$(SAMPLE))
-
-pdfHerosCrop: pdfHeros
-	$(call cropuniform,$(DOC)Heros)
-
-sampleC47fontHerosCrop: sampleC47fontHeros
-	$(call cropuniform,$(SAMPLE)Heros)
+pdf sampleC47font:
+	$(LATEXMK) $(LMKFLAGS) $(if $(FONT),-jobname=$(docname)Heros -usepretex='$(HEROSOPT)') $(TEXDIR)/$(docname).tex
+ifeq ($(VARIANT),115)
+	$(call magnify,$(docname)$(FONTSUFFIX))
+else ifeq ($(VARIANT),crop)
+	$(call cropuniform,$(docname)$(FONTSUFFIX))
+endif
 
 watch:
 	$(LATEXMK) $(LMKFLAGS) -pvc $(TEXDIR)/$(DOC).tex
@@ -414,16 +405,10 @@ help:
 	@echo 'Targets:'
 	@echo '  pdf                  build $(DOC).pdf in repo root (default)'
 	@echo '  sampleC47font        build $(SAMPLE).pdf, the calculator glyph sample'
-	@echo '  pdf115               also write $(DOC)115.pdf at $(SCALE)'
-	@echo '  sampleC47font115     also write $(SAMPLE)115.pdf at $(SCALE)'
-	@echo '  pdfHeros             write $(DOC)Heros.pdf, the manual in TeX Gyre Heros'
-	@echo '  pdfHeros115          also write $(DOC)Heros115.pdf at $(SCALE)'
-	@echo '  sampleC47fontHeros   write $(SAMPLE)Heros.pdf, the sample in TeX Gyre Heros'
-	@echo '  sampleC47fontHeros115 also write $(SAMPLE)Heros115.pdf at $(SCALE)'
-	@echo '  pdfCrop              also write $(DOC)Crop.pdf, cropped to the ink plus $(CROPMM) mm'
-	@echo '  sampleC47fontCrop    also write $(SAMPLE)Crop.pdf, cropped the same way'
-	@echo '  pdfHerosCrop         also write $(DOC)HerosCrop.pdf'
-	@echo '  sampleC47fontHerosCrop also write $(SAMPLE)HerosCrop.pdf'
+	@echo '    VARIANT=115        also write <name>115.pdf, magnified to $(SCALE)'
+	@echo '    VARIANT=crop       also write <name>Crop.pdf, cut to the ink plus MARGIN mm (now $(MARGIN))'
+	@echo '    FONT=heros         set the body in TeX Gyre Heros, as <name>Heros.pdf'
+	@echo '                       (e.g. make pdf VARIANT=crop FONT=heros)'
 	@echo '  watch                rebuild on every source change (latexmk -pvc)'
 	@echo '  clean                remove aux files in $(TEXDIR)/, keep PDF'
 	@echo '  distclean            remove aux files AND the PDF'

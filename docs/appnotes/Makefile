@@ -1,13 +1,14 @@
 # Application note builds.  Run this inside docs/appnotes.
 #
-#   make AN0007     builds every .ltx of sources/AN0007_* at 100% and writes each PDF under its own name
-#   make AN0007115  the same at 115%, written to the same name with 115 on the end
-#   make AN0007Crop the same cut back to the ink for the screen, with Crop on the end
-#   make list       lists the note numbers this folder can build
+#   make AN0007                 every .ltx of sources/AN0007_* at 100%, each PDF under its own name
+#   make AN0007 VARIANT=115     the same at 115%, written to the same name with 115 on the end
+#   make AN0007 VARIANT=crop    the same cut back to the ink for the screen, with Crop on the end
+#   make all VARIANT=crop       every note this folder can build
+#   make list                   lists the note numbers this folder can build
 #
-# The three names follow docs/manual/Makefile, where the same document is `pdf', `pdf115' and `pdfCrop'.
-# The plain build carries no suffix, and every target writes its own file, so one build never overwrites
-# another.
+# VARIANT and MARGIN are the same variables as in docs/manual/Makefile, where the same document is
+# `make pdf'. The plain build has no suffix, and every variant writes its own file, so one build never
+# overwrites another.
 #
 # Where a PDF is written, and under what name.  sources/published.tsv answers both.  A .ltx listed there is
 # written here, in docs/appnotes, under the name the table gives it.  A .ltx that is not listed is built
@@ -28,9 +29,13 @@ SHELL := /bin/zsh
 # listed.  The rest of sources/ is the older notes, written in Word and published from there.
 NOTESRC   := $(wildcard sources/AN*_*/*.ltx)
 NOTES     := $(sort $(foreach f,$(NOTESRC),$(firstword $(subst _, ,$(notdir $(patsubst %/,%,$(dir $(f))))))))
-NOTES115  := $(addsuffix 115,$(NOTES))
-CROPS     := $(addsuffix Crop,$(NOTES))
 PUBLISHED := sources/published.tsv
+
+# Which build a note target runs.  A misspelt value stops the run here, before any build starts.
+VARIANT ?=
+ifneq ($(filter-out 115 crop,$(VARIANT))$(word 2,$(VARIANT)),)
+$(error VARIANT must be empty, 115 or crop, not '$(VARIANT)')
+endif
 
 # The screen size.  The page is cut back to the ink plus a margin, so a reader fitting the page to the
 # window gets larger text out of the same type.
@@ -41,8 +46,14 @@ PUBLISHED := sources/published.tsv
 #
 # tools/pdfcrop-uniform.py does the measuring, with Ghostscript.  It is the same file as
 # docs/manual/tools/pdfcrop-uniform.py.
-CROPMM  ?= 3
-CROPMMV ?= 5
+#
+# MARGIN is in mm: one number for all round, or two for the sides and then top and bottom.
+MARGIN    ?= 3,5
+comma     := ,
+MARGIN_MM := $(subst $(comma), ,$(MARGIN))
+ifneq ($(word 3,$(MARGIN_MM)),)
+$(error MARGIN takes one or two numbers in mm, the sides and then top and bottom, not '$(MARGIN)')
+endif
 
 # One walk over the note's .ltx files.  $(1) is the note number, $(2) the build script, $(3) the suffix the
 # PDF name carries.  The manual wraps its equivalent in a `magnify' and a `cropuniform' define because its
@@ -69,19 +80,15 @@ define buildnote
 	echo "$(1)$(3): $$built PDF written"
 endef
 
-.PHONY: list $(NOTES) $(NOTES115) $(CROPS)
+.PHONY: list all $(NOTES)
 
 list:
 	@echo $(NOTES)
 
-$(NOTES):
-	$(call buildnote,$@,build-note-100.sh,)
+all: $(NOTES)
 
-$(NOTES115):
-	$(call buildnote,$(@:115=),build-note-115.sh,115)
-
-# The screen build, one window for the whole note, $(CROPMM) mm at the sides and $(CROPMMV) mm top and
-# bottom.  The sides are the tighter pair because a screen is wider than it is tall.  The plain build runs
+# One rule for every note, and VARIANT decides which build it runs.  The screen build takes one window
+# for the whole note, MARGIN at the sides and then top and bottom.  The sides are the tighter pair because a screen is wider than it is tall.  The plain build runs
 # first, then each PDF it wrote is cropped beside itself under the Crop name.  The walk is the one above,
 # because that is the only thing that knows where each PDF went.
 #
@@ -91,11 +98,14 @@ $(NOTES115):
 # annex is appended after the crop, not before, so the crop window is the note's own and the annex pages
 # keep the size they were written at, which is what the earlier published file did.
 #
-# Only this target appends it.  `make AN0023' writes the note alone, under the published name and short by
+# Only VARIANT=crop appends it.  `make AN0023' writes the note alone, under the published name and short by
 # the annex.  That file is a working copy and is not the one to send anywhere.
-$(CROPS):
-	@$(MAKE) $(@:Crop=)
-	@note=$(@:Crop=); \
+$(NOTES):
+ifeq ($(VARIANT),115)
+	$(call buildnote,$@,build-note-115.sh,115)
+else ifeq ($(VARIANT),crop)
+	@$(MAKE) $@ VARIANT=
+	@note=$@; \
 	cropped=0; \
 	for dir in sources/$${note}_*; do \
 	  for f in $$dir/*.ltx(N); do \
@@ -103,7 +113,7 @@ $(CROPS):
 	    base=$${f:t:r}; \
 	    name=$$(awk -F'\t' -v b="$$base" '$$1 == b { print $$2 }' $(PUBLISHED)); \
 	    if [ -z "$$name" ]; then name=$$dir/$$base; fi; \
-	    python3 tools/pdfcrop-uniform.py $$name.pdf $${name}Crop.pdf $(CROPMM) $(CROPMMV); \
+	    python3 tools/pdfcrop-uniform.py $$name.pdf $${name}Crop.pdf $(MARGIN_MM); \
 	    annex=$$dir/$${name:t}-annex.pdf; \
 	    if [ -e "$$annex" ]; then \
 	      pdfunite $${name}Crop.pdf $$annex $${name}Crop-with-annex.pdf 2>/dev/null; \
@@ -115,3 +125,6 @@ $(CROPS):
 	  done; \
 	done; \
 	echo "$@: $$cropped Crop PDF written"
+else
+	$(call buildnote,$@,build-note-100.sh,)
+endif

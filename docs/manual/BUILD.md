@@ -7,24 +7,26 @@ packages and `doc/authoring.md` covers writing for the manual.
 ```
 make pdf                    - Build C47_R47_calc.pdf beside this file
 make sampleC47font          - Build sampleC47font.pdf, the calculator glyph sample
-make pdfHeros               - Write C47_R47_calcHeros.pdf, the manual in TeX Gyre Heros
-make sampleC47fontHeros     - Write sampleC47fontHeros.pdf, the sample in TeX Gyre Heros
-make pdfCrop                - Also write C47_R47_calcCrop.pdf, cropped for the screen
-make sampleC47fontCrop      - Also write sampleC47fontCrop.pdf, cropped for the screen
-make pdfHerosCrop           - Also write C47_R47_calcHerosCrop.pdf
-make sampleC47fontHerosCrop - Also write sampleC47fontHerosCrop.pdf
 make watch                  - Rebuild on every source change (latexmk -pvc)
 ```
 
-Every target writes its own file, so a build never overwrites another one. The names are the
-document, then `Crop`, `Heros` and `HerosCrop`.
+## Variants
+```
+VARIANT=crop                - Also write <name>Crop.pdf, cut back to the ink for the screen
+VARIANT=115                 - Also write <name>115.pdf, magnified to 115% on the same paper
+FONT=heros                  - Set the body in TeX Gyre Heros and write <name>Heros.pdf
+MARGIN=5                    - The crop margin in mm all round; MARGIN=3,5 is sides, then top and bottom
+```
 
-A `Crop` target is the screen size. The page is cut back to the ink plus 5 mm, so a reader
-fitting the page to the window gets larger text out of the same type. Change the margin
-with `CROPMM=`, for example `make pdfCrop CROPMM=8`.
+Both documents take them, and they combine: `make pdf VARIANT=crop FONT=heros` writes
+`C47_R47_calcHerosCrop.pdf`. Every combination writes its own file, so a build never overwrites
+another one, and a misspelt value stops the run before any build starts.
 
-The older enlargement, which keeps the paper size and magnifies the type so the margins run off
-the sheet, is still there. Add `115` to any document target for it.
+`VARIANT=crop` is the screen size. The page is cut back to the ink plus `MARGIN`, so a reader
+fitting the page to the window gets larger text out of the same type.
+
+`VARIANT=115` is the older enlargement, which keeps the paper size and magnifies the type so the
+margins run off the sheet.
 
 One window is taken for the whole file, the union of every page's ink plus the margin, and
 every page is shown through that same window. The window never moves, so the text sits in the
@@ -37,10 +39,10 @@ can place pages this way: `pdfcrop` takes one box for the whole file but writes 
 the viewer may ignore, and `pdfjam` reads the first page's size and applies it to the rest,
 which cut every page larger than the first.
 
-The `Heros` targets set the body in TeX Gyre Heros, the free Helvetica the application notes are
-set in. They pass `c47design`'s `heros` option on the command line, which changes the text
-faces and leaves the maths and the monospace face as the book pairing has them. Each takes its
-own job name, so it keeps its own aux files as well.
+`FONT=heros` sets the body in TeX Gyre Heros, the free Helvetica the application notes are set
+in. It gives `c47design` its `heros` option on the command line, which changes the text faces and
+leaves the maths and the monospace face as the book pairing has them. The build takes its own job
+name, so it keeps its own aux files as well.
 
 ## Checks
 ```
