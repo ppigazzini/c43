@@ -155,10 +155,10 @@ Out: EC=0 FL_CPXRES=0 FL_ASLIFT=1 RL=ReMa:"M1,4[0,1,-1,0]" RX=ReMa:"M1,2[1,0]"
 
 ;=======================================================================================================================
 ; Repeated roots: (x-1)^4 - a multiplicity-4 cluster is conditioning-limited to about 75/4 digits; these are the engine's
-; deterministic values, a conjugate-symmetric cluster of spread ~3E-18 around the true quadruple root, delivered honestly
+; deterministic values, a conjugate-symmetric cluster of spread ~1.4E-17 around the true quadruple root, delivered honestly
 ;=======================================================================================================================
 In:  FL_ASLIFT=0 FL_CPXRES=0 RL=LonI:"852" RX=ReMa:"M1,5[1,-4,6,-4,1]"
-Out: EC=0 FL_CPXRES=1 FL_ASLIFT=1 RL=ReMa:"M1,5[1,-4,6,-4,1]" RX=CxMa:"M1,4[1.000000000000000002847193433484273i0,0.9999999999999999992695695413283999i7.305814482782950167230506999567649E-19,0.9999999999999999992695695413283999i-7.305814482782950167230506999567649E-19,0.9999999999999999986136674838589269i0]"
+Out: EC=0 FL_CPXRES=1 FL_ASLIFT=1 RL=ReMa:"M1,5[1,-4,6,-4,1]" RX=CxMa:"M1,4[1.000000000000000007677764405319433i0,0.9999999999999999992695695413283999i7.305814482782950167235141191142776E-19,0.9999999999999999992695695413283999i-7.305814482782950167235141191142776E-19,0.9999999999999999937830965120237671i0]"
 
 ;=======================================================================================================================
 ; Wilkinson degree 10: roots 1..10, coefficients exact in real34

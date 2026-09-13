@@ -1092,6 +1092,16 @@ In: RT=LonI:"0" RZ=LonI:"0" RY=LonI:"0" FL_ASLIFT=0 FL_CPXRES=1 IM=2COMPL RX=ReM
 Out: EC=20 FL_CPXRES=1 FL_ASLIFT=0 RX=ReMa:"M4,4[0,1,0,0,0,0,1,0,0,0,0,1,-1,0,-2,0]"
 ; Eigenvalues +/- i twice: the 4-row block is not solved, so No root found is displayed. Replace with the eigenvalues once such a block is solved.
 
+TIMER: TEST ERROR CASE companion of (x^2+1)^2 with i added on the diagonal: the blocks stay coupled, no root found
+In: RT=LonI:"0" RZ=LonI:"0" RY=LonI:"0" FL_ASLIFT=0 FL_CPXRES=1 IM=2COMPL RX=CxMa:"M4,4[0i1,1i0,0i0,0i0,0i0,0i1,1i0,0i0,0i0,0i0,0i1,1i0,-1i0,0i0,-2i0,0i1]"
+Out: EC=20 FL_CPXRES=1 RX=CxMa:"M4,4[0i1,1i0,0i0,0i0,0i0,0i1,1i0,0i0,0i0,0i0,0i1,1i0,-1i0,0i0,-2i0,0i1]"
+; Eigenvalues 2i twice and 0 twice: an element below a block is not negligible, so No root found is displayed. Replace with the eigenvalues once such a matrix is solved.
+
+TIMER: 4x4 Jordan block with eigenvalue 0: zero diagonal, so the relative block threshold is 0
+In: RT=LonI:"0" RZ=LonI:"0" RY=LonI:"0" FL_ASLIFT=0 FL_CPXRES=1 IM=2COMPL RX=ReMa:"M4,4[0,1,0,0,0,0,1,0,0,0,0,1,0,0,0,0]"
+Out: EC=0 FL_CPXRES=1 FL_ASLIFT=1 RL=ReMa:"M4,4[0,1,0,0,0,0,1,0,0,0,0,1,0,0,0,0]" RX=ReMa:"M1,4[0,0,0,0]"
+; Every eigenvalue of a nilpotent matrix is exactly 0. With a zero threshold an exact zero below a block has to count as negligible, or No root found is displayed.
+
 ;=======================================
 ; Eigenvectors
 ;=======================================

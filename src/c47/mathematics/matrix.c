@@ -7165,22 +7165,14 @@ if(iteration % 20 == 0) {
         } // end of while
       } // end of deflation
 
-      // A real matrix split into 1x1 blocks and clearly complex 2x2 blocks is finished: real shifts only rotate such a block, and the block scan after the iteration
-      // solves it. Every element below the subdiagonal and between two blocks is under 1E-40, a block subdiagonal is at the block threshold or above,
-      // and the discriminant (a - d)^2 + 4bc of each block is below -1E-20 times ((a + d)^2 + |4bc|).
+      // A matrix split into 1x1 blocks and real 2x2 blocks with a complex pair is finished: real shifts only rotate such a block, and the block scan after the iteration
+      // solves it. Every element below the subdiagonal is under 1E-40, a subdiagonal under 1E-40 ends a block, and each 2x2 block has (a - d)^2 + 4bc < 0.
       if((iteration % 5) == 0 && !converged) {
-        real_t negligible, blockThreshold, mag;
+        real_t negligible, mag;
         bool_t split = true;
-        bool_t complexBlock = false;
 
         realSetOne(&negligible);
         negligible.exponent -= blockDetectionTolerance;
-        #if defined(POST_QR_RELATIVE_BLOCK_CHECK)
-          sumOfSubSupDiagonalAll("", eig, NULL, size, size, DIAG, &blockThreshold, true, realContext);
-          blockThreshold.exponent -= size + 10;
-        #else // !POST_QR_RELATIVE_BLOCK_CHECK
-          realCopy(&negligible, &blockThreshold);
-        #endif // POST_QR_RELATIVE_BLOCK_CHECK
 
         for(i = 2; i < size && split; i++) {
           for(j = 0; j + 1 < i && split; j++) {
@@ -7196,8 +7188,7 @@ if(iteration % 20 == 0) {
             i++;
           }
           else {
-            split = !realCompareLessThan(&mag, &blockThreshold);
-            if(split && i + 2 < size) {
+            if(i + 2 < size) {
               complexMagnitude(eig + ((i + 2) * size + i + 1) * 2, eig + ((i + 2) * size + i + 1) * 2 + 1, &mag, realContext);
               split = realCompareLessThan(&mag, &negligible);
             }
@@ -7205,26 +7196,19 @@ if(iteration % 20 == 0) {
               split = realIsZero(eig + ((i + j / 2) * size + i + j % 2) * 2 + 1);
             }
             if(split) {
-              real_t diff, bc, disc, margin;
+              real_t diff, bc, disc;
               realSubtract(eig + (i * size + i) * 2, eig + ((i + 1) * size + i + 1) * 2, &diff, realContext);
               realMultiply(&diff, &diff, &disc, realContext);
               realMultiply(eig + (i * size + i + 1) * 2, eig + ((i + 1) * size + i) * 2, &bc, realContext);
               realMultiply(&bc, const_4, &bc, realContext);
               realAdd(&disc, &bc, &disc, realContext);
-              realAdd(eig + (i * size + i) * 2, eig + ((i + 1) * size + i + 1) * 2, &diff, realContext);
-              realMultiply(&diff, &diff, &margin, realContext);
-              realSetPositiveSign(&bc);
-              realAdd(&margin, &bc, &margin, realContext);
-              margin.exponent -= 20;
-              realAdd(&disc, &margin, &disc, realContext);
               split = !realIsZero(&disc) && realIsNegative(&disc);
-              complexBlock = true;
             }
             i += 2;
           }
         }
 
-        if(split && complexBlock) {
+        if(split) {
           converged = true;
         }
       }
@@ -7405,9 +7389,10 @@ if(iteration % 20 == 0) {
 
     // Each block of the final quasi-triangular eig is solved on its own, and solveEigenBlock writes the eigenvalues of a 2x2 or 3x3 block on the diagonal of a.
     // The top-left block that deflation left at activeSize 2 or 3 is one block; below it a subdiagonal element under the threshold ends a block. A 1x1 block keeps
-    // the diagonal of a. A longer block did not converge and is reported as no root found, unless an error is already set.
+    // the diagonal of a. A longer block, or a block with an element below it at the threshold or above, did not converge and is reported as no root found, unless
+    // an error is already set.
     {
-      real_t blockThreshold;
+      real_t blockThreshold, mag;
       #if defined(POST_QR_RELATIVE_BLOCK_CHECK)
         realCopy(&rel_threshold, &blockThreshold);
       #else // !POST_QR_RELATIVE_BLOCK_CHECK
@@ -7416,6 +7401,7 @@ if(iteration % 20 == 0) {
       #endif // POST_QR_RELATIVE_BLOCK_CHECK
 
       for(i = 0; i < size; i = j + 1) {
+        bool_t coupled = false;
         for(j = i; j + 1 < size; j++) {                                                     // j stops on the last row of the block that starts on row i
           real_t offdiag_mag;
           if(i == 0 && j + 1 < activeSize && activeSize <= 3) {
@@ -7430,13 +7416,19 @@ if(iteration % 20 == 0) {
           printf("Block from %d to %d\n", i, j);
         #endif // EIGENDEBUG
 
-        if(j == i + 1 || j == i + 2) {
+        for(uint16_t row = j + 1; row < size && !coupled; row++) {
+          for(uint16_t col = i; col <= j && !coupled; col++) {
+            complexMagnitude(eig + (row * size + col) * 2, eig + (row * size + col) * 2 + 1, &mag, realContext);
+            coupled = !realIsZero(&mag) && !realCompareLessThan(&mag, &blockThreshold);
+          }
+        }
+        if(!coupled && (j == i + 1 || j == i + 2)) {
           solveEigenBlock(a, eig, size, i, j, is_real_symmetric, realContext);
         }
-        else if(j > i + 2 && lastErrorCode == ERROR_NONE) {
+        else if((coupled || j > i + 2) && lastErrorCode == ERROR_NONE) {
           displayCalcErrorMessage(ERROR_NO_ROOT_FOUND, ERR_REGISTER_LINE, REGISTER_X);
           #if (EXTRA_INFO_ON_CALC_ERROR == 1)
-            sprintf(errorMessage, "rows %d to %d did not split into blocks of at most 3 rows", i, j);
+            sprintf(errorMessage, "rows %d to %d are not a block of at most 3 rows apart from the rows below", i, j);
             moreInfoOnError("In function calculateEigenvalues:", errorMessage, NULL, NULL);
           #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
         }
