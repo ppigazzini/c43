@@ -434,8 +434,8 @@ process).
 
 \section{Getting a matrix off the calculator}\label{sec:matrix-export}
 
-Matrices stored in named variables persist across reset. To move one to
-a PC and back, \cmd{EXPreg} exports a register or a named variable to a
+Matrices stored in named variables persist across reset only if stored in a state or to \cmd{SAVEAUT}.
+To move a matrix to a PC and back, \cmd{EXPreg} exports a register or a named variable to a
 text file and \cmd{IMPORTr} imports it again, at
 \menuati{I/O}{I/O.2}{F1} and \menuati{I/O}{I/O.2}{F6}. A matrix is
 written with a row-and-column header and one matrix row per line, at any
