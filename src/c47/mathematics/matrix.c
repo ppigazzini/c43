@@ -7569,6 +7569,7 @@ static void calculateEigenvectors(const any34Matrix_t *matrix, bool_t isComplex,
   uint16_t       freeUnknowns = 1;
   uint16_t       duplicateEigenvalueCount = 0;
   uint16_t       *unknownsToFill = NULL;
+  bool_t         pairedSlack = false;
 
   if(matrix->header.matrixRows == matrix->header.matrixColumns) {
     for(i = 0; i < size * size * 2; i++) {
@@ -7661,6 +7662,7 @@ static void calculateEigenvectors(const any34Matrix_t *matrix, bool_t isComplex,
           duplicateEigenvalueCount = 0;
           freeUnknowns = 1;
           unknownsToFill[0] = 0;
+          pairedSlack = false;
         }
         if((v = allocC47Blocks(size * 2 * REAL_SIZE_IN_BLOCKS(75) * 2))) {
           do {
@@ -7684,7 +7686,7 @@ static void calculateEigenvectors(const any34Matrix_t *matrix, bool_t isComplex,
                   }
                 }
                 for(j = 0; j < freeUnknowns; j++) {
-                  realCopy(j == i ? const_1 : const_0, a + (i * (size + freeUnknowns) + j + size) * 2);
+                  realCopy((pairedSlack ? unknownsToFill[j] : j) == i ? const_1 : const_0, a + (i * (size + freeUnknowns) + j + size) * 2);
                   realSetZero(a + (i * (size + freeUnknowns) + j + size) * 2 + 1);
                 }
               }
@@ -7733,7 +7735,15 @@ static void calculateEigenvectors(const any34Matrix_t *matrix, bool_t isComplex,
               }
             }
             if(unknownsToFill[freeUnknowns - 1] >= size) {
-              ++freeUnknowns;
+              // No choice of fixed unknowns works with the slack on the first rows: the same choices come again with the slack on the rows of the fixed
+              // unknowns, which reaches an eigenvector whose dependent row is further down, and only then one more unknown is fixed.
+              if(pairedSlack) {
+                pairedSlack = false;
+                ++freeUnknowns;
+              }
+              else {
+                pairedSlack = true;
+              }
               for(i = 0; i < size; ++i) {
                 unknownsToFill[i] = i;
               }
