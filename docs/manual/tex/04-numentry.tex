@@ -101,7 +101,7 @@ large operands the difference is noticeable but seldom prohibitive.
 \section{Display formats}\label{sec:display-formats}
 
 The R47 supports six numeric display modes, all configured from the
-\menu{DISP} menu or via the underlying setting \cmd{REALDF}:
+\menu{DISP} menu:
 
 \begin{tabularx}{\textwidth}{llX}
 \toprule
@@ -115,6 +115,8 @@ SIG  & \cmd{SIG}  & Significant digits, falling back to SCI/ENG when trailing ze
 UNIT & \cmd{UNIT} & SI-prefix notation (k, M, G, m, $\mu$, n, $\ldots$). With \flag{1024$^n$} \texttt{SET}, use binary (kibi/mebi/$\ldots$) prefixes; long-integer values are flagged with the prefix \texttt{$\mathbb{Z}$:}. \\
 \bottomrule
 \end{tabularx}
+
+\menu{INFO} \cmd{DF\#} extracts the display format to $X$, \cmd{DF} restores it.
 
 The number of digits is set by \cmd{DSP} (or the menu shortcuts in
 \menu{DISP}). Independently, \cmd{SDIGS} sets the number of
