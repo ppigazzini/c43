@@ -31,7 +31,7 @@
     #define PRIu8 "u"
     #undef PRIi8
     #define PRIi8 "i"
-  #endif // DMCP_BUILD && OLD_HW
+  #endif // DMCP_BUILD
 
   #if !defined(GENERATE_CATALOGS) && !defined(GENERATE_CONSTANTS) && !defined(GENERATE_TESTPGMS)
     #include <gmp.h>
