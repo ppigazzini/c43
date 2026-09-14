@@ -49,12 +49,14 @@ variables:
   - if: $CI_COMMIT_BRANCH
     changes: *firmware-source-changes
 
-# The owner's manual. TeX Live and nothing else: no Python, no pixi, no
-# database, and no clone of this repository for the fonts, because
-# res/fonts/ is in the tree the job already has.
+# The owner's manual. TeX Live, with the Python and the Ghostscript of the
+# TeX Live image for the screen crop: no pixi, no database, and no clone of
+# this repository for the fonts, because res/fonts/ is in the tree the job
+# already has.
 .manual-source-changes: &manual-source-changes
   - docs/manual/**/*
   - docs/styles/**/*
+  - docs/tools/**/*
   - docs/refdb47/data/**/*
   - .gitlab-ci.yml
 
@@ -188,11 +190,12 @@ manual:
     - if: $CI_COMMIT_BRANCH
       changes: *manual-source-changes
   script:
-    - make -C docs/manual pdf
+    - make -C docs/manual pdf VARIANT=crop
   artifacts:
     expire_in: 1 week
     paths:
       - docs/manual/C47_R47_calc.pdf
+      - docs/manual/C47_R47_calcCrop.pdf
   tags:
     - saas-linux-small-amd64
 
