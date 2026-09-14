@@ -218,9 +218,11 @@ settings.
 \begin{tip}
 For the typical Indian number system ``\,12,34,567'' set
 \cmdi{IPGRP}{IPGRP\,2} \cmdi{IPGRP1}{IPGRP1\,3} (the \texttt{S.IND} preset does this).
-For the US 999\,999\,999 grouping (so that nine-digit Social Security
-numbers display unbroken), \cmdi{IPGRP1x}{IPGRP1x\,9} extends the first group up
-to nine digits if needed.
+% For the US 999\,999\,999 grouping (so that nine-digit Social Security
+% numbers display unbroken), 
+
+\cmdi{IPGRP1x}{IPGRP1x\,$n$}: when a single digit <= $n$ would precede a single group,
+it is included in it, such that \texttt{1\,234} becomes \texttt{1234}.
 \end{tip}
 
 \subsection{Separator settings}\label{sec:sep-settings}
