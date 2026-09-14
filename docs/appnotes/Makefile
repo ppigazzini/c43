@@ -133,6 +133,11 @@ list:
 #
 # Only VARIANT=crop appends it.  `make AN0023' writes the note alone, under the published name and short by
 # the annex.  That file is a working copy and is not the one to send anywhere.
+#
+# The uncropped PDF is deleted once it has been cropped, in docs/appnotes and in a source folder
+# alike, so a crop build leaves one file and never a pair.  The crop is the build that publishes, so
+# it is the file to keep in docs/appnotes, and the file to keep beside the .ltx of a source that has
+# no published name.
 $(NOTES):
 ifeq ($(VARIANT),115)
 	$(call buildnote,$@,build-note-115.sh,$(PAPERSUFFIX)115)
@@ -155,6 +160,7 @@ else ifeq ($(VARIANT),crop)
 	      echo "$@: $$annex appended"; \
 	    fi; \
 	    echo "$@: $${name}Crop.pdf written"; \
+	    rm -f $$name.pdf; \
 	    cropped=$$((cropped + 1)); \
 	  done; \
 	done; \

@@ -45,8 +45,18 @@ def main():
     side_bp, updown_bp = side * 72.0 / 25.4, updown * 72.0 / 25.4
 
     boxes = ink_boxes(src)
-    ink = [min(b[0] for b in boxes), min(b[1] for b in boxes),
-           max(b[2] for b in boxes), max(b[3] for b in boxes)]
+
+    # The width of the window is taken at the 98th percentile of the pages, not at the widest page, so
+    # two pages in a hundred may lose a little at the edge. One table wider than the rest of the file
+    # used to set the window for every page, and the overhang correction below then put that width back
+    # as white on the other side. Height is still the full union: a page cut off at the foot is a page
+    # with a line missing, which is not the same trade.
+    lo, hi = 0.02, 0.98
+    xs0 = sorted(b[0] for b in boxes)
+    xs1 = sorted(b[2] for b in boxes)
+    end = len(boxes) - 1
+    ink = [xs0[min(end, int(round(lo * end)))], min(b[1] for b in boxes),
+           xs1[min(end, int(round(hi * end)))], max(b[3] for b in boxes)]
 
     # Ink that sticks out past the body text on one side only. The section numbers hang into the left
     # margin of a note, and a wide table runs past the right of the measure in the manual. Left alone,
@@ -98,6 +108,26 @@ def main():
           'the same window on every page' % (len(boxes), width, height, side, updown))
     print('window: ink %.2f %.2f %.2f %.2f, body text %.2f to %.2f, %.1f pt added left and %.1f right'
           % (ink[0], ink[1], ink[2], ink[3], text_left, text_right, over_right, over_left))
+
+    # Name every page the width window cuts, and by how much. The window is taken at a percentile, so
+    # a page wider than the rest loses its edge instead of setting the width for the whole file. In
+    # yellow on a terminal, plain when the output is redirected, so a build log stays readable.
+    clipped = []
+    for n, b in enumerate(boxes, 1):
+        lost = max(0.0, x0 - b[0]) + max(0.0, b[2] - x1)
+        if lost > 0.5:
+            clipped.append((n, lost))
+    if clipped:
+        pct = '%g' % (hi * 100)
+        head = ('width window at the %sth percentile: %d of %d pages lose ink at the side'
+                % (pct, len(clipped), len(boxes)))
+        rows = ', '.join('p%d %.1f pt' % (n, lost) for n, lost in clipped)
+        if sys.stdout.isatty():
+            print('\033[33m%s\033[0m' % head)
+            print('\033[33m%s\033[0m' % rows)
+        else:
+            print(head)
+            print(rows)
 
 
 main()
