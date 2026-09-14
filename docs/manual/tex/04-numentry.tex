@@ -28,7 +28,7 @@ afterwards to make the exponent negative.
 Numeric input ends as soon as you press \key{ENTER}, an operator, a
 function, or a stack manipulation. After that point, the value is on
 the stack and is no longer ``open''.
-\cmd{EDIT} (longerpress \key{$\leftarrow$}) reopens the value in $X$.
+\cmd{EDIT} (a longer press of \key{$\leftarrow$} than \cmd{CLSTK} takes) reopens the value in $X$.
 
 \subsection{Open vs.~closed numbers}
 
@@ -218,11 +218,12 @@ settings.
 \begin{tip}
 For the typical Indian number system ``\,12,34,567'' set
 \cmdi{IPGRP}{IPGRP\,2} \cmdi{IPGRP1}{IPGRP1\,3} (the \texttt{S.IND} preset does this).
-% For the US 999\,999\,999 grouping (so that nine-digit Social Security
-% numbers display unbroken), 
 
-\cmdi{IPGRP1x}{IPGRP1x\,$n$}: when a single digit <= $n$ would precede a single group,
-it is included in it, such that \texttt{1\,234} becomes \texttt{1234}.
+\cmdi{IPGRP1x}{IPGRP1x\,$n$} keeps a lone leading digit in the first group:
+when the integer part has one digit more than that group and the digit is
+$n$ or smaller, no separator is set, so \texttt{1\,234} displays as
+\texttt{1234}. With $n=9$, which the \texttt{S.USA} preset sets, every
+four-digit number is unbroken, and $0$, the default, turns it off.
 \end{tip}
 
 \subsection{Separator settings}\label{sec:sep-settings}

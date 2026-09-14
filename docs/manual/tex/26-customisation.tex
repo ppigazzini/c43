@@ -126,8 +126,10 @@ preferred multiplication symbol; clear \flag{CPXmul} so the imaginary
 unit is appended without a multiplication mark.
 
 \paragraph{Avoid a lone digit.}
-\cmdi{IPGRP1x}{IPGRP1x\,$n$}: when a single digit <= $n$ would precede a single group,
-it is included in it, such that \texttt{1\,234} becomes \texttt{1234}.
+\cmdi{IPGRP1x}{IPGRP1x\,$n$} keeps a lone leading digit in the first group:
+when the integer part has one digit more than that group and the digit is
+$n$ or smaller, no separator is set, so \texttt{1\,234} displays as
+\texttt{1234}. With $n=9$ every four-digit number is unbroken.
 
 \section{Setting groups as named programs}
 
