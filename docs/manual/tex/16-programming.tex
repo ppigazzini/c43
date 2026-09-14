@@ -358,14 +358,13 @@ On the calculator a structure's body is indented two spaces per level
 of width, and in an \cmd{XPORTP} listing without that limit. A test and
 its \cmd{IF} share a column, because the two are one action; a
 \cmd{WHILE} or an \cmd{UNTIL} steps back out while its test stays with
-the body. The keystroke examples below follow those columns. The
-generated listings do not: they come from \texttt{rejig}, which prints
-one step per line and indents nothing.
+the body. The keystroke examples below follow those columns, and so do
+the generated listings: \texttt{rejig} indents each structure's body one
+level deeper than its opening step.
 
-The listings in this chapter write the structure number out in full
---- \texttt{IF 01}, \texttt{ENDIF 01} --- because \texttt{rejig} has no
-\cmd{VALID} to run and needs the pairing spelled out
-(\autoref{sec:rejig}). On the calculator you key the bare command.
+A listing shows the structure number the way the program editor does:
+{\rpnfont IF₁}, {\rpnfont ENDIF₁}. A step \cmd{VALID} has not numbered
+yet shows as {\rpnfont IF₀}.
 
 \paragraph{When a structure is wrong.} \cmd{VALID} and the run share
 eight messages, all of them in \autoref{tab:errors}:
@@ -482,39 +481,126 @@ the full guide to the structured set, with worked examples for each of
 the four structures.
 \end{note}
 
-\subsection{The 27 tests}
+\subsection{The 62 tests}
 
-\begin{tabular}{@{}lll@{}}
-\toprule
-\textbf{Cmd} & \textbf{Returns true if$\dots$} & \\
-\midrule
-\cmdi{x= ?}{x= ?\,reg}      & $X$ equals \texttt{reg}    & \\
-\cmdM{x$\neq$ ?reg} & $X$ differs              & \\
-\cmdi{x< ?}{x< ?\,reg}      & $X$ less than             & \\
-\cmdM{x$\le$ ?reg}  & less than or equal       & \\
-\cmdi{x> ?}{x> ?\,reg}      & greater than              & \\
-\cmdM{x$\ge$ ?reg}  & greater than or equal    & \\
-\cmdM{x$\approx$ ?reg} & approximately equal   & \\
-\cmd{x=+0?}, \cmd{x=-0?} & $X$ is signed zero    & \\
-\cmd{ODD?}, \cmd{EVEN?} & integer parity         & \\
-\cmd{NUMBR?}        & $X$ is any number          & \\
-\cmd{INT?}          & $X$ is a long integer      & \\
-\cmd{ℝ?}            & $X$ is real                & \\
-\cmd{ℂ?}            & $X$ is complex             & \\
-\cmd{Re=0?}, \cmd{Im=0?} & complex parts test    & \\
-\cmdM{Re$\neq$0?}, \cmdM{Im$\neq$0?} & ditto       & \\
-\cmd{NaN?}, \cmdM{$\pm\infty$?} & specials       & \\
-\cmd{SPEC?}         & special (NaN or infinity)  & \\
-\cmd{FS?}, \cmd{FC?} & flag set / clear          & \\
-\cmd{FS?S}, \cmd{FS?C}, \cmd{FS?F} & test and set/clear/flip & \\
-\cmd{LBL?}          & label exists               & \\
-\cmd{ISM\#}         & sign mode in current short integer & \\
-\cmd{LEAP?}         & date is leap-year          & \\
-\cmd{CONVG?}        & convergence test           & \\
-\cmd{Config?}       & $X$ is a Configuration     & \\
-\cmd{ULP}           & unit in last place         & \\
-\bottomrule
+Each test responds with true or false, used by the step after it. The type
+tests are the same functions as \autoref{sec:typequeries}, listed here for completeness.
+
+\begin{multicols}{2}
+\raggedcolumns
+
+\noindent\textbf{Against a register}\par\nopagebreak\smallskip
+\begin{tabular}{@{}ll@{}}
+\cmdi{x= ?}{x= ?\,reg} & equals \\
+\cmdM{x$\neq$ ?reg}    & differs \\
+\cmdi{x< ?}{x< ?\,reg} & less \\
+\cmdM{x$\le$ ?reg}     & less or equal \\
+\cmdi{x> ?}{x> ?\,reg} & greater \\
+\cmdM{x$\ge$ ?reg}     & greater or equal \\
+\cmdM{x$\approx$ ?reg} & approximately equal \\
 \end{tabular}
+
+\medskip
+\noindent\textbf{Against zero}\par\nopagebreak\smallskip
+\begin{tabular}{@{}ll@{}}
+\cmd{x=+0?}      & $X$ is $+0$ \\
+\cmd{x=-0?}      & $X$ is $-0$ \\
+\cmdM{x$\le$-0?} & $-0$ or less \\
+\cmdM{x$\ge$+0?} & $+0$ or more \\
+\end{tabular}
+
+\medskip
+\noindent\textbf{Counters}\par\nopagebreak\smallskip
+\begin{tabular}{@{}ll@{}}
+\cmd{ISE} & up, equals the limit \\
+\cmd{ISG} & up, greater \\
+\cmd{ISZ} & up, zero \\
+\cmd{DSE} & down, equals the limit \\
+\cmd{DSL} & down, less \\
+\cmd{DSZ} & down, zero \\
+\end{tabular}
+
+\medskip
+\noindent\textbf{Flags and bits}\par\nopagebreak\smallskip
+\begin{tabular}{@{}ll@{}}
+\cmd{FS?}  & flag set \\
+\cmd{FC?}  & flag clear \\
+\cmd{FS?S} & set, then set it \\
+\cmd{FS?C} & set, then clear it \\
+\cmd{FS?F} & set, then flip it \\
+\cmd{FC?S} & clear, then set it \\
+\cmd{FC?C} & clear, then clear it \\
+\cmd{FC?F} & clear, then flip it \\
+\cmd{BS?}  & bit set \\
+\cmd{BC?}  & bit clear \\
+\end{tabular}
+
+\medskip
+\noindent\textbf{Type of $X$}\par\nopagebreak\smallskip
+\begin{tabular}{@{}ll@{}}
+\cmd{NUMBR?}  & any number \\
+\cmd{LINT?}   & long integer \\
+\cmd{SINT?}   & short integer \\
+\cmd{ℝ?}      & real \\
+\cmd{ANGLE?}  & real with an angular tag \\
+\cmd{ℂ?}      & complex \\
+\cmd{ⅅ?}      & date \\
+\cmd{ℸ?}      & time \\
+\cmd{STRI?}   & string \\
+\cmd{Config?} & Configuration \\
+\end{tabular}
+
+\medskip
+\noindent\textbf{Value of $X$}\par\nopagebreak\smallskip
+\begin{tabular}{@{}ll@{}}
+\cmd{INT?}   & whole number, any type \\
+\cmd{FP?}    & real with a fractional part \\
+\cmd{ODD?}   & odd \\
+\cmd{EVEN?}  & even \\
+\cmd{PRIME?} & Prime number \\
+\cmd{LEAP?}  & date in a leap year \\
+\end{tabular}
+
+\medskip
+\noindent\textbf{Special values}\par\nopagebreak\smallskip
+\begin{tabular}{@{}ll@{}}
+\cmd{NaN?}          & Not a Number \\
+\cmdM{$\pm\infty$?} & infinity \\
+\cmd{SPEC?}         & either of the two \\
+\end{tabular}
+
+\medskip
+\noindent\textbf{Parts of a complex}\par\nopagebreak\smallskip
+\begin{tabular}{@{}ll@{}}
+\cmd{Re=0?}       & real part zero \\
+\cmd{Im=0?}       & imaginary part zero \\
+\cmdM{Re$\neq$0?} & real part not zero \\
+\cmdM{Im$\neq$0?} & imaginary part not zero \\
+\end{tabular}
+
+\medskip
+\noindent\textbf{Matrices}\par\nopagebreak\smallskip
+\begin{tabular}{@{}ll@{}}
+\cmd{MATR?}   & matrix of either kind \\
+\cmd{ℝmatx?}  & real matrix \\
+\cmd{ℂmatx?}  & complex matrix \\
+\cmd{M.SQR?}  & square \\
+\cmd{VECT2D?} & 2D vector \\
+\cmd{VECT3D?} & 3D vector \\
+\cmd{M.FIND}  & element found, indexes set \\
+\end{tabular}
+
+\medskip
+\noindent\textbf{Program and system}\par\nopagebreak\smallskip
+\begin{tabular}{@{}ll@{}}
+\cmd{LBL?}   & label exists \\
+\cmd{TOP?}   & in the top routine \\
+\cmd{ENTRY?} & entry flag set \\
+\cmd{KEY?}   & key pressed, code stored \\
+\cmd{CONVG?} & $X$ and $Y$ agree \\
+\end{tabular}
+
+\end{multicols}
 
 \section{Loops}
 
@@ -972,6 +1058,7 @@ see \texttt{R47v0\_Registers.pdf}). This makes
 \texttt{SOLVE$\to$K} (\cmd{SOLVE} indirect via \texttt{K}) the
 natural ``solve for whatever the user just selected'' idiom.
 
+\begin{sloppypar}
 \paragraph{Box surface area --- R47 modernisation of HP-42S
 \texttt{SAREA}.} The HP-42S Owner's Manual (pp.~125--128)
 introduces \cmd{VARMNU} with a three-variable surface-area
@@ -980,6 +1067,7 @@ width \texttt{W}, compute $S = 2(LH + LW + HW)$. Recasting that
 as a \emph{solver} function with \texttt{S} as a fourth \cmd{MVAR}
 lets us solve for any one of $S$, $L$, $H$, $W$ given the other
 three:
+\end{sloppypar}
 
 \begin{example}\label{example:boxsurf}
 \begin{samepage}
@@ -1072,7 +1160,7 @@ makes one pass (\autoref{sec:struct-for}) --- becomes the \cmd{IF}
 that guards it:
 
 % unbreakable: the listing must survive a copy-paste out of the PDF in
-% one piece (tex/CLAUDE.md, "rejig round-trip requirement"), and a page
+% one piece (it must round-trip through rejig), and a page
 % number landing between two steps breaks that.
 \begin{example}[unbreakable]
 \rpnprogram{fibS}
@@ -1087,10 +1175,9 @@ the whole recurrence.
 \noindent The structured version is four steps longer, and what those
 four steps buy is a loop you can see: its extent is the distance from
 \cmd{FOR\(_\mathrm{y}^\mathrm{x}\)} to \cmd{NEXT}, with no jump target
-to chase and no counter packed into a register format. Note the
-structure number on \cmd{IF} and \cmd{ENDIF} --- keyed in on the
-calculator both would be bare, and \cmd{VALID} would supply the pairing
-(\autoref{sec:struct-valid}).
+to chase and no counter packed into a register format. \cmd{IF} and
+\cmd{ENDIF} show structure number~1, which \cmd{VALID} assigns. You key
+both bare (\autoref{sec:struct-valid}).
 
 \section{Example: zero-intercept regression \texttt{'LR0'}}\label{sec:lr0}
 
@@ -1407,8 +1494,9 @@ directory) and \cmdi{READP}{READP\,'foo'}.
 
 \subsection{About the PDF indent}
 
-Listings in this manual are indented under each \cmd{LBL} to make
-the program structure visible in the PDF. The indent is a typesetting
+Listings in this manual are indented under each \cmd{LBL}, and one
+level more inside each structure (\autoref{sec:struct}), to make the
+program structure visible in the PDF. The indent is a typesetting
 hint, \emph{not} character data: PDF text extractors
 (\texttt{pdftotext\,-raw}, \texttt{wl-paste}, Evince/Okular
 \emph{Copy text}) all strip leading whitespace per line as part of
@@ -1473,7 +1561,7 @@ rather than inline \texttt{rpncode} blocks. The chapter still renders
 the program identically; what changes is that the same text the reader
 sees is also executed by the c43 \texttt{t47} headless build, against
 a list of inputs and expected stacks declared in
-\texttt{tex/programs/\textit{NAME}/meta.toml}. A wiki contributor runs
+\texttt{tex/programs/\textit{NAME}/meta.toml}. A contributor runs
 \texttt{make refdb47-check-programs}; the listing is verified to do
 what the prose claims, or the build reports the discrepancy.
 

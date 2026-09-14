@@ -8,8 +8,9 @@
 # (dep/c47/src/c47/programming/structured.c:725 fnFor), so n = 0 has to
 # be answered before the count starts.
 #
-# The listing carries the structure numbers rejig requires as arguments
-# (IF 01 / ENDIF 01). On the calculator you never key them: VALID
+# The listing shows the structure numbers as the program editor does,
+# subscript digits joined to the name (IF₁ / ENDIF₁, decode.c:436). On
+# the calculator you never key them: VALID
 # allocates them, and AVALID runs VALID on leaving PEM and on READP
 # (keyboard.c:2344, saveRestorePrograms.c:826). VALID, AVALID and
 # CLSTRUC are marked PTP_DISABLED in items.c, so they are not program

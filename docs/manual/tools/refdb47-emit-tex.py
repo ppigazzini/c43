@@ -2,7 +2,7 @@
 """Emit ready-to-`\\input` LaTeX snippets from RefDB47 TSV exports.
 
 Companion to `tools/refdb47-check-*.py`: those tools *validate* the
-manual against `input/refdb47/`, this one *generates* small
+manual against `docs/refdb47/data/`, this one *generates* small
 snippets from the same source so chapter authors don't have to
 hand-write tables that the data already pins down.
 
@@ -43,7 +43,7 @@ Four sub-commands:
     nothing under tools/ read either column.
 
 Cache modes:
-  default          read input/refdb47/*.utf8.tsv
+  default          read docs/refdb47/data/*.utf8.tsv
   --refresh        run `make refdb47-data` first, then read
   --source firmware
                    bypass the cache: run `tools/refdb47 export
@@ -90,7 +90,7 @@ _LAYER_ORDER = {
 # ---------------------------------------------------------------------------
 
 def _refresh_cache() -> None:
-    """Run `make refdb47-data` from the wiki repo root."""
+    """Run `make refdb47-data` from docs/manual/; it rewrites the tracked tables."""
     try:
         subprocess.run(["make", "refdb47-data"], check=True)
     except subprocess.CalledProcessError as e:
@@ -406,7 +406,7 @@ def cmd_verb_card(args: argparse.Namespace, base_dir: Path | None) -> int:
     # \texttt would put generated snippets outside the checker -- it
     # scans \cmd/\cmdmenu/\menu and nothing else -- and re-introduce
     # the \texttt{DISPLAY-NAME} population that was swept out on
-    # 2026-08-15 (tex/DONE.md). The indexing forms are deliberate: a
+    # 2026-08-15 (then in h2x/c47-wiki, tex/DONE.md). The indexing forms are deliberate: a
     # verb card is where a reader wants the command index to point.
     #
     # The enum stays \texttt. ITM_MULPI2 is a C identifier, not a name
@@ -500,7 +500,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument(
         "--source", choices=["cache", "firmware"], default="cache",
         help=(
-            "cache (default) reads input/refdb47/; "
+            "cache (default) uses docs/refdb47/data/; "
             "firmware bypasses the cache and runs `tools/refdb47 "
             "export tsv` into a tempdir"
         ),
@@ -542,7 +542,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.source == "firmware":
         base_dir = _firmware_source_to_tempdir()
     else:
-        base_dir = None  # tsv_io default = input/refdb47
+        base_dir = None  # tsv_io default = docs/refdb47/data
 
     if args.cmd == "key-reach":
         return cmd_key_reach(args, base_dir)

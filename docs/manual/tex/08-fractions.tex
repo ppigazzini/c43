@@ -139,19 +139,43 @@ irrational. The \ann{[+$\approx$]} marker indicates that the
 approximation tolerance \cmd{FDIGS} is less than 34, so the displayed
 fraction may not be exact.
 
-\section{One-touch toggling via the \texttt{$\Sigma$+} key}
+\section{One-touch toggle via an unused key}
 
-A common customisation: assign \cmd{a b/c} to the
-\key{$\Sigma$+} key  % keys-ok: C47 key; the R47 has a blank key in this position
-in normal mode (via \gkey{KEYS} \texttt{+NRM}).
-Then:
+Because both \flag{FRACT} and \flag{IRFRAC} have their advantages,
+a common wish is to have an unshifted key that toggles between them.
+The \cmd{ASN} feature will allow this by taking over one of the keys.
 
-\begin{itemize}[nosep]
-\item In normal (non-USER) mode: \key{$\Sigma$+} toggles  % keys-ok: C47 key; the R47 has a blank key in this position
-\flag{FRACT}/\flag{IRFRAC}.
-\item For statistics, instead use the menu item \cmdM{$\Sigma$+} from
-\menuat{STAT}{F1}.
-\end{itemize}
+On the R47, the most mnemonic key choice for this might be \key{1/x},
+visually having to do with fractions as it does. If you reassign it to
+either \flag{FRACT} or \flag{IRFRAC}, pressing it will toggle between
+them since these flags are mutually exclusive toggles; enabling one
+mode disables the other:
+
+\begin{example}
+\ttfamily ASN f $\alpha$ 'IRFRAC' ENTER 1/x
+\end{example}
+
+On the C47, a more popular option for this type of thing is to reassign
+the \cmdM{$\Sigma$+} key, at least among those users who do not find
+much use for the statistics features:
+
+\begin{example}
+\ttfamily ASN f $\alpha$ 'FRACT' ENTER $\Sigma$+
+\end{example}
+
+That option isn't available on the R47 since the \cmdM{$\Sigma$+} key
+is one of the many that were repurposed in the R=``radical'' R47
+redesign. (The C47 inherited it from the HP-42S, by way of the DM42.)
+
+Keep in mind that this binding is a USER-mode assignment, taking effect
+only after you press \fkey{USER}.
+
+That then tells us that this is not as costly a tradeoff as it may
+appear, since you always have the option to \emph{disengage} USER
+mode to regain access to the key's stock operation.  Or, in the
+case of the R47 reciprocation example, the taken-over key's effect
+may be regained via \texttt{1\,x$\rightleftarrows$y\,$\div$} without
+leaving USER mode at all.
 
 \section{Example: irrational fractions}
 
