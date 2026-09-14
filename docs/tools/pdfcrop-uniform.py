@@ -8,9 +8,10 @@ size throughout.
 
     pdfcrop-uniform.py <in.pdf> <out.pdf> [side margin in mm, default 5] [top and bottom, default same]
 
-The window is measured per file, so one document's page size is not another's.  Nothing is cut: the
-window is the union of every page's ink, so the widest page sets the size and every other page gets
-its extra white on the side the wide page needed.
+The window is measured per file, so one document's page size is not another's.  Its height holds every
+page's ink.  Its width is taken at a percentile of the pages, so a page wider than the file around it
+loses a little at the edge instead of setting the width for every page.  Each such page is named, with
+what it loses, at the end of the report.
 
 The window is a pdfpages viewport, one \\includepdf per page in a generated LaTeX file, because
 neither ready-made tool can place pages this way: pdfcrop takes one box for the whole file but
@@ -45,8 +46,22 @@ def main():
     side_bp, updown_bp = side * 72.0 / 25.4, updown * 72.0 / 25.4
 
     boxes = ink_boxes(src)
-    ink = [min(b[0] for b in boxes), min(b[1] for b in boxes),
-           max(b[2] for b in boxes), max(b[3] for b in boxes)]
+
+    # The width of the window is taken at the 98th percentile of the pages, not at the widest page, so
+    # two pages in a hundred may lose a little at the edge. One table wider than the rest of the file
+    # used to set the window for every page, and the overhang correction below then put that width back
+    # as white on the other side. Height is still the full union: a page cut off at the foot is a page
+    # with a line missing, which is not the same trade.
+    # Two pages in a hundred is under one page in a file of fifty, and the percentile then takes the
+    # widest page and trims nothing at all. One page is the minimum, so a short file gets the same
+    # treatment as a long one. Under three pages there is no percentile worth taking and none is taken.
+    lo, hi = 0.02, 0.98
+    xs0 = sorted(b[0] for b in boxes)
+    xs1 = sorted(b[2] for b in boxes)
+    end = len(boxes) - 1
+    trim = 0 if len(boxes) < 3 else max(1, int(round((1.0 - hi) * len(boxes))))
+    ink = [xs0[trim], min(b[1] for b in boxes),
+           xs1[end - trim], max(b[3] for b in boxes)]
 
     # Ink that sticks out past the body text on one side only. The section numbers hang into the left
     # margin of a note, and a wide table runs past the right of the measure in the manual. Left alone,
@@ -98,6 +113,26 @@ def main():
           'the same window on every page' % (len(boxes), width, height, side, updown))
     print('window: ink %.2f %.2f %.2f %.2f, body text %.2f to %.2f, %.1f pt added left and %.1f right'
           % (ink[0], ink[1], ink[2], ink[3], text_left, text_right, over_right, over_left))
+
+    # Name every page the width window cuts, and by how much. The window is taken at a percentile, so
+    # a page wider than the rest loses its edge instead of setting the width for the whole file. In
+    # yellow on a terminal, plain when the output is redirected, so a build log stays readable.
+    clipped = []
+    for n, b in enumerate(boxes, 1):
+        lost = max(0.0, x0 - b[0]) + max(0.0, b[2] - x1)
+        if lost > 0.5:
+            clipped.append((n, lost))
+    if clipped:
+        pct = '%g' % (hi * 100)
+        head = ('width window at the %sth percentile: %d of %d pages lose ink at the side'
+                % (pct, len(clipped), len(boxes)))
+        rows = ', '.join('p%d %.1f pt' % (n, lost) for n, lost in clipped)
+        if sys.stdout.isatty():
+            print('\033[33m%s\033[0m' % head)
+            print('\033[33m%s\033[0m' % rows)
+        else:
+            print(head)
+            print(rows)
 
 
 main()

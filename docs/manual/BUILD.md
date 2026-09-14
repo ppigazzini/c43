@@ -52,7 +52,13 @@ the difference between the two sheets, so the lines break in the same places and
 the same. `tex/C47_R47_calc.tex` states the two figures.
 
 One window is measured for the whole file, and every page is shown through it. The text therefore
-sits in the same place on every page, and the type is one size throughout. Nothing is cut.
+sits in the same place on every page, and the type is one size throughout.
+
+The top and bottom of the window hold every page's ink. The sides are taken at the 98th percentile,
+so a page or two in a hundred can lose a few points at the edge rather than the whole file standing
+off to make room for them. At least one page is allowed to lose ink, whatever the file length, or a
+short file would take its widest page and trim nothing. The measurer names those pages, and how much
+each loses, at the end of its report.
 
 The manual has tables that run past the measure on the right. The same width is added on the left,
 so the white each side of the text is equal.
