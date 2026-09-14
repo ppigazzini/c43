@@ -20,6 +20,7 @@
   void   C47_WP34S_Atan2           (const real_t *y, const real_t *x, real_t *atan, realContext_t *realContext);
 
   void   WP34S_Factorial       (const real_t *x, real_t *res, realContext_t *realContext);
+  void   WP34S_LanczosSum      (const real_t *x, const real_t *offset, real_t *res, realContext_t *realContext);
   void   WP34S_LnGamma         (const real_t *x, real_t *res, realContext_t *realContext);
   void   WP34S_Gamma           (const real_t *x, real_t *res, realContext_t *realContext);
   void   WP34S_Ln              (const real_t *x, real_t *res, realContext_t *realContext);

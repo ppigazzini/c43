@@ -195,21 +195,6 @@
   }
 
 
-  static void poissonLanczosSum(const real_t *argument, real_t *res, realContext_t *realContext) {
-    real_t denominator, sum, term;
-    int32_t index;
-
-    realSetZero(&sum);
-    realAdd(argument, const_29, &denominator, realContext);
-    for(index=28; index>=0; index--) {
-      realDivide((real_t *)(((uint8_t *)const75_gammaC01) + index*REAL_SIZE_IN_BYTES(75)), &denominator, &term, realContext);
-      realAdd(&sum, &term, &sum, realContext);
-      realSubtract(&denominator, const_1, &denominator, realContext);
-    }
-    realAdd(&sum, const75_gammaC00, res, realContext);
-  }
-
-
   static void poissonLog1pMinus(const real_t *value, real_t *res, realContext_t *realContext) {
     real_t term, sum, previous, numerator, denominator;
     int32_t index;
@@ -253,7 +238,7 @@
       return;
     }
 
-    poissonLanczosSum(x, &sum, realContext);
+    WP34S_LanczosSum(x, const_29, &sum, realContext);
     WP34S_Ln(&sum, &sum, realContext);
     realAdd(x, const_gammaR, &r, realContext);
     realSubtract(lambda, &r, &delta, realContext);

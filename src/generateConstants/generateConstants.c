@@ -626,6 +626,7 @@ void generateAllConstants(void) {
          generateConstant("12",             2, EXACT,  "+12"                                                          );
          generateConstant("20",             2, EXACT,  "+20"                                                          );
          generateConstant("24",             2, EXACT,  "+24"                                                          );
+         generateConstant("28",             2, EXACT,  "+28"                                                          ); // used for Lanczos N=30
          generateConstant("29",             2, EXACT,  "+29"                                                          ); // used for Lanczos N=30
          generateConstant("_gammaRm1",     31, EXACT,  "-30.43188335932791233062744140625"                            ); // -(gammaR - 1) for Lanczos N=30
          generateConstant("gammaRm1",      31, EXACT,  "+30.43188335932791233062744140625"                            ); // gammaR - 1 for Lanczos N=30
