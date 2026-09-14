@@ -120,7 +120,7 @@ endif
 
 # The sheet. The manual is A4 and KOMA's typearea computes its block from that, which is the layout it
 # has always had. PAPER=letter pins that same block on letter paper, so the lines break in the same
-# places and pagination cannot move. tex/C47_R47_calc.tex holds the two figures and the branch.
+# places and pagination cannot move. tex/C47_R47_calc.tex states the two figures and the branch.
 # docs/appnotes/Makefile takes the same variable, the other way round: a note publishes on letter.
 PAPER ?= a4
 ifneq ($(filter-out a4 letter,$(PAPER))$(word 2,$(PAPER)),)
@@ -191,9 +191,9 @@ else ifeq ($(VARIANT),crop)
 	$(call cropuniform,$(docname)$(SUFFIX))
 endif
 
-# It only carries the settings, which the block above has already applied, so the recipe has nothing
-# left to do. Name it beside a document.
-stdcrop:
+# Named beside a document it only sets the options, which the block above has already applied, so the
+# recipe has nothing left to do. Named on its own it means the manual.
+stdcrop: $(if $(filter-out stdcrop,$(MAKECMDGOALS)),,pdf)
 	@:
 
 watch:

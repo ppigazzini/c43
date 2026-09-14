@@ -22,11 +22,11 @@
 # Every build writes here first, because build-note-100.sh cleans the source folder at the end of its run
 # and would delete a PDF written into it.  The PDF that belongs beside its .ltx is moved there after.
 #
-# A note number with more than one source folder, AN0023 today, builds every folder that carries the number.
+# A note number with more than one source folder, such as AN0023, builds every folder of that number.
 
 SHELL := /bin/zsh
 
-# Only a folder that holds a .ltx can be built, so only those numbers are targets and only those are
+# Only a folder that contains a .ltx can be built, so only those numbers are targets and only those are
 # listed.  The rest of sources/ is the older notes, written in Word and published from there.
 NOTESRC   := $(wildcard sources/AN*_*/*.ltx)
 NOTES     := $(sort $(foreach f,$(NOTESRC),$(firstword $(subst _, ,$(notdir $(patsubst %/,%,$(dir $(f))))))))
@@ -107,28 +107,29 @@ define buildnote
 	echo "$(1)$(3): $$built PDF written"
 endef
 
-.PHONY: list all stdcrop $(NOTES)
+.PHONY: all list stdcrop $(NOTES)
 
-# It only carries the settings, which the block above has already applied, so the recipe has nothing
-# left to do.  Name it beside a note or beside `all'.
-stdcrop:
+# First, so a bare `make' builds every note.
+all: $(NOTES)
+
+# Named beside a note it only sets the options, which the block above has already applied, so the recipe
+# has nothing left to do.  Named on its own it means every note.
+stdcrop: $(if $(filter-out stdcrop,$(MAKECMDGOALS)),,all)
 	@:
 
 list:
 	@echo $(NOTES)
-
-all: $(NOTES)
 
 # One rule for every note, and VARIANT decides which build it runs.  The screen build takes one window
 # for the whole note, MARGIN at the sides and then top and bottom.  The sides are the tighter pair because a screen is wider than it is tall.  The plain build runs
 # first, then each PDF it wrote is cropped beside itself under the Crop name.  The walk is the one above,
 # because that is the only thing that knows where each PDF went.
 #
-# An annex.  A note whose source folder holds <published name>-annex.pdf gets those pages added after the
-# crop, at their own size and untouched.  AN0023 is the one today: its annex is a Word document that only
+# An annex.  A note whose source folder contains <published name>-annex.pdf gets those pages added after
+# the crop, at their own size and untouched.  AN0023 has one: its annex is a Word document that only
 # Windows Word exports with the right fonts, so the pages are kept as a PDF and never rebuilt here.  The
-# annex is appended after the crop, not before, so the crop window is the note's own and the annex pages
-# keep the size they were written at, which is what the earlier published file did.
+# annex is appended after the crop, not before, so the crop window is measured from the note alone and
+# the annex pages keep the size they were written at.
 #
 # Only VARIANT=crop appends it.  `make AN0023' writes the note alone, under the published name and short by
 # the annex.  That file is a working copy and is not the one to send anywhere.

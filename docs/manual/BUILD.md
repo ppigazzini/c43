@@ -5,53 +5,63 @@ packages and `doc/authoring.md` covers writing for the manual.
 
 ## Documents
 ```
-make pdf stdcrop            - The build that publishes: crop, in TeX Gyre Heros, at MARGIN 5
-make pdf                    - Build C47_R47_calc.pdf beside this file
+make                        - Build C47_R47_calc.pdf beside this file
+make pdf                    - The same
+make stdcrop                - The manual, the build that publishes
+make pdf stdcrop            - The same
 make sampleC47font          - Build sampleC47font.pdf, the calculator glyph sample
 make watch                  - Rebuild on every source change (latexmk -pvc)
 ```
 
-## Variants
+## Options
 ```
+stdcrop                     - crop, in TeX Gyre Heros, at MARGIN 5; the options that publish
 VARIANT=crop                - Also write <name>Crop.pdf, cut back to the ink for the screen
 VARIANT=115                 - Also write <name>115.pdf, magnified to 115% on the same paper
 FONT=heros                  - Set the body in TeX Gyre Heros and write <name>Heros.pdf
 MARGIN=5                    - The crop margin in mm all round; MARGIN=3,5 is sides, then top and bottom
 PAPER=letter                - Write <name>Letter.pdf on letter paper; PAPER=a4 is the default
+SCALE=1.15                  - The VARIANT=115 factor; 1.118 keeps a quarter inch clear at the head
 ```
 
-Both documents take them, and they combine: `make pdf VARIANT=crop FONT=heros` writes
-`C47_R47_calcHerosCrop.pdf`. Every combination writes its own file, so a build never overwrites
-another one, and a misspelt value stops the run before any build starts.
+An option is a word or a `NAME=value` typed after the target. Write as many as the build needs,
+in any order, separated by a space:
 
-`stdcrop` is a word, not a target. Name it beside any document. It is `VARIANT=crop FONT=heros` at
-this Makefile's own `MARGIN`, which is 5 mm all round for the manual. `docs/appnotes/` has the same
-word, where it sets only the crop, because a note is already in that face. `MARGIN=` still overrides
-the margin.
+```
+make pdf stdcrop                        the manual, the build that publishes
+make pdf VARIANT=crop FONT=heros        that same pair written out, which is what stdcrop means
+make pdf VARIANT=crop MARGIN=3,5        the manual cropped, 3 mm at the sides and 5 top and bottom
+make pdf VARIANT=115 SCALE=1.118        the manual enlarged, at a factor of your own
+make pdf FONT=heros PAPER=letter        the manual in TeX Gyre Heros, on letter paper
+make sampleC47font VARIANT=crop         the glyph sample, cropped
+```
 
-`VARIANT=crop` is the screen size. The page is cut back to the ink plus `MARGIN`, so a reader
-fitting the page to the window gets larger text out of the same type.
+Each combination writes its own file, so one build never overwrites another. A value that is not
+in the list above stops the run before any build starts.
 
-`VARIANT=115` is the older enlargement, which keeps the paper size and magnifies the type so the
-margins run off the sheet.
+`stdcrop` is an option word, not a target of its own. Typed alone it means the manual.
 
-`PAPER=letter` moves the manual onto letter paper. The type block stays as it is and the margins
-take up the difference between the sheets, so the lines break in the same places and the page count
-is the same. `tex/C47_R47_calc.tex` holds the two figures. `docs/appnotes/` has the variable the
-other way round, because a note publishes on letter.
+`VARIANT=crop` is the screen size. The page is cut back to the ink plus `MARGIN`, so a reader who
+fits the page to the window gets larger text out of the same type.
 
-One window is taken for the whole file and every page is shown through it, so the text sits in the
-same place on every page and the type is the same size throughout. Nothing is cut.
+`VARIANT=115` is the older enlargement. The paper size is unchanged and the type is magnified, so
+the margins run off the sheet. `SCALE` sets the factor.
+
+`PAPER=letter` moves the manual onto letter paper. The type block is fixed and the margins take up
+the difference between the two sheets, so the lines break in the same places and the page count is
+the same. `tex/C47_R47_calc.tex` states the two figures.
+
+One window is measured for the whole file, and every page is shown through it. The text therefore
+sits in the same place on every page, and the type is one size throughout. Nothing is cut.
 
 The manual has tables that run past the measure on the right. The same width is added on the left,
 so the white each side of the text is equal.
 
-`../tools/pdfcrop-uniform.py` does the measuring, with Ghostscript. It sits one level up because
-`docs/appnotes/` runs the same file, the way both reach `docs/styles/`. The window is a `pdfpages`
-viewport, one `\includepdf` per page in a generated LaTeX file, because neither ready-made tool
-can place pages this way: `pdfcrop` takes one box for the whole file but writes it as a CropBox
-the viewer may ignore, and `pdfjam` reads the first page's size and applies it to every page
-after it, which cut every page larger than the first.
+`../tools/pdfcrop-uniform.py` measures the ink, with Ghostscript. The window is a `pdfpages`
+viewport, one `\includepdf` per page in a generated LaTeX file. Neither ready-made tool places
+pages this way: `pdfcrop` takes one box for the whole file but writes it as a CropBox that a
+viewer may ignore, and `pdfjam` takes the first page's size and applies it to every page after
+it, which cut every page larger than the first.
 
 `FONT=heros` sets the body in TeX Gyre Heros, the free Helvetica the application notes are set
 in. It gives `c47design` its `heros` option on the command line, which changes the text faces and
