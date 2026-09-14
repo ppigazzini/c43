@@ -10,7 +10,7 @@ mode and internal precision.
 
 \section{Numeric input mode (NIM)}\label{sec:nim}
 
-Pressing any digit, the radix mark, \key{CHS}, or \key{EEX} drops the
+Pressing any digit, the radix mark, or \key{EEX} drops the
 calculator into NIM. The display shows your typing in the bottom
 stack line until you commit it. While in NIM:
 
@@ -28,6 +28,7 @@ afterwards to make the exponent negative.
 Numeric input ends as soon as you press \key{ENTER}, an operator, a
 function, or a stack manipulation. After that point, the value is on
 the stack and is no longer ``open''.
+\cmd{EDIT} (a longer press of \key{$\leftarrow$} than \cmd{CLSTK} takes) reopens the value in $X$.
 
 \subsection{Open vs.~closed numbers}
 
@@ -88,7 +89,7 @@ practical:
 
 \noindent\texttt{50.\ x!}\quad gives the same value but as a real in
 scientific notation (rounded to 34 significant digits), displaying as
-approximately \texttt{3.041\,409\,$\times$\,10$^{64}$}.
+approximately \texttt{3.041\,409$\times$10$^{64}$}.
 
 \noindent\texttt{50 x! 49 x! /}\quad gives the long integer $50$, not
 $50.000\ldots$.
@@ -100,7 +101,7 @@ large operands the difference is noticeable but seldom prohibitive.
 \section{Display formats}\label{sec:display-formats}
 
 The R47 supports six numeric display modes, all configured from the
-\menu{DISP} menu or via the underlying setting \cmd{REALDF}:
+\menu{DISP} menu:
 
 \begin{tabularx}{\textwidth}{llX}
 \toprule
@@ -111,9 +112,11 @@ FIX  & \cmd{FIX}  & Fixed point with $n$ decimals after the radix. \\
 SCI  & \cmd{SCI}  & Scientific, $n+1$ significant digits. \\
 ENG  & \cmd{ENG}  & Engineering: scientific with the exponent always a multiple of 3.\label{disp:eng} \\
 SIG  & \cmd{SIG}  & Significant digits, falling back to SCI/ENG when trailing zeros become awkward. \\
-UNIT & \cmd{UNIT} & SI-prefix notation (k, M, G, m, $\mu$, n, $\ldots$). With \flag{1024$_8$} \texttt{SET}, use binary (kibi/mebi/$\ldots$) prefixes; long-integer values are flagged with the prefix \texttt{$\mathbb{Z}$:}. \\
+UNIT & \cmd{UNIT} & SI-prefix notation (k, M, G, m, $\mu$, n, $\ldots$). With \flag{1024$^n$} \texttt{SET}, use binary (kibi/mebi/$\ldots$) prefixes; long-integer values are flagged with the prefix \texttt{$\mathbb{Z}$:}. \\
 \bottomrule
 \end{tabularx}
+
+\menu{INFO} \cmd{DF\#} extracts the display format to $X$, \cmd{DF} restores it.
 
 The number of digits is set by \cmd{DSP} (or the menu shortcuts in
 \menu{DISP}). Independently, \cmd{SDIGS} sets the number of
@@ -145,7 +148,7 @@ widely. \cmd{ENG} is nice for electronics ($\mu$F, mA, k$\Omega$,
 useful when you want a concise display but worry that FIX will
 suppress important small digits in tiny numbers.
 \item \cmdi{UNIT}{UNIT\,n} is engineering notation written with SI prefixes
-instead of powers of ten: \texttt{2.7\,k} instead of \texttt{2.7E3}.
+instead of powers of ten: \texttt{2.7\,k} instead of \texttt{2.7$\times$10$^{3}$}.
 \end{itemize}
 
 \subsection{Showing all the digits: \cmd{SHOW}}\label{sec:show}
@@ -215,9 +218,12 @@ settings.
 \begin{tip}
 For the typical Indian number system ``\,12,34,567'' set
 \cmdi{IPGRP}{IPGRP\,2} \cmdi{IPGRP1}{IPGRP1\,3} (the \texttt{S.IND} preset does this).
-For the US 999\,999\,999 grouping (so that nine-digit Social Security
-numbers display unbroken), \cmdi{IPGRP1x}{IPGRP1x\,9} extends the first group up
-to nine digits if needed.
+
+\cmdi{IPGRP1x}{IPGRP1x\,$n$} keeps a lone leading digit in the first group:
+when the integer part has one digit more than that group and the digit is
+$n$ or smaller, no separator is set, so \texttt{1\,234} displays as
+\texttt{1234}. With $n=9$, which the \texttt{S.USA} preset sets, every
+four-digit number is unbroken, and $0$, the default, turns it off.
 \end{tip}
 
 \subsection{Separator settings}\label{sec:sep-settings}

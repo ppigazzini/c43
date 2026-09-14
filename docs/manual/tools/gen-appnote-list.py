@@ -110,6 +110,9 @@ def href_url(filename: str, ref: str = DEFAULT_REF) -> str:
 
 def parse(filename: str) -> dict:
     stem = filename[:-4] if filename.lower().endswith(".pdf") else filename
+    # A note published as its screen crop has `Crop` glued to the end
+    # of its name (c43 !1846). It names the build, not the title.
+    stem = re.sub(r"Crop$", "", stem)
     m = NAME_RE.match(stem)
     if not m:
         raise ValueError(f"cannot parse appnote filename: {filename!r}")

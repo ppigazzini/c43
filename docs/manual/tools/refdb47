@@ -14,11 +14,11 @@
 
 set -eu
 
-: "${REFDB47_DIR:=../raprism--refdb47}"
+: "${REFDB47_DIR:=../../../raprism--refdb47}"
 
 if [ ! -d "$REFDB47_DIR" ]; then
     printf >&2 'tools/refdb47: REFDB47_DIR=%s is not a directory.\n' "$REFDB47_DIR"
-    printf >&2 'Pass `REFDB47_DIR=<path>` (default: ../raprism--refdb47) or clone the repo.\n'
+    printf >&2 'Set `REFDB47_DIR=<path>` (default: ../../../raprism--refdb47) or clone the repo.\n'
     exit 1
 fi
 

@@ -19,11 +19,11 @@
 # is the largest scale that keeps 0.25 in clear at the head for printing.
 #
 #   cd docs/appnotes/sources/AN0032_Template
-#   zsh ../build-note-100.sh AN-0032-C47-R47-Application-Note-2026-07-29-DE-Template.ltx \
+#   zsh ../build-note-100.sh AN0032-2026-07-29-C47-R47-DE-Template.ltx \
 #       "../../AN0032-2026-08-01-C47-R47-DE-Template.pdf"
 #
 # Without the second argument the note is built and the result is left beside the source as <note>-out.pdf, and nothing is published or cleared. The
-# published name is never derived: AN0023 is dated 2026-07-30 in its source name and 2026-08-01 in its published one, and its initials differ as well, so
+# published name is never derived: the AN0032 Template is dated 2026-07-29 in its source name and 2026-08-01 in its published one, so
 # a rule that worked for the others would write the wrong file for that one.
 set -e
 
@@ -49,8 +49,16 @@ export TEXINPUTS=../../../styles:
 # how deep that folder sits. This is worked out from the script's own location instead, and the style file keeps the relative path as a fallback for a
 # by-hand lualatex run.
 export C47_FONT_DIR=${0:a:h}/../../../res/fonts/
+
+# PAPER=a4 moves the note onto A4. c47appnote.sty fixes the type block at 6 by 8.5 in and centres it, so
+# the sheet changes and the lines break in the same places: pagination, the cross references and the page
+# count are the same on both. Anything but a4 is letter, which is what a note publishes on.
+PRETEX=
+if [[ $PAPER == a4 ]]; then
+  PRETEX='\PassOptionsToPackage{a4}{c47appnote}'
+fi
 for pass in 1 2 3; do
-  lualatex -interaction=nonstopmode $NOTE.ltx > $NOTE.pass$pass.txt 2>&1 || true
+  lualatex -interaction=nonstopmode "$PRETEX\input{$NOTE.ltx}" -jobname=$NOTE > $NOTE.pass$pass.txt 2>&1 || true
 done
 
 # lualatex wraps a long file name across two lines, so the newlines come out before the count is read.
@@ -96,7 +104,7 @@ fi
 # Both scripts write the same published name, so the file in docs/appnotes/ is whichever ran last.
 # The 115% build is the one that ships; say so when this one is about to overwrite it.
 if [[ -n $OUT && ( $SCALE == 1 || $SCALE == 1.0 ) ]]; then
-  echo "build-note-100.sh: publishing at 100%. The file in docs/appnotes/ is the 115% build." 1>&2
+  echo "build-note-100.sh: written at 100%. The file that publishes is the Crop build beside it." 1>&2
 fi
 
 if [[ $SCALE == 1 || $SCALE == 1.0 ]]; then

@@ -2,7 +2,7 @@
 
 Intentionally minimal: we only escape the characters that would
 otherwise break the LaTeX parser or change the rendered output in
-this wiki's prose/table cells. Math-mode contexts are out of scope —
+the manual's prose/table cells. Math-mode contexts are out of scope —
 the caller is expected to wrap math expressions in $…$ themselves.
 """
 

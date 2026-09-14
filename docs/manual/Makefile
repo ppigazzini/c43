@@ -50,13 +50,9 @@ LMKFLAGS := -r $(TEXDIR)/.latexmkrc -cd -outdir=.. -auxdir=.
 # the checkers need no RefDB47 checkout and no database. Only a refresh
 # does, and only `make refdb47-data` performs one.
 #
-# The move from a symlink to tracked files is the difference that matters
-# here. In the wiki the data was read live out of a sibling checkout, so
-# it was whatever RefDB47 held at that moment and there was no snapshot
-# to pin against. Committed, it is a snapshot by construction, and
-# docs/refdb47/README.md names the firmware revision it describes. The
-# cost is that a refresh is a deliberate commit with a reviewable diff,
-# which is the point rather than the price.
+# Committed, the data is a snapshot by construction, and
+# docs/refdb47/README.md names the firmware revision it describes. A
+# refresh is a deliberate commit with a reviewable diff.
 #
 # For a refresh only (override either via env var):
 #   $(REFDB47_DIR) — RefDB47 checkout with pixi configured.
@@ -67,7 +63,7 @@ LMKFLAGS := -r $(TEXDIR)/.latexmkrc -cd -outdir=.. -auxdir=.
 
 REFDB47_DIR ?= ../../../raprism--refdb47
 # The tables are committed at docs/refdb47/data/, so a fresh clone needs
-# no sibling checkout and no symlink. RefDB47 is needed only to refresh
+# no RefDB47 checkout. RefDB47 is needed only to refresh
 # them; docs/refdb47/README.md gives that command.
 REFDB47_OUT   := $(abspath ../refdb47/data)
 REFDB47_TOOLS := ../refdb47/tools
@@ -79,23 +75,126 @@ REFDB47_TOOLS := ../refdb47/tools
 REFDB47_RUN  = REFDB47_DIR=$(REFDB47_DIR) tools/refdb47
 
 # t47 default resolution: PATH first (shell `command -v`), trying `t47`
-# and then `t47.sh`, before falling back to the c43 worktree
-# sibling-checkout path. The wrapper is named `t47.sh` (2026-08-26,
+# and then `t47.sh`, before falling back to the t47 a build leaves at
+# the repository root. The wrapper is named `t47.sh` (2026-08-26,
 # consolidating an earlier t47-dev.sh), matching c47.sh / r47.sh, which
-# also run -dev binaries without saying so — and the sibling fallback is
+# also run -dev binaries without saying so — and the fallback is
 # a build artefact that the c43 update script's closing `make clean`
 # removes, so on a machine that builds that way PATH is the only route
 # that survives. Override by exporting T47_BINARY or passing it on the
 # make command line. rejig is resolved by
 # tools/refdb47-check-programs.py via `command -v rejig` and doesn't
 # need a Makefile variable.
-T47_BINARY ?= $(or $(shell command -v t47),$(shell command -v t47.sh),../rpncalculators--c43-worktree-branch/t47)
+T47_BINARY ?= $(or $(shell command -v t47),$(shell command -v t47.sh),../../t47)
 
 
-.PHONY: pdf watch clean distclean help refdb47-data refdb47-data-clean
+SAMPLE  := sampleC47font
 
-pdf:
-	$(LATEXMK) $(LMKFLAGS) $(TEXDIR)/$(DOC).tex
+# Two variables choose how `make pdf' and `make sampleC47font' build, and they combine:
+#
+#   VARIANT=       the PDF as LaTeX wrote it (default)
+#   VARIANT=115    also write <name>115.pdf, magnified to 115% about the centre of each page
+#   VARIANT=crop   also write <name>Crop.pdf, cut back to the ink plus MARGIN for the screen
+#   FONT=heros     set the body in TeX Gyre Heros and write <name>Heros.pdf
+#
+# `make pdf VARIANT=crop FONT=heros' writes C47_R47_calcHerosCrop.pdf. Every combination writes its
+# own file, so one build never overwrites another. A misspelt value stops the run here, before any
+# build starts.
+VARIANT ?=
+FONT    ?=
+
+# `stdcrop' named anywhere on the command line is that combination under one word:
+#
+#   make pdf stdcrop       the manual, the build that publishes
+#
+# It is read off the goals rather than taken as a variable, so it is typed as a word and not as
+# NAME=value. docs/appnotes/Makefile has the same word. MARGIN= still overrides the margin.
+ifneq ($(filter stdcrop,$(MAKECMDGOALS)),)
+override VARIANT := crop
+override FONT    := heros
+endif
+
+ifneq ($(filter-out 115 crop,$(VARIANT))$(word 2,$(VARIANT)),)
+$(error VARIANT must be empty, 115 or crop, not '$(VARIANT)')
+endif
+
+# The sheet. The manual is A4 and KOMA's typearea computes its block from that, which is the layout it
+# has always had. PAPER=letter pins that same block on letter paper, so the lines break in the same
+# places and pagination cannot move. tex/C47_R47_calc.tex states the two figures and the branch.
+# docs/appnotes/Makefile takes the same variable, the other way round: a note publishes on letter.
+PAPER ?= a4
+ifneq ($(filter-out a4 letter,$(PAPER))$(word 2,$(PAPER)),)
+$(error PAPER must be a4 or letter, not '$(PAPER)')
+endif
+PAPERSUFFIX := $(if $(filter letter,$(PAPER)),Letter)
+ifneq ($(filter-out heros,$(FONT))$(word 2,$(FONT)),)
+$(error FONT must be empty or heros, not '$(FONT)')
+endif
+
+# The published size. The finished PDF is magnified about the centre of each page and the page
+# size stays as it is, so the margins run off the sheet rather than the type getting smaller,
+# and pagination cannot move. This is the post-process docs/appnotes/sources/build-note-115.sh
+# applies to an application note, with one difference: the centre is read from the page itself,
+# because the manual is A4 and the sample takes the article class default.
+SCALE ?= 1.15
+GS    ?= gs
+
+define magnify
+	$(GS) -q -dNOPAUSE -dBATCH -dSAFER -sDEVICE=pdfwrite \
+	  -dAutoRotatePages=/None -dCompatibilityLevel=1.7 -dPDFSETTINGS=/prepress \
+	  -dSubsetFonts=true -dEmbedAllFonts=true \
+	  -sOutputFile=$(1)115.pdf \
+	  -c "<< /BeginPage { currentpagedevice /PageSize get aload pop 2 div exch 2 div exch 2 copy translate $(SCALE) $(SCALE) scale neg exch neg exch translate } >> setpagedevice" \
+	  -f $(1).pdf
+	@echo "$(1)115.pdf is the $(SCALE) build of $(1).pdf"
+endef
+
+# The screen size. The page is cut back to the ink plus a margin, so a reader fitting the page
+# to the window gets larger text out of the same type. ../tools/pdfcrop-uniform.py measures the ink
+# with Ghostscript; it lives one level up because docs/appnotes/ runs the same file, the way both
+# reach docs/styles/. MARGIN is in mm: one number for all round, or two for the sides and then top
+# and bottom. It is the same variable as in docs/appnotes/Makefile.
+MARGIN    ?= 5
+comma     := ,
+MARGIN_MM := $(subst $(comma), ,$(MARGIN))
+ifneq ($(word 3,$(MARGIN_MM)),)
+$(error MARGIN takes one or two numbers in mm, the sides and then top and bottom, not '$(MARGIN)')
+endif
+
+define cropuniform
+	@python3 ../tools/pdfcrop-uniform.py $(1).pdf $(1)Crop.pdf $(MARGIN_MM)
+endef
+
+# The font. c47design's `heros' option is that face on the book pairing's maths and monospace,
+# and it is set on the command line rather than edited into the source. The build takes its own
+# job name, so it keeps its own aux files and writes <name>Heros.pdf beside the Latin Modern one.
+HEROSOPT   := \PassOptionsToPackage{heros}{c47design}
+FONTSUFFIX := $(if $(FONT),Heros)
+
+# Both settings reach the source the same way, as one pretex. A build that sets either takes its own job
+# name, so it keeps its own aux files and writes its own PDF beside the plain one.
+PRETEX  := $(if $(FONT),$(HEROSOPT))$(if $(PAPERSUFFIX),\def\cpaper{letter})
+SUFFIX  := $(FONTSUFFIX)$(PAPERSUFFIX)
+
+# The document a target names: pdf is the manual, sampleC47font a one-page sample of the
+# calculator's character set in the manual's own fonts, for a writer checking which glyphs can be
+# typed into a chapter. Every glyph of the font is in AN0032.
+docname = $(if $(filter pdf,$@),$(DOC),$(SAMPLE))
+
+.PHONY: pdf watch clean distclean help refdb47-data refdb47-data-clean sampleC47font stdcrop
+
+pdf sampleC47font:
+	$(LATEXMK) $(LMKFLAGS) $(if $(SUFFIX),-jobname=$(docname)$(SUFFIX) -usepretex='$(PRETEX)') $(TEXDIR)/$(docname).tex
+ifeq ($(VARIANT),115)
+	$(call magnify,$(docname)$(SUFFIX))
+else ifeq ($(VARIANT),crop)
+	$(call cropuniform,$(docname)$(SUFFIX))
+endif
+
+# Named beside a document it only sets the options, which the block above has already applied, so the
+# recipe has nothing left to do. Named on its own it means the manual.
+stdcrop: $(if $(filter-out stdcrop,$(MAKECMDGOALS)),,pdf)
+	@:
 
 watch:
 	$(LATEXMK) $(LMKFLAGS) -pvc $(TEXDIR)/$(DOC).tex
@@ -256,17 +355,13 @@ refdb47-check-programs:
 # The output IS committed: CI builds from a texlive image with no c43
 # checkout in it. Run `make appnote-list` after c43 adds or revises a
 # note; `make check-appnote-list` says whether the committed file still
-# matches, and is the thing to run before a promotion.
-# Read the notes from the *pinned* firmware, not from a working c43
-# checkout: the manual documents whatever refdb47 pins, and since
-# 2026-08-26 that is a branch rather than master. AN0007 (structured
-# programming) exists only there, so a master-sourced table would omit
-# the one note chapter 17 leans on. APPNOTE_REF makes the generated
-# links permalinks to that same commit instead of blob/master URLs that
-# 404 for notes not yet merged; it falls back to `master` when the
-# submodule cannot be read (no refdb47 checkout, e.g. in CI).
-APPNOTE_DIR  := $(REFDB47_DIR)/dep/c47/docs/appnotes
-APPNOTE_REF  ?= $(or $(shell git -C $(REFDB47_DIR)/dep/c47 rev-parse HEAD 2>/dev/null),master)
+# matches, and is the thing to run before publishing.
+# The notes are in this repository, so the table is built from
+# ../appnotes and needs no checkout of anything else. APPNOTE_REF is
+# what the generated links point at; pass a commit SHA for permalinks
+# to one state of the tree.
+APPNOTE_DIR  := ../appnotes
+APPNOTE_REF  ?= master
 APPNOTE_LIST := $(TEXDIR)/appnotes-list.tex
 
 .PHONY: appnote-list check-appnote-list
@@ -342,6 +437,12 @@ refdb47-export-programs:
 help:
 	@echo 'Targets:'
 	@echo '  pdf                  build $(DOC).pdf in repo root (default)'
+	@echo '  sampleC47font        build $(SAMPLE).pdf, the calculator glyph sample'
+	@echo '  <target> stdcrop     the build that publishes: crop, TeX Gyre Heros, MARGIN (now $(MARGIN))'
+	@echo '    VARIANT=115        also write <name>115.pdf, magnified to $(SCALE)'
+	@echo '    VARIANT=crop       also write <name>Crop.pdf, cut to the ink plus MARGIN mm (now $(MARGIN))'
+	@echo '    FONT=heros         set the body in TeX Gyre Heros, as <name>Heros.pdf'
+	@echo '                       (e.g. make pdf VARIANT=crop FONT=heros)'
 	@echo '  watch                rebuild on every source change (latexmk -pvc)'
 	@echo '  clean                remove aux files in $(TEXDIR)/, keep PDF'
 	@echo '  distclean            remove aux files AND the PDF'

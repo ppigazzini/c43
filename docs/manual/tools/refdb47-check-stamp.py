@@ -151,7 +151,7 @@ def sha_matches(stamp: str, truth: str) -> bool:
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--stamp", default="tex/firmware.tex")
-    ap.add_argument("--refdb47-dir", default="../raprism--refdb47")
+    ap.add_argument("--refdb47-dir", default="../../../raprism--refdb47")
     ap.add_argument("--provenance", default="input/provenance.tex")
     args = ap.parse_args(argv)
 
