@@ -56,3 +56,11 @@ Out: EC=8
 Func: fnErrorMessage
 In:  FARG=0 RX=Real:"5":DEG
 Out: EC=24
+
+; SPCRES propagates the invalid continuous-uniform result without raising an error.
+Func: fnUniformP
+In:  FARG=0 FL_SPCRES=1 RM=Real:"1" RN=Real:"1" RX=Real:"2"
+Out: EC=0 RX=Real:"NaN"
+Func: fnUniformP
+In:  FARG=0 FL_SPCRES=0 RM=Real:"1" RN=Real:"1" RX=Real:"2"
+Out: EC=16 RX=Real:"2"

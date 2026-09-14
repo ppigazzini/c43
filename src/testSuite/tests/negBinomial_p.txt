@@ -248,8 +248,8 @@ Out: EC=16 RX=Real:"2"
 
 Func: fnNegBinomialP
 In:  FL_SPCRES=1 RP=Real:"0.5" RN=Real:"inf" RX=Real:"2"
-Out: EC=16
+Out: EC=0 RX=Real:"NaN"
 
 Func: fnNegBinomialP
 In:  FL_SPCRES=1 RP=Real:"NaN" RN=Real:"5" RX=Real:"2"
-Out: EC=16
+Out: EC=0 RX=Real:"NaN"

@@ -212,7 +212,7 @@ Out: EC=16 RX=Real:"1"
 
 Func: fnWeibullL
 In:  RMODE=0 FL_SPCRES=1 RS=Real:"1" RQ=Real:"inf" RX=Real:"1"
-Out: EC=16
+Out: EC=0 RX=Real:"NaN"
 
 Func: fnWeibullL
 In:  RMODE=0 FL_SPCRES=0 RS=Real:"1" RQ=Real:"1" RX=ReMa:"M1,2[0,1]"

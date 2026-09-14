@@ -209,7 +209,7 @@ Out: EC=16 RX=Real:"0.5"
 
 Func: fnExponentialI
 In:  RMODE=0 FL_SPCRES=1 RR=Real:"NaN" RX=Real:"0.5"
-Out: EC=16
+Out: EC=0 RX=Real:"NaN"
 
 Func: fnExponentialI
 In:  RMODE=0 FL_SPCRES=0 RR=Real:"2" RX=ReMa:"M1,2[0,1]"

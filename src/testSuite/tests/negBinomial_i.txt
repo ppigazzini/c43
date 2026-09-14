@@ -169,4 +169,4 @@ Out: EC=0 RX=Real:"NaN"
 
 Func: fnNegBinomialI
 In:  FL_SPCRES=1 RP=Real:"NaN" RN=Real:"5" RX=Real:"0.5"
-Out: EC=16
+Out: EC=0 RX=Real:"NaN"

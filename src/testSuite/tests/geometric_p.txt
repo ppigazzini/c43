@@ -197,7 +197,7 @@ Out: EC=0 RX=Real:"NaN"
 
 Func: fnGeometricP
 In:  FL_SPCRES=1 RP=Real:"NaN" RX=Real:"2"
-Out: EC=16
+Out: EC=0 RX=Real:"NaN"
 
 Func: fnGeometricP
 In:  FL_SPCRES=0 RP=Real:"0" RX=Real:"2"
