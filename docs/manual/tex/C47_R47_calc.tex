@@ -38,6 +38,23 @@
     twoside=false,
 ]{scrreprt}
 
+% ---- The sheet --------------------------------------------------------------
+% A4 is the default and takes this branch not at all: the class option above sets the paper and
+% KOMA's typearea computes the block from it, which is the layout this manual has always had.
+%
+% `make pdf PAPER=letter' defines \cpaper and pins that same block, 448.13095pt by 636.60028pt, on
+% letter paper instead. The block is what is fixed, so the lines break in the same places and
+% pagination, the cross references and the page count are the same on both sheets. The two figures
+% are KOMA's own, read from the A4 log, and they move if DIV or the class options change.
+%
+% Letters only in both names. A digit ends a control sequence, so \c47paper reads as \c and a stray
+% 47paper, and @ is not a letter in a .tex file, so \cpaper@letter reads as \cpaper and @letter.
+\providecommand{\cpaper}{a4}
+\def\cpaperletter{letter}
+\ifx\cpaper\cpaperletter
+  \usepackage[letterpaper, text={448.13095pt,636.60028pt}, includehead, centering]{geometry}
+\fi
+
 % ---- Design language: fonts, palette, keycaps ------------------------------
 \usepackage[book]{c47design}
 

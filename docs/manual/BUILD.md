@@ -5,52 +5,68 @@ packages and `doc/authoring.md` covers writing for the manual.
 
 ## Documents
 ```
-make pdf                    - Build C47_R47_calc.pdf beside this file
+make                        - Build C47_R47_calc.pdf beside this file
+make pdf                    - The same
+make stdcrop                - The manual, the build that publishes
+make pdf stdcrop            - The same
 make sampleC47font          - Build sampleC47font.pdf, the calculator glyph sample
-make pdf115                 - Also write C47_R47_calc115.pdf at 115%
-make sampleC47font115       - Also write sampleC47font115.pdf at 115%
-make pdfHeros               - Write C47_R47_calcHeros.pdf, the manual in TeX Gyre Heros
-make pdfHeros115            - Also write C47_R47_calcHeros115.pdf at 115%
-make sampleC47fontHeros     - Write sampleC47fontHeros.pdf, the sample in TeX Gyre Heros
-make sampleC47fontHeros115  - Also write sampleC47fontHeros115.pdf at 115%
-make pdfCrop                - Also write C47_R47_calcCrop.pdf, cropped for the screen
-make sampleC47fontCrop      - Also write sampleC47fontCrop.pdf, cropped for the screen
-make pdfHerosCrop           - Also write C47_R47_calcHerosCrop.pdf
-make sampleC47fontHerosCrop - Also write sampleC47fontHerosCrop.pdf
 make watch                  - Rebuild on every source change (latexmk -pvc)
 ```
 
-Every target writes its own file, so a build never overwrites another one. The names are the
-document, then `115`, `Crop`, `Heros`, `Heros115` and `HerosCrop`.
+## Options
+```
+stdcrop                     - crop, in TeX Gyre Heros, at MARGIN 5; the options that publish
+VARIANT=crop                - Also write <name>Crop.pdf, cut back to the ink for the screen
+VARIANT=115                 - Also write <name>115.pdf, magnified to 115% on the same paper
+FONT=heros                  - Set the body in TeX Gyre Heros and write <name>Heros.pdf
+MARGIN=5                    - The crop margin in mm all round; MARGIN=3,5 is sides, then top and bottom
+PAPER=letter                - Write <name>Letter.pdf on letter paper; PAPER=a4 is the default
+SCALE=1.15                  - The VARIANT=115 factor; 1.118 keeps a quarter inch clear at the head
+```
 
-A 115% target builds the document first, then writes the rescaled pages to the `115` name. The
-page size does not change, so the margins run off the sheet rather than the type getting
-smaller, and pagination cannot move. This is what
-`docs/appnotes/sources/build-note-115.sh` does to an application note, and 115% is the size
-the notes publish at. Pass another factor with `SCALE=`, for example
-`make pdf115 SCALE=1.118`, which is the largest factor that keeps a quarter inch clear at the
-head of an appnote page.
+An option is a word or a `NAME=value` typed after the target. Write as many as the build needs,
+in any order, separated by a space:
 
-A `Crop` target is the screen size. The page is cut back to the ink plus 5 mm, so a reader
-fitting the page to the window gets larger text out of the same type. One box is used for the
-whole file, the union of every page's ink, which is what keeps the enlargement the same on
-every page; a per-page crop would shrink a sparse page and blow its text up. Change the margin
-with `CROPMM=`, for example `make pdfCrop CROPMM=8`.
+```
+make pdf stdcrop                        the manual, the build that publishes
+make pdf VARIANT=crop FONT=heros        that same pair written out, which is what stdcrop means
+make pdf VARIANT=crop MARGIN=3,5        the manual cropped, 3 mm at the sides and 5 top and bottom
+make pdf VARIANT=115 SCALE=1.118        the manual enlarged, at a factor of your own
+make pdf FONT=heros PAPER=letter        the manual in TeX Gyre Heros, on letter paper
+make sampleC47font VARIANT=crop         the glyph sample, cropped
+```
 
-`tools/pdfcrop-uniform.py` measures the boxes with Ghostscript and shows each page through a
-window of the one size, centred on that page's own ink. The size comes from the 95th percentile
-page, not the widest one, so a single wide table cannot hand its extra white to every other
-page; the few pages above that size are reduced to fit, and the script prints how many and by
-how much. Set `PERCENTILE` in the script to 100 to reduce nothing and let the widest page set
-the size. The window is a `pdfpages` viewport, one `\includepdf` per page in a generated LaTeX
-file, because neither ready-made tool can place pages this way: `pdfcrop` takes one box for the
-whole file, and `pdfjam` reads the first page's size and applies it to the rest, which cut every
-page larger than the first.
+Each combination writes its own file, so one build never overwrites another. A value that is not
+in the list above stops the run before any build starts.
 
-The `Heros` targets set the body in TeX Gyre Heros, the free Helvetica the application notes are
-set in. They pass `c47design`'s `heros` option on the command line, which changes the text
-faces and leaves the maths and the monospace face as the book pairing has them. Each takes its
-own job name, so it keeps its own aux files as well.
+`stdcrop` is an option word, not a target of its own. Typed alone it means the manual.
+
+`VARIANT=crop` is the screen size. The page is cut back to the ink plus `MARGIN`, so a reader who
+fits the page to the window gets larger text out of the same type.
+
+`VARIANT=115` is the older enlargement. The paper size is unchanged and the type is magnified, so
+the margins run off the sheet. `SCALE` sets the factor.
+
+`PAPER=letter` moves the manual onto letter paper. The type block is fixed and the margins take up
+the difference between the two sheets, so the lines break in the same places and the page count is
+the same. `tex/C47_R47_calc.tex` states the two figures.
+
+One window is measured for the whole file, and every page is shown through it. The text therefore
+sits in the same place on every page, and the type is one size throughout. Nothing is cut.
+
+The manual has tables that run past the measure on the right. The same width is added on the left,
+so the white each side of the text is equal.
+
+`../tools/pdfcrop-uniform.py` measures the ink, with Ghostscript. The window is a `pdfpages`
+viewport, one `\includepdf` per page in a generated LaTeX file. Neither ready-made tool places
+pages this way: `pdfcrop` takes one box for the whole file but writes it as a CropBox that a
+viewer may ignore, and `pdfjam` takes the first page's size and applies it to every page after
+it, which cut every page larger than the first.
+
+`FONT=heros` sets the body in TeX Gyre Heros, the free Helvetica the application notes are set
+in. It gives `c47design` its `heros` option on the command line, which changes the text faces and
+leaves the maths and the monospace face as the book pairing has them. The build takes its own job
+name, so it keeps its own aux files as well.
 
 ## Checks
 ```
