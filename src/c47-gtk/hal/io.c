@@ -41,7 +41,6 @@ int file_selection_screen(const char * title, const char * base_dir, const char 
   }
 
   strcpy(untitled, data);
-  strcat(untitled, ext+1);
 
   if(disp_save) {
     GtkFileChooserAction action = GTK_FILE_CHOOSER_ACTION_SAVE;
@@ -71,10 +70,10 @@ int file_selection_screen(const char * title, const char * base_dir, const char 
     filename = gtk_file_chooser_get_filename (chooser);
     strcpy(data, filename);
     if(disp_save) {
-      char * fe = data+strlen(filename)-4;
+      int ll = strlen(filename);
       const char * ee = ext+1;
-      if(strcmp(fe, ee) != 0) {
-        strcat(data, ee);     //filename doesn't have the expected extension
+      if(ll < 4 || strcmp(data+ll-4, ee) != 0) {
+        strcat(data, ee);     //filename doesn't have the expected extension, or is too short to hold one
       }
     }
     g_free(filename);
