@@ -1134,7 +1134,7 @@ void createMenu(const char *name) {
                                            name,              stringByteLength(name),                                                    (int32_t)sizeof(userMenus[0].menuName));
         abortf(tmp);
       }
-      #endif // PC_PUILD
+      #endif // PC_BUILD
       xcopy(userMenus[numberOfUserMenus].menuName, name, stringByteLength(name) + 1);
       ++numberOfUserMenus;
     }

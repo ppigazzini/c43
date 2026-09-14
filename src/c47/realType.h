@@ -76,7 +76,7 @@
 
   #if !defined(bool_t)
     typedef bool bool_t;
-  #endif // bool_t
+  #endif // !bool_t
 
   int32_t  realToInt32C47      (const real_t *r, bool_t *error);
   uint32_t realToUint32C47     (const real_t *r, bool_t *error);
