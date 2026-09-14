@@ -12,6 +12,21 @@
   typedef decNumber  real_t;   // 75 digits and 60 bytes
   typedef decQuad    real34_t; // 34 digits and 128 bits = 16 bytes
 
+  // The leading fields have the same layout at every supported precision.
+  // Use this view for metadata so a shortened decNumber is not treated as a
+  // complete 75-digit object by compiler bounds analysis.
+  typedef struct {
+    int32_t       digits;
+    int32_t       exponent;
+    uint8_t       bits;
+    decNumberUnit lsu[1];
+  } realHeader_t;
+
+  _Static_assert(__builtin_offsetof(real_t, digits)   == __builtin_offsetof(realHeader_t, digits),   "real digit layout");
+  _Static_assert(__builtin_offsetof(real_t, exponent) == __builtin_offsetof(realHeader_t, exponent), "real exponent layout");
+  _Static_assert(__builtin_offsetof(real_t, bits)     == __builtin_offsetof(realHeader_t, bits),     "real flag layout");
+  _Static_assert(__builtin_offsetof(real_t, lsu)      == __builtin_offsetof(realHeader_t, lsu),      "real coefficient layout");
+
   #define REAL_MAX_DIGITS(digits)      (((digits + 2) / 6) * 6 + 3) // Assuming DECDPUN=3 and memory alignment is 4 bytes
   #define REAL_SIZE_IN_BYTES(digits)   (10 + sizeof(decNumberUnit) * (REAL_MAX_DIGITS(digits) / DECDPUN)) // This is always a multiple of 4
   #define REAL_SIZE_IN_BLOCKS(digits)  TO_BLOCKS(REAL_SIZE_IN_BYTES(digits))
@@ -72,6 +87,13 @@
       real_t *      : (ptr), \
       const real_t *: (ptr)  \
     )                        \
+  )
+
+  #define TO_REAL_HEADER(ptr) (                         \
+    _Generic((ptr),                                     \
+      real_t *      : (realHeader_t *)(ptr),            \
+      const real_t *: (const realHeader_t *)(ptr)       \
+    )                                                   \
   )
 
   #define VARIABLE_REAL34_DATA(a)  ((real34_t *)(a))
@@ -146,7 +168,7 @@
 
   #define int32ToReal(source, destination)                       decNumberFromInt32       (TO_REAL_T(destination), source)
   #define realAdd(operand1, operand2, res, ctxt)                 decNumberAdd             (TO_REAL_T(res), TO_REAL_T(operand1), TO_REAL_T(operand2), ctxt)
-  #define realChangeSign(operand)                                TO_REAL_T(operand)->bits ^= 0x80
+  #define realChangeSign(operand)                                TO_REAL_HEADER(operand)->bits ^= DECNEG
   #define realCompare(operand1, operand2, res, ctxt)             decNumberCompare         (TO_REAL_T(res), TO_REAL_T(operand1), TO_REAL_T(operand2), ctxt)
   #define realCopy(source, destination)                          decNumberCopy            (TO_REAL_T(destination), TO_REAL_T(source))
   #define realCopyAbs(source, destination)                       decNumberCopyAbs         (TO_REAL_T(destination), TO_REAL_T(source))
@@ -155,15 +177,17 @@
   #define realDivideRemainder(operand1, operand2, res, ctxt)     decNumberRemainder       (TO_REAL_T(res), TO_REAL_T(operand1), TO_REAL_T(operand2), ctxt)
   #define realFMA(factor1, factor2, term, res, ctxt)             decNumberFMA             (TO_REAL_T(res), TO_REAL_T(factor1),  TO_REAL_T(factor2),  TO_REAL_T(term), ctxt)
   #define realGetCoefficient(source, destination)                decNumberGetBCD          (TO_REAL_T(source), (uint8_t *)(destination))
-  //#define realGetExponent(source)                                (TO_REAL_T(source)->digits)
-  #define realGetExponent(source)                                (TO_REAL_T(source)->digits + (source)->exponent - 1)
-  #define realGetSign(source)                                    ((TO_REAL_T(source)->bits) & 0x80) // 0x80=negative and 0x00=positive
-  #define realIsInfinite(source)                                 decNumberIsInfinite      (TO_REAL_T(source))
-  #define realIsNaN(source)                                      decNumberIsNaN           (TO_REAL_T(source))
-  #define realIsNegative(source)                                 (((TO_REAL_T(source)->bits) & 0x80) == 0x80)
-  #define realIsPositive(source)                                 (((TO_REAL_T(source)->bits) & 0x80) == 0x00)
-  #define realIsSpecial(source)                                  decNumberIsSpecial       (TO_REAL_T(source))
-  #define realIsZero(source)                                     decNumberIsZero          (TO_REAL_T(source))
+  #define realStoredDigits(source)                               (TO_REAL_HEADER(source)->digits)
+  #define realGetExponent(source)                                (TO_REAL_HEADER(source)->digits + TO_REAL_HEADER(source)->exponent - 1)
+  #define realGetSign(source)                                    (TO_REAL_HEADER(source)->bits & DECNEG)
+  #define realGetUnadjustedExponent(source)                      (TO_REAL_HEADER(source)->exponent)
+  #define realIsInfinite(source)                                 ((TO_REAL_HEADER(source)->bits & DECINF) != 0)
+  #define realIsNaN(source)                                      ((TO_REAL_HEADER(source)->bits & (DECNAN | DECSNAN)) != 0)
+  #define realIsNegative(source)                                 ((TO_REAL_HEADER(source)->bits & DECNEG) != 0)
+  #define realIsPositive(source)                                 ((TO_REAL_HEADER(source)->bits & DECNEG) == 0)
+  #define realIsSpecial(source)                                  ((TO_REAL_HEADER(source)->bits & DECSPECIAL) != 0)
+  #define realIsZero(source)                                     (TO_REAL_HEADER(source)->lsu[0] == 0 && TO_REAL_HEADER(source)->digits == 1 && \
+                                                                 (TO_REAL_HEADER(source)->bits & DECSPECIAL) == 0)
   #define realLn(operand, res, ctxt)                             decNumberLn              (TO_REAL_T(res), TO_REAL_T(operand), ctxt)
   #define realMinus(operand, res, ctxt)                          decNumberMinus           (TO_REAL_T(res), TO_REAL_T(operand), ctxt)
   #define realMultiply(operand1, operand2, res, ctxt)            decNumberMultiply        (TO_REAL_T(res), TO_REAL_T(operand1), TO_REAL_T(operand2), ctxt)
@@ -172,8 +196,11 @@
   #define realPower(operand1, operand2, res, ctxt)               decNumberPower           (TO_REAL_T(res), TO_REAL_T(operand1), TO_REAL_T(operand2), ctxt)
   #define realRescale(operand, res, acc, ctxt)                   decNumberRescale         (TO_REAL_T(res), TO_REAL_T(operand), TO_REAL_T(acc), ctxt)
   #define realReduce(operand, res, ctxt)                         decNumberReduce          (TO_REAL_T(res), TO_REAL_T(operand), ctxt)
-  #define realSetNegativeSign(operand)                           (TO_REAL_T(operand)->bits) |= 0x80
-  #define realSetPositiveSign(operand)                           (TO_REAL_T(operand)->bits) &= 0x7F
+  #define realSetNegativeSign(operand)                           TO_REAL_HEADER(operand)->bits |= DECNEG
+  #define realSetPositiveSign(operand)                           TO_REAL_HEADER(operand)->bits &= (uint8_t)~DECNEG
+  #define realSetSignFrom(source, destination)                   decNumberCopySign        (TO_REAL_T(destination), TO_REAL_T(destination), TO_REAL_T(source))
+  #define realSetUnadjustedExponent(destination, value)          TO_REAL_HEADER(destination)->exponent = (value)
+  #define realAdjustExponent(destination, adjustment)            TO_REAL_HEADER(destination)->exponent += (adjustment)
   #define realSquareRoot(operand, res, ctxt)                     decNumberSquareRoot      (TO_REAL_T(res), TO_REAL_T(operand), ctxt)
   #define realSubtract(operand1, operand2, res, ctxt)            decNumberSubtract        (TO_REAL_T(res), TO_REAL_T(operand1), TO_REAL_T(operand2), ctxt)
   #define realToReal34(source, destination)                      decQuadFromNumber        (TO_REAL34_T(destination), TO_REAL_T(source), &ctxtReal34)

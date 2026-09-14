@@ -1162,7 +1162,7 @@ static real_t* exp_sinh_opt_d(calcRegister_t regist, const real_t* a, const real
       lowerExponent = DECQUAD_Emin - DECQUAD_Pmax + 1;
       upperExponent = 0;
       realCopy(lr, s1);
-      s1->exponent += lowerExponent;
+      realAdjustExponent(s1, lowerExponent);
       realAdd(a, s1, h, realContext);
       realToReal34(a, &endpoint34);
       realToReal34(h, &probe34);
@@ -1186,7 +1186,7 @@ static real_t* exp_sinh_opt_d(calcRegister_t regist, const real_t* a, const real
     while(exponentBracket && upperExponent - lowerExponent > 1) {
       int32_t exponent = lowerExponent + (upperExponent - lowerExponent) / 2;
       realCopy(lr, s1);
-      s1->exponent += exponent;
+      realAdjustExponent(s1, exponent);
       DEI_xeq_user_adr(regist, a, s1, const_2, fl, fr, h, realContext);
       realCopyAbs(fl, lfl);
       realCopyAbs(fr, lfr);

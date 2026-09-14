@@ -2219,15 +2219,15 @@ void WP34S_Real34Remainder(const real_t *x, const real_t *y, real_t *res) {
   }
 
   c.digits = 68;
-  exponentA = a->exponent;
-  exponentB = b->exponent;
-  a->exponent = 0;
-  b->exponent = 0;
+  exponentA = realGetUnadjustedExponent(a);
+  exponentB = realGetUnadjustedExponent(b);
+  realSetUnadjustedExponent(a, 0);
+  realSetUnadjustedExponent(b, 0);
 
   if(exponentA < exponentB) {
-    b->exponent = exponentB - exponentA;
+    realSetUnadjustedExponent(b, exponentB - exponentA);
     realDivideRemainder(a, b, remainder, &c);
-    remainder->exponent += exponentA;
+    realAdjustExponent(remainder, exponentA);
   }
   else {
     shift = exponentA - exponentB;
@@ -2245,7 +2245,7 @@ void WP34S_Real34Remainder(const real_t *x, const real_t *y, real_t *res) {
         realDivideRemainder(product, b, factor, &c);
       }
     }
-    remainder->exponent += exponentB;
+    realAdjustExponent(remainder, exponentB);
   }
 
   if(realIsNegative(x)) {

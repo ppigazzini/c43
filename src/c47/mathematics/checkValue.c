@@ -445,7 +445,7 @@ void fnGetType(uint16_t unusedButMandatoryParameter) {
     case dtReal34:
     case dtComplex34: {
       uint32_t v = (dtp == dtShortInteger) ? 10*(dtp*100 + getRegisterShortIntegerBase(REGISTER_X))  // 8.bb: bb=base, e.g. 8.16=hex
-                                           : 100*(dtp*10 + 5 - (dam & 0x07));                         // 1.3=Degrees, 2.0=RECT etc.
+                                           : (uint32_t)(100*(dtp*10 + 5 - (dam & 0x07)));             // 1.3=Degrees, 2.0=RECT etc.
       uInt32ToReal34(v, &realOut);
       real34Divide(&realOut, const34_1000, &realOut);
       _pushRealOut(&realOut);
