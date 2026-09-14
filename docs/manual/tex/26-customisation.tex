@@ -125,10 +125,11 @@ no file I/O.
 preferred multiplication symbol; clear \flag{CPXmul} so the imaginary
 unit is appended without a multiplication mark.
 
-\paragraph{Proportional grouping for very long integers.}
-\cmdi{IPGRP1x}{IPGRP1x\,9}: the first group from the radix mark can run to nine
-digits before the next separator kicks in. Useful for displaying SSN
-or telephone numbers as continuous strings.
+\paragraph{Avoid a lone digit.}
+\cmdi{IPGRP1x}{IPGRP1x\,$n$} keeps a lone leading digit in the first group:
+when the integer part has one digit more than that group and the digit is
+$n$ or smaller, no separator is set, so \texttt{1\,234} displays as
+\texttt{1234}. With $n=9$ every four-digit number is unbroken.
 
 \section{Setting groups as named programs}
 

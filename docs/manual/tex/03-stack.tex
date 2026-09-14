@@ -444,15 +444,11 @@ rather than lifting).
 \cmd{DROPx}                   & drop $X$, lift remainder down                       & double-press \key{$\leftarrow$}, or \menuat{STK}{F1} \\
 \cmd{CLX}                     & replace $X$ with $0$                                 & \key{$\leftarrow$} (depending on \flag{$\leftarrow$DROP}) \\
 \cmd{CLSTK}                   & clear all stack registers                            & long-press \key{$\leftarrow$}, or \menuat{CLR}{F6} \\
-\cmd{LASTx}                   & recall last value consumed in $X$ (register $L$)    & catalog or \menu{STK} \\
-\cmd{B.SWP}                   & swap the byte order inside a short integer --- nothing to do with the stack & catalog \\
+\fkey{LASTx}                  & recall last value consumed in $X$ (register $L$)    & f-shifted or \menu{STK} \\
 \cmd{NDROP}, \cmd{NDUP}, \cmd{NSWAP} & generalised drop/duplicate/swap of $n$ items & \menu{MULTSTK} menu \\
 \cmd{3DROP}, \cmd{3DUP}, \cmd{3SWAP}, \cmd{4SWAP} & shortcuts for triplet/quadruplet operations & \menu{MULTSTK} menu \\
-\cmdM{z$\rightleftarrows$}    & swap $Z$ and $X$                                     & catalog \\
-\cmdM{y$\rightleftarrows$}    & swap $Y$ and $X$ (alias of \key{x$\rightleftarrows$y}) & catalog \\
-\cmdM{t$\rightleftarrows$}    & swap $T$ and $X$                                     & catalog \\
 \cmdmenu{x$\rightleftarrows$}, \cmdmenu{y$\rightleftarrows$}, \cmdmenu{z$\rightleftarrows$}, \cmdmenu{t$\rightleftarrows$}\,\textit{var} & swap the named stack register with any of the others or with a stored variable & soft menu in \menu{STK} \\
-\cmdM{Re$\rightleftarrows$Im}     & swap the real and imaginary parts of a complex $X$ & catalog \\
+\cmdmenu{Re$\rightleftarrows$Im}     & swap the real and imaginary parts of a complex $X$ & \menu{CPX} menu \\
 \cmdmenu{R$\rightleftarrows$R}    & swap rows in the indexed matrix                    & matrix menu \\
 \cmdmenu{$\rightleftarrows$\,tzyx} (shuffle) & permute four stack registers per the given pattern --- \texttt{tzyx} reverses them top-to-bottom & soft menu \\
 \bottomrule
