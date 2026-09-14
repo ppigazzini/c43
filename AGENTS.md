@@ -197,3 +197,10 @@ that file, and a run driven from a memory of it produces a result nobody can tru
 8. A hard-coded item number.
 9. Tabs, four-space indent, or an opening brace on its own line.
 10. A banned word in a comment or in the merge request text.
+
+## 12. Git and the merge request history
+
+- **A correction goes into the commit it belongs to.** Put it into that commit itself, so the merge request ends with the commits it started with and the reviewer reads
+  one history from the first reading to the last.
+- **Never replace a commit with a new one.** Dropping a commit and pushing a fresh one in its place discards the reading already done against it, and the merge request
+  then shows a diff nobody has looked at. Corrections are folded in. The commits themselves stay as authored.
