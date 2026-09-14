@@ -63,11 +63,10 @@ each loses, at the end of its report.
 The manual has tables that run past the measure on the right. The same width is added on the left,
 so the white each side of the text is equal.
 
-`../tools/pdfcrop-uniform.py` measures the ink, with Ghostscript. The window is a `pdfpages`
-viewport, one `\includepdf` per page in a generated LaTeX file. Neither ready-made tool places
-pages this way: `pdfcrop` takes one box for the whole file but writes it as a CropBox that a
-viewer may ignore, and `pdfjam` takes the first page's size and applies it to every page after
-it, which cut every page larger than the first.
+`../tools/pdfcrop-uniform.py` measures the ink, with Ghostscript, and Ghostscript then writes the
+window as the CropBox of every page. The pages are rewritten, not placed into a new document, so the
+links, the table of contents and the bookmarks work in the cropped file as they do in the plain one.
+`pdfpages`, and `pdfjam` built on it, drop all three.
 
 `FONT=heros` sets the body in TeX Gyre Heros, the free Helvetica the application notes are set
 in. It gives `c47design` its `heros` option on the command line, which changes the text faces and
