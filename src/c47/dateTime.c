@@ -468,7 +468,7 @@ void fnJulianToDateTime(uint16_t unusedButMandatoryParameter) {
         realMultiply(fraction, const_86400, milliseconds, &ctxtReal39);
         realAdd(integerPart, const_1, integerPart, &ctxtReal39);
       }
-      milliseconds->exponent += 3;
+      realAdjustExponent(milliseconds, 3);
       realToIntegralValue(milliseconds, milliseconds, DEC_ROUND_HALF_UP, &ctxtReal39);
       if(beforeNoon) {
         int32ToReal(43200000, dayMilliseconds);
@@ -480,7 +480,7 @@ void fnJulianToDateTime(uint16_t unusedButMandatoryParameter) {
         realAdd(integerPart, const_1, integerPart, &ctxtReal39);
       }
       else {
-        milliseconds->exponent -= 3;
+        realAdjustExponent(milliseconds, -3);
       }
 
       //Convert date to Y
