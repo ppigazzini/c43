@@ -133,21 +133,6 @@
   }
 
 
-  static void fLanczosSum(const real_t *x, real_t *res, realContext_t *realContext) {
-    real_t denominator, sum, term;
-    int32_t k;
-
-    realSetZero(&sum);
-    realAdd(x, const_29, &denominator, realContext);
-    for(k=28; k>=0; k--) {
-      realDivide((real_t *)(((uint8_t *)const75_gammaC01) + k*REAL_SIZE_IN_BYTES(75)), &denominator, &term, realContext);
-      realAdd(&sum, &term, &sum, realContext);
-      realSubtract(&denominator, const_1, &denominator, realContext);
-    }
-    realAdd(&sum, const75_gammaC00, res, realContext);
-  }
-
-
   static void fLogBeta(const real_t *a, const real_t *b, real_t *res, realContext_t *realContext) {
     real_t aa, bb, x, sumA, sumB, sumAB, rA, rB, rAB, term, correction;
 
@@ -168,12 +153,12 @@
     }
 
     realSubtract(&aa, const_1, &x, realContext);
-    fLanczosSum(&x, &sumA, realContext);
+    WP34S_LanczosSum(&x, const_29, &sumA, realContext);
     realSubtract(&bb, const_1, &x, realContext);
-    fLanczosSum(&x, &sumB, realContext);
+    WP34S_LanczosSum(&x, const_29, &sumB, realContext);
     realAdd(&aa, &bb, &rAB, realContext);
     realSubtract(&rAB, const_1, &x, realContext);
-    fLanczosSum(&x, &sumAB, realContext);
+    WP34S_LanczosSum(&x, const_29, &sumAB, realContext);
 
     WP34S_Ln(&sumA, &sumA, realContext);
     WP34S_Ln(&sumB, &sumB, realContext);
@@ -253,12 +238,12 @@
     }
 
     realSubtract(a, const_1, &x, realContext);
-    fLanczosSum(&x, &sumA, realContext);
+    WP34S_LanczosSum(&x, const_29, &sumA, realContext);
     realSubtract(b, const_1, &x, realContext);
-    fLanczosSum(&x, &sumB, realContext);
+    WP34S_LanczosSum(&x, const_29, &sumB, realContext);
     realAdd(a, b, &rAB, realContext);
     realSubtract(&rAB, const_1, &x, realContext);
-    fLanczosSum(&x, &sumAB, realContext);
+    WP34S_LanczosSum(&x, const_29, &sumAB, realContext);
     WP34S_Ln(&sumA, &sumA, realContext);
     WP34S_Ln(&sumB, &sumB, realContext);
     WP34S_Ln(&sumAB, &sumAB, realContext);

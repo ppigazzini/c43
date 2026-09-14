@@ -1483,9 +1483,32 @@ void C47_WP34S_Acos(const real_t *x, real_t *angle, realContext_t *realContext) 
 
 
 
+/**
+ * \brief Evaluates the real Lanczos coefficient sum.
+ *
+ * \param[in] x Argument
+ * \param[in] offset Denominator offset
+ * \param[out] res Coefficient sum
+ * \param[in] realContext Calculation context
+ */
+void WP34S_LanczosSum(const real_t *x, const real_t *offset, real_t *res, realContext_t *realContext) {
+  real_t denominator, term;
+  int32_t index;
+
+  realSetZero(res);
+  realAdd(x, offset, &denominator, realContext);
+  for(index=28; index>=0; index--) {
+    realDivide((real_t *)(((uint8_t *)const75_gammaC01) + index*REAL_SIZE_IN_BYTES(75)), &denominator, &term, realContext);
+    realAdd(res, &term, res, realContext);
+    realSubtract(&denominator, const_1, &denominator, realContext);
+  }
+  realAdd(res, const75_gammaC00, res, realContext);
+}
+
+
 static void WP34S_Calc_Gamma_LnGamma_Lanczos(const real_t *xin, real_t *res, bool_t calculateLnGamma, realContext_t *realContext) {
   real_t r, s, t, u, v, x;
-  int32_t k, savedContextDigits;
+  int32_t savedContextDigits;
 
   savedContextDigits = realContext->digits;
   if(realContext->digits < 75) {
@@ -1493,16 +1516,8 @@ static void WP34S_Calc_Gamma_LnGamma_Lanczos(const real_t *xin, real_t *res, boo
   }
 
   realSubtract(xin, const_1, &x, realContext);
-  realSetZero(&s);
-  realAdd(&x, const_29, &t, realContext);
-  for(k=28; k>=0; k--) {
-    realDivide((real_t *)(((uint8_t *)const75_gammaC01) + k*REAL_SIZE_IN_BYTES(75)), &t, &u, realContext);
-    realSubtract(&t, const_1, &t, realContext);
-    realAdd(&s, &u, &s, realContext);
-  }
-
-  realAdd(&s, const75_gammaC00, &t, realContext);
-  WP34S_Ln(&t, &s, realContext);
+  WP34S_LanczosSum(&x, const_29, &s, realContext);
+  WP34S_Ln(&s, &s, realContext);
 
   //  r = z + g + 0.5;
   realAdd(&x, const_gammaR, &r, realContext); // const_gammaR is g + 0.5

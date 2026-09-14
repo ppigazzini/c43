@@ -184,21 +184,6 @@
   }
 
 
-  static void chi2LanczosSum(const real_t *argument, real_t *res, realContext_t *realContext) {
-    real_t denominator, sum, term;
-    int32_t index;
-
-    realSetZero(&sum);
-    realAdd(argument, const_29, &denominator, realContext);
-    for(index=28; index>=0; index--) {
-      realDivide((real_t *)(((uint8_t *)const75_gammaC01) + index*REAL_SIZE_IN_BYTES(75)), &denominator, &term, realContext);
-      realAdd(&sum, &term, &sum, realContext);
-      realSubtract(&denominator, const_1, &denominator, realContext);
-    }
-    realAdd(&sum, const75_gammaC00, res, realContext);
-  }
-
-
   static void chi2Log1pMinus(const real_t *value, real_t *res, realContext_t *realContext) {
     real_t term, sum, previous, numerator, denominator;
     int32_t index;
@@ -235,7 +220,7 @@
     realMultiply(k, const_1on2, &a, realContext);
     realMultiply(x, const_1on2, &y, realContext);
     realSubtract(&a, const_1, &argument, realContext);
-    chi2LanczosSum(&argument, &sum, realContext);
+    WP34S_LanczosSum(&argument, const_29, &sum, realContext);
     WP34S_Ln(&sum, &sum, realContext);
     realAdd(&a, const_gammaRm1, &r, realContext);
     realSubtract(&y, &r, &delta, realContext);

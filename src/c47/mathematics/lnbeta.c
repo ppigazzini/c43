@@ -18,27 +18,11 @@
 #define RESULT_TYPE_COMPLEX 2
 
 
-static void lanczosSumReal(const real_t *x, real_t *sum, realContext_t *realContext) {
-  real_t denominator, twentyEight, term;
-  int k;
-
-  realSetZero(sum);
-  int32ToReal(28, &twentyEight);
-  realAdd(x, &twentyEight, &denominator, realContext);
-  for(k = 28; k >= 0; k--) {
-    realDivide((real_t *)(((uint8_t *)const75_gammaC01) + k * REAL_SIZE_IN_BYTES(75)), &denominator, &term, realContext);
-    realAdd(sum, &term, sum, realContext);
-    realSubtract(&denominator, const_1, &denominator, realContext);
-  }
-  realAdd(sum, const75_gammaC00, sum, realContext);
-}
-
-
 static void lanczosSumRatioReal(const real_t *a, const real_t *b, const real_t *sumAB, real_t *res, realContext_t *realContext) {
   real_t coefficientA, denominatorB, denominatorSum, product, sumLanczos, term, twentyEight;
   int k;
 
-  lanczosSumReal(sumAB, &sumLanczos, realContext);
+  WP34S_LanczosSum(sumAB, const_28, &sumLanczos, realContext);
   realSetZero(res);
   int32ToReal(28, &twentyEight);
   realAdd(b, &twentyEight, &denominatorB, realContext);
@@ -104,7 +88,7 @@ void C47_LnBetaPositiveReal(const real_t *x, const real_t *y, real_t *res) {
 
   realAdd(&a, &b, &sumAB, realContext);
 
-  lanczosSumReal(&a, &logA, realContext);
+  WP34S_LanczosSum(&a, const_28, &logA, realContext);
   WP34S_Ln(&logA, &logA, realContext);
   lanczosSumRatioReal(&a, &b, &sumAB, &logRatio, realContext);
 

@@ -107,21 +107,6 @@
    * This functions are borrowed from the WP34S project
    ******************************************************/
 
-  static void studentTLanczosSum(const real_t *x, real_t *res, realContext_t *realContext) {
-    real_t sum, term, denominator;
-    int32_t k;
-
-    realSetZero(&sum);
-    realAdd(x, const_29, &denominator, realContext);
-    for(k=28; k>=0; k--) {
-      realDivide((real_t *)(((uint8_t *)const75_gammaC01) + k*REAL_SIZE_IN_BYTES(75)), &denominator, &term, realContext);
-      realAdd(&sum, &term, &sum, realContext);
-      realSubtract(&denominator, const_1, &denominator, realContext);
-    }
-    realAdd(&sum, const75_gammaC00, res, realContext);
-  }
-
-
   static void studentTLogASeriesOverA(const real_t *a, real_t *res) {
     real_t term, squared, cubed, zeta3, three;
 
@@ -156,8 +141,8 @@
     }
     realSubtract(&halfNu, const_1, &x, calculationContext);
     realAdd(&x, const_1on2, &shiftedX, calculationContext);
-    studentTLanczosSum(&x, &sum, calculationContext);
-    studentTLanczosSum(&shiftedX, &shiftedSum, calculationContext);
+    WP34S_LanczosSum(&x, const_29, &sum, calculationContext);
+    WP34S_LanczosSum(&shiftedX, const_29, &shiftedSum, calculationContext);
 
     realDivide(&shiftedSum, &sum, &value, calculationContext);
     WP34S_Ln(&value, &value, calculationContext);
