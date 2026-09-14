@@ -13,16 +13,14 @@ page's ink.  Its width is taken at a percentile of the pages, so a page wider th
 loses a little at the edge instead of setting the width for every page.  Each such page is named, with
 what it loses, at the end of the report.
 
-The window is a pdfpages viewport, one \\includepdf per page in a generated LaTeX file, because
-neither ready-made tool can place pages this way: pdfcrop takes one box for the whole file but
-writes it as a CropBox the viewer may ignore, and pdfjam reads the first page's size and applies it
-to the rest, which cuts every larger page.
+Ghostscript writes the window as the CropBox of every page and leaves the page coordinates as they are.
+The pages are rewritten, not placed into a new document, so the links and the bookmarks of the source
+work in the cropped file and every link lands where it lands in the source.  pdfpages, and pdfjam built
+on it, drop both.
 """
 import os
-import shutil
 import subprocess
 import sys
-import tempfile
 
 
 def ink_boxes(path):
@@ -87,27 +85,16 @@ def main():
     x1, y1 = ink[2] + over_left + side_bp, ink[3] + updown_bp
     width, height = x1 - x0, y1 - y0
 
-    body = ['\\includepdf[pages={%d},viewport=%.3f %.3f %.3f %.3f,clip,'
-            'noautoscale=true,fitpaper=false]{%s}' % (n, x0, y0, x1, y1, src)
-            for n in range(1, len(boxes) + 1)]
-
-    doc = ('\\documentclass{article}\n'
-           '\\usepackage[paperwidth=%.3fbp,paperheight=%.3fbp,margin=0bp]{geometry}\n'
-           '\\usepackage{pdfpages}\n'
-           '\\pagestyle{empty}\n'
-           '\\begin{document}\n%s\n\\end{document}\n'
-           % (width, height, '\n'.join(body)))
-
-    work = tempfile.mkdtemp(prefix='pdfcrop-uniform-')
-    try:
-        tex = os.path.join(work, 'crop.tex')
-        with open(tex, 'w') as f:
-            f.write(doc)
-        subprocess.run(['pdflatex', '-interaction=nonstopmode', '-halt-on-error', 'crop.tex'],
-                       cwd=work, check=True, capture_output=True)
-        shutil.move(os.path.join(work, 'crop.pdf'), out)
-    finally:
-        shutil.rmtree(work, ignore_errors=True)
+    # The window is the CropBox of every page, in the coordinates of the source, so the link rectangles and the link
+    # destinations need no change. A second run with -dUseCropBox would make the window the MediaBox too, but it moves the
+    # page origin and the rectangles with it and leaves every destination where it was, so a link lands up to the window
+    # offset away from its target. Ghostscript re-encodes some colour images as JPEG by default; the image settings keep
+    # them Flate encoded and do not downsample, and a JPEG in the source is copied unchanged.
+    mark = '[/CropBox [%.3f %.3f %.3f %.3f] /PAGES pdfmark' % (x0, y0, x1, y1)
+    subprocess.run(['gs', '-q', '-dBATCH', '-dNOPAUSE', '-dSAFER', '-sDEVICE=pdfwrite', '-dAutoRotatePages=/None',
+                    '-dAutoFilterColorImages=false', '-dColorImageFilter=/FlateEncode', '-dDownsampleColorImages=false',
+                    '-dAutoFilterGrayImages=false', '-dGrayImageFilter=/FlateEncode', '-dDownsampleGrayImages=false',
+                    '-dDownsampleMonoImages=false', '-o', out, '-c', mark, '-f', src], check=True, capture_output=True)
 
     print('%d pages, page %.1f x %.1f pt, %.1f mm of white at the sides and %.1f top and bottom, '
           'the same window on every page' % (len(boxes), width, height, side, updown))
