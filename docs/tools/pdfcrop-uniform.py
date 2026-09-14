@@ -8,9 +8,10 @@ size throughout.
 
     pdfcrop-uniform.py <in.pdf> <out.pdf> [side margin in mm, default 5] [top and bottom, default same]
 
-The window is measured per file, so one document's page size is not another's.  Nothing is cut: the
-window is the union of every page's ink, so the widest page sets the size and every other page gets
-its extra white on the side the wide page needed.
+The window is measured per file, so one document's page size is not another's.  Its height holds every
+page's ink.  Its width is taken at a percentile of the pages, so a page wider than the file around it
+loses a little at the edge instead of setting the width for every page.  Each such page is named, with
+what it loses, at the end of the report.
 
 The window is a pdfpages viewport, one \\includepdf per page in a generated LaTeX file, because
 neither ready-made tool can place pages this way: pdfcrop takes one box for the whole file but
@@ -51,12 +52,16 @@ def main():
     # used to set the window for every page, and the overhang correction below then put that width back
     # as white on the other side. Height is still the full union: a page cut off at the foot is a page
     # with a line missing, which is not the same trade.
+    # Two pages in a hundred is under one page in a file of fifty, and the percentile then takes the
+    # widest page and trims nothing at all. One page is the minimum, so a short file gets the same
+    # treatment as a long one. Under three pages there is no percentile worth taking and none is taken.
     lo, hi = 0.02, 0.98
     xs0 = sorted(b[0] for b in boxes)
     xs1 = sorted(b[2] for b in boxes)
     end = len(boxes) - 1
-    ink = [xs0[min(end, int(round(lo * end)))], min(b[1] for b in boxes),
-           xs1[min(end, int(round(hi * end)))], max(b[3] for b in boxes)]
+    trim = 0 if len(boxes) < 3 else max(1, int(round((1.0 - hi) * len(boxes))))
+    ink = [xs0[trim], min(b[1] for b in boxes),
+           xs1[end - trim], max(b[3] for b in boxes)]
 
     # Ink that sticks out past the body text on one side only. The section numbers hang into the left
     # margin of a note, and a wide table runs past the right of the measure in the manual. Left alone,

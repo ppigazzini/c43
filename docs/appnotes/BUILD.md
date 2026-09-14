@@ -53,7 +53,9 @@ so two notes seldom share a page size.
 
 The top and bottom of the window hold every page's ink. The sides are taken at the 98th percentile, so a
 page or two in a hundred can lose a few points at the edge rather than the whole note standing off to
-make room for them. The measurer names those pages, and how much each loses, at the end of its report.
+make room for them. At least one page is allowed to lose ink, whatever the note length, or a short note
+would take its widest page and trim nothing. The measurer names those pages, and how much each loses, at
+the end of its report.
 
 A note's section numbers sit to the left of the body text. The same width is added on the right, which
 puts equal white each side of the text.

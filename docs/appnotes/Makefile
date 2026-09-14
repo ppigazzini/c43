@@ -152,10 +152,10 @@ else ifeq ($(VARIANT),crop)
 	    name=$$(awk -F'\t' -v b="$$base" '$$1 == b { print $$2 }' $(PUBLISHED)); \
 	    if [ -z "$$name" ]; then name=$$dir/$$base; fi; \
 	    name=$${name}$(PAPERSUFFIX); \
-	    python3 ../tools/pdfcrop-uniform.py $$name.pdf $${name}Crop.pdf $(MARGIN_MM); \
+	    python3 ../tools/pdfcrop-uniform.py $$name.pdf $${name}Crop.pdf $(MARGIN_MM) || exit 1; \
 	    annex=$$dir/$${name:t}-annex.pdf; \
 	    if [ -e "$$annex" ]; then \
-	      pdfunite $${name}Crop.pdf $$annex $${name}Crop-with-annex.pdf 2>/dev/null; \
+	      pdfunite $${name}Crop.pdf $$annex $${name}Crop-with-annex.pdf 2>/dev/null || exit 1; \
 	      mv $${name}Crop-with-annex.pdf $${name}Crop.pdf; \
 	      echo "$@: $$annex appended"; \
 	    fi; \
