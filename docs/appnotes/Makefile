@@ -15,8 +15,8 @@
 # written here, in docs/appnotes, under the name the table gives it.  A .ltx that is not listed is built
 # and left beside its own .ltx under its own name, which is what a technical note wants.
 #
-# The name is looked up, never derived.  AN0023 1.0 is dated 2026-04-13 in its source and 2026-04-17 in its
-# published name, and AN0031 carries a different date and a different title.  build-note-100.sh says the
+# The name is looked up, never derived.  The AN0032 Template is dated 2026-07-29 in its source and 2026-08-01
+# in its published name.  build-note-100.sh says the
 # same in its own header.
 #
 # Every build writes here first, because build-note-100.sh cleans the source folder at the end of its run

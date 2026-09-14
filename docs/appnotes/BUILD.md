@@ -88,8 +88,8 @@ not in the table            - The PDF is left beside its own .ltx, under the .lt
 redlines                    - Produced separately; the Guide redline belongs in docs/appnotes
 ```
 
-The base name is never worked out from the source name. AN0023 1.0 is dated 2026-04-13 in its source
-and 2026-04-17 in its base name. AN0031 takes a different date and a different title. Add a line to
+The base name is never worked out from the source name. The AN0032 Template is dated 2026-07-29 in its
+source and 2026-08-01 in its base name. Add a line to
 `sources/published.tsv` when a note is added, and edit its line when a note is re-dated or re-titled.
 A source with no line is a technical note or an internal note, and is left in its folder.
 
