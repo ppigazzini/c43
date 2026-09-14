@@ -1165,10 +1165,18 @@ In: FL_ASLIFT=0 FL_CPXRES=0 IM=2COMPL RT=LonI:"0" RZ=LonI:"0" RY=LonI:"0" RL=ReM
 Out: EC=22 FL_CPXRES=0 FL_ASLIFT=0 RL=ReMa:"M2,2[0,0,1,0]" RX=ReMa:"M2,2[0,0,1,0]"
 ; Both eigenvalues = 0 with geometric multiplicity 1 (Jordan block).
 
-TIMER: EIGVEC ERROR companion of (x^2+1)^2: no root found from the eigenvalues, and no defective-matrix message on top of it
+TIMER: EIGVEC ERROR companion of (x^2+1)^2: the double pair +/- i is defective, so there is no full set of eigenvectors
 In: FL_ASLIFT=0 FL_CPXRES=1 IM=2COMPL RT=LonI:"0" RZ=LonI:"0" RY=LonI:"0" RL=ReMa:"M4,4[0,1,0,0,0,0,1,0,0,0,0,1,-1,0,-2,0]" RX=ReMa:"M4,4[0,1,0,0,0,0,1,0,0,0,0,1,-1,0,-2,0]"
-Out: EC=20 FL_CPXRES=1 FL_ASLIFT=0 RL=ReMa:"M4,4[0,1,0,0,0,0,1,0,0,0,0,1,-1,0,-2,0]" RX=ReMa:"M4,4[0,1,0,0,0,0,1,0,0,0,0,1,-1,0,-2,0]"
-; Eigenvalues +/- i twice: the 4-row block is not solved, so No root found is displayed. Replace with the eigenvectors once such a block is solved.
+Out: EC=22 FL_CPXRES=1 FL_ASLIFT=0 RL=ReMa:"M4,4[0,1,0,0,0,0,1,0,0,0,0,1,-1,0,-2,0]" RX=ReMa:"M4,4[0,1,0,0,0,0,1,0,0,0,0,1,-1,0,-2,0]"
+; Each of +/- i has algebraic multiplicity 2 and geometric multiplicity 1. The two copies of an eigenvalue leave the QR
+; iteration 9E-39 apart, so they are one eigenvalue by the EPS3 = ULP * norm(A) test, the second copy asks the same system
+; for a second null-space vector, and there is none: the defective-matrix error is raised instead of a repeated column.
+
+TIMER: EIGVEC ERROR real Jordan block of the pair +/- i, defective, with the copies of an eigenvalue two places apart
+In: FL_ASLIFT=0 FL_CPXRES=1 IM=2COMPL RT=LonI:"0" RZ=LonI:"0" RY=LonI:"0" RL=ReMa:"M4,4[0,1,1,0,-1,0,0,1,0,0,0,1,0,0,-1,0]" RX=ReMa:"M4,4[0,1,1,0,-1,0,0,1,0,0,0,1,0,0,-1,0]"
+Out: EC=22 FL_CPXRES=1 FL_ASLIFT=0 RL=ReMa:"M4,4[0,1,1,0,-1,0,0,1,0,0,0,1,0,0,-1,0]" RX=ReMa:"M4,4[0,1,1,0,-1,0,0,1,0,0,0,1,0,0,-1,0]"
+; The eigenvalues come back as i, -i, i, -i, so the second copy of each sits two places from the first. A repeat found by
+; comparing with the previous eigenvalue alone is missed here, and the same eigenvector comes back twice with no error.
 
 TIMER: EIGVEC 005 2X2 DIAGONAL COMPLEX, DISTINCT REAL EIGENVALUES, DIAGONAL FAST PATH
 In: FL_ASLIFT=0 FL_CPXRES=0 IM=2COMPL RX=CxMa:"M2,2[1i0,0i0,0i0,2i0]"

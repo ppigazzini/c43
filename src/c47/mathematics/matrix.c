@@ -7413,6 +7413,17 @@ if(iteration % 20 == 0) {
 }
 
 
+static bool_t isRepeatedEigenvalue(const real_t *u, const real_t *v, const real_t *eps3, realContext_t *realContext) {
+  real_t re, im;                                                                   // LAPACK zhsein compares CABS1(w(i) - wk), the sum of the
+  realSubtract(u,     v,     &re, realContext);                                    // absolute parts, against EPS3 rather than testing equality
+  realSubtract(u + 1, v + 1, &im, realContext);
+  realCopyAbs(&re, &re);
+  realCopyAbs(&im, &im);
+  realAdd(&re, &im, &re, realContext);
+  return realCompareLessThan(&re, eps3);
+}
+
+
 static void calculateEigenvectors(const any34Matrix_t *matrix, bool_t isComplex, real_t *a, real_t *q, real_t *r, real_t *eig, realContext_t *realContext) {
   // Call after the eigenvalues are calculated!
   const uint16_t size = matrix->header.matrixRows;
@@ -7420,6 +7431,9 @@ static void calculateEigenvectors(const any34Matrix_t *matrix, bool_t isComplex,
   real_t         *v = NULL;
   uint16_t       freeUnknowns = 1;
   uint16_t       duplicateEigenvalueCount = 0;
+  uint16_t       rep = 0, systemBuiltFor = 0;
+  bool_t         rebuildSystem = true;
+  real_t         eps3, rowSum, mag, magIm;
   uint16_t       *unknownsToFill = NULL;
   bool_t         pairedSlack = false;
 
@@ -7502,19 +7516,56 @@ static void calculateEigenvectors(const any34Matrix_t *matrix, bool_t isComplex,
       return;
     }
 
-    if((unknownsToFill = allocC47Blocks(size * 2 * REAL_SIZE_IN_BLOCKS(75) * 2))) {
-      for(k = 0; k < size && lastErrorCode != ERROR_RAM_FULL; k++) {                            // a full RAM stops the remaining columns
-        if(k > 0 && realCompareEqual(eig + (k * size + k) * 2, eig + ((k - 1) * size + (k - 1)) * 2) && realCompareEqual(eig + (k * size + k) * 2 + 1, eig + ((k - 1) * size + (k - 1)) * 2 + 1)) {
-          ++duplicateEigenvalueCount;
-          if(freeUnknowns > size) {
-            freeUnknowns = size; // just in case
-          }
+    // An eigenvalue within EPS3 = ULP * norm(A) of an earlier one is the same eigenvalue, as in LAPACK zhsein, which perturbs
+    // such a root by EPS3 before inverse iteration and compares every earlier eigenvalue rather than the previous one alone.
+    // The eigenvalues are rounded to 34 digits above, so ULP is 1E-33. A defective multiple eigenvalue leaves the QR iteration
+    // split by about the square root of the working precision, 1E-38 at 75 digits: equality misses the repeat, and each copy
+    // then solves a system of its own and returns the same eigenvector again.
+    realSetZero(&eps3);
+    for(i = 0; i < size; i++) {
+      realSetZero(&rowSum);
+      for(j = 0; j < size; j++) {
+        if(isComplex) {
+          real34ToReal(VARIABLE_REAL34_DATA(matrix->complexMatrix.matrixElements + i * size + j), &mag);
+          real34ToReal(VARIABLE_IMAG34_DATA(matrix->complexMatrix.matrixElements + i * size + j), &magIm);
+          complexMagnitude(&mag, &magIm, &mag, realContext);
         }
         else {
-          duplicateEigenvalueCount = 0;
+          real34ToReal(matrix->realMatrix.matrixElements + i * size + j, &mag);
+          realCopyAbs(&mag, &mag);
+        }
+        realAdd(&rowSum, &mag, &rowSum, realContext);
+      }
+      if(realCompareGreaterThan(&rowSum, &eps3)) {
+        realCopy(&rowSum, &eps3);
+      }
+    }
+    if(realIsZero(&eps3)) {
+      realSetOne(&eps3);                                                                          // zhsein takes SMLNUM when the norm is zero
+    }
+    eps3.exponent -= 33;
+
+    if((unknownsToFill = allocC47Blocks(size * 2 * REAL_SIZE_IN_BLOCKS(75) * 2))) {
+      for(k = 0; k < size && lastErrorCode != ERROR_RAM_FULL; k++) {                              // a full RAM stops the remaining columns
+        rep = k;
+        duplicateEigenvalueCount = 0;
+        for(j = 0; j < k; j++) {
+          if(isRepeatedEigenvalue(eig + (j * size + j) * 2, eig + (k * size + k) * 2, &eps3, realContext)) {
+            if(duplicateEigenvalueCount == 0) {
+              rep = j;                                                                            // the first copy of this eigenvalue: its system is the one to solve again
+            }
+            ++duplicateEigenvalueCount;
+          }
+        }
+        rebuildSystem = (duplicateEigenvalueCount == 0) || (rep != systemBuiltFor);
+        if(rebuildSystem) {
           freeUnknowns = 1;
           unknownsToFill[0] = 0;
+          systemBuiltFor = rep;
           pairedSlack = false;
+        }
+        else if(freeUnknowns > size) {
+          freeUnknowns = size; // just in case
         }
         if((v = allocC47Blocks(size * 2 * REAL_SIZE_IN_BLOCKS(75) * 2))) {
           do {
@@ -7522,7 +7573,7 @@ static void calculateEigenvectors(const any34Matrix_t *matrix, bool_t isComplex,
               realSetNaN(v + j);
             }
 
-            if(duplicateEigenvalueCount == 0) {
+            if(rebuildSystem) {
               // Restore the original matrix
               for(i = 0; i < size; i++) {
                 if(isComplex) {
@@ -7555,9 +7606,12 @@ static void calculateEigenvectors(const any34Matrix_t *matrix, bool_t isComplex,
 
               // Subtract an eigenvalue
               for(j = 0; j < size; j++) {
-                realSubtract(a + (j * (size + freeUnknowns) + j) * 2,     eig + (k * size + k) * 2,     a + (j * (size + freeUnknowns) + j) * 2,     realContext);
-                realSubtract(a + (j * (size + freeUnknowns) + j) * 2 + 1, eig + (k * size + k) * 2 + 1, a + (j * (size + freeUnknowns) + j) * 2 + 1, realContext);
+                realSubtract(a + (j * (size + freeUnknowns) + j) * 2,     eig + (rep * size + rep) * 2,     a + (j * (size + freeUnknowns) + j) * 2,     realContext);
+                realSubtract(a + (j * (size + freeUnknowns) + j) * 2 + 1, eig + (rep * size + rep) * 2 + 1, a + (j * (size + freeUnknowns) + j) * 2 + 1, realContext);
               }
+            }
+            if(duplicateEigenvalueCount != 0) {
+              rebuildSystem = false;                                                              // a further copy solves the system the first copy built, for the next null-space vector
             }
 
             // Make the equation matrices
