@@ -6423,54 +6423,69 @@ static void solveEigenBlock(real_t *a, real_t *eig, uint16_t size, int first_unc
    rotations. A sweep costs O(n^2) and neither Q nor R is formed. The shift is a single complex one, so a complex eigenvalue deflates as a 1x1 and no real 2x2 block
    machinery is needed. */
 
-#define CX(m, n, i, j) ((m) + ((size_t)(i) * (n) + (j)) * 2)
+/* The engine walks the caller's pool bulk as cplx_t. The bulk is untyped memory from allocC47Blocks sized in real_t, so the two views have to agree exactly:
+   a cplx_t is two real_t with nothing between them and nothing after them. */
+_Static_assert(sizeof(cplx_t) == 2 * sizeof(real_t), "cplx_t must be exactly two real_t");
+_Static_assert(offsetof(cplx_t, Imag) == sizeof(real_t), "cplx_t must not pad between Real and Imag");
 
-static void cxCopy(const real_t *src, real_t *dst) {
-  realCopy(src,     dst    );
-  realCopy(src + 1, dst + 1);
+#define CX(m, n, i, j) ((m) + (size_t)(i) * (n) + (j))
+
+static void cxCopy(const cplx_t *src, cplx_t *dst) {
+  realCopy(&src->Real, &dst->Real);
+  realCopy(&src->Imag, &dst->Imag);
 }
 
-static void cxSetZero(real_t *z) {
-  realSetZero(z    );
-  realSetZero(z + 1);
+static void cxSetZero(cplx_t *z) {
+  realSetZero(&z->Real);
+  realSetZero(&z->Imag);
 }
 
-static void cxAdd(const real_t *x, const real_t *y, real_t *z, realContext_t *ctx) {
-  realAdd(x,     y,     z,     ctx);
-  realAdd(x + 1, y + 1, z + 1, ctx);
+static void cxAdd(const cplx_t *x, const cplx_t *y, cplx_t *z, realContext_t *ctx) {
+  realAdd(&x->Real, &y->Real, &z->Real, ctx);
+  realAdd(&x->Imag, &y->Imag, &z->Imag, ctx);
 }
 
-static void cxSub(const real_t *x, const real_t *y, real_t *z, realContext_t *ctx) {
-  realSubtract(x,     y,     z,     ctx);
-  realSubtract(x + 1, y + 1, z + 1, ctx);
+static void cxSub(const cplx_t *x, const cplx_t *y, cplx_t *z, realContext_t *ctx) {
+  realSubtract(&x->Real, &y->Real, &z->Real, ctx);
+  realSubtract(&x->Imag, &y->Imag, &z->Imag, ctx);
 }
 
-static void cxMul(const real_t *x, const real_t *y, real_t *z, realContext_t *ctx) {
+static void cxMulReal(const cplx_t *x, const real_t *y, cplx_t *z, realContext_t *ctx) {
+  realMultiply(&x->Real, y, &z->Real, ctx);
+  realMultiply(&x->Imag, y, &z->Imag, ctx);
+}
+
+static void cxDivReal(const cplx_t *x, const real_t *y, cplx_t *z, realContext_t *ctx) {
+  realDivide(&x->Real, y, &z->Real, ctx);
+  realDivide(&x->Imag, y, &z->Imag, ctx);
+}
+
+static void cxMul(const cplx_t *x, const cplx_t *y, cplx_t *z, realContext_t *ctx) {
   real_t zr, zi;
-  mulComplexComplex(x, x + 1, y, y + 1, &zr, &zi, ctx);
-  realCopy(&zr, z);
-  realCopy(&zi, z + 1);
+  mulComplexComplex(&x->Real, &x->Imag, &y->Real, &y->Imag, &zr, &zi, ctx);
+  realCopy(&zr, &z->Real);
+  realCopy(&zi, &z->Imag);
 }
 
 
-static void cxConj(const real_t *x, real_t *z) {
-  realCopy(x,     z    );
-  realCopy(x + 1, z + 1);
-  if(!realIsZero(z + 1)) {
-    realChangeSign(z + 1);
+static void cxConj(const cplx_t *x, cplx_t *z) {
+  realCopy(&x->Real, &z->Real);
+  realCopy(&x->Imag, &z->Imag);
+  if(!realIsZero(&z->Imag)) {
+    realChangeSign(&z->Imag);
   }
 }
 
-static void cxAbs(const real_t *x, real_t *r, realContext_t *ctx) {
-  complexMagnitude(x, x + 1, r, ctx);
+static void cxAbs(const cplx_t *x, real_t *r, realContext_t *ctx) {
+  complexMagnitude(&x->Real, &x->Imag, r, ctx);
 }
 
-static bool_t cxIsZero(const real_t *x) {
-  return realIsZero(x) && realIsZero(x + 1);
+static bool_t cxIsZero(const cplx_t *x) {
+  return realIsZero(&x->Real) && realIsZero(&x->Imag);
 }
 
 /* principal square root through polar form */
-static void cxSqrt(const real_t *x, real_t *z, realContext_t *ctx) {
+static void cxSqrt(const cplx_t *x, cplx_t *z, realContext_t *ctx) {
   real_t m, t;
 
   if(cxIsZero(x)) {
@@ -6478,12 +6493,12 @@ static void cxSqrt(const real_t *x, real_t *z, realContext_t *ctx) {
     return;
   }
   blockMonitoring = true;
-  realRectangularToPolar(x, x + 1, &m, &t, ctx);
+  realRectangularToPolar(&x->Real, &x->Imag, &m, &t, ctx);
   blockMonitoring = false;
   realSquareRoot(&m, &m, ctx);
   realMultiply(&t, const_1on2, &t, ctx);
   blockMonitoring = true;
-  realPolarToRectangular(&m, &t, z, z + 1, ctx);
+  realPolarToRectangular(&m, &t, &z->Real, &z->Imag, ctx);
   blockMonitoring = false;
 }
 
@@ -6491,7 +6506,7 @@ static void cxSqrt(const real_t *x, real_t *z, realContext_t *ctx) {
  * Reduction to upper Hessenberg by complex Householder similarity.
  * In place on a (n x n complex). Scratch: v and w, n complex each.
  * ------------------------------------------------------------------------ */
-static void hessenbergReduce(real_t *a, uint16_t n, real_t *v, real_t *w, realContext_t *ctx) {
+static void hessenbergReduce(cplx_t *a, uint16_t n, cplx_t *v, cplx_t *w, realContext_t *ctx) {
   uint16_t k, i, j;
   real_t nrm, alpha, tmp, two;
 
@@ -6522,23 +6537,22 @@ static void hessenbergReduce(real_t *a, uint16_t n, real_t *v, real_t *w, realCo
 
     /* v = x + e^{i arg(x0)} * ||x|| * e1, then normalise */
     for(i = k + 1; i < n; i++) {
-      cxCopy(CX(a, n, i, k), v + (size_t)i * 2);
+      cxCopy(CX(a, n, i, k), v + i);
     }
-    cxAbs(v + (size_t)(k + 1) * 2, &alpha, ctx);
+    cxAbs(v + k + 1, &alpha, ctx);
     if(realIsZero(&alpha)) {
-      realAdd(v + (size_t)(k + 1) * 2, &nrm, v + (size_t)(k + 1) * 2, ctx);
+      realAdd(&(v + k + 1)->Real, &nrm, &(v + k + 1)->Real, ctx);
     }
     else {
-      real_t phase[2];
+      cplx_t phase;
       realDivide(&nrm, &alpha, &tmp, ctx);                       /* ||x|| / |x0| */
-      realMultiply(v + (size_t)(k + 1) * 2,     &tmp, phase,     ctx);
-      realMultiply(v + (size_t)(k + 1) * 2 + 1, &tmp, phase + 1, ctx);
-      cxAdd(v + (size_t)(k + 1) * 2, phase, v + (size_t)(k + 1) * 2, ctx);
+      cxMulReal(v + k + 1, &tmp, &phase, ctx);
+      cxAdd(v + k + 1, &phase, v + k + 1, ctx);
     }
 
     realSetZero(&nrm);
     for(i = k + 1; i < n; i++) {
-      cxAbs(v + (size_t)i * 2, &tmp, ctx);
+      cxAbs(v + i, &tmp, ctx);
       realFMA(&tmp, &tmp, &nrm, &nrm, ctx);
     }
     realSquareRoot(&nrm, &nrm, ctx);
@@ -6546,49 +6560,46 @@ static void hessenbergReduce(real_t *a, uint16_t n, real_t *v, real_t *w, realCo
       continue;
     }
     for(i = k + 1; i < n; i++) {
-      realDivide(v + (size_t)i * 2,     &nrm, v + (size_t)i * 2,     ctx);
-      realDivide(v + (size_t)i * 2 + 1, &nrm, v + (size_t)i * 2 + 1, ctx);
+      cxDivReal(v + i, &nrm, v + i, ctx);
     }
 
     /* A[k+1:, :] -= 2 v (v^H A[k+1:, :]) */
     for(j = 0; j < n; j++) {
-      real_t acc[2], cv[2], prod[2];
-      cxSetZero(acc);
+      cplx_t acc, cv, prod;
+      cxSetZero(&acc);
       for(i = k + 1; i < n; i++) {
-        cxConj(v + (size_t)i * 2, cv);
-        cxMul(cv, CX(a, n, i, j), prod, ctx);
-        cxAdd(acc, prod, acc, ctx);
+        cxConj(v + i, &cv);
+        cxMul(&cv, CX(a, n, i, j), &prod, ctx);
+        cxAdd(&acc, &prod, &acc, ctx);
       }
-      realMultiply(acc,     &two, acc,     ctx);
-      realMultiply(acc + 1, &two, acc + 1, ctx);
-      cxCopy(acc, w + (size_t)j * 2);
+      cxMulReal(&acc, &two, &acc, ctx);
+      cxCopy(&acc, w + j);
     }
     for(i = k + 1; i < n; i++) {
       for(j = 0; j < n; j++) {
-        real_t prod[2];
-        cxMul(v + (size_t)i * 2, w + (size_t)j * 2, prod, ctx);
-        cxSub(CX(a, n, i, j), prod, CX(a, n, i, j), ctx);
+        cplx_t prod;
+        cxMul(v + i, w + j, &prod, ctx);
+        cxSub(CX(a, n, i, j), &prod, CX(a, n, i, j), ctx);
       }
     }
 
     /* A[:, k+1:] -= 2 (A[:, k+1:] v) v^H */
     for(i = 0; i < n; i++) {
-      real_t acc[2], prod[2];
-      cxSetZero(acc);
+      cplx_t acc, prod;
+      cxSetZero(&acc);
       for(j = k + 1; j < n; j++) {
-        cxMul(CX(a, n, i, j), v + (size_t)j * 2, prod, ctx);
-        cxAdd(acc, prod, acc, ctx);
+        cxMul(CX(a, n, i, j), v + j, &prod, ctx);
+        cxAdd(&acc, &prod, &acc, ctx);
       }
-      realMultiply(acc,     &two, acc,     ctx);
-      realMultiply(acc + 1, &two, acc + 1, ctx);
-      cxCopy(acc, w + (size_t)i * 2);
+      cxMulReal(&acc, &two, &acc, ctx);
+      cxCopy(&acc, w + i);
     }
     for(i = 0; i < n; i++) {
       for(j = k + 1; j < n; j++) {
-        real_t cv[2], prod[2];
-        cxConj(v + (size_t)j * 2, cv);
-        cxMul(w + (size_t)i * 2, cv, prod, ctx);
-        cxSub(CX(a, n, i, j), prod, CX(a, n, i, j), ctx);
+        cplx_t cv, prod;
+        cxConj(v + j, &cv);
+        cxMul(w + i, &cv, &prod, ctx);
+        cxSub(CX(a, n, i, j), &prod, CX(a, n, i, j), ctx);
       }
     }
 
@@ -6604,7 +6615,7 @@ static void hessenbergReduce(real_t *a, uint16_t n, real_t *v, real_t *w, realCo
  *   [ c        s ] [ f ]   [ r ]
  *   [ -conj(s) c ] [ g ] = [ 0 ]
  * ------------------------------------------------------------------------ */
-static void cxGivens(const real_t *f, const real_t *g, real_t *c, real_t *s, real_t *r, realContext_t *ctx) {
+static void cxGivens(const cplx_t *f, const cplx_t *g, real_t *c, cplx_t *s, cplx_t *r, realContext_t *ctx) {
   real_t af, ag, t;
 
   cxAbs(f, &af, ctx);
@@ -6619,7 +6630,7 @@ static void cxGivens(const real_t *f, const real_t *g, real_t *c, real_t *s, rea
   if(realIsZero(&af)) {
     realSetZero(c);
     cxSetZero(s);
-    realSetOne(s);                       /* s = 1 */
+    realSetOne(&s->Real);                /* s = 1 */
     cxCopy(g, r);
     return;
   }
@@ -6631,15 +6642,12 @@ static void cxGivens(const real_t *f, const real_t *g, real_t *c, real_t *s, rea
   realDivide(&af, &t, c, ctx);           /* c = |f| / t */
 
   {
-    real_t phase[2], cg[2];
-    realDivide(f,     &af, phase,     ctx);   /* phase = f / |f| */
-    realDivide(f + 1, &af, phase + 1, ctx);
-    cxConj(g, cg);
-    cxMul(phase, cg, s, ctx);
-    realDivide(s,     &t, s,     ctx);        /* s = phase * conj(g) / t */
-    realDivide(s + 1, &t, s + 1, ctx);
-    realMultiply(phase,     &t, r,     ctx);  /* r = phase * t */
-    realMultiply(phase + 1, &t, r + 1, ctx);
+    cplx_t phase, cg;
+    cxDivReal(f, &af, &phase, ctx);      /* phase = f / |f| */
+    cxConj(g, &cg);
+    cxMul(&phase, &cg, s, ctx);
+    cxDivReal(s, &t, s, ctx);            /* s = phase * conj(g) / t */
+    cxMulReal(&phase, &t, r, ctx);       /* r = phase * t */
   }
 }
 
@@ -6647,8 +6655,8 @@ static void cxGivens(const real_t *f, const real_t *g, real_t *c, real_t *s, rea
  * One explicit shifted QR sweep on the active Hessenberg window [lo..hi].
  * Rotations are kept in cs (n reals) and sn (n complex).
  * ------------------------------------------------------------------------ */
-static void hessenbergQrSweep(real_t *a, uint16_t n, uint16_t lo, uint16_t hi,
-                              const real_t *shift, real_t *cs, real_t *sn, realContext_t *ctx) {
+static void hessenbergQrSweep(cplx_t *a, uint16_t n, uint16_t lo, uint16_t hi,
+                              const cplx_t *shift, real_t *cs, cplx_t *sn, realContext_t *ctx) {
   uint16_t k, i, j;
 
   for(i = lo; i <= hi; i++) {
@@ -6657,59 +6665,56 @@ static void hessenbergQrSweep(real_t *a, uint16_t n, uint16_t lo, uint16_t hi,
 
   /* QR: annihilate the subdiagonal left to right */
   for(k = lo; k < hi; k++) {
-    real_t c, s[2], r[2];
+    real_t c;
+    cplx_t s, r;
 
-    cxGivens(CX(a, n, k, k), CX(a, n, k + 1, k), &c, s, r, ctx);
+    cxGivens(CX(a, n, k, k), CX(a, n, k + 1, k), &c, &s, &r, ctx);
     realCopy(&c, cs + k);
-    cxCopy(s, sn + (size_t)k * 2);
+    cxCopy(&s, sn + k);
 
-    cxCopy(r, CX(a, n, k, k));
+    cxCopy(&r, CX(a, n, k, k));
     cxSetZero(CX(a, n, k + 1, k));
 
     for(j = k + 1; j <= hi; j++) {
-      real_t t1[2], t2[2], u[2], w[2], cs2[2];
+      cplx_t t1, t2, u, w, cs2;
 
-      cxCopy(CX(a, n, k,     j), u);
-      cxCopy(CX(a, n, k + 1, j), w);
+      cxCopy(CX(a, n, k,     j), &u);
+      cxCopy(CX(a, n, k + 1, j), &w);
 
-      realMultiply(u,     &c, t1,     ctx);
-      realMultiply(u + 1, &c, t1 + 1, ctx);
-      cxMul(s, w, t2, ctx);
-      cxAdd(t1, t2, CX(a, n, k, j), ctx);              /* c*u + s*w */
+      cxMulReal(&u, &c, &t1, ctx);
+      cxMul(&s, &w, &t2, ctx);
+      cxAdd(&t1, &t2, CX(a, n, k, j), ctx);            /* c*u + s*w */
 
-      cxConj(s, cs2);
-      cxMul(cs2, u, t1, ctx);
-      realMultiply(w,     &c, t2,     ctx);
-      realMultiply(w + 1, &c, t2 + 1, ctx);
-      cxSub(t2, t1, CX(a, n, k + 1, j), ctx);          /* c*w - conj(s)*u */
+      cxConj(&s, &cs2);
+      cxMul(&cs2, &u, &t1, ctx);
+      cxMulReal(&w, &c, &t2, ctx);
+      cxSub(&t2, &t1, CX(a, n, k + 1, j), ctx);        /* c*w - conj(s)*u */
     }
   }
 
   /* RQ: apply the rotations from the right */
   for(k = lo; k < hi; k++) {
     real_t c = *(cs + k);
-    real_t s[2], cs2[2];
+    cplx_t s, cs2;
     uint16_t last;
 
-    cxCopy(sn + (size_t)k * 2, s);
-    cxConj(s, cs2);
+    cxCopy(sn + k, &s);
+    cxConj(&s, &cs2);
     last = (k + 2 <= hi) ? (uint16_t)(k + 2) : hi;
 
     for(i = lo; i <= last; i++) {
-      real_t t1[2], t2[2], u[2], w[2];
+      cplx_t t1, t2, u, w;
 
-      cxCopy(CX(a, n, i, k    ), u);
-      cxCopy(CX(a, n, i, k + 1), w);
+      cxCopy(CX(a, n, i, k    ), &u);
+      cxCopy(CX(a, n, i, k + 1), &w);
 
-      realMultiply(u,     &c, t1,     ctx);
-      realMultiply(u + 1, &c, t1 + 1, ctx);
-      cxMul(cs2, w, t2, ctx);
-      cxAdd(t1, t2, CX(a, n, i, k), ctx);              /* c*u + conj(s)*w */
+      cxMulReal(&u, &c, &t1, ctx);
+      cxMul(&cs2, &w, &t2, ctx);
+      cxAdd(&t1, &t2, CX(a, n, i, k), ctx);            /* c*u + conj(s)*w */
 
-      cxMul(s, u, t1, ctx);
-      realMultiply(w,     &c, t2,     ctx);
-      realMultiply(w + 1, &c, t2 + 1, ctx);
-      cxSub(t2, t1, CX(a, n, i, k + 1), ctx);          /* c*w - s*u */
+      cxMul(&s, &u, &t1, ctx);
+      cxMulReal(&w, &c, &t2, ctx);
+      cxSub(&t2, &t1, CX(a, n, i, k + 1), ctx);        /* c*w - s*u */
     }
   }
 
@@ -6718,38 +6723,44 @@ static void hessenbergQrSweep(real_t *a, uint16_t n, uint16_t lo, uint16_t hi,
   }
 }
 
-/* Wilkinson shift from the trailing 2x2 of the active window. */
-static void wilkinsonShift(const real_t *a, uint16_t n, uint16_t hi, real_t *shift, realContext_t *ctx) {
-  const real_t *p = CX(a, n, hi - 1, hi - 1);
-  const real_t *q = CX(a, n, hi - 1, hi    );
-  const real_t *rr= CX(a, n, hi,     hi - 1);
-  const real_t *s = CX(a, n, hi,     hi    );
-  real_t tr[2], det[2], disc[2], t1[2], t2[2], l1[2], l2[2], d1, d2;
+/* Both eigenvalues of the trailing 2x2 of the active window, [[p,q],[rr,s]] at rows hi-1 and hi, from its trace and determinant. */
+static void cxEig2x2(const cplx_t *a, uint16_t n, uint16_t hi, cplx_t *l1, cplx_t *l2, realContext_t *ctx) {
+  const cplx_t *p = CX(a, n, hi - 1, hi - 1);
+  const cplx_t *q = CX(a, n, hi - 1, hi    );
+  const cplx_t *rr= CX(a, n, hi,     hi - 1);
+  const cplx_t *s = CX(a, n, hi,     hi    );
+  cplx_t tr, det, disc, t1, t2;
 
-  cxAdd(p, s, tr, ctx);
-  cxMul(p, s, t1, ctx);
-  cxMul(q, rr, t2, ctx);
-  cxSub(t1, t2, det, ctx);
+  cxAdd(p, s, &tr, ctx);
+  cxMul(p, s, &t1, ctx);
+  cxMul(q, rr, &t2, ctx);
+  cxSub(&t1, &t2, &det, ctx);
 
-  cxMul(tr, tr, disc, ctx);
-  realMultiply(det,     const_4, t1,     ctx);
-  realMultiply(det + 1, const_4, t1 + 1, ctx);
-  cxSub(disc, t1, disc, ctx);
-  cxSqrt(disc, disc, ctx);
+  cxMul(&tr, &tr, &disc, ctx);
+  cxMulReal(&det, const_4, &t1, ctx);
+  cxSub(&disc, &t1, &disc, ctx);
+  cxSqrt(&disc, &disc, ctx);
 
-  cxAdd(tr, disc, l1, ctx);
-  realMultiply(l1,     const_1on2, l1,     ctx);
-  realMultiply(l1 + 1, const_1on2, l1 + 1, ctx);
-  cxSub(tr, disc, l2, ctx);
-  realMultiply(l2,     const_1on2, l2,     ctx);
-  realMultiply(l2 + 1, const_1on2, l2 + 1, ctx);
+  cxAdd(&tr, &disc, l1, ctx);
+  cxMulReal(l1, const_1on2, l1, ctx);
+  cxSub(&tr, &disc, l2, ctx);
+  cxMulReal(l2, const_1on2, l2, ctx);
+}
 
-  cxSub(l1, s, t1, ctx);
-  cxAbs(t1, &d1, ctx);
-  cxSub(l2, s, t2, ctx);
-  cxAbs(t2, &d2, ctx);
+/* Wilkinson shift: the eigenvalue of that 2x2 nearer its trailing entry. */
+static void wilkinsonShift(const cplx_t *a, uint16_t n, uint16_t hi, cplx_t *shift, realContext_t *ctx) {
+  const cplx_t *s = CX(a, n, hi, hi);
+  cplx_t t1, t2, l1, l2;
+  real_t d1, d2;
 
-  cxCopy(realCompareLessThan(&d1, &d2) ? l1 : l2, shift);
+  cxEig2x2(a, n, hi, &l1, &l2, ctx);
+
+  cxSub(&l1, s, &t1, ctx);
+  cxAbs(&t1, &d1, ctx);
+  cxSub(&l2, s, &t2, ctx);
+  cxAbs(&t2, &d2, ctx);
+
+  cxCopy(realCompareLessThan(&d1, &d2) ? &l1 : &l2, shift);
 }
 
 /* ------------------------------------------------------------------------ *
@@ -6759,15 +6770,16 @@ static void wilkinsonShift(const real_t *a, uint16_t n, uint16_t hi, real_t *shi
  * Returns false when the iteration does not converge, so the caller can fall
  * back to the legacy path.
  * ------------------------------------------------------------------------ */
-static bool_t eigenHessenbergQr(real_t *a, real_t *eig, real_t *scratch1, real_t *scratch2,
+static bool_t eigenHessenbergQr(cplx_t *a, cplx_t *eig, cplx_t *scratch1, real_t *scratch2,
                                 uint16_t n, realContext_t *ctx) {
   bool_t inputWasReal = true;
   real_t scale;
-  real_t *v  = scratch1;                 /* n complex */
-  real_t *w  = scratch1 + (size_t)n * 2; /* n complex */
-  real_t *cs = scratch2;                 /* n real    */
-  real_t *sn = scratch2 + n;             /* n complex */
-  real_t eps, shift[2], tmp, t1, t2, w1, w2;
+  cplx_t *v  = scratch1;                     /* n complex */
+  cplx_t *w  = scratch1 + n;                 /* n complex */
+  real_t *cs = scratch2;                     /* n real    */
+  cplx_t *sn = (cplx_t *)(scratch2 + n);     /* n complex */
+  real_t eps, tmp, t1, t2, w1, w2;
+  cplx_t shift;
   uint16_t hi, i, j;
   uint32_t sweeps = 0, sinceDeflation = 0;
   const uint32_t itmax = 30u * ((uint32_t)n > 10u ? (uint32_t)n : 10u);   // LAPACK dlaqr0: MAX(30, 2*KEXSH) * MAX(10, nh)
@@ -6782,7 +6794,7 @@ static bool_t eigenHessenbergQr(real_t *a, real_t *eig, real_t *scratch1, real_t
   realSetZero(&scale);
   for(i = 0; i < n; i++) {
     for(j = 0; j < n; j++) {
-      if(!realIsZero(CX(a, n, i, j) + 1)) {
+      if(!realIsZero(&CX(a, n, i, j)->Imag)) {
         inputWasReal = false;
       }
       cxAbs(CX(a, n, i, j), &tmp, ctx);
@@ -6816,7 +6828,8 @@ static bool_t eigenHessenbergQr(real_t *a, real_t *eig, real_t *scratch1, real_t
            magnitude the naive test drops the coupling and reports the diagonal entry, so
            [[1E3000,1],[1,1E-3000]] yields 1E-3000 in place of the 0 the entries express. Compare the
            two off-diagonals against the separation instead. */
-        real_t ab, ba, aa, bb, ss, lhs, rhs, dif[2];
+        real_t ab, ba, aa, bb, ss, lhs, rhs;
+        cplx_t dif;
 
         cxAbs(CX(a, n, i - 1, i), &ba, ctx);
         realCopy(&tmp, &ab);
@@ -6825,8 +6838,8 @@ static bool_t eigenHessenbergQr(real_t *a, real_t *eig, real_t *scratch1, real_t
           realCopy(&ba, &ab);
           realCopy(&t2, &ba);
         }
-        cxSub(CX(a, n, i - 1, i - 1), CX(a, n, i, i), dif, ctx);
-        cxAbs(dif, &bb, ctx);
+        cxSub(CX(a, n, i - 1, i - 1), CX(a, n, i, i), &dif, ctx);
+        cxAbs(&dif, &bb, ctx);
         cxAbs(CX(a, n, i, i), &aa, ctx);
         if(realCompareLessThan(&aa, &bb)) {
           realCopy(&aa, &t2);
@@ -6864,28 +6877,12 @@ static bool_t eigenHessenbergQr(real_t *a, real_t *eig, real_t *scratch1, real_t
        the pair: on [[1E3000,1],[1,1E-3000]] the quadratic gives the exact 0 that the entries
        express, where a sweep leaves 1E-3000 behind. */
     if(hi == 1 || cxIsZero(CX(a, n, hi - 1, hi - 2))) {
-      real_t tr[2], det[2], disc[2], t1[2], t2[2], l1[2], l2[2];
-      real_t *p = CX(a, n, hi - 1, hi - 1), *q = CX(a, n, hi - 1, hi);
-      real_t *r2 = CX(a, n, hi, hi - 1), *s2 = CX(a, n, hi, hi);
+      cplx_t l1, l2;
 
-      cxAdd(p, s2, tr, ctx);
-      cxMul(p, s2, t1, ctx);
-      cxMul(q, r2, t2, ctx);
-      cxSub(t1, t2, det, ctx);
-      cxMul(tr, tr, disc, ctx);
-      realMultiply(det,     const_4, t1,     ctx);
-      realMultiply(det + 1, const_4, t1 + 1, ctx);
-      cxSub(disc, t1, disc, ctx);
-      cxSqrt(disc, disc, ctx);
-      cxAdd(tr, disc, l1, ctx);
-      realMultiply(l1,     const_1on2, l1,     ctx);
-      realMultiply(l1 + 1, const_1on2, l1 + 1, ctx);
-      cxSub(tr, disc, l2, ctx);
-      realMultiply(l2,     const_1on2, l2,     ctx);
-      realMultiply(l2 + 1, const_1on2, l2 + 1, ctx);
+      cxEig2x2(a, n, hi, &l1, &l2, ctx);
 
-      cxCopy(l1, CX(a, n, hi - 1, hi - 1));
-      cxCopy(l2, CX(a, n, hi, hi));
+      cxCopy(&l1, CX(a, n, hi - 1, hi - 1));
+      cxCopy(&l2, CX(a, n, hi, hi));
       cxSetZero(CX(a, n, hi, hi - 1));
       hi = (hi >= 2) ? (uint16_t)(hi - 2) : 0;            // hi == 1 means the block is the leading one: stop rather than wrap
       sinceDeflation = 0;
@@ -6902,29 +6899,30 @@ static bool_t eigenHessenbergQr(real_t *a, real_t *eig, real_t *scratch1, real_t
       /* Break a cycle the trailing 2x2 cannot see: every KEXSH sweeps without a deflation, take the shift from a 2x2 built on the last two subdiagonals,
          as LAPACK's dlaqr0 forms it. WILK2 is negative, so that 2x2 has a complex pair and the shift carries the iteration off a symmetric stall. */
       if(++sinceDeflation % 10 == 0) {
-        real_t ss, bb[2], cc[2], disc[2], aa[2];
+        real_t ss;
+        cplx_t bb, cc, disc, aa;
 
         cxAbs(CX(a, n, hi, hi - 1), &ss, ctx);
         if(hi >= lo + 2) {
           cxAbs(CX(a, n, hi - 1, hi - 2), &tmp, ctx);
           realAdd(&ss, &tmp, &ss, ctx);
         }
-        realMultiply(&ss, &w1, aa, ctx);
-        realSetZero(aa + 1);
-        cxAdd(aa, CX(a, n, hi, hi), aa, ctx);                             // AA = WILK1*SS + H(hi,hi)
-        realCopy(&ss, bb);
-        realSetZero(bb + 1);                                              // BB = SS
-        realMultiply(&ss, &w2, cc, ctx);
-        realSetZero(cc + 1);                                              // CC = WILK2*SS
-        cxMul(bb, cc, disc, ctx);
-        cxSqrt(disc, disc, ctx);
-        cxAdd(aa, disc, shift, ctx);                                      // an eigenvalue of [[AA,BB],[CC,AA]]
+        realMultiply(&ss, &w1, &aa.Real, ctx);
+        realSetZero(&aa.Imag);
+        cxAdd(&aa, CX(a, n, hi, hi), &aa, ctx);                           // AA = WILK1*SS + H(hi,hi)
+        realCopy(&ss, &bb.Real);
+        realSetZero(&bb.Imag);                                            // BB = SS
+        realMultiply(&ss, &w2, &cc.Real, ctx);
+        realSetZero(&cc.Imag);                                            // CC = WILK2*SS
+        cxMul(&bb, &cc, &disc, ctx);
+        cxSqrt(&disc, &disc, ctx);
+        cxAdd(&aa, &disc, &shift, ctx);                                   // an eigenvalue of [[AA,BB],[CC,AA]]
       }
       else {
-        wilkinsonShift(a, n, hi, shift, ctx);
+        wilkinsonShift(a, n, hi, &shift, ctx);
       }
 
-      hessenbergQrSweep(a, n, lo, hi, shift, cs, sn, ctx);
+      hessenbergQrSweep(a, n, lo, hi, &shift, cs, sn, ctx);
     }
   }
 
@@ -6935,11 +6933,11 @@ static bool_t eigenHessenbergQr(real_t *a, real_t *eig, real_t *scratch1, real_t
      a real spectrum as complex. */
   if(inputWasReal) {
     for(i = 0; i < n; i++) {
-      real_t *d = CX(a, n, i, i);
-      if(!realIsZero(d + 1)) {
-        int32_t top = realIsZero(d) ? realGetExponent(&scale) : realGetExponent(d);
-        if(realGetExponent(d + 1) < top - (int32_t)(toleranceDigits)) {
-          realSetZero(d + 1);
+      cplx_t *d = CX(a, n, i, i);
+      if(!realIsZero(&d->Imag)) {
+        int32_t top = realIsZero(&d->Real) ? realGetExponent(&scale) : realGetExponent(&d->Real);
+        if(realGetExponent(&d->Imag) < top - (int32_t)(toleranceDigits)) {
+          realSetZero(&d->Imag);
         }
       }
     }
@@ -7087,7 +7085,7 @@ EIGENVALUES_LINKAGE void calculateEigenvalues(real_t *a, real_t *scratch, real_t
 
     // Destroys a. On non-convergence the caller raises ERROR_NO_ROOT_FOUND and writes no result.
     if(!converged && lastErrorCode == ERROR_NONE) {
-      if(eigenHessenbergQr(a, eig, scratch, scratch + (size_t)size * 4, size, realContext)) {
+      if(eigenHessenbergQr((cplx_t *)a, (cplx_t *)eig, (cplx_t *)scratch, scratch + (size_t)size * 4, size, realContext)) {
         converged = true;
       }
       else {
