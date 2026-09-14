@@ -361,6 +361,12 @@ uint32_t               timeLastOp1 = 0;
 char                   lastStateFileOpened[stateFileNameVarLength+12];
 char                   fileNameSelected[stateFileNameVarLength];
 
+#if defined(PC_BUILD)
+  char                 lastFolderData[C47_PATH_MAX];
+  char                 lastFolderState[C47_PATH_MAX];
+  char                 lastFolderPrograms[C47_PATH_MAX];
+#endif // PC_BUILD
+
 char                   filename_csv[FILENAMELEN]; //JMMAX   //JM_CSV
 uint32_t               mem__32;                             //JM_CSV
 bool_t                 cancelFilename;

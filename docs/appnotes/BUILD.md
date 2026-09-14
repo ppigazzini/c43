@@ -48,8 +48,14 @@ and bottom, so a reader who fits the page to the window gets larger text out of 
 sets those two figures, the sides first.
 
 One window is measured for the whole note, and every page is shown through it. The text therefore sits
-in the same place on every page, and the type is one size throughout. Nothing is cut. Each note is
-measured on its own, so two notes seldom share a page size.
+in the same place on every page, and the type is one size throughout. Each note is measured on its own,
+so two notes seldom share a page size.
+
+The top and bottom of the window hold every page's ink. The sides are taken at the 98th percentile, so a
+page or two in a hundred can lose a few points at the edge rather than the whole note standing off to
+make room for them. At least one page is allowed to lose ink, whatever the note length, or a short note
+would take its widest page and trim nothing. The measurer names those pages, and how much each loses, at
+the end of its report.
 
 A note's section numbers sit to the left of the body text. The same width is added on the right, which
 puts equal white each side of the text.
@@ -105,4 +111,5 @@ sources/build-note-100.sh   - Three lualatex passes; the build behind every targ
 - The source folder is cleaned after each build, so no `.aux`, `.log` or `.toc` file is left in it.
 - Run the target twice after a change to a cross reference or to the table of contents. The script runs
   lualatex more than once, and a new label can still need a second target run to settle.
-- A `Crop` PDF is written beside the plain one, under the same name plus `Crop`.
+- The crop build leaves one PDF per source. The uncropped file is deleted once it has been cropped,
+  in `docs/appnotes` and in a source folder alike, because the crop is the build that publishes.

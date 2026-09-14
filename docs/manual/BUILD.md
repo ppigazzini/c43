@@ -52,16 +52,21 @@ the difference between the two sheets, so the lines break in the same places and
 the same. `tex/C47_R47_calc.tex` states the two figures.
 
 One window is measured for the whole file, and every page is shown through it. The text therefore
-sits in the same place on every page, and the type is one size throughout. Nothing is cut.
+sits in the same place on every page, and the type is one size throughout.
+
+The top and bottom of the window hold every page's ink. The sides are taken at the 98th percentile,
+so a page or two in a hundred can lose a few points at the edge rather than the whole file standing
+off to make room for them. At least one page is allowed to lose ink, whatever the file length, or a
+short file would take its widest page and trim nothing. The measurer names those pages, and how much
+each loses, at the end of its report.
 
 The manual has tables that run past the measure on the right. The same width is added on the left,
 so the white each side of the text is equal.
 
-`../tools/pdfcrop-uniform.py` measures the ink, with Ghostscript. The window is a `pdfpages`
-viewport, one `\includepdf` per page in a generated LaTeX file. Neither ready-made tool places
-pages this way: `pdfcrop` takes one box for the whole file but writes it as a CropBox that a
-viewer may ignore, and `pdfjam` takes the first page's size and applies it to every page after
-it, which cut every page larger than the first.
+`../tools/pdfcrop-uniform.py` measures the ink, with Ghostscript, and Ghostscript then writes the
+window as the CropBox of every page. The pages are rewritten, not placed into a new document, so the
+links, the table of contents and the bookmarks work in the cropped file as they do in the plain one.
+`pdfpages`, and `pdfjam` built on it, drop all three.
 
 `FONT=heros` sets the body in TeX Gyre Heros, the free Helvetica the application notes are set
 in. It gives `c47design` its `heros` option on the command line, which changes the text faces and
