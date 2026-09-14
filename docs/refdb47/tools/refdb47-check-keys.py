@@ -155,6 +155,7 @@ _ALIAS = {
     "i":        "ⅈ",    # imaginary unit
     "i⊚":       "ⅈ⊚",   # rectangular/polar complex-entry key
     "eˣ":       "ⅇˣ",   # Euler's e is STD_EulerE (U+2147), not ASCII e
+    "⏻":        "OFF",  # the R47 bezel prints the power symbol, the item is OFF
 }
 
 _SUP_RE = re.compile(r"\^\{?([x2y])\}?")
