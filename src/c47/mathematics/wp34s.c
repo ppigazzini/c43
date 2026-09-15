@@ -2695,7 +2695,7 @@ void mod2Pi(const real_t *x, real_t *res, realContext_t *realContext) {
   WP34S_BigMod(x, const12321_2pi, res, realContext);
 }
 
-static const real_t *const igammaTemmeC0[] = {
+TO_QSPI static const real_t *const igammaTemmeC0[] = {
   const39_igammaC0_00, const39_igammaC0_01, const39_igammaC0_02,
   const39_igammaC0_03, const39_igammaC0_04, const39_igammaC0_05,
   const39_igammaC0_06, const39_igammaC0_07, const39_igammaC0_08,
@@ -2709,7 +2709,7 @@ static const real_t *const igammaTemmeC0[] = {
   const39_igammaC0_30
 };
 
-static const real_t *const igammaTemmeC1[] = {
+TO_QSPI static const real_t *const igammaTemmeC1[] = {
   const39_igammaC1_00, const39_igammaC1_01, const39_igammaC1_02,
   const39_igammaC1_03, const39_igammaC1_04, const39_igammaC1_05,
   const39_igammaC1_06, const39_igammaC1_07, const39_igammaC1_08,
@@ -2722,7 +2722,7 @@ static const real_t *const igammaTemmeC1[] = {
   const39_igammaC1_27, const39_igammaC1_28
 };
 
-static const real_t *const igammaTemmeC2[] = {
+TO_QSPI static const real_t *const igammaTemmeC2[] = {
   const39_igammaC2_00, const39_igammaC2_01, const39_igammaC2_02,
   const39_igammaC2_03, const39_igammaC2_04, const39_igammaC2_05,
   const39_igammaC2_06, const39_igammaC2_07, const39_igammaC2_08,
@@ -2734,7 +2734,7 @@ static const real_t *const igammaTemmeC2[] = {
   const39_igammaC2_24, const39_igammaC2_25, const39_igammaC2_26
 };
 
-static const real_t *const igammaTemmeC3[] = {
+TO_QSPI static const real_t *const igammaTemmeC3[] = {
   const39_igammaC3_00, const39_igammaC3_01, const39_igammaC3_02,
   const39_igammaC3_03, const39_igammaC3_04, const39_igammaC3_05,
   const39_igammaC3_06, const39_igammaC3_07, const39_igammaC3_08,
@@ -2746,7 +2746,7 @@ static const real_t *const igammaTemmeC3[] = {
   const39_igammaC3_24
 };
 
-static const real_t *const igammaTemmeC4[] = {
+TO_QSPI static const real_t *const igammaTemmeC4[] = {
   const39_igammaC4_00, const39_igammaC4_01, const39_igammaC4_02,
   const39_igammaC4_03, const39_igammaC4_04, const39_igammaC4_05,
   const39_igammaC4_06, const39_igammaC4_07, const39_igammaC4_08,
@@ -2757,7 +2757,7 @@ static const real_t *const igammaTemmeC4[] = {
   const39_igammaC4_21, const39_igammaC4_22
 };
 
-static const real_t *const igammaTemmeC5[] = {
+TO_QSPI static const real_t *const igammaTemmeC5[] = {
   const39_igammaC5_00, const39_igammaC5_01, const39_igammaC5_02,
   const39_igammaC5_03, const39_igammaC5_04, const39_igammaC5_05,
   const39_igammaC5_06, const39_igammaC5_07, const39_igammaC5_08,
@@ -2766,7 +2766,7 @@ static const real_t *const igammaTemmeC5[] = {
   const39_igammaC5_15, const39_igammaC5_16
 };
 
-static const real_t *const igammaTemmeC6[] = {
+TO_QSPI static const real_t *const igammaTemmeC6[] = {
   const39_igammaC6_00, const39_igammaC6_01, const39_igammaC6_02,
   const39_igammaC6_03, const39_igammaC6_04, const39_igammaC6_05,
   const39_igammaC6_06, const39_igammaC6_07, const39_igammaC6_08,
@@ -2774,7 +2774,7 @@ static const real_t *const igammaTemmeC6[] = {
   const39_igammaC6_12, const39_igammaC6_13, const39_igammaC6_14
 };
 
-static const real_t *const igammaTemmeC7[] = {
+TO_QSPI static const real_t *const igammaTemmeC7[] = {
   const39_igammaC7_00, const39_igammaC7_01, const39_igammaC7_02,
   const39_igammaC7_03, const39_igammaC7_04, const39_igammaC7_05,
   const39_igammaC7_06, const39_igammaC7_07, const39_igammaC7_08,
