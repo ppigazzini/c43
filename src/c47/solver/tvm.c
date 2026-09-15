@@ -92,75 +92,48 @@ static int tvmRangeError(int errorCode) {
 }
 
 
-/********************************************//**
- * \brief Measures decimal cancellation in an addition.
- ***********************************************/
-static int32_t tvmCancellationLoss(const real_t *left, const real_t *right, const real_t *result) {
-  if(realIsZero(left) || realIsZero(right) || realIsSpecial(result)) {
-    return 0;
-  }
-  if(realIsZero(result)) {
-    return INT32_MAX;
-  }
-  return max(realGetExponent(left), realGetExponent(right)) - realGetExponent(result);
-}
-
-
-/********************************************//**
- * \brief Retains the largest cancellation measurement from an addition.
- ***********************************************/
-static void tvmRecordCancellation(const real_t *left, const real_t *right, const real_t *result, int32_t *loss) {
-  *loss = max(*loss, tvmCancellationLoss(left, right, result));
-}
-
-
 // Calculate effective interest rate per payment period
 // ip = (1 + ic)^(CPER/a / PPER/a) - 1 where ic = (I%/a / 100) / CPER/a
 static void calculateEffectiveRate(const real_t *iPercentPerYear,
                                     const real_t *compoundPerYear,
                                     const real_t *paymentPerYear,
                                     real_t *ip,
-                                    int *error,
-                                    realContext_t *realContext) {
-  real_t base, ic, exponent, temp;
+                                    int *error) {
+  ensureTvmContext();
+  real_t ic, temp, exponent;
 
-  // Check the frequency and interest domains
-  if(realIsSpecial(compoundPerYear) || realIsZero(compoundPerYear) || realIsNegative(compoundPerYear)) {
+  // Check for zero frequencies
+  if(realIsZero(compoundPerYear)) {
     *error = tvmRangeError(6);
     return;
   }
-  if(realIsSpecial(paymentPerYear) || realIsZero(paymentPerYear) || realIsNegative(paymentPerYear)) {
+  if(realIsZero(paymentPerYear)) {
     *error = tvmRangeError(5);
-    return;
-  }
-  if(realIsSpecial(iPercentPerYear)) {
-    *error = tvmRangeError(1);
     return;
   }
 
   // ic = (I%/a / 100) / CPER/a
-  realDivide(iPercentPerYear, const_100, &ic, realContext);
-  realDivide(&ic, compoundPerYear, &ic, realContext);
-  realAdd(const_1, &ic, &base, realContext);
-  if(!realIsPositive(&base) || realIsZero(&base)) {
-    *error = tvmRangeError(1);
-    return;
-  }
+  realDivide(iPercentPerYear, const_100, &ic, &ctxtTvm);
+  realDivide(&ic, compoundPerYear, &ic, &ctxtTvm);
 
   // When CPER/a = PPER/a, ip = ic (shortcut)
-  if(realCompareEqual(compoundPerYear, paymentPerYear)) {
+  realSubtract(compoundPerYear, paymentPerYear, &temp, &ctxtTvm);
+  if(realIsZero(&temp)) {
     realCopy(&ic, ip);
     *error = 0;
     return;
   }
 
   // exponent = CPER/a / PPER/a
-  realDivide(compoundPerYear, paymentPerYear, &exponent, realContext);
+  realDivide(compoundPerYear, paymentPerYear, &exponent, &ctxtTvm);
 
   // ip = (1 + ic)^exponent - 1
-  WP34S_Ln1P(&ic, &temp, realContext);
-  realMultiply(&temp, &exponent, &temp, realContext);
-  WP34S_ExpM1(&temp, ip, realContext);
+  {
+    real_t temp2;
+    WP34S_Ln1P(&ic, &temp2, &ctxtTvmHi);                  // temp2 = ln(1 + ic)
+    realMultiply(&temp2, &exponent, &temp2, &ctxtTvmHi);  // temp2 = exponent * ln(1 + ic)
+    WP34S_ExpM1(&temp2, ip, &ctxtTvmHi);                  // ip = exp(exponent * ln(1 + ic)) - 1
+  }
 
   *error = 0;
 }
@@ -168,73 +141,6 @@ static void calculateEffectiveRate(const real_t *iPercentPerYear,
 // Calculate Present Value (PV)
 // PV = -(1 + ip*p) * (PMT/ip) * [1 - (1+ip)^(-NPPER)] - FV*(1+ip)^(-NPPER)
 // with special case when ip = 0: PV = -PMT*NPPER - FV
-static int calculatePVAtContext(const real_t *fv,
-                                const real_t *iPercentPerYear,
-                                const real_t *npper,
-                                const real_t *paymentPerYear,
-                                const real_t *pmt,
-                                const real_t *compoundPerYear,
-                                const real_t *p,
-                                real_t *pv,
-                                int32_t *cancellationLoss,
-                                realContext_t *realContext) {
-  real_t annuityFactor, exponent, ip, paymentFactor, paymentPart, powerMinusOne, powerTerm, sum;
-  int error = 0;
-
-  *cancellationLoss = 0;
-  calculateEffectiveRate(iPercentPerYear, compoundPerYear, paymentPerYear, &ip, &error, realContext);
-  if(error != 0) {
-    return error;
-  }
-
-  if(realIsZero(&ip)) {
-    // PV = -PMT*NPPER - FV
-    realMultiply(pmt, npper, &paymentPart, realContext);
-    realAdd(&paymentPart, fv, pv, realContext);
-    tvmRecordCancellation(&paymentPart, fv, pv, cancellationLoss);
-    realChangeSign(pv);
-    return 0;
-  }
-
-  WP34S_Ln1P(&ip, &exponent, realContext);
-  realMultiply(&exponent, npper, &exponent, realContext);
-  realChangeSign(&exponent);
-  doubleExp(&exponent, &powerTerm, &powerMinusOne, realContext);
-  realFMA(&ip, p, const_1, &paymentFactor, realContext);
-
-  if(realCompareGreaterThan(&exponent, const_100)) {
-    real_t difference, futurePart, negativePaymentPart;
-    realMultiply(&paymentFactor, pmt, &paymentPart, realContext);
-    realDivide(&paymentPart, &ip, &paymentPart, realContext);
-    realCopy(&paymentPart, &negativePaymentPart);
-    realChangeSign(&negativePaymentPart);
-    realAdd(fv, &negativePaymentPart, &difference, realContext);
-    tvmRecordCancellation(fv, &negativePaymentPart, &difference, cancellationLoss);
-    if(realIsZero(&difference)) {
-      realCopy(&paymentPart, &sum);
-    }
-    else {
-      realMultiply(&powerTerm, &difference, &futurePart, realContext);
-      realAdd(&paymentPart, &futurePart, &sum, realContext);
-      tvmRecordCancellation(&paymentPart, &futurePart, &sum, cancellationLoss);
-    }
-  }
-  else {
-    real_t futurePart;
-    realChangeSign(&powerMinusOne);
-    realDivide(&powerMinusOne, &ip, &annuityFactor, realContext);
-    realMultiply(&paymentFactor, pmt, &paymentPart, realContext);
-    realMultiply(&paymentPart, &annuityFactor, &paymentPart, realContext);
-    realMultiply(fv, &powerTerm, &futurePart, realContext);
-    realAdd(&paymentPart, &futurePart, &sum, realContext);
-    tvmRecordCancellation(&paymentPart, &futurePart, &sum, cancellationLoss);
-  }
-  realMinus(&sum, pv, realContext);
-
-  return 0;
-}
-
-
 int calculatePV(const real_t *fv,
                 const real_t *iPercentPerYear,
                 const real_t *npper,
@@ -243,81 +149,58 @@ int calculatePV(const real_t *fv,
                 const real_t *compoundPerYear,
                 const real_t *p,
                 real_t *pv) {
-  int32_t cancellationLoss;
-  int error = calculatePVAtContext(fv, iPercentPerYear, npper, paymentPerYear, pmt, compoundPerYear, p, pv, &cancellationLoss, &ctxtReal51);
-  if(error == 0 && cancellationLoss > 7) {
-    error = calculatePVAtContext(fv, iPercentPerYear, npper, paymentPerYear, pmt, compoundPerYear, p, pv, &cancellationLoss, &ctxtReal75);
+  ensureTvmContext();
+  real_t ip, temp1, temp2, temp3, negNpper, powerTerm, annuityFactor;
+  int error = 0;
+
+  calculateEffectiveRate(iPercentPerYear, compoundPerYear, paymentPerYear, &ip, &error);
+  if(error != 0) {
+    return error;
   }
-  return error;
+
+  // Check if ip ≈ 0
+  if(realCompareAbsLessThan(&ip, const_1e_37)) {
+    // PV = -PMT*NPPER - FV
+    realFMA(pmt, npper, fv, pv, &ctxtTvm);
+    realChangeSign(pv);
+    return 0;
+  }
+
+  // General case: ip ≠ 0
+    // Calculate annuity factor: numerator: 1 - (1+ip)^(-NPPER)
+  realCopy(npper, &negNpper);
+  realChangeSign(&negNpper);
+  WP34S_Ln1P(&ip, &temp2, &ctxtTvm);                  // temp2 = ln(1 + ip)
+  realMultiply(&temp2, &negNpper, &temp2, &ctxtTvm);  // temp2 = -NPPER * ln(1 + ip)
+  doubleExp(&temp2, &powerTerm, &temp1, &ctxtTvm);
+  //realExp(&temp2, &powerTerm, &ctxtTvm);              // powerTerm = (1+ip)^(-NPPER)
+  //WP34S_ExpM1(&temp2, &temp1, &ctxtTvm);              // temp1 = (1+ip)^(-NPPER) - 1
+  realChangeSign(&temp1);                                // temp1 = 1 - (1+ip)^(-NPPER)
+
+  // Annuity factor = [1 - (1+ip)^(-NPPER)] / ip
+  realDivide(&temp1, &ip, &annuityFactor, &ctxtTvm);
+
+  // Possible loss of digits here could compute:
+  //    e^(ln1p(ip*p) + ln(PMT * annuityFactor))
+
+  // Payment timing factor = (1 + ip*p)
+  realFMA(&ip, p, const_1, &temp2, &ctxtTvm);
+
+  // PV from payments = (1 + ip*p) * PMT * annuityFactor
+  realMultiply(&temp2, pmt, &temp1, &ctxtTvm);
+  realMultiply(&temp1, &annuityFactor, &temp3, &ctxtTvm);
+
+  // PV from FV = FV * (1+ip)^(-NPPER)
+  // PV = -(payment part + FV part)
+  realFMA(fv, &powerTerm, &temp3, pv, &ctxtTvm);
+  realChangeSign(pv);
+
+  return 0;
 }
 
 // Calculate Future Value (FV)
 // FV = -PV*(1+ip)^NPPER - (1+ip*p) * (PMT/ip) * [(1+ip)^NPPER - 1]
 // Special case when ip = 0: FV = -PV - PMT*NPPER
-static int calculateFVAtContext(const real_t *pv,
-                                const real_t *iPercentPerYear,
-                                const real_t *npper,
-                                const real_t *paymentPerYear,
-                                const real_t *pmt,
-                                const real_t *compoundPerYear,
-                                const real_t *p,
-                                real_t *fv,
-                                int32_t *cancellationLoss,
-                                realContext_t *realContext) {
-  real_t annuityFactor, exponent, ip, paymentFactor, paymentPart, powerMinusOne, powerTerm, sum;
-  int error = 0;
-
-  *cancellationLoss = 0;
-  calculateEffectiveRate(iPercentPerYear, compoundPerYear, paymentPerYear, &ip, &error, realContext);
-  if(error != 0) {
-    return error;
-  }
-
-  if(realIsZero(&ip)) {
-    // FV = -PV - PMT*NPPER
-    realMultiply(pmt, npper, &paymentPart, realContext);
-    realAdd(&paymentPart, pv, fv, realContext);
-    tvmRecordCancellation(&paymentPart, pv, fv, cancellationLoss);
-    realChangeSign(fv);
-    return 0;
-  }
-
-  WP34S_Ln1P(&ip, &exponent, realContext);
-  realMultiply(&exponent, npper, &exponent, realContext);
-  doubleExp(&exponent, &powerTerm, &powerMinusOne, realContext);
-  realFMA(&ip, p, const_1, &paymentFactor, realContext);
-
-  if(realCompareGreaterThan(&exponent, const_100)) {
-    real_t coefficient, negativeGrowthPart;
-    realMultiply(&paymentFactor, pmt, &paymentPart, realContext);
-    realDivide(&paymentPart, &ip, &paymentPart, realContext);
-    realAdd(pv, &paymentPart, &coefficient, realContext);
-    tvmRecordCancellation(pv, &paymentPart, &coefficient, cancellationLoss);
-    if(realIsZero(&coefficient)) {
-      realCopy(&paymentPart, fv);
-    }
-    else {
-      realMultiply(&powerTerm, &coefficient, &negativeGrowthPart, realContext);
-      realChangeSign(&negativeGrowthPart);
-      realAdd(&paymentPart, &negativeGrowthPart, fv, realContext);
-      tvmRecordCancellation(&paymentPart, &negativeGrowthPart, fv, cancellationLoss);
-    }
-  }
-  else {
-    real_t presentPart;
-    realDivide(&powerMinusOne, &ip, &annuityFactor, realContext);
-    realMultiply(&paymentFactor, pmt, &paymentPart, realContext);
-    realMultiply(&paymentPart, &annuityFactor, &paymentPart, realContext);
-    realMultiply(pv, &powerTerm, &presentPart, realContext);
-    realAdd(&presentPart, &paymentPart, &sum, realContext);
-    tvmRecordCancellation(&presentPart, &paymentPart, &sum, cancellationLoss);
-    realMinus(&sum, fv, realContext);
-  }
-
-  return 0;
-}
-
-
 int calculateFV(const real_t *pv,
                 const real_t *iPercentPerYear,
                 const real_t *npper,
@@ -326,88 +209,58 @@ int calculateFV(const real_t *pv,
                 const real_t *compoundPerYear,
                 const real_t *p,
                 real_t *fv) {
-  int32_t cancellationLoss;
-  int error = calculateFVAtContext(pv, iPercentPerYear, npper, paymentPerYear, pmt, compoundPerYear, p, fv, &cancellationLoss, &ctxtReal51);
-  if(error == 0 && cancellationLoss > 7) {
-    error = calculateFVAtContext(pv, iPercentPerYear, npper, paymentPerYear, pmt, compoundPerYear, p, fv, &cancellationLoss, &ctxtReal75);
+  ensureTvmContext();
+  real_t ip, temp1, temp2, temp3, powerTerm, annuityFactor;
+  int error = 0;
+
+  calculateEffectiveRate(iPercentPerYear, compoundPerYear, paymentPerYear, &ip, &error);
+  if(error != 0) {
+    return error;
   }
-  return error;
+
+  // Check if ip ≈ 0 (use special formula)
+  if(realCompareAbsLessThan(&ip, const_1e_37)) {
+    // FV = -PV - PMT*NPPER
+    realFMA(pmt, npper, pv, fv, &ctxtTvm);
+    realChangeSign(fv);
+    return 0;
+  }
+
+  // General case: ip ≠ 0
+  // Calculate (1 + ip)^NPPER
+  {
+    real_t temp_ln;
+    WP34S_Ln1P(&ip, &temp_ln, &ctxtTvm);                 // temp_ln = ln(1 + ip)
+    realMultiply(&temp_ln, npper, &temp_ln, &ctxtTvm);   // temp_ln = npper * ln(1 + ip)
+    doubleExp(&temp_ln, &powerTerm, &temp2, &ctxtTvm);
+    //realExp(&temp_ln, &powerTerm, &ctxtTvm);             // powerTerm = (1+ip)^npper
+    //WP34S_ExpM1(&temp_ln, &temp2, &ctxtTvm);             // temp2 = (1+ip)^npper - 1
+  }
+
+  // FV from PV = -PV * (1+ip)^NPPER
+  realMultiply(pv, &powerTerm, &temp1, &ctxtTvm);
+  realChangeSign(&temp1);
+
+  // Annuity factor = [(1+ip)^NPPER - 1] / ip
+  realDivide(&temp2, &ip, &annuityFactor, &ctxtTvm);
+
+  // Payment timing factor = (1 + ip*p)
+  realFMA(&ip, p, const_1, &temp3, &ctxtTvm);
+
+  // FV from payments = (1 + ip*p) * PMT * annuityFactor
+  // FV = PV part - payment part
+  realMultiply(&temp3, pmt, &temp2, &ctxtTvm);
+  // fv = temp1 - (temp2 x &annuityFactor) = - ((temp2 x &annuityFactor) - temp1) = - [ (temp2 x &annuityFactor) + (-temp1) ] = - FMA[ temp2, &annuityFactor, - temp1 ]
+  realChangeSign(&temp1);
+  realFMA(&temp2, &annuityFactor, &temp1, fv, &ctxtTvm);
+  realChangeSign(fv);
+
+  return 0;
 }
 
 // Calculate Payment (PMT)
 // PMT = -[PV + FV*(1+ip)^(-NPPER)] * ip / [(1+ip*p) * (1-(1+ip)^(-NPPER))]
 // Special case when ip = 0: PMT = -(PV + FV) / NPPER
-static int calculatePMTAtContext(const real_t *pv,
-                                 const real_t *fv,
-                                 const real_t *iPercentPerYear,
-                                 const real_t *npper,
-                                 const real_t *paymentPerYear,
-                                 const real_t *compoundPerYear,
-                                 const real_t *p,
-                                 real_t *pmt,
-                                 int32_t *cancellationLoss,
-                                 realContext_t *realContext) {
-  real_t denominator, exponent, ip, numerator, paymentFactor;
-  int error = 0;
-
-  *cancellationLoss = 0;
-  // Check for zero periods
-  if(realIsZero(npper)) {
-    return tvmRangeError(2);
-  }
-
-  calculateEffectiveRate(iPercentPerYear, compoundPerYear, paymentPerYear, &ip, &error, realContext);
-  if(error != 0) {
-    return error;
-  }
-
-  if(realIsZero(&ip)) {
-    // PMT = -(PV + FV) / NPPER
-    realAdd(pv, fv, &numerator, realContext);
-    tvmRecordCancellation(pv, fv, &numerator, cancellationLoss);
-    realDivide(&numerator, npper, pmt, realContext);
-    realChangeSign(pmt);
-    return 0;
-  }
-
-  WP34S_Ln1P(&ip, &exponent, realContext);
-  realMultiply(&exponent, npper, &exponent, realContext);
-  realChangeSign(&exponent);
-  realFMA(&ip, p, const_1, &paymentFactor, realContext);
-
-  if(realCompareGreaterThan(&exponent, const_100)) {
-    real_t inversePower, inversePowerMinusOne, presentPart;
-    realChangeSign(&exponent);
-    doubleExp(&exponent, &inversePower, &inversePowerMinusOne, realContext);
-    realFMA(pv, &inversePower, fv, &numerator, realContext);
-    realMultiply(pv, &inversePower, &presentPart, realContext);
-    tvmRecordCancellation(&presentPart, fv, &numerator, cancellationLoss);
-    realChangeSign(&inversePowerMinusOne);
-    realMultiply(&paymentFactor, &inversePowerMinusOne, &denominator, realContext);
-    realMultiply(&numerator, &ip, &numerator, realContext);
-  }
-  else {
-    real_t annuityFactor, futurePart, powerMinusOne, powerTerm;
-    doubleExp(&exponent, &powerTerm, &powerMinusOne, realContext);
-    realMultiply(fv, &powerTerm, &futurePart, realContext);
-    realAdd(pv, &futurePart, &numerator, realContext);
-    tvmRecordCancellation(pv, &futurePart, &numerator, cancellationLoss);
-    realChangeSign(&powerMinusOne);
-    realDivide(&powerMinusOne, &ip, &annuityFactor, realContext);
-    realMultiply(&paymentFactor, &annuityFactor, &denominator, realContext);
-    realChangeSign(&numerator);
-  }
-
-  if(realIsZero(&denominator)) {
-    return tvmRangeError(0);
-  }
-
-  realDivide(&numerator, &denominator, pmt, realContext);
-
-  return 0;
-}
-
-
 int calculatePMT(const real_t *pv,
                  const real_t *fv,
                  const real_t *iPercentPerYear,
@@ -416,12 +269,62 @@ int calculatePMT(const real_t *pv,
                  const real_t *compoundPerYear,
                  const real_t *p,
                  real_t *pmt) {
-  int32_t cancellationLoss;
-  int error = calculatePMTAtContext(pv, fv, iPercentPerYear, npper, paymentPerYear, compoundPerYear, p, pmt, &cancellationLoss, &ctxtReal51);
-  if(error == 0 && cancellationLoss > 7) {
-    error = calculatePMTAtContext(pv, fv, iPercentPerYear, npper, paymentPerYear, compoundPerYear, p, pmt, &cancellationLoss, &ctxtReal75);
+  ensureTvmContext();
+  real_t ip, temp1, temp2, temp3, negNpper, powerTerm, numerator, denominator;
+  int error = 0;
+
+  // Check for zero periods
+  if(realIsZero(npper)) {
+    return tvmRangeError(2);
   }
-  return error;
+
+  calculateEffectiveRate(iPercentPerYear, compoundPerYear, paymentPerYear, &ip, &error);
+  if(error != 0) {
+    return error;
+  }
+
+  // Check if ip ≈ 0 (use special formula)
+  if(realCompareAbsLessThan(&ip, const_1e_37)) {
+    // PMT = -(PV + FV) / NPPER
+    realAdd(pv, fv, &temp1, &ctxtTvm);
+    realDivide(&temp1, npper, pmt, &ctxtTvm);
+    realChangeSign(pmt);
+    return 0;
+  }
+
+  // General case: ip ≠ 0
+  // Calculate (1 + ip)^(-NPPER)
+  realCopy(npper, &negNpper);
+  realChangeSign(&negNpper);
+   {
+    real_t temp_ln;
+    WP34S_Ln1P(&ip, &temp_ln, &ctxtTvm);                    // temp_ln = ln(1 + ip)
+    realMultiply(&temp_ln, &negNpper, &temp_ln, &ctxtTvm);  // temp_ln = -npper * ln(1 + ip)
+    doubleExp(&temp_ln, &powerTerm, &temp3, &ctxtTvm);
+    //realExp(&temp_ln, &powerTerm, &ctxtTvm);                // powerTerm = (1+ip)^(-npper)
+    //WP34S_ExpM1(&temp_ln, &temp3, &ctxtTvm);                // temp3 = (1+ip)^(-npper) - 1
+    realChangeSign(&temp3);                                    // temp3 = 1 - (1+ip)^(-npper)
+  }
+
+
+  // Numerator = -[PV + FV*(1+ip)^(-NPPER)] * ip
+  realFMA(fv, &powerTerm, pv, &temp2, &ctxtTvm);
+  realMultiply(&temp2, &ip, &numerator, &ctxtTvm);
+  realChangeSign(&numerator);
+
+  // Denominator = (1+ip*p) * [1-(1+ip)^(-NPPER)]
+  realFMA(&ip, p, const_1, &temp2, &ctxtTvm);
+  realMultiply(&temp2, &temp3, &denominator, &ctxtTvm);
+
+  // Check for zero denominator
+  if(realIsZero(&denominator)) {
+    return tvmRangeError(0);
+  }
+
+  // PMT = numerator / denominator
+  realDivide(&numerator, &denominator, pmt, &ctxtTvm);
+
+  return 0;
 }
 
 // Calculate Number of Payment Periods (NPPER)
@@ -430,94 +333,6 @@ int calculatePMT(const real_t *pv,
 //         where A = -FV*ip + PMT*(1+ip*p)
 //               B = PV*ip + PMT*(1+ip*p)
 // Case 3: ip = 0: NPPER = -(PV + FV) / PMT
-static int calculateNPPERAtContext(const real_t *pv,
-                                   const real_t *fv,
-                                   const real_t *iPercentPerYear,
-                                   const real_t *paymentPerYear,
-                                   const real_t *pmt,
-                                   const real_t *compoundPerYear,
-                                   const real_t *p,
-                                   real_t *npper,
-                                   int32_t *cancellationLoss,
-                                   realContext_t *realContext) {
-  real_t a, aTerm, b, bTerm, delta, ip, lnBase, lnRatio, paymentFactor, paymentTerm, ratioDelta, temp;
-  int error = 0;
-
-  *cancellationLoss = 0;
-  calculateEffectiveRate(iPercentPerYear, compoundPerYear, paymentPerYear, &ip, &error, realContext);
-  if(error != 0) {
-    return error;
-  }
-
-  if(realIsZero(&ip)) {
-    // Case 3: NPPER = -(PV + FV) / PMT
-    if(realIsZero(pmt)) {
-      return tvmRangeError(0);
-    }
-    realAdd(pv, fv, &temp, realContext);
-    tvmRecordCancellation(pv, fv, &temp, cancellationLoss);
-    realDivide(&temp, pmt, npper, realContext);
-    realChangeSign(npper);
-    return 0;
-  }
-
-  WP34S_Ln1P(&ip, &lnBase, realContext);
-  if(realIsZero(&lnBase)) {
-    return tvmRangeError(0);
-  }
-
-  // Check if PMT = 0 (simple compound interest)
-  if(realIsZero(pmt)) {
-    real_t fvMagnitude, pvMagnitude;
-    // Case 1: NPPER = ln(-FV/PV) / ln(1+ip)
-    if(realIsZero(pv)) {
-      return tvmRangeError(7);
-    }
-    if(realIsZero(fv) || realIsNegative(fv) == realIsNegative(pv)) {
-      return tvmRangeError(4);
-    }
-    realCopy(fv, &fvMagnitude);
-    realCopy(pv, &pvMagnitude);
-    realSetPositiveSign(&fvMagnitude);
-    realSetPositiveSign(&pvMagnitude);
-    realSubtract(&fvMagnitude, &pvMagnitude, &delta, realContext);
-    tvmRecordCancellation(&fvMagnitude, &pvMagnitude, &delta, cancellationLoss);
-    realDivide(&delta, &pvMagnitude, &ratioDelta, realContext);
-    WP34S_Ln1P(&ratioDelta, &lnRatio, realContext);
-    realDivide(&lnRatio, &lnBase, npper, realContext);
-    return 0;
-  }
-
-  // Case 2: PMT ≠ 0, ip ≠ 0
-  realFMA(&ip, p, const_1, &paymentFactor, realContext);
-  realCopy(fv, &temp);
-  realChangeSign(&temp);
-  realMultiply(pmt, &paymentFactor, &paymentTerm, realContext);
-  realMultiply(&temp, &ip, &aTerm, realContext);
-  realFMA(&temp, &ip, &paymentTerm, &a, realContext);
-  tvmRecordCancellation(&aTerm, &paymentTerm, &a, cancellationLoss);
-  realMultiply(pv, &ip, &bTerm, realContext);
-  realFMA(pv, &ip, &paymentTerm, &b, realContext);
-  tvmRecordCancellation(&bTerm, &paymentTerm, &b, cancellationLoss);
-  if(realIsZero(&b)) {
-    return tvmRangeError(0);
-  }
-  if(realIsZero(&a) || realIsNegative(&a) != realIsNegative(&b)) {
-    return tvmRangeError(3);  // No solution
-  }
-
-  realAdd(pv, fv, &delta, realContext);
-  tvmRecordCancellation(pv, fv, &delta, cancellationLoss);
-  realMultiply(&delta, &ip, &delta, realContext);
-  realChangeSign(&delta);
-  realDivide(&delta, &b, &ratioDelta, realContext);
-  WP34S_Ln1P(&ratioDelta, &lnRatio, realContext);
-  realDivide(&lnRatio, &lnBase, npper, realContext);
-
-  return 0;
-}
-
-
 int calculateNPPER(const real_t *pv,
                    const real_t *fv,
                    const real_t *iPercentPerYear,
@@ -526,12 +341,92 @@ int calculateNPPER(const real_t *pv,
                    const real_t *compoundPerYear,
                    const real_t *p,
                    real_t *npper) {
-  int32_t cancellationLoss;
-  int error = calculateNPPERAtContext(pv, fv, iPercentPerYear, paymentPerYear, pmt, compoundPerYear, p, npper, &cancellationLoss, &ctxtReal51);
-  if(error == 0 && cancellationLoss > 7) {
-    error = calculateNPPERAtContext(pv, fv, iPercentPerYear, paymentPerYear, pmt, compoundPerYear, p, npper, &cancellationLoss, &ctxtReal75);
+  ensureTvmContext();
+  real_t ip, temp1, temp2, a, b, ratio, lnRatio, lnBase;
+  int error = 0;
+
+  calculateEffectiveRate(iPercentPerYear, compoundPerYear, paymentPerYear, &ip, &error);
+  if(error != 0) {
+    return error;
   }
-  return error;
+
+  // Check if ip ≈ 0 (use special formula)
+  if(realCompareAbsLessThan(&ip, const_1e_37)) {
+    // Case 3: NPPER = -(PV + FV) / PMT
+    if(realIsZero(pmt)) {
+      return tvmRangeError(0);
+    }
+    realAdd(pv, fv, &temp1, &ctxtTvm);
+    realDivide(&temp1, pmt, npper, &ctxtTvm);
+    realChangeSign(npper);
+    return 0;
+  }
+
+  // Check if PMT = 0 (simple compound interest)
+  if(realIsZero(pmt)) {
+    // Case 1: NPPER = ln(-FV/PV) / ln(1+ip)
+    // Check for PV = 0 before division
+    if(realIsZero(pv)) {
+      return tvmRangeError(7);
+    }
+
+    realDivide(fv, pv, &ratio, &ctxtTvm);
+    realChangeSign(&ratio);
+
+    // Check for non-positive argument to ln
+    if(!realIsPositive(&ratio)) {
+      return tvmRangeError(4);
+    }
+
+    WP34S_Ln(&ratio, &lnRatio, &ctxtTvm);
+    WP34S_Ln1P(&ip, &lnBase, &ctxtTvm);
+
+    // Check for zero denominator (should not happen for valid ip, but check anyway)
+    if(realIsZero(&lnBase)) {
+      return tvmRangeError(0);
+    }
+
+    realDivide(&lnRatio, &lnBase, npper, &ctxtTvm);
+    return 0;
+  }
+
+  // Case 2: PMT ≠ 0, ip ≠ 0
+  // Calculate A = -FV*ip + PMT*(1+ip*p)
+  realMultiply(fv, &ip, &temp1, &ctxtTvm);
+  realChangeSign(&temp1);
+  realFMA(&ip, p, const_1, &temp2, &ctxtTvm);
+  realFMA(pmt, &temp2, &temp1, &a, &ctxtTvm);
+
+  // Calculate B = PV*ip + PMT*(1+ip*p)
+  realMultiply(pv, &ip, &temp1, &ctxtTvm);
+  //realFMA(&ip, p, const_1, &temp2, &ctxtTvm);
+  realFMA(pmt, &temp2, &temp1, &b, &ctxtTvm);
+
+  // Check for zero denominator
+  if(realIsZero(&b)) {
+    return tvmRangeError(0);
+  }
+
+  // Calculate ratio = A / B
+  realDivide(&a, &b, &ratio, &ctxtTvm);
+
+  // Check for non-positive argument to ln
+  if(!realIsPositive(&ratio)) {
+    return tvmRangeError(3);  // No solution
+  }
+
+  // NPPER = ln(A/B) / ln(1+ip)
+  WP34S_Ln(&ratio, &lnRatio, &ctxtTvm);
+  WP34S_Ln1P(&ip, &lnBase, &ctxtTvm);
+
+  // Check for zero denominator
+  if(realIsZero(&lnBase)) {
+    return tvmRangeError(0);
+  }
+
+  realDivide(&lnRatio, &lnBase, npper, &ctxtTvm);
+
+  return 0;
 }
 
 // Calculate Payment Periods per Annum (PPER/a)
@@ -549,18 +444,18 @@ int calculatePPER(const real_t *pv,
                   const real_t *compoundPerYear,
                   const real_t *p,
                   real_t *paymentPerYear) {
-  realContext_t *realContext = &ctxtReal39;
-  real_t delta, fvMagnitude, ic, lnBase, lnRatio, lnTarget, pvMagnitude, ratio, ratioDelta, temp1;
+  ensureTvmContext();
+  real_t ic, temp1, temp2, lnBase, lnTarget, ratio;
   real_t ip_effective;
 
   // Check for zero compounding frequency
-  if(realIsSpecial(compoundPerYear) || realIsZero(compoundPerYear) || realIsNegative(compoundPerYear)) {
+  if(realIsZero(compoundPerYear)) {
     return tvmRangeError(6);
   }
 
   // Calculate ic = (I%/a / 100) / CPER/a
-  realDivide(iPercentPerYear, const_100, &ic, realContext);
-  realDivide(&ic, compoundPerYear, &ic, realContext);
+  realDivide(iPercentPerYear, const_100, &ic, &ctxtTvm);
+  realDivide(&ic, compoundPerYear, &ic, &ctxtTvm);
 
   // Calculate effective interest rate ip from the TVM parameters
   // For PMT = 0 (simple compound interest): ip = (-FV/PV)^(1/NPPER) - 1
@@ -574,17 +469,21 @@ int calculatePPER(const real_t *pv,
       return tvmRangeError(2);
     }
 
-    if(realIsZero(fv) || realIsNegative(fv) == realIsNegative(pv)) {
+    // ip = (-FV/PV)^(1/NPPER) - 1
+    realDivide(fv, pv, &temp1, &ctxtTvm);
+    realChangeSign(&temp1);
+
+    if(!realIsPositive(&temp1)) {
       return tvmRangeError(3);
     }
 
-    realCopyAbs(fv, &fvMagnitude);
-    realCopyAbs(pv, &pvMagnitude);
-    realSubtract(&fvMagnitude, &pvMagnitude, &delta, realContext);
-    realDivide(&delta, &pvMagnitude, &ratioDelta, realContext);
-    WP34S_Ln1P(&ratioDelta, &lnRatio, realContext);
-    realDivide(&lnRatio, npper, &lnRatio, realContext);
-    WP34S_ExpM1(&lnRatio, &ip_effective, realContext);
+    realDivide(const_1, npper, &temp2, &ctxtTvm);
+    {
+      real_t temp_ln;
+      WP34S_Ln(&temp1, &temp_ln, &ctxtTvm);
+      realMultiply(&temp_ln, &temp2, &temp_ln, &ctxtTvm);
+      WP34S_ExpM1(&temp_ln, &ip_effective, &ctxtTvm);
+    }
 
   }
   else {
@@ -595,37 +494,39 @@ int calculatePPER(const real_t *pv,
     return tvmRangeError(3);  // Use I%/a solver first for payment cases
   }
 
-  // Exact zero makes PPER/a indeterminate.
-  if(realIsZero(&ic)) {
+  // Check if ic ≈ 0
+  if(realCompareAbsLessThan(&ic, const_1e_37)) {
+    // When ic ≈ 0, any PPER/a works (indeterminate)
     return tvmRangeError(3);
   }
 
-  // Exact equality gives PPER/a = CPER/a.
-  if(realCompareEqual(&ip_effective, &ic)) {
+  // Check if ip ≈ ic (special case: PPER/a = CPER/a)
+  realSubtract(&ip_effective, &ic, &temp1, &ctxtTvm);
+  if(realCompareAbsLessThan(&temp1, const_1e_37)) {
     realCopy(compoundPerYear, paymentPerYear);
     return 0;
   }
 
   // General case: PPER/a = CPER/a * ln(1 + ic) / ln(1 + ip)
-  realAdd(&ic, const_1, &temp1, realContext);
+  realAdd(&ic, const_1, &temp1, &ctxtTvm);
   if(!realIsPositive(&temp1)) {
     return tvmRangeError(4);
   }
-  WP34S_Ln1P(&ic, &lnBase, realContext);
+  WP34S_Ln1P(&ic, &lnBase, &ctxtTvm);
 
-  realAdd(&ip_effective, const_1, &temp1, realContext);
+  realAdd(&ip_effective, const_1, &temp1, &ctxtTvm);
   if(!realIsPositive(&temp1)) {
     return tvmRangeError(4);
   }
-  WP34S_Ln1P(&ip_effective, &lnTarget, realContext);
+  WP34S_Ln1P(&ip_effective, &lnTarget, &ctxtTvm);
 
   if(realIsZero(&lnTarget)) {
     return tvmRangeError(0);
   }
 
   // PPER/a = CPER/a * ln(1+ic) / ln(1+ip)
-  realDivide(&lnBase, &lnTarget, &ratio, realContext);
-  realMultiply(compoundPerYear, &ratio, paymentPerYear, realContext);
+  realDivide(&lnBase, &lnTarget, &ratio, &ctxtTvm);
+  realMultiply(compoundPerYear, &ratio, paymentPerYear, &ctxtTvm);
 
   if(!realIsPositive(paymentPerYear)) {
     return tvmRangeError(3);
@@ -650,7 +551,7 @@ int calculateCPER(const real_t *pv,
                   real_t *compoundPerYear) {
   ensureTvmContext();
   real_t ip, ic, temp1, temp2;
-  real_t exponent, test_ip, error_val;
+  real_t exponent, test_ip, error_val, tolerance;
   int iterations = 0;
   const int maxIterations = 100;
 
@@ -694,6 +595,8 @@ int calculateCPER(const real_t *pv,
   // Iterative solution for CPER/a
   // Equation: (1 + (I%/a/100)/CPER)^(CPER/PPER) - 1 = ip
 
+  stringToReal("1e-36", &tolerance, &ctxtTvm);
+
   // Initial guess: CPER/a = PPER/a
   realCopy(paymentPerYear, compoundPerYear);
 
@@ -717,7 +620,7 @@ int calculateCPER(const real_t *pv,
     realSubtract(&test_ip, &ip, &error_val, &ctxtTvm);
 
     // Check convergence
-    if(realCompareAbsLessThan(&error_val, const_1e_37)) {
+    if(realCompareAbsLessThan(&error_val, &tolerance)) {
       return 0;
     }
 
@@ -1077,38 +980,38 @@ void fnTvmVar(uint16_t variable) {
 
 
 
-void tvmSyncIp(calcRegister_t written) {                      // automatic I%/a <-> i% coupling. i% is the engine's own rate per period: iA/pperA, and
+void tvmSyncIp(calcRegister_t written) {                      // automatic I%/a <-> i% coupling in 39 digits. i% is the engine's own rate per period: iA/pperA, and
   real_t v, pperA, cperA, r, t;                               // (1 + (iA/100)/pperA/r)^r - 1 when r = cperA/pperA differs from 1, the same expression tvmEquation uses
   real34ToReal(REGISTER_REAL34_DATA(RESERVED_VARIABLE_PPERONA), &pperA);
   real34ToReal(REGISTER_REAL34_DATA(RESERVED_VARIABLE_CPERONA), &cperA);
-  if(realIsZero(&pperA)) {                                    // no payment frequency is available for the conversion
+  if(realIsZero(&pperA)) {                                    // no payment frequency to convert with: leave the partner as it stands
     return;
   }
-  realDivide(&cperA, &pperA, &r, &ctxtReal51);
+  realDivide(&cperA, &pperA, &r, &ctxtReal39);
   if(written == RESERVED_VARIABLE_IPONA) {
     real34ToReal(REGISTER_REAL34_DATA(RESERVED_VARIABLE_IPONA), &v);
-    realDivide(&v, &pperA, &v, &ctxtReal51);
+    realDivide(&v, &pperA, &v, &ctxtReal39);
     if(!(realIsZero(&r) || realCompareEqual(const_1, &r))) {
-      realDivide(&v, const_100, &v, &ctxtReal51);
-      realDivide(&v, &r, &v, &ctxtReal51);
-      WP34S_Ln1P(&v, &t, &ctxtReal51);
-      realMultiply(&t, &r, &t, &ctxtReal51);
-      WP34S_ExpM1(&t, &v, &ctxtReal51);
-      realMultiply(&v, const_100, &v, &ctxtReal51);
+      realDivide(&v, const_100, &v, &ctxtReal39);
+      realDivide(&v, &r, &v, &ctxtReal39);
+      WP34S_Ln1P(&v, &t, &ctxtReal39);
+      realMultiply(&t, &r, &t, &ctxtReal39);
+      WP34S_ExpM1(&t, &v, &ctxtReal39);
+      realMultiply(&v, const_100, &v, &ctxtReal39);
     }
     realToReal34(&v, REGISTER_REAL34_DATA(RESERVED_VARIABLE_IP));
   }
   else {
     real34ToReal(REGISTER_REAL34_DATA(RESERVED_VARIABLE_IP), &v);
     if(!(realIsZero(&r) || realCompareEqual(const_1, &r))) {   // invert the above: iA = 100 * pperA * r * ((1 + i)^(1/r) - 1)
-      realDivide(&v, const_100, &v, &ctxtReal51);
-      WP34S_Ln1P(&v, &t, &ctxtReal51);
-      realDivide(&t, &r, &t, &ctxtReal51);
-      WP34S_ExpM1(&t, &v, &ctxtReal51);
-      realMultiply(&v, &r, &v, &ctxtReal51);
-      realMultiply(&v, const_100, &v, &ctxtReal51);
+      realDivide(&v, const_100, &v, &ctxtReal39);
+      WP34S_Ln1P(&v, &t, &ctxtReal39);
+      realDivide(&t, &r, &t, &ctxtReal39);
+      WP34S_ExpM1(&t, &v, &ctxtReal39);
+      realMultiply(&v, &r, &v, &ctxtReal39);
+      realMultiply(&v, const_100, &v, &ctxtReal39);
     }
-    realMultiply(&v, &pperA, &v, &ctxtReal51);
+    realMultiply(&v, &pperA, &v, &ctxtReal39);
     realToReal34(&v, REGISTER_REAL34_DATA(RESERVED_VARIABLE_IPONA));
   }
 }
@@ -1175,27 +1078,25 @@ void fnTvmEndMode(uint16_t unusedButMandatoryParameter) {
 
 
 void fnEff(uint16_t unusedButMandatoryParameter) {
-  real_t base, cperA, iA, tmp, work;
+  ensureTvmContext();
+  real_t iA, cperA, tmp;
   //no need to use tvmIKnown or tvmIChanges, as this is a simplistic output only, which takes the current cperA & iA and produces the effective rate. There is no situation where there is no values in these
     //   EFF = 100({[iA / 100cperA] + 1} ^ cperA - 1)
 
-  if(getRegisterAsRealQuiet(RESERVED_VARIABLE_IPONA, &iA) && getRegisterAsRealQuiet(RESERVED_VARIABLE_CPERONA, &cperA) &&
-     !realIsNaN(&iA) && !realIsSpecial(&cperA) && realCompareGreaterThan(&cperA, const_0)) {
-    realDivide(&iA, const_100, &tmp, &ctxtReal51);
-    realDivide(&tmp, &cperA, &tmp, &ctxtReal51);
-    realAdd(const_1, &tmp, &base, &ctxtReal51);
-    if(!realIsPositive(&base) || realIsZero(&base)) {
-      displayCalcErrorMessage(ERROR_OUT_OF_RANGE, ERR_REGISTER_LINE, REGISTER_X);
-      return;
-    }
-    WP34S_Ln1P(&tmp, &work, &ctxtReal51);
-    realMultiply(&work, &cperA, &work, &ctxtReal51);
-    WP34S_ExpM1(&work, &tmp, &ctxtReal51);
-    realMultiply(&tmp, const_100, &tmp, &ctxtReal51);
-
+  if(getRegisterAsRealQuiet(RESERVED_VARIABLE_IPONA, &iA) && getRegisterAsRealQuiet(RESERVED_VARIABLE_CPERONA, &cperA) && !realIsZero(&cperA)) {
     saveForUndo();
     thereIsSomethingToUndo = true;
     liftStack();
+
+    iA.exponent -= 2; // iA = iA / 100
+    realDivide(&iA, &cperA, &tmp, &ctxtReal39);
+    {
+      real_t temp2;
+      WP34S_Ln1P(&tmp, &temp2, &ctxtTvm);              // temp2 = ln(1 + tmp)
+      realMultiply(&temp2, &cperA, &temp2, &ctxtTvm);  // temp2 = cperA * ln(1 + tmp)
+      WP34S_ExpM1(&temp2, &tmp, &ctxtTvm);             // tmp = exp(cperA * ln(1 + tmp)) - 1
+    }
+    tmp.exponent += 2; // tmp = tmp * 100
 
     reallocateRegister(REGISTER_X, dtReal34, 0, amNone);
     convertRealToReal34ResultRegister(&tmp, REGISTER_X);
@@ -1211,26 +1112,22 @@ void fnEff(uint16_t unusedButMandatoryParameter) {
 
 
 void fnEffToI(uint16_t unusedButMandatoryParameter) {
-  real_t base, cperA, iEFF, tmp, work;
+  ensureTvmContext();
+  real_t iEFF, tmp, cperA, t2;
   //no need to use tvmIKnown or tvmIChanges, as this is a simplistic output only, which takes the current cperA & iA and produces the effective rate. There is no situation where there is no values in these
     // iA = {[(EFF / 100 + 1) ^ (1/cperA) ] - 1 } 100 * cperA
 
-  if(getRegisterAsRealQuiet(REGISTER_X, &iEFF) && getRegisterAsRealQuiet(RESERVED_VARIABLE_CPERONA, &cperA) &&
-     !realIsNaN(&iEFF) && !realIsSpecial(&cperA) && realCompareGreaterThan(&cperA, const_0)) {
-    realDivide(&iEFF, const_100, &tmp, &ctxtReal51);
-    realAdd(const_1, &tmp, &base, &ctxtReal51);
-    if(!realIsPositive(&base) || realIsZero(&base)) {
-      displayCalcErrorMessage(ERROR_OUT_OF_RANGE, ERR_REGISTER_LINE, REGISTER_X);
-      return;
-    }
-    WP34S_Ln1P(&tmp, &work, &ctxtReal51);
-    realDivide(&work, &cperA, &work, &ctxtReal51);
-    WP34S_ExpM1(&work, &tmp, &ctxtReal51);
-    realMultiply(&tmp, const_100, &tmp, &ctxtReal51);
-    realMultiply(&tmp, &cperA, &tmp, &ctxtReal51);
-
+  if(getRegisterAsRealQuiet(REGISTER_X, &iEFF) && getRegisterAsRealQuiet(RESERVED_VARIABLE_CPERONA, &cperA) && !realIsZero(&cperA) && realIsPositive(&iEFF)) {
     saveForUndo();
     thereIsSomethingToUndo = true;
+
+    iEFF.exponent -= 2; // iEFF = iEFF / 100
+    WP34S_Ln1P(&iEFF, &tmp, &ctxtReal39);
+
+    realDivide(&tmp, &cperA, &t2, &ctxtReal39);
+    WP34S_ExpM1(&t2, &tmp, &ctxtReal39);
+    tmp.exponent += 2; // tmp = tmp * 100
+    realMultiply(&tmp, &cperA, &tmp, &ctxtReal39);
 
     realToReal34(&tmp, REGISTER_REAL34_DATA(RESERVED_VARIABLE_IPONA));
     tvmSyncIp(RESERVED_VARIABLE_IPONA);
@@ -1242,7 +1139,7 @@ void fnEffToI(uint16_t unusedButMandatoryParameter) {
   else {
     displayCalcErrorMessage(ERROR_OUT_OF_RANGE, ERR_REGISTER_LINE, REGISTER_X);
     #if (EXTRA_INFO_ON_CALC_ERROR == 1)
-      moreInfoOnError("In function fnEffToI:", "cannot compute I%/a ", "with current cp/a and EFF%/a", NULL);
+      moreInfoOnError("In function fnEffToI:", "cannot compute I%/a ", "with parameters n = 0 & EFF/a < 0 ", NULL);
     #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
   }
 }
@@ -1306,7 +1203,7 @@ void tvmEquation(calcRegister_t variable, real_t *ioVal, real_t *derivative) {
   /*
     The plan is to find an interest rate iM which,
     when compounded pperA times in a year, gives iAER.
-    (AER means annual effective rate.)
+    (AER stands for annual effective rate.)
     iAER can be found like this:
     1 + iAER = (1 + (iA/100)/cperA)^cperA
     Also,
