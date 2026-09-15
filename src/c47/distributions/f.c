@@ -123,61 +123,6 @@
   }
 
 
-  static void fLogBeta(const real_t *a, const real_t *b, real_t *res, realContext_t *realContext) {
-    real_t aa, bb, x, sumA, sumB, sumAB, rA, rB, rAB, term, correction;
-
-    realCopy(a, &aa);
-    realCopy(b, &bb);
-    realSetZero(&correction);
-    if(realCompareLessThan(&aa, const_1)) {
-      realDivide(&bb, &aa, &term, realContext);
-      WP34S_Ln1P(&term, &term, realContext);
-      realAdd(&correction, &term, &correction, realContext);
-      realAdd(&aa, const_1, &aa, realContext);
-    }
-    if(realCompareLessThan(&bb, const_1)) {
-      realDivide(&aa, &bb, &term, realContext);
-      WP34S_Ln1P(&term, &term, realContext);
-      realAdd(&correction, &term, &correction, realContext);
-      realAdd(&bb, const_1, &bb, realContext);
-    }
-
-    realSubtract(&aa, const_1, &x, realContext);
-    WP34S_LanczosSum(&x, const_29, &sumA, realContext);
-    realSubtract(&bb, const_1, &x, realContext);
-    WP34S_LanczosSum(&x, const_29, &sumB, realContext);
-    realAdd(&aa, &bb, &rAB, realContext);
-    realSubtract(&rAB, const_1, &x, realContext);
-    WP34S_LanczosSum(&x, const_29, &sumAB, realContext);
-
-    WP34S_Ln(&sumA, &sumA, realContext);
-    WP34S_Ln(&sumB, &sumB, realContext);
-    WP34S_Ln(&sumAB, &sumAB, realContext);
-    realAdd(&aa, const_gammaRm1, &rA, realContext);
-    realAdd(&bb, const_gammaRm1, &rB, realContext);
-    realAdd(&rAB, const_gammaRm1, &rAB, realContext);
-
-    realDivide(&bb, &rA, &term, realContext);
-    WP34S_Ln1P(&term, &term, realContext);
-    realSubtract(&aa, const_1on2, &x, realContext);
-    realMultiply(&term, &x, &term, realContext);
-    realSubtract(&correction, &term, &correction, realContext);
-    realDivide(&aa, &rB, &term, realContext);
-    WP34S_Ln1P(&term, &term, realContext);
-    realSubtract(&bb, const_1on2, &x, realContext);
-    realMultiply(&term, &x, &term, realContext);
-    realSubtract(&correction, &term, &correction, realContext);
-    WP34S_Ln(&rAB, &term, realContext);
-    realMultiply(&term, const_1on2, &term, realContext);
-    realSubtract(&correction, &term, &correction, realContext);
-    realSubtract(&correction, const_gammaRm1, &correction, realContext);
-
-    realAdd(&sumA, &sumB, &term, realContext);
-    realSubtract(&term, &sumAB, &term, realContext);
-    realAdd(&term, &correction, res, realContext);
-  }
-
-
   static void fLogitToBetaPair(const real_t *logit, real_t *y, real_t *z, realContext_t *realContext) {
     real_t exponential, denominator, value;
 
@@ -205,7 +150,7 @@
     realSetOne(&directThreshold);
     directThreshold.exponent = 5;
     if(realCompareLessThan(a, &directThreshold) || realCompareLessThan(b, &directThreshold)) {
-      fLogBeta(a, b, &term, realContext);
+      C47_LnBetaPositiveReal(a, b, &term);
       realCopy(logit, &x);
       if(realIsNegative(&x)) {
         realExp(&x, &v, realContext);
