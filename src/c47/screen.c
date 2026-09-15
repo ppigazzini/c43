@@ -81,27 +81,36 @@ bool_t blockMonitoring = false;
   //  manual GitLab h2x/c47-wiki repo, every branch, unique by commit id.
   //  pages  GitLab h2x/c47-wiki project events, target_type WikiPage::Meta, by author.
   //  Each total is the sum of the three.
-  //Coders: c43 00.109.04.00a3.Internal f3ae371 plus the unmerged branches. Doccers: c47-wiki manual repo plus c47-wiki page edits. Testers and porters are not tracked in git.
+  //Coders: c43 00.109.04.00a3.Internal 0ba17d1 plus the unmerged branches, every commit touching a path outside docs/. Doccers: the docs/ only commits of that same base,
+  //plus the c47-wiki manual repo and its wiki page edits. A commit touching both counts as code. Testers and porters are not tracked in git. Robbert Jan leads the
+  //doccers by decision, not by his count.
   //Bands are commit counts: 400+ over four hundred, 100+ over one hundred, the plain band the rest. Within a band, most commits first.
-  TO_QSPI static const char whoStr2[] = "Coders 400+ :" spc1 "Jaco Mostert," spc1 "Martin Lorang," spc1 "MihailJP," spc1 "Paul Dale."
-                                       "\n"
-                                       "Coders 100+ :" spc1 "Didier Lachieze," spc1 "Walter Bonin," spc1 "Benjamin Titmus," spc1 "   Pasquale Pigazzini," spc1
-                                       "David Emerson."
-                                       "\n"
-                                       "Coders      :" spc1 "Warren Young," spc1 "Bj" STD_o_DIARESIS "rn Jadelius," spc1 "Ralf Ahlbrink," spc1 "      Philippe Martens," spc1
-                                       "Gert Menke," spc1 "John Boydon," spc1 "Ian Abbott," spc1 "R" STD_e_ACUTE "my      Trotin," spc1 "fridlmue," spc1 "Dani Rau," spc1
-                                       "Harald Overbeek," spc1 "Will Rutherdale," spc1 "  Nigel Dowrick," spc1 "Sviatoslav Feshchenko," spc1 "H" STD_a_RING "kon Hansen."
-                                       "\n"
-                                       "Doccers 400+:" spc1 "Robbert Jan van Meenen," spc1 "Ralf Ahlbrink."
-                                       "\n"
-                                       "Doccers     :" spc1 "Hartmut Bromkamp," spc1 "Mike Leffel," spc1 "Jaco Mostert," spc1 "Marcel Dan," spc1
-                                       "H" STD_a_RING "kon Hansen," spc1 "Michael Peter," spc1 "A. Vosough," spc1 "Will Rutherdale," spc1 "Martin Lorang," spc
-                                       "Warren Young," spc "Philippe Martens." spc
-                                       "Testers:" spc "Barry Mead." spc1
-                                       "Porters:" spc1 "Marcel Dan" spc "(iOS, Android, Web)," spc1 "paletochen" spc "(Android)," spc1
-                                       "Pasquale Pigazzini" spc "(Android)."
-                                       "\n"
-                                       "(commits 04Sep2026)";
+  //Justified by _Project_Improvements/_scratch/credits/justify.py: it breaks only at a space and sizes the gaps from the tinyFont table, so every line but a band's last
+  //ends on x=379 and the wrapped lines start on x=13. The only blank glyphs are 2, 4 and 6 px wide, so a line that cannot divide evenly takes its remainder as 2 px more
+  //on some gaps. Regenerate with the script rather than editing the spacing by hand.
+  TO_QSPI static const char whoStr2[] = "Coders 400+" spc ":" spc STD_SPACE_4_PER_EM "Jaco" spc "Mostert," spc "Martin" spc "Lorang," spc "MihailJP," spc "Paul"
+                                       STD_SPACE_FIGURE "Dale." "\n"
+                                       "Coders 100+" spc ":" spc STD_SPACE_4_PER_EM "Didier" spc STD_SPACE_4_PER_EM "Lachieze," spc STD_SPACE_4_PER_EM "Benjamin" spc
+                                       STD_SPACE_4_PER_EM "Titmus," spc STD_SPACE_4_PER_EM "Walter" spc STD_SPACE_4_PER_EM "Bonin," "\n"
+                                       spc spc "Pasquale" spc "Pigazzini." "\n"
+                                       "Coders" spc spc spc spc spc spc ":" spc STD_SPACE_4_PER_EM "Bj" STD_o_DIARESIS "rn" spc spc "Jadelius," spc spc "David" spc spc
+                                       "Emerson," spc spc "Warren" spc STD_SPACE_FIGURE "Young," "\n"
+                                       spc spc "Philippe" spc "Martens," spc "Ralf" spc "Ahlbrink," spc "Gert" spc "Menke," spc "John" spc "Boydon," spc "Ian" "\n"
+                                       spc spc "Abbott," spc "R" STD_e_ACUTE "my" STD_SPACE_FIGURE "Trotin," STD_SPACE_FIGURE "fridlmue," STD_SPACE_FIGURE "Harald" spc
+                                       "Overbeek," STD_SPACE_FIGURE "Dani" STD_SPACE_FIGURE "Rau," STD_SPACE_FIGURE "Nigel" "\n"
+                                       spc spc "Dowrick," spc "Stan" spc "Le," spc "Will" spc "Rutherdale." "\n"
+                                       "Doccers 400+" ":" spc STD_SPACE_4_PER_EM "Robbert" spc "Jan" spc "van" spc "Meenen," spc "Ralf" spc "Ahlbrink." "\n"
+                                       "Doccers" spc spc spc spc spc ":" spc STD_SPACE_4_PER_EM "Jaco" spc spc "Mostert," spc spc "Hartmut" spc spc "Bromkamp," spc spc
+                                       "Mike" spc STD_SPACE_FIGURE "Leffel," "\n"
+                                       spc spc "Walter" spc STD_SPACE_4_PER_EM "Bonin," spc "Marcel" spc STD_SPACE_4_PER_EM "Dan," spc "H" STD_a_RING "kon" spc "Hansen,"
+                                       spc STD_SPACE_4_PER_EM "Michael" spc "Peter," spc "David" "\n"
+                                       spc spc "Emerson," spc "Will" spc "Rutherdale," spc "A." spc "Vosough," spc "Martin" spc "Lorang," spc "Philippe" "\n"
+                                       spc spc "Martens," spc "Didier" STD_SPACE_FIGURE "Lachieze," spc "Warren" STD_SPACE_FIGURE "Young," spc "Sviatoslav"
+                                       STD_SPACE_FIGURE "Feshchenko," "\n"
+                                       spc spc "Dani" spc "Rau," spc "Paul" spc "Dale." spc "Testers:" spc "Barry" spc "Mead." spc "Porters:" spc "Marcel" spc "Dan" "\n"
+                                       spc spc "(iOS," spc "Android," spc "Web)," spc "paletochen" spc "(Android)," spc "Pasquale" spc "Pigazzini" "\n"
+                                       spc spc "(Android)." "\n"
+                                       "(commits 15Sep2026)";
 
 
 
@@ -3515,8 +3524,8 @@ static void displayLRtemporaryInformation(char *prefix1, char *prefix2, char *pr
         if(regist == REGISTER_X) {
           clearScreenExcludingStatusBar(203);   // the region guards in _selectiveClearScreen leave part of the menu strip uncleared
           showSoftmenu(-MNU_SHOW);
-          showStringEnhanced(whoStr1, &standardFont, 1, Y_POSITION_OF_REGISTER_T_LINE +30 -25, vmNormal, true, true, NO_compress, NO_raise, DO_Show, NO_Bold, DO_LF);
-          showStringEnhanced(whoStr2, &tinyFont,     1, Y_POSITION_OF_REGISTER_X_LINE +50 -62, vmNormal, true, true, NO_compress, NO_raise, DO_Show, NO_Bold, DO_LF);
+          showStringEnhanced(whoStr1, &standardFont, 1, Y_POSITION_OF_REGISTER_T_LINE +30 -33, vmNormal, true, true, NO_compress, NO_raise, DO_Show, NO_Bold, DO_LF);
+          showStringEnhanced(whoStr2, &tinyFont,     1, Y_POSITION_OF_REGISTER_X_LINE +50 -78, vmNormal, true, true, NO_compress, NO_raise, DO_Show, NO_Bold, DO_LF);
           screenUpdatingMode |=  SCRUPD_MANUAL_MENU;
         } 
         if(regist == REGISTER_T || regist == REGISTER_Z || regist == REGISTER_Y || regist == REGISTER_X) {
