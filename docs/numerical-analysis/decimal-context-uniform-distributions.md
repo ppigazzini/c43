@@ -80,7 +80,7 @@ P(A+B) - A*10^34 = 1.
 
 With `a=-A`, `b=B`, and `p=P/10^34`, the inverse is `1e-34`. P51 loses the
 67-place cancellation, as detailed in
-`docs/decimal-context-linear-interpolation.md`. The exact endpoints `p=0` and
+`decimal-context-linear-interpolation.md`. The exact endpoints `p=0` and
 `p=1` copy their corresponding limits without arithmetic.
 
 ## Discrete forward functions
