@@ -422,8 +422,8 @@
     Ninety-six lines print, eight for each row of the table. Note where the \cmd{LocR} is: a routine declares its local registers before its first
     \cmd{FOR}, never after one. A running \cmd{FOR} takes two local registers above the routine's own, for its end value and step, and its
     \cmd{NEXT} releases them when the structure ends. Here the inner \cmd{FOR} runs with five local registers, and after both \cmd{NEXT} steps, the
-    routine has one register again. A \cmd{LocR} below a \cmd{FOR} would change and confuse the count of the running \cmd{FOR}. If you would attempt
-    a \cmd{LocR} after \cmd{FOR}, \cmd{VALID} will not validate you program.
+    routine has one register again. A \cmd{LocR} below a \cmd{FOR} would change and confuse the count of the running \cmd{FOR}, so \cmd{VALID} does
+    not accept a program with a \cmd{LocR} after a \cmd{FOR}.
 
 % ===================================================================================================
 \section{Mixing them}
