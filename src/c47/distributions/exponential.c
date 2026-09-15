@@ -14,45 +14,35 @@
   void fnExponentialI  (uint16_t unusedButMandatoryParameter){}
 
 #else
-  static bool_t checkParamExponential(real_t *x, real_t *i) {
-    if(!saveLastX()) {
+  static bool_t exponentialCheckDomain(bool_t registersValid, real_t *x, real_t *i, real_t *unusedSecond, real_t *unusedThird, uint16_t unusedParameter) {
+    if(!registersValid) {
       return false;
-    }
-
-    if(!getRegisterAsReal(REGISTER_X, x) || !getRegisterAsReal(REGISTER_R, i)) {
-      goto err;
     }
 
     if(realIsNaN(x)) {
       if(!getSystemFlag(FLAG_SPCRES)) {
         displayDomainErrorMessage(ERROR_ARG_EXCEEDS_FUNCTION_DOMAIN, ERR_REGISTER_LINE, REGISTER_X);
         #if (EXTRA_INFO_ON_CALC_ERROR == 1)
-          moreInfoOnError("In function checkParamExponential:", "x is NaN", NULL, NULL);
+          moreInfoOnError("In function exponentialCheckDomain:", "x is NaN", NULL, NULL);
         #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
       }
-      goto err;
+      return false;
     }
     else if(realIsSpecial(i) || realCompareLessEqual(i, const_0)) {
       displayDomainErrorMessage(ERROR_INVALID_DISTRIBUTION_PARAM, ERR_REGISTER_LINE, REGISTER_X);
       #if (EXTRA_INFO_ON_CALC_ERROR == 1)
-        moreInfoOnError("In function checkParamExponential:", "the parameter must be " STD_lambda " > 0", NULL, NULL);
+        moreInfoOnError("In function exponentialCheckDomain:", "the parameter must be " STD_lambda " > 0", NULL, NULL);
       #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
-      goto err;
+      return false;
     }
     return true;
-
-  err:
-    if(getSystemFlag(FLAG_SPCRES)) {
-      convertRealToResultRegister(const_NaN, REGISTER_X, amNone);
-    }
-    return false;
   }
 
 
   void fnExponentialP(uint16_t unusedButMandatoryParameter) {
     real_t val, ans, dof;
 
-    if(checkParamExponential(&val, &dof)) {
+    if(WP34S_CheckDistributionParameters(&val, REGISTER_R, &dof, 0, NULL, 0, NULL, 0, exponentialCheckDomain)) {
       WP34S_Pdf_Expon(&val, &dof, &ans, &ctxtReal39);
       convertRealToResultRegister(&ans, REGISTER_X, amNone);
       adjustResult(REGISTER_X, false, false, REGISTER_X, -1, -1);
@@ -63,7 +53,7 @@
   void fnExponentialL(uint16_t unusedButMandatoryParameter) {
     real_t val, ans, dof;
 
-    if(checkParamExponential(&val, &dof)) {
+    if(WP34S_CheckDistributionParameters(&val, REGISTER_R, &dof, 0, NULL, 0, NULL, 0, exponentialCheckDomain)) {
       WP34S_Cdf_Expon(&val, &dof, &ans, &ctxtReal39);
       convertRealToResultRegister(&ans, REGISTER_X, amNone);
       adjustResult(REGISTER_X, false, false, REGISTER_X, -1, -1);
@@ -74,7 +64,7 @@
   void fnExponentialR(uint16_t unusedButMandatoryParameter) {
     real_t val, ans, dof;
 
-    if(checkParamExponential(&val, &dof)) {
+    if(WP34S_CheckDistributionParameters(&val, REGISTER_R, &dof, 0, NULL, 0, NULL, 0, exponentialCheckDomain)) {
       WP34S_Cdfu_Expon(&val, &dof, &ans, &ctxtReal39);
       convertRealToResultRegister(&ans, REGISTER_X, amNone);
       adjustResult(REGISTER_X, false, false, REGISTER_X, -1, -1);
@@ -85,7 +75,7 @@
   void fnExponentialI(uint16_t unusedButMandatoryParameter) {
     real_t val, ans, dof;
 
-    if(checkParamExponential(&val, &dof)) {
+    if(WP34S_CheckDistributionParameters(&val, REGISTER_R, &dof, 0, NULL, 0, NULL, 0, exponentialCheckDomain)) {
       if(realCompareLessEqual(&val, const_0) || realCompareGreaterEqual(&val, const_1)) {
         if(getSystemFlag(FLAG_SPCRES)) {
           convertRealToResultRegister(const_NaN, REGISTER_X, amNone);

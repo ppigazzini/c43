@@ -19,50 +19,40 @@
 //  void WP34S_Qf_Newton(uint32_t r_dist, const real_t *target, const real_t *estimate, const real_t *p1, const real_t *p2, const real_t *p3, real_t *res, realContext_t *realContext){}
 
 #else
-  static bool_t checkParamF(real_t *x, real_t *i, real_t *j) {
-    if(!saveLastX()) {
+  static bool_t fCheckDomain(bool_t registersValid, real_t *x, real_t *i, real_t *j, real_t *unusedThird, uint16_t unusedParameter) {
+    if(!registersValid) {
       return false;
-    }
-
-    if(!getRegisterAsReal(REGISTER_X, x) || !getRegisterAsReal(REGISTER_M, i) || !getRegisterAsReal(REGISTER_N, j)) {
-      goto err;
     }
 
     if(!checkRegisterNoFP(i) || !checkRegisterNoFP(j) || realIsSpecial(i) || realIsSpecial(j)) {
       displayDomainErrorMessage(ERROR_INVALID_DISTRIBUTION_PARAM, ERR_REGISTER_LINE, REGISTER_X);
       #if (EXTRA_INFO_ON_CALC_ERROR == 1)
-        moreInfoOnError("In function checkParamF:", "d1 or d2 is not an integer", NULL, NULL);
+        moreInfoOnError("In function fCheckDomain:", "d1 or d2 is not an integer", NULL, NULL);
       #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
-      goto err;
+      return false;
     }
     if(realIsNaN(x) || realIsNegative(x)) {
       displayDomainErrorMessage(ERROR_ARG_EXCEEDS_FUNCTION_DOMAIN, ERR_REGISTER_LINE, REGISTER_X);
       #if (EXTRA_INFO_ON_CALC_ERROR == 1)
-        moreInfoOnError("In function checkParamF:", "cannot calculate for x < 0", NULL, NULL);
+        moreInfoOnError("In function fCheckDomain:", "cannot calculate for x < 0", NULL, NULL);
       #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
-      goto err;
+      return false;
     }
     if(realIsZero(i) || realIsNegative(i) || realIsZero(j) || realIsNegative(j)) {
       displayDomainErrorMessage(ERROR_INVALID_DISTRIBUTION_PARAM, ERR_REGISTER_LINE, REGISTER_X);
       #if (EXTRA_INFO_ON_CALC_ERROR == 1)
-        moreInfoOnError("In function checkParamF:", "cannot calculate for d1 " STD_LESS_EQUAL " 0 or d2 " STD_LESS_EQUAL " 0", NULL, NULL);
+        moreInfoOnError("In function fCheckDomain:", "cannot calculate for d1 " STD_LESS_EQUAL " 0 or d2 " STD_LESS_EQUAL " 0", NULL, NULL);
       #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
-      goto err;
+      return false;
     }
     return true;
-
-  err:
-    if(getSystemFlag(FLAG_SPCRES)) {
-      convertRealToResultRegister(const_NaN, REGISTER_X, amNone);
-    }
-    return false;
   }
 
 
   void fnF_P(uint16_t unusedButMandatoryParameter) {
     real_t val, ans, d1, d2;
 
-    if(checkParamF(&val, &d1, &d2)) {
+    if(WP34S_CheckDistributionParameters(&val, REGISTER_M, &d1, REGISTER_N, &d2, 0, NULL, 0, fCheckDomain)) {
       WP34S_Pdf_F(&val, &d1, &d2, &ans, &ctxtReal39);
       convertRealToResultRegister(&ans, REGISTER_X, amNone);
       adjustResult(REGISTER_X, false, false, REGISTER_X, -1, -1);
@@ -73,7 +63,7 @@
   void fnF_L(uint16_t unusedButMandatoryParameter) {
     real_t val, ans, d1, d2;
 
-    if(checkParamF(&val, &d1, &d2)) {
+    if(WP34S_CheckDistributionParameters(&val, REGISTER_M, &d1, REGISTER_N, &d2, 0, NULL, 0, fCheckDomain)) {
       WP34S_Cdf_F(&val, &d1, &d2, &ans, &ctxtReal39);
       convertRealToResultRegister(&ans, REGISTER_X, amNone);
       adjustResult(REGISTER_X, false, false, REGISTER_X, -1, -1);
@@ -84,7 +74,7 @@
   void fnF_R(uint16_t unusedButMandatoryParameter) {
     real_t val, ans, d1, d2;
 
-    if(checkParamF(&val, &d1, &d2)) {
+    if(WP34S_CheckDistributionParameters(&val, REGISTER_M, &d1, REGISTER_N, &d2, 0, NULL, 0, fCheckDomain)) {
       WP34S_Cdfu_F(&val, &d1, &d2, &ans, &ctxtReal39);
       convertRealToResultRegister(&ans, REGISTER_X, amNone);
       adjustResult(REGISTER_X, false, false, REGISTER_X, -1, -1);
@@ -95,7 +85,7 @@
   void fnF_I(uint16_t unusedButMandatoryParameter) {
     real_t val, ans, d1, d2;
 
-    if(checkParamF(&val, &d1, &d2)) {
+    if(WP34S_CheckDistributionParameters(&val, REGISTER_M, &d1, REGISTER_N, &d2, 0, NULL, 0, fCheckDomain)) {
       if(realIsNaN(&val) || realCompareLessEqual(&val, const_0) || realCompareGreaterEqual(&val, const_1)) {
         displayDomainErrorMessage(ERROR_ARG_EXCEEDS_FUNCTION_DOMAIN, ERR_REGISTER_LINE, REGISTER_X);
         #if (EXTRA_INFO_ON_CALC_ERROR == 1)

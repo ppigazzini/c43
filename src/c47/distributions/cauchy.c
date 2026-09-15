@@ -14,36 +14,26 @@
   void fnCauchyI              (uint16_t unusedButMandatoryParameter){}
 
 #else
-  static bool_t checkParamCauchy(real_t *x, real_t *i, real_t *j) {
-    if(!saveLastX()) {
+  static bool_t cauchyCheckDomain(bool_t registersValid, real_t *x, real_t *i, real_t *j, real_t *unusedThird, uint16_t unusedParameter) {
+    if(!registersValid) {
       return false;
-    }
-
-    if( !getRegisterAsReal(REGISTER_X, x) || !getRegisterAsReal(REGISTER_M, i) || !getRegisterAsReal(REGISTER_S, j)) {
-      goto err;
     }
 
     if(realIsSpecial(i) || realIsSpecial(j) || realIsZero(j) || realIsNegative(j)) {
       displayDomainErrorMessage(ERROR_INVALID_DISTRIBUTION_PARAM, ERR_REGISTER_LINE, REGISTER_X);
       #if (EXTRA_INFO_ON_CALC_ERROR == 1)
-        moreInfoOnError("In function checkParamCauchy:", "cannot calculate for " STD_gamma " " STD_LESS_EQUAL " 0", NULL, NULL);
+        moreInfoOnError("In function cauchyCheckDomain:", "cannot calculate for " STD_gamma " " STD_LESS_EQUAL " 0", NULL, NULL);
       #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
-      goto err;
+      return false;
     }
     return true;
-
-  err:
-    if(getSystemFlag(FLAG_SPCRES)) {
-      convertRealToResultRegister(const_NaN, REGISTER_X, amNone);
-    }
-    return false;
   }
 
 
   void fnCauchyP(uint16_t unusedButMandatoryParameter) {
     real_t val, ans, x0, gamma;
 
-    if(checkParamCauchy(&val, &x0, &gamma)) {
+    if(WP34S_CheckDistributionParameters(&val, REGISTER_M, &x0, REGISTER_S, &gamma, 0, NULL, 0, cauchyCheckDomain)) {
       WP34S_Pdf_Cauchy(&val, &x0, &gamma, &ans, &ctxtReal39);
       convertRealToResultRegister(&ans, REGISTER_X, amNone);
       adjustResult(REGISTER_X, false, false, REGISTER_X, -1, -1);
@@ -54,7 +44,7 @@
   void fnCauchyL(uint16_t unusedButMandatoryParameter) {
     real_t val, ans, x0, gamma;
 
-    if(checkParamCauchy(&val, &x0, &gamma)) {
+    if(WP34S_CheckDistributionParameters(&val, REGISTER_M, &x0, REGISTER_S, &gamma, 0, NULL, 0, cauchyCheckDomain)) {
       WP34S_Cdf_Cauchy(&val, &x0, &gamma, &ans, &ctxtReal39);
       convertRealToResultRegister(&ans, REGISTER_X, amNone);
       adjustResult(REGISTER_X, false, false, REGISTER_X, -1, -1);
@@ -65,7 +55,7 @@
   void fnCauchyR(uint16_t unusedButMandatoryParameter) {
     real_t val, ans, x0, gamma;
 
-    if(checkParamCauchy(&val, &x0, &gamma)) {
+    if(WP34S_CheckDistributionParameters(&val, REGISTER_M, &x0, REGISTER_S, &gamma, 0, NULL, 0, cauchyCheckDomain)) {
       WP34S_Cdfu_Cauchy(&val, &x0, &gamma, &ans, &ctxtReal39);
       convertRealToResultRegister(&ans, REGISTER_X, amNone);
       adjustResult(REGISTER_X, false, false, REGISTER_X, -1, -1);
@@ -76,7 +66,7 @@
   void fnCauchyI(uint16_t unusedButMandatoryParameter) {
     real_t val, ans, x0, gamma;
 
-    if(checkParamCauchy(&val, &x0, &gamma)) {
+    if(WP34S_CheckDistributionParameters(&val, REGISTER_M, &x0, REGISTER_S, &gamma, 0, NULL, 0, cauchyCheckDomain)) {
       if(realIsNaN(&val) || realCompareLessEqual(&val, const_0) || realCompareGreaterEqual(&val, const_1)) {
         if(getSystemFlag(FLAG_SPCRES)) {
           convertRealToResultRegister(const_NaN, REGISTER_X, amNone);

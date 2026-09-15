@@ -21,50 +21,40 @@
     return realCompareEqual(reg, &flooredI);
   }
 
-  static bool_t checkParamChi2(real_t *x, real_t *i) {
-    if(!saveLastX()) {
+  static bool_t chi2CheckDomain(bool_t registersValid, real_t *x, real_t *i, real_t *unusedSecond, real_t *unusedThird, uint16_t unusedParameter) {
+    if(!registersValid) {
       return false;
-    }
-
-    if(!getRegisterAsReal(REGISTER_X, x) || !getRegisterAsReal(REGISTER_M, i)) {
-      goto err;
     }
 
     if(!checkRegisterNoFP(i) || realIsSpecial(i)) {
       displayDomainErrorMessage(ERROR_INVALID_DISTRIBUTION_PARAM, ERR_REGISTER_LINE, REGISTER_X);
       #if (EXTRA_INFO_ON_CALC_ERROR == 1)
-        moreInfoOnError("In function checkParamChi2:", "k is not an integer", NULL, NULL);
+        moreInfoOnError("In function chi2CheckDomain:", "k is not an integer", NULL, NULL);
       #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
-      goto err;
+      return false;
     }
     if(realIsNaN(x) || (realIsNegative(x) && !realIsZero(x))) {
       displayDomainErrorMessage(ERROR_ARG_EXCEEDS_FUNCTION_DOMAIN, ERR_REGISTER_LINE, REGISTER_X);
       #if (EXTRA_INFO_ON_CALC_ERROR == 1)
-        moreInfoOnError("In function checkParamChi2:", "cannot calculate for x < 0", NULL, NULL);
+        moreInfoOnError("In function chi2CheckDomain:", "cannot calculate for x < 0", NULL, NULL);
       #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
-      goto err;
+      return false;
     }
     if(realIsZero(i) || realIsNegative(i)) {
       displayDomainErrorMessage(ERROR_INVALID_DISTRIBUTION_PARAM, ERR_REGISTER_LINE, REGISTER_X);
       #if (EXTRA_INFO_ON_CALC_ERROR == 1)
-        moreInfoOnError("In function checkParamChi2:", "cannot calculate for k " STD_LESS_EQUAL " 0", NULL, NULL);
+        moreInfoOnError("In function chi2CheckDomain:", "cannot calculate for k " STD_LESS_EQUAL " 0", NULL, NULL);
       #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
-      goto err;
+      return false;
     }
     return true;
-
-  err:
-    if(getSystemFlag(FLAG_SPCRES)) {
-      convertRealToResultRegister(const_NaN, REGISTER_X, amNone);
-    }
-    return false;
   }
 
 
   void fnChi2P(uint16_t unusedButMandatoryParameter) {
     real_t val, ans, dof;
 
-    if(checkParamChi2(&val, &dof)) {
+    if(WP34S_CheckDistributionParameters(&val, REGISTER_M, &dof, 0, NULL, 0, NULL, 0, chi2CheckDomain)) {
       WP34S_Pdf_Chi2(&val, &dof, &ans, &ctxtReal39);
       convertRealToResultRegister(&ans, REGISTER_X, amNone);
       adjustResult(REGISTER_X, false, false, REGISTER_X, -1, -1);
@@ -75,7 +65,7 @@
   void fnChi2L(uint16_t unusedButMandatoryParameter) {
     real_t val, ans, dof;
 
-    if(checkParamChi2(&val, &dof)) {
+    if(WP34S_CheckDistributionParameters(&val, REGISTER_M, &dof, 0, NULL, 0, NULL, 0, chi2CheckDomain)) {
       WP34S_Cdf_Chi2(&val, &dof, &ans, &ctxtReal39);
       convertRealToResultRegister(&ans, REGISTER_X, amNone);
       adjustResult(REGISTER_X, false, false, REGISTER_X, -1, -1);
@@ -86,7 +76,7 @@
   void fnChi2R(uint16_t unusedButMandatoryParameter) {
     real_t val, ans, dof;
 
-    if(checkParamChi2(&val, &dof)) {
+    if(WP34S_CheckDistributionParameters(&val, REGISTER_M, &dof, 0, NULL, 0, NULL, 0, chi2CheckDomain)) {
       WP34S_Cdfu_Chi2(&val, &dof, &ans, &ctxtReal39);
       convertRealToResultRegister(&ans, REGISTER_X, amNone);
       adjustResult(REGISTER_X, false, false, REGISTER_X, -1, -1);
@@ -97,7 +87,7 @@
   void fnChi2I(uint16_t unusedButMandatoryParameter) {
     real_t val, ans, dof;
 
-    if(checkParamChi2(&val, &dof)) {
+    if(WP34S_CheckDistributionParameters(&val, REGISTER_M, &dof, 0, NULL, 0, NULL, 0, chi2CheckDomain)) {
       if(realIsNaN(&val) || realCompareLessEqual(&val, const_0) || realCompareGreaterEqual(&val, const_1)) {
         displayDomainErrorMessage(ERROR_ARG_EXCEEDS_FUNCTION_DOMAIN, ERR_REGISTER_LINE, REGISTER_X);
         #if (EXTRA_INFO_ON_CALC_ERROR == 1)

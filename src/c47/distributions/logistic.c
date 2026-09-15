@@ -14,36 +14,26 @@
   void fnLogisticI     (uint16_t unusedButMandatoryParameter){}
 
 #else
-  static bool_t checkParamLogistic(real_t *x, real_t *i, real_t *j) {
-    if(!saveLastX()) {
+  static bool_t logisticCheckDomain(bool_t registersValid, real_t *x, real_t *i, real_t *j, real_t *unusedThird, uint16_t unusedParameter) {
+    if(!registersValid) {
       return false;
-    }
-
-    if(!getRegisterAsReal(REGISTER_X, x) || !getRegisterAsReal(REGISTER_M, i) || !getRegisterAsReal(REGISTER_S, j)) {
-      goto err;
     }
 
     if(realIsSpecial(i) || realIsSpecial(j) || realIsZero(j) || realIsNegative(j)) {
       displayDomainErrorMessage(ERROR_INVALID_DISTRIBUTION_PARAM, ERR_REGISTER_LINE, REGISTER_X);
       #if (EXTRA_INFO_ON_CALC_ERROR == 1)
-        moreInfoOnError("In function checkParamLogistic:", "parameters must be finite and " STD_sigma " > 0", NULL, NULL);
+        moreInfoOnError("In function logisticCheckDomain:", "parameters must be finite and " STD_sigma " > 0", NULL, NULL);
       #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
-      goto err;
+      return false;
     }
     return true;
-
-  err:
-    if(getSystemFlag(FLAG_SPCRES)) {
-      convertRealToResultRegister(const_NaN, REGISTER_X, amNone);
-    }
-    return false;
   }
 
 
   void fnLogisticP(uint16_t unusedButMandatoryParameter) {
     real_t val, mu, s, ans;
 
-    if(checkParamLogistic(&val, &mu, &s)) {
+    if(WP34S_CheckDistributionParameters(&val, REGISTER_M, &mu, REGISTER_S, &s, 0, NULL, 0, logisticCheckDomain)) {
       WP34S_Pdf_Logit(&val, &mu, &s, &ans, &ctxtReal39);
       convertRealToResultRegister(&ans, REGISTER_X, amNone);
       adjustResult(REGISTER_X, false, false, REGISTER_X, -1, -1);
@@ -53,7 +43,7 @@
   void fnLogisticL(uint16_t unusedButMandatoryParameter) {
     real_t val, mu, s, ans;
 
-    if(checkParamLogistic(&val, &mu, &s)) {
+    if(WP34S_CheckDistributionParameters(&val, REGISTER_M, &mu, REGISTER_S, &s, 0, NULL, 0, logisticCheckDomain)) {
       WP34S_Cdf_Logit(&val, &mu, &s, &ans, &ctxtReal39);
       convertRealToResultRegister(&ans, REGISTER_X, amNone);
       adjustResult(REGISTER_X, false, false, REGISTER_X, -1, -1);
@@ -63,7 +53,7 @@
   void fnLogisticR(uint16_t unusedButMandatoryParameter) {
     real_t val, mu, s, ans;
 
-    if(checkParamLogistic(&val, &mu, &s)) {
+    if(WP34S_CheckDistributionParameters(&val, REGISTER_M, &mu, REGISTER_S, &s, 0, NULL, 0, logisticCheckDomain)) {
       WP34S_Cdfu_Logit(&val, &mu, &s, &ans, &ctxtReal39);
       convertRealToResultRegister(&ans, REGISTER_X, amNone);
       adjustResult(REGISTER_X, false, false, REGISTER_X, -1, -1);
@@ -73,7 +63,7 @@
   void fnLogisticI(uint16_t unusedButMandatoryParameter) {
     real_t val, mu, s, ans;
 
-    if(checkParamLogistic(&val, &mu, &s)) {
+    if(WP34S_CheckDistributionParameters(&val, REGISTER_M, &mu, REGISTER_S, &s, 0, NULL, 0, logisticCheckDomain)) {
       if(realIsNaN(&val) || realCompareLessEqual(&val, const_0) || realCompareGreaterEqual(&val, const_1)) {
         if(getSystemFlag(FLAG_SPCRES)) {
           convertRealToResultRegister(const_NaN, REGISTER_X, amNone);

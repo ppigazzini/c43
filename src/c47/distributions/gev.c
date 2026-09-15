@@ -21,23 +21,25 @@ typedef enum {
   GEV_SUPPORT_ABOVE
 } gevSupport_t;
 
-static gevSupport_t checkParamGEV(real_t *x, real_t *mu, real_t *sigma, real_t *xi, bool_t qf) {
-  real_t t;
-
-  if(!saveLastX()) {
-    return GEV_SUPPORT_ERROR;
+static bool_t gevCheckDomain(bool_t registersValid, real_t *x, real_t *mu, real_t *sigma, real_t *xi, uint16_t unusedParameter) {
+  if(!registersValid) {
+    return false;
   }
-
-  if(!getRegisterAsReal(REGISTER_X, x) || !getRegisterAsReal(REGISTER_M, mu) || !getRegisterAsReal(REGISTER_S, sigma) || !getRegisterAsReal(REGISTER_Q, xi)) {
-    goto err;
-  }
-
   if(realIsZero(sigma) || realIsNegative(sigma)) {
     displayDomainErrorMessage(ERROR_INVALID_DISTRIBUTION_PARAM, ERR_REGISTER_LINE, REGISTER_X);
     #if (EXTRA_INFO_ON_CALC_ERROR == 1)
-      moreInfoOnError("In function checkParamGEV:", "the parameter sigma must be positive", NULL, NULL);
+      moreInfoOnError("In function gevCheckDomain:", "the parameter sigma must be positive", NULL, NULL);
     #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
-    goto err;
+    return false;
+  }
+  return true;
+}
+
+static gevSupport_t gevParameters(real_t *x, real_t *mu, real_t *sigma, real_t *xi, bool_t qf) {
+  real_t t;
+
+  if(!WP34S_CheckDistributionParameters(x, REGISTER_M, mu, REGISTER_S, sigma, REGISTER_Q, xi, qf, gevCheckDomain)) {
+    return GEV_SUPPORT_ERROR;
   }
 
   // Check support range
@@ -51,12 +53,6 @@ static gevSupport_t checkParamGEV(real_t *x, real_t *mu, real_t *sigma, real_t *
   }
 
   return realCompareLessThan(x, &t) ? GEV_SUPPORT_BELOW : GEV_SUPPORT_INSIDE;
-
-  err:
-  if(getSystemFlag(FLAG_SPCRES)) {
-    convertRealToResultRegister(const_NaN, REGISTER_X, amNone);
-  }
-  return GEV_SUPPORT_ERROR;
 }
 
 static void tGEV(const real_t *x, const real_t *mu, const real_t *sigma, const real_t *xi, real_t *t) {
@@ -76,7 +72,7 @@ static void tGEV(const real_t *x, const real_t *mu, const real_t *sigma, const r
 
 void fnGEVP(uint16_t unusedButMandatoryParameter) {
   real_t x, mu, sigma, xi, t, u, v;
-  gevSupport_t support = checkParamGEV(&x, &mu, &sigma, &xi, false);
+  gevSupport_t support = gevParameters(&x, &mu, &sigma, &xi, false);
 
   if(support == GEV_SUPPORT_ERROR) {
     return;
@@ -114,7 +110,7 @@ static void lowerLnGEV(const real_t *x, const real_t *mu, const real_t *sigma, c
 
 void fnGEVL(uint16_t unusedButMandatoryParameter) {
   real_t x, mu, sigma, xi;
-  gevSupport_t support = checkParamGEV(&x, &mu, &sigma, &xi, false);
+  gevSupport_t support = gevParameters(&x, &mu, &sigma, &xi, false);
 
   if(support == GEV_SUPPORT_ERROR) {
     return;
@@ -135,7 +131,7 @@ void fnGEVL(uint16_t unusedButMandatoryParameter) {
 
 void fnGEVR(uint16_t unusedButMandatoryParameter) {
   real_t x, mu, sigma, xi;
-  gevSupport_t support = checkParamGEV(&x, &mu, &sigma, &xi, false);
+  gevSupport_t support = gevParameters(&x, &mu, &sigma, &xi, false);
 
   if(support == GEV_SUPPORT_ERROR) {
     return;
@@ -159,7 +155,7 @@ void fnGEVI(uint16_t unusedButMandatoryParameter) {
   real_t p, mu, sigma, xi, x, lnp;
   bool_t domainOkay;
 
-  if(checkParamGEV(&p, &mu, &sigma, &xi, true) == GEV_SUPPORT_ERROR) {
+  if(gevParameters(&p, &mu, &sigma, &xi, true) == GEV_SUPPORT_ERROR) {
     return;
   }
 

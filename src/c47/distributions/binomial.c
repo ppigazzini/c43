@@ -19,52 +19,42 @@
   //void WP34S_Qf_Binomial  (const real_t *x, const real_t *p0, const real_t *n, real_t *res, realContext_t *realContext){}
 
 #else
-  static bool_t checkParamBinomial(real_t *x, real_t *i, real_t *j) {
-    if(!saveLastX()) {
+  static bool_t binomialCheckDomain(bool_t registersValid, real_t *x, real_t *i, real_t *j, real_t *unusedThird, uint16_t unusedParameter) {
+    if(!registersValid) {
       return false;
-    }
-
-    if( !getRegisterAsReal(REGISTER_X, x) || !getRegisterAsReal(REGISTER_P, i) || !getRegisterAsReal(REGISTER_N, j)) {
-      goto err;
     }
 
     if(!checkRegisterNoFP(j) || realIsSpecial(j)) {
       displayDomainErrorMessage(ERROR_INVALID_DISTRIBUTION_PARAM, ERR_REGISTER_LINE, REGISTER_X);
       #if (EXTRA_INFO_ON_CALC_ERROR == 1)
-        moreInfoOnError("In function checkParamBinomial:", "n is not a finite integer", NULL, NULL);
+        moreInfoOnError("In function binomialCheckDomain:", "n is not a finite integer", NULL, NULL);
       #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
-      goto err;
+      return false;
     }
     else if(realIsNaN(x)) {
       if(!getSystemFlag(FLAG_SPCRES)) {
         displayDomainErrorMessage(ERROR_ARG_EXCEEDS_FUNCTION_DOMAIN, ERR_REGISTER_LINE, REGISTER_X);
         #if (EXTRA_INFO_ON_CALC_ERROR == 1)
-          moreInfoOnError("In function checkParamBinomial:", "x is NaN", NULL, NULL);
+          moreInfoOnError("In function binomialCheckDomain:", "x is NaN", NULL, NULL);
         #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
       }
-      goto err;
+      return false;
     }
     else if(realIsSpecial(i) || realCompareLessThan(i, const_0) || realCompareGreaterThan(i, const_1) || realCompareLessThan(j, const_0)) {
       displayDomainErrorMessage(ERROR_INVALID_DISTRIBUTION_PARAM, ERR_REGISTER_LINE, REGISTER_X);
       #if (EXTRA_INFO_ON_CALC_ERROR == 1)
-        moreInfoOnError("In function checkParamBinomial:", "the parameters must be 0 " STD_LESS_EQUAL " p " STD_LESS_EQUAL " 1 and n " STD_GREATER_EQUAL " 0", NULL, NULL);
+        moreInfoOnError("In function binomialCheckDomain:", "the parameters must be 0 " STD_LESS_EQUAL " p " STD_LESS_EQUAL " 1 and n " STD_GREATER_EQUAL " 0", NULL, NULL);
       #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
-      goto err;
+      return false;
     }
     return true;
-
-  err:
-    if(getSystemFlag(FLAG_SPCRES)) {
-      convertRealToResultRegister(const_NaN, REGISTER_X, amNone);
-    }
-    return false;
   }
 
 
   void fnBinomialP(uint16_t unusedButMandatoryParameter) {
     real_t val, ans, prob, num;
 
-    if(checkParamBinomial(&val, &prob, &num)) {
+    if(WP34S_CheckDistributionParameters(&val, REGISTER_P, &prob, REGISTER_N, &num, 0, NULL, 0, binomialCheckDomain)) {
       if(realIsAnInteger(&val)) {
         WP34S_Pdf_Binomial(&val, &prob, &num, &ans, &ctxtReal39);
       }
@@ -88,7 +78,7 @@
   void fnBinomialL(uint16_t unusedButMandatoryParameter) {
     real_t val, ans, prob, num;
 
-    if(checkParamBinomial(&val, &prob, &num)) {
+    if(WP34S_CheckDistributionParameters(&val, REGISTER_P, &prob, REGISTER_N, &num, 0, NULL, 0, binomialCheckDomain)) {
       WP34S_Cdf_Binomial(&val, &prob, &num, &ans, &ctxtReal39);
       if(realIsNaN(&ans)) {
         displayDomainErrorMessage(ERROR_INVALID_DISTRIBUTION_PARAM, ERR_REGISTER_LINE, REGISTER_X);
@@ -107,7 +97,7 @@
   void fnBinomialR(uint16_t unusedButMandatoryParameter) {
     real_t val, ans, prob, num;
 
-    if(checkParamBinomial(&val, &prob, &num)) {
+    if(WP34S_CheckDistributionParameters(&val, REGISTER_P, &prob, REGISTER_N, &num, 0, NULL, 0, binomialCheckDomain)) {
       WP34S_Cdfu_Binomial(&val, &prob, &num, &ans, &ctxtReal39);
       if(realIsNaN(&ans)) {
         displayDomainErrorMessage(ERROR_INVALID_DISTRIBUTION_PARAM, ERR_REGISTER_LINE, REGISTER_X);
@@ -126,7 +116,7 @@
   void fnBinomialI(uint16_t unusedButMandatoryParameter) {
     real_t val, ans, prob, num;
 
-    if(checkParamBinomial(&val, &prob, &num)) {
+    if(WP34S_CheckDistributionParameters(&val, REGISTER_P, &prob, REGISTER_N, &num, 0, NULL, 0, binomialCheckDomain)) {
       if(realCompareLessEqual(&val, const_0) || realCompareGreaterEqual(&val, const_1)) {
         if(getSystemFlag(FLAG_SPCRES)) {
           convertRealToResultRegister(const_NaN, REGISTER_X, amNone);

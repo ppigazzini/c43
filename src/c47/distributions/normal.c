@@ -31,37 +31,30 @@
   static void normalQuantileResultExtended(const real_t *probability, const real_t *estimate, const real_t *mu, const real_t *sigma, real_t *res, bool_t logn);
   static void normalQuantileExtended(const real_t *probability, const real_t *estimate, real_t *res, realContext_t *realContext);
 
-  static bool_t checkParamNormal(enum normalType type, real_t *x, real_t *i, real_t *j) {
-    if(!saveLastX()) {
+  static bool_t normalCheckDomain(bool_t registersValid, real_t *x, real_t *i, real_t *j, real_t *unusedThird, uint16_t type) {
+    if(!registersValid) {
       return false;
-    }
-
-    if(!getRegisterAsReal(REGISTER_X, x)) {
-      goto err;
     }
 
     if(type == stdNormal) {
       return true;
     }
 
-    if(!getRegisterAsReal(REGISTER_M, i) || !getRegisterAsReal(REGISTER_S, j)) {
-      goto err;
-    }
-
     if(realIsSpecial(i) || realIsSpecial(j) || realIsZero(j) || realIsNegative(j)) {
       displayDomainErrorMessage(ERROR_INVALID_DISTRIBUTION_PARAM, ERR_REGISTER_LINE, REGISTER_X);
       #if (EXTRA_INFO_ON_CALC_ERROR == 1)
-        moreInfoOnError("In function checkParamNormal:", "parameters must be finite and " STD_sigma " > 0", NULL, NULL);
+        moreInfoOnError("In function normalCheckDomain:", "parameters must be finite and " STD_sigma " > 0", NULL, NULL);
       #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
-      goto err;
+      return false;
     }
     return true;
+  }
 
-  err:
-    if(getSystemFlag(FLAG_SPCRES)) {
-      convertRealToResultRegister(const_NaN, REGISTER_X, amNone);
-    }
-    return false;
+  static bool_t normalParameters(enum normalType type, real_t *x, real_t *i, real_t *j) {
+    real_t *mu = type == stdNormal ? NULL : i;
+    real_t *sigma = type == stdNormal ? NULL : j;
+
+    return WP34S_CheckDistributionParameters(x, REGISTER_M, mu, REGISTER_S, sigma, 0, NULL, type, normalCheckDomain);
   }
 
   /********************************************//**
@@ -165,7 +158,7 @@
     realContext_t *calculationContext = logn ? &ctxtReal75 : &ctxtReal51;
     bool_t extended = false;
 
-    if(checkParamNormal(type, &val, &mu, &sigma)) {
+    if(normalParameters(type, &val, &mu, &sigma)) {
       if(logn && realIsZero(&val)) {
         realSetZero(&ans);
       }
@@ -220,7 +213,7 @@
     realContext_t *calculationContext = logn ? &ctxtReal75 : &ctxtReal51;
     bool_t extended = false;
 
-    if(checkParamNormal(type, &val, &mu, &sigma)) {
+    if(normalParameters(type, &val, &mu, &sigma)) {
       if(logn && realIsZero(&val)) {
         realSetZero(&ans);
       }
@@ -266,7 +259,7 @@
     realContext_t *calculationContext = logn ? &ctxtReal75 : &ctxtReal51;
     bool_t extended = false;
 
-    if(checkParamNormal(type, &val, &mu, &sigma)) {
+    if(normalParameters(type, &val, &mu, &sigma)) {
       if(logn && realIsZero(&val)) {
         realSetOne(&ans);
       }
@@ -312,7 +305,7 @@
     realContext_t *calculationContext = stdn ? &ctxtReal39 : &ctxtReal75;
     bool_t extended = false;
 
-    if(checkParamNormal(type, &val, &mu, &sigma)) {
+    if(normalParameters(type, &val, &mu, &sigma)) {
       if(realIsNaN(&val) || realCompareLessEqual(&val, const_0) || realCompareGreaterEqual(&val, const_1)) {
         if(getSystemFlag(FLAG_SPCRES)) {
           convertRealToResultRegister(const_NaN, REGISTER_X, amNone);

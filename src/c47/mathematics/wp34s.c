@@ -27,6 +27,49 @@
 #if !defined(PC_BUILD)
   #undef DEBUGTAYLOR
 #endif
+
+
+/**
+ * \brief Loads and checks distribution parameters.
+ *
+ * \param[out] x Argument from register X
+ * \param[in] firstRegister Register for the first parameter
+ * \param[out] first First parameter, or NULL
+ * \param[in] secondRegister Register for the second parameter
+ * \param[out] second Second parameter, or NULL
+ * \param[in] thirdRegister Register for the third parameter
+ * \param[out] third Third parameter, or NULL
+ * \param[in] parameter Distribution-specific selector
+ * \param[in] domainRule Distribution domain check
+ * \return true when the registers and domain are valid
+ */
+bool_t WP34S_CheckDistributionParameters(real_t *x, calcRegister_t firstRegister, real_t *first, calcRegister_t secondRegister, real_t *second,
+                                         calcRegister_t thirdRegister, real_t *third, uint16_t parameter, wp34sDistributionDomainRule_t domainRule) {
+  bool_t registersValid;
+
+  if(!saveLastX()) {
+    return false;
+  }
+
+  registersValid = getRegisterAsReal(REGISTER_X, x) &&
+                   (first == NULL || getRegisterAsReal(firstRegister, first)) &&
+                   (second == NULL || getRegisterAsReal(secondRegister, second)) &&
+                   (third == NULL || getRegisterAsReal(thirdRegister, third));
+  if(!registersValid) {
+    domainRule(false, x, first, second, third, parameter);
+    if(getSystemFlag(FLAG_SPCRES)) {
+      convertRealToResultRegister(const_NaN, REGISTER_X, amNone);
+    }
+    return false;
+  }
+  if(!domainRule(true, x, first, second, third, parameter)) {
+    if(getSystemFlag(FLAG_SPCRES)) {
+      convertRealToResultRegister(const_NaN, REGISTER_X, amNone);
+    }
+    return false;
+  }
+  return true;
+}
 static void C47_WP34S_SinCosTanTaylor_temp75   (const real_t *angle, bool_t swap, real_t *sinOut, real_t *cosOut, real_t *tanOut, realContext_t *realContext); // angle in radian
 #if defined(OPTION_XFN_1000)
   static void C47_WP34S_SinCosTanTaylor_temp1071 (const real_t *angle, bool_t swap, real_t *sinOut, real_t *cosOut, real_t *tanOut, realContext_t *realContext); // angle in radian
