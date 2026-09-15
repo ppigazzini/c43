@@ -46,7 +46,7 @@
 
 \notenumber{0007}
 \noteshorttitle{STRUCT programming guide}
-\notedate{2026-08-19}
+\notedate{2026-09-15}
 \notetitle{Structured Programming Guide}
 
 % \figshot[width]{file}{caption} is \shot with the caption centred under the picture rather than
@@ -83,33 +83,34 @@
 \vspace{2em}
 
 \begin{revisions}
-    \revision{0.25}{2026-08-13}{\cmd{REPEAT}/\cmd{UNTIL} joins the set, making four structures and twelve commands. This guide is
+    \revision{0.25}{2026-08-13}{JM. \cmd{REPEAT}/\cmd{UNTIL} joins the set, making four structures and twelve commands. This guide is
                                split out of the specification note and becomes a note of its own.}
-    \revision{0.26}{2026-08-14}{\cmd{REPEAT}/\cmd{UNTIL} works, its test coming after the body so that the body always runs at least
+    \revision{0.26}{2026-08-14}{JM. \cmd{REPEAT}/\cmd{UNTIL} works, its test coming after the body so that the body always runs at least
                                once. A listing indents in the ordinary way, two spaces per level.}
-    \revision{0.27}{2026-08-14}{A DM42 build may include the feature, on smaller limits. The program editor draws four levels of
+    \revision{0.27}{2026-08-14}{JM. A DM42 build may include the feature, on smaller limits. The program editor draws four levels of
                                indent where it drew two.}
-    \revision{0.28}{2026-08-15}{Wording throughout, with one name used for one thing. Corrections: \cmd{SST} steps through four
+    \revision{0.28}{2026-08-15}{JM. Wording throughout, with one name used for one thing. Corrections: \cmd{SST} steps through four
                                structures, and the condition message names \cmd{UNTIL}.}
-    \revision{0.29}{2026-08-19}{Examples rewritten from problems in the HP manuals, using the variable names those manuals use, and a
+    \revision{0.29}{2026-08-19}{JM. Examples rewritten from problems in the HP manuals, using the variable names those manuals use, and a
                                references section names the two books. A test is printed on the column of its \cmd{IF}, and not of its
                                \cmd{WHILE} or \cmd{UNTIL}.}
-    \revision{0.30}{2026-08-24}{A stack register may now be the counter, and \reg{L} is not recommended. The counter, end value and step
+    \revision{0.30}{2026-08-24}{JM. A stack register may now be the counter, and \reg{L} is not recommended. The counter, end value and step
                                types are tabled. \cmd{CLSTRUC} added, on the \menu{STRUCT} and \menu{CLR} g rows.}
-    \revision{0.31}{2026-08-30}{Correction: \cmd{FOR⧰} steps by 1 and subtracts it to count down, where the text gave 1 or $-1$.
+    \revision{0.31}{2026-08-30}{JM. Correction: \cmd{FOR⧰} steps by 1 and subtracts it to count down, where the text gave 1 or $-1$.
                                NEXT not found added to the messages.}
-    \revision{0.32}{2026-08-30}{\cmd{FORⓉⓄⓅ} joins the set, third on the \menu{STRUCT} f row. It compares before the first iteration,
+    \revision{0.32}{2026-08-30}{JM. \cmd{FORⓉⓄⓅ} joins the set, third on the \menu{STRUCT} f row. It compares before the first iteration,
                                so a start past the end runs none.}
-    \revision{0.33}{2026-08-30}{The command is named \cmd{FORⓉⓄⓅ}, for the top of the structure where it makes its comparison.}
-    \revision{0.34}{2026-08-31}{\cmd{FORⓉⓄⓅ} ends with its counter one step past the end value, where \cmd{FOR} and \cmd{FOR⧰} end with the value the
+    \revision{0.33}{2026-08-30}{JM. The command is named \cmd{FORⓉⓄⓅ}, for the top of the structure where it makes its comparison.}
+    \revision{0.34}{2026-08-31}{JM. \cmd{FORⓉⓄⓅ} ends with its counter one step past the end value, where \cmd{FOR} and \cmd{FOR⧰} end with the value the
                                last iteration ran with.}
-    \revision{0.35}{2026-08-31}{Counter finish names the two cases where that last step cannot be taken, so the counter ends at the value the last
+    \revision{0.35}{2026-08-31}{JM. Counter finish names the two cases where that last step cannot be taken, so the counter ends at the value the last
                                iteration ran with instead.}
-    \revision{0.36}{2026-08-31}{Corrections to Counter finish: an out of range step is refused and a domain one is not, and a counter in a stack or
+    \revision{0.36}{2026-08-31}{JM. Corrections to Counter finish: an out of range step is refused and a domain one is not, and a counter in a stack or
                                lettered register ends at what it held before the structure, the refusal restoring the stack.}
-    \revision{0.37}{2026-08-31}{With \cmd{AVALID} set, an \cmd{END} keyed inside a structure is refused. The keyboard maps are appended.}
-    \revision{0.38}{2026-09-05}{A menu name is printed as the display prints it, in reverse video. \cmd{DISPL} and \cmd{TBL} use
+    \revision{0.37}{2026-08-31}{JM. With \cmd{AVALID} set, an \cmd{END} keyed inside a structure is refused. The keyboard maps are appended.}
+    \revision{0.38}{2026-09-05}{JM. A menu name is printed as the display prints it, in reverse video. \cmd{DISPL} and \cmd{TBL} use
                                \cmd{RCL×} and \cmd{RCL+} where two steps did the work of one.}
+    \revision{0.39}{2026-09-15}{JM RA. The source file name drops its date. The published PDF takes the date it publishes.}
 \end{revisions}
 
 \vspace{2em}

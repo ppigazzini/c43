@@ -25,6 +25,9 @@
 # Without the second argument the note is built and the result is left beside the source as <note>-out.pdf, and nothing is published or cleared. The
 # published name is never derived: the AN0032 Template is dated 2026-07-29 in its source name and 2026-08-01 in its published one, so
 # a rule that worked for the others would write the wrong file for that one.
+#
+# A note that more than one author works on, or is expected to, has no date in its source name at all, and the date in its published name is the date that
+# PDF published. AN0007 is written that way.
 set -e
 
 LTX=$1
