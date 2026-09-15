@@ -238,10 +238,10 @@
 
 
   static void studentTNormalAdjustment(const real_t *x, const real_t *nu, real_t *res, realContext_t *realContext) {
-    static const int32_t q1[] = { -1, -1 };
-    static const int32_t q2[] = { -3, 7, 5, 3 };
-    static const int32_t q3[] = { -1, 11, -14, -6, 3, 15 };
-    static const int32_t q4[] = { -15, 375, -2225, 2141, 939, 213, -915, -945 };
+    TO_QSPI static const int32_t q1[] = { -1, -1 };
+    TO_QSPI static const int32_t q2[] = { -3, 7, 5, 3 };
+    TO_QSPI static const int32_t q3[] = { -1, 11, -14, -6, 3, 15 };
+    TO_QSPI static const int32_t q4[] = { -15, 375, -2225, 2141, 939, 213, -915, -945 };
     real_t xSquared, inverseNu, p1, p2, p3, p4, correction, density;
 
     WP34S_Pdf_Q(x, &density, realContext);

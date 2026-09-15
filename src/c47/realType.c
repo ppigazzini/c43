@@ -38,7 +38,7 @@ void auto_free(void *p) {
 
 
 static uint64_t realToInt(const real_t *r, uint64_t magnitudeLimit, bool_t *error) {
-  static const uint16_t powersOfTen[DECDPUN] = {1, 10, 100};
+  TO_QSPI static const uint16_t powersOfTen[DECDPUN] = {1, 10, 100};
   int32_t magnitudeDigits=1;
   int64_t integerDigits;
   uint64_t value=0;
