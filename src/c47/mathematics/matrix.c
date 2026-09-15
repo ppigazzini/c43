@@ -7343,6 +7343,106 @@ EIGENVALUES_LINKAGE void calculateEigenvalues(real_t *a, real_t *scratch, real_t
 }
 
 
+/* Hold (A - lambda I) v to eps3 times the largest entry of v. The augmented system fixes unknowns to break a singular solve, and a choice that fixes the wrong
+   ones meets the augmented rows while leaving the original ones unmet, so the vector it returns solves a different problem. LAPACK zlaein sets INFO instead,
+   when inverse iteration does not reach its growth test. */
+static bool_t solvesTheEigenProblem(const any34Matrix_t *matrix, bool_t isComplex, const real_t *v, const real_t *lambda, uint16_t size,
+                                    const real_t *eps3, realContext_t *realContext) {
+  uint16_t i, j;
+  real_t accRe, accIm, elemRe, elemIm, prodRe, prodIm, mag, resid, vmax, bound;
+
+  realSetZero(&resid);
+  realSetZero(&vmax);
+  for(i = 0; i < size; i++) {
+    complexMagnitude(v + i * 2, v + i * 2 + 1, &mag, realContext);
+    if(realCompareGreaterThan(&mag, &vmax)) {
+      realCopy(&mag, &vmax);
+    }
+  }
+  if(realIsZero(&vmax)) {
+    return false;
+  }
+
+  for(i = 0; i < size; i++) {
+    realSetZero(&accRe);
+    realSetZero(&accIm);
+    for(j = 0; j < size; j++) {
+      if(isComplex) {
+        real34ToReal(VARIABLE_REAL34_DATA(matrix->complexMatrix.matrixElements + i * size + j), &elemRe);
+        real34ToReal(VARIABLE_IMAG34_DATA(matrix->complexMatrix.matrixElements + i * size + j), &elemIm);
+      }
+      else {
+        real34ToReal(matrix->realMatrix.matrixElements + i * size + j, &elemRe);
+        realSetZero(&elemIm);
+      }
+      if(i == j) {
+        realSubtract(&elemRe, lambda,     &elemRe, realContext);
+        realSubtract(&elemIm, lambda + 1, &elemIm, realContext);
+      }
+      mulComplexComplex(&elemRe, &elemIm, v + j * 2, v + j * 2 + 1, &prodRe, &prodIm, realContext);
+      realAdd(&accRe, &prodRe, &accRe, realContext);
+      realAdd(&accIm, &prodIm, &accIm, realContext);
+    }
+    complexMagnitude(&accRe, &accIm, &mag, realContext);
+    if(realCompareGreaterThan(&mag, &resid)) {
+      realCopy(&mag, &resid);
+    }
+  }
+  realMultiply(eps3, &vmax, &bound, realContext);
+  return realCompareLessThan(&resid, &bound) || realCompareEqual(&resid, &bound);
+}
+
+
+/* Report whether v is a multiple of column col of r. Eigenvectors of distinct eigenvalues are independent, and a further copy of a repeated one re-solves the
+   system its first copy built, so a vector that is a multiple of an earlier column is a rank-deficient set rather than a basis. LAPACK zhsein keeps them apart
+   by perturbing the shift of each further copy by EPS3. The comparison is scale invariant: divide out the ratio at the column's largest entry and measure what
+   is left against v's own size. */
+static bool_t isMultipleOfColumn(const real_t *v, const real_t *r, uint16_t size, uint16_t col, realContext_t *realContext) {
+  const real_t *w;
+  uint16_t i, m = 0;
+  real_t best, mag, ratioRe, ratioIm, prodRe, prodIm, difRe, difIm, resid, vmax, tol;
+
+  realSetZero(&best);
+  for(i = 0; i < size; i++) {
+    w = r + (i * size + col) * 2;
+    complexMagnitude(w, w + 1, &mag, realContext);
+    if(realCompareGreaterThan(&mag, &best)) {
+      realCopy(&mag, &best);
+      m = i;
+    }
+  }
+  if(realIsZero(&best)) {
+    return false;                                                                                 // an all-zero column is already the failure signal
+  }
+  w = r + (m * size + col) * 2;
+  divComplexComplex(v + m * 2, v + m * 2 + 1, w, w + 1, &ratioRe, &ratioIm, realContext);
+
+  realSetZero(&resid);
+  realSetZero(&vmax);
+  for(i = 0; i < size; i++) {
+    w = r + (i * size + col) * 2;
+    mulComplexComplex(&ratioRe, &ratioIm, w, w + 1, &prodRe, &prodIm, realContext);
+    realSubtract(v + i * 2,     &prodRe, &difRe, realContext);
+    realSubtract(v + i * 2 + 1, &prodIm, &difIm, realContext);
+    complexMagnitude(&difRe, &difIm, &mag, realContext);
+    if(realCompareGreaterThan(&mag, &resid)) {
+      realCopy(&mag, &resid);
+    }
+    complexMagnitude(v + i * 2, v + i * 2 + 1, &mag, realContext);
+    if(realCompareGreaterThan(&mag, &vmax)) {
+      realCopy(&mag, &vmax);
+    }
+  }
+  if(realIsZero(&vmax)) {
+    return false;
+  }
+  realDivide(&resid, &vmax, &mag, realContext);
+  realSetOne(&tol);
+  tol.exponent -= (int32_t)(toleranceDigits) / 2;                                                 // a defective multiple eigenvalue splits by about the square
+  return realCompareLessThan(&mag, &tol);                                                         // root of the working precision, so its copies agree to half
+}
+
+
 static bool_t isRepeatedEigenvalue(const real_t *u, const real_t *v, const real_t *eps3, realContext_t *realContext) {
   real_t re, im;                                                                   // LAPACK zhsein compares CABS1(w(i) - wk), the sum of the
   realSubtract(u,     v,     &re, realContext);                                    // absolute parts, against EPS3 rather than testing equality
@@ -7363,6 +7463,7 @@ static void calculateEigenvectors(const any34Matrix_t *matrix, bool_t isComplex,
   uint16_t       duplicateEigenvalueCount = 0;
   uint16_t       rep = 0, systemBuiltFor = 0;
   bool_t         rebuildSystem = true;
+  bool_t         acceptedVector = false;
   real_t         eps3, rowSum, mag, magIm;
   uint16_t       *unknownsToFill = NULL;
   bool_t         pairedSlack = false;
@@ -7497,6 +7598,7 @@ static void calculateEigenvectors(const any34Matrix_t *matrix, bool_t isComplex,
         else if(freeUnknowns > size) {
           freeUnknowns = size; // just in case
         }
+        acceptedVector = false;
         if((v = allocC47Blocks(size * 2 * REAL_SIZE_IN_BLOCKS(75) * 2))) {
           do {
             for(j = 0; j < size * 2 * 2; j++) {
@@ -7554,10 +7656,19 @@ static void calculateEigenvectors(const any34Matrix_t *matrix, bool_t isComplex,
             lastErrorCode = ERROR_NONE;
             cpxLinearEqn(a, q, v, size + freeUnknowns, realContext);
             if(lastErrorCode != ERROR_SINGULAR_MATRIX) {
-              break;
+              bool_t usable = solvesTheEigenProblem(matrix, isComplex, v, eig + (k * size + k) * 2, size, &eps3, realContext);
+              for(j = 0; j < k && usable; j++) {
+                usable = !isMultipleOfColumn(v, r, size, j, realContext);
+              }
+              if(usable) {
+                acceptedVector = true;
+                break;
+              }
             }
 
-            // Next iteration
+            // Build the matrix again on every retry: unknownsToFill moves the fixed unknowns, pairedSlack moves the slack and freeUnknowns is the row stride,
+            // so a retry that keeps the old matrix reads elements never written at the new stride.
+            rebuildSystem = true;
             ++(unknownsToFill[freeUnknowns - 1]);
             for(i = 1; i <= freeUnknowns - 1; ++i) {
               if(unknownsToFill[freeUnknowns - 1] >= size) {
@@ -7585,14 +7696,16 @@ static void calculateEigenvectors(const any34Matrix_t *matrix, bool_t isComplex,
               }
             }
           } while(freeUnknowns <= size);
-          if(lastErrorCode == ERROR_SINGULAR_MATRIX) {
+          if(!acceptedVector) {
             // Zero-fill on failure. The caller (realEigenvectors / complexEigenvectors) detects
             // zero columns and reports the defective-matrix error to the user.
             for(i = 0; i < size; i++) {
               realSetZero(v + i * 2    );
               realSetZero(v + i * 2 + 1);
             }
-            lastErrorCode = ERROR_NONE;
+            if(lastErrorCode == ERROR_SINGULAR_MATRIX) {                                          // Clear only the singular solve the retries expect; any other
+              lastErrorCode = ERROR_NONE;                                                         // error reaches the caller, which reports it
+            }
           }
           for(i = 0; i < size; i++) {
             realCopy(v + i * 2,     r + (i * size + k) * 2    );
