@@ -1084,7 +1084,7 @@ Out: EC=0 FL_CPXRES=1 FL_ASLIFT=1 RX=CxMa:"M1,4[0i-1,1i0,0i1,-1i0]"
 
 TIMER: companion of (x^2+1)^2: the double pair +/- i, defective
 In: RT=LonI:"0" RZ=LonI:"0" RY=LonI:"0" FL_ASLIFT=0 FL_CPXRES=1 IM=2COMPL RX=ReMa:"M4,4[0,1,0,0,0,0,1,0,0,0,0,1,-1,0,-2,0]"
-Out: EC=0 FL_CPXRES=1 FL_ASLIFT=1 RL=ReMa:"M4,4[0,1,0,0,0,0,1,0,0,0,0,1,-1,0,-2,0]" RX=CxMa:"M1,4[0i1,0i-1,0i-1,0i1]"
+Out: EC=0 FL_CPXRES=1 FL_ASLIFT=1 RL=ReMa:"M4,4[0,1,0,0,0,0,1,0,0,0,0,1,-1,0,-2,0]" RX=CxMa:"M1,4[0i1,0i-1,0i1,0i-1]"
 ; Each eigenvalue is double and the matrix is defective, so a value is determined to about half the 75 working digits:
 ; the real parts come back at 4E-39, which is 38 correct digits against the exact 0 asserted here.
 

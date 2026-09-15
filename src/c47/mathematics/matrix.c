@@ -7221,8 +7221,8 @@ EIGENVALUES_LINKAGE void calculateEigenvalues(real_t *a, real_t *scratch, real_t
       realAdd(u + 1, v + 1, &dv, realContext);
       realCopyAbs(&du, &du);
       realCopyAbs(&dv, &dv);
-      realCopyAbs(u, &t);
-      t.exponent -= toleranceDigits;
+      complexMagnitude(u, u + 1, &t, realContext);                                   // Scale by the pair's own magnitude: a pair on the imaginary axis has a zero
+      t.exponent -= toleranceDigits;                                                 // real part, and nothing is below a tolerance scaled by that
       if(realCompareLessThan(&du, &t) && realCompareLessThan(&dv, &t)) {
         real_t swap[2];
         realCopy(u,     swap    );
