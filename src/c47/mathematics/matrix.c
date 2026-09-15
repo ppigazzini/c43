@@ -7210,11 +7210,12 @@ EIGENVALUES_LINKAGE void calculateEigenvalues(real_t *a, real_t *scratch, real_t
 
     sortEigenvalues(eig, size, 0, (size + 1) / 2, size - 1, realContext);
 
-    for(i = 0; i + 1 < size; i++) {                                                  // Order a conjugate pair with the positive imaginary part first. The two members are
-      real_t *u = eig + (i * size + i) * 2, *v = eig + ((i + 1) * size + (i + 1)) * 2;   // computed at different deflation steps, so the sort above ranks them by magnitudes
-      real_t du, dv, t;                                                              // that agree only to within a few ulp; this orders the pair by its sign instead, and
-                                                                                     // swaps rather than alters, so no eigenvalue is changed to obtain an order
-      if(realIsZero(u + 1) || realIsZero(v + 1) || !realIsNegative(u + 1) || realIsNegative(v + 1)) {
+    for(i = 0; i + 1 < size; i++) {                                                  // Give a conjugate pair one real part and the positive imaginary part first. The two
+      real_t *u = eig + (i * size + i) * 2, *v = eig + ((i + 1) * size + (i + 1)) * 2;   // members are computed at different deflation steps, so the sort above ranks them by
+      real_t du, dv, t, mean;                                                        // magnitudes that agree only to within a few ulp, and their real parts carry the
+                                                                                     // residue of each. Identify the pair by a real difference and an imaginary sum both
+                                                                                     // under the tolerance, then order it by sign
+      if(realIsZero(u + 1) || realIsZero(v + 1) || realIsNegative(u + 1) == realIsNegative(v + 1)) {
         continue;
       }
       realSubtract(u, v, &du, realContext);
@@ -7224,13 +7225,19 @@ EIGENVALUES_LINKAGE void calculateEigenvalues(real_t *a, real_t *scratch, real_t
       complexMagnitude(u, u + 1, &t, realContext);                                   // Scale by the pair's own magnitude: a pair on the imaginary axis has a zero
       t.exponent -= toleranceDigits;                                                 // real part, and nothing is below a tolerance scaled by that
       if(realCompareLessThan(&du, &t) && realCompareLessThan(&dv, &t)) {
-        real_t swap[2];
-        realCopy(u,     swap    );
-        realCopy(u + 1, swap + 1);
-        realCopy(v,     u    );
-        realCopy(v + 1, u + 1);
-        realCopy(swap,     v    );
-        realCopy(swap + 1, v + 1);
+        realAdd(u, v, &mean, realContext);                                           // A real matrix has a real characteristic polynomial, so the two members
+        realMultiply(&mean, const_1on2, &mean, realContext);                         // share a real part exactly; the mean is that value where they agree and
+        realCopy(&mean, u);                                                          // drops the residue where they do not
+        realCopy(&mean, v);
+        if(realIsNegative(u + 1)) {
+          real_t swap[2];
+          realCopy(u,     swap    );
+          realCopy(u + 1, swap + 1);
+          realCopy(v,     u    );
+          realCopy(v + 1, u + 1);
+          realCopy(swap,     v    );
+          realCopy(swap + 1, v + 1);
+        }
       }
     }
     complexMagnitude(eig, eig + 1, &maxM, realContext);
