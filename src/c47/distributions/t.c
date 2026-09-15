@@ -174,92 +174,9 @@
   }
 
 
-  static void studentTCheckBetaScale(real_t *value) {
-    bool_t negative;
-
-    if(realCompareAbsLessThan(value, const_1e_10000)) {
-      negative = realIsNegative(value);
-      realCopy(const_1e_10000, value);
-      if(negative) {
-        realSetNegativeSign(value);
-      }
-    }
-  }
-
-
   static void studentTSetPowerOfTen(int32_t exponent, real_t *res) {
     realSetOne(res);
     res->exponent = exponent;
-  }
-
-
-  static void studentTBetaStep(const real_t *coefficient, real_t *d, real_t *c, realContext_t *realContext) {
-    real_t term, value;
-
-    realFMA(coefficient, d, const_1, &value, realContext);
-    studentTCheckBetaScale(&value);
-    realDivide(const_1, &value, d, realContext);
-    realDivide(coefficient, c, &term, realContext);
-    realAdd(&term, const_1, c, realContext);
-    studentTCheckBetaScale(c);
-  }
-
-
-  static bool_t studentTBetaFraction(const real_t *a, const real_t *b, const real_t *x, real_t *res, realContext_t *realContext) {
-    real_t coefficient, c, d, ab, am1, ap1, m, twiceM, old, term, tolerance, u, v, w;
-    int32_t i, monitor = 0;
-
-    realAdd(a, const_1, &ap1, realContext);
-    realSubtract(a, const_1, &am1, realContext);
-    realAdd(a, b, &ab, realContext);
-    realSetOne(&c);
-    realDivide(x, &ap1, &term, realContext);
-    realFMA(&term, &ab, const__1, &term, realContext);
-    realChangeSign(&term);
-    studentTCheckBetaScale(&term);
-    realDivide(const_1, &term, &d, realContext);
-    realCopy(&d, res);
-    realSetZero(&m);
-    realSetOne(&tolerance);
-    tolerance.exponent = -37;
-
-    for(i=0; i<500; i++) {
-      realCopy(res, &old);
-      realAdd(&m, const_1, &m, realContext);
-      realMultiply(&m, const_2, &twiceM, realContext);
-
-      realSubtract(b, &m, &term, realContext);
-      realMultiply(&term, &m, &u, realContext);
-      realMultiply(&u, x, &term, realContext);
-      realAdd(&am1, &twiceM, &u, realContext);
-      realAdd(a, &twiceM, &v, realContext);
-      realMultiply(&u, &v, &w, realContext);
-      realDivide(&term, &w, &coefficient, realContext);
-      studentTBetaStep(&coefficient, &d, &c, realContext);
-      realMultiply(res, &d, &term, realContext);
-      realMultiply(&term, &c, res, realContext);
-
-      realAdd(a, &m, &term, realContext);
-      realAdd(&ab, &m, &u, realContext);
-      realMultiply(&term, &u, &w, realContext);
-      realMultiply(&w, x, &w, realContext);
-      realChangeSign(&w);
-      realAdd(a, &twiceM, &term, realContext);
-      realAdd(&ap1, &twiceM, &u, realContext);
-      realMultiply(&term, &u, &v, realContext);
-      realDivide(&w, &v, &coefficient, realContext);
-      studentTBetaStep(&coefficient, &d, &c, realContext);
-      realMultiply(&d, &c, &term, realContext);
-      realMultiply(res, &term, res, realContext);
-
-      if(realCompareEqual(&old, res) || WP34S_RelativeError(&old, res, &tolerance, realContext)) {
-        return true;
-      }
-      if(monitorExit(&monitor, "Iter: ")) {
-        return false;
-      }
-    }
-    return false;
   }
 
 
@@ -283,7 +200,7 @@
     realDivide(&threshold, &term, &threshold, realContext);
 
     if(realCompareLessThan(x, &threshold)) {
-      if(!studentTBetaFraction(a, b, x, &fraction, realContext)) {
+      if(!WP34S_BetaFraction(a, b, x, -37, 500, &fraction, realContext)) {
         realSetNaN(res);
         return;
       }
@@ -292,7 +209,7 @@
       realSubtract(const_1, &value, res, realContext);
     }
     else {
-      if(!studentTBetaFraction(b, a, oneMinusX, &fraction, realContext)) {
+      if(!WP34S_BetaFraction(b, a, oneMinusX, -37, 500, &fraction, realContext)) {
         realSetNaN(res);
         return;
       }
@@ -310,7 +227,7 @@
       realSetZero(res);
       return;
     }
-    if(!studentTBetaFraction(a, b, x, &fraction, realContext)) {
+    if(!WP34S_BetaFraction(a, b, x, -37, 500, &fraction, realContext)) {
       realSetNaN(res);
       return;
     }
