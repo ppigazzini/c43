@@ -286,87 +286,6 @@
   }
 
 
-  static void fCheckBetaScale(real_t *value) {
-    bool_t negative;
-
-    if(realCompareAbsLessThan(value, const_1e_10000)) {
-      negative = realIsNegative(value);
-      realCopy(const_1e_10000, value);
-      if(negative) {
-        realSetNegativeSign(value);
-      }
-    }
-  }
-
-
-  static void fBetaStep(const real_t *coefficient, real_t *d, real_t *c, realContext_t *realContext) {
-    real_t term, value;
-
-    realFMA(coefficient, d, const_1, &value, realContext);
-    fCheckBetaScale(&value);
-    realDivide(const_1, &value, d, realContext);
-    realDivide(coefficient, c, &term, realContext);
-    realAdd(&term, const_1, c, realContext);
-    fCheckBetaScale(c);
-  }
-
-
-  static bool_t fBetaFraction(const real_t *a, const real_t *b, const real_t *x, real_t *res, realContext_t *realContext) {
-    real_t coefficient, c, d, ab, am1, ap1, m, twiceM, old, term, tolerance, u, v, w;
-    int32_t i, monitor = 0;
-
-    realAdd(a, const_1, &ap1, realContext);
-    realSubtract(a, const_1, &am1, realContext);
-    realAdd(a, b, &ab, realContext);
-    realSetOne(&c);
-    realDivide(x, &ap1, &term, realContext);
-    realFMA(&term, &ab, const__1, &term, realContext);
-    realChangeSign(&term);
-    fCheckBetaScale(&term);
-    realDivide(const_1, &term, &d, realContext);
-    realCopy(&d, res);
-    realSetZero(&m);
-    realSetOne(&tolerance);
-    tolerance.exponent = -42;
-
-    for(i=0; i<1000; i++) {
-      realCopy(res, &old);
-      realAdd(&m, const_1, &m, realContext);
-      realMultiply(&m, const_2, &twiceM, realContext);
-      realSubtract(b, &m, &term, realContext);
-      realMultiply(&term, &m, &u, realContext);
-      realMultiply(&u, x, &term, realContext);
-      realAdd(&am1, &twiceM, &u, realContext);
-      realAdd(a, &twiceM, &v, realContext);
-      realMultiply(&u, &v, &w, realContext);
-      realDivide(&term, &w, &coefficient, realContext);
-      fBetaStep(&coefficient, &d, &c, realContext);
-      realMultiply(res, &d, &term, realContext);
-      realMultiply(&term, &c, res, realContext);
-
-      realAdd(a, &m, &term, realContext);
-      realAdd(&ab, &m, &u, realContext);
-      realMultiply(&term, &u, &w, realContext);
-      realMultiply(&w, x, &w, realContext);
-      realChangeSign(&w);
-      realAdd(a, &twiceM, &term, realContext);
-      realAdd(&ap1, &twiceM, &u, realContext);
-      realMultiply(&term, &u, &v, realContext);
-      realDivide(&w, &v, &coefficient, realContext);
-      fBetaStep(&coefficient, &d, &c, realContext);
-      realMultiply(&d, &c, &term, realContext);
-      realMultiply(res, &term, res, realContext);
-      if(realCompareEqual(&old, res) || WP34S_RelativeError(&old, res, &tolerance, realContext)) {
-        return true;
-      }
-      if(monitorExit(&monitor, "Iter: ")) {
-        return false;
-      }
-    }
-    return false;
-  }
-
-
   static void fLargeBetaDensity(const real_t *scaledValue, const real_t *scale, const real_t *a, const real_t *b, const real_t *modePrefix,
                                 real_t *res, realContext_t *realContext) {
     real_t value, logit, y, z, sum, termA, termB, ratioA, ratioB, relativeA, relativeB, factor, n, old, divergence, total, small;
@@ -534,7 +453,7 @@
     realAdd(a, const_1, &threshold, realContext);
     realDivide(&threshold, &term, &threshold, realContext);
     if(realCompareLessThan(y, &threshold)) {
-      if(!fBetaFraction(a, b, y, &fraction, realContext)) {
+      if(!WP34S_BetaFraction(a, b, y, -42, 1000, &fraction, realContext)) {
         return false;
       }
       realDivide(&fraction, a, &fraction, realContext);
@@ -542,7 +461,7 @@
       realSubtract(const_1, lower, upper, realContext);
     }
     else {
-      if(!fBetaFraction(b, a, z, &fraction, realContext)) {
+      if(!WP34S_BetaFraction(b, a, z, -42, 1000, &fraction, realContext)) {
         return false;
       }
       realDivide(&fraction, b, &fraction, realContext);

@@ -2878,6 +2878,102 @@ void WP34S_Erfc(const real_t *x, real_t *res, realContext_t *realContext) {
 #endif // OPTION_DIST_NORMAL
 
 
+static void betaFractionCheckScale(real_t *value) {
+  bool_t negative;
+
+  if(realCompareAbsLessThan(value, const_1e_10000)) {
+    negative = realIsNegative(value);
+    realCopy(const_1e_10000, value);
+    if(negative) {
+      realSetNegativeSign(value);
+    }
+  }
+}
+
+
+static void betaFractionStep(const real_t *coefficient, real_t *d, real_t *c, realContext_t *realContext) {
+  real_t term, value;
+
+  realFMA(coefficient, d, const_1, &value, realContext);
+  betaFractionCheckScale(&value);
+  realDivide(const_1, &value, d, realContext);
+  realDivide(coefficient, c, &term, realContext);
+  realAdd(&term, const_1, c, realContext);
+  betaFractionCheckScale(c);
+}
+
+
+/**
+ * \brief Evaluates an incomplete-beta continued fraction.
+ *
+ * \param[in] a First beta parameter
+ * \param[in] b Second beta parameter
+ * \param[in] x Evaluation point
+ * \param[in] convergenceExponent Relative convergence exponent
+ * \param[in] iterationMax Maximum iteration count
+ * \param[out] res Continued fraction
+ * \param[in] realContext Calculation context
+ * \return true when the continued fraction converges
+ */
+bool_t WP34S_BetaFraction(const real_t *a, const real_t *b, const real_t *x, int32_t convergenceExponent, int32_t iterationMax, real_t *res,
+                          realContext_t *realContext) {
+  real_t coefficient, c, d, ab, am1, ap1, m, twiceM, old, term, tolerance, u, v, w;
+  int32_t index, monitor = 0;
+
+  realAdd(a, const_1, &ap1, realContext);
+  realSubtract(a, const_1, &am1, realContext);
+  realAdd(a, b, &ab, realContext);
+  realSetOne(&c);
+  realDivide(x, &ap1, &term, realContext);
+  realFMA(&term, &ab, const__1, &term, realContext);
+  realChangeSign(&term);
+  betaFractionCheckScale(&term);
+  realDivide(const_1, &term, &d, realContext);
+  realCopy(&d, res);
+  realSetZero(&m);
+  realSetOne(&tolerance);
+  tolerance.exponent = convergenceExponent;
+
+  for(index=0; index<iterationMax; index++) {
+    realCopy(res, &old);
+    realAdd(&m, const_1, &m, realContext);
+    realMultiply(&m, const_2, &twiceM, realContext);
+
+    realSubtract(b, &m, &term, realContext);
+    realMultiply(&term, &m, &u, realContext);
+    realMultiply(&u, x, &term, realContext);
+    realAdd(&am1, &twiceM, &u, realContext);
+    realAdd(a, &twiceM, &v, realContext);
+    realMultiply(&u, &v, &w, realContext);
+    realDivide(&term, &w, &coefficient, realContext);
+    betaFractionStep(&coefficient, &d, &c, realContext);
+    realMultiply(res, &d, &term, realContext);
+    realMultiply(&term, &c, res, realContext);
+
+    realAdd(a, &m, &term, realContext);
+    realAdd(&ab, &m, &u, realContext);
+    realMultiply(&term, &u, &w, realContext);
+    realMultiply(&w, x, &w, realContext);
+    realChangeSign(&w);
+    realAdd(a, &twiceM, &term, realContext);
+    realAdd(&ap1, &twiceM, &u, realContext);
+    realMultiply(&term, &u, &v, realContext);
+    realDivide(&w, &v, &coefficient, realContext);
+    betaFractionStep(&coefficient, &d, &c, realContext);
+    realMultiply(&d, &c, &term, realContext);
+    realMultiply(res, &term, res, realContext);
+
+    if(realCompareEqual(&old, res) || WP34S_RelativeError(&old, res, &tolerance, realContext)) {
+      return true;
+    }
+    if(monitorExit(&monitor, "Iter: ")) {
+      return false;
+    }
+  }
+  return false;
+}
+
+
 static void check_low(real_t *d) {
   real_t real_1e_32;
 
