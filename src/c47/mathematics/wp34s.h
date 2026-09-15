@@ -11,6 +11,8 @@
    * This functions are borrowed from the WP34S project
    ******************************************************/
 
+  typedef bool_t (*wp34sDistributionDomainRule_t)(bool_t registersValid, real_t *x, real_t *first, real_t *second, real_t *third, uint16_t parameter);
+
   void   reduceAngleToRange        (real_t* angle, const real_t** angle45, const real_t** angle90, const real_t** angle180, angularMode_t* angularMode, int32_t savedContextDigits, realContext_t* realContext);
   void   C47_WP34S_Cvt2RadSinCosTan(const real_t *angle, angularMode_t am, real_t *sin, real_t *cos, real_t *tan, realContext_t *realContext);
   void   C47_WP34S_SinCosTanTaylor (const real_t *angle, bool_t swap, real_t *sinOut, real_t *cosOut, real_t *tanOut, realContext_t *realContext); // angle in radian, only used in bessel.c & cauchy.c
@@ -20,6 +22,7 @@
   void   C47_WP34S_Atan2           (const real_t *y, const real_t *x, real_t *atan, realContext_t *realContext);
 
   void   WP34S_Factorial       (const real_t *x, real_t *res, realContext_t *realContext);
+  bool_t WP34S_CheckDistributionParameters(real_t *x, calcRegister_t firstRegister, real_t *first, calcRegister_t secondRegister, real_t *second, calcRegister_t thirdRegister, real_t *third, uint16_t parameter, wp34sDistributionDomainRule_t domainRule);
   void   WP34S_LanczosSum      (const real_t *x, const real_t *offset, real_t *res, realContext_t *realContext);
   void   WP34S_LnGamma         (const real_t *x, real_t *res, realContext_t *realContext);
   void   WP34S_Gamma           (const real_t *x, real_t *res, realContext_t *realContext);

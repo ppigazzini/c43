@@ -19,16 +19,12 @@
   //void qf_Hypergeometric  (const real_t *x, const real_t *k0, const real_t *n, const real_t *n0, real_t *res, realContext_t *realContext){}
 
 #else
-  static bool_t checkParamHyper(real_t *x, real_t *k, real_t *j, real_t *i) {
-    if(!saveLastX()) {
-      return false;
-    }
-
-    if(!getRegisterAsReal(REGISTER_X, x) || !getRegisterAsReal(REGISTER_M, i) || !getRegisterAsReal(REGISTER_N, j) || !getRegisterAsReal(REGISTER_Q, k)) {
+  static bool_t hyperCheckDomain(bool_t registersValid, real_t *x, real_t *i, real_t *j, real_t *k, uint16_t unusedParameter) {
+    if(!registersValid) {
       displayDomainErrorMessage(ERROR_INVALID_DATA_TYPE_FOR_OP, ERR_REGISTER_LINE, REGISTER_X);
       #if (EXTRA_INFO_ON_CALC_ERROR == 1)
         sprintf(errorMessage, "Values in register X, I, J and K must be of the real or long integer type");
-        moreInfoOnError("In function checkParamHyper:", errorMessage, NULL, NULL);
+        moreInfoOnError("In function hyperCheckDomain:", errorMessage, NULL, NULL);
       #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
       return false;
     }
@@ -36,21 +32,21 @@
     if((!checkRegisterNoFP(i)) || (!checkRegisterNoFP(j)) || (!checkRegisterNoFP(k)) || realIsSpecial(i) || realIsSpecial(j) || realIsSpecial(k)) {
       displayDomainErrorMessage(ERROR_INVALID_DISTRIBUTION_PARAM, ERR_REGISTER_LINE, REGISTER_X);
       #if (EXTRA_INFO_ON_CALC_ERROR == 1)
-        moreInfoOnError("In function checkParamHyper:", "N, n and/or K is not an integer", NULL, NULL);
+        moreInfoOnError("In function hyperCheckDomain:", "N, n and/or K is not an integer", NULL, NULL);
       #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
       return false;
     }
     if(realIsNaN(x)) {
       displayDomainErrorMessage(ERROR_ARG_EXCEEDS_FUNCTION_DOMAIN, ERR_REGISTER_LINE, REGISTER_X);
       #if (EXTRA_INFO_ON_CALC_ERROR == 1)
-        moreInfoOnError("In function checkParamHyper:", "x is NaN", NULL, NULL);
+        moreInfoOnError("In function hyperCheckDomain:", "x is NaN", NULL, NULL);
       #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
       return false;
     }
     if(realIsNegative(k) || realCompareGreaterThan(k, i) || realIsNegative(j) || realCompareGreaterThan(j, i) || realIsNegative(i)) {
       displayDomainErrorMessage(ERROR_INVALID_DISTRIBUTION_PARAM, ERR_REGISTER_LINE, REGISTER_X);
       #if (EXTRA_INFO_ON_CALC_ERROR == 1)
-        moreInfoOnError("In function checkParamHyper:", "the parameters must be integer, and 0 " STD_LESS_EQUAL " K " STD_LESS_EQUAL " N, 0 " STD_LESS_EQUAL " n " STD_LESS_EQUAL " N, and N " STD_GREATER_EQUAL " 0", NULL, NULL);
+        moreInfoOnError("In function hyperCheckDomain:", "the parameters must be integer, and 0 " STD_LESS_EQUAL " K " STD_LESS_EQUAL " N, 0 " STD_LESS_EQUAL " n " STD_LESS_EQUAL " N, and N " STD_GREATER_EQUAL " 0", NULL, NULL);
       #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
       return false;
     }
@@ -61,7 +57,7 @@
   void fnHypergeometricP(uint16_t unusedButMandatoryParameter) {
     real_t val, ans, spec, samp, batch;
 
-    if(checkParamHyper(&val, &spec, &samp, &batch)) {
+    if(WP34S_CheckDistributionParameters(&val, REGISTER_M, &batch, REGISTER_N, &samp, REGISTER_Q, &spec, 0, hyperCheckDomain)) {
       if(realIsAnInteger(&val)) {
         pdf_Hypergeometric(&val, &spec, &samp, &batch, &ans, &ctxtReal39);
       }
@@ -85,7 +81,7 @@
   void fnHypergeometricL(uint16_t unusedButMandatoryParameter) {
     real_t val, ans, spec, samp, batch;
 
-    if(checkParamHyper(&val, &spec, &samp, &batch)) {
+    if(WP34S_CheckDistributionParameters(&val, REGISTER_M, &batch, REGISTER_N, &samp, REGISTER_Q, &spec, 0, hyperCheckDomain)) {
       cdf_Hypergeometric(&val, &spec, &samp, &batch, &ans, &ctxtReal39);
       if(realIsNaN(&ans)) {
         displayDomainErrorMessage(ERROR_INVALID_DISTRIBUTION_PARAM, ERR_REGISTER_LINE, REGISTER_X);
@@ -104,7 +100,7 @@
   void fnHypergeometricR(uint16_t unusedButMandatoryParameter) {
     real_t val, ans, spec, samp, batch;
 
-    if(checkParamHyper(&val, &spec, &samp, &batch)) {
+    if(WP34S_CheckDistributionParameters(&val, REGISTER_M, &batch, REGISTER_N, &samp, REGISTER_Q, &spec, 0, hyperCheckDomain)) {
       cdfu_Hypergeometric(&val, &spec, &samp, &batch, &ans, &ctxtReal39);
       if(realIsNaN(&ans)) {
         displayDomainErrorMessage(ERROR_INVALID_DISTRIBUTION_PARAM, ERR_REGISTER_LINE, REGISTER_X);
@@ -123,7 +119,7 @@
   void fnHypergeometricI(uint16_t unusedButMandatoryParameter) {
     real_t val, ans, spec, samp, batch;
 
-    if(checkParamHyper(&val, &spec, &samp, &batch)) {
+    if(WP34S_CheckDistributionParameters(&val, REGISTER_M, &batch, REGISTER_N, &samp, REGISTER_Q, &spec, 0, hyperCheckDomain)) {
       if(realCompareLessThan(&val, const_0) || realCompareGreaterThan(&val, const_1)) {
         displayDomainErrorMessage(ERROR_ARG_EXCEEDS_FUNCTION_DOMAIN, ERR_REGISTER_LINE, REGISTER_X);
         #if (EXTRA_INFO_ON_CALC_ERROR == 1)

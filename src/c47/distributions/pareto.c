@@ -22,51 +22,42 @@
 /********************************************//**
  * \brief Validates the variate and parameters for a Pareto calculation.
  ***********************************************/
-static bool_t checkParamGPD(real_t *x, real_t *mu, real_t *sigma, real_t *alpha, bool_t qf) {
-  if(!saveLastX()) {
+static bool_t paretoCheckDomain(bool_t registersValid, real_t *x, real_t *mu, real_t *sigma, real_t *alpha, uint16_t qf) {
+  if(!registersValid) {
     return false;
-  }
-
-  if(!getRegisterAsReal(REGISTER_X, x) ||
-     (mu != NULL && !getRegisterAsReal(REGISTER_M, mu)) ||
-     !getRegisterAsReal(REGISTER_S, sigma) ||
-     !getRegisterAsReal(REGISTER_Q, alpha)) {
-    goto err;
   }
 
   if(realIsNaN(x) || (qf && realIsInfinite(x))) {
     if(!getSystemFlag(FLAG_SPCRES)) {
       displayDomainErrorMessage(ERROR_ARG_EXCEEDS_FUNCTION_DOMAIN, ERR_REGISTER_LINE, REGISTER_X);
       #if (EXTRA_INFO_ON_CALC_ERROR == 1)
-        moreInfoOnError("In function checkParamGPD:", "the argument is not finite", NULL, NULL);
+        moreInfoOnError("In function paretoCheckDomain:", "the argument is not finite", NULL, NULL);
       #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
     }
-    goto err;
+    return false;
   }
   if((mu != NULL && realIsSpecial(mu)) || realIsSpecial(sigma) || realCompareLessEqual(sigma, const_0) ||
      realIsSpecial(alpha) || realCompareLessEqual(alpha, const_0)) {
     displayDomainErrorMessage(ERROR_INVALID_DISTRIBUTION_PARAM, ERR_REGISTER_LINE, REGISTER_X);
     #if (EXTRA_INFO_ON_CALC_ERROR == 1)
-      moreInfoOnError("In function checkParamGPD:", "location, scale, or shape parameter is invalid", NULL, NULL);
+      moreInfoOnError("In function paretoCheckDomain:", "location, scale, or shape parameter is invalid", NULL, NULL);
     #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
-    goto err;
+    return false;
   }
   if(!qf && realCompareLessThan(x, mu == NULL ? sigma : mu)) {
     if(!getSystemFlag(FLAG_SPCRES)) {
       displayDomainErrorMessage(ERROR_ARG_EXCEEDS_FUNCTION_DOMAIN, ERR_REGISTER_LINE, REGISTER_X);
       #if (EXTRA_INFO_ON_CALC_ERROR == 1)
-        moreInfoOnError("In function checkParamGPD:", "the argument is below the distribution support", NULL, NULL);
+        moreInfoOnError("In function paretoCheckDomain:", "the argument is below the distribution support", NULL, NULL);
       #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
     }
-    goto err;
+    return false;
   }
   return true;
+}
 
-  err:
-  if(getSystemFlag(FLAG_SPCRES)) {
-    convertRealToResultRegister(const_NaN, REGISTER_X, amNone);
-  }
-  return false;
+static bool_t paretoParameters(real_t *x, real_t *mu, real_t *sigma, real_t *alpha, bool_t qf) {
+  return WP34S_CheckDistributionParameters(x, REGISTER_M, mu, REGISTER_S, sigma, REGISTER_Q, alpha, qf, paretoCheckDomain);
 }
 
 
@@ -298,7 +289,7 @@ static void paretoTypeTwoQuantile(const real_t *probability, const real_t *mu, c
 void fnParetoP(uint16_t unusedButMandatoryParameter) {
   real_t x, sigma, alpha, distance;
 
-  if(checkParamGPD(&x, NULL, &sigma, &alpha, false)) {
+  if(paretoParameters(&x, NULL, &sigma, &alpha, false)) {
     realSubtract(&x, &sigma, &distance, &ctxtReal51);
     paretoDensity(&distance, &sigma, &alpha, &x, &ctxtReal51);
     convertRealToResultRegister(&x, REGISTER_X, amNone);
@@ -309,7 +300,7 @@ void fnParetoP(uint16_t unusedButMandatoryParameter) {
 void fnParetoL(uint16_t unusedButMandatoryParameter) {
   real_t x, distance, sigma, alpha;
 
-  if(checkParamGPD(&x, NULL, &sigma, &alpha, false)) {
+  if(paretoParameters(&x, NULL, &sigma, &alpha, false)) {
     realSubtract(&x, &sigma, &distance, &ctxtReal51);
     paretoLower(&distance, &sigma, &alpha, &x, &ctxtReal51);
     convertRealToResultRegister(&x, REGISTER_X, amNone);
@@ -320,7 +311,7 @@ void fnParetoL(uint16_t unusedButMandatoryParameter) {
 void fnParetoU(uint16_t unusedButMandatoryParameter) {
   real_t x, distance, sigma, alpha;
 
-  if(checkParamGPD(&x, NULL, &sigma, &alpha, false)) {
+  if(paretoParameters(&x, NULL, &sigma, &alpha, false)) {
     realSubtract(&x, &sigma, &distance, &ctxtReal51);
     paretoUpper(&distance, &sigma, &alpha, &x, &ctxtReal51);
     convertRealToResultRegister(&x, REGISTER_X, amNone);
@@ -331,7 +322,7 @@ void fnParetoU(uint16_t unusedButMandatoryParameter) {
 void fnParetoI(uint16_t unusedButMandatoryParameter) {
   real_t x, delta, logSurvival, sigma, alpha;
 
-  if(checkParamGPD(&x, NULL, &sigma, &alpha, true)) {
+  if(paretoParameters(&x, NULL, &sigma, &alpha, true)) {
     if(realCompareLessThan(&x, const_0) || realCompareGreaterThan(&x, const_1)) {
       if(getSystemFlag(FLAG_SPCRES)) {
         convertRealToResultRegister(const_NaN, REGISTER_X, amNone);
@@ -372,7 +363,7 @@ void fnParetoI(uint16_t unusedButMandatoryParameter) {
 void fnPareto2P(uint16_t unusedButMandatoryParameter) {
   real_t x, mu, sigma, alpha, distance;
 
-  if(checkParamGPD(&x, &mu, &sigma, &alpha, false)) {
+  if(paretoParameters(&x, &mu, &sigma, &alpha, false)) {
     realSubtract(&x, &mu, &distance, &ctxtReal51);
     paretoDensity(&distance, &sigma, &alpha, &x, &ctxtReal51);
     convertRealToResultRegister(&x, REGISTER_X, amNone);
@@ -383,7 +374,7 @@ void fnPareto2P(uint16_t unusedButMandatoryParameter) {
 void fnPareto2L(uint16_t unusedButMandatoryParameter) {
   real_t x, mu, sigma, alpha, distance;
 
-  if(checkParamGPD(&x, &mu, &sigma, &alpha, false)) {
+  if(paretoParameters(&x, &mu, &sigma, &alpha, false)) {
     realSubtract(&x, &mu, &distance, &ctxtReal51);
     paretoLower(&distance, &sigma, &alpha, &x, &ctxtReal51);
     convertRealToResultRegister(&x, REGISTER_X, amNone);
@@ -394,7 +385,7 @@ void fnPareto2L(uint16_t unusedButMandatoryParameter) {
 void fnPareto2U(uint16_t unusedButMandatoryParameter) {
   real_t x, mu, sigma, alpha, distance;
 
-  if(checkParamGPD(&x, &mu, &sigma, &alpha, false)) {
+  if(paretoParameters(&x, &mu, &sigma, &alpha, false)) {
     realSubtract(&x, &mu, &distance, &ctxtReal51);
     paretoUpper(&distance, &sigma, &alpha, &x, &ctxtReal51);
     convertRealToResultRegister(&x, REGISTER_X, amNone);
@@ -405,7 +396,7 @@ void fnPareto2U(uint16_t unusedButMandatoryParameter) {
 void fnPareto2I(uint16_t unusedButMandatoryParameter) {
   real_t x, mu, sigma, alpha;
 
-  if(checkParamGPD(&x, &mu, &sigma, &alpha, true)) {
+  if(paretoParameters(&x, &mu, &sigma, &alpha, true)) {
     if(realCompareLessThan(&x, const_0) || realCompareGreaterThan(&x, const_1)) {
       if(getSystemFlag(FLAG_SPCRES)) {
         convertRealToResultRegister(const_NaN, REGISTER_X, amNone);
