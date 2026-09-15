@@ -7470,6 +7470,86 @@ static bool_t isRepeatedEigenvalue(const real_t *u, const real_t *v, const real_
 }
 
 
+/* Reduce A - lambda I in b by Gaussian elimination with partial pivoting, the columns taken from the last to the first, and return its nullity. A column whose
+   pivot candidates are all below 10^-(toleranceDigits/2) of the norm of A has no pivot: its index goes to freeCol, in ascending order, and each row left without a
+   pivot goes to zeroRow. The pivots taken from the right leave the leading columns free, so fixing the unknowns of freeCol to the d-th unit vector, with a slack
+   on each row of zeroRow, gives the null vector whose free coordinates are the d-th unit vector: sympy nullspace of A - lambda I with its columns reversed, read
+   back in the original order. The Schur complement of that augmented system is -I, so it is not singular. Golub and Wilkinson (1976) take the SVD for the rank:
+   a pivot misjudged here gives a vector that fails solvesTheEigenProblem, or a copy with no vector, and both are reported as a defective matrix. */
+static uint16_t nullSpaceOfShiftedMatrix(const any34Matrix_t *matrix, bool_t isComplex, const real_t *lambda, uint16_t size, const real_t *eps3, real_t *b,
+                                         uint16_t *freeCol, uint16_t *zeroRow, realContext_t *realContext) {
+  uint16_t i, j, c, col, p, rank = 0, nullity = 0;
+  real_t tol, best, mag, facRe, facIm, prodRe, prodIm;
+
+  for(i = 0; i < size; i++) {
+    for(j = 0; j < size; j++) {
+      if(isComplex) {
+        real34ToReal(VARIABLE_REAL34_DATA(matrix->complexMatrix.matrixElements + i * size + j), b + (i * size + j) * 2    );
+        real34ToReal(VARIABLE_IMAG34_DATA(matrix->complexMatrix.matrixElements + i * size + j), b + (i * size + j) * 2 + 1);
+      }
+      else {
+        real34ToReal(matrix->realMatrix.matrixElements + i * size + j, b + (i * size + j) * 2);
+        realSetZero(b + (i * size + j) * 2 + 1);
+      }
+    }
+    realSubtract(b + (i * size + i) * 2,     lambda,     b + (i * size + i) * 2,     realContext);
+    realSubtract(b + (i * size + i) * 2 + 1, lambda + 1, b + (i * size + i) * 2 + 1, realContext);
+    zeroRow[i] = i;
+  }
+  realCopy(eps3, &tol);
+  tol.exponent += 33 - (int32_t)(toleranceDigits) / 2;                                             // EPS3 is 1E-33 of the norm of A
+
+  for(c = 0; c < size; c++) {
+    col = size - 1 - c;
+    realSetZero(&best);
+    p = rank;
+    for(i = rank; i < size; i++) {
+      complexMagnitude(b + (i * size + col) * 2, b + (i * size + col) * 2 + 1, &mag, realContext);
+      if(realCompareGreaterThan(&mag, &best)) {
+        realCopy(&mag, &best);
+        p = i;
+      }
+    }
+    if(!realCompareGreaterThan(&best, &tol)) {
+      freeCol[nullity++] = col;
+      continue;
+    }
+    if(p != rank) {
+      for(j = 0; j <= col; j++) {
+        realCopy(b + (p    * size + j) * 2,     &mag                         );
+        realCopy(b + (rank * size + j) * 2,     b + (p    * size + j) * 2    );
+        realCopy(&mag,                          b + (rank * size + j) * 2    );
+        realCopy(b + (p    * size + j) * 2 + 1, &mag                         );
+        realCopy(b + (rank * size + j) * 2 + 1, b + (p    * size + j) * 2 + 1);
+        realCopy(&mag,                          b + (rank * size + j) * 2 + 1);
+      }
+      j = zeroRow[p];
+      zeroRow[p] = zeroRow[rank];
+      zeroRow[rank] = j;
+    }
+    for(i = rank + 1; i < size; i++) {
+      divComplexComplex(b + (i * size + col) * 2, b + (i * size + col) * 2 + 1, b + (rank * size + col) * 2, b + (rank * size + col) * 2 + 1, &facRe, &facIm, realContext);
+      for(j = 0; j <= col; j++) {
+        mulComplexComplex(&facRe, &facIm, b + (rank * size + j) * 2, b + (rank * size + j) * 2 + 1, &prodRe, &prodIm, realContext);
+        realSubtract(b + (i * size + j) * 2,     &prodRe, b + (i * size + j) * 2,     realContext);
+        realSubtract(b + (i * size + j) * 2 + 1, &prodIm, b + (i * size + j) * 2 + 1, realContext);
+      }
+    }
+    rank++;
+  }
+
+  for(i = 0; i < nullity; i++) {
+    zeroRow[i] = zeroRow[rank + i];
+  }
+  for(i = 0; i < nullity / 2; i++) {
+    j = freeCol[i];
+    freeCol[i] = freeCol[nullity - 1 - i];
+    freeCol[nullity - 1 - i] = j;
+  }
+  return nullity;
+}
+
+
 static void calculateEigenvectors(const any34Matrix_t *matrix, bool_t isComplex, real_t *a, real_t *q, real_t *r, real_t *eig, realContext_t *realContext) {
   // Call after the eigenvalues are calculated!
   const uint16_t size = matrix->header.matrixRows;
@@ -7481,7 +7561,8 @@ static void calculateEigenvectors(const any34Matrix_t *matrix, bool_t isComplex,
   bool_t         rebuildSystem = true;
   bool_t         acceptedVector = false;
   real_t         eps3, rowSum, mag, magIm;
-  uint16_t       *unknownsToFill = NULL;
+  uint16_t       *unknownsToFill = NULL, *slackRow = NULL;
+  bool_t         repeated = false;
   bool_t         pairedSlack = false;
 
   if(matrix->header.matrixRows == matrix->header.matrixColumns) {
@@ -7593,32 +7674,42 @@ static void calculateEigenvectors(const any34Matrix_t *matrix, bool_t isComplex,
     eps3.exponent -= 33;
 
     if((unknownsToFill = allocC47Blocks(size * 2 * REAL_SIZE_IN_BLOCKS(75) * 2))) {
+      slackRow = unknownsToFill + size;
       for(k = 0; k < size && lastErrorCode != ERROR_RAM_FULL; k++) {                              // a full RAM stops the remaining columns
         rep = k;
         duplicateEigenvalueCount = 0;
-        for(j = 0; j < k; j++) {
-          if(isRepeatedEigenvalue(eig + (j * size + j) * 2, eig + (k * size + k) * 2, &eps3, realContext)) {
-            if(duplicateEigenvalueCount == 0) {
-              rep = j;                                                                            // the first copy of this eigenvalue: its system is the one to solve again
+        repeated = false;
+        for(j = 0; j < size; j++) {
+          if(j != k && isRepeatedEigenvalue(eig + (j * size + j) * 2, eig + (k * size + k) * 2, &eps3, realContext)) {
+            repeated = true;
+            if(j < k) {
+              if(duplicateEigenvalueCount == 0) {
+                rep = j;                                                                          // the first copy of this eigenvalue: its system is the one to solve again
+              }
+              ++duplicateEigenvalueCount;
             }
-            ++duplicateEigenvalueCount;
           }
         }
         rebuildSystem = (duplicateEigenvalueCount == 0) || (rep != systemBuiltFor);
         if(rebuildSystem) {
-          freeUnknowns = 1;
-          unknownsToFill[0] = 0;
           systemBuiltFor = rep;
           pairedSlack = false;
-        }
-        else if(freeUnknowns > size) {
-          freeUnknowns = size; // just in case
+          if(repeated) {                                                                          // copy d of a repeated eigenvalue takes the d-th null vector
+            freeUnknowns = nullSpaceOfShiftedMatrix(matrix, isComplex, eig + (rep * size + rep) * 2, size, &eps3, q, unknownsToFill, slackRow, realContext);
+          }
+          else {
+            freeUnknowns = 1;
+            unknownsToFill[0] = 0;
+          }
         }
         acceptedVector = false;
         if((v = allocC47Blocks(size * 2 * REAL_SIZE_IN_BLOCKS(75) * 2))) {
-          do {
+          while(duplicateEigenvalueCount < freeUnknowns) {                                        // a copy beyond the nullity has no eigenvector of its own
             for(j = 0; j < size * 2 * 2; j++) {
               realSetNaN(v + j);
+            }
+            if(!repeated) {
+              slackRow[0] = pairedSlack ? unknownsToFill[0] : 0;
             }
 
             if(rebuildSystem) {
@@ -7637,7 +7728,7 @@ static void calculateEigenvectors(const any34Matrix_t *matrix, bool_t isComplex,
                   }
                 }
                 for(j = 0; j < freeUnknowns; j++) {
-                  realCopy((pairedSlack ? unknownsToFill[j] : j) == i ? const_1 : const_0, a + (i * (size + freeUnknowns) + j + size) * 2);
+                  realCopy(slackRow[j] == i ? const_1 : const_0, a + (i * (size + freeUnknowns) + j + size) * 2);
                   realSetZero(a + (i * (size + freeUnknowns) + j + size) * 2 + 1);
                 }
               }
@@ -7685,33 +7776,21 @@ static void calculateEigenvectors(const any34Matrix_t *matrix, bool_t isComplex,
             // Build the matrix again on every retry: unknownsToFill moves the fixed unknowns, pairedSlack moves the slack and freeUnknowns is the row stride,
             // so a retry that keeps the old matrix reads elements never written at the new stride.
             rebuildSystem = true;
-            ++(unknownsToFill[freeUnknowns - 1]);
-            for(i = 1; i <= freeUnknowns - 1; ++i) {
-              if(unknownsToFill[freeUnknowns - 1] >= size) {
-                ++unknownsToFill[freeUnknowns - i - 1];
-                for(j = freeUnknowns - i; j <= freeUnknowns - 1; ++j) {
-                  unknownsToFill[freeUnknowns + j] = unknownsToFill[freeUnknowns + j - 1];
-                }
-              }
-              else {
+            if(repeated) {
+              break;                                                                              // the null space gives the only choice of unknowns and slacks
+            }
+
+            // Next choice for a simple eigenvalue: the fixed unknown moves down the rows with its slack on the first row, then again with the slack on its own
+            // row. One of the latter is not singular: adj(A - lambda I) is c x y^T with y^T x not 0, so some row u has x_u y_u not 0. Two fixed unknowns would
+            // only reach the same null vector again.
+            if(++unknownsToFill[0] == size) {
+              if(pairedSlack) {
                 break;
               }
+              pairedSlack = true;
+              unknownsToFill[0] = 0;
             }
-            if(unknownsToFill[freeUnknowns - 1] >= size) {
-              // No choice of fixed unknowns works with the slack on the first rows: the same choices come again with the slack on the rows of the fixed
-              // unknowns, which reaches an eigenvector whose dependent row is further down, and only then one more unknown is fixed.
-              if(pairedSlack) {
-                pairedSlack = false;
-                ++freeUnknowns;
-              }
-              else {
-                pairedSlack = true;
-              }
-              for(i = 0; i < size; ++i) {
-                unknownsToFill[i] = i;
-              }
-            }
-          } while(freeUnknowns <= size);
+          }
           if(!acceptedVector) {
             // Zero-fill on failure. The caller (realEigenvectors / complexEigenvectors) detects
             // zero columns and reports the defective-matrix error to the user.
