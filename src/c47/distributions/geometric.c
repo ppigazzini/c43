@@ -131,19 +131,6 @@
 
 
   /********************************************//**
-   * \brief Retains the strict side of a finite non-endpoint probability.
-   ***********************************************/
-  static void geometricMarkProbability(real_t *value, realContext_t *realContext) {
-    if(realIsZero(value)) {
-      realNextToward(value, const_1, value, realContext);
-    }
-    else if(realCompareEqual(value, const_1)) {
-      realNextToward(value, const_0, value, realContext);
-    }
-  }
-
-
-  /********************************************//**
    * \brief Classifies the adjacent geometric CDF step at p51.
    ***********************************************/
   static void geometricQuantileFinal(const real_t *candidate, const real_t *probability, const real_t *p0, real_t *res, realContext_t *realContext) {
@@ -178,7 +165,7 @@
     realExp(&p, &p, realContext);
     realMultiply(&p, p0, res, realContext);
     if(realCompareLessThan(p0, const_1)) {
-      geometricMarkProbability(res, realContext);
+      WP34S_MarkProbability(res, realContext);
     }
   }
 
@@ -202,7 +189,7 @@
     realMultiply(&p, &q, &p, realContext);
     realExp(&p, res, realContext);
     if(realCompareLessThan(p0, const_1)) {
-      geometricMarkProbability(res, realContext);
+      WP34S_MarkProbability(res, realContext);
     }
   }
 
@@ -228,7 +215,7 @@
     WP34S_ExpM1(&p, res, realContext);
     realChangeSign(res);
     if(realCompareLessThan(p0, const_1)) {
-      geometricMarkProbability(res, realContext);
+      WP34S_MarkProbability(res, realContext);
     }
   }
 

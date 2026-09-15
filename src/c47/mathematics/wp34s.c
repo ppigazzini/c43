@@ -70,6 +70,283 @@ bool_t WP34S_CheckDistributionParameters(real_t *x, calcRegister_t firstRegister
   }
   return true;
 }
+
+
+/**
+ * \brief Tests whether a distribution parameter is positive and finite.
+ *
+ * \param[in] value Parameter to test
+ * \return true when the parameter is positive and finite
+ */
+bool_t WP34S_IsPositiveFinite(const real_t *value) {
+  return !realIsSpecial(value) && realCompareGreaterThan(value, const_0);
+}
+
+
+/**
+ * \brief Selects a caller context when it is wider than a fallback context.
+ *
+ * \param[in] realContext Caller context
+ * \param[in] fallbackContext Minimum calculation context
+ * \return Selected context
+ */
+realContext_t *WP34S_AtLeastContext(realContext_t *realContext, realContext_t *fallbackContext) {
+  return realContext->digits > fallbackContext->digits ? realContext : fallbackContext;
+}
+
+
+/**
+ * \brief Selects p75 when both incomplete-beta shapes enter the concentrated range.
+ *
+ * \param[in] a First beta shape
+ * \param[in] b Second beta shape
+ * \return Calculation context
+ */
+realContext_t *WP34S_BetaCalculationContext(const real_t *a, const real_t *b) {
+  real_t threshold;
+
+  WP34S_SetPowerOfTen(5, &threshold);
+  return realCompareGreaterEqual(a, &threshold) && realCompareGreaterEqual(b, &threshold) ? &ctxtReal75 : &ctxtReal51;
+}
+
+
+/**
+ * \brief Sets a real value to a power of ten.
+ *
+ * \param[in] exponent Decimal exponent
+ * \param[out] res Power of ten
+ */
+void WP34S_SetPowerOfTen(int32_t exponent, real_t *res) {
+  realSetOne(res);
+  res->exponent = exponent;
+}
+
+
+/**
+ * \brief Retains the strict side of a finite non-endpoint probability.
+ *
+ * \param[in,out] value Probability to mark
+ * \param[in] realContext Arithmetic context
+ */
+void WP34S_MarkProbability(real_t *value, realContext_t *realContext) {
+  if(realIsZero(value)) {
+    realNextToward(value, const_1, value, realContext);
+  }
+  else if(realCompareEqual(value, const_1)) {
+    realNextToward(value, const_0, value, realContext);
+  }
+}
+
+
+/**
+ * \brief Retains the positive side of an underflowed finite value.
+ *
+ * \param[in,out] value Value to mark
+ * \param[in] realContext Arithmetic context
+ */
+void WP34S_MarkPositive(real_t *value, realContext_t *realContext) {
+  if(realIsZero(value)) {
+    realNextToward(value, const_1, value, realContext);
+  }
+}
+
+
+/**
+ * \brief Detects cancellation beyond a selected number of decimal places.
+ *
+ * \param[in] left Left operand
+ * \param[in] right Right operand
+ * \param[in] result Subtraction result
+ * \param[in] places Maximum permitted cancellation
+ * \return true when cancellation exceeds places
+ */
+bool_t WP34S_HasCancellation(const real_t *left, const real_t *right, const real_t *result, int32_t places) {
+  int32_t inputExponent;
+
+  if(realIsZero(left) || realIsZero(right) || realIsSpecial(result)) {
+    return false;
+  }
+  if(realIsZero(result)) {
+    return true;
+  }
+  inputExponent = max(realGetExponent(left), realGetExponent(right));
+  return inputExponent - realGetExponent(result) > places;
+}
+
+
+/**
+ * \brief Forms a probability, its complement, their logarithms, and their logit without endpoint cancellation.
+ *
+ * \param[in] probability Probability
+ * \param[out] complement Complementary probability
+ * \param[out] logProbability Logarithm of the probability
+ * \param[out] logComplement Logarithm of the complementary probability
+ * \param[out] logit Difference of the logarithms
+ * \param[in] realContext Arithmetic context
+ */
+void WP34S_DistributionProbabilityData(const real_t *probability, real_t *complement, real_t *logProbability, real_t *logComplement, real_t *logit,
+                                       realContext_t *realContext) {
+  real_t negative;
+
+  realSubtract(const_1, probability, complement, realContext);
+  if(realCompareLessEqual(probability, complement)) {
+    WP34S_Ln(probability, logProbability, realContext);
+    realMinus(probability, &negative, realContext);
+    WP34S_Ln1P(&negative, logComplement, realContext);
+  }
+  else {
+    WP34S_Ln(complement, logComplement, realContext);
+    realMinus(complement, &negative, realContext);
+    WP34S_Ln1P(&negative, logProbability, realContext);
+  }
+  realSubtract(logProbability, logComplement, logit, realContext);
+}
+
+
+/**
+ * \brief Applies real39 positive-underflow rounding to an extended positive value.
+ *
+ * \param[in,out] value Value to round
+ */
+void WP34S_AdjustPositiveUnderflow(real_t *value) {
+  real_t minimum, halfMinimum;
+  bool_t roundUp = false;
+
+  WP34S_SetPowerOfTen(-6176, &minimum);
+  if(!realIsZero(value) && realCompareGreaterEqual(value, &minimum)) {
+    return;
+  }
+  realMultiply(&minimum, const_1on2, &halfMinimum, &ctxtReal39);
+  switch(roundingModeTable[roundingMode]) {
+    case DEC_ROUND_HALF_EVEN:
+    case DEC_ROUND_HALF_DOWN:
+      roundUp = !realIsZero(value) && realCompareGreaterThan(value, &halfMinimum);
+      break;
+    case DEC_ROUND_HALF_UP:
+      roundUp = !realIsZero(value) && realCompareGreaterEqual(value, &halfMinimum);
+      break;
+    case DEC_ROUND_UP:
+    case DEC_ROUND_CEILING:
+      roundUp = true;
+      break;
+    default:
+      break;
+  }
+  if(roundUp) {
+    realCopy(&minimum, value);
+  }
+  else {
+    realSetZero(value);
+  }
+}
+
+
+/**
+ * \brief Calculates log(1+x)-x without cancellation for a small argument.
+ *
+ * \param[in] value Argument
+ * \param[out] res Result
+ * \param[in] realContext Arithmetic context
+ */
+void WP34S_Log1pMinus(const real_t *value, real_t *res, realContext_t *realContext) {
+  real_t term, sum, previous, numerator, denominator;
+  int32_t index;
+
+  if(!realCompareAbsLessThan(value, const_1e_6)) {
+    WP34S_Ln1P(value, res, realContext);
+    realSubtract(res, value, res, realContext);
+    return;
+  }
+  realMultiply(value, value, &term, realContext);
+  realMultiply(&term, const_1on2, &term, realContext);
+  realChangeSign(&term);
+  realCopy(&term, &sum);
+  for(index=2; index<100; index++) {
+    realCopy(&sum, &previous);
+    realMultiply(&term, value, &term, realContext);
+    realChangeSign(&term);
+    int32ToReal(index, &numerator);
+    int32ToReal(index + 1, &denominator);
+    realMultiply(&term, &numerator, &term, realContext);
+    realDivide(&term, &denominator, &term, realContext);
+    realAdd(&sum, &term, &sum, realContext);
+    if(realCompareEqual(&sum, &previous)) {
+      break;
+    }
+  }
+  realCopy(&sum, res);
+}
+
+
+/**
+ * \brief Computes a reduced natural logarithm at an extended precision.
+ *
+ * \param[in] x Positive argument
+ * \param[out] res Result
+ * \param[in] realContext Arithmetic context
+ */
+static void wp34sLnReduced(const real_t *x, real_t *res, realContext_t *realContext) {
+  REAL_T_PTR(divisor, realContext->digits);
+  REAL_T_PTR(factor, realContext->digits);
+  REAL_T_PTR(previous, realContext->digits);
+  REAL_T_PTR(square, realContext->digits);
+  REAL_T_PTR(sum, realContext->digits);
+  REAL_T_PTR(term, realContext->digits);
+  REAL_T_PTR(z, realContext->digits);
+
+  realCopy(x, z);
+  realSetOne(factor);
+  while(realCompareLessEqual(z, const39_root2on2) || realCompareGreaterEqual(z, const39_root2)) {
+    realSquareRoot(z, z, realContext);
+    realMultiply(factor, const_2, factor, realContext);
+  }
+  realSubtract(z, const_1, term, realContext);
+  realAdd(z, const_1, sum, realContext);
+  realDivide(term, sum, term, realContext);
+  realMultiply(term, term, square, realContext);
+  realCopy(term, sum);
+  int32ToReal(3, divisor);
+  for(int32_t n = 0; n < 1000; n++) {
+    realMultiply(term, square, term, realContext);
+    realDivide(term, divisor, z, realContext);
+    realCopy(sum, previous);
+    realAdd(sum, z, sum, realContext);
+    if(realCompareEqual(sum, previous)) {
+      break;
+    }
+    realAdd(divisor, const_2, divisor, realContext);
+  }
+  realMultiply(sum, factor, res, realContext);
+  realMultiply(res, const_2, res, realContext);
+}
+
+
+/**
+ * \brief Computes a natural logarithm from decimal range reduction and an atanh series.
+ *
+ * \param[in] x Positive argument
+ * \param[out] res Result
+ * \param[in] realContext Arithmetic context
+ */
+void WP34S_LnExtended(const real_t *x, real_t *res, realContext_t *realContext) {
+  REAL_T_PTR(exponent, realContext->digits);
+  REAL_T_PTR(logarithm, realContext->digits);
+  REAL_T_PTR(logTen, realContext->digits);
+  REAL_T_PTR(mantissa, realContext->digits);
+  int32_t decimalExponent;
+
+  if(realCompareGreaterEqual(x, const_1on2) && realCompareLessEqual(x, const_3on2)) {
+    wp34sLnReduced(x, res, realContext);
+    return;
+  }
+  realCopy(x, mantissa);
+  decimalExponent = realGetUnadjustedExponent(mantissa) + realStoredDigits(mantissa);
+  realSetUnadjustedExponent(mantissa, -realStoredDigits(mantissa));
+  wp34sLnReduced(mantissa, logarithm, realContext);
+  wp34sLnReduced(const_10, logTen, realContext);
+  int32ToReal(decimalExponent, exponent);
+  realFMA(exponent, logTen, logarithm, res, realContext);
+}
 static void C47_WP34S_SinCosTanTaylor_temp75   (const real_t *angle, bool_t swap, real_t *sinOut, real_t *cosOut, real_t *tanOut, realContext_t *realContext); // angle in radian
 #if defined(OPTION_XFN_1000)
   static void C47_WP34S_SinCosTanTaylor_temp1071 (const real_t *angle, bool_t swap, real_t *sinOut, real_t *cosOut, real_t *tanOut, realContext_t *realContext); // angle in radian

@@ -100,34 +100,6 @@
   /********************************************//**
    * \brief Checks a Weibull shape or scale parameter.
    ***********************************************/
-  static bool_t weibullParameterIsValid(const real_t *value) {
-    return !realIsSpecial(value) && realCompareGreaterThan(value, const_0);
-  }
-
-
-  /********************************************//**
-   * \brief Retains the strict side of a finite non-endpoint probability.
-   ***********************************************/
-  static void weibullMarkProbability(real_t *value, realContext_t *realContext) {
-    if(realIsZero(value)) {
-      realNextToward(value, const_1, value, realContext);
-    }
-    else if(realCompareEqual(value, const_1)) {
-      realNextToward(value, const_0, value, realContext);
-    }
-  }
-
-
-  /********************************************//**
-   * \brief Retains the positive side of an underflowed finite value.
-   ***********************************************/
-  static void weibullMarkPositive(real_t *value, realContext_t *realContext) {
-    if(realIsZero(value)) {
-      realNextToward(value, const_1, value, realContext);
-    }
-  }
-
-
   /********************************************//**
    * \brief Calculates log(x / scale) without forming an unrepresentable ratio.
    ***********************************************/
@@ -162,7 +134,7 @@
     REAL_T_PTR(logDensity, 75);
     REAL_T_PTR(work, 75);
 
-    if(realIsNaN(x) || !weibullParameterIsValid(b) || !weibullParameterIsValid(t)) {
+    if(realIsNaN(x) || !WP34S_IsPositiveFinite(b) || !WP34S_IsPositiveFinite(t)) {
       realSetNaN(res);
       return;
     }
@@ -176,7 +148,7 @@
       }
       else if(realCompareEqual(t, const_1)) {
         realDivide(const_1, b, res, realContext);
-        weibullMarkPositive(res, realContext);
+        WP34S_MarkPositive(res, realContext);
       }
       else {
         realSetZero(res);
@@ -187,7 +159,7 @@
     weibullLogPower(x, b, t, logPower, realContext);
     if(realIsInfinite(logPower)) {
       realSetZero(res);
-      weibullMarkPositive(res, realContext);
+      WP34S_MarkPositive(res, realContext);
       return;
     }
     WP34S_Ln(t, logDensity, realContext);
@@ -197,19 +169,19 @@
     realExp(logPower, work, realContext);
     if(realIsInfinite(work)) {
       realSetZero(res);
-      weibullMarkPositive(res, realContext);
+      WP34S_MarkPositive(res, realContext);
       return;
     }
     realSubtract(logDensity, work, logDensity, realContext);
     realExp(logDensity, res, realContext);
-    weibullMarkPositive(res, realContext);
+    WP34S_MarkPositive(res, realContext);
   }
 
   void WP34S_Cdfu_Weib(const real_t *x, const real_t *b, const real_t *t, real_t *res, realContext_t *realContext) {
     REAL_T_PTR(logPower, 75);
     REAL_T_PTR(power, 75);
 
-    if(realIsNaN(x) || !weibullParameterIsValid(b) || !weibullParameterIsValid(t)) {
+    if(realIsNaN(x) || !WP34S_IsPositiveFinite(b) || !WP34S_IsPositiveFinite(t)) {
       realSetNaN(res);
       return;
     }
@@ -225,14 +197,14 @@
     realExp(logPower, power, realContext);
     realChangeSign(power);
     realExp(power, res, realContext);
-    weibullMarkProbability(res, realContext);
+    WP34S_MarkProbability(res, realContext);
   }
 
   void WP34S_Cdf_Weib(const real_t *x, const real_t *b, const real_t *t, real_t *res, realContext_t *realContext) {
     REAL_T_PTR(logPower, 75);
     REAL_T_PTR(power, 75);
 
-    if(realIsNaN(x) || !weibullParameterIsValid(b) || !weibullParameterIsValid(t)) {
+    if(realIsNaN(x) || !WP34S_IsPositiveFinite(b) || !WP34S_IsPositiveFinite(t)) {
       realSetNaN(res);
       return;
     }
@@ -249,14 +221,14 @@
     realChangeSign(power);
     WP34S_ExpM1(power, res, realContext);
     realChangeSign(res);
-    weibullMarkProbability(res, realContext);
+    WP34S_MarkProbability(res, realContext);
   }
 
   void WP34S_Qf_Weib(const real_t *x, const real_t *b, const real_t *t, real_t *res, realContext_t *realContext) {
     REAL_T_PTR(p, 75);
     REAL_T_PTR(logValue, 75);
 
-    if(realIsNaN(x) || !weibullParameterIsValid(b) || !weibullParameterIsValid(t) || realCompareLessThan(x, const_0) || realCompareGreaterThan(x, const_1)) {
+    if(realIsNaN(x) || !WP34S_IsPositiveFinite(b) || !WP34S_IsPositiveFinite(t) || realCompareLessThan(x, const_0) || realCompareGreaterThan(x, const_1)) {
       realSetNaN(res);
       return;
     }
@@ -276,7 +248,7 @@
     WP34S_Ln(b, p, realContext);
     realAdd(logValue, p, logValue, realContext);
     realExp(logValue, res, realContext);
-    weibullMarkPositive(res, realContext);
+    WP34S_MarkPositive(res, realContext);
   }
 
 #endif // !OPTION_DIST_B

@@ -166,12 +166,6 @@
   }
 
 
-  static void hyperSetPowerOfTen(int32_t exponent, real_t *res) {
-    realSetOne(res);
-    res->exponent = exponent;
-  }
-
-
   static void hyperSupport(const real_t *k0, const real_t *n, const real_t *n0, real_t *lower, real_t *upper, realContext_t *realContext) {
     realAdd(k0, n, lower, realContext);
     realSubtract(lower, n0, lower, realContext);
@@ -425,16 +419,6 @@
   }
 
 
-  static void hyperMarkProbability(real_t *value, realContext_t *realContext) {
-    if(realIsZero(value)) {
-      realNextToward(value, const_1, value, realContext);
-    }
-    else if(realCompareEqual(value, const_1)) {
-      realNextToward(value, const_0, value, realContext);
-    }
-  }
-
-
   static void hyperAdjustPositiveUnderflow(real_t *value, realContext_t *realContext) {
     real_t halfMinimum, minimum;
     bool_t roundUp = false;
@@ -442,7 +426,7 @@
     if(realContext->digits > 39) {
       return;
     }
-    hyperSetPowerOfTen(-6176, &minimum);
+    WP34S_SetPowerOfTen(-6176, &minimum);
     if(!realIsZero(value) && realCompareGreaterEqual(value, &minimum)) {
       return;
     }
@@ -530,7 +514,7 @@
     if(realIsZero(&z) && realCompareEqual(res, const_1on2)) {
       realNextToward(res, const_1, res, &ctxtReal75);
     }
-    hyperMarkProbability(res, &ctxtReal75);
+    WP34S_MarkProbability(res, &ctxtReal75);
   }
 
 
@@ -659,7 +643,7 @@
       return;
     }
     realSubtract(const_1, &tail, res, realContext);
-    hyperMarkProbability(res, realContext);
+    WP34S_MarkProbability(res, realContext);
   }
 
 
@@ -695,7 +679,7 @@
       return;
     }
     realSubtract(const_1, &tail, res, realContext);
-    hyperMarkProbability(res, realContext);
+    WP34S_MarkProbability(res, realContext);
   }
 
 
@@ -847,7 +831,7 @@
         break;
       }
     }
-    hyperSetPowerOfTen(-37, &tolerance);
+    WP34S_SetPowerOfTen(-37, &tolerance);
     for(int32_t iteration=0; iteration<200; iteration++) {
       realSubtract(&high, &low, &width, &ctxtReal39);
       if(realCompareLessEqual(&width, const_1)) {

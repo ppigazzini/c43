@@ -23,7 +23,6 @@
 #else
   enum normalType {stdNormal, paramNormal, logNormal};
 
-  static bool_t normalHasSevereCancellation(const real_t *left, const real_t *right, const real_t *result);
   static void normalCdfExtended(const real_t *x, real_t *res, realContext_t *realContext, bool_t upper);
   static void normalLogCdfExtended(const real_t *x, const real_t *mu, const real_t *sigma, real_t *res, bool_t upper);
   static void normalLogPdfExtended(const real_t *x, const real_t *mu, const real_t *sigma, real_t *res);
@@ -58,83 +57,6 @@
   }
 
   /********************************************//**
-   * \brief Detects cancellation that consumes more than 32 decimal places.
-   ***********************************************/
-  static bool_t normalHasSevereCancellation(const real_t *left, const real_t *right, const real_t *result) {
-    int32_t inputExponent;
-
-    if(realIsZero(left) || realIsZero(right) || realIsSpecial(result)) {
-      return false;
-    }
-    if(realIsZero(result)) {
-      return true;
-    }
-    inputExponent = max(realGetExponent(left), realGetExponent(right));
-    return inputExponent - realGetExponent(result) > 32;
-  }
-
-  /********************************************//**
-   * \brief Computes an extended-precision logarithm for a cancellation fallback.
-   ***********************************************/
-  static void normalLnReduced(const real_t *x, real_t *res, realContext_t *realContext) {
-    REAL_T_PTR(divisor, realContext->digits);
-    REAL_T_PTR(factor, realContext->digits);
-    REAL_T_PTR(previous, realContext->digits);
-    REAL_T_PTR(square, realContext->digits);
-    REAL_T_PTR(sum, realContext->digits);
-    REAL_T_PTR(term, realContext->digits);
-    REAL_T_PTR(z, realContext->digits);
-
-    realCopy(x, z);
-    realSetOne(factor);
-    while(realCompareLessEqual(z, const39_root2on2) || realCompareGreaterEqual(z, const39_root2)) {
-      realSquareRoot(z, z, realContext);
-      realMultiply(factor, const_2, factor, realContext);
-    }
-    realSubtract(z, const_1, term, realContext);
-    realAdd(z, const_1, sum, realContext);
-    realDivide(term, sum, term, realContext);
-    realMultiply(term, term, square, realContext);
-    realCopy(term, sum);
-    int32ToReal(3, divisor);
-    for(int32_t n = 0; n < 1000; n++) {
-      realMultiply(term, square, term, realContext);
-      realDivide(term, divisor, z, realContext);
-      realCopy(sum, previous);
-      realAdd(sum, z, sum, realContext);
-      if(realCompareEqual(sum, previous)) {
-        break;
-      }
-      realAdd(divisor, const_2, divisor, realContext);
-    }
-    realMultiply(sum, factor, res, realContext);
-    realMultiply(res, const_2, res, realContext);
-  }
-
-  /********************************************//**
-   * \brief Computes a natural logarithm from decimal range reduction and an atanh series.
-   ***********************************************/
-  static void normalLnExtended(const real_t *x, real_t *res, realContext_t *realContext) {
-    REAL_T_PTR(exponent, realContext->digits);
-    REAL_T_PTR(logarithm, realContext->digits);
-    REAL_T_PTR(logTen, realContext->digits);
-    REAL_T_PTR(mantissa, realContext->digits);
-    int32_t decimalExponent;
-
-    if(realCompareGreaterEqual(x, const_1on2) && realCompareLessEqual(x, const_3on2)) {
-      normalLnReduced(x, res, realContext);
-      return;
-    }
-    realCopy(x, mantissa);
-    decimalExponent = realGetUnadjustedExponent(mantissa) + realStoredDigits(mantissa);
-    realSetUnadjustedExponent(mantissa, -realStoredDigits(mantissa));
-    normalLnReduced(mantissa, logarithm, realContext);
-    normalLnReduced(const_10, logTen, realContext);
-    int32ToReal(decimalExponent, exponent);
-    realFMA(exponent, logTen, logarithm, res, realContext);
-  }
-
-  /********************************************//**
    * \brief Computes the log-normal argument and reports severe cancellation.
    ***********************************************/
   static bool_t normalLogTransform(const real_t *x, const real_t *mu, const real_t *sigma, real_t *standard, real_t *original) {
@@ -143,7 +65,7 @@
     realCopy(x, original);
     WP34S_Ln(original, &logarithm, &ctxtReal75);
     realSubtract(&logarithm, mu, standard, &ctxtReal75);
-    if(normalHasSevereCancellation(&logarithm, mu, standard)) {
+    if(WP34S_HasCancellation(&logarithm, mu, standard, 32)) {
       return true;
     }
     realDivide(standard, sigma, standard, &ctxtReal75);
@@ -322,7 +244,7 @@
       if(!stdn) {
         realMultiply(&quantile, &sigma, &scaled, calculationContext);
         realFMA(&quantile, &sigma, &mu, &ans, calculationContext);
-        if(normalHasSevereCancellation(&mu, &scaled, &ans)) {
+        if(WP34S_HasCancellation(&mu, &scaled, &ans, 32)) {
           normalQuantileResultExtended(&val, &quantile, &mu, &sigma, &ans, logn);
           extended = true;
         }
@@ -543,7 +465,7 @@
 
     realContext.digits = 159;
     realContext.status = 0;
-    normalLnExtended(x, standard, &realContext);
+    WP34S_LnExtended(x, standard, &realContext);
     realSubtract(standard, mu, standard, &realContext);
     realDivide(standard, sigma, standard, &realContext);
     normalPdfExtended(standard, extendedResult, &realContext);
@@ -570,7 +492,7 @@
 
     realContext.digits = 159;
     realContext.status = 0;
-    normalLnExtended(x, standard, &realContext);
+    WP34S_LnExtended(x, standard, &realContext);
     realSubtract(standard, mu, standard, &realContext);
     realDivide(standard, sigma, standard, &realContext);
     normalCdfExtended(standard, extendedResult, &realContext, upper);

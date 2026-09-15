@@ -113,39 +113,11 @@
   /********************************************//**
    * \brief Checks the exponential rate parameter.
    ***********************************************/
-  static bool_t exponentialParameterIsValid(const real_t *lambda) {
-    return !realIsSpecial(lambda) && realCompareGreaterThan(lambda, const_0);
-  }
-
-
-  /********************************************//**
-   * \brief Retains the strict side of a finite non-endpoint probability.
-   ***********************************************/
-  static void exponentialMarkProbability(real_t *value, realContext_t *realContext) {
-    if(realIsZero(value)) {
-      realNextToward(value, const_1, value, realContext);
-    }
-    else if(realCompareEqual(value, const_1)) {
-      realNextToward(value, const_0, value, realContext);
-    }
-  }
-
-
-  /********************************************//**
-   * \brief Retains the positive side of an underflowed finite value.
-   ***********************************************/
-  static void exponentialMarkPositive(real_t *value, realContext_t *realContext) {
-    if(realIsZero(value)) {
-      realNextToward(value, const_1, value, realContext);
-    }
-  }
-
-
   void WP34S_Pdf_Expon(const real_t *x, const real_t *lambda, real_t *res, realContext_t *realContext) {
     REAL_T_PTR(scaled, 75);
     REAL_T_PTR(value, 75);
 
-    if(realIsNaN(x) || !exponentialParameterIsValid(lambda)) {
+    if(realIsNaN(x) || !WP34S_IsPositiveFinite(lambda)) {
       realSetNaN(res);
       return;
     }
@@ -170,12 +142,12 @@
       WP34S_Ln(lambda, value, realContext);
       realSubtract(value, scaled, value, realContext);
       realExp(value, res, realContext);
-      exponentialMarkPositive(res, realContext);
+      WP34S_MarkPositive(res, realContext);
     }
   }
 
   void WP34S_Cdfu_Expon(const real_t *x, const real_t *lambda, real_t *res, realContext_t *realContext) {
-    if(realIsNaN(x) || !exponentialParameterIsValid(lambda)) {
+    if(realIsNaN(x) || !WP34S_IsPositiveFinite(lambda)) {
       realSetNaN(res);
       return;
     }
@@ -190,11 +162,11 @@
     realMultiply(x, lambda, res, realContext);
     realChangeSign(res);
     realExp(res, res, realContext);
-    exponentialMarkProbability(res, realContext);
+    WP34S_MarkProbability(res, realContext);
   }
 
   void WP34S_Cdf_Expon(const real_t *x, const real_t *lambda, real_t *res, realContext_t *realContext) {
-    if(realIsNaN(x) || !exponentialParameterIsValid(lambda)) {
+    if(realIsNaN(x) || !WP34S_IsPositiveFinite(lambda)) {
       realSetNaN(res);
       return;
     }
@@ -210,13 +182,13 @@
     realChangeSign(res);
     WP34S_ExpM1(res, res, realContext);
     realChangeSign(res);
-    exponentialMarkProbability(res, realContext);
+    WP34S_MarkProbability(res, realContext);
   }
 
   void WP34S_Qf_Expon(const real_t *x, const real_t *lambda, real_t *res, realContext_t *realContext) {
     REAL_T_PTR(p, 75);
 
-    if(realIsNaN(x) || !exponentialParameterIsValid(lambda) || realCompareLessThan(x, const_0) || realCompareGreaterThan(x, const_1)) {
+    if(realIsNaN(x) || !WP34S_IsPositiveFinite(lambda) || realCompareLessThan(x, const_0) || realCompareGreaterThan(x, const_1)) {
       realSetNaN(res);
       return;
     }
@@ -232,7 +204,7 @@
     WP34S_Ln1P(p, p, realContext);
     realChangeSign(p);
     realDivide(p, lambda, res, realContext);
-    exponentialMarkPositive(res, realContext);
+    WP34S_MarkPositive(res, realContext);
   }
 
 #endif // !OPTION_DIST_B

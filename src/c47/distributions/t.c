@@ -164,12 +164,6 @@
   }
 
 
-  static void studentTSetPowerOfTen(int32_t exponent, real_t *res) {
-    realSetOne(res);
-    res->exponent = exponent;
-  }
-
-
   static void studentTBetaUpper(const real_t *a, const real_t *b, const real_t *x, const real_t *oneMinusX, const real_t *logPrefix, real_t *res,
                                 realContext_t *realContext) {
     real_t threshold, fraction, value, term;
@@ -313,7 +307,7 @@
       return;
     }
 
-    studentTSetPowerOfTen(17, &largeNu);
+    WP34S_SetPowerOfTen(17, &largeNu);
     if(realCompareGreaterEqual(nu, &largeNu)) {
       studentTNormalUpper(x, nu, res, calculationContext);
       return;
@@ -366,7 +360,7 @@
       realCopy(const_1on2, res);
       return;
     }
-    studentTSetPowerOfTen(17, &largeNu);
+    WP34S_SetPowerOfTen(17, &largeNu);
     if(realIsInfinite(nu) || realCompareGreaterEqual(nu, &largeNu)) {
       studentTNormalCentral(x, nu, res, calculationContext);
       return;
@@ -583,7 +577,7 @@
       return;
     }
     realMultiply(&r, &series, &boundary, &ctxtReal51);
-    studentTSetPowerOfTen(-40, &tolerance);
+    WP34S_SetPowerOfTen(-40, &tolerance);
 
     if(realCompareLessEqual(&target, &boundary)) {
       realSetZero(&low);
@@ -638,7 +632,7 @@
     realAdd(&lnNu, &base, &exponentTerm, &ctxtReal51);
     realSubtract(&exponentTerm, const_1, &exponentTerm, &ctxtReal51);
     if(realCompareGreaterThan(&exponentTerm, &limit)) {
-      studentTSetPowerOfTen(10000, &maximum);
+      WP34S_SetPowerOfTen(10000, &maximum);
       realCopy(&maximum, res);
       return;
     }
@@ -722,7 +716,7 @@
       WP34S_Qf_Q(x, res, realContext);
       return;
     }
-    studentTSetPowerOfTen(10000, &maximum);
+    WP34S_SetPowerOfTen(10000, &maximum);
 
     realSubtract(const_1, x, &probability, workContext);
     if(realCompareLessThan(x, &probability)) {
@@ -811,7 +805,7 @@
     }
 
     realCopy(&estimate, &value);
-    studentTSetPowerOfTen(-37, &tolerance);
+    WP34S_SetPowerOfTen(-37, &tolerance);
     for(iterations=0; iterations<160; iterations++) {
       studentTInverseResidual(&value, nu, &logBeta, &probability, &delta, &residual, workContext);
       if(realIsNaN(&residual)) {

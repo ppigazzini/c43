@@ -105,22 +105,6 @@
   }
 
   /********************************************//**
-   * \brief Detects cancellation that consumes more than the selected decimal places.
-   ***********************************************/
-  static bool_t cauchyHasSevereCancellation(const real_t *left, const real_t *right, const real_t *result, int32_t places) {
-    int32_t inputExponent;
-
-    if(realIsZero(left) || realIsZero(right) || realIsSpecial(result)) {
-      return false;
-    }
-    if(realIsZero(result)) {
-      return true;
-    }
-    inputExponent = max(realGetExponent(left), realGetExponent(right));
-    return inputExponent - realGetExponent(result) > places;
-  }
-
-  /********************************************//**
    * \brief Computes sine and cosine of an angle no greater than pi/4 in magnitude.
    ***********************************************/
   static void cauchySinCosExtended(const real_t *angle, real_t *sine, real_t *cosine, realContext_t *realContext) {
@@ -349,9 +333,9 @@
     }
 
     cauchyQuantileAtContext(x, x0, gamma, &tangent, &scaled, &value, &ctxtReal51);
-    if(cauchyHasSevereCancellation(x0, &scaled, &value, 8)) {
+    if(WP34S_HasCancellation(x0, &scaled, &value, 8)) {
       cauchyQuantileAtContext(x, x0, gamma, &tangent, &scaled, &value, &ctxtReal75);
-      if(cauchyHasSevereCancellation(x0, &scaled, &value, 34)) {
+      if(WP34S_HasCancellation(x0, &scaled, &value, 34)) {
         cauchyQuantileExtended(x, x0, gamma, res, realContext);
       }
       else {
