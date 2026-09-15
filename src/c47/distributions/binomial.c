@@ -162,52 +162,6 @@
   }
 
 
-  /********************************************//**
-   * \brief Selects p75 when both beta shapes enter the concentrated range.
-   ***********************************************/
-  static realContext_t *binomialCalculationContext(const real_t *a, const real_t *b) {
-    real_t threshold;
-
-    realSetOne(&threshold);
-    threshold.exponent = 5;
-    return realCompareGreaterEqual(a, &threshold) && realCompareGreaterEqual(b, &threshold) ? &ctxtReal75 : &ctxtReal51;
-  }
-
-
-  /********************************************//**
-   * \brief Forms p, 1-p, their logarithms, and their logit without endpoint cancellation.
-   ***********************************************/
-  static void binomialProbabilityData(const real_t *p0, real_t *q0, real_t *logP, real_t *logQ, real_t *logit,
-                                      realContext_t *realContext) {
-    real_t negative;
-
-    realSubtract(const_1, p0, q0, realContext);
-    if(realCompareLessEqual(p0, q0)) {
-      WP34S_Ln(p0, logP, realContext);
-      realMinus(p0, &negative, realContext);
-      WP34S_Ln1P(&negative, logQ, realContext);
-    }
-    else {
-      WP34S_Ln(q0, logQ, realContext);
-      realMinus(q0, &negative, realContext);
-      WP34S_Ln1P(&negative, logP, realContext);
-    }
-    realSubtract(logP, logQ, logit, realContext);
-  }
-
-
-  /********************************************//**
-   * \brief Records a finite probability's strict interior side for directed conversion.
-   ***********************************************/
-  static void binomialMarkProbability(real_t *value, realContext_t *realContext) {
-    if(realIsZero(value)) {
-      realNextToward(value, const_1, value, realContext);
-    }
-    else if(realCompareEqual(value, const_1)) {
-      realNextToward(value, const_0, value, realContext);
-    }
-  }
-
   void WP34S_Pdf_Binomial(const real_t *x, const real_t *p0, const real_t *n, real_t *res, realContext_t *realContext) {
     real_t a, b, logP, logQ, logit, logMass, nPlusOne, q0, value;
     realContext_t *calculationContext = &ctxtReal51;
@@ -236,7 +190,7 @@
     realAdd(x, const_1, &a, calculationContext);
     realSubtract(n, x, &b, calculationContext);
     realAdd(&b, const_1, &b, calculationContext);
-    binomialProbabilityData(p0, &q0, &logP, &logQ, &logit, calculationContext);
+    WP34S_DistributionProbabilityData(p0, &q0, &logP, &logQ, &logit, calculationContext);
     if(realIsZero(x)) {
       realMultiply(n, &logQ, &logMass, calculationContext);
     }
@@ -283,16 +237,16 @@
     realCopy(&p, &a);
     realSubtract(n, &p, &b, &ctxtReal51);
     realAdd(&b, const_1, &b, &ctxtReal51);
-    calculationContext = binomialCalculationContext(&a, &b);
+    calculationContext = WP34S_BetaCalculationContext(&a, &b);
     realCopy(&p, &a);
     realSubtract(n, &p, &b, calculationContext);
     realAdd(&b, const_1, &b, calculationContext);
-    binomialProbabilityData(p0, &q0, &logP, &logQ, &logit, calculationContext);
+    WP34S_DistributionProbabilityData(p0, &q0, &logP, &logQ, &logit, calculationContext);
     if(!distributionBetaPair(&a, &b, p0, &q0, &logit, &lower, &upper, calculationContext)) {
       realSetNaN(res);
       return;
     }
-    binomialMarkProbability(&lower, calculationContext);
+    WP34S_MarkProbability(&lower, calculationContext);
     realPlus(&lower, res, realContext);
   }
 
@@ -330,16 +284,16 @@
 
     realSubtract(n, x, &a, &ctxtReal51);
     realAdd(x, const_1, &b, &ctxtReal51);
-    calculationContext = binomialCalculationContext(&a, &b);
+    calculationContext = WP34S_BetaCalculationContext(&a, &b);
     realSubtract(n, x, &a, calculationContext);
     realAdd(x, const_1, &b, calculationContext);
-    binomialProbabilityData(p0, &q0, &logP, &logQ, &logit, calculationContext);
+    WP34S_DistributionProbabilityData(p0, &q0, &logP, &logQ, &logit, calculationContext);
     realChangeSign(&logit);
     if(!distributionBetaPair(&a, &b, &q0, p0, &logit, &lower, &upper, calculationContext)) {
       realSetNaN(res);
       return;
     }
-    binomialMarkProbability(&lower, calculationContext);
+    WP34S_MarkProbability(&lower, calculationContext);
     realPlus(&lower, res, realContext);
   }
 

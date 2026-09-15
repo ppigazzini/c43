@@ -62,19 +62,6 @@ static bool_t paretoParameters(real_t *x, real_t *mu, real_t *sigma, real_t *alp
 
 
 /********************************************//**
- * \brief Retains the strict side of a finite non-endpoint probability.
- ***********************************************/
-static void paretoMarkProbability(real_t *value, realContext_t *realContext) {
-  if(realIsZero(value)) {
-    realNextToward(value, const_1, value, realContext);
-  }
-  else if(realCompareEqual(value, const_1)) {
-    realNextToward(value, const_0, value, realContext);
-  }
-}
-
-
-/********************************************//**
  * \brief Forms the logarithm of the Pareto survival probability.
  ***********************************************/
 static void paretoLogSurvival(const real_t *distance, const real_t *sigma, const real_t *alpha, real_t *res, realContext_t *realContext) {
@@ -117,7 +104,7 @@ static void paretoLower(const real_t *distance, const real_t *sigma, const real_
   WP34S_ExpM1(res, res, realContext);
   realChangeSign(res);
   if(!realIsZero(distance) && !realIsInfinite(distance)) {
-    paretoMarkProbability(res, realContext);
+    WP34S_MarkProbability(res, realContext);
   }
 }
 
@@ -129,7 +116,7 @@ static void paretoUpper(const real_t *distance, const real_t *sigma, const real_
   paretoLogSurvival(distance, sigma, alpha, res, realContext);
   realExp(res, res, realContext);
   if(!realIsZero(distance) && !realIsInfinite(distance)) {
-    paretoMarkProbability(res, realContext);
+    WP34S_MarkProbability(res, realContext);
   }
 }
 
@@ -243,23 +230,6 @@ static void paretoTypeTwoQuantileAtContext(const real_t *probability, const real
 
 
 /********************************************//**
- * \brief Checks the number of decimal places removed by a closing sum.
- ***********************************************/
-static bool_t paretoHasCancellation(const real_t *left, const real_t *right, const real_t *result, int32_t places) {
-  int32_t inputExponent;
-
-  if(realIsZero(left) || realIsZero(right) || realIsSpecial(result)) {
-    return false;
-  }
-  if(realIsZero(result)) {
-    return true;
-  }
-  inputExponent = max(realGetExponent(left), realGetExponent(right));
-  return inputExponent - realGetExponent(result) > places;
-}
-
-
-/********************************************//**
  * \brief Computes a type-II Pareto quantile with adaptive cancellation work.
  ***********************************************/
 static void paretoTypeTwoQuantile(const real_t *probability, const real_t *mu, const real_t *sigma, const real_t *alpha, real_t *res) {
@@ -267,9 +237,9 @@ static void paretoTypeTwoQuantile(const real_t *probability, const real_t *mu, c
   REAL_T_PTR(value, 75);
 
   paretoTypeTwoQuantileAtContext(probability, mu, sigma, alpha, scaled, value, &ctxtReal51, false);
-  if(paretoHasCancellation(mu, scaled, value, 8)) {
+  if(WP34S_HasCancellation(mu, scaled, value, 8)) {
     paretoTypeTwoQuantileAtContext(probability, mu, sigma, alpha, scaled, value, &ctxtReal75, false);
-    if(paretoHasCancellation(mu, scaled, value, 30)) {
+    if(WP34S_HasCancellation(mu, scaled, value, 30)) {
       REAL_T_PTR(extendedScaled, 159);
       REAL_T_PTR(extendedValue, 159);
       realContext_t extendedContext = ctxtReal75;

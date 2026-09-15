@@ -108,83 +108,6 @@
   }
 
   /********************************************//**
-   * \brief Detects cancellation beyond a selected number of decimal places.
-   ***********************************************/
-  static bool_t logisticHasCancellation(const real_t *left, const real_t *right, const real_t *result, int32_t places) {
-    int32_t inputExponent;
-
-    if(realIsZero(left) || realIsZero(right) || realIsSpecial(result)) {
-      return false;
-    }
-    if(realIsZero(result)) {
-      return true;
-    }
-    inputExponent = max(realGetExponent(left), realGetExponent(right));
-    return inputExponent - realGetExponent(result) > places;
-  }
-
-  /********************************************//**
-   * \brief Computes a reduced natural logarithm at an extended precision.
-   ***********************************************/
-  static void logisticLnReduced(const real_t *x, real_t *res, realContext_t *realContext) {
-    REAL_T_PTR(divisor, realContext->digits);
-    REAL_T_PTR(factor, realContext->digits);
-    REAL_T_PTR(previous, realContext->digits);
-    REAL_T_PTR(square, realContext->digits);
-    REAL_T_PTR(sum, realContext->digits);
-    REAL_T_PTR(term, realContext->digits);
-    REAL_T_PTR(z, realContext->digits);
-
-    realCopy(x, z);
-    realSetOne(factor);
-    while(realCompareLessEqual(z, const39_root2on2) || realCompareGreaterEqual(z, const39_root2)) {
-      realSquareRoot(z, z, realContext);
-      realMultiply(factor, const_2, factor, realContext);
-    }
-    realSubtract(z, const_1, term, realContext);
-    realAdd(z, const_1, sum, realContext);
-    realDivide(term, sum, term, realContext);
-    realMultiply(term, term, square, realContext);
-    realCopy(term, sum);
-    int32ToReal(3, divisor);
-    for(int32_t n = 0; n < 1000; n++) {
-      realMultiply(term, square, term, realContext);
-      realDivide(term, divisor, z, realContext);
-      realCopy(sum, previous);
-      realAdd(sum, z, sum, realContext);
-      if(realCompareEqual(sum, previous)) {
-        break;
-      }
-      realAdd(divisor, const_2, divisor, realContext);
-    }
-    realMultiply(sum, factor, res, realContext);
-    realMultiply(res, const_2, res, realContext);
-  }
-
-  /********************************************//**
-   * \brief Computes a natural logarithm at an extended precision.
-   ***********************************************/
-  static void logisticLnExtended(const real_t *x, real_t *res, realContext_t *realContext) {
-    REAL_T_PTR(exponent, realContext->digits);
-    REAL_T_PTR(logarithm, realContext->digits);
-    REAL_T_PTR(logTen, realContext->digits);
-    REAL_T_PTR(mantissa, realContext->digits);
-    int32_t decimalExponent;
-
-    if(realCompareGreaterEqual(x, const_1on2) && realCompareLessEqual(x, const_3on2)) {
-      logisticLnReduced(x, res, realContext);
-      return;
-    }
-    realCopy(x, mantissa);
-    decimalExponent = realGetUnadjustedExponent(mantissa) + realStoredDigits(mantissa);
-    realSetUnadjustedExponent(mantissa, -realStoredDigits(mantissa));
-    logisticLnReduced(mantissa, logarithm, realContext);
-    logisticLnReduced(const_10, logTen, realContext);
-    int32ToReal(decimalExponent, exponent);
-    realFMA(exponent, logTen, logarithm, res, realContext);
-  }
-
-  /********************************************//**
    * \brief Computes log(p/(1-p)) with a central series at a standard working precision.
    ***********************************************/
   static void logisticLogit(const real_t *probability, real_t *res, realContext_t *realContext) {
@@ -247,8 +170,8 @@
         realSubtract(const_1, probability, tail, realContext);
       }
       realSubtract(const_1, tail, oneMinusTail, realContext);
-      logisticLnExtended(oneMinusTail, logOneMinusTail, realContext);
-      logisticLnExtended(tail, logTail, realContext);
+      WP34S_LnExtended(oneMinusTail, logOneMinusTail, realContext);
+      WP34S_LnExtended(tail, logTail, realContext);
       realSubtract(logOneMinusTail, logTail, res, realContext);
       if(realCompareLessThan(probability, const_1on2)) {
         realChangeSign(res);
@@ -409,11 +332,11 @@
     }
 
     logisticQuantileAtContext(x, mu, s, &logit, &scaled, &value, &ctxtReal39);
-    if(logisticHasCancellation(mu, &scaled, &value, 1)) {
+    if(WP34S_HasCancellation(mu, &scaled, &value, 1)) {
       logisticQuantileAtContext(x, mu, s, &logit, &scaled, &value, &ctxtReal51);
-      if(logisticHasCancellation(mu, &scaled, &value, 13)) {
+      if(WP34S_HasCancellation(mu, &scaled, &value, 13)) {
         logisticQuantileAtContext(x, mu, s, &logit, &scaled, &value, &ctxtReal75);
-        if(logisticHasCancellation(mu, &scaled, &value, 37)) {
+        if(WP34S_HasCancellation(mu, &scaled, &value, 37)) {
           logisticQuantileExtended(x, mu, s, res, realContext);
         }
         else {

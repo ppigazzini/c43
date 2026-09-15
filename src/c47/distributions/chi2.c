@@ -120,90 +120,6 @@
    * This functions are borrowed from the WP34S project
    ******************************************************/
 
-  static bool_t chi2ParameterIsValid(const real_t *k) {
-    return !realIsSpecial(k) && realCompareGreaterThan(k, const_0);
-  }
-
-
-  static realContext_t *chi2CalculationContext(realContext_t *realContext) {
-    return realContext->digits > 51 ? realContext : &ctxtReal51;
-  }
-
-
-  static realContext_t *chi2ProbabilityContext(realContext_t *realContext) {
-    return realContext->digits > 39 ? realContext : &ctxtReal39;
-  }
-
-
-  static void chi2SetPowerOfTen(int32_t exponent, real_t *res) {
-    realSetOne(res);
-    res->exponent = exponent;
-  }
-
-
-  static void chi2AdjustPositiveUnderflow(real_t *value) {
-    real_t minimum, halfMinimum;
-    bool_t roundUp = false;
-
-    chi2SetPowerOfTen(-6176, &minimum);
-    if(!realIsZero(value) && realCompareGreaterEqual(value, &minimum)) {
-      return;
-    }
-    realMultiply(&minimum, const_1on2, &halfMinimum, &ctxtReal39);
-    switch(roundingModeTable[roundingMode]) {
-      case DEC_ROUND_HALF_EVEN:
-      case DEC_ROUND_HALF_DOWN:
-        roundUp = !realIsZero(value) && realCompareGreaterThan(value, &halfMinimum);
-        break;
-      case DEC_ROUND_HALF_UP:
-        roundUp = !realIsZero(value) && realCompareGreaterEqual(value, &halfMinimum);
-        break;
-      case DEC_ROUND_UP:
-      case DEC_ROUND_CEILING:
-        roundUp = true;
-        break;
-      default:
-        break;
-    }
-    if(roundUp) {
-      realCopy(&minimum, value);
-    }
-    else {
-      realSetZero(value);
-    }
-  }
-
-
-  static void chi2Log1pMinus(const real_t *value, real_t *res, realContext_t *realContext) {
-    real_t term, sum, previous, numerator, denominator;
-    int32_t index;
-
-    if(!realCompareAbsLessThan(value, const_1e_6)) {
-      WP34S_Ln1P(value, res, realContext);
-      realSubtract(res, value, res, realContext);
-      return;
-    }
-    realMultiply(value, value, &term, realContext);
-    realMultiply(&term, const_1on2, &term, realContext);
-    realChangeSign(&term);
-    realCopy(&term, &sum);
-    for(index=2; index<100; index++) {
-      realCopy(&sum, &previous);
-      realMultiply(&term, value, &term, realContext);
-      realChangeSign(&term);
-      int32ToReal(index, &numerator);
-      int32ToReal(index + 1, &denominator);
-      realMultiply(&term, &numerator, &term, realContext);
-      realDivide(&term, &denominator, &term, realContext);
-      realAdd(&sum, &term, &sum, realContext);
-      if(realCompareEqual(&sum, &previous)) {
-        break;
-      }
-    }
-    realCopy(&sum, res);
-  }
-
-
   static void chi2LogDensity(const real_t *x, const real_t *k, real_t *res, realContext_t *realContext) {
     real_t a, y, argument, sum, r, delta, logarithm, term, coefficient;
 
@@ -218,7 +134,7 @@
 
     if(realCompareAbsLessThan(&delta, const_1e_6)) {
       WP34S_Ln1P(&delta, &logarithm, realContext);
-      chi2Log1pMinus(&delta, &term, realContext);
+      WP34S_Log1pMinus(&delta, &term, realContext);
       realMultiply(&a, &term, res, realContext);
       realSubtract(res, &logarithm, res, realContext);
       realMultiply(const_gammaRm1, &delta, &term, realContext);
@@ -250,7 +166,7 @@
 
 
   static void chi2MarkInterior(real_t *value, realContext_t *realContext) {
-    chi2AdjustPositiveUnderflow(value);
+    WP34S_AdjustPositiveUnderflow(value);
     if(realCompareEqual(value, const_1)) {
       realNextToward(value, const_0, value, realContext);
     }
@@ -259,9 +175,9 @@
 
   void WP34S_Pdf_Chi2(const real_t *x, const real_t *k, real_t *res, realContext_t *realContext) {
     real_t logarithm, value;
-    realContext_t *calculationContext = chi2CalculationContext(realContext);
+    realContext_t *calculationContext = WP34S_AtLeastContext(realContext, &ctxtReal51);
 
-    if(!chi2ParameterIsValid(k) || realIsNaN(x) || (realIsNegative(x) && !realIsZero(x))) {
+    if(!WP34S_IsPositiveFinite(k) || realIsNaN(x) || (realIsNegative(x) && !realIsZero(x))) {
       realSetNaN(res);
       return;
     }
@@ -284,16 +200,16 @@
 
     chi2LogDensity(x, k, &logarithm, calculationContext);
     realExp(&logarithm, &value, calculationContext);
-    chi2AdjustPositiveUnderflow(&value);
+    WP34S_AdjustPositiveUnderflow(&value);
     realPlus(&value, res, realContext);
   }
 
 
   static void chi2Probability(const real_t *x, const real_t *k, real_t *res, bool_t upper, realContext_t *realContext) {
     real_t value;
-    realContext_t *calculationContext = chi2ProbabilityContext(realContext);
+    realContext_t *calculationContext = WP34S_AtLeastContext(realContext, &ctxtReal39);
 
-    if(!chi2ParameterIsValid(k) || realIsNaN(x) || (realIsNegative(x) && !realIsZero(x))) {
+    if(!WP34S_IsPositiveFinite(k) || realIsNaN(x) || (realIsNegative(x) && !realIsZero(x))) {
       realSetNaN(res);
       return;
     }
@@ -418,7 +334,7 @@
     real_t target, initial, low, high, logValue, value, residual, derivative, width, tolerance, step, proposal, midpoint, largeK;
     bool_t upper;
 
-    if(realIsNaN(x) || !chi2ParameterIsValid(k) || realCompareLessThan(x, const_0) || realCompareGreaterThan(x, const_1)) {
+    if(realIsNaN(x) || !WP34S_IsPositiveFinite(k) || realCompareLessThan(x, const_0) || realCompareGreaterThan(x, const_1)) {
       realSetNaN(res);
       return;
     }
@@ -430,7 +346,7 @@
       realSetPlusInfinity(res);
       return;
     }
-    chi2SetPowerOfTen(80, &largeK);
+    WP34S_SetPowerOfTen(80, &largeK);
     if(realCompareGreaterEqual(k, &largeK)) {
       realNextToward(k, realCompareGreaterThan(x, const_1on2) ? const_plusInfinity : const_0, &value, &ctxtReal39);
       realPlus(&value, res, realContext);
@@ -470,7 +386,7 @@
         realAdd(&low, &high, &logValue, &ctxtReal51);
         realMultiply(&logValue, const_1on2, &logValue, &ctxtReal51);
         realExp(&logValue, &value, &ctxtReal51);
-        chi2AdjustPositiveUnderflow(&value);
+        WP34S_AdjustPositiveUnderflow(&value);
         realPlus(&value, res, realContext);
         return;
       }

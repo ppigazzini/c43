@@ -22,8 +22,19 @@
   void   C47_WP34S_Atan2           (const real_t *y, const real_t *x, real_t *atan, realContext_t *realContext);
 
   void   WP34S_Factorial       (const real_t *x, real_t *res, realContext_t *realContext);
+  void   WP34S_AdjustPositiveUnderflow(real_t *value);
+  realContext_t *WP34S_AtLeastContext(realContext_t *realContext, realContext_t *fallbackContext);
+  realContext_t *WP34S_BetaCalculationContext(const real_t *a, const real_t *b);
   bool_t WP34S_CheckDistributionParameters(real_t *x, calcRegister_t firstRegister, real_t *first, calcRegister_t secondRegister, real_t *second, calcRegister_t thirdRegister, real_t *third, uint16_t parameter, wp34sDistributionDomainRule_t domainRule);
+  void   WP34S_DistributionProbabilityData(const real_t *probability, real_t *complement, real_t *logProbability, real_t *logComplement, real_t *logit, realContext_t *realContext);
+  bool_t WP34S_HasCancellation(const real_t *left, const real_t *right, const real_t *result, int32_t places);
+  bool_t WP34S_IsPositiveFinite(const real_t *value);
   void   WP34S_LanczosSum      (const real_t *x, const real_t *offset, real_t *res, realContext_t *realContext);
+  void   WP34S_LnExtended      (const real_t *x, real_t *res, realContext_t *realContext);
+  void   WP34S_Log1pMinus      (const real_t *value, real_t *res, realContext_t *realContext);
+  void   WP34S_MarkPositive    (real_t *value, realContext_t *realContext);
+  void   WP34S_MarkProbability (real_t *value, realContext_t *realContext);
+  void   WP34S_SetPowerOfTen   (int32_t exponent, real_t *res);
   void   WP34S_LnGamma         (const real_t *x, real_t *res, realContext_t *realContext);
   void   WP34S_Gamma           (const real_t *x, real_t *res, realContext_t *realContext);
   void   WP34S_Ln              (const real_t *x, real_t *res, realContext_t *realContext);
