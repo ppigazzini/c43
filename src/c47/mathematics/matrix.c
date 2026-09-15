@@ -7047,7 +7047,7 @@ EIGENVALUES_LINKAGE void calculateEigenvalues(real_t *a, real_t *scratch, real_t
       printf("None found, continue setting up QR solve\n");
     #endif //EIGENDEBUGMINIMAL) || defined(EIGENDEBUG)
 
-    real_t tol, maxM, minM, tmpM;
+    real_t tol;
     if(reducedSignificantDigits) {
       if(toleranceDigits >= 34 || toleranceDigits == 0) {        // typ 37
         realSetOne(&tol);
@@ -7240,53 +7240,9 @@ EIGENVALUES_LINKAGE void calculateEigenvalues(real_t *a, real_t *scratch, real_t
         }
       }
     }
-    complexMagnitude(eig, eig + 1, &maxM, realContext);
-
                                                                     #if defined(EIGENDEBUG)
-                                                                    printEigenvaluesComparison("after sorting and before condition checking...", a, eig, size, converged);
+                                                                    printEigenvaluesComparison("after sorting", a, eig, size, converged);
                                                                     #endif //EIGENDEBUG
-
-
-    #if defined(EIGENDEBUG)
-      printf("\n=== CONDITION NUMBER CHECK ===\n");
-      printf("maxM: ");
-      printRealToConsole(&maxM, "", ", tol: ");
-      printRealToConsole(&tol, "", "\n");
-    #endif
-    for(i = 1; i < size; i++) {
-      complexMagnitude(eig + (i * size + i) * 2, eig + (i * size + i) * 2 + 1, &tmpM, realContext);
-            #if defined(EIGENDEBUG)
-        printf("λ[%d] mag: ", i);
-        printRealToConsole(&tmpM, "", "");
-        printf(" (zero:%d, <tol:%d)\n", realIsZero(&tmpM), realCompareLessThan(&tmpM, &tol));
-      #endif
-      if(!realIsZero(&tmpM) && !realIsZero(&maxM) && realCompareLessThan(&tmpM, &tol)) {
-        realMultiply(&maxM, &tol, &minM, realContext);
-        #if defined(EIGENDEBUG)
-          printRealToConsole(&minM, "ILL-CONDITIONED: minM threshold = ", "\n");
-          for(j = 1; j < size; j++) {
-            real_t tmpM_check;
-            complexMagnitude(eig + (j * size + j) * 2, eig + (j * size + j) * 2 + 1, &tmpM_check, realContext);
-            printf("  λ[%d]: ", j);
-            printRealToConsole(&tmpM_check, "", "");
-            if(realCompareLessThan(&tmpM_check, &minM)) {
-              printf(" -> ZERO");
-            }
-            printf("\n");
-          }
-        #endif // EIGENDEBUG
-        for(j = 1; j < size; j++) {
-          complexMagnitude(eig + (j * size + j) * 2, eig + (j * size + j) * 2 + 1, &tmpM, realContext);
-          if(realCompareLessThan(&tmpM, &minM)) {
-            realSetZero(eig + (j * size + j) * 2);
-            realSetZero(eig + (j * size + j) * 2 + 1);
-          }
-        }
-      }
-    }
-    #if defined(EIGENDEBUG)
-      printf("=== END CONDITION NUMBER CHECK ===\n");
-    #endif
 
     dropNoise(eig, size, toleranceDigits - extraDigits);
 
