@@ -6249,7 +6249,7 @@ static inline bool_t isElementWithinTolerance(const real_t *value_re, const real
 }
 
 // check symmetrical; and check tridiagonal where the main diagonal and the diagonals immediately above and below it contain non-zero values; everything else is zero
-static bool_t checkMatrixProperties(const real_t *a, uint16_t size, bool_t checkTridiagonal, realContext_t *realContext) {
+static bool_t checkMatrixProperties(const real_t *a, uint16_t size, realContext_t *realContext) {
   real_t tol;
   realSetOne(&tol);
   tol.exponent -= symmetricTolerance;
@@ -6259,15 +6259,6 @@ static bool_t checkMatrixProperties(const real_t *a, uint16_t size, bool_t check
       const real_t *a_ij_re = a + (i * size + j) * 2;
       const real_t *a_ij_im = a_ij_re + 1;
       const real_t *a_ji_re = a + (j * size + i) * 2;
-
-      int diff = (int)j - (int)i;  // j >= i, so always positive
-
-      // Check tridiagonal structure (if requested)
-      if(checkTridiagonal && diff > 1) {
-        if(!isElementWithinTolerance(a_ij_re, a_ij_im, &tol, realContext)) {
-          return false;
-        }
-      }
 
       // Check imaginary part is zero (real matrix)
       if(!isElementWithinTolerance(a_ij_im, const_0, &tol, realContext)) {
@@ -6290,7 +6281,7 @@ static bool_t checkMatrixProperties(const real_t *a, uint16_t size, bool_t check
 
 
 static bool_t isRealSymmetric(const real_t *a, uint16_t size, realContext_t *realContext) {
-  return checkMatrixProperties(a, size, false, realContext);
+  return checkMatrixProperties(a, size, realContext);
 }
 
 #if defined(EIGENDEBUG_QR) || defined(EIGENDEBUG)
@@ -7152,10 +7143,10 @@ EIGENVALUES_LINKAGE void calculateEigenvalues(real_t *a, real_t *scratch, real_t
     fflush(stdout);
     #endif
 
-    // Each block of the final quasi-triangular eig is solved on its own, and solveEigenBlock writes the eigenvalues of a 2x2 or 3x3 block on the diagonal of a.
-    // A subdiagonal element under the threshold ends a block, and a 1x1 block keeps the diagonal of a. A longer block, or a block with an element below it at the
-    // threshold or above, did not converge and is reported as no root found, unless an error is already set. eigenHessenbergQr returns a diagonal eig, so every
-    // block is 1x1 and this scan is the check that it is.
+    // Solve each block of the quasi-triangular eig on its own: solveEigenBlock writes the eigenvalues of a 2x2 or 3x3 block on the diagonal of a. A subdiagonal
+    // element under the threshold ends a block, a 1x1 block keeps the diagonal of a, and a longer block, or one with an element below it at the threshold or
+    // above, is reported as no root found unless an error is already set. eigenHessenbergQr returns a diagonal eig, so its blocks are all 1x1; the diagonal
+    // shortcut above copies a whole matrix whose off-diagonals are merely under the deep tolerance, and it is that path this scan solves rather than checks.
     {
       real_t blockThreshold, mag;
       #if defined(POST_QR_RELATIVE_BLOCK_CHECK)
