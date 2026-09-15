@@ -419,8 +419,9 @@
     \prog{LBL 'TBL'\\LocR 01\\1 12 1\\\textbf{FOR} 'AAA'\\\ \ 1 8 1\\\ \ \textbf{FOR} .00\\\ \ \ \ RCL 'AAA' RCL× .00 ⎙x DROP𝑥\\\ \ \textbf{NEXT} .00\\\textbf{NEXT} 'AAA'\\RTN}
 
     Ninety-six lines print, eight for each row of the table. Note where the \cmd{LocR} is: a routine declares its local registers before its first
-    \cmd{FOR}, never after one. A running \cmd{FOR} takes two local registers at the top of the level, and a \cmd{LocR} below it sets the count
-    outright, so those two are deleted or become the routine's own.
+    \cmd{FOR}, never after one. A running \cmd{FOR} takes two local registers above the routine's own, for its end value and its step, and its
+    \cmd{NEXT} releases them when the structure ends. Here the inner \cmd{FOR} runs with five local registers, and after both \cmd{NEXT} steps the
+    routine has its one register again. A \cmd{LocR} below a \cmd{FOR} would change the count under a running \cmd{FOR}, so a program with one is refused.
 
 % ===================================================================================================
 \section{Mixing them}
@@ -579,8 +580,8 @@
     \textbf{Keep a structure inside one routine.} A \cmd{RTN} followed by a \cmd{LBL} begins the next routine, and a structure opened above that point
     cannot be closed below it. The calculator refuses such a program and puts the cursor on the closing command.
 
-    \textbf{Declare local registers before the first \cmd{FOR} of a routine.} A \cmd{FOR} declares two local registers of its own, and a \cmd{LocR} below
-    it interferes with the local registers.
+    \textbf{Declare local registers before the first \cmd{FOR} of a routine.} A \cmd{FOR} takes two local registers above them for its end value and
+    its step, and its \cmd{NEXT} releases them. A \cmd{LocR} below a \cmd{FOR} is refused, because it would change the count under the running \cmd{FOR}.
 
     \textbf{Do not jump out of a \cmd{FOR} into a routine that declares local registers.} The check cannot see that one, and the count then runs
     against the wrong registers.
