@@ -1,10 +1,15 @@
 # Published name for each note source.  Two columns, separated by one tab: the .ltx file's base name, then
 # the name the PDF is published under in docs/appnotes.
 #
-# Since the sources were renamed on 2026-09-13 the two columns are the same for every note, and the file
+# Since the sources were renamed on 2026-09-13 the two columns are the same for most notes, and the file
 # says which sources publish rather than what they are called.  It stays a table because the two can part
 # again: a source keeps its own author's initials and its own date, and a PDF that bundles more than one
 # hand carries all of them.
+#
+# A note that more than one author works on, or is expected to, has no date in its source name.  A source
+# date goes stale as soon as a second author edits the file, so only the PDF is dated, and that date is the
+# date it published.  AN0007 is written that way: three dateless .ltx files, two published PDFs dated
+# 2026-09-15.
 #
 # A source with no line here is not published.  It is built and left beside its own .ltx, which is what a
 # technical note or an internal note wants.
@@ -12,8 +17,8 @@
 # Add a line when a note is added, and edit its line when a note is re-dated or re-titled.
 
 AN0005-2026-08-02-C47-R47-JM-Programmed-Sums	AN0005-2026-08-02-C47-R47-JM-Programmed-Sums
-AN0007-2026-08-19-C47-R47-JM-DL-Structured-Programming-Guide	AN0007-2026-08-19-C47-R47-JM-DL-Structured-Programming-Guide
-AN0007-2026-08-19-C47-R47-JM-Structured-Programming-Specification-DRAFT	AN0007-2026-08-19-C47-R47-JM-Structured-Programming-Specification-DRAFT
+AN0007-C47-R47-JM-DL-Structured-Programming-Guide	AN0007-2026-09-15-C47-R47-JM-DL-Structured-Programming-Guide
+AN0007-C47-R47-JM-Structured-Programming-Specification-DRAFT	AN0007-2026-09-15-C47-R47-JM-Structured-Programming-Specification-DRAFT
 AN0020-2026-09-01-C47-R47-JM-Matrix-and-Vector	AN0020-2026-09-01-C47-R47-JM-Matrix-and-Vector
 AN0023-2026-04-17-C47-R47-WGR-JM-Elliptic-Incl-Anx1	AN0023-2026-04-17-C47-R47-WGR-JM-Elliptic-Incl-Anx1
 AN0023-2026-08-01-C47-R47-WGR-JM-DE-Elliptic-Incl-Anx1	AN0023-2026-08-01-C47-R47-WGR-JM-DE-Elliptic-Incl-Anx1

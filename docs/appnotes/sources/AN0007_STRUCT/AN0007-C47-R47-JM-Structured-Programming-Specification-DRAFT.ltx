@@ -38,7 +38,7 @@
 
 \notenumber{0007}
 \noteshorttitle{STRUCT programming}
-\notedate{2026-08-19}
+\notedate{2026-09-15}
 \notetitle{STRUCT Programming Specification}
 
 \begin{document}
@@ -76,68 +76,69 @@
 \vspace{2em}
 
 \begin{revisions}
-    \revision{0.4}{2026-08-08}{\cmd{IF}, \cmd{ELSE} and \cmd{ENDIF} work in a program, \cmd{ELSE} being optional.
+    \revision{0.4}{2026-08-08}{JM. \cmd{IF}, \cmd{ELSE} and \cmd{ENDIF} work in a program, \cmd{ELSE} being optional.
                                An \cmd{ELSE} or an \cmd{ENDIF} with no \cmd{IF} open above it stops the program.}
-    \revision{0.5}{2026-08-09}{Every \cmd{IF} and \cmd{DO} structure takes a partner number, and \cmd{VALID} puts the numbers in. A program
+    \revision{0.5}{2026-08-09}{JM. Every \cmd{IF} and \cmd{DO} structure takes a partner number, and \cmd{VALID} puts the numbers in. A program
                                holding an unnumbered structure can be neither run nor stored. \cmd{FOR} pairs on its counter, its body always runs
                                at least once, and a \cmd{LocR} between \cmd{FOR} and \cmd{NEXT} is refused.}
-    \revision{0.9}{2026-08-10}{\cmd{DO}, \cmd{WHILE} and \cmd{ENDDO} work, and \cmd{VALID} checks them. Numbers run 1 to 255 for \cmd{IF} and
+    \revision{0.9}{2026-08-10}{JM. \cmd{DO}, \cmd{WHILE} and \cmd{ENDDO} work, and \cmd{VALID} checks them. Numbers run 1 to 255 for \cmd{IF} and
                                separately for \cmd{DO}, shown as subscript digits. \cmd{XPORTP} and print refuse an unnumbered program as
                                \cmd{WRITEP} already did, and a DM42 reports Not available on this hardware.}
-    \revision{0.10}{2026-08-10}{Storing and loading gain rules of their own. A state file returns the program and the step the editor was on and
+    \revision{0.10}{2026-08-10}{JM. Storing and loading gain rules of their own. A state file returns the program and the step the editor was on and
                                never a run, so a run paused inside a subroutine does not resume after a load.}
-    \revision{0.12}{2026-08-11}{\cmd{FOR} and \cmd{NEXT} work, so all nine commands are in. \cmd{NEXT} names its counter, spelled as on its
+    \revision{0.12}{2026-08-11}{JM. \cmd{FOR} and \cmd{NEXT} work, so all nine commands are in. \cmd{NEXT} names its counter, spelled as on its
                                \cmd{FOR}. A \cmd{FOR} or \cmd{NEXT} that \cmd{VALID} has not checked lists as \cmd{FORⓧ} or \cmd{NEXTⓧ}, and the
                                program can be neither run nor stored until it has.}
-    \revision{0.19}{2026-08-11}{\cmd{AVALID} ships on and runs \cmd{VALID} as the editor closes and as \cmd{READP} loads a program; a fault keeps the
+    \revision{0.19}{2026-08-11}{JM. \cmd{AVALID} ships on and runs \cmd{VALID} as the editor closes and as \cmd{READP} loads a program; a fault keeps the
                                editor open on the step at fault. The seven structure messages become one, Structure invalid. Eighteen
                                \cmd{FOR} structures may run at once.}
-    \revision{0.20}{2026-08-11}{The repeating structure now reads \cmd{DO}, \cmd{WHILE} and \cmd{ENDDO}, so the test sits at the \cmd{WHILE} where the
+    \revision{0.20}{2026-08-11}{JM. The repeating structure now reads \cmd{DO}, \cmd{WHILE} and \cmd{ENDDO}, so the test sits at the \cmd{WHILE} where the
                                name states it should. Only the names change, so a program written before this loads and runs exactly as it did. A
                                listing indents an \cmd{IF} branch by two columns, and an exported listing keeps its partner numbers when read as plain
                                text.}
-    \revision{0.21}{2026-08-12}{Deleting the variable a \cmd{FOR} counts in now ends it. Four traps written up: structures left open by a stopped run
+    \revision{0.21}{2026-08-12}{JM. Deleting the variable a \cmd{FOR} counts in now ends it. Four traps written up: structures left open by a stopped run
                                can block another program, editing a program paused inside one breaks it, only the last program in a file is checked,
                                and a jump out of a \cmd{FOR} defeats \cmd{LocR}.}
-    \revision{0.22}{2026-08-12}{\cmd{FOR⧰} joins the set, a tenth command. It takes a start and an end, no step, and works the step out itself: 1
+    \revision{0.22}{2026-08-12}{JM. \cmd{FOR⧰} joins the set, a tenth command. It takes a start and an end, no step, and works the step out itself: 1
                                towards the end, so a start above the end counts down. It is a \cmd{FOR} in every other way and closes on the same
                                \cmd{NEXT}. The menu row now reads \cmd{FOR}, \cmd{FOR⧰}, \cmd{NEXT}.}
-    \revision{0.23}{2026-08-12}{Correction to 0.21. Starting a program does not free the places a stopped run left taken. Measured: a program reaching
+    \revision{0.23}{2026-08-12}{JM. Correction to 0.21. Starting a program does not free the places a stopped run left taken. Measured: a program reaching
                                no \cmd{FOR} at that level leaves them, and so does running it again. A \cmd{FOR} of another program at that level frees
                                the place, and so does resuming the paused run.}
-    \revision{0.24}{2026-08-13}{A listing now indents in the ordinary way. Only \cmd{LBL} and \cmd{END} keep the leftmost column, every structure
+    \revision{0.24}{2026-08-13}{JM. A listing now indents in the ordinary way. Only \cmd{LBL} and \cmd{END} keep the leftmost column, every structure
                                indents its body two columns, and \cmd{GTO}, \cmd{XEQ} and \cmd{RTN} are ordinary steps. \cmd{FOR⧰} now counts down in
                                every sign mode, unsigned included, by subtracting its 1 rather than adding a negative one.}
-    \revision{0.25}{2026-08-13}{\cmd{REPEAT}/\cmd{UNTIL} works, making four structures and twelve commands. Its test comes after the body, where
+    \revision{0.25}{2026-08-13}{JM. \cmd{REPEAT}/\cmd{UNTIL} works, making four structures and twelve commands. Its test comes after the body, where
                                \cmd{DO}'s comes before it, so the body always runs at least once. It takes a partner number of its own series and
                                \cmd{VALID} checks it. \cmd{REPEAT} and \cmd{UNTIL} take the last two f shifted keys, and \cmd{AVALID} and \cmd{VALID}
                                move down to the g shifted row.}
-    \revision{0.27}{2026-08-14}{A DM42 build may now include the feature, on smaller limits: ten levels of nesting, four \cmd{FOR} structures running
+    \revision{0.27}{2026-08-14}{JM. A DM42 build may now include the feature, on smaller limits: ten levels of nesting, four \cmd{FOR} structures running
                                at once, and partner numbers 1 to 10 in each series. The program editor indents four levels where it drew two, and a
                                listing shows the division sign printed on the key.}
-    \revision{0.28}{2026-08-15}{Wording edits. Corrections: \cmd{SST} steps through four structures, and the condition message is
+    \revision{0.28}{2026-08-15}{JM. Wording edits. Corrections: \cmd{SST} steps through four structures, and the condition message is
                                IF/WHILE/UNTIL condition missing.}
-    \revision{0.29}{2026-08-19}{Examples rewritten from problems in the HP manuals, using the variable names those manuals use, with a references
+    \revision{0.29}{2026-08-19}{JM. Examples rewritten from problems in the HP manuals, using the variable names those manuals use, with a references
                                section. Correction: a test is printed on the same column as its \cmd{IF}, and not as its \cmd{WHILE} or
                                \cmd{UNTIL}. Command names are now set at the size of the words around them.}
-    \revision{0.30}{2026-08-24}{A stack register may now be the counter, and \reg{L} is not recommended. The counter, end value and step
+    \revision{0.30}{2026-08-24}{JM. A stack register may now be the counter, and \reg{L} is not recommended. The counter, end value and step
                                types are tabled. \cmd{CLSTRUC} added, on the \menu{STRUCT} and \menu{CLR} g rows.}
-    \revision{0.31}{2026-08-30}{The set is fourteen commands, \cmd{AVALID} and \cmd{CLSTRUC} counted with the twelve, eleven of them
+    \revision{0.31}{2026-08-30}{JM. The set is fourteen commands, \cmd{AVALID} and \cmd{CLSTRUC} counted with the twelve, eleven of them
                                program steps. Corrections: a \cmd{LocR} below a \cmd{FOR} gives Structure invalid, a bare lettered
                                register counts, and the \menu{STRUCT} table gains its g row.}
-    \revision{0.32}{2026-08-30}{\cmd{FORⓉⓄⓅ} joins the set, a fifteenth command and a twelfth program step. It compares before the
+    \revision{0.32}{2026-08-30}{JM. \cmd{FORⓉⓄⓅ} joins the set, a fifteenth command and a twelfth program step. It compares before the
                                first iteration, so a start past the end runs none. Section \ref{fortop}.}
-    \revision{0.33}{2026-08-30}{The command is named \cmd{FORⓉⓄⓅ}, for the top of the structure where it makes its comparison. \cmd{VALID} now accepts it: five
+    \revision{0.33}{2026-08-30}{JM. The command is named \cmd{FORⓉⓄⓅ}, for the top of the structure where it makes its comparison. \cmd{VALID} now accepts it: five
                                places that pair a \cmd{FOR} with its unchecked form knew the other two and not this one, so the step
                                stayed unchecked for ever and the program could be neither stored nor run.}
-    \revision{0.34}{2026-08-31}{\cmd{FORⓉⓄⓅ} ends with its counter one step past the end value, matching ANSI BASIC on all four counter values: the
+    \revision{0.34}{2026-08-31}{JM. \cmd{FORⓉⓄⓅ} ends with its counter one step past the end value, matching ANSI BASIC on all four counter values: the
                                refusal at the start, the counter after that refusal, the counter at an exit from inside, and the counter after a
                                structure that ran to its end. \cmd{FOR} and \cmd{FOR⧰} are unchanged.}
-    \revision{0.35}{2026-08-31}{The counter step refuses an out of range result while \cmd{SPCRES} is clear, as every other addition does. Without that
+    \revision{0.35}{2026-08-31}{JM. The counter step refuses an out of range result while \cmd{SPCRES} is clear, as every other addition does. Without that
                                it returned Infinity and \cmd{FORⓉⓄⓅ} stored it in the counter. Found by round 10 auditor B.}
-    \revision{0.36}{2026-08-31}{With \cmd{AVALID} set, an \cmd{END} keyed inside a structure is refused. The keyboard maps are appended.}
-    \revision{0.37}{2026-09-05}{A menu name is printed as the display prints it, in reverse video. \cmd{DISPL} and \cmd{TBL} use
+    \revision{0.36}{2026-08-31}{JM. With \cmd{AVALID} set, an \cmd{END} keyed inside a structure is refused. The keyboard maps are appended.}
+    \revision{0.37}{2026-09-05}{JM. A menu name is printed as the display prints it, in reverse video. \cmd{DISPL} and \cmd{TBL} use
                                \cmd{RCL×} and \cmd{RCL+} where two steps did the work of one.}
+    \revision{0.38}{2026-09-15}{JM RA. The source file name drops its date. The published PDF takes the date it publishes.}
 \end{revisions}
 
 % ===================================================================================================
