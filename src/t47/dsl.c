@@ -22,6 +22,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <strings.h>
+#include <unistd.h>
 
 // Name of the output file written by --dslcommands
 const char *dslOpsFileName = "t47-op-commands.txt";
@@ -217,10 +218,10 @@ static bool_t registerCatFn(Jim_Interp *interp, const char *name, void *idx, cha
   if(compareString(name, name, CMP_NAME) != 0) {
     return FALSE;  // not a "name"
   }
-  static const char *exprCommands[] = {"+", "-", "*", "/", "%", NULL};
+  static const char *exprCommands[] = {"+", "-", "*", "/", "%", "IF", "WHILE", "FOR", NULL};
   for(int i = 0; exprCommands[i] != NULL; ++i) {
     if(strcmp(cmdName, exprCommands[i]) == 0) {
-      return FALSE;  // do not shadow Jim expr arithmetic commands
+      return FALSE;  // do not shadow Jim expr arithmetic or control commands (lowercasing happens below); xeq IF etc. still reaches the STRUCT ops
     }
   }
   for(int i = 0; cmdName[i]; ++i) {
@@ -1027,6 +1028,80 @@ static int pressCmd(Jim_Interp *interp, int argc, Jim_Obj *const *argv) {
   return JIM_OK;
 }
 
+static int snapAnyCmd(int argc, Jim_Obj *const *argv, void (*capture)(uint16_t));
+
+/**
+ * hold <keycode> <ms> [<basename>] - Hold a key down for <ms> milliseconds, then release it. Only "@k NN" and F1..F6 are held; the shifts and the ASCII
+ * injections have no separate press and release. The GTK main loop is what services the timers in a GUI run, so the wait below calls
+ * refreshTimer() itself every 5 ms, which is the same period c47-gtk.c uses. This is what makes the long press ladder reachable headless.
+ * A basename captures the screen while the key is still down, which is the only way to read the command preview a long press paints.
+ */
+static int holdCmd(Jim_Interp *interp, int argc, Jim_Obj *const *argv) {
+  static bool_t timersConfigured = false;
+  long ms;
+
+  if(!timersConfigured) {                    // the same list c47-gtk.c installs; a headless run returns before it and leaves every callback pointer unset
+    fnTimerReset();
+    fnTimerConfig(TO_FG_LONG, refreshFn, TO_FG_LONG);
+    fnTimerConfig(TO_CL_LONG, refreshFn, TO_CL_LONG);
+    fnTimerConfig(TO_FG_TIMR, refreshFn, TO_FG_TIMR);
+    fnTimerConfig(TO_FN_LONG, refreshFn, TO_FN_LONG);
+    fnTimerConfig(TO_FN_EXEC, execFnTimeout, 0);
+    fnTimerConfig(TO_3S_CTFF, shiftCutoff, TO_3S_CTFF);
+    fnTimerConfig(TO_CL_DROP, fnTimerDummy1, TO_CL_DROP);
+    fnTimerConfig(TO_TIMER_APP, execTimerApp, 0);
+    fnTimerConfig(TO_ASM_ACTIVE, refreshFn, TO_ASM_ACTIVE);
+    timersConfigured = true;
+  }
+
+  if(argc != 3 && argc != 4) {
+    Jim_SetResultString(interp, "hold: expected <keycode> <milliseconds> [<basename>]", -1);
+    return JIM_ERR;
+  }
+  if(Jim_GetLong(interp, argv[2], &ms) != JIM_OK) {
+    return JIM_ERR;
+  }
+
+  const char *keyCode = Jim_String(argv[1]);
+  bool_t fnKey = (keyCode[0] == 'F' && keyCode[1] >= '1' && keyCode[1] <= '6' && keyCode[2] == '\0');
+
+  if(!fnKey && strncmp(keyCode, "@k ", 3) != 0) {
+    Jim_SetResultFormatted(interp, "hold: '%s' is not F1..F6 or \"@k NN\"", keyCode);
+    return JIM_ERR;
+  }
+
+  const char *data = fnKey ? keyCode + 1 : keyCode + 3;
+
+  if(fnKey) {
+    btnFnClickedP(NULL, (gpointer)data);
+  }
+  else {
+    btnClickedP(NULL, (gpointer)data);
+  }
+
+  for(long elapsed = 0; elapsed < ms; elapsed += 5) {
+    usleep(5000);
+    refreshTimer(NULL);
+    if(elapsed % SCREEN_REFRESH_PERIOD == 0) {          // the second GTK timeout of a GUI run, which is what expires the command preview
+      refreshLcd(NULL);
+    }
+  }
+
+  if(argc == 4) {
+    Jim_Obj *snapArgv[2] = {argv[0], argv[3]};
+    snapAnyCmd(2, snapArgv, fnSNAP);
+  }
+
+  if(fnKey) {
+    btnFnClickedR(NULL, (gpointer)data);
+  }
+  else {
+    btnClickedR(NULL, (gpointer)data);
+  }
+
+  return JIM_OK;
+}
+
 /**
  * loadst [<filename>] - Load state from file
  */
@@ -1050,6 +1125,21 @@ static int savestCmd(Jim_Interp *interp, int argc, Jim_Obj *const *argv) {
   }
 
   fnSave(SM_STATE_SAVE);
+  return JIM_OK;
+}
+
+/**
+ * iofile <filename> - Set the one-shot file name override and call nothing, so the next file function reached by
+ * key press or by item takes that name instead of the chooser. The file commands below set it for themselves.
+ */
+static int iofileCmd(Jim_Interp *interp, int argc, Jim_Obj *const *argv) {
+  if(argc != 2) {
+    Jim_SetResultString(interp, "iofile: usage: iofile <filename>", -1);
+    return JIM_ERR;
+  }
+
+  strncpy(_ioFileNameOverride, Jim_String(argv[1]), C47_PATH_MAX - 1);
+  _ioFileNameOverride[C47_PATH_MAX - 1] = '\0';
   return JIM_OK;
 }
 
@@ -1139,10 +1229,9 @@ static void tsvfnClear(void) {
 }
 
 /**
- * snap [<basename>] - Wrap SNAP, producing basename.bmp and
- *                     basename.REGS.TSV output files.
+ * snapAnyCmd - The body of snap, snapmenu and snapx.  The capture function decides which band of the screen is written, and the file names are the same for all three.
  */
-static int snapCmd(Jim_Interp *interp, int argc, Jim_Obj *const *argv) {
+static int snapAnyCmd(int argc, Jim_Obj *const *argv, void (*capture)(uint16_t)) {
   if(argc > 1) {
     const char *baseName = Jim_String(argv[1]);
     char bmpFileName[C47_PATH_MAX];
@@ -1156,12 +1245,33 @@ static int snapCmd(Jim_Interp *interp, int argc, Jim_Obj *const *argv) {
     tsvfnSet(regsPath);
   }
 
-  fnSNAP(0);
+  capture(0);
   if(argc > 1) {
     tsvfnClear();
   }
 
   return JIM_OK;
+}
+
+/**
+ * snap [<basename>] - Wrap SNAP, the whole screen.  With a name it produces basename.bmp and basename.REGS.TSV, and without one the dated file name is used instead.
+ */
+static int snapCmd(Jim_Interp *interp, int argc, Jim_Obj *const *argv) {
+  return snapAnyCmd(argc, argv, fnSNAP);
+}
+
+/**
+ * snapmenu [<basename>] - Wrap SNAPMENU, the softkey menu band alone, which is the band --dumpMenus1 writes.  The output files are named exactly as snap names them.
+ */
+static int snapmenuCmd(Jim_Interp *interp, int argc, Jim_Obj *const *argv) {
+  return snapAnyCmd(argc, argv, fnSNAPMENU);
+}
+
+/**
+ * snapx [<basename>] - Wrap SNAPX, the band above the menu, which is the register X line in the big bold numericFont.  Output file names are exactly as snap writes them.
+ */
+static int snapxCmd(Jim_Interp *interp, int argc, Jim_Obj *const *argv) {
+  return snapAnyCmd(argc, argv, fnSNAPX);
 }
 
 /**
@@ -1300,6 +1410,7 @@ void initDSL(void) {
   Jim_CreateCommand(interp, "asn",    asnCmd,    NULL, NULL);
   Jim_CreateCommand(interp, "catfn",  catfnCmd,  NULL, NULL);
   Jim_CreateCommand(interp, "flag",   flagCmd,   NULL, NULL);
+  Jim_CreateCommand(interp, "hold",   holdCmd,   NULL, NULL);
   Jim_CreateCommand(interp, "item",   itemCmd,   NULL, NULL);
   Jim_CreateCommand(interp, "loadst", loadstCmd, NULL, NULL);
   Jim_CreateCommand(interp, "menu",   menuCmd,   NULL, NULL);
@@ -1308,10 +1419,13 @@ void initDSL(void) {
   Jim_CreateCommand(interp, "reg",    regCmd,    NULL, NULL);
   Jim_CreateCommand(interp, "readp",  readpCmd,  NULL, NULL);
   Jim_CreateCommand(interp, "savest", savestCmd, NULL, NULL);
+  Jim_CreateCommand(interp, "iofile", iofileCmd, NULL, NULL);
   Jim_CreateCommand(interp, "impreg", impregCmd, NULL, NULL);
   Jim_CreateCommand(interp, "expreg", expregCmd, NULL, NULL);
   Jim_CreateCommand(interp, "expnrg", expnrgCmd, NULL, NULL);
   Jim_CreateCommand(interp, "snap",   snapCmd,   NULL, NULL);
+  Jim_CreateCommand(interp, "snapmenu", snapmenuCmd, NULL, NULL);
+  Jim_CreateCommand(interp, "snapx",  snapxCmd,  NULL, NULL);
   Jim_CreateCommand(interp, "tsvfn",  tsvfnCmd,  NULL, NULL);
   Jim_CreateCommand(interp, "var",    varCmd,    NULL, NULL);
   Jim_CreateCommand(interp, "xeq",    xeqCmd,    NULL, NULL);
@@ -1330,4 +1444,4 @@ void cleanupDSL(void) {
   }
 }
 
-#endif
+#endif // PC_BUILD

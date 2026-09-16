@@ -1,0 +1,122 @@
+% =============================================================================
+\chapter{Keyboard Layout Sketch}\label{ch:keyboard}
+% =============================================================================
+
+Figures~\ref{fig:keyboard} and~\ref{fig:c47-keyboard} sketch the
+R47 and C47 keyboards. Yellow legends are \fkey{}-shifted, blue
+legends are \gkey{}-shifted. The R47 figure is generated against the
+authoritative key-data published by the
+\href{https://47explorer.dansbeesllc.com/}{R47 Calculator Explorer},
+which serves a click-to-explore live calculator alongside complete
+machine-readable JSON for every key, softmenu, flag, and constant.
+The C47 figure is generated from the same RefDB47 SQLite ground
+truth used elsewhere in this manual (\cmd{KEYMAP} catalog dump from
+c43 source). For the most up-to-date layout in your own firmware
+revision, the \texttt{KEYMAP} catalog on your unit
+(\menuat{CAT}{f F6}) is the canonical local source.
+
+\begin{figure}[ht]
+\centering
+\resizebox{\textwidth}{!}{\input{figures/r47-keyboard.tex}}
+\caption{Schematic R47 keyboard. The two shift keys are at the
+bottom right; the soft-key row \texttt{F1}--\texttt{F6} sits directly
+under the screen.}
+\label{fig:keyboard}
+\end{figure}
+
+\begin{figure}[ht]
+\centering
+\resizebox{\textwidth}{!}{\input{figures/c47-keyboard.tex}}
+\caption{Schematic C47 keyboard (running on DM42 hardware in
+HP-42S physical layout). Rows~2 and~3 carry six columns of math
+keys instead of R47's five; the trigonometric primaries
+\texttt{SIN}/\texttt{COS}/\texttt{TAN} live on row~3 where R47
+puts \texttt{DRG} and the two shift keys. The combined cycle
+shift key $\langle$fg$\rangle$ is at row~7 column~1 — long-press
+walks
+\texttt{unshifted}~$\to$~\texttt{f}~$\to$~\texttt{g}~$\to$~\texttt{NOP},
+releasing on the state you want.}
+\label{fig:c47-keyboard}
+\end{figure}
+
+\section{The 43-key count}
+
+\begin{itemize}[leftmargin=*,nosep]
+\item 6 soft-keys \key{F1}--\key{F6} below the screen.
+\item 12 keys in two rows of six above the entry row: a math row
+(\texttt{x²}, \texttt{$\sqrt{y}$}, \texttt{1/x},
+\texttt{y\textsuperscript{x}}, \texttt{10\textsuperscript{x}},
+\texttt{LN}) and a control row (\texttt{STO}, \texttt{RCL},
+\texttt{R$\downarrow$}, \texttt{DRG}, plus the two shift keys
+\fkey{} and \gkey{}).
+\item 5 keys in the entry row: \key{ENTER} (double-wide, counted as
+one), \key{x$\rightleftarrows$y}, \key{CHS}, \key{EEX},
+\key{$\leftarrow$}.
+\item 20 keys in the bottom block (four rows of five): 10 digits
+\key{0}--\key{9}, 4 arithmetic keys (\key{$+$}, \key{$-$},
+\key{$\times$}, \key{$\div$}), \key{.}, and the five control keys
+\key{XEQ}, \key{$\uparrow$}, \key{$\downarrow$}, \key{EXIT} (which
+doubles as \key{ON}/OFF), and \key{R/S}.
+\end{itemize}
+
+That adds up to 43: $6 + 12 + 5 + 20$. (Audited against
+\emph{R47v0\_Keyboard\_Keys}, 2026-05-03 mirror.)
+
+\section{The C47 layout, for comparison}
+
+\begin{c47box}
+On a stock DM42 with the C47 overlay, all 37 physical keys are
+present (see Figure~\ref{fig:c47-keyboard}) but the legends and
+key allocations differ from the R47. There is exactly one shift
+key, the cycle-shift $\langle$fg$\rangle$ at row~7 column~1: the
+f-shift is reached with one tap, the g-shift with two, releasing
+on the state you want. The blue \emph{g}-shifted legends are
+printed below the keys at the same positions where R47 prints
+them, but on C47 those labels are reached via the single shift
+in its g-state, not via a dedicated \gkey{} key.
+\end{c47box}
+
+\section{Reading the legend conventions}
+
+For every key:
+
+\begin{itemize}[leftmargin=*,nosep]
+\item the \emph{primary} legend is on the key face, printed in white;
+\item the \emph{f-shifted} legend is printed in yellow, typically
+above and slightly to the left of the key;
+\item the \emph{g-shifted} legend is printed in blue, typically below
+and slightly to the right;
+\item the \emph{alpha} character (the white letter to the right of
+each key) is what is typed when the key is pressed inside Alpha
+Input Mode.
+\end{itemize}
+
+The alpha labels are organised so that, with practice, you can spell
+function and variable names without looking. The numeric keys
+double as digits in Alpha Numlock.
+
+\section{Authoritative source}
+
+The \cmd{KEYMAP} entry in \cmdmenu{CAT} (\menuat{CAT}{f F6}) walks every
+key in every shift state interactively. Press \key{.} to toggle
+between the standard layout and the USER-mode layout. Use this when
+you are unsure about your own unit, especially after firmware
+updates: the printed legends do not change, but a new firmware can
+re-bind functions to physical keys.
+
+\section{The DM42 reset pinhole}
+
+On the back of the calculator (DM42, DM42n, R47 alike) is a
+recessed pinhole. A paperclip-class tool reaches it and triggers a
+hardware reset. After reset, R47/C47 boots into whatever
+\cmd{SAVEAUT} most recently wrote --- which is why having a recent
+\cmd{SAVEAUT} is a good idea.
+
+\section{Connectors}
+
+\begin{itemize}[leftmargin=*,nosep]
+\item Top edge: USB-C (R47, DM42n) or micro-USB (older DM42), plus
+infrared LED for the printer protocol.
+\item Battery compartment: CR2032 lithium coin cell.
+\item Side: nothing.
+\end{itemize}

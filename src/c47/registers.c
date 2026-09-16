@@ -46,7 +46,7 @@ TO_QSPI const reservedVariableDescStr_t varDescr[] = {
 /*  VAR_NO_PPERONA 37 */ { " Pay periods YR ="},
 /*  VAR_NO_PMT     38 */ { " Payment ="       },
 /*  VAR_NO_PV      39 */ { " Present Value =" },
-/*  VAR_NO_SPARE6  40 */ { ""},
+/*  VAR_NO_IP      40 */ { " Interest per period ="},
 /*  VAR_NO_UX      41 */ { ""},
 /*  VAR_NO_LX      42 */ { ""},
 /*  VAR_NO_CPERONA 43 */ { " Compounding periods YR ="},
@@ -99,7 +99,7 @@ TO_QSPI const reservedVariableHeader_t allReservedVariables[] = { // MUST be in 
 /*  VAR_NO_PPERONA 37 */  { .header = {.pointerToRegisterData = 24,         .dataType = dtReal34,      .tag = amNone,      .readOnly = 0, .notUsed = 0}, .reservedVariableName = {6, 'P', 'P', 'E', 'R', '/',  'a', 0} },
 /*  VAR_NO_PMT     38 */  { .header = {.pointerToRegisterData = 28,         .dataType = dtReal34,      .tag = amNone,      .readOnly = 0, .notUsed = 0}, .reservedVariableName = {3, 'P', 'M', 'T',  0,   0,   0,   0} },
 /*  VAR_NO_PV      39 */  { .header = {.pointerToRegisterData = 32,         .dataType = dtReal34,      .tag = amNone,      .readOnly = 0, .notUsed = 0}, .reservedVariableName = {2, 'P', 'V',  0,   0,   0,   0,   0} },
-/*  VAR_NO_SPARE6  40 */  { .header = {.pointerToRegisterData = C47_NULL,   .dataType = 0,             .tag = 0,           .readOnly = 0, .notUsed = 1}, .reservedVariableName = {0,   0,  0,   0,   0,   0,   0,   0} },   // Removed, spare
+/*  VAR_NO_IP      40 */  { .header = {.pointerToRegisterData = 36,         .dataType = dtReal34,      .tag = amNone,      .readOnly = 0, .notUsed = 0}, .reservedVariableName = {2, 'i', '%',  0,   0,   0,   0,   0} },
 /*  VAR_NO_UX      41 */  { .header = {.pointerToRegisterData = 40,         .dataType = dtReal34,      .tag = amNone,      .readOnly = 0, .notUsed = 0}, .reservedVariableName = {3, 161, 145, 'X',  0,   0,   0,   0} },
 /*  VAR_NO_LX      42 */  { .header = {.pointerToRegisterData = 44,         .dataType = dtReal34,      .tag = amNone,      .readOnly = 0, .notUsed = 0}, .reservedVariableName = {3, 161, 147, 'X',  0,   0,   0,   0} },
 /*  VAR_NO_CPERONA 43 */  { .header = {.pointerToRegisterData = 48,         .dataType = dtReal34,      .tag = amNone,      .readOnly = 0, .notUsed = 0}, .reservedVariableName = {6, 'C', 'P', 'E', 'R', '/', 'a',  0} },
@@ -1038,6 +1038,7 @@ void fnDeleteVariable(uint16_t regist) {
     else if(graphVariabl1 > regist && graphVariabl1 <= LAST_NAMED_VARIABLE) {
       graphVariabl1 -= 1;
     }
+    forAdjustCountersAfterVariableDelete(regist);
   }
   else if(regist >= FIRST_NAMED_VARIABLE && regist < LAST_NAMED_VARIABLE) {
     displayCalcErrorMessage(ERROR_UNDEF_SOURCE_VAR, ERR_REGISTER_LINE, NIM_REGISTER_LINE);
@@ -1164,6 +1165,7 @@ void setRegisterMaxDataLengthInBlocks(calcRegister_t regist, uint16_t maxDataLen
 
 uint16_t getRegisterMaxDataLengthInBlocks(calcRegister_t regist) {
   void *db = NULL;
+  const uint32_t dataType = getRegisterDataType(regist); // read here: the branches below reduce regist, offset as an index from the boundary
 
   if(regist <= LAST_GLOBAL_REGISTER) { // Global register
       db = TO_PCMEMPTR(globalRegister[regist].pointerToRegisterData);
@@ -1215,10 +1217,10 @@ uint16_t getRegisterMaxDataLengthInBlocks(calcRegister_t regist) {
   }
 
   if(db) {
-    if(getRegisterDataType(regist) == dtReal34Matrix) {
+    if(dataType == dtReal34Matrix) {
       return ((matrixHeader_t *)db)->matrixRows * ((matrixHeader_t *)db)->matrixColumns * REAL34_SIZE_IN_BLOCKS;
     }
-    else if(getRegisterDataType(regist) == dtComplex34Matrix) {
+    else if(dataType == dtComplex34Matrix) {
       return ((matrixHeader_t *)db)->matrixRows * ((matrixHeader_t *)db)->matrixColumns * COMPLEX34_SIZE_IN_BLOCKS;
     }
     else {
@@ -1517,6 +1519,7 @@ void adjustResult(calcRegister_t res, bool_t dropY, bool_t setCpxRes, calcRegist
 
 
 void copySourceRegisterToDestRegister(calcRegister_t sourceRegister, calcRegister_t destRegister) {
+  const calcRegister_t origDestRegister = destRegister;
   if(FIRST_RESERVED_VARIABLE <= destRegister && destRegister < FIRST_NAMED_RESERVED_VARIABLE) {
     destRegister = destRegister - FIRST_RESERVED_VARIABLE + REGISTER_X;
   }
@@ -1574,6 +1577,13 @@ void copySourceRegisterToDestRegister(calcRegister_t sourceRegister, calcRegiste
   }
   }
   setRegisterTag(destRegister, getRegisterTag(sourceRegister));
+
+  if(origDestRegister == RESERVED_VARIABLE_IPONA || origDestRegister == RESERVED_VARIABLE_IP) {
+    tvmSyncIp(origDestRegister);
+  }
+  else if(origDestRegister == RESERVED_VARIABLE_PPERONA || origDestRegister == RESERVED_VARIABLE_CPERONA) {   // the frequency changed, so the pair must be recomputed:
+    tvmSyncIp(/*currentMenu() == -MNU_TVM2 || */false ? RESERVED_VARIABLE_IP : RESERVED_VARIABLE_IPONA);                   // TVM2 holds i% and moves I%/a, every other menu holds I%/a
+  }
 }
 
 
@@ -1582,10 +1592,10 @@ int16_t indirectAddressing(calcRegister_t regist, uint16_t parameterType, int16_
   int16_t value;
   bool_t isValidAlpha = false;
   #if defined(PC_BUILD)
-    printf("parameterType %u\n", parameterType);
-    fflush(stdout);
-    printf("currentNumberOfLocalFlags %u\n", currentNumberOfLocalFlags);
-    fflush(stdout);
+    //printf("parameterType %u\n", parameterType);
+    //fflush(stdout);
+    //printf("currentNumberOfLocalFlags %u\n", currentNumberOfLocalFlags);
+    //fflush(stdout);
   #endif   // PC_BUILD
 
   switch(parameterType) {
@@ -2498,6 +2508,9 @@ bool_t isFunctionAllowingNewVariable(uint16_t op) {
     case ITM_Tex:
     case ITM_INTEGRAL:
     case ITM_INTEGRAL_YX:
+    case ITM_FOR:
+    case ITM_FORYX:
+    case ITM_FORTOP:
       return true;
 
     default:

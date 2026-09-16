@@ -1,0 +1,273 @@
+% SPDX-License-Identifier: GFDL-1.3-or-later
+% Copyright The WP43 and C47 Authors
+%
+% AN0031 -- Technical note: the working material behind the algebraic number identification note.
+% Source only; never copied to docs/appnotes. Build from this directory with
+%
+%   TEXINPUTS=../style: lualatex TechnicalNote.ltx
+%
+% twice, so the table of contents and the cross references settle.
+
+\documentclass[canadian]{article}
+\usepackage{c47appnote}
+
+\notenumber{031}
+\noteshorttitle{Algebraic Numbers, technical note}
+\notedate{2026-08-27}
+\notetitle{Algebraic Number Identification: Technical Note}
+
+\newcommand{\xtopoly}{x\ensuremath{\rightarrow}POLY}
+\newcommand{\vtosum}{V\ensuremath{\rightarrow}\ensuremath{\Sigma}=0}
+
+\begin{document}
+
+\notehead
+
+\technicalnotehead{0031}
+
+    The engine is \file{src/c47/mathematics/algdep.c}, behind \texttt{OPTION\_ALGDEP}.  This file
+    records how its figures were measured, how its captures and tests are produced, what was checked
+    in the review rounds of !1649 and what the checks found, and the decisions that shaped the
+    commands.  Every figure here was produced on the build the note was written against.
+
+\tableofcontents
+
+\vspace{2em}
+
+\begin{revisions}
+    \revision{0.1}{2026-08-27}{DE.  First version, from the material the note's revisions 0.6 and
+                               0.8 removed and the review rounds of 2026-08-26 and 2026-08-27.}
+\end{revisions}
+
+\section{The engine}
+
+    \subsection{The lattice and the acceptance rule}
+
+    For a target degree $d$ the lattice is the $(d+1)\times(d+2)$ integer matrix whose row $i$ is
+    the $i$-th unit vector followed by $\mathrm{round}(10^{30} x^i)$.  \texttt{ALGDEP\_SCALE} is 30;
+    the Gram determinants run to about twice that many digits whatever the degree, which is what
+    keeps the working set flat across degrees for a given lattice size.  The reduction is Cohen's
+    Algorithm 2.6.7, the integral LLL, with the Gram determinants and Gram-Schmidt coefficients kept
+    as exact integers.
+
+    A reduced row is scored by \texttt{scoreCandidate}, shared by both commands.  The $i$-th value is
+    \texttt{powN[i]*p10[i]}, which \texttt{fnAlgdep} fills with $N^i$ and $10^{k(d-i)}$ and
+    \texttt{fnLindep} with the entry and its denominator.  Three quantities are accumulated: the
+    residual, the relation evaluated at the input times the common denominator; the typical size, the
+    sum of $|a_i|$ times the $i$-th value, which is what a random combination of that height reaches;
+    and the height, the largest $|a_i|$.  The confidence is the digit count of the typical size less
+    the digit count of the residual, capped at \texttt{ALGDEP\_MAX\_CONFIDENCE} = 34, and a zero
+    residual is given the cap rather than infinity.  The margin is the confidence less
+    $(d+1)\log_{10} H$, the digits the relation itself takes to specify, and a candidate is reported
+    when the margin reaches \texttt{ALGDEP\_MARGIN} = 8.  The cap matters: a 34 digit register value
+    is a rational, so an exact relation among its powers always exists at some height, and an
+    uncapped zero residual would report that relation instead of refusing.
+
+    The primitive part of a reported polynomial is taken and the leading coefficient made positive;
+    \texttt{fnLindep} makes the first non-zero coefficient positive instead.  The search runs the
+    degree upward from 1 and stops at the first hit, which is why the minimal polynomial and not a
+    multiple of it comes back.
+
+    \subsection{Cases answered without a lattice}
+
+    Zero is answered directly as $[\,1\ \ 0\,]$ at margin 34: its candidate row scores a typical
+    size of zero, which the rule cannot separate from an empty row.  A magnitude test refuses in
+    constant time when $d\log_{10}|x|$ alone exceeds $34-8=26$ for every degree, as for $10^{400}$;
+    besides saving the lattice it bounds the powers of ten the construction builds, which matters
+    because GMP aborts rather than failing when an allocation cannot be met.  \texttt{fnLindep}
+    applies the same test to the spread of magnitudes across the vector.
+
+    \subsection{Exactness}
+
+    A register value is exactly $N/10^k$.  \texttt{realToScaledInteger} parses the decNumber string
+    once, plain and E forms both, and everything below that is GMP integer arithmetic; no decNumber
+    context is read or changed by the search.  The result writes skip \texttt{adjustResult} on
+    purpose, since its SDIGS rounding would turn a seven digit coefficient into noise at SDIGS 6.
+    Two \file{algdep\_cov.txt} cases pin this at \texttt{SD=6}: $-9876543$ and $1234567$ come back
+    exact.
+
+    \subsection{Guards}
+
+    The LLL potential bounds the swap count, so a runaway means an intermediate divided inexactly,
+    which GMP does not flag.  The guard counts inside the swap loop (consecutive swaps cycle there
+    without touching the outer loop) and fails the search rather than spin, at $20000\,n$ steps.
+    \texttt{latticeDot} uses its own product and accumulator because the Gram-Schmidt block passes
+    \texttt{t0} as a destination, and aliasing the scratch made \texttt{divexact} divide inexactly.
+    The search polls \texttt{exitKeyWaiting()} between degrees.  On the DMCP build that drains the
+    key buffer; on the PC build it is \texttt{currentKeyCode == 32}, see Section \ref{simtrap}.
+
+\section{Measurements}
+
+    \subsection{Flash and RAM on DM42n}
+
+    \texttt{arm-none-eabi-size} on \file{build.dmcp5/src/c47-dmcp5/C47.elf}, built with
+    \texttt{OPTION\_ALGDEP} defined and with the master switch commented out, 2026-08-26:
+
+    \begin{ntable}{l|r|r|r}{The DM42n image with and without the option.}{tbl:size}
+    \hd{build} & \hd{text} & \hd{data} & \hd{bss} \\ \midrule
+    option on  & 1{,}098{,}928 & 440 & 6{,}508 \\
+    option off & 1{,}095{,}032 & 440 & 6{,}412 \\
+    difference & 3{,}896 & 0 & 96 \\
+    \end{ntable}
+
+    The 96 bytes of bss are the polynomial string buffer.  The lattice frame is not in bss: it is
+    allocated in the calculator arena while a search runs and freed after.
+
+    \subsection{Working set}
+
+    Measured 2026-08-26 by a temporary peak tracker on \texttt{gmpMemInBytes} in
+    \texttt{latticeDot}, \texttt{latticeReduceStep} and \texttt{latticeSwap}, printed at the end of
+    each degree of a refusal sweep and then removed.  The lattice frame,
+    \texttt{sizeof(algdepLattice\_t)}, is 5{,}240 bytes.  The GMP storage behind it, for
+    $\sqrt2+\sqrt3+\sqrt5$ swept to degree 10:
+
+    \begin{ntable}{c|r}{GMP bytes at the peak of each degree.}{tbl:gmp}
+    \hd{degree} & \hd{GMP bytes} \\ \midrule
+    1 & 784 \\ 2 & 1{,}192 \\ 3 & 1{,}768 \\ 4 & 2{,}464 \\ 5 & 3{,}264 \\
+    6 & 4{,}192 \\ 7 & 5{,}296 \\ 8 & 6{,}448 \\ 9 & 7{,}784 \\ 10 & 9{,}216 \\
+    \end{ntable}
+
+    The growth is quadratic in the degree, as the $\lambda$ matrix is; the earlier claim of linear
+    growth to about 5.4 kilobytes was wrong and is corrected in \file{algdep.h} and the note.
+
+    \subsection{Timing}
+
+    Through the test harness, which runs the command with no display and no keys: a list file of
+    2000 copies of the $\pi$ refusal at \texttt{FARG=3} (degree 10) against 2000 copies of the zero
+    case, which is constant time.  Three runs each, 2026-08-26: 4.11, 4.12, 4.11\,s against 0.04\,s,
+    so 2.06\,ms per full sweep against 0.02\,ms of harness.  The DM42n figure in the note is a scaling
+    estimate from that and still carries the hardware marker.  The simulator's DSL cannot time a
+    sweep: each command there costs a display refresh, about 17\,ms, and an EXIT press before the
+    sweep truncates it, Section \ref{simtrap}.
+
+\section{Tests}
+
+    \subsection{Coverage}
+
+    \file{src/testSuite/tests/algdep\_cov.txt}, 32 cases, driven through \texttt{covAlgdep} so the
+    fixture does not depend on the keyboard or the menus.  \texttt{FARG} selects the form: 0 is
+    \texttt{fnAlgdep(6)}, 1 the same with the rendered polynomial left in X as a string, 2 is
+    \texttt{fnLindep}, 3 is \texttt{fnAlgdep(10)}, 4 is \texttt{fnAlgdep(2)}.  What the cases pin:
+    identification of the golden ratio, the plastic number, $0.75$; refusal of $\pi$ and $e$ at
+    degree 6 and of $\sqrt2+\sqrt3+\sqrt5$ at degree 10; the degree bound (degree 2 refuses what
+    degree 6 finds); LASTx after a result; the margin in Y (31 for the golden ratio, 29 for the
+    plastic number, 11 for $1.0000000000001$, 34 for zero); the rendered polynomial with its two byte
+    superscript glyph; the \texttt{V$\rightarrow\Sigma$=0} edges (2 elements accepted, 12 refused,
+    row and column inputs, row output); the note's $\ln2,\ln3,\ln6$ example at margin 31; and the
+    SDIGS pin.  The raw \texttt{0xA1} superscript bytes in the file are not UTF-8; edit it with a
+    tool that leaves bytes alone.
+
+    \subsection{Corpora}
+
+    \file{algfunc\_gen.txt}, 150 irreducible quadratics, and \file{algfunc\_cub.txt}, 90
+    irreducible cubics, are generated: coefficients reduced to primitive form, irreducibility by
+    the discriminant for quadratics and the rational root theorem for cubics, the real root refined
+    by Newton at 70 digits and rounded to 34.  The heights actually present, scanned from the files
+    on 2026-08-26, are 2 to 88059 and 1 to 1783.  \file{algfunc\_fp.txt} keeps 200 of the 400
+    pseudo-random 34 digit values that were swept to degree 6 and to degree 10 with no false positive
+    in 800 runs; it asserts refusal at degree 10.
+
+\section{Captures}
+
+    The recipes are in \file{screens/scripts/README.md}.  What they depend on: the DSL calls
+    \texttt{\xtopoly} by item number, \texttt{item 1971 <degree>}, because the name carries a glyph
+    no keyboard types; \texttt{xeq LN} is the logarithm (there is no \texttt{ln} command);
+    \texttt{menu} takes the display name, so \texttt{menu POLY} works and \texttt{menu VECT} does not
+    (the display name is \texttt{VECTOR}); \texttt{press} works headless.  The house PNG is the
+    bitmap upscaled three times with a point filter and remapped onto the committed image's
+    two-bit palette.  The \texttt{ijk} mark on the X line appears beside any three-element real
+    vector, whichever command produced it, and is not a property of \texttt{\vtosum}.  The catalog's
+    down key pages backwards from the first page.
+
+\section{The keystroke audit of 2026-08-26}
+
+    Every \cmd{keys} line in the note was run on the GTK simulator by physical key index
+    (\texttt{press "@k NN"}, f and g on key 27), with registers read back and the screen snapped,
+    and every figure was re-derived from its test case or by 60 digit decimal arithmetic.  Key
+    positions on the C47 layout: LN 04, $\pi$ f+08, ADV f+19, CAT f+36, MATX f+20, digits 2, 3 and 6
+    at 29, 30 and 25.  Findings, all corrected in revision 0.7:
+
+    \begin{itemize}
+    \item LASTx after a refusal is what \texttt{undo()} leaves, Section \ref{undo}; the note had
+          claimed a copy of the refused value.
+    \item The zero polynomial reads $[\,1\ \ 0\,]$, highest degree first, not $0, 1$.
+    \item The catalog line marked both entries as g-shifted; they sit on different pages and rows.
+    \item The \texttt{v$\leftrightarrow$v} mention had the wrong shift and no path: it is unshifted
+          F5 on \texttt{VECTOR}, itself unshifted F6 on \texttt{MATX} (f on the 9 key).
+    \item \texttt{SLVC} works in the 75 digit context, not 159; \file{slvc.c} has the 159 digit
+          form only as commented-out code.
+    \item The corpus heights are 2 to 88059 and 1 to 1783, not 3 to 90000 and 2 to 1800.
+    \item The working set is quadratic in the degree, Table \ref{tbl:gmp}, not linear.
+    \item The demo's third step went back through \texttt{ADV} to reach \texttt{SLVC}; the
+          \texttt{POLY} menu is still up, so it is one unshifted key.
+    \end{itemize}
+
+    The rest held: the TAM prompt completes on a single digit for 2 to 9 (a 1 waits for a second
+    digit or ENTER, since 10 is in range); the LN key returns the correctly rounded 34 digit
+    logarithms; \texttt{v$_3\!\rightarrow$zyx} places $a, b, c$ in Z, Y, X and \texttt{SLVQ} from
+    the stack returns the golden ratio to all 34 digits; \texttt{SLVC} from \texttt{POLY} F2 and from
+    \texttt{ADV} g\,F3 both return $1.324717957244746025960908854478097$ and
+    $-0.6623589786223730\ldots \pm 0.5622795120623012\ldots\,i$.
+
+\section{Decisions}
+
+    \subsection{LASTx and the error path}
+    \label{undo}
+
+    Both commands call \texttt{saveLastX()} before the search, as \texttt{fnSlvq} does.  A refusal
+    raises \texttt{ERROR\_NO\_ROOT\_FOUND}, and \texttt{runFunction} (\file{items.c}) calls
+    \texttt{undo()} whenever a US\_ENABLED item leaves \texttt{lastErrorCode} set;
+    \texttt{saveForUndo} (\file{stack.c}) had copied X to the stack top and L into the saved
+    registers, and \texttt{undo()} copies them back, L included.  So LASTx after a refusal is what it
+    was before the command.  This is the machine's contract, not the engine's: with CPXRES and
+    SPCRES off, \texttt{ASIN 2} and \texttt{LN 0} raise errors after
+    \texttt{processRealComplexMonadicFunction} has written LASTx, and LASTx reads unchanged
+    afterwards (L=1 before, L=1 after, X untouched).  At factory settings those two return a complex
+    value, NaN and $-\infty$ instead, and LASTx is written.  If the refused value were wanted in LASTx,
+    the refusal would have to stop being an error, which changes the \texttt{EC=20} test contract.
+
+    \subsection{Row output}
+
+    \texttt{\vtosum} returned a column until 2026-08-26; it returns a row now, like \texttt{\xtopoly},
+    whichever way the input lay, on review.  The highest-degree-first row is what \texttt{SLVP},
+    \texttt{SLVQ} and \texttt{SLVC} read, so \texttt{SLVC} consumes an \texttt{\xtopoly} result as it
+    stands and \texttt{v$_3\!\rightarrow$zyx} lands a quadratic's coefficients in the stack order
+    \texttt{SLVQ} takes.  The first draft's stack-form command, \texttt{ALGDEPS}, was removed once the
+    solvers took a vector (!1678).
+
+    \subsection{Names}
+
+    \texttt{ALGDEP} and \texttt{LINDEP}, PARI/GP's names, became \texttt{\xtopoly} and
+    \texttt{\vtosum} on review: a key should say what comes out.  The C identifiers, the file, the
+    option and the temporary-information id keep the algorithm names; the item identifiers are
+    \texttt{ITM\_XtoPOLY} and \texttt{ITM\_VtoSUM0}, after \texttt{ITM\_VtoEQ}.  The catalog is
+    generated host-side with the option on, so package builds without the option show the names
+    struck out rather than absent, and the POLY menu blanks the two keys through the same macro
+    blanking \texttt{OPTION\_EIGEN} uses.
+
+    \subsection{Degree cap and margin}
+
+    The cap of 10 costs working set, not correctness: 34 digits cannot support a useful relation past
+    degree 8.  The margin of 8 was chosen by the 800 run refusal experiment above, not by taste.
+
+\section{Simulator traps}
+\label{simtrap}
+
+    On the PC build \texttt{exitKeyWaiting()} is \texttt{currentKeyCode == 32}, and the headless
+    DSL leaves that code set after a scripted EXIT press (and after \texttt{item 109}, the $\pi$
+    constant, in a loop), so a sweep that follows one stops after degree 1.  The refusal screen is
+    identical either way, so no capture was wrong, but the DSL cannot time or count a sweep.  The
+    \texttt{make test} target's clean step removes the root \texttt{./c47}; rebuild with
+    \texttt{make sim} before capturing.  A stale untracked \file{src/generated/softmenuCatalogs.h}
+    shadows the generated header through the include order and breaks the build.
+
+\section{Open}
+
+    The DM42n timing is a scaling estimate; a measurement on hardware would close the one hardware
+    marker in the note.
+
+\colophon{0.109.04.00}
+
+\authorblock{David Emerson}{https://davidemerson.com}{d@nnix.com}
+
+\end{document}

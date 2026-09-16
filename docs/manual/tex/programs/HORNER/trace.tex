@@ -1,0 +1,30 @@
+% Stack trace for HORNER, rendered by \begin{rpntrace} (see
+% tex/C47_R47_calc.tex). Columns are the stack AFTER the step.
+%
+% The first column must match program.tex op for op --
+% tools/refdb47-check-trace.py enforces it, because this is the copy a
+% reader types in. Annotations stay on the C47 wire: `ax*x`, not `ax²`.
+%
+% The last row carries no trailing \\ -- the environment supplies it.
+%
+% \rpntab indents the body under its LBL, so the same program reads the
+% same way as a listing and as a trace. It is \hspace only -- no text in
+% the PDF layer, so the copy is unchanged -- and refdb47-check-trace
+% strips it from column one.
+%
+% END is flush with LBL, the way the calculator's program-entry view
+% reads it: the two delimit the program, the steps between them are the
+% body. program.tex is rendered the same way, by unindent_end() in
+% tools/refdb47-regen-programs.py.
+%
+% RCL lifts, so after step 2 the argument is in X alone; the copy in Y
+% arrives with ENTER at step 3 and is not consumed until step 6.
+LBL ‘HORNER’ &           &   &  &  \\
+\rpntab RCL ‘X’      & x         &   &  &  \\
+\rpntab ENTER        & x         & x &  &  \\
+\rpntab RCL× ‘a’     & ax        & x &  &  \\
+\rpntab RCL+ ‘b’     & ax+b      & x &  &  \\
+\rpntab ×            & (ax+b)x   &   &  &  \\
+\rpntab RCL+ ‘c’     & ax*x+bx+c &   &  &  \\
+\rpntab RTN          &           &   &  &  \\
+END                  &           &   &  &

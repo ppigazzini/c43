@@ -11,7 +11,7 @@
 
 // This is used for the backup.cfg simulator backup file
 // The variable backupVersion is used in the connection
-#define BACKUP_VERSION                     1020     // GRAMOD moved from the reserved variable table to the graMod global
+#define BACKUP_VERSION                     1023     // retainedPageFirstItem[], the page each retained-page softmenu reopens on; lastCatalogPosition[] written as hexDump, every catalog; 1021 and 1022 are taken on FIN-12C, 1021 also on units/algebra
 /*
 1004     // Replace Norm_Key_00_VAR by the structure Norm_Key_00;
 1005     // 2024-09-06 Remove superfluous reporting when old cfg file items are not found in new files
@@ -22,9 +22,8 @@
 1010     // Change constant format in equation, adding a # prefix
 1011     // Added reserve variables UY, LY, UEST, LEST.
 1016     // Graph defaults changing from float to real
-1017     // FLAG_SBadm
-1018     // FLAG_M_ALL
 1019     // 2026-08-16 Menu items renumbered into one block; 1017 and 1018 are taken on release branch 4.00a2
+1023     // 2026-09-11 retainedPageFirstItem[] added, the page each retained-page softmenu reopens on; lastCatalogPosition[] written as hexDump, every catalog; 1021 and 1022 are taken on FIN-12C, 1021 also on units/algebra
 */
 
 #define backupFileName (CALCMODEL == USER_C47 ? "backup.cfg" : "backupR47.cfg")
@@ -292,12 +291,18 @@ static void convertOldMatrixHeaderToNewMatrixHeader(calcRegister_t regist) {
     saveStateValue(oldTime,                         sizeof(oldTime),                                             "oldTime",                        "hexDump");
     saveStateValue(dateTimeString,                  sizeof(dateTimeString),                                      "dateTimeString",                 "hexDump");
     saveStateValue(softmenuStack,                   sizeof(softmenuStack),                                       "softmenuStack",                  "hexDump");
+    #if defined(OPTION_STRUCTURED_PGM)
+    saveStateValue(forLoopTable,                    sizeof(forLoopTable),                                        "forLoopTable",                   "hexDump");
+    #endif // OPTION_STRUCTURED_PGM
     saveStateValue(globalRegister,                  sizeof(registerHeader_t) * NUMBER_OF_GLOBAL_REGISTERS,       "globalRegister",                 "hexDump");
     saveStateValue(kbd_usr,                         sizeof(kbd_usr),                                             "kbd_usr",                        "hexDump");
     saveStateValue(userMenuItems,                   sizeof(userMenuItems),                                       "userMenuItems",                  "hexDump");
     saveStateValue(userAlphaItems,                  sizeof(userAlphaItems),                                      "userAlphaItems",                 "hexDump");
     saveStateValue(lastTemp,                        sizeof(lastTemp),                                            "lastTemp",                       "hexDump");
     saveStateValue(lastStateFileOpened,             sizeof(lastStateFileOpened),                                 "lastStateFileOpened",            "hexDump");
+    saveStateValue(lastFolderData,                  sizeof(lastFolderData),                                      "lastFolderData",                 "hexDump");
+    saveStateValue(lastFolderState,                 sizeof(lastFolderState),                                     "lastFolderState",                "hexDump");
+    saveStateValue(lastFolderPrograms,              sizeof(lastFolderPrograms),                                  "lastFolderPrograms",             "hexDump");
 
     saveStateValue(&lastI,                          sizeof(lastI),                                               "lastI",                          "int16");
     saveStateValue(&lastJ,                          sizeof(lastJ),                                               "lastJ",                          "int16");
@@ -384,7 +389,8 @@ static void convertOldMatrixHeaderToNewMatrixHeader(calcRegister_t regist) {
     saveStateValue(&c47MemInBlocks,                 sizeof(c47MemInBlocks),                                      "c47MemInBlocks",                 "uint64");
     saveStateValue(&gmpMemInBytes,                  sizeof(gmpMemInBytes),                                       "gmpMemInBytes",                  "uint64");
     saveStateValue(&catalog,                        sizeof(catalog),                                             "catalog",                        "int16");
-    saveStateValue(&lastCatalogPosition,            sizeof(lastCatalogPosition),                                 "lastCatalogPosition",            "int16");
+    saveStateValue(&lastCatalogPosition,            sizeof(lastCatalogPosition),                                 "lastCatalogPosition",            "hexDump");
+    saveStateValue(retainedPageFirstItem,           sizeof(retainedPageFirstItem),                               "retainedPageFirstItem",          "hexDump");
     saveStateValue(displayValueX,                   sizeof(displayValueX),                                       "displayValueX",                  "hexDump");
     saveStateValue(&pcg32_global,                   sizeof(pcg32_global),                                        "pcg32_global",                   "hexDump");
     saveStateValue(&exponentLimit,                  sizeof(exponentLimit),                                       "exponentLimit",                  "int16");
@@ -398,6 +404,7 @@ static void convertOldMatrixHeaderToNewMatrixHeader(calcRegister_t regist) {
     saveStateValue(&freeProgramBytes,               sizeof(freeProgramBytes),                                    "freeProgramBytes",               "uint16");
     saveStateValue(&firstDisplayedLocalStepNumber,  sizeof(firstDisplayedLocalStepNumber),                       "firstDisplayedLocalStepNumber",  "uint16");
     saveStateValue(&numberOfLabels,                 sizeof(numberOfLabels),                                      "numberOfLabels",                 "uint16");
+    saveStateValue(&numberOfStructureLabels,        sizeof(numberOfStructureLabels),                             "numberOfStructureLabels",        "uint16");
     saveStateValue(&numberOfPrograms,               sizeof(numberOfPrograms),                                    "numberOfPrograms",               "uint16");
     saveStateValue(&currentLocalStepNumber,         sizeof(currentLocalStepNumber),                              "currentLocalStepNumber",         "uint16");
     saveStateValue(&currentProgramNumber,           sizeof(currentProgramNumber),                                "currentProgramNumber",           "uint16");
@@ -922,11 +929,13 @@ static void convertOldMatrixHeaderToNewMatrixHeader(calcRegister_t regist) {
     if(backupVersion >= 1020) {
       restoreStateValue(&graMod,                         sizeof(graMod),                                              "graMod",                         "uint8");
     }
-    else { // pre-1020 backups: GRAMOD as a long integer reserved variable in the ram image, offset 36: take its value over, convert, then clear
+    else { // pre-1020 backups: GRAMOD as a long integer reserved variable in the ram image, take its value over, convert, then clear
       strLgIntHeader_t *ptr = TO_PCMEMPTR(36);
       uint32_t oldGramod = *(uint32_t *)(ptr + 1);
       graMod = (oldGramod <= 3) ? oldGramod : 0;
       memset(TO_PCMEMPTR(36), 0, REAL34_SIZE_IN_BYTES);
+      real34SetZero(REGISTER_REAL34_DATA(RESERVED_VARIABLE_IP));     // Old GRAMOD slot now is i%: give it a real zero, then derive it from the restored I%/a
+      tvmSyncIp(RESERVED_VARIABLE_IPONA);
     }
     // The size argument is what stops the reader writing off the end, so it is the room the destination has, the way every other call here passes a sizeof().
     // These writes cannot leave their table whatever count the file carries.
@@ -974,12 +983,19 @@ static void convertOldMatrixHeaderToNewMatrixHeader(calcRegister_t regist) {
     restoreStateValue(oldTime,                         sizeof(oldTime),                                             "oldTime",                        "hexDump");
     restoreStateValue(dateTimeString,                  sizeof(dateTimeString),                                      "dateTimeString",                 "hexDump");
     restoreStateValue(softmenuStack,                   sizeof(softmenuStack),                                       "softmenuStack",                  "hexDump");
+    #if defined(OPTION_STRUCTURED_PGM)
+    forClearLoops(); // a file without the keyword below then leaves no loop running
+    restoreStateValue(forLoopTable,                    sizeof(forLoopTable),                                        "forLoopTable",                   "hexDump");
+    #endif // OPTION_STRUCTURED_PGM
     restoreStateValue(globalRegister,                  sizeof(registerHeader_t) * NUMBER_OF_GLOBAL_REGISTERS,       "globalRegister",                 "hexDump");
     restoreStateValue(kbd_usr,                         sizeof(kbd_usr),                                             "kbd_usr",                        "hexDump");
     restoreStateValue(userMenuItems,                   sizeof(userMenuItems),                                       "userMenuItems",                  "hexDump");
     restoreStateValue(userAlphaItems,                  sizeof(userAlphaItems),                                      "userAlphaItems",                 "hexDump");
     restoreStateValue(lastTemp,                        sizeof(lastTemp),                                            "lastTemp",                       "hexDump");
     restoreStateValue(lastStateFileOpened,             sizeof(lastStateFileOpened),                                 "lastStateFileOpened",            "hexDump");
+    restoreStateValue(lastFolderData,                  sizeof(lastFolderData),                                      "lastFolderData",                 "hexDump");
+    restoreStateValue(lastFolderState,                 sizeof(lastFolderState),                                     "lastFolderState",                "hexDump");
+    restoreStateValue(lastFolderPrograms,              sizeof(lastFolderPrograms),                                  "lastFolderPrograms",             "hexDump");
 
     lastI = 0;
     lastJ = 0;
@@ -1078,9 +1094,13 @@ static void convertOldMatrixHeaderToNewMatrixHeader(calcRegister_t regist) {
       restoreStateValue(&lastCatalogPosition,            sizeof(lastCatalogPosition) - 4,                             "lastCatalogPosition",            "int16");
       lastCatalogPosition[22 /* MNU_FNCS_EIM */]  = 0;
     }
-    else {
+    else if(backupVersion < 1023) {                                               // int16 wrote element 0 only
       restoreStateValue(&lastCatalogPosition,            sizeof(lastCatalogPosition),                                 "lastCatalogPosition",            "int16");
     }
+    else {
+      restoreStateValue(&lastCatalogPosition,            sizeof(lastCatalogPosition),                                 "lastCatalogPosition",            "hexDump");
+    }
+    restoreStateValue(retainedPageFirstItem,           sizeof(retainedPageFirstItem),                               "retainedPageFirstItem",          "hexDump");
     restoreStateValue(displayValueX,                   sizeof(displayValueX),                                       "displayValueX",                  "hexDump");
     restoreStateValue(&pcg32_global,                   sizeof(pcg32_global),                                        "pcg32_global",                   "hexDump");
     restoreStateValue(&exponentLimit,                  sizeof(exponentLimit),                                       "exponentLimit",                  "int16");
@@ -1096,6 +1116,7 @@ static void convertOldMatrixHeaderToNewMatrixHeader(calcRegister_t regist) {
     restoreStateValue(&freeProgramBytes,               sizeof(freeProgramBytes),                                    "freeProgramBytes",               "uint16");
     restoreStateValue(&firstDisplayedLocalStepNumber,  sizeof(firstDisplayedLocalStepNumber),                       "firstDisplayedLocalStepNumber",  "uint16");
     restoreStateValue(&numberOfLabels,                 sizeof(numberOfLabels),                                      "numberOfLabels",                 "uint16");
+    restoreStateValue(&numberOfStructureLabels,        sizeof(numberOfStructureLabels),                             "numberOfStructureLabels",        "uint16");
     restoreStateValue(&numberOfPrograms,               sizeof(numberOfPrograms),                                    "numberOfPrograms",               "uint16");
     restoreStateValue(&currentLocalStepNumber,         sizeof(currentLocalStepNumber),                              "currentLocalStepNumber",         "uint16");
     restoreStateValue(&currentProgramNumber,           sizeof(currentProgramNumber),                                "currentProgramNumber",           "uint16");
@@ -1281,6 +1302,7 @@ static void convertOldMatrixHeaderToNewMatrixHeader(calcRegister_t regist) {
     }
     if(backupVersion < 1018) {
       setSystemFlag(FLAG_M_ALL); // inclusive of this version, set the M.ALL
+      setSystemFlag(FLAG_AUTOVALID);
     }
     if(backupVersion < 1019) {                                                   // menu items renumbered into one block: move the stored menu links
       convertOldMenuNumbers();

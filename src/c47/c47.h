@@ -31,7 +31,7 @@
     #define PRIu8 "u"
     #undef PRIi8
     #define PRIi8 "i"
-  #endif // DMCP_BUILD && OLD_HW
+  #endif // DMCP_BUILD
 
   #if !defined(GENERATE_CATALOGS) && !defined(GENERATE_CONSTANTS) && !defined(GENERATE_TESTPGMS)
     #include <gmp.h>
@@ -308,6 +308,7 @@
   extern bool_t                 programListEnd;
   extern bool_t                 pemCursorIsZerothStep;
   extern bool_t                 skippedStackLines;
+  extern bool_t                 bulkAssign;
   extern bool_t                 iterations;
   extern bool_t                 explicitTaylorIterVisibilitySelection;
 
@@ -458,6 +459,7 @@
   extern int16_t                rbrRegister;
   extern int16_t                catalog;
   extern int16_t                lastCatalogPosition[NUMBER_OF_CATALOGS];
+  extern int16_t                retainedPageFirstItem[NUMBER_OF_RETAINED_PAGE_MENUS];
   extern int16_t                lastKeyItemDetermined;
   extern bool_t                 lastUserMode;                 //used in btnReleased and btnFnReleased
   extern int16_t                lastItem;                     //used in btnReleased, for CM_ASN_BROWSER and SHOW/SCREENDUMP
@@ -525,6 +527,7 @@
   extern uint16_t               freeProgramBytes;
   extern uint16_t               firstDisplayedLocalStepNumber;
   extern uint16_t               numberOfLabels;
+  extern uint16_t               numberOfStructureLabels;
   extern uint16_t               numberOfPrograms;
   extern uint16_t               numberOfNamedVariables;
   extern uint16_t               currentLocalStepNumber;
@@ -615,6 +618,12 @@
   #define stateFileNameVarLength 20
   extern  char                  lastStateFileOpened[stateFileNameVarLength+12];
   extern  char                  fileNameSelected[stateFileNameVarLength];
+
+  #if defined(PC_BUILD)
+    extern char                 lastFolderData[C47_PATH_MAX];                    // folder the file chooser was left in, one per group of disk functions, saved in backup.cfg
+    extern char                 lastFolderState[C47_PATH_MAX];                   // empty means the group has no folder yet, so the chooser opens on the default folder
+    extern char                 lastFolderPrograms[C47_PATH_MAX];
+  #endif // PC_BUILD
 
   extern char                   filename_csv[FILENAMELEN]; //JMMAX                //JM_CSV
   extern uint32_t               mem__32;                                          //JM_CSV

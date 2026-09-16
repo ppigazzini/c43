@@ -1,0 +1,159 @@
+% =============================================================================
+\chapter{Base Modes and Bit Manipulation}\label{ch:base}
+% =============================================================================
+
+For bit-twiddling, the R47 has a parallel ``short integer'' world.
+Open the \menu{BASE} menu (\gkey{\#}, the cycle
+command) or call \cmd{HEX}, \cmd{DEC}, \cmd{OCT}, \cmd{BIN} directly.
+
+\section{Entering and leaving \texttt{\#BASE} mode}
+
+When you call any of \cmd{HEX}, \cmd{DEC}, \cmd{OCT}, \cmd{BIN} the
+calculator enters \texttt{\#BASE} mode and converts $X$ to the
+selected base. The display splits in two: the upper line shows $X$ in
+the configured base; the lower line shows $X$ in base 10 as a sanity
+check.
+
+To leave \texttt{\#BASE} mode without changing $X$ to a real, press
+\cmd{\#} (cycle) until you reach the desired base; to leave the mode
+entirely and revert $X$ to a real, press \gkey{.d}.
+The opposite conversion is \cmd{LINT}: convert $X$ to a long
+integer in the current base without entering the split-display
+\texttt{\#BASE} mode.
+
+\subsection{The \flag{TOPHEX} flag}
+
+When \texttt{\#BASE} is active, the top row of letter keys
+(\key{$x^2$}--\key{LN}) doubles for the hex digits \texttt{A}--\texttt{F}
+(more precisely: certain keys take on hex meaning). Toggle this with
+the \flag{TOPHEX} flag --- default \texttt{SET} in \texttt{\#BASE},
+\texttt{CLEAR} otherwise.
+
+\section{Word size}
+
+\cmdi{WSIZE}{WSIZE\,n} ($n = 8, 16, 32, 64$) sets the short-integer word
+size. The status bar shows the current setting (\ann{8-BIT},
+\ann{16-BIT}, \ann{32-BIT}, \ann{64-BIT}).
+
+\subsection{Choosing a sign mode}
+
+The \menu{BITSET} menu (via \texttt{->BITSET} in the \menu{BASE} menu) offers four signedness models:
+
+\begin{tabularx}{\textwidth}{lX}
+\toprule
+\textbf{Cmd} & \textbf{Effect} \\
+\midrule
+\cmd{2COMPL} & two's complement (default; the C-language \texttt{int}). \\
+\cmd{1COMPL} & one's complement. \\
+\cmd{UNSIGN} & unsigned. \\
+\cmd{SIGNMT} & sign and mantissa (sign bit + magnitude). \\
+\bottomrule
+\end{tabularx}
+
+The choice does not affect bitwise operations (which always work on
+the bit pattern), only the way values are displayed and how negation
+behaves.
+
+\subsection{HP-style stack-wide base mode}
+
+\flag{BASE$_{hp}$} (default \texttt{SET}) makes the chosen base apply
+to \emph{all} stack registers, not just $X$. With \flag{BASE$_{hp}$}
+\texttt{CLEAR}, only $X$ is interpreted in the configured base; the
+rest of the stack stays in its original type. The HP-style mode is
+the more familiar one for users coming from a 16C.
+
+\section{Bit operations}
+
+\begin{tabularx}{\textwidth}{lX}
+\toprule
+\textbf{Cmd} & \textbf{Effect} \\
+\midrule
+\cmd{AND}, \cmd{OR}, \cmd{XOR}, \cmd{NAND}, \cmd{NOR}, \cmd{XNOR} & Boolean operations on the bits of $X$ and $Y$. \\
+\cmd{NOT}    & Bitwise complement of $X$. \\
+\cmd{SL}, \cmd{SR}     & Shift left/right by 1 bit. \\
+\cmd{SLn}, \cmd{SRn}   & Shift left/right by $X$ bits, operand in $Y$. \\
+\cmd{ASRn}             & Arithmetic shift right (preserves sign). \\
+\cmd{RL}, \cmd{RR}     & Rotate left/right by 1 bit. \\
+\cmd{RLn}, \cmd{RRn}   & Rotate left/right by $X$ bits. \\
+\cmd{RLC}, \cmd{RRC}   & Rotate through carry. \\
+\cmd{RLCn}, \cmd{RRCn} & As above, $X$ bits. \\
+\cmd{SB}, \cmd{CB}, \cmd{FB} & Set, clear, flip bit number $X$ of $Y$. \\
+\cmd{BC?}, \cmd{BS?}   & Test bit $X$ of $Y$. \\
+\cmd{MASKL}, \cmd{MASKR} & Generate a mask of $X$ leftmost or rightmost bits. \\
+\cmd{\#B}              & Count set bits in $X$. \\
+\cmd{MIRROR}           & Reverse the bit order of $X$. \\
+\cmd{LJ}               & Left-justify $X$ in the current word size. \\
+\cmd{W.SWP}            & Endian-swap word-by-word (16-bit groups). \\
+\cmd{B.SWP}            & Endian-swap byte-by-byte (8-bit groups). \\
+\cmd{IDIV}, \cmd{MOD}  & Integer division and modulo. \\
+\cmd{DBLR}             & Double precision integer divide remainder. \\
+\cmdM{DBL$\times$}, \cmdM{DBL$\div$} & Double-precision multiplication and division. \\
+\bottomrule
+\end{tabularx}
+
+The carry and overflow flags (\flag{CARRY}, \flag{OVERFL}) update on
+arithmetic. \cmd{2COMPL} arithmetic that overflows the word size sets
+\flag{OVERFL}.
+
+\section{Other bases}
+
+\cmdi{dBASE}{dBASE\,n} lets you display the long integer in $X$ in any base
+from 2 through 62 (using the digit table 0--9, A--Z for 10--35, a--z
+for 36--61). The base does not have to be a power of two:
+\cmdi{dBASE}{dBASE\,12} works fine. The result appears in the T-line as a
+secondary display.
+
+Display $1729$ (the Hardy--Ramanujan number) in base 12:
+
+\begin{example}
+\noindent\texttt{1729 dBASE 12}\quad gives \texttt{1001} (in base 12).
+\end{example}
+
+\noindent Indeed $1729 = 1 \cdot 12^3 + 0 \cdot 12^2 + 0 \cdot 12 + 1
+= 1001_{12}$.
+
+\section{The two display lines}
+
+When \texttt{\#BASE} is active and \flag{BASE$_{hp}$} is \texttt{SET},
+the top of the screen shows two lines:
+
+\begin{quote}\ttfamily
+x: 0FACE0000\\
+x: 4\,209\,094\,656
+\end{quote}
+
+\noindent The upper line is $X$ in the active base; the lower is $X$ in
+decimal. \cmdi{dSI}{dSI\,n} sets how many lines this split-display occupies
+(default 2). \cmd{BCDUNS} controls whether unsigned BCD encoding is
+displayed (default on). \cmd{BCD} is the binary-coded-decimal display
+mode itself --- when on, $X$ shows as a packed BCD with the subscript
+\ann{bcd}.
+
+\section{Common bit-manipulation idioms}
+
+\paragraph{Test whether bit 7 of \texttt{0xCAFE0000} is set.}
+Set up \texttt{HEX 64-BIT 2COMPL}, then:
+
+\begin{example}
+\noindent\texttt{CAFE0000 ENTER 7 BS?}
+\end{example}
+
+\noindent The do-if-true rule applies: the next program step runs
+only if bit 7 is set.
+
+\paragraph{Count the number of 1-bits in \texttt{0xDEADBEEF}.}
+\begin{example}
+\noindent\texttt{DEADBEEF \#B}\quad gives 24.
+\end{example}
+
+\paragraph{Generate a mask of the 12 lowest bits.}
+\begin{example}
+\noindent\texttt{12 MASKR}\quad gives \texttt{0FFF}.
+\end{example}
+
+\section{Leaving the world of bits cleanly}
+
+When you are done in \texttt{\#BASE} mode, press \gkey{.d} or
+long-press \key{EXIT} (\cmd{CLRMOD}). The latter also
+clears any pending menu and any fraction mode. \cmd{.d} converts the
+short integer in $X$ to a long integer.

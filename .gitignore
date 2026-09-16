@@ -55,10 +55,7 @@ tags
 /testPgms_stamp
 /src/generated/*
 !/src/generated/constantsVerification.txt
-AGENTS.md
-
-# Over_score testing agent coding
-AGENTS.md
+# AGENTS.md and CLAUDE.md are tracked deliberately: they give the contribution rules to every clone.
 
 # Created by https://www.toptal.com/developers/gitignore/api/macos,windows,linux,codeblocks,valgrind,vscode
 # Edit at https://www.toptal.com/developers/gitignore?templates=macos,windows,linux,codeblocks,valgrind,vscode
@@ -200,3 +197,6 @@ docs/appnotes/sources/**/*.log
 docs/appnotes/sources/**/*.out
 docs/appnotes/sources/**/*.toc
 docs/appnotes/sources/**/*.pdf
+# An annex is not a byproduct. It is a PDF nothing here can rebuild, appended to the note by the Crop
+# target, so it is kept with its note source and tracked.
+!docs/appnotes/sources/**/*-annex.pdf

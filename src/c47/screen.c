@@ -65,20 +65,31 @@ bool_t blockMonitoring = false;
                                        "Walter" spc "DE.";
 
   //Recount: non-merge commits only, author aliases merged per person, Robbert Jan is doc-only and carries no count.
-  //  code   git rev-list --no-merges <base>, plus Over_score alone from live origin branches not in <base>, less any whose git patch-id is already in <base>.
+  //  code   git rev-list --no-merges <base>, plus Over_score and Sviatoslav from live origin branches not in <base>, less any whose git patch-id is already in <base>.
   //  manual GitLab h2x/c47-wiki repo, every branch, unique by commit id.
   //  pages  GitLab h2x/c47-wiki project events, target_type WikiPage::Meta, by author.
   //  Each total is the sum of the three.
-  //non-merge commits: c43 00.109.04.00b0.RC2 2563e080 plus Martin's unmerged branches, c47-wiki manual repo, c47-wiki page edits
-  TO_QSPI static const char whoStr2[] = "Jaco Mostert" spc "(3996)," spc1 "Martin Lorang" spc "(1382)," spc1 "Robbert Jan van Meenen" spc "(doc)," spc1
-                                       "MihailJP" spc "(1093)," spc1 "Ralf Ahlbrink" spc "(459)," spc1 "Paul Dale" spc "(449)," spc1 "Didier Lachieze" spc "(277)," spc1
-                                       "Walter Bonin" spc "(270)," spc1 "Benjamin Titmus" spc "(215)," spc1 "Hartmut Bromkamp" spc "(187)," spc1
-                                       "Pasquale Pigazzini" spc "(161)," spc1 "Mike Leffel" spc "(107)," spc1 "David Emerson" spc "(69)," spc1 "Warren Young" spc "(68)," spc1
-                                       "Bj" STD_o_DIARESIS "rn Jadelius" spc "(47)," spc1 "Philippe Martens" spc "(46)," spc1 "Marcel Dan" spc "(37)," spc1
-                                       "H" STD_a_RING "kon Hansen" spc "(36)," spc1 "Gert Menke" spc "(31)," spc1 "John Boydon" spc "(29)," spc1 "Michael Peter" spc "(28)," spc1
-                                       "Ian Abbott" spc "(21)," spc1 "R" STD_e_ACUTE "my Trotin" spc "(19)," spc1 "fridlmue" spc "(17)," spc1 "A. Vosough" spc "(16)," spc1
-                                       "Dani Rau" spc "(9)," spc1 "Harald Overbeek" spc "(9)," spc1 "Will Rutherdale" spc "(6)," spc1 "Nigel Dowrick" spc "(4)"
-                                       spc1 "\n(commits 02Aug2026)";
+  //Coders: c43 00.109.04.00a3.Internal f3ae371 plus the unmerged branches. Doccers: c47-wiki manual repo plus c47-wiki page edits. Testers and porters are not tracked in git.
+  //Bands are commit counts: 400+ over four hundred, 100+ over one hundred, the plain band the rest. Within a band, most commits first.
+  TO_QSPI static const char whoStr2[] = "Coders 400+ :" spc1 "Jaco Mostert," spc1 "Martin Lorang," spc1 "MihailJP," spc1 "Paul Dale."
+                                       "\n"
+                                       "Coders 100+ :" spc1 "Didier Lachieze," spc1 "Walter Bonin," spc1 "Benjamin Titmus," spc1 "   Pasquale Pigazzini," spc1
+                                       "David Emerson."
+                                       "\n"
+                                       "Coders      :" spc1 "Warren Young," spc1 "Bj" STD_o_DIARESIS "rn Jadelius," spc1 "Ralf Ahlbrink," spc1 "      Philippe Martens," spc1
+                                       "Gert Menke," spc1 "John Boydon," spc1 "Ian Abbott," spc1 "R" STD_e_ACUTE "my      Trotin," spc1 "fridlmue," spc1 "Dani Rau," spc1
+                                       "Harald Overbeek," spc1 "Will Rutherdale," spc1 "  Nigel Dowrick," spc1 "Sviatoslav Feshchenko," spc1 "H" STD_a_RING "kon Hansen."
+                                       "\n"
+                                       "Doccers 400+:" spc1 "Robbert Jan van Meenen," spc1 "Ralf Ahlbrink."
+                                       "\n"
+                                       "Doccers     :" spc1 "Hartmut Bromkamp," spc1 "Mike Leffel," spc1 "Jaco Mostert," spc1 "Marcel Dan," spc1
+                                       "H" STD_a_RING "kon Hansen," spc1 "Michael Peter," spc1 "A. Vosough," spc1 "Will Rutherdale," spc1 "Martin Lorang," spc
+                                       "Warren Young," spc "Philippe Martens." spc
+                                       "Testers:" spc "Barry Mead." spc1
+                                       "Porters:" spc1 "Marcel Dan" spc "(iOS, Android, Web)," spc1 "paletochen" spc "(Android)," spc1
+                                       "Pasquale Pigazzini" spc "(Android)."
+                                       "\n"
+                                       "(commits 04Sep2026)";
 
 
 
@@ -1169,6 +1180,15 @@ return res;
       return x; //This is special usage of the 01 ASCII code, to ignore the code and return with nothing printed
     }
 
+    uint8_t mini = miniC;                                     //JM 1 while a standard font glyph replaces one the tiny font lacks, which halves it in both axes
+    if(font == &tinyFont && findGlyphExact(font, charCode) < 0) {   //findGlyph aliases a tiny font miss to glyph 0, so the exact probe is the one that finds the gap
+      int16_t stdId = findGlyphExact(&standardFont, charCode);
+      if(stdId >= 0 && standardFont.glyphs[stdId].colsGlyph > 0) {  //only a glyph with ink is worth compressing; leaving blanks alone keeps the number separators
+        font = &standardFont;
+        mini = 1;
+      }
+    }
+
     bool_t enlarge = false;                                   //JM ENLARGE vv
     if(combinationFonts == stdnumEnlarge || combinationFonts == numHalf) {
       if(maxiC == 1 && font == &numericFont) {                //JM allow enlargements
@@ -1190,7 +1210,7 @@ return res;
       if(checkHP && font == &numericFont && HPFONT) {
         charCodeHPReplacement(&charCode);
       }
-    #endif //GENERATE_CATALOGS
+    #endif //!GENERATE_CATALOGS
 
     glyph = NULL;
 
@@ -1236,9 +1256,9 @@ return res;
 
     // Clearing the space needed by the glyph
     bool_t rep_enlarge = numDouble || (enlarge && combinationFonts != 0);                //JM ENLARGE
-    uint32_t yNewMaxDx = (rep_enlarge ? 2 : 1) * (((glyph->rowsAboveGlyph + glyph->rowsGlyph + glyph->rowsBelowGlyph) >> miniC) - (rep_enlarge ? 4 : 0));
+    uint32_t yNewMaxDx = (rep_enlarge ? 2 : 1) * (((glyph->rowsAboveGlyph + glyph->rowsGlyph + glyph->rowsBelowGlyph) >> mini) - (rep_enlarge ? 4 : 0));
     if(!noShow && !noPreClear) {
-      lcd_fill_rect(x, max(0, yy), (uint32_t)(doubling * ((xGlyph + glyph->colsGlyph + endingCols) >> miniC)) >> 3, max(0, (int32_t)(yNewMaxDx) + (yy<0 ? yy : 0)), (videoMode == vmNormal ? LCD_SET_VALUE : LCD_EMPTY_VALUE));  //JMmini
+      lcd_fill_rect(x, max(0, yy), (uint32_t)(doubling * ((xGlyph + glyph->colsGlyph + endingCols) >> mini)) >> 3, max(0, (int32_t)(yNewMaxDx) + (yy<0 ? yy : 0)), (videoMode == vmNormal ? LCD_SET_VALUE : LCD_EMPTY_VALUE));  //JMmini
     }
     if(displaymode == numHalf) {
       y += (uint32_t)(glyph->rowsAboveGlyph*REDUCT_A/REDUCT_B*(rep_enlarge ? 2 : 1));
@@ -1261,16 +1281,16 @@ return res;
       for(col=0; col<glyph->colsGlyph; col++) {
         if(!(col%8)) {
           byte = *(data++);
-          if(miniC!=0) {
+          if(mini!=0) {
             byte = (uint8_t)byte | (((uint8_t)byte) << 1);           //JMmini
           }
         }
 
         if(byte & 0x80 && !noShow) { // MSB set
-          uint32_t x1 = x+((((doubling * (xGlyph+col)) >> miniC)) >> 3);
+          uint32_t x1 = x+((((doubling * (xGlyph+col)) >> mini)) >> 3);
           uint32_t x2 = x1;
-          uint32_t y1 = min(SCREEN_HEIGHT-1, max(0, yy + (int32_t)min(yNewMaxDx,   ((y-y0) >> miniC))));
-          uint32_t y2 = min(SCREEN_HEIGHT-1, max(0, yy + (int32_t)min(yNewMaxDx, 1+((y-y0) >> miniC))));
+          uint32_t y1 = min(SCREEN_HEIGHT-1, max(0, yy + (int32_t)min(yNewMaxDx,   ((y-y0) >> mini))));
+          uint32_t y2 = min(SCREEN_HEIGHT-1, max(0, yy + (int32_t)min(yNewMaxDx, 1+((y-y0) >> mini))));
           if(x2 > 0) {
             x2--;
           }
@@ -1295,7 +1315,7 @@ return res;
         y++; //JM ENLARGE vv do not advance the row counter for four rows, to match the row height of the enlarge font
       }
     }
-    return x + boldString + (((doubling * (xGlyph + glyph->colsGlyph + endingCols)) >> miniC) >> 3);        //JMmini
+    return x + boldString + (((doubling * (xGlyph + glyph->colsGlyph + endingCols)) >> mini) >> 3);        //JMmini
   }
 
 
@@ -2624,8 +2644,10 @@ void createSubstrings(uint8_t number) {
     jji = lastJ;
     if(iii == 0xFFFF || jji == 0xFFFF) {
       bb  = getRegisterAsRealQuiet(REGISTER_I, &iir) && getRegisterAsRealQuiet(REGISTER_J, &jjr);
-      iii = realToUint32C47(&iir, NULL);
-      jji = realToUint32C47(&jjr, NULL);
+      if(bb) {                                            // a refused I stops the && before the second call, so jjr is unwritten too
+        iii = realToUint32C47(&iir, NULL);
+        jji = realToUint32C47(&jjr, NULL);
+      }
     }
     else {
       bb = true;
@@ -2681,9 +2703,9 @@ void createSubstrings(uint8_t number) {
     if(temporaryInformation == TI_VECTORCOMP_3DSPH && getRegisterDataType(regist) == dtReal34 && regist >= REGISTER_X && regist <= REGISTER_Z) {   //3D Components SPH
       if(getSystemFlag(FLAG_3DPHYS)) {
         switch(regist) {
-          case REGISTER_Z: {snprintf(prefix, 50, "[%s  ] =",        STD_rho);                          break;}
-          case REGISTER_Y: {snprintf(prefix, 50, "[ %s%s ] =",      STD_phi_m, _e2());                 break;}
-          case REGISTER_X: {snprintf(prefix, 50, "[  %s%s%s] =",    STD_theta_m, _e0(), _e1());        break;}
+          case REGISTER_Z: {snprintf(prefix, 50, "[r  ] =");                                           break;}
+          case REGISTER_Y: {snprintf(prefix, 50, "[ %s%s ] =",      STD_theta_m, _e2());               break;}
+          case REGISTER_X: {snprintf(prefix, 50, "[  %s%s%s] =",    STD_phi_m, _e0(), _e1());          break;}
           default:;
         }
       } else {
@@ -2697,11 +2719,20 @@ void createSubstrings(uint8_t number) {
     }
 
     else if(temporaryInformation == TI_VECTORCOMP_3DCYL && getRegisterDataType(regist) == dtReal34 && regist >= REGISTER_X && regist <= REGISTER_Z) {   //3D Components CYL
-      switch(regist) {
-        case REGISTER_Z: {snprintf(prefix, 50, "[r  ] =");                                             break;}
-        case REGISTER_Y: {snprintf(prefix, 50, "[ %s%s%s ] =", STD_theta_m, _e0(), _e1());             break;}
-        case REGISTER_X: {snprintf(prefix, 50, "[  %s] =",     e2());                                  break;}
-        default:;
+      if(getSystemFlag(FLAG_3DPHYS)) {
+        switch(regist) {
+          case REGISTER_Z: {snprintf(prefix, 50, "[%s  ] =",     STD_rho);                             break;}
+          case REGISTER_Y: {snprintf(prefix, 50, "[ %s%s%s ] =", STD_phi_m, _e0(), _e1());             break;}
+          case REGISTER_X: {snprintf(prefix, 50, "[  %s] =",     e2());                                break;}
+          default:;
+        }
+      } else {
+        switch(regist) {
+          case REGISTER_Z: {snprintf(prefix, 50, "[r  ] =");                                           break;}
+          case REGISTER_Y: {snprintf(prefix, 50, "[ %s%s%s ] =", STD_theta_m, _e0(), _e1());           break;}
+          case REGISTER_X: {snprintf(prefix, 50, "[  %s] =",     e2());                                break;}
+          default:;
+        }
       }
     }
 
@@ -2734,10 +2765,10 @@ void createSubstrings(uint8_t number) {
       if(getVectorRegisterPolarMode(regist) == amPolarSPH) {  //3D
         if(getSystemFlag(FLAG_3DPHYS)) {
           if(shrt) {
-            snprintf(prefix, 50, "%s%s%s", STD_rho, STD_phi_m, STD_theta_m);   // [rho phi_z th_xy] PHYS
+            snprintf(prefix, 50, "%s%s%s", "r", STD_theta_m, STD_phi_m);   // [r th_z phi_xy] PHYS
           }
           else {
-            snprintf(prefix, 50, "[%s%s%s%s%s%s%s%s]" STD_SUB_P, STD_rho, interspace, STD_phi_m, _e2(), interspace, STD_theta_m, _e0(), _e1());   // [rho phi_z th_xy] PHYS
+            snprintf(prefix, 50, "[%s%s%s%s%s%s%s%s]" STD_SUB_P, "r", interspace, STD_theta_m, _e2(), interspace, STD_phi_m, _e0(), _e1());   // [r th_z phi_xy] PHYS
           }
         }
         else {
@@ -2750,11 +2781,21 @@ void createSubstrings(uint8_t number) {
         }
       }
       else if(getVectorRegisterPolarMode(regist) == amPolarCYL) {
-        if(shrt) {
-          snprintf(prefix, SCREEN_WIDTH, "%s%s%s", "r", STD_theta_m, e2());                       // [r th_xy z]
+        if(getSystemFlag(FLAG_3DPHYS)) {
+          if(shrt) {
+            snprintf(prefix, SCREEN_WIDTH, "%s%s%s", STD_rho, STD_phi_m, e2());                       // [rho phi_xy z] PHYS
+          }
+          else {
+            snprintf(prefix, SCREEN_WIDTH, "[%s%s%s%s%s%s%s]" STD_SUB_P, STD_rho, interspace, STD_phi_m, _e0(), _e1(), interspace, e2());                       // [rho phi_xy z] PHYS
+          }
         }
         else {
-          snprintf(prefix, SCREEN_WIDTH, "[%s%s%s%s%s%s%s]", "r", interspace, STD_theta_m, _e0(), _e1(), interspace, e2());                       // [r th_xy z]
+          if(shrt) {
+            snprintf(prefix, SCREEN_WIDTH, "%s%s%s", "r", STD_theta_m, e2());                       // [r th_xy z]
+          }
+          else {
+            snprintf(prefix, SCREEN_WIDTH, "[%s%s%s%s%s%s%s]" STD_SUB_M, "r", interspace, STD_theta_m, _e0(), _e1(), interspace, e2());                       // [r th_xy z]
+          }
         }
       }
       else {
@@ -2882,7 +2923,9 @@ void _displayRegType(calcRegister_t regist, char *prefix, int16_t *prefixWidth) 
   TO_QSPI static const char coordMode[][6]    = { "RECT", "POLAR", "RECT", "RECT", "SPH", "CYL" };
   if(regist == REGISTER_X) {
     real_t t;
-    getRegisterAsRealQuiet(REGISTER_X, &t);
+    if(!getRegisterAsRealQuiet(REGISTER_X, &t)) {         // the decode below needs t, and a type the conversion refuses, a date or a string, leaves it unwritten
+      return;
+    }
     int32_t typeIdx = realToInt32C47(&t, NULL);           // integer part: data type
     realMultiply(&t, const_1000, &t, &ctxtReal39);
     int32_t subCode = realToInt32C47(&t, NULL) - 1000*typeIdx;
@@ -3100,15 +3143,98 @@ static bool_t displayTrueFalse(calcRegister_t regist) {
 
 
 
+  #define BASEMODE_OFFSET_X 2
+  #define BASEMODE_OFFSET_Y 2
+
+  static void _showBaseModeLine(calcRegister_t rowReg, const char *text, const char *prefix, bool_t enhanced) {
+    const int32_t lineY      = Y_POSITION_OF_REGISTER_X_LINE - REGISTER_LINE_HEIGHT*(rowReg - REGISTER_X) + (fontForShortInteger == &standardFont ? 6 : 0);
+    const int32_t rightEdge  = enhanced ? SCREEN_WIDTH - (isShiftOffset ? 10 : 0) : SCREEN_WIDTH;
+    const bool_t  firstCol   = enhanced ? fontForShortInteger == &tinyFont : false;
+    const int32_t textWidth  = stringWidth(text, fontForShortInteger, firstCol, true);
+    const bool_t  prefixFits = textWidth + stringWidth(prefix, &standardFont, false, true) <= rightEdge;
+
+    if(lastErrorCode == 0 && prefixFits) {
+      showString(prefix, &standardFont, rowReg == REGISTER_T ? BASEMODE_OFFSET_X : 0, lineY + (rowReg == REGISTER_T ? BASEMODE_OFFSET_Y : 0), vmNormal, false, true);
+    }
+    if(enhanced) {
+      showStringEnhanced(text, fontForShortInteger, prefixFits ? rightEdge - textWidth - 3 : (isShiftOffset ? 10 : 0), lineY, vmNormal, firstCol, true, NO_compress, NO_raise, DO_Show, NO_Bold, DO_LF);
+    }
+    else {
+      showString(text, fontForShortInteger, SCREEN_WIDTH - textWidth, lineY, vmNormal, false, true);
+    }
+  }
+
+
+  static uint8_t _baseModeBaseT(void) {
+    return dispBase == 0 ? (!getSystemFlag(FLAG_BCD) ? 16 : 1) : dispBase;        // base 1 is BCD, #10
+  }
+
+
+  static uint8_t _baseModeNextBase(uint8_t skip) {
+    static const uint8_t order[3] = {10, 16, 2};
+    const uint8_t baseX = getRegisterShortIntegerBase(calcMode == CM_NIM ? REGISTER_Y : REGISTER_X);
+    const uint8_t baseT = _baseModeBaseT();
+    uint8_t i;
+
+    for(i = 0; i < 3; i++) {
+      if(order[i] != skip && order[i] != baseX && order[i] != baseT) {
+        return order[i];
+      }
+    }
+    return 0;
+  }
+
+
+  static uint8_t _baseModeBaseZ(void) {
+    const uint8_t baseX = getRegisterShortIntegerBase(calcMode == CM_NIM ? REGISTER_Y : REGISTER_X);
+
+    if(_baseModeBaseT() != 16) {                                                  // base 16 always shows, on T where dBASE puts it there and on Z otherwise
+      return 16;
+    }
+    if(displayStackSHOIDISP == 3 && baseX != 2) {                                 // with T on 16 and three rows, Z takes base 2 and the Y line below it takes the value base
+      return 2;
+    }
+    return _baseModeNextBase(0);
+  }
+
+
+  static uint8_t _baseModeBaseY(void) {
+    return _baseModeNextBase(_baseModeBaseZ());
+  }
+
+
+  static uint8_t _baseModeLinesBelowT(void) {
+    if(displayStackSHOIDISP <= 1 || _baseModeBaseZ() == 0) {
+      return 0;
+    }
+    if(displayStackSHOIDISP == 2 || _baseModeBaseY() == 0) {                      // the Y row has no base of its own to show, so it goes back to the stack
+      return 1;
+    }
+    return 2;
+  }
+
+
   void displayBaseMode(calcRegister_t regist) {
-     #define BASEMODE_OFFSET_X 2
-     #define BASEMODE_OFFSET_Y 2
      calcRegister_t Register_X = calcMode == CM_NIM ? REGISTER_Y : REGISTER_X;
 
      //JM SHOIDISP // use the top part of the screen for HEX and BIN    //JM vv SHOIDISP
-     //DISP_TI=3    T=16    T=16    T=16
-     //DISP_TI=2            Z=10    T=2
-     //DISP_TI=1                    Z=10
+
+//OLD !!!
+     //  screen row     dSI=1         dSI=2                  dSI=3
+     //  T              dBASE or 16   dBASE or 16            dBASE or 16
+     //  Z              stack Z       10, or 16 with dBASE   2
+     //  Y              stack Y       stack Y                10, or 16 with dBASE
+     //  X              own base      own base               own base
+     //  No row looks at what any other row shows, so a base appears twice whenever dBASE or the register's own base lands on one that is already up.
+
+//CURRENT !!!
+     //  screen row     dSI=1         dSI=2                  dSI=3
+     //  T              dBASE or 16   dBASE or 16            dBASE or 16
+     //  Z              stack Z       16, else 10, else 2    16, else 2, else 10
+     //  Y              stack Y       stack Y                10, else 16, else 2
+     //  X              own base      own base               own base
+     //  Base 16 always shows, on T where dBASE puts it there and on Z otherwise. Every other row skips a base that X, that T, or that the row above it shows,
+     //  and goes back to the stack where 10, 16 and 2 are all shown already.
      if(BASEMODEREGISTERX && regist == REGISTER_X && lastErrorCode == 0) {
 
 
@@ -3116,45 +3242,30 @@ static bool_t displayTrueFalse(calcRegister_t regist) {
 
          //handle Reg Pos Y
          if(displayStack == 1 && calcMode != CM_NIM) {
-           shortIntegerToDisplayString(Register_X, tmpString, true, dispBase == 0 ? 10 : 16);
-           if(lastErrorCode == 0 && stringWidth(tmpString, fontForShortInteger, false, true) + stringWidth("  X: ", &standardFont, false, true) <= SCREEN_WIDTH) {
-             showString("  X: ", &standardFont, 0, Y_POSITION_OF_REGISTER_X_LINE - REGISTER_LINE_HEIGHT*(REGISTER_Y - REGISTER_X) + (fontForShortInteger == &standardFont ? 6 : 0), vmNormal, false, true);
-           }
-           showString(tmpString, fontForShortInteger, SCREEN_WIDTH - stringWidth(tmpString, fontForShortInteger, false, true), Y_POSITION_OF_REGISTER_X_LINE - REGISTER_LINE_HEIGHT*(REGISTER_Y - REGISTER_X) + (fontForShortInteger == &standardFont ? 6 : 0), vmNormal, false, true);
+           shortIntegerToDisplayString(Register_X, tmpString, true, _baseModeBaseY());
+           _showBaseModeLine(REGISTER_Y, tmpString, "  X: ", false);
          }
 
 
          //handle reg pos Z
          if((displayStack == 1 && calcMode != CM_NIM) || displayStack == 2){
-           shortIntegerToDisplayString(Register_X, tmpString, true, displayStack == 1 ? 2 : (dispBase == 0 ? 10 : 16));
-           if(lastErrorCode == 0 && stringWidth(tmpString, fontForShortInteger, false, true) + stringWidth("  X: ", &standardFont, false, true) <= SCREEN_WIDTH) {
-             showString("  X: ", &standardFont, 0, Y_POSITION_OF_REGISTER_X_LINE - REGISTER_LINE_HEIGHT*(REGISTER_Z - REGISTER_X) + (fontForShortInteger == &standardFont ? 6 : 0), vmNormal, false, true);
-           }
-           showString(tmpString, fontForShortInteger, SCREEN_WIDTH - stringWidth(tmpString, fontForShortInteger, false, true), Y_POSITION_OF_REGISTER_X_LINE - REGISTER_LINE_HEIGHT*(REGISTER_Z - REGISTER_X) + (fontForShortInteger == &standardFont ? 6 : 0), vmNormal, false, true);
+           shortIntegerToDisplayString(Register_X, tmpString, true, _baseModeBaseZ());
+           _showBaseModeLine(REGISTER_Z, tmpString, "  X: ", false);
          }
 
 
          //handle reg pos T
          if((displayStack == 1 && calcMode != CM_NIM) || displayStack == 2 || displayStack == 3) {
-           shortIntegerToDisplayString(Register_X, tmpString, true,  dispBase == 0 ? (!getSystemFlag(FLAG_BCD) ? 16 : 1) : dispBase); // base 1 is BCD, #10
-           if(lastErrorCode == 0 && stringWidth(tmpString, fontForShortInteger, false, true) + stringWidth("  X: ", &standardFont, false, true) <= SCREEN_WIDTH) {
-             showString("  X: ", &standardFont, 0 + BASEMODE_OFFSET_X, Y_POSITION_OF_REGISTER_X_LINE - REGISTER_LINE_HEIGHT*(REGISTER_T - REGISTER_X) + (fontForShortInteger == &standardFont ? 6 : 0) + BASEMODE_OFFSET_Y, vmNormal, false, true);
-           }
-           showString(tmpString, fontForShortInteger, SCREEN_WIDTH - stringWidth(tmpString, fontForShortInteger, false, true), Y_POSITION_OF_REGISTER_X_LINE - REGISTER_LINE_HEIGHT*(REGISTER_T - REGISTER_X) + (fontForShortInteger == &standardFont ? 6 : 0), vmNormal, false, true);
+           shortIntegerToDisplayString(Register_X, tmpString, true,  _baseModeBaseT());
+           _showBaseModeLine(REGISTER_T, tmpString, "  X: ", false);
          }
 
        }
        else if(getRegisterDataType(REGISTER_X) == dtLongInteger && !solverEstimatesUsed) {
          //handle longinteger in pos T
          if((displayStack == 1 && calcMode != CM_NIM) || displayStack == 2 || displayStack == 3) {
-           longIntegerToHexDisplayString(REGISTER_X, tmpString, true,  dispBase == 0 ? (!getSystemFlag(FLAG_BCD) ? 16 : 1) : dispBase, SCREEN_WIDTH - (isShiftOffset ? 10 : 0)); // base 1 is BCD, #10
-           bool_t   printFirstCol = fontForShortInteger == &tinyFont;
-           bool_t   printWillFit = stringWidth(tmpString, fontForShortInteger, printFirstCol, true) + stringWidth("  X:" STD_INTEGER_Z ": ", &standardFont, false, true) <= SCREEN_WIDTH - (isShiftOffset ? 10 : 0);
-           uint32_t xoff = printWillFit ? SCREEN_WIDTH - (isShiftOffset ? 10 : 0) - stringWidth(tmpString, fontForShortInteger, printFirstCol, true) - 3 : (isShiftOffset ? 10 : 0);
-           if(lastErrorCode == 0 && printWillFit) {
-             showString("  X:" STD_INTEGER_Z ": ", &standardFont, 0 + BASEMODE_OFFSET_X, Y_POSITION_OF_REGISTER_X_LINE - REGISTER_LINE_HEIGHT*(REGISTER_T - REGISTER_X) + (fontForShortInteger == &standardFont ? 6 : 0) + BASEMODE_OFFSET_Y, vmNormal, false, true);
-           }
-           showStringEnhanced(tmpString, fontForShortInteger, xoff, Y_POSITION_OF_REGISTER_X_LINE - REGISTER_LINE_HEIGHT*(REGISTER_T - REGISTER_X) + (fontForShortInteger == &standardFont ? 6 : 0), vmNormal, printFirstCol, true, NO_compress, NO_raise, DO_Show, NO_Bold, DO_LF);
+           longIntegerToHexDisplayString(REGISTER_X, tmpString, true,  _baseModeBaseT(), SCREEN_WIDTH - (isShiftOffset ? 10 : 0));
+           _showBaseModeLine(REGISTER_T, tmpString, "  X:" STD_INTEGER_Z ": ", true);
          }
        }
 
@@ -3245,9 +3356,9 @@ static void displayLRtemporaryInformation(char *prefix1, char *prefix2, char *pr
 
     if(BASEMODEREGISTERX && !SHOWMODE && displayStack != 4-displayStackSHOIDISP) { //JMSHOI
       if(getRegisterDataType(REGISTER_X) == dtShortInteger) {
-        fnDisplayStack(4-displayStackSHOIDISP);
+        fnDisplayStack(3 - _baseModeLinesBelowT());
       }
-      else {
+      else if(DBASEMODE) {                                                          // the long integer base line is drawn only under DBASEMODE, so give up the T row only then
         fnDisplayStack(3);
       }
     } else {
@@ -3323,8 +3434,8 @@ static void displayLRtemporaryInformation(char *prefix1, char *prefix2, char *pr
         if(regist == REGISTER_X) {
           clearScreenOld(!clrStatusBar, clrRegisterLines, clrSoftkeys);   //clear before the blank menu goes up: the MNU_SHOW guards in _selectiveClearScreen skip the graph rects
           showSoftmenu(-MNU_SHOW);
-          showStringEnhanced(whoStr1, &standardFont, 1, Y_POSITION_OF_REGISTER_T_LINE +30 - 3, vmNormal, true, true, NO_compress, NO_raise, DO_Show, NO_Bold, DO_LF);
-          showStringEnhanced(whoStr2, &tinyFont,     1, Y_POSITION_OF_REGISTER_X_LINE +50 -27, vmNormal, true, true, NO_compress, NO_raise, DO_Show, NO_Bold, DO_LF);
+          showStringEnhanced(whoStr1, &standardFont, 1, Y_POSITION_OF_REGISTER_T_LINE +30 -25, vmNormal, true, true, NO_compress, NO_raise, DO_Show, NO_Bold, DO_LF);
+          showStringEnhanced(whoStr2, &tinyFont,     1, Y_POSITION_OF_REGISTER_X_LINE +50 -62, vmNormal, true, true, NO_compress, NO_raise, DO_Show, NO_Bold, DO_LF);
           screenUpdatingMode |=  SCRUPD_MANUAL_MENU;
         } 
         if(regist == REGISTER_T || regist == REGISTER_Z || regist == REGISTER_Y || regist == REGISTER_X) {
@@ -3525,6 +3636,15 @@ static void displayLRtemporaryInformation(char *prefix1, char *prefix2, char *pr
         displayTemporaryInformationOnX(prefix);
       }
 
+      #if defined(OPTION_ALGDEP)
+        // The relation reads as a polynomial rather than a column of coefficients; the coefficients themselves are in X.
+        else if(temporaryInformation == TI_ALGDEP_POLY && regist == REGISTER_X) {
+          // Holds the X line until the next keypress clears the temporary information and the coefficient vector reappears. displayTemporaryInformationOnX is
+          // not usable here: it draws only when X holds a real34, and the matrix form is exactly the case where reading the relation as a polynomial matters.
+          showString(algdepPolynomialString(), &standardFont, 1, Y_POSITION_OF_REGISTER_X_LINE + 6, vmNormal, true, true);
+        }
+      #endif // OPTION_ALGDEP
+
       else if(temporaryInformation == TI_UNDO_DISABLED && regist == REGISTER_X) {
         showString(errorMessageOf(ERROR_TI_UNDO_FAILED), &standardFont, 1, Y_POSITION_OF_REGISTER_X_LINE + 6, vmNormal, true, true);
       }
@@ -3595,7 +3715,7 @@ static void displayLRtemporaryInformation(char *prefix1, char *prefix2, char *pr
                                           printf("ILLEGAL BASE VALUE baseY<0 : baseY=%i regist=%u regist-REGISTER_X=%u cachedDisplayStack=%u displayStack=%u\n",  baseY, regist, regist-REGISTER_X, cachedDisplayStack, displayStack);
                                           #if defined(ANALYSE_REFRESH)
                                             print_caller(NULL);
-                                          #endif //PC_BUILD && ANALYSE_REFRESH
+                                          #endif //ANALYSE_REFRESH
                                         }
                                         #endif //PC_BUILD
         calcRegister_t origRegist = regist;
@@ -3769,13 +3889,19 @@ static void displayLRtemporaryInformation(char *prefix1, char *prefix2, char *pr
 
         if(lastErrorCode != 0 && regist == errorMessageRegisterLine) {
           if(stringWidth(errorMessageOf(lastErrorCode), &standardFont, true, true) <= SCREEN_WIDTH - 1) {
-            if(lastErrorCode == ERROR_RESERVED_VARIABLE_NAME) {
-              sprintf(tmpString, "%s: %s", errorMessageOf(lastErrorCode), errorMessage);
+            const int16_t errorY = Y_POSITION_OF_REGISTER_X_LINE - REGISTER_LINE_HEIGHT*(regist - REGISTER_X) + 6;
+            const bool_t overLapPossible = (calcMode == CM_PEM);  // the message lands on the program listing, so it is spaced and boxed like the function name
+            const char * const pad = overLapPossible ? " " : "";
 
-              showString(tmpString, &standardFont, 1, Y_POSITION_OF_REGISTER_X_LINE - REGISTER_LINE_HEIGHT*(regist - REGISTER_X) + 6, vmNormal, true, true);
+            if(lastErrorCode == ERROR_RESERVED_VARIABLE_NAME) {
+              sprintf(tmpString, "%s%s: %s%s", pad, errorMessageOf(lastErrorCode), errorMessage, pad);
             }
             else {
-              showString(errorMessageOf(lastErrorCode), &standardFont, 1, Y_POSITION_OF_REGISTER_X_LINE - REGISTER_LINE_HEIGHT*(regist - REGISTER_X) + 6, vmNormal, true, true);
+              sprintf(tmpString, "%s%s%s", pad, errorMessageOf(lastErrorCode), pad);
+            }
+            w = showString(tmpString, &standardFont, 1, errorY, vmNormal, true, true);
+            if(overLapPossible) {
+              plotrect(1, errorY, w, errorY + STANDARD_FONT_HEIGHT - 1);
             }
           }
           else {
@@ -5849,7 +5975,7 @@ static void displayLRtemporaryInformation(char *prefix1, char *prefix2, char *pr
                               #if defined(PC_BUILD) && defined(ANALYSE_REFRESH)
                                 printf(">>> BEGIN _refreshNormalScreen calcMode=%d previousCalcMode=%d screenUpdatingMode=%d\n", calcMode, previousCalcMode, screenUpdatingMode);    //JMYY
                                 print_caller(NULL);
-                              #endif // PC_BUILD &&MONITOR_CLRSCR
+                              #endif // PC_BUILD && ANALYSE_REFRESH
         graphToRemainOnScreen = false;
         if(calcMode != CM_NIM) {
           refreshNIMdone = false;
@@ -6007,9 +6133,6 @@ static void displayLRtemporaryInformation(char *prefix1, char *prefix2, char *pr
         }
         if(!(screenUpdatingMode & (SCRUPD_MANUAL_MENU | SCRUPD_SKIP_MENU_ONE_TIME))) {
           showSoftmenuCurrentPart();
-          #if defined(DMCP_BUILD)
-            lcd_refresh_dma();             //If this is not here, menu generation is not reliable, and presses are missed. Not sure why.
-          #endif //DMCP_BUILD
         }
         else {
           showMenuTopLine();               //the stack clear and the X line take the top rows of the menu, so draw them again when the menu itself is not drawn
@@ -6022,6 +6145,10 @@ static void displayLRtemporaryInformation(char *prefix1, char *prefix2, char *pr
         //  refreshStatusBar();
         //}
         refreshStatusBar();
+
+        #if defined(DMCP_BUILD)
+          lcd_refresh_dma();               //the whole repaint reaches the display, not only the menu: a screen drawn with the menu suppressed never left the buffer
+        #endif //DMCP_BUILD
 
         #if (REAL34_WIDTH_TEST == 1)
           for(int y=Y_POSITION_OF_REGISTER_Y_LINE; y<Y_POSITION_OF_REGISTER_Y_LINE + 2*REGISTER_LINE_HEIGHT; y++ ) {
@@ -6283,9 +6410,15 @@ static void displayLRtemporaryInformation(char *prefix1, char *prefix2, char *pr
       char aaa[111];
       sprintf(aaa, "Refresh #%d", source);
       print_linestr(aaa, false);
-    #endif //DMCP_REFRESH
+    #endif //REFRESH_ON_SCREEN_MONITOR
 
   }
+
+
+#if defined(PC_BUILD)
+  static int32_t snapRowFirst = 0;                    // the band fnScreenDump() writes, in screen rows, the whole screen unless SNAPMENU or SNAPX sets the pair,
+  static int32_t snapRowLast  = SCREEN_HEIGHT - 1;    // and consumes it there, as it consumes _ioFileNameOverride, so the capture after a banded one is the whole screen
+#endif // PC_BUILD
 
 
 // SNAP details compiled during the rationalization of TI, and DAT prints on SNAP
@@ -6334,6 +6467,24 @@ void fnSNAP(uint16_t unusedButMandatoryParameter) {
 }
 
 
+#if defined(PC_BUILD)
+  // SNAPMENU writes the softkey menu band alone, rows 171 to 239, the band fnMenuDump() writes for --dumpMenus1. Everything else is SNAP, the file names included.
+  void fnSNAPMENU(uint16_t unusedButMandatoryParameter) {
+    snapRowFirst = Y_POSITION_OF_MENU_TOP;
+    snapRowLast  = SCREEN_HEIGHT - 1;
+    fnSNAP(unusedButMandatoryParameter);
+  }
+
+
+  // SNAPX writes the band above the menu, the register X line in the big bold numericFont, rows 132 to 170. Everything else is SNAP, the file names and the TSV included.
+  void fnSNAPX(uint16_t unusedButMandatoryParameter) {
+    snapRowFirst = Y_POSITION_OF_REGISTER_X_LINE;
+    snapRowLast  = Y_POSITION_OF_MENU_TOP - 1;
+    fnSNAP(unusedButMandatoryParameter);
+  }
+#endif // PC_BUILD
+
+
 void fnScreenDump(uint16_t unusedButMandatoryParameter) {
   #if defined(PC_BUILD)
     paintDateTimeForCapture();
@@ -6343,9 +6494,15 @@ void fnScreenDump(uint16_t unusedButMandatoryParameter) {
     time_t rawTime;
     struct tm *timeInfo;
     int32_t x, y;
+    int32_t yFirst = snapRowFirst;                    // the band this capture writes, taken before the reset that follows, so every fwrite here uses the one pair of rows
+    int32_t yLast  = snapRowLast;
+    int32_t yRows  = yLast - yFirst + 1;
     uint32_t uint32;
     uint16_t uint16;
     uint8_t  uint8;
+
+    snapRowFirst = 0;
+    snapRowLast  = SCREEN_HEIGHT - 1;
 
     time(&rawTime);
     timeInfo = localtime(&rawTime);
@@ -6376,7 +6533,7 @@ void fnScreenDump(uint16_t unusedButMandatoryParameter) {
 
     fwrite("BM", 1, 2, bmp);        // Offset 0x00  0  BMP header
 
-    uint32 = (SCREEN_WIDTH/8 * SCREEN_HEIGHT) + 610;
+    uint32 = ((SCREEN_WIDTH/8 + 2) * yRows) + 0x82;
     fwrite(&uint32, 1, 4, bmp);     // Offset 0x02  2  File size
 
     uint32 = 0;
@@ -6391,7 +6548,7 @@ void fnScreenDump(uint16_t unusedButMandatoryParameter) {
     uint32 = SCREEN_WIDTH;
     fwrite(&uint32, 1, 4, bmp);     // Offset 0x12 18  Bitmap width
 
-    uint32 = SCREEN_HEIGHT;
+    uint32 = yRows;
     fwrite(&uint32, 1, 4, bmp);     // Offset 0x16 22  Bitmap height
 
     uint16 = 0x0001;
@@ -6403,7 +6560,7 @@ void fnScreenDump(uint16_t unusedButMandatoryParameter) {
     uint32 = 0;
     fwrite(&uint32, 1, 4, bmp);     // Offset 0x1e 30  Compression
 
-    uint32 = 0x000030c0;
+    uint32 = (SCREEN_WIDTH/8 + 2) * yRows;   // 0x30c0 for the whole screen, the literal this replaces; the row is 50 bytes of pixels and 2 of padding, 52 in all
     fwrite(&uint32, 1, 4, bmp);     // Offset 0x22 34  Size of bitmap data (including padding)
 
     uint32 = 0x00000b13; // 2835 pixels/m (72 dpi), same as DMCP standardScreenDump so sim and hardware BMPs compare identical. Was 0x1a7c = 6780 pixels/m, chosen for life-size printing: 400 px / 6780 px/m = 59.0 mm, the physical LCD width
@@ -6452,7 +6609,7 @@ void fnScreenDump(uint16_t unusedButMandatoryParameter) {
     // Offset 0x82  bit map data
     uint16 = 0;
     uint32 = 0;
-    for(y=SCREEN_HEIGHT-1; y>=0; y--) {
+    for(y=yLast; y>=yFirst; y--) {
       for(x=0; x<SCREEN_WIDTH; x++) {
         uint8 <<= 1;
         if(lcd_buffer_pixel_on((uint32_t)x, (uint32_t)y)) {
@@ -6554,7 +6711,7 @@ void fnClLcd(uint16_t clear_mode) {
     }
     #if defined(REFRESH_ON_SCREEN_MONITOR)
       print_linestr("Start Refresh monitoring", true);
-    #endif //DMCP_REFRESH
+    #endif //REFRESH_ON_SCREEN_MONITOR
 }
 
 

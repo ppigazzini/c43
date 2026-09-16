@@ -92,6 +92,7 @@ TO_QSPI const radiocb_t indexOfRadioCbEepromItems[] = {
   {ITM_CLK24,            TF_H24,                 RB_TF},  //SetSetting          /*   76 */ //fnTimeFormat
   {ITM_BEGINP,           FN_BEG,                 RB_TV},  //SetSetting
   {ITM_ENDP,             FN_END,                 RB_TV},  //SetSetting
+  {ITM_PMT_Beg,          FLAG_ENDPMT,            CB_JC},  //SetSetting
 
   {ITM_USER_C47,         USER_C47,               RB_KY},  //SetSetting
   {ITM_USER_DM42,        USER_DM42,              RB_KY},  //SetSetting
@@ -154,6 +155,7 @@ TO_QSPI const radiocb_t indexOfRadioCbEepromItems[] = {
   {ITM_SH_LONGPRESS,     FLAG_SH_LONGPRESS,      CB_JC},  //
   {ITM_DREAL,            FLAG_DREAL       ,      CB_JC},  //
   {ITM_CPXMULT,          FLAG_CPXMULT,           CB_JC},  //
+  {ITM_AUTOVALID,        FLAG_AUTOVALID,         CB_JC},  //SetSetting
 
 
   {CHR_case,             JC_UC,                  CB_JC},  //
@@ -306,7 +308,8 @@ TO_QSPI const uint16_t systemFlagParams[] = {  // CB_JC CHECK BOX System flags c
   FLAG_FGGR,
   FLAG_3DPHYS,
   FLAG_3DXYZ,
-  FLAG_TRACE
+  FLAG_TRACE,
+  FLAG_AUTOVALID
 };
 
 
@@ -515,6 +518,8 @@ int8_t fnCbIsSet(int16_t item) {
                               clearSystemFlag(FLAG_FGLNLIM);
                             }
                             break;
+
+                          case FLAG_ENDPMT:       cb_param = !getSystemFlag(FLAG_ENDPMT);             break;
 
                           #if defined(INLINE_TEST)
                             case JC_ITM_TST:       cb_param = testEnabled;                            break;

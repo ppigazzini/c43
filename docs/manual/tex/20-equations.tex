@@ -1,0 +1,543 @@
+% =============================================================================
+\chapter{Equations and the Equation Editor}\label{ch:equations}
+% =============================================================================
+
+The R47 equation editor is reached from the \menu{EQN} menu via
+\cmdmenu{NEW} (\menuat{EQN}{F1}) and \cmdmenu{EDIT} (\menuat{EQN}{F2}).
+Equations live in named slots and
+support both the calculator's native function names (\cmd{SIN},
+\cmd{LN}, \cmdmenuM{$\sqrt{}$}, \dots) and a generous set of textual
+aliases.
+
+\section{Why equations?}
+
+For a one-shot computation, RPN is shorter. For a recurring
+calculation that you want to share, document, or solve for any of its
+variables, an equation is more natural. Equations on the R47:
+
+\begin{itemize}[leftmargin=*,nosep]
+\item Are stored under a name and survive across save/load.
+\item Can be evaluated for given variable values.
+\item Can be solved for any variable (real or complex).
+\item Can be plotted.
+\item Can be integrated and differentiated.
+\end{itemize}
+
+\section{Equation syntax}
+
+The R47 equation parser accepts a permissive infix notation. Some
+features:
+
+\begin{itemize}[leftmargin=*,nosep]
+\item Constants must be prefixed with \texttt{\#}: \texttt{\#c} for
+the speed of light. \texttt{\#pi} is not one of them; $\pi$ is typed
+as the glyph.
+\item Function names accept aliases: \texttt{sin} and \texttt{SIN}
+both parse to \cmd{SIN}; \texttt{asin}, \texttt{arcsin} and
+\texttt{arsin} all parse to \cmd{ARCSIN}; \texttt{lg},
+\texttt{log10} and \texttt{LOG$_{10}$} all parse to \cmd{LOG}. Write
+a name in all lower case or all capitals. A mixture such as
+\texttt{Sin} is not recognised.
+\item Operator precedence is conventional ($\wedge$ before $\times,
+\div$ before $+, -$).
+\item Implicit multiplication is supported: \texttt{2x} means
+$2\,x$.
+\item Multiply takes $\times$ or $\cdot$, and a \texttt{*} is read as
+the same thing. Divide takes \texttt{/} and the obelus $\div$ alike. A
+star is shown as $\times$ and an obelus as \texttt{/}. Neither
+character can be part of a variable name.
+\item A function of two arguments separates them with a colon, as in
+\texttt{atan2(1:2)}. A comma is not a separator:
+it is read as a decimal point, so \texttt{f(3,7)} passes the single
+value 3.7 and gives a wrong answer with no error.
+\item The equation editor pretty-prints superscripts, subscripts,
+fractions, square roots, and integrals.
+\item The \texttt{=} sign is optional. Without one the formula is an
+expression the solver drives to zero; with one, \cmdmenu{f Graph}
+plots the left-hand side.
+\end{itemize}
+
+\subsection{Naming an equation}
+
+The \texttt{NEW} verb prompts for a name plus expression in one go,
+separated by a colon:
+
+\begin{quote}\ttfamily
+PUI: pow - vlt $\times$ cur
+\end{quote}
+
+\noindent The name (\texttt{PUI}) becomes the equation's identifier;
+the expression is what gets solved\slash plotted\slash integrated.
+
+\section{The function alias table}
+
+The full table is in the upstream \emph{Equation editor} reference;
+some highlights:
+
+\begin{tabular}{@{}llp{0.40\textwidth}@{}}
+\toprule
+\textbf{Aliases} & \textbf{Function} & \textbf{Notes} \\
+\midrule
+\texttt{sin}, \texttt{SIN}                  & \cmd{SIN}  & all lower case or all capitals \\
+\texttt{asin}, \texttt{arcsin}, \texttt{arsin} & \cmd{ARCSIN} & \\
+\texttt{cos}, \texttt{COS}                  & \cmd{COS}  & \\
+\texttt{acos}, \texttt{arcos}, \texttt{arccos} & \cmd{ARCCOS} & \\
+\texttt{tan}, \texttt{TAN}                  & \cmd{TAN}  & \\
+\texttt{atan}, \texttt{atan2}               & \cmd{ARCTAN}, \cmd{ATAN2} & \texttt{atan2(y:x)} \\
+\texttt{sinh}, \texttt{cosh}, \texttt{tanh} & \cmd{sinh} \dots & lower-case \\
+\texttt{asinh}, \texttt{arsinh}             & \cmd{arsinh} & inverse hyperbolic sine \\
+\texttt{exp}, \texttt{EXP}                  & \cmdM{$\mathrm{e}^x$} & \\
+\texttt{ln}, \texttt{LN}                    & \cmd{LN}    & natural log \\
+\texttt{log}, \texttt{lg}, \texttt{log10}, \texttt{LOG$_{10}$} & \cmd{LOG} & common log \\
+\texttt{lb}, \texttt{LB}, \texttt{log2}     & \cmd{LB}    & binary log \\
+\texttt{abs}, \texttt{ABS}                  & \cmdi{"|x"|}{|x|}   & magnitude \\
+\texttt{ceil}                               & \cmd{ceil}  & \\
+\texttt{floor}                              & \cmd{floor} & \\
+\texttt{conj}                               & \cmd{CONJ}  & \\
+\texttt{$\sqrt{}$}                          & \cmdM{$\sqrt{x}$} & \\
+\texttt{$\sqrt[3]{}$}                       & \cmdM{$\sqrt[3]{x}$} & \\
+\texttt{$\Gamma$}                           & \cmdM{$\Gamma$(x)} & \\
+\texttt{$\zeta$}                            & \cmdM{$\zeta$(x)} & \\
+\texttt{W}$_p$, \texttt{W}$^{-1}$           & \cmdM{W$_p$}, \cmdM{W$^{-1}$} & Lambert W and its inverse \\
+\texttt{gd}, \texttt{gd}$^{-1}$             & \cmdM{g$_d$}, \cmdM{g\_d$^{-1}$} & Gudermannian and inverse \\
+\bottomrule
+\end{tabular}
+
+\section{Operating on equations}
+
+From the \menu{EQN} menu, with an equation selected:
+
+\begin{itemize}[leftmargin=*,nosep]
+\item \cmdmenu{f Solve} (\menuat{EQN}{F6}) solves for one of the variables.
+\item \cmdmenu{f Graph} (\menuat{EQN}{f-F6}) plots the equation.
+\item \cmd{Calc f} evaluates it at the current variable values.
+\item \cmdmenu{f'} (\menuat{EQN}{F4}) numerically differentiates with
+respect to one variable. The function on that menu is \cmd{Calc f'}.
+\item \cmdmenui{f""}{f"} (\menuat{EQN}{F3}) second derivative, \cmdi{Calc f""}{Calc f"}.
+\item \cmdM{$\int$f\,d} numerically integrates.
+\item \cmd{cpxSlv} solves over the complex domain.
+\item \cmdmenu{DELETE} (\menuat{EQN}{f-F1}) deletes the equation.
+\item \cmdmenu{EDIT} (\menuat{EQN}{F2}) re-opens the editor on it.
+\end{itemize}
+
+\subsection{Solver versus solver-by-program}
+
+Both \cmd{SOLVE} (program) and \cmdmenu{f Solve} (equation) drive an
+expression to zero. The equation form is more convenient for one-off
+problems; the program form is more flexible (supports control flow,
+local registers, conditional branches) and is what you reach for when
+the function being solved cannot be written as a single expression.
+
+\subsection{Solver result codes}
+
+The root is left in X. The status is not: both solvers report it on
+the display, on a line labelled \texttt{Result Code}, above an
+\texttt{Accuracy} line and the last two estimates. Common values:
+
+\begin{tabular}{@{}c l l@{}}
+\toprule
+\textbf{Code} & \textbf{Real solver} & \textbf{Complex solver} \\
+\midrule
+0   & Normal result, accuracy shown                & Normal result, accuracy shown \\
+1   & Large $\Delta$ with opposite signs --- may be a pole & --- \\
+2   & Reached a local extremum, no root            & --- \\
+3   & At least one guess outside the function domain & --- \\
+4   & Function value looks static / constant       & --- \\
+5   & No root found                                & No root found \\
+6   & Solver aborted (iteration limit exceeded)    & --- \\
+200 & ---                                          & Root found, conjugate confirmed \\
+\bottomrule
+\end{tabular}
+
+\noindent The \texttt{Accuracy} line is an estimate of the absolute
+error in the converged value.
+
+\subsection{Naming rules for variables}
+
+A single-letter name is an ordinary equation variable, and it is not
+the lettered register of the same letter: with 42 in register
+\cmd{A}, the variable \texttt{A} of a formula is a separate,
+still-undefined variable. Conversely a bare name is a variable and
+not a constant: \texttt{c} on its own is a variable called
+\texttt{c}, and only \texttt{\#c} reaches the speed of light. The
+exceptions are the $\pi$ glyph and \texttt{i}, read as $\pi$ and the
+imaginary unit with no \texttt{\#}.
+
+\section{Example: solver via equation}
+
+Solve the projectile-range equation
+$R = \frac{v_0^2 \sin(2\theta)}{g}$ for the launch angle $\theta$
+that yields $R = 100$\,m given $v_0 = 35$\,m/s, $g = 9.81$\,m/s$^2$.
+
+\begin{example}
+Define the equation:
+
+\begin{quote}\ttfamily
+EQ.NEW : 'rng' \\
+   v0$^2$ $\times$ sin(2 $\times$ theta) $\div$ \#g$_\oplus$ - R \\
+ENTER
+\end{quote}
+
+\noindent Set the inputs:
+\begin{quote}\ttfamily
+35\,STO 'v0'\\
+100\,STO 'R'
+\end{quote}
+\noindent (Make sure ADM is degrees, or use \cmdM{$\Rightarrow$DEG}
+on the guess.)
+
+\medskip\noindent Then open \cmdmenu{f Solve} (\menuat{EQN}{F6}). Key
+each guess and press the \texttt{theta} soft-key after it, then press
+\texttt{theta} once more on its own:
+
+\begin{quote}\ttfamily
+20 [theta]\quad 30 [theta]\quad [theta]
+\end{quote}
+
+\noindent The first press selects \texttt{theta} as the unknown and
+takes 20 as the first guess; the second takes 30 and lifts 20 into Y;
+the third, with nothing keyed, solves. The calculator returns
+$\theta \approx 26.59^\circ$.
+
+\medskip\noindent The solver wants \emph{two} guesses. A press made
+while you are still keying a number only stores that number, so you
+can retype a guess as often as you like and the solver does not count
+it; only a press with nothing keyed starts the solve. Guess well:
+$\sin 2\theta$ repeats, so the equation has infinitely many solutions
+and the pair you give decides which one you reach.
+\end{example}
+
+\noindent The other root, $\approx 63.40^\circ$, is found by guessing
+around it instead, \texttt{60 [theta] 70 [theta] [theta]}.
+
+\section{Plotting an equation}
+
+\cmdmenu{f Graph} sets up the plot window using
+\cmdM{$\downarrow$X}, \cmdM{$\uparrow$X}, \cmdM{$\downarrow$Y},
+\cmdM{$\uparrow$Y} (lower/upper limits per axis) and the chosen
+variable; the plot uses the calculator's 400$\times$240 graphics
+buffer. Iteration runs until the screen fills.
+
+The plot flags (\flag{PLbox}, \flag{PLcros}, \flag{PLplus},
+\flag{PLline}, \flag{PLcurve}, \flag{PLxy:1}, \flag{PLx.ax},
+\flag{PLy.ax}, \flag{PLcxp}) configure marker style, line connection,
+square aspect ratio, axis-zero lines, and complex plotting.
+
+See \autoref{ch:plotting}.
+
+\section{Differentiation and integration}
+
+\cmd{f'} numerically differentiates the equation at the current value
+of the chosen variable. \cmdi{f""}{f"} returns the second derivative.
+\cmdM{$\int$f\,d} integrates between \cmdM{$\downarrow$Lim} and
+\cmdM{$\uparrow$Lim} with accuracy \cmd{ACC}.
+
+\subsection{Example: derivative of $\sin x$}
+
+With \texttt{eq: sin(x)}, set ADM to radians:
+
+\begin{example}
+\noindent\texttt{0.5 STO 'x'  EQN f' x}\quad gives $\cos(0.5) \approx
+0.8776$, the analytical derivative.
+\end{example}
+
+\section{The ADV menu: solving and integrating RPN programs}
+
+The equation editor is convenient for closed-form expressions, but
+the calculator can also solve and integrate an arbitrary RPN program
+through the \menu{ADV} menu. This is the right tool when:
+
+\begin{itemize}[leftmargin=*,nosep]
+\item the function involves control flow, loops, or conditionals;
+\item you want to vary several inputs without re-parsing an expression;
+\item the function calls other programs.
+\end{itemize}
+
+The pattern is:
+
+\begin{enumerate}[leftmargin=*]
+\item Write the RPN function as a program whose label receives one
+or more variables \emph{declared by} \cmd{MVAR}. \cmdi{MVAR}{MVAR\,'\textit{x}'}
+tells the calculator ``stop here and expose \textit{x} in a soft-key
+menu when this program is the target of \cmd{SOLVE},
+$\cmdM{$\int$f\,d}$ or a derivative''. After \cmd{MVAR} you use \cmdi{RCL}{RCL\,'\textit{x}'}
+to bring the value onto the stack.
+\item In normal mode press \gkey{ADV}. Name the program with
+\cmd{PGMSLV} (real root finder), \cmd{PGMINT} (numeric integrator),
+\cmd{PGMPLT} (plotter) or \cmd{PGMDRV} (derivatives), then run it
+with the matching function on the unshifted row: \cmd{SOLVE},
+\cmdM{$\int$f\,d}, the plot key, or \cmd{f'} / \cmdi{f""}{f"}.
+\cmdM{i$\prod_n$} / \cmdM{i$\sum_n$} are the
+``iterated'' product / summation operators. The older
+\texttt{f'(x)} and \texttt{f"(x)} have been withdrawn; calling one
+stops with \emph{Function has changed, please replace}.
+\item Enter the seed values, then press the verb. The MVAR menu pops
+up showing the declared variables in declaration order; press the
+soft-key for the one to vary. For a derivative press that soft-key
+twice, once to store the point and once to differentiate. The result
+is left on the stack along with an accuracy estimate.
+\end{enumerate}
+
+\subsection*{Example: roots and area of $f(x) = x^2 + 2x - 2$}
+
+\begin{example}
+\noindent\textbf{The function.}
+\rpnprogram{FUNC}
+
+\medskip\noindent\textbf{Find both roots manually.} Pick bracketing
+seeds, then \cmd{SOLVE}:
+\begin{quote}\ttfamily
+ADV\quad SOLVE\quad $\alpha$\,FUNC\,ENTER\quad 2\,CHS\,[x]\,2\,[x]\,[x]\quad STO 00
+\end{quote}
+\noindent The first root is $0.732050807\ldots$ Pick a different
+bracket for the second root:
+\begin{quote}\ttfamily
+10\,CHS\,[x]\,11\,CHS\,[x]\,[x]\quad STO 01
+\end{quote}
+\noindent $\to -2.732050807\ldots$
+
+\medskip\noindent\textbf{Integrate between the roots.}
+\begin{quote}\ttfamily
+$\int$f\,d\quad $\alpha$\,FUNC\,ENTER\quad RCL 00 [x]\quad RCL 01 [x]\quad [x]\,$\int$\textsubscript{y}\textsuperscript{x}\quad STO 02
+\end{quote}
+\noindent $\to 6.928203\ldots$ (the signed area between the curve
+and the $x$-axis between the two roots).
+
+\medskip\noindent\textbf{Automate.} Wrap the recipe into a program:
+\rpnprogram{INTDIF}
+\end{example}
+
+\noindent The \cmdi{AVIEW}{AVIEW\,04} on a multi-line string labels the
+stack levels T/Z/Y/X with the four lines separated by \texttt{↵};
+the \texttt{CLSTK $\to$ RCL\,00 $\to$ RCL\,01 $\to$ RCL\,02} sequence
+arranges the roots and integral in the visible levels.
+
+\subsection*{Tips for ADV-menu work}
+
+\begin{itemize}[leftmargin=*,nosep]
+\item Keep helper programs in the same program space as the calling
+program. \cmd{WRITEP} / \cmd{XPORTP} then exports them as one file.
+\item For speed, use $\alpha$ to type a name directly after
+\cmd{XEQ}, \cmd{SOLVE}, or \cmdM{$\int$f\,d}, instead of catalog
+navigation.
+\item Manual interactive integration (no wrapper program): press
+\cmdM{$\int$f\,d}; press \cmd{PROG} to select the \cmd{MVAR}-decorated
+program; the variable menu pops up; press the variable soft-key
+\emph{twice} to commit it as the integration variable, which opens
+the limits menu (\cmdM{$\downarrow$Lim}, \cmdM{$\uparrow$Lim},
+\cmd{ACC}); enter the limits, then press
+\cmdM{$\int$\textsubscript{y}\textsuperscript{x}} to evaluate.
+\end{itemize}
+
+\section{Finding complex roots}
+
+When an equation produces complex values (e.g.\ $f(x) = x^5 - x + 1$
+evaluated at non-real $x$), the regular \cmd{Draw} verb still works
+on the real subset; use \cmd{CXPLT} (page~2 of the plot menu) to
+render both real and imaginary parts onto the $x$- and $y$-axes
+respectively. The complex solver in the same equation menu can then
+locate complex roots --- bias it by entering low and high
+\emph{complex} estimates, which it takes from Y and X.
+
+\medskip\noindent A complex guess can only be given to
+\cmdM{cpxSlv$^x_y$}, which reads the pair straight off the stack.
+Plain \cmd{cpxSlv} takes its estimates through \cmdM{$\downarrow$Est}
+and \cmdM{$\uparrow$Est}, and those two hold real numbers only, so a
+complex guess cannot reach it.
+
+\paragraph{Find the real and complex roots of $x^5 - x + 1$.}
+Enter the equation and open \cmdmenu{f Solve} (\menuat{EQN}{F6}). The
+solvers sit one level down, under \cmdmenu{ToolS}: \cmdM{cpxSlv$^x_y$}
+takes the two estimates from Y and X, \cmd{cpxSlv} works from the
+display alone.
+
+\begin{example}
+\noindent For the real root, enter the estimate pair $-1.35$ and
+$-1.05$, then \cmdM{cpxSlv$^x_y$}: $\approx -1.16730$.
+
+\medskip\noindent For the complex roots, restart with positive
+estimates around the suspected root: $1.0$ and $2.0$,
+\cmdM{cpxSlv$^x_y$} $\to 0.7649 + 0.3525\,i$ (and its
+conjugate). Try $-0.2 + 1\,i$ and $-0.1 + 1.5\,i$ to find the last
+pair: $-0.1812 + 1.0840\,i$ and conjugate.
+\end{example}
+
+\noindent Setting \cmd{SDIGS}\,=\,10 (instead of the default 34)
+makes each complex-solver iteration about three times faster on
+battery power and is plenty for verifying a root.
+
+\section{Every root at once: \cmd{SLVP}}\label{sec:slvp}
+
+For a \emph{polynomial}, none of the hand-work below is needed any
+more. \cmd{SLVP} takes the coefficients from a vector in $X$, highest
+degree first, and returns every root --- real and complex --- in one
+keystroke. It completes a family: \cmd{SLVQ} solves the quadratic and
+\cmd{SLVC} the cubic, and both now accept the same coefficient vector.
+HP-50g users will recognise the shape as \texttt{PROOT}.
+\autoref{sec:poly-vector} sets out the coefficient vector itself, and
+\autoref{sec:poly-menu} the \menu{POLY} menu the three verbs share.
+
+\begin{note}
+A polynomial can equally be an equation. Typed into the editor --- the
+\cmd{Poly4} template supplies a fourth-degree skeleton to fill in ---
+it gains everything this chapter describes: plotting, the derivative
+and integral menus, and the solver for one root near a guess.
+\cmdM{V\,$\to$\,EQ} (\autoref{sec:vtoeq}) converts a coefficient vector
+into exactly that equation text, so the two representations are one
+\cmd{X.EDIT} apart. Reach for the vector when every root is wanted at
+once, and for the equation when the polynomial is to be treated as a
+function.
+\end{note}
+
+\begin{example}
+The roots of $x^5 - x + 1$, the polynomial worked by hand in the next
+section. Enter the six coefficients as a vector and call \cmd{SLVP}:
+
+\begin{quote}\ttfamily
+[1 0 0 0 -1 1]\quad SLVP
+\end{quote}
+
+\noindent All five roots are returned together: the real root
+$\approx -1.1673$, and the two conjugate pairs $0.7649 \pm 0.3525i$
+and $-0.1812 \pm 1.0840i$.
+\end{example}
+
+\begin{c47box}
+\cmd{SLVP} ships on the DM42n, the R47, and the simulator. It is in
+\emph{no} DM42 package --- those flash images are full to within a
+kilobyte, and \cmd{SLVP} needs the eigensolver beneath it. On a DM42
+the catalog shows \cmd{SLVP} struck through, which is how the
+calculator says ``this function exists in the family, but not in this
+build''. \cmdM{V\,$\to$\,EQ} (\autoref{sec:vtoeq}) is part of the
+same build option, so it is struck through on those machines too. On
+the builds that have it the whole feature costs about two
+kilobytes of flash and no permanent RAM --- the expensive machinery,
+the eigensolver, was already aboard for \cmd{EIGVAL}.
+\end{c47box}
+
+\subsection{What it refuses}
+
+Every refusal is whole: $X$, $L$ and the rest of the stack are left
+exactly as they were, so a program can test the error and retry.
+
+\begin{tabularx}{\textwidth}{llX}
+\toprule
+\textbf{Input} & \textbf{Error} & \textbf{Why} \\
+\midrule
+Not a matrix & Invalid data type & The coefficients must be a vector,
+not a scalar, string or integer \\
+A matrix, not a vector & Matrix mismatch & Both dimensions exceed 1 \\
+Degree 0 & Function domain & A lone constant, an all-zero vector, or
+leading zeros down to a constant: no degree, no roots \\
+Degree beyond memory & RAM full & The workspace grows as the square of
+the degree \\
+\bottomrule
+\end{tabularx}
+
+\subsection{How far to trust the answer}
+
+\cmd{SLVP} does no root-finding of its own: it turns the question into
+an eigenvalue problem, which the calculator already knows how to
+answer.
+
+Divide through by the leading coefficient to reach the monic form
+$x^{d} + b_{d-1}x^{d-1} + \dots + b_{1}x + b_{0}$. The
+\emph{companion matrix} of that polynomial is the $d \times d$ matrix
+carrying ones on the subdiagonal and the negated coefficients
+$-b_{0}, \dots, -b_{d-1}$ along the bottom row. Its characteristic
+polynomial is the polynomial you started with, so its eigenvalues
+\emph{are} the roots --- exactly, before any arithmetic is done.
+
+Finding them is then the same QR iteration \cmd{EIGVAL} uses, run at
+75 digits while the register keeps 34. It is shifted: each step
+subtracts a Wilkinson shift read off the trailing $2 \times 2$ block,
+which is what makes the iteration converge quickly on the eigenvalue
+nearest the corner. That same trailing block is finally solved
+analytically from its characteristic equation at 159 digits, because a
+75-digit iteration on it would cap the answer near 35.
+
+One family of polynomials takes a different route. When only the
+leading and trailing coefficients are non-zero --- $x^{d} = w$ --- the
+companion matrix is circulant, a shape the QR engine declines, so
+\cmd{SLVP} solves those in closed form from the $d$-th roots of $w$.
+That is a correctness path, not a shortcut: the iteration has no answer
+to give there.
+
+For well-separated roots the answer is simply correct to the display.
+The Wilkinson polynomial of degree 10 --- roots $1,\dots,10$, the
+classical stress test for coefficient sensitivity --- comes back as the
+exact integers to all 34 digits.
+
+Repeated roots are different, and no algorithm escapes it: a root of
+multiplicity $m$ is pinned down by the coefficients only to about
+$75/m$ digits. $(x-1)^4$ returns four values within $3\times10^{-18}$
+of 1, two of them carrying imaginary parts near $7\times10^{-19}$, and
+the result is typed complex because that is what the numbers are.
+
+\begin{tip}
+Read a tight cluster with tiny imaginary parts as one repeated real
+root. The diameter of the cluster tells you how many digits the
+multiplicity has left you.
+\end{tip}
+
+\noindent Full treatment, including the accuracy argument for why
+$x^2+1$ returns $\pm i$ with real parts exactly zero while a complex
+polynomial keeps its residue, is in \refan{0033}.
+
+\section{Exhaustive root finding by polynomial division}
+
+The recipe below predates \cmd{SLVP} and still earns its place: it
+works on expressions that are not polynomials at all, where no
+coefficient vector exists. For a plain polynomial, prefer
+\autoref{sec:slvp}.
+
+A standard recipe to find all roots of a polynomial: solve for one
+root, then divide the expression by the linear factor
+$(x - \text{root})$, then solve again. Each division reduces the
+order by one and excludes the root just found, so the solver cannot
+fall back to it. The technique extends to non-polynomial
+expressions provided the division leaves something the solver can
+handle.
+
+\paragraph{All five roots of $f(x) = x^5 - x + 1$.} Source:
+\refan{0010}, which credits Jozef Ongena for the
+polynomial-reduction idea; the specific $x^5 - x + 1$ test case
+appears in \refan{0002}.
+
+\begin{example}
+\noindent\textbf{First root.} Looking at the graph the only real
+crossing is near $x \approx -1.2$. Solve with bracket
+$[-1.5, -0.75]$: \cmd{cpxSlv} returns $-1.16730397826141\ldots$\quad
+Store in \texttt{aa}.
+
+\medskip\noindent\textbf{Reduce.} Edit the equation:
+$f_1(x) = (x^5 - x + 1) / (x - \texttt{aa})$. Press \cmd{Calc f} on
+the original first root --- the result is non-zero (a removable
+discontinuity), which is exactly what makes the solver \emph{not}
+converge back to it.
+
+\medskip\noindent\textbf{Second pair (complex).} Seed with a complex
+estimate to encourage the solver into the complex plane:
+\texttt{1\,[x]\,i\,[x]\,cpxSlv}. Returns
+$0.76488 + 0.35247\,\mathrm{i}$. Store in \texttt{bb}. Real
+polynomial $\Rightarrow$ conjugate is also a root --- verify with
+\cmd{CPX} \cmdmenu{conj} \texttt{[x]} \cmd{Calc f} (the result is zero).
+
+\medskip\noindent\textbf{Reduce again.} Edit to
+$f_2(x) = (x^5 - x + 1) / (x - \texttt{aa}) / (x - \texttt{bb}) / (x - \mathrm{conj}(\texttt{bb}))$.
+Solve again with the same complex seed: returns
+$-0.18123 + 1.08395\,\mathrm{i}$, and its conjugate is the last
+root. All five recovered.
+\end{example}
+
+\begin{tip}
+For dense polynomials with several pairs of complex roots, this is
+much faster than blind-guessing initial estimates --- each division
+``carves out'' a region of the complex plane and forces the solver
+to look elsewhere. To verify a candidate root is part of a
+conjugate pair: press \cmd{CPX} \cmdmenu{conj} to flip the sign of the
+imaginary part, store back into the variable with \texttt{[x]}, then
+\cmd{Calc f} the original equation. The result should be zero (up to
+the accuracy estimate).
+\end{tip}
+

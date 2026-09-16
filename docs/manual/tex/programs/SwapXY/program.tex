@@ -1,0 +1,24 @@
+LBL ‘SwapXY’ \\
+\rpntab ; swap X and Y columns of STATS matrix \\
+\rpntab LocR 01 \\
+\rpntab 28 \\
+\rpntab STO R.00 \\
+\rpntab SF ‘IGN1ER’ \\
+\rpntab nΣ \\
+\rpntab LSTERR# \\
+\rpntab 𝑥=? R.00 \\
+\rpntab\rpntab GTO E \\
+\rpntab INDEX ‘STATS’ \\
+\rpntab 1 \\
+\rpntab 2 \\
+\rpntab M.C⇄C \\
+\rpntab NDROP 05 \\
+\rpntab CF ‘IGN1ER’ \\
+\rpntab RTN \\
+
+LBL E \\
+\rpntab ‘No STATS data available.’ \\
+\rpntab STO R.00 \\
+\rpntab 3DROP \\
+\rpntab AVIEW R.00 \\
+END

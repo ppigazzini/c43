@@ -1,0 +1,39 @@
+LBL ‘SETT’ \\
+\rpntab ; Setting example program, for Appnote15, 2024-08-01 \\
+\rpntab ; Updated 2026-01-25 \\
+\rpntab ; European regional defaults \\
+\rpntab setEUR \\
+
+\rpntab ; radix as wide dot; multiplier · instead of × \\
+\rpntab RWDOT⋅ \\
+\rpntab MULT· \\
+
+\rpntab ; ⅉ for imaginary unit (EE convention) \\
+\rpntab CPXⅉ \\
+
+\rpntab ; print complex as 1+2ⅉ, not 1+ⅉ·2 \\
+\rpntab CF ‘CPXmul’ \\
+
+\rpntab ; from on the source unit \\
+\rpntab CF ‘CONV_(HP)’ \\
+\rpntab FDIGS 31 \\
+\rpntab CF ‘FRCYC’ \\
+\rpntab SF ‘IRFRAC’ \\
+\rpntab SF ‘PROPFR’ \\
+\rpntab SF ‘DENANY’ \\
+\rpntab CF ‘DENFIX’ \\
+\rpntab DMX 12 \\
+\rpntab SIG 03 \\
+\rpntab ENGOVR \\
+\rpntab HIDE 31 \\
+\rpntab RNG 6143 \\
+\rpntab SF ‘dℤ.0’ \\
+\rpntab CF ‘dLrgLI’ \\
+\rpntab CF ‘RP_(HP)’ \\
+\rpntab SF ‘eRPN’ \\
+\rpntab SSIZE8 \\
+\rpntab SF ‘CPXRES’ \\
+\rpntab SF ‘SPCRES’ \\
+\rpntab CF →‘1024⒏’ \\
+END \\
+.END.

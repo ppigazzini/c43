@@ -1,0 +1,6 @@
+name = "SIN_EX"
+description = "Two cycles of a sine wave as 51 (x, sin x) samples written to the STATS matrix via Σ+, ready for PLSTAT in the plotting subsystem (ch:plotting)."
+skip = "Pure side effect on the STATS matrix; the verification is visual (PLSTAT renders the curve). Cannot meaningfully drive headless."
+
+[mode]
+drg = "DEG"

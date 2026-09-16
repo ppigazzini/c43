@@ -42,6 +42,7 @@
 #define OPTION_VECTOR                  //                   // 2D 3D vector conversions; vector swaps; display TI for vector
 #define OPTION_ASTRING                 //                   // Alpha string functions: aMID aLEFT aRIGHT aTRIM aREV aLOWER aUPPER
 #define OPTION_DATAFILE                //                   // Register/variable export & import to .d47 files: EXPstk/ltr/nrg/reg/xfnx, IMPORTr
+#define OPTION_ALGDEP                  //                   // x->POLY, V->SUM=0 (algebraic number identification by exact-integer LLL; uses the GMP already linked for PRIME/FACTORS)
 #define OPTION_PRIME                   //                   // ISPRIME, NEXTPRIME (primality tests)
 #define OPTION_FACTOR                  //                   // FACTORS, M.FACT, EULPHI, SIGMA, NumTh menu (GMP factorisation; requires OPTION_PRIME)
 #define OPTION_EIGEN                   //                   // EIGVAL, EIGVEC, M.QR, MSQRT (eigen/QR/matrix-sqrt; keeps LU/determinant/inverse)
@@ -71,6 +72,7 @@
 #define OPTION_EDIT_PEM                //                   // Number/parameter editing in PEM
 #define OPTION_DEVPROFILES             //                   // Dev profile shortcuts (JM, RJ, HP35)
 #define OPTION_IR_PRINTING             //                   // Enable printing everywhere
+#define OPTION_STRUCTURED_PGM          //                   // STRUCT: IF/ELSE/ENDIF, DO/WHILE/ENDDO, FOR/NEXT, REPEAT/UNTIL; 63 nesting levels, 18 FOR loops, 255 numbers
 
 #undef  OPTION_VECTOR_EDIT  //NOT AN OPTION. TEST, TO REMOVE, TO PHASE OUT. Enable vector editing in matrix editor: to be removed altogether?
 
@@ -198,7 +200,7 @@
     #define OPTION_ELEC                  // ☑  6856 bytes // ELEC   6240 saving if VECTOR is not in; 2856 saving if VECTOR is in
             #undef  OPTION_EIGEN         // ✓ 17440 bytes // Without EIGVAL, EIGVEC, M.QR, MSQRT
             #undef  OPTION_IR_PRINTING   // ✓ 10040 bytes // Remove IR printing for old hardware
-  #endif
+  #endif // DMCP_PACKAGE1
 
   #if defined(DMCP_PACKAGE2)             // PACKAGE 2 (free 4624 ☑) // Limited2 DIST; Full X.FN menu; NO EIGEN; NO ELEC; SLOW FIN; IR PRINTING
     #define OPTION_ELLIPTIC              // ☑ 13192 bytes // Without ELLIPTIC
@@ -214,7 +216,7 @@
             #undef  OPTION_ELEC          // ✓  6816 bytes // ELEC   see below
             #undef  OPTION_EIGEN         // ✓ 17440 bytes // Without EIGVAL, EIGVEC, M.QR, MSQRT
     #define OPTION_IR_PRINTING   // ✓ 10040 bytes // Remove IR printing for old hardware
-  #endif
+  #endif // DMCP_PACKAGE2
 
   #if defined(DMCP_PACKAGE3)             // PACKAGE 3 (free 3280) // Limited0 DIST, Stripped ELLIPSE X.FN menu; EIGEN; ELEC; FAST FIN; IR PRINTING
             #undef  OPTION_ELLIPTIC      // ✓ 13112 bytes // Without ELLIPTIC
@@ -230,7 +232,7 @@
     #define OPTION_ELEC                  // ☑  6824 bytes // ELEC   see below
     #define OPTION_EIGEN                 // ☑ 17464 bytes // Without EIGVAL, EIGVEC, M.QR, MSQRT
             #undef OPTION_IR_PRINTING           // ✓ 10040 bytes // Remove IR printing for old hardware
-  #endif
+  #endif // DMCP_PACKAGE3
             // ELEC VECT  FLASH cost   free   (pkg4, 720896 total)
             //  0    0          0     32692
             //  0    1      12952     19740   VECTOR only
@@ -251,7 +253,7 @@
             #undef  OPTION_ELEC          // ✓  6816 bytes // ELEC   6240 saving if VECTOR is not in; 2856 saving if VECTOR is in
             #undef  OPTION_EIGEN         // ✓ 17440 bytes // Without EIGVAL, EIGVEC, M.QR, MSQRT
     #define OPTION_IR_PRINTING           // ✓ 10040 bytes // Remove IR printing for old hardware
-  #endif
+  #endif // DMCP_PACKAGE4_NOOPT
 
 
   //Options common to all hardware packages 1-4
@@ -282,6 +284,8 @@
             #undef  OPTION_VECTOR        // ✓ 13672 bytes // Vector 12952 saving if ELEC is not in; 9568 saving if ELEC is in
             #undef  OPTION_SLVP_POLY     // ✓  2024 bytes // SLVP general polynomial roots (companion matrix through the EIGEN QR solver)
             #undef  OPTION_INFSUMS       // ?   400 bytes // Infinity sum with the early stop; the plain programmable sum and product stay
+            #undef  OPTION_STRUCTURED_PGM// ✓  5873 bytes // The DM42 can include STRUCT at 10 nesting levels, 4 FOR loops, and 10 IF, 10 DO and 10 REPEAT numbers
+            #undef  OPTION_ALGDEP        // ✓  3896 bytes // Without x->POLY, V->SUM=0 algebraic number identification
     #define OPTION_TVM_AMORT             // ✓  1648 bytes // Use additional AMORT in tvm
     #define OPTION_DATAFILE              // ✓  2112 bytes // Without register/variable .d47 export & import
 
@@ -818,7 +822,15 @@
 #define ERROR_NO_STRING_IN_ALPHA_REGISTER         64
 #define ERROR_NO_EQUATION_DEFINED                 65
 #define ERROR_NESTING_TOO_DEEP                    66
-#define LAST_ERROR_MESSAGE                        66
+#define ERROR_IF_WHILE_CONDITION_MISSING          67
+#define ERROR_NOT_AVAILABLE_HERE                  68
+#define ERROR_STRUCTURE_NOT_NUMBERED              69
+#define ERROR_STRUCTURE_INVALID                   70
+#define ERROR_NEXT_NOT_FOUND                      71
+#define ERROR_NEXT_WITHOUT_FOR                    72
+#define ERROR_INVALID_COUNTER_REGISTER            73
+#define ERROR_STEP_OF_ZERO                        74
+#define LAST_ERROR_MESSAGE                        74
 
 //Status output messages for time consuming tasks, to keep user informed
 #define LOADING_STATE_FILE                       100
@@ -1235,7 +1247,7 @@
 #define VAR_NO_PPERONA 37
 #define VAR_NO_PMT     38
 #define VAR_NO_PV      39
-#define VAR_NO_SPARE6  40 // removed
+#define VAR_NO_IP      40
 #define VAR_NO_UX      41
 #define VAR_NO_LX      42
 #define VAR_NO_CPERONA 43
@@ -1380,7 +1392,7 @@ enum REG_NUMBERS { // C program register codes
   RESERVED_VARIABLE_PPERONA,                             //2037
   RESERVED_VARIABLE_PMT,                                 //2038
   RESERVED_VARIABLE_PV,                                  //2039
-  RESERVED_VARIABLE_SPARE6,                              //2040
+  RESERVED_VARIABLE_IP,                                  //2040
   RESERVED_VARIABLE_UX,                                  //2041
   RESERVED_VARIABLE_LX,                                  //2042
   RESERVED_VARIABLE_CPERONA,                             //2043
@@ -1525,6 +1537,7 @@ static inline uint8_t regCtoKS(const int16_t regC) {
 
 #define NUMBER_OF_DYNAMIC_SOFTMENUS               22
 #define SOFTMENU_HEIGHT                           23
+#define Y_POSITION_OF_MENU_TOP                   (SCREEN_HEIGHT - SOFTMENU_HEIGHT*3) // 171, first row of the three softkey rows, where fnMenuDump() and SNAPMENU start
 
 
 // Status bar updating mode
@@ -1938,6 +1951,9 @@ static inline uint8_t regCtoKS(const int16_t regC) {
 #define TI_DATA_LOADED                           142
 #define TI_DATA_SAVED                            143
 #define TI_DERIV_STEP                            144
+// 145 and 146 are left free on purpose for !1643. These are only distinct ids, so starting at 147 costs nothing and means no merge order has to renumber
+// anything.
+#define TI_ALGDEP_POLY                           147
 
 #define SET_TI_TRUE_FALSE(condition)               do { temporaryInformation = TI_FALSE + (condition); } while(0) // TI_TRUE must be TI_FALSE + 1
 
@@ -1972,6 +1988,7 @@ static inline uint8_t regCtoKS(const int16_t regC) {
 #define CATALOG_FCNS_EIM                          22
 #define CATALOG_USRMENU                           23
 #define NUMBER_OF_CATALOGS                        24
+#define NUMBER_OF_RETAINED_PAGE_MENUS              2
 
 // String comparison type
 #define CMP_BINARY                                 0
@@ -2099,7 +2116,7 @@ static inline uint8_t regCtoKS(const int16_t regC) {
 #define SIGMA_YMAX   (statisticalSumsPointer + SUM_YMAX  ) // could be a real34. No, this must be old. SIGMA_** is a Real.
 
 #define MAX_NUMBER_OF_GLYPHS_IN_STRING           508 //WP=196: Change to 512 less 3, Also change error message 33, and AIM_BUFFER_LENGTH, and MAXLINES
-#define NUMBER_OF_GLYPH_ROWS                     284 //Used in the font browser application
+#define NUMBER_OF_GLYPH_ROWS                     291 //Used in the font browser application
 
 #define YY_OFF                                     2 // 2 is off and gets transferred to bit 15 (32768 + YY)
 #define YY_TRACKING                                1 // 1 gets transferred to bit 14 (16384 + YY)

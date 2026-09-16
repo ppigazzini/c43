@@ -44,7 +44,6 @@
 10000024 // 2026-06-21 FLAG_SIGIP
 10000025 // 2026-07-03 FLAG_PDIFF PINTG PRMS PSHADE
 10000026 // 2026-07-14 FLAG_SBadm
-10000027 // 2026-08-17 FLAG_M_ALL
 10000028 // 2026-08-16 Menu items renumbered into one block; 10000027 is taken on release branch 4.00a2
 10000029 // 2026-08-25 GRAMOD moved from the reserved variable table to the graMod global
 
@@ -1200,6 +1199,12 @@ void doSave(uint16_t saveType) {
         sprintf(tmpString, "PLOT_ZMY\n%"                   PRIu8  "\n",     PLOT_ZMY);                     save(tmpString, strlen(tmpString));
         sprintf(tmpString, "firstDayOfWeek\n%"             PRIu8  "\n",     firstDayOfWeek);               save(tmpString, strlen(tmpString));
         sprintf(tmpString, "firstWeekOfYearDay\n%"         PRIu8  "\n",     firstWeekOfYearDay);           save(tmpString, strlen(tmpString));
+        sprintf(tmpString, "retainedPageFirstItem\n");
+        save(tmpString, strlen(tmpString));
+        for(int n = 0; n < NUMBER_OF_RETAINED_PAGE_MENUS; n++) {                                           // one firstItem per entry of retainedPageMenu[], space separated on one line
+          sprintf(tmpString, "%" PRId16 "%s", retainedPageFirstItem[n], (n == NUMBER_OF_RETAINED_PAGE_MENUS - 1) ? "\n" : " ");
+          save(tmpString, strlen(tmpString));
+        }
         sprintf(tmpString, "printerOn\n%"                  PRIu8  "\n",     printerState.print_on);        save(tmpString, strlen(tmpString));
         sprintf(tmpString, "printerModel\n%"               PRIu8  "\n",     printerState.printer_model);   save(tmpString, strlen(tmpString));
         sprintf(tmpString, "printerLineDelay\n%"           PRIu16 "\n",     printerState.delay);           save(tmpString, strlen(tmpString));
@@ -1617,9 +1622,15 @@ int64_t stringToInt64(const char *str) {
 
     else if(strcmp(type, "Stri") == 0) {
       int32_t len;
+      int16_t glyphs;
 
-      utf8ToString((uint8_t *)value, errorMessage);
-      len = stringByteLength(errorMessage) + 1;
+      utf8ToStringWithLength((uint8_t *)value, errorMessage, MAX_NUMBER_OF_GLYPHS_IN_STRING * 2 + 1);  //a file cannot decode past the longest legal string
+      len = 0;
+      for(glyphs = 0; glyphs < MAX_NUMBER_OF_GLYPHS_IN_STRING && errorMessage[len] != 0; glyphs++) {
+        len += (errorMessage[len] & 0x80) ? 2 : 1;
+      }
+      errorMessage[len] = 0;                                                                            //more glyphs than a register takes are cut on a glyph boundary
+      len++;
       reallocateRegister(regist, dtString, TO_BLOCKS(len), amNone);
       xcopy(REGISTER_STRING_DATA(regist), errorMessage, len);
     }
@@ -1991,7 +2002,7 @@ int64_t stringToInt64(const char *str) {
             debugPrintf(20, "B", tmpString);
           #endif //LOADDEBUG
           char *varName = errorMessage + strlen(errorMessage) + 1;
-          utf8ToString((uint8_t *)errorMessage, varName);
+          utf8ToStringWithLength((uint8_t *)errorMessage, varName, MAX_LABEL_NAME_LENGTH + 1);  //a long name must not decode over the type string in aimBuffer
           regist = findOrAllocateNamedVariable(varName);
           if(regist != INVALID_VARIABLE) {
             restoreRegister(regist, aimBuffer, tmpString);
@@ -2088,6 +2099,7 @@ int64_t stringToInt64(const char *str) {
         }
         if(loadedVersion < 10000027) { // inclusive of this version, set the M.ALL
           setSystemFlag(FLAG_M_ALL);
+          setSystemFlag(FLAG_AUTOVALID); //VALID runs by itself on leaving the program editor per default
         }
 
         // Ensure valid relations between FLAG_FRACT, FLAG_IRFRAC and FLAG_IRFRQ
@@ -2373,7 +2385,7 @@ int64_t stringToInt64(const char *str) {
             currentStep += diff;
             firstFreeProgramByte += diff;
           }
-        #endif
+        #endif // DMCP_BUILD && OLD_HW
       }
 
       if(programsLoadMode == LM_PROGRAMS) { // .END. to END
@@ -2759,6 +2771,12 @@ int64_t stringToInt64(const char *str) {
           else if(strcmp(aimBuffer, "PLOT_ZMY"                    ) == 0) { PLOT_ZMY              = toUint8(tmpString); }
           else if(strcmp(aimBuffer, "firstDayOfWeek"              ) == 0) { firstDayOfWeek        = toUint8(tmpString); }
           else if(strcmp(aimBuffer, "firstWeekOfYearDay"          ) == 0) { firstWeekOfYearDay    = toUint8(tmpString); }
+          else if(strcmp(aimBuffer, "retainedPageFirstItem"       ) == 0) {
+            str = tmpString;
+            for(int n = 0; n < NUMBER_OF_RETAINED_PAGE_MENUS; n++) {                                     // a line with fewer values than retainedPageMenu[] gives 0, the first page, for the others
+              str = toInt16_next_word(str, &retainedPageFirstItem[n]);
+            }
+          }
         #if defined(OPTION_IR_PRINTING)
           else if(strcmp(aimBuffer, "printerOn"                   ) == 0) { printerState.print_on = toUint8(tmpString); }
           else if(strcmp(aimBuffer, "printerModel"                ) == 0) { printerState.printer_model    = toUint8(tmpString); }
@@ -2959,6 +2977,8 @@ void doLoad(uint16_t loadMode, uint16_t s, uint16_t n, uint16_t d, uint16_t load
       return;
     }
   }
+
+  forClearLoops(); // a state file carries no running FOR structure
 
   if(loadMode == LM_ALL) {
     while(currentSubroutineLevel > 0) {
@@ -3213,17 +3233,17 @@ void fnDeleteBackup(uint16_t confirmation) {
     #if defined(DMCP_BUILD)
       FRESULT result;
       sys_disk_write_enable(1);
-      result = f_unlink("SAVFILES\\C47.sav");
+      result = f_unlink(SAVE_DIR "\\" SAVE_FILE);
       if(result != FR_OK && result != FR_NO_FILE && result != FR_NO_PATH) {
         displayCalcErrorMessage(ERROR_IO, ERR_REGISTER_LINE, REGISTER_X);
       }
-      result = f_unlink("SAVFILES\\C47auto.sav");
+      result = f_unlink(SAVE_DIR "\\" AUTO_SAVE_FILE);
       if(result != FR_OK && result != FR_NO_FILE && result != FR_NO_PATH) {
         displayCalcErrorMessage(ERROR_IO, ERR_REGISTER_LINE, REGISTER_X);
       }
       sys_disk_write_enable(0);
     #else // !DMCP_BUILD
-      int result = remove("SAVFILES/C47.sav");
+      int result = remove(SAVE_DIR "/" SAVE_FILE);
       if(result == -1) {
         int e = errno;
         if(e != ENOENT) {

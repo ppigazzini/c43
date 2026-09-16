@@ -1,0 +1,10 @@
+LBL ‘FMENU’ \\
+\rpntab ; drives BOXSURF through the solver \\
+\rpntab PGMSLV ‘BOXSURF’ \\
+\rpntab VARMENU ‘BOXSURF’ \\
+\rpntab STOP \\
+
+\rpntab ; K now holds the var name pressed w/o NIM input \\
+\rpntab SOLVE →K \\
+\rpntab RTN \\
+END

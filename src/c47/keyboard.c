@@ -2166,6 +2166,10 @@ bool_t nimWhenButtonPressed = false;                  //PHM eRPN 2021-07
         fnTimerStop(TO_3S_CTFF);
         hideFunctionName();
 
+        if(item == ITM_NOP) {                                                   //the long press has run out to its NOP stage, so the key changes nothing and in CM_PEM adds no step
+          goto RELEASE_END;
+        }
+
         bool_t Norm_Key_00_released = !getSystemFlag(FLAG_USER) && (keyStateCode == 0) && (keyCode == Norm_Key_00_key) && Norm_Key_00.used && (!(lastIntegerBase >= 2 && getSystemFlag(FLAG_TOPHEX)));
 
         char *funcParam = (Norm_Key_00_released ? Norm_Key_00.funcParam : (char *)getUserKeyLabelString(keyCode * 6 + keyStateCode));
@@ -2342,7 +2346,18 @@ RELEASE_END:
     }
 
 
-  void leavePem(void) {
+  // False when the editor must stay open. AVALID validates here, on the way out of PEM, rather than on a menu closing: there are only two ways out and this is both of
+  // them, so the numbers go in once and a fault holds the user in the editor on the offending step.
+  bool_t leavePem(void) {
+    #if defined(OPTION_STRUCTURED_PGM)
+      if(getSystemFlag(FLAG_AUTOVALID)) {
+        fnValid(NOPARAM);
+        if(lastErrorCode != ERROR_NONE) {
+          return false;
+        }
+      }
+    #endif // OPTION_STRUCTURED_PGM
+
     if(freeProgramBytes >= 4) { // Push the programs to the end of RAM
       uint32_t newProgramSize = (uint32_t)((uint8_t *)(ram + RAM_SIZE_IN_BLOCKS) - beginOfProgramMemory) - (freeProgramBytes & 0xfffc);
       uint16_t localStepNumber = currentLocalStepNumber;
@@ -2367,6 +2382,7 @@ RELEASE_END:
         defineCurrentProgramFromCurrentStep();
       }
     }
+    return true;
   }
 
   void processKeyAction(int16_t item) {
@@ -2713,8 +2729,12 @@ RELEASE_END:
                       printf("Switch - default: processKeyAction: calcMode=%d itemToBeAssigned=%d item=%d SHOWMODE=%u\n", calcMode, itemToBeAssigned, item, SHOWMODE);
                     #endif //PC_BUILD
           if(calcMode == CM_ASSIGN && itemToBeAssigned != 0 && item == ITM_USERMODE) {
+            uint16_t cnt = SOFTMENU_STACK_SIZE - 1;  // popSoftmenu() re-pushes HOME under FLAG_BASE_HOME, so the condition alone never ends
             while(softmenuStack[0].softmenuId > 1) {
               popSoftmenu();
+              if(cnt-- == 0) {
+                break;
+              }
             }
             if(previousCalcMode == CM_AIM) {
               softmenuStack[0].softmenuId = 1;
@@ -3124,10 +3144,11 @@ RELEASE_END:
 
               case CM_PEM: {
                 if(item == ITM_PR) {
-                  leavePem();
-                  calcModeNormal();
-                  //exit menus immediately when coming out of PEM
-                  extractPFNMenus();
+                  if(leavePem()) { // a VALID fault holds the editor open on the offending step
+                    calcModeNormal();
+                    //exit menus immediately when coming out of PEM
+                    extractPFNMenus();
+                  }
                   keyActionProcessed = true;
                   screenUpdatingMode = SCRUPD_AUTO;
                 }
@@ -3898,7 +3919,9 @@ void fnKeyExit(uint16_t unusedButMandatoryParameter) {
 
 
         aimBuffer[0] = 0;
-        leavePem();
+        if(!leavePem()) { // a VALID fault holds the editor open on the offending step
+          break;
+        }
         calcModeNormal();
                     #if defined(DEBUGUNDO)
                       printf(">>> saveForUndo from fnKeyExitB\n");

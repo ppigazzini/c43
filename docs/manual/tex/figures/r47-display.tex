@@ -1,0 +1,62 @@
+% Schematic R47 display layout (default settings, SSIZE4)
+% Used by figure r47-display.tex
+\begin{tikzpicture}[
+    every node/.style={font=\small\sffamily},
+    box/.style={draw,thick,inner sep=4pt,outer sep=0pt},
+    sb/.style={fill=blue!8},
+    stk/.style={fill=white},
+    mn/.style={fill=gray!10},
+]
+\def\W{12}
+\def\H{6.4}
+
+% outer frame -- screen
+\node[box,minimum width=\W cm,minimum height=\H cm,
+      anchor=south west] (screen) at (0,0) {};
+
+% status bar
+\node[box,sb,minimum width=\W cm,minimum height=0.55cm,
+      anchor=north west] (sbar) at (screen.north west) {};
+\node[anchor=west,inner sep=2pt] at ([xshift=2pt]sbar.west)
+    {\scriptsize\ttfamily 2026-05-02\ \ 12:34\ \ \(\angle\)\textdegree\ \ 64:2\ \ 8\ \ \(\Box\)};
+
+% stack lines (4 of them, with X at the bottom)
+\foreach \i/\name/\val in {1/T:/0., 2/Z:/0., 3/Y:/0., 4/X:/0.} {
+  \pgfmathsetmacro{\y}{\H - 0.55 - \i*0.85}
+  \node[box,stk,minimum width=\W cm,minimum height=0.85cm,
+        anchor=north west] at ([yshift=-\H cm + \H cm,yshift=-0.55 cm,
+                                yshift=-(\i-1)*0.85 cm]screen.north west) {};
+  \node[anchor=west] at ([xshift=4pt,
+                          yshift=-0.55 cm-(\i-1)*0.85 cm-0.425 cm]screen.north west)
+       {\ttfamily \name};
+  \node[anchor=east] at ([xshift=-6pt,
+                          yshift=-0.55 cm-(\i-1)*0.85 cm-0.425 cm]screen.north east)
+       {\ttfamily \val};
+}
+
+% soft-key menu (one row, 6 cells)
+\pgfmathsetmacro{\menuY}{\H - 0.55 - 4*0.85 - 0.6}
+% Vertical middle of the soft-key row, as a named coordinate. The
+% right-hand label below aligns to it via `|-`, which needs a node or
+% coordinate name on its right: a braced coordinate literal inside the
+% shifted form `([...]a|-{(x,y)})` is mis-parsed by TikZ, which then
+% typesets the stray `)` in nullfont.
+\coordinate (menurow) at (0,\menuY-0.3);
+\foreach \i in {1,...,6} {
+  \pgfmathsetmacro{\xL}{(\i-1)*\W/6}
+  \pgfmathsetmacro{\xR}{\i*\W/6}
+  \pgfmathsetmacro{\xM}{(\xL+\xR)/2}
+  \draw[thick] (\xL,\menuY) rectangle (\xR,\menuY-0.6);
+  \fill[mn] (\xL+0.02,\menuY-0.02) rectangle (\xR-0.02,\menuY-0.6+0.02);
+  \node at (\xM,\menuY-0.3) {\scriptsize F\i};
+}
+
+% Labels on the right
+\node[anchor=west,font=\footnotesize] at ([xshift=4pt]screen.north east|-sbar)
+    {\textit{status bar}};
+\node[anchor=west,font=\footnotesize] at ([xshift=4pt,yshift=-1.6cm]screen.north east)
+    {\textit{stack: T, Z, Y, X}};
+\node[anchor=west,font=\footnotesize] at ([xshift=4pt]screen.south east|-menurow)
+    {\textit{soft-keys F1..F6}};
+
+\end{tikzpicture}

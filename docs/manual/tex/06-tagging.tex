@@ -1,0 +1,412 @@
+% =============================================================================
+\chapter{Tags, constants, and unit conversions}%
+\label{ch:tags-const-conv}\label{ch:tagging}
+% =============================================================================
+
+The C47/R47 firmware extends HP-42S RPN with three adjacent
+ideas that all sit at the boundary between a number and the
+meaning the user attaches to it: \emph{tags} (metadata travelling
+with a value), \emph{constants} (named values pulled from a
+catalog), and \emph{unit conversions} (transformations between
+values of the same physical dimension expressed in different
+units). The three are not independent --- angle tags
+(\cmd{DEG}, \cmd{RAD}, \cmd{GRAD}) \emph{are} unit markers, the
+result of arithmetic between two tagged values is itself a unit
+conversion in disguise, and constants enter the stack as plain
+reals that then combine with tagged operands by the same rules.
+This chapter treats them as a single topic.
+
+\section{Tagging}\label{sec:tagging}
+
+Tags are what let you keep working in your preferred global mode
+while reaching across into a different unit system for one
+operation. They appear in multiple places (reals, complex
+numbers, 2D \& 3D vectors, dates, times).
+
+\subsection{Angle tags on reals}
+
+\cmdM{$\Rightarrow$DEG}, \cmdM{$\Rightarrow$RAD}, \cmdM{$\Rightarrow$GRAD},
+\cmdM{$\Rightarrow$D.MS}, and \cmdM{$\Rightarrow$MUL$\pi$} attach an
+angle tag to the value in $X$. \cmd{TRG} verbs honour the tag. A
+first press of a \cmd{DRG} verb on an untagged number tags it with
+the current ADM (equivalent to \cmdM{$\Rightarrow$ADM}) --- i.e.\
+the number is treated as if it had been entered in the ADM unit.
+
+\begin{c47box}
+\textbf{Where to find the tagging verbs in TRG.} Both layouts open
+a \menu{TRG} soft-menu, but the \cmdM{$\Rightarrow$\textit{angle}} verbs
+sit on different rows:
+
+\begin{itemize}[leftmargin=*,nosep]
+\item On \textbf{C47}: \menu{TRG} bottom (unshifted) row carries the tagging verbs
+(\cmdM{$\Rightarrow$DEG}, \cmdM{$\Rightarrow$RAD},
+\cmdM{$\Rightarrow$GRAD}, \cmdM{$\Rightarrow$D.MS},
+\cmdM{$\Rightarrow$MUL$\pi$}, \cmd{DRG}); the bare \cmd{DEG} /
+\cmd{RAD} / \cmd{GRAD} (untagged inputs to trig) live on
+the top (\gkey{}) row.
+\item On \textbf{R47}: \menu{TRG} bottom (unshifted) row carries the bare
+\cmd{DEG} / \cmd{RAD} / \cmd{GRAD}; the tagging
+\cmdM{$\Rightarrow$\textit{angle}} verbs are on the middle (\fkey{}) row.
+\cmd{DRG} (the cycle verb) is on the keyboard:  use \key{DRG}.
+\end{itemize}
+\end{c47box}
+
+\subsubsection{The motivating problem}
+
+Suppose your global ADM is set to \cmd{RAD}, but you have a value of
+$30^\circ$ from a textbook. Without tagging, you would have to switch
+ADM to \cmd{DEG}, evaluate, and switch back; or convert the value to
+radians ($30 \pi/180$) and apply \cmd{SIN}. With tagging:
+
+\begin{quote}\ttfamily
+30 $\Rightarrow$DEG SIN
+\end{quote}
+
+\noindent gives $0.5$ regardless of the global ADM. The
+\cmdM{$\Rightarrow$DEG} verb attaches a degree tag to $30$; \cmd{SIN}
+sees a tagged angle and does the right thing.
+
+\subsubsection{What the tag does and does not do}
+
+The tag affects:
+
+\begin{itemize}[leftmargin=*,nosep]
+\item how the value is displayed (with $^\circ$, rad, grad, $\cdot\pi$
+suffix);
+\item how trigonometric verbs interpret the value;
+\item how it interacts with other tagged angles (e.g.~adding two
+tagged angles converts both to the ADM unit before adding, and
+outputs in the ADM);
+\item whether it survives store/recall (yes) and stack rolls (yes).
+\end{itemize}
+
+The tag does \emph{not} affect:
+
+\begin{itemize}[leftmargin=*,nosep]
+\item the underlying numeric magnitude;
+\item display when fraction modes or \texttt{\#BASE} take over.
+\end{itemize}
+
+\subsubsection{Untagging}
+
+\cmd{.d} strips any tag and returns a plain real.
+\cmdM{$\to$REAL} (in the \menu{FCNS} menu) does the same. Use either
+when you want to break out of the tag-honouring world and treat the
+value as a bare number.
+
+\subsection{Polar/rectangular tags on complex numbers and 2D/3D vectors}
+
+Complex numbers and 2D/3D vectors carry two tags: a polar/rectangular
+tag and (if polar) an angle-unit tag. The verbs \cmdM{$\to$POLAR},
+\cmdM{$\to$RECT} change the polar/rectangular tag without changing the
+underlying value. The \cmdM{$\Rightarrow$\textit{angle}} verbs
+(\cmdM{$\Rightarrow$DEG}, \cmdM{$\Rightarrow$RAD}, \dots) have a richer
+behaviour:
+
+\begin{itemize}[leftmargin=*,nosep]
+\item Applied to a rectangular complex, they convert it to polar in
+the chosen unit.
+\item Applied to a polar complex, they re-interpret the angle in the
+new unit.
+\item Applied to a rectangular 2D or 3D vector, they convert it to
+polar in the chosen unit.
+\item Applied to a polar 2D vector, they re-interpret the angle in
+the new unit.
+\item Applied to a \texttt{SPH} or \texttt{CYL} 3D vector, they re-interpret
+the angle in the new unit.
+\end{itemize}
+
+The same verb does both, so you do not have to remember which.
+
+\subsection{Date and time tags}
+
+A tagged date is type 4; a tagged clock time or time interval is
+type 3. Date and date-time arithmetic (\cmdM{$\mathbb{D}\to$J},
+\cmdM{$\mathbb{D}\,\mathbb{T}\to$J}, \cmdM{J$\to\mathbb{D}\,\mathbb{T}$},
+\cmdM{$\mathbb{D}\to$x}, \cmdM{$x\to\mathbb{D}$},
+\cmd{WDAY}, \cmd{WOY}, \cmd{LEAP?}) operates on tagged values; the
+same numeric value untagged is just a real.
+
+\subsubsection{Date input formats}
+
+A date is most easily entered as a coded real with
+\cmdM{$x\to\mathbb{D}$} or \cmd{.d}. The difference:
+\cmdM{$x\to\mathbb{D}$} does not consider the \cmd{YY} setting for
+2-digit input, and \cmd{.d} does. The exact format depends on the
+active date display:
+
+\begin{tabularx}{\textwidth}{lXX}
+\toprule
+\textbf{Display} & \textbf{Numeric input} & \textbf{Resulting date} \\
+\midrule
+\flag{YMD} (default) & \texttt{2026.0502} & 2026-05-02 \\
+\flag{DMY}           & \texttt{2.052026}  & 02.05.2026 \\
+\flag{MDY}           & \texttt{5.022026}  & 05/02/2026 \\
+\bottomrule
+\end{tabularx}
+
+The \cmd{YY} setting interacts with two-digit-year input: with
+\cmdi{YY}{YY\,2050}, \texttt{50} resolves to 1950 and \texttt{49} to 2049.
+\cmd{YY0} (the default) uses the rollover point based on the current
+year. \cmd{YYtrack} recomputes the rollover based on the end of
+century as determined by the last tracked full YYYY year conversion
+in \cmd{.d}. \cmd{YYoff} disables two-digit input entirely.
+
+\subsubsection{Time input formats}
+
+Time tags are produced by \gkey{.ms} (in NIM) or
+\cmdM{H.MS$\to\mathbb{T}$} (on a closed real), with the input in
+$h.mmss$ encoding. See \autoref{ch:numentry},
+Section ``Times: hours/minutes/seconds vs.\ decimal hours''.
+
+The \menu{CONV} \menu{Misc:} menu offers the standard HP
+\cmdM{HR$\to$HMS} / \cmdM{HMS$\to$HR} direct conversions of coded
+decimals without going via the Date and Time types --- see also
+\autoref{sec:sex-and-time}.
+
+\subsection{Tag interactions}\label{sec:tag-interactions}
+
+Two tagged values of \emph{different} angular units, when combined
+arithmetically, are first converted to a common unit (the
+\emph{common} unit is specified by the \cmd{ADM} setting) and then
+operated on. The result keeps the common unit. Combining a tagged
+value with an untagged real treats the untagged operand as having
+the same unit.
+
+With ADM = \cmd{RAD}:
+
+\begin{example}
+\noindent
+\texttt{30 $\Rightarrow$DEG  60 $\Rightarrow$DEG +}\quad gives
+\texttt{1.571r} tagged.
+
+\medskip\noindent
+\texttt{30 $\Rightarrow$DEG  $\pi$/3}\quad (where $\pi/3$ will be
+deemed to be ADM = radians); pressing \texttt{+} converts $30^\circ$
+to $\pi/6$ and sums to \texttt{1.571r} tagged. The result is tagged
+radians because the ADM was rad.
+\end{example}
+
+\subsection{Tags inside programs}
+
+A program that consumes tagged values has two reasonable strategies:
+
+\begin{itemize}[leftmargin=*,nosep]
+\item Trust the caller and use the value as it arrives (the tag is
+honoured by built-in verbs).
+\item Untag explicitly with \cmd{.d} to ensure consistent interpretation.
+\end{itemize}
+
+The first is more flexible; the second is safer for programs that
+perform low-level numeric work where a stray tag could change the
+result.
+
+\subsection{Tags and storage}
+
+Tagged values, when stored to a register or named variable, retain
+the tag. Recalling the value restores both the magnitude and the tag.
+This means tagged values can persist across save/load cycles via
+\cmd{SAVEAUT}/\cmd{LOADST} --- a useful property for storing
+calibration constants in user-friendly units.
+
+\subsection{Untagging shortcuts}
+
+\begin{tabularx}{\textwidth}{lX}
+\toprule
+\textbf{Cmd} & \textbf{Effect} \\
+\midrule
+\cmd{.d} & Strip tag (exit fraction/\texttt{\#BASE} mode); dates/times/angles to plain real; complex with $\Im=0$ to real. \\
+\cmdM{$\to$REAL} & Same effect as \cmd{.d}, available in the \menu{FCNS} menu. \\
+\bottomrule
+\end{tabularx}
+
+\subsection{Why tags are worth the cognitive overhead}
+
+Tags trade ``slightly more to learn'' against ``a lot less mode
+switching during work''. On an HP-42S without tags, evaluating an
+expression that mixes degree and radian quantities forces you to
+decide on a single ADM up front and convert everything to it. On the
+R47 with tags, you can mix inputs in their natural units, label them,
+and let the calculator handle the conversion.
+
+
+\begin{tip}
+The TRG menu's \cmdM{$\Rightarrow$\textit{angle}} verbs are smarter
+than they look: applied to a polar complex, they re-interpret the
+angle in the new unit; applied to a rectangular complex, they convert
+it to polar in the chosen unit. One verb, two related effects.
+\end{tip}
+
+\section{Constants}\label{sec:constants}
+
+\gkey{+} or \menu{CNST} opens the constants menu, which exposes
+83 named values from $a_g$ (Gregorian year length) through $\pi$ and
+$\tau$ to fundamental physical constants ($c$, $h$, $\hbar$, $k_B$,
+$N_A$, $G$, $\varepsilon_0$, $\mu_0$, $R_\infty$, etc.) stored at the
+precision each warrants (most CODATA values at 9 or 15 digits;
+mathematical constants such as $\pi$, $e$, and $\gamma$ at 39 digits).
+Constants picked from the menu are inserted as numeric values; in
+equations they must be prefixed with \texttt{\#} (e.g.\ \texttt{\#c}
+for the speed of light) to distinguish them from user variables.
+
+A constant arrives on the stack as a plain real --- not a tagged
+value --- so it integrates cleanly with subsequent arithmetic.
+Combine it with a tagged operand and the rules of
+\autoref{sec:tag-interactions} apply: the tag of the operand
+propagates to the result.
+
+\subsection{Selected physical constants}
+
+\begin{tabular}{@{}llp{0.45\textwidth}@{}}
+\toprule
+\textbf{Symbol} & \textbf{Value (truncated)} & \textbf{Description} \\
+\midrule
+$c$       & $2.998\times 10^8$ m/s   & speed of light in vacuum \\
+$h$       & $6.626\times 10^{-34}$ Js & Planck constant \\
+$\hbar$   & $1.055\times 10^{-34}$ Js & reduced Planck \\
+$k_B$     & $1.381\times 10^{-23}$ J/K & Boltzmann \\
+$N_A$     & $6.022\times 10^{23}$ /mol & Avogadro \\
+$e$       & $1.602\times 10^{-19}$ As & elementary charge \\
+$F$       & $9.649\times 10^4$ As/mol & Faraday \\
+$R$       & $8.314$ J/(mol K)        & molar gas \\
+$G$       & $6.674\times 10^{-11}$    & gravitational \\
+$\varepsilon_0$ & $8.854\times 10^{-12}$ As/Vm & vacuum permittivity \\
+$\mu_0$   & $1.257\times 10^{-6}$ Vs/Am & vacuum permeability \\
+$g_\oplus$ & $9.80665$ m/s$^2$        & standard Earth gravity \\
+$\pi$     & $3.14159\dots$           & \\
+$\tau$    & $6.28318\dots$ ($=2\pi$)  & \\
+$\varphi$ & $1.61803\dots$            & golden ratio \\
+$\mathrm{e}$ & $2.71828\dots$         & Euler's $e$ \\
+$\gamma$  & $0.57721\dots$            & Euler--Mascheroni \\
+\bottomrule
+\end{tabular}
+
+The full catalog (\cmd{CNST}, 83 entries) is indexed under the menu
+reference in \autoref{ch:menuref}.
+
+\section{Unit conversions}\label{sec:unit-conversions}
+
+The \cmd{CONV} menu groups built-in conversions by physical
+dimension. Each sub-menu holds a soft-key row of bidirectional
+conversion keys; pressing one converts the value in $X$ according
+to the menu's directional convention.
+
+\subsection{The CONV menu}
+
+\cmd{CONV} branches into one row of dimension-specific sub-menus
+(\cmdmenu{Length:}, \cmdmenu{Mass:}, \cmdmenu{Volume:},
+\cmdmenu{Area:}, \cmdmenu{Speed:}, \cmdmenu{Energy:},
+\cmdmenu{Angle:}, \cmdmenu{Temp:}, \cmdmenu{Power:}), a
+force-and-pressure sub-menu (\cmdmenu{F\&p:}), a miscellaneous
+bucket (\cmdmenu{Misc:}: HR/HMS, dB, percent), cooking units
+(\cmdmenu{Chef:}), the joke-but-real furlong/firkin/fortnight set
+(\cmdmenu{FFF+:}), and a user-customisable slot (\cmdmenu{Ymmv:}).
+The per-sub-menu key inventory is tabulated under \cmd{CONV} in
+\autoref{ch:menuref}.
+
+\subsection{Direction and the \flag{HPCONV} flag}
+
+Conversion keys are typeset as \cmdmenu{from\,$\leftrightarrow$\,to}
+in both the manual and on the soft-key labels, but the direction
+the firmware takes when you press the key depends on flag
+\flag{HPCONV}:
+
+\begin{itemize}[leftmargin=*,nosep]
+\item \flag{HPCONV} \emph{set} (the HP-style default): the key
+converts \emph{to} the unit on the side you press. Pressing
+\cmdmenu{km\,$\leftrightarrow$\,mi} after entering \texttt{8.5}
+gives \texttt{13.68\,km}, meaning ``I want km''.
+\item \flag{HPCONV} \emph{clear}: the key converts \emph{from}
+the unit you press. Pressing the same key on the same input gives
+\texttt{13.68\,km}, meaning ``I have miles''.
+\end{itemize}
+
+Both conventions produce the same numeric answer; only the mental
+model differs. Toggle the flag in the \cmd{CFLG} menu --- see
+\autoref{ch:flagref} for the full flag entry.
+
+\subsection{Sexagesimal and time conversions}\label{sec:sex-and-time}
+
+The sexagesimal-coded decimal (`1.30' meaning 1\,h\,30\,min) is
+the HP-style historical representation of clock times and angles;
+the C47/R47 also offers the proper $\mathbb{T}$ (time) and
+angle-with-D.MS-tag data types. The \cmdmenu{Misc:} sub-menu of
+\cmd{CONV} carries the HP-compatible direct converters
+(\cmdM{HMS$\to$HR}, \cmdM{HR$\to$HMS}) for working on the coded
+decimal form. The detailed treatment of this family --- the
+\cmd{.ms} polymorphic key, the \cmdmenu{CLK} time-of-day menu,
+conversion between the coded form and the typed forms --- lives
+in \autoref{ch:math}, section ``Sexagesimal: hours, minutes,
+seconds and degrees''.
+
+\subsection{Custom conversion pairs}\label{sec:custom-conv-pairs}
+
+The \cmd{CONV} tree pairs units the way its authors grouped them.
+\cmdmenu{Length:} converts between metres and light-years,
+\cmdmenu{FFF+:} between metres and beard-seconds, but nothing in
+either goes from the one straight to the other. Any two conversions
+of the \emph{same} physical quantity can be joined into a pair of
+your own on the soft-keys of \cmd{MyMenu}, or of a menu you created
+yourself.
+
+The pairing is positional. A user menu holds eighteen assignments ---
+six soft-keys on each of its unshifted, \key{f}-shifted and
+\key{g}-shifted rows --- and each row is read two keys at a time:
+\key{F1} with \key{F2}, \key{F3} with \key{F4}, \key{F5} with
+\key{F6}. Put one half of the conversion on a key and the other half
+on the key beside it \emph{in the same row} and the two become a
+pair. That combining is automatic and cannot be switched off, so two
+compatible conversions which happen to land side by side will pair up
+whether or not you meant them to; a conversion whose neighbour is
+anything else stays the single-direction key it always was. If you
+want two same-quantity conversions on adjacent keys and want them to
+stay one-way, put each behind a one-line program and assign the
+programs --- \autoref{ch:assignment} works that through. Pressing
+either key of a pair converts in that key's direction, routing
+through the quantity's SI base unit (metres, here) on the way; that
+detour is what lets two units which were never adjacent in the menu
+tree meet at all.
+
+\begin{keyseq}
+\begin{enumerate}[leftmargin=*,nosep]
+\item Open \cmd{MyMenu} and pick two neighbouring free slots in one
+row. (To start from the default MyMenu as AN0024 does, open
+\cmd{KEYS}, drill into \cmdmenu{RESETS} and press \cmdmenu{MyM.R}.)
+\item Open \cmd{CONV}, drill into \cmdmenu{Length:}, and use
+\cmdmenu{ASN} to put the light-year conversion on the first of the
+two slots.
+\item Open \cmd{CONV} again, drill into \cmdmenu{FFF+:}, and
+\cmdmenu{ASN} the beard-second conversion onto the slot beside it.
+\end{enumerate}
+\end{keyseq}
+
+The two slots now read as one conversion --- \cmdmenu{ly→brds} one
+way, \cmdmenu{brds→ly} the other. Every \cmd{CONV} pair offers both
+of its directions on adjacent soft-keys, and which of the two you
+assign depends on which \flag{HPCONV} convention you keep (see
+above); AN0024 gives a keystroke sequence for each setting.
+
+Four limits are worth knowing before building one:
+
+\begin{itemize}[leftmargin=*,nosep]
+\item \textbf{Same quantity only.} Both halves must measure the same
+thing --- two lengths, two masses, two pressures. A length next to a
+mass is not a pair at all, and both keys simply go on behaving as
+they normally would.
+\item \textbf{User menus only.} \cmd{MyMenu} and menus you create
+yourself pair their keys this way. A conversion assigned to a
+physical key, or pressed where it lives in the \cmd{CONV} tree,
+always uses its own built-in partner.
+\item \textbf{Pressed keys only.} The pairing is resolved from the
+soft-key you press, so a custom pair executed by a running program
+performs its built-in conversion instead of the custom one.
+\item \textbf{A few conversions are excluded.} The \cmd{dB→} pairs
+and \cmd{HMS→}\,/\,\cmd{HR→} are representation changes rather than
+unit conversions; a handful of structural conversions (moments of
+area, linear mass density) are excluded as well, pending a quantity
+type of their own in the firmware.
+\end{itemize}
+
+The workflow above follows c43 \refan{0024}, which carries the full
+keystroke sequences. For a worked example of building a
+conversion menu of your own, see \autoref{ch:assignment}.

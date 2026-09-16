@@ -1,0 +1,39 @@
+LBL ‘QUAD’ \\
+\rpntab MVAR ‘a’ \\
+\rpntab MVAR ‘b’ \\
+\rpntab MVAR ‘c’ \\
+\rpntab VARMENU ‘QUAD’ \\
+\rpntab STOP \\
+\rpntab EXITALL \\
+
+\rpntab ; arithmetic resumes after the user presses R/S \\
+\rpntab RCL ‘b’ \\
+\rpntab 𝑥² \\
+\rpntab RCL ‘a’ \\
+\rpntab RCL× ‘c’ \\
+\rpntab 4 \\
+\rpntab × \\
+\rpntab - \\
+\rpntab √𝑥 \\
+\rpntab STO ‘d’ \\
+\rpntab DROP𝑥 \\
+\rpntab RCL ‘b’ \\
+\rpntab CHS \\
+\rpntab RCL+ ‘d’ \\
+\rpntab RCL ‘a’ \\
+\rpntab 2 \\
+\rpntab × \\
+\rpntab ÷ \\
+\rpntab STO ‘x1’ \\
+\rpntab VIEW ‘x1’ \\
+\rpntab RCL ‘b’ \\
+\rpntab CHS \\
+\rpntab RCL- ‘d’ \\
+\rpntab RCL ‘a’ \\
+\rpntab 2 \\
+\rpntab × \\
+\rpntab ÷ \\
+\rpntab STO ‘x2’ \\
+\rpntab VIEW ‘x2’ \\
+\rpntab RTN \\
+END

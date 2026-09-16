@@ -1,0 +1,174 @@
+% =============================================================================
+\chapter{Named Flag Reference}\label{ch:flagref}
+% =============================================================================
+
+The R47 has roughly 105 named flags plus 100 general-purpose
+numbered ones (\texttt{00}--\texttt{99}) and the lettered set
+(\texttt{A}--\texttt{Z}). This chapter is a topical excerpt of the
+named flags; the upstream \emph{R47v0\_Flags\_named} reference page
+lists every one with extended descriptions.
+
+\section{Display and rendering}
+
+\begin{tabularx}{\textwidth}{lcX}
+\toprule
+\textbf{Flag} & \textbf{Default} & \textbf{Effect when SET} \\
+\midrule
+\flag{1024$^n$}     & CLR & UNIT-mode prefixes are binary (Ki, Mi, ...) instead of decimal SI. \\
+\flag{ENGOVR}       & CLR & ALL/FIX/SIG overflow uses ENG ($\geq10^{20}$) instead of SCI. \\
+\flag{LEAD.0}       & CLR & Show leading zeros in shortint bases 2/4/8/16. \\
+\flag{MULT$\times$} & SET & Use $\times$ as multiplication symbol; clear for $\cdot$. \\
+\flag{CPXmul}       & CLR & Show explicit complex multiplier in display. \\
+\flag{CPX$\mathrm{j}$} & CLR & Imaginary unit $\mathrm{j}$ (clear: $\mathrm{i}$). \\
+\flag{POLAR}        & CLR & Complex numbers shown in polar form. \\
+\flag{d$\mathbb{Z}$.0} & CLR & Long integers shown as reals with trailing dot. \\
+\flag{dLrgLI}       & SET & Large long integers in big text. \\
+\flag{FRCSRN}       & CLR & Fraction display includes register name and relation symbol. \\
+\flag{HIDE}         & --- & numeric value: hide reals smaller than $10^{-n}$. \\
+\flag{LEAP?}        & ---  & predicate; not stored. \\
+\flag{3DPHYS}       & CLR & Physics convention in spherical polar vectors (clear: math). \\
+\flag{3Dxyz}        & CLR & $xyz$ ($r\theta z$) vector display (clear: $ijk$). \\
+\flag{TDM24}        & SET & 24-hour time display. \\
+\flag{YMD}          & SET & Date as YYYY-MM-DD. \\
+\flag{DMY}          & CLR & Date as DD.MM.YYYY (mutually exclusive with YMD/MDY). \\
+\flag{MDY}          & CLR & Date as MM/DD/YYYY. \\
+\flag{PFX.All}      & CLR & Show full set of SI prefixes in UNIT mode (clear: limited). \\
+\bottomrule
+\end{tabularx}
+
+\section{Mode flags}
+
+\begin{tabularx}{\textwidth}{lcX}
+\toprule
+\textbf{Flag} & \textbf{Default} & \textbf{Effect when SET} \\
+\midrule
+\flag{ALPHA}       & CLR & Alpha input mode is active. \\
+\flag{ALP.IN}      & CLR & Alpha entry buffer non-empty. \\
+\flag{ASLIFT}      & SET & Automatic stack-lift on next entry. \\
+\flag{eRPN}        & SET & Entry-RPN; \key{ENTER} pushes without duplicating. \\
+\flag{SSIZE8}      & SET & Eight-level stack. \\
+\flag{NUM}         & CLR & Alpha numlock active. \\
+\flag{$\alpha$CAP} & CLR & Alpha capslock active. \\
+\flag{USER}        & CLR & USER-mode keymap active. \\
+\flag{ENDPMT}      & SET & TVM end-payments. \\
+\flag{GROW}        & CLR & Matrix-edit grows past edge instead of wrapping. \\
+\flag{DENFIX}      & CLR & Fraction denominator is fixed at \cmd{D.MAX}. \\
+\flag{DENANY}      & CLR & Fraction denominator can be any integer up to \cmd{D.MAX}. \\
+\flag{FRACT}       & CLR & Rational fractions mode. \\
+\flag{IRFRAC}      & CLR & Irrational fractions mode (mutually exclusive with FRACT). \\
+\flag{PROPFR}      & SET & Proper (mixed) fractions; clear for improper. \\
+\flag{FRCYC}       & CLR & Full fraction-mode cycle includes off-state. \\
+\flag{TOPHEX}      & SET & Top-row keys enter A--F in \texttt{\#BASE} mode. \\
+\flag{CARRY}       & CLR & Carry bit (short-int arithmetic). \\
+\flag{OVERFL}      & CLR & Overflow flag (short-int arithmetic). \\
+\flag{CPXRES}      & SET & Complex results allowed from real inputs. \\
+\flag{SPCRES}      & SET & $\pm\infty$ and NaN propagate; do not raise errors. \\
+\flag{CONV$_{hp}$} & SET & Classic HP unit conversion buttons ($\to$). \\
+\flag{CONV$_{us}$} & CLR & US unit preference (clear: UK). \\
+\flag{RP$_{hp}$}   & SET & Classic HP rect/polar ordering in $X,Y$. \\
+\flag{HP12C}       & CLR & HP-12C standard precision (2 decimals). \\
+\flag{NUM.IN}      & CLR & Numeric entry mode is active. \\
+\flag{IRFR?}       & CLR & Predicate: irrational fractions mode preferred. \\
+\flag{WRPEDG}      & CLR & Matrix-edit: wrap at edge. \\
+\flag{WRPEND}      & CLR & Matrix-edit: wrap at end of row/column. \\
+\flag{VMDISP}      & CLR & VarMNU is currently shown. \\
+\bottomrule
+\end{tabularx}
+
+\section{System / lifecycle flags}
+
+\begin{tabularx}{\textwidth}{lcX}
+\toprule
+\textbf{Flag} & \textbf{Default} & \textbf{Effect when SET} \\
+\midrule
+\flag{AUTOFF}      & SET & Auto-shutdown after 10 minutes of inactivity. \\
+\flag{AUTXEQ}      & CLR & Auto-execute a program at power-on. \\
+\flag{LOWBAT}      & CLR & System: low battery detected. \\
+\flag{USB}         & CLR & System: USB power present. \\
+\flag{IGN1ER}      & CLR & Suppress the next error and self-clear. \\
+\flag{INTING}      & CLR & System: integrator running. \\
+\flag{SOLVING}     & CLR & System: solver running. \\
+\flag{⎙EN}    & CLR & Printer enabled. \\
+\flag{⎙ACT}   & CLR & Printer active (printing in progress). \\
+\flag{⎙NORM}  & CLR & Printer mode normal (clear together with ⎙TRACE = manual). \\
+\flag{⎙TRACE} & CLR & Print in trace mode. \\
+\flag{RUNTIM}      & CLR & Stopwatch running. \\
+\flag{SPARE}       & CLR & Reserved system flag (unused). \\
+\flag{QUIET}       & CLR & Beeper disabled. \\
+\flag{SLOW}        & CLR & Slow mode (reduces battery drain). \\
+\flag{$\leftarrow$DROP} & CLR & \key{$\leftarrow$} executes \cmd{DROPx} instead of \cmd{CLX}. \\
+\bottomrule
+\end{tabularx}
+
+\section{Status-bar visibility flags}
+
+These control whether the corresponding annunciator is shown, not
+whether the underlying mode is active.
+
+\begin{tabularx}{\textwidth}{lcX}
+\toprule
+\textbf{Flag} & \textbf{Default} & \textbf{Annunciator} \\
+\midrule
+\flag{SBdate}  & SET & date \\
+\flag{SBtime}  & CLR & clock \\
+\flag{SBwoy}   & CLR & week of year \\
+\flag{SBcr}    & CLR & complex result mode ($\mathbb{C}$/$\mathbb{R}$) \\
+\flag{SBcpx}   & SET & polar/rectangular mark ($\angle$, $\odot$) \\
+\flag{SBang}   & CLR & angular mode prefix \\
+\flag{SBfrac}  & SET & fraction mode + base mode \\
+\flag{SBint}   & SET & word size and sign mode \\
+\flag{SBoc}    & SET & overflow / carry \\
+\flag{SBmx}    & CLR & matrix wrap/grow \\
+\flag{SBtvm}   & SET & TVM end/begin \\
+\flag{SBss}    & CLR & stack size (8 or 4) \\
+\flag{SBstw}   & SET & stopwatch running \\
+\flag{SBprn}   & SET & printer \\
+\flag{SBser}   & SET & serial I/O \\
+\flag{SBshfR}  & CLR & shift indicator on the right \\
+\flag{SBbatV}  & CLR & detailed battery voltage icon \\
+\bottomrule
+\end{tabularx}
+
+\section{Plot flags}
+
+\begin{tabularx}{\textwidth}{lcX}
+\toprule
+\textbf{Flag} & \textbf{Default} & \textbf{Effect when SET} \\
+\midrule
+\flag{PLbox}   & SET & box markers \\
+\flag{PLcros}  & CLR & cross markers \\
+\flag{PLplus}  & CLR & plus markers \\
+\flag{PLline}  & SET & connect points with lines \\
+\flag{PLcxp}   & CLR & complex-plane plot \\
+\flag{PLvec}   & CLR & anti-clockwise vector convention \\
+\flag{PLnvec}  & CLR & clockwise (navigation) vector convention \\
+\flag{PLxy:1}  & CLR & force same scale on $x$ and $y$ \\
+\flag{PLx.ax}  & CLR & autoscale to show $x$-axis \\
+\flag{PLy.ax}  & CLR & autoscale to show $y$-axis \\
+\flag{PLcurve} & CLR & curve smoothing (reserved for future use) \\
+\bottomrule
+\end{tabularx}
+
+\section{Programmer-helper flags}
+
+\begin{tabularx}{\textwidth}{lcX}
+\toprule
+\textbf{Flag} & \textbf{Default} & \textbf{Effect when SET} \\
+\midrule
+\flag{MONIT}   & SET & solver/integrator/sum/product update display each iteration \\
+\flag{MNUp1}   & SET & menus open at page 1 every time \\
+\flag{HOMEb}   & CLR & \menu{HOME} menu shown when all menus closed \\
+\flag{MyMb}    & SET & \menu{MyM} shown when all menus closed \\
+\flag{HOME\bsmash} & SET & \menu{HOME} on triple-shift (single-shift hardware only) \\
+\flag{MyM\bsmash}  & CLR & \menu{MyM} on triple-shift \\
+\flag{KEY.LP}  & SET & long-press shortcuts on \fkey{}/\gkey{} keys \\
+\flag{g.2Tp}   & SET & double-tap function keys for g-shift \\
+\flag{SH.4s}   & CLR & shift time-out 4 seconds \\
+\flag{F.1234} / \flag{F.124} / \flag{F.14} & --- & function-key longpress cycle \\
+\flag{M.1234} / \flag{M.124} / \flag{M.14} & --- & math-key longpress cycle \\
+\flag{fg.FUL} / \flag{fg.LIM} / \flag{fg.GR} & --- & menu f/g highlighting \\
+\bottomrule
+\end{tabularx}
+
+The complete list, with extended descriptions, is in
+\emph{R47v0\_Flags\_named} on \href{https://47calc.com/doc/R47/}{47calc.com}.

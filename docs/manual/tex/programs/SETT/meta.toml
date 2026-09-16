@@ -1,0 +1,6 @@
+name = "SETT"
+description = "29-step settings program from the firmware PROGRAMS/SETT.p47 distribution — imposes one author's preferred European-engineering persona (S.EUR radix, ⅉ for complex, IRFRAC fractions, eRPN, SSIZE8, etc.). Cited in AN 15."
+skip = "Pure side-effects on calculator flags and modes; no stack-visible output. Cannot meaningfully drive headless."
+
+[mode]
+drg = "DEG"

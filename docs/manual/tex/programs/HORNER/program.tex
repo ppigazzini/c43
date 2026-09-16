@@ -1,0 +1,11 @@
+LBL ‘HORNER’ \\
+\rpntab ; a*x*x + b*x + c, Horner form \\
+\rpntab ; a b c hold the coefficients, X the argument \\
+\rpntab RCL ‘X’ \\
+\rpntab ENTER \\
+\rpntab RCL× ‘a’ \\
+\rpntab RCL+ ‘b’ \\
+\rpntab × \\
+\rpntab RCL+ ‘c’ \\
+\rpntab RTN \\
+END
