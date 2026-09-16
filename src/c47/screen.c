@@ -3242,21 +3242,21 @@ static bool_t displayTrueFalse(calcRegister_t regist) {
 
          //handle Reg Pos Y
          if(displayStack == 1 && calcMode != CM_NIM) {
-           shortIntegerToDisplayString(Register_X, tmpString, true, _baseModeBaseY());
+           shortIntegerToDisplayString(Register_X, tmpString, true, _baseModeBaseY(), SCREEN_WIDTH);
            _showBaseModeLine(REGISTER_Y, tmpString, "  X: ", false);
          }
 
 
          //handle reg pos Z
          if((displayStack == 1 && calcMode != CM_NIM) || displayStack == 2){
-           shortIntegerToDisplayString(Register_X, tmpString, true, _baseModeBaseZ());
+           shortIntegerToDisplayString(Register_X, tmpString, true, _baseModeBaseZ(), SCREEN_WIDTH);
            _showBaseModeLine(REGISTER_Z, tmpString, "  X: ", false);
          }
 
 
          //handle reg pos T
          if((displayStack == 1 && calcMode != CM_NIM) || displayStack == 2 || displayStack == 3) {
-           shortIntegerToDisplayString(Register_X, tmpString, true,  _baseModeBaseT());
+           shortIntegerToDisplayString(Register_X, tmpString, true,  _baseModeBaseT(), SCREEN_WIDTH);
            _showBaseModeLine(REGISTER_T, tmpString, "  X: ", false);
          }
 
@@ -5151,7 +5151,7 @@ static void displayLRtemporaryInformation(char *prefix1, char *prefix2, char *pr
           tmpString[0]=0;
           if(regist == REGISTER_X && (temporaryInformation == TI_DATA_LOSS || temporaryInformation == TI_DATA_NEG_OVRFL)) {
             // show Overflow indication for current X register operation
-            shortIntegerToDisplayString(regist, tmpString, true, noBaseOverride);
+            shortIntegerToDisplayString(regist, tmpString, true, noBaseOverride, SCREEN_WIDTH);
             if(temporaryInformation == TI_DATA_LOSS) {
               sprintf(prefix, "Ovrfl>%ubits:", shortIntegerWordSize);
             }
@@ -5181,15 +5181,18 @@ static void displayLRtemporaryInformation(char *prefix1, char *prefix2, char *pr
             viewStoRcl(prefix, &prefixWidth);
           }
           {
-            shortIntegerToDisplayString(regist, tmpString, true, noBaseOverride);
+            shortIntegerToDisplayString(regist, tmpString, true, noBaseOverride, SCREEN_WIDTH - prefixWidth);
+            if(stringWidth(tmpString, fontForShortInteger, false, false) >= SCREEN_WIDTH - prefixWidth) {   // no font fits beside the temporary information, so the digits take the line and the prefix goes
+              prefixWidth = 0;
+            }
+            if(temporaryInformation == TI_VIEW_REGISTER && origRegist == REGISTER_T) {
+              lcd_fill_rect(0, Y_POSITION_OF_REGISTER_T_LINE, 50, REGISTER_LINE_HEIGHT, LCD_SET_VALUE);
+            }
             showString(tmpString, fontForShortInteger, (temporaryInformation == TI_VIEW_REGISTER && origRegist == REGISTER_T) ? prefixWidth : SCREEN_WIDTH - stringWidth(tmpString, fontForShortInteger, false, true), baseY + (fontForShortInteger == &standardFont ? 6 : 0) - (fontForShortInteger == &numericFont ? checkHPoffset : 0), vmNormal, false, true);
 
             if(regist == REGISTER_X) {
               displayBaseMode(regist);
               displayTrueFalse(regist);
-            }
-            if(temporaryInformation == TI_VIEW_REGISTER && origRegist == REGISTER_T) {
-              lcd_fill_rect(0, Y_POSITION_OF_REGISTER_T_LINE, 50, REGISTER_LINE_HEIGHT, LCD_SET_VALUE);
             }
           }
           if(prefixWidth > 0) {
@@ -6222,7 +6225,7 @@ static void displayLRtemporaryInformation(char *prefix1, char *prefix2, char *pr
                                char sss[500] = "";
                                strcpy(sss, get_binary_bits(screenUpdatingMode, 8));
                                convertUInt64ToShortIntegerRegister(0, screenUpdatingMode, 2, TEMP_REGISTER_1 );
-                               shortIntegerToDisplayString(TEMP_REGISTER_1, ttt, false, noBaseOverride);
+                               shortIntegerToDisplayString(TEMP_REGISTER_1, ttt, false, noBaseOverride, SCREEN_WIDTH);
                                stringToASCII(ttt, sss);
                                strcpy(ttt, "");
                                if(screenUpdatingMode == 0) {
