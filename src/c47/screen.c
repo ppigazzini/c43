@@ -5042,8 +5042,8 @@ static void displayLRtemporaryInformation(char *prefix1, char *prefix2, char *pr
           //JM REGISTER STRING LARGE FONTS
           #if defined(STACK_X_STR_LRG_FONT)
             //This is for X
-            w = stringWidthWithLimitC47(REGISTER_STRING_DATA(regist), stdnumEnlarge, nocompress, SCREEN_WIDTH, false, true);
-            if(origRegist != REGISTER_T && regist == REGISTER_X && w < SCREEN_WIDTH) {
+            w = stringWidthWithLimitC47(REGISTER_STRING_DATA(regist), stdnumEnlarge, nocompress, SCREEN_WIDTH - prefixWidth, false, true);
+            if(origRegist != REGISTER_T && regist == REGISTER_X && w < SCREEN_WIDTH - prefixWidth) {
               lineWidth = w; //slighly incorrect if special characters are there as well.
               showStringC47(REGISTER_STRING_DATA(regist), stdnumEnlarge, nocompress, SCREEN_WIDTH - w, Y_POSITION_OF_REGISTER_X_LINE + 6 - checkHPoffset, vmNormal, false, true);
             }
@@ -5052,7 +5052,7 @@ static void displayLRtemporaryInformation(char *prefix1, char *prefix2, char *pr
 
           #if defined(STACK_X_STR_MED_FONT)
             //This is for X
-            if(temporaryInformation != TI_VIEW_REGISTER && regist == REGISTER_X && (w = stringWidthWithLimitC47(REGISTER_STRING_DATA(regist), numHalf, nocompress, SCREEN_WIDTH, false, true)) < SCREEN_WIDTH) {
+            if(origRegist != REGISTER_T && regist == REGISTER_X && (w = stringWidthWithLimitC47(REGISTER_STRING_DATA(regist), numHalf, nocompress, SCREEN_WIDTH - prefixWidth, false, true)) < SCREEN_WIDTH - prefixWidth) {
               lineWidth = w;
               showStringC47(REGISTER_STRING_DATA(regist), numHalf, nocompress, SCREEN_WIDTH - w, Y_POSITION_OF_REGISTER_X_LINE + 6 - checkHPoffset, vmNormal, false, true);
             }
