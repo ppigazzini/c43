@@ -200,7 +200,11 @@ that file, and a run driven from a memory of it produces a result nobody can tru
 
 ## 12. Git and the merge request history
 
-- **A correction goes into the commit it belongs to.** Put it into that commit itself, so the merge request ends with the commits it started with and the reviewer reads
-  one history from the first reading to the last.
-- **Never replace a commit with a new one.** Dropping a commit and pushing a fresh one in its place discards the reading already done against it, and the merge request
-  then shows a diff nobody has looked at. Corrections are folded in. The commits themselves stay as authored.
+- **The commits a merge request opens with are the commits it merges with.** The reviewer reads one history from the first reading to the last, and a correction
+  belongs in the commit that needs it rather than in a commit of its own.
+- **A correction made during review is pushed as a fixup commit**, `git commit --fixup=<sha>` against the commit being corrected. The branch is not force pushed
+  while a review is open, so the next reading covers only what changed since the last one, and the reading already done still applies.
+- **The fixups are folded in before the merge**, with `git rebase --autosquash <base>`, which puts each one into the commit it names and leaves the authored commits
+  and their notes as they are. Report in the merge request that it is done, and give the new head.
+- **Never replace a commit with a new one.** Dropping a commit and pushing a fresh one in its place discards the reading already done against it, and the merge
+  request then shows a diff nobody has looked at.
