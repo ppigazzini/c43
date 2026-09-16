@@ -2146,7 +2146,11 @@ return res;
       //printf("---|%s|---\n", functionName);
 
     showFunctionNameItem = item;
+    #if defined(OPTION_LP_DP_TIMING)
     showFunctionNameCounter = delayInMs * (10000 + longPressFactor) / 10000;  // LPFCT, so the preview outlasts the TO_CL_LONG stage it follows
+    #else // OPTION_LP_DP_TIMING
+    showFunctionNameCounter = delayInMs;
+    #endif // OPTION_LP_DP_TIMING
 
 
     if(tam.alpha && ((item == ITM_BACKSPACE) || (item == ITM_T_LEFT_ARROW) || (item == ITM_T_RIGHT_ARROW))) {               // For smooth display in tam.alpha

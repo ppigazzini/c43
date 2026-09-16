@@ -952,6 +952,7 @@ void fnSetGRAMOD(uint16_t regist) {
 
 
 
+#if defined(OPTION_LP_DP_TIMING)
 static void getPressFactor(int16_t factor) {
   REAL_T_PTR(value, 75);
 
@@ -1001,6 +1002,7 @@ void fnGetDPFCT(uint16_t unusedButMandatoryParameter) {
 void fnSetDPFCT(uint16_t regist) {
   setPressFactor(regist, &doublePressFactor);
 }
+#endif // OPTION_LP_DP_TIMING
 
 
 
