@@ -1169,6 +1169,25 @@ return res;
   uint8_t  compressString = 0;
   uint8_t  raiseString = 0;
 
+  /* Draws one row of a glyph with a single bitblt24, cut at the right edge of the screen.
+   *
+   * \param[in] x      uint32_t Screen column of the leftmost pixel
+   * \param[in] dx     uint32_t Number of columns, 1 to 24
+   * \param[in] y      uint32_t Screen row
+   * \param[in] bits   uint32_t The pixels, the leftmost column in bit dx-1
+   * \param[in] bltOp  int      BLT_OR for black pixels, BLT_ANDN for white ones
+   */
+  static void _showGlyphRow(uint32_t x, uint32_t dx, uint32_t y, uint32_t bits, int bltOp) {
+    if(x >= SCREEN_WIDTH) {
+      return;
+    }
+    if(x + dx > SCREEN_WIDTH) {
+      bits >>= x + dx - SCREEN_WIDTH;
+      dx = SCREEN_WIDTH - x;
+    }
+    bitblt24(x, dx, y, bits, bltOp, BLT_NONE);
+  }
+
   uint32_t showGlyphCode(uint16_t charCode, const font_t *font, uint32_t x, uint32_t y, videoMode_t videoMode, bool_t showLeadingCols, bool_t showEndingCols, bool_t noPreClear) {
     uint32_t col, row, xGlyph, endingCols;
     int32_t  glyphId;
@@ -1270,6 +1289,10 @@ return res;
 
     // Choose pencil
     void (*setPixel)(uint32_t, uint32_t) = (videoMode == vmNormal) ? &setBlackPixel : &setWhitePixel;
+    // One bitblt24 per row where a glyph column is one screen column and the row with its bold column fits in 24 bits
+    bool_t wholeRows = (mini == 0 && !numDouble && glyph->colsGlyph < 24);
+    int bltOp = (videoMode == vmNormal) ? BLT_OR : BLT_ANDN;
+    uint32_t bold = (boldString == 1);
     // Drawing the glyph
     for(row=0; row<glyph->rowsGlyph; row++, y++) {
       if(displaymode == numHalf) {
@@ -1277,8 +1300,26 @@ return res;
           y--;
         }
       }                           //JM REDUCE
+      uint32_t y1 = min(SCREEN_HEIGHT-1, max(0, yy + (int32_t)min(yNewMaxDx,   ((y-y0) >> mini))));
+      uint32_t y2 = y1;
+      if(rep_enlarge) {
+        y2 = min(SCREEN_HEIGHT-1, max(0, yy + (int32_t)min(yNewMaxDx, 1+((y-y0) >> mini))));
+      }
+      if(wholeRows) {
+        uint32_t bits = 0;
+        for(col=0; col<glyph->colsGlyph; col+=8) {
+          bits = (bits << 8) | (uint8_t)*(data++);
+        }
+        bits >>= (8 - glyph->colsGlyph % 8) % 8;
+        if(bits != 0 && !noShow) {
+          _showGlyphRow(x + xGlyph, glyph->colsGlyph + bold, y1, bits | (bits << bold), bltOp);
+          if(rep_enlarge) {
+            _showGlyphRow(x + xGlyph, glyph->colsGlyph, y2, bits, bltOp);
+          }
+        }
+      }
       // Drawing the columns of the glyph
-      for(col=0; col<glyph->colsGlyph; col++) {
+      for(col=0; col<glyph->colsGlyph && !wholeRows; col++) {
         if(!(col%8)) {
           byte = *(data++);
           if(mini!=0) {
@@ -1289,8 +1330,6 @@ return res;
         if(byte & 0x80 && !noShow) { // MSB set
           uint32_t x1 = x+((((doubling * (xGlyph+col)) >> mini)) >> 3);
           uint32_t x2 = x1;
-          uint32_t y1 = min(SCREEN_HEIGHT-1, max(0, yy + (int32_t)min(yNewMaxDx,   ((y-y0) >> mini))));
-          uint32_t y2 = min(SCREEN_HEIGHT-1, max(0, yy + (int32_t)min(yNewMaxDx, 1+((y-y0) >> mini))));
           if(x2 > 0) {
             x2--;
           }
