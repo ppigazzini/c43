@@ -13,7 +13,7 @@ static void _refreshPemScreen(void);
 
 //undefine FIXED_FN_NAME_SHIFT to let the function name move to the left edge with the shift
 //   The default is to keep the left offset as it looks prettier, arguably
-  #define FIXED_FN_NAME_SHIFT
+  #undef FIXED_FN_NAME_SHIFT
 
   #define shiftOffset        17
   #define noShiftOffset      0
@@ -2239,10 +2239,10 @@ return res;
   }
 
 
-  static void do_viewRegName(calcRegister_t regist,  char *prefix, int16_t *prefixWidth, char* endChar) { //using "=" for VIEW
+  static void do_viewRegName(calcRegister_t regist,  char *prefix, int16_t *prefixWidth, char* endChar, bool_t shiftGap) { //using "=" for VIEW; shiftGap only where the shift indicator shares the line
     //printf("========================== %i %s regist=%i %s %i\n", lastFuncNo(), lastFuncCatalogName(), regist, prefix, *prefixWidth);
     if(lastFuncNo() == ITM_AVIEW || lastFuncNo() == ITM_PROMPT) {
-      if(isShiftOffset) {
+      if(shiftGap) {
         strcpy(prefix, "  ");
         *prefixWidth = stringWidth(prefix, &standardFont, true, true) + 1;
       }
@@ -2254,29 +2254,29 @@ return res;
     }
 
     if(regist < REGISTER_X) {
-      sprintf(prefix, "%sR%02" PRIu16 STD_SPACE_4_PER_EM "%s" STD_SPACE_4_PER_EM, funcNameOffset_str, regist, endChar);
+      sprintf(prefix, "%sR%02" PRIu16 STD_SPACE_4_PER_EM "%s" STD_SPACE_4_PER_EM, shiftGap ? "  " : "", regist, endChar);
     }
     else if(regist <= LAST_SPARE_REGISTER) {
-      sprintf(prefix, "%s%c" STD_SPACE_4_PER_EM "%s" STD_SPACE_4_PER_EM, funcNameOffset_str, letteredRegisterName(regist), endChar);
+      sprintf(prefix, "%s%c" STD_SPACE_4_PER_EM "%s" STD_SPACE_4_PER_EM, shiftGap ? "  " : "", letteredRegisterName(regist), endChar);
     }
     else if(regist >= FIRST_LOCAL_REGISTER && regist <= LAST_LOCAL_REGISTER) {
-      sprintf(prefix, "%sR.%02" PRIu16 STD_SPACE_4_PER_EM "%s" STD_SPACE_4_PER_EM, funcNameOffset_str, (uint16_t)(regist - FIRST_LOCAL_REGISTER), endChar);
+      sprintf(prefix, "%sR.%02" PRIu16 STD_SPACE_4_PER_EM "%s" STD_SPACE_4_PER_EM, shiftGap ? "  " : "", (uint16_t)(regist - FIRST_LOCAL_REGISTER), endChar);
     }
     else if(FIRST_NAMED_VARIABLE <= regist && regist <= LAST_NAMED_VARIABLE) {
-      if(isShiftOffset) {
+      if(shiftGap) {
         strcpy(prefix, "  ");
       }
-      strcpy(prefix + (isShiftOffset ? 2 : 0), STD_LEFT_SINGLE_QUOTE);
-      memcpy(prefix + (isShiftOffset ? 4 : 2), allNamedVariables[regist - FIRST_NAMED_VARIABLE].variableName + 1, allNamedVariables[regist - FIRST_NAMED_VARIABLE].variableName[0]);
-      sprintf(prefix + (isShiftOffset ? 4 : 2) + allNamedVariables[regist - FIRST_NAMED_VARIABLE].variableName[0], STD_RIGHT_SINGLE_QUOTE STD_SPACE_4_PER_EM "%s" STD_SPACE_4_PER_EM, endChar);
+      strcpy(prefix + (shiftGap ? 2 : 0), STD_LEFT_SINGLE_QUOTE);
+      memcpy(prefix + (shiftGap ? 4 : 2), allNamedVariables[regist - FIRST_NAMED_VARIABLE].variableName + 1, allNamedVariables[regist - FIRST_NAMED_VARIABLE].variableName[0]);
+      sprintf(prefix + (shiftGap ? 4 : 2) + allNamedVariables[regist - FIRST_NAMED_VARIABLE].variableName[0], STD_RIGHT_SINGLE_QUOTE STD_SPACE_4_PER_EM "%s" STD_SPACE_4_PER_EM, endChar);
     }
     else if(FIRST_RESERVED_VARIABLE <= regist && regist <= LAST_RESERVED_VARIABLE) {
-      if(isShiftOffset) {
+      if(shiftGap) {
         strcpy(prefix, "  ");
       }
-      strcpy(prefix + (isShiftOffset ? 2 : 0), STD_LEFT_SINGLE_QUOTE);
-      memcpy(prefix + (isShiftOffset ? 4 : 2), allReservedVariables[regist - FIRST_RESERVED_VARIABLE].reservedVariableName + 1, allReservedVariables[regist - FIRST_RESERVED_VARIABLE].reservedVariableName[0]);
-      sprintf(prefix + (isShiftOffset ? 4 : 2) + allReservedVariables[regist - FIRST_RESERVED_VARIABLE].reservedVariableName[0], STD_RIGHT_SINGLE_QUOTE STD_SPACE_4_PER_EM "%s" STD_SPACE_4_PER_EM, endChar);
+      strcpy(prefix + (shiftGap ? 2 : 0), STD_LEFT_SINGLE_QUOTE);
+      memcpy(prefix + (shiftGap ? 4 : 2), allReservedVariables[regist - FIRST_RESERVED_VARIABLE].reservedVariableName + 1, allReservedVariables[regist - FIRST_RESERVED_VARIABLE].reservedVariableName[0]);
+      sprintf(prefix + (shiftGap ? 4 : 2) + allReservedVariables[regist - FIRST_RESERVED_VARIABLE].reservedVariableName[0], STD_RIGHT_SINGLE_QUOTE STD_SPACE_4_PER_EM "%s" STD_SPACE_4_PER_EM, endChar);
     }
     else {
       sprintf(prefix, "?" STD_SPACE_4_PER_EM "%s" STD_SPACE_4_PER_EM, endChar);
@@ -2285,20 +2285,20 @@ return res;
   }
 
   static void viewRegName(char *prefix, int16_t *prefixWidth) { //using "=" for VIEW
-    do_viewRegName(currentViewRegister, prefix, prefixWidth, "=");
+    do_viewRegName(currentViewRegister, prefix, prefixWidth, "=", isShiftOffset);
   }
 
   void viewRegName2(char *prefix, int16_t *prefixWidth) { //using ":" for SHOW
-    do_viewRegName(showRegis, prefix, prefixWidth, ":" );
+    do_viewRegName(showRegis, prefix, prefixWidth, ":" , isShiftOffset);
   }
 
   static void nameRegis(calcRegister_t regist, char *prefix) {
     int16_t prefixWidth;
-    do_viewRegName(regist, prefix, &prefixWidth, "");
+    do_viewRegName(regist, prefix, &prefixWidth, "", isShiftOffset);
   }
 
   static void viewStoRcl(char *prefix, int16_t *prefixWidth) {
-    do_viewRegName(lastSTORCL(), prefix, prefixWidth, ":");
+    do_viewRegName(lastSTORCL(), prefix, prefixWidth, ":", false);   // the X line has no shift indicator on it
     if(prefix[0]=='?') {
       prefix[0] = 0;
       prefixWidth = 0;
