@@ -3255,7 +3255,7 @@ static bool_t displayTrueFalse(calcRegister_t regist) {
 
 
          //handle reg pos T
-         if((displayStack == 1 && calcMode != CM_NIM) || displayStack == 2 || displayStack == 3) {
+         if(((displayStack == 1 && calcMode != CM_NIM) || displayStack == 2 || displayStack == 3) && temporaryInformation != TI_VIEW_REGISTER) {   // a VIEW line owns the T row while it is up
            shortIntegerToDisplayString(Register_X, tmpString, true,  _baseModeBaseT(), SCREEN_WIDTH);
            _showBaseModeLine(REGISTER_T, tmpString, "  X: ", false);
          }
@@ -3263,7 +3263,7 @@ static bool_t displayTrueFalse(calcRegister_t regist) {
        }
        else if(getRegisterDataType(REGISTER_X) == dtLongInteger && !solverEstimatesUsed) {
          //handle longinteger in pos T
-         if((displayStack == 1 && calcMode != CM_NIM) || displayStack == 2 || displayStack == 3) {
+         if(((displayStack == 1 && calcMode != CM_NIM) || displayStack == 2 || displayStack == 3) && temporaryInformation != TI_VIEW_REGISTER) {   // a VIEW line owns the T row while it is up
            longIntegerToHexDisplayString(REGISTER_X, tmpString, true,  _baseModeBaseT(), SCREEN_WIDTH - (isShiftOffset ? 10 : 0));
            _showBaseModeLine(REGISTER_T, tmpString, "  X:" STD_INTEGER_Z ": ", true);
          }
