@@ -5344,12 +5344,12 @@ static void displayLRtemporaryInformation(char *prefix1, char *prefix2, char *pr
           if(prefixWidth > 0) {
             showString(prefix, &standardFont, 1, baseY + TEMPORARY_INFO_OFFSET, vmNormal, prefixPre, prefixPost);
           }
-          if(w <= SCREEN_WIDTH) {
+          if(w <= SCREEN_WIDTH - prefixWidth) {
             showString(tmpString, &numericFont, (temporaryInformation == TI_VIEW_REGISTER && origRegist == REGISTER_T) ? prefixWidth : SCREEN_WIDTH - w, baseY - checkHPoffset, vmNormal, false, true);
           }
           else {
             w = stringWidth(tmpString, &standardFont, false, true);
-            if(w > SCREEN_WIDTH) {
+            if(w > SCREEN_WIDTH - prefixWidth) {
               #if (EXTRA_INFO_ON_CALC_ERROR == 1)
                 moreInfoOnError("In function _refreshRegisterLine:", "Long integer representation too wide!", tmpString, NULL);
               #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
