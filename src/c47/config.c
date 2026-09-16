@@ -957,7 +957,7 @@ static void getPressFactor(int16_t factor) {
 
   liftStack();
   int32ToReal(10000 + factor, value);
-  value->exponent -= 4; // value = value / 10000
+  value->exponent -= 2; // value = value / 10000 * 100
   convertRealToResultRegister(value, REGISTER_X, amNone);
   setSystemFlag(FLAG_ASLIFT);
 }
@@ -967,7 +967,7 @@ static void getPressFactor(int16_t factor) {
 static void setPressFactor(uint16_t regist, int16_t *factor) {
   REAL_T_PTR(value, 75);
   if(getRegisterAsReal(regist, value)) {
-    value->exponent += 4; // value = value * 10000
+    value->exponent += 2; // value = value * 10000 / 100
     int32_t scaled = realToInt32C47(value, NULL);
     if(scaled >= 4000 && scaled <= 15000) {
       *factor = scaled - 10000;
