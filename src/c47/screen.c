@@ -5145,19 +5145,6 @@ static void displayLRtemporaryInformation(char *prefix1, char *prefix2, char *pr
 
 /*Main type dtShortInteger*/
         else if(getRegisterDataType(regist) == dtShortInteger) {
-          {
-            shortIntegerToDisplayString(regist, tmpString, true, noBaseOverride);
-            showString(tmpString, fontForShortInteger, SCREEN_WIDTH - stringWidth(tmpString, fontForShortInteger, false, true), baseY + (fontForShortInteger == &standardFont ? 6 : 0) - (fontForShortInteger == &numericFont ? checkHPoffset : 0), vmNormal, false, true);
-
-            if(regist == REGISTER_X) {
-              displayBaseMode(regist);
-              displayTrueFalse(regist);
-            }
-            if(temporaryInformation == TI_VIEW_REGISTER && origRegist == REGISTER_T) {
-              lcd_fill_rect(0, Y_POSITION_OF_REGISTER_T_LINE, 50, REGISTER_LINE_HEIGHT, LCD_SET_VALUE);
-            }
-          }
-
           if(!(temporaryInformation == TI_NO_INFO && currentInputVariable != INVALID_VARIABLE)) {
             prefix[0] = 0;
           }
@@ -5193,15 +5180,21 @@ static void displayLRtemporaryInformation(char *prefix1, char *prefix2, char *pr
           else if(temporaryInformation == TI_STORCL && regist == REGISTER_X) {
             viewStoRcl(prefix, &prefixWidth);
           }
-          if(prefixWidth > 0) {
+          {
+            shortIntegerToDisplayString(regist, tmpString, true, noBaseOverride);
+            showString(tmpString, fontForShortInteger, (temporaryInformation == TI_VIEW_REGISTER && origRegist == REGISTER_T) ? prefixWidth : SCREEN_WIDTH - stringWidth(tmpString, fontForShortInteger, false, true), baseY + (fontForShortInteger == &standardFont ? 6 : 0) - (fontForShortInteger == &numericFont ? checkHPoffset : 0), vmNormal, false, true);
+
             if(regist == REGISTER_X) {
-              showString(prefix, &standardFont, 1,
-              baseY + TEMPORARY_INFO_OFFSET, vmNormal, prefixPre, prefixPost);
+              displayBaseMode(regist);
+              displayTrueFalse(regist);
             }
-            if(tmpString[0] != 0) {
-              shortIntegerToDisplayString(regist, tmpString, true, noBaseOverride);
+            if(temporaryInformation == TI_VIEW_REGISTER && origRegist == REGISTER_T) {
+              lcd_fill_rect(0, Y_POSITION_OF_REGISTER_T_LINE, 50, REGISTER_LINE_HEIGHT, LCD_SET_VALUE);
             }
-            showString(tmpString, fontForShortInteger, SCREEN_WIDTH - stringWidth(tmpString, fontForShortInteger, false, true), baseY + (fontForShortInteger == &standardFont ? 6 : 0) - (fontForShortInteger == &numericFont ? checkHPoffset : 0), vmNormal, false, true);
+          }
+          if(prefixWidth > 0) {
+            showString(prefix, &standardFont, 1,
+            baseY + TEMPORARY_INFO_OFFSET, vmNormal, prefixPre, prefixPost);
           }
       }
 
