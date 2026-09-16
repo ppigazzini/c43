@@ -1548,12 +1548,17 @@ void copySourceRegisterToDestRegister(calcRegister_t sourceRegister, calcRegiste
                displayBugScreen(errorMessage);
                sizeInBlocks = 0;
     }
+    const uint8_t lastErrorCodeMeM = lastErrorCode;                                              // only a RAM full raised by reallocateRegister itself stops the copy
+    lastErrorCode = ERROR_NONE;
     reallocateRegister(destRegister, getRegisterDataType(sourceRegister), sizeInBlocks, amNone);
 
     //busy checking all re-allocate to see if we can do a bit of fuzzy logic determination of POLAR/RECR
 
     if(lastErrorCode == ERROR_RAM_FULL) {
       return;
+    }
+    if(lastErrorCode == ERROR_NONE) {
+      lastErrorCode = lastErrorCodeMeM;
     }
   }
 
