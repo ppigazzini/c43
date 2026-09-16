@@ -1,0 +1,7 @@
+# What `make -C docs release` puts into a release: the PDF a build has written, relative to docs/, a tab, and the release name. The release name takes no
+# date: make release adds the date and the eight-character hash of the tagged commit, so C47_R47_calc becomes C47_R47_calc-2026-09-15-49e90dea.pdf.
+# make release builds nothing, so every file listed here has to exist before it runs.
+manual/C47_R47_calc.pdf	C47_R47_calc
+manual/C47_R47_calcCrop.pdf	C47_R47_calcCrop
+# An application note would take a line of the same form: its published crop, and a release name without the date and the initials. Not in use, untested:
+# appnotes/AN0032-2026-08-01-C47-R47-DE-TemplateCrop.pdf	AN0032-Template

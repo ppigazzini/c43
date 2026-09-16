@@ -9,6 +9,12 @@ it covers, the author initials and the title::
     ^^^^^^ ^^^^^^^^^^ ^^^^^^^ ^^ ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
     number date       for     by title
 
+Every published PDF is dated, and this parser requires it. A note that
+more than one author works on, or is expected to, has no date in its
+*source* name, and only its PDF is dated, with the date that PDF
+published. AN0007 is written that way. This table is built from the PDF
+names, so a dateless source does not reach it.
+
 Hand-writing that table in LaTeX is how the manual ended up with four
 dead links (c43 renamed every note once) and with AN0025 citing two
 different dates in one sentence — the URL said 2026-07-13, the link text
