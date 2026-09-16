@@ -952,6 +952,58 @@ void fnSetGRAMOD(uint16_t regist) {
 
 
 
+static void getPressFactor(int16_t factor) {
+  REAL_T_PTR(value, 75);
+
+  liftStack();
+  int32ToReal(10000 + factor, value);
+  value->exponent -= 4; // value = value / 10000
+  convertRealToResultRegister(value, REGISTER_X, amNone);
+  setSystemFlag(FLAG_ASLIFT);
+}
+
+
+
+static void setPressFactor(uint16_t regist, int16_t *factor) {
+  REAL_T_PTR(value, 75);
+  if(getRegisterAsReal(regist, value)) {
+    value->exponent += 4; // value = value * 10000
+    int32_t scaled = realToInt32C47(value, NULL);
+    if(scaled >= 4000 && scaled <= 15000) {
+      *factor = scaled - 10000;
+    }
+    else {
+      displayCalcErrorMessage(ERROR_OUT_OF_RANGE, ERR_REGISTER_LINE, REGISTER_X);
+    }
+  }
+}
+
+
+
+void fnGetLPFCT(uint16_t unusedButMandatoryParameter) {
+  getPressFactor(longPressFactor);
+}
+
+
+
+void fnSetLPFCT(uint16_t regist) {
+  setPressFactor(regist, &longPressFactor);
+}
+
+
+
+void fnGetDPFCT(uint16_t unusedButMandatoryParameter) {
+  getPressFactor(doublePressFactor);
+}
+
+
+
+void fnSetDPFCT(uint16_t regist) {
+  setPressFactor(regist, &doublePressFactor);
+}
+
+
+
 void fnGetIntegerSignMode(uint16_t unusedButMandatoryParameter) {
   fnIntInputLongint(shortIntegerModeValue());
 }
@@ -1527,6 +1579,8 @@ void resetOtherConfigurationStuff(bool_t allowUserKeys) {
   lastIntegerBase = 0;
   decodedIntegerBase = 0;
   graMod = 0;
+  longPressFactor = 0;
+  doublePressFactor = 0;
   timeLastOp = 0;
   timeLastOp0 = 0;
   timeLastOp1 = 0;
