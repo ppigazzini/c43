@@ -38,16 +38,14 @@ void logxyReal(const real_t *denom) {
       #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
       return;
     }
+    else if(realIsPositive(&a)) {
+      realSetPlusInfinity(&a);
+    }
     else if(getFlag(FLAG_CPXRES)) {
-      if(real34IsPositive(REGISTER_REAL34_DATA(REGISTER_X))) {
-        realSetPlusInfinity(&a);
-      }
-      else {
-        reallocateRegister(REGISTER_X, dtComplex34, 0, amNone);
-        realDivide(const39_pi, denom, &a, &ctxtReal39);
-        convertComplexToResultRegister(const_plusInfinity, &a, REGISTER_X);
-        return;
-      }
+      reallocateRegister(REGISTER_X, dtComplex34, 0, amNone);
+      realDivide(const39_pi, denom, &a, &ctxtReal39);
+      convertComplexToResultRegister(const_plusInfinity, &a, REGISTER_X);
+      return;
     }
     else {
       realSetNaN(&a);
