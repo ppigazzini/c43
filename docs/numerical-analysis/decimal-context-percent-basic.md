@@ -38,6 +38,15 @@ operation is cost-neutral because it is the sole arithmetic operation and
 directly implements the public real34 rounding.  The `ctxtReal34` call is
 therefore minimal.
 
+This direct argument assumes both inputs are already exact Real34 values. A
+long integer can contain more than the 75 digits used by the generic real
+getter. For a percentage with a long operand, both finite inputs are instead
+represented by exact integer coefficients and decimal exponents. Their
+coefficients are multiplied without a bound, the result exponent is decreased
+by two, and the scaled product is converted once to Real34. Applying the scale
+before conversion also preserves the finite upper endpoint and the minimum
+subnormal when the other operand is exactly 100.
+
 NaNs, infinities and signed zeros use the multiplication wrapper semantics.
 In particular, zero times infinity produces NaN and the sign of a finite zero
 result is the multiplication sign.  Final overflow and subnormal rounding are
