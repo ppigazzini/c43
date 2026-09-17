@@ -872,23 +872,8 @@ void divRemaCxma(void) {
  * \return void
  ***********************************************/
 void divRemaShoI(void) {
-  real34Matrix_t matrix, res;
-  real_t x;
-
-  convertShortIntegerRegisterToReal(REGISTER_X, &x, &ctxtReal39);
-  if(!getSystemFlag(FLAG_SPCRES) && realIsZero(&x)) {
-    displayCalcErrorMessage(ERROR_ARG_EXCEEDS_FUNCTION_DOMAIN, ERR_REGISTER_LINE, REGISTER_X);
-    #if (EXTRA_INFO_ON_CALC_ERROR == 1)
-      moreInfoOnError("In function divRemaShoI:", "cannot divide by 0", NULL, NULL);
-    #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
-  }
-
-  else {
-    linkToRealMatrixRegister(REGISTER_Y, &matrix);
-    _divideRealMatrix(&matrix, &x, &res, &ctxtReal39);
-    convertReal34MatrixToReal34MatrixRegister(&res, REGISTER_X);
-    realMatrixFree(&res);
-  }
+  convertShortIntegerRegisterToReal34Register(REGISTER_X, REGISTER_X);
+  divRemaReal();
 }
 
 
@@ -900,36 +885,8 @@ void divRemaShoI(void) {
  * \return void
  ***********************************************/
 void divShoIRema(void) {
-  real34Matrix_t matrix, res;
-  real_t y;
-  bool_t divZeroOccurs = false;
-
-  convertShortIntegerRegisterToReal(REGISTER_Y, &y, &ctxtReal39);
-  linkToRealMatrixRegister(REGISTER_X, &matrix);
-  if(!getSystemFlag(FLAG_SPCRES)) {
-    const uint16_t rows = matrix.header.matrixRows;
-    const uint16_t cols = matrix.header.matrixColumns;
-    int32_t i;
-
-    for(i = 0; i < cols * rows; ++i) {
-      if(real34IsZero(&matrix.matrixElements[i])) {
-        divZeroOccurs = true;
-      }
-    }
-  }
-
-  if(divZeroOccurs) {
-    displayCalcErrorMessage(ERROR_ARG_EXCEEDS_FUNCTION_DOMAIN, ERR_REGISTER_LINE, REGISTER_X);
-    #if (EXTRA_INFO_ON_CALC_ERROR == 1)
-      moreInfoOnError("In function divShoIRema:", "cannot divide by 0", NULL, NULL);
-    #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
-  }
-
-  else {
-    _divideByRealMatrix(&y, &matrix, &res, &ctxtReal39);
-    convertReal34MatrixToReal34MatrixRegister(&res, REGISTER_X);
-    realMatrixFree(&res);
-  }
+  convertShortIntegerRegisterToReal34Register(REGISTER_Y, REGISTER_Y);
+  divRealRema();
 }
 
 

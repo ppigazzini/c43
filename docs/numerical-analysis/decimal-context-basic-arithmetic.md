@@ -146,6 +146,12 @@ chain.  The single-operation cost rule therefore supports p34 for these routes.
 Matrix dimensions are checked before component arithmetic.  A mismatch reports
 the matrix error and preserves the input registers.
 
+Mixed ShortInteger/matrix routes first convert the scalar exactly to Real34 and
+then reuse these p34 Real34/matrix operations. This removes duplicated p39
+loops and prevents a second rounding at the output boundary. Complex-matrix
+addition and subtraction affect only the real component; multiplication and
+division follow the existing Real34 scalar paths.
+
 An angle tag on a Real34 scalar is deliberately treated as metadata in matrix
 addition and subtraction.  The stored numeric coefficient is applied to every
 matrix element without angle conversion, and matrix results have no angle

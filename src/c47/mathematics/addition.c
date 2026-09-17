@@ -727,23 +727,8 @@ void addCxmaRema(void) {
  * \return void
  ***********************************************/
 void addRemaShoI(void) {
-  real34Matrix_t ym;
-  real_t y, x;
-
-  linkToRealMatrixRegister(REGISTER_Y, &ym);
-
-  const uint16_t rows = ym.header.matrixRows;
-  const uint16_t cols = ym.header.matrixColumns;
-  int32_t i;
-
-  convertShortIntegerRegisterToReal(REGISTER_X, &x, &ctxtReal39);
-  for(i = 0; i < cols * rows; ++i) {
-    real34ToReal(&ym.matrixElements[i], &y);
-    realAdd(&y, &x, &y, &ctxtReal39);
-    roundToSignificantDigits(&y, &y, significantDigits == 0 ? 34 : significantDigits, &ctxtReal39);
-    realToReal34(&y, &ym.matrixElements[i]);
-  }
-  fnSwapXY(NOPARAM);
+  convertShortIntegerRegisterToReal34Register(REGISTER_X, REGISTER_X);
+  addRemaReal();
 }
 
 
@@ -755,22 +740,8 @@ void addRemaShoI(void) {
  * \return void
  ***********************************************/
 void addShoIRema(void) {
-  real34Matrix_t xm;
-  real_t y, x;
-
-  linkToRealMatrixRegister(REGISTER_X, &xm);
-
-  const uint16_t rows = xm.header.matrixRows;
-  const uint16_t cols = xm.header.matrixColumns;
-  int32_t i;
-
-  convertShortIntegerRegisterToReal(REGISTER_Y, &y, &ctxtReal39);
-  for(i = 0; i < cols * rows; ++i) {
-    real34ToReal(&xm.matrixElements[i], &x);
-    realAdd(&y, &x, &x, &ctxtReal39);
-    roundToSignificantDigits(&x, &x, significantDigits == 0 ? 34 : significantDigits, &ctxtReal39);
-    realToReal34(&x, &xm.matrixElements[i]);
-  }
+  convertShortIntegerRegisterToReal34Register(REGISTER_Y, REGISTER_Y);
+  addRealRema();
 }
 
 
@@ -966,23 +937,8 @@ void addCxmaCxma(void) {
  * \return void
  ***********************************************/
 void addCxmaShoI(void) {
-  complex34Matrix_t ym;
-  real_t y, x;
-
-  linkToComplexMatrixRegister(REGISTER_Y, &ym);
-
-  const uint16_t rows = ym.header.matrixRows;
-  const uint16_t cols = ym.header.matrixColumns;
-  int32_t i;
-
-  convertShortIntegerRegisterToReal(REGISTER_X, &x, &ctxtReal39);
-  for(i = 0; i < cols * rows; ++i) {
-    real34ToReal(VARIABLE_REAL34_DATA(&ym.matrixElements[i]), &y);
-    realAdd(&y, &x, &y, &ctxtReal39);
-    roundToSignificantDigits(&y, &y, significantDigits == 0 ? 34 : significantDigits, &ctxtReal39);
-    realToReal34(&y, VARIABLE_REAL34_DATA(&ym.matrixElements[i]));
-  }
-  fnSwapXY(NOPARAM);
+  convertShortIntegerRegisterToReal34Register(REGISTER_X, REGISTER_X);
+  addCxmaReal();
 }
 
 
@@ -994,22 +950,8 @@ void addCxmaShoI(void) {
  * \return void
  ***********************************************/
 void addShoICxma(void) {
-  complex34Matrix_t xm;
-  real_t y, x;
-
-  linkToComplexMatrixRegister(REGISTER_X, &xm);
-
-  const uint16_t rows = xm.header.matrixRows;
-  const uint16_t cols = xm.header.matrixColumns;
-  int32_t i;
-
-  convertShortIntegerRegisterToReal(REGISTER_Y, &y, &ctxtReal39);
-  for(i = 0; i < cols * rows; ++i) {
-    real34ToReal(VARIABLE_REAL34_DATA(&xm.matrixElements[i]), &x);
-    realAdd(&y, &x, &x, &ctxtReal39);
-    roundToSignificantDigits(&x, &x, significantDigits == 0 ? 34 : significantDigits, &ctxtReal39);
-    realToReal34(&x, VARIABLE_REAL34_DATA(&xm.matrixElements[i]));
-  }
+  convertShortIntegerRegisterToReal34Register(REGISTER_Y, REGISTER_Y);
+  addRealCxma();
 }
 
 
