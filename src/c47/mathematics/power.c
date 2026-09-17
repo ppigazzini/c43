@@ -143,8 +143,8 @@ static void powLonI(void) {
     real34Copy(&reciprocal, REGISTER_REAL34_DATA(REGISTER_X));
     goto finish2;
   }
-  else if((longIntegerCompareInt(exponent, -2) == 0 || longIntegerCompareInt(exponent, -3) == 0)
-          && powerLongIntegerToReal34(base, longIntegerCompareInt(exponent, -2) == 0 ? -2 : -3, &exactPower)) {
+  else if((longIntegerCompareInt(exponent, -2) == 0 || longIntegerCompareInt(exponent, -3) == 0 || longIntegerCompareInt(exponent, -4) == 0)
+          && powerLongIntegerToReal34(base, longIntegerCompareInt(exponent, -2) == 0 ? -2 : longIntegerCompareInt(exponent, -3) == 0 ? -3 : -4, &exactPower)) {
     reallocateRegister(REGISTER_X, dtReal34, REAL34_SIZE_IN_BLOCKS, amNone);
     real34Copy(&exactPower, REGISTER_REAL34_DATA(REGISTER_X));
     goto finish2;
@@ -184,9 +184,11 @@ static void powReal(void) {
 
   if(getRegisterDataType(REGISTER_Y) == dtLongInteger && getRegisterDataType(REGISTER_X) == dtReal34
      && (real34CompareAbsEqual(REGISTER_REAL34_DATA(REGISTER_X), const34_2)
-         || real34CompareAbsEqual(REGISTER_REAL34_DATA(REGISTER_X), const34_3))) {
+         || real34CompareAbsEqual(REGISTER_REAL34_DATA(REGISTER_X), const34_3)
+         || real34CompareAbsEqual(REGISTER_REAL34_DATA(REGISTER_X), const34_4))) {
     longInteger_t base;
-    int32_t exponent = real34CompareAbsEqual(REGISTER_REAL34_DATA(REGISTER_X), const34_2) ? 2 : 3;
+    int32_t exponent = real34CompareAbsEqual(REGISTER_REAL34_DATA(REGISTER_X), const34_2) ? 2
+                       : real34CompareAbsEqual(REGISTER_REAL34_DATA(REGISTER_X), const34_3) ? 3 : 4;
 
     if(real34IsNegative(REGISTER_REAL34_DATA(REGISTER_X))) {
       exponent = -exponent;

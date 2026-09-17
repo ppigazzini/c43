@@ -480,6 +480,25 @@ void xthRootReal(const real_t *yy, const real_t *xx, realContext_t *realContext)
 }
 
 
+static bool_t exactNegativeLongIntegerSquareRoot(const longInteger_t operand, bool_t reciprocal, real34_t *result) {
+  longInteger_t magnitude;
+
+  if(!longIntegerIsNegative(operand) || !getFlag(FLAG_CPXRES)) {
+    return false;
+  }
+  longIntegerInit(magnitude);
+  longIntegerCopy(operand, magnitude);
+  longIntegerSetPositiveSign(magnitude);
+  const bool_t ok = reciprocal ? reciprocalRootLongIntegerToReal34(magnitude, 2u, result)
+                               : rootLongIntegerToReal34(magnitude, 2u, result);
+  longIntegerFree(magnitude);
+  if(ok && reciprocal) {
+    real34SetNegativeSign(result);
+  }
+  return ok;
+}
+
+
 /********************************************//**
  * \brief Y(long integer) ^ 1/X(long integer) ==> X(long integer)
  *
@@ -519,8 +538,16 @@ static void doXthRootLonI(void) {
     goto end2;
   }
 
-  if((longIntegerCompareInt(exponent, -2) == 0 || longIntegerCompareInt(exponent, -3) == 0)
-     && reciprocalRootLongIntegerToReal34(base, longIntegerCompareInt(exponent, -2) == 0 ? 2u : 3u, &exactRoot)) {
+  if((longIntegerCompareInt(exponent, 2) == 0 || longIntegerCompareInt(exponent, -2) == 0)
+     && exactNegativeLongIntegerSquareRoot(base, longIntegerIsNegative(exponent), &exactRoot)) {
+    reallocateRegister(REGISTER_X, dtComplex34, COMPLEX34_SIZE_IN_BLOCKS, amNone);
+    real34Copy(const34_0, REGISTER_REAL34_DATA(REGISTER_X));
+    real34Copy(&exactRoot, REGISTER_IMAG34_DATA(REGISTER_X));
+    goto end2;
+  }
+
+  if((longIntegerCompareInt(exponent, -2) == 0 || longIntegerCompareInt(exponent, -3) == 0 || longIntegerCompareInt(exponent, -4) == 0)
+     && reciprocalRootLongIntegerToReal34(base, longIntegerCompareInt(exponent, -2) == 0 ? 2u : longIntegerCompareInt(exponent, -3) == 0 ? 3u : 4u, &exactRoot)) {
     reallocateRegister(REGISTER_X, dtReal34, REAL34_SIZE_IN_BLOCKS, amNone);
     real34Copy(&exactRoot, REGISTER_REAL34_DATA(REGISTER_X));
     goto end2;
@@ -553,7 +580,7 @@ static void doXthRootLonI(void) {
         }
       }
     }
-    if((exp == 2 || exp == 3) && rootLongIntegerToReal34(base, exp, &exactRoot)) {
+    if(exp >= 2 && exp <= 4 && rootLongIntegerToReal34(base, exp, &exactRoot)) {
       reallocateRegister(REGISTER_X, dtReal34, REAL34_SIZE_IN_BLOCKS, amNone);
       real34Copy(&exactRoot, REGISTER_REAL34_DATA(REGISTER_X));
       goto end2;
@@ -608,18 +635,29 @@ static void doXthRootReal(void) {
 
   if(getRegisterDataType(REGISTER_Y) == dtLongInteger && getRegisterDataType(REGISTER_X) == dtReal34
      && (real34CompareAbsEqual(REGISTER_REAL34_DATA(REGISTER_X), const34_2)
-         || real34CompareAbsEqual(REGISTER_REAL34_DATA(REGISTER_X), const34_3))) {
+         || real34CompareAbsEqual(REGISTER_REAL34_DATA(REGISTER_X), const34_3)
+         || real34CompareAbsEqual(REGISTER_REAL34_DATA(REGISTER_X), const34_4))) {
     longInteger_t operand;
-    const uint32_t order = real34CompareAbsEqual(REGISTER_REAL34_DATA(REGISTER_X), const34_2) ? 2u : 3u;
+    const uint32_t order = real34CompareAbsEqual(REGISTER_REAL34_DATA(REGISTER_X), const34_2) ? 2u
+                           : real34CompareAbsEqual(REGISTER_REAL34_DATA(REGISTER_X), const34_3) ? 3u : 4u;
 
     convertLongIntegerRegisterToLongInteger(REGISTER_Y, operand);
-    const bool_t exactRoot = real34IsNegative(REGISTER_REAL34_DATA(REGISTER_X))
-                             ? reciprocalRootLongIntegerToReal34(operand, order, &exactResult)
-                             : rootLongIntegerToReal34(operand, order, &exactResult);
+    const bool_t reciprocal = real34IsNegative(REGISTER_REAL34_DATA(REGISTER_X));
+    const bool_t complexSquareRoot = order == 2u && exactNegativeLongIntegerSquareRoot(operand, reciprocal, &exactResult);
+    const bool_t exactRoot = complexSquareRoot
+                             || (reciprocal ? reciprocalRootLongIntegerToReal34(operand, order, &exactResult)
+                                            : rootLongIntegerToReal34(operand, order, &exactResult));
     longIntegerFree(operand);
     if(exactRoot) {
-      reallocateRegister(REGISTER_X, dtReal34, REAL34_SIZE_IN_BLOCKS, amNone);
-      real34Copy(&exactResult, REGISTER_REAL34_DATA(REGISTER_X));
+      if(complexSquareRoot) {
+        reallocateRegister(REGISTER_X, dtComplex34, COMPLEX34_SIZE_IN_BLOCKS, amNone);
+        real34Copy(const34_0, REGISTER_REAL34_DATA(REGISTER_X));
+        real34Copy(&exactResult, REGISTER_IMAG34_DATA(REGISTER_X));
+      }
+      else {
+        reallocateRegister(REGISTER_X, dtReal34, REAL34_SIZE_IN_BLOCKS, amNone);
+        real34Copy(&exactResult, REGISTER_REAL34_DATA(REGISTER_X));
+      }
       return;
     }
   }

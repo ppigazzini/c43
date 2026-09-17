@@ -100,13 +100,13 @@ avoids rounding a wide denominator before division and also avoids a p39
 quotient followed by the selected Real34 conversion. Zero, infinity, and NaN
 continue through the existing special-value branches.
 
-Exponents `2`, `3`, `-2` and `-3` use a bounded extension of this exact path
-when the base is a LongInteger. GMP forms the square or cube without first
-shortening the base. Positive exponents convert that exact integer to Real34
-once; negative exponents use it as the denominator of the exact scaled-integer
-quotient. This covers the common small powers without an unbounded temporary
-or a chained p34 calculation. Other integral powers retain their established
-integer or p39 route.
+Exponents from `2` through `4` and from `-2` through `-4` use a bounded
+extension of this exact path when the base is a LongInteger. GMP forms the
+exact bounded power without first shortening the base. Positive exponents
+convert that exact integer to Real34 once; negative exponents use it as the
+denominator of the exact scaled-integer quotient. This covers the common small
+powers without an unbounded temporary or a chained p34 calculation. Other
+integral powers retain their established integer or p39 route.
 
 Exact integer identities and small powers round their coefficient or quotient
 directly to `SDIGS` when it is active. This avoids a 34-digit intermediate
