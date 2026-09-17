@@ -1284,7 +1284,7 @@ void divShoIShoI(void) {
  * \return void
  ***********************************************/
 void divShoIReal(void) {
-  real_t y, x;
+  real_t y;
 
   setRegisterAngularMode(REGISTER_X, amNone);
   convertShortIntegerRegisterToReal(REGISTER_Y, &y, &ctxtReal39);
@@ -1315,9 +1315,8 @@ void divShoIReal(void) {
   }
 
   else {
-    real34ToReal(REGISTER_REAL34_DATA(REGISTER_X), &x);
-    realDivide(&y, &x, &x, &ctxtReal39);
-    convertRealToReal34ResultRegister(&x, REGISTER_X);
+    convertShortIntegerRegisterToReal34Register(REGISTER_Y, REGISTER_Y);
+    real34Divide(REGISTER_REAL34_DATA(REGISTER_Y), REGISTER_REAL34_DATA(REGISTER_X), REGISTER_REAL34_DATA(REGISTER_X));
   }
 }
 
@@ -1334,9 +1333,9 @@ void divRealShoI(void) {
   angularMode_t yAngularMode;
 
   convertShortIntegerRegisterToReal(REGISTER_X, &x, &ctxtReal39);
-  reallocateRegister(REGISTER_X, dtReal34, 0, amNone);
 
   if(realIsZero(&x)) {
+    reallocateRegister(REGISTER_X, dtReal34, 0, amNone);
     if(real34IsZero(REGISTER_REAL34_DATA(REGISTER_Y))) {
       if(getSystemFlag(FLAG_SPCRES)) {
         convertRealToReal34ResultRegister(const_NaN, REGISTER_X);
@@ -1362,14 +1361,15 @@ void divRealShoI(void) {
   }
 
   else {
-    real34ToReal(REGISTER_REAL34_DATA(REGISTER_Y), &y);
     yAngularMode = getRegisterAngularMode(REGISTER_Y);
 
     if(yAngularMode == amNone) {
-      realDivide(&y, &x, &x, &ctxtReal39);
-      convertRealToReal34ResultRegister(&x, REGISTER_X);
+      convertShortIntegerRegisterToReal34Register(REGISTER_X, REGISTER_X);
+      real34Divide(REGISTER_REAL34_DATA(REGISTER_Y), REGISTER_REAL34_DATA(REGISTER_X), REGISTER_REAL34_DATA(REGISTER_X));
     }
     else {
+      real34ToReal(REGISTER_REAL34_DATA(REGISTER_Y), &y);
+      reallocateRegister(REGISTER_X, dtReal34, 0, amNone);
       convertAngleFromTo(&y, yAngularMode, currentAngularMode, &ctxtReal39);
       realDivide(&y, &x, &x, &ctxtReal39);
       convertRealToReal34ResultRegister(&x, REGISTER_X);
