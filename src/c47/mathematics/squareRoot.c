@@ -67,6 +67,7 @@ static void sqrtReal(void) {
 //input in X, output in X
 void rootLonI(int32_t n) {
   longInteger_t lgInt, rem, root;
+  real34_t roundedRoot;
 
   if(!getRegisterAsLongInt(REGISTER_X, lgInt, NULL)) {
     goto end;
@@ -84,6 +85,11 @@ void rootLonI(int32_t n) {
     }
     longIntegerFree(rem);
     longIntegerFree(root);
+  }
+  if(rootLongIntegerToReal34(lgInt, n, &roundedRoot)) {
+    reallocateRegister(REGISTER_X, dtReal34, REAL34_SIZE_IN_BLOCKS, amNone);
+    real34Copy(&roundedRoot, REGISTER_REAL34_DATA(REGISTER_X));
+    goto end;
   }
   //fall through to Real calculation with errors
   if(n == 2) {

@@ -7,8 +7,8 @@ This analysis covers the two `sqrtReal` routes which apply one square-root opera
 * a non-negative real result;
 * the positive imaginary component produced for a negative real when `CPXRES` is set.
 
-The general complex kernel `sqrtCplx`, short integers, long integers and matrix functions need separate analyses. The non-square long-integer fallback enters
-`sqrtReal`, so retaining `ctxtReal39` also preserves that route.
+The general complex kernel `sqrtCplx`, short integers and matrix functions need separate analyses. Non-square LongInteger inputs now use the exact route described
+below rather than first being shortened to a decNumber value.
 
 ## Recommendation
 
@@ -78,6 +78,28 @@ half-up and half-down select the same neighbour.
 This alternative removes the accepted boundary differences but adds a 68-digit multiplication, comparison and possible next-value operation for every directed
 result. It is not applied because the boundary differences are excluded from the requested change. It remains available if correctly rounded directed square root
 becomes a separate requirement.
+
+## LongInteger inputs
+
+A fixed decNumber input conversion cannot cover an arbitrarily wide LongInteger. For example, the exact square roots of `10^80+1` and `10^80-1` lie immediately
+above and below `10^40`; converting either integer to p75 first loses that distinction. The revised LongInteger route obtains the 34-digit root coefficient directly
+with GMP.
+
+For a positive integer with `d` decimal digits, let `q=floor((d-1)/2)` and `S=33-q`. The lower Real34 coefficient is
+
+```text
+c = floor(sqrt(N) * 10^S).
+```
+
+When `S` is non-negative, `c` is the integer square root of `N*10^(2S)`. When it is negative, it is the integer square root after division by `10^(-2S)`. The GMP
+remainders record whether the result is exact. Directed rounding follows that exactness and the selected mode. For a nearest mode, the comparison
+
+```text
+4*N*10^(2*max(S,0))  ?  (2c+1)^2*10^(2*max(-S,0))
+```
+
+locates the exact root relative to the midpoint without floating-point arithmetic. The selected coefficient is then converted to Real34 exactly once. Perfect
+integer squares keep the pre-existing LongInteger result.
 
 ## Validation
 

@@ -505,6 +505,106 @@ void addSubtractScaledLongIntegers(const longInteger_t first, int32_t firstExpon
 
 
 /********************************************//**
+ * \brief Rounds a positive square root or signed cube root of a long integer directly to Real34
+ *
+ * \param[in] operand integer radicand
+ * \param[in] order root order, either two or three
+ * \param[out] result correctly rounded Real34 result
+ * \return true for a supported radicand and order, otherwise false
+ ***********************************************/
+bool_t rootLongIntegerToReal34(const longInteger_t operand, uint32_t order, real34_t *result) {
+  if((order != 2u && order != 3u) || longIntegerIsZero(operand) || (order == 2u && longIntegerIsNegative(operand))) {
+    return false;
+  }
+
+  const bool_t negative = longIntegerIsNegative(operand);
+  int64_t decimalScale;
+  longInteger_t magnitude, scale, scaled, discarded, coefficient, remainder;
+  longInteger_t midpoint, midpointPower, comparison;
+
+  longIntegerInit(magnitude);
+  longIntegerCopy(operand, magnitude);
+  longIntegerSetPositiveSign(magnitude);
+  const uint32_t digits = exactLongIntegerDecimalDigits(magnitude);
+  decimalScale = 33 - (int64_t)((digits - 1u) / order);
+  const uint64_t scalePower = order * (uint64_t)(decimalScale < 0 ? -decimalScale : decimalScale);
+  if(scalePower > UINT32_MAX || decimalScale < INT32_MIN || decimalScale > INT32_MAX) {
+    longIntegerFree(magnitude);
+    return false;
+  }
+
+  longIntegerInit(scale);
+  longIntegerInit(scaled);
+  longIntegerInit(discarded);
+  longIntegerInit(coefficient);
+  longIntegerInit(remainder);
+  longIntegerPowerUIntUInt(10u, (uint32_t)scalePower, scale);
+  if(decimalScale >= 0) {
+    longIntegerMultiplyUnbounded(magnitude, scale, scaled);
+  }
+  else {
+    longIntegerDivideQuotientRemainder(magnitude, scale, scaled, discarded);
+  }
+  mpz_rootrem(coefficient, remainder, scaled, order);
+  const bool_t inexact = !longIntegerIsZero(remainder) || !longIntegerIsZero(discarded);
+
+  bool_t increment = false;
+  if(inexact) {
+    const enum rounding mode = roundingModeTable[roundingMode];
+
+    if(mode == DEC_ROUND_HALF_EVEN || mode == DEC_ROUND_HALF_UP || mode == DEC_ROUND_HALF_DOWN) {
+      longIntegerInit(midpoint);
+      longIntegerInit(midpointPower);
+      longIntegerInit(comparison);
+      longIntegerMultiplyUInt(coefficient, 2u, midpoint);
+      longIntegerAddUInt(midpoint, 1u, midpoint);
+      mpz_pow_ui(midpointPower, midpoint, order);
+      longIntegerMultiplyUInt(magnitude, 1u << order, comparison);
+      if(decimalScale >= 0) {
+        longIntegerMultiplyUnbounded(comparison, scale, comparison);
+      }
+      else {
+        longIntegerMultiplyUnbounded(midpointPower, scale, midpointPower);
+      }
+      const int32_t midpointComparison = longIntegerCompare(comparison, midpointPower);
+      increment = midpointComparison > 0
+                  || (midpointComparison == 0
+                      && (mode == DEC_ROUND_HALF_UP || (mode == DEC_ROUND_HALF_EVEN && longIntegerIsOdd(coefficient))));
+      longIntegerFree(comparison);
+      longIntegerFree(midpointPower);
+      longIntegerFree(midpoint);
+    }
+    else if(mode == DEC_ROUND_UP) {
+      increment = true;
+    }
+    else if(mode == DEC_ROUND_CEILING) {
+      increment = !negative;
+    }
+    else if(mode == DEC_ROUND_FLOOR) {
+      increment = negative;
+    }
+  }
+
+  if(increment) {
+    longIntegerAddUInt(coefficient, 1u, coefficient);
+  }
+  if(negative) {
+    longIntegerChangeSign(coefficient);
+  }
+  convertScaledLongIntegerToReal34(coefficient, -(int32_t)decimalScale, result);
+
+  longIntegerFree(remainder);
+  longIntegerFree(coefficient);
+  longIntegerFree(discarded);
+  longIntegerFree(scaled);
+  longIntegerFree(scale);
+  longIntegerFree(magnitude);
+  return true;
+}
+
+
+
+/********************************************//**
  * \brief Adds or subtracts a long integer and a finite Real34 exactly before the Real34 conversion
  *
  * \param[in] integerRegister long integer source register
