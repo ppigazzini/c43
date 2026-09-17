@@ -573,6 +573,21 @@ static void doXthRootShoI(void) {
 static void doXthRootReal(void) {
   real_t x, y;
 
+  if(getRegisterDataType(REGISTER_Y) == dtReal34 && real34IsZero(REGISTER_REAL34_DATA(REGISTER_Y))
+     && real34IsNegative(REGISTER_REAL34_DATA(REGISTER_Y))) {
+    real34_t signedZero;
+
+    if(!getRegisterAsReal(REGISTER_X, &x)) {
+      return;
+    }
+    if(!realIsSpecial(&x) && realCompareGreaterThan(&x, const_0)) {
+      real34Copy(REGISTER_REAL34_DATA(REGISTER_Y), &signedZero);
+      reallocateRegister(REGISTER_X, dtReal34, REAL34_SIZE_IN_BLOCKS, amNone);
+      real34Copy(&signedZero, REGISTER_REAL34_DATA(REGISTER_X));
+      return;
+    }
+  }
+
   if(!getRegisterAsReal(REGISTER_X, &x) || !getRegisterAsReal(REGISTER_Y, &y)) {
     return;
   }
@@ -620,5 +635,17 @@ static void doXthRootCplx(void) {                       //checked
  * \return void
  ***********************************************/
 void fnXthRoot(uint16_t unusedButMandatoryParameter) {
+  real_t order;
+  bool_t preserveNegativeZero = getRegisterDataType(REGISTER_Y) == dtReal34
+                                && real34IsZero(REGISTER_REAL34_DATA(REGISTER_Y))
+                                && real34IsNegative(REGISTER_REAL34_DATA(REGISTER_Y))
+                                && getRegisterAsRealQuiet(REGISTER_X, &order)
+                                && !realIsSpecial(&order)
+                                && realCompareGreaterThan(&order, const_0);
+
   processIntRealComplexDyadicFunction(&doXthRootReal, &doXthRootCplx, &doXthRootShoI, &doXthRootLonI);
+  if(preserveNegativeZero && lastErrorCode == ERROR_NONE && getRegisterDataType(REGISTER_X) == dtReal34
+     && real34IsZero(REGISTER_REAL34_DATA(REGISTER_X))) {
+    real34SetNegativeSign(REGISTER_REAL34_DATA(REGISTER_X));
+  }
 }
