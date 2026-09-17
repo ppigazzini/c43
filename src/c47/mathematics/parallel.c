@@ -12,9 +12,35 @@
 /* real34 || ...                                                                                                                                                                          */
 /******************************************************************************************************************************************************************************************/
 
-static bool_t parallelExactRegisters(real34_t *result) {
+static void parallelResultContext(realContext_t *realContext) {
+  *realContext = ctxtReal34;
+  if(significantDigits > 0 && significantDigits < 34) {
+    realContext->digits = significantDigits;
+  }
+}
+
+
+
+static bool_t parallelExactRegister(calcRegister_t regist, real_t *result) {
+  int32_t exponent;
+  longInteger_t coefficient;
+  realContext_t realContext;
+
+  if(!convertRegisterToScaledLongInteger(regist, coefficient, &exponent)) {
+    return false;
+  }
+  parallelResultContext(&realContext);
+  convertScaledLongIntegerToReal(coefficient, exponent, result, &realContext);
+  longIntegerFree(coefficient);
+  return true;
+}
+
+
+
+static bool_t parallelExactRegisters(real_t *result) {
   int32_t xExponent, yExponent, sumExponent;
   longInteger_t x, y, product, sum;
+  realContext_t realContext;
 
   if(!convertRegisterToScaledLongInteger(REGISTER_X, x, &xExponent)) {
     return false;
@@ -32,7 +58,8 @@ static bool_t parallelExactRegisters(real34_t *result) {
   longIntegerInit(product);
   longIntegerMultiplyUnbounded(x, y, product);
   addSubtractScaledLongIntegers(x, xExponent, y, yExponent, false, sum, &sumExponent);
-  const bool_t ok = divideScaledLongIntegersToReal34(product, xExponent + yExponent, false, sum, sumExponent, result);
+  parallelResultContext(&realContext);
+  const bool_t ok = divideScaledLongIntegersToReal(product, xExponent + yExponent, false, sum, sumExponent, result, &realContext);
   longIntegerFree(sum);
   longIntegerFree(product);
   longIntegerFree(y);
@@ -48,25 +75,22 @@ static bool_t parallelExactRegisters(real34_t *result) {
  ***********************************************/
 static void doParallelReal(void) {
   real_t y, x, product;
-  real34_t exactResult;
+  real_t exactResult;
   const uint32_t typeX = getRegisterDataType(REGISTER_X);
   const uint32_t typeY = getRegisterDataType(REGISTER_Y);
 
   if(typeX == dtLongInteger && typeY == dtReal34 && real34IsInfinite(REGISTER_REAL34_DATA(REGISTER_Y))) {
-    convertLongIntegerRegisterToReal34(REGISTER_X, &exactResult);
-    reallocateRegister(REGISTER_X, dtReal34, REAL34_SIZE_IN_BLOCKS, amNone);
-    real34Copy(&exactResult, REGISTER_REAL34_DATA(REGISTER_X));
+    parallelExactRegister(REGISTER_X, &exactResult);
+    convertRealToResultRegister(&exactResult, REGISTER_X, amNone);
     return;
   }
   if(typeY == dtLongInteger && typeX == dtReal34 && real34IsInfinite(REGISTER_REAL34_DATA(REGISTER_X))) {
-    convertLongIntegerRegisterToReal34(REGISTER_Y, &exactResult);
-    reallocateRegister(REGISTER_X, dtReal34, REAL34_SIZE_IN_BLOCKS, amNone);
-    real34Copy(&exactResult, REGISTER_REAL34_DATA(REGISTER_X));
+    parallelExactRegister(REGISTER_Y, &exactResult);
+    convertRealToResultRegister(&exactResult, REGISTER_X, amNone);
     return;
   }
   if((typeX == dtLongInteger || typeY == dtLongInteger) && parallelExactRegisters(&exactResult)) {
-    reallocateRegister(REGISTER_X, dtReal34, REAL34_SIZE_IN_BLOCKS, amNone);
-    real34Copy(&exactResult, REGISTER_REAL34_DATA(REGISTER_X));
+    convertRealToResultRegister(&exactResult, REGISTER_X, amNone);
     return;
   }
 

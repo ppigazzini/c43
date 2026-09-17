@@ -108,6 +108,10 @@ quotient. This covers the common small powers without an unbounded temporary
 or a chained p34 calculation. Other integral powers retain their established
 integer or p39 route.
 
+Exact integer identities and small powers round their coefficient or quotient
+directly to `SDIGS` when it is active. This avoids a 34-digit intermediate
+midpoint followed by a second rounding to the configured result precision.
+
 ## Finite complex power
 
 For `z=a+ib` and `q=c+id`, the principal value is

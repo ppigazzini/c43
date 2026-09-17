@@ -9,6 +9,12 @@
 In: FL_SPCRES=0 FL_CPXRES=0 SD=0 RMODE=0 IM=2compl SS=4 WS=64
 Func: fnParallel
 
+; Exact mixed values round directly to the configured result precision.
+In:  SD=3 RMODE=0 FL_ASLIFT=0 FL_CPXRES=0 RY=LonI:"1" RX=Real:"-200.9999999999999999999999999999999"
+Out: EC=0 FL_CPXRES=0 FL_ASLIFT=1 RL=Real:"-200.9999999999999999999999999999999" RX=Real:"1.01"
+
+In:  SD=0
+
 
 
 ;=======================================

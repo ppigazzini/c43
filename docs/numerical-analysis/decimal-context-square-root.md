@@ -82,10 +82,10 @@ becomes a separate requirement.
 ## LongInteger inputs
 
 A fixed decNumber input conversion cannot cover an arbitrarily wide LongInteger. For example, the exact square roots of `10^80+1` and `10^80-1` lie immediately
-above and below `10^40`; converting either integer to p75 first loses that distinction. The revised LongInteger route obtains the 34-digit root coefficient directly
+above and below `10^40`; converting either integer to p75 first loses that distinction. The revised LongInteger route obtains the result-width root coefficient directly
 with GMP.
 
-For a positive integer with `d` decimal digits, let `q=floor((d-1)/2)` and `S=33-q`. The lower Real34 coefficient is
+For a positive integer with `d` decimal digits and target precision `p`, let `q=floor((d-1)/2)` and `S=p-1-q`. The lower result coefficient is
 
 ```text
 c = floor(sqrt(N) * 10^S).
@@ -98,8 +98,9 @@ remainders record whether the result is exact. Directed rounding follows that ex
 4*N*10^(2*max(S,0))  ?  (2c+1)^2*10^(2*max(-S,0))
 ```
 
-locates the exact root relative to the midpoint without floating-point arithmetic. The selected coefficient is then converted to Real34 exactly once. Perfect
-integer squares keep the pre-existing LongInteger result.
+locates the exact root relative to the midpoint without floating-point arithmetic. The selected coefficient is then converted to Real34 exactly once. With `SDIGS`
+active, `p` is that configured precision, so no 34-digit intermediate can create a second-rounding midpoint. Perfect integer squares keep the pre-existing
+LongInteger result.
 
 ## Validation
 

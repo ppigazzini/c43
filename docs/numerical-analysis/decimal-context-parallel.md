@@ -20,7 +20,7 @@ outside its claims.
 
 Those bounds assume exact Real34 inputs. A wider LongInteger can lose a small nonzero `x+y` even during p75 conversion and turn a finite near-pole result into a
 false pole. When either real scalar operand is a LongInteger, the revised route unpacks any Real34 operand to its exact coefficient and exponent, forms `xy` and
-`x+y` with GMP, and performs one correctly rounded Real34 quotient. A single infinite operand selects the finite LongInteger through direct Real34 conversion, so
+`x+y` with GMP, and performs one quotient rounded directly to the configured result precision. A single infinite operand selects the finite LongInteger through direct conversion, so
 that limit case also avoids pre-rounding. The ordinary Real34 and complex routes retain their established work contexts.
 
 The matrix dispatch applies these same scalar kernels element by element. It introduces no further decimal operations, so the bounds and special-value rules below
@@ -202,7 +202,8 @@ premature working exception.
 ## Rounding modes and special values
 
 The 39- and 75-digit work uses round-to-nearest-even. Final conversion applies the configured half-even, half-up, half-down, away-from-zero, toward-zero, ceiling,
-or floor mode. The file-driven cases exercise every mode. The finite error bounds precede that conversion and do not depend on the selected final mode.
+or floor mode. Exact mixed-LongInteger quotients also round directly to `SDIGS` when it is active, avoiding a 34-digit intermediate midpoint. The file-driven cases
+exercise every mode. The finite error bounds precede that conversion and do not depend on the selected final mode.
 
 Special values are handled before finite arithmetic:
 
