@@ -40,6 +40,7 @@
   bool_t convertReal34ToScaledLongInteger                    (const real34_t *real34, longInteger_t coefficient, int32_t *exponent);
   void convertScaledLongIntegerToReal34                      (const longInteger_t coefficient, int32_t exponent, real34_t *real34);
   bool_t addSubtractLongIntegerReal34                        (calcRegister_t integerRegister, const real34_t *real34, bool_t integerFirst, bool_t subtract, real34_t *result);
+  bool_t multiplyLongIntegerReal34                           (calcRegister_t integerRegister, const real34_t *real34, real34_t *result);
   void convertRealToLongInteger                              (const real_t *real, longInteger_t lgInt, enum rounding mode);
   void convertRealToLongIntegerRegister                      (const real_t *real, calcRegister_t dest, enum rounding mode);
   void realToIntegralValue                                   (const real_t *source, real_t *destination, enum rounding mode, realContext_t *realContext);

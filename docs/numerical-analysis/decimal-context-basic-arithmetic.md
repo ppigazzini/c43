@@ -80,6 +80,14 @@ component of a complex value.  The route avoids an initial p39 conversion
 which can erase a small cancellation residue.  Angle-tagged operands retain
 the p39 conversion chain because angular-unit conversion is also required.
 
+Mixed long-integer multiplication uses the same scaled-coefficient model. The
+integer and each finite Real34 component are multiplied exactly with an
+unbounded internal integer, then converted directly to Real34. This removes
+the Long-to-p39 pre-rounding and leaves one result conversion. Signed zero is
+the exclusive-or of the operand signs. NaN and infinity retain the established
+decimal path, and angle-tagged scalar multiplication retains its p39 unit-
+conversion chain.
+
 ## Multiplication and division contexts
 
 The public context choices are:
@@ -214,6 +222,11 @@ infinity, matrix overflow restoration, matrix dimension errors, mixed scalar
 routes and both matrix types.  Further cases cancel an 80-digit long integer
 against `1e79`, leaving `+1` or `-1` in both operand orders and in real and
 complex results.
+
+The mixed multiplication cases cover all seven rounding modes in both scalar
+operand orders, both complex-scalar orders, and the three signed-zero sign
+combinations. The exact products distinguish a nonzero discarded tail from a
+false midpoint or false lattice value introduced by a p39 integer conversion.
 
 As a width discriminator, an isolated p33 mutation of `addRealReal` fails five
 addition cases; the corresponding `subRealReal` mutation fails five subtraction
