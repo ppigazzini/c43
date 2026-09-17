@@ -23,6 +23,18 @@ TO_QSPI void (* const multiplication[NUMBER_OF_DATA_TYPES_FOR_CALCULATIONS][NUMB
 };
 
 
+static void multiplyLongIntegerMatrixElement(calcRegister_t integerRegister, const real_t *integer, real34_t *element) {
+  if(!multiplyLongIntegerReal34(integerRegister, element, element)) {
+    real_t value;
+
+    real34ToReal(element, &value);
+    realMultiply(integer, &value, &value, &ctxtReal39);
+    roundToSignificantDigits(&value, &value, significantDigits == 0 ? 34 : significantDigits, &ctxtReal39);
+    realToReal34(&value, element);
+  }
+}
+
+
 
 /********************************************//**
  * \brief Data type error in multiplication
@@ -366,14 +378,14 @@ void mulTimeLonI(void) {
  * \return void
  ***********************************************/
 void mulLonIRema(void) {
-  real34Matrix_t matrix, res;
+  real34Matrix_t matrix;
   real_t y;
 
   convertLongIntegerRegisterToReal(REGISTER_Y, &y, &ctxtReal39);
   linkToRealMatrixRegister(REGISTER_X, &matrix);
-  _multiplyRealMatrix(&matrix, &y, &res, &ctxtReal39);
-  convertReal34MatrixToReal34MatrixRegister(&res, REGISTER_X);
-  realMatrixFree(&res);
+  for(int32_t i = 0; i < matrix.header.matrixColumns * matrix.header.matrixRows; ++i) {
+    multiplyLongIntegerMatrixElement(REGISTER_Y, &y, &matrix.matrixElements[i]);
+  }
 }
 
 
@@ -385,14 +397,15 @@ void mulLonIRema(void) {
  * \return void
  ***********************************************/
 void mulRemaLonI(void) {
-  real34Matrix_t matrix, res;
+  real34Matrix_t matrix;
   real_t x;
 
   convertLongIntegerRegisterToReal(REGISTER_X, &x, &ctxtReal39);
   linkToRealMatrixRegister(REGISTER_Y, &matrix);
-  _multiplyRealMatrix(&matrix, &x, &res, &ctxtReal39);
-  convertReal34MatrixToReal34MatrixRegister(&res, REGISTER_X);
-  realMatrixFree(&res);
+  for(int32_t i = 0; i < matrix.header.matrixColumns * matrix.header.matrixRows; ++i) {
+    multiplyLongIntegerMatrixElement(REGISTER_X, &x, &matrix.matrixElements[i]);
+  }
+  fnSwapXY(NOPARAM);
 }
 
 
@@ -404,14 +417,15 @@ void mulRemaLonI(void) {
  * \return void
  ***********************************************/
 void mulLonICxma(void) {
-  complex34Matrix_t matrix, res;
+  complex34Matrix_t matrix;
   real_t y;
 
   convertLongIntegerRegisterToReal(REGISTER_Y, &y, &ctxtReal39);
   linkToComplexMatrixRegister(REGISTER_X, &matrix);
-  _multiplyComplexMatrix(&matrix, &y, const_0, &res, &ctxtReal39);
-  convertComplex34MatrixToComplex34MatrixRegister(&res, REGISTER_X);
-  complexMatrixFree(&res);
+  for(int32_t i = 0; i < matrix.header.matrixColumns * matrix.header.matrixRows; ++i) {
+    multiplyLongIntegerMatrixElement(REGISTER_Y, &y, VARIABLE_REAL34_DATA(&matrix.matrixElements[i]));
+    multiplyLongIntegerMatrixElement(REGISTER_Y, &y, VARIABLE_IMAG34_DATA(&matrix.matrixElements[i]));
+  }
 }
 
 
@@ -423,14 +437,16 @@ void mulLonICxma(void) {
  * \return void
  ***********************************************/
 void mulCxmaLonI(void) {
-  complex34Matrix_t matrix, res;
-  real_t y;
+  complex34Matrix_t matrix;
+  real_t x;
 
-  convertLongIntegerRegisterToReal(REGISTER_X, &y, &ctxtReal39);
+  convertLongIntegerRegisterToReal(REGISTER_X, &x, &ctxtReal39);
   linkToComplexMatrixRegister(REGISTER_Y, &matrix);
-  _multiplyComplexMatrix(&matrix, &y, const_0, &res, &ctxtReal39);
-  convertComplex34MatrixToComplex34MatrixRegister(&res, REGISTER_X);
-  complexMatrixFree(&res);
+  for(int32_t i = 0; i < matrix.header.matrixColumns * matrix.header.matrixRows; ++i) {
+    multiplyLongIntegerMatrixElement(REGISTER_X, &x, VARIABLE_REAL34_DATA(&matrix.matrixElements[i]));
+    multiplyLongIntegerMatrixElement(REGISTER_X, &x, VARIABLE_IMAG34_DATA(&matrix.matrixElements[i]));
+  }
+  fnSwapXY(NOPARAM);
 }
 
 
