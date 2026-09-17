@@ -822,6 +822,7 @@ void fnLoadProgram(uint16_t unusedButMandatoryParameter) {
     }
     if (_delEndNeeded()) {
       firstFreeProgramByte -= 2;
+      freeProgramBytes += 2;
       *(firstFreeProgramByte    ) = 0xffu;
       *(firstFreeProgramByte + 1) = 0xffu;
     }
