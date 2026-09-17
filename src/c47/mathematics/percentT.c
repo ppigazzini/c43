@@ -50,8 +50,13 @@ static bool_t percentTReal(real_t *xReal, real_t *yReal, real_t *rReal, realCont
 void fnPercentT(uint16_t unusedButMandatoryParameter) {
   real_t xReal, yReal;
   real_t rReal;
+  real34_t exactResult;
+  const uint32_t typeX = getRegisterDataType(REGISTER_X);
+  const uint32_t typeY = getRegisterDataType(REGISTER_Y);
+  const bool_t exactQuotient = (typeX == dtLongInteger || typeY == dtLongInteger)
+                               && divideRegisterValuesToReal34Scaled(REGISTER_X, REGISTER_Y, 2, &exactResult);
 
-  if(!getRegisterAsReal(REGISTER_X, &xReal) || !getRegisterAsReal(REGISTER_Y, &yReal)) {
+  if(!exactQuotient && (!getRegisterAsReal(REGISTER_X, &xReal) || !getRegisterAsReal(REGISTER_Y, &yReal))) {
     return;
   }
 
@@ -59,7 +64,11 @@ void fnPercentT(uint16_t unusedButMandatoryParameter) {
     return;
   }
 
-  if(percentTReal(&xReal, &yReal, &rReal, &ctxtReal34)) {
+  if(exactQuotient) {
+    reallocateRegister(REGISTER_X, dtReal34, 0, amNone);
+    real34Copy(&exactResult, REGISTER_REAL34_DATA(REGISTER_X));
+  }
+  else if(percentTReal(&xReal, &yReal, &rReal, &ctxtReal34)) {
     reallocateRegister(REGISTER_X, dtReal34, 0, amNone);
     convertRealToReal34ResultRegister(&rReal, REGISTER_X);
   }
