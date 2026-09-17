@@ -39,8 +39,9 @@ static void modLonI(void) {
 
     longIntegerInit(remainder);
     longIntegerDivideRemainder(y, x, remainder);
-    longIntegerAdd(remainder, x, remainder);
-    longIntegerDivideRemainder(remainder, x, remainder);
+    if(!longIntegerIsZero(remainder) && longIntegerSign(y) != longIntegerSign(x)) {
+      longIntegerAdd(remainder, x, remainder);
+    }
 
     convertLongIntegerToLongIntegerRegister(remainder, REGISTER_X);
 
@@ -86,8 +87,9 @@ static void modShoI(void) {
 
     longIntegerInit(remainder);
     longIntegerDivideRemainder(y, x, remainder);
-    longIntegerAdd(remainder, x, remainder);
-    longIntegerDivideRemainder(remainder, x, remainder);
+    if(!longIntegerIsZero(remainder) && longIntegerSign(y) != longIntegerSign(x)) {
+      longIntegerAdd(remainder, x, remainder);
+    }
 
     convertLongIntegerToShortIntegerRegister(remainder, baseY, REGISTER_X);
 

@@ -2,9 +2,9 @@
 
 ## Scope
 
-This analysis covers `modReal` and `rmdReal` for decimal128 values, including mixed integer/real inputs and element-wise real matrix dispatch. Integer-only operations,
-including `dblMultiplication.c` and `dblDivision.c`, are outside scope because neither file contains a decimal, complex or matrix calculation. `WP34S_Mod` and `mod2Pi`
-perform angle reduction with wider operands and remain separate tasks.
+This analysis covers `modReal` and `rmdReal` for decimal128 values, including mixed integer/real inputs and element-wise real matrix dispatch. It also records the integer
+sign correction used by `MOD`. Other integer-only operations, including `dblMultiplication.c` and `dblDivision.c`, are outside scope because neither file contains a
+decimal, complex or matrix calculation. `WP34S_Mod` and `mod2Pi` perform angle reduction with wider operands and remain separate tasks.
 
 ## Recommendation
 
@@ -100,6 +100,16 @@ to Real34 once. An opposite-sign `MOD` result is the divisor infinity, as in the
 existing decimal semantics. Other special inputs continue through the decimal
 classification path.
 
+## Integer sign correction
+
+GMP division already returns a truncated remainder with the dividend sign. An
+integer `MOD` result therefore needs the divisor added only when the nonzero
+remainder and divisor have different signs. Same-sign inputs now return that
+remainder directly. This avoids a bounded long-integer addition that could
+report overflow for a valid one-unit dividend and a maximum-width divisor.
+The sign-adjusted magnitude is below the divisor, so the required addition is
+within the register limit. The short-integer route uses the same condition.
+
 ## Special values
 
 Zero divisors retain the existing domain error in each command. NaN, infinity and zero-divisor inputs to the shared Real34 helper now use one 39-digit
@@ -141,3 +151,6 @@ p75-to-p34 double rounding. Further cases cover a p34 rounding boundary, exact
 positive zero, the minimum Real34 quantum, and the maximum finite Real34 value.
 Opposite-sign unit dividends with divisors at `+/-1E6144` verify the wide
 coefficient conversion and directed rounding.
+
+A maximum-width positive long divisor with a one-unit positive dividend checks
+that the integer route does not perform an unnecessary overflowing addition.
