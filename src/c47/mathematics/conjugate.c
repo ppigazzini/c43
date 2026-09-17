@@ -74,6 +74,18 @@ void conjCplx(void) {
     conjugateComponent(REGISTER_IMAG34_DATA(REGISTER_X));
     return;
   }
+  if(type == dtLongInteger && (significantDigits == 0 || significantDigits == 34)) {
+    real34_t r34;
+    convertLongIntegerRegisterToReal34(REGISTER_X, &r34);
+    reallocateRegister(REGISTER_X, dtComplex34, 0, amNone);
+    if(lastErrorCode == ERROR_RAM_FULL) {
+      return;
+    }
+    real34Copy(&r34, REGISTER_REAL34_DATA(REGISTER_X));
+    real34SetZero(REGISTER_IMAG34_DATA(REGISTER_X));
+    conjugateComponent(REGISTER_IMAG34_DATA(REGISTER_X));
+    return;
+  }
   if(!getRegisterAsComplex(REGISTER_X, &r, &i)) {
     return;
   }

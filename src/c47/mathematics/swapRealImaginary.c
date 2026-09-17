@@ -93,6 +93,16 @@ void fnSwapRealImaginary(uint16_t unusedButMandatoryParameter) {
     real34SetZero(REGISTER_REAL34_DATA(REGISTER_X));
     real34Copy(&real, REGISTER_IMAG34_DATA(REGISTER_X));
   }
+  else if(type == dtLongInteger && (significantDigits == 0 || significantDigits == 34)) {
+    real34_t real;
+    convertLongIntegerRegisterToReal34(REGISTER_X, &real);
+    reallocateRegister(REGISTER_X, dtComplex34, 0, amNone);
+    if(lastErrorCode == ERROR_RAM_FULL) {
+      return;
+    }
+    real34SetZero(REGISTER_REAL34_DATA(REGISTER_X));
+    real34Copy(&real, REGISTER_IMAG34_DATA(REGISTER_X));
+  }
   else {
     if(!getRegisterAsComplex(REGISTER_X, &a, &b)) {
       return;
