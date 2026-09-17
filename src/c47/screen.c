@@ -1169,23 +1169,20 @@ return res;
   uint8_t  compressString = 0;
   uint8_t  raiseString = 0;
 
-  /* Draws one row of a glyph with a single bitblt24, cut at the right edge of the screen.
+  /* Draws the 32 columns of a glyph row, 24 columns to a bitblt24, cut at the right edge of the screen.
    *
-   * \param[in] x      uint32_t Screen column of the leftmost pixel
-   * \param[in] dx     uint32_t Number of columns, 1 to 24
+   * \param[in] x      uint32_t Screen column of bit 31 of bits
    * \param[in] y      uint32_t Screen row
-   * \param[in] bits   uint32_t The pixels, the leftmost column in bit dx-1
+   * \param[in] bits   uint32_t The pixels, column x in bit 31
    * \param[in] bltOp  int      BLT_OR for black pixels, BLT_ANDN for white ones
    */
-  static void _showGlyphRow(uint32_t x, uint32_t dx, uint32_t y, uint32_t bits, int bltOp) {
-    if(x >= SCREEN_WIDTH) {
-      return;
+  static void _showGlyphRow(uint32_t x, uint32_t y, uint32_t bits, int bltOp) {
+    while(bits != 0 && x < SCREEN_WIDTH) {
+      uint32_t dx = min(24, SCREEN_WIDTH - x);
+      bitblt24(x, dx, y, bits >> (32 - dx), bltOp, BLT_NONE);
+      bits <<= 24;
+      x += 24;
     }
-    if(x + dx > SCREEN_WIDTH) {
-      bits >>= x + dx - SCREEN_WIDTH;
-      dx = SCREEN_WIDTH - x;
-    }
-    bitblt24(x, dx, y, bits, bltOp, BLT_NONE);
   }
 
   uint32_t showGlyphCode(uint16_t charCode, const font_t *font, uint32_t x, uint32_t y, videoMode_t videoMode, bool_t showLeadingCols, bool_t showEndingCols, bool_t noPreClear) {
@@ -1283,75 +1280,77 @@ return res;
       y += (uint32_t)(glyph->rowsAboveGlyph*REDUCT_A/REDUCT_B*(rep_enlarge ? 2 : 1));
     }
     else {
-      y += glyph->rowsAboveGlyph*(rep_enlarge ? 2 : 1);
+      y += (glyph->rowsAboveGlyph*(rep_enlarge ? 2 : 1)) >> mini;
     }        //JM REDUCE and DOUBLE
     //x += xGlyph; //JM
 
-    // Choose pencil
-    void (*setPixel)(uint32_t, uint32_t) = (videoMode == vmNormal) ? &setBlackPixel : &setWhitePixel;
-    // One bitblt24 per row where a glyph column is one screen column and the row with its bold column fits in 24 bits
-    bool_t wholeRows = (mini == 0 && !numDouble && glyph->colsGlyph < 24);
     int bltOp = (videoMode == vmNormal) ? BLT_OR : BLT_ANDN;
-    uint32_t bold = (boldString == 1);
     // Drawing the glyph
-    for(row=0; row<glyph->rowsGlyph; row++, y++) {
-      if(displaymode == numHalf) {
-        if((int)((REDUCT_A*row+REDUCT_OFF)) % REDUCT_B == 0) {
-          y--;
-        }
-      }                           //JM REDUCE
-      uint32_t y1 = min(SCREEN_HEIGHT-1, max(0, yy + (int32_t)min(yNewMaxDx,   ((y-y0) >> mini))));
-      uint32_t y2 = y1;
-      if(rep_enlarge) {
-        y2 = min(SCREEN_HEIGHT-1, max(0, yy + (int32_t)min(yNewMaxDx, 1+((y-y0) >> mini))));
-      }
-      if(wholeRows) {
-        uint32_t bits = 0;
-        for(col=0; col<glyph->colsGlyph; col+=8) {
-          bits = (bits << 8) | (uint8_t)*(data++);
-        }
-        bits >>= (8 - glyph->colsGlyph % 8) % 8;
-        if(bits != 0 && !noShow) {
-          _showGlyphRow(x + xGlyph, glyph->colsGlyph + bold, y1, bits | (bits << bold), bltOp);
-          if(rep_enlarge) {
-            _showGlyphRow(x + xGlyph, glyph->colsGlyph, y2, bits, bltOp);
+    bool_t secondRow = false;
+    uint32_t bits = 0;
+    uint32_t xRow = 0;
+    for(row=0; row<glyph->rowsGlyph; y++) {
+      if(!secondRow) {
+        if(displaymode == numHalf) {
+          if((int)((REDUCT_A*row+REDUCT_OFF)) % REDUCT_B == 0) {
+            y--;
           }
-        }
-      }
-      // Drawing the columns of the glyph
-      for(col=0; col<glyph->colsGlyph && !wholeRows; col++) {
-        if(!(col%8)) {
+        }                           //JM REDUCE
+        // The row, its first column in bit 31
+        bits = 0;
+        for(col=0; col<glyph->colsGlyph; col+=8) {
           byte = *(data++);
           if(mini!=0) {
             byte = (uint8_t)byte | (((uint8_t)byte) << 1);           //JMmini
           }
+          bits |= (uint32_t)(uint8_t)byte << (24 - col);
         }
-
-        if(byte & 0x80 && !noShow) { // MSB set
-          uint32_t x1 = x+((((doubling * (xGlyph+col)) >> mini)) >> 3);
-          uint32_t x2 = x1;
-          if(x2 > 0) {
-            x2--;
+        xRow = x + xGlyph;
+        if(mini != 0) {
+          // Half width: a screen column takes a pair of glyph columns
+          bits >>= xGlyph;
+          bits |= bits << 1;
+          for(col=1; col<16; col++) {
+            uint32_t right = 0xFFFFFFFFu >> col;
+            bits = (bits & ~right) | ((bits << 1) & right);
           }
-          setPixel(x1, y1);
-          if(boldString == 1) {
-            setPixel(x1+1, y1);
-          }
-          if(numDouble) {
-            setPixel(x2, y1);
-          }
-          if(rep_enlarge) {
-            setPixel(x1, y2);
-            if(numDouble) {
-              setPixel(x2, y2);
+          xRow = x;
+        }
+        else if(numDouble) {
+          // 15/8 width from x-1: a gap after each glyph column but 0 and 8, then each column doubled; columns past x+30 are cut
+          bits >>= xGlyph;
+          for(col=15; col>0; col--) {
+            if(col & 7) {
+              uint32_t right = 0xFFFFFFFFu >> (col + 1);
+              bits = (bits & ~right) | ((bits & right) >> 1);
             }
           }
+          bits |= bits >> 1;
+          if(x == 0) {
+            bits <<= 1;
+            xRow = 0;
+          }
+          else {
+            xRow = x - 1;
+          }
         }
-
-        byte <<= 1;
       }
-      if(rep_enlarge && row!=3 && row!=6 && row!=9 && row!=12) {
-        y++; //JM ENLARGE vv do not advance the row counter for four rows, to match the row height of the enlarge font
+      // y is the screen row; a row above the screen, below it or below the cleared box is left out
+      if(bits != 0 && !noShow && y - y0 <= yNewMaxDx && y < SCREEN_HEIGHT) {
+        _showGlyphRow(xRow, y, bits | (bits >> (boldString == 1)), bltOp);
+      }
+      if(rep_enlarge && !secondRow) {
+        secondRow = true;
+      }
+      else {
+        secondRow = false;
+        if(rep_enlarge && (row==3 || row==6 || row==9 || row==12)) {
+          y--; //JM ENLARGE vv do not advance the row counter for four rows, to match the row height of the enlarge font
+        }
+        if(mini != 0 && !((glyph->rowsAboveGlyph + row) & 1)) {
+          y--;
+        }
+        row++;
       }
     }
     return x + boldString + (((doubling * (xGlyph + glyph->colsGlyph + endingCols)) >> mini) >> 3);        //JMmini
