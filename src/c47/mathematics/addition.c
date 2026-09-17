@@ -23,6 +23,18 @@ TO_QSPI void (* const addition[NUMBER_OF_DATA_TYPES_FOR_CALCULATIONS][NUMBER_OF_
 };
 
 
+static void addLongIntegerMatrixElement(calcRegister_t integerRegister, const real_t *integer, real34_t *element) {
+  if(!addSubtractLongIntegerReal34(integerRegister, element, true, false, element)) {
+    real_t value;
+
+    real34ToReal(element, &value);
+    realAdd(integer, &value, &value, &ctxtReal39);
+    roundToSignificantDigits(&value, &value, significantDigits == 0 ? 34 : significantDigits, &ctxtReal39);
+    realToReal34(&value, element);
+  }
+}
+
+
 
 /********************************************//**
  * \brief Data type error in addition
@@ -607,7 +619,7 @@ void addStriCplx(void) {
  ***********************************************/
 void addRemaLonI(void) {
   real34Matrix_t ym;
-  real_t y, x;
+  real_t x;
 
   linkToRealMatrixRegister(REGISTER_Y, &ym);
 
@@ -617,10 +629,7 @@ void addRemaLonI(void) {
 
   convertLongIntegerRegisterToReal(REGISTER_X, &x, &ctxtReal39);
   for(i = 0; i < cols * rows; ++i) {
-    real34ToReal(&ym.matrixElements[i], &y);
-    realAdd(&y, &x, &y, &ctxtReal39);
-    roundToSignificantDigits(&y, &y, significantDigits == 0 ? 34 : significantDigits, &ctxtReal39);
-    realToReal34(&y, &ym.matrixElements[i]);
+    addLongIntegerMatrixElement(REGISTER_X, &x, &ym.matrixElements[i]);
   }
   fnSwapXY(NOPARAM);
 }
@@ -635,7 +644,7 @@ void addRemaLonI(void) {
  ***********************************************/
 void addLonIRema(void) {
   real34Matrix_t xm;
-  real_t y, x;
+  real_t y;
 
   linkToRealMatrixRegister(REGISTER_X, &xm);
 
@@ -645,10 +654,7 @@ void addLonIRema(void) {
 
   convertLongIntegerRegisterToReal(REGISTER_Y, &y, &ctxtReal39);
   for(i = 0; i < cols * rows; ++i) {
-    real34ToReal(&xm.matrixElements[i], &x);
-    realAdd(&y, &x, &x, &ctxtReal39);
-    roundToSignificantDigits(&x, &x, significantDigits == 0 ? 34 : significantDigits, &ctxtReal39);
-    realToReal34(&x, &xm.matrixElements[i]);
+    addLongIntegerMatrixElement(REGISTER_Y, &y, &xm.matrixElements[i]);
   }
 }
 
@@ -849,7 +855,7 @@ void addCplxRema(void) {
  ***********************************************/
 void addCxmaLonI(void) {
   complex34Matrix_t ym;
-  real_t y, x;
+  real_t x;
 
   linkToComplexMatrixRegister(REGISTER_Y, &ym);
 
@@ -859,10 +865,7 @@ void addCxmaLonI(void) {
 
   convertLongIntegerRegisterToReal(REGISTER_X, &x, &ctxtReal39);
   for(i = 0; i < cols * rows; ++i) {
-    real34ToReal(VARIABLE_REAL34_DATA(&ym.matrixElements[i]), &y);
-    realAdd(&y, &x, &y, &ctxtReal39);
-    roundToSignificantDigits(&y, &y, significantDigits == 0 ? 34 : significantDigits, &ctxtReal39);
-    realToReal34(&y, VARIABLE_REAL34_DATA(&ym.matrixElements[i]));
+    addLongIntegerMatrixElement(REGISTER_X, &x, VARIABLE_REAL34_DATA(&ym.matrixElements[i]));
   }
   fnSwapXY(NOPARAM);
 }
@@ -877,7 +880,7 @@ void addCxmaLonI(void) {
  ***********************************************/
 void addLonICxma(void) {
   complex34Matrix_t xm;
-  real_t y, x;
+  real_t y;
 
   linkToComplexMatrixRegister(REGISTER_X, &xm);
 
@@ -887,10 +890,7 @@ void addLonICxma(void) {
 
   convertLongIntegerRegisterToReal(REGISTER_Y, &y, &ctxtReal39);
   for(i = 0; i < cols * rows; ++i) {
-    real34ToReal(VARIABLE_REAL34_DATA(&xm.matrixElements[i]), &x);
-    realAdd(&y, &x, &x, &ctxtReal39);
-    roundToSignificantDigits(&x, &x, significantDigits == 0 ? 34 : significantDigits, &ctxtReal39);
-    realToReal34(&x, VARIABLE_REAL34_DATA(&xm.matrixElements[i]));
+    addLongIntegerMatrixElement(REGISTER_Y, &y, VARIABLE_REAL34_DATA(&xm.matrixElements[i]));
   }
 }
 
