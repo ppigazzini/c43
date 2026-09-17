@@ -139,3 +139,5 @@ four sign combinations, and both operand orders against `1E100`. A separate
 infinite-divisor case distinguishes direct p34 rounding from the former
 p75-to-p34 double rounding. Further cases cover a p34 rounding boundary, exact
 positive zero, the minimum Real34 quantum, and the maximum finite Real34 value.
+Opposite-sign unit dividends with divisors at `+/-1E6144` verify the wide
+coefficient conversion and directed rounding.
