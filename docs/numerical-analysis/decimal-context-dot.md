@@ -3,8 +3,7 @@
 ## Scope
 
 This analysis covers the scalar routes in `dot.c`: multiplication of two `real34_t` values and the real dot product of two `real34_t` complex values. Matrix dot
-products contain length-dependent sums and remain a separate lower-priority task. Mixed routes involving long or short integers retain their existing 39-digit
-work context and are outside the requested scope.
+products contain length-dependent sums and remain a separate lower-priority task. ShortInteger mixed routes retain their existing 39-digit work context.
 
 ## Recommendation
 
@@ -24,7 +23,9 @@ value directly. Decimal128 underflow and overflow also occur at the output opera
 boundary, and infinity or the maximum finite value at the upper boundary.
 
 The implementation selects 34 digits only when both source registers have type `dtReal34`. Integer conversion can produce a wider working operand, so those mixed
-routes keep 39 digits pending their own analysis.
+routes cannot in general use a fixed decNumber context. When either real scalar is a LongInteger, the revised path multiplies exact integer coefficients and decimal
+exponents, then converts the product to Real34 once. This avoids the former LongInteger-to-p75-to-Real34 double rounding. A single Real34 multiplication still uses
+p34 and has no unpacking overhead.
 
 ## Complex finite route
 

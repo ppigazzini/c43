@@ -35,9 +35,16 @@ void dotCplx(const real_t *xReal, const real_t *xImag, const real_t *yReal, cons
  ***********************************************/
 void doDotReal(void) {
   real_t x, y, r;
-  realContext_t *realContext = getRegisterDataType(REGISTER_X) == dtReal34 && getRegisterDataType(REGISTER_Y) == dtReal34 ? &ctxtReal34 : &ctxtReal39;
+  real34_t exactResult;
+  const uint32_t typeX = getRegisterDataType(REGISTER_X);
+  const uint32_t typeY = getRegisterDataType(REGISTER_Y);
+  realContext_t *realContext = typeX == dtReal34 && typeY == dtReal34 ? &ctxtReal34 : &ctxtReal39;
 
-  if(getRegisterAsReal(REGISTER_X, &x) && getRegisterAsReal(REGISTER_Y, &y)) {
+  if((typeX == dtLongInteger || typeY == dtLongInteger) && multiplyRegisterValuesToReal34Scaled(REGISTER_X, REGISTER_Y, 0, &exactResult)) {
+    reallocateRegister(REGISTER_X, dtReal34, REAL34_SIZE_IN_BLOCKS, amNone);
+    real34Copy(&exactResult, REGISTER_REAL34_DATA(REGISTER_X));
+  }
+  else if(getRegisterAsReal(REGISTER_X, &x) && getRegisterAsReal(REGISTER_Y, &y)) {
     realMultiply(&x, &y, &r, realContext);
     convertRealToResultRegister(&r, REGISTER_X, amNone);
   }
