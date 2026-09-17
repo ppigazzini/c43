@@ -4,8 +4,8 @@
 
 This audit covers the public Real34 scalar and complex routes in
 `src/c47/mathematics/xthRoot.c`, together with the logarithm constants used by
-those routes. Short integers, long integers, matrix solvers and the 159-digit
-solver kernels are dependencies only.
+those routes and the exact integer-root shortcut. Matrix solvers and the
+159-digit solver kernels are dependencies only.
 
 The recommended contexts are:
 
@@ -106,6 +106,15 @@ thousands of multiplications. The check cannot change an inexact result.
 
 The focused checks include `123^5`, `7^40`, `(1E2048)^3`, and
 `10^6144`. The exponent-limit cube is checked under all seven user modes.
+
+### Integer order bounds
+
+The GMP integer-root function accepts a bounded machine-word order. The exact
+integer shortcut now checks that the order, rather than the operand, is
+positive and within the existing `2147483640` limit before conversion. Larger
+orders continue through the decimal route. This prevents an order such as
+`4294967296` from wrapping to zero before the GMP call, while a large perfect
+cube with order three still returns its exact long-integer root.
 
 ## Complex route
 
@@ -288,7 +297,12 @@ infinity-side checks and seven exact 34-digit near-axis checks. Strengthened
 subtraction-to-zero checks also exposed `1E6110` residuals for order-one at
 the upper Real34 exponent and `1E2014` residuals for the exact cube root.
 
-The final focused file contains 410 checks. It covers scalar identities,
+The focused file also checks an order beyond the exact integer shortcut and a
+30-digit perfect cube whose root remains an exact long integer. The previous
+operand-based bound both admitted the oversized order and excluded the large
+perfect cube.
+
+The final focused file contains 413 checks. It covers scalar identities,
 several exact roots, all seven user modes, complex order one, both infinity
 sides, all seven rounded near-axis results, and the p75 logarithm-exponent
 dependency. Each finite corner check uses subtraction, and the small complex
