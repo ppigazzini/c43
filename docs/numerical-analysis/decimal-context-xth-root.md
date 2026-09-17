@@ -235,8 +235,11 @@ range for ordinary branch indices.
 ## Zeros, NaNs and infinities
 
 The existing zero rule is retained: `0^X = 0` needs `Re(X) > 0`, while order
-zero is accepted only for the operand one. NaN inputs preserve the prior
-NaN-pair behavior instead of taking an identity shortcut.
+zero is accepted only for the operand one. A finite positive scalar order
+copies either sign of a zero operand directly. This preserves a negative-zero
+root independently of the special-result and complex-result settings. NaN
+inputs preserve the prior NaN-pair behavior instead of taking an identity
+shortcut.
 
 The shared rectangular-to-polar special table uses 39-digit phase constants
 and assigns the same phase to both finite sides of an infinite axis. A local
@@ -302,7 +305,7 @@ The focused file also checks an order beyond the exact integer shortcut and a
 operand-based bound both admitted the oversized order and excluded the large
 perfect cube.
 
-The final focused file contains 413 checks. It covers scalar identities,
+The final focused file contains 417 checks. It covers scalar identities,
 several exact roots, all seven user modes, complex order one, both infinity
 sides, all seven rounded near-axis results, and the p75 logarithm-exponent
 dependency. Each finite corner check uses subtraction, and the small complex
