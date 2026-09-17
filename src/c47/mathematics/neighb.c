@@ -7,6 +7,37 @@
 
 #include "c47.h"
 
+/********************************************//**
+ * \brief Compares a finite Real34 value with a long-integer register exactly
+ *
+ * \param[in] real34 Real34 value
+ * \param[in] regist long-integer register
+ * \return negative, zero or positive when real34 is less than, equal to or greater than regist
+ ***********************************************/
+static int32_t compareReal34ToLongIntegerRegister(const real34_t *real34, calcRegister_t regist) {
+  int32_t exponent, comparison;
+  longInteger_t coefficient, integer, scale;
+
+  convertReal34ToScaledLongInteger(real34, coefficient, &exponent);
+  convertLongIntegerRegisterToLongInteger(regist, integer);
+  longIntegerInit(scale);
+
+  if(exponent > 0) {
+    longIntegerPowerUIntUInt(10u, (uint32_t)exponent, scale);
+    longIntegerMultiplyUnbounded(coefficient, scale, coefficient);
+  }
+  else if(exponent < 0) {
+    longIntegerPowerUIntUInt(10u, (uint32_t)-exponent, scale);
+    longIntegerMultiplyUnbounded(integer, scale, integer);
+  }
+
+  comparison = longIntegerCompare(coefficient, integer);
+  longIntegerFree(scale);
+  longIntegerFree(integer);
+  longIntegerFree(coefficient);
+  return comparison;
+}
+
 static void neighbShoI(void) {
   bool_t subtract, negx, negy;
   uint64_t x, y;
@@ -68,6 +99,17 @@ static void neighbReal(void) {
 
   if(getRegisterDataType(REGISTER_X) == dtReal34) {
     xAngularMode = getRegisterAngularMode(REGISTER_X);
+  }
+
+  if(getRegisterDataType(REGISTER_X) == dtReal34 && getRegisterDataType(REGISTER_Y) == dtLongInteger && !real34IsSpecial(REGISTER_REAL34_DATA(REGISTER_X))) {
+    const int32_t comparison = compareReal34ToLongIntegerRegister(REGISTER_REAL34_DATA(REGISTER_X), REGISTER_Y);
+
+    if(comparison < 0) {
+      realCopy(const_plusInfinity, &y);
+    }
+    else if(comparison > 0) {
+      realCopy(const_minusInfinity, &y);
+    }
   }
 
   realNextToward(&x, &y, &x, &ctxtReal34);

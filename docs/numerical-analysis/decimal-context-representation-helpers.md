@@ -155,6 +155,14 @@ using the caller's rounding mode. Equal values copy the sign of `y`, which
 includes the two zero signs. The exponent endpoints produce zero, the minimum
 subnormal, the maximum finite value, or infinity as required by direction.
 
+When `x` is Real34 and `y` is a long integer, direction is selected by an
+exact comparison of the Real34 coefficient and exponent with the GMP integer.
+Converting the target to p75 first can remove the difference: both `10^80-1`
+and `10^80+1` round to `10^80` at that width. The exact comparison scales one
+integer coefficient by a power of ten, then supplies positive or negative
+infinity to the p34 neighbour operation. An exactly equal target retains its
+converted value, including signed-zero behaviour.
+
 The generic dyadic dispatcher supported real matrices but invoked a null
 complex callback when `X` was numeric and `Y` was a complex matrix. The added
 guard reports the established type error. Real scalar/matrix and matching
@@ -197,6 +205,11 @@ The new cases are written in the existing `decomp.txt`, `mant.txt`, `ulp.txt`,
 large improper numerators, fraction-selection boundaries, Real34 exponent
 limits, directed modes at range boundaries, signed zero, NaN, infinity,
 real-matrix evaluation, and rejected complex or matrix types.
+
+Four additional neighbour cases place `x` at positive or negative `10^80`
+and use exact long-integer targets one unit to either side. They require all
+34 result digits and distinguish the adjacent Real34 values from an unchanged
+input.
 
 With the original arithmetic, three large `DECOMP` cases fail, `ULP(-1)` is a
 factor of ten too small, two fractional-part cases lose negative zero, and the
