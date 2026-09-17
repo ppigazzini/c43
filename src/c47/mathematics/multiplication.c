@@ -779,14 +779,8 @@ void mulCxmaRema(void) {
  * \return void
  ***********************************************/
 void mulRemaShoI(void) {
-  real34Matrix_t matrix, res;
-  real_t x;
-
-  convertShortIntegerRegisterToReal(REGISTER_X, &x, &ctxtReal39);
-  linkToRealMatrixRegister(REGISTER_Y, &matrix);
-  _multiplyRealMatrix(&matrix, &x, &res, &ctxtReal39);
-  convertReal34MatrixToReal34MatrixRegister(&res, REGISTER_X);
-  realMatrixFree(&res);
+  convertShortIntegerRegisterToReal34Register(REGISTER_X, REGISTER_X);
+  mulRemaReal();
 }
 
 
@@ -798,15 +792,8 @@ void mulRemaShoI(void) {
  * \return void
  ***********************************************/
 void mulShoIRema(void) {
-  real34Matrix_t matrix, res;
-  real_t y;
-
-  convertShortIntegerRegisterToReal(REGISTER_Y, &y, &ctxtReal39);
-
-  linkToRealMatrixRegister(REGISTER_X, &matrix);
-  _multiplyRealMatrix(&matrix, &y, &res, &ctxtReal39);
-  convertReal34MatrixToReal34MatrixRegister(&res, REGISTER_X);
-  realMatrixFree(&res);
+  convertShortIntegerRegisterToReal34Register(REGISTER_Y, REGISTER_Y);
+  mulRealRema();
 }
 
 
