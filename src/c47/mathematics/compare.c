@@ -55,6 +55,42 @@ static bool_t getRegisterAsComparisonReal(calcRegister_t regist, real_t *value) 
   return true;
 }
 
+/********************************************//**
+ * \brief Compares a Real34 and long-integer pair without changing compatible units
+ *
+ * \param[in] regist1 first register
+ * \param[in] regist2 second register
+ * \param[out] comparison signed comparison result
+ * \return true when the exact mixed comparison applies, false otherwise
+ ***********************************************/
+static bool_t compareMixedRealLong(calcRegister_t regist1, calcRegister_t regist2, int8_t *comparison) {
+  const uint32_t type1 = getRegisterDataType(regist1);
+  const uint32_t type2 = getRegisterDataType(regist2);
+  calcRegister_t realRegister;
+  int32_t value;
+
+  if(type1 == dtReal34 && type2 == dtLongInteger) {
+    realRegister = regist1;
+  }
+  else if(type1 == dtLongInteger && type2 == dtReal34) {
+    realRegister = regist2;
+  }
+  else {
+    return false;
+  }
+
+  const angularMode_t mode = getRegisterAngularMode(realRegister);
+  if(mode != amNone && mode != currentAngularMode) {
+    return false;
+  }
+  if(!compareFiniteReal34LongIntegerRegisters(regist1, regist2, &value)) {
+    return false;
+  }
+
+  *comparison = (int8_t)value;
+  return true;
+}
+
 bool_t registerCmp(calcRegister_t regist1, calcRegister_t regist2, int8_t *res) {
   const uint32_t type1 = getRegisterDataType(regist1);
   const uint32_t type2 = getRegisterDataType(regist2);
@@ -84,6 +120,9 @@ end:
   else {
     real_t rcmp, real1, real2;
 
+    if(compareMixedRealLong(regist1, regist2, res)) {
+      return true;
+    }
     if(!getRegisterAsComparisonReal(regist1, &real1) || !getRegisterAsComparisonReal(regist2, &real2)) {
       return false;
     }
@@ -479,6 +518,12 @@ end:
     case type_pair_u8(dtLongInteger, dtComplex34):
     case type_pair_u8(dtLongInteger, dtReal34): {
       bool isComplex = false;
+      int8_t comparison;
+
+      if(compareMixedRealLong(REGISTER_X, regist, &comparison)) {
+        cmpToResult(comparison, mode);
+        break;
+      }
 
       // Note: getRegisterAsComplexOrAnyReal sets isComplex to true or leaves it unchanged,
       // effectively implementing a logical OR.
