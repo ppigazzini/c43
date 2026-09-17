@@ -119,8 +119,8 @@ the angle and route selection here. The sensitive real calculation uses real mul
 Positive and negative scalar zero produce negative infinity when special results are enabled and otherwise report a domain error. Complex zero follows the same rule
 and returns `-infinity+0i` when enabled. The sign of an input zero does not change this result.
 
-NaN input propagates to NaN. With special results enabled and complex results disabled, either sign of scalar infinity returns NaN through the shared helper. With both
-flags enabled, positive scalar infinity returns positive infinity and negative scalar infinity returns the principal complex value. Complex infinities produce an
+NaN input propagates to NaN. With special results enabled, positive scalar infinity returns positive infinity independently of the complex-result flag. Negative
+scalar infinity returns NaN when complex results are disabled and the principal complex value when they are enabled. Complex infinities produce an
 infinite real component and the quadrant angle divided by `log(10)`.
 
 ## Regression values

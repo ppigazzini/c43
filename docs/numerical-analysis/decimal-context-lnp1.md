@@ -112,3 +112,12 @@ Im(log(w)) = -3.141592653589793238462643383279503
 
 at 34 digits under round-to-nearest, ties-to-even. The magnitude-first implementation loses most significant digits of the tiny real component; the factored calculation
 retains it.
+
+## Special values
+
+NaN propagates. With special results enabled, positive infinity returns
+positive infinity whether or not complex results are enabled. Negative
+infinity returns NaN when complex results are disabled and the principal value
+`+infinity + i*pi` when they are enabled. With special results disabled, either
+infinity sign reports the established domain error. Tests cover tagged and
+untagged positive infinity and both complex-result settings.

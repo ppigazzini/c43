@@ -109,14 +109,12 @@ static void lnP1Real(void) {
       #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
       return;
     }
+    else if(realIsPositive(&r)) {
+      realSetPlusInfinity(&x);
+    }
     else if(getFlag(FLAG_CPXRES)) {
-      if(realIsPositive(&r)) {
-        realSetPlusInfinity(&x);
-      }
-      else {
-        convertComplexToResultRegister(const_plusInfinity, const39_pi, REGISTER_X);
-        return;
-      }
+      convertComplexToResultRegister(const_plusInfinity, const39_pi, REGISTER_X);
+      return;
     }
     else {
       realSetNaN(&x);
