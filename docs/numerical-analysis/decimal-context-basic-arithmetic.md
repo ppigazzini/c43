@@ -189,8 +189,11 @@ remains NaN.  The result angle mode follows the same rule as the finite path:
 only an angle numerator divided by an untagged real keeps an angle result.
 With special results disabled, result adjustment reports a positive or negative
 infinity error and restores the inputs; ordinary zero results use the project's
-positive-zero convention.  The same adjustment visits every real or complex
-matrix element.
+positive-zero convention. Mixed LongInteger/Real and ShortInteger/Real zero
+divisors follow the same decimal policy. This preserves the denominator sign,
+including a ShortInteger negative zero in one's-complement or sign-and-
+magnitude mode, and keeps a NaN numerator as NaN. The same adjustment visits
+every real or complex matrix element.
 
 ## Angle-tagged routes
 
