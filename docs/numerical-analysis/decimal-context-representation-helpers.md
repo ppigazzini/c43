@@ -1,6 +1,6 @@
 # Decimal context analysis for representation helpers
 
-This analysis covers the real-number routes of `DECOMP`, `MANT`, `ULP`,
+This analysis covers the real-number routes of `DECOMP`, `MANT`, `EXPT`, `ULP`,
 `NEIGHB`, `SDL`, `SDR`, and `FP`. It also covers the real-matrix routes that
 exist for `NEIGHB` and `FP`, and the shared fraction selection used by
 `DECOMP`. Integer arithmetic itself is outside the analysis; the long-integer
@@ -19,6 +19,7 @@ are outside this audit.
 | unrestricted Farey fraction selection | p51 | two candidate denominators introduce a factor as large as `D^2`; a p39 discriminator fails |
 | `MANT` finite real | no arithmetic context | only coefficient digit count and exponent are changed |
 | `MANT` long integer | one Real34 conversion | the exact integer coefficient is rounded only at the result boundary |
+| `EXPT` real or integer | no arithmetic context | the stored exponent or exact decimal digit count determines the result |
 | `ULP` finite real | no arithmetic context | the Real34 lattice exponent determines an exact power of ten |
 | `NEIGHB` real and real matrix | p34 | the operation is defined by adjacency in the Real34 lattice |
 | `SDL` and `SDR` finite real | no intermediate arithmetic context | changing the decimal exponent is exact; Real34 conversion applies range and mode |
@@ -131,6 +132,17 @@ direct Real34 conversion then applies the selected rounding mode. The former
 p39 conversion could first round digit 40 and create a false p34 midpoint. A
 second rounding could consequently change the final unit in the last place.
 
+## `EXPT`
+
+For a finite nonzero Real34 with exponent `e` and `p` coefficient digits,
+`EXPT` returns `e+p-1`. Zero returns zero. These fields are read directly after
+unpacking and require no decimal arithmetic.
+
+For an integer, the result is one less than the exact count of coefficient
+digits, with the sign character excluded. Counting the GMP decimal string
+avoids converting the value to p75 first. Such a conversion maps an 80-digit
+string of nines to `1E80` and incorrectly changes the result from 79 to 80.
+
 ## `ULP`
 
 For decimal precision `p=34`, adjusted exponent `A`, and minimum quantum
@@ -207,7 +219,7 @@ values and complex matrices remain type errors.
 
 ## Verification cases
 
-The new cases are written in the existing `decomp.txt`, `mant.txt`, `ulp.txt`,
+The new cases are written in the existing `decomp.txt`, `mant.txt`, `expt.txt`, `ulp.txt`,
 `neighb.txt`, `fractionalPart.txt`, and `mathmisc_cov.txt` files. They cover
 large improper numerators, fraction-selection boundaries, Real34 exponent
 limits, directed modes at range boundaries, signed zero, NaN, infinity,
@@ -221,6 +233,9 @@ input.
 Long-integer `MANT` cases place discarded digits on either side of p34
 midpoints. Positive and negative inputs exercise all seven rounding modes and
 require all 34 result digits.
+
+Long-integer `EXPT` cases distinguish `10^80-1` from `10^80` and include a
+negative coefficient.
 
 With the original arithmetic, three large `DECOMP` cases fail, `ULP(-1)` is a
 factor of ten too small, two fractional-part cases lose negative zero, and the
