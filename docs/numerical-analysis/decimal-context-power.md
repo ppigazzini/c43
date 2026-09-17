@@ -3,8 +3,8 @@
 ## Scope and result
 
 This analysis covers the public nonintegral real and finite complex routes in `power.c`. The guarded integer calculation for an exponent whose magnitude is at most
-`10^9-1` remains unchanged at 39 digits. Larger integral real exponents retain their existing logarithmic route and are outside this change. Short integers and long
-integers are outside scope. Matrix application reuses the same public real and complex entry functions element by element.
+`10^9-1` remains unchanged at 39 digits. Larger integral real exponents retain their existing logarithmic route, with exact source parity used for negative bases.
+Short integers and long integers otherwise remain outside scope. Matrix application reuses the same public real and complex entry functions element by element.
 
 | Calculation | Selected context | Reason |
 | --- | ---: | --- |
@@ -74,6 +74,15 @@ agree with the independently rounded values. P51 is the narrowest established co
 
 Seven exact cases for a moderate nonintegral power assert result digit 34 under every output rounding mode. They separate the half-even, half-up, half-down,
 away-from-zero, toward-zero, ceiling, and floor conversions from the fixed half-even p51 work.
+
+## Integral exponent parity
+
+A negative real base needs the exact parity of an integral exponent. Decimal
+remainder at p39 cannot supply it when the quotient by two needs more than 39
+digits: `(-1)^(1E40)` previously acquired the wrong negative sign. The shared
+register classifier now determines Real34, short-integer, and long-integer
+parity with exact integer arithmetic before exponent conversion. The existing
+p39 or logarithmic magnitude calculation is unchanged.
 
 ## Finite complex power
 
@@ -168,10 +177,11 @@ nonintegral bases continue through the complex route when complex results are en
 
 ## Verification
 
-The cases are in the existing `power_real.txt` and `power_complex.txt` files. They cover all seven output modes, the p39 and uncorrected-p51 real discriminators,
+The cases are in the existing `power_real.txt`, `power_longInteger.txt`, and
+`power_complex.txt` files. They cover all seven output modes, the p39 and uncorrected-p51 real discriminators,
 near-unit complex values, large complex exponent products, exact exponent one, both negative-real branch-cut sides, decimal128 exponent-limit axes, zero-base NaNs,
-and existing finite and special-value behaviour.
+exact large-exponent parity, and existing finite and special-value behaviour.
 
 With the former p39 complex route, 217 of 227 then-current focused checks succeeded. The ten failures were the seven near-unit modes, the large-product value, and two
 negative-axis integer values. A deliberate p51 complex route still failed all seven near-unit modes and the large-product value. With the former direct axis remainder,
-the two exponent-limit axis results were NaN. The revised source succeeds in all 265 focused checks and all 15,421 repository checks.
+the two exponent-limit axis results were NaN. The revised source succeeds in all 345 focused checks across these files.
