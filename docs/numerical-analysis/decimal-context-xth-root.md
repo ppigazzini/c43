@@ -116,7 +116,9 @@ The focused checks include `123^5`, `7^40`, `(1E2048)^3`, and
 
 LongInteger orders two and three additionally use the exact GMP coefficient and midpoint method documented for square and cube root. This applies both when the
 order is itself an integer register and when an exact Real34 `2` or `3` selects the scalar route. It avoids the former LongInteger-to-p75 conversion, which could
-lose the side of a Real34 value or midpoint before the root calculation began. Other non-perfect LongInteger orders retain the general p75 path.
+lose the side of a Real34 value or midpoint before the root calculation began. Orders `-2` and `-3` use the reciprocal construction directly: the coefficient is
+the integer root of `floor(10^(n*S)/abs(Y))`, and an exact cross-product comparison selects the final neighbour. Computing and then inverting a rounded positive root
+would not preserve directed rounding. Other non-perfect LongInteger orders retain the general p75 path.
 
 ### Integer order bounds
 
