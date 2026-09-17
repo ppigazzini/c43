@@ -65,7 +65,7 @@ REFDB47_DIR ?= ../../../raprism--refdb47
 # The tables are committed at docs/refdb47/data/, so a fresh clone needs
 # no RefDB47 checkout. RefDB47 is needed only to refresh
 # them; docs/refdb47/README.md gives that command.
-REFDB47_OUT   := $(abspath ../refdb47/data)
+REFDB47_OUT   := ../refdb47/data
 REFDB47_TOOLS := ../refdb47/tools
 # `tools/refdb47` is a thin wrapper that handles cd $(REFDB47_DIR) +
 # PYTHONPATH=src + `pixi run python -m refdb47.cli`. Edit it (or
