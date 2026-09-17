@@ -39,10 +39,11 @@ d = (x-y)/y,
 l = log1p(d).
 ```
 
-The operands have the same sign in this interval. Sterbenz's lemma therefore
-makes `x-y` exact because each decimal128 operand is represented exactly at
-p51. The division contributes at most `u51=5e-52` relative error. The relative
-condition number of `log1p(d)` with respect to `d` is
+The operands have the same sign in this interval. Finite Real34 and integer
+registers are unpacked into exact scaled integers, so both `x-y` and the ratio
+retain digits beyond a fixed decimal input context. The division contributes
+at most `u51=5e-52` relative error. The relative condition number of `log1p(d)`
+with respect to `d` is
 
 ```text
 |d / ((1+d) log(1+d))| <= 1/log(2) < 1.443.
@@ -115,17 +116,21 @@ results enabled it returns NaN. The former route divided one by zero and could
 report overflow or positive infinity instead.
 
 Positive zero ratios continue through the retained power route, preserving its
-zero-base and exponent-sign behaviour. Negative ratios also retain the p75
+zero-base and exponent-sign behaviour. Negative ratios normally retain the p75
 real-power route, including its integral-exponent decisions and NaN results for
-unsupported real roots. NaNs and infinities continue through the same branch
+unsupported real roots. When the reciprocal period is an integral exponent
+within the supported bound and the ratio magnitude is near one, an exact
+scaled-integer difference feeds the same p51 `log1p` and `expm1` calculation.
+Exponent parity supplies the sign. This avoids losing a small difference before
+the negative-base power. NaNs and infinities continue through the same branch
 classification and final conversion.
 
 ## Regression evidence
 
-The existing file-driven `%MRR` file contains 30 checks after this change. The
-former source succeeded for 22 of them; its eight failures comprise five
-underflow-direction cases, the far-below-one finite rate, and both zero-period
-policies. The selected p51 implementation succeeds for all 30. A deliberate
-p34 substitution succeeds for 24 of 30 and demonstrates both internal
-underflow distortion and premature overflow. The repository-wide result is
-recorded with the change commit.
+The file-driven `%MRR` file contains 39 successful checks after this change.
+They include the small positive rate, wide positive and negative ratios,
+negative-base parity, the unsupported-root policy, signed zero divisors and
+both zero-period policies. A deliberate p34 substitution in the original
+positive-route review demonstrated both internal underflow distortion and
+premature overflow. The repository-wide result is recorded with the change
+commit.
