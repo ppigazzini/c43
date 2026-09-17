@@ -350,11 +350,57 @@ bool_t convertReal34ToScaledLongInteger(const real34_t *real34, longInteger_t co
  ***********************************************/
 void convertScaledLongIntegerToReal34(const longInteger_t coefficient, int32_t exponent, real34_t *real34) {
   size_t length;
+  uint32_t digits;
 
-  longIntegerToAllocatedString(coefficient, tmpString, TMP_STR_LENGTH);
+  if(longIntegerIsZero(coefficient)) {
+    stringToReal34("0", real34);
+    return;
+  }
+
+  longInteger_t magnitude, boundary;
+  longIntegerInit(magnitude);
+  longIntegerInit(boundary);
+  longIntegerCopy(coefficient, magnitude);
+  longIntegerSetPositiveSign(magnitude);
+  digits = longIntegerBase10Digits(magnitude);
+  longIntegerPowerUIntUInt(10u, digits - 1, boundary);
+  if(longIntegerCompare(magnitude, boundary) < 0) {
+    digits--;
+  }
+
+  if(digits > DECQUAD_Pmax + 1) {
+    const uint32_t discarded = digits - (DECQUAD_Pmax + 1);
+    longInteger_t leading, trailing;
+
+    longIntegerPowerUIntUInt(10u, discarded, boundary);
+    longIntegerInit(leading);
+    longIntegerInit(trailing);
+    longIntegerDivideQuotientRemainder(magnitude, boundary, leading, trailing);
+    if(longIntegerIsNegative(coefficient)) {
+      longIntegerChangeSign(leading);
+    }
+    longIntegerToAllocatedString(leading, tmpString, TMP_STR_LENGTH);
+    length = strlen(tmpString);
+    if(!longIntegerIsZero(trailing)) {
+      tmpString[length++] = '1';
+      tmpString[length] = 0;
+      exponent += (int32_t)discarded - 1;
+    }
+    else {
+      exponent += (int32_t)discarded;
+    }
+    longIntegerFree(trailing);
+    longIntegerFree(leading);
+  }
+  else {
+    longIntegerToAllocatedString(coefficient, tmpString, TMP_STR_LENGTH);
+  }
+
   length = strlen(tmpString);
   snprintf(tmpString + length, TMP_STR_LENGTH - length, "e%" PRId32, exponent);
   stringToReal34(tmpString, real34);
+  longIntegerFree(boundary);
+  longIntegerFree(magnitude);
 }
 
 
