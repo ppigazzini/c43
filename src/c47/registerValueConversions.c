@@ -974,6 +974,40 @@ bool_t divideScaledLongIntegersToReal34(const longInteger_t numerator, int32_t n
 
 
 /********************************************//**
+ * \brief Divides a long integer and a finite Real34 with one result rounding
+ *
+ * \param[in] integerRegister long integer source register
+ * \param[in] real34 Real34 source value
+ * \param[in] integerFirst true when the integer is the numerator
+ * \param[out] result Real34 result
+ * \return true for finite operands and a nonzero denominator, otherwise false
+ ***********************************************/
+bool_t divideLongIntegerReal34(calcRegister_t integerRegister, const real34_t *real34, bool_t integerFirst, real34_t *result) {
+  int32_t exponent;
+  longInteger_t integer, coefficient;
+
+  convertLongIntegerRegisterToLongInteger(integerRegister, integer);
+  if(!convertReal34ToScaledLongInteger(real34, coefficient, &exponent)) {
+    longIntegerFree(integer);
+    return false;
+  }
+
+  bool_t ok;
+  if(integerFirst) {
+    ok = divideScaledLongIntegersToReal34(integer, 0, false, coefficient, exponent, result);
+  }
+  else {
+    const bool_t negativeZero = longIntegerIsZero(coefficient) && (real34IsNegative(real34) != longIntegerIsNegative(integer));
+    ok = divideScaledLongIntegersToReal34(coefficient, exponent, negativeZero, integer, 0, result);
+  }
+  longIntegerFree(coefficient);
+  longIntegerFree(integer);
+  return ok;
+}
+
+
+
+/********************************************//**
  * \brief Divides two finite integer or Real34 register values with a decimal scale and one Real34 rounding
  *
  * \param[in] numeratorRegister numerator source register
