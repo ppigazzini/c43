@@ -88,6 +88,13 @@ Precision does not by itself preserve an algebraic identity through
 uses the correctly rounded primitive division. The copy preserves all 34
 digits and a finite component adjacent to an infinity.
 
+For a long-integer operand, order one converts the exact integer directly to
+Real34. Order minus one uses the exact scaled-integer quotient path, including
+when the order is also a long integer. For an ordinary Real34 operand, order
+minus one performs the sole p34 division directly. These routes apply the
+selected rounding mode once instead of first shortening the operand or a p39
+quotient.
+
 For other positive integral orders, the p39 approximation is checked for an
 exact decimal result before user rounding:
 

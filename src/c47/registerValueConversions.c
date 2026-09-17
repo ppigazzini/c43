@@ -549,46 +549,33 @@ bool_t multiplyLongIntegerReal34(calcRegister_t integerRegister, const real34_t 
 
 
 /********************************************//**
- * \brief Divides two finite integer or Real34 register values with one Real34 rounding
+ * \brief Divides two scaled integer coefficients with one Real34 rounding
  *
- * \param[in] numeratorRegister numerator source register
- * \param[in] denominatorRegister denominator source register
+ * \param[in] numerator signed numerator coefficient
+ * \param[in] numeratorExponent decimal exponent of the numerator coefficient
+ * \param[in] negativeZero sign to use when the numerator coefficient is zero
+ * \param[in] denominator signed denominator coefficient
+ * \param[in] denominatorExponent decimal exponent of the denominator coefficient
  * \param[out] result Real34 result
- * \return true for finite operands and a nonzero denominator, otherwise false
+ * \return true for a nonzero denominator, otherwise false
  ***********************************************/
-bool_t divideRegisterValuesToReal34(calcRegister_t numeratorRegister, calcRegister_t denominatorRegister, real34_t *result) {
-  int32_t numeratorExponent, denominatorExponent, scale;
-  longInteger_t numerator, denominator, scaledNumerator, scaledDenominator, power, quotient, remainder;
+bool_t divideScaledLongIntegersToReal34(const longInteger_t numerator, int32_t numeratorExponent, bool_t negativeZero, const longInteger_t denominator, int32_t denominatorExponent, real34_t *result) {
+  int32_t scale;
+  longInteger_t scaledNumerator, scaledDenominator, power, quotient, remainder;
 
-  if(!convertRegisterToScaledLongInteger(numeratorRegister, numerator, &numeratorExponent)) {
-    return false;
-  }
-  if(!convertRegisterToScaledLongInteger(denominatorRegister, denominator, &denominatorExponent)) {
-    longIntegerFree(numerator);
-    return false;
-  }
   if(longIntegerIsZero(denominator)) {
-    longIntegerFree(denominator);
-    longIntegerFree(numerator);
     return false;
   }
 
-  bool_t negative = longIntegerIsNegative(numerator) != longIntegerIsNegative(denominator);
   if(longIntegerIsZero(numerator)) {
-    if(getRegisterDataType(numeratorRegister) == dtReal34 && real34IsNegative(REGISTER_REAL34_DATA(numeratorRegister))) {
-      negative = !longIntegerIsNegative(denominator);
-    }
     stringToReal34("0", result);
-    if(negative) {
+    if(negativeZero) {
       real34SetNegativeSign(result);
     }
-    longIntegerFree(denominator);
-    longIntegerFree(numerator);
     return true;
   }
 
-  longIntegerSetPositiveSign(numerator);
-  longIntegerSetPositiveSign(denominator);
+  const bool_t negative = longIntegerIsNegative(numerator) != longIntegerIsNegative(denominator);
   scale = DECQUAD_Pmax + exactLongIntegerDecimalDigits(denominator) - exactLongIntegerDecimalDigits(numerator);
 
   longIntegerInit(scaledNumerator);
@@ -598,6 +585,8 @@ bool_t divideRegisterValuesToReal34(calcRegister_t numeratorRegister, calcRegist
   longIntegerInit(remainder);
   longIntegerCopy(numerator, scaledNumerator);
   longIntegerCopy(denominator, scaledDenominator);
+  longIntegerSetPositiveSign(scaledNumerator);
+  longIntegerSetPositiveSign(scaledDenominator);
   if(scale >= 0) {
     longIntegerPowerUIntUInt(10u, scale, power);
     longIntegerMultiplyUnbounded(scaledNumerator, power, scaledNumerator);
@@ -628,9 +617,103 @@ bool_t divideRegisterValuesToReal34(calcRegister_t numeratorRegister, calcRegist
   longIntegerFree(power);
   longIntegerFree(scaledDenominator);
   longIntegerFree(scaledNumerator);
+  return true;
+}
+
+
+
+/********************************************//**
+ * \brief Divides two finite integer or Real34 register values with one Real34 rounding
+ *
+ * \param[in] numeratorRegister numerator source register
+ * \param[in] denominatorRegister denominator source register
+ * \param[out] result Real34 result
+ * \return true for finite operands and a nonzero denominator, otherwise false
+ ***********************************************/
+bool_t divideRegisterValuesToReal34(calcRegister_t numeratorRegister, calcRegister_t denominatorRegister, real34_t *result) {
+  int32_t numeratorExponent, denominatorExponent;
+  longInteger_t numerator, denominator;
+
+  if(!convertRegisterToScaledLongInteger(numeratorRegister, numerator, &numeratorExponent)) {
+    return false;
+  }
+  if(!convertRegisterToScaledLongInteger(denominatorRegister, denominator, &denominatorExponent)) {
+    longIntegerFree(numerator);
+    return false;
+  }
+
+  bool_t negativeZero = false;
+  if(longIntegerIsZero(numerator)) {
+    const bool_t numeratorNegative = getRegisterDataType(numeratorRegister) == dtReal34 && real34IsNegative(REGISTER_REAL34_DATA(numeratorRegister));
+    negativeZero = numeratorNegative != longIntegerIsNegative(denominator);
+  }
+  const bool_t ok = divideScaledLongIntegersToReal34(numerator, numeratorExponent, negativeZero, denominator, denominatorExponent, result);
   longIntegerFree(denominator);
   longIntegerFree(numerator);
-  return true;
+  return ok;
+}
+
+
+
+/********************************************//**
+ * \brief Divides one by a long integer with one Real34 rounding
+ *
+ * \param[in] denominatorRegister long integer denominator register
+ * \param[out] result Real34 result
+ * \return true for a nonzero denominator, otherwise false
+ ***********************************************/
+bool_t reciprocalLongIntegerRegisterToReal34(calcRegister_t denominatorRegister, real34_t *result) {
+  longInteger_t numerator, denominator;
+
+  longIntegerInit(numerator);
+  uInt32ToLongInteger(1u, numerator);
+  convertLongIntegerRegisterToLongInteger(denominatorRegister, denominator);
+  const bool_t ok = divideScaledLongIntegersToReal34(numerator, 0, false, denominator, 0, result);
+  longIntegerFree(denominator);
+  longIntegerFree(numerator);
+  return ok;
+}
+
+
+
+/********************************************//**
+ * \brief Evaluates a finite scalar base raised to an exponent of plus or minus one
+ *
+ * \param[in] baseRegister scalar base register
+ * \param[in] exponentRegister Real34 exponent register
+ * \param[out] result Real34 result
+ * \return true when the identity was evaluated, otherwise false
+ ***********************************************/
+bool_t registerIdentityExponentToReal34(calcRegister_t baseRegister, calcRegister_t exponentRegister, real34_t *result) {
+  if(getRegisterDataType(exponentRegister) != dtReal34 || !real34CompareAbsEqual(REGISTER_REAL34_DATA(exponentRegister), const34_1)) {
+    return false;
+  }
+
+  const bool_t reciprocal = real34IsNegative(REGISTER_REAL34_DATA(exponentRegister));
+  switch(getRegisterDataType(baseRegister)) {
+    case dtLongInteger: {
+      if(reciprocal) {
+        return reciprocalLongIntegerRegisterToReal34(baseRegister, result);
+      }
+      convertLongIntegerRegisterToReal34(baseRegister, result);
+      return true;
+    }
+    case dtReal34: {
+      if(reciprocal) {
+        if(real34IsSpecial(REGISTER_REAL34_DATA(baseRegister)) || real34IsZero(REGISTER_REAL34_DATA(baseRegister))) {
+          return false;
+        }
+        real34Divide(const34_1, REGISTER_REAL34_DATA(baseRegister), result);
+      }
+      else {
+        real34Copy(REGISTER_REAL34_DATA(baseRegister), result);
+      }
+      return true;
+    }
+    default: {
+      return false;
+    }
+  }
 }
 
 

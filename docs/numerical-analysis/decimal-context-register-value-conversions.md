@@ -67,6 +67,12 @@ Signed zero is handled before integer division because an integer coefficient
 does not encode its sign when it is zero. Special values and a zero denominator
 are returned to the operation-specific paths.
 
+The quotient core also accepts scaled coefficients directly. This lets a
+long-integer reciprocal use an exact numerator of one without allocating a
+temporary calculator register. The register-to-register wrapper and the
+reciprocal wrapper therefore share the same 35-digit quotient and sticky-bit
+path.
+
 ## Time and date routes
 
 Time storage uses seconds in a Real34 payload. Conversion to a plain real divides once by 3600; conversion from a plain real multiplies once by 3600. Each operation is

@@ -117,6 +117,7 @@ static void powShoI(void) {
  ***********************************************/
 static void powLonI(void) {
   longInteger_t base, exponent, result;
+  real34_t reciprocal;
 
   if(!getRegisterAsLongInt(REGISTER_Y, base, NULL)) {
     goto finish1;
@@ -135,6 +136,11 @@ static void powLonI(void) {
 
   if((longIntegerCompareInt(base, 1) == 0 || longIntegerCompareInt(base, -1) == 0) && longIntegerCompareInt(exponent, -1) == 0) {
     convertLongIntegerToLongIntegerRegister(base, REGISTER_X);
+    goto finish2;
+  }
+  else if(longIntegerCompareInt(exponent, -1) == 0 && reciprocalLongIntegerRegisterToReal34(REGISTER_Y, &reciprocal)) {
+    reallocateRegister(REGISTER_X, dtReal34, REAL34_SIZE_IN_BLOCKS, amNone);
+    real34Copy(&reciprocal, REGISTER_REAL34_DATA(REGISTER_X));
     goto finish2;
   }
   else if(longIntegerIsNegative(exponent)) {
@@ -167,7 +173,14 @@ finish1:
  ***********************************************/
 static void powReal(void) {
   real_t y, x, res;
+  real34_t exactResult;
   const int32_t integerParity = getRegisterIntegerParity(REGISTER_X);
+
+  if(registerIdentityExponentToReal34(REGISTER_Y, REGISTER_X, &exactResult)) {
+    reallocateRegister(REGISTER_X, dtReal34, REAL34_SIZE_IN_BLOCKS, amNone);
+    real34Copy(&exactResult, REGISTER_REAL34_DATA(REGISTER_X));
+    return;
+  }
 
   if(!getRegisterAsReal(REGISTER_X, &x) || !getRegisterAsReal(REGISTER_Y, &y)) {
     return;

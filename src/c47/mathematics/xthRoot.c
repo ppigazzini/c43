@@ -488,6 +488,7 @@ void xthRootReal(const real_t *yy, const real_t *xx, realContext_t *realContext)
  ***********************************************/
 static void doXthRootLonI(void) {
   real_t x, y;
+  real34_t reciprocal;
   longInteger_t base, exponent, l;
   int32_t exp;
 
@@ -509,6 +510,12 @@ static void doXthRootLonI(void) {
   if(longIntegerIsZero(base)) {          //base=0 -->  0
     uInt32ToLongInteger(0u, base);
     convertLongIntegerToLongIntegerRegister(base, REGISTER_X);
+    goto end2;
+  }
+
+  if(longIntegerCompareInt(exponent, -1) == 0 && reciprocalLongIntegerRegisterToReal34(REGISTER_Y, &reciprocal)) {
+    reallocateRegister(REGISTER_X, dtReal34, REAL34_SIZE_IN_BLOCKS, amNone);
+    real34Copy(&reciprocal, REGISTER_REAL34_DATA(REGISTER_X));
     goto end2;
   }
 
@@ -584,6 +591,14 @@ static void doXthRootShoI(void) {
  ***********************************************/
 static void doXthRootReal(void) {
   real_t x, y;
+  real34_t exactResult;
+
+  if(!(getRegisterDataType(REGISTER_Y) == dtReal34 && real34IsInfinite(REGISTER_REAL34_DATA(REGISTER_Y)))
+     && registerIdentityExponentToReal34(REGISTER_Y, REGISTER_X, &exactResult)) {
+    reallocateRegister(REGISTER_X, dtReal34, REAL34_SIZE_IN_BLOCKS, amNone);
+    real34Copy(&exactResult, REGISTER_REAL34_DATA(REGISTER_X));
+    return;
+  }
 
   if(getRegisterDataType(REGISTER_Y) == dtReal34 && real34IsZero(REGISTER_REAL34_DATA(REGISTER_Y))
      && real34IsNegative(REGISTER_REAL34_DATA(REGISTER_Y))) {
