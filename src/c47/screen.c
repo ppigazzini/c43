@@ -1300,14 +1300,12 @@ return res;
         bits = 0;
         for(col=0; col<glyph->colsGlyph; col+=8) {
           byte = *(data++);
-          if(mini!=0) {
-            byte = (uint8_t)byte | (((uint8_t)byte) << 1);           //JMmini
-          }
           bits |= (uint32_t)(uint8_t)byte << (24 - col);
         }
         xRow = x + xGlyph;
         if(mini != 0) {
           // Half width: a screen column takes a pair of glyph columns
+          bits |= (bits << 1) & 0xFEFEFEFEu;                            // each column also takes the next one in its byte
           bits >>= xGlyph;
           bits |= bits << 1;
           for(col=1; col<16; col++) {
@@ -1347,7 +1345,7 @@ return res;
         if(rep_enlarge && (row==3 || row==6 || row==9 || row==12)) {
           y--; //JM ENLARGE vv do not advance the row counter for four rows, to match the row height of the enlarge font
         }
-        if(mini != 0 && !((glyph->rowsAboveGlyph + row) & 1)) {
+        else if(mini != 0 && !((glyph->rowsAboveGlyph + row) & 1)) {
           y--;
         }
         row++;
