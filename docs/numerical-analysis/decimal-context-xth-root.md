@@ -114,6 +114,10 @@ thousands of multiplications. The check cannot change an inexact result.
 The focused checks include `123^5`, `7^40`, `(1E2048)^3`, and
 `10^6144`. The exponent-limit cube is checked under all seven user modes.
 
+LongInteger orders two and three additionally use the exact GMP coefficient and midpoint method documented for square and cube root. This applies both when the
+order is itself an integer register and when an exact Real34 `2` or `3` selects the scalar route. It avoids the former LongInteger-to-p75 conversion, which could
+lose the side of a Real34 value or midpoint before the root calculation began. Other non-perfect LongInteger orders retain the general p75 path.
+
 ### Integer order bounds
 
 The GMP integer-root function accepts a bounded machine-word order. The exact

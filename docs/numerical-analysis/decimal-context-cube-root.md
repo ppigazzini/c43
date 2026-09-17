@@ -94,6 +94,19 @@ after the power evaluation. Positive and negative zero retain their signs.
 With `SPCRES` enabled, positive and negative infinity remain exact. NaN remains
 NaN. With `SPCRES` disabled, the existing infinity domain error is unchanged.
 
+### LongInteger inputs
+
+Non-perfect LongInteger cubes cannot safely pass through p75 first. The shared exact-root route uses the same coefficient construction as square root with
+`q=floor((d-1)/3)` and `S=33-q`. GMP produces
+
+```text
+c = floor(cuberoot(abs(N)) * 10^S)
+```
+
+and exact remainders. Nearest rounding compares `8*abs(N)` with `(2c+1)^3` after applying the matching power-of-ten scale. Directed rounding uses the remainder and
+maps ceiling and floor according to the sign of `N`. This directly resolves both `10^81+1` and `10^81-1`, their negative counterparts, and midpoint-sensitive wide
+integers under every selected mode. Perfect integer cubes still return a LongInteger.
+
 ## Complex route
 
 For finite `z = a + ib` with `b != 0`, the p39 route evaluates

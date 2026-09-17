@@ -488,7 +488,7 @@ void xthRootReal(const real_t *yy, const real_t *xx, realContext_t *realContext)
  ***********************************************/
 static void doXthRootLonI(void) {
   real_t x, y;
-  real34_t reciprocal;
+  real34_t exactRoot, reciprocal;
   longInteger_t base, exponent, l;
   int32_t exp;
 
@@ -542,8 +542,14 @@ static void doXthRootLonI(void) {
             goto end2;
           }
           longIntegerFree(l);
+          longIntegerChangeSign(base);
         }
       }
+    }
+    if((exp == 2 || exp == 3) && rootLongIntegerToReal34(base, exp, &exactRoot)) {
+      reallocateRegister(REGISTER_X, dtReal34, REAL34_SIZE_IN_BLOCKS, amNone);
+      real34Copy(&exactRoot, REGISTER_REAL34_DATA(REGISTER_X));
+      goto end2;
     }
   }
 
@@ -592,6 +598,22 @@ static void doXthRootShoI(void) {
 static void doXthRootReal(void) {
   real_t x, y;
   real34_t exactResult;
+
+  if(getRegisterDataType(REGISTER_Y) == dtLongInteger && getRegisterDataType(REGISTER_X) == dtReal34
+     && (real34CompareEqual(REGISTER_REAL34_DATA(REGISTER_X), const34_2)
+         || real34CompareEqual(REGISTER_REAL34_DATA(REGISTER_X), const34_3))) {
+    longInteger_t operand;
+    const uint32_t order = real34CompareEqual(REGISTER_REAL34_DATA(REGISTER_X), const34_2) ? 2u : 3u;
+
+    convertLongIntegerRegisterToLongInteger(REGISTER_Y, operand);
+    const bool_t exactRoot = rootLongIntegerToReal34(operand, order, &exactResult);
+    longIntegerFree(operand);
+    if(exactRoot) {
+      reallocateRegister(REGISTER_X, dtReal34, REAL34_SIZE_IN_BLOCKS, amNone);
+      real34Copy(&exactResult, REGISTER_REAL34_DATA(REGISTER_X));
+      return;
+    }
+  }
 
   if(!(getRegisterDataType(REGISTER_Y) == dtReal34 && real34IsInfinite(REGISTER_REAL34_DATA(REGISTER_Y)))
      && registerIdentityExponentToReal34(REGISTER_Y, REGISTER_X, &exactResult)) {
