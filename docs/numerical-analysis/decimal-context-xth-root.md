@@ -288,7 +288,7 @@ infinity-side checks and seven exact 34-digit near-axis checks. Strengthened
 subtraction-to-zero checks also exposed `1E6110` residuals for order-one at
 the upper Real34 exponent and `1E2014` residuals for the exact cube root.
 
-The final focused file contains 406 checks. It covers scalar identities,
+The final focused file contains 410 checks. It covers scalar identities,
 several exact roots, all seven user modes, complex order one, both infinity
 sides, all seven rounded near-axis results, and the p75 logarithm-exponent
 dependency. Each finite corner check uses subtraction, and the small complex
