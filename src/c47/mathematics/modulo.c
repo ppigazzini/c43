@@ -114,6 +114,9 @@ void modReal(void) {
   real_t x, y, r;
   bool_t real34Operands = getRegisterDataType(REGISTER_X) == dtReal34 && getRegisterDataType(REGISTER_Y) == dtReal34;
 
+  if(mixedIntegerRealRemainder(true)) {
+    return;
+  }
   if(!getRegisterAsReal(REGISTER_X, &x) || !getRegisterAsReal(REGISTER_Y, &y)) {
     return;
   }
