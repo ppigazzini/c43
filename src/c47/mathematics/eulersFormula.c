@@ -58,7 +58,12 @@ static void eulersFormulaReal(void) {
   angularMode_t xAngularMode = amNone;
   const uint32_t type = getRegisterDataType(REGISTER_X);
 
-  if(!getRegisterAsReal(REGISTER_X, &c)) {
+  if(type == dtLongInteger) {
+    if(!reduceLongIntegerRegisterAngle(REGISTER_X, amRadian, &c, true)) {
+      return;
+    }
+  }
+  else if(!getRegisterAsReal(REGISTER_X, &c)) {
     return;
   }
 

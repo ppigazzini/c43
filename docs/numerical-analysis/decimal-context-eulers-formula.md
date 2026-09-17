@@ -49,6 +49,12 @@ The completed trigonometric analysis uses p12321 phase reduction on builds with 
 
 Tagged real angles use the same p34 result context after reduction in their source unit. Real and complex matrices invoke the corresponding scalar callback for each element; matrix dispatch adds no arithmetic.
 
+Long-integer scalar phases use the same exact radian reduction as the public
+trigonometric functions. Converting the complete integer to p75 first is not
+sufficient: integers which differ by one can coincide after that conversion.
+Reduction precedes the p34 sine and cosine result operations, while the existing
+1000-digit input bound remains in force.
+
 ## Tagged real angles
 
 A real input with an angular tag represents the phase in degrees, gradians, DMS, or multiples of pi. The former route converted the complete value to radians at p39 before trigonometric reduction. Near a source-unit quadrant, subtraction of a multiple of pi then amplified the conversion error.
@@ -84,4 +90,8 @@ NaNs retain the complex exponential behavior. Matrices use the same real or comp
 
 The new cases are in the existing `eulersFormula.txt` file-driven suite. They check both components through digit 34 in all seven output modes, direct exact-axis complex and matrix inputs in directed modes, source-unit cancellation near 180 degrees, finite phases beside both signs of infinite imaginary part, zero signs through reciprocals, and the directed upper-range result.
 
-With the final fixture, the implementation before the special-value correction succeeds in 58 of 67 focused checks. The revised implementation succeeds in all 67. A deliberate p34 general-complex mutation succeeds in 66 of 67 and fails the directed range case described above. The p34 real and exact-axis routes succeed in every associated digit-34 check.
+With the final fixtures, the revised implementation succeeds in all 69 focused
+checks. A deliberate p34 general-complex mutation fails the directed range case
+described above. The p34 real and exact-axis routes succeed in every associated
+digit-34 check. The two wide-long cases differ by one radian and therefore
+verify that the phase is reduced before decimal conversion.

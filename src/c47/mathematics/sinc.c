@@ -125,13 +125,22 @@ void sincComplex(const real_t *real, const real_t *imag, real_t *resReal, real_t
 
 
 static void sincReal(void) {
-  real_t x, sine;
+  real_t x, sine, phase;
   const real_t *r = &x;
   angularMode_t xAngularMode;
   const uint32_t type = getRegisterDataType(REGISTER_X);
 
-  if(!getRegisterAsReal(REGISTER_X, &x)) {
-    return;
+  if(type == dtLongInteger) {
+    convertLongIntegerRegisterToReal(REGISTER_X, &x, &ctxtReal75);
+    if(!reduceLongIntegerRegisterAngle(REGISTER_X, amRadian, &phase, true)) {
+      return;
+    }
+  }
+  else {
+    if(!getRegisterAsReal(REGISTER_X, &x)) {
+      return;
+    }
+    realCopy(&x, &phase);
   }
 
   if(realIsInfinite(&x)) {
@@ -158,7 +167,7 @@ static void sincReal(void) {
           xAngularMode = amRadian;
         }
       }
-      C47_WP34S_Cvt2RadSinCosTan(&x, xAngularMode, &sine, NULL, NULL, &ctxtReal39);
+      C47_WP34S_Cvt2RadSinCosTan(&phase, xAngularMode, &sine, NULL, NULL, &ctxtReal39);
       if(xAngularMode != amRadian) {
         convertAngleFromTo(&x, xAngularMode, amRadian, &ctxtReal39);
       }
