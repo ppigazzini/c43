@@ -6,9 +6,9 @@ This analysis covers the user-visible Real34 routes for addition, subtraction,
 multiplication and division, plus the component-wise complex routes which need
 only one real operation per component.  It also maps angle-tagged and
 scalar/matrix dispatch for these four operations.  The cancellation-sensitive
-complex kernels and matrix products retain their separate analyses.  Integers,
-time, date and strings are outside this analysis, except where a long integer
-is combined with a Real34 scalar or a complex Real34 component.
+complex kernels and matrix products retain their separate analyses.  Time,
+date and strings are outside this analysis. Mixed integer routes are included
+where they produce a Real34 scalar or complex component.
 
 The accepted result model permits a 39-digit intermediate followed by a
 34-digit conversion even when that sequence differs at the final digit from a
@@ -95,6 +95,14 @@ which distinguishes an exact midpoint or lattice value from an inexact value.
 The compact coefficient is then converted once to Real34 under the selected
 rounding mode. Exact Long/Long quotients remain long integers. Zero-denominator,
 special-value and angle-conversion paths retain their established handling.
+
+An untagged ShortInteger is exactly representable as Real34. Mixed
+ShortInteger/Real addition, subtraction, multiplication and division therefore
+convert the integer once and apply the single result operation directly at
+p34. The earlier p39 operation followed by a Real34 conversion could select
+the adjacent value at a rounding boundary without adding useful accuracy.
+Angle-tagged routes retain p39 because unit conversion makes them chained
+calculations.
 
 ## Multiplication and division contexts
 
@@ -207,6 +215,10 @@ The existing file-driven suites exercise the covered routes:
 - `multiplication_real.txt` and the real-scalar cases in
   `multiplication_complex.txt`;
 - `division_real.txt` and the real-scalar cases in `division_complex.txt`.
+
+The four corresponding `*_shortInteger.txt` files include 34-digit boundary
+checks for every untagged mixed ShortInteger/Real operation and both division
+operand orders.
 
 The multiplication/division closure adds cases to `division_real.txt` and
 `division_complexMatrix.txt`.  The real cases cover all sign combinations for
