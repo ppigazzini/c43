@@ -357,20 +357,18 @@ void divLonIReal(void) {
   convertLongIntegerRegisterToReal(REGISTER_Y, &y, &ctxtReal39);
 
   if(real34IsZero(REGISTER_REAL34_DATA(REGISTER_X))) {
-    if(realIsZero(&y)) {
-      if(getSystemFlag(FLAG_SPCRES)) {
-        convertRealToReal34ResultRegister(const_NaN, REGISTER_X);
-      }
-      else {
+    if(getSystemFlag(FLAG_SPCRES)) {
+      real34_t numerator;
+
+      realToReal34(&y, &numerator);
+      real34Divide(&numerator, REGISTER_REAL34_DATA(REGISTER_X), REGISTER_REAL34_DATA(REGISTER_X));
+    }
+    else {
+      if(realIsZero(&y)) {
         displayCalcErrorMessage(ERROR_ARG_EXCEEDS_FUNCTION_DOMAIN, ERR_REGISTER_LINE, REGISTER_X);
         #if (EXTRA_INFO_ON_CALC_ERROR == 1)
           moreInfoOnError("In function divLonIReal:", "cannot divide 0 by 0", NULL, NULL);
         #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
-      }
-    }
-    else {
-      if(getSystemFlag(FLAG_SPCRES)) {
-        realToReal34((realIsPositive(&y) ? const_plusInfinity : const_minusInfinity), REGISTER_REAL34_DATA(REGISTER_X));
       }
       else {
         displayCalcErrorMessage(ERROR_ARG_EXCEEDS_FUNCTION_DOMAIN, ERR_REGISTER_LINE, REGISTER_X);
@@ -410,20 +408,15 @@ void divRealLonI(void) {
 
   if(realIsZero(&x)) {
     reallocateRegister(REGISTER_X, dtReal34, 0, amNone);
-    if(real34IsZero(REGISTER_REAL34_DATA(REGISTER_Y))) {
-      if(getSystemFlag(FLAG_SPCRES)) {
-        convertRealToReal34ResultRegister(const_NaN, REGISTER_X);
-      }
-      else {
+    if(getSystemFlag(FLAG_SPCRES)) {
+      real34Divide(REGISTER_REAL34_DATA(REGISTER_Y), const34_0, REGISTER_REAL34_DATA(REGISTER_X));
+    }
+    else {
+      if(real34IsZero(REGISTER_REAL34_DATA(REGISTER_Y))) {
         displayCalcErrorMessage(ERROR_ARG_EXCEEDS_FUNCTION_DOMAIN, ERR_REGISTER_LINE, REGISTER_X);
         #if (EXTRA_INFO_ON_CALC_ERROR == 1)
           moreInfoOnError("In function divRealLonI:", "cannot divide 0 by 0", NULL, NULL);
         #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
-      }
-    }
-    else {
-      if(getSystemFlag(FLAG_SPCRES)) {
-        realToReal34((real34IsPositive(REGISTER_REAL34_DATA(REGISTER_Y)) ? const_plusInfinity : const_minusInfinity), REGISTER_REAL34_DATA(REGISTER_X));
       }
       else {
         displayCalcErrorMessage(ERROR_ARG_EXCEEDS_FUNCTION_DOMAIN, ERR_REGISTER_LINE, REGISTER_X);
@@ -1290,20 +1283,18 @@ void divShoIReal(void) {
   convertShortIntegerRegisterToReal(REGISTER_Y, &y, &ctxtReal39);
 
   if(real34IsZero(REGISTER_REAL34_DATA(REGISTER_X))) {
-    if(realIsZero(&y)) {
-      if(getSystemFlag(FLAG_SPCRES)) {
-        convertRealToReal34ResultRegister(const_NaN, REGISTER_X);
-      }
-      else {
+    if(getSystemFlag(FLAG_SPCRES)) {
+      real34_t numerator;
+
+      realToReal34(&y, &numerator);
+      real34Divide(&numerator, REGISTER_REAL34_DATA(REGISTER_X), REGISTER_REAL34_DATA(REGISTER_X));
+    }
+    else {
+      if(realIsZero(&y)) {
         displayCalcErrorMessage(ERROR_ARG_EXCEEDS_FUNCTION_DOMAIN, ERR_REGISTER_LINE, REGISTER_X);
         #if (EXTRA_INFO_ON_CALC_ERROR == 1)
           moreInfoOnError("In function divShoIReal:", "cannot divide 0 by 0", NULL, NULL);
         #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
-      }
-    }
-    else {
-      if(getSystemFlag(FLAG_SPCRES)) {
-        realToReal34((realIsPositive(&y) ? const_plusInfinity : const_minusInfinity), REGISTER_REAL34_DATA(REGISTER_X));
       }
       else {
         displayCalcErrorMessage(ERROR_ARG_EXCEEDS_FUNCTION_DOMAIN, ERR_REGISTER_LINE, REGISTER_X);
@@ -1330,26 +1321,34 @@ void divShoIReal(void) {
  ***********************************************/
 void divRealShoI(void) {
   real_t y, x;
+  uint64_t shortIntegerValue;
+  int16_t shortIntegerSign;
+  bool_t negativeZero;
   angularMode_t yAngularMode;
 
+  convertShortIntegerRegisterToUInt64(REGISTER_X, &shortIntegerSign, &shortIntegerValue);
+  negativeZero = shortIntegerSign && shortIntegerValue == 0;
   convertShortIntegerRegisterToReal(REGISTER_X, &x, &ctxtReal39);
 
-  if(realIsZero(&x)) {
-    reallocateRegister(REGISTER_X, dtReal34, 0, amNone);
-    if(real34IsZero(REGISTER_REAL34_DATA(REGISTER_Y))) {
-      if(getSystemFlag(FLAG_SPCRES)) {
-        convertRealToReal34ResultRegister(const_NaN, REGISTER_X);
+  if(shortIntegerValue == 0) {
+    if(getSystemFlag(FLAG_SPCRES)) {
+      real34_t denominator;
+
+      realToReal34(&x, &denominator);
+      real34SetPositiveSign(&denominator);
+      reallocateRegister(REGISTER_X, dtReal34, 0, amNone);
+      real34Divide(REGISTER_REAL34_DATA(REGISTER_Y), &denominator, REGISTER_REAL34_DATA(REGISTER_X));
+      if(negativeZero && !real34IsNaN(REGISTER_REAL34_DATA(REGISTER_X))) {
+        real34ChangeSign(REGISTER_REAL34_DATA(REGISTER_X));
       }
-      else {
+    }
+    else {
+      reallocateRegister(REGISTER_X, dtReal34, 0, amNone);
+      if(real34IsZero(REGISTER_REAL34_DATA(REGISTER_Y))) {
         displayCalcErrorMessage(ERROR_ARG_EXCEEDS_FUNCTION_DOMAIN, ERR_REGISTER_LINE, REGISTER_X);
         #if (EXTRA_INFO_ON_CALC_ERROR == 1)
           moreInfoOnError("In function divRealShoI:", "cannot divide 0 by 0", NULL, NULL);
         #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
-      }
-    }
-    else {
-      if(getSystemFlag(FLAG_SPCRES)) {
-        realToReal34((real34IsPositive(REGISTER_REAL34_DATA(REGISTER_Y)) ? const_plusInfinity : const_minusInfinity), REGISTER_REAL34_DATA(REGISTER_X));
       }
       else {
         displayCalcErrorMessage(ERROR_ARG_EXCEEDS_FUNCTION_DOMAIN, ERR_REGISTER_LINE, REGISTER_X);

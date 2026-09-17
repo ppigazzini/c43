@@ -48,6 +48,15 @@ Out: EC=0 FL_ASLIFT=1 RX=Real:"0"
 In:  RMODE=0 FL_SPCRES=1 FL_ASLIFT=0 RY=LonI:"0" RX=Real:"-2"
 Out: EC=0 FL_ASLIFT=1 RX=Real:"-0"
 
+In:  RMODE=0 FL_SPCRES=1 FL_ASLIFT=0 RY=LonI:"2" RX=Real:"-0"
+Out: EC=0 FL_ASLIFT=1 RL=Real:"-0" RX=Real:"-inf"
+
+In:  RMODE=0 FL_SPCRES=1 FL_ASLIFT=0 RY=LonI:"-2" RX=Real:"-0"
+Out: EC=0 FL_ASLIFT=1 RL=Real:"-0" RX=Real:"inf"
+
+In:  RMODE=0 FL_SPCRES=1 FL_ASLIFT=0 RY=Real:"NaN" RX=LonI:"0"
+Out: EC=0 FL_ASLIFT=1 RL=LonI:"0" RX=Real:"NaN"
+
 Acc: 30
 
 
