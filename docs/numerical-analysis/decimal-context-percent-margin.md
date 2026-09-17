@@ -33,6 +33,13 @@ At 39 digits this is less than `1.01E-38`, leaving almost five decimal guard
 digits before conversion to real34.  At 34 digits the bound is slightly above
 `1E-33` and does not retain a complete 34-digit margin.
 
+The analysis above assumes exact Real34 inputs. For a wider LongInteger, even
+p75 conversion can discard digits needed by the Real34 result. When either
+scalar input is a LongInteger, the revised route evaluates the equivalent
+ratio `100*y/(100-x)` with exact integer coefficients and decimal exponents,
+then rounds only the quotient to Real34. The ordinary Real34 route retains its
+p39 two-operation chain.
+
 ## Direct 34-digit counterexample
 
 For
