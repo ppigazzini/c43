@@ -4,7 +4,9 @@
 
 This analysis covers the public nonintegral real and finite complex routes in `power.c`. The guarded integer calculation for an exponent whose magnitude is at most
 `10^9-1` remains unchanged at 39 digits. Larger integral real exponents retain their existing logarithmic route, with exact source parity used for negative bases.
-Short integers and long integers otherwise remain outside scope. Matrix application reuses the same public real and complex entry functions element by element.
+Short integers and long integers otherwise remain outside scope except for
+the exact scalar identities described below. Matrix application reuses the
+same public real and complex entry functions element by element.
 
 | Calculation | Selected context | Reason |
 | --- | ---: | --- |
@@ -83,6 +85,20 @@ digits: `(-1)^(1E40)` previously acquired the wrong negative sign. The shared
 register classifier now determines Real34, short-integer, and long-integer
 parity with exact integer arithmetic before exponent conversion. The existing
 p39 or logarithmic magnitude calculation is unchanged.
+
+## Exact scalar identities
+
+An exponent of one requires no arithmetic. A long-integer base is now
+converted directly to Real34, so digits beyond the p75 input width cannot
+move the final rounding boundary. An exponent of minus one is a single
+reciprocal operation. Real34 bases divide directly at p34, while long-integer
+bases use exact integer coefficients to generate digit 35 and a sticky
+indicator before one Real34 conversion.
+
+The same reciprocal path is used when both operands are long integers. This
+avoids rounding a wide denominator before division and also avoids a p39
+quotient followed by the selected Real34 conversion. Zero, infinity, and NaN
+continue through the existing special-value branches.
 
 ## Finite complex power
 
