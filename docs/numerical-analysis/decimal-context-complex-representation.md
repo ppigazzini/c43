@@ -3,9 +3,9 @@
 ## Scope and decisions
 
 This analysis covers `Re->Cx` and `Cx->Re` for Real34 and Complex34 scalars
-and matrices. Long-integer conversion is outside its scope. Rectangular entry
-and exit copy stored components and need no arithmetic context. Polar entry
-and exit use p39 until the single Real34 result conversion.
+and matrices, including exact source-unit reduction for a long-integer polar
+angle. Rectangular entry and exit copy stored components and need no arithmetic
+context. Polar entry and exit use p39 until the single Real34 result conversion.
 
 P39 is the narrowest useful intermediate context. A p34 trial passed the
 retained ordinary polar-entry cases, but that result does not establish a
@@ -57,6 +57,11 @@ The former path returned approximately `-0.3800032625` and
 wide reducer, which performs the exact source-unit remainder before radians
 are formed. Tagged angles take precedence over the current angular mode.
 
+A long-integer polar angle uses the same exact source-unit reducer before any
+Real34 conversion. The value `10^40+1` degrees therefore retains its exact
+281-degree phase instead of being rounded to `10^40`, whose phase is 280
+degrees.
+
 A negative magnitude is multiplied into the two components directly. This
 is algebraically equivalent to adding pi to the phase, without introducing
 another reduction of a large angle. A zero magnitude gives two positive
@@ -107,8 +112,8 @@ copy. Complex matrices use the same p39 polar kernel element by element.
 
 The existing `reToCx.txt` file now covers the Real34 exponent-limit degree
 case in every rounding mode, tagged-angle precedence, negative and infinite
-magnitudes, matrix entry, zero signs, and exact digit-34 checks for ordinary
-finite components. With the initial five new records, the former source
+magnitudes, matrix entry, zero signs, exact long-integer phase, and exact
+digit-34 checks for ordinary finite components. With the initial five new records, the former source
 succeeded in 24 of 29 cases; the five wide-angle and sign cases failed. The
 revised source succeeds in all 43 `Re->Cx` checks.
 
