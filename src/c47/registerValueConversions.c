@@ -378,19 +378,15 @@ bool_t convertReal34ToScaledLongInteger(const real34_t *real34, longInteger_t co
 
 static uint32_t exactLongIntegerDecimalDigits(const longInteger_t value) {
   uint32_t digits;
-  longInteger_t magnitude, boundary;
+  longInteger_t boundary;
 
-  longIntegerInit(magnitude);
   longIntegerInit(boundary);
-  longIntegerCopy(value, magnitude);
-  longIntegerSetPositiveSign(magnitude);
-  digits = longIntegerBase10Digits(magnitude);
+  digits = longIntegerBase10Digits(value);
   longIntegerPowerUIntUInt(10u, digits - 1, boundary);
-  if(longIntegerCompare(magnitude, boundary) < 0) {
+  if(longIntegerCompareAbs(value, boundary) < 0) {
     digits--;
   }
   longIntegerFree(boundary);
-  longIntegerFree(magnitude);
   return digits;
 }
 
@@ -414,24 +410,17 @@ void convertScaledLongIntegerToReal(const longInteger_t coefficient, int32_t exp
     return;
   }
 
-  longInteger_t magnitude, boundary;
-  longIntegerInit(magnitude);
-  longIntegerInit(boundary);
-  longIntegerCopy(coefficient, magnitude);
-  longIntegerSetPositiveSign(magnitude);
-  digits = exactLongIntegerDecimalDigits(magnitude);
+  digits = longIntegerBase10Digits(coefficient);
 
-  if(digits > (uint32_t)realContext->digits + 1) {
-    const uint32_t discarded = digits - ((uint32_t)realContext->digits + 1);
-    longInteger_t leading, trailing;
+  if(digits > (uint32_t)realContext->digits + 2) {
+    const uint32_t discarded = digits - ((uint32_t)realContext->digits + 2);
+    longInteger_t leading, trailing, boundary;
 
+    longIntegerInit(boundary);
     longIntegerPowerUIntUInt(10u, discarded, boundary);
     longIntegerInit(leading);
     longIntegerInit(trailing);
-    longIntegerDivideQuotientRemainder(magnitude, boundary, leading, trailing);
-    if(longIntegerIsNegative(coefficient)) {
-      longIntegerChangeSign(leading);
-    }
+    longIntegerDivideQuotientRemainder(coefficient, boundary, leading, trailing);
     longIntegerToAllocatedString(leading, tmpString, TMP_STR_LENGTH);
     length = strlen(tmpString);
     if(!longIntegerIsZero(trailing)) {
@@ -444,6 +433,7 @@ void convertScaledLongIntegerToReal(const longInteger_t coefficient, int32_t exp
     }
     longIntegerFree(trailing);
     longIntegerFree(leading);
+    longIntegerFree(boundary);
   }
   else {
     longIntegerToAllocatedString(coefficient, tmpString, TMP_STR_LENGTH);
@@ -452,8 +442,6 @@ void convertScaledLongIntegerToReal(const longInteger_t coefficient, int32_t exp
   length = strlen(tmpString);
   snprintf(tmpString + length, TMP_STR_LENGTH - length, "e%" PRId32, exponent);
   stringToReal(tmpString, real, realContext);
-  longIntegerFree(boundary);
-  longIntegerFree(magnitude);
 }
 
 
@@ -462,6 +450,7 @@ static void exactResultContext(realContext_t *realContext) {
   *realContext = ctxtReal34;
   if(significantDigits > 0 && significantDigits < 34) {
     realContext->digits = significantDigits;
+    realContext->emin += significantDigits - 34;
   }
 }
 
@@ -510,22 +499,21 @@ void convertScaledLongIntegerToReal34(const longInteger_t coefficient, int32_t e
  * \return void
  ***********************************************/
 void addSubtractScaledLongIntegers(const longInteger_t first, int32_t firstExponent, const longInteger_t second, int32_t secondExponent, bool_t subtract, longInteger_t result, int32_t *resultExponent) {
-  longInteger_t firstScaled, secondScaled, scale;
+  mpz_srcptr firstScaled = first, secondScaled = second;
+  longInteger_t scale;
 
   *resultExponent = min(firstExponent, secondExponent);
-  longIntegerInit(firstScaled);
-  longIntegerInit(secondScaled);
   longIntegerInit(scale);
   longIntegerInit(result);
-  longIntegerCopy(first, firstScaled);
-  longIntegerCopy(second, secondScaled);
   if(firstExponent > *resultExponent) {
-    longIntegerPowerUIntUInt(10u, firstExponent - *resultExponent, scale);
-    longIntegerMultiplyUnbounded(firstScaled, scale, firstScaled);
+    longIntegerPowerUIntUInt(10u, firstExponent - *resultExponent, result);
+    longIntegerMultiplyUnbounded(first, result, scale);
+    firstScaled = scale;
   }
-  if(secondExponent > *resultExponent) {
-    longIntegerPowerUIntUInt(10u, secondExponent - *resultExponent, scale);
-    longIntegerMultiplyUnbounded(secondScaled, scale, secondScaled);
+  else if(secondExponent > *resultExponent) {
+    longIntegerPowerUIntUInt(10u, secondExponent - *resultExponent, result);
+    longIntegerMultiplyUnbounded(second, result, scale);
+    secondScaled = scale;
   }
 
   if(subtract) {
@@ -536,8 +524,6 @@ void addSubtractScaledLongIntegers(const longInteger_t first, int32_t firstExpon
   }
 
   longIntegerFree(scale);
-  longIntegerFree(secondScaled);
-  longIntegerFree(firstScaled);
 }
 
 
@@ -736,7 +722,9 @@ bool_t powerLongIntegerToReal34(const longInteger_t base, int32_t exponent, real
  ***********************************************/
 bool_t addSubtractLongIntegerReal34(calcRegister_t integerRegister, const real34_t *real34, bool_t integerFirst, bool_t subtract, real34_t *result) {
   int32_t exponent;
-  longInteger_t integer, coefficient, scale, combined;
+  longInteger_t integer, coefficient, combined;
+  const bool_t integerNegative = subtract && !integerFirst;
+  const bool_t realNegative = real34IsNegative(real34) != (subtract && integerFirst);
 
   convertLongIntegerRegisterToLongInteger(integerRegister, integer);
   if(!convertReal34ToScaledLongInteger(real34, coefficient, &exponent)) {
@@ -744,36 +732,21 @@ bool_t addSubtractLongIntegerReal34(calcRegister_t integerRegister, const real34
     return false;
   }
 
-  longIntegerInit(scale);
-  longIntegerInit(combined);
-  if(exponent > 0) {
-    longIntegerPowerUIntUInt(10u, exponent, scale);
-    longIntegerMultiplyUnbounded(coefficient, scale, coefficient);
-  }
-  else if(exponent < 0) {
-    longIntegerPowerUIntUInt(10u, -exponent, scale);
-    longIntegerMultiplyUnbounded(integer, scale, integer);
-  }
-
-  if(subtract) {
-    if(integerFirst) {
-      longIntegerSubtractUnbounded(integer, coefficient, combined);
-    }
-    else {
-      longIntegerSubtractUnbounded(coefficient, integer, combined);
-    }
+  const bool_t negativeZero = longIntegerIsZero(integer) && longIntegerIsZero(coefficient) && integerNegative == realNegative
+                              ? integerNegative : ctxtReal34.round == DEC_ROUND_FLOOR;
+  if(integerFirst) {
+    addSubtractScaledLongIntegers(integer, 0, coefficient, exponent, subtract, combined, &exponent);
   }
   else {
-    longIntegerAddUnbounded(integer, coefficient, combined);
+    addSubtractScaledLongIntegers(coefficient, exponent, integer, 0, subtract, combined, &exponent);
   }
 
-  convertScaledLongIntegerToReal34Result(combined, min(exponent, 0), result);
-  if(longIntegerIsZero(combined) && ctxtReal34.round == DEC_ROUND_FLOOR) {
+  convertScaledLongIntegerToReal34Result(combined, exponent, result);
+  if(longIntegerIsZero(combined) && negativeZero) {
     real34SetNegativeSign(result);
   }
 
   longIntegerFree(combined);
-  longIntegerFree(scale);
   longIntegerFree(coefficient);
   longIntegerFree(integer);
   return true;
@@ -902,7 +875,8 @@ bool_t divideScaledLongIntegersToReal(const longInteger_t numerator, int32_t num
   }
 
   const bool_t negative = longIntegerIsNegative(numerator) != longIntegerIsNegative(denominator);
-  scale = realContext->digits + exactLongIntegerDecimalDigits(denominator) - exactLongIntegerDecimalDigits(numerator);
+  // Each base-10 digit count can exceed the exact count by one; two extra places guarantee a rounding digit.
+  scale = realContext->digits + 2 + longIntegerBase10Digits(denominator) - longIntegerBase10Digits(numerator);
 
   longIntegerInit(scaledNumerator);
   longIntegerInit(scaledDenominator);
@@ -923,11 +897,6 @@ bool_t divideScaledLongIntegersToReal(const longInteger_t numerator, int32_t num
   }
   longIntegerDivideQuotientRemainder(scaledNumerator, scaledDenominator, quotient, remainder);
 
-  if(exactLongIntegerDecimalDigits(quotient) < (uint32_t)realContext->digits + 1) {
-    longIntegerMultiplyUInt(scaledNumerator, 10u, scaledNumerator);
-    scale++;
-    longIntegerDivideQuotientRemainder(scaledNumerator, scaledDenominator, quotient, remainder);
-  }
   if(!longIntegerIsZero(remainder)) {
     longIntegerMultiplyUInt(quotient, 10u, quotient);
     longIntegerAddUInt(quotient, 1u, quotient);
@@ -994,7 +963,7 @@ bool_t divideLongIntegerReal34(calcRegister_t integerRegister, const real34_t *r
 
   bool_t ok;
   if(integerFirst) {
-    ok = divideScaledLongIntegersToReal34(integer, 0, false, coefficient, exponent, result);
+    ok = divideScaledLongIntegersToReal34(integer, 0, real34IsNegative(real34), coefficient, exponent, result);
   }
   else {
     const bool_t negativeZero = longIntegerIsZero(coefficient) && (real34IsNegative(real34) != longIntegerIsNegative(integer));
