@@ -64,7 +64,7 @@ void sqrt1Px2Complex(const real_t *real, const real_t *imag, real_t *resReal, re
 
 
 static void sqrt1Px2Real(void) {
-  real_t x;
+  real_t magnitude, x;
 
   if(!getRegisterAsReal(REGISTER_X, &x)) {
     return;
@@ -85,8 +85,12 @@ static void sqrt1Px2Real(void) {
     realSetNaN(&x);
   }
   else {
+    realCopyAbs(&x, &magnitude);
     realFMA(&x, &x, const_1, &x, &ctxtReal39);
     realSquareRoot(&x, &x, &ctxtReal39);
+    if(realCompareEqual(&x, &magnitude)) {
+      realNextToward(&x, const_plusInfinity, &x, &ctxtReal39);
+    }
   }
   convertRealToResultRegister(&x, REGISTER_X, amNone);
 }
@@ -116,6 +120,5 @@ static void sqrt1Px2Cplx(void) {
 void fnSqrt1Px2(uint16_t unusedButMandatoryParameter) {
   processRealComplexMonadicFunction(&sqrt1Px2Real, &sqrt1Px2Cplx);
 }
-
 
 
