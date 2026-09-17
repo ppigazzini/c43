@@ -500,7 +500,7 @@ static void doXthRootLonI(void) {
     goto end2;
   }
 
-  if(longIntegerCompareUInt(base, 2147483640) == -1) {
+  if(longIntegerIsPositive(exponent) && longIntegerCompareUInt(exponent, 2147483640u) <= 0) {
     longIntegerToInt32(exponent, exp);
     if(longIntegerIsPositive(base)) {                                 // pos base
       longIntegerInit(l);
