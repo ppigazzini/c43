@@ -61,37 +61,6 @@ void fnIDiv(uint16_t unusedButMandatoryParameter) {
 
 
 /********************************************//**
- * \brief Converts an integer or finite Real34 register to an integer coefficient and decimal exponent
- *
- * \param[in] regist source register
- * \param[out] coefficient signed integer coefficient, initialised when conversion succeeds
- * \param[out] exponent decimal exponent
- * \return true when conversion succeeds, false for an unsupported or special value
- ***********************************************/
-static bool_t registerToScaledLongInteger(calcRegister_t regist, longInteger_t coefficient, int32_t *exponent) {
-  *exponent = 0;
-
-  switch(getRegisterDataType(regist)) {
-    case dtLongInteger: {
-      convertLongIntegerRegisterToLongInteger(regist, coefficient);
-      return true;
-    }
-    case dtShortInteger: {
-      convertShortIntegerRegisterToLongInteger(regist, coefficient);
-      return true;
-    }
-    case dtReal34: {
-      return convertReal34ToScaledLongInteger(REGISTER_REAL34_DATA(regist), coefficient, exponent);
-    }
-    default: {
-      return false;
-    }
-  }
-}
-
-
-
-/********************************************//**
  * \brief Computes exact integer division for finite integer and Real34 registers
  *
  * \param[in] returnRemainder whether to return the Real34 remainder in Y
@@ -101,10 +70,10 @@ bool_t integerDivideFiniteRegisters(bool_t returnRemainder) {
   int32_t exponentY, exponentX, remainderExponent;
   longInteger_t y, x, quotient, remainder;
 
-  if(!registerToScaledLongInteger(REGISTER_Y, y, &exponentY)) {
+  if(!convertRegisterToScaledLongInteger(REGISTER_Y, y, &exponentY)) {
     return false;
   }
-  if(!registerToScaledLongInteger(REGISTER_X, x, &exponentX)) {
+  if(!convertRegisterToScaledLongInteger(REGISTER_X, x, &exponentX)) {
     longIntegerFree(y);
     return false;
   }

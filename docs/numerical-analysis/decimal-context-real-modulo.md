@@ -2,14 +2,15 @@
 
 ## Scope
 
-This analysis covers `modReal` and `rmdReal` when both operands are decimal128 values, including element-wise real matrix dispatch. Mixed integer and real operations
-retain the generic wide-remainder route. Integer-only operations, including `dblMultiplication.c` and `dblDivision.c`, are outside scope because neither file contains a
-decimal, complex or matrix calculation. `WP34S_Mod` and `mod2Pi` perform angle reduction with wider operands and remain separate tasks.
+This analysis covers `modReal` and `rmdReal` for decimal128 values, including mixed integer/real inputs and element-wise real matrix dispatch. Integer-only operations,
+including `dblMultiplication.c` and `dblDivision.c`, are outside scope because neither file contains a decimal, complex or matrix calculation. `WP34S_Mod` and `mod2Pi`
+perform angle reduction with wider operands and remain separate tasks.
 
 ## Recommendation
 
 Use exact modular exponentiation in a local 68-digit context for two finite decimal128 operands. This replaces the 12,321-digit direct-division context on that route.
-The sign correction in `modReal` is then exact in `ctxtReal34`. The generic route keeps `ctxtReal39` for its result and a 12,321-digit quotient context.
+For a mixed integer/real pair, align the exact GMP integer coefficients and divide them directly. The sign correction in `modReal` is exact in both routes. Special
+decimal inputs retain the p39 path.
 
 The 68-digit context is copied from `ctxtReal75`, which supplies the wide exponent limits needed for scaled decimal128 coefficients. No fixed context is modified.
 
@@ -75,8 +76,29 @@ generic direct-division method. A context copied from `ctxtReal39` is also requi
 would retain decimal128 exponent limits and lose the quotient.
 
 Reducing the direct method to 12,320 digits made every new maximum-gap case return `NaN`: eight focused failures across the two functions. The real34 modular route
-avoids that allocation and also removes the DM42 real34 limitation caused by its 2,139-digit generic buffer. Wider angle and mixed-type inputs still use the generic
-implementation and its platform-specific storage choice.
+avoids that allocation and also removes the DM42 real34 limitation caused by its 2,139-digit generic buffer. Special inputs still use the generic implementation and
+its platform-specific storage choice.
+
+## Mixed integer and Real34 inputs
+
+A finite Real34 already has an integer coefficient and decimal exponent. A
+long or short integer has exponent zero. Both operands can therefore be aligned
+to the smaller exponent and divided by GMP without converting the integer to a
+fixed-width decimal first. The quotient is truncated towards zero and the GMP
+remainder has the dividend sign, matching `RMD`.
+
+For `MOD`, a nonzero remainder with a sign different from the divisor receives
+one aligned divisor addition. The two addends have opposite signs, and the
+result magnitude is below the divisor. Converting that exact scaled integer to
+Real34 once applies the selected rounding mode at the public boundary. This is
+important for long integers beyond p75: an early p75 conversion can erase the
+residue or create a midpoint that rounds differently at p34.
+
+When a finite integer dividend has an infinite Real34 divisor, `RMD` and the
+same-sign `MOD` case equal the dividend. They now convert that integer directly
+to Real34 once. An opposite-sign `MOD` result is the divisor infinity, as in the
+existing decimal semantics. Other special inputs continue through the decimal
+classification path.
 
 ## Special values
 
@@ -111,3 +133,9 @@ the potentially enormous quotient or subtract two nearly equal wide values.
 `modulo.txt` and `remainder.txt` cover the maximum finite dividend against `7E-6176` for every sign combination. Integer congruence gives a coefficient remainder of
 one, so the expected remainder values are `+/-1E-6176`; modulo adjusts the opposite-sign cases to `+/-6E-6176`. The 68-versus-67 adversary above checks the minimum
 working precision under nearest and directed modes. Remainder cases also cover signed zero, NaN, infinities, all three real matrix pairings and a matrix shape error.
+
+Mixed tests use the exact integer `10^79+1` with divisors `3` and `0.3`, all
+four sign combinations, and both operand orders against `1E100`. A separate
+infinite-divisor case distinguishes direct p34 rounding from the former
+p75-to-p34 double rounding. Further cases cover a p34 rounding boundary, exact
+positive zero, the minimum Real34 quantum, and the maximum finite Real34 value.

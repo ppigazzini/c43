@@ -274,6 +274,37 @@ void convertReal34ToLongInteger(const real34_t *re34, longInteger_t lgInt, enum 
 
 
 /********************************************//**
+ * \brief Converts an integer or finite Real34 register to an integer coefficient and decimal exponent
+ *
+ * \param[in] regist source register
+ * \param[out] coefficient signed integer coefficient, initialised when conversion succeeds
+ * \param[out] exponent decimal exponent
+ * \return true when conversion succeeds, false for an unsupported or special value
+ ***********************************************/
+bool_t convertRegisterToScaledLongInteger(calcRegister_t regist, longInteger_t coefficient, int32_t *exponent) {
+  *exponent = 0;
+
+  switch(getRegisterDataType(regist)) {
+    case dtLongInteger: {
+      convertLongIntegerRegisterToLongInteger(regist, coefficient);
+      return true;
+    }
+    case dtShortInteger: {
+      convertShortIntegerRegisterToLongInteger(regist, coefficient);
+      return true;
+    }
+    case dtReal34: {
+      return convertReal34ToScaledLongInteger(REGISTER_REAL34_DATA(regist), coefficient, exponent);
+    }
+    default: {
+      return false;
+    }
+  }
+}
+
+
+
+/********************************************//**
  * \brief Converts a finite Real34 to its signed integer coefficient and decimal exponent
  *
  * \param[in] real34 source value
