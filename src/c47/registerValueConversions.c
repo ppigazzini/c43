@@ -397,19 +397,20 @@ static uint32_t exactLongIntegerDecimalDigits(const longInteger_t value) {
 
 
 /********************************************//**
- * \brief Converts a signed integer coefficient and decimal exponent to Real34
+ * \brief Converts a signed integer coefficient and decimal exponent to a Real
  *
  * \param[in] coefficient signed integer coefficient
  * \param[in] exponent decimal exponent
- * \param[out] real34 result value
+ * \param[out] real result value
+ * \param[in] realContext destination context
  * \return void
  ***********************************************/
-void convertScaledLongIntegerToReal34(const longInteger_t coefficient, int32_t exponent, real34_t *real34) {
+void convertScaledLongIntegerToReal(const longInteger_t coefficient, int32_t exponent, real_t *real, realContext_t *realContext) {
   size_t length;
   uint32_t digits;
 
   if(longIntegerIsZero(coefficient)) {
-    stringToReal34("0", real34);
+    realSetZero(real);
     return;
   }
 
@@ -420,8 +421,8 @@ void convertScaledLongIntegerToReal34(const longInteger_t coefficient, int32_t e
   longIntegerSetPositiveSign(magnitude);
   digits = exactLongIntegerDecimalDigits(magnitude);
 
-  if(digits > DECQUAD_Pmax + 1) {
-    const uint32_t discarded = digits - (DECQUAD_Pmax + 1);
+  if(digits > (uint32_t)realContext->digits + 1) {
+    const uint32_t discarded = digits - ((uint32_t)realContext->digits + 1);
     longInteger_t leading, trailing;
 
     longIntegerPowerUIntUInt(10u, discarded, boundary);
@@ -450,9 +451,26 @@ void convertScaledLongIntegerToReal34(const longInteger_t coefficient, int32_t e
 
   length = strlen(tmpString);
   snprintf(tmpString + length, TMP_STR_LENGTH - length, "e%" PRId32, exponent);
-  stringToReal34(tmpString, real34);
+  stringToReal(tmpString, real, realContext);
   longIntegerFree(boundary);
   longIntegerFree(magnitude);
+}
+
+
+
+/********************************************//**
+ * \brief Converts a signed integer coefficient and decimal exponent to Real34
+ *
+ * \param[in] coefficient signed integer coefficient
+ * \param[in] exponent decimal exponent
+ * \param[out] real34 result value
+ * \return void
+ ***********************************************/
+void convertScaledLongIntegerToReal34(const longInteger_t coefficient, int32_t exponent, real34_t *real34) {
+  real_t real;
+
+  convertScaledLongIntegerToReal(coefficient, exponent, &real, &ctxtReal34);
+  realToReal34(&real, real34);
 }
 
 
