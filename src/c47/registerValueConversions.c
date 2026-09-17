@@ -441,6 +441,63 @@ void convertScaledLongIntegerToReal34(const longInteger_t coefficient, int32_t e
 
 
 
+/********************************************//**
+ * \brief Adds or subtracts a long integer and a finite Real34 exactly before the Real34 conversion
+ *
+ * \param[in] integerRegister long integer source register
+ * \param[in] real34 Real34 source value
+ * \param[in] integerFirst true when the integer is the left operand
+ * \param[in] subtract true for subtraction, false for addition
+ * \param[out] result Real34 result
+ * \return true for a finite Real34 source, false for a special value
+ ***********************************************/
+bool_t addSubtractLongIntegerReal34(calcRegister_t integerRegister, const real34_t *real34, bool_t integerFirst, bool_t subtract, real34_t *result) {
+  int32_t exponent;
+  longInteger_t integer, coefficient, scale, combined;
+
+  convertLongIntegerRegisterToLongInteger(integerRegister, integer);
+  if(!convertReal34ToScaledLongInteger(real34, coefficient, &exponent)) {
+    longIntegerFree(integer);
+    return false;
+  }
+
+  longIntegerInit(scale);
+  longIntegerInit(combined);
+  if(exponent > 0) {
+    longIntegerPowerUIntUInt(10u, exponent, scale);
+    longIntegerMultiplyUnbounded(coefficient, scale, coefficient);
+  }
+  else if(exponent < 0) {
+    longIntegerPowerUIntUInt(10u, -exponent, scale);
+    longIntegerMultiplyUnbounded(integer, scale, integer);
+  }
+
+  if(subtract) {
+    if(integerFirst) {
+      longIntegerSubtractUnbounded(integer, coefficient, combined);
+    }
+    else {
+      longIntegerSubtractUnbounded(coefficient, integer, combined);
+    }
+  }
+  else {
+    longIntegerAddUnbounded(integer, coefficient, combined);
+  }
+
+  convertScaledLongIntegerToReal34(combined, min(exponent, 0), result);
+  if(longIntegerIsZero(combined) && ctxtReal34.round == DEC_ROUND_FLOOR) {
+    real34SetNegativeSign(result);
+  }
+
+  longIntegerFree(combined);
+  longIntegerFree(scale);
+  longIntegerFree(coefficient);
+  longIntegerFree(integer);
+  return true;
+}
+
+
+
 void convertReal34ToLongIntegerRegister(const real34_t *real34, calcRegister_t dest, enum rounding roundingMode) {
   longInteger_t lgInt;
 
