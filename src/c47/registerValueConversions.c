@@ -681,14 +681,15 @@ bool_t divideScaledLongIntegersToReal34(const longInteger_t numerator, int32_t n
 
 
 /********************************************//**
- * \brief Divides two finite integer or Real34 register values with one Real34 rounding
+ * \brief Divides two finite integer or Real34 register values with a decimal scale and one Real34 rounding
  *
  * \param[in] numeratorRegister numerator source register
  * \param[in] denominatorRegister denominator source register
+ * \param[in] exponentAdjustment additional decimal exponent adjustment
  * \param[out] result Real34 result
  * \return true for finite operands and a nonzero denominator, otherwise false
  ***********************************************/
-bool_t divideRegisterValuesToReal34(calcRegister_t numeratorRegister, calcRegister_t denominatorRegister, real34_t *result) {
+bool_t divideRegisterValuesToReal34Scaled(calcRegister_t numeratorRegister, calcRegister_t denominatorRegister, int32_t exponentAdjustment, real34_t *result) {
   int32_t numeratorExponent, denominatorExponent;
   longInteger_t numerator, denominator;
 
@@ -705,10 +706,24 @@ bool_t divideRegisterValuesToReal34(calcRegister_t numeratorRegister, calcRegist
     const bool_t numeratorNegative = getRegisterDataType(numeratorRegister) == dtReal34 && real34IsNegative(REGISTER_REAL34_DATA(numeratorRegister));
     negativeZero = numeratorNegative != longIntegerIsNegative(denominator);
   }
-  const bool_t ok = divideScaledLongIntegersToReal34(numerator, numeratorExponent, negativeZero, denominator, denominatorExponent, result);
+  const bool_t ok = divideScaledLongIntegersToReal34(numerator, numeratorExponent + exponentAdjustment, negativeZero, denominator, denominatorExponent, result);
   longIntegerFree(denominator);
   longIntegerFree(numerator);
   return ok;
+}
+
+
+
+/********************************************//**
+ * \brief Divides two finite integer or Real34 register values with one Real34 rounding
+ *
+ * \param[in] numeratorRegister numerator source register
+ * \param[in] denominatorRegister denominator source register
+ * \param[out] result Real34 result
+ * \return true for finite operands and a nonzero denominator, otherwise false
+ ***********************************************/
+bool_t divideRegisterValuesToReal34(calcRegister_t numeratorRegister, calcRegister_t denominatorRegister, real34_t *result) {
+  return divideRegisterValuesToReal34Scaled(numeratorRegister, denominatorRegister, 0, result);
 }
 
 

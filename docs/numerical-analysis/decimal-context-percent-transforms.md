@@ -24,6 +24,8 @@ The p34 divisions use the selected calculator rounding mode. The p39 fused calcu
 
 Increasing the exponent of the local copy of `x` by two is exact. The following p34 division is therefore the only rounded arithmetic operation, so the assumption that division is correctly rounded proves p34 is sufficient and minimal. Scaling before division also gives the division the final exponent. For example, the largest finite decimal128 value divided by 100 remains finite after the scale, and `1e-6176` divided by 100 returns the minimum subnormal after the scale.
 
+That argument assumes exact Real34 inputs. Converting a wider LongInteger to p75 first can discard digits which determine the Real34 result. When either scalar input is a LongInteger, the revised path unpacks any Real34 operand to its integer coefficient and decimal exponent, applies the factor of 100 as an exact exponent adjustment, and performs one correctly rounded quotient. It therefore retains every LongInteger digit without adding a chained p34 calculation.
+
 The former special-result branches constructed infinity from the numerator sign alone. They therefore returned positive infinity for `10/(-0)` and negative infinity for `-10/(-0)`. Decimal division now produces NaN, infinity, and signed zero directly. The existing domain error remains when special results are disabled.
 
 The error derivation applies to all seven result modes. The file-driven cases verify `100/7` through digit 34 and cover both signs over a negative-zero denominator.
