@@ -62,6 +62,21 @@
     return true;
   }
 
+  static bool_t _delEndNeeded(void) {
+    if(firstFreeProgramByte <= beginOfProgramMemory) {
+      return false;
+    }
+    if(isAtEndOfProgram(firstFreeProgramByte - 2)) {
+      if (firstFreeProgramByte - 2 == beginOfProgramMemory) {
+        return true;
+      }
+      if (isAtEndOfProgram(firstFreeProgramByte - 4)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
 
   // First-pass screen of a program file, before anything is loaded, using the grammar tables paramTailBytes() and literalTailBytes() in programming/nextStep.c.
   // It refuses a declared label name longer than MAX_LABEL_NAME_LENGTH, and any non-item opcode, which the in-memory walker decodes as a zero-parameter step,
@@ -804,6 +819,11 @@ void fnLoadProgram(uint16_t unusedButMandatoryParameter) {
       *(firstFreeProgramByte    ) = 0xffu;
       *(firstFreeProgramByte + 1) = 0xffu;
       scanLabelsAndPrograms();
+    }
+    if (_delEndNeeded()) {
+      firstFreeProgramByte -= 2;
+      *(firstFreeProgramByte    ) = 0xffu;
+      *(firstFreeProgramByte + 1) = 0xffu;
     }
 
     _addSpaceAfterPrograms(pgmSizeInByte);
