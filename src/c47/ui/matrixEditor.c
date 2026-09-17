@@ -1324,6 +1324,168 @@ static bool_t sigFitReal34(const real34_t *value, uint8_t tag, char *dest, const
   return chosen < ddFree;                              // shed when below the free fit
 }
 
+// The laid flat page test
+// A vector, a two row matrix or a two column matrix that the upright page cannot show whole runs its rows, or its columns, along the line and wraps.
+// A column runs flat once the page cannot hold every row, a row once it is wider than the columns the line takes.
+#if defined(OPTION_MX_SHOW)
+static bool_t laysFlatOnShow(const matrixHeader_t *header, int16_t prefixWidth, bool_t regXposition) {
+  const uint32_t rows = header->matrixRows;
+  const uint32_t cols = header->matrixColumns;
+  if(!(SHOWMODE && prefixWidth > 0 && !regXposition) || getTagAngularMode(header->mtag) != amNone || is2dVectorPolar(header->mtag)) {
+    return false;
+  }
+  if(rows == 1 || cols == 1) {
+    return rows * cols > MATRIX_MAX_ROWS_ON_SHOW;      // the upright page shows them all up to its line count
+  }
+  if(rows == 2) {
+    return rows * cols + rows - 1 > MATRIX_MAX_ROWS_ON_SHOW;   // wider than the rolled out page takes
+  }
+  if(cols == 2) {
+    return rows > MATRIX_MAX_ROWS_ON_SHOW;
+  }
+  return false;
+}
+#else // !OPTION_MX_SHOW
+  #define laysFlatOnShow(header, prefixWidth, regXposition) false
+#endif // OPTION_MX_SHOW
+
+#if defined(OPTION_MX_SHOW)
+// The width of a rendered element up to and including its radix mark, which is what the cells are aligned on
+static int16_t flatLeftWidth(const char *str, const font_t *font) {
+  char head[200];
+  int16_t used = 0;
+  for(const char *scan = str; *scan != 0; scan++) {
+    head[used++] = *scan;
+    if(*scan == '.' || *scan == ',') {
+      break;
+    }
+  }
+  head[used] = 0;
+  return stringWidth(head, font, true, true);
+}
+
+// The laid flat page
+// One matrix row, or one matrix column, runs along the line and wraps to the next until the page is full. Every line after the first names the row or the
+// column it carries. The brackets sit at the two ends only, and a page read by column closes with the transpose mark.
+static void showRealMatrixFlat(const real34Matrix_t *matrix, int16_t prefixWidth) {
+  char elem[200];
+  const font_t *font = &standardFont;
+  const int rows = matrix->header.matrixRows;
+  const int cols = matrix->header.matrixColumns;
+  const bool_t byColumn = (cols == 1) || (rows > 2 && cols == 2);
+  const int runs = byColumn ? cols : rows;
+  const int runLength = byColumn ? rows : cols;
+  const int16_t gap = stringWidth(STD_SPACE_FIGURE, font, true, true);
+  const int16_t labelWidth = (runs > 1) ? stringWidth("r2: ", font, true, true) : 0;   // the row and column names sit left of the bracket
+  const int16_t leftMargin = prefixWidth > labelWidth ? prefixWidth : labelWidth;
+  const int16_t avail = SCREEN_WIDTH - 1 - leftMargin - stringWidth("[]", font, true, true) - (byColumn ? stringWidth(STD_SUP_BOLD_T, font, true, true) : 0);
+  const uint16_t tmpDisplayFormat = displayFormat;
+  const uint8_t tmpDisplayFormatDigits = displayFormatDigits;
+  int16_t maxLeft = 0, maxRight = 0, cellWidth = avail, fontHeight = STANDARD_FONT_HEIGHT_;
+  int perLine = 1, linesPerRun = runLength, totalLines = runs * runLength, digits = 34;
+
+  bool_t allIntegers = true;                           // the whole page is one stream, so the integer rule is taken over all of it
+  getRealMatrixIntegerColumns(matrix, displayFormat, cols, 0, 0, rows, 1, &allIntegers);
+  for(int element = 0; allIntegers && element < rows * cols; element++) {
+    const real34_t *value = &matrix->matrixElements[element];
+    if(!real34IsAnInteger(value) || (real34Digits(value) > 1 && real34GetExponent(value) + real34Digits(value) - 1 >= 15)) {
+      allIntegers = false;
+    }
+  }
+  if(allIntegers) {
+    displayFormat = DF_FIX;
+    displayFormatDigits = 0;
+  }
+
+  for(digits = 34; digits >= 2; digits--) {            // the widest count whose whole page fits, the rule the upright page uses; below two the mantissa goes
+    maxLeft = 0;
+    maxRight = 0;
+    for(int element = 0; element < rows * cols; element++) {
+      real34ToDisplayString(&matrix->matrixElements[element], amNone, elem, font, UNSHRUNK_WIDTH, digits, LIMITEXP, FRONTSPACE, LIMITIRFRAC);
+      #if STRIP_INTEGER_MATRIX_RADIX
+        if(allIntegers) {
+          stripTrailingRadix(elem);
+        }
+      #endif //STRIP_INTEGER_MATRIX_RADIX
+      const int16_t left = flatLeftWidth(elem, font);
+      const int16_t whole = stringWidth(elem, font, true, true);
+      maxLeft = left > maxLeft ? left : maxLeft;
+      maxRight = (whole - left) > maxRight ? (whole - left) : maxRight;
+    }
+    cellWidth = maxLeft + maxRight;
+    perLine = (avail + gap) / (cellWidth + gap);
+    perLine = perLine < 1 ? 1 : perLine;
+    linesPerRun = (runLength + perLine - 1) / perLine;
+    totalLines = runs * linesPerRun;
+    if(displayFormat != DF_ALL || totalLines <= MATRIX_MAX_ROWS_ON_SHOW) {
+      break;                                           // a format the user set keeps its own count, so only the ALL page searches for one
+    }
+  }
+  const bool_t overflows = totalLines > MATRIX_MAX_ROWS_ON_SHOW;
+  if(overflows) {
+    totalLines = (MATRIX_MAX_ROWS_ON_SHOW / runs) * runs;   // the page ends on a whole set of rows, or of columns
+  }
+  if(totalLines > MATRIX_MAX_ROWS) {
+    fontHeight = STANDARD_FONT_HEIGHT_ - 1;
+  }
+
+  const int16_t X_POS = leftMargin;
+  int16_t Y_POS = Y_POSITION_OF_REGISTER_T_LINE - REGISTER_LINE_HEIGHT + 1 + totalLines * fontHeight;
+  Y_POS += (totalLines == 1 ? STANDARD_FONT_HEIGHT_ : REGISTER_LINE_HEIGHT - STANDARD_FONT_HEIGHT_);
+  lcd_fill_rect(X_POS, Y_POS - (totalLines - 1) * fontHeight, SCREEN_WIDTH - X_POS, (totalLines - 1) * fontHeight + STANDARD_FONT_HEIGHT, LCD_SET_VALUE);
+
+  char runLabel[4] = {byColumn ? 'c' : 'r', '0', ':', 0};
+  const int16_t cellsX = X_POS + stringWidth("[", font, true, true);
+  int lastCell = 0;
+  for(int line = 0; line < totalLines; line++) {
+    const int16_t lineY = Y_POS - (totalLines - 1 - line) * fontHeight;
+    const int run = line % runs;                       // the rows, or the columns, alternate line by line so their elements stay side by side
+    if(line < runs) {                                  // the matrix bracket keeps the height it has on any other page, one line per row or column
+      showString((runs == 1) ? "[" : (line == 0) ? STD_MAT_TL : STD_MAT_BL, font, X_POS, lineY, vmNormal, true, false);
+    }
+    if(line > 0 && runs > 1) {                         // a vector is one run, so there is nothing to name
+      runLabel[1] = '1' + run;
+      showString(runLabel, font, 1, lineY, vmNormal, true, false);
+    }
+    for(int cell = 0; cell < perLine; cell++) {
+      const int within = (line / runs) * perLine + cell;
+      if(within >= runLength) {
+        break;
+      }
+      if(overflows && line >= totalLines - runs && cell + 1 == perLine) {   // every row, or every column, ends on its own ellipsis
+        showString(STD_ELLIPSIS, font, cellsX + cell * (cellWidth + gap), lineY, vmNormal, true, false);
+        break;
+      }
+      real34ToDisplayString(&matrix->matrixElements[byColumn ? within * cols + run : run * runLength + within], amNone, elem, font, UNSHRUNK_WIDTH, digits, LIMITEXP, FRONTSPACE, LIMITIRFRAC);
+      #if STRIP_INTEGER_MATRIX_RADIX
+        if(allIntegers) {
+          stripTrailingRadix(elem);
+        }
+      #endif //STRIP_INTEGER_MATRIX_RADIX
+      const int16_t elemX = cellsX + cell * (cellWidth + gap) + maxLeft - flatLeftWidth(elem, font);
+      showString(elem, font, elemX, lineY, vmNormal, true, false);
+    }
+  }
+  // The closing bracket keeps the same height and sits at the end of the last row, or of the last column
+  if(overflows) {                                      // the last cell of every row holds the ellipsis, so the bracket follows that
+    lastCell = cellsX + (perLine - 1) * (cellWidth + gap) + stringWidth(STD_ELLIPSIS, font, true, true);
+  }
+  else {
+    const int lastChunk = runLength - ((totalLines / runs) - 1) * perLine;
+    lastCell = cellsX + (lastChunk > perLine ? perLine : lastChunk) * (cellWidth + gap) - gap;
+  }
+  for(int line = totalLines - runs; line < totalLines; line++) {
+    const int16_t lineY = Y_POS - (totalLines - 1 - line) * fontHeight;
+    showString((runs == 1) ? "]" : (line + 1 == totalLines) ? STD_MAT_BR : STD_MAT_TR, font, lastCell, lineY, vmNormal, true, false);
+  }
+  if(byColumn) {
+    showString(STD_SUP_BOLD_T, font, lastCell + stringWidth("]", font, true, true), Y_POS, vmNormal, true, false);
+  }
+  displayFormat = tmpDisplayFormat;
+  displayFormatDigits = tmpDisplayFormatDigits;
+}
+#endif // OPTION_MX_SHOW
+
 // dest NULL draws the matrix. dest non-NULL collects a one-row vector into dest as a string and draws nothing. Each element is formatted at the end of dest,
 // so dest is also the element scratch. tmpString is touched only when dest is NULL, so tmpString itself is a valid dest.
 void showRealMatrix(const real34Matrix_t *matrix, int16_t prefixWidth, bool_t regXposition, char *dest) {
@@ -1359,6 +1521,15 @@ void showRealMatrix(const real34Matrix_t *matrix, int16_t prefixWidth, bool_t re
     dest[0] = 0;
     return;
   }
+
+  #if defined(OPTION_MX_SHOW)
+    if(dest == NULL && !forEditor && laysFlatOnShow(&matrix->header, prefixWidth, regXposition)) {
+      showRealMatrixFlat(matrix, prefixWidth);
+      displayFormat = tmpDisplayFormat;
+      displayFormatDigits = tmpDisplayFormatDigits;
+      return;
+    }
+  #endif // OPTION_MX_SHOW
 
   sCol = boundScrollColumn(forEditor, sCol, cols);
 
