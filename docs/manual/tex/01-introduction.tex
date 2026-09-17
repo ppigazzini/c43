@@ -202,24 +202,24 @@ firmware exposes carries the same name on C47 and R47. The two
 prominent exceptions are the preferences menu and the trigonometric
 menu:
 
-\begin{tabularx}{\linewidth}{l l X}
+\begin{tabularx}{\linewidth}{X l l l}
 \toprule
-Purpose & C47 menu & R47 menu \\
+Purpose & C47 menu & R47 menu & Catalog only \\
 \midrule
-Preferences and display modes & \cmd{MODE} & \cmd{PREF} \\
-Trigonometric and angle-tagging verbs &
-  \texttt{TRG\_C47} (with \texttt{TRG\_C47\_MORE} overflow) &
-  \cmd{TRG} \\
+Preferences and display modes & \fkey{MODE} & \fkey{PREF} \\
+Trigonometric and angle-tagging verbs & \menu{TRG} (\gkey{TRG})  & \menu{TRG\_R47} (\gkey{TRG})  & \menu{TRG...} \\
 \bottomrule
 \end{tabularx}
 
-\noindent The contents and per-page slot layout of \texttt{TRG\_C47}
-vs \cmd{TRG} differ in detail; see \autoref{sec:tagging} for the
-page-by-page comparison c47box.
-\cmd{MODE} on C47 carries the trigonometric display-mode verbs
+\noindent The contents and per-page slot layout of \menu{TRG}
+vs \menu{TRG\_R47} differ in detail; see \autoref{sec:tagging} for the
+page-by-page comparison.
+\begin{c47box}
+\fkey{MODE} on C47 carries the trigonometric display-mode verbs
 (\cmd{DEG} / \cmd{RAD} / \cmd{GRAD}) on its first page; on R47 those
-live in \cmd{TRG} instead, and \cmd{PREF} starts directly with
-\cmd{DMCP} / \cmd{ActUSB} / \cmd{eRPN}.
+live in \gkey{TRG} instead, and \fkey{PREF} starts directly with
+\cmd{DMCP} / \cmd{ActUSB} / \flag{eRPN}.
+\end{c47box}
 
 \paragraph{Menu-reference notation.} Throughout this manual,
 \verb|\menuat{PREF}{F1}| (rendered as \menuat{PREF}{F1}) names the
