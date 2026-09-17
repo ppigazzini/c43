@@ -181,6 +181,35 @@ A second check uses `y = -1.1E6000 + i0` and an order whose real component is a
 34-digit approximation to `ln(1.1E6000)`. It exercises the p75 `ln(10)` term
 and verifies a `1.557001000667983372564508220782606E-37` imaginary component.
 
+### Exact half orders
+
+P75 cannot retain an angular displacement below its 75-digit phase scale. For
+example, the phase of `1E-6000-5i` differs from `-pi/2` by about `2E-6001`.
+The logarithmic route therefore cannot distinguish the valid positive-real
+side from the invalid negative-real side.
+
+For the exact real orders `1/2` and `-1/2`, rectangular identities avoid the
+phase calculation. A finite nonzero `y` has a half-order root exactly when it
+is in the open right half-plane or on the selected imaginary half-axis:
+
+```text
+x =  1/2: Re(y)>0, or Re(y)=0 and Im(y)>0
+x = -1/2: Re(y)>0, or Re(y)=0 and Im(y)<0.
+```
+
+The result is `y*y` for `x=1/2` and `1/(y*y)` for `x=-1/2`. Products of
+Real34 components have at most 68 coefficient digits, and their sum or
+difference has at most 69, so p75 preserves the exact rectangular square.
+The reciprocal retains more than the required 34 result digits. In particular,
+
+```text
+(1E-6000-5i)^(1/(1/2)) = -25-1E-5999i,
+(1E-6000+5i)^(1/(-1/2)) = -0.04-1.6E-6002i.
+```
+
+Changing the sign of the tiny real component moves each input to the excluded
+side and returns no root under the half-open principal logarithm convention.
+
 ## Exponent range
 
 With finite Real34 components, `a^2`, `b^2` and `D` have adjusted exponents
@@ -211,9 +240,10 @@ logarithm wrapper now selects p75 phase constants and preserves the side:
 
 Thus a square root selected through x-th root returns `0 - i*infinity` for
 `-infinity - i` and `infinity - i*0` for `+infinity - i`. Axis and diagonal
-infinity combinations retain the existing eight-sector semantics. A negative
-phase within ten p75 units of `-pi` is an unresolved boundary rather than an
-interior root. It is rejected for a nonintegral real order, matching the
+infinity combinations retain the existing eight-sector semantics. The exact
+half-order identities resolve their Real34 phase boundaries. For other
+nonintegral real orders, a negative phase within ten p75 units of `-pi` stays
+an unresolved boundary rather than an interior root. It is rejected under the
 function's half-open logarithm convention even when the trigonometric kernel
 leaves a tiny phase residue.
 

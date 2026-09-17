@@ -196,6 +196,26 @@ static bool_t cpxXthRoot(const real_t *yReal, const real_t *yImag, const real_t 
     return true;
   }
 
+  if(realCompareAbsEqual(xReal, const_1on2) && realIsZero(xImag) && !realIsSpecial(yReal) && !realIsSpecial(yImag)) {
+    const bool_t positiveHalf = realIsPositive(xReal);
+
+    if(!realCompareGreaterThan(yReal, const_0)
+       && !(realIsZero(yReal) && (positiveHalf ? realCompareGreaterThan(yImag, const_0) : realCompareLessThan(yImag, const_0)))) {
+      return false;
+    }
+    mulComplexComplex(yReal, yImag, yReal, yImag, rReal, rImag, realContext);
+    if(!positiveHalf) {
+      divRealComplex(const_1, rReal, rImag, rReal, rImag, realContext);
+    }
+    if(realIsZero(rReal)) {
+      realSetZero(rReal);
+    }
+    if(realIsZero(rImag)) {
+      realSetZero(rImag);
+    }
+    return true;
+  }
+
   lnXthRootComplex(yReal, yImag, &lnYReal, &lnYImag, realContext);
   realMultiply(xReal, xReal, &x2, realContext);
   realFMA(xImag, xImag, &x2, &x2, realContext);                  // |X|²
