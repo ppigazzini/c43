@@ -498,6 +498,40 @@ bool_t addSubtractLongIntegerReal34(calcRegister_t integerRegister, const real34
 
 
 
+/********************************************//**
+ * \brief Multiplies a long integer and a finite Real34 exactly before the Real34 conversion
+ *
+ * \param[in] integerRegister long integer source register
+ * \param[in] real34 Real34 source value
+ * \param[out] result Real34 result
+ * \return true for a finite Real34 source, false for a special value
+ ***********************************************/
+bool_t multiplyLongIntegerReal34(calcRegister_t integerRegister, const real34_t *real34, real34_t *result) {
+  int32_t exponent;
+  longInteger_t integer, coefficient, product;
+  const bool_t negative = (getRegisterLongIntegerSign(integerRegister) == LI_NEGATIVE) != real34IsNegative(real34);
+
+  convertLongIntegerRegisterToLongInteger(integerRegister, integer);
+  if(!convertReal34ToScaledLongInteger(real34, coefficient, &exponent)) {
+    longIntegerFree(integer);
+    return false;
+  }
+
+  longIntegerInit(product);
+  longIntegerMultiplyUnbounded(integer, coefficient, product);
+  convertScaledLongIntegerToReal34(product, exponent, result);
+  if(longIntegerIsZero(product) && negative) {
+    real34SetNegativeSign(result);
+  }
+
+  longIntegerFree(product);
+  longIntegerFree(coefficient);
+  longIntegerFree(integer);
+  return true;
+}
+
+
+
 void convertReal34ToLongIntegerRegister(const real34_t *real34, calcRegister_t dest, enum rounding roundingMode) {
   longInteger_t lgInt;
 
