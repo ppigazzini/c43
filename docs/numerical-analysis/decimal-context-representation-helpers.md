@@ -3,7 +3,8 @@
 This analysis covers the real-number routes of `DECOMP`, `MANT`, `ULP`,
 `NEIGHB`, `SDL`, `SDR`, and `FP`. It also covers the real-matrix routes that
 exist for `NEIGHB` and `FP`, and the shared fraction selection used by
-`DECOMP`. Short and long integer arithmetic is outside the analysis.
+`DECOMP`. Integer arithmetic itself is outside the analysis; the long-integer
+conversions used by `MANT` and `NEIGHB` are included.
 
 Differences caused only by shortening a p39 result to p34 and then to Real34
 are outside this audit.
@@ -17,6 +18,7 @@ are outside this audit.
 | factor-of-maximum fraction candidates | p39 | each candidate is on the grid with denominator `D`, so the same separation applies |
 | unrestricted Farey fraction selection | p51 | two candidate denominators introduce a factor as large as `D^2`; a p39 discriminator fails |
 | `MANT` finite real | no arithmetic context | only coefficient digit count and exponent are changed |
+| `MANT` long integer | one Real34 conversion | the exact integer coefficient is rounded only at the result boundary |
 | `ULP` finite real | no arithmetic context | the Real34 lattice exponent determines an exact power of ten |
 | `NEIGHB` real and real matrix | p34 | the operation is defined by adjacency in the Real34 lattice |
 | `SDL` and `SDR` finite real | no intermediate arithmetic context | changing the decimal exponent is exact; Real34 conversion applies range and mode |
@@ -121,8 +123,13 @@ magnitude. This is a representation edit and has no rounding error.
 
 Zero remains zero. The established special-value policy rejects NaN and
 permits infinity only when special results are enabled. Scalar complex values
-and both matrix types remain type errors. The long-integer conversion uses
-p39, but that route is outside this audit.
+and both matrix types remain type errors.
+
+For a long integer, its exact decimal coefficient is paired with exponent
+`1-p`, where `p` is counted from the coefficient string without its sign. One
+direct Real34 conversion then applies the selected rounding mode. The former
+p39 conversion could first round digit 40 and create a false p34 midpoint. A
+second rounding could consequently change the final unit in the last place.
 
 ## `ULP`
 
@@ -210,6 +217,10 @@ Four additional neighbour cases place `x` at positive or negative `10^80`
 and use exact long-integer targets one unit to either side. They require all
 34 result digits and distinguish the adjacent Real34 values from an unchanged
 input.
+
+Long-integer `MANT` cases place discarded digits on either side of p34
+midpoints. Positive and negative inputs exercise all seven rounding modes and
+require all 34 result digits.
 
 With the original arithmetic, three large `DECOMP` cases fail, `ULP(-1)` is a
 factor of ten too small, two fractional-part cases lose negative zero, and the
