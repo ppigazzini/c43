@@ -199,6 +199,10 @@ void idivrLonIReal(void) {
     return;
   }
 
+  if(integerDivideFiniteRegisters(true)) {
+    return;
+  }
+
   real_t y, x, q;
 
   convertLongIntegerRegisterToReal(REGISTER_Y, &y, &ctxtReal39);
@@ -229,6 +233,10 @@ void idivrRealLonI(void) {
     #if (EXTRA_INFO_ON_CALC_ERROR == 1)
       moreInfoOnError("In function idivrRealLonI:", "cannot IDIVR a real34 by 0", NULL, NULL);
     #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
+    return;
+  }
+
+  if(integerDivideFiniteRegisters(true)) {
     return;
   }
 
@@ -307,6 +315,10 @@ void idivrShoIReal(void) {
     return;
   }
 
+  if(integerDivideFiniteRegisters(true)) {
+    return;
+  }
+
   real_t y, x, q;
 
   convertShortIntegerRegisterToReal(REGISTER_Y, &y, &ctxtReal39);
@@ -340,6 +352,10 @@ void idivrRealShoI(void) {
     return;
   }
 
+  if(integerDivideFiniteRegisters(true)) {
+    return;
+  }
+
   real_t y, q;
 
   real34ToReal(REGISTER_REAL34_DATA(REGISTER_Y), &y);
@@ -370,6 +386,10 @@ void idivrRealReal(void) {
     #if (EXTRA_INFO_ON_CALC_ERROR == 1)
       moreInfoOnError("In function idivrRealReal:", "cannot IDIVR a real34 by 0", NULL, NULL);
     #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
+    return;
+  }
+
+  if(integerDivideFiniteRegisters(true)) {
     return;
   }
 
