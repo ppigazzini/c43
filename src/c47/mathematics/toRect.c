@@ -110,7 +110,11 @@ void fnToRect(int8_t angleInY) {
   dataTypeY = getRegisterDataType(REG_Y);
 
   if((dataTypeX == dtReal34 || dataTypeX == dtLongInteger) && (dataTypeY == dtReal34 || dataTypeY == dtLongInteger)) {
-    angularMode_t yAngularMode = getRegisterAngularMode(REG_Y);
+    angularMode_t yAngularMode;
+
+    if(!getRegisterAsRealAngle(REG_Y, &y, &yAngularMode, true) || lastErrorCode != ERROR_NONE) {
+      return;
+    }
 
     if(!saveLastX()) {
       return;
@@ -127,27 +131,6 @@ void fnToRect(int8_t angleInY) {
       }
       default: {
         sprintf(errorMessage, commonBugScreenMessages[bugMsgUnexpectedSValue], "fnToRect", dataTypeX, "dataTypeX");
-        displayBugScreen(errorMessage);
-      }
-    }
-
-    if(yAngularMode == amNone) {
-      yAngularMode = currentAngularMode;
-    }
-
-    switch(dataTypeY) {
-      case dtLongInteger: {
-        convertLongIntegerRegisterToReal(REG_Y, &y, &ctxtReal39);
-        break;
-      }
-
-      case dtReal34: {
-        real34ToReal(REGISTER_REAL34_DATA(REG_Y), &y);
-        break;
-      }
-
-      default: {
-        sprintf(errorMessage, commonBugScreenMessages[bugMsgUnexpectedSValue], "fnToRect", dataTypeY, "dataTypeY");
         displayBugScreen(errorMessage);
       }
     }

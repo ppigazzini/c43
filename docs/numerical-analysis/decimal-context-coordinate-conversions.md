@@ -4,7 +4,8 @@
 
 This analysis covers the dyadic Real34 entry points in `toPolar.c` and
 `toRect.c`, their reusable real helpers, and the complex and vector dispatch
-in those files. Long-integer accuracy is outside its scope.
+in those files. The polar-entry analysis includes exact source-unit reduction
+for a long-integer angle.
 
 The public rectangular-to-polar route remains at p39. Its magnitude and angle
 depend on the completed complex-magnitude and atan2 analyses. The public
@@ -144,6 +145,11 @@ to 2,139 digits. As documented for sine and cosine, that limit does not cover
 the full Real34 exponent range. Other builds use the wider reduction needed
 by the exponent-limit cases.
 
+A long-integer angle now uses the same reducer before entering the polar
+kernel. This matters even when the integer has only 41 digits: converting
+`10^40+1` to a Real34 first loses the unit and changes its degree phase from
+281 to 280. Exact integer reduction preserves the 281-degree components.
+
 ## Special values and dispatch
 
 A NaN magnitude or angle, or an infinite angle, gives two NaNs. A zero
@@ -164,7 +170,8 @@ tag. These dispatch routes have no decimal context to narrow.
 The existing `rectangularToPolarB.txt` and `polarToRectangularB.txt` files now
 cover the finite exponent limits, the exact negative-real-axis convention,
 NaNs, infinities, signed zero, exact source-unit periods, and the decimal128
-degree adversary in all seven rounding modes.
+degree adversary in all seven rounding modes. The polar file also distinguishes
+the exact 281-degree long-integer phase from its rounded 280-degree value.
 
 Before the source-unit change, the focused polar-to-rectangular file succeeded
 in 12 of 13 cases. The new exponent-limit case failed in both components. The

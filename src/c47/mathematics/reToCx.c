@@ -18,9 +18,22 @@ void fnReToCx(uint16_t unusedButMandatoryParameter) {
   angularMode_t tempAngle = currentAngularMode;
   uint32_t dataTypeX = getRegisterDataType(REGISTER_X);
   uint32_t dataTypeY = getRegisterDataType(REGISTER_Y);
+  real_t reducedLongAngle;
+  bool_t longAngleWasReduced = false;
 
   if(    (dataTypeX == dtReal34 || dataTypeX == dtLongInteger)
       && (dataTypeY == dtReal34 || dataTypeY == dtLongInteger)) {
+    if(getSystemFlag(FLAG_POLAR)) { // polar mode
+      if(dataTypeX == dtReal34 && getRegisterAngularMode(REGISTER_X) != amNone) {
+        tempAngle = getRegisterAngularMode(REGISTER_X);
+      }
+      else if(dataTypeX == dtLongInteger) {
+        if(!getRegisterAsRealAngle(REGISTER_X, &reducedLongAngle, &tempAngle, true) || lastErrorCode != ERROR_NONE) {
+          return;
+        }
+        longAngleWasReduced = true;
+      }
+    }
 
     if(!saveLastX()) {
       return;
@@ -28,12 +41,6 @@ void fnReToCx(uint16_t unusedButMandatoryParameter) {
 
     fnSetFlag(FLAG_CPXRES);
     fnRefreshState();                                 //drJM
-
-    if(getSystemFlag(FLAG_POLAR)) { // polar mode
-      if(dataTypeX == dtReal34 && getRegisterAngularMode(REGISTER_X) != amNone) {
-        tempAngle = getRegisterAngularMode(REGISTER_X);
-      }
-    }
 
     if(dataTypeX == dtLongInteger) {
       convertLongIntegerRegisterToReal34Register(REGISTER_X, REGISTER_X);
@@ -58,7 +65,12 @@ void fnReToCx(uint16_t unusedButMandatoryParameter) {
         real_t magnitude, theta;
 
         real34ToReal(VARIABLE_REAL34_DATA(&temp), &magnitude);
-        real34ToReal(VARIABLE_IMAG34_DATA(&temp), &theta);
+        if(longAngleWasReduced) {
+          realCopy(&reducedLongAngle, &theta);
+        }
+        else {
+          real34ToReal(VARIABLE_IMAG34_DATA(&temp), &theta);
+        }
         realPolarToRectangularInUnit(&magnitude, &theta, tempAngle, &magnitude, &theta, &ctxtReal39);
         convertRealToReal34ResultRegister(&magnitude, REGISTER_X);
         convertRealToImag34ResultRegister(&theta, REGISTER_X);
