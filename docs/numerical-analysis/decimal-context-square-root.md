@@ -102,6 +102,10 @@ locates the exact root relative to the midpoint without floating-point arithmeti
 active, `p` is that configured precision, so no 34-digit intermediate can create a second-rounding midpoint. Perfect integer squares keep the pre-existing
 LongInteger result.
 
+When `CPXRES` is set, a negative LongInteger uses the same exact calculation on
+its magnitude and places the rounded value in the imaginary component. This
+avoids converting a wide magnitude to p75 before the complex square-root path.
+
 ## Validation
 
 The unchanged production route was built with `make simc47 t47`. The complete test suite reports 13,822 successful cases and zero failures for the baseline source.

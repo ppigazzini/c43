@@ -543,7 +543,7 @@ void addSubtractScaledLongIntegers(const longInteger_t first, int32_t firstExpon
 
 
 static bool_t rootLongIntegerToReal34Internal(const longInteger_t operand, uint32_t order, bool_t reciprocal, real34_t *result) {
-  if((order != 2u && order != 3u) || longIntegerIsZero(operand) || (order == 2u && longIntegerIsNegative(operand))) {
+  if(order < 2u || order > 4u || longIntegerIsZero(operand) || ((order & 1u) == 0u && longIntegerIsNegative(operand))) {
     return false;
   }
 
@@ -664,7 +664,7 @@ static bool_t rootLongIntegerToReal34Internal(const longInteger_t operand, uint3
  * \brief Rounds a positive square root or signed cube root of a long integer directly to Real34
  *
  * \param[in] operand integer radicand
- * \param[in] order root order, either two or three
+ * \param[in] order root order from two through four
  * \param[out] result correctly rounded Real34 result
  * \return true for a supported radicand and order, otherwise false
  ***********************************************/
@@ -678,7 +678,7 @@ bool_t rootLongIntegerToReal34(const longInteger_t operand, uint32_t order, real
  * \brief Rounds a reciprocal square root or reciprocal signed cube root of a long integer directly to Real34
  *
  * \param[in] operand integer radicand
- * \param[in] order root order, either two or three
+ * \param[in] order root order from two through four
  * \param[out] result correctly rounded Real34 result
  * \return true for a supported radicand and order, otherwise false
  ***********************************************/
@@ -692,7 +692,7 @@ bool_t reciprocalRootLongIntegerToReal34(const longInteger_t operand, uint32_t o
  * \brief Evaluates a long integer to a small signed integral power with one Real34 rounding
  *
  * \param[in] base integer base
- * \param[in] exponent exponent from minus three through three, excluding minus one through one
+ * \param[in] exponent exponent from minus four through four, excluding minus one through one
  * \param[out] result correctly rounded Real34 result
  * \return true for a supported base and exponent, otherwise false
  ***********************************************/
@@ -700,7 +700,7 @@ bool_t powerLongIntegerToReal34(const longInteger_t base, int32_t exponent, real
   uint32_t magnitude;
   longInteger_t power;
 
-  if((exponent != 2 && exponent != 3 && exponent != -2 && exponent != -3) || (exponent < 0 && longIntegerIsZero(base))) {
+  if((exponent < -4 || exponent > 4 || (exponent >= -1 && exponent <= 1)) || (exponent < 0 && longIntegerIsZero(base))) {
     return false;
   }
   magnitude = exponent < 0 ? (uint32_t)-exponent : (uint32_t)exponent;

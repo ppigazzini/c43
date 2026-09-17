@@ -86,6 +86,21 @@ void rootLonI(int32_t n) {
     longIntegerFree(rem);
     longIntegerFree(root);
   }
+  if(n == 2 && longIntegerIsNegative(lgInt) && getFlag(FLAG_CPXRES)) {
+    longInteger_t magnitude;
+
+    longIntegerInit(magnitude);
+    longIntegerCopy(lgInt, magnitude);
+    longIntegerSetPositiveSign(magnitude);
+    const bool_t exactRoot = rootLongIntegerToReal34(magnitude, 2u, &roundedRoot);
+    longIntegerFree(magnitude);
+    if(exactRoot) {
+      reallocateRegister(REGISTER_X, dtComplex34, COMPLEX34_SIZE_IN_BLOCKS, amNone);
+      real34Copy(const34_0, REGISTER_REAL34_DATA(REGISTER_X));
+      real34Copy(&roundedRoot, REGISTER_IMAG34_DATA(REGISTER_X));
+      goto end;
+    }
+  }
   if(rootLongIntegerToReal34(lgInt, n, &roundedRoot)) {
     reallocateRegister(REGISTER_X, dtReal34, REAL34_SIZE_IN_BLOCKS, amNone);
     real34Copy(&roundedRoot, REGISTER_REAL34_DATA(REGISTER_X));
