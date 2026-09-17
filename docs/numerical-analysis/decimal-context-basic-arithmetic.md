@@ -152,6 +152,11 @@ loops and prevents a second rounding at the output boundary. Complex-matrix
 addition and subtraction affect only the real component; multiplication and
 division follow the existing Real34 scalar paths.
 
+Mixed LongInteger matrix addition and subtraction apply the exact scaled-
+coefficient helper independently to each real component. This retains a small
+cancellation residue even when the LongInteger exceeds the p39 input width.
+Special matrix components keep the established decimal fallback.
+
 An angle tag on a Real34 scalar is deliberately treated as metadata in matrix
 addition and subtraction.  The stored numeric coefficient is applied to every
 matrix element without angle conversion, and matrix results have no angle
