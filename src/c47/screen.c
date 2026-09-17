@@ -1269,11 +1269,15 @@ return res;
 
     bool_t numDouble = font == &numericFont && checkHP && temporaryInformation == TI_NO_INFO; //&& charCodeFromString(STD_MODE_G, 0)!=charCode && charCodeFromString(STD_MODE_G, 0)!=charCode; //this also triggers the vertical doubling
     uint16_t doubling = numDouble ? DOUBLING : DOUBLINGBASEX;      //this is the horizontal factor, 8 is normal, so 16 is double
+    uint32_t xEnd = x + boldString + (((doubling * (xGlyph + glyph->colsGlyph + endingCols)) >> mini) >> 3);        //JMmini
+    if(noShow) {
+      return xEnd;
+    }
 
     // Clearing the space needed by the glyph
     bool_t rep_enlarge = numDouble || (enlarge && combinationFonts != 0);                //JM ENLARGE
     uint32_t yNewMaxDx = (rep_enlarge ? 2 : 1) * (((glyph->rowsAboveGlyph + glyph->rowsGlyph + glyph->rowsBelowGlyph) >> mini) - (rep_enlarge ? 4 : 0));
-    if(!noShow && !noPreClear) {
+    if(!noPreClear) {
       lcd_fill_rect(x, max(0, yy), (uint32_t)(doubling * ((xGlyph + glyph->colsGlyph + endingCols) >> mini)) >> 3, max(0, (int32_t)(yNewMaxDx) + (yy<0 ? yy : 0)), (videoMode == vmNormal ? LCD_SET_VALUE : LCD_EMPTY_VALUE));  //JMmini
     }
     if(displaymode == numHalf) {
@@ -1334,7 +1338,7 @@ return res;
         }
       }
       // y is the screen row; a row above the screen, below it or below the cleared box is left out
-      if(bits != 0 && !noShow && y - y0 <= yNewMaxDx && y < SCREEN_HEIGHT) {
+      if(bits != 0 && y - y0 <= yNewMaxDx && y < SCREEN_HEIGHT) {
         _showGlyphRow(xRow, y, bits | (bits >> (boldString == 1)), bltOp);
       }
       if(rep_enlarge && !secondRow) {
@@ -1351,7 +1355,7 @@ return res;
         row++;
       }
     }
-    return x + boldString + (((doubling * (xGlyph + glyph->colsGlyph + endingCols)) >> mini) >> 3);        //JMmini
+    return xEnd;
   }
 
 
