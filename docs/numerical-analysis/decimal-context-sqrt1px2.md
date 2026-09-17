@@ -71,6 +71,8 @@ range. The real route above is unchanged.
 The result is faithful to 34 digits under all seven final rounding modes outside the accepted 39-to-34 boundary intervals. It is not claimed to be universally
 correctly rounded.
 
+For a finite real input, the exact value is strictly greater than `abs(x)`. If the p39 calculation loses the positive contribution and returns `abs(x)` exactly, the scalar route replaces that boundary value by its next p39 neighbour towards positive infinity. This interior marker is far below a Real34 unit, so it leaves all three nearest modes and downward modes unchanged while making round-away and round-towards-positive-infinity select the required upper Real34 neighbour. At the largest finite Real34 input those directed modes correctly produce infinity when special results are enabled and the established overflow error otherwise.
+
 ## Forming `1+z^2`
 
 Let `u=5E-39` be the p39 unit roundoff, let `W=X+iY=1+z^2`, and let `rho=|W|`. The two identities
