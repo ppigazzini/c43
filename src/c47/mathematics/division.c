@@ -23,6 +23,23 @@ TO_QSPI void (* const division[NUMBER_OF_DATA_TYPES_FOR_CALCULATIONS][NUMBER_OF_
 };
 
 
+static void divideLongIntegerMatrixElement(calcRegister_t integerRegister, const real_t *integer, bool_t integerFirst, real34_t *element) {
+  if(!divideLongIntegerReal34(integerRegister, element, integerFirst, element)) {
+    real_t value;
+
+    real34ToReal(element, &value);
+    if(integerFirst) {
+      realDivide(integer, &value, &value, &ctxtReal39);
+    }
+    else {
+      realDivide(&value, integer, &value, &ctxtReal39);
+    }
+    roundToSignificantDigits(&value, &value, significantDigits == 0 ? 34 : significantDigits, &ctxtReal39);
+    realToReal34(&value, element);
+  }
+}
+
+
 
 /********************************************//**
  * \brief Data type error in division
@@ -748,7 +765,7 @@ void divTimeTime(void) {
  * \return void
  ***********************************************/
 void divRemaLonI(void) {
-  real34Matrix_t matrix, res;
+  real34Matrix_t matrix;
   real_t x;
 
   convertLongIntegerRegisterToReal(REGISTER_X, &x, &ctxtReal39);
@@ -761,9 +778,10 @@ void divRemaLonI(void) {
 
   else {
     linkToRealMatrixRegister(REGISTER_Y, &matrix);
-    _divideRealMatrix(&matrix, &x, &res, &ctxtReal39);
-    convertReal34MatrixToReal34MatrixRegister(&res, REGISTER_X);
-    realMatrixFree(&res);
+    for(int32_t i = 0; i < matrix.header.matrixColumns * matrix.header.matrixRows; ++i) {
+      divideLongIntegerMatrixElement(REGISTER_X, &x, false, &matrix.matrixElements[i]);
+    }
+    fnSwapXY(NOPARAM);
   }
 }
 
@@ -776,7 +794,7 @@ void divRemaLonI(void) {
  * \return void
  ***********************************************/
 void divLonIRema(void) {
-  real34Matrix_t matrix, res;
+  real34Matrix_t matrix;
   real_t y;
   bool_t divZeroOccurs = false;
 
@@ -802,9 +820,9 @@ void divLonIRema(void) {
   }
 
   else {
-    _divideByRealMatrix(&y, &matrix, &res, &ctxtReal39);
-    convertReal34MatrixToReal34MatrixRegister(&res, REGISTER_X);
-    realMatrixFree(&res);
+    for(int32_t i = 0; i < matrix.header.matrixColumns * matrix.header.matrixRows; ++i) {
+      divideLongIntegerMatrixElement(REGISTER_Y, &y, true, &matrix.matrixElements[i]);
+    }
   }
 }
 
