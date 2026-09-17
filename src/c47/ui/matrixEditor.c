@@ -1197,45 +1197,52 @@ void getRealMatrixIntegerColumns(const real34Matrix_t *matrix, uint16_t dispForm
   #define MX_SHOW_PAGE(prefixWidth, regXposition) false
 #endif // OPTION_MX_SHOW
 
-// The one-line integer vector test
-// An integer vector draws at its own digits, so its one-line form is exact and often short, and where that one-line form fits the line the fold is skipped.
-// A fold there would spend one line per element on a row that already fits. The measurement is in the standard font and in ALL, the form an integer column takes.
+// The upright fit test
+// ALL draws every significant digit a value has, so where the layout the stack line uses shows the whole matrix in ALL there is nothing left for another page
+// to open up. A column vector is measured in the one-line form it takes there. The measurement is in the standard font and in ALL, with the trailing radix of
+// an integer stripped, the form an integer column is drawn in.
+// Real only. The complex path passes false for keepOneLine, so a complex matrix takes the rolled out page whenever it fits, whether or not the upright page
+// shows it whole. Replicating this needs a second measuring function over complex34Matrix_t: getComplexMatrixColumnWidths measures that same width already but
+// calls showsVerticalVector itself, so it cannot be the pre-test without circularity. The gain is a small complex matrix on the one line it already fits on.
 #if defined(OPTION_MX_SHOW)
-static bool_t integerVectorFitsOneLine(const real34Matrix_t *matrix, int16_t prefixWidth) {
-  const uint32_t elements = matrix->header.matrixRows * matrix->header.matrixColumns;
+static bool_t matrixFitsUpright(const real34Matrix_t *matrix, int16_t prefixWidth) {
+  const int rows = matrix->header.matrixRows;
+  const int cols = matrix->header.matrixColumns;
+  const bool_t colVector = (cols == 1 && rows > 1);
+  const int upRows = colVector ? 1 : rows;
+  const int upCols = colVector ? rows : cols;
   char tmpStr[200];
   const uint16_t tmpFormat = displayFormat;
   const uint8_t tmpFormatDigits = displayFormatDigits;
   int16_t width = stringWidth("[" STD_MAT_BR, &standardFont, true, true);
-  if(elements > MATRIX_MAX_COLUMNS || (matrix->header.matrixRows > 1 && matrix->header.matrixColumns > 1)) {
-    return false;                                      // more elements than the one-line form draws, or a matrix, which has no one-line form
+  if(upCols > MATRIX_MAX_COLUMNS || upRows > MATRIX_MAX_ROWS_ON_SHOW) {
+    return false;                                      // more than the upright layout draws
   }
   displayFormat = DF_ALL;
   displayFormatDigits = 0;
-  for(uint32_t element = 0; element < elements; element++) {
-    const real34_t *value = &matrix->matrixElements[element];
-    if(!real34IsAnInteger(value) || (real34Digits(value) > 1 && real34GetExponent(value) + real34Digits(value) - 1 >= 15)) {
-      displayFormat = tmpFormat;                       // the integer test the column rule uses, so the two cannot disagree
-      displayFormatDigits = tmpFormatDigits;
-      return false;
+  for(int j = 0; j < upCols; j++) {
+    int16_t widest = 0;
+    for(int i = 0; i < upRows; i++) {
+      real34ToDisplayString(&matrix->matrixElements[colVector ? j : i * cols + j], amNone, tmpStr, &standardFont, UNSHRUNK_WIDTH, 34, LIMITEXP, FRONTSPACE, LIMITIRFRAC);
+      #if STRIP_INTEGER_MATRIX_RADIX
+        stripTrailingRadix(tmpStr);
+      #endif //STRIP_INTEGER_MATRIX_RADIX
+      const int16_t element = stringWidth(tmpStr, &standardFont, true, true);
+      widest = element > widest ? element : widest;
     }
-    real34ToDisplayString(value, amNone, tmpStr, &standardFont, UNSHRUNK_WIDTH, 34, LIMITEXP, FRONTSPACE, LIMITIRFRAC);
-    #if STRIP_INTEGER_MATRIX_RADIX
-      stripTrailingRadix(tmpStr);
-    #endif //STRIP_INTEGER_MATRIX_RADIX
-    width += stringWidth(tmpStr, &standardFont, true, true) + stringWidth(STD_SPACE_FIGURE, &standardFont, true, true);
+    width += widest + stringWidth(STD_SPACE_FIGURE, &standardFont, true, true);
   }
   displayFormat = tmpFormat;
   displayFormatDigits = tmpFormatDigits;
   return width <= MATRIX_LINE_WIDTH - prefixWidth;
 }
 #else // !OPTION_MX_SHOW
-  #define integerVectorFitsOneLine(matrix, prefixWidth) false
+  #define matrixFitsUpright(matrix, prefixWidth) false
 #endif // OPTION_MX_SHOW
 
 // The SHOW vertical vector test
 // A plain vector shows one element per line, and so does a matrix whose elements plus one blank line between its rows fit the page. Tagged and polar
-// vectors keep the one-line form, and so does the stack line during an active SHOW state. keepOneLine is the integer vector that already fits.
+// vectors keep the one-line form, and so does the stack line during an active SHOW state. keepOneLine is the matrix the upright layout already shows whole.
 #if defined(OPTION_MX_SHOW)
 static bool_t showsVerticalVector(const matrixHeader_t *header, int16_t prefixWidth, bool_t regXposition, bool_t keepOneLine) {
   const uint32_t rows = header->matrixRows;
@@ -1326,12 +1333,13 @@ static bool_t sigFitReal34(const real34_t *value, uint8_t tag, char *dest, const
 
 // The laid flat page test
 // A vector, a two row matrix or a two column matrix that the upright page cannot show whole runs its rows, or its columns, along the line and wraps.
-// A column runs flat once the page cannot hold every row, a row once it is wider than the columns the line takes.
+// A column runs flat once the page cannot take every row, a row once it is wider than the columns the line takes. keepOneLine is the matrix the upright
+// layout already shows whole, which needs no other page.
 #if defined(OPTION_MX_SHOW)
-static bool_t laysFlatOnShow(const matrixHeader_t *header, int16_t prefixWidth, bool_t regXposition) {
+static bool_t laysFlatOnShow(const matrixHeader_t *header, int16_t prefixWidth, bool_t regXposition, bool_t keepOneLine) {
   const uint32_t rows = header->matrixRows;
   const uint32_t cols = header->matrixColumns;
-  if(!(SHOWMODE && prefixWidth > 0 && !regXposition) || getTagAngularMode(header->mtag) != amNone || is2dVectorPolar(header->mtag)) {
+  if(!(SHOWMODE && prefixWidth > 0 && !regXposition) || keepOneLine || getTagAngularMode(header->mtag) != amNone || is2dVectorPolar(header->mtag)) {
     return false;
   }
   if(rows == 1 || cols == 1) {
@@ -1346,7 +1354,7 @@ static bool_t laysFlatOnShow(const matrixHeader_t *header, int16_t prefixWidth, 
   return false;
 }
 #else // !OPTION_MX_SHOW
-  #define laysFlatOnShow(header, prefixWidth, regXposition) false
+  #define laysFlatOnShow(header, prefixWidth, regXposition, keepOneLine) false
 #endif // OPTION_MX_SHOW
 
 #if defined(OPTION_MX_SHOW)
@@ -1511,7 +1519,8 @@ void showRealMatrix(const real34Matrix_t *matrix, int16_t prefixWidth, bool_t re
 
   // Reshape and page format
   bool_t colVector, transposedVector;
-  const bool_t verticalVector = reshapeVerticalVector(&matrix->header, prefixWidth, regXposition, integerVectorFitsOneLine(matrix, prefixWidth), &rows, &cols, &colVector, &transposedVector);
+  const bool_t fitsUpright = matrixFitsUpright(matrix, prefixWidth);   // the upright layout shows it whole, so no other page is tried
+  const bool_t verticalVector = reshapeVerticalVector(&matrix->header, prefixWidth, regXposition, fitsUpright, &rows, &cols, &colVector, &transposedVector);
   const uint16_t showFormat = displayFormat;           // restored on the font retry
   const bool_t showPage = MX_SHOW_PAGE(prefixWidth, regXposition);   // the SHOW page, never the stack line
   const bool_t fixPage = showPage && displayFormat == DF_FIX;
@@ -1523,7 +1532,7 @@ void showRealMatrix(const real34Matrix_t *matrix, int16_t prefixWidth, bool_t re
   }
 
   #if defined(OPTION_MX_SHOW)
-    if(dest == NULL && !forEditor && laysFlatOnShow(&matrix->header, prefixWidth, regXposition)) {
+    if(dest == NULL && !forEditor && laysFlatOnShow(&matrix->header, prefixWidth, regXposition, fitsUpright)) {
       showRealMatrixFlat(matrix, prefixWidth);
       displayFormat = tmpDisplayFormat;
       displayFormatDigits = tmpDisplayFormatDigits;
@@ -1824,7 +1833,7 @@ int16_t getRealMatrixColumnWidths(const real34Matrix_t *matrix, int16_t prefixWi
   char tmpString[200];
   const bool_t showPage = MX_SHOW_PAGE(prefixWidth, regXposition);   // the SHOW page, never the stack line
   const bool_t fixPage = showPage && displayFormat == DF_FIX;
-  const bool_t verticalVector = showsVerticalVector(&matrix->header, prefixWidth, regXposition, integerVectorFitsOneLine(matrix, prefixWidth));   // one shared column under SHOW
+  const bool_t verticalVector = showsVerticalVector(&matrix->header, prefixWidth, regXposition, matrixFitsUpright(matrix, prefixWidth));   // one shared column under SHOW
   const bool_t colVector = !verticalVector && matrix->header.matrixColumns == 1 && matrix->header.matrixRows > 1;
   const int rows = verticalVector ? matrix->header.matrixRows * matrix->header.matrixColumns : colVector ? 1 : matrix->header.matrixRows;
   const int actualCols = verticalVector ? 1 : colVector ? matrix->header.matrixRows : matrix->header.matrixColumns;

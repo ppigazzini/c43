@@ -33,7 +33,7 @@
 
 \notenumber{020}
 \noteshorttitle{Matrix and Vector}
-\notedate{2026-09-01}
+\notedate{2026-09-17}
 \notetitle{Matrix and Vector Menus, including Vectors 2D and 3D}
 
 % DejaVu Sans sits behind the body face for the subscript letters and the superscript minus of
@@ -87,6 +87,22 @@
   {\fontsize{8.6}{11}\selectfont\color{soft}\raggedright #4\par} \\
   \end{tabular}\par\medskip}
 
+% \fourshot{a}{a label}{b}{b label}{c}{c label}{d}{d label}
+% Four captures across the measure, each with its own label under it. Five of these fill a page.
+\newlength{\tsquart}\setlength{\tsquart}{0.235\textwidth}
+\newcommand{\fourshot}[8]{\par\noindent
+  \setlength{\fboxsep}{0pt}\setlength{\fboxrule}{0.4pt}%
+  \begin{tabular}{@{}p{\tsquart}@{\hspace{0.015\textwidth}}p{\tsquart}@{\hspace{0.015\textwidth}}p{\tsquart}@{\hspace{0.015\textwidth}}p{\tsquart}@{}}
+  {\color{keyink!45}\fbox{\includegraphics[width=\dimexpr\tsquart-1pt\relax]{screens/#1}}} &
+  {\color{keyink!45}\fbox{\includegraphics[width=\dimexpr\tsquart-1pt\relax]{screens/#3}}} &
+  {\color{keyink!45}\fbox{\includegraphics[width=\dimexpr\tsquart-1pt\relax]{screens/#5}}} &
+  {\color{keyink!45}\fbox{\includegraphics[width=\dimexpr\tsquart-1pt\relax]{screens/#7}}} \\[3pt]
+  {\fontsize{7.2}{8.6}\selectfont\color{soft}\raggedright #2\par} &
+  {\fontsize{7.2}{8.6}\selectfont\color{soft}\raggedright #4\par} &
+  {\fontsize{7.2}{8.6}\selectfont\color{soft}\raggedright #6\par} &
+  {\fontsize{7.2}{8.6}\selectfont\color{soft}\raggedright #8\par} \\
+  \end{tabular}\par\smallskip}
+
 \begin{document}
 
 \notehead
@@ -122,6 +138,11 @@
                              captures.}
     \revision{1.01}{2026-09-01}{JM.  Section \ref{display} captures re-shot at BOLD set, SIG0 clear,
                                 SIG 2.  Tables \ref{tab:worked0} and \ref{tab:v2d} no longer split.}
+    \revision{1.02}{2026-09-17}{JM.  Section \ref{viewing} added for the matrix and vector \cmd{SHOW}
+                                page, with Figures \ref{fig:mall} and \ref{fig:showall}.  The
+                                \cmd{SHOW} row of Table \ref{tab:vecops} corrected: the page exists
+                                for an untagged vector and for a matrix, and only a tagged vector
+                                keeps the one line display.}
 \end{revisions}
 
 % ===================================================================================================
@@ -199,6 +220,118 @@
 \cmdmenu{SIM EQ} & Solves $[A]\cdot \vec{X} = \vec{B}$ for the unknown $\vec{X}$ given coefficient matrix $[A]$ and constant vector $\vec{B}$. \\
 \addlinespace
 \end{longtable}
+
+% ===================================================================================================
+\section{Viewing and Showing Matrices and Vectors}
+\label{viewing}
+
+    A matrix on the stack line is drawn in the space left under the other registers. \cmd{SHOW} gives
+    it the whole screen, and picks a layout from the shape of the matrix.
+
+    \subsection{What M.ALL Selects}
+
+    \ctext{M.ALL} selects the display format \cmd{SHOW} uses for a matrix. Set, \cmd{SHOW} draws every
+    element in \cmd{ALL}, whatever format the stack line is in. Clear, \cmd{SHOW} uses the format you
+    set. The flag is set at reset, and its key is on the \menu{MATX} menu.
+
+    Leave it set. \cmd{ALL} gives each element the digits its own value needs, and an exponent where
+    the plain form will not fit. A matrix whose elements differ by many powers of ten is then readable
+    without a format chosen for it. Once one element needs exponent form, every element is written
+    that way. A value too wide for the screen then loses significant digits.
+
+    \subsection{Where SIG Is Easier to Read Than ALL}
+
+    On the stack line \cmd{SIG n} gives each element n+1 significant digits and writes it plainly
+    wherever it will fit. On a matrix whose values are all of one magnitude this is easier to read than
+    \cmd{ALL}. The radix marks line up and the exponents go.
+
+    Row four of Figure \ref{fig:mall} shows it. The matrix is 2 by 20. Under \cmd{ALL} every element is
+    in exponent form at two significant digits and all forty fit the page. Under \cmd{SIG 5} each
+    element is a plain decimal, and thirty four of the forty fit, the others behind the ellipsis. You
+    trade elements for digits.
+
+    \cmd{ALL} is the better of the two on an integer matrix. Row two of Figure \ref{fig:mall} shows
+    why. \cmd{ALL} draws the integers as integers. \cmd{SIG 5} pads each of them with trailing zeros,
+    to six significant digits on the stack line and to as many as the line takes on the \cmd{SHOW}
+    page. The padding is \ctext{SIG0}, set at reset. Clear \ctext{SIG0} and \cmd{SIG 5} draws the
+    integers with nothing after the radix mark.
+
+    \subsection{What SHOW Does With the Setting}
+
+    \cmd{SHOW} takes the display format and not its digit count. With \ctext{M.ALL} clear it gives
+    each element as many significant digits as the line takes, up to 34. \cmd{SIG 2}, \cmd{SIG 5} and
+    \cmd{SIG 9} therefore produce one page. \cmd{FIX}, \cmd{SCI} and \cmd{ENG} draw their own form on
+    that page, the aligned radix mark or the exponent, with the count opened up the same way.
+
+    \ctext{SIG0} is taken as well, and under \cmd{SIG} it changes every element on the page. Set, each
+    element is padded with trailing zeros out to the opened up count. Clear, each element stops at its
+    last significant digit. The flag does the same on the stack line. An element that changes with
+    \ctext{SIG0} on the \cmd{X} line changes on the \cmd{SHOW} page, and one that does not is drawn
+    the same way on both. \cmd{ALL} has no trailing zeros to pad. \cmd{FIX}, \cmd{SCI} and \cmd{ENG}
+    pad to their own count whichever way the flag is. Under those four the page is the same either
+    way, and with \ctext{M.ALL} set the page is in \cmd{ALL} and the flag does not reach it.
+
+    The stack line draws a matrix at the format and the count you set. \cmd{SHOW} draws it at
+    \cmd{ALL} when \ctext{M.ALL} is set, and at your format with the digits opened up to the line when
+    it is clear.
+
+    \subsection{What Each Page Does}
+
+    The pages are tried in this order, and the first that shows the matrix whole is the one drawn.
+
+\begin{itemize}
+    \item Upright. The layout the stack line uses, one line per row. A real matrix keeps it wherever
+          it shows the whole matrix in \cmd{ALL}, since every digit is already on the screen.
+    \item Rolled out. Each element is on its own line, with a blank line between rows and every row
+          after the first named in the left margin. A complex matrix takes this page whenever it
+          fits, whether or not the upright page would show it whole.
+    \item Wrapped. A row vector or a two row matrix that will not fit rolled out has its rows run
+          along the line and wrap. Two rows interleave, each named in the left margin.
+    \item Laid flat. A column vector or a two column matrix is turned first, so its columns run along
+          the line and wrap. The page is the transpose and closes with \ctext{ᵀ}.
+    \item Where none of those shows it whole the page is upright again, with more rows and more
+          digits than the stack line gives it, and an ellipsis where a row runs out of width.
+\end{itemize}
+
+    Every matrix in Figures \ref{fig:mall} and \ref{fig:showall} is a \ctext{.d47} file in this
+    note's \ctext{programs} folder, loaded with \cmd{IMPORTr}. The \cmdmenu{[A]} matrix of row three
+    comes from the \menu{ELEC} menu and needs no file.
+
+\clearpage
+
+\begin{center}\small\begin{minipage}{\linewidth}\centering
+\captionsetup{type=figure}\caption{Five matrices, four views of each. Left to right: the stack line and
+\cmd{SHOW} with \ctext{M.ALL} set, then the stack line and \cmd{SHOW} with it clear.}
+\label{fig:mall}
+\end{minipage}\end{center}
+
+\fourshot{mxv-01}{Stack. 2 by 2 real. \ctext{M.ALL} set}{mxv-02}{\cmd{SHOW}. \ctext{M.ALL} set}{mxv-03}{Stack. \ctext{M.ALL} clear, \cmd{SIG 5}, \ctext{SIG0} set}{mxv-04}{\cmd{SHOW}. \ctext{M.ALL} clear, \cmd{SIG 5}, \ctext{SIG0} set}
+
+\fourshot{mxv-05}{Stack. 3 by 3 integer. \ctext{M.ALL} set}{mxv-06}{\cmd{SHOW}. \ctext{M.ALL} set}{mxv-07}{Stack. \ctext{M.ALL} clear, \cmd{SIG 5}, \ctext{SIG0} set}{mxv-08}{\cmd{SHOW}. \ctext{M.ALL} clear, \cmd{SIG 5}, \ctext{SIG0} set}
+
+\fourshot{mxv-09}{Stack. \cmdmenu{[A]} from \menu{ELEC}. \ctext{M.ALL} set}{mxv-10}{\cmd{SHOW}. \ctext{M.ALL} set}{mxv-11}{Stack. \ctext{M.ALL} clear, \cmd{SIG 5}, \ctext{SIG0} set}{mxv-12}{\cmd{SHOW}. \ctext{M.ALL} clear, \cmd{SIG 5}, \ctext{SIG0} set}
+
+\fourshot{mxv-13}{Stack. 2 by 20 real. \ctext{M.ALL} set}{mxv-14}{\cmd{SHOW}. \ctext{M.ALL} set}{mxv-15}{Stack. \ctext{M.ALL} clear, \cmd{SIG 5}, \ctext{SIG0} set}{mxv-16}{\cmd{SHOW}. \ctext{M.ALL} clear, \cmd{SIG 5}, \ctext{SIG0} set}
+
+\fourshot{mxv-17}{Stack. 4 by 4 complex. \ctext{M.ALL} set}{mxv-18}{\cmd{SHOW}. \ctext{M.ALL} set}{mxv-19}{Stack. \ctext{M.ALL} clear, \cmd{SIG 5}, \ctext{SIG0} set}{mxv-20}{\cmd{SHOW}. \ctext{M.ALL} clear, \cmd{SIG 5}, \ctext{SIG0} set}
+
+\clearpage
+
+\begin{center}\small\begin{minipage}{\linewidth}\centering
+\captionsetup{type=figure}\caption{\cmd{SHOW} and \cmd{VIEW} over the shapes, formats and types. The
+\cmd{VIEW} captures are of the matrix in register 00 with the stack cleared.}
+\label{fig:showall}
+\end{minipage}\end{center}
+
+\fourshot{mxv-21}{\cmd{SHOW}. 3 by 3 real, rolled out. \ctext{M.ALL} set}{mxv-22}{\cmd{SHOW}. 2 by 5 real, rolled out. \ctext{M.ALL} set}{mxv-23}{\cmd{SHOW}. 4 by 2 real, rolled out. \ctext{M.ALL} set}{mxv-24}{\cmd{VIEW}. 3 by 3 real. \ctext{M.ALL} set}
+
+\fourshot{mxv-25}{\cmd{SHOW}. 12 by 1 real, laid flat and wrapped. \ctext{M.ALL} set}{mxv-26}{\cmd{SHOW}. 2 by 12 real, wrapped. \ctext{M.ALL} set}{mxv-27}{\cmd{SHOW}. 20 by 2 integer, laid flat and wrapped. \ctext{M.ALL} set}{mxv-28}{\cmd{VIEW}. 2 by 12 real. \ctext{M.ALL} set}
+
+\fourshot{mxv-29}{\cmd{SHOW}. 2 by 100 real, wrapped, the page full. \ctext{M.ALL} set}{mxv-30}{\cmd{SHOW}. 3 by 3 complex, rolled out. \ctext{M.ALL} set}{mxv-31}{\cmd{SHOW}. 2 by 2 complex, rolled out. \ctext{M.ALL} set}{mxv-32}{\cmd{VIEW}. 3 by 3 complex. \ctext{M.ALL} set}
+
+\fourshot{mxv-33}{\cmd{SHOW}. 10 by 10 complex, upright. \ctext{M.ALL} set}{mxv-34}{\cmd{SHOW}. 11 by 1 real, upright. \ctext{M.ALL} set}{mxv-35}{\cmd{VIEW}. 11 by 1 real. \ctext{M.ALL} set}{mxv-36}{\cmd{SHOW}. 2 by 20 real, wrapped. \ctext{M.ALL} clear, \cmd{FIX 4}}
+
+\fourshot{mxv-37}{\cmd{SHOW}. 2 by 20 real, wrapped. \ctext{M.ALL} clear, \cmd{SIG 5}, \ctext{SIG0} set}{mxv-38}{\cmd{SHOW}. 2 by 20 real, wrapped. \ctext{M.ALL} clear, \cmd{ENG 3}}{mxv-39}{\cmd{SHOW}. 3 by 3 real, rolled out. \ctext{M.ALL} clear, \cmd{FIX 2}}{mxv-40}{\cmd{VIEW}. 20 by 2 integer. \ctext{M.ALL} set}
 
 % ===================================================================================================
 \section{Matrices and Vectors: Worked Examples}
@@ -420,7 +553,7 @@ Change variables: & \entry{B = [1 2 3]ᵀ} \newline \entry{X = [4 5 6]} \newline
 \begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.30\textwidth} @{\hspace{1.5em}}>{\raggedright\arraybackslash}p{0.56\textwidth}@{}}\toprule
 \cmd{EDIT}: & Polar mode vector editing is not supported \\
 \addlinespace
-\cmd{SHOW}: & No special vector or matrix \cmd{SHOW} display exists \\
+\cmd{SHOW}: & A tagged vector keeps the ordinary one line display. Section \ref{viewing} is the \cmd{SHOW} page of an untagged vector and of a matrix \\
 \addlinespace
 \cmd{STO}/\cmd{RCL} \vr{VEL1, 2, n}: & Vector element recalls underlying rectangular coordinates \\
 \addlinespace
