@@ -86,3 +86,9 @@ The only linker diagnostic reduces the requested `__DATA,__common` alignment fro
 
 Independently constructed values within `5E-6` ulp of 34-digit midpoints and values confirm the predicted 39-to-34 boundary behaviour under all seven rounding modes.
 Those cases are not retained as regressions because that behaviour is excluded from this change.
+
+Signed zero is an exact identity case. The scalar real route copies either zero
+sign directly before testing whether a nonzero operand needs a complex result.
+This preserves `sqrt(-0) = -0` independently of the complex-result flag. The
+focused tests verify the result type and use a reciprocal to distinguish the
+zero sign.

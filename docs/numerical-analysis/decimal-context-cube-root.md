@@ -187,5 +187,8 @@ scaling, an exact nine-digit root, exact cubes at the Real34 upper exponent,
 signed zero, infinity sides, NaN through the existing cases, and a finite
 component-exponent spread of 8144 positions.
 
+The scalar signed-zero cases now verify both complex-result settings and use a
+reciprocal check for the negative sign.
+
 The complete suite reported 14,033 successes and zero failures in 350.36
 seconds, including its rebuild.

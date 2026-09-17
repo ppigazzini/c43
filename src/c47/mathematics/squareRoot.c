@@ -41,7 +41,10 @@ static void sqrtReal(void) {
     return;
   }
 
-  if(realIsPositive(&a)) {
+  if(realIsZero(&a)) {
+    convertRealToResultRegister(&a, REGISTER_X, amNone);
+  }
+  else if(realIsPositive(&a)) {
     realSquareRoot(&a, &a, &ctxtReal39);
     convertRealToResultRegister(&a, REGISTER_X, amNone);
   }

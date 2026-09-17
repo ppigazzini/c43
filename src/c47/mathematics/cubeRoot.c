@@ -86,6 +86,10 @@ void curtReal(void) {
     return;
   }
 
+  if(realIsZero(&x)) {
+    convertRealToResultRegister(&x, REGISTER_X, amNone);
+    return;
+  }
   if(realIsPositive(&x)) {
     PowerReal(&x, const39_1on3, &x, &ctxtReal39);
   }
