@@ -7,7 +7,8 @@ multiplication and division, plus the component-wise complex routes which need
 only one real operation per component.  It also maps angle-tagged and
 scalar/matrix dispatch for these four operations.  The cancellation-sensitive
 complex kernels and matrix products retain their separate analyses.  Integers,
-time, date and strings are outside this analysis.
+time, date and strings are outside this analysis, except where a long integer
+is combined with a Real34 scalar or a complex Real34 component.
 
 The accepted result model permits a 39-digit intermediate followed by a
 34-digit conversion even when that sequence differs at the final digit from a
@@ -70,6 +71,14 @@ The wide `addComplex` and `subComplex` helpers keep the context supplied by the
 caller.  Their consumers include solver and graph calculations whose values
 can have more than 34 digits.  Replacing that context with a fixed p34 or p39
 context would narrow those consumers.
+
+A long integer can contain more digits than any fixed decimal work context.
+The mixed long-integer addition and subtraction routes therefore align the
+integer and Real34 coefficients exactly, perform one integer operation, and
+convert the result directly to Real34.  This also covers the affected real
+component of a complex value.  The route avoids an initial p39 conversion
+which can erase a small cancellation residue.  Angle-tagged operands retain
+the p39 conversion chain because angular-unit conversion is also required.
 
 ## Multiplication and division contexts
 
@@ -197,12 +206,14 @@ correct digits in their small components, with relative errors near `2.5e-6`
 and `2.9e-6`.  Production p75 and wrapper-based zero handling satisfy every
 new case.
 
-The addition/subtraction subset contains 324 successful function invocations.
+The addition/subtraction subset contains 495 successful function invocations.
 The new cases use exact subtraction and scaling by `1e40` to expose result digit
 34 despite the file tester's normal comparison tolerance.  They cover all
 seven selected rounding modes, cancellation to `1e-33`, signed zero, NaN,
 infinity, matrix overflow restoration, matrix dimension errors, mixed scalar
-routes and both matrix types.
+routes and both matrix types.  Further cases cancel an 80-digit long integer
+against `1e79`, leaving `+1` or `-1` in both operand orders and in real and
+complex results.
 
 As a width discriminator, an isolated p33 mutation of `addRealReal` fails five
 addition cases; the corresponding `subRealReal` mutation fails five subtraction
