@@ -515,6 +515,32 @@ bool_t addSubtractLongIntegerReal34(calcRegister_t integerRegister, const real34
 
 
 /********************************************//**
+ * \brief Multiplies two scaled integer coefficients before one Real34 conversion
+ *
+ * \param[in] first first signed integer coefficient
+ * \param[in] firstExponent decimal exponent of the first coefficient
+ * \param[in] second second signed integer coefficient
+ * \param[in] secondExponent decimal exponent of the second coefficient
+ * \param[in] exponentAdjustment additional decimal exponent adjustment
+ * \param[in] negativeZero sign to use when the product coefficient is zero
+ * \param[out] result Real34 result
+ * \return void
+ ***********************************************/
+static void multiplyScaledLongIntegersToReal34(const longInteger_t first, int32_t firstExponent, const longInteger_t second, int32_t secondExponent, int32_t exponentAdjustment, bool_t negativeZero, real34_t *result) {
+  longInteger_t product;
+
+  longIntegerInit(product);
+  longIntegerMultiplyUnbounded(first, second, product);
+  convertScaledLongIntegerToReal34(product, firstExponent + secondExponent + exponentAdjustment, result);
+  if(longIntegerIsZero(product) && negativeZero) {
+    real34SetNegativeSign(result);
+  }
+  longIntegerFree(product);
+}
+
+
+
+/********************************************//**
  * \brief Multiplies a long integer and a finite Real34 exactly before the Real34 conversion
  *
  * \param[in] integerRegister long integer source register
@@ -524,7 +550,7 @@ bool_t addSubtractLongIntegerReal34(calcRegister_t integerRegister, const real34
  ***********************************************/
 bool_t multiplyLongIntegerReal34(calcRegister_t integerRegister, const real34_t *real34, real34_t *result) {
   int32_t exponent;
-  longInteger_t integer, coefficient, product;
+  longInteger_t integer, coefficient;
   const bool_t negative = (getRegisterLongIntegerSign(integerRegister) == LI_NEGATIVE) != real34IsNegative(real34);
 
   convertLongIntegerRegisterToLongInteger(integerRegister, integer);
@@ -533,16 +559,48 @@ bool_t multiplyLongIntegerReal34(calcRegister_t integerRegister, const real34_t 
     return false;
   }
 
-  longIntegerInit(product);
-  longIntegerMultiplyUnbounded(integer, coefficient, product);
-  convertScaledLongIntegerToReal34(product, exponent, result);
-  if(longIntegerIsZero(product) && negative) {
-    real34SetNegativeSign(result);
-  }
+  multiplyScaledLongIntegersToReal34(integer, 0, coefficient, exponent, 0, negative, result);
 
-  longIntegerFree(product);
   longIntegerFree(coefficient);
   longIntegerFree(integer);
+  return true;
+}
+
+
+
+/********************************************//**
+ * \brief Multiplies two finite register values with a decimal scale and one Real34 rounding
+ *
+ * \param[in] firstRegister first integer or Real34 source register
+ * \param[in] secondRegister second integer or Real34 source register
+ * \param[in] exponentAdjustment additional decimal exponent adjustment
+ * \param[out] result Real34 result
+ * \return true for supported finite operands, otherwise false
+ ***********************************************/
+bool_t multiplyRegisterValuesToReal34Scaled(calcRegister_t firstRegister, calcRegister_t secondRegister, int32_t exponentAdjustment, real34_t *result) {
+  int32_t firstExponent, secondExponent;
+  longInteger_t first, second;
+
+  if(!convertRegisterToScaledLongInteger(firstRegister, first, &firstExponent)) {
+    return false;
+  }
+  if(!convertRegisterToScaledLongInteger(secondRegister, second, &secondExponent)) {
+    longIntegerFree(first);
+    return false;
+  }
+
+  bool_t firstNegative = longIntegerIsNegative(first);
+  bool_t secondNegative = longIntegerIsNegative(second);
+  if(longIntegerIsZero(first) && getRegisterDataType(firstRegister) == dtReal34) {
+    firstNegative = real34IsNegative(REGISTER_REAL34_DATA(firstRegister));
+  }
+  if(longIntegerIsZero(second) && getRegisterDataType(secondRegister) == dtReal34) {
+    secondNegative = real34IsNegative(REGISTER_REAL34_DATA(secondRegister));
+  }
+  multiplyScaledLongIntegersToReal34(first, firstExponent, second, secondExponent, exponentAdjustment, firstNegative != secondNegative, result);
+
+  longIntegerFree(second);
+  longIntegerFree(first);
   return true;
 }
 

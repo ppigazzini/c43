@@ -41,6 +41,7 @@
   void convertScaledLongIntegerToReal34                      (const longInteger_t coefficient, int32_t exponent, real34_t *real34);
   bool_t addSubtractLongIntegerReal34                        (calcRegister_t integerRegister, const real34_t *real34, bool_t integerFirst, bool_t subtract, real34_t *result);
   bool_t multiplyLongIntegerReal34                           (calcRegister_t integerRegister, const real34_t *real34, real34_t *result);
+  bool_t multiplyRegisterValuesToReal34Scaled                (calcRegister_t firstRegister, calcRegister_t secondRegister, int32_t exponentAdjustment, real34_t *result);
   bool_t divideScaledLongIntegersToReal34                    (const longInteger_t numerator, int32_t numeratorExponent, bool_t negativeZero, const longInteger_t denominator, int32_t denominatorExponent, real34_t *result);
   bool_t divideRegisterValuesToReal34                        (calcRegister_t numeratorRegister, calcRegister_t denominatorRegister, real34_t *result);
   bool_t reciprocalLongIntegerRegisterToReal34               (calcRegister_t denominatorRegister, real34_t *result);
