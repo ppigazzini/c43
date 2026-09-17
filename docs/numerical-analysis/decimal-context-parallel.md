@@ -18,6 +18,11 @@ normwise working error is below `1.51e-38`. A component near zero has an absolut
 The analysis describes working accuracy, not universal correctly rounded real34 results. The accepted differences caused only by the final 39-to-34 conversion are
 outside its claims.
 
+Those bounds assume exact Real34 inputs. A wider LongInteger can lose a small nonzero `x+y` even during p75 conversion and turn a finite near-pole result into a
+false pole. When either real scalar operand is a LongInteger, the revised route unpacks any Real34 operand to its exact coefficient and exponent, forms `xy` and
+`x+y` with GMP, and performs one correctly rounded Real34 quotient. A single infinite operand selects the finite LongInteger through direct Real34 conversion, so
+that limit case also avoids pre-rounding. The ordinary Real34 and complex routes retain their established work contexts.
+
 The matrix dispatch applies these same scalar kernels element by element. It introduces no further decimal operations, so the bounds and special-value rules below
 also apply to each real or complex matrix element.
 
