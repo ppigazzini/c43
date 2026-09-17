@@ -116,6 +116,16 @@ orders continue through the decimal route. This prevents an order such as
 `4294967296` from wrapping to zero before the GMP call, while a large perfect
 cube with order three still returns its exact long-integer root.
 
+### Exact order parity
+
+The real branch choice needs the mathematical parity of an integral order.
+A p39 decimal remainder is not reliable when a Long order has more than 39
+integer digits because even its quotient by two exceeds the context width.
+The register conversion layer now classifies integer parity exactly with GMP
+before any decimal conversion. Real34, short-integer, and long-integer orders
+share this classification. An odd order of `10^40+1` therefore keeps the real
+negative root and the sign of a negative infinity.
+
 ## Complex route
 
 Write
@@ -305,7 +315,7 @@ The focused file also checks an order beyond the exact integer shortcut and a
 operand-based bound both admitted the oversized order and excluded the large
 perfect cube.
 
-The final focused file contains 417 checks. It covers scalar identities,
+The final focused file contains 419 checks. It covers scalar identities,
 several exact roots, all seven user modes, complex order one, both infinity
 sides, all seven rounded near-axis results, and the p75 logarithm-exponent
 dependency. Each finite corner check uses subtraction, and the small complex

@@ -303,6 +303,42 @@ bool_t convertRegisterToScaledLongInteger(calcRegister_t regist, longInteger_t c
 }
 
 
+/********************************************//**
+ * \brief Returns the exact parity of an integer register value
+ *
+ * \param[in] regist source register
+ * \return one for odd, zero for even, or minus one for a noninteger or unsupported value
+ ***********************************************/
+int32_t getRegisterIntegerParity(calcRegister_t regist) {
+  longInteger_t integer;
+
+  switch(getRegisterDataType(regist)) {
+    case dtLongInteger: {
+      convertLongIntegerRegisterToLongInteger(regist, integer);
+      break;
+    }
+    case dtShortInteger: {
+      convertShortIntegerRegisterToLongInteger(regist, integer);
+      break;
+    }
+    case dtReal34: {
+      if(!real34IsAnInteger(REGISTER_REAL34_DATA(regist))) {
+        return -1;
+      }
+      convertReal34ToLongInteger(REGISTER_REAL34_DATA(regist), integer, DEC_ROUND_DOWN);
+      break;
+    }
+    default: {
+      return -1;
+    }
+  }
+
+  const int32_t parity = longIntegerIsOdd(integer) ? 1 : 0;
+  longIntegerFree(integer);
+  return parity;
+}
+
+
 
 /********************************************//**
  * \brief Converts a finite Real34 to its signed integer coefficient and decimal exponent
