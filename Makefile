@@ -106,7 +106,7 @@ build.rel.debug:
 	meson setup $(BUILD_PC) --buildtype=custom  -DCI_COMMIT_TAG=$(CI_COMMIT_TAG) -DDECNUMBER_FASTMUL=true
 
 build.dmcp:
-	$(if $(f),test -d build.dmcp.p$(DMCP_PACKAGE) ||,rm -rf build.dmcp.p$(DMCP_PACKAGE);) meson setup build.dmcp.p$(DMCP_PACKAGE)  --cross-file=src/c47-dmcp/cross_arm_gcc.build  -DDMCPVERSION=dmcp  -DCI_COMMIT_TAG=$(CI_COMMIT_TAG) -DDECNUMBER_FASTMUL=true -DDMCP_PACKAGE=$(DMCP_PACKAGE) -Dmem=$(if $(filter-out 0,$(Mem)),true,false)
+	$(if $(f),test -d build.dmcp.p$(DMCP_PACKAGE) ||,rm -rf build.dmcp.p$(DMCP_PACKAGE);) meson setup build.dmcp.p$(DMCP_PACKAGE)  --cross-file=src/c47-dmcp/cross_arm_gcc.build  -DDMCPVERSION=dmcp  -DCI_COMMIT_TAG=$(CI_COMMIT_TAG) -DDECNUMBER_FASTMUL=true -DDMCP_PACKAGE=$(DMCP_PACKAGE) -Dmem=$(if $(filter-out 0,$(Mem)),true,false) -Db_lto=true
 
 build.dmcp5:
 	$(if $(f),test -d build.dmcp5 ||,rm -rf build.dmcp5;) meson setup build.dmcp5 --cross-file=src/c47-dmcp5/cross_arm_gcc.build -DDMCPVERSION=dmcp5 -DCI_COMMIT_TAG=$(CI_COMMIT_TAG) -DDECNUMBER_FASTMUL=true
@@ -354,7 +354,8 @@ build.dmcp.p$(PKG):
 	  -DCI_COMMIT_TAG=$(CI_COMMIT_TAG) \
 	  -DDECNUMBER_FASTMUL=true \
 	  -DDMCP_PACKAGE=$(PKG) \
-	  -Dmem=$(if $(filter-out 0,$(Mem)),true,false)
+	  -Dmem=$(if $(filter-out 0,$(Mem)),true,false) \
+	  -Db_lto=true
 
 dmcp_pkg$(PKG): build.dmcp.p$(PKG)
 	meson setup --reconfigure build.dmcp.p$(PKG) -Dmem=$(if $(filter-out 0,$(Mem)),true,false) $(DEVNULL)
