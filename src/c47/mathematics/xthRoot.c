@@ -358,13 +358,22 @@ static void xthRootComplex(const real_t *aa, const real_t *bb, const real_t *cc,
  * \param[in] Expecting x,y
  * \return REGISTER Y unchanged. REGISTER X with result of y^x
  ***********************************************/
-void xthRootReal(const real_t *yy, const real_t *xx, realContext_t *realContext) {
+static void xthRootRealWithParity(const real_t *yy, const real_t *xx, realContext_t *realContext, int32_t integerParity) {
   real_t r, o, order, x, y;
   bool_t haveResult = false;
+  bool_t orderIsInteger;
 
   realCopy(xx, &x);
   realCopy(xx, &order);
   realCopy(yy, &y);
+  if(integerParity >= 0) {
+    orderIsInteger = true;
+    int32ToReal(integerParity, &r);
+  }
+  else {
+    orderIsInteger = realIsAnInteger(&x);
+    realDivideRemainder(&x, const_2, &r, realContext);
+  }
 
   if(getSystemFlag(FLAG_SPCRES)) {
     //0
@@ -391,10 +400,9 @@ void xthRootReal(const real_t *yy, const real_t *xx, realContext_t *realContext)
     }
 
     //NaN
-    realDivideRemainder(&x, const_2, &r, realContext);
     if(    (realIsNaN(&x) || realIsNaN(&y))
        || ((realCompareLessThan(&y, const_0) || (realIsInfinite(&y) && realIsNegative(&y))) && (realIsInfinite(&x)   ))                  // (-inf <= y < 0)  AND (x =(inf or -inf))
-       || ((realCompareLessThan(&y, const_0) && (!realIsInfinite(&y)                      ) && (!realIsAnInteger(&x)) && (!getFlag(FLAG_CPXRES)))) // (-inf < y < 0)  AND (x is non-integer)  AND no complex results allowed
+       || ((realCompareLessThan(&y, const_0) && (!realIsInfinite(&y)                      ) && (!orderIsInteger) && (!getFlag(FLAG_CPXRES)))) // (-inf < y < 0)  AND (x is non-integer)  AND no complex results allowed
                                                                                                                                         // with CPXRES set this falls through to xthRootComplex instead: a
                                                                                                                                         // negative base with a non-integer root order has a perfectly good
                                                                                                                                         // complex root whenever |x| >= 1, e.g. (-8) with x = 1.5
@@ -437,8 +445,7 @@ void xthRootReal(const real_t *yy, const real_t *xx, realContext_t *realContext)
     }
     else {
       // negative base and odd exp: the root is real. 
-      realDivideRemainder(&x, const_2, &r, realContext);
-      if(realCompareAbsEqual(&r, const_1)) {
+      if(orderIsInteger && realCompareAbsEqual(&r, const_1)) {
         realDivide(const_1, &x, &x, realContext);
 
         realSetPositiveSign(&y);
@@ -465,6 +472,11 @@ void xthRootReal(const real_t *yy, const real_t *xx, realContext_t *realContext)
   }
 
   convertRealToResultRegister(&o, REGISTER_X, amNone);
+}
+
+
+void xthRootReal(const real_t *yy, const real_t *xx, realContext_t *realContext) {
+  xthRootRealWithParity(yy, xx, realContext, -1);
 }
 
 
@@ -532,7 +544,7 @@ static void doXthRootLonI(void) {
     goto end2;
   }
 
-  xthRootReal(&y, &x, &ctxtReal75);
+  xthRootRealWithParity(&y, &x, &ctxtReal75, getRegisterIntegerParity(REGISTER_X));
 
 end2:
   longIntegerFree(exponent);
@@ -600,7 +612,7 @@ static void doXthRootReal(void) {
     return;
   }
 
-  xthRootReal(&y, &x, &ctxtReal39);
+  xthRootRealWithParity(&y, &x, &ctxtReal39, getRegisterIntegerParity(REGISTER_X));
 }
 
 /********************************************//**
