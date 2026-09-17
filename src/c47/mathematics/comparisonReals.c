@@ -32,6 +32,60 @@ int32_t realGetExponentComp(const real_t *val) {
 }
 
 
+/********************************************//**
+ * \brief Compares one finite Real34 register with one long-integer register
+ *
+ * \param[in] first first register
+ * \param[in] second second register
+ * \param[out] comparison negative, zero or positive when first is less than, equal to or greater than second
+ * \return true for a supported finite pair, false otherwise
+ ***********************************************/
+bool_t compareFiniteReal34LongIntegerRegisters(calcRegister_t first, calcRegister_t second, int32_t *comparison) {
+  const uint32_t firstType = getRegisterDataType(first);
+  const uint32_t secondType = getRegisterDataType(second);
+  calcRegister_t realRegister, integerRegister;
+  int32_t exponent, value;
+  longInteger_t coefficient, integer, scale;
+
+  if(firstType == dtReal34 && secondType == dtLongInteger) {
+    realRegister = first;
+    integerRegister = second;
+  }
+  else if(firstType == dtLongInteger && secondType == dtReal34) {
+    realRegister = second;
+    integerRegister = first;
+  }
+  else {
+    return false;
+  }
+
+  if(real34IsSpecial(REGISTER_REAL34_DATA(realRegister))) {
+    return false;
+  }
+
+  convertReal34ToScaledLongInteger(REGISTER_REAL34_DATA(realRegister), coefficient, &exponent);
+  convertLongIntegerRegisterToLongInteger(integerRegister, integer);
+  longIntegerInit(scale);
+
+  if(exponent > 0) {
+    longIntegerPowerUIntUInt(10u, (uint32_t)exponent, scale);
+    longIntegerMultiplyUnbounded(coefficient, scale, coefficient);
+  }
+  else if(exponent < 0) {
+    longIntegerPowerUIntUInt(10u, (uint32_t)-exponent, scale);
+    longIntegerMultiplyUnbounded(integer, scale, integer);
+  }
+
+  value = longIntegerCompare(coefficient, integer);
+  value = value < 0 ? -1 : value > 0 ? 1 : 0;
+  *comparison = firstType == dtReal34 ? value : -value;
+  longIntegerFree(scale);
+  longIntegerFree(integer);
+  longIntegerFree(coefficient);
+  return true;
+}
+
+
 bool_t real34CompareAbsGreaterThan(const real34_t *number1, const real34_t *number2) {
   real34_t num1, num2;
 

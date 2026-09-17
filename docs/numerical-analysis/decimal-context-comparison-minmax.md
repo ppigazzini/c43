@@ -5,8 +5,9 @@
 This audit covers the public scalar comparison functions, complex equality and
 inequality, matrix equality, `MIN`, `MAX`, the register comparison service used
 by structured programs, the `CONVG?` error predicate, and the decimal helpers in
-`comparisonReals.c`. Short- and long-integer arithmetic is outside the numeric
-scope. Their existing exact comparison route is unchanged.
+`comparisonReals.c`. Integer pairs retain their GMP comparison route. Mixed
+Real34 and long-integer ordering is also included because it affects public
+predicates, structured programs, `MIN`, and `MAX`.
 
 The public result of a predicate is Boolean. `MIN` and `MAX` copy one source
 register, including its type and tag, rather than computing a new decimal.
@@ -46,6 +47,19 @@ unordered regardless of its sign bit, so each less-than and greater-than form,
 including the magnitude forms, returns false. Numeric equality also returns
 false. The internal `realCompareIdentical` special-value equivalence is
 retained because it forms part of the calculator cache-key contract.
+
+A finite Real34 value and a long integer now compare through their signed
+integer coefficients and decimal exponents. The coefficients are aligned with
+a power of ten and compared by GMP, so every integer digit contributes. The
+former conversion of the long integer to p75 could map both `10^80-1` and
+`10^80+1` to the Real34 value `10^80`. Public predicates then reported
+equality, and `MIN` or `MAX` could select the wrong source register.
+
+The integer-coefficient route applies only to an untagged real or to a tag that
+matches the current angular mode. A differing angle tag still uses the common
+unit conversion described below. Time values also retain their hours-to-seconds
+conversion. Special Real34 values use the decimal path, preserving the existing
+unordered NaN and infinity behaviour.
 
 One root special case formerly depended on a positive NaN being reported as
 greater than zero: a zero base with a NaN root order returned zero. With
@@ -160,10 +174,12 @@ The existing `compare_cov.txt`, `min.txt`, and `max.txt` files now check:
 - signed-zero and quiet-NaN extrema in both operand orders;
 - tagged time extrema and representative `CONVG?` numeric and special modes;
 - date and time NaN range handling, plus the zero-base, NaN-order root case
-  affected by unordered comparison.
+  affected by unordered comparison;
+- mixed Real34 and long-integer values immediately above and below `10^80`,
+  in both operand orders, plus a differing angle tag.
 
 Before the fixes, the complex single-component inequality, NaN predicates,
 tagged-angle comparisons, matrix literals, signed-zero extrema and one-NaN
 extrema checks failed. The p51 angle mutation fails the continued-fraction
-check. With the selected contexts and algorithms, all 239 focused checks
+check. With the selected contexts and algorithms, all 251 focused checks
 succeed.
