@@ -162,9 +162,9 @@ which rounds to
 
 The p34 estimate ends in `...2711e52`; p39 gives `...2710e52`.
 
-The former adjacent helper evaluated the CDF at p51 but reduced it to the
-caller's p39 context before comparison. The following retained case exposes
-the lost classification digits:
+The shared adjacent helper evaluates the CDF at p51 and compares that value
+directly with the Real34 target. The following retained case exposes the
+classification digits that a p39 reduction discards:
 
 ```text
 p = 0.000004437523649444452986436945480874079
@@ -180,12 +180,11 @@ u-L(k) = 4.7842067566773205796e-40...
 L(k+1) = 0.9647860492248957435779233738487208084...
 ```
 
-The p39 image of `L(k)` equals `u`, so the former route returned 754091. The
-new geometric-local comparison retains the p51 CDF and returns 754092. P51 has
-eleven decimal places beyond the measured gap and is the narrowest established
-classification context. The shared multi-distribution helper still narrows
-its CDF before comparison; that separate issue remains for the audits that own
-its other routes.
+The p39 image of `L(k)` equals `u`. Direct comparison with the p51 CDF returns
+754092; reducing the CDF to p39 returns 754091. P51 has eleven decimal places
+beyond the measured gap and is the narrowest established classification
+context. The geometric inverse uses the shared helper, so its comparison
+follows the same rule as the other discrete distributions.
 
 ## Domains, endpoints, and matrices
 

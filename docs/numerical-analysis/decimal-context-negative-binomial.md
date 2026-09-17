@@ -193,6 +193,25 @@ L(982770) = 1.002616374541630619125401507136277e-34.
 The inverse at `u=1e-34` is therefore `982770`. This case exercises the p51
 CDF dependency and the adjacent-value selection in the p39 solver.
 
+The adjacent comparison keeps the p51 CDF rather than reducing it to the p39
+search context. For `r=1`,
+
+```text
+p = 0.1730308614747440923815211764011360,
+u = 0.9700603209773079206557417474640028,
+```
+
+independent decimal arithmetic gives
+
+```text
+L(1) =
+0.9700603209773079206557417474640027999995913157804692669...
+u-L(1) = 4.0868421953073307e-40...
+```
+
+The p39 image of `L(1)` equals `u`, while the p51 value is below it. Direct
+comparison therefore returns 2; reducing the CDF to p39 returns 1.
+
 For `r=1`, the CDF reduces to `1-p^(k+1)`. With
 `p=0.9999999999999999999999999999999999` and `u=1/2`, 250-digit decimal
 evaluation of `ceil(-log(2)/log(p))-1` gives the exactly representable integer
