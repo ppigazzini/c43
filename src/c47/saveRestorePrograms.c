@@ -67,10 +67,10 @@
       return false;
     }
     if(isAtEndOfProgram(firstFreeProgramByte - 2)) {
-      if (firstFreeProgramByte - 2 == beginOfProgramMemory) {
+      if(firstFreeProgramByte - 2 == beginOfProgramMemory) {
         return true;
       }
-      if (isAtEndOfProgram(firstFreeProgramByte - 4)) {
+      if(isAtEndOfProgram(programList[numberOfPrograms - 1].instructionPointer)) {  // the last program's own first step. A step ending 133 178 not taken for a 2nd END
         return true;
       }
     }
@@ -820,7 +820,7 @@ void fnLoadProgram(uint16_t unusedButMandatoryParameter) {
       *(firstFreeProgramByte + 1) = 0xffu;
       scanLabelsAndPrograms();
     }
-    if (_delEndNeeded()) {
+    if(_delEndNeeded()) {
       firstFreeProgramByte -= 2;
       freeProgramBytes += 2;
       *(firstFreeProgramByte    ) = 0xffu;
