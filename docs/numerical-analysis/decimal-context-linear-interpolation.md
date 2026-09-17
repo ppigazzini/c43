@@ -30,6 +30,7 @@ coefficient and decimal exponent, then forms the subtraction, product, and addit
 This route is selected only when at least one scalar operand is a long integer. Decimal128-only calculations retain the p75 kernel, while angle,
 time, date, complex, NaN, and infinity behaviour is unchanged. Focused directed-rounding cases place two 81-digit endpoints one unit apart; their
 midpoint now rounds to the correct adjacent decimal128 value. Identity cases also show that a wide endpoint or parameter is converted only once.
+Exact endpoint selection preserves a signed zero, and the exact polynomial is rounded directly to the configured result precision.
 
 ## Finite arithmetic and the p51 rejection
 
@@ -111,9 +112,9 @@ infinity can be placed in a calculator register.
 
 ## Verification
 
-The final existing-file `LINPOL` set contains 30 checks and succeeds completely. With the five wide-integer cases and former source, 25 checks succeed
-and all five new cases fail. The p51 finite-kernel mutation succeeds in 24 of the earlier 25 checks and fails only the exact 67-place cancellation
-discriminator.
+The final existing-file `LINPOL` set contains 33 checks and succeeds completely. The former source succeeds in 28 checks and fails the five
+wide-integer accuracy cases. The p51 finite-kernel mutation succeeds in 24 of the earlier 25 checks and fails only the exact 67-place cancellation
+discriminator. The additional cases cover configured result precision and signed-zero endpoint selection.
 
 The tests cover exact endpoint selection, interpolation and extrapolation with one or two infinities, opposite infinities, NaN propagation, the exact
 finite cancellation, real and complex coefficients, time/type dispatch already present in the file, and converted integer operands. No separate test

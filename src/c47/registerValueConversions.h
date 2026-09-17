@@ -38,6 +38,7 @@
   bool_t convertRegisterToScaledLongInteger                  (calcRegister_t regist, longInteger_t coefficient, int32_t *exponent);
   int32_t getRegisterIntegerParity                           (calcRegister_t regist);
   bool_t convertReal34ToScaledLongInteger                    (const real34_t *real34, longInteger_t coefficient, int32_t *exponent);
+  void convertScaledLongIntegerToReal                        (const longInteger_t coefficient, int32_t exponent, real_t *real, realContext_t *realContext);
   void convertScaledLongIntegerToReal34                      (const longInteger_t coefficient, int32_t exponent, real34_t *real34);
   void addSubtractScaledLongIntegers                         (const longInteger_t first, int32_t firstExponent, const longInteger_t second, int32_t secondExponent, bool_t subtract, longInteger_t result, int32_t *resultExponent);
   bool_t rootLongIntegerToReal34                             (const longInteger_t operand, uint32_t order, real34_t *result);
