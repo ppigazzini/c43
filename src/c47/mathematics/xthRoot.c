@@ -499,7 +499,7 @@ static void doXthRootLonI(void) {
     goto end2;
   }
 
-  if(longIntegerIsZero(exponent)) {    // 1/0 is not possible
+  if(longIntegerIsZero(exponent) && !getSystemFlag(FLAG_SPCRES)) {    // 1/0 is not possible
     displayCalcErrorMessage(ERROR_ARG_EXCEEDS_FUNCTION_DOMAIN, ERR_REGISTER_LINE, REGISTER_X);
     #if (EXTRA_INFO_ON_CALC_ERROR == 1)
       moreInfoOnError("In function doXthRootLonI: Cannot divide by 0!", NULL, NULL, NULL);
@@ -507,7 +507,7 @@ static void doXthRootLonI(void) {
     goto end2;
   }
 
-  if(longIntegerIsZero(base)) {          //base=0 -->  0
+  if(longIntegerIsZero(base) && longIntegerIsPositive(exponent)) {          //base=0 -->  0
     uInt32ToLongInteger(0u, base);
     convertLongIntegerToLongIntegerRegister(base, REGISTER_X);
     goto end2;

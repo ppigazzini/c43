@@ -57,6 +57,25 @@ Acc: 30
 In:  FL_ASLIFT=0 RY=LonI:"1" RX=LonI:"0"
 Out: EC=1 FL_CPXRES=0 FL_ASLIFT=0 RY=LonI:"1" RX=LonI:"0"
 
+; Zero base and order follow the Real special-result policy.
+In:  FL_ASLIFT=0 FL_SPCRES=1 RY=LonI:"0" RX=LonI:"-1"
+Out: EC=0 FL_ASLIFT=1 RX=Real:"inf"
+
+In:  FL_ASLIFT=0 FL_SPCRES=0 RY=LonI:"0" RX=LonI:"-2"
+Out: EC=4 FL_ASLIFT=0 RY=LonI:"0" RX=LonI:"-2"
+
+In:  FL_ASLIFT=0 FL_SPCRES=1 RY=LonI:"0" RX=LonI:"0"
+Out: EC=0 FL_ASLIFT=1 RX=Real:"0"
+
+In:  FL_ASLIFT=0 FL_SPCRES=1 RY=LonI:"1" RX=LonI:"0"
+Out: EC=0 FL_ASLIFT=1 RX=Real:"NaN"
+
+In:  FL_ASLIFT=0 FL_SPCRES=1 RY=LonI:"2" RX=LonI:"0"
+Out: EC=0 FL_ASLIFT=1 RX=Real:"inf"
+
+In:  FL_ASLIFT=0 FL_SPCRES=1 FL_CPXRES=0 RY=LonI:"-2" RX=LonI:"0"
+Out: EC=1 FL_ASLIFT=0 RY=LonI:"-2" RX=LonI:"0"
+
 
 
 
@@ -77,6 +96,12 @@ Out: EC=0 FL_CPXRES=0 FL_ASLIFT=1 RL=ShoI:"2#10" RX=Real:"2.82842712474619009760
 
 In:  FL_ASLIFT=0 RY=ShoI:"2#10" RX=ShoI:"200#10"
 Out: EC=0 FL_CPXRES=0 FL_ASLIFT=1 RL=ShoI:"200#10" RX=Real:"1.003471748509502787004774310869591"
+
+In:  FL_ASLIFT=0 FL_SPCRES=1 RY=ShoI:"0#10" RX=ShoI:"-1#10"
+Out: EC=0 FL_ASLIFT=1 RX=Real:"inf"
+
+In:  FL_ASLIFT=0 FL_SPCRES=0 RY=ShoI:"0#10" RX=ShoI:"-2#10"
+Out: EC=4 FL_ASLIFT=0 RY=ShoI:"0#10" RX=ShoI:"-2#10"
 
 
 
