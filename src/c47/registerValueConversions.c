@@ -458,6 +458,53 @@ void convertScaledLongIntegerToReal34(const longInteger_t coefficient, int32_t e
 
 
 /********************************************//**
+ * \brief Adds or subtracts two scaled integer coefficients exactly
+ *
+ * \p result is initialised by this function and must be freed by the caller.
+ *
+ * \param[in] first first signed integer coefficient
+ * \param[in] firstExponent decimal exponent of the first coefficient
+ * \param[in] second second signed integer coefficient
+ * \param[in] secondExponent decimal exponent of the second coefficient
+ * \param[in] subtract true for subtraction, false for addition
+ * \param[out] result exact signed integer coefficient
+ * \param[out] resultExponent decimal exponent of the result coefficient
+ * \return void
+ ***********************************************/
+void addSubtractScaledLongIntegers(const longInteger_t first, int32_t firstExponent, const longInteger_t second, int32_t secondExponent, bool_t subtract, longInteger_t result, int32_t *resultExponent) {
+  longInteger_t firstScaled, secondScaled, scale;
+
+  *resultExponent = min(firstExponent, secondExponent);
+  longIntegerInit(firstScaled);
+  longIntegerInit(secondScaled);
+  longIntegerInit(scale);
+  longIntegerInit(result);
+  longIntegerCopy(first, firstScaled);
+  longIntegerCopy(second, secondScaled);
+  if(firstExponent > *resultExponent) {
+    longIntegerPowerUIntUInt(10u, firstExponent - *resultExponent, scale);
+    longIntegerMultiplyUnbounded(firstScaled, scale, firstScaled);
+  }
+  if(secondExponent > *resultExponent) {
+    longIntegerPowerUIntUInt(10u, secondExponent - *resultExponent, scale);
+    longIntegerMultiplyUnbounded(secondScaled, scale, secondScaled);
+  }
+
+  if(subtract) {
+    longIntegerSubtractUnbounded(firstScaled, secondScaled, result);
+  }
+  else {
+    longIntegerAddUnbounded(firstScaled, secondScaled, result);
+  }
+
+  longIntegerFree(scale);
+  longIntegerFree(secondScaled);
+  longIntegerFree(firstScaled);
+}
+
+
+
+/********************************************//**
  * \brief Adds or subtracts a long integer and a finite Real34 exactly before the Real34 conversion
  *
  * \param[in] integerRegister long integer source register

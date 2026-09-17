@@ -56,6 +56,13 @@ small change when `x` and `y` are close.  The two dependent operations remain
 at p39.  Chaining them at p34 is both inaccurate by the counterexample below
 and can add real34 conversion work; p34 has no speed rationale here.
 
+The bound above assumes exact Real34 inputs. A wider LongInteger can lose the
+small difference during conversion even at p75. When either scalar operand is
+a LongInteger, the revised route aligns the integer coefficients exactly,
+forms `x-y`, applies the factor of 100 as an exponent adjustment, and performs
+one correctly rounded Real34 division. This avoids both the information loss
+and a chain of p34 operations.
+
 ## Direct 34-digit counterexample
 
 For
