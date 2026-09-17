@@ -504,15 +504,7 @@ void addSubtractScaledLongIntegers(const longInteger_t first, int32_t firstExpon
 
 
 
-/********************************************//**
- * \brief Rounds a positive square root or signed cube root of a long integer directly to Real34
- *
- * \param[in] operand integer radicand
- * \param[in] order root order, either two or three
- * \param[out] result correctly rounded Real34 result
- * \return true for a supported radicand and order, otherwise false
- ***********************************************/
-bool_t rootLongIntegerToReal34(const longInteger_t operand, uint32_t order, real34_t *result) {
+static bool_t rootLongIntegerToReal34Internal(const longInteger_t operand, uint32_t order, bool_t reciprocal, real34_t *result) {
   if((order != 2u && order != 3u) || longIntegerIsZero(operand) || (order == 2u && longIntegerIsNegative(operand))) {
     return false;
   }
@@ -526,7 +518,23 @@ bool_t rootLongIntegerToReal34(const longInteger_t operand, uint32_t order, real
   longIntegerCopy(operand, magnitude);
   longIntegerSetPositiveSign(magnitude);
   const uint32_t digits = exactLongIntegerDecimalDigits(magnitude);
-  decimalScale = 33 - (int64_t)((digits - 1u) / order);
+  if(reciprocal) {
+    const uint64_t adjustedExponent = digits - 1u;
+    int64_t rootExponent = (int64_t)((adjustedExponent + order - 1u) / order);
+
+    if(adjustedExponent % order == 0u) {
+      longIntegerInit(scale);
+      longIntegerPowerUIntUInt(10u, (uint32_t)adjustedExponent, scale);
+      if(longIntegerCompare(magnitude, scale) > 0) {
+        rootExponent++;
+      }
+      longIntegerFree(scale);
+    }
+    decimalScale = 33 + rootExponent;
+  }
+  else {
+    decimalScale = 33 - (int64_t)((digits - 1u) / order);
+  }
   const uint64_t scalePower = order * (uint64_t)(decimalScale < 0 ? -decimalScale : decimalScale);
   if(scalePower > UINT32_MAX || decimalScale < INT32_MIN || decimalScale > INT32_MAX) {
     longIntegerFree(magnitude);
@@ -539,7 +547,10 @@ bool_t rootLongIntegerToReal34(const longInteger_t operand, uint32_t order, real
   longIntegerInit(coefficient);
   longIntegerInit(remainder);
   longIntegerPowerUIntUInt(10u, (uint32_t)scalePower, scale);
-  if(decimalScale >= 0) {
+  if(reciprocal) {
+    longIntegerDivideQuotientRemainder(scale, magnitude, scaled, discarded);
+  }
+  else if(decimalScale >= 0) {
     longIntegerMultiplyUnbounded(magnitude, scale, scaled);
   }
   else {
@@ -559,12 +570,18 @@ bool_t rootLongIntegerToReal34(const longInteger_t operand, uint32_t order, real
       longIntegerMultiplyUInt(coefficient, 2u, midpoint);
       longIntegerAddUInt(midpoint, 1u, midpoint);
       mpz_pow_ui(midpointPower, midpoint, order);
-      longIntegerMultiplyUInt(magnitude, 1u << order, comparison);
-      if(decimalScale >= 0) {
-        longIntegerMultiplyUnbounded(comparison, scale, comparison);
+      if(reciprocal) {
+        longIntegerMultiplyUInt(scale, 1u << order, comparison);
+        longIntegerMultiplyUnbounded(midpointPower, magnitude, midpointPower);
       }
       else {
-        longIntegerMultiplyUnbounded(midpointPower, scale, midpointPower);
+        longIntegerMultiplyUInt(magnitude, 1u << order, comparison);
+        if(decimalScale >= 0) {
+          longIntegerMultiplyUnbounded(comparison, scale, comparison);
+        }
+        else {
+          longIntegerMultiplyUnbounded(midpointPower, scale, midpointPower);
+        }
       }
       const int32_t midpointComparison = longIntegerCompare(comparison, midpointPower);
       increment = midpointComparison > 0
@@ -600,6 +617,34 @@ bool_t rootLongIntegerToReal34(const longInteger_t operand, uint32_t order, real
   longIntegerFree(scale);
   longIntegerFree(magnitude);
   return true;
+}
+
+
+
+/********************************************//**
+ * \brief Rounds a positive square root or signed cube root of a long integer directly to Real34
+ *
+ * \param[in] operand integer radicand
+ * \param[in] order root order, either two or three
+ * \param[out] result correctly rounded Real34 result
+ * \return true for a supported radicand and order, otherwise false
+ ***********************************************/
+bool_t rootLongIntegerToReal34(const longInteger_t operand, uint32_t order, real34_t *result) {
+  return rootLongIntegerToReal34Internal(operand, order, false, result);
+}
+
+
+
+/********************************************//**
+ * \brief Rounds a reciprocal square root or reciprocal signed cube root of a long integer directly to Real34
+ *
+ * \param[in] operand integer radicand
+ * \param[in] order root order, either two or three
+ * \param[out] result correctly rounded Real34 result
+ * \return true for a supported radicand and order, otherwise false
+ ***********************************************/
+bool_t reciprocalRootLongIntegerToReal34(const longInteger_t operand, uint32_t order, real34_t *result) {
+  return rootLongIntegerToReal34Internal(operand, order, true, result);
 }
 
 
