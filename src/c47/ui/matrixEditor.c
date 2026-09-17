@@ -1207,8 +1207,8 @@ static bool_t integerVectorFitsOneLine(const real34Matrix_t *matrix, int16_t pre
   const uint16_t tmpFormat = displayFormat;
   const uint8_t tmpFormatDigits = displayFormatDigits;
   int16_t width = stringWidth("[" STD_MAT_BR, &standardFont, true, true);
-  if(elements > MATRIX_MAX_COLUMNS) {
-    return false;                                      // more elements than the one-line form draws
+  if(elements > MATRIX_MAX_COLUMNS || (matrix->header.matrixRows > 1 && matrix->header.matrixColumns > 1)) {
+    return false;                                      // more elements than the one-line form draws, or a matrix, which has no one-line form
   }
   displayFormat = DF_ALL;
   displayFormatDigits = 0;
@@ -1234,14 +1234,14 @@ static bool_t integerVectorFitsOneLine(const real34Matrix_t *matrix, int16_t pre
 #endif // OPTION_MX_SHOW
 
 // The SHOW vertical vector test
-// A plain vector shows one element per line; tagged and polar vectors keep the one-line form, and so does the stack line during an active SHOW state.
-// keepOneLine is the integer vector that already fits, which keeps its one-line form.
+// A plain vector shows one element per line, and so does a matrix whose elements plus one blank line between its rows fit the page. Tagged and polar
+// vectors keep the one-line form, and so does the stack line during an active SHOW state. keepOneLine is the integer vector that already fits.
 #if defined(OPTION_MX_SHOW)
 static bool_t showsVerticalVector(const matrixHeader_t *header, int16_t prefixWidth, bool_t regXposition, bool_t keepOneLine) {
   const uint32_t rows = header->matrixRows;
   const uint32_t cols = header->matrixColumns;
   return SHOWMODE && prefixWidth > 0 && !regXposition && !keepOneLine
-      && (rows == 1 || cols == 1) && rows * cols >= 2
+      && ((rows == 1 || cols == 1) ? rows * cols >= 2 : rows * cols + rows - 1 <= MATRIX_MAX_ROWS_ON_SHOW)
       && getTagAngularMode(header->mtag) == amNone && !is2dVectorPolar(header->mtag);
 }
 #else // !OPTION_MX_SHOW
@@ -1251,7 +1251,9 @@ static bool_t showsVerticalVector(const matrixHeader_t *header, int16_t prefixWi
 // The vertical vector budget
 // Screen width less prefix, brackets and the ^T of a transposed row vector.
 static int16_t showsVerticalVectorMaxWidth(const matrixHeader_t *header, const font_t *font, int16_t prefixWidth) {
-  return SCREEN_WIDTH - 1 - prefixWidth - stringWidth("[", font, true, true) - stringWidth(STD_MAT_BR, font, true, true) - (header->matrixRows == 1 ? stringWidth(STD_SUP_BOLD_T, font, true, true) : 0);
+  return SCREEN_WIDTH - 1 - prefixWidth - stringWidth("[", font, true, true) - stringWidth(STD_MAT_BR, font, true, true)
+       - ((header->matrixRows > 1 && header->matrixColumns > 1) ? stringWidth("[]", font, true, true) : 0)   // the rolled out page sets the matrix bracket outside the row brackets
+       - (header->matrixRows == 1 ? stringWidth(STD_SUP_BOLD_T, font, true, true) : 0);
 }
 
 // SHOW format and vector reshape
@@ -1270,6 +1272,10 @@ static bool_t reshapeVerticalVector(const matrixHeader_t *header, int16_t prefix
     if(*rows == 1) {                                   // a row vector folds, marked ^T
       *transposedVector = true;
       *rows = *cols;
+      *cols = 1;
+    }
+    else if(*cols > 1) {                               // a matrix rolls out row by row into one column
+      *rows = *rows * *cols;
       *cols = 1;
     }
   }
@@ -1370,6 +1376,10 @@ void showRealMatrix(const real34Matrix_t *matrix, int16_t prefixWidth, bool_t re
       maxCols = cols - sCol;
     }
 
+  // The rolled out page: every element on its own line, one blank line between the rows of the matrix it came from
+  const int groupCols = (verticalVector && matrix->header.matrixRows >= 2 && matrix->header.matrixColumns >= 2) ? matrix->header.matrixColumns : 0;
+  const int totalLines = groupCols ? maxRows + matrix->header.matrixRows - 1 : maxRows;
+
   int16_t matSelRow = colVector ? getJRegisterAsInt(true) : getIRegisterAsInt(true);
   int16_t matSelCol = colVector ? getIRegisterAsInt(true) : getJRegisterAsInt(true);
 
@@ -1389,7 +1399,7 @@ smallFont:
     maxWidth = showsVerticalVectorMaxWidth(&matrix->header, font, prefixWidth);   // same budget the column-width function fits against
   }
   #if defined(OPTION_MX_SHOW)
-    if(maxRows > MATRIX_MAX_ROWS) {
+    if(totalLines > MATRIX_MAX_ROWS) {
       fontHeight = STANDARD_FONT_HEIGHT_ - 1;                    // 11 rows at 19 px fit the screen
     }
   #endif // OPTION_MX_SHOW
@@ -1402,10 +1412,10 @@ smallFont:
   int16_t digits;
 
   if(!regXposition && prefixWidth > 0) {
-    Y_POS = Y_POSITION_OF_REGISTER_T_LINE - REGISTER_LINE_HEIGHT + 1 + maxRows * fontHeight;
+    Y_POS = Y_POSITION_OF_REGISTER_T_LINE - REGISTER_LINE_HEIGHT + 1 + totalLines * fontHeight;
   }
   if(!regXposition && prefixWidth > 0 && font == &standardFont) {
-    Y_POS += (maxRows == 1 ? STANDARD_FONT_HEIGHT_ : REGISTER_LINE_HEIGHT - STANDARD_FONT_HEIGHT_);
+    Y_POS += (totalLines == 1 ? STANDARD_FONT_HEIGHT_ : REGISTER_LINE_HEIGHT - STANDARD_FONT_HEIGHT_);
   }
 
   // Measure the column widths
@@ -1504,7 +1514,7 @@ if(toDisplay) {
       }
   }
   else if(!regXposition && prefixWidth > 0) {
-    lcd_fill_rect(X_POS, Y_POS - (maxRows - 1) * fontHeight, stringWidth("[", font, true, true) + baseWidth + stringWidth(endChar, font, true, true) + (transposedVector ? stringWidth(STD_SUP_BOLD_T, font, true, true) : 0), (maxRows - 1) * fontHeight + (font == &numericFont ? NUMERIC_FONT_HEIGHT : STANDARD_FONT_HEIGHT), LCD_SET_VALUE); //blank the area behind the matrix
+    lcd_fill_rect(X_POS, Y_POS - (totalLines - 1) * fontHeight, stringWidth("[", font, true, true) + baseWidth + stringWidth(endChar, font, true, true) + (transposedVector ? stringWidth(STD_SUP_BOLD_T, font, true, true) : 0), (totalLines - 1) * fontHeight + (font == &numericFont ? NUMERIC_FONT_HEIGHT : STANDARD_FONT_HEIGHT), LCD_SET_VALUE); //blank the area behind the matrix
   }
   else {   // the stack position: a partial refresh leaves stale register text in the band the matrix covers
     lcd_fill_rect(X_POS, Y_POS - (maxRows - 1) * fontHeight, stringWidth("[", font, true, true) + baseWidth + stringWidth(endChar, font, true, true), (maxRows - 1) * fontHeight + (font == &numericFont ? NUMERIC_FONT_HEIGHT_ : STANDARD_FONT_HEIGHT_), LCD_SET_VALUE);
@@ -1517,12 +1527,26 @@ if(toDisplay) {
 int16_t colX = 0;
 real_t aa, bb, cc;
 
+  // The rolled out page labels each row after the first in the prefix column
+  const int16_t outerBracket = groupCols ? stringWidth("[", font, true, true) : 0;
+  if(toDisplay && groupCols) {
+    char rowLabel[4] = {'r', '0', ':', 0};
+    for(int group = 1; group < matrix->header.matrixRows; group++) {
+      rowLabel[1] = '1' + group;
+      showString(rowLabel, &standardFont, 1, Y_POS - (totalLines - 1 - group * (groupCols + 1)) * fontHeight, vmNormal, true, false);
+    }
+  }
+
   for(int i = 0; i < maxRows; i++) {
+    const int lineFromBottom = groupCols ? (totalLines - 1 - (i + i / groupCols)) : (maxRows - 1 - i);
     if(toDisplay) {
       colX = stringWidth("[", font, true, true);
-      showString((maxRows == 1) ? "[" : (i == 0) ? STD_MAT_TL : (i + 1 == maxRows) ? STD_MAT_BL : STD_MAT_ML, font, X_POS + 5, Y_POS - (maxRows -1 - i) * fontHeight, vmNormal, false, false);
+      showString(groupCols ? "[" : (maxRows == 1) ? "[" : (i == 0) ? STD_MAT_TL : (i + 1 == maxRows) ? STD_MAT_BL : STD_MAT_ML, font, X_POS + 5 + outerBracket, Y_POS - lineFromBottom * fontHeight, vmNormal, false, false);
+      if(groupCols && i == 0) {                        // the matrix bracket opens outside the row bracket of the first element
+        showString("[", font, X_POS + 5, Y_POS - lineFromBottom * fontHeight, vmNormal, false, false);
+      }
       if(leftEllipsis) {
-        showString(STD_ELLIPSIS " ", font, X_POS + 5 + stringWidth("[", font, true, true), Y_POS - (maxRows -1 -i) * fontHeight, vmNormal, true, false);
+        showString(STD_ELLIPSIS " ", font, X_POS + 5 + outerBracket + stringWidth("[", font, true, true), Y_POS - lineFromBottom * fontHeight, vmNormal, true, false);
         colX += stringWidth(STD_ELLIPSIS " ", font, true, true);
       }
     }
@@ -1579,7 +1603,7 @@ real_t aa, bb, cc;
 
         if(toDisplay) {
           if(forEditor && matSelRow == (i + sRow) && matSelCol == (j + sCol)) {
-            lcd_fill_rect(X_POS + 5 + colX, Y_POS - (maxRows -1 -i) * fontHeight, colWidth[j], font == &numericFont ? 32 : 20, LCD_EMPTY_VALUE);
+            lcd_fill_rect(X_POS + 5 + outerBracket + colX, Y_POS - lineFromBottom * fontHeight, colWidth[j], font == &numericFont ? 32 : 20, LCD_EMPTY_VALUE);
             vm = vmReverse;
           }
           else {
@@ -1589,7 +1613,7 @@ real_t aa, bb, cc;
       }
       if(toDisplay) {
         width = stringWidth(elem, font, true, true) + 1;
-        showString(elem, font, X_POS + 5 + colX + (((j == maxCols) && rightEllipsis) ? -stringWidth(" ", font, true, true) : (colWidth[j] - width) - rPadWidth[i * MATRIX_MAX_COLUMNS + j]), Y_POS - (maxRows -1 -i) * fontHeight, vm, true, false);
+        showString(elem, font, X_POS + 5 + outerBracket + colX + (((j == maxCols) && rightEllipsis) ? -stringWidth(" ", font, true, true) : (colWidth[j] - width) - rPadWidth[i * MATRIX_MAX_COLUMNS + j]), Y_POS - lineFromBottom * fontHeight, vm, true, false);
         colX += colWidth[j] + stringWidth(STD_SPACE_FIGURE, font, true, true) - 1;
       }
     }
@@ -1597,9 +1621,12 @@ real_t aa, bb, cc;
 
 //printf("AAAA: CYL:%i SPH:%i string:%s\n",is3dVectorPolarCYL(matrix->header.tag), is3dVectorPolarSPH(matrix->header.tag), endChar);
     if(toDisplay) {
-      showString((maxRows == 1) ? endChar : (i == 0) ? STD_MAT_TR : (i + 1 == maxRows) ? STD_MAT_BR : STD_MAT_MR, font, X_POS + stringWidth("[", font, true, true) + baseWidth, Y_POS - (maxRows -1 -i) * fontHeight, vmNormal, true, false);
+      showString(groupCols ? "]" : (maxRows == 1) ? endChar : (i == 0) ? STD_MAT_TR : (i + 1 == maxRows) ? STD_MAT_BR : STD_MAT_MR, font, X_POS + outerBracket + stringWidth("[", font, true, true) + baseWidth, Y_POS - lineFromBottom * fontHeight, vmNormal, true, false);
+      if(groupCols && i + 1 == maxRows) {              // the matrix bracket closes outside the row bracket of the last element
+        showString("]", font, X_POS + outerBracket + stringWidth("[]", font, true, true) + baseWidth, Y_POS - lineFromBottom * fontHeight, vmNormal, true, false);
+      }
       if(colVector == true) {
-        showString(STD_SUP_BOLD_T, font, X_POS + stringWidth("[", font, true, true) + stringWidth(endChar, font, true, true) + baseWidth, Y_POS - (maxRows -1 -i) * fontHeight, vmNormal, true, false);
+        showString(STD_SUP_BOLD_T, font, X_POS + stringWidth("[", font, true, true) + stringWidth(endChar, font, true, true) + baseWidth, Y_POS - lineFromBottom * fontHeight, vmNormal, true, false);
       }
     }
     if(dest != NULL) {
@@ -1851,6 +1878,10 @@ void showComplexMatrix(const complex34Matrix_t *matrix, int16_t prefixWidth, ang
   const int rowLimit = (!regXposition && prefixWidth > 0) ? (SHOWMODE ? MATRIX_MAX_ROWS_ON_SHOW : MATRIX_MAX_ROWS_ON_VIEW) : MATRIX_MAX_ROWS_ON_STACK;   // VIEW/SHOW/Stack
   const int maxRows = rows > rowLimit ? rowLimit : rows;
 
+  // The rolled out page: every element on its own line, one blank line between the rows of the matrix it came from
+  const int groupCols = (verticalVector && matrix->header.matrixRows >= 2 && matrix->header.matrixColumns >= 2) ? matrix->header.matrixColumns : 0;
+  const int totalLines = groupCols ? maxRows + matrix->header.matrixRows - 1 : maxRows;
+
   int16_t matSelRow = colVector ? getJRegisterAsInt(true) : getIRegisterAsInt(true);
   int16_t matSelCol = colVector ? getIRegisterAsInt(true) : getJRegisterAsInt(true);
 
@@ -1887,7 +1918,7 @@ smallFont:
     sfPartWidth = (maxWidth - stringWidth(tmpString, font, true, true) - stringWidth(STD_SPACE_FIGURE, font, true, true) - 2) / 2;
   }
   #if defined(OPTION_MX_SHOW)
-    if(maxRows > MATRIX_MAX_ROWS) {
+    if(totalLines > MATRIX_MAX_ROWS) {
       fontHeight = STANDARD_FONT_HEIGHT_ - 1;                    // 11 rows at 19 px fit the screen
     }
   #endif // OPTION_MX_SHOW
@@ -1900,10 +1931,10 @@ smallFont:
   int16_t digits;
 
     if(!regXposition && prefixWidth > 0) {
-      Y_POS = Y_POSITION_OF_REGISTER_T_LINE - REGISTER_LINE_HEIGHT + 1 + maxRows * fontHeight;
+      Y_POS = Y_POSITION_OF_REGISTER_T_LINE - REGISTER_LINE_HEIGHT + 1 + totalLines * fontHeight;
     }
     if(!regXposition && prefixWidth > 0 && font == &standardFont) {
-      Y_POS += (maxRows == 1 ? STANDARD_FONT_HEIGHT_ : REGISTER_LINE_HEIGHT - STANDARD_FONT_HEIGHT_);
+      Y_POS += (totalLines == 1 ? STANDARD_FONT_HEIGHT_ : REGISTER_LINE_HEIGHT - STANDARD_FONT_HEIGHT_);
     }
 
     // Measure the column widths
@@ -1979,15 +2010,29 @@ smallFont:
       }
   }
   else {   // the stack position: a partial refresh leaves stale register text in the band the matrix covers
-    lcd_fill_rect(X_POS, Y_POS - (maxRows - 1) * fontHeight, (colVector ? stringWidth("[]" STD_SUP_BOLD_T, font, true, true) : stringWidth("[]", font, true, true)) + baseWidth, (maxRows - 1) * fontHeight + (font == &numericFont ? NUMERIC_FONT_HEIGHT : STANDARD_FONT_HEIGHT), LCD_SET_VALUE);
+    lcd_fill_rect(X_POS, Y_POS - (totalLines - 1) * fontHeight, (colVector ? stringWidth("[]" STD_SUP_BOLD_T, font, true, true) : stringWidth("[]", font, true, true)) + baseWidth, (totalLines - 1) * fontHeight + (font == &numericFont ? NUMERIC_FONT_HEIGHT : STANDARD_FONT_HEIGHT), LCD_SET_VALUE);
   }
 
   // Draw the rows
+  // The rolled out page labels each row after the first in the prefix column
+  const int16_t outerBracket = groupCols ? stringWidth("[", font, true, true) : 0;
+  if(groupCols) {
+    char rowLabel[4] = {'r', '0', ':', 0};
+    for(int group = 1; group < matrix->header.matrixRows; group++) {
+      rowLabel[1] = '1' + group;
+      showString(rowLabel, &standardFont, 1, Y_POS - (totalLines - 1 - group * (groupCols + 1)) * fontHeight, vmNormal, true, false);
+    }
+  }
+
   for(int i = 0; i < maxRows; i++) {
+    const int lineFromBottom = groupCols ? (totalLines - 1 - (i + i / groupCols)) : (maxRows - 1 - i);
     int16_t colX = stringWidth("[", font, true, true);
-    showString((maxRows == 1) ? "[" : (i == 0) ? STD_MAT_TL : (i + 1 == maxRows) ? STD_MAT_BL : STD_MAT_ML, font, X_POS + 1, Y_POS - (maxRows -1 - i) * fontHeight, vmNormal, true, false);
+    showString(groupCols ? "[" : (maxRows == 1) ? "[" : (i == 0) ? STD_MAT_TL : (i + 1 == maxRows) ? STD_MAT_BL : STD_MAT_ML, font, X_POS + 1 + outerBracket, Y_POS - lineFromBottom * fontHeight, vmNormal, true, false);
+    if(groupCols && i == 0) {                          // the matrix bracket opens outside the row bracket of the first element
+      showString("[", font, X_POS + 1, Y_POS - lineFromBottom * fontHeight, vmNormal, true, false);
+    }
     if(leftEllipsis) {
-      showString(STD_ELLIPSIS " ", font, X_POS + stringWidth("[", font, true, true), Y_POS - (maxRows -1 -i) * fontHeight, vmNormal, true, false);
+      showString(STD_ELLIPSIS " ", font, X_POS + outerBracket + stringWidth("[", font, true, true), Y_POS - lineFromBottom * fontHeight, vmNormal, true, false);
       colX += stringWidth(STD_ELLIPSIS " ", font, true, true);
     }
     for(int j = 0; j < maxCols + (rightEllipsis ? 1 : 0); j++) {
@@ -2019,7 +2064,7 @@ smallFont:
           real34ToDisplayString(&re, amNone, tmpString, font, colWidth_r[j], displayFormat == DF_ALL ? digits : (fixPage ? 33 : (showPage ? 34 : 15)), LIMITEXP, FRONTSPACE, LIMITIRFRAC);
         }
         if(forEditor && matSelRow == (i + sRow) && matSelCol == (j + sCol)) {
-          lcd_fill_rect(X_POS + colX, Y_POS - (maxRows -1 -i) * fontHeight, colWidth[j], font == &numericFont ? 32 : 20, LCD_EMPTY_VALUE);
+          lcd_fill_rect(X_POS + outerBracket + colX, Y_POS - lineFromBottom * fontHeight, colWidth[j], font == &numericFont ? 32 : 20, LCD_EMPTY_VALUE);
           vm = vmReverse;
         }
         else {
@@ -2027,7 +2072,7 @@ smallFont:
         }
       }
       width = stringWidth(tmpString, font, true, true) + 1;
-      showString(tmpString, font, X_POS + colX + (((j == maxCols) && rightEllipsis) ? stringWidth(STD_SPACE_FIGURE, font, true, true) - width : (colWidth_r[j] - width) - rPadWidth_r[i * MATRIX_MAX_COLUMNS + j]), Y_POS - (maxRows -1 -i) * fontHeight, vm, true, false);
+      showString(tmpString, font, X_POS + outerBracket + colX + (((j == maxCols) && rightEllipsis) ? stringWidth(STD_SPACE_FIGURE, font, true, true) - width : (colWidth_r[j] - width) - rPadWidth_r[i * MATRIX_MAX_COLUMNS + j]), Y_POS - lineFromBottom * fontHeight, vm, true, false);
       if(strcmp(tmpString, STD_ELLIPSIS) != 0) {
         bool_t neg = real34IsNegative(&im);
         int16_t cpxUnitWidth;
@@ -2047,7 +2092,7 @@ smallFont:
             real34SetPositiveSign(&im);
           }
         }
-        showString(tmpString, font, X_POS + colX + colWidth_r[j] + (width - stringWidth(tmpString, font, true, true)), Y_POS - (maxRows -1 -i) * fontHeight, vm, true, false);
+        showString(tmpString, font, X_POS + outerBracket + colX + colWidth_r[j] + (width - stringWidth(tmpString, font, true, true)), Y_POS - lineFromBottom * fontHeight, vm, true, false);
 
         if(displayFormat == DF_SF && verticalVector) {
           sigFitReal34(&im, polarMode ? angleMode : amNone, tmpString, font, sfPartWidth, !FRONTSPACE);   // same budget as measured
@@ -2056,13 +2101,16 @@ smallFont:
           real34ToDisplayString(&im, polarMode ? angleMode : amNone, tmpString, font, colWidth_i[j], displayFormat == DF_ALL ? digits : (fixPage ? 33 : (showPage ? 34 : 15)), LIMITEXP, !FRONTSPACE, LIMITIRFRAC);
         }
         width = stringWidth(tmpString, font, true, true) + 1;
-        showString(tmpString, font, X_POS + colX + colWidth_r[j] + cpxUnitWidth + (((j == maxCols - 1) && rightEllipsis) ? 0 : (colWidth_i[j] - width) - rPadWidth_i[i * MATRIX_MAX_COLUMNS + j]), Y_POS - (maxRows -1 -i) * fontHeight, vm, true, false);
+        showString(tmpString, font, X_POS + outerBracket + colX + colWidth_r[j] + cpxUnitWidth + (((j == maxCols - 1) && rightEllipsis) ? 0 : (colWidth_i[j] - width) - rPadWidth_i[i * MATRIX_MAX_COLUMNS + j]), Y_POS - lineFromBottom * fontHeight, vm, true, false);
       }
       colX += colWidth[j] + stringWidth(STD_SPACE_FIGURE, font, true, true);
     }
-    showString((maxRows == 1) ? "]" : (i == 0) ? STD_MAT_TR : (i + 1 == maxRows) ? STD_MAT_BR : STD_MAT_MR, font, X_POS + stringWidth("[", font, true, true) + baseWidth - 1, Y_POS - (maxRows -1 -i) * fontHeight, vmNormal, true, false);
+    showString(groupCols ? "]" : (maxRows == 1) ? "]" : (i == 0) ? STD_MAT_TR : (i + 1 == maxRows) ? STD_MAT_BR : STD_MAT_MR, font, X_POS + outerBracket + stringWidth("[", font, true, true) + baseWidth - 1, Y_POS - lineFromBottom * fontHeight, vmNormal, true, false);
+    if(groupCols && i + 1 == maxRows) {                // the matrix bracket closes outside the row bracket of the last element
+      showString("]", font, X_POS + outerBracket + stringWidth("[]", font, true, true) + baseWidth - 1, Y_POS - lineFromBottom * fontHeight, vmNormal, true, false);
+    }
     if(colVector == true) {
-      showString(STD_SUP_BOLD_T, font, X_POS + stringWidth("[]", font, true, true) + baseWidth, Y_POS - (maxRows -1 -i) * fontHeight, vmNormal, true, false);
+      showString(STD_SUP_BOLD_T, font, X_POS + stringWidth("[]", font, true, true) + baseWidth, Y_POS - lineFromBottom * fontHeight, vmNormal, true, false);
     }
   }
 
