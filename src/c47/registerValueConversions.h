@@ -35,6 +35,8 @@
 
   void convertReal34ToLongInteger                            (const real34_t *real34, longInteger_t lgInt, enum rounding mode);
   void convertReal34ToLongIntegerRegister                    (const real34_t *real34, calcRegister_t dest, enum rounding mode);
+  bool_t convertReal34ToScaledLongInteger                    (const real34_t *real34, longInteger_t coefficient, int32_t *exponent);
+  void convertScaledLongIntegerToReal34                      (const longInteger_t coefficient, int32_t exponent, real34_t *real34);
   void convertRealToLongInteger                              (const real_t *real, longInteger_t lgInt, enum rounding mode);
   void convertRealToLongIntegerRegister                      (const real_t *real, calcRegister_t dest, enum rounding mode);
   void realToIntegralValue                                   (const real_t *source, real_t *destination, enum rounding mode, realContext_t *realContext);

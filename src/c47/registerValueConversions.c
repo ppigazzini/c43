@@ -256,30 +256,74 @@ void convertUInt64ToShortIntegerRegister(int16_t sign, uint64_t value, uint32_t 
 
 
 void convertReal34ToLongInteger(const real34_t *re34, longInteger_t lgInt, enum rounding roundingMode) {
-  uint8_t bcd[DECQUAD_Pmax];
-  int32_t sign, exponent;
+  int32_t exponent;
   real34_t real34;
 
   real34ToIntegralValue(re34, &real34, roundingMode);
-  sign = real34GetCoefficient(&real34, bcd);
-  exponent = real34GetExponent(&real34);
-
-  longIntegerInit(lgInt);
-  uInt32ToLongInteger(bcd[0], lgInt);
-
-  for(int i=1; i<DECQUAD_Pmax; i++) {
-    longIntegerMultiplyUInt(lgInt, 10, lgInt);
-    longIntegerAddUInt(lgInt, bcd[i], lgInt);
+  if(!convertReal34ToScaledLongInteger(&real34, lgInt, &exponent)) {
+    longIntegerInit(lgInt);
+    return;
   }
 
   while(exponent > 0) {
     longIntegerMultiplyUInt(lgInt, 10, lgInt);
     exponent--;
   }
+}
+
+
+
+/********************************************//**
+ * \brief Converts a finite Real34 to its signed integer coefficient and decimal exponent
+ *
+ * \param[in] real34 source value
+ * \param[out] coefficient signed integer coefficient, initialised when the source is finite
+ * \param[out] exponent decimal exponent
+ * \return true for a finite source, false for a special value
+ ***********************************************/
+bool_t convertReal34ToScaledLongInteger(const real34_t *real34, longInteger_t coefficient, int32_t *exponent) {
+  uint8_t bcd[DECQUAD_Pmax];
+  int32_t sign;
+
+  if(real34IsSpecial(real34)) {
+    return false;
+  }
+
+  sign = real34GetCoefficient(real34, bcd);
+  *exponent = real34GetExponent(real34);
+
+  longIntegerInit(coefficient);
+  uInt32ToLongInteger(bcd[0], coefficient);
+
+  for(int i=1; i<DECQUAD_Pmax; i++) {
+    longIntegerMultiplyUInt(coefficient, 10, coefficient);
+    longIntegerAddUInt(coefficient, bcd[i], coefficient);
+  }
 
   if(sign) {
-    longIntegerChangeSign(lgInt);
+    longIntegerChangeSign(coefficient);
   }
+
+  return true;
+}
+
+
+
+/********************************************//**
+ * \brief Converts a signed integer coefficient and decimal exponent to Real34
+ *
+ * \param[in] coefficient signed integer coefficient
+ * \param[in] exponent decimal exponent
+ * \param[out] real34 result value
+ * \return void
+ ***********************************************/
+void convertScaledLongIntegerToReal34(const longInteger_t coefficient, int32_t exponent, real34_t *real34) {
+  size_t length;
+
+  longIntegerToAllocatedString(coefficient, tmpString, TMP_STR_LENGTH);
+  length = strlen(tmpString);
+  snprintf(tmpString + length, TMP_STR_LENGTH - length, "e%" PRId32, exponent);
+  stringToReal34(tmpString, real34);
 }
 
 

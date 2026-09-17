@@ -100,6 +100,7 @@
   static inline void              longIntegerAddUInt(mpz_srcptr op, uint32_t uint, mpz_ptr result)                                        {mpz_add_ui(result, op, uint);}
   static inline void              longIntegerSubtractUInt(mpz_srcptr op, uint32_t uint, mpz_ptr result)                                   {mpz_sub_ui(result, op, uint);}
   static inline void              longIntegerMultiplyUInt(mpz_srcptr op, uint32_t uint, mpz_ptr result)                                   {mpz_mul_ui(result, op, uint);}
+  static inline void              longIntegerMultiplyUnbounded(mpz_srcptr op1, mpz_srcptr op2, mpz_ptr result)                            {mpz_mul(result, op1, op2);}
   static inline uint32_t          longIntegerDivideRemainderUInt(mpz_srcptr op, uint32_t uint, mpz_ptr result, mpz_ptr remainder)         {return mpz_tdiv_qr_ui(remainder, result, op, uint);} // op/uint => result*uint + remainder == op
   static inline void              longIntegerDivideUInt(mpz_srcptr op, uint32_t uint, mpz_ptr result)                                     {mpz_tdiv_q_ui(result, op, uint);}                    // op/uint => result*uint + remainder == op
   static inline void              longIntegerPowerUIntUInt(uint32_t base, uint32_t exponent, mpz_ptr result)                              {mpz_ui_pow_ui(result, base, exponent);}              // result = base ^ exponent
