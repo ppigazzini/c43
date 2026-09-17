@@ -53,6 +53,11 @@ well-conditioned. The resulting value is
 Untagged real values retain the existing radian interpretation, independent of the current angular mode. Degree, gradian, DMS and multiple-of-pi tags retain their
 existing meanings.
 
+A scalar long integer needs two representations: exact radian reduction for
+the sine numerator and a p75 conversion of the original integer for the
+denominator. A single p75 conversion cannot supply both because adjacent wide
+integers can become equal before phase reduction.
+
 ## Scalar sincpi
 
 Let a non-integer decimal128 input be `x=n+d`, where `n` is an integer and `d` is the represented fractional part. The smallest possible relative separation from an
@@ -181,4 +186,7 @@ the new tiny and cancellation values.
 
 The original division formula succeeded in 75 of 79 focused checks after the first tiny cases were added. Before the finite-overflow branch, 87 of 89 checks
 succeeded. Removing the p75 direction marker succeeds in 100 of the then-current 102 checks. A p51 general-complex trial succeeds in 91 of the then-current 93 checks
-and retains only 16 significant digits in the cancellation case. The settled implementation succeeds in all 108 focused checks.
+and retains only 16 significant digits in the cancellation case. The settled
+implementation succeeds in all 110 focused checks. Two adjacent 81-digit
+integers verify independent phase reduction while retaining the unreduced
+denominator.

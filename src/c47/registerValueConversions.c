@@ -1740,7 +1740,7 @@ bool_t getRegisterAsInt32Param(uint16_t regist, int32_t *value) {     // signed 
   return ok;
 }
 
-static void longIntegerAngleReduction(calcRegister_t regist, angularMode_t angularMode, real_t *reducedAngle, bool_t reduceLongintegerAngle) {
+bool_t reduceLongIntegerRegisterAngle(calcRegister_t regist, angularMode_t angularMode, real_t *reducedAngle, bool_t reduceLongintegerAngle) {
   uint32_t oneTurn;
   longInteger_t angle;
 
@@ -1768,7 +1768,7 @@ static void longIntegerAngleReduction(calcRegister_t regist, angularMode_t angul
           REAL_T_FREE(reducedAngleTmp,  2139);
           REAL_T_FREE(reducedAngleTmp2, 2139);
           displayCalcErrorMessage(ERROR_RAM_FULL, ERR_REGISTER_LINE, REGISTER_X);
-          return;
+          return false;
         }
         realContext_t c = ctxtReal75;
         c.digits = 2139;                               // Cannot be increased further. It works well on 1071, worked for a few tests already on 2139 but crashes if this goes to 6147 (together with the real_xxx above)
@@ -1778,12 +1778,12 @@ static void longIntegerAngleReduction(calcRegister_t regist, angularMode_t angul
         if(longIntegerBase10Digits(angle) > 1000) {
           displayCalcErrorMessage(ERROR_OUT_OF_RANGE, ERR_REGISTER_LINE, NIM_REGISTER_LINE);
           #if (EXTRA_INFO_ON_CALC_ERROR == 1)
-            moreInfoOnError("In function longIntegerAngleReduction:", "Invalid integer size for angle reduction in radians: exponent too large.", NULL, NULL);
+            moreInfoOnError("In function reduceLongIntegerRegisterAngle:", "Invalid integer size for angle reduction in radians: exponent too large.", NULL, NULL);
           #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
           longIntegerFree(angle);
           REAL_T_FREE(reducedAngleTmp,  2139);
           REAL_T_FREE(reducedAngleTmp2, 2139);
-          return;
+          return false;
         }
 
         longIntegerToString(angle, 10, tmpString);
@@ -1793,11 +1793,11 @@ static void longIntegerAngleReduction(calcRegister_t regist, angularMode_t angul
         longIntegerFree(angle);
         REAL_T_FREE(reducedAngleTmp,  2139);
         REAL_T_FREE(reducedAngleTmp2, 2139);
-        return;
+        return true;
       }
       default: { //amNone
         convertLongIntegerRegisterToReal(regist, reducedAngle, &ctxtReal75);
-        return;
+        return true;
       }
     }
   }
@@ -1809,6 +1809,7 @@ static void longIntegerAngleReduction(calcRegister_t regist, angularMode_t angul
   } else {
     convertLongIntegerRegisterToReal(regist, reducedAngle, &ctxtReal39);  // No reduction for DEG, GRAD, MULPI branch
   }
+  return true;
 }
 
 
@@ -1816,8 +1817,10 @@ static void longIntegerAngleReduction(calcRegister_t regist, angularMode_t angul
 bool_t getRegisterAsRealAngle(calcRegister_t reg, real_t *val, angularMode_t *xAngularMode, bool_t reduceLongintegerAngle) {
   switch(getRegisterDataType(reg)) {
     case dtLongInteger:
-      longIntegerAngleReduction(reg, currentAngularMode, val, reduceLongintegerAngle);
-      // out of range error rolled into longIntegerAngleReduction as the longintegr is not accessible here except for converting again
+      if(!reduceLongIntegerRegisterAngle(reg, currentAngularMode, val, reduceLongintegerAngle)) {
+        return false;
+      }
+      // out of range error rolled into reduceLongIntegerRegisterAngle as the longintegr is not accessible here except for converting again
       *xAngularMode = currentAngularMode;
       break;
 
