@@ -605,6 +605,42 @@ bool_t rootLongIntegerToReal34(const longInteger_t operand, uint32_t order, real
 
 
 /********************************************//**
+ * \brief Evaluates a long integer to a small signed integral power with one Real34 rounding
+ *
+ * \param[in] base integer base
+ * \param[in] exponent exponent from minus three through three, excluding minus one through one
+ * \param[out] result correctly rounded Real34 result
+ * \return true for a supported base and exponent, otherwise false
+ ***********************************************/
+bool_t powerLongIntegerToReal34(const longInteger_t base, int32_t exponent, real34_t *result) {
+  uint32_t magnitude;
+  longInteger_t power;
+
+  if((exponent != 2 && exponent != 3 && exponent != -2 && exponent != -3) || (exponent < 0 && longIntegerIsZero(base))) {
+    return false;
+  }
+  magnitude = exponent < 0 ? (uint32_t)-exponent : (uint32_t)exponent;
+
+  longIntegerInit(power);
+  mpz_pow_ui(power, base, magnitude);
+  if(exponent > 0) {
+    convertScaledLongIntegerToReal34(power, 0, result);
+  }
+  else {
+    longInteger_t one;
+
+    longIntegerInit(one);
+    uInt32ToLongInteger(1u, one);
+    divideScaledLongIntegersToReal34(one, 0, false, power, 0, result);
+    longIntegerFree(one);
+  }
+  longIntegerFree(power);
+  return true;
+}
+
+
+
+/********************************************//**
  * \brief Adds or subtracts a long integer and a finite Real34 exactly before the Real34 conversion
  *
  * \param[in] integerRegister long integer source register
