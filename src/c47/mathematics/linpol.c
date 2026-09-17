@@ -7,6 +7,38 @@
 
 #include "c47.h"
 
+static bool_t linpolExactRegisters(real34_t *result) {
+  int32_t aExponent, bExponent, pExponent, differenceExponent, productExponent, resultExponent;
+  longInteger_t a, b, p, difference, product, exactResult;
+
+  if(!convertRegisterToScaledLongInteger(REGISTER_Z, a, &aExponent)) {
+    return false;
+  }
+  if(!convertRegisterToScaledLongInteger(REGISTER_Y, b, &bExponent)) {
+    longIntegerFree(a);
+    return false;
+  }
+  if(!convertRegisterToScaledLongInteger(REGISTER_X, p, &pExponent)) {
+    longIntegerFree(b);
+    longIntegerFree(a);
+    return false;
+  }
+
+  addSubtractScaledLongIntegers(b, bExponent, a, aExponent, true, difference, &differenceExponent);
+  longIntegerInit(product);
+  longIntegerMultiplyUnbounded(p, difference, product);
+  productExponent = pExponent + differenceExponent;
+  addSubtractScaledLongIntegers(a, aExponent, product, productExponent, false, exactResult, &resultExponent);
+  convertScaledLongIntegerToReal34(exactResult, resultExponent, result);
+  longIntegerFree(exactResult);
+  longIntegerFree(product);
+  longIntegerFree(difference);
+  longIntegerFree(p);
+  longIntegerFree(b);
+  longIntegerFree(a);
+  return true;
+}
+
 /*
  * Linear interpolation between a and b by an amount p.
  * p = 0 returns a, p = 1 returns b.
@@ -89,14 +121,16 @@ void linpol(const real_t *a, const real_t *b, const real_t *p, real_t *res) {
  ***********************************************/
 void fnLINPOL(uint16_t unusedButMandatoryParameter) {
   real_t aReal, bReal, aImag, bImag, p, rReal, rImag;
+  real34_t exactResult;
   bool_t realCoefs = true;
-  uint32_t dataTypeY, dataTypeZ;
+  uint32_t dataTypeX, dataTypeY, dataTypeZ;
   uint16_t dataTagY, dataTagZ;
 
   realSetZero(&aImag);
   realSetZero(&bImag);
 
-  switch(getRegisterDataType(REGISTER_X)) {
+  dataTypeX = getRegisterDataType(REGISTER_X);
+  switch(dataTypeX) {
     case dtReal34: {
       real34ToReal(REGISTER_REAL34_DATA(REGISTER_X), &p);
       break;
@@ -229,6 +263,12 @@ void fnLINPOL(uint16_t unusedButMandatoryParameter) {
     }
   }
 
+  const bool_t exactInterpolation = realCoefs
+                                    && (dataTypeX == dtLongInteger || dataTypeY == dtLongInteger || dataTypeZ == dtLongInteger)
+                                    && (dataTypeY == dtLongInteger || dataTypeY == dtShortInteger || (dataTypeY == dtReal34 && !isYangle))
+                                    && (dataTypeZ == dtLongInteger || dataTypeZ == dtShortInteger || (dataTypeZ == dtReal34 && !isZangle))
+                                    && linpolExactRegisters(&exactResult);
+
   if(!saveLastX()) {
     return;
   }
@@ -237,7 +277,9 @@ void fnLINPOL(uint16_t unusedButMandatoryParameter) {
   fnDrop(NOPARAM);
   fnDrop(NOPARAM);
 
-  linpol(&aReal, &bReal, &p, &rReal);
+  if(!exactInterpolation) {
+    linpol(&aReal, &bReal, &p, &rReal);
+  }
   if(realCoefs) {
     if(dataTypeY == dtTime) {
       reallocateRegister(REGISTER_X, dtReal34, 0, amNone);      // use standard Real type for time, to change to Time below
@@ -263,7 +305,12 @@ void fnLINPOL(uint16_t unusedButMandatoryParameter) {
         dataTagY = amNone;
       }
       reallocateRegister(REGISTER_X, dtReal34, 0, dataTagY);   // use the type and tag of b (Y)
-      convertRealToReal34ResultRegister(&rReal, REGISTER_X);
+      if(exactInterpolation) {
+        real34Copy(&exactResult, REGISTER_REAL34_DATA(REGISTER_X));
+      }
+      else {
+        convertRealToReal34ResultRegister(&rReal, REGISTER_X);
+      }
     }
   }
   else {
