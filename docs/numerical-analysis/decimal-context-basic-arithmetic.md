@@ -88,6 +88,14 @@ the exclusive-or of the operand signs. NaN and infinity retain the established
 decimal path, and angle-tagged scalar multiplication retains its p39 unit-
 conversion chain.
 
+Nonintegral Long/Long division and the untagged mixed Long/Real division routes
+use exact signed coefficients and decimal exponents. Integer division produces
+34 result digits plus digit 35. A nonzero remainder adds a sticky indicator,
+which distinguishes an exact midpoint or lattice value from an inexact value.
+The compact coefficient is then converted once to Real34 under the selected
+rounding mode. Exact Long/Long quotients remain long integers. Zero-denominator,
+special-value and angle-conversion paths retain their established handling.
+
 ## Multiplication and division contexts
 
 The public context choices are:
@@ -227,6 +235,9 @@ The mixed multiplication cases cover all seven rounding modes in both scalar
 operand orders, both complex-scalar orders, and the three signed-zero sign
 combinations. The exact products distinguish a nonzero discarded tail from a
 false midpoint or false lattice value introduced by a p39 integer conversion.
+The division cases cover nearest, directed and signed-zero results for
+Long/Long, Long/Real and Real/Long. They include p39 false midpoints and false
+lattice values even where both input coefficients fit in 39 digits.
 
 As a width discriminator, an isolated p33 mutation of `addRealReal` fails five
 addition cases; the corresponding `subRealReal` mutation fails five subtraction

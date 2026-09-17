@@ -376,6 +376,26 @@ bool_t convertReal34ToScaledLongInteger(const real34_t *real34, longInteger_t co
 
 
 
+static uint32_t exactLongIntegerDecimalDigits(const longInteger_t value) {
+  uint32_t digits;
+  longInteger_t magnitude, boundary;
+
+  longIntegerInit(magnitude);
+  longIntegerInit(boundary);
+  longIntegerCopy(value, magnitude);
+  longIntegerSetPositiveSign(magnitude);
+  digits = longIntegerBase10Digits(magnitude);
+  longIntegerPowerUIntUInt(10u, digits - 1, boundary);
+  if(longIntegerCompare(magnitude, boundary) < 0) {
+    digits--;
+  }
+  longIntegerFree(boundary);
+  longIntegerFree(magnitude);
+  return digits;
+}
+
+
+
 /********************************************//**
  * \brief Converts a signed integer coefficient and decimal exponent to Real34
  *
@@ -398,11 +418,7 @@ void convertScaledLongIntegerToReal34(const longInteger_t coefficient, int32_t e
   longIntegerInit(boundary);
   longIntegerCopy(coefficient, magnitude);
   longIntegerSetPositiveSign(magnitude);
-  digits = longIntegerBase10Digits(magnitude);
-  longIntegerPowerUIntUInt(10u, digits - 1, boundary);
-  if(longIntegerCompare(magnitude, boundary) < 0) {
-    digits--;
-  }
+  digits = exactLongIntegerDecimalDigits(magnitude);
 
   if(digits > DECQUAD_Pmax + 1) {
     const uint32_t discarded = digits - (DECQUAD_Pmax + 1);
@@ -527,6 +543,93 @@ bool_t multiplyLongIntegerReal34(calcRegister_t integerRegister, const real34_t 
   longIntegerFree(product);
   longIntegerFree(coefficient);
   longIntegerFree(integer);
+  return true;
+}
+
+
+
+/********************************************//**
+ * \brief Divides two finite integer or Real34 register values with one Real34 rounding
+ *
+ * \param[in] numeratorRegister numerator source register
+ * \param[in] denominatorRegister denominator source register
+ * \param[out] result Real34 result
+ * \return true for finite operands and a nonzero denominator, otherwise false
+ ***********************************************/
+bool_t divideRegisterValuesToReal34(calcRegister_t numeratorRegister, calcRegister_t denominatorRegister, real34_t *result) {
+  int32_t numeratorExponent, denominatorExponent, scale;
+  longInteger_t numerator, denominator, scaledNumerator, scaledDenominator, power, quotient, remainder;
+
+  if(!convertRegisterToScaledLongInteger(numeratorRegister, numerator, &numeratorExponent)) {
+    return false;
+  }
+  if(!convertRegisterToScaledLongInteger(denominatorRegister, denominator, &denominatorExponent)) {
+    longIntegerFree(numerator);
+    return false;
+  }
+  if(longIntegerIsZero(denominator)) {
+    longIntegerFree(denominator);
+    longIntegerFree(numerator);
+    return false;
+  }
+
+  bool_t negative = longIntegerIsNegative(numerator) != longIntegerIsNegative(denominator);
+  if(longIntegerIsZero(numerator)) {
+    if(getRegisterDataType(numeratorRegister) == dtReal34 && real34IsNegative(REGISTER_REAL34_DATA(numeratorRegister))) {
+      negative = !longIntegerIsNegative(denominator);
+    }
+    stringToReal34("0", result);
+    if(negative) {
+      real34SetNegativeSign(result);
+    }
+    longIntegerFree(denominator);
+    longIntegerFree(numerator);
+    return true;
+  }
+
+  longIntegerSetPositiveSign(numerator);
+  longIntegerSetPositiveSign(denominator);
+  scale = DECQUAD_Pmax + exactLongIntegerDecimalDigits(denominator) - exactLongIntegerDecimalDigits(numerator);
+
+  longIntegerInit(scaledNumerator);
+  longIntegerInit(scaledDenominator);
+  longIntegerInit(power);
+  longIntegerInit(quotient);
+  longIntegerInit(remainder);
+  longIntegerCopy(numerator, scaledNumerator);
+  longIntegerCopy(denominator, scaledDenominator);
+  if(scale >= 0) {
+    longIntegerPowerUIntUInt(10u, scale, power);
+    longIntegerMultiplyUnbounded(scaledNumerator, power, scaledNumerator);
+  }
+  else {
+    longIntegerPowerUIntUInt(10u, -scale, power);
+    longIntegerMultiplyUnbounded(scaledDenominator, power, scaledDenominator);
+  }
+  longIntegerDivideQuotientRemainder(scaledNumerator, scaledDenominator, quotient, remainder);
+
+  if(exactLongIntegerDecimalDigits(quotient) < DECQUAD_Pmax + 1) {
+    longIntegerMultiplyUInt(scaledNumerator, 10u, scaledNumerator);
+    scale++;
+    longIntegerDivideQuotientRemainder(scaledNumerator, scaledDenominator, quotient, remainder);
+  }
+  if(!longIntegerIsZero(remainder)) {
+    longIntegerMultiplyUInt(quotient, 10u, quotient);
+    longIntegerAddUInt(quotient, 1u, quotient);
+    scale++;
+  }
+  if(negative) {
+    longIntegerChangeSign(quotient);
+  }
+
+  convertScaledLongIntegerToReal34(quotient, numeratorExponent - denominatorExponent - scale, result);
+  longIntegerFree(remainder);
+  longIntegerFree(quotient);
+  longIntegerFree(power);
+  longIntegerFree(scaledDenominator);
+  longIntegerFree(scaledNumerator);
+  longIntegerFree(denominator);
+  longIntegerFree(numerator);
   return true;
 }
 

@@ -15,6 +15,7 @@ are used only where a route in this file depends on them.
 | Real34, complex34, time, or date getter | no arithmetic context | Real34 expansion to `real_t` is exact |
 | real-matrix copy and real-to-complex-matrix promotion | no arithmetic context | components are copied exactly and promoted imaginary parts are positive zero |
 | snapshots of the in-scope scalar types | no arithmetic context | payloads and tags are copied exactly |
+| exact mixed division conversion | p34 final conversion | exact integer division supplies digit 35 and a sticky indicator before one Real34 rounding |
 | scalar and matrix generic dispatch | no arithmetic context | the route is selected from stored data types; numerical work belongs to the selected callback |
 
 A single p34 operation is cost-neutral relative to p39. Repeated p34 arithmetic may add unpacking and repacking work, so p34 is not selected here as a speed
@@ -50,6 +51,21 @@ When the requested significant-digit setting is `d < 34`, the coefficient reduct
 helper normalises a finite nonzero magnitude to `[0.1,1)` and moves its exponent by `d` before the integral operation. The integral operand consequently has at most
 `d` significant digits in the result, independent of the source exponent. P34 is sufficient for every supported `d` from 1 through 33. Restoring the saved decimal
 exponent is exact, after which `realToReal34` applies the storage range. Wider contexts cannot improve this result.
+
+## Exact mixed division conversion
+
+Finite integer and Real34 operands can be represented as signed integer
+coefficients with decimal exponents. The division converter scales their
+magnitudes so integer division yields 35 significant quotient digits. A
+nonzero integer remainder appends one nonzero sticky digit; an exact quotient
+does not. These data distinguish every nearest tie and every directed-rounding
+boundary needed for a 34-digit result. The existing scaled-integer conversion
+then applies the selected rounding mode once. Intermediate integer arithmetic
+is unbounded because it does not represent a user-visible long integer.
+
+Signed zero is handled before integer division because an integer coefficient
+does not encode its sign when it is zero. Special values and a zero denominator
+are returned to the operation-specific paths.
 
 ## Time and date routes
 

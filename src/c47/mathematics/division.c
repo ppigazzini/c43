@@ -265,14 +265,12 @@ void divLonILonI(void) {
       convertLongIntegerToLongIntegerRegister(quotient, REGISTER_X);
     }
     else {
-      real_t xIc, yIc;
+      real34_t result;
 
-      convertLongIntegerRegisterToReal(REGISTER_Y, &yIc, &ctxtReal39);
-      convertLongIntegerRegisterToReal(REGISTER_X, &xIc, &ctxtReal39);
-      reallocateRegister(REGISTER_X, dtReal34, 0, amNone);
-
-      realDivide(&yIc, &xIc, &xIc, &ctxtReal39);
-      convertRealToReal34ResultRegister(&xIc, REGISTER_X);
+      if(divideRegisterValuesToReal34(REGISTER_Y, REGISTER_X, &result)) {
+        reallocateRegister(REGISTER_X, dtReal34, 0, amNone);
+        real34Copy(&result, REGISTER_REAL34_DATA(REGISTER_X));
+      }
     }
 
     longIntegerFree(quotient);
@@ -353,6 +351,7 @@ void divShoILonI(void) {
  ***********************************************/
 void divLonIReal(void) {
   real_t y, x;
+  real34_t result;
 
   setRegisterAngularMode(REGISTER_X, amNone);
   convertLongIntegerRegisterToReal(REGISTER_Y, &y, &ctxtReal39);
@@ -383,9 +382,14 @@ void divLonIReal(void) {
   }
 
   else {
-    real34ToReal(REGISTER_REAL34_DATA(REGISTER_X), &x);
-    realDivide(&y, &x, &x, &ctxtReal39);
-    convertRealToReal34ResultRegister(&x, REGISTER_X);
+    if(!divideRegisterValuesToReal34(REGISTER_Y, REGISTER_X, &result)) {
+      real34ToReal(REGISTER_REAL34_DATA(REGISTER_X), &x);
+      realDivide(&y, &x, &x, &ctxtReal39);
+      convertRealToReal34ResultRegister(&x, REGISTER_X);
+    }
+    else {
+      real34Copy(&result, REGISTER_REAL34_DATA(REGISTER_X));
+    }
   }
 }
 
@@ -399,12 +403,13 @@ void divLonIReal(void) {
  ***********************************************/
 void divRealLonI(void) {
   real_t y, x;
+  real34_t result;
   angularMode_t yAngularMode;
 
   convertLongIntegerRegisterToReal(REGISTER_X, &x, &ctxtReal39);
-  reallocateRegister(REGISTER_X, dtReal34, 0, amNone);
 
   if(realIsZero(&x)) {
+    reallocateRegister(REGISTER_X, dtReal34, 0, amNone);
     if(real34IsZero(REGISTER_REAL34_DATA(REGISTER_Y))) {
       if(getSystemFlag(FLAG_SPCRES)) {
         convertRealToReal34ResultRegister(const_NaN, REGISTER_X);
@@ -430,14 +435,23 @@ void divRealLonI(void) {
   }
 
   else {
-    real34ToReal(REGISTER_REAL34_DATA(REGISTER_Y), &y);
     yAngularMode = getRegisterAngularMode(REGISTER_Y);
 
     if(yAngularMode == amNone) {
-      realDivide(&y, &x, &x, &ctxtReal39);
-      convertRealToReal34ResultRegister(&x, REGISTER_X);
+      if(divideRegisterValuesToReal34(REGISTER_Y, REGISTER_X, &result)) {
+        reallocateRegister(REGISTER_X, dtReal34, 0, amNone);
+        real34Copy(&result, REGISTER_REAL34_DATA(REGISTER_X));
+      }
+      else {
+        real34ToReal(REGISTER_REAL34_DATA(REGISTER_Y), &y);
+        reallocateRegister(REGISTER_X, dtReal34, 0, amNone);
+        realDivide(&y, &x, &x, &ctxtReal39);
+        convertRealToReal34ResultRegister(&x, REGISTER_X);
+      }
     }
     else {
+      real34ToReal(REGISTER_REAL34_DATA(REGISTER_Y), &y);
+      reallocateRegister(REGISTER_X, dtReal34, 0, amNone);
       convertAngleFromTo(&y, yAngularMode, currentAngularMode, &ctxtReal39);
       realDivide(&y, &x, &x, &ctxtReal39);
       convertRealToReal34ResultRegister(&x, REGISTER_X);
