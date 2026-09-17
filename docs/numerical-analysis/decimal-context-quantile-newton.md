@@ -64,10 +64,10 @@ proof in an arbitrarily ill-conditioned tail; the CDF, density, and target
 conditioning remain part of the function error.
 
 For discrete distributions the estimate is reduced to an integer and
-`WP34S_qf_discrete_final` checks the adjacent CDF values.  Their output does
-not require 34 fractional digits, but p39 remains the shared context used by
-the Poisson, binomial, and negative-binomial callers.  The hypergeometric
-caller retains p75 for its CDF and supplies that same context to this solver.
+`WP34S_qf_discrete_final` checks the adjacent CDF values. The CDF stays at its
+selected p51 or p75 width for comparison with the Real34 target. Its integer
+output does not require 34 fractional digits, but p39 remains the shared search
+context used by the binomial and negative-binomial callers.
 
 ## Why p34 is unsuitable
 

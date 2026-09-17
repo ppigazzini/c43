@@ -130,21 +130,6 @@
   }
 
 
-  /********************************************//**
-   * \brief Classifies the adjacent geometric CDF step at p51.
-   ***********************************************/
-  static void geometricQuantileFinal(const real_t *candidate, const real_t *probability, const real_t *p0, real_t *res, realContext_t *realContext) {
-    real_t cdf;
-
-    WP34S_Cdf_Geom(candidate, p0, &cdf, &ctxtReal51);
-    if(realCompareLessThan(&cdf, probability)) {
-      realAdd(candidate, const_1, res, realContext);
-    }
-    else {
-      realCopy(candidate, res);
-    }
-  }
-
   void WP34S_Pdf_Geom(const real_t *x, const real_t *p0, real_t *res, realContext_t *realContext) {
     real_t p;
 
@@ -240,7 +225,7 @@
     realDivide(&p, &q, &p, realContext);
     realSubtract(&p, const_1, &p, realContext);
     realToIntegralValue(&p, &p, DEC_ROUND_FLOOR, realContext);
-    geometricQuantileFinal(&p, x, p0, res, realContext);
+    WP34S_qf_discrete_final(QF_DISCRETE_CDF_GEOMETRIC, &p, x, p0, NULL, NULL, res, realContext);
   }
 
   void WP34S_qf_discrete_final(uint16_t dist, const real_t *r, const real_t *p, const real_t *i, const real_t *j, const real_t *k, real_t *res, realContext_t *realContext) {
@@ -254,7 +239,6 @@
       case QF_DISCRETE_CDF_HYPERGEOMETRIC: cdf_Hypergeometric2(r, i, j, k, &q, &ctxtReal75); break;
       default:                             realSetZero(&q);
     }
-    realAdd(&q, const_0, &q, realContext);
     if(realCompareLessThan(&q, p)) {
       realAdd(r, const_1, res, realContext);
     }
