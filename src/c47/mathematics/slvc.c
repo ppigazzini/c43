@@ -554,12 +554,12 @@ void solveCubic(const real_t *aReal, const real_t *aImag, const real_t *bReal, c
 
   realCopy(aReal, aRealH);
   realCopy(aImag, aImagH);
-  realPlus(bReal, bRealH, &c);
-  realPlus(bImag, bImagH, &c);
-  realPlus(cReal, cRealH, &c);
-  realPlus(cImag, cImagH, &c);
-  realPlus(dReal, dRealH, &c);
-  realPlus(dImag, dImagH, &c);
+  realCopy(bReal, bRealH);
+  realCopy(bImag, bImagH);
+  realCopy(cReal, cRealH);
+  realCopy(cImag, cImagH);
+  realCopy(dReal, dRealH);
+  realCopy(dImag, dImagH);
   realSetZero(r0r);
   realSetZero(r0i);
   realSetZero(x1r);

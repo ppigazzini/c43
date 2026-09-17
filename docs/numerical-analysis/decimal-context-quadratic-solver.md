@@ -112,6 +112,12 @@ than a universal correctly rounded value; differences caused only by the
 final p75-to-p34 conversion are outside this claim under the requested
 double-rounding policy.
 
+When the optional p159 kernel is enabled, its inputs originate in Real34
+component storage. Copying those values into wider temporaries is exact; a
+p159 unary rounding operation cannot add information and is unnecessary.
+The computed p159 roots still receive the established p39 rounding before
+the public Real34 conversion.
+
 Linear equations, an exact zero constant term, exact repeated roots, NaNs,
 and infinities retain their existing branches.  Distinct work destinations
 are now used for the complex discriminant products, avoiding dependence on

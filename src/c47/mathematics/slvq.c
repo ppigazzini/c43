@@ -171,12 +171,12 @@ void solveQuadratic(const real_t *aReal, const real_t *aImag, const real_t *bRea
   REAL_T_PTR(cRealH, 159);
   REAL_T_PTR(cImagH, 159);
 
-  realPlus(aReal, aRealH, &c);
-  realPlus(aImag, aImagH, &c);
-  realPlus(bReal, bRealH, &c);
-  realPlus(bImag, bImagH, &c);
-  realPlus(cReal, cRealH, &c);
-  realPlus(cImag, cImagH, &c);
+  realCopy(aReal, aRealH);
+  realCopy(aImag, aImagH);
+  realCopy(bReal, bRealH);
+  realCopy(bImag, bImagH);
+  realCopy(cReal, cRealH);
+  realCopy(cImag, cImagH);
   realSetZero(r0r);
   realSetZero(r0i);
   realSetZero(x1r);

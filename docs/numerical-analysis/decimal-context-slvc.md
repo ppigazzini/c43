@@ -40,6 +40,11 @@ Previously, `b/a`, `c/a`, and `d/a` were rounded at p75 before entry to the p159
 
 that early rounding produced a conjugate pair with imaginary magnitude `1.3905780605393656e-26`. Normalisation now occurs inside the p159 allocation. All finite Real34 coefficient ratios and the degree-six Cardano intermediates remain far inside the extended `+/-999999` exponent limits.
 
+The Real34-origin coefficients are copied exactly into their p159
+temporaries. Applying a p159 unary rounding operation to each source value
+was redundant and has been removed. The later divisions and cubic work remain
+at p159, and the computed roots still receive their established p39 rounding.
+
 For real coefficients, the homogeneous discriminant
 
 `D = b^2 c^2 - 4ac^3 - 4b^3d - 27a^2d^2 + 18abcd`
