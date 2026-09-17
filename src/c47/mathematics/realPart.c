@@ -42,6 +42,10 @@ static void realPartReal(void) {
     setRegisterAngularMode(REGISTER_X, amNone);
     return;
   }
+  if(getRegisterDataType(REGISTER_X) == dtLongInteger && (significantDigits == 0 || significantDigits == 34)) {
+    convertLongIntegerRegisterToReal34Register(REGISTER_X, REGISTER_X);
+    return;
+  }
   if(getRegisterAsReal(REGISTER_X, &x)) {
     convertRealToResultRegister(&x, REGISTER_X, amNone);
   }

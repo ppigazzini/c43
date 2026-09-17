@@ -5,8 +5,8 @@
 This audit covers `fnChangeSign`, `fnConjugate`, `fnRealPart`,
 `fnImaginaryPart` and `fnSwapRealImaginary`, including their scalar and matrix
 dispatch. Short-integer and long-integer arithmetic is outside the audit. The
-existing conversion of either integer type to a real or complex result is
-unchanged.
+full-precision long-integer conversion used by the three component-producing
+routes is included.
 
 The direct Real34 routes are:
 
@@ -45,6 +45,11 @@ No p34, p39, p51 or p75 work context is needed when SDIGS is 34. In particular,
 widening a component to `real_t`, applying the transform there and repacking it
 cannot improve its accuracy. The revised full-precision routes operate on the
 stored Real34 values directly.
+
+At full output precision, real-part extraction, conjugation and component
+exchange convert a long integer directly to Real34. The former
+Long-to-p75-to-Real34 sequence could round twice. Reduced-SDIGS conversion
+retains its wide source so the requested shorter result is selected directly.
 
 When SDIGS is below 34, conjugation and component exchange call
 `roundToSignificantDigits` once for each output component with `ctxtReal34`.
@@ -106,4 +111,5 @@ cases cover 34-digit finite components, reduced SDIGS, directed rounding mode,
 polar tags, signed zero, NaN, infinity and scalar-equivalent overflow handling.
 With the matrix SDIGS and extraction fixes removed, the focused cases report
 the component-rounding and special-policy differences. With the fixes present,
-all 148 focused checks succeed.
+all 151 focused checks succeed. The long-integer cases use an 80-digit value
+whose p75 rounding lies on the opposite side of a Real34 midpoint.
