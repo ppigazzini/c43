@@ -74,7 +74,7 @@
     Where the address cannot be used, after a power cycle for instance, the \cmd{NEXT} finds the \cmd{FOR} by its
     step number, checks that the step there really is a \cmd{FOR}, and stores a fresh address. That costs one
     iteration and not every iteration. If the step at that number is no longer a \cmd{FOR}, which is what an edit does, the
-    run stops with \screen{NEXT without FOR}.
+    run stops with \msg{NEXT without FOR}.
 
 % ===================================================================================================
 \section{The running FOR table}
@@ -93,7 +93,7 @@
                                                    the next \cmd{FOR} or \cmd{NEXT}, so the row survives until
                                                    one of those is reached \\
         the variable a row counts in is deleted & that row is dropped, and its \cmd{NEXT} then stops with
-                                                  \screen{NEXT without FOR} \\
+                                                  \msg{NEXT without FOR} \\
         a \cmd{FOR} runs at a level where a row of another program sits & that row is dropped, which is what a
                                                                           stopped run leaves behind \\
         a \cmd{FOR} reaches a row whose two local registers have gone & the row is recycled \\
@@ -108,10 +108,10 @@
     that program's routine returns.
 
     Another program is not clear of them. The search drops a row of another program only at the same subroutine
-    level, so a \cmd{FOR} that runs deeper meets the rows that are left: one gives \screen{Invalid counter register}
-    where it takes the same counter, and eighteen give \screen{Nesting too deep} because no row is free. The
+    level, so a \cmd{FOR} that runs deeper meets the rows that are left: one gives \msg{Invalid counter register}
+    where it takes the same counter, and eighteen give \msg{Nesting too deep} because no row is free. The
     level is held in a \lit{uint8_t}, so a FOR structure opened at subroutine level 256 or deeper records a level that is
-    not its own and its \cmd{NEXT} stops with \screen{NEXT without FOR}. Level 255 closes normally.
+    not its own and its \cmd{NEXT} stops with \msg{NEXT without FOR}. Level 255 closes normally.
 
     A running \cmd{FOR} keeps its end value, its step and its place for as long as the FOR structure is open. The table is
     in the calculator's own memory, so switching off and on keeps it, as does a battery change, and a run halted
@@ -229,7 +229,7 @@
 
     That last one is not free. The counter step runs the addition table directly and cannot call \lit{adjustResult}, which drops the stack and undoes the
     whole step where this one borrows \reg{X} and \reg{Y} and puts them back. The refusal \lit{adjustResult} makes is therefore made here instead, in
-    \lit{forRefuseInfinite}, in the shape the \screen{Step of zero} test beside it already uses. Without it the addition table returned Infinity and the
+    \lit{forRefuseInfinite}, in the shape the \msg{Step of zero} test beside it already uses. Without it the addition table returned Infinity and the
     top tested write-back stored it in the user's counter, on a calculator told to refuse exactly that. Found by round 10 auditor B.
 
     That packing cost one measurement to find. \lit{fnNext} tested the whole byte for the descending direction, so the new bit made every \cmd{NEXT}
@@ -401,7 +401,7 @@
 \section{Faults a validated program cannot reach}
 \label{unreachable}
 
-    \screen{Structure invalid} has three run-time causes that a program \cmd{VALID} has accepted cannot produce.
+    \msg{Structure invalid} has three run-time causes that a program \cmd{VALID} has accepted cannot produce.
     They need a file loaded with \cmd{AVALID} off, or a program damaged in memory:
 
     \begin{itemize}
@@ -432,7 +432,7 @@
         \cmd{LocR\#}          & 5     & 0 \\
         the \screen{!} icon   & shown & gone \\
         the listing           & at the halted step & at step 0000, \cmd{FORⓧ} \\
-        running the program   & resumes            & \screen{Structure not numbered (do VALID)} \\
+        running the program   & resumes            & \msg{Structure not numbered (do VALID)} \\
     \end{ntable}
 
     \textbf{Keyed inside the editor.} \lit{items.c} sets \lit{doNotAddStep} on \cmd{CLSTRUC} beside \cmd{VALID} and
@@ -442,7 +442,7 @@
     ways. \lit{goToPgmStep} sets the step, and \lit{pemCursorIsZerothStep} is set beside it, which is what the editor draws
     step 0000 from; without it the cursor stayed on 0001 when the press came from inside. Leaving the editor calls
     \lit{fnValid}, which numbers the program again, so the cleared numbers survive the exit only where \cmd{AVALID} is
-    clear. Measured: with it clear the next run reports \screen{Structure not numbered (do VALID)}.
+    clear. Measured: with it clear the next run reports \msg{Structure not numbered (do VALID)}.
 
     The five is the callee's three from its own \cmd{LocR} and the FOR structure's two. \lit{structClearProgramNumbers}
     and \lit{forClearChecked} scan from \lit{beginOfCurrentProgram} to \lit{endOfCurrentProgram}, so only the open
@@ -466,7 +466,7 @@
     \cmd{RTN}. Before the change, an \cmd{END} keyed on the \cmd{1} made four programs of three: the upper half kept
     \cmd{IF₁} with no closing command, the lower half \cmd{ENDIF₁} with no opening command, both still numbered. The exit check caught the
     lower half only, and the upper half ran without a word, \cmd{XEQ} \lit{'AAA'} on a positive X leaving R01 at 0. After
-    the change the same keys leave the program at 23 bytes and 8 steps, report \screen{Structure invalid} and put the
+    the change the same keys leave the program at 23 bytes and 8 steps, report \msg{Structure invalid} and put the
     cursor on the \cmd{IF}. An \cmd{END} keyed on the \cmd{LBL}, where nothing is open, still splits; with \cmd{AVALID}
     clear so does the one on the \cmd{1}.
 
@@ -484,7 +484,7 @@
     \lit{forStepAndTest} borrowed \reg{X} and \reg{Y} for the arithmetic, which is what the addition table needs
     and what \cmd{STO+} does in \lit{\_storeOp}. With the counter in \reg{X} the step was copied over the counter,
     the counter was then compared against itself, and \lit{forValuesEqual} was always true, so every first iteration
-    raised \screen{Step of zero}. The counter's value is now held aside before the scratch is taken and written
+    raised \msg{Step of zero}. The counter's value is now held aside before the scratch is taken and written
     back after the stack is restored, which also removes the need for the \lit{regist != REGISTER\_X} guard
     \cmd{STO+} has. \lit{forStepCannotMove} had the same shape and took the same change.
 
@@ -506,7 +506,7 @@
 
     \textbf{What it produces.} Measured one data type at a time in each place, thirty-six cases. Every type
     \cmd{FOR} does not accept is refused correctly in the three values it is given, and correctly in the counter,
-    with \screen{Invalid input data type for this operation}. Written by the body into the end value or the step,
+    with \msg{Invalid input data type for this operation}. Written by the body into the end value or the step,
     eleven of the twelve end the FOR structure quietly and let the program continue, and the twelfth does not return at
     all.
 
@@ -575,7 +575,7 @@ if(!forValueCanCount(base) || !forValueCanCount(base + 1)) {
 \section{The side change to the programmed sums}
 \label{sums}
 
-    \cmd{∑⒩}, \cmd{∏⒩} and their integer forms given a zero step stop with \screen{Step of zero}. Before this
+    \cmd{∑⒩}, \cmd{∏⒩} and their integer forms given a zero step stop with \msg{Step of zero}. Before this
     work the divide was skipped on a zero step, so the iteration count came from the end value less the start
     alone and the engine repeated the first term with a counter that never advanced.
 
