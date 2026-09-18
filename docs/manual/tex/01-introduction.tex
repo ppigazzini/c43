@@ -200,26 +200,17 @@ model. State files are not completely compatible between R47 and C47.
 \paragraph{Major menu-name differences.} Almost every soft-menu the
 firmware exposes carries the same name on C47 and R47. The two
 prominent exceptions are the preferences menu and the trigonometric
-menu:
+menu.
 
-\begin{tabularx}{\linewidth}{X l l l}
-\toprule
-Purpose & C47 menu & R47 menu & Catalog only \\
-\midrule
-Preferences and display modes & \fkey{MODE} & \fkey{PREF} \\
-Trigonometric and angle-tagging verbs & \menu{TRG} (\gkey{TRG})  & \menu{TRG\_R47} (\gkey{TRG})  & \menu{TRG...} \\
-\bottomrule
-\end{tabularx}
-
-\noindent The contents and per-page slot layout of \menu{TRG}
-vs \menu{TRG\_R47} differ in detail; see \autoref{sec:tagging} for the
-page-by-page comparison.
-\begin{c47box}
 \fkey{MODE} on C47 carries the trigonometric display-mode verbs
 (\cmd{DEG} / \cmd{RAD} / \cmd{GRAD}) on its first page; on R47 those
 live in \gkey{TRG} instead, and \fkey{PREF} starts directly with
 \cmd{DMCP} / \cmd{ActUSB} / \flag{eRPN}.
-\end{c47box}
+
+Both calculators have a dedicated \gkey{TRG} label on the faceplate,
+leading to the corresponding \menu{TRG} menu, but they are actually
+two different menus, each one appropriate for it's calculator;
+see \autoref{sec:tagging} for details.
 
 \paragraph{Menu-reference notation.} Throughout this manual,
 \menuat{PREF}{F1}\footnote{Note to contributors: the right way to 
