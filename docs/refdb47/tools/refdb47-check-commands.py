@@ -228,7 +228,7 @@ _LITERAL_CARET = "﷑"
 # friends are NOT swept up: the pattern requires the brace immediately
 # after the macro name, and `\menuimage{` has an `i` there.
 _CMD_OPEN_RE = re.compile(
-    r"\\(cmdmenuM|cmdmenui|cmdmenu|cmdM|cmdi|cmd|menuati|menuat|menui|menu"
+    r"\\(cmdmenuM|cmdmenui|cmdmenu|cmdM|cmdi|cmd|menuati|menuat|menuM|menui|menu"
     r"|fmkey|gmkey)(\*?)\{"
 )
 
@@ -248,7 +248,7 @@ _SHIFTED_MENU_MACROS = frozenset({"fmkey", "gmkey"})
 # `\menu{NAME}{SLOT}` and `\menuat{NAME}{SLOT}` both carry the name
 # first; the trailing slot group is deliberately NOT consumed, so a
 # `\cmd{}` nested inside it still gets checked on the next pass.
-_MENU_MACROS = frozenset({"menu", "menuat"})
+_MENU_MACROS = frozenset({"menu", "menuat", "menuM"})
 
 # The manual's "menu.page" shorthand: a menu display name, a dot, and a
 # page number *within* that already-open menu. Documented at
