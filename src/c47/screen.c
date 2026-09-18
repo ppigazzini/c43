@@ -1292,6 +1292,8 @@ return res;
     // Drawing the glyph
     bool_t secondRow = false;
     uint32_t bits = 0;
+    uint32_t bits2 = 0;
+    uint32_t xOffset = 0;
     uint32_t xRow = 0;
     for(row=0; row<glyph->rowsGlyph; y++) {
       if(!secondRow) {
@@ -1301,10 +1303,22 @@ return res;
           }
         }                           //JM REDUCE
         // The row, its first column in bit 31
-        bits = 0;
-        for(col=0; col<glyph->colsGlyph; col+=8) {
-          byte = *(data++);
-          bits |= (uint32_t)(uint8_t)byte << (24 - col);
+        if(bits2 != 0) {
+          bits = bits2;                                                 // the HP columns the first word leaves over, drawn 30 columns on
+          bits2 = 0;
+          xOffset = 30;
+        }
+        else {
+          xOffset = 0;
+          bits = 0;
+          for(col=0; col<glyph->colsGlyph; col+=8) {
+            byte = *(data++);
+            bits |= (uint32_t)(uint8_t)byte << (24 - col);
+          }
+          if(numDouble) {
+            bits >>= xGlyph;
+            bits2 = bits << 16;                                         // the columns past the first 16, drawn 30 columns on
+          }
         }
         xRow = x + xGlyph;
         if(mini != 0) {
@@ -1319,8 +1333,7 @@ return res;
           xRow = x;
         }
         else if(numDouble) {
-          // 15/8 width from x-1: a gap after each glyph column but 0 and 8, then each column doubled; columns past x+30 are cut
-          bits >>= xGlyph;
+          // 15/8 width from x-1: a gap after each glyph column but 0 and 8, then each column doubled; 16 columns fill the word, the next 16 come 30 columns on
           for(col=15; col>0; col--) {
             if(col & 7) {
               uint32_t right = 0xFFFFFFFFu >> (col + 1);
@@ -1328,12 +1341,12 @@ return res;
             }
           }
           bits |= bits >> 1;
-          if(x == 0) {
+          if(x == 0 && xOffset == 0) {
             bits <<= 1;
             xRow = 0;
           }
           else {
-            xRow = x - 1;
+            xRow = x - 1 + xOffset;
           }
         }
       }
@@ -1343,6 +1356,10 @@ return res;
       }
       if(rep_enlarge && !secondRow) {
         secondRow = true;
+      }
+      else if(bits2 != 0) {
+        secondRow = false;
+        y -= 2;                                                        // the columns left over are drawn on the same two screen rows
       }
       else {
         secondRow = false;
