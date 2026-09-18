@@ -3435,9 +3435,11 @@ void fnC47Show(uint16_t fnShow_param) {
 
     displayFormat = DF_ALL;
     displayFormatDigits = 0;
-    // Stash the user format
-    showMatrixUserDisplayFormat = savedDisplayFormat;
-    showMatrixUserDisplayFormatDigits = savedDisplayFormatDigits;
+    #if defined(OPTION_MX_SHOW)
+      // Stash the user format
+      showMatrixUserDisplayFormat = savedDisplayFormat;
+      showMatrixUserDisplayFormatDigits = savedDisplayFormatDigits;
+    #endif // OPTION_MX_SHOW
     clearSystemFlag(FLAG_IRFRAC);
 
 

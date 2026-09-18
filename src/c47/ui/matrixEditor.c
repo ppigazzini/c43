@@ -1190,36 +1190,99 @@ void getRealMatrixIntegerColumns(const real34Matrix_t *matrix, uint16_t dispForm
   }
 }
 
+// The SHOW page test: Not used on VIEW and stack display
+#if defined(OPTION_MX_SHOW)
+  #define MX_SHOW_PAGE(prefixWidth, regXposition) (SHOWMODE && (prefixWidth) > 0 && !(regXposition))
+#else // !OPTION_MX_SHOW
+  #define MX_SHOW_PAGE(prefixWidth, regXposition) false
+#endif // OPTION_MX_SHOW
+
+// The upright fit test
+// ALL draws every significant digit a value has, so where the layout the stack line uses shows the whole matrix in ALL there is nothing left for another page
+// to open up. A column vector is measured in the one-line form it takes there. The measurement is in the standard font and in ALL, with the trailing radix of
+// an integer stripped, the form an integer column is drawn in.
+// Real only. The complex path passes false for keepOneLine, so a complex matrix takes the rolled out page whenever it fits, whether or not the upright page
+// shows it whole. Replicating this needs a second measuring function over complex34Matrix_t: getComplexMatrixColumnWidths measures that same width already but
+// calls showsVerticalVector itself, so it cannot be the pre-test without circularity. The gain is a small complex matrix on the one line it already fits on.
+#if defined(OPTION_MX_SHOW)
+static bool_t matrixFitsUpright(const real34Matrix_t *matrix, int16_t prefixWidth) {
+  const int rows = matrix->header.matrixRows;
+  const int cols = matrix->header.matrixColumns;
+  const bool_t colVector = (cols == 1 && rows > 1);
+  const int upRows = colVector ? 1 : rows;
+  const int upCols = colVector ? rows : cols;
+  char tmpStr[200];
+  const uint16_t tmpFormat = displayFormat;
+  const uint8_t tmpFormatDigits = displayFormatDigits;
+  int16_t width = stringWidth("[" STD_MAT_BR, &standardFont, true, true);
+  if(upCols > MATRIX_MAX_COLUMNS || upRows > MATRIX_MAX_ROWS_ON_SHOW) {
+    return false;                                      // more than the upright layout draws
+  }
+  displayFormat = DF_ALL;
+  displayFormatDigits = 0;
+  for(int j = 0; j < upCols; j++) {
+    int16_t widest = 0;
+    for(int i = 0; i < upRows; i++) {
+      real34ToDisplayString(&matrix->matrixElements[colVector ? j : i * cols + j], amNone, tmpStr, &standardFont, UNSHRUNK_WIDTH, 34, LIMITEXP, FRONTSPACE, LIMITIRFRAC);
+      #if STRIP_INTEGER_MATRIX_RADIX
+        stripTrailingRadix(tmpStr);
+      #endif //STRIP_INTEGER_MATRIX_RADIX
+      const int16_t element = stringWidth(tmpStr, &standardFont, true, true);
+      widest = element > widest ? element : widest;
+    }
+    width += widest + stringWidth(STD_SPACE_FIGURE, &standardFont, true, true);
+  }
+  displayFormat = tmpFormat;
+  displayFormatDigits = tmpFormatDigits;
+  return width <= MATRIX_LINE_WIDTH - prefixWidth;
+}
+#else // !OPTION_MX_SHOW
+  #define matrixFitsUpright(matrix, prefixWidth) false
+#endif // OPTION_MX_SHOW
+
 // The SHOW vertical vector test
-// A plain vector shows one element per line; tagged and polar vectors keep the one-line form, and so does the stack line during an active SHOW state.
-static bool_t showsVerticalVector(const matrixHeader_t *header, int16_t prefixWidth, bool_t regXposition) {
+// A plain vector shows one element per line, and so does a matrix whose elements plus one blank line between its rows fit the page. Tagged and polar
+// vectors keep the one-line form, and so does the stack line during an active SHOW state. keepOneLine is the matrix the upright layout already shows whole.
+#if defined(OPTION_MX_SHOW)
+static bool_t showsVerticalVector(const matrixHeader_t *header, int16_t prefixWidth, bool_t regXposition, bool_t keepOneLine) {
   const uint32_t rows = header->matrixRows;
   const uint32_t cols = header->matrixColumns;
-  return SHOWMODE && prefixWidth > 0 && !regXposition
-      && (rows == 1 || cols == 1) && rows * cols >= 2
+  return SHOWMODE && prefixWidth > 0 && !regXposition && !keepOneLine
+      && ((rows == 1 || cols == 1) ? rows * cols >= 2 : rows * cols + rows - 1 <= MATRIX_MAX_ROWS_ON_SHOW)
       && getTagAngularMode(header->mtag) == amNone && !is2dVectorPolar(header->mtag);
 }
+#else // !OPTION_MX_SHOW
+  #define showsVerticalVector(header, prefixWidth, regXposition, keepOneLine) false
+#endif // OPTION_MX_SHOW
 
 // The vertical vector budget
 // Screen width less prefix, brackets and the ^T of a transposed row vector.
 static int16_t showsVerticalVectorMaxWidth(const matrixHeader_t *header, const font_t *font, int16_t prefixWidth) {
-  return SCREEN_WIDTH - 1 - prefixWidth - stringWidth("[", font, true, true) - stringWidth(STD_MAT_BR, font, true, true) - (header->matrixRows == 1 ? stringWidth(STD_SUP_BOLD_T, font, true, true) : 0);
+  return SCREEN_WIDTH - 1 - prefixWidth - stringWidth("[", font, true, true) - stringWidth(STD_MAT_BR, font, true, true)
+       - ((header->matrixRows > 1 && header->matrixColumns > 1) ? stringWidth("[]", font, true, true) : 0)   // the rolled out page sets the matrix bracket outside the row brackets
+       - (header->matrixRows == 1 ? stringWidth(STD_SUP_BOLD_T, font, true, true) : 0);
 }
 
 // SHOW format and vector reshape
 // M.ALL set: the optimised ALL page. M.ALL clear: the stashed user format. A row vector folds to a column, marked ^T.
-static bool_t reshapeVerticalVector(const matrixHeader_t *header, int16_t prefixWidth, bool_t regXposition, int *rows, int *cols, bool_t *colVector, bool_t *transposedVector) {
-  const bool_t verticalVector = showsVerticalVector(header, prefixWidth, regXposition);
+static bool_t reshapeVerticalVector(const matrixHeader_t *header, int16_t prefixWidth, bool_t regXposition, bool_t keepOneLine, int *rows, int *cols, bool_t *colVector, bool_t *transposedVector) {
+  const bool_t verticalVector = showsVerticalVector(header, prefixWidth, regXposition, keepOneLine);
   *colVector = false;
   *transposedVector = false;
-  if(SHOWMODE && prefixWidth > 0) {
-    displayFormat = getSystemFlag(FLAG_M_ALL) ? DF_ALL : showMatrixUserDisplayFormat;
-    displayFormatDigits = getSystemFlag(FLAG_M_ALL) ? 0 : showMatrixUserDisplayFormatDigits;   // one M.ALL page, digits 0
-  }
+  #if defined(OPTION_MX_SHOW)
+    if(SHOWMODE && prefixWidth > 0) {
+      displayFormat = getSystemFlag(FLAG_M_ALL) ? DF_ALL : showMatrixUserDisplayFormat;
+      displayFormatDigits = getSystemFlag(FLAG_M_ALL) ? 0 : showMatrixUserDisplayFormatDigits;   // one M.ALL page, digits 0
+    }
+  #endif // OPTION_MX_SHOW
   if(verticalVector) {
     if(*rows == 1) {                                   // a row vector folds, marked ^T
       *transposedVector = true;
       *rows = *cols;
+      *cols = 1;
+    }
+    else if(*cols > 1) {                               // a matrix rolls out row by row into one column
+      *rows = *rows * *cols;
       *cols = 1;
     }
   }
@@ -1268,6 +1331,169 @@ static bool_t sigFitReal34(const real34_t *value, uint8_t tag, char *dest, const
   return chosen < ddFree;                              // shed when below the free fit
 }
 
+// The laid flat page test
+// A vector, a two row matrix or a two column matrix that the upright page cannot show whole runs its rows, or its columns, along the line and wraps.
+// A column runs flat once the page cannot take every row, a row once it is wider than the columns the line takes. keepOneLine is the matrix the upright
+// layout already shows whole, which needs no other page.
+#if defined(OPTION_MX_SHOW)
+static bool_t laysFlatOnShow(const matrixHeader_t *header, int16_t prefixWidth, bool_t regXposition, bool_t keepOneLine) {
+  const uint32_t rows = header->matrixRows;
+  const uint32_t cols = header->matrixColumns;
+  if(!(SHOWMODE && prefixWidth > 0 && !regXposition) || keepOneLine || getTagAngularMode(header->mtag) != amNone || is2dVectorPolar(header->mtag)) {
+    return false;
+  }
+  if(rows == 1 || cols == 1) {
+    return rows * cols > MATRIX_MAX_ROWS_ON_SHOW;      // the upright page shows them all up to its line count
+  }
+  if(rows == 2) {
+    return rows * cols + rows - 1 > MATRIX_MAX_ROWS_ON_SHOW;   // wider than the rolled out page takes
+  }
+  if(cols == 2) {
+    return rows > MATRIX_MAX_ROWS_ON_SHOW;
+  }
+  return false;
+}
+#else // !OPTION_MX_SHOW
+  #define laysFlatOnShow(header, prefixWidth, regXposition, keepOneLine) false
+#endif // OPTION_MX_SHOW
+
+#if defined(OPTION_MX_SHOW)
+// The width of a rendered element up to and including its radix mark, which is what the cells are aligned on
+static int16_t flatLeftWidth(const char *str, const font_t *font) {
+  char head[200];
+  int16_t used = 0;
+  for(const char *scan = str; *scan != 0; scan++) {
+    head[used++] = *scan;
+    if(*scan == '.' || *scan == ',') {
+      break;
+    }
+  }
+  head[used] = 0;
+  return stringWidth(head, font, true, true);
+}
+
+// The laid flat page
+// One matrix row, or one matrix column, runs along the line and wraps to the next until the page is full. Every line after the first names the row or the
+// column it carries. The brackets sit at the two ends only, and a page read by column closes with the transpose mark.
+static void showRealMatrixFlat(const real34Matrix_t *matrix, int16_t prefixWidth) {
+  char elem[200];
+  const font_t *font = &standardFont;
+  const int rows = matrix->header.matrixRows;
+  const int cols = matrix->header.matrixColumns;
+  const bool_t byColumn = (cols == 1) || (rows > 2 && cols == 2);
+  const int runs = byColumn ? cols : rows;
+  const int runLength = byColumn ? rows : cols;
+  const int16_t gap = stringWidth(STD_SPACE_FIGURE, font, true, true);
+  const int16_t labelWidth = (runs > 1) ? stringWidth("r2: ", font, true, true) : 0;   // the row and column names sit left of the bracket
+  const int16_t leftMargin = prefixWidth > labelWidth ? prefixWidth : labelWidth;
+  const int16_t avail = SCREEN_WIDTH - 1 - leftMargin - stringWidth("[]", font, true, true) - (byColumn ? stringWidth(STD_SUP_BOLD_T, font, true, true) : 0);
+  const uint16_t tmpDisplayFormat = displayFormat;
+  const uint8_t tmpDisplayFormatDigits = displayFormatDigits;
+  int16_t maxLeft = 0, maxRight = 0, cellWidth = avail, fontHeight = STANDARD_FONT_HEIGHT_;
+  int perLine = 1, linesPerRun = runLength, totalLines = runs * runLength, digits = 34;
+
+  bool_t allIntegers = true;                           // the whole page is one stream, so the integer rule is taken over all of it
+  getRealMatrixIntegerColumns(matrix, displayFormat, cols, 0, 0, rows, 1, &allIntegers);
+  for(int element = 0; allIntegers && element < rows * cols; element++) {
+    const real34_t *value = &matrix->matrixElements[element];
+    if(!real34IsAnInteger(value) || (real34Digits(value) > 1 && real34GetExponent(value) + real34Digits(value) - 1 >= 15)) {
+      allIntegers = false;
+    }
+  }
+  if(allIntegers) {
+    displayFormat = DF_FIX;
+    displayFormatDigits = 0;
+  }
+
+  for(digits = 34; digits >= 2; digits--) {            // the widest count whose whole page fits, the rule the upright page uses; below two the mantissa goes
+    maxLeft = 0;
+    maxRight = 0;
+    for(int element = 0; element < rows * cols; element++) {
+      real34ToDisplayString(&matrix->matrixElements[element], amNone, elem, font, UNSHRUNK_WIDTH, digits, LIMITEXP, FRONTSPACE, LIMITIRFRAC);
+      #if STRIP_INTEGER_MATRIX_RADIX
+        if(allIntegers) {
+          stripTrailingRadix(elem);
+        }
+      #endif //STRIP_INTEGER_MATRIX_RADIX
+      const int16_t left = flatLeftWidth(elem, font);
+      const int16_t whole = stringWidth(elem, font, true, true);
+      maxLeft = left > maxLeft ? left : maxLeft;
+      maxRight = (whole - left) > maxRight ? (whole - left) : maxRight;
+    }
+    cellWidth = maxLeft + maxRight;
+    perLine = (avail + gap) / (cellWidth + gap);
+    perLine = perLine < 1 ? 1 : perLine;
+    linesPerRun = (runLength + perLine - 1) / perLine;
+    totalLines = runs * linesPerRun;
+    if(displayFormat != DF_ALL || totalLines <= MATRIX_MAX_ROWS_ON_SHOW) {
+      break;                                           // a format the user set keeps its own count, so only the ALL page searches for one
+    }
+  }
+  const bool_t overflows = totalLines > MATRIX_MAX_ROWS_ON_SHOW;
+  if(overflows) {
+    totalLines = (MATRIX_MAX_ROWS_ON_SHOW / runs) * runs;   // the page ends on a whole set of rows, or of columns
+  }
+  if(totalLines > MATRIX_MAX_ROWS) {
+    fontHeight = STANDARD_FONT_HEIGHT_ - 1;
+  }
+
+  const int16_t X_POS = leftMargin;
+  int16_t Y_POS = Y_POSITION_OF_REGISTER_T_LINE - REGISTER_LINE_HEIGHT + 1 + totalLines * fontHeight;
+  Y_POS += (totalLines == 1 ? STANDARD_FONT_HEIGHT_ : REGISTER_LINE_HEIGHT - STANDARD_FONT_HEIGHT_);
+  lcd_fill_rect(X_POS, Y_POS - (totalLines - 1) * fontHeight, SCREEN_WIDTH - X_POS, (totalLines - 1) * fontHeight + STANDARD_FONT_HEIGHT, LCD_SET_VALUE);
+
+  char runLabel[4] = {byColumn ? 'c' : 'r', '0', ':', 0};
+  const int16_t cellsX = X_POS + stringWidth("[", font, true, true);
+  int lastCell = 0;
+  for(int line = 0; line < totalLines; line++) {
+    const int16_t lineY = Y_POS - (totalLines - 1 - line) * fontHeight;
+    const int run = line % runs;                       // the rows, or the columns, alternate line by line so their elements stay side by side
+    if(line < runs) {                                  // the matrix bracket keeps the height it has on any other page, one line per row or column
+      showString((runs == 1) ? "[" : (line == 0) ? STD_MAT_TL : STD_MAT_BL, font, X_POS, lineY, vmNormal, true, false);
+    }
+    if(line > 0 && runs > 1) {                         // a vector is one run, so there is nothing to name
+      runLabel[1] = '1' + run;
+      showString(runLabel, font, 1, lineY, vmNormal, true, false);
+    }
+    for(int cell = 0; cell < perLine; cell++) {
+      const int within = (line / runs) * perLine + cell;
+      if(within >= runLength) {
+        break;
+      }
+      if(overflows && line >= totalLines - runs && cell + 1 == perLine) {   // every row, or every column, ends on its own ellipsis
+        showString(STD_ELLIPSIS, font, cellsX + cell * (cellWidth + gap), lineY, vmNormal, true, false);
+        break;
+      }
+      real34ToDisplayString(&matrix->matrixElements[byColumn ? within * cols + run : run * runLength + within], amNone, elem, font, UNSHRUNK_WIDTH, digits, LIMITEXP, FRONTSPACE, LIMITIRFRAC);
+      #if STRIP_INTEGER_MATRIX_RADIX
+        if(allIntegers) {
+          stripTrailingRadix(elem);
+        }
+      #endif //STRIP_INTEGER_MATRIX_RADIX
+      const int16_t elemX = cellsX + cell * (cellWidth + gap) + maxLeft - flatLeftWidth(elem, font);
+      showString(elem, font, elemX, lineY, vmNormal, true, false);
+    }
+  }
+  // The closing bracket keeps the same height and sits at the end of the last row, or of the last column
+  if(overflows) {                                      // the last cell of every row holds the ellipsis, so the bracket follows that
+    lastCell = cellsX + (perLine - 1) * (cellWidth + gap) + stringWidth(STD_ELLIPSIS, font, true, true);
+  }
+  else {
+    const int lastChunk = runLength - ((totalLines / runs) - 1) * perLine;
+    lastCell = cellsX + (lastChunk > perLine ? perLine : lastChunk) * (cellWidth + gap) - gap;
+  }
+  for(int line = totalLines - runs; line < totalLines; line++) {
+    const int16_t lineY = Y_POS - (totalLines - 1 - line) * fontHeight;
+    showString((runs == 1) ? "]" : (line + 1 == totalLines) ? STD_MAT_BR : STD_MAT_TR, font, lastCell, lineY, vmNormal, true, false);
+  }
+  if(byColumn) {
+    showString(STD_SUP_BOLD_T, font, lastCell + stringWidth("]", font, true, true), Y_POS, vmNormal, true, false);
+  }
+  displayFormat = tmpDisplayFormat;
+  displayFormatDigits = tmpDisplayFormatDigits;
+}
+#endif // OPTION_MX_SHOW
+
 // dest NULL draws the matrix. dest non-NULL collects a one-row vector into dest as a string and draws nothing. Each element is formatted at the end of dest,
 // so dest is also the element scratch. tmpString is touched only when dest is NULL, so tmpString itself is a valid dest.
 void showRealMatrix(const real34Matrix_t *matrix, int16_t prefixWidth, bool_t regXposition, char *dest) {
@@ -1293,9 +1519,10 @@ void showRealMatrix(const real34Matrix_t *matrix, int16_t prefixWidth, bool_t re
 
   // Reshape and page format
   bool_t colVector, transposedVector;
-  const bool_t verticalVector = reshapeVerticalVector(&matrix->header, prefixWidth, regXposition, &rows, &cols, &colVector, &transposedVector);
+  const bool_t fitsUpright = matrixFitsUpright(matrix, prefixWidth);   // the upright layout shows it whole, so no other page is tried
+  const bool_t verticalVector = reshapeVerticalVector(&matrix->header, prefixWidth, regXposition, fitsUpright, &rows, &cols, &colVector, &transposedVector);
   const uint16_t showFormat = displayFormat;           // restored on the font retry
-  const bool_t showPage = SHOWMODE && prefixWidth > 0 && !regXposition;   // the SHOW page, never the stack line
+  const bool_t showPage = MX_SHOW_PAGE(prefixWidth, regXposition);   // the SHOW page, never the stack line
   const bool_t fixPage = showPage && displayFormat == DF_FIX;
 
   // one row only: a multi-row matrix or the editor's matrix gives an empty dest and shows [n×n Matrix]
@@ -1303,6 +1530,15 @@ void showRealMatrix(const real34Matrix_t *matrix, int16_t prefixWidth, bool_t re
     dest[0] = 0;
     return;
   }
+
+  #if defined(OPTION_MX_SHOW)
+    if(dest == NULL && !forEditor && laysFlatOnShow(&matrix->header, prefixWidth, regXposition, fitsUpright)) {
+      showRealMatrixFlat(matrix, prefixWidth);
+      displayFormat = tmpDisplayFormat;
+      displayFormatDigits = tmpDisplayFormatDigits;
+      return;
+    }
+  #endif // OPTION_MX_SHOW
 
   sCol = boundScrollColumn(forEditor, sCol, cols);
 
@@ -1319,6 +1555,10 @@ void showRealMatrix(const real34Matrix_t *matrix, int16_t prefixWidth, bool_t re
     if(maxCols + sCol >= cols) {
       maxCols = cols - sCol;
     }
+
+  // The rolled out page: every element on its own line, one blank line between the rows of the matrix it came from
+  const int groupCols = (verticalVector && matrix->header.matrixRows >= 2 && matrix->header.matrixColumns >= 2) ? matrix->header.matrixColumns : 0;
+  const int totalLines = groupCols ? maxRows + matrix->header.matrixRows - 1 : maxRows;
 
   int16_t matSelRow = colVector ? getJRegisterAsInt(true) : getIRegisterAsInt(true);
   int16_t matSelCol = colVector ? getIRegisterAsInt(true) : getJRegisterAsInt(true);
@@ -1338,9 +1578,11 @@ smallFont:
   if(verticalVector) {
     maxWidth = showsVerticalVectorMaxWidth(&matrix->header, font, prefixWidth);   // same budget the column-width function fits against
   }
-  if(maxRows > MATRIX_MAX_ROWS) {
-    fontHeight = STANDARD_FONT_HEIGHT_ - 1;                      // 11 rows at 19 px fit the screen
-  }
+  #if defined(OPTION_MX_SHOW)
+    if(totalLines > MATRIX_MAX_ROWS) {
+      fontHeight = STANDARD_FONT_HEIGHT_ - 1;                    // 11 rows at 19 px fit the screen
+    }
+  #endif // OPTION_MX_SHOW
 
   if(!forEditor) {
     Y_POS += REGISTER_LINE_HEIGHT;
@@ -1350,14 +1592,18 @@ smallFont:
   int16_t digits;
 
   if(!regXposition && prefixWidth > 0) {
-    Y_POS = Y_POSITION_OF_REGISTER_T_LINE - REGISTER_LINE_HEIGHT + 1 + maxRows * fontHeight;
+    Y_POS = Y_POSITION_OF_REGISTER_T_LINE - REGISTER_LINE_HEIGHT + 1 + totalLines * fontHeight;
   }
   if(!regXposition && prefixWidth > 0 && font == &standardFont) {
-    Y_POS += (maxRows == 1 ? STANDARD_FONT_HEIGHT_ : REGISTER_LINE_HEIGHT - STANDARD_FONT_HEIGHT_);
+    Y_POS += (totalLines == 1 ? STANDARD_FONT_HEIGHT_ : REGISTER_LINE_HEIGHT - STANDARD_FONT_HEIGHT_);
   }
 
   // Measure the column widths
-  getRealMatrixIntegerColumns(matrix, displayFormat, cols, sRow, sCol, maxRows, maxCols, allElementsInColAreIntegers);   // the selected page format
+  #if defined(OPTION_MX_SHOW)
+    getRealMatrixIntegerColumns(matrix, displayFormat, cols, sRow, sCol, maxRows, maxCols, allElementsInColAreIntegers);      // the selected page format
+  #else // !OPTION_MX_SHOW
+    getRealMatrixIntegerColumns(matrix, tmpDisplayFormat, cols, sRow, sCol, maxRows, maxCols, allElementsInColAreIntegers);   // the user format
+  #endif // OPTION_MX_SHOW
 
   int16_t baseWidth = (leftEllipsis ? stringWidth(STD_ELLIPSIS " ", font, true, true) : 0) + (rightEllipsis ? stringWidth(" " STD_ELLIPSIS, font, true, true) : 0);
   int16_t mtxWidth = getRealMatrixColumnWidths(matrix, prefixWidth, regXposition, font, colWidth, rPadWidth, &digits, maxCols, allElementsInColAreIntegers);
@@ -1448,7 +1694,7 @@ if(toDisplay) {
       }
   }
   else if(!regXposition && prefixWidth > 0) {
-    lcd_fill_rect(X_POS, Y_POS - (maxRows - 1) * fontHeight, stringWidth("[", font, true, true) + baseWidth + stringWidth(endChar, font, true, true) + (transposedVector ? stringWidth(STD_SUP_BOLD_T, font, true, true) : 0), (maxRows - 1) * fontHeight + (font == &numericFont ? NUMERIC_FONT_HEIGHT : STANDARD_FONT_HEIGHT), LCD_SET_VALUE); //blank the area behind the matrix
+    lcd_fill_rect(X_POS, Y_POS - (totalLines - 1) * fontHeight, stringWidth("[", font, true, true) + baseWidth + stringWidth(endChar, font, true, true) + (transposedVector ? stringWidth(STD_SUP_BOLD_T, font, true, true) : 0), (totalLines - 1) * fontHeight + (font == &numericFont ? NUMERIC_FONT_HEIGHT : STANDARD_FONT_HEIGHT), LCD_SET_VALUE); //blank the area behind the matrix
   }
   else {   // the stack position: a partial refresh leaves stale register text in the band the matrix covers
     lcd_fill_rect(X_POS, Y_POS - (maxRows - 1) * fontHeight, stringWidth("[", font, true, true) + baseWidth + stringWidth(endChar, font, true, true), (maxRows - 1) * fontHeight + (font == &numericFont ? NUMERIC_FONT_HEIGHT_ : STANDARD_FONT_HEIGHT_), LCD_SET_VALUE);
@@ -1461,12 +1707,26 @@ if(toDisplay) {
 int16_t colX = 0;
 real_t aa, bb, cc;
 
+  // The rolled out page labels each row after the first in the prefix column
+  const int16_t outerBracket = groupCols ? stringWidth("[", font, true, true) : 0;
+  if(toDisplay && groupCols) {
+    char rowLabel[4] = {'r', '0', ':', 0};
+    for(int group = 1; group < matrix->header.matrixRows; group++) {
+      rowLabel[1] = '1' + group;
+      showString(rowLabel, &standardFont, 1, Y_POS - (totalLines - 1 - group * (groupCols + 1)) * fontHeight, vmNormal, true, false);
+    }
+  }
+
   for(int i = 0; i < maxRows; i++) {
+    const int lineFromBottom = groupCols ? (totalLines - 1 - (i + i / groupCols)) : (maxRows - 1 - i);
     if(toDisplay) {
       colX = stringWidth("[", font, true, true);
-      showString((maxRows == 1) ? "[" : (i == 0) ? STD_MAT_TL : (i + 1 == maxRows) ? STD_MAT_BL : STD_MAT_ML, font, X_POS + 5, Y_POS - (maxRows -1 - i) * fontHeight, vmNormal, false, false);
+      showString(groupCols ? "[" : (maxRows == 1) ? "[" : (i == 0) ? STD_MAT_TL : (i + 1 == maxRows) ? STD_MAT_BL : STD_MAT_ML, font, X_POS + 5 + outerBracket, Y_POS - lineFromBottom * fontHeight, vmNormal, false, false);
+      if(groupCols && i == 0) {                        // the matrix bracket opens outside the row bracket of the first element
+        showString("[", font, X_POS + 5, Y_POS - lineFromBottom * fontHeight, vmNormal, false, false);
+      }
       if(leftEllipsis) {
-        showString(STD_ELLIPSIS " ", font, X_POS + 5 + stringWidth("[", font, true, true), Y_POS - (maxRows -1 -i) * fontHeight, vmNormal, true, false);
+        showString(STD_ELLIPSIS " ", font, X_POS + 5 + outerBracket + stringWidth("[", font, true, true), Y_POS - lineFromBottom * fontHeight, vmNormal, true, false);
         colX += stringWidth(STD_ELLIPSIS " ", font, true, true);
       }
     }
@@ -1523,7 +1783,7 @@ real_t aa, bb, cc;
 
         if(toDisplay) {
           if(forEditor && matSelRow == (i + sRow) && matSelCol == (j + sCol)) {
-            lcd_fill_rect(X_POS + 5 + colX, Y_POS - (maxRows -1 -i) * fontHeight, colWidth[j], font == &numericFont ? 32 : 20, LCD_EMPTY_VALUE);
+            lcd_fill_rect(X_POS + 5 + outerBracket + colX, Y_POS - lineFromBottom * fontHeight, colWidth[j], font == &numericFont ? 32 : 20, LCD_EMPTY_VALUE);
             vm = vmReverse;
           }
           else {
@@ -1533,7 +1793,7 @@ real_t aa, bb, cc;
       }
       if(toDisplay) {
         width = stringWidth(elem, font, true, true) + 1;
-        showString(elem, font, X_POS + 5 + colX + (((j == maxCols) && rightEllipsis) ? -stringWidth(" ", font, true, true) : (colWidth[j] - width) - rPadWidth[i * MATRIX_MAX_COLUMNS + j]), Y_POS - (maxRows -1 -i) * fontHeight, vm, true, false);
+        showString(elem, font, X_POS + 5 + outerBracket + colX + (((j == maxCols) && rightEllipsis) ? -stringWidth(" ", font, true, true) : (colWidth[j] - width) - rPadWidth[i * MATRIX_MAX_COLUMNS + j]), Y_POS - lineFromBottom * fontHeight, vm, true, false);
         colX += colWidth[j] + stringWidth(STD_SPACE_FIGURE, font, true, true) - 1;
       }
     }
@@ -1541,9 +1801,12 @@ real_t aa, bb, cc;
 
 //printf("AAAA: CYL:%i SPH:%i string:%s\n",is3dVectorPolarCYL(matrix->header.tag), is3dVectorPolarSPH(matrix->header.tag), endChar);
     if(toDisplay) {
-      showString((maxRows == 1) ? endChar : (i == 0) ? STD_MAT_TR : (i + 1 == maxRows) ? STD_MAT_BR : STD_MAT_MR, font, X_POS + stringWidth("[", font, true, true) + baseWidth, Y_POS - (maxRows -1 -i) * fontHeight, vmNormal, true, false);
+      showString(groupCols ? "]" : (maxRows == 1) ? endChar : (i == 0) ? STD_MAT_TR : (i + 1 == maxRows) ? STD_MAT_BR : STD_MAT_MR, font, X_POS + outerBracket + stringWidth("[", font, true, true) + baseWidth, Y_POS - lineFromBottom * fontHeight, vmNormal, true, false);
+      if(groupCols && i + 1 == maxRows) {              // the matrix bracket closes outside the row bracket of the last element
+        showString("]", font, X_POS + outerBracket + stringWidth("[]", font, true, true) + baseWidth, Y_POS - lineFromBottom * fontHeight, vmNormal, true, false);
+      }
       if(colVector == true) {
-        showString(STD_SUP_BOLD_T, font, X_POS + stringWidth("[", font, true, true) + stringWidth(endChar, font, true, true) + baseWidth, Y_POS - (maxRows -1 -i) * fontHeight, vmNormal, true, false);
+        showString(STD_SUP_BOLD_T, font, X_POS + stringWidth("[", font, true, true) + stringWidth(endChar, font, true, true) + baseWidth, Y_POS - lineFromBottom * fontHeight, vmNormal, true, false);
       }
     }
     if(dest != NULL) {
@@ -1568,9 +1831,9 @@ real_t aa, bb, cc;
 int16_t getRealMatrixColumnWidths(const real34Matrix_t *matrix, int16_t prefixWidth, bool_t regXposition, const font_t *font, int16_t *colWidth, int16_t *rPadWidth, int16_t *digits, uint16_t maxCols, bool_t *allElementsInColAreIntegers) {
   // The measured page shape
   char tmpString[200];
-  const bool_t showPage = SHOWMODE && prefixWidth > 0 && !regXposition;   // the SHOW page, never the stack line
+  const bool_t showPage = MX_SHOW_PAGE(prefixWidth, regXposition);   // the SHOW page, never the stack line
   const bool_t fixPage = showPage && displayFormat == DF_FIX;
-  const bool_t verticalVector = showsVerticalVector(&matrix->header, prefixWidth, regXposition);   // one shared column under SHOW
+  const bool_t verticalVector = showsVerticalVector(&matrix->header, prefixWidth, regXposition, matrixFitsUpright(matrix, prefixWidth));   // one shared column under SHOW
   const bool_t colVector = !verticalVector && matrix->header.matrixColumns == 1 && matrix->header.matrixRows > 1;
   const int rows = verticalVector ? matrix->header.matrixRows * matrix->header.matrixColumns : colVector ? 1 : matrix->header.matrixRows;
   const int actualCols = verticalVector ? 1 : colVector ? matrix->header.matrixRows : matrix->header.matrixColumns;
@@ -1785,8 +2048,8 @@ void showComplexMatrix(const complex34Matrix_t *matrix, int16_t prefixWidth, ang
 
   // Reshape and page format
   bool_t colVector, transposedVector;
-  const bool_t verticalVector = reshapeVerticalVector(&matrix->header, prefixWidth, regXposition, &rows, &cols, &colVector, &transposedVector);
-  const bool_t showPage = SHOWMODE && prefixWidth > 0 && !regXposition;   // the SHOW page, never the stack line
+  const bool_t verticalVector = reshapeVerticalVector(&matrix->header, prefixWidth, regXposition, false, &rows, &cols, &colVector, &transposedVector);   // a complex vector has no integer form to keep
+  const bool_t showPage = MX_SHOW_PAGE(prefixWidth, regXposition);   // the SHOW page, never the stack line
   const bool_t fixPage = showPage && displayFormat == DF_FIX;
 
   sCol = boundScrollColumn(forEditor, sCol, cols);
@@ -1794,6 +2057,10 @@ void showComplexMatrix(const complex34Matrix_t *matrix, int16_t prefixWidth, ang
   int maxCols = cols > MATRIX_MAX_COLUMNS ? MATRIX_MAX_COLUMNS : cols;
   const int rowLimit = (!regXposition && prefixWidth > 0) ? (SHOWMODE ? MATRIX_MAX_ROWS_ON_SHOW : MATRIX_MAX_ROWS_ON_VIEW) : MATRIX_MAX_ROWS_ON_STACK;   // VIEW/SHOW/Stack
   const int maxRows = rows > rowLimit ? rowLimit : rows;
+
+  // The rolled out page: every element on its own line, one blank line between the rows of the matrix it came from
+  const int groupCols = (verticalVector && matrix->header.matrixRows >= 2 && matrix->header.matrixColumns >= 2) ? matrix->header.matrixColumns : 0;
+  const int totalLines = groupCols ? maxRows + matrix->header.matrixRows - 1 : maxRows;
 
   int16_t matSelRow = colVector ? getJRegisterAsInt(true) : getIRegisterAsInt(true);
   int16_t matSelCol = colVector ? getIRegisterAsInt(true) : getJRegisterAsInt(true);
@@ -1830,9 +2097,11 @@ smallFont:
     }
     sfPartWidth = (maxWidth - stringWidth(tmpString, font, true, true) - stringWidth(STD_SPACE_FIGURE, font, true, true) - 2) / 2;
   }
-  if(maxRows > MATRIX_MAX_ROWS) {
-    fontHeight = STANDARD_FONT_HEIGHT_ - 1;                      // 11 rows at 19 px fit the screen
-  }
+  #if defined(OPTION_MX_SHOW)
+    if(totalLines > MATRIX_MAX_ROWS) {
+      fontHeight = STANDARD_FONT_HEIGHT_ - 1;                    // 11 rows at 19 px fit the screen
+    }
+  #endif // OPTION_MX_SHOW
 
     if(!forEditor) {
       Y_POS += REGISTER_LINE_HEIGHT;
@@ -1842,10 +2111,10 @@ smallFont:
   int16_t digits;
 
     if(!regXposition && prefixWidth > 0) {
-      Y_POS = Y_POSITION_OF_REGISTER_T_LINE - REGISTER_LINE_HEIGHT + 1 + maxRows * fontHeight;
+      Y_POS = Y_POSITION_OF_REGISTER_T_LINE - REGISTER_LINE_HEIGHT + 1 + totalLines * fontHeight;
     }
     if(!regXposition && prefixWidth > 0 && font == &standardFont) {
-      Y_POS += (maxRows == 1 ? STANDARD_FONT_HEIGHT_ : REGISTER_LINE_HEIGHT - STANDARD_FONT_HEIGHT_);
+      Y_POS += (totalLines == 1 ? STANDARD_FONT_HEIGHT_ : REGISTER_LINE_HEIGHT - STANDARD_FONT_HEIGHT_);
     }
 
     // Measure the column widths
@@ -1921,15 +2190,29 @@ smallFont:
       }
   }
   else {   // the stack position: a partial refresh leaves stale register text in the band the matrix covers
-    lcd_fill_rect(X_POS, Y_POS - (maxRows - 1) * fontHeight, (colVector ? stringWidth("[]" STD_SUP_BOLD_T, font, true, true) : stringWidth("[]", font, true, true)) + baseWidth, (maxRows - 1) * fontHeight + (font == &numericFont ? NUMERIC_FONT_HEIGHT : STANDARD_FONT_HEIGHT), LCD_SET_VALUE);
+    lcd_fill_rect(X_POS, Y_POS - (totalLines - 1) * fontHeight, (colVector ? stringWidth("[]" STD_SUP_BOLD_T, font, true, true) : stringWidth("[]", font, true, true)) + baseWidth, (totalLines - 1) * fontHeight + (font == &numericFont ? NUMERIC_FONT_HEIGHT : STANDARD_FONT_HEIGHT), LCD_SET_VALUE);
   }
 
   // Draw the rows
+  // The rolled out page labels each row after the first in the prefix column
+  const int16_t outerBracket = groupCols ? stringWidth("[", font, true, true) : 0;
+  if(groupCols) {
+    char rowLabel[4] = {'r', '0', ':', 0};
+    for(int group = 1; group < matrix->header.matrixRows; group++) {
+      rowLabel[1] = '1' + group;
+      showString(rowLabel, &standardFont, 1, Y_POS - (totalLines - 1 - group * (groupCols + 1)) * fontHeight, vmNormal, true, false);
+    }
+  }
+
   for(int i = 0; i < maxRows; i++) {
+    const int lineFromBottom = groupCols ? (totalLines - 1 - (i + i / groupCols)) : (maxRows - 1 - i);
     int16_t colX = stringWidth("[", font, true, true);
-    showString((maxRows == 1) ? "[" : (i == 0) ? STD_MAT_TL : (i + 1 == maxRows) ? STD_MAT_BL : STD_MAT_ML, font, X_POS + 1, Y_POS - (maxRows -1 - i) * fontHeight, vmNormal, true, false);
+    showString(groupCols ? "[" : (maxRows == 1) ? "[" : (i == 0) ? STD_MAT_TL : (i + 1 == maxRows) ? STD_MAT_BL : STD_MAT_ML, font, X_POS + 1 + outerBracket, Y_POS - lineFromBottom * fontHeight, vmNormal, true, false);
+    if(groupCols && i == 0) {                          // the matrix bracket opens outside the row bracket of the first element
+      showString("[", font, X_POS + 1, Y_POS - lineFromBottom * fontHeight, vmNormal, true, false);
+    }
     if(leftEllipsis) {
-      showString(STD_ELLIPSIS " ", font, X_POS + stringWidth("[", font, true, true), Y_POS - (maxRows -1 -i) * fontHeight, vmNormal, true, false);
+      showString(STD_ELLIPSIS " ", font, X_POS + outerBracket + stringWidth("[", font, true, true), Y_POS - lineFromBottom * fontHeight, vmNormal, true, false);
       colX += stringWidth(STD_ELLIPSIS " ", font, true, true);
     }
     for(int j = 0; j < maxCols + (rightEllipsis ? 1 : 0); j++) {
@@ -1961,7 +2244,7 @@ smallFont:
           real34ToDisplayString(&re, amNone, tmpString, font, colWidth_r[j], displayFormat == DF_ALL ? digits : (fixPage ? 33 : (showPage ? 34 : 15)), LIMITEXP, FRONTSPACE, LIMITIRFRAC);
         }
         if(forEditor && matSelRow == (i + sRow) && matSelCol == (j + sCol)) {
-          lcd_fill_rect(X_POS + colX, Y_POS - (maxRows -1 -i) * fontHeight, colWidth[j], font == &numericFont ? 32 : 20, LCD_EMPTY_VALUE);
+          lcd_fill_rect(X_POS + outerBracket + colX, Y_POS - lineFromBottom * fontHeight, colWidth[j], font == &numericFont ? 32 : 20, LCD_EMPTY_VALUE);
           vm = vmReverse;
         }
         else {
@@ -1969,7 +2252,7 @@ smallFont:
         }
       }
       width = stringWidth(tmpString, font, true, true) + 1;
-      showString(tmpString, font, X_POS + colX + (((j == maxCols) && rightEllipsis) ? stringWidth(STD_SPACE_FIGURE, font, true, true) - width : (colWidth_r[j] - width) - rPadWidth_r[i * MATRIX_MAX_COLUMNS + j]), Y_POS - (maxRows -1 -i) * fontHeight, vm, true, false);
+      showString(tmpString, font, X_POS + outerBracket + colX + (((j == maxCols) && rightEllipsis) ? stringWidth(STD_SPACE_FIGURE, font, true, true) - width : (colWidth_r[j] - width) - rPadWidth_r[i * MATRIX_MAX_COLUMNS + j]), Y_POS - lineFromBottom * fontHeight, vm, true, false);
       if(strcmp(tmpString, STD_ELLIPSIS) != 0) {
         bool_t neg = real34IsNegative(&im);
         int16_t cpxUnitWidth;
@@ -1989,7 +2272,7 @@ smallFont:
             real34SetPositiveSign(&im);
           }
         }
-        showString(tmpString, font, X_POS + colX + colWidth_r[j] + (width - stringWidth(tmpString, font, true, true)), Y_POS - (maxRows -1 -i) * fontHeight, vm, true, false);
+        showString(tmpString, font, X_POS + outerBracket + colX + colWidth_r[j] + (width - stringWidth(tmpString, font, true, true)), Y_POS - lineFromBottom * fontHeight, vm, true, false);
 
         if(displayFormat == DF_SF && verticalVector) {
           sigFitReal34(&im, polarMode ? angleMode : amNone, tmpString, font, sfPartWidth, !FRONTSPACE);   // same budget as measured
@@ -1998,13 +2281,16 @@ smallFont:
           real34ToDisplayString(&im, polarMode ? angleMode : amNone, tmpString, font, colWidth_i[j], displayFormat == DF_ALL ? digits : (fixPage ? 33 : (showPage ? 34 : 15)), LIMITEXP, !FRONTSPACE, LIMITIRFRAC);
         }
         width = stringWidth(tmpString, font, true, true) + 1;
-        showString(tmpString, font, X_POS + colX + colWidth_r[j] + cpxUnitWidth + (((j == maxCols - 1) && rightEllipsis) ? 0 : (colWidth_i[j] - width) - rPadWidth_i[i * MATRIX_MAX_COLUMNS + j]), Y_POS - (maxRows -1 -i) * fontHeight, vm, true, false);
+        showString(tmpString, font, X_POS + outerBracket + colX + colWidth_r[j] + cpxUnitWidth + (((j == maxCols - 1) && rightEllipsis) ? 0 : (colWidth_i[j] - width) - rPadWidth_i[i * MATRIX_MAX_COLUMNS + j]), Y_POS - lineFromBottom * fontHeight, vm, true, false);
       }
       colX += colWidth[j] + stringWidth(STD_SPACE_FIGURE, font, true, true);
     }
-    showString((maxRows == 1) ? "]" : (i == 0) ? STD_MAT_TR : (i + 1 == maxRows) ? STD_MAT_BR : STD_MAT_MR, font, X_POS + stringWidth("[", font, true, true) + baseWidth - 1, Y_POS - (maxRows -1 -i) * fontHeight, vmNormal, true, false);
+    showString(groupCols ? "]" : (maxRows == 1) ? "]" : (i == 0) ? STD_MAT_TR : (i + 1 == maxRows) ? STD_MAT_BR : STD_MAT_MR, font, X_POS + outerBracket + stringWidth("[", font, true, true) + baseWidth - 1, Y_POS - lineFromBottom * fontHeight, vmNormal, true, false);
+    if(groupCols && i + 1 == maxRows) {                // the matrix bracket closes outside the row bracket of the last element
+      showString("]", font, X_POS + outerBracket + stringWidth("[]", font, true, true) + baseWidth - 1, Y_POS - lineFromBottom * fontHeight, vmNormal, true, false);
+    }
     if(colVector == true) {
-      showString(STD_SUP_BOLD_T, font, X_POS + stringWidth("[]", font, true, true) + baseWidth, Y_POS - (maxRows -1 -i) * fontHeight, vmNormal, true, false);
+      showString(STD_SUP_BOLD_T, font, X_POS + stringWidth("[]", font, true, true) + baseWidth, Y_POS - lineFromBottom * fontHeight, vmNormal, true, false);
     }
   }
 
@@ -2024,9 +2310,9 @@ smallFont:
 int16_t getComplexMatrixColumnWidths(const complex34Matrix_t *matrix, int16_t prefixWidth, bool_t regXposition, const font_t *font, int16_t *colWidth, int16_t *colWidth_r, int16_t *colWidth_i, int16_t *rPadWidth_r, int16_t *rPadWidth_i, int16_t *digits, uint16_t maxCols, angularMode_t angleMode, bool_t polarMode) {
   // The measured page shape
   char tmpString[200];
-  const bool_t showPage = SHOWMODE && prefixWidth > 0 && !regXposition;   // the SHOW page, never the stack line
+  const bool_t showPage = MX_SHOW_PAGE(prefixWidth, regXposition);   // the SHOW page, never the stack line
   const bool_t fixPage = showPage && displayFormat == DF_FIX;
-  const bool_t verticalVector = showsVerticalVector(&matrix->header, prefixWidth, regXposition);   // one shared column under SHOW
+  const bool_t verticalVector = showsVerticalVector(&matrix->header, prefixWidth, regXposition, false);   // one shared column under SHOW; a complex vector has no integer form to keep
   const bool_t colVector = !verticalVector && matrix->header.matrixColumns == 1 && matrix->header.matrixRows > 1;
   const int rows = verticalVector ? matrix->header.matrixRows * matrix->header.matrixColumns : colVector ? 1 : matrix->header.matrixRows;
   const int actualCols = verticalVector ? 1 : colVector ? matrix->header.matrixRows : matrix->header.matrixColumns;
