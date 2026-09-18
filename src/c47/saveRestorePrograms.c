@@ -48,6 +48,13 @@
     freeProgramBytes       -= size;
   }
 
+  static const uint8_t *_findLastStep(void) {
+    uint8_t *step = programList[numberOfPrograms - 1].instructionPointer;
+    while(!(isAtEndOfProgram(step) || isAtEndOfPrograms(step))) { // END or .END.
+      step = findNextStep(step);
+    }
+    return step;
+  }
 
   static bool_t _addEndNeeded(void) {
     if(firstFreeProgramByte <= beginOfProgramMemory) {
@@ -56,7 +63,7 @@
     if(firstFreeProgramByte == beginOfProgramMemory + 1) {
       return true;
     }
-    if(isAtEndOfProgram(firstFreeProgramByte - 2)) {
+    if(isAtEndOfProgram(_findLastStep())) {
       return false;
     }
     return true;
