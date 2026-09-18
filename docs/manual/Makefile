@@ -294,6 +294,19 @@ refdb47-check-keys:
 	  --ignore $(REFDB47_TOOLS)/key-ignore.txt \
 	  --tex $(wildcard tex/*.tex) --strict
 
+# Cross-check \msg{TEXT} against refdb47's error/status/info table. \msg
+# renders exactly as \screen does but asserts the text is the calculator's
+# own wording, not an arbitrary display value; this target checks that
+# assertion. \screen itself has no such target, since most of what it
+# wraps has nothing to check against.
+.PHONY: refdb47-check-errors
+
+refdb47-check-errors:
+	@python3 $(REFDB47_TOOLS)/refdb47-check-errors.py \
+	  --errors $(REFDB47_OUT)/errors.utf8.tsv \
+	  --ignore $(REFDB47_TOOLS)/errmsg-ignore.txt \
+	  --tex $(wildcard tex/*.tex)
+
 # Cross-check tex/firmware.tex (the hand-set \fwVersion / \fwCommit /
 # \fwDate stamped on page 2) against what RefDB47 actually ingested.
 # Hand-set because a generated stamp needs a RefDB47 checkout, which a
