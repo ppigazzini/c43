@@ -108,8 +108,11 @@ How things *look* is the next section.
 | `\cmdM{$…$}` | the same, when the name contains maths | `…` in mono | no |
 | `\cmdmenu{X}` | on-screen soft-key label | soft-key cap | `X (menu)` |
 | `\cmdmenuM{$…$}` | the same, when it contains maths | soft-key cap | no |
-| `\menu{NAME}` | a menu | `[NAME]` | no |
-| `\menuat{NAME}{SLOT}` | a menu, and a soft-key *within* it | `[NAME] SLOT` | no |
+| `\cmdmenui{KEY}{X}` | the same, filed under `KEY` instead of `X` | soft-key cap | `KEY (menu)` |
+| `\menu{NAME}` | a menu | `[NAME]` | `NAME (menu)` |
+| `\menuat{NAME}{SLOT}` | a menu, and a soft-key *within* it | `[NAME] SLOT` | `NAME (menu)` |
+| `\menui{KEY}{NAME}` | a menu, filed under `KEY` instead of `NAME` | `[NAME]` | `KEY (menu)` |
+| `\menuati{KEY}{NAME}{SLOT}` | the same, with a slot | `[NAME] SLOT` | `KEY (menu)` |
 | `\flag{X}` | a flag name | `X` in mono | no |
 | `\vr{X}` | a named variable (`Mat\_A`, a user variable) | `X` in mono | no |
 | `\ann{X}` | a status-bar annunciator | `X` bold mono | no |
@@ -118,6 +121,27 @@ How things *look* is the next section.
 The `M` variants exist because `makeindex` reads `commands.idx` back
 in text mode, where a `$` breaks the build — so those names skip the
 index instead.
+
+The `i` variants take an index key as their first argument, for names
+`makeindex` cannot file under themselves. Three reasons occur here:
+
+```latex
+\menui{chi2@$\chi^2$:}{$\chi^2$:}   % maths: sort as chi2, print as χ²
+\cmdmenui{f""}{f"}                  % " is makeindex's own quote character
+\menuati{PREF}{PREF.2}{F1}          % file page 2 under its parent menu
+```
+
+The first argument is a sort key, never a second name. Reach for these
+only where the plain form files wrongly.
+
+One more is on its way and deliberately absent here. `\rmenu`, with
+`\frmenu` and `\grmenu`, draws a soft key that opens a menu the way
+the display draws it, in reverse video, where `\cmdmenu` draws the
+outlined cap of a key that runs a function. The application notes have
+had it since AN0007; the manual reaches it through c43 !1879, where
+the definition now sits. Add its row above once that merges. Until
+then `\menu` and its brackets are the only way to name a menu here,
+which is what this manual uses throughout.
 
 Two rules do most of the work:
 
