@@ -1596,5 +1596,8 @@ static void convertOldMatrixHeaderToNewMatrixHeader(calcRegister_t regist) {
     updateMatrixHeightCache();
     screenUpdatingMode = SCRUPD_AUTO;
     refreshScreen(93);
+    if(temporaryInformation == TI_SHOWNOTHING) {   // a SHOW page is painted once and nothing holds it, so the restore paints it again, on the register it was on
+      fnC47Show(ITM_NOP);
+    }
   }
 #endif // PC_BUILD

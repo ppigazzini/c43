@@ -492,6 +492,10 @@
   extern int16_t                lastT_cursorPos;
   extern int16_t                displayAIMbufferoffset;       //JMCURSOR
   extern uint16_t               showRegis;                    //JMSHOW
+  #if defined(OPTION_MX_SHOW)
+    extern uint8_t              showMatrixUserDisplayFormat;  // the user format, stashed for SHOW
+    extern uint8_t              showMatrixUserDisplayFormatDigits;
+  #endif // OPTION_MX_SHOW
   extern uint8_t                overrideShowBottomLine;
   extern int16_t                ListXYposition;               //JM
   extern uint8_t                DRG_Cycling;                  //JM
