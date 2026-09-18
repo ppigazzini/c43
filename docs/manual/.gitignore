@@ -1,5 +1,7 @@
-# The built PDF. CI publishes it as an artefact; nobody commits it.
-C47_R47_calc.pdf
+# The built PDFs. CI publishes the manual as an artefact; nobody commits any of them. Every
+# target here writes beside this file: the manual, the glyph sample, and the -heros and 115%
+# builds of both.
+*.pdf
 
 # Ghostscript and latexmk leftovers that land beside the Makefile
 *.synctex.gz

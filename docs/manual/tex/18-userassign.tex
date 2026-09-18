@@ -160,17 +160,17 @@ pressed, shows \cmd{RPER.} in the top-left of the screen --- that is
 the actual function name in the catalog. Labels are constrained by
 soft-button width; full names live in \cmd{CAT.FCNS}.
 
-\section{Special key assignments in normal mode (+NRM)}
+\section{Special key assignments in normal mode}
 
 A small number of keys can carry alternative \emph{normal-mode}
 assignments alongside their USER-mode ones --- most notably the
-\key{$\Sigma$+} key, which can be re-bound to toggle fraction modes,  % keys-ok: C47 key; the R47 has a blank key in this position
+\key{$\Sigma$+} key, which can be re-bound to toggle fraction modes,  % keys-ok: C47 legend; the R47 analogue is the blank key, see 18-userassign
 or to open a different menu. The \menu{▢Σ+KEY} sub-menu of
 \menu{KEYS} (\gkey{KEYS} \cmdmenu{▢Σ+KEY}) lists the available
 targets: \cmd{⇢Σ+} (restore the statistics-add default), \cmd{⇢USER}
 (make it a USER-mode toggle), \cmd{⇢α}, \cmd{⇢SNAP}, \cmd{⇢STPW},
 and a few others. After any such assignment, the original
-\key{$\Sigma$+} (statistics-add) is still reachable through  % keys-ok: C47 key; the R47 has a blank key in this position
+\key{$\Sigma$+} (statistics-add) is still reachable through  % keys-ok: C47 legend; the R47 analogue is the blank key, see 18-userassign
 \menuat{STAT}{F1}.
 
 \section{The \cmd{KEYMAP} browser}
@@ -222,7 +222,7 @@ bridge; in the way when you wanted two separate one-way keys.
 % breakable=false: the box is ten lines, and splitting it could put
 % the listing's tail alone at a page top. That matters beyond looks --
 % `pdftotext -raw` glues the folio to whatever starts a page, and a
-% listing line that arrives as `158LBL ‘C2K’` fails tex/CLAUDE.md's
+% listing line that arrives as `158LBL ‘C2K’` fails the
 % copy-paste check because rejig cannot parse it. Kept whole, the
 % box's own title line always precedes the listing, so the folio has
 % something else to stick to.
@@ -292,9 +292,9 @@ shift key opens TESTMNU directly --- replacing the default \cmd{HOME}
 target for that gesture. Verify in \cmd{KEYMAP}'s g-shift plane.
 \end{example}
 
-\section{Customising the \key{$\Sigma$+} key (C47) or Blank key (R47)}  % keys-ok: C47 key; the R47 has a blank key in this position
+\section{Customising the \key{$\Sigma$+} key (C47) or Blank key (R47)}  % keys-ok: C47 legend; the R47 analogue is the blank key, see 18-userassign
 
-The C47 \key{$\Sigma$+} key can be re-bound in \emph{normal} mode  % keys-ok: C47 key; the R47 has a blank key in this position
+The C47 \key{$\Sigma$+} key can be re-bound in \emph{normal} mode  % keys-ok: C47 legend; the R47 analogue is the blank key, see 18-userassign
 via \menu{KEYS} $>$ \cmdmenu{▢Σ+KEY}. Picking \cmd{⇢USER}
 makes the key a USER-mode toggle:
 
@@ -303,12 +303,12 @@ KEYS $>$ $\Sigma$+ KEY $>$ ⇢USER       ; toggle in normal mode \\
 ($\Sigma$+ key now opens USER mode) \\
 ASN f $\alpha$ 'USER' ENTER $\Sigma$+     ; in USER mode, also toggle USER off
 \end{quote}
-The \key{$\Sigma$+} key now toggles USER mode in both directions.  % keys-ok: C47 key; the R47 has a blank key in this position
+The \key{$\Sigma$+} key now toggles USER mode in both directions.  % keys-ok: C47 legend; the R47 analogue is the blank key, see 18-userassign
 The default statistics-add function remains reachable from
 \menuat{STAT}{F1}.
 
 For a custom menu shortcut, the same idea: in USER mode assign
-\texttt{TESTMNU} to \key{$\Sigma$+} with \cmdM{ASN f CAT MENUS T  % keys-ok: C47 key; the R47 has a blank key in this position
+\texttt{TESTMNU} to \key{$\Sigma$+} with \cmdM{ASN f CAT MENUS T  % keys-ok: C47 legend; the R47 analogue is the blank key, see 18-userassign
 TESTMNU $\Sigma$+}, then transfer the assignment to normal mode with
 \menu{KEYS} $>$ \cmdmenu{▢Σ+KEY} $>$ \cmdM{U$\to$N}. To restore
 the default, \menu{KEYS} $>$ \cmd{RESETS} $>$ \cmd{KEYS.R}, or

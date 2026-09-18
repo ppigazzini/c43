@@ -195,6 +195,7 @@ int16_t                lineTWidth;
 int16_t                rbrRegister;
 int16_t                catalog;
 int16_t                lastCatalogPosition[NUMBER_OF_CATALOGS];
+int16_t                retainedPageFirstItem[NUMBER_OF_RETAINED_PAGE_MENUS];
 int16_t                lastKeyItemDetermined = 0;
 bool_t                 lastUserMode = false;         //used in btnReleased and btnFnReleased
 int16_t                lastItem = 0;                 //used in btnReleased, for CM_ASN_BROWSER and SHOW/SCREENDUMP
@@ -228,6 +229,10 @@ int16_t                alphaCursor;                  //DL
 int16_t                lastT_cursorPos = 0;
 int16_t                displayAIMbufferoffset;       //JMCURSOR
 uint16_t               showRegis;                    //JMSHOW
+#if defined(OPTION_MX_SHOW)
+  uint8_t              showMatrixUserDisplayFormat = DF_ALL; // the user format, stashed for SHOW
+  uint8_t              showMatrixUserDisplayFormatDigits = 0;
+#endif // OPTION_MX_SHOW
 uint8_t                overrideShowBottomLine;
 int16_t                ListXYposition;               //JMSHOW
 int16_t                JM_auto_doublepress_autodrop_enabled;  //JM TIMER CLRDROP //drop
@@ -311,6 +316,8 @@ calcRegister_t         graphVariabl1;
 uint32_t               firstGregorianDay;
 uint32_t               denMax;
 uint8_t                graMod;
+int16_t                longPressFactor;
+int16_t                doublePressFactor;
 uint32_t               lastDenominator = 4;
 uint32_t               lastIntegerBase;
 uint32_t               decodedIntegerBase;
@@ -357,6 +364,12 @@ uint32_t               timeLastOp0 = 0;
 uint32_t               timeLastOp1 = 0;
 char                   lastStateFileOpened[stateFileNameVarLength+12];
 char                   fileNameSelected[stateFileNameVarLength];
+
+#if defined(PC_BUILD)
+  char                 lastFolderData[C47_PATH_MAX];
+  char                 lastFolderState[C47_PATH_MAX];
+  char                 lastFolderPrograms[C47_PATH_MAX];
+#endif // PC_BUILD
 
 char                   filename_csv[FILENAMELEN]; //JMMAX   //JM_CSV
 uint32_t               mem__32;                             //JM_CSV
@@ -758,7 +771,7 @@ int convertKeyCode(int key) {
                                                     convertLongIntegerToShortIntegerRegister(li, 10, 70);
 
                                                     longIntegerFree(li);
-                                                  #endif // 1
+                                                  #endif // 0
 
     backToDMCP = false;
 
@@ -1138,7 +1151,7 @@ int convertKeyCode(int key) {
       if(38 <= key && key <=43) { // Function key
                             #if defined(DM42_POWERMARK_KEYPRESS)
                               powerMarkerMsF(1, 4000);
-                            #endif //DM42_POWERMARK_BEGIN_WHILE
+                            #endif //DM42_POWERMARK_KEYPRESS
         sprintf(charKey, "%c", key+11);
         btnFnPressed(charKey);
                             #if defined(DM42_KEYCLICK)
@@ -1149,7 +1162,7 @@ int convertKeyCode(int key) {
       else if(1 <= key && key <= 37) { // Not a function key
                             #if defined(DM42_POWERMARK_KEYPRESS)
                               powerMarkerMsF(1, 4000);
-                            #endif //DM42_POWERMARK_BEGIN_WHILE
+                            #endif //DM42_POWERMARK_KEYPRESS
         sprintf(charKey, "%02u", key - 1);
         btnPressed(charKey);
                             #if defined(DM42_KEYCLICK)
@@ -1179,7 +1192,7 @@ int convertKeyCode(int key) {
       else if(key == 0 && charKey[1] == 0) {            //JM, key=0 is release, therefore there must have been a press before that. If the press was a FN key, FN_key_pressed > 0 when it comes back here for release.
                             #if defined(DM42_POWERMARK_KEYPRESS)
                               powerMarkerMsF(1, 4000);
-                            #endif //DM42_POWERMARK_BEGIN_WHILE
+                            #endif //DM42_POWERMARK_KEYPRESS
         btnFnReleased(charKey);                                //    in short, it can only execute FN release after there was a FN press.
                             #if defined(DM42_KEYCLICK)
                               keyClick(4);
@@ -1189,7 +1202,7 @@ int convertKeyCode(int key) {
       else if(key == 0) {
                             #if defined(DM42_POWERMARK_KEYPRESS)
                               powerMarkerMsF(1, 4000);
-                            #endif //DM42_POWERMARK_BEGIN_WHILE
+                            #endif //DM42_POWERMARK_KEYPRESS
         btnReleased(charKey);
                             #if defined(DM42_KEYCLICK)
                               keyClick(2);

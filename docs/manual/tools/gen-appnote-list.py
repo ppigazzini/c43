@@ -9,6 +9,12 @@ it covers, the author initials and the title::
     ^^^^^^ ^^^^^^^^^^ ^^^^^^^ ^^ ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
     number date       for     by title
 
+Every published PDF is dated, and this parser requires it. A note that
+more than one author works on, or is expected to, has no date in its
+*source* name, and only its PDF is dated, with the date that PDF
+published. AN0007 is written that way. This table is built from the PDF
+names, so a dateless source does not reach it.
+
 Hand-writing that table in LaTeX is how the manual ended up with four
 dead links (c43 renamed every note once) and with AN0025 citing two
 different dates in one sentence — the URL said 2026-07-13, the link text
@@ -79,7 +85,13 @@ TITLE_ACRONYMS = {"EQN", "RPN", "TVM", "ELEC"}
 # an unrecognised token deserves a complaint.
 INITIALS_RE = re.compile(r"^[A-Z]{2,4}$")
 
-NAME_RE = re.compile(r"^AN(?P<num>\d{4})\s+(?P<date>\d{4}-\d{2}-\d{2})\s+(?P<rest>.+)$")
+# Words are separated by a space or by a hyphen: the published PDFs were
+# renamed to the hyphen form in 2026-09, while older copies keep spaces.
+# The date is captured on its own, so its hyphens stay out of the split.
+SEP = r"[-\s]+"
+NAME_RE = re.compile(
+    r"^AN(?P<num>\d{4})" + SEP + r"(?P<date>\d{4}-\d{2}-\d{2})" + SEP + r"(?P<rest>.+)$"
+)
 
 # LaTeX-special characters that actually occur, or plausibly could, in a
 # title. Backslash is not escaped: a filename containing one would be a
@@ -104,11 +116,14 @@ def href_url(filename: str, ref: str = DEFAULT_REF) -> str:
 
 def parse(filename: str) -> dict:
     stem = filename[:-4] if filename.lower().endswith(".pdf") else filename
+    # A note published as its screen crop has `Crop` glued to the end
+    # of its name (c43 !1846). It names the build, not the title.
+    stem = re.sub(r"Crop$", "", stem)
     m = NAME_RE.match(stem)
     if not m:
         raise ValueError(f"cannot parse appnote filename: {filename!r}")
 
-    tokens = m.group("rest").split()
+    tokens = re.split(SEP, m.group("rest"))
     platforms: list[str] = []
     while tokens and tokens[0] in PLATFORMS:
         platforms.append(tokens.pop(0))

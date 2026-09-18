@@ -71,7 +71,7 @@ uint8_t DXR = 0, DYR = 0, DXI = 0, DYI = 0;
         #endif //PC_BUILD
       }
     }
-  #endif // !OPTION_GRAPHICS
+  #endif // OPTION_GRAPHICS
 
 
   static void execute_rpn_function(void){
@@ -376,7 +376,7 @@ static void execute_rpn_function_graphAcc(void) {
     graphAccActive = savedGraphAccActive;
   #else
     execute_rpn_function();
-  #endif
+  #endif // LOW_GRAPH_ACC
 }
 
 typedef struct {
@@ -1228,8 +1228,12 @@ bool_t detectTrueDiscontinuityWithAsymptote(const real_t *y0, const real_t *y1, 
 
       jumpedBack = false;
       // x = max(x_min, min(x_max, x))
-      if(realCompareGreaterThan(x, x_max_r)) realCopy(x_max_r, x);
-      if(realCompareLessThan(x, x_min_r)) realCopy(x_min_r, x);
+      if(realCompareGreaterThan(x, x_max_r)) {
+        realCopy(x_max_r, x);
+      }
+      if(realCompareLessThan(x, x_min_r)) {
+        realCopy(x_min_r, x);
+      }
 
       convertRealToReal34RegisterPush(x, REGISTER_X);
       execute_rpn_function_graphAcc();
@@ -1262,7 +1266,7 @@ bool_t detectTrueDiscontinuityWithAsymptote(const real_t *y0, const real_t *y1, 
 
 
 
-// === > === > === > Begin of skip and jump section  
+// === > === > === > Begin of skip and jump section
 
       // Calculate gradient and detect anomalies
       if(count > 0) {
@@ -1797,7 +1801,7 @@ bool_t detectTrueDiscontinuityWithAsymptote(const real_t *y0, const real_t *y1, 
         #endif // GRAPHDEBUG
       }
 
-// < === < === < === End of skip and jump section  
+// < === < === < === End of skip and jump section
 
 
       // Add point to plot (skip if in high-res buffering mode or jumped back)
@@ -2352,7 +2356,7 @@ static inline void powCplxNat(const cplx_t *base, const uint8_t *exp, cplx_t *re
                                           #if defined(PC_BUILD)
                                                   printf("------- Kick #%d, iter:%u ", kicker, iterationCounter);
                                                   printComplexToConsole(CPLX(*temp1), "added: ", "\n");
-                                          #endif  // VERBOSE_SOLVER00 || VERBOSE_SOLVER0
+                                          #endif  // PC_BUILD
                                           #if defined(VERBOSE_SOLVER2)
                                                   printComplexToConsole(CPLX(*X2), " to ", "\n");
                                           #endif // VERBOSE_SOLVER2

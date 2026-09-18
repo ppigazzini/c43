@@ -58,7 +58,7 @@
 
       case dtShortInteger: {
         if(showContent) {
-          shortIntegerToDisplayString(regist, tmpString, false, noBaseOverride);
+          shortIntegerToDisplayString(regist, tmpString, false, noBaseOverride, SCREEN_WIDTH);
         }
         else {
           strcpy(tmpString, "64 bits " STD_CORRESPONDS_TO " 8 bytes");
@@ -155,7 +155,7 @@
       sprintf(tmpString, "R%02d:", regist);
     }
   }
-  #endif // !OPTION_REGBROWSER
+  #endif // OPTION_REGBROWSER
 
   void registerBrowser(uint16_t unusedButMandatoryParameter) {
   #if defined(OPTION_REGBROWSER)
@@ -270,5 +270,5 @@
         }
       }
     }
-  #endif // !OPTION_REGBROWSER
+  #endif // OPTION_REGBROWSER
 }

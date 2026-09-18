@@ -17,6 +17,10 @@ This applies to human and automated contributors alike. If you are an agent, thi
   contains the maintainers' answer to most problems, and a second pattern for the same problem is reworked. Report the precedent, or its absence, with the diagnosis.
 - **Fresh idiomatic code only in large new blocks.** A new file or a new function follows this document from its first line. An edit inside existing code follows the
   code around it, even where that code is older than these rules.
+- **No space in a file name.** A new file, and any file you rename, takes hyphens or underscores between the words. Both are accepted. A file whose name contains a space and which
+  the task touches is reported to the maintainer with the name proposed for it, and it is renamed only once they agree. The references to it are corrected in the same change: the
+  build scripts, the `.py` and `.ltx` sources, the makefiles and every other place the old name is written. Only the group of files the task touches is renamed. Renaming every other
+  file in the tree is its own merge request and is not done along the way, unless the maintainer asks for it.
 - **Never hand-edit a generated file.** Everything in `src/generated/` comes out of the generators in `src/generateConstants`, `src/generateCatalogs`,
   `src/generateTests` and `src/generateTestPgms`. Change the generator and regenerate.
 
@@ -79,6 +83,12 @@ The arithmetic is the whole point of this calculator. This section is not negoti
   call does with it. A `static` pointer allocated once behind a NULL check is not a cache. It is one buffer for the whole program, and a second call that starts before
   the first has finished writes over the first call's numbers.
 - A hardware build is reported with its C47.pgm flash size.
+- **Every set of new items, is gated by an `OPTION_` macro**, defined in the common list at the top of `src/c47/defines.h` and undefined under `//Options common
+  to all hardware packages 1-4`, never inside one package block. `OPTION_INFSUMS` is the shape to copy, in `defines.h`, `items.c` and `solver/sumprod.c`: the item table
+  row stays, its function becoming `itemToBeCoded`, so the item is struck through on its menu and in the catalogue.
+- The merge request reports the package 4 flash figure with the option on and off, `make PKG=4 dmcp_pkg4` each time, and the difference replaces the `?` in the
+  `defines.h` comment. The ARM cross toolchain is required for this. A merge request without the figure is rejected. Any other route is a proposal to the project
+  owners, never a change.
 
 ## 7. Text, glyphs and items
 
@@ -193,3 +203,15 @@ that file, and a run driven from a memory of it produces a result nobody can tru
 8. A hard-coded item number.
 9. Tabs, four-space indent, or an opening brace on its own line.
 10. A banned word in a comment or in the merge request text.
+11. A new item without its `OPTION_` gate, or without its measured package 4 flash figure.
+
+## 12. Git and the merge request history
+
+- **The commits a merge request opens with are the commits it merges with.** The reviewer reads one history from the first reading to the last, and a correction
+  belongs in the commit that needs it rather than in a commit of its own.
+- **A correction made during review is pushed as a fixup commit**, `git commit --fixup=<sha>` against the commit being corrected. The branch is not force pushed
+  while a review is open, so the next reading covers only what changed since the last one, and the reading already done still applies.
+- **The fixups are folded in before the merge**, with `git rebase --autosquash <base>`, which puts each one into the commit it names and leaves the authored commits
+  and their notes as they are. Report in the merge request that it is done, and give the new head.
+- **Never replace a commit with a new one.** Dropping a commit and pushing a fresh one in its place discards the reading already done against it, and the merge
+  request then shows a diff nobody has looked at.

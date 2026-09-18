@@ -452,7 +452,7 @@ void Sett(int16_t grp) {
     if(!isR47FAM) {
       fnKeysManagement(ITM_RIBBON_C47PL);
     } else {
-      fnKeysManagement(ITM_RIBBON_R47PL);      
+      fnKeysManagement(ITM_RIBBON_R47PL);
     }
 
     itemToBeAssigned = ITM_op_j;
@@ -474,7 +474,7 @@ void Sett(int16_t grp) {
     fnRefreshState();
     screenUpdatingMode = SCRUPD_AUTO;
     refreshScreen(161);
-  #endif //#!OPTION_DEVPROFILES
+  #endif //OPTION_DEVPROFILES
   }
 
 
@@ -492,7 +492,7 @@ void Sett(int16_t grp) {
     fnRefreshState();
     screenUpdatingMode = SCRUPD_AUTO;
     refreshScreen(165);
-  #endif //!OPTION_DEVPROFILES
+  #endif //OPTION_DEVPROFILES
   }
 
 
@@ -738,7 +738,7 @@ uint8_t boundShortIntegerWordSize(uint8_t wordSize) {
 
 void updateShortIntegerMasks(void) {
   // Derive the word-size-dependent short-integer bit masks from the current shortIntegerWordSize. fnSetWordSize uses this when the size changes interactively;
-  // code that assigns shortIntegerWordSize directly (state-file restore, which stores neither mask) must call it too, so that shortIntegerMask and 
+  // code that assigns shortIntegerWordSize directly (state-file restore, which stores neither mask) must call it too, so that shortIntegerMask and
   // shortIntegerSignBit stay consistent with the word size.
   if(shortIntegerWordSize == 64) {
     shortIntegerMask    = -1;
@@ -949,6 +949,60 @@ void fnSetGRAMOD(uint16_t regist) {
     displayCalcErrorMessage(ERROR_OUT_OF_RANGE, ERR_REGISTER_LINE, REGISTER_X);
   }
 }
+
+
+
+#if defined(OPTION_LP_DP_TIMING)
+static void getPressFactor(int16_t factor) {
+  REAL_T_PTR(value, 75);
+
+  liftStack();
+  int32ToReal(10000 + factor, value);
+  value->exponent -= 2; // value = value / 10000 * 100
+  convertRealToResultRegister(value, REGISTER_X, amNone);
+  setSystemFlag(FLAG_ASLIFT);
+}
+
+
+
+static void setPressFactor(uint16_t regist, int16_t *factor) {
+  REAL_T_PTR(value, 75);
+  if(getRegisterAsReal(regist, value)) {
+    value->exponent += 2; // value = value * 10000 / 100
+    int32_t scaled = realToInt32C47(value, NULL);
+    if(scaled >= 4000 && scaled <= 15000) {
+      *factor = scaled - 10000;
+    }
+    else {
+      displayCalcErrorMessage(ERROR_OUT_OF_RANGE, ERR_REGISTER_LINE, REGISTER_X);
+    }
+  }
+}
+
+
+
+void fnGetLPFCT(uint16_t unusedButMandatoryParameter) {
+  getPressFactor(longPressFactor);
+}
+
+
+
+void fnSetLPFCT(uint16_t regist) {
+  setPressFactor(regist, &longPressFactor);
+}
+
+
+
+void fnGetDPFCT(uint16_t unusedButMandatoryParameter) {
+  getPressFactor(doublePressFactor);
+}
+
+
+
+void fnSetDPFCT(uint16_t regist) {
+  setPressFactor(regist, &doublePressFactor);
+}
+#endif // OPTION_LP_DP_TIMING
 
 
 
@@ -1527,6 +1581,8 @@ void resetOtherConfigurationStuff(bool_t allowUserKeys) {
   lastIntegerBase = 0;
   decodedIntegerBase = 0;
   graMod = 0;
+  longPressFactor = 0;
+  doublePressFactor = 0;
   timeLastOp = 0;
   timeLastOp0 = 0;
   timeLastOp1 = 0;
@@ -1605,7 +1661,7 @@ void doFnReset(uint16_t confirmation, bool_t autoSav) {
         globalRegister = malloc(sizeof(registerHeader_t) * NUMBER_OF_GLOBAL_REGISTERS);
         freeMemoryRegions = malloc(sizeof(freeMemoryRegion_t) * MAX_FREE_REGIONS);
       }
-    #endif // DMCP_BUILD && OLD_HW
+    #endif // !DMCP_BUILD || !OLD_HW
 
     freeMemoryRegions[0].blockAddress = TO_C47MEMPTR(ram + allReservedVariables[LAST_RESERVED_VARIABLE - FIRST_RESERVED_VARIABLE].header.pointerToRegisterData + REAL34_SIZE_IN_BLOCKS);
     freeMemoryRegions[0].sizeInBlocks = RAM_SIZE_IN_BLOCKS - freeMemoryRegions[0].blockAddress - 1; // - 1: one block for an empty program
@@ -1673,10 +1729,8 @@ void doFnReset(uint16_t confirmation, bool_t autoSav) {
       real34SetZero((real34_t *)TO_PCMEMPTR(allReservedVariables[i].header.pointerToRegisterData));
     }
 
-    // initialize the global registers
-    #if defined(DMCP_BUILD) && defined(OLD_HW)
-      memset(globalRegister, 0, sizeof(globalRegister));
-    #endif // DMCP_BUILD && OLD_HW
+    // initialize the global registers, including reserved header bits
+    memset(globalRegister, 0, sizeof(registerHeader_t) * NUMBER_OF_GLOBAL_REGISTERS);
     for(calcRegister_t regist=FIRST_GLOBAL_REGISTER; regist<=LAST_GLOBAL_REGISTER; regist++) {
       setRegisterDataType(regist, dtReal34, amNone);
       memPtr = allocC47Blocks(REAL34_SIZE_IN_BLOCKS);
@@ -1759,7 +1813,7 @@ void doFnReset(uint16_t confirmation, bool_t autoSav) {
     int32ToReal(-10, x_min);
     int32ToReal(10, x_max);
     realSetZero(y_min);
-    realCopy(const_1, y_max);
+    realSetOne(y_max);
 
 
 
@@ -1824,6 +1878,7 @@ void doFnReset(uint16_t confirmation, bool_t autoSav) {
     tam.mode = 0;
     catalog = CATALOG_NONE;
     memset(lastCatalogPosition, 0, NUMBER_OF_CATALOGS * sizeof(lastCatalogPosition[0]));
+    memset(retainedPageFirstItem, 0, NUMBER_OF_RETAINED_PAGE_MENUS * sizeof(retainedPageFirstItem[0]));
     lastDenominator = 4;
     temporaryInformation = TI_RESET;
 
@@ -1925,7 +1980,7 @@ void doFnReset(uint16_t confirmation, bool_t autoSav) {
       if(loadTestPrograms) {
         addTestPrograms();
       }
-    #endif // !OPTION_SAMPLEPGMS
+    #endif // OPTION_SAMPLEPGMS
 
     // Equation formulae
     allFormulae = NULL;
@@ -2166,7 +2221,7 @@ void runDMCPmenu(uint16_t confirmation) {
       clearScreen(200);
       screenUpdatingMode = SCRUPD_AUTO;
     }
-  #endif //!PC_BUILD
+  #endif //DMCP_BUILD
 }
 
 void activateUSBdisk(uint16_t confirmation) {
@@ -2180,7 +2235,7 @@ void activateUSBdisk(uint16_t confirmation) {
       clearScreen(201);
       screenUpdatingMode = SCRUPD_AUTO;
     }
-  #endif //!PC_BUILD
+  #endif //DMCP_BUILD
 }
 
 

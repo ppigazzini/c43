@@ -107,11 +107,11 @@ toggles between ``\texttt{from} $\to$ \texttt{to}'' and ``\texttt{to}
 $\to$ \texttt{from}'' soft-buttons in the conversion menus.
 \flag{CONVⓤⓢ} toggles between US and UK customary units.
 
-\paragraph{Custom MyMenu ribbon.} The \cmd{RIBBONS} menu (\gkey{KEYS}
-\cmd{RIBBONS}) has ten preset ribbons across two pages (\cmd{M.CPX},
-\cmd{M.ENG}, \cmd{M.FIN}, \cmd{M.SAV}, \cmd{M.C47}, \cmd{M.R47}, and
-the fuller \cmd{M.FIN+}/\cmd{M.SAV+}/\cmd{M.C47+}/\cmd{M.R47+} on
-page 2 --- see \autoref{ch:assignment}, \emph{The ten built-in
+\paragraph{Custom MyMenu ribbon.} The \menu{RIBBONS} menu (\gkey{KEYS}
+\cmdmenu{RIBBONS}) has ten preset ribbons (\cmd{M.CPX},
+\cmd{M.ENG}, \cmd{M.FIN}, \cmd{M.SAV}, \cmd{M.C47}, \cmd{M.R47}, 
+\cmd{M.FIN+}, \cmd{M.SAV+}, \cmd{M.C47+} and \cmd{M.R47+} --- 
+see \autoref{ch:assignment}, \emph{The ten built-in
 MyMenu ribbons}). Pick whichever fits the task, then customise the
 upper rows from there. \cmd{SAVEAUT} to keep.
 
@@ -125,10 +125,11 @@ no file I/O.
 preferred multiplication symbol; clear \flag{CPXmul} so the imaginary
 unit is appended without a multiplication mark.
 
-\paragraph{Proportional grouping for very long integers.}
-\cmdi{IPGRP1x}{IPGRP1x\,9}: the first group from the radix mark can run to nine
-digits before the next separator kicks in. Useful for displaying SSN
-or telephone numbers as continuous strings.
+\paragraph{Avoid a lone digit.}
+\cmdi{IPGRP1x}{IPGRP1x\,$n$} keeps a lone leading digit in the first group:
+when the integer part has one digit more than that group and the digit is
+$n$ or smaller, no separator is set, so \texttt{1\,234} displays as
+\texttt{1234}. With $n=9$ every four-digit number is unbroken.
 
 \section{Setting groups as named programs}
 

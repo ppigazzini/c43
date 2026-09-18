@@ -6,7 +6,7 @@
 # with `#` are comments.
 #
 # Use sparingly: every entry hides a real mismatch from review. Prefer
-# to (a) fix the wiki's \cmd{} arg to match refdb47, or (b) extend
+# to (a) fix the document's \cmd{} arg to match refdb47, or (b) extend
 # the canonicalisation table in refdb47-check-commands.py, or
 # (c) confirm with the firmware author that the prose is correct and
 # refdb47's catalog name is the one that needs updating.

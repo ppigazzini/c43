@@ -137,6 +137,10 @@ TO_QSPI const int16_t menu_INFO[]        = { ITM_VERS,                      ITM_
 
                                              ITM_GET_ADM,                   ITM_GET_ISM,                ITM_GET_REALDF,           ITM_GET_NDEC,          ITM_GET_DMX,                  ITM_GET_GRAMOD,
                                              ITM_SET_ADM,                   ITM_SET_ISM,                ITM_SET_REALDF,           ITM_SET_NDEC,          ITM_SET_DMX,                  ITM_SET_GRAMOD,
+                                             ITM_NULL,                      ITM_NULL,                   ITM_NULL,                 ITM_NULL,              ITM_NULL,                     ITM_NULL,
+
+                                             ITM_GET_LPFCT,                 ITM_GET_DPFCT,              ITM_NULL,                 ITM_NULL,              ITM_NULL,                     ITM_NULL,
+                                             ITM_SET_LPFCT,                 ITM_SET_DPFCT,              ITM_NULL,                 ITM_NULL,              ITM_NULL,                     ITM_NULL,
 };
 
 TO_QSPI const int16_t menu_INTS[]        = { ITM_A,                         ITM_B,                      ITM_C,                    ITM_D,                 ITM_E,                       ITM_F,
@@ -167,7 +171,7 @@ TO_QSPI const int16_t menu_STRUCTPGM[]   = { ITM_IF,                        ITM_
 #elif (!defined(OPTION_VECTOR) && (CALCMODEL != USER_R47))
   #define VF5      ITM_NULL
   #define VF6      ITM_DRG
-#endif
+#endif // (OPTION_VECTOR && (CALCMODEL == USER_R47))
 
 
 #if defined(OPTION_EIGEN)
@@ -184,7 +188,7 @@ TO_QSPI const int16_t menu_STRUCTPGM[]   = { ITM_IF,                        ITM_
 
 #if defined(OPTION_SLVP_POLY)
   #define ADV_SLVP ITM_SLVP
-#else // OPTION_SLVP: blank SLVP (SLVQ SLVC stay)
+#else // OPTION_SLVP_POLY: blank SLVP (SLVQ SLVC stay)
   #define ADV_SLVP ITM_NULL
 #endif // OPTION_SLVP_POLY
 
@@ -1317,6 +1321,19 @@ static void changeToPFN  (void);
 static void initVariableSoftmenu(int16_t menu);
 
 
+// Softmenus that reopen on the page last shown, regarless FLAG_MNUp1. cfg and state files write retainedPageFirstItem[]. A new softmenu is added at the end.
+TO_QSPI const int16_t retainedPageMenu[NUMBER_OF_RETAINED_PAGE_MENUS] = { -MNU_TVM, -MNU_UNITCONV };
+
+static int16_t *retainedPageSlot(int16_t menuItem) {
+  for(size_t i=0; i<sizeof(retainedPageMenu)/sizeof(int16_t); i++) {
+    if(retainedPageMenu[i] == menuItem) {
+      return retainedPageFirstItem + i;
+    }
+  }
+  return NULL;
+}
+
+
 
 void fnOpenMenu(uint16_t menu) {
   int16_t i, numItems;
@@ -1360,6 +1377,10 @@ void fnOpenMenu(uint16_t menu) {
     }
     else {
       lastCatalogPosition[catalog] = 18 * (menuPageNumber-1);          // To open the menu at the right page
+    }
+    int16_t *retainedPage = retainedPageSlot(-menu);
+    if(retainedPage != NULL) {
+      *retainedPage = lastCatalogPosition[catalog];                    // MENU sets the page a retained-page softmenu reopens on
     }
     showSoftmenu(-menu);
     lastCatalogPosition[CATALOG_NONE] = 0;                           // Return to default page for non catalog menus
@@ -1963,16 +1984,6 @@ bool_t maxfgLines(int16_t y) {
   }
 
 
-  void greyRect(int16_t x, int16_t y, int16_t dx, int16_t dy) {
-    int16_t col, row;
-    for(row=y; row<dy+y; row++) {
-      for(col=x+mod(x+row, 2); col<dx+x; col+=2) {
-        setBlackPixel(col, row);
-      }
-    }
-  }
-
-
   static void buildConversionLabel(char *dst, const char *src) {
     dst[0] = 0;
     stringCopy(dst, src);
@@ -2033,10 +2044,20 @@ bool_t maxfgLines(int16_t y) {
 
 
 static inline void drawKeyFrame(int16_t x1, int16_t x2, int16_t y1, int16_t y2, videoMode_t videoMode, bool_t topLine, bool_t bottomLine) {
-  // Draw the frame
+  // Draw the dotted frame and fill the inside, one bitblt24 copy per 24 columns of a row
   int16_t grx1 = max(0, x1), gry1 = y1 + (!bottomLine);
-  greyRect(grx1, gry1, min(x2+1, SCREEN_WIDTH) - grx1, min(y2 + topLine, SCREEN_HEIGHT) - gry1);
-  lcd_fill_rect(x1 + 1, y1 + 1, min(x2, SCREEN_WIDTH) - x1 - 1, min(y2, SCREEN_HEIGHT) - y1 - 1, (videoMode == vmNormal ? LCD_SET_VALUE : LCD_EMPTY_VALUE));
+  int16_t grx2 = min(x2+1, SCREEN_WIDTH), gry2 = min(y2 + topLine, SCREEN_HEIGHT);
+  for(int16_t col = grx1; col < grx2; col += 24) {
+    int16_t w = min(24, grx2 - col);
+    uint32_t inside = (0xFFFFFFu >> max(0, x1 + 1 - col)) & ~(0xFFFFFFu >> min(24, x2 - col));  // columns x1+1 to x2-1
+    for(int16_t row = gry1; row < gry2; row++) {
+      uint32_t bits = 0xAAAAAAu >> ((col + row) & 1);
+      if(row != y1 && row != y2) {
+        bits = (bits & ~inside) | (videoMode == vmNormal ? 0u : inside);
+      }
+      bitblt24(col, w, row, bits >> (24 - w), BLT_OR, BLT_SET);
+    }
+  }
 }
 
 
@@ -2784,7 +2805,7 @@ bool_t savedspace(int16_t itemNr) {  //strike out all SAVED_SPACE items
       case ITM_AMORT_PRN:
       case ITM_AMORT_BAL:
       case ITM_AMORT_NXT:
-    #endif // OPTION_TVM_AMORT
+    #endif // !OPTION_TVM_AMORT
 
     #if !defined(OPTION_ORTHO)
       case -MNU_ORTHOG:
@@ -2795,16 +2816,16 @@ bool_t savedspace(int16_t itemNr) {  //strike out all SAVED_SPACE items
       case ITM_Tn     :
       case ITM_Un     :
       case ITM_HNP    :
-    #endif // OPTION_ORTHO
+    #endif // !OPTION_ORTHO
 
     #if !defined(OPTION_STOPWATCH)
       case ITM_TIMER  :
-    #endif // OPTION_STOPWATCH
+    #endif // !OPTION_STOPWATCH
 
     #if !defined(OPTION_BESSEL)
       case ITM_JYX    :
       case ITM_YYX    :
-    #endif // OPTION_BESSEL
+    #endif // !OPTION_BESSEL
 
     #if !defined(OPTION_PRIME)
       case ITM_NEXTP  :
@@ -2857,7 +2878,7 @@ bool_t savedspace(int16_t itemNr) {  //strike out all SAVED_SPACE items
     #if !defined(OPTION_SLVP_POLY)
       case ITM_SLVP:
       case ITM_VtoEQ:
-    #endif // !OPTION_SLVP
+    #endif // !OPTION_SLVP_POLY
 
     #if !defined(OPTION_ELLIPTIC)
       case -MNU_ELLIPT:
@@ -2876,19 +2897,19 @@ bool_t savedspace(int16_t itemNr) {  //strike out all SAVED_SPACE items
       case ITM_THtoM:
       case ITM_MtoTH:
       case ITM_ELLIPSE:
-    #endif // OPTION_ELLIPTIC
+    #endif // !OPTION_ELLIPTIC
 
 
     #if !(defined(OPTION_VECTOR) || defined(OPTION_ELEC))
       case ITM_STKTO3x1   :
       case ITM_3x1TOSTK   :
-    #endif //OPTION_VECTOR; OPTION_ELEC
+    #endif //!(OPTION_VECTOR || OPTION_ELEC)
 
 
     #if !(defined(OPTION_SLVQ_SLVC))
       case ITM_SLVC:
       case ITM_SLVQ:
-    #endif //OPTION_SLV_ZETA_BETA
+    #endif //!OPTION_SLVQ_SLVC
 
 
     #if !defined(OPTION_ZETA_BETA)
@@ -2991,7 +3012,7 @@ bool_t savedspace(int16_t itemNr) {  //strike out all SAVED_SPACE items
       case  ITM_TX      :
       case  ITM_TUX     :
       case  ITM_TM1P    :
-    #endif // !OPTION_DIST_2
+    #endif // !OPTION_DIST_B
 
 
     #if !defined(OPTION_DIST_D)   // Gev, Pareto, Uniform, Discr Uniform
@@ -3019,7 +3040,7 @@ bool_t savedspace(int16_t itemNr) {  //strike out all SAVED_SPACE items
       case ITM_DISUNIFORML:
       case ITM_DISUNIFORMU:
       case ITM_DISUNIFORMI:
-    #endif // !OPTION_DIST_3
+    #endif // !OPTION_DIST_D
 
     #if !defined(OPTION_DIST_NORMAL)
       case -MNU_NORML :
@@ -3041,7 +3062,7 @@ bool_t savedspace(int16_t itemNr) {  //strike out all SAVED_SPACE items
       case ITM_HYPERP:   case ITM_HYPER:   case ITM_HYPERU:   case ITM_HYPERM1:
       case ITM_POISSP:   case ITM_POISS:   case ITM_POISSU:   case ITM_POISSM1:
       case ITM_GEOMP:    case ITM_GEOM:    case ITM_GEOMU:    case ITM_GEOMM1 :
-    #endif // !OPTION_DIST_1
+    #endif // !OPTION_DIST_C
 
     case 9999: return true;  break;
     default:   return false; break;
@@ -3761,6 +3782,7 @@ void showSoftmenuCurrentPart(void) {
 
     softmenuStack[0].softmenuId = softmenuId;
     softmenuStack[0].firstItem = lastCatalogPosition[catalog];
+    lastCatalogPosition[CATALOG_NONE] = 0;                                                             // a page taken from the stack above is for this softmenu only, not for the next one pushed
     softmenuStack[0].userMenuId = userMenuId;
     softmenuStack[0].calcMode = calcMode;
 
@@ -3772,6 +3794,12 @@ void showSoftmenuCurrentPart(void) {
       softmenuStack[0].firstItem = getSystemFlag(FLAG_US) ? 18 : 0;
     }
 
+
+    const int16_t *retainedPage = retainedPageSlot(softmenu[softmenuId].menuItem);
+    const int16_t numItems = (softmenuId < NUMBER_OF_DYNAMIC_SOFTMENUS ? dynamicSoftmenu[softmenuId].numItems : softmenu[softmenuId].numItems);
+    if(retainedPage != NULL && *retainedPage >= 0 && *retainedPage < numItems) {   // a retained-page softmenu opens on its own last page, whatever FLAG_MNUp1 is; a page it does not have is ignored
+      softmenuStack[0].firstItem = *retainedPage;
+    }
 
     doRefreshSoftMenu = true;     //dr
   }
@@ -4252,6 +4280,11 @@ void showSoftmenuCurrentPart(void) {
     else if(catalog == CATALOG_aint) {
       lastCatalogPosition[CATALOG_AINT] = softmenuStack[0].firstItem;
     }
+
+    int16_t *retainedPage = retainedPageSlot(softmenu[softmenuStack[0].softmenuId].menuItem);
+    if(retainedPage != NULL) {                                         // menuUp() and menuDown() call this after every page change
+      *retainedPage = softmenuStack[0].firstItem;
+    }
   }
 
   bool_t currentSoftmenuScrolls(void) {
@@ -4412,7 +4445,7 @@ void fnMenuDump(uint16_t menu, uint16_t item, uint16_t newFilenameformat, const 
 
   fwrite("BM", 1, 2, bmp);        // Offset 0x00  0  BMP header
 
-  uint32 = (SCREEN_WIDTH/8 * (SCREEN_HEIGHT-171)) + 610;
+  uint32 = ((SCREEN_WIDTH/8 + 2) * (SCREEN_HEIGHT-171)) + 0x82;
   fwrite(&uint32, 1, 4, bmp);     // Offset 0x02  2  File size
 
   uint32 = 0;

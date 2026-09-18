@@ -31,7 +31,7 @@
     #define PRIu8 "u"
     #undef PRIi8
     #define PRIi8 "i"
-  #endif // DMCP_BUILD && OLD_HW
+  #endif // DMCP_BUILD
 
   #if !defined(GENERATE_CATALOGS) && !defined(GENERATE_CONSTANTS) && !defined(GENERATE_TESTPGMS)
     #include <gmp.h>
@@ -459,6 +459,7 @@
   extern int16_t                rbrRegister;
   extern int16_t                catalog;
   extern int16_t                lastCatalogPosition[NUMBER_OF_CATALOGS];
+  extern int16_t                retainedPageFirstItem[NUMBER_OF_RETAINED_PAGE_MENUS];
   extern int16_t                lastKeyItemDetermined;
   extern bool_t                 lastUserMode;                 //used in btnReleased and btnFnReleased
   extern int16_t                lastItem;                     //used in btnReleased, for CM_ASN_BROWSER and SHOW/SCREENDUMP
@@ -491,6 +492,10 @@
   extern int16_t                lastT_cursorPos;
   extern int16_t                displayAIMbufferoffset;       //JMCURSOR
   extern uint16_t               showRegis;                    //JMSHOW
+  #if defined(OPTION_MX_SHOW)
+    extern uint8_t              showMatrixUserDisplayFormat;  // the user format, stashed for SHOW
+    extern uint8_t              showMatrixUserDisplayFormatDigits;
+  #endif // OPTION_MX_SHOW
   extern uint8_t                overrideShowBottomLine;
   extern int16_t                ListXYposition;               //JM
   extern uint8_t                DRG_Cycling;                  //JM
@@ -569,6 +574,8 @@
   extern uint32_t               firstGregorianDay;
   extern uint32_t               denMax;
   extern uint8_t                graMod;
+  extern int16_t                longPressFactor;               // LPFCT minus 1, times 10000
+  extern int16_t                doublePressFactor;             // DPFCT minus 1, times 10000
   extern uint32_t               lastDenominator;
   extern uint32_t               lastIntegerBase;
   extern uint32_t               decodedIntegerBase;
@@ -615,6 +622,12 @@
   #define stateFileNameVarLength 20
   extern  char                  lastStateFileOpened[stateFileNameVarLength+12];
   extern  char                  fileNameSelected[stateFileNameVarLength];
+
+  #if defined(PC_BUILD)
+    extern char                 lastFolderData[C47_PATH_MAX];                    // folder the file chooser was left in, one per group of disk functions, saved in backup.cfg
+    extern char                 lastFolderState[C47_PATH_MAX];                   // empty means the group has no folder yet, so the chooser opens on the default folder
+    extern char                 lastFolderPrograms[C47_PATH_MAX];
+  #endif // PC_BUILD
 
   extern char                   filename_csv[FILENAMELEN]; //JMMAX                //JM_CSV
   extern uint32_t               mem__32;                                          //JM_CSV

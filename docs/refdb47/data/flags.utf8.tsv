@@ -39,8 +39,8 @@ C47	32773	0x8005	FLAG_CPXj	CPXj	system	And TDM24 MUST be	SET for displaying ⅉ 
 C47	32774	0x8006	FLAG_POLAR	POLAR	system	the first.	SET for polar notation ; CLEAR for rectangular notation
 C47	32775	0x8007	FLAG_FRACT	FRACT	system		SET for fractions mode ; CLEAR for fractions mode inactive
 C47	32776	0x8008	FLAG_PROPFR	PROPFR	system		SET for proper fractions (mixed fractions) ; CLEAR for improper fractions
-C47	32777	0x8009	FLAG_DENANY	DENANY	system		SET for any denominator (up to value set interactively from menu DISP (DMX TAM variant) and from menu [INFO.3] f F5 (DMX)) in fraction display mode ; CLEAR for fixed denominator in fraction display mode
-C47	32778	0x800a	FLAG_DENFIX	DENFIX	system		SET for fixed denominator (set interactively from menu DISP (DMX TAM variant) and from menu [INFO.3] f F5 (DMX)) in fraction display mode ; CLEAR for any denominator in fraction display mode
+C47	32777	0x8009	FLAG_DENANY	DENANY	system		SET for any denominator (up to value set interactively from menu DISP (DMX TAM variant) and from menu [INFO.3] f F5 (DMXX)) in fraction display mode ; CLEAR for fixed denominator in fraction display mode
+C47	32778	0x800a	FLAG_DENFIX	DENFIX	system		SET for fixed denominator (set interactively from menu DISP (DMX TAM variant) and from menu [INFO.3] f F5 (DMXX)) in fraction display mode ; CLEAR for any denominator in fraction display mode
 C47	32779	0x800b	FLAG_CARRY	CARRY	system		SET for carry (bit) ; CLEAR for carry (bit) inactive
 C47	32780	0x800c	FLAG_OVERFLOW	OVERFLOW	system		SET for overflow ; CLEAR for no overflow
 C47	32781	0x800d	FLAG_LEAD0	LEAD0	system		SET for leading zeros (shortint bases 2, 4, 8, 16) ; CLEAR for no leading zeros (shortint bases 2, 4, 8, 16)

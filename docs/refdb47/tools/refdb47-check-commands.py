@@ -6,7 +6,7 @@ against refdb47.
 Scans the supplied `.tex` file(s) for `\\cmd{NAME}`, `\\cmdM{NAME}`,
 and `\\cmdmenu{NAME}` calls, canonicalises each NAME from LaTeX-math
 markup to Unicode, and looks up the result in
-`input/refdb47/items.utf8.tsv`. `\\cmd` and `\\cmdM` are both matched
+`docs/refdb47/data/items.utf8.tsv`. `\\cmd` and `\\cmdM` are both matched
 against `catalog_name` ∪ `softmenu_name` (lenient: this is the
 historical behaviour and tolerates pre-migration soft-menu uses still
 wrapped in `\\cmd`; the only difference between them is that `\\cmdM`
@@ -135,7 +135,7 @@ _LATEX_MAP: dict[str, str] = {
     ",": "", "!": "", ";": "", ":": "", "quad": " ", "qquad": "  ",
 }
 
-# `\mathbb{X}` blackboard-bold mapping — small set covering the wiki's
+# `\mathbb{X}` blackboard-bold mapping — small set covering the manual's
 # actual uses (complex/vector spaces).
 #
 # D and T are not really blackboard-bold anything; they are the
@@ -149,9 +149,9 @@ _LATEX_MAP: dict[str, str] = {
 #      ITM_TIMEQ "ℸ?") — a Hebrew letter, not a mathbb T at all. The
 #      manual's `\mathbb{T}` is prose shorthand for this glyph, not a
 #      claim that it looks like one; recognising it here is a lookup
-#      fix, not an endorsement of the spelling — see tex/TODO.md if
-#      that pairing (Date "ⅅ" but Time written as though it matched)
-#      is ever worth revisiting in the prose itself.
+#      fix, not an endorsement of the spelling, in case that pairing
+#      (Date "ⅅ" but Time written as though it matched) is ever worth
+#      revisiting in the prose itself.
 _MATHBB: dict[str, str] = {
     "C": "ℂ", "R": "ℝ", "N": "ℕ", "Z": "ℤ", "Q": "ℚ",
     "V": "𝕍", "H": "ℍ", "D": "ⅅ", "T": "ℸ",
@@ -337,7 +337,7 @@ def _canon_math_atom(atom: str) -> str:
     # interword space, unlike the `\,`-family spacing macros stripped
     # below (which type as *no* space). Firmware names that contain a
     # literal space (e.g. ITM_USER_R47f_g "f g", ITM_USER_R47fg_bk
-    # "_f^g ▢") are sometimes written with `~` in the wiki to prevent
+    # "_f^g ▢") are sometimes written with `~` in the manual to prevent
     # an awkward line break, so it must canonicalise to " ", not be
     # dropped — 18-userassign.tex:273-274.
     atom = atom.replace("~", " ")
@@ -773,7 +773,7 @@ def load_ignore(ignore_file: Path | None) -> set[str]:
 
 # `\cmd{FIX\,n}`, `\cmd{D.MAX = 64}`, `\cmd{IPGRP1\,3}` — the prose is
 # correct (FIX genuinely takes an argument, and "FIX n" is the manual's
-# own documented idiom, AUTHORS-manual.md §*Wrap on-device verb names*)
+# own documented idiom, docs/manual/doc/authoring.md §*Wrap on-device verb names*)
 # but the checker only knows the bare catalog/softmenu name, so every
 # one of these failed as UNKNOWN purely because of the trailing value.
 # Recognised here rather than silenced — a hit is still reported, as
@@ -864,7 +864,7 @@ def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument(
         "--items",
-        default="input/refdb47/items.utf8.tsv",
+        default=str(Path(__file__).resolve().parent.parent / "data" / "items.utf8.tsv"),
         help="path to refdb47's items.utf8.tsv",
     )
     p.add_argument(
@@ -875,12 +875,12 @@ def main(argv: list[str] | None = None) -> int:
     )
     p.add_argument(
         "--ignore",
-        default="tools/cmd-ignore.txt",
+        default=str(Path(__file__).resolve().parent / "cmd-ignore.txt"),
         help="whitelist file (one entry per line, # for comments)",
     )
     p.add_argument(
         "--menus",
-        default="input/refdb47/menus.utf8.tsv",
+        default=str(Path(__file__).resolve().parent.parent / "data" / "menus.utf8.tsv"),
         help=(
             "path to refdb47's menus.utf8.tsv, used only to recognise "
             "softmenus.c array identifiers. Optional: without it a bad "
@@ -889,7 +889,7 @@ def main(argv: list[str] | None = None) -> int:
     )
     p.add_argument(
         "--menu-ignore",
-        default="tools/menu-ignore.txt",
+        default=str(Path(__file__).resolve().parent / "menu-ignore.txt"),
         help=(
             "whitelist for \\menu{}/\\menuat{} args. Separate from "
             "--ignore on purpose: the manual names menu *pages* and "
