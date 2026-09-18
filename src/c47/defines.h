@@ -61,6 +61,7 @@
 #define OPTION_SLVQ_SLVC               //                   // SLVQ, SLVC quadratic and cubic roots
 #define OPTION_SLVP_POLY               //                   // SLVP general polynomial roots (companion matrix through the EIGEN QR solver; requires OPTION_EIGEN)
 #define OPTION_INFSUMS                 // TEMPORARY         // Infinity sum with the early stop; the plain programmable sum and product stay
+#define OPTION_LP_DP_TIMING            //                   // LP%, DP% long press and double press timing in percent
 #define OPTION_ELLIPTIC                //                   // Elliptic functions
 #define OPTION_BESSEL                  //                   // Bessel functions
 #define OPTION_ORTHO                   //                   // Orthogonal-polynomials menu (ORTHO)
@@ -295,6 +296,7 @@
             #undef  OPTION_VECTOR        // ✓ 13672 bytes // Vector 12952 saving if ELEC is not in; 9568 saving if ELEC is in
             #undef  OPTION_SLVP_POLY     // ✓  2024 bytes // SLVP general polynomial roots (companion matrix through the EIGEN QR solver)
             #undef  OPTION_INFSUMS       // ?   400 bytes // Infinity sum with the early stop; the plain programmable sum and product stay
+            #undef  OPTION_LP_DP_TIMING  // ✓   296 bytes // LP%, DP% long press and double press timing in percent
             #undef  OPTION_STRUCTURED_PGM// ✓  5873 bytes // The DM42 can include STRUCT at 10 nesting levels, 4 FOR loops, and 10 IF, 10 DO and 10 REPEAT numbers
             #undef  OPTION_ALGDEP        // ✓  3896 bytes // Without x->POLY, V->SUM=0 algebraic number identification
             #undef  OPTION_MX_SHOW       // ✓  5408 bytes // Matrix SHOW off: 9 rows not 11, no rolled out [[...] [...]], vector on one line, 15 digits not 34, ALL not user format, no per line SIG

@@ -1367,10 +1367,10 @@
 #define ITM_1325                    1325 // General items / any items spare
 #define ITM_1326                    1326 // General items / any items spare
 #define ITM_1327                    1327 // General items / any items spare
-#define ITM_1328                    1328 // General items / any items spare
-#define ITM_1329                    1329 // General items / any items spare
-#define ITM_1330                    1330 // General items / any items spare
-#define ITM_1331                    1331 // General items / any items spare
+#define ITM_GET_LPFCT               1328
+#define ITM_SET_LPFCT               1329
+#define ITM_GET_DPFCT               1330
+#define ITM_SET_DPFCT               1331
 #define ITM_1332                    1332 // General items / any items spare
 #define ITM_1333                    1333 // General items / any items spare
 #define ITM_BASEMENU                1334

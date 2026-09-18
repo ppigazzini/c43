@@ -1665,6 +1665,10 @@ bool_t isFunctionOldParam16(uint16_t func) {
   void fnGetADM                   (uint16_t unusedButMandatoryParameter) {}
   void fnGetGRAMOD                (uint16_t unusedButMandatoryParameter) {}
   void fnSetGRAMOD                (uint16_t unusedButMandatoryParameter) {}
+  void fnGetLPFCT                 (uint16_t unusedButMandatoryParameter) {}
+  void fnSetLPFCT                 (uint16_t unusedButMandatoryParameter) {}
+  void fnGetDPFCT                 (uint16_t unusedButMandatoryParameter) {}
+  void fnSetDPFCT                 (uint16_t unusedButMandatoryParameter) {}
   void fnSetADM                   (uint16_t unusedButMandatoryParameter) {}
   void fnSetISM                   (uint16_t unusedButMandatoryParameter) {}
   void fnGetREALDF                (uint16_t unusedButMandatoryParameter) {}
@@ -1840,6 +1844,20 @@ bool_t isFunctionOldParam16(uint16_t func) {
   #define INF_FNCT           CAT_NONE
   #define INF_TM             NOPARAM
 #endif //OPTION_INFSUMS
+
+#if defined(OPTION_LP_DP_TIMING)
+  #define LPDP_fnGetLP       fnGetLPFCT
+  #define LPDP_fnSetLP       fnSetLPFCT
+  #define LPDP_fnGetDP       fnGetDPFCT
+  #define LPDP_fnSetDP       fnSetDPFCT
+  #define LPDP_CAT           CAT_FNCT
+#else //OPTION_LP_DP_TIMING
+  #define LPDP_fnGetLP       itemToBeCoded
+  #define LPDP_fnSetLP       itemToBeCoded
+  #define LPDP_fnGetDP       itemToBeCoded
+  #define LPDP_fnSetDP       itemToBeCoded
+  #define LPDP_CAT           CAT_NONE
+#endif //OPTION_LP_DP_TIMING
 
 
 
@@ -3225,10 +3243,10 @@ TO_QSPI const item_t indexOfItems[] = {
 /* 1325 */  { itemToBeCoded,                   NOPARAM,                     "1325",                                        "1325",                                        (0 << TAM_MAX_BITS) |     0, CAT_FREE | SLS_UNCHANGED | US_UNCHANGED | EIM_DISABLED | PTP_DISABLED     | HG_ENABLED         },
 /* 1326 */  { itemToBeCoded,                   NOPARAM,                     "1326",                                        "1326",                                        (0 << TAM_MAX_BITS) |     0, CAT_FREE | SLS_UNCHANGED | US_UNCHANGED | EIM_DISABLED | PTP_DISABLED     | HG_ENABLED         },
 /* 1327 */  { itemToBeCoded,                   NOPARAM,                     "1327",                                        "1327",                                        (0 << TAM_MAX_BITS) |     0, CAT_FREE | SLS_UNCHANGED | US_UNCHANGED | EIM_DISABLED | PTP_DISABLED     | HG_ENABLED         },
-/* 1328 */  { itemToBeCoded,                   NOPARAM,                     "1328",                                        "1328",                                        (0 << TAM_MAX_BITS) |     0, CAT_FREE | SLS_UNCHANGED | US_UNCHANGED | EIM_DISABLED | PTP_DISABLED     | HG_ENABLED         },
-/* 1329 */  { itemToBeCoded,                   NOPARAM,                     "1329",                                        "1329",                                        (0 << TAM_MAX_BITS) |     0, CAT_FREE | SLS_UNCHANGED | US_UNCHANGED | EIM_DISABLED | PTP_DISABLED     | HG_ENABLED         },
-/* 1330 */  { itemToBeCoded,                   NOPARAM,                     "1330",                                        "1330",                                        (0 << TAM_MAX_BITS) |     0, CAT_FREE | SLS_UNCHANGED | US_UNCHANGED | EIM_DISABLED | PTP_DISABLED     | HG_ENABLED         },
-/* 1331 */  { itemToBeCoded,                   NOPARAM,                     "1331",                                        "1331",                                        (0 << TAM_MAX_BITS) |     0, CAT_FREE | SLS_UNCHANGED | US_UNCHANGED | EIM_DISABLED | PTP_DISABLED     | HG_ENABLED         },
+/* 1328 */  { LPDP_fnGetLP,                    NOPARAM,                     "LP%#",                                        "LP%#",                                        (0 << TAM_MAX_BITS) |     0, LPDP_CAT | SLS_ENABLED   | US_ENABLED   | EIM_DISABLED | PTP_NONE         | HG_ENABLED         | RESULT_IN_X },
+/* 1329 */  { LPDP_fnSetLP,                    REGISTER_X,                  "LP%",                                         "LP%",                                         (0 << TAM_MAX_BITS) |    99, LPDP_CAT | SLS_ENABLED   | US_ENABLED   | EIM_DISABLED | PTP_NONE         | HG_ENABLED         | RESULT_IN_X },
+/* 1330 */  { LPDP_fnGetDP,                    NOPARAM,                     "DP%#",                                        "DP%#",                                        (0 << TAM_MAX_BITS) |     0, LPDP_CAT | SLS_ENABLED   | US_ENABLED   | EIM_DISABLED | PTP_NONE         | HG_ENABLED         | RESULT_IN_X },
+/* 1331 */  { LPDP_fnSetDP,                    REGISTER_X,                  "DP%",                                         "DP%",                                         (0 << TAM_MAX_BITS) |    99, LPDP_CAT | SLS_ENABLED   | US_ENABLED   | EIM_DISABLED | PTP_NONE         | HG_ENABLED         | RESULT_IN_X },
 /* 1332 */  { itemToBeCoded,                   NOPARAM,                     "1332",                                        "1332",                                        (0 << TAM_MAX_BITS) |     0, CAT_FREE | SLS_UNCHANGED | US_UNCHANGED | EIM_DISABLED | PTP_DISABLED     | HG_ENABLED         },
 /* 1333 */  { itemToBeCoded,                   NOPARAM,                     "1333",                                        "1333",                                        (0 << TAM_MAX_BITS) |     0, CAT_FREE | SLS_UNCHANGED | US_UNCHANGED | EIM_DISABLED | PTP_DISABLED     | HG_ENABLED         },
 /* 1334 */  { fnBaseMenu,                      NOPARAM,                     "MyMenu",                                      "MyM",                                         (0 << TAM_MAX_BITS) |     0, CAT_NONE | SLS_UNCHANGED | US_UNCHANGED | EIM_DISABLED | PTP_DISABLED     | HG_ENABLED         },

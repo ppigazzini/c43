@@ -316,6 +316,8 @@ calcRegister_t         graphVariabl1;
 uint32_t               firstGregorianDay;
 uint32_t               denMax;
 uint8_t                graMod;
+int16_t                longPressFactor;
+int16_t                doublePressFactor;
 uint32_t               lastDenominator = 4;
 uint32_t               lastIntegerBase;
 uint32_t               decodedIntegerBase;
