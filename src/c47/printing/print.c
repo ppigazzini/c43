@@ -963,6 +963,49 @@ static void _complex34ToPrintString(real34_t *registReal34, real34_t *registImag
 }
 
 //
+//  Pad the value already built in tmpString and send it to the paper
+//
+
+static void _printTmpString(const char *label, printArea_t where) {
+  if(label == NULL && (where == LINE_FULL || (where == LINE_NOLF))) {     // Padding for PRX
+    uint16_t i, padding;
+    uint16_t glen = stringGlyphLength(tmpString);
+    if((where == LINE_NOLF) && (glen < 17)) {
+      padding = 17 - glen;
+      printTab(padding * 7 - 1);
+    }
+
+    if(glen > 17) {
+      glen = glen % 24;
+      padding = (glen <= 17 ? 17 - glen : 24 - (glen - 17));
+      for(i=0; i < padding; i++) {
+        strcat(tmpString, " ");  // pad string to ensure "***" will be right aligned
+      }
+    }
+
+    if(where == LINE_FULL) {
+      strcpy(tmpString + strlen(tmpString), "    ***");   // End line with "    ***" as on the HP-41 and 42
+    }
+  }
+
+  switch(where) {
+    case LINE_FULL:
+    case LINE_RIGHT:
+      printJustified(tmpString);
+      break;
+    case LINE_LEFT:
+      printJustifiedLeft(tmpString);
+      break;
+    case LINE_NOLF:
+    case LINE_ASIS:
+      printLine(tmpString, 0);
+      break;
+    default:
+      printJustified(tmpString);
+  }
+}
+
+//
 //  Print a single register
 //
 void printReg(uint16_t regist, const char *label, bool_t eq, printArea_t where, bool prSigma) {
@@ -1094,42 +1137,7 @@ void printReg(uint16_t regist, const char *label, bool_t eq, printArea_t where, 
       break;
   }
 
-  if(label == NULL && (where == LINE_FULL || (where == LINE_NOLF))) {     // Padding for PRX
-    uint16_t i, padding;
-    uint16_t glen = stringGlyphLength(tmpString);
-    if((where == LINE_NOLF) && (glen < 17)) {
-      padding = 17 - glen;
-      printTab(padding * 7 - 1);
-    }
-
-    if(glen > 17) {
-      glen = glen % 24;
-      padding = (glen <= 17 ? 17 - glen : 24 - (glen - 17));
-      for(i=0; i < padding; i++) {
-        strcat(tmpString, " ");  // pad string to ensure "***" will be right aligned
-      }
-    }
-
-    if(where == LINE_FULL) {
-      strcpy(tmpString + strlen(tmpString), "    ***");   // End line with "    ***" as on the HP-41 and 42
-    }
-  }
-
-  switch(where) {
-    case LINE_FULL:
-    case LINE_RIGHT:
-      printJustified(tmpString);
-      break;
-    case LINE_LEFT:
-      printJustifiedLeft(tmpString);
-      break;
-    case LINE_NOLF:
-    case LINE_ASIS:
-      printLine(tmpString, 0);
-      break;
-    default:
-      printJustified(tmpString);
-  }
+  _printTmpString(label, where);
 }
 
 
@@ -2357,6 +2365,14 @@ void fnP_All_Regs(uint16_t option) {
         printReg(REGISTER_X, NULL, false, LINE_FULL, false );  // Print register X without name header
         break;
 
+      case PRN_XFN:
+        #if defined(OPTION_XFN_1000)
+          if(registerFMAOutputPlainString(REGISTER_X, "", tmpString)) {  // every digit of X x Y + Z, the string the .d47 export writes
+            _printTmpString(NULL, LINE_FULL);                            // wraps over paper lines the way a long integer does under PRN_Xr
+          }
+        #endif // OPTION_XFN_1000
+        break;
+
       case PRN_STK:
         _printRegRange(getSystemFlag(FLAG_SSIZE8) ? REGISTER_D : REGISTER_T, REGISTER_X);
         break;
@@ -2539,6 +2555,15 @@ void fnP_All_Regs(uint16_t option) {
 
       case PRN_Xr:
         stackregister_csv_out(REGISTER_X, REGISTER_X, !ONELINE);
+        break;
+
+      case PRN_XFN:
+        #if defined(OPTION_XFN_1000)
+          if(registerFMAOutputPlainString(REGISTER_X, "", tmpString)) {
+            export_append_line(tmpString);                               // one row, every digit of X x Y + Z
+            export_append_line(CSV_NEWLINE);
+          }
+        #endif // OPTION_XFN_1000
         break;
 
       case PRN_TMP:
