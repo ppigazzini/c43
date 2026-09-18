@@ -286,7 +286,7 @@ X holds angle tag   & \texttt{.ms}           & corresponding Time (Angle $\to$ T
 \end{tabular}
 
 \begin{note}
-\texttt{1.3} can only mean ``1\,h\,30'' when typed in NIM (number
+\texttt{1.3} can only mean \enquote{1\,h\,30} when typed in NIM (number
 input mode). Once the number is closed and lives in X, \texttt{1.3}
 means $1.3$ decimal --- the sexagesimal interpretation is lost.
 This is the reason \cmd{.ms} needs both NIM and X variants.
@@ -550,7 +550,7 @@ defining ellipse), used in many classic textbooks;
 (\texttt{EllipticE}, \texttt{JacobiSN}, \dots), and most modern
 references.
 \end{itemize}
-A book table that says ``\,$\mathrm{sn}(u, k=0.5) = 0.70421$\,'' is
+A book table that says \enquote{\,$\mathrm{sn}(u, k=0.5) = 0.70421$\,} is
 \emph{not} reproduced directly by \texttt{0.5\,sn(u,m)} on the
 calculator --- that returns 0.69093, because the calculator treats
 0.5 as $m$. The correct keystroke for the book example is
@@ -620,7 +620,7 @@ XFN numbers occupy three stack registers at once:
 \item the $X$ register holds a 34-digit Real multiplier
 ($\sim 10^{-999}$\,\dots$10^{+999}$);
 \item the $Z$ register holds a 34-digit Real \emph{addition} term ---
-the ``guard'' value that survives chained operations.
+the \enquote{guard} value that survives chained operations.
 \end{itemize}
 The numerical value is $X \cdot Y + Z$, evaluated with a Fused
 Multiply--Add (FMA) at full 1034-digit precision. When you press
@@ -725,7 +725,7 @@ entry. Save your current USER assignments before loading.
 \section{Constants}
 
 The constants catalog (\gkey{+} or \menu{CNST}) is treated in
-\autoref{ch:tags-const-conv}, section ``Constants'', alongside
+\autoref{ch:tags-const-conv}, section \enquote{Constants}, alongside
 tagged values and unit conversions --- since a constant arrives on
 the stack as a plain real and combines with tagged operands by the
 same rules.
@@ -737,8 +737,8 @@ same rules.
 estimates \cmdM{$\downarrow$Est} and \cmdM{$\uparrow$Est}, point at a
 program containing one \cmd{MVAR} statement, and call \cmd{SOLVE}. The
 \flag{SOLVING} system flag is set during the search. Result codes
-0--5 distinguish ``found'', ``possible pole'', ``local extremum'',
-``out of domain'', ``constant function'', ``no root''
+0--5 distinguish \enquote{found}, \enquote{possible pole}, \enquote{local extremum},
+\enquote{out of domain}, \enquote{constant function}, \enquote{no root}
 (Table~\ref{tab:solver}).
 
 \item[\cmd{cpxSlv} / \cmdM{cpxSlv$^x_y$}] Complex root finder, with

@@ -258,9 +258,9 @@ The pattern is:
 \begin{enumerate}[leftmargin=*]
 \item Write the RPN function as a program whose label receives one
 or more variables \emph{declared by} \cmd{MVAR}. \cmdi{MVAR}{MVAR\,'\textit{x}'}
-tells the calculator ``stop here and expose \textit{x} in a soft-key
+tells the calculator \enquote{stop here and expose \textit{x} in a soft-key
 menu when this program is the target of \cmd{SOLVE},
-$\cmdM{$\int$f\,d}$ or a derivative''. After \cmd{MVAR} you use \cmdi{RCL}{RCL\,'\textit{x}'}
+$\cmdM{$\int$f\,d}$ or a derivative}. After \cmd{MVAR} you use \cmdi{RCL}{RCL\,'\textit{x}'}
 to bring the value onto the stack.
 \item In normal mode press \gkey{ADV}. Name the program with
 \cmd{PGMSLV} (real root finder), \cmd{PGMINT} (numeric integrator),
@@ -268,7 +268,7 @@ to bring the value onto the stack.
 with the matching function on the unshifted row: \cmd{SOLVE},
 \cmdM{$\int$f\,d}, the plot key, or \cmd{f'} / \cmdi{f""}{f"}.
 \cmdM{i$\prod_n$} / \cmdM{i$\sum_n$} are the
-``iterated'' product / summation operators. The older
+\enquote{iterated} product / summation operators. The older
 \texttt{f'(x)} and \texttt{f"(x)} have been withdrawn; calling one
 stops with \emph{Function has changed, please replace}.
 \item Enter the seed values, then press the verb. The MVAR menu pops
@@ -407,8 +407,8 @@ and $-0.1812 \pm 1.0840i$.
 \emph{no} DM42 package --- those flash images are full to within a
 kilobyte, and \cmd{SLVP} needs the eigensolver beneath it. On a DM42
 the catalog shows \cmd{SLVP} struck through, which is how the
-calculator says ``this function exists in the family, but not in this
-build''. \cmdM{V\,$\to$\,EQ} (\autoref{sec:vtoeq}) is part of the
+calculator says \enquote{this function exists in the family, but not in this
+build}. \cmdM{V\,$\to$\,EQ} (\autoref{sec:vtoeq}) is part of the
 same build option, so it is struck through on those machines too. On
 the builds that have it the whole feature costs about two
 kilobytes of flash and no permanent RAM --- the expensive machinery,
@@ -533,7 +533,7 @@ root. All five recovered.
 \begin{tip}
 For dense polynomials with several pairs of complex roots, this is
 much faster than blind-guessing initial estimates --- each division
-``carves out'' a region of the complex plane and forces the solver
+\enquote{carves out} a region of the complex plane and forces the solver
 to look elsewhere. To verify a candidate root is part of a
 conjugate pair: press \cmd{CPX} \cmdmenu{conj} to flip the sign of the
 imaginary part, store back into the variable with \texttt{[x]}, then

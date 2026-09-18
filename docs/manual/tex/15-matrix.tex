@@ -515,7 +515,7 @@ unit axis $\hat{\mathbf{n}}$, transforms to
 \]
 The inverse (new $\to$ old) uses $\sin(-\theta) = -\sin\theta$ and
 adds $\mathbf{T}$ back at the end. The HP-42S \texttt{COORD}
-program (p.~161, ``A Three-Dimensional Translation with Rotation'')
+program (p.~161, \enquote{A Three-Dimensional Translation with Rotation})
 implements this with a programmable \texttt{KEY n XEQ} menu --- it
 runs on C47/R47 with one rename: the HP-42S \texttt{VARMENU} verb
 is named \cmd{VARMNU} here. The \cmd{INPUT}, \cmd{CLMENU}, and
@@ -564,12 +564,12 @@ the four loop currents as complex values in one step.
 \section{Using the solver with matrices}
 
 For systems whose coefficients depend on a parameter to be solved
-for (e.g.\ ``what supply voltage produces $I_1 = 1\,\text{A}$?''),
+for (e.g.\ \enquote{what supply voltage produces $I_1 = 1\,\text{A}$?}),
 the same \vr{Mat\_A}/\vr{Mat\_B}/\vr{Mat\_X} machinery can be
 wrapped in an \cmd{MVAR}-declaring program and invoked from the
 ADV solver (\autoref{ch:equations}). The HP-42S manual
-(p.~169, ``Using the Solver to Find the Value of an Element in the
-Coefficient Matrix'') walks through this for a circuit-current
+(p.~169, \enquote{Using the Solver to Find the Value of an Element in the
+Coefficient Matrix}) walks through this for a circuit-current
 target; the recipe is the same on C47/R47 with the variables
 exposed via \cmd{MVAR}.
 
@@ -602,10 +602,10 @@ polynomial family, including the accuracy argument for repeated roots.
 \item \autoref{ch:math}, \autoref{sec:elec} for matrix-free
 three-phase calculations using ELEC triple registers.
 \item HP-42S \emph{Programming Examples and Techniques}, Chapter 5
-``Matrices'' (pp.~146--177): vector geometry, coordinate
+\enquote{Matrices} (pp.~146--177): vector geometry, coordinate
 transformations, simultaneous equations, and matrix operations in
 programs. All
 example programs run unchanged on C47/R47; see
-\autoref{ch:programming}, ``Compatibility with HP-42S
-programs''.
+\autoref{ch:programming}, \enquote{Compatibility with HP-42S
+programs}.
 \end{itemize}

@@ -29,7 +29,7 @@ $p$                  & payment-timing flag, $0$ for end mode, $1$ for begin
 \bottomrule
 \end{tabularx}
 
-Sign convention follows the standard ``cash flow'' rule: money you
+Sign convention follows the standard \enquote{cash flow} rule: money you
 \emph{receive} is positive; money you \emph{pay} is negative.
 
 \subsection*{Derived rates}
@@ -93,7 +93,7 @@ converts back:
 The 39-digit internal precision reaches the full theoretical accuracy
 on essentially all well-conditioned TVM problems and stays within a
 few digits even on the pathological 60$\times$60$\times$24$\times$365
-``Kahan'' test case. The number stored back into \vr{I\%/a} after a
+\enquote{Kahan} test case. The number stored back into \vr{I\%/a} after a
 solve is the converged annual rate; if you need the per-period rate
 afterwards, divide by 100 and \vr{CPER/a} (or just use $i_p$ from the
 derived-rate formulas above).
@@ -109,7 +109,7 @@ pressing it after typing a value stores the value into that variable.
 \subsection{End vs.\ begin payments}
 
 \flag{ENDPMT} (default \texttt{SET}, status-bar \ann{END}) means
-payments are made at the end of each period. Clear it for ``begin''
+payments are made at the end of each period. Clear it for \enquote{begin}
 mode (\ann{BEG}), used in annuity-due problems.
 
 \section{Example: a car loan}
@@ -338,14 +338,14 @@ contaminating the next problem.
 
 For readers who want to see how a TVM menu is built up from
 explicit-solver and iterative-solver primitives,
-\hpPET, Chapter~3 ``Executing Algebraic Solutions for TVM
-Problems'' (pp.~99--108), contains a 113-step program called
+\hpPET, Chapter~3 \enquote{Executing Algebraic Solutions for TVM
+Problems} (pp.~99--108), contains a 113-step program called
 \texttt{TVM2}. It declares
 each TVM variable, expresses each closed-form solution as a
 subroutine called from a programmable menu, and falls back to
 \cmd{SOLVE} only for \vr{I\%/a}. \texttt{TVM2} runs essentially
 unchanged on C47/R47 (see \autoref{ch:programming},
-Section~``Compatibility with HP-42S programs'') and is a clean
+Section~\enquote{Compatibility with HP-42S programs}) and is a clean
 walk-through of the same algebra now embedded in the built-in
 \menu{FIN} menu --- with the difference that the built-in version
 uses analytic formulas at 34-digit precision rather than 12-digit

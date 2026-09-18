@@ -7,7 +7,7 @@ R47 has \emph{two} parallel fraction modes:
 \begin{description}[style=nextline]
 \item[\flag{FRACT}] Rational fractions with a maximum denominator
 \cmd{D.MAX} (set by \cmd{DMX}, default 64; range 2--9999, with
-\texttt{0} meaning ``32500''). When \flag{DENFIX} is set, the
+\texttt{0} meaning \enquote{32500}). When \flag{DENFIX} is set, the
 denominator is exactly \cmd{D.MAX}; when \flag{DENANY} is set, it can
 be any integer up to \cmd{D.MAX}; with both clear, the denominator is
 an integer divisor of \cmd{D.MAX}. The status-bar annunciator shows
@@ -84,9 +84,9 @@ The two flags interact as in Table~\ref{tab:denflag}.
 \toprule
 \flag{DENFIX} & \flag{DENANY} & \textbf{Effect} \\
 \midrule
-clear & clear & Denominator is an \emph{integer divisor} of \cmd{D.MAX}. With \cmdi{D.MAX}{D.MAX = 64} a fraction may have denominator 64, 32, 16, 8, 4, 2, or 1. Often the choice the calculator finds for ``cleanest fit''. \\
+clear & clear & Denominator is an \emph{integer divisor} of \cmd{D.MAX}. With \cmdi{D.MAX}{D.MAX = 64} a fraction may have denominator 64, 32, 16, 8, 4, 2, or 1. Often the choice the calculator finds for \enquote{cleanest fit}. \\
 clear & set   & Denominator is \emph{any} integer up to \cmd{D.MAX}. The calculator searches for the best fit; you may get \texttt{> 0 1/3} with \cmdi{D.MAX}{D.MAX = 64}. \\
-set   & clear & Denominator is \emph{exactly} \cmd{D.MAX}. Useful for ``time in 60ths of a minute'' or similar fixed-grid uses. \\
+set   & clear & Denominator is \emph{exactly} \cmd{D.MAX}. Useful for \enquote{time in 60ths of a minute} or similar fixed-grid uses. \\
 set   & set   & Forbidden; the firmware enforces the mutual exclusion. \\
 \bottomrule
 \end{tabular}
@@ -164,7 +164,7 @@ much use for the statistics features:
 \end{example}
 
 That option isn't available on the R47 since the \cmdM{$\Sigma$+} key
-is one of the many that were repurposed in the R=``radical'' R47
+is one of the many that were repurposed in the R=\enquote{radical} R47
 redesign. (The C47 inherited it from the HP-42S, by way of the DM42.)
 
 Keep in mind that this binding is a USER-mode assignment, taking effect
@@ -230,7 +230,7 @@ inheriting the caller's fraction state inadvertently.
 
 \section{Approximations of $\pi$, $\mathrm{e}$, $\varphi$}
 
-\flag{IRFRAC} recognises a fixed list of irrational ``atoms'':
+\flag{IRFRAC} recognises a fixed list of irrational \enquote{atoms}:
 the surds $\sqrt{2}, \sqrt{3}, \sqrt{5}, \sqrt{7}$;
 the golden ratio $\varphi$;
 the powers of $\pi$: $\pi^{-3}, \pi^{-2}, \sqrt{\pi}, \pi, \pi^2$;

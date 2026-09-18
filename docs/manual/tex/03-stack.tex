@@ -7,7 +7,7 @@ the beginning --- what postfix notation is, and why it suits a
 calculator --- then keys two short programs, because a program here is
 the same key presses on the same stack, and then goes into the two
 things the R47 adds to the classical HP model: an optional 8-level
-stack, and the ``entry RPN'' (\flag{eRPN}) variant of how \key{ENTER}
+stack, and the \enquote{entry RPN} (\flag{eRPN}) variant of how \key{ENTER}
 interacts with stack-lift.
 
 \section{A brief introduction to RPN}\label{sec:rpn-primer}
@@ -16,7 +16,7 @@ interacts with stack-lift.
 
 \subsection{Three ways to write an expression}
 
-For ``add 3 and 4'' there are three notational positions for the
+For \enquote{add 3 and 4} there are three notational positions for the
 operator:
 
 \begin{itemize}[nosep]
@@ -120,7 +120,7 @@ binary operator (\key{+}, \key{$-$}, \key{$\times$}, \key{$\div$},
 Numeric literals \emph{lift} the stack: typing a number after a
 completed operation pushes existing $X$ up to $Y$ and writes the new
 value into $X$. Programs and a careful look at \flag{ASLIFT} (the
-``automatic stack-lift'' flag) reveal the details, but for everyday
+\enquote{automatic stack-lift} flag) reveal the details, but for everyday
 work you can treat the stack as a magic store that always has the
 right intermediate value at $X$ when you need it.
 
@@ -143,7 +143,7 @@ literally.
 
 \noindent None of the three is decisive against a machine that shows
 you the entire input expression before evaluating, as most modern
-``algebraic'' calculators do. Once you have built the habit, though,
+\enquote{algebraic} calculators do. Once you have built the habit, though,
 RPN simply feels faster --- and it generalises gracefully to a stack of
 any depth.
 
@@ -156,12 +156,12 @@ textbook does.
 
 \begin{itemize}[leftmargin=*,nosep]
 \item \key{ENTER} is a separator, not an evaluator. There is no
-``$=$'' on an RPN calculator.
+\enquote{$=$} on an RPN calculator.
 \item \key{CHS} flips the sign of the value being typed.
 \item \key{EEX} starts the exponent. Press \key{EEX}\,\key{CHS} for a
 negative exponent.
 \item \cmd{LASTx} (or \fkey{LASTx}) recalls the value last consumed
-in $X$. This is your ``oops, I needed that'' button.
+in $X$. This is your \enquote{oops, I needed that} button.
 \item \key{x$\rightleftarrows$y} swaps $X$ and $Y$ when an argument
 order needs adjusting.
 \item \key{R$\downarrow$} cycles the stack downward; \gkey{R$\uparrow$}
@@ -207,7 +207,7 @@ punctuation and Greek. This is all you need for now:
 \item \gkey{P.FN} \cmdmenu{LBL} \fkey{$\alpha$} \key{H}\key{W} \key{ENTER} --- create
 a global label \texttt{HW}.
 \item \fkey{$\alpha$}, input \texttt{H}, switch off \cmd{CAPS} (\gkey{F3}), type
-\texttt{ello}, switch off alpha, type ``\texttt{!}'' (via the
+\texttt{ello}, switch off alpha, type \screen{!} (via the
 \cmdM{$\alpha$Misc} menu), \key{ENTER}.
 \item Add an \cmd{AVIEW} step to display the alpha buffer.
 \item \fkey{PRGM} again to leave program entry.
@@ -273,7 +273,7 @@ vertically from $X$, a trace reads horizontally from $X$.
 
 The R47 has an \emph{eight-level} stack by default
 (\flag{SSIZE8} \texttt{SET}, registers $X, Y, Z, T, A, B, C, D$, plus
-$L$ for ``last $X$''). Switching to a 4-level stack
+$L$ for \enquote{last $X$}). Switching to a 4-level stack
 (\texttt{SSIZE4}, $X, Y, Z, T$) is one menu away via
 \menuati{MODE}{MODE.2}{F1} or \menuati{PREF}{PREF.2}{F1} and is, for many users, more
 familiar from HP-15C/HP-42S habits.
@@ -327,7 +327,7 @@ subtle ways) on 8.
 \cmdM{R$\downarrow$} cycles back to where you started after exactly
 four presses --- a nice reassuring property.
 \item Lettered registers $A$--$D$ become independent storage, freeing
-you from the ``did I just stomp on the stack?'' worry.
+you from the \enquote{did I just stomp on the stack?} worry.
 \end{itemize}
 
 Reasons to use 8:
@@ -337,7 +337,7 @@ Reasons to use 8:
 spilling into named storage.
 \item You are not bound by HP-42S program compatibility (which is most
 people, most of the time, on a brand-new calculator).
-\item The 8-stack is what the C47 wiki calls ``the modern variant''
+\item The 8-stack is what the C47 wiki calls \enquote{the modern variant}
 and what the WP\,34S/WP\,43 communities have been recommending for a
 decade.
 \end{itemize}
@@ -427,8 +427,8 @@ with the display showing exactly four registers.
 The flag \flag{ASLIFT} controls whether the next number entry will
 push the stack up or overwrite $X$. \flag{ASLIFT} is mostly an
 internal book-keeping flag, but you may see it explicitly in
-programs that manage the stack carefully (e.g. ``after \cmd{ENTER}
-clear \flag{ASLIFT}'' so that the very next number replaces $X$
+programs that manage the stack carefully (e.g. \enquote{after \cmd{ENTER}
+clear \flag{ASLIFT}} so that the very next number replaces $X$
 rather than lifting).
 
 \section{Roll, swap, and other rearrangements}
@@ -662,5 +662,5 @@ verbs:
 \bottomrule
 \end{tabularx}
 
-These are particularly useful with the ``virtual triplet'' fused
+These are particularly useful with the \enquote{virtual triplet} fused
 multiply--add and with 3D vector packing/unpacking.

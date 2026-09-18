@@ -105,8 +105,8 @@ first place. Removing the bezel is harmless and reversible.
 Insert a paperclip into the recessed pinhole on the back of the
 calculator (DM42, DM42n, R47 all have one) for a hardware reset.
 After reset, C47/R47 boots back into whatever \cmd{SAVEAUT} most
-recently wrote. The combination ``\cmd{RESET} via the \menu{CLR}
-menu'' (software reset) plus reflashing wipes everything.
+recently wrote. The combination \enquote{\cmd{RESET} via the \menu{CLR}
+menu} (software reset) plus reflashing wipes everything.
 
 \section{Building from source}
 
@@ -334,7 +334,7 @@ digits for specific subsystems:
 visible accuracy of every operation.
 \item \textbf{39\,/\,51 digits}: solver / integrator working precision
 (controllable via \cmd{SDIGS}).
-\item \textbf{75 digits}: experimental ``high-precision'' build for
+\item \textbf{75 digits}: experimental \enquote{high-precision} build for
 torture tests (App Note 012e).
 \item \textbf{159 digits}: cubic solver \cmd{SLVC} and eigenvalue/vector
 routines \cmd{EIGVAL}/\cmd{EIGVEC} internal precision (\texttt{OPTION\_CUBIC\_159},
@@ -386,7 +386,7 @@ and the host's standard C library; the firmware targets link
 statically against the ARM newlib that ships with the toolchain.
 
 The Makefile's user-facing targets (see \autoref{ch:install},
-``Build targets'') include separate \texttt{dmcp}\,/\,\texttt{dmcpr47}
+\enquote{Build targets}) include separate \texttt{dmcp}\,/\,\texttt{dmcpr47}
 and \texttt{dmcp5}\,/\,\texttt{dmcp5r47} entries because the C47
 (`make dmcp*`) and R47 (`make dmcp*r47`) firmwares differ in their
 keymap and a handful of default settings --- they share the bulk of

@@ -105,8 +105,8 @@ error from inside a program.
 73 & Invalid counter register \\
 74 & Step of zero \\
 \midrule
-100--106 & Status: ``Loading\dots'', ``Saving\dots'', ``Re-calculating sums\dots'', etc. \\
-107--123 & ``Backup restored'', ``State file loaded'', ``Programs loaded'', ``All user variables cleared'', etc. \\
+100--106 & Status: \screen{Loading\dots}, \screen{Saving\dots}, \screen{Re-calculating sums\dots}, etc. \\
+107--123 & \msg{Backup restored}, \msg{State file loaded}, \msg{Program file loaded}, \msg{All user variables cleared}, etc. \\
 124--126 & Simulator-only or hardware-only diagnostics. \\
 \bottomrule
 \end{longtable}
@@ -120,7 +120,7 @@ clear it.
 
 \flag{IGN1ER} (Ignore one error) suppresses the next error and clears
 itself afterwards. The intended use is in programs that try a
-``risky'' operation and want to continue silently if it fails:
+\enquote{risky} operation and want to continue silently if it fails:
 
 \begin{quote}\ttfamily
 SF 'IGN1ER' \\
@@ -202,7 +202,7 @@ the beep.
 \textbf{Combination} & \textbf{Effect} \\
 \midrule
 \cmd{RESET} alone        & Normal reboot; restores the last saved state \\
-\cmd{RESET}\,+\,\key{$-$} & Boot without loading the saved state (recovery from corrupt state); shows ``Memory Clear'' \\
+\cmd{RESET}\,+\,\key{$-$} & Boot without loading the saved state (recovery from corrupt state); shows \enquote{Memory Clear} \\
 \cmd{RESET}\,+\,\key{F1}  & Jump straight into the DMCP menu instead of starting the calculator program \\
 \cmd{RESET}\,+\,\key{F6}  & Jump straight into the keyboard-test diagnostics screen \\
 \cmd{RESET}\,+\,\key{+}   & Jump straight into USB mass-storage mode --- only works when the unit was running the DM42 software before the reset \\
@@ -222,8 +222,8 @@ practice ranges from $\sim$3.3\,V (fresh) down to $\sim$2\,V
 to leave margin against transient sags under load. Cell internal
 resistance (ESR) starts around 10\,$\Omega$ on a fresh cell and
 rises with age, particularly near end-of-life --- and ESR matters
-more than open-circuit voltage for ``can the cell still drive the
-CPU through a key-down or long program loop''.
+more than open-circuit voltage for \enquote{can the cell still drive the
+CPU through a key-down or long program loop}.
 
 A simple in-firmware diagnostic: run a representative load (a
 nested computation or a short busy loop) and watch the battery
@@ -249,7 +249,7 @@ PCB).
 \end{enumerate}
 
 This discharges the on-board capacitors and forces a true cold-boot
-to factory defaults. Most ``unresponsive'' DM42 units recover this
+to factory defaults. Most \enquote{unresponsive} DM42 units recover this
 way.
 
 \subsection*{Re-flashing the firmware from FAT}
@@ -293,5 +293,5 @@ If the calculator restarts and hangs because the loaded
 holding the \cmd{RESET} pinhole at the back. This forces a jump
 to the DMCP menu instead of running the broken program, giving
 you the chance to load a fresh \texttt{.qspi} or to revert to the
-matching firmware. This is the most common ``soft brick'' during
+matching firmware. This is the most common \enquote{soft brick} during
 C47/R47 $\leftrightarrow$ Free42 swaps.

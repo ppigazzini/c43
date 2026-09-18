@@ -149,18 +149,18 @@ which you can pin frequently used characters via \cmdmenu{ASN} (see
 
 A program that prompts the user for a temperature and converts to
 Fahrenheit. On C47/R47 \cmd{PROMPT} and \cmd{AVIEW} take a register
-argument (the firmware folds the HP-42S ``argless = show the alpha
-buffer'' idiom into the register-display family), so a prompt or
+argument (the firmware folds the HP-42S \enquote{argless = show the alpha
+buffer} idiom into the register-display family), so a prompt or
 result string built on the stack is first stowed in a local
 register and then displayed from there.
 
 \begin{example}
 \rpnprogram{C2F}
 
-\noindent When run, the program shows ``\texttt{Temp °C?\,}'' from
+\noindent When run, the program shows \screen{Temp °C?\,} from
 local register \texttt{R.00} and waits. After the user types a
 value and presses \key{R/S} the input lands in $X$; the program
-converts and displays e.g.\ ``\texttt{°F = 68.}'' from \texttt{R.01}
+converts and displays e.g.\ \screen{°F = 68.} from \texttt{R.01}
 --- the trailing radix mark is the current display format showing an
 integer, not part of the message.
 \end{example}
@@ -181,7 +181,7 @@ search} (Alpha Selection Mode) appears as inverted letters when you
 are jumping in a long catalog list by typing the first one or two
 letters.
 
-\section{The C47 font: characters, encoding, and ``not quite Unicode''}
+\section{The C47 font: characters, encoding, and \enquote{not quite Unicode}}
 
 The on-screen character rendering --- on the calculator, in the
 desktop simulator, and on this manual's own typography for quoted
@@ -196,7 +196,7 @@ a 15-bit subset of Unicode.
 
 Internally the calculator encodes each character as a
 \texttt{uint16\_t} value, with the top bit reserved as a
-``non-ASCII'' marker: characters in the ASCII range
+\enquote{non-ASCII} marker: characters in the ASCII range
 ($\le$ \texttt{0x7F}) are stored as a single byte; any other
 character is stored as two bytes with the high bit of the first byte
 set. This is the standard saving of RAM and flash space (most text
@@ -222,9 +222,9 @@ classified as follows:
 1   & \texttt{ℐ} rendered as double-struck capital I \\
 1   & \texttt{∜} (fourth root) rendered as $x$\textsuperscript{th} root \\
 1   & \texttt{⇀} short-armed arrow \\
-1   & \texttt{⇄} (rightwards-leftwards harpoons) drawn in HP ``swap'' style \\
+1   & \texttt{⇄} (rightwards-leftwards harpoons) drawn in HP \enquote{swap} style \\
 1   & \texttt{ẝ} misused as the f-shift indicator \\
-1   & \texttt{Ϳ} (Coptic ``yot'') misused as $x$-under-root \\
+1   & \texttt{Ϳ} (Coptic \enquote{yot}) misused as $x$-under-root \\
 1   & \texttt{Ȳ} ($y$-under-root proxy) \\
 10  & superscript Arabic digits in the Roman-numeral block (I--X) \\
 27  & unassigned Unicode codepoints overloaded with C47 glyphs \\
