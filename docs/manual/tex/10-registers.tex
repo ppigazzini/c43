@@ -26,7 +26,7 @@ $X, Y, Z, T$ & 100, 101, 102, 103 & Stack levels 1--4 \\
 $A, B, C, D$ & 104, 105, 106, 107 & Stack levels 5--8 (with \flag{SSIZE8}) \\
 $L$          & 108                & Last $X$ \\
 $I, J$       & 109, 110           & Matrix row / column index \\
-$K$          & 111                & Solver/MVAR ``current variable''; FACTORS leftover \\
+$K$          & 111                & Solver/MVAR \enquote{current variable}; FACTORS leftover \\
 $M, N, P, Q, R, S$ & 211--216     & Distribution parameters (mean, df, prob., shape, rate, scale) \\
 $E, F, G, H$ & 217--220           & General purpose; $G, H, K$ also hold the last prime factors \\
 $O, U, V, W$ & 221--224           & General purpose \\
@@ -34,7 +34,7 @@ $O, U, V, W$ & 221--224           & General purpose \\
 \end{tabular}
 \end{table}
 
-Indirection through ``\cmdM{$\to$}'' (the prefix in TAM menus) lets a
+Indirection through \enquote{\cmdM{$\to$}} (the prefix in TAM menus) lets a
 function operate on register \texttt{R<n>} where the index $n$ comes
 from another register or variable.
 
@@ -43,7 +43,7 @@ Store $42$ in \R{15}, then recall via indirection through $X$:
 
 \noindent\texttt{42 STO 15}\quad (direct store)\\
 \texttt{15 ENTER}\quad (put 15 on the stack)\\
-\texttt{RCL F1 $\to$ X}\quad (the soft-menu shows ``$\to$'' as the
+\texttt{RCL F1 $\to$ X}\quad (the soft-menu shows \enquote{$\to$} as the
 indirection arrow; \texttt{X} as the indirect register; result is 42)
 \end{example}
 
@@ -289,7 +289,7 @@ no demo content; \cmd{LOADST} that one when you start a session, then
 
 \section{The \menu{CLR} menu}
 
-\cmd{CLR} groups the various ``clear'' verbs:
+\cmd{CLR} groups the various \enquote{clear} verbs:
 
 \begin{tabularx}{\textwidth}{lX}
 \toprule

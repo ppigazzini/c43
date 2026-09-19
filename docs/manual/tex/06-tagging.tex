@@ -157,7 +157,7 @@ in \cmd{.d}. \cmd{YYoff} disables two-digit input entirely.
 Time tags are produced by \gkey{.ms} (in NIM) or
 \cmdM{H.MS$\to\mathbb{T}$} (on a closed real), with the input in
 $h.mmss$ encoding. See \autoref{ch:numentry},
-Section ``Times: hours/minutes/seconds vs.\ decimal hours''.
+Section \enquote{Times: hours/minutes/seconds vs.\ decimal hours}.
 
 The \menu{CONV} \menu{Misc:} menu offers the standard HP
 \cmdM{HR$\to$HMS} / \cmdM{HMS$\to$HR} direct conversions of coded
@@ -222,8 +222,8 @@ calibration constants in user-friendly units.
 
 \subsection{Why tags are worth the cognitive overhead}
 
-Tags trade ``slightly more to learn'' against ``a lot less mode
-switching during work''. On an HP-42S without tags, evaluating an
+Tags trade \enquote{slightly more to learn} against \enquote{a lot less mode
+switching during work}. On an HP-42S without tags, evaluating an
 expression that mixes degree and radian quantities forces you to
 decide on a single ADM up front and convert everything to it. On the
 R47 with tags, you can mix inputs in their natural units, label them,
@@ -294,13 +294,13 @@ to the menu's directional convention.
 \subsection{The CONV menu}
 
 \cmd{CONV} branches into one row of dimension-specific sub-menus
-(\cmdmenu{Length:}, \cmdmenu{Mass:}, \cmdmenu{Volume:},
-\cmdmenu{Area:}, \cmdmenu{Speed:}, \cmdmenu{Energy:},
-\cmdmenu{Angle:}, \cmdmenu{Temp:}, \cmdmenu{Power:}), a
+(\rmenu{Length:}, \rmenu{Mass:}, \rmenu{Volume:},
+\rmenu{Area:}, \rmenu{Speed:}, \rmenu{Energy:},
+\rmenu{Angle:}, \rmenu{Temp:}, \rmenu{Power:}), a
 force-and-pressure sub-menu (\cmdmenu{F\&p:}), a miscellaneous
-bucket (\cmdmenu{Misc:}: HR/HMS, dB, percent), cooking units
-(\cmdmenu{Chef:}), the joke-but-real furlong/firkin/fortnight set
-(\cmdmenu{FFF+:}), and a user-customisable slot (\cmdmenu{Ymmv:}).
+bucket (\rmenu{Misc:}: HR/HMS, dB, percent), cooking units
+(\rmenu{Chef:}), the joke-but-real furlong/firkin/fortnight set
+(\rmenu{FFF+:}), and a user-customisable slot (\rmenu{Ymmv:}).
 The per-sub-menu key inventory is tabulated under \cmd{CONV} in
 \autoref{ch:menuref}.
 
@@ -315,10 +315,10 @@ the firmware takes when you press the key depends on flag
 \item \flag{HPCONV} \emph{set} (the HP-style default): the key
 converts \emph{to} the unit on the side you press. Pressing
 \cmdmenu{km\,$\leftrightarrow$\,mi} after entering \texttt{8.5}
-gives \texttt{13.68\,km}, meaning ``I want km''.
+gives \texttt{13.68\,km}, meaning \enquote{I want km}.
 \item \flag{HPCONV} \emph{clear}: the key converts \emph{from}
 the unit you press. Pressing the same key on the same input gives
-\texttt{13.68\,km}, meaning ``I have miles''.
+\texttt{13.68\,km}, meaning \enquote{I have miles}.
 \end{itemize}
 
 Both conventions produce the same numeric answer; only the mental
@@ -330,20 +330,20 @@ model differs. Toggle the flag in the \cmd{CFLG} menu --- see
 The sexagesimal-coded decimal (`1.30' meaning 1\,h\,30\,min) is
 the HP-style historical representation of clock times and angles;
 the C47/R47 also offers the proper $\mathbb{T}$ (time) and
-angle-with-D.MS-tag data types. The \cmdmenu{Misc:} sub-menu of
+angle-with-D.MS-tag data types. The \rmenu{Misc:} sub-menu of
 \cmd{CONV} carries the HP-compatible direct converters
 (\cmdM{HMS$\to$HR}, \cmdM{HR$\to$HMS}) for working on the coded
 decimal form. The detailed treatment of this family --- the
-\cmd{.ms} polymorphic key, the \cmdmenu{CLK} time-of-day menu,
+\cmd{.ms} polymorphic key, the \rmenu{CLK} time-of-day menu,
 conversion between the coded form and the typed forms --- lives
-in \autoref{ch:math}, section ``Sexagesimal: hours, minutes,
-seconds and degrees''.
+in \autoref{ch:math}, section \enquote{Sexagesimal: hours, minutes,
+seconds and degrees}.
 
 \subsection{Custom conversion pairs}\label{sec:custom-conv-pairs}
 
 The \cmd{CONV} tree pairs units the way its authors grouped them.
-\cmdmenu{Length:} converts between metres and light-years,
-\cmdmenu{FFF+:} between metres and beard-seconds, but nothing in
+\rmenu{Length:} converts between metres and light-years,
+\rmenu{FFF+:} between metres and beard-seconds, but nothing in
 either goes from the one straight to the other. Any two conversions
 of the \emph{same} physical quantity can be joined into a pair of
 your own on the soft-keys of \cmd{MyMenu}, or of a menu you created
@@ -371,11 +371,11 @@ tree meet at all.
 \begin{enumerate}[leftmargin=*,nosep]
 \item Open \cmd{MyMenu} and pick two neighbouring free slots in one
 row. (To start from the default MyMenu as AN0024 does, open
-\cmd{KEYS}, drill into \cmdmenu{RESETS} and press \cmdmenu{MyM.R}.)
-\item Open \cmd{CONV}, drill into \cmdmenu{Length:}, and use
+\cmd{KEYS}, drill into \rmenu{RESETS} and press \cmdmenu{MyM.R}.)
+\item Open \cmd{CONV}, drill into \rmenu{Length:}, and use
 \cmdmenu{ASN} to put the light-year conversion on the first of the
 two slots.
-\item Open \cmd{CONV} again, drill into \cmdmenu{FFF+:}, and
+\item Open \cmd{CONV} again, drill into \rmenu{FFF+:}, and
 \cmdmenu{ASN} the beard-second conversion onto the slot beside it.
 \end{enumerate}
 \end{keyseq}

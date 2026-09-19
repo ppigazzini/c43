@@ -27,7 +27,7 @@ afterwards to make the exponent negative.
 
 Numeric input ends as soon as you press \key{ENTER}, an operator, a
 function, or a stack manipulation. After that point, the value is on
-the stack and is no longer ``open''.
+the stack and is no longer \enquote{open}.
 \cmd{EDIT} (a longer press of \key{$\leftarrow$} than \cmd{CLSTK} takes) reopens the value in $X$.
 
 \subsection{Open vs.~closed numbers}
@@ -80,7 +80,7 @@ specific reason.
 
 When both inputs and the result of an operation are integer-valued,
 the R47 keeps the result as a long integer. This is what makes
-exercises like ``compute $100!$ exactly'' or ``factor $2^{67}-1$''
+exercises like \enquote{compute $100!$ exactly} or \enquote{factor $2^{67}-1$}
 practical:
 
 \begin{example}
@@ -186,7 +186,7 @@ group set by \cmd{IPGRP1} and \cmd{IPGRP1x}) and the \emph{fractional
 part} separator (\cmd{FPART}, every \cmd{FPGRP} digits), as well as the
 radix mark itself (\cmd{RADIX}). Several separator glyphs are
 available: period (\texttt{.}), comma (\texttt{,}), tick,
-underscore, space, and ``no separator,'' some in a variety of styles.
+underscore, space, and \enquote{no separator,} some in a variety of styles.
 
 The following presets configure all this in one shot:
 
@@ -212,11 +212,20 @@ date                   & YMD    & YMD     & DMY    & DMY     & YMD    & DMY/MDY 
 \end{tabular}
 \end{table}
 
+\cmd{HXGRP} and \cmd{BNGRP} do the same job for the other two bases,
+and are separate because a hex or binary word groups by its own logic
+rather than by a thousands rule: \cmd{HXGRP} sets the hexadecimal
+group width, default 2, so a byte boundary falls where a reader looks
+for it, and \cmd{BNGRP} the binary one, default 4, a nibble. A
+\cmd{BNGRP} below 4 is lifted to 4, since the entry field is two bits
+wide. Both apply wherever the base applies, on the stack and in the
+integer-entry line alike.
+
 See \autoref{sec:sep-settings} for the meaning of those separator
 settings.
 
 \begin{tip}
-For the typical Indian number system ``\,12,34,567'' set
+For the typical Indian number system \enquote{\,12,34,567} set
 \cmdi{IPGRP}{IPGRP\,2} \cmdi{IPGRP1}{IPGRP1\,3} (the \texttt{S.IND} preset does this).
 
 \cmdi{IPGRP1x}{IPGRP1x\,$n$} keeps a lone leading digit in the first group:
@@ -259,7 +268,7 @@ numbers retain their original units across mode changes, much like the
 HP-42S date/time tagging.
 
 To strip the angle tag and turn a number back into a plain real, press
-\gkey{.d} (``decimal''). The same command also exits
+\gkey{.d} (\enquote{decimal}). The same command also exits
 fraction modes and \texttt{\#BASE} mode and converts complex numbers
 with zero imaginary part into reals.
 
@@ -290,9 +299,9 @@ abbreviations are resolved by the \cmd{YY} setting and \cmd{YYtrack}/%
 The R47 distinguishes three numeric flavours of time:
 
 \begin{itemize}[leftmargin=*,nosep]
-\item a \emph{decimal hour} value: $8.5$ means ``eight and a half hours'';
-\item an \emph{HMS-encoded} number: $8.30$ means ``eight hours, thirty
-minutes'' --- the integer part is hours, the first two decimals are
+\item a \emph{decimal hour} value: $8.5$ means \enquote{eight and a half hours};
+\item an \emph{HMS-encoded} number: $8.30$ means \enquote{eight hours, thirty
+minutes} --- the integer part is hours, the first two decimals are
 minutes, the rest are seconds. This format works with the legacy HP-41
 conversion functions \cmdM{HR$\to$HMS} and \cmdM{HMS$\to$HR} found in
 \menu{CONV} \cmd{Misc:};
@@ -357,7 +366,7 @@ intermediate values).
 \subsection{Hiding very small numbers: \cmd{HIDE}}
 
 \cmdi{HIDE}{HIDE\,n}, in \menu{DISP} with $12 \le n \le 99$, tells the
-calculator to display ``$\approx 0$'' instead of the actual value when
+calculator to display \enquote{$\approx 0$} instead of the actual value when
 $|x| < 10^{-n}$.
 This is useful in matrices and other compound displays where tiny
 floating-point residue would otherwise clutter the screen with

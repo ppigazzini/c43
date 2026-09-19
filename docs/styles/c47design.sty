@@ -342,6 +342,16 @@
         fill=keyink, text=lcdbg, inner sep=1.6pt] (r)
         {\cdesign@legend{#1}};}}}$}}
 
+% \screen{X: 7} -- one line of display, inline. Same panel the application
+% notes draw (c47appnote.sty), reproduced here since this book does not load
+% that file. \msg{} is c47names.sty's plain fallback of the same name,
+% \AtBeginDocument-deferred, so this definition (set during the preamble)
+% wins and the manual gets the drawn panel too, not the fallback text form.
+\newcommand{\screen}[1]{\tikz[baseline=(n.base)]{\node[draw=keyink!55,
+  line width=0.5pt, rounded corners=1pt, fill=lcdbg, inner xsep=6pt,
+  inner ysep=3pt, font=\sffamily\small] (n) {\strut #1};}}
+\newcommand{\msg}[1]{\screen{#1}}
+
 % \keyshape{tikz|box} -- choose the backend. Independent of \keystyle:
 % \keystyle picks *whether* keys are drawn at all, \keyshape picks *how*.
 \newcommand{\cdesign@cap}[2]{}

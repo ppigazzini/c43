@@ -18,6 +18,7 @@ timing or rate-entry conventions rather than from different formulas.
 \midrule
 \vr{NPPER}          & total number of payment periods (display: \texttt{n} in TVM menu) \\
 \vr{I\%/a}          & annual nominal interest rate, in percent (enter $7$ for $7\,\%$) \\
+\vr{i\%}            & nominal interest rate, in percent (enter $0.8$ for $0.8\,\%$) \\
 \cmd{PV}             & present value (principal today; sign $+$ for cash inflow) \\
 \cmd{PMT}            & payment per period \\
 \cmd{FV}             & future value (amount at end of term) \\
@@ -29,7 +30,7 @@ $p$                  & payment-timing flag, $0$ for end mode, $1$ for begin
 \bottomrule
 \end{tabularx}
 
-Sign convention follows the standard ``cash flow'' rule: money you
+Sign convention follows the standard \enquote{cash flow} rule: money you
 \emph{receive} is positive; money you \emph{pay} is negative.
 
 \subsection*{Derived rates}
@@ -44,6 +45,12 @@ i_c &= \frac{\text{\vr{I\%/a}}}{100 \cdot \text{\vr{CPER/a}}}
 i_p &= (1 + i_c)^{\text{\vr{CPER/a}}\,/\,\text{\vr{PPER/a}}} - 1
        && \text{(effective rate per payment period)}
 \end{align*}
+
+\vr{i\%} on the menu is this calculated percentage. \vr{i\%} can be used
+directly as input, in which case the above formulas are used to calculate
+and display the linked \vr{I\%/a} value. The two variables are internally
+linked, and updated in real time via \vr{CPER/a} and \vr{PPER/a}.
+
 
 When \vr{CPER/a} equals \vr{PPER/a} (the common case),
 $i_p = i_c$.
@@ -93,7 +100,7 @@ converts back:
 The 39-digit internal precision reaches the full theoretical accuracy
 on essentially all well-conditioned TVM problems and stays within a
 few digits even on the pathological 60$\times$60$\times$24$\times$365
-``Kahan'' test case. The number stored back into \vr{I\%/a} after a
+\enquote{Kahan} test case. The number stored back into \vr{I\%/a} after a
 solve is the converged annual rate; if you need the per-period rate
 afterwards, divide by 100 and \vr{CPER/a} (or just use $i_p$ from the
 derived-rate formulas above).
@@ -101,16 +108,55 @@ derived-rate formulas above).
 
 \section{The TVM menu}
 
-Open with \gkey{FIN} or via the catalog. The soft-key labels are the
-five primary variables plus a \cmd{SOLVE} sub-menu. Pressing a label
+Open with \gkey{FIN} or via the catalog. Pressing a variable label
 without prior numeric input solves for that variable using the others;
 pressing it after typing a value stores the value into that variable.
+The three rows:
+
+
+The \rmenu{TVM} menu relates to the HP30B concept of \vr{I\%/a} 
+located on the second function key. In addition a \vr{i\%} is available
+which relates to the HP12C
+concept of \vr{i\%} on the shifted function key. In both cases the formulas
+are the same as also in the case of the HP30B and the HP12C.
+
+
+\begin{tabularx}{\textwidth}{lX}
+\toprule
+\textbf{Row} & \textbf{Soft keys} \\
+\midrule
+unshifted & \vr{n}, \vr{I\%/a}, \vr{PV}, \vr{PMT}, \vr{FV},
+            \cmd{CLRTVM} \\
+f         & \cmd{SDIGS}, \vr{i\%}, \cmd{PmtBeg}, \vr{PPER/a},
+            \vr{CPER/a}, \cmd{RSTTVM} \\
+g         & \cmdM{I$\to$EFF/a}, \cmdM{EFF$\to$I/a}, and
+            \rmenu{AMORT} on the last key \\
+\bottomrule
+\end{tabularx}
+
+\noindent \vr{i\%} is the rate per compounding period, where
+\vr{I\%/a} is the annual nominal rate the two conversions on the g row
+work with. It is one of the six values \cmd{CLRTVM} zeroes.
+
+\subsection{Clearing: \cmd{CLRTVM} vs.\ \cmd{RSTTVM}}
+
+\cmd{CLRTVM} zeroes the six TVM variables and nothing else:
+\vr{n}, \vr{I\%/a}, \vr{i\%}, \vr{PV}, \vr{PMT}, \vr{FV}. Periods
+per year and the payment-timing flag are left as you set them, which
+is what you want between two problems on the same schedule.
+
+\cmd{RSTTVM} does that and puts the schedule back to the default as
+well: \vr{PPER/a} and \vr{CPER/a} to 12, and payments back to end of
+period. Use it when the next problem shares nothing with the
+last one, or you want to make sure all settings are clear prior to starting.
 
 \subsection{End vs.\ begin payments}
 
 \flag{ENDPMT} (default \texttt{SET}, status-bar \ann{END}) means
-payments are made at the end of each period. Clear it for ``begin''
-mode (\ann{BEG}), used in annuity-due problems.
+payments are made at the end of each period. Clear it for \enquote{begin}
+mode (\ann{BEG}), used in annuity-due problems. \cmd{PmtBeg} on the
+f row of \menu{TVM} toggles it, so the menu reaches the setting
+without going through the flag browser.
 
 \section{Example: a car loan}
 
@@ -317,7 +363,7 @@ the menu node exists, but its item list is empty and the
 \texttt{itemToBeCoded}\footnote{Verified against the c43 master
 HEAD \texttt{0a6761300} (2026-05-18) --- \texttt{menu\_CASHFL[] =
 \{ \}} in \texttt{src/c47/softmenus.c:955}, and the CASHFL row in
-\texttt{src/c47/items.c} carries \texttt{itemToBeCoded}.}.
+\file{src/c47/items.c} carries \texttt{itemToBeCoded}.}.
 Net-present-value, internal-rate-of-return and modified-IRR verbs
 (\cmd{NPV} / \cmd{IRR} / \cmd{MIRR}) do not exist in the current
 firmware. Until \cmd{CASHFL} is populated, irregular cash-flow
@@ -330,22 +376,25 @@ that fits the constant-payment model.
 
 \section{TVM clearing}
 
-\cmd{CLRTVM} (in the \menu{TVM} menu) zeroes all TVM variables at
-once. Use after a example to avoid leftover values
+\cmd{CLRTVM} (in the \menu{TVM} menu) zeroes all 6 problem case TVM variables at
+once. Use after an example to avoid leftover values
 contaminating the next problem.
+
+\cmd{RSTTVM} (in the \menu{TVM} menu) zeroes all TVM variables including \cmd{pp/a}, \cmd{cp/a} and End, at
+once. Use when the TVM setup changes, requiring a reset of the per year settings and of begin/end.
 
 \section{Curious about the internals?}
 
 For readers who want to see how a TVM menu is built up from
 explicit-solver and iterative-solver primitives,
-\hpPET, Chapter~3 ``Executing Algebraic Solutions for TVM
-Problems'' (pp.~99--108), contains a 113-step program called
+\hpPET, Chapter~3 \enquote{Executing Algebraic Solutions for TVM
+Problems} (pp.~99--108), contains a 113-step program called
 \texttt{TVM2}. It declares
 each TVM variable, expresses each closed-form solution as a
 subroutine called from a programmable menu, and falls back to
 \cmd{SOLVE} only for \vr{I\%/a}. \texttt{TVM2} runs essentially
 unchanged on C47/R47 (see \autoref{ch:programming},
-Section~``Compatibility with HP-42S programs'') and is a clean
+Section~\enquote{Compatibility with HP-42S programs}) and is a clean
 walk-through of the same algebra now embedded in the built-in
 \menu{FIN} menu --- with the difference that the built-in version
 uses analytic formulas at 34-digit precision rather than 12-digit

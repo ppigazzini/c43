@@ -106,7 +106,7 @@ with seven options (Table~\ref{tab:rmode}).
 \toprule
 \textbf{Code} & \textbf{Symbol} & \textbf{Description} \\
 \midrule
-0 & $\frac{1}{2}\mathrm{E}$ & Round half to even (IEEE 754 default; ``banker's rounding''). \\
+0 & $\frac{1}{2}\mathrm{E}$ & Round half to even (IEEE 754 default; \enquote{banker's rounding}). \\
 1 & $\frac{1}{2}\!\uparrow$ & Round half up (away from zero in the positive direction). \\
 2 & $\frac{1}{2}\!\downarrow$ & Round half down (toward zero in the positive direction). \\
 3 & $\leftarrow 0 \rightarrow$ & Round away from zero. \\
@@ -215,7 +215,7 @@ builds.
 
 \section{Short integers and \texttt{\#BASE} mode}
 
-For bit-twiddling, the R47 has a parallel ``short integer'' world.
+For bit-twiddling, the R47 has a parallel \enquote{short integer} world.
 Open the \menu{BASE} menu (\gkey{\#}, the cycle
 command). When you are in \texttt{\#BASE} mode the screen shows the
 active base (\ann{HEX}, \ann{DEC}, \ann{OCT}, \ann{BIN}, \ldots) and
@@ -287,7 +287,7 @@ deflated away before any solver runs.
 \autoref{ch:matrix} has the \menu{POLY} menu and the verbs that build
 such a vector; \autoref{sec:slvp} solves with it.
 
-\section{Configuration and the ``virtual triplet''}
+\section{Configuration and the \enquote{virtual triplet}}
 
 Two more types are worth knowing about:
 
@@ -295,13 +295,13 @@ Two more types are worth knowing about:
 \item \emph{Configuration} (\cmd{TYPE} = 9): a snapshot of all
 settings, flags, key assignments and so on, stored via \cmd{STOCFG}
 into a register or named variable, and restored by \cmd{RCLCFG}.
-Each configuration carries an integer ``slot'' so that you can keep
+Each configuration carries an integer \enquote{slot} so that you can keep
 several around (\cmdi{STOCFG}{STOCFG\,35} stores in slot 35; \cmdi{RCLCFG}{RCLCFG\,35}
 restores from there). The shipped sample program
 \texttt{HP35fun.p47} uses this mechanism to switch the calculator
 into a classical 9-digit, 4-stack-level HP-35 look-alike.
 
-\item \emph{Virtual compound} (notional ``triplet'' across $X$, $Y$,
+\item \emph{Virtual compound} (notional \enquote{triplet} across $X$, $Y$,
 $Z$): extended-accuracy fused multiply--add. The \menu{XFCNS} menu
 interprets $Z, Y, X$ as $X \cdot Y + Z$ for one extended-precision
 evaluation. This is most useful in chained calculations where
@@ -311,8 +311,8 @@ intermediate rounding.
 
 \subsection{Multiple configurations}
 
-Suppose you have a ``daily driver'' configuration with European number
-formatting and a 4-stack, plus a ``tinkering with HP-42S programs''
+Suppose you have a \enquote{daily driver} configuration with European number
+formatting and a 4-stack, plus a \enquote{tinkering with HP-42S programs}
 configuration with an 8-stack and US formatting. Keep both as
 configuration values stored in named variables:
 

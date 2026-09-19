@@ -38,7 +38,7 @@ draws a placeholder frame.
 
 ## Writing conventions in one minute
 
-Three rules catch first-time contributors:
+Four rules catch first-time contributors:
 
 1. **Verify every claim against a source.** Local PDF (HP-42S
    OM/PE&T, HP-15C AFH, c43 application notes), the c43/wp43 source
@@ -61,6 +61,22 @@ Three rules catch first-time contributors:
    worked-example programs, put the source under
    `tex/programs/<NAME>/program.tex` + `meta.toml` and `\input` via
    `\rpnprogram{NAME}`. See *Using `\rpnprogram`* below.
+4. **British spelling, logical quoting.** Colour, centre, -ize; the
+   variant `AGENTS.md` §8.3 asks for in what we send upstream, and the
+   one the application notes declare too, since the two share
+   `c47names.sty` and cross-reference each other. `-ize` is the Oxford
+   form and British, so `factorize` rather than `factorise`. Some
+   `-ise` spellings predate the rule and are left where they are;
+   match the rule in new text rather than rewriting old paragraphs.
+   Quote prose with `\enquote{…}` (`csquotes`), not a typed `` `` '' ``
+   or `"…"`: it applies the marks and the punctuation placement
+   automatically, and the placement is logical (a comma or period sits
+   outside the closing mark unless it was part of what's quoted),
+   which matters here because a quotation is often the calculator's
+   own text, character for character. Nothing in the build catches a
+   spelling slip; check one locally before submitting, e.g.
+   `aspell --lang=en_GB --mode=tex tex/*.tex` or
+   `hunspell -d en_GB -t < tex/06-tagging.tex`.
 
 ## The markup defined in `C47_R47_calc.tex`
 
@@ -92,8 +108,11 @@ How things *look* is the next section.
 | `\cmdM{$…$}` | the same, when the name contains maths | `…` in mono | no |
 | `\cmdmenu{X}` | on-screen soft-key label | soft-key cap | `X (menu)` |
 | `\cmdmenuM{$…$}` | the same, when it contains maths | soft-key cap | no |
-| `\menu{NAME}` | a menu | `[NAME]` | no |
-| `\menuat{NAME}{SLOT}` | a menu, and a soft-key *within* it | `[NAME] SLOT` | no |
+| `\cmdmenui{KEY}{X}` | the same, filed under `KEY` instead of `X` | soft-key cap | `KEY (menu)` |
+| `\menu{NAME}` | a menu | `[NAME]` | `NAME (menu)` |
+| `\menuat{NAME}{SLOT}` | a menu, and a soft-key *within* it | `[NAME] SLOT` | `NAME (menu)` |
+| `\menui{KEY}{NAME}` | a menu, filed under `KEY` instead of `NAME` | `[NAME]` | `KEY (menu)` |
+| `\menuati{KEY}{NAME}{SLOT}` | the same, with a slot | `[NAME] SLOT` | `KEY (menu)` |
 | `\flag{X}` | a flag name | `X` in mono | no |
 | `\vr{X}` | a named variable (`Mat\_A`, a user variable) | `X` in mono | no |
 | `\ann{X}` | a status-bar annunciator | `X` bold mono | no |
@@ -102,6 +121,27 @@ How things *look* is the next section.
 The `M` variants exist because `makeindex` reads `commands.idx` back
 in text mode, where a `$` breaks the build — so those names skip the
 index instead.
+
+The `i` variants take an index key as their first argument, for names
+`makeindex` cannot file under themselves. Three reasons occur here:
+
+```latex
+\menui{chi2@$\chi^2$:}{$\chi^2$:}   % maths: sort as chi2, print as χ²
+\cmdmenui{f""}{f"}                  % " is makeindex's own quote character
+\menuati{PREF}{PREF.2}{F1}          % file page 2 under its parent menu
+```
+
+The first argument is a sort key, never a second name. Reach for these
+only where the plain form files wrongly.
+
+One more is on its way and deliberately absent here. `\rmenu`, with
+`\frmenu` and `\grmenu`, draws a soft key that opens a menu the way
+the display draws it, in reverse video, where `\cmdmenu` draws the
+outlined cap of a key that runs a function. The application notes have
+had it since AN0007; the manual reaches it through c43 !1879, where
+the definition now sits. Add its row above once that merges. Until
+then `\menu` and its brackets are the only way to name a menu here,
+which is what this manual uses throughout.
 
 Two rules do most of the work:
 
@@ -206,6 +246,22 @@ hand-tuning the op spelling.
 `\menuimagepw{NAME}{page}{width}` — RefDB47 PNGs from
 `tex/figures/menus/`, defaulting to page 1 at `0.45\linewidth`. A
 missing PNG renders a placeholder rather than failing the build.
+
+### Quoting the display
+
+`\screen{X: 7}` draws one line as the LCD shows it, a small panel in
+the display's own background and font, shared with the application
+notes. It covers anything on screen: a numeric readout, a made-up
+example, a status or error message. Content is not checked, since most
+of it has nothing to check against.
+
+`\msg{Structure invalid}` renders identically (it delegates to
+`\screen{}`) but asserts something narrower: that the quoted text is
+the calculator's own error, status or info wording, verbatim. Use it,
+not `\screen{}`, whenever that is the claim being made.
+`make refdb47-check-errors` validates every `\msg{}` against
+`errors.utf8.tsv`'s `message` column and reports an unknown one with a
+suggestion, the same way `refdb47-check-commands` validates `\cmd{}`.
 
 ### Callout boxes and citations
 

@@ -42,7 +42,7 @@ base name.
 
 A note that more than one author works on, or is expected to, has no date in its source name. A source
 date goes stale as soon as a second author edits the file, so only the PDF is dated, and that date is the
-date it published. AN0007 is written that way.
+date it published. AN0007, AN0023 and AN0031 are written that way.
 
 `make AN0007` with no option after it writes the note at 100%, with no crop and no annex, under the base
 name alone. That file is a working copy.

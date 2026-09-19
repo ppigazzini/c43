@@ -69,8 +69,12 @@
 % ---------------------------------------------------------------------------------------------------
 % Packages
 % ---------------------------------------------------------------------------------------------------
-% babel picks up the language given as a class option, which the collection sets to canadian
+% babel picks up the language given as a class option, which the collection sets to british
 \RequirePackage{babel}
+% Logical quoting: the outer mark is single, punctuation sits outside a quotation
+% unless the punctuation is itself part of it. A note quotes the calculator's own
+% text character for character, so only logical placement keeps that exact.
+\RequirePackage[style=british]{csquotes}
 \RequirePackage{amsmath}
 \RequirePackage{graphicx}
 \RequirePackage{tikz}
@@ -288,11 +292,44 @@
 % ---------------------------------------------------------------------------------------------------
 \tikzset{keybase/.style={rounded corners=1pt, minimum height=3.6mm, inner ysep=0pt,
   inner xsep=2.6pt, font=\ckeyfont\footnotesize}}
-\newcommand{\kbx}[3]{\tikz[baseline=(n.base)]{\node[keybase, draw=#1, line width=0.55pt,
-  fill=white, text=#2] (n) {\strut #3};}}
-\newcommand{\shsq}[2]{\tikz[baseline=(s.base)]{\node[keybase, sharp corners, inner xsep=2.2pt,
-  draw=#1, line width=0.55pt, fill=#1, text=white,
-  font=\sffamily\footnotesize\bfseries] (s) {\strut #2};}}
+
+% A \strut inside the node gives the cap a descender allowance the legend
+% rarely uses. ENTER sits entirely above the baseline, so that allowance
+% shows up as space under the letters and the cap looks bottom-heavy.
+%
+% So: box the legend, measure it, and shift it by half the difference
+% between its height and depth. That puts the ink's optical centre on the
+% baseline whatever the legend contains, ENTER or $\leftarrow$ or something
+% with a descender. The symmetric rule then sets a uniform minimum size,
+% and because it is symmetric about the centred ink, the padding above
+% and below comes out equal.
+%
+% The point of it is the line spacing: with the cap's declared height and
+% depth clamped to a strut below, a paragraph with keycaps in it leads
+% exactly like one without. Taken over from the manual's c47design.sty,
+% where this was worked out, sizes included, so the two families draw the
+% same cap.
+\newsavebox{\ckey@sb}
+\newcommand{\ckeylegend}[1]{%
+  \sbox\ckey@sb{\footnotesize\ckeyfont #1}%
+  \raisebox{\dimexpr(\dp\ckey@sb-\ht\ckey@sb)/2\relax}{\usebox\ckey@sb}%
+  \rule[-1.35mm]{0pt}{2.7mm}}
+\newcommand{\ckeylegendb}[1]{%
+  \sbox\ckey@sb{\footnotesize\sffamily\bfseries #1}%
+  \raisebox{\dimexpr(\dp\ckey@sb-\ht\ckey@sb)/2\relax}{\usebox\ckey@sb}%
+  \rule[-1.35mm]{0pt}{2.7mm}}
+
+% Positioned with \vcenter, not with TikZ's baseline=(n.base): the legend
+% above is deliberately shifted so its ink centres on the baseline, and
+% anchoring the node's own baseline as well would hang the whole cap
+% below the line. \vcenter centres the finished cap on the maths axis.
+\newcommand{\kbx}[3]{\raisebox{0pt}[\ht\strutbox][\dp\strutbox]{%
+  $\vcenter{\hbox{\tikz{\node[keybase, draw=#1, line width=0.55pt,
+    fill=white, text=#2] (n) {\ckeylegend{#3}};}}}$}}
+\newcommand{\shsq}[2]{\raisebox{0pt}[\ht\strutbox][\dp\strutbox]{%
+  $\vcenter{\hbox{\tikz{\node[keybase, sharp corners, inner xsep=2.2pt,
+    draw=#1, line width=0.55pt, fill=#1, text=white] (s)
+    {\ckeylegendb{#2}};}}}$}}
 
 % \key{7}          press that key
 % \fkey{MODE}      f shift, then the key whose orange label is MODE
@@ -304,8 +341,9 @@
 \newcommand{\key}[1]{\kbx{keyink}{keyink}{#1}}
 \newcommand{\fkey}[1]{\shsq{fcol}{f}\hspace{1.3pt}\kbx{fcol}{fcol}{#1}}
 \newcommand{\gkey}[1]{\shsq{gcol}{g}\hspace{1.3pt}\kbx{gcol}{gcol}{#1}}
-\newcommand{\mkey}[1]{\tikz[baseline=(n.base)]{\node[keybase, draw=keyink, line width=0.5pt,
-  fill=menufill, text=keyink] (n) {\strut #1};}}
+\newcommand{\mkey}[1]{\raisebox{0pt}[\ht\strutbox][\dp\strutbox]{%
+  $\vcenter{\hbox{\tikz{\node[keybase, draw=keyink, line width=0.5pt,
+    fill=menufill, text=keyink] (n) {\ckeylegend{#1}};}}}$}}
 \newcommand{\fmkey}[1]{\shsq{fcol}{f}\hspace{1.3pt}\mkey{#1}}
 \newcommand{\gmkey}[1]{\shsq{gcol}{g}\hspace{1.3pt}\mkey{#1}}
 \newcommand{\lkey}[1]{\kbx{keyink}{keyink}{#1}\kern1.2pt%
@@ -321,8 +359,9 @@
 % \frmenu and \grmenu take the f and g shift badge, as \fmkey and \gmkey do for a plain soft key.
 % Robust, because \menu goes in captions and a tikz picture expanded into a moving argument stops
 % the run with an undefined control sequence out of tikz's own catcode setup.
-\DeclareRobustCommand{\rmenu}[1]{\tikz[baseline=(n.base)]{\node[keybase, draw=keyink,
-  line width=0.5pt, fill=keyink, text=lcdbg] (n) {\strut #1};}}
+\DeclareRobustCommand{\rmenu}[1]{\raisebox{0pt}[\ht\strutbox][\dp\strutbox]{%
+  $\vcenter{\hbox{\tikz{\node[keybase, draw=keyink, line width=0.5pt,
+    fill=keyink, text=lcdbg] (n) {\ckeylegend{#1}};}}}$}}
 \DeclareRobustCommand{\frmenu}[1]{\shsq{fcol}{f}\hspace{1.3pt}\rmenu{#1}}
 \DeclareRobustCommand{\grmenu}[1]{\shsq{gcol}{g}\hspace{1.3pt}\rmenu{#1}}
 
@@ -336,6 +375,14 @@
 \newcommand{\screen}[1]{\tikz[baseline=(n.base)]{\node[draw=keyink!55, line width=0.5pt,
   rounded corners=1pt, fill=lcdbg, inner xsep=6pt, inner ysep=3pt,
   font=\ckeyfont\small] (n) {\strut #1};}}
+
+% \msg{Structure invalid}    an error, info or status message, quoted verbatim
+%
+% Renders exactly as \screen does, the panel is the point, not a second design,
+% but the distinct name lets a checker validate the text against the firmware's
+% own error table, which \screen (also used for arbitrary display values, not
+% only quoted firmware text) is not fit for.
+\newcommand{\msg}[1]{\screen{#1}}
 
 % \seq{keystrokes}{result}   a keystroke line and what it leaves on the display
 % \keys{keystrokes}          a keystroke line with nothing to show for it yet

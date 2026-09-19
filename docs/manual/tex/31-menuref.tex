@@ -16,7 +16,7 @@ The exhaustive list (over 100 menus) is in
 \cmd{MyMenu}  & user-customisable ribbon menu (if \flag{MyMb}, default) \\
 \cmd{P.FN}    & programmer's quick-access menu \\
 \cmd{Myα}     & user-customisable alpha quick-pick menu \\
-\cmdmenu{CAT} & root of catalogs (FCNS, MENUS, PROGS, VARS, CHARS, CNST) \\
+\rmenu{CAT} & root of catalogs (FCNS, MENUS, PROGS, VARS, CHARS, CNST) \\
 \cmd{MODE}    & top-level mode settings (DRG, RECT/POLAR, eRPN, SSIZE, AUTOFF, \dots) \\
 \cmd{DISP}    & display formatting (FIX, SCI, ENG, ALL, SIG, UNIT, separators, regional presets) \\
 \cmd{CLR}     & clear / delete / reset family \\
@@ -130,16 +130,30 @@ transforms, \cmd{∥} parallel impedance) is accessible via \cmd{CAT.FCNS}.
 
 \section{Sub-menus of \cmd{CONV} (unit conversions)}
 
+Listed here in key order: unshifted row, then the \key{f} and \key{g}
+rows.
+
 \begin{tabularx}{\textwidth}{lX}
 \toprule
 \textbf{Menu} & \textbf{Purpose} \\
 \midrule
-\cmd{Length:}, \cmd{Mass:}, \cmd{Volume:}, \cmd{Area:}, \cmd{Speed:}, \cmd{Energy:}, \cmd{Angle:}, \cmd{Temp:}, \cmd{Power:} & physical-quantity conversions \\
-\cmd{F\&p:} & force and pressure conversions \\
-\cmd{Misc:} & miscellaneous (HMS, dB, percent) \\
-\cmd{Chef:} & cooking units \\
-\cmd{FFF+:} & furlong-firkin-fortnight and friends \\
-\cmd{Ymmv:} & user-customisable conversions \\
+\cmd{Energy:} & Wh, kWh, cal, Btu, eV, erg and foe to and from joules \\
+\cmd{Mass:} & pounds, ounces, stone, hundredweights, tons, the troy ounce, the carat, slug, slinch, blob and the Chinese jīn and liăng, to kg or g \\
+\cmd{Temp:} & °C, °F, K, °R, and eV$/k_B$ to kelvins \\
+\cmd{Length:} & miles, yards, feet, inches, the US survey foot, the fathom, the point, nautical miles, au, light years, parsecs and the Chinese lengths, to metric \\
+\cmd{Area:} & acres, the US acre, hectares, the Chinese mŭ and square feet, miles and nautical miles, to metric \\
+\cmd{Volume:} & UK and US fluid ounces, quarts and gallons, barrels, cubic inches and feet, to litres, millilitres and cubic metres \\
+\midrule
+\cmd{Power:} & electrical, UK and metric horsepower to watts \\
+\cmd{Ymmv:} & fuel and electricity consumption: $\ell$/100\,km, km/$\ell$, mpg, mi/kWh, kWh/100\,km, kWh/100\,mi and MPGe \\
+\cmd{Angle:} & degrees, radians, grads, milliradians, arcseconds, the angular mil, RPM and deg/s \\
+\cmd{Speed:} & m/s, km/h, mph, ft/s and knots \\
+\cmd{F\&p:} & mmHg, inHg, torr, atm, psi, kPa and bar to pascals, and lbf to newtons \\
+\cmd{Chef:} & UK and US teaspoons, tablespoons, cups, fluid ounces, pints and quarts \\
+\midrule
+\cmd{Misc:} & HMS to HR and back; V to dBV, W to dBW, mW to dBm, and field and power quantities to dB; year to seconds; N$\cdot$m to ft$\cdot$lbf \\
+\cmd{Struct:} & structural engineering: \cmd{SecPrp:}, \cmd{MatPrp:}, \cmd{FLoads:}, \cmd{MLoads:} and \cmd{PLoads:}, with \cmd{Mass:} and the display formats \\
+\cmd{FFF+:} & furlong, firkin and fortnight, the banana and the beard-second \\
 \bottomrule
 \end{tabularx}
 
@@ -181,7 +195,7 @@ transforms, \cmd{∥} parallel impedance) is accessible via \cmd{CAT.FCNS}.
 \toprule
 \textbf{Menu} & \textbf{Purpose} \\
 \midrule
-\cmdmenu{SYS.FL} (\cmd{CFLG}) & system flag browser (SBdate, SBcpx, SBfrac, \dots, eRPN, ENDPMT, \dots) \\
+\rmenu{SYS.FL} (\cmd{CFLG}) & system flag browser (SBdate, SBcpx, SBfrac, \dots, eRPN, ENDPMT, \dots) \\
 \cmd{CONFIGS}       & saved configuration slots \\
 \cmd{PREF}          & system preferences \\
 \bottomrule

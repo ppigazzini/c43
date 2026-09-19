@@ -39,13 +39,13 @@ The on-board FAT stores:
 \begin{itemize}[leftmargin=*,nosep]
 \item firmware images during the update process
    (\texttt{*.pgm}, \texttt{*.qspi.bin});
-\item BMP-formatted ``OFF mode'' images that paint on screen when
+\item BMP-formatted \enquote{OFF mode} images that paint on screen when
    the unit is switched off (a personalisation);
 \item state files (\texttt{*.s47}) and program files
    (\texttt{*.p47}, \texttt{*.p47u}, \texttt{*.txt});
 \item screenshots from \cmd{SNAP} (\texttt{SCREENS/*});
 \item TSV data files from \cmd{SAVEAUT} and printer
-   ``print-to-file'' (\texttt{DATA/*.TSV});
+   \enquote{print-to-file} (\texttt{DATA/*.TSV});
 \item data interchange files from \cmd{EXPreg}
     and for incoming \cmd{IMPORTr} (\texttt{DATA/*.d47}).
 \end{itemize}
@@ -181,8 +181,8 @@ printers; 48-character lines and 384-pixel resolution. Set with
 \end{description}
 
 The Martel printers are advertised as 82240-compatible but do not
-implement the rare 0x04 ``leave print head at right'' control code
-(they print it as ``$\frac{1}{4}$'' instead). This matters for raw
+implement the rare 0x04 \enquote{leave print head at right} control code
+(they print it as \enquote{$\frac{1}{4}$} instead). This matters for raw
 control sequences but not for normal C47/R47 output.
 
 \subsection{The \cmd{PRINT} menu}
@@ -217,8 +217,8 @@ Four flags govern what happens when you press a print verb:
 \midrule
 \cmd{⎙NORM} (flag 16 on HP-42S)  & set $\Rightarrow$ normal print mode \\
 \cmd{⎙TRACE} (flag 15)           & set $\Rightarrow$ trace print mode \\
-\cmd{⎙EN} (21)     & ``Printer Enable'' --- programs honour print verbs \\
-\cmd{⎙ACT} (55)   & ``Printer Active'' --- only set/cleared by \cmd{⎙ON} / \cmd{⎙OFF} \\
+\cmd{⎙EN} (21)     & \enquote{Printer Enable} --- programs honour print verbs \\
+\cmd{⎙ACT} (55)   & \enquote{Printer Active} --- only set/cleared by \cmd{⎙ON} / \cmd{⎙OFF} \\
 \bottomrule
 \end{tabularx}
 
@@ -251,7 +251,7 @@ For ordinary \cmd{⎙x}, \cmd{⎙r},
 \cmd{⎙ACT} & \cmd{⎙EN} & MAN & NORM & TRACE & MAN & NORM & TRACE \\
 \midrule
 clear & clear & --   & --   & --   & ign. & ign. & ign. \\
-clear & set   & --   & --   & --   & \multicolumn{3}{c}{stop with ``Printing Is Disabled''} \\
+clear & set   & --   & --   & --   & \multicolumn{3}{c}{stop with \msg{Printing Is Disabled}} \\
 set   & clear & print & print & print & ign. & ign. & ign. \\
 set   & set   & print & print & print & print & print & print \\
 \bottomrule
@@ -292,7 +292,7 @@ prints R10--R17.
 registers ($n$, $\Sigma x$, $\Sigma y$, $\Sigma x^2$, $\Sigma xy$,
 $\Sigma\ln x$, $\Sigma\ln y$ and the cross terms used for regression).
 \item[\cmd{⎙XFN}] Print X, Y, Z as a triple
-(``XFN-number'' format used by certain reports).
+(\enquote{XFN-number} format used by certain reports).
 \item[\cmd{⎙LCD}] Full graphic copy of the display
 (Martel) or the stack area only (HP-82240, due to resolution).
 \item[\cmd{⎙PROG}] Print one program (prompted by
@@ -354,7 +354,7 @@ interface used by HP-82240 emulators:
 \item Christoph Giesselink's
 \href{https://hp.giesselink.com/hp82240b.htm}{HP82240B simulator}
 on Windows.
-Enable ``Graphic'' to get a second window that mirrors what would
+Enable \enquote{Graphic} to get a second window that mirrors what would
 print on the physical paper (the text-only window only shows
 characters from the printer font, not graphic glyphs).
 \item Pascal Meheut's
