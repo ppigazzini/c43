@@ -192,6 +192,9 @@
   \providecommand{\mvia}[2]{\nobreakspace(#1\hspace{0.55em}#2)}%
   \providecommand{\screen}[1]{\texttt{#1}}%
   \providecommand{\msg}[1]{\screen{#1}}%
+  \providecommand{\rmenu}[1]{\texttt{[#1]}}%
+  \providecommand{\frmenu}[1]{\cname@shift{f}{\rmenu}{#1}}%
+  \providecommand{\grmenu}[1]{\cname@shift{g}{\rmenu}{#1}}%
 }
 
 % ---------------------------------------------------------------------
@@ -267,6 +270,7 @@
 %
 % \menu{NAME}          a menu, named as the catalog names it   [EQN]
 % \menuat{NAME}{SLOT}  a position within one                   [EQN] F6
+% \menuM{$…$}          a menu whose name contains maths        [TRG_R47]
 %
 % This is the one place where the two definitions genuinely conflicted:
 % \menu took one argument here and two in the manual. They are not the
@@ -289,6 +293,19 @@
 % ---------------------------------------------------------------------
 \newcommand{\menu}[1]{\texttt{[#1]}}
 \newcommand{\menuat}[2]{\texttt{[#1]\,#2}}
+
+% \menuM is to \menu what \cmdM is to \cmd: the same thing, for a name
+% the calculator draws with a glyph that has to be set as maths. The
+% firmware names two menus that way, TRG with a C47 or an R47 subscript,
+% one of which is shown plain on its own model and subscripted on the
+% other. Write the subscript upright, \menuM{TRG$_\mathrm{R47}$}: it is
+% a model name and not a variable, the convention the manual already
+% keeps for \cmd{Draw\(_\mathrm{y}^\mathrm{x}\)}.
+%
+% Unlike the other M forms this one suppresses no index entry, because
+% \menu writes none: a menu is named in prose where a command is named
+% in the index. It exists for the maths alone.
+\newcommand{\menuM}[1]{\texttt{[#1]}}
 
 % ---------------------------------------------------------------------
 % Flags and annunciators
