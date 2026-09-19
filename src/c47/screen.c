@@ -6512,7 +6512,9 @@ void fnSNAP(uint16_t unusedButMandatoryParameter) {
     testClockFrozen = true;           // the capture carries the date and time, so the test build reads a fixed clock and the stored hashes stay put
   #endif // TESTSUITE_BUILD
   if(!snapSkipRefresh && !screenHoldsDrawnPixels) {   //--snapskiprefresh, or a screen a program drew, keeps the raw graphic screen
-    screenUpdatingMode = SCRUPD_AUTO;
+    if(temporaryInformation != TI_SHOWNOTHING) {      //a SHOW page is painted once, and SCRUPD_AUTO disarms the guard in _refreshNormalScreen that keeps it on screen
+      screenUpdatingMode = SCRUPD_AUTO;
+    }
     refreshScreen(80);
   }
 
