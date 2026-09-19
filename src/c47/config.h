@@ -39,6 +39,10 @@ void     fnMenuGapRX                  (uint16_t unusedButMandatoryParameter);
 void     fnMenuGapR                   (uint16_t unusedButMandatoryParameter);
 void     fnClearAllFin                (uint16_t unusedButMandatoryParameter);
 
+#define abbreviation true
+const char *getRoundModeName              (uint16_t RM, bool_t abbreviated);
+
+
 /********************************************//**
  * \brief Sets the integer mode
  *

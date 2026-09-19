@@ -212,6 +212,13 @@ TO_QSPI const radiocb_t indexOfRadioCbEepromItems[] = {
   {ITM_GAPWIDPER_RX,     ITM_WPERIOD,            RB_RX},
   {ITM_GAPCOM_RX,        ITM_COMMA,              RB_RX},
   {ITM_GAPWIDCOM_RX,     ITM_WCOMMA,             RB_RX},
+  {ITM_RM_HALF_EVEN,     0,                      RB_RM},
+  {ITM_RM_HALF_UP,       1,                      RB_RM},
+  {ITM_RM_HALF_DOWN,     2,                      RB_RM},
+  {ITM_RM_UP,            3,                      RB_RM},
+  {ITM_RM_DOWN,          4,                      RB_RM},
+  {ITM_RM_CEILING,       5,                      RB_RM},
+  {ITM_RM_FLOOR,         6,                      RB_RM},
 
   {ITM_S08,              ITM_S08,                MB_MAC},
   {ITM_U08,              ITM_U08,                MB_MAC},
@@ -413,6 +420,9 @@ int8_t fnCbIsSet(int16_t item) {
                      break;
 
         case RB_RX:  rb_param = gapItemRadix;
+                     break;
+
+        case RB_RM:  rb_param = roundingMode;
                      break;
 
         case RB_KY:  rb_param = calcModel;

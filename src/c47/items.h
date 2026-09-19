@@ -1356,13 +1356,13 @@
 #define ITM_1314                    1314 // General items / any items spare (reserved: FIN12C, PGDN, the common paging key of every table screen)
 #define ITM_1315                    1315 // General items / any items spare (reserved: FIN12C, PGTOP, the common paging key of every table screen)
 #define ITM_1316                    1316 // General items / any items spare (reserved: FIN12C, PGBTM, the common paging key of every table screen)
-#define ITM_1317                    1317 // General items / any items spare
-#define ITM_1318                    1318 // General items / any items spare
-#define ITM_1319                    1319 // General items / any items spare
-#define ITM_1320                    1320 // General items / any items spare
-#define ITM_1321                    1321 // General items / any items spare
-#define ITM_1322                    1322 // General items / any items spare
-#define ITM_1323                    1323 // General items / any items spare
+#define ITM_RM_HALF_EVEN            1317
+#define ITM_RM_HALF_UP              1318
+#define ITM_RM_HALF_DOWN            1319
+#define ITM_RM_UP                   1320
+#define ITM_RM_DOWN                 1321
+#define ITM_RM_CEILING              1322
+#define ITM_RM_FLOOR                1323
 #define ITM_1324                    1324 // General items / any items spare
 #define ITM_1325                    1325 // General items / any items spare
 #define ITM_1326                    1326 // General items / any items spare
@@ -3271,7 +3271,7 @@
 #define ITM_3149                    3149 // General items / any items spare (reserved: Menus)
 #define ITM_3150                    3150 // General items / any items spare (reserved: Menus)
 #define ITM_3151                    3151 // General items / any items spare (reserved: Menus)
-#define ITM_3152                    3152 // General items / any items spare (reserved: Menus)
+#define MNU_RMODE                   3152
 #define ITM_3153                    3153 // General items / any items spare (reserved: Menus)
 #define ITM_3154                    3154 // General items / any items spare (reserved: Menus)
 #define ITM_3155                    3155 // General items / any items spare (reserved: Menus)
