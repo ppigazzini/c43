@@ -149,8 +149,10 @@ collected in the \menu{POLY} soft-menu at \menuat{ADV}{g F4} --- press
 
 \noindent The unshifted row solves and converts to equation text, the
 g row moves coefficients between the stack, the registers and a
-vector. The f row is empty. \autoref{sec:slvp} covers the solving;
-\refan{0033} is the full treatment.
+vector, and the f row identifies a number: given a value, it looks for
+a polynomial or a linear relation the value satisfies.
+\autoref{sec:slvp} covers the solving; \refan{0033} is the full
+treatment of the roots, \refan{0031} of the identification.
 
 \begin{tabularx}{\textwidth}{lX}
 \toprule
@@ -164,6 +166,14 @@ vector. The f row is empty. \autoref{sec:slvp} covers the solving;
                vector only (\autoref{sec:slvp}) \\
 \cmdM{V\,$\to$\,EQ} & write the coefficient vector in $X$ out as
                equation text \\
+\midrule
+\cmdM{x\,$\to$\,POLY} & given a real in $X$ and a degree, find a
+               polynomial with integer coefficients that the value
+               very nearly satisfies, and return its coefficient
+               vector. The algebraic-dependency search, \refan{0031} \\
+\cmdM{V\,$\to$\,$\Sigma$=0} & given a vector, find small integer
+               multipliers that make the weighted sum vanish. The
+               linear-dependency search of the same note \\
 \cmdM{zyx$\leftrightarrow$\,$\bar{v}_3$} & exchange $Z, Y, X$ with a
                3-element vector, in whichever direction $X$ calls for \\
 \cmdM{tzyx$\leftrightarrow$\,$\bar{v}_4$} & the same for $T, Z, Y, X$

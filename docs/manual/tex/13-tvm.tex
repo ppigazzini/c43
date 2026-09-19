@@ -101,16 +101,47 @@ derived-rate formulas above).
 
 \section{The TVM menu}
 
-Open with \gkey{FIN} or via the catalog. The soft-key labels are the
-five primary variables plus a \cmd{SOLVE} sub-menu. Pressing a label
+Open with \gkey{FIN} or via the catalog. Pressing a variable label
 without prior numeric input solves for that variable using the others;
 pressing it after typing a value stores the value into that variable.
+The three rows:
+
+\begin{tabularx}{\textwidth}{lX}
+\toprule
+\textbf{Row} & \textbf{Soft keys} \\
+\midrule
+unshifted & \vr{n}, \vr{I\%/a}, \vr{PV}, \vr{PMT}, \vr{FV},
+            \cmd{CLRTVM} \\
+f         & \cmd{SDIGS}, \vr{i\%}, \cmd{PmtBeg}, \vr{PPER/a},
+            \vr{CPER/a}, \cmd{RSTTVM} \\
+g         & \cmdM{I$\to$EFF/a}, \cmdM{EFF$\to$I/a}, and
+            \rmenu{AMORT} on the last key \\
+\bottomrule
+\end{tabularx}
+
+\noindent \vr{i\%} is the rate per compounding period, where
+\vr{I\%/a} is the annual nominal rate the two conversions on the g row
+work with. It is one of the six values \cmd{CLRTVM} zeroes.
+
+\subsection{Clearing: \cmd{CLRTVM} vs.\ \cmd{RSTTVM}}
+
+\cmd{CLRTVM} zeroes the six TVM variables and nothing else:
+\vr{n}, \vr{I\%/a}, \vr{i\%}, \vr{PV}, \vr{PMT}, \vr{FV}. Periods
+per year and the payment-timing flag are left as you set them, which
+is what you want between two problems on the same schedule.
+
+\cmd{RSTTVM} does that and puts the schedule back to the default as
+well: \vr{PPER/a} and \vr{CPER/a} to 12, and payments back to end of
+period. Reach for it when the next problem shares nothing with the
+last one.
 
 \subsection{End vs.\ begin payments}
 
 \flag{ENDPMT} (default \texttt{SET}, status-bar \ann{END}) means
 payments are made at the end of each period. Clear it for \enquote{begin}
-mode (\ann{BEG}), used in annuity-due problems.
+mode (\ann{BEG}), used in annuity-due problems. \cmd{PmtBeg} on the
+f row of \menu{TVM} toggles it, so the menu reaches the setting
+without going through the flag browser.
 
 \section{Example: a car loan}
 

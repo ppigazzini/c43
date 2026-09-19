@@ -212,6 +212,15 @@ date                   & YMD    & YMD     & DMY    & DMY     & YMD    & DMY/MDY 
 \end{tabular}
 \end{table}
 
+\cmd{HXGRP} and \cmd{BNGRP} do the same job for the other two bases,
+and are separate because a hex or binary word groups by its own logic
+rather than by a thousands rule: \cmd{HXGRP} sets the hexadecimal
+group width, default 2, so a byte boundary falls where a reader looks
+for it, and \cmd{BNGRP} the binary one, default 4, a nibble. A
+\cmd{BNGRP} below 4 is lifted to 4, since the entry field is two bits
+wide. Both apply wherever the base applies, on the stack and in the
+integer-entry line alike.
+
 See \autoref{sec:sep-settings} for the meaning of those separator
 settings.
 
