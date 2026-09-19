@@ -3,16 +3,22 @@
 % =============================================================================
 
 This chapter gets you from out-of-the-box to \enquote{I can compute something
-useful} in roughly half an hour. You will learn how to power up and
-get back out of anything, how to do a first calculation, how to save
-state so that nothing you do can become permanently catastrophic, how
-to read the display, how to use a soft-key menu, and how to call up
-the catalog. After this, the rest of the tutorial part can be read in
+useful} in roughly half an hour. You will learn how to…
+\begin{itemize}[leftmargin=*,nosep]
+\item power up
+\item back out of any menu
+\item do a first calculation
+\item read the display
+\item use a soft-key menu
+\item call up the catalog
+\item avoid catastrophe
+\end{itemize}
+After this, the rest of the tutorial part can be read in
 any order.
 
 \begin{note}
 This chapter is written for an R47, which arrives with the firmware
-already on it. If you are putting C47 on a DM42 or DM42n, do
+already on it. If you are installing one of the C47 builds on a DM42 or DM42n, do
 \autoref{ch:install} first --- the machine has to be running the
 firmware before any of the below applies --- and then come back here.
 The handful of gestures that differ between the two families are mapped
@@ -21,14 +27,23 @@ in \autoref{sec:r47-vs-c47}.
 
 \section{Switching on, and getting back}
 
-The R47 turns on with \key{EXIT} (sometimes called \key{ON} on classic
-HPs --- the R47 keeps the legend uncluttered, but the function is the
-same). It turns off with \fkey{⏻} (\fkey{OFF} on C47), the
-yellow\footnote{Part of ⏻ is actually white, emphasizing the \scalebox{0.85}{\key{ON}}
-function of the key} legend on that same key. Turning it off loses
-nothing: the calculator only sleeps and keeps its memory. A battery
-change is another matter, because taking the battery out can reset
-the calculator, so save its state first (\autoref{sec:save-first}).
+Turn your R47 on with the \key{EXIT} key. This choice may seem odd
+until you observe that this key has the ⏻ symbol above in orange,
+with a small white vertical bar. Power-off is \fkey{⏻}, and while
+you may repeat that 2-key sequence to bring it back on, pressing
+the orange shift has no useful effect while the machine is off.
+
+(The C47 bezel for the DM42 labels this \fkey{OFF} instead.)
+
+The R47 behaves like classic HP calculators with ``continuous
+memory'' in that turning it off does not clear the stack. This
+relies on a tiny continuous current from the CR2032 coin cell,
+enough to deplete it in about two years. SwissMicros have included
+sufficient rail capacitance to maintain the memory through a coin cell
+change, provided you swap them quickly, before the old cell is
+completely dead. As a hedge, save the calculator's state ahead of
+time (\autoref{sec:save-first}); the flash storage does not rely
+on the coin cell to maintain its contents.
 
 The flag \flag{AUTOFF} controls whether the calculator powers itself
 down after roughly 10~minutes of inactivity; \flag{AUTXEQ} can
@@ -41,12 +56,13 @@ anything else:
 \begin{itemize}[leftmargin=*,nosep]
 \item \key{EXIT} backs out of a menu, a prompt, or a half-typed entry.
 \item \key{$\leftarrow$} rubs out the last digit while you are typing,
-and clears the number in the display when you are not.
+and it clears the number in the display when you are not.
 \end{itemize}
 
 \noindent If you ever feel lost, press \key{EXIT} a few times to get
-back to a plain stack. \autoref{sec:get-out} has the rest of the
-escape routes.
+back to the regular stack view. The limit on nested menus is 8 levels,
+so you can get back to \menu{HOME} in this same way.
+\autoref{sec:get-out} has the rest of the escape routes.
 
 \section{Your first calculation}\label{sec:first-calc}
 
