@@ -18,6 +18,7 @@ timing or rate-entry conventions rather than from different formulas.
 \midrule
 \vr{NPPER}          & total number of payment periods (display: \texttt{n} in TVM menu) \\
 \vr{I\%/a}          & annual nominal interest rate, in percent (enter $7$ for $7\,\%$) \\
+\vr{i\%}            & nominal interest rate, in percent (enter $0.8$ for $0.8\,\%$) \\
 \cmd{PV}             & present value (principal today; sign $+$ for cash inflow) \\
 \cmd{PMT}            & payment per period \\
 \cmd{FV}             & future value (amount at end of term) \\
@@ -44,6 +45,12 @@ i_c &= \frac{\text{\vr{I\%/a}}}{100 \cdot \text{\vr{CPER/a}}}
 i_p &= (1 + i_c)^{\text{\vr{CPER/a}}\,/\,\text{\vr{PPER/a}}} - 1
        && \text{(effective rate per payment period)}
 \end{align*}
+
+\vr{i\%} on the menu is this calculated percentage. \vr{i\%} can be used
+directly as input, in which case the above formulas are used to calculate
+and display the linked \vr{I\%/a} value. The two variables are internally
+linked, and updated in real time via \vr{CPER/a} and \vr{PPER/a}.
+
 
 When \vr{CPER/a} equals \vr{PPER/a} (the common case),
 $i_p = i_c$.
@@ -106,6 +113,14 @@ without prior numeric input solves for that variable using the others;
 pressing it after typing a value stores the value into that variable.
 The three rows:
 
+
+The \rmenu{TVM} menu relates to the HP30B concept of \vr{I\%/a} 
+located on the second function key. In addition a \vr{i\%} is available
+which relates to the HP12C
+concept of \vr{i\%} on the shifted function key. In both cases the formulas
+are the same as also in the case of the HP30B and the HP12C.
+
+
 \begin{tabularx}{\textwidth}{lX}
 \toprule
 \textbf{Row} & \textbf{Soft keys} \\
@@ -132,8 +147,8 @@ is what you want between two problems on the same schedule.
 
 \cmd{RSTTVM} does that and puts the schedule back to the default as
 well: \vr{PPER/a} and \vr{CPER/a} to 12, and payments back to end of
-period. Reach for it when the next problem shares nothing with the
-last one.
+period. Use it when the next problem shares nothing with the
+last one, or you want to make sure all settings are clear prior to starting.
 
 \subsection{End vs.\ begin payments}
 
@@ -361,9 +376,12 @@ that fits the constant-payment model.
 
 \section{TVM clearing}
 
-\cmd{CLRTVM} (in the \menu{TVM} menu) zeroes all TVM variables at
-once. Use after a example to avoid leftover values
+\cmd{CLRTVM} (in the \menu{TVM} menu) zeroes all 6 problem case TVM variables at
+once. Use after an example to avoid leftover values
 contaminating the next problem.
+
+\cmd{RSTTVM} (in the \menu{TVM} menu) zeroes all TVM variables including \cmd{pp/a}, \cmd{cp/a} and End, at
+once. Use when the TVM setup changes, requiring a reset of the per year settings and of begin/end.
 
 \section{Curious about the internals?}
 
