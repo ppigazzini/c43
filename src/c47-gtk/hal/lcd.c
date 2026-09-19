@@ -49,6 +49,7 @@ bool_t lcd_buffer_pixel_on(uint32_t x, uint32_t y) {
   return (line_buf[2 + byte_i] >> bit_j) & 1u;
 }
 
+static bool_t drawQueued = false;               // a queued draw waits on the frame clock, so it is still unpainted when the event queue is empty
 
 void LCD_write_line(uint8_t *line_buf) {
   if(line_buf[1] >= SCREEN_HEIGHT) {
@@ -70,6 +71,7 @@ void LCD_write_line(uint8_t *line_buf) {
   line_buf[0] = 0u; // Mark updated
   if(!headlessMode && screen != NULL) {
     gtk_widget_queue_draw_area(screen, 0, SCREEN_HEIGHT - row - 1, 400, 1);
+    drawQueued = true;
   }
 }
 
@@ -88,6 +90,7 @@ void lcd_clear_buf(void) {
 
 void lcd_refresh(void) {
   bool_t changed = false;
+  drawQueued = false;
   for(uint8_t row = 0; row < SCREEN_HEIGHT; row++) {
     if(lcd_buffer[52 * row]) { // check dirty flag byte for line
       changed = true;
@@ -237,6 +240,10 @@ void _lcdSBRefresh(void) {
             print_caller(NULL);
           #endif //ANALYSE_REFRESH
   lcd_refresh();
+  if(drawQueued && !headlessMode && !ui_is_active && screen != NULL && gtk_widget_get_mapped(screen)) {
+    gtk_main_iteration();             // one blocking pump: the armed frame clock releases it within a frame, and a mouse-driven press never reaches here with an empty queue
+    refresh_gui();
+  }
   // _lcdBandRefreshHelper(0, 20);
 }
 
