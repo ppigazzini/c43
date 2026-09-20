@@ -91,6 +91,8 @@ void     fnGetRoundingMode            (uint16_t unusedButMandatoryParameter);
  * \param[in] RM uint16_t
  ***********************************************/
 void     fnSetRoundingMode            (uint16_t RM);
+void     fnSetRoundingModeM           (uint16_t unusedButMandatoryParameter);
+void     fnSetRoundingModeRegist      (uint16_t regist);
 
 /********************************************//**
  * \brief Sets X to the value of the integer mode

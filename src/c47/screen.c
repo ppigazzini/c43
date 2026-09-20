@@ -2540,9 +2540,8 @@ void createSubstrings(uint8_t number) {
     stringCopy(prefix, getRoundModeName(roundingMode, abbreviation));
     stringCopy(prefix + stringByteLength(prefix), ": ");
     stringCopy(prefix + stringByteLength(prefix), getRoundModeName(roundingMode, !abbreviation));
-    stringCopy(prefix + stringByteLength(prefix), ".");
+    stringCopy(prefix + stringByteLength(prefix), ".     ");
     *prefixWidth = stringWidth(prefix, &standardFont, true, true) + 1;
-    temporaryInformation = TI_NO_INFO;
     screenUpdatingMode |= SCRUPD_SKIP_STACK_ONE_TIME;
   }
 

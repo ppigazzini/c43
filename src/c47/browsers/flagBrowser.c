@@ -172,7 +172,7 @@ TO_QSPI const  letteredFlagDisplay_t letteredFlagDisplay[] = {
       tmpString[CHARS_PER_LINE * ++line] = 0;
 
       // Rounding mode
-      strcpy(tmpString + CHARS_PER_LINE * ++line, "RMODE=");
+      strcpy(tmpString + CHARS_PER_LINE * ++line, "RM=");
       strcat(tmpString + CHARS_PER_LINE * line, getRoundModeName(roundingMode, abbreviation));
 
       // Significant digits

@@ -736,6 +736,19 @@ void fnSetRoundingMode(uint16_t RM) {
   temporaryInformation = TI_ROUNDING_MODE;
 }
 
+void fnSetRoundingModeM(uint16_t unusedButMandatoryParameter) {
+  showSoftmenu(-MNU_RMODE);
+}
+
+void fnSetRoundingModeRegist(uint16_t regist) {
+  uint32_t value;
+  if(getRegisterAsUint32Param(regist, &value)) {
+    fnSetRoundingMode(value > 6 ? 6 : value);
+  }
+  else if(lastErrorCode == ERROR_NONE) {
+    displayCalcErrorMessage(ERROR_OUT_OF_RANGE, ERR_REGISTER_LINE, REGISTER_X);
+  }
+}
 
 // Decnumber PDF:
 // 0 DEC_ROUND_CEILING Round towards +Infinity.

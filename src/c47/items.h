@@ -130,7 +130,7 @@
 #define ITM_MULPI2                   118
 #define ITM_RAD2                     119
 #define ITM_LINT                     120
-#define ITM_RMODE                    121
+#define ITM_RMODE                    121 // sunsetted, can be replaced with a type PTP_NUMBER_8 only, once the >RMODE< has been in effect long enough: 2026-09-20
 #define ITM_RMD                      122
 #define ITM_LOGICALNOT               123
 #define ITM_LOGICALAND               124
@@ -1363,8 +1363,8 @@
 #define ITM_RM_DOWN                 1321
 #define ITM_RM_CEILING              1322
 #define ITM_RM_FLOOR                1323
-#define ITM_1324                    1324 // General items / any items spare
-#define ITM_1325                    1325 // General items / any items spare
+#define ITM_ROUNDMM                 1324
+#define ITM_RM                      1325
 #define ITM_1326                    1326 // General items / any items spare
 #define ITM_1327                    1327 // General items / any items spare
 #define ITM_GET_LPFCT               1328
@@ -2066,7 +2066,7 @@
 #define ITM_DENMAX2_OLDER           2016
 #define ITM_SETSIG2_OLD             2017
 #define ITM_AVIEW                   2018
-#define ITM_RMODEQ                  2019
+#define ITM_RMQ                     2019
 #define ITM_PROMPT                  2020
 #define ITM_USER_ARESET             2021
 #define ITM_USER_MRESET             2022
