@@ -2536,15 +2536,13 @@ void createSubstrings(uint8_t number) {
 
 
   static void _fnShowRModeTI(char * prefix, int16_t *prefixWidth) {
-    clearRegisterLine(REGISTER_X, true, true);
     prefix[0] = 0;
     stringCopy(prefix, getRoundModeName(roundingMode, abbreviation));
     stringCopy(prefix + stringByteLength(prefix), ": ");
     stringCopy(prefix + stringByteLength(prefix), getRoundModeName(roundingMode, !abbreviation));
-    stringCopy(prefix + stringByteLength(prefix), ".     ");
+    stringCopy(prefix + stringByteLength(prefix), ".");
     *prefixWidth = stringWidth(prefix, &standardFont, true, true) + 1;
     screenUpdatingMode |= SCRUPD_SKIP_STACK_ONE_TIME;
-    temporaryInformation = TI_ROUNDING_MODE;
   }
 
 
