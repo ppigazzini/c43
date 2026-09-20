@@ -606,6 +606,7 @@ int16_t fnItemShowValue(int16_t item) {
     case ITM_HIDE:      result = exponentHideLimit;                                 break;
     case ITM_BESTF:     result = (lrSelection) & 0x1FF;                             break;
     case ITM_RMODE:     result = roundingMode;                                      break;
+    case ITM_SET_RM:    result = roundingMode;                                      break;
     case ITM_HASH_JM:   if(lastIntegerBase != 0) {
                           result = (int16_t)lastIntegerBase;
                         }
