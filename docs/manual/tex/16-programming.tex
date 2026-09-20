@@ -59,15 +59,15 @@ cover the everyday cases on C47/R47:
 \begin{tabularx}{\textwidth}{lX}
 \toprule
 \cmd{STOP}        & Halt execution where you are. \key{R/S}
-                    resumes at the next step. Useful for ``pause
-                    so the user can look at the stack''. \\
+                    resumes at the next step. Useful for \enquote{pause
+                    so the user can look at the stack}. \\
 \cmdi{VIEW}{VIEW\,reg}   & Display the contents of \texttt{reg} (a named
                     or numbered register) without halting; execution
                     continues at the next step. \\
 \cmdi{AVIEW}{AVIEW\,reg}  & Functionally identical to \cmd{VIEW} on
                     C47/R47 (the A-prefix is vestigial from
                     HP-42S). Both verbs show one register; the
-                    HP-42S ``argless = show the alpha buffer''
+                    HP-42S \enquote{argless = show the alpha buffer}
                     idiom does not survive here. \\
 \cmdi{PROMPT}{PROMPT\,reg} & Display \texttt{reg} \emph{and} halt. \key{R/S}
                     resumes. Conventionally used with an
@@ -281,7 +281,7 @@ true (\autoref{sec:struct-repeat}) \\
 
 \medskip\noindent The set lives on one menu, \menu{STRUCT}. It hangs
 off the programmer's menu at
-\cmdmenu{STRUCT}\mvia{\gkey{P.FN}}{\fkey{F4}}, and permanently off
+\rmenu{STRUCT}\mvia{\gkey{P.FN}}{\fkey{F4}}, and permanently off
 \menu{P.FN3} at that menu's own \gkey{F5}. Its shifted rows open
 \menu{LOOP} and \menu{TEST} in turn, so the tests a structure needs are
 one keypress away:
@@ -332,7 +332,7 @@ message in a box.
 Until a structure has been numbered it can be neither run nor stored.
 A freshly keyed \cmd{IF} shows no subscript yet, and a freshly keyed
 \cmd{FOR} or \cmd{NEXT} lists as \cmd{FORⓧ} or \cmd{NEXTⓧ}; both mean
-``not checked since the last edit'', and running one stops with
+\enquote{not checked since the last edit}, and running one stops with
 \texttt{Error 69 -- Structure not numbered (do VALID)}. Inserting or
 deleting a structure step clears the numbers of that whole program, so
 the next check re-allocates them --- which is why the numbers you see
@@ -884,8 +884,8 @@ TAM:
 \item Two-digit entry works for numbered registers \texttt{00--99};
 \item \fkey{$\alpha$} starts spelling a multi-character variable name;
 \item The leftmost soft-button (\,$\to$\,) chooses \emph{indirection}:
-the next thing entered is interpreted as ``register \emph{whose value
-points at} the actual target''.
+the next thing entered is interpreted as \enquote{register \emph{whose value
+points at} the actual target}.
 \end{itemize}
 
 The shortcut menus \menu{TamSto} and \menu{TamRcl} expose
@@ -893,7 +893,7 @@ The shortcut menus \menu{TamSto} and \menu{TamRcl} expose
 \cmdmenu{Config} (the configuration type), \cmdM{$\dots$\,IJ},
 \cmdM{$\dots$\,EL}, \cmdM{$\dots$\,VEL$_{nn}$} (matrix index, current
 element, vector element), \cmdM{$\dots$\,Min}, \cmdM{$\dots$\,Max}
-(the ``store min/max'' verbs).
+(the \enquote{store min/max} verbs).
 
 \subsection{Indirect register addressing}
 
@@ -920,8 +920,8 @@ internal call stack, jumps to the named label, and runs until
 \cmd{LocR} are released on \cmd{RTN}.
 
 \cmd{RTN.SKP} returns and skips one step at the call site --- the
-trick used to implement test-like subroutines that return ``true''
-(via \cmd{RTN}) or ``false'' (via \cmd{RTN.SKP}).
+trick used to implement test-like subroutines that return \enquote{true}
+(via \cmd{RTN}) or \enquote{false} (via \cmd{RTN.SKP}).
 
 \subsection{\cmd{VARMNU} as a standalone input UI}\label{sec:varmnu-as-ui}
 
@@ -932,8 +932,8 @@ three sequential halts, three \key{R/S} presses, and there is no
 graceful way to back up and tweak \texttt{a} after entering
 \texttt{c}. The HP-42S Owner's Manual (p.~125) called this out as
 the canonical reason to reach for the \cmd{VARMNU} idiom instead:
-\emph{``Using a variable menu may be the most efficient way for a
-program to input values for several variables.''} The user keys
+\emph{\enquote{Using a variable menu may be the most efficient way for a
+program to input values for several variables.}} The user keys
 in numbers and presses softkeys in any order, watches the values
 update on screen, then presses \key{R/S} once to release the
 program. C47/R47 carries the same mechanism: \cmdi{MVAR}{MVAR\,'name'}
@@ -971,8 +971,8 @@ in $X$ (\textsc{nim} input has been confirmed with \key{ENTER}
 or by typing a fresh value), pressing one of the variable
 softkeys \emph{stores} the value into that variable. But on a
 \emph{stale} $X$ --- one already on the stack from earlier ---
-the same softkey is interpreted as ``run the program with the
-variable name in lettered register \texttt{K}''. To force the
+the same softkey is interpreted as \enquote{run the program with the
+variable name in lettered register \texttt{K}}. To force the
 store path explicitly, press \cmd{STO} first, then the softkey;
 that always stores regardless of \textsc{nim} state.
 
@@ -992,8 +992,8 @@ back to the user --- the topic of the next subsection.
 
 A program intended to be driven by the solver declares its
 parameters as \cmd{MVAR}s at the top, immediately after the
-opening \cmd{LBL}. \autoref{ch:math}, ``The \cmd{MVAR}
-declaration'', introduces the bare pattern with the
+opening \cmd{LBL}. \autoref{ch:math}, \enquote{The \cmd{MVAR}
+declaration}, introduces the bare pattern with the
 single-equation Ohm's-law example \texttt{'PUI'}; this section
 covers the driver-program flow used when a wrapping program
 hands the solver back to the user.
@@ -1001,11 +1001,11 @@ hands the solver back to the user.
 \begin{warning}
 The argument to \cmd{MVAR} \emph{must} be a single-quoted
 \emph{named variable} --- \cmdi{MVAR}{MVAR\,'A'}, never bare
-\cmdi{MVAR}{MVAR\,A}. The bare form encodes ``lettered register A''
+\cmdi{MVAR}{MVAR\,A}. The bare form encodes \enquote{lettered register A}
 (register code~104), not a string label, and the dynamic-menu
 builder driving \cmd{VARMNU} skips it silently --- the
 resulting variable menu is empty (just an \texttt{!}
-``program waiting'' annunciator, no softkeys).  In the
+\enquote{program waiting} annunciator, no softkeys).  In the
 on-calculator program editor, enter the quoted form by pressing
 \cmd{MVAR}, switching into alpha (long-press \key{EXIT}, or the
 alpha-softkey shown by TAM), typing the name, and pressing
@@ -1031,9 +1031,9 @@ the four (or however many) \cmdi{MVAR}{MVAR\,'name'} lines
 \emph{immediately} below the opening \cmd{LBL} with nothing
 between them; any descriptive comments belong after the last
 \cmd{MVAR}.  The HP-42S Owner's Manual (p.~125) puts it
-exactly the same way: ``the calculator builds the variable
+exactly the same way: \enquote{the calculator builds the variable
 menu using the \cmd{MVAR} instructions \emph{immediately
-following} the specified label''.
+following} the specified label}.
 \end{warning}
 
 \subsubsection{Driving the solver from a program}
@@ -1056,7 +1056,7 @@ R47/C47 the corresponding name lands in lettered register
 \emph{without first keying in a numeric value} (no NIM input;
 see \texttt{R47v0\_Registers.pdf}). This makes
 \texttt{SOLVE$\to$K} (\cmd{SOLVE} indirect via \texttt{K}) the
-natural ``solve for whatever the user just selected'' idiom.
+natural \enquote{solve for whatever the user just selected} idiom.
 
 \begin{sloppypar}
 \paragraph{Box surface area --- R47 modernisation of HP-42S
@@ -1080,7 +1080,7 @@ three:
 
 To use: \texttt{XEQ\,'FMENU'}. The four softkeys
 \texttt{S}, \texttt{L}, \texttt{H}, \texttt{W} appear and the
-status bar shows the \texttt{!} ``program waiting''
+status bar shows the \texttt{!} \enquote{program waiting}
 annunciator. Store any three values --- e.g.\
 \texttt{5.5\,[L]}, \texttt{2\,[H]}, \texttt{3.75\,[W]},
 the HP-42S manual's worked inputs --- then press the fourth
@@ -1098,7 +1098,7 @@ If the target variable is fixed --- say you always solve for
 \texttt{S} --- replace \texttt{SOLVE$\to$K} with the direct
 \cmdi{SOLVE}{SOLVE\,'S'} and drop the press-without-input step.
 Register \texttt{K}'s automatic role only matters when you
-want ``solve for whichever softkey the user just touched''.
+want \enquote{solve for whichever softkey the user just touched}.
 \end{tip}
 
 \section{Catalog of programmable commands}
@@ -1224,8 +1224,8 @@ display time --- a R47 extension over HP-42S's plain
 \cmd{AVIEW};
 \item the guard \cmd{x> ?1.} branches to the regression body only
 when at least two data points are present; otherwise \cmdi{ERR}{ERR\,24}
-is raised explicitly (the firmware's own ``Invalid input data
-type'' error, repurposed here for ``insufficient data'' --- a
+is raised explicitly (the firmware's own \enquote{Invalid input data
+type} error, repurposed here for \enquote{insufficient data} --- a
 deliberate choice since with $n \le 1$ the slope and its standard
 deviation are ill-defined).
 \end{itemize}
@@ -1243,7 +1243,7 @@ disturbing the stack.
 \item \cmd{AVIEW} displays the alpha buffer.
 \item \cmd{LSTERR\#} returns the last error code.  In rejig
 listings this verb appears as \texttt{LSTERR\#}, the rejig
-pretty-print form for ``recall last error code''. (Up to rejig 0.29
+pretty-print form for \enquote{recall last error code}. (Up to rejig 0.29
 it was written \texttt{*LSTERR}; 0.30.0 moved every getter from a
 leading \texttt{*} to a trailing \texttt{\#}, with no alias for the
 old form.)
@@ -1278,15 +1278,15 @@ firmware calls:
 \item Constant \texttt{28} (\emph{No statistic data present},
 \autoref{ch:errors}) is stashed in local \texttt{R.00} as
 the sentinel.
-\item \cmdi{SF}{SF\,'IGN1ER'} arms ``ignore the next error''.
+\item \cmdi{SF}{SF\,'IGN1ER'} arms \enquote{ignore the next error}.
 \item \cmdM{n$\Sigma$} attempts to read the matrix size; if no
 matrix exists, error~28 fires but is swallowed by the armed
 \cmd{IGN1ER}.  Either way execution continues to the next step.
 \item \cmd{LSTERR\#} pushes the most recently swallowed error
 code (0 if none).
 \item \cmd{x= ?} against \texttt{R.00} branches to \texttt{LBL\,E}
-when that code equals our sentinel~28, i.e.\ ``the call failed
-because no data was present''.
+when that code equals our sentinel~28, i.e.\ \enquote{the call failed
+because no data was present}.
 \item Happy path: \cmdi{INDEX}{INDEX\,'STATS'} opens the matrix; the
 constants \texttt{1} and \texttt{2} are the source/target column
 indices for \cmdM{M.C$\rightleftarrows$C} (matrix column swap);
@@ -1303,7 +1303,7 @@ explanation.
 --- is the canonical idiom for any R47 program that needs to
 recover from a known-possible firmware error rather than abort.
 
-\section{Further reading: ``Lazy Programming''}
+\section{Further reading: \enquote{Lazy Programming}}
 
 The C47 wiki page \href{https://gitlab.com/h2x/c47-wiki/-/wikis/Lazy-Programming:-Writing-Simple-R47/Lazy-Programming:-Writing-Simple-R47-C47-Programs}{\emph{Lazy
 Programming: Writing Simple R47/C47 Programs}} is a beginner-friendly
@@ -1391,10 +1391,10 @@ differentiation \cmd{f'}, \cmdi{f""}{f"} and complex-plane plotting
 
 \subsection*{Worked port: HP-42S projectile-motion example}
 
-\hpPET, p.~84, ``Using the Solver to Find Two Real Solutions'',
-introduces solver bias with the two-roots ballistic problem: ``a ball thrown upwards with initial velocity
+\hpPET, p.~84, \enquote{Using the Solver to Find Two Real Solutions},
+introduces solver bias with the two-roots ballistic problem: \enquote{a ball thrown upwards with initial velocity
 $v_0 = 15$\,m/s from $y_0 = 2$\,m reaches $y = 5$\,m at two times
-$t_1$ and $t_2$.'' The equation of motion
+$t_1$ and $t_2$.} The equation of motion
 \[
 y = y_0 + v_0 t + \tfrac{1}{2} g t^2
 \]
@@ -1444,7 +1444,7 @@ built-in \menu{FIN} menu.
 (pp.~110--124) --- maps directly onto the C47/R47 solver result
 codes 1--4.
 \item Multifunction plots and complex-matrix plotting (Chapter~7,
-``Graphics and Plotting'', pp.~199--219) --- direct port; R47's
+\enquote{Graphics and Plotting}, pp.~199--219) --- direct port; R47's
 $400\!\times\!240$ screen is more generous than the HP-42S
 131$\!\times\!16$.
 \end{itemize}
@@ -1503,12 +1503,12 @@ hint, \emph{not} character data: PDF text extractors
 their normalisation, so what lands on your clipboard is flush-left.
 
 Earlier rejig versions then tripped on a heuristic that treated a
-flush-left line of the form ``\texttt{NUMBER op}'' (e.g.\
+flush-left line of the form \enquote{\texttt{NUMBER op}} (e.g.\
 \texttt{30 RCL T}, \texttt{1 100 1 ∑n}) as an HP-42S printout step
 number and silently dropped the leading number, so the documented
 clipboard recipe used to include a \texttt{sed} prefix that prepended
 a space to every line. Trunk rejig $\geq$ \texttt{ac1023937e}
-(2026-05-26) carries Warren Young's ``first substantial line'' rule
+(2026-05-26) carries Warren Young's \enquote{first substantial line} rule
 which suppresses the step-number heuristic except when an HP-42S
 listing explicitly numbers its first line, so the \texttt{sed} step
 is no longer needed and was retired in May 2026.
@@ -1532,7 +1532,7 @@ line for compactness.
 readability in the PDF; the indent does not survive PDF
 extraction, but current \texttt{rejig} parses the resulting
 flush-left listing without any pre-processing (see the
-``About the PDF indent'' note above).
+\enquote{About the PDF indent} note above).
 \item Comments use \texttt{;} (the legacy HP form, accepted on
 input) or \texttt{\#} (the form \texttt{rejig} re-emits on its
 own pretty-print).
@@ -1571,7 +1571,7 @@ expected to produce $\{4,\, 9\}$ on X.
 
 \rpnprogram{SQ}
 
-The metadata file \texttt{tex/programs/SQ/meta.toml} carries the
+The metadata file \file{tex/programs/SQ/meta.toml} carries the
 mode (DRG), the per-case stack preload, and the expected post-run X
 value with a tolerance. Adding a new verifiable program is one new
 directory: \texttt{program.tex} + \texttt{meta.toml}.

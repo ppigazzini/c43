@@ -53,7 +53,7 @@ value 3.7 and gives a wrong answer with no error.
 \item The equation editor pretty-prints superscripts, subscripts,
 fractions, square roots, and integrals.
 \item The \texttt{=} sign is optional. Without one the formula is an
-expression the solver drives to zero; with one, \cmdmenu{f Graph}
+expression the solver drives to zero; with one, \rmenu{f Graph}
 plots the left-hand side.
 \end{itemize}
 
@@ -108,21 +108,21 @@ some highlights:
 From the \menu{EQN} menu, with an equation selected:
 
 \begin{itemize}[leftmargin=*,nosep]
-\item \cmdmenu{f Solve} (\menuat{EQN}{F6}) solves for one of the variables.
-\item \cmdmenu{f Graph} (\menuat{EQN}{f-F6}) plots the equation.
+\item \rmenu{f Solve} (\menuat{EQN}{F6}) solves for one of the variables.
+\item \rmenu{f Graph} (\menuat{EQN}{f-F6}) plots the equation.
 \item \cmd{Calc f} evaluates it at the current variable values.
-\item \cmdmenu{f'} (\menuat{EQN}{F4}) numerically differentiates with
+\item \rmenu{f'} (\menuat{EQN}{F4}) numerically differentiates with
 respect to one variable. The function on that menu is \cmd{Calc f'}.
 \item \cmdmenui{f""}{f"} (\menuat{EQN}{F3}) second derivative, \cmdi{Calc f""}{Calc f"}.
 \item \cmdM{$\int$f\,d} numerically integrates.
 \item \cmd{cpxSlv} solves over the complex domain.
-\item \cmdmenu{DELETE} (\menuat{EQN}{f-F1}) deletes the equation.
+\item \rmenu{DELETE} (\menuat{EQN}{f-F1}) deletes the equation.
 \item \cmdmenu{EDIT} (\menuat{EQN}{F2}) re-opens the editor on it.
 \end{itemize}
 
 \subsection{Solver versus solver-by-program}
 
-Both \cmd{SOLVE} (program) and \cmdmenu{f Solve} (equation) drive an
+Both \cmd{SOLVE} (program) and \rmenu{f Solve} (equation) drive an
 expression to zero. The equation form is more convenient for one-off
 problems; the program form is more flexible (supports control flow,
 local registers, conditional branches) and is what you reach for when
@@ -186,7 +186,7 @@ ENTER
 \noindent (Make sure ADM is degrees, or use \cmdM{$\Rightarrow$DEG}
 on the guess.)
 
-\medskip\noindent Then open \cmdmenu{f Solve} (\menuat{EQN}{F6}). Key
+\medskip\noindent Then open \rmenu{f Solve} (\menuat{EQN}{F6}). Key
 each guess and press the \texttt{theta} soft-key after it, then press
 \texttt{theta} once more on its own:
 
@@ -212,7 +212,7 @@ around it instead, \texttt{60 [theta] 70 [theta] [theta]}.
 
 \section{Plotting an equation}
 
-\cmdmenu{f Graph} sets up the plot window using
+\rmenu{f Graph} sets up the plot window using
 \cmdM{$\downarrow$X}, \cmdM{$\uparrow$X}, \cmdM{$\downarrow$Y},
 \cmdM{$\uparrow$Y} (lower/upper limits per axis) and the chosen
 variable; the plot uses the calculator's 400$\times$240 graphics
@@ -258,9 +258,9 @@ The pattern is:
 \begin{enumerate}[leftmargin=*]
 \item Write the RPN function as a program whose label receives one
 or more variables \emph{declared by} \cmd{MVAR}. \cmdi{MVAR}{MVAR\,'\textit{x}'}
-tells the calculator ``stop here and expose \textit{x} in a soft-key
+tells the calculator \enquote{stop here and expose \textit{x} in a soft-key
 menu when this program is the target of \cmd{SOLVE},
-$\cmdM{$\int$f\,d}$ or a derivative''. After \cmd{MVAR} you use \cmdi{RCL}{RCL\,'\textit{x}'}
+$\cmdM{$\int$f\,d}$ or a derivative}. After \cmd{MVAR} you use \cmdi{RCL}{RCL\,'\textit{x}'}
 to bring the value onto the stack.
 \item In normal mode press \gkey{ADV}. Name the program with
 \cmd{PGMSLV} (real root finder), \cmd{PGMINT} (numeric integrator),
@@ -268,7 +268,7 @@ to bring the value onto the stack.
 with the matching function on the unshifted row: \cmd{SOLVE},
 \cmdM{$\int$f\,d}, the plot key, or \cmd{f'} / \cmdi{f""}{f"}.
 \cmdM{i$\prod_n$} / \cmdM{i$\sum_n$} are the
-``iterated'' product / summation operators. The older
+\enquote{iterated} product / summation operators. The older
 \texttt{f'(x)} and \texttt{f"(x)} have been withdrawn; calling one
 stops with \emph{Function has changed, please replace}.
 \item Enter the seed values, then press the verb. The MVAR menu pops
@@ -346,8 +346,8 @@ and \cmdM{$\uparrow$Est}, and those two hold real numbers only, so a
 complex guess cannot reach it.
 
 \paragraph{Find the real and complex roots of $x^5 - x + 1$.}
-Enter the equation and open \cmdmenu{f Solve} (\menuat{EQN}{F6}). The
-solvers sit one level down, under \cmdmenu{ToolS}: \cmdM{cpxSlv$^x_y$}
+Enter the equation and open \rmenu{f Solve} (\menuat{EQN}{F6}). The
+solvers sit one level down, under \rmenu{ToolS}: \cmdM{cpxSlv$^x_y$}
 takes the two estimates from Y and X, \cmd{cpxSlv} works from the
 display alone.
 
@@ -407,8 +407,8 @@ and $-0.1812 \pm 1.0840i$.
 \emph{no} DM42 package --- those flash images are full to within a
 kilobyte, and \cmd{SLVP} needs the eigensolver beneath it. On a DM42
 the catalog shows \cmd{SLVP} struck through, which is how the
-calculator says ``this function exists in the family, but not in this
-build''. \cmdM{V\,$\to$\,EQ} (\autoref{sec:vtoeq}) is part of the
+calculator says \enquote{this function exists in the family, but not in this
+build}. \cmdM{V\,$\to$\,EQ} (\autoref{sec:vtoeq}) is part of the
 same build option, so it is struck through on those machines too. On
 the builds that have it the whole feature costs about two
 kilobytes of flash and no permanent RAM --- the expensive machinery,
@@ -533,7 +533,7 @@ root. All five recovered.
 \begin{tip}
 For dense polynomials with several pairs of complex roots, this is
 much faster than blind-guessing initial estimates --- each division
-``carves out'' a region of the complex plane and forces the solver
+\enquote{carves out} a region of the complex plane and forces the solver
 to look elsewhere. To verify a candidate root is part of a
 conjugate pair: press \cmd{CPX} \cmdmenu{conj} to flip the sign of the
 imaginary part, store back into the variable with \texttt{[x]}, then

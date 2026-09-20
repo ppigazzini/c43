@@ -12,7 +12,7 @@ it covers, the author initials and the title::
 Every published PDF is dated, and this parser requires it. A note that
 more than one author works on, or is expected to, has no date in its
 *source* name, and only its PDF is dated, with the date that PDF
-published. AN0007 is written that way. This table is built from the PDF
+published. AN0007, AN0023 and AN0031 are written that way. This table is built from the PDF
 names, so a dateless source does not reach it.
 
 Hand-writing that table in LaTeX is how the manual ended up with four
@@ -24,7 +24,7 @@ a URL spelled out per chapter.
 
 **Only the newest edition of each note is listed.** A note can be
 revised in place under a new date — AN0023 currently ships as both
-2026-04-17 and 2026-08-01 — and a reader wants the current one.
+2026-04-17 and 2026-09-18 — and a reader wants the current one.
 
 Usage::
 

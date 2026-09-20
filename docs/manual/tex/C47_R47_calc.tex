@@ -62,7 +62,14 @@
 \usepackage{c47glyphs}
 
 \usepackage{microtype}
-\usepackage[english]{babel}
+% British, the variant AGENTS.md asks for in what we send upstream, so one
+% convention covers the code, the merge request text and the documents.
+\usepackage[british]{babel}
+% Logical quoting (the outer mark is single, punctuation sits outside unless it
+% is part of the quotation), which British style already gives: this book
+% quotes the calculator's own text character for character, and only logical
+% placement keeps that exact.
+\usepackage[style=british]{csquotes}
 % amsmath / amssymb / unicode-math are loaded by c47design — the maths
 % setup is coupled to the font pairing, so the package owns both.
 \usepackage{graphicx}

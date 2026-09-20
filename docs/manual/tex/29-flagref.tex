@@ -71,6 +71,7 @@ lists every one with extended descriptions.
 \flag{IRFR?}       & CLR & Predicate: irrational fractions mode preferred. \\
 \flag{WRPEDG}      & CLR & Matrix-edit: wrap at edge. \\
 \flag{WRPEND}      & CLR & Matrix-edit: wrap at end of row/column. \\
+\flag{M.ALL}       & SET & \cmd{SHOW} on a matrix uses its own ALL format, not the active display format. \\
 \flag{VMDISP}      & CLR & VarMNU is currently shown. \\
 \bottomrule
 \end{tabularx}
@@ -146,6 +147,7 @@ whether the underlying mode is active.
 \flag{PLx.ax}  & CLR & autoscale to show $x$-axis \\
 \flag{PLy.ax}  & CLR & autoscale to show $y$-axis \\
 \flag{PLcurve} & CLR & curve smoothing (reserved for future use) \\
+\flag{PL2lin}  & CLR & \cmd{PLSTAT} takes the \cmd{STATS} matrix as two interleaved series instead of one \\
 \bottomrule
 \end{tabularx}
 
@@ -167,6 +169,7 @@ whether the underlying mode is active.
 \flag{F.1234} / \flag{F.124} / \flag{F.14} & --- & function-key longpress cycle \\
 \flag{M.1234} / \flag{M.124} / \flag{M.14} & --- & math-key longpress cycle \\
 \flag{fg.FUL} / \flag{fg.LIM} / \flag{fg.GR} & --- & menu f/g highlighting \\
+\flag{AVALID} & SET & \cmd{VALID} runs automatically on leaving PEM or loading a program \\
 \bottomrule
 \end{tabularx}
 

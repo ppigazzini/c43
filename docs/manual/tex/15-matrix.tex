@@ -53,6 +53,26 @@ updated.
 The flag \flag{GROW} (\ann{grow} or \ann{wrap} in the status bar)
 sets the default boundary behaviour.
 
+\section{Viewing a matrix full-width: \cmd{SHOW}}
+
+\fkey{SHOW} (\autoref{sec:show}) works on a matrix in $X$ the same
+way it works on a plain number: no need to open \cmd{M.EDIT} first.
+The view shows every element at the full 34-digit precision, up to
+11 rows at once; \key{R/S} pages on to the remaining rows.
+
+A vector (a single row or a single column) that does not fit on one
+line is shown one element per line. A matrix with more than one row
+and more than one column that is too wide for the screen but has few
+enough elements is \enquote{rolled out}: every element on its own
+line, with a blank line between the elements that came from
+different rows of the matrix, each row labelled in the left margin.
+
+The flag \flag{M.ALL} (default \texttt{SET}) chooses the display
+format \cmd{SHOW} fits the elements to: set, it uses its own compact
+\enquote{ALL} format sized to what is shown; clear, it keeps whatever
+display format (\cmd{FIX}, \cmd{SCI}, \cmd{ENG}) is already active on
+the stack.
+
 \section{Matrix arithmetic}
 
 The four arithmetic operators (\cmd{+}, \cmd{-}, \cmdM{$\times$},
@@ -129,8 +149,10 @@ collected in the \menu{POLY} soft-menu at \menuat{ADV}{g F4} --- press
 
 \noindent The unshifted row solves and converts to equation text, the
 g row moves coefficients between the stack, the registers and a
-vector. The f row is empty. \autoref{sec:slvp} covers the solving;
-\refan{0033} is the full treatment.
+vector, and the f row identifies a number: given a value, it looks for
+a polynomial or a linear relation the value satisfies.
+\autoref{sec:slvp} covers the solving; \refan{0033} is the full
+treatment of the roots, \refan{0031} of the identification.
 
 \begin{tabularx}{\textwidth}{lX}
 \toprule
@@ -144,6 +166,14 @@ vector. The f row is empty. \autoref{sec:slvp} covers the solving;
                vector only (\autoref{sec:slvp}) \\
 \cmdM{V\,$\to$\,EQ} & write the coefficient vector in $X$ out as
                equation text \\
+\midrule
+\cmdM{x\,$\to$\,POLY} & given a real in $X$ and a degree, find a
+               polynomial with integer coefficients that the value
+               very nearly satisfies, and return its coefficient
+               vector. The algebraic-dependency search, \refan{0031} \\
+\cmdM{V\,$\to$\,$\Sigma$=0} & given a vector, find small integer
+               multipliers that make the weighted sum vanish. The
+               linear-dependency search of the same note \\
 \cmdM{zyx$\leftrightarrow$\,$\bar{v}_3$} & exchange $Z, Y, X$ with a
                3-element vector, in whichever direction $X$ calls for \\
 \cmdM{tzyx$\leftrightarrow$\,$\bar{v}_4$} & the same for $T, Z, Y, X$
@@ -263,7 +293,7 @@ serves the equation editor, and in a program it stores the string in
 $X$ as the current equation, creating one if none exists.
 \cmd{X.SWAP} does the same and hands the previous equation text back
 in $X$. From there the whole of \autoref{ch:equations} applies:
-\cmdmenu{f Graph}, the derivative and integral menus, and the solver
+\rmenu{f Graph}, the derivative and integral menus, and the solver
 for one root near a guess. Use \cmd{SLVP} when every root is wanted
 at once, and the equation when the polynomial is to be treated as a
 function.
@@ -515,7 +545,7 @@ unit axis $\hat{\mathbf{n}}$, transforms to
 \]
 The inverse (new $\to$ old) uses $\sin(-\theta) = -\sin\theta$ and
 adds $\mathbf{T}$ back at the end. The HP-42S \texttt{COORD}
-program (p.~161, ``A Three-Dimensional Translation with Rotation'')
+program (p.~161, \enquote{A Three-Dimensional Translation with Rotation})
 implements this with a programmable \texttt{KEY n XEQ} menu --- it
 runs on C47/R47 with one rename: the HP-42S \texttt{VARMENU} verb
 is named \cmd{VARMNU} here. The \cmd{INPUT}, \cmd{CLMENU}, and
@@ -564,12 +594,12 @@ the four loop currents as complex values in one step.
 \section{Using the solver with matrices}
 
 For systems whose coefficients depend on a parameter to be solved
-for (e.g.\ ``what supply voltage produces $I_1 = 1\,\text{A}$?''),
+for (e.g.\ \enquote{what supply voltage produces $I_1 = 1\,\text{A}$?}),
 the same \vr{Mat\_A}/\vr{Mat\_B}/\vr{Mat\_X} machinery can be
 wrapped in an \cmd{MVAR}-declaring program and invoked from the
 ADV solver (\autoref{ch:equations}). The HP-42S manual
-(p.~169, ``Using the Solver to Find the Value of an Element in the
-Coefficient Matrix'') walks through this for a circuit-current
+(p.~169, \enquote{Using the Solver to Find the Value of an Element in the
+Coefficient Matrix}) walks through this for a circuit-current
 target; the recipe is the same on C47/R47 with the variables
 exposed via \cmd{MVAR}.
 
@@ -602,10 +632,10 @@ polynomial family, including the accuracy argument for repeated roots.
 \item \autoref{ch:math}, \autoref{sec:elec} for matrix-free
 three-phase calculations using ELEC triple registers.
 \item HP-42S \emph{Programming Examples and Techniques}, Chapter 5
-``Matrices'' (pp.~146--177): vector geometry, coordinate
+\enquote{Matrices} (pp.~146--177): vector geometry, coordinate
 transformations, simultaneous equations, and matrix operations in
 programs. All
 example programs run unchanged on C47/R47; see
-\autoref{ch:programming}, ``Compatibility with HP-42S
-programs''.
+\autoref{ch:programming}, \enquote{Compatibility with HP-42S
+programs}.
 \end{itemize}

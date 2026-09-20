@@ -20,7 +20,7 @@
 # same in its own header.
 #
 # A note that more than one author works on, or is expected to, has no date in its source name, and the date
-# in its published name is the date that PDF published.  AN0007 is written that way.
+# in its published name is the date that PDF published.  AN0007, AN0023 and AN0031 are written that way.
 #
 # Every build writes here first, because build-note-100.sh cleans the source folder at the end of its run
 # and would delete a PDF written into it.  The PDF that belongs beside its .ltx is moved there after.

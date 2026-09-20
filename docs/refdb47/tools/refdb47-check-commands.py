@@ -228,8 +228,8 @@ _LITERAL_CARET = "﷑"
 # friends are NOT swept up: the pattern requires the brace immediately
 # after the macro name, and `\menuimage{` has an `i` there.
 _CMD_OPEN_RE = re.compile(
-    r"\\(cmdmenuM|cmdmenui|cmdmenu|cmdM|cmdi|cmd|menuati|menuat|menui|menu"
-    r"|fmkey|gmkey)(\*?)\{"
+    r"\\(cmdmenuM|cmdmenui|cmdmenu|cmdM|cmdi|cmd|menuati|menuat|menuM|menui|menu"
+    r"|frmenu|grmenu|rmenu|fmkey|gmkey)(\*?)\{"
 )
 
 # `\fmkey{U.P}` / `\gmkey{REGR}` name a soft key on the f- or g-shifted
@@ -241,14 +241,14 @@ _CMD_OPEN_RE = re.compile(
 #
 # `\lkey{}` is deliberately NOT here: its argument is a physical key
 # legend, so refdb47-check-keys.py owns it.
-_SHIFTED_MENU_MACROS = frozenset({"fmkey", "gmkey"})
+_SHIFTED_MENU_MACROS = frozenset({"fmkey", "gmkey", "frmenu", "grmenu"})
 
 # Macros whose argument names a *menu* rather than a command, and so is
 # looked up in the display-name namespace (see the module docstring).
 # `\menu{NAME}{SLOT}` and `\menuat{NAME}{SLOT}` both carry the name
 # first; the trailing slot group is deliberately NOT consumed, so a
 # `\cmd{}` nested inside it still gets checked on the next pass.
-_MENU_MACROS = frozenset({"menu", "menuat"})
+_MENU_MACROS = frozenset({"menu", "menuat", "menuM", "rmenu"})
 
 # The manual's "menu.page" shorthand: a menu display name, a dot, and a
 # page number *within* that already-open menu. Documented at

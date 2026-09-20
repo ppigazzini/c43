@@ -27,7 +27,7 @@
 # a rule that worked for the others would write the wrong file for that one.
 #
 # A note that more than one author works on, or is expected to, has no date in its source name at all, and the date in its published name is the date that
-# PDF published. AN0007 is written that way.
+# PDF published. AN0007, AN0023 and AN0031 are written that way.
 set -e
 
 LTX=$1

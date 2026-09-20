@@ -297,6 +297,17 @@
    \raisebox{0pt}[\ht\strutbox][\dp\strutbox]{%
      $\vcenter{\hbox{\fcolorbox{menuline}{menufill}{%
         \textcolor{keyink}{\cdesign@legend{#1}}}}}$}}}
+% Menu-opening soft key: the display prints one in reverse video, the label
+% in the paper colour on a solid ground, against the outlined keys either
+% side. `\cdesign@mcap` above is the outlined form and this is the filled
+% one, so a key that opens a menu is told from a key that runs a function
+% without the reader being told which is which. c47appnote.sty draws the
+% same badge under the same name.
+\newcommand{\cdesign@rcap@box}[1]{%
+  {\setlength{\fboxsep}{1.6pt}%
+   \raisebox{0pt}[\ht\strutbox][\dp\strutbox]{%
+     $\vcenter{\hbox{\colorbox{keyink}{%
+        \textcolor{lcdbg}{\cdesign@legend{#1}}}}}$}}}
 
 % --- backend: TikZ (rounded, matches upstream) --------------------------
 \RequirePackage{tikz}
@@ -324,16 +335,34 @@
       \tikz{\node[cdesign@keybase, draw=menuline, line width=0.5pt,
         fill=menufill, text=keyink, inner sep=1.6pt] (m)
         {\cdesign@legend{#1}};}}}$}}
+\newcommand{\cdesign@rcap@tikz}[1]{%
+  \raisebox{0pt}[\ht\strutbox][\dp\strutbox]{%
+    $\vcenter{\hbox{%
+      \tikz{\node[cdesign@keybase, draw=keyink, line width=0.5pt,
+        fill=keyink, text=lcdbg, inner sep=1.6pt] (r)
+        {\cdesign@legend{#1}};}}}$}}
+
+% \screen{X: 7} -- one line of display, inline. Same panel the application
+% notes draw (c47appnote.sty), reproduced here since this book does not load
+% that file. \msg{} is c47names.sty's plain fallback of the same name,
+% \AtBeginDocument-deferred, so this definition (set during the preamble)
+% wins and the manual gets the drawn panel too, not the fallback text form.
+\newcommand{\screen}[1]{\tikz[baseline=(n.base)]{\node[draw=keyink!55,
+  line width=0.5pt, rounded corners=1pt, fill=lcdbg, inner xsep=6pt,
+  inner ysep=3pt, font=\sffamily\small] (n) {\strut #1};}}
+\newcommand{\msg}[1]{\screen{#1}}
 
 % \keyshape{tikz|box} -- choose the backend. Independent of \keystyle:
 % \keystyle picks *whether* keys are drawn at all, \keyshape picks *how*.
 \newcommand{\cdesign@cap}[2]{}
 \newcommand{\cdesign@badge}[2]{}
 \newcommand{\cdesign@mcap}[1]{}
+\newcommand{\cdesign@rcap}[1]{}
 \newcommand{\keyshape}[1]{%
   \expandafter\let\expandafter\cdesign@cap\csname cdesign@cap@#1\endcsname
   \expandafter\let\expandafter\cdesign@badge\csname cdesign@badge@#1\endcsname
-  \expandafter\let\expandafter\cdesign@mcap\csname cdesign@mcap@#1\endcsname}
+  \expandafter\let\expandafter\cdesign@mcap\csname cdesign@mcap@#1\endcsname
+  \expandafter\let\expandafter\cdesign@rcap\csname cdesign@rcap@#1\endcsname}
 \keyshape{tikz}
 
 % 51 call-sites write \fkey{} / \gkey{} with an EMPTY argument, meaning
@@ -365,6 +394,15 @@
   \else
     \cdesign@nocopy{\cdesign@badge{#1}{#2}}%
     \hspace{1.3pt}\cdesign@mcap{#3}%
+  \fi}
+% The same again for the reverse badge, so \frmenu and \grmenu read as
+% \fmkey and \gmkey do.
+\newcommand{\cdesign@rshifted}[3]{%
+  \if\relax\detokenize{#3}\relax
+    \cdesign@badge{#1}{#2}%
+  \else
+    \cdesign@nocopy{\cdesign@badge{#1}{#2}}%
+    \hspace{1.3pt}\cdesign@rcap{#3}%
   \fi}
 
 % The tag \lkey hangs off a cap. Suppressed on copy for the same reason
@@ -398,6 +436,9 @@
   \DeclareRobustCommand{\mkey}[1]{\texttt{##1}}%
   \DeclareRobustCommand{\fmkey}[1]{\textcolor{fcol!80!black}{\textsf{\textbf{f}}}\,\mkey{##1}}%
   \DeclareRobustCommand{\gmkey}[1]{\textcolor{gcol}{\textsf{\textbf{g}}}\,\mkey{##1}}%
+  \DeclareRobustCommand{\rmenu}[1]{\texttt{[##1]}}%
+  \DeclareRobustCommand{\frmenu}[1]{\textcolor{fcol!80!black}{\textsf{\textbf{f}}}\,\rmenu{##1}}%
+  \DeclareRobustCommand{\grmenu}[1]{\textcolor{gcol}{\textsf{\textbf{g}}}\,\rmenu{##1}}%
   \DeclareRobustCommand{\lkey}[1]{\key{##1}\cdesign@long}}
 
 % Each drawn form is wrapped in \texorpdfstring: a keycap is a
@@ -413,6 +454,9 @@
   \DeclareRobustCommand{\mkey}[1]{\texorpdfstring{\cdesign@mcap{##1}}{##1}}%
   \DeclareRobustCommand{\fmkey}[1]{\texorpdfstring{\cdesign@mshifted{fcol}{f}{##1}}{f ##1}}%
   \DeclareRobustCommand{\gmkey}[1]{\texorpdfstring{\cdesign@mshifted{gcol}{g}{##1}}{g ##1}}%
+  \DeclareRobustCommand{\rmenu}[1]{\texorpdfstring{\cdesign@rcap{##1}}{##1}}%
+  \DeclareRobustCommand{\frmenu}[1]{\texorpdfstring{\cdesign@rshifted{fcol}{f}{##1}}{f ##1}}%
+  \DeclareRobustCommand{\grmenu}[1]{\texorpdfstring{\cdesign@rshifted{gcol}{g}{##1}}{g ##1}}%
   \DeclareRobustCommand{\lkey}[1]{\texorpdfstring{\cdesign@cap{keyink}{##1}\cdesign@long}{##1 long}}}
 
 % Declare them so \renewcommand above always has something to replace,

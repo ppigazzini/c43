@@ -14,6 +14,11 @@ plots them along with the chosen regression line. The \cmd{MODEL}
 sub-menu of \cmd{REGR} (\autoref{ch:stats}) controls which
 families are tried; whichever has the highest correlation is plotted.
 
+\cmd{2LINE} toggles \flag{PL2lin}. Clear (default), \cmd{PLSTAT}
+plots the $X$-column against an implicit point count: one series.
+Set, it takes the matrix as $X,Y$ pairs and plots two interleaved
+series from the same data instead.
+
 \subsection{The \cmd{ASSESS} cycle}
 
 When several families are competitive, \cmd{ASSESS} cycles through
@@ -80,7 +85,7 @@ Inside a plot:
 \cmdM{$-$ZOOM}, \cmdM{$+$ZOOM}       & zoom in / out (page~1, g-shift) \\
 \cmd{POINT}                       & inspect a specific $(x,y)$ on the curve \\
 \cmd{CENTRL}                      & re-centre the window \\
-\cmd{AGRAPH}                      & re-draw \\
+\cmd{AGRAPH}                      & paint a short integer as a column of pixels \\
 \cmd{CLGRF}                       & clear plot area \\
 \cmd{HPLOT}                       & toggle the high-resolution plot \\
 \cmd{SNAP}                        & save the current plot as a bitmap \\
@@ -96,6 +101,37 @@ take the lower and upper $x$, and the \menu{Graphs} sub-menu
 (\menuati{PLFUNC}{PLFUNC.2}{g F1}) adds the matching $y$ pair --- or use
 \cmd{CENTRL} to re-centre on what is already drawn.
 
+\section{Pixel graphics: \cmd{AGRAPH} and \cmd{GRMOD}}
+
+\cmd{AGRAPH} takes a short integer and paints its bits as a vertical
+column of pixels at the current pixel position, least significant bit
+at the bottom, one pixel per bit of the word size. It is the HP-41's
+alpha-graphics idea on a bitmap display, and it is how a program draws
+something the plot subsystem has no verb for. Any other data type is
+refused with \msg{Invalid input data type for this operation}. The
+position advances afterwards, so successive calls lay columns side by
+side.
+
+\cmd{GRMOD} chooses what a bit does to the pixel already there, and
+\cmd{GRMOD\#} returns the current setting:
+
+\begin{tabularx}{\textwidth}{lX}
+\toprule
+\textbf{Value} & \textbf{A 1 bit, and a 0 bit} \\
+\midrule
+0 (default) & sets the pixel; a 0 leaves what is there \\
+1           & sets the pixel; a 0 clears it, so the column overwrites \\
+2           & clears the pixel; a 0 leaves what is there \\
+3           & flips the pixel; a 0 leaves what is there \\
+\bottomrule
+\end{tabularx}
+
+\noindent Mode 0 draws over a background, mode 1 replaces a column
+outright, and mode 3 is the one to use twice: drawing the same column
+again restores what was underneath, which is how a cursor or a moving
+sprite is done without keeping a copy of the background. A value
+above 3 is taken as 0.
+
 \section{Saving plots}
 
 \cmd{SNAP} writes a bitmap to \texttt{SCREENS/} on the flash drive
@@ -106,7 +142,7 @@ time. The combination is enough to reconstruct what was plotted.
 
 Once an equation is selected in the EQN editor, \menuat{EQN}{f F6}
 --- the soft-key labelled \texttt{f Graph} --- jumps straight into the
-plotting feature. Two ``draw'' verbs differ in
+plotting feature. Two \enquote{draw} verbs differ in
 where they read the $x$-range from:
 
 \begin{itemize}[leftmargin=*,nosep]
@@ -114,7 +150,7 @@ where they read the $x$-range from:
 $\downarrow$X\,/\,$\uparrow$X (\cmd{Graphs} menu, soft-keys F1/F2).
 \item \cmd{Draw\(_\mathrm{y}^\mathrm{x}\)} reads the limits directly
 from the stack: $Y$ as the left edge, $X$ as the right edge. The
-small ``\,$_\mathrm{y}^\mathrm{x}$\,'' badge on the key reminds you.
+small \enquote{\,$_\mathrm{y}^\mathrm{x}$\,} badge on the key reminds you.
 \end{itemize}
 
 In both cases the database of plotted points is generated once;
