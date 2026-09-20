@@ -263,6 +263,8 @@ doInteractionFlags:
 
     default: break;
   }
+
+  updateShiftOnTline();                                // a status bar setting can have taken the room for the shift indicator, or given it back
 }
 
 void setSystemFlag(unsigned int sf) {

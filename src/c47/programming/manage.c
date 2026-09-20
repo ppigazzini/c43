@@ -484,7 +484,7 @@ void scrollPemForwards(void) {
 
 
 int32_t pemLeftOffset(int32_t y) {
-  if(y > Y_POSITION_OF_REGISTER_T_LINE || X_SHIFT == X_SHIFT_R || Y_SHIFT == 0){
+  if(y > Y_POSITION_OF_REGISTER_T_LINE || X_SHIFT == X_SHIFT_R || !shiftOnTline){
     return 0;
   }
   else {
