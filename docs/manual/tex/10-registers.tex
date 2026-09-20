@@ -26,9 +26,10 @@ $X, Y, Z, T$ & 100, 101, 102, 103 & Stack levels 1--4 \\
 $A, B, C, D$ & 104, 105, 106, 107 & Stack levels 5--8 (with \flag{SSIZE8}) \\
 $L$          & 108                & Last $X$ \\
 $I, J$       & 109, 110           & Matrix row / column index \\
-$K$          & 111                & Solver/MVAR \enquote{current variable}; FACTORS leftover \\
+$K$          & 111                & HP-42S style singular alpha register; \cmd{VARMNU} target for \cmd{MVAR} choice in solver; last \gkey{X.FN}~\cmd{FACTORS} result \\
 $M, N, P, Q, R, S$ & 211--216     & Distribution parameters (mean, df, prob., shape, rate, scale) \\
-$E, F, G, H$ & 217--220           & General purpose; $G, H, K$ also hold the last prime factors \\
+$E, F$       & 217, 218           & General purpose \\
+$G, H$       & 219, 220           & Pre-K \gkey{X.FN}~\cmd{FACTORS} results \\
 $O, U, V, W$ & 221--224           & General purpose \\
 \bottomrule
 \end{tabular}
