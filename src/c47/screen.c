@@ -2535,6 +2535,17 @@ void createSubstrings(uint8_t number) {
   }
 
 
+  static void _fnShowRModeTI(char * prefix, int16_t *prefixWidth) {
+    prefix[0] = 0;
+    stringCopy(prefix, getRoundModeName(roundingMode, abbreviation));
+    stringCopy(prefix + stringByteLength(prefix), ": ");
+    stringCopy(prefix + stringByteLength(prefix), getRoundModeName(roundingMode, !abbreviation));
+    stringCopy(prefix + stringByteLength(prefix), ".");
+    *prefixWidth = stringWidth(prefix, &standardFont, true, true) + 1;
+    screenUpdatingMode |= SCRUPD_SKIP_STACK_ONE_TIME;
+  }
+
+
   void updateMatrixHeightCache(void) {
     int16_t prefixWidth = 0;
     char prefix[200];
@@ -3464,6 +3475,11 @@ static void displayLRtemporaryInformation(char *prefix1, char *prefix2, char *pr
           w = stringWidth(tmpString, &standardFont, true, true);
           showString(tmpString, &standardFont, SCREEN_WIDTH - w, Y_POSITION_OF_REGISTER_X_LINE + 6, vmNormal, true, true);
         }
+      }
+
+      else if(temporaryInformation == TI_ROUNDING_MODE && regist == REGISTER_X) {
+        _fnShowRModeTI(prefix, &prefixWidth);
+        showString(prefix, &standardFont, 1, Y_POSITION_OF_REGISTER_X_LINE + TEMPORARY_INFO_OFFSET + 6, vmNormal, true, true);
       }
 
       else if(temporaryInformation == TI_BATTV && regist == REGISTER_X) {

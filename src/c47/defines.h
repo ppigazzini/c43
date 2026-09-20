@@ -1947,17 +1947,18 @@ static inline uint8_t regCtoKS(const int16_t regC) {
 #define TI_ELLIPSE_M                             134
 #define TI_ELLIPSE_Theta                         135
 #define TI_PRINT_COMPLETE                        136
-#define TI_AMORT_BAL                             137
-#define TI_AMORT_PRN                             138
-#define TI_AMORT_INT                             139
-#define TI_AMORT_P1                              140
-#define TI_AMORT_P2                              141
-#define TI_DATA_LOADED                           142
-#define TI_DATA_SAVED                            143
-#define TI_DERIV_STEP                            144
-// 145 and 146 are left free on purpose for !1643. These are only distinct ids, so starting at 147 costs nothing and means no merge order has to renumber
-// anything.
+#define TI_AMORT_BAL                            137
+#define TI_AMORT_BAL2                            138
+#define TI_AMORT_PRN                             139
+#define TI_AMORT_INT                             140
+#define TI_AMORT_P1                              141
+#define TI_AMORT_P2                              142
+#define TI_DATA_LOADED                           143
+#define TI_DATA_SAVED                            144
+#define TI_DERIV_STEP                            145
+
 #define TI_ALGDEP_POLY                           147
+#define TI_ROUNDING_MODE                         148
 
 #define SET_TI_TRUE_FALSE(condition)               do { temporaryInformation = TI_FALSE + (condition); } while(0) // TI_TRUE must be TI_FALSE + 1
 
