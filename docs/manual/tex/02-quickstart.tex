@@ -41,9 +41,11 @@ relies on a tiny continuous current from the CR2032 coin cell,
 enough to deplete it in about two years. SwissMicros have included
 sufficient rail capacitance to maintain the memory through a coin cell
 change, provided you swap them quickly, before the old cell is
-completely dead. As a hedge, save the calculator's state ahead of
-time (\autoref{sec:save-first}); the flash storage does not rely
-on the coin cell to maintain its contents.
+completely dead. As a precaution, save the calculator's state ahead
+of time (\autoref{sec:save-first}); shorting the supply rail with a
+tool slip can empty that charge in an instant. The flash storage is
+safe from this hazard as it does not rely on the coin cell to maintain
+its contents.
 
 The flag \flag{AUTOFF} controls whether the calculator powers itself
 down after roughly 10~minutes of inactivity; \flag{AUTXEQ} can
