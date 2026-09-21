@@ -1690,7 +1690,7 @@ static void _dynmenuConstructMVarsFromPgm(uint16_t label, uint16_t *numberOfByte
     if(menuData->argumentName[0] != 0) {
       lbl = menuData->argumentName;
     }
-    else if(itemId == ITM_NOP || itemId == ITM_NULL) {
+    else if(itemId == ITM_NULL) { //do not include clearing NOP
       lbl = "";
     }
     else {
