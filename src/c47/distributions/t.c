@@ -7,7 +7,7 @@
 
 #include "c47.h"
 
-#if !defined(OPTION_DIST_B)
+#if !defined(OPTION_DIST_T)
   void fnT_P   (uint16_t unusedButMandatoryParameter){}
   void fnT_L   (uint16_t unusedButMandatoryParameter){}
   void fnT_R   (uint16_t unusedButMandatoryParameter){}
@@ -818,4 +818,4 @@
     }
   }
 
-#endif // !OPTION_DIST_B
+#endif // !OPTION_DIST_T

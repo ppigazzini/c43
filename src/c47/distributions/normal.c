@@ -7,7 +7,7 @@
 
 #include "c47.h"
 
-#if !defined(OPTION_DIST_NORMAL)
+#if !defined(OPTION_DIST_NORML)
   void fnNormalP   (uint16_t unusedButMandatoryParameter){}
   void fnNormalL   (uint16_t unusedButMandatoryParameter){}
   void fnNormalR   (uint16_t unusedButMandatoryParameter){}
@@ -736,4 +736,4 @@
     realCopy(&p, res);
   }
 
-#endif // !OPTION_DIST_NORMAL
+#endif // !OPTION_DIST_NORML

@@ -7,7 +7,7 @@
 
 #include "c47.h"
 
- #if !defined(OPTION_DIST_D)
+ #if !defined(OPTION_DIST_PRTO)
   void fnParetoP   (uint16_t unusedButMandatoryParameter){}
   void fnParetoL   (uint16_t unusedButMandatoryParameter){}
   void fnParetoU   (uint16_t unusedButMandatoryParameter){}
@@ -398,4 +398,4 @@ void fnPareto2I(uint16_t unusedButMandatoryParameter) {
   }
 }
 
-#endif // !OPTION_DIST_D
+#endif // !OPTION_DIST_PRTO

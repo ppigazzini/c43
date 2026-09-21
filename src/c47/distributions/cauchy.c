@@ -7,7 +7,7 @@
 
 #include "c47.h"
 
-#if !defined(OPTION_DIST_B)
+#if !defined(OPTION_DIST_CAUCH)
   void fnCauchyP              (uint16_t unusedButMandatoryParameter){}
   void fnCauchyL              (uint16_t unusedButMandatoryParameter){}
   void fnCauchyR              (uint16_t unusedButMandatoryParameter){}
@@ -301,4 +301,4 @@
     }
   }
 
-#endif // !OPTION_DIST_B
+#endif // !OPTION_DIST_CAUCH

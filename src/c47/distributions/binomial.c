@@ -7,7 +7,7 @@
 
 #include "c47.h"
 
-#if !defined(OPTION_DIST_C)
+#if !defined(OPTION_DIST_BINOM)
   void fnBinomialP           (uint16_t unusedButMandatoryParameter){}
   void fnBinomialL           (uint16_t unusedButMandatoryParameter){}
   void fnBinomialR           (uint16_t unusedButMandatoryParameter){}
@@ -254,4 +254,4 @@
     }
   }
 
-#endif // !OPTION_DIST_C
+#endif // !OPTION_DIST_BINOM
