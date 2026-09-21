@@ -23,6 +23,14 @@ void addSubCplxShoI(real34Op_t op);
 void addSubDateLonI(real34Op_t op);
 void addSubTimeLonI(real34Op_t op, calcRegister_t lonI);
 void addSubIntInt(longIntegerOp_t op, registerToLongInteger_t cvtY, registerToLongInteger_t cvtX);
+// The long integer and real34 pairs of add, subtract and multiply share two bodies, one per operand order, each taking the fast path and the real
+// operation. Multiplication commutes, so its fast path has no use for the operand order.
+typedef bool_t (*longIntegerReal34Op_t) (calcRegister_t lonI, const real34_t *r, bool_t integerFirst, real34_t *res);
+void   lonIRealOp     (longIntegerReal34Op_t fast, realOp_t op);
+void   realLonIOp     (longIntegerReal34Op_t fast, realOp_t op);
+bool_t addFastLonIReal(calcRegister_t lonI, const real34_t *r, bool_t integerFirst, real34_t *res);
+bool_t subFastLonIReal(calcRegister_t lonI, const real34_t *r, bool_t integerFirst, real34_t *res);
+bool_t mulFastLonIReal(calcRegister_t lonI, const real34_t *r, bool_t unusedIntegerFirst, real34_t *res);
 void addComplex(const real_t *aReal, const real_t *aImag, const real_t *bReal, const real_t *bImag, real_t *resReal, real_t *resImag, realContext_t *realContext);
 
 #if (EXTRA_INFO_ON_CALC_ERROR == 1)

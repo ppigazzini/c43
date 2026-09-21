@@ -217,23 +217,19 @@ void addShoILonI(void) {
 
 
 
-/********************************************//**
- * \brief Y(long integer) + X(real34) ==> X(real34)
- *
- * \param void
- * \return void
- ***********************************************/
-void addLonIReal(void) {
+// The long integer and real34 routines of addition, subtraction and multiplication are one routine per operand order. Each tries a fast path that works on
+// the long integer itself and falls back on the real operation, so a shared body takes the two. fast returns false when the fast path did not apply.
+void lonIRealOp(longIntegerReal34Op_t fast, realOp_t op) {
   real_t y, x;
   angularMode_t xAngularMode;
 
   xAngularMode = getRegisterAngularMode(REGISTER_X);
 
   if(xAngularMode == amNone) {
-    if(!addSubtractLongIntegerReal34(REGISTER_Y, REGISTER_REAL34_DATA(REGISTER_X), true, false, REGISTER_REAL34_DATA(REGISTER_X))) {
+    if(!fast(REGISTER_Y, REGISTER_REAL34_DATA(REGISTER_X), true, REGISTER_REAL34_DATA(REGISTER_X))) {
       convertLongIntegerRegisterToReal(REGISTER_Y, &y, &ctxtReal39);
       real34ToReal(REGISTER_REAL34_DATA(REGISTER_X), &x);
-      realAdd(&y, &x, &x, &ctxtReal39);
+      op(&y, &x, &x, &ctxtReal39);
       convertRealToReal34ResultRegister(&x, REGISTER_X);
     }
   }
@@ -241,10 +237,68 @@ void addLonIReal(void) {
     convertLongIntegerRegisterToReal(REGISTER_Y, &y, &ctxtReal39);
     real34ToReal(REGISTER_REAL34_DATA(REGISTER_X), &x);
     convertAngleFromTo(&x, xAngularMode, currentAngularMode, &ctxtReal39);
-    realAdd(&y, &x, &x, &ctxtReal39);
+    op(&y, &x, &x, &ctxtReal39);
     convertRealToReal34ResultRegister(&x, REGISTER_X);
     setRegisterAngularMode(REGISTER_X, currentAngularMode);
   }
+}
+
+
+void realLonIOp(longIntegerReal34Op_t fast, realOp_t op) {
+  real_t y, x;
+  real34_t result;
+  angularMode_t yAngularMode;
+
+  yAngularMode = getRegisterAngularMode(REGISTER_Y);
+
+  if(yAngularMode == amNone) {
+    if(fast(REGISTER_X, REGISTER_REAL34_DATA(REGISTER_Y), false, &result)) {
+      reallocateRegister(REGISTER_X, dtReal34, 0, amNone);
+      real34Copy(&result, REGISTER_REAL34_DATA(REGISTER_X));
+    }
+    else {
+      real34ToReal(REGISTER_REAL34_DATA(REGISTER_Y), &y);
+      convertLongIntegerRegisterToReal(REGISTER_X, &x, &ctxtReal39);
+      reallocateRegister(REGISTER_X, dtReal34, 0, amNone);
+      op(&y, &x, &x, &ctxtReal39);
+      convertRealToReal34ResultRegister(&x, REGISTER_X);
+    }
+  }
+  else {
+    real34ToReal(REGISTER_REAL34_DATA(REGISTER_Y), &y);
+    convertLongIntegerRegisterToReal(REGISTER_X, &x, &ctxtReal39);
+    reallocateRegister(REGISTER_X, dtReal34, 0, amNone);
+    convertAngleFromTo(&y, yAngularMode, currentAngularMode, &ctxtReal39);
+    op(&y, &x, &x, &ctxtReal39);
+    convertRealToReal34ResultRegister(&x, REGISTER_X);
+    setRegisterAngularMode(REGISTER_X, currentAngularMode);
+  }
+}
+
+
+// The fast path of each operation, under one signature. addSubtractLongIntegerReal34 takes the operation in a flag and multiplyLongIntegerReal34 has no
+// operand order to take.
+bool_t addFastLonIReal(calcRegister_t lonI, const real34_t *r, bool_t integerFirst, real34_t *res) {
+  return addSubtractLongIntegerReal34(lonI, r, integerFirst, false, res);
+}
+
+bool_t subFastLonIReal(calcRegister_t lonI, const real34_t *r, bool_t integerFirst, real34_t *res) {
+  return addSubtractLongIntegerReal34(lonI, r, integerFirst, true, res);
+}
+
+bool_t mulFastLonIReal(calcRegister_t lonI, const real34_t *r, bool_t unusedIntegerFirst, real34_t *res) {
+  return multiplyLongIntegerReal34(lonI, r, res);
+}
+
+
+/********************************************//**
+ * \brief Y(long integer) + X(real34) ==> X(real34)
+ *
+ * \param void
+ * \return void
+ ***********************************************/
+void addLonIReal(void) {
+  lonIRealOp(addFastLonIReal, realAddOp);
 }
 
 
@@ -256,34 +310,7 @@ void addLonIReal(void) {
  * \return void
  ***********************************************/
 void addRealLonI(void) {
-  real_t y, x;
-  real34_t result;
-  angularMode_t yAngularMode;
-
-  yAngularMode = getRegisterAngularMode(REGISTER_Y);
-
-  if(yAngularMode == amNone) {
-    if(addSubtractLongIntegerReal34(REGISTER_X, REGISTER_REAL34_DATA(REGISTER_Y), false, false, &result)) {
-      reallocateRegister(REGISTER_X, dtReal34, 0, amNone);
-      real34Copy(&result, REGISTER_REAL34_DATA(REGISTER_X));
-    }
-    else {
-      real34ToReal(REGISTER_REAL34_DATA(REGISTER_Y), &y);
-      convertLongIntegerRegisterToReal(REGISTER_X, &x, &ctxtReal39);
-      reallocateRegister(REGISTER_X, dtReal34, 0, amNone);
-      realAdd(&y, &x, &x, &ctxtReal39);
-      convertRealToReal34ResultRegister(&x, REGISTER_X);
-    }
-  }
-  else {
-    real34ToReal(REGISTER_REAL34_DATA(REGISTER_Y), &y);
-    convertLongIntegerRegisterToReal(REGISTER_X, &x, &ctxtReal39);
-    reallocateRegister(REGISTER_X, dtReal34, 0, amNone);
-    convertAngleFromTo(&y, yAngularMode, currentAngularMode, &ctxtReal39);
-    realAdd(&y, &x, &x, &ctxtReal39);
-    convertRealToReal34ResultRegister(&x, REGISTER_X);
-    setRegisterAngularMode(REGISTER_X, currentAngularMode);
-  }
+  realLonIOp(addFastLonIReal, realAddOp);
 }
 
 
