@@ -2535,6 +2535,17 @@ void createSubstrings(uint8_t number) {
   }
 
 
+  static void _fnShowRModeTI(char * prefix, int16_t *prefixWidth) {
+    prefix[0] = 0;
+    stringCopy(prefix, getRoundModeName(roundingMode, abbreviation));
+    stringCopy(prefix + stringByteLength(prefix), ": ");
+    stringCopy(prefix + stringByteLength(prefix), getRoundModeName(roundingMode, !abbreviation));
+    stringCopy(prefix + stringByteLength(prefix), ".");
+    *prefixWidth = stringWidth(prefix, &standardFont, true, true) + 1;
+    screenUpdatingMode |= SCRUPD_SKIP_STACK_ONE_TIME;
+  }
+
+
   void updateMatrixHeightCache(void) {
     int16_t prefixWidth = 0;
     char prefix[200];
@@ -3466,6 +3477,11 @@ static void displayLRtemporaryInformation(char *prefix1, char *prefix2, char *pr
         }
       }
 
+      else if(temporaryInformation == TI_ROUNDING_MODE && regist == REGISTER_X) {
+        _fnShowRModeTI(prefix, &prefixWidth);
+        showString(prefix, &standardFont, 1, Y_POSITION_OF_REGISTER_X_LINE + TEMPORARY_INFO_OFFSET + 6, vmNormal, true, true);
+      }
+
       else if(temporaryInformation == TI_BATTV && regist == REGISTER_X) {
         sprintf(prefix, "V" STD_SPACE_FIGURE "=");
         displayTemporaryInformationOnX(prefix);
@@ -3796,7 +3812,7 @@ static void displayLRtemporaryInformation(char *prefix1, char *prefix2, char *pr
 
 
         // STATISTICAL DISTR & SOLVER
-        if(regist == REGISTER_X && lastErrorCode == 0 && calcMode != CM_PEM &&
+        if(origRegist == REGISTER_X && lastErrorCode == 0 && calcMode != CM_PEM &&
             ((PROBMENU) ||
              (currentMenu() == -MNU_Solver_TOOL && solverEstimatesUsed && temporaryInformation != TI_SOLVER_VARIABLE_RESULT)
             )) {
@@ -3899,7 +3915,7 @@ static void displayLRtemporaryInformation(char *prefix1, char *prefix2, char *pr
         }
 
         // XXFN DISPLAY
-        if(regist == REGISTER_X && XXFNMODEACTIVE) {
+        if(origRegist == REGISTER_X && XXFNMODEACTIVE) {
           int tmpY = Y_POSITION_OF_REGISTER_X_LINE - REGISTER_LINE_HEIGHT*(REGISTER_T - REGISTER_X);
 
           angularMode_t angle;
@@ -6512,7 +6528,9 @@ void fnSNAP(uint16_t unusedButMandatoryParameter) {
     testClockFrozen = true;           // the capture carries the date and time, so the test build reads a fixed clock and the stored hashes stay put
   #endif // TESTSUITE_BUILD
   if(!snapSkipRefresh && !screenHoldsDrawnPixels) {   //--snapskiprefresh, or a screen a program drew, keeps the raw graphic screen
-    screenUpdatingMode = SCRUPD_AUTO;
+    if(temporaryInformation != TI_SHOWNOTHING) {      //a SHOW page is painted once, and SCRUPD_AUTO disarms the guard in _refreshNormalScreen that keeps it on screen
+      screenUpdatingMode = SCRUPD_AUTO;
+    }
     refreshScreen(80);
   }
 
