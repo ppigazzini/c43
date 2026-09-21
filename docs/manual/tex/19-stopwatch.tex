@@ -7,6 +7,12 @@ is a small sub-application with its own keymap. It
 maintains three timers: a running total, a lap timer, and a
 countdown timer.
 
+\begin{c47box}
+The C47 bezel gives the stopwatch a key of its own: \gkey{} \key{0}
+starts it directly, and \gkey{CLK} sits on the 5 key rather than the 2.
+The route through \menu{CLK} works on both layouts.
+\end{c47box}
+
 \section{The stopwatch keymap}
 
 Inside the stopwatch:
@@ -19,7 +25,7 @@ Inside the stopwatch:
 \key{$\leftarrow$}     & \cmd{RESET}                   & reset both the running and lap times \\
 \key{ENTER}            & \cmdM{TIM$\to$R}              & store the running time in a number-indexed global register \\
 \key{.}                & \cmdM{LAP$\to$R}              & store the lap time in that same manner, then reset the lap timer \\
-\key{$\Sigma$+}        & \cmdM{TIM$\to\Sigma$}         & append the running time to the \texttt{STATS} matrix instead of R00+ \\  % keys-ok: the firmware draws this hint as [Sigma+] on both, softmenus.c:3654
+\key{$\Sigma$+}        & \cmdM{TIM$\to\Sigma$}         & append the running time to the \texttt{STATS} matrix instead of \R{00}\dots{} \\  % keys-ok: the firmware draws this hint as [Sigma+] on both, softmenus.c:3654
 \key{+}                & \cmdM{LAP$\to\Sigma$}         & append the lap time to \texttt{STATS} and reset the lap timer \\
 \key{0}--\key{9}       & ---                           & override the current register index \\
 \key{$\uparrow$}, \key{$\downarrow$} & ---             & increment / decrement the current register index \\
