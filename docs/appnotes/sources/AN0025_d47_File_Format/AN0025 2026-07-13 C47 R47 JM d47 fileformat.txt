@@ -8,8 +8,6 @@ handling of a stored configuration (see SPECIAL, Conf).
 
 Revised 2026-09-20: added the flag section (see FLAGS).
 
-Revised 2026-09-21: a comma is the decimal mark and never a separator (see REAL NUMBER INPUT).
-
 
 The data file is written to the /DATA folder and the files are expected to be in that folder.
 
@@ -141,15 +139,7 @@ Real entry rules:
   Exponent entry: E or e marks the power of ten: 6.02214076E23 means 6.02214076 times 10^23
   No separators allowed: a number must be continuous, with no spaces and no digit-group separators.
   Real, Cplx, Rema, Cxma, THMS, DYMD, DDMY, DMDY all use real numbers underneath, with the rules above.
-  The decimal mark may be a dot or a comma on input (3.14 or 3,14); exports always use a dot. Both marks may be mixed in one file.
-  A comma is the decimal mark and nothing else. It never separates. Only whitespace separates: a space, a tab, a newline, any mix.
-  A comma written as a separator is read into the element before it, which is why it appears to work with a space after it and
-  destroys the row without one. These four matrix rows read as shown:
-
-    1, 2, 3, 4      1 2 3 4            the spaces separated; each comma became a trailing decimal point
-    1,2,3,4         NaN NaN NaN NaN    one element, 1.2.3.4, which is not a number, and no message is given
-    3,14 2,5        3.14 2.5           two decimal commas
-    3,14, 2,5       NaN 2.5            a decimal comma and a separating comma cannot both be read
+  The decimal mark may be a dot or a comma on input (3.14 or 3,14); exports always use a dot.
 
 
 COMMENTS
