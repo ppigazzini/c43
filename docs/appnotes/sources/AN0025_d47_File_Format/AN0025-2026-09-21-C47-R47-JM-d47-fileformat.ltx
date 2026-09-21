@@ -33,7 +33,7 @@
     \begin{enumerate}
       \item its name   (RX, R007, or a variable name)
       \item its type   (a 4-character code, optionally with an angle/polar tag)
-      \item its value  (matrices add a "rows cols" line and then the element rows)
+      \item its value  (matrices add a \enquote{rows cols} line and then the element rows)
     \end{enumerate}
 
     A flag is written as one line, not three.  See section \ref{flags}.
@@ -171,9 +171,9 @@ DYMD
 
     \subsection{Rema}
 
-    A real matrix (or vector).  A "rows cols" line, then the elements.  Whitespace between elements
+    A real matrix (or vector).  A \enquote{rows cols} line, then the elements.  Whitespace between elements
     does not matter: tabs, spaces, newlines, any mix.  Elements can be vertical or horizontal, or in rows.
-    The "rows cols" count decides where rows break.  We write tab-separated rows for readability.
+    The \enquote{rows cols} count decides where rows break.  We write tab-separated rows for readability.
 
 \begin{lstlisting}
 RX
@@ -215,7 +215,7 @@ RXFN:DEG
 \label{angletag}
 
     When a number carries an angle mode, it is appended after a colon.
-    A trailing "p" means polar form.
+    A trailing \enquote{p} means polar form.
 
 \begin{lstlisting}
 :DEG     degrees
@@ -233,7 +233,7 @@ Real:DEG
 90
 \end{lstlisting}
 
-    Example 2 - a complex matrix, polar, angles in degrees (the "p" = polar):
+    Example 2 - a complex matrix, polar, angles in degrees (the \enquote{p} = polar):
 
 \begin{lstlisting}
 RT
@@ -290,7 +290,7 @@ Cxma:DEGp
 \section{Comments}
 \label{comments}
 
-    A comment is the keyword "Cmnt" on its own line, followed by one line of text.  The loader reads and
+    A comment is the keyword \enquote{Cmnt} on its own line, followed by one line of text.  The loader reads and
     drops both.  Multiple consecutive comment lines allowed.
 
     Comments go before a section or before a register's name line.  Never inside an entry: not between an
