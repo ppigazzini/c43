@@ -29,6 +29,109 @@ static bool_t matrixNeedsExtendedAccumulator(const real_t *absoluteSum, const re
 static void matrixFinishAccumulator(const real_t *sum, const real_t *correction, real_t *result, realContext_t *realContext);
 
 
+static void real34CopyWrapper(void *src, void *dst) {
+  real34Copy((real34_t*)src, (real34_t*)dst);
+}
+
+static void real34ZeroWrapper(void *dst) {
+  real34SetZero((real34_t*)dst);
+}
+
+static void complex34CopyWrapper(void *src, void *dst) {
+  complex34Copy((complex34_t*)src, (complex34_t*)dst);
+}
+
+static void complex34ZeroWrapper(void *dst) {
+  real34SetZero(VARIABLE_REAL34_DATA((real34_t*)dst));
+  real34SetZero(VARIABLE_IMAG34_DATA((real34_t*)dst));
+}
+
+static void real34OneWrapper(void *dst) {
+  real34SetOne((real34_t*)dst);
+}
+
+static void complex34OneWrapper(void *dst) {
+  real34SetOne( VARIABLE_REAL34_DATA((real34_t*)dst));
+  real34SetZero(VARIABLE_IMAG34_DATA((real34_t*)dst));
+}
+
+static bool_t real34EqualWrapper(void *a, void *b) {
+  return real34CompareEqual((real34_t*)a, (real34_t*)b);
+}
+
+static bool_t complex34EqualWrapper(void *a, void *b) {
+  return real34CompareEqual(VARIABLE_REAL34_DATA((real34_t*)a), VARIABLE_REAL34_DATA((real34_t*)b))
+      && real34CompareEqual(VARIABLE_IMAG34_DATA((real34_t*)a), VARIABLE_IMAG34_DATA((real34_t*)b));
+}
+
+static bool_t realMatrixInitWrapper(void *matrix, uint16_t rows, uint16_t cols) {
+  return realMatrixInit((real34Matrix_t*)matrix, rows, cols);
+}
+
+static void realMatrixFreeWrapper(void *matrix) {
+  realMatrixFree((real34Matrix_t*)matrix);
+}
+
+static void realMatrixCopyWrapper(const void *matrix, void *res) {
+  copyRealMatrix((const real34Matrix_t*)matrix, (real34Matrix_t*)res);
+}
+
+static void realMatrixLinkWrapper(calcRegister_t regist, void *linkedMatrix) {
+  linkToRealMatrixRegister(regist, (real34Matrix_t*)linkedMatrix);
+}
+
+static bool_t complexMatrixInitWrapper(void *matrix, uint16_t rows, uint16_t cols) {
+  return complexMatrixInit((complex34Matrix_t*)matrix, rows, cols);
+}
+
+static void complexMatrixFreeWrapper(void *matrix) {
+  complexMatrixFree((complex34Matrix_t*)matrix);
+}
+
+static void complexMatrixCopyWrapper(const void *matrix, void *res) {
+  copyComplexMatrix((const complex34Matrix_t*)matrix, (complex34Matrix_t*)res);
+}
+
+static void complexMatrixLinkWrapper(calcRegister_t regist, void *linkedMatrix) {
+  linkToComplexMatrixRegister(regist, (complex34Matrix_t*)linkedMatrix);
+}
+
+// real34Matrix_t and complex34Matrix_t take the same header and differ only in the size of an element, so a routine that moves elements about has one body that takes
+// the element size and the services that differ. matrixKindReal and matrixKindComplex are the two of them.
+typedef struct {
+  size_t  elementSize;
+  uint8_t registerDataType;
+  bool_t  isComplex;
+  bool_t (*initMatrix)(void *matrix, uint16_t rows, uint16_t cols);
+  void   (*freeMatrix)(void *matrix);
+  void   (*copyMatrix)(const void *matrix, void *res);
+  void   (*linkToRegister)(calcRegister_t regist, void *linkedMatrix);
+  void   (*copyElement)(void *src, void *dst);
+  void   (*zeroElement)(void *dst);
+  void   (*oneElement)(void *dst);
+  bool_t (*equalElement)(void *a, void *b);
+} matrixKind_t;
+
+static const matrixKind_t matrixKindReal    = {REAL34_SIZE_IN_BYTES,    dtReal34Matrix,    false, realMatrixInitWrapper,    realMatrixFreeWrapper,
+                                               realMatrixCopyWrapper,    realMatrixLinkWrapper,    real34CopyWrapper,    real34ZeroWrapper,
+                                               real34OneWrapper,    real34EqualWrapper};
+static const matrixKind_t matrixKindComplex = {COMPLEX34_SIZE_IN_BYTES, dtComplex34Matrix, true,  complexMatrixInitWrapper, complexMatrixFreeWrapper,
+                                               complexMatrixCopyWrapper, complexMatrixLinkWrapper, complex34CopyWrapper, complex34ZeroWrapper,
+                                               complex34OneWrapper, complex34EqualWrapper};
+
+// The element block of either matrix, as bytes. any34Matrix_t declares both members over the same storage, so the pointer is taken through the union.
+#define MATRIX_BYTES(m) ((uint8_t*)(((const any34Matrix_t*)(m))->realMatrix.matrixElements))
+
+// The new matrix replaces the old one in place: the header is taken over and the old element block is released.
+static void adoptNewMatrix(any34Matrix_t *matrix, any34Matrix_t *newMat, const matrixKind_t *kind) {
+  kind->freeMatrix(matrix);
+  matrix->header.matrixRows         = newMat->header.matrixRows;
+  matrix->header.matrixColumns      = newMat->header.matrixColumns;
+  matrix->realMatrix.matrixElements = newMat->realMatrix.matrixElements;
+}
+
+
+
 // Eigenvalue setup
 //unlikely to change:
 #undef  CONV_SUM_159       //DEFAULT NOT SET  //use for higher accuracy on the converge sums. Need need seen for the higher accuracy.
@@ -234,7 +337,7 @@ bool_t getDimensionArg(uint32_t *rows, uint32_t *cols) {
   static bool_t swapColumnsComplex(complex34Matrix_t *matrix) { return _swapComplex(matrix, false); }
 
 
-  static bool_t getMatrixReal(real34Matrix_t *matrix) {
+  static bool_t getMatrixAny(any34Matrix_t *matrix, const matrixKind_t *kind) {
     real_t ry, rx, rrows, rcols;
     uint16_t a, b, r, c;
 
@@ -251,14 +354,18 @@ bool_t getDimensionArg(uint32_t *rows, uint32_t *cols) {
     a = realToInt32C47(&ry, NULL);
     b = realToInt32C47(&rx, NULL);
     if(realIsPositive(&rx) && realIsPositive(&ry) && realCompareLessEqual(&rx, &rcols) && realCompareLessEqual(&ry, &rrows)) {
-      real34Matrix_t mat;
+      any34Matrix_t mat;
       fnDropY(NOPARAM);
       if(lastErrorCode == ERROR_NONE) {
-        if(initMatrixRegister(REGISTER_X, a, b, false)) {
-          linkToRealMatrixRegister(REGISTER_X, &mat);
+        if(initMatrixRegister(REGISTER_X, a, b, kind->isComplex)) {
+          const size_t size = kind->elementSize;
+          uint8_t *src, *dst;
+          kind->linkToRegister(REGISTER_X, &mat);
+          src = MATRIX_BYTES(matrix);
+          dst = MATRIX_BYTES(&mat);
           for(r = 0; r < a; ++r) {
             for(c = 0; c < b; ++c) {
-              real34Copy(matrix->matrixElements + ((r + i) * matrix->header.matrixColumns + c + j), mat.matrixElements + (r * b + c));
+              kind->copyElement(src + ((r + i) * matrix->header.matrixColumns + c + j)*size, dst + (r * b + c)*size);
             }
           }
         }
@@ -266,7 +373,7 @@ bool_t getDimensionArg(uint32_t *rows, uint32_t *cols) {
           displayCalcErrorMessage(ERROR_RAM_FULL, ERR_REGISTER_LINE, NIM_REGISTER_LINE);
           #if (EXTRA_INFO_ON_CALC_ERROR == 1)
             sprintf(errorMessage, "Ram full");
-            moreInfoOnError("In function getMatrixReal:", errorMessage, NULL, NULL);
+            moreInfoOnError("In function getMatrixAny:", errorMessage, NULL, NULL);
           #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
           return false;
         }
@@ -276,86 +383,49 @@ bool_t getDimensionArg(uint32_t *rows, uint32_t *cols) {
       displayCalcErrorMessage(ERROR_OUT_OF_RANGE, ERR_REGISTER_LINE, REGISTER_X);
       #if (EXTRA_INFO_ON_CALC_ERROR == 1)
         sprintf(errorMessage, "%" PRIu16 " " STD_CROSS " %" PRIu16 " out of range", a, b);
-        moreInfoOnError("In function getMatrixReal:", errorMessage, NULL, NULL);
+        moreInfoOnError("In function getMatrixAny:", errorMessage, NULL, NULL);
       #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
       return false;
     }
 
     return false;
+  }
+
+  static bool_t getMatrixReal(real34Matrix_t *matrix) {
+    return getMatrixAny((any34Matrix_t*)matrix, &matrixKindReal);
   }
 
   static bool_t getMatrixComplex(complex34Matrix_t *matrix) {
-    real_t ry, rx, rrows, rcols;
-    uint16_t a, b, r, c;
-
-    const int16_t i = getIRegisterAsInt(true);
-    const int16_t j = getJRegisterAsInt(true);
-
-    int32ToReal(matrix->header.matrixRows    - i, &rrows);
-    int32ToReal(matrix->header.matrixColumns - j, &rcols);
-
-    if((!getArg(REGISTER_Y, &ry)) || (!getArg(REGISTER_X, &rx))) {
-      return false;
-    }
-
-    a = realToInt32C47(&ry, NULL);
-    b = realToInt32C47(&rx, NULL);
-    if(realIsPositive(&rx) && realIsPositive(&ry) && realCompareLessEqual(&rx, &rcols) && realCompareLessEqual(&ry, &rrows)) {
-      complex34Matrix_t mat;
-      fnDropY(NOPARAM);
-      if(lastErrorCode == ERROR_NONE) {
-        if(initMatrixRegister(REGISTER_X, a, b, true)) {
-          linkToComplexMatrixRegister(REGISTER_X, &mat);
-          for(r = 0; r < a; ++r) {
-            for(c = 0; c < b; ++c) {
-              complex34Copy(matrix->matrixElements + ((r + i) * matrix->header.matrixColumns + c + j), mat.matrixElements + (r * b + c));
-            }
-          }
-        }
-        else {
-          displayCalcErrorMessage(ERROR_RAM_FULL, ERR_REGISTER_LINE, NIM_REGISTER_LINE);
-          #if (EXTRA_INFO_ON_CALC_ERROR == 1)
-            sprintf(errorMessage, "Ram full");
-            moreInfoOnError("In function getMatrixComplex:", errorMessage, NULL, NULL);
-          #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
-        }
-      }
-    }
-    else {
-      displayCalcErrorMessage(ERROR_OUT_OF_RANGE, ERR_REGISTER_LINE, REGISTER_X);
-      #if (EXTRA_INFO_ON_CALC_ERROR == 1)
-        sprintf(errorMessage, "%" PRIu16 " " STD_CROSS " %" PRIu16 " out of range", a, b);
-        moreInfoOnError("In function getMatrixComplex:", errorMessage, NULL, NULL);
-      #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
-      return false;
-    }
-
-    return false;
+    return getMatrixAny((any34Matrix_t*)matrix, &matrixKindComplex);
   }
 
 
 
-  static bool_t putMatrixReal(real34Matrix_t *matrix) {
+  static bool_t putMatrixAny(any34Matrix_t *matrix, const matrixKind_t *kind) {
     uint16_t r, c;
-    real34Matrix_t mat;
+    any34Matrix_t mat;
+    const size_t size = kind->elementSize;
+    uint8_t *src, *dst;
 
     const int16_t i = getIRegisterAsInt(true);
     const int16_t j = getJRegisterAsInt(true);
 
-    if(getRegisterDataType(REGISTER_X) != dtReal34Matrix) {
+    if(getRegisterDataType(REGISTER_X) != kind->registerDataType) {
       displayCalcErrorMessage(ERROR_INVALID_DATA_TYPE_FOR_OP, ERR_REGISTER_LINE, REGISTER_X);
       #if (EXTRA_INFO_ON_CALC_ERROR == 1)
-        sprintf(errorMessage, "%s is not a real matrix", getRegisterDataTypeName(REGISTER_X, true, false));
-        moreInfoOnError("In function putMatrixReal:", errorMessage, NULL, NULL);
+        sprintf(errorMessage, "%s is not a %s matrix", getRegisterDataTypeName(REGISTER_X, true, false), kind->isComplex ? "complex" : "real");
+        moreInfoOnError("In function putMatrixAny:", errorMessage, NULL, NULL);
       #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
       return false;
     }
 
-    linkToRealMatrixRegister(REGISTER_X, &mat);
+    kind->linkToRegister(REGISTER_X, &mat);
     if((mat.header.matrixRows + i) <= matrix->header.matrixRows && (mat.header.matrixColumns + j) <= matrix->header.matrixColumns) {
+      src = MATRIX_BYTES(&mat);
+      dst = MATRIX_BYTES(matrix);
       for(r = 0; r < mat.header.matrixRows; ++r) {
         for(c = 0; c < mat.header.matrixColumns; ++c) {
-          real34Copy(mat.matrixElements + (r * mat.header.matrixColumns + c), matrix->matrixElements + ((r + i) * matrix->header.matrixColumns + c + j));
+          kind->copyElement(src + (r * mat.header.matrixColumns + c)*size, dst + ((r + i) * matrix->header.matrixColumns + c + j)*size);
         }
       }
     }
@@ -363,50 +433,20 @@ bool_t getDimensionArg(uint32_t *rows, uint32_t *cols) {
       displayCalcErrorMessage(ERROR_OUT_OF_RANGE, ERR_REGISTER_LINE, REGISTER_X);
       #if (EXTRA_INFO_ON_CALC_ERROR == 1)
         sprintf(errorMessage, "%" PRIu16 " " STD_CROSS " %" PRIu16 " out of range", mat.header.matrixRows, mat.header.matrixColumns);
-        moreInfoOnError("In function putMatrixReal:", errorMessage, NULL, NULL);
+        moreInfoOnError("In function putMatrixAny:", errorMessage, NULL, NULL);
       #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
     return false;
     }
 
     return true;
+  }
+
+  static bool_t putMatrixReal(real34Matrix_t *matrix) {
+    return putMatrixAny((any34Matrix_t*)matrix, &matrixKindReal);
   }
 
   static bool_t putMatrixComplex(complex34Matrix_t *matrix) {
-    uint16_t r, c;
-    complex34Matrix_t mat;
-
-    const int16_t i = getIRegisterAsInt(true);
-    const int16_t j = getJRegisterAsInt(true);
-
-    if(getRegisterDataType(REGISTER_X) != dtComplex34Matrix) {
-      displayCalcErrorMessage(ERROR_INVALID_DATA_TYPE_FOR_OP, ERR_REGISTER_LINE, REGISTER_X);
-      #if (EXTRA_INFO_ON_CALC_ERROR == 1)
-        sprintf(errorMessage, "%s is not a complex matrix", getRegisterDataTypeName(REGISTER_X, true, false));
-        moreInfoOnError("In function putMatrixComplex:", errorMessage, NULL, NULL);
-      #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
-      return false;
-    }
-
-
-
-    linkToComplexMatrixRegister(REGISTER_X, &mat);
-    if((mat.header.matrixRows + i) <= matrix->header.matrixRows && (mat.header.matrixColumns + j) <= matrix->header.matrixColumns) {
-      for(r = 0; r < mat.header.matrixRows; ++r) {
-        for(c = 0; c < mat.header.matrixColumns; ++c) {
-          complex34Copy(mat.matrixElements + (r * mat.header.matrixColumns + c), matrix->matrixElements + ((r + i) * matrix->header.matrixColumns + c + j));
-        }
-      }
-    }
-    else {
-      displayCalcErrorMessage(ERROR_OUT_OF_RANGE, ERR_REGISTER_LINE, REGISTER_X);
-      #if (EXTRA_INFO_ON_CALC_ERROR == 1)
-        sprintf(errorMessage, "%" PRIu16 " " STD_CROSS " %" PRIu16 " out of range", mat.header.matrixRows, mat.header.matrixColumns);
-        moreInfoOnError("In function putMatrixComplex:", errorMessage, NULL, NULL);
-      #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
-      return false;
-    }
-
-    return true;
+    return putMatrixAny((any34Matrix_t*)matrix, &matrixKindComplex);
   }
 
 
@@ -2207,19 +2247,24 @@ void realMatrixFree(real34Matrix_t *matrix) {
 }
 
 
-void realMatrixIdentity(real34Matrix_t *matrix, uint16_t size) {
-  if(realMatrixInit(matrix, size, size)) {
+static void anyMatrixIdentity(any34Matrix_t *matrix, uint16_t size, const matrixKind_t *kind) {
+  if(kind->initMatrix(matrix, size, size)) {
+    uint8_t *e = MATRIX_BYTES(matrix);
     for(uint16_t i = 0; i < size; ++i) {
-      real34SetOne(matrix->matrixElements + (i * size + i));
+      kind->oneElement(e + (i * size + i)*kind->elementSize);
     }
   }
   else {
     displayCalcErrorMessage(ERROR_RAM_FULL, ERR_REGISTER_LINE, NIM_REGISTER_LINE);
     #if (EXTRA_INFO_ON_CALC_ERROR == 1)
       sprintf(errorMessage, "Ram full");
-      moreInfoOnError("In function realMatrixIdentity:", errorMessage, NULL, NULL);
+      moreInfoOnError("In function anyMatrixIdentity:", errorMessage, NULL, NULL);
     #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
   }
+}
+
+void realMatrixIdentity(real34Matrix_t *matrix, uint16_t size) {
+  anyMatrixIdentity((any34Matrix_t*)matrix, size, &matrixKindReal);
 }
 
 
@@ -2257,30 +2302,33 @@ void fnMatrixIdentity(uint16_t unusedButMandatoryParameter) {
 
 
 
-void realMatrixRedim(real34Matrix_t *matrix, uint16_t rows, uint16_t cols) {
-  real34Matrix_t newMatrix;
+static void anyMatrixRedim(any34Matrix_t *matrix, uint16_t rows, uint16_t cols, const matrixKind_t *kind) {
+  any34Matrix_t newMatrix;
+  const size_t  size = kind->elementSize;
   uint32_t elements;
 
-  if(realMatrixInit(&newMatrix, rows, cols)) {
+  if(kind->initMatrix(&newMatrix, rows, cols)) {
+    uint8_t *src = MATRIX_BYTES(matrix), *dst = MATRIX_BYTES(&newMatrix);
     elements = matrix->header.matrixRows * matrix->header.matrixColumns;
     if(elements > rows * cols) {
       elements = rows * cols;
     }
     for(uint32_t i = 0; i < elements; ++i) {
-      real34Copy(matrix->matrixElements + i, newMatrix.matrixElements + i);
+      kind->copyElement(src + i*size, dst + i*size);
     }
-    realMatrixFree(matrix);
-    matrix->header.matrixRows = newMatrix.header.matrixRows;
-    matrix->header.matrixColumns = newMatrix.header.matrixColumns;
-    matrix->matrixElements = newMatrix.matrixElements;
+    adoptNewMatrix(matrix, &newMatrix, kind);
   }
   else {
     displayCalcErrorMessage(ERROR_RAM_FULL, ERR_REGISTER_LINE, NIM_REGISTER_LINE);
     #if (EXTRA_INFO_ON_CALC_ERROR == 1)
       sprintf(errorMessage, "Ram full");
-      moreInfoOnError("In function realMatrixRedim:", errorMessage, NULL, NULL);
+      moreInfoOnError("In function anyMatrixRedim:", errorMessage, NULL, NULL);
     #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
   }
+}
+
+void realMatrixRedim(real34Matrix_t *matrix, uint16_t rows, uint16_t cols) {
+  anyMatrixRedim((any34Matrix_t*)matrix, rows, cols, &matrixKindReal);
 }
 
 
@@ -2327,46 +2375,12 @@ void complexMatrixFree(complex34Matrix_t *matrix) {
 
 
 void complexMatrixIdentity(complex34Matrix_t *matrix, uint16_t size) {
-  if(complexMatrixInit(matrix, size, size)) {
-    for(uint16_t i = 0; i < size; ++i) {
-      real34SetOne( VARIABLE_REAL34_DATA(matrix->matrixElements + (i * size + i)));
-      real34SetZero(VARIABLE_IMAG34_DATA(matrix->matrixElements + (i * size + i)));
-    }
-  }
-  else {
-    displayCalcErrorMessage(ERROR_RAM_FULL, ERR_REGISTER_LINE, NIM_REGISTER_LINE);
-    #if (EXTRA_INFO_ON_CALC_ERROR == 1)
-      sprintf(errorMessage, "Ram full");
-      moreInfoOnError("In function complexMatrixIdentity:", errorMessage, NULL, NULL);
-    #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
-  }
+  anyMatrixIdentity((any34Matrix_t*)matrix, size, &matrixKindComplex);
 }
 
 
 void complexMatrixRedim(complex34Matrix_t *matrix, uint16_t rows, uint16_t cols) {
-  complex34Matrix_t newMatrix;
-  uint32_t elements;
-
-  if(complexMatrixInit(&newMatrix, rows, cols)) {
-    elements = matrix->header.matrixRows * matrix->header.matrixColumns;
-      if(elements > rows * cols) {
-        elements = rows * cols;
-      }
-    for(uint32_t i = 0; i < elements; ++i) {
-      complex34Copy(matrix->matrixElements + i, newMatrix.matrixElements + i);
-    }
-    complexMatrixFree(matrix);
-    matrix->header.matrixRows = newMatrix.header.matrixRows;
-    matrix->header.matrixColumns = newMatrix.header.matrixColumns;
-    matrix->matrixElements = newMatrix.matrixElements;
-  }
-  else {
-    displayCalcErrorMessage(ERROR_RAM_FULL, ERR_REGISTER_LINE, NIM_REGISTER_LINE);
-    #if (EXTRA_INFO_ON_CALC_ERROR == 1)
-      sprintf(errorMessage, "Ram full");
-      moreInfoOnError("In function complexMatrixRedim:", errorMessage, NULL, NULL);
-    #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
-  }
+  anyMatrixRedim((any34Matrix_t*)matrix, rows, cols, &matrixKindComplex);
 }
 
 
@@ -2495,22 +2509,6 @@ bool_t initMatrixRegister(calcRegister_t regist, uint16_t rows, uint16_t cols, b
   // 0 0 0
 
 
-static void real34CopyWrapper(void *src, void *dst) {
-  real34Copy((real34_t*)src, (real34_t*)dst);
-}
-
-static void real34ZeroWrapper(void *dst) {
-  real34SetZero((real34_t*)dst);
-}
-
-static void complex34CopyWrapper(void *src, void *dst) {
-  complex34Copy((complex34_t*)src, (complex34_t*)dst);
-}
-
-static void complex34ZeroWrapper(void *dst) {
-  real34SetZero(VARIABLE_REAL34_DATA((real34_t*)dst));
-  real34SetZero(VARIABLE_IMAG34_DATA((real34_t*)dst));
-}
 
 
 static void copyAndZeroMatrixElements(void *src, void *dst, uint16_t srcRows, uint16_t srcCols, uint16_t dstRows, uint16_t dstCols, size_t elementSize, void (*copyFunc)(void*, void*), void (*zeroFunc)(void*), bool_t keepRect) {
@@ -2636,42 +2634,33 @@ bool_t appendRowAtMatrixRegister(calcRegister_t regist) {
 
 
 /* Duplicate */
-void copyRealMatrix(const real34Matrix_t *matrix, real34Matrix_t *res) {
+static void copyAnyMatrix(const any34Matrix_t *matrix, any34Matrix_t *res, const matrixKind_t *kind) {
   const uint16_t rows = matrix->header.matrixRows;
   const uint16_t cols = matrix->header.matrixColumns;
+  const size_t   size = kind->elementSize;
   int32_t i;
 
-  if(realMatrixInit(res, rows, cols)) {
+  if(kind->initMatrix(res, rows, cols)) {
+    uint8_t *src = MATRIX_BYTES(matrix), *dst = MATRIX_BYTES(res);
     for(i = 0; i < cols * rows; ++i) {
-      real34Copy(matrix->matrixElements + i, res->matrixElements + i);
+      kind->copyElement(src + i*size, dst + i*size);
     }
   }
   else {
     displayCalcErrorMessage(ERROR_RAM_FULL, ERR_REGISTER_LINE, NIM_REGISTER_LINE);
     #if (EXTRA_INFO_ON_CALC_ERROR == 1)
       sprintf(errorMessage, "Ram full");
-      moreInfoOnError("In function copyRealMatrix:", errorMessage, NULL, NULL);
+      moreInfoOnError("In function copyAnyMatrix:", errorMessage, NULL, NULL);
     #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
   }
 }
 
-void copyComplexMatrix(const complex34Matrix_t *matrix, complex34Matrix_t *res) {
-  const uint16_t rows = matrix->header.matrixRows;
-  const uint16_t cols = matrix->header.matrixColumns;
-  int32_t i;
+void copyRealMatrix(const real34Matrix_t *matrix, real34Matrix_t *res) {
+  copyAnyMatrix((const any34Matrix_t*)matrix, (any34Matrix_t*)res, &matrixKindReal);
+}
 
-  if(complexMatrixInit(res, rows, cols)) {
-    for(i = 0; i < cols * rows; ++i) {
-      complex34Copy(matrix->matrixElements + i, res->matrixElements + i);
-    }
-  }
-  else {
-    displayCalcErrorMessage(ERROR_RAM_FULL, ERR_REGISTER_LINE, NIM_REGISTER_LINE);
-    #if (EXTRA_INFO_ON_CALC_ERROR == 1)
-      sprintf(errorMessage, "Ram full");
-      moreInfoOnError("In function copyComplexMatrix:", errorMessage, NULL, NULL);
-    #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
-  }
+void copyComplexMatrix(const complex34Matrix_t *matrix, complex34Matrix_t *res) {
+  copyAnyMatrix((const any34Matrix_t*)matrix, (any34Matrix_t*)res, &matrixKindComplex);
 }
 
 
@@ -2697,292 +2686,192 @@ void linkToComplexMatrixRegister(calcRegister_t regist, complex34Matrix_t *linke
 
 
 /* Insert a row */
-void insRowRealMatrix(real34Matrix_t *matrix, uint16_t beforeRowNo, bool_t add) {
+static void insRowAnyMatrix(any34Matrix_t *matrix, uint16_t beforeRowNo, bool_t add, const matrixKind_t *kind) {
   const uint16_t rows = matrix->header.matrixRows;
   const uint16_t cols = matrix->header.matrixColumns;
+  const size_t   size = kind->elementSize;
   int32_t i;
-  real34Matrix_t newMat;
+  any34Matrix_t newMat;
   if(add) {
     beforeRowNo = rows;
   }
 
-  if(realMatrixInit(&newMat, rows + 1, cols)) {
+  if(kind->initMatrix(&newMat, rows + 1, cols)) {
+    uint8_t *src = MATRIX_BYTES(matrix), *dst = MATRIX_BYTES(&newMat);
     for(i = 0; i < beforeRowNo * cols; ++i) {
-      real34Copy(matrix->matrixElements + i, newMat.matrixElements + i);
+      kind->copyElement(src + i*size, dst + i*size);
     }
     for(i = 0; i < cols; ++i) {
-      real34SetZero(newMat.matrixElements + (beforeRowNo * cols + i));
+      kind->zeroElement(dst + (beforeRowNo * cols + i)*size);
     }
     for(i = beforeRowNo * cols; i < cols * rows; ++i) {
-      real34Copy(matrix->matrixElements + i, newMat.matrixElements + (i + cols));
+      kind->copyElement(src + i*size, dst + (i + cols)*size);
     }
 
-    realMatrixFree(matrix);
-    matrix->header.matrixRows    = newMat.header.matrixRows;
-    matrix->header.matrixColumns = newMat.header.matrixColumns;
-    matrix->matrixElements       = newMat.matrixElements;
+    adoptNewMatrix(matrix, &newMat, kind);
   }
   else {
     displayCalcErrorMessage(ERROR_RAM_FULL, ERR_REGISTER_LINE, NIM_REGISTER_LINE);
     #if (EXTRA_INFO_ON_CALC_ERROR == 1)
       sprintf(errorMessage, "Ram full");
-      moreInfoOnError("In function insRowRealMatrix:", errorMessage, NULL, NULL);
+      moreInfoOnError("In function insRowAnyMatrix:", errorMessage, NULL, NULL);
     #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
   }
+}
+
+
+static void insColAnyMatrix(any34Matrix_t *matrix, uint16_t beforeColNo, bool_t add, const matrixKind_t *kind) {
+  const uint16_t rows = matrix->header.matrixRows;
+  const uint16_t cols = matrix->header.matrixColumns;
+  const size_t   size = kind->elementSize;
+  int32_t i, j;
+  any34Matrix_t newMat;
+  if(add) {
+    beforeColNo = cols;
+  }
+
+  if(kind->initMatrix(&newMat, rows, cols + 1)) {
+    uint8_t *src = MATRIX_BYTES(matrix), *dst = MATRIX_BYTES(&newMat);
+    for(j = 0; j < beforeColNo; ++j) {
+      for( i = 0; i < rows; i++) {
+        kind->copyElement(src + (j + i*cols)*size, dst + (j + i*(cols+1))*size);
+      }
+    }
+    for(i = 0; i < rows; ++i) {
+      kind->zeroElement(dst + (beforeColNo + i*(cols+1))*size);
+    }
+    for(j = beforeColNo; j < cols; ++j) {
+      for( i = 0; i < rows; i++) {
+        kind->copyElement(src + (j + i*cols)*size, dst + ((j+1) + i*(cols+1))*size);
+      }
+    }
+
+    adoptNewMatrix(matrix, &newMat, kind);
+  }
+  else {
+    displayCalcErrorMessage(ERROR_RAM_FULL, ERR_REGISTER_LINE, NIM_REGISTER_LINE);
+    #if (EXTRA_INFO_ON_CALC_ERROR == 1)
+      sprintf(errorMessage, "Ram full");
+      moreInfoOnError("In function insColAnyMatrix:", errorMessage, NULL, NULL);
+    #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
+  }
+}
+
+
+void insRowRealMatrix(real34Matrix_t *matrix, uint16_t beforeRowNo, bool_t add) {
+  insRowAnyMatrix((any34Matrix_t*)matrix, beforeRowNo, add, &matrixKindReal);
 }
 
 
 void insColRealMatrix(real34Matrix_t *matrix, uint16_t beforeColNo, bool_t add) {
-  const uint16_t rows = matrix->header.matrixRows;
-  const uint16_t cols = matrix->header.matrixColumns;
-  int32_t i, j;
-  real34Matrix_t newMat;
-  if(add) {
-    beforeColNo = cols;
-  }
-
-  if(realMatrixInit(&newMat, rows, cols + 1)) {
-    for(j = 0; j < beforeColNo; ++j) {
-      for( i = 0; i < rows; i++) {
-        real34Copy(matrix->matrixElements + (j + i*cols), newMat.matrixElements + (j + i*(cols+1)));
-      }
-    }
-    for(i = 0; i < rows; ++i) {
-      real34SetZero(newMat.matrixElements + (beforeColNo + i*(cols+1)));
-    }
-    for(j = beforeColNo; j < cols; ++j) {
-      for( i = 0; i < rows; i++) {
-        real34Copy(matrix->matrixElements + (j + i*cols), newMat.matrixElements + ((j+1) + i*(cols+1)));
-      }
-    }
-
-    realMatrixFree(matrix);
-    matrix->header.matrixRows    = newMat.header.matrixRows;
-    matrix->header.matrixColumns = newMat.header.matrixColumns;
-    matrix->matrixElements       = newMat.matrixElements;
-  }
-  else {
-    displayCalcErrorMessage(ERROR_RAM_FULL, ERR_REGISTER_LINE, NIM_REGISTER_LINE);
-    #if (EXTRA_INFO_ON_CALC_ERROR == 1)
-      sprintf(errorMessage, "Ram full");
-      moreInfoOnError("In function insColRealMatrix:", errorMessage, NULL, NULL);
-    #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
-  }
+  insColAnyMatrix((any34Matrix_t*)matrix, beforeColNo, add, &matrixKindReal);
 }
 
 
 void insRowComplexMatrix(complex34Matrix_t *matrix, uint16_t beforeRowNo, bool_t add) {
-  const uint16_t rows = matrix->header.matrixRows;
-  const uint16_t cols = matrix->header.matrixColumns;
-  int32_t i;
-  complex34Matrix_t newMat;
-  if(add) {
-    beforeRowNo = rows;
-  }
-
-  if(complexMatrixInit(&newMat, rows + 1, cols)) {
-    for(i = 0; i < beforeRowNo * cols; ++i) {
-      complex34Copy(matrix->matrixElements + i, newMat.matrixElements + i);
-    }
-    for(i = 0; i < cols; ++i) {
-      real34SetZero(VARIABLE_REAL34_DATA(newMat.matrixElements + (beforeRowNo * cols + i)));
-      real34SetZero(VARIABLE_IMAG34_DATA(newMat.matrixElements + (beforeRowNo * cols + i)));
-    }
-    for(i = beforeRowNo * cols; i < cols * rows; ++i) {
-      complex34Copy(matrix->matrixElements + i, newMat.matrixElements + (i + cols));
-    }
-
-    complexMatrixFree(matrix);
-    matrix->header.matrixRows    = newMat.header.matrixRows;
-    matrix->header.matrixColumns = newMat.header.matrixColumns;
-    matrix->matrixElements       = newMat.matrixElements;
-  }
-  else {
-    displayCalcErrorMessage(ERROR_RAM_FULL, ERR_REGISTER_LINE, NIM_REGISTER_LINE);
-    #if (EXTRA_INFO_ON_CALC_ERROR == 1)
-      sprintf(errorMessage, "Ram full");
-      moreInfoOnError("In function insRowComplexMatrix:", errorMessage, NULL, NULL);
-    #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
-  }
+  insRowAnyMatrix((any34Matrix_t*)matrix, beforeRowNo, add, &matrixKindComplex);
 }
 
 
 void insColComplexMatrix(complex34Matrix_t *matrix, uint16_t beforeColNo, bool_t add) {
-  const uint16_t rows = matrix->header.matrixRows;
-  const uint16_t cols = matrix->header.matrixColumns;
-  int32_t i, j;
-  complex34Matrix_t newMat;
-  if(add) {
-    beforeColNo = cols;
-  }
-
-  if(complexMatrixInit(&newMat, rows, cols + 1)) {
-    for(j = 0; j < beforeColNo; ++j) {
-      for( i = 0; i < rows; i++) {
-        complex34Copy(matrix->matrixElements + (j + i*cols), newMat.matrixElements + (j + i*(cols+1)));
-      }
-    }
-    for(i = 0; i < rows; ++i) {
-      real34SetZero(VARIABLE_REAL34_DATA(newMat.matrixElements + (beforeColNo + i*(cols+1))));
-      real34SetZero(VARIABLE_IMAG34_DATA(newMat.matrixElements + (beforeColNo + i*(cols+1))));
-    }
-    for(j = beforeColNo; j < cols; ++j) {
-      for( i = 0; i < rows; i++) {
-        complex34Copy(matrix->matrixElements + (j + i*cols), newMat.matrixElements + ((j+1) + i*(cols+1)));
-      }
-    }
-
-    complexMatrixFree(matrix);
-    matrix->header.matrixRows    = newMat.header.matrixRows;
-    matrix->header.matrixColumns = newMat.header.matrixColumns;
-    matrix->matrixElements       = newMat.matrixElements;
-  }
-  else {
-    displayCalcErrorMessage(ERROR_RAM_FULL, ERR_REGISTER_LINE, NIM_REGISTER_LINE);
-    #if (EXTRA_INFO_ON_CALC_ERROR == 1)
-      sprintf(errorMessage, "Ram full");
-      moreInfoOnError("In function insColComplexMatrix:", errorMessage, NULL, NULL);
-    #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
-  }
+  insColAnyMatrix((any34Matrix_t*)matrix, beforeColNo, add, &matrixKindComplex);
 }
 
 
 /* Delete a row */
-void delRowRealMatrix(real34Matrix_t *matrix, uint16_t beforeRowNo) {
+static void delRowAnyMatrix(any34Matrix_t *matrix, uint16_t beforeRowNo, const matrixKind_t *kind) {
   const uint16_t rows = matrix->header.matrixRows;
   const uint16_t cols = matrix->header.matrixColumns;
+  const size_t   size = kind->elementSize;
   int32_t i;
-  real34Matrix_t newMat;
+  any34Matrix_t newMat;
 
-  if(realMatrixInit(&newMat, rows - 1, cols)) {
+  if(kind->initMatrix(&newMat, rows - 1, cols)) {
+    uint8_t *src = MATRIX_BYTES(matrix), *dst = MATRIX_BYTES(&newMat);
     for(i = 0; i < beforeRowNo * cols; ++i) {
-      real34Copy(matrix->matrixElements + i, newMat.matrixElements + i);
+      kind->copyElement(src + i*size, dst + i*size);
     }
     for(i = (beforeRowNo + 1) * cols; i < cols * rows; ++i) {
-      real34Copy(matrix->matrixElements + i, newMat.matrixElements + (i - cols));
+      kind->copyElement(src + i*size, dst + (i - cols)*size);
     }
 
-    realMatrixFree(matrix);
-    matrix->header.matrixRows    = newMat.header.matrixRows;
-    matrix->header.matrixColumns = newMat.header.matrixColumns;
-    matrix->matrixElements       = newMat.matrixElements;
+    adoptNewMatrix(matrix, &newMat, kind);
   }
   else {
     displayCalcErrorMessage(ERROR_RAM_FULL, ERR_REGISTER_LINE, NIM_REGISTER_LINE);
     #if (EXTRA_INFO_ON_CALC_ERROR == 1)
       sprintf(errorMessage, "Ram full");
-      moreInfoOnError("In function delRowRealMatrix:", errorMessage, NULL, NULL);
+      moreInfoOnError("In function delRowAnyMatrix:", errorMessage, NULL, NULL);
     #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
   }
+}
+
+
+static void delColAnyMatrix(any34Matrix_t *matrix, uint16_t beforeColNo, const matrixKind_t *kind) {
+  const uint16_t rows = matrix->header.matrixRows;
+  const uint16_t cols = matrix->header.matrixColumns;
+  const size_t   size = kind->elementSize;
+  int32_t i, j;
+  any34Matrix_t newMat;
+
+  if(kind->initMatrix(&newMat, rows, cols - 1)) {
+    uint8_t *src = MATRIX_BYTES(matrix), *dst = MATRIX_BYTES(&newMat);
+    for(j = 0; j < beforeColNo; ++j) {
+      for( i = 0; i < rows; i++) {
+        kind->copyElement(src + (j + i*cols)*size, dst + (j + i*(cols-1))*size);
+      }
+    }
+    for(j = (beforeColNo + 1); j < cols; ++j) {
+      for( i = 0; i < rows; i++) {
+        kind->copyElement(src + (j + i*cols)*size, dst + ((j-1) + i*(cols-1))*size);
+      }
+    }
+
+    adoptNewMatrix(matrix, &newMat, kind);
+  }
+  else {
+    displayCalcErrorMessage(ERROR_RAM_FULL, ERR_REGISTER_LINE, NIM_REGISTER_LINE);
+    #if (EXTRA_INFO_ON_CALC_ERROR == 1)
+      sprintf(errorMessage, "Ram full");
+      moreInfoOnError("In function delColAnyMatrix:", errorMessage, NULL, NULL);
+    #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
+  }
+}
+
+
+void delRowRealMatrix(real34Matrix_t *matrix, uint16_t beforeRowNo) {
+  delRowAnyMatrix((any34Matrix_t*)matrix, beforeRowNo, &matrixKindReal);
 }
 
 /* Delete a col */
 void delColRealMatrix(real34Matrix_t *matrix, uint16_t beforeColNo) {
-  const uint16_t rows = matrix->header.matrixRows;
-  const uint16_t cols = matrix->header.matrixColumns;
-  int32_t i, j;
-  real34Matrix_t newMat;
-
-  if(realMatrixInit(&newMat, rows, cols - 1)) {
-    for(j = 0; j < beforeColNo; ++j) {
-      for( i = 0; i < rows; i++) {
-        real34Copy(matrix->matrixElements + (j + i*cols), newMat.matrixElements + (j + i*(cols-1)));
-      }
-    }
-    for(j = (beforeColNo + 1); j < cols; ++j) {
-      for( i = 0; i < rows; i++) {
-        real34Copy(matrix->matrixElements + (j + i*cols), newMat.matrixElements + ((j-1) + i*(cols-1)));
-      }
-    }
-
-    realMatrixFree(matrix);
-    matrix->header.matrixRows    = newMat.header.matrixRows;
-    matrix->header.matrixColumns = newMat.header.matrixColumns;
-    matrix->matrixElements       = newMat.matrixElements;
-  }
-  else {
-    displayCalcErrorMessage(ERROR_RAM_FULL, ERR_REGISTER_LINE, NIM_REGISTER_LINE);
-    #if (EXTRA_INFO_ON_CALC_ERROR == 1)
-      sprintf(errorMessage, "Ram full");
-      moreInfoOnError("In function delColRealMatrix:", errorMessage, NULL, NULL);
-    #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
-  }
+  delColAnyMatrix((any34Matrix_t*)matrix, beforeColNo, &matrixKindReal);
 }
 
 
 void delRowComplexMatrix(complex34Matrix_t *matrix, uint16_t beforeRowNo) {
-  const uint16_t rows = matrix->header.matrixRows;
-  const uint16_t cols = matrix->header.matrixColumns;
-  int32_t i;
-  complex34Matrix_t newMat;
-
-  if(complexMatrixInit(&newMat, rows - 1, cols)) {
-    for(i = 0; i < beforeRowNo * cols; ++i) {
-      complex34Copy(matrix->matrixElements + i, newMat.matrixElements + i);
-    }
-    for(i = (beforeRowNo + 1) * cols; i < cols * rows; ++i) {
-      complex34Copy(matrix->matrixElements + i, newMat.matrixElements + (i - cols));
-    }
-
-    complexMatrixFree(matrix);
-    matrix->header.matrixRows    = newMat.header.matrixRows;
-    matrix->header.matrixColumns = newMat.header.matrixColumns;
-    matrix->matrixElements       = newMat.matrixElements;
-  }
-  else {
-    displayCalcErrorMessage(ERROR_RAM_FULL, ERR_REGISTER_LINE, NIM_REGISTER_LINE);
-    #if (EXTRA_INFO_ON_CALC_ERROR == 1)
-      sprintf(errorMessage, "Ram full");
-      moreInfoOnError("In function delRowComplexMatrix:", errorMessage, NULL, NULL);
-    #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
-  }
+  delRowAnyMatrix((any34Matrix_t*)matrix, beforeRowNo, &matrixKindComplex);
 }
 
 void delColComplexMatrix(complex34Matrix_t *matrix, uint16_t beforeColNo) {
-  const uint16_t rows = matrix->header.matrixRows;
-  const uint16_t cols = matrix->header.matrixColumns;
-  int32_t i, j;
-  complex34Matrix_t newMat;
-
-  if(complexMatrixInit(&newMat, rows, cols - 1)) {
-    for(j = 0; j < beforeColNo; ++j) {
-      for( i = 0; i < rows; i++) {
-        complex34Copy(matrix->matrixElements + (j + i*cols), newMat.matrixElements + (j + i*(cols-1)));
-      }
-    }
-    for(j = (beforeColNo + 1); j < cols; ++j) {
-      for( i = 0; i < rows; i++) {
-        complex34Copy(matrix->matrixElements + (j + i*cols), newMat.matrixElements + ((j-1) + i*(cols-1)));
-      }
-    }
-
-    complexMatrixFree(matrix);
-    matrix->header.matrixRows    = newMat.header.matrixRows;
-    matrix->header.matrixColumns = newMat.header.matrixColumns;
-    matrix->matrixElements       = newMat.matrixElements;
-  }
-  else {
-    displayCalcErrorMessage(ERROR_RAM_FULL, ERR_REGISTER_LINE, NIM_REGISTER_LINE);
-    #if (EXTRA_INFO_ON_CALC_ERROR == 1)
-      sprintf(errorMessage, "Ram full");
-      moreInfoOnError("In function delColComplexMatrix:", errorMessage, NULL, NULL);
-    #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
-  }
+  delColAnyMatrix((any34Matrix_t*)matrix, beforeColNo, &matrixKindComplex);
 }
 
 
 
 /* Transpose */
-void transposeRealMatrix(const real34Matrix_t *matrix, real34Matrix_t *res) {
+static void transposeAnyMatrix(const any34Matrix_t *matrix, any34Matrix_t *res, const matrixKind_t *kind) {
   const uint16_t rows = matrix->header.matrixRows;
   const uint16_t cols = matrix->header.matrixColumns;
+  const size_t   size = kind->elementSize;
   int32_t i, j;
 
   if(matrix != res) {
-    if(realMatrixInit(res, cols, rows)) {
+    if(kind->initMatrix(res, cols, rows)) {
+      uint8_t *src = MATRIX_BYTES(matrix), *dst = MATRIX_BYTES(res);
       for(i = 0; i < rows; ++i) {
         for(j = 0; j < cols; ++j) {
-          real34Copy(matrix->matrixElements + (i * cols + j), res->matrixElements + (j * rows + i));
+          kind->copyElement(src + (i * cols + j)*size, dst + (j * rows + i)*size);
         }
       }
     }
@@ -2990,20 +2879,21 @@ void transposeRealMatrix(const real34Matrix_t *matrix, real34Matrix_t *res) {
       displayCalcErrorMessage(ERROR_RAM_FULL, ERR_REGISTER_LINE, NIM_REGISTER_LINE);
       #if (EXTRA_INFO_ON_CALC_ERROR == 1)
         sprintf(errorMessage, "Ram full, 1g");
-        moreInfoOnError("In function transposeRealMatrix:", errorMessage, NULL, NULL);
+        moreInfoOnError("In function transposeAnyMatrix:", errorMessage, NULL, NULL);
       #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
     }
   }
   else {
-    real34Matrix_t tmp;
-    copyRealMatrix(matrix, &tmp);
-    if(tmp.matrixElements) {
+    any34Matrix_t tmp;
+    kind->copyMatrix(matrix, &tmp);
+    if(MATRIX_BYTES(&tmp)) {
+      uint8_t *src = MATRIX_BYTES(&tmp), *dst = MATRIX_BYTES(res);
       for(i = 0; i < rows; ++i) {
         for(j = 0; j < cols; ++j) {
-          real34Copy(tmp.matrixElements + (i * cols + j), res->matrixElements + (j * rows + i));
+          kind->copyElement(src + (i * cols + j)*size, dst + (j * rows + i)*size);
         }
       }
-      realMatrixFree(&tmp);
+      kind->freeMatrix(&tmp);
       res->header.matrixRows    = cols;
       res->header.matrixColumns = rows;
     }
@@ -3011,55 +2901,20 @@ void transposeRealMatrix(const real34Matrix_t *matrix, real34Matrix_t *res) {
       displayCalcErrorMessage(ERROR_RAM_FULL, ERR_REGISTER_LINE, NIM_REGISTER_LINE);
       #if (EXTRA_INFO_ON_CALC_ERROR == 1)
         sprintf(errorMessage, "Ram full, 2h");
-        moreInfoOnError("In function transposeRealMatrix:", errorMessage, NULL, NULL);
+        moreInfoOnError("In function transposeAnyMatrix:", errorMessage, NULL, NULL);
       #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
     }
   }
 }
 
 
-void transposeComplexMatrix(const complex34Matrix_t *matrix, complex34Matrix_t *res) {
-  const uint16_t rows = matrix->header.matrixRows;
-  const uint16_t cols = matrix->header.matrixColumns;
-  int32_t i, j;
+void transposeRealMatrix(const real34Matrix_t *matrix, real34Matrix_t *res) {
+  transposeAnyMatrix((const any34Matrix_t*)matrix, (any34Matrix_t*)res, &matrixKindReal);
+}
 
-  if(matrix != res) {
-    if(complexMatrixInit(res, cols, rows)) {
-      for(i = 0; i < rows; ++i) {
-        for(j = 0; j < cols; ++j) {
-          complex34Copy(matrix->matrixElements + (i * cols + j), res->matrixElements + (j * rows + i));
-        }
-      }
-    }
-    else {
-      displayCalcErrorMessage(ERROR_RAM_FULL, ERR_REGISTER_LINE, NIM_REGISTER_LINE);
-      #if (EXTRA_INFO_ON_CALC_ERROR == 1)
-        sprintf(errorMessage, "Ram full, 1i");
-        moreInfoOnError("In function transposeComplexMatrix:", errorMessage, NULL, NULL);
-      #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
-    }
-  }
-  else {
-    complex34Matrix_t tmp;
-    copyComplexMatrix(matrix, &tmp);
-    if(tmp.matrixElements) {
-      for(i = 0; i < rows; ++i) {
-        for(j = 0; j < cols; ++j) {
-          complex34Copy(tmp.matrixElements + (i * cols + j), res->matrixElements + (j * rows + i));
-        }
-      }
-      complexMatrixFree(&tmp);
-      res->header.matrixRows    = cols;
-      res->header.matrixColumns = rows;
-    }
-    else {
-      displayCalcErrorMessage(ERROR_RAM_FULL, ERR_REGISTER_LINE, NIM_REGISTER_LINE);
-      #if (EXTRA_INFO_ON_CALC_ERROR == 1)
-        sprintf(errorMessage, "Ram full, 2j");
-        moreInfoOnError("In function transposeComplexMatrix:", errorMessage, NULL, NULL);
-      #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
-    }
-  }
+
+void transposeComplexMatrix(const complex34Matrix_t *matrix, complex34Matrix_t *res) {
+  transposeAnyMatrix((const any34Matrix_t*)matrix, (any34Matrix_t*)res, &matrixKindComplex);
 }
 
 
@@ -4245,24 +4100,26 @@ void complex_LU_decomposition(const complex34Matrix_t *matrix, complex34Matrix_t
 
 
 /* Swap 2 rows / cols*/
-static void _realMatrixSwap(const real34Matrix_t *matrix, real34Matrix_t *res, uint16_t a, uint16_t b, bool_t isRow) {
+static void _anyMatrixSwap(const any34Matrix_t *matrix, any34Matrix_t *res, uint16_t a, uint16_t b, bool_t isRow, const matrixKind_t *kind) {
   const uint16_t rows = matrix->header.matrixRows;
   const uint16_t cols = matrix->header.matrixColumns;
   const uint16_t limit = isRow ? rows : cols;
+  const size_t   size = kind->elementSize;
   uint16_t i;
-  real34_t t;
+  complex34_t t;                                                              // large enough for an element of either kind
 
   if(matrix != res) {
-    copyRealMatrix(matrix, res);
+    kind->copyMatrix(matrix, res);
   }
-  if(res->matrixElements) {
+  if(MATRIX_BYTES(res)) {
     if((a < limit) && (b < limit) && (a != b)) {
+      uint8_t *e = MATRIX_BYTES(res);
       for(i = 0; i < (isRow ? cols : rows); i++) {
         uint16_t ia = isRow ? a * cols + i : i * cols + a;
         uint16_t ib = isRow ? b * cols + i : i * cols + b;
-        real34Copy(res->matrixElements + ia, &t);
-        real34Copy(res->matrixElements + ib, res->matrixElements + ia);
-        real34Copy(&t,                       res->matrixElements + ib);
+        kind->copyElement(e + ia*size, &t);
+        kind->copyElement(e + ib*size, e + ia*size);
+        kind->copyElement(&t,          e + ib*size);
       }
     }
   }
@@ -4270,49 +4127,18 @@ static void _realMatrixSwap(const real34Matrix_t *matrix, real34Matrix_t *res, u
     displayCalcErrorMessage(ERROR_RAM_FULL, ERR_REGISTER_LINE, NIM_REGISTER_LINE);
     #if (EXTRA_INFO_ON_CALC_ERROR == 1)
       sprintf(errorMessage, "Ram full");
-      moreInfoOnError("In function _realMatrixSwap:", errorMessage, NULL, NULL);
+      moreInfoOnError("In function _anyMatrixSwap:", errorMessage, NULL, NULL);
     #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
   }
 }
 
 
-static void _complexMatrixSwap(const complex34Matrix_t *matrix, complex34Matrix_t *res, uint16_t a, uint16_t b, bool_t isRow) {
-  const uint16_t rows = matrix->header.matrixRows;
-  const uint16_t cols = matrix->header.matrixColumns;
-  const uint16_t limit = isRow ? rows : cols;
-  uint16_t i;
-  real34_t t;
 
-  if(matrix != res) {
-    copyComplexMatrix(matrix, res);
-  }
-  if(res->matrixElements) {
-    if((a < limit) && (b < limit) && (a != b)) {
-      for(i = 0; i < (isRow ? cols : rows); i++) {
-        uint16_t ia = isRow ? a * cols + i : i * cols + a;
-        uint16_t ib = isRow ? b * cols + i : i * cols + b;
-        real34Copy(VARIABLE_REAL34_DATA(res->matrixElements + ia), &t);
-        real34Copy(VARIABLE_REAL34_DATA(res->matrixElements + ib), VARIABLE_REAL34_DATA(res->matrixElements + ia));
-        real34Copy(&t,                                             VARIABLE_REAL34_DATA(res->matrixElements + ib));
-        real34Copy(VARIABLE_IMAG34_DATA(res->matrixElements + ia), &t);
-        real34Copy(VARIABLE_IMAG34_DATA(res->matrixElements + ib), VARIABLE_IMAG34_DATA(res->matrixElements + ia));
-        real34Copy(&t,                                             VARIABLE_IMAG34_DATA(res->matrixElements + ib));
-      }
-    }
-  }
-  else {
-    displayCalcErrorMessage(ERROR_RAM_FULL, ERR_REGISTER_LINE, NIM_REGISTER_LINE);
-    #if (EXTRA_INFO_ON_CALC_ERROR == 1)
-      sprintf(errorMessage, "Ram full");
-      moreInfoOnError("In function _complexMatrixSwap:", errorMessage, NULL, NULL);
-    #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
-  }
-}
 
-void realMatrixSwapRows      (const real34Matrix_t    *matrix, real34Matrix_t    *res, uint16_t a, uint16_t b) { _realMatrixSwap   (matrix, res, a, b, true);  }
-void realMatrixSwapColumns   (const real34Matrix_t    *matrix, real34Matrix_t    *res, uint16_t a, uint16_t b) { _realMatrixSwap   (matrix, res, a, b, false); }
-void complexMatrixSwapRows   (const complex34Matrix_t *matrix, complex34Matrix_t *res, uint16_t a, uint16_t b) { _complexMatrixSwap(matrix, res, a, b, true);  }
-void complexMatrixSwapColumns(const complex34Matrix_t *matrix, complex34Matrix_t *res, uint16_t a, uint16_t b) { _complexMatrixSwap(matrix, res, a, b, false); }
+void realMatrixSwapRows      (const real34Matrix_t    *matrix, real34Matrix_t    *res, uint16_t a, uint16_t b) { _anyMatrixSwap((const any34Matrix_t*)matrix, (any34Matrix_t*)res, a, b, true,  &matrixKindReal);    }
+void realMatrixSwapColumns   (const real34Matrix_t    *matrix, real34Matrix_t    *res, uint16_t a, uint16_t b) { _anyMatrixSwap((const any34Matrix_t*)matrix, (any34Matrix_t*)res, a, b, false, &matrixKindReal);    }
+void complexMatrixSwapRows   (const complex34Matrix_t *matrix, complex34Matrix_t *res, uint16_t a, uint16_t b) { _anyMatrixSwap((const any34Matrix_t*)matrix, (any34Matrix_t*)res, a, b, true,  &matrixKindComplex); }
+void complexMatrixSwapColumns(const complex34Matrix_t *matrix, complex34Matrix_t *res, uint16_t a, uint16_t b) { _anyMatrixSwap((const any34Matrix_t*)matrix, (any34Matrix_t*)res, a, b, false, &matrixKindComplex); }
 
 
 /* Determinant */
@@ -9915,26 +9741,31 @@ static bool columnMinMaxReal(real34Matrix_t *matrix, bool calcMax) {
   }
 
 
-  static bool matrixFindReal(real34Matrix_t *matrix) {
-    real34_t searchVal;
+  static bool matrixFindAny(any34Matrix_t *matrix, const matrixKind_t *kind) {
+    complex34_t searchVal;                                                    // large enough for an element of either kind
+    const size_t size = kind->elementSize;
+    uint8_t *e;
     uint16_t r, c;
 
     switch(getRegisterDataType(REGISTER_X)) {
       case dtShortInteger: {
         real_t x;
         convertShortIntegerRegisterToReal(REGISTER_X, &x, &ctxtReal39);
-        realToReal34(&x, &searchVal);
+        realToReal34(&x, VARIABLE_REAL34_DATA(&searchVal));
+        real34SetZero(VARIABLE_IMAG34_DATA(&searchVal));
         break;
       }
 
       case dtLongInteger: {
-        convertLongIntegerRegisterToReal34(REGISTER_X, &searchVal);
+        convertLongIntegerRegisterToReal34(REGISTER_X, VARIABLE_REAL34_DATA(&searchVal));
+        real34SetZero(VARIABLE_IMAG34_DATA(&searchVal));
         break;
       }
 
       case dtReal34: {
         if(getRegisterAngularMode(REGISTER_X) == amNone) {
-          real34Copy(REGISTER_REAL34_DATA(REGISTER_X), &searchVal);
+          real34Copy(REGISTER_REAL34_DATA(REGISTER_X), VARIABLE_REAL34_DATA(&searchVal));
+          real34SetZero(VARIABLE_IMAG34_DATA(&searchVal));
         }
         else {
           temporaryInformation = TI_FALSE;
@@ -9944,8 +9775,9 @@ static bool columnMinMaxReal(real34Matrix_t *matrix, bool calcMax) {
       }
 
       case dtComplex34: {
-        if(real34IsZero(REGISTER_IMAG34_DATA(REGISTER_X))) {
-          real34Copy(REGISTER_REAL34_DATA(REGISTER_X), &searchVal);
+        if(kind->isComplex || real34IsZero(REGISTER_IMAG34_DATA(REGISTER_X))) {
+          real34Copy(REGISTER_REAL34_DATA(REGISTER_X), VARIABLE_REAL34_DATA(&searchVal));
+          real34Copy(REGISTER_IMAG34_DATA(REGISTER_X), VARIABLE_IMAG34_DATA(&searchVal));
         }
         else {
           temporaryInformation = TI_FALSE;
@@ -9960,9 +9792,10 @@ static bool columnMinMaxReal(real34Matrix_t *matrix, bool calcMax) {
       }
     }
 
+    e = MATRIX_BYTES(matrix);
     for(r = 0; r < matrix->header.matrixRows; ++r) {
       for(c = 0; c < matrix->header.matrixColumns; ++c) {
-        if(real34CompareEqual(&matrix->matrixElements[r * matrix->header.matrixColumns + c], &searchVal)) {
+        if(kind->equalElement(e + (r * matrix->header.matrixColumns + c)*size, &searchVal)) {
           setIRegisterAsInt(true, r);
           setJRegisterAsInt(true, c);
           temporaryInformation = TI_TRUE;
@@ -9975,62 +9808,12 @@ static bool columnMinMaxReal(real34Matrix_t *matrix, bool calcMax) {
     return true;
   }
 
+  static bool matrixFindReal(real34Matrix_t *matrix) {
+    return matrixFindAny((any34Matrix_t*)matrix, &matrixKindReal);
+  }
+
   static bool matrixFindComplex(complex34Matrix_t *matrix) {
-    real34_t searchValR, searchValI;
-    uint16_t r, c;
-
-    switch(getRegisterDataType(REGISTER_X)) {
-      case dtShortInteger: {
-        real_t x;
-        convertShortIntegerRegisterToReal(REGISTER_X, &x, &ctxtReal39);
-        realToReal34(&x, &searchValR);
-        real34SetZero(&searchValI);
-        break;
-      }
-
-      case dtLongInteger: {
-        convertLongIntegerRegisterToReal34(REGISTER_X, &searchValR);
-        real34SetZero(&searchValI);
-        break;
-      }
-
-      case dtReal34: {
-        if(getRegisterAngularMode(REGISTER_X) == amNone) {
-          real34Copy(REGISTER_REAL34_DATA(REGISTER_X), &searchValR);
-          real34SetZero(&searchValI);
-        }
-        else {
-          temporaryInformation = TI_FALSE;
-          return true;
-        }
-        break;
-      }
-
-      case dtComplex34: {
-        real34Copy(REGISTER_REAL34_DATA(REGISTER_X), &searchValR);
-        real34Copy(REGISTER_IMAG34_DATA(REGISTER_X), &searchValI);
-        break;
-      }
-
-      default: {
-        temporaryInformation = TI_FALSE;
-        return true;
-      }
-    }
-
-    for(r = 0; r < matrix->header.matrixRows; ++r) {
-      for(c = 0; c < matrix->header.matrixColumns; ++c) {
-        if(real34CompareEqual(VARIABLE_REAL34_DATA(&matrix->matrixElements[r * matrix->header.matrixColumns + c]), &searchValR) && real34CompareEqual(VARIABLE_IMAG34_DATA(&matrix->matrixElements[r * matrix->header.matrixColumns + c]), &searchValI)) {
-          setIRegisterAsInt(true, r);
-          setJRegisterAsInt(true, c);
-          temporaryInformation = TI_TRUE;
-          return true;
-        }
-      }
-    }
-
-    temporaryInformation = TI_FALSE;
-    return true;
+    return matrixFindAny((any34Matrix_t*)matrix, &matrixKindComplex);
   }
 
 
