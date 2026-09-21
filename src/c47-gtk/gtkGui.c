@@ -3344,7 +3344,7 @@ void labelCaptionNormal(const calcKey_t *key, GtkWidget *button, GtkWidget *lblF
   }
 
   //Keyboard f-layer text replacements
-  else if(strcmp((char *)lbl, "LINPOL") == 0) {
+  if(strcmp((char *)lbl, "LINPOL") == 0) {
     strcpy((char *)lbl, "LNP");
   }
   else if(strcmp((char *)lbl, "SST") == 0) {
@@ -3419,7 +3419,7 @@ void labelCaptionNormal(const calcKey_t *key, GtkWidget *button, GtkWidget *lblF
     R47LongpressColour = true;
   }
   else if(key->gShifted == 0) {
-    lbl[0] = 0;
+    sstmp[0] = 0;
   }
   else {
     strcpy(sstmp, indexOfItems[max(key->gShifted, -key->gShifted)].itemSoftmenuName);
