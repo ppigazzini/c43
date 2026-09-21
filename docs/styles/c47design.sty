@@ -186,19 +186,13 @@
 % badges and menu-access notes off the clipboard: they are instructions
 % to a pair of hands, not part of a command sequence.
 \RequirePackage{accsupp}
-\definecolor{keyink}{HTML}{1B1B1B}    % key legend / cap outline
-\definecolor{soft}{HTML}{6B6A65}      % de-emphasised annotation
-\definecolor{fcol}{HTML}{DE6E10}      % f shift, and only f shift
-\definecolor{gcol}{HTML}{2C6DB5}      % g shift, and only g shift
-\definecolor{menufill}{HTML}{E9E7E2}  % soft-key (menu) cap wash
-\definecolor{menuline}{HTML}{B9B5AC}  % soft-key cap outline
-\definecolor{lcdbg}{HTML}{F2F3EA}     % the calculator display
+% The machine's own colours are in c47styles.sty, shared with the notes.
+\definecolor{menuline}{HTML}{B9B5AC}  % soft-key cap outline, the manual's own
 
 % Manual-specific chrome. Deliberately NOT the shift colours: these keep
 % the book's existing callout appearance unchanged.
 \definecolor{boxink}{RGB}{30,80,160}
 \definecolor{boxback}{RGB}{240,240,245}
-\definecolor{warnink}{RGB}{160,40,40}
 
 % ---- keycaps ---------------------------------------------------------------
 % Two renderings of the same three macros, chosen with \keystyle:
