@@ -165,6 +165,8 @@
 
   void saveRegisterSnapshot(calcRegister_t reg, snap_t *s);
   void restoreRegisterSnapshot(calcRegister_t reg, snap_t *s);
+  void applyRegisterSnapshot(calcRegister_t reg, snap_t *s); // write it back and keep it usable, for a loop
+  void freeRegisterSnapshot(snap_t *s);                     // release what it owns without writing it back
 
   void processRealComplexMonadicFunction(void (*realf)(void), void (*complexf)(void));
   void processIntRealComplexMonadicFunction(void (*realf)(void), void (*complexf)(void), void (*shortintf)(void), void (*longintf)(void));

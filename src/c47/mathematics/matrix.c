@@ -8844,159 +8844,67 @@ void elementwiseRema_UInt16(void (*f)(uint16_t), uint16_t param) {
 }
 
 
-void elementwiseRemaLonI(void (*f)(void)) {
-#if 0
-  elementwiseRemaReal(f);
-#else
-  real34Matrix_t y;
-  complex34Matrix_t yc;
-  longInteger_t x;
+// Every elementwise routine with a real matrix on one side and a scalar on the other walks the matrix, putting one element in the matrix register and the scalar
+// back in the other, running f and collecting the result. They differed only in how each one took the scalar aside and put it back, and one register snapshot
+// serves every scalar type, so there is one body. matrixReg names the register holding the matrix.
+static void elementwiseRemaScalar(void (*f)(void), calcRegister_t matrixReg) {
+  const calcRegister_t scalarReg = (matrixReg == REGISTER_X) ? REGISTER_Y : REGISTER_X;
+  real34Matrix_t m;
+  complex34Matrix_t mc;
+  snap_t scalar;
   bool_t complex = false;
 
-  convertReal34MatrixRegisterToReal34Matrix(REGISTER_Y, &y);
-  convertLongIntegerRegisterToLongInteger(REGISTER_X, x);
-  const unsigned int numOfElements = y.header.matrixRows * y.header.matrixColumns;
+  saveRegisterSnapshot(scalarReg, &scalar);
+  if(scalar.t == dtReal34 || scalar.t == dtComplex34) {
+    scalar.tag = amNone;                                                    // a real or complex scalar goes back untagged, so an angular value is taken by its value alone
+  }
+  convertReal34MatrixRegisterToReal34Matrix(matrixReg, &m);
+
+  const unsigned int numOfElements = m.header.matrixRows * m.header.matrixColumns;
 
   for(unsigned int i = 0; i < numOfElements; ++i) {
-    reallocateRegister(REGISTER_Y, dtReal34, 0, amNone);
+    reallocateRegister(matrixReg, dtReal34, 0, amNone);
     if(complex) {
-      real34Copy(VARIABLE_REAL34_DATA(yc.matrixElements + i), REGISTER_REAL34_DATA(REGISTER_Y));
+      real34Copy(VARIABLE_REAL34_DATA(mc.matrixElements + i), REGISTER_REAL34_DATA(matrixReg));
     }
     else {
-      real34Copy(y.matrixElements + i, REGISTER_REAL34_DATA(REGISTER_Y));
+      real34Copy(m.matrixElements + i, REGISTER_REAL34_DATA(matrixReg));
     }
-    convertLongIntegerToLongIntegerRegister(x, REGISTER_X);
+    applyRegisterSnapshot(scalarReg, &scalar);
     f();
-    elementwiseRemaGetResult(&complex, &y, &yc, i);
+    elementwiseRemaGetResult(&complex, &m, &mc, i);
   }
 
+  freeRegisterSnapshot(&scalar);
+
   if(complex) {
-    convertComplex34MatrixToComplex34MatrixRegister(&yc, REGISTER_X);
-    complexMatrixFree(&yc);
+    convertComplex34MatrixToComplex34MatrixRegister(&mc, REGISTER_X);
+    complexMatrixFree(&mc);
   }
   else {
-    convertReal34MatrixToReal34MatrixRegister(&y, REGISTER_X);
-    realMatrixFree(&y);
+    convertReal34MatrixToReal34MatrixRegister(&m, REGISTER_X);
+    realMatrixFree(&m);
   }
-  longIntegerFree(x);
-#endif // 0
+}
+
+
+void elementwiseRemaLonI(void (*f)(void)) {
+  elementwiseRemaScalar(f, REGISTER_Y);
 }
 
 
 void elementwiseRemaReal(void (*f)(void)) {
-  real34Matrix_t y;
-  complex34Matrix_t yc;
-  real_t xin;
-  real34_t x;
-  bool_t complex = false;
-
-  if(!getRegisterAsReal(REGISTER_X, &xin)) {
-    return;
-  }
-  realToReal34(&xin, &x);
-  convertReal34MatrixRegisterToReal34Matrix(REGISTER_Y, &y);
-
-  const unsigned int numOfElements = y.header.matrixRows * y.header.matrixColumns;
-
-  for(unsigned int i = 0; i < numOfElements; ++i) {
-    reallocateRegister(REGISTER_Y, dtReal34, 0, amNone);
-    reallocateRegister(REGISTER_X, dtReal34, 0, amNone);
-    if(complex) {
-      real34Copy(VARIABLE_REAL34_DATA(yc.matrixElements + i), REGISTER_REAL34_DATA(REGISTER_Y));
-    }
-    else {
-      real34Copy(y.matrixElements + i, REGISTER_REAL34_DATA(REGISTER_Y));
-    }
-    real34Copy(&x, REGISTER_REAL34_DATA(REGISTER_X));
-    f();
-    elementwiseRemaGetResult(&complex, &y, &yc, i);
-  }
-
-  if(complex) {
-    convertComplex34MatrixToComplex34MatrixRegister(&yc, REGISTER_X);
-    complexMatrixFree(&yc);
-  }
-  else {
-    convertReal34MatrixToReal34MatrixRegister(&y, REGISTER_X);
-    realMatrixFree(&y);
-  }
+  elementwiseRemaScalar(f, REGISTER_Y);
 }
 
 
 void elementwiseRemaShoI(void (*f)(void)) {
-  real34Matrix_t y;
-  complex34Matrix_t yc;
-  uint64_t x;
-  uint32_t base;
-  int16_t sign;
-  bool_t complex = false;
-
-  convertReal34MatrixRegisterToReal34Matrix(REGISTER_Y, &y);
-  convertShortIntegerRegisterToUInt64(REGISTER_X, &sign, &x);
-  base = getRegisterShortIntegerBase(REGISTER_X);
-  const unsigned int numOfElements = y.header.matrixRows * y.header.matrixColumns;
-
-  for(unsigned int i = 0; i < numOfElements; ++i) {
-    reallocateRegister(REGISTER_Y, dtReal34, 0, amNone);
-    if(complex) {
-      real34Copy(VARIABLE_REAL34_DATA(yc.matrixElements + i), REGISTER_REAL34_DATA(REGISTER_Y));
-    }
-    else {
-      real34Copy(y.matrixElements + i, REGISTER_REAL34_DATA(REGISTER_Y));
-    }
-    convertUInt64ToShortIntegerRegister(sign, x, base, REGISTER_X);
-    f();
-    elementwiseRemaGetResult(&complex, &y, &yc, i);
-  }
-
-  if(complex) {
-    convertComplex34MatrixToComplex34MatrixRegister(&yc, REGISTER_X);
-    complexMatrixFree(&yc);
-  }
-  else {
-    convertReal34MatrixToReal34MatrixRegister(&y, REGISTER_X);
-    realMatrixFree(&y);
-  }
+  elementwiseRemaScalar(f, REGISTER_Y);
 }
 
 
 void elementwiseRealRema(void (*f)(void)) {
-  real34Matrix_t x;
-  complex34Matrix_t xc;
-  real_t yin;
-  real34_t y;
-  bool_t complex = false;
-
-  if(!getRegisterAsReal(REGISTER_Y, &yin)) {
-    return;
-  }
-  realToReal34(&yin, &y);
-  convertReal34MatrixRegisterToReal34Matrix(REGISTER_X, &x);
-
-  const unsigned int numOfElements = x.header.matrixRows * x.header.matrixColumns;
-
-  for(unsigned int i = 0; i < numOfElements; ++i) {
-    reallocateRegister(REGISTER_Y, dtReal34, 0, amNone);
-    reallocateRegister(REGISTER_X, dtReal34, 0, amNone);
-    real34Copy(&y, REGISTER_REAL34_DATA(REGISTER_Y));
-    if(complex) {
-      real34Copy(VARIABLE_REAL34_DATA(xc.matrixElements + i), REGISTER_REAL34_DATA(REGISTER_X));
-    }
-    else {
-      real34Copy(x.matrixElements + i, REGISTER_REAL34_DATA(REGISTER_X));
-    }
-    f();
-    elementwiseRemaGetResult(&complex, &x, &xc, i);
-  }
-
-  if(complex) {
-    convertComplex34MatrixToComplex34MatrixRegister(&xc, REGISTER_X);
-    complexMatrixFree(&xc);
-  }
-  else {
-    convertReal34MatrixToReal34MatrixRegister(&x, REGISTER_X);
-    realMatrixFree(&x);
-  }
+  elementwiseRemaScalar(f, REGISTER_X);
 }
 
 void elementwiseRemaRema(void (*f)(void)) {
@@ -9084,225 +8992,77 @@ void elementwiseCxma_UInt16(void (*f)(uint16_t), uint16_t param) {
 }
 
 
-void elementwiseCxmaLonI(void (*f)(void)) {
-#if 0
-  elementwiseCxmaCplx(f);
-#else
-  complex34Matrix_t y;
-  longInteger_t x;
+// The complex matrix counterpart. fromReal says the matrix register holds a real matrix taken up as a complex one, which is how a real matrix meets a complex
+// scalar.
+static void elementwiseCxmaScalar(void (*f)(void), calcRegister_t matrixReg, bool_t fromReal) {
+  const calcRegister_t scalarReg = (matrixReg == REGISTER_X) ? REGISTER_Y : REGISTER_X;
+  complex34Matrix_t m;
+  snap_t scalar;
 
-  convertComplex34MatrixRegisterToComplex34Matrix(REGISTER_Y, &y);
-  convertLongIntegerRegisterToLongInteger(REGISTER_X, x);
-
-  const unsigned int numOfElements = y.header.matrixRows * y.header.matrixColumns;
-  for(unsigned int i = 0; i < numOfElements; ++i) {
-    reallocateRegister(REGISTER_Y, dtComplex34, 0, amNone);
-    complex34Copy(y.matrixElements + i, REGISTER_COMPLEX34_DATA(REGISTER_Y));
-    convertLongIntegerToLongIntegerRegister(x, REGISTER_X);
-    f();
-    elementwiseCxmaGetResult(&y, i);
+  saveRegisterSnapshot(scalarReg, &scalar);
+  if(scalar.t == dtReal34 || scalar.t == dtComplex34) {
+    scalar.tag = amNone;                                                    // a real or complex scalar goes back untagged, so an angular value is taken by its value alone
+  }
+  if(fromReal) {
+    convertReal34MatrixRegisterToComplex34Matrix(matrixReg, &m);
+  }
+  else {
+    convertComplex34MatrixRegisterToComplex34Matrix(matrixReg, &m);
   }
 
-  convertComplex34MatrixToComplex34MatrixRegister(&y, REGISTER_X);
+  const unsigned int numOfElements = m.header.matrixRows * m.header.matrixColumns;
+  for(unsigned int i = 0; i < numOfElements; ++i) {
+    reallocateRegister(matrixReg, dtComplex34, 0, amNone);
+    complex34Copy(m.matrixElements + i, REGISTER_COMPLEX34_DATA(matrixReg));
+    applyRegisterSnapshot(scalarReg, &scalar);
+    f();
+    elementwiseCxmaGetResult(&m, i);
+  }
 
-  longIntegerFree(x);
-  complexMatrixFree(&y);
-#endif // 0
+  freeRegisterSnapshot(&scalar);
+
+  convertComplex34MatrixToComplex34MatrixRegister(&m, REGISTER_X);
+  complexMatrixFree(&m);
+}
+
+
+void elementwiseCxmaLonI(void (*f)(void)) {
+  elementwiseCxmaScalar(f, REGISTER_Y, false);
 }
 
 
 void elementwiseCxmaReal(void (*f)(void)) {
-#if 0
-  elementwiseCxmaCplx(f);
-#else
-  complex34Matrix_t y;
-  real34_t x;
-  real_t xin;
-
-  if(!getRegisterAsReal(REGISTER_X, &xin)) {
-    return;
-  }
-  realToReal34(&xin, &x);
-  convertComplex34MatrixRegisterToComplex34Matrix(REGISTER_Y, &y);
-
-  const unsigned int numOfElements = y.header.matrixRows * y.header.matrixColumns;
-  for(unsigned int i = 0; i < numOfElements; ++i) {
-    reallocateRegister(REGISTER_Y, dtComplex34, 0, amNone);
-    reallocateRegister(REGISTER_X, dtReal34, 0, amNone);
-    complex34Copy(y.matrixElements + i, REGISTER_COMPLEX34_DATA(REGISTER_Y));
-    real34Copy(&x, REGISTER_REAL34_DATA(REGISTER_X));
-    f();
-    elementwiseCxmaGetResult(&y, i);
-  }
-
-  convertComplex34MatrixToComplex34MatrixRegister(&y, REGISTER_X);
-
-  complexMatrixFree(&y);
-#endif // 0
+  elementwiseCxmaScalar(f, REGISTER_Y, false);
 }
 
 
 void elementwiseCxmaShoI(void (*f)(void)) {
-#if 0
-  elementwiseCxmaCplx(f);
-#else
-  complex34Matrix_t y;
-  uint64_t x;
-  uint32_t base;
-  int16_t sign;
-
-  convertComplex34MatrixRegisterToComplex34Matrix(REGISTER_Y, &y);
-  convertShortIntegerRegisterToUInt64(REGISTER_X, &sign, &x);
-  base = getRegisterShortIntegerBase(REGISTER_X);
-
-  const unsigned int numOfElements = y.header.matrixRows * y.header.matrixColumns;
-  for(unsigned int i = 0; i < numOfElements; ++i) {
-    reallocateRegister(REGISTER_Y, dtComplex34, 0, amNone);
-    complex34Copy(y.matrixElements + i, REGISTER_COMPLEX34_DATA(REGISTER_Y));
-    convertUInt64ToShortIntegerRegister(sign, x, base, REGISTER_X);
-    f();
-    elementwiseCxmaGetResult(&y, i);
-  }
-
-  convertComplex34MatrixToComplex34MatrixRegister(&y, REGISTER_X);
-
-  complexMatrixFree(&y);
-#endif // 0
+  elementwiseCxmaScalar(f, REGISTER_Y, false);
 }
 
 
 void elementwiseCxmaCplx(void (*f)(void)) {
-  complex34Matrix_t y;
-  complex34_t x;
-  real_t xReal, xImag;
-
-  if(!getRegisterAsComplex(REGISTER_X, &xReal, &xImag)) {
-    return;
-  }
-  realToReal34(&xReal, &x.real);
-  realToReal34(&xImag, &x.imag);
-  convertComplex34MatrixRegisterToComplex34Matrix(REGISTER_Y, &y);
-
-  const unsigned int numOfElements = y.header.matrixRows * y.header.matrixColumns;
-  for(unsigned int i = 0; i < numOfElements; ++i) {
-    reallocateRegister(REGISTER_Y, dtComplex34, 0, amNone);
-    reallocateRegister(REGISTER_X, dtComplex34, 0, amNone);
-    complex34Copy(y.matrixElements + i, REGISTER_COMPLEX34_DATA(REGISTER_Y));
-    complex34Copy(&x, REGISTER_COMPLEX34_DATA(REGISTER_X));
-    f();
-    elementwiseCxmaGetResult(&y, i);
-  }
-
-  convertComplex34MatrixToComplex34MatrixRegister(&y, REGISTER_X);
-
-  complexMatrixFree(&y);
+  elementwiseCxmaScalar(f, REGISTER_Y, false);
 }
 
 
 void elementwiseRealCxma(void (*f)(void)) {
-  complex34Matrix_t x;
-  real34_t y;
-  real_t yin;
-
-  if(!getRegisterAsReal(REGISTER_Y, &yin)) {
-    return;
-  }
-  realToReal34(&yin, &y);
-  convertComplex34MatrixRegisterToComplex34Matrix(REGISTER_X, &x);
-
-  const unsigned int numOfElements = x.header.matrixRows * x.header.matrixColumns;
-  for(unsigned int i = 0; i < numOfElements; ++i) {
-    reallocateRegister(REGISTER_Y, dtReal34, 0, amNone);
-    reallocateRegister(REGISTER_X, dtComplex34, 0, amNone);
-    real34Copy(&y, REGISTER_REAL34_DATA(REGISTER_Y));
-    complex34Copy(x.matrixElements + i, REGISTER_COMPLEX34_DATA(REGISTER_X));
-    f();
-    elementwiseCxmaGetResult(&x, i);
-  }
-
-  convertComplex34MatrixToComplex34MatrixRegister(&x, REGISTER_X);
-  complexMatrixFree(&x);
+  elementwiseCxmaScalar(f, REGISTER_X, false);
 }
 
 
 void elementwiseCplxCxma(void (*f)(void)) {
-  complex34Matrix_t x;
-  complex34_t y;
-  real_t yReal, yImag;
-
-  if(!getRegisterAsComplex(REGISTER_Y, &yReal, &yImag)) {
-    return;
-  }
-  realToReal34(&yReal, &y.real);
-  realToReal34(&yImag, &y.imag);
-  convertComplex34MatrixRegisterToComplex34Matrix(REGISTER_X, &x);
-
-  const unsigned int numOfElements = x.header.matrixRows * x.header.matrixColumns;
-  for(unsigned int i = 0; i < numOfElements; ++i) {
-    reallocateRegister(REGISTER_Y, dtComplex34, 0, amNone);
-    reallocateRegister(REGISTER_X, dtComplex34, 0, amNone);
-    complex34Copy(&y, REGISTER_COMPLEX34_DATA(REGISTER_Y));
-    complex34Copy(x.matrixElements + i, REGISTER_COMPLEX34_DATA(REGISTER_X));
-    f();
-    elementwiseCxmaGetResult(&x, i);
-  }
-
-  convertComplex34MatrixToComplex34MatrixRegister(&x, REGISTER_X);
-  complexMatrixFree(&x);
+  elementwiseCxmaScalar(f, REGISTER_X, false);
 }
 
 
 void elementwiseCplxRema(void (*f)(void)) {
-  complex34Matrix_t x;
-  complex34_t y;
-  real_t yReal, yImag;
-
-  if(!getRegisterAsComplex(REGISTER_Y, &yReal, &yImag)) {
-    return;
-  }
-  realToReal34(&yReal, &y.real);
-  realToReal34(&yImag, &y.imag);
-  convertReal34MatrixRegisterToComplex34Matrix(REGISTER_X, &x);
-
-  const unsigned int numOfElements = x.header.matrixRows * x.header.matrixColumns;
-  for(unsigned int i = 0; i < numOfElements; ++i) {
-    reallocateRegister(REGISTER_Y, dtComplex34, 0, amNone);
-    reallocateRegister(REGISTER_X, dtComplex34, 0, amNone);
-    complex34Copy(&y, REGISTER_COMPLEX34_DATA(REGISTER_Y));
-    complex34Copy(x.matrixElements + i, REGISTER_COMPLEX34_DATA(REGISTER_X));
-    f();
-    elementwiseCxmaGetResult(&x, i);
-  }
-
-  convertComplex34MatrixToComplex34MatrixRegister(&x, REGISTER_X);
-  complexMatrixFree(&x);
+  elementwiseCxmaScalar(f, REGISTER_X, true);
 }
 
 
 void elementwiseRemaCplx(void (*f)(void)) {
-  complex34Matrix_t y;
-  complex34_t x;
-  real_t xReal, xImag;
-
-  if(!getRegisterAsComplex(REGISTER_X, &xReal, &xImag)) {
-    return;
-  }
-  realToReal34(&xReal, &x.real);
-  realToReal34(&xImag, &x.imag);
-  convertReal34MatrixRegisterToComplex34Matrix(REGISTER_Y, &y);
-
-  const unsigned int numOfElements = y.header.matrixRows * y.header.matrixColumns;
-  for(unsigned int i = 0; i < numOfElements; ++i) {
-    reallocateRegister(REGISTER_Y, dtComplex34, 0, amNone);
-    reallocateRegister(REGISTER_X, dtComplex34, 0, amNone);
-    complex34Copy(&x, REGISTER_COMPLEX34_DATA(REGISTER_X));
-    complex34Copy(y.matrixElements + i, REGISTER_COMPLEX34_DATA(REGISTER_Y));
-    f();
-    elementwiseCxmaGetResult(&y, i);
-  }
-
-  convertComplex34MatrixToComplex34MatrixRegister(&y, REGISTER_X);
-  complexMatrixFree(&y);
+  elementwiseCxmaScalar(f, REGISTER_Y, true);
 }
 
 
