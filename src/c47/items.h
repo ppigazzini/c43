@@ -2943,9 +2943,9 @@
 #define ITM_2842                    2842 // CONV MENU Spares
 #define ITM_2843                    2843 // CONV MENU Spares
 
-#define ITM_2844                    2844 // General items / any items spare
-#define ITM_2845                    2845 // General items / any items spare
-#define ITM_2846                    2846 // General items / any items spare
+#define ITM_EXPFLN                  2844
+#define ITM_EXPLFLN                 2845
+#define ITM_EXPSFL                  2846
 #define ITM_2847                    2847 // General items / any items spare
 #define ITM_2848                    2848 // General items / any items spare
 #define ITM_2849                    2849 // General items / any items spare
