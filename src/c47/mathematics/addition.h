@@ -8,6 +8,21 @@
 #define ADDITION_H
 
 void fnAdd      (uint16_t unusedButMandatoryParameter);
+
+// A pair of routines that is the same under addition and under subtraction shares one body, which takes the operation. The long integer bodies take the two
+// conversions as well, so one body serves the long and short integer pairs in both orders.
+typedef void (*longIntegerOp_t)         (longInteger_t opY, longInteger_t opX, longInteger_t result);
+typedef void (*registerToLongInteger_t) (calcRegister_t regist, longInteger_t lgInt);
+void addSubRemaReal(real34Op_t op, void (*realRealf)(void));
+void addSubCxmaReal(real34Op_t op, void (*cplxRealf)(void));
+void addSubRealRema(real34Op_t op, void (*realRealf)(void));
+void addSubCxmaCplx(real34Op_t op);
+void addSubCplxCxma(real34Op_t op);
+void addSubCplxCplx(real34Op_t op);
+void addSubCplxShoI(real34Op_t op);
+void addSubDateLonI(real34Op_t op);
+void addSubTimeLonI(real34Op_t op, calcRegister_t lonI);
+void addSubIntInt(longIntegerOp_t op, registerToLongInteger_t cvtY, registerToLongInteger_t cvtX);
 void addComplex(const real_t *aReal, const real_t *aImag, const real_t *bReal, const real_t *bImag, real_t *resReal, real_t *resImag, realContext_t *realContext);
 
 #if (EXTRA_INFO_ON_CALC_ERROR == 1)
