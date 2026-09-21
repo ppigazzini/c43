@@ -7,7 +7,7 @@
 
 #include "c47.h"
 
-#if !defined(OPTION_DIST_B)
+#if !defined(OPTION_DIST_LOGIS)
   void fnLogisticP     (uint16_t unusedButMandatoryParameter){}
   void fnLogisticL     (uint16_t unusedButMandatoryParameter){}
   void fnLogisticR     (uint16_t unusedButMandatoryParameter){}
@@ -316,4 +316,4 @@
     }
   }
 
-#endif // !OPTION_DIST_B
+#endif // !OPTION_DIST_LOGIS

@@ -7,7 +7,7 @@
 
 #include "c47.h"
 
-#if !defined(OPTION_DIST_B)
+#if !defined(OPTION_DIST_CHI2)
   void fnChi2P(uint16_t unusedButMandatoryParameter){}
   void fnChi2L(uint16_t unusedButMandatoryParameter){}
   void fnChi2R(uint16_t unusedButMandatoryParameter){}
@@ -364,4 +364,4 @@
     realSetNaN(res);
   }
 
-#endif // !OPTION_DIST_B
+#endif // !OPTION_DIST_CHI2

@@ -7,7 +7,7 @@
 
 #include "c47.h"
 
-#if !defined(OPTION_DIST_D)
+#if !defined(OPTION_DIST_UNFM)
   void fnUniformP           (uint16_t discrete){}
   void fnUniformL           (uint16_t discrete){}
   void fnUniformU           (uint16_t discrete){}
@@ -205,4 +205,4 @@ void fnUniformI(uint16_t discrete) {
   }
 }
 
-#endif // !OPTION_DIST_D
+#endif // !OPTION_DIST_UNFM

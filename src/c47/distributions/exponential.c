@@ -7,7 +7,7 @@
 
 #include "c47.h"
 
-#if !defined(OPTION_DIST_B)
+#if !defined(OPTION_DIST_EXPON)
   void fnExponentialP  (uint16_t unusedButMandatoryParameter){}
   void fnExponentialL  (uint16_t unusedButMandatoryParameter){}
   void fnExponentialR  (uint16_t unusedButMandatoryParameter){}
@@ -161,4 +161,4 @@
     WP34S_MarkPositive(res, realContext);
   }
 
-#endif // !OPTION_DIST_B
+#endif // !OPTION_DIST_EXPON

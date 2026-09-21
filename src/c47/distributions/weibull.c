@@ -7,7 +7,7 @@
 
 #include "c47.h"
 
-#if !defined(OPTION_DIST_B)
+#if !defined(OPTION_DIST_WEIBL)
   void fnWeibullP     (uint16_t unusedButMandatoryParameter){}
   void fnWeibullL     (uint16_t unusedButMandatoryParameter){}
   void fnWeibullR     (uint16_t unusedButMandatoryParameter){}
@@ -215,4 +215,4 @@
     WP34S_MarkPositive(res, realContext);
   }
 
-#endif // !OPTION_DIST_B
+#endif // !OPTION_DIST_WEIBL

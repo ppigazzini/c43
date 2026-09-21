@@ -72,53 +72,55 @@ bool_t WP34S_CheckDistributionParameters(real_t *x, calcRegister_t firstRegister
 }
 
 
-#if defined(OPTION_DIST_B) || defined(OPTION_DIST_C)
+#if defined(OPTION_DIST_EXPON) || defined(OPTION_DIST_CAUCH) || defined(OPTION_DIST_LOGIS) || defined(OPTION_DIST_WEIBL) || \
+    defined(OPTION_DIST_BINOM) || defined(OPTION_DIST_GEOM)  || defined(OPTION_DIST_POISS) || defined(OPTION_DIST_NBIN)  || \
+    defined(OPTION_DIST_CHI2)  || defined(OPTION_DIST_T)     || defined(OPTION_DIST_F)
 // One row per distribution, in the order of the DIST_ names. A row whose option is off stays zero, and its NULL kernel is what makes the entry do nothing.
 TO_QSPI const distribution_t distributions[DIST_COUNT] = {
-  #if defined(OPTION_DIST_B)
+  #if defined(OPTION_DIST_EXPON)
     [DIST_EXPON] = {REGISTER_R, 0, 1, false, DIST_INV_NOROOT | DIST_INV_NOROOT_NAN | DIST_ERR_RETURNS, {DIST_CTX_39, DIST_CTX_39, DIST_CTX_39, DIST_CTX_39}, exponentialCheckDomain,
                  {{.one = WP34S_Pdf_Expon}, {.one = WP34S_Cdf_Expon}, {.one = WP34S_Cdfu_Expon}, {.one = WP34S_Qf_Expon}}},
-  #endif // OPTION_DIST_B
-  #if defined(OPTION_DIST_B)
+  #endif // OPTION_DIST_EXPON
+  #if defined(OPTION_DIST_CAUCH)
     [DIST_CAUCHY] = {REGISTER_M, REGISTER_S, 2, false, DIST_INV_NAN_ARG | DIST_INV_NOROOT | DIST_INV_NOROOT_NAN | DIST_ERR_RETURNS, {DIST_CTX_39, DIST_CTX_39, DIST_CTX_39, DIST_CTX_39}, cauchyCheckDomain,
                  {{.two = WP34S_Pdf_Cauchy}, {.two = WP34S_Cdf_Cauchy}, {.two = WP34S_Cdfu_Cauchy}, {.two = WP34S_Qf_Cauchy}}},
-  #endif // OPTION_DIST_B
-  #if defined(OPTION_DIST_B)
+  #endif // OPTION_DIST_CAUCH
+  #if defined(OPTION_DIST_LOGIS)
     [DIST_LOGIT] = {REGISTER_M, REGISTER_S, 2, false, DIST_INV_NAN_ARG, {DIST_CTX_39, DIST_CTX_39, DIST_CTX_39, DIST_CTX_39}, logisticCheckDomain,
                  {{.two = WP34S_Pdf_Logit}, {.two = WP34S_Cdf_Logit}, {.two = WP34S_Cdfu_Logit}, {.two = WP34S_Qf_Logit}}},
-  #endif // OPTION_DIST_B
-  #if defined(OPTION_DIST_B)
+  #endif // OPTION_DIST_LOGIS
+  #if defined(OPTION_DIST_WEIBL)
     [DIST_WEIB] = {REGISTER_Q, REGISTER_S, 2, true, 0, {DIST_CTX_51, DIST_CTX_39, DIST_CTX_39, DIST_CTX_39}, weibullCheckDomain,
                  {{.two = WP34S_Pdf_Weib}, {.two = WP34S_Cdf_Weib}, {.two = WP34S_Cdfu_Weib}, {.two = WP34S_Qf_Weib}}},
-  #endif // OPTION_DIST_B
-  #if defined(OPTION_DIST_C)
+  #endif // OPTION_DIST_WEIBL
+  #if defined(OPTION_DIST_BINOM)
     [DIST_BINOM] = {REGISTER_P, REGISTER_N, 2, false, DIST_INV_NOROOT | DIST_INV_NOROOT_NAN | DIST_ERR_RETURNS | DIST_PDF_INTEGER_ONLY | DIST_PDF_NAN_IS_ERROR, {DIST_CTX_39, DIST_CTX_39, DIST_CTX_39, DIST_CTX_39}, binomialCheckDomain,
                  {{.two = WP34S_Pdf_Binomial}, {.two = WP34S_Cdf_Binomial}, {.two = WP34S_Cdfu_Binomial}, {.two = WP34S_Qf_Binomial}}},
-  #endif // OPTION_DIST_C
-  #if defined(OPTION_DIST_C)
+  #endif // OPTION_DIST_BINOM
+  #if defined(OPTION_DIST_GEOM)
     [DIST_GEOM] = {REGISTER_P, 0, 1, false, 0, {DIST_CTX_39, DIST_CTX_39, DIST_CTX_39, DIST_CTX_39}, geometricCheckDomain,
                  {{.one = WP34S_Pdf_Geom}, {.one = WP34S_Cdf_Geom}, {.one = WP34S_Cdfu_Geom}, {.one = WP34S_Qf_Geom}}},
-  #endif // OPTION_DIST_C
-  #if defined(OPTION_DIST_C)
+  #endif // OPTION_DIST_GEOM
+  #if defined(OPTION_DIST_POISS)
     [DIST_POISSON] = {REGISTER_R, 0, 1, false, DIST_INV_NAN_ARG | DIST_INV_REPORT_FIRST | DIST_INV_NOROOT | DIST_INV_NOROOT_NAN | DIST_ERR_RETURNS, {DIST_CTX_39, DIST_CTX_39, DIST_CTX_39, DIST_CTX_39}, poissonCheckDomain,
                  {{.one = WP34S_Pdf_Poisson}, {.one = WP34S_Cdf_Poisson}, {.one = WP34S_Cdfu_Poisson}, {.one = WP34S_Qf_Poisson}}},
-  #endif // OPTION_DIST_C
-  #if defined(OPTION_DIST_C)
+  #endif // OPTION_DIST_POISS
+  #if defined(OPTION_DIST_NBIN)
     [DIST_NEGBINOM] = {REGISTER_P, REGISTER_N, 2, false, DIST_INV_NOROOT | DIST_INV_NOROOT_NAN | DIST_ERR_RETURNS | DIST_PDF_INTEGER_ONLY | DIST_PDF_NAN_IS_ERROR, {DIST_CTX_39, DIST_CTX_39, DIST_CTX_39, DIST_CTX_39}, negativeBinomialCheckDomain,
                  {{.two = pdf_NegBinomial}, {.two = cdf_NegBinomial}, {.two = cdfu_NegBinomial}, {.two = qf_NegBinomial}}},
-  #endif // OPTION_DIST_C
-  #if defined(OPTION_DIST_B)
+  #endif // OPTION_DIST_NBIN
+  #if defined(OPTION_DIST_CHI2)
     [DIST_CHI2] = {REGISTER_M, 0, 1, false, DIST_INV_NAN_ARG | DIST_INV_REPORT_FIRST | DIST_INV_NOROOT | DIST_INV_NOROOT_NAN | DIST_ERR_RETURNS, {DIST_CTX_39, DIST_CTX_39, DIST_CTX_39, DIST_CTX_39}, chi2CheckDomain,
                  {{.one = WP34S_Pdf_Chi2}, {.one = WP34S_Cdf_Chi2}, {.one = WP34S_Cdfu_Chi2}, {.one = WP34S_Qf_Chi2}}},
-  #endif // OPTION_DIST_B
-  #if defined(OPTION_DIST_B)
+  #endif // OPTION_DIST_CHI2
+  #if defined(OPTION_DIST_T)
     [DIST_T] = {REGISTER_M, 0, 1, false, DIST_INV_NAN_ARG | DIST_INV_REPORT_FIRST | DIST_INV_NOROOT, {DIST_CTX_39, DIST_CTX_39, DIST_CTX_39, DIST_CTX_39}, studentTCheckDomain,
                  {{.one = WP34S_Pdf_T}, {.one = WP34S_Cdf_T}, {.one = WP34S_Cdfu_T}, {.one = WP34S_Qf_T}}},
-  #endif // OPTION_DIST_B
-  #if defined(OPTION_DIST_C)
+  #endif // OPTION_DIST_T
+  #if defined(OPTION_DIST_F)
     [DIST_F] = {REGISTER_M, REGISTER_N, 2, false, DIST_INV_NAN_ARG | DIST_INV_REPORT_FIRST | DIST_INV_NOROOT | DIST_INV_NOROOT_NAN | DIST_ERR_RETURNS, {DIST_CTX_39, DIST_CTX_39, DIST_CTX_39, DIST_CTX_39}, fCheckDomain,
                  {{.two = WP34S_Pdf_F}, {.two = WP34S_Cdf_F}, {.two = WP34S_Cdfu_F}, {.two = WP34S_Qf_F}}},
-  #endif // OPTION_DIST_C
+  #endif // OPTION_DIST_F
 };
 
 
@@ -197,7 +199,7 @@ void fnDistribution(uint16_t param) {
 
 #else // the packages that take none of these distributions pay for none of this
 void fnDistribution(uint16_t unusedButMandatoryParameter) {}
-#endif // OPTION_DIST_B || OPTION_DIST_C
+#endif // any of the eleven
 
 
 /**
@@ -3277,7 +3279,7 @@ void WP34S_Erf(const real_t *x, real_t *res, realContext_t *realContext) {
 }
 
 
-#if defined(OPTION_DIST_NORMAL)   // erfc remains part of the normal-distribution build option
+#if defined(OPTION_DIST_NORML)   // erfc remains part of the normal-distribution build option
 void WP34S_Erfc(const real_t *x, real_t *res, realContext_t *realContext) {
   real_t p, q;
   const real_t *pi = realContext->digits > 39 ? const75_pi : const39_pi;
@@ -3323,7 +3325,7 @@ void WP34S_Erfc(const real_t *x, real_t *res, realContext_t *realContext) {
     }
   }
 }
-#endif // OPTION_DIST_NORMAL
+#endif // OPTION_DIST_NORML
 
 
 static void betaFractionCheckScale(real_t *value) {

@@ -7,7 +7,7 @@
 
 #include "c47.h"
 
-#if !defined(OPTION_DIST_C)
+#if !defined(OPTION_DIST_POISS)
   void fnPoissonP                (uint16_t unusedButMandatoryParameter){}
   void fnPoissonL                (uint16_t unusedButMandatoryParameter){}
   void fnPoissonR                (uint16_t unusedButMandatoryParameter){}
@@ -333,4 +333,4 @@
     realSetNaN(res);
   }
 
-#endif // !OPTION_DIST_C
+#endif // !OPTION_DIST_POISS

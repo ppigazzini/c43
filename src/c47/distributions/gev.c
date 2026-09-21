@@ -7,7 +7,7 @@
 
 #include "c47.h"
 
-#if !defined(OPTION_DIST_D)
+#if !defined(OPTION_DIST_GEV)
   void fnGEVP                      (uint16_t unusedButMandatoryParameter){}
   void fnGEVL                      (uint16_t unusedButMandatoryParameter){}
   void fnGEVR                      (uint16_t unusedButMandatoryParameter){}
@@ -205,4 +205,4 @@ void fnGEVI(uint16_t unusedButMandatoryParameter) {
   adjustResult(REGISTER_X, false, false, REGISTER_X, -1, -1);
 }
 
-#endif // !OPTION_DIST_D
+#endif // !OPTION_DIST_GEV

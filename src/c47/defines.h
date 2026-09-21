@@ -322,6 +322,68 @@
   #undef OPTION_DIST_D
 #endif
 
+// THE DISTRIBUTION GATES. One gate per distribution file, so a distribution can be taken out for a size measurement or for a shipped package without moving a
+// whole group. A group defines the gate of each distribution in it. To leave one out, undefine its gate after the group that defined it.
+// The figure against each gate is what leaving that distribution out saves in PACKAGE 1, each one measured by its own build of PACKAGE 1.
+
+#if defined(OPTION_DIST_NORMAL)  // one file, three names
+  #define OPTION_DIST_NORML      //       keeps t, poisson and hyper working
+#endif // OPTION_DIST_NORMAL
+
+#if defined(OPTION_DIST_B)       // separate files, chi2 excepted
+  #define OPTION_DIST_T          //  5712 bytes
+  #define OPTION_DIST_LOGIS      //  1976 bytes
+  #define OPTION_DIST_CAUCH      //  1856 bytes
+  #define OPTION_DIST_WEIBL      //  1080 bytes
+  #define OPTION_DIST_EXPON      //   728 bytes
+  #define OPTION_DIST_CHI2       //       keeps every group 3 distribution working
+#endif // OPTION_DIST_B
+
+#if defined(OPTION_DIST_C)       // one knot, shared discrete solvers
+  #define OPTION_DIST_BINOM      // 17008 bytes for the six of group 3 together. None of them comes out on its own: WP34S_Qf_Newton in f.c and
+  #define OPTION_DIST_F          //       WP34S_qf_discrete_final in geometric.c are shared solvers that call the density and the distribution of
+  #define OPTION_DIST_GEOM       //       each one by name, and f.c and negBinom.c call each other. Splitting group 3 means giving those two
+  #define OPTION_DIST_HYPER      //       solvers the density and the distribution as arguments, which is a code change and not an option change.
+  #define OPTION_DIST_NBIN       //
+  #define OPTION_DIST_POISS      //
+#endif // OPTION_DIST_C
+
+#if defined(OPTION_DIST_D)       // separate files, two take a pair
+  #define OPTION_DIST_PRTO       //  2496 bytes, Prto and Prto2 share a file
+  #define OPTION_DIST_GEV        //  1184 bytes
+  #define OPTION_DIST_UNFM       //  1064 bytes, Unfm and DisU share a file
+#endif // OPTION_DIST_D
+
+// What each distribution calls outside its own file, and therefore what has to stay when it goes.
+#if !defined(OPTION_DIST_NORML)  // WP34S_qf_q_est, WP34S_Cdf_Q and the others are in normal.c
+  #undef OPTION_DIST_T
+  #undef OPTION_DIST_POISS
+  #undef OPTION_DIST_HYPER
+#endif // !OPTION_DIST_NORML
+
+#if !defined(OPTION_DIST_CHI2)   // checkRegisterNoFP is in chi2.c
+  #undef OPTION_DIST_BINOM
+  #undef OPTION_DIST_F
+  #undef OPTION_DIST_HYPER
+  #undef OPTION_DIST_NBIN
+#endif // !OPTION_DIST_CHI2
+
+#if !defined(OPTION_DIST_F) || !defined(OPTION_DIST_NBIN)  // f.c and negBinom.c call each other, and binomial and geometric call into them
+  #undef OPTION_DIST_F
+  #undef OPTION_DIST_NBIN
+  #undef OPTION_DIST_BINOM
+  #undef OPTION_DIST_GEOM
+#endif // !OPTION_DIST_F || !OPTION_DIST_NBIN
+
+#if !defined(OPTION_DIST_HYPER) || !defined(OPTION_DIST_POISS) || !defined(OPTION_DIST_BINOM) || !defined(OPTION_DIST_GEOM)  // the solvers name all six
+  #undef OPTION_DIST_HYPER
+  #undef OPTION_DIST_POISS
+  #undef OPTION_DIST_BINOM
+  #undef OPTION_DIST_NBIN
+  #undef OPTION_DIST_GEOM
+  #undef OPTION_DIST_F
+#endif // the group 3 knot
+
 
 
 

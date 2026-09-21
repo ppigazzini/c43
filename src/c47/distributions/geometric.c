@@ -7,7 +7,7 @@
 
 #include "c47.h"
 
-#if !defined(OPTION_DIST_C)
+#if !defined(OPTION_DIST_GEOM)
   void fnGeometricP           (uint16_t unusedButMandatoryParameter){}
   void fnGeometricL           (uint16_t unusedButMandatoryParameter){}
   void fnGeometricR           (uint16_t unusedButMandatoryParameter){}
@@ -211,4 +211,4 @@
     }
   }
 
-#endif // !OPTION_DIST_C
+#endif // !OPTION_DIST_GEOM

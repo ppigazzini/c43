@@ -7,7 +7,7 @@
 
 #include "c47.h"
 
-#if !defined(OPTION_DIST_C)
+#if !defined(OPTION_DIST_NBIN)
   void fnNegBinomialP  (uint16_t unusedButMandatoryParameter){}
   void fnNegBinomialL  (uint16_t unusedButMandatoryParameter){}
   void fnNegBinomialR  (uint16_t unusedButMandatoryParameter){}
@@ -223,4 +223,4 @@
     WP34S_Qf_Newton(QF_NEWTON_NEGBINOM, x, &estimate, p0, r, NULL, res, realContext);
   }
 
-#endif // !OPTION_DIST_C
+#endif // !OPTION_DIST_NBIN
