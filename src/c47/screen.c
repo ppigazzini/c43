@@ -14,14 +14,15 @@ static void _refreshPemScreen(void);
 
 
 
-  #define shiftOffset        17                                      // room for the shift indicator, which is 15 px wide
-  #define noShiftOffset       3                                      // the plain left indent, where the shift indicator is not on the line
-  #define funcNameOffset_x  (shiftOnTline ? shiftOffset : noShiftOffset)
+  #define funcNameOffset_x  (shiftOnTline ? shiftOffset : noShiftOffset)   // shiftOffset and noShiftOffset are in screen.h, the program editor taking them too
   #define lineIndent(regist) ((shiftOnTline && (regist) == REGISTER_T) ? shiftOffset : noShiftOffset)  // where a line's text starts
 
   bool_t shiftOnTline = false;                                       // where the status bar keeps the date and the time, the shift indicator goes on the T line
 
-  void updateShiftOnTline(void) {                                    // called where a status bar setting changes, and where a refresh starts
+  /* Works out whether the shift indicator sits on the T line, which the status bar settings change.
+   * Called where a system flag changes, and at the start of a screen or status bar refresh, the flags having been put back wholesale in between.
+   */
+  void updateShiftOnTline(void) {
     shiftOnTline = (Y_SHIFT != 0);
   }
 
@@ -2381,11 +2382,24 @@ return res;
     return stringWidth(prefix, &standardFont, true, true) + indent;
   }
 
-  static int16_t prefixWidthOn(const char *prefix, calcRegister_t regist) {      // the same, for a prefix that starts where its own line starts
+  /* The same width, for a prefix that starts where its own line starts.
+   *
+   * \param[in] prefix const char*    The prefix as it is drawn
+   * \param[in] regist calcRegister_t The line the prefix is drawn on
+   * \return int16_t The width, so that SCREEN_WIDTH less it is the room the value has
+   */
+  static int16_t prefixWidthOn(const char *prefix, calcRegister_t regist) {
     return prefixWidthAt(prefix, lineIndent(regist));
   }
 
-  static int16_t setPrefix(char *prefix, const char *text, int16_t indent) {   // the prefix and the width it takes, which is what the value has to fit beside
+  /* Writes a fixed prefix and returns the width it takes, which is what the value has to fit beside.
+   *
+   * \param[out] prefix char*       The prefix as it is drawn
+   * \param[in]  text   const char* The text to write into it
+   * \param[in]  indent int16_t     Where the line's text starts
+   * \return int16_t The width, so that SCREEN_WIDTH less it is the room the value has
+   */
+  static int16_t setPrefix(char *prefix, const char *text, int16_t indent) {
     strcpy(prefix, text);
     return prefixWidthAt(prefix, indent);
   }
@@ -2425,9 +2439,8 @@ return res;
     *prefixWidth = prefixWidthAt(prefix, indent);
   }
 
-  void viewRegName2(char *prefix, int16_t *prefixWidth) { //using ":" for SHOW
+  void viewRegName2(char *prefix) { //using ":" for SHOW; the callers that measure the prefix do it themselves
     do_viewRegName(showRegis, prefix, ":");
-    *prefixWidth = prefixWidthAt(prefix, 1);                          // SHOW takes the whole screen, so the shift indicator is not on the line
   }
 
   static void nameRegis(calcRegister_t regist, char *prefix) {
@@ -2436,11 +2449,12 @@ return res;
 
   static void viewStoRcl(char *prefix, int16_t *prefixWidth) {
     do_viewRegName(lastSTORCL(), prefix, ":");                        // the X line has no shift indicator on it
-    *prefixWidth = prefixWidthAt(prefix, noShiftOffset);
     if(prefix[0]=='?') {
       prefix[0] = 0;
-      prefixWidth = 0;
+      *prefixWidth = 0;
+      return;
     }
+    *prefixWidth = prefixWidthAt(prefix, noShiftOffset);
   }
 
 
@@ -2601,7 +2615,7 @@ void createSubstrings(uint8_t number) {
 
 
   static void _fnShowRecallTI(char * prefix, int16_t *prefixWidth) {
-    viewRegName2(prefix + sprintf(prefix, "SHOW RCL"), prefixWidth);
+    viewRegName2(prefix + sprintf(prefix, "SHOW RCL"));
     *prefixWidth = prefixWidthAt(prefix, noShiftOffset);
     temporaryInformation = TI_NO_INFO;
     screenUpdatingMode |= SCRUPD_SKIP_STACK_ONE_TIME;
@@ -2731,21 +2745,21 @@ void createSubstrings(uint8_t number) {
         real34ToDisplayString(REGISTER_REAL34_DATA(REGISTER_X), getRegisterAngularMode(REGISTER_X), tmpString, &numericFont, SCREEN_WIDTH - prefixWidth, NUMBER_OF_DISPLAY_DIGITS, LIMITEXP, FRONTSPACE, LIMITIRFRAC);
       }
       w = stringWidth(tmpString, &numericFont, false, true);
-      showString(prefix, &standardFont, 1, Y_POSITION_OF_REGISTER_X_LINE + 6, vmNormal, true, true);
+      showString(prefix, &standardFont, noShiftOffset, Y_POSITION_OF_REGISTER_X_LINE + 6, vmNormal, true, true);
       showString(tmpString, &numericFont, SCREEN_WIDTH - w, Y_POSITION_OF_REGISTER_X_LINE, vmNormal, false, true);
     }
     else if(getRegisterDataType(REGISTER_X) == dtComplex34) {
       clearRegisterLine(REGISTER_X, true, true);
       complex34ToDisplayString(REGISTER_COMPLEX34_DATA(REGISTER_X), tmpString, &numericFont, SCREEN_WIDTH - prefixWidth, NUMBER_OF_DISPLAY_DIGITS, LIMITEXP, FRONTSPACE, LIMITIRFRAC, getComplexRegisterAngularMode(REGISTER_X),  getComplexRegisterPolarMode(REGISTER_X) == amPolar);
       w = stringWidth(tmpString, &numericFont, false, true);
-      showString(prefix, &standardFont, 1, Y_POSITION_OF_REGISTER_X_LINE + 6, vmNormal, true, true);
+      showString(prefix, &standardFont, noShiftOffset, Y_POSITION_OF_REGISTER_X_LINE + 6, vmNormal, true, true);
       showString(tmpString, &numericFont, SCREEN_WIDTH - w, Y_POSITION_OF_REGISTER_X_LINE, vmNormal, false, true);
     }
     else if(getRegisterDataType(REGISTER_X) == dtLongInteger) {
       clearRegisterLine(REGISTER_X, true, true);
       longIntegerRegisterToDisplayString(REGISTER_X, tmpString, TMP_STR_LENGTH, SCREEN_WIDTH - prefixWidth, 50, true);
       w = stringWidth(tmpString, &numericFont, false, true);
-      showString(prefix, &standardFont, 1, Y_POSITION_OF_REGISTER_X_LINE + 6, vmNormal, true, true);
+      showString(prefix, &standardFont, noShiftOffset, Y_POSITION_OF_REGISTER_X_LINE + 6, vmNormal, true, true);
       if(w <= SCREEN_WIDTH-prefixWidth) {
         showString(tmpString, &numericFont, SCREEN_WIDTH - w, Y_POSITION_OF_REGISTER_X_LINE, vmNormal, false, true);
       }
@@ -2760,7 +2774,7 @@ void createSubstrings(uint8_t number) {
       }
     }
     else {
-      showString(prefix, &standardFont, 1, Y_POSITION_OF_REGISTER_X_LINE + 6, vmNormal, true, true);
+      showString(prefix, &standardFont, noShiftOffset, Y_POSITION_OF_REGISTER_X_LINE + 6, vmNormal, true, true);
     }
   }
 

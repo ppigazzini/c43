@@ -820,7 +820,7 @@ void drawBattery(uint16_t voltage) {
       return;
     }
 
-    updateShiftOnTline();                                  // the room for the shift indicator is decided here, so it is read fresh
+    updateShiftOnTline();                                  // the indicator's place below comes from this value, so it is worked out first
 
     #if (DEBUG_INSTEAD_STATUS_BAR == 1)
       char statusMessage[100];

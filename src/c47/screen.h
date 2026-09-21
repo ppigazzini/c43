@@ -7,6 +7,10 @@
   extern bool_t blockMonitoring;
   extern bool_t shiftOnTline;                                                                                     // set where the shift indicator is on the T line
   void     updateShiftOnTline                 (void);
+
+  #define shiftOffset        17                                                                                   // room for the shift indicator, which is 15 px wide
+  #define noShiftOffset       2                                                                                   // the plain left indent, where the indicator is not on the line
+
   bool_t   registerFMA(calcRegister_t regist, real_t* tmp1, real_t* tmp2, real34_t* tmp3, angularMode_t* angle, realContext_t *c);
 
   void     setLastintegerBasetoZero           (void);
@@ -254,7 +258,7 @@
    */
   void     refreshRegisterLine                (calcRegister_t regist);
 
-  void     viewRegName2(char *prefix, int16_t *prefixWidth); //register name + ":" for SHOW
+  void     viewRegName2(char *prefix); //register name + ":" for SHOW
   void     displayNim                         (const char *nim, const char *lastBase, int16_t wLastBaseNumeric, int16_t wLastBaseStandard);
   void     clearTamBuffer                     (void);
   void     clearShiftState                    (void);
