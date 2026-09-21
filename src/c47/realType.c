@@ -160,3 +160,15 @@ void real34AddOp(const real34_t *y, const real34_t *x, real34_t *res) {
 void real34SubtractOp(const real34_t *y, const real34_t *x, real34_t *res) {
   real34Subtract(y, x, res);
 }
+
+void realAddOp(const real_t *y, const real_t *x, real_t *res, realContext_t *realContext) {
+  realAdd(y, x, res, realContext);
+}
+
+void realSubtractOp(const real_t *y, const real_t *x, real_t *res, realContext_t *realContext) {
+  realSubtract(y, x, res, realContext);
+}
+
+void realMultiplyOp(const real_t *y, const real_t *x, real_t *res, realContext_t *realContext) {
+  realMultiply(y, x, res, realContext);
+}
