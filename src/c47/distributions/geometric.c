@@ -19,7 +19,7 @@
   //void WP34S_qf_discrete_final(uint16_t dist, const real_t *r, const real_t *p, const real_t *i, const real_t *j, const real_t *k, real_t *res, realContext_t *realContext){}
 
 #else
-  static bool_t geometricCheckDomain(bool_t registersValid, real_t *x, real_t *i, real_t *unusedSecond, real_t *unusedThird, uint16_t unusedParameter) {
+  bool_t geometricCheckDomain(bool_t registersValid, real_t *x, real_t *i, real_t *unusedSecond, real_t *unusedThird, uint16_t unusedParameter) {
     if(!registersValid) {
       return false;
     }
@@ -45,58 +45,22 @@
 
 
   void fnGeometricP(uint16_t unusedButMandatoryParameter) {
-    real_t val, ans, prob;
-
-    if(WP34S_CheckDistributionParameters(&val, REGISTER_P, &prob, 0, NULL, 0, NULL, 0, geometricCheckDomain)) {
-      WP34S_Pdf_Geom(&val, &prob, &ans, &ctxtReal39);
-      convertRealToResultRegister(&ans, REGISTER_X, amNone);
-      adjustResult(REGISTER_X, false, false, REGISTER_X, -1, -1);
-    }
+    fnDistribution(DIST_GEOM * 4 + DIST_P);
   }
 
 
   void fnGeometricL(uint16_t unusedButMandatoryParameter) {
-    real_t val, ans, prob;
-
-    if(WP34S_CheckDistributionParameters(&val, REGISTER_P, &prob, 0, NULL, 0, NULL, 0, geometricCheckDomain)) {
-      WP34S_Cdf_Geom(&val, &prob, &ans, &ctxtReal39);
-      convertRealToResultRegister(&ans, REGISTER_X, amNone);
-      adjustResult(REGISTER_X, false, false, REGISTER_X, -1, -1);
-    }
+    fnDistribution(DIST_GEOM * 4 + DIST_L);
   }
 
 
   void fnGeometricR(uint16_t unusedButMandatoryParameter) {
-    real_t val, ans, prob;
-
-    if(WP34S_CheckDistributionParameters(&val, REGISTER_P, &prob, 0, NULL, 0, NULL, 0, geometricCheckDomain)) {
-      WP34S_Cdfu_Geom(&val, &prob, &ans, &ctxtReal39);
-      convertRealToResultRegister(&ans, REGISTER_X, amNone);
-      adjustResult(REGISTER_X, false, false, REGISTER_X, -1, -1);
-    }
+    fnDistribution(DIST_GEOM * 4 + DIST_R);
   }
 
 
   void fnGeometricI(uint16_t unusedButMandatoryParameter) {
-    real_t val, ans, prob;
-
-    if(WP34S_CheckDistributionParameters(&val, REGISTER_P, &prob, 0, NULL, 0, NULL, 0, geometricCheckDomain)) {
-      if(realCompareLessEqual(&val, const_0) || realCompareGreaterEqual(&val, const_1)) {
-        if(getSystemFlag(FLAG_SPCRES)) {
-          convertRealToResultRegister(const_NaN, REGISTER_X, amNone);
-        }
-        else {
-          displayDomainErrorMessage(ERROR_ARG_EXCEEDS_FUNCTION_DOMAIN, ERR_REGISTER_LINE, REGISTER_X);
-          #if (EXTRA_INFO_ON_CALC_ERROR == 1)
-            moreInfoOnError("In function fnGeometricI:", "the argument must be 0 < x < 1", NULL, NULL);
-          #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
-        }
-        return;
-      }
-      WP34S_Qf_Geom(&val, &prob, &ans, &ctxtReal39);
-      convertRealToResultRegister(&ans, REGISTER_X, amNone);
-      adjustResult(REGISTER_X, false, false, REGISTER_X, -1, -1);
-    }
+    fnDistribution(DIST_GEOM * 4 + DIST_I);
   }
 
 

@@ -14,7 +14,7 @@
   void fnT_I   (uint16_t unusedButMandatoryParameter){}
 
 #else
-  static bool_t studentTCheckDomain(bool_t registersValid, real_t *x, real_t *i, real_t *unusedSecond, real_t *unusedThird, uint16_t unusedParameter) {
+  bool_t studentTCheckDomain(bool_t registersValid, real_t *x, real_t *i, real_t *unusedSecond, real_t *unusedThird, uint16_t unusedParameter) {
     if(!registersValid) {
       return false;
     }
@@ -31,64 +31,22 @@
 
 
   void fnT_P(uint16_t unusedButMandatoryParameter) {
-    real_t val, ans, dof;
-
-    if(WP34S_CheckDistributionParameters(&val, REGISTER_M, &dof, 0, NULL, 0, NULL, 0, studentTCheckDomain)) {
-      WP34S_Pdf_T(&val, &dof, &ans, &ctxtReal39);
-      convertRealToResultRegister(&ans, REGISTER_X, amNone);
-      adjustResult(REGISTER_X, false, false, REGISTER_X, -1, -1);
-    }
+    fnDistribution(DIST_T * 4 + DIST_P);
   }
 
 
   void fnT_L(uint16_t unusedButMandatoryParameter) {
-    real_t val, ans, dof;
-
-    if(WP34S_CheckDistributionParameters(&val, REGISTER_M, &dof, 0, NULL, 0, NULL, 0, studentTCheckDomain)) {
-      WP34S_Cdf_T(&val, &dof, &ans, &ctxtReal39);
-      convertRealToResultRegister(&ans, REGISTER_X, amNone);
-      adjustResult(REGISTER_X, false, false, REGISTER_X, -1, -1);
-    }
+    fnDistribution(DIST_T * 4 + DIST_L);
   }
 
 
   void fnT_R(uint16_t unusedButMandatoryParameter) {
-    real_t val, ans, dof;
-
-    if(WP34S_CheckDistributionParameters(&val, REGISTER_M, &dof, 0, NULL, 0, NULL, 0, studentTCheckDomain)) {
-      WP34S_Cdfu_T(&val, &dof, &ans, &ctxtReal39);
-      convertRealToResultRegister(&ans, REGISTER_X, amNone);
-      adjustResult(REGISTER_X, false, false, REGISTER_X, -1, -1);
-    }
+    fnDistribution(DIST_T * 4 + DIST_R);
   }
 
 
   void fnT_I(uint16_t unusedButMandatoryParameter) {
-    real_t val, ans, dof;
-
-    if(WP34S_CheckDistributionParameters(&val, REGISTER_M, &dof, 0, NULL, 0, NULL, 0, studentTCheckDomain)) {
-      if(realIsNaN(&val) || realCompareLessEqual(&val, const_0) || realCompareGreaterEqual(&val, const_1)) {
-        displayDomainErrorMessage(ERROR_ARG_EXCEEDS_FUNCTION_DOMAIN, ERR_REGISTER_LINE, REGISTER_X);
-        #if (EXTRA_INFO_ON_CALC_ERROR == 1)
-          moreInfoOnError("In function fnT_I:", "the argument must be 0 < x < 1", NULL, NULL);
-        #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
-        if(getSystemFlag(FLAG_SPCRES)) {
-          convertRealToResultRegister(const_NaN, REGISTER_X, amNone);
-        }
-        return;
-      }
-      WP34S_Qf_T(&val, &dof, &ans, &ctxtReal39);
-      if(realIsNaN(&ans)) {
-        displayDomainErrorMessage(ERROR_NO_ROOT_FOUND, ERR_REGISTER_LINE, REGISTER_X);
-        #if (EXTRA_INFO_ON_CALC_ERROR == 1)
-          moreInfoOnError("In function fnT_I:", "WP34S_Qf_T did not converge", NULL, NULL);
-        #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
-      }
-      else {
-        convertRealToResultRegister(&ans, REGISTER_X, amNone);
-      }
-      adjustResult(REGISTER_X, false, false, REGISTER_X, -1, -1);
-    }
+    fnDistribution(DIST_T * 4 + DIST_I);
   }
 
 
