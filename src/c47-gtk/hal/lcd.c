@@ -235,13 +235,20 @@ void _lcdBandRefresh(uint32_t y, uint32_t dy) {
   // _lcdBandRefreshHelper(y, dy);
 }
 
+static gboolean pumpGuardTick(gpointer data) {
+  return TRUE;                          // kept alive so the id stays valid to remove
+}
+
 void _lcdSBRefresh(void) {
           #if defined(ANALYSE_REFRESH)
             print_caller(NULL);
           #endif //ANALYSE_REFRESH
   lcd_refresh();
-  if(drawQueued && !headlessMode && !ui_is_active && screen != NULL && gtk_widget_get_mapped(screen)) {
-    gtk_main_iteration();             // one blocking pump: the armed frame clock releases it within a frame, and a mouse-driven press never reaches here with an empty queue
+  // gtk_main_level() is 0 in the batch runs (--writeexportall, --mockup, --dumpmenus, --exec, --script), which paint before gtk_main() and never release a blocked pump
+  if(drawQueued && gtk_main_level() > 0 && !headlessMode && !ui_is_active && screen != NULL && gtk_widget_get_mapped(screen)) {
+    guint pumpGuard = g_timeout_add_full(G_PRIORITY_LOW, 20, pumpGuardTick, NULL, NULL);   // 20 ms cap on the pump; below GDK_PRIORITY_REDRAW, so a ready frame paints first
+    gtk_main_iteration();
+    g_source_remove(pumpGuard);
     refresh_gui();
   }
   // _lcdBandRefreshHelper(0, 20);
