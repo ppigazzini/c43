@@ -14,7 +14,7 @@
   void fnExponentialI  (uint16_t unusedButMandatoryParameter){}
 
 #else
-  static bool_t exponentialCheckDomain(bool_t registersValid, real_t *x, real_t *i, real_t *unusedSecond, real_t *unusedThird, uint16_t unusedParameter) {
+  bool_t exponentialCheckDomain(bool_t registersValid, real_t *x, real_t *i, real_t *unusedSecond, real_t *unusedThird, uint16_t unusedParameter) {
     if(!registersValid) {
       return false;
     }
@@ -40,68 +40,22 @@
 
 
   void fnExponentialP(uint16_t unusedButMandatoryParameter) {
-    real_t val, ans, dof;
-
-    if(WP34S_CheckDistributionParameters(&val, REGISTER_R, &dof, 0, NULL, 0, NULL, 0, exponentialCheckDomain)) {
-      WP34S_Pdf_Expon(&val, &dof, &ans, &ctxtReal39);
-      convertRealToResultRegister(&ans, REGISTER_X, amNone);
-      adjustResult(REGISTER_X, false, false, REGISTER_X, -1, -1);
-    }
+    fnDistribution(DIST_EXPON * 4 + DIST_P);
   }
 
 
   void fnExponentialL(uint16_t unusedButMandatoryParameter) {
-    real_t val, ans, dof;
-
-    if(WP34S_CheckDistributionParameters(&val, REGISTER_R, &dof, 0, NULL, 0, NULL, 0, exponentialCheckDomain)) {
-      WP34S_Cdf_Expon(&val, &dof, &ans, &ctxtReal39);
-      convertRealToResultRegister(&ans, REGISTER_X, amNone);
-      adjustResult(REGISTER_X, false, false, REGISTER_X, -1, -1);
-    }
+    fnDistribution(DIST_EXPON * 4 + DIST_L);
   }
 
 
   void fnExponentialR(uint16_t unusedButMandatoryParameter) {
-    real_t val, ans, dof;
-
-    if(WP34S_CheckDistributionParameters(&val, REGISTER_R, &dof, 0, NULL, 0, NULL, 0, exponentialCheckDomain)) {
-      WP34S_Cdfu_Expon(&val, &dof, &ans, &ctxtReal39);
-      convertRealToResultRegister(&ans, REGISTER_X, amNone);
-      adjustResult(REGISTER_X, false, false, REGISTER_X, -1, -1);
-    }
+    fnDistribution(DIST_EXPON * 4 + DIST_R);
   }
 
 
   void fnExponentialI(uint16_t unusedButMandatoryParameter) {
-    real_t val, ans, dof;
-
-    if(WP34S_CheckDistributionParameters(&val, REGISTER_R, &dof, 0, NULL, 0, NULL, 0, exponentialCheckDomain)) {
-      if(realCompareLessEqual(&val, const_0) || realCompareGreaterEqual(&val, const_1)) {
-        if(getSystemFlag(FLAG_SPCRES)) {
-          convertRealToResultRegister(const_NaN, REGISTER_X, amNone);
-        }
-        else {
-          displayDomainErrorMessage(ERROR_ARG_EXCEEDS_FUNCTION_DOMAIN, ERR_REGISTER_LINE, REGISTER_X);
-          #if (EXTRA_INFO_ON_CALC_ERROR == 1)
-            moreInfoOnError("In function fnExponentialI:", "the argument must be 0 < x < 1", NULL, NULL);
-          #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
-        }
-        return;
-      }
-      WP34S_Qf_Expon(&val, &dof, &ans, &ctxtReal39);
-      if(realIsNaN(&ans)) {
-        displayDomainErrorMessage(ERROR_NO_ROOT_FOUND, ERR_REGISTER_LINE, REGISTER_X);
-        #if (EXTRA_INFO_ON_CALC_ERROR == 1)
-          moreInfoOnError("In function fnExponentialI:", "WP34S_Qf_Expon did not converge", NULL, NULL);
-        #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
-        if(getSystemFlag(FLAG_SPCRES)) {
-          convertRealToResultRegister(const_NaN, REGISTER_X, amNone);
-        }
-        return;
-      }
-      convertRealToResultRegister(&ans, REGISTER_X, amNone);
-      adjustResult(REGISTER_X, false, false, REGISTER_X, -1, -1);
-    }
+    fnDistribution(DIST_EXPON * 4 + DIST_I);
   }
 
 

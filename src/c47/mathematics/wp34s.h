@@ -26,6 +26,60 @@
   realContext_t *WP34S_AtLeastContext(realContext_t *realContext, realContext_t *fallbackContext);
   realContext_t *WP34S_BetaCalculationContext(const real_t *a, const real_t *b);
   bool_t WP34S_CheckDistributionParameters(real_t *x, calcRegister_t firstRegister, real_t *first, calcRegister_t secondRegister, real_t *second, calcRegister_t thirdRegister, real_t *third, uint16_t parameter, wp34sDistributionDomainRule_t domainRule);
+
+  // A distribution's four entry points differ in the stat registers its parameters live in, the domain rule, the kernel, and the context each one works at, so one
+  // body serves them all and the descriptor states the difference. The kernels keep the argument lists they already have, and arity says which member to call.
+  typedef union {
+    void (*one)  (const real_t *x, const real_t *a, real_t *res, realContext_t *realContext);
+    void (*two)  (const real_t *x, const real_t *a, const real_t *b, real_t *res, realContext_t *realContext);
+  } distributionKernel_t;
+
+  #define DIST_CTX_39 0
+  #define DIST_CTX_51 1
+  #define DIST_CTX_75 2
+
+  // What each distribution does on top of the five lines every entry shares. No two of them take
+  // the same set, which is why the difference is in the table rather than in sixty-four routines.
+  #define DIST_INV_NAN_ARG      0x01   // the inverse refuses a NaN argument as well as one outside 0 to 1
+  #define DIST_INV_REPORT_FIRST 0x02   // the inverse reports the domain error before the special-result branch, not instead of it
+  #define DIST_INV_NOROOT       0x04   // an inverse that answers NaN raises ERROR_NO_ROOT_FOUND
+  #define DIST_INV_NOROOT_NAN   0x08   // and puts NaN in X when special results are on
+  #define DIST_ERR_RETURNS      0x10   // that branch returns rather than falling through to adjustResult
+  #define DIST_PDF_INTEGER_ONLY 0x20   // the density is zero at a non-integer argument
+  #define DIST_PDF_NAN_IS_ERROR 0x40   // a density that answers NaN raises ERROR_INVALID_DISTRIBUTION_PARAM
+
+  typedef struct {
+    uint8_t                       firstRegister;    // the stat register the first parameter lives in
+    uint8_t                       secondRegister;   // and the second, 0 when the distribution takes one parameter
+    uint8_t                       arity;            // how many parameters the kernel takes after x
+    uint8_t                       secondFirst;      // the kernel wants the second parameter before the first
+    uint8_t                       flags;            // the DIST_ bits above
+    uint8_t                       context[4];       // DIST_CTX_* per entry, in the order density, lower tail, upper tail, inverse
+    wp34sDistributionDomainRule_t domainRule;
+    distributionKernel_t          kernel[4];        // density, lower tail, upper tail, inverse
+  } distribution_t;
+
+  #define DIST_P 0
+  #define DIST_L 1
+  #define DIST_R 2
+  #define DIST_I 3
+
+  #define DIST_EXPON       0
+  #define DIST_CAUCHY      1
+  #define DIST_LOGIT       2
+  #define DIST_WEIB        3
+  #define DIST_BINOM       4
+  #define DIST_GEOM        5
+  #define DIST_POISSON     6
+  #define DIST_NEGBINOM    7
+  #define DIST_CHI2        8
+  #define DIST_T           9
+  #define DIST_F          10
+  #define DIST_COUNT   11
+
+  extern const distribution_t distributions[DIST_COUNT];
+
+  void fnDistribution(uint16_t param);
   void   WP34S_DistributionProbabilityData(const real_t *probability, real_t *complement, real_t *logProbability, real_t *logComplement, real_t *logit, realContext_t *realContext);
   bool_t WP34S_HasCancellation(const real_t *left, const real_t *right, const real_t *result, int32_t places);
   bool_t WP34S_IsPositiveFinite(const real_t *value);

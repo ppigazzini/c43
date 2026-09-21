@@ -8,6 +8,7 @@
   #define CHI2_H
 
   #if defined(OPTION_DIST_B)
+  bool_t chi2CheckDomain(bool_t registersValid, real_t *x, real_t *first, real_t *second, real_t *third, uint16_t parameter);
   bool_t checkRegisterNoFP(const real_t *reg);
   #endif // OPTION_DIST_B
 
