@@ -233,6 +233,31 @@ when added it will use xparse's `\NewDocumentCommand{\cmd}{s m}`
 and the checker already extracts the starred form for `enum_name`
 lookup.
 
+### A manual branch that follows a feature firmware
+
+`LaTeX-Units` and `LaTeX-FIN` export their tables from the firmware they
+document, not from master, so each lags master by whatever has merged
+since it forked. The text they inherit from master then names things
+their own tables cannot resolve.
+
+Those names go in `tools/cmd-ignore-feat.txt` and
+`tools/menu-ignore-feat.txt`, one per line with the merge request that
+added them upstream after the `#`:
+
+```
+EXPFLn   # 0dd1577af, flags in .d47 files; absent from units/algebra
+```
+
+The checker reports them under **FEAT** with that note and does not count
+them as unknown, so the branch keeps a green gate and a new mistake in
+its own text still stands out. An entry whose name the firmware does
+provide is reported under **STALE-FEAT**: the branch has caught up and
+the entry belongs deleted.
+
+Both files are empty on master and stay so. They are statements about one
+branch's firmware lag, never about the manual, so they are not merged
+back.
+
 ## `\key{}` / `\fkey{}` / `\gkey{}` + the key checker
 
 The command checker validates command *names*; it says nothing about
