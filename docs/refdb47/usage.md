@@ -1,21 +1,26 @@
-# RefDB47 integration
+# Using RefDB47 from a document
 
-The manual uses [RefDB47](https://gitlab.com/raprism/refdb47) to keep
-four classes of data in sync with the c47 firmware: menu screenshots,
-function-catalog names, keyboard legends, and verifiable RPN program
-listings. Each one has a LaTeX macro that anyone can use without
-RefDB47 installed, plus a checker tool that uses RefDB47 to validate
-what the macros produce.
+[RefDB47](https://gitlab.com/raprism/refdb47) keeps four classes of
+data in sync with the c47 firmware: menu screenshots, function-catalog
+names, keyboard legends, and verifiable RPN program listings. Each one
+has a LaTeX macro that anyone can use without RefDB47 installed, plus a
+checker that uses RefDB47 to validate what the macros produce.
 
-Contributor-facing recipes (the short version of each workflow, in the
-order you meet them while writing a chapter) are in
-[`authoring.md`](authoring.md); this file is the long-form
-reference behind them.
+[`README.md`](README.md) in this directory is the orientation: what the
+tables are, where they come from, and how to refresh them. This file is
+the long-form reference behind them.
+
+The macros and `make` targets named below are the owner's manual's,
+since it is the document that uses them today. The vocabulary they
+check, `c47names.sty`, is shared with the application notes, so the
+command and key checkers apply to a note unchanged; the paths do not.
+The manual's own contributor recipes are in
+[`../manual/doc/authoring.md`](../manual/doc/authoring.md).
 
 For the RefDB47-side guide (the CLI, the schema) see
-[`refdb47/doc/integration-latex-wiki.md`](https://gitlab.com/raprism/refdb47/-/blob/main/doc/integration-latex-wiki.md)
+[`integration-latex-wiki.md`](https://gitlab.com/raprism/refdb47/-/blob/main/doc/integration-latex-wiki.md)
 and
-[`refdb47/doc/usage.md`](https://gitlab.com/raprism/refdb47/-/blob/main/doc/usage.md).
+[`the CLI usage guide`](https://gitlab.com/raprism/refdb47/-/blob/main/doc/usage.md).
 
 ## What lives where
 
@@ -467,7 +472,8 @@ The checkers are not run in CI. `refdb47-check-commands` and
 
 ## See also
 
-* [`refdb47/doc/usage.md`](https://gitlab.com/raprism/refdb47/-/blob/main/doc/usage.md) — RefDB47 CLI reference.
-* [`refdb47/doc/integration-latex-wiki.md`](https://gitlab.com/raprism/refdb47/-/blob/main/doc/integration-latex-wiki.md) — the matching consumer guide on the RefDB47 side.
-* [`authoring.md`](authoring.md) — contributor orientation; the short-form recipes for everything above.
-* [`../README.md`](../README.md) — build and file inventory.
+* [`the CLI usage guide`](https://gitlab.com/raprism/refdb47/-/blob/main/doc/usage.md): the RefDB47 CLI reference.
+* [`integration-latex-wiki.md`](https://gitlab.com/raprism/refdb47/-/blob/main/doc/integration-latex-wiki.md): the matching consumer guide on the RefDB47 side.
+* [`../manual/doc/authoring.md`](../manual/doc/authoring.md): the manual's contributor orientation, with the short-form recipes for everything above.
+* [`../manual/README.md`](../manual/README.md): the manual's build and file inventory.
+* [`../authoring.md`](../authoring.md): the writing conventions both document families share.

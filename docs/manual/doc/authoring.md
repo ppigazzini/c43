@@ -185,7 +185,7 @@ Two rules do most of the work:
   Yes, that query keys on the array name: it is the right key to *look
   things up by* and the wrong string to *print*. An empty result means
   no array is called TRG — never that the menu doesn't exist.
-  [`refdb47.md`](refdb47.md) has the join that converts one to the
+  [`refdb47/usage.md`](../../refdb47/usage.md) has the join that converts one to the
   other.
 
 * **Flags, annunciators and registers take the plain forms.** No index
@@ -378,7 +378,7 @@ contract rather than being a house habit of ours.
 mirror of the c43 firmware (every menu, item, flag, key binding,
 appnote citation). Five workflows below let you call it from
 within an editing session — all are local-only; CI doesn't need
-them. [`refdb47.md`](refdb47.md) has the long-form reference.
+them. [`refdb47/usage.md`](../../refdb47/usage.md) has the long-form reference.
 
 ### `\menuimage{NAME}` — embed a screenshot of a soft-menu
 
@@ -417,7 +417,7 @@ every `[[case]]` headlessly and report PASS/FAIL. For programs that
 can't drive headless (interactive `INPUT`/`PROMPT`, solver `MVAR`,
 side-effects-on-flags-only), add `skip = "reason"` to `meta.toml`
 and the checker render-only's the program. See
-[`refdb47.md`](refdb47.md) for the full `meta.toml`
+[`refdb47/usage.md`](../../refdb47/usage.md) for the full `meta.toml`
 schema.
 
 ### `make refdb47-check-commands` — validate `\cmd{}`, `\cmdmenu{}` and `\menu{}` args
@@ -581,11 +581,11 @@ instructions file for AI tools working in this repository; its §8
 covers comments and written text.
 
 For the manual's own conventions, give the assistant this file and
-[`refdb47.md`](refdb47.md) as well:
+[`refdb47/usage.md`](../../refdb47/usage.md) as well:
 
 ```sh
 aider --read AGENTS.md --read docs/manual/doc/authoring.md \
-      --read docs/manual/doc/refdb47.md docs/manual/tex/12-stats.tex
+      --read docs/refdb47/usage.md docs/manual/tex/12-stats.tex
 ```
 
 For a one-shot prompt to a general-purpose LLM that doesn't take
@@ -607,7 +607,7 @@ attachments, paste *Writing conventions in one minute* and the relevant
 
 - [`README.md`](../README.md) — the per-chapter file inventory and
   build/CI details.
-- [`refdb47.md`](refdb47.md) — the RefDB47
+- [`refdb47/usage.md`](../../refdb47/usage.md) — the RefDB47
   integration reference (full `\menuimage` / `\cmd` checker /
   `\rpnprogram` / emit-tool docs).
 - The manual's previous home, [h2x/c47-wiki](https://gitlab.com/h2x/c47-wiki),
