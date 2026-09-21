@@ -113,6 +113,10 @@
   void     realSetNaN          (real_t *r);
   void     realSetPlusInfinity (real_t *r);
   void     realSetMinusInfinity(real_t *r);
+  // A routine that is the same under addition and under subtraction takes one of these. real34Add and real34Subtract are macros and cannot be pointed at.
+  typedef void (*real34Op_t)   (const real34_t *y, const real34_t *x, real34_t *res);
+  void     real34AddOp         (const real34_t *y, const real34_t *x, real34_t *res);
+  void     real34SubtractOp    (const real34_t *y, const real34_t *x, real34_t *res);
 
   #define complex34ChangeSign(operand)                           do { real34ChangeSign(TO_REAL34_T(operand)); real34ChangeSign(TO_REAL34_T(operand) + 1); } while(0)
   #define complex34Copy(source, destination)                     do { real34Copy(TO_REAL34_T(source),     TO_REAL34_T(destination));     \
