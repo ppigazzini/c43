@@ -2302,36 +2302,6 @@ void fnMatrixIdentity(uint16_t unusedButMandatoryParameter) {
 
 
 
-static void anyMatrixRedim(any34Matrix_t *matrix, uint16_t rows, uint16_t cols, const matrixKind_t *kind) {
-  any34Matrix_t newMatrix;
-  const size_t  size = kind->elementSize;
-  uint32_t elements;
-
-  if(kind->initMatrix(&newMatrix, rows, cols)) {
-    uint8_t *src = MATRIX_BYTES(matrix), *dst = MATRIX_BYTES(&newMatrix);
-    elements = matrix->header.matrixRows * matrix->header.matrixColumns;
-    if(elements > rows * cols) {
-      elements = rows * cols;
-    }
-    for(uint32_t i = 0; i < elements; ++i) {
-      kind->copyElement(src + i*size, dst + i*size);
-    }
-    adoptNewMatrix(matrix, &newMatrix, kind);
-  }
-  else {
-    displayCalcErrorMessage(ERROR_RAM_FULL, ERR_REGISTER_LINE, NIM_REGISTER_LINE);
-    #if (EXTRA_INFO_ON_CALC_ERROR == 1)
-      sprintf(errorMessage, "Ram full");
-      moreInfoOnError("In function anyMatrixRedim:", errorMessage, NULL, NULL);
-    #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
-  }
-}
-
-void realMatrixRedim(real34Matrix_t *matrix, uint16_t rows, uint16_t cols) {
-  anyMatrixRedim((any34Matrix_t*)matrix, rows, cols, &matrixKindReal);
-}
-
-
 bool_t complexMatrixInit(complex34Matrix_t *matrix, uint16_t rows, uint16_t cols) {
   //Allocate Memory for Matrix
   const size_t neededSize = rows * cols * COMPLEX34_SIZE_IN_BLOCKS;
@@ -2376,11 +2346,6 @@ void complexMatrixFree(complex34Matrix_t *matrix) {
 
 void complexMatrixIdentity(complex34Matrix_t *matrix, uint16_t size) {
   anyMatrixIdentity((any34Matrix_t*)matrix, size, &matrixKindComplex);
-}
-
-
-void complexMatrixRedim(complex34Matrix_t *matrix, uint16_t rows, uint16_t cols) {
-  anyMatrixRedim((any34Matrix_t*)matrix, rows, cols, &matrixKindComplex);
 }
 
 
