@@ -759,7 +759,7 @@ static void doSaveDataFile(uint16_t *beginR, uint16_t *endR, char *registerName,
       return;
     }
     else {
-      displayCalcErrorMessage(ERROR_CANNOT_WRITE_FILE, ERR_REGISTER_LINE, REGISTER_X);
+      displayCalcErrorMessage(ERROR_CANNOT_WRITE_FILE, ERR_REGISTER_LINE);
       return;
     }
   }
@@ -805,7 +805,7 @@ void fnSaveNRegisters(uint16_t N) {
     uint16_t endR   = N - 1;
     doSaveDataFile(&beginR, &endR, NULL, !isXFN);
   } else {
-    displayCalcErrorMessage(ERROR_OUT_OF_RANGE, ERR_REGISTER_LINE, REGISTER_X);
+    displayCalcErrorMessage(ERROR_OUT_OF_RANGE, ERR_REGISTER_LINE);
     #if (EXTRA_INFO_ON_CALC_ERROR == 1)
       sprintf(errorMessage, "number of registers out of range: %d", N);
       moreInfoOnError("In function fnSaveNRegisters:", errorMessage, NULL, NULL);
@@ -823,7 +823,7 @@ void fnSaveRegister(uint16_t regist) {
     uint16_t endR   = regist;
     doSaveDataFile(&beginR, &endR, NULL, !isXFN);                                   // numbererd or lettered register: save by number (through RW = LAST_SPARE_REGISTER)
   } else {
-    displayCalcErrorMessage(ERROR_OUT_OF_RANGE, ERR_REGISTER_LINE, REGISTER_X);
+    displayCalcErrorMessage(ERROR_OUT_OF_RANGE, ERR_REGISTER_LINE);
     #if (EXTRA_INFO_ON_CALC_ERROR == 1)
       sprintf(errorMessage, "register number out of range: %d", regist);
       moreInfoOnError("In function fnSaveRegister:", errorMessage, NULL, NULL);
@@ -838,7 +838,7 @@ void fnSaveXFNRegister(uint16_t unusedButMandatoryParameter) {
     uint16_t endR   = regist;
     doSaveDataFile(&beginR, &endR, NULL, isXFN);
   } else {
-    displayCalcErrorMessage(ERROR_OUT_OF_RANGE, ERR_REGISTER_LINE, REGISTER_X);
+    displayCalcErrorMessage(ERROR_OUT_OF_RANGE, ERR_REGISTER_LINE);
     #if (EXTRA_INFO_ON_CALC_ERROR == 1)
       sprintf(errorMessage, "register number out of range: %d", regist);
       moreInfoOnError("In function fnSaveRegister:", errorMessage, NULL, NULL);
@@ -870,7 +870,7 @@ static void doSaveFlagFile(uint16_t kind, uint16_t count) {
       return;
     }
     else {
-      displayCalcErrorMessage(ERROR_CANNOT_WRITE_FILE, ERR_REGISTER_LINE, REGISTER_X);
+      displayCalcErrorMessage(ERROR_CANNOT_WRITE_FILE, ERR_REGISTER_LINE);
       return;
     }
   }
@@ -918,7 +918,7 @@ void fnSaveGlobalFlags(uint16_t N) {
   if(N >= 1 && N <= NUMBER_OF_GLOBAL_FLAGS) {
     doSaveFlagFile(FLAG_KIND_GLOBAL, N);
   } else {
-    displayCalcErrorMessage(ERROR_OUT_OF_RANGE, ERR_REGISTER_LINE, REGISTER_X);
+    displayCalcErrorMessage(ERROR_OUT_OF_RANGE, ERR_REGISTER_LINE);
     #if (EXTRA_INFO_ON_CALC_ERROR == 1)
       sprintf(errorMessage, "number of flags out of range: %d", N);
       moreInfoOnError("In function fnSaveGlobalFlags:", errorMessage, NULL, NULL);
@@ -928,7 +928,7 @@ void fnSaveGlobalFlags(uint16_t N) {
 
 void fnSaveLocalFlags(uint16_t N) {
   if(currentLocalFlags == NULL) {                                                // no local registers, so the open program has no local flags to write
-    displayCalcErrorMessage(ERROR_OUT_OF_RANGE, ERR_REGISTER_LINE, REGISTER_X);
+    displayCalcErrorMessage(ERROR_OUT_OF_RANGE, ERR_REGISTER_LINE);
     #if (EXTRA_INFO_ON_CALC_ERROR == 1)
       moreInfoOnError("In function fnSaveLocalFlags:", "no local flags defined!", NULL, NULL);
     #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
@@ -937,7 +937,7 @@ void fnSaveLocalFlags(uint16_t N) {
   if(N >= 1 && N <= NUMBER_OF_LOCAL_FLAGS) {
     doSaveFlagFile(FLAG_KIND_LOCAL, N);
   } else {
-    displayCalcErrorMessage(ERROR_OUT_OF_RANGE, ERR_REGISTER_LINE, REGISTER_X);
+    displayCalcErrorMessage(ERROR_OUT_OF_RANGE, ERR_REGISTER_LINE);
     #if (EXTRA_INFO_ON_CALC_ERROR == 1)
       sprintf(errorMessage, "number of flags out of range: %d", N);
       moreInfoOnError("In function fnSaveLocalFlags:", errorMessage, NULL, NULL);
@@ -1036,7 +1036,7 @@ void doSave(uint16_t saveType) {
       #if !defined(DMCP_BUILD)
         printf("Cannot SAVE in file C47.sav!\n");
       #endif // !DMCP_BUILD
-      displayCalcErrorMessage(ERROR_CANNOT_WRITE_FILE, ERR_REGISTER_LINE, REGISTER_X);
+      displayCalcErrorMessage(ERROR_CANNOT_WRITE_FILE, ERR_REGISTER_LINE);
       free(tmpString);
       return;
     }
@@ -1642,7 +1642,7 @@ int64_t stringToInt64(const char *str) {
 #if defined(OPTION_XFN_1000)
     else if(strcmp(type, "RXFN") == 0) {
       if(regist != REGISTER_X) {
-        displayCalcErrorMessage(ERROR_OUT_OF_RANGE, ERR_REGISTER_LINE, REGISTER_X);
+        displayCalcErrorMessage(ERROR_OUT_OF_RANGE, ERR_REGISTER_LINE);
         #if (EXTRA_INFO_ON_CALC_ERROR == 1)
           sprintf(errorMessage, "XFN import only to REGISTER_X (stack), got register %d", (int)regist);
           moreInfoOnError("In function restoreRegister:", errorMessage, NULL, NULL);
@@ -2334,7 +2334,7 @@ int64_t stringToInt64(const char *str) {
         userKeyLabel = allocC47Blocks(TO_BLOCKS(userKeyLabelSize));
         if(userKeyLabel == NULL) {                                              // the memset below writes through this pointer, and this section's entries then index it
           userKeyLabelSize = 0;
-          displayCalcErrorMessage(ERROR_RAM_FULL, ERR_REGISTER_LINE, REGISTER_X);
+          displayCalcErrorMessage(ERROR_RAM_FULL, ERR_REGISTER_LINE);
         }
         else {
           memset(userKeyLabel,   0, TO_BYTES(TO_BLOCKS(userKeyLabelSize)));
@@ -2683,7 +2683,7 @@ int64_t stringToInt64(const char *str) {
         if(allFormulae == NULL) {
           numberOfFormulae = 0;
           currentFormula = 0;
-          displayCalcErrorMessage(ERROR_RAM_FULL, ERR_REGISTER_LINE, REGISTER_X);
+          displayCalcErrorMessage(ERROR_RAM_FULL, ERR_REGISTER_LINE);
         }
         else {
           numberOfFormulae = formulae;
@@ -3068,7 +3068,7 @@ static void doLoadDataFile(uint16_t loadMode, uint16_t s, uint16_t n, uint16_t d
       return;
     }
     else {
-      displayCalcErrorMessage(ERROR_CANNOT_READ_FILE, ERR_REGISTER_LINE, REGISTER_X);
+      displayCalcErrorMessage(ERROR_CANNOT_READ_FILE, ERR_REGISTER_LINE);
       return;
     }
   }
@@ -3166,7 +3166,7 @@ void doLoad(uint16_t loadMode, uint16_t s, uint16_t n, uint16_t d, uint16_t load
       return;
     }
     else {
-      displayCalcErrorMessage(ERROR_CANNOT_READ_FILE, ERR_REGISTER_LINE, REGISTER_X);
+      displayCalcErrorMessage(ERROR_CANNOT_READ_FILE, ERR_REGISTER_LINE);
       return;
     }
   }
@@ -3290,7 +3290,7 @@ void doLoad(uint16_t loadMode, uint16_t s, uint16_t n, uint16_t d, uint16_t load
   if(enableLoad && (loadMode == LM_ALL || loadMode == LM_PROGRAMS)
       && programMemoryHasOverlongLabelName(beginOfProgramMemory)) {
     fnClPAll(CONFIRMED);
-    displayCalcErrorMessage(ERROR_INVALID_CORRUPTED_DATA, ERR_REGISTER_LINE, REGISTER_X);
+    displayCalcErrorMessage(ERROR_INVALID_CORRUPTED_DATA, ERR_REGISTER_LINE);
   }
 
   ioFileClose();
@@ -3428,11 +3428,11 @@ void fnDeleteBackup(uint16_t confirmation) {
       sys_disk_write_enable(1);
       result = f_unlink(SAVE_DIR "\\" SAVE_FILE);
       if(result != FR_OK && result != FR_NO_FILE && result != FR_NO_PATH) {
-        displayCalcErrorMessage(ERROR_IO, ERR_REGISTER_LINE, REGISTER_X);
+        displayCalcErrorMessage(ERROR_IO, ERR_REGISTER_LINE);
       }
       result = f_unlink(SAVE_DIR "\\" AUTO_SAVE_FILE);
       if(result != FR_OK && result != FR_NO_FILE && result != FR_NO_PATH) {
-        displayCalcErrorMessage(ERROR_IO, ERR_REGISTER_LINE, REGISTER_X);
+        displayCalcErrorMessage(ERROR_IO, ERR_REGISTER_LINE);
       }
       sys_disk_write_enable(0);
     #else // !DMCP_BUILD
@@ -3440,7 +3440,7 @@ void fnDeleteBackup(uint16_t confirmation) {
       if(result == -1) {
         int e = errno;
         if(e != ENOENT) {
-          displayCalcErrorMessage(ERROR_IO, ERR_REGISTER_LINE, REGISTER_X);
+          displayCalcErrorMessage(ERROR_IO, ERR_REGISTER_LINE);
           #if (EXTRA_INFO_ON_CALC_ERROR == 1)
             sprintf(errorMessage, "removing the backup failed with error code %d", e);
             moreInfoOnError("In function fnDeleteBackup:", errorMessage, NULL, NULL);
