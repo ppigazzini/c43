@@ -96,7 +96,7 @@ The unary verbs:
 \midrule
 \cmdM{$[M]^{-1}$} & matrix inverse (on $X$) \\
 \cmdM{$[M]^\top$} & transpose \\
-\cmdM{$|M|$}      & determinant (synonym: \cmd{>DET<}) \\
+\cmdi{"|M"|}{|M|} & determinant (synonym: \cmd{>DET<}) \\
 \cmd{ENORM}      & Euclidean / Frobenius norm (square root of the
                    element-square sum) \\
 \cmd{RNORM}      & row norm: max absolute row sum (the matrix
@@ -401,7 +401,7 @@ recovers.
 
 \begin{note}
 A singular matrix is refused rather than approximated. \cmd{1/x} stops
-with \texttt{Singular matrix} (error~22) and \cmdM{$|M|$} returns
+with \texttt{Singular matrix} (error~22) and \cmdi{"|M"|}{|M|} returns
 exactly zero. A machine that perturbs a zero pivot instead returns a
 very large inverse, which the reader has to recognise as the warning it
 is.
