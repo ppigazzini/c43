@@ -28,6 +28,8 @@ void drawBattery(uint16_t voltage);
   char     alphaOutput[3];
   bool_t   reInstateIntegerModeDisplay;
   bool_t   reInstateOCModeDisplay;
+  static uint8_t SBasmShown = 0xFF;            // what the ASM area last drew: 0 blank, 1 the buffer, 2 given over to the watch, 0xFF not known
+  static char    SBasmTextShown[sizeof(asmBuffer)];
   static bool_t paintDateTimeForced = false;   // set only around the one forced paint a capture takes, not affecting restrained paints everywhere else
 
   void forceSBupdate(void) {                   // note set all SB activation/change indicator flags to 'changed'
@@ -38,6 +40,7 @@ void drawBattery(uint16_t voltage);
     SBlastIntegerBaseShown = 0xFF;
     SBAlphaModeLastShown = 0xFFFF;
     SBbatteryLastShown = 0xFFFF;
+    SBasmShown = 0xFF;
     SBhourglassShown[0]  = 0xFF;
     SBhourglassShown[1]  = 0xFF;               // note terminating 0 never used. Byte comparison done on content only.
     oldTime[0] = 0;
@@ -647,6 +650,16 @@ void drawBattery(uint16_t voltage);
     }
   }
 
+  static bool_t asmTextUnchanged(void) {        // blanking and redrawing the area on every refresh dirtied all twenty lines of the bar
+    for(uint16_t i = 0; i < sizeof(asmBuffer); i++) {
+      if(SBasmTextShown[i] != asmBuffer[i]) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+
 //sharing space with stopwatch, so ASM does not come when the stopwatch is on
   void light_ASB_icon(void) {
     if(!(SBARUPD_AlphaMode) || GRAPHMODE) {
@@ -655,13 +668,16 @@ void drawBattery(uint16_t voltage);
     #if (DEBUG_INSTEAD_STATUS_BAR == 1)
       return;
     #endif // (DEBUG_INSTEAD_STATUS_BAR == 1)
+    const uint8_t asmState = watchIconEnabled ? 2 : 1;
+    if(SBasmShown == asmState && (watchIconEnabled || asmTextUnchanged())) {
+      return;                                                      // the area already draws this
+    }
+    SBasmShown = asmState;
+    xcopy(SBasmTextShown, asmBuffer, sizeof(asmBuffer));
     lcd_fill_rect(X_ALPHA_MODE, 18, 9, 2, LCD_EMPTY_VALUE);        //underline the alha mode character, AND show the asmBuffer as well
     //compressString = 1; //do not use compress, as the far edges of the letter get cut off
     if(!watchIconEnabled) {
       showStringAndClear(asmBuffer, &standardFont, X_ASM, 0, X_SERIAL_IO - X_ASM, 20, vmNormal, true, false);
-    }
-    if(programRunStop != PGM_RUNNING) {
-      force_SBrefresh(force);
     }
   }
 
@@ -674,12 +690,13 @@ void drawBattery(uint16_t voltage);
     #if (DEBUG_INSTEAD_STATUS_BAR == 1)
       return;
     #endif // (DEBUG_INSTEAD_STATUS_BAR == 1)
+    if(SBasmShown == 0) {
+      return;                                                    // already blank
+    }
+    SBasmShown = 0;
     lcd_fill_rect(X_ALPHA_MODE, 18, 9, 2, LCD_SET_VALUE);        //underline the alha mode character, AND show the asmBuffer as well
     if(!watchIconEnabled) {
       lcd_fill_rect(X_ASM, 0, X_SERIAL_IO - X_ASM, 20, LCD_SET_VALUE);
-    }
-    if(programRunStop != PGM_RUNNING) {
-      force_SBrefresh(force);
     }
   }
 
@@ -759,32 +776,24 @@ void drawBattery(uint16_t voltage) {
 }
 
 
-//todo make it bypass if nothing has changed
   #if defined(DMCP_BUILD)
     void showHideUsbLowBattery(void) {
-      if(!(SBARUPD_Battery)) {
-        // Clear the space used by the USB / LOWBAT glyph
-        lcd_fill_rect(X_BATTERY, 0, 11, 20, LCD_SET_VALUE);
-        SBbatteryLastShown = 0xFFFF;                                                  // the area holds a glyph or is blank, so the next gauge draw repaints
+      if(!getSystemFlag(FLAG_USB) && SBARUPD_BatVoltage) {
+        drawBattery(min(updateVbatIntegrated(false), vbatVIntegrated));             // the rate limited reading, so the gauge adds no ADC conversion of its own
         return;
       }
-      if(getSystemFlag(FLAG_USB)) {
-        showGlyph(STD_USB_SYMBOL, &standardFont, X_BATTERY, 0, vmNormal, true, false, false); // is 0+9+2 pixel wide
-        SBbatteryLastShown = 0xFFFF;
+      const char *glyph = getSystemFlag(FLAG_USB) ? STD_USB_SYMBOL : (getSystemFlag(FLAG_LOWBAT) ? STD_BATTERY : NULL);
+      const uint16_t state = (glyph == NULL) ? 0xFFFE                               // not the 0xFFFF forceSBupdate leaves for not known. A glyph's own two bytes tell the
+                                             : (uint16_t)(((uint8_t)glyph[0] << 8) | (uint8_t)glyph[1]);   //   states apart: they are 0xa4xx, and drawBattery's levels stay below 0x200
+      if(SBbatteryLastShown == state) {
+        return;                                                                     // drawing the same thing again dirties all twenty lines of the bar for nothing
+      }
+      SBbatteryLastShown = state;
+      if(glyph == NULL) {
+        lcd_fill_rect(X_BATTERY, 0, 11, 20, LCD_SET_VALUE);                         // the space the USB and low battery glyphs share
       }
       else {
-        if(SBARUPD_BatVoltage) {
-          drawBattery(min(updateVbatIntegrated(false), vbatVIntegrated));             // the rate limited reading, so the gauge adds no ADC conversion of its own
-        }
-        else if(getSystemFlag(FLAG_LOWBAT)) {
-          showGlyph(STD_BATTERY, &standardFont, X_BATTERY, 0, vmNormal, true, false, false); // is 0+10+1 pixel wide
-          SBbatteryLastShown = 0xFFFF;
-        }
-        else {
-          // Clear the space used by the USB / LOWBAT glyph
-          lcd_fill_rect(X_BATTERY, 0, 11, 20, LCD_SET_VALUE);
-          SBbatteryLastShown = 0xFFFF;
-        }
+        showGlyph(glyph, &standardFont, X_BATTERY, 0, vmNormal, true, false, false);
       }
     }
   #endif // DMCP_BUILD
