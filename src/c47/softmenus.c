@@ -2809,18 +2809,6 @@ static void changeSoftKey(int16_t itemNr, char * itemName, videoMode_t * vm, int
 }
 
 
-void softkeyDrawing(int16_t itemNr, char *drawing) {   // the label, marker and value this item's softkey draws now. A subscript taken from a register or the matrix
-  videoMode_t vm = vmNormal;                           // index moves without a system flag or a setting moving with it, so the three tests in reallyRunFunction() miss it
-  int8_t      showCb = NOVAL;
-  int16_t     showValue = NOVAL;
-  char        itemName[50], showText[16];
-  itemName[0] = 0;
-  showText[0] = 0;
-  changeSoftKey(itemNr, itemName, &vm, &showCb, &showValue, showText);
-  snprintf(drawing, SOFTKEY_DRAWING_SIZE, "%d %d %s %s", showCb, showValue, itemName, showText);
-}
-
-
 bool_t savedspace(int16_t itemNr) {  //strike out all SAVED_SPACE items
   switch(itemNr) {
     #if !defined(OPTION_TVM_AMORT)

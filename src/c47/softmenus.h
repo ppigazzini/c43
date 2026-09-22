@@ -60,8 +60,6 @@ void      removeMenuFromStack    (int16_t userMenuId);
 /**
  * Utility
  */
-#define SOFTKEY_DRAWING_SIZE 80
-void      softkeyDrawing         (int16_t itemNr, char *drawing);
 int16_t   menu                   (uint8_t n);
 int16_t   currentMenu            (void);
 bool_t    setCurrentUserMenu     (int16_t item, char *funcParam);

@@ -409,19 +409,10 @@ bool_t isFunctionOldParam16(uint16_t func) {
 
     //**RunFunction
     if(!itemNotAvail(func)) {
-      const uint64_t flags0BeforeDispatch = systemFlags0;       // a softkey marker comes either from a system flag or from a setting of its own,
-      const uint64_t flags1BeforeDispatch = systemFlags1;       //   and a value on a softkey from a third place again, so all three are compared
-      const int16_t valueBeforeDispatch = fnItemShowValue(func);
-      char drawingBeforeDispatch[SOFTKEY_DRAWING_SIZE], drawingAfterDispatch[SOFTKEY_DRAWING_SIZE];
-      softkeyDrawing(func, drawingBeforeDispatch);
       stackWatermarkBeforeDispatch();
       indexOfItems[func].func(param);
       stackWatermarkAfterDispatch();
-      softkeyDrawing(func, drawingAfterDispatch);
-      if(systemFlags0 != flags0BeforeDispatch || systemFlags1 != flags1BeforeDispatch || fnItemShowValue(func) != valueBeforeDispatch || fnCbIsSet(func) != NOVAL
-         || strcmp(drawingAfterDispatch, drawingBeforeDispatch) != 0) {                  // the fourth place: a TVM, financial or matrix index key draws a stored value
-        screenUpdatingMode &= ~SCRUPD_MANUAL_MENU;              // fnCbIsSet returns NOVAL for everything outside the radio and checkbox catalog, so a marker
-      }                                                         //   the dispatch moved without touching a flag, such as the gap and radix characters, is covered
+      doRefreshSoftMenu = true;                                 // a function can move a marker or a value on any softkey, not only its own
 
       #if defined(OPTION_IR_PRINTING)
         printTraceTI();
