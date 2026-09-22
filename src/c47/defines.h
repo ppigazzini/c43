@@ -1960,7 +1960,8 @@ static inline uint8_t regCtoKS(const int16_t regC) {
 #define TI_DISPLAY_ROUNDING_MODE                 153
 
 #define TI_ALGDEP_POLY                           147
-#define TI_ROUNDING_MODE                         148
+#define TI_ROUNDING_MODE                         148  // X prefixed
+#define TI_ROUNDING_MODE_ONLY                    149  // X line blanked
 
 #define SET_TI_TRUE_FALSE(condition)               do { temporaryInformation = TI_FALSE + (condition); } while(0) // TI_TRUE must be TI_FALSE + 1
 

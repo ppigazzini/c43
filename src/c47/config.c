@@ -770,7 +770,7 @@ void fnSetRoundingMode(uint16_t RM) {
     return;
   }
   roundingMode = RM;
-  temporaryInformation = TI_ROUNDING_MODE;
+  temporaryInformation = TI_ROUNDING_MODE_ONLY;                                 // a mode key of RMODE sets the mode outright, so the X content is not part of the reading
 }
 
 void fnSetRoundingModeM(uint16_t unusedButMandatoryParameter) {
@@ -779,8 +779,9 @@ void fnSetRoundingModeM(uint16_t unusedButMandatoryParameter) {
 
 void fnSetRoundingModeRegist(uint16_t regist) {
   uint32_t value;
-  if(getRegisterAsUint32Param(regist, &value)) {
-    fnSetRoundingMode(value > 6 ? 6 : value);
+  if(getRegisterAsUint32Param(regist, &value) && value <= RM_FLOOR) {           // a value above the last mode is refused, not clamped, so no reading names the wrong mode
+    fnSetRoundingMode(value);
+    temporaryInformation = TI_ROUNDING_MODE;                                    // RM takes its value from X, so the mode is confirmed against that value
   }
   else if(lastErrorCode == ERROR_NONE) {
     displayCalcErrorMessage(ERROR_OUT_OF_RANGE, ERR_REGISTER_LINE, REGISTER_X);
