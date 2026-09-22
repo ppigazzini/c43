@@ -21,6 +21,8 @@ This applies to human and automated contributors alike. If you are an agent, thi
   edited line is left as long or as short as the edit made it, and no neighbouring line is split, joined or re-measured. One edited line is one line in the
   diff. Such a line may grow past 160 up to 200 columns before it is split; past that, split it at the last sentence end before 200, or at the last space before
   it, and leave its neighbours alone. Restructuring a sentence or inserting a new topic may reflow the lines it touches, and no others.
+- **Documentation follows `docs/authoring.md`.** It is written for human contributors to the manual and the application notes, and it is equally the rule set
+  for an agent editing them, e.g. sourcing every claim, the naming macros of `c47names.sty`, British spelling, and `\enquote` for quoted prose.
 - **Never rewrite another author's local variables, comments, `printf` text or error strings.** If something reads badly, write a review remark instead of an edit.
 - **Grep the tree for the precedent before you write a fix.** Search for the diagnostic text, the warning flag, the failing symbol and the idiom. A mature tree already
   contains the maintainers' answer to most problems, and a second pattern for the same problem is reworked. Report the precedent, or its absence, with the diagnosis.
