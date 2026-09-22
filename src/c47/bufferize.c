@@ -2192,7 +2192,7 @@ TO_QSPI static const numStr NumMsg[] = { { "^0" }, { "^1" }, { "^2" }, { "^3" },
 
   void nimFractionToReal34(char* source, real34_t *dest) {
     int16_t i, posSpace, posSlash, lg;
-    int32_t integer, numer, denom;
+    int32_t numer, denom;
     real34_t temp;
 
     setSystemFlag(getSystemFlag(FLAG_IRFRQ) ? FLAG_IRFRAC : FLAG_FRACT);          //1     //NOTE CHANGE HERE TO SWITCH OFF AUTO FRAC MODE AFTER FRACTION INPUT
@@ -2249,10 +2249,6 @@ TO_QSPI static const numStr NumMsg[] = { { "^0" }, { "^1" }, { "^2" }, { "^3" },
 
     if(posSpace != 0) {
       source[posSpace] = 0;
-      integer = toInt32(source + 1);
-    }
-    else {
-      integer = 0;
     }
     source[posSlash] = 0;
     numer   = toInt32(source + posSpace + 1);
@@ -2277,8 +2273,10 @@ TO_QSPI static const numStr NumMsg[] = { { "^0" }, { "^1" }, { "^2" }, { "^3" },
     int32ToReal34(numer, dest);
     int32ToReal34(denom, &temp);
     real34Divide(dest, &temp, dest);
-    int32ToReal34(integer, &temp);
-    real34Add(dest, &temp, dest);
+    if(posSpace != 0) {
+      stringToReal34(source + 1, &temp);
+      real34Add(dest, &temp, dest);
+    }
     if(source[0] == '-') {
       real34SetNegativeSign(dest);
     }
