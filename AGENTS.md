@@ -12,12 +12,15 @@ This applies to human and automated contributors alike. If you are an agent, thi
 
 - **Minimal diff.** Change what the task requires and nothing else. Keep the surrounding names, spacing, brace placement and comment wording exactly as they are.
 - **Never reformat a file you touch.** A whitespace change made across a functional merge request hides the real change. Formatting is its own merge request, on its own.
-- **Never reflow a `.ltx` file.** Edit the words in place: remove them, replace them, add them, wherever they belong, exactly as in any other file. Then stop.
-  Every line break that was in the file before stays where it was, and the edited line is left as long or as short as the edit made it. No line is split, joined or
-  re-measured, and no text is moved to another line to tidy the width. Despite any other indication in this document or anywhere else, for a `.ltx` file this rule
-  overrides. One edited line is one line in the diff. A rewrapped paragraph is every line of it, and the change nobody can find is the change nobody reviews.
-  A line may run to 400 columns. Past that, split at the last sentence end before 400 and put the rest on its own line, and leave every neighbouring line alone.
-  Where the line has no sentence end below 400, leave it whole: a break inside a sentence is worse than a long line.
+- **A LaTeX source line runs to at most 160 columns.** This applies to every LaTeX source file, `.tex` in the manual and `.ltx` in the notes. No one needs 80 or
+  100 any more, but a line wider than an editor window is only readable through soft wrap, and then the reader no longer meets the file's own line breaks. Break
+  a longer line at the last sentence end before column 160, or at the last space before it where the sentence runs on. A table row can stay on one long line:
+  split, it no longer lines up with the rows around it.
+- **Never reflow a LaTeX source file for a word correction.** Where an edit only corrects words, without restructuring a sentence or changing more than that,
+  edit the words in place: remove them, replace them, add them, wherever they belong. Every line break that was in the file before stays where it was, the
+  edited line is left as long or as short as the edit made it, and no neighbouring line is split, joined or re-measured. One edited line is one line in the
+  diff. Such a line may grow past 160 up to 200 columns before it is split; past that, split it at the last sentence end before 200, or at the last space before
+  it, and leave its neighbours alone. Restructuring a sentence or inserting a new topic may reflow the lines it touches, and no others.
 - **Never rewrite another author's local variables, comments, `printf` text or error strings.** If something reads badly, write a review remark instead of an edit.
 - **Grep the tree for the precedent before you write a fix.** Search for the diagnostic text, the warning flag, the failing symbol and the idiom. A mature tree already
   contains the maintainers' answer to most problems, and a second pattern for the same problem is reworked. Report the precedent, or its absence, with the diagnosis.
