@@ -29,12 +29,12 @@ numbers, 2D \& 3D vectors, dates, times).
 \cmd{$\Rightarrow$D.MS}, and \cmd{$\Rightarrow$MUL$\pi$} attach an
 angle tag to the value in $X$. \cmd{TRG} verbs honour the tag. A
 first press of a \cmd{DRG} verb on an untagged number tags it with
-the current ADM (equivalent to \cmd{$\Rightarrow$ADM}) --- i.e.\
+the current ADM (equivalent to \texttt{$\Rightarrow$ADM}) --- i.e.\
 the number is treated as if it had been entered in the ADM unit.
 
 \begin{c47box}
 \textbf{Where to find the tagging verbs in TRG.} Both layouts open
-a \menu{TRG} soft-menu, but the \cmd{$\Rightarrow$\textit{angle}} verbs
+a \menu{TRG} soft-menu, but the \texttt{$\Rightarrow$\textit{angle}} verbs
 sit on different rows:
 
 \begin{itemize}[leftmargin=*,nosep]
@@ -46,7 +46,7 @@ sit on different rows:
 the top (\gkey{}) row.
 \item On \textbf{R47}: \menu{TRG} bottom (unshifted) row carries the bare
 \cmd{DEG} / \cmd{RAD} / \cmd{GRAD}; the tagging
-\cmd{$\Rightarrow$\textit{angle}} verbs are on the middle (\fkey{}) row.
+\texttt{$\Rightarrow$\textit{angle}} verbs are on the middle (\fkey{}) row.
 \cmd{DRG} (the cycle verb) is on the keyboard:  use \key{DRG}.
 \end{itemize}
 \end{c47box}
@@ -99,7 +99,7 @@ value as a bare number.
 Complex numbers and 2D/3D vectors carry two tags: a polar/rectangular
 tag and (if polar) an angle-unit tag. The verbs \cmd{{\to}POLAR},
 \cmd{{\to}RECT} change the polar/rectangular tag without changing the
-underlying value. The \cmd{$\Rightarrow$\textit{angle}} verbs
+underlying value. The \texttt{$\Rightarrow$\textit{angle}} verbs
 (\cmd{$\Rightarrow$DEG}, \cmd{$\Rightarrow$RAD}, \dots) have a richer
 behaviour:
 
@@ -231,7 +231,7 @@ and let the calculator handle the conversion.
 
 
 \begin{tip}
-The TRG menu's \cmd{$\Rightarrow$\textit{angle}} verbs are smarter
+The TRG menu's \texttt{$\Rightarrow$\textit{angle}} verbs are smarter
 than they look: applied to a polar complex, they re-interpret the
 angle in the new unit; applied to a rectangular complex, they convert
 it to polar in the chosen unit. One verb, two related effects.
@@ -369,19 +369,19 @@ tree meet at all.
 
 \begin{keyseq}
 \begin{enumerate}[leftmargin=*,nosep]
-\item Open \cmd{MyMenu} and pick two neighbouring free slots in one
-row. (To start from the default MyMenu as AN0024 does, open
-\cmd{KEYS}, drill into \rmenu{RESETS} and press \cmdmenu{MyM.R}.)
-\item Open \cmd{CONV}, drill into \rmenu{Length:}, and use
+\item Open \menu{MyMenu} and pick two neighbouring free slots in one
+row. (To start from the default \menu{MyMenu} as AN0024 does, open
+\menu{KEYS}, drill into \rmenu{RESETS} and press \cmdmenu{MyM.R}.)
+\item Open \menu{CONV}, drill into \rmenu{Length:}, and use
 \cmdmenu{ASN} to put the light-year conversion on the first of the
 two slots.
-\item Open \cmd{CONV} again, drill into \rmenu{FFF+:}, and
+\item Open \menu{CONV} again, drill into \rmenu{FFF+:}, and
 \cmdmenu{ASN} the beard-second conversion onto the slot beside it.
 \end{enumerate}
 \end{keyseq}
 
-The two slots now read as one conversion --- \cmdmenu{ly→brds} one
-way, \cmdmenu{brds→ly} the other. Every \cmd{CONV} pair offers both
+The two slots now read as one conversion --- \cmdmenu{ly{\to}brds} one
+way, \cmdmenu{brds{\to}ly} the other. Every \menu{CONV} pair offers both
 of its directions on adjacent soft-keys, and which of the two you
 assign depends on which \flag{HPCONV} convention you keep (see
 above); AN0024 gives a keystroke sequence for each setting.
