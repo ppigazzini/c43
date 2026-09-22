@@ -42,12 +42,8 @@ bool_t lcd_buffer_pixel_on(uint32_t x, uint32_t y) {
   if(x >= SCREEN_WIDTH || y >= SCREEN_HEIGHT) {
     return false;
   }
-  const uint8_t *line_buf = lcd_buffer + 52 * y;
-  const uint32_t bitIndex = SCREEN_WIDTH - 1 - x;
-  const uint32_t byte_i = bitIndex >> 3;
-  const uint32_t bit_j = bitIndex & 7u;
-  return !((line_buf[2 + byte_i] >> bit_j) & 1u);
-}
+  return screenData[(y + 1) * screenStride - SCREEN_WIDTH + x] == ON_PIXEL;   // the surface LCD_write_line writes, so a capture takes an overlay too, not
+}                                                                             //   only what the composition left in lcd_buffer
 
 static bool_t drawQueued = false;               // a queued draw waits on the frame clock, so it is still unpainted when the event queue is empty
 
