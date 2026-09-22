@@ -121,17 +121,17 @@ The same verb does both, so you do not have to remember which.
 \subsection{Date and time tags}
 
 A tagged date is type 4; a tagged clock time or time interval is
-type 3. Date and date-time arithmetic (\cmd{$\mathbb{D}${\to}J},
-\cmd{$\mathbb{D}\mathbb{T}${\to}J}, \cmd{J{\to}$\mathbb{D}\mathbb{T}$},
-\cmd{$\mathbb{D}${\to}x}, \cmd{$x${\to}$\mathbb{D}$},
+type 3. Date and date-time arithmetic (\cmds{D{\to}J}{$\mathbb{D}${\to}J},
+\cmds{DT{\to}J}{$\mathbb{D}\mathbb{T}${\to}J}, \cmds{J{\to}DT}{J{\to}$\mathbb{D}\mathbb{T}$},
+\cmds{D{\to}x}{$\mathbb{D}${\to}x}, \cmds{x{\to}D}{$x${\to}$\mathbb{D}$},
 \cmd{WDAY}, \cmd{WOY}, \cmd{LEAP?}) operates on tagged values; the
 same numeric value untagged is just a real.
 
 \subsubsection{Date input formats}
 
 A date is most easily entered as a coded real with
-\cmd{$x${\to}$\mathbb{D}$} or \cmd{.d}. The difference:
-\cmd{$x${\to}$\mathbb{D}$} does not consider the \cmd{YY} setting for
+\cmds{x{\to}D}{$x${\to}$\mathbb{D}$} or \cmd{.d}. The difference:
+\cmds{x{\to}D}{$x${\to}$\mathbb{D}$} does not consider the \cmd{YY} setting for
 2-digit input, and \cmd{.d} does. The exact format depends on the
 active date display:
 
@@ -155,7 +155,7 @@ in \cmd{.d}. \cmd{YYoff} disables two-digit input entirely.
 \subsubsection{Time input formats}
 
 Time tags are produced by \gkey{.ms} (in NIM) or
-\cmd{H.MS{\to}$\mathbb{T}$} (on a closed real), with the input in
+\cmds{H.MS{\to}T}{H.MS{\to}$\mathbb{T}$} (on a closed real), with the input in
 $h.mmss$ encoding. See \autoref{ch:numentry},
 Section \enquote{Times: hours/minutes/seconds vs.\ decimal hours}.
 
