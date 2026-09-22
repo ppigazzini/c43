@@ -208,7 +208,7 @@ punctuation and Greek. This is all you need for now:
 a global label \texttt{HW}.
 \item \fkey{$\alpha$}, input \texttt{H}, switch off \cmd{CAPS} (\gkey{F3}), type
 \texttt{ello}, switch off alpha, type \screen{!} (via the
-\cmdM{$\alpha$Misc} menu), \key{ENTER}.
+\cmd{$\alpha$Misc} menu), \key{ENTER}.
 \item Add an \cmd{AVIEW} step to display the alpha buffer.
 \item \fkey{PRGM} again to leave program entry.
 \item \key{XEQ} \cmd{PROG} \texttt{HW} to run; the calculator displays
@@ -256,7 +256,7 @@ appear here when it did not in \autoref{sec:first-calc}.
 
 \noindent Read the $Y$ column: the copy \key{ENTER} made at step 03
 survives untouched through two recall-arithmetic steps and is consumed
-by the \cmdM{$\times$} at step 06. Nothing stored it, nothing named it,
+by the \cmd{$\times$} at step 06. Nothing stored it, nothing named it,
 and no parenthesis was typed. This is the idiomatic way to key a
 polynomial on a stack-based HP calculator; the form generalises to any
 degree, two steps per coefficient.
@@ -281,8 +281,8 @@ familiar from HP-15C/HP-42S habits.
 \begin{figure}[ht]
 \centering
 \input{figures/r47-stack.tex}
-\caption{The R47 stack, classical 4-level and 8-level. \cmdM{R$\downarrow$}
-rolls the stack down; \cmdM{R$\uparrow$} rolls it up. \cmdM{x$\rightleftarrows$y}
+\caption{The R47 stack, classical 4-level and 8-level. \cmd{R$\downarrow$}
+rolls the stack down; \cmd{R$\uparrow$} rolls it up. \cmd{x$\rightleftarrows$y}
 swaps $X$ and $Y$. \cmd{LASTx} returns the value last consumed in $X$,
 which always lives in register $L$.}
 \label{fig:stack}
@@ -324,7 +324,7 @@ The conservative choice. Reasons to stay at 4:
 subtle ways) on 8.
 \item The display shows the lower 4 registers anyway; with
 \flag{SSIZE4} the display shows the entire stack, which means
-\cmdM{R$\downarrow$} cycles back to where you started after exactly
+\cmd{R$\downarrow$} cycles back to where you started after exactly
 four presses --- a nice reassuring property.
 \item Lettered registers $A$--$D$ become independent storage, freeing
 you from the \enquote{did I just stomp on the stack?} worry.
@@ -469,7 +469,7 @@ it is always available regardless of stack size.
 \begin{example}
 You computed $\sin(30^\circ)$ but forgot you were in radians, so
 \cmd{SIN} gave you $-0.988$ instead of $0.5$. Press \cmd{LASTx},
-\cmdM{$\Rightarrow$DEG} (tag the recovered $30$ as degrees), \cmd{SIN}
+\cmd{$\Rightarrow$DEG} (tag the recovered $30$ as degrees), \cmd{SIN}
 --- result $0.5$. The original was never lost.
 \end{example}
 
@@ -545,7 +545,7 @@ In a program, the stack-lift behaviour matters more than during
 manual entry, because programs frequently push values without an
 \key{ENTER}. The HP-style convention is: \emph{numeric literals
 written in a program lift the stack}; \emph{stack operations like
-\cmd{ENTER}, \cmd{CLX}, \cmdM{R$\downarrow$} are stack-neutral or
+\cmd{ENTER}, \cmd{CLX}, \cmd{R$\downarrow$} are stack-neutral or
 explicitly drop}.
 
 The flag \flag{ASLIFT} is the master switch and is internally managed.
@@ -566,12 +566,12 @@ consuming it:
 \cmd{INT?}   & $X$ is a long integer. \\
 \cmd{ℝ?}     & $X$ is real. \\
 \cmd{ℂ?}     & $X$ is complex. \\
-\cmdM{$\mathbb{D}$?} & $X$ is a date. \\
+\cmd{$\mathbb{D}$?} & $X$ is a date. \\
 \cmd{ℸ?}     & $X$ is a time. \\
 \cmd{STRI?}  & $X$ is a string. \\
 \cmd{SPEC?}  & $X$ is $\pm\infty$ or NaN. \\
 \cmd{NaN?}   & $X$ is NaN. \\
-\cmdM{$\pm\infty$?} & $X$ is $\pm\infty$. \\
+\cmd{$\pm\infty$?} & $X$ is $\pm\infty$. \\
 \bottomrule
 \end{tabularx}
 

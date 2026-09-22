@@ -103,7 +103,7 @@ ENTER  & 6  &  &  &  \\
 stack is concerned nothing did: typing a number fills the
 \emph{number-input buffer} (NIM), and the stack is untouched until
 something commits it. \key{ENTER} is one such thing, and an operator is
-another --- which is why \texttt{4}~\cmdM{$\times$} is one row and not
+another --- which is why \texttt{4}~\cmd{$\times$} is one row and not
 two. The operator does both jobs at once: it commits the buffer exactly
 as \key{ENTER} would, lifting the typed value in and pushing the
 topmost register off the end of the stack, and then executes. Both
@@ -145,7 +145,7 @@ the fourth row possible. A percent command that consumed its base would
 need the price keyed a second time.
 
 \cmd{\%T} returns $X$ as a \emph{percentage of} $Y$ (also keeping
-$Y$). \cmdM{$\Delta$\%} returns the percentage change from $Y$ to $X$.
+$Y$). \cmd{$\Delta$\%} returns the percentage change from $Y$ to $X$.
 \cmd{\%MRR} computes the mean rate of return over $Z$ periods, with $Y$
 the start value and $X$ the end value. The full set lives in the
 \menu{FIN} menu.
@@ -160,7 +160,7 @@ state. There are three flavours, all in the \menu{I/O} menu:
 \item[\cmd{SAVE} / \cmd{LOAD}] write/read a single anonymous file
 \texttt{R47.sav} (or \texttt{C47.sav} on C47). \cmd{SAVE} requires a
 manual \cmd{LOAD} (or one of the category-specific loaders
-\cmdM{LOAD$\Sigma$}, \cmd{LOADP}, \cmd{LOADSS}, \cmd{LOADR},
+\cmd{LOAD$\Sigma$}, \cmd{LOADP}, \cmd{LOADSS}, \cmd{LOADR},
 \cmd{LOADV}) to restore.
 \item[\cmd{SAVEAUT}] writes \texttt{R47auto.sav}, which is loaded
 \emph{automatically} every time the firmware starts. This is your

@@ -44,8 +44,8 @@ $\to$ polar complex $2 \angle \pi/4$ below the others.
 \end{keyseq}
 
 You will end up with a polar-radian display because the third operand
-was polar-radian. To re-cast the result, use \cmdM{$\Rightarrow$DEG}
-(or \cmdM{$\to$RECT}).
+was polar-radian. To re-cast the result, use \cmd{$\Rightarrow$DEG}
+(or \cmd{$\to$RECT}).
 
 \section{Method 2 --- via the \menu{TRG} menu}
 
@@ -55,13 +55,13 @@ calculator's current mode. Particularly useful with mixed-format input:
 \begin{keyseq}
 \begin{enumerate}[leftmargin=*,nosep]
 \item in \gkey{CPX}, select rectangular mode using \gkey{F5}
-\item in \gkey{TRG}, locate \cmdM{$\to$R}, \cmdM{$\Rightarrow$DEG},
-\cmdM{$\Rightarrow$RAD}, \cmdM{$\Rightarrow$MUL$\pi$} (all in \menu{TRG});
+\item in \gkey{TRG}, locate \cmd{$\to$R}, \cmd{$\Rightarrow$DEG},
+\cmd{$\Rightarrow$RAD}, \cmd{$\Rightarrow$MUL$\pi$} (all in \menu{TRG});
 \item 0.5 \key{ENTER} 0.75 \fkey{COMPLEX}.
 \item 1.5 \key{ENTER} 30 \cmdmenu{$\Rightarrow$DEG} \fkey{COMPLEX}.
 \item 2 \key{ENTER} .25 \cmdmenu{$\Rightarrow$MUL$\pi$} \fkey{COMPLEX}.
 \item \key{$+$} twice to sum.
-\item Convert with \cmdM{$\Rightarrow$DEG}, \cmdM{$\to$RECT} as desired.
+\item Convert with \cmd{$\Rightarrow$DEG}, \cmd{$\to$RECT} as desired.
 \end{enumerate}
 \end{keyseq}
 
@@ -70,14 +70,14 @@ It is worth knowing which of the two things
 to a bare real it attaches a unit and leaves the number alone, which is
 the use above. Applied to a value that already carries an angle tag it
 \emph{converts}: a $\theta$ tagged as $0.25$ radians becomes
-$0.0796\,\pi$. The same holds for \cmdM{$\Rightarrow$DEG} and
-\cmdM{$\Rightarrow$RAD}.
+$0.0796\,\pi$. The same holds for \cmd{$\Rightarrow$DEG} and
+\cmd{$\Rightarrow$RAD}.
 
 The last complex entry step is interesting: because the angle is tagged as a
 multiple of $\pi$, the constructor honours the tag regardless of the
 current ADM. This is tagging in action.
 
-\section{Method 3 --- direct entry with \cmd{i} and \cmdM{i$\odot$}}
+\section{Method 3 --- direct entry with \cmd{i} and \cmd{i$\odot$}}
 
 The shortest path. Both constructors are f-shifted on the R47:
 \fkey{i} (rectangular) and \fkey{i$\odot$} (polar).
@@ -91,7 +91,7 @@ keys and soft-key labels are drawn.
 \item 1.5 \fkey{i$\odot$} 30 \key{ENTER}, with the angular mode set to
 \cmd{DEG}.
 \item 2 \fkey{i$\odot$} .25 \key{ENTER}, with the angular mode set to
-\cmdM{MUL$\pi$}.
+\cmd{MUL$\pi$}.
 \item \key{$+$} twice to sum.
 \end{enumerate}
 \end{keyseq}
@@ -125,12 +125,12 @@ Once the value is on the stack, the \menu{CPX} menu (\gkey{CPX}) provides:
 \cmd{Re}        & real part of $X$ \\
 \cmd{Im}        & imaginary part of $X$ \\
 \cmdi{"|x"|}{|x|}       & magnitude (\,$\sqrt{a^2+b^2}$\,) \\
-\cmdM{$\angle$}  & argument $\theta$ \\
+\cmd{$\angle$}  & argument $\theta$ \\
 \cmd{CONJ}      & complex conjugate \\
-\cmdM{Re$\rightleftarrows$Im} & swap real and imaginary parts \\
-\cmdM{$\to$RECT}, \cmdM{$\to$POLAR} & switch display format \\
-\cmdM{ℂ$\to$ℝ}    & strip imaginary part if zero \\
-\cmd{Re=0?}, \cmd{Im=0?}, \cmdM{Re$\neq$0?}, \cmdM{Im$\neq$0?} & component tests (in \menu{TEST} menu) \\
+\cmd{Re$\rightleftarrows$Im} & swap real and imaginary parts \\
+\cmd{$\to$RECT}, \cmd{$\to$POLAR} & switch display format \\
+\cmd{ℂ$\to$ℝ}    & strip imaginary part if zero \\
+\cmd{Re=0?}, \cmd{Im=0?}, \cmd{Re$\neq$0?}, \cmd{Im$\neq$0?} & component tests (in \menu{TEST} menu) \\
 \bottomrule
 \end{tabularx}
 
@@ -171,12 +171,12 @@ the conjugate has been confirmed.
 \section{Common pitfalls}
 
 \paragraph{Forgetting to switch ADM.} If your global ADM is degrees
-but you type a polar complex with the angle in radians (\cmdM{i$\odot$}
+but you type a polar complex with the angle in radians (\cmd{i$\odot$}
 of $\pi/4$), the calculator interprets $\pi/4$ as
 $45^\circ \cdot \pi/180 \approx 0.785^\circ$, not as a 45-degree
 angle. Either switch ADM beforehand, or tag the angle --- but tag the
-right number: \cmdM{$\Rightarrow$RAD} applies to the $0.785$ you typed,
-while \cmdM{$\Rightarrow$MUL$\pi$} applies to $0.25$, the multiple
+right number: \cmd{$\Rightarrow$RAD} applies to the $0.785$ you typed,
+while \cmd{$\Rightarrow$MUL$\pi$} applies to $0.25$, the multiple
 itself.
 
 \paragraph{The \texttt{j} surprise.} If \flag{CPX$\mathrm{j}$} is
@@ -187,7 +187,7 @@ same; only the display changes.
 
 \paragraph{Polar-radian display when you wanted polar-degrees.} The
 last-used unit \enquote{wins}. If your last polar input was in radians, the
-sum will display in radians. Use \cmdM{$\Rightarrow$DEG} after the sum
+sum will display in radians. Use \cmd{$\Rightarrow$DEG} after the sum
 to re-cast.
 
 \section{Seeing it all on the stack}
@@ -201,8 +201,8 @@ see \autoref{ch:programming}.)}}
 
 \begin{quote}\ttfamily
 0.5 i 0.75 ENTER       ; rectangular \\
-ENTER $\to$POLAR \cmdM{$\Rightarrow$DEG} ; polar-deg copy on top \\
-ENTER \cmdM{$\Rightarrow$RAD}            ; polar-rad copy on top \\
+ENTER $\to$POLAR \cmd{$\Rightarrow$DEG} ; polar-deg copy on top \\
+ENTER \cmd{$\Rightarrow$RAD}            ; polar-rad copy on top \\
 \end{quote}
 
 \noindent The stack now shows the same complex value three times in
@@ -265,8 +265,8 @@ $\to 80.27\,\text{mm}^2$. Round up to the next standard cable:
 
 \paragraph{Key takeaways:}
 \begin{itemize}[leftmargin=*,nosep]
-\item Once a number is in complex notation, \cmdM{$\to$POLAR} and
-\cmdM{$\to$RECT} affect display only --- internal storage is always
+\item Once a number is in complex notation, \cmd{$\to$POLAR} and
+\cmd{$\to$RECT} affect display only --- internal storage is always
 rectangular.
 \item Calculations are correct regardless of display format; polar
 and rectangular can be mixed freely.

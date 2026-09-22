@@ -51,26 +51,26 @@ The two behaviours are different functions sharing one name.
 \section{Default input type}\label{sec:default-input}
 
 The default type assigned to a \emph{closed} number is set by
-\cmdM{i\,LI/$\mathbb{R}$} and family, in \menu{MODE} on the C47 and
+\cmd{i\,LI/$\mathbb{R}$} and family, in \menu{MODE} on the C47 and
 \menu{PREF} on the R47:
 
 \begin{description}[style=nextline]
-\item[\cmdM{i\,LI/$\mathbb{R}$} (default)] Auto-recognition. A number entered
+\item[\cmd{i\,LI/$\mathbb{R}$} (default)] Auto-recognition. A number entered
 \emph{without} a decimal radix becomes a long integer; with a radix it
 becomes a real.
-\item[\cmdM{i\,$\mathbb{R}$}] Always real, even without a radix. 845
+\item[\cmd{i\,$\mathbb{R}$}] Always real, even without a radix. 845
 \key{ENTER} produces \texttt{845.000\ldots} rather than \texttt{845}.
-\item[\cmdM{i\,$\mathbb{C}$}] Every number is a complex with zero imaginary part;
+\item[\cmd{i\,$\mathbb{C}$}] Every number is a complex with zero imaginary part;
 327 \key{ENTER} produces $327 + 0\,\mathrm{i}$.
 \item[\cmd{i\,LI}] Every number is a long integer; the decimal point is
 ignored.
 \end{description}
 
-You can force complex input with \cmdM{i\,$\mathbb{C}$} or pure-real
-input with \cmdM{i\,$\mathbb{R}$} by toggling the appropriate setting.
+You can force complex input with \cmd{i\,$\mathbb{C}$} or pure-real
+input with \cmd{i\,$\mathbb{R}$} by toggling the appropriate setting.
 
 \begin{tip}
-The default \cmdM{i\,LI/$\mathbb{R}$} is almost always the right choice. Long
+The default \cmd{i\,LI/$\mathbb{R}$} is almost always the right choice. Long
 integer arithmetic stays exact (\cmdi{x"!}{x!} of 50 is exact), real
 arithmetic gives 34 digits of precision. Switch only if you have a
 specific reason.
@@ -279,15 +279,15 @@ gives a value in degrees:
 \begin{example}
 With ADM = \cmd{RAD}: \\
 30 \cmdmenu{$\Rightarrow$DEG}\mvia{\gkey{TRG}}{\fkey{F1}} \fkey{SIN} \\
-gives $0.5$. The \cmdM{$\Rightarrow$DEG} verb tags the $30$ on the stack
+gives $0.5$. The \cmd{$\Rightarrow$DEG} verb tags the $30$ on the stack
 as a degree value, so \cmd{SIN} interprets it correctly even though
 the global mode is radians. The tag persists across stores and recalls.
 \end{example}
 
 We come back to tagging in \autoref{ch:tagging}.
 
-Similarly, \emph{dates} (\cmdM{$x\to\mathbb{D}$}) and \emph{times}
-(\cmdM{H.MS$\to\mathbb{T}$}) are tagged types
+Similarly, \emph{dates} (\cmd{$x\to\mathbb{D}$}) and \emph{times}
+(\cmd{H.MS$\to\mathbb{T}$}) are tagged types
 distinct from real. Dates are entered/displayed in
 \texttt{DD.MM.YYYY}, \texttt{MM/DD/YYYY}, or \texttt{YYYY-MM-DD}
 according to flags \flag{DMY}/\flag{MDY}/\flag{YMD}; two-digit year
@@ -303,7 +303,7 @@ The R47 distinguishes three numeric flavours of time:
 \item an \emph{HMS-encoded} number: $8.30$ means \enquote{eight hours, thirty
 minutes} --- the integer part is hours, the first two decimals are
 minutes, the rest are seconds. This format works with the legacy HP-41
-conversion functions \cmdM{HR$\to$HMS} and \cmdM{HMS$\to$HR} found in
+conversion functions \cmd{HR$\to$HMS} and \cmd{HMS$\to$HR} found in
 \menu{CONV} \cmd{Misc:};
 \item a \emph{time tag} on the stack: a value of type \texttt{3}
 displayed as \texttt{8:30:00}.
@@ -321,12 +321,12 @@ The conversion verbs are summarised in Table~\ref{tab:time-conv}.
 \textbf{Cmd} & \textbf{Where} & \textbf{Effect} \\
 \midrule
 \gkey{.ms}      & alpha shortcut & In NIM, parses the input as HMS and stores as a time tag. \\
-\cmdM{H.MS$\to\mathbb{T}$} & catalog & Converts an HMS-encoded real to a time tag. \\
+\cmd{H.MS$\to\mathbb{T}$} & catalog & Converts an HMS-encoded real to a time tag. \\
 \cmd{.ms}       & on a closed real & \emph{Decimal hour} $\to$ time tag. So \texttt{8.5} \cmd{.ms} gives \texttt{8:30:00} (eight and a half hours). \\
-\cmdM{.ms$^{-1}$} & in \menu{CLK} menu & The inverse: converts an HMS-encoded number to decimal hours. \\
+\cmd{.ms$^{-1}$} & in \menu{CLK} menu & The inverse: converts an HMS-encoded number to decimal hours. \\
 \gkey{.d} & on a time tag & Strips the tag and returns the decimal-hour value. \\
-\cmdM{HR$\to$HMS} & \cmd{Misc:} & legacy HP-41 form, decimal $\to$ HMS-encoded. \\
-\cmdM{HMS$\to$HR} & \cmd{Misc:} & legacy HP-41 form, HMS-encoded $\to$ decimal. \\
+\cmd{HR$\to$HMS} & \cmd{Misc:} & legacy HP-41 form, decimal $\to$ HMS-encoded. \\
+\cmd{HMS$\to$HR} & \cmd{Misc:} & legacy HP-41 form, HMS-encoded $\to$ decimal. \\
 \bottomrule
 \end{tabular}
 \end{table}

@@ -689,7 +689,7 @@ gets tested. A body that leaves a result there and forgets to
 
 Use a count when the number of passes is known before the loop starts.
 \cmd{FOR} takes three values off the stack --- the start from $Z$, the
-end from $Y$ and the step from $X$, the same layout \cmdM{$\Sigma_n$}
+end from $Y$ and the step from $X$, the same layout \cmd{$\Sigma_n$}
 uses --- and counts in a register or variable you name:
 
 \begin{quote}\ttfamily
@@ -783,8 +783,8 @@ squeezing a short loop into the fewest steps \\
 
 \subsection{Programmable sums and products}
 
-\cmdM{$\Sigma_n$}, \cmdM{$\Pi_n$} (real) and \cmdM{i$\Sigma_n$},
-\cmdM{i$\Pi_n$} (integer) iterate over an integer range and
+\cmd{$\Sigma_n$}, \cmd{$\Pi_n$} (real) and \cmd{i$\Sigma_n$},
+\cmd{i$\Pi_n$} (integer) iterate over an integer range and
 accumulate the sum or product of a user-supplied function chosen via
 the \menu{TamLblOnly} menu. With $Z, Y, X = $ start, stop, step:
 
@@ -798,12 +798,12 @@ $p = 0.4$ in variable \texttt{P}, and key in the summand $n\cdot p^n$:
 gives $\approx 1.111\,1$ as expected.
 \end{example}
 
-The integer variants \cmdM{i$\Sigma_n$} and \cmdM{i$\Pi_n$} keep the
+The integer variants \cmd{i$\Sigma_n$} and \cmd{i$\Pi_n$} keep the
 result as a long integer when both inputs and intermediate values are
 integers --- handy for combinatorial sums.
 
 \begin{tip}
-During each iteration of \cmdM{$\Sigma_n$} / \cmdM{$\Pi_n$}, the
+During each iteration of \cmd{$\Sigma_n$} / \cmd{$\Pi_n$}, the
 current index $n$ is pre-loaded into all four stack levels
 (T = Z = Y = X = $n$). This lets the iteration body freely consume
 $n$ off X while keeping a copy elsewhere via \cmdi{RCL}{RCL\,T},
@@ -844,8 +844,8 @@ early and what that costs.
 \]
 With $n = 30$, $p = 2$, 100 terms give 25 digits;
 $p = 4$ gives full 34-digit precision. Implementation uses three
-small RPN programs that each \cmdM{$\Sigma_n$}-iterate over the
-appropriate range, illustrating how nested \cmdM{$\Sigma_n$} calls
+small RPN programs that each \cmd{$\Sigma_n$}-iterate over the
+appropriate range, illustrating how nested \cmd{$\Sigma_n$} calls
 re-use the calculator's stack-pre-load discipline:
 
 \begin{example}
@@ -1377,8 +1377,8 @@ notes are listed below.
 \begin{itemize}[leftmargin=*,nosep]
 \item Long-integer, fraction, date, time, and tagged-angle data
 types (\autoref{ch:datatypes}).
-\item Programmable sums and products: \cmdM{$\Sigma_n$}, \cmdM{$\Pi_n$},
-\cmdM{i$\Sigma_n$}, \cmdM{i$\Pi_n$} (\autoref{sec:diftrue}'s
+\item Programmable sums and products: \cmd{$\Sigma_n$}, \cmd{$\Pi_n$},
+\cmd{i$\Sigma_n$}, \cmd{i$\Pi_n$} (\autoref{sec:diftrue}'s
 neighbouring section).
 \item The equation editor (\autoref{ch:equations}) with symbolic
 differentiation \cmd{f'}, \cmdi{f""}{f"} and complex-plane plotting
