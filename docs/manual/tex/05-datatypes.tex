@@ -148,7 +148,7 @@ calculation immediately, with the appropriate error code (4 or 5).
 Complex numbers occupy a single stack register, not two. They are
 displayed in either rectangular form ($a + b\bm{i}$ or
 $a + b \bm{j}$ depending on \flag{CPX$\bm{j}$}) or polar form
-($r \angle \theta$, with $\theta$ in the current ADM). Toggle with
+($r$\,$\measuredangle$\,$\theta$, with $\theta$ in the current ADM). Toggle with
 \cmd{POLAR}/\cmd{RECT} or via \menu{CPX}.
 
 There are several ways to type a complex number; each user picks a
@@ -159,7 +159,7 @@ favourite (\autoref{ch:complex-workflows} works through them all):
 the simplest rectangular form. Type \texttt{1 $\bm{i}$ 2 ENTER} for
 $1+2\,{\bm{i}}$.
 \item[\cmd{$\bm{i}_\odot$}] (\cmd{$\bm{j}_\odot$} when \flag{CPX$\bm{j}$}) --
-polar form. \texttt{1.5 $\bm{i}_\odot$ 30 ENTER} for $1.5 \angle 30$ in
+polar form. \texttt{1.5 $\bm{i}_\odot$ 30 ENTER} for $1.5\,\measuredangle\,30$ in
 the current ADM.
 \item[\fkey{COMPLEX}] -- consume two stack values and
 combine them into a complex. The most HP-42S-compatible.
@@ -196,7 +196,7 @@ behaviour.
 \subsection{Polar versus rectangular display}
 
 A complex number tagged \emph{polar} displays as
-\texttt{r $\angle$ $\theta$}; tagged \emph{rectangular} as
+\texttt{$r$\,$\measuredangle$\,$\theta$}; tagged \emph{rectangular} as
 \texttt{$a + b\bm{i}$}. The TAG decides display, not arithmetic ---
 the calculator uses 34-digit rectangular arithmetic internally and
 re-tags on the way out. Conversion between tags is essentially free.

@@ -11,14 +11,14 @@ four different ways to do it. The example is taken from
 
 \begin{itemize}[nosep]
 \item $0.5 + 0.75\bm{i}$ (rectangular)
-\item $1.5 \angle 30^\circ$ (polar, degrees)
-\item $2 \angle \pi/4$ (polar, radians)
+\item $1.5\,\measuredangle\,30^\circ$ (polar, degrees)
+\item $2\,\measuredangle\,\pi/4$ (polar, radians)
 \end{itemize}
 
 The expected sum, displayed in rectangular form, is roughly
 $3.213 + 2.914\bm{i}$; in polar with degrees, roughly
-$4.338 \angle 42.206^\circ$; in polar with radians, roughly
-$4.338 \angle 0.737\,\mathrm{rad}$.
+$4.338\,\measuredangle\,42.206^\circ$; in polar with radians, roughly
+$4.338\,\measuredangle\,0.737\,\mathrm{rad}$.
 
 There are at least four routes to the same answer. They are all
 equivalent --- the choice is a matter of personal style.
@@ -35,10 +35,10 @@ about to enter, then assemble with \fkey{COMPLEX}.
 $\to$ rectangular complex $0.5 + 0.75\bm{i}$ on the stack.
 \item \gkey{CPX}, set \cmdmenu{POLAR}.
 \item 1.5 \key{ENTER} 30 \fkey{COMPLEX}\\
-$\to$ polar complex $1.5 \angle 30^\circ$ below the first.
+$\to$ polar complex $1.5\,\measuredangle\,30^\circ$ below the first.
 \item Switch ADM to radians (\cmd{RAD}).
 \item 2 \fkey{$\pi$} 4 \key{$\div$} \fkey{COMPLEX}\\
-$\to$ polar complex $2 \angle \pi/4$ below the others.
+$\to$  polar complex $2\,\measuredangle\,\pi/4$ below the others.
 \item \key{$+$} twice to sum.
 \end{enumerate}
 \end{keyseq}
@@ -125,7 +125,7 @@ Once the value is on the stack, the \menu{CPX} menu (\gkey{CPX}) provides:
 \cmd{Re}        & real part of $X$ \\
 \cmd{Im}        & imaginary part of $X$ \\
 \cmdi{"|x"|}{|x|}       & magnitude (\,$\sqrt{a^2+b^2}$\,) \\
-\cmd{$\angle$}  & argument $\theta$ \\
+\cmd{$\measuredangle$}  & argument $\theta$ \\
 \cmd{CONJ}      & complex conjugate \\
 \cmd{Re$\rightleftarrows$Im} & swap real and imaginary parts \\
 \cmd{$\to$RECT}, \cmd{$\to$POLAR} & switch display format \\
@@ -231,7 +231,7 @@ TRG F1 DEG           ; angles in degrees \\
 CPX F5 RECT          ; rectangular output
 \end{quote}
 
-\textbf{Source impedance at 132\,kV} (4.619 $\Omega\angle 84.29°$):
+\textbf{Source impedance at 132\,kV} (4.619 $\Omega\;\measuredangle\;84.29°$):
 \begin{quote}\ttfamily
 132 EEX 3 ENTER\quad 3 $\sqrt{x}$ $\div$\quad 16.5 EEX 3 $\div$\quad 10 ATAN COMPLEX
 \end{quote}
@@ -247,7 +247,7 @@ $\to 0.02872 + \bm{j}\!\cdot\!0.2872\;\Omega$.
 \begin{quote}\ttfamily
 33 EEX 3\quad $x^2$\quad 80 EEX 6 $\div$\quad 11 \%\quad 28.67 ATAN COMPLEX\quad STO 'zt33'
 \end{quote}
-$\to 1.497\;\Omega\angle 88.00°$.
+$\to 1.497\;\Omega\;\measuredangle\;88.00°$.
 
 \textbf{Fault current at 33\,kV} ($I = (V/\sqrt{3})/(Z_s + Z_t)$):
 \begin{quote}\ttfamily
