@@ -724,6 +724,38 @@ const char *getRoundModeName(uint16_t RM, bool_t abbreviated) {
 
 
 
+bool_t displayRoundActive(void) {
+  return currentMenu() == -MNU_DRM;
+}
+
+
+
+void fnGetDisplayRoundingMode(uint16_t unusedButMandatoryParameter) {
+  fnIntInputLongint(displayRoundingMode);
+  temporaryInformation = TI_DISPLAY_ROUNDING_MODE;
+}
+
+
+
+void fnSetDisplayRoundingModeM(uint16_t unusedButMandatoryParameter) {
+  showSoftmenu(-MNU_DRM);
+}
+
+
+
+void fnSetDisplayRoundingModeRegist(uint16_t regist) {
+  uint32_t value;
+  if(getRegisterAsUint32Param(regist, &value) && value <= RM_FLOOR) {
+    displayRoundingMode = value;
+    temporaryInformation = TI_DISPLAY_ROUNDING_MODE;
+  }
+  else if(lastErrorCode == ERROR_NONE) {
+    displayCalcErrorMessage(ERROR_OUT_OF_RANGE, ERR_REGISTER_LINE, REGISTER_X);
+  }
+}
+
+
+
 void fnGetRoundingMode(uint16_t unusedButMandatoryParameter) {
   fnIntInputLongint(roundingMode);
   temporaryInformation = TI_ROUNDING_MODE;
@@ -732,6 +764,11 @@ void fnGetRoundingMode(uint16_t unusedButMandatoryParameter) {
 
 
 void fnSetRoundingMode(uint16_t RM) {
+  if(displayRoundActive()) {
+    displayRoundingMode = RM;
+    temporaryInformation = TI_DISPLAY_ROUNDING_MODE;
+    return;
+  }
   roundingMode = RM;
   temporaryInformation = TI_ROUNDING_MODE;
 }
@@ -1630,6 +1667,7 @@ void resetOtherConfigurationStuff(bool_t allowUserKeys) {
   displayFormat = DF_ALL;
   displayFormatDigits = 3;
   timeDisplayFormatDigits = 0;
+  displayRoundingMode = DRM_DFLT;
 
   shortIntegerMode = SIM_2COMPL;                              //64:2
   fnSetWordSize(64);

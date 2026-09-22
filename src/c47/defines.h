@@ -1718,6 +1718,7 @@ static inline uint8_t regCtoKS(const int16_t regC) {
 #define RM_DOWN                                    4
 #define RM_CEIL                                    5
 #define RM_FLOOR                                   6
+#define DRM_DFLT                          RM_HALF_UP
 
 // Calc mode 5 bits
 #define CM_NORMAL                                  0 // Normal operation
@@ -1956,6 +1957,7 @@ static inline uint8_t regCtoKS(const int16_t regC) {
 #define TI_DATA_LOADED                           143
 #define TI_DATA_SAVED                            144
 #define TI_DERIV_STEP                            145
+#define TI_DISPLAY_ROUNDING_MODE                 153
 
 #define TI_ALGDEP_POLY                           147
 #define TI_ROUNDING_MODE                         148
