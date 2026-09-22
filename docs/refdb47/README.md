@@ -1,7 +1,9 @@
 # RefDB47 data and checkers
 
 Reference tables parsed from this repository's own firmware source, plus
-the two scripts that check a LaTeX document against them.
+the scripts that check a LaTeX document against them.
+[`usage.md`](usage.md) beside this file is the long-form reference: each
+macro, each checker finding, and what to do about it.
 
 Both document families under `docs/` use this directory. Nothing here is
 specific to either one: the checkers validate the *vocabulary* the notes

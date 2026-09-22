@@ -673,6 +673,7 @@ TO_QSPI static const numStr NumMsg[] = { { "^0" }, { "^1" }, { "^2" }, { "^3" },
           stringCopy(asmBuffer + stringByteLength(asmBuffer), indexOfItems[item].itemSoftmenuName);
 
           softmenuStack[0].firstItem = findFirstItem(asmBuffer);
+          doRefreshSoftMenu = true;                            // the search moved the menu to another page, and btnReleased leaves it protected
           setCatalogLastPos();
           fnTimerStart(TO_ASM_ACTIVE, TO_ASM_ACTIVE, 3000);
           light_ASB_icon();

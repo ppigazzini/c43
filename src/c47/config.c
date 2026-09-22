@@ -2298,6 +2298,7 @@ void runDMCPmenu(uint16_t confirmation) {
 //      #endif // PC_BUILD
       run_menu_item_sys(MI_DMCP_MENU);
       clearScreen(200);
+      screenUpdatingMode = SCRUPD_AUTO;
     }
   #endif //DMCP_BUILD
 }
@@ -2311,6 +2312,7 @@ void activateUSBdisk(uint16_t confirmation) {
       cancelFilename = true;
       run_menu_item_sys(MI_MSC);
       clearScreen(201);
+      screenUpdatingMode = SCRUPD_AUTO;
     }
   #endif //DMCP_BUILD
 }

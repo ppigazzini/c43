@@ -124,14 +124,32 @@ The R47 is able to export data of any type to a text based file
 where it can be processed on a PC, such as being read by a
 user program or imported to a spreadsheet.
 
-The export command is \cmd{EXPreg} (\menuati{I/O}{I/O.2}{F1}).  It prompts for which
-register is to be exported and then which file name is the target.
+Eight verbs write such a file and a ninth loads it back, all of them on
+page~2 of \menu{I/O}: the register exports and the import on the
+unshifted row, the three flag exports on the \fkey{} row. Each prompts
+for a file name; those that take an operand prompt for it first.
 
-The R47 can also import data of the same format.  The import command is
-\cmd{IMPORTr}, also in \menu{I/O}.  % exact position: \menuati{I/O}{I/O.2}{F6}
-It prompts for the file name; the file itself names the destination of
-each register it carries, so an import restores to the registers and
-variables it was written from.
+\begin{tabularx}{\textwidth}{llX}
+\toprule
+\textbf{Key} & \textbf{Where} & \textbf{What it writes} \\
+\midrule
+\cmd{EXPreg}  & \menuati{I/O}{I/O.2}{F1}   & one register or named variable, named by its operand \\
+\cmd{EXPstk}  & \menuati{I/O}{I/O.2}{F2}   & the stack registers, four of them or eight \\
+\cmd{EXPltr}  & \menuati{I/O}{I/O.2}{F3}   & the lettered registers, \R{X} to \R{W} \\
+\cmd{EXPnrg}  & \menuati{I/O}{I/O.2}{F4}   & a count $n$, 1 to 126: \R{00} to \R{$n-1$} \\
+\cmd{EXPxfnx} & \menuati{I/O}{I/O.2}{F5}   & the XFN register $X$, at its extended precision \\
+\cmd{EXPFLn}  & \menuati{I/O}{I/O.2}{f F1} & a count $n$, 1 to 112: global flags 00 to $n-1$ \\
+\cmd{EXPLFLn} & \menuati{I/O}{I/O.2}{f F2} & a count $n$, 1 to 32: local flags .00 to .$n-1$ of the open program \\
+\cmd{EXPSFL}  & \menuati{I/O}{I/O.2}{f F3} & the system flags that have a catalogue name; one without a name is omitted \\
+\midrule
+\cmd{IMPORTr} & \menuati{I/O}{I/O.2}{F6}   & loads a data file, whatever sections it contains \\
+\bottomrule
+\end{tabularx}
+
+\noindent A file names the destination of everything in it, so an
+import restores to the registers, variables and flags it was written
+from. One file can contain both a register section and a flag section;
+\refan{0025} gives the layout of each.
 
 All data types are supported, including long integers, real or complex matrices,
 complex numbers, and timestamps.  The rules for representing each data type

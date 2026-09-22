@@ -118,7 +118,7 @@ void drawBattery(uint16_t voltage);
     lcd_fill_rect(x, 0, X_REAL_COMPLEX - x, 20, LCD_SET_VALUE);
 
 
-    if(Y_SHIFT == 0 && X_SHIFT < 200) {
+    if(!shiftOnTline && X_SHIFT < 200) {
       showShiftState();
     }
     return true;
@@ -820,6 +820,8 @@ void drawBattery(uint16_t voltage) {
       return;
     }
 
+    updateShiftOnTline();                                  // the indicator's place below comes from this value, so it is worked out first
+
     #if (DEBUG_INSTEAD_STATUS_BAR == 1)
       char statusMessage[100];
       char catalogstr[10];
@@ -844,7 +846,7 @@ void drawBattery(uint16_t voltage) {
         lcd_fill_rect(0, 0, 158, 20, LCD_SET_VALUE);
       }
       showDateTime();
-      if(Y_SHIFT==0 && X_SHIFT<200) {
+      if(!shiftOnTline && X_SHIFT<200) {
         showShiftState();
       }
       if(GRAPHMODE) {                      // With graph displayed, only update the time, as the other items are clashing with the graph display screen
@@ -878,7 +880,7 @@ void drawBattery(uint16_t voltage) {
       }
       showHideSerialIO();
       showHidePrinter();
-      if(Y_SHIFT==0 && X_SHIFT >300) {
+      if(!shiftOnTline && X_SHIFT >300) {
         showShiftState();
       }
       showHideUserMode();

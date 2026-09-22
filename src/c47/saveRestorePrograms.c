@@ -567,7 +567,9 @@ void _exportProgram(uint16_t label, ioFilePath_t path) {
 
     #if defined(DMCP_BUILD)
       // Don't pass through if the power is insufficient
-      if(power_check_screen()) {
+      bool_t lowPower = power_check_screen();
+      screenUpdatingMode = SCRUPD_AUTO;
+      if(lowPower) {
         return;
       }
     #endif // DMCP_BUILD
@@ -618,7 +620,9 @@ void _saveProgram(uint16_t label, ioFilePath_t path) {
 
     #if defined(DMCP_BUILD)
       // Don't pass through if the power is insufficient
-      if(power_check_screen()) {
+      bool_t lowPower = power_check_screen();
+      screenUpdatingMode = SCRUPD_AUTO;
+      if(lowPower) {
         return;
       }
     #endif // DMCP_BUILD
