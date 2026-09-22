@@ -3569,7 +3569,7 @@ static void displayLRtemporaryInformation(char *prefix1, char *prefix2, char *pr
         }
       }
 
-      else if(temporaryInformation == TI_ROUNDING_MODE && regist == REGISTER_X) {
+      else if(temporaryInformation == TI_ROUNDING_MODE_ONLY && regist == REGISTER_X) {
         _fnShowRModeTI(prefix, &prefixWidth);
         showString(prefix, &standardFont, 1, Y_POSITION_OF_REGISTER_X_LINE + TEMPORARY_INFO_OFFSET + 6, vmNormal, true, true);
       }
@@ -4274,6 +4274,10 @@ static void displayLRtemporaryInformation(char *prefix1, char *prefix2, char *pr
         else if(getRegisterDataType(regist) == dtReal34) {
           if(temporaryInformation == TI_COPY_FROM_SHOW && regist == REGISTER_X) {
             _fnShowRecallTI(prefix, &prefixWidth);
+          }
+
+          else if(temporaryInformation == TI_ROUNDING_MODE && regist == REGISTER_X) {
+            _fnShowRModeTI(prefix, &prefixWidth);
           }
 
           else if(temporaryInformation == TI_THETA_RADIUS) {
@@ -5303,6 +5307,10 @@ static void displayLRtemporaryInformation(char *prefix1, char *prefix2, char *pr
 
           if(temporaryInformation == TI_COPY_FROM_SHOW && regist == REGISTER_X) {
             _fnShowRecallTI(prefix, &prefixWidth);
+          }
+
+          else if(temporaryInformation == TI_ROUNDING_MODE && regist == REGISTER_X) {
+            _fnShowRModeTI(prefix, &prefixWidth);
           }
 
           else if(temporaryInformation == TI_SOLVER_VARIABLE) {
