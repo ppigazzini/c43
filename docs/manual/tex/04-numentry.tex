@@ -286,8 +286,8 @@ the global mode is radians. The tag persists across stores and recalls.
 
 We come back to tagging in \autoref{ch:tagging}.
 
-Similarly, \emph{dates} (\cmd{$x\to\mathbb{D}$}) and \emph{times}
-(\cmd{H.MS$\to\mathbb{T}$}) are tagged types
+Similarly, \emph{dates} (\cmd{$x${\to}$\mathbb{D}$}) and \emph{times}
+(\cmd{H.MS{\to}$\mathbb{T}$}) are tagged types
 distinct from real. Dates are entered/displayed in
 \texttt{DD.MM.YYYY}, \texttt{MM/DD/YYYY}, or \texttt{YYYY-MM-DD}
 according to flags \flag{DMY}/\flag{MDY}/\flag{YMD}; two-digit year
@@ -303,7 +303,7 @@ The R47 distinguishes three numeric flavours of time:
 \item an \emph{HMS-encoded} number: $8.30$ means \enquote{eight hours, thirty
 minutes} --- the integer part is hours, the first two decimals are
 minutes, the rest are seconds. This format works with the legacy HP-41
-conversion functions \cmd{HR$\to$HMS} and \cmd{HMS$\to$HR} found in
+conversion functions \cmd{HR{\to}HMS} and \cmd{HMS{\to}HR} found in
 \menu{CONV} \cmd{Misc:};
 \item a \emph{time tag} on the stack: a value of type \texttt{3}
 displayed as \texttt{8:30:00}.
@@ -321,12 +321,12 @@ The conversion verbs are summarised in Table~\ref{tab:time-conv}.
 \textbf{Cmd} & \textbf{Where} & \textbf{Effect} \\
 \midrule
 \gkey{.ms}      & alpha shortcut & In NIM, parses the input as HMS and stores as a time tag. \\
-\cmd{H.MS$\to\mathbb{T}$} & catalog & Converts an HMS-encoded real to a time tag. \\
-\cmd{.ms}       & on a closed real & \emph{Decimal hour} $\to$ time tag. So \texttt{8.5} \cmd{.ms} gives \texttt{8:30:00} (eight and a half hours). \\
+\cmd{H.MS{\to}$\mathbb{T}$} & catalog & Converts an HMS-encoded real to a time tag. \\
+\cmd{.ms}       & on a closed real & \emph{Decimal hour} {\to} time tag. So \texttt{8.5} \cmd{.ms} gives \texttt{8:30:00} (eight and a half hours). \\
 \cmd{.ms$^{-1}$} & in \menu{CLK} menu & The inverse: converts an HMS-encoded number to decimal hours. \\
 \gkey{.d} & on a time tag & Strips the tag and returns the decimal-hour value. \\
-\cmd{HR$\to$HMS} & \cmd{Misc:} & legacy HP-41 form, decimal $\to$ HMS-encoded. \\
-\cmd{HMS$\to$HR} & \cmd{Misc:} & legacy HP-41 form, HMS-encoded $\to$ decimal. \\
+\cmd{HR{\to}HMS} & \cmd{Misc:} & legacy HP-41 form, decimal {\to} HMS-encoded. \\
+\cmd{HMS{\to}HR} & \cmd{Misc:} & legacy HP-41 form, HMS-encoded {\to} decimal. \\
 \bottomrule
 \end{tabular}
 \end{table}

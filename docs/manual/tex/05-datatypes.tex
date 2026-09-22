@@ -170,7 +170,7 @@ WP\,43-compatible style.
 
 A complex number on the stack carries both a polar/rectangular tag
 \emph{and} an ADM tag (when polar). Both tags are stored alongside the
-value. The verbs \cmd{$\to$RECT} and \cmd{$\to$POLAR} change the tag
+value. The verbs \cmd{{\to}RECT} and \cmd{{\to}POLAR} change the tag
 without changing the underlying complex value; the verbs
 \cmd{$\Rightarrow$DEG}, \cmd{$\Rightarrow$RAD}, \cmd{$\Rightarrow$GRAD},
 \cmd{$\Rightarrow$MUL$\pi$} have a richer behaviour: applied to a
@@ -244,12 +244,12 @@ editing (\cmd{M.EDIT}), inversion ($[M]^{-1}$),
 LU/QR decomposition (\cmd{M.LU}, \cmd{M.QR}), determinant, eigenvalues
 (\cmd{EIGVAL}, \cmd{EIGVEC}), simultaneous-equation solver
 (\cmd{SIM\_EQ}), and the dot/cross products. 3D vectors carry an
-optional rectangular/cylindrical/spherical tag (\cmd{$\to$CYL},
-\cmd{$\to$SPH}); see \autoref{ch:matrix} for a full treatment.
+optional rectangular/cylindrical/spherical tag (\cmd{{\to}CYL},
+\cmd{{\to}SPH}); see \autoref{ch:matrix} for a full treatment.
 
 Strings are first-class stack objects (\cmd{TYPE} returns 5). They
-are created from alpha input or from numbers via \cmd{x$\to\alpha$};
-\cmd{$\alpha\to$x} parses a string back to a number when possible.
+are created from alpha input or from numbers via \cmd{x{\to}$\alpha$};
+\cmd{$\alpha${\to}x} parses a string back to a number when possible.
 String operations (concatenation with \cmd{STO+}, length with
 \cmd{$\alpha$LENG}, search with \cmd{$\alpha$POS}, slice with
 \cmd{$\alpha$SL}/\cmd{$\alpha$SR}) live in the \cmd{α.FN} menu.

@@ -32,20 +32,20 @@ about to enter, then assemble with \fkey{COMPLEX}.
 \begin{enumerate}[leftmargin=*,nosep]
 \item \gkey{CPX}, set \cmdmenu{RECT}; \gkey{TRG}, set \cmdmenu{DEG}.
 \item 0.5 \key{ENTER} 0.75 \fkey{COMPLEX}\\
-$\to$ rectangular complex $0.5 + 0.75\bm{i}$ on the stack.
+{\to} rectangular complex $0.5 + 0.75\bm{i}$ on the stack.
 \item \gkey{CPX}, set \cmdmenu{POLAR}.
 \item 1.5 \key{ENTER} 30 \fkey{COMPLEX}\\
-$\to$ polar complex $1.5\,\measuredangle\,30^\circ$ below the first.
+{\to} polar complex $1.5\,\measuredangle\,30^\circ$ below the first.
 \item Switch ADM to radians (\cmd{RAD}).
 \item 2 \fkey{$\pi$} 4 \key{$\div$} \fkey{COMPLEX}\\
-$\to$  polar complex $2\,\measuredangle\,\pi/4$ below the others.
+{\to} polar complex $2\,\measuredangle\,\pi/4$ below the others.
 \item \key{$+$} twice to sum.
 \end{enumerate}
 \end{keyseq}
 
 You will end up with a polar-radian display because the third operand
 was polar-radian. To re-cast the result, use \cmd{$\Rightarrow$DEG}
-(or \cmd{$\to$RECT}).
+(or \cmd{{\to}RECT}).
 
 \section{Method 2 --- via the \menu{TRG} menu}
 
@@ -55,13 +55,13 @@ calculator's current mode. Particularly useful with mixed-format input:
 \begin{keyseq}
 \begin{enumerate}[leftmargin=*,nosep]
 \item in \gkey{CPX}, select rectangular mode using \gkey{F5}
-\item in \gkey{TRG}, locate \cmd{$\to$R}, \cmd{$\Rightarrow$DEG},
+\item in \gkey{TRG}, locate \cmd{{\to}R}, \cmd{$\Rightarrow$DEG},
 \cmd{$\Rightarrow$RAD}, \cmd{$\Rightarrow$MUL$\pi$} (all in \menu{TRG});
 \item 0.5 \key{ENTER} 0.75 \fkey{COMPLEX}.
 \item 1.5 \key{ENTER} 30 \cmdmenu{$\Rightarrow$DEG} \fkey{COMPLEX}.
 \item 2 \key{ENTER} .25 \cmdmenu{$\Rightarrow$MUL$\pi$} \fkey{COMPLEX}.
 \item \key{$+$} twice to sum.
-\item Convert with \cmd{$\Rightarrow$DEG}, \cmd{$\to$RECT} as desired.
+\item Convert with \cmd{$\Rightarrow$DEG}, \cmd{{\to}RECT} as desired.
 \end{enumerate}
 \end{keyseq}
 
@@ -128,8 +128,8 @@ Once the value is on the stack, the \menu{CPX} menu (\gkey{CPX}) provides:
 \cmd{$\measuredangle$}  & argument $\theta$ \\
 \cmd{CONJ}      & complex conjugate \\
 \cmd{Re$\rightleftarrows$Im} & swap real and imaginary parts \\
-\cmd{$\to$RECT}, \cmd{$\to$POLAR} & switch display format \\
-\cmd{ℂ$\to$ℝ}    & strip imaginary part if zero \\
+\cmd{{\to}RECT}, \cmd{{\to}POLAR} & switch display format \\
+\cmd{ℂ{\to}ℝ}    & strip imaginary part if zero \\
 \cmd{Re=0?}, \cmd{Im=0?}, \cmd{Re$\neq$0?}, \cmd{Im$\neq$0?} & component tests (in \menu{TEST} menu) \\
 \bottomrule
 \end{tabularx}
@@ -201,7 +201,7 @@ see \autoref{ch:programming}.)}}
 
 \begin{quote}\ttfamily
 0.5 $\bm{i}$ 0.75 ENTER       ; rectangular \\
-ENTER $\to$POLAR \cmd{$\Rightarrow$DEG} ; polar-deg copy on top \\
+ENTER \cmd{{\to}POLAR} \cmd{$\Rightarrow$DEG} ; polar-deg copy on top \\
 ENTER \cmd{$\Rightarrow$RAD}            ; polar-rad copy on top \\
 \end{quote}
 
@@ -218,8 +218,8 @@ $X/R = 10$; the transformer has impedance 11\,\% at $X/R = 28.67$;
 the back-up protection clears a fault in 0.5\,s.
 
 The calculation chains: source impedance referred to 33\,kV side
-$\to$ added to transformer impedance $\to$ short-circuit current
-at the 33\,kV side $\to$ minimum cable cross-section via the
+{\to} added to transformer impedance {\to} short-circuit current
+at the 33\,kV side {\to} minimum cable cross-section via the
 adiabatic equation $A = \sqrt{I^2 t}/94$.
 
 \begin{example}
@@ -265,8 +265,8 @@ $\to 80.27\,\text{mm}^2$. Round up to the next standard cable:
 
 \paragraph{Key takeaways:}
 \begin{itemize}[leftmargin=*,nosep]
-\item Once a number is in complex notation, \cmd{$\to$POLAR} and
-\cmd{$\to$RECT} affect display only --- internal storage is always
+\item Once a number is in complex notation, \cmd{{\to}POLAR} and
+\cmd{{\to}RECT} affect display only --- internal storage is always
 rectangular.
 \item Calculations are correct regardless of display format; polar
 and rectangular can be mixed freely.
@@ -281,5 +281,5 @@ exercise \cmd{SIG} formatting.
 (C47 keystrokes for the same problem differ slightly --- consult
 App Note 001a for the side-by-side comparison, including the use of
 the C47 Prefix menu with multipliers \texttt{.k} and \texttt{.M}, and
-the alternative real-number formulation with \cmdmenuM{$\to$R}/%
-\cmdmenuM{$\to$P} when complex notation is not used.)
+the alternative real-number formulation with \cmdmenuM{{\to}R}/%
+\cmdmenuM{{\to}P} when complex notation is not used.)
