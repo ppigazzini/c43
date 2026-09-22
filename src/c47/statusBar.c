@@ -751,25 +751,34 @@ void drawBattery(uint16_t voltage) {
   #if (DEBUG_INSTEAD_STATUS_BAR == 1)
     return;
   #endif // (DEBUG_INSTEAD_STATUS_BAR == 1)
-  uint16_t vv = (uint16_t)(min(max(voltage - 2000, 0), 3100) / (float)(((float)3100 - 2000.0f)/(float)(DY_BATTERY))); //draw a battery, full at 3.1V empty at 2V
+  const uint16_t level = (min(max(voltage, 2000), 3100) - 2000) * (DY_BATTERY - 2) / 1100;   // the bar stands between the cap and the floor, so 19 readings from empty at 2 V to full at 3.1 V
 
-  const uint16_t drawnState = vv | (voltage > 2750 ? 0x100 : 0);    // the drawn pixels depend on the bar level and the 2750 threshold only
-  if(drawnState == SBbatteryLastShown) {
+  if(level == SBbatteryLastShown) {
     return;
   }
-  SBbatteryLastShown = drawnState;
+  SBbatteryLastShown = level;
 
-  lcd_fill_rect(X_BATTERY, 0, 11, 20, LCD_SET_VALUE);
-  for(uint16_t ii = min(vv-1, DY_BATTERY-1); ii <= DY_BATTERY-1; ii++) {
-    if(ii%2 == 0) { //draw outline
-      setBlackPixel(ii < DY_BATTERY-3 ?  X_BATTERY + 0 : X_BATTERY + 2                           , (DY_BATTERY-1)-ii);
-      setBlackPixel(ii < DY_BATTERY-3 ?  X_BATTERY + DX_BATTERY + 0 : X_BATTERY + DX_BATTERY - 2 , (DY_BATTERY-1)-ii);
+  lcd_fill_rect(X_BATTERY, 0, 11, DY_BATTERY, LCD_SET_VALUE);
+  for(uint16_t y = 0; y < DY_BATTERY; y++) {
+    const uint16_t left = (y <= 2) ? 2 : 0, right = (y <= 2) ? DX_BATTERY - 2 : DX_BATTERY;  // the neck stands two pixels in from each side
+    if(y == 0 || y == DY_BATTERY - 1 || y >= DY_BATTERY - 1 - level) {                       // the cap, the floor and the bar itself are solid
+      for(uint16_t x = left; x <= right; x++) {
+        setBlackPixel(X_BATTERY + x, y);
+      }
     }
-  }
-  for(uint16_t ii = 0; ii <= min(vv, DY_BATTERY-1); ii++) { //draw voltage
-    for(uint16_t jj = 0; jj <= DX_BATTERY; jj++) {
-      if(min(vv, DY_BATTERY)-ii > (voltage > 2750 ? 2 : 1) || (jj>1 && jj<DX_BATTERY-1)) {
-        setBlackPixel(X_BATTERY + jj, (DY_BATTERY-1)-ii);
+    else {
+      if(y == 3) {
+        for(uint16_t x = 0; x <= 2; x++) {                                                   // the shoulder, three pixels to each side
+          setBlackPixel(X_BATTERY + x, y);
+          setBlackPixel(X_BATTERY + DX_BATTERY - x, y);
+        }
+      }
+      else {
+        setBlackPixel(X_BATTERY + left, y);
+        setBlackPixel(X_BATTERY + right, y);
+      }
+      if(y >= 5 && y <= 16) {
+        setBlackPixel(X_BATTERY + DX_BATTERY - 1 - (y - 4) / 2, y);                          // the diagonal, two rows to a step, which the bar uncovers as it sinks
       }
     }
   }
