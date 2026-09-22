@@ -1957,13 +1957,20 @@ static inline uint8_t regCtoKS(const int16_t regC) {
 #define TI_DATA_LOADED                           143
 #define TI_DATA_SAVED                            144
 #define TI_DERIV_STEP                            145
-#define TI_DISPLAY_ROUNDING_MODE                 153
 
+// 145 and 146 are left free on purpose for !1643. These are only distinct ids, so starting at 147 costs nothing and means no merge order has to renumber
+// anything.
 #define TI_ALGDEP_POLY                           147
-#define TI_ROUNDING_MODE                         148  // X prefixed
-#define TI_ROUNDING_MODE_ONLY                    149  // X line blanked
+#define TI_FIN_RESULT                            148
+#define TI_ROUNDING_MODE                         149  // X prefixed
+#define TI_ROUNDING_MODE_ONLY                    150  // X line blanked
+#define TI_FIN_ROUNDING_MODE                     151  // X prefixed
+#define TI_FIN_ROUNDING_MODE_ONLY                152  // X line blanked
 
 #define SET_TI_TRUE_FALSE(condition)               do { temporaryInformation = TI_FALSE + (condition); } while(0) // TI_TRUE must be TI_FALSE + 1
+
+#define TI_DISPLAY_ROUNDING_MODE                 153  // X prefixed
+#define TI_DISPLAY_ROUNDING_MODE_ONLY            154  // X line blanked
 
 // Register browser mode
 #define RBR_GLOBAL                                 0 // Global registers are browsed

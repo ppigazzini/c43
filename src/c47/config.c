@@ -766,7 +766,7 @@ void fnGetRoundingMode(uint16_t unusedButMandatoryParameter) {
 void fnSetRoundingMode(uint16_t RM) {
   if(displayRoundActive()) {
     displayRoundingMode = RM;
-    temporaryInformation = TI_DISPLAY_ROUNDING_MODE;
+    temporaryInformation = TI_DISPLAY_ROUNDING_MODE_ONLY;
     return;
   }
   roundingMode = RM;

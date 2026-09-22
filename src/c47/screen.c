@@ -2619,7 +2619,6 @@ void createSubstrings(uint8_t number) {
     stringCopy(prefix, getRoundModeName(mode, abbreviation));
     stringCopy(prefix + stringByteLength(prefix), ": ");
     stringCopy(prefix + stringByteLength(prefix), getRoundModeName(mode, !abbreviation));
-    stringCopy(prefix + stringByteLength(prefix), ".");
     *prefixWidth = stringWidth(prefix, &standardFont, true, true) + 1;
     screenUpdatingMode |= SCRUPD_SKIP_STACK_ONE_TIME;
   }
@@ -3589,7 +3588,7 @@ static void displayLRtemporaryInformation(char *prefix1, char *prefix2, char *pr
         displayTemporaryInformationOnX(prefix);
       }
 
-      else if(temporaryInformation == TI_DISPLAY_ROUNDING_MODE && regist == REGISTER_X) {
+      else if(temporaryInformation == TI_DISPLAY_ROUNDING_MODE_ONLY && regist == REGISTER_X) {
         _fnShowRModeTI2(prefix, &prefixWidth, displayRoundingMode);
         showString(prefix, &standardFont, 1, Y_POSITION_OF_REGISTER_X_LINE + TEMPORARY_INFO_OFFSET + 6, vmNormal, true, true);
       }
@@ -4293,6 +4292,10 @@ static void displayLRtemporaryInformation(char *prefix1, char *prefix2, char *pr
 
           else if(temporaryInformation == TI_ROUNDING_MODE && regist == REGISTER_X) {
             _fnShowRModeTI(prefix, &prefixWidth);
+          }
+
+          else if(temporaryInformation == TI_DISPLAY_ROUNDING_MODE && regist == REGISTER_X) {
+            _fnShowRModeTI2(prefix, &prefixWidth, displayRoundingMode);
           }
 
           else if(temporaryInformation == TI_THETA_RADIUS) {
@@ -5326,6 +5329,10 @@ static void displayLRtemporaryInformation(char *prefix1, char *prefix2, char *pr
 
           else if(temporaryInformation == TI_ROUNDING_MODE && regist == REGISTER_X) {
             _fnShowRModeTI(prefix, &prefixWidth);
+          }
+
+          else if(temporaryInformation == TI_DISPLAY_ROUNDING_MODE && regist == REGISTER_X) {
+            _fnShowRModeTI2(prefix, &prefixWidth, displayRoundingMode);
           }
 
           else if(temporaryInformation == TI_SOLVER_VARIABLE) {
