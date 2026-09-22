@@ -759,6 +759,39 @@ def load_menu_names(
     return display, array_to_display
 
 
+def load_feat_ignore(ignore_file: Path | None) -> dict[str, str]:
+    """Names a *feature branch* documents that its own firmware lacks.
+
+    Separate from cmd-ignore.txt and menu-ignore.txt on purpose. Those
+    are permanent exemptions and travel to master; these are the opposite,
+    a branch-local record of names master has added since this branch
+    forked. They are reported, not silently skipped, and an entry whose
+    name the firmware does provide is called out as stale so it leaves
+    again when the branch catches up.
+
+    One name per line. Text after a `#` on the line is the note printed
+    with it, which is where the originating merge request belongs.
+    """
+    if ignore_file is None or not ignore_file.exists():
+        return {}
+    out: dict[str, str] = {}
+    for line in ignore_file.read_text(encoding="utf-8").splitlines():
+        s = line.strip()
+        if not s or s.startswith("#"):
+            continue
+        # The name is the first whitespace-delimited token and the note
+        # is the whole of the rest. NOT split on "#": a firmware name
+        # contains one whenever it is a getter -- LP%#, RM#, WSIZE# --
+        # and splitting there would register the wrong name and lose the
+        # entry that was meant.
+        parts = s.split(None, 1)
+        name = parts[0]
+        note = parts[1].lstrip("#").strip() if len(parts) > 1 else ""
+        if name:
+            out[name] = note
+    return out
+
+
 def load_ignore(ignore_file: Path | None) -> set[str]:
     if ignore_file is None or not ignore_file.exists():
         return set()
@@ -898,6 +931,21 @@ def main(argv: list[str] | None = None) -> int:
         ),
     )
     p.add_argument(
+        "--ignore-feat",
+        default=str(Path(__file__).resolve().parent / "cmd-ignore-feat.txt"),
+        help=(
+            "names a feature branch documents that its own firmware does "
+            "not have yet. Reported separately, not counted as unknown; "
+            "an entry the firmware does provide is reported stale. Empty "
+            "on master."
+        ),
+    )
+    p.add_argument(
+        "--menu-ignore-feat",
+        default=str(Path(__file__).resolve().parent / "menu-ignore-feat.txt"),
+        help="the same, for \\menu{} and \\menuat{} names.",
+    )
+    p.add_argument(
         "--format",
         choices=["text", "json"],
         default="text",
@@ -934,6 +982,10 @@ def main(argv: list[str] | None = None) -> int:
         items_path, Path(args.menus) if args.menus else None,
     )
     menu_ignore = load_ignore(Path(args.menu_ignore))
+    feat = load_feat_ignore(Path(args.ignore_feat))
+    menu_feat = load_feat_ignore(Path(args.menu_ignore_feat))
+    feat_hits: list[dict] = []
+    menu_feat_hits: list[dict] = []
 
     unknowns: list[dict[str, object]] = []
     unresolveds: list[dict[str, object]] = []
@@ -969,6 +1021,14 @@ def main(argv: list[str] | None = None) -> int:
                     menu_arrays[base]
                     if base in menu_arrays else False
                 )
+                feat_note = menu_feat.get(canonical, menu_feat.get(base))
+                if feat_note is not None:
+                    menu_feat_hits.append({
+                        "file": str(path), "line": lineno, "macro": macro,
+                        "arg": arg, "canonical": canonical,
+                        "note": feat_note,
+                    })
+                    continue
                 menu_bad.append({
                     "file": str(path),
                     "line": lineno,
@@ -1054,6 +1114,13 @@ def main(argv: list[str] | None = None) -> int:
             suggestions = difflib.get_close_matches(
                 canonical, target, n=1, cutoff=0.7,
             )
+            if canonical in feat:
+                feat_hits.append({
+                    "file": str(path), "line": lineno, "macro": macro,
+                    "arg": arg, "canonical": canonical,
+                    "note": feat[canonical],
+                })
+                continue
             unknowns.append({
                 "file": str(path),
                 "line": lineno,
@@ -1140,6 +1207,21 @@ def main(argv: list[str] | None = None) -> int:
                 hint = "" if m["resolved"] else \
                     "  (unresolved LaTeX — extend _LATEX_MAP)"
                 print(f"MENU-UNKNOWN  {head}{sug}{hint}")
+        if feat_hits or menu_feat_hits:
+            n = len(feat_hits) + len(menu_feat_hits)
+            print(f"\n# FEAT — documented here, absent from this branch's firmware ({n}):")
+            for m in feat_hits + menu_feat_hits:
+                note = f"  ({m['note']})" if m["note"] else ""
+                print(f"  {m['file']}:{m['line']}  \\{m['macro']}{{{m['arg']}}}"
+                      f" → '{m['canonical']}'{note}")
+        stale = sorted(
+            [n for n in feat if n in known_short]
+            + [n for n in menu_feat if n in menu_display]
+        )
+        if stale:
+            print(f"\n# STALE-FEAT — the firmware has these now, drop the entry ({len(stale)}):")
+            for n in stale:
+                print(f"  {n}")
         if not args.no_gap and gaps:
             print(f"\n# GAP — known to refdb47 but never mentioned ({len(gaps)}):")
             for g in gaps[:20]:
@@ -1152,13 +1234,15 @@ def main(argv: list[str] | None = None) -> int:
             f"{len(candidates)} candidate, "
             f"{len(arg_forms)} arg-form, "
             f"{len(unknowns)} unknown, "
+            f"{len(feat_hits)} feature-absent, "
             f"{len(unresolveds)} unresolved, "
             f"{len(gaps)} gap{'s' if not args.no_gap else ' (suppressed)'}"
         )
         print(
             f"STATS  checked {total_menu_calls} \\menu/\\menuat uses "
             f"against {len(menu_display)} display names, "
-            f"{len(menu_bad)} bad"
+            f"{len(menu_bad)} bad, "
+            f"{len(menu_feat_hits)} feature-absent"
         )
 
     # Exit non-zero only on real failures; candidates are informational.

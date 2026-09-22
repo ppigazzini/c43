@@ -117,3 +117,10 @@ sources/build-note-100.sh   - Three lualatex passes; the build behind every targ
   lualatex more than once, and a new label can still need a second target run to settle.
 - The crop build leaves one PDF per source. The uncropped file is deleted once it has been cropped,
   in `docs/appnotes` and in a source folder alike, because the crop is the build that publishes.
+
+## Writing A Note
+
+The conventions a note shares with the owner's manual are in
+[`../authoring.md`](../authoring.md): sourcing every claim, the naming
+macros of `c47names.sty`, British spelling, and `\enquote{…}` for
+quoted prose. This file covers only the build.

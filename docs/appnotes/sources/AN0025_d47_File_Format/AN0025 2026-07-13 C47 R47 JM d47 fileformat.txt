@@ -6,6 +6,8 @@ This appnote briefly explains the .d47 data interchange file format.
 Revised 2026-07-13: added the optional file version line (see FILE VERSION) and updated the
 handling of a stored configuration (see SPECIAL, Conf).
 
+Revised 2026-09-20: added the flag section (see FLAGS).
+
 
 The data file is written to the /DATA folder and the files are expected to be in that folder.
 
@@ -13,6 +15,8 @@ Each register is written as three lines:
   1. its name   (RX, R007, or a variable name)
   2. its type   (a 4-character code, optionally with an angle/polar tag)
   3. its value  (matrices add a "rows cols" line and then the element rows)
+
+A flag is written as one line, not three. See FLAGS.
 
 
 FILE VERSION
@@ -182,6 +186,42 @@ Lettered registers (100 to 125): We write the short letter form RX RY RZ RT RA R
 Variable names: saved and loaded by name (in a NAMED_VARIABLES section), so they land in the right variable on any calculator. A name is 1 to 7 characters. Do not place a comment inside a NAMED_VARIABLES section: a Cmnt line is taken as a variable name, not a comment and will raise an error.
 
 
+FLAGS
+-----
+
+A flag is exported and imported by name, in a NAMED_FLAGS section. Each flag is one line: the name,
+one space, then 0 or 1.
+
+Here is a section with three flags in it:
+
+  NAMED_FLAGS
+  3
+  FLAG_03 1
+  FLAG_.02 0
+  DENANY 1
+
+The name on the line is the flag. The lines may be in any order, and a file may contain any subset of
+the flags. The count on the second line is the number of lines that follow.
+
+The three name forms and the flag each one reaches:
+
+  FLAG_nn        a global flag, 00 to 111.
+  FLAG_.nn       a local flag of the program that is open, 00 to 31.
+  anything else  a system flag, under the name it has in the catalogue, for example DENANY or SPCRES.
+
+Loading a file of one line sets one flag and leaves every other flag unchanged. A name this firmware
+does not have is skipped, and so is a local flag line when no local registers are allocated.
+
+The three commands that write the section, all on I/O page 2, the f row:
+
+  EXPFLn     takes a count n, 1 to 112, and writes global flags 00 to n-1.
+  EXPLFLn    takes a count n, 1 to 32, and writes local flags .00 to .n-1 of the program that is open.
+  EXPSFL     takes no argument and writes the 115 system flags that have a catalogue name.
+
+A system flag without a catalogue name is omitted.
+
+IMPORTr loads a NAMED_FLAGS section as it loads every other section.
+
 COMMENTED FILE EXAMPLE
 ----------------------
 
@@ -295,6 +335,49 @@ LonI
 RCL 01 x^2 661 RCL 2 x^2 -
 
 And the result is 1!
+
+
+WORKED EXAMPLE 5
+----------------
+EXPFLn writes the flags as they are when it runs, one line each, set and clear alike. Here two of the
+eight are set:
+
+SF 03 SF 05 I/O (page 2) f EXPFLn 8 (Export 8 global flags, enter file name D.d47)
+
+File D.d47:
+
+CODE: SELECT ALL
+DATA_FILE_REVISION
+0
+C47/R47_data_file_00
+10000029
+NAMED_FLAGS
+8
+FLAG_00 0
+FLAG_01 0
+FLAG_02 0
+FLAG_03 1
+FLAG_04 0
+FLAG_05 1
+FLAG_06 0
+FLAG_07 0
+
+
+
+WORKED EXAMPLE 6
+----------------
+A file needs only the flags it changes. This one is written by hand and sets a single system flag:
+
+Load the file: IMPORTr (file DENANY.d47)
+
+DATA_FILE_REVISION
+0
+NAMED_FLAGS
+1
+DENANY 1
+
+DENANY goes from 0 to 1. SPCRES and ASLIFT are unchanged.
+
 
 
 USER PROBLEM 1:
