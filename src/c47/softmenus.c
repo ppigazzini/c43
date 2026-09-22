@@ -2808,7 +2808,6 @@ static void changeSoftKey(int16_t itemNr, char * itemName, videoMode_t * vm, int
 }
 
 
-
 bool_t savedspace(int16_t itemNr) {  //strike out all SAVED_SPACE items
   switch(itemNr) {
     #if !defined(OPTION_TVM_AMORT)
