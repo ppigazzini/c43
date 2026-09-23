@@ -203,7 +203,7 @@ static void doComplexAGM(void) {
 
   if(realIsInfinite(&aReal) || realIsInfinite(&aImag) || realIsInfinite(&bReal) || realIsInfinite(&bImag)) {
     if(!getSystemFlag(FLAG_SPCRES)) {
-      displayCalcErrorMessage(ERROR_ARG_EXCEEDS_FUNCTION_DOMAIN, ERR_REGISTER_LINE, REGISTER_X);
+      displayCalcErrorMessage(ERROR_ARG_EXCEEDS_FUNCTION_DOMAIN, ERR_REGISTER_LINE);
       return;
     }
 
@@ -254,7 +254,7 @@ static void doRealAGM(void) {
       doComplexAGM();
     }
     else {
-      displayCalcErrorMessage(ERROR_ARG_EXCEEDS_FUNCTION_DOMAIN, ERR_REGISTER_LINE, REGISTER_X);
+      displayCalcErrorMessage(ERROR_ARG_EXCEEDS_FUNCTION_DOMAIN, ERR_REGISTER_LINE);
       #if (EXTRA_INFO_ON_CALC_ERROR == 1)
         moreInfoOnError("In function doRealAGM:", "cannot use negative X and Y as input of AGM", NULL, NULL);
       #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
@@ -265,7 +265,7 @@ static void doRealAGM(void) {
       convertRealToResultRegister(const_plusInfinity, REGISTER_X, amNone);
     }
     else {
-      displayCalcErrorMessage(ERROR_ARG_EXCEEDS_FUNCTION_DOMAIN, ERR_REGISTER_LINE, REGISTER_X);
+      displayCalcErrorMessage(ERROR_ARG_EXCEEDS_FUNCTION_DOMAIN, ERR_REGISTER_LINE);
     }
   }
   else {

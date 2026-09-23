@@ -392,7 +392,7 @@ void fnClP(uint16_t label) {
     }
   }
   else {
-    displayCalcErrorMessage(ERROR_OUT_OF_RANGE, ERR_REGISTER_LINE, REGISTER_X);
+    displayCalcErrorMessage(ERROR_OUT_OF_RANGE, ERR_REGISTER_LINE);
     #if (EXTRA_INFO_ON_CALC_ERROR == 1)
       sprintf(errorMessage, "label %" PRIu16 " is not a global label", label);
       moreInfoOnError("In function fnClP:", errorMessage, NULL, NULL);
@@ -2001,7 +2001,7 @@ calcRegister_t findProgramLabel(uint16_t label, const char *caller) {
         return lbl + FIRST_LABEL;
       }
     }
-    displayCalcErrorMessage(ERROR_LABEL_NOT_FOUND, ERR_REGISTER_LINE, REGISTER_X);
+    displayCalcErrorMessage(ERROR_LABEL_NOT_FOUND, ERR_REGISTER_LINE);
     #if (EXTRA_INFO_ON_CALC_ERROR == 1)
       sprintf(errorMessage, "there is no local label %02u in current program", label);
       moreInfoOnError(caller, errorMessage, NULL, NULL);
@@ -2017,7 +2017,7 @@ calcRegister_t findProgramLabel(uint16_t label, const char *caller) {
     buf[1] = 0;
     label = findNamedLabel(buf, GLOBAL_LABELS);
     if(label == INVALID_VARIABLE) {
-      displayCalcErrorMessage(ERROR_LABEL_NOT_FOUND, ERR_REGISTER_LINE, REGISTER_X);
+      displayCalcErrorMessage(ERROR_LABEL_NOT_FOUND, ERR_REGISTER_LINE);
       #if (EXTRA_INFO_ON_CALC_ERROR == 1)
         sprintf(errorMessage, "string '%s' is not a named label", buf);
         moreInfoOnError(caller, errorMessage, NULL, NULL);
@@ -2025,7 +2025,7 @@ calcRegister_t findProgramLabel(uint16_t label, const char *caller) {
     }
     return label;
   }
-  displayCalcErrorMessage(ERROR_OUT_OF_RANGE, ERR_REGISTER_LINE, REGISTER_X);
+  displayCalcErrorMessage(ERROR_OUT_OF_RANGE, ERR_REGISTER_LINE);
   #if (EXTRA_INFO_ON_CALC_ERROR == 1)
     sprintf(errorMessage, "unexpected parameter %u", label);
     moreInfoOnError(caller, errorMessage, NULL, NULL);

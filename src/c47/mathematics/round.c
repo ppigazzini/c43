@@ -27,7 +27,7 @@ static bool_t roundSpecial(const real34_t *x) {
     else {
       errorCode = real34IsNegative(x) ? ERROR_OVERFLOW_MINUS_INF : ERROR_OVERFLOW_PLUS_INF;
     }
-    displayCalcErrorMessage(errorCode, ERR_REGISTER_LINE, REGISTER_X);
+    displayCalcErrorMessage(errorCode, ERR_REGISTER_LINE);
   }
   return true;
 }
@@ -42,7 +42,7 @@ static bool_t roundSpecial(const real34_t *x) {
  ***********************************************/
 #if (EXTRA_INFO_ON_CALC_ERROR == 1)
   void roundError(void) {
-    displayCalcErrorMessage(ERROR_INVALID_DATA_TYPE_FOR_OP, ERR_REGISTER_LINE, REGISTER_X);
+    displayCalcErrorMessage(ERROR_INVALID_DATA_TYPE_FOR_OP, ERR_REGISTER_LINE);
     sprintf(errorMessage, "cannot calculate ROUND for %s", getRegisterDataTypeName(REGISTER_X, true, false));
     moreInfoOnError("In function roundError:", errorMessage, NULL, NULL);
   }

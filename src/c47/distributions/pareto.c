@@ -29,7 +29,7 @@ static bool_t paretoCheckDomain(bool_t registersValid, real_t *x, real_t *mu, re
 
   if(realIsNaN(x) || (qf && realIsInfinite(x))) {
     if(!getSystemFlag(FLAG_SPCRES)) {
-      displayDomainErrorMessage(ERROR_ARG_EXCEEDS_FUNCTION_DOMAIN, ERR_REGISTER_LINE, REGISTER_X);
+      displayDomainErrorMessage(ERROR_ARG_EXCEEDS_FUNCTION_DOMAIN, ERR_REGISTER_LINE);
       #if (EXTRA_INFO_ON_CALC_ERROR == 1)
         moreInfoOnError("In function paretoCheckDomain:", "the argument is not finite", NULL, NULL);
       #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
@@ -38,7 +38,7 @@ static bool_t paretoCheckDomain(bool_t registersValid, real_t *x, real_t *mu, re
   }
   if((mu != NULL && realIsSpecial(mu)) || realIsSpecial(sigma) || realCompareLessEqual(sigma, const_0) ||
      realIsSpecial(alpha) || realCompareLessEqual(alpha, const_0)) {
-    displayDomainErrorMessage(ERROR_INVALID_DISTRIBUTION_PARAM, ERR_REGISTER_LINE, REGISTER_X);
+    displayDomainErrorMessage(ERROR_INVALID_DISTRIBUTION_PARAM, ERR_REGISTER_LINE);
     #if (EXTRA_INFO_ON_CALC_ERROR == 1)
       moreInfoOnError("In function paretoCheckDomain:", "location, scale, or shape parameter is invalid", NULL, NULL);
     #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
@@ -46,7 +46,7 @@ static bool_t paretoCheckDomain(bool_t registersValid, real_t *x, real_t *mu, re
   }
   if(!qf && realCompareLessThan(x, mu == NULL ? sigma : mu)) {
     if(!getSystemFlag(FLAG_SPCRES)) {
-      displayDomainErrorMessage(ERROR_ARG_EXCEEDS_FUNCTION_DOMAIN, ERR_REGISTER_LINE, REGISTER_X);
+      displayDomainErrorMessage(ERROR_ARG_EXCEEDS_FUNCTION_DOMAIN, ERR_REGISTER_LINE);
       #if (EXTRA_INFO_ON_CALC_ERROR == 1)
         moreInfoOnError("In function paretoCheckDomain:", "the argument is below the distribution support", NULL, NULL);
       #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
@@ -298,7 +298,7 @@ void fnParetoI(uint16_t unusedButMandatoryParameter) {
         convertRealToResultRegister(const_NaN, REGISTER_X, amNone);
       }
       else {
-        displayDomainErrorMessage(ERROR_ARG_EXCEEDS_FUNCTION_DOMAIN, ERR_REGISTER_LINE, REGISTER_X);
+        displayDomainErrorMessage(ERROR_ARG_EXCEEDS_FUNCTION_DOMAIN, ERR_REGISTER_LINE);
       }
       return;
     }
@@ -372,7 +372,7 @@ void fnPareto2I(uint16_t unusedButMandatoryParameter) {
         convertRealToResultRegister(const_NaN, REGISTER_X, amNone);
       }
       else {
-        displayDomainErrorMessage(ERROR_ARG_EXCEEDS_FUNCTION_DOMAIN, ERR_REGISTER_LINE, REGISTER_X);
+        displayDomainErrorMessage(ERROR_ARG_EXCEEDS_FUNCTION_DOMAIN, ERR_REGISTER_LINE);
       }
       return;
     }
