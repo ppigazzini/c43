@@ -5,12 +5,12 @@
 \section{Entering data}\label{sec:stats-enter}
 
 Data are kept in the system matrix \cmd{STATS}. To add an $(x, y)$
-pair, place $y$ in $Y$ and $x$ in $X$, then press \cmdM{$\Sigma$+}; to
-subtract, \cmdM{$\Sigma-$}. \cmdM{n$\Sigma$} returns the count,
-\cmdM{CL$\Sigma$} clears the data set.
+pair, place $y$ in $Y$ and $x$ in $X$, then press \cmd{$\Sigma$+}; to
+subtract, \cmd{$\Sigma-$}. \cmd{n$\Sigma$} returns the count,
+\cmd{CL$\Sigma$} clears the data set.
 
 \begin{warning}
-\textbf{Pair order.} \cmdM{$\Sigma+$} consumes $y$ first
+\textbf{Pair order.} \cmd{$\Sigma+$} consumes $y$ first
 ($y$ goes into $Y$ before \cmd{ENTER}; then $x$ goes into $X$).
 This is the opposite of the order most people write on paper
 (\enquote{the $x$-coordinate first}), and getting it backwards over a
@@ -22,7 +22,7 @@ recomputed automatically.
 \end{warning}
 
 If you only have one-dimensional data, just put the $x$ values in
-$X$ and press \cmdM{$\Sigma$+}; whatever happens to be in $Y$ at the
+$X$ and press \cmd{$\Sigma$+}; whatever happens to be in $Y$ at the
 time becomes the $y$ component of the row, but the $y$-using
 statistics (slope, intercept, $\bar{y}$, $\Sigma y$, $\dots$) become
 meaningless.
@@ -54,21 +54,21 @@ are all available.
 \toprule
 \textbf{Cmd} & \textbf{Returns} \\
 \midrule
-\cmdM{n$\Sigma$}            & number of data points \\
-\cmdM{$\bar{x}$}            & mean of $x$, mean of $y$ on stack \\
-\cmdM{$\bar{x}_g$}          & geometric mean \\
-\cmdM{$\bar{x}_h$}          & harmonic mean \\
-\cmdM{$\bar{x}_\mathrm{rms}$} & root mean square (quadratic mean) \\
-\cmdM{$\bar{x}_w$}          & weighted mean \\
+\cmd{n$\Sigma$}            & number of data points \\
+\cmd{$\bar{x}$}            & mean of $x$, mean of $y$ on stack \\
+\cmd{$\bar{x}_g$}          & geometric mean \\
+\cmd{$\bar{x}_h$}          & harmonic mean \\
+\cmd{$\bar{x}_\mathrm{rms}$} & root mean square (quadratic mean) \\
+\cmd{$\bar{x}_w$}          & weighted mean \\
 \cmd{s}                    & sample standard deviation \\
-\cmdM{$\sigma$}             & population standard deviation \\
-\cmdM{s$_m$}, \cmdM{s$_{mw}$} & standard error of mean, weighted \\
+\cmd{$\sigma$}             & population standard deviation \\
+\cmd{s$_m$}, \cmd{s$_{mw}$} & standard error of mean, weighted \\
 \cmd{COV}                  & covariance \\
 \cmd{CORR}                 & correlation coefficient $r$ \\
-\cmdM{x$_\mathrm{min}$}, \cmdM{x$_\mathrm{max}$}, \cmdM{x$_\mathrm{medn}$} & min, max, median \\
-\cmdM{x$_{Q1}$}, \cmdM{x$_{Q3}$} & first and third quartile \\
-\cmdM{x$_\mathrm{range}$}, \cmdM{x$_\mathrm{mad}$} & range, median absolute deviation \\
-\cmdM{x$_\mathrm{sum}$}     & total $\sum x$ \\
+\cmd{x$_\mathrm{min}$}, \cmd{x$_\mathrm{max}$}, \cmd{x$_\mathrm{medn}$} & min, max, median \\
+\cmd{x$_{Q1}$}, \cmd{x$_{Q3}$} & first and third quartile \\
+\cmd{x$_\mathrm{range}$}, \cmd{x$_\mathrm{mad}$} & range, median absolute deviation \\
+\cmd{x$_\mathrm{sum}$}     & total $\sum x$ \\
 \cmd{LR:a0}, \cmd{LR:a1}, \cmd{LR:a2} & regression coefficients (after \cmd{L.R.}) \\
 \bottomrule
 \end{tabularx}
@@ -142,7 +142,7 @@ the data fit a straight line very closely.
 built-in for the one-parameter model $y = a_1 x$, but every
 accumulator the closed-form solution needs
 ($\sum xy$, $\sum x^2$, $\sum y^2$, $n\Sigma$) is already
-maintained by \cmdM{$\Sigma+$}. The \texttt{'LR0'} program in
+maintained by \cmd{$\Sigma+$}. The \texttt{'LR0'} program in
 \autoref{ch:programming},
 example~\ref{example:lr0}, reads them and reports
 $a_1$ together with the standard deviation $s_{a_1}$.
@@ -154,10 +154,10 @@ through the origin by construction.
 
 Seventeen probability distributions are supported (Table~\ref{tab:distr}).
 Each distribution offers four verbs, derived from the menu prefix
-\texttt{Xxx}: the density \cmdM{Xxx$_p$} (PDF), the left-tail
-cumulative \cmdM{Xxx$\blacktriangleleft$} ($\Pr[X \le x]$), the right-tail
-cumulative \cmdM{Xxx$\blacktriangleright$} ($\Pr[X \ge x]$), and the
-inverse \cmdM{Xxx$^{-1}$} (quantile of a probability). The standard
+\texttt{Xxx}: the density \cmd{Xxx$_p$} (PDF), the left-tail
+cumulative \cmd{Xxx$\blacktriangleleft$} ($\Pr[X \le x]$), the right-tail
+cumulative \cmd{Xxx$\blacktriangleright$} ($\Pr[X \ge x]$), and the
+inverse \cmd{Xxx$^{-1}$} (quantile of a probability). The standard
 normal $N(0,1)$ has the additional historical synonym $\Phi$ for
 its left CDF. The parametrised sub-menus
 (\menu{Binom:}, \menu{Cauch:}, \menui{chi2@$\chi^2$:}{$\chi^2$:},
@@ -211,7 +211,7 @@ $\Phi^{-1}(0.95) = 1.6449$.
 
 \medskip\noindent For a $t$-distribution with $\nu = 10$ degrees of
 freedom, store $10$ into $M$ first (\texttt{10 STO M}), then the
-same call \cmdM{t$^{-1}$(p)} of $0.975$ gives $2.228$.
+same call \cmd{t$^{-1}$(p)} of $0.975$ gives $2.228$.
 \end{example}
 
 \subsection{Example: binomial tail}
@@ -228,7 +228,7 @@ right-tail CDF at $x=3$:
 
 \noindent So about a 32~\% chance of three or more defects. The
 left-tail form gives the complement:
-2 \cmdM{Binom$\blacktriangleleft$} returns $\Pr[X \le 2] = 0.6767$.
+2 \cmd{Binom$\blacktriangleleft$} returns $\Pr[X \le 2] = 0.6767$.
 
 \subsection{Example: Poisson event count}
 
@@ -241,7 +241,7 @@ Store $\lambda$ in $R$, then evaluate the discrete density at $x=5$:
 \noindent\texttt{4 STO R\,~~5 Poiss$_p$}\quad gives $0.1563$.
 
 \medskip\noindent Cumulative form:
-5 \cmdM{Poiss$\blacktriangleleft$} returns $\Pr[X \le 5] = 0.7851$
+5 \cmd{Poiss$\blacktriangleleft$} returns $\Pr[X \le 5] = 0.7851$
 (so $\Pr[X \ge 6] = 0.2149$, equivalently the right-tail value).
 \end{example}
 
@@ -256,7 +256,7 @@ critical value?
 
 \medskip\noindent The same calculator instance evaluates the
 upper-tail probability of an observed $X = 12$ as
-12 \cmdM{$\chi^2$\_$\Phi$R(x)} $= 0.2133$.
+12 \cmd{$\chi^2$\_$\Phi$R(x)} $= 0.2133$.
 \end{example}
 
 \noindent So a test statistic exceeding $16.92$ rejects the null at
@@ -280,7 +280,7 @@ integer; the range is taken from $X$. The seed is set by \cmd{SEED}
 (integer in $X$); state is preserved across save/load.
 
 For draws from named distributions, set the parameters first, then
-call the distribution's \cmdM{Xxx$^{-1}$} on a uniform random:
+call the distribution's \cmd{Xxx$^{-1}$} on a uniform random:
 
 \begin{quote}\ttfamily
 0 STO M  1 STO S    ; \(\mu=0, \sigma=1\) \\
@@ -290,11 +290,11 @@ RAN\# Norml$^{-1}$ ; one Gaussian draw
 \section{Statistics housekeeping}
 
 \begin{itemize}[leftmargin=*,nosep]
-\item \cmdM{CL$\Sigma$} clears the statistics matrix.
+\item \cmd{CL$\Sigma$} clears the statistics matrix.
 \item \cmd{STATS} (the variable) holds all data; \cmdi{STO}{STO\,STATS}
 re-imports a matrix.
 \item \cmd{HISTO} holds the most recent histogram.
-\item Load with \cmdM{LOAD$\Sigma$}.
-\item \cmdM{n$\Sigma$} reports the number of points; useful in
+\item Load with \cmd{LOAD$\Sigma$}.
+\item \cmd{n$\Sigma$} reports the number of points; useful in
 programs.
 \end{itemize}

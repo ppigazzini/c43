@@ -224,7 +224,6 @@
 %
 % \cmd{X}         a command as the catalog names it            SLVP
 % \cmdi{KEY}{X}   ditto, but KEY is what reaches the index
-% \cmdM{$…$}      ditto, math argument, never indexed
 %
 % \cmdi exists because makeindex reserves | ! " and @, and C47 command
 % names use three of them as ordinary text: |x|, x!, f". Left
@@ -238,36 +237,36 @@
 % repeated for effect should still index under the single command --
 % \cmdi{ENTER}{ENTER\,ENTER\,ENTER}.
 %
-% The M forms are for a name whose maths breaks the index key. An index
-% key can contain $…$: \index writes its argument as plain text and
-% makeindex sorts it as a string, and the manual has entries such as
-% `Re$\rightleftarrows $Im' doing exactly that. What breaks is the four
-% characters makeindex reserves, @ | ! ", and a macro that expands into
-% one of them. \sum is such a macro, amsmath defining it as
-% \DOTSB\sum@\slimits@, so `\cmd{$\sum_n$}' cannot be indexed while
-% `\cmd{$\mathbb{R}$?}' can. Reach for \cmdM only when the name is in
-% that group, and prefer \cmdi with a plain-text key, which indexes the
-% name instead of dropping it.
+% There were M forms here until 2026-09, \cmdM, \cmdmenuM and \menuM,
+% for a name set as maths, and they were never indexed. The reason given
+% was that an index key cannot contain $…$. It can: \index writes its
+% argument as plain text and makeindex sorts it as a string, and entries
+% such as `Re$\rightleftarrows $Im' were in commands.idx the whole time.
+% What breaks is the four characters makeindex reserves, @ | ! ", and a
+% macro expanding into one of them. Only \sum and \prod did, amsmath
+% defining them as \DOTSB\sum@\slimits@, and those four names are
+% written as the characters the firmware shows instead.
+%
+% The cost was 225 command names, `CLΣ', `nΣ', `∫fd', `V→EQ', `Γ(x)' and
+% the others, that reached no index entry at all. Removing the M forms
+% added 528 entries. If a name will not file under itself, \cmdi gives
+% it a key; dropping it from the index is not the answer.
 % Choose between \cmd and \cmdmenu by what the name IS -- a catalog
 % identifier or a display label -- never by whether it happens to contain
 % maths.
 %
 % \cmd is \cmdi with the name used as its own index key, and states so
 % rather than repeating the definition -- one place to change how a
-% command name is set. \cmdM cannot be written that way: \cmdi with an
-% empty key would emit \index{|hyperpage}, a rejected entry rather than
-% no entry.
+% command name is set.
 % ---------------------------------------------------------------------
 \newcommand{\cmdi}[2]{\cnameindexcmd{#1}\texttt{#2}}
 \newcommand{\cmd}[1]{\cmdi{#1}{#1}}
-\newcommand{\cmdM}[1]{\texttt{#1}}
 
 % ---------------------------------------------------------------------
 % Soft-menu items
 %
 % \cmdmenu{X}        a catalog command as its soft-key labels it
 % \cmdmenui{KEY}{X}  ditto, with an explicit index key
-% \cmdmenuM{$…$}     ditto, math argument, never indexed
 %
 % M.FIND is labelled FIND on its soft-key; \cmdmenu{FIND} states "this
 % is that display label", which is what refdb47-check-commands.py checks
@@ -277,14 +276,12 @@
 % ---------------------------------------------------------------------
 \newcommand{\cmdmenui}[2]{\cnameindexmenu{#1}\mkey{#2}}
 \newcommand{\cmdmenu}[1]{\cmdmenui{#1}{#1}}
-\newcommand{\cmdmenuM}[1]{\mkey{#1}}
 
 % ---------------------------------------------------------------------
 % Menus
 %
 % \menu{NAME}          a menu, named as the catalog names it   [EQN]
 % \menuat{NAME}{SLOT}  a position within one                   [EQN] F6
-% \menuM{$…$}          a menu whose name contains maths        [TRG_R47]
 %
 % This is the one place where the two definitions genuinely conflicted:
 % \menu took one argument here and two in the manual. They are not the
@@ -307,19 +304,6 @@
 % ---------------------------------------------------------------------
 \newcommand{\menu}[1]{\cnameindexmenuname{#1}\texttt{[#1]}}
 \newcommand{\menuat}[2]{\cnameindexmenuname{#1}\texttt{[#1]\,#2}}
-
-% \menuM is to \menu what \cmdM is to \cmd: the same thing, for a name
-% the calculator draws with a glyph that has to be set as maths. The
-% firmware names two menus that way, TRG with a C47 or an R47 subscript,
-% one of which is shown plain on its own model and subscripted on the
-% other. Write the subscript upright, \menuM{TRG$_\mathrm{R47}$}: it is
-% a model name and not a variable, the convention the manual already
-% keeps for \cmd{Draw\(_\mathrm{y}^\mathrm{x}\)}.
-%
-% Unlike the other M forms this one suppresses no index entry, because
-% \menu writes none: a menu is named in prose where a command is named
-% in the index. It exists for the maths alone.
-\newcommand{\menuM}[1]{\texttt{[#1]}}
 
 % ---------------------------------------------------------------------
 % Flags and annunciators

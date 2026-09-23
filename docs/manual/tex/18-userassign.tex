@@ -50,7 +50,7 @@ which carry their identity.
 \item Variables (\cmd{CAT.VARS}).
 \item Single characters (in alpha-mode assignment).
 \item Special keywords: \cmd{NOP}, \cmd{HOME}, \cmd{MyMenu},
-\cmd{P.FN}, \cmdM{$\alpha$}, \cmd{USER}, \cmd{UP}, \cmd{DOWN},
+\cmd{P.FN}, \cmd{$\alpha$}, \cmd{USER}, \cmd{UP}, \cmd{DOWN},
 \cmd{BKSPC}, \cmd{EXIT}, \cmd{ENTER}, \cmd{f/g}.
 \end{itemize}
 
@@ -110,7 +110,7 @@ financial, save/load, C47, and R47 sets.
 
 \begin{description}[style=nextline]
 \item[\cmd{M.CPX}] Functions for working with complex numbers
-(\cmd{COMPLEX}, \cmdM{$\to$RECT}, \cmdM{$\to$POLAR}, $\Re$, $\Im$,
+(\cmd{COMPLEX}, \cmd{$\to$RECT}, \cmd{$\to$POLAR}, $\Re$, $\Im$,
 \cmd{CONJ}).
 \item[\cmd{M.ENG}] Engineering shortcuts: the \menu{CPX} and
 \menu{MATX} menus, \cmd{$\pi$}, \cmd{ⅈ} (the i/j-shift key), and the
@@ -124,13 +124,13 @@ inconvenient shift, surfaced unshifted in MyMenu.
 \item[\cmd{M.R47}] The R47-keyboard equivalent: surfaces the
 analogous functions for the R47 layout.
 \item[\cmd{M.FIN+}] A denser percentage/TVM toolkit: \cmd{\%+MG},
-\cmd{\%T}, \cmd{\%}, \cmdM{$\Delta$\%}, and the \menu{TVM} and
+\cmd{\%T}, \cmd{\%}, \cmd{$\Delta$\%}, and the \menu{TVM} and
 \menu{FIN} menus.
 \item[\cmd{M.SAV+}] State management focused on program files:
 \cmd{DMCP}, \cmd{ActUSB}, \cmd{WRITEP}, \cmd{READP}, \cmd{SAVEST},
 \cmd{LOADST}.
 \item[\cmd{M.C47+}] A second C47 ribbon page: \cmd{DRG}, \cmd{DSP},
-\cmd{dℤ.0}, \cmd{FF}, \cmdM{R$\uparrow$}, \cmd{x!}.
+\cmd{dℤ.0}, \cmd{FF}, \cmd{R$\uparrow$}, \cmd{x!}.
 \item[\cmd{M.R47+}] A second R47 ribbon page: \cmd{STOPW}, \cmd{DSP},
 \cmd{dℤ.0}, \cmd{FF}, and the \menu{LOOP} and \menu{TEST} menus.
 \end{description}
@@ -266,7 +266,7 @@ LBL ‘↓UNIT’ 1.E3 ÷ RTN
 \end{rpncode}
 (\texttt{$\to$UNIT} sets engineering-unit display mode 4;
 \texttt{$\uparrow$UNIT} and \texttt{$\downarrow$UNIT} scale by $10^3$.
-The arrows \cmdM{$\uparrow$} and \cmdM{$\downarrow$} are on the second
+The arrows \cmd{$\uparrow$} and \cmd{$\downarrow$} are on the second
 page of the \texttt{$\alpha$Misc} catalog.)
 
 \textbf{Step 2 --- assign to keys.}
@@ -321,17 +321,17 @@ The default statistics-add function remains reachable from
 \menuat{STAT}{F1}.
 
 For a custom menu shortcut, the same idea: in USER mode assign
-\texttt{TESTMNU} to \key{$\Sigma$+} with \cmdM{ASN f CAT MENUS T  % keys-ok: C47 legend; the R47 analogue is the blank key, see 18-userassign
+\texttt{TESTMNU} to \key{$\Sigma$+} with \cmd{ASN f CAT MENUS T  % keys-ok: C47 legend; the R47 analogue is the blank key, see 18-userassign
 TESTMNU $\Sigma$+}, then transfer the assignment to normal mode with
-\menu{KEYS} $>$ \rmenu{▢Σ+KEY} $>$ \cmdM{U$\to$N}. To restore
+\menu{KEYS} $>$ \rmenu{▢Σ+KEY} $>$ \cmd{U$\to$N}. To restore
 the default, \menu{KEYS} $>$ \cmd{RESETS} $>$ \cmd{KEYS.R}, or
 \menu{KEYS} $>$ \rmenu{▢Σ+KEY} $>$ \cmd{⇢$\Sigma$+}.
 
 On the R47, the analogous customisation targets the \emph{Blank
 key} --- whichever of the two physical shift keys has been demoted
 from f/g duty to a programmable primary key. Configure shift-key
-roles in \menu{KEYS}: pick a row from \cmd{f g} / \cmdM{\_f\^g~▢}
-/ \cmdM{▢~\_f\^g} to designate one shift as the dual-shift
+roles in \menu{KEYS}: pick a row from \cmd{f g} / \cmd{\_f\^g~▢}
+/ \cmd{▢~\_f\^g} to designate one shift as the dual-shift
 (combined f/g via single/double press) and the other as the Blank.
 Then assign with \cmd{▢ KEY} similarly to the \rmenu{▢Σ+KEY}
 flow above.

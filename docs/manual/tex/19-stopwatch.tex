@@ -23,10 +23,10 @@ Inside the stopwatch:
 \midrule
 \key{R/S}              & \cmd{R/S}                     & start / stop the running timer \\
 \key{$\leftarrow$}     & \cmd{RESET}                   & reset both the running and lap times \\
-\key{ENTER}            & \cmdM{TIM$\to$R}              & store the running time in a number-indexed global register \\
-\key{.}                & \cmdM{LAP$\to$R}              & store the lap time in that same manner, then reset the lap timer \\
-\key{$\Sigma$+}        & \cmdM{TIM$\to\Sigma$}         & append the running time to the \texttt{STATS} matrix instead of \R{00}\dots{} \\  % keys-ok: the firmware draws this hint as [Sigma+] on both, softmenus.c:3654
-\key{+}                & \cmdM{LAP$\to\Sigma$}         & append the lap time to \texttt{STATS} and reset the lap timer \\
+\key{ENTER}            & \cmd{TIM$\to$R}              & store the running time in a number-indexed global register \\
+\key{.}                & \cmd{LAP$\to$R}              & store the lap time in that same manner, then reset the lap timer \\
+\key{$\Sigma$+}        & \cmd{TIM$\to\Sigma$}         & append the running time to the \texttt{STATS} matrix instead of \R{00}\dots{} \\  % keys-ok: the firmware draws this hint as [Sigma+] on both, softmenus.c:3654
+\key{+}                & \cmd{LAP$\to\Sigma$}         & append the lap time to \texttt{STATS} and reset the lap timer \\
 \key{0}--\key{9}       & ---                           & override the current register index \\
 \key{$\uparrow$}, \key{$\downarrow$} & ---             & increment / decrement the current register index \\
 \fkey{F2}              & \cmd{REGS}                    & open the register browser \\
@@ -34,7 +34,7 @@ Inside the stopwatch:
                        & \cmd{RCL⧖}                    & recall a register value into the countdown timer \\
 \fkey{F5}              & \cmd{0.1s}                    & toggle tenths-of-second display \\
                        & \cmd{PLSTAT}                  & plot the \texttt{STATS} matrix (from within the stopwatch) \\
-                       & \cmdM{CL$\Sigma$}             & clear all statistics data (\texttt{STATS} and \texttt{HISTO} matrices) \\
+                       & \cmd{CL$\Sigma$}             & clear all statistics data (\texttt{STATS} and \texttt{HISTO} matrices) \\
 \gkey{SNAP}            & \cmd{SNAP}                    & save screenshot bitmap; also save stack / alpha buffer as text \\
 \key{EXIT}             & ---                           & leave the app (the running timer keeps running) \\
 \bottomrule
@@ -48,8 +48,8 @@ the display's top line, and it is this value that changes with
 
 The entries without a key column are catalog verbs
 reachable from the stopwatch context but without a dedicated key
-mapping; \cmd{PLSTAT} and \cmdM{CL$\Sigma$} in particular are most
-useful after a run of \cmdM{TIM$\to\Sigma$} / \cmdM{LAP$\to\Sigma$}
+mapping; \cmd{PLSTAT} and \cmd{CL$\Sigma$} in particular are most
+useful after a run of \cmd{TIM$\to\Sigma$} / \cmd{LAP$\to\Sigma$}
 populated the \texttt{STATS} matrix.
 
 The flag \flag{RUNTIM} is set while the running timer counts; the
@@ -66,7 +66,7 @@ countdown timer (when set) appears below the running timer with a
 ⧖ superscript indicator.
 
 The CRA (Current Register Address) is shown in square brackets ---
-this is the register where the next \cmdM{TIM$\to$R} or \cmdM{LAP$\to$R}
+this is the register where the next \cmd{TIM$\to$R} or \cmd{LAP$\to$R}
 will store. Increment with \key{$\uparrow$}, decrement with
 \key{$\downarrow$}, or set directly by typing two digits.
 
@@ -74,8 +74,8 @@ will store. Increment with \key{$\uparrow$}, decrement with
 
 \paragraph{Lap timing.} Useful for benchmarking R47 programs:
 \cmd{STOPW}, \key{R/S} to start, run the program, \key{R/S} again to
-stop, \cmdM{LAP$\to$R} to record. The lap timer resets on each
-\cmdM{LAP$\to$\dots} so successive intervals end up in successive
+stop, \cmd{LAP$\to$R} to record. The lap timer resets on each
+\cmd{LAP$\to$\dots} so successive intervals end up in successive
 registers.
 
 \paragraph{Countdown.} \cmd{RCL⧖} loads a register
@@ -99,9 +99,9 @@ running timer. A beep at zero signals the end. Press \cmd{RESET}
 (\key{$\leftarrow$}) to clear and reuse.
 \end{example}
 
-\paragraph{Statistical timing.} \cmdM{TIM$\to\Sigma$} appends the
+\paragraph{Statistical timing.} \cmd{TIM$\to\Sigma$} appends the
 running time to the \cmd{STATS} matrix. After several runs, the
-statistical functions (\cmdM{$\bar{x}$}, \cmd{s}, \cmdM{$\sigma$}) tell
+statistical functions (\cmd{$\bar{x}$}, \cmd{s}, \cmd{$\sigma$}) tell
 you mean and variability of your timed event.
 
 \section{The stopwatch as a benchmarking tool}

@@ -181,10 +181,8 @@ ours. Keeping the vocabulary in one file is what lets that manual's checkers, wh
 | --- | --- | --- |
 | `\cmd{X}` | a command as the catalog names it | `SLVP` |
 | `\cmdi{KEY}{X}` | ditto, with an explicit index key | `SLVP` |
-| `\cmdM{$…$}` | ditto, maths argument | |
 | `\cmdmenu{X}` | a command as its soft-key labels it | soft-key cap |
 | `\cmdmenui{KEY}{X}` | ditto, with an explicit index key | soft-key cap |
-| `\cmdmenuM{$…$}` | ditto, maths argument | soft-key cap |
 | `\menu{NAME}` | a menu | `[UNCT]` |
 | `\menuat{NAME}{SLOT}` | a position within one | `[EQN] F6` |
 | `\flag{X}` | a user or system flag | `FLAG_CPXRES` |

@@ -81,9 +81,7 @@ How things *look* is the next section.
 | macro | for | renders | indexed |
 |---|---|---|---|
 | `\cmd{X}` | catalog / PEM / program name | `X` in mono | `X` |
-| `\cmdM{$…$}` | the same, when the name contains maths | `…` in mono | no |
 | `\cmdmenu{X}` | on-screen soft-key label | soft-key cap | `X (menu)` |
-| `\cmdmenuM{$…$}` | the same, when it contains maths | soft-key cap | no |
 | `\cmdmenui{KEY}{X}` | the same, filed under `KEY` instead of `X` | soft-key cap | `KEY (menu)` |
 | `\menu{NAME}` | a menu | `[NAME]` | `NAME (menu)` |
 | `\menuat{NAME}{SLOT}` | a menu, and a soft-key *within* it | `[NAME] SLOT` | `NAME (menu)` |
@@ -94,16 +92,21 @@ How things *look* is the next section.
 | `\ann{X}` | a status-bar annunciator | `X` bold mono | no |
 | `\R{n}` | numbered register | `Rn` | no |
 
-The `M` variants are for a name whose maths breaks the index key. A
-`$` on its own is fine: `\index` writes its argument as plain text and
+There is no `M` variant any more. `\cmdM`, `\cmdmenuM` and `\menuM`
+were removed in 2026-09. They existed for a name set as maths and never
+wrote an index entry, on the belief that an index key cannot contain
+`$…$`. It can: `\index` writes its argument as plain text and
 `makeindex` sorts it as a string, and entries such as
-`Re$\rightleftarrows $Im` are in `commands.idx` today. What breaks is
-the four characters `makeindex` reserves, `@ | ! "`, and a macro that
-expands into one of them. `\sum` is such a macro, because `amsmath`
-defines it as `\DOTSB\sum@\slimits@`, so `\cmd{$\sum_n$}` cannot be
-indexed while `\cmd{$\mathbb{R}$?}` can. Reach for `\cmdM` only in that
-case, and prefer `\cmdi` with a plain-text key, which files the name
-rather than dropping it.
+`Re$\rightleftarrows $Im` were in `commands.idx` the whole time. What
+breaks is the four characters `makeindex` reserves, `@ | ! "`, and a
+macro expanding into one of them. Only `\sum` and `\prod` did, and
+those four names are written as the characters the firmware shows.
+
+The M forms cost 225 command names their index entry, among them
+`CLΣ`, `nΣ`, `ΣPRN`, `∫fd`, `V→EQ`, `Γ(x)`, `ζ(x)`, `W⁻¹` and
+`cpxSlv_y^x`. Removing them added 528 entries. If a name will not file
+under itself, `\cmdi` gives it a key; dropping it from the index is not
+the answer.
 
 A broken key is reported in `tex/commands.ilg`, never in the LaTeX log,
 so read that file after a build that touches the index.
@@ -174,13 +177,13 @@ Two rules do most of the work:
   to edit it — same thing, two names, and neither is `MATA`, which is
   only the C identifier.
 
-* **The `M` variants only drop the index entry.** Take one when the
-  name contains maths, for whichever macro you would have used anyway:
+* **Maths in a name needs no special macro.** Use the one the name
+  calls for and put the maths in its argument:
 
   ```latex
-  \cmdM{$\to$POLAR}                          % \cmd + maths
-  \cmdmenu{[A]} and \cmdmenuM{[A$^{-1}$]}    % \cmdmenu + maths
-  \cmdM{W$_p$}, \cmdM{k$_B$}, \cmdM{r$_{Bohr}$}   % sub/superscripts
+  \cmd{$\to$POLAR}                           % a catalog name
+  \cmdmenu{[A]} and \cmdmenu{[A$^{-1}$]}     % soft-key labels
+  \cmd{W$_p$}, \cmd{k$_B$}, \cmd{r$_{Bohr}$}    % sub/superscripts
   ```
 
   Write sub- and superscripts the ordinary LaTeX way, in either case.
@@ -189,7 +192,7 @@ Two rules do most of the work:
   the right one, so there is never a reason to drop to plain `\texttt`
   and lose the index entry. The stacked markers on `Draw`, `cpxSlv`,
   `realSlv`, `HOME` and `MyM` work the same way — write
-  `\cmdM{cpxSlv$^x_y$}` or `\cmd{Draw\(_\mathrm{y}^\mathrm{x}\)}`.
+  `\cmd{cpxSlv$^x_y$}` or `\cmd{Draw\(_\mathrm{y}^\mathrm{x}\)}`.
 
 * **Name a menu the way the display does.** RefDB47's `menu.name` is
   the C array identifier from `softmenus.c`, and **35 of the 140

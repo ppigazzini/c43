@@ -35,7 +35,7 @@ $O, U, V, W$ & 221--224           & General purpose \\
 \end{tabularx}
 \end{table}
 
-Indirection through \enquote{\cmdM{$\to$}} (the prefix in TAM menus) lets a
+Indirection through \enquote{\cmd{$\to$}} (the prefix in TAM menus) lets a
 function operate on register \texttt{R<n>} where the index $n$ comes
 from another register or variable.
 
@@ -96,11 +96,11 @@ locals can call \cmd{LocR} with a larger count, up to register
 
 \section{Storage variants of \cmd{STO} and \cmd{RCL}}
 
-The classical \cmd{STO+}, \cmd{STO-}, \cmdM{STO$\times$}, \cmdM{STO$\div$}
+The classical \cmd{STO+}, \cmd{STO-}, \cmd{STO$\times$}, \cmd{STO$\div$}
 arithmetic-store variants are present, and the equivalents for
-\cmd{RCL} are present too. There are also \cmdM{STO$\uparrow$},
-\cmdM{STO$\downarrow$} (store maximum, minimum) and \cmdM{RCL$\uparrow$},
-\cmdM{RCL$\downarrow$}.
+\cmd{RCL} are present too. There are also \cmd{STO$\uparrow$},
+\cmd{STO$\downarrow$} (store maximum, minimum) and \cmd{RCL$\uparrow$},
+\cmd{RCL$\downarrow$}.
 
 \subsection{The full table of \cmd{STO} variants}
 
@@ -111,10 +111,10 @@ arithmetic-store variants are present, and the equivalents for
 \cmd{STO}    & store $X$ into the named register / variable \\
 \cmd{STO+}   & add $X$ to the register; if it is a string, concatenate \\
 \cmd{STO-}   & subtract $X$ from the register \\
-\cmdM{STO$\times$} & multiply by $X$ \\
-\cmdM{STO$\div$}   & divide by $X$ \\
-\cmdM{STO$\uparrow$} & store $\max(X, \text{reg})$ \\
-\cmdM{STO$\downarrow$} & store $\min(X, \text{reg})$ \\
+\cmd{STO$\times$} & multiply by $X$ \\
+\cmd{STO$\div$}   & divide by $X$ \\
+\cmd{STO$\uparrow$} & store $\max(X, \text{reg})$ \\
+\cmd{STO$\downarrow$} & store $\min(X, \text{reg})$ \\
 \cmd{STOS}   & store the entire stack into a contiguous register block \\
 \cmd{STOEL}  & store $X$ into the current element of the indexed matrix \\
 \cmd{STOIJ}  & set the matrix indices $I, J$ \\
@@ -190,13 +190,13 @@ Three groups, in three quite different senses.
 
 \paragraph{Reserved variables.} These seventeen names always reach the
 machine's own variable, so you cannot have one of your own by that name:
-\cmd{ACC}, \cmdM{$\uparrow$Lim}, \cmdM{$\downarrow$Lim},
-\cmdM{$\uparrow$Est}, \cmdM{$\downarrow$Est}, \cmdM{$\uparrow$X},
-\cmdM{$\downarrow$X}, \cmdM{$\uparrow$Y}, \cmdM{$\downarrow$Y},
+\cmd{ACC}, \cmd{$\uparrow$Lim}, \cmd{$\downarrow$Lim},
+\cmd{$\uparrow$Est}, \cmd{$\downarrow$Est}, \cmd{$\uparrow$X},
+\cmd{$\downarrow$X}, \cmd{$\uparrow$Y}, \cmd{$\downarrow$Y},
 \vr{GRAMOD}, and the TVM set \cmd{FV}, \vr{I\%/a}, \vr{NPPER},
 \vr{PPER/a}, \cmd{PMT}, \cmd{PV}, \vr{CPER/a}. This is a feature as
 often as a trap: a quoted \cmd{STO} on \cmd{ACC} is how a program sets
-the integration accuracy, and on \cmdM{$\downarrow$Lim} the lower limit.
+the integration accuracy, and on \cmd{$\downarrow$Lim} the lower limit.
 
 \paragraph{Lettered registers.} \texttt{A}--\texttt{Z} are registers,
 not variables, and four to eight of them are the stack
@@ -220,7 +220,7 @@ mean something else, and the list is short:
 \begin{itemize}[leftmargin=*,nosep]
 \item \texttt{π} is the constant $\pi$.
 \item \texttt{i} and \texttt{j} --- and the operator forms
-\cmdM{ⅈ}, \cmdM{ⅉ} --- are the imaginary unit.
+\cmd{ⅈ}, \cmd{ⅉ} --- are the imaginary unit.
 \item Every \emph{other} constant needs a \texttt{\#} prefix:
 \texttt{\#c} is the speed of light, \texttt{\#e} the elementary charge,
 \texttt{\#G}, \texttt{\#R} and the rest likewise
@@ -261,7 +261,7 @@ The C47 wiki recommends:
 \item Camel-case for long-lived program variables: \vr{maxIter},
 \vr{lastResult}.
 \item All-caps prefix for global state: \cmd{CFG}, \cmd{LOG}.
-\item Reserved symbols (\cmdmenuM{$\Sigma$}, \cmdmenuM{$\Delta$}, etc.) for
+\item Reserved symbols (\cmdmenu{$\Sigma$}, \cmdmenu{$\Delta$}, etc.) for
 mathematical state.
 \end{itemize}
 
@@ -301,7 +301,7 @@ no demo content; \cmd{LOADST} that one when you start a session, then
 \cmd{CLREGS}  & clear all numbered registers \R{00}--\R{99} \\
 \cmd{CLVall}  & clear all named variables \\
 \cmd{CLMall}  & clear all named matrices \\
-\cmdM{CL$\Sigma$} & clear the statistics matrix \\
+\cmd{CL$\Sigma$} & clear the statistics matrix \\
 \cmd{CLFALL}  & clear all flags \\
 \cmd{CLLCD}   & clear LCD (display refresh) \\
 \cmd{CLMENU}  & clear the current user menu \\

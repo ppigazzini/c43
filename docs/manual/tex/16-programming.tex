@@ -492,12 +492,12 @@ tests are the same functions as \autoref{sec:typequeries}, listed here for compl
 \noindent\textbf{Against a register}\par\nopagebreak\smallskip
 \begin{tabular}{@{}ll@{}}
 \cmdi{x= ?}{x= ?\,reg} & equals \\
-\cmdM{x$\neq$ ?reg}    & differs \\
+\cmd{x$\neq$ ?reg}    & differs \\
 \cmdi{x< ?}{x< ?\,reg} & less \\
-\cmdM{x$\le$ ?reg}     & less or equal \\
+\cmd{x$\le$ ?reg}     & less or equal \\
 \cmdi{x> ?}{x> ?\,reg} & greater \\
-\cmdM{x$\ge$ ?reg}     & greater or equal \\
-\cmdM{x$\approx$ ?reg} & approximately equal \\
+\cmd{x$\ge$ ?reg}     & greater or equal \\
+\cmd{x$\approx$ ?reg} & approximately equal \\
 \end{tabular}
 
 \medskip
@@ -505,8 +505,8 @@ tests are the same functions as \autoref{sec:typequeries}, listed here for compl
 \begin{tabular}{@{}ll@{}}
 \cmd{x=+0?}      & $X$ is $+0$ \\
 \cmd{x=-0?}      & $X$ is $-0$ \\
-\cmdM{x$\le$-0?} & $-0$ or less \\
-\cmdM{x$\ge$+0?} & $+0$ or more \\
+\cmd{x$\le$-0?} & $-0$ or less \\
+\cmd{x$\ge$+0?} & $+0$ or more \\
 \end{tabular}
 
 \medskip
@@ -565,7 +565,7 @@ tests are the same functions as \autoref{sec:typequeries}, listed here for compl
 \noindent\textbf{Special values}\par\nopagebreak\smallskip
 \begin{tabular}{@{}ll@{}}
 \cmd{NaN?}          & Not a Number \\
-\cmdM{$\pm\infty$?} & infinity \\
+\cmd{$\pm\infty$?} & infinity \\
 \cmd{SPEC?}         & either of the two \\
 \end{tabular}
 
@@ -574,8 +574,8 @@ tests are the same functions as \autoref{sec:typequeries}, listed here for compl
 \begin{tabular}{@{}ll@{}}
 \cmd{Re=0?}       & real part zero \\
 \cmd{Im=0?}       & imaginary part zero \\
-\cmdM{Re$\neq$0?} & real part not zero \\
-\cmdM{Im$\neq$0?} & imaginary part not zero \\
+\cmd{Re$\neq$0?} & real part not zero \\
+\cmd{Im$\neq$0?} & imaginary part not zero \\
 \end{tabular}
 
 \medskip
@@ -689,7 +689,7 @@ gets tested. A body that leaves a result there and forgets to
 
 Use a count when the number of passes is known before the loop starts.
 \cmd{FOR} takes three values off the stack --- the start from $Z$, the
-end from $Y$ and the step from $X$, the same layout \cmdM{$\sum_n$}
+end from $Y$ and the step from $X$, the same layout \cmd{∑⒩}
 uses --- and counts in a register or variable you name:
 
 \begin{quote}\ttfamily
@@ -783,8 +783,8 @@ squeezing a short loop into the fewest steps \\
 
 \subsection{Programmable sums and products}
 
-\cmdM{$\sum_n$}, \cmdM{$\prod_n$} (real) and \cmdM{i$\sum_n$},
-\cmdM{i$\prod_n$} (integer) iterate over an integer range and
+\cmd{∑⒩}, \cmd{∏⒩} (real) and \cmd{i∑⒩},
+\cmd{i∏⒩} (integer) iterate over an integer range and
 accumulate the sum or product of a user-supplied function chosen via
 the \menu{TamLblOnly} menu. With $Z, Y, X = $ start, stop, step:
 
@@ -798,16 +798,16 @@ $p = 0.4$ in variable \texttt{P}, and key in the summand $n\cdot p^n$:
 gives $\approx 1.111\,1$ as expected.
 \end{example}
 
-The integer variants \cmdM{i$\sum_n$} and \cmdM{i$\prod_n$} keep the
+The integer variants \cmd{i∑⒩} and \cmd{i∏⒩} keep the
 result as a long integer when both inputs and intermediate values are
 integers --- handy for combinatorial sums.
 
 \begin{tip}
-During each iteration of \cmdM{$\sum_n$} / \cmdM{$\prod_n$}, the
+During each iteration of \cmd{∑⒩} / \cmd{∏⒩}, the
 current index $n$ is pre-loaded into all four stack levels
 (T = Z = Y = X = $n$). This lets the iteration body freely consume
 $n$ off X while keeping a copy elsewhere via \cmdi{RCL}{RCL\,T},
-\cmdM{x$\rightleftarrows$y}, \cmdM{x$\rightleftarrows$z}, etc.\ without
+\cmd{x$\rightleftarrows$y}, \cmd{x$\rightleftarrows$z}, etc.\ without
 having to \cmdi{ENTER}{ENTER\,ENTER\,ENTER}. The body should leave one
 result on X; the accumulator behind the scenes does the sum or
 product.
@@ -820,7 +820,7 @@ product.
 \]
 converges $\sim 8$ digits per term, so 5 terms suffice for the
 full 34-digit precision. Two labels: \texttt{'SR'} computes one term
-given $n$ on $X$, and \texttt{'SRSEQ'} drives the \cmdM{∑$_n$} accumulator
+given $n$ on $X$, and \texttt{'SRSEQ'} drives the \cmd{∑$_n$} accumulator
 over $n=0$ to the bound on $X$, then converts the running sum to
 $\pi$ and subtracts the built-in constant to expose the residual.
 
@@ -844,8 +844,8 @@ early and what that costs.
 \]
 With $n = 30$, $p = 2$, 100 terms give 25 digits;
 $p = 4$ gives full 34-digit precision. Implementation uses three
-small RPN programs that each \cmdM{$\sum_n$}-iterate over the
-appropriate range, illustrating how nested \cmdM{$\sum_n$} calls
+small RPN programs that each \cmd{∑⒩}-iterate over the
+appropriate range, illustrating how nested \cmd{∑⒩} calls
 re-use the calculator's stack-pre-load discipline:
 
 \begin{example}
@@ -890,9 +890,9 @@ points at} the actual target}.
 
 The shortcut menus \menu{TamSto} and \menu{TamRcl} expose
 \cmdmenu{Stack} (the entire 4 or 8-register block as one bundle),
-\cmdmenu{Config} (the configuration type), \cmdM{$\dots$\,IJ},
-\cmdM{$\dots$\,EL}, \cmdM{$\dots$\,VEL$_{nn}$} (matrix index, current
-element, vector element), \cmdM{$\dots$\,Min}, \cmdM{$\dots$\,Max}
+\cmdmenu{Config} (the configuration type), \cmd{$\dots$\,IJ},
+\cmd{$\dots$\,EL}, \cmd{$\dots$\,VEL$_{nn}$} (matrix index, current
+element, vector element), \cmd{$\dots$\,Min}, \cmd{$\dots$\,Max}
 (the \enquote{store min/max} verbs).
 
 \subsection{Indirect register addressing}
@@ -1014,7 +1014,7 @@ alpha-softkey shown by TAM), typing the name, and pressing
 The same single-quoted convention applies to every
 label-style argument: \cmd{LBL}, \cmd{XEQ}, \cmd{GTO},
 \cmd{PGMSLV}, \cmd{VARMNU}, \cmd{SOLVE},
-\cmdM{$\int f\,d\square$}. Variable / label names are
+\cmd{$\int f\,d\square$}. Variable / label names are
 limited to 15 bytes (\autoref{ch:registers}); pure-ASCII
 names use one byte each, so the practical ceiling for
 ASCII-only names is 15 characters.
@@ -1127,8 +1127,8 @@ about.
 \item \cmd{LOADP} loads all programs from a binary file (there is no
 corresponding \cmd{SAVEP}); \cmd{WRXPall} exports \emph{all} programs
 as human-readable text in one go.
-\item \cmdM{LOAD$\Sigma$} imports the statistics matrix (there is no
-separate \cmdM{SAVE$\Sigma$}).
+\item \cmd{LOAD$\Sigma$} imports the statistics matrix (there is no
+separate \cmd{SAVE$\Sigma$}).
 \item \cmd{SAVEAUT}, \cmd{SAVEST}, \cmd{LOADST} the calculator state.
 \end{itemize}
 
@@ -1144,7 +1144,7 @@ in $X$ and returns $F_n$:
 \end{example}
 
 \noindent A more elegant version uses the closed-form Binet
-expression and the golden-ratio constant \cmdM{$\varphi$}:
+expression and the golden-ratio constant \cmd{$\varphi$}:
 $F_n = (\varphi^n - (1-\varphi)^n)/\sqrt{5}$. For large $n$ the
 closed form loses precision; the iterative form above is exact.
 
@@ -1199,7 +1199,7 @@ variance on $a_1$ for genuinely-zero-intercept data, and bypasses
 the catalog's two-parameter machinery.  The R47 has no built-in
 verb for it, but the accumulators it needs
 ($\sum xy$, $\sum x^2$, $\sum y^2$, $n\sum$) are all maintained
-by \cmdM{$\Sigma+$} just as for the regular fit.
+by \cmd{$\Sigma+$} just as for the regular fit.
 
 \noindent The program below reads those accumulators, computes
 $a_1$ and $s_{a_1}$, and reports both alongside the data count:
@@ -1207,7 +1207,7 @@ $a_1$ and $s_{a_1}$, and reports both alongside the data count:
 \begin{example}\label{example:lr0}
 \rpnprogram{LR0}
 
-\medskip\noindent To use: enter data with \cmdM{$\Sigma+$} as for
+\medskip\noindent To use: enter data with \cmd{$\Sigma+$} as for
 any regression (see \autoref{sec:stats-enter}), then
 \texttt{XEQ\,'LR0'}. The alpha display shows the model template,
 $s_{a_1}$, $a_1$, and $n\Sigma$ stacked.
@@ -1252,11 +1252,11 @@ your error handling).
 \item \cmd{IGN1ER} swallows the next error.
 \end{itemize}
 
-\section{Example: \cmdM{$\Sigma+$}
+\section{Example: \cmd{$\Sigma+$}
 column swap with error handling \texttt{'SwapXY'}}\label{sec:swapxy}
 
 A common slip when entering regression data is to forget that
-\cmdM{$\Sigma+$} takes $y$ in $Y$ and $x$ in $X$ ($y$ keyed
+\cmd{$\Sigma+$} takes $y$ in $Y$ and $x$ in $X$ ($y$ keyed
 \emph{first}, before \cmd{ENTER}) --- the opposite of the
 order people often write on paper.  When the slip is caught
 after the fact, the cure is to swap columns~1 and~2 of the
@@ -1279,7 +1279,7 @@ firmware calls:
 \autoref{ch:errors}) is stashed in local \texttt{R.00} as
 the sentinel.
 \item \cmdi{SF}{SF\,'IGN1ER'} arms \enquote{ignore the next error}.
-\item \cmdM{n$\Sigma$} attempts to read the matrix size; if no
+\item \cmd{n$\Sigma$} attempts to read the matrix size; if no
 matrix exists, error~28 fires but is swallowed by the armed
 \cmd{IGN1ER}.  Either way execution continues to the next step.
 \item \cmd{LSTERR\#} pushes the most recently swallowed error
@@ -1289,7 +1289,7 @@ when that code equals our sentinel~28, i.e.\ \enquote{the call failed
 because no data was present}.
 \item Happy path: \cmdi{INDEX}{INDEX\,'STATS'} opens the matrix; the
 constants \texttt{1} and \texttt{2} are the source/target column
-indices for \cmdM{M.C$\rightleftarrows$C} (matrix column swap);
+indices for \cmd{M.C$\rightleftarrows$C} (matrix column swap);
 \cmdi{NDROP}{NDROP\,05} cleans the five intermediate values off the
 stack; \cmdi{CF}{CF\,'IGN1ER'} re-arms normal error reporting and we
 return.
@@ -1325,7 +1325,7 @@ stack converge.
 \item \textbf{Example E} --- stack-preserving factorial using
 \cmd{LASTx} to avoid clobbering the caller's $X$.
 \item \textbf{Integration A/B} --- two recipes for putting a
-function under \cmdM{$\int$f\,d}: via the EQN editor (algebraic,
+function under \cmd{$\int$f\,d}: via the EQN editor (algebraic,
 fast to write) and via the ADV menu (RPN, more flexible).
 \end{itemize}
 
@@ -1361,13 +1361,13 @@ notes are listed below.
 \texttt{LBL\,"name"}, \texttt{XEQ\,"name"} & \cmdi{LBL}{LBL\,'name'}, \cmdi{XEQ}{XEQ\,'name'} & 7-char limit identical \\
 \cmd{ASSIGN}                  & \cmdmenu{ASN}                 & Same idea (\autoref{ch:assignment}) \\
 \texttt{CUSTOM} menu             & \cmd{MyMenu}, \cmd{HOME}, \cmd{P.FN}, \cmd{Myα} & Four built-in user menus + arbitrary user-created menus \\
-\texttt{$\to$HMS}, \texttt{$\to$HR} & \cmdM{HR$\to$HMS}, \cmdM{HMS$\to$HR}       & Renamed to show direction explicitly \\
+\texttt{$\to$HMS}, \texttt{$\to$HR} & \cmd{HR$\to$HMS}, \cmd{HMS$\to$HR}       & Renamed to show direction explicitly \\
 \cmd{CPXRES}, \cmd{POLAR}, \cmd{RECT}, \cmd{COMPLEX} & Identical & Same toggles, same flag positions \\
 \cmd{FS?}, \cmd{FS?C}, \cmd{CF}, \cmd{SF}  & Identical & Flag 22 is an ordinary numbered flag here, and numeric entry is the system flag \flag{NUM.IN} \\
 \cmd{INPUT}, \cmd{VIEW}, \cmd{PROMPT}, \cmd{AVIEW}, \cmd{MENU}, \cmd{STOP}, \cmd{BEEP} & Identical & One-for-one \\
 \texttt{KEY\,n\,XEQ}, \texttt{KEY\,n\,GTO}, \cmd{CLMENU} & Identical & Programmable-menu syntax unchanged \\
 \texttt{VARMENU\,'lbl'}              & \cmdi{VARMNU}{VARMNU\,'lbl'}  & Renamed in C47/R47 \\
-\texttt{ALENG}                       & \cmdM{$\alpha$LENG}  & Renamed \\
+\texttt{ALENG}                       & \cmd{$\alpha$LENG}  & Renamed \\
 \texttt{ASTO\,ST\,X}, \texttt{STO\,IND\,ST\,X} & Identical    & Indirect via stack works \\
 \bottomrule
 \end{tabular}
@@ -1377,8 +1377,8 @@ notes are listed below.
 \begin{itemize}[leftmargin=*,nosep]
 \item Long-integer, fraction, date, time, and tagged-angle data
 types (\autoref{ch:datatypes}).
-\item Programmable sums and products: \cmdM{$\sum_n$}, \cmdM{$\prod_n$},
-\cmdM{i$\sum_n$}, \cmdM{i$\prod_n$} (\autoref{sec:diftrue}'s
+\item Programmable sums and products: \cmd{∑⒩}, \cmd{∏⒩},
+\cmd{i∑⒩}, \cmd{i∏⒩} (\autoref{sec:diftrue}'s
 neighbouring section).
 \item The equation editor (\autoref{ch:equations}) with symbolic
 differentiation \cmd{f'}, \cmdi{f""}{f"} and complex-plane plotting

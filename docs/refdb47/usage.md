@@ -102,10 +102,8 @@ since the appnotes have no index:
 |---|---|---|---|
 | `\cmd{X}` | `\texttt{X}` | `X` | catalog ∪ softmenu |
 | `\cmdi{KEY}{X}` | `\texttt{X}` | `KEY` | catalog ∪ softmenu |
-| `\cmdM{$…$}` | `\texttt{…}` | none (math-safe) | catalog ∪ softmenu |
 | `\cmdmenu{X}` | soft-key cap (`\mkey`) | `X (menu)` | softmenu only |
 | `\cmdmenui{KEY}{X}` | soft-key cap | `KEY (menu)` | softmenu only |
-| `\cmdmenuM{$…$}` | soft-key cap | none (math-safe) | softmenu only |
 
 The `M` forms exist only to suppress index emission for math-mode
 arguments, since the index cannot take `$…$` in a key.
@@ -148,7 +146,7 @@ decide how you write a name in the first place:
 * **Stacked markers**: the single codepoint written for a whole
   cluster on `Draw`, `cpxSlv`, `realSlv`, `∫`, `HOME` and `MyM`, are
   matched from the idioms the manual writes,
-  `\cmdM{cpxSlv$^x_y$}` and `\cmd{Draw\(_\mathrm{y}^\mathrm{x}\)}`.
+  `\cmd{cpxSlv$^x_y$}` and `\cmd{Draw\(_\mathrm{y}^\mathrm{x}\)}`.
   RefDB47 exports these as the literal ASCII cluster rejig uses
   (`Draw_y^x`), so without the translation the prose would have to
   contain the ASCII too.
@@ -189,7 +187,7 @@ The checker reports seven kinds of finding:
   `tools/refdb47-check-commands.py`. Informational only.
 * **GAP**: catalog name never referenced in any scanned chapter.
   Informational; the manual is a tutorial, not a complete catalogue.
-* **CANDIDATE** (`--strict-cmd` only): a `\cmd{}`/`\cmdM{}` whose
+* **CANDIDATE** (`--strict-cmd` only): a `\cmd{}` whose
   argument matches a softmenu name but no catalog name, i.e. it
   should probably be `\cmdmenu{}`. Off by default, because the
   lenient mode deliberately accepts the union.

@@ -6,7 +6,7 @@ The R47 equation editor is reached from the \menu{EQN} menu via
 \cmdmenu{NEW} (\menuat{EQN}{F1}) and \cmdmenu{EDIT} (\menuat{EQN}{F2}).
 Equations live in named slots and
 support both the calculator's native function names (\cmd{SIN},
-\cmd{LN}, \cmdmenuM{$\sqrt{}$}, \dots) and a generous set of textual
+\cmd{LN}, \cmdmenu{$\sqrt{}$}, \dots) and a generous set of textual
 aliases.
 
 \section{Why equations?}
@@ -86,7 +86,7 @@ some highlights:
 \texttt{atan}, \texttt{atan2}               & \cmd{ARCTAN}, \cmd{ATAN2} & \texttt{atan2(y:x)} \\
 \texttt{sinh}, \texttt{cosh}, \texttt{tanh} & \cmd{sinh} \dots & lower-case \\
 \texttt{asinh}, \texttt{arsinh}             & \cmd{arsinh} & inverse hyperbolic sine \\
-\texttt{exp}, \texttt{EXP}                  & \cmdM{$\mathrm{e}^x$} & \\
+\texttt{exp}, \texttt{EXP}                  & \cmd{$\mathrm{e}^x$} & \\
 \texttt{ln}, \texttt{LN}                    & \cmd{LN}    & natural log \\
 \texttt{log}, \texttt{lg}, \texttt{log10}, \texttt{LOG$_{10}$} & \cmd{LOG} & common log \\
 \texttt{lb}, \texttt{LB}, \texttt{log2}     & \cmd{LB}    & binary log \\
@@ -94,12 +94,12 @@ some highlights:
 \texttt{ceil}                               & \cmd{ceil}  & \\
 \texttt{floor}                              & \cmd{floor} & \\
 \texttt{conj}                               & \cmd{CONJ}  & \\
-\texttt{$\sqrt{}$}                          & \cmdM{$\sqrt{x}$} & \\
-\texttt{$\sqrt[3]{}$}                       & \cmdM{$\sqrt[3]{x}$} & \\
-\texttt{$\Gamma$}                           & \cmdM{$\Gamma$(x)} & \\
-\texttt{$\zeta$}                            & \cmdM{$\zeta$(x)} & \\
-\texttt{W}$_p$, \texttt{W}$^{-1}$           & \cmdM{W$_p$}, \cmdM{W$^{-1}$} & Lambert W and its inverse \\
-\texttt{gd}, \texttt{gd}$^{-1}$             & \cmdM{g$_d$}, \cmdM{g\_d$^{-1}$} & Gudermannian and inverse \\
+\texttt{$\sqrt{}$}                          & \cmd{$\sqrt{x}$} & \\
+\texttt{$\sqrt[3]{}$}                       & \cmd{$\sqrt[3]{x}$} & \\
+\texttt{$\Gamma$}                           & \cmd{$\Gamma$(x)} & \\
+\texttt{$\zeta$}                            & \cmd{$\zeta$(x)} & \\
+\texttt{W}$_p$, \texttt{W}$^{-1}$           & \cmd{W$_p$}, \cmd{W$^{-1}$} & Lambert W and its inverse \\
+\texttt{gd}, \texttt{gd}$^{-1}$             & \cmd{g$_d$}, \cmd{g\_d$^{-1}$} & Gudermannian and inverse \\
 \bottomrule
 \end{tabular}
 
@@ -114,7 +114,7 @@ From the \menu{EQN} menu, with an equation selected:
 \item \rmenu{f'} (\menuat{EQN}{F4}) numerically differentiates with
 respect to one variable. The function on that menu is \cmd{Calc f'}.
 \item \cmdmenui{f""}{f"} (\menuat{EQN}{F3}) second derivative, \cmdi{Calc f""}{Calc f"}.
-\item \cmdM{$\int$f\,d} numerically integrates.
+\item \cmd{$\int$f\,d} numerically integrates.
 \item \cmd{cpxSlv} solves over the complex domain.
 \item \rmenu{DELETE} (\menuat{EQN}{f-F1}) deletes the equation.
 \item \cmdmenu{EDIT} (\menuat{EQN}{F2}) re-opens the editor on it.
@@ -183,7 +183,7 @@ ENTER
 35\,STO 'v0'\\
 100\,STO 'R'
 \end{quote}
-\noindent (Make sure ADM is degrees, or use \cmdM{$\Rightarrow$DEG}
+\noindent (Make sure ADM is degrees, or use \cmd{$\Rightarrow$DEG}
 on the guess.)
 
 \medskip\noindent Then open \rmenu{f Solve} (\menuat{EQN}{F6}). Key
@@ -213,8 +213,8 @@ around it instead, \texttt{60 [theta] 70 [theta] [theta]}.
 \section{Plotting an equation}
 
 \rmenu{f Graph} sets up the plot window using
-\cmdM{$\downarrow$X}, \cmdM{$\uparrow$X}, \cmdM{$\downarrow$Y},
-\cmdM{$\uparrow$Y} (lower/upper limits per axis) and the chosen
+\cmd{$\downarrow$X}, \cmd{$\uparrow$X}, \cmd{$\downarrow$Y},
+\cmd{$\uparrow$Y} (lower/upper limits per axis) and the chosen
 variable; the plot uses the calculator's 400$\times$240 graphics
 buffer. Iteration runs until the screen fills.
 
@@ -229,8 +229,8 @@ See \autoref{ch:plotting}.
 
 \cmd{f'} numerically differentiates the equation at the current value
 of the chosen variable. \cmdi{f""}{f"} returns the second derivative.
-\cmdM{$\int$f\,d} integrates between \cmdM{$\downarrow$Lim} and
-\cmdM{$\uparrow$Lim} with accuracy \cmd{ACC}.
+\cmd{$\int$f\,d} integrates between \cmd{$\downarrow$Lim} and
+\cmd{$\uparrow$Lim} with accuracy \cmd{ACC}.
 
 \subsection{Example: derivative of $\sin x$}
 
@@ -260,14 +260,14 @@ The pattern is:
 or more variables \emph{declared by} \cmd{MVAR}. \cmdi{MVAR}{MVAR\,'\textit{x}'}
 tells the calculator \enquote{stop here and expose \textit{x} in a soft-key
 menu when this program is the target of \cmd{SOLVE},
-$\cmdM{$\int$f\,d}$ or a derivative}. After \cmd{MVAR} you use \cmdi{RCL}{RCL\,'\textit{x}'}
+$\cmd{$\int$f\,d}$ or a derivative}. After \cmd{MVAR} you use \cmdi{RCL}{RCL\,'\textit{x}'}
 to bring the value onto the stack.
 \item In normal mode press \gkey{ADV}. Name the program with
 \cmd{PGMSLV} (real root finder), \cmd{PGMINT} (numeric integrator),
 \cmd{PGMPLT} (plotter) or \cmd{PGMDRV} (derivatives), then run it
 with the matching function on the unshifted row: \cmd{SOLVE},
-\cmdM{$\int$f\,d}, the plot key, or \cmd{f'} / \cmdi{f""}{f"}.
-\cmdM{i$\prod_n$} / \cmdM{i$\sum_n$} are the
+\cmd{$\int$f\,d}, the plot key, or \cmd{f'} / \cmdi{f""}{f"}.
+\cmd{i∏⒩} / \cmd{i∑⒩} are the
 \enquote{iterated} product / summation operators. The older
 \texttt{f'(x)} and \texttt{f"(x)} have been withdrawn; calling one
 stops with \emph{Function has changed, please replace}.
@@ -318,15 +318,15 @@ arranges the roots and integral in the visible levels.
 \item Keep helper programs in the same program space as the calling
 program. \cmd{WRITEP} / \cmd{XPORTP} then exports them as one file.
 \item For speed, use $\alpha$ to type a name directly after
-\cmd{XEQ}, \cmd{SOLVE}, or \cmdM{$\int$f\,d}, instead of catalog
+\cmd{XEQ}, \cmd{SOLVE}, or \cmd{$\int$f\,d}, instead of catalog
 navigation.
 \item Manual interactive integration (no wrapper program): press
-\cmdM{$\int$f\,d}; press \cmd{PROG} to select the \cmd{MVAR}-decorated
+\cmd{$\int$f\,d}; press \cmd{PROG} to select the \cmd{MVAR}-decorated
 program; the variable menu pops up; press the variable soft-key
 \emph{twice} to commit it as the integration variable, which opens
-the limits menu (\cmdM{$\downarrow$Lim}, \cmdM{$\uparrow$Lim},
+the limits menu (\cmd{$\downarrow$Lim}, \cmd{$\uparrow$Lim},
 \cmd{ACC}); enter the limits, then press
-\cmdM{$\int$\textsubscript{y}\textsuperscript{x}} to evaluate.
+\cmd{$\int$\textsubscript{y}\textsuperscript{x}} to evaluate.
 \end{itemize}
 
 \section{Finding complex roots}
@@ -340,24 +340,24 @@ locate complex roots --- bias it by entering low and high
 \emph{complex} estimates, which it takes from Y and X.
 
 \medskip\noindent A complex guess can only be given to
-\cmdM{cpxSlv$^x_y$}, which reads the pair straight off the stack.
-Plain \cmd{cpxSlv} takes its estimates through \cmdM{$\downarrow$Est}
-and \cmdM{$\uparrow$Est}, and those two hold real numbers only, so a
+\cmd{cpxSlv$^x_y$}, which reads the pair straight off the stack.
+Plain \cmd{cpxSlv} takes its estimates through \cmd{$\downarrow$Est}
+and \cmd{$\uparrow$Est}, and those two hold real numbers only, so a
 complex guess cannot reach it.
 
 \paragraph{Find the real and complex roots of $x^5 - x + 1$.}
 Enter the equation and open \rmenu{f Solve} (\menuat{EQN}{F6}). The
-solvers sit one level down, under \rmenu{ToolS}: \cmdM{cpxSlv$^x_y$}
+solvers sit one level down, under \rmenu{ToolS}: \cmd{cpxSlv$^x_y$}
 takes the two estimates from Y and X, \cmd{cpxSlv} works from the
 display alone.
 
 \begin{example}
 \noindent For the real root, enter the estimate pair $-1.35$ and
-$-1.05$, then \cmdM{cpxSlv$^x_y$}: $\approx -1.16730$.
+$-1.05$, then \cmd{cpxSlv$^x_y$}: $\approx -1.16730$.
 
 \medskip\noindent For the complex roots, restart with positive
 estimates around the suspected root: $1.0$ and $2.0$,
-\cmdM{cpxSlv$^x_y$} $\to 0.7649 + 0.3525\,i$ (and its
+\cmd{cpxSlv$^x_y$} $\to 0.7649 + 0.3525\,i$ (and its
 conjugate). Try $-0.2 + 1\,i$ and $-0.1 + 1.5\,i$ to find the last
 pair: $-0.1812 + 1.0840\,i$ and conjugate.
 \end{example}
@@ -382,7 +382,7 @@ A polynomial can equally be an equation. Typed into the editor --- the
 \cmd{Poly4} template supplies a fourth-degree skeleton to fill in ---
 it gains everything this chapter describes: plotting, the derivative
 and integral menus, and the solver for one root near a guess.
-\cmdM{V\,$\to$\,EQ} (\autoref{sec:vtoeq}) converts a coefficient vector
+\cmd{V\,$\to$\,EQ} (\autoref{sec:vtoeq}) converts a coefficient vector
 into exactly that equation text, so the two representations are one
 \cmd{X.EDIT} apart. Reach for the vector when every root is wanted at
 once, and for the equation when the polynomial is to be treated as a
@@ -408,7 +408,7 @@ and $-0.1812 \pm 1.0840i$.
 kilobyte, and \cmd{SLVP} needs the eigensolver beneath it. On a DM42
 the catalog shows \cmd{SLVP} struck through, which is how the
 calculator says \enquote{this function exists in the family, but not in this
-build}. \cmdM{V\,$\to$\,EQ} (\autoref{sec:vtoeq}) is part of the
+build}. \cmd{V\,$\to$\,EQ} (\autoref{sec:vtoeq}) is part of the
 same build option, so it is struck through on those machines too. On
 the builds that have it the whole feature costs about two
 kilobytes of flash and no permanent RAM --- the expensive machinery,
