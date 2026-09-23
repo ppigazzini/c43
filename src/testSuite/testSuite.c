@@ -5346,13 +5346,13 @@ void checkExpectedOutParameter(char *p) {
       REAL_T_FREE(xfnValue, 1071);
     }
 
-    //Checking the 34-digit value the XFN view shows, the X x Y + Z line over the stack on the XFCNS menu: registerFMA at 39 digits, as screen.c calls it
+    //Checking the 34-digit value the XFN view shows, the X x Y + Z line over the stack on the XFCNS menu: registerFMA in ctxtReal34, as screen.c calls it
     else if(strcmp(l, "XFNW") == 0) {
-      real_t viewProduct, viewTerm;
+      real_t viewProduct, viewTerm, viewAddend;
       real34_t viewValue;
       angularMode_t viewAngle;
       char text[64];
-      if(!registerFMA(REGISTER_X, &viewProduct, &viewTerm, &viewValue, &viewAngle, &ctxtReal39)) {
+      if(!registerFMA(REGISTER_X, &viewProduct, &viewTerm, &viewAddend, &viewValue, &viewAngle, &ctxtReal34)) {
         printf("\nRegisters X, Y and Z should be an XFN triple for XFNW but they are not!\n");
         abortTest();
       }
