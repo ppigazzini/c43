@@ -273,8 +273,10 @@ refdb47-check-commands:
 	  --items $(REFDB47_OUT)/items.utf8.tsv \
 	  --menus $(REFDB47_OUT)/menus.utf8.tsv \
 	  --tex $(CHAPTER) \
+	  --flags $(REFDB47_OUT)/flags.utf8.tsv \
 	  --ignore $(REFDB47_TOOLS)/cmd-ignore.txt \
-	  --menu-ignore $(REFDB47_TOOLS)/menu-ignore.txt
+	  --menu-ignore $(REFDB47_TOOLS)/menu-ignore.txt \
+	  --flag-ignore $(REFDB47_TOOLS)/flag-ignore.txt
 
 # Cross-check \key/\fkey/\gkey legends against refdb47's keyboard data.
 # `--strict` is on: a legend matching no keyboard layer on any family is

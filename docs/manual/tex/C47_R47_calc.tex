@@ -154,10 +154,11 @@
 % back-matter index titled "Command and Menu Index". They get the
 % suffix now, and are the only things that do.
 %
-% \menu and \menuat are renewed here rather than hooked in
-% c47names.sty, which has no menu hook yet. Adding \cnameindexmenuname
-% there, so the application notes can opt in the same way they do for
-% the other two hooks, is still open.
+% \menu and \menuat call \cnameindexmenuname in c47names.sty now, the
+% third hook of the same shape as the two for commands and soft-key
+% labels. Only the body is renewed here, so a note can opt in the same
+% way and the manual's markup no longer behaves differently from a
+% note's.
 %
 % \menui / \menuati carry an explicit index key, exactly as \cmdi does
 % for \cmd, and for the same two reasons: an index key cannot contain
@@ -166,9 +167,7 @@
 % index under PREF, not under a headword of its own -- otherwise one
 % menu scatters across as many headwords as it has pages, as RCL and
 % STO once did.
-\newcommand{\cnameindexmenuname}[1]{\index[commands]{#1 (menu)|hyperpage}}
-\renewcommand{\menu}[1]{\cnameindexmenuname{#1}\texttt{[#1]}}
-\renewcommand{\menuat}[2]{\cnameindexmenuname{#1}\texttt{[#1]\,#2}}
+\renewcommand{\cnameindexmenuname}[1]{\index[commands]{#1 (menu)|hyperpage}}
 \newcommand{\menui}[2]{\cnameindexmenuname{#1}\texttt{[#2]}}
 \newcommand{\menuati}[3]{\cnameindexmenuname{#1}\texttt{[#2]\,#3}}
 \newcommand{\R}[1]{\texttt{R#1}}      % register R<n>
