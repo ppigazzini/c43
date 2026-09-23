@@ -94,6 +94,7 @@
     urlcolor=blue!50!black,
     citecolor=blue!50!black,
     bookmarksnumbered=true,
+    psdextra,
 ]{hyperref}
 
 % imakeidx: load after hyperref so index page-number refs hyperlink.
@@ -150,7 +151,24 @@
 % needs \texorpdfstring at the call site. The index write disappears,
 % each naming macro reduces to its text, and the two-argument forms give
 % the first argument, which is the plain-text key by design.
+%
+% The maths in a title is hyperref's own job once `psdextra' is on: it
+% maps \pi, \infty, \times and some 900 more onto the characters they
+% name. What is left here is the handful this document adds, plus the
+% wrappers that only change how a name looks.
 \pdfstringdefDisableCommands{%
+  \def\texttt#1{#1}%
+  \def\emph#1{#1}%
+  \def\bm#1{#1}%
+  \def\mathrm#1{#1}%
+  \def\mathbb#1{#1}%
+  \def\enquote#1{'#1'}%
+  % psdextra covers some 900 symbols but not these three.
+  \def\varphi{\textphi}%
+  \def\to{\textrightarrow}%
+  \def\sin{sin}%
+  \def\hpPET{HP-42S Programming Examples and Techniques (HP, 1988)}%
+  \def\hpFAH{HP-15C Advanced Functions Handbook (HP)}%
   \def\cnameindexcmd#1{}%
   \def\cnameindexmenu#1{}%
   \def\cnameindexmenuname#1{}%
