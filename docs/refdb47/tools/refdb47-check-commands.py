@@ -902,7 +902,7 @@ def load_ignore(ignore_file: Path | None) -> set[str]:
 
 # `\cmd{FIX\,n}`, `\cmd{D.MAX = 64}`, `\cmd{IPGRP1\,3}` — the prose is
 # correct (FIX genuinely takes an argument, and "FIX n" is the manual's
-# own documented idiom, docs/manual/doc/authoring.md §*Wrap on-device verb names*)
+# own documented idiom, docs/manual/authoring.md §*Wrap on-device verb names*)
 # but the checker only knows the bare catalog/softmenu name, so every
 # one of these failed as UNKNOWN purely because of the trailing value.
 # Recognised here rather than silenced — a hit is still reported, as

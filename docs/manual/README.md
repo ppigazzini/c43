@@ -3,7 +3,7 @@
 A ~260-page LaTeX manual for the SwissMicros C47 (DM42 / DM42n) and
 R47 calculator firmware.
 
-**Writing for the manual?** Start with [`doc/authoring.md`](doc/authoring.md)
+**Writing for the manual?** Start with [`authoring.md`](authoring.md)
 — the contributor orientation (conventions in one minute, the `.sty`
 framework, the RefDB47 tool recipes, how to submit). This file is the
 build-and-inventory half; that one is the authoring half.
