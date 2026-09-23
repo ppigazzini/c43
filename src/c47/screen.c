@@ -4143,8 +4143,8 @@ static void displayLRtemporaryInformation(char *prefix1, char *prefix2, char *pr
     //        *(lb++) = STD_SUB_0[1] + (lastDenominator % 10);
 
             *(lb++) = 0;
-            wLastBaseNumeric  = stringWidth(lb, &numericFont,  true, true);    //fixed to lb
-            wLastBaseStandard = stringWidth(lb, &standardFont, true, true);    //fixed to lb
+            wLastBaseNumeric  = stringWidth(lastBase, &numericFont,  true, true);
+            wLastBaseStandard = stringWidth(lastBase, &standardFont, true, true);
           }
           else {
             wLastBaseNumeric  = 0;
