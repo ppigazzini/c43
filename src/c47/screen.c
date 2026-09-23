@@ -675,11 +675,6 @@ void execTimerApp(uint16_t timerType) {
    * The buffer is not re-entrant: no overlay draws from inside another one.
    */
   #define FUNC_FRAME_MARGIN 8                                  // blank columns between a framed box's left edge and the first glyph
-  #if defined(CHAMFERED_FN_NAME_FRAME)
-    #define FUNC_FRAME_CHAMFER 3                               // pixels taken off each corner of the box
-  #else // !CHAMFERED_FN_NAME_FRAME
-    #define FUNC_FRAME_CHAMFER 0                               // square corners
-  #endif // CHAMFERED_FN_NAME_FRAME
 
   static uint8_t lcdLineBuf[LCD_LINE_BUF_SIZE];
 
@@ -814,19 +809,17 @@ void execTimerApp(uint16_t timerType) {
         lineSetWhiteRange(xPos - FUNC_FRAME_MARGIN, xStart + FUNC_FRAME_MIN_WIDTH - FUNC_FRAME_MARGIN);   //   because only the glyph cells and the two margins are
         xPos = xStart + FUNC_FRAME_MIN_WIDTH;                   //   cleared to blank part of the register line showing through the widened box
       }
-      int16_t edge = min(yRel, STANDARD_FONT_HEIGHT - yRel);   // signed: the chamfer is 0 for a square box, and an unsigned min against it never compares
-      if(edge == 0) {                                          // the top row and the bottom row are the horizontal rules, each one shortened by the chamfer at both ends
+      if(yRel == 0 || yRel == STANDARD_FONT_HEIGHT) {          // the top row and the bottom row 
         uint16_t fx;
-        for(fx = xStart + FUNC_FRAME_CHAMFER; fx < xPos - FUNC_FRAME_CHAMFER; fx++) {
+        for(fx = xStart; fx < xPos; fx++) {
           lineSetBlackPixel(fx);
         }
       }
       else {
-        edge = FUNC_FRAME_CHAMFER - min(edge, FUNC_FRAME_CHAMFER);   // how far this row sets its two sides in, zero for every row below the corner
-        lineSetBlackPixel(xStart + edge);
-        lineSetWhiteRange(xStart + edge + 1, xStart + FUNC_FRAME_MARGIN);
-        lineSetWhiteRange(xPos - FUNC_FRAME_MARGIN, xPos - 1 - edge);
-        lineSetBlackPixel(xPos - 1 - edge);
+        lineSetBlackPixel(xStart);
+        lineSetWhiteRange(xStart + 1, xStart + FUNC_FRAME_MARGIN);
+        lineSetWhiteRange(xPos - FUNC_FRAME_MARGIN, xPos - 1);
+        lineSetBlackPixel(xPos - 1);
       }
       lineFlush();
     }
@@ -957,7 +950,7 @@ void execTimerApp(uint16_t timerType) {
         }
       }
       else {
-        displayCalcErrorMessage(ERROR_UNDEF_SOURCE_VAR, ERR_REGISTER_LINE, REGISTER_X);
+        displayCalcErrorMessage(ERROR_UNDEF_SOURCE_VAR, ERR_REGISTER_LINE);
         #if (EXTRA_INFO_ON_CALC_ERROR == 1)
            sprintf(errorMessage, "string '%s' is not a named variable", funcParam);
            moreInfoOnError("In function _executeItem:", errorMessage, NULL, NULL);
@@ -975,7 +968,7 @@ void execTimerApp(uint16_t timerType) {
         }
       }
       else {
-        displayCalcErrorMessage(ERROR_LABEL_NOT_FOUND, ERR_REGISTER_LINE, REGISTER_X);
+        displayCalcErrorMessage(ERROR_LABEL_NOT_FOUND, ERR_REGISTER_LINE);
           #if (EXTRA_INFO_ON_CALC_ERROR == 1)
             sprintf(errorMessage, "string '%s' is not a named label", funcParam);
             moreInfoOnError("In function _executeItem:", errorMessage, NULL, NULL);
@@ -4141,8 +4134,8 @@ static void displayLRtemporaryInformation(char *prefix1, char *prefix2, char *pr
     //        *(lb++) = STD_SUB_0[1] + (lastDenominator % 10);
 
             *(lb++) = 0;
-            wLastBaseNumeric  = stringWidth(lb, &numericFont,  true, true);    //fixed to lb
-            wLastBaseStandard = stringWidth(lb, &standardFont, true, true);    //fixed to lb
+            wLastBaseNumeric  = stringWidth(lastBase, &numericFont,  true, true);
+            wLastBaseStandard = stringWidth(lastBase, &standardFont, true, true);
           }
           else {
             wLastBaseNumeric  = 0;
@@ -5119,6 +5112,7 @@ static void displayLRtemporaryInformation(char *prefix1, char *prefix2, char *pr
                prefixWidth = 0;
           }
           else if(regist == REGISTER_T) {
+             prefix[0]=0;
              prefixWidth = indent;
           }
 
@@ -6732,7 +6726,7 @@ void fnScreenDump(uint16_t unusedButMandatoryParameter) {
       int32ToReal34(maxValuePlusOne, &maxValue34);
       int32ToReal34(-maxValuePlusOne, &minValue34);
       if(real34CompareLessThan(REGISTER_REAL34_DATA(regist), &minValue34) || real34CompareLessEqual(&maxValue34, REGISTER_REAL34_DATA(regist))) {
-        displayCalcErrorMessage(ERROR_OUT_OF_RANGE, ERR_REGISTER_LINE, REGISTER_X);
+        displayCalcErrorMessage(ERROR_OUT_OF_RANGE, ERR_REGISTER_LINE);
         #if (EXTRA_INFO_ON_CALC_ERROR == 1)
           real34ToString(REGISTER_REAL34_DATA(regist), errorMessage);
           sprintf(tmpString, "x %" PRId16 " = %s:", regist, errorMessage);
@@ -6754,7 +6748,7 @@ void fnScreenDump(uint16_t unusedButMandatoryParameter) {
 
       convertLongIntegerRegisterToLongInteger(regist, lgInt);
       if(longIntegerCompareInt(lgInt, -maxValuePlusOne) < 0 || longIntegerCompareInt(lgInt, maxValuePlusOne) >= 0) {
-        displayCalcErrorMessage(ERROR_OUT_OF_RANGE, ERR_REGISTER_LINE, REGISTER_X);
+        displayCalcErrorMessage(ERROR_OUT_OF_RANGE, ERR_REGISTER_LINE);
         #if (EXTRA_INFO_ON_CALC_ERROR == 1)
           longIntegerToAllocatedString(lgInt, errorMessage, ERROR_MESSAGE_LENGTH);
           sprintf(tmpString, "register %" PRId16 " = %s:", regist, errorMessage);
@@ -6768,7 +6762,7 @@ void fnScreenDump(uint16_t unusedButMandatoryParameter) {
     }
 
     else {
-      displayCalcErrorMessage(ERROR_INVALID_DATA_TYPE_FOR_OP, ERR_REGISTER_LINE, REGISTER_X);
+      displayCalcErrorMessage(ERROR_INVALID_DATA_TYPE_FOR_OP, ERR_REGISTER_LINE);
       #if (EXTRA_INFO_ON_CALC_ERROR == 1)
         sprintf(errorMessage, "register %" PRId16 " is %s:", regist, getRegisterDataTypeName(regist, true, false));
         moreInfoOnError("In function _getPositionFromRegister:", errorMessage, "not suited for addressing!", NULL);
@@ -6901,7 +6895,7 @@ void fnAGraph(uint16_t regist) {
       }
 
       else {
-        displayCalcErrorMessage(ERROR_INVALID_DATA_TYPE_FOR_OP, ERR_REGISTER_LINE, REGISTER_X);
+        displayCalcErrorMessage(ERROR_INVALID_DATA_TYPE_FOR_OP, ERR_REGISTER_LINE);
         #if (EXTRA_INFO_ON_CALC_ERROR == 1)
           sprintf(errorMessage, "register %" PRId16 " is %s:", regist, getRegisterDataTypeName(regist, true, false));
           moreInfoOnError("In function fnAGraph:", errorMessage, "not suited for addressing!", NULL);

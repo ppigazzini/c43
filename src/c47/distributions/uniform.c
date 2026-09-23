@@ -20,14 +20,14 @@ static bool_t uniformCheckDomain(bool_t registersValid, real_t *x, real_t *low, 
   }
 
   if(realIsNaN(x)) {
-    displayDomainErrorMessage(ERROR_ARG_EXCEEDS_FUNCTION_DOMAIN, ERR_REGISTER_LINE, REGISTER_X);
+    displayDomainErrorMessage(ERROR_ARG_EXCEEDS_FUNCTION_DOMAIN, ERR_REGISTER_LINE);
     #if (EXTRA_INFO_ON_CALC_ERROR == 1)
       moreInfoOnError("In function uniformCheckDomain:", "given NaN argument", NULL, NULL);
     #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
     return false;
   }
   if(realIsSpecial(low) || realIsSpecial(high)) {
-    displayDomainErrorMessage(ERROR_INVALID_DISTRIBUTION_PARAM, ERR_REGISTER_LINE, REGISTER_M);
+    displayDomainErrorMessage(ERROR_INVALID_DISTRIBUTION_PARAM, ERR_REGISTER_LINE);
     #if (EXTRA_INFO_ON_CALC_ERROR == 1)
       moreInfoOnError("In function uniformCheckDomain:", "given non-finite limits", NULL, NULL);
     #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
@@ -35,14 +35,14 @@ static bool_t uniformCheckDomain(bool_t registersValid, real_t *x, real_t *low, 
   }
   if(discrete) {
     if(!realIsAnInteger(low)) {
-      displayDomainErrorMessage(ERROR_INVALID_DISTRIBUTION_PARAM, ERR_REGISTER_LINE, REGISTER_M);
+      displayDomainErrorMessage(ERROR_INVALID_DISTRIBUTION_PARAM, ERR_REGISTER_LINE);
       #if (EXTRA_INFO_ON_CALC_ERROR == 1)
         moreInfoOnError("In function uniformCheckDomain:", "given non-integer lower limit", NULL, NULL);
       #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
       return false;
     }
     if(!realIsAnInteger(high)) {
-      displayDomainErrorMessage(ERROR_INVALID_DISTRIBUTION_PARAM, ERR_REGISTER_LINE, REGISTER_N);
+      displayDomainErrorMessage(ERROR_INVALID_DISTRIBUTION_PARAM, ERR_REGISTER_LINE);
       #if (EXTRA_INFO_ON_CALC_ERROR == 1)
         moreInfoOnError("In function uniformCheckDomain:", "given non-integer upper limit", NULL, NULL);
       #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
@@ -57,7 +57,7 @@ static bool_t uniformCheckDomain(bool_t registersValid, real_t *x, real_t *low, 
     realCopy(&t, high);
   }
   if(!discrete && realCompareEqual(low, high)) {
-    displayDomainErrorMessage(ERROR_INVALID_DISTRIBUTION_PARAM, ERR_REGISTER_LINE, REGISTER_M);
+    displayDomainErrorMessage(ERROR_INVALID_DISTRIBUTION_PARAM, ERR_REGISTER_LINE);
     #if (EXTRA_INFO_ON_CALC_ERROR == 1)
       moreInfoOnError("In function uniformCheckDomain:", "equal continuous limits", NULL, NULL);
     #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
@@ -173,7 +173,7 @@ void fnUniformI(uint16_t discrete) {
 
   if(uniformParameters(&x, &low, &high, NULL, NULL, discrete)) {
     if(realCompareLessThan(&x, const_0) || realCompareGreaterThan(&x, const_1)) {
-      displayDomainErrorMessage(ERROR_ARG_EXCEEDS_FUNCTION_DOMAIN, ERR_REGISTER_LINE, REGISTER_X);
+      displayDomainErrorMessage(ERROR_ARG_EXCEEDS_FUNCTION_DOMAIN, ERR_REGISTER_LINE);
       #if (EXTRA_INFO_ON_CALC_ERROR == 1)
         moreInfoOnError("In function fnUniformI:", "the argument must be 0 <= x <= 1", NULL, NULL);
       #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)

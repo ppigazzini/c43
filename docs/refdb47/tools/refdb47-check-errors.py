@@ -79,11 +79,32 @@ def _read_braced(s: str, open_idx: int) -> tuple[str, int] | None:
     return None
 
 
-def extract_msgs(tex_file: Path) -> list[tuple[str, int]]:
+def comment_from(line: str) -> int:
+    """Index of the LaTeX comment on this line, or ``len(line)``.
+
+    A ``%`` opens a comment unless a backslash escapes it, and ``\\``
+    is a line break rather than an escape, so the scan tracks the
+    backslash itself. Source inside a comment is source the document
+    does not typeset: a message there is reported, never failed on.
+    """
+    i = 0
+    while i < len(line):
+        c = line[i]
+        if c == "\\":
+            i += 2
+            continue
+        if c == "%":
+            return i
+        i += 1
+    return len(line)
+
+
+def extract_msgs(tex_file: Path) -> list[tuple[str, int, bool]]:
     """Return `[(arg, line_number), ...]` for every `\\msg{...}` in one file."""
-    out: list[tuple[str, int]] = []
+    out: list[tuple[str, int, bool]] = []
     with tex_file.open(encoding="utf-8") as f:
         for lineno, line in enumerate(f, start=1):
+            cut = comment_from(line)
             pos = 0
             while (m := _MSG_OPEN_RE.search(line, pos)) is not None:
                 braced = _read_braced(line, m.end() - 1)
@@ -93,7 +114,7 @@ def extract_msgs(tex_file: Path) -> list[tuple[str, int]]:
                     pos = m.end()
                     continue
                 arg, after = braced
-                out.append((arg, lineno))
+                out.append((arg, lineno, m.start() >= cut))
                 pos = after
     return out
 
@@ -165,12 +186,16 @@ def main(argv: list[str] | None = None) -> int:
     total = 0
     seen: set[str] = set()
 
+    commented_hits: list[tuple[str, int, str]] = []
     for tex_path in args.tex:
         path = Path(tex_path)
         if not path.exists():
             print(f"ERROR: tex file not found: {path}", file=sys.stderr)
             return 2
-        for arg, lineno in extract_msgs(path):
+        for arg, lineno, commented in extract_msgs(path):
+            if commented:
+                commented_hits.append((str(path), lineno, arg))
+                continue
             stripped = arg.strip()
             if stripped in ignore:
                 continue
@@ -213,10 +238,19 @@ def main(argv: list[str] | None = None) -> int:
         kinds = ", ".join(
             f"{n} {k}" for k, n in sorted(kind_counts.items())
         ) or "none"
+        if commented_hits:
+            print(
+                f"\n# COMMENTED — inside a LaTeX comment, reported and "
+                f"not failed on ({len(commented_hits)}):"
+            )
+            for file_, line_, arg_ in commented_hits[:20]:
+                print(f"  {file_}:{line_}  \\msg{{{arg_}}}")
+            if len(commented_hits) > 20:
+                print(f"  ... and {len(commented_hits) - 20} more")
         print(
             f"\nSTATS  checked {total} \\msg uses "
             f"({len(seen)} unique), {kinds}, "
-            f"{len(unknowns)} unknown"
+            f"{len(unknowns)} unknown, {len(commented_hits)} commented"
         )
 
     return 1 if unknowns else 0

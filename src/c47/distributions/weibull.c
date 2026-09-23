@@ -21,7 +21,7 @@
 
     if(realIsNaN(x)) {
       if(!getSystemFlag(FLAG_SPCRES)) {
-        displayDomainErrorMessage(ERROR_ARG_EXCEEDS_FUNCTION_DOMAIN, ERR_REGISTER_LINE, REGISTER_X);
+        displayDomainErrorMessage(ERROR_ARG_EXCEEDS_FUNCTION_DOMAIN, ERR_REGISTER_LINE);
         #if (EXTRA_INFO_ON_CALC_ERROR == 1)
           moreInfoOnError("In function weibullCheckDomain:", "x is NaN", NULL, NULL);
         #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
@@ -29,7 +29,7 @@
       return false;
     }
     else if(realIsSpecial(shape) || realCompareLessEqual(shape, const_0) || realIsSpecial(scale) || realCompareLessEqual(scale, const_0)) {
-      displayDomainErrorMessage(ERROR_INVALID_DISTRIBUTION_PARAM, ERR_REGISTER_LINE, REGISTER_X);
+      displayDomainErrorMessage(ERROR_INVALID_DISTRIBUTION_PARAM, ERR_REGISTER_LINE);
       #if (EXTRA_INFO_ON_CALC_ERROR == 1)
         moreInfoOnError("In function weibullCheckDomain:", "cannot calculate for b " STD_LESS_EQUAL " 0 or t " STD_LESS_EQUAL " 0", NULL, NULL);
       #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
@@ -78,7 +78,7 @@
           convertRealToResultRegister(const_NaN, REGISTER_X, amNone);
         }
         else {
-          displayDomainErrorMessage(ERROR_ARG_EXCEEDS_FUNCTION_DOMAIN, ERR_REGISTER_LINE, REGISTER_X);
+          displayDomainErrorMessage(ERROR_ARG_EXCEEDS_FUNCTION_DOMAIN, ERR_REGISTER_LINE);
           #if (EXTRA_INFO_ON_CALC_ERROR == 1)
             moreInfoOnError("In function fnWeibullI:", "the argument must be 0 < x < 1", NULL, NULL);
           #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)

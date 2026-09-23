@@ -1362,7 +1362,7 @@ void fnOpenMenu(uint16_t menu) {
   }
 
   if(softmenu[i].menuItem == 0) {                                              // Should never happen as menu is checked before the call fnOpenMenu
-    displayCalcErrorMessage(ERROR_UNDEF_MENU, ERR_REGISTER_LINE, REGISTER_X);  // No check for FLAG_IGN1ER to ensure this error case is reported if it happens anyway
+    displayCalcErrorMessage(ERROR_UNDEF_MENU, ERR_REGISTER_LINE);  // No check for FLAG_IGN1ER to ensure this error case is reported if it happens anyway
     #if (EXTRA_INFO_ON_CALC_ERROR == 1)
       sprintf(errorMessage, "menu '%d' is not a valid menu item", menu);
       moreInfoOnError("In function fnOpenMenu:", errorMessage, NULL, NULL);
@@ -1403,7 +1403,7 @@ void fnOpenMenu(uint16_t menu) {
       #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
     }
     else {
-      displayCalcErrorMessage(ERROR_OUT_OF_RANGE, ERR_REGISTER_LINE, REGISTER_X);
+      displayCalcErrorMessage(ERROR_OUT_OF_RANGE, ERR_REGISTER_LINE);
       #if (EXTRA_INFO_ON_CALC_ERROR == 1)
         sprintf(errorMessage, "Page Number %" PRIu16 " is not a valid page for the menu %" PRIu16 "", menuPageNumber, menu);
         moreInfoOnError("In function fnOpenMenu:", errorMessage, NULL, NULL);
@@ -1533,7 +1533,7 @@ void fnGetMenu(uint16_t funusedButMandatoryParameter) {
     }
     reallocateRegister(REGISTER_X, dtString, TO_BLOCKS(lenInBytes), amNone);
     if(lastErrorCode == ERROR_RAM_FULL) {
-      displayCalcErrorMessage(ERROR_RAM_FULL, ERR_REGISTER_LINE, NIM_REGISTER_LINE);
+      displayCalcErrorMessage(ERROR_RAM_FULL, ERR_REGISTER_LINE);
       fnUndo(NOPARAM);
       return;
     }
@@ -1545,7 +1545,7 @@ void fnGetMenu(uint16_t funusedButMandatoryParameter) {
 
     reallocateRegister(REGISTER_X, dtString, TO_BLOCKS(lenInBytes), amNone);
     if(lastErrorCode == ERROR_RAM_FULL) {
-      displayCalcErrorMessage(ERROR_RAM_FULL, ERR_REGISTER_LINE, NIM_REGISTER_LINE);
+      displayCalcErrorMessage(ERROR_RAM_FULL, ERR_REGISTER_LINE);
       fnUndo(NOPARAM);
       return;
     }
@@ -1693,6 +1693,27 @@ static void _dynmenuConstructMVarsFromPgm(uint16_t label, uint16_t *numberOfByte
   }
 
 
+  static inline const char * _dynmenuLbl(userMenuItem_t *menuData) {
+    const char* lbl;
+    int16_t itemId = menuData->item;
+    if(menuData->argumentName[0] != 0) {
+      lbl = menuData->argumentName;
+    }
+    else if(itemId == ITM_NULL) { //do not include clearing NOP
+      lbl = "";
+    }
+    else {
+      const item_t *item = &indexOfItems[abs(itemId)];
+      if(item->itemCatalogName[0] == 0 || (itemId == ITM_op_j || itemId == ITM_op_j_pol || itemId == ITM_op_a || itemId == ITM_op_a2)) {
+        lbl = item->itemSoftmenuName;
+      }
+      else {
+        lbl = item->itemCatalogName;
+      }
+    }
+    return lbl;
+  }
+
 
   static void _dynmenuConstructUser(int16_t menu) {
     userMenuItem_t *menuData = (dynamicSoftmenu[menu].menuItem == -MNU_DYNAMIC) ? userMenus[currentUserMenu].menuItem : (dynamicSoftmenu[menu].menuItem == -MNU_MyAlpha) ? userAlphaItems : userMenuItems;
@@ -1700,35 +1721,13 @@ static void _dynmenuConstructMVarsFromPgm(uint16_t label, uint16_t *numberOfByte
     uint8_t *ptr;
 
     for(i = 0; i < 18; i++) {
-      if(menuData[i].argumentName[0] != 0) {
-        numberOfBytes += stringByteLength(menuData[i].argumentName) + 1;
-      }
-      else if(menuData[i].item == ITM_NOP || menuData[i].item == ITM_NULL) {
-        numberOfBytes += 1;
-      }
-      else if( indexOfItems[abs(menuData[i].item)].itemCatalogName[0] == 0 || (menuData[i].item == ITM_op_j || menuData[i].item == ITM_op_j_pol || menuData[i].item == ITM_op_a || menuData[i].item == ITM_op_a2)) {
-        numberOfBytes += stringByteLength(indexOfItems[abs(menuData[i].item)].itemSoftmenuName) + 1;
-      }
-      else {
-        numberOfBytes += stringByteLength(indexOfItems[abs(menuData[i].item)].itemCatalogName) + 1;
-      }
+      const char* lbl = _dynmenuLbl(&menuData[i]);
+      numberOfBytes += stringByteLength(lbl) + 1;
     }
     ptr = malloc(numberOfBytes);
     dynamicSoftmenu[menu].menuContent = ptr;
     for(i = 0; i < 18; i++) {
-      const char *lbl;
-      if(menuData[i].argumentName[0] != 0) {
-        lbl = menuData[i].argumentName;
-      }
-      else if(menuData[i].item == ITM_NULL) {
-        lbl = "";
-      }
-      else if(indexOfItems[abs(menuData[i].item)].itemCatalogName[0] == 0 || (menuData[i].item == ITM_op_j || menuData[i].item == ITM_op_j_pol || menuData[i].item == ITM_op_a || menuData[i].item == ITM_op_a2)) {
-        lbl = indexOfItems[abs(menuData[i].item)].itemSoftmenuName;
-      }
-      else {
-        lbl = indexOfItems[abs(menuData[i].item)].itemCatalogName;
-      }
+      const char *lbl = _dynmenuLbl(&menuData[i]);
       int16_t len = stringByteLength(lbl) + 1;
       xcopy(ptr, lbl, len);
       ptr += len;
@@ -2807,7 +2806,6 @@ static void changeSoftKey(int16_t itemNr, char * itemName, videoMode_t * vm, int
     return;
   }
 }
-
 
 
 bool_t savedspace(int16_t itemNr) {  //strike out all SAVED_SPACE items
@@ -4205,7 +4203,7 @@ void showSoftmenuCurrentPart(void) {
       }
 
       if(numberOfVars > 12) {
-        displayCalcErrorMessage(ERROR_EQUATION_TOO_COMPLEX, ERR_REGISTER_LINE, NIM_REGISTER_LINE);
+        displayCalcErrorMessage(ERROR_EQUATION_TOO_COMPLEX, ERR_REGISTER_LINE);
         #if (EXTRA_INFO_ON_CALC_ERROR == 1)
           moreInfoOnError("In function showSoftmenu:", "there are more than 12 variables in this equation!", NULL, NULL);
         #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
@@ -4250,7 +4248,7 @@ void showSoftmenuCurrentPart(void) {
          id == -MNU_1STDERIV   ||
          id == -MNU_2NDDERIV     ) {
         id = -MNU_EQN;
-        displayCalcErrorMessage(ERROR_VARIABLE_NOT_SELECTED, ERR_REGISTER_LINE, NIM_REGISTER_LINE);
+        displayCalcErrorMessage(ERROR_VARIABLE_NOT_SELECTED, ERR_REGISTER_LINE);
         #if (EXTRA_INFO_ON_CALC_ERROR == 1)
           moreInfoOnError("In function showSoftmenu:", "The solver/integrator variable is not selected. Refusing access to Tools/Solver menu prior to variable selected!", NULL, NULL);
         #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)

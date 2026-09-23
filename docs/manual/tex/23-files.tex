@@ -172,8 +172,9 @@ dropped on save.
 \section{Serial I/O}
 
 The R47 has a UART pin available on the hardware connector (DM42n).
-Setting \flag{RUNIO} engages the serial subsystem; the
-\ann{$\updownarrow$} status-bar icon (\flag{SBser}) confirms.
+The status bar reserves a zone for it, \flag{SBser}, which shows the
+\ann{$\updownarrow$} icon while serial I/O is active. No flag and no
+command in the current firmware engages a serial subsystem.
 
 \section{IR printer}
 

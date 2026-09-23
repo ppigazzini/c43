@@ -26,7 +26,7 @@
 
     if(realIsNaN(x)) {
       if(!getSystemFlag(FLAG_SPCRES)) {
-        displayDomainErrorMessage(ERROR_ARG_EXCEEDS_FUNCTION_DOMAIN, ERR_REGISTER_LINE, REGISTER_X);
+        displayDomainErrorMessage(ERROR_ARG_EXCEEDS_FUNCTION_DOMAIN, ERR_REGISTER_LINE);
         #if (EXTRA_INFO_ON_CALC_ERROR == 1)
           moreInfoOnError("In function geometricCheckDomain:", "x is NaN", NULL, NULL);
         #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
@@ -34,7 +34,7 @@
       return false;
     }
     else if(realIsSpecial(i) || realCompareLessEqual(i, const_0) || realCompareGreaterThan(i, const_1)) {
-      displayDomainErrorMessage(ERROR_INVALID_DISTRIBUTION_PARAM, ERR_REGISTER_LINE, REGISTER_X);
+      displayDomainErrorMessage(ERROR_INVALID_DISTRIBUTION_PARAM, ERR_REGISTER_LINE);
       #if (EXTRA_INFO_ON_CALC_ERROR == 1)
         moreInfoOnError("In function geometricCheckDomain:", "the parameter must be 0 < p " STD_LESS_EQUAL " 1", NULL, NULL);
       #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
@@ -86,7 +86,7 @@
           convertRealToResultRegister(const_NaN, REGISTER_X, amNone);
         }
         else {
-          displayDomainErrorMessage(ERROR_ARG_EXCEEDS_FUNCTION_DOMAIN, ERR_REGISTER_LINE, REGISTER_X);
+          displayDomainErrorMessage(ERROR_ARG_EXCEEDS_FUNCTION_DOMAIN, ERR_REGISTER_LINE);
           #if (EXTRA_INFO_ON_CALC_ERROR == 1)
             moreInfoOnError("In function fnGeometricI:", "the argument must be 0 < x < 1", NULL, NULL);
           #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)

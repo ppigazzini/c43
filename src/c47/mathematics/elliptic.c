@@ -186,7 +186,7 @@ static void _calc_real_elliptic(real_t *sn, real_t *cn, real_t *dn, const real_t
           freeC47Blocks(D, ELLIPTIC_N * REAL_SIZE_IN_BLOCKS(75));
         }
         else {
-          displayCalcErrorMessage(ERROR_RAM_FULL, ERR_REGISTER_LINE, NIM_REGISTER_LINE);
+          displayCalcErrorMessage(ERROR_RAM_FULL, ERR_REGISTER_LINE);
           realSetNaN(sn);
           realSetNaN(cn);
           realSetNaN(dn);
@@ -194,7 +194,7 @@ static void _calc_real_elliptic(real_t *sn, real_t *cn, real_t *dn, const real_t
         freeC47Blocks(C, ELLIPTIC_N * REAL_SIZE_IN_BLOCKS(75));
       }
       else {
-        displayCalcErrorMessage(ERROR_RAM_FULL, ERR_REGISTER_LINE, NIM_REGISTER_LINE);
+        displayCalcErrorMessage(ERROR_RAM_FULL, ERR_REGISTER_LINE);
         realSetNaN(sn);
         realSetNaN(cn);
         realSetNaN(dn);
@@ -202,7 +202,7 @@ static void _calc_real_elliptic(real_t *sn, real_t *cn, real_t *dn, const real_t
       freeC47Blocks(NU, ELLIPTIC_N * REAL_SIZE_IN_BLOCKS(75));
     }
     else {
-      displayCalcErrorMessage(ERROR_RAM_FULL, ERR_REGISTER_LINE, NIM_REGISTER_LINE);
+      displayCalcErrorMessage(ERROR_RAM_FULL, ERR_REGISTER_LINE);
       realSetNaN(sn);
       realSetNaN(cn);
       realSetNaN(dn);
@@ -210,7 +210,7 @@ static void _calc_real_elliptic(real_t *sn, real_t *cn, real_t *dn, const real_t
     freeC47Blocks(MU, ELLIPTIC_N * REAL_SIZE_IN_BLOCKS(75));
   }
   else {
-    displayCalcErrorMessage(ERROR_RAM_FULL, ERR_REGISTER_LINE, NIM_REGISTER_LINE);
+    displayCalcErrorMessage(ERROR_RAM_FULL, ERR_REGISTER_LINE);
     realSetNaN(sn);
     realSetNaN(cn);
     realSetNaN(dn);
@@ -964,13 +964,16 @@ void ellipticF(const real_t *phi, const real_t *psi, const real_t *m, real_t *re
       realChangeSign(res);
       realChangeSign(resi);
     }
-    if(realIsNegative(phi)) {
-      realChangeSign(res);
-      realChangeSign(resi);
+    if(!realIsZero(psi)) {
+      realSetSignFrom(&psi1, resi);
     }
     ellipticKE(m, &phi1, &psi1, NULL, NULL, realContext);
     realFMA(&phiQuotient, &phi1, res, res, realContext);
     realFMA(&phiQuotient, &psi1, resi, resi, realContext);
+    if(realIsNegative(phi)) {
+      realChangeSign(res);
+      realChangeSign(resi);
+    }
   }
 
   if(realCompareGreaterThan(m, const_1) && (realCompareAbsGreaterThan(phi, ELLIPTIC_PI_ON_2(realContext)) || realIsZero(psi))) {
@@ -1188,9 +1191,12 @@ void ellipticE(const real_t *phi, const real_t *psi, const real_t *m, real_t *re
         realChangeSign(res);
       }
 
+      if(realIsNegative(psi)) {
+        realChangeSign(resi);
+      }
+
       if(!realIsZero(&phiQuotient)) {
         ellipticKE(m, NULL, NULL, B1, B1_I, realContext);
-        realSetPositiveSign(&phiQuotient);
         realAdd(&phiQuotient, &phiQuotient, &phiQuotient, realContext);
         realMultiply(&phiQuotient, B1, B1, realContext);
         realMultiply(&phiQuotient, B1_I, B1_I, realContext);
@@ -1198,14 +1204,10 @@ void ellipticE(const real_t *phi, const real_t *psi, const real_t *m, real_t *re
         realAdd(resi, B1_I, resi, realContext);
       }
 
-      if(realIsNegative(psi)) {
-        realChangeSign(resi);
-      }
-
       freeC47Blocks(tmpVal, 25 * REAL_SIZE_IN_BLOCKS(75));
     }
     else {
-      displayCalcErrorMessage(ERROR_RAM_FULL, ERR_REGISTER_LINE, NIM_REGISTER_LINE);
+      displayCalcErrorMessage(ERROR_RAM_FULL, ERR_REGISTER_LINE);
       realSetNaN(res);
       realSetNaN(resi);
     }
@@ -1301,28 +1303,28 @@ static void _jacobiZeta_Agm(const real_t *phi, const real_t *psi, const real_t *
           freeC47Blocks(bi, ELLIPTIC_N * REAL_SIZE_IN_BLOCKS(75));
         }
         else {
-          displayCalcErrorMessage(ERROR_RAM_FULL, ERR_REGISTER_LINE, NIM_REGISTER_LINE);
+          displayCalcErrorMessage(ERROR_RAM_FULL, ERR_REGISTER_LINE);
           realSetNaN(res);
           realSetNaN(resi);
         }
         freeC47Blocks(b, ELLIPTIC_N * REAL_SIZE_IN_BLOCKS(75));
       }
       else {
-        displayCalcErrorMessage(ERROR_RAM_FULL, ERR_REGISTER_LINE, NIM_REGISTER_LINE);
+        displayCalcErrorMessage(ERROR_RAM_FULL, ERR_REGISTER_LINE);
         realSetNaN(res);
         realSetNaN(resi);
       }
       freeC47Blocks(ai, ELLIPTIC_N * REAL_SIZE_IN_BLOCKS(75));
     }
     else {
-      displayCalcErrorMessage(ERROR_RAM_FULL, ERR_REGISTER_LINE, NIM_REGISTER_LINE);
+      displayCalcErrorMessage(ERROR_RAM_FULL, ERR_REGISTER_LINE);
       realSetNaN(res);
       realSetNaN(resi);
     }
     freeC47Blocks(a, ELLIPTIC_N * REAL_SIZE_IN_BLOCKS(75));
   }
   else {
-    displayCalcErrorMessage(ERROR_RAM_FULL, ERR_REGISTER_LINE, NIM_REGISTER_LINE);
+    displayCalcErrorMessage(ERROR_RAM_FULL, ERR_REGISTER_LINE);
     realSetNaN(res);
     realSetNaN(resi);
   }
@@ -1708,7 +1710,7 @@ void fnEllipticK(uint16_t unusedButMandatoryParameter) {
     convertComplexToResultRegister(&a, &b, REGISTER_X);
   }
   else {
-    displayCalcErrorMessage(ERROR_ARG_EXCEEDS_FUNCTION_DOMAIN, ERR_REGISTER_LINE, REGISTER_X);
+    displayCalcErrorMessage(ERROR_ARG_EXCEEDS_FUNCTION_DOMAIN, ERR_REGISTER_LINE);
     #if (EXTRA_INFO_ON_CALC_ERROR == 1)
       sprintf(errorMessage, "Cannot calculate K(m) for m > 1 if CPXRES is not set");
       moreInfoOnError("In function fnEllipticK:", errorMessage, NULL, NULL);
@@ -1738,7 +1740,7 @@ void fnEllipticE(uint16_t unusedButMandatoryParameter) {
     convertComplexToResultRegister(&a, &b, REGISTER_X);
   }
   else {
-    displayCalcErrorMessage(ERROR_ARG_EXCEEDS_FUNCTION_DOMAIN, ERR_REGISTER_LINE, REGISTER_X);
+    displayCalcErrorMessage(ERROR_ARG_EXCEEDS_FUNCTION_DOMAIN, ERR_REGISTER_LINE);
     #if (EXTRA_INFO_ON_CALC_ERROR == 1)
       sprintf(errorMessage, "Cannot calculate K(m) for m > 1 if CPXRES is not set");
       moreInfoOnError("In function fnEllipticE:", errorMessage, NULL, NULL);
@@ -1757,7 +1759,7 @@ void fnEllipticPi(uint16_t unusedButMandatoryParameter) {
   }
 
   if(realIsNegative(&m) || realCompareGreaterEqual(&m, const_1)) {
-    displayCalcErrorMessage(ERROR_ARG_EXCEEDS_FUNCTION_DOMAIN, ERR_REGISTER_LINE, REGISTER_X);
+    displayCalcErrorMessage(ERROR_ARG_EXCEEDS_FUNCTION_DOMAIN, ERR_REGISTER_LINE);
     #if (EXTRA_INFO_ON_CALC_ERROR == 1)
       sprintf(errorMessage, "m is out of range (must in 0 ≤ m < 1)");
       moreInfoOnError("In function fnEllipticPi:", errorMessage, NULL, NULL);
@@ -1772,7 +1774,7 @@ void fnEllipticPi(uint16_t unusedButMandatoryParameter) {
       convertComplexToResultRegister(&rr, &ri, REGISTER_X);
     }
     else {
-      displayCalcErrorMessage(ERROR_ARG_EXCEEDS_FUNCTION_DOMAIN, ERR_REGISTER_LINE, REGISTER_X);
+      displayCalcErrorMessage(ERROR_ARG_EXCEEDS_FUNCTION_DOMAIN, ERR_REGISTER_LINE);
       #if (EXTRA_INFO_ON_CALC_ERROR == 1)
         sprintf(errorMessage, "Π(n|m) cannot return complex result without CPXRES set");
         moreInfoOnError("In function fnEllipticPi:", errorMessage, NULL, NULL);
@@ -1780,7 +1782,7 @@ void fnEllipticPi(uint16_t unusedButMandatoryParameter) {
     }
   }
   else {
-    displayCalcErrorMessage(ERROR_INVALID_DATA_TYPE_FOR_OP, ERR_REGISTER_LINE, REGISTER_X);
+    displayCalcErrorMessage(ERROR_INVALID_DATA_TYPE_FOR_OP, ERR_REGISTER_LINE);
     #if (EXTRA_INFO_ON_CALC_ERROR == 1)
       sprintf(errorMessage, "cannot calculate elliptic integral with %s in X", getRegisterDataTypeName(REGISTER_X, true, false));
       moreInfoOnError("In function fnEllipticPi:", errorMessage, NULL, NULL);
@@ -1809,7 +1811,7 @@ void fnEllipticFphi(uint16_t unusedButMandatoryParameter) {
       convertComplexToResultRegister(&rReal, &rImag, REGISTER_X);
     }
     else {
-      displayCalcErrorMessage(ERROR_ARG_EXCEEDS_FUNCTION_DOMAIN, ERR_REGISTER_LINE, REGISTER_X);
+      displayCalcErrorMessage(ERROR_ARG_EXCEEDS_FUNCTION_DOMAIN, ERR_REGISTER_LINE);
       #if (EXTRA_INFO_ON_CALC_ERROR == 1)
         sprintf(errorMessage, "F(φ|m) cannot return complex result without CPXRES set");
         moreInfoOnError("In function fnEllipticFphi:", errorMessage, NULL, NULL);
@@ -1842,7 +1844,7 @@ void fnEllipticEphi(uint16_t unusedButMandatoryParameter) {
       convertComplexToResultRegister(&rReal, &rImag, REGISTER_X);
     }
     else {
-      displayCalcErrorMessage(ERROR_ARG_EXCEEDS_FUNCTION_DOMAIN, ERR_REGISTER_LINE, REGISTER_X);
+      displayCalcErrorMessage(ERROR_ARG_EXCEEDS_FUNCTION_DOMAIN, ERR_REGISTER_LINE);
       #if (EXTRA_INFO_ON_CALC_ERROR == 1)
         sprintf(errorMessage, "E(φ|m) cannot return complex result without CPXRES set");
         moreInfoOnError("In function fnEllipticEphi:", errorMessage, NULL, NULL);
@@ -1874,7 +1876,7 @@ void fnJacobiZeta(uint16_t unusedButMandatoryParameter) {
       convertComplexToResultRegister(&rReal, &rImag, REGISTER_X);
     }
     else {
-      displayCalcErrorMessage(ERROR_ARG_EXCEEDS_FUNCTION_DOMAIN, ERR_REGISTER_LINE, REGISTER_X);
+      displayCalcErrorMessage(ERROR_ARG_EXCEEDS_FUNCTION_DOMAIN, ERR_REGISTER_LINE);
       #if (EXTRA_INFO_ON_CALC_ERROR == 1)
         sprintf(errorMessage, "Ζ(φ|m) cannot return complex result without CPXRES set");
         moreInfoOnError("In function fnJacobiZeta:", errorMessage, NULL, NULL);

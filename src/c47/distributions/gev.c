@@ -26,7 +26,7 @@ static bool_t gevCheckDomain(bool_t registersValid, real_t *x, real_t *mu, real_
     return false;
   }
   if(realIsZero(sigma) || realIsNegative(sigma)) {
-    displayDomainErrorMessage(ERROR_INVALID_DISTRIBUTION_PARAM, ERR_REGISTER_LINE, REGISTER_X);
+    displayDomainErrorMessage(ERROR_INVALID_DISTRIBUTION_PARAM, ERR_REGISTER_LINE);
     #if (EXTRA_INFO_ON_CALC_ERROR == 1)
       moreInfoOnError("In function gevCheckDomain:", "the parameter sigma must be positive", NULL, NULL);
     #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
@@ -170,7 +170,7 @@ void fnGEVI(uint16_t unusedButMandatoryParameter) {
   }
 
   if(!domainOkay) {
-    displayDomainErrorMessage(ERROR_ARG_EXCEEDS_FUNCTION_DOMAIN, ERR_REGISTER_LINE, REGISTER_X);
+    displayDomainErrorMessage(ERROR_ARG_EXCEEDS_FUNCTION_DOMAIN, ERR_REGISTER_LINE);
     #if (EXTRA_INFO_ON_CALC_ERROR == 1)
       moreInfoOnError("In function fnGEVI:", "the argument out of range", NULL, NULL);
     #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)

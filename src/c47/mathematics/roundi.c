@@ -23,7 +23,7 @@ TO_QSPI void (* const Roundi[NUMBER_OF_DATA_TYPES_FOR_CALCULATIONS])(void) = {
  ***********************************************/
 #if (EXTRA_INFO_ON_CALC_ERROR == 1)
   void roundiError(void) {
-    displayCalcErrorMessage(ERROR_INVALID_DATA_TYPE_FOR_OP, ERR_REGISTER_LINE, REGISTER_X);
+    displayCalcErrorMessage(ERROR_INVALID_DATA_TYPE_FOR_OP, ERR_REGISTER_LINE);
     sprintf(errorMessage, "cannot calculate ROUNDI for %s", getRegisterDataTypeName(REGISTER_X, true, false));
     moreInfoOnError("In function roundiError:", errorMessage, NULL, NULL);
   }
@@ -59,7 +59,7 @@ void roundiRema(void) {
 
   for(uint32_t i = 0; i < elements; i++) {
     if(real34IsSpecial(x.matrixElements + i)) {
-      displayCalcErrorMessage(ERROR_ARG_EXCEEDS_FUNCTION_DOMAIN, ERR_REGISTER_LINE, REGISTER_X);
+      displayCalcErrorMessage(ERROR_ARG_EXCEEDS_FUNCTION_DOMAIN, ERR_REGISTER_LINE);
       return;
     }
   }
@@ -75,7 +75,7 @@ void roundiReal(void) {
   longInteger_t rounded;
 
   if(real34IsNaN(REGISTER_REAL34_DATA(REGISTER_X))) {
-    displayCalcErrorMessage(ERROR_ARG_EXCEEDS_FUNCTION_DOMAIN, ERR_REGISTER_LINE, REGISTER_X);
+    displayCalcErrorMessage(ERROR_ARG_EXCEEDS_FUNCTION_DOMAIN, ERR_REGISTER_LINE);
     #if (EXTRA_INFO_ON_CALC_ERROR == 1)
       moreInfoOnError("In function roundiReal:", "cannot use NaN as X input of ROUNDI", NULL, NULL);
     #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
@@ -83,7 +83,7 @@ void roundiReal(void) {
   }
 
   if(real34IsInfinite(REGISTER_REAL34_DATA(REGISTER_X))) {
-    displayCalcErrorMessage(ERROR_ARG_EXCEEDS_FUNCTION_DOMAIN, ERR_REGISTER_LINE, REGISTER_X);
+    displayCalcErrorMessage(ERROR_ARG_EXCEEDS_FUNCTION_DOMAIN, ERR_REGISTER_LINE);
     #if (EXTRA_INFO_ON_CALC_ERROR == 1)
       moreInfoOnError("In function roundiReal:", "cannot use ±∞ as an input of ROUNDI", NULL, NULL);
     #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
@@ -92,7 +92,7 @@ void roundiReal(void) {
 
   convertReal34ToLongInteger(REGISTER_REAL34_DATA(REGISTER_X), rounded, DEC_ROUND_HALF_UP);
   if(longIntegerBits(rounded) > MAX_LONG_INTEGER_SIZE_IN_BITS) {
-    displayCalcErrorMessage(real34IsNegative(REGISTER_REAL34_DATA(REGISTER_X)) ? ERROR_OVERFLOW_MINUS_INF : ERROR_OVERFLOW_PLUS_INF, ERR_REGISTER_LINE, REGISTER_X);
+    displayCalcErrorMessage(real34IsNegative(REGISTER_REAL34_DATA(REGISTER_X)) ? ERROR_OVERFLOW_MINUS_INF : ERROR_OVERFLOW_PLUS_INF, ERR_REGISTER_LINE);
     #if (EXTRA_INFO_ON_CALC_ERROR == 1)
       sprintf(errorMessage, "The rounded integer needs %" PRIu32 " bits, exceeding the %" PRId16 " bit limit!", longIntegerBits(rounded), (uint16_t)MAX_LONG_INTEGER_SIZE_IN_BITS);
       moreInfoOnError("In function roundiReal:", errorMessage, "", "");

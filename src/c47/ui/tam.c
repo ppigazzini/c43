@@ -963,7 +963,7 @@ printf("tam.value: %d\n", tam.value);
                 printTraceErrorFunction(tam.function, errorMessage);
               #endif //OPTION_IR_PRINTING
 
-              displayCalcErrorMessage(ERROR_UNDEF_SOURCE_VAR, ERR_REGISTER_LINE, REGISTER_X);
+              displayCalcErrorMessage(ERROR_UNDEF_SOURCE_VAR, ERR_REGISTER_LINE);
               #if (EXTRA_INFO_ON_CALC_ERROR == 1)
                 sprintf(errorMessage, "string '%s' is not a named variable", buffer);
                 moreInfoOnError("In function _tamProcessInput:", errorMessage, NULL, NULL);
@@ -996,7 +996,7 @@ printf("tam.value: %d\n", tam.value);
                 printTraceErrorFunction(tam.function, errorMessage);
               #endif //OPTION_IR_PRINTING
 
-              displayCalcErrorMessage(ERROR_FUNCTION_NOT_FOUND, ERR_REGISTER_LINE, REGISTER_X);
+              displayCalcErrorMessage(ERROR_FUNCTION_NOT_FOUND, ERR_REGISTER_LINE);
               #if (EXTRA_INFO_ON_CALC_ERROR == 1)
                 sprintf(errorMessage, "string '%s' is neither a named label nor a function name", buffer);
                 moreInfoOnError("In function _tamProcessInput:", errorMessage, NULL, NULL);
@@ -1018,7 +1018,7 @@ printf("tam.value: %d\n", tam.value);
               sprintf(errorMessage, "'%s'", buffer);
               printTraceErrorFunction(tam.function, errorMessage);
             #endif //OPTION_IR_PRINTING
-            displayCalcErrorMessage(ERROR_LABEL_NOT_FOUND, ERR_REGISTER_LINE, REGISTER_X);
+            displayCalcErrorMessage(ERROR_LABEL_NOT_FOUND, ERR_REGISTER_LINE);
             #if (EXTRA_INFO_ON_CALC_ERROR == 1)
               sprintf(errorMessage, "string '%s' is not a named label", buffer);
               moreInfoOnError("In function _tamProcessInput:", errorMessage, NULL, NULL);
@@ -1055,7 +1055,7 @@ printf("tam.value: %d\n", tam.value);
               printTraceErrorFunction(tam.function, errorMessage);
             #endif //OPTION_IR_PRINTING
 
-            displayCalcErrorMessage(ERROR_UNDEF_MENU, ERR_REGISTER_LINE, REGISTER_X);
+            displayCalcErrorMessage(ERROR_UNDEF_MENU, ERR_REGISTER_LINE);
             #if (EXTRA_INFO_ON_CALC_ERROR == 1)
               sprintf(errorMessage, "string '%s' is not a menu name", buffer);
               moreInfoOnError("In function _tamProcessInput:", errorMessage, NULL, NULL);
@@ -1080,7 +1080,7 @@ printf("tam.value: %d\n", tam.value);
               printTraceErrorFunction(tam.function, errorMessage);
             #endif //OPTION_IR_PRINTING
 
-            displayCalcErrorMessage(ERROR_UNDEF_SOURCE_VAR, ERR_REGISTER_LINE, REGISTER_X);
+            displayCalcErrorMessage(ERROR_UNDEF_SOURCE_VAR, ERR_REGISTER_LINE);
             #if (EXTRA_INFO_ON_CALC_ERROR == 1)
               sprintf(errorMessage, "string '%s' is not a named variable", buffer);
               moreInfoOnError("In function _tamProcessInput:", errorMessage, NULL, NULL);
