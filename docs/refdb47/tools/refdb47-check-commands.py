@@ -610,14 +610,35 @@ def canonicalise(arg: str) -> tuple[str, bool]:
 # ---------------------------------------------------------------------------
 
 
-def extract_cmds(tex_file: Path) -> list[tuple[str, bool, str, int]]:
-    """Return ``[(macro, starred, arg, line_number), ...]`` from one .tex file.
+def comment_from(line: str) -> int:
+    """Index of the LaTeX comment on this line, or ``len(line)``.
+
+    A ``%`` opens a comment unless a backslash escapes it, and ``\\``
+    is a line break rather than an escape, so the scan tracks the
+    backslash itself. Source inside a comment is source the document
+    does not typeset: a name there is reported, never failed on.
+    """
+    i = 0
+    while i < len(line):
+        c = line[i]
+        if c == "\\":
+            i += 2
+            continue
+        if c == "%":
+            return i
+        i += 1
+    return len(line)
+
+
+def extract_cmds(tex_file: Path) -> list[tuple[str, bool, str, int, bool]]:
+    """Return ``[(macro, starred, arg, line_number, commented), ...]``.
 
     ``macro`` is the bare LaTeX macro name (``cmd`` or ``cmdmenu``).
     """
-    out: list[tuple[str, bool, str, int]] = []
+    out: list[tuple[str, bool, str, int, bool]] = []
     with tex_file.open(encoding="utf-8") as f:
         for lineno, line in enumerate(f, start=1):
+            cut = comment_from(line)
             pos = 0
             while (m := _CMD_OPEN_RE.search(line, pos)) is not None:
                 braced = _read_braced(line, m.end() - 1)
@@ -637,7 +658,9 @@ def extract_cmds(tex_file: Path) -> list[tuple[str, bool, str, int]]:
                         continue
                     arg, after = second
                     macro = _INDEX_KEY_MACROS[macro]
-                out.append((macro, bool(m.group(2)), arg, lineno))
+                out.append(
+                    (macro, bool(m.group(2)), arg, lineno, m.start() >= cut)
+                )
                 pos = after
     return out
 
@@ -984,6 +1007,7 @@ def main(argv: list[str] | None = None) -> int:
     menu_ignore = load_ignore(Path(args.menu_ignore))
     feat = load_feat_ignore(Path(args.ignore_feat))
     menu_feat = load_feat_ignore(Path(args.menu_ignore_feat))
+    commented_hits: list[dict] = []
     feat_hits: list[dict] = []
     menu_feat_hits: list[dict] = []
 
@@ -1001,7 +1025,16 @@ def main(argv: list[str] | None = None) -> int:
         if not path.exists():
             print(f"ERROR: tex file not found: {path}", file=sys.stderr)
             return 2
-        for macro, starred, arg, lineno in extract_cmds(path):
+        for macro, starred, arg, lineno, commented in extract_cmds(path):
+            if commented:
+                # Commented-out source: reported at the end, never a
+                # failure, and kept out of every count that measures the
+                # document, the GAP report included.
+                commented_hits.append({
+                    "file": str(path), "line": lineno,
+                    "macro": macro, "arg": arg,
+                })
+                continue
             if macro in _MENU_MACROS:
                 # Menu names live in their own namespace and must stay
                 # out of seen_canonical, or a menu mention would mask a
@@ -1207,6 +1240,15 @@ def main(argv: list[str] | None = None) -> int:
                 hint = "" if m["resolved"] else \
                     "  (unresolved LaTeX — extend _LATEX_MAP)"
                 print(f"MENU-UNKNOWN  {head}{sug}{hint}")
+        if commented_hits:
+            print(
+                f"\n# COMMENTED — inside a LaTeX comment, reported and not "
+                f"failed on ({len(commented_hits)}):"
+            )
+            for m in commented_hits[:20]:
+                print(f"  {m['file']}:{m['line']}  \\{m['macro']}{{{m['arg']}}}")
+            if len(commented_hits) > 20:
+                print(f"  ... and {len(commented_hits) - 20} more")
         if feat_hits or menu_feat_hits:
             n = len(feat_hits) + len(menu_feat_hits)
             print(f"\n# FEAT — documented here, absent from this branch's firmware ({n}):")
@@ -1234,6 +1276,7 @@ def main(argv: list[str] | None = None) -> int:
             f"{len(candidates)} candidate, "
             f"{len(arg_forms)} arg-form, "
             f"{len(unknowns)} unknown, "
+            f"{len(commented_hits)} commented, "
             f"{len(feat_hits)} feature-absent, "
             f"{len(unresolveds)} unresolved, "
             f"{len(gaps)} gap{'s' if not args.no_gap else ' (suppressed)'}"

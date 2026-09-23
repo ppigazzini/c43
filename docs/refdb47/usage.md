@@ -233,6 +233,19 @@ when added it will use xparse's `\NewDocumentCommand{\cmd}{s m}`
 and the checker already extracts the starred form for `enum_name`
 lookup.
 
+### Source inside a comment
+
+A `\cmd`, `\menu`, `\key` or `\msg` on a commented line is reported
+under **COMMENTED** and never fails the run. A comment is what LaTeX
+takes as one: the first `%` that a backslash does not escape, with
+`\\` counted as a line break rather than an escape.
+
+That is what a comment is for. A chapter may park the wording for a
+change the firmware has not made yet, or keep an example of a name the
+document deliberately does not use, and neither is a defect in the
+document as it is typeset. The names still appear in the run, so nobody
+loses sight of them, and the count is in both STATS lines.
+
 ### A manual branch that follows a feature firmware
 
 `LaTeX-Units` and `LaTeX-FIN` export their tables from the firmware they
