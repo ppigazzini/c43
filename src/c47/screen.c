@@ -5121,6 +5121,7 @@ static void displayLRtemporaryInformation(char *prefix1, char *prefix2, char *pr
                prefixWidth = 0;
           }
           else if(regist == REGISTER_T) {
+             prefix[0]=0;
              prefixWidth = indent;
           }
 
