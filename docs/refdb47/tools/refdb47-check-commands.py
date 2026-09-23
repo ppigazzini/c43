@@ -228,7 +228,8 @@ _LITERAL_CARET = "﷑"
 # friends are NOT swept up: the pattern requires the brace immediately
 # after the macro name, and `\menuimage{` has an `i` there.
 _CMD_OPEN_RE = re.compile(
-    r"\\(cmdmenuM|cmdmenui|cmdmenu|cmdM|cmdi|cmd|menuati|menuat|menuM|menui|menu"
+    r"\\(cmdmenuM|cmdmenui|cmdmenus|cmdmenu|cmdM|cmdi|cmds|cmd"
+    r"|menuati|menuats|menuat|menuM|menui|menus|menu"
     r"|frmenu|grmenu|rmenu|fmkey|gmkey)(\*?)\{"
 )
 
@@ -300,11 +301,19 @@ def strip_menu_page(canonical: str) -> tuple[str, str | None]:
 # base macro — `\cmdi` is checked exactly as `\cmd` is, `\menuati`
 # exactly as `\menuat` is. `\menuati`'s third group is the soft-key
 # slot, which `\menuat` does not check either.
+# The `s` forms are the same shape with a different purpose: their first
+# group is a sort key that makes a name with a special character file
+# next to its plain sibling, rather than one that files it at all. Same
+# arity, same second group, so they are read the same way.
 _INDEX_KEY_MACROS = {
     "cmdi": "cmd",
     "cmdmenui": "cmdmenu",
     "menui": "menu",
     "menuati": "menuat",
+    "cmds": "cmd",
+    "cmdmenus": "cmdmenu",
+    "menus": "menu",
+    "menuats": "menuat",
 }
 
 
@@ -368,6 +377,9 @@ def _canon_math_atom(atom: str) -> str:
     atom = re.sub(r"([_^])\\mathrm\{([^{}]+)\}", r"\1{\2}", atom)
     atom = re.sub(r"\\mathrm\{([^{}]*)\}", lambda m: m.group(1), atom)
     atom = re.sub(r"\\textit\{([^{}]*)\}", lambda m: m.group(1), atom)
+    # \bm{i} is the imaginary unit set bold, a weight rather than a
+    # different character, so the body is what names the item.
+    atom = re.sub(r"\\bm\{([^{}]*)\}", lambda m: m.group(1), atom)
     # Combining diacritics: \bar{x} → x̄, \hat{x} → x̂
     def sub_combining(m: re.Match[str]) -> str:
         name, body = m.group(1), m.group(2)
@@ -600,6 +612,13 @@ def canonicalise(arg: str) -> tuple[str, bool]:
         else:
             out.append(_canon_math_atom(part))
     canonical = "".join(out)
+    # A brace group around one translated character is a typesetting
+    # device, not part of the name: `\cmd{HR{\to}HMS}` writes the arrow
+    # in a group so it keeps the spacing the calculator shows, rather
+    # than the wider maths spacing of `$\to$`. Firmware names contain no
+    # braces except the two bracket items themselves, `{` and `}`, and
+    # those are single characters that this pattern cannot match.
+    canonical = re.sub(r"\{([^{}])\}", r"\1", canonical)
     # Detect leftover backslash commands — those are unresolved.
     resolved = "\\" not in canonical and "$" not in canonical
     return canonical, resolved
