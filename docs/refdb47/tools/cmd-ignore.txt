@@ -78,13 +78,13 @@ STO STATS
 LABEL
 NAME
 
-# "⇒angle" -- \cmdM{$\Rightarrow$\textit{angle}} in 06-tagging.tex
+# "⇒angle" -- \cmd{$\Rightarrow$\textit{angle}} in 06-tagging.tex
 # (Method 3, four sites) names a *family* of tagging verbs (⇒DEG,
 # ⇒RAD, ⇒GRAD, ⇒D.MS, ⇒MUL$\pi$), not one firmware name. \textit{angle}
 # is prose emphasis on the word "angle", not a catalog identifier.
 ⇒angle
 
-# "⇒ADM" -- 06-tagging.tex:32, "(equivalent to \cmdM{$\Rightarrow$ADM})".
+# "⇒ADM" -- 06-tagging.tex:32, "(equivalent to \cmd{$\Rightarrow$ADM})".
 # ADM (Angle Default Mode) is a *setting*, not a fixed unit like DEG/RAD/
 # GRAD, so there is no dedicated ⇒ADM tagging verb to invoke -- this is
 # the author's gloss for "tag it as if with ⇒[the current ADM]", built
@@ -168,7 +168,7 @@ WTICK
 # placeholder, same role as CAT.*/⇒angle above, not one firmware name.
 CL… all
 
-# "∫ fd□" -- \cmdM{$\int f\,d\square$}, the numerical integrator
+# "∫ fd□" -- \cmd{$\int f\,d\square$}, the numerical integrator
 # (11-mathfn.tex:616, 16-programming.tex:510). refdb47 has related
 # integrator entries (MNU_Sf "∫f", ITM_Sfdx_VAR "∫fdx VarL" / "∫fdx E",
 # a bare "∫_y^x" stack-argument form) but none spelled with a plain □
@@ -181,7 +181,7 @@ CL… all
 # "Xxx" -- 12-stats.tex's own explicit menu-prefix placeholder ("Each
 # distribution offers four verbs, derived from the menu prefix Xxx"),
 # standing for any of the 17 real distribution names (Binom, Cauch,
-# …). \cmdM{Xxx$_p$} / $\blacktriangleleft$ / $\blacktriangleright$ /
+# …). \cmd{Xxx$_p$} / $\blacktriangleleft$ / $\blacktriangleright$ /
 # $^{-1}$ describe the *shape* every distribution's four verbs share,
 # not one firmware name -- same role as ⇒angle above.
 Xxx⁻¹
@@ -222,7 +222,7 @@ EFF↔I/a
 # "HMS" -- 11-mathfn.tex:255/:385, naming the "HP-compatible alias"
 # family without a direction arrow (ITM_HMStoHR "HMS→", ITM_HRtoHMS
 # "HR→" are the two real, directional catalog names, both spelled out
-# in full a few lines later via \cmdM{HMS$\to$HR}/\cmdM{HR$\to$HMS}).
+# in full a few lines later via \cmd{HMS$\to$HR}/\cmd{HR$\to$HMS}).
 # Same "informal family root, exact form given nearby" pattern as
 # EFF↔I/a above. ("HR" alone happens to satisfy the checker's <letter>
 # argument shape against register H and needs no whitelisting, but is
@@ -237,20 +237,20 @@ HMS
 # times", spelled out because ENTER, ENTER, ENTER is how you'd type it.
 ENTERENTERENTER
 
-# "SAVEΣ" -- \cmdM{SAVE$\Sigma$}, 16-programming.tex:622, explicitly
+# "SAVEΣ" -- \cmd{SAVE$\Sigma$}, 16-programming.tex:622, explicitly
 # documented as *absent*: "there is no separate SAVEΣ" (contrasted
-# with the real \cmdM{LOAD$\Sigma$}). Naming it is the point of the
+# with the real \cmd{LOAD$\Sigma$}). Naming it is the point of the
 # sentence, not an error -- same reasoning as NPV/IRR/MIRR above.
 SAVEΣ
 
-# "x⇄z" -- 16-programming.tex:300, alongside the real \cmdM{x$\rightleftarrows$y}
+# "x⇄z" -- 16-programming.tex:300, alongside the real \cmd{x$\rightleftarrows$y}
 # (ITM_XexY). ITM_Xex's bare "x⇄" is the generic swap-X-with-target
 # gesture; "x⇄y" got its own dedicated verb, "x⇄z" did not, so this is
 # the same "bare firmware icon + the author's own target label" pattern
 # as ⇄tzyx / from↔to above, not a distinct wrong name.
 x⇄z
 
-# "LAP→…" -- \cmdM{LAP$\to$\dots}, 19-stopwatch.tex:65, naming the
+# "LAP→…" -- \cmd{LAP$\to$\dots}, 19-stopwatch.tex:65, naming the
 # LAP→ family without picking a destination (ITM_TIMER_R_L "LAP→R",
 # ITM_TIMER_SIGMA_L "LAP→Σ" are the two real forms) -- same
 # family-placeholder role as CL… all / Xxx above.

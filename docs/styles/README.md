@@ -150,7 +150,7 @@ O or P, so those two are absent. The catalogue name takes the other superscript 
 by eye is `STD_SUP_P` U+24C5 `Ⓟ` against `STD_SUB_P` U+24DF `ⓟ`, and the lower case pair repeats the trap at
 U+2491 and U+24AB. The firmware uses all four. Read the codepoint, never the shape.
 
-Checking a note is a scan of every `\cmd`, `\cmdi`, `\cmdM`, `\cmdmenu`, `\menu`, `\vr` and `\screen` argument
+Checking a note is a scan of every `\cmd`, `\cmdi`, `\cmdmenu`, `\menu`, `\vr` and `\screen` argument
 against the font's own cmap. On AN0007, 2026-08-31: 1491 arguments, 88 distinct codepoints, all of them drawn
 by the font, and the four above confined to `\prog`.
 

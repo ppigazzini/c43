@@ -1,17 +1,14 @@
 #!/usr/bin/env python3
-"""Cross-check `\\cmd{...}`, `\\cmdM{...}`, `\\cmdmenu{...}`, `\\cmdmenuM{...}`
-and the shifted soft-key macros `\\fmkey{...}` / `\\gmkey{...}`
-against refdb47.
+"""Cross-check `\\cmd{...}`, `\\cmdmenu{...}` and the shifted soft-key
+macros `\\fmkey{...}` / `\\gmkey{...}` against refdb47.
 
-Scans the supplied `.tex` file(s) for `\\cmd{NAME}`, `\\cmdM{NAME}`,
-and `\\cmdmenu{NAME}` calls, canonicalises each NAME from LaTeX-math
+Scans the supplied `.tex` file(s) for `\\cmd{NAME}` and
+`\\cmdmenu{NAME}` calls, canonicalises each NAME from LaTeX-math
 markup to Unicode, and looks up the result in
-`docs/refdb47/data/items.utf8.tsv`. `\\cmd` and `\\cmdM` are both matched
+`docs/refdb47/data/items.utf8.tsv`. `\\cmd` is matched
 against `catalog_name` ∪ `softmenu_name` (lenient: this is the
 historical behaviour and tolerates pre-migration soft-menu uses still
-wrapped in `\\cmd`; the only difference between them is that `\\cmdM`
-exists for math-mode args whose .idx round-trip would break makeindex,
-and the macro suppresses index emission for those). `\\cmdmenu` is
+wrapped in `\\cmd`). `\\cmdmenu` is
 matched against `softmenu_name` only — treat any mismatch as either
 a typo or a case where the soft-menu form really is a renamed
 catalog item that needs a different treatment. Unknowns are printed
@@ -237,18 +234,18 @@ _LITERAL_CARET = "﷑"
 
 # Locates the macro and its opening brace only; the argument itself is
 # read by a balanced-brace scan (`_read_braced`). Args nest two deep in
-# practice — `\cmdM{$\bar{x}_{\mathrm{rms}}$}` — and the previous
+# practice — `\cmd{$\bar{x}_{\mathrm{rms}}$}` — and the previous
 # fixed-depth pattern truncated those mid-token, reporting UNRESOLVED
 # against LaTeX that was in fact well-formed.
 # Longest alternative first: `cmdmenu` would otherwise capture the
-# `\cmdmenu` prefix of `\cmdmenuM` and the trailing M would be left to
+# `\cmdmenu` prefix of `\cmdmenus` and the trailing s would be left to
 # be read as text. Same for the `i` (index-key) forms.
 # `menuat` before `menu`, same longest-first rule. `\menuimage` and
 # friends are NOT swept up: the pattern requires the brace immediately
 # after the macro name, and `\menuimage{` has an `i` there.
 _CMD_OPEN_RE = re.compile(
-    r"\\(cmdmenuM|cmdmenui|cmdmenus|cmdmenu|cmdM|cmdi|cmds|cmd"
-    r"|menuati|menuats|menuat|menuM|menui|menus|menu"
+    r"\\(cmdmenui|cmdmenus|cmdmenu|cmdi|cmds|cmd"
+    r"|menuati|menuats|menuat|menui|menus|menu"
     r"|frmenu|grmenu|rmenu|fmkey|gmkey|flag)(\*?)\{"
 )
 
@@ -268,7 +265,7 @@ _SHIFTED_MENU_MACROS = frozenset({"fmkey", "gmkey", "frmenu", "grmenu"})
 # `\menu{NAME}{SLOT}` and `\menuat{NAME}{SLOT}` both carry the name
 # first; the trailing slot group is deliberately NOT consumed, so a
 # `\cmd{}` nested inside it still gets checked on the next pass.
-_MENU_MACROS = frozenset({"menu", "menuat", "menuM", "rmenu"})
+_MENU_MACROS = frozenset({"menu", "menuat", "rmenu"})
 
 # `\flag{X}` names a flag, or a setting a flag backs, as the machine
 # shows it. Its namespace is neither of the two above: the names come
@@ -388,12 +385,12 @@ def _canon_math_atom(atom: str) -> str:
     atom = atom.replace("~", " ")
     # LaTeX spacing macros are pure typesetting — they carry no part of
     # the command's name, so drop them before anything else looks at the
-    # string. Without this, `\cmdM{$\mathrm{e}^x\!-\!1$}` kept its `\!`
+    # string. Without this, `\cmd{$\mathrm{e}^x\!-\!1$}` kept its `\!`
     # and was reported UNRESOLVED.
     atom = re.sub(r"\\[,!;:>]|\\ (?=\S)|\\quad\b|\\qquad\b", "", atom)
     # \mathbb{X}: lookup; \mathrm{X} / \textit{X}: pass through. Both
     # are pure typesetting in this context — `\textit{angle}` in e.g.
-    # `\cmdM{$\Rightarrow$\textit{angle}}` names a *family* of verbs
+    # `\cmd{$\Rightarrow$\textit{angle}}` names a *family* of verbs
     # (⇒DEG, ⇒RAD, ⇒GRAD, …), not one firmware name, so passing it
     # through turns UNRESOLVED into a real UNKNOWN ("⇒angle") that a
     # human decides whether to whitelist — the point of this table is
@@ -565,7 +562,7 @@ def _lookup_variants(canonical: str) -> list[str]:
 # `in→`, `km/h→`, `eV/kⓑ→`, and so on — because the real destination
 # depends on which menu page is open (`in→` alone serves cm, mm, ft, …).
 # Cross-verified: 06-tagging.tex spells the same two Misc: verbs
-# 04-numentry.tex describes as `\cmdM{HR$\to$HMS}` / `HMS$\to$HR` —
+# 04-numentry.tex describes as `\cmd{HR$\to$HMS}` / `HMS$\to$HR` —
 # matching firmware exactly — while 04-numentry.tex had drifted to
 # `H$\to$HMS` / `HMS$\to$H` (fixed in prose, not here). Writing the
 # destination back in is the reasonable, common thing an author does
@@ -578,7 +575,7 @@ def _matches_truncated_arrow_name(canonical: str, target: set[str]) -> bool:
         # idx == 0 means there is no SOURCE before the arrow — that is
         # not a truncated conversion name, it is the bare indirection
         # glyph (ITM_INDIRECTION "→") with something appended, e.g.
-        # `\cmdM{$\to$UNIT}` (18-userassign.tex:207/219, a user-authored
+        # `\cmd{$\to$UNIT}` (18-userassign.tex:207/219, a user-authored
         # program label in a worked example, not a firmware verb).
         # Matching that silently hid a real UNKNOWN.
         if idx > 0:
@@ -932,8 +929,8 @@ def load_ignore(ignore_file: Path | None) -> set[str]:
 # Six closed shapes, matching every instance found in the manual:
 #   "= <number>"    \cmd{D.MAX = 64}      -> base "D.MAX"
 #   <digits>        \cmd{FIX4}, \cmd{YY\,2050},   -> base "FIX", "YY", "DMX"
-#                   \cmdM{DMX$_{64}$} (subscript digits — the same
-#                   argument idiom, spelled the way `\cmdM{cpxSlv$^x_y$}`
+#                   \cmd{DMX$_{64}$} (subscript digits — the same
+#                   argument idiom, spelled the way `\cmd{cpxSlv$^x_y$}`
 #                   already spells other arguments, 08-fractions.tex:66).
 #                   A bare trailing "." with no fraction digits is also
 #                   accepted here: \cmd{x> ?1.} -> base "x> ?" (the
@@ -1218,10 +1215,10 @@ def main(argv: list[str] | None = None) -> int:
             seen_canonical.add(canonical)
             if starred:
                 target = known_enum
-            elif macro in ("cmdmenu", "cmdmenuM") or macro in _SHIFTED_MENU_MACROS:
+            elif macro == "cmdmenu" or macro in _SHIFTED_MENU_MACROS:
                 target = known_menu
             elif args.strict_cmd:
-                # Strict mode: \cmd / \cmdM must match catalog_name.
+                # Strict mode: \cmd must match catalog_name.
                 # A canonical that's only in softmenu_name is a
                 # CANDIDATE for \cmdmenu conversion, not an UNKNOWN.
                 if canonical in known_catalog:
@@ -1238,10 +1235,9 @@ def main(argv: list[str] | None = None) -> int:
                     continue
                 target = known_catalog
             else:
-                # Lenient (default): cmd and cmdM both look up the
-                # catalog ∪ softmenu union. cmdM exists only to
-                # suppress index emission for math-mode args;
-                # semantically the lookup is the same.
+                # Lenient (default): cmd looks up the catalog ∪
+                # softmenu union, which tolerates a soft-menu name
+                # still wrapped in \cmd.
                 target = known_short
             target_norm = _norm_index(target)
             if any(v in target or _strip_thin_spaces(v) in target_norm

@@ -34,7 +34,7 @@ functional area.
 \textbf{Cmd} & \textbf{Effect} \\
 \midrule
 \cmd{STO}, \cmd{RCL} & basic store/recall \\
-\cmd{STO+}, \cmd{STO$-$}, \cmd{STO$\times$}, \cmd{STO$\div$} & arithmetic-store \\
+\cmd{STO+}, \cmd{STO-}, \cmd{STO$\times$}, \cmd{STO$\div$} & arithmetic-store \\
 \cmd{RCL+}, \cmd{RCL$-$}, \cmd{RCL$\times$}, \cmd{RCL$\div$} & arithmetic-recall \\
 \cmd{STO$\uparrow$}, \cmd{STO$\downarrow$} & store max / min of $X$ and target \\
 \cmd{RCL$\uparrow$}, \cmd{RCL$\downarrow$} & recall max / min \\
@@ -53,9 +53,9 @@ functional area.
 \toprule
 \textbf{Cmd} & \textbf{Effect} \\
 \midrule
-\cmd{$+$}, \cmd{$-$}, \cmd{$\times$}, \cmd{$\div$} & basic arithmetic \\
+\cmd{$+$}, \cmd{-}, \cmd{$\times$}, \cmd{$\div$} & basic arithmetic \\
 \cmd{1/x}, \cmd{$x^2$}, \cmdmenu{$\sqrt{}$}, \cmd{$\sqrt[3]{}$}, \cmd{$\sqrt[x]{y}$} & root functions \\
-\cmd{y$^x$}, \cmd{$10^x$}, \cmd{$\mathrm{e}^x$}, \cmd{$\mathrm{e}^x\!-\!1$} & power and exp \\
+\cmd{y$^x$}, \cmd{$10^x$}, \cmd{$\mathrm{e}^x$}, \cmd{$\mathrm{e}^x-1$} & power and exp \\
 \cmd{LN}, \cmd{LOG}, \cmd{LB}, \cmd{LN(1+x)} & logarithms \\
 \cmd{LOG$_x$y} & log base $X$ of $Y$ \\
 \cmd{IP}, \cmd{FP} & integer / fractional part \\
@@ -161,7 +161,7 @@ functional area.
 \cmd{$\Sigma+$}, \cmd{$\Sigma-$}, \cmd{n$\Sigma$}, \cmd{CL$\Sigma$} & accumulator add/remove/count/clear \\
 \cmd{$\bar{x}$}, \cmd{$\bar{x}_g$}, \cmd{$\bar{x}_h$}, \cmd{$\bar{x}_{\mathrm{rms}}$}, \cmd{$\bar{x}_w$} & means \\
 \cmd{$\sigma$}, \cmd{$\sigma_w$}, \cmd{s}, \cmd{s$_w$} & standard deviations \\
-\cmd{$s_m$}, \cmd{$s_{mw}$} & standard error of mean \\
+\cmd{s$_m$}, \cmd{s$_{mw}$} & standard error of mean \\
 \cmd{COV}, \cmd{CORR} & covariance, correlation \\
 \cmd{L.R.} & best-fit regression \\
 \cmd{LR:a0}, \cmd{LR:a1}, \cmd{LR:a2} & regression coefficients \\
@@ -195,7 +195,7 @@ $\dots$ & 16 distributions in total --- see \cmd{DISTR} \\
 \cmd{FOR}, \cmd{FOR\(_\mathrm{y}^\mathrm{x}\)}, \cmd{FORⓉⓄⓅ}, \cmd{NEXT} & counted loop (step given / worked out / tested at the top) \\
 \cmd{VALID}, \cmd{AVALID}, \cmd{CLSTRUC} & number, auto-number and clear structures (not programmable) \\
 \cmd{FS?}, \cmd{FC?}, \cmd{FS?C}, \cmd{FS?S}, \cmd{FS?F}, \cmd{FC?C}, \cmd{FC?S}, \cmd{FC?F} & flag tests with side-effects \\
-\cmd{x$<$ ?}, \cmd{x$\le$ ?}, \cmd{x$=$ ?}, \cmd{x$\neq$ ?}, \cmd{x$\ge$ ?}, \cmd{x$>$ ?}, \cmd{x$\approx$ ?}, \cmd{x=+0?}, \cmd{x=-0?} & numeric tests \\
+\cmd{x< ?}, \cmd{x$\le$ ?}, \cmd{x= ?}, \cmd{x$\neq$ ?}, \cmd{x$\ge$ ?}, \cmd{x> ?}, \cmd{x$\approx$ ?}, \cmd{x=+0?}, \cmd{x=-0?} & numeric tests \\
 \cmd{R/S}, \cmd{STOP}, \cmd{ERR}, \cmd{LSTERR\#} & flow control \\
 \cmd{PAUSE} & pause for display \\
 \cmd{SST}, \cmd{BST} & single step / backstep \\
