@@ -111,7 +111,8 @@ Write your own TSV from a running program (⎙xy, flag ⎙ACT clear):
   The file is opened, written and closed for each line, so a row already written survives whatever a later step does. Nothing is written while the calculator is on the
   graph screen, so a program that has just plotted needs  CLSTK  first, which leaves the graph without stopping the run (CLRMOD and EXIT leave it too but both stop the
   program, and EXITALL only closes menus).
-  A real is written through the display format: 7080 as a real comes out 7.08E+3. Store a count as a long integer and it is written as its digits.
+  A real is written as its stored value with trailing zeros dropped, not as the display shows it: under FIX 2, 2.345678 is written 2.345678, and 7080 as a real
+  comes out 7.08E+3. Store a count as a long integer and it is written as its digits.
 
 Jim Tcl scripting (the DSL is Jim: set, expr, while, if, for and puts all work):
   ./t47 --reset --exec 'set s 0; set n 0; while {$n < 5} {set n [expr {$n + 1}]; set s [expr {$s + $n}]}; puts "sum=$s"'   (sum=15)

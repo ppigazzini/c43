@@ -200,3 +200,5 @@ docs/appnotes/sources/**/*.pdf
 # An annex is not a byproduct. It is a PDF nothing here can rebuild, appended to the note by the Crop
 # target, so it is kept with its note source and tracked.
 !docs/appnotes/sources/**/*-annex.pdf
+# A PDF made from a GENERATED .ltx beside it is a reading copy of a Markdown record, kept with it and tracked.
+!docs/appnotes/sources/**/*-GENERATED.pdf

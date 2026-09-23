@@ -1,0 +1,774 @@
+% SPDX-License-Identifier: GFDL-1.3-or-later
+% Copyright The WP43 and C47 Authors
+%
+% AN0017 -- Real number display formats: FIX, SCI, ENG, UNIT, SIG (SIG0 set and clear) and ALL, the rounding modes RM and DRM, RSD, RDP, XRSD and XRDP.
+% Compiled with lualatex. Build from docs/appnotes with:
+%
+%   make AN0017 stdcrop
+%
+% Run it twice so the table of contents and the cross references settle.
+%
+% Capture policy. Every picture is a real capture of the simulator, from --reset, with the BOLD flag set in every run. The X line alone (snapx) is
+% used wherever the menu and the other lines of the screen do not matter, the soft-key band alone (snapmenu) where the screen does not matter, and the
+% whole screen (snap) only where both are needed; this note has none of those. Every picture is set at 40 % of the text width, two side by side
+% where they show one point, and a lone picture centred at the same width. Every picture is a numbered figure, referred to by its number.
+% screens/scripts/ has the scripts that make every capture and every reading, and its README.md gives the commands and the two firmwares.
+
+\documentclass[british]{article}
+\usepackage{c47appnote}
+\usepackage{colortbl}
+
+\notenumber{017}
+\noteshorttitle{Display formats}
+\notedate{2026-09-23}
+\notetitle{Real Number Display Formats}
+
+% A reviewer note to the author: where the Word draft and the calculator disagree, or where a claim has no source. Each box names the bug it
+% refers to, from section 13 of the rounding audit, or states that it is not a bug. Delete each box once it is settled.
+\newtcolorbox{authornote}[1][]{c47callout, colback=warnink!6, coltitle=warnink, borderline west={1.6pt}{0pt}{warnink},
+  title={\lsc{Note to author}}, #1}
+% A display string as the calculator shows it, and the power of ten it shows after a mantissa.
+\newcommand{\dv}[1]{\entry{#1}}
+\newcommand{\tp}[1]{\ensuremath{\times}\entry{10}\textsuperscript{\entry{#1}}}
+% ntable without the float, so a table stays beside the text that refers to it.
+\newenvironment{ftable}[3]{%
+  \par\medskip\noindent\begin{minipage}{\linewidth}\centering\small
+  \captionsetup{type=table}\caption{#2}\label{#3}%
+  \begin{tabular}{#1}\toprule
+}{%
+  \bottomrule\end{tabular}\end{minipage}\par\medskip}
+% A shaded table row, for the rows the reader is to look at first.
+\newcommand{\shade}{\rowcolor{keyink!9}}
+% Pictures at 40 % of the text width, each a numbered figure: \xshot{file}{caption}{label} alone and centred, \xpair{file}{caption}{label}{file}
+% {caption}{label} two side by side. Captions take the form "Fig. 1: ...".
+\captionsetup[figure]{name=Fig., labelsep=colon, font={footnotesize,color=soft}, labelfont={footnotesize,color=soft}, justification=raggedright,
+  singlelinecheck=false, skip=3pt, list=no}
+\newlength{\xw}\setlength{\xw}{0.4\textwidth}
+\newcommand{\xframe}[1]{{\setlength{\fboxsep}{0pt}\setlength{\fboxrule}{0.4pt}\color{keyink!45}\fbox{\includegraphics[width=\xw]{screens/#1}}}}
+\newcommand{\xfig}[3]{\begin{minipage}[t]{\dimexpr\xw+0.8pt\relax}\centering\xframe{#1}\captionsetup{type=figure}\caption{#2}\label{#3}%
+  \end{minipage}}
+\newcommand{\xshot}[3]{\par\medskip\begin{center}\xfig{#1}{#2}{#3}\end{center}\par\medskip}
+\newcommand{\xpair}[6]{\par\medskip\begin{center}\xfig{#1}{#2}{#3}\hspace{4mm}\xfig{#4}{#5}{#6}\end{center}\par\medskip}
+\newcommand{\fr}[1]{Fig.~\ref{#1}}
+% The two firmwares the readings of Sections 1 to 5 were taken on.
+\newcommand{\fwold}{\texttt{591d82889}}
+\newcommand{\fwnew}{working tree}
+
+\begin{document}
+
+\notehead
+
+    The \cmd{FIX}, \cmd{SCI}, \cmd{ENG}, \cmd{SIG} (\flag{SIG0} set or clear), \cmd{UNIT} and \cmd{ALL} options in the \menu{DISP} menu control how
+    real numbers are presented on the calculator screen. These settings affect the interactive display of the stack. \fr{fig:disp1} and \fr{fig:disp2}
+    show the menu.
+
+    Every display string in this note, except the example of Section~\ref{tempeng}, is a capture of the simulator, started with \texttt{-{}-reset} and
+    with the \flag{BOLD} flag set. The scripts that make each capture are in \file{screens/scripts}.
+
+    \begin{authornote}
+    This note is the first issue made from the Word draft of 2026-01-12, \file{AN0017-2026-01-12-C47-R47-JM-Real-Number-Display-Formats.docx} in the
+    source folder, which its author states is not verified.
+    The text is corrected to what the calculator shows, and a box like this one gives, for each correction, the Word text, the readings behind it, and the bug
+    it refers to, or that it is not a bug. The bug numbers are those of section 13 of the rounding audit,
+    \file{rounding-audit/ROUNDING_AUDIT_master-d39a40f5b_vs_1b02d53.md} in the source folder, with its PDF beside it.
+
+    Every reading of Sections~\ref{formats} to~\ref{side} was taken on two firmwares: \fwold, master of 2026-09-19 before the rounding-mode work, and the
+    \texttt{Display-Rounding} \fwnew\ of 2026-09-23. Of the 316 captures taken on both, one differs, in Section~\ref{sigset}. Sections~\ref{rmodes}
+    to~\ref{xrsd} are new and are measured on the \fwnew\ alone.
+
+    The opening sentence of the Word draft names five options. The \menu{DISP} menu has six, \cmd{ALL} included, \fr{fig:disp1}. Not a bug: the note is
+    corrected.
+    \end{authornote}
+
+    \xpair{m-disp}{The \menu{DISP} menu, \fkey{DISP}, page 1: the six formats on the unshifted row, and the Radio button selection on \mkey{ALL} with
+    3 digits, the factory setting \cmd{ALL}~3.}{fig:disp1}{m-disp2}{The \menu{DISP} menu, page 2, one press of \key{$\uparrow$}: \mkey{SCIOVR},
+    \mkey{ENGOVR} and \mkey{SIG0} on the g row.}{fig:disp2}
+
+\tableofcontents
+
+\vspace{2em}
+
+\begin{revisions}
+    \revision{0.1}{2026-09-23}{JM. First issue, from the Word draft of 2026-01-12.}
+    \revision{0.2}{2026-09-23}{JM. Edits. Added the display rounding mode \cmd{DRM} with its screens, Section~\ref{rmodes}; \cmd{RSD} and \cmd{RDP},
+                               both rounding with \cmd{RM}, Section~\ref{rsd}; XFN, \cmd{XRSD} and \cmd{XRDP} with 51-digit examples,
+                               Section~\ref{xrsd}; \cmd{SIG} with \flag{SIG0} set and with \flag{SIG0} clear as two formats, with comparison
+                               Tables~\ref{tab:sigrange} and~\ref{tab:sigclear}; the group width \cmd{IPGRP} and the \cmd{SIG} switch
+                               (\flag{SIG0} set), Table~\ref{tab:ipgrp}; numbered figures; shaded rows $k = 3$, 4 and 5 in
+                               Table~\ref{tab:sigrange}; every discrepancy checked on the old and the new firmware.}
+\end{revisions}
+
+% ===================================================================================================
+\section{Global Real Number Numeric Format and Basic Display}
+\label{formats}
+
+    Table~\ref{tab:examples} gives two or three examples for each setting, each a capture of the X line.
+
+    \begin{ftable}{@{}r l r@{}}{Examples under each setting.}{tab:examples}
+        \hd{Value} & \hd{Setting} & \hd{Display} \\ \midrule
+        31.4159   & \cmd{FIX}~2  & \dv{31.42} \\
+        0.0314159 & \cmd{FIX}~2  & \dv{0.03} \\
+        \addlinespace
+        31.4159   & \cmd{SCI}~2  & \dv{3.14}\tp{1} \\
+        0.0314159 & \cmd{SCI}~2  & \dv{3.14}\tp{-2} \\
+        \addlinespace
+        31.4159   & \cmd{ENG}~2  & \dv{31.4} \\
+        0.0314159 & \cmd{ENG}~2  & \dv{31.4}\tp{-3} \\
+        \addlinespace
+        31.4159   & \cmd{UNIT}~2 & \dv{31.4} \\
+        0.0314159 & \cmd{UNIT}~2 & \dv{31.4 m} \\
+        \addlinespace
+        31.4159   & \cmd{SIG}~2, \flag{SIG0} set & \dv{31.4} \\
+        0.0314159 & \cmd{SIG}~2, \flag{SIG0} set & \dv{0.031\,4} \\
+        314159    & \cmd{SIG}~2, \flag{SIG0} set & \dv{314\,000.} \\
+        \addlinespace
+        31.4159   & \cmd{ALL}~2  & \dv{31.415\,9} \\
+        0.0314159 & \cmd{ALL}~2  & \dv{0.031\,415\,9} \\
+        0.00314   & \cmd{ALL}~2  & \dv{3.14}\tp{-3} \\
+    \end{ftable}
+
+    \begin{authornote}
+    Not a bug: the note is corrected. Three examples are written in the Word draft without the calculator's grouping of the decimals in threes:
+    \enquote{0.0314} for \cmd{SIG}~2 (\flag{SIG0} set), and \enquote{31.~4159} and \enquote{0.~0314159} for \cmd{ALL}~2.
+    The digits of all fourteen agree. Readings, the same on both firmwares: \dv{0.031\,4} in \fr{fig:exsig}, \dv{31.415\,9} in \fr{fig:exall}, and
+    \dv{0.031\,415\,9}.
+
+    \xpair{ex-sig2-b}{0.0314159 under \cmd{SIG}~2, \flag{SIG0} set.}{fig:exsig}{ex-all2-a}{31.4159 under \cmd{ALL}~2.}{fig:exall}
+    \end{authornote}
+
+    \subsection{FIX n}
+    \label{fix}
+
+    Fixed-point display shows numbers with a fixed number of digits after the decimal point, $n = 0$ to $19$ decimals. \cmd{FIX} is useful for billing,
+    finance, currency, and any application requiring consistent decimal precision. The size of the number puts it in one of three cases.
+
+    \textbf{A number that fits.} A number of at least $10^{-n}$ is shown with $n$ decimals. Where the digits do not fit the line, the last decimals are
+    dropped. \fr{fig:fix1a1} and \fr{fig:fix1a2} show both under \cmd{FIX}~3.
+
+    \xpair{fix1a-1}{\cmd{FIX}~3: 0.00123 shows three decimals.}{fig:fix1a1}{fix1a-2}{\cmd{FIX}~3: 1\,234\,567\,890\,123\,456\,789 leaves room for
+    one decimal.}{fig:fix1a2}
+
+    \textbf{A small number.} A number below $10^{-n}$ is shown in \cmd{SCI}~$n$, or in \cmd{ENG}~$n$ with \flag{ENGOVR} set, as \fr{fig:fix1b1} and
+    \fr{fig:fix1b2} show.
+
+    \xpair{fix1b-1}{\cmd{FIX}~3: 0.000123, \flag{ENGOVR} clear.}{fig:fix1b1}{fix1b-2}{\cmd{FIX}~3: 0.000123, \flag{ENGOVR} set.}{fig:fix1b2}
+
+    \textbf{A large number.} An integer part of more than 20 digits is shown in exponent form, as \fr{fig:fix1c2} shows. \fr{fig:fix1c1} shows a
+    20-digit integer, the longest that stays in fixed notation.
+
+    \xpair{fix1c-1}{\cmd{FIX}~3: a 20-digit integer, with no room for a decimal.}{fig:fix1c1}{fix1c-2}{\cmd{FIX}~3: a 21-digit
+    integer.}{fig:fix1c2}
+
+    \begin{authornote}
+    Not a bug: the note is corrected. The Word draft states: \enquote{The display always shows exactly the specified number of decimal places regardless
+    of magnitude.} Corrected to the three cases above, 1a, 1b and 1c. Readings, the same on both firmwares:
+
+    \smallskip
+    {\small
+    \begin{tabular}{@{}l l l r r@{}}
+        \hd{} & \hd{Setting} & \hd{Value} & \hd{\fwold} & \hd{\fwnew} \\ \midrule
+        1a & \cmd{FIX}~3  & 0.00123                  & \dv{0.001} & \dv{0.001} \\
+        1a & \cmd{FIX}~3  & 18-digit integer         & 3 decimals & 3 decimals \\
+        1a & \cmd{FIX}~3  & 19-digit integer         & 1 decimal  & 1 decimal \\
+        1a & \cmd{FIX}~19 & $1.234\ldots$            & 19 decimals & 19 decimals \\
+        1a & \cmd{FIX}~19 & $-123.456\ldots$         & 18 decimals & 18 decimals \\
+        1a & \cmd{FIX}~19 & $123\,456.789\ldots$     & 15 decimals & 15 decimals \\
+        \addlinespace
+        1b & \cmd{FIX}~3  & 0.000123                 & \dv{1.230}\tp{-4} & \dv{1.230}\tp{-4} \\
+        1b & \cmd{FIX}~3, \flag{ENGOVR} & 0.000123   & \dv{123.0}\tp{-6} & \dv{123.0}\tp{-6} \\
+        1b & \cmd{FIX}~3  & $-0.0000123456$          & \dv{-1.235}\tp{-5} & \dv{-1.235}\tp{-5} \\
+        1b & \cmd{FIX}~3, \flag{ENGOVR} & $-0.0000123456$ & \dv{-12.35}\tp{-6} & \dv{-12.35}\tp{-6} \\
+        1b & \cmd{FIX}~0  & 0.4                      & \dv{4.}\tp{-1} & \dv{4.}\tp{-1} \\
+        \addlinespace
+        1c & \cmd{FIX}~3  & 20-digit integer         & no decimal & no decimal \\
+        1c & \cmd{FIX}~3  & 21-digit integer         & \dv{1.235}\tp{20} & \dv{1.235}\tp{20} \\
+        1c & \cmd{FIX}~3  & 22-digit integer         & \dv{1.235}\tp{21} & \dv{1.235}\tp{21} \\
+    \end{tabular}}
+    \end{authornote}
+
+    \subsection{SCI n}
+    \label{sci}
+
+    Scientific notation displays numbers in the form d.ddd$\times10^n$ with one digit before the decimal point and $n$ digits after, $n = 0$ to $19$.
+    The exponent adjusts to maintain this format. \cmd{SCI} is ideal for very large or very small numbers when the magnitude matters.
+
+    \textbf{The digits on the line.} \cmd{SCI}~$n$ shows $n+1$ digits while they fit on the line, so \cmd{SCI}~19 shows all 20 when no power of ten is
+    shown, as in \fr{fig:dig2a1} and \fr{fig:dig2a2}. A power of ten, or the prefix of \cmd{UNIT}, takes room on the line, and the last digits are
+    dropped to make that room, as in \fr{fig:dig2b1} and \fr{fig:dig2b4}. \cmd{ENG}, \cmd{UNIT} and \cmd{SIG} (\flag{SIG0} set or clear) share this limit.
+
+    \xpair{dig2a-1}{\cmd{SCI}~19 of $1.234\ldots$: 20 digits.}{fig:dig2a1}{dig2a-2}{\cmd{ENG}~19 of $123.456\ldots$: 20 digits.}{fig:dig2a2}
+
+    \xpair{dig2b-1}{\cmd{SCI}~19 of $-123\,456.789\ldots$: 18 digits and the power of ten.}{fig:dig2b1}{dig2b-4}{\cmd{UNIT}~19 of
+    $-123\,456.789\ldots$: 19 digits and the prefix.}{fig:dig2b4}
+
+    \begin{authornote}
+    Not a bug: the note is corrected. The Word draft states, for \cmd{SCI}, \cmd{ENG}, \cmd{UNIT} and \cmd{SIG} (\flag{SIG0} set or clear):
+    \enquote{parameter range n = 0-19 gives 1-20 total digits displayed}. Corrected: 2a, with no power of ten on the line the count is $n+1$, up to 20; 2b, a
+    power of ten or a prefix takes digits away. Readings on 34-digit values, the same on both firmwares:
+
+    \smallskip
+    {\small
+    \begin{tabular}{@{}l l l r r@{}}
+        \hd{} & \hd{Setting} & \hd{Value} & \hd{\fwold} & \hd{\fwnew} \\ \midrule
+        2a & \cmd{SCI}~19  & $1.234\ldots$                 & 20 digits & 20 digits \\
+        2a & \cmd{ENG}~19  & $123.456\ldots$               & 20 digits & 20 digits \\
+        2a & \cmd{SIG}~19, \flag{SIG0} set & $-123.456\ldots$              & 20 digits & 20 digits \\
+        \addlinespace
+        2b & \cmd{SCI}~19  & $-123\,456.789\ldots$         & 18 digits, \tp{5} & 18 digits, \tp{5} \\
+        2b & \cmd{SCI}~19  & $1.234\ldots\times10^{-100}$  & 16 digits & 16 digits \\
+        2b & \cmd{ENG}~19  & $-123\,456.789\ldots$         & 18 digits, \tp{3} & 18 digits, \tp{3} \\
+        2b & \cmd{UNIT}~19 & $-123\,456.789\ldots$         & 19 digits, \dv{k} & 19 digits, \dv{k} \\
+        2b & \cmd{SIG}~19, \flag{SIG0} set & $-1.234\ldots\times10^{-10}$  & 16 digits & 16 digits \\
+    \end{tabular}}
+    \end{authornote}
+
+    \subsection{ENG n}
+    \label{eng}
+
+    Engineering notation is similar to \cmd{SCI} but constrains the exponent to multiples of 3 (\ldots, $-6$, $-3$, 0, $+3$, $+6$, \ldots). This shifts
+    1 to 3 digits before the decimal point to maintain the exponent restriction. $n$ runs from 0 to 19, and the digits on the line follow
+    Section~\ref{sci}. \cmd{ENG} is useful where SI unit prefixes apply.
+
+    \subsection{UNIT n}
+    \label{unit}
+
+    UNIT/prefix display mode extends \cmd{ENG} by replacing the $\times10^n$ exponent with SI prefixes (f, p, n, \textmu, m, k, M, G, T and P). $n$ runs
+    from 0 to 19, and the digits on the line follow Section~\ref{sci}. The numeric portion appears between 1 and 999 with the appropriate prefix symbol.
+    \cmd{UNIT} mode is useful for physical measurements with metric units.
+
+    \subsection{SIG n with SIG0 Set}
+    \label{sigset}
+
+    \cmd{SIG} mode with \flag{SIG0} set displays a specified total number of significant digits, $n+1$ for \cmd{SIG}~$n$ (\flag{SIG0} set), with $n = 0$ to $19$
+    and the digits on the line as in Section~\ref{sci}. Numbers display in fixed notation where practical, avoiding both unnecessary exponential form and
+    unnecessary precision for everyday values. When fixed notation would produce excessive trailing zeros (exceeding the integer grouping size), or when numbers
+    fall outside a reasonable range, the display switches to exponential form (scientific or engineering per \cmd{SCIOVR}/\cmd{ENGOVR} settings).
+
+    Significant-digit display mode shows meaningful digits, removing noise by rounding insignificant figures to zero. Ideal for real measurements, it
+    maintains consistent relative precision across the wide exponent range that real numbers offer.
+
+    \cmd{SIG} with \flag{SIG0} set is set as \cmd{SCI} is: 12\,345 displays as \dv{12\,350.} in \cmd{SIG}~3 (\flag{SIG0} set), the same as \dv{1.235}\tp{4} in
+    \cmd{SCI}~3.
+
+    The \flag{SIG0} flag makes \cmd{SIG} two formats, \cmd{SIG} with \flag{SIG0} set and \cmd{SIG} with \flag{SIG0} clear.
+    \flag{SIG0} is on the g row of page 2 of \fkey{DISP}, and it is set in the factory setting. With \flag{SIG0} set, \cmd{SIG}~$n$ shows exactly $n+1$
+    significant digits, zeros included, as \cmd{SCI}, \cmd{ENG} and \cmd{UNIT} show a fixed count of digits. \fr{fig:sig0s1} and \fr{fig:sig0s2} show it.
+
+    \xpair{sig0s-1}{\cmd{SIG}~2, \flag{SIG0} set: 2.5 shows three digits.}{fig:sig0s1}{sig0s-2}{\cmd{SIG}~2, \flag{SIG0} set: 314\,159 shows three
+    significant digits and the zeros that give it its size.}{fig:sig0s2}
+
+    \begin{authornote}
+    Not a bug: the note is corrected to the \fwnew. This is the one reading that differs between the firmwares.
+    The Word draft gives 12\,345 as \dv{12\,350.} in \cmd{SIG}~3 (\flag{SIG0} set), and the \fwnew\ shows that, \fr{fig:sig3new}.
+    \fwold\ shows \dv{12\,340.}, \fr{fig:sig3old}, while \cmd{SCI}~3 shows \dv{1.235}\tp{4} on both. On \fwold, \cmd{SIG} with \flag{SIG0} set rounded a display
+    tie with \cmd{RM}, half even. The \texttt{Display-Rounding} work rounds it with \cmd{DRM}, half up by factory setting (audit section 12.1).
+    With \flag{SIG0} clear both firmwares show \dv{12\,345.} for it.
+
+    \xpair{ex-sig3-old}{12\,345 under \cmd{SIG}~3, \flag{SIG0} set, on \fwold.}{fig:sig3old}{ex-sig3}{12\,345 under \cmd{SIG}~3, \flag{SIG0} set, on
+    the \fwnew.}{fig:sig3new}
+
+    The Word text \enquote{a specified total number of significant digits} is true with \flag{SIG0} set only. Section~\ref{sigclear} gives the other
+    case.
+    \end{authornote}
+
+    \subsection{SIG n with SIG0 Clear}
+    \label{sigclear}
+
+    With \flag{SIG0} clear, \cmd{SIG}~$n$ drops the zeros after the last significant digit, as \cmd{ALL} does. It rounds the decimals to $n+1$
+    significant digits and shows every digit of the integer part while the number is in fixed notation. \fr{fig:sig0c1} and \fr{fig:sig0c2} show the
+    values of \fr{fig:sig0s1} and \fr{fig:sig0s2} with \flag{SIG0} clear.
+
+    \xpair{sig0c-1}{\cmd{SIG}~2, \flag{SIG0} clear: 2.5 shows two digits.}{fig:sig0c1}{sig0c-2}{\cmd{SIG}~2, \flag{SIG0} clear: 314\,159 shows all
+    six.}{fig:sig0c2}
+
+    \begin{authornote}
+    Not a bug: the note is corrected. The Word draft describes \cmd{SIG} with \flag{SIG0} set only. \cmd{SIG} with \flag{SIG0} clear is added here as a format
+    of its own. Readings, the same on both firmwares:
+
+    \smallskip
+    {\footnotesize
+    \begin{tabular}{@{}l l r r r@{}}
+        \hd{Setting} & \hd{Value} & \hd{SIG0 set} & \hd{SIG0 clear, \fwold} & \hd{SIG0 clear, \fwnew} \\ \midrule
+        \cmd{SIG}~2, \flag{SIG0} set/clear & 2.5               & \dv{2.50}          & \dv{2.5}              & \dv{2.5} \\
+        \cmd{SIG}~2, \flag{SIG0} set/clear & 20                & \dv{20.0}          & \dv{20.}              & \dv{20.} \\
+        \cmd{SIG}~2, \flag{SIG0} set/clear & 0.000015          & \dv{1.50}\tp{-5}   & \dv{1.5}\tp{-5}       & \dv{1.5}\tp{-5} \\
+        \cmd{SIG}~2, \flag{SIG0} set/clear & 314\,159          & \dv{314\,000.}     & \dv{314\,159.}        & \dv{314\,159.} \\
+        \cmd{SIG}~2, \flag{SIG0} set/clear & 999\,500          & \dv{1.00}\tp{6}    & \dv{999\,500.}        & \dv{999\,500.} \\
+        \cmd{SIG}~3, \flag{SIG0} set/clear & 12\,345           & see above          & \dv{12\,345.}         & \dv{12\,345.} \\
+        \cmd{SIG}~4, \flag{SIG0} set/clear & $\pi\times10^{6}$ & \dv{3\,141\,600.}  & \dv{3\,141\,593.}     & \dv{3\,141\,593.} \\
+    \end{tabular}}
+    \end{authornote}
+
+    \subsection{SIG, SIG0 Set and Clear, from Small to Large Numbers}
+    \label{sigrange}
+
+    A small or a large number switches \cmd{SIG} to exponent form, with \flag{SIG0} set or clear. With \flag{ENGOVR} set, the exponent is a multiple of 3, as in
+    \cmd{ENG}. Table~\ref{tab:sigrange} shows $\pi$ scaled by powers of ten under \cmd{SIG}~2, \flag{SIG0} set and clear, in the four combinations of the two
+    flags, at the factory integer group width \cmd{IPGRP}~3. The shaded rows are where \flag{SIG0} makes the difference: with it set the digits after the third
+    are zeros, with it clear they are the digits of $\pi$.
+
+    \begin{ftable}{@{}l r r r r@{}}{$\pi\times10^{k}$ under \cmd{SIG}~2, \flag{SIG0} set and clear, \cmd{IPGRP}~3.}{tab:sigrange}
+        & \multicolumn{2}{c}{\hd{SIG0 set, IPGRP 3}} & \multicolumn{2}{c}{\hd{SIG0 clear, IPGRP 3}} \\
+        \hd{$k$} & \hd{ENGOVR clear} & \hd{ENGOVR set} & \hd{ENGOVR clear} & \hd{ENGOVR set} \\ \midrule
+        $-6$ & \dv{3.14}\tp{-6} & \dv{3.14}\tp{-6} & \dv{3.14}\tp{-6} & \dv{3.14}\tp{-6} \\
+        $-5$ & \dv{3.14}\tp{-5} & \dv{31.4}\tp{-6} & \dv{3.14}\tp{-5} & \dv{31.4}\tp{-6} \\
+        $-4$ & \dv{3.14}\tp{-4} & \dv{314.}\tp{-6} & \dv{3.14}\tp{-4} & \dv{314.}\tp{-6} \\
+        $-3$ & \dv{0.003\,14}   & \dv{3.14}\tp{-3} & \dv{0.003\,14}   & \dv{3.14}\tp{-3} \\
+        $-2$ & \dv{0.031\,4}    & \dv{0.031\,4}    & \dv{0.031\,4}    & \dv{0.031\,4} \\
+        $-1$ & \dv{0.314}       & \dv{0.314}       & \dv{0.314}       & \dv{0.314} \\
+        0    & \dv{3.14}        & \dv{3.14}        & \dv{3.14}        & \dv{3.14} \\
+        1    & \dv{31.4}        & \dv{31.4}        & \dv{31.4}        & \dv{31.4} \\
+        2    & \dv{314.}        & \dv{314.}        & \dv{314.}        & \dv{314.} \\
+        \shade 3 & \dv{3\,140.}   & \dv{3\,140.}   & \dv{3\,142.}     & \dv{3\,142.} \\
+        \shade 4 & \dv{31\,400.}  & \dv{31\,400.}  & \dv{31\,416.}    & \dv{31\,416.} \\
+        \shade 5 & \dv{314\,000.} & \dv{314\,000.} & \dv{314\,159.}   & \dv{314\,159.} \\
+        6    & \dv{3.14}\tp{6}  & \dv{3.14}\tp{6}  & \dv{3.14}\tp{6}  & \dv{3.14}\tp{6} \\
+        7    & \dv{3.14}\tp{7}  & \dv{31.4}\tp{6}  & \dv{3.14}\tp{7}  & \dv{31.4}\tp{6} \\
+        8    & \dv{3.14}\tp{8}  & \dv{314.}\tp{6}  & \dv{3.14}\tp{8}  & \dv{314.}\tp{6} \\
+    \end{ftable}
+
+    \textbf{Large numbers.} The integer group width, \cmd{IPGRP}, sets where a large number switches: \cmd{SIG}~$n$ with \flag{SIG0} set stays in fixed notation
+    while the power of ten, less $n$, is at most the group width. \cmd{IPGRP} is the first key on the g row of the \menu{IPART} menu, g \mkey{IPART} on page 1
+    of \fkey{DISP}, \fr{fig:ipart}. At the factory \cmd{IPGRP}~3, $\pi\times10^{6}$ under \cmd{SIG}~2, \flag{SIG0} set, is shown with its power of ten,
+    \fr{fig:gw3}. At \cmd{IPGRP}~4 it stays in fixed notation, in groups of four, \fr{fig:gw4}.
+
+    \xshot{m-ipart}{The \menu{IPART} menu, g \mkey{IPART} on page 1 of \fkey{DISP}. \mkey{IPGRP} shows the width in use, 3.}{fig:ipart}
+
+    \xpair{gw3+06}{$\pi\times10^{6}$ under \cmd{SIG}~2, \flag{SIG0} set, \cmd{IPGRP}~3.}{fig:gw3}{gw4+06}{$\pi\times10^{6}$ under \cmd{SIG}~2,
+    \flag{SIG0} set, \cmd{IPGRP}~4.}{fig:gw4}
+
+    \begin{ftable}{@{}l r r r r@{}}{$\pi\times10^{k}$ under \cmd{SIG}~2, \flag{SIG0} set, \flag{ENGOVR} clear, at four group widths.}{tab:ipgrp}
+        \hd{$k$} & \hd{IPGRP 2} & \hd{IPGRP 3} & \hd{IPGRP 4} & \hd{IPGRP 5} \\ \midrule
+        3 & \dv{31\,40.}    & \dv{3\,140.}    & \dv{3140.}         & \dv{3140.} \\
+        4 & \dv{3\,14\,00.} & \dv{31\,400.}   & \dv{3\,1400.}      & \dv{31400.} \\
+        5 & \dv{3.14}\tp{5} & \dv{314\,000.}  & \dv{31\,4000.}     & \dv{3\,14000.} \\
+        6 & \dv{3.14}\tp{6} & \dv{3.14}\tp{6} & \dv{314\,0000.}    & \dv{31\,40000.} \\
+        7 & \dv{3.14}\tp{7} & \dv{3.14}\tp{7} & \dv{3.14}\tp{7}    & \dv{314\,00000.} \\
+        8 & \dv{3.14}\tp{8} & \dv{3.14}\tp{8} & \dv{3.14}\tp{8}    & \dv{3.14}\tp{8} \\
+    \end{ftable}
+
+    The switch is tested on the rounded number, so two numbers close together can fall on the two sides of it, \fr{fig:sigl1} and \fr{fig:sigl2}.
+
+    \xpair{sigl-1}{\cmd{SIG}~2, \flag{SIG0} set: 999\,499 rounds to 999\,000 and stays in fixed notation.}{fig:sigl1}{sigl-2}{\cmd{SIG}~2, \flag{SIG0} set:
+    999\,500 rounds to a million and is shown with its power of ten.}{fig:sigl2}
+
+    \textbf{Small numbers.} \flag{ENGOVR} moves the switch for a small number one decade: with it set, a number in the milli range is shown with its
+    $10^{-3}$, \fr{fig:sigs1} and \fr{fig:sigs2}.
+
+    \xpair{sigs-1}{\cmd{SIG}~2, \flag{SIG0} set: 0.00123, \flag{ENGOVR} clear.}{fig:sigs1}{sigs-2}{\cmd{SIG}~2, \flag{SIG0} set: 0.00123, \flag{ENGOVR}
+    set.}{fig:sigs2}
+
+    \begin{authornote}
+    Not a bug: the note is corrected. The Word draft gives the switch as \enquote{excessive trailing zeros (exceeding the integer grouping size)} and
+    \enquote{outside a reasonable range}. The first agrees with the calculator: the switch follows \cmd{IPGRP}, Table~\ref{tab:ipgrp}, and is tested
+    on the rounded number. The second is given by Table~\ref{tab:sigrange}, and it moves with \flag{ENGOVR}: \cmd{SIG} (\flag{SIG0} set or clear)
+    stays in fixed notation down to $10^{-3}$ with \flag{ENGOVR} clear, and down to $10^{-2}$ with it set. Readings, the same on both firmwares:
+
+    \smallskip
+    {\small
+    \begin{tabular}{@{}l l r r@{}}
+        \hd{Setting} & \hd{Value} & \hd{\fwold} & \hd{\fwnew} \\ \midrule
+        \cmd{SIG}~2, \flag{SIG0} set & 999\,499 & \dv{999\,000.} & \dv{999\,000.} \\
+        \cmd{SIG}~2, \flag{SIG0} set & 999\,500 & \dv{1.00}\tp{6} & \dv{1.00}\tp{6} \\
+        \cmd{SIG}~2, \flag{SIG0} set & 0.00123 & \dv{0.001\,23} & \dv{0.001\,23} \\
+        \cmd{SIG}~2, \flag{SIG0} set, \flag{ENGOVR} & 0.00123 & \dv{1.23}\tp{-3} & \dv{1.23}\tp{-3} \\
+        \cmd{SIG}~2, \flag{SIG0} set and clear & $\pi\times10^{-4}$ to $10^{8}$ & Table~\ref{tab:sigrange} & Table~\ref{tab:sigrange} \\
+    \end{tabular}}
+
+    Table~\ref{tab:ipgrp} is the same on both firmwares.
+    \end{authornote}
+
+    \subsection{ALL m}
+    \label{all}
+
+    All-digits mode displays all significant digits where possible, $m = 0$ to $19$. A number below $10^{-m}$ is shown in exponent form (per
+    \cmd{SCIOVR}/\cmd{ENGOVR} settings). \cmd{ALL} provides maximum precision within specified decimal constraints. $m$ does not determine the number
+    of decimals displayed. Table~\ref{tab:all} shows $\pi$ scaled by powers of ten under three values of $m$, and \fr{fig:all1} and \fr{fig:all2} the
+    two sides of the switch under \cmd{ALL}~2.
+
+    \begin{ftable}{@{}l r r r@{}}{$\pi\times10^{k}$ under \cmd{ALL}~0, 2 and 4, \flag{ENGOVR} clear.}{tab:all}
+        \hd{$k$} & \hd{ALL 0} & \hd{ALL 2} & \hd{ALL 4} \\ \midrule
+        $-6$ & \dv{3.141\,592\,653\,589\,793\,2}\tp{-6} & \dv{3.141\,592\,653\,589\,793\,2}\tp{-6} & \dv{3.141\,592\,653\,589\,793\,2}\tp{-6} \\
+        $-5$ & \dv{3.141\,592\,653\,589\,793\,2}\tp{-5} & \dv{3.141\,592\,653\,589\,793\,2}\tp{-5} & \dv{3.141\,592\,653\,589\,793\,2}\tp{-5} \\
+        $-4$ & \dv{3.141\,592\,653\,589\,793\,2}\tp{-4} & \dv{3.141\,592\,653\,589\,793\,2}\tp{-4} & \dv{0.000\,314\,159\,265\,358\,979\,3} \\
+        $-3$ & \dv{3.141\,592\,653\,589\,793\,2}\tp{-3} & \dv{3.141\,592\,653\,589\,793\,2}\tp{-3} & \dv{0.003\,141\,592\,653\,589\,793\,2} \\
+        $-2$ & \dv{3.141\,592\,653\,589\,793\,2}\tp{-2} & \dv{0.031\,415\,926\,535\,897\,932\,4} & \dv{0.031\,415\,926\,535\,897\,932\,4} \\
+        $-1$ & \dv{3.141\,592\,653\,589\,793\,2}\tp{-1} & \dv{0.314\,159\,265\,358\,979\,323\,8} & \dv{0.314\,159\,265\,358\,979\,323\,8} \\
+        0    & \dv{3.141\,592\,653\,589\,793\,238\,5} & \dv{3.141\,592\,653\,589\,793\,238\,5} & \dv{3.141\,592\,653\,589\,793\,238\,5} \\
+    \end{ftable}
+
+    \xpair{all-1}{\cmd{ALL}~2: 0.0314159 is above $10^{-2}$ and shows seven decimals.}{fig:all1}{all-2}{\cmd{ALL}~2: 0.00314 is below
+    $10^{-2}$.}{fig:all2}
+
+    Table~\ref{tab:sigclear} gives $\pi$ scaled by powers of ten under \cmd{SIG}~4 and \cmd{SIG}~9, both with \flag{SIG0} clear, to set beside
+    Table~\ref{tab:all}.
+
+    \begin{ftable}{@{}l r r@{}}{$\pi$ scaled by powers of ten under \cmd{SIG}~4 (\flag{SIG0} clear) and \cmd{SIG}~9 (\flag{SIG0} clear).}{tab:sigclear}
+        \hd{Input} & \hd{SIG 4, SIG0 clear} & \hd{SIG 9, SIG0 clear} \\ \midrule
+        $\pi\div10^{5}$   & \dv{3.141\,6}\tp{-5}  & \dv{3.141\,592\,654}\tp{-5} \\
+        $\pi\div10^{4}$   & \dv{3.141\,6}\tp{-4}  & \dv{3.141\,592\,654}\tp{-4} \\
+        $\pi\div10^{3}$   & \dv{0.003\,141\,6}    & \dv{0.003\,141\,592\,654} \\
+        $\pi\div10^{2}$   & \dv{0.031\,416}       & \dv{0.031\,415\,926\,54} \\
+        $\pi\div10^{1}$   & \dv{0.314\,16}        & \dv{0.314\,159\,265\,4} \\
+        $\pi$             & \dv{3.141\,6}         & \dv{3.141\,592\,654} \\
+        $\pi\times10^{1}$ & \dv{31.416}           & \dv{31.415\,926\,54} \\
+        $\pi\times10^{2}$ & \dv{314.16}           & \dv{314.159\,265\,4} \\
+        $\pi\times10^{3}$ & \dv{3\,141.6}         & \dv{3\,141.592\,654} \\
+        $\pi\times10^{4}$ & \dv{31\,416.}         & \dv{31\,415.926\,54} \\
+        $\pi\times10^{5}$ & \dv{314\,159.}        & \dv{314\,159.265\,4} \\
+        $\pi\times10^{6}$ & \dv{3\,141\,593.}     & \dv{3\,141\,592.654} \\
+    \end{ftable}
+
+    \begin{authornote}
+    Not a bug: the note is corrected. The Word draft states: \enquote{limited by a maximum of n decimal places (m = 0-19) before switching to scientific
+    or engineering notation. When the decimal portion would exceed m digits, the display automatically switches to exponent form}. Corrected: the switch
+    comes below $10^{-m}$, and the number of decimals is not limited by $m$, which the draft's own last sentence states. The draft also names the
+    parameter $n$ and then $m$. Readings, the same on both firmwares: Table~\ref{tab:all}, and 0.0314159 as \dv{0.031\,415\,9} and 0.00314 as
+    \dv{3.14}\tp{-3} under \cmd{ALL}~2.
+    \end{authornote}
+
+% ===================================================================================================
+\section{The Temporary ENG Views}
+\label{tempeng}
+
+    The settings \cmd{FIX}/\cmd{SCI}/\cmd{ENG}/\cmd{SIG} (\flag{SIG0} set or clear)/\cmd{UNIT}/\cmd{ALL} of Section~\ref{formats} are global and
+    persistent.
+
+    \begin{authornote}
+    Not a bug: the note is corrected. The Word draft leaves \cmd{ALL} out of this list. Each setting was set from \texttt{-{}-reset}, the simulator
+    was turned off, which writes \file{backup.cfg}, and started again without \texttt{-{}-reset}. Readings on the \fwnew, against a
+    \texttt{-{}-reset} run as the control: 12\,345 under \cmd{SIG}~3 (\flag{SIG0} set) as \dv{12\,350.}, against \dv{12\,345.}; 0.000123 under
+    \cmd{FIX}~3 as \dv{1.230}\tp{-4}, against \dv{1.23}\tp{-4}; under \cmd{ALL}~5 as \dv{0.000\,123}, against \dv{1.23}\tp{-4}. \cmd{ALL}~3 is the
+    factory setting, so it was set after \cmd{FIX}~3, and 0.000123 shows \dv{1.23}\tp{-4}, not the \cmd{FIX}~3 display.
+    \file{screens/scripts/persist.sh} makes the captures.
+    \end{authornote}
+
+    Two additional temporary commands, \cmd{←ENG} and \cmd{ENG→}, are quick views in \cmd{ENG}; subsequent presses also temporarily show the exponent
+    biased in 3's.
+
+    Both \cmd{←ENG} and \cmd{ENG→} change the display mode to \cmd{ENG}~6 and repeated pressing of \cmd{ENG→} biases the exponent to 0, $\pm3$ $\pm6$,
+    and after that resets it to 0. \key{EXIT}, backspace or any other function will clear the temporary mode to revert the actual display settings.
+
+    In particular:
+
+    \begin{ftable}{@{}>{\raggedright\arraybackslash}p{0.44\textwidth} >{\raggedright\arraybackslash}p{0.44\textwidth}@{}}{The temporary
+             \cmd{ENG} views.}{tab:tempeng}
+        \hd{In ENG or UNIT} & \hd{In FIX, SCI or SIG, SIG0 set or clear} \\ \midrule
+        press \cmd{←ENG} and \cmd{ENG→}               & press \cmd{←ENG} and \cmd{ENG→} \\
+        remains \cmd{ENG} or \cmd{UNIT}               & change to \cmd{ENG} \\
+        keep setting, cap at 6 digits                 & change to 6 digits \\
+        presses bias the exponent: 0, $+3$, $+6$, 0 \ldots & presses bias the exponent: 0, $+3$, $+6$, 0 \ldots \\
+    \end{ftable}
+
+    \keys{\cmd{ENG}~5\quad\dv{123.456}\tp{6}\qquad\cmd{ENG→}\quad\dv{123.456\,000}\tp{6}\qquad\cmd{ENG→}\quad\dv{0.123\,456}\tp{9}}
+
+    \begin{authornote}
+    Not a bug: the feature is not in this firmware. The third value of the example follows the author's answer to the question the Word draft asks of
+    it. The proof of concept is the local branch \texttt{TI-ENG-temp-display}, commit \texttt{b24d2473d}.
+    \end{authornote}
+
+% ===================================================================================================
+\section{UNIT Prefixes}
+\label{prefixes}
+
+    \cmd{UNIT} mode operates similarly to \cmd{ENG} display mode and replaces the exponent with the appropriate metric unit prefix, from femto to peta.
+    Outside that range the exponent is shown, \fr{fig:pf16} and \fr{fig:pf18}.
+
+    \begin{ftable}{@{}l l@{}}{The metric prefixes of \cmd{UNIT}.}{tab:prefixes}
+        \hd{Prefix} & \hd{Symbol} \\ \midrule
+        Peta-  & \dv{P} \\
+        Tera-  & \dv{T} \\
+        Giga-  & \dv{G} \\
+        Mega-  & \dv{M} \\
+        kilo-  & \dv{k} \\
+        milli- & \dv{m} \\
+        micro- & \dv{µ} \\
+        nano-  & \dv{n} \\
+        pico-  & \dv{p} \\
+        femto- & \dv{f} \\
+    \end{ftable}
+
+    \xpair{pf-16}{\cmd{UNIT}~4: $\pi\times10^{-16}$, below femto.}{fig:pf16}{pf+18}{\cmd{UNIT}~4: $\pi\times10^{18}$, above peta.}{fig:pf18}
+
+    \begin{authornote}
+    Not a bug: the note is corrected. The Word draft ends the list with \enquote{etc.}, and gives \enquote{etc.} in the prefix list of
+    Section~\ref{unit} too. Corrected: femto to peta is the whole set. Readings under \cmd{UNIT}~4, the same on both firmwares: $\pi\times10^{-16}$ as
+    \dv{314.16}\tp{-18}, $\pi\times10^{-15}$ as \dv{3.141\,6 f}, $\pi\times10^{17}$ as \dv{314.16 P} and $\pi\times10^{18}$ as \dv{3.141\,6}\tp{18}.
+    \end{authornote}
+
+% ===================================================================================================
+\section{SIG, SIG0 Set or Clear, as a Variable FIX}
+\label{sigfix}
+
+    \cmd{SIG} (\flag{SIG0} set or clear) originates from an hpmuseum forum post by Bit and Nigel UK from Feb 2015, as a display mode implemented on the WP34S,
+    and later also on WP31S \& WP34C.
+
+    \begin{authornote}
+    Not a bug: a source is missing. No source for the forum post was found in the tree or the manual. Give the thread for a bibliography entry.
+    \end{authornote}
+
+    \cmd{SIG}, \flag{SIG0} set or clear, operates like a variable \cmd{FIX}, automatically adjusting the \enquote{FIX level} to always maintain the number of
+    significant digits as opposed to maintaining the number of decimals to the right of the decimal point.
+    Table~\ref{tab:sigunit} gives examples with \flag{SIG0} set, and Table~\ref{tab:sigclear} of Section~\ref{all} the same numbers with \flag{SIG0} clear.
+
+    \begin{ftable}{@{}l r r@{}}{$\pi$ scaled by powers of ten under \cmd{SIG}~4, \flag{SIG0} set, and \cmd{UNIT}~4.}{tab:sigunit}
+        \hd{Input} & \hd{SIG 4, SIG0 set} & \hd{UNIT 4} \\ \midrule
+        $\pi\div10^{5}$   & \dv{3.141\,6}\tp{-5}  & \dv{31.416 µ} \\
+        $\pi\div10^{4}$   & \dv{3.141\,6}\tp{-4}  & \dv{314.16 µ} \\
+        $\pi\div10^{3}$   & \dv{0.003\,141\,6}    & \dv{3.141\,6 m} \\
+        $\pi\div10^{2}$   & \dv{0.031\,416}       & \dv{31.416 m} \\
+        $\pi\div10^{1}$   & \dv{0.314\,16}        & \dv{314.16 m} \\
+        $\pi$             & \dv{3.141\,6}         & \dv{3.141\,6} \\
+        $\pi\times10^{1}$ & \dv{31.416}           & \dv{31.416} \\
+        $\pi\times10^{2}$ & \dv{314.16}           & \dv{314.16} \\
+        $\pi\times10^{3}$ & \dv{3\,141.6}         & \dv{3.141\,6 k} \\
+        $\pi\times10^{4}$ & \dv{31\,416.}         & \dv{31.416 k} \\
+        $\pi\times10^{5}$ & \dv{314\,160.}        & \dv{314.16 k} \\
+        $\pi\times10^{6}$ & \dv{3\,141\,600.}     & \dv{3.141\,6 M} \\
+    \end{ftable}
+
+    \fr{fig:t5s04} and \fr{fig:t5s03} show the two rows of Table~\ref{tab:sigunit} either side of the \cmd{SIG} switch, \flag{SIG0} set, for small numbers.
+
+    \xpair{t5s-04}{\cmd{SIG}~4, \flag{SIG0} set: $\pi\div10^{4}$.}{fig:t5s04}{t5s-03}{\cmd{SIG}~4, \flag{SIG0} set: $\pi\div10^{3}$.}{fig:t5s03}
+
+    \begin{authornote}
+    Not a bug: the note is corrected. The Word draft gives \enquote{0.00031416} for $\pi\div10^{4}$ under \cmd{SIG}~4, \flag{SIG0} set. Corrected to
+    \dv{3.141\,6}\tp{-4}, \fr{fig:t5s04}, which the Word draft's own table of Section~\ref{side} also gives. The rule is in Section~\ref{sigrange}. The
+    other rows agree in their digits. The Word draft writes them without the calculator's grouping, \enquote{3141.6}, \enquote{31416.},
+    \enquote{0.0031416} and so on, and writes $\pi$ with a hyphenation point, U+2027, before a space. Readings, the same on both firmwares, as
+    Table~\ref{tab:sigunit} gives them. Table~\ref{tab:sigclear} is the same on both firmwares.
+    \end{authornote}
+
+% ===================================================================================================
+\section{The Formats Side by Side}
+\label{side}
+
+    Table~\ref{tab:side} shows $\pi\times10^{k}$ for $k = -6$ to 20 under four settings. \cmd{ALL}~0 is shown with \flag{ENGOVR} set, and switches to
+    exponent form below 1. \cmd{ALL}~4 is shown with \cmd{SCIOVR}, and switches below $10^{-4}$. \cmd{SIG}~4 is shown with \flag{SIG0} set.
+
+    \par\medskip\noindent\begin{minipage}{\linewidth}
+    \centering\scriptsize
+    \setlength{\tabcolsep}{3pt}
+    \captionsetup{type=table}\caption{$\pi$ scaled by powers of ten under \cmd{ALL}~0 with \flag{ENGOVR}, \cmd{ALL}~4 with \cmd{SCIOVR},
+      \cmd{SIG}~4 with \flag{SIG0} set, and \cmd{UNIT}~4.}
+    \label{tab:side}
+    \begin{tabular}{@{}l r r r r@{}}
+        \toprule
+        \hd{Input} & \hd{ALL 0, ENGOVR} & \hd{ALL 4, SCIOVR} & \hd{SIG 4, SIG0 set} & \hd{UNIT 4} \\ \midrule
+        $\pi\times10^{-6}$ & \dv{3.141\,592\,653\,589\,793\,2}\tp{-6} & \dv{3.141\,592\,653\,589\,793\,2}\tp{-6} & \dv{3.141\,6}\tp{-6} & \dv{3.141\,6 µ} \\
+        $\pi\times10^{-5}$ & \dv{31.415\,926\,535\,897\,932}\tp{-6} & \dv{3.141\,592\,653\,589\,793\,2}\tp{-5} & \dv{3.141\,6}\tp{-5} & \dv{31.416 µ} \\
+        $\pi\times10^{-4}$ & \dv{314.159\,265\,358\,979\,32}\tp{-6} & \dv{0.000\,314\,159\,265\,358\,979\,3} & \dv{3.141\,6}\tp{-4} & \dv{314.16 µ} \\
+        $\pi\times10^{-3}$ & \dv{3.141\,592\,653\,589\,793\,2}\tp{-3} & \dv{0.003\,141\,592\,653\,589\,793\,2} & \dv{0.003\,141\,6} & \dv{3.141\,6 m} \\
+        $\pi\times10^{-2}$ & \dv{31.415\,926\,535\,897\,932}\tp{-3} & \dv{0.031\,415\,926\,535\,897\,932\,4} & \dv{0.031\,416} & \dv{31.416 m} \\
+        $\pi\times10^{-1}$ & \dv{314.159\,265\,358\,979\,32}\tp{-3} & \dv{0.314\,159\,265\,358\,979\,323\,8} & \dv{0.314\,16} & \dv{314.16 m} \\
+        \addlinespace
+        $\pi$              & \dv{3.141\,592\,653\,589\,793\,238\,5} & \dv{3.141\,592\,653\,589\,793\,238\,5} & \dv{3.141\,6} & \dv{3.141\,6} \\
+        $\pi\times10^{1}$  & \dv{31.415\,926\,535\,897\,932\,385} & \dv{31.415\,926\,535\,897\,932\,385} & \dv{31.416} & \dv{31.416} \\
+        $\pi\times10^{2}$  & \dv{314.159\,265\,358\,979\,323\,85} & \dv{314.159\,265\,358\,979\,323\,85} & \dv{314.16} & \dv{314.16} \\
+        $\pi\times10^{3}$  & \dv{3\,141.592\,653\,589\,793\,238\,5} & \dv{3\,141.592\,653\,589\,793\,238\,5} & \dv{3\,141.6} & \dv{3.141\,6 k} \\
+        $\pi\times10^{4}$  & \dv{31\,415.926\,535\,897\,932\,385} & \dv{31\,415.926\,535\,897\,932\,385} & \dv{31\,416.} & \dv{31.416 k} \\
+        $\pi\times10^{5}$  & \dv{314\,159.265\,358\,979\,323\,85} & \dv{314\,159.265\,358\,979\,323\,85} & \dv{314\,160.} & \dv{314.16 k} \\
+        $\pi\times10^{6}$  & \dv{3\,141\,592.653\,589\,793\,238\,5} & \dv{3\,141\,592.653\,589\,793\,238\,5} & \dv{3\,141\,600.} & \dv{3.141\,6 M} \\
+        $\pi\times10^{7}$  & \dv{31\,415\,926.535\,897\,932\,385} & \dv{31\,415\,926.535\,897\,932\,385} & \dv{31\,416\,000.} & \dv{31.416 M} \\
+        \addlinespace
+        $\pi\times10^{8}$  & \dv{314\,159\,265.358\,979\,323\,85} & \dv{314\,159\,265.358\,979\,323\,85} & \dv{3.141\,6}\tp{8} & \dv{314.16 M} \\
+        $\pi\times10^{9}$  & \dv{3\,141\,592\,653.589\,793\,238\,5} & \dv{3\,141\,592\,653.589\,793\,238\,5} & \dv{3.141\,6}\tp{9} & \dv{3.141\,6 G} \\
+        $\pi\times10^{10}$ & \dv{31\,415\,926\,535.897\,932\,385} & \dv{31\,415\,926\,535.897\,932\,385} & \dv{3.141\,6}\tp{10} & \dv{31.416 G} \\
+        $\pi\times10^{11}$ & \dv{314\,159\,265\,358.979\,323\,85} & \dv{314\,159\,265\,358.979\,323\,85} & \dv{3.141\,6}\tp{11} & \dv{314.16 G} \\
+        $\pi\times10^{12}$ & \dv{3\,141\,592\,653\,589.793\,238\,5} & \dv{3\,141\,592\,653\,589.793\,238\,5} & \dv{3.141\,6}\tp{12} & \dv{3.141\,6 T} \\
+        $\pi\times10^{13}$ & \dv{31\,415\,926\,535\,897.932\,385} & \dv{31\,415\,926\,535\,897.932\,385} & \dv{3.141\,6}\tp{13} & \dv{31.416 T} \\
+        $\pi\times10^{14}$ & \dv{314\,159\,265\,358\,979.323\,85} & \dv{314\,159\,265\,358\,979.323\,85} & \dv{3.141\,6}\tp{14} & \dv{314.16 T} \\
+        $\pi\times10^{15}$ & \dv{3\,141\,592\,653\,589\,793.238\,5} & \dv{3\,141\,592\,653\,589\,793.238\,5} & \dv{3.141\,6}\tp{15} & \dv{3.141\,6 P} \\
+        $\pi\times10^{16}$ & \dv{31\,415\,926\,535\,897\,932.385} & \dv{31\,415\,926\,535\,897\,932.385} & \dv{3.141\,6}\tp{16} & \dv{31.416 P} \\
+        $\pi\times10^{17}$ & \dv{314\,159\,265\,358\,979\,323.85} & \dv{314\,159\,265\,358\,979\,323.85} & \dv{3.141\,6}\tp{17} & \dv{314.16 P} \\
+        $\pi\times10^{18}$ & \dv{3\,141\,592\,653\,589\,793\,238.5} & \dv{3\,141\,592\,653\,589\,793\,238.5} & \dv{3.141\,6}\tp{18} & \dv{3.141\,6}\tp{18} \\
+        $\pi\times10^{19}$ & \dv{31\,415\,926\,535\,897\,932\,385.} & \dv{31\,415\,926\,535\,897\,932\,385.} & \dv{3.141\,6}\tp{19} & \dv{31.416}\tp{18} \\
+        $\pi\times10^{20}$ & \dv{314.159\,265\,358\,979\,32}\tp{18} & \dv{3.141\,592\,653\,589\,793\,2}\tp{20} & \dv{3.141\,6}\tp{20} & \dv{314.16}\tp{18} \\
+        \bottomrule
+    \end{tabular}
+    \end{minipage}\par\medskip
+
+    \fr{fig:t6s8} and \fr{fig:t6s9} show two rows of the \cmd{SIG}~4, \flag{SIG0} set, column.
+
+    \xpair{t6s4+08}{\cmd{SIG}~4, \flag{SIG0} set: $\pi\times10^{8}$.}{fig:t6s8}{t6s4+09}{\cmd{SIG}~4, \flag{SIG0} set: $\pi\times10^{9}$.}{fig:t6s9}
+
+    \begin{authornote}
+    Not a bug: the note is corrected. Every entry agrees with the Word draft, except that it writes the \cmd{SIG}~4 (\flag{SIG0} set) powers of ten for
+    $\pi\times10^{8}$ and $\pi\times10^{9}$ as \enquote{10\^{}08} and \enquote{10\^{}09}. Readings, the same on both firmwares, as Table~\ref{tab:side} gives
+    them.
+    \end{authornote}
+
+% ===================================================================================================
+\section{Rounding Modes, RM and DRM}
+\label{rmodes}
+
+    The calculator has two rounding modes. \cmd{RM} rounds the result of every calculation to the 34 digits a register keeps.
+    \cmd{DRM} rounds the number shown on the display to the digits the format shows, and leaves the register as it is. Both take the same seven modes.
+
+    \begin{ftable}{@{}c l l@{}}{The seven rounding modes, for \cmd{RM} and \cmd{DRM} alike.}{tab:modes}
+        \hd{Mode} & \hd{Key} & \hd{Rounds} \\ \midrule
+        0 & \mkey{½E}  & half even \\
+        1 & \mkey{½↑}  & half up \\
+        2 & \mkey{½↓}  & half down \\
+        3 & \mkey{←0→} & away from zero \\
+        4 & \mkey{→0←} & towards zero \\
+        5 & \mkey{$\lceil x\rceil$} & ceiling, on f \\
+        6 & \mkey{$\lfloor x\rfloor$} & floor \\
+    \end{ftable}
+
+    The factory settings are \cmd{RM}~0, half even, and \cmd{DRM}~1, half up.
+
+    \textbf{Setting them.} Press \fkey{MODE}, \key{$\uparrow$} for page 2, then \fmkey{RMODES}. The \menu{RMODES} menu, \fr{fig:rmodes}, has two soft
+    keys, \mkey{DRM} for the display and \mkey{RM} for results, and each label shows the mode in use. Each key opens a menu of the seven modes.
+    \fr{fig:drmmenu} shows the one \mkey{DRM} opens, with the Radio button selection on half up.
+
+    \xpair{rm-rmodes}{The \menu{RMODES} menu: \mkey{DRM} at half up and \mkey{RM} at half even.}{fig:rmodes}{rm-drmode}{The menu the \mkey{DRM} soft
+    key opens, the Radio button selection on half up.}{fig:drmmenu}
+
+    A key sets its mode and confirms it on the X line. The other mode is left alone: \mkey{→0←} on the menu \mkey{DRM} opens, after 2~\cmd{RM},
+    gives \cmd{DRM}~4 and leaves \cmd{RM}~2. \fr{fig:drm0} and \fr{fig:drmti} show \mkey{½E} pressed.
+
+    \xpair{rm-drmode0}{\mkey{½E} pressed: the Radio button selection moves to half even.}{fig:drm0}{rm-ti}{\mkey{½E} pressed: the X line confirms the
+    mode.}{fig:drmti}
+
+    From the stack or a program, $n$~\cmd{DRM} and $n$~\cmd{RM} take the mode from \reg{X}, and \cmd{DRM\#} and \cmd{RM\#} return it.
+
+    \textbf{DRM on the display.} 2.345 is exactly half way between 2.34 and 2.35. Under \cmd{FIX}~2 it shows \dv{2.34} at \cmd{DRM}~0,
+    \fr{fig:fixd0}, and \dv{2.35} at \cmd{DRM}~1, \fr{fig:fixd1}. Table~\ref{tab:drm} gives four values in all seven modes.
+
+    \xpair{rm-fix2-d0-a}{2.345 under \cmd{FIX}~2, \cmd{DRM}~0, half even.}{fig:fixd0}{rm-fix2-d1-a}{2.345 under \cmd{FIX}~2, \cmd{DRM}~1, half
+    up.}{fig:fixd1}
+
+    \begin{ftable}{@{}c l r r r r@{}}{Four values under \cmd{FIX}~2, in each display rounding mode.}{tab:drm}
+        \hd{DRM} & \hd{Mode} & \hd{2.345} & \hd{$-$2.345} & \hd{0.125} & \hd{2.3451} \\ \midrule
+        0 & half even      & \dv{2.34} & \dv{-2.34} & \dv{0.12} & \dv{2.35} \\
+        1 & half up        & \dv{2.35} & \dv{-2.35} & \dv{0.13} & \dv{2.35} \\
+        2 & half down      & \dv{2.34} & \dv{-2.34} & \dv{0.12} & \dv{2.35} \\
+        3 & away from zero & \dv{2.35} & \dv{-2.35} & \dv{0.13} & \dv{2.35} \\
+        4 & towards zero   & \dv{2.34} & \dv{-2.34} & \dv{0.12} & \dv{2.34} \\
+        5 & ceiling        & \dv{2.35} & \dv{-2.34} & \dv{0.13} & \dv{2.35} \\
+        6 & floor          & \dv{2.34} & \dv{-2.35} & \dv{0.12} & \dv{2.34} \\
+    \end{ftable}
+
+    The display changes and the register does not: at \cmd{DRM}~0, \reg{X} still contains 2.345.
+    The \cmd{SIG}~3 (\flag{SIG0} set) example of Section~\ref{sigset} is a tie too: 12\,345 shows \dv{12\,350.} at \cmd{DRM}~1 and \dv{12\,340.} at \cmd{DRM}~0.
+
+    \textbf{RM on the result.} $2 \div 3$ gives 0.666\ldots667 at \cmd{RM}~0 with \cmd{DRM}~4, and 0.666\ldots666 at \cmd{RM}~4 with \cmd{DRM}~1,
+    34 digits each.
+
+    \textbf{ROUND.} \cmd{ROUND} rounds \reg{X} to the digits shown, so it follows \cmd{DRM}. Under \cmd{FIX}~2, 2.345 \cmd{ROUND} gives 2.34 at
+    \cmd{DRM}~0 with \cmd{RM}~4, and 2.35 at \cmd{DRM}~1 with \cmd{RM}~0.
+
+    \begin{authornote}
+    Not a bug: this section is new in this issue. Every statement in it is measured on the \fwnew, and \file{screens/scripts/rmodes.sh} gives the
+    readings that are not pictures.
+    \end{authornote}
+
+% ===================================================================================================
+\section{RSD and RDP}
+\label{rsd}
+
+    \cmd{RSD}~$n$ rounds \reg{X} to $n$ significant digits, and \cmd{RDP}~$n$ rounds it to $n$ decimal places. Both change the number in the register,
+    whatever the display shows, and both round with \cmd{RM}, not with \cmd{DRM}.
+
+    2.345 \cmd{RSD}~3 and 0.125 \cmd{RDP}~2 are ties. At \cmd{RM}~0 with \cmd{DRM}~1, half up, set, both are rounded half even, \fr{fig:rsd0} and
+    \fr{fig:rdp0}. At \cmd{RM}~1 with \cmd{DRM}~0, half even, set, both are rounded half up, \fr{fig:rsd1} and \fr{fig:rdp1}. The X line keeps the
+    message of \cmd{RM} on its left.
+
+    \xpair{rsd-rm0}{2.345 \cmd{RSD}~3 at \cmd{RM}~0, \cmd{DRM}~1: \dv{2.34}.}{fig:rsd0}{rsd-rm1}{2.345 \cmd{RSD}~3 at \cmd{RM}~1, \cmd{DRM}~0:
+    \dv{2.35}.}{fig:rsd1}
+
+    \xpair{rdp-rm0}{0.125 \cmd{RDP}~2 at \cmd{RM}~0, \cmd{DRM}~1: \dv{0.12}.}{fig:rdp0}{rdp-rm1}{0.125 \cmd{RDP}~2 at \cmd{RM}~1, \cmd{DRM}~0:
+    \dv{0.13}.}{fig:rdp1}
+
+    \begin{ftable}{@{}c c r r r@{}}{\cmd{RSD} and \cmd{RDP} at a tie, \cmd{RM} and \cmd{DRM} set apart: the value left in \reg{X}.}{tab:rsd}
+        \hd{RM} & \hd{DRM} & \hd{2.345 RSD 3} & \hd{$-$2.345 RSD 3} & \hd{0.125 RDP 2} \\ \midrule
+        0 & 0 & 2.34 & $-$2.34 & 0.12 \\
+        0 & 1 & 2.34 & $-$2.34 & 0.12 \\
+        1 & 0 & 2.35 & $-$2.35 & 0.13 \\
+        1 & 1 & 2.35 & $-$2.35 & 0.13 \\
+        4 & 0 & 2.34 & $-$2.34 & 0.12 \\
+        4 & 1 & 2.34 & $-$2.34 & 0.12 \\
+    \end{ftable}
+
+% ===================================================================================================
+\section{XRSD and XRDP, and 51-digit Arithmetic}
+\label{xrsd}
+
+    \cmd{XRSD}~$n$ and \cmd{XRDP}~$n$ are \cmd{RSD} and \cmd{RDP} for the XFN composite number of Application Note 16 \cite{AN0016}. A composite is
+    kept in \reg{X}, \reg{Y} and \reg{Z} as $X \times Y + Z$, \reg{Y} a mantissa of up to 1000 digits. \cmd{X→XFN} makes a composite of a number,
+    and \cmd{×} then \cmd{+} turns a composite back into one 34-digit real.
+
+    \begin{itemize}
+        \item \cmd{XRSD}~$n$ rounds the composite to $n$ significant digits, and \cmd{XRDP}~$n$ to $n$ decimal places.
+        \item Both round with \cmd{RM}, not with \cmd{DRM}, in the 1000-digit mantissa as well.
+    \end{itemize}
+
+    2.345 \cmd{X→XFN} \cmd{XRSD}~3 and $1 \div 8$ \cmd{XRDP}~2 are ties. At \cmd{RM}~0 with \cmd{DRM}~1 they are rounded half even, \fr{fig:xrsd0}
+    and \fr{fig:xrdp0}. At \cmd{RM}~1 with \cmd{DRM}~0 they are rounded half up, \fr{fig:xrsd1} and \fr{fig:xrdp1}. Each picture is the X line after \cmd{×} and
+    \cmd{+}.
+
+    \xpair{xrsd-rm0}{\cmd{XRSD}~3 of 2.345 at \cmd{RM}~0, \cmd{DRM}~1: \dv{2.34}.}{fig:xrsd0}{xrsd-rm1}{\cmd{XRSD}~3 of 2.345 at \cmd{RM}~1,
+    \cmd{DRM}~0: \dv{2.35}.}{fig:xrsd1}
+
+    \xpair{xrdp-rm0}{\cmd{XRDP}~2 of $1\div8$ at \cmd{RM}~0, \cmd{DRM}~1: \dv{0.12}.}{fig:xrdp0}{xrdp-rm1}{\cmd{XRDP}~2 of $1\div8$ at \cmd{RM}~1,
+    \cmd{DRM}~0: \dv{0.13}.}{fig:xrdp1}
+
+    A tie beyond the 34 digits of a real is rounded the same way. The 40-digit integer $L = 1\,234\ldots567\,845$, made a composite with
+    \cmd{X→XFN}, has its mantissa in \reg{Y}. \cmd{XRSD}~39 rounds it to 39 digits, and $L \div 1000$ \cmd{XRDP}~2 rounds it to two decimals.
+
+    \begin{ftable}{@{}c c l l@{}}{A tie in the mantissa: \reg{Y} after the rounding, \cmd{RM} and \cmd{DRM} set apart.}{tab:xrsd}
+        \hd{RM} & \hd{DRM} & \hd{$L$ XRSD 39} & \hd{$L \div 1000$ XRDP 2} \\ \midrule
+        0 & 0 & \ldots 456\,784 & \ldots 456\,784 \\
+        0 & 1 & \ldots 456\,784 & \ldots 456\,784 \\
+        1 & 0 & \ldots 456\,785 & \ldots 456\,785 \\
+        1 & 1 & \ldots 456\,785 & \ldots 456\,785 \\
+        4 & 0 & \ldots 456\,784 & \ldots 456\,784 \\
+        4 & 1 & \ldots 456\,784 & \ldots 456\,784 \\
+    \end{ftable}
+
+    \textbf{51-digit arithmetic.} \cmd{XRSD}~51 after every step simulates a calculator that works to 51 digits, as Application Note 16 does to show
+    how another firmware reduces an angle \cite{AN0016}. $(\sqrt{2})^2 - 2$ is zero in exact arithmetic. The keys below compute it to 51 digits, and
+    Table~\ref{tab:xfn51} gives the result at three precisions.
+
+    \begin{keying}
+        \step{2\,\cmd{X→XFN}\,\cmd{XSQRT}\,\cmd{XRSD}~51}{$\sqrt{2}$ to 51 digits}
+        \step{\cmd{3STO}~50\,\cmd{3RCL}~50\,\cmd{XMULT}\,\cmd{XRSD}~51}{squared, to 51 digits}
+        \step{2\,\cmd{X→XFN}\,\cmd{XSUB}\,\cmd{XRSD}~51}{less 2}
+        \step{\cmd{×}\,\cmd{+}}{back to one real}
+    \end{keying}
+
+    \begin{ftable}{@{}l r@{}}{$(\sqrt{2})^2 - 2$ and $(1 \div 3) \times 3$ at three precisions.}{tab:xfn51}
+        \hd{Precision} & \hd{Result in X} \\ \midrule
+        $(\sqrt{2})^2 - 2$, 34-digit reals         & 0 \\
+        $(\sqrt{2})^2 - 2$, XFN, \cmd{XRSD}~51 after each step & $1 \times 10^{-50}$ \\
+        $(\sqrt{2})^2 - 2$, XFN, no rounding        & $1 \times 10^{-1033}$ \\
+        \addlinespace
+        $(1 \div 3) \times 3$, 34-digit reals      & 0.999\ldots9, 34 nines \\
+        $(1 \div 3) \times 3$, XFN, \cmd{XRSD}~51, \reg{Y} & 51 nines, \reg{X} $= 10^{-51}$ \\
+        $(1 \div 3) \times 3$, XFN, \cmd{XRSD}~51, then \cmd{×}\,\cmd{+} & 1 \\
+    \end{ftable}
+
+    The last row shows the step back to a real: 51 nines rounded to 34 digits is 1.
+
+    \begin{authornote}
+    Not a bug: Sections~\ref{rsd} and~\ref{xrsd} are new in this issue. Every statement in them is measured on the \fwnew, and
+    \file{screens/scripts/rsdrdp.sh} and \file{screens/scripts/xfn51.sh} give the readings. The code route, \cmd{XRSD} and \cmd{XRDP} through the
+    functions that take the global \cmd{RM} with the XFN output contexts fixed at half up, was checked by these ties and not taken from the code: at
+    \cmd{RM}~0 the tie goes to the even digit, which a fixed half up would not give.
+    \end{authornote}
+
+% ===================================================================================================
+\clearpage
+\begingroup
+\small
+\begin{thebibliography}{99}
+\bibitem{AN0016} C47/R47 Application Note 016, \emph{The 1000-digit issue}, 2026-02-06.
+\end{thebibliography}
+\endgroup
+
+\colophon{00.109.04.00b0}
+
+\authorblock{Jaco Mostert}{}{}
+
+\end{document}

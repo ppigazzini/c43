@@ -285,6 +285,59 @@ typedef enum {
   STRIP_TRAILING_ZEROS = 1
 } trailingZeros_t;
 
+/********************************************//**
+ * \brief True when the kept digit d[kept] goes up by one under DRM, d[kept+1] to d[last] being dropped
+ *
+ * \param[in] d const uint8_t* Digits, one per byte, MSD first; a byte that is not a digit is skipped
+ * \param[in] kept int16_t Index of the last kept digit
+ * \param[in] last int16_t Index of the last dropped digit
+ * \param[in] sign bool_t True for a negative value
+ * \param[in] zero uint8_t 0 for bcd[] and '0' for text
+ * \return bool_t
+ ***********************************************/
+static bool_t roundUpDrm(const uint8_t *d, int16_t kept, int16_t last, bool_t sign, uint8_t zero) {
+  uint8_t next = 10, tail = 0, m = displayRoundingMode;
+  for(int16_t i = kept + 1; i <= last; i++) {
+    uint8_t v = d[i] - zero;
+    if(v > 9) {
+      continue;
+    }
+    if(next == 10) {
+      next = v;
+    }
+    else {
+      tail |= v;
+    }
+  }
+  if(next == 10) {
+    next = 0;
+  }
+  if(m >= RM_UP) {  // UP, DOWN, CEIL and FLOOR test only for a non-zero dropped digit: UP goes up, CEIL for a positive and FLOOR for a negative value, DOWN never
+    return (next | tail) && (m == RM_UP || (m == RM_CEIL && !sign) || (m == RM_FLOOR && sign));
+  }
+  return next > 5 || (next == 5 && (m == RM_HALF_UP || tail || (m == RM_HALF_EVEN && ((d[kept] - zero) & 1))));
+}
+
+/********************************************//**
+ * \brief Rounds bcd[] at d under DRM; a digit that reaches 10 becomes 0 and adds one on its left
+ *
+ * \param[in,out] bcd uint8_t* Digits, one per byte, MSD first
+ * \param[in] d int16_t Index of the last kept digit
+ * \param[in] last int16_t Index of the last dropped digit
+ * \param[in] sign bool_t True for a negative value
+ * \return int16_t Index of the leftmost digit changed, d when no digit reaches 10
+ ***********************************************/
+static int16_t roundBcdAt(uint8_t *bcd, int16_t d, int16_t last, bool_t sign) {
+  if(roundUpDrm(bcd, d, last, sign, 0)) {
+    bcd[d]++;
+  }
+  while(bcd[d] == 10) {
+    bcd[d--] = 0;
+    bcd[d]++;
+  }
+  return d;
+}
+
 // emitSciDigits: the DF_SCI body lifted out, fed from a digit-per-byte bcd[] (MSD first) so a long real can supply up to digitsToDisplay digits.
 static void emitSciDigits(uint8_t *bcd, int16_t firstDigit, int16_t lastDigit, int16_t numDigits, int32_t exponent, bool_t sign,
                           int16_t digitToRound, int16_t digitsToDisplay, bool_t frontSpace, trailingZeros_t stripTrailingZeros,
@@ -298,15 +351,9 @@ static void emitSciDigits(uint8_t *bcd, int16_t firstDigit, int16_t lastDigit, i
   int sepLen   = (SEPARATOR_RIGHT[0] != 1) ? ((SEPARATOR_RIGHT[1] != 1) ? 2 : 1) : 0;
 
   // Round the displayed number
-  if(bcd[digitToRound + 1] >= 5) {
-    bcd[digitToRound]++;
-  }
-  // Transfert the carry
-  while(bcd[digitToRound] == 10) {
-    bcd[digitToRound--] = 0;
-    numDigits--;
-    bcd[digitToRound]++;
-  }
+  int16_t roundedAt = roundBcdAt(bcd, digitToRound, lastDigit, sign);
+  numDigits -= digitToRound - roundedAt;
+  digitToRound = roundedAt;
   // Case when 9.9999 rounds to 10.0000
   if(digitToRound < firstDigit) {
     firstDigit--;
@@ -414,7 +461,7 @@ static void real34ToDisplayString2(const real34_t *real34, char *displayString, 
   uint8_t charIndex, valueIndex;
   int16_t digitToRound=0;
   uint8_t *bcd;
-  int16_t digitsToDisplay=0, numDigits, digitPointer, firstDigit, lastDigit, i, digitCount, digitsToTruncate, exponent;
+  int16_t digitsToDisplay=0, numDigits, digitPointer, firstDigit, lastDigit, i, digitCount, digitsToTruncate=0, exponent, roundedAt;
   int32_t sign;
   bool_t  ovrSCI=false, ovrENG=false, firstDigitAfterPeriod=true;
   real34_t value34;
@@ -560,7 +607,10 @@ overRange:
       decContext c = ctxtReal39;
       c.digits = (SHOWMODE ? 39 : NUMBER_OF_DISPLAY_REAL_CONTEXT_DIGITS);
       if(forceSigZeroes) {
+        uint8_t savedRoundingMode = roundingMode;
+        roundingMode = displayRoundingMode;
         roundToSignificantDigits(&tmp1, &tmp1, displayFormatDigits+1, &c); //  &ctxtReal75);
+        roundingMode = savedRoundingMode;
       }
       realToReal34(&tmp1, &reduced);
       // printReal34ToConsole(&reduced, " ------- 002b >>>>>", " <<<<<\n");   //JM
@@ -785,17 +835,12 @@ overRange:
 
     // Round the final 9s.
     if(bcd[lastDigit+1] == 9) {
-      // Clearing lastDigit+1 to prevent the "Round the displayed number"
+      roundedAt = roundBcdAt(bcd, lastDigit, lastDigit + digitsToTruncate, sign);
+      // Clearing the dropped digits to prevent the "Round the displayed number"
       // step to bump the same digit a second time.
-      bcd[lastDigit+1] = 0;
-      bcd[lastDigit]++;
-
-      // Transfert the carry
-      while(bcd[lastDigit] == 10) {
-        bcd[lastDigit--] = 0;
-        numDigits--;
-        bcd[lastDigit]++;
-      }
+      memset(bcd + lastDigit + 1, 0, digitsToTruncate);
+      numDigits -= lastDigit - roundedAt;
+      lastDigit = roundedAt;
 
       // Case when 9.9999 rounds to 10.0000
       if(lastDigit < firstDigit) {
@@ -817,16 +862,9 @@ overRange:
     }
     else { // display all digits without ten exponent factor
       // Round the displayed number
-      if(bcd[lastDigit+1] >= 5) {
-        bcd[lastDigit]++;
-      }
-
-      // Transfert the carry
-      while(bcd[lastDigit] == 10) {
-        bcd[lastDigit--] = 0;
-        numDigits--;
-        bcd[lastDigit]++;
-      }
+      roundedAt = roundBcdAt(bcd, lastDigit, lastDigit + digitsToTruncate, sign);
+      numDigits -= lastDigit - roundedAt;
+      lastDigit = roundedAt;
 
       // Case when 9.9999 rounds to 10.0000
       if(lastDigit < firstDigit) {
@@ -1008,18 +1046,11 @@ overRange:
       //printf("\n");
 
       // Round the displayed number
-      if(bcd[digitToRound+1] >= 5) {
-        bcd[digitToRound]++;
+      roundedAt = roundBcdAt(bcd, digitToRound, lastDigit + digitsToTruncate, sign);
+      if(displayFormat == DF_SF) {
+        numDigits -= digitToRound - roundedAt;
       }
-
-      // Transfer the carry
-      while(bcd[digitToRound] == 10) {
-        bcd[digitToRound--] = 0;
-        if(displayFormat == DF_SF) {
-          numDigits--;
-        }
-        bcd[digitToRound]++;
-      }
+      digitToRound = roundedAt;
 
       if(displayFormat == DF_SF && forceSigZeroes) {
         lastDigit = digitToRound;
@@ -1193,7 +1224,7 @@ overRange:
       digitsToDisplay = displayFormatDigits;
       digitToRound    = min(firstDigit + (int16_t)displayFormatDigits, lastDigit);
     }
-    emitSciDigits(bcd, firstDigit, lastDigit, numDigits, exponent, sign, digitToRound, digitsToDisplay, frontSpace, (displayFormat == DF_SF && !forceSigZeroes) ? STRIP_TRAILING_ZEROS : KEEP_TRAILING_ZEROS, displayString, displayValueX, updateDisplayValueX);
+    emitSciDigits(bcd, firstDigit, lastDigit + digitsToTruncate, numDigits, exponent, sign, digitToRound, digitsToDisplay, frontSpace, (displayFormat == DF_SF && !forceSigZeroes) ? STRIP_TRAILING_ZEROS : KEEP_TRAILING_ZEROS, displayString, displayValueX, updateDisplayValueX);
     return;
   }
 
@@ -1207,20 +1238,14 @@ overRange:
       digitToRound    = min(firstDigit + digitsToDisplay, lastDigit);
     }
 
-    if(bcd[digitToRound + 1] >= 5) {
-      bcd[digitToRound]++;
-    }
+    roundedAt = roundBcdAt(bcd, digitToRound, lastDigit + digitsToTruncate, sign);
 
     // Ensure rounding before the radix mark for DSP 0 & DSP 1
     bcd[digitToRound + 1] = 0;
     bcd[digitToRound + 2] = 0;
 
-    // Transfert the carry
-    while(bcd[digitToRound] == 10) {
-      bcd[digitToRound--] = 0;
-      numDigits--;
-      bcd[digitToRound]++;
-    }
+    numDigits -= digitToRound - roundedAt;
+    digitToRound = roundedAt;
 
     // Case when 9.9999 rounds to 10.0000
     if(digitToRound < firstDigit) {
@@ -2613,13 +2638,12 @@ void longIntegerToDisplayString(longInteger_t lgInt, char *displayString, int32_
 
   //for any exponent display, further manipulation of GRP is not needed
   if(stringWidth(displayString, allowLARGELI && getSystemFlag(FLAG_LARGELI) ? &numericFont : &standardFont, false, false) > maxWidth) {      //JM
-    char exponentString[14], lastRemovedDigit;
-    int16_t lastChar, stringStep, tenExponent;
+    char exponentString[14];
+    int16_t lastChar, stringStep, tenExponent, lastIndex = strlen(displayString) - 1;
 
     stringStep = (GROUPLEFT_DISABLED ? 1 : GROUPWIDTH_LEFT + (SEPARATOR_LEFT[1] == 1 ? 1 : 2));
     tenExponent = exponentStep + exponentShift;
     lastChar = strlen(displayString) - stringStep;
-    lastRemovedDigit = displayString[lastChar + (SEPARATOR_LEFT[1] == 1 ? 1 : 2)];
     displayString[lastChar] = 0;
     if(updateDisplayValueX) {
       displayValueX[strlen(displayValueX) - max(GROUPWIDTH_LEFT, 1)] = 0;
@@ -2629,7 +2653,6 @@ void longIntegerToDisplayString(longInteger_t lgInt, char *displayString, int32_
     while(stringWidth(displayString,   allowLARGELI && getSystemFlag(FLAG_LARGELI) ? &numericFont : &standardFont, false, true) + stringWidth(exponentString,   allowLARGELI && getSystemFlag(FLAG_LARGELI) ? &numericFont : &standardFont, true, false) > maxWidth) {  //JM getSystemFlag(FLAG_LARGELI)
       lastChar -= stringStep;
       tenExponent += exponentStep;
-      lastRemovedDigit = displayString[lastChar + (SEPARATOR_LEFT[1] == 1 ? 1 : 2)];
       displayString[lastChar] = 0;
       if(updateDisplayValueX) {
         displayValueX[strlen(displayValueX) - max(GROUPWIDTH_LEFT, 1)] = 0;
@@ -2638,7 +2661,7 @@ void longIntegerToDisplayString(longInteger_t lgInt, char *displayString, int32_
       exponentToDisplayString(tenExponent, exponentString, NULL, false);
     }
 
-    if(lastRemovedDigit >= '5') { // Round up
+    if(roundUpDrm((const uint8_t *)displayString, strlen(displayString) - 1, lastIndex, displayString[0] == '-', '0')) {  // Round up
       lastChar = strlen(displayString) - 1;
       displayString[lastChar]++;
       while(displayString[lastChar] > '9') {
