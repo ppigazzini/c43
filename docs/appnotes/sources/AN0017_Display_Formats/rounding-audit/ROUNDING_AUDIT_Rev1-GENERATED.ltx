@@ -1,0 +1,1378 @@
+% Options for packages loaded elsewhere
+\PassOptionsToPackage{unicode}{hyperref}
+\PassOptionsToPackage{hyphens}{url}
+\PassOptionsToPackage{dvipsnames,svgnames,x11names}{xcolor}
+\documentclass[
+  10pt,
+  a4paper,
+]{article}
+\usepackage{xcolor}
+\usepackage[landscape,margin=12mm]{geometry}
+\usepackage{amsmath,amssymb}
+\setcounter{secnumdepth}{-\maxdimen} % remove section numbering
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{textcomp} % provide euro and other symbols
+\else % if luatex or xetex
+  \usepackage{unicode-math} % this also loads fontspec
+  \defaultfontfeatures{Scale=MatchLowercase}
+  \defaultfontfeatures[\rmfamily]{Ligatures=TeX,Scale=1}
+\fi
+\usepackage{lmodern}
+\ifPDFTeX\else
+  % xetex/luatex font selection
+  \setmainfont[]{DejaVu Sans}
+  \setmonofont[]{DejaVu Sans Mono}
+\fi
+% Use upquote if available, for straight quotes in verbatim environments
+\IfFileExists{upquote.sty}{\usepackage{upquote}}{}
+\IfFileExists{microtype.sty}{% use microtype if available
+  \usepackage[]{microtype}
+  \UseMicrotypeSet[protrusion]{basicmath} % disable protrusion for tt fonts
+}{}
+\makeatletter
+\@ifundefined{KOMAClassName}{% if non-KOMA class
+  \IfFileExists{parskip.sty}{%
+    \usepackage{parskip}
+  }{% else
+    \setlength{\parindent}{0pt}
+    \setlength{\parskip}{6pt plus 2pt minus 1pt}}
+}{% if KOMA class
+  \KOMAoptions{parskip=half}}
+\makeatother
+\usepackage{longtable,booktabs,array}
+\usepackage{caption}
+\captionsetup[table]{skip=6pt}
+\newcounter{none} % for unnumbered tables
+\usepackage{calc} % for calculating minipage widths
+% Correct order of tables after \paragraph or \subparagraph
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd\longtable{\par}{\if@noskipsec\mbox{}\fi\par}{}{}
+\makeatother
+% Allow footnotes in longtable head/foot
+\IfFileExists{footnotehyper.sty}{\usepackage{footnotehyper}}{\usepackage{footnote}}
+\makesavenoteenv{longtable}
+\setlength{\emergencystretch}{3em} % prevent overfull lines
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\usepackage{newunicodechar}
+\newfontfamily\symbolfallback{Apple Symbols}
+\newunicodechar{⎙}{{\symbolfallback ⎙}}
+\newfontfamily\subyfallback{DejaVu Sans}
+\newunicodechar{ᵧ}{{\subyfallback ᵧ}}
+\sloppy
+\usepackage{bookmark}
+\IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
+\urlstyle{same}
+% fallback for those not using the hyperref driver hyperxmp:
+\makeatletter
+\@ifundefined{xmpquote}{\newcommand{\xmpquote}[1]{#1}}{}
+\makeatother
+\hypersetup{
+  colorlinks=true,
+  linkcolor={Maroon},
+  filecolor={Maroon},
+  citecolor={Blue},
+  urlcolor={Blue},
+  pdfcreator={LaTeX via pandoc}}
+
+\author{}
+\date{}
+
+\begin{document}
+
+\section{Rounding in the C47: master, display rounding step 1 and step 2}\label{rounding-in-the-c47-master-display-rounding-step-1-and-step-2}
+
+Rev 1, 2026-09-23. It replaces \texttt{ROUNDING\_AUDIT\_master-d39a40f5b\_vs\_1b02d53.md}, which is kept beside it unchanged as the working record. Every fact
+in this revision belongs to one of the three builds in section 2, and every behaviour stated was measured on that build in the simulator or the test suite
+unless the line states \textbf{reasoned}. Line numbers are those of the build named.
+
+\subsection{1. Executive summary}\label{executive-summary}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{What DRM is.} DRM, the display rounding mode, is a user setting of its own beside RM. RM rounds the result of a calculation (RSD, RDP and the other
+  rounding functions); DRM rounds what the screen, the printer and ROUND of a displayed value show. Both take the same seven modes, 0 to 6.
+\item
+  \textbf{Step 1}, the user interface for DRM, is in both later builds: \texttt{5774eeb30} on Display-Rounding and \texttt{ae75880a9} on FIN-12C-RM-import. DRM
+  is stored, saved, restored and recalled, and nothing in step 1 changes a displayed digit.
+\item
+  \textbf{Step 2}, \texttt{5774eeb30}, makes the display round by DRM. Two helpers in \texttt{display.c} replace the hand-coded half-up tests. DM42 flash goes
+  from 690040 to 690008 bytes, 32 fewer.
+\item
+  \textbf{The factory setting shows what master shows.} DRM resets to 1, half up, the rule master uses at every display site. On master \texttt{3244db3bd} the
+  17 DRM corpus files give 14939 of 14939 correct at DRM 1 with RM 1. With the RM 0 of the file headers, 282 differ, and every one is SIG with SIG0 set at a
+  tie: master rounds that one format by RM, half even at reset, and step 2 rounds it by DRM like every other format. That is the only change at the factory
+  setting, and it is intended.
+\item
+  \textbf{Every mode is right.} At step 2 the suite gives 79999 of 79999 correct, and 263074 display strings under DRM 0 to 6 agree with an independent
+  computation.
+\item
+  \textbf{Every test can fail.} Each corpus file was run against a build with one rounding rule broken on purpose, and failed.
+\item
+  \textbf{Rounding twice gives wrong digits, and every such route is to be repaired.} A value rounded at one digit and then again at a later, shorter digit can
+  end on a digit that one rounding of the exact value never gives: 0.2449 is 0.245 at three places and 0.25 at two, where one rounding gives 0.24. Six routes in
+  master do this, section 7.1. Each is a bug, and each is repaired so that the exact value is rounded once, at the digit that is kept.
+\item
+  \textbf{The bugs are recorded, not fixed.} Section 7 lists 23. 21 are on master and older than DRM; 2 come with step 1. Each defect with a defined correct
+  result is in the corpus as commented cases; the next commit fixes the code and makes them active.
+\item
+  \textbf{Decided:} the working contexts stay fixed at half even (\texttt{RM\_SOLVERS}) and RM rounds only a command's final result. \textbf{Open}, section 9:
+  the complex solver, which lands on a different root under RM 5 and 6, with a proposed repair of its conjugate check.
+\end{itemize}
+
+\subsection{2. The three builds}\label{the-three-builds}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.0651}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.0896}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.1547}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.6606}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Name
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Commit
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Branch
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+What it is
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+master & \texttt{3244db3bd} & \texttt{origin/master} & The project master. RM, no DRM. Its rounding code is that of \texttt{d39a40f5b}: the 232 rounding sites
+are the same lines, and the only change in the rounding files is the two-argument \texttt{displayCalcErrorMessage} \\
+step 1 & \texttt{ae75880a9} & \texttt{FIN-12C-RM-import} & DRM step 1 (\texttt{7ea28cdeb}) and the two RM TI branches, merged into the FIN-12C work, which adds
+FRM, the financial rounding mode \\
+step 2 & \texttt{5774eeb30} & \texttt{Display-Rounding} & Master \texttt{d39a40f5b} with step 1, the two RM TI branches, and step 2. No FIN-12C code \\
+\end{longtable}
+}
+
+MR 1830 (Dr Paul Dale, \texttt{1b02d53}) is not in any of the three. Section 10 gives what it changes and where it meets this work.
+
+\subsection{\texorpdfstring{3. Rounding on master, \texttt{3244db3bd}}{3. Rounding on master, 3244db3bd}}\label{rounding-on-master-3244db3bd}
+
+\subsubsection{3.1 RM}\label{rm}
+
+RM is \texttt{roundingMode}, a \texttt{uint8\_t} containing a code 0 to 6 (\texttt{defines.h:1714-1720}):
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.0511}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.0937}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.1289}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.6963}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Code
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Mode
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Name on the key
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Rounds up when
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+0 & HALF\_EVEN & ½E & the dropped part is more than a half, or exactly a half and the kept digit is odd \\
+1 & HALF\_UP & ½↑ & the dropped part is a half or more \\
+2 & HALF\_DOWN & ½↓ & the dropped part is more than a half \\
+3 & UP & ←0→ & the dropped part is not zero: away from zero \\
+4 & DOWN & →0← & never: towards zero \\
+5 & CEIL & ⌈x⌉ & the dropped part is not zero and the value is positive \\
+6 & FLOOR & ⌊x⌋ & the dropped part is not zero and the value is negative \\
+\end{longtable}
+}
+
+``Rounds up'' is in magnitude: the kept digit goes up by one and the sign is kept. \texttt{roundingModeTable{[}{]}} (\texttt{config.c:778}) converts the code to
+decNumber's \texttt{enum\ rounding}, whose order differs. RM resets to 0, half even.
+
+RM is read by the rounding functions and by the code that reaches them (group B of Table 3): RSD (\texttt{rsd.c:67}), RDP (\texttt{rdp.c:73}), every caller of
+\texttt{roundToSignificantDigits}, ROUND of a time or a date (\texttt{round.c:75,95}), date plus a real, and the real inputs of the prime functions.
+
+\subsubsection{3.2 The result of a calculation}\label{the-result-of-a-calculation}
+
+\textbf{The contexts.} The four contexts \texttt{ctxtReal34}, \texttt{ctxtReal39}, \texttt{ctxtReal51} and \texttt{ctxtReal75} round half even, from
+\texttt{decContextDefault}, and RM does not set them. \texttt{config.c:964} \texttt{fnRoundingMode} would set \texttt{ctxtReal34.round} from RM and has no
+caller.
+
+\textbf{The store of a result.} A result worked out at a wider precision is stored through \texttt{convertRealToReal34ResultRegister}
+(\texttt{registerValueConversions.c:361}). It rounds the result to 34 digits, or to the SDIGS digit count when SDIGS is set, with
+\texttt{roundToSignificantDigits}, and so by RM. Division stores its quotient that way (\texttt{division.c:388} and the lines like it), and so do about 40 other
+files, TVM, SOLVE and the integrator among them.
+
+Table 1. Results under RM 0 to 6 at step 2, against an independent 80-digit computation rounded once to 34 digits in the same mode. One unit in the 34th digit
+is written 1 ulp.
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.2716}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.6984}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Operation
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+What RM does
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+2 ÷ 3, 1 ÷ 3, √2 & only the 34th digit moves, and every result equals the reference in its mode \\
+TVM, solve PMT & only the 34th digit moves; every result equals the reference \\
+∫ 1/x from 1 to 2, default ACC & only the 34th digit moves; 1 ulp high at RM 3 and 5, equal to the reference in the other five \\
+SOLVE, x² − 2 and x³ − x − 1 & the result is the same 34 digits under every RM; 1 ulp below the reference at RM 3 and 5 \\
+TVM, solve i\% & the result is the same 34 digits under every RM, 0.6259557273970892083170000586410062; the true value rounds to \ldots0626, so it is 1 ulp low
+at RM 0, 1, 2, 3 and 5 \\
+complex solver \texttt{cpxSlvˣᵧ}, x² + 1 & RM 0, 1, 2 give 0 − i0.9999999999999999999999999999999999; RM 4 gives −i exactly; \textbf{RM 5 and 6 give the other
+root, +i} \\
+complex solver \texttt{cpxSlvˣᵧ}, x⁵ − x + 1 & 1 to 2 ulp from the reference under every RM; \textbf{RM 5 and 6 give the conjugate root} \\
+\end{longtable}
+}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Division, the functions, TVM PMT and the integrator:} RM reaches the last digit and nothing else. That is one rounding of the result in the chosen
+  mode.
+\item
+  \textbf{SOLVE and the TVM i\% solve:} the result is taken from the iteration and is not rounded again, so RM does not reach it.
+\item
+  \textbf{The complex solver:} RM changes more than the last digit. Under RM 5 and 6 it converges to a different root. The mechanism is not established. It is
+  recorded as S1 in section 7.
+\item
+  \textbf{The TVM i\% solve} is 1 ulp from the correctly rounded value at the factory setting. Recorded as S2.
+\end{itemize}
+
+\textbf{Advice, agreed by Jaco (Q4).} Criterion: every result correct to 34 digits and the same whatever mode the user has set for their own rounding.
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  \textbf{Keep the four contexts fixed at half even. Recommended and agreed.} The working precision of 39, 51 and 75 digits exists to take guard digits into the
+  last rounding. Half even is unbiased and it is decNumber's default. The mode is to be named \texttt{RM\_SOLVERS}, with a comment that keeps it at ½E (section
+  13). A directed mode in working precision pushes every intermediate the same way, and the error grows with the number of steps; the complex solver above shows
+  what follows when a mode reaches an iteration.
+\item
+  \textbf{RM rounds a command's final result, once, when it is written into a register.} That is what \texttt{convertRealToReal34ResultRegister} does on master.
+  Every operation inside the command, each decNumber add, multiply and divide included, rounds in its working context, half even, even where it writes its
+  output to a variable of its own. Iterations (SOLVE, the complex solver, TVM's search, the integrator) take no mode from RM at any step; their result is
+  rounded once, by RM, when it is written into X.
+\item
+  \textbf{Half up for the contexts. Not recommended.} It is biased at every tie, and it is the rule of a display or of money, not of arithmetic.
+\end{enumerate}
+
+The contexts are half even, not half up: a solver that ignores RM therefore works half even, not half up.
+
+\subsubsection{3.3 The display}\label{the-display}
+
+The display rounds its own digit string. \texttt{real34ToDisplayString2} expands the value into one decimal digit per byte, \texttt{bcd{[}{]}}, and each format
+cuts that string.
+
+Table 2. Display rounding on master.
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.2346}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.2445}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.4910}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Format
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Where, \texttt{display.c}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Rule on master
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+FIX, and SIG with SIG0 clear & FIX and SIG block, line 1011 & half up: the first dropped digit is 5 or more \\
+SIG with SIG0 set & lines 563 and 565, then 1011 & \texttt{roundToSignificantDigits} to n+1 digits \textbf{by RM}, then the text is cut; the only display format
+that follows RM \\
+SCI, and FIX, SIG or ALL out of range & \texttt{emitSciDigits}, line 301 & half up \\
+ENG and UNIT, and out of range under ENGOVR & ENG block, line 1210 & half up; the two digits after the kept one are cleared \\
+ALL & lines 787 and 820 & a 9 in the first dropped place rounds up first; then half up \\
+HP35 profile & line 632, before \texttt{bcd{[}{]}} & the value is first rounded to 10 digits half even (\texttt{realPlus} in \texttt{ctxtReal39}), then the
+format rule \\
+long integer too wide for the line & \texttt{longIntegerToDisplayString}, line 2641 & half up on the last removed digit of the text \\
+DMS angle & \texttt{angle34ToDisplayString2}, line 1827 & half up on the last shown unit \\
+time & \texttt{timeToDisplayString}, line 2891 & half up at TDISP 0; truncated at every other TDISP \\
+\end{longtable}
+}
+
+ROUND of a real or a complex (\texttt{round.c}, \texttt{roundReal}, \texttt{roundCplx}) parses \texttt{displayValueX}, the text the X line shows, so ROUND takes
+the display rule of the current format. RSD and RDP do not; they round the stored value by RM.
+
+The display rule on master was measured with probes on the output of each display function, compared against Python \texttt{decimal} at 80 digits: 39686 strings
+under FIX, SCI, ENG, SIG with SIG0 set and clear, ALL, long integers, DMS and time. All agree with the rule of Table 1 except DMS (80, bug D1) and time
+(truncation, bug D2). The probes ran on \texttt{348c34938}, whose rounding code is master's line for line.
+
+\subsubsection{3.4 All rounding sites, by reason}\label{all-rounding-sites-by-reason}
+
+Table 3. Every rounding site on master, by reason. \texttt{sites-master-3244db3bd.tsv} lists all 232. Group B follows RM, group C the display rule (DRM from
+step 2), and groups A and D to J are fixed: no setting reaches them.
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.0537}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.3161}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2533}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.3469}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Group
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Use
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Mode
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Sites
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+A & Working precision and results formed at 34 digits & HALF\_EVEN, \texttt{decContextDefault} & \texttt{config.c:1842-1864} (the four contexts),
+\texttt{config.c:1923} (RESET) \\
+B & User rounding, and results stored through \texttt{convertRealToReal34ResultRegister}, by RM & \texttt{roundingModeTable{[}roundingMode{]}} & RSD, RDP,
+\texttt{roundToSignificantDigits} and its callers, ROUND of time and date, date ± real, prime inputs \\
+C & Display digit cut, and ROUND of a real & half up, hand-coded & Table 1; the XFN steps of section 3.5; matrix noise trim \texttt{matrix.c:6348} \\
+D & Integer part, unit decomposition & DOWN, by definition & IP, FP, IDIV, register and counter operands, h/m/s and d/m/s splits: 94 sites \\
+E & Floor and ceiling by definition & FLOOR, CEILING & FLOOR, CEIL, Julian day, distribution quantiles, histogram bins: 42 sites \\
+F & Nearest integer of a value known to be an integer & HALF\_UP or HALF\_EVEN, a tie is not reached & \texttt{cpyx.c}, \texttt{cubeRoot.c}, \texttt{gamma.c},
+\texttt{log10.c}, \texttt{wp34s.c}, \texttt{addons.c}, \texttt{decomp.c} \\
+G & Last shown unit of a time, date or DMS & HALF\_UP 4 sites, HALF\_EVEN 2 & \texttt{display.c:1827,2891}, \texttt{dateTime.c:464}, \texttt{addons.c:2587}; the
+timer \texttt{timer.c:445,452} is HALF\_EVEN \\
+H & Money, TVM amortisation & HALF\_UP & \texttt{tvm.c:1496,1510,1574} \\
+I & ROUNDI & HALF\_UP & \texttt{roundi.c:85} \\
+J & Pixel and label geometry, \texttt{float} and \texttt{double} & \texttt{+\ 0.5} & plots, graphs, softmenus \\
+\end{longtable}
+}
+
+Two numerical routines reach RM through \texttt{roundToSignificantDigits}. Both were measured at step 2, whose code is master's here:
+
+\begin{itemize}
+\tightlist
+\item
+  \texttt{normal.c:366}, the start value of the normal quantile. The inverse normal at seven probabilities under RM 0 to 6 moves only in the 34th digit, and all
+  98 readings equal an independent 80-digit computation rounded once in that mode. No effect of the start value was seen.
+\item
+  \texttt{tvm.c:1483}, the HP-12C periodic rate, rounded to 10 digits. In HP-12C mode it changes an AMORT result: PV 1E13, PMT −7E10, 7.75 \%, 12 payments a
+  year, periods 1 to 12 give a balance of 9932640711504.09 at RM 0, 4 and 6 and 9932640711628.08 at RM 3 and 5; ΣINT and ΣPRN move with it. PV 100000 and PMT
+  −716.41 show no change. \textbf{Reasoned:} the split follows 7.75/1200 = 0.006458333333\textbar33\ldots{} being cut at the tenth digit or raised. Decided: the
+  HP-12C mode takes a fixed mode, section 8.
+\end{itemize}
+
+\subsubsection{3.5 XFN}\label{xfn}
+
+XFN keeps X × Y + Z exactly, to 1071 digits. Its rounding on master, measured by \texttt{drm\_xfn\_cov}:
+
+\begin{itemize}
+\tightlist
+\item
+  XRSD n and XRDP n round by RM (\texttt{rsd.c:67}, \texttt{rdp.c:73}).
+\item
+  The clip to 1034 digits (\texttt{xfn.c:733}), the 1000-digit mantissa (\texttt{xfn.c:233}), the SHOW string (\texttt{xfn.c:527}) and the plain string written
+  by ⎙XFN, TSV and \texttt{.d47} (\texttt{xfn.c:547}) are fixed half up.
+\item
+  The XFN view, the X × Y + Z line over the stack on the XFCNS menu, comes from \texttt{screen.c} \texttt{registerFMA}: it rounds at 75, then 39, then 34
+  digits, half even at each step, whatever RM and DRM are. Rounding three times can land on the wrong digit: a value ending \ldots233 followed by 49999 9 shows
+  \ldots234. Bug X1.
+\end{itemize}
+
+\subsubsection{3.6 TSV rows and the clipboard}\label{tsv-rows-and-the-clipboard}
+
+A TSV row (\texttt{stackregister\_csv\_out}, \texttt{textfiles.c:71}) and the clipboard text are built by \texttt{copyRegisterToClipboardString2}. A real is
+written as its stored value with trailing zeros dropped, and a radix mark is added to an integer: under FIX 2, 2.345678 is written 2.345678, and 7080 as a real
+is written 7.08E+3. The display format, RM and DRM do not reach it. Measured by \texttt{drm\_tsv\_cov}, 3606 cases, on master and at step 2.
+
+\subsection{4. Step 1: the DRM user interface}\label{step-1-the-drm-user-interface}
+
+Step 1 is commit \texttt{7ea28cdeb}. It is in step 2 unchanged, and in \texttt{ae75880a9} merged into FIN-12C-RM-import. Nothing in it changes a displayed
+digit.
+
+\subsubsection{4.1 What the user gets}\label{what-the-user-gets}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{The setting.} \texttt{displayRoundingMode}, \texttt{c47.c:163}, a code 0 to 6 with the meanings of the RM table. It resets to \texttt{DRM\_DFLT},
+  \texttt{RM\_HALF\_UP} (\texttt{defines.h:1721}).
+\item
+  \textbf{DRMODE}, the DRM menu. It contains the seven RM keys themselves (items 1317 to 1323). A key sets DRM while DRMODE is the current menu and RM otherwise
+  (\texttt{displayRoundActive()}, \texttt{config.c:727}). Measured on both builds: F1 to F6 set 0, 1, 2, 3, 4, 6 and f F6 sets 5, in DRMODE into DRM and in
+  RMODE into RM; the other mode is left as it was.
+\item
+  \textbf{RMODES}, a menu on MODE page 2, f F5. Its F1 opens DRMODE and its F2 opens RMODE.
+\item
+  \textbf{Commands.} \texttt{DRM} sets DRM from X (item 1336), \texttt{DRM\#} returns it (item 1337), the pair of \texttt{RM} and \texttt{RM\#}. \texttt{DRM}
+  refuses 7, −1 and a string, and takes 2.5 and 2.7 as 2: the fraction is cut, as \texttt{RM} does. \texttt{RM} typed with DRMODE open sets RM
+  (\texttt{config.c:783}); the getters and setters from X do not depend on the menu.
+\item
+  \textbf{The message.} A DRMODE key, \texttt{DRM} and \texttt{DRM\#} show the same text as the matching RM route, for example ``←0→: round away from zero'',
+  with the value on the right after \texttt{DRM} and \texttt{DRM\#}. The captures of the DRM and RM routes are byte identical, so the message does not state
+  which mode was set. TIs 153 and 154 (\texttt{defines.h:1972-1973}) against RM's 149 and 150.
+\item
+  \textbf{Where it shows.} INFO has \texttt{DRM₁} and \texttt{DRM\#} beside \texttt{RM₀} and \texttt{RM\#}. The status screen has a line \texttt{DRM=} under
+  \texttt{RM=}.
+\item
+  \textbf{Kept.} DRM 5 with RM 2 survives SAVEST and LOADST, STOCFG and RCLCFG, and OFF with a restart. RESET gives RM 0 and DRM 1. A state file or
+  \texttt{backup.cfg} without the DRM line, and a configuration register stored before DRM existed, give DRM 1. A DRM of 9 in any of them is replaced by 1.
+\item
+  \textbf{Programs.} \texttt{5\ DRM\ DRM\#} and \texttt{3\ RM\ RM\#} as program steps run and return 5 and 3. The seven RM keys are not programmable: keyed in
+  PEM they record nothing, and a program that contains one stops with ``Non-programmable command, please remove'' (bug 5).
+\end{itemize}
+
+\subsubsection{\texorpdfstring{4.2 How step 1 is built, line numbers of step 2
+(\texttt{5774eeb30})}{4.2 How step 1 is built, line numbers of step 2 (5774eeb30)}}\label{how-step-1-is-built-line-numbers-of-step-2-5774eeb30}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.2543}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.1834}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.5323}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+File
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Lines
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+What
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\texttt{c47.c}, \texttt{c47.h} & 163, 422 & the variable \\
+\texttt{defines.h} & 1721, 1972-1973 & \texttt{DRM\_DFLT}; the two TIs \\
+\texttt{items.h}, \texttt{items.c} & 1335 to 1337; menus 3156, 3157 & \texttt{DRM} menu opener, \texttt{DRM}, \texttt{DRM\#}; \texttt{MNU\_DRM} (DRMODE),
+\texttt{MNU\_RNDMODES} (RMODES) \\
+\texttt{items.c} & rows 1317 to 1323 & the seven RM keys: \texttt{CAT\_NONE}, \texttt{PTP\_DISABLED} \\
+\texttt{config.c}, \texttt{config.h} & 727 to 755, 765, 783, 1676 & \texttt{displayRoundActive}, getter, setter, menu opener; the DRM branch of
+\texttt{fnSetRoundingMode}; \texttt{RM} from X; reset \\
+\texttt{softmenus.c} & \texttt{menu\_DRM}, \texttt{menu\_RNDMODES}, 2776 & the menus and the key label \\
+\texttt{radioButtonCatalog.c} & 425, 608 & the Radio button selection of DRMODE and RMODE; the value on \texttt{DRM} \\
+\texttt{screen.c} & 3592, 4298, 5336 & the message \\
+\texttt{flagBrowser.c} & 226 & the status line \\
+\texttt{saveRestoreBackup.c}, \texttt{saveRestoreCalcState.c} & 340, 1046-1049; 1288, 2822-2824 & \texttt{backup.cfg} and the state file, by name, range
+checked \\
+\texttt{typeDefinitions.h}, \texttt{store.c}, \texttt{recall.c} & 377; 437; 311-313 & the configuration register, stored exclusive-or \texttt{DRM\_DFLT}, so an
+older register recalls as the default \\
+\end{longtable}
+}
+
+\subsubsection{\texorpdfstring{4.3 Step 1 in FIN-12C-RM-import,
+\texttt{ae75880a9}}{4.3 Step 1 in FIN-12C-RM-import, ae75880a9}}\label{step-1-in-fin-12c-rm-import-ae75880a9}
+
+\textbf{The branches.} FIN-12C is the financial package branch (\texttt{b51a749e6}). FIN-12C-RM-import is a branch off it that takes master's rounding-mode
+work, step 1 included (\texttt{ae75880a9}). FIN-12C itself does not have step 1. FIN-12C-RM-import imports step 1 and is not yet adjusted to it.
+
+\textbf{The FIN-12C design.} One financial mode, FRM (\texttt{finRndMode}, default \texttt{FIN\_RND\_DFLT}, half up), overrides the global RM while a FIN menu
+is open. Once the branch is adjusted, FRM overrides DRM as well. On \texttt{ae75880a9} the first half is built and the second is not:
+
+\begin{itemize}
+\tightlist
+\item
+  \texttt{finFormatCheck} (\texttt{fin12c.c:390}) runs when a FIN menu enters or leaves the first three menu slots. On entry it saves the display format, the
+  digit count and RM (\texttt{finFmtSavedRound}), sets the FIN format, and sets \texttt{roundingMode} to FRM (\texttt{finRoundOutput}). On leaving it puts the
+  three back.
+\item
+  \texttt{fnSetRoundingMode} (\texttt{config.c:760}) sends a mode key to DRM while DRMODE is the current menu, else to FRM while a FIN menu is open, else to RM.
+\item
+  \texttt{finRoundPack} keeps FRM in bits 0 to 2 and the saved RM in bits 8 to 10 for \texttt{backup.cfg}.
+\item
+  DRM is neither saved, set nor restored by any of it.
+\end{itemize}
+
+\textbf{Measured on \texttt{ae75880a9}.} With TVM open, \texttt{RM\#} returns FRM, and \texttt{3\ RM} sets FRM to 3 and leaves RM; after EXITALL, \texttt{RM\#}
+returns RM again. Every step 1 reading of section 4.1 is the same on \texttt{ae75880a9} and \texttt{5774eeb30}.
+
+\textbf{The merge rule, from Jaco.} Master is the master. Where the branches clashed, master's function was kept and FIN-12C's deleted, and FIN-12C code uses
+master's helpers. \texttt{RB\_RM} takes DRM while DRMODE is open, then FRM while a FIN menu is open, then RM.
+
+\subsection{\texorpdfstring{5. Step 2: the display rounds by DRM,
+\texttt{5774eeb30}}{5. Step 2: the display rounds by DRM, 5774eeb30}}\label{step-2-the-display-rounds-by-drm-5774eeb30}
+
+\subsubsection{5.1 The change}\label{the-change}
+
+\begin{itemize}
+\tightlist
+\item
+  \texttt{roundUpDrm(d,\ kept,\ last,\ sign,\ zero)}, \texttt{display.c:298}, returns true when the kept digit goes up by one under DRM. It takes the first
+  dropped digit, whether any later dropped digit is non-zero, the parity of the kept digit and the sign, and applies the rule of the RM table in section 3.1.
+  \texttt{zero} is 0 for \texttt{bcd{[}{]}} and \texttt{\textquotesingle{}0\textquotesingle{}} for text; a byte that is not a digit is skipped.
+\item
+  \texttt{roundBcdAt(bcd,\ d,\ last,\ sign)}, \texttt{display.c:330}, rounds \texttt{bcd{[}{]}} at \texttt{d}: a digit that reaches 10 becomes 0 and adds one on
+  its left. It returns the index of the leftmost digit changed.
+\end{itemize}
+
+Table 3. The display at step 2.
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.1926}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.0826}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.0757}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.6191}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Format
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Line, step 2
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Master line
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Rule at step 2
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+SCI, and out of range & 354 & 301 & \texttt{roundBcdAt} by DRM \\
+ALL, the final 9s & 838 & 787 & by DRM; every dropped digit is cleared, so a directed mode cannot round the same digit twice \\
+ALL, fixed & 865 & 820 & by DRM \\
+FIX, and SIG with SIG0 clear & 1049 & 1011 & by DRM \\
+ENG and UNIT & 1241 & 1210 & by DRM; the two digits after the kept one are cleared \\
+SIG with SIG0 set & 610 to 613 & 563 & \texttt{roundingMode} is set to DRM around \texttt{roundToSignificantDigits} and put back: one rounding, by DRM \\
+long integer text & 2664 & 2641 & \texttt{roundUpDrm} on the text \\
+HP35 profile & 682 & 632 & unchanged: 10 digits half even first (bug H1), then DRM \\
+DMS angle, time & 1852, 2914 & 1827, 2891 & unchanged, their own rules; MR 1830 changes the lines beside both \\
+\end{longtable}
+}
+
+The digits ALL and FIX cut off stay in the scan: \texttt{digitsToTruncate} starts at 0 and \texttt{emitSciDigits} receives
+\texttt{lastDigit\ +\ digitsToTruncate}. RSD, RDP, XRSD and XRDP are not changed and round by RM.
+
+\subsubsection{5.2 What DRM reaches, and the status of each}\label{what-drm-reaches-and-the-status-of-each}
+
+\emph{OK} means correct at step 2, by DRM or by the rule the channel keeps by design. A bug id means the channel keeps a fault of section 7.
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3787}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3654}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.2259}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Channel
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Rounds by
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Status
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+X, Y, Z and T lines, a real & DRM & OK \\
+X line, a complex, rectangular, and too wide for the line & DRM, each part & OK \\
+ROUND of a real, a complex or a matrix element & DRM, through the displayed text & OK; the SCI route of a complex: F1 \\
+ROUND of a polar complex & DRM & F2 \\
+UNIT, decimal and binary prefixes; grouping; comma radix & DRM & OK; ROUND under UNIT: F5, F6 \\
+the printer, X and all registers & DRM & OK \\
+the graph corner label & DRM & OK \\
+matrix editor cells & DRM & M1 under CEIL and FLOOR \\
+long integer with an exponent on the X line & half even at 75 and at 48 digits, then DRM to 16 digits & B3 \\
+long integer added to a string & DRM on the text & B1, B2 \\
+HP35 profile & 10 digits half even, then DRM & H1 \\
+FRACT, and ROUND under it & the fraction the display finds; DRM does not reach it & OK by design; F3, F4 \\
+DMS angle & half up on the last unit; DRM does not reach it & D1; ROUND of an angle: F7 \\
+time & truncation, half up at TDISP 0; DRM does not reach it & D2; ROUND at TDISP: T1 \\
+TSV row and clipboard & the stored value; DRM and RM do not reach it & OK by design \\
+XFN view & half even at 75, 39 and 34 digits & X1 \\
+XFN SHOW string, plain string, ⎙XFN & fixed half up & X2 \\
+arithmetic, RSD, RDP, XRSD, XRDP & RM, section 3.2 & OK by design \\
+\end{longtable}
+}
+
+\subsubsection{5.3 Size}\label{size}
+
+DM42 flash 690040 bytes before step 2 and 690008 after, on the same scratch tree, \texttt{make} of the DM42 image. The linker notes are the same on both sides.
+
+\subsection{6. Testing}\label{testing}
+
+\subsubsection{6.1 How the tests are built}\label{how-the-tests-are-built}
+
+\textbf{The control case is master.} The 17 DRM corpus files were run first on master \texttt{3244db3bd}, which has no DRM. The suite on master was given a
+port: the DRM cases at DRM 1 run, the others are skipped, and the check keys the corpus uses (the stored text, each stack line, the printer bytes, the TSV row,
+the matrix editor cell) report what master shows. DRM 1 is half up, master's display rule, so master must give every case correct except where it rounds by RM.
+
+\textbf{The expected values are independent.} No value was taken from a build. A generator in \texttt{support/expected/} computes each expected display with
+Python \texttt{decimal} at 80 digits, from the format, the digit count and the mode. The key \texttt{RXT} compares the stored text, so FIX 3 of 234.5674 must be
+exactly \texttt{234.567}: the digits and their count, not only the rounding.
+
+\textbf{The later commits are tested against the same cases.} Step 2 must give every case correct under DRM 0 to 6. Because master gives the DRM 1 cases
+correct, the step 2 run proves that the new rounding does not change what master shows at the factory setting, digits and digit count alike, and that each other
+mode rounds once in its own direction.
+
+\textbf{Bugs are commented cases.} A fault found in master is not fixed in this commit. Its correct result is written into the corpus as commented cases
+carrying the bug id of section 7 (F1 to F7, H1, D1, T1, X1, X2, B1 to B3, M1). The commit that fixes a bug makes its cases active, and the suite then proves the
+fix.
+
+\textbf{Every file can fail.} Each file was run against a build with one rounding rule broken on purpose. The break was undone and the source compared byte for
+byte before the next.
+
+\subsubsection{6.2 What is varied}\label{what-is-varied}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.1617}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.8083}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Dimension
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Values
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+DRM & 0 to 6 \\
+RM & 0 in the display files; varied in the XFN, time and TSV files \\
+Formats & FIX 0 2 6 10; SCI 2 6 10; ENG 2 6 10; SIG 2 6 10 with SIG0 set and with SIG0 clear; ALL 3; UNIT 0 2 3 5; FRACT; HP35 profile; TDISP 0 to 5; DMS \\
+ENGOVR & set and clear, on FIX and on SIG with SIG0 set and clear \\
+Magnitude & exponents −30 to 30; the decades where the line width cuts the digits; long integers of 20 to 400 digits \\
+Where the cut is & after digit 3, 7, 11, where FIX puts it (up to 16), and at the end of the line \\
+Dropped digits & the digits of π, an exact tie, the tie plus and minus one unit in the 34th digit, a tie on the other parity, all nines \\
+Sign & every value positive and negative \\
+Grouping and radix & GAP 0 2 3 4, IPGRP1 1 and 5, the comma radix, left separator NONE for long integers \\
+\end{longtable}
+}
+
+\subsubsection{6.3 Results per channel}\label{results-per-channel}
+
+Cases are the \texttt{Out:} lines of the file, setup lines included. \emph{Master} is \emph{correct / run} at DRM 1 with the file's RM 0; \emph{RM 1} is the
+same run with RM 1 in the header. \emph{Fault} is the number of cases that failed on the broken build.
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.2241}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1421}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.0553}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.0631}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.0607}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1167}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.3081}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Channel
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+File
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Cases
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Master
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+RM 1
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Step 2
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Fault injected: failures
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+X line, real, and ROUND of it & \texttt{drm\_round\_cov} & 18986 & 2606 / 2714 & 2714 / 2714 & all correct & half-even parity inverted: 1032 \\
+X line, ALL cut by the line width & \texttt{drm\_all\_cov} & 702 & 102 / 102 & 102 / 102 & all correct & parity: 40 \\
+X line, grouping and comma radix & \texttt{drm\_group\_cov} & 3931 & 517 / 571 & 571 / 571 & all correct & parity: 116 \\
+X line, HP35 profile & \texttt{drm\_hp35\_cov} & 667 & 101 / 103 & 103 / 103 & all correct & parity: 64; HP35 step half up: 16 \\
+X line, UNIT, decimal prefixes & \texttt{drm\_unit\_cov} & 734 & 104 / 104 & 104 / 104 & all correct & parity: 48 \\
+X line, UNIT, binary prefixes & \texttt{drm\_unit2\_cov} & 1178 & 170 / 170 & 170 / 170 & all correct & parity: 78 \\
+X line, FRACT: DRM must not reach it & \texttt{drm\_fract\_cov} & 342 & 54 / 54 & 54 / 54 & all correct & fraction pick inverted: 63 \\
+Y, Z and T lines, X as control & \texttt{drm\_stack\_cov} & 4705 & 649 / 673 & 673 / 673 & all correct & parity: 264 \\
+Complex X, both parts & \texttt{drm\_cplx\_cov} & 1850 & 250 / 266 & 266 / 266 & all correct & parity: 180 \\
+Complex X too wide for the line & \texttt{drm\_cplxw\_cov} & 3444 & 456 / 492 & 492 / 492 & all correct & parity: 320 \\
+Matrix elements through ROUND & \texttt{drm\_matrix\_cov} & 226 & 28 / 34 & 34 / 34 & all correct & parity: 26 \\
+Matrix editor cells & \texttt{drm\_medit\_cov} & 7426 & 1055 / 1085 & 1085 / 1085 & all correct & DRM forced to 1 around the cell: 2767 \\
+Long integer: X line and added to a string & \texttt{drm\_longint\_cov} & 7661 & 1097 / 1097 & 1097 / 1097 & all correct & 48-digit step at 40: 80; sign
+inverted: 448 \\
+DMS and time: their own rules, not DRM & \texttt{drm\_dms\_time\_cov} & 830 & 84 / 84 & 84 / 84 & all correct & DMS half even and time half up: 273; DMS half
+down: 217 \\
+Printer: X and all registers & \texttt{drm\_print\_cov} & 1513 & 211 / 217 & 217 / 217 & all correct & parity: 90 \\
+TSV row and clipboard: DRM and RM must not reach & \texttt{drm\_tsv\_cov} & 3606 & 516 / 516 & 516 / 516 & all correct & the stored value copied instead of
+reduced: 1785 \\
+XFN: XRSD, XRDP, view, SHOW, plain string, print & \texttt{drm\_xfn\_cov} & 8361 & 6657 / 6657 & 6657 / 6657 & all correct & rsd.c half up: 1344; rdp.c half up:
+832; fixed steps and view: 378 \\
+Graph corner label & \texttt{graphs\_cov} & 1 & not run & not run & all correct & not injected; the case sets DRM 0 and keeps its original hash \\
+\textbf{Total, the 17 DRM files} & & 66162 & 14657 / 14939 & 14939 / 14939 & 79999 / 79999 whole suite & \\
+\end{longtable}
+}
+
+\textbf{The 282 cases master gets wrong} are the difference between the \emph{Master} column and its total, 14939 run and 14657 correct. They are in nine files:
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.1764}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.1638}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.6299}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+File
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Master, wrong
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+What they are
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\texttt{drm\_round\_cov} & 108 & SIG with SIG0 set at a tie, X line \\
+\texttt{drm\_group\_cov} & 54 & the same, under other grouping and the comma radix \\
+\texttt{drm\_cplxw\_cov} & 36 & the same, a complex part too wide for the line \\
+\texttt{drm\_medit\_cov} & 30 & the same, a matrix editor cell \\
+\texttt{drm\_stack\_cov} & 24 & the same, on the Y, Z and T lines \\
+\texttt{drm\_cplx\_cov} & 16 & the same, a complex part \\
+\texttt{drm\_matrix\_cov} & 6 & the same, a matrix element \\
+\texttt{drm\_print\_cov} & 6 & the same, printed \\
+\texttt{drm\_hp35\_cov} & 2 & the same, in the HP35 profile \\
+\textbf{Total} & \textbf{282} & \\
+\end{longtable}
+}
+
+Every one is SIG with SIG0 set at a tie. Master rounds that format by RM, and the file headers set RM 0, half even; the corpus expects DRM 1, half up. Each case
+was recomputed with that one change and agrees digit for digit with what master shows (\texttt{support/master-control/rev1\_explain.py}). The \emph{RM 1} column
+is the control: with RM 1 in the headers master gives all 14939 correct.
+
+\textbf{Step 2}, \texttt{make\ test} on \texttt{5774eeb30} in a scratch copy: 79999 of 79999 correct, 0 compiler warnings.
+
+\subsubsection{6.4 Probes beside the suite}\label{probes-beside-the-suite}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.4599}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.0856}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.4245}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+What
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Compared
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Result
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Master's display rule against Python \texttt{decimal} (section 3.3) & 39686 & agree, except DMS 80 (bug D1) and time (bug D2) \\
+Step 2 at DRM 1 against the build before it, every display string & 29518 & 63 differ, every one SIG with SIG0 set at a tie, as intended \\
+Step 2, DRM 0 to 6, FIX SCI ENG SIG ALL, against Python \texttt{decimal} & 263074 & 0 disagree \\
+Step 2, DRM 0 to 6, long integer text of 20 to 400 digits & 11900 & 249 disagree, all bug B2 \\
+\end{longtable}
+}
+
+\subsubsection{6.5 Not tested}\label{not-tested}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.4615}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.1017}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.4068}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Not tested
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Rounds by DRM
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Plan
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+the X line of a polar complex, beyond the F2 ROUND cases & yes & cases with the F2 fix, next commit \\
+matrix editor cells over 15 digits, the editor's cut & yes & cases in the next commit \\
+a 2 by 3 matrix at n = 10, which falls to SCI 3 under M.ALL & yes, as SCI & cases in the next commit \\
+integer matrices, shown in FIX 0 & no: integers & none needed \\
+SHOW of a real, all 34 digits & no: no cut & none needed \\
+statistics plot labels and graph axes other than \texttt{graphs\_cov} & not examined & measured before the next commit, cases if they round \\
+\end{longtable}
+}
+
+\subsection{7. Bugs to fix in the next commit}\label{bugs-to-fix-in-the-next-commit}
+
+\subsubsection{7.1 The rule: one rounding of the exact value}\label{the-rule-one-rounding-of-the-exact-value}
+
+A result is correct when it equals the exact value rounded once, in the mode in force, at the digit that is kept. Rounding it first at one digit and then again
+at a shorter one is not the same operation and gives wrong digits:
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{It can make a tie that was not there.} 0.2449 rounded half up at three places is 0.245, and 0.245 at two places is 0.25. One rounding gives 0.24.
+\item
+  \textbf{It can turn a value next to a tie into a tie.} 0.2450001 rounded at four places is 0.2450, an exact tie, and half even at two places then gives 0.24.
+  One rounding gives 0.25, because the value is above the tie.
+\item
+  \textbf{Truncating first is the same fault.} Digits cut off before the rounding can never raise the kept digit, so every mode that looks past the first
+  dropped digit (half down, half even at a tie, up, ceiling, floor) is decided on a value that is not the one the calculator contains.
+\end{itemize}
+
+The accuracy margin is 34 digits and a displayed digit is a result. Every route that rounds the same value at two different digits before it reaches the user is
+a bug and is repaired, whatever the size of the error it makes.
+
+Table 7a. The routes in master that round twice at different digits. The last column counts the commented bug cases whose correct result, one rounding, differs
+from what step 2 shows: 120 of 336 means 336 cases were written for X1 and in 120 of them the two roundings land on a different digit from one.
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.0345}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2665}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2191}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1599}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2901}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Id
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Route
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+First rounding
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Then
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Commented cases wrong at step 2, of those written
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+X1 & the XFN view & half even at 75 digits, then at 39 & half even at 34 & 120 of 336 cases wrong \\
+X2 & the XFN SHOW string and plain string & to the context of the string, half up & at the shown digit, half up & 12 of 12 cases wrong \\
+B3 & a long integer with an exponent on the X line & half even at 75 digits, then at 48 & DRM at 16 digits & 560 of 560 cases wrong \\
+B2 & a long integer added to a string & truncated by a power of ten & DRM on the text & 50 of 50 cases wrong \\
+D1 & a DMS angle & to 34 digits in the D.MS conversion & half up at the shown unit & 7 of 7 cases wrong; 80 of 395 probe strings \\
+H1 & the HP35 profile & half even at 10 digits & DRM at the shown digit & 16 of 32 cases wrong \\
+\end{longtable}
+}
+
+\textbf{H1, decided (Q5).} When fewer than 10 digits are shown, the HP35 profile rounds the exact value once, at the shown digit, in DRM, and the 10-digit step
+is not applied first. The 10-digit value is what the profile shows when 10 digits are shown; its tie is decided half away from zero.
+
+The table is the complete list found by the probes and the corpus. The next commit repairs all six and makes their cases active.
+
+\subsubsection{7.2 The bug list}\label{the-bug-list}
+
+This commit reproduces master's behaviour. Every bug below is kept. Where a correct result is defined it is in the corpus as commented cases stating it; the
+next commit fixes the code, makes the cases active and runs the suite. \emph{Origin} is the first build that has the fault. \emph{Cases} is the commented cases
+and how many fail at step 2 when made active; \emph{master} is how many of the DRM 1 ones fail on master with the same value.
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.0329}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.0659}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.4314}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.2876}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.0659}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.0863}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Id
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Origin
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Bug
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Where
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Cases: step 2
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Master
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+F1 & master & ROUND of a complex on the SCI route puts NaN in the imaginary part & the SCI route of a complex part, \texttt{display.c}; line not re-read & 56 of
+56 & 8 of 8 \\
+F2 & master & ROUND of a polar complex gives NaN & the polar complex route, \texttt{display.c}; line not re-read & 7 of 7 & 1 of 1 \\
+F3 & master & ROUND under FRACT of a negative value comes back positive & \texttt{round.c:142-145} & 16 of 16 & 16 of 16 \\
+F4 & master & ROUND under FRACT with PROPFR set gives NaN below 1 & \texttt{round.c:129} & 7 of 7 & 1 of 1 \\
+F5 & master & ROUND under UNIT drops the power of ten of the prefix: 12345.678 gives 12.35 & \texttt{addons.c:2170-2176} & 58 of 58 & 34 of 34 \\
+F6 & master & ROUND under UNIT beyond the prefixes gives a wrong value or NaN & \texttt{addons.c:2197} & 36 of 36 & 36 of 36 \\
+F7 & master & ROUND of a DMS angle keeps whole degrees & the DMS route of ROUND; line not re-read & 1 of 1 & 1 of 1 \\
+H1 & master & \textbf{Double rounding, 7.1.} HP35 profile: the 10-digit first step rounds half even. Decided: half away from zero & \texttt{display.c:679-682}
+(master 629-632) & 16 of 32 & 4 of 8 \\
+D1 & master & \textbf{Double rounding, 7.1.} A DMS angle keyed at a seconds tie, 0°0′29.995″, is stored below it and shows 30.00″: the D.MS conversion rounds to
+34 digits, then the display rounds half up. Correct: 29.99″ & \texttt{display.c}, \texttt{real34FromDegToDms} then line 1852 & 7 of 7 & 1 of 1 \\
+D2 & master & The time line truncates at TDISP 1 to 5, while ROUND of a time rounds by RM. Reproduced now; the direction of the fix is not decided &
+\texttt{display.c:2914}, \texttt{round.c:75} & no cases & \\
+T1 & master & ROUND at TDISP 2 stores 45240 as \texttt{4.524E+4}: \texttt{const34\_60} is \texttt{6E+1} at run time, because \texttt{generateConstant34} reduces
+every constant (\texttt{generateConstants.c:123}), and \texttt{round.c:66} multiplies by it. The value is right, the stored form is not & \texttt{round.c:66} &
+8 of 8 & 8 of 8 \\
+X1 & master & \textbf{Double rounding, 7.1.} The XFN view rounds half even at 75, 39 and 34 digits, whatever RM and DRM are, and can land on the wrong digit.
+Decided: one rounding of the exact value, by RM & \texttt{screen.c}, \texttt{registerFMA} & 120 of 336 & 120 of 336 \\
+X2 & master & \textbf{Double rounding, 7.1.} The SHOW string and the plain string round twice when X × Y has more digits than their context &
+\texttt{xfn.c:527}, \texttt{547} & 12 of 12 & 8 of 8 \\
+B1 & master & Long integer, left separator NONE: the cut writes a NUL over a dropped digit. Master then rounds on the wrong digit; step 2 skips the NUL and
+every digit after it, so the kept digits are never rounded. Seen where a long integer is added to a string & \texttt{longIntegerToDisplayString}, the cut & 704
+of 704 & 148 of 148 \\
+B2 & master & \textbf{Double rounding, 7.1.} Long integer: divided by powers of ten with truncation before its text is made, so dropped digits past the text
+never reach the rounding. Shows under DRM other than 1 & \texttt{longIntegerToDisplayString}, \texttt{exponentShift} & 50 of 50 & no DRM 1 case \\
+B3 & master & \textbf{Double rounding, 7.1.} Long integer with an exponent on the X line: rounded half even at 75 and at 48 digits before DRM. The 48-digit step
+makes or breaks a tie; all nines past digit 48 show \texttt{1.} where one rounding shows \texttt{1.000000000000000} & \texttt{display.c}, long integer route of
+the X line & 560 of 560 & 112 of 112 \\
+M1 & master & The matrix editor sizes a column from the magnitude of its elements. Under CEIL or FLOOR a negative element rounds the other way and the cell
+loses digits: SCI 2 of −0.9995 under CEIL shows −0.9. Shows under DRM 5 and 6 & \texttt{getRealMatrixColumnWidths} & 45 of 169 & no DRM 1 case \\
+C1 & master & Comment only. The SIG switch comment gives ``.001'' with ENGOVR and ``.0001'' without; the code switches one zero earlier in both &
+\texttt{display.c}, \texttt{real34ToDisplayString2}, the \texttt{DF\_SF} exponent test & no cases & \\
+4 & master & A restored RM is not range checked, through \texttt{backup.cfg}, a state file and RCLCFG. At RM 9, 1 ÷ 3 gives NaN, and \texttt{RM\#} and the
+status screen raise the firmware bug screen ``rounding mode 9 is not defined''. Decided: a restored RM above 6 is set to its default, 0, as DRM above 6 is set
+to 1 & \texttt{saveRestoreBackup.c}, \texttt{saveRestoreCalcState.c}, \texttt{recall.c} & no cases & \\
+S1 & master & The complex solver \texttt{cpxSlvˣᵧ} depends on RM beyond the last digit: under RM 5 and 6 it converges to the conjugate root, and its results are
+1 to 2 ulp from the correctly rounded root under every RM. Cause not established & \texttt{graph.c:2123}, \texttt{complexSolver} & no cases & measured on step
+2 \\
+S2 & master & The TVM i\% solve returns 0.6259557273970892083170000586410062; the true value rounds to \ldots0626 at the factory setting & \texttt{tvm.c}, the
+i\% search & no cases & measured on step 2 \\
+5 & step 1 & A program containing one of the seven RM key steps stops with ``Non-programmable command, please remove''; such a step could be keyed only on the
+builds of 2026-09-20 to 2026-09-22 & \texttt{items.c} rows 1317 to 1323, \texttt{PTP\_DISABLED} & no cases & \\
+6 & master & The listing of a non-programmable step repeats the text of the step before it & \texttt{decode.c}, \texttt{case\ PTP\_DISABLED} & no cases & \\
+7 & master & In PEM an empty softkey inserts NOP & the PEM softkey route & no cases & \\
+8 & step 1 & In PEM the two keys of RMODES do nothing, so DRMODE and RMODE cannot be reached by key there & \texttt{ITM\_DRM}, the RM menu item & no cases & \\
+\end{longtable}
+}
+
+Cases that do not fail at step 2 state the result the fix must give, but cannot show the fault:
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.0347}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.1019}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.8334}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Id
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Do not fail
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Why
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+H1 & 16 & measured: all are \texttt{…35} inputs; \textbf{reasoned}: half even and half away from zero agree when the kept digit is odd \\
+X1 & 216 & \textbf{reasoned}: rounding three times lands on the same digit as rounding once \\
+M1 & 124 & \textbf{reasoned}: the text of the magnitude is not narrower, so the cell is right \\
+\end{longtable}
+}
+
+\subsection{8. Decisions recorded}\label{decisions-recorded}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.7336}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.2364}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Decision, Jaco
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Where it applies
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+DRM is a setting of its own; the DRMODE menu shares the seven RM keys & step 1 \\
+The getters and setters from X do not depend on the open menu & step 1 \\
+One FRM overrides RM while a FIN menu is open, and once FIN-12C-RM-import is adjusted, DRM as well & FIN-12C-RM-import, section 12 \\
+Master is the master: in a clash master's function is kept and FIN-12C uses master's helpers & FIN-12C-RM-import \\
+This commit reproduces master; the bugs are fixed in the next commit & section 7 \\
+H1 (Q5): with fewer than 10 digits shown, the HP35 profile rounds the exact value once at the shown digit; at 10 digits the tie is half away from zero & next
+commit \\
+X1: the XFN view rounds the exact value once, by RM & next commit \\
+D2: reproduce now, fix in the next commit & next commit \\
+Bug 4: a restored RM above 6 is set to its default, 0 & next commit \\
+The DRM and RM messages stay the same text & step 1 \\
+The HP-12C compatibility rounding of AMORT and DEPR (the 10-digit rate, each 10-digit value reported, and the accumulated sums) keeps the rounding it was model
+tested with on FIN-12C before the RM work, \texttt{b51a749e6}; it takes no mode from RM, FRM or DRM & FIN-12C work, section 12.1 \\
+Q4: the four working contexts stay fixed at half even, named \texttt{RM\_SOLVERS}; RM rounds only a command's final result when it is written into a register &
+step 3, section 13 \\
+\texttt{graphs\_cov} sets DRM 0 and keeps its hash & step 2 \\
+\end{longtable}
+}
+
+\textbf{The HP-12C reference, measured at the factory setting}, flag HP12C set, 7.75 \%, 12 a year, periods 1 to 12. RM is 0 and FRM 1 on both:
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.1853}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.4251}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3597}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Build
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+PV 100000, PMT −716.41: BAL, ΣINT, ΣPRN
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+PV 1E13, PMT −7E10: BAL
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+master \texttt{3244db3bd} & 99122.32, −7719.24, −877.68 & 9932640711504.09 \\
+FIN-12C \texttt{b51a749e6} & 99122.32, −7719.24, −877.68 & 9.932640710E+12, cut to 10 digits \\
+\end{longtable}
+}
+
+The fixed rounding of section 12.1 must reproduce these. RM 0, half even, is the mode both ran at. The two builds differ on the 1E13 case because FIN-12C also
+cuts the balance and the totals to 10 digits (\texttt{tvm.c:1761}, \texttt{1776-1777} on \texttt{ae75880a9}); which a real HP-12C shows is not measured.
+
+\subsection{9. Open questions}\label{open-questions}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{S1. The complex solver and RM.} Measured: under RM 5 and 6 the root returned in X is the conjugate one (section 3.2).
+
+  \begin{itemize}
+  \tightlist
+  \item
+    \textbf{What the conjugate check does, read from the source.} After the iteration, \texttt{graph.c:2618-2634} evaluates the formula at the conjugate of the
+    best root and sets \texttt{conjugates} when \textbar f(x̄)\textbar{} is below \texttt{tolClose}. \texttt{tolClose} is an absolute 1E-27 when SDIGS is 0 or 34
+    (\texttt{graph.c:2217-2218}). The flag sets only the result code in T (\texttt{graph.c:2656}); it never changes the root in X.
+  \item
+    \textbf{So the returned root comes from the iteration.} \textbf{Reasoned:} every step of the formula stores its result through
+    \texttt{convertRealToReal34ResultRegister}, by RM, so a directed mode pushes every evaluation of f the same way and moves the secant path to the other root.
+  \item
+    \textbf{And the check is fragile.} An absolute 1E-27 on \textbar f\textbar{} depends on the scale of f and on how f was rounded. Under a directed RM,
+    \textbar f(x̄)\textbar{} of a true conjugate pair can exceed it, and the pair is then not reported.
+  \item
+    \textbf{Proposed at \texttt{graph.c:2630-2634}:}
+
+    \begin{enumerate}
+    \def\labelenumi{\arabic{enumi}.}
+    \tightlist
+    \item
+      evaluate f for the check with the working mode kept at \texttt{RM\_SOLVERS}, half even, whatever RM is, so the test is independent of the user's mode
+      (Q4);
+    \item
+      compare \textbar f(x̄)\textbar{} with the residual the solver reached at the root, not with a fixed number: report a conjugate when \textbar f(x̄)\textbar{}
+      is at most max(10 × \textbar f(x̂)\textbar, \texttt{tolClose} × (1 + \textbar x̂\textbar{} × \textbar f′(x̂)\textbar)), with f′ taken from the last secant
+      slope, so the bound follows the scale of the function;
+    \item
+      confirm the pair by symmetry: a function with real coefficients gives f(x̄) equal to the conjugate of f(x̂), so test \textbar f(x̄) − conj(f(x̂))\textbar{}
+      against the same bound. This separates a true conjugate pair from a second root that happens to lie near x̄.
+    \end{enumerate}
+  \item
+    The same \texttt{RM\_SOLVERS} mode kept during the iteration removes the root switch itself; the test is then needed only to report the pair.
+  \end{itemize}
+\end{itemize}
+
+\subsection{10. MR 1830, not merged}\label{mr-1830-not-merged}
+
+MR 1830 (\texttt{1b02d53}, merge base \texttt{b6271b355}) is in none of the three builds. Read from its source, not run:
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{RM sets every stored result.} \texttt{setRoundingMode()} (\texttt{1b02d53:config.c:731-733}) writes RM into \texttt{ctxtReal34.round} as well as into
+  \texttt{roundingMode}. Every result stored at 34 digits then follows RM, not only the rounding functions of group B. The reset, the JM profile and the state
+  file restore call it.
+\item
+  \textbf{Three restore routes miss it.} \texttt{backup.cfg} (\texttt{saveRestoreBackup.c:1088}), RCLCFG (\texttt{recall.c:262}) and RESET's
+  \texttt{DEC\_ROUND\_HALF\_EVEN} literal (\texttt{config.c:1927}) set \texttt{roundingMode} without \texttt{setRoundingMode}, and each leaves the two out of
+  step.
+\item
+  \textbf{Numerical code that starts to use RM.} \texttt{wp34s.c:220}, \texttt{hyper.c:434}, \texttt{registerValueConversions.c:589} and \texttt{:736}.
+\item
+  \textbf{The display lines it touches.} In \texttt{display.c} only the DMS lines 1801 to 1820 and the time lines 2807 to 2898 of its base, beside bugs D1 and
+  D2. Step 2 left DMS and time alone for that reason.
+\item
+  \textbf{The merge onto step 2.} \texttt{config.c} stops once: the DRM block sits above \texttt{roundingMode\ =\ RM;}, which MR 1830 turns into
+  \texttt{setRoundingMode(RM);}. Keep the DRM block, then \texttt{setRoundingMode(RM);}.
+\item
+  \textbf{Section 3.2 and MR 1830.} MR 1830 sets \texttt{ctxtReal34.round} from RM. For the conversion to 34 digits that is Q4 point 2. For a command that
+  chains several 34-digit arithmetic operations it also rounds the intermediate ones by RM; section 13 gives the question this leaves.
+\end{itemize}
+
+\subsection{11. Expected issues when step 2 is merged into FIN-12C-RM-import}\label{expected-issues-when-step-2-is-merged-into-fin-12c-rm-import}
+
+Measured by a simulated merge in scratch: the three-way text merge of every file both sides change over their base \texttt{348c34938}, then the whole tree
+built, the suite run, and the simulator driven with a FIN menu open. Scripts in \texttt{support/merge/}.
+
+\textbf{Text.} Eight files change on both sides: \texttt{.gitignore}, \texttt{display.c}, \texttt{testSuite.c}, \texttt{print\_ir.c},
+\texttt{testSuiteList.txt}, \texttt{graphs\_cov.txt}, \texttt{cli\_automation\_examples.txt} and \texttt{published.tsv}. All eight merge with 0 conflicts. No
+check key of the suite is defined twice: FIN-12C-RM-import adds \texttt{CRCENT} and \texttt{FRM}, step 2 adds its own.
+
+\textbf{Build and suite.} The merged tree builds with 0 compiler warnings and gives 91134 of 91134 correct: FIN-12C-RM-import's 24972 and the 66162 DRM cases.
+No FIN test (\texttt{amort2}, \texttt{depr}, \texttt{tvm}, \texttt{tvm\_cov}) and no DRM test changes its result.
+
+\textbf{\texttt{testPgms.bin}.} Binary and changed on both sides, so git cannot merge it. Regenerate it with \texttt{make\ clean} and \texttt{make\ dist\_macos}
+after the merge: the merged tree gives 23524 bytes, the same file as FIN-12C-RM-import regenerated, because step 2 changes nothing the generator uses.
+\textbf{Unexplained:} the file committed at \texttt{ae75880a9} is 23490 bytes, and regenerating from that commit gives 23524. The 34 bytes are not traced; the
+cause is on FIN-12C-RM-import, not in step 2.
+
+\textbf{The display inside a FIN menu.} The suite cannot show it: \texttt{finMenuOpen()} is false in the test-suite build (\texttt{fin12c.c:378}), so no case
+runs with a FIN menu open. Measured in the simulator instead, with TVM open and FFIX 2 or FSIG 2 (SIG0 set) in force, ties 2.345 and 3.145:
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.2511}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3652}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3538}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Build
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+FIX and FFIX
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+SIG and FSIG, SIG0 set
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\texttt{ae75880a9}, no FIN menu & half up, whatever RM, FRM or DRM & RM \\
+\texttt{ae75880a9}, TVM open & half up, whatever RM, FRM or DRM & FRM, because FIN sets RM to FRM \\
+merged, no FIN menu & DRM & DRM \\
+merged, TVM open & DRM; FRM does not reach it & DRM; FRM does not reach it \\
+\end{longtable}
+}
+
+So the merge takes FRM off the one display route it reached. That breaks the FIN-12C design of section 4.3, in which FRM overrides the display. Merge step 2
+together with the adaptation of section 12, which sets DRM to FRM while a FIN menu is open, or FIN-12C-RM-import shows DRM's rounding on its money.
+
+\textbf{The getters.} Identical on both builds: with TVM open \texttt{RM\#} returns FRM and \texttt{DRM\#} returns DRM; after EXITALL \texttt{RM\#} returns RM
+again.
+
+\textbf{Observed, not explained.} One capture taken with TVM open before any value was keyed shows the RM message of FRM's mode, ``→0←: round towards zero'',
+after \texttt{nim\ 0;\ rm}. Whether this is the TI shown from the RM that TVM had replaced with FRM, or an effect of the DSL, is not established.
+
+\textbf{\texttt{config.c}.} \texttt{fnSetRoundingMode} and \texttt{fnSetRoundingModeRegist} are the same on both sides and are not touched by step 2.
+
+\textbf{What to do at the merge, in order.} For whoever merges step 2 into FIN-12C-RM-import:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  Merge \texttt{5774eeb30} into FIN-12C-RM-import. The text merges without a conflict.
+\item
+  Take neither committed \texttt{testPgms.bin}. Run \texttt{make\ clean}, then \texttt{make\ dist\_macos}, and commit the regenerated \texttt{testPgms.bin} and
+  \texttt{testPgms.zip}.
+\item
+  Do not stop there: after the merge, FRM no longer reaches the display in a FIN menu (the table above). In the same work, make the changes of section 12:
+  \texttt{finFormatCheck} saves DRM beside RM and \texttt{finRoundOutput} sets DRM to FRM as well as RM while a FIN menu is open; on leaving the FIN menus RM
+  and DRM are each put back from their own saved value; \texttt{finRoundPack} keeps the saved DRM for \texttt{backup.cfg}, with the range check to its default
+  on restore.
+\item
+  Prove it in the simulator, not in the suite, which cannot open a FIN menu (\texttt{fin12c.c:378}): with TVM open, FRM 0 and DRM 1, the ties 2.345 under FFIX 2
+  and 3.145 under FSIG 2 with SIG0 set must show 2.34 and 3.14, by FRM; after EXITALL they must show 2.35 and 3.15, by DRM, and \texttt{RM\#}, \texttt{DRM\#}
+  and \texttt{F.FRM\#} must give back the values set before TVM was opened. Run the same cases on the build before the change as the control.
+\item
+  Run \texttt{make\ repeattest}: 91134 cases must stay correct.
+\end{enumerate}
+
+\subsection{12. Adaptations needed in FIN-12C-RM-import}\label{adaptations-needed-in-fin-12c-rm-import}
+
+The branch imports step 1 and is not yet adjusted. What the design of section 4.3 needs:
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.1816}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3216}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.4668}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Adaptation
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Now, \texttt{ae75880a9}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Needed
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+FRM overrides DRM & DRM is untouched while a FIN menu is open & \texttt{finFormatCheck} saves DRM beside RM, and \texttt{finRoundOutput} sets DRM to FRM as well
+as RM \\
+Restore on leaving the FIN menus & RM only, from \texttt{finFmtSavedRound} & RM and DRM, each from its own saved value \\
+\texttt{backup.cfg} & \texttt{finRoundPack}: FRM in bits 0 to 2, the saved RM in bits 8 to 10 & the saved DRM as well, in bits of its own, with the same range
+check to its default on restore \\
+A mode key while a FIN menu is open & DRMODE open sets DRM, else FRM, else RM (\texttt{config.c:760}) & decide what DRMODE sets while FRM is in force: DRM is
+overridden, so a DRM key there would not show \\
+\texttt{DRM\#} while a FIN menu is open & returns DRM & returns what the display rounds by, FRM, as \texttt{RM\#} returns FRM now \\
+The HP-12C compatibility rounding & AMORT's 10-digit steps round by RM & section 12.1 \\
+Tests & FIN tests set \texttt{FRM}; DRM files run without a FIN menu & cases with a FIN menu open, showing FRM on the display, and the restore of RM and DRM on
+leaving \\
+\end{longtable}
+}
+
+\subsubsection{12.1 HP-12C compatibility rounding, FIN-12C work}\label{hp-12c-compatibility-rounding-fin-12c-work}
+
+The HP-12C compatibility mode (flag HP12C, \texttt{FLAG\_AMORT\_HP12C}) models an HP-12C, which keeps 10 digits. AMORT was first built on master and remodelled
+on FIN-12C; DEPR has its own HP-12C model. Both were model tested on FIN-12C before the RM work, \texttt{b51a749e6}, and their test files set RM 0
+(\texttt{amort2.txt}, \texttt{tvm.txt}, \texttt{tvm\_cov.txt}) and, for DEPR, FRM 0 as well (\texttt{depr.txt}). The rounding they were tested with is the
+rounding they keep: no step of the HP-12C mode takes its mode from RM, FRM or DRM.
+
+The model rounds three kinds of value: the periodic rate held in a 10-digit register, every value it reports, and the sums it accumulates. The sites, the same
+lines on \texttt{b51a749e6} and \texttt{ae75880a9}, read from the source:
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.0711}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.3672}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2054}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1958}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1305}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Package
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Value
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Where, FIN-12C
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Rounding now
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+As tested, and to keep
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+AMORT & the periodic rate, 10 digits & \texttt{tvm.c:1707}, \texttt{roundToSignificantDigits} & RM & half even, the RM 0 of the tests \\
+AMORT & the balance after each period, 10 digits & \texttt{tvm.c:1761} & RM & half even \\
+AMORT & ΣINT and ΣPRN after each period, 10 digits & \texttt{tvm.c:1776-1777} & RM & half even \\
+AMORT & PMT, FV, each period's interest and extra payment, to the currency's places & \texttt{tvm.c:1675}, \texttt{amortRoundMoney} & half up, fixed & half
+up \\
+DEPR & the depreciation rate, 10 digits & \texttt{finDepr.c:189}, \texttt{deprSig10} & half up, fixed & half up \\
+DEPR & the remaining depreciable value before and after each period, 10 digits; the charge is their difference & \texttt{finDepr.c:288}, \texttt{301} & half up,
+fixed & half up \\
+DEPR & ΣDep over P1 to P2 & \texttt{finDepr.c}, \texttt{fnDeprSumDep} & the charges added at 39 digits; no 10-digit step & to confirm against the model \\
+\end{longtable}
+}
+
+The work, on FIN-12C:
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{The three AMORT steps that follow RM} take a fixed mode instead, the half even they were tested at. A user who sets RM, FRM or DRM then no longer
+  changes an HP-12C schedule. Measured now: RM 3 or 5 moves the balance of a PV 1E13 schedule from 9932640711504.09 to 9932640711628.08 on master's route
+  (section 3.4).
+\item
+  \textbf{The fixed half-up steps stay as they are.}
+\item
+  \textbf{ΣDep is wrong at 39 digits.} An HP-12C keeps 10 digits, possibly 12 inside, so a sum formed at 39 digits cannot match it. The model tests did not show
+  it, because the hardware was read at FIX 9 (f 9), where the difference did not appear. Rework: ΣDep adds the 10-digit charges in a 10-digit register, rounded
+  as the HP-12C rounds, and every other step of the HP-12C mode of AMORT and DEPR is checked for arithmetic at 39 digits where the machine has 10.
+\item
+  \textbf{Compared with the documented tests.} The rework is proved against the hardware results on file in
+  \texttt{docs/appnotes/sources/AN0035\_FIN-12C/Specifications/} \texttt{05\ HP12C\ model\ conf\ and\ flag\ test/} on FIN-12C:
+  \texttt{Tests\ Sources/HP-12C\ DB\ Tests.md}, \texttt{HP-12C\ DB\ Raw\ tests.md}, \texttt{HP-12C\ AMORT\ Tests*.md} and
+  \texttt{HP-12C\ AMORT\ Raw\ Tests\ historical.md}, with \texttt{HP-12C\ DB\ Rounding\ Analysis.md}, \texttt{HP-12C\ AMORT\ Rounding\ Analysis.md} and the
+  \texttt{AMORT\ model\ harness/}.
+\item
+  \textbf{The documentation follows.} \texttt{DEPR.md}, \texttt{AMORT.md} and \texttt{CONVENTIONS.md} in
+  \texttt{Specifications/02\ Spreadsheet\ and\ md\ specs/}, the AN0035 Guide and Technical Note \texttt{.ltx}, and the generated Specifications \texttt{.ltx},
+  are revised to the rounding the rework settles.
+\item
+  \textbf{Master's AMORT} (\texttt{tvm.c:1483}: the rate to 10 digits by RM; PMT and the balance to cents half up) is the model FIN-12C remodelled. It is
+  replaced by FIN-12C's when the package is merged, so its RM step is corrected on FIN-12C, not on master.
+\item
+  \textbf{The tests.} The FIN-12C suite sets RM 0 in every file, so it cannot show a mode leaking in. Cases with the HP12C flag set under RM 1 to 6, FRM 1 to 6
+  and DRM 0 to 6 must give the RM 0 figures.
+\end{itemize}
+
+\subsection{13. Step 3, after MR 1830: the rounding constants}\label{step-3-after-mr-1830-the-rounding-constants}
+
+Planned once MR 1830 is merged. Adapted from the constants of the earlier report: the display constant is replaced by DRM, the financial one by FRM, and the
+arithmetic one returns as \texttt{RM\_SOLVERS} (Q4). Lines are those of \texttt{1b02d53}.
+
+\textbf{What \texttt{ctxtReal34} does, and the one question for the MR 1830 merge.} Read from master's source, \texttt{ctxtReal34} has two uses:
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.4500}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.2300}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.2900}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Use
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Where
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+With RM in \texttt{ctxtReal34.round}, as MR 1830 sets it
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+the conversion to 34 digits for storage, \texttt{realToReal34}, \texttt{stringToReal34} & \texttt{realType.h:144}, \texttt{183} & the stored value is rounded by
+RM: Q4 point 2, no conflict \\
+the 34-digit arithmetic wrappers, \texttt{real34Add}, \texttt{real34Subtract}, \texttt{real34Multiply}, \texttt{real34Divide}, \texttt{real34FMA} and the rest &
+\texttt{realType.h:102-139}, about 250 calls in \texttt{src/c47} & each such operation rounds by RM \\
+\end{longtable}
+}
+
+A command that does one \texttt{real34*} operation and stores it rounds its final result by RM, which Q4 allows. A command that chains several \texttt{real34*}
+operations would round the intermediate ones by RM as well, where Q4 point 2 keeps them half even. Which commands chain them is not yet listed; that list, and
+whether those intermediate operations move to a half-even context, is the question for the MR 1830 merge.
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1286}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1059}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.3214}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.3214}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.0928}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Constant
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Value
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Replaces
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Sites
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Status
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\texttt{RM\_USER\_DEFAULT} & \texttt{RM\_HALF\_EVEN} & the reset literal of RM, and the restore default of bug 4 & \texttt{config.c:1640}
+\texttt{setRoundingMode(RM\_USER\_DEFAULT)}; \texttt{config.c:1927}; the three restore routes & planned \\
+\texttt{RM\_SOLVERS} & \texttt{RM\_HALF\_EVEN} & the rounding of the four working contexts, and the mode kept during an iteration; keep at ½E, recommended and
+agreed (Q4) & \texttt{config.c:1842-1864}, \texttt{config.c:1923}; the solver, complex solver, TVM search and integrator iterations & planned \\
+\texttt{DRM\_DFLT} & \texttt{RM\_HALF\_UP} & the display constant of the earlier report & exists from step 1, \texttt{defines.h:1721} & done \\
+\texttt{FIN\_RND\_DFLT} & \texttt{RM\_HALF\_UP} & the financial constant of the earlier report & exists on FIN-12C; TVM money \texttt{tvm.c:1496,1510,1574} on
+master move to FRM & on FIN-12C \\
+\texttt{RM\_HP12C} & \texttt{RM\_HALF\_EVEN} & RM in the HP-12C 10-digit steps: rate, balance, ΣINT, ΣPRN & \texttt{tvm.c:1483} on master; \texttt{tvm.c:1707},
+\texttt{1761}, \texttt{1776-1777} on FIN-12C; the fixed half-up steps of section 12.1 stay & FIN-12C work, section 12.1 \\
+\texttt{RM\_SEXAGESIMAL} & \texttt{RM\_HALF\_UP} & the last shown unit of a time, date or DMS & \texttt{display.c:1831,2895}, \texttt{dateTime.c:472},
+\texttt{addons.c:2587}; D1 and D2 are fixed with it & planned \\
+\texttt{RM\_TIMER} & \texttt{RM\_HALF\_EVEN} & the timer's own half even & \texttt{timer.c:445,452}; join \texttt{RM\_SEXAGESIMAL} or keep its own: to decide &
+to decide \\
+\texttt{RM\_ROUNDI} & \texttt{RM\_HALF\_UP} & ROUNDI & \texttt{roundi.c:68,93} & planned \\
+\texttt{RM\_XFN\_OUT} & \texttt{RM\_HALF\_UP} & the fixed XFN output steps & \texttt{xfn.c:233,527,547,733}; X2 is fixed with it & to decide \\
+\end{longtable}
+}
+
+\subsection{14. Files}\label{files}
+
+The scripts behind the figures of this revision are in \texttt{support/} beside it, grouped by the section they support; \texttt{support/README.md} lists each
+one. They are the scripts as they were run, and their paths point at the author's scratch trees. The corpus they generated is in
+\texttt{src/testSuite/tests/drm\_*\_cov.txt}. The report before this revision, \texttt{ROUNDING\_AUDIT\_master-d39a40f5b\_vs\_1b02d53.md}, is kept beside it as
+the working record.
+
+\end{document}

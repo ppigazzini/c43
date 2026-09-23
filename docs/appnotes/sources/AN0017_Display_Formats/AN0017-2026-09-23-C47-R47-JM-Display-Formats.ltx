@@ -23,8 +23,8 @@
 \notedate{2026-09-23}
 \notetitle{Real Number Display Formats}
 
-% A reviewer note to the author: where the Word draft and the calculator disagree, or where a claim has no source. Each box names the bug it
-% refers to, from section 13 of the rounding audit, or states that it is not a bug. Delete each box once it is settled.
+% A reviewer note to the author: where the Word draft and the calculator disagree, or where a claim has no source. Each box states whether the
+% difference is a bug. Delete each box once it is settled.
 \newtcolorbox{authornote}[1][]{c47callout, colback=warnink!6, coltitle=warnink, borderline west={1.6pt}{0pt}{warnink},
   title={\lsc{Note to author}}, #1}
 % A display string as the calculator shows it, and the power of ten it shows after a mantissa.
@@ -68,9 +68,8 @@
     \begin{authornote}
     This note is the first issue made from the Word draft of 2026-01-12, \file{AN0017-2026-01-12-C47-R47-JM-Real-Number-Display-Formats.docx} in the
     source folder, which its author states is not verified.
-    The text is corrected to what the calculator shows, and a box like this one gives, for each correction, the Word text, the readings behind it, and the bug
-    it refers to, or that it is not a bug. The bug numbers are those of section 13 of the rounding audit,
-    \file{rounding-audit/ROUNDING_AUDIT_master-d39a40f5b_vs_1b02d53.md} in the source folder, with its PDF beside it.
+    The text is corrected to what the calculator shows, and a box like this one gives, for each correction, the Word text, the readings behind it, and
+    whether the difference is a bug.
 
     Every reading of Sections~\ref{formats} to~\ref{side} was taken on two firmwares: \fwold, master of 2026-09-19 before the rounding-mode work, and the
     \texttt{Display-Rounding} \fwnew\ of 2026-09-23. Of the 316 captures taken on both, one differs, in Section~\ref{sigset}. Sections~\ref{rmodes}
@@ -261,7 +260,7 @@
     Not a bug: the note is corrected to the \fwnew. This is the one reading that differs between the firmwares.
     The Word draft gives 12\,345 as \dv{12\,350.} in \cmd{SIG}~3 (\flag{SIG0} set), and the \fwnew\ shows that, \fr{fig:sig3new}.
     \fwold\ shows \dv{12\,340.}, \fr{fig:sig3old}, while \cmd{SCI}~3 shows \dv{1.235}\tp{4} on both. On \fwold, \cmd{SIG} with \flag{SIG0} set rounded a display
-    tie with \cmd{RM}, half even. The \texttt{Display-Rounding} work rounds it with \cmd{DRM}, half up by factory setting (audit section 12.1).
+    tie with \cmd{RM}, half even. The \texttt{Display-Rounding} work rounds it with \cmd{DRM}, half up by factory setting.
     With \flag{SIG0} clear both firmwares show \dv{12\,345.} for it.
 
     \xpair{ex-sig3-old}{12\,345 under \cmd{SIG}~3, \flag{SIG0} set, on \fwold.}{fig:sig3old}{ex-sig3}{12\,345 under \cmd{SIG}~3, \flag{SIG0} set, on
