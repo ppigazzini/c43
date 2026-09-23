@@ -169,10 +169,8 @@ No capture. The X line shows 12:34 and SHOW shows 12:34:00, the right value. The
 by the simulator. \tabularnewline
 \midrule
 
-X1 & yes \partly{} & Partly solved: the view rounds once (0cb152c87, MR 1830's 7112c10c9); open: it takes no mode from RM, and a Y longer than 75
-digits is rounded first.
-The XFN view rounds half even at 75, 39 and 34 digits whatever RM is, and lands on the wrong digit. Decided: one rounding by RM. Correct, RM 0:
-$\ldots$279~503. &
+X1 & yes \solved{} & The XFN view rounds half even at 75, 39 and 34 digits whatever RM and DRM are, and lands on the wrong digit. Correct, one rounding
+by DRM, at DRM 1: $\ldots$279~503. &
 \begin{enumerate}
 \item \K{0 ENTER}.
 \item \K{3141592653 5897932384 6264338327 9503499999 99999999 ENTER}: 48 digits, a long integer.

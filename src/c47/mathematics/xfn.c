@@ -422,6 +422,8 @@ typedef struct {
   static bool_t readThreeRegisters(int registerNo, real_t *result, real_t *temporary, realContext_t *c) {
     realContext_t full = *c;
     full.digits = maxContextDigits;  // the registers are read and multiplied at the full width, so the addition is the one rounding to the digits of c
+    full.emax   = 999999;            // the product is exact whatever its exponent; overflow and underflow happen at the addition, in c
+    full.emin   = -999999;
     if(!getLongintegerRegisterAsReal1071(registerNo+0, temporary, &full)) {                        //ignore anglemode, it is handled elsewhere
       return false;
     }
@@ -560,6 +562,17 @@ static void replaceSeparatorWithFigureSpace(char *displayString) {              
         realToString(tmp1, displayString + stringByteLength(displayString));             //   mantissa only: "1", "1.2345", "1.0001"
         sprintf(displayString + stringByteLength(displayString), "E%+ld", (long)sciExp); //   exponent emulating decNumber standard style: E, explicit sign, no leading zeros
       }
+      return true;
+    }
+    return false;
+  }
+
+
+  bool_t registerFMAToReal34(calcRegister_t regist, real34_t *result, realContext_t *c) {
+    REAL_T_PTR(tmp1, 1071);
+    REAL_T_PTR(tmp2, 1071);
+    if(readThreeRegisters(regist, tmp1, tmp2, c)) {                     // X x Y + Z rounded once to the digits of c
+      realToReal34(tmp1, result);
       return true;
     }
     return false;

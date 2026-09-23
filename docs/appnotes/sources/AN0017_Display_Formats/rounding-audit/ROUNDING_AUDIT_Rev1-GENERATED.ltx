@@ -921,10 +921,9 @@ D2 & master & The time line truncates at TDISP 1 to 5, while ROUND of a time rou
 T1 & master & ROUND at TDISP 2 stores 45240 as \texttt{4.524E+4}: \texttt{const34\_60} is \texttt{6E+1} at run time, because \texttt{generateConstant34} reduces
 every constant (\texttt{generateConstants.c:123}), and \texttt{round.c:66} multiplies by it. The value is right, the stored form is not & \texttt{round.c:66} &
 8 of 8 & 8 of 8 \\
-X1 & master & \textcolor{green!50!black}{\textbf{PARTLY SOLVED}}: the view rounds once since the cherry-pick of MR 1830's \texttt{7112c10c9}; open: it takes no
-mode from RM, and a Y longer than 75 digits is rounded first. \textbf{Double rounding, 7.1.} The XFN view rounds half even at 75, 39 and 34 digits, whatever RM
-and DRM are, and can land on the wrong digit. Decided: one rounding of the exact value, by RM & \texttt{screen.c}, \texttt{registerFMA} & 120 of 336 & 120 of
-336 \\
+X1 & master & \textcolor{green!50!black}{\textbf{SOLVED}} in the double-rounding repair: the view rounds once by DRM, and a long integer Y is converted in full.
+\textbf{Double rounding, 7.1.} The XFN view rounds half even at 75, 39 and 34 digits, whatever RM and DRM are, and can land on the wrong digit. Decided: one
+rounding of the exact value, by DRM & \texttt{screen.c}, \texttt{registerFMA} & 120 of 336 & 120 of 336 \\
 X2 & master & \textcolor{green!50!black}{\textbf{SOLVED}} in the double-rounding repair. \textbf{Double rounding, 7.1.} The SHOW string and the plain string
 round twice when X × Y has more digits than their context & \texttt{xfn.c:527}, \texttt{547} & 12 of 12 & 8 of 8 \\
 X3 & master & \textcolor{green!50!black}{\textbf{SOLVED}} in the double-rounding repair. \textbf{Double rounding, 7.1.} XFN reads a long integer Y wider than
@@ -1018,7 +1017,7 @@ Master is the master: in a clash master's function is kept and FIN-12C uses mast
 This commit reproduces master; the bugs are fixed in the next commit & section 7 \\
 H1 (Q5): with fewer than 10 digits shown, the HP35 profile rounds the exact value once at the shown digit; at 10 digits the tie is half away from zero & next
 commit \\
-X1: the XFN view rounds the exact value once, by RM & next commit \\
+X1: the XFN view rounds the exact value once, by DRM & next commit \\
 D2: reproduce now, fix in the next commit & next commit \\
 Bug 4: a restored RM above 6 is set to its default, 0 & next commit \\
 The DRM and RM messages stay the same text & step 1 \\
