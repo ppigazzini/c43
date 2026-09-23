@@ -14,6 +14,9 @@
 
 #include "c47.h"
 
+#define BATTERY_DIAGONAL                       // the diagonal line inside the battery gauge
+#undef  BATTERY_DIAGONAL
+
 
 void drawBattery(uint16_t voltage);
 
@@ -777,18 +780,24 @@ void drawBattery(uint16_t voltage) {
         setBlackPixel(X_BATTERY + left, y);
         setBlackPixel(X_BATTERY + right, y);
       }
-      if(y >= 5 && y <= 16) {
-        setBlackPixel(X_BATTERY + DX_BATTERY - 1 - (y - 4) / 2, y);                          // the diagonal, two rows to a step, which the bar uncovers as it sinks
-      }
+      #if defined(BATTERY_DIAGONAL)
+        if(y >= 5 && y <= 16) {
+          setBlackPixel(X_BATTERY + DX_BATTERY - 1 - (y - 4) / 2, y);                        // the diagonal, two rows to a step, which the bar uncovers as it sinks
+        }
+      #endif // BATTERY_DIAGONAL
     }
   }
 }
 
 
-  #if defined(DMCP_BUILD)
+  #if defined(DMCP_BUILD) || defined(BATTERYTEST)
     void showHideUsbLowBattery(void) {
       if(!getSystemFlag(FLAG_USB) && SBARUPD_BatVoltage) {
-        drawBattery(min(updateVbatIntegrated(false), vbatVIntegrated));             // the rate limited reading, so the gauge adds no ADC conversion of its own
+        #if defined(DMCP_BUILD)
+          drawBattery(min(updateVbatIntegrated(false), vbatVIntegrated));           // the rate limited reading, so the gauge adds no ADC conversion of its own
+        #else // !DMCP_BUILD
+          drawBattery(exponentLimit);                                               // RNG nnnn is the battery voltage in the simulator
+        #endif // DMCP_BUILD
         return;
       }
       const char *glyph = getSystemFlag(FLAG_USB) ? STD_USB_SYMBOL : (getSystemFlag(FLAG_LOWBAT) ? STD_BATTERY : NULL);
@@ -805,7 +814,7 @@ void drawBattery(uint16_t voltage) {
         showGlyph(glyph, &standardFont, X_BATTERY, 0, vmNormal, true, false, false);
       }
     }
-  #endif // DMCP_BUILD
+  #endif // DMCP_BUILD || BATTERYTEST
 
 
   void refreshStatusBar(void) {
@@ -919,7 +928,7 @@ void drawBattery(uint16_t voltage) {
       }
 
       #if defined(BATTERYTEST)
-        drawBattery(exponentLimit); //test battery indicator
+        showHideUsbLowBattery();    //test battery indicator
         return;                     //test battery indicator
       #endif
 
