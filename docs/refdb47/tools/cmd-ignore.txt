@@ -101,14 +101,19 @@ NAME
 # "↔" is annotated below.
 ⇄tzyx
 
-# "i⊙" / "j⊙" -- 05-datatypes.tex:160, 07-complex.tex:67/:168. \cmd{i}
-# is real (ITM_i); ⊙ is real (ITM_POLAR_char, the bare polar-mode
-# connector glyph the firmware inserts after a leading i/j keystroke),
-# but there is no single catalog/softmenu entry spelled "i⊙" or "j⊙" --
-# the compound describes the two-keystroke gesture (constructor key,
-# then the connector the display shows), not one firmware name.
-i⊙
-j⊙
+# "j⊚" -- the polar complex-entry key. The firmware has exactly one
+# item for it, ITM_op_j_pol, and items.c:3903 builds its name from
+# STD_op_i STD_SUB_SUN, so the catalogue carries "ⅈ⊚" and nothing
+# spelled with a j. The letter is not part of the stored name: the
+# display draws i or j from FLAG_CPXj at render time, which is why the
+# item is called op_j_pol while its glyph is the i. The manual names
+# both, so the j form has no counterpart to match.
+#
+# The i form needs no entry: ⊚ is STD_SUB_SUN, a glyph of its own at
+# U+229A, and the checker reads `_\odot` as that subscript. The
+# full-size ⊙ is STD_SUN at U+2299 and does not match, which is the
+# point.
+j⊚
 
 # "from↔to" -- 06-tagging.tex:310, defining the notation the very next
 # sentence uses: "typeset as \cmdmenu{from↔to} in both the manual and
