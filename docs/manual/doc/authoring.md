@@ -118,9 +118,19 @@ How things *look* is the next section.
 | `\ann{X}` | a status-bar annunciator | `X` bold mono | no |
 | `\R{n}` | numbered register | `Rn` | no |
 
-The `M` variants exist because `makeindex` reads `commands.idx` back
-in text mode, where a `$` breaks the build — so those names skip the
-index instead.
+The `M` variants are for a name whose maths breaks the index key. A
+`$` on its own is fine: `\index` writes its argument as plain text and
+`makeindex` sorts it as a string, and entries such as
+`Re$\rightleftarrows $Im` are in `commands.idx` today. What breaks is
+the four characters `makeindex` reserves, `@ | ! "`, and a macro that
+expands into one of them. `\sum` is such a macro, because `amsmath`
+defines it as `\DOTSB\sum@\slimits@`, so `\cmd{$\sum_n$}` cannot be
+indexed while `\cmd{$\mathbb{R}$?}` can. Reach for `\cmdM` only in that
+case, and prefer `\cmdi` with a plain-text key, which files the name
+rather than dropping it.
+
+A broken key is reported in `tex/commands.ilg`, never in the LaTeX log,
+so read that file after a build that touches the index.
 
 The `i` variants take an index key as their first argument, for names
 `makeindex` cannot file under themselves. Three reasons occur here:
@@ -133,6 +143,33 @@ The `i` variants take an index key as their first argument, for names
 
 The first argument is a sort key, never a second name. Reach for these
 only where the plain form files wrongly.
+
+A section title needs nothing extra. `C47_R47_calc.tex` tells `hyperref`
+what each naming macro means in a PDF bookmark, so `\section{... \cmd{SHOW}}`
+gives the bookmark "... SHOW" on its own. `\texorpdfstring` at the call
+site is not needed.
+
+#### Which font a calculator character gets
+
+Write the character the calculator shows and nothing else. The choice
+of face is made once, in `c47glyphs.sty`, by one rule: **a maths command
+whose codepoint is the same one the firmware uses wins, otherwise the
+calculator's own font supplies the character.** So a chapter writes `ℝ?`,
+not `$\mathbb{R}$?`, and both come out identical.
+
+Four groups keep the calculator font although a maths command exists,
+and the package states why at each of them: the large operators `∑` and
+`∫`, because `\sum` and `\int` set at operator size in running text and
+expand into a name with `@` in it; the arrows, because `\to` and its
+family are maths relations and add space the calculator does not show;
+the Greek letters, because the maths forms are italic and the
+calculator's are upright; and `ⅅ ⅇ ⅈ ⅉ`, because neither maths font we
+pair with has those glyphs at all.
+
+Two traps this rule avoids. `\mathbb{D}` is U+1D53B and `\mathbb{T}` is
+U+1D54B, while the calculator shows `ⅅ` U+2145 and `ℸ` U+2138, so
+neither is the right character for the date and time markers. And
+`\bm{i}` is a bold italic `i`, not the `ⅈ` U+2148 the calculator draws.
 
 One more is on its way and deliberately absent here. `\rmenu`, with
 `\frmenu` and `\grmenu`, draws a soft key that opens a menu the way

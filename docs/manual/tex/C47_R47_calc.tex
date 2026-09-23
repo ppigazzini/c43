@@ -140,6 +140,37 @@
 \renewcommand{\cnameindexcmd}[1]{\index[commands]{#1|hyperpage}}
 \renewcommand{\cnameindexmenu}[1]{\index[commands]{#1|hyperpage}}
 
+% A section title is written to the PDF bookmarks as plain text, and
+% hyperref has no way of knowing what a naming macro means, so the raw
+% index argument reached the bookmark: `mutool show ... outline' printed
+% "4.3.2 Showing all the digits: commands]SHOW|hyperpageSHOW", and the
+% log had 70 "Token not allowed in a PDF string" warnings.
+%
+% One block settles it for every title in the document, so no chapter
+% needs \texorpdfstring at the call site. The index write disappears,
+% each naming macro reduces to its text, and the two-argument forms give
+% the first argument, which is the plain-text key by design.
+\pdfstringdefDisableCommands{%
+  \def\cnameindexcmd#1{}%
+  \def\cnameindexmenu#1{}%
+  \def\cnameindexmenuname#1{}%
+  \def\cmd#1{#1}%
+  \def\cmdM#1{#1}%
+  \def\cmdi#1#2{#1}%
+  \def\cmdmenu#1{#1}%
+  \def\cmdmenuM#1{#1}%
+  \def\cmdmenui#1#2{#1}%
+  \def\menu#1{[#1]}%
+  \def\menuM#1{[#1]}%
+  \def\menui#1#2{[#1]}%
+  \def\menuat#1#2{[#1] #2}%
+  \def\menuati#1#2#3{[#1] #3}%
+  \def\flag#1{#1}%
+  \def\ann#1{#1}%
+  \def\vr#1{#1}%
+  \def\reg#1{#1}%
+}
+
 % "(menu)" means a MENU, and nothing else.
 %
 % \cmdmenu marks a soft-key LABEL, not a menu -- ITM_LBL is one item

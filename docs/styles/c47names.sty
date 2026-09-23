@@ -233,7 +233,16 @@
 % repeated for effect should still index under the single command --
 % \cmdi{ENTER}{ENTER\,ENTER\,ENTER}.
 %
-% The M forms exist only because an index key cannot contain $…$.
+% The M forms are for a name whose maths breaks the index key. An index
+% key can contain $…$: \index writes its argument as plain text and
+% makeindex sorts it as a string, and the manual has entries such as
+% `Re$\rightleftarrows $Im' doing exactly that. What breaks is the four
+% characters makeindex reserves, @ | ! ", and a macro that expands into
+% one of them. \sum is such a macro, amsmath defining it as
+% \DOTSB\sum@\slimits@, so `\cmd{$\sum_n$}' cannot be indexed while
+% `\cmd{$\mathbb{R}$?}' can. Reach for \cmdM only when the name is in
+% that group, and prefer \cmdi with a plain-text key, which indexes the
+% name instead of dropping it.
 % Choose between \cmd and \cmdmenu by what the name IS -- a catalog
 % identifier or a display label -- never by whether it happens to contain
 % maths.
