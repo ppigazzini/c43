@@ -183,48 +183,132 @@ _SUPER: dict[str, str] = {
 # ITM_XW uses the first, ITM_XG the second.
 _SUB_PAREN_A, _SUB_CIRCLED_A = 0x249C, 0x24D0
 
-_SUB: dict[str, str] = {
-    # Digits and signs use the real Unicode subscripts, matching how
-    # refdb47 decodes them (ITM_XMEAN is `x̅₁`).
-    "0": "₀", "1": "₁", "2": "₂", "3": "₃", "4": "₄",
-    "5": "₅", "6": "₆", "7": "₇", "8": "₈", "9": "₉",
-    "+": "₊", "-": "₋", "(": "₍", ")": "₎",
-}
-# Subscript *letters* are not Unicode subscripts in firmware: the
-# `STD_SUB_<letter>` glyphs decode into the parenthesised block
-# (⒜…⒵), e.g. ITM_XW is `x̅⒲`. Generated rather than spelled out so the
-# table can't drift from the rule. `_lookup_variants` covers the circled
-# spelling firmware uses for some items.
-_SUB.update({
-    chr(ord("a") + i): chr(_SUB_PAREN_A + i) for i in range(26)
-})
-# Upper case takes the circled block, by the same rule firmware follows.
-# Without these, `k$_B$` fell through as the literal text `k_B` and was
-# reported UNKNOWN even though refdb47 has `kⓑ` — likewise `N$_A$` (Nⓐ),
-# `G$_C$` (Gⓒ), `T$_P$` (Tⓟ). Mixed-case runs then resolve exactly as
-# firmware spells them, with no swap needed: `r$_{Bohr}$` → `rⓑ⒪⒣⒭`.
-_SUB.update({
-    chr(ord("A") + i): chr(_SUB_CIRCLED_A + i) for i in range(26)
-})
 
-# Superscript *letters* follow the same two-family split one block
-# lower: `STD_SUP_a`…`STD_SUP_z` decode into ⒂…⒵'s neighbours starting
-# at U+2482, `STD_SUP_A`…`STD_SUP_Z` into the circled capitals at
-# U+24B6. `_SUPER` above keeps the real Unicode superscripts, which is
-# what an author writes and what rejig leaves alone (charset.go's
-# unicodeExtensions only *describes* the mismatch, it does not rewrite
-# the codepoint), so the firmware spelling is reached through
-# `_lookup_variants` rather than by changing `_SUPER`. FLAG_1024 is the
-# live case: firmware `"1024" STD_SUP_n` exports as `1024⒏`, the manual
-# writes `1024$^n$` → `1024ⁿ`.
-_SUP_PAREN_A, _SUP_CIRCLED_A = 0x2482, 0x24B6
-_SUP_FIRMWARE: dict[str, str] = {}
-for _ch, _uni in _SUPER.items():
-    if _ch.isalpha():
-        _base = _SUP_PAREN_A if _ch.islower() else _SUP_CIRCLED_A
-        _anchor = "a" if _ch.islower() else "A"
-        _SUP_FIRMWARE[_uni] = chr(_base + ord(_ch) - ord(_anchor))
+# ---------------------------------------------------------------------
+# The sub/superscript tables come from refdb47, not from this file.
+#
+# They used to be written out by hand, and a hand-written table of 150
+# entries is a table with holes in it: 80 of the firmware's
+# `STD_SUB_*` / `STD_SUP_*` macros had no entry, so a name using one of
+# them could not be resolved and looked like a mistake in the prose. It
+# cost a wrong "correction" to the manual on 2026-09-23, where
+# `\cmd{$\bm{i}_\odot$}` was flattened to `$\bm{i}\odot$` because
+# `STD_SUB_SUN` was one of the 80. The macro name says SUB; the decoded
+# string in items.utf8.tsv cannot, because the firmware encodes the
+# subscript in the choice of codepoint. So the macro name decides, and
+# it is read here rather than copied by hand.
+#
+# The source is `data/fonts.utf8.tsv`, refdb47's export of its
+# `font_codepoint` table, which is fonts.h parsed once per firmware
+# version. Reading the export rather than the firmware source also
+# settles a question the source cannot answer: `rejig_canonical` says
+# what a glyph looks like *inside an exported name*, and the two part
+# company wherever the firmware paints one thing in a slot Unicode
+# names another. STD_SUP_MINUS is stored as the roman numeral Ⅻ and
+# every other export carries ⁻.
+#
+# The rule fonts.h follows, and the export preserves in its macro
+# names: `STD_SUB_X` is the subscript form of `STD_X`, and `STD_SUP_X`
+# the superscript form. A single letter or digit is its own base.
+# Anything else must be listed in _GLYPH_NO_BASE with a reason, and a
+# macro that is neither raises at import — a new firmware glyph fails
+# loudly instead of going missing.
+#
+# The path is fixed rather than an option, because the tables are built
+# at import and argparse has not run yet. It sits beside the five other
+# tables the checkers read.
+# ---------------------------------------------------------------------
+_GLYPH_NO_BASE = {
+    # Two characters, not one, so no single base glyph to key on.
+    "10": "subscript 10, ITM_LOG10's suffix",
+    "pir": "superscript πr, one glyph for two characters",
+    # No full-size counterpart in fonts.h.
+    "EARTH": "subscript earth, used in r⊕; fonts.h has no STD_EARTH",
+    "E_OUTLINE": "subscript e outline, an unassigned Unicode slot",
+    # The BOLD_ superscripts are the *real* Unicode modifier letters,
+    # ˣ ᵀ ʰ ʳ ᶠ ᵍ, and items.c picks between them and the calculator
+    # block per item. Both spellings reach the same name through
+    # _lookup_variants, so the plain macro is the one keyed on.
+    "BOLD_f": "real-Unicode variant of STD_SUP_f",
+    "BOLD_g": "real-Unicode variant of STD_SUP_g",
+    "BOLD_h": "real-Unicode variant of STD_SUP_h",
+    "BOLD_r": "real-Unicode variant of STD_SUP_r",
+    "BOLD_T": "real-Unicode variant of STD_SUP_T",
+    "BOLD_x": "real-Unicode variant of STD_SUP_x",
+}
+
+_FONTS_TSV = Path(__file__).resolve().parent.parent / "data" / "fonts.utf8.tsv"
+
+
+def _glyph_tables(tsv: Path) -> tuple[dict[str, str], dict[str, str]]:
+    """(subscripts, superscripts), each base character -> the exported glyph.
+
+    `fonts.utf8.tsv` is refdb47's export of `font_codepoint`, which is
+    `fonts.h` parsed once per firmware version. Its `rejig_canonical`
+    column is the spelling the other exports carry, and that is the one
+    a name is matched against: firmware stores the superscript minus as
+    the roman numeral Ⅻ and `items.utf8.tsv` says ⁻.
+    """
+    macros: dict[str, str] = {}
+    with tsv.open(encoding="utf-8", newline="") as f:
+        # `without_banner` is defined below this point and the tables are
+        # built at import, so the banner filter is inline here.
+        for row in csv.DictReader(
+                (ln for ln in f if not ln.startswith("#")), delimiter="\t"):
+            glyph = row["rejig_canonical"] or row["utf8"]
+            if glyph:
+                macros[row["macro"]] = glyph
+    sub: dict[str, str] = {}
+    sup: dict[str, str] = {}
+    unresolved: list[str] = []
+    for name, glyph in macros.items():
+        m = re.fullmatch(r"STD_(SUB|SUP)_(.+)", name)
+        if not m:
+            continue
+        kind, suffix = m.group(1), m.group(2)
+        if len(suffix) == 1 and suffix.isalnum():
+            base = suffix
+        elif macros.get("STD_" + suffix):
+            base = macros["STD_" + suffix]
+        elif suffix in _GLYPH_NO_BASE:
+            continue
+        else:
+            unresolved.append(name)
+            continue
+        (sub if kind == "SUB" else sup)[base] = glyph
+    if unresolved:
+        raise SystemExit(
+            "fonts.utf8.tsv has sub/superscript macros with no base character\n"
+            "and no entry in _GLYPH_NO_BASE: " + ", ".join(sorted(unresolved)) + "\n"
+            "Add the base macro, or the macro to _GLYPH_NO_BASE with a reason.")
+    # STD_SUP_BOLD_x is the real modifier letter ˣ where STD_SUP_x is the
+    # calculator block ⒙, and items.c picks per item. The bold one is what
+    # an author writes, so it wins; the other is tried by _lookup_variants.
+    bold = {m.group(1): g for n, g in macros.items()
+            if (m := re.fullmatch(r"STD_SUP_BOLD_(.)", n))}
+    return sub, {**sup, **{b: g for b, g in bold.items() if b in sup}}, sup
+
+
+_SUB, _SUPER, _SUP_PLAIN = _glyph_tables(_FONTS_TSV)
+# Parentheses have no STD_SUP_ macro; the manual writes them and refdb47
+# exports the real Unicode forms.
+_SUPER.setdefault("(", "⁽")
+_SUPER.setdefault(")", "⁾")
+_SUP_FIRMWARE = {_SUPER[b]: _SUP_PLAIN[b] for b in _SUP_PLAIN
+                 if b in _SUPER and _SUPER[b] != _SUP_PLAIN[b]}
 _SUP_UNICODE = {v: k for k, v in _SUP_FIRMWARE.items()}
+
+# Character classes for the single-character sub/superscript passes,
+# built from the tables so a new firmware glyph is matched the moment
+# fonts.h names it.
+_SUB_CLASS = "[" + re.escape("".join(sorted(_SUB))) + "]"
+_SUPER_CLASS = "[" + re.escape("".join(sorted(_SUPER))) + "]"
+
+# The imaginary unit is its own glyph, STD_op_i and STD_op_j in fonts.h,
+# decoding to ⅈ and ⅉ. An author types the ASCII letter, and the
+# firmware name carries the double-struck italic one: ITM_op_j_pol is
+# `ⅈ⊚`. Two letters, so they are listed rather than derived.
+_IMAGINARY_UNIT = {"i": "ⅈ", "j": "ⅉ", "ⅈ": "i", "ⅉ": "j"}
 
 # Sentinels standing in for `\_` and `\^` while the sub/superscript
 # passes run. Non-characters, so they cannot collide with a real name.
@@ -471,15 +555,18 @@ def _canon_math_atom(atom: str) -> str:
     # to "√x}" instead of "√x". Confirmed via direct canonicalise() probing,
     # 20-equations.tex:97/98.
     out = re.sub(r"\\(\^|\_|[A-Za-z]+|[%#&\$\{\}])(?:\{\})?", sub_cmd, atom)
-    # ^X and _X — single-char arg in super/sub
+    # ^X and _X — single-char arg in super/sub. The character class is
+    # the table's own keys, not a fixed [A-Za-z0-9+-()]: firmware has a
+    # subscript form for ⊙ ⊕ α δ μ π and more, and a fixed class made
+    # `$\bm{i}_\odot$` look like a name the firmware does not have.
     def sub_sup_single(m: re.Match[str]) -> str:
         ch = m.group(1)
         return _SUPER.get(ch, m.group(0))
-    out = re.sub(r"\^([A-Za-z0-9+\-()])", sub_sup_single, out)
+    out = re.sub(r"\^(" + _SUPER_CLASS + r")", sub_sup_single, out)
     def sub_sub_single(m: re.Match[str]) -> str:
         ch = m.group(1)
         return _SUB.get(ch, m.group(0))
-    out = re.sub(r"_([A-Za-z0-9+\-()])", sub_sub_single, out)
+    out = re.sub(r"_(" + _SUB_CLASS + r")", sub_sub_single, out)
     # ^{XYZ} and _{XYZ} — char-by-char super/sub if every char has a mapping
     def sub_sup_multi(m: re.Match[str]) -> str:
         body = m.group(1)
@@ -549,6 +636,8 @@ def _lookup_variants(canonical: str) -> list[str]:
             swapped.append(_SUP_FIRMWARE[ch])
         elif ch in _SUP_UNICODE:
             swapped.append(_SUP_UNICODE[ch])
+        elif ch in _IMAGINARY_UNIT:
+            swapped.append(_IMAGINARY_UNIT[ch])
         else:
             swapped.append(ch)
     alt = "".join(swapped)
