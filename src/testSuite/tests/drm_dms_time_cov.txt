@@ -1,7 +1,7 @@
 ;*******************************************************************************************************************************
 ;** Coverage: DMS angles and times, which keep their own rounding and not DRM. DSX checks the X line text, compacted:         **
 ;** degree D, minute M, second S, spaces dropped. DMS: the seconds half up to two decimals under FIX 2, ALL 3 and SCI 6       **
-;** and DRM 0 to 6, and the known double rounding of 29.995 seconds. Time: the line truncated at TDISP 2 to 5; ROUND at       **
+;** and DRM 0 to 6, and 29.995 seconds rounded once (bug D1). Time: the line truncated at TDISP 2 to 5; ROUND at              **
 ;** TDISP 0 to 5 under RM 0, 1, 4 and 6 and DRM 0, 3 and 5. ROUND of a DMS angle is at the end, not run: see the fault        **
 ;** note there. Expected: Python decimal from the rules in probe/gen_drm_ext_cov.py.                                          **
 ;*******************************************************************************************************************************
@@ -435,37 +435,22 @@ Out: EC=0 DSX="359D59M58.88S"
 In:  DSP=SCI6 DRM=6 AM=DMS FL_ASLIFT=0 RX=Real:"-359.9996875":DMS
 Out: EC=0 DSX="-359D59M58.88S"
 
-; the known double rounding, bug D1: 29.995 seconds keyed as D.MS, stored below the tie, shown as 30.00 (one rounding gives 29.99)
+; D1, fixed: 29.995 seconds keyed as D.MS is stored below the tie, 29.99499... seconds. The seconds are rounded once, half up to two decimals whatever
+; DRM, and show 29.99.
 In:  DSP=FIX2 DRM=0 AM=DMS FL_ASLIFT=0 RX=Real:"0.008331944444444444444444444444444444":DMS
-Out: EC=0 DSX="0D0M30.00S"
+Out: EC=0 DSX="0D0M29.99S"
 In:  DSP=FIX2 DRM=1 AM=DMS FL_ASLIFT=0 RX=Real:"0.008331944444444444444444444444444444":DMS
-Out: EC=0 DSX="0D0M30.00S"
+Out: EC=0 DSX="0D0M29.99S"
 In:  DSP=FIX2 DRM=2 AM=DMS FL_ASLIFT=0 RX=Real:"0.008331944444444444444444444444444444":DMS
-Out: EC=0 DSX="0D0M30.00S"
+Out: EC=0 DSX="0D0M29.99S"
 In:  DSP=FIX2 DRM=3 AM=DMS FL_ASLIFT=0 RX=Real:"0.008331944444444444444444444444444444":DMS
-Out: EC=0 DSX="0D0M30.00S"
+Out: EC=0 DSX="0D0M29.99S"
 In:  DSP=FIX2 DRM=4 AM=DMS FL_ASLIFT=0 RX=Real:"0.008331944444444444444444444444444444":DMS
-Out: EC=0 DSX="0D0M30.00S"
+Out: EC=0 DSX="0D0M29.99S"
 In:  DSP=FIX2 DRM=5 AM=DMS FL_ASLIFT=0 RX=Real:"0.008331944444444444444444444444444444":DMS
-Out: EC=0 DSX="0D0M30.00S"
+Out: EC=0 DSX="0D0M29.99S"
 In:  DSP=FIX2 DRM=6 AM=DMS FL_ASLIFT=0 RX=Real:"0.008331944444444444444444444444444444":DMS
-Out: EC=0 DSX="0D0M30.00S"
-; Bug D1, fix in the next commit, not run: the stored angle is 29.99499... seconds, below the tie, and the D.MS route rounds it twice, so the line shows 30.00. The
-; cases below state one rounding of the stored angle, the seconds half up to two decimals whatever DRM: 29.99; they replace the cases above.
-;In:  DSP=FIX2 DRM=0 AM=DMS FL_ASLIFT=0 RX=Real:"0.008331944444444444444444444444444444":DMS
-;Out: EC=0 DSX="0D0M29.99S"
-;In:  DSP=FIX2 DRM=1 AM=DMS FL_ASLIFT=0 RX=Real:"0.008331944444444444444444444444444444":DMS
-;Out: EC=0 DSX="0D0M29.99S"
-;In:  DSP=FIX2 DRM=2 AM=DMS FL_ASLIFT=0 RX=Real:"0.008331944444444444444444444444444444":DMS
-;Out: EC=0 DSX="0D0M29.99S"
-;In:  DSP=FIX2 DRM=3 AM=DMS FL_ASLIFT=0 RX=Real:"0.008331944444444444444444444444444444":DMS
-;Out: EC=0 DSX="0D0M29.99S"
-;In:  DSP=FIX2 DRM=4 AM=DMS FL_ASLIFT=0 RX=Real:"0.008331944444444444444444444444444444":DMS
-;Out: EC=0 DSX="0D0M29.99S"
-;In:  DSP=FIX2 DRM=5 AM=DMS FL_ASLIFT=0 RX=Real:"0.008331944444444444444444444444444444":DMS
-;Out: EC=0 DSX="0D0M29.99S"
-;In:  DSP=FIX2 DRM=6 AM=DMS FL_ASLIFT=0 RX=Real:"0.008331944444444444444444444444444444":DMS
-;Out: EC=0 DSX="0D0M29.99S"
+Out: EC=0 DSX="0D0M29.99S"
 
 ; time line: truncated at TDISP 1 to 5, every decimal at TDISP 0
 Func: fnDisplayFormatTime
