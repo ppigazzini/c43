@@ -65,6 +65,38 @@ Nothing in the build catches a spelling slip. Check one locally before
 submitting, for example `aspell --lang=en_GB --mode=tex <file>` or
 `hunspell -d en_GB -t < <file>`.
 
+## What CI does with a documentation change
+
+The pipeline is gated by path, as a positive list in `.gitlab-ci.yml`:
+the firmware jobs run for `src/`, `res/`, `dep/`, the top-level
+`tools/` and the build files, and the `manual` job runs for
+`docs/manual/`, `docs/styles/`, `docs/tools/`, `docs/refdb47/data/` and
+`docs/refdb47/tools/`. A change to a note, or to this file, runs
+nothing.
+
+Two pipelines run for a branch with a merge request open, and they are
+gated differently.
+
+* The **push** pipeline compares against the previous push, so the list
+  above applies to it directly. A change under `docs/manual/`,
+  `docs/styles/`, `docs/tools/` or `docs/refdb47/` costs the one
+  `manual` job, and a change to a note or to this file creates no
+  pipeline at all.
+* The **merge request** pipeline compares the whole branch against
+  `master`, not against the previous push, so it runs every job that
+  any commit on the branch matches. A branch that touches
+  `.gitlab-ci.yml` therefore runs the full firmware build on every
+  push for as long as the merge request is open, because that file is
+  in both path lists.
+
+**Create a branch with `git push -o ci.skip`**, which skips both
+pipelines. GitLab has no previous state to compare a new branch with,
+so without it every rule matches.
+
+The checker scripts are in the list on purpose. A change to
+`docs/refdb47/tools/` can turn a clean document into a failing one, or
+the reverse, without a line of the document moving.
+
 ## Where the tree-specific guides are
 
 * The manual: [`manual/doc/authoring.md`](manual/doc/authoring.md) for
