@@ -18,7 +18,7 @@
   #define REAL_T_PTR(name, digits)     uint32_t _ ## name ## _data[REAL_SIZE_IN_BYTES(digits) / 4]; real_t *const name=(real_t *)_ ## name ## _data
   // cplx_t is two full reals and takes no digits: it cannot be shortened the way a real_t can. Its type comes from typeDefinitions.h, reached where the macro is used.
   // The frame form pairs with CPLX_T_ALLOC below: a function written against the pointer swaps storage by changing one word per declaration, with no change to its body.
-  // CPLX_T_ALLOC(X0) becomes CPLX_T_PTR(X0), the matching CPLX_T_FREE(X0) goes, and every X0->Real and CPLX(*X0) in the body stands as written.
+  // CPLX_T_ALLOC(X0) becomes CPLX_T_PTR(X0), the matching CPLX_T_FREE(X0) goes, and every X0 and X0->Real in the body stays as written.
   #define CPLX_T_PTR(name)             cplx_t _ ## name ## _data; cplx_t *const name=&_ ## name ## _data
 
   // malloc/free version

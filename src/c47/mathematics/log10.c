@@ -45,7 +45,7 @@ void logxyReal(const real_t *denom) {
       else {
         reallocateRegister(REGISTER_X, dtComplex34, 0, amNone);
         realDivide(const39_pi, denom, &a, &ctxtReal39);
-        convertComplexToResultRegister(const_plusInfinity, &a, REGISTER_X);
+        convertComplexPartsToResultRegister(const_plusInfinity, &a, REGISTER_X);
         return;
       }
     }
@@ -64,7 +64,7 @@ void logxyReal(const real_t *denom) {
       WP34S_Ln(&a, &a, &ctxtReal39);
       realDivide(&a, denom, &a, &ctxtReal39);
       realDivide(const39_pi, denom, &b, &ctxtReal39);
-      convertComplexToResultRegister(&a, &b, REGISTER_X);
+      convertComplexPartsToResultRegister(&a, &b, REGISTER_X);
       return;
     }
     else if(getSystemFlag(FLAG_SPCRES)) {
@@ -84,16 +84,16 @@ void logxyReal(const real_t *denom) {
 
 
 void logxyCplx(const real_t *denom) {
-  real_t a, b;
+  cplx_t x;
 
-  if(!getRegisterAsComplex(REGISTER_X, &a, &b)) {
+  if(!getRegisterAsComplex(REGISTER_X, &x)) {
     return;
   }
 
-  if(realIsZero(&a) && realIsZero(&b)) {
+  if(realIsZero(&x.Real) && realIsZero(&x.Imag)) {
     if(getSystemFlag(FLAG_SPCRES)) {
-      realSetMinusInfinity(&a);
-      realSetZero(&b);
+      realSetMinusInfinity(&x.Real);
+      realSetZero(&x.Imag);
     }
     else {
       displayCalcErrorMessage(ERROR_ARG_EXCEEDS_FUNCTION_DOMAIN, ERR_REGISTER_LINE);
@@ -104,12 +104,12 @@ void logxyCplx(const real_t *denom) {
     }
   }
   else {
-    realRectangularToPolar(&a, &b, &a, &b, &ctxtReal39);
-    WP34S_Ln(&a, &a, &ctxtReal39);
-    realDivide(&a, denom, &a, &ctxtReal39);
-    realDivide(&b, denom, &b, &ctxtReal39);
+    realRectangularToPolar(&x, &x.Mag, &x.Arg, &ctxtReal39);
+    WP34S_Ln(&x.Mag, &x.Real, &ctxtReal39);
+    realDivide(&x.Real, denom, &x.Real, &ctxtReal39);
+    realDivide(&x.Imag, denom, &x.Imag, &ctxtReal39);
   }
-  convertComplexToResultRegister(&a, &b, REGISTER_X);
+  convertComplexToResultRegister(&x, REGISTER_X);
 }
 
 

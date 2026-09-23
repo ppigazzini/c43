@@ -26,7 +26,7 @@ static void wPosReal(void) {
     realCopy(&x, &z.Real);
     realSetZero(&z.Imag);
     WP34S_ComplexLambertW(&z, &z, &ctxtReal39);
-    convertComplexToResultRegister(CPLX(z), REGISTER_X);
+    convertComplexToResultRegister(&z, REGISTER_X);
   }
   else {
     displayCalcErrorMessage(ERROR_ARG_EXCEEDS_FUNCTION_DOMAIN, ERR_REGISTER_LINE);
@@ -39,12 +39,12 @@ static void wPosReal(void) {
 static void wPosCplx(void) {
   cplx_t x, res;
 
-  if(!getRegisterAsComplex(REGISTER_X, CPLX(x))) {
+  if(!getRegisterAsComplex(REGISTER_X, &x)) {
     return;
   }
 
   WP34S_ComplexLambertW(&x, &res, &ctxtReal39);
-  convertComplexToResultRegister(CPLX(res), REGISTER_X);
+  convertComplexToResultRegister(&res, REGISTER_X);
 }
 
 /********************************************//**

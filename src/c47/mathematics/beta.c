@@ -102,12 +102,12 @@ static bool_t realBeta(real_t *x, real_t *y, real_t *r, realContext_t *realConte
 static void betaComplex(void) {
   cplx_t x, y, r;
 
-  if(!getRegisterAsComplex(REGISTER_X, CPLX(x)) || !getRegisterAsComplex(REGISTER_Y, CPLX(y))) {
+  if(!getRegisterAsComplex(REGISTER_X, &x) || !getRegisterAsComplex(REGISTER_Y, &y)) {
     return;
   }
 
   if(complexBeta(&x, &y, &r, &ctxtReal75)) {
-    convertComplexToResultRegister(CPLX(r), REGISTER_X);
+    convertComplexToResultRegister(&r, REGISTER_X);
   }
 }
 

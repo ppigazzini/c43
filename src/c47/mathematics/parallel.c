@@ -50,7 +50,7 @@ static void doParallelComplex(void) {
   cplx_t y, x, product, sum;
 
   // y || x = xy / (x + y)
-  if(!getRegisterAsComplex(REGISTER_X, CPLX(x)) || !getRegisterAsComplex(REGISTER_Y, CPLX(y))) {
+  if(!getRegisterAsComplex(REGISTER_X, &x) || !getRegisterAsComplex(REGISTER_Y, &y)) {
     return;
   }
 
@@ -60,7 +60,7 @@ static void doParallelComplex(void) {
     realAdd(&y.Imag, &x.Imag, &sum.Imag, &ctxtReal75);
     divComplexComplex(&product, &sum, &x, &ctxtReal75);
   }
-  convertComplexToResultRegister(CPLX(x), REGISTER_X);
+  convertComplexToResultRegister(&x, REGISTER_X);
 }
 
 /********************************************//**

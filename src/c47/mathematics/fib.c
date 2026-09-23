@@ -109,7 +109,7 @@ static void fibReal(void) {
 static void fibCplx(void) {
   cplx_t x;
 
-  if(!getRegisterAsComplex(REGISTER_X,  CPLX(x))) {
+  if(!getRegisterAsComplex(REGISTER_X,  &x)) {
     return;
   }
 
@@ -120,7 +120,7 @@ static void fibCplx(void) {
     FibonacciComplex(&x, &x, &ctxtReal39);
   }
 
-  convertComplexToResultRegister(CPLX(x), REGISTER_X);
+  convertComplexToResultRegister(&x, REGISTER_X);
 }
 
 /********************************************//**

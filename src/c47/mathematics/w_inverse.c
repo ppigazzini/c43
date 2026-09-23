@@ -21,12 +21,12 @@ static void wInvReal(void) {
 static void wInvCplx(void) {
   cplx_t x, res;
 
-  if(!getRegisterAsComplex(REGISTER_X, CPLX(x))) {
+  if(!getRegisterAsComplex(REGISTER_X, &x)) {
     return;
   }
 
   WP34S_InverseComplexW(&x, &res, &ctxtReal39);
-  convertComplexToResultRegister(CPLX(res), REGISTER_X);
+  convertComplexToResultRegister(&res, REGISTER_X);
 }
 
 /********************************************//**

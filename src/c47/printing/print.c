@@ -930,23 +930,23 @@ static void _real34ToPrintString(real34_t *real34, uint16_t amMode, char *realSt
 
 static void _complex34ToPrintString(real34_t *registReal34, real34_t *registImag34, uint16_t tagAngle, uint16_t tagPolar, char *realString) {
   int16_t max_len = 17;
-  real_t real, imagIc;
+  cplx_t z;
   real34_t real34, imag34;
 
   if(tagPolar) {  // polar mode
     temporaryFlagPolar = true;
-    real34ToReal(registReal34, &real);
-    real34ToReal(registImag34, &imagIc);
+    real34ToReal(registReal34, &z.Real);
+    real34ToReal(registImag34, &z.Imag);
 
     decContext c = ctxtReal39;
-    int maxExponent = max(real.exponent + real.digits, imagIc.exponent + imagIc.digits);
+    int maxExponent = max(z.Real.exponent + z.Real.digits, z.Imag.exponent + z.Imag.digits);
     c.digits = (SHOWMODE ? 39 : max(0, maxExponent) + NUMBER_OF_DISPLAY_REAL_CONTEXT_DIGITS + 2); //add 2 guard digits for Taylor etc.
-    realRectangularToPolar(&real, &imagIc, &real, &imagIc, &c); // imagIc in radian
+    realRectangularToPolar(&z, &z.Mag, &z.Arg, &c); // imagIc in radian
     c.digits = (SHOWMODE ? 39 : 3 + NUMBER_OF_DISPLAY_REAL_CONTEXT_DIGITS); //converting from radians to grad is the worst, i.e. x 2E2 / pi, which requires 3 digits accuarcy more
-    convertAngleFromTo(&imagIc, amRadian, tagAngle, &c);
+    convertAngleFromTo(&z.Arg, amRadian, tagAngle, &c);
 
-    realToReal34(&real, &real34);
-    realToReal34(&imagIc, &imag34);
+    realToReal34(&z.Mag, &real34);
+    realToReal34(&z.Arg, &imag34);
   }
   else { // rectangular mode
     real34Copy(registReal34, &real34);

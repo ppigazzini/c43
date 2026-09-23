@@ -32,12 +32,12 @@ void integerPartReal(enum rounding mode) {
 }
 
 void integerPartCplx(enum rounding mode) {
-  real_t a, b;
+  cplx_t x;
 
-  if(getRegisterAsComplex(REGISTER_X, &a, &b)) {
-    doIP(&a, mode);
-    doIP(&b, mode);
-    convertComplexToResultRegister(&a, &b, REGISTER_X);
+  if(getRegisterAsComplex(REGISTER_X, &x)) {
+    doIP(&x.Real, mode);
+    doIP(&x.Imag, mode);
+    convertComplexToResultRegister(&x, REGISTER_X);
   }
 }
 

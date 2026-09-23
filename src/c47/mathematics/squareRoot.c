@@ -17,7 +17,7 @@ static void sqrtShoI(void) {
     reallocateRegister(REGISTER_X, dtComplex34, 0, amNone);
     realSetPositiveSign(&a);
     realSquareRoot(&a, &a, &ctxtReal39);
-    convertComplexToResultRegister(const_0, &a, REGISTER_X);
+    convertComplexPartsToResultRegister(const_0, &a, REGISTER_X);
   }
   else {
     *(REGISTER_SHORT_INTEGER_DATA(REGISTER_X)) = WP34S_intSqrt(*(REGISTER_SHORT_INTEGER_DATA(REGISTER_X)));
@@ -48,7 +48,7 @@ static void sqrtReal(void) {
   else if(getFlag(FLAG_CPXRES)) {
     realSetPositiveSign(&a);
     realSquareRoot(&a, &a, &ctxtReal39);
-    convertComplexToResultRegister(const_0, &a, REGISTER_X);
+    convertComplexPartsToResultRegister(const_0, &a, REGISTER_X);
   }
   else {
     displayCalcErrorMessage(ERROR_ARG_EXCEEDS_FUNCTION_DOMAIN, ERR_REGISTER_LINE);
@@ -116,9 +116,9 @@ static  void sqrtLonI(void) {
 static void sqrtCplx(void) {
   cplx_t a;
 
-  if(getRegisterAsComplex(REGISTER_X, CPLX(a))) {
+  if(getRegisterAsComplex(REGISTER_X, &a)) {
     sqrtComplex(&a, &a, &ctxtReal39);
-    convertComplexToResultRegister(CPLX(a), REGISTER_X);
+    convertComplexToResultRegister(&a, REGISTER_X);
   }
 }
 
@@ -135,10 +135,10 @@ void sqrtComplex(const cplx_t *z, cplx_t *res, realContext_t *realContext) {
     realSetZero(&res->Imag);
   }
   else {
-    realRectangularToPolar(CPLX(*z), CPLX(*res), realContext);
-    realSquareRoot(&res->Real, &res->Real, realContext);
-    realMultiply(&res->Imag, const_1on2, &res->Imag, realContext);
-    realPolarToRectangular(CPLX(*res), CPLX(*res), realContext);
+    realRectangularToPolar(z, &res->Mag, &res->Arg, realContext);
+    realSquareRoot(&res->Mag, &res->Mag, realContext);
+    realMultiply(&res->Arg, const_1on2, &res->Arg, realContext);
+    realPolarToRectangular(&res->Mag, &res->Arg, res, realContext);
   }
 }
 

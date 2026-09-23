@@ -77,12 +77,12 @@ static void expM1Real(void) {
 static void expM1Cplx(void) {
   cplx_t z;
 
-  if(!getRegisterAsComplex(REGISTER_X, CPLX(z))) {
+  if(!getRegisterAsComplex(REGISTER_X, &z)) {
     return;
   }
 
   expM1Complex(&z, &z, &ctxtReal75);
-  convertComplexToResultRegister(CPLX(z), REGISTER_X);
+  convertComplexToResultRegister(&z, REGISTER_X);
 }
 
 

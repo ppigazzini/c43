@@ -67,17 +67,17 @@ void fnCheckMatrixSquare(uint16_t unusedButMandatoryParameter) {
 }
 
 void fnCheckForZero(uint16_t mode) {
-  real_t xReal, xImag;
+  cplx_t x;
   bool_t cmplx;
-  if(!getRegisterAsComplexOrAnyRealQuiet(REGISTER_X, &xReal, &xImag, &cmplx)) {
+  if(!getRegisterAsComplexOrAnyRealQuiet(REGISTER_X, &x, &cmplx)) {
     compareTypeErrorX();
     return;
   }
   switch(mode) {
-    case ITM_ISREZQ  : SET_TI_TRUE_FALSE(realIsZero(&xReal)); break;
-    case ITM_ISIMZQ  : SET_TI_TRUE_FALSE(realIsZero(&xImag)); break;
-    case ITM_ISRENZQ : SET_TI_TRUE_FALSE(!realIsZero(&xReal));break;
-    case ITM_ISIMNZQ : SET_TI_TRUE_FALSE(!realIsZero(&xImag));break;
+    case ITM_ISREZQ  : SET_TI_TRUE_FALSE(realIsZero(&x.Real)); break;
+    case ITM_ISIMZQ  : SET_TI_TRUE_FALSE(realIsZero(&x.Imag)); break;
+    case ITM_ISRENZQ : SET_TI_TRUE_FALSE(!realIsZero(&x.Real));break;
+    case ITM_ISIMNZQ : SET_TI_TRUE_FALSE(!realIsZero(&x.Imag));break;
     default:;
   }
 }

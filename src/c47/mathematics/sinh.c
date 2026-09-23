@@ -35,27 +35,28 @@ void sinhCoshReal(trigType_t trigType) {
 
 
 void sinhCoshCplx(trigType_t trigType) {
-  real_t a, b, sinha, cosha, sinb, cosb;
+  real_t sinha, cosha, sinb, cosb;
+  cplx_t x;
 
-  if(!getRegisterAsComplex(REGISTER_X, &a, &b)) {
+  if(!getRegisterAsComplex(REGISTER_X, &x)) {
     return;
   }
 
-  WP34S_SinhCosh(&a, &sinha, &cosha, &ctxtReal39);
-  C47_WP34S_Cvt2RadSinCosTan(&b, amRadian, &sinb, &cosb, NULL, &ctxtReal39);
+  WP34S_SinhCosh(&x.Real, &sinha, &cosha, &ctxtReal39);
+  C47_WP34S_Cvt2RadSinCosTan(&x.Imag, amRadian, &sinb, &cosb, NULL, &ctxtReal39);
 
   if(trigType == trigSin) {
     // sinh(a + i b) = sinh(a) cos(b) + i cosh(a) sin(b)
-    realMultiply(&sinha, &cosb, &a, &ctxtReal39);
-    realMultiply(&cosha, &sinb, &b, &ctxtReal39);
+    realMultiply(&sinha, &cosb, &x.Real, &ctxtReal39);
+    realMultiply(&cosha, &sinb, &x.Imag, &ctxtReal39);
   }
   else {
     // cosh(a + i b) = cosh(a) cos(b) + i sinh(a) sin(b)
-    realMultiply(&cosha, &cosb, &a, &ctxtReal39);
-    realMultiply(&sinha, &sinb, &b, &ctxtReal39);
+    realMultiply(&cosha, &cosb, &x.Real, &ctxtReal39);
+    realMultiply(&sinha, &sinb, &x.Imag, &ctxtReal39);
   }
 
-  convertComplexToResultRegister(&a, &b, REGISTER_X);
+  convertComplexToResultRegister(&x, REGISTER_X);
 }
 
 

@@ -32,13 +32,13 @@ static void tanhCplx(void) {
   cplx_t x;
   cplx_t r;
 
-  if(!getRegisterAsComplex(REGISTER_X, CPLX(x))) {
+  if(!getRegisterAsComplex(REGISTER_X, &x)) {
     return;
   }
 
   TanhComplex(&x, &r, &ctxtReal39);
 
-  convertComplexToResultRegister(CPLX(r), REGISTER_X);
+  convertComplexToResultRegister(&r, REGISTER_X);
 }
 
 

@@ -51,14 +51,15 @@ void lnP1Complex(const cplx_t *z, cplx_t *ln, realContext_t *realContext) {
   }
   else {
     /* No numeric problems, so just do this directly */
-    realAdd(&z->Real, const_1, &r, realContext);
-    if(realIsZero(&r) && realIsZero(&z->Imag)) {
+    realAdd(&z->Real, const_1, &term.Real, realContext);  // term = 1 + z
+    realCopy(&z->Imag, &term.Imag);
+    if(realIsZero(&term.Real) && realIsZero(&term.Imag)) {
       realSetMinusInfinity(&ln->Real);
       realSetZero(&ln->Imag);
     }
     else {
-      realRectangularToPolar(&r, &z->Imag, CPLX(*ln), realContext);
-      WP34S_Ln(&ln->Real, &ln->Real, realContext);
+      realRectangularToPolar(&term, &ln->Mag, &ln->Arg, realContext);
+      WP34S_Ln(&ln->Mag, &ln->Real, realContext);
     }
   }
   realAdd(&z->Real, const_1, &r, realContext);
@@ -100,7 +101,7 @@ static void lnP1Real(void) {
         realSetPlusInfinity(&x);
       }
       else {
-        convertComplexToResultRegister(const_plusInfinity, const39_pi, REGISTER_X);
+        convertComplexPartsToResultRegister(const_plusInfinity, const39_pi, REGISTER_X);
         return;
       }
     }
@@ -119,7 +120,7 @@ static void lnP1Real(void) {
       realCopy(&arg, &z.Real);
       realSetZero(&z.Imag);
       lnP1Complex(&z, &z, &ctxtReal75);
-      convertComplexToResultRegister(&z.Real, const39_pi, REGISTER_X);
+      convertComplexPartsToResultRegister(&z.Real, const39_pi, REGISTER_X);
       return;
     }
     else if(getSystemFlag(FLAG_SPCRES)) {
@@ -141,7 +142,7 @@ static void lnP1Real(void) {
 static void lnP1Cplx(void) {
   cplx_t x;
 
-  if(!getRegisterAsComplex(REGISTER_X, CPLX(x))) {
+  if(!getRegisterAsComplex(REGISTER_X, &x)) {
     return;
   }
 
@@ -161,7 +162,7 @@ static void lnP1Cplx(void) {
   else {
     lnP1Complex(&x, &x, &ctxtReal75);
   }
-  convertComplexToResultRegister(CPLX(x), REGISTER_X);
+  convertComplexToResultRegister(&x, REGISTER_X);
 }
 
 

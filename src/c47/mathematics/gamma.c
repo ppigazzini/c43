@@ -82,7 +82,7 @@ static void lnGammaReal(void) {
         WP34S_Ln(&xReal, &xReal, &ctxtReal39);
         realToIntegralValue(&xImag, &xImag, DEC_ROUND_FLOOR, &ctxtReal39);
         realMultiply(&xImag, const39_pi, &xImag, &ctxtReal39);
-        convertComplexToResultRegister(&xReal, &xImag, REGISTER_X);
+        convertComplexPartsToResultRegister(&xReal, &xImag, REGISTER_X);
       }
       else { // Domain error
         displayCalcErrorMessage(ERROR_ARG_EXCEEDS_FUNCTION_DOMAIN, ERR_REGISTER_LINE);
@@ -104,11 +104,11 @@ end:
 static void gammaCplx(void) {
   cplx_t z;
 
-  if(!getRegisterAsComplex(REGISTER_X, CPLX(z))) {
+  if(!getRegisterAsComplex(REGISTER_X, &z)) {
     return;
   }
   WP34S_ComplexGamma(&z, &z, &ctxtReal39);
-  convertComplexToResultRegister(CPLX(z), REGISTER_X);
+  convertComplexToResultRegister(&z, REGISTER_X);
 }
 
 
@@ -163,11 +163,11 @@ void complexLnGamma(const cplx_t *x, cplx_t *r, realContext_t *realContext) {
 static void lnGammaCplx(void) {
   cplx_t z, r;
 
-  if(!getRegisterAsComplex(REGISTER_X, CPLX(z))) {
+  if(!getRegisterAsComplex(REGISTER_X, &z)) {
     return;
   }
   complexLnGamma(&z, &r, &ctxtReal39);
-  convertComplexToResultRegister(CPLX(r), REGISTER_X);
+  convertComplexToResultRegister(&r, REGISTER_X);
 }
 
 

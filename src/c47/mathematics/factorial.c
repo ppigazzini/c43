@@ -132,10 +132,10 @@ static void factReal(void) {
 static void factCplx(void) {
   cplx_t z;
 
-  if(getRegisterAsComplex(REGISTER_X, CPLX(z))) {
+  if(getRegisterAsComplex(REGISTER_X, &z)) {
     realAdd(&z.Real, const_1, &z.Real, &ctxtReal39);
     WP34S_ComplexGamma(&z, &z, &ctxtReal39);
-    convertComplexToResultRegister(CPLX(z), REGISTER_X);
+    convertComplexToResultRegister(&z, REGISTER_X);
   }
 }
 

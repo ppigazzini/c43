@@ -81,7 +81,7 @@ static void zeta_calc_complex(cplx_t *reg45, const cplx_t *reg67, realContext_t 
   WP34S_ExpM1(&qp.Imag, &reg1, realContext);
   realMinus(&reg67->Imag, &qp.Imag, realContext);
   realMultiply(&qp.Imag, const39_ln2, &qp.Imag, realContext);
-  realPolarToRectangular(const_1, &qp.Imag, CPLX(qp), realContext);
+  realPolarToRectangular(const_1, &qp.Imag, &qp, realContext);
   realSubtract(&qp.Real, const_1, &sr.Imag, realContext);
   realMultiply(&qp.Real, &reg1, &qp.Real, realContext);
   realMultiply(&reg1, &qp.Imag, &sr.Real, realContext);
@@ -153,7 +153,7 @@ static void doRealZeta(void) {
 static void doComplexZeta(void) {
   cplx_t x, r;
 
-  if(!getRegisterAsComplex(REGISTER_X, CPLX(x))) {
+  if(!getRegisterAsComplex(REGISTER_X, &x)) {
     return;
   }
 
@@ -162,7 +162,7 @@ static void doComplexZeta(void) {
   }
 
   ComplexZeta(&x, &r, &ctxtReal39);
-  convertComplexToResultRegister(CPLX(r), REGISTER_X);
+  convertComplexToResultRegister(&r, REGISTER_X);
 }
 #endif // OPTION_ZETA_BETA
 

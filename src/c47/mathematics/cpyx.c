@@ -265,14 +265,14 @@ static void cpyxCplx(uint16_t combOrPerm) {
   cplx_t x, y;
   cplx_t t;
 
-  if(!getRegisterAsComplex(REGISTER_X, CPLX(x)) || !getRegisterAsComplex(REGISTER_Y, CPLX(y))) {
+  if(!getRegisterAsComplex(REGISTER_X, &x) || !getRegisterAsComplex(REGISTER_Y, &y)) {
     return;
   }
 
   (combOrPerm == CP_COMBINATION) ? cyxCplx(&y, &x, &t, &ctxtReal39)
                                  : pyxCplx(&y, &x, &t, &ctxtReal39);
 
-  convertComplexToResultRegister(CPLX(t), REGISTER_X);
+  convertComplexToResultRegister(&t, REGISTER_X);
 }
 
 //=============================================================================

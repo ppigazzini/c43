@@ -51,18 +51,19 @@ void fnUnitVector(uint16_t unusedButMandatoryParameter) {
 
 
 void unitVectorCplx(void) {
-  real_t a, b, norm;
+  real_t norm;
+  cplx_t x;
 
-  real34ToReal(REGISTER_REAL34_DATA(REGISTER_X), &a);
-  real34ToReal(REGISTER_IMAG34_DATA(REGISTER_X), &b);
+  real34ToReal(REGISTER_REAL34_DATA(REGISTER_X), &x.Real);
+  real34ToReal(REGISTER_IMAG34_DATA(REGISTER_X), &x.Imag);
 
-  realMultiply(&a, &a, &norm, &ctxtReal39);
-  realFMA(&b, &b, &norm, &norm, &ctxtReal39);
+  realMultiply(&x.Real, &x.Real, &norm, &ctxtReal39);
+  realFMA(&x.Imag, &x.Imag, &norm, &norm, &ctxtReal39);
   realSquareRoot(&norm, &norm, &ctxtReal39);
-  realDivide(&a, &norm, &a, &ctxtReal39);
-  realDivide(&b, &norm, &b, &ctxtReal39);
+  realDivide(&x.Real, &norm, &x.Real, &ctxtReal39);
+  realDivide(&x.Imag, &norm, &x.Imag, &ctxtReal39);
 
-  convertComplexToResultRegister(&a, &b, REGISTER_X);
+  convertComplexToResultRegister(&x, REGISTER_X);
 }
 
 

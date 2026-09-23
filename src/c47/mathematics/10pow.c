@@ -99,23 +99,24 @@ static void tenPowReal(void) {
 
 
 void intPowCplx(const real_t *lnBase) {
-  real_t a, b, factor;
+  real_t factor;
+  cplx_t x;
 
-  if(!getRegisterAsComplex(REGISTER_X, &a, &b)) {
+  if(!getRegisterAsComplex(REGISTER_X, &x)) {
     return;
   }
 
   // ln(10) * (a + bi) --> (a + bi)
-  realMultiply(lnBase, &a, &a, &ctxtReal39);
-  realMultiply(lnBase, &b, &b, &ctxtReal39);
+  realMultiply(lnBase, &x.Real, &x.Real, &ctxtReal39);
+  realMultiply(lnBase, &x.Imag, &x.Imag, &ctxtReal39);
 
   // exp(ln(10) * (a + bi)) --> (a + bi)
-  realExp(&a, &factor, &ctxtReal39);
-  realPolarToRectangular(const_1, &b, &a, &b, &ctxtReal39);
-  realMultiply(&factor, &a, &a, &ctxtReal39);
-  realMultiply(&factor, &b, &b, &ctxtReal39);
+  realExp(&x.Real, &factor, &ctxtReal39);
+  realPolarToRectangular(const_1, &x.Imag, &x, &ctxtReal39);
+  realMultiply(&factor, &x.Real, &x.Real, &ctxtReal39);
+  realMultiply(&factor, &x.Imag, &x.Imag, &ctxtReal39);
 
-  convertComplexToResultRegister(&a, &b, REGISTER_X);
+  convertComplexToResultRegister(&x, REGISTER_X);
 }
 
 static void tenPowCplx(void) {

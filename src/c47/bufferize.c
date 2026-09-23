@@ -2325,17 +2325,17 @@ TO_QSPI static const numStr NumMsg[] = { { "^0" }, { "^1" }, { "^2" }, { "^3" },
         real34SetZero(dest_i);
       }
       else {
-        real_t magnitude, theta;
-        real34ToReal(dest_r, &magnitude);
-        real34ToReal(dest_i, &theta);
-        convertAngleFromTo(&theta, currentAngularMode, amRadian, &ctxtReal39);
-        if(realCompareLessThan(&magnitude, const_0)) {
-          realSetPositiveSign(&magnitude);
-          realAdd(&theta, const39_pi, &theta, &ctxtReal39);
+        cplx_t z;
+        real34ToReal(dest_r, &z.Mag);
+        real34ToReal(dest_i, &z.Arg);
+        convertAngleFromTo(&z.Arg, currentAngularMode, amRadian, &ctxtReal39);
+        if(realCompareLessThan(&z.Mag, const_0)) {
+          realSetPositiveSign(&z.Mag);
+          realAdd(&z.Arg, const39_pi, &z.Arg, &ctxtReal39);
         }
-        realPolarToRectangular(&magnitude, &theta, &magnitude, &theta, &ctxtReal39); // theta in radian
-        realToReal34(&magnitude, dest_r);
-        realToReal34(&theta,     dest_i);
+        realPolarToRectangular(&z.Mag, &z.Arg, &z, &ctxtReal39); // theta in radian
+        realToReal34(&z.Real, dest_r);
+        realToReal34(&z.Imag, dest_i);
       }
       fnToPolar2(0);
     }

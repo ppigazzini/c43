@@ -9,7 +9,8 @@
 
 void fnBesselJ(uint16_t unusedButMandatoryParameter) {
 #if defined(OPTION_BESSEL)
-  real_t x, n, r, a;
+  real_t x, n;
+  cplx_t res;
 
   if(!saveLastX()) {
     return;
@@ -17,18 +18,18 @@ void fnBesselJ(uint16_t unusedButMandatoryParameter) {
 
  if(getRegisterAsReal(REGISTER_X, &x) && getRegisterAsReal(REGISTER_Y, &n)) {
     if(realIsAnInteger(&n) || (!realIsNegative(&x))) {
-      WP34S_BesselJ(&n, &x, &r, &ctxtReal75);
+      WP34S_BesselJ(&n, &x, &res.Real, &ctxtReal75);
       reallocateRegister(REGISTER_X, dtReal34, 0, amNone);
-      convertRealToReal34ResultRegister(&r, REGISTER_X);
+      convertRealToReal34ResultRegister(&res.Real, REGISTER_X);
     }
     else if(getSystemFlag(FLAG_CPXRES)) { // Real -> Complex
       realSetPositiveSign(&x);
-      WP34S_BesselJ(&n, &x, &r, &ctxtReal75);
-      WP34S_Mod(&n, const_2, &a, &ctxtReal75);
-      realMultiply(&a, const39_pi, &a, &ctxtReal75);
-      realPolarToRectangular(&r, &a, &r, &a, &ctxtReal75);
+      WP34S_BesselJ(&n, &x, &res.Mag, &ctxtReal75);
+      WP34S_Mod(&n, const_2, &res.Arg, &ctxtReal75);
+      realMultiply(&res.Arg, const39_pi, &res.Arg, &ctxtReal75);
+      realPolarToRectangular(&res.Mag, &res.Arg, &res, &ctxtReal75);
       reallocateRegister(REGISTER_X, dtComplex34, 0, amNone);
-      convertComplexToResultRegister(&r, &a, REGISTER_X);
+      convertComplexToResultRegister(&res, REGISTER_X);
     }
     else {
       displayCalcErrorMessage(ERROR_ARG_EXCEEDS_FUNCTION_DOMAIN, ERR_REGISTER_LINE);
@@ -44,7 +45,8 @@ void fnBesselJ(uint16_t unusedButMandatoryParameter) {
 
 void fnBesselY(uint16_t unusedButMandatoryParameter) {
 #if defined(OPTION_BESSEL)
-  real_t x, n, r, a, b, c;
+  real_t x, n, b, c;
+  cplx_t res;
 
   if(!saveLastX()) {
     return;
@@ -52,26 +54,26 @@ void fnBesselY(uint16_t unusedButMandatoryParameter) {
 
   if(getRegisterAsReal(REGISTER_X, &x) && getRegisterAsReal(REGISTER_Y, &n)) {
     if(!realIsNegative(&x)) {
-      WP34S_BesselY(&n, &x, &r, &ctxtReal75);
+      WP34S_BesselY(&n, &x, &res.Real, &ctxtReal75);
       reallocateRegister(REGISTER_X, dtReal34, 0, amNone);
-      convertRealToReal34ResultRegister(&r, REGISTER_X);
+      convertRealToReal34ResultRegister(&res.Real, REGISTER_X);
     }
     else if(getSystemFlag(FLAG_CPXRES)) { // Real -> Complex
       realSetPositiveSign(&x);
-      WP34S_BesselY(&n, &x, &r, &ctxtReal75);
-      WP34S_Mod(&n, const_2, &a, &ctxtReal75);
-      realMultiply(&a, const39_pi, &b, &ctxtReal75);
-      realMinus(&b, &a, &ctxtReal75);
-      realPolarToRectangular(&r, &a, &r, &a, &ctxtReal75);
+      WP34S_BesselY(&n, &x, &res.Mag, &ctxtReal75);
+      WP34S_Mod(&n, const_2, &res.Arg, &ctxtReal75);
+      realMultiply(&res.Arg, const39_pi, &b, &ctxtReal75);
+      realMinus(&b, &res.Arg, &ctxtReal75);
+      realPolarToRectangular(&res.Mag, &res.Arg, &res, &ctxtReal75);
 
       C47_WP34S_Cvt2RadSinCosTan(&b, amRadian, NULL, &b, NULL, &ctxtReal75);
       WP34S_BesselJ(&n, &x, &c, &ctxtReal75);
       realMultiply(&b, &c, &b, &ctxtReal75);
       realAdd(&b, &b, &b, &ctxtReal75);
-      realAdd(&a, &b, &a, &ctxtReal75);
+      realAdd(&res.Imag, &b, &res.Imag, &ctxtReal75);
 
       reallocateRegister(REGISTER_X, dtComplex34, 0, amNone);
-      convertComplexToResultRegister(&r, &a, REGISTER_X);
+      convertComplexToResultRegister(&res, REGISTER_X);
     }
     else {
       displayCalcErrorMessage(ERROR_ARG_EXCEEDS_FUNCTION_DOMAIN, ERR_REGISTER_LINE);

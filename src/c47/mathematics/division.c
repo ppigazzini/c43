@@ -455,7 +455,7 @@ void divLonICplx(void) {
 
   divRealComplex(&y, &x, &x, &ctxtReal39);
 
-  convertComplexToResultRegister(CPLX(x), REGISTER_X);
+  convertComplexToResultRegister(&x, REGISTER_X);
 }
 
 
@@ -467,17 +467,18 @@ void divLonICplx(void) {
  * \return void
  ***********************************************/
 void divCplxLonI(void) {
-  real_t a, b, c;
+  real_t c;
+  cplx_t y;
 
-  real34ToReal(REGISTER_REAL34_DATA(REGISTER_Y), &a);
-  real34ToReal(REGISTER_IMAG34_DATA(REGISTER_Y), &b);
+  real34ToReal(REGISTER_REAL34_DATA(REGISTER_Y), &y.Real);
+  real34ToReal(REGISTER_IMAG34_DATA(REGISTER_Y), &y.Imag);
   convertLongIntegerRegisterToReal(REGISTER_X, &c, &ctxtReal39);
 
-  realDivide(&a, &c, &a, &ctxtReal39);
-  realDivide(&b, &c, &b, &ctxtReal39);
+  realDivide(&y.Real, &c, &y.Real, &ctxtReal39);
+  realDivide(&y.Imag, &c, &y.Imag, &ctxtReal39);
 
   reallocateRegister(REGISTER_X, dtComplex34, 0, amNone);
-  convertComplexToResultRegister(&a, &b, REGISTER_X);
+  convertComplexToResultRegister(&y, REGISTER_X);
 }
 
 
@@ -1361,7 +1362,7 @@ void divShoICplx(void) {
 
   divRealComplex(&y, &x, &x, &ctxtReal39);
 
-  convertComplexToResultRegister(CPLX(x), REGISTER_X);
+  convertComplexToResultRegister(&x, REGISTER_X);
 }
 
 
@@ -1467,7 +1468,7 @@ void divRealCplx(void) {
 
   divRealComplex(&y, &x, &x, &ctxtReal39);
 
-  convertComplexToResultRegister(CPLX(x), REGISTER_X);
+  convertComplexToResultRegister(&x, REGISTER_X);
 }
 
 
@@ -1507,5 +1508,5 @@ void divCplxCplx(void) {
 
   divComplexComplex(&y, &x, &x, &ctxtReal39);
 
-  convertComplexToResultRegister(CPLX(x), REGISTER_X);
+  convertComplexToResultRegister(&x, REGISTER_X);
 }

@@ -50,13 +50,13 @@ static void tanCplx(void) {
 
   cplx_t x;
 
-  if(!getRegisterAsComplex(REGISTER_X, CPLX(x))) {
+  if(!getRegisterAsComplex(REGISTER_X, &x)) {
     return;
   }
 
   TanComplex(&x, &x, &ctxtReal51);
 
-  convertComplexToResultRegister(CPLX(x), REGISTER_X);
+  convertComplexToResultRegister(&x, REGISTER_X);
 }
 
 uint8_t TanComplex(const cplx_t *x, cplx_t *r, realContext_t *realContext) {

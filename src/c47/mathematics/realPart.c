@@ -27,10 +27,10 @@ static void realPartCxma(void) {
 
 
 static void realPartCplx(void) {
-  real_t a, b;
+  cplx_t x;
 
-  if(getRegisterAsComplex(REGISTER_X, &a, &b)) {
-    convertRealToResultRegister(&a, REGISTER_X, amNone);
+  if(getRegisterAsComplex(REGISTER_X, &x)) {
+    convertRealToResultRegister(&x.Real, REGISTER_X, amNone);
   }
 }
 

@@ -72,13 +72,13 @@ static void sqrt1Px2Real(void) {
 static void sqrt1Px2Cplx(void) {
   cplx_t z;
 
-  if(!getRegisterAsComplex(REGISTER_X, CPLX(z))) {
+  if(!getRegisterAsComplex(REGISTER_X, &z)) {
     return;
   }
 
   sqrt1Px2Complex(&z, &z, &ctxtReal75);
 
-  convertComplexToResultRegister(CPLX(z), REGISTER_X);
+  convertComplexToResultRegister(&z, REGISTER_X);
 }
 
 

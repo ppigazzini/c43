@@ -48,12 +48,12 @@ void chsReal(void) {
 }
 
 void chsCplx(void) {
-  real_t a, b;
+  cplx_t x;
 
-  if(getRegisterAsComplex(REGISTER_X, &a, &b)) {
-    chsZeroCheck(&a);
-    chsZeroCheck(&b);
-    convertComplexToResultRegister(&a, &b, REGISTER_X);
+  if(getRegisterAsComplex(REGISTER_X, &x)) {
+    chsZeroCheck(&x.Real);
+    chsZeroCheck(&x.Imag);
+    convertComplexToResultRegister(&x, REGISTER_X);
   }
 }
 

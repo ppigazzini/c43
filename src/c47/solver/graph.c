@@ -2001,8 +2001,8 @@ void graph_stat(uint16_t unusedButMandatoryParameter) {
     return realIsZero(a) || realCompareAbsLessThan(a, tol);
   }
 
-  static inline bool_t check2RealZeroTol(const real_t *a, const real_t *b, const real_t *tol) {
-    return checkRealZeroTol(a, tol) && checkRealZeroTol(b, tol);
+  static inline bool_t checkComplexZeroTol(const cplx_t *z, const real_t *tol) {
+    return checkRealZeroTol(&z->Real, tol) && checkRealZeroTol(&z->Imag, tol);
   }
 
   static void divFunctionComplex(const cplx_t *a, const cplx_t *b, cplx_t *res) {
@@ -2076,11 +2076,11 @@ void graph_stat(uint16_t unusedButMandatoryParameter) {
 
 
 #if defined(PC_BUILD) //&& (defined(VERBOSE_SOLVER00) || defined(VERBOSE_SOLVER0) || defined(VERBOSE_SOLVER1) || defined(VERBOSE_SOLVER2))
-  static void printComplexToConsole(const real_t *re, const real_t *im, const char *before, const char *after) {
+  static void printComplexToConsole(const cplx_t *z, const char *before, const char *after) {
     char str[100];
-    realToString(re, str);
+    realToString(&z->Real, str);
     printf("%s%43s + ", before, str);
-    realToString(im, str);
+    realToString(&z->Imag, str);
     printf("%43si %s", str, after);
   }
 #endif //PC_BUILD
@@ -2093,9 +2093,9 @@ static cplx_t cpxSlvBestX;
 static real_t cpxSlvBestMagnitudeY;
 // saves best solution to cpxSlvBestX and returns true if converging
 static bool_t execute_rpn_function_reals(const cplx_t *from, cplx_t *to, real_t *magnitude) {
-  convertComplexToResultRegister(CPLX(*from), REGISTER_X);
+  convertComplexToResultRegister(from, REGISTER_X);
   execute_rpn_function();
-  getRegisterAsComplex(REGISTER_Y, CPLX(*to));
+  getRegisterAsComplex(REGISTER_Y, to);
   complexMagnitude(to, magnitude,  ctxtSolver2);
   if(realCompareLessEqual(magnitude, &cpxSlvBestMagnitudeY)) {
     copyComplex(from, &cpxSlvBestX);
@@ -2185,8 +2185,8 @@ static inline void powCplxNat(const cplx_t *base, const uint8_t *exp, cplx_t *re
 
 
     // Initialize
-    getRegisterAsComplex(REGISTER_X, CPLX(*X1));
-    getRegisterAsComplex(REGISTER_Y, CPLX(*X0));
+    getRegisterAsComplex(REGISTER_X, X1);
+    getRegisterAsComplex(REGISTER_Y, X0);
     copyComplex(X0, &cpxSlvBestX);
 
     realCopy(const_1e32, &cpxSlvBestMagnitudeY);
@@ -2230,7 +2230,7 @@ static inline void powCplxNat(const cplx_t *base, const uint8_t *exp, cplx_t *re
     else {
       subComplex(Y1, Y0, temp1, ctxtSolver2);                       //dy=y1-y0
       // avoid equal Y as it causes double iterations
-      if(check2RealZeroTol(CPLX(*temp1), tol)) {
+      if(checkComplexZeroTol(temp1, tol)) {
         realCopy(const_1e_6, &temp0->Real);
         realSetZero(&temp0->Imag);
         addComplex(X0, temp0, X0, ctxtSolver2);
@@ -2251,12 +2251,12 @@ static inline void powCplxNat(const cplx_t *base, const uint8_t *exp, cplx_t *re
                                         #if defined(VERBOSE_SOLVER00) || defined(VERBOSE_SOLVER0) || defined(VERBOSE_SOLVER1) || defined(VERBOSE_SOLVER2)
                                             execute_rpn_function_reals(X2, Y2, magnitudeY);
                                             printf("INIT:   iterationCounter=%d \n", iterationCounter);
-                                            printComplexToConsole(CPLX(*X0), "Init X0=", "\n");
-                                            printComplexToConsole(CPLX(*X1), "Init X1=", "\n");
-                                            printComplexToConsole(CPLX(*X2), "Init X2=", "\n");
-                                            printComplexToConsole(CPLX(*Y0), "Init Y0=", "\n");
-                                            printComplexToConsole(CPLX(*Y1), "Init Y1=", "\n");
-                                            printComplexToConsole(CPLX(*Y2), "Init Y2=", "\n");
+                                            printComplexToConsole(X0, "Init X0=", "\n");
+                                            printComplexToConsole(X1, "Init X1=", "\n");
+                                            printComplexToConsole(X2, "Init X2=", "\n");
+                                            printComplexToConsole(Y0, "Init Y0=", "\n");
+                                            printComplexToConsole(Y1, "Init Y1=", "\n");
+                                            printComplexToConsole(Y2, "Init Y2=", "\n");
                                         #endif // VERBOSE_SOLVER00 || VERBOSE_SOLVER0 || VERBOSE_SOLVER1 || VERBOSE_SOLVER2
 
 
@@ -2342,7 +2342,7 @@ static inline void powCplxNat(const cplx_t *base, const uint8_t *exp, cplx_t *re
           oscillations = 0;
           convergent = 0;
                                           #if defined(VERBOSE_SOLVER2)
-                                                  printComplexToConsole(CPLX(*X2), "\n>>>>>>>>>> from ", "");
+                                                  printComplexToConsole(X2, "\n>>>>>>>>>> from ", "");
                                           #endif // VERBOSE_SOLVER2
           double p2 = 1.0;                       // 2^kicker by exact doubling; kicker is a small integer and this keeps libm's pow out of the link
           for(int16_t k2 = kicker; k2 > 0; k2--) {
@@ -2357,10 +2357,10 @@ static inline void powCplxNat(const cplx_t *base, const uint8_t *exp, cplx_t *re
           addComplex(temp1, X0, X2, ctxtSolver2);
                                           #if defined(PC_BUILD)
                                                   printf("------- Kick #%d, iter:%u ", kicker, iterationCounter);
-                                                  printComplexToConsole(CPLX(*temp1), "added: ", "\n");
+                                                  printComplexToConsole(temp1, "added: ", "\n");
                                           #endif  // PC_BUILD
                                           #if defined(VERBOSE_SOLVER2)
-                                                  printComplexToConsole(CPLX(*X2), " to ", "\n");
+                                                  printComplexToConsole(X2, " to ", "\n");
                                           #endif // VERBOSE_SOLVER2
                                                   kicker++;
 
@@ -2390,8 +2390,8 @@ static inline void powCplxNat(const cplx_t *base, const uint8_t *exp, cplx_t *re
 
                                         #if defined(VERBOSE_SOLVER1)
                                               printf("    :   iterationCounter=%d", iterationCounter);
-                                              printComplexToConsole(CPLX(*X2), " X2=", " ");
-                                              printComplexToConsole(CPLX(*Y2N), " Y2=", "\n");
+                                              printComplexToConsole(X2, " X2=", " ");
+                                              printComplexToConsole(Y2N, " Y2=", "\n");
                                         #endif // VERBOSE_SOLVER1
 
       // check if an acceptable solution is found
@@ -2416,7 +2416,7 @@ static inline void powCplxNat(const cplx_t *base, const uint8_t *exp, cplx_t *re
                                                   iterAfterBest,
                                                   arrows[ang%8],
                                                   magn);
-                                                  printComplexToConsole(CPLX(*X2), "X=", "\n");
+                                                  printComplexToConsole(X2, "X=", "\n");
                                         #endif // VERBOSE_SOLVER_ITERDATA
 
                                         #if defined(VERBOSE_SOLVER00) || defined(VERBOSE_SOLVER0)
@@ -2431,8 +2431,8 @@ static inline void powCplxNat(const cplx_t *base, const uint8_t *exp, cplx_t *re
 
                                         #if defined(VERBOSE_SOLVER2)
                                               printf("   iterationCounter=%d checkend=%d X2=", iterationCounter, checkNaN || iterationCounter==NUMBERITERATIONS-1 || Y2IsZero);
-                                              printComplexToConsole(CPLX(*X2), "", "");
-                                              printComplexToConsole(CPLX(*Y2), "Y2=", "\n");
+                                              printComplexToConsole(X2, "", "");
+                                              printComplexToConsole(Y2, "Y2=", "\n");
                                         #endif // VERBOSE_SOLVER2
 
       //*************** DETERMINE DX and DY, to calculate the slope (or the inverse of the slope in this case) *******************
@@ -2442,12 +2442,12 @@ static inline void powCplxNat(const cplx_t *base, const uint8_t *exp, cplx_t *re
       // ---------- Modified 3 point Secant ------------
                                         #if defined(VERBOSE_SOLVER00) || defined(VERBOSE_SOLVER0) || defined(VERBOSE_SOLVER1) || defined(VERBOSE_SOLVER2)
                                                 printf("%3i ---------- Modified 3 point Secant ------------ osc=%d conv=%d\n", iterationCounter, oscillations, convergent);
-                                                printComplexToConsole(CPLX(*X0), "           X0=", "\n");
-                                                printComplexToConsole(CPLX(*Y0), "           Y0=", "\n");
-                                                printComplexToConsole(CPLX(*X1), "           X1=", "\n");
-                                                printComplexToConsole(CPLX(*Y1), "           Y1=", "\n");
-                                                printComplexToConsole(CPLX(*X2), "           X2=", "\n");
-                                                printComplexToConsole(CPLX(*Y2), "           Y2=", "\n");
+                                                printComplexToConsole(X0, "           X0=", "\n");
+                                                printComplexToConsole(Y0, "           Y0=", "\n");
+                                                printComplexToConsole(X1, "           X1=", "\n");
+                                                printComplexToConsole(Y1, "           Y1=", "\n");
+                                                printComplexToConsole(X2, "           X2=", "\n");
+                                                printComplexToConsole(Y2, "           Y2=", "\n");
 
                                         #endif // VERBOSE_SOLVER00 || VERBOSE_SOLVER0 || VERBOSE_SOLVER1 || VERBOSE_SOLVER2
       if((iterationCounter == 0) || (!Y2IsZero && !dXdYIsZero && !checkNaN)) {
@@ -2457,48 +2457,48 @@ static inline void powCplxNat(const cplx_t *base, const uint8_t *exp, cplx_t *re
         divFunctionComplex(dY, dX,  temp0);                      // dY/dX = temp0
 
                                         #if defined(VERBOSE_SOLVER1)
-                                                printComplexToConsole(CPLX(*temp0), " m1=", "\n");
+                                                printComplexToConsole(temp0, " m1=", "\n");
                                         #endif // VERBOSE_SOLVER1
 
         subComplex(Y2, Y0, temp3, ctxtSolver2);
                                         #if defined(VERBOSE_SOLVER1)
-                                                printComplexToConsole(CPLX(*temp3), " Y2-Y0=", "\n");
+                                                printComplexToConsole(temp3, " Y2-Y0=", "\n");
                                         #endif // VERBOSE_SOLVER1
 
         mulComplexComplex(temp0, temp3, temp3, ctxtSolver2);
                                         #if defined(VERBOSE_SOLVER1)
-                                                printComplexToConsole(CPLX(*temp3), " term1 lower m1*(Y2-Y1)=", "\n");
+                                                printComplexToConsole(temp3, " term1 lower m1*(Y2-Y1)=", "\n");
                                         #endif // VERBOSE_SOLVER1
 
         subComplex(Y0, Y1, temp1, ctxtSolver2);
                                         #if defined(VERBOSE_SOLVER1)
-                                                printComplexToConsole(CPLX(*temp1), " dY2=", "\n");
+                                                printComplexToConsole(temp1, " dY2=", "\n");
                                         #endif // VERBOSE_SOLVER1
         subComplex(X0, X1, temp2, ctxtSolver2);
         divFunctionComplex(temp1, temp2, temp1);
 
                                         #if defined(VERBOSE_SOLVER1)
-                                                printComplexToConsole(CPLX(*temp1), " m2=", "\n");
+                                                printComplexToConsole(temp1, " m2=", "\n");
                                         #endif // VERBOSE_SOLVER1
         subComplex(temp0, temp1, temp1, ctxtSolver2);
                                         #if defined(VERBOSE_SOLVER1)
-                                                printComplexToConsole(CPLX(*temp1), " m1-m2 diff=", "\n");
-                                                printComplexToConsole(CPLX(*Y2), " Y2=", "\n");
+                                                printComplexToConsole(temp1, " m1-m2 diff=", "\n");
+                                                printComplexToConsole(Y2, " Y2=", "\n");
                                         #endif // VERBOSE_SOLVER1
         mulComplexComplex(temp1, Y2, temp1, ctxtSolver2);
                                         #if defined(VERBOSE_SOLVER1)
-                                                printComplexToConsole(CPLX(*temp1), " term2 lower=", "\n");
+                                                printComplexToConsole(temp1, " term2 lower=", "\n");
                                         #endif // VERBOSE_SOLVER1
         subComplex(temp3, temp1, temp1, ctxtSolver2);
 
                                         #if defined(VERBOSE_SOLVER1)
-                                                printComplexToConsole(CPLX(*temp1), " lower diff=", "\n");
+                                                printComplexToConsole(temp1, " lower diff=", "\n");
                                         #endif // VERBOSE_SOLVER1
         subComplex(Y2, Y0, X2N, ctxtSolver2);
         //get the 1/slope
         divFunctionComplex(X2N, temp1, X2N);
                                         #if defined(VERBOSE_SOLVER1)
-                                                printComplexToConsole(CPLX(*temp0), " 1/slope=", "\n");
+                                                printComplexToConsole(temp0, " 1/slope=", "\n");
                                         #endif // VERBOSE_SOLVER1
         mulComplexComplex(X2N, Y1, X2N, ctxtSolver2);                      // increment to x is: y1 . DX/DY
         // if converges slow without oscillating then accelerate.
@@ -2511,8 +2511,8 @@ static inline void powCplxNat(const cplx_t *base, const uint8_t *exp, cplx_t *re
 
                                         #if defined(VERBOSE_SOLVER1)
                                                 printRealToConsole(f, "    Factor=        ", "\n");
-                                                printComplexToConsole(CPLX(*X0), "    New X =        ", " - (");
-                                                printComplexToConsole(CPLX(*temp1), "", ")\n");
+                                                printComplexToConsole(X0, "    New X =        ", " - (");
+                                                printComplexToConsole(temp1, "", ")\n");
                                         #endif // VERBOSE_SOLVER1
         subComplex(X1, X2N, X2N, ctxtSolver2);                      // subtract as per Newton, x1 - f/f' store temporarily to new x2n
       }
@@ -2521,15 +2521,15 @@ static inline void powCplxNat(const cplx_t *base, const uint8_t *exp, cplx_t *re
 
 
                                         #if defined(VERBOSE_SOLVER1)
-                                              printComplexToConsole(CPLX(*dX), "               DX=", "");
-                                              printComplexToConsole(CPLX(*dY), "DY=", "\n");
-                                              printComplexToConsole(CPLX(*X0), "               X0=", "");
-                                              printComplexToConsole(CPLX(*Y0), "Y0=", "\n");
-                                              printComplexToConsole(CPLX(*X2N), "   -------> newX2: ", "\n");
-                                              printComplexToConsole(CPLX(*X1), "               X1=", "");
-                                              printComplexToConsole(CPLX(*Y1), "Y1=", "\n");
-                                              printComplexToConsole(CPLX(*X2), "               X2=", "");
-                                              printComplexToConsole(CPLX(*Y2), "Y2=", "\n");
+                                              printComplexToConsole(dX, "               DX=", "");
+                                              printComplexToConsole(dY, "DY=", "\n");
+                                              printComplexToConsole(X0, "               X0=", "");
+                                              printComplexToConsole(Y0, "Y0=", "\n");
+                                              printComplexToConsole(X2N, "   -------> newX2: ", "\n");
+                                              printComplexToConsole(X1, "               X1=", "");
+                                              printComplexToConsole(Y1, "Y1=", "\n");
+                                              printComplexToConsole(X2, "               X2=", "");
+                                              printComplexToConsole(Y2, "Y2=", "\n");
                                         #endif // VERBOSE_SOLVER1
 
       copyComplex(Y1, Y0); //old y1 copied to y0
@@ -2538,7 +2538,7 @@ static inline void powCplxNat(const cplx_t *base, const uint8_t *exp, cplx_t *re
       copyComplex(X2, X1); //old x2 copied to x1
       copyComplex(X2N, X2); //new x2
 
-      // complexMagnitude(CPLX(*dX), &temp0->Real,  ctxtSolver2);
+      // complexMagnitude(dX, &temp0->Real,  ctxtSolver2);
       // checkNaN   |=  realIsNaN(&temp0->Real);
 
                                         #if defined(VERBOSE_SOLVER00) || defined(VERBOSE_SOLVER0) || defined(VERBOSE_SOLVER1)
@@ -2565,23 +2565,23 @@ static inline void powCplxNat(const cplx_t *base, const uint8_t *exp, cplx_t *re
                                         #if defined(VERBOSE_SOLVER2)
                                               if(!checkNaN && !(iterationCounter==NUMBERITERATIONS) && !Y2IsZero) {
                                                 printf("END     iterationCounter=%d |DX|<TOL:%d ", iterationCounter, realCompareAbsLessThan(&dX->Real, tol));
-                                                printComplexToConsole(CPLX(*dX), "", "\n");
+                                                printComplexToConsole(dX, "", "\n");
                                                 printf("END     iterationCounter=%d |DY|<TOL:%d ", iterationCounter, realCompareAbsLessThan(&dY->Real, tol));
-                                                printComplexToConsole(CPLX(*dY), "", "\n");
-                                                printComplexToConsole(CPLX(*temp1), "END     DY=", "\n");
+                                                printComplexToConsole(dY, "", "\n");
+                                                printComplexToConsole(temp1, "END     DY=", "\n");
                                               }
                                         #endif // VERBOSE_SOLVER2
 
                                         #if defined(VERBOSE_SOLVER1)
-                                              printComplexToConsole(CPLX(*dX), ">>> DX=", "");
-                                              printComplexToConsole(CPLX(*dY), " DY=", "");
-                                              printComplexToConsole(CPLX(*temp0), " 1/SLOPE=", "\n");
+                                              printComplexToConsole(dX, ">>> DX=", "");
+                                              printComplexToConsole(dY, " DY=", "");
+                                              printComplexToConsole(temp0, " 1/SLOPE=", "\n");
                                         #endif // VERBOSE_SOLVER1
 
 
       if(checkHalfSec()) {
         if(progressHalfSecUpdate_Integer(timed, "Iter: ", iterationCounter, halfSec_clearZ, halfSec_clearT, halfSec_disp)) { //timed
-          showProgressReal(CPLX(*X1), !realIsZero(&X1->Imag));
+          showProgressReal(X1, !realIsZero(&X1->Imag));
         }
       }
 
@@ -2597,13 +2597,13 @@ static inline void powCplxNat(const cplx_t *base, const uint8_t *exp, cplx_t *re
       }
                                         #if defined(VERBOSE_SOLVER0)
                                               printf("iterationCounter = %i ", iterationCounter);
-                                              printComplexToConsole(CPLX(*X1), "X = ", " ");
-                                              printComplexToConsole(CPLX(*Y1), "Y = ", "\n");
+                                              printComplexToConsole(X1, "X = ", " ");
+                                              printComplexToConsole(Y1, "Y = ", "\n");
                                         #endif // VERBOSE_SOLVER0
 
       if(ENABLE_COMPLEXSOLVER_FILE_OUTPUT == 1) {
-        convertComplexToResultRegister(CPLX(*X1), REGISTER_X);
-        convertComplexToResultRegister(CPLX(*Y1), REGISTER_Y);
+        convertComplexToResultRegister(X1, REGISTER_X);
+        convertComplexToResultRegister(Y1, REGISTER_Y);
         fnP_All_Regs(PRN_XYr);
       }
 
@@ -2661,10 +2661,10 @@ static inline void powCplxNat(const cplx_t *base, const uint8_t *exp, cplx_t *re
     }
 
     convertRealToResultRegister(&cpxSlvBestMagnitudeY, REGISTER_Z, amNone);
-    convertComplexToResultRegister(CPLX(*X1), REGISTER_Y);
+    convertComplexToResultRegister(X1, REGISTER_Y);
     convertComplexRegisterToRealIfZeroImag(REGISTER_Y);
     // convertDoubleToReal34Register(iterationCounter, REGISTER_Y);
-    convertComplexToResultRegister(CPLX(cpxSlvBestX), REGISTER_X);
+    convertComplexToResultRegister(&cpxSlvBestX, REGISTER_X);
     convertComplexRegisterToRealIfZeroImag(REGISTER_X);
     copySourceRegisterToDestRegister(REGISTER_X, graphVariabl1);
 

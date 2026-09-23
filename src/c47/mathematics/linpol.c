@@ -68,13 +68,14 @@ void linpol(const real_t *a, const real_t *b, const real_t *p, real_t *res) {
  * \return void
  ***********************************************/
 void fnLINPOL(uint16_t unusedButMandatoryParameter) {
-  real_t aReal, bReal, aImag, bImag, p, rReal, rImag;
+  real_t p;
+  cplx_t a, b, r;
   bool_t realCoefs = true;
   uint32_t dataTypeY, dataTypeZ;
   uint16_t dataTagY, dataTagZ;
 
-  realSetZero(&aImag);
-  realSetZero(&bImag);
+  realSetZero(&a.Imag);
+  realSetZero(&b.Imag);
 
   switch(getRegisterDataType(REGISTER_X)) {
     case dtReal34: {
@@ -117,37 +118,37 @@ void fnLINPOL(uint16_t unusedButMandatoryParameter) {
 
   switch(dataTypeY) {
     case dtLongInteger: {
-      convertLongIntegerRegisterToReal(REGISTER_Y, &bReal, &ctxtReal75);
+      convertLongIntegerRegisterToReal(REGISTER_Y, &b.Real, &ctxtReal75);
       break;
     }
 
     case dtShortInteger: {
-      convertShortIntegerRegisterToReal(REGISTER_Y, &bReal, &ctxtReal39);
+      convertShortIntegerRegisterToReal(REGISTER_Y, &b.Real, &ctxtReal39);
       break;
     }
 
     case dtReal34: {
-      real34ToReal(REGISTER_REAL34_DATA(REGISTER_Y), &bReal);
+      real34ToReal(REGISTER_REAL34_DATA(REGISTER_Y), &b.Real);
       dataTagY = getRegisterAngularMode(REGISTER_Y);
      break;
     }
 
     case dtTime: {
       convertTimeRegisterToReal34Register(REGISTER_Y, REGISTER_Y);
-      real34ToReal(REGISTER_REAL34_DATA(REGISTER_Y), &bReal);
+      real34ToReal(REGISTER_REAL34_DATA(REGISTER_Y), &b.Real);
       break;
     }
 
     case dtDate: {
       // convertDateRegisterToReal34Register is not appropriate here
       internalDateToJulianDay(REGISTER_REAL34_DATA(REGISTER_Y), REGISTER_REAL34_DATA(REGISTER_Y));
-      real34ToReal(REGISTER_REAL34_DATA(REGISTER_Y), &bReal);
+      real34ToReal(REGISTER_REAL34_DATA(REGISTER_Y), &b.Real);
       break;
     }
 
     case dtComplex34: {
-      real34ToReal(REGISTER_REAL34_DATA(REGISTER_Y), &bReal);
-      real34ToReal(REGISTER_IMAG34_DATA(REGISTER_Y), &bImag);
+      real34ToReal(REGISTER_REAL34_DATA(REGISTER_Y), &b.Real);
+      real34ToReal(REGISTER_IMAG34_DATA(REGISTER_Y), &b.Imag);
       realCoefs = false;
       break;
     }
@@ -164,37 +165,37 @@ void fnLINPOL(uint16_t unusedButMandatoryParameter) {
 
   switch(dataTypeZ) {
     case dtLongInteger: {
-      convertLongIntegerRegisterToReal(REGISTER_Z, &aReal, &ctxtReal75);
+      convertLongIntegerRegisterToReal(REGISTER_Z, &a.Real, &ctxtReal75);
       break;
     }
 
     case dtShortInteger: {
-      convertShortIntegerRegisterToReal(REGISTER_Z, &aReal, &ctxtReal39);
+      convertShortIntegerRegisterToReal(REGISTER_Z, &a.Real, &ctxtReal39);
       break;
     }
 
     case dtReal34: {
-      real34ToReal(REGISTER_REAL34_DATA(REGISTER_Z), &aReal);
+      real34ToReal(REGISTER_REAL34_DATA(REGISTER_Z), &a.Real);
       dataTagZ = getRegisterAngularMode(REGISTER_Z);
       break;
     }
 
     case dtTime: {
       convertTimeRegisterToReal34Register(REGISTER_Z, REGISTER_Z);
-      real34ToReal(REGISTER_REAL34_DATA(REGISTER_Z), &aReal);
+      real34ToReal(REGISTER_REAL34_DATA(REGISTER_Z), &a.Real);
       break;
     }
 
     case dtDate: {
       // convertDateRegisterToReal34Register is not appropriate here
       internalDateToJulianDay(REGISTER_REAL34_DATA(REGISTER_Z), REGISTER_REAL34_DATA(REGISTER_Z));
-      real34ToReal(REGISTER_REAL34_DATA(REGISTER_Z), &aReal);
+      real34ToReal(REGISTER_REAL34_DATA(REGISTER_Z), &a.Real);
       break;
     }
 
     case dtComplex34: {
-      real34ToReal(REGISTER_REAL34_DATA(REGISTER_Z), &aReal);
-      real34ToReal(REGISTER_IMAG34_DATA(REGISTER_Z), &aImag);
+      real34ToReal(REGISTER_REAL34_DATA(REGISTER_Z), &a.Real);
+      real34ToReal(REGISTER_IMAG34_DATA(REGISTER_Z), &a.Imag);
       realCoefs = false;
       break;
     }
@@ -217,16 +218,16 @@ void fnLINPOL(uint16_t unusedButMandatoryParameter) {
   fnDrop(NOPARAM);
   fnDrop(NOPARAM);
 
-  linpol(&aReal, &bReal, &p, &rReal);
+  linpol(&a.Real, &b.Real, &p, &r.Real);
   if(realCoefs) {
     if(dataTypeY == dtTime) {
       reallocateRegister(REGISTER_X, dtReal34, 0, amNone);      // use standard Real type for time, to change to Time below
-      convertRealToReal34ResultRegister(&rReal, REGISTER_X);
+      convertRealToReal34ResultRegister(&r.Real, REGISTER_X);
       convertReal34RegisterToTimeRegister(REGISTER_X, REGISTER_X);
     }
     else if(dataTypeY == dtDate) {
       reallocateRegister(REGISTER_X, dtDate, 0, amNone);
-      realToReal34(&rReal, REGISTER_REAL34_DATA(REGISTER_X));
+      realToReal34(&r.Real, REGISTER_REAL34_DATA(REGISTER_X));
       real34ToIntegralValue(REGISTER_REAL34_DATA(REGISTER_X), REGISTER_REAL34_DATA(REGISTER_X), DEC_ROUND_CEILING);
       julianDayToInternalDate(REGISTER_REAL34_DATA(REGISTER_X), REGISTER_REAL34_DATA(REGISTER_X));
     }
@@ -243,12 +244,12 @@ void fnLINPOL(uint16_t unusedButMandatoryParameter) {
         dataTagY = amNone;
       }
       reallocateRegister(REGISTER_X, dtReal34, 0, dataTagY);   // use the type and tag of b (Y)
-      convertRealToReal34ResultRegister(&rReal, REGISTER_X);
+      convertRealToReal34ResultRegister(&r.Real, REGISTER_X);
     }
   }
   else {
-    linpol(&aImag, &bImag, &p, &rImag);
+    linpol(&a.Imag, &b.Imag, &p, &r.Imag);
     reallocateRegister(REGISTER_X, dtComplex34, 0, amNone);
-    convertComplexToResultRegister(&rReal, &rImag, REGISTER_X);
+    convertComplexToResultRegister(&r, REGISTER_X);
   }
 }

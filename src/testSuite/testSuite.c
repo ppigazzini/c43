@@ -1430,11 +1430,12 @@ void covPolarDisplayCap(uint16_t unusedButMandatoryParameter) {
     cRef.digits = 75;                             // full-precision reference
     decContext cDsp = ctxtReal39;
     cDsp.digits = 17;                             // figures the polar line shows
-    real_t re, im, magCap, thCap, magRef, thRef, roundCap, roundRef;
-    stringToReal(probes[i][0], &re, &cRef);
-    stringToReal(probes[i][1], &im, &cRef);
-    realRectangularToPolar(&re, &im, &magCap, &thCap, &cCap);
-    realRectangularToPolar(&re, &im, &magRef, &thRef, &cRef);
+    real_t magCap, thCap, magRef, thRef, roundCap, roundRef;
+    cplx_t z;
+    stringToReal(probes[i][0], &z.Real, &cRef);
+    stringToReal(probes[i][1], &z.Imag, &cRef);
+    realRectangularToPolar(&z, &magCap, &thCap, &cCap);
+    realRectangularToPolar(&z, &magRef, &thRef, &cRef);
 
     realPlus(&magCap, &roundCap, &cDsp);
     realPlus(&magRef, &roundRef, &cDsp);
@@ -4377,20 +4378,20 @@ static uint32_t parseComplexLiteral(char *r, char *real, char *imag, char *angMo
   }
 
   if(*polarLiteral) {
-    real_t magnitude, theta;
+    cplx_t z;
     real34_t re34, im34;
     stringToReal34(real, &re34);
     stringToReal34(imag, &im34);
-    real34ToReal(&re34, &magnitude);
-    real34ToReal(&im34, &theta);
-    convertAngleFromTo(&theta, am, amRadian, &ctxtReal39);
-    if(realCompareLessThan(&magnitude, const_0)) {
-      realSetPositiveSign(&magnitude);
-      realAdd(&theta, const39_pi, &theta, &ctxtReal39);
+    real34ToReal(&re34, &z.Mag);
+    real34ToReal(&im34, &z.Arg);
+    convertAngleFromTo(&z.Arg, am, amRadian, &ctxtReal39);
+    if(realCompareLessThan(&z.Mag, const_0)) {
+      realSetPositiveSign(&z.Mag);
+      realAdd(&z.Arg, const39_pi, &z.Arg, &ctxtReal39);
     }
-    realPolarToRectangular(&magnitude, &theta, &magnitude, &theta, &ctxtReal39); // theta in radian
-    realToReal34(&magnitude, &re34);
-    realToReal34(&theta,     &im34);
+    realPolarToRectangular(&z.Mag, &z.Arg, &z, &ctxtReal39); // theta in radian
+    realToReal34(&z.Real, &re34);
+    realToReal34(&z.Imag, &im34);
     real34ToString(&re34, real);
     real34ToString(&im34, imag);
     strcpy(r, real);

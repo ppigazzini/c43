@@ -125,10 +125,10 @@ void fnSlvc(uint16_t unusedButMandatoryParameter) {
     return;
   }
 
-  if(!(getRegisterAsComplexOrReal(REGISTER_X, CPLX(d), &complexCoefs) &&
-       getRegisterAsComplexOrReal(REGISTER_Y, CPLX(c), &complexCoefs) &&
-       getRegisterAsComplexOrReal(REGISTER_Z, CPLX(b), &complexCoefs) &&
-       getRegisterAsComplexOrReal(REGISTER_T, CPLX(a), &complexCoefs))) {
+  if(!(getRegisterAsComplexOrReal(REGISTER_X, &d, &complexCoefs) &&
+       getRegisterAsComplexOrReal(REGISTER_Y, &c, &complexCoefs) &&
+       getRegisterAsComplexOrReal(REGISTER_Z, &b, &complexCoefs) &&
+       getRegisterAsComplexOrReal(REGISTER_T, &a, &complexCoefs))) {
     return;
   }
 
@@ -155,7 +155,7 @@ void fnSlvc(uint16_t unusedButMandatoryParameter) {
       convertRealToResultRegister(&x[i].Real, REGISTER_X + i, amNone);
     }
     else {
-      convertComplexToResultRegister(CPLX(x[i]), REGISTER_X + i);
+      convertComplexToResultRegister(&x[i], REGISTER_X + i);
     }
     adjustResult(REGISTER_X + i, false, true, REGISTER_X + i, -1, -1);
   }
@@ -166,7 +166,7 @@ void fnSlvc(uint16_t unusedButMandatoryParameter) {
       convertRealToResultRegister(&r.Real, REGISTER_T, amNone);
     }
     else {
-      convertComplexToResultRegister(CPLX(r), REGISTER_T);
+      convertComplexToResultRegister(&r, REGISTER_T);
     }
     adjustResult(REGISTER_T, false, true, REGISTER_T, -1, -1);
   #else // !DISCRIMINANT

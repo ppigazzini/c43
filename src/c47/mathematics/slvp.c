@@ -18,25 +18,25 @@ static bool_t _slotIsZero(const real_t *c) {
 // All d roots of x^d = w, w != 0, in angle order; every root has magnitude |w|^(1/d).
 // The QR engine refuses a circulant companion matrix (isProblematicMatrix), so this closed form is the only path for such polynomials, not an optimisation.
 // cleanNoise: only real coefficients cap how small a genuine root component can be; complex ones carry independent exponents, so their output stays raw.
-static void _rootsOfXdEqualsW(const cplx_t *w, uint16_t d, real_t *roots, bool_t cleanNoise, realContext_t *realContext) {
+static void _rootsOfXdEqualsW(const cplx_t *w, uint16_t d, cplx_t *roots, bool_t cleanNoise, realContext_t *realContext) {
   real_t mag, theta, rho, oneOnD, dReal, kReal, angle;
   int32_t rhoExponent;
   uint16_t k;
 
-  realRectangularToPolar(CPLX(*w), &mag, &theta, realContext);
+  realRectangularToPolar(w, &mag, &theta, realContext);
   int32ToReal(d, &dReal);
   realDivide(const_1, &dReal, &oneOnD, realContext);
   realPower(&mag, &oneOnD, &rho, realContext);
   rhoExponent = realGetExponent(&rho);
 
   for(k = 0; k < d; k++) {
-    real_t *re = roots + k * 2;
-    real_t *im = re + 1;
+    real_t *re = &roots[k].Real;
+    real_t *im = &roots[k].Imag;
     int32ToReal(k, &kReal);
     realMultiply(const75_2pi, &kReal, &angle, realContext);
     realAdd(&angle, &theta, &angle, realContext);
     realDivide(&angle, &dReal, &angle, realContext);
-    realPolarToRectangular(&rho, &angle, re, im, realContext);
+    realPolarToRectangular(&rho, &angle, &roots[k], realContext);
     // for real w a component sitting a full working precision below the root magnitude is angle-placement noise, not data
     if(cleanNoise && !realIsZero(re) && realGetExponent(re) < rhoExponent - (int32_t)realContext->digits + 5) {
       realSetZero(re);
@@ -64,7 +64,7 @@ void fnSlvp(uint16_t unusedButMandatoryParameter) {
   bool_t complexCoefs, realContent;
   uint16_t rows, cols, n, d, k, i;
   uint32_t m, lead, j;
-  real_t *coef, *roots;
+  cplx_t *coef, *roots;
   size_t wsSize;
 
   if(getRegisterDataType(REGISTER_X) == dtReal34Matrix) {
@@ -105,23 +105,23 @@ void fnSlvp(uint16_t unusedButMandatoryParameter) {
     #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
     return;
   }
-  roots = coef + m * 2;
+  roots = coef + m;
 
   realContent = true;                                                    // real coefficients cap how small a genuine root component can be (a near-real pair a+-bi
   for(j = 0; j < m; j++) {                                               // is encoded through b squared); complex ones carry independent exponents and get no cleanup
     if(complexCoefs) {
-      real34ToReal(VARIABLE_REAL34_DATA(xc.matrixElements + j), coef + j * 2);
-      real34ToReal(VARIABLE_IMAG34_DATA(xc.matrixElements + j), coef + j * 2 + 1);
-      realContent = realContent && realIsZero(coef + j * 2 + 1);
+      real34ToReal(VARIABLE_REAL34_DATA(xc.matrixElements + j), &coef[j].Real);
+      real34ToReal(VARIABLE_IMAG34_DATA(xc.matrixElements + j), &coef[j].Imag);
+      realContent = realContent && realIsZero(&coef[j].Imag);
     }
     else {
-      real34ToReal(xr.matrixElements + j, coef + j * 2);
-      realSetZero(coef + j * 2 + 1);
+      real34ToReal(xr.matrixElements + j, &coef[j].Real);
+      realSetZero(&coef[j].Imag);
     }
   }
 
   lead = 0;                                                              // a leading zero coefficient carries no degree: drop it silently, the SLVC precedent
-  while(lead < m && _slotIsZero(coef + lead * 2)) {
+  while(lead < m && _slotIsZero(&coef[lead].Real)) {
     lead++;
   }
   if(m - lead < 2) {                                                     // a constant, or nothing at all, has no roots
@@ -135,25 +135,25 @@ void fnSlvp(uint16_t unusedButMandatoryParameter) {
   n = (uint16_t)(m - lead - 1);                                          // the degree, and the number of roots delivered
 
   k = 0;                                                                 // each trailing zero coefficient is one exact root at 0: deflate, solve degree d = n - k
-  while(k < n && _slotIsZero(coef + (m - 1 - k) * 2)) {
+  while(k < n && _slotIsZero(&coef[m - 1 - k].Real)) {
     k++;
   }
   d = n - k;
 
   {
-    const cplx_t *aLead = CPLX_AT(coef, lead);
+    const cplx_t *aLead = &coef[lead];
 
     if(d == 0) {                                                         // x^n: every root is 0, the appended zeros below are the whole answer
     }
     else if(d == 1) {
-      divComplexComplex(CPLX_AT(coef, lead + 1), aLead, CPLX_AT(roots, 0), &ctxtReal75);
-      realChangeSign(roots);
-      realChangeSign(roots + 1);
+      divComplexComplex(&coef[lead + 1], aLead, &roots[0], &ctxtReal75);
+      realChangeSign(&roots[0].Real);
+      realChangeSign(&roots[0].Imag);
     }
     else {
       bool_t middleZero = true;
       for(j = lead + 1; j < lead + d; j++) {
-        if(!_slotIsZero(coef + j * 2)) {
+        if(!_slotIsZero(&coef[j].Real)) {
           middleZero = false;
           break;
         }
@@ -161,14 +161,14 @@ void fnSlvp(uint16_t unusedButMandatoryParameter) {
 
       if(middleZero) {                                                   // x^d = w in closed form: the QR engine refuses this circulant companion shape
         cplx_t w;
-        divComplexComplex(CPLX_AT(coef, lead + d), aLead, &w, &ctxtReal75);
+        divComplexComplex(&coef[lead + d], aLead, &w, &ctxtReal75);
         realChangeSign(&w.Real);
         realChangeSign(&w.Imag);
         _rootsOfXdEqualsW(&w, d, roots, realContent, &ctxtReal75);
       }
       else {                                                             // monic companion matrix through the EIGEN QR solver
         const size_t bulkSize = (size_t)REAL_SIZE_IN_BLOCKS(75) * ((size_t)d * d * 2 * 4 + d * 2);
-        real_t *bulk, *a, *q, *r, *eig, *previousDiagonal;
+        cplx_t *bulk, *a, *q, *r, *eig, *previousDiagonal;
 
         if(!(bulk = allocC47Blocks(bulkSize))) {
           freeC47Blocks(coef, wsSize);
@@ -179,40 +179,41 @@ void fnSlvp(uint16_t unusedButMandatoryParameter) {
           return;
         }
         a   = bulk;
-        q   = bulk + (size_t)d * d * 2;
-        r   = bulk + (size_t)d * d * 2 * 2;
-        eig = bulk + (size_t)d * d * 2 * 3;
-        previousDiagonal = bulk + (size_t)d * d * 2 * 4;
+        q   = bulk + (size_t)d * d;
+        r   = bulk + (size_t)d * d * 2;
+        eig = bulk + (size_t)d * d * 3;
+        previousDiagonal = bulk + (size_t)d * d * 4;
 
-        for(j = 0; j < (uint32_t)d * d * 2; j++) {
-          realSetZero(a + j);
+        for(j = 0; j < (uint32_t)d * d; j++) {
+          realSetZero(&a[j].Real);
+          realSetZero(&a[j].Imag);
         }
         for(i = 0; i + 1 < d; i++) {                                     // superdiagonal of ones
-          realCopy(const_1, a + ((size_t)i * d + i + 1) * 2);
+          realCopy(const_1, &a[(size_t)i * d + i + 1].Real);
         }
         for(i = 0; i < d; i++) {                                         // bottom row element i = -b_i, b_i the monic coefficient of x^i
-          real_t *dst = a + ((size_t)(d - 1) * d + i) * 2;
-          divComplexComplex(CPLX_AT(coef, lead + d - i), aLead, CPLX_AT(dst, 0), &ctxtReal75);
-          realChangeSign(dst);
-          realChangeSign(dst + 1);
+          cplx_t *dst = &a[(size_t)(d - 1) * d + i];
+          divComplexComplex(&coef[lead + d - i], aLead, dst, &ctxtReal75);
+          realChangeSign(&dst->Real);
+          realChangeSign(&dst->Imag);
         }
 
         {                                                                // the engine's circulant screen reads only real parts, so a complex polynomial with purely
-          real_t *bottom = a + (size_t)(d - 1) * d * 2;                  // imaginary middle coefficients and a real constant would be refused although it is not
-          bool_t looksCirculant = !realIsZero(bottom);                   // x^d = w at all: a diagonal similarity (superdiagonal 1/2, bottom row scaled by powers
+          cplx_t *bottom = &a[(size_t)(d - 1) * d];                       // imaginary middle coefficients and a real constant would be refused although it is not
+          bool_t looksCirculant = !realIsZero(&bottom[0].Real);          // x^d = w at all: a diagonal similarity (superdiagonal 1/2, bottom row scaled by powers
           for(i = 1; looksCirculant && i < d; i++) {                     // of 2) keeps every eigenvalue and makes the companion invisible to the screen
-            looksCirculant = realIsZero(bottom + (size_t)i * 2);
+            looksCirculant = realIsZero(&bottom[(size_t)i].Real);
           }
           if(looksCirculant) {
             real_t two, scale;
             realAdd(const_1, const_1, &two, &ctxtReal75);
             realCopy(const_1, &scale);
             for(i = 0; i + 1 < d; i++) {
-              realCopy(const_1on2, a + ((size_t)i * d + i + 1) * 2);
+              realCopy(const_1on2, &a[(size_t)i * d + i + 1].Real);
             }
             for(i = d; i-- > 0;) {                                       // bottom row element i gains the factor 2^(d-1-i)
-              realMultiply(bottom + (size_t)i * 2,     &scale, bottom + (size_t)i * 2,     &ctxtReal75);
-              realMultiply(bottom + (size_t)i * 2 + 1, &scale, bottom + (size_t)i * 2 + 1, &ctxtReal75);
+              realMultiply(&bottom[(size_t)i].Real, &scale, &bottom[(size_t)i].Real, &ctxtReal75);
+              realMultiply(&bottom[(size_t)i].Imag, &scale, &bottom[(size_t)i].Imag, &ctxtReal75);
               realMultiply(&scale, &two, &scale, &ctxtReal75);
             }
           }
@@ -225,11 +226,11 @@ void fnSlvp(uint16_t unusedButMandatoryParameter) {
           return;
         }
         for(i = 0; i < d; i++) {
-          real_t *re = roots + i * 2;
-          real_t *im = re + 1;
+          real_t *re = &roots[i].Real;
+          real_t *im = &roots[i].Imag;
           int32_t topExponent;
-          realCopy(eig + ((size_t)i * d + i) * 2,     re);
-          realCopy(eig + ((size_t)i * d + i) * 2 + 1, im);
+          realCopy(&eig[(size_t)i * d + i].Real, re);
+          realCopy(&eig[(size_t)i * d + i].Imag, im);
           if(realContent) {                                               // a component 36 orders below the root's dominant component is QR convergence residue:
             topExponent = realGetExponent(realIsZero(re) || (!realIsZero(im) && realGetExponent(im) > realGetExponent(re)) ? im : re);
             if(!realIsZero(re) && realGetExponent(re) < topExponent - 36) { // 34-digit real coefficients cannot encode a root feature that small; complex ones
@@ -246,14 +247,14 @@ void fnSlvp(uint16_t unusedButMandatoryParameter) {
   }
 
   for(i = d; i < n; i++) {                                               // the deflated roots at 0, after the solved roots
-    realSetZero(roots + i * 2);
-    realSetZero(roots + i * 2 + 1);
+    realSetZero(&roots[i].Real);
+    realSetZero(&roots[i].Imag);
   }
 
   {
     bool_t isComplex = false;
     for(i = 0; i < n; i++) {
-      if(!realIsZero(roots + i * 2 + 1)) {
+      if(!realIsZero(&roots[i].Imag)) {
         isComplex = true;
         break;
       }
@@ -275,8 +276,8 @@ void fnSlvp(uint16_t unusedButMandatoryParameter) {
         return;
       }
       for(i = 0; i < n; i++) {
-        realToReal34(roots + i * 2,     VARIABLE_REAL34_DATA(res.matrixElements + i));
-        realToReal34(roots + i * 2 + 1, VARIABLE_IMAG34_DATA(res.matrixElements + i));
+        realToReal34(&roots[i].Real, VARIABLE_REAL34_DATA(res.matrixElements + i));
+        realToReal34(&roots[i].Imag, VARIABLE_IMAG34_DATA(res.matrixElements + i));
       }
       convertComplex34MatrixToComplex34MatrixRegister(&res, REGISTER_X);
       complexMatrixFree(&res);
@@ -297,7 +298,7 @@ void fnSlvp(uint16_t unusedButMandatoryParameter) {
         return;
       }
       for(i = 0; i < n; i++) {
-        realToReal34(roots + i * 2, res.matrixElements + i);
+        realToReal34(&roots[i].Real, res.matrixElements + i);
       }
       convertReal34MatrixToReal34MatrixRegister(&res, REGISTER_X);
       realMatrixFree(&res);

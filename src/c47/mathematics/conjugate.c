@@ -37,18 +37,18 @@ static void conjCxma(void) {
 }
 
 void conjCplx(void) {
-  real_t r, i;
+  cplx_t x;
 
-  if(!getRegisterAsComplex(REGISTER_X, &r, &i)) {
+  if(!getRegisterAsComplex(REGISTER_X, &x)) {
     return;
   }
 
-  realChangeSign(&i);
-  if(realIsZero(&i) && !getSystemFlag(FLAG_SPCRES)) {
-    realSetPositiveSign(&i);
+  realChangeSign(&x.Imag);
+  if(realIsZero(&x.Imag) && !getSystemFlag(FLAG_SPCRES)) {
+    realSetPositiveSign(&x.Imag);
   }
   reallocateRegister(REGISTER_X, dtComplex34, 0, amNone);
-  convertComplexToResultRegister(&r, &i, REGISTER_X);
+  convertComplexToResultRegister(&x, REGISTER_X);
 }
 
 /********************************************//**

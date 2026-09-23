@@ -81,14 +81,14 @@ static void _lnGammaReal(real_t *xReal, real_t *rReal, realContext_t *realContex
 
 
 
-static void _lnGammaComplex(real_t *xReal, real_t *rReal, real_t *rImag, realContext_t *realContext) {
-  realCopy(xReal, rImag);
+static void _lnGammaComplex(real_t *xReal, cplx_t *r, realContext_t *realContext) {
+  realCopy(xReal, &r->Imag);
   WP34S_Gamma(xReal, xReal, realContext);
   realSetPositiveSign(xReal);
   WP34S_Ln(xReal, xReal, realContext);
-  realCopy(xReal, rReal);
-  realToIntegralValue(rImag, rImag, DEC_ROUND_FLOOR, realContext);
-  realMultiply(rImag, const39_pi, rImag, realContext);
+  realCopy(xReal, &r->Real);
+  realToIntegralValue(&r->Imag, &r->Imag, DEC_ROUND_FLOOR, realContext);
+  realMultiply(&r->Imag, const39_pi, &r->Imag, realContext);
 }
 
 
@@ -116,45 +116,45 @@ static void _lnBetaComplex(cplx_t *x, cplx_t *y, cplx_t *r, realContext_t *realC
 
 
 
-static bool_t _lnBetaReal(real_t *xReal, real_t *yReal, real_t *rReal, real_t *rImag, realContext_t *realContext) {
+static bool_t _lnBetaReal(real_t *xReal, real_t *yReal, cplx_t *r, realContext_t *realContext) {
   int8_t xflag, yflag, sflag;
 
-  realAdd(xReal, yReal, rReal, realContext);  // r = x+y
+  realAdd(xReal, yReal, &r->Real, realContext);  // r = x+y
 
-  if(_checkLnGammaArgs(&xflag, xReal, realContext) && _checkLnGammaArgs(&yflag, yReal, realContext) && _checkLnGammaArgs(&sflag, rReal, realContext)) {
-    real_t gxReal, gxImag;  // LnGamma(x)
-    real_t gyReal, gyImag;  // LnGamma(y)
-    real_t gsReal, gsImag;  // LnGamma(x+y)
+  if(_checkLnGammaArgs(&xflag, xReal, realContext) && _checkLnGammaArgs(&yflag, yReal, realContext) && _checkLnGammaArgs(&sflag, &r->Real, realContext)) {
+    cplx_t gx;              // LnGamma(x)
+    cplx_t gy;              // LnGamma(y)
+    cplx_t gs;              // LnGamma(x+y)
 
     if(xflag==RESULT_TYPE_REAL) {
-      _lnGammaReal(xReal, &gxReal, realContext);
-      realSetZero(&gxImag);
+      _lnGammaReal(xReal, &gx.Real, realContext);
+      realSetZero(&gx.Imag);
     }
     else {
-      _lnGammaComplex(xReal, &gxReal, &gxImag, realContext);
+      _lnGammaComplex(xReal, &gx, realContext);
     }
 
     if(yflag==RESULT_TYPE_REAL) {
-      _lnGammaReal(yReal, &gyReal, realContext);
-      realSetZero(&gyImag);
+      _lnGammaReal(yReal, &gy.Real, realContext);
+      realSetZero(&gy.Imag);
     }
     else {
-      _lnGammaComplex(yReal, &gyReal, &gyImag, realContext);
+      _lnGammaComplex(yReal, &gy, realContext);
     }
 
     if(sflag==RESULT_TYPE_REAL) {
-      _lnGammaReal(rReal, &gsReal, realContext);
-      realSetZero(&gsImag);
+      _lnGammaReal(&r->Real, &gs.Real, realContext);
+      realSetZero(&gs.Imag);
     }
     else {
-      _lnGammaComplex(rReal, &gsReal, &gsImag, realContext);
+      _lnGammaComplex(&r->Real, &gs, realContext);
     }
 
-    realAdd(&gxReal, &gyReal, rReal, realContext); // r = LnGamma(x) + LnGamma(y)
-    realAdd(&gxImag, &gyImag, rImag, realContext);
+    realAdd(&gx.Real, &gy.Real, &r->Real, realContext); // r = LnGamma(x) + LnGamma(y)
+    realAdd(&gx.Imag, &gy.Imag, &r->Imag, realContext);
 
-    realSubtract(rReal, &gsReal, rReal, realContext); // r = LnGamma(x) + LnGamma(y) - LnGamma(x+y)
-    realSubtract(rImag, &gsImag, rImag, realContext);
+    realSubtract(&r->Real, &gs.Real, &r->Real, realContext); // r = LnGamma(x) + LnGamma(y) - LnGamma(x+y)
+    realSubtract(&r->Imag, &gs.Imag, &r->Imag, realContext);
 
     return true;
   }
@@ -167,13 +167,13 @@ static bool_t _lnBetaReal(real_t *xReal, real_t *yReal, real_t *rReal, real_t *r
 // Gating it would leave both calling an empty function, the way erfc did before it went with OPTION_DIST_NORMAL. _lnBetaReal and the LnGamma helpers it
 // reaches stay outside for the same reason. Only _lnBetaComplex, which nothing but the key uses, sits inside the option.
 void LnBeta(const real_t *x, const real_t *y, real_t *res, realContext_t *realContext) {
-  real_t rReal, rImag;
+  cplx_t r;
   real_t xx, yy;
 
   realCopy(x, &xx);
   realCopy(y, &yy);
-  if(_lnBetaReal(&xx, &yy, &rReal, &rImag, realContext) && realIsZero(&rImag)) {
-    realCopy(&rReal, res);
+  if(_lnBetaReal(&xx, &yy, &r, realContext) && realIsZero(&r.Imag)) {
+    realCopy(&r.Real, res);
   }
   else {
     realSetNaN(res);
@@ -183,15 +183,16 @@ void LnBeta(const real_t *x, const real_t *y, real_t *res, realContext_t *realCo
 
 #if defined(OPTION_ZETA_BETA)
 static void lnbetaReal(void) {
-  real_t x, y, rReal, rImag;
+  real_t x, y;
+  cplx_t r;
 
   if(getRegisterAsReal(REGISTER_X, &x) && getRegisterAsReal(REGISTER_Y, &y)) {
-    if(_lnBetaReal(&x, &y, &rReal, &rImag, &ctxtReal39)) {
-      if(realIsZero(&rImag)) {
-        convertRealToResultRegister(&rReal, REGISTER_X, amNone);
+    if(_lnBetaReal(&x, &y, &r, &ctxtReal39)) {
+      if(realIsZero(&r.Imag)) {
+        convertRealToResultRegister(&r.Real, REGISTER_X, amNone);
       }
       else {
-        convertComplexToResultRegister(&rReal, &rImag, REGISTER_X);
+        convertComplexToResultRegister(&r, REGISTER_X);
       }
     }
   }
@@ -200,9 +201,9 @@ static void lnbetaReal(void) {
 static void lnbetaCplx(void)  {
   cplx_t x, y, r;
 
-  if(getRegisterAsComplex(REGISTER_X, CPLX(x)) && getRegisterAsComplex(REGISTER_Y, CPLX(y))) {
+  if(getRegisterAsComplex(REGISTER_X, &x) && getRegisterAsComplex(REGISTER_Y, &y)) {
     _lnBetaComplex(&x, &y, &r, &ctxtReal39);
-    convertComplexToResultRegister(CPLX(r), REGISTER_X);
+    convertComplexToResultRegister(&r, REGISTER_X);
   }
 }
 #endif // OPTION_ZETA_BETA

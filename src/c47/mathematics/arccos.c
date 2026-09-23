@@ -10,7 +10,7 @@
 static void arccosCplx(void) {
   cplx_t z, s;
 
-  if(!getRegisterAsComplex(REGISTER_X, CPLX(z))) {
+  if(!getRegisterAsComplex(REGISTER_X, &z)) {
     return;
   }
 
@@ -31,7 +31,7 @@ static void arccosCplx(void) {
   realMinus(&s.Real, &z.Imag, &ctxtReal39);
   realCopy(&s.Imag, &z.Real);
 
-  convertComplexToResultRegister(CPLX(z), REGISTER_X);
+  convertComplexToResultRegister(&z, REGISTER_X);
 }
 
 

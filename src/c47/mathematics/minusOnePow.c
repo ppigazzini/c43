@@ -82,7 +82,7 @@ static void m1PowReal(void) {
     realSetZero(&z.Imag);
     eulersFormula(&z, &z, &ctxtReal39);
 
-    convertComplexToResultRegister(CPLX(z), REGISTER_X);
+    convertComplexToResultRegister(&z, REGISTER_X);
     currentAngularMode = savedAngularMode;
     return;
   }
@@ -103,11 +103,11 @@ static void m1PowCplx(void) {
   real34ToReal(REGISTER_IMAG34_DATA(REGISTER_X), &z.Imag);
   if(realIsZero(&z.Imag)) {
     if(realIsZero(&z.Real)) {
-      convertComplexToResultRegister(const_1, const_0, REGISTER_X);
+      convertComplexPartsToResultRegister(const_1, const_0, REGISTER_X);
       return;
     }
     else if(realCompareEqual(&z.Real, const_1)) {
-      convertComplexToResultRegister(const__1, const_0, REGISTER_X);
+      convertComplexPartsToResultRegister(const__1, const_0, REGISTER_X);
       return;
     }
   }
@@ -117,7 +117,7 @@ static void m1PowCplx(void) {
   mulComplexReal(&z, const39_pi, &z, &ctxtReal75);
   eulersFormula(&z, &z, &ctxtReal75);
 
-  convertComplexToResultRegister(CPLX(z), REGISTER_X);
+  convertComplexToResultRegister(&z, REGISTER_X);
   currentAngularMode = savedAngularMode;
 }
 

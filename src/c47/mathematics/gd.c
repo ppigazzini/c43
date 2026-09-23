@@ -43,7 +43,7 @@ static void gdCplx(bool_t gd) {
   cplx_t x;
   uint8_t errorCode;
 
-  if(!getRegisterAsComplex(REGISTER_X, CPLX(x))) {
+  if(!getRegisterAsComplex(REGISTER_X, &x)) {
     return;
   }
 
@@ -54,7 +54,7 @@ static void gdCplx(bool_t gd) {
     gdError(gd, errorCode);
   }
   else {
-    convertComplexToResultRegister(CPLX(x), REGISTER_X);
+    convertComplexToResultRegister(&x, REGISTER_X);
   }
 }
 

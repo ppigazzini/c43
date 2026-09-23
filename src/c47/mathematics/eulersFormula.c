@@ -17,7 +17,7 @@ void eulersFormula(const cplx_t *in, cplx_t *out, realContext_t *ctxt) {
 static void eulersFormulaCplx(void) {
   cplx_t z;
 
-  if(!getRegisterAsComplex(REGISTER_X, CPLX(z))) {
+  if(!getRegisterAsComplex(REGISTER_X, &z)) {
     return;
   }
 
@@ -29,12 +29,12 @@ static void eulersFormulaCplx(void) {
       #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
       return;
     }
-    convertComplexToResultRegister(const_NaN, const_NaN, REGISTER_X);
+    convertComplexPartsToResultRegister(const_NaN, const_NaN, REGISTER_X);
     goto end;
   }
 
   eulersFormula(&z, &z, &ctxtReal39);
-  convertComplexToResultRegister(CPLX(z), REGISTER_X);
+  convertComplexToResultRegister(&z, REGISTER_X);
 
 end:
   fnSetFlag(FLAG_CPXRES);
@@ -68,7 +68,7 @@ static void eulersFormulaReal(void) {
   realSetZero(&c.Imag);
   eulersFormula(&c, &c, &ctxtReal39);
 
-  convertComplexToResultRegister(CPLX(c), REGISTER_X);
+  convertComplexToResultRegister(&c, REGISTER_X);
   fnSetFlag(FLAG_CPXRES);
   fnRefreshState();
 }

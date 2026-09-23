@@ -13,15 +13,12 @@ typedef bool bool_t;
 
 /**
  * combined complex type, used in complex solver, and elec, and more new functions/conversions
+ * Mag and Arg name the same storage as Real and Imag while the value is in polar form
  */
 typedef struct {
-      real_t Real;
-      real_t Imag;
+      union { real_t Real; real_t Mag; };
+      union { real_t Imag; real_t Arg; };
 } cplx_t;
-
-#define CPLX(x) &(x).Real, &(x).Imag
-// The complex at index of an array of real_t with real and imaginary parts in turn, the layout of an array of cplx_t
-#define CPLX_AT(reals, index) ((cplx_t *)(reals) + (index))
 
 /**
  * complex type with 159 digits of room in each part, for the 159 digit paths of SLVC, SLVQ and EIGEN

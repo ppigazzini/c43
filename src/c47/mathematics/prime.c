@@ -788,7 +788,7 @@ static void _doFnEvPFacts     (uint16_t param) {
             break;
           }
           case sumTypeComplex: {
-            convertComplexToResultRegister(CPLX(prodZ), REGISTER_X);
+            convertComplexToResultRegister(&prodZ, REGISTER_X);
             break;
           }
           default: break;

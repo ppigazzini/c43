@@ -76,7 +76,7 @@ static void logxy(const real_t *xReal, const real_t *yReal, realContext_t *realC
 
       if(!realIsZero(&r.Imag)) {
         if(getFlag(FLAG_CPXRES)) {
-          convertComplexToResultRegister(CPLX(r), REGISTER_X);
+          convertComplexToResultRegister(&r, REGISTER_X);
           return;
         }
         else if(getFlag(FLAG_SPCRES)) {
@@ -151,12 +151,12 @@ static void logXYReal(void) {
 static void logXYCplx(void) {
   cplx_t x, y, r;
 
-  if(   !getRegisterAsComplex(REGISTER_Y, CPLX(y)) || !getRegisterAsComplex(REGISTER_X, CPLX(x))) {
+  if(   !getRegisterAsComplex(REGISTER_Y, &y) || !getRegisterAsComplex(REGISTER_X, &x)) {
     return;
   }
   if(checkArgs(&x.Real, &x.Imag, &y.Real, &y.Imag)) {
     logXYComplex(&x, &y, &r, &ctxtReal39);
-    convertComplexToResultRegister(CPLX(r), REGISTER_X);
+    convertComplexToResultRegister(&r, REGISTER_X);
   }
 }
 

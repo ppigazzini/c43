@@ -75,36 +75,36 @@ static  void curtLonI(void) {
 void curtCplx(void) {
   cplx_t a;
 
-  if(getRegisterAsComplex(REGISTER_X, CPLX(a))) {
+  if(getRegisterAsComplex(REGISTER_X, &a)) {
     curtComplex(&a, &a, &ctxtReal39);
-    convertComplexToResultRegister(CPLX(a), REGISTER_X);
+    convertComplexToResultRegister(&a, REGISTER_X);
   }
 }
 
 
 
 void curtComplex(const cplx_t *z, cplx_t *res, realContext_t *realContext) {
-  real_t a, b;
+  cplx_t w;
 
-  realCopy(&z->Real, &a);
-  realCopy(&z->Imag, &b);
+  realCopy(&z->Real, &w.Real);
+  realCopy(&z->Imag, &w.Imag);
 
-  if(realIsZero(&b)) {
-    if(realIsPositive(&a)) {
-      PowerReal(&a, const39_1on3, &res->Real, realContext);
+  if(realIsZero(&w.Imag)) {
+    if(realIsPositive(&w.Real)) {
+      PowerReal(&w.Real, const39_1on3, &res->Real, realContext);
     }
     else {
-      realSetPositiveSign(&a);
-      PowerReal(&a, const39_1on3, &res->Real, realContext);
+      realSetPositiveSign(&w.Real);
+      PowerReal(&w.Real, const39_1on3, &res->Real, realContext);
       realSetNegativeSign(&res->Real);
     }
     realSetZero(&res->Imag);
   }
   else {
-    realRectangularToPolar(&a, &b, &a, &b, realContext);
-    PowerReal(&a, const39_1on3, &a, realContext);
-    realMultiply(&b, const39_1on3, &b, realContext);
-    realPolarToRectangular(&a, &b, CPLX(*res), realContext);
+    realRectangularToPolar(&w, &w.Mag, &w.Arg, realContext);
+    PowerReal(&w.Mag, const39_1on3, &w.Mag, realContext);
+    realMultiply(&w.Arg, const39_1on3, &w.Arg, realContext);
+    realPolarToRectangular(&w.Mag, &w.Arg, res, realContext);
   }
 }
 

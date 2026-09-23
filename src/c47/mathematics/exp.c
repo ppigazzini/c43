@@ -81,9 +81,9 @@ static void expReal(void) {
 static void expCplx(void) {
   cplx_t z;
 
-  if(getRegisterAsComplex(REGISTER_X, CPLX(z))) {
+  if(getRegisterAsComplex(REGISTER_X, &z)) {
     expComplex(&z, &z, &ctxtReal39);
-    convertComplexToResultRegister(CPLX(z), REGISTER_X);
+    convertComplexToResultRegister(&z, REGISTER_X);
   }
 }
 

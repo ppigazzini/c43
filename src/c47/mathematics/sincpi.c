@@ -92,13 +92,13 @@ static void sincpiReal(void) {
 static void sincpiCplx(void) {
   cplx_t z;
 
-  if(!getRegisterAsComplex(REGISTER_X, CPLX(z))) {
+  if(!getRegisterAsComplex(REGISTER_X, &z)) {
     return;
   }
 
   sincpiComplex(&z, &z, &ctxtReal39);
 
-  convertComplexToResultRegister(CPLX(z), REGISTER_X);
+  convertComplexToResultRegister(&z, REGISTER_X);
 }
 
 

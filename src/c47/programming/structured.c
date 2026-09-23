@@ -611,16 +611,16 @@ static bool_t forValuesEqual(uint16_t first, uint16_t second) {
   int8_t cmp;
 
   if(getRegisterDataType(first) == dtComplex34 || getRegisterDataType(second) == dtComplex34) {
-    real_t firstRe, firstIm, secondRe, secondIm;
+    cplx_t firstValue, secondValue;
     bool_t cmplx;
 
-    if(!getRegisterAsComplexOrAnyRealQuiet(first,  &firstRe,  &firstIm,  &cmplx)
-    || !getRegisterAsComplexOrAnyRealQuiet(second, &secondRe, &secondIm, &cmplx)) {
+    if(!getRegisterAsComplexOrAnyRealQuiet(first,  &firstValue,  &cmplx)
+    || !getRegisterAsComplexOrAnyRealQuiet(second, &secondValue, &cmplx)) {
       return false;
     }
-    realSubtract(&firstRe, &secondRe, &firstRe, &ctxtReal39);
-    realSubtract(&firstIm, &secondIm, &firstIm, &ctxtReal39);
-    return realIsZero(&firstRe) && realIsZero(&firstIm);
+    realSubtract(&firstValue.Real, &secondValue.Real, &firstValue.Real, &ctxtReal39);
+    realSubtract(&firstValue.Imag, &secondValue.Imag, &firstValue.Imag, &ctxtReal39);
+    return realIsZero(&firstValue.Real) && realIsZero(&firstValue.Imag);
   }
   return registerCmp(first, second, &cmp) && cmp == 0;
 }
@@ -660,18 +660,19 @@ static bool_t forCounterPastEnd(uint16_t counter, uint16_t endReg, uint16_t step
 
   if(getRegisterDataType(counter) == dtComplex34 || getRegisterDataType(endReg) == dtComplex34
   || getRegisterDataType(stepReg) == dtComplex34) {
-    real_t counterRe, counterIm, endRe, endIm, reach, target, term;
+    real_t reach, target, term;
+    cplx_t counterValue, endValue;
     bool_t cmplx;
 
-    if(!getRegisterAsComplexOrAnyRealQuiet(counter, &counterRe, &counterIm, &cmplx)
-    || !getRegisterAsComplexOrAnyRealQuiet(endReg,  &endRe,     &endIm,     &cmplx)) {
+    if(!getRegisterAsComplexOrAnyRealQuiet(counter, &counterValue, &cmplx)
+    || !getRegisterAsComplexOrAnyRealQuiet(endReg,  &endValue,     &cmplx)) {
       return true; // a value the arithmetic cannot read ends the loop instead of running for ever
     }
-    realMultiply(&counterRe, &counterRe, &reach,  &ctxtReal39);
-    realMultiply(&counterIm, &counterIm, &term,   &ctxtReal39);
+    realMultiply(&counterValue.Real, &counterValue.Real, &reach,  &ctxtReal39);
+    realMultiply(&counterValue.Imag, &counterValue.Imag, &term,   &ctxtReal39);
     realAdd(&reach, &term, &reach, &ctxtReal39);
-    realMultiply(&endRe, &endRe, &target, &ctxtReal39);
-    realMultiply(&endIm, &endIm, &term,   &ctxtReal39);
+    realMultiply(&endValue.Real, &endValue.Real, &target, &ctxtReal39);
+    realMultiply(&endValue.Imag, &endValue.Imag, &term,   &ctxtReal39);
     realAdd(&target, &term, &target, &ctxtReal39);
     realCompare(&reach, &target, &term, &ctxtReal39);
     return !realIsZero(&term) && realIsPositive(&term);

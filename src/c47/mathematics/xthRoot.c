@@ -115,7 +115,7 @@ static bool_t cpxXthRoot(const cplx_t *y, const cplx_t *x, cplx_t *r, realContex
   realDivide(&lnR.Real, &x2, &lnR.Real, realContext);            // Re(Log r)
 
   if(realIsInfinite(&lnR.Real)) {
-    realPolarToRectangular(realIsPositive(&lnR.Real) ? const_plusInfinity : const_0, &lnR.Imag, CPLX(*r), realContext);
+    realPolarToRectangular(realIsPositive(&lnR.Real) ? const_plusInfinity : const_0, &lnR.Imag, r, realContext);
   }
   else {
     expComplex(&lnR, r, realContext);
@@ -147,12 +147,12 @@ static void xthRootComplex(const cplx_t *y, const cplx_t *x, realContext_t *real
 
   // X = 0 is not tested here: cpxXthRoot does that.
   if(!getSystemFlag(FLAG_SPCRES) && (realIsNaN(&y->Real) || realIsNaN(&y->Imag) || realIsNaN(&x->Real) || realIsNaN(&x->Imag))) {
-    convertComplexToResultRegister(const_NaN, const_NaN, REGISTER_X);
+    convertComplexPartsToResultRegister(const_NaN, const_NaN, REGISTER_X);
     return;
   }
 
   if(cpxXthRoot(y, x, &r, realContext)) {
-    convertComplexToResultRegister(CPLX(r), REGISTER_X);
+    convertComplexToResultRegister(&r, REGISTER_X);
     return;
   }
 
@@ -162,7 +162,7 @@ static void xthRootComplex(const cplx_t *y, const cplx_t *x, realContext_t *real
   // asks for an R whose square root is -8, and no complex number has that.
   if(getSystemFlag(FLAG_SPCRES)) {
     if(getRegisterDataType(REGISTER_X) == dtComplex34 || getRegisterDataType(REGISTER_Y) == dtComplex34) {
-      convertComplexToResultRegister(const_NaN, const_NaN, REGISTER_X);
+      convertComplexPartsToResultRegister(const_NaN, const_NaN, REGISTER_X);
     }
     else {
       convertRealToResultRegister(const_NaN, REGISTER_X, amNone);   // real in, real NaN out
@@ -417,7 +417,7 @@ static void doXthRootReal(void) {
 static void doXthRootCplx(void) {                       //checked
   cplx_t y, x;
 
-  if(!getRegisterAsComplex(REGISTER_Y, CPLX(y)) || !getRegisterAsComplex(REGISTER_X, CPLX(x))) {
+  if(!getRegisterAsComplex(REGISTER_Y, &y) || !getRegisterAsComplex(REGISTER_X, &x)) {
     return;
   }
 
@@ -425,7 +425,7 @@ static void doXthRootCplx(void) {                       //checked
   // only right for Arg Y = pi/4; crootComplex now derives the direction from
   // Arg Y like sqrt does. The 0th root of an infinity keeps its own answer.
   if((realIsInfinite(&y.Real) || realIsInfinite(&y.Imag)) && realIsZero(&x.Real) && realIsZero(&x.Imag)) {
-    convertComplexToResultRegister(const_NaN, const_NaN, REGISTER_X);
+    convertComplexPartsToResultRegister(const_NaN, const_NaN, REGISTER_X);
     return;
   }
 

@@ -48,7 +48,7 @@ void doDotCplx(void) {
   cplx_t x, y;
   real_t rReal;
 
-  if(getRegisterAsComplex(REGISTER_X, CPLX(x)) && getRegisterAsComplex(REGISTER_Y, CPLX(y))) {
+  if(getRegisterAsComplex(REGISTER_X, &x) && getRegisterAsComplex(REGISTER_Y, &y)) {
     dotCplx(&x, &y, &rReal, &ctxtReal39);
     convertRealToResultRegister(&rReal, REGISTER_X, amNone);
   }

@@ -661,26 +661,26 @@ void mimEnter(bool_t commit) {
 #if defined(OPTION_VECTOR_EDIT)
         if(isMatrixVector(rows, cols)) {
           if(isMatrix2dVectorPOL(rows, cols, tag)) {
-            real_t magnitude, theta;
+            cplx_t z;
             int ang = (tag & 0x07) == amNone ? currentAngularMode : (tag & 0x07);
-            real34ToReal(&openMatrixMIMPointer.realMatrix.matrixElements[0], &magnitude);
-            real34ToReal(&openMatrixMIMPointer.realMatrix.matrixElements[1], &theta);
-            realRectangularToPolar(&magnitude, &theta, &magnitude, &theta, &ctxtReal39); // theta in radian
-            convertAngleFromTo(&theta, amRadian, ang, &ctxtReal39);
+            real34ToReal(&openMatrixMIMPointer.realMatrix.matrixElements[0], &z.Real);
+            real34ToReal(&openMatrixMIMPointer.realMatrix.matrixElements[1], &z.Imag);
+            realRectangularToPolar(&z, &z.Mag, &z.Arg, &ctxtReal39); // theta in radian
+            convertAngleFromTo(&z.Arg, amRadian, ang, &ctxtReal39);
             if(col == 0) {
-              real34ToReal(&real34tmp, &magnitude);
+              real34ToReal(&real34tmp, &z.Mag);
             }
             if(col == 1) {
-              real34ToReal(&real34tmp, &theta);
+              real34ToReal(&real34tmp, &z.Arg);
             }
-            convertAngleFromTo(&theta, ang, amRadian, &ctxtReal39);
-            if(realCompareLessThan(&magnitude, const_0)) {
-              realSetPositiveSign(&magnitude);
-              realAdd(&theta, const_pi, &theta, &ctxtReal39);
+            convertAngleFromTo(&z.Arg, ang, amRadian, &ctxtReal39);
+            if(realCompareLessThan(&z.Mag, const_0)) {
+              realSetPositiveSign(&z.Mag);
+              realAdd(&z.Arg, const_pi, &z.Arg, &ctxtReal39);
             }
-            realPolarToRectangular(&magnitude, &theta, &magnitude, &theta, &ctxtReal39); // theta in radian
-            realToReal34(&magnitude, &openMatrixMIMPointer.realMatrix.matrixElements[0]);
-            realToReal34(&theta,     &openMatrixMIMPointer.realMatrix.matrixElements[1]);
+            realPolarToRectangular(&z.Mag, &z.Arg, &z, &ctxtReal39); // theta in radian
+            realToReal34(&z.Real, &openMatrixMIMPointer.realMatrix.matrixElements[0]);
+            realToReal34(&z.Imag, &openMatrixMIMPointer.realMatrix.matrixElements[1]);
           }
           else if(isMatrix3dVectorSPH(rows, cols, tag)) {
 //add code for SPH editing           //
@@ -2218,13 +2218,13 @@ smallFont:
     for(int j = 0; j < maxCols + (rightEllipsis ? 1 : 0); j++) {
       real34_t re, im;
       if(polarMode){
-        real_t x, y;
-        real34ToReal(VARIABLE_REAL34_DATA(&matrix->matrixElements[(i+sRow)*cols+j+sCol]), &x);
-        real34ToReal(VARIABLE_IMAG34_DATA(&matrix->matrixElements[(i+sRow)*cols+j+sCol]), &y);
-        realRectangularToPolar(&x, &y, &x, &y, &ctxtReal39);
-        convertAngleFromTo(&y, amRadian, angleMode, &ctxtReal39);
-        realToReal34(&x, &re);
-        realToReal34(&y, &im);
+        cplx_t z;
+        real34ToReal(VARIABLE_REAL34_DATA(&matrix->matrixElements[(i+sRow)*cols+j+sCol]), &z.Real);
+        real34ToReal(VARIABLE_IMAG34_DATA(&matrix->matrixElements[(i+sRow)*cols+j+sCol]), &z.Imag);
+        realRectangularToPolar(&z, &z.Mag, &z.Arg, &ctxtReal39);
+        convertAngleFromTo(&z.Arg, amRadian, angleMode, &ctxtReal39);
+        realToReal34(&z.Mag, &re);
+        realToReal34(&z.Arg, &im);
       }
       else { // rectangular mode
         real34Copy(VARIABLE_REAL34_DATA(&matrix->matrixElements[(i+sRow)*cols+j+sCol]), &re);
@@ -2383,13 +2383,13 @@ int16_t getComplexMatrixColumnWidths(const complex34Matrix_t *matrix, int16_t pr
         complex34_t c34Val;
         complex34Copy(&matrix->matrixElements[(i+sRow)*actualCols+j+sCol], &c34Val);
         if(polarMode) {
-          real_t x, y;
-          real34ToReal(VARIABLE_REAL34_DATA(&c34Val), &x);
-          real34ToReal(VARIABLE_IMAG34_DATA(&c34Val), &y);
-          realRectangularToPolar(&x, &y, &x, &y, &ctxtReal39);
-          convertAngleFromTo(&y, amRadian, angleMode, &ctxtReal39);
-          realToReal34(&x, VARIABLE_REAL34_DATA(&c34Val));
-          realToReal34(&y, VARIABLE_IMAG34_DATA(&c34Val));
+          cplx_t z;
+          real34ToReal(VARIABLE_REAL34_DATA(&c34Val), &z.Real);
+          real34ToReal(VARIABLE_IMAG34_DATA(&c34Val), &z.Imag);
+          realRectangularToPolar(&z, &z.Mag, &z.Arg, &ctxtReal39);
+          convertAngleFromTo(&z.Arg, amRadian, angleMode, &ctxtReal39);
+          realToReal34(&z.Mag, VARIABLE_REAL34_DATA(&c34Val));
+          realToReal34(&z.Arg, VARIABLE_IMAG34_DATA(&c34Val));
         }
 
         // Measure the real part

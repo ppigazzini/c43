@@ -14,7 +14,7 @@
 
 
 
-  void showProgressReal(const real_t *a, real_t *ai, bool_t cpx) {
+  void showProgressReal(const cplx_t *a, bool_t cpx) {
     real34_t a34, ai34;
     #if ENABLE_SOLVER_PROGRESS == 1
         uint8_t savedDisplayFormatDigits = displayFormatDigits;
@@ -25,13 +25,13 @@
 
         displayFormatDigits = displayFormat == DF_ALL ? 0 : 33;
         if(!cpx) {
-          realToReal34(a, &a34);
+          realToReal34(&a->Real, &a34);
           real34ToDisplayString(&a34, amNone, tmpString, &standardFont, 9999, 34, !LIMITEXP, FRONTSPACE, NOIRFRAC);
           showString(tmpString, &standardFont, 1, Y_POSITION_OF_REGISTER_X_LINE + 6, vmNormal, true, true);
         }
         else {
-          realToReal34(a, &a34);
-          realToReal34(ai, &ai34);
+          realToReal34(&a->Real, &a34);
+          realToReal34(&a->Imag, &ai34);
           real34ToDisplayString(&a34, amNone, tmpString, &standardFont, 9999, 34, !LIMITEXP, FRONTSPACE, NOIRFRAC);
           showString(tmpString, &standardFont, 1, Y_POSITION_OF_REGISTER_Y_LINE + 6, vmNormal, true, true);
           uint32_t x = 0;
@@ -146,7 +146,7 @@
         loop--;
         if(checkHalfSec()) {
           if(progressHalfSecUpdate_Integer(timed, "Loop: ", loop, halfSec_clearZ, halfSec_clearT, halfSec_disp)) {
-            showProgressReal(&resultR.Real, &resultR.Imag, changedOverToComplex);
+            showProgressReal(&resultR, changedOverToComplex);
           }
         }
 

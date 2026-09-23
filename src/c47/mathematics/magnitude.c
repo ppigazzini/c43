@@ -47,7 +47,7 @@ static void magnitudeCplx(void) {
   real_t c;
   cplx_t a;
 
-  if(getRegisterAsComplex(REGISTER_X, CPLX(a))) {
+  if(getRegisterAsComplex(REGISTER_X, &a)) {
     complexMagnitude(&a, &c, &ctxtReal39);
     convertRealToResultRegister(&c, REGISTER_X, amNone);
   }

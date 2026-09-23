@@ -60,16 +60,16 @@
   }
 
   static void elecGetXYZ(cplx_t *x, cplx_t *y, cplx_t *z) {                             // read Z, Y, X registers as complex (ctxtReal39 internals, real34_t in)
-    getRegisterAsComplex(REGISTER_X, CPLX(*x));
-    getRegisterAsComplex(REGISTER_Y, CPLX(*y));
-    getRegisterAsComplex(REGISTER_Z, CPLX(*z));
+    getRegisterAsComplex(REGISTER_X, x);
+    getRegisterAsComplex(REGISTER_Y, y);
+    getRegisterAsComplex(REGISTER_Z, z);
   }
 
   static void elecPutResults(const cplx_t *l, const cplx_t *x, const cplx_t *y, const cplx_t *z) {  // store L, X, Y, Z then collapse any pure-real result back to real34_t
-    convertComplexToResultRegister(CPLX(*l), REGISTER_L);
-    convertComplexToResultRegister(CPLX(*x), REGISTER_X);
-    convertComplexToResultRegister(CPLX(*y), REGISTER_Y);
-    convertComplexToResultRegister(CPLX(*z), REGISTER_Z);
+    convertComplexToResultRegister(l, REGISTER_L);
+    convertComplexToResultRegister(x, REGISTER_X);
+    convertComplexToResultRegister(y, REGISTER_Y);
+    convertComplexToResultRegister(z, REGISTER_Z);
     convertComplexRegisterToRealIfZeroImag(REGISTER_X);
     convertComplexRegisterToRealIfZeroImag(REGISTER_Y);
     convertComplexRegisterToRealIfZeroImag(REGISTER_Z);
@@ -216,10 +216,10 @@
       fnSwapX(regist);                                                               // bring target into X for the X-only operations below
     }
     {
-      real_t zReal, zImag;
+      cplx_t z;
       if(getRegisterDataType(REGISTER_X) != dtComplex34) {
-        if(getRegisterAsComplex(REGISTER_X, &zReal, &zImag)) {
-          convertComplexToResultRegister(&zReal, &zImag, REGISTER_X);                // promote a real register to complex (rectangular); on read failure leave X unchanged
+        if(getRegisterAsComplex(REGISTER_X, &z)) {
+          convertComplexToResultRegister(&z, REGISTER_X);                // promote a real register to complex (rectangular); on read failure leave X unchanged
         }
       }
       else if(getComplexRegisterPolarMode(REGISTER_X) != amPolar) {
@@ -235,20 +235,20 @@
   }
 
   static void elecGetTriple(calcRegister_t base, cplx_t *r1, cplx_t *r2, cplx_t *r3) {  // read three consecutive named registers (base, base+1, base+2) as complex, ctxtReal39 internals
-    getRegisterAsComplex(base,     CPLX(*r1));
-    getRegisterAsComplex(base + 1, CPLX(*r2));
-    getRegisterAsComplex(base + 2, CPLX(*r3));
+    getRegisterAsComplex(base,     r1);
+    getRegisterAsComplex(base + 1, r2);
+    getRegisterAsComplex(base + 2, r3);
   }
 
   static void elecStoreTriple(calcRegister_t base, const cplx_t *r1, const cplx_t *r2, const cplx_t *r3) {  // place phase1,phase2,phase3 as stack X,Y,Z then copy to base..base+2. The first placement honours the incoming FLAG_ASLIFT (overwrite X when clear, push when set); the remaining placements always push. The register copy is unconditional, mirroring fn3Sto
     liftStack();
-    convertComplexToResultRegister(CPLX(*r3), REGISTER_X);                            // phase 3 (deepest) into X
+    convertComplexToResultRegister(r3, REGISTER_X);                            // phase 3 (deepest) into X
     setSystemFlag(FLAG_ASLIFT);
     liftStack();
-    convertComplexToResultRegister(CPLX(*r2), REGISTER_X);                            // phase 2 into X, phase 3 rolls to Y
+    convertComplexToResultRegister(r2, REGISTER_X);                            // phase 2 into X, phase 3 rolls to Y
     setSystemFlag(FLAG_ASLIFT);
     liftStack();
-    convertComplexToResultRegister(CPLX(*r1), REGISTER_X);                            // phase 1 into X, phase 2 -> Y, phase 3 -> Z
+    convertComplexToResultRegister(r1, REGISTER_X);                            // phase 1 into X, phase 2 -> Y, phase 3 -> Z
     convertComplexRegisterToRealIfZeroImag(REGISTER_X);
     convertComplexRegisterToRealIfZeroImag(REGISTER_Y);
     convertComplexRegisterToRealIfZeroImag(REGISTER_Z);
@@ -351,7 +351,7 @@
     if(elecInputIsComplex(inRegs, 1)) {                                                // complex input declares complex intent: latch CPXRES on
       setSystemFlag(FLAG_CPXRES);
     }
-    getRegisterAsComplex(REGISTER_X, CPLX(x));                                        // x = source phasor
+    getRegisterAsComplex(REGISTER_X, &x);                                        // x = source phasor
     elecSetAOperators(&aOp, &aaOp);                                                   // a = 1 angle 120deg ; a^2 = 1 angle 240deg
     mulComplexComplex(&aOp,  &x, &ry, &ctxtReal39);                                   // a*x   -> Y
     mulComplexComplex(&aaOp, &x, &rx, &ctxtReal39);                                   // a^2*x -> X
@@ -360,15 +360,15 @@
     }
     saveForUndo();                                                                     // commit point: disturb the stack only past the gate
     fnDrop(NOPARAM);                                                                  // consume the input so the set is built onto the stack below it
-    convertComplexToResultRegister(CPLX(x), REGISTER_L);                              // L = original x (last x)
+    convertComplexToResultRegister(&x, REGISTER_L);                              // L = original x (last x)
     liftStack();
-    convertComplexToResultRegister(CPLX(x), REGISTER_X);                              // x is the base of the set
+    convertComplexToResultRegister(&x, REGISTER_X);                              // x is the base of the set
     setSystemFlag(FLAG_ASLIFT);
     liftStack();
-    convertComplexToResultRegister(CPLX(ry), REGISTER_X);                             // a*x into X, x rolls to Y
+    convertComplexToResultRegister(&ry, REGISTER_X);                             // a*x into X, x rolls to Y
     setSystemFlag(FLAG_ASLIFT);
     liftStack();
-    convertComplexToResultRegister(CPLX(rx), REGISTER_X);                             // a^2*x into X, a*x rolls to Y, x rolls to Z
+    convertComplexToResultRegister(&rx, REGISTER_X);                             // a^2*x into X, a*x rolls to Y, x rolls to Z
     convertComplexRegisterToRealIfZeroImag(REGISTER_X);
     convertComplexRegisterToRealIfZeroImag(REGISTER_Y);
     convertComplexRegisterToRealIfZeroImag(REGISTER_Z);

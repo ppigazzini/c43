@@ -14,16 +14,16 @@ static void arctanhCplx(void) {
 
   cplx_t numer, denom;
 
-  if(!getRegisterAsComplex(REGISTER_X, &denom.Imag, &numer.Imag)) {
+  if(!getRegisterAsComplex(REGISTER_X, &numer)) {
     return;
   }
 
-  // numer = 1 + (a + ib)
-  realAdd(&denom.Imag, const_1, &numer.Real, &ctxtReal39);
-
   // denom = 1 - (a + ib)
-  realSubtract(const_1, &denom.Imag, &denom.Real, &ctxtReal39);
+  realSubtract(const_1, &numer.Real, &denom.Real, &ctxtReal39);
   realMinus(&numer.Imag, &denom.Imag, &ctxtReal39);
+
+  // numer = 1 + (a + ib)
+  realAdd(&numer.Real, const_1, &numer.Real, &ctxtReal39);
 
   // numer = (1 + (a + ib)) / (1 - (a + ib)
   divComplexComplex(&numer, &denom, &numer, &ctxtReal39);
@@ -35,7 +35,7 @@ static void arctanhCplx(void) {
   realMultiply(&numer.Real, const_1on2, &numer.Real, &ctxtReal39);
   realMultiply(&numer.Imag, const_1on2, &numer.Imag, &ctxtReal39);
 
-  convertComplexToResultRegister(CPLX(numer), REGISTER_X);
+  convertComplexToResultRegister(&numer, REGISTER_X);
 }
 
 

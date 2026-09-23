@@ -16,8 +16,8 @@ void lnComplex(const cplx_t *z, cplx_t *ln, realContext_t *realContext) {
     realSetZero(&ln->Imag);
   }
   else {
-    realRectangularToPolar(CPLX(*z), CPLX(*ln), realContext);
-    WP34S_Ln(&ln->Real, &ln->Real, realContext);
+    realRectangularToPolar(z, &ln->Mag, &ln->Arg, realContext);
+    WP34S_Ln(&ln->Mag, &ln->Real, realContext);
   }
 }
 
@@ -60,7 +60,7 @@ void lnReal(void) {
       realSetPlusInfinity(&x);
     }
     else if(getFlag(FLAG_CPXRES)) {
-      convertComplexToResultRegister(const_plusInfinity, const39_pi, REGISTER_X);
+      convertComplexPartsToResultRegister(const_plusInfinity, const39_pi, REGISTER_X);
       return;
     }
     else {
@@ -74,7 +74,7 @@ void lnReal(void) {
     else if(getFlag(FLAG_CPXRES)) {
       realSetPositiveSign(&x);
       WP34S_Ln(&x, &x, &ctxtReal39);
-      convertComplexToResultRegister(&x, const39_pi, REGISTER_X);
+      convertComplexPartsToResultRegister(&x, const39_pi, REGISTER_X);
       return;
     }
     else if(getSystemFlag(FLAG_SPCRES)) {
@@ -95,7 +95,7 @@ void lnReal(void) {
 void lnCplx(void) {
     cplx_t x;
 
-  if(!getRegisterAsComplex(REGISTER_X, CPLX(x))) {
+  if(!getRegisterAsComplex(REGISTER_X, &x)) {
     return;
   }
 
@@ -108,7 +108,7 @@ void lnCplx(void) {
   }
 
   lnComplex(&x, &x, &ctxtReal39);                           // Ln(0) gives -inf + 0i in there
-  convertComplexToResultRegister(CPLX(x), REGISTER_X);
+  convertComplexToResultRegister(&x, REGISTER_X);
 }
 
 

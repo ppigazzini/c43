@@ -60,21 +60,21 @@ void fnReToCx(uint16_t unusedButMandatoryParameter) {
         real34SetZero(REGISTER_IMAG34_DATA(REGISTER_X));
       }
       else {
-        real_t magnitude, theta;
+        cplx_t z;
 
-        real34ToReal(VARIABLE_REAL34_DATA(&temp), &magnitude);
-        real34ToReal(VARIABLE_IMAG34_DATA(&temp), &theta);
+        real34ToReal(VARIABLE_REAL34_DATA(&temp), &z.Mag);
+        real34ToReal(VARIABLE_IMAG34_DATA(&temp), &z.Arg);
         if(xIsAReal) {
-          convertAngleFromTo(&theta, currentAngularMode, amRadian, &ctxtReal39);
+          convertAngleFromTo(&z.Arg, currentAngularMode, amRadian, &ctxtReal39);
         }
-        if(realCompareLessThan(&magnitude, const_0)) {
-          realSetPositiveSign(&magnitude);
-          realAdd(&theta, const39_pi, &theta, &ctxtReal39);
-          mod2Pi(&theta, &theta, &ctxtReal39);
+        if(realCompareLessThan(&z.Mag, const_0)) {
+          realSetPositiveSign(&z.Mag);
+          realAdd(&z.Arg, const39_pi, &z.Arg, &ctxtReal39);
+          mod2Pi(&z.Arg, &z.Arg, &ctxtReal39);
         }
-        realPolarToRectangular(&magnitude, &theta, &magnitude, &theta, &ctxtReal39); // theta in radian
-        convertRealToReal34ResultRegister(&magnitude, REGISTER_X);
-        realToReal34(&theta,     REGISTER_IMAG34_DATA(REGISTER_X));
+        realPolarToRectangular(&z.Mag, &z.Arg, &z, &ctxtReal39); // theta in radian
+        convertRealToReal34ResultRegister(&z.Real, REGISTER_X);
+        realToReal34(&z.Imag, REGISTER_IMAG34_DATA(REGISTER_X));
         setComplexRegisterAngularMode(REGISTER_X, tempAngle);
       }
     }
@@ -113,19 +113,19 @@ void fnReToCx(uint16_t unusedButMandatoryParameter) {
               real34SetZero(VARIABLE_IMAG34_DATA(&cMat.matrixElements[i]));
             }
             else {
-              real_t magnitude, theta;
+              cplx_t z;
 
-              real34ToReal(VARIABLE_REAL34_DATA(&cMat.matrixElements[i]), &magnitude);
-              real34ToReal(VARIABLE_IMAG34_DATA(&cMat.matrixElements[i]), &theta);
-              convertAngleFromTo(&theta, currentAngularMode, amRadian, &ctxtReal39);
-              if(realCompareLessThan(&magnitude, const_0)) {
-                realSetPositiveSign(&magnitude);
-                realAdd(&theta, const39_pi, &theta, &ctxtReal39);
-                mod2Pi(&theta, &theta, &ctxtReal39);
+              real34ToReal(VARIABLE_REAL34_DATA(&cMat.matrixElements[i]), &z.Mag);
+              real34ToReal(VARIABLE_IMAG34_DATA(&cMat.matrixElements[i]), &z.Arg);
+              convertAngleFromTo(&z.Arg, currentAngularMode, amRadian, &ctxtReal39);
+              if(realCompareLessThan(&z.Mag, const_0)) {
+                realSetPositiveSign(&z.Mag);
+                realAdd(&z.Arg, const39_pi, &z.Arg, &ctxtReal39);
+                mod2Pi(&z.Arg, &z.Arg, &ctxtReal39);
               }
-              realPolarToRectangular(&magnitude, &theta, &magnitude, &theta, &ctxtReal39); // theta in radian
-              realToReal34(&magnitude, VARIABLE_REAL34_DATA(&cMat.matrixElements[i]));
-              realToReal34(&theta,     VARIABLE_IMAG34_DATA(&cMat.matrixElements[i]));
+              realPolarToRectangular(&z.Mag, &z.Arg, &z, &ctxtReal39); // theta in radian
+              realToReal34(&z.Real, VARIABLE_REAL34_DATA(&cMat.matrixElements[i]));
+              realToReal34(&z.Imag, VARIABLE_IMAG34_DATA(&cMat.matrixElements[i]));
             }
           }
         }

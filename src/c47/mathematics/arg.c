@@ -54,17 +54,17 @@ static void argReal(void) {
 
 
 static void argCplx(void) {
-  real_t real, imag;
+  cplx_t x;
 
-  if(!getRegisterAsComplex(REGISTER_X, &real, &imag)) {
+  if(!getRegisterAsComplex(REGISTER_X, &x)) {
     return;
   }
 
-  realRectangularToPolar(&real, &imag, &real, &imag, &ctxtReal39);
-  convertAngleFromTo(&imag, amRadian, currentAngularMode, &ctxtReal39);
+  realRectangularToPolar(&x, &x.Mag, &x.Arg, &ctxtReal39);
+  convertAngleFromTo(&x.Arg, amRadian, currentAngularMode, &ctxtReal39);
 
   reallocateRegister(REGISTER_X, dtReal34, 0, currentAngularMode);
-  convertRealToReal34ResultRegister(&imag, REGISTER_X);
+  convertRealToReal34ResultRegister(&x.Arg, REGISTER_X);
 }
 
 

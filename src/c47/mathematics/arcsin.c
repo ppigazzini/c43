@@ -10,13 +10,13 @@
 static void arcsinCplx(void) {
   cplx_t x, r;
 
-  if(!getRegisterAsComplex(REGISTER_X, CPLX(x))) {
+  if(!getRegisterAsComplex(REGISTER_X, &x)) {
     return;
   }
 
   ArcsinComplex(&x, &r, &ctxtReal39);
 
-  convertComplexToResultRegister(CPLX(r), REGISTER_X);
+  convertComplexToResultRegister(&r, REGISTER_X);
 }
 
 static void arcsinReal(void) {

@@ -46,7 +46,7 @@ void sinCosReal(trigType_t trigType) {
 void sinCosCplx(trigType_t trigType) {
   cplx_t z;
 
-  if(!getRegisterAsComplex(REGISTER_X, CPLX(z))) {
+  if(!getRegisterAsComplex(REGISTER_X, &z)) {
     return;
   }
 
@@ -57,7 +57,7 @@ void sinCosCplx(trigType_t trigType) {
     cosComplex(&z, &z, &ctxtReal75);
   }
 
-  convertComplexToResultRegister(CPLX(z), REGISTER_X);
+  convertComplexToResultRegister(&z, REGISTER_X);
 }
 
 

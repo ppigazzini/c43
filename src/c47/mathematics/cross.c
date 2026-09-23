@@ -25,16 +25,16 @@ static void crossReal(void) {
  * \return void
  ***********************************************/
 void crossCplx(void) {
-  real_t xReal, xImag, yReal, yImag;
+  cplx_t x, y;
   real_t rReal, t;
 
-  if(!getRegisterAsComplex(REGISTER_X, &xReal, &xImag) || !getRegisterAsComplex(REGISTER_Y, &yReal, &yImag)) {
+  if(!getRegisterAsComplex(REGISTER_X, &x) || !getRegisterAsComplex(REGISTER_Y, &y)) {
     return;
   }
 
-  realMultiply(&xReal, &yImag, &t, &ctxtReal75);        // t = xReal * yImag
+  realMultiply(&x.Real, &y.Imag, &t, &ctxtReal75);        // t = xReal * yImag
   realChangeSign(&t);
-  realFMA(&yReal, &xImag, &t, &rReal, &ctxtReal39);     // r = yReal * xImag - t
+  realFMA(&y.Real, &x.Imag, &t, &rReal, &ctxtReal39);     // r = yReal * xImag - t
   convertRealToResultRegister(&rReal, REGISTER_X, amNone);
 }
 

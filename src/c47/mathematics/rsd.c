@@ -234,21 +234,21 @@ void rsdReal(uint16_t digits) {
 
 void rsdCplx(uint16_t digits) {
   if(getSystemFlag(FLAG_POLAR)) {
-    real_t magnitude, theta;
-    real34ToReal(REGISTER_REAL34_DATA(REGISTER_X), &magnitude);
-    real34ToReal(REGISTER_IMAG34_DATA(REGISTER_X), &theta);
-    realRectangularToPolar(&magnitude, &theta, &magnitude, &theta, &ctxtReal39);
-    roundToSignificantDigits(&magnitude, &magnitude, digits, &ctxtReal39);
-    roundToSignificantDigits(&theta,     &theta,     digits, &ctxtReal39);
-    realPolarToRectangular(&magnitude, &theta, &magnitude, &theta, &ctxtReal39);
-    convertComplexToResultRegister(&magnitude, &theta, REGISTER_X);
+    cplx_t z;
+    real34ToReal(REGISTER_REAL34_DATA(REGISTER_X), &z.Real);
+    real34ToReal(REGISTER_IMAG34_DATA(REGISTER_X), &z.Imag);
+    realRectangularToPolar(&z, &z.Mag, &z.Arg, &ctxtReal39);
+    roundToSignificantDigits(&z.Mag, &z.Mag, digits, &ctxtReal39);
+    roundToSignificantDigits(&z.Arg, &z.Arg, digits, &ctxtReal39);
+    realPolarToRectangular(&z.Mag, &z.Arg, &z, &ctxtReal39);
+    convertComplexToResultRegister(&z, REGISTER_X);
   }
   else {
-    real_t real, imaginary;
-    real34ToReal(REGISTER_REAL34_DATA(REGISTER_X), &real);
-    real34ToReal(REGISTER_IMAG34_DATA(REGISTER_X), &imaginary);
-    roundToSignificantDigits(&real,      &real,      digits, &ctxtReal39);
-    roundToSignificantDigits(&imaginary, &imaginary, digits, &ctxtReal39);
-    convertComplexToResultRegister(&real, &imaginary, REGISTER_X);
+    cplx_t z;
+    real34ToReal(REGISTER_REAL34_DATA(REGISTER_X), &z.Real);
+    real34ToReal(REGISTER_IMAG34_DATA(REGISTER_X), &z.Imag);
+    roundToSignificantDigits(&z.Real, &z.Real, digits, &ctxtReal39);
+    roundToSignificantDigits(&z.Imag, &z.Imag, digits, &ctxtReal39);
+    convertComplexToResultRegister(&z, REGISTER_X);
   }
 }

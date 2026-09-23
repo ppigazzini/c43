@@ -151,7 +151,7 @@
    * Eigenvalues of a size x size matrix held as caller-allocated interleaved re/im real_t arrays; results land on the diagonal of eig.
    * SLVP feeds its companion matrix through here; on builds without SLVP the engine stays file-local.
    */
-  void       calculateEigenvalues           (real_t *a, real_t *q, real_t *r, real_t *eig, real_t *previousDiagonal, uint16_t size, bool_t shifted, bool_t reducedSignificantDigits, realContext_t *realContext);
+  void       calculateEigenvalues           (cplx_t *a, cplx_t *q, cplx_t *r, cplx_t *eig, cplx_t *previousDiagonal, uint16_t size, bool_t shifted, bool_t reducedSignificantDigits, realContext_t *realContext);
   #endif // OPTION_SLVP_POLY
 
   /**

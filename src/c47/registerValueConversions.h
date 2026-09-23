@@ -65,7 +65,8 @@
   void convertRealToImag34ResultRegister                     (const real_t *real, calcRegister_t dest);
 
   void convertRealToResultRegister                           (const real_t *x, calcRegister_t dest, angularMode_t angle);
-  void convertComplexToResultRegister                        (const real_t *real, const real_t *imag, calcRegister_t dest);
+  void convertComplexToResultRegister                        (const cplx_t *z, calcRegister_t dest);
+  void convertComplexPartsToResultRegister                   (const real_t *real, const real_t *imag, calcRegister_t dest);
   void convertComplexToResultRegisterRPangle                 (const real_t *real, const real_t *imag, calcRegister_t dest, angularMode_t angl, uint8_t polarTag);
 
   void convertTimeRegisterToReal34Register                   (calcRegister_t source, calcRegister_t destination);
@@ -108,9 +109,9 @@
   void badTypeErrorX(void);
   void badDomainErrorX(void);
 
-  bool_t getRegisterAsComplex(calcRegister_t reg, real_t *r, real_t *c);
-  bool_t getRegisterAsComplexOrReal(calcRegister_t reg, real_t *r, real_t *c, bool_t *cmplx);
-  bool_t getRegisterAsComplexOrAnyReal(calcRegister_t reg, real_t *r, real_t *i, bool_t *cmplx);
+  bool_t getRegisterAsComplex(calcRegister_t reg, cplx_t *z);
+  bool_t getRegisterAsComplexOrReal(calcRegister_t reg, cplx_t *z, bool_t *cmplx);
+  bool_t getRegisterAsComplexOrAnyReal(calcRegister_t reg, cplx_t *z, bool_t *cmplx);
   bool_t getRegisterAsReal(calcRegister_t reg, real_t *val);
   bool_t getRegisterAsAnyReal(calcRegister_t reg, real_t *val);
   bool_t getRegisterAsReal34Quiet(calcRegister_t reg, real34_t *val);
@@ -124,8 +125,8 @@
 
   bool_t getRegisterAsRealQuiet(calcRegister_t reg, real_t *val);
   bool_t getRegisterAsAnyRealQuiet(calcRegister_t reg, real_t *val);
-  bool_t getRegisterAsComplexOrRealQuiet(calcRegister_t reg, real_t *r, real_t *c, bool_t *cmplx);
-  bool_t getRegisterAsComplexOrAnyRealQuiet(calcRegister_t reg, real_t *r, real_t *i, bool_t *cmplx);
+  bool_t getRegisterAsComplexOrRealQuiet(calcRegister_t reg, cplx_t *z, bool_t *cmplx);
+  bool_t getRegisterAsComplexOrAnyRealQuiet(calcRegister_t reg, cplx_t *z, bool_t *cmplx);
   /* returns error code or ERROR_NONE if okay */
   int getRegisterAsLongIntQuiet(calcRegister_t reg, longInteger_t val, bool_t *fractional);
 

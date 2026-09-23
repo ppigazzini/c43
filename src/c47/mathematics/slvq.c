@@ -27,9 +27,9 @@ void fnSlvq(uint16_t unusedButMandatoryParameter) {
     return;
   }
 
-  if(!(getRegisterAsComplexOrReal(REGISTER_X, CPLX(c), &complexCoefs) &&
-       getRegisterAsComplexOrReal(REGISTER_Y, CPLX(b), &complexCoefs) &&
-       getRegisterAsComplexOrReal(REGISTER_Z, CPLX(a), &complexCoefs))) {
+  if(!(getRegisterAsComplexOrReal(REGISTER_X, &c, &complexCoefs) &&
+       getRegisterAsComplexOrReal(REGISTER_Y, &b, &complexCoefs) &&
+       getRegisterAsComplexOrReal(REGISTER_Z, &a, &complexCoefs))) {
     return;
   }
   realCoefs = !complexCoefs;
@@ -73,7 +73,7 @@ void fnSlvq(uint16_t unusedButMandatoryParameter) {
     }
     else {
       reallocateRegister(REGISTER_X, dtComplex34, 0, amNone);
-      convertComplexToResultRegister(CPLX(x1), REGISTER_X);
+      convertComplexToResultRegister(&x1, REGISTER_X);
     }
 
     if(realIsZero(&x2.Imag)) { // x2 is real
@@ -82,7 +82,7 @@ void fnSlvq(uint16_t unusedButMandatoryParameter) {
     }
     else {
       reallocateRegister(REGISTER_Y, dtComplex34, 0, amNone);
-      convertComplexToResultRegister(CPLX(x2), REGISTER_Y);
+      convertComplexToResultRegister(&x2, REGISTER_Y);
     }
 
     #if defined(DISCRIMINANT)
@@ -92,7 +92,7 @@ void fnSlvq(uint16_t unusedButMandatoryParameter) {
       }
       else {
         reallocateRegister(REGISTER_Z, dtComplex34, 0, amNone);
-        convertComplexToResultRegister(CPLX(r), REGISTER_Z);
+        convertComplexToResultRegister(&r, REGISTER_Z);
       }
     #endif //DISCRIMINANT
   }
@@ -278,10 +278,10 @@ void solveQuadraticEquation(const cplx_t *a, const cplx_t *b, const cplx_t *c, c
       // x1 = (-b + sqrt(r)) / 2a
       realCopy(&r->Real, &x1->Real);
       realCopy(&r->Imag, &x1->Imag);
-      realRectangularToPolar(CPLX(*x1), CPLX(*x1), realContext);
-      realSquareRoot(&x1->Real, &x1->Real, realContext);
-      realMultiply(&x1->Imag, const_1on2, &x1->Imag, realContext);
-      realPolarToRectangular(CPLX(*x1), CPLX(*x1), realContext);
+      realRectangularToPolar(x1, &x1->Mag, &x1->Arg, realContext);
+      realSquareRoot(&x1->Mag, &x1->Mag, realContext);
+      realMultiply(&x1->Arg, const_1on2, &x1->Arg, realContext);
+      realPolarToRectangular(&x1->Mag, &x1->Arg, x1, realContext);
 
       realSubtract(&x1->Real, &b->Real, &x1->Real, realContext);
       realSubtract(&x1->Imag, &b->Imag, &x1->Imag, realContext);
@@ -390,12 +390,8 @@ void solveQuadraticEquation159(const cplx159_t *a, const cplx159_t *b, const cpl
       }
       else {
         // Complex roots (r < 0)
-        REAL_T_PTR(x1R_h, 159);
-        REAL_T_PTR(x1I_h, 159);
         REAL_T_PTR(temp_sqrt, 159);
         REAL_T_PTR(temp_calc, 159);
-        realSetZero(x1R_h);
-        realSetZero(x1I_h);
         realSetZero(temp_sqrt);
         realSetZero(temp_calc);
 
@@ -408,7 +404,7 @@ void solveQuadraticEquation159(const cplx159_t *a, const cplx159_t *b, const cpl
         realCopy(b_h, temp_calc);
         realChangeSign(temp_calc);  // temp_calc = -b
         realMultiply(temp_calc, const_1on2, temp_calc, realContext);
-        realDivide(temp_calc, a_h, x1R_h, realContext);
+        realDivide(temp_calc, a_h, &x1->Real, realContext);
 
         // Imaginary part: x_imag = ±sqrt(|r|) / 2a
         realCopy(sqrt_r, temp_calc);
@@ -416,11 +412,7 @@ void solveQuadraticEquation159(const cplx159_t *a, const cplx159_t *b, const cpl
           realChangeSign(temp_calc);
         }
         realMultiply(temp_calc, const_1on2, temp_calc, realContext);
-        realDivide(temp_calc, a_h, x1I_h, realContext);
-
-        // Copy to output variables
-        realCopy(x1R_h, &x1->Real);
-        realCopy(x1I_h, &x1->Imag);
+        realDivide(temp_calc, a_h, &x1->Imag, realContext);
 
         // x2 = conj(x1)
         realCopy(&x1->Real, &x2->Real);

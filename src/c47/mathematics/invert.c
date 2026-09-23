@@ -62,9 +62,9 @@ static void invertReal(void) {
 static void invertCplx(void) {
   cplx_t a;
 
-  if(getRegisterAsComplex(REGISTER_X, CPLX(a))) {
+  if(getRegisterAsComplex(REGISTER_X, &a)) {
     divRealComplex(const_1, &a, &a, &ctxtReal39);
-    convertComplexToResultRegister(CPLX(a), REGISTER_X);
+    convertComplexToResultRegister(&a, REGISTER_X);
   }
 }
 

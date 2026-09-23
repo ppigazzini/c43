@@ -8,40 +8,41 @@
 #include "c47.h"
 
 static void arccoshCplx(void) {
-  real_t a, b, real, imag;
+  cplx_t w;
+  cplx_t x;
 
-  if(!getRegisterAsComplex(REGISTER_X, &a, &b)) {
+  if(!getRegisterAsComplex(REGISTER_X, &x)) {
     return;
   }
 
   // arccosh(z) = ln(z + sqrt(z² - 1))
   // calculate z²   real part
-  realMultiply(&b, &b, &real, &ctxtReal39);
-  realChangeSign(&real);
-  realFMA(&a, &a, &real, &real, &ctxtReal39);
+  realMultiply(&x.Imag, &x.Imag, &w.Real, &ctxtReal39);
+  realChangeSign(&w.Real);
+  realFMA(&x.Real, &x.Real, &w.Real, &w.Real, &ctxtReal39);
 
   // calculate z²   imaginary part
-  realMultiply(&a, &b, &imag, &ctxtReal39);
-  realMultiply(&imag, const_2, &imag, &ctxtReal39);
+  realMultiply(&x.Real, &x.Imag, &w.Imag, &ctxtReal39);
+  realMultiply(&w.Imag, const_2, &w.Imag, &ctxtReal39);
 
   // calculate z² - 1
-  realSubtract(&real, const_1, &real, &ctxtReal39);
+  realSubtract(&w.Real, const_1, &w.Real, &ctxtReal39);
 
   // calculate sqrt(z² - 1)
-  realRectangularToPolar(&real, &imag, &real, &imag, &ctxtReal39);
-  realSquareRoot(&real, &real, &ctxtReal39);
-  realMultiply(&imag, const_1on2, &imag, &ctxtReal39);
-  realPolarToRectangular(&real, &imag, &real, &imag, &ctxtReal39);
+  realRectangularToPolar(&w, &w.Mag, &w.Arg, &ctxtReal39);
+  realSquareRoot(&w.Mag, &w.Mag, &ctxtReal39);
+  realMultiply(&w.Arg, const_1on2, &w.Arg, &ctxtReal39);
+  realPolarToRectangular(&w.Mag, &w.Arg, &w, &ctxtReal39);
 
   // calculate z + sqrt(z² - 1)
-  realAdd(&a, &real, &real, &ctxtReal39);
-  realAdd(&b, &imag, &imag, &ctxtReal39);
+  realAdd(&x.Real, &w.Real, &w.Real, &ctxtReal39);
+  realAdd(&x.Imag, &w.Imag, &w.Imag, &ctxtReal39);
 
   // calculate ln(z + sqtr(z² - 1))
-  realRectangularToPolar(&real, &imag, &a, &b, &ctxtReal39);
-  WP34S_Ln(&a, &a, &ctxtReal39);
+  realRectangularToPolar(&w, &x.Mag, &x.Arg, &ctxtReal39);
+  WP34S_Ln(&x.Mag, &x.Real, &ctxtReal39);
 
-  convertComplexToResultRegister(&a, &b, REGISTER_X);
+  convertComplexToResultRegister(&x, REGISTER_X);
 }
 
 

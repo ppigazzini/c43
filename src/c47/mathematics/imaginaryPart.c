@@ -27,10 +27,10 @@ static void imagPartCxma(void) {
 }
 
 static void imagPartCplx(void) {
-  real_t zReal, zImag;
+  cplx_t z;
 
-  if(getRegisterAsComplex(REGISTER_X, &zReal, &zImag)) {
-    convertRealToResultRegister(&zImag, REGISTER_X, amNone);
+  if(getRegisterAsComplex(REGISTER_X, &z)) {
+    convertRealToResultRegister(&z.Imag, REGISTER_X, amNone);
   }
 }
 

@@ -44,20 +44,21 @@ static void arctanReal(void) {
 static void arctanCplx(void) {
   cplx_t x, r;
 
-  if(!getRegisterAsComplex(REGISTER_X, CPLX(x))) {
+  if(!getRegisterAsComplex(REGISTER_X, &x)) {
     return;
   }
 
   ArctanComplex(&x, &r, &ctxtReal39);
 
-  convertComplexToResultRegister(CPLX(r), REGISTER_X);
+  convertComplexToResultRegister(&r, REGISTER_X);
 }
 
 uint8_t ArctanComplex(cplx_t *x, cplx_t *r, realContext_t *realContext) {
-  real_t a, b, numer, denom;
+  real_t numer, denom;
+  cplx_t w;
 
-  realCopy(&x->Real, &a);
-  realCopy(&x->Imag, &b);
+  realCopy(&x->Real, &w.Real);
+  realCopy(&x->Imag, &w.Imag);
 
   // arctan(z) = i/2 . ln((1 - iz) / (1 + iz))
 
@@ -67,28 +68,28 @@ uint8_t ArctanComplex(cplx_t *x, cplx_t *r, realContext_t *realContext) {
   // -------------  =  ----------------  +  ---------------- i
   // 1 + (a + bi)i     a² + b² - 2b + 1     a² + b² - 2b + 1
 
-  realMultiply(&a, &a, &denom, realContext);         // denom = a²
-  realFMA(&b, &b, &denom, &denom, realContext);   // denom = a² + b²
+  realMultiply(&w.Real, &w.Real, &denom, realContext);         // denom = a²
+  realFMA(&w.Imag, &w.Imag, &denom, &denom, realContext);   // denom = a² + b²
   realSubtract(const_1, &denom, &numer, realContext);         // numer = 1 - (a² + b²)
-  realChangeSign(&b);                                              // b = -b
-  realFMA(&b, const_2, &denom, &denom, realContext);     // denom = a² + b² - 2b
+  realChangeSign(&w.Imag);                                              // b = -b
+  realFMA(&w.Imag, const_2, &denom, &denom, realContext);     // denom = a² + b² - 2b
   realAdd(&denom, const_1, &denom, realContext);             // denom = a² + b² - 2b + 1
-  realMultiply(&a, const_2, &b, realContext);                // imag part = 2a
-  realChangeSign(&b);                                             // imag part = -2a
-  realDivide(&numer, &denom, &a, realContext);      // real part = numer / denom
-  realDivide(&b, &denom, &b, realContext);          // imag part = -2a / denom
+  realMultiply(&w.Real, const_2, &w.Imag, realContext);      // imag part = 2a
+  realChangeSign(&w.Imag);                                             // imag part = -2a
+  realDivide(&numer, &denom, &w.Real, realContext);  // real part = numer / denom
+  realDivide(&w.Imag, &denom, &w.Imag, realContext);  // imag part = -2a / denom
 
   // calculate ln((1 - iz) / (1 + iz))
-  realRectangularToPolar(&a, &b, &a, &b, realContext);
-  WP34S_Ln(&a, &a, realContext);
+  realRectangularToPolar(&w, &w.Mag, &w.Arg, realContext);
+  WP34S_Ln(&w.Mag, &w.Real, realContext);
 
   // arctan(z) = i/2 . ln((1 - iz) / (1 + iz))
-  realMultiply(&a, const_1on2, &a, realContext);
-  realMultiply(&b, const_1on2, &b, realContext);
-  realChangeSign(&b);
+  realMultiply(&w.Real, const_1on2, &w.Real, realContext);
+  realMultiply(&w.Imag, const_1on2, &w.Imag, realContext);
+  realChangeSign(&w.Imag);
 
-  realCopy(&b, &r->Real);
-  realCopy(&a, &r->Imag);
+  realCopy(&w.Imag, &r->Real);
+  realCopy(&w.Real, &r->Imag);
 
   return ERROR_NONE;
 }

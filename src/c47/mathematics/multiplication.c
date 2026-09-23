@@ -99,7 +99,7 @@ void mulComplexComplex(const cplx_t *factor1, const cplx_t *factor2, cplx_t *pro
   }
 
   if((aIsInfinite || bIsInfinite) && (cIsInfinite || dIsInfinite)) { // perform multiplication in polar form
-    setInfiniteComplexAngle((getInfiniteComplexAngle(&a, &b) + getInfiniteComplexAngle(&c, &d)) % 8, CPLX(*product));
+    setInfiniteComplexAngle((getInfiniteComplexAngle(factor1) + getInfiniteComplexAngle(factor2)) % 8, product);
   }
   // Not sure the following lines are needed
   //else if(aIsInfinite || bIsInfinite || cIsInfinite || dIsInfinite) {
@@ -487,16 +487,17 @@ void mulRealLonI(void) {
  * \return void
  ***********************************************/
 void mulLonICplx(void) {
-  real_t a, c, d;
+  real_t a;
+  cplx_t x;
 
   convertLongIntegerRegisterToReal(REGISTER_Y, &a, &ctxtReal39);
-  real34ToReal(REGISTER_REAL34_DATA(REGISTER_X), &c);
-  real34ToReal(REGISTER_IMAG34_DATA(REGISTER_X), &d);
+  real34ToReal(REGISTER_REAL34_DATA(REGISTER_X), &x.Real);
+  real34ToReal(REGISTER_IMAG34_DATA(REGISTER_X), &x.Imag);
 
-  realMultiply(&c, &a, &c, &ctxtReal39);
-  realMultiply(&d, &a, &d, &ctxtReal39);
+  realMultiply(&x.Real, &a, &x.Real, &ctxtReal39);
+  realMultiply(&x.Imag, &a, &x.Imag, &ctxtReal39);
 
-  convertComplexToResultRegister(&c, &d, REGISTER_X);
+  convertComplexToResultRegister(&x, REGISTER_X);
 }
 
 
@@ -508,17 +509,18 @@ void mulLonICplx(void) {
  * \return void
  ***********************************************/
 void mulCplxLonI(void) {
-  real_t a, b, c;
+  real_t c;
+  cplx_t y;
 
-  real34ToReal(REGISTER_REAL34_DATA(REGISTER_Y), &a);
-  real34ToReal(REGISTER_IMAG34_DATA(REGISTER_Y), &b);
+  real34ToReal(REGISTER_REAL34_DATA(REGISTER_Y), &y.Real);
+  real34ToReal(REGISTER_IMAG34_DATA(REGISTER_Y), &y.Imag);
   convertLongIntegerRegisterToReal(REGISTER_X, &c, &ctxtReal39);
 
-  realMultiply(&a, &c, &a, &ctxtReal39);
-  realMultiply(&b, &c, &b, &ctxtReal39);
+  realMultiply(&y.Real, &c, &y.Real, &ctxtReal39);
+  realMultiply(&y.Imag, &c, &y.Imag, &ctxtReal39);
 
   reallocateRegister(REGISTER_X, dtComplex34, 0, amNone);
-  convertComplexToResultRegister(&a, &b, REGISTER_X);
+  convertComplexToResultRegister(&y, REGISTER_X);
 }
 
 
@@ -1116,5 +1118,5 @@ void mulCplxCplx(void) {
 
   mulComplexComplex(&y, &x, &x, &ctxtReal39);
 
-  convertComplexToResultRegister(CPLX(x), REGISTER_X);
+  convertComplexToResultRegister(&x, REGISTER_X);
 }

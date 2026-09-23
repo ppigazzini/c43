@@ -233,15 +233,13 @@ finish:
  * not, the exponent being infinite or the product fractional, leaving the caller to return an infinity of no angle.
  */
 static bool_t setInfiniteComplexPower(const cplx_t *y, const real_t *xReal, cplx_t *r, realContext_t *realContext) {
-  real_t re, im, sector;
+  real_t sector;
 
   if(realIsInfinite(xReal)) {                            // phi.x is then unbounded, and WP34S_Mod() of it is a NaN
     return false;
   }
 
-  realCopy(&y->Real, &re);                               // getInfiniteComplexAngle() takes non-const operands
-  realCopy(&y->Imag, &im);
-  int32ToReal(getInfiniteComplexAngle(&re, &im), &sector);
+  int32ToReal(getInfiniteComplexAngle(y), &sector);
   realMultiply(&sector, xReal, &sector, realContext);
   WP34S_Mod(&sector, const_8, &sector, realContext);     // remainder is truncated, so lift it into [0, 8) = one revolution
   if(realIsNegative(&sector)) {
@@ -251,7 +249,7 @@ static bool_t setInfiniteComplexPower(const cplx_t *y, const real_t *xReal, cplx
   if(!realIsAnInteger(&sector)) {
     return false;
   }
-  setInfiniteComplexAngle(realToInt32C47(&sector, NULL), CPLX(*r));
+  setInfiniteComplexAngle(realToInt32C47(&sector, NULL), r);
   return true;
 }
 
@@ -312,8 +310,8 @@ uint8_t PowerComplex(const cplx_t *y, const cplx_t *x, cplx_t *r, realContext_t 
     // EXP [ (Xr.LN r) * (-theta Xi)  +   i.(Xi.LN r + (theta . Xr)) ]  [5]
 
 
-    realRectangularToPolar(CPLX(*y), &r->Real, &theta, realContext);
-    WP34S_Ln(&r->Real, &r->Real, realContext);
+    realRectangularToPolar(y, &r->Mag, &theta, realContext);
+    WP34S_Ln(&r->Mag, &r->Real, realContext);
 
     realMultiply(&r->Real, &x->Imag, &r->Imag, realContext);        //rImag = Xi.LN r
 
@@ -356,7 +354,7 @@ uint8_t PowerComplex(const cplx_t *y, const cplx_t *x, cplx_t *r, realContext_t 
     realFMA(&theta, &x->Imag, &r->Real, &r->Real, realContext);     //rReal = Xr.LN r  *  -theta . Xi
 
     realExp(&r->Real, &tmp, realContext);
-    realPolarToRectangular(const_1, &r->Imag, CPLX(*r), realContext);
+    realPolarToRectangular(const_1, &r->Imag, r, realContext);
     if(doZeroingImag) {
       realSetZero(&r->Imag);
     }
@@ -383,7 +381,7 @@ uint8_t PowerComplex(const cplx_t *y, const cplx_t *x, cplx_t *r, realContext_t 
 static void powCplx(void) {
   cplx_t y, x, r;
 
-  if(!getRegisterAsComplex(REGISTER_Y, CPLX(y)) || !getRegisterAsComplex(REGISTER_X, CPLX(x))) {
+  if(!getRegisterAsComplex(REGISTER_Y, &y) || !getRegisterAsComplex(REGISTER_X, &x)) {
     return;
   }
 
@@ -398,7 +396,7 @@ static void powCplx(void) {
     #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
   }
   else {
-    convertComplexToResultRegister(CPLX(r), REGISTER_X);
+    convertComplexToResultRegister(&r, REGISTER_X);
   }
 }
 
