@@ -3,7 +3,7 @@
 
 #include "c47.h"
 #if defined(DMCP_BUILD) && defined(TWO_FILE_PGM)
-  #include "version.h"    // VERSION_STRING for the program/QSPI pairing tag below
+  #include "version.h"  // VERSION_STRING for the program/QSPI pairing tag below
 #endif // DMCP_BUILD && TWO_FILE_PGM
 
 //#define JMSHOWCODES
@@ -595,14 +595,10 @@ int convertKeyCode(int key) {
                                                 #endif // INLINE_TEST
 
   #if defined(DMCP_BUILD) && defined(TWO_FILE_PGM)
-    // The loader's QSPI check is size plus a CRC the build pipeline forces constant, so a stale
-    // C47_qspi.bin of the same size passes it, and the first dispatch through the QSPI item table's
-    // shifted function pointers hard faults. These two copies of one tag, one linked into the .pgm
-    // and one into the QSPI image, come from the same compilation, so they differ exactly when the
-    // two files on the calculator do. Everything the guard needs when it fires must live in the
-    // .pgm, so the message is a named array (.rodata.<name>, kept internal by the .ld) and never a
-    // string literal (.rodata.str1.1 goes to QSPI, where the stale image being reported would
-    // garble the very message reporting it).
+    // The loader checks the QSPI image by size and by a CRC that the build pipeline forces constant, so a stale C47_qspi.bin of the same size passes, and the first
+    // dispatch through the shifted function pointers of the QSPI item table hard faults. The two copies of one tag below, one linked into the .pgm and one into the QSPI
+    // image, come from one compilation, so they differ exactly when the two files on the calculator differ. Everything the guard uses when it fires is in the .pgm.
+    // The message is a named array (.rodata.<name>, kept internal by the .ld), never a string literal: .rodata.str1.1 is placed in QSPI, where a stale image garbles it.
     TO_QSPI __attribute__ ((used)) static const char qspiPairTag[]  = VERSION_STRING "|" __DATE__ "|" __TIME__;
             __attribute__ ((used)) static const char flashPairTag[] = VERSION_STRING "|" __DATE__ "|" __TIME__;
     static const char qspiPairMsg[4][29] = {
@@ -640,11 +636,9 @@ int convertKeyCode(int key) {
     lcd_clear_buf();
 
     #if defined(TWO_FILE_PGM)
-      // Before anything can dispatch through QSPI-resident pointers: refuse a program/QSPI pair from
-      // two different builds with a message instead of the hard fault it becomes. Uses the DMCP
-      // firmware font, which needs nothing from QSPI. The asm hides the QSPI copy's address from the
-      // optimizer: both tags are known constants with equal contents, and without the barrier
-      // arm-gcc -Os folds the memcmp to 0 at compile time and deletes the guard and both tags with it.
+      // Runs before any dispatch through QSPI-resident pointers. The guard refuses a program/QSPI pair from two different builds with a message instead of the hard
+      // fault that pair produces. The message uses the DMCP firmware font, which needs nothing from QSPI. The asm hides the address of the QSPI copy from the optimiser:
+      // both tags are known constants with equal contents, and without the barrier arm-gcc -Os folds the memcmp to 0 at compile time and deletes the guard and both tags.
       const char *qspiTagInImage = qspiPairTag;
       __asm__ ("" : "+r" (qspiTagInImage));
       if(memcmp(flashPairTag, qspiTagInImage, sizeof(flashPairTag)) != 0) {
