@@ -137,6 +137,14 @@ decide how you write a name in the first place:
   subscript the ordinary LaTeX way in either case; a mixed run lands
   exactly as firmware spells it, e.g. `r$_{Bohr}$` → `rⓑ⒪⒣⒭`. A
   fallback also tries the other family when a name uses one uniformly.
+* **Superscript letters split the same way** one block lower, and here
+  the ordinary LaTeX spelling and the firmware spelling differ: write
+  `1024$^n$` and the canonical form is `1024ⁿ` (U+207F), while
+  firmware's `STD_SUP_n` decodes to `1024⒏` (U+248F). rejig leaves
+  that codepoint alone — `charset.go`'s `unicodeExtensions` only
+  records that the C47 paints a superscript n in a slot Unicode calls
+  "digit eight full stop" — so the same fallback covers it, and the
+  prose stays readable.
 * **Stacked markers** — the single codepoint standing for a whole
   cluster on `Draw`, `cpxSlv`, `realSlv`, `∫`, `HOME` and `MyM` — are
   matched from the idioms the manual actually writes,
@@ -168,6 +176,8 @@ The checker reports seven kinds of finding:
   Exits 1. See *Two namespaces for one menu* below.
 * **MENU-UNKNOWN** — a `\menu{}` / `\menuat{}` argument that is
   neither a display name nor a known array identifier. Exits 1.
+* **FLAG-UNKNOWN** — a `\flag{}` argument naming neither a flag nor a
+  setting a flag backs. Exits 1. See *The flag namespace* below.
 * **UNRESOLVED** — canonicalisation hit LaTeX it doesn't know
   (e.g. `\lceil`). Extend the `_LATEX_MAP` /
   `_COMBINING` / `_MATHBB` dicts in
@@ -188,8 +198,32 @@ The checker reports seven kinds of finding:
 excluded from the check (typographic uses that have no firmware
 counterpart). One canonicalised form per line, `#` for comments.
 `tools/menu-ignore.txt` does the same for `\menu{}` / `\menuat{}`, and
-is a separate file on purpose — exempting a string as a menu name must
-not also exempt it as a command name.
+`tools/flag-ignore.txt` for `\flag{}`. Three files on purpose:
+exempting a string as a menu or flag name must not also exempt it as a
+command name.
+
+### The flag namespace
+
+`\flag{}` is checked against a third set, built from the item rows
+through which the firmware reaches a flag — `fnGetSystemFlag` for a
+system flag (the `SFL_` items, `CAT_SYFL`), `SetSetting` and
+`fnFlipFlag` for the settings a flag backs, `fnLongPressSwitches` for
+the shift-cycle choices — plus the lettered flags from
+`data/flags.utf8.tsv`, which no item names.
+
+A flag therefore often has two spellings, and both are accepted: the
+system-flag item and the setting item give `FLAG_PRTACT` the names
+`⎙ACT` and `PRNTR`. What is *not* accepted is a name the firmware
+never shows. The first run over the manual corrected nine such
+arguments, among them a `PRINTS` that should have been `PRNTR`, an
+`fg.OFF` where the third long-press choice is `fg.GR`, a `RADIX,` /
+`RADIX.` pair that is the `RADIX` soft menu, and a `RUNIO` engaging a
+serial subsystem that no flag and no command engages.
+
+Two arguments that fail are commands rather than flags — `HIDE` and
+`LEAP?` both appear in ch. 29's flag tables, and both are items
+(`fnHide` takes a value, `fnIsLeap` is a predicate). `\cmd{}` is the
+macro for those.
 
 ### Two namespaces for one menu
 

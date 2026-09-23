@@ -210,6 +210,25 @@ _SUB.update({
     chr(ord("A") + i): chr(_SUB_CIRCLED_A + i) for i in range(26)
 })
 
+# Superscript *letters* follow the same two-family split one block
+# lower: `STD_SUP_a`…`STD_SUP_z` decode into ⒂…⒵'s neighbours starting
+# at U+2482, `STD_SUP_A`…`STD_SUP_Z` into the circled capitals at
+# U+24B6. `_SUPER` above keeps the real Unicode superscripts, which is
+# what an author writes and what rejig leaves alone (charset.go's
+# unicodeExtensions only *describes* the mismatch, it does not rewrite
+# the codepoint), so the firmware spelling is reached through
+# `_lookup_variants` rather than by changing `_SUPER`. FLAG_1024 is the
+# live case: firmware `"1024" STD_SUP_n` exports as `1024⒏`, the manual
+# writes `1024$^n$` → `1024ⁿ`.
+_SUP_PAREN_A, _SUP_CIRCLED_A = 0x2482, 0x24B6
+_SUP_FIRMWARE: dict[str, str] = {}
+for _ch, _uni in _SUPER.items():
+    if _ch.isalpha():
+        _base = _SUP_PAREN_A if _ch.islower() else _SUP_CIRCLED_A
+        _anchor = "a" if _ch.islower() else "A"
+        _SUP_FIRMWARE[_uni] = chr(_base + ord(_ch) - ord(_anchor))
+_SUP_UNICODE = {v: k for k, v in _SUP_FIRMWARE.items()}
+
 # Sentinels standing in for `\_` and `\^` while the sub/superscript
 # passes run. Non-characters, so they cannot collide with a real name.
 _LITERAL_UNDERSCORE = "﷐"
@@ -229,7 +248,7 @@ _LITERAL_CARET = "﷑"
 # after the macro name, and `\menuimage{` has an `i` there.
 _CMD_OPEN_RE = re.compile(
     r"\\(cmdmenuM|cmdmenui|cmdmenu|cmdM|cmdi|cmd|menuati|menuat|menuM|menui|menu"
-    r"|frmenu|grmenu|rmenu|fmkey|gmkey)(\*?)\{"
+    r"|frmenu|grmenu|rmenu|fmkey|gmkey|flag)(\*?)\{"
 )
 
 # `\fmkey{U.P}` / `\gmkey{REGR}` name a soft key on the f- or g-shifted
@@ -249,6 +268,23 @@ _SHIFTED_MENU_MACROS = frozenset({"fmkey", "gmkey", "frmenu", "grmenu"})
 # first; the trailing slot group is deliberately NOT consumed, so a
 # `\cmd{}` nested inside it still gets checked on the next pass.
 _MENU_MACROS = frozenset({"menu", "menuat", "menuM", "rmenu"})
+
+# `\flag{X}` names a flag, or a setting a flag backs, as the machine
+# shows it. Its namespace is neither of the two above: the names come
+# from the item rows the firmware reaches a flag through, which is
+# fnGetSystemFlag for a system flag (the SFL_ items, CAT_SYFL),
+# SetSetting and fnFlipFlag for one the user toggles by name, and
+# fnLongPressSwitches for the shift-cycle choices. flags.utf8.tsv adds
+# the lettered flags, which no item names.
+#
+# `\ann{}` is deliberately NOT here. An annunciator is what the status
+# bar paints, not an item: BEG, rad and the printer glyph name nothing
+# in items.c, so checking them against this namespace would report the
+# whole status-bar chapter.
+_FLAG_MACROS = frozenset({"flag"})
+_FLAG_FN_POINTERS = frozenset({
+    "fnGetSystemFlag", "SetSetting", "fnFlipFlag", "fnLongPressSwitches",
+})
 
 # The manual's "menu.page" shorthand: a menu display name, a dot, and a
 # page number *within* that already-open menu. Documented at
@@ -500,6 +536,10 @@ def _lookup_variants(canonical: str) -> list[str]:
             swapped.append(chr(cp - _SUB_PAREN_A + _SUB_CIRCLED_A))
         elif _SUB_CIRCLED_A <= cp < _SUB_CIRCLED_A + 26:
             swapped.append(chr(cp - _SUB_CIRCLED_A + _SUB_PAREN_A))
+        elif ch in _SUP_FIRMWARE:
+            swapped.append(_SUP_FIRMWARE[ch])
+        elif ch in _SUP_UNICODE:
+            swapped.append(_SUP_UNICODE[ch])
         else:
             swapped.append(ch)
     alt = "".join(swapped)
@@ -571,6 +611,13 @@ _CLUSTERS: dict[str, str] = {
         r"\(_\mathrm{f}^\mathrm{g}\)": "_f^g",
         r"$^g_f$": "_f^g",
         r"$_f^g$": "_f^g",
+        # \bsmash is the manual's own stand-in macro for that same
+        # f-over-g marker (C47_R47_calc.tex, \Updownarrow), written
+        # both bare and wrapped in math mode: `\flag{HOME\bsmash}`
+        # in ch. 26/28/29, `\flag{HOME$\bsmash$}` in ch. 18. One
+        # entry covers both, since the `$` pair around a sentinel
+        # cluster reduces to nothing.
+        r"\bsmash": "_f^g",
     }.items()
 }
 
@@ -662,6 +709,32 @@ def extract_cmds(tex_file: Path) -> list[tuple[str, bool, str, int, bool]]:
                     (macro, bool(m.group(2)), arg, lineno, m.start() >= cut)
                 )
                 pos = after
+    return out
+
+
+def load_flag_names(items_tsv: Path, flags_tsv: Path | None) -> set[str]:
+    """Names the firmware shows for a flag or for a setting a flag backs.
+
+    From the item rows whose function is one of _FLAG_FN_POINTERS, both
+    the catalog and the soft-key spelling, plus the lettered flags from
+    flags.utf8.tsv, which no item names.
+    """
+    out: set[str] = set()
+    with items_tsv.open(encoding="utf-8", newline="") as f:
+        for row in csv.DictReader(
+            (ln for ln in f if not ln.startswith("#")), delimiter="\t"
+        ):
+            if row.get("fn_pointer") in _FLAG_FN_POINTERS:
+                for key in ("catalog_name", "softmenu_name"):
+                    if row.get(key):
+                        out.add(row[key])
+    if flags_tsv and flags_tsv.exists():
+        with flags_tsv.open(encoding="utf-8", newline="") as f:
+            for row in csv.DictReader(
+                (ln for ln in f if not ln.startswith("#")), delimiter="\t"
+            ):
+                if row.get("name_ascii"):
+                    out.add(row["name_ascii"])
     return out
 
 
@@ -944,6 +1017,20 @@ def main(argv: list[str] | None = None) -> int:
         ),
     )
     p.add_argument(
+        "--flags",
+        default=str(Path(__file__).resolve().parent.parent / "data" / "flags.utf8.tsv"),
+        help=(
+            "path to refdb47's flags.utf8.tsv, for the lettered flags no "
+            "item names. The \\flag{} namespace itself comes from the "
+            "item rows that reach a flag."
+        ),
+    )
+    p.add_argument(
+        "--flag-ignore",
+        default=str(Path(__file__).resolve().parent / "flag-ignore.txt"),
+        help="whitelist for \\flag{} args, separate from --ignore",
+    )
+    p.add_argument(
         "--menu-ignore",
         default=str(Path(__file__).resolve().parent / "menu-ignore.txt"),
         help=(
@@ -1005,6 +1092,10 @@ def main(argv: list[str] | None = None) -> int:
         items_path, Path(args.menus) if args.menus else None,
     )
     menu_ignore = load_ignore(Path(args.menu_ignore))
+    flag_names = load_flag_names(items_path, Path(args.flags))
+    flag_ignore = load_ignore(Path(args.flag_ignore))
+    flag_bad: list[dict] = []
+    total_flag_calls = 0
     feat = load_feat_ignore(Path(args.ignore_feat))
     menu_feat = load_feat_ignore(Path(args.menu_ignore_feat))
     commented_hits: list[dict] = []
@@ -1033,6 +1124,23 @@ def main(argv: list[str] | None = None) -> int:
                 commented_hits.append({
                     "file": str(path), "line": lineno,
                     "macro": macro, "arg": arg,
+                })
+                continue
+            if macro in _FLAG_MACROS:
+                total_flag_calls += 1
+                canonical, resolved = canonicalise(arg)
+                if canonical in flag_ignore:
+                    continue
+                flag_norm = _norm_index(flag_names)
+                if any(v in flag_names or _strip_thin_spaces(v) in flag_norm
+                       for v in _lookup_variants(canonical)):
+                    continue
+                flag_bad.append({
+                    "file": str(path), "line": lineno, "arg": arg,
+                    "canonical": canonical, "resolved": resolved,
+                    "suggestion": next(iter(difflib.get_close_matches(
+                        canonical, flag_names, n=1, cutoff=0.6,
+                    )), None),
                 })
                 continue
             if macro in _MENU_MACROS:
@@ -1240,6 +1348,15 @@ def main(argv: list[str] | None = None) -> int:
                 hint = "" if m["resolved"] else \
                     "  (unresolved LaTeX — extend _LATEX_MAP)"
                 print(f"MENU-UNKNOWN  {head}{sug}{hint}")
+        if flag_bad:
+            print(f"\n# FLAG-UNKNOWN — names no flag and no setting ({len(flag_bad)}):")
+            for m in flag_bad:
+                sug = f"  did you mean {m['suggestion']}?" if m["suggestion"] else ""
+                hint = "" if m["resolved"] else "  (unresolved LaTeX)"
+                print(
+                    f"  {m['file']}:{m['line']}  \\flag{{{m['arg']}}}"
+                    f" → {m['canonical']!r}{sug}{hint}"
+                )
         if commented_hits:
             print(
                 f"\n# COMMENTED — inside a LaTeX comment, reported and not "
@@ -1282,6 +1399,11 @@ def main(argv: list[str] | None = None) -> int:
             f"{len(gaps)} gap{'s' if not args.no_gap else ' (suppressed)'}"
         )
         print(
+            f"STATS  checked {total_flag_calls} \\flag uses "
+            f"against {len(flag_names)} flag and setting names, "
+            f"{len(flag_bad)} unknown"
+        )
+        print(
             f"STATS  checked {total_menu_calls} \\menu/\\menuat uses "
             f"against {len(menu_display)} display names, "
             f"{len(menu_bad)} bad, "
@@ -1289,7 +1411,7 @@ def main(argv: list[str] | None = None) -> int:
         )
 
     # Exit non-zero only on real failures; candidates are informational.
-    return 1 if (unknowns or menu_bad) else 0
+    return 1 if (unknowns or menu_bad or flag_bad) else 0
 
 
 if __name__ == "__main__":

@@ -31,7 +31,10 @@ piece of text **is**, leaving each tree to decide how it looks.
   `\cmd{ASSIGN}` for the catalog name, `\cmdmenu{ASN}` for the key.
 * `\cmdM{$…$}`: the same for a maths argument.
 * `\menu{X}`, `\flag{X}`, `\vr{X}`, `\key{X}` and the shift forms for
-  menus, flags, variables and keys.
+  menus, flags, variables and keys. `\cmd`, `\cmdmenu`, `\menu`,
+  `\flag` and the key macros are each validated against RefDB47, in
+  three separate namespaces — a name exempt as a menu is still checked
+  as a command.
 
 Never `\texttt{}` for a name the calculator shows. Only the arguments
 of these macros are validated against RefDB47, so a name in `\texttt`
