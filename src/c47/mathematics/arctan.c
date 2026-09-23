@@ -42,22 +42,22 @@ static void arctanReal(void) {
 
 
 static void arctanCplx(void) {
-  real_t xReal, xImag, rReal, rImag;
+  cplx_t x, r;
 
-  if(!getRegisterAsComplex(REGISTER_X, &xReal, &xImag)) {
+  if(!getRegisterAsComplex(REGISTER_X, CPLX(x))) {
     return;
   }
 
-  ArctanComplex(&xReal, &xImag, &rReal, &rImag, &ctxtReal39);
+  ArctanComplex(&x, &r, &ctxtReal39);
 
-  convertComplexToResultRegister(&rReal, &rImag, REGISTER_X);
+  convertComplexToResultRegister(CPLX(r), REGISTER_X);
 }
 
-uint8_t ArctanComplex(real_t *xReal, real_t *xImag, real_t *rReal, real_t *rImag, realContext_t *realContext) {
+uint8_t ArctanComplex(cplx_t *x, cplx_t *r, realContext_t *realContext) {
   real_t a, b, numer, denom;
 
-  realCopy(xReal, &a);
-  realCopy(xImag, &b);
+  realCopy(&x->Real, &a);
+  realCopy(&x->Imag, &b);
 
   // arctan(z) = i/2 . ln((1 - iz) / (1 + iz))
 
@@ -87,8 +87,8 @@ uint8_t ArctanComplex(real_t *xReal, real_t *xImag, real_t *rReal, real_t *rImag
   realMultiply(&b, const_1on2, &b, realContext);
   realChangeSign(&b);
 
-  realCopy(&b, rReal);
-  realCopy(&a, rImag);
+  realCopy(&b, &r->Real);
+  realCopy(&a, &r->Imag);
 
   return ERROR_NONE;
 }

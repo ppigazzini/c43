@@ -82,7 +82,7 @@
     const bool_t  cpxAllowed = getFlag(FLAG_CPXRES);        //read once: the term program itself can set CPXRES
     int32_t       loop = 0;
     int16_t       finished = 0;
-    real_t        resultX, resultXi, resultR, resultRi;
+    cplx_t        resultX, resultR;
     real34_t      loopStep, loopTo, counter, compare, sign, rLoop, moved;
     bool_t        changedOverToComplex = false;
     longInteger_t iLoop;
@@ -94,8 +94,8 @@
     fnDrop(NOPARAM);
     fnToReal(NOPARAM);
     real34Copy(REGISTER_REAL34_DATA(REGISTER_X), &counter); //Loopfrom
-    realCopy(prod ? const_1 : const_0, &resultR);           //Initialize real accumulator
-    realSetZero(&resultRi);                                    //Initialize complex accumulator
+    realCopy(prod ? const_1 : const_0, &resultR.Real);      //Initialize real accumulator
+    realSetZero(&resultR.Imag);                                //Initialize complex accumulator
 
     real34Subtract(&loopTo, &counter, &rLoop);              //calculate the remaining iteration counter
     if(!real34IsZero(&loopStep)) {
@@ -146,7 +146,7 @@
         loop--;
         if(checkHalfSec()) {
           if(progressHalfSecUpdate_Integer(timed, "Loop: ", loop, halfSec_clearZ, halfSec_clearT, halfSec_disp)) {
-            showProgressReal(&resultR, &resultRi, changedOverToComplex);
+            showProgressReal(&resultR.Real, &resultR.Imag, changedOverToComplex);
           }
         }
 
@@ -170,7 +170,7 @@
           break;
         }
 
-        if(getRegisterDataType(REGISTER_X) == dtComplex34 || !realIsZero(&resultRi)) {
+        if(getRegisterDataType(REGISTER_X) == dtComplex34 || !realIsZero(&resultR.Imag)) {
           if(cpxAllowed) {
             changedOverToComplex = true;     //Only latch over to complex operation if CPXRES is true, as well as either sum or new f(n) is complex
           }
@@ -195,15 +195,15 @@
           if(lastErrorCode != ERROR_NONE) {
             break;
           }
-          real34ToReal(REGISTER_REAL34_DATA(REGISTER_X), &resultX); //Result accumulated
+          real34ToReal(REGISTER_REAL34_DATA(REGISTER_X), &resultX.Real); //Result accumulated
           if(prod) {
-            realMultiply(&resultR, &resultX, &resultR, &ctxtReal75);
+            realMultiply(&resultR.Real, &resultX.Real, &resultR.Real, &ctxtReal75);
           }
           else {
-            realAdd(&resultR, &resultX, &resultR, &ctxtReal75);
+            realAdd(&resultR.Real, &resultX.Real, &resultR.Real, &ctxtReal75);
             #if defined(OPTION_INFSUMS)
             if(inf) {
-              realCopy(&resultX, &early->term);             //the term itself, which outlives a saturated total
+              realCopy(&resultX.Real, &early->term);        //the term itself, which outlives a saturated total
               realSetPositiveSign(&early->term);
               if(!realIsZero(&early->term)) {               //a term of zero says nothing about the terms after it
                 if(early->haveTerm && early->pass >= EARLY_ABORT_WATCH_FROM
@@ -217,7 +217,7 @@
                   }
                   real34ToReal(&rLoop, &early->remaining);
                   realSetPositiveSign(&early->remaining);
-                  realDivide(&resultR, &early->scale, &early->allowance, &ctxtReal75);  //one last digit of the answer
+                  realDivide(&resultR.Real, &early->scale, &early->allowance, &ctxtReal75);  //one last digit of the answer
                   realSetPositiveSign(&early->allowance);
                   realDivide(&early->allowance, &early->term, &early->allowance, &ctxtReal75); //iterations it is worth
                   if(realCompareLessThan(&early->remaining, &early->allowance)) {
@@ -232,14 +232,14 @@
           }
         }
         else { //dtComplex34, and EARLY_ABORT_IN_COMPLEX is false, so this branch always runs the full count
-          real34ToReal(REGISTER_REAL34_DATA(REGISTER_X), &resultX);  //Result accumulated
-          real34ToReal(REGISTER_IMAG34_DATA(REGISTER_X), &resultXi); //Result accumulated
+          real34ToReal(REGISTER_REAL34_DATA(REGISTER_X), &resultX.Real);  //Result accumulated
+          real34ToReal(REGISTER_IMAG34_DATA(REGISTER_X), &resultX.Imag); //Result accumulated
           if(prod) {
-            mulComplexComplex(&resultR, &resultRi, &resultX, &resultXi, &resultR, &resultRi, &ctxtReal75);
+            mulComplexComplex(&resultR, &resultX, &resultR, &ctxtReal75);
           }
           else {
-            realAdd(&resultR, &resultX, &resultR, &ctxtReal75);
-            realAdd(&resultRi, &resultXi, &resultRi, &ctxtReal75);
+            realAdd(&resultR.Real, &resultX.Real, &resultR.Real, &ctxtReal75);
+            realAdd(&resultR.Imag, &resultX.Imag, &resultR.Imag, &ctxtReal75);
           }
         }
 
@@ -248,13 +248,13 @@
         #if defined(VERBOSE_COUNTER)
           printf(">>> Fin: %d, Cpx: %d ", finished, changedOverToComplex);
           printReal34ToConsole(&counter, " Cnt: ", " ");
-          printRealToConsole(&resultX, " X: ", " ");
+          printRealToConsole(&resultX.Real, " X: ", " ");
           if(changedOverToComplex) {
-            printRealToConsole(&resultXi, " Xi: ", " ");
+            printRealToConsole(&resultX.Imag, " Xi: ", " ");
           }
-          printRealToConsole(&resultR, " SUM: ", "");
+          printRealToConsole(&resultR.Real, " SUM: ", "");
           if(changedOverToComplex) {
-            printRealToConsole(&resultRi, " SUMii: ", " ");
+            printRealToConsole(&resultR.Imag, " SUMii: ", " ");
           }
           printf("\n");
         #endif // VERBOSE_COUNTER
@@ -281,14 +281,14 @@
           if(getRegisterDataType(REGISTER_X) != dtReal34) {
             reallocateRegister(REGISTER_X, dtReal34, 0, amNone);
           }
-          convertRealToReal34ResultRegister(&resultR, REGISTER_X);
+          convertRealToReal34ResultRegister(&resultR.Real, REGISTER_X);
         }
         else {
           if(getRegisterDataType(REGISTER_X) != dtComplex34) {
             reallocateRegister(REGISTER_X, dtComplex34, 0, amNone);
           }
-          convertRealToReal34ResultRegister(&resultR, REGISTER_X);
-          convertRealToImag34ResultRegister(&resultRi, REGISTER_X);
+          convertRealToReal34ResultRegister(&resultR.Real, REGISTER_X);
+          convertRealToImag34ResultRegister(&resultR.Imag, REGISTER_X);
         }
       adjustResult(REGISTER_X, false, false, REGISTER_X, -1, -1);
       }

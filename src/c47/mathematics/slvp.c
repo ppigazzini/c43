@@ -18,12 +18,12 @@ static bool_t _slotIsZero(const real_t *c) {
 // All d roots of x^d = w, w != 0, in angle order; every root has magnitude |w|^(1/d).
 // The QR engine refuses a circulant companion matrix (isProblematicMatrix), so this closed form is the only path for such polynomials, not an optimisation.
 // cleanNoise: only real coefficients cap how small a genuine root component can be; complex ones carry independent exponents, so their output stays raw.
-static void _rootsOfXdEqualsW(const real_t *wRe, const real_t *wIm, uint16_t d, real_t *roots, bool_t cleanNoise, realContext_t *realContext) {
+static void _rootsOfXdEqualsW(const cplx_t *w, uint16_t d, real_t *roots, bool_t cleanNoise, realContext_t *realContext) {
   real_t mag, theta, rho, oneOnD, dReal, kReal, angle;
   int32_t rhoExponent;
   uint16_t k;
 
-  realRectangularToPolar(wRe, wIm, &mag, &theta, realContext);
+  realRectangularToPolar(CPLX(*w), &mag, &theta, realContext);
   int32ToReal(d, &dReal);
   realDivide(const_1, &dReal, &oneOnD, realContext);
   realPower(&mag, &oneOnD, &rho, realContext);
@@ -141,12 +141,12 @@ void fnSlvp(uint16_t unusedButMandatoryParameter) {
   d = n - k;
 
   {
-    const real_t *aLead = coef + lead * 2;
+    const cplx_t *aLead = CPLX_AT(coef, lead);
 
     if(d == 0) {                                                         // x^n: every root is 0, the appended zeros below are the whole answer
     }
     else if(d == 1) {
-      divComplexComplex(coef + (lead + 1) * 2, coef + (lead + 1) * 2 + 1, aLead, aLead + 1, roots, roots + 1, &ctxtReal75);
+      divComplexComplex(CPLX_AT(coef, lead + 1), aLead, CPLX_AT(roots, 0), &ctxtReal75);
       realChangeSign(roots);
       realChangeSign(roots + 1);
     }
@@ -160,11 +160,11 @@ void fnSlvp(uint16_t unusedButMandatoryParameter) {
       }
 
       if(middleZero) {                                                   // x^d = w in closed form: the QR engine refuses this circulant companion shape
-        real_t wRe, wIm;
-        divComplexComplex(coef + (lead + d) * 2, coef + (lead + d) * 2 + 1, aLead, aLead + 1, &wRe, &wIm, &ctxtReal75);
-        realChangeSign(&wRe);
-        realChangeSign(&wIm);
-        _rootsOfXdEqualsW(&wRe, &wIm, d, roots, realContent, &ctxtReal75);
+        cplx_t w;
+        divComplexComplex(CPLX_AT(coef, lead + d), aLead, &w, &ctxtReal75);
+        realChangeSign(&w.Real);
+        realChangeSign(&w.Imag);
+        _rootsOfXdEqualsW(&w, d, roots, realContent, &ctxtReal75);
       }
       else {                                                             // monic companion matrix through the EIGEN QR solver
         const size_t bulkSize = (size_t)REAL_SIZE_IN_BLOCKS(75) * ((size_t)d * d * 2 * 4 + d * 2);
@@ -192,7 +192,7 @@ void fnSlvp(uint16_t unusedButMandatoryParameter) {
         }
         for(i = 0; i < d; i++) {                                         // bottom row element i = -b_i, b_i the monic coefficient of x^i
           real_t *dst = a + ((size_t)(d - 1) * d + i) * 2;
-          divComplexComplex(coef + (lead + d - i) * 2, coef + (lead + d - i) * 2 + 1, aLead, aLead + 1, dst, dst + 1, &ctxtReal75);
+          divComplexComplex(CPLX_AT(coef, lead + d - i), aLead, CPLX_AT(dst, 0), &ctxtReal75);
           realChangeSign(dst);
           realChangeSign(dst + 1);
         }

@@ -58,28 +58,28 @@ void fnDivide(uint16_t unusedButMandatoryParameter) {
 
 
 
-void divComplexComplex75(const real_t *numerReal, const real_t *numerImag, const real_t *denomReal, const real_t *denomImag, real_t *quotientReal, real_t *quotientImag, realContext_t *realContext) {
+void divComplexComplex(const cplx_t *numer, const cplx_t *denom, cplx_t *quotient, realContext_t *realContext) {
   real_t realNumer, realDenom, a, b, c, d;
 
-  realCopy(numerReal, &a);
-  realCopy(numerImag, &b);
-  realCopy(denomReal, &c);
-  realCopy(denomImag, &d);
+  realCopy(&numer->Real, &a);
+  realCopy(&numer->Imag, &b);
+  realCopy(&denom->Real, &c);
+  realCopy(&denom->Imag, &d);
 
   if(realIsNaN(&a) || realIsNaN(&b) || realIsNaN(&c) || realIsNaN(&d)) {
-    realSetNaN(quotientReal);
-    realSetNaN(quotientImag);
+    realSetNaN(&quotient->Real);
+    realSetNaN(&quotient->Imag);
     return;
   }
 
   if(realIsInfinite(&c) || realIsInfinite(&d)) {
     if(realIsInfinite(&a) || realIsInfinite(&b)) {
-      realSetNaN(quotientReal);
-      realSetNaN(quotientImag);
+      realSetNaN(&quotient->Real);
+      realSetNaN(&quotient->Imag);
     }
     else {
-      realSetZero(quotientReal);
-      realSetZero(quotientImag);
+      realSetZero(&quotient->Real);
+      realSetZero(&quotient->Imag);
     }
     return;
   }
@@ -100,18 +100,18 @@ void divComplexComplex75(const real_t *numerReal, const real_t *numerImag, const
   // real part
   realMultiply(&a, &c, &realNumer, realContext);                 // realNumer = a*c
   realFMA(&b, &d, &realNumer, &realNumer, realContext);          // realNumer = a*c + b*d
-  realDivide(&realNumer, &realDenom, quotientReal, realContext); // realPart = (a*c + b*d) / (c² + d²) = realNumer / realDenom
+  realDivide(&realNumer, &realDenom, &quotient->Real, realContext); // realPart = (a*c + b*d) / (c² + d²) = realNumer / realDenom
 
   // imaginary part
   realMultiply(&b, &c, &realNumer, realContext);                 // realNumer = b*c
   realChangeSign(&a);                                            // a = -a
   realFMA(&a, &d, &realNumer, &realNumer, realContext);          // realNumer = b*c - a*d
-  realDivide(&realNumer, &realDenom, quotientImag, realContext); // imagPart = (b*c - a*d) / (c² + d²) = realNumer / realDenom
+  realDivide(&realNumer, &realDenom, &quotient->Imag, realContext); // imagPart = (b*c - a*d) / (c² + d²) = realNumer / realDenom
 
 }
 
 #if defined(OPTION_CUBIC_159) || defined(OPTION_SQUARE_159) || defined(OPTION_EIGEN_159)
-void divComplexComplex159(const real_t *numerReal, const real_t *numerImag, const real_t *denomReal, const real_t *denomImag, real_t *quotientReal, real_t *quotientImag, realContext_t *realContext) {
+void divComplexComplex159(const cplx159_t *numer, const cplx159_t *denom, cplx159_t *quotient, realContext_t *realContext) {
   REAL_T_PTR(realNumer, 159);
   REAL_T_PTR(realDenom, 159);
   REAL_T_PTR(a, 159);
@@ -126,25 +126,25 @@ void divComplexComplex159(const real_t *numerReal, const real_t *numerImag, cons
   realSetZero(c);
   realSetZero(d);
 
-  realCopy(numerReal, a);
-  realCopy(numerImag, b);
-  realCopy(denomReal, c);
-  realCopy(denomImag, d);
+  realCopy(&numer->Real, a);
+  realCopy(&numer->Imag, b);
+  realCopy(&denom->Real, c);
+  realCopy(&denom->Imag, d);
 
   if(realIsNaN(a) || realIsNaN(b) || realIsNaN(c) || realIsNaN(d)) {
-    realSetNaN(quotientReal);
-    realSetNaN(quotientImag);
+    realSetNaN(&quotient->Real);
+    realSetNaN(&quotient->Imag);
     return;
   }
 
   if(realIsInfinite(c) || realIsInfinite(d)) {
     if(realIsInfinite(a) || realIsInfinite(b)) {
-      realSetNaN(quotientReal);
-      realSetNaN(quotientImag);
+      realSetNaN(&quotient->Real);
+      realSetNaN(&quotient->Imag);
     }
     else {
-      realSetZero(quotientReal);
-      realSetZero(quotientImag);
+      realSetZero(&quotient->Real);
+      realSetZero(&quotient->Imag);
     }
     return;
   }
@@ -163,51 +163,42 @@ void divComplexComplex159(const real_t *numerReal, const real_t *numerImag, cons
   // Real part: (a*c + b*d) / (c² + d²)
   realMultiply(a, c, realNumer, realContext);
   realFMA(b, d, realNumer, realNumer, realContext);
-  realDivide(realNumer, realDenom, quotientReal, realContext);
+  realDivide(realNumer, realDenom, &quotient->Real, realContext);
 
   // Imaginary part: (b*c - a*d) / (c² + d²)
   realMultiply(b, c, realNumer, realContext);
   realChangeSign(a);
   realFMA(a, d, realNumer, realNumer, realContext);
-  realDivide(realNumer, realDenom, quotientImag, realContext);
+  realDivide(realNumer, realDenom, &quotient->Imag, realContext);
+}
+
+
+// divComplexReal for 159 digit values in a cplx159_t
+void divComplexReal159(const cplx159_t *numer, const real_t *denom, cplx159_t *quotient, realContext_t *realContext) {
+  realDivide(&numer->Real, denom, &quotient->Real, realContext);
+  realDivide(&numer->Imag, denom, &quotient->Imag, realContext);
 }
 #endif //OPTION_CUBIC_159 || OPTION_SQUARE_159 || OPTION_EIGEN_159
 
 
-void divComplexComplex(const real_t *numerReal, const real_t *numerImag, const real_t *denomReal, const real_t *denomImag, real_t *quotientReal, real_t *quotientImag, realContext_t *realContext) {
-  if(realContext->digits <= 75) {
-    divComplexComplex75(numerReal, numerImag, denomReal, denomImag, quotientReal, quotientImag, realContext);
-  #if defined(OPTION_CUBIC_159) || defined(OPTION_SQUARE_159) || defined(OPTION_EIGEN_159)
-  }
-  else if(realContext->digits <= 159) {
-    divComplexComplex159(numerReal, numerImag, denomReal, denomImag, quotientReal, quotientImag, realContext);
-  #endif //OPTION_CUBIC_159 || OPTION_SQUARE_159 || OPTION_EIGEN_159
-  }
-  else {
-    sprintf(errorMessage, "Exceed digits :divComplexComplex: %d", (int)realContext->digits);
-    displayBugScreen(errorMessage);
-  }
-}
 
 
-
-
-void divRealComplex(const real_t *numerReal, const real_t *denomReal, const real_t *denomImag, real_t *quotientReal, real_t *quotientImag, realContext_t *realContext) {
+void divRealComplex(const real_t *numerReal, const cplx_t *denomCplx, cplx_t *quotient, realContext_t *realContext) {
   real_t a, c, d, denom;
 
   realCopy(numerReal, &a);
-  realCopy(denomReal, &c);
-  realCopy(denomImag, &d);
+  realCopy(&denomCplx->Real, &c);
+  realCopy(&denomCplx->Imag, &d);
 
   if(realIsNaN(&a) || realIsNaN(&c) || realIsNaN(&d)) {
-    realSetNaN(quotientReal);
-    realSetNaN(quotientImag);
+    realSetNaN(&quotient->Real);
+    realSetNaN(&quotient->Imag);
     return;
   }
 
   if(realIsInfinite(&c) || realIsInfinite(&d)) {
-    realSetZero(quotientReal);
-    realSetZero(quotientImag);
+    realSetZero(&quotient->Real);
+    realSetZero(&quotient->Imag);
     return;
   }
 
@@ -215,18 +206,18 @@ void divRealComplex(const real_t *numerReal, const real_t *denomReal, const real
   realFMA(&d, &d, &denom, &denom, realContext); // c² + d²
 
   // real part
-  realMultiply(&a, &c, quotientReal, realContext);             // numer = a*c
-  realDivide(quotientReal, &denom, quotientReal, realContext); // realPart  = (a*c) / (c² + d²) = numer / denom
+  realMultiply(&a, &c, &quotient->Real, realContext);          // numer = a*c
+  realDivide(&quotient->Real, &denom, &quotient->Real, realContext); // realPart  = (a*c) / (c² + d²) = numer / denom
 
   // imaginary part
   realChangeSign(&a);                                          // a = -a
-  realMultiply(&a, &d, quotientImag, realContext);             // numer = -a*d
-  realDivide(quotientImag, &denom, quotientImag, realContext); // imagPart  = -(a*d) / (c² + d²) = numer / denom
+  realMultiply(&a, &d, &quotient->Imag, realContext);          // numer = -a*d
+  realDivide(&quotient->Imag, &denom, &quotient->Imag, realContext); // imagPart  = -(a*d) / (c² + d²) = numer / denom
 }
 
-void divComplexReal(const real_t *numerReal, const real_t *numerImag, const real_t *denom, real_t *quotientReal, real_t *quotientImag, realContext_t *realContext) {
-  realDivide(numerReal, denom, quotientReal, realContext);
-  realDivide(numerImag, denom, quotientImag, realContext);
+void divComplexReal(const cplx_t *numer, const real_t *denom, cplx_t *quotient, realContext_t *realContext) {
+  realDivide(&numer->Real, denom, &quotient->Real, realContext);
+  realDivide(&numer->Imag, denom, &quotient->Imag, realContext);
 }
 
 
@@ -455,15 +446,16 @@ void divRealLonI(void) {
  * \return void
  ***********************************************/
 void divLonICplx(void) {
-  real_t y, xReal, xImag;
+  real_t y;
+  cplx_t x;
 
   convertLongIntegerRegisterToReal(REGISTER_Y, &y, &ctxtReal39);
-  real34ToReal(REGISTER_REAL34_DATA(REGISTER_X), &xReal);
-  real34ToReal(REGISTER_IMAG34_DATA(REGISTER_X), &xImag);
+  real34ToReal(REGISTER_REAL34_DATA(REGISTER_X), &x.Real);
+  real34ToReal(REGISTER_IMAG34_DATA(REGISTER_X), &x.Imag);
 
-  divRealComplex(&y, &xReal, &xImag, &xReal, &xImag, &ctxtReal39);
+  divRealComplex(&y, &x, &x, &ctxtReal39);
 
-  convertComplexToResultRegister(&xReal, &xImag, REGISTER_X);
+  convertComplexToResultRegister(CPLX(x), REGISTER_X);
 }
 
 
@@ -1040,11 +1032,12 @@ void divCplxRema(void) {
  ***********************************************/
 void divCxmaLonI(void) {
   complex34Matrix_t matrix, res;
-  real_t x;
+  cplx_t x;
 
-  convertLongIntegerRegisterToReal(REGISTER_X, &x, &ctxtReal39);
+  convertLongIntegerRegisterToReal(REGISTER_X, &x.Real, &ctxtReal39);
+  realSetZero(&x.Imag);
   linkToComplexMatrixRegister(REGISTER_Y, &matrix);
-  _divideComplexMatrix(&matrix, &x, const_0, &res, &ctxtReal39);
+  _divideComplexMatrix(&matrix, &x, &res, &ctxtReal39);
   convertComplex34MatrixToComplex34MatrixRegister(&res, REGISTER_X);
   complexMatrixFree(&res);
 }
@@ -1059,11 +1052,12 @@ void divCxmaLonI(void) {
  ***********************************************/
 void divLonICxma(void) {
   complex34Matrix_t matrix, res;
-  real_t y;
+  cplx_t y;
 
-  convertLongIntegerRegisterToReal(REGISTER_Y, &y, &ctxtReal39);
+  convertLongIntegerRegisterToReal(REGISTER_Y, &y.Real, &ctxtReal39);
+  realSetZero(&y.Imag);
   linkToComplexMatrixRegister(REGISTER_X, &matrix);
-  _divideByComplexMatrix(&y, const_0, &matrix, &res, &ctxtReal39);
+  _divideByComplexMatrix(&y, &matrix, &res, &ctxtReal39);
   convertComplex34MatrixToComplex34MatrixRegister(&res, REGISTER_X);
   complexMatrixFree(&res);
 }
@@ -1358,15 +1352,16 @@ void divRealShoI(void) {
  * \return void
  ***********************************************/
 void divShoICplx(void) {
-  real_t y, xReal, xImag;
+  real_t y;
+  cplx_t x;
 
   convertShortIntegerRegisterToReal(REGISTER_Y, &y, &ctxtReal39);
-  real34ToReal(REGISTER_REAL34_DATA(REGISTER_X), &xReal);
-  real34ToReal(REGISTER_IMAG34_DATA(REGISTER_X), &xImag);
+  real34ToReal(REGISTER_REAL34_DATA(REGISTER_X), &x.Real);
+  real34ToReal(REGISTER_IMAG34_DATA(REGISTER_X), &x.Imag);
 
-  divRealComplex(&y, &xReal, &xImag, &xReal, &xImag, &ctxtReal39);
+  divRealComplex(&y, &x, &x, &ctxtReal39);
 
-  convertComplexToResultRegister(&xReal, &xImag, REGISTER_X);
+  convertComplexToResultRegister(CPLX(x), REGISTER_X);
 }
 
 
@@ -1463,15 +1458,16 @@ void divRealReal(void) {
  * \return void
  ***********************************************/
 void divRealCplx(void) {
-  real_t y, xReal, xImag;
+  real_t y;
+  cplx_t x;
 
   real34ToReal(REGISTER_REAL34_DATA(REGISTER_Y), &y);
-  real34ToReal(REGISTER_REAL34_DATA(REGISTER_X), &xReal);
-  real34ToReal(REGISTER_IMAG34_DATA(REGISTER_X), &xImag);
+  real34ToReal(REGISTER_REAL34_DATA(REGISTER_X), &x.Real);
+  real34ToReal(REGISTER_IMAG34_DATA(REGISTER_X), &x.Imag);
 
-  divRealComplex(&y, &xReal, &xImag, &xReal, &xImag, &ctxtReal39);
+  divRealComplex(&y, &x, &x, &ctxtReal39);
 
-  convertComplexToResultRegister(&xReal, &xImag, REGISTER_X);
+  convertComplexToResultRegister(CPLX(x), REGISTER_X);
 }
 
 
@@ -1502,14 +1498,14 @@ void divCplxReal(void) {
  * \return void
  ***********************************************/
 void divCplxCplx(void) {
-  real_t yReal, yImag, xReal, xImag;
+  cplx_t y, x;
 
-  real34ToReal(REGISTER_REAL34_DATA(REGISTER_Y), &yReal);
-  real34ToReal(REGISTER_IMAG34_DATA(REGISTER_Y), &yImag);
-  real34ToReal(REGISTER_REAL34_DATA(REGISTER_X), &xReal);
-  real34ToReal(REGISTER_IMAG34_DATA(REGISTER_X), &xImag);
+  real34ToReal(REGISTER_REAL34_DATA(REGISTER_Y), &y.Real);
+  real34ToReal(REGISTER_IMAG34_DATA(REGISTER_Y), &y.Imag);
+  real34ToReal(REGISTER_REAL34_DATA(REGISTER_X), &x.Real);
+  real34ToReal(REGISTER_IMAG34_DATA(REGISTER_X), &x.Imag);
 
-  divComplexComplex(&yReal, &yImag, &xReal, &xImag, &xReal, &xImag, &ctxtReal39);
+  divComplexComplex(&y, &x, &x, &ctxtReal39);
 
-  convertComplexToResultRegister(&xReal, &xImag, REGISTER_X);
+  convertComplexToResultRegister(CPLX(x), REGISTER_X);
 }

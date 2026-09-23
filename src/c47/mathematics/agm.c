@@ -59,71 +59,70 @@ static int _realAgm(AGM_MODE mode, const real_t *a, const real_t *b, real_t *c, 
   return n;
 }
 
-static int _complexAgm(AGM_MODE mode, const real_t *ar, const real_t *ai, const real_t *br, const real_t *bi, real_t *cr, real_t *ci, real_t *resr, real_t *resi, real_t *_ar, real_t *_ai, real_t *_br, real_t *_bi, size_t _sz, realContext_t *realContext) {
-  real_t aReal, bReal, cReal;
-  real_t aImag, bImag, cImag;
+static int _complexAgm(AGM_MODE mode, const real_t *ar, const real_t *ai, const real_t *br, const real_t *bi, cplx_t *cSum, cplx_t *res, cplx_t *_a, cplx_t *_b, size_t _sz, realContext_t *realContext) {
+  cplx_t a, b, c;
   real_t aArg, bArg, cArg;
   real_t cCoeff;
   int n = 0;
 
-  realCopy(ar, &aReal);
-  realCopy(ai, &aImag);
-  realCopy(br, &bReal);
-  realCopy(bi, &bImag);
+  realCopy(ar, &a.Real);
+  realCopy(ai, &a.Imag);
+  realCopy(br, &b.Real);
+  realCopy(bi, &b.Imag);
   if(mode==AGM_MODE_E) {
     realSetOne(&cCoeff);
   }
   if(mode==AGM_MODE_STEP) {
-    realCopy(&aReal, _ar);
-    realCopy(&aImag, _ai);
-    realCopy(&bReal, _br);
-    realCopy(&bImag, _bi);
+    realCopy(&a.Real, &_a->Real);
+    realCopy(&a.Imag, &_a->Imag);
+    realCopy(&b.Real, &_b->Real);
+    realCopy(&b.Imag, &_b->Imag);
   }
 
-  while(!WP34S_RelativeError(&aReal, &bReal, const_1e_37, realContext) || !WP34S_RelativeError(&aImag, &bImag, const_1e_37, realContext)) {
+  while(!WP34S_RelativeError(&a.Real, &b.Real, const_1e_37, realContext) || !WP34S_RelativeError(&a.Imag, &b.Imag, const_1e_37, realContext)) {
     if(mode==AGM_MODE_E) {
       realMultiply(&cCoeff, const_2, &cCoeff, realContext);
-      realSubtract(&aReal, &bReal, &cReal, realContext);
-      realSubtract(&aImag, &bImag, &cImag, realContext);                              // c = a - b
-      realMultiply(&cReal, const_1on2, &cReal, realContext);
-      realMultiply(&cImag, const_1on2, &cImag, realContext);                          // c = (a - b) / 2
-      mulComplexComplex(&cReal, &cImag, &cReal, &cImag, &cReal, &cImag, realContext); // c^2
-      realFMA(&cReal, &cCoeff, cr, cr, realContext);
-      realFMA(&cImag, &cCoeff, ci, ci, realContext);
+      realSubtract(&a.Real, &b.Real, &c.Real, realContext);
+      realSubtract(&a.Imag, &b.Imag, &c.Imag, realContext);                           // c = a - b
+      realMultiply(&c.Real, const_1on2, &c.Real, realContext);
+      realMultiply(&c.Imag, const_1on2, &c.Imag, realContext);                        // c = (a - b) / 2
+      mulComplexComplex(&c, &c, &c, realContext);                                     // c^2
+      realFMA(&c.Real, &cCoeff, &cSum->Real, &cSum->Real, realContext);
+      realFMA(&c.Imag, &cCoeff, &cSum->Imag, &cSum->Imag, realContext);
     }
 
-    realRectangularToPolar(&aReal, &aImag, &cReal, &aArg, realContext);
-    realRectangularToPolar(&bReal, &bImag, &cReal, &bArg, realContext);
-    realAdd(&aReal, &bReal, &cReal, realContext);                                     // c = a + b real part
-    realAdd(&aImag, &bImag, &cImag, realContext);                                     // c = a + b imag part
+    realRectangularToPolar(CPLX(a), &c.Real, &aArg, realContext);
+    realRectangularToPolar(CPLX(b), &c.Real, &bArg, realContext);
+    realAdd(&a.Real, &b.Real, &c.Real, realContext);                                  // c = a + b real part
+    realAdd(&a.Imag, &b.Imag, &c.Imag, realContext);                                  // c = a + b imag part
 
-    mulComplexComplex(&aReal, &aImag, &bReal, &bImag, &bReal, &bImag, realContext);   // b = a * b
+    mulComplexComplex(&a, &b, &b, realContext);                                       // b = a * b
 
     // b = sqrt(a * b)
-    sqrtComplex(&bReal, &bImag, &bReal, &bImag, realContext);
+    sqrtComplex(&b, &b, realContext);
 
-    realMultiply(&cReal, const_1on2, &aReal, realContext); // a = (a + b) / 2 real part
-    realMultiply(&cImag, const_1on2, &aImag, realContext); // a = (a + b) / 2 imag part
+    realMultiply(&c.Real, const_1on2, &a.Real, realContext); // a = (a + b) / 2 real part
+    realMultiply(&c.Imag, const_1on2, &a.Imag, realContext); // a = (a + b) / 2 imag part
 
     ++n;
 
     // choose appropriate one of 2 square roots
-    realRectangularToPolar(&bReal, &bImag, &cReal, &cArg, realContext);
+    realRectangularToPolar(CPLX(b), &c.Real, &cArg, realContext);
     realSubtract(&aArg, &cArg, &aArg, realContext);
     realSetPositiveSign(&aArg);
     realSubtract(&cArg, &bArg, &cArg, realContext);
     realSetPositiveSign(&cArg);
     realAdd(&aArg, &cArg, &bArg, realContext);
     if(realCompareGreaterThan(&bArg, const39_pi)) {
-      realChangeSign(&bReal);
-      realChangeSign(&bImag);
+      realChangeSign(&b.Real);
+      realChangeSign(&b.Imag);
     }
 
     if(mode==AGM_MODE_STEP) {
-      realCopy(&aReal, _ar + n);
-      realCopy(&aImag, _ai + n);
-      realCopy(&bReal, _br + n);
-      realCopy(&bImag, _bi + n);
+      realCopy(&a.Real, &_a[n].Real);
+      realCopy(&a.Imag, &_a[n].Imag);
+      realCopy(&b.Real, &_b[n].Real);
+      realCopy(&b.Imag, &_b[n].Imag);
       if(n >= (int)_sz - 1) {
         break;
       }
@@ -131,12 +130,12 @@ static int _complexAgm(AGM_MODE mode, const real_t *ar, const real_t *ai, const 
   }
 
   if(mode==AGM_MODE_E) {
-    realMultiply(cr, const_1on2, cr, realContext);
-    realMultiply(ci, const_1on2, ci, realContext);
+    realMultiply(&cSum->Real, const_1on2, &cSum->Real, realContext);
+    realMultiply(&cSum->Imag, const_1on2, &cSum->Imag, realContext);
   }
 
-  realCopy(&aReal, resr);
-  realCopy(&aImag, resi);
+  realCopy(&a.Real, &res->Real);
+  realCopy(&a.Imag, &res->Imag);
   return n;
 }
 
@@ -144,36 +143,37 @@ size_t realAgm(const real_t *a, const real_t *b, real_t *res, realContext_t *rea
   return _realAgm(AGM_MODE_NORMAL, a, b, NULL, res, NULL, NULL, 0, realContext);
 }
 
-size_t complexAgm(const real_t *ar, const real_t *ai, const real_t *br, const real_t *bi, real_t *resr, real_t *resi, realContext_t *realContext) {
-  return _complexAgm(AGM_MODE_NORMAL, ar, ai, br, bi, NULL, NULL, resr, resi, NULL, NULL, NULL, NULL, 0, realContext);
+size_t complexAgm(const real_t *ar, const real_t *ai, const real_t *br, const real_t *bi, cplx_t *res, realContext_t *realContext) {
+  return _complexAgm(AGM_MODE_NORMAL, ar, ai, br, bi, NULL, res, NULL, NULL, 0, realContext);
 }
 
 size_t realAgmForE(const real_t *a, const real_t *b, real_t *c, real_t *res, realContext_t *realContext) {
   return _realAgm(AGM_MODE_E, a, b, c, res, NULL, NULL, 0, realContext);
 }
 
-size_t complexAgmForE(const real_t *ar, const real_t *ai, const real_t *br, const real_t *bi, real_t *cr, real_t *ci, real_t *resr, real_t *resi, realContext_t *realContext) {
-  return _complexAgm(AGM_MODE_E, ar, ai, br, bi, cr, ci, resr, resi, NULL, NULL, NULL, NULL, 0, realContext);
+size_t complexAgmForE(const real_t *ar, const real_t *ai, const real_t *br, const real_t *bi, cplx_t *c, cplx_t *res, realContext_t *realContext) {
+  return _complexAgm(AGM_MODE_E, ar, ai, br, bi, c, res, NULL, NULL, 0, realContext);
 }
 
 size_t realAgmStep(const real_t *a, const real_t *b, real_t *res, real_t *aStep, real_t *bStep, size_t bufSize, realContext_t *realContext) {
   return _realAgm(AGM_MODE_STEP, a, b, NULL, res, aStep, bStep, bufSize, realContext);
 }
 
-size_t complexAgmStep(const real_t *ar, const real_t *ai, const real_t *br, const real_t *bi, real_t *resr, real_t *resi, real_t *aStep, real_t *aiStep, real_t *bStep, real_t *biStep, size_t bufSize, realContext_t *realContext){
-  return _complexAgm(AGM_MODE_STEP, ar, ai, br, bi, NULL, NULL, resr, resi, aStep, aiStep, bStep, biStep, bufSize, realContext);
+size_t complexAgmStep(const real_t *ar, const real_t *ai, const real_t *br, const real_t *bi, cplx_t *res, cplx_t *aStep, cplx_t *bStep, size_t bufSize, realContext_t *realContext){
+  return _complexAgm(AGM_MODE_STEP, ar, ai, br, bi, NULL, res, aStep, bStep, bufSize, realContext);
 }
 // Complex AGM from the stack
 static void doComplexAGM(void) {
-  real_t aReal, bReal, rReal;
-  real_t aImag, bImag, rImag;
+  real_t aReal, bReal;
+  real_t aImag, bImag;
+  cplx_t r;
 
   if(!getRegisterAsComplex(REGISTER_X, &aReal, &aImag) || !getRegisterAsComplex(REGISTER_Y, &bReal, &bImag)) {
     return;
   }
 
-  complexAgm(&aReal, &aImag, &bReal, &bImag, &rReal, &rImag, &ctxtReal75);
-  convertComplexToResultRegister(&rReal, &rImag, REGISTER_X);
+  complexAgm(&aReal, &aImag, &bReal, &bImag, &r, &ctxtReal75);
+  convertComplexToResultRegister(CPLX(r), REGISTER_X);
 }
 
 // Real AGM from the stack

@@ -8,30 +8,30 @@
 #include "c47.h"
 
 static void arccosCplx(void) {
-  real_t a, b, real, imag;
+  cplx_t z, s;
 
-  if(!getRegisterAsComplex(REGISTER_X, &a, &b)) {
+  if(!getRegisterAsComplex(REGISTER_X, CPLX(z))) {
     return;
   }
 
   // arccos(z) = -i.ln(z + i.sqrt(1 - z²))
   // calculate i.sqrt(1 - z²)
-  realMinus(&b, &real, &ctxtReal39);
-  sqrt1Px2Complex(&real, &a, &imag, &real, &ctxtReal39);
-  realChangeSign(&real);
+  realMinus(&z.Imag, &s.Real, &ctxtReal39);
+  realCopy(&z.Real, &s.Imag);
+  sqrt1Px2Complex(&s, &s, &ctxtReal39);
+  mulComplexi(&s, &s);
 
   // calculate z + i.sqrt(1 - z²)
-  realAdd(&a, &real, &real, &ctxtReal39);
-  realAdd(&b, &imag, &imag, &ctxtReal39);
+  addComplex(&z, &s, &s, &ctxtReal39);
 
   // calculate ln(z + i.sqrt(1 - z²))
-  lnComplex(&real, &imag, &real, &imag, &ctxtReal39);
+  lnComplex(&s, &s, &ctxtReal39);
 
   // calculate = -i.ln(z + i.sqrt(1 - z²))
-  realMinus(&real, &a, &ctxtReal39);
-  realCopy(&imag, &b);
+  realMinus(&s.Real, &z.Imag, &ctxtReal39);
+  realCopy(&s.Imag, &z.Real);
 
-  convertComplexToResultRegister(&b, &a, REGISTER_X);
+  convertComplexToResultRegister(CPLX(z), REGISTER_X);
 }
 
 

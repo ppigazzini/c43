@@ -74,22 +74,24 @@ static uint8_t FibonacciReal(const real_t *n, real_t *res, realContext_t *realCo
 }
 
 
-static uint8_t FibonacciComplex(const real_t *nReal, const real_t *nImag, real_t *resReal, real_t *resImag, realContext_t *realContext) {
+static uint8_t FibonacciComplex(const cplx_t *n, cplx_t *res, realContext_t *realContext) {
   // FIB(x) = [ PHI^(x) - PHI^(-x)*COS(PI * x) ] / SQRT(5)
 
-  real_t aReal, aImag;
-  real_t bReal, bImag;
+  cplx_t a, b;
 
-  PowerComplex(const39_PHI, const_0, nReal, nImag, &aReal, &aImag, realContext);       // a   = PHI^(n)
-  divRealComplex(const_1, &aReal, &aImag, &bReal, &bImag, realContext);                // b   = PHI^(-n) = 1/PHI^(n)
-  mulComplexComplex(const39_pi, const_0, nReal, nImag, resReal, resImag, realContext); // res = PI * n
-  cosComplex(resReal, resImag, resReal, resImag, realContext);                         // res = COS(PI * n)
-  mulComplexComplex(&bReal, &bImag, resReal, resImag, &bReal, &bImag, realContext);    // b   = PHI^(-n) * COS(PI * n)
-  realSquareRoot(const_5, resReal, realContext);                                       // res = SQRT(5)
-  realSetZero(resImag);
-  realSubtract(&aReal, &bReal, &aReal, realContext);                                   // a   = PHI^(n) - PHI^(-n) * COS(PI * n)
-  realSubtract(&aImag, &bImag, &aImag, realContext);
-  divComplexComplex(&aReal, &aImag, resReal, resImag, resReal, resImag, realContext);  // res = [ PHI^(n) - PHI^(-n) * COS(PI * n) ] / SQRT(5)
+  realCopy(const39_PHI, &b.Real);                                                      // b   = PHI
+  realSetZero(&b.Imag);
+  PowerComplex(&b, n, &a, realContext);                                                // a   = PHI^(n)
+  realCopy(const39_pi, &b.Real);                                                       // b   = PI
+  mulComplexComplex(&b, n, res, realContext);                                          // res = PI * n, the last use of n, as res may be n
+  divRealComplex(const_1, &a, &b, realContext);                                        // b   = PHI^(-n) = 1/PHI^(n)
+  cosComplex(res, res, realContext);                                                   // res = COS(PI * n)
+  mulComplexComplex(&b, res, &b, realContext);                                         // b   = PHI^(-n) * COS(PI * n)
+  realSquareRoot(const_5, &res->Real, realContext);                                    // res = SQRT(5)
+  realSetZero(&res->Imag);
+  realSubtract(&a.Real, &b.Real, &a.Real, realContext);                                // a   = PHI^(n) - PHI^(-n) * COS(PI * n)
+  realSubtract(&a.Imag, &b.Imag, &a.Imag, realContext);
+  divComplexComplex(&a, res, res, realContext);                                        // res = [ PHI^(n) - PHI^(-n) * COS(PI * n) ] / SQRT(5)
 
   return ERROR_NONE;
 }
@@ -105,20 +107,20 @@ static void fibReal(void) {
 }
 
 static void fibCplx(void) {
-  real_t xReal, xImag;
+  cplx_t x;
 
-  if(!getRegisterAsComplex(REGISTER_X,  &xReal, &xImag)) {
+  if(!getRegisterAsComplex(REGISTER_X,  CPLX(x))) {
     return;
   }
 
-  if(realIsZero(&xImag)) {
-    FibonacciReal(&xReal, &xReal, &ctxtReal39);
+  if(realIsZero(&x.Imag)) {
+    FibonacciReal(&x.Real, &x.Real, &ctxtReal39);
   }
   else {
-    FibonacciComplex(&xReal, &xImag, &xReal, &xImag, &ctxtReal39);
+    FibonacciComplex(&x, &x, &ctxtReal39);
   }
 
-  convertComplexToResultRegister(&xReal, &xImag, REGISTER_X);
+  convertComplexToResultRegister(CPLX(x), REGISTER_X);
 }
 
 /********************************************//**

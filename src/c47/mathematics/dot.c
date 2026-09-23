@@ -12,13 +12,13 @@
 //-----------------------------------------------------------------------------
 
 // Numerically stable dot product funtion.  Slower but accurate.
-void dotCplx(const real_t *xReal, const real_t *xImag, const real_t *yReal, const real_t *yImag, real_t *rReal, realContext_t *realContext) {
+void dotCplx(const cplx_t *x, const cplx_t *y, real_t *rReal, realContext_t *realContext) {
   real_t p, t;
 
-  realMultiply(xReal, yReal, &p, realContext);
-  realFMA(xImag, yImag, &p, &t, realContext);
+  realMultiply(&x->Real, &y->Real, &p, realContext);
+  realFMA(&x->Imag, &y->Imag, &p, &t, realContext);
   realChangeSign(&p);
-  realFMA(xReal, yReal, &p, rReal, realContext);
+  realFMA(&x->Real, &y->Real, &p, rReal, realContext);
   realAdd(rReal, &t, rReal, realContext);
 }
 
@@ -45,11 +45,11 @@ void doDotReal(void) {
  * \return void
  ***********************************************/
 void doDotCplx(void) {
-  real_t xReal, xImag, yReal, yImag;
+  cplx_t x, y;
   real_t rReal;
 
-  if(getRegisterAsComplex(REGISTER_X, &xReal, &xImag) && getRegisterAsComplex(REGISTER_Y, &yReal, &yImag)) {
-    dotCplx(&xReal, &xImag, &yReal, &yImag, &rReal, &ctxtReal39);
+  if(getRegisterAsComplex(REGISTER_X, CPLX(x)) && getRegisterAsComplex(REGISTER_Y, CPLX(y))) {
+    dotCplx(&x, &y, &rReal, &ctxtReal39);
     convertRealToResultRegister(&rReal, REGISTER_X, amNone);
   }
 }

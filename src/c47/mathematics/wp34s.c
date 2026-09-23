@@ -1719,27 +1719,28 @@ bool_t WP34S_AbsoluteError(const real_t *x, const real_t *y, const real_t *tol, 
 }
 
 
-bool_t WP34S_ComplexRelativeError(const real_t *xReal, const real_t *xImag, const real_t *yReal, const real_t *yImag, const real_t *tol, realContext_t *realContext) {
-  real_t a, b;
+bool_t WP34S_ComplexRelativeError(const cplx_t *x, const cplx_t *y, const real_t *tol, realContext_t *realContext) {
+  cplx_t a;
 
-  if(realIsZero(xReal) && realIsZero(xImag)) {
-    complexMagnitude(yReal, yImag, &a, realContext);
+  if(realIsZero(&x->Real) && realIsZero(&x->Imag)) {
+    complexMagnitude(y, &a.Real, realContext);
   }
   else {
-    realSubtract(xReal, yReal, &a, realContext);
-    realSubtract(xImag, yImag, &b, realContext);
-    divComplexComplex(&a, &b, xReal, xImag, &a, &b, realContext);
-    complexMagnitude(&a, &b, &a, realContext);
+    realSubtract(&x->Real, &y->Real, &a.Real, realContext);
+    realSubtract(&x->Imag, &y->Imag, &a.Imag, realContext);
+    divComplexComplex(&a, x, &a, realContext);
+    complexMagnitude(&a, &a.Real, realContext);
   }
-  return realCompareLessThan(&a, tol);
+  return realCompareLessThan(&a.Real, tol);
 }
 
 
-bool_t WP34S_ComplexAbsError(const real_t *xReal, const real_t *xImag, const real_t *yReal, const real_t *yImag, const real_t *tol, realContext_t *realContext) {
-  real_t a, b, r;
+bool_t WP34S_ComplexAbsError(const cplx_t *x, const cplx_t *y, const real_t *tol, realContext_t *realContext) {
+  real_t r;
+  cplx_t a;
 
-  realSubtract(xReal, yReal, &a, realContext), realSubtract(xImag, yImag, &b, realContext);
-  complexMagnitude(&a, &b, &r, realContext);
+  realSubtract(&x->Real, &y->Real, &a.Real, realContext), realSubtract(&x->Imag, &y->Imag, &a.Imag, realContext);
+  complexMagnitude(&a, &r, realContext);
   return realCompareLessThan(&r, tol);
 }
 
@@ -1901,9 +1902,8 @@ void WP34S_ExpM1(const real_t *x, real_t *res, realContext_t *realContext) {
 }
 
 
-static void WP34S_CalcComplexLnGamma_Lanczos(const real_t *zReal, const real_t *zImag, real_t *resReal, real_t *resImag, realContext_t *realContext) {
-  real_t rReal, sReal, tReal, uReal, vReal;
-  real_t rImag, sImag, tImag, uImag, vImag;
+static void WP34S_CalcComplexLnGamma_Lanczos(const cplx_t *z, cplx_t *res, realContext_t *realContext) {
+  cplx_t r, s, t, u, v;
   int k;
   int32_t savedContextDigits;
 
@@ -1912,125 +1912,124 @@ static void WP34S_CalcComplexLnGamma_Lanczos(const real_t *zReal, const real_t *
     realContext->digits = 51;
   }
 
-  realSetZero(&uReal);
-  realSetZero(&uImag);
-  realAdd(zReal, const_29, &tReal, realContext);
-  realCopy(zImag, &tImag);
+  realSetZero(&u.Real);
+  realSetZero(&u.Imag);
+  realAdd(&z->Real, const_29, &t.Real, realContext);
+  realCopy(&z->Imag, &t.Imag);
   for(k=28; k>=0; k--) {
-    divRealComplex((real_t *)(((uint8_t *)const51_gammaC01) + k*REAL_SIZE_IN_BYTES(51)), &tReal, &tImag, &sReal, &sImag, realContext);
-    realSubtract(&tReal, const_1, &tReal, realContext);
-    realAdd(&uReal, &sReal, &uReal, realContext);
-    realAdd(&uImag, &sImag, &uImag, realContext);
+    divRealComplex((real_t *)(((uint8_t *)const51_gammaC01) + k*REAL_SIZE_IN_BYTES(51)), &t, &s, realContext);
+    realSubtract(&t.Real, const_1, &t.Real, realContext);
+    realAdd(&u.Real, &s.Real, &u.Real, realContext);
+    realAdd(&u.Imag, &s.Imag, &u.Imag, realContext);
   }
-  realAdd(&uReal, const51_gammaC00, &tReal, realContext);
-  realCopy(&uImag, &tImag);
-  lnComplex(&tReal, &tImag, &sReal, &sImag, realContext);  // (s1, s2)
+  realAdd(&u.Real, const51_gammaC00, &t.Real, realContext);
+  realCopy(&u.Imag, &t.Imag);
+  lnComplex(&t, &s, realContext);                          // (s1, s2)
 
-  realAdd(zReal, const_gammaR, &rReal, realContext);
-  realCopy(zImag, &rImag);
-  lnComplex(&rReal, &rImag, &uReal, &uImag, realContext);
+  realAdd(&z->Real, const_gammaR, &r.Real, realContext);
+  realCopy(&z->Imag, &r.Imag);
+  lnComplex(&r, &u, realContext);
 
-  realAdd(zReal, const_1on2, &tReal, realContext);
-  realCopy(zImag, &tImag);
-  mulComplexComplex(&tReal, &tImag, &uReal, &uImag, &vReal, &vImag, realContext);
+  realAdd(&z->Real, const_1on2, &t.Real, realContext);
+  realCopy(&z->Imag, &t.Imag);
+  mulComplexComplex(&t, &u, &v, realContext);
 
-  realSubtract(&vReal, &rReal, &uReal, realContext);
-  realSubtract(&vImag, zImag, &uImag, realContext);
+  realSubtract(&v.Real, &r.Real, &u.Real, realContext);
+  realSubtract(&v.Imag, &z->Imag, &u.Imag, realContext);
 
   realContext->digits = savedContextDigits;
 
-  realAdd(&uReal, &sReal, resReal, realContext);
-  realAdd(&uImag, &sImag, resImag, realContext);
+  realAdd(&u.Real, &s.Real, &res->Real, realContext);
+  realAdd(&u.Imag, &s.Imag, &res->Imag, realContext);
 }
 
 
-static void WP34S_ComplexGammaLnGamma(const real_t *zReal, const real_t *zImag, const bool_t calculateLnGamma, real_t *resReal, real_t *resImag, realContext_t *realContext) {
-  real_t sinPiZReal, tReal, uReal, xReal;
-  real_t sinPiZImag, tImag, uImag, xImag;
+static void WP34S_ComplexGammaLnGamma(const cplx_t *z, const bool_t calculateLnGamma, cplx_t *res, realContext_t *realContext) {
+  cplx_t sinPiZ, t, u, x;
   bool_t reflect = false;
 
   // Check for special cases
-  if(realIsSpecial(zReal) || realIsSpecial(zImag)) {
-    if(realIsNaN(zReal) || realIsNaN(zImag)) {
-      realSetNaN(resReal);
-      realSetNaN(resImag);
+  if(realIsSpecial(&z->Real) || realIsSpecial(&z->Imag)) {
+    if(realIsNaN(&z->Real) || realIsNaN(&z->Imag)) {
+      realSetNaN(&res->Real);
+      realSetNaN(&res->Imag);
     }
     else {
-      if(realIsInfinite(zReal)) {
-        if(realIsInfinite(zImag) || realIsNegative(zReal)) {
-          realSetNaN(resReal);
-          realSetNaN(resImag);
+      if(realIsInfinite(&z->Real)) {
+        if(realIsInfinite(&z->Imag) || realIsNegative(&z->Real)) {
+          realSetNaN(&res->Real);
+          realSetNaN(&res->Imag);
         }
         else {
-          realSetPlusInfinity(resReal);
-          realSetZero(resImag);
+          realSetPlusInfinity(&res->Real);
+          realSetZero(&res->Imag);
         }
       }
       else {
-        realSetZero(resReal);
-        realSetZero(resImag);
+        realSetZero(&res->Real);
+        realSetZero(&res->Imag);
       }
     }
     return;
   }
 
   // Correct our argument and begin the inversion if it is negative
-  if(realIsNegative(zReal)) {
+  if(realIsNegative(&z->Real)) {
     reflect = true;
-    realSubtract(const_1, zReal, &tReal, realContext);
-    if(realIsZero(zImag) && realIsAnInteger(&tReal)) {
-      realSetNaN(resReal);
-      realSetNaN(resImag);
+    realSubtract(const_1, &z->Real, &t.Real, realContext);
+    if(realIsZero(&z->Imag) && realIsAnInteger(&t.Real)) {
+      realSetNaN(&res->Real);
+      realSetNaN(&res->Imag);
       return;
     }
-    realSubtract(&tReal, const_1, &xReal, realContext);
-    realMinus(zImag, &xImag, realContext);
+    realSubtract(&t.Real, const_1, &x.Real, realContext);
+    realMinus(&z->Imag, &x.Imag, realContext);
   }
   else {
-    realSubtract(zReal, const_1, &xReal, realContext);
-    realCopy(zImag, &xImag);
+    realSubtract(&z->Real, const_1, &x.Real, realContext);
+    realCopy(&z->Imag, &x.Imag);
   }
 
   // Sum the series
-  WP34S_CalcComplexLnGamma_Lanczos(&xReal, &xImag, resReal, resImag, realContext);
+  WP34S_CalcComplexLnGamma_Lanczos(&x, res, realContext);
   if(!calculateLnGamma) {
-    expComplex(resReal, resImag, resReal, resImag, realContext);
+    expComplex(res, res, realContext);
   }
 
   // Finally invert if we started with a negative argument
   if(reflect) {
-    realMultiply(zReal, const39_pi, &tReal, realContext);
-    realMultiply(zImag, const39_pi, &tImag, realContext);
-    sinComplex(&tReal, &tImag, &sinPiZReal, &sinPiZImag, realContext);
+    realMultiply(&z->Real, const39_pi, &t.Real, realContext);
+    realMultiply(&z->Imag, const39_pi, &t.Imag, realContext);
+    sinComplex(&t, &sinPiZ, realContext);
     if(!calculateLnGamma) {
-      mulComplexComplex(&sinPiZReal, &sinPiZImag, resReal, resImag, &uReal, &uImag, realContext);
-      divRealComplex(const39_pi, &uReal, &uImag, resReal, resImag, realContext);
+      mulComplexComplex(&sinPiZ, res, &u, realContext);
+      divRealComplex(const39_pi, &u, res, realContext);
     }
     else {
-      divRealComplex(const39_pi, &sinPiZReal, &sinPiZImag, &uReal, &uImag, realContext);
-      lnComplex(&uReal, &uImag, &tReal, &tImag, realContext);
-      realSubtract(&tReal, resReal, resReal, realContext);
-      realSubtract(&tImag, resImag, resImag, realContext);
+      divRealComplex(const39_pi, &sinPiZ, &u, realContext);
+      lnComplex(&u, &t, realContext);
+      realSubtract(&t.Real, &res->Real, &res->Real, realContext);
+      realSubtract(&t.Imag, &res->Imag, &res->Imag, realContext);
     }
   }
 }
 
 
-void WP34S_ComplexGamma(const real_t *zinReal, const real_t *zinImag, real_t *resReal, real_t *resImag, realContext_t *realContext) {
-  real_t zReal, zImag;
+void WP34S_ComplexGamma(const cplx_t *zin, cplx_t *res, realContext_t *realContext) {
+  cplx_t z;
 
-  realCopy(zinReal, &zReal);
-  realCopy(zinImag, &zImag);
-  WP34S_ComplexGammaLnGamma(&zReal, &zImag, false, resReal, resImag, realContext);
+  realCopy(&zin->Real, &z.Real);
+  realCopy(&zin->Imag, &z.Imag);
+  WP34S_ComplexGammaLnGamma(&z, false, res, realContext);
 }
 
 
-void WP34S_ComplexLnGamma(const real_t *zinReal, const real_t *zinImag, real_t *resReal, real_t *resImag, realContext_t *realContext) {
-  real_t zReal, zImag;
+void WP34S_ComplexLnGamma(const cplx_t *zin, cplx_t *res, realContext_t *realContext) {
+  cplx_t z;
 
-  realCopy(zinReal, &zReal);
-  realCopy(zinImag, &zImag);
-  WP34S_ComplexGammaLnGamma(&zReal, &zImag, true, resReal, resImag, realContext);
+  realCopy(&zin->Real, &z.Real);
+  realCopy(&zin->Imag, &z.Imag);
+  WP34S_ComplexGammaLnGamma(&z, true, res, realContext);
 }
 
 
@@ -2707,44 +2706,44 @@ void WP34S_LambertW(const real_t *x, real_t *res, bool_t negativeBranch, realCon
  * .02/.03 w
  * .04/.05 temporary
  */
-void WP34S_ComplexLambertW(const real_t *xReal, const real_t *xImag, real_t *resReal, real_t *resImag, realContext_t *realContext) {
-  real_t pr, pi, qr, qi, zr, zi, wr, wi, tr, ti;
+void WP34S_ComplexLambertW(const cplx_t *x, cplx_t *res, realContext_t *realContext) {
+  cplx_t p, q, z, w, t;
 
-  realCopy(xReal, &zr), realCopy(xImag, &zi);
-  realSetOne(&wr);
-  realSetOne(&wi);
-  realAdd(xReal, const_1, &pr, realContext);
-  realCopy(xImag, &pi);
-  if(realIsZero(&zi) && realIsNegative(&zr) && realCompareGreaterEqual(&zr, const__1)) {
+  realCopy(&x->Real, &z.Real), realCopy(&x->Imag, &z.Imag);
+  realSetOne(&w.Real);
+  realSetOne(&w.Imag);
+  realAdd(&x->Real, const_1, &p.Real, realContext);
+  realCopy(&x->Imag, &p.Imag);
+  if(realIsZero(&z.Imag) && realIsNegative(&z.Real) && realCompareGreaterEqual(&z.Real, const__1)) {
     // Close to -1/e, the series is very slow to converge
-    realSetOne(&pr);
-    realCopy(realIsNegative(&pi) ? const__1 : const_1, &pi);
+    realSetOne(&p.Real);
+    realCopy(realIsNegative(&p.Imag) ? const__1 : const_1, &p.Imag);
   }
-  else if(!realIsZero(&pr) || !realIsZero(&pi)) {
-    lnComplex(&pr, &pi, &pr, &pi, realContext);
-    realCopy(&pr, &wr);
-    realCopy(&pi, &wi);
+  else if(!realIsZero(&p.Real) || !realIsZero(&p.Imag)) {
+    lnComplex(&p, &p, realContext);
+    realCopy(&p.Real, &w.Real);
+    realCopy(&p.Imag, &w.Imag);
   }
   while(1) { // LamW_cloop
-    expComplex(&pr, &pi, &qr, &qi, realContext);
-    realCopy(&qr, &tr);
-    realCopy(&qi, &ti);
-    mulComplexComplex(&qr, &qi, &wr, &wi, &qr, &qi, realContext);
-    realAdd(&tr, &qr, &tr, realContext);
-    realAdd(&ti, &qi, &ti, realContext);
-    realSubtract(&qr, &zr, &qr, realContext);
-    realSubtract(&qi, &zi, &qi, realContext);
-    divComplexComplex(&qr, &qi, &tr, &ti, &qr, &qi, realContext);
-    realSubtract(&wr, &qr, &wr, realContext);
-    realSubtract(&wi, &qi, &wi, realContext);
-    if(WP34S_ComplexAbsError(&wr, &wi, &pr, &pi, const_1e_37, realContext)) {
+    expComplex(&p, &q, realContext);
+    realCopy(&q.Real, &t.Real);
+    realCopy(&q.Imag, &t.Imag);
+    mulComplexComplex(&q, &w, &q, realContext);
+    realAdd(&t.Real, &q.Real, &t.Real, realContext);
+    realAdd(&t.Imag, &q.Imag, &t.Imag, realContext);
+    realSubtract(&q.Real, &z.Real, &q.Real, realContext);
+    realSubtract(&q.Imag, &z.Imag, &q.Imag, realContext);
+    divComplexComplex(&q, &t, &q, realContext);
+    realSubtract(&w.Real, &q.Real, &w.Real, realContext);
+    realSubtract(&w.Imag, &q.Imag, &w.Imag, realContext);
+    if(WP34S_ComplexAbsError(&w, &p, const_1e_37, realContext)) {
       break;
     }
-    realCopy(&wr, &pr);
-    realCopy(&wi, &pi);
+    realCopy(&w.Real, &p.Real);
+    realCopy(&w.Imag, &p.Imag);
   }
-  realCopy(&wr, resReal);
-  realCopy(&wi, resImag);
+  realCopy(&w.Real, &res->Real);
+  realCopy(&w.Imag, &res->Imag);
 }
 
 
@@ -2761,11 +2760,11 @@ void WP34S_InverseW(const real_t *x, real_t *res, realContext_t *realContext) {
 }
 
 
-void WP34S_InverseComplexW(const real_t *xReal, const real_t *xImag, real_t *resReal, real_t *resImag, realContext_t *realContext) {
-  real_t p, q;
+void WP34S_InverseComplexW(const cplx_t *x, cplx_t *res, realContext_t *realContext) {
+  cplx_t p;
 
-  expComplex(xReal, xImag, &p, &q, realContext);
-  mulComplexComplex(&p, &q, xReal, xImag, resReal, resImag, realContext);
+  expComplex(x, &p, realContext);
+  mulComplexComplex(&p, x, res, realContext);
 }
 
 

@@ -149,7 +149,8 @@ static void _calc_real_elliptic(real_t *sn, real_t *cn, real_t *dn, const real_t
             realAdd(&r, mu(n), &b, realContext);
             realDivide(&a, &b, d(n), realContext);
           }
-          complexMagnitude(const_1, c(0), &f, realContext);
+          realFMA(c(0), c(0), const_1, &f, realContext);   // f = |1 + i c(0)|
+          realSquareRoot(&f, &f, realContext);
           if(realIsNegative(&e)) {
             realSubtract(const_1, m, &a, realContext);
             realSquareRoot(&a, &g, realContext);
@@ -312,71 +313,69 @@ void jacobiElliptic(const real_t *u, const real_t *m, real_t *am, real_t *sn, re
   }
 }
 
-void jacobiComplexAm(const real_t *ur, const real_t *ui, const real_t *m, real_t *rr, real_t *ri, realContext_t *realContext) {
-  jacobiComplexSn(ur, ui, m, rr, ri, realContext);
-  ArcsinComplex(rr, ri, rr, ri, realContext);
+void jacobiComplexAm(const cplx_t *u, const real_t *m, cplx_t *r, realContext_t *realContext) {
+  jacobiComplexSn(u, m, r, realContext);
+  ArcsinComplex(r, r, realContext);
 }
 
-void jacobiComplexSn(const real_t *ur, const real_t *ui, const real_t *m, real_t *rr, real_t *ri, realContext_t *realContext) {
+void jacobiComplexSn(const cplx_t *u, const real_t *m, cplx_t *r, realContext_t *realContext) {
   // SN(u + i v, m) = sn(u, m) . dn(v, 1-m) / denom
   //                  + i . cn(u, m) . dn(u, m) . sn(v, 1-m) . cn(v, 1-m) / denom
   // where
   //    denom = cn(v, 1-m)^2 + m * dn(u, m)^2 * sn(v, 1-m)^2
 
   real_t a, b, denom, snuk, cnuk, dnuk, snvki, cnvki, dnvki;
-  elliptic_setup_cpx_real(&denom, &snuk, &cnuk, &dnuk, &snvki, &cnvki, &dnvki, ur, ui, m, realContext);
+  elliptic_setup_cpx_real(&denom, &snuk, &cnuk, &dnuk, &snvki, &cnvki, &dnvki, &u->Real, &u->Imag, m, realContext);
 
   realMultiply(&snuk, &dnvki, &a, realContext);
-  realDivide(&a, &denom, rr, realContext);
+  realDivide(&a, &denom, &r->Real, realContext);
 
   realMultiply(&cnuk, &dnuk, &a, realContext);
   realMultiply(&a, &snvki, &b, realContext);
   realMultiply(&b, &cnvki, &a, realContext);
-  realDivide(&a, &denom, ri, realContext);
+  realDivide(&a, &denom, &r->Imag, realContext);
 }
 
-void jacobiComplexCn(const real_t *ur, const real_t *ui, const real_t *m, real_t *rr, real_t *ri, realContext_t *realContext) {
+void jacobiComplexCn(const cplx_t *u, const real_t *m, cplx_t *r, realContext_t *realContext) {
   // CN(u + i v, m) = cn(u, m) . cn(v, 1-m) / denom
   //                  - i . sn(u, m) . dn(u, m) . sn(v, 1-m) . dn(v, 1-m) / denom
   // where
   //    denom = cn(v, 1-m)^2 + m * dn(u, m)^2 * sn(v, 1-m)^2
 
   real_t a, b, denom, snuk, cnuk, dnuk, snvki, cnvki, dnvki;
-  elliptic_setup_cpx_real(&denom, &snuk, &cnuk, &dnuk, &snvki, &cnvki, &dnvki, ur, ui, m, realContext);
+  elliptic_setup_cpx_real(&denom, &snuk, &cnuk, &dnuk, &snvki, &cnvki, &dnvki, &u->Real, &u->Imag, m, realContext);
 
   realMultiply(&cnuk, &cnvki, &a, realContext);
-  realDivide(&a, &denom, rr, realContext);
+  realDivide(&a, &denom, &r->Real, realContext);
 
   realMultiply(&snuk, &dnuk, &a, realContext);
   realMultiply(&a, &snvki, &b, realContext);
   realMultiply(&b, &dnvki, &a, realContext);
   realDivide(&a, &denom, &b, realContext);
-  realMinus(&b, ri, realContext);
+  realMinus(&b, &r->Imag, realContext);
 }
 
-void jacobiComplexDn(const real_t *ur, const real_t *ui, const real_t *m, real_t *rr, real_t *ri, realContext_t *realContext) {
+void jacobiComplexDn(const cplx_t *u, const real_t *m, cplx_t *r, realContext_t *realContext) {
   // DN(u + i v, m) = dn(u, m) . cn(v, 1-m) . dn(v, 1-m) / denom
   //                  - i . m . sn(u, m) . cn(u, m) . sn(v, 1-m) / denom
   // where
   //    denom = cn(v, 1-m)^2 + m * dn(u, m)^2 * sn(v, 1-m)^2
 
   real_t a, b, denom, snuk, cnuk, dnuk, snvki, cnvki, dnvki;
-  elliptic_setup_cpx_real(&denom, &snuk, &cnuk, &dnuk, &snvki, &cnvki, &dnvki, ur, ui, m, realContext);
+  elliptic_setup_cpx_real(&denom, &snuk, &cnuk, &dnuk, &snvki, &cnvki, &dnvki, &u->Real, &u->Imag, m, realContext);
 
   realMultiply(&dnuk, &cnvki, &a, realContext);
   realMultiply(&a, &dnvki, &b, realContext);
-  realDivide(&b, &denom, rr, realContext);
+  realDivide(&b, &denom, &r->Real, realContext);
 
   realMinus(m, &b, realContext);
   realMultiply(&b, &snuk, &a, realContext);
   realMultiply(&a, &cnuk, &b, realContext);
   realMultiply(&b, &snvki, &a, realContext);
-  realDivide(&a, &denom, ri, realContext);
+  realDivide(&a, &denom, &r->Imag, realContext);
 }
 
 void ellipticKE(const real_t *m, real_t *k, real_t *ki, real_t *e, real_t *ei, realContext_t *realContext) {
-  real_t a, b, cr, ci;
-
   if(k) {
     realSetNaN(k);
   }
@@ -408,6 +407,8 @@ void ellipticKE(const real_t *m, real_t *k, real_t *ki, real_t *e, real_t *ei, r
       }
     }
     else {
+      real_t a, b;
+
       realSubtract(const_1, m, &b, realContext);
       realSquareRoot(&b, &b, realContext);
       realCopy(m, &a);
@@ -426,6 +427,8 @@ void ellipticKE(const real_t *m, real_t *k, real_t *ki, real_t *e, real_t *ei, r
     }
   }
   else if(ki || ei) {
+    cplx_t a, c;
+
     if(k) {
       realSetNaN(k);
     }
@@ -433,24 +436,24 @@ void ellipticKE(const real_t *m, real_t *k, real_t *ki, real_t *e, real_t *ei, r
       realSetNaN(e);
     }
 
-    realSubtract(m, const_1, &b, realContext);
-    realSquareRoot(&b, &b, realContext);
-    realCopy(m, &cr);
-    realSetZero(&ci);
-    complexAgmForE(const_1, const_0, const_0, &b, &cr, &ci, &a, &b, realContext);
-    divRealComplex(const39_piOn2, &a, &b, &a, &b, realContext);
+    realSubtract(m, const_1, &a.Imag, realContext);
+    realSquareRoot(&a.Imag, &a.Imag, realContext);
+    realCopy(m, &c.Real);
+    realSetZero(&c.Imag);
+    complexAgmForE(const_1, const_0, const_0, &a.Imag, &c, &a, realContext);
+    divRealComplex(const39_piOn2, &a, &a, realContext);
     if(k && ki) {
-      realCopy(&a, k);
-      realCopy(&b, ki);
+      realCopy(&a.Real, k);
+      realCopy(&a.Imag, ki);
     }
 
     if(e && ei) {
-      realSubtract(&cr, const_1, &cr, realContext);
-      realChangeSign(&cr);
-      realChangeSign(&ci);
-      mulComplexComplex(&a, &b, &cr, &ci, &a, &b, realContext);
-      realCopy(&a, e);
-      realCopy(&b, ei);
+      realSubtract(&c.Real, const_1, &c.Real, realContext);
+      realChangeSign(&c.Real);
+      realChangeSign(&c.Imag);
+      mulComplexComplex(&a, &c, &a, realContext);
+      realCopy(&a.Real, e);
+      realCopy(&a.Imag, ei);
     }
   }
 }
@@ -470,9 +473,10 @@ static void rcSqrt(const real_t *x, real_t *r, real_t *i, realContext_t *realCon
   }
 }
 
-static void _ellipticFE_lambda_mu(const real_t *phi, const real_t *psi, const real_t *m, real_t *lambda, real_t *lambdaI, real_t *mu, real_t *muI, realContext_t *realContext) {
+static void _ellipticFE_lambda_mu(const real_t *phi, const real_t *psi, const real_t *m, cplx_t *lambda, cplx_t *mu, realContext_t *realContext) {
   // Abramowitz & Stegun §17.4.11
-  real_t m1, b, c, csc2Phi, tan2Phi, cot2Phi, sinh2Psi, cot2Lambda, cot2LambdaI;
+  real_t m1, b, c, csc2Phi, tan2Phi, cot2Phi, sinh2Psi;
+  cplx_t cot2Lambda;
 
   realSubtract(const_1, m, &m1, realContext);
 
@@ -492,55 +496,55 @@ static void _ellipticFE_lambda_mu(const real_t *phi, const real_t *psi, const re
   realMultiply(&m1, &cot2Phi, &c, realContext);
   realChangeSign(&c);
 
-  realMultiply(const__4, &c, &cot2Lambda, realContext);
-  realFMA(&b, &b, &cot2Lambda, &cot2Lambda, realContext);
-  rcSqrt(&cot2Lambda, &cot2Lambda, &cot2LambdaI, realContext);
-  realSubtract(&cot2Lambda, &b, &cot2Lambda, realContext);
-  realMultiply(&cot2Lambda, const_1on2, &cot2Lambda, realContext);
-  realMultiply(&cot2LambdaI, const_1on2, &cot2LambdaI, realContext);
+  realMultiply(const__4, &c, &cot2Lambda.Real, realContext);
+  realFMA(&b, &b, &cot2Lambda.Real, &cot2Lambda.Real, realContext);
+  rcSqrt(&cot2Lambda.Real, CPLX(cot2Lambda), realContext);
+  realSubtract(&cot2Lambda.Real, &b, &cot2Lambda.Real, realContext);
+  realMultiply(&cot2Lambda.Real, const_1on2, &cot2Lambda.Real, realContext);
+  realMultiply(&cot2Lambda.Imag, const_1on2, &cot2Lambda.Imag, realContext);
 
-  if(realIsZero(&cot2LambdaI)) {
-    realDivide(const_1, &cot2Lambda, lambda, realContext);
-    rcSqrt(lambda, lambda, lambdaI, realContext);
-    if(realIsZero(lambdaI)) {
-      C47_WP34S_Atan(lambda, lambda, realContext);
+  if(realIsZero(&cot2Lambda.Imag)) {
+    realDivide(const_1, &cot2Lambda.Real, &lambda->Real, realContext);
+    rcSqrt(&lambda->Real, CPLX(*lambda), realContext);
+    if(realIsZero(&lambda->Imag)) {
+      C47_WP34S_Atan(&lambda->Real, &lambda->Real, realContext);
     }
     else {
-      ArctanComplex(lambda, lambdaI, lambda, lambdaI, realContext);
+      ArctanComplex(lambda, lambda, realContext);
     }
 
-    if(realIsZero(&cot2Lambda) && realIsZero(&cot2LambdaI)) {
-      realSetNegativeOne(mu);
+    if(realIsZero(&cot2Lambda.Real) && realIsZero(&cot2Lambda.Imag)) {
+      realSetNegativeOne(&mu->Real);
     }
     else {
-      realFMA(&tan2Phi, &cot2Lambda, const__1, mu, realContext);
+      realFMA(&tan2Phi, &cot2Lambda.Real, const__1, &mu->Real, realContext);
     }
-    realDivide(mu, m, mu, realContext);
-    rcSqrt(mu, mu, muI, realContext);
-    if(realIsZero(muI)) {
-      C47_WP34S_Atan(mu, mu, realContext);
+    realDivide(&mu->Real, m, &mu->Real, realContext);
+    rcSqrt(&mu->Real, CPLX(*mu), realContext);
+    if(realIsZero(&mu->Imag)) {
+      C47_WP34S_Atan(&mu->Real, &mu->Real, realContext);
     }
     else {
-      ArctanComplex(mu, muI, mu, muI, realContext);
+      ArctanComplex(mu, mu, realContext);
     }
   }
   else {
-    divRealComplex(const_1, &cot2Lambda, &cot2LambdaI, lambda, lambdaI, realContext);
-    sqrtComplex(lambda, lambdaI, lambda, lambdaI, realContext);
-    ArctanComplex(lambda, lambdaI, lambda, lambdaI, realContext);
+    divRealComplex(const_1, &cot2Lambda, lambda, realContext);
+    sqrtComplex(lambda, lambda, realContext);
+    ArctanComplex(lambda, lambda, realContext);
 
-    if(realIsZero(&cot2Lambda) && realIsZero(&cot2LambdaI)) {
-      realSetNegativeOne(mu);
-      realSetZero(muI);
+    if(realIsZero(&cot2Lambda.Real) && realIsZero(&cot2Lambda.Imag)) {
+      realSetNegativeOne(&mu->Real);
+      realSetZero(&mu->Imag);
     }
     else {
-      realFMA(&tan2Phi, &cot2Lambda, const__1, mu, realContext);
-      realMultiply(&tan2Phi, &cot2LambdaI, muI, realContext);
+      realFMA(&tan2Phi, &cot2Lambda.Real, const__1, &mu->Real, realContext);
+      realMultiply(&tan2Phi, &cot2Lambda.Imag, &mu->Imag, realContext);
     }
-    realDivide(mu, m, mu, realContext);
-    realDivide(muI, m, muI, realContext);
-    sqrtComplex(mu, muI, mu, muI, realContext);
-    ArctanComplex(mu, muI, mu, muI, realContext);
+    realDivide(&mu->Real, m, &mu->Real, realContext);
+    realDivide(&mu->Imag, m, &mu->Imag, realContext);
+    sqrtComplex(mu, mu, realContext);
+    ArctanComplex(mu, mu, realContext);
   }
 }
 
@@ -651,54 +655,59 @@ static void _ellipticF_2(const real_t *phi, const real_t *m, real_t *res, realCo
   }
 }
 
-static void _ellipticF_3(const real_t *phi, const real_t *m, real_t *res, real_t *resi, realContext_t *realContext) {
+static void _ellipticF_3(const real_t *phi, const real_t *m, cplx_t *res, realContext_t *realContext) {
   if(realIsZero(m)) {
     // Abramowitz & Stegun §17.4.19-20
-    realCopy(phi, res);
-    realSetZero(resi);
+    realCopy(phi, &res->Real);
+    realSetZero(&res->Imag);
   }
 else if(realCompareGreaterThan(m, const_1)) {
     // Abramowitz & Stegun §17.4.15
     // Use one precision level above caller to absorb cancellation in ArcsinComplex for |sqrt(m)*sin(phi)| > 1, which calculates complex theta with precision loss.
-    real_t k, m_1, theta, thetai, a;
+    real_t m_1;
+    cplx_t k, a, theta;
     realContext_t *hCtx = &ctxtReal75;
-    mod2Pi(phi, &theta, hCtx);
-    C47_WP34S_Cvt2RadSinCosTan(&theta, amRadian, &a, NULL, NULL, hCtx);
-    realSquareRoot(m, &k, hCtx);
+    mod2Pi(phi, &theta.Real, hCtx);
+    C47_WP34S_Cvt2RadSinCosTan(&theta.Real, amRadian, &a.Real, NULL, NULL, hCtx);
+    realSquareRoot(m, &k.Real, hCtx);
+    realSetZero(&k.Imag);
     realDivide(const_1, m, &m_1, hCtx);
-    realMultiply(&k, &a, &a, hCtx);
-    ArcsinComplex(&a, const_0, &theta, &thetai, hCtx);
-    ellipticF(&theta, &thetai, &m_1, res, resi, hCtx);           // recurses with m_1=1/m
-    divComplexComplex(res, resi, &k, const_0, res, resi, hCtx);
-    realPlus(res, res, realContext);                             // round back to caller precision
-    realPlus(resi, resi, realContext);
+    realMultiply(&k.Real, &a.Real, &a.Real, hCtx);
+    realSetZero(&a.Imag);
+    ArcsinComplex(&a, &theta, hCtx);
+    ellipticF(CPLX(theta), &m_1, res, hCtx);                     // recurses with m_1=1/m
+    divComplexComplex(res, &k, res, hCtx);
+    realPlus(&res->Real, &res->Real, realContext);               // round back to caller precision
+    realPlus(&res->Imag, &res->Imag, realContext);
   }  else if(realIsPositive(m)) {
-    _ellipticF_2(phi, m, res, realContext);
-    realSetZero(resi);
+    _ellipticF_2(phi, m, &res->Real, realContext);
+    realSetZero(&res->Imag);
   }
   else {
     // Abramowitz & Stegun §17.4.17
-    real_t absm, mp1, rtmp1, k, ki, m2, phi1, f, fi;
+    real_t absm, mp1, m2, phi1;
+    cplx_t rtmp1, k, f;
 
     realCopyAbs(m, &absm);
     realAdd(&absm, const_1, &mp1, realContext);
-    realSquareRoot(&mp1, &rtmp1, realContext);
+    realSquareRoot(&mp1, &rtmp1.Real, realContext);
+    realSetZero(&rtmp1.Imag);
 
     realDivide(&absm, &mp1, &m2, realContext);
-    ellipticKE(&m2, &k, &ki, NULL, NULL, realContext);
+    ellipticKE(&m2, CPLX(k), NULL, NULL, realContext);
 
     realSubtract(const39_piOn2, phi, &phi1, realContext);
-    ellipticF(&phi1, const_0, &m2, &f, &fi, realContext); // recurses here
+    ellipticF(&phi1, const_0, &m2, &f, realContext); // recurses here
 
-    realSubtract(&k, &f, &k, realContext);
-    realSubtract(&ki, &fi, &ki, realContext);
-    divComplexComplex(&k, &ki, &rtmp1, const_0, res, resi, realContext);
+    realSubtract(&k.Real, &f.Real, &k.Real, realContext);
+    realSubtract(&k.Imag, &f.Imag, &k.Imag, realContext);
+    divComplexComplex(&k, &rtmp1, res, realContext);
   }
 }
 
-static void _ellipticF_4(const real_t *phi, const real_t *psi, const real_t *m, real_t *res, real_t *resi, realContext_t *realContext) {
+static void _ellipticF_4(const real_t *phi, const real_t *psi, const real_t *m, cplx_t *res, realContext_t *realContext) {
   if(realIsZero(psi)) {
-    _ellipticF_3(phi, m, res, resi, realContext);
+    _ellipticF_3(phi, m, res, realContext);
   }
   else if(realIsZero(phi)) {
     // Abramowitz & Stegun §17.4.8
@@ -706,89 +715,93 @@ static void _ellipticF_4(const real_t *phi, const real_t *psi, const real_t *m, 
 
     realSubtract(const_1, m, &m1, realContext);
     GudermannianReal(psi, &theta, realContext);
-    _ellipticF_3(&theta, &m1, resi, res, realContext);
-    realChangeSign(res);
+    _ellipticF_3(&theta, &m1, res, realContext);
+    mulComplexi(res, res);
   }
   else {
     // Abramowitz & Stegun §17.4.11
-    real_t m1, lambda, lambdaI, mu, muI, b, c;
+    real_t m1;
+    cplx_t lambda, mu, f;
 
     realSubtract(const_1, m, &m1, realContext);
-    _ellipticFE_lambda_mu(phi, psi, m, &lambda, &lambdaI, &mu, &muI, realContext);
+    _ellipticFE_lambda_mu(phi, psi, m, &lambda, &mu, realContext);
 
-    if(realIsZero(&lambdaI)) {
-      _ellipticF_3(&lambda, m, &b, &c, realContext);
+    if(realIsZero(&lambda.Imag)) {
+      _ellipticF_3(&lambda.Real, m, &f, realContext);
     }
     else {
-      ellipticF(&lambda, &lambdaI, m, &b, &c, realContext); // recurses here
+      ellipticF(CPLX(lambda), m, &f, realContext); // recurses here
     }
-    realCopy(&b, res);
-    realCopy(&c, resi);
-    if(realIsZero(&muI)) {
-      _ellipticF_3(&mu, &m1, &b, &c, realContext);
+    realCopy(&f.Real, &res->Real);
+    realCopy(&f.Imag, &res->Imag);
+    if(realIsZero(&mu.Imag)) {
+      _ellipticF_3(&mu.Real, &m1, &f, realContext);
     }
     else {
-      _ellipticF_4(&mu, &muI, &m1, &b, &c, realContext); // recurses here
+      _ellipticF_4(CPLX(mu), &m1, &f, realContext); // recurses here
     }
-    realAdd(resi, &b, resi, realContext);
-    realSubtract(res, &c, res, realContext);
+    realAdd(&res->Imag, &f.Real, &res->Imag, realContext);
+    realSubtract(&res->Real, &f.Imag, &res->Real, realContext);
   }
 }
 
-static void _ellipticF_5(const real_t *phi, const real_t *psi, const real_t *m, real_t *res, real_t *resi, realContext_t *realContext) {
+static void _ellipticF_5(const real_t *phi, const real_t *psi, const real_t *m, cplx_t *res, realContext_t *realContext) {
   // Abramowitz & Stegun §17.4.13
   if(realCompareAbsGreaterThan(phi, const39_piOn4)) {
-    real_t psir, psii, m1, k1, k1i, tanPhi, tanPhiI, k, ki;
+    real_t m1;
+    cplx_t psiZ, k1, tanPhi, k;
     if(realIsZero(psi) && realCompareAbsLessThan(phi, const39_piOn2) && !realIsNegative(m) && !realCompareGreaterThan(m, const_1)) {
       // Real phi in (pi/4, pi/2), 0<=m<=1: Carlson RF avoids K-F cancellation.
-      _ellipticF(phi, m, res, realContext);
-      realSetZero(resi);
+      _ellipticF(phi, m, &res->Real, realContext);
+      realSetZero(&res->Imag);
       return;
     }
-    ellipticKE(m, &k, &ki, NULL, NULL, realContext);
+    ellipticKE(m, CPLX(k), NULL, NULL, realContext);
     if(realIsNegative(psi)) {
-      realChangeSign(&ki); // conjugate
+      realChangeSign(&k.Imag); // conjugate
     }
-    TanComplex(phi, psi, &tanPhi, &tanPhiI, realContext);
+    realCopy(phi, &tanPhi.Real);
+    realCopy(psi, &tanPhi.Imag);
+    TanComplex(&tanPhi, &tanPhi, realContext);
     realSubtract(const_1, m, &m1, realContext);
-    rcSqrt(&m1, &k1, &k1i, realContext);
-    mulComplexComplex(&k1, &k1i, &tanPhi, &tanPhiI, &psir, &psii, realContext);
-    divRealComplex(const_1, &psir, &psii, &psir, &psii, realContext);
-    if(realIsZero(&psii)) {
-      C47_WP34S_Atan(&psir, &psir, realContext);
+    rcSqrt(&m1, CPLX(k1), realContext);
+    mulComplexComplex(&k1, &tanPhi, &psiZ, realContext);
+    divRealComplex(const_1, &psiZ, &psiZ, realContext);
+    if(realIsZero(&psiZ.Imag)) {
+      C47_WP34S_Atan(&psiZ.Real, &psiZ.Real, realContext);
     }
     else {
-      ArctanComplex(&psir, &psii, &psir, &psii, realContext);
+      ArctanComplex(&psiZ, &psiZ, realContext);
     }
-    _ellipticF_4(&psir, &psii, m, res, resi, realContext);
+    _ellipticF_4(CPLX(psiZ), m, res, realContext);
 
-    if(!realIsZero(&ki)) {
-      if(realIsPositive(&ki)) {
-        realSetPositiveSign(resi);
+    if(!realIsZero(&k.Imag)) {
+      if(realIsPositive(&k.Imag)) {
+        realSetPositiveSign(&res->Imag);
       }
       else {
-        realSetNegativeSign(resi);
+        realSetNegativeSign(&res->Imag);
       }
     }
-    realSubtract(&k, res, res, realContext);
-    realSubtract(&ki, resi, resi, realContext);
+    realSubtract(&k.Real, &res->Real, &res->Real, realContext);
+    realSubtract(&k.Imag, &res->Imag, &res->Imag, realContext);
 
     if(realIsPositive(psi)) {
-      realSetPositiveSign(resi);
+      realSetPositiveSign(&res->Imag);
     }
     else {
-      realSetNegativeSign(resi);
+      realSetNegativeSign(&res->Imag);
     }
-    if(!realIsZero(&ki) && realIsNegative(&ki)) {
-      realChangeSign(resi);
+    if(!realIsZero(&k.Imag) && realIsNegative(&k.Imag)) {
+      realChangeSign(&res->Imag);
     }
   }
   else {
-    _ellipticF_4(phi, psi, m, res, resi, realContext);
+    _ellipticF_4(phi, psi, m, res, realContext);
   }
 }
 
-void ellipticF(const real_t *phi, const real_t *psi, const real_t *m, real_t *res, real_t *resi, realContext_t *realContext) {
+void ellipticF(const real_t *phi, const real_t *psi, const real_t *m, cplx_t *res, realContext_t *realContext) {
   // Abramowitz & Stegun §17.4.1, §17.4.3
   real_t phi1, phiQuotient, phiRemainder, psi1;
   bool_t   remainderNegative = false;
@@ -809,98 +822,98 @@ void ellipticF(const real_t *phi, const real_t *psi, const real_t *m, real_t *re
   }
 
   if(realIsZero(phi) && realIsZero(psi)) {
-    realSetZero(res);
-    realSetZero(resi);
+    realSetZero(&res->Real);
+    realSetZero(&res->Imag);
     return;
   }
   else if(realIsZero(m)) {
-    realCopy(phi, res);
-    realCopy(psi, resi);
+    realCopy(phi, &res->Real);
+    realCopy(psi, &res->Imag);
     return;
   }
   else if(realCompareEqual(m, const_1)) {
-    real_t p, q;
-    realFMA(phi, const_1on2, const39_piOn4, &p, realContext);
-    realMultiply(psi, const_1on2, &q, realContext);
-    if(realIsZero(&q)) {
-      C47_WP34S_Cvt2RadSinCosTan(&p, amRadian, res, resi, &q, realContext);
-      WP34S_Ln(&q, res, realContext);
-      realSetZero(resi);
+    cplx_t p;
+    realFMA(phi, const_1on2, const39_piOn4, &p.Real, realContext);
+    realMultiply(psi, const_1on2, &p.Imag, realContext);
+    if(realIsZero(&p.Imag)) {
+      C47_WP34S_Cvt2RadSinCosTan(&p.Real, amRadian, &res->Real, &res->Imag, &p.Imag, realContext);
+      WP34S_Ln(&p.Imag, &res->Real, realContext);
+      realSetZero(&res->Imag);
     }
     else {
-      TanComplex(&p, &q, &p, &q, realContext);
-      lnComplex(&p, &q, res, resi, realContext);
-      if(realIsZero(&p)) {
-        realSetZero(res);
+      TanComplex(&p, &p, realContext);
+      lnComplex(&p, res, realContext);
+      if(realIsZero(&p.Real)) {
+        realSetZero(&res->Real);
       }
     }
     return;
   }
   else if(realIsZero(&phiQuotient)) {
-    _ellipticF_5(&phiRemainder, &psi1, m, res, resi, realContext);
+    _ellipticF_5(&phiRemainder, &psi1, m, res, realContext);
     if(remainderNegative) {
-      realChangeSign(res);
-      realChangeSign(resi);
+      realChangeSign(&res->Real);
+      realChangeSign(&res->Imag);
     }
     if(realIsNegative(phi)) {
-      realChangeSign(res);
-      realChangeSign(resi);
+      realChangeSign(&res->Real);
+      realChangeSign(&res->Imag);
     }
   }
   else {
     realAdd(&phiQuotient, &phiQuotient, &phiQuotient, realContext);
-    _ellipticF_5(&phiRemainder, &psi1, m, res, resi, realContext);
+    _ellipticF_5(&phiRemainder, &psi1, m, res, realContext);
     if(remainderNegative) {
-      realChangeSign(res);
-      realChangeSign(resi);
+      realChangeSign(&res->Real);
+      realChangeSign(&res->Imag);
     }
     if(realIsNegative(phi)) {
-      realChangeSign(res);
-      realChangeSign(resi);
+      realChangeSign(&res->Real);
+      realChangeSign(&res->Imag);
     }
     ellipticKE(m, &phi1, &psi1, NULL, NULL, realContext);
-    realFMA(&phiQuotient, &phi1, res, res, realContext);
-    realFMA(&phiQuotient, &psi1, resi, resi, realContext);
+    realFMA(&phiQuotient, &phi1, &res->Real, &res->Real, realContext);
+    realFMA(&phiQuotient, &psi1, &res->Imag, &res->Imag, realContext);
   }
 
   if(realCompareGreaterThan(m, const_1) && (realCompareAbsGreaterThan(phi, const39_piOn2) || realIsZero(psi))) {
     if(realIsPositive(phi)) {
-      realSetNegativeSign(resi);
+      realSetNegativeSign(&res->Imag);
     }
     else {
-      realSetPositiveSign(resi);
+      realSetPositiveSign(&res->Imag);
     }
   }
   else {
     if(realIsPositive(psi)) {
-      realSetPositiveSign(resi);
+      realSetPositiveSign(&res->Imag);
     }
     else if(realIsNegative(psi)) {
-      realSetNegativeSign(resi);
+      realSetNegativeSign(&res->Imag);
     }
     else if(realIsPositive(psi)) {
-      realSetPositiveSign(resi);
+      realSetPositiveSign(&res->Imag);
     }
     else if(realIsNegative(psi)) {
-      realSetNegativeSign(resi);
+      realSetNegativeSign(&res->Imag);
     }
   }
 }
 
-static void _ellipticE_fromZeta(const real_t *phi, const real_t *psi, const real_t *m, real_t *res, real_t *resi, realContext_t *realContext) {
+static void _ellipticE_fromZeta(const real_t *phi, const real_t *psi, const real_t *m, cplx_t *res, realContext_t *realContext) {
   // Compute from Jacobi Zeta
-  real_t k, ki, e, ei, f, fi, z, zi;
+  cplx_t k, e, f, z;
 
-  ellipticKE(m, &k, &ki, &e, &ei, realContext);
-  ellipticF(phi, psi, m, &f, &fi, realContext);
-  jacobiZeta(phi, psi, m, &z, &zi, realContext);
-  divComplexComplex(&e, &ei, &k, &ki, res, resi, realContext);
-  mulComplexComplex(res, resi, &f, &fi, res, resi, realContext);
-  realAdd(res, &z, res, realContext);
-  realAdd(resi, &zi, resi, realContext);
+  ellipticKE(m, CPLX(k), CPLX(e), realContext);
+  ellipticF(phi, psi, m, &f, realContext);
+  jacobiZeta(phi, psi, m, &z, realContext);
+  divComplexComplex(&e, &k, res, realContext);
+  mulComplexComplex(res, &f, res, realContext);
+  realAdd(&res->Real, &z.Real, &res->Real, realContext);
+  realAdd(&res->Imag, &z.Imag, &res->Imag, realContext);
 }
 
-void ellipticE(const real_t *phi, const real_t *psi, const real_t *m, real_t *res, real_t *resi, realContext_t *realContext) {
+void ellipticE(const real_t *phi, const real_t *psi, const real_t *m, cplx_t *res, realContext_t *realContext) {
   real_t phi1, phiQuotient, phiRemainder, psi1;
 
   realCopyAbs(phi, &phi1);
@@ -920,93 +933,84 @@ void ellipticE(const real_t *phi, const real_t *psi, const real_t *m, real_t *re
   }
 
   if(realIsZero(m)) {
-    realCopy(phi, res);
-    realCopy(psi, resi);
+    realCopy(phi, &res->Real);
+    realCopy(psi, &res->Imag);
   }
   else if(realCompareEqual(m, const_1)) {
     if(realIsZero(psi)) {
-      C47_WP34S_Cvt2RadSinCosTan(&phiRemainder, amRadian, res, NULL, NULL, realContext);
-      realSetZero(resi);
-      realAdd(res, &phiQuotient, res, realContext);
-      realAdd(res, &phiQuotient, res, realContext);
+      C47_WP34S_Cvt2RadSinCosTan(&phiRemainder, amRadian, &res->Real, NULL, NULL, realContext);
+      realSetZero(&res->Imag);
+      realAdd(&res->Real, &phiQuotient, &res->Real, realContext);
+      realAdd(&res->Real, &phiQuotient, &res->Real, realContext);
     }
     else {
-      sinComplex(&phiRemainder, psi, res, resi, realContext);
-      realAdd(res, &phiQuotient, res, realContext);
-      realAdd(res, &phiQuotient, res, realContext);
+      realCopy(&phiRemainder, &res->Real);
+      realCopy(psi, &res->Imag);
+      sinComplex(res, res, realContext);
+      realAdd(&res->Real, &phiQuotient, &res->Real, realContext);
+      realAdd(&res->Real, &phiQuotient, &res->Real, realContext);
     }
   }
   else if(realIsZero(psi) && realCompareGreaterThan(m, const_1)) {
-    real_t k, ki, m_1, u, ui, a, b;
+    real_t m_1;
+    cplx_t k, u, a;
 
     // Check if the imaginary part is zero: am(F(φ+iψ|m)*sqrt(m)|1/m)
-    ellipticF(phi, const_0, m, &u, &ui, realContext);
-    rcSqrt(m, &k, &ki, realContext);
+    ellipticF(phi, const_0, m, &u, realContext);
+    rcSqrt(m, CPLX(k), realContext);
     realDivide(const_1, m, &m_1, realContext);
-    mulComplexComplex(&u, &ui, &k, &ki, &a, &b, realContext);
-    jacobiComplexAm(&a, &b, &m_1, &a, &b, realContext);
+    mulComplexComplex(&u, &k, &a, realContext);
+    jacobiComplexAm(&a, &m_1, &a, realContext);
 
-    _ellipticE_fromZeta(phi, const_0, m, res, resi, realContext);
-    if(realIsZero(&b)) {
-      realSetZero(resi);
+    _ellipticE_fromZeta(phi, const_0, m, res, realContext);
+    if(realIsZero(&a.Imag)) {
+      realSetZero(&res->Imag);
     }
   }
   else if(realIsZero(psi)) {
-    _ellipticE_fromZeta(phi, const_0, m, res, resi, realContext);
+    _ellipticE_fromZeta(phi, const_0, m, res, realContext);
   }
   else if(realIsZero(phi)) {
-    real_t theta, m1, a, b, c, d;
+    real_t theta, m1;
+    cplx_t a, c;
 
     GudermannianReal(psi, &theta, realContext);
     realSubtract(const_1, m, &m1, realContext);
 
-    C47_WP34S_Cvt2RadSinCosTan(&theta, amRadian, &c, &d, &a, realContext);
+    C47_WP34S_Cvt2RadSinCosTan(&theta, amRadian, &c.Real, &c.Imag, &a.Real, realContext);
 
-    realMultiply(&c, &c, &c, realContext);
-    realMultiply(&c, &m1, &c, realContext);
-    realSubtract(const_1, &c, &c, realContext);
-    rcSqrt(&c, &c, &d, realContext);
-    mulComplexComplex(&a, const_0, &c, &d, &a, &b, realContext);
+    realMultiply(&c.Real, &c.Real, &c.Real, realContext);
+    realMultiply(&c.Real, &m1, &c.Real, realContext);
+    realSubtract(const_1, &c.Real, &c.Real, realContext);
+    rcSqrt(&c.Real, CPLX(c), realContext);
+    realSetZero(&a.Imag);
+    mulComplexComplex(&a, &c, &a, realContext);
 
-    ellipticF(&theta, const_0, &m1, &c, &d, realContext);
-    realAdd(&a, &c, &a, realContext);
-    realAdd(&b, &d, &b, realContext);
-    ellipticE(&theta, const_0, &m1, &c, &d, realContext);
-    realSubtract(&a, &c, &a, realContext);
-    realSubtract(&b, &d, &b, realContext);
+    ellipticF(&theta, const_0, &m1, &c, realContext);
+    realAdd(&a.Real, &c.Real, &a.Real, realContext);
+    realAdd(&a.Imag, &c.Imag, &a.Imag, realContext);
+    ellipticE(&theta, const_0, &m1, &c, realContext);
+    realSubtract(&a.Real, &c.Real, &a.Real, realContext);
+    realSubtract(&a.Imag, &c.Imag, &a.Imag, realContext);
 
-    realCopy(&a, resi);
-    realCopy(&b, res);
-    realChangeSign(res);
+    mulComplexi(&a, res);
   }
   else {
-    real_t *tmpVal;
+    cplx_t *tmpVal;
 
-    #define LAMBDA        (tmpVal)
-    #define LAMBDA_I      (tmpVal + 1)
-    #define MU            (tmpVal + 2)
-    #define MU_I          (tmpVal + 3)
-    #define B1            (tmpVal + 4)
-    #define B1_I          (tmpVal + 5)
-    #define B2            (tmpVal + 6)
-    #define B2_I          (tmpVal + 7)
-    #define B3            (tmpVal + 8)
-    #define B3_I          (tmpVal + 9)
-    #define SIN_LAMBDA    (tmpVal + 10)
-    #define SIN_LAMBDA_I  (tmpVal + 11)
-    #define SIN2_LAMBDA   (tmpVal + 12)
-    #define SIN2_LAMBDA_I (tmpVal + 13)
-    #define COS_LAMBDA    (tmpVal + 14)
-    #define COS_LAMBDA_I  (tmpVal + 15)
-    #define SIN_MU        (tmpVal + 16)
-    #define SIN_MU_I      (tmpVal + 17)
-    #define SIN2_MU       (tmpVal + 18)
-    #define SIN2_MU_I     (tmpVal + 19)
-    #define COS_MU        (tmpVal + 20)
-    #define COS_MU_I      (tmpVal + 21)
-    #define COS2_MU       (tmpVal + 22)
-    #define COS2_MU_I     (tmpVal + 23)
-    #define M1            (tmpVal + 24)
+    #define LAMBDA        (tmpVal + 0)
+    #define MU            (tmpVal + 1)
+    #define B1            (tmpVal + 2)
+    #define B2            (tmpVal + 3)
+    #define B3            (tmpVal + 4)
+    #define SIN_LAMBDA    (tmpVal + 5)
+    #define SIN2_LAMBDA   (tmpVal + 6)
+    #define COS_LAMBDA    (tmpVal + 7)
+    #define SIN_MU        (tmpVal + 8)
+    #define SIN2_MU       (tmpVal + 9)
+    #define COS_MU        (tmpVal + 10)
+    #define COS2_MU       (tmpVal + 11)
+    #define M1            (&tmpVal[12].Real)  // the real half of slot 12, the last real of the block
 
     if((tmpVal = allocC47Blocks(25 * REAL_SIZE_IN_BLOCKS(75)))) {
       bool_t           remainderNegative = realIsNegative(&phiRemainder);
@@ -1017,215 +1021,188 @@ void ellipticE(const real_t *phi, const real_t *psi, const real_t *m, real_t *re
         realChangeSign(&phiRemainder);
       }
       realSubtract(const_1, m, M1, realContext2);
-      _ellipticFE_lambda_mu(&phiRemainder, &psi1, m, LAMBDA, LAMBDA_I, MU, MU_I, realContext2);
-      sinComplex(LAMBDA, LAMBDA_I, SIN_LAMBDA, SIN_LAMBDA_I, realContext2);
-      cosComplex(LAMBDA, LAMBDA_I, COS_LAMBDA, COS_LAMBDA_I, realContext2);
-      sinComplex(MU, MU_I, SIN_MU, SIN_MU_I, realContext2);
-      cosComplex(MU, MU_I, COS_MU, COS_MU_I, realContext2);
-      mulComplexComplex(SIN_LAMBDA, SIN_LAMBDA_I, SIN_LAMBDA, SIN_LAMBDA_I, SIN2_LAMBDA, SIN2_LAMBDA_I, realContext2);
-      mulComplexComplex(SIN_MU, SIN_MU_I, SIN_MU, SIN_MU_I, SIN2_MU, SIN2_MU_I, realContext2);
-      mulComplexComplex(COS_MU, COS_MU_I, COS_MU, COS_MU_I, COS2_MU, COS2_MU_I, realContext2);
+      _ellipticFE_lambda_mu(&phiRemainder, &psi1, m, LAMBDA, MU, realContext2);
+      sinComplex(LAMBDA, SIN_LAMBDA, realContext2);
+      cosComplex(LAMBDA, COS_LAMBDA, realContext2);
+      sinComplex(MU, SIN_MU, realContext2);
+      cosComplex(MU, COS_MU, realContext2);
+      mulComplexComplex(SIN_LAMBDA, SIN_LAMBDA, SIN2_LAMBDA, realContext2);
+      mulComplexComplex(SIN_MU, SIN_MU, SIN2_MU, realContext2);
+      mulComplexComplex(COS_MU, COS_MU, COS2_MU, realContext2);
 
-      realMultiply(m, SIN2_LAMBDA, B1, realContext2);
-      realMultiply(m, SIN2_LAMBDA_I, B1_I, realContext2);
-      realSubtract(const_1, B1, B2, realContext2);
-      realSubtract(const_0, B1_I, B2_I, realContext2);
-      sqrtComplex(B2, B2_I, B1, B1_I, realContext2);
-      mulComplexComplex(SIN2_MU, SIN2_MU_I, B1, B1_I, B1, B1_I, realContext2);
-      mulComplexComplex(COS_LAMBDA, COS_LAMBDA_I, B1, B1_I, B1, B1_I, realContext2);
-      mulComplexComplex(SIN_LAMBDA, SIN_LAMBDA_I, B1, B1_I, B1, B1_I, realContext2);
-      realMultiply(m, B1, B1, realContext2);
-      realMultiply(m, B1_I, B1_I, realContext2);
+      realMultiply(m, &SIN2_LAMBDA->Real, &B1->Real, realContext2);
+      realMultiply(m, &SIN2_LAMBDA->Imag, &B1->Imag, realContext2);
+      realSubtract(const_1, &B1->Real, &B2->Real, realContext2);
+      realSubtract(const_0, &B1->Imag, &B2->Imag, realContext2);
+      sqrtComplex(B2, B1, realContext2);
+      mulComplexComplex(SIN2_MU, B1, B1, realContext2);
+      mulComplexComplex(COS_LAMBDA, B1, B1, realContext2);
+      mulComplexComplex(SIN_LAMBDA, B1, B1, realContext2);
+      realMultiply(m, &B1->Real, &B1->Real, realContext2);
+      realMultiply(m, &B1->Imag, &B1->Imag, realContext2);
 
-      realMultiply(M1, SIN2_MU, B3, realContext2);
-      realMultiply(M1, SIN2_MU_I, B3_I, realContext2);
-      realSubtract(const_1, B3, B3, realContext2);
-      realSubtract(const_0, B3_I, B3_I, realContext2);
-      sqrtComplex(B3, B3_I, B3, B3_I, realContext2);
-      mulComplexComplex(B2, B2_I, B3, B3_I, B2, B2_I, realContext2);
-      mulComplexComplex(B2, B2_I, SIN_MU, SIN_MU_I, B2, B2_I, realContext2);
-      mulComplexComplex(B2, B2_I, COS_MU, COS_MU_I, B2, B2_I, realContext2);
+      realMultiply(M1, &SIN2_MU->Real, &B3->Real, realContext2);
+      realMultiply(M1, &SIN2_MU->Imag, &B3->Imag, realContext2);
+      realSubtract(const_1, &B3->Real, &B3->Real, realContext2);
+      realSubtract(const_0, &B3->Imag, &B3->Imag, realContext2);
+      sqrtComplex(B3, B3, realContext2);
+      mulComplexComplex(B2, B3, B2, realContext2);
+      mulComplexComplex(B2, SIN_MU, B2, realContext2);
+      mulComplexComplex(B2, COS_MU, B2, realContext2);
 
-      realMultiply(m, SIN2_LAMBDA, B3, realContext2);
-      realMultiply(m, SIN2_LAMBDA_I, B3_I, realContext2);
-      mulComplexComplex(B3, B3_I, SIN2_MU, SIN2_MU_I, B3, B3_I, realContext2);
-      realAdd(COS2_MU, B3, B3, realContext2);
-      realAdd(COS2_MU_I, B3_I, B3_I, realContext2);
+      realMultiply(m, &SIN2_LAMBDA->Real, &B3->Real, realContext2);
+      realMultiply(m, &SIN2_LAMBDA->Imag, &B3->Imag, realContext2);
+      mulComplexComplex(B3, SIN2_MU, B3, realContext2);
+      realAdd(&COS2_MU->Real, &B3->Real, &B3->Real, realContext2);
+      realAdd(&COS2_MU->Imag, &B3->Imag, &B3->Imag, realContext2);
 
-      realSubtract(B1, B2_I, res, realContext2);
-      realAdd(B1_I, B2, resi, realContext2);
-      divComplexComplex(res, resi, B3, B3_I, res, resi, realContext2);
+      realSubtract(&B1->Real, &B2->Imag, &res->Real, realContext2);
+      realAdd(&B1->Imag, &B2->Real, &res->Imag, realContext2);
+      divComplexComplex(res, B3, res, realContext2);
 
-      ellipticE(LAMBDA, LAMBDA_I, m, B1, B1_I, realContext3);
-      ellipticE(MU, MU_I, M1, B2, B2_I, realContext3);
-      ellipticF(MU, MU_I, M1, B3, B3_I, realContext3);
+      ellipticE(CPLX(*LAMBDA), m, B1, realContext3);
+      ellipticE(CPLX(*MU), M1, B2, realContext3);
+      ellipticF(CPLX(*MU), M1, B3, realContext3);
 
-      realSubtract(res, B3_I, res, realContext);
-      realAdd(resi, B3, resi, realContext);
-      realAdd(res, B2_I, res, realContext);
-      realSubtract(resi, B2, resi, realContext);
-      realAdd(res, B1, res, realContext);
-      realAdd(resi, B1_I, resi, realContext);
+      realSubtract(&res->Real, &B3->Imag, &res->Real, realContext);
+      realAdd(&res->Imag, &B3->Real, &res->Imag, realContext);
+      realAdd(&res->Real, &B2->Imag, &res->Real, realContext);
+      realSubtract(&res->Imag, &B2->Real, &res->Imag, realContext);
+      realAdd(&res->Real, &B1->Real, &res->Real, realContext);
+      realAdd(&res->Imag, &B1->Imag, &res->Imag, realContext);
 
       if(remainderNegative) {
-        realChangeSign(res);
+        realChangeSign(&res->Real);
       }
 
       if(!realIsZero(&phiQuotient)) {
-        ellipticKE(m, NULL, NULL, B1, B1_I, realContext);
+        ellipticKE(m, NULL, NULL, CPLX(*B1), realContext);
         realSetPositiveSign(&phiQuotient);
         realAdd(&phiQuotient, &phiQuotient, &phiQuotient, realContext);
-        realMultiply(&phiQuotient, B1, B1, realContext);
-        realMultiply(&phiQuotient, B1_I, B1_I, realContext);
-        realAdd(res, B1, res, realContext);
-        realAdd(resi, B1_I, resi, realContext);
+        realMultiply(&phiQuotient, &B1->Real, &B1->Real, realContext);
+        realMultiply(&phiQuotient, &B1->Imag, &B1->Imag, realContext);
+        realAdd(&res->Real, &B1->Real, &res->Real, realContext);
+        realAdd(&res->Imag, &B1->Imag, &res->Imag, realContext);
       }
 
       if(realIsNegative(psi)) {
-        realChangeSign(resi);
+        realChangeSign(&res->Imag);
       }
 
       freeC47Blocks(tmpVal, 25 * REAL_SIZE_IN_BLOCKS(75));
     }
     else {
       displayCalcErrorMessage(ERROR_RAM_FULL, ERR_REGISTER_LINE);
-      realSetNaN(res);
-      realSetNaN(resi);
+      realSetNaN(&res->Real);
+      realSetNaN(&res->Imag);
     }
 
     #undef LAMBDA
-    #undef LAMBDA_I
     #undef MU
-    #undef MU_I
     #undef B1
-    #undef B1_I
     #undef B2
-    #undef B2_I
     #undef B3
-    #undef B3_I
     #undef SIN_LAMBDA
-    #undef SIN_LAMBDA_I
     #undef SIN2_LAMBDA
-    #undef SIN2_LAMBDA_I
     #undef COS_LAMBDA
-    #undef COS_LAMBDA_I
     #undef SIN_MU
-    #undef SIN_MU_I
     #undef SIN2_MU
-    #undef SIN2_MU_I
     #undef COS_MU
-    #undef COS_MU_I
     #undef COS2_MU
-    #undef COS2_MU_I
     #undef M1
   }
 }
 
-static void _jacobiZeta_Agm(const real_t *phi, const real_t *psi, const real_t *m, real_t *res, real_t *resi, realContext_t *realContext) {
-  real_t *a, *ai, *b, *bi;
+static void _jacobiZeta_Agm(const real_t *phi, const real_t *psi, const real_t *m, cplx_t *res, realContext_t *realContext) {
+  cplx_t *a, *b;
   int n;
 
   if(realIsZero(m)) {
-    realSetZero(res);
-    realSetZero(resi);
+    realSetZero(&res->Real);
+    realSetZero(&res->Imag);
     return;
   }
   if(realCompareEqual(m, const_1)) {
-    real_t k, ki;
-    ellipticF(phi, psi, m, &k, &ki, realContext);
-    TanhComplex(&k, &ki, res, resi, realContext);
+    cplx_t k;
+    ellipticF(phi, psi, m, &k, realContext);
+    TanhComplex(&k, res, realContext);
     return;
   }
-  if((a = allocC47Blocks(ELLIPTIC_N * REAL_SIZE_IN_BLOCKS(75)))) {
-    if((ai = allocC47Blocks(ELLIPTIC_N * REAL_SIZE_IN_BLOCKS(75)))) {
-      if((b = allocC47Blocks(ELLIPTIC_N * REAL_SIZE_IN_BLOCKS(75)))) {
-        if((bi = allocC47Blocks(ELLIPTIC_N * REAL_SIZE_IN_BLOCKS(75)))) {
-          real_t k, ki, c, ci, s, si, q;
+  if((a = allocC47Blocks(ELLIPTIC_N * 2 * REAL_SIZE_IN_BLOCKS(75)))) {
+    if((b = allocC47Blocks(ELLIPTIC_N * 2 * REAL_SIZE_IN_BLOCKS(75)))) {
+      cplx_t k, c, s;
+      real_t q;
 
-          realSetZero(res);
-          realSetZero(resi);
-          realSubtract(const_1, m, &k, realContext);
-          rcSqrt(&k, &k, &ki, realContext);
-          n = complexAgmStep(const_1, const_0, &k, &ki, &c, &ci, a, ai, b, bi, ELLIPTIC_N, realContext);
-          ellipticF(phi, psi, m, &k, &ki, realContext);
-          mulComplexComplex(&k, &ki, a + n, ai + n, &k, &ki, realContext);
-          for(int i = 0; i < n; ++i) {
-            realAdd(&k, &k, &k, realContext);
-            realAdd(&ki, &ki, &ki, realContext);
-          }
-          for(int i = n; i > 0; --i) {
-            realCopy(&k, &q);
-            mod2Pi(&q, &k, realContext);
-            if(realCompareGreaterThan(&k, const39_pi)) {
-              realSubtract(&k, const75_2pi, &k, realContext); // shift k to (-pi, pi]
-            }
-            realSubtract(&q, &k, &q, realContext);
-            realSubtract(a + i - 1, b + i - 1, &c, realContext);
-            realSubtract(ai + i - 1, bi + i - 1, &ci, realContext);
-            realMultiply(&c, const_1on2, &c, realContext);
-            realMultiply(&ci, const_1on2, &ci, realContext);
-            sinComplex(&k, &ki, &s, &si, realContext);
-            mulComplexComplex(&s, &si, &c, &ci, &s, &si, realContext);
-            realAdd(&s, res, res, realContext);
-            realAdd(&si, resi, resi, realContext);
-            divComplexComplex(&s, &si, a + i, ai + i, &s, &si, realContext);
-            if(realIsZero(&si) && !realCompareAbsLessThan(const_1, &s)) {
-              C47_WP34S_Asin(&s, &s, realContext);
-            }
-            else {
-              ArcsinComplex(&s, &si, &s, &si, realContext);
-            }
-            realAdd(&s, &k, &s, realContext);
-            realAdd(&si, &ki, &si, realContext);
-            realAdd(&s, &q, &s, realContext);
-            realMultiply(&s, const_1on2, &k, realContext);
-            realMultiply(&si, const_1on2, &ki, realContext);
-          }
-          freeC47Blocks(bi, ELLIPTIC_N * REAL_SIZE_IN_BLOCKS(75));
+      realSetZero(&res->Real);
+      realSetZero(&res->Imag);
+      realSubtract(const_1, m, &k.Real, realContext);
+      rcSqrt(&k.Real, CPLX(k), realContext);
+      n = complexAgmStep(const_1, const_0, CPLX(k), &c, a, b, ELLIPTIC_N, realContext);
+      ellipticF(phi, psi, m, &k, realContext);
+      mulComplexComplex(&k, a + n, &k, realContext);
+      for(int i = 0; i < n; ++i) {
+        realAdd(&k.Real, &k.Real, &k.Real, realContext);
+        realAdd(&k.Imag, &k.Imag, &k.Imag, realContext);
+      }
+      for(int i = n; i > 0; --i) {
+        realCopy(&k.Real, &q);
+        mod2Pi(&q, &k.Real, realContext);
+        if(realCompareGreaterThan(&k.Real, const39_pi)) {
+          realSubtract(&k.Real, const75_2pi, &k.Real, realContext); // shift k to (-pi, pi]
+        }
+        realSubtract(&q, &k.Real, &q, realContext);
+        realSubtract(&a[i - 1].Real, &b[i - 1].Real, &c.Real, realContext);
+        realSubtract(&a[i - 1].Imag, &b[i - 1].Imag, &c.Imag, realContext);
+        realMultiply(&c.Real, const_1on2, &c.Real, realContext);
+        realMultiply(&c.Imag, const_1on2, &c.Imag, realContext);
+        sinComplex(&k, &s, realContext);
+        mulComplexComplex(&s, &c, &s, realContext);
+        realAdd(&s.Real, &res->Real, &res->Real, realContext);
+        realAdd(&s.Imag, &res->Imag, &res->Imag, realContext);
+        divComplexComplex(&s, a + i, &s, realContext);
+        if(realIsZero(&s.Imag) && !realCompareAbsLessThan(const_1, &s.Real)) {
+          C47_WP34S_Asin(&s.Real, &s.Real, realContext);
         }
         else {
-          displayCalcErrorMessage(ERROR_RAM_FULL, ERR_REGISTER_LINE);
-          realSetNaN(res);
-          realSetNaN(resi);
+          ArcsinComplex(&s, &s, realContext);
         }
-        freeC47Blocks(b, ELLIPTIC_N * REAL_SIZE_IN_BLOCKS(75));
+        realAdd(&s.Real, &k.Real, &s.Real, realContext);
+        realAdd(&s.Imag, &k.Imag, &s.Imag, realContext);
+        realAdd(&s.Real, &q, &s.Real, realContext);
+        realMultiply(&s.Real, const_1on2, &k.Real, realContext);
+        realMultiply(&s.Imag, const_1on2, &k.Imag, realContext);
       }
-      else {
-        displayCalcErrorMessage(ERROR_RAM_FULL, ERR_REGISTER_LINE);
-        realSetNaN(res);
-        realSetNaN(resi);
-      }
-      freeC47Blocks(ai, ELLIPTIC_N * REAL_SIZE_IN_BLOCKS(75));
+      freeC47Blocks(b, ELLIPTIC_N * 2 * REAL_SIZE_IN_BLOCKS(75));
     }
     else {
       displayCalcErrorMessage(ERROR_RAM_FULL, ERR_REGISTER_LINE);
-      realSetNaN(res);
-      realSetNaN(resi);
+      realSetNaN(&res->Real);
+      realSetNaN(&res->Imag);
     }
-    freeC47Blocks(a, ELLIPTIC_N * REAL_SIZE_IN_BLOCKS(75));
+    freeC47Blocks(a, ELLIPTIC_N * 2 * REAL_SIZE_IN_BLOCKS(75));
   }
   else {
     displayCalcErrorMessage(ERROR_RAM_FULL, ERR_REGISTER_LINE);
-    realSetNaN(res);
-    realSetNaN(resi);
+    realSetNaN(&res->Real);
+    realSetNaN(&res->Imag);
   }
 }
 
-static void _jacobiZeta_carlson(const real_t *phi, const real_t *m, real_t *res, real_t *resi, realContext_t *realContext) {
+static void _jacobiZeta_carlson(const real_t *phi, const real_t *m, cplx_t *res, realContext_t *realContext) {
   // Z(phi|m) = E(phi|m) - (E(m)/K(m))*F(phi|m), for real phi, 0<=m<=1 only.
   // Uses Carlson RF/RD to avoid mutual recursion with ellipticE.
   // E(phi|m) = sin(phi)*RF(cos²phi, 1-m*sin²phi, 1) - (m/3)*sin³(phi)*RD(cos²phi, 1-m*sin²phi, 1)
   // F(phi|m) = sin(phi)*RF(cos²phi, 1-m*sin²phi, 1)
   real_t s, c, s2, c2, y, rf, rd, e_phi, f_phi, ek, em;
   if(realIsZero(m)) {
-    realSetZero(res);
-    realSetZero(resi);
+    realSetZero(&res->Real);
+    realSetZero(&res->Imag);
     return;
   }
   if(realCompareEqual(m, const_1)) {
-    real_t k, ki;
-    ellipticF(phi, const_0, m, &k, &ki, realContext);
-    TanhComplex(&k, &ki, res, resi, realContext);
+    cplx_t k;
+    ellipticF(phi, const_0, m, &k, realContext);
+    TanhComplex(&k, res, realContext);
     return;
   }
   C47_WP34S_Cvt2RadSinCosTan(phi, amRadian, &s, &c, NULL, realContext);
@@ -1244,27 +1221,28 @@ static void _jacobiZeta_carlson(const real_t *phi, const real_t *m, real_t *res,
   ellipticKE(m, &ek, NULL, &em, NULL, realContext);  // ek=K(m), em=E(m), real for 0<=m<=1
   realDivide(&em, &ek, &em, realContext);            // E(m)/K(m)
   realChangeSign(&em);                               // -E(m)/K(m)
-  realFMA(&em, &f_phi, &e_phi, res, realContext);    // Z = e_phi - E(m)/K(m)*F(phi|m)
-  realSetZero(resi);
+  realFMA(&em, &f_phi, &e_phi, &res->Real, realContext);  // Z = e_phi - E(m)/K(m)*F(phi|m)
+  realSetZero(&res->Imag);
 }
 
-static void _jacobiZeta(const real_t *phi, const real_t *psi, const real_t *m, real_t *res, real_t *resi, realContext_t *realContext) {
+static void _jacobiZeta(const real_t *phi, const real_t *psi, const real_t *m, cplx_t *res, realContext_t *realContext) {
   if(realCompareLessEqual(m, const_1)) {
     if(realIsZero(psi) && !realIsNegative(m)) {
       // Real phi, 0<=m<=1: use Carlson RF/RD; _jacobiZeta_Agm gives wrong results here.
-      _jacobiZeta_carlson(phi, m, res, resi, realContext);
+      _jacobiZeta_carlson(phi, m, res, realContext);
     }
     else {
       // Complex phi or negative m: AGM back-substitution handles these correctly.
-      _jacobiZeta_Agm(phi, psi, m, res, resi, realContext);
+      _jacobiZeta_Agm(phi, psi, m, res, realContext);
     }
   }
   else if(realCompareLessEqual(m, const_2)) {
     int n = 0;
-    real_t phir, phii, ur, ui, pp;
-    realCopy(phi, &phir);
-    realCopy(psi, &phii);
-    ellipticF(&phir, &phii, m, &ur, &ui, realContext);
+    real_t pp;
+    cplx_t phiZ, u;
+    realCopy(phi, &phiZ.Real);
+    realCopy(psi, &phiZ.Imag);
+    ellipticF(CPLX(phiZ), m, &u, realContext);
 
     if(realCompareLessEqual(m, const_2)) {
       realCopy(const_1on4, &pp);
@@ -1273,39 +1251,39 @@ static void _jacobiZeta(const real_t *phi, const real_t *psi, const real_t *m, r
       realDivide(const_1on2, m, &pp, realContext);
     }
 
-    while(realCompareGreaterThan(&phir, &pp)) {
+    while(realCompareGreaterThan(&phiZ.Real, &pp)) {
       ++n;
-      realMultiply(&ur, const_1on2, &ur, realContext);
-      realMultiply(&ui, const_1on2, &ui, realContext);
-      jacobiComplexAm(&ur, &ui, m, &phir, &phii, realContext);
+      realMultiply(&u.Real, const_1on2, &u.Real, realContext);
+      realMultiply(&u.Imag, const_1on2, &u.Imag, realContext);
+      jacobiComplexAm(&u, m, &phiZ, realContext);
     }
 
-    _jacobiZeta_Agm(&phir, &phii, m, res, resi, realContext);
+    _jacobiZeta_Agm(CPLX(phiZ), m, res, realContext);
     while(n-- > 0) {
-      real_t a, b, c, d;
-      realAdd(res, res, res, realContext);
-      realAdd(resi, resi, resi, realContext);
-      jacobiComplexSn(&ur, &ui, m, &a, &b, realContext);
-      mulComplexComplex(&a, &b, &a, &b, &a, &b, realContext);
-      realMultiply(&a, m, &a, realContext);
-      realMultiply(&b, m, &b, realContext);
-      realAdd(&ur, &ur, &ur, realContext);
-      realAdd(&ui, &ui, &ui, realContext);
-      jacobiComplexSn(&ur, &ui, m, &c, &d, realContext);
-      mulComplexComplex(&a, &b, &c, &d, &a, &b, realContext);
-      realSubtract(res, &a, res, realContext);
-      realSubtract(resi, &b, resi, realContext);
+      cplx_t a, c;
+      realAdd(&res->Real, &res->Real, &res->Real, realContext);
+      realAdd(&res->Imag, &res->Imag, &res->Imag, realContext);
+      jacobiComplexSn(&u, m, &a, realContext);
+      mulComplexComplex(&a, &a, &a, realContext);
+      realMultiply(&a.Real, m, &a.Real, realContext);
+      realMultiply(&a.Imag, m, &a.Imag, realContext);
+      realAdd(&u.Real, &u.Real, &u.Real, realContext);
+      realAdd(&u.Imag, &u.Imag, &u.Imag, realContext);
+      jacobiComplexSn(&u, m, &c, realContext);
+      mulComplexComplex(&a, &c, &a, realContext);
+      realSubtract(&res->Real, &a.Real, &res->Real, realContext);
+      realSubtract(&res->Imag, &a.Imag, &res->Imag, realContext);
     }
   }
 }
 
-void jacobiZeta(const real_t *phi, const real_t *psi, const real_t *m, real_t *res, real_t *resi, realContext_t *realContext) {
+void jacobiZeta(const real_t *phi, const real_t *psi, const real_t *m, cplx_t *res, realContext_t *realContext) {
   real_t v, vi;
   bool_t   negative = realIsNegative(phi);
 
   if(realIsZero(m)) {
-    realSetZero(res);
-    realSetZero(resi);
+    realSetZero(&res->Real);
+    realSetZero(&res->Imag);
     return;
   }
 
@@ -1315,8 +1293,8 @@ void jacobiZeta(const real_t *phi, const real_t *psi, const real_t *m, real_t *r
     realChangeSign(&v);
     realChangeSign(&vi);
   }
-  realSetNaN(res);
-  realSetNaN(resi);
+  realSetNaN(&res->Real);
+  realSetNaN(&res->Imag);
 
   WP34S_Mod(&v, const39_pi, &v, realContext);
   if(realCompareGreaterThan(&v, const39_piOn2)) {
@@ -1325,129 +1303,138 @@ void jacobiZeta(const real_t *phi, const real_t *psi, const real_t *m, real_t *r
     negative = !negative;
   }
   if(realIsZero(&vi)) {
-    _jacobiZeta(&v, &vi, m, res, resi, realContext);
+    _jacobiZeta(&v, &vi, m, res, realContext);
   }
   else {
-    real_t a, b, c, d;
-    ellipticKE(m, &a, &b, &c, &d, realContext);
-    divComplexComplex(&c, &d, &a, &b, &a, &b, realContext);
-    ellipticF(&v, &vi, m, &c, &d, realContext);
-    mulComplexComplex(&a, &b, &c, &d, &a, &b, realContext);
-    ellipticE(&v, &vi, m, &c, &d, realContext);
-    realSubtract(&c, &a, res, realContext);
-    realSubtract(&d, &b, resi, realContext);
+    cplx_t a, c;
+    ellipticKE(m, CPLX(a), CPLX(c), realContext);
+    divComplexComplex(&c, &a, &a, realContext);
+    ellipticF(&v, &vi, m, &c, realContext);
+    mulComplexComplex(&a, &c, &a, realContext);
+    ellipticE(&v, &vi, m, &c, realContext);
+    realSubtract(&c.Real, &a.Real, &res->Real, realContext);
+    realSubtract(&c.Imag, &a.Imag, &res->Imag, realContext);
   }
 
   if(negative) {
-    realChangeSign(res);
-    realChangeSign(resi);
+    realChangeSign(&res->Real);
+    realChangeSign(&res->Imag);
   }
 }
 
-static void heumanLambda(const real_t *phi, const real_t *psi, const real_t *m, real_t *res, real_t *resi, realContext_t *realContext) {
+static void heumanLambda(const real_t *phi, const real_t *psi, const real_t *m, cplx_t *res, realContext_t *realContext) {
   // Abramowitz & Stegun §17.4.39-40
-  real_t k, ki, k1, k1i, z, zi, f, fi, m1;
+  real_t m1;
+  cplx_t k, k1, z, f;
 
   realSubtract(const_1, m, &m1, realContext);
-  ellipticKE(m, &k, &ki, NULL, NULL, realContext);
-  ellipticKE(&m1, &k1, &k1i, NULL, NULL, realContext);
-  ellipticF(phi, psi, &m1, &f, &fi, realContext);
-  jacobiZeta(phi, psi, &m1, &z, &zi, realContext);
+  ellipticKE(m, CPLX(k), NULL, NULL, realContext);
+  ellipticKE(&m1, CPLX(k1), NULL, NULL, realContext);
+  ellipticF(phi, psi, &m1, &f, realContext);
+  jacobiZeta(phi, psi, &m1, &z, realContext);
 
-  divComplexComplex(&f, &fi, &k1, &k1i, res, resi, realContext);
-  mulComplexComplex(&k, &ki, &z, &zi, &z, &zi, realContext);
-  divComplexComplex(&z, &zi, const39_piOn2, const_0, &z, &zi, realContext);
-  realAdd(res, &z, res, realContext);
-  realAdd(resi, &zi, resi, realContext);
+  divComplexComplex(&f, &k1, res, realContext);
+  mulComplexComplex(&k, &z, &z, realContext);
+  realCopy(const39_piOn2, &k1.Real);                 // k1 = pi/2, the divisor of z; K(1 - m) is not used again
+  realSetZero(&k1.Imag);
+  divComplexComplex(&z, &k1, &z, realContext);
+  realAdd(&res->Real, &z.Real, &res->Real, realContext);
+  realAdd(&res->Imag, &z.Imag, &res->Imag, realContext);
 }
 
-static void _ellipticPi_1(const real_t *n, const real_t *m, real_t *res, real_t *resi, realContext_t *realContext) {
+static void _ellipticPi_1(const real_t *n, const real_t *m, cplx_t *res, realContext_t *realContext) {
   // Abramowitz & Stegun §17.7.6
-  real_t epsilon, epsiloni, delta1, delta1i, k, ki, z, zi, p;
+  real_t p;
+  cplx_t epsilon, delta1, k, z;
 
-  realDivide(n, m, &epsilon, realContext);
-  rcSqrt(&epsilon, &epsilon, &epsiloni, realContext);
-  ArcsinComplex(&epsilon, &epsiloni, &epsilon, &epsiloni, realContext);
+  realDivide(n, m, &epsilon.Real, realContext);
+  rcSqrt(&epsilon.Real, CPLX(epsilon), realContext);
+  ArcsinComplex(&epsilon, &epsilon, realContext);
 
-  realSubtract(const_1, n, &delta1, realContext);
-  realDivide(n, &delta1, &delta1, realContext);
+  realSubtract(const_1, n, &delta1.Real, realContext);
+  realDivide(n, &delta1.Real, &delta1.Real, realContext);
   realSubtract(m, n, &p, realContext);
-  realDivide(&delta1, &p, &delta1, realContext);
-  rcSqrt(&delta1, &delta1, &delta1i, realContext);
+  realDivide(&delta1.Real, &p, &delta1.Real, realContext);
+  rcSqrt(&delta1.Real, CPLX(delta1), realContext);
 
-  ellipticKE(m, &k, &ki, NULL, NULL, realContext);
-  jacobiZeta(&epsilon, &epsiloni, m, &z, &zi, realContext);
-  mulComplexComplex(&k, &ki, &z, &zi, res, resi, realContext);
-  mulComplexComplex(res, resi, &delta1, &delta1i, res, resi, realContext);
-  realAdd(res, &k, res, realContext);
-  realAdd(resi, &ki, resi, realContext);
+  ellipticKE(m, CPLX(k), NULL, NULL, realContext);
+  jacobiZeta(CPLX(epsilon), m, &z, realContext);
+  mulComplexComplex(&k, &z, res, realContext);
+  mulComplexComplex(res, &delta1, res, realContext);
+  realAdd(&res->Real, &k.Real, &res->Real, realContext);
+  realAdd(&res->Imag, &k.Imag, &res->Imag, realContext);
 }
 
-static void _ellipticPi_2(const real_t *n, const real_t *m, real_t *res, real_t *resi, realContext_t *realContext) {
+static void _ellipticPi_2(const real_t *n, const real_t *m, cplx_t *res, realContext_t *realContext) {
   // Abramowitz & Stegun §17.7.7, §17.7.9
-  real_t nn, k, ki;
+  real_t nn;
+  cplx_t k;
 
   realDivide(m, n, &nn, realContext);
-  ellipticKE(m, &k, &ki, NULL, NULL, realContext);
-  _ellipticPi_1(&nn, m, res, resi, realContext);
-  realSubtract(&k, res, res, realContext);
-  realSubtract(&ki, resi, resi, realContext);
+  ellipticKE(m, CPLX(k), NULL, NULL, realContext);
+  _ellipticPi_1(&nn, m, res, realContext);
+  realSubtract(&k.Real, &res->Real, &res->Real, realContext);
+  realSubtract(&k.Imag, &res->Imag, &res->Imag, realContext);
 }
 
-static void _ellipticPi_3(const real_t *n, const real_t *m, real_t *res, real_t *resi, realContext_t *realContext) {
+static void _ellipticPi_3(const real_t *n, const real_t *m, cplx_t *res, realContext_t *realContext) {
   // Abramowitz & Stegun §17.7.14
-  real_t epsilon, epsiloni, delta2, delta2i, k, ki, n1, m1, p;
+  real_t n1, m1, p;
+  cplx_t epsilon, delta2, k;
 
   realSubtract(const_1, n, &n1, realContext);
   realSubtract(const_1, m, &m1, realContext);
 
-  realDivide(&n1, &m1, &epsilon, realContext);
-  rcSqrt(&epsilon, &epsilon, &epsiloni, realContext);
-  ArcsinComplex(&epsilon, &epsiloni, &epsilon, &epsiloni, realContext);
+  realDivide(&n1, &m1, &epsilon.Real, realContext);
+  rcSqrt(&epsilon.Real, CPLX(epsilon), realContext);
+  ArcsinComplex(&epsilon, &epsilon, realContext);
 
-  realDivide(n, &n1, &delta2, realContext);
+  realDivide(n, &n1, &delta2.Real, realContext);
   realSubtract(n, m, &p, realContext);
-  realDivide(&delta2, &p, &delta2, realContext);
-  rcSqrt(&delta2, &delta2, &delta2i, realContext);
+  realDivide(&delta2.Real, &p, &delta2.Real, realContext);
+  rcSqrt(&delta2.Real, CPLX(delta2), realContext);
 
-  ellipticKE(m, &k, &ki, NULL, NULL, realContext);
+  ellipticKE(m, CPLX(k), NULL, NULL, realContext);
 
-  heumanLambda(&epsilon, &epsiloni, m, res, resi, realContext);
-  realSubtract(const_1, res, res, realContext);
-  realChangeSign(resi);
-  mulComplexComplex(&delta2, &delta2i, res, resi, res, resi, realContext);
-  realFMA(const39_piOn2, res, &k, res, realContext);
-  realFMA(const39_piOn2, resi, &ki, resi, realContext);
+  heumanLambda(CPLX(epsilon), m, res, realContext);
+  realSubtract(const_1, &res->Real, &res->Real, realContext);
+  realChangeSign(&res->Imag);
+  mulComplexComplex(&delta2, res, res, realContext);
+  realFMA(const39_piOn2, &res->Real, &k.Real, &res->Real, realContext);
+  realFMA(const39_piOn2, &res->Imag, &k.Imag, &res->Imag, realContext);
 }
 
-static void _ellipticPi_4(const real_t *n, const real_t *m, real_t *res, real_t *resi, realContext_t *realContext) {
+static void _ellipticPi_4(const real_t *n, const real_t *m, cplx_t *res, realContext_t *realContext) {
   // Abramowitz & Stegun §17.7.15, §17.7.17
-  real_t nn, k, ki, mmn, n1;
+  real_t nn;
+  cplx_t k, mmn, n1;
 
-  realSubtract(m, n, &mmn, realContext);
-  realSubtract(const_1, n, &n1, realContext);
-  realDivide(&mmn, &n1, &nn, realContext);
-  ellipticKE(m, &k, &ki, NULL, NULL, realContext);
+  realSubtract(m, n, &mmn.Real, realContext);
+  realSetZero(&mmn.Imag);
+  realSubtract(const_1, n, &n1.Real, realContext);
+  realSetZero(&n1.Imag);
+  realDivide(&mmn.Real, &n1.Real, &nn, realContext);
+  ellipticKE(m, CPLX(k), NULL, NULL, realContext);
 
-  _ellipticPi_3(&nn, m, res, resi, realContext);
-  divComplexComplex(res, resi, &mmn, const_0, res, resi, realContext);
-  divComplexComplex(res, resi, &n1, const_0, res, resi, realContext);
-  realMultiply(m, res, res, realContext);
-  realMultiply(m, resi, resi, realContext);
-  realMultiply(n, res, res, realContext);
-  realMultiply(n, resi, resi, realContext);
+  _ellipticPi_3(&nn, m, res, realContext);
+  divComplexComplex(res, &mmn, res, realContext);
+  divComplexComplex(res, &n1, res, realContext);
+  realMultiply(m, &res->Real, &res->Real, realContext);
+  realMultiply(m, &res->Imag, &res->Imag, realContext);
+  realMultiply(n, &res->Real, &res->Real, realContext);
+  realMultiply(n, &res->Imag, &res->Imag, realContext);
 
-  divComplexComplex(&k, &ki, &mmn, const_0, &k, &ki, realContext);
-  realMultiply(m, &k, &k, realContext);
-  realMultiply(m, &ki, &ki, realContext);
+  divComplexComplex(&k, &mmn, &k, realContext);
+  realMultiply(m, &k.Real, &k.Real, realContext);
+  realMultiply(m, &k.Imag, &k.Imag, realContext);
 
-  realSubtract(&k, res, res, realContext);
-  realSubtract(&ki, resi, resi, realContext);
+  realSubtract(&k.Real, &res->Real, &res->Real, realContext);
+  realSubtract(&k.Imag, &res->Imag, &res->Imag, realContext);
 }
 
-void ellipticPi(const real_t *n, const real_t *m, real_t *res, real_t *resi, realContext_t *realContext) {
+void ellipticPi(const real_t *n, const real_t *m, cplx_t *res, realContext_t *realContext) {
   if(realIsZero(n)) {
-    ellipticKE(m, res, resi, NULL, NULL, realContext);
+    ellipticKE(m, CPLX(*res), NULL, NULL, realContext);
   }
   else if(realIsZero(m)) {
     // Abramowitz & Stegun §17.7.20
@@ -1455,82 +1442,92 @@ void ellipticPi(const real_t *n, const real_t *m, real_t *res, real_t *resi, rea
       //      lim       (Arctan(sqrt(1-n) tan(phi)) / sqrt(1-n))
       //  phi->(pi/2)-0
       // fixed correct formula  correct formula (A&S §17.7.20) is: π / (2√(1−n))
-      realSubtract(const_1, n, res, realContext);
-      rcSqrt(res, res, resi, realContext);
-      divComplexComplex(const39_piOn2, const_0, res, resi, res, resi, realContext);
+      cplx_t piOn2;
+
+      realSubtract(const_1, n, &res->Real, realContext);
+      rcSqrt(&res->Real, CPLX(*res), realContext);
+      realCopy(const39_piOn2, &piOn2.Real);
+      realSetZero(&piOn2.Imag);
+      divComplexComplex(&piOn2, res, res, realContext);
     }
     else if(realCompareGreaterThan(n, const_1)) {
       //      lim       (Arctanh(sqrt(n-1) tan(phi)) / sqrt(n-1))
       //  phi->(pi/2)-0                                          = -(pi/2) i / sqrt(n-1)
-      realSubtract(n, const_1, res, realContext);
-      rcSqrt(res, res, resi, realContext);
-      divComplexComplex(const_0, const_1, res, resi, res, resi, realContext);
-      realMultiply(const39_piOn2, res, res, realContext);
-      realMultiply(const39_piOn2, resi, resi, realContext);
-      realChangeSign(res);
-      realChangeSign(resi);
+      cplx_t i;
+
+      realSubtract(n, const_1, &res->Real, realContext);
+      rcSqrt(&res->Real, CPLX(*res), realContext);
+      realSetZero(&i.Real);
+      realSetOne(&i.Imag);
+      divComplexComplex(&i, res, res, realContext);
+      realMultiply(const39_piOn2, &res->Real, &res->Real, realContext);
+      realMultiply(const39_piOn2, &res->Imag, &res->Imag, realContext);
+      realChangeSign(&res->Real);
+      realChangeSign(&res->Imag);
     }
     else { // n = 1
-      realSetNaN(res);
-      realSetZero(resi); // unsigned infinity
+      realSetNaN(&res->Real);
+      realSetZero(&res->Imag); // unsigned infinity
     }
   }
   else if(realCompareEqual(m, const_1)) {
     if(realCompareLessThan(n, const_1)) {
-      realSetPlusInfinity(res);
-      realSetZero(resi);
+      realSetPlusInfinity(&res->Real);
+      realSetZero(&res->Imag);
     }
     else if(realCompareGreaterThan(n, const_1)) {
-      realSetMinusInfinity(res);
-      realSetZero(resi);
+      realSetMinusInfinity(&res->Real);
+      realSetZero(&res->Imag);
     }
     else { // n = 1
-      realSetNaN(res);
-      realSetZero(resi); // unsigned infinity
+      realSetNaN(&res->Real);
+      realSetZero(&res->Imag); // unsigned infinity
     }
   }
   else if(realCompareEqual(m, n)) {
     // Abramowitz & Stegun §17.7.24
-    real_t cos2Alpha, e, ei;
+    cplx_t cos2Alpha, e;
 
-    realSubtract(const_1, m, &cos2Alpha, realContext);
-    ellipticKE(m, NULL, NULL, &e, &ei, realContext);
-    divComplexComplex(&e, &ei, &cos2Alpha, const_0, res, resi, realContext);
+    realSubtract(const_1, m, &cos2Alpha.Real, realContext);
+    realSetZero(&cos2Alpha.Imag);
+    ellipticKE(m, NULL, NULL, CPLX(e), realContext);
+    divComplexComplex(&e, &cos2Alpha, res, realContext);
   }
   else if(realCompareEqual(m, const_1)) {
-    realSetNaN(res);
-    realSetZero(resi); // unsigned infinity
+    realSetNaN(&res->Real);
+    realSetZero(&res->Imag); // unsigned infinity
   }
   else if(realCompareGreaterThan(n, const_1)) {
-    _ellipticPi_2(n, m, res, resi, realContext);
+    _ellipticPi_2(n, m, res, realContext);
   }
   else if(realIsNegative(n)) {
-    _ellipticPi_4(n, m, res, resi, realContext);
+    _ellipticPi_4(n, m, res, realContext);
   }
   else if(realCompareLessThan(n, m)) {
-    _ellipticPi_1(n, m, res, resi, realContext);
+    _ellipticPi_1(n, m, res, realContext);
   }
   else {
-    _ellipticPi_3(n, m, res, resi, realContext);
+    _ellipticPi_3(n, m, res, realContext);
   }
 }
 
 void fnJacobiSn(uint16_t unusedButMandatoryParameter) {
   bool_t realInput;
-  real_t m, uReal, uImag;
-  real_t rReal, rImag;
+  real_t m;
+  cplx_t u;
+  cplx_t r;
 
-  if(!jacobi_check_inputs(&m, &uReal, &uImag, &realInput)) {
+  if(!jacobi_check_inputs(&m, CPLX(u), &realInput)) {
     return;
   }
 
   if(realInput) {
-    jacobiElliptic(&uReal, &m, NULL, &rReal, NULL, NULL, &ctxtReal39);
-    convertRealToResultRegister(&rReal, REGISTER_X, amNone);
+    jacobiElliptic(&u.Real, &m, NULL, &r.Real, NULL, NULL, &ctxtReal39);
+    convertRealToResultRegister(&r.Real, REGISTER_X, amNone);
   }
   else {
-    jacobiComplexSn(&uReal, &uImag, &m, &rReal, &rImag, &ctxtReal39);
-    convertComplexToResultRegister(&rReal, &rImag, REGISTER_X);
+    jacobiComplexSn(&u, &m, &r, &ctxtReal39);
+    convertComplexToResultRegister(CPLX(r), REGISTER_X);
   }
 
   adjustResult(REGISTER_X, true, true, REGISTER_X, -1, -1);
@@ -1538,20 +1535,21 @@ void fnJacobiSn(uint16_t unusedButMandatoryParameter) {
 
 void fnJacobiCn(uint16_t unusedButMandatoryParameter) {
   bool_t realInput;
-  real_t m, uReal, uImag;
-  real_t rReal, rImag;
+  real_t m;
+  cplx_t u;
+  cplx_t r;
 
-  if(!jacobi_check_inputs(&m, &uReal, &uImag, &realInput)) {
+  if(!jacobi_check_inputs(&m, CPLX(u), &realInput)) {
     return;
   }
 
   if(realInput) {
-    jacobiElliptic(&uReal, &m, NULL, NULL, &rReal, NULL, &ctxtReal39);
-    convertRealToResultRegister(&rReal, REGISTER_X, amNone);
+    jacobiElliptic(&u.Real, &m, NULL, NULL, &r.Real, NULL, &ctxtReal39);
+    convertRealToResultRegister(&r.Real, REGISTER_X, amNone);
   }
   else {
-    jacobiComplexCn(&uReal, &uImag, &m, &rReal, &rImag, &ctxtReal39);
-    convertComplexToResultRegister(&rReal, &rImag, REGISTER_X);
+    jacobiComplexCn(&u, &m, &r, &ctxtReal39);
+    convertComplexToResultRegister(CPLX(r), REGISTER_X);
   }
 
   adjustResult(REGISTER_X, true, true, REGISTER_X, -1, -1);
@@ -1559,20 +1557,21 @@ void fnJacobiCn(uint16_t unusedButMandatoryParameter) {
 
 void fnJacobiDn(uint16_t unusedButMandatoryParameter) {
   bool_t realInput;
-  real_t m, uReal, uImag;
-  real_t rReal, rImag;
+  real_t m;
+  cplx_t u;
+  cplx_t r;
 
-  if(!jacobi_check_inputs(&m, &uReal, &uImag, &realInput)) {
+  if(!jacobi_check_inputs(&m, CPLX(u), &realInput)) {
     return;
   }
 
   if(realInput) {
-    jacobiElliptic(&uReal, &m, NULL, NULL, NULL, &rReal, &ctxtReal39);
-    convertRealToResultRegister(&rReal, REGISTER_X, amNone);
+    jacobiElliptic(&u.Real, &m, NULL, NULL, NULL, &r.Real, &ctxtReal39);
+    convertRealToResultRegister(&r.Real, REGISTER_X, amNone);
   }
   else {
-    jacobiComplexDn(&uReal, &uImag, &m, &rReal, &rImag, &ctxtReal39);
-    convertComplexToResultRegister(&rReal, &rImag, REGISTER_X);
+    jacobiComplexDn(&u, &m, &r, &ctxtReal39);
+    convertComplexToResultRegister(CPLX(r), REGISTER_X);
   }
 
   adjustResult(REGISTER_X, true, true, REGISTER_X, -1, -1);
@@ -1580,21 +1579,22 @@ void fnJacobiDn(uint16_t unusedButMandatoryParameter) {
 
 void fnJacobiAmplitude(uint16_t unusedButMandatoryParameter) {
   bool_t realInput;
-  real_t m, uReal, uImag;
-  real_t rReal, rImag;
+  real_t m;
+  cplx_t u;
+  cplx_t r;
 
-  if(!jacobi_check_inputs(&m, &uReal, &uImag, &realInput)) {
+  if(!jacobi_check_inputs(&m, CPLX(u), &realInput)) {
     return;
   }
 
   if(realInput) {
-    jacobiElliptic(&uReal, &m, &rReal, NULL, NULL, NULL, &ctxtReal39);
-    convertAngleFromTo(&rReal, amRadian, currentAngularMode, &ctxtReal39);
-    convertRealToResultRegister(&rReal, REGISTER_X, currentAngularMode);
+    jacobiElliptic(&u.Real, &m, &r.Real, NULL, NULL, NULL, &ctxtReal39);
+    convertAngleFromTo(&r.Real, amRadian, currentAngularMode, &ctxtReal39);
+    convertRealToResultRegister(&r.Real, REGISTER_X, currentAngularMode);
   }
   else {
-    jacobiComplexAm(&uReal, &uImag, &m, &rReal, &rImag, &ctxtReal39);
-    convertComplexToResultRegister(&rReal, &rImag, REGISTER_X);
+    jacobiComplexAm(&u, &m, &r, &ctxtReal39);
+    convertComplexToResultRegister(CPLX(r), REGISTER_X);
   }
 
   adjustResult(REGISTER_X, true, true, REGISTER_X, -1, -1);
@@ -1661,7 +1661,8 @@ void fnEllipticE(uint16_t unusedButMandatoryParameter) {
 }
 
 void fnEllipticPi(uint16_t unusedButMandatoryParameter) {
-  real_t m, ur, ui, rr, ri;
+  real_t m, ur, ui;
+  cplx_t r;
   bool_t realInput;
 
   if(!jacobi_check_inputs(&m, &ur, &ui, &realInput)) {
@@ -1676,12 +1677,12 @@ void fnEllipticPi(uint16_t unusedButMandatoryParameter) {
     #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
   }
   else if(realInput) {
-    ellipticPi(&ur, &m, &rr, &ri, &ctxtReal39);
-    if(realIsZero(&ri)) {
-      convertRealToResultRegister(&rr, REGISTER_X, amNone);
+    ellipticPi(&ur, &m, &r, &ctxtReal39);
+    if(realIsZero(&r.Imag)) {
+      convertRealToResultRegister(&r.Real, REGISTER_X, amNone);
     }
     else if(getFlag(FLAG_CPXRES)) {
-      convertComplexToResultRegister(&rr, &ri, REGISTER_X);
+      convertComplexToResultRegister(CPLX(r), REGISTER_X);
     }
     else {
       displayCalcErrorMessage(ERROR_ARG_EXCEEDS_FUNCTION_DOMAIN, ERR_REGISTER_LINE);
@@ -1705,19 +1706,19 @@ void fnEllipticPi(uint16_t unusedButMandatoryParameter) {
 void fnEllipticFphi(uint16_t unusedButMandatoryParameter) {
   bool_t realInput;
   real_t m, uReal, uImag;
-  real_t rReal, rImag;
+  cplx_t r;
 
   if(!jacobi_check_inputs_phi(&m, &uReal, &uImag, &realInput)) {
     return;
   }
 
-  ellipticF(&uReal, &uImag, &m, &rReal, &rImag, &ctxtReal39);
+  ellipticF(&uReal, &uImag, &m, &r, &ctxtReal39);
   if(realInput) {
-    if(realIsZero(&rImag)) {
-      convertRealToResultRegister(&rReal, REGISTER_X, amNone);
+    if(realIsZero(&r.Imag)) {
+      convertRealToResultRegister(&r.Real, REGISTER_X, amNone);
     }
     else if(getFlag(FLAG_CPXRES)) {
-      convertComplexToResultRegister(&rReal, &rImag, REGISTER_X);
+      convertComplexToResultRegister(CPLX(r), REGISTER_X);
     }
     else {
       displayCalcErrorMessage(ERROR_ARG_EXCEEDS_FUNCTION_DOMAIN, ERR_REGISTER_LINE);
@@ -1728,7 +1729,7 @@ void fnEllipticFphi(uint16_t unusedButMandatoryParameter) {
     }
   }
   else {
-    convertComplexToResultRegister(&rReal, &rImag, REGISTER_X);
+    convertComplexToResultRegister(CPLX(r), REGISTER_X);
   }
 
   adjustResult(REGISTER_X, true, true, REGISTER_X, -1, -1);
@@ -1737,19 +1738,19 @@ void fnEllipticFphi(uint16_t unusedButMandatoryParameter) {
 void fnEllipticEphi(uint16_t unusedButMandatoryParameter) {
   bool_t realInput;
   real_t m, uReal, uImag;
-  real_t rReal, rImag;
+  cplx_t r;
 
   if(!jacobi_check_inputs_phi(&m, &uReal, &uImag, &realInput)) {
     return;
   }
 
-  ellipticE(&uReal, &uImag, &m, &rReal, &rImag, &ctxtReal39);
+  ellipticE(&uReal, &uImag, &m, &r, &ctxtReal39);
   if(realInput) {
-    if(realIsZero(&rImag)) {
-      convertRealToResultRegister(&rReal, REGISTER_X, amNone);
+    if(realIsZero(&r.Imag)) {
+      convertRealToResultRegister(&r.Real, REGISTER_X, amNone);
     }
     else if(getFlag(FLAG_CPXRES)) {
-      convertComplexToResultRegister(&rReal, &rImag, REGISTER_X);
+      convertComplexToResultRegister(CPLX(r), REGISTER_X);
     }
     else {
       displayCalcErrorMessage(ERROR_ARG_EXCEEDS_FUNCTION_DOMAIN, ERR_REGISTER_LINE);
@@ -1760,7 +1761,7 @@ void fnEllipticEphi(uint16_t unusedButMandatoryParameter) {
     }
   }
   else {
-    convertComplexToResultRegister(&rReal, &rImag, REGISTER_X);
+    convertComplexToResultRegister(CPLX(r), REGISTER_X);
   }
 
   adjustResult(REGISTER_X, true, true, REGISTER_X, -1, -1);
@@ -1769,19 +1770,19 @@ void fnEllipticEphi(uint16_t unusedButMandatoryParameter) {
 void fnJacobiZeta(uint16_t unusedButMandatoryParameter) {
   bool_t realInput;
   real_t m, uReal, uImag;
-  real_t rReal, rImag;
+  cplx_t r;
 
   if(!jacobi_check_inputs_phi(&m, &uReal, &uImag, &realInput)) {
     return;
   }
 
-  jacobiZeta(&uReal, &uImag, &m, &rReal, &rImag, &ctxtReal39);
+  jacobiZeta(&uReal, &uImag, &m, &r, &ctxtReal39);
   if(realInput) {
-    if(realIsZero(&rImag)) {
-      convertRealToResultRegister(&rReal, REGISTER_X, amNone);
+    if(realIsZero(&r.Imag)) {
+      convertRealToResultRegister(&r.Real, REGISTER_X, amNone);
     }
     else if(getFlag(FLAG_CPXRES)) {
-      convertComplexToResultRegister(&rReal, &rImag, REGISTER_X);
+      convertComplexToResultRegister(CPLX(r), REGISTER_X);
     }
     else {
       displayCalcErrorMessage(ERROR_ARG_EXCEEDS_FUNCTION_DOMAIN, ERR_REGISTER_LINE);
@@ -1792,7 +1793,7 @@ void fnJacobiZeta(uint16_t unusedButMandatoryParameter) {
     }
   }
   else {
-    convertComplexToResultRegister(&rReal, &rImag, REGISTER_X);
+    convertComplexToResultRegister(CPLX(r), REGISTER_X);
   }
 
   adjustResult(REGISTER_X, true, true, REGISTER_X, -1, -1);

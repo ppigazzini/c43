@@ -10,14 +10,14 @@
 
 
 
-void lnComplex(const real_t *real, const real_t *imag, real_t *lnReal, real_t *lnImag, realContext_t *realContext) {
-  if(realIsZero(real) && realIsZero(imag)) {
-    realSetMinusInfinity(lnReal);
-    realSetZero(lnImag);
+void lnComplex(const cplx_t *z, cplx_t *ln, realContext_t *realContext) {
+  if(realIsZero(&z->Real) && realIsZero(&z->Imag)) {
+    realSetMinusInfinity(&ln->Real);
+    realSetZero(&ln->Imag);
   }
   else {
-    realRectangularToPolar(real, imag, lnReal, lnImag, realContext);
-    WP34S_Ln(lnReal, lnReal, realContext);
+    realRectangularToPolar(CPLX(*z), CPLX(*ln), realContext);
+    WP34S_Ln(&ln->Real, &ln->Real, realContext);
   }
 }
 
@@ -93,13 +93,13 @@ void lnReal(void) {
 
 
 void lnCplx(void) {
-    real_t xReal, xImag;
+    cplx_t x;
 
-  if(!getRegisterAsComplex(REGISTER_X, &xReal, &xImag)) {
+  if(!getRegisterAsComplex(REGISTER_X, CPLX(x))) {
     return;
   }
 
-  if(realIsZero(&xReal) && realIsZero(&xImag) && !getSystemFlag(FLAG_SPCRES)) {
+  if(realIsZero(&x.Real) && realIsZero(&x.Imag) && !getSystemFlag(FLAG_SPCRES)) {
     displayCalcErrorMessage(ERROR_ARG_EXCEEDS_FUNCTION_DOMAIN, ERR_REGISTER_LINE);
     #if (EXTRA_INFO_ON_CALC_ERROR == 1)
       moreInfoOnError("In function lnCplx:", "cannot calculate Ln(0)", NULL, NULL);
@@ -107,8 +107,8 @@ void lnCplx(void) {
     return;
   }
 
-  lnComplex(&xReal, &xImag, &xReal, &xImag, &ctxtReal39);   // Ln(0) gives -inf + 0i in there
-  convertComplexToResultRegister(&xReal, &xImag, REGISTER_X);
+  lnComplex(&x, &x, &ctxtReal39);                           // Ln(0) gives -inf + 0i in there
+  convertComplexToResultRegister(CPLX(x), REGISTER_X);
 }
 
 

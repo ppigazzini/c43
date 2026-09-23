@@ -7,34 +7,34 @@
 
 #include "c47.h"
 
-void sqrt1Px2Complex(const real_t *real, const real_t *imag, real_t *resReal, real_t *resImag, realContext_t *realContext) {
-  real_t x, y;
+void sqrt1Px2Complex(const cplx_t *z, cplx_t *res, realContext_t *realContext) {
+  cplx_t w;
 
-  if(realIsZero(imag)) {
-    if(realIsInfinite(real)) {
-      realSetPlusInfinity(resReal);
-      realSetZero(resImag);
+  if(realIsZero(&z->Imag)) {
+    if(realIsInfinite(&z->Real)) {
+      realSetPlusInfinity(&res->Real);
+      realSetZero(&res->Imag);
       return;
     }
-    realFMA(real, real, const_1, resReal, realContext);
-    realSquareRoot(resReal, resReal, realContext);
-    realSetZero(resImag);
+    realFMA(&z->Real, &z->Real, const_1, &res->Real, realContext);
+    realSquareRoot(&res->Real, &res->Real, realContext);
+    realSetZero(&res->Imag);
     return;
   }
 
-  if(realIsSpecial(real) || realIsSpecial(imag)) {
-    realSetNaN(resReal);
-    realSetNaN(resImag);
+  if(realIsSpecial(&z->Real) || realIsSpecial(&z->Imag)) {
+    realSetNaN(&res->Real);
+    realSetNaN(&res->Imag);
     return;
   }
 
   // sqrt(1 + a^2 - b^2 + 2 a b i)
-  realFMA(imag, imag, const__1, &x, realContext);
-  realChangeSign(&x);
-  realFMA(real, real, &x, &x, realContext);
-  realMultiply(real, imag, &y, realContext);
-  realAdd(&y, &y, &y, realContext);
-  sqrtComplex(&x, &y, resReal, resImag, realContext);
+  realFMA(&z->Imag, &z->Imag, const__1, &w.Real, realContext);
+  realChangeSign(&w.Real);
+  realFMA(&z->Real, &z->Real, &w.Real, &w.Real, realContext);
+  realMultiply(&z->Real, &z->Imag, &w.Imag, realContext);
+  realAdd(&w.Imag, &w.Imag, &w.Imag, realContext);
+  sqrtComplex(&w, res, realContext);
 }
 
 
@@ -70,15 +70,15 @@ static void sqrt1Px2Real(void) {
 
 
 static void sqrt1Px2Cplx(void) {
-  real_t zReal, zImag;
+  cplx_t z;
 
-  if(!getRegisterAsComplex(REGISTER_X, &zReal, &zImag)) {
+  if(!getRegisterAsComplex(REGISTER_X, CPLX(z))) {
     return;
   }
 
-  sqrt1Px2Complex(&zReal, &zImag, &zReal, &zImag, &ctxtReal75);
+  sqrt1Px2Complex(&z, &z, &ctxtReal75);
 
-  convertComplexToResultRegister(&zReal, &zImag, REGISTER_X);
+  convertComplexToResultRegister(CPLX(z), REGISTER_X);
 }
 
 

@@ -96,14 +96,14 @@
       setSystemFlag(FLAG_CPXRES);
     }
     elecGetXYZ(&x, &y, &z);
-    addComplex(CPLX(x), CPLX(y), CPLX(s), &ctxtReal39);                               // s = x + y + z
-    addComplex(CPLX(s), CPLX(z), CPLX(s), &ctxtReal39);
-    mulComplexComplex(CPLX(z), CPLX(x), CPLX(zx), &ctxtReal39);                       // pairwise products
-    mulComplexComplex(CPLX(x), CPLX(y), CPLX(xy), &ctxtReal39);
-    mulComplexComplex(CPLX(y), CPLX(z), CPLX(yz), &ctxtReal39);
-    divComplexComplex(CPLX(zx), CPLX(s), CPLX(rx), &ctxtReal39);                      // X = (z*x) / s
-    divComplexComplex(CPLX(xy), CPLX(s), CPLX(ry), &ctxtReal39);                      // Y = (x*y) / s
-    divComplexComplex(CPLX(yz), CPLX(s), CPLX(rz), &ctxtReal39);                      // Z = (y*z) / s
+    addComplex(&x, &y, &s, &ctxtReal39);                                              // s = x + y + z
+    addComplex(&s, &z, &s, &ctxtReal39);
+    mulComplexComplex(&z, &x, &zx, &ctxtReal39);                                      // pairwise products
+    mulComplexComplex(&x, &y, &xy, &ctxtReal39);
+    mulComplexComplex(&y, &z, &yz, &ctxtReal39);
+    divComplexComplex(&zx, &s, &rx, &ctxtReal39);                                     // X = (z*x) / s
+    divComplexComplex(&xy, &s, &ry, &ctxtReal39);                                     // Y = (x*y) / s
+    divComplexComplex(&yz, &s, &rz, &ctxtReal39);                                     // Z = (y*z) / s
     if(!elecResultsOk(results, 3)) {                                                  // abort clean: nothing written, stack intact
       return;
     }
@@ -123,14 +123,14 @@
       setSystemFlag(FLAG_CPXRES);
     }
     elecGetXYZ(&x, &y, &z);
-    mulComplexComplex(CPLX(x), CPLX(y), CPLX(p), &ctxtReal39);                        // p = x*y + y*z + z*x
-    mulComplexComplex(CPLX(y), CPLX(z), CPLX(t), &ctxtReal39);
-    addComplex(CPLX(p), CPLX(t), CPLX(p), &ctxtReal39);
-    mulComplexComplex(CPLX(z), CPLX(x), CPLX(t), &ctxtReal39);
-    addComplex(CPLX(p), CPLX(t), CPLX(p), &ctxtReal39);
-    divComplexComplex(CPLX(p), CPLX(z), CPLX(rx), &ctxtReal39);                       // X = p / z
-    divComplexComplex(CPLX(p), CPLX(x), CPLX(ry), &ctxtReal39);                       // Y = p / x
-    divComplexComplex(CPLX(p), CPLX(y), CPLX(rz), &ctxtReal39);                       // Z = p / y
+    mulComplexComplex(&x, &y, &p, &ctxtReal39);                                       // p = x*y + y*z + z*x
+    mulComplexComplex(&y, &z, &t, &ctxtReal39);
+    addComplex(&p, &t, &p, &ctxtReal39);
+    mulComplexComplex(&z, &x, &t, &ctxtReal39);
+    addComplex(&p, &t, &p, &ctxtReal39);
+    divComplexComplex(&p, &z, &rx, &ctxtReal39);                                      // X = p / z
+    divComplexComplex(&p, &x, &ry, &ctxtReal39);                                      // Y = p / x
+    divComplexComplex(&p, &y, &rz, &ctxtReal39);                                      // Z = p / y
     if(!elecResultsOk(results, 3)) {                                                  // abort clean: nothing written, stack intact
       return;
     }
@@ -151,16 +151,16 @@
     }
     elecGetXYZ(&a2, &a1, &a0);                                                        // X = A2 (negative), Y = A1 (positive), Z = A0 (zero) sequence
     elecSetAOperators(&aOp, &aaOp);
-    addComplex(CPLX(a0), CPLX(a1), CPLX(va), &ctxtReal39);                            // Va = A0 + A1 + A2
-    addComplex(CPLX(va), CPLX(a2), CPLX(va), &ctxtReal39);
-    mulComplexComplex(CPLX(aaOp), CPLX(a1), CPLX(vb), &ctxtReal39);                   // Vb = A0 + a^2*A1 + a*A2
-    mulComplexComplex(CPLX(aOp),  CPLX(a2), CPLX(t),  &ctxtReal39);
-    addComplex(CPLX(vb), CPLX(t),  CPLX(vb), &ctxtReal39);
-    addComplex(CPLX(vb), CPLX(a0), CPLX(vb), &ctxtReal39);
-    mulComplexComplex(CPLX(aOp),  CPLX(a1), CPLX(vc), &ctxtReal39);                   // Vc = A0 + a*A1 + a^2*A2
-    mulComplexComplex(CPLX(aaOp), CPLX(a2), CPLX(t),  &ctxtReal39);
-    addComplex(CPLX(vc), CPLX(t),  CPLX(vc), &ctxtReal39);
-    addComplex(CPLX(vc), CPLX(a0), CPLX(vc), &ctxtReal39);
+    addComplex(&a0, &a1, &va, &ctxtReal39);                                           // Va = A0 + A1 + A2
+    addComplex(&va, &a2, &va, &ctxtReal39);
+    mulComplexComplex(&aaOp, &a1, &vb, &ctxtReal39);                                  // Vb = A0 + a^2*A1 + a*A2
+    mulComplexComplex(&aOp,  &a2, &t,  &ctxtReal39);
+    addComplex(&vb, &t,  &vb, &ctxtReal39);
+    addComplex(&vb, &a0, &vb, &ctxtReal39);
+    mulComplexComplex(&aOp,  &a1, &vc, &ctxtReal39);                                  // Vc = A0 + a*A1 + a^2*A2
+    mulComplexComplex(&aaOp, &a2, &t,  &ctxtReal39);
+    addComplex(&vc, &t,  &vc, &ctxtReal39);
+    addComplex(&vc, &a0, &vc, &ctxtReal39);
     if(!elecResultsOk(results, 3)) {                                                  // abort clean: nothing written, stack intact
       return;
     }
@@ -181,20 +181,20 @@
     }
     elecGetXYZ(&vc, &vb, &va);                                                        // X = Vc, Y = Vb, Z = Va
     elecSetAOperators(&aOp, &aaOp);
-    addComplex(CPLX(va), CPLX(vb), CPLX(s0), &ctxtReal39);                            // A0 = (Va + Vb + Vc) / 3
-    addComplex(CPLX(s0), CPLX(vc), CPLX(s0), &ctxtReal39);
+    addComplex(&va, &vb, &s0, &ctxtReal39);                                           // A0 = (Va + Vb + Vc) / 3
+    addComplex(&s0, &vc, &s0, &ctxtReal39);
     realDivide(&s0.Real, const_3, &s0.Real, &ctxtReal39);
     realDivide(&s0.Imag, const_3, &s0.Imag, &ctxtReal39);
-    mulComplexComplex(CPLX(aOp),  CPLX(vb), CPLX(s1), &ctxtReal39);                   // A1 = (Va + a*Vb + a^2*Vc) / 3
-    mulComplexComplex(CPLX(aaOp), CPLX(vc), CPLX(t),  &ctxtReal39);
-    addComplex(CPLX(s1), CPLX(t),  CPLX(s1), &ctxtReal39);
-    addComplex(CPLX(s1), CPLX(va), CPLX(s1), &ctxtReal39);
+    mulComplexComplex(&aOp,  &vb, &s1, &ctxtReal39);                                  // A1 = (Va + a*Vb + a^2*Vc) / 3
+    mulComplexComplex(&aaOp, &vc, &t,  &ctxtReal39);
+    addComplex(&s1, &t,  &s1, &ctxtReal39);
+    addComplex(&s1, &va, &s1, &ctxtReal39);
     realDivide(&s1.Real, const_3, &s1.Real, &ctxtReal39);
     realDivide(&s1.Imag, const_3, &s1.Imag, &ctxtReal39);
-    mulComplexComplex(CPLX(aaOp), CPLX(vb), CPLX(s2), &ctxtReal39);                   // A2 = (Va + a^2*Vb + a*Vc) / 3
-    mulComplexComplex(CPLX(aOp),  CPLX(vc), CPLX(t),  &ctxtReal39);
-    addComplex(CPLX(s2), CPLX(t),  CPLX(s2), &ctxtReal39);
-    addComplex(CPLX(s2), CPLX(va), CPLX(s2), &ctxtReal39);
+    mulComplexComplex(&aaOp, &vb, &s2, &ctxtReal39);                                  // A2 = (Va + a^2*Vb + a*Vc) / 3
+    mulComplexComplex(&aOp,  &vc, &t,  &ctxtReal39);
+    addComplex(&s2, &t,  &s2, &ctxtReal39);
+    addComplex(&s2, &va, &s2, &ctxtReal39);
     realDivide(&s2.Real, const_3, &s2.Real, &ctxtReal39);
     realDivide(&s2.Imag, const_3, &s2.Imag, &ctxtReal39);
     if(!elecResultsOk(results, 3)) {                                                  // abort clean: nothing written, stack intact
@@ -281,9 +281,9 @@
     }
     elecGetTriple(TripleRegV1_90, &v1, &v2, &v3);                                     // V1..V3
     elecGetTriple(TripleRegI1_93, &i1, &i2, &i3);                                     // I1..I3
-    divComplexComplex(CPLX(v1), CPLX(i1), CPLX(z1), &ctxtReal39);                     // Z1 = V1 / I1
-    divComplexComplex(CPLX(v2), CPLX(i2), CPLX(z2), &ctxtReal39);                     // Z2 = V2 / I2
-    divComplexComplex(CPLX(v3), CPLX(i3), CPLX(z3), &ctxtReal39);                     // Z3 = V3 / I3
+    divComplexComplex(&v1, &i1, &z1, &ctxtReal39);                                    // Z1 = V1 / I1
+    divComplexComplex(&v2, &i2, &z2, &ctxtReal39);                                    // Z2 = V2 / I2
+    divComplexComplex(&v3, &i3, &z3, &ctxtReal39);                                    // Z3 = V3 / I3
     if(!elecResultsOk(results, 3)) {                                                  // abort clean: nothing written, stack and registers intact
       return;
     }
@@ -302,9 +302,9 @@
     }
     elecGetTriple(TripleRegI1_93, &i1, &i2, &i3);                                     // I1..I3
     elecGetTriple(TripleRegZ1_96, &z1, &z2, &z3);                                     // Z1..Z3
-    mulComplexComplex(CPLX(i1), CPLX(z1), CPLX(v1), &ctxtReal39);                     // V1 = I1 * Z1
-    mulComplexComplex(CPLX(i2), CPLX(z2), CPLX(v2), &ctxtReal39);                     // V2 = I2 * Z2
-    mulComplexComplex(CPLX(i3), CPLX(z3), CPLX(v3), &ctxtReal39);                     // V3 = I3 * Z3
+    mulComplexComplex(&i1, &z1, &v1, &ctxtReal39);                                    // V1 = I1 * Z1
+    mulComplexComplex(&i2, &z2, &v2, &ctxtReal39);                                    // V2 = I2 * Z2
+    mulComplexComplex(&i3, &z3, &v3, &ctxtReal39);                                    // V3 = I3 * Z3
     if(!elecResultsOk(results, 3)) {                                                  // abort clean: nothing written, stack and registers intact
       return;
     }
@@ -323,9 +323,9 @@
     }
     elecGetTriple(TripleRegV1_90, &v1, &v2, &v3);                                     // V1..V3
     elecGetTriple(TripleRegZ1_96, &z1, &z2, &z3);                                     // Z1..Z3
-    divComplexComplex(CPLX(v1), CPLX(z1), CPLX(i1), &ctxtReal39);                     // I1 = V1 / Z1
-    divComplexComplex(CPLX(v2), CPLX(z2), CPLX(i2), &ctxtReal39);                     // I2 = V2 / Z2
-    divComplexComplex(CPLX(v3), CPLX(z3), CPLX(i3), &ctxtReal39);                     // I3 = V3 / Z3
+    divComplexComplex(&v1, &z1, &i1, &ctxtReal39);                                    // I1 = V1 / Z1
+    divComplexComplex(&v2, &z2, &i2, &ctxtReal39);                                    // I2 = V2 / Z2
+    divComplexComplex(&v3, &z3, &i3, &ctxtReal39);                                    // I3 = V3 / Z3
     if(!elecResultsOk(results, 3)) {                                                  // abort clean: nothing written, stack and registers intact
       return;
     }
@@ -353,8 +353,8 @@
     }
     getRegisterAsComplex(REGISTER_X, CPLX(x));                                        // x = source phasor
     elecSetAOperators(&aOp, &aaOp);                                                   // a = 1 angle 120deg ; a^2 = 1 angle 240deg
-    mulComplexComplex(CPLX(aOp),  CPLX(x), CPLX(ry), &ctxtReal39);                    // a*x   -> Y
-    mulComplexComplex(CPLX(aaOp), CPLX(x), CPLX(rx), &ctxtReal39);                    // a^2*x -> X
+    mulComplexComplex(&aOp,  &x, &ry, &ctxtReal39);                                   // a*x   -> Y
+    mulComplexComplex(&aaOp, &x, &rx, &ctxtReal39);                                   // a^2*x -> X
     if(!elecResultsOk(results, 3)) {                                                  // abort clean: nothing written, stack intact
       return;
     }

@@ -47,21 +47,20 @@ static void doParallelReal(void) {
  * \return void
  ***********************************************/
 static void doParallelComplex(void) {
-  real_t yReal, xReal, productReal, sumReal;
-  real_t yImag, xImag, productImag, sumImag;
+  cplx_t y, x, product, sum;
 
   // y || x = xy / (x + y)
-  if(!getRegisterAsComplex(REGISTER_X, &xReal, &xImag) || !getRegisterAsComplex(REGISTER_Y, &yReal, &yImag)) {
+  if(!getRegisterAsComplex(REGISTER_X, CPLX(x)) || !getRegisterAsComplex(REGISTER_Y, CPLX(y))) {
     return;
   }
 
-  if(!realIsZero(&xReal) || !realIsZero(&xImag)) {
-    mulComplexComplex(&yReal, &yImag, &xReal, &xImag, &productReal, &productImag, &ctxtReal75);
-    realAdd(&yReal, &xReal, &sumReal, &ctxtReal75);
-    realAdd(&yImag, &xImag, &sumImag, &ctxtReal75);
-    divComplexComplex(&productReal, &productImag, &sumReal, &sumImag, &xReal, &xImag, &ctxtReal75);
+  if(!realIsZero(&x.Real) || !realIsZero(&x.Imag)) {
+    mulComplexComplex(&y, &x, &product, &ctxtReal75);
+    realAdd(&y.Real, &x.Real, &sum.Real, &ctxtReal75);
+    realAdd(&y.Imag, &x.Imag, &sum.Imag, &ctxtReal75);
+    divComplexComplex(&product, &sum, &x, &ctxtReal75);
   }
-  convertComplexToResultRegister(&xReal, &xImag, REGISTER_X);
+  convertComplexToResultRegister(CPLX(x), REGISTER_X);
 }
 
 /********************************************//**

@@ -29,37 +29,37 @@ static void tanhReal(void) {
 
 
 static void tanhCplx(void) {
-  real_t xReal, xImag;
-  real_t rReal, rImag;
+  cplx_t x;
+  cplx_t r;
 
-  if(!getRegisterAsComplex(REGISTER_X, &xReal, &xImag)) {
+  if(!getRegisterAsComplex(REGISTER_X, CPLX(x))) {
     return;
   }
 
-  TanhComplex(&xReal, &xImag, &rReal, &rImag, &ctxtReal39);
+  TanhComplex(&x, &r, &ctxtReal39);
 
-  convertComplexToResultRegister(&rReal, &rImag, REGISTER_X);
+  convertComplexToResultRegister(CPLX(r), REGISTER_X);
 }
 
 
-uint8_t TanhComplex(const real_t *xReal, const real_t *xImag, real_t *rReal, real_t *rImag, realContext_t *realContext) {
+uint8_t TanhComplex(const cplx_t *x, cplx_t *r, realContext_t *realContext) {
   // tanh(a + i b) = (tanh(a) + i tan(b)) / (1 + i tanh(a) tan(b))
 
   real_t sina, cosa;
-  real_t denomReal, denomImag;
+  cplx_t denom;
 
-  if(realIsZero(xImag)) {
-    WP34S_Tanh(xReal, rReal, &ctxtReal39);
-    realSetZero(rImag);
+  if(realIsZero(&x->Imag)) {
+    WP34S_Tanh(&x->Real, &r->Real, &ctxtReal39);
+    realSetZero(&r->Imag);
   }
   else {
-    WP34S_Tanh(xReal, rReal, &ctxtReal39);
-    C47_WP34S_Cvt2RadSinCosTan(xImag, amRadian, &sina, &cosa, rImag, &ctxtReal39);
+    WP34S_Tanh(&x->Real, &r->Real, &ctxtReal39);
+    C47_WP34S_Cvt2RadSinCosTan(&x->Imag, amRadian, &sina, &cosa, &r->Imag, &ctxtReal39);
 
-    realSetOne(&denomReal);
-    realMultiply(rReal, rImag, &denomImag, &ctxtReal39);
+    realSetOne(&denom.Real);
+    realMultiply(&r->Real, &r->Imag, &denom.Imag, &ctxtReal39);
 
-    divComplexComplex(rReal, rImag, &denomReal, &denomImag, rReal, rImag, &ctxtReal39);
+    divComplexComplex(r, &denom, r, &ctxtReal39);
   }
 
   return ERROR_NONE;

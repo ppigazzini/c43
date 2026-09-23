@@ -60,46 +60,46 @@ void fnMultiply(uint16_t unusedButMandatoryParameter) {
 
 
 
-void mulComplexi(const real_t *inReal, const real_t *inImag, real_t *productReal, real_t *productImag) {
+void mulComplexi(const cplx_t *in, cplx_t *product) {
   real_t tmpI;
 
-  realCopy(inImag, &tmpI);
+  realCopy(&in->Imag, &tmpI);
   realChangeSign(&tmpI);
-  realCopy(inReal, productImag);
-  realCopy(&tmpI, productReal);
+  realCopy(&in->Real, &product->Imag);
+  realCopy(&tmpI, &product->Real);
 }
 
 
-void mulComplexComplex75(const real_t *factor1Real, const real_t *factor1Imag, const real_t *factor2Real, const real_t *factor2Imag, real_t *productReal, real_t *productImag, realContext_t *realContext) {
+void mulComplexComplex(const cplx_t *factor1, const cplx_t *factor2, cplx_t *product, realContext_t *realContext) {
   real_t a, b, c, d, p, t;
   bool_t aIsZero, bIsZero, cIsZero, dIsZero, aIsInfinite, bIsInfinite, cIsInfinite, dIsInfinite;
 
-  realCopy(factor1Real, &a);
+  realCopy(&factor1->Real, &a);
   aIsZero = realIsZero(&a);
   aIsInfinite = realIsInfinite(&a);
 
-  realCopy(factor1Imag, &b);
+  realCopy(&factor1->Imag, &b);
   bIsZero = realIsZero(&b);
   bIsInfinite = realIsInfinite(&b);
 
-  realCopy(factor2Real, &c);
+  realCopy(&factor2->Real, &c);
   cIsZero = realIsZero(&c);
   cIsInfinite = realIsInfinite(&c);
 
-  realCopy(factor2Imag, &d);
+  realCopy(&factor2->Imag, &d);
   dIsZero = realIsZero(&d);
   dIsInfinite = realIsInfinite(&d);
 
   if(   realIsNaN(&a) || realIsNaN(&b) || realIsNaN(&c) || realIsNaN(&d)
      || (aIsZero && bIsZero && (cIsInfinite || dIsInfinite))
      || (cIsZero && dIsZero && (aIsInfinite || bIsInfinite))) {
-    realSetNaN(productReal);
-    realSetNaN(productImag);
+    realSetNaN(&product->Real);
+    realSetNaN(&product->Imag);
     return;
   }
 
   if((aIsInfinite || bIsInfinite) && (cIsInfinite || dIsInfinite)) { // perform multiplication in polar form
-    setInfiniteComplexAngle((getInfiniteComplexAngle(&a, &b) + getInfiniteComplexAngle(&c, &d)) % 8, productReal, productImag);
+    setInfiniteComplexAngle((getInfiniteComplexAngle(&a, &b) + getInfiniteComplexAngle(&c, &d)) % 8, CPLX(*product));
   }
   // Not sure the following lines are needed
   //else if(aIsInfinite || bIsInfinite || cIsInfinite || dIsInfinite) {
@@ -116,15 +116,15 @@ void mulComplexComplex75(const real_t *factor1Real, const real_t *factor1Imag, c
     realFMA(&b, &d, &p, &t, realContext);                   // RN(p - bd)
     realChangeSign(&b);
     realChangeSign(&p);
-    realFMA(&a, &c, &p, productReal, realContext);          // RN(ac - p)
-    realAdd(productReal, &t, productReal, realContext);     // RN(RN(p - bd) + RN(ac - p))
+    realFMA(&a, &c, &p, &product->Real, realContext);       // RN(ac - p)
+    realAdd(&product->Real, &t, &product->Real, realContext);  // RN(RN(p - bd) + RN(ac - p))
 
     // imaginary part
     realMultiply(&a, &d, &p, realContext);                  // RN(ad)
     realFMA(&b, &c, &p, &t, realContext);                   // RN(bc + p)
     realChangeSign(&p);
-    realFMA(&a, &d, &p, productImag, realContext);          // RN(ad - p)
-    realAdd(productImag, &t, productImag, realContext);     // RN(RN(bc + p) + RN(ad - p))
+    realFMA(&a, &d, &p, &product->Imag, realContext);       // RN(ad - p)
+    realAdd(&product->Imag, &t, &product->Imag, realContext);  // RN(RN(bc + p) + RN(ad - p))
   }
 }
 
@@ -132,7 +132,7 @@ void mulComplexComplex75(const real_t *factor1Real, const real_t *factor1Imag, c
 #if defined(OPTION_CUBIC_159) || defined(OPTION_SQUARE_159) || defined(OPTION_EIGEN_159)
 // This re-write is needed as the mixing of decNumber types cannot deal with the real_t temporary variable withinn mulComplexComplex().
 // The 159 series is needed for 39 digit precision in cuberoots and the cubic formula solver
-void mulComplexComplex159(const real_t *factor1Real, const real_t *factor1Imag, const real_t *factor2Real, const real_t *factor2Imag, real_t *productReal, real_t *productImag, realContext_t *realContext) {
+void mulComplexComplex159(const cplx159_t *factor1, const cplx159_t *factor2, cplx159_t *product, realContext_t *realContext) {
   REAL_T_PTR(a, 159);
   REAL_T_PTR(b, 159);
   REAL_T_PTR(c, 159);
@@ -146,38 +146,29 @@ void mulComplexComplex159(const real_t *factor1Real, const real_t *factor1Imag, 
   realSetZero(d);
   realSetZero(p);
   realSetZero(t);
-  realCopy(factor1Real, a);
-  realCopy(factor1Imag, b);
-  realCopy(factor2Real, c);
-  realCopy(factor2Imag, d);
+  realCopy(&factor1->Real, a);
+  realCopy(&factor1->Imag, b);
+  realCopy(&factor2->Real, c);
+  realCopy(&factor2->Imag, d);
 
   // Real part: ac - bd
   realMultiply(a, c, p, realContext);
   realChangeSign(b);
-  realFMA(b, d, p, productReal, realContext);
+  realFMA(b, d, p, &product->Real, realContext);
   realChangeSign(b);
 
   // Imaginary part: ad + bc
   realMultiply(a, d, p, realContext);
-  realFMA(b, c, p, productImag, realContext);
+  realFMA(b, c, p, &product->Imag, realContext);
+}
+
+
+// mulComplexReal for 159 digit values in a cplx159_t
+void mulComplexReal159(const cplx159_t *factor1, const real_t *factor2, cplx159_t *product, realContext_t *realContext) {
+  realMultiply(&factor1->Real, factor2, &product->Real, realContext);
+  realMultiply(&factor1->Imag, factor2, &product->Imag, realContext);
 }
 #endif //OPTION_CUBIC_159 || OPTION_SQUARE_159 || OPTION_EIGEN_159
-
-
-void mulComplexComplex(const real_t *factor1Real, const real_t *factor1Imag, const real_t *factor2Real, const real_t *factor2Imag, real_t *productReal, real_t *productImag, realContext_t *realContext) {
-  if(realContext->digits <= 75) {
-    mulComplexComplex75(factor1Real, factor1Imag, factor2Real, factor2Imag, productReal, productImag, realContext);
-#if defined(OPTION_CUBIC_159) || defined(OPTION_SQUARE_159) || defined(OPTION_EIGEN_159)
-  }
-  else if(realContext->digits <= 159) {
-    mulComplexComplex159(factor1Real, factor1Imag, factor2Real, factor2Imag, productReal, productImag, realContext);
-#endif //OPTION_CUBIC_159) || OPTION_SQUARE_159 || OPTION_EIGEN_159
-  }
-  else {
-    sprintf(errorMessage, "Exceed digits :mulComplexComplex: %d", (int)(realContext->digits));
-    displayBugScreen(errorMessage);
-  }
-}
 
 
 
@@ -240,9 +231,9 @@ void mulComplexComplex(const real_t *factor1Real, const real_t *factor1Imag, con
 
 
 
-void mulComplexReal(const real_t *factor1Real, const real_t *factor1Imag, const real_t *factor2, real_t *productReal, real_t *productImag, realContext_t *realContext) {
-  realMultiply(factor1Real, factor2, productReal, realContext);
-  realMultiply(factor1Imag, factor2, productImag, realContext);
+void mulComplexReal(const cplx_t *factor1, const real_t *factor2, cplx_t *product, realContext_t *realContext) {
+  realMultiply(&factor1->Real, factor2, &product->Real, realContext);
+  realMultiply(&factor1->Imag, factor2, &product->Imag, realContext);
 }
 
 /******************************************************************************************************************************************************************************************/
@@ -354,11 +345,12 @@ void mulRemaLonI(void) {
  ***********************************************/
 void mulLonICxma(void) {
   complex34Matrix_t matrix, res;
-  real_t y;
+  cplx_t y;
 
-  convertLongIntegerRegisterToReal(REGISTER_Y, &y, &ctxtReal39);
+  convertLongIntegerRegisterToReal(REGISTER_Y, &y.Real, &ctxtReal39);
+  realSetZero(&y.Imag);
   linkToComplexMatrixRegister(REGISTER_X, &matrix);
-  _multiplyComplexMatrix(&matrix, &y, const_0, &res, &ctxtReal39);
+  _multiplyComplexMatrix(&matrix, &y, &res, &ctxtReal39);
   convertComplex34MatrixToComplex34MatrixRegister(&res, REGISTER_X);
   complexMatrixFree(&res);
 }
@@ -373,11 +365,12 @@ void mulLonICxma(void) {
  ***********************************************/
 void mulCxmaLonI(void) {
   complex34Matrix_t matrix, res;
-  real_t y;
+  cplx_t y;
 
-  convertLongIntegerRegisterToReal(REGISTER_X, &y, &ctxtReal39);
+  convertLongIntegerRegisterToReal(REGISTER_X, &y.Real, &ctxtReal39);
+  realSetZero(&y.Imag);
   linkToComplexMatrixRegister(REGISTER_Y, &matrix);
-  _multiplyComplexMatrix(&matrix, &y, const_0, &res, &ctxtReal39);
+  _multiplyComplexMatrix(&matrix, &y, &res, &ctxtReal39);
   convertComplex34MatrixToComplex34MatrixRegister(&res, REGISTER_X);
   complexMatrixFree(&res);
 }
@@ -1114,14 +1107,14 @@ void mulCplxReal(void) {
  * \return void
  ***********************************************/
 void mulCplxCplx(void) {
-  real_t yReal, yImag, xReal, xImag;
+  cplx_t y, x;
 
-  real34ToReal(REGISTER_REAL34_DATA(REGISTER_Y), &yReal);
-  real34ToReal(REGISTER_IMAG34_DATA(REGISTER_Y), &yImag);
-  real34ToReal(REGISTER_REAL34_DATA(REGISTER_X), &xReal);
-  real34ToReal(REGISTER_IMAG34_DATA(REGISTER_X), &xImag);
+  real34ToReal(REGISTER_REAL34_DATA(REGISTER_Y), &y.Real);
+  real34ToReal(REGISTER_IMAG34_DATA(REGISTER_Y), &y.Imag);
+  real34ToReal(REGISTER_REAL34_DATA(REGISTER_X), &x.Real);
+  real34ToReal(REGISTER_IMAG34_DATA(REGISTER_X), &x.Imag);
 
-  mulComplexComplex(&yReal, &yImag, &xReal, &xImag, &xReal, &xImag, &ctxtReal39);
+  mulComplexComplex(&y, &x, &x, &ctxtReal39);
 
-  convertComplexToResultRegister(&xReal, &xImag, REGISTER_X);
+  convertComplexToResultRegister(CPLX(x), REGISTER_X);
 }

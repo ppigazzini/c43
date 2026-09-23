@@ -48,33 +48,32 @@ static void tanCplx(void) {
   // tan(a + ib) = -----------------------------------
   //                cos(a)*cosh(b) - i*sin(a)*sinh(b)
 
-  real_t xReal, xImag;
+  cplx_t x;
 
-  if(!getRegisterAsComplex(REGISTER_X, &xReal, &xImag)) {
+  if(!getRegisterAsComplex(REGISTER_X, CPLX(x))) {
     return;
   }
 
-  TanComplex(&xReal, &xImag, &xReal, &xImag, &ctxtReal51);
+  TanComplex(&x, &x, &ctxtReal51);
 
-  convertComplexToResultRegister(&xReal, &xImag, REGISTER_X);
+  convertComplexToResultRegister(CPLX(x), REGISTER_X);
 }
 
-uint8_t TanComplex(const real_t *xReal, const real_t *xImag, real_t *rReal, real_t *rImag, realContext_t *realContext) {
+uint8_t TanComplex(const cplx_t *x, cplx_t *r, realContext_t *realContext) {
   real_t sina, cosa, sinhb, coshb;
-  real_t numerReal, denomReal;
-  real_t numerImag, denomImag;
+  cplx_t numer, denom;
 
-  C47_WP34S_Cvt2RadSinCosTan(xReal, amRadian, &sina, &cosa, NULL, realContext);
-  WP34S_SinhCosh(xImag, &sinhb, &coshb, realContext);
+  C47_WP34S_Cvt2RadSinCosTan(&x->Real, amRadian, &sina, &cosa, NULL, realContext);
+  WP34S_SinhCosh(&x->Imag, &sinhb, &coshb, realContext);
 
-  realMultiply(&sina, &coshb, &numerReal, realContext);
-  realMultiply(&cosa, &sinhb, &numerImag, realContext);
+  realMultiply(&sina, &coshb, &numer.Real, realContext);
+  realMultiply(&cosa, &sinhb, &numer.Imag, realContext);
 
-  realMultiply(&cosa, &coshb, &denomReal, realContext);
-  realMultiply(&sina, &sinhb, &denomImag, realContext);
-  realChangeSign(&denomImag);
+  realMultiply(&cosa, &coshb, &denom.Real, realContext);
+  realMultiply(&sina, &sinhb, &denom.Imag, realContext);
+  realChangeSign(&denom.Imag);
 
-  divComplexComplex(&numerReal, &numerImag, &denomReal, &denomImag, rReal, rImag, realContext);
+  divComplexComplex(&numer, &denom, r, realContext);
 
   return ERROR_NONE;
 }

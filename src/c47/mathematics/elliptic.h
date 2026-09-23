@@ -48,7 +48,7 @@
    * \param[out] rr real part of result
    * \param[out] ri imaginary part of result
    */
-  void jacobiComplexAm  (const real_t *ur, const real_t *ui, const real_t *m, real_t *rr, real_t *ri, realContext_t *realContext);
+  void jacobiComplexAm  (const cplx_t *u, const real_t *m, cplx_t *r, realContext_t *realContext);
 
   /**
    * Computes <em>sinus amplitudinis</em> for complex argument.
@@ -59,7 +59,7 @@
    * \param[out] rr real part of result
    * \param[out] ri imaginary part of result
    */
-  void jacobiComplexSn  (const real_t *ur, const real_t *ui, const real_t *m, real_t *rr, real_t *ri, realContext_t *realContext);
+  void jacobiComplexSn  (const cplx_t *u, const real_t *m, cplx_t *r, realContext_t *realContext);
 
   /**
    * Computes <em>cosinus amplitudinis</em> for complex argument.
@@ -70,7 +70,7 @@
    * \param[out] rr real part of result
    * \param[out] ri imaginary part of result
    */
-  void jacobiComplexCn  (const real_t *ur, const real_t *ui, const real_t *m, real_t *rr, real_t *ri, realContext_t *realContext);
+  void jacobiComplexCn  (const cplx_t *u, const real_t *m, cplx_t *r, realContext_t *realContext);
 
   /**
    * Computes <em>delta amplitudinis</em> for complex argument.
@@ -81,7 +81,7 @@
    * \param[out] rr real part of result
    * \param[out] ri imaginary part of result
    */
-  void jacobiComplexDn  (const real_t *ur, const real_t *ui, const real_t *m, real_t *rr, real_t *ri, realContext_t *realContext);
+  void jacobiComplexDn  (const cplx_t *u, const real_t *m, cplx_t *r, realContext_t *realContext);
 
   /**
    * Computes complete elliptic integral of the 1st and 2nd kinds.
@@ -104,7 +104,7 @@
    * \param[out] res real part of the result
    * \param[out] resi imaginary part of the result
    */
-  void ellipticPi       (const real_t *n, const real_t *m, real_t *res, real_t *resi, realContext_t *realContext);
+  void ellipticPi       (const real_t *n, const real_t *m, cplx_t *res, realContext_t *realContext);
 
   /**
    * Computes incomplete elliptic integral of the 1st kind F(𝜑 + i 𝜓 | 𝑚).
@@ -115,7 +115,7 @@
    * \param[out] res real part of the result
    * \param[out] resi imaginary part of the result
    */
-  void ellipticF        (const real_t *phi, const real_t *psi, const real_t *m, real_t *res, real_t *resi, realContext_t *realContext);
+  void ellipticF        (const real_t *phi, const real_t *psi, const real_t *m, cplx_t *res, realContext_t *realContext);
 
   /**
    * Computes incomplete elliptic integral of the 2nd kind E(𝜑 + i 𝜓 | 𝑚).
@@ -126,7 +126,7 @@
    * \param[out] res real part of the result
    * \param[out] resi imaginary part of the result
    */
-  void ellipticE        (const real_t *phi, const real_t *psi, const real_t *m, real_t *res, real_t *resi, realContext_t *realContext);
+  void ellipticE        (const real_t *phi, const real_t *psi, const real_t *m, cplx_t *res, realContext_t *realContext);
 
   /**
    * Computes Jacobi zeta function Ζ(𝜑 + i 𝜓 | 𝑚).
@@ -137,6 +137,6 @@
    * \param[out] res real part of the result
    * \param[out] resi imaginary part of the result
    */
-  void jacobiZeta       (const real_t *phi, const real_t *psi, const real_t *m, real_t *res, real_t *resi, realContext_t *realContext);
+  void jacobiZeta       (const real_t *phi, const real_t *psi, const real_t *m, cplx_t *res, realContext_t *realContext);
   #endif // OPTION_ELLIPTIC
 #endif // !ELLIPTIC_H

@@ -172,32 +172,35 @@ static void bessel_asymptotic_large_x(const real_t *alpha, const real_t *x, bool
 // Polynomial U[k] (based on Abramowitz and Stegun, p.366)
 #define NUMBER_OF_COEFF   100
 #define COEFF_BUFFER_SIZE_IN_BLOCKS (REAL_SIZE_IN_BLOCKS(75) * NUMBER_OF_COEFF)
-static void u_k(uint32_t k, const real_t *coeff/*array*/, const real_t *t_r, const real_t *t_i, real_t *res_r, real_t *res_i, realContext_t *realContext) {
-  real_t t_n_r, t_n_i, tmp_r, tmp_i;
+static void u_k(uint32_t k, const real_t *coeff/*array*/, const cplx_t *t, cplx_t *res, realContext_t *realContext) {
+  cplx_t t_n, tmp;
   uint32_t i;
 
-  realCopy(t_r, &t_n_r);
-  realCopy(t_i, &t_n_i);
-  realSetZero(res_r);
-  realSetZero(res_i);
+  realCopy(&t->Real, &t_n.Real);
+  realCopy(&t->Imag, &t_n.Imag);
+  realSetZero(&res->Real);
+  realSetZero(&res->Imag);
   for(i = 1; i < k; ++i) {
-    mulComplexComplex(&t_n_r, &t_n_i, t_r, t_i, &t_n_r, &t_n_i, realContext);
+    mulComplexComplex(&t_n, t, &t_n, realContext);
   }
   for(i = 0; i < NUMBER_OF_COEFF; ++i) {
     if(realIsZero(&coeff[i])) {
       break;
     }
-    mulComplexComplex(&coeff[i], const_0, &t_n_r, &t_n_i, &tmp_r, &tmp_i, realContext);
-    realAdd(res_r, &tmp_r, res_r, realContext), realAdd(res_i, &tmp_i, res_i, realContext);
-    mulComplexComplex(&t_n_r, &t_n_i, t_r, t_i, &t_n_r, &t_n_i, realContext);
-    mulComplexComplex(&t_n_r, &t_n_i, t_r, t_i, &t_n_r, &t_n_i, realContext);
+    realCopy(&coeff[i], &tmp.Real);
+    realSetZero(&tmp.Imag);
+    mulComplexComplex(&tmp, &t_n, &tmp, realContext);
+    realAdd(&res->Real, &tmp.Real, &res->Real, realContext), realAdd(&res->Imag, &tmp.Imag, &res->Imag, realContext);
+    mulComplexComplex(&t_n, t, &t_n, realContext);
+    mulComplexComplex(&t_n, t, &t_n, realContext);
   }
 }
 
 
-static void Sigma_u_k(const real_t *nu, const real_t *t_r, const real_t *t_i, int32_t odd, int32_t even, real_t *res_r, real_t *res_i, realContext_t *realContext) {
+static void Sigma_u_k(const real_t *nu, const cplx_t *t, int32_t odd, int32_t even, cplx_t *res, realContext_t *realContext) {
   real_t *coeff_current, *coeff_deriv, *coeff_next, *coeff_tmpptr = NULL;
-  real_t nu_k, tmp, tmp2, prev_r, prev_i, coeff;
+  real_t prev_r, prev_i, coeff;
+  cplx_t nu_k, tmp;
   uint32_t i, j;
 
   if((coeff_current = allocC47Blocks(COEFF_BUFFER_SIZE_IN_BLOCKS))) {
@@ -205,9 +208,10 @@ static void Sigma_u_k(const real_t *nu, const real_t *t_r, const real_t *t_i, in
       if((coeff_next = allocC47Blocks(COEFF_BUFFER_SIZE_IN_BLOCKS))) {
         realSetZero(&prev_r);
         realSetZero(&prev_i);
-        realCopy(even ? const_1 : const_0, res_r);
-        realSetZero(res_i);
-        realCopy(nu, &nu_k);
+        realCopy(even ? const_1 : const_0, &res->Real);
+        realSetZero(&res->Imag);
+        realCopy(nu, &nu_k.Real);
+        realSetZero(&nu_k.Imag);
 
         realDivide(const_3, const_24, &coeff_current[0], realContext);
         realDivide(const_5, const_24, &coeff_current[1], realContext);
@@ -223,30 +227,30 @@ static void Sigma_u_k(const real_t *nu, const real_t *t_r, const real_t *t_i, in
 
         for(i = 1; i < NUMBER_OF_COEFF; ++i) {
          if(((i % 2 == 1) && odd) || ((i % 2 == 0) && even)) {
-           u_k(i, coeff_current, t_r, t_i, &tmp, &tmp2, realContext);
-           divComplexComplex(&tmp, &tmp2, &nu_k, const_0, &tmp, &tmp2, realContext);
-           if((!realIsSpecial(&tmp)) && !realIsSpecial(&tmp2)) {
+           u_k(i, coeff_current, t, &tmp, realContext);
+           divComplexComplex(&tmp, &nu_k, &tmp, realContext);
+           if((!realIsSpecial(&tmp.Real)) && !realIsSpecial(&tmp.Imag)) {
              int32ToReal((i % 2 == 1) ? odd : even, &coeff);
-             realMultiply(&tmp, &coeff, &tmp, realContext);
-             realMultiply(&tmp2, &coeff, &tmp2, realContext);
-             realAdd(res_r, &tmp, res_r, realContext);
-             realAdd(res_i, &tmp2, res_i, realContext);
+             realMultiply(&tmp.Real, &coeff, &tmp.Real, realContext);
+             realMultiply(&tmp.Imag, &coeff, &tmp.Imag, realContext);
+             realAdd(&res->Real, &tmp.Real, &res->Real, realContext);
+             realAdd(&res->Imag, &tmp.Imag, &res->Imag, realContext);
            }
-           realSetOne(&tmp);
-           tmp.exponent -= 73;
-           if(WP34S_RelativeError(res_r, &prev_r, &tmp, realContext) && WP34S_RelativeError(res_i, &prev_i, &tmp, realContext)) {
+           realSetOne(&tmp.Real);
+           tmp.Real.exponent -= 73;
+           if(WP34S_RelativeError(&res->Real, &prev_r, &tmp.Real, realContext) && WP34S_RelativeError(&res->Imag, &prev_i, &tmp.Real, realContext)) {
              break;
            }
-           realCopy(res_r, &prev_r);
-           realCopy(res_i, &prev_i);
+           realCopy(&res->Real, &prev_r);
+           realCopy(&res->Imag, &prev_i);
          }
 
          // for the next iteration
-         realMultiply(&nu_k, nu, &nu_k, realContext);
+         realMultiply(&nu_k.Real, nu, &nu_k.Real, realContext);
 
          for(j = 0; j < NUMBER_OF_COEFF; ++j) { // coefficients of the derivative
-           int32ToReal(i + j * 2, &tmp);
-           realMultiply(&coeff_current[j], &tmp, &coeff_deriv[j], realContext);
+           int32ToReal(i + j * 2, &tmp.Real);
+           realMultiply(&coeff_current[j], &tmp.Real, &coeff_deriv[j], realContext);
            if(realIsZero(&coeff_deriv[j])) {
              break;
            }
@@ -283,15 +287,15 @@ static void Sigma_u_k(const real_t *nu, const real_t *t_r, const real_t *t_i, in
            }
          }
          for(j = 0; j < NUMBER_OF_COEFF; ++j) { // integrate
-           int32ToReal(i + j * 2 + 1, &tmp);
-           realDivide(&coeff_current[j], &tmp, &coeff_deriv[j], realContext);
+           int32ToReal(i + j * 2 + 1, &tmp.Real);
+           realDivide(&coeff_current[j], &tmp.Real, &coeff_deriv[j], realContext);
            if(realIsZero(&coeff_deriv[j])) {
              break;
            }
          }
          for(j = 0; j < NUMBER_OF_COEFF; ++j) { // 1/8
-           realDivide(&coeff_deriv[j], const_8, &tmp, realContext);
-           realAdd(&coeff_next[j], &tmp, &coeff_next[j], realContext);
+           realDivide(&coeff_deriv[j], const_8, &tmp.Real, realContext);
+           realAdd(&coeff_next[j], &tmp.Real, &coeff_next[j], realContext);
            if(realIsZero(&coeff_deriv[j])) {
              break;
            }
@@ -324,7 +328,8 @@ static void Sigma_u_k(const real_t *nu, const real_t *t_r, const real_t *t_i, in
 
 // Debye's asymptotic expansion (based on Abramowitz and Stegun, p.366)
 static void bessel_asymptotic_large_order_hyp(const real_t *nu, const real_t *x, bool_t is_y, real_t *res, realContext_t *realContext) {
-  real_t alpha, tanh_alpha, coefficient, itrval, t, tmp;
+  real_t alpha, tanh_alpha, coefficient, tmp;
+  cplx_t itrval, t;
 
   // nu * sech(alpha) = nu / cosh(alpha) = x
   realDivide(nu, x, &alpha, realContext);
@@ -348,13 +353,15 @@ static void bessel_asymptotic_large_order_hyp(const real_t *nu, const real_t *x,
   realSquareRoot(&tmp, &tmp, realContext);
   realDivide(&coefficient, &tmp, &coefficient, realContext);
 
-  realDivide(const_1, &tanh_alpha, &t, realContext);
-  Sigma_u_k(nu, &t, const_0, is_y ? -1 : 1, 1, &itrval, &tmp, realContext);
-  realMultiply(&coefficient, &itrval, res, realContext);
+  realDivide(const_1, &tanh_alpha, &t.Real, realContext);
+  realSetZero(&t.Imag);
+  Sigma_u_k(nu, &t, is_y ? -1 : 1, 1, &itrval, realContext);
+  realMultiply(&coefficient, &itrval.Real, res, realContext);
 }
 
 static void bessel_asymptotic_large_order_trig(const real_t *nu, const real_t *x, bool_t is_y, real_t *res, realContext_t *realContext) {
-  real_t beta, sin_beta, cos_beta, tan_beta, cot_beta, coefficient, psi, sin_psi, cos_psi, lr, li, mr, mi;
+  real_t beta, sin_beta, cos_beta, tan_beta, coefficient, psi, sin_psi, cos_psi;
+  cplx_t t, l, m;
 
   // nu * sec(beta) = nu / cos(beta) = x
   realDivide(nu, x, &cos_beta, realContext);
@@ -383,18 +390,20 @@ static void bessel_asymptotic_large_order_trig(const real_t *nu, const real_t *x
     C47_WP34S_SinCosTanTaylor(&psi, false, &sin_psi, &cos_psi, NULL, realContext);
   }
 
-  realDivide(const_1, &tan_beta, &cot_beta, realContext);
-  Sigma_u_k(nu, const_0, &cot_beta, 0, 1, &lr, &li, realContext);
-  Sigma_u_k(nu, const_0, &cot_beta, 1, 0, &mr, &mi, realContext);
-  mulComplexComplex(&mr, &mi, const_0, const__1, &mr, &mi, realContext);
-  // li == mi == 0 ?
+  realSetZero(&t.Real);
+  realDivide(const_1, &tan_beta, &t.Imag, realContext);        // t = i.cot(beta)
+  Sigma_u_k(nu, &t, 0, 1, &l, realContext);
+  Sigma_u_k(nu, &t, 1, 0, &m, realContext);
+  realCopy(const__1, &t.Imag);                                  // t = -i
+  mulComplexComplex(&m, &t, &m, realContext);
+  // l.Imag == m.Imag == 0 ?
 
-  realMultiply(&lr, &cos_psi, &lr, realContext);
-  realMultiply(&mr, &sin_psi, &mr, realContext);
+  realMultiply(&l.Real, &cos_psi, &l.Real, realContext);
+  realMultiply(&m.Real, &sin_psi, &m.Real, realContext);
   if(is_y) {
-    realChangeSign(&mr);
+    realChangeSign(&m.Real);
   }
-  realAdd(&lr, &mr, res, realContext);
+  realAdd(&l.Real, &m.Real, res, realContext);
   realMultiply(res, &coefficient, res, realContext);
 }
 

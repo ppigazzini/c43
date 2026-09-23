@@ -12,31 +12,30 @@ static void arctanhCplx(void) {
   // arctanh(a + i b) = - * ln( ------------ )
   //                    2       1 - (a + ib)
 
-  real_t numerReal, denomReal;
-  real_t numerImag, denomImag;
+  cplx_t numer, denom;
 
-  if(!getRegisterAsComplex(REGISTER_X, &denomImag, &numerImag)) {
+  if(!getRegisterAsComplex(REGISTER_X, &denom.Imag, &numer.Imag)) {
     return;
   }
 
   // numer = 1 + (a + ib)
-  realAdd(&denomImag, const_1, &numerReal, &ctxtReal39);
+  realAdd(&denom.Imag, const_1, &numer.Real, &ctxtReal39);
 
   // denom = 1 - (a + ib)
-  realSubtract(const_1, &denomImag, &denomReal, &ctxtReal39);
-  realMinus(&numerImag, &denomImag, &ctxtReal39);
+  realSubtract(const_1, &denom.Imag, &denom.Real, &ctxtReal39);
+  realMinus(&numer.Imag, &denom.Imag, &ctxtReal39);
 
   // numer = (1 + (a + ib)) / (1 - (a + ib)
-  divComplexComplex(&numerReal, &numerImag, &denomReal, &denomImag, &numerReal, &numerImag, &ctxtReal39);
+  divComplexComplex(&numer, &denom, &numer, &ctxtReal39);
 
   // numer = ln((1 + (a + ib)) / (1 - (a + ib))
-  lnComplex(&numerReal, &numerImag, &numerReal, &numerImag, &ctxtReal39);
+  lnComplex(&numer, &numer, &ctxtReal39);
 
   // 1/2 * ln((1 + (a + ib)) / (1 - (a + ib))
-  realMultiply(&numerReal, const_1on2, &numerReal, &ctxtReal39);
-  realMultiply(&numerImag, const_1on2, &numerImag, &ctxtReal39);
+  realMultiply(&numer.Real, const_1on2, &numer.Real, &ctxtReal39);
+  realMultiply(&numer.Imag, const_1on2, &numer.Imag, &ctxtReal39);
 
-  convertComplexToResultRegister(&numerReal, &numerImag, REGISTER_X);
+  convertComplexToResultRegister(CPLX(numer), REGISTER_X);
 }
 
 

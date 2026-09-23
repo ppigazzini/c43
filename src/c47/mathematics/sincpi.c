@@ -8,38 +8,40 @@
 
 #include "c47.h"
 
-void sincpiComplex(const real_t *real, const real_t *imag, real_t *resReal, real_t *resImag, realContext_t *realContext) {
+void sincpiComplex(const cplx_t *z, cplx_t *res, realContext_t *realContext) {
   // sin(a + ib) = sin(a)*cosh(b) + i*cos(a)*sinh(b)
   // sinc(a + ib) = sin(a + ib) / (a + ib), for the allowable conditions
-  real_t rr, ii, rmdr;
+  real_t rmdr;
+  cplx_t x;
 
-  realCopy(real, &rr);
-  realCopy(imag, &ii);
-  realDivideRemainder(&rr, const_1, &rmdr, realContext);
+  realCopy(&z->Real, &x.Real);
+  realCopy(&z->Imag, &x.Imag);
+  realDivideRemainder(&x.Real, const_1, &rmdr, realContext);
 
-  if(realIsZero(&rr) && realIsZero(&ii)) {
-    realSetOne(resReal);
-    realSetZero(resImag);
+  if(realIsZero(&x.Real) && realIsZero(&x.Imag)) {
+    realSetOne(&res->Real);
+    realSetZero(&res->Imag);
   }
-  else if(realIsZero(&rmdr) && realIsZero(&ii)) {
-    realSetZero(resReal);
-    realSetZero(resImag);
+  else if(realIsZero(&rmdr) && realIsZero(&x.Imag)) {
+    realSetZero(&res->Real);
+    realSetZero(&res->Imag);
   }
   else {
-    real_t sina, cosa, sinhb, coshb, sinR, sinImag;
+    real_t sina, cosa, sinhb, coshb;
+    cplx_t sinZ;
 
-    realMultiply(&rr, const39_pi, &rr, realContext);
-    realMultiply(&ii, const39_pi, &ii, realContext);
+    realMultiply(&x.Real, const39_pi, &x.Real, realContext);
+    realMultiply(&x.Imag, const39_pi, &x.Imag, realContext);
 
-    C47_WP34S_Cvt2RadSinCosTan(&rr, amRadian, &sina, &cosa, NULL, realContext);
-    WP34S_SinhCosh(&ii, &sinhb, &coshb, realContext);
+    C47_WP34S_Cvt2RadSinCosTan(&x.Real, amRadian, &sina, &cosa, NULL, realContext);
+    WP34S_SinhCosh(&x.Imag, &sinhb, &coshb, realContext);
 
-    realMultiply(&sina, &coshb, resReal, realContext);
-    realMultiply(&cosa, &sinhb, resImag, realContext);
+    realMultiply(&sina, &coshb, &res->Real, realContext);
+    realMultiply(&cosa, &sinhb, &res->Imag, realContext);
 
-    realCopy(resReal, &sinR);
-    realCopy(resImag, &sinImag);
-    divComplexComplex(&sinR, &sinImag, &rr, &ii, resReal, resImag, realContext);
+    realCopy(&res->Real, &sinZ.Real);
+    realCopy(&res->Imag, &sinZ.Imag);
+    divComplexComplex(&sinZ, &x, res, realContext);
   }
 }
 
@@ -88,15 +90,15 @@ static void sincpiReal(void) {
 
 
 static void sincpiCplx(void) {
-  real_t zReal, zImag;
+  cplx_t z;
 
-  if(!getRegisterAsComplex(REGISTER_X, &zReal, &zImag)) {
+  if(!getRegisterAsComplex(REGISTER_X, CPLX(z))) {
     return;
   }
 
-  sincpiComplex(&zReal, &zImag, &zReal, &zImag, &ctxtReal39);
+  sincpiComplex(&z, &z, &ctxtReal39);
 
-  convertComplexToResultRegister(&zReal, &zImag, REGISTER_X);
+  convertComplexToResultRegister(CPLX(z), REGISTER_X);
 }
 
 

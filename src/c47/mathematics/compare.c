@@ -812,25 +812,26 @@ void fnXAlmostEqual(uint16_t regist) {
 #undef COMPARE_MODE_GREATER_EQUAL
 
 void fnIsConverged(uint16_t mode) {
-  real_t xReal, xImag, yReal, yImag, tol;
+  real_t tol;
+  cplx_t x, y;
   bool_t isComplex = false;
 
   convergenceTolerence(&tol);
-  if(!getRegisterAsComplexOrReal(REGISTER_X, &xReal, &xImag, &isComplex) || !getRegisterAsComplexOrReal(REGISTER_Y, &yReal, &yImag, &isComplex)) {
+  if(!getRegisterAsComplexOrReal(REGISTER_X, CPLX(x), &isComplex) || !getRegisterAsComplexOrReal(REGISTER_Y, CPLX(y), &isComplex)) {
     compareTypeError(REGISTER_Y);
     return;
   }
 
-  if(realIsNaN(&xReal) || realIsNaN(&yReal) || realIsNaN(&xImag) || realIsNaN(&yImag)) {
+  if(realIsNaN(&x.Real) || realIsNaN(&y.Real) || realIsNaN(&x.Imag) || realIsNaN(&y.Imag)) {
     SET_TI_TRUE_FALSE((mode & 0x4) != 0);
   }
-  else if(realIsInfinite(&xReal) || realIsInfinite(&yReal) || realIsInfinite(&xImag) || realIsInfinite(&yImag)) {
+  else if(realIsInfinite(&x.Real) || realIsInfinite(&y.Real) || realIsInfinite(&x.Imag) || realIsInfinite(&y.Imag)) {
     SET_TI_TRUE_FALSE((mode & 0x2) != 0);
   }
   else if(mode & 0x01) {
-    SET_TI_TRUE_FALSE(isComplex ? WP34S_ComplexAbsError(&xReal, &xImag, &yReal, &yImag, &tol, &ctxtReal39) : WP34S_AbsoluteError(&xReal, &yReal, &tol, &ctxtReal39));
+    SET_TI_TRUE_FALSE(isComplex ? WP34S_ComplexAbsError(&x, &y, &tol, &ctxtReal39) : WP34S_AbsoluteError(&x.Real, &y.Real, &tol, &ctxtReal39));
   }
   else {
-    SET_TI_TRUE_FALSE(isComplex ? WP34S_ComplexRelativeError(&xReal, &xImag, &yReal, &yImag, &tol, &ctxtReal39) : WP34S_RelativeError(&xReal, &yReal, &tol, &ctxtReal39));
+    SET_TI_TRUE_FALSE(isComplex ? WP34S_ComplexRelativeError(&x, &y, &tol, &ctxtReal39) : WP34S_RelativeError(&x.Real, &y.Real, &tol, &ctxtReal39));
   }
 }

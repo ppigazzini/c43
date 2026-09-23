@@ -44,26 +44,27 @@ static void magnitudeReal(void) {
 }
 
 static void magnitudeCplx(void) {
-  real_t a, b, c;
+  real_t c;
+  cplx_t a;
 
-  if(getRegisterAsComplex(REGISTER_X, &a, &b)) {
-    complexMagnitude(&a, &b, &c, &ctxtReal39);
+  if(getRegisterAsComplex(REGISTER_X, CPLX(a))) {
+    complexMagnitude(&a, &c, &ctxtReal39);
     convertRealToResultRegister(&c, REGISTER_X, amNone);
   }
 }
 
-void complexMagnitude2(const real_t *a, const real_t *b, real_t *c, realContext_t *realContext) {
+void complexMagnitude2(const cplx_t *a, real_t *c, realContext_t *realContext) {
   real_t t;
 
-  realMultiply(a, a, &t, realContext);
-  realFMA(b, b, &t, c, realContext);
+  realMultiply(&a->Real, &a->Real, &t, realContext);
+  realFMA(&a->Imag, &a->Imag, &t, c, realContext);
 }
 
 
-void complexMagnitude(const real_t *a, const real_t *b, real_t *c, realContext_t *realContext) {
+void complexMagnitude(const cplx_t *a, real_t *c, realContext_t *realContext) {
   real_t u;
 
-  complexMagnitude2(a, b, &u, realContext);
+  complexMagnitude2(a, &u, realContext);
   realSquareRoot(&u, c, realContext);
 }
 

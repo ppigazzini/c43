@@ -21,15 +21,15 @@ static void arcsinhReal(void) {
 
 
 static void arcsinhCplx(void) {
-  real_t xReal, xImag, rReal, rImag;
+  cplx_t x, r;
 
-  if(!getRegisterAsComplex(REGISTER_X, &xReal, &xImag)) {
+  if(!getRegisterAsComplex(REGISTER_X, CPLX(x))) {
     return;
   }
 
-  ArcsinhComplex(&xReal, &xImag, &rReal, &rImag, &ctxtReal39);
+  ArcsinhComplex(&x, &r, &ctxtReal39);
 
-  convertComplexToResultRegister(&rReal, &rImag, REGISTER_X);
+  convertComplexToResultRegister(CPLX(r), REGISTER_X);
 }
 
 
@@ -45,41 +45,41 @@ uint8_t ArcsinhReal(const real_t *x, real_t *res, realContext_t *realContext) {
 }
 
 
-uint8_t ArcsinhComplex(const real_t *xReal, const real_t *xImag, real_t *rReal, real_t *rImag, realContext_t *realContext) {
+uint8_t ArcsinhComplex(const cplx_t *x, cplx_t *r, realContext_t *realContext) {
   real_t a, b;
 
-  realCopy(xReal, &a);
-  realCopy(xImag, &b);
+  realCopy(&x->Real, &a);
+  realCopy(&x->Imag, &b);
 
   // arcsinh(z) = ln(z + sqrt(z� + 1))
   // calculate z�   real part
-  realMultiply(&b, &b, rReal, realContext);
-  realChangeSign(rReal);
-  realFMA(&a, &a, rReal, rReal, realContext);
+  realMultiply(&b, &b, &r->Real, realContext);
+  realChangeSign(&r->Real);
+  realFMA(&a, &a, &r->Real, &r->Real, realContext);
 
   // calculate z�   imaginary part
-  realMultiply(&a, &b, rImag, realContext);
-  realMultiply(rImag, const_2, rImag, realContext);
+  realMultiply(&a, &b, &r->Imag, realContext);
+  realMultiply(&r->Imag, const_2, &r->Imag, realContext);
 
   // calculate z� + 1
-  realAdd(rReal, const_1, rReal, realContext);
+  realAdd(&r->Real, const_1, &r->Real, realContext);
 
   // calculate sqrt(z� + 1)
-  realRectangularToPolar(rReal, rImag, rReal, rImag, realContext);
-  realSquareRoot(rReal, rReal, realContext);
-  realMultiply(rImag, const_1on2, rImag, realContext);
-  realPolarToRectangular(rReal, rImag, rReal, rImag, realContext);
+  realRectangularToPolar(CPLX(*r), CPLX(*r), realContext);
+  realSquareRoot(&r->Real, &r->Real, realContext);
+  realMultiply(&r->Imag, const_1on2, &r->Imag, realContext);
+  realPolarToRectangular(CPLX(*r), CPLX(*r), realContext);
 
   // calculate z + sqrt(z� + 1)
-  realAdd(&a, rReal, rReal, realContext);
-  realAdd(&b, rImag, rImag, realContext);
+  realAdd(&a, &r->Real, &r->Real, realContext);
+  realAdd(&b, &r->Imag, &r->Imag, realContext);
 
   // calculate ln(z + sqtr(z� + 1))
-  realRectangularToPolar(rReal, rImag, &a, &b, realContext);
+  realRectangularToPolar(CPLX(*r), &a, &b, realContext);
   WP34S_Ln(&a, &a, realContext);
 
-  realCopy(&a, rReal);
-  realCopy(&b, rImag);
+  realCopy(&a, &r->Real);
+  realCopy(&b, &r->Imag);
 
   return ERROR_NONE;
 }

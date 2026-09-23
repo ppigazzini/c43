@@ -44,11 +44,11 @@ static void squareReal(void) {
 }
 
 static void squareCplx(void) {
-  real_t a, b;
+  cplx_t a;
 
-  if(getRegisterAsComplex(REGISTER_X, &a, &b)) {
-    mulComplexComplex(&a, &b, &a, &b, &a, &b, &ctxtReal39);
-    convertComplexToResultRegister(&a, &b, REGISTER_X);
+  if(getRegisterAsComplex(REGISTER_X, CPLX(a))) {
+    mulComplexComplex(&a, &a, &a, &ctxtReal39);
+    convertComplexToResultRegister(CPLX(a), REGISTER_X);
   }
 }
 

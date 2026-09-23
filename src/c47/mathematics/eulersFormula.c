@@ -7,21 +7,21 @@
 
 #include "c47.h"
 
-void eulersFormula(const real_t *inReal, const real_t *inImag, real_t *outReal, real_t *outImag, realContext_t *ctxt) {
-  real_t zReal, zImag;
+void eulersFormula(const cplx_t *in, cplx_t *out, realContext_t *ctxt) {
+  cplx_t z;
 
-  mulComplexi(inReal, inImag, &zReal, &zImag);
-  expComplex(&zReal, &zImag, outReal, outImag, ctxt);
+  mulComplexi(in, &z);
+  expComplex(&z, out, ctxt);
 }
 
 static void eulersFormulaCplx(void) {
-  real_t zReal, zImag;
+  cplx_t z;
 
-  if(!getRegisterAsComplex(REGISTER_X, &zReal, &zImag)) {
+  if(!getRegisterAsComplex(REGISTER_X, CPLX(z))) {
     return;
   }
 
-  if( (realIsInfinite(&zReal) || (realIsInfinite(&zImag))) ) {
+  if( (realIsInfinite(&z.Real) || (realIsInfinite(&z.Imag))) ) {
     if(!getSystemFlag(FLAG_SPCRES)) {
       displayCalcErrorMessage(ERROR_ARG_EXCEEDS_FUNCTION_DOMAIN, ERR_REGISTER_LINE);
       #if (EXTRA_INFO_ON_CALC_ERROR == 1)
@@ -33,8 +33,8 @@ static void eulersFormulaCplx(void) {
     goto end;
   }
 
-  eulersFormula(&zReal, &zImag, &zReal, &zImag, &ctxtReal39);
-  convertComplexToResultRegister(&zReal, &zImag, REGISTER_X);
+  eulersFormula(&z, &z, &ctxtReal39);
+  convertComplexToResultRegister(CPLX(z), REGISTER_X);
 
 end:
   fnSetFlag(FLAG_CPXRES);
@@ -42,15 +42,15 @@ end:
 }
 
 static void eulersFormulaReal(void) {
-  real_t c, i;
+  cplx_t c;
   angularMode_t xAngularMode;
   const uint32_t type = getRegisterDataType(REGISTER_X);
 
-  if(!getRegisterAsReal(REGISTER_X, &c)) {
+  if(!getRegisterAsReal(REGISTER_X, &c.Real)) {
     return;
   }
 
-  if(realIsInfinite(&c) && !getSystemFlag(FLAG_SPCRES)) {
+  if(realIsInfinite(&c.Real) && !getSystemFlag(FLAG_SPCRES)) {
     displayCalcErrorMessage(ERROR_ARG_EXCEEDS_FUNCTION_DOMAIN, ERR_REGISTER_LINE);
     #if (EXTRA_INFO_ON_CALC_ERROR == 1)
       moreInfoOnError("In function eulersFormulaReal:", "cannot use " STD_PLUS_MINUS STD_INFINITY " as X input when flag SPCRES is not set", NULL, NULL);
@@ -61,13 +61,14 @@ static void eulersFormulaReal(void) {
   if(type == dtReal34) {
     xAngularMode = getRegisterAngularMode(REGISTER_X);
     if(xAngularMode != amNone) {
-      convertAngleFromTo(&c, xAngularMode, amRadian, &ctxtReal39);
+      convertAngleFromTo(&c.Real, xAngularMode, amRadian, &ctxtReal39);
     }
   }
 
-  eulersFormula(&c, const_0, &c, &i, &ctxtReal39);
+  realSetZero(&c.Imag);
+  eulersFormula(&c, &c, &ctxtReal39);
 
-  convertComplexToResultRegister(&c, &i, REGISTER_X);
+  convertComplexToResultRegister(CPLX(c), REGISTER_X);
   fnSetFlag(FLAG_CPXRES);
   fnRefreshState();
 }

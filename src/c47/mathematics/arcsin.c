@@ -8,15 +8,15 @@
 #include "c47.h"
 
 static void arcsinCplx(void) {
-  real_t xReal, xImag, rReal, rImag;
+  cplx_t x, r;
 
-  if(!getRegisterAsComplex(REGISTER_X, &xReal, &xImag)) {
+  if(!getRegisterAsComplex(REGISTER_X, CPLX(x))) {
     return;
   }
 
-  ArcsinComplex(&xReal, &xImag, &rReal, &rImag, &ctxtReal39);
+  ArcsinComplex(&x, &r, &ctxtReal39);
 
-  convertComplexToResultRegister(&rReal, &rImag, REGISTER_X);
+  convertComplexToResultRegister(CPLX(r), REGISTER_X);
 }
 
 static void arcsinReal(void) {
@@ -52,29 +52,23 @@ static void arcsinReal(void) {
 }
 
 
-uint8_t ArcsinComplex(const real_t *xReal, const real_t *xImag, real_t *rReal, real_t *rImag, realContext_t *realContext) {
-  real_t a, b;
-
-  realCopy(xReal, &a);
-  realCopy(xImag, &b);
+uint8_t ArcsinComplex(const cplx_t *x, cplx_t *r, realContext_t *realContext) {
+  cplx_t a;
 
   // arcsin(z) = -i.ln(iz + sqrt(1 - z²))
   // calculate sqrt(1 - z²)
-  realChangeSign(&b);
-  sqrt1Px2Complex(&b, &a, rReal, rImag, realContext);
+  mulComplexi(x, &a);
+  sqrt1Px2Complex(&a, r, realContext);
 
   // calculate iz + sqrt(1 - z²)
-  realAdd(rReal, &b, rReal, realContext);
-  realAdd(rImag, &a, rImag, realContext);
+  addComplex(r, &a, r, realContext);
 
   // calculate ln(iz + sqrt(1 - z²))
-  lnComplex(rReal, rImag, &a, &b, realContext);
+  lnComplex(r, &a, realContext);
 
   // calculate = -i.ln(iz + sqrt(1 - z²))
-  realChangeSign(&a);
-
-  realCopy(&b, rReal);
-  realCopy(&a, rImag);
+  chsComplex(&a);
+  mulComplexi(&a, r);
 
   return ERROR_NONE;
 }

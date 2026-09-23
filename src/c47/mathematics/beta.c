@@ -11,11 +11,11 @@
   void fnBeta(uint16_t unusedButMandatoryParameter) {;}
 
 #else //OPTION_ZETA_BETA
-static bool_t complexBeta(real_t *xReal, real_t *xImag, real_t *yReal, real_t *yImag, real_t *rReal, real_t *rImag, realContext_t *realContext) {
+static bool_t complexBeta(cplx_t *x, cplx_t *y, cplx_t *r, realContext_t *realContext) {
   // Beta(x, y) := Gamma(x) * Gamma(y) / Gamma(x+y)
-  real_t tReal, tImag;
+  cplx_t t;
 
-  if(realCompareLessEqual(xReal, const_0)) {
+  if(realCompareLessEqual(&x->Real, const_0)) {
     displayCalcErrorMessage(ERROR_INVALID_DATA_TYPE_FOR_OP, ERR_REGISTER_LINE);
     #if (EXTRA_INFO_ON_CALC_ERROR == 1)
       sprintf(errorMessage, "cannot calculate Beta of (%s, %s) with Re(x)<=0", getRegisterDataTypeName(REGISTER_Y, true, false), getRegisterDataTypeName(REGISTER_X, true, false));
@@ -23,7 +23,7 @@ static bool_t complexBeta(real_t *xReal, real_t *xImag, real_t *yReal, real_t *y
     #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
     return false;
   }
-  else if(realCompareLessEqual(yReal, const_0)) {
+  else if(realCompareLessEqual(&y->Real, const_0)) {
     displayCalcErrorMessage(ERROR_INVALID_DATA_TYPE_FOR_OP, ERR_REGISTER_LINE);
     #if (EXTRA_INFO_ON_CALC_ERROR == 1)
       sprintf(errorMessage, "cannot calculate Beta of (%s, %s with Re(y)<=0", getRegisterDataTypeName(REGISTER_Y, true, false), getRegisterDataTypeName(REGISTER_X, true, false));
@@ -32,18 +32,18 @@ static bool_t complexBeta(real_t *xReal, real_t *xImag, real_t *yReal, real_t *y
     return false;
   }
 
-  WP34S_ComplexGamma(xReal, xImag, &tReal, &tImag, realContext);              // t = Gamma(x)
-  WP34S_ComplexGamma(yReal, yImag, rReal, rImag, realContext);                // r = Gamma(y)
+  WP34S_ComplexGamma(x, &t, realContext);                                     // t = Gamma(x)
+  WP34S_ComplexGamma(y, r, realContext);                                      // r = Gamma(y)
 
-  mulComplexComplex(rReal, rImag, &tReal, &tImag, rReal, rImag, realContext); // r = Gamma(x) * Gamma(y)
+  mulComplexComplex(r, &t, r, realContext);                                   // r = Gamma(x) * Gamma(y)
 
-  realAdd(xReal, yReal, &tReal, realContext);                             // t = x + y
-  realAdd(xImag, yImag, &tImag, realContext);
+  realAdd(&x->Real, &y->Real, &t.Real, realContext);                      // t = x + y
+  realAdd(&x->Imag, &y->Imag, &t.Imag, realContext);
 
-  WP34S_ComplexGamma(&tReal, &tImag, &tReal, &tImag, realContext);            // t = Gamma(x + y);
-  divComplexComplex(rReal, rImag, &tReal, &tImag, rReal, rImag, realContext); // r = Gamma(x) * Gamma(y) / Gamma(x + y);
+  WP34S_ComplexGamma(&t, &t, realContext);                                    // t = Gamma(x + y);
+  divComplexComplex(r, &t, r, realContext);                                   // r = Gamma(x) * Gamma(y) / Gamma(x + y);
 
-  if(realIsNaN(rImag) || realIsNaN(rReal)) {
+  if(realIsNaN(&r->Imag) || realIsNaN(&r->Real)) {
     displayCalcErrorMessage(ERROR_OUT_OF_RANGE, ERR_REGISTER_LINE);
     #if (EXTRA_INFO_ON_CALC_ERROR == 1)
       sprintf(errorMessage, "cannot calculate Beta of (%s, %s) out of range", getRegisterDataTypeName(REGISTER_Y, true, false), getRegisterDataTypeName(REGISTER_X, true, false));
@@ -100,14 +100,14 @@ static bool_t realBeta(real_t *x, real_t *y, real_t *r, realContext_t *realConte
 
 
 static void betaComplex(void) {
-  real_t xReal, xImag, yReal, yImag, rReal, rImag;
+  cplx_t x, y, r;
 
-  if(!getRegisterAsComplex(REGISTER_X, &xReal, &xImag) || !getRegisterAsComplex(REGISTER_Y, &yReal, &yImag)) {
+  if(!getRegisterAsComplex(REGISTER_X, CPLX(x)) || !getRegisterAsComplex(REGISTER_Y, CPLX(y))) {
     return;
   }
 
-  if(complexBeta(&xReal, &xImag, &yReal, &yImag, &rReal, &rImag, &ctxtReal75)) {
-    convertComplexToResultRegister(&rReal, &rImag, REGISTER_X);
+  if(complexBeta(&x, &y, &r, &ctxtReal75)) {
+    convertComplexToResultRegister(CPLX(r), REGISTER_X);
   }
 }
 

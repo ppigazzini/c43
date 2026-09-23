@@ -52,12 +52,12 @@ static void cubeReal(void) {
 }
 
 static void cubeCplx(void) {
-  real_t a, b, realSquare, imagSquare;
+  cplx_t a, square;
 
-  if(getRegisterAsComplex(REGISTER_X, &a, &b)) {
-    mulComplexComplex(&a, &b, &a, &b, &realSquare, &imagSquare, &ctxtReal39);
-    mulComplexComplex(&realSquare, &imagSquare, &a, &b, &a, &b, &ctxtReal39);
-    convertComplexToResultRegister(&a, &b, REGISTER_X);
+  if(getRegisterAsComplex(REGISTER_X, CPLX(a))) {
+    mulComplexComplex(&a, &a, &square, &ctxtReal39);
+    mulComplexComplex(&square, &a, &a, &ctxtReal39);
+    convertComplexToResultRegister(CPLX(a), REGISTER_X);
   }
 }
 

@@ -8,5 +8,5 @@
   #define DOT_H
 
   void fnDot(uint16_t unusedButMandatoryParameter);
-  void dotCplx    (const real_t *xReal, const real_t *xImag, const real_t *yReal, const real_t *yImag, real_t *rReal, realContext_t *realContext);
+  void dotCplx    (const cplx_t *x, const cplx_t *y, real_t *rReal, realContext_t *realContext);
 #endif // !DOT_H

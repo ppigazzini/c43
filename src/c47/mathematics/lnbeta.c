@@ -94,23 +94,23 @@ static void _lnGammaComplex(real_t *xReal, real_t *rReal, real_t *rImag, realCon
 
 
 #if defined(OPTION_ZETA_BETA)
-static void _lnBetaComplex(real_t *xReal, real_t *xImag, real_t *yReal, real_t *yImag, real_t *rReal, real_t *rImag, realContext_t *realContext) {
+static void _lnBetaComplex(cplx_t *x, cplx_t *y, cplx_t *r, realContext_t *realContext) {
   // LnBeta(x, y) := LnGamma(x) + LnGamma(y) - LnGamma(x+y)
-  real_t tReal, tImag;
+  cplx_t t;
 
-  complexLnGamma(xReal, xImag, &tReal, &tImag, realContext); // t = LnGamma(x)
-  complexLnGamma(yReal, yImag, rReal, rImag, realContext);   // r = LnGamma(y)
+  complexLnGamma(x, &t, realContext);                        // t = LnGamma(x)
+  complexLnGamma(y, r, realContext);                         // r = LnGamma(y)
 
-  realAdd(rReal, &tReal, rReal, realContext); // r = LnGamma(x) + LnGamma(y)
-  realAdd(rImag, &tImag, rImag, realContext);
+  realAdd(&r->Real, &t.Real, &r->Real, realContext); // r = LnGamma(x) + LnGamma(y)
+  realAdd(&r->Imag, &t.Imag, &r->Imag, realContext);
 
-  realAdd(xReal, yReal, &tReal, realContext); // t = x + y
-  realAdd(xImag, yImag, &tImag, realContext);
+  realAdd(&x->Real, &y->Real, &t.Real, realContext); // t = x + y
+  realAdd(&x->Imag, &y->Imag, &t.Imag, realContext);
 
-  complexLnGamma(&tReal, &tImag, &tReal, &tImag, realContext); // t = LnGamma(x + y);
+  complexLnGamma(&t, &t, realContext);                         // t = LnGamma(x + y);
 
-  realSubtract(rReal, &tReal, rReal, realContext); // r = LnGamma(x) + LnGamma(y) - LnGamma(x + y);
-  realSubtract(rImag, &tImag, rImag, realContext);
+  realSubtract(&r->Real, &t.Real, &r->Real, realContext); // r = LnGamma(x) + LnGamma(y) - LnGamma(x + y);
+  realSubtract(&r->Imag, &t.Imag, &r->Imag, realContext);
 }
 #endif // OPTION_ZETA_BETA
 
@@ -198,11 +198,11 @@ static void lnbetaReal(void) {
 }
 
 static void lnbetaCplx(void)  {
-  real_t xReal, xImag, yReal, yImag, rReal, rImag;
+  cplx_t x, y, r;
 
-  if(getRegisterAsComplex(REGISTER_X, &xReal, &xImag) && getRegisterAsComplex(REGISTER_Y, &yReal, &yImag)) {
-    _lnBetaComplex(&xReal, &xImag, &yReal, &yImag, &rReal, &rImag, &ctxtReal39);
-    convertComplexToResultRegister(&rReal, &rImag, REGISTER_X);
+  if(getRegisterAsComplex(REGISTER_X, CPLX(x)) && getRegisterAsComplex(REGISTER_Y, CPLX(y))) {
+    _lnBetaComplex(&x, &y, &r, &ctxtReal39);
+    convertComplexToResultRegister(CPLX(r), REGISTER_X);
   }
 }
 #endif // OPTION_ZETA_BETA

@@ -49,7 +49,7 @@ static void m1PowShoI(void) {
 }
 
 static void m1PowReal(void) {
-  real_t x, y;
+  real_t x;
 
   if(!getRegisterAsReal(REGISTER_X, &x)) {
     return;
@@ -70,16 +70,19 @@ static void m1PowReal(void) {
     convertRealToResultRegister(const__1, REGISTER_X, amNone);
   }
   else { /* Complex result */
+    cplx_t z;
+
     fnSetFlag(FLAG_CPXRES);
     fnRefreshState();
 
     const angularMode_t savedAngularMode = currentAngularMode;
     currentAngularMode = amRadian;
 
-    realMultiply(&x, const39_pi, &x, &ctxtReal75);
-    eulersFormula(&x, const_0, &x, &y, &ctxtReal39);
+    realMultiply(&x, const39_pi, &z.Real, &ctxtReal75);
+    realSetZero(&z.Imag);
+    eulersFormula(&z, &z, &ctxtReal39);
 
-    convertComplexToResultRegister(&x, &y, REGISTER_X);
+    convertComplexToResultRegister(CPLX(z), REGISTER_X);
     currentAngularMode = savedAngularMode;
     return;
   }
@@ -88,22 +91,22 @@ static void m1PowReal(void) {
 
 
 static void m1PowCplx(void) {
-  real_t zReal, zImag;
+  cplx_t z;
 
   fnSetFlag(FLAG_CPXRES);
   fnRefreshState();
   setRegisterAngularMode(REGISTER_X, amNone);
 
-  real34ToReal(REGISTER_REAL34_DATA(REGISTER_X), &zReal);
-  WP34S_Mod(&zReal, const_2, &zReal, &ctxtReal39);
+  real34ToReal(REGISTER_REAL34_DATA(REGISTER_X), &z.Real);
+  WP34S_Mod(&z.Real, const_2, &z.Real, &ctxtReal39);
 
-  real34ToReal(REGISTER_IMAG34_DATA(REGISTER_X), &zImag);
-  if(realIsZero(&zImag)) {
-    if(realIsZero(&zReal)) {
+  real34ToReal(REGISTER_IMAG34_DATA(REGISTER_X), &z.Imag);
+  if(realIsZero(&z.Imag)) {
+    if(realIsZero(&z.Real)) {
       convertComplexToResultRegister(const_1, const_0, REGISTER_X);
       return;
     }
-    else if(realCompareEqual(&zReal, const_1)) {
+    else if(realCompareEqual(&z.Real, const_1)) {
       convertComplexToResultRegister(const__1, const_0, REGISTER_X);
       return;
     }
@@ -111,10 +114,10 @@ static void m1PowCplx(void) {
   angularMode_t savedAngularMode = currentAngularMode;
   currentAngularMode = amRadian;
 
-  mulComplexReal(&zReal, &zImag, const39_pi, &zReal, &zImag, &ctxtReal75);
-  eulersFormula(&zReal, &zImag, &zReal, &zImag, &ctxtReal75);
+  mulComplexReal(&z, const39_pi, &z, &ctxtReal75);
+  eulersFormula(&z, &z, &ctxtReal75);
 
-  convertComplexToResultRegister(&zReal, &zImag, REGISTER_X);
+  convertComplexToResultRegister(CPLX(z), REGISTER_X);
   currentAngularMode = savedAngularMode;
 }
 

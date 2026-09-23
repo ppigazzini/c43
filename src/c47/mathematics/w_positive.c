@@ -8,7 +8,7 @@
 #include "c47.h"
 
 static void wPosReal(void) {
-  real_t x, res, resi;
+  real_t x, res;
 
   if(!getRegisterAsReal(REGISTER_X, &x)) {
     return;
@@ -21,8 +21,12 @@ static void wPosReal(void) {
     convertRealToResultRegister(&res, REGISTER_X, amNone);
   }
   else if(getSystemFlag(FLAG_CPXRES)) {
-    WP34S_ComplexLambertW(&x, const_0, &res, &resi, &ctxtReal39);
-    convertComplexToResultRegister(&res, &resi, REGISTER_X);
+    cplx_t z;
+
+    realCopy(&x, &z.Real);
+    realSetZero(&z.Imag);
+    WP34S_ComplexLambertW(&z, &z, &ctxtReal39);
+    convertComplexToResultRegister(CPLX(z), REGISTER_X);
   }
   else {
     displayCalcErrorMessage(ERROR_ARG_EXCEEDS_FUNCTION_DOMAIN, ERR_REGISTER_LINE);
@@ -33,14 +37,14 @@ static void wPosReal(void) {
 }
 
 static void wPosCplx(void) {
-  real_t xr, xi, resr, resi;
+  cplx_t x, res;
 
-  if(!getRegisterAsComplex(REGISTER_X, &xr, &xi)) {
+  if(!getRegisterAsComplex(REGISTER_X, CPLX(x))) {
     return;
   }
 
-  WP34S_ComplexLambertW(&xr, &xi, &resr, &resi, &ctxtReal39);
-  convertComplexToResultRegister(&resr, &resi, REGISTER_X);
+  WP34S_ComplexLambertW(&x, &res, &ctxtReal39);
+  convertComplexToResultRegister(CPLX(res), REGISTER_X);
 }
 
 /********************************************//**

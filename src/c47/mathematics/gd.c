@@ -40,21 +40,21 @@ static void gdReal(bool_t gd) {
 }
 
 static void gdCplx(bool_t gd) {
-  real_t xReal, xImag;
+  cplx_t x;
   uint8_t errorCode;
 
-  if(!getRegisterAsComplex(REGISTER_X, &xReal, &xImag)) {
+  if(!getRegisterAsComplex(REGISTER_X, CPLX(x))) {
     return;
   }
 
-  errorCode = gd ? GudermannianComplex(&xReal, &xImag, &xReal, &xImag, &ctxtReal39)
-                 : InverseGudermannianComplex(&xReal, &xImag, &xReal, &xImag, &ctxtReal39);
+  errorCode = gd ? GudermannianComplex(&x, &x, &ctxtReal39)
+                 : InverseGudermannianComplex(&x, &x, &ctxtReal39);
 
   if(errorCode != ERROR_NONE) {
     gdError(gd, errorCode);
   }
   else {
-    convertComplexToResultRegister(&xReal, &xImag, REGISTER_X);
+    convertComplexToResultRegister(CPLX(x), REGISTER_X);
   }
 }
 
@@ -87,17 +87,17 @@ uint8_t GudermannianReal(const real_t *x, real_t *res, realContext_t *realContex
   return ERROR_NONE;
 }
 
-uint8_t GudermannianComplex(const real_t *xReal, const real_t *xImag, real_t *resReal, real_t *resImag, realContext_t *realContext) {
+uint8_t GudermannianComplex(const cplx_t *x, cplx_t *res, realContext_t *realContext) {
   /*
    * This implementation provides same results as Mathematica.
    * Gd(x) = 2 * Arctan(Exp(x)) - PI/2
    */
-  expComplex(xReal, xImag, resReal, resImag, realContext);
-  ArctanComplex(resReal, resImag, resReal, resImag, realContext);
+  expComplex(x, res, realContext);
+  ArctanComplex(res, res, realContext);
 
-  realMultiply(resReal, const_2, resReal, realContext);
-  realMultiply(resImag, const_2, resImag, realContext);
-  realSubtract(resReal, const39_piOn2, resReal, realContext);
+  realMultiply(&res->Real, const_2, &res->Real, realContext);
+  realMultiply(&res->Imag, const_2, &res->Imag, realContext);
+  realSubtract(&res->Real, const39_piOn2, &res->Real, realContext);
 
   /*
    * Gd(x) = ArchSin(Tanh(x))
@@ -145,18 +145,18 @@ uint8_t InverseGudermannianReal(const real_t *x, real_t *res, realContext_t *rea
   return result;
 }
 
-uint8_t InverseGudermannianComplex(const real_t *xReal, const real_t *xImag, real_t *resReal, real_t *resImag, realContext_t *realContext) {
+uint8_t InverseGudermannianComplex(const cplx_t *x, cplx_t *res, realContext_t *realContext) {
   /*
    * This implementation provides same results as Mathematica.
    * InvGd(x) = Ln(Tan(x / 2 + PI / 4))
    */
-  realMultiply(xReal, const_1on2, resReal, realContext);       // r = x/2
-  realMultiply(xImag, const_1on2, resImag, realContext);
+  realMultiply(&x->Real, const_1on2, &res->Real, realContext);  // r = x/2
+  realMultiply(&x->Imag, const_1on2, &res->Imag, realContext);
 
-  realAdd(xReal, const39_piOn4, resReal, realContext);         // r = x/2 + pi/2
+  realAdd(&x->Real, const39_piOn4, &res->Real, realContext);   // r = x/2 + pi/2
 
-  TanComplex(resReal, resImag, resReal, resImag, realContext); // r = Tan(x/2 + pi/4)
-  lnComplex(resReal, resImag, resReal, resImag, realContext);  // r = Ln(Tan(x/2 + pi/4))
+  TanComplex(res, res, realContext);                           // r = Tan(x/2 + pi/4)
+  lnComplex(res, res, realContext);                            // r = Ln(Tan(x/2 + pi/4))
 
   /*
    * InvGd(x) = ArcSinh(Tan(x))

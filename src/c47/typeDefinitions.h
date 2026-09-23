@@ -20,6 +20,22 @@ typedef struct {
 } cplx_t;
 
 #define CPLX(x) &(x).Real, &(x).Imag
+// The complex at index of an array of real_t with real and imaginary parts in turn, the layout of an array of cplx_t
+#define CPLX_AT(reals, index) ((cplx_t *)(reals) + (index))
+
+/**
+ * complex type with 159 digits of room in each part, for the 159 digit paths of SLVC, SLVQ and EIGEN
+ */
+typedef struct {
+  union {
+    real_t   Real;
+    uint32_t RealStorage[REAL_SIZE_IN_BYTES(159) / 4];
+  };
+  union {
+    real_t   Imag;
+    uint32_t ImagStorage[REAL_SIZE_IN_BYTES(159) / 4];
+  };
+} cplx159_t;
 
 
 /**
