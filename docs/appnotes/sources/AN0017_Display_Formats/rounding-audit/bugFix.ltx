@@ -5,6 +5,9 @@
 \usepackage{array}
 \usepackage{booktabs}
 \usepackage{amssymb}
+\usepackage{xcolor}
+\newcommand{\solved}{\newline\textcolor{green!50!black}{\textbf{SOLVED}}}
+\newcommand{\partly}{\newline\textcolor{green!50!black}{\textbf{PARTLY SOLVED}}}
 \usepackage{enumitem}
 \setlist[enumerate]{nosep,leftmargin=1.4em,label=\arabic*.}
 \setlength{\parindent}{0pt}
@@ -30,6 +33,7 @@
 Build \texttt{5774eeb30} (Display-Rounding, step 2), the C47 simulator, started with \texttt{--reset} for every row. The bugs and their ids are those of
 section 7 of \texttt{ROUNDING\_AUDIT\_Rev1.md}, in its order. Every step is a key press. Each capture is the X line of the screen after the step named, or the
 whole screen where the damage is not on the X line: a SHOW page, a program listing, the XFN view, the matrix editor and the HP35 profile.
+\textcolor{green!50!black}{\textbf{SOLVED}} marks a bug repaired in the owner's tree; its captures show the fault on \texttt{5774eeb30}.
 
 The shifted keys used below, and the key that shows each label:
 
@@ -38,7 +42,7 @@ The shifted keys used below, and the key that shows each label:
 \K{f MODE}    & f \K{CHS}  & \K{g CLK}   & g \K{5}   & \K{f PRGM}    & f \K{R/S}   \\
 \K{g TRG}     & g \K{CHS}  & \K{g FIN}   & g \K{8}   & \K{f $\alpha$} & f \K{XEQ}  \\
 \K{f EQN}     & f \K{7}    & \K{g XFN}   & g \K{9}   & \K{f COMPLEX} & f \K{ENTER} \\
-\K{f MATX}    & f \K{9}    & \K{f $y^x$} & f \K{1/x} &               &             \\
+\K{f MATX}    & f \K{9}    & \K{f $y^x$} & f \K{1/x} & \K{g HOME}    & g \K{7}     \\
 \end{tabular}
 
 In $\alpha$ entry a key types the letter printed beside it: A on \K{$\Sigma$+}, D on \K{LOG}, E on \K{LN}, M on \K{x$\rightleftarrows$y}, N on \K{CHS}, O on
@@ -124,7 +128,7 @@ F7 & yes & ROUND of a DMS angle keeps whole degrees. Correct: $12^\circ0'3.13''$
 \xsnap{F7-2}{2: after ROUND, $12^\circ0'0.00''$. Correct: $12^\circ0'3.13''$.} \tabularnewline
 \midrule
 
-H1 & yes & HP35 profile: the 10-digit step rounds a tie half even. Decided: half away from zero. Correct: 1.234567893. &
+H1 & yes \solved{} & HP35 profile: the 10-digit step rounds a tie half even. Decided: half away from zero. Correct: 1.234567893. &
 \begin{enumerate}
 \item \K{XEQ}, \K{f $\alpha$}, \K{O P E N M}, \K{ENTER}.
 \item \K{XEQ}, which starts $\alpha$ at the OPENM prompt, \K{D E V}, \K{ENTER}. The DEV menu opens.
@@ -135,7 +139,7 @@ H1 & yes & HP35 profile: the 10-digit step rounds a tie half even. Decided: half
 \fsnap{H1-1}{1.234567892. Correct: 1.234567893.} \tabularnewline
 \midrule
 
-D1 & yes & A DMS angle keyed at a seconds tie is stored below it, and the line rounds it twice and shows $30.00''$. Correct: $0^\circ0'29.99''$. &
+D1 & yes \solved{} & A DMS angle keyed at a seconds tie is stored below it, and the line rounds it twice and shows $30.00''$. Correct: $0^\circ0'29.99''$. &
 \begin{enumerate}
 \item \K{f DISP}, \K{F1 FIX}, \K{2}.
 \item \K{.0029995}, \K{g TRG}, \K{F4 $\Rightarrow$D.MS}. Capture.
@@ -165,7 +169,9 @@ No capture. The X line shows 12:34 and SHOW shows 12:34:00, the right value. The
 by the simulator. \tabularnewline
 \midrule
 
-X1 & yes & The XFN view rounds half even at 75, 39 and 34 digits whatever RM is, and lands on the wrong digit. Decided: one rounding by RM. Correct, RM 0:
+X1 & yes \partly{} & Partly solved: the view rounds once (0cb152c87, MR 1830's 7112c10c9); open: it takes no mode from RM, and a Y longer than 75
+digits is rounded first.
+The XFN view rounds half even at 75, 39 and 34 digits whatever RM is, and lands on the wrong digit. Decided: one rounding by RM. Correct, RM 0:
 $\ldots$279~503. &
 \begin{enumerate}
 \item \K{0 ENTER}.
@@ -176,7 +182,7 @@ $\ldots$279~503. &
 \fsnap{X1-1}{X$\times$Y+Z line: $\ldots$279~504. Correct: $\ldots$279~503.} \tabularnewline
 \midrule
 
-X2 & yes & The XFN SHOW string rounds X$\times$Y half up to 1000 digits and again after adding Z. Correct, one rounding: $1.500\ldots001$. &
+X2 & yes \solved{} & The XFN SHOW string rounds X$\times$Y half up to 1000 digits and again after adding Z. Correct, one rounding: $1.500\ldots001$. &
 \begin{enumerate}
 \item \K{1 CHS EEX 1012 CHS ENTER}: Z, $-1\times10^{-1012}$.
 \item \K{10 ENTER 999}, \K{f $y^x$}, \K{5 $\times$}, \K{5 +}: Y, $5\times10^{999}+5$.
@@ -188,7 +194,18 @@ X2 & yes & The XFN SHOW string rounds X$\times$Y half up to 1000 digits and agai
 \fsnap{X2-2}{2: SHOW, last page, $\ldots000\,002$. Correct: $\ldots000\,001$.} \tabularnewline
 \midrule
 
-B1 & yes & A long integer added to a string, left separator NONE: the kept digits are never rounded. Correct: $\ldots716940\times10^{5}$. &
+X3 & yes \solved{} & XFN takes a long integer Y wider than its string at the string's width, so Y is rounded before the product. Correct, one rounding:
+$3.000\ldots001$. &
+\begin{enumerate}
+\item \K{0 ENTER}: Z, 0.
+\item \K{10 ENTER 1000}, \K{f $y^x$}, \K{4 +}: Y, $10^{1000}+4$, 1001 digits.
+\item \K{3 EEX 1000 CHS}: X, $3\times10^{-1000}$. X$\times$Y+Z is $3+12\times10^{-1000}$.
+\item \K{g XFN}, \K{g F4 XFCNS}, \K{f SHOW}. Capture, the SHOW page.
+\end{enumerate} &
+\fsnap{X3-1}{SHOW: X$\times$Y+Z $=3.$: Y is rounded to 1000 digits before the product. Correct: $3.000\ldots001$.} \tabularnewline
+\midrule
+
+B1 & yes \solved{} & A long integer added to a string, left separator NONE: the kept digits are never rounded. Correct: $\ldots716940\times10^{5}$. &
 \begin{enumerate}
 \item \K{f DISP}, \K{g F1 IPART}, \K{F5 NONE}, \K{EXIT}.
 \item \K{f $\alpha$}, \K{A}, \K{ENTER}: the string A.
@@ -197,7 +214,8 @@ B1 & yes & A long integer added to a string, left separator NONE: the kept digit
 \xsnap{B1-1}{A314$\ldots716939\times10^{5}$, 45 digits kept. Correct: A314$\ldots716940\times10^{5}$.} \tabularnewline
 \midrule
 
-B2 & yes & A long integer added to a string is cut by a power of ten, truncated, before it is rounded, so a dropped digit past the text never reaches the
+B2 & yes \solved{} & A long integer added to a string is cut by a power of ten, truncated, before it is rounded, so a dropped digit past the text
+never reaches the
 rounding. Shows under DRM other than $\frac{1}{2}\!\uparrow$. Correct: $\ldots502~885\times10^{12}$. &
 \begin{enumerate}
 \item \K{f MODE}, \K{$\uparrow$}, \K{f F5 RMODES}, \K{F1 \drmkey}, \K{F1 $\frac{1}{2}$E}: the Radio button selection moves to $\frac{1}{2}$E.
@@ -208,11 +226,37 @@ rounding. Shows under DRM other than $\frac{1}{2}\!\uparrow$. Correct: $\ldots50
 \xsnap{B2-1}{A3~141~592 $\ldots$ 279~502~884$\times10^{12}$. Correct: $\ldots502~885\times10^{12}$.} \tabularnewline
 \midrule
 
-B3 & yes & A long integer too wide for the X line is rounded half even at 75 and at 48 digits before DRM. Correct: $3.141~592~653~589~793\times10^{48}$. &
+B3 & yes \solved{} & A long integer too wide for the X line is rounded half even at 75 and at 48 digits before DRM.
+Correct: $3.141~592~653~589~793\times10^{48}$. &
 \begin{enumerate}
 \item \K{3141592653 5897934999 9999999999 9999999999 999999999}: 49 digits. \K{ENTER}. Capture.
 \end{enumerate} &
 \xsnap{B3-1}{$3.141~592~653~589~794\times10^{48}$. Correct: $\ldots789~793\times10^{48}$.} \tabularnewline
+\midrule
+
+B4 & yes \solved{} & With d$\mathbb{Z}$.0 set, a long integer on the X line is rounded half even at 34 digits, then by DRM. Correct:
+$3.141~592~653~589~793\times10^{39}$. &
+\begin{enumerate}
+\item \K{3141592653 5897934999 9999999999 9999999999}: 40 digits. \K{ENTER}. Capture 1, d$\mathbb{Z}$.0 clear, the factory setting.
+\item \K{f DISP}, \K{$\uparrow$}, \K{F2 d$\mathbb{Z}$.0}, which sets d$\mathbb{Z}$.0. Capture 2.
+\end{enumerate} &
+\xsnap{B4-1}{1: d$\mathbb{Z}$.0 clear, $\ldots589~793\times10^{39}$, correct.}
+\xsnap{B4-2}{2: d$\mathbb{Z}$.0 set, $\ldots589~794\times10^{39}$. Correct: $\ldots589~793\times10^{39}$.} \tabularnewline
+\midrule
+
+B5 & not shown by keys & UNIT with binary prefixes, 1024 and up: the value is scaled by $(1000/1024)^k$ at 39 digits, half even, before the DRM rounding. &
+The 39-digit step is in the code. Reasoned: the exact value $v/1024^k$ of a 34-digit real is on a display tie or at least about $10^{-34}$ of its size away
+from it, so a rounding at 39 digits cannot move a shown digit; a long integer is farther still.
+The factor is exact at 39 digits up to $k=5$ and off by less than half a unit of the 39th digit at $k=6$ and 7.
+Tried: \K{g HOME}, \K{g F3 Prefix}, \K{g F6 1024$^n$}, \K{f DISP}, \K{F4 UNIT}, \K{3}, \K{1048576 ENTER}: 1.000~Mi, correct. &
+No capture. \tabularnewline
+\midrule
+
+A1 & not shown by keys & The firmware aborts when the HP35 profile is chosen with a long integer of more than about 1011 digits on the stack; 1020 digits
+aborted, 1033 to 1044 did not, in one key sequence. Not traced. &
+On this build a long integer stops at 3328 bits, 1002 digits: $y^x$ and $10^x$ refuse $10^{1019}$ and $2^{3386}$, and \K{+} refuses to double $2^{3327}$.
+Tried: \K{2 ENTER 3300}, \K{f $y^x$}, then \K{ENTER +} 27 times: $2^{3327}$, 1002 digits. Then the HP35 profile as in H1, steps 1 to 3: no abort. &
+No capture: nothing aborted. \tabularnewline
 \midrule
 
 M1 & yes & The matrix editor sizes a column from the magnitude of its elements. Under DRM \ceilkey{} a negative element rounds the other way and the cell loses

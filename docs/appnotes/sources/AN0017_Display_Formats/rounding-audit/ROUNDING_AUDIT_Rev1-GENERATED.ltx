@@ -879,12 +879,12 @@ and how many fail at step 2 when made active; \emph{master} is how many of the D
 
 {\def\LTcaptype{none} % do not increment counter
 \begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.0329}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.0328}}
   >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.0657}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.3598}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.2398}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.0999}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1719}}@{}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.3581}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.2388}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1035}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1711}}@{}}
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedright
 Id
@@ -911,8 +911,8 @@ F4 & master & ROUND under FRACT with PROPFR set gives NaN below 1 & \texttt{roun
 F5 & master & ROUND under UNIT drops the power of ten of the prefix: 12345.678 gives 12.35 & \texttt{addons.c:2170-2176} & 58 of 58 & 34 of 34 \\
 F6 & master & ROUND under UNIT beyond the prefixes gives a wrong value or NaN & \texttt{addons.c:2197} & 36 of 36 & 36 of 36 \\
 F7 & master & ROUND of a DMS angle keeps whole degrees & the DMS route of ROUND; line not re-read & 1 of 1 & 1 of 1 \\
-H1 & master & \textbf{Double rounding, 7.1.} HP35 profile: the 10-digit first step rounds half even. Decided: half away from zero & \texttt{display.c:679-682}
-(master 629-632) & 16 of 32 & 4 of 8 \\
+H1 & master & \textcolor{green!50!black}{\textbf{SOLVED}} in the double-rounding repair. \textbf{Double rounding, 7.1.} HP35 profile: the 10-digit first step
+rounds half even. Decided: half away from zero & \texttt{display.c:679-682} (master 629-632) & 16 of 32 & 4 of 8 \\
 D1 & master & \textcolor{green!50!black}{\textbf{SOLVED}} on \texttt{0cb152c87} by the cherry-pick of MR 1830's \texttt{f257ca256}. \textbf{Double rounding,
 7.1.} A DMS angle keyed at a seconds tie, 0°0′29.995″, is stored below it and shows 30.00″: the D.MS conversion rounds to 34 digits, then the display rounds
 half up. Correct: 29.99″ & \texttt{display.c}, \texttt{real34FromDegToDms} then line 1852 & 7 of 7 & 1 of 1 \\
@@ -925,22 +925,25 @@ X1 & master & \textcolor{green!50!black}{\textbf{PARTLY SOLVED}}: the view round
 mode from RM, and a Y longer than 75 digits is rounded first. \textbf{Double rounding, 7.1.} The XFN view rounds half even at 75, 39 and 34 digits, whatever RM
 and DRM are, and can land on the wrong digit. Decided: one rounding of the exact value, by RM & \texttt{screen.c}, \texttt{registerFMA} & 120 of 336 & 120 of
 336 \\
-X2 & master & \textbf{Double rounding, 7.1.} The SHOW string and the plain string round twice when X × Y has more digits than their context &
-\texttt{xfn.c:527}, \texttt{547} & 12 of 12 & 8 of 8 \\
-X3 & master & \textbf{Double rounding, 7.1.} XFN reads a long integer Y wider than its string at the string's width, so Y is rounded before the product: for Y =
-10¹⁰⁰⁰ + 4, X = 3E-1000 and Z = 0 the string shows \texttt{3.}; with one rounding it ends \ldots001, measured on the fix build & \texttt{xfn.c},
-\texttt{readThreeRegisters} & 256 new cases, in the fix & measured by keys and in the suite on step 2 \\
-B1 & master & Long integer, left separator NONE: the cut writes a NUL over a dropped digit. Master then rounds on the wrong digit; step 2 skips the NUL and
-every digit after it, so the kept digits are never rounded. Seen where a long integer is added to a string & \texttt{longIntegerToDisplayString}, the cut & 704
-of 704 & 148 of 148 \\
-B2 & master & \textbf{Double rounding, 7.1.} Long integer: divided by powers of ten with truncation before its text is made, so dropped digits past the text
-never reach the rounding. Shows under DRM other than 1 & \texttt{longIntegerToDisplayString}, \texttt{exponentShift} & 50 of 50 & no DRM 1 case \\
-B3 & master & \textbf{Double rounding, 7.1.} Long integer with an exponent on the X line: rounded half even at 75 and at 48 digits before DRM. The 48-digit step
-makes or breaks a tie; all nines past digit 48 show \texttt{1.} where one rounding shows \texttt{1.000000000000000} & \texttt{display.c}, long integer route of
-the X line & 560 of 560 & 112 of 112 \\
-B4 & master & \textbf{Double rounding, 7.1.} With flag dℤ.0 set, a long integer on the X line goes through the real route at 34 digits, half even, then DRM:
-3141592653589793 4 999\ldots{} shows \ldots794 where one rounding shows \ldots793. The UNIT 2¹⁰ route uses the same branch & \texttt{display.c}, the dℤ.0 branch
-of the long integer route & no cases yet & measured on step 2 and on the fix build \\
+X2 & master & \textcolor{green!50!black}{\textbf{SOLVED}} in the double-rounding repair. \textbf{Double rounding, 7.1.} The SHOW string and the plain string
+round twice when X × Y has more digits than their context & \texttt{xfn.c:527}, \texttt{547} & 12 of 12 & 8 of 8 \\
+X3 & master & \textcolor{green!50!black}{\textbf{SOLVED}} in the double-rounding repair. \textbf{Double rounding, 7.1.} XFN reads a long integer Y wider than
+its string at the string's width, so Y is rounded before the product: for Y = 10¹⁰⁰⁰ + 4, X = 3E-1000 and Z = 0 the string shows \texttt{3.}; with one rounding
+it ends \ldots001, measured on the fix build & \texttt{xfn.c}, \texttt{readThreeRegisters} & 256 new cases, in the fix & measured by keys and in the suite on
+step 2 \\
+B1 & master & \textcolor{green!50!black}{\textbf{SOLVED}} in the double-rounding repair. Long integer, left separator NONE: the cut writes a NUL over a dropped
+digit. Master then rounds on the wrong digit; step 2 skips the NUL and every digit after it, so the kept digits are never rounded. Seen where a long integer is
+added to a string & \texttt{longIntegerToDisplayString}, the cut & 704 of 704 & 148 of 148 \\
+B2 & master & \textcolor{green!50!black}{\textbf{SOLVED}} in the double-rounding repair. \textbf{Double rounding, 7.1.} Long integer: divided by powers of ten
+with truncation before its text is made, so dropped digits past the text never reach the rounding. Shows under DRM other than 1 &
+\texttt{longIntegerToDisplayString}, \texttt{exponentShift} & 50 of 50 & no DRM 1 case \\
+B3 & master & \textcolor{green!50!black}{\textbf{SOLVED}} in the double-rounding repair. \textbf{Double rounding, 7.1.} Long integer with an exponent on the X
+line: rounded half even at 75 and at 48 digits before DRM. The 48-digit step makes or breaks a tie; all nines past digit 48 show \texttt{1.} where one rounding
+shows \texttt{1.000000000000000} & \texttt{display.c}, long integer route of the X line & 560 of 560 & 112 of 112 \\
+B4 & master & \textcolor{green!50!black}{\textbf{SOLVED}} in the double-rounding repair. \textbf{Double rounding, 7.1.} With flag dℤ.0 set, a long integer on
+the X line goes through the real route at 34 digits, half even, then DRM: 3141592653589793 4 999\ldots{} shows \ldots794 where one rounding shows \ldots793. The
+UNIT 2¹⁰ route uses the same branch & \texttt{display.c}, the dℤ.0 branch of the long integer route & 2156 new cases, in the fix & measured on step 2 and on the
+fix build \\
 B5 & master & \textbf{Double rounding, 7.1.} UNIT with binary prefixes, 1024 and up: the value is scaled by (1000/1024)\^{}k at 39 digits half even before the
 DRM rounding, for reals and long integers & \texttt{display.c}, \texttt{real34ToDisplayString2}, the UNIT 2¹⁰ scaling & no cases yet & measured on the fix
 build \\

@@ -420,15 +420,17 @@ typedef struct {
 
 
   static bool_t readThreeRegisters(int registerNo, real_t *result, real_t *temporary, realContext_t *c) {
-    if(!getLongintegerRegisterAsReal1071(registerNo+0, temporary, c)) {                        //ignore anglemode, it is handled elsewhere
+    realContext_t full = *c;
+    full.digits = maxContextDigits;  // the registers are read and multiplied at the full width, so the addition is the one rounding to the digits of c
+    if(!getLongintegerRegisterAsReal1071(registerNo+0, temporary, &full)) {                        //ignore anglemode, it is handled elsewhere
       return false;
     }
-    if(!getLongintegerRegisterAsReal1071(registerNo+1, result, c)) {    // check for long integer first, to first have that error message if invalid number
+    if(!getLongintegerRegisterAsReal1071(registerNo+1, result, &full)) {    // check for long integer first, to first have that error message if invalid number
       return false;
     }
-    realMultiply(result, temporary, result, c);
+    realMultiply(result, temporary, result, &full);
 
-    if(!getLongintegerRegisterAsReal1071(registerNo+2, temporary, c)) {                        //ignore anglemode, it is handled elsewhere
+    if(!getLongintegerRegisterAsReal1071(registerNo+2, temporary, &full)) {                        //ignore anglemode, it is handled elsewhere
       return false;
     }
     realAdd(result, temporary, result, c);
@@ -524,7 +526,7 @@ static void replaceSeparatorWithFigureSpace(char *displayString) {              
     REAL_T_PTR(tmp2, 1071);
     realContext_t c = ctxtReal75;
     c.digits = 1000;
-    c.round = DEC_ROUND_HALF_UP;
+    c.round = roundingModeTable[displayRoundingMode];  // the SHOW string is X x Y + Z rounded once to 1000 digits by DRM
     if(getCombinedParameter(1, regist, tmp1, tmp2, &angle, &c)) {   //use the angle of the 1st param only, if set
       // realPlus(tmp1, tmp1, &c);
       strcpy(displayString, prefix);
@@ -544,7 +546,7 @@ static void replaceSeparatorWithFigureSpace(char *displayString) {              
     REAL_T_PTR(tmp2, 1071);
     realContext_t c = ctxtReal75;
     c.digits = 1034;
-    c.round = DEC_ROUND_HALF_UP;
+    c.round = roundingModeTable[displayRoundingMode];  // the plain string is X x Y + Z rounded once to 1034 digits by DRM
     if(getCombinedParameter(1, regist, tmp1, tmp2, &angle, &c)) {   //use the angle of the 1st param only, if set
       // realPlus(tmp1, tmp1, &c);
       strcpy(displayString, prefix);
