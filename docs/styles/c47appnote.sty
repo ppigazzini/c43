@@ -69,12 +69,12 @@
 % ---------------------------------------------------------------------------------------------------
 % Packages
 % ---------------------------------------------------------------------------------------------------
-% babel picks up the language given as a class option, which the collection sets to british
-\RequirePackage{babel}
-% Logical quoting: the outer mark is single, punctuation sits outside a quotation
-% unless the punctuation is itself part of it. A note quotes the calculator's own
-% text character for character, so only logical placement keeps that exact.
-\RequirePackage[style=british]{csquotes}
+% british babel and csquotes, the two decisions a note makes the same way as the manual.
+% c47styles gives babel the option directly, so a note that omits the class option still
+% gets british. Quoting is logical: the outer mark is single, punctuation sits outside a
+% quotation unless the punctuation is itself part of it. A note quotes the calculator's
+% own text character for character, so only logical placement keeps that exact.
+\RequirePackage{c47styles}
 \RequirePackage{amsmath}
 \RequirePackage{graphicx}
 \RequirePackage{tikz}
@@ -90,7 +90,6 @@
 \RequirePackage{array}
 \RequirePackage{booktabs}
 \RequirePackage{longtable}
-\RequirePackage{microtype}
 \RequirePackage{titlesec}
 \RequirePackage{caption}
 \RequirePackage{tocloft}
@@ -176,13 +175,7 @@
 % note or a tip: their titles tell them apart, which is cheaper than teaching the reader two more
 % colours. Tints of keyink do the remaining work.
 % ---------------------------------------------------------------------------------------------------
-\definecolor{keyink}{HTML}{1B1B1B}
-\definecolor{soft}{HTML}{6B6A65}
-\definecolor{fcol}{HTML}{DE6E10}
-\definecolor{gcol}{HTML}{2C6DB5}
-\definecolor{menufill}{HTML}{E9E7E2}
-\definecolor{lcdbg}{HTML}{F2F3EA}
-\definecolor{warnink}{HTML}{B3341F}
+% All seven are defined in c47styles.sty, shared with the manual.
 
 % ---- chart inks -----------------------------------------------------------------------------------
 % chartink        the one hue a chart may spend, for the single series that has to be picked out

@@ -1,0 +1,72 @@
+% c47styles.sty -- the document-style decisions the C47/R47 document
+% families make the same way, in one place.
+%
+% The split against its two neighbours:
+%
+%   c47names.sty   what a piece of text IS  (\cmd, \menu, \flag, \key)
+%   c47glyphs.sty  the firmware's own glyphs, bound to the display fonts
+%   c47styles.sty  the decisions about the prose around them
+%
+% Appearance stays where it was: c47appnote.sty owns how a note looks
+% and c47design.sty how the manual looks, and neither has to agree with
+% the other. What they may not differ on is the language and the
+% quotation convention, because a quotation in either family is often
+% the calculator's own text, character for character, and logical
+% punctuation is what keeps it exact. Before this package the manual
+% declared both in its preamble and c47appnote.sty declared them again,
+% each with style=british written out by hand.
+%
+% British is the variant AGENTS.md 8.3 asks for upstream, and
+% docs/authoring.md states the rule for authors.
+%
+% babel takes the option here rather than from a document class, so a
+% note that forgets \documentclass[british] no longer falls back to
+% babel's default. Passing it twice is harmless: a class option and
+% this one name the same language.
+%
+% microtype is here too, and the preamble position it now has is not a
+% decision: microtype resolves its font sets \AtBeginDocument, so every
+% \setmainfont in a preamble is taken into account whenever the package
+% itself was loaded (microtype manual, footnote 4). The one exception is
+% a font default changed inside an \AtBeginDocument block, and neither
+% family does that. Verified by moving it: the manual's pages render
+% pixel for pixel as before and both AN0032 notes are unchanged.
+%
+% Both families load it plain over the same fonts, TeX Gyre Heros at
+% 0.94 with JuliaMono at 0.80. Should a font ever need its own tuning,
+% that belongs with the font choice rather than here, which is
+% c47design.sty for the manual and c47appnote.sty for a note.
+%
+% The palette below is the third thing both families said twice. Six of
+% the seven were byte-identical in c47appnote.sty and c47design.sty, and
+% warnink had already drifted: B3341F in a note against RGB 160,40,40 in
+% the manual, two reds for one role. These are not free choices. fcol and
+% gcol are the shift colours painted on the machine, lcdbg is its display
+% and menufill its soft-key wash, so the same physical key must not appear
+% in two oranges across the two families. keyink and soft are the ink they
+% are drawn with.
+%
+% Each family keeps its own chrome: chartink and seq1..seq5 belong to a
+% note, boxink, boxback and menuline to the manual, and they stay there.
+%
+% SPDX-License-Identifier: GFDL-1.3-or-later
+% Copyright The WP43 and C47 Authors
+
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{c47styles}[2026/09/21 v1.0 C47/R47 shared style decisions]
+
+\RequirePackage{xcolor}
+\RequirePackage[british]{babel}
+\RequirePackage[style=british]{csquotes}
+\RequirePackage{microtype}
+
+% ---- the machine's own colours --------------------------------------
+\definecolor{keyink}{HTML}{1B1B1B}    % key legend / cap outline
+\definecolor{soft}{HTML}{6B6A65}      % de-emphasised annotation
+\definecolor{fcol}{HTML}{DE6E10}      % f shift, and only f shift
+\definecolor{gcol}{HTML}{2C6DB5}      % g shift, and only g shift
+\definecolor{menufill}{HTML}{E9E7E2}  % soft-key (menu) cap wash
+\definecolor{lcdbg}{HTML}{F2F3EA}     % the calculator display
+\definecolor{warnink}{HTML}{B3341F}   % the one accent, spent on a warning
+
+\endinput

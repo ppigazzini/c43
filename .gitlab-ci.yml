@@ -67,6 +67,11 @@ variables:
   - docs/styles/**/*
   - docs/tools/**/*
   - docs/refdb47/data/**/*
+  # The checkers the manual's own targets call. A change here can turn a
+  # clean document into a failing one, or the reverse, without a line of
+  # the document moving, so the job has to run on it. `tools/**/*` in the
+  # firmware list above is the top-level directory and does not cover it.
+  - docs/refdb47/tools/**/*
   - .gitlab-ci.yml
   - .gitlab/ci/**/*
 

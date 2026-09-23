@@ -94,12 +94,16 @@ The internal precision is 34 decimal digits, with exponents from
 $-6145$ through $+6145$ (controlled by \cmd{RNG}). The rounding mode
 used for \cmd{RSD} and \cmd{RDP} (both in \menu{REAL}), and the
 conversion from the extended internal format to the packed real type
-is \cmd{RMODE} (\menu{MODE} on the C47, \menu{PREF} on the R47),
-with seven options (Table~\ref{tab:rmode}).
+is chosen from the \menu{RMODE} menu, reached with \cmdmenu{RM} in
+\menu{MODE} on the C47 and in \menu{PREF} on the R47. Its soft key
+shows the active mode as a subscript, and the menu offers the seven
+options of Table~\ref{tab:rmode} as radio buttons. \cmd{RM} sets the
+mode from a number in $X$ and \cmd{RM\#} returns the current one, so a
+program can save a mode, change it, and put it back.
 
 \begin{table}[ht]
 \centering
-\caption{The \cmd{RMODE} rounding modes.}
+\caption{The \menu{RMODE} rounding modes.}
 \label{tab:rmode}
 \small
 \begin{tabular}{@{}lll@{}}
@@ -117,7 +121,7 @@ with seven options (Table~\ref{tab:rmode}).
 \end{tabular}
 \end{table}
 
-The \cmd{RMODE} setting affects only \cmd{RSD} and \cmd{RDP} (rounding
+The rounding mode affects only \cmd{RSD} and \cmd{RDP} (rounding
 verbs you call explicitly) plus the very last step of converting the
 extended-precision internal format to the packed format that goes on
 the stack. \emph{Ordinary arithmetic} is essentially exact at 34

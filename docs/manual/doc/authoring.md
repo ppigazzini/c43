@@ -11,7 +11,8 @@ written relative to `docs/manual/`, and the `make` targets are run from
 there.
 
 The manual follows this repository's own branching and review; see
-*Submitting changes* below.
+*Submitting changes* below. The conventions it shares with the
+application notes are in [`docs/authoring.md`](../../authoring.md).
 
 For the build side (which `.tex` files are where, how to run
 `make pdf`, CI), see [`README.md`](../README.md).
@@ -38,45 +39,20 @@ draws a placeholder frame.
 
 ## Writing conventions in one minute
 
-Four rules catch first-time contributors:
+Three of the four rules that catch first-time contributors are shared
+with the application notes and live in
+[`docs/authoring.md`](../../authoring.md): verify every claim against a
+source, name what the calculator shows with the naming macros rather
+than `\texttt{}`, and write British English with `\enquote{…}` for
+quoted prose. Read that file first.
 
-1. **Verify every claim against a source.** Local PDF (HP-42S
-   OM/PE&T, HP-15C AFH, c43 application notes), the c43/wp43 source
-   trees, an audit's corrigendum, or another part of the manual.
-   If the source doesn't say it, don't write it. A confident-sounding
-   wrong claim is worse than a marked gap — past hallucinations have
-   already cost us multiple reviewer audit rounds.
-2. **Wrap on-device verb names with `\cmd{X}`, `\cmdmenu{X}`, or
-   `\cmdM{$…$}`**. `\cmd{X}` for the catalog/PEM identifier (the
-   `rejig`-round-trippable form), `\cmdmenu{X}` for the on-screen
-   soft-key label (often shorter; e.g. `\cmd{ASSIGN}` for the catalog
-   name, `\cmdmenu{ASN}` for the soft-key); `\cmdM{$…$}` for math-mode
-   args. The Command Index in the back of the PDF separates these.
-   Never `\texttt{}` for a name the calculator shows: only the `\cmd`,
-   `\cmdmenu` and `\menu` arguments are validated against RefDB47, so a
-   name in `\texttt` goes unchecked. An invented `+NRM` setting survived
-   in two chapters that way until a reviewer found it in 2026-09.
-3. **RPN programs round-trip through `rejig`.** Use
-   `\begin{rpncode}…\end{rpncode}` for inline listings; for runnable
-   worked-example programs, put the source under
-   `tex/programs/<NAME>/program.tex` + `meta.toml` and `\input` via
-   `\rpnprogram{NAME}`. See *Using `\rpnprogram`* below.
-4. **British spelling, logical quoting.** Colour, centre, -ize; the
-   variant `AGENTS.md` §8.3 asks for in what we send upstream, and the
-   one the application notes declare too, since the two share
-   `c47names.sty` and cross-reference each other. `-ize` is the Oxford
-   form and British, so `factorize` rather than `factorise`. Some
-   `-ise` spellings predate the rule and are left where they are;
-   match the rule in new text rather than rewriting old paragraphs.
-   Quote prose with `\enquote{…}` (`csquotes`), not a typed `` `` '' ``
-   or `"…"`: it applies the marks and the punctuation placement
-   automatically, and the placement is logical (a comma or period sits
-   outside the closing mark unless it was part of what's quoted),
-   which matters here because a quotation is often the calculator's
-   own text, character for character. Nothing in the build catches a
-   spelling slip; check one locally before submitting, e.g.
-   `aspell --lang=en_GB --mode=tex tex/*.tex` or
-   `hunspell -d en_GB -t < tex/06-tagging.tex`.
+The fourth is the manual's own:
+
+**RPN programs round-trip through `rejig`.** Use
+`\begin{rpncode}…\end{rpncode}` for inline listings; for runnable
+worked-example programs, put the source under
+`tex/programs/<NAME>/program.tex` + `meta.toml` and `\input` via
+`\rpnprogram{NAME}`. See *Using `\rpnprogram`* below.
 
 ## The markup defined in `C47_R47_calc.tex`
 
@@ -246,7 +222,7 @@ Two rules do most of the work:
   Yes, that query keys on the array name: it is the right key to *look
   things up by* and the wrong string to *print*. An empty result means
   no array is called TRG — never that the menu doesn't exist.
-  [`refdb47.md`](refdb47.md) has the join that converts one to the
+  [`refdb47/usage.md`](../../refdb47/usage.md) has the join that converts one to the
   other.
 
 * **Flags, annunciators and registers take the plain forms.** No index
@@ -439,7 +415,7 @@ contract rather than being a house habit of ours.
 mirror of the c43 firmware (every menu, item, flag, key binding,
 appnote citation). Five workflows below let you call it from
 within an editing session — all are local-only; CI doesn't need
-them. [`refdb47.md`](refdb47.md) has the long-form reference.
+them. [`refdb47/usage.md`](../../refdb47/usage.md) has the long-form reference.
 
 ### `\menuimage{NAME}` — embed a screenshot of a soft-menu
 
@@ -478,7 +454,7 @@ every `[[case]]` headlessly and report PASS/FAIL. For programs that
 can't drive headless (interactive `INPUT`/`PROMPT`, solver `MVAR`,
 side-effects-on-flags-only), add `skip = "reason"` to `meta.toml`
 and the checker render-only's the program. See
-[`refdb47.md`](refdb47.md) for the full `meta.toml`
+[`refdb47/usage.md`](../../refdb47/usage.md) for the full `meta.toml`
 schema.
 
 ### `make refdb47-check-commands` — validate `\cmd{}`, `\cmdmenu{}` and `\menu{}` args
@@ -642,11 +618,11 @@ instructions file for AI tools working in this repository; its §8
 covers comments and written text.
 
 For the manual's own conventions, give the assistant this file and
-[`refdb47.md`](refdb47.md) as well:
+[`refdb47/usage.md`](../../refdb47/usage.md) as well:
 
 ```sh
 aider --read AGENTS.md --read docs/manual/doc/authoring.md \
-      --read docs/manual/doc/refdb47.md docs/manual/tex/12-stats.tex
+      --read docs/refdb47/usage.md docs/manual/tex/12-stats.tex
 ```
 
 For a one-shot prompt to a general-purpose LLM that doesn't take
@@ -668,7 +644,7 @@ attachments, paste *Writing conventions in one minute* and the relevant
 
 - [`README.md`](../README.md) — the per-chapter file inventory and
   build/CI details.
-- [`refdb47.md`](refdb47.md) — the RefDB47
+- [`refdb47/usage.md`](../../refdb47/usage.md) — the RefDB47
   integration reference (full `\menuimage` / `\cmd` checker /
   `\rpnprogram` / emit-tool docs).
 - The manual's previous home, [h2x/c47-wiki](https://gitlab.com/h2x/c47-wiki),

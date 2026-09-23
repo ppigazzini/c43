@@ -1364,7 +1364,7 @@
 #define ITM_RM_CEILING              1322
 #define ITM_RM_FLOOR                1323
 #define ITM_ROUNDMM                 1324
-#define ITM_RM                      1325
+#define ITM_SET_RM                  1325
 #define ITM_1326                    1326 // General items / any items spare
 #define ITM_1327                    1327 // General items / any items spare
 #define ITM_GET_LPFCT               1328
@@ -2066,7 +2066,7 @@
 #define ITM_DENMAX2_OLDER           2016
 #define ITM_SETSIG2_OLD             2017
 #define ITM_AVIEW                   2018
-#define ITM_RMQ                     2019
+#define ITM_GET_RM                  2019
 #define ITM_PROMPT                  2020
 #define ITM_USER_ARESET             2021
 #define ITM_USER_MRESET             2022
@@ -2943,9 +2943,9 @@
 #define ITM_2842                    2842 // CONV MENU Spares
 #define ITM_2843                    2843 // CONV MENU Spares
 
-#define ITM_2844                    2844 // General items / any items spare
-#define ITM_2845                    2845 // General items / any items spare
-#define ITM_2846                    2846 // General items / any items spare
+#define ITM_EXPFLN                  2844
+#define ITM_EXPLFLN                 2845
+#define ITM_EXPSFL                  2846
 #define ITM_2847                    2847 // General items / any items spare
 #define ITM_2848                    2848 // General items / any items spare
 #define ITM_2849                    2849 // General items / any items spare

@@ -61,15 +61,13 @@
 % --- C47 display fonts + private-glyph routing -------------------------------
 \usepackage{c47glyphs}
 
-\usepackage{microtype}
 % British, the variant AGENTS.md asks for in what we send upstream, so one
 % convention covers the code, the merge request text and the documents.
-\usepackage[british]{babel}
+\usepackage{c47styles}   % british babel + csquotes, shared with the notes
 % Logical quoting (the outer mark is single, punctuation sits outside unless it
 % is part of the quotation), which British style already gives: this book
 % quotes the calculator's own text character for character, and only logical
 % placement keeps that exact.
-\usepackage[style=british]{csquotes}
 % amsmath / amssymb / unicode-math are loaded by c47design — the maths
 % setup is coupled to the font pairing, so the package owns both.
 \usepackage{graphicx}
@@ -205,10 +203,11 @@
 % back-matter index titled "Command and Menu Index". They get the
 % suffix now, and are the only things that do.
 %
-% \menu and \menuat are renewed here rather than hooked in
-% c47names.sty, which has no menu hook yet. Adding \cnameindexmenuname
-% there, so the application notes can opt in the same way they do for
-% the other two hooks, is still open.
+% \menu and \menuat call \cnameindexmenuname in c47names.sty now, the
+% third hook of the same shape as the two for commands and soft-key
+% labels. Only the body is renewed here, so a note can opt in the same
+% way and the manual's markup no longer behaves differently from a
+% note's.
 %
 % \menui / \menuati carry an explicit index key, exactly as \cmdi does
 % for \cmd, and for the same two reasons: an index key cannot contain
@@ -217,9 +216,7 @@
 % index under PREF, not under a headword of its own -- otherwise one
 % menu scatters across as many headwords as it has pages, as RCL and
 % STO once did.
-\newcommand{\cnameindexmenuname}[1]{\index[commands]{#1 (menu)|hyperpage}}
-\renewcommand{\menu}[1]{\cnameindexmenuname{#1}\texttt{[#1]}}
-\renewcommand{\menuat}[2]{\cnameindexmenuname{#1}\texttt{[#1]\,#2}}
+\renewcommand{\cnameindexmenuname}[1]{\index[commands]{#1 (menu)|hyperpage}}
 \newcommand{\menui}[2]{\cnameindexmenuname{#1}\texttt{[#2]}}
 \newcommand{\menuati}[3]{\cnameindexmenuname{#1}\texttt{[#2]\,#3}}
 \newcommand{\R}[1]{\texttt{R#1}}      % register R<n>

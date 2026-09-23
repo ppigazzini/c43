@@ -213,6 +213,11 @@
 % ---------------------------------------------------------------------
 \newcommand{\cnameindexcmd}[1]{}
 \newcommand{\cnameindexmenu}[1]{}
+% The third of the same shape, for a menu NAME rather than a soft-key
+% label. Without it a document that indexes menus has to renew \menu and
+% \menuat themselves, which is what the manual did, and that was the one
+% place its markup behaved differently from a note's.
+\newcommand{\cnameindexmenuname}[1]{}
 
 % ---------------------------------------------------------------------
 % Commands
@@ -300,8 +305,8 @@
 %
 %     \renewcommand{\menu}[1]{\texttt{#1}}
 % ---------------------------------------------------------------------
-\newcommand{\menu}[1]{\texttt{[#1]}}
-\newcommand{\menuat}[2]{\texttt{[#1]\,#2}}
+\newcommand{\menu}[1]{\cnameindexmenuname{#1}\texttt{[#1]}}
+\newcommand{\menuat}[2]{\cnameindexmenuname{#1}\texttt{[#1]\,#2}}
 
 % \menuM is to \menu what \cmdM is to \cmd: the same thing, for a name
 % the calculator draws with a glyph that has to be set as maths. The
