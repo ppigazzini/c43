@@ -1,7 +1,21 @@
 # Build Targets
 
 Run these from `docs/manual/`. TeX Live is the only requirement; `README.md` names the
-packages and `doc/authoring.md` covers writing for the manual.
+packages and `authoring.md` covers writing for the manual.
+
+**The LaTeX kernel has to be 2025/06/01 or newer**, and the document stops with a
+message if it is not. An older kernel writes the index entry of a command name into
+the table of contents, so a title reads `commands]IF|hyperpageIF` and nothing in the
+log reports it. TeX Live 2026 is fine. On TeX Live 2025, point `tlmgr` at the frozen
+repository of that year and update:
+
+```sh
+tlmgr option repository \
+  https://ftp.math.utah.edu/pub/tex/historic/systems/texlive/2025/tlnet-final
+tlmgr update --self --all
+```
+
+The first line of `tex/C47_R47_calc.log` names the kernel you have.
 
 ## Documents
 ```

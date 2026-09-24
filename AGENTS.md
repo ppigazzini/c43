@@ -79,7 +79,7 @@ The arithmetic is the whole point of this calculator. This section is not negoti
 
 ## 5. Errors, guards and diagnostics
 
-- The error idiom is `displayCalcErrorMessage(ERROR_..., ERR_REGISTER_LINE, REGISTER_X)` followed by the exit. `src/c47/mathematics/power.c` shows the form.
+- The error idiom is `displayCalcErrorMessage(ERROR_..., ERR_REGISTER_LINE)` followed by the exit. `src/c47/mathematics/power.c` shows the form.
 - Developer detail sits inside `#if (EXTRA_INFO_ON_CALC_ERROR == 1)` with `moreInfoOnError(...)`, and nowhere else.
 - Conditional compilation uses `#if defined(X)` and `#if !defined(X)`, not `#ifdef`.
 - Console output belongs behind a debug or PC build guard, never on a normal execution route.

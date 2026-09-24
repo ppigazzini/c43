@@ -356,7 +356,7 @@ typedef struct {
         return true;
       }
     }
-    displayCalcErrorMessage(ERROR_INPUT_DATA_TYPE_NOT_MATCHING, ERR_REGISTER_LINE, REGISTER_X);
+    displayCalcErrorMessage(ERROR_INPUT_DATA_TYPE_NOT_MATCHING, ERR_REGISTER_LINE);
     #if (EXTRA_INFO_ON_CALC_ERROR == 1)
       sprintf(errorMessage, "Invalid input register");
       moreInfoOnError("In function fnXfn:getLongintegerRegisterAsReal1071:", errorMessage, NULL, NULL);
@@ -377,7 +377,7 @@ typedef struct {
       }
     }
     else {
-      displayCalcErrorMessage(ERROR_INPUT_DATA_TYPE_NOT_MATCHING, ERR_REGISTER_LINE, REGISTER_X);
+      displayCalcErrorMessage(ERROR_INPUT_DATA_TYPE_NOT_MATCHING, ERR_REGISTER_LINE);
       #if (EXTRA_INFO_ON_CALC_ERROR == 1)
         sprintf(errorMessage, "Invalid input angle register");
         moreInfoOnError("In function fnXfn:getAngleModeForRegister3r:", errorMessage, NULL, NULL);
@@ -400,7 +400,7 @@ typedef struct {
       }
     }
     else {
-      displayCalcErrorMessage(ERROR_INPUT_DATA_TYPE_NOT_MATCHING, ERR_REGISTER_LINE, REGISTER_X);
+      displayCalcErrorMessage(ERROR_INPUT_DATA_TYPE_NOT_MATCHING, ERR_REGISTER_LINE);
       #if (EXTRA_INFO_ON_CALC_ERROR == 1)
         sprintf(errorMessage, "Invalid input angle register");
         moreInfoOnError("In function fnXfn:getAngleModeForArithmetic3r:", errorMessage, NULL, NULL);
@@ -443,7 +443,7 @@ typedef struct {
 
   static bool getCombinedParameter (int param, int registerNo, real_t *combined, real_t *temporary, angularMode_t *angleMode, realContext_t *c) {
     if(!getAngleModeForRegister3r(registerNo, angleMode) && getRegisterDataType(registerNo) != dtLongInteger) {
-      displayCalcErrorMessage(ERROR_INPUT_DATA_TYPE_NOT_MATCHING, ERR_REGISTER_LINE, REGISTER_X);
+      displayCalcErrorMessage(ERROR_INPUT_DATA_TYPE_NOT_MATCHING, ERR_REGISTER_LINE);
       #if (EXTRA_INFO_ON_CALC_ERROR == 1)
         sprintf(errorMessage, "Invalid input registers: getAngleModeForRegister3r ");
         moreInfoOnError("In function fnXfn:getCombinedParameter:", errorMessage, NULL, NULL);
@@ -451,7 +451,7 @@ typedef struct {
       return false;
     }
     if(!readThreeRegisters(registerNo, combined, temporary, c)) {
-      displayCalcErrorMessage(ERROR_INPUT_DATA_TYPE_NOT_MATCHING, ERR_REGISTER_LINE, REGISTER_X);
+      displayCalcErrorMessage(ERROR_INPUT_DATA_TYPE_NOT_MATCHING, ERR_REGISTER_LINE);
       #if (EXTRA_INFO_ON_CALC_ERROR == 1)
         sprintf(errorMessage, "Invalid input registers: readThreeRegisters");
         moreInfoOnError("In function fnXfn:getCombinedParameter:", errorMessage, NULL, NULL);
@@ -463,7 +463,7 @@ typedef struct {
       printf("VAR%d: x * y + z: %s; anglemode = %d\n", param, tmpString, *angleMode);
     #endif //DEBUG_XFN
     if(!validateExponent(combined)) {
-      displayCalcErrorMessage(ERROR_ARG_EXCEEDS_FUNCTION_DOMAIN, ERR_REGISTER_LINE, REGISTER_X);
+      displayCalcErrorMessage(ERROR_ARG_EXCEEDS_FUNCTION_DOMAIN, ERR_REGISTER_LINE);
       #if (EXTRA_INFO_ON_CALC_ERROR == 1)
         sprintf(errorMessage, "Total VAR%d = r%d*r%d+r%d exceeds the maximum exponent %d > %d", param, registerNo, registerNo+1, registerNo+2, realGetExponent(combined), maxAllowedDigits);
         moreInfoOnError("In function fnXfn:getCombinedParameter:", errorMessage, NULL, NULL);
@@ -477,7 +477,7 @@ typedef struct {
     *angleMode = registerIsNoAngle(registerNo) ? amNone : getRegisterAngularMode(registerNo);
 
     if(!getLongintegerRegisterAsReal1071(registerNo, combined, c)) {                        //ignore anglemode, it is handled elsewhere
-      displayCalcErrorMessage(ERROR_INPUT_DATA_TYPE_NOT_MATCHING, ERR_REGISTER_LINE, REGISTER_X);
+      displayCalcErrorMessage(ERROR_INPUT_DATA_TYPE_NOT_MATCHING, ERR_REGISTER_LINE);
       #if (EXTRA_INFO_ON_CALC_ERROR == 1)
         sprintf(errorMessage, "Invalid input registers: getLongintegerRegisterAsReal1071");
         moreInfoOnError("In function fnXfn:getSingleParameter:", errorMessage, NULL, NULL);
@@ -489,7 +489,7 @@ typedef struct {
       printf("VAR: x * y + z: %s\n", tmpString);
     #endif //DEBUG_XFN
     if(!validateExponent(combined)) {
-      displayCalcErrorMessage(ERROR_ARG_EXCEEDS_FUNCTION_DOMAIN, ERR_REGISTER_LINE, REGISTER_X);
+      displayCalcErrorMessage(ERROR_ARG_EXCEEDS_FUNCTION_DOMAIN, ERR_REGISTER_LINE);
       #if (EXTRA_INFO_ON_CALC_ERROR == 1)
         sprintf(errorMessage, "Total VAR = r%d exceeds the maximum exponent %d > %d", registerNo, realGetExponent(combined), maxAllowedDigits);
         moreInfoOnError("In function fnXfn:getSingleParameter:", errorMessage, NULL, NULL);
@@ -624,7 +624,7 @@ static void replaceSeparatorWithFigureSpace(char *displayString) {              
       doXfn(registerNo, function, functionType, functionAngle, functionParam, ErrorLocation);
       return;
     }
-    displayCalcErrorMessage(ERROR_UNDEF_SOURCE_VAR, ERR_REGISTER_LINE, REGISTER_X);
+    displayCalcErrorMessage(ERROR_UNDEF_SOURCE_VAR, ERR_REGISTER_LINE);
     #if (EXTRA_INFO_ON_CALC_ERROR == 1)
       sprintf(errorMessage, "Specified register numbers out of range: %d", registerNo);
       moreInfoOnError("In function fnXfnIndirect:", errorMessage, NULL, NULL);
@@ -1150,7 +1150,7 @@ static void replaceSeparatorWithFigureSpace(char *displayString) {              
 
 
 noFunction:
-    displayCalcErrorMessage(ERROR_UNDEFINED_OPCODE, ERR_REGISTER_LINE, REGISTER_X);
+    displayCalcErrorMessage(ERROR_UNDEFINED_OPCODE, ERR_REGISTER_LINE);
     #if (EXTRA_INFO_ON_CALC_ERROR == 1)
       sprintf(errorMessage, "Incorrect function code %d (location %d)", function, location);
       moreInfoOnError("In function doXfn:", errorMessage, NULL, NULL);

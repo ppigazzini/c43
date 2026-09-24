@@ -789,7 +789,7 @@ void fnSetRoundingModeRegist(uint16_t regist) {
     temporaryInformation = TI_ROUNDING_MODE;                                    // RM takes its value from X, so the mode is confirmed against that value
   }
   else if(lastErrorCode == ERROR_NONE) {
-    displayCalcErrorMessage(ERROR_OUT_OF_RANGE, ERR_REGISTER_LINE, REGISTER_X);
+    displayCalcErrorMessage(ERROR_OUT_OF_RANGE, ERR_REGISTER_LINE);
   }
 }
 
@@ -1046,7 +1046,7 @@ void fnSetADM(uint16_t regist) {
     fnAngularMode(admToAngularMode[value]);
   }
   else if(lastErrorCode == ERROR_NONE) {
-    displayCalcErrorMessage(ERROR_OUT_OF_RANGE, ERR_REGISTER_LINE, REGISTER_X);
+    displayCalcErrorMessage(ERROR_OUT_OF_RANGE, ERR_REGISTER_LINE);
   }
 }
 
@@ -1064,7 +1064,7 @@ void fnSetGRAMOD(uint16_t regist) {
     graMod = value;
   }
   else if(lastErrorCode == ERROR_NONE) {
-    displayCalcErrorMessage(ERROR_OUT_OF_RANGE, ERR_REGISTER_LINE, REGISTER_X);
+    displayCalcErrorMessage(ERROR_OUT_OF_RANGE, ERR_REGISTER_LINE);
   }
 }
 
@@ -1092,7 +1092,7 @@ static void setPressFactor(uint16_t regist, int16_t *factor) {
       *factor = scaled - 10000;
     }
     else {
-      displayCalcErrorMessage(ERROR_OUT_OF_RANGE, ERR_REGISTER_LINE, REGISTER_X);
+      displayCalcErrorMessage(ERROR_OUT_OF_RANGE, ERR_REGISTER_LINE);
     }
   }
 }
@@ -1140,7 +1140,7 @@ void fnSetISM(uint16_t regist) {
       case -1: shortIntegerMode = SIM_SIGNMT; break;                                             // the four values shortIntegerModeValue() returns
       default: {
         if(lastErrorCode == ERROR_NONE) {
-          displayCalcErrorMessage(ERROR_OUT_OF_RANGE, ERR_REGISTER_LINE, REGISTER_X);
+          displayCalcErrorMessage(ERROR_OUT_OF_RANGE, ERR_REGISTER_LINE);
         }
         break;
       }
@@ -1162,7 +1162,7 @@ void fnSetDMX(uint16_t regist) {
     fnDenMax(value > MAX_DENMAX ? MAX_DENMAX : value);                                           // fnDenMax takes a uint16_t, so an unbounded value wraps into range instead of clamping
   }
   else if(lastErrorCode == ERROR_NONE) {
-    displayCalcErrorMessage(ERROR_OUT_OF_RANGE, ERR_REGISTER_LINE, REGISTER_X);
+    displayCalcErrorMessage(ERROR_OUT_OF_RANGE, ERR_REGISTER_LINE);
   }
 }
 
@@ -1180,7 +1180,7 @@ void fnSetREALDF                (uint16_t regist) {
     displayFormat = value;
   }
   else if(lastErrorCode == ERROR_NONE) {
-    displayCalcErrorMessage(ERROR_OUT_OF_RANGE, ERR_REGISTER_LINE, REGISTER_X);
+    displayCalcErrorMessage(ERROR_OUT_OF_RANGE, ERR_REGISTER_LINE);
   }
 }
 
@@ -1197,7 +1197,7 @@ void fnSetNDEC(uint16_t regist) {
     fnDisplayFormatDsp(value > DSP_MAX ? DSP_MAX : value);                                       // fnDisplayFormatDsp takes a uint16_t, so an unbounded value wraps into range instead of clamping
   }
   else if(lastErrorCode == ERROR_NONE) {
-    displayCalcErrorMessage(ERROR_OUT_OF_RANGE, ERR_REGISTER_LINE, REGISTER_X);
+    displayCalcErrorMessage(ERROR_OUT_OF_RANGE, ERR_REGISTER_LINE);
   }
 }
 
@@ -2379,7 +2379,7 @@ void fnKeysManagement(uint16_t choice) {
         }
         else {
           Norm_Key_00.used = false;
-          displayCalcErrorMessage(ERROR_CANNOT_ASSIGN_HERE, ERR_REGISTER_LINE, NIM_REGISTER_LINE);
+          displayCalcErrorMessage(ERROR_CANNOT_ASSIGN_HERE, ERR_REGISTER_LINE);
           #if (EXTRA_INFO_ON_CALC_ERROR == 1)
             moreInfoOnError("In function fnKeysManagement: TO_USER", "the NRM key is not available.", NULL, NULL);
           #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
@@ -2401,7 +2401,7 @@ void fnKeysManagement(uint16_t choice) {
       }
       else {
         Norm_Key_00.used = false;
-        displayCalcErrorMessage(ERROR_CANNOT_ASSIGN_HERE, ERR_REGISTER_LINE, NIM_REGISTER_LINE);
+        displayCalcErrorMessage(ERROR_CANNOT_ASSIGN_HERE, ERR_REGISTER_LINE);
         #if (EXTRA_INFO_ON_CALC_ERROR == 1)
           moreInfoOnError("In function fnKeysManagement: FROM_USER", "the NRM key is not available.", NULL, NULL);
         #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
