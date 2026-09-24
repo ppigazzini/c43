@@ -21,7 +21,7 @@ TO_QSPI const int16_t menu_42[]          = { ITM_42STRING,                  ITM_
                                              ITM_42ALENG,                   ITM_42POSA,                 ITM_42AROT,               ITM_42ASHF,            ITM_42PROMPT,                ITM_42AIP,
                                              ITM_42KEYG,                    ITM_42KEYX,                 ITM_42VRMNU,              ITM_42PRA,             ITM_42ATOX,                  ITM_42XTOA,
 
-                                             ITM_M_DIMQ,                    ITM_42BITQ,                 ITM_42ROTXY,              ITM_NULL,              ITM_NULL,                    ITM_NULL                        };
+                                             ITM_M_DIMQ,                    ITM_42BITQ,                 ITM_42ROTXY,              ITM_NULL,              ITM_SET_42ALPHA,             ITM_GET_42ALPHA                };
 
 
 TO_QSPI const int16_t menu_BITS[]        = { ITM_LOGICALAND,                ITM_LOGICALOR,              ITM_LOGICALXOR,           ITM_LOGICALNOT,        ITM_MASKL,                   ITM_MASKR,
@@ -139,8 +139,8 @@ TO_QSPI const int16_t menu_INFO[]        = { ITM_VERS,                      ITM_
                                              ITM_SET_ADM,                   ITM_SET_ISM,                ITM_SET_REALDF,           ITM_SET_NDEC,          ITM_SET_DMX,                  ITM_SET_GRAMOD,
                                              ITM_NULL,                      ITM_NULL,                   ITM_NULL,                 ITM_NULL,              ITM_NULL,                     ITM_NULL,
 
-                                             ITM_GET_LPFCT,                 ITM_GET_DPFCT,              ITM_GET_42ALPHA,          ITM_NULL,              ITM_NULL,                     ITM_GET_RM,
-                                             ITM_SET_LPFCT,                 ITM_SET_DPFCT,              ITM_SET_42ALPHA,          ITM_NULL,              ITM_NULL,                     ITM_SET_RM,
+                                             ITM_GET_LPFCT,                 ITM_GET_DPFCT,              ITM_NULL,                 ITM_NULL,              ITM_NULL,                     ITM_GET_RM,
+                                             ITM_SET_LPFCT,                 ITM_SET_DPFCT,              ITM_NULL,                 ITM_NULL,              ITM_NULL,                     ITM_SET_RM,
 };
 
 TO_QSPI const int16_t menu_RMODE[]       = { ITM_RM_HALF_EVEN,              ITM_RM_HALF_UP,             ITM_RM_HALF_DOWN,         ITM_RM_UP,             ITM_RM_DOWN,                  ITM_RM_FLOOR,
@@ -2770,7 +2770,7 @@ static void changeSoftKey(int16_t itemNr, char * itemName, videoMode_t * vm, int
                         break;
       case ITM_SET_42ALPHA:
                         if(FIRST_LETTERED_REGISTER  <= alphaRegister && alphaRegister <= REGISTER_W){
-                          sprintf(showText + stringByteLength(showText), STD_SPACE_3_PER_EM "%s", stringToSub(registerLetter[alphaRegister - FIRST_LETTERED_REGISTER]));
+                          sprintf(showText + stringByteLength(showText), STD_SPACE_3_PER_EM "%s", stringToSub((const char *)&registerLetter[alphaRegister - FIRST_LETTERED_REGISTER]));
                           *showValue = NOVAL;
                         }
                         else if(FIRST_NAMED_VARIABLE <= alphaRegister && alphaRegister <= LAST_NAMED_VARIABLE) {

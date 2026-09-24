@@ -111,34 +111,34 @@ TO_QSPI const reservedVariableHeader_t allReservedVariables[] = { // MUST be in 
 
 // REMEMBER: SET LAST_RESERVED_VARIABLE in defines.h
 
-TO_QSPI const char * registerLetter[REGISTER_W - FIRST_LETTERED_REGISTER + 1] = {
-            [REGISTER_X - FIRST_LETTERED_REGISTER] = STD_X,
-            [REGISTER_Y - FIRST_LETTERED_REGISTER] = STD_Y,
-            [REGISTER_Z - FIRST_LETTERED_REGISTER] = STD_Z,
-            [REGISTER_T - FIRST_LETTERED_REGISTER] = STD_T,
-            [REGISTER_A - FIRST_LETTERED_REGISTER] = STD_A,
-            [REGISTER_B - FIRST_LETTERED_REGISTER] = STD_B,
-            [REGISTER_C - FIRST_LETTERED_REGISTER] = STD_C,
-            [REGISTER_D - FIRST_LETTERED_REGISTER] = STD_D,
-            [REGISTER_L - FIRST_LETTERED_REGISTER] = STD_L,
-            [REGISTER_I - FIRST_LETTERED_REGISTER] = STD_I,
-            [REGISTER_J - FIRST_LETTERED_REGISTER] = STD_J,
-            [REGISTER_K - FIRST_LETTERED_REGISTER] = STD_K,
-            [REGISTER_M - FIRST_LETTERED_REGISTER] = STD_M,
-            [REGISTER_N - FIRST_LETTERED_REGISTER] = STD_N,
-            [REGISTER_P - FIRST_LETTERED_REGISTER] = STD_P,
-            [REGISTER_Q - FIRST_LETTERED_REGISTER] = STD_Q,
-            [REGISTER_R - FIRST_LETTERED_REGISTER] = STD_R,
-            [REGISTER_S - FIRST_LETTERED_REGISTER] = STD_S,
-            [REGISTER_E - FIRST_LETTERED_REGISTER] = STD_E,
-            [REGISTER_F - FIRST_LETTERED_REGISTER] = STD_F,
-            [REGISTER_G - FIRST_LETTERED_REGISTER] = STD_G,
-            [REGISTER_H - FIRST_LETTERED_REGISTER] = STD_H,
-            [REGISTER_O - FIRST_LETTERED_REGISTER] = STD_O,
-            [REGISTER_U - FIRST_LETTERED_REGISTER] = STD_U,
-            [REGISTER_V - FIRST_LETTERED_REGISTER] = STD_V,
-            [REGISTER_W - FIRST_LETTERED_REGISTER] = STD_W
-          };
+TO_QSPI const registerLetter_t registerLetter[] = {
+/*  REGISTER_X  */  { STD_X },
+/*  REGISTER_Y  */  { STD_Y },
+/*  REGISTER_Z  */  { STD_Z },
+/*  REGISTER_T  */  { STD_T },
+/*  REGISTER_A  */  { STD_A },
+/*  REGISTER_B  */  { STD_B },
+/*  REGISTER_C  */  { STD_C },
+/*  REGISTER_D  */  { STD_D },
+/*  REGISTER_L  */  { STD_L },
+/*  REGISTER_I  */  { STD_I },
+/*  REGISTER_J  */  { STD_J },
+/*  REGISTER_K  */  { STD_K },
+/*  REGISTER_M  */  { STD_M },
+/*  REGISTER_N  */  { STD_N },
+/*  REGISTER_P  */  { STD_P },
+/*  REGISTER_Q  */  { STD_Q },
+/*  REGISTER_R  */  { STD_R },
+/*  REGISTER_S  */  { STD_S },
+/*  REGISTER_E  */  { STD_E },
+/*  REGISTER_F  */  { STD_F },
+/*  REGISTER_G  */  { STD_G },
+/*  REGISTER_H  */  { STD_H },
+/*  REGISTER_O  */  { STD_O },
+/*  REGISTER_U  */  { STD_U },
+/*  REGISTER_V  */  { STD_V },
+/*  REGISTER_W  */  { STD_W }
+};
 
 
 static inline registerHeader_t *POINTER_TO_LOCAL_REGISTER(const calcRegister_t a) {
