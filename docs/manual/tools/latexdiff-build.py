@@ -15,6 +15,16 @@ screen, where the margins of a printed page are only in the way. Pass
 ``VARIANT=`` empty for the uncropped one.
     make diff NOTES=1              # and a note per changed paragraph, with its source diff
 
+An application note takes the same run, named with ``--doc``:
+
+    python3 tools/latexdiff-build.py --doc docs/appnotes/sources/AN0032_Template/AN0032-\
+        2026-07-29-C47-R47-DE-Template.ltx --merge <branch>
+
+It is built the way the note itself is, by ``build-note-100.sh`` and
+``pdfcrop-uniform.py``, and lands in ``docs/appnotes`` under the note's
+published name with ``_Diff_Crop`` on it. The manual is the default
+document, so nothing else changes.
+
 `MERGE` is the merge-request view and the one to reach for. It test
 merges the branch onto OLD and diffs OLD against the result, so the
 page shows what the document becomes, not what the branch carries.
@@ -180,7 +190,14 @@ NOTES = r"""%DIF One note per changed paragraph, holding the source diff of that
 PREAMBLE = r"""%DIF the diff holds both revisions, so it holds the old index keys too,
 %DIF and an old key that makeindex cuts in half stops the run. A diff
 %DIF needs no index.
+%DIF
+%DIF Provided first: the revision the document is built beside may be older
+%DIF than one of the three, and \renewcommand on a macro that is not there
+%DIF stops the run.
 \makeatletter
+\providecommand{\cnameindexcmd}[1]{}
+\providecommand{\cnameindexmenu}[1]{}
+\providecommand{\cnameindexmenuname}[1]{}
 \renewcommand{\cnameindexcmd}[1]{}
 \renewcommand{\cnameindexmenu}[1]{}
 \renewcommand{\cnameindexmenuname}[1]{}
@@ -191,6 +208,10 @@ PREAMBLE = r"""%DIF the diff holds both revisions, so it holds the old index key
   \def\DIFaddbegin{}\def\DIFaddend{}\def\DIFdelbegin{}\def\DIFdelend{}%
 }
 """
+
+
+# The document a bare run compares. Any other is named with --doc.
+MANUAL = "docs/manual/tex/C47_R47_calc.tex"
 
 
 def run(cmd: list[str], cwd: Path | None = None, quiet: bool = True):
@@ -222,6 +243,50 @@ def normalise(tex_dir: Path) -> int:
     return n
 
 
+def published_name(root: Path, doc: Path) -> str:
+    """The name a note's PDF publishes under. Looked up, never derived:
+    the AN0032 Template is dated 2026-07-29 in its source name and
+    2026-08-01 in its published one."""
+    tsv = root / "docs/appnotes/sources/published.tsv"
+    if tsv.exists():
+        for line in tsv.read_text(encoding="utf-8").splitlines():
+            cells = line.split("\t")
+            if len(cells) >= 2 and cells[0] == doc.stem:
+                return cells[1]
+    return doc.stem
+
+
+def build_note(root: Path, doc: Path, name: str, variant: str) -> tuple[int, Path, str]:
+    """Build one note in `root` and return (exit code, the PDF, its pages).
+
+    The note's own build, not a second one written here:
+    build-note-100.sh is what publishes a note, and it stops on a LaTeX
+    error and on a character the font does not have. The crop is the
+    Makefile's, at the same 3 mm and 5 mm.
+    """
+    folder = root / doc.parent
+    pub = published_name(root, doc) + "_Diff"
+    pdf = root / "docs/appnotes" / f"{pub}.pdf"
+    r = run(["zsh", "../build-note-100.sh", f"{name}.ltx", f"../../{pub}.pdf"],
+            cwd=folder)
+    if r.returncode or not pdf.exists():
+        print(f"ERROR: the note did not build\n{r.stdout}{r.stderr}",
+              file=sys.stderr)
+        return 1, pdf, ""
+    m = re.findall(r"\((\d+) pages", r.stdout or "")
+    pages = m[-1] if m else ""
+    if variant != "crop":
+        return 0, pdf, pages
+    cropped = pdf.with_name(f"{pub}_Crop.pdf")
+    c = run(["python3", str(root / "docs/tools/pdfcrop-uniform.py"),
+             str(pdf), str(cropped), "3", "5"])
+    if c.returncode or not cropped.exists():
+        print(f"ERROR: the crop failed\n{c.stdout}{c.stderr}", file=sys.stderr)
+        return 1, pdf, pages
+    pdf.unlink()
+    return 0, cropped, pages
+
+
 def main(argv: list[str] | None = None) -> int:
     here = Path(__file__).resolve().parent.parent      # docs/manual
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
@@ -231,8 +296,13 @@ def main(argv: list[str] | None = None) -> int:
                    help="the revision to compare (default: the working tree)")
     p.add_argument("--merge", default=None,
                    help="test merge this branch onto --old and compare the result")
-    p.add_argument("--name", default="C47_R47_calc_Diff",
-                   help="job name of the document to write (default: %(default)s)")
+    p.add_argument("--doc", default=MANUAL,
+                   help="the document to compare, as a path in the repository "
+                        "(default: %(default)s). A .ltx under docs/appnotes/ "
+                        "is an application note and is built as one")
+    p.add_argument("--name", default=None,
+                   help="job name of the document to write (default: the "
+                        "document's own name with _Diff on it)")
     p.add_argument("--variant", default="crop",
                    help="passed to the build, as VARIANT= is (default: "
                         "%(default)s). A review reads on a screen, where the "
@@ -245,14 +315,29 @@ def main(argv: list[str] | None = None) -> int:
                    help="keep the temporary checkouts, for a look at the diff source")
     args = p.parse_args(argv)
 
-    for tool in ("latexdiff", "git"):
+    root = repo_root(here)
+    doc = Path(args.doc)
+    if doc.is_absolute():
+        doc = doc.relative_to(root)
+    if not (root / doc).exists():
+        print(f"ERROR: no document {doc}", file=sys.stderr)
+        return 2
+    # A note is built by build-note-100.sh, which is zsh; the manual's own
+    # Makefile is not. Named here rather than left to fail as a missing
+    # file deep in the build.
+    note = doc.parts[:2] == ("docs", "appnotes")
+    for tool in ("latexdiff", "git") + (("zsh",) if note else ()):
         if shutil.which(tool) is None:
             print(f"ERROR: {tool} not on PATH", file=sys.stderr)
             return 2
-
-    root = repo_root(here)
+    name = args.name or f"{doc.stem}_Diff"
     tmp = Path(tempfile.mkdtemp(prefix="c47diff-"))
     worktrees: list[Path] = []
+    # The diff source, written beside the document it is built from. In
+    # the working tree it is the one file of this run that git would see,
+    # and a stray *_Diff.ltx in a note folder is a note the Makefile
+    # would build, so it goes again unless --keep asked for it.
+    sources: list[Path] = []
 
     def worktree(rev: str, name: str) -> Path:
         path = tmp / name
@@ -277,20 +362,22 @@ def main(argv: list[str] | None = None) -> int:
         elif args.new:
             new = worktree(args.new, "new")
         else:
-            new = here.parent.parent                    # the working tree
+            new = root                                  # the working tree
 
-        old_manual, new_manual = old / "docs/manual", new / "docs/manual"
-        n_old = normalise(old_manual / "tex")
-        n_new = normalise(new_manual / "tex") if new is not here.parent.parent else 0
-        if n_old or n_new:
-            print(f"normalised `$$` in {n_old + n_new} file(s)")
+        # The working tree belongs to whoever is reading the diff, so the
+        # `$$` normalisation is for the temporary checkouts only.
+        if not note:
+            n_old = normalise(old / "docs/manual/tex")
+            n_new = (normalise(new / "docs/manual/tex")
+                     if (args.merge or args.new) else 0)
+            if n_old or n_new:
+                print(f"normalised `$$` in {n_old + n_new} file(s)")
 
         diff = tmp / "diff.tex"
         cmd = ["latexdiff", "--flatten", "--type=CFONT", "--math-markup=off",
                f"--append-safecmd={SAFE_CMDS}",
                "--config", f"PICTUREENV={PICTURE_ENV}",
-               str(old_manual / "tex/C47_R47_calc.tex"),
-               str(new_manual / "tex/C47_R47_calc.tex")]
+               str(old / doc), str(new / doc)]
         print("latexdiff …", flush=True)
         r = subprocess.run(cmd, text=True, stdout=diff.open("w"),
                            stderr=subprocess.DEVNULL)
@@ -298,55 +385,69 @@ def main(argv: list[str] | None = None) -> int:
             print("ERROR: latexdiff failed", file=sys.stderr)
             return 1
         body = diff.read_text(encoding="utf-8")
-        marks = len(re.findall(r"\\DIF(?:add|del)(?:begin|end)?\b", body))
+        # Counted in the document, not in the preamble latexdiff writes:
+        # that defines the same six macros, so two identical revisions
+        # came out as eight spans.
+        marks = len(re.findall(r"\\DIF(?:add|del)(?:begin|end)?\b",
+                               body.split(r"\begin{document}", 1)[-1]))
         # Built in the new tree, not in the current one. The style files
         # are part of what a branch changes -- c47design.sty is where
         # \RequirePackage{bm} arrived -- and they are loaded by name from
         # TEXINPUTS, so a build beside the old styles meets new text with
         # an old preamble. The figures and tex/programs go the same way.
-        build_dir = new_manual
-        target = build_dir / "tex" / f"{args.name}.tex"
+        target = new / doc.with_name(f"{name}{doc.suffix}")
         preamble = PREAMBLE + HIGHLIGHT + (NOTES if args.notes else "")
         target.write_text(
             body.replace(r"\begin{document}", preamble + r"\begin{document}", 1),
             encoding="utf-8")
+        sources.append(target)
 
-        for stale in build_dir.glob(f"tex/{args.name}.*"):
-            if stale.suffix != ".tex":
-                stale.unlink()
-        (build_dir / f"{args.name}.pdf").unlink(missing_ok=True)
-
-        print(f"{marks} markup spans; building {args.name}.pdf …", flush=True)
-        make_args = ["make", "pdf", f"DOC={args.name}"]
-        if args.variant:
-            make_args.append(f"VARIANT={args.variant}")
-        build = run(make_args, cwd=build_dir)
-        log = build_dir / "tex" / f"{args.name}.log"
-        pages = ""
-        if log.exists():
-            m = re.findall(r"\((\d+) pages", log.read_text(encoding="utf-8",
-                                                           errors="replace"))
-            pages = m[-1] if m else ""
-        if build.returncode:
-            shutil.copy2(log, here / "tex" / log.name)
-            print(f"ERROR: the build failed, see tex/{log.name}",
-                  file=sys.stderr)
-            return 1
-        # The crop step appends _Crop to the job name, so the file is
-        # C47_R47_calc_Diff_Crop.pdf: one underscore before each suffix,
-        # the same rule twice rather than a spelling of its own. Older
-        # checkouts crop without the underscore, and are accepted.
-        built = args.name + ("_Crop" if args.variant == "crop" else "")
-        if not (build_dir / f"{built}.pdf").exists():
-            built = args.name + ("Crop" if args.variant == "crop" else "")
-        out = here / f"{built}.pdf"
-        shutil.copy2(build_dir / f"{built}.pdf", out)
+        print(f"{marks} markup spans; building {name} …", flush=True)
+        if note:
+            code, pdf, pages = build_note(new, doc, name, args.variant)
+            if code:
+                return code
+            out = here.parent / "appnotes" / pdf.name
+        else:
+            build_dir = new / "docs/manual"
+            for stale in build_dir.glob(f"tex/{name}.*"):
+                if stale.suffix != ".tex":
+                    stale.unlink()
+            (build_dir / f"{name}.pdf").unlink(missing_ok=True)
+            make_args = ["make", "pdf", f"DOC={name}"]
+            if args.variant:
+                make_args.append(f"VARIANT={args.variant}")
+            build = run(make_args, cwd=build_dir)
+            log = build_dir / "tex" / f"{name}.log"
+            pages = ""
+            if log.exists():
+                m = re.findall(r"\((\d+) pages",
+                               log.read_text(encoding="utf-8", errors="replace"))
+                pages = m[-1] if m else ""
+            if build.returncode:
+                shutil.copy2(log, here / "tex" / log.name)
+                print(f"ERROR: the build failed, see tex/{log.name}",
+                      file=sys.stderr)
+                return 1
+            # The crop step appends _Crop to the job name, so the file is
+            # C47_R47_calc_Diff_Crop.pdf: one underscore before each suffix,
+            # the same rule twice rather than a spelling of its own. Older
+            # checkouts crop without the underscore, and are accepted.
+            built = name + ("_Crop" if args.variant == "crop" else "")
+            if not (build_dir / f"{built}.pdf").exists():
+                built = name + ("Crop" if args.variant == "crop" else "")
+            pdf = build_dir / f"{built}.pdf"
+            out = here / pdf.name
+        if pdf != out:
+            shutil.copy2(pdf, out)
         print(f"wrote {out}{f' ({pages} pages)' if pages else ''}")
         return 0
     finally:
         if args.keep:
             print(f"temporary checkouts kept under {tmp}")
         else:
+            for src in sources:
+                src.unlink(missing_ok=True)
             for path in worktrees:
                 run(["git", "worktree", "remove", "--force", str(path)], cwd=root)
             shutil.rmtree(tmp, ignore_errors=True)

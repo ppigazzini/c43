@@ -533,6 +533,7 @@ red and what comes in blue, on the page where it lands.
 make diff                      # master against your working tree
 make diff MERGE=<branch>       # what merging that branch changes
 make diff OLD=<rev> NEW=<rev>  # any two revisions
+make diff LTX=<path.ltx>       # an application note instead of the manual
 ```
 
 `MERGE` is the merge-request view and the one to reach for. It test
@@ -541,7 +542,7 @@ page shows what the document becomes. A diff against the merge base
 answers a different question, and answers it wrongly wherever master has
 moved in the same files since the branch forked.
 
-It writes `C47_R47_calcDiff.pdf` beside the manual. Two things to know
+It writes `C47_R47_calc_Diff_Crop.pdf` beside the manual. Two things to know
 when reading it: tables come through unmarked, because latexdiff cannot
 mark up a `tabularx` row without losing it, and the diff carries no
 index, because it holds both revisions and so both sets of index keys.
@@ -550,6 +551,20 @@ index, because it holds both revisions and so both sets of index keys.
 Keep `$a$$b$` out of the sources. Two adjacent maths groups read as
 display maths to latexdiff's parser and derail it; write `$a b$` or
 `$a{}b$` instead.
+
+`LTX` names an application note, which is built the way it publishes,
+by its own `build-note-100.sh` and the same crop, and lands in
+`docs/appnotes` under the note's published name with `_Diff_Crop` on
+it.
+
+CI runs both, so a reviewer does not have to. `docs-manual` builds the
+manual, its crop and the marked-up crop; `docs-appnotes` builds the
+marked-up crop of each note the branch changes, and of no other. Both
+compare against the merge request's target branch, or against the
+default branch on a branch with no merge request, and both are the
+artefacts of the pipeline. A release tag has nothing to compare
+against and gets the plain builds alone. `docs/tools/ci-diff.sh` is
+the whole of it.
 
 ### `make refdb47-check-stamp` — after a firmware bump
 

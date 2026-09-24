@@ -320,6 +320,11 @@ refdb47-check-errors:
 # It writes C47_R47_calc_Diff_Crop.pdf. The crop is the default: a review
 # reads on a screen, and the margins of a printed page are in the way.
 #   make diff NOTES=1              and a note per changed paragraph, with its source diff
+#   make diff LTX=<path to a .ltx>  an application note instead of the manual
+#
+# LTX names any document in the repository and is how a note is built:
+# the note is written the way it publishes, under its published name with
+# _Diff_Crop on it, in docs/appnotes.
 #
 # Every revision is quoted in the recipe: a branch name here carries
 # parentheses, as docs(manual)--... does, and the shell would take them.
@@ -333,6 +338,7 @@ OLD ?= upstream/master
 diff:
 	@python3 tools/latexdiff-build.py --old '$(OLD)' \
 	  $(if $(MERGE),--merge '$(MERGE)') $(if $(NEW),--new '$(NEW)') \
+	  $(if $(LTX),--doc '$(LTX)') \
 	  $(if $(NOTES),--notes) $(if $(VARIANT),--variant '$(VARIANT)')
 
 # Cross-check tex/firmware.tex (the hand-set \fwVersion / \fwCommit /

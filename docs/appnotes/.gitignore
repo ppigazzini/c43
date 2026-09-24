@@ -1,0 +1,6 @@
+# A note's own PDF here is committed, because that is what publishes. The
+# marked-up build is not: it is written by `make -C docs/manual diff
+# LTX=...' and by the docs-appnotes CI job, and it is a review artefact with
+# a life of one merge request.
+*_Diff.pdf
+*_Diff_Crop.pdf
