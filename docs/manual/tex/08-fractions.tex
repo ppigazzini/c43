@@ -34,7 +34,7 @@ of stops controlled by \flag{FRCYC}.
 \section{Reading a fraction display}
 
 When the display shows \texttt{> 0\,3/32} after entering $0.1$ and
-toggling fractions on with \vr{D.MAX} = 64, the leading \texttt{>}
+toggling fractions on with \vr[64]{D.MAX}, the leading \texttt{>}
 means: the actual stack value is \emph{greater than} the displayed
 fraction. Because $3/32 = 0.09375$ is the closest match to $0.1$ that
 $\le 64$ allows, the calculator prefers to be honest about the
@@ -45,7 +45,7 @@ If \flag{FRCSRN} is \texttt{SET}, the prefix shows the register
 between the displayed fraction and the actual value, which is
 invaluable when chasing approximation drift.
 
-Set \vr{D.MAX} = 100 (\fkey{DISP} \cmd{DMX} \texttt{100}) and
+Set \vr[100]{D.MAX} (\fkey{DISP} \cmd{DMX} \texttt{100}) and
 $0.1$ becomes the exact $1/10$, with no inequality marker.
 
 \section{Setting the maximum denominator}
@@ -60,12 +60,12 @@ down to sixty-fourths, and nothing else --- the subdivisions of an inch
 rule. For specific applications:
 
 \begin{itemize}[leftmargin=*,nosep]
-\item Currency to the cent: \vr{D.MAX} = 100.
-\item Tape measure (1/16 inch): \vr{D.MAX} = 16.
+\item Currency to the cent: \vr[100]{D.MAX}.
+\item Tape measure (1/16 inch): \vr[16]{D.MAX}.
 \item Music intervals (rational fractions of an octave):
-\vr{D.MAX} = 1200 (matches the cents subdivision).
-\item Random rational approximations: \vr{D.MAX} = 9999 for the
-finest, or \vr{D.MAX} = 0 for the maximum (32\,500).
+\vr[1200]{D.MAX} (matches the cents subdivision).
+\item Random rational approximations: \vr[9999]{D.MAX} for the
+finest, or \vr[0]{D.MAX} for the maximum (32\,500).
 \end{itemize}
 
 The accessible D.MAX read-only variable holds the current value;
@@ -84,8 +84,8 @@ The two flags interact as in Table~\ref{tab:denflag}.
 \toprule
 \flag{DENFIX} & \flag{DENANY} & \textbf{Effect} \\
 \midrule
-clear & clear & Denominator is an \emph{integer divisor} of \vr{D.MAX}. With \vr{D.MAX} = 64 a fraction may have denominator 64, 32, 16, 8, 4, 2, or 1. Often the choice the calculator finds for \enquote{cleanest fit}. \\
-clear & set   & Denominator is \emph{any} integer up to \vr{D.MAX}. The calculator searches for the best fit; you may get \texttt{> 0 1/3} with \vr{D.MAX} = 64. \\
+clear & clear & Denominator is an \emph{integer divisor} of \vr{D.MAX}. With \vr[64]{D.MAX} a fraction may have denominator 64, 32, 16, 8, 4, 2, or 1. Often the choice the calculator finds for \enquote{cleanest fit}. \\
+clear & set   & Denominator is \emph{any} integer up to \vr{D.MAX}. The calculator searches for the best fit; you may get \texttt{> 0 1/3} with \vr[64]{D.MAX}. \\
 set   & clear & Denominator is \emph{exactly} \vr{D.MAX}. Useful for \enquote{time in 60ths of a minute} or similar fixed-grid uses. \\
 set   & set   & Forbidden; the firmware enforces the mutual exclusion. \\
 \bottomrule
@@ -179,7 +179,7 @@ leaving USER mode at all.
 
 \section{Example: irrational fractions}
 
-Set \vr{D.MAX} = 25, \flag{IRFRAC} on, ADM = \cmd{RAD}.
+Set \vr[25]{D.MAX}, \flag{IRFRAC} on, \vr[\cmd{RAD}]{ADM}.
 
 \begin{example}
 \noindent

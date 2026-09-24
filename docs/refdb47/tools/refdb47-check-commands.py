@@ -346,7 +346,7 @@ _LITERAL_CARET = "﷑"
 _CMD_OPEN_RE = re.compile(
     r"\\(cmdmenui|cmdmenus|cmdmenu|cmdi|cmds|cmd"
     r"|menuati|menuats|menuat|menui|menus|menu"
-    r"|frmenu|grmenu|rmenu|fmkey|gmkey|flag|vr)(\*?)\{"
+    r"|frmenu|grmenu|rmenu|fmkey|gmkey|flag|vr)(\*?)(\[[^]\n]*\])?\{"
 )
 
 # `\fmkey{U.P}` / `\gmkey{REGR}` name a soft key on the f- or g-shifted
@@ -806,30 +806,46 @@ def extract_cmds(tex_file: Path) -> list[tuple[str, bool, str, int, bool]]:
     out: list[tuple[str, bool, str, int, bool]] = []
     with tex_file.open(encoding="utf-8") as f:
         for lineno, line in enumerate(f, start=1):
-            cut = comment_from(line)
-            pos = 0
-            while (m := _CMD_OPEN_RE.search(line, pos)) is not None:
-                braced = _read_braced(line, m.end() - 1)
-                if braced is None:
-                    # Unbalanced on this line — skip past the macro name
-                    # so one wrapped arg can't swallow the rest of the file.
-                    pos = m.end()
-                    continue
-                arg, after = braced
-                macro = m.group(1)
-                if macro in _INDEX_KEY_MACROS:
-                    # First group was the index key; the name follows.
-                    second = _read_braced(line, after) if after < len(line) \
-                        and line[after] == "{" else None
-                    if second is None:
-                        pos = m.end()
-                        continue
-                    arg, after = second
-                    macro = _INDEX_KEY_MACROS[macro]
-                out.append(
-                    (macro, bool(m.group(2)), arg, lineno, m.start() >= cut)
-                )
-                pos = after
+            out.extend(_scan(line, lineno, comment_from(line)))
+    return out
+
+
+def _scan(line: str, lineno: int, cut: int) -> list[tuple[str, bool, str, int, bool]]:
+    """Every naming-macro call in one line."""
+    out: list[tuple[str, bool, str, int, bool]] = []
+    pos = 0
+    while (m := _CMD_OPEN_RE.search(line, pos)) is not None:
+        braced = _read_braced(line, m.end() - 1)
+        if braced is None:
+            # Unbalanced on this line — skip past the macro name
+            # so one wrapped arg can't swallow the rest of the file.
+            pos = m.end()
+            continue
+        arg, after = braced
+        macro = m.group(1)
+        if macro in _INDEX_KEY_MACROS:
+            # First group was the index key; the name follows.
+            second = _read_braced(line, after) if after < len(line) \
+                and line[after] == "{" else None
+            if second is None:
+                pos = m.end()
+                continue
+            arg, after = second
+            macro = _INDEX_KEY_MACROS[macro]
+        out.append(
+            (macro, bool(m.group(2)), arg, lineno, m.start() >= cut)
+        )
+        optional = m.group(3)
+        if optional:
+            # `\vr[\cmd{RAD}]{ADM}` — the value can be a name of
+            # its own, and the regex above steps over the bracket
+            # group on its way to the brace. Scanning it here is
+            # what keeps such a name from going unchecked.
+            out.extend(
+                (mac, star, a, lineno, m.start() >= cut)
+                for mac, star, a, _, _ in _scan(optional[1:-1], lineno, 0)
+            )
+        pos = after
     return out
 
 

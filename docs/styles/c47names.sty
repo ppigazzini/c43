@@ -322,7 +322,8 @@
 % ---------------------------------------------------------------------
 % Variables, registers, paths, and draft markers
 %
-% \vr{X}    a named variable                          U.TAB
+% \vr{X}      a named variable                        U.TAB
+% \vr[V]{X}   the same, with the value it takes        D.MAX = 64
 % \reg{X}   a stack register or labelled display field  X
 % \file{X}  a path in the source tree                 src/testSuite/tests
 % \HW{X}    a figure still to be read off real hardware
@@ -338,7 +339,13 @@
 %
 % warnink is defined by both design packages.
 % ---------------------------------------------------------------------
-\newcommand{\vr}[1]{\texttt{#1}}
+% The optional argument is the value the variable takes. The `=` is a
+% maths relation, so its spacing comes from TeX rather than from typed
+% spaces, and every call site sets it the same way. The value is in the
+% same face as the name: both are what the machine shows.
+\newcommand{\vr}[2][]{%
+  \texttt{#2}%
+  \ifx\relax#1\relax\else\ensuremath{{}={}}\texttt{#1}\fi}
 \newcommand{\reg}[1]{\textbf{#1}}
 
 \ExplSyntaxOn

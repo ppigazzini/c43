@@ -204,6 +204,20 @@ Two rules do most of the work:
   `realSlv`, `HOME` and `MyM` work the same way — write
   `\cmd{cpxSlv$^x_y$}` or `\cmd{Draw\(_\mathrm{y}^\mathrm{x}\)}`.
 
+* **A variable with a value takes `\vr[V]{NAME}`.** The macro sets the
+  `=` as a maths relation, so the spacing comes from TeX and every site
+  reads the same. The value is in the same face as the name, and it can
+  be a name of its own:
+
+  ```latex
+  \vr{D.MAX}              % D.MAX
+  \vr[64]{D.MAX}          % D.MAX = 64
+  \vr[\cmd{RAD}]{ADM}     % ADM = RAD
+  ```
+
+  The checker reads both arguments, so a name inside the brackets is
+  validated like any other.
+
 * **A double-struck capital follows the text around it.** `ℝ`, `ℂ` and
   `ℤ` are set from the maths font, which takes its size from the
   document and not from the font beside it, so inside `\cmd{}` they
