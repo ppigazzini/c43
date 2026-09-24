@@ -191,10 +191,10 @@ Three groups, in three quite different senses.
 \paragraph{Reserved variables.} These seventeen names always reach the
 machine's own variable, so you cannot have one of your own by that name:
 \vr{ACC}, \vr{$\uparrow$Lim}, \vr{$\downarrow$Lim},
-\vr{$\uparrow$Est}, \vr{$\downarrow$Est}, \cmd{$\uparrow$X},
-\cmd{$\downarrow$X}, \cmd{$\uparrow$Y}, \cmd{$\downarrow$Y},
-and the TVM set \cmd{FV}, \vr{I/a}, \vr{i\%}, \vr{n},
-\vr{pp/a}, \cmd{PMT}, \cmd{PV}, \vr{cp/a}. This is a feature as
+\vr{$\uparrow$EST}, \vr{$\downarrow$EST}, \vr{$\uparrow$X},
+\vr{$\downarrow$X}, \vr{$\uparrow$Y}, \vr{$\downarrow$Y},
+and the TVM set \vr{FV}, \vr{I\%/a}, \vr{i\%}, \vr{NPPER},
+\vr{PPER/a}, \vr{PMT}, \vr{PV}, \vr{CPER/a}. This is a feature as
 often as a trap: a quoted \cmd{STO} on \vr{ACC} is how a program sets
 the integration accuracy, and on \vr{$\downarrow$Lim} the lower limit.
 
@@ -236,7 +236,7 @@ $c = 4$, not a statement about light.
 \texttt{i} and \texttt{j} are the two to keep away from. A variable
 called \texttt{i} works everywhere else and then silently becomes the
 imaginary unit the moment it appears in an equation. Use \vr{ii},
-\vr{idx} or \vr{n} for a loop counter.
+\vr{idx} or \vr{NPPER} for a loop counter.
 \end{warning}
 
 \begin{note}

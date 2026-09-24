@@ -223,11 +223,11 @@ refdb47-data:
 	@# while the firmware derived columns stay GPL-3.0-only; each file
 	@# states both in the # block above its header row.
 	$(REFDB47_RUN) export tsv
-	@for f in items menus softmenus keyboard flags errors fonts; do \
+	@for f in items menus softmenus keyboard flags errors fonts variables; do \
 	  cp $(REFDB47_DIR)/output/tsv/$$f.utf8.tsv $(REFDB47_OUT)/; \
 	done
 	@echo
-	@echo "Refreshed the seven tables in docs/refdb47/data/."
+	@echo "Refreshed the eight tables in docs/refdb47/data/."
 	@echo "Review the diff and say in the commit message which firmware"
 	@echo "revision the new files describe."
 
@@ -280,6 +280,7 @@ refdb47-check-commands:
 	  --ignore $(REFDB47_TOOLS)/cmd-ignore.txt \
 	  --menu-ignore $(REFDB47_TOOLS)/menu-ignore.txt \
 	  --vr-ignore $(REFDB47_TOOLS)/vr-ignore.txt \
+	  --variables $(REFDB47_OUT)/variables.utf8.tsv \
 	  --flag-ignore $(REFDB47_TOOLS)/flag-ignore.txt
 
 # Cross-check \key/\fkey/\gkey legends against refdb47's keyboard data.

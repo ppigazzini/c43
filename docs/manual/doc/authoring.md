@@ -545,17 +545,17 @@ recognised argument shape rescues it either. Typo or rename. Exits 1.
 UNKNOWN  tex/06-tagging.tex:308  \cmd{CONV\_hp} → 'CONV_hp'  did you mean CONV?
 ```
 
-**VAR-ENUM** — the argument is the firmware's own identifier rather
-than the name a display shows. `VAR_NPPER` appears as `n` on the TVM
-menu, `VAR_CPERonA` as `cp/a`. rejig draws the same line: its
-`program/ops.go` pairs `OP_RVAR_NPPER` with the text `"n"`, and carries
-an alias where a second spelling is real (`vLim` for `↓Lim`). A name
-with no entry there can neither be typed into rejig nor produced by it.
-Exits 1.
+**VAR-CMD** — the argument is the command name, not the variable. A
+reserved variable has two names: the soft key that starts the solver
+for that quantity, and the name a program stores to. `STO 'NPPER'`
+reaches the TVM period count, `STO 'n'` makes a variable of the
+reader's own, and the firmware translates only when the key is pressed.
+refdb47 exports both in `variables.utf8.tsv`. Exits 1.
 
 ```
-VAR-ENUM  tex/13-tvm.tex:19  \vr{NPPER} → 'NPPER'
-          that is the firmware's own identifier; the display shows 'n'
+VAR-CMD  tex/13-tvm.tex:19  \vr{n} → 'n'
+         that is the command name, the soft key that starts the solver.
+         The variable is 'NPPER' …
 ```
 
 **VAR-NEAR** — a `\vr{}` argument close to a reserved variable without

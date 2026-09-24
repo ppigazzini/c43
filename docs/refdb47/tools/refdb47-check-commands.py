@@ -875,11 +875,6 @@ def load_flag_names(items_tsv: Path, flags_tsv: Path | None) -> set[str]:
     return out
 
 
-_ENUM_PREFIX_RE = re.compile(
-    r"^(ITM|VAR|SFL|CST|MNU|KEY|CHR)_(SET_|GET_|STORCL_)?"
-)
-
-
 def load_known(
     items_tsv: Path,
 ) -> tuple[set[str], set[str], set[str], set[str], set[str]]:
@@ -929,38 +924,32 @@ def load_known(
     return short, menu, enum, catalog, rvar
 
 
-def load_enum_forms(items_tsv: Path) -> dict[str, str]:
-    """Return ``{enum-derived spelling: the name the display shows}``.
+def load_variable_names(variables_tsv: Path) -> tuple[set[str], dict[str, str]]:
+    """Return ``(names, command_of)`` from refdb47's variables.utf8.tsv.
 
-    The same mistake the MENU-ARRAY report catches, one namespace over:
-    a variable named by the firmware's C identifier rather than by what
-    the machine prints. ``VAR_NPPER`` shows as ``n`` on the TVM menu,
-    ``VAR_CPERonA`` as ``cp/a``, ``ITM_SET_GRAMOD`` as ``GRMOD``.
+    ``names`` is what a program stores to, the seventeen entries of the
+    firmware's own lookup table. ``command_of`` maps each one to the
+    command name the display shows for the same quantity, where the two
+    differ.
 
-    A form is the enum with its prefix removed (``ITM_``, ``VAR_``,
-    ``SFL_``, ``CST_``, ``MNU_``, ``KEY_``, ``CHR_``, each optionally
-    followed by ``SET_``, ``GET_`` or ``STORCL_``) and ``onA`` read as
-    ``/a``, which is how the firmware spells "per annum" in an
-    identifier. A form that is itself a display name is dropped, so a
-    name the reader can find on the machine is never reported: 43 of
-    the 2276 forms go that way.
+    A reserved variable has two names and they are not interchangeable.
+    `STO 'NPPER'` reaches the TVM period count; `STO 'n'` makes a
+    variable of the reader's own, because `n` is the soft key that
+    starts the solver. The firmware translates when the key is pressed,
+    not when the name is typed (c43 !1906, Jaco).
     """
-    forms: dict[str, str] = {}
-    display: set[str] = set()
-    rows: list[tuple[str, str]] = []
-    with items_tsv.open(encoding="utf-8") as f:
+    names: set[str] = set()
+    command_of: dict[str, str] = {}
+    with variables_tsv.open(encoding="utf-8") as f:
         for row in csv.DictReader(without_banner(f), delimiter="\t"):
-            shown = row.get("catalog_name") or row.get("softmenu_name") or ""
-            for col in ("catalog_name", "softmenu_name"):
-                if row.get(col):
-                    display.add(row[col])
-            if row.get("enum_name") and shown:
-                rows.append((row["enum_name"], shown))
-    for enum_name, shown in rows:
-        form = _ENUM_PREFIX_RE.sub("", enum_name).replace("onA", "/a")
-        if form and form != shown:
-            forms.setdefault(form, shown)
-    return {f: shown for f, shown in forms.items() if f not in display}
+            name = row.get("name") or ""
+            if not name:
+                continue
+            names.add(name)
+            command = row.get("command_name") or ""
+            if command and command != name:
+                command_of[command] = name
+    return names, command_of
 
 
 def load_menu_names(
@@ -1190,6 +1179,16 @@ def main(argv: list[str] | None = None) -> int:
         help="whitelist file (one entry per line, # for comments)",
     )
     p.add_argument(
+        "--variables",
+        default=str(
+            Path(__file__).resolve().parent.parent / "data" / "variables.utf8.tsv"
+        ),
+        help=(
+            "path to refdb47's variables.utf8.tsv: the names a program "
+            "stores to, and the command names they are not"
+        ),
+    )
+    p.add_argument(
         "--vr-ignore",
         default=str(Path(__file__).resolve().parent / "vr-ignore.txt"),
         help=(
@@ -1298,7 +1297,8 @@ def main(argv: list[str] | None = None) -> int:
     )
     menu_ignore = load_ignore(Path(args.menu_ignore))
     vr_ignore = load_ignore(Path(args.vr_ignore))
-    enum_forms = load_enum_forms(items_path)
+    variable_names, command_of_variable = load_variable_names(
+        Path(args.variables))
     flag_names = load_flag_names(items_path, Path(args.flags))
     flag_ignore = load_ignore(Path(args.flag_ignore))
     flag_bad: list[dict] = []
@@ -1317,7 +1317,7 @@ def main(argv: list[str] | None = None) -> int:
     menu_bad: list[dict[str, object]] = []
     menu_two_name_uses: dict[str, int] = {}
     vr_near: list[dict[str, object]] = []
-    vr_enum: list[dict[str, object]] = []
+    vr_command: list[dict[str, object]] = []
     total_vr_calls = 0
     vr_known = 0
     seen_canonical: set[str] = set()
@@ -1350,21 +1350,23 @@ def main(argv: list[str] | None = None) -> int:
                 # `I/a` is the case this found.
                 total_vr_calls += 1
                 canonical, _ = canonicalise(arg)
-                if canonical in rvar_all:
-                    vr_known += 1
-                    continue
                 if canonical in vr_ignore:
                     continue
-                shown = enum_forms.get(canonical)
-                if shown is not None:
-                    vr_enum.append({
+                if canonical in variable_names:
+                    vr_known += 1
+                    continue
+                variable = command_of_variable.get(canonical)
+                if variable is not None:
+                    # The display shows this for the same quantity, but
+                    # it is the soft key, not the variable.
+                    vr_command.append({
                         "file": str(path), "line": lineno,
                         "arg": arg, "canonical": canonical,
-                        "shown": shown,
+                        "variable": variable,
                     })
                     continue
                 near = difflib.get_close_matches(
-                    canonical, rvar_all, n=1, cutoff=0.7,
+                    canonical, variable_names, n=1, cutoff=0.7,
                 )
                 if near:
                     vr_near.append({
@@ -1552,7 +1554,7 @@ def main(argv: list[str] | None = None) -> int:
                 "menu_checked": total_menu_calls,
                 "rvar": rvar_hits,
                 "vr_near": vr_near,
-                "vr_enum": vr_enum,
+                "vr_command": vr_command,
                 "menu_bad": menu_bad,
                 "gaps": gaps,
             },
@@ -1581,12 +1583,13 @@ def main(argv: list[str] | None = None) -> int:
                 f"UNKNOWN  {u['file']}:{u['line']}  "
                 f"\\{u['macro']}{star}{{{u['arg']}}} → {u['canonical']!r}{sug}"
             )
-        for v in vr_enum:
+        for v in vr_command:
             print(
-                f"VAR-ENUM  {v['file']}:{v['line']}  "
+                f"VAR-CMD  {v['file']}:{v['line']}  "
                 f"\\vr{{{v['arg']}}} → {v['canonical']!r}\n"
-                f"          that is the firmware's own identifier; "
-                f"the display shows {v['shown']!r}"
+                f"         that is the command name, the soft key that "
+                f"starts the solver. The variable is {v['variable']!r}: "
+                f"a program stores to that name and not to this one"
             )
         for v in vr_near:
             print(
@@ -1684,9 +1687,9 @@ def main(argv: list[str] | None = None) -> int:
         )
         print(
             f"STATS  checked {total_vr_calls} \\vr uses, "
-            f"{vr_known} of them a reserved variable refdb47 names, "
+            f"{vr_known} of them a name a program stores to, "
             f"{len(vr_near)} near a reserved variable without being one, "
-            f"{len(vr_enum)} an enum identifier"
+            f"{len(vr_command)} a command name"
         )
         print(
             f"STATS  checked {total_flag_calls} \\flag uses "
@@ -1716,7 +1719,7 @@ def main(argv: list[str] | None = None) -> int:
 
     # Exit non-zero only on real failures; candidates are informational.
     return 1 if (unknowns or rvar_hits or menu_bad or flag_bad
-                 or vr_near or vr_enum) else 0
+                 or vr_near or vr_command) else 0
 
 
 if __name__ == "__main__":

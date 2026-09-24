@@ -4,7 +4,7 @@
 
 The R47/C47 TVM implementation follows the modern HP financial
 calculator conventions (closest in spirit to the HP\,30b: explicit
-\vr{pp/a} and \vr{cp/a}, separate \cmd{EFF$\leftrightarrow$I/a}
+\vr{PPER/a} and \vr{CPER/a}, separate \cmd{EFF$\leftrightarrow$I/a}
 conversion, RPN-style register variables). It is mathematically
 identical to the HP\,12C and HP\,10bII+; apparent differences in
 results between calculators almost always stem from differing payment
@@ -16,14 +16,14 @@ timing or rate-entry conventions rather than from different formulas.
 \toprule
 \textbf{Variable} & \textbf{Meaning} \\
 \midrule
-\vr{n}      & total number of payment periods \\
-\vr{I/a}    & annual nominal interest rate, in percent (enter $7$ for $7\,\%$) \\
+\vr{NPPER}  & total number of payment periods (the soft key shows \cmd{n}) \\
+\vr{I\%/a}  & annual nominal interest rate, in percent (enter $7$ for $7\,\%$) \\
 \vr{i\%}    & nominal interest rate, in percent (enter $0.8$ for $0.8\,\%$) \\
-\cmd{PV}    & present value (principal today; sign $+$ for cash inflow) \\
-\cmd{PMT}   & payment per period \\
-\cmd{FV}    & future value (amount at end of term) \\
-\vr{cp/a}   & compounding periods per year (default 12, monthly) \\
-\vr{pp/a}   & payment periods per year (default 12) \\
+\vr{PV}     & present value (principal today; sign $+$ for cash inflow) \\
+\vr{PMT}    & payment per period \\
+\vr{FV}     & future value (amount at end of term) \\
+\vr{CPER/a} & compounding periods per year (default 12, monthly) \\
+\vr{PPER/a} & payment periods per year (default 12) \\
 $p$         & payment-timing flag, $0$ for end mode, $1$ for begin
                        mode --- not a register but controlled by the
                        BEGIN/END toggle in the menu \\
@@ -35,24 +35,24 @@ Sign convention follows the standard \enquote{cash flow} rule: money you
 
 \subsection*{Derived rates}
 
-Two internal rates are computed from \vr{I/a} and the period
-counts. The display always shows \vr{I/a}, the nominal annual
+Two internal rates are computed from \vr{I\%/a} and the period
+counts. The display always shows \vr{I\%/a}, the nominal annual
 rate; the formulas work in terms of these:
 
 \begin{align*}
-i_c &= \frac{\text{\vr{I/a}}}{100 \cdot \text{\vr{cp/a}}}
+i_c &= \frac{\text{\vr{I\%/a}}}{100 \cdot \text{\vr{CPER/a}}}
        && \text{(nominal rate per compounding period)} \\[2pt]
-i_p &= (1 + i_c)^{\text{\vr{cp/a}}\,/\,\text{\vr{pp/a}}} - 1
+i_p &= (1 + i_c)^{\text{\vr{CPER/a}}\,/\,\text{\vr{PPER/a}}} - 1
        && \text{(effective rate per payment period)}
 \end{align*}
 
 \vr{i\%} on the menu is this calculated percentage. \vr{i\%} can be used
 directly as input, in which case the above formulas are used to calculate
-and display the linked \vr{I/a} value. The two variables are internally
-linked, and updated in real time via \vr{cp/a} and \vr{pp/a}.
+and display the linked \vr{I\%/a} value. The two variables are internally
+linked, and updated in real time via \vr{CPER/a} and \vr{PPER/a}.
 
 
-When \vr{cp/a} equals \vr{pp/a} (the common case),
+When \vr{CPER/a} equals \vr{PPER/a} (the common case),
 $i_p = i_c$.
 
 \subsection*{General TVM equation}
@@ -70,7 +70,7 @@ with the zero-interest special case
 \subsection*{Closed-form solutions}
 
 Where possible the analytic formula is used; the iterative solver is
-only invoked for \vr{I/a}.
+only invoked for \vr{I\%/a}.
 
 \begin{align*}
 PV  &= -\,\bigl[(1{+}i_p p)\,(\text{PMT}/i_p)\,[1{-}(1{+}i_p)^{-N}]
@@ -87,22 +87,22 @@ N   &= \frac{\ln(A/B)}{\ln(1 + i_p)},
 Special case (PMT $= 0$): $N = \ln(-FV/PV)\,/\,\ln(1+i_p)$.\\
 Special case ($i_p \approx 0$): $N = -(PV + FV)/\text{PMT}$.
 
-For \vr{I/a} the calculator iterates on $i_p$ via Equation~(1) (a
+For \vr{I\%/a} the calculator iterates on $i_p$ via Equation~(1) (a
 39-digit Newton--Raphson with Brent fallback in current firmware), then
 converts back:
 \[
-\text{\vr{I/a}} \;=\;
-   100 \cdot \text{\vr{cp/a}}\,
-   \bigl[(1+i_p)^{\text{\vr{pp/a}}\,/\,\text{\vr{cp/a}}} - 1\bigr].
+\text{\vr{I\%/a}} \;=\;
+   100 \cdot \text{\vr{CPER/a}}\,
+   \bigl[(1+i_p)^{\text{\vr{PPER/a}}\,/\,\text{\vr{CPER/a}}} - 1\bigr].
 \]
 
 \begin{note}
 The 39-digit internal precision reaches the full theoretical accuracy
 on essentially all well-conditioned TVM problems and stays within a
 few digits even on the pathological 60$\times$60$\times$24$\times$365
-\enquote{Kahan} test case. The number stored back into \vr{I/a} after a
+\enquote{Kahan} test case. The number stored back into \vr{I\%/a} after a
 solve is the converged annual rate; if you need the per-period rate
-afterwards, divide by 100 and \vr{cp/a} (or just use $i_p$ from the
+afterwards, divide by 100 and \vr{CPER/a} (or just use $i_p$ from the
 derived-rate formulas above).
 \end{note}
 
@@ -114,7 +114,7 @@ pressing it after typing a value stores the value into that variable.
 The three rows:
 
 
-The \rmenu{TVM} menu relates to the HP30B concept of \vr{I/a} 
+The \rmenu{TVM} menu relates to the HP30B concept of \vr{I\%/a} 
 located on the second function key. In addition a \vr{i\%} is available
 which relates to the HP12C
 concept of \vr{i\%} on the shifted function key. In both cases the formulas
@@ -125,28 +125,28 @@ are the same as also in the case of the HP30B and the HP12C.
 \toprule
 \textbf{Row} & \textbf{Soft keys} \\
 \midrule
-unshifted & \vr{n}, \vr{I/a}, \vr{PV}, \vr{PMT}, \vr{FV},
+unshifted & \vr{NPPER}, \vr{I\%/a}, \vr{PV}, \vr{PMT}, \vr{FV},
             \cmd{CLRTVM} \\
-f         & \cmd{SDIGS}, \vr{i\%}, \cmd{PmtBeg}, \vr{pp/a},
-            \vr{cp/a}, \cmd{RSTTVM} \\
+f         & \cmd{SDIGS}, \vr{i\%}, \cmd{PmtBeg}, \vr{PPER/a},
+            \vr{CPER/a}, \cmd{RSTTVM} \\
 g         & \cmd{I$\to$EFF/a}, \cmd{EFF$\to$I/a}, and
             \rmenu{AMORT} on the last key \\
 \bottomrule
 \end{tabularx}
 
 \noindent \vr{i\%} is the rate per compounding period, where
-\vr{I/a} is the annual nominal rate the two conversions on the g row
+\vr{I\%/a} is the annual nominal rate the two conversions on the g row
 work with. It is one of the six values \cmd{CLRTVM} zeroes.
 
 \subsection{Clearing: \cmd{CLRTVM} vs.\ \cmd{RSTTVM}}
 
 \cmd{CLRTVM} zeroes the six TVM variables and nothing else:
-\vr{n}, \vr{I/a}, \vr{i\%}, \vr{PV}, \vr{PMT}, \vr{FV}. Periods
+\vr{NPPER}, \vr{I\%/a}, \vr{i\%}, \vr{PV}, \vr{PMT}, \vr{FV}. Periods
 per year and the payment-timing flag are left as you set them, which
 is what you want between two problems on the same schedule.
 
 \cmd{RSTTVM} does that and puts the schedule back to the default as
-well: \vr{pp/a} and \vr{cp/a} to 12, and payments back to end of
+well: \vr{PPER/a} and \vr{CPER/a} to 12, and payments back to end of
 period. Use it when the next problem shares nothing with the
 last one, or you want to make sure all settings are clear prior to starting.
 
@@ -167,10 +167,10 @@ monthly payment?
 \begin{example}
 Set up:
 \begin{quote}\ttfamily
-12 STO 'cp/a'    ; monthly compounding (default) \\
-12 STO 'pp/a'    ; monthly payments (default) \\
-60 STO 'n'     ; 5 years \(\times\) 12 = 60 payments \\
-6 STO 'I/a'      ; 6\,\% annual \\
+12 STO 'CPER/a'    ; monthly compounding (default) \\
+12 STO 'PPER/a'    ; monthly payments (default) \\
+60 STO 'NPPER'     ; 5 years \(\times\) 12 = 60 payments \\
+6 STO 'I\%/a'      ; 6\,\% annual \\
 25000 STO 'PV'     ; present value, money received \\
 0 STO 'FV'         ; loan paid off at the end
 \end{quote}
@@ -189,8 +189,8 @@ A nominal annual rate compounded $n$ times a year is not the same as
 the effective annual rate. The conversions live in the menu:
 
 \begin{itemize}[leftmargin=*,nosep]
-\item \cmd{I$\to$EFF/a}: convert the nominal rate in \vr{I/a} to
-the effective annual rate; result appears in $X$ on the stack (\vr{I/a} is unchanged).
+\item \cmd{I$\to$EFF/a}: convert the nominal rate in \vr{I\%/a} to
+the effective annual rate; result appears in $X$ on the stack (\vr{I\%/a} is unchanged).
 \item \cmd{EFF$\to$I/a}: the inverse.
 \end{itemize}
 
@@ -198,9 +198,9 @@ Convert $6\,\%$ nominal monthly compounding to the effective annual
 rate.
 
 \begin{example}
-\noindent\texttt{6 STO 'I/a'  12 STO 'cp/a'  I$\to$EFF/a}\\
+\noindent\texttt{6 STO 'I\%/a'  12 STO 'CPER/a'  I$\to$EFF/a}\\
 $\to$ $X$ shows $6.16778\ldots$, the effective annual rate
-(\vr{I/a} still holds $6$).
+(\vr{I\%/a} still holds $6$).
 \end{example}
 
 \section{Amortisation}
@@ -270,8 +270,8 @@ paid). \cmd{BAL} returns $20\,602.34$ (balance after month 12).
 
 \begin{example}
 \begin{quote}\ttfamily
-360 STO 'n'\quad 7.75 STO 'I/a'\quad 180000 STO 'PV'\quad 0 STO 'FV'\\
-12 STO 'pp/a'\quad 12 STO 'cp/a'\quad SOLVE PMT
+360 STO 'NPPER'\quad 7.75 STO 'I\%/a'\quad 180000 STO 'PV'\quad 0 STO 'FV'\\
+12 STO 'PPER/a'\quad 12 STO 'CPER/a'\quad SOLVE PMT
 \end{quote}
 \noindent $\to -1289.54$ (monthly payment).
 
@@ -307,22 +307,22 @@ The interest-rate solver finds \emph{a} root, not necessarily the one
 you expected: some TVM problems admit two valid annual rates because
 the underlying polynomial has two sign changes. The fix is to
 \emph{bias} the solver by storing a starting estimate into
-\vr{I/a} before pressing \cmd{SOLVE}.
+\vr{I\%/a} before pressing \cmd{SOLVE}.
 
-\paragraph{Two-root problem.} \vr{n}\,=\,10, \cmd{PV}\,=\,50,
-\cmd{PMT}\,=\,$-30$, \cmd{FV}\,=\,400, \vr{pp/a}\,=\,1.
+\paragraph{Two-root problem.} \vr{NPPER}\,=\,10, \cmd{PV}\,=\,50,
+\cmd{PMT}\,=\,$-30$, \cmd{FV}\,=\,400, \vr{PPER/a}\,=\,1.
 
 \begin{example}
 Default solve:
 \begin{quote}\ttfamily
-10 STO 'n'\quad 50 STO 'PV'\quad -30 STO 'PMT'\quad 400 STO 'FV'\\
-1 STO 'pp/a'\quad 1 STO 'cp/a'\quad 0 STO 'I/a'\quad SOLVE I/a
+10 STO 'NPPER'\quad 50 STO 'PV'\quad -30 STO 'PMT'\quad 400 STO 'FV'\\
+1 STO 'PPER/a'\quad 1 STO 'CPER/a'\quad 0 STO 'I\%/a'\quad SOLVE I\%/a
 \end{quote}
 \noindent $\to 14.44\,\%$ (the first root).
 
 Bias the solver to find the second root:
 \begin{quote}\ttfamily
-50 STO 'I/a'\quad SOLVE I/a
+50 STO 'I\%/a'\quad SOLVE I\%/a
 \end{quote}
 \noindent $\to 53.17\,\%$.
 \end{example}
@@ -334,23 +334,23 @@ roughly half-way between zero and the maximum plausible rate (e.g.\
 to the nearest root.
 \end{tip}
 
-\section{Bi-weekly savings (\vr{pp/a} $\neq$ 12)}
+\section{Bi-weekly savings (\vr{PPER/a} $\neq$ 12)}
 
 Accumulate \$1\,000\,000 over 30 years with fortnightly contributions
 at 10\,\% annual return:
 
 \begin{example}
 \begin{quote}\ttfamily
-30 ENTER 26 \(\times\) STO 'n'\quad 10 STO 'I/a'\\
+30 ENTER 26 \(\times\) STO 'NPPER'\quad 10 STO 'I\%/a'\\
 0 STO 'PV'\quad 1000000 STO 'FV'\\
-26 STO 'pp/a'\quad 26 STO 'cp/a'\quad SOLVE PMT
+26 STO 'PPER/a'\quad 26 STO 'CPER/a'\quad SOLVE PMT
 \end{quote}
 \noindent $\to -202.75$ per fortnight.
 \end{example}
 
-\noindent Setting \vr{cp/a}\,=\,12 instead (monthly compounding,
+\noindent Setting \vr{CPER/a}\,=\,12 instead (monthly compounding,
 fortnightly payments) shifts $i_p$ via the
-\vr{cp/a} / \vr{pp/a} ratio in the derived-rate formula and the
+\vr{CPER/a} / \vr{PPER/a} ratio in the derived-rate formula and the
 required payment changes slightly.
 
 \section{Cash flow problems}
@@ -392,7 +392,7 @@ Problems} (pp.~99--108), contains a 113-step program called
 \texttt{TVM2}. It declares
 each TVM variable, expresses each closed-form solution as a
 subroutine called from a programmable menu, and falls back to
-\cmd{SOLVE} only for \vr{I/a}. \texttt{TVM2} runs essentially
+\cmd{SOLVE} only for \vr{I\%/a}. \texttt{TVM2} runs essentially
 unchanged on C47/R47 (see \autoref{ch:programming},
 Section~\enquote{Compatibility with HP-42S programs}) and is a clean
 walk-through of the same algebra now embedded in the built-in
