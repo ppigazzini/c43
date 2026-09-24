@@ -24,6 +24,27 @@ case $WHAT in
   *) echo "ci-diff: give manual or appnotes, not '$WHAT'" >&2; exit 2 ;;
 esac
 
+# `$a$$b$' is two maths groups to a reader and display maths to
+# latexdiff's parser, which derails on it. latexdiff-build.py normalises
+# the three spellings it knows before it runs, so a known one builds and
+# an unknown one stops the build with a message about something else
+# entirely. One grep says it here instead, with the line, before anything
+# is built. It is a warning and not an error: the build is still the
+# thing that decides, and it is normalised for the spellings in the list.
+say_double_maths() {
+  grep -Hn '[$][$]' "$@" || return 0
+  echo "ci-diff: warning: two adjacent maths groups above. latexdiff reads"
+  echo "ci-diff:          them as display maths. Write \$a b\$ or \$a{}b\$."
+}
+
+# The manual's sources are there whatever the pipeline is, so this runs
+# before the exit below: a release tag builds no marked-up document and
+# still says what the next one would trip on. A note is only known after
+# the comparison is, so its own check is further down.
+if [ "$WHAT" = manual ]; then
+  say_double_maths docs/manual/tex/*.tex
+fi
+
 # The revision to compare against. A merge request names its target. A
 # branch pipeline has none, so the default branch is it. A pipeline on
 # the default branch itself, and a release tag, have nothing to compare
@@ -71,6 +92,7 @@ case $WHAT in
       echo "ci-diff: no application note changed against origin/$BASE"
       exit 0
     fi
+    say_double_maths $CHANGED
     for note in $CHANGED; do
       echo "ci-diff: $note against origin/$BASE"
       $DIFF --doc "$note"
