@@ -27,16 +27,32 @@ the reason the check exists:
 
   refdb47's `menu.name` is the firmware's **C array identifier**, taken
   from the `menu_FOO[]` arrays in softmenus.c. What the calculator
-  shows on screen is a different field — `softmenu_name` on the
-  matching `MNU_FOO` item row. **35 of the 140 menu arrays differ**:
-  PARTS displays as REAL, IO as I/O, CONST as CNST, PLOTTING as PLOT,
-  TRI as TRIG.
+  shows on screen is a different field — the names on the matching
+  `MNU_FOO` item row. **35 of the 140 menu arrays differ**: PARTS
+  displays as REAL, IO as I/O, CONST as CNST, PLOTTING as PLOT, TRI as
+  TRIG.
 
 Naming a menu by its array identifier is therefore a silent error: it
 points the reader at a string that appears nowhere on the machine. A
 `\\menu{}` arg that is not a display name but *is* an array name is
 reported as MENU-ARRAY with the display name it should have been,
 rather than as a bare unknown — that is the diagnosis, not a guess.
+The array-to-menu link is read from softmenus.utf8.tsv, which exports
+the firmware's own `softmenu[]` registry; it is never derived from the
+two identifiers, which agree by convention only (`menu_TRG` belongs to
+`MNU_TRG_R47`).
+
+A menu has **two** display names and both are accepted. The firmware
+resolves an item's name under one of two priorities it names itself
+(`screen.c::pickValidItemFromItems`): a soft key in an open menu takes
+`itemSoftmenuName`, while CATALOG, OPENM, the program editor and the
+status bar take `itemCatalogName`. Ten menus differ between the two —
+MyMenu appears as `MyM` on the soft key and as `MyMenu` wherever a menu
+is named — so a checker holding one column would reject a name the
+reader really sees. Which spelling the manual prefers is an editorial
+choice, not a firmware fact; the STATS line lists the uses so the
+choice can be seen, and refdb47 answers the question instead of each
+case being argued again (c43 !1878).
 
 A trailing `.<digits>` is the manual's *menu.page* shorthand
 (`\\menu{PREF.2}` = page 2 of the already-open PREF menu, defined at
@@ -878,39 +894,43 @@ def load_known(items_tsv: Path) -> tuple[set[str], set[str], set[str], set[str]]
 
 
 def load_menu_names(
-    items_tsv: Path, menus_tsv: Path | None,
-) -> tuple[set[str], dict[str, str | None]]:
-    """Return ``(display_names, array_to_display)`` for menus.
+    items_tsv: Path, softmenus_tsv: Path,
+) -> tuple[set[str], dict[str, str], dict[str, set[str]]]:
+    """Return ``(display_names, array_to_display, other_spelling)``.
 
-    ``display_names`` is what the calculator shows on screen: the
-    ``softmenu_name`` of every ``MNU_*`` item row, plus a handful of
-    colon-suffixed rows with no ``MNU_*`` enum at all (see the loop
-    below). This is the set a ``\\menu{}`` arg has to be in.
+    ``display_names`` is every name the calculator can show a menu
+    under. That is **two** names per menu, not one:
+    `screen.c::pickValidItemFromItems` resolves an item's name under one
+    of two priorities the firmware names itself, and which one applies
+    is a property of the place on screen, not of the menu. A soft key in
+    an open menu takes ``itemSoftmenuName`` (MyM); CATALOG, OPENM, the
+    program editor and the status bar take ``itemCatalogName`` (MyMenu).
+    Ten menus differ between the two, so checking against one column
+    would reject a correct name in either direction. c43 !1878 is the
+    upstream discussion of exactly this; the point of reading both is
+    that it does not have to be re-read per case.
 
-    ``array_to_display`` maps each ``menu_FOO[]`` array identifier from
-    softmenus.c (the ``menu`` column of menus.utf8.tsv) to the name it
-    displays under, or to ``None`` when the array has no ``MNU_FOO``
-    item to carry one. It exists purely to turn "unknown menu" into
-    "you used the array identifier; it displays as X".
+    ``array_to_display`` maps each ``menu_FOO[]`` array identifier to
+    the name that menu shows on a soft key. It comes from
+    softmenus.utf8.tsv, which exports the firmware's own ``softmenu[]``
+    registry — the one place the array is tied to the ``MNU_*`` item
+    carrying the names. Nothing here guesses the link from the
+    identifiers: ``menu_TRG`` belongs to ``MNU_TRG_R47``, and the
+    case-folding heuristic this function used before got that wrong.
 
-    Deliberately re-reads items.utf8.tsv rather than extending
-    ``load_known``: the `\\cmd` path is load-bearing and its counts are
-    a regression baseline, so it is left untouched. A few thousand rows
-    twice costs nothing.
+    ``other_spelling`` maps each name of a two-name menu to the other
+    names the same name is paired with, for the STATS line only. It is
+    a set per name because one name can serve several menus: ``CAT`` is
+    the soft-key name of CATALOG, CATα and CATe alike.
 
-    A missing menus.utf8.tsv is not an error — the display-name check
-    still runs, only the array-identifier diagnosis is skipped.
+    Both files are required. A missing one is a build error, not a
+    silently weaker check.
     """
     display: set[str] = set()
-    enum_to_display: dict[str, str] = {}
-    # Case-folded index for the fallback below. Maps to None where two
-    # different-cased enums share a fold, so an ambiguous fold never
-    # resolves to the wrong one.
-    folded: dict[str, str | None] = {}
     with items_tsv.open(encoding="utf-8") as f:
         for row in csv.DictReader(without_banner(f), delimiter="\t"):
             enum_name = row.get("enum_name") or ""
-            name = row.get("softmenu_name") or row.get("catalog_name")
+            names = [row.get("softmenu_name") or "", row.get("catalog_name") or ""]
             if not enum_name.startswith("MNU_"):
                 # A handful of rows (3, as of this writing: Pareto:,
                 # Uniform:, SecPrp:) carry no enum_name at all, so the
@@ -925,39 +945,26 @@ def load_menu_names(
                 # is not otherwise part of a display name, so it is a
                 # safe, narrow net for this handful without loosening
                 # the MNU_ requirement generally.
-                if name and name.endswith(":"):
-                    display.add(name)
+                for name in names:
+                    if name.endswith(":"):
+                        display.add(name)
                 continue
-            if not name:
-                continue
-            display.add(name)
-            enum_to_display[enum_name] = name
-            key = enum_name.upper()
-            folded[key] = None if key in folded else name
+            display.update(n for n in names if n)
 
-    def display_of(array: str) -> str | None:
-        """Display name for a softmenus.c array identifier.
-
-        Exact first, case-folded second. The fallback is needed because
-        the `MNU_` item is frequently uppercased relative to its array
-        — array `Misc` carries `MNU_MISC` ("Misc:"), `UnitConv` carries
-        `MNU_UNITCONV` ("CONV"), 45 arrays in all. Exact still wins, so
-        the genuinely distinct pair `MNU_ALPHA_OMEGA` ("Α…Ω") and
-        `MNU_alpha_omega` ("α…ω") is not conflated.
-        """
-        exact = enum_to_display.get(f"MNU_{array}")
-        if exact is not None:
-            return exact
-        return folded.get(f"MNU_{array}".upper())
-
-    array_to_display: dict[str, str | None] = {}
-    if menus_tsv is not None and menus_tsv.exists():
-        with menus_tsv.open(encoding="utf-8") as f:
-            for row in csv.DictReader(without_banner(f), delimiter="\t"):
-                array = row.get("menu")
-                if array and array not in array_to_display:
-                    array_to_display[array] = display_of(array)
-    return display, array_to_display
+    array_to_display: dict[str, str] = {}
+    other_spelling: dict[str, set[str]] = {}
+    with softmenus_tsv.open(encoding="utf-8") as f:
+        for row in csv.DictReader(without_banner(f), delimiter="\t"):
+            softkey = row.get("name_softkey") or ""
+            selected = row.get("name_selected") or ""
+            display.update(n for n in (softkey, selected) if n)
+            array = row.get("array_name")
+            if array and softkey and array not in array_to_display:
+                array_to_display[array] = softkey
+            if row.get("names_differ") == "1":
+                other_spelling.setdefault(softkey, set()).add(selected)
+                other_spelling.setdefault(selected, set()).add(softkey)
+    return display, array_to_display, other_spelling
 
 
 def load_feat_ignore(ignore_file: Path | None) -> dict[str, str]:
@@ -1113,12 +1120,14 @@ def main(argv: list[str] | None = None) -> int:
         help="whitelist file (one entry per line, # for comments)",
     )
     p.add_argument(
-        "--menus",
-        default=str(Path(__file__).resolve().parent.parent / "data" / "menus.utf8.tsv"),
+        "--softmenus",
+        default=str(
+            Path(__file__).resolve().parent.parent / "data" / "softmenus.utf8.tsv"
+        ),
         help=(
-            "path to refdb47's menus.utf8.tsv, used only to recognise "
-            "softmenus.c array identifiers. Optional: without it a bad "
-            "\\menu{} arg is still caught, just not diagnosed."
+            "path to refdb47's softmenus.utf8.tsv: the firmware's menu "
+            "registry, carrying both names each menu can appear under "
+            "and the layout array it uses"
         ),
     )
     p.add_argument(
@@ -1193,8 +1202,16 @@ def main(argv: list[str] | None = None) -> int:
 
     known_short, known_menu, known_enum, known_catalog = load_known(items_path)
     ignore = load_ignore(Path(args.ignore))
-    menu_display, menu_arrays = load_menu_names(
-        items_path, Path(args.menus) if args.menus else None,
+    softmenus_path = Path(args.softmenus)
+    if not softmenus_path.exists():
+        print(
+            f"ERROR: softmenus TSV not found at {softmenus_path}.\n"
+            "       Run `make refdb47-data` first.",
+            file=sys.stderr,
+        )
+        return 2
+    menu_display, menu_arrays, menu_other_spelling = load_menu_names(
+        items_path, softmenus_path,
     )
     menu_ignore = load_ignore(Path(args.menu_ignore))
     flag_names = load_flag_names(items_path, Path(args.flags))
@@ -1212,6 +1229,7 @@ def main(argv: list[str] | None = None) -> int:
     candidates: list[dict[str, object]] = []
     arg_forms: list[dict[str, object]] = []
     menu_bad: list[dict[str, object]] = []
+    menu_two_name_uses: dict[str, int] = {}
     seen_canonical: set[str] = set()
     total_calls = 0
     total_menu_calls = 0
@@ -1262,11 +1280,14 @@ def main(argv: list[str] | None = None) -> int:
                 # string, which would match nothing.
                 base, page = strip_menu_page(canonical)
                 if base in menu_display:
+                    if base in menu_other_spelling:
+                        # Both spellings are on the machine; which one
+                        # the manual uses is an editorial choice, so it
+                        # is counted and not judged.
+                        menu_two_name_uses[base] = \
+                            menu_two_name_uses.get(base, 0) + 1
                     continue
-                array_of = (
-                    menu_arrays[base]
-                    if base in menu_arrays else False
-                )
+                array_of = menu_arrays.get(base, False)
                 feat_note = menu_feat.get(canonical, menu_feat.get(base))
                 if feat_note is not None:
                     menu_feat_hits.append({
@@ -1283,8 +1304,8 @@ def main(argv: list[str] | None = None) -> int:
                     "canonical": canonical,
                     "base": base if page is not None else None,
                     "resolved": resolved,
-                    # False = not an array name at all; None = array
-                    # name with no MNU_ item to give it a display name.
+                    # False when the name is not an array identifier
+                    # either; otherwise the name that array displays under.
                     "array_display": array_of,
                     "suggestion": next(iter(difflib.get_close_matches(
                         base, menu_display, n=1, cutoff=0.7,
@@ -1439,13 +1460,6 @@ def main(argv: list[str] | None = None) -> int:
                     f"            that is the softmenus.c array "
                     f"identifier; this menu displays as {disp}"
                 )
-            elif disp is None:
-                print(
-                    f"MENU-ARRAY  {head}\n"
-                    "            that is a softmenus.c array "
-                    "identifier with no MNU_ item, so it has no "
-                    "display name — name the menu the reader sees"
-                )
             else:
                 sug = f"  did you mean {m['suggestion']}?" \
                     if m["suggestion"] else ""
@@ -1513,6 +1527,20 @@ def main(argv: list[str] | None = None) -> int:
             f"{len(menu_bad)} bad, "
             f"{len(menu_feat_hits)} feature-absent"
         )
+        if menu_two_name_uses:
+            # Not a finding. A menu whose soft-key name and catalog name
+            # differ is shown under both, so both spellings are correct
+            # and the manual may use either. Listed so a deliberate
+            # house choice can be seen, and seen to be consistent.
+            pairs = ", ".join(
+                f"{name}({n}, also "
+                f"{'/'.join(sorted(menu_other_spelling[name]))})"
+                for name, n in sorted(menu_two_name_uses.items())
+            )
+            print(
+                f"STATS  {sum(menu_two_name_uses.values())} of those name a "
+                f"menu that shows under two names: {pairs}"
+            )
 
     # Exit non-zero only on real failures; candidates are informational.
     return 1 if (unknowns or menu_bad or flag_bad) else 0

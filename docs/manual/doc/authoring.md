@@ -216,6 +216,20 @@ Two rules do most of the work:
   \menu{Misc:}    % the colon really is part of the label
   ```
 
+  A menu can appear under **two** names, and both are right. The soft
+  key shows the short one, CATALOG and the program editor show the full
+  one:
+
+  ```latex
+  \menu{MyM}      % what the soft key shows
+  \menu{MyMenu}   % what CATALOG and the program editor show
+  ```
+
+  Ten menus differ between the two, among them `Ellipt`/`ELLIPT` and
+  `Orthog`/`ORTHOG`. The check accepts either spelling and prints a
+  count per menu, so a chapter can be kept consistent with the chapters
+  beside it.
+
   Naming a menu alone is `\menu`; naming a soft-key **inside** it —
   not the key that opens it — is `\menuat`:
 

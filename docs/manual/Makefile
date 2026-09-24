@@ -223,11 +223,11 @@ refdb47-data:
 	@# while the firmware derived columns stay GPL-3.0-only; each file
 	@# states both in the # block above its header row.
 	$(REFDB47_RUN) export tsv
-	@for f in items menus keyboard flags errors; do \
+	@for f in items menus softmenus keyboard flags errors fonts; do \
 	  cp $(REFDB47_DIR)/output/tsv/$$f.utf8.tsv $(REFDB47_OUT)/; \
 	done
 	@echo
-	@echo "Refreshed the five tables in docs/refdb47/data/."
+	@echo "Refreshed the seven tables in docs/refdb47/data/."
 	@echo "Review the diff and say in the commit message which firmware"
 	@echo "revision the new files describe."
 
@@ -259,11 +259,14 @@ refdb47-stage-menu:
 # Override CHAPTER=path or call the script directly to scan others.
 #
 # The same pass also checks \menu{NAME} / \menuat{NAME}{SLOT} against
-# the names menus are *displayed* under. menus.utf8.tsv is passed only
-# so a wrong name can be diagnosed as "that is the softmenus.c array
-# identifier; it displays as X" -- refdb47's menu.name is the C array
-# identifier, and 35 of the 140 arrays display under a different name
-# (PARTS shows as REAL, IO as I/O, CONST as CNST).
+# the names menus are *displayed* under. softmenus.utf8.tsv carries
+# both of them: a menu shows its soft-key name on a soft key and its
+# catalog name in CATALOG, OPENM and the program editor, and ten menus
+# differ between the two (MyM / MyMenu). It also ties each menu to its
+# softmenus.c array identifier, so a wrong name can be diagnosed as
+# "that is the array identifier; it displays as X" -- 35 of the 140
+# arrays display under a different name (PARTS shows as REAL, IO as
+# I/O, CONST as CNST).
 CHAPTER ?= tex/30-fnref.tex
 
 .PHONY: refdb47-check-commands
@@ -271,7 +274,7 @@ CHAPTER ?= tex/30-fnref.tex
 refdb47-check-commands:
 	@python3 $(REFDB47_TOOLS)/refdb47-check-commands.py \
 	  --items $(REFDB47_OUT)/items.utf8.tsv \
-	  --menus $(REFDB47_OUT)/menus.utf8.tsv \
+	  --softmenus $(REFDB47_OUT)/softmenus.utf8.tsv \
 	  --tex $(CHAPTER) \
 	  --flags $(REFDB47_OUT)/flags.utf8.tsv \
 	  --ignore $(REFDB47_TOOLS)/cmd-ignore.txt \
