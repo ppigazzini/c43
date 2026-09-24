@@ -545,6 +545,19 @@ recognised argument shape rescues it either. Typo or rename. Exits 1.
 UNKNOWN  tex/06-tagging.tex:308  \cmd{CONV\_hp} → 'CONV_hp'  did you mean CONV?
 ```
 
+**VAR-ENUM** — the argument is the firmware's own identifier rather
+than the name a display shows. `VAR_NPPER` appears as `n` on the TVM
+menu, `VAR_CPERonA` as `cp/a`. rejig draws the same line: its
+`program/ops.go` pairs `OP_RVAR_NPPER` with the text `"n"`, and carries
+an alias where a second spelling is real (`vLim` for `↓Lim`). A name
+with no entry there can neither be typed into rejig nor produced by it.
+Exits 1.
+
+```
+VAR-ENUM  tex/13-tvm.tex:19  \vr{NPPER} → 'NPPER'
+          that is the firmware's own identifier; the display shows 'n'
+```
+
 **VAR-NEAR** — a `\vr{}` argument close to a reserved variable without
 being one. A variable name the author chose (`tmp`, `ctr`, `maxIter`)
 is never reported, since inventing one is the point of the macro. A

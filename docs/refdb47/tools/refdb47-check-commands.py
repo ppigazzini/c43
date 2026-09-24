@@ -875,6 +875,11 @@ def load_flag_names(items_tsv: Path, flags_tsv: Path | None) -> set[str]:
     return out
 
 
+_ENUM_PREFIX_RE = re.compile(
+    r"^(ITM|VAR|SFL|CST|MNU|KEY|CHR)_(SET_|GET_|STORCL_)?"
+)
+
+
 def load_known(
     items_tsv: Path,
 ) -> tuple[set[str], set[str], set[str], set[str], set[str]]:
@@ -922,6 +927,40 @@ def load_known(
             if cn:
                 catalog.add(cn)
     return short, menu, enum, catalog, rvar
+
+
+def load_enum_forms(items_tsv: Path) -> dict[str, str]:
+    """Return ``{enum-derived spelling: the name the display shows}``.
+
+    The same mistake the MENU-ARRAY report catches, one namespace over:
+    a variable named by the firmware's C identifier rather than by what
+    the machine prints. ``VAR_NPPER`` shows as ``n`` on the TVM menu,
+    ``VAR_CPERonA`` as ``cp/a``, ``ITM_SET_GRAMOD`` as ``GRMOD``.
+
+    A form is the enum with its prefix removed (``ITM_``, ``VAR_``,
+    ``SFL_``, ``CST_``, ``MNU_``, ``KEY_``, ``CHR_``, each optionally
+    followed by ``SET_``, ``GET_`` or ``STORCL_``) and ``onA`` read as
+    ``/a``, which is how the firmware spells "per annum" in an
+    identifier. A form that is itself a display name is dropped, so a
+    name the reader can find on the machine is never reported: 43 of
+    the 2276 forms go that way.
+    """
+    forms: dict[str, str] = {}
+    display: set[str] = set()
+    rows: list[tuple[str, str]] = []
+    with items_tsv.open(encoding="utf-8") as f:
+        for row in csv.DictReader(without_banner(f), delimiter="\t"):
+            shown = row.get("catalog_name") or row.get("softmenu_name") or ""
+            for col in ("catalog_name", "softmenu_name"):
+                if row.get(col):
+                    display.add(row[col])
+            if row.get("enum_name") and shown:
+                rows.append((row["enum_name"], shown))
+    for enum_name, shown in rows:
+        form = _ENUM_PREFIX_RE.sub("", enum_name).replace("onA", "/a")
+        if form and form != shown:
+            forms.setdefault(form, shown)
+    return {f: shown for f, shown in forms.items() if f not in display}
 
 
 def load_menu_names(
@@ -1259,6 +1298,7 @@ def main(argv: list[str] | None = None) -> int:
     )
     menu_ignore = load_ignore(Path(args.menu_ignore))
     vr_ignore = load_ignore(Path(args.vr_ignore))
+    enum_forms = load_enum_forms(items_path)
     flag_names = load_flag_names(items_path, Path(args.flags))
     flag_ignore = load_ignore(Path(args.flag_ignore))
     flag_bad: list[dict] = []
@@ -1277,6 +1317,7 @@ def main(argv: list[str] | None = None) -> int:
     menu_bad: list[dict[str, object]] = []
     menu_two_name_uses: dict[str, int] = {}
     vr_near: list[dict[str, object]] = []
+    vr_enum: list[dict[str, object]] = []
     total_vr_calls = 0
     vr_known = 0
     seen_canonical: set[str] = set()
@@ -1313,6 +1354,14 @@ def main(argv: list[str] | None = None) -> int:
                     vr_known += 1
                     continue
                 if canonical in vr_ignore:
+                    continue
+                shown = enum_forms.get(canonical)
+                if shown is not None:
+                    vr_enum.append({
+                        "file": str(path), "line": lineno,
+                        "arg": arg, "canonical": canonical,
+                        "shown": shown,
+                    })
                     continue
                 near = difflib.get_close_matches(
                     canonical, rvar_all, n=1, cutoff=0.7,
@@ -1503,6 +1552,7 @@ def main(argv: list[str] | None = None) -> int:
                 "menu_checked": total_menu_calls,
                 "rvar": rvar_hits,
                 "vr_near": vr_near,
+                "vr_enum": vr_enum,
                 "menu_bad": menu_bad,
                 "gaps": gaps,
             },
@@ -1530,6 +1580,13 @@ def main(argv: list[str] | None = None) -> int:
             print(
                 f"UNKNOWN  {u['file']}:{u['line']}  "
                 f"\\{u['macro']}{star}{{{u['arg']}}} → {u['canonical']!r}{sug}"
+            )
+        for v in vr_enum:
+            print(
+                f"VAR-ENUM  {v['file']}:{v['line']}  "
+                f"\\vr{{{v['arg']}}} → {v['canonical']!r}\n"
+                f"          that is the firmware's own identifier; "
+                f"the display shows {v['shown']!r}"
             )
         for v in vr_near:
             print(
@@ -1628,7 +1685,8 @@ def main(argv: list[str] | None = None) -> int:
         print(
             f"STATS  checked {total_vr_calls} \\vr uses, "
             f"{vr_known} of them a reserved variable refdb47 names, "
-            f"{len(vr_near)} near a reserved variable without being one"
+            f"{len(vr_near)} near a reserved variable without being one, "
+            f"{len(vr_enum)} an enum identifier"
         )
         print(
             f"STATS  checked {total_flag_calls} \\flag uses "
@@ -1658,7 +1716,7 @@ def main(argv: list[str] | None = None) -> int:
 
     # Exit non-zero only on real failures; candidates are informational.
     return 1 if (unknowns or rvar_hits or menu_bad or flag_bad
-                 or vr_near) else 0
+                 or vr_near or vr_enum) else 0
 
 
 if __name__ == "__main__":
