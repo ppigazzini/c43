@@ -309,6 +309,21 @@ refdb47-check-errors:
 	  --ignore $(REFDB47_TOOLS)/errmsg-ignore.txt \
 	  --tex $(wildcard tex/*.tex)
 
+# Refuse a substitute for a glyph that only the calculator font paints.
+# c47glyphs.sty routes each private codepoint either to \rsym or to a
+# maths command, and the second is wrong for the 179 codepoints rejig
+# records as painted differently from what Unicode names the slot.
+# U+2138 is the one that taught us: the C47 draws a T there and every
+# other font draws the dalet. The rule was written down twice and broken
+# twice in a day, which is why it is a target and not a paragraph.
+.PHONY: refdb47-check-glyphs
+
+refdb47-check-glyphs:
+	@python3 $(REFDB47_TOOLS)/refdb47-check-glyphs.py \
+	  --fonts $(REFDB47_OUT)/fonts.utf8.tsv \
+	  --sty ../styles/c47glyphs.sty \
+	  --ignore $(REFDB47_TOOLS)/glyph-ignore.txt
+
 # Cross-check tex/firmware.tex (the hand-set \fwVersion / \fwCommit /
 # \fwDate stamped on page 2) against what RefDB47 actually ingested.
 # Hand-set because a generated stamp needs a RefDB47 checkout, which a

@@ -1,0 +1,16 @@
+# Whitelist for refdb47-check-glyphs.py — codepoints substituted although
+# rejig records that the C47 paints them differently.
+#
+# One codepoint per line as U+XXXX, `#` for comments. An entry here
+# overrides a rule that exists because it cannot be remembered, so it
+# earns a reason and a measurement, not an opinion.
+
+# U+21C4 ⇄ -- routed to \rightleftarrows in c47glyphs.sty. Two reasons,
+# and both are in that file's own comment. The C47 Standard font's
+# outline for this one codepoint renders as garbled pixels at text
+# sizes, confirmed at 1200dpi in both a listing and running prose, so
+# the calculator font is not usable here whatever the table says. And
+# the discrepancy rejig records is nominal: "right over left arrow"
+# against "rightwards arrow over leftwards arrow" is the same picture
+# under two names, unlike U+2138 where a T stands against a dalet.
+U+21C4
