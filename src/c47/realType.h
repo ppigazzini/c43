@@ -154,6 +154,7 @@
   #define realCompare(operand1, operand2, res, ctxt)             decNumberCompare         (TO_REAL_T(res), TO_REAL_T(operand1), TO_REAL_T(operand2), ctxt)
   #define realCopy(source, destination)                          decNumberCopy            (TO_REAL_T(destination), TO_REAL_T(source))
   #define realCopyAbs(source, destination)                       decNumberCopyAbs         (TO_REAL_T(destination), TO_REAL_T(source))
+  #define realCopySign(source, destination)                      (TO_REAL_T(destination)->bits) = ((TO_REAL_T(destination)->bits) & 0x7F) | ((TO_REAL_T(source)->bits) & 0x80)
   #define realDivide(operand1, operand2, res, ctxt)              decNumberDivide          (TO_REAL_T(res), TO_REAL_T(operand1), TO_REAL_T(operand2), ctxt)
   #define realDivideBy2(operand, ctxt)                           decNumberMultiply        (TO_REAL_T(operand), TO_REAL_T(operand), const_1on2, ctxt)
   #define realDivideRemainder(operand1, operand2, res, ctxt)     decNumberRemainder       (TO_REAL_T(res), TO_REAL_T(operand1), TO_REAL_T(operand2), ctxt)

@@ -854,6 +854,9 @@ void ellipticF(const real_t *phi, const real_t *psi, const real_t *m, real_t *re
       realChangeSign(res);
       realChangeSign(resi);
     }
+    if(!realIsZero(psi)) {
+      realCopySign(&psi1, resi);
+    }
     ellipticKE(m, &phi1, &psi1, NULL, NULL, realContext);
     realFMA(&phiQuotient, &phi1, res, res, realContext);
     realFMA(&phiQuotient, &psi1, resi, resi, realContext);
@@ -1071,6 +1074,10 @@ void ellipticE(const real_t *phi, const real_t *psi, const real_t *m, real_t *re
         realChangeSign(res);
       }
 
+      if(realIsNegative(psi)) {
+        realChangeSign(resi);
+      }
+
       if(!realIsZero(&phiQuotient)) {
         ellipticKE(m, NULL, NULL, B1, B1_I, realContext);
         realAdd(&phiQuotient, &phiQuotient, &phiQuotient, realContext);
@@ -1078,10 +1085,6 @@ void ellipticE(const real_t *phi, const real_t *psi, const real_t *m, real_t *re
         realMultiply(&phiQuotient, B1_I, B1_I, realContext);
         realAdd(res, B1, res, realContext);
         realAdd(resi, B1_I, resi, realContext);
-      }
-
-      if(realIsNegative(psi)) {
-        realChangeSign(resi);
       }
 
       freeC47Blocks(tmpVal, 25 * REAL_SIZE_IN_BLOCKS(75));
