@@ -279,6 +279,7 @@ refdb47-check-commands:
 	  --flags $(REFDB47_OUT)/flags.utf8.tsv \
 	  --ignore $(REFDB47_TOOLS)/cmd-ignore.txt \
 	  --menu-ignore $(REFDB47_TOOLS)/menu-ignore.txt \
+	  --vr-ignore $(REFDB47_TOOLS)/vr-ignore.txt \
 	  --flag-ignore $(REFDB47_TOOLS)/flag-ignore.txt
 
 # Cross-check \key/\fkey/\gkey legends against refdb47's keyboard data.

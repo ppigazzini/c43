@@ -346,7 +346,7 @@ _LITERAL_CARET = "﷑"
 _CMD_OPEN_RE = re.compile(
     r"\\(cmdmenui|cmdmenus|cmdmenu|cmdi|cmds|cmd"
     r"|menuati|menuats|menuat|menui|menus|menu"
-    r"|frmenu|grmenu|rmenu|fmkey|gmkey|flag)(\*?)\{"
+    r"|frmenu|grmenu|rmenu|fmkey|gmkey|flag|vr)(\*?)\{"
 )
 
 # `\fmkey{U.P}` / `\gmkey{REGR}` name a soft key on the f- or g-shifted
@@ -873,14 +873,13 @@ def load_known(
     `\\cmd{}` mode under ``--strict-cmd``, which surfaces
     soft-menu-only matches as CANDIDATE for `\\cmdmenu` conversion).
 
-    ``rvar`` is the names that belong to a **reserved variable and to
-    nothing else**: every row carrying them has ``CAT_RVAR`` in its
-    ``categories`` column. ``D.MAX`` is one, ``ACC`` and ``↓Lim``
-    are two more, 16 in all. They are a storage location, not a verb,
-    so `\\cmd{}` is the wrong macro for them and `\\vr{}` is the right
-    one. A name that a command also carries stays out of this set --
-    ``X``, ``A`` and ``I`` name both a lettered register and a
-    catalogue entry, and the register use is no error there.
+    ``rvar`` is every name a ``CAT_RVAR`` row uses, 54 of them. They
+    are a storage location, not a verb, so `\\vr{}` is the macro for
+    them. `\\cmd{}` is refused for the 16 that no command also uses --
+    ``D.MAX``, ``ACC``, ``↓Lim`` and 13 more. The other 38 are shared:
+    ``X``, ``A``, ``I``, ``PV`` and ``FV`` name both a register and a
+    catalogue entry, so neither macro is wrong on them and the caller
+    subtracts ``known_short`` to get the strict set.
 
     The names stay in ``known_menu``: a reserved variable does appear
     on a soft key, in the VAR menu, so `\\cmdmenu{}` is right for it.
@@ -906,7 +905,7 @@ def load_known(
             cn = row.get("catalog_name")
             if cn:
                 catalog.add(cn)
-    return short, menu, enum, catalog, rvar - short
+    return short, menu, enum, catalog, rvar
 
 
 def load_menu_names(
@@ -1136,6 +1135,15 @@ def main(argv: list[str] | None = None) -> int:
         help="whitelist file (one entry per line, # for comments)",
     )
     p.add_argument(
+        "--vr-ignore",
+        default=str(Path(__file__).resolve().parent / "vr-ignore.txt"),
+        help=(
+            "whitelist for the \\vr{} near-miss report: a variable name "
+            "the manual uses on purpose although the firmware spells it "
+            "differently"
+        ),
+    )
+    p.add_argument(
         "--softmenus",
         default=str(
             Path(__file__).resolve().parent.parent / "data" / "softmenus.utf8.tsv"
@@ -1216,8 +1224,11 @@ def main(argv: list[str] | None = None) -> int:
         )
         return 2
 
-    known_short, known_menu, known_enum, known_catalog, rvar_names = \
+    known_short, known_menu, known_enum, known_catalog, rvar_all = \
         load_known(items_path)
+    # The strict set: a name no command also uses, so `\cmd{}` on it is
+    # an error rather than a choice. See load_known's docstring.
+    rvar_names = rvar_all - known_short
     ignore = load_ignore(Path(args.ignore))
     softmenus_path = Path(args.softmenus)
     if not softmenus_path.exists():
@@ -1231,6 +1242,7 @@ def main(argv: list[str] | None = None) -> int:
         items_path, softmenus_path,
     )
     menu_ignore = load_ignore(Path(args.menu_ignore))
+    vr_ignore = load_ignore(Path(args.vr_ignore))
     flag_names = load_flag_names(items_path, Path(args.flags))
     flag_ignore = load_ignore(Path(args.flag_ignore))
     flag_bad: list[dict] = []
@@ -1248,6 +1260,9 @@ def main(argv: list[str] | None = None) -> int:
     arg_forms: list[dict[str, object]] = []
     menu_bad: list[dict[str, object]] = []
     menu_two_name_uses: dict[str, int] = {}
+    vr_near: list[dict[str, object]] = []
+    total_vr_calls = 0
+    vr_known = 0
     seen_canonical: set[str] = set()
     total_calls = 0
     total_menu_calls = 0
@@ -1266,6 +1281,32 @@ def main(argv: list[str] | None = None) -> int:
                     "file": str(path), "line": lineno,
                     "macro": macro, "arg": arg,
                 })
+                continue
+            if macro == "vr":
+                # \vr{} names a variable, and a variable is not always
+                # the firmware's. A chapter invents `tmp`, `ctr` and
+                # `maxIter` freely, and those are right, so an unknown
+                # name here is not a finding. What is checkable is the
+                # near miss: a name close to a reserved variable without
+                # being it, which is either a typo or a long form the
+                # machine never shows. `I%/a` against the firmware's
+                # `I/a` is the case this found.
+                total_vr_calls += 1
+                canonical, _ = canonicalise(arg)
+                if canonical in rvar_all:
+                    vr_known += 1
+                    continue
+                if canonical in vr_ignore:
+                    continue
+                near = difflib.get_close_matches(
+                    canonical, rvar_all, n=1, cutoff=0.7,
+                )
+                if near:
+                    vr_near.append({
+                        "file": str(path), "line": lineno,
+                        "arg": arg, "canonical": canonical,
+                        "suggestion": near[0],
+                    })
                 continue
             if macro in _FLAG_MACROS:
                 total_flag_calls += 1
@@ -1445,6 +1486,7 @@ def main(argv: list[str] | None = None) -> int:
                 "arg_forms": arg_forms,
                 "menu_checked": total_menu_calls,
                 "rvar": rvar_hits,
+                "vr_near": vr_near,
                 "menu_bad": menu_bad,
                 "gaps": gaps,
             },
@@ -1472,6 +1514,15 @@ def main(argv: list[str] | None = None) -> int:
             print(
                 f"UNKNOWN  {u['file']}:{u['line']}  "
                 f"\\{u['macro']}{star}{{{u['arg']}}} → {u['canonical']!r}{sug}"
+            )
+        for v in vr_near:
+            print(
+                f"VAR-NEAR  {v['file']}:{v['line']}  "
+                f"\\vr{{{v['arg']}}} → {v['canonical']!r}\n"
+                f"          the firmware spells that variable "
+                f"{v['suggestion']!r}. Either the name is a typo, or it is "
+                f"a long form no display shows, which belongs in "
+                f"tools/vr-ignore.txt with its reason"
             )
         for r in rvar_hits:
             print(
@@ -1559,6 +1610,11 @@ def main(argv: list[str] | None = None) -> int:
             f"{len(gaps)} gap{'s' if not args.no_gap else ' (suppressed)'}"
         )
         print(
+            f"STATS  checked {total_vr_calls} \\vr uses, "
+            f"{vr_known} of them a reserved variable refdb47 names, "
+            f"{len(vr_near)} near a reserved variable without being one"
+        )
+        print(
             f"STATS  checked {total_flag_calls} \\flag uses "
             f"against {len(flag_names)} flag and setting names, "
             f"{len(flag_bad)} unknown"
@@ -1585,7 +1641,8 @@ def main(argv: list[str] | None = None) -> int:
             )
 
     # Exit non-zero only on real failures; candidates are informational.
-    return 1 if (unknowns or rvar_hits or menu_bad or flag_bad) else 0
+    return 1 if (unknowns or rvar_hits or menu_bad or flag_bad
+                 or vr_near) else 0
 
 
 if __name__ == "__main__":

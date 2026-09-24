@@ -531,6 +531,18 @@ recognised argument shape rescues it either. Typo or rename. Exits 1.
 UNKNOWN  tex/06-tagging.tex:308  \cmd{CONV\_hp} → 'CONV_hp'  did you mean CONV?
 ```
 
+**VAR-NEAR** — a `\vr{}` argument close to a reserved variable without
+being one. A variable name the author chose (`tmp`, `ctr`, `maxIter`)
+is never reported, since inventing one is the point of the macro. A
+name a letter or two from a firmware variable is either a typo or a
+long form no display shows, and the second case belongs in
+`tools/vr-ignore.txt` with its reason. Exits 1.
+
+```
+VAR-NEAR  tex/13-tvm.tex:20  \vr{I\%/a} → 'I%/a'
+          the firmware spells that variable 'I/a'. …
+```
+
 **RVAR** — the argument names a reserved variable, not a command.
 `D.MAX`, `ACC`, `↑Lim` and 13 more are storage locations the firmware
 marks `CAT_RVAR` in `items.c`, so `\cmd{}` is the wrong macro and

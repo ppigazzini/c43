@@ -1,0 +1,22 @@
+# Whitelist for the \vr{} near-miss report in
+# refdb47-check-commands.py — a variable name the manual writes
+# differently from the firmware, on purpose.
+#
+# One canonicalised form per line (Unicode, post-canonicalisation —
+# what the checker prints in the "→ '...'" suffix). Lines starting
+# with `#` are comments.
+#
+# Only a name *close to* a reserved variable is reported at all. A name
+# the firmware does not have in any shape is a variable the author
+# chose (tmp, ctr, maxIter), and those need no entry: 46 of the
+# manual's 133 \vr uses are of that kind and none is reported.
+
+# "I%/a" -- chapter 13's long form of the TVM rate. The firmware calls
+# the variable I/a (VAR_IPonA, TVM page 1 soft key), and i% is a
+# *different* variable (VAR_Ip, TVM page 2), so the long form carries
+# the percent sign to keep the two apart in prose. The chapter uses
+# long forms throughout and names the display beside them, e.g.
+# 13-tvm.tex:19 "NPPER ... (display: n in TVM menu)". NPPER, CPER/a and
+# PPER/a need no entry: they are far enough from n, cp/a and pp/a that
+# the near-miss test does not reach them.
+I%/a
