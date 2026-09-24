@@ -675,11 +675,6 @@ void execTimerApp(uint16_t timerType) {
    * The buffer is not re-entrant: no overlay draws from inside another one.
    */
   #define FUNC_FRAME_MARGIN 8                                  // blank columns between a framed box's left edge and the first glyph
-  #if defined(CHAMFERED_FN_NAME_FRAME)
-    #define FUNC_FRAME_CHAMFER 3                               // pixels taken off each corner of the box
-  #else // !CHAMFERED_FN_NAME_FRAME
-    #define FUNC_FRAME_CHAMFER 0                               // square corners
-  #endif // CHAMFERED_FN_NAME_FRAME
 
   static uint8_t lcdLineBuf[LCD_LINE_BUF_SIZE];
 
@@ -814,19 +809,17 @@ void execTimerApp(uint16_t timerType) {
         lineSetWhiteRange(xPos - FUNC_FRAME_MARGIN, xStart + FUNC_FRAME_MIN_WIDTH - FUNC_FRAME_MARGIN);   //   because only the glyph cells and the two margins are
         xPos = xStart + FUNC_FRAME_MIN_WIDTH;                   //   cleared to blank part of the register line showing through the widened box
       }
-      int16_t edge = min(yRel, STANDARD_FONT_HEIGHT - yRel);   // signed: the chamfer is 0 for a square box, and an unsigned min against it never compares
-      if(edge == 0) {                                          // the top row and the bottom row are the horizontal rules, each one shortened by the chamfer at both ends
+      if(yRel == 0 || yRel == STANDARD_FONT_HEIGHT) {          // the top row and the bottom row 
         uint16_t fx;
-        for(fx = xStart + FUNC_FRAME_CHAMFER; fx < xPos - FUNC_FRAME_CHAMFER; fx++) {
+        for(fx = xStart; fx < xPos; fx++) {
           lineSetBlackPixel(fx);
         }
       }
       else {
-        edge = FUNC_FRAME_CHAMFER - min(edge, FUNC_FRAME_CHAMFER);   // how far this row sets its two sides in, zero for every row below the corner
-        lineSetBlackPixel(xStart + edge);
-        lineSetWhiteRange(xStart + edge + 1, xStart + FUNC_FRAME_MARGIN);
-        lineSetWhiteRange(xPos - FUNC_FRAME_MARGIN, xPos - 1 - edge);
-        lineSetBlackPixel(xPos - 1 - edge);
+        lineSetBlackPixel(xStart);
+        lineSetWhiteRange(xStart + 1, xStart + FUNC_FRAME_MARGIN);
+        lineSetWhiteRange(xPos - FUNC_FRAME_MARGIN, xPos - 1);
+        lineSetBlackPixel(xPos - 1);
       }
       lineFlush();
     }
