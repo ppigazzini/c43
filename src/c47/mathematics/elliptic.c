@@ -855,7 +855,7 @@ void ellipticF(const real_t *phi, const real_t *psi, const real_t *m, real_t *re
       realChangeSign(resi);
     }
     if(!realIsZero(psi)) {
-      realCopySign(&psi1, resi);
+      realSetSignFrom(&psi1, resi);
     }
     ellipticKE(m, &phi1, &psi1, NULL, NULL, realContext);
     realFMA(&phiQuotient, &phi1, res, res, realContext);

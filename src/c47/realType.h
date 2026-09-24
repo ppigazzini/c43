@@ -154,7 +154,6 @@
   #define realCompare(operand1, operand2, res, ctxt)             decNumberCompare         (TO_REAL_T(res), TO_REAL_T(operand1), TO_REAL_T(operand2), ctxt)
   #define realCopy(source, destination)                          decNumberCopy            (TO_REAL_T(destination), TO_REAL_T(source))
   #define realCopyAbs(source, destination)                       decNumberCopyAbs         (TO_REAL_T(destination), TO_REAL_T(source))
-  #define realCopySign(source, destination)                      (TO_REAL_T(destination)->bits) = ((TO_REAL_T(destination)->bits) & 0x7F) | ((TO_REAL_T(source)->bits) & 0x80)
   #define realDivide(operand1, operand2, res, ctxt)              decNumberDivide          (TO_REAL_T(res), TO_REAL_T(operand1), TO_REAL_T(operand2), ctxt)
   #define realDivideBy2(operand, ctxt)                           decNumberMultiply        (TO_REAL_T(operand), TO_REAL_T(operand), const_1on2, ctxt)
   #define realDivideRemainder(operand1, operand2, res, ctxt)     decNumberRemainder       (TO_REAL_T(res), TO_REAL_T(operand1), TO_REAL_T(operand2), ctxt)
@@ -179,6 +178,7 @@
   #define realReduce(operand, res, ctxt)                         decNumberReduce          (TO_REAL_T(res), TO_REAL_T(operand), ctxt)
   #define realSetNegativeSign(operand)                           (TO_REAL_T(operand)->bits) |= 0x80
   #define realSetPositiveSign(operand)                           (TO_REAL_T(operand)->bits) &= 0x7F
+  #define realSetSignFrom(source, destination)                   decNumberCopySign        (TO_REAL_T(destination), TO_REAL_T(destination), TO_REAL_T(source))
   #define realSquareRoot(operand, res, ctxt)                     decNumberSquareRoot      (TO_REAL_T(res), TO_REAL_T(operand), ctxt)
   #define realSubtract(operand1, operand2, res, ctxt)            decNumberSubtract        (TO_REAL_T(res), TO_REAL_T(operand1), TO_REAL_T(operand2), ctxt)
   #define realToReal34(source, destination)                      decQuadFromNumber        (TO_REAL34_T(destination), TO_REAL_T(source), &ctxtReal34)
