@@ -230,6 +230,15 @@
 \newcommand{\menus}[2]{\cnameindexmenuname{#1@#2}\texttt{[#2]}}
 \newcommand{\menuats}[3]{\cnameindexmenuname{#1@#2}\texttt{[#2]\,#3}}
 
+% commands for menus with the keys opening them
+\newcommand{\fmenu}[1]{\cnameindexmenuname{#1}\fkey{#1}}
+\newcommand{\fmenui}[2]{\cnameindexmenuname{#1}\fkey{#2}}
+\newcommand{\fmenus}[2]{\cnameindexmenuname{#1@#2}\fkey{#2}}
+
+\newcommand{\gmenu}[1]{\cnameindexmenuname{#1}\gkey{#1}}
+\newcommand{\gmenui}[2]{\cnameindexmenuname{#1}\gkey{#2}}
+\newcommand{\gmenus}[2]{\cnameindexmenuname{#1@#2}\gkey{#2}}
+
 % commands for menus in soft keys, with indexing abilities
 \renewcommand{\cnameindexmenumenu}[1]{\index[commands]{#1 (menu)|hyperpage}}
 
