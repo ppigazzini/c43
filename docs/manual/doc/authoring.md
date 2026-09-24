@@ -142,8 +142,18 @@ and the package states why at each of them: the large operators `∑` and
 expand into a name with `@` in it; the arrows, because `\to` and its
 family are maths relations and add space the calculator does not show;
 the Greek letters, because the maths forms are italic and the
-calculator's are upright; and `ⅅ ⅇ ⅈ ⅉ`, because neither maths font we
-pair with has those glyphs at all.
+calculator's are upright; and `ⅅ ⅇ ⅈ ⅉ ℸ`, which no maths font we pair
+with has at all, or has under a different picture.
+
+**Check rejig before substituting anything.** `charset.go`'s
+`unicodeExtensions` lists 207 codepoints where the C47 paints something
+other than what Unicode names the slot, and 20 of the glyphs routed to
+the calculator font are among them. Where a codepoint appears there, no
+other font can stand in for it, however close it looks. The time marker
+is the case that taught us: `0x2138: {C47: "time type", Unicode: "dalet
+symbol"}`, so the C47 draws a T and `\daleth` draws a dalet. The
+codepoint is right either way; only the calculator font paints it
+right.
 
 Two traps this rule avoids. `\mathbb{D}` is U+1D53B and `\mathbb{T}` is
 U+1D54B, while the calculator shows `ⅅ` U+2145 and `ℸ` U+2138, so
