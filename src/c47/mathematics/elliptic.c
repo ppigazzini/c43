@@ -854,13 +854,13 @@ void ellipticF(const real_t *phi, const real_t *psi, const real_t *m, real_t *re
       realChangeSign(res);
       realChangeSign(resi);
     }
+    ellipticKE(m, &phi1, &psi1, NULL, NULL, realContext);
+    realFMA(&phiQuotient, &phi1, res, res, realContext);
+    realFMA(&phiQuotient, &psi1, resi, resi, realContext);
     if(realIsNegative(phi)) {
       realChangeSign(res);
       realChangeSign(resi);
     }
-    ellipticKE(m, &phi1, &psi1, NULL, NULL, realContext);
-    realFMA(&phiQuotient, &phi1, res, res, realContext);
-    realFMA(&phiQuotient, &psi1, resi, resi, realContext);
   }
 
   if(realCompareGreaterThan(m, const_1) && (realCompareAbsGreaterThan(phi, const39_piOn2) || realIsZero(psi))) {
@@ -1073,7 +1073,6 @@ void ellipticE(const real_t *phi, const real_t *psi, const real_t *m, real_t *re
 
       if(!realIsZero(&phiQuotient)) {
         ellipticKE(m, NULL, NULL, B1, B1_I, realContext);
-        realSetPositiveSign(&phiQuotient);
         realAdd(&phiQuotient, &phiQuotient, &phiQuotient, realContext);
         realMultiply(&phiQuotient, B1, B1, realContext);
         realMultiply(&phiQuotient, B1_I, B1_I, realContext);
