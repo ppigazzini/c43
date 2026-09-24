@@ -190,13 +190,13 @@ Three groups, in three quite different senses.
 
 \paragraph{Reserved variables.} These seventeen names always reach the
 machine's own variable, so you cannot have one of your own by that name:
-\cmd{ACC}, \cmd{$\uparrow$Lim}, \cmd{$\downarrow$Lim},
-\cmd{$\uparrow$Est}, \cmd{$\downarrow$Est}, \cmd{$\uparrow$X},
+\vr{ACC}, \vr{$\uparrow$Lim}, \vr{$\downarrow$Lim},
+\vr{$\uparrow$Est}, \vr{$\downarrow$Est}, \cmd{$\uparrow$X},
 \cmd{$\downarrow$X}, \cmd{$\uparrow$Y}, \cmd{$\downarrow$Y},
 \vr{GRAMOD}, and the TVM set \cmd{FV}, \vr{I\%/a}, \vr{NPPER},
 \vr{PPER/a}, \cmd{PMT}, \cmd{PV}, \vr{CPER/a}. This is a feature as
-often as a trap: a quoted \cmd{STO} on \cmd{ACC} is how a program sets
-the integration accuracy, and on \cmd{$\downarrow$Lim} the lower limit.
+often as a trap: a quoted \cmd{STO} on \vr{ACC} is how a program sets
+the integration accuracy, and on \vr{$\downarrow$Lim} the lower limit.
 
 \paragraph{Lettered registers.} \texttt{A}--\texttt{Z} are registers,
 not variables, and four to eight of them are the stack

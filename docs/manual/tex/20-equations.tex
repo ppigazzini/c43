@@ -229,8 +229,8 @@ See \autoref{ch:plotting}.
 
 \cmd{f'} numerically differentiates the equation at the current value
 of the chosen variable. \cmdi{f""}{f"} returns the second derivative.
-\cmd{∫f\,d} integrates between \cmd{$\downarrow$Lim} and
-\cmd{$\uparrow$Lim} with accuracy \cmd{ACC}.
+\cmd{∫f\,d} integrates between \vr{$\downarrow$Lim} and
+\vr{$\uparrow$Lim} with accuracy \vr{ACC}.
 
 \subsection{Example: derivative of $\sin x$}
 
@@ -324,8 +324,8 @@ navigation.
 \cmd{∫f\,d}; press \cmd{PROG} to select the \cmd{MVAR}-decorated
 program; the variable menu pops up; press the variable soft-key
 \emph{twice} to commit it as the integration variable, which opens
-the limits menu (\cmd{$\downarrow$Lim}, \cmd{$\uparrow$Lim},
-\cmd{ACC}); enter the limits, then press
+the limits menu (\vr{$\downarrow$Lim}, \vr{$\uparrow$Lim},
+\vr{ACC}); enter the limits, then press
 \cmd{∫\textsubscript{y}\textsuperscript{x}} to evaluate.
 \end{itemize}
 
@@ -341,8 +341,8 @@ locate complex roots --- bias it by entering low and high
 
 \medskip\noindent A complex guess can only be given to
 \cmd{cpxSlv$^x_y$}, which reads the pair straight off the stack.
-Plain \cmd{cpxSlv} takes its estimates through \cmd{$\downarrow$Est}
-and \cmd{$\uparrow$Est}, and those two hold real numbers only, so a
+Plain \cmd{cpxSlv} takes its estimates through \vr{$\downarrow$Est}
+and \vr{$\uparrow$Est}, and those two hold real numbers only, so a
 complex guess cannot reach it.
 
 \paragraph{Find the real and complex roots of $x^5 - x + 1$.}
