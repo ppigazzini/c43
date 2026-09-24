@@ -9,8 +9,11 @@ lands.
     make diff                      # master against the working tree
     make diff MERGE=<branch>       # what merging that branch changes
     make diff OLD=<rev> NEW=<rev>  # any two revisions
+
+It writes ``C47_R47_calc_DiffCrop.pdf``, cropped: a review reads on a
+screen, where the margins of a printed page are only in the way. Pass
+``VARIANT=`` empty for the uncropped one.
     make diff NOTES=1              # and a note per changed paragraph, with its source diff
-    make diff VARIANT=crop         # cropped for the screen, as the CI publishes it
 
 `MERGE` is the merge-request view and the one to reach for. It test
 merges the branch onto OLD and diffs OLD against the result, so the
@@ -28,6 +31,10 @@ measured on c43 !1906:
 * **`$$`.** Two adjacent maths groups read as display maths and the
   parse derails. The sources have none left, but an older revision on
   the OLD side may, so they are normalised in the temporary checkout.
+* **the colours.** latexdiff paints the glyphs, and the manual's own
+  keycaps, soft keys and screen lines paint themselves, so a changed
+  one looks like an unchanged one. The markup is a background tint
+  instead, drawn by lua-ul, which survives a line break.
 * **the naming macros.** Without them in `--append-safecmd`, a deleted
   `\\vr{PPER/a}` is dropped rather than struck out: the new name shows,
   the old one silently is not there. They are declared safe, so both
@@ -85,6 +92,26 @@ DOUBLE_MATHS = [
 # The bookmarks go one level below whatever section they sit in, so the
 # outline stays readable and a viewer's contents panel becomes the list
 # of changes: click, and the page with that change opens.
+HIGHLIGHT = r"""%DIF The markup is a background, not a colour on the glyphs.
+%DIF
+%DIF latexdiff paints added text blue and deleted text red, which the
+%DIF manual's own colours beat: a keycap, a soft key and a screen line
+%DIF set their own ink, so a changed \fkey{i} looks exactly like an
+%DIF unchanged one and the reader cannot tell the sides apart. A tint
+%DIF behind the text leaves every one of those colours alone and still
+%DIF marks the span.
+%DIF
+%DIF lua-ul does it and survives a line break, which \colorbox does not.
+%DIF It needs luacolor, and says so rather than degrading.
+\usepackage{luacolor}
+\usepackage{lua-ul}
+\definecolor{DIFaddback}{RGB}{205,240,205}
+\definecolor{DIFdelback}{RGB}{252,212,212}
+\renewcommand{\DIFadd}[1]{\highLight[DIFaddback]{#1}}
+\renewcommand{\DIFdel}[1]{\highLight[DIFdelback]{#1}}
+"""
+
+
 NOTES = r"""%DIF One note per changed paragraph, holding the source diff of that
 %DIF paragraph: every deleted line with a minus, every added one with a
 %DIF plus. A reader opens the note on the page and sees what the source
@@ -204,11 +231,14 @@ def main(argv: list[str] | None = None) -> int:
                    help="the revision to compare (default: the working tree)")
     p.add_argument("--merge", default=None,
                    help="test merge this branch onto --old and compare the result")
-    p.add_argument("--name", default="C47_R47_calcDiff",
+    p.add_argument("--name", default="C47_R47_calc_Diff",
                    help="job name of the document to write (default: %(default)s)")
-    p.add_argument("--variant", default="",
-                   help="passed to the build, as VARIANT= is: crop writes "
-                        "the cropped PDF the CI publishes")
+    p.add_argument("--variant", default="crop",
+                   help="passed to the build, as VARIANT= is (default: "
+                        "%(default)s). A review reads on a screen, where the "
+                        "margins of a printed page are in the way, so the "
+                        "crop is the one worth keeping. Pass an empty value "
+                        "for the uncropped PDF")
     p.add_argument("--notes", action="store_true",
                    help="a note per changed paragraph, holding its source diff")
     p.add_argument("--keep", action="store_true",
@@ -276,7 +306,7 @@ def main(argv: list[str] | None = None) -> int:
         # an old preamble. The figures and tex/programs go the same way.
         build_dir = new_manual
         target = build_dir / "tex" / f"{args.name}.tex"
-        preamble = PREAMBLE + (NOTES if args.notes else "")
+        preamble = PREAMBLE + HIGHLIGHT + (NOTES if args.notes else "")
         target.write_text(
             body.replace(r"\begin{document}", preamble + r"\begin{document}", 1),
             encoding="utf-8")
@@ -302,12 +332,19 @@ def main(argv: list[str] | None = None) -> int:
             print(f"ERROR: the build failed, see tex/{log.name}",
                   file=sys.stderr)
             return 1
-        # VARIANT=crop writes <name>Crop.pdf beside the plain one; that
-        # is the file the CI publishes, so it is the one handed back.
-        name = args.name + ("Crop" if args.variant == "crop" else "")
-        out = here / f"{name}.pdf"
-        if build_dir != here:
-            shutil.copy2(build_dir / f"{name}.pdf", out)
+        # The build appends _Crop to the job name, so the crop of
+        # C47_R47_calc_Diff lands as C47_R47_calc_Diff_Crop.pdf. It is
+        # handed back as C47_R47_calc_DiffCrop.pdf: one underscore
+        # separates the document from what was done to it, and
+        # "DiffCrop" is one thing done, not two.
+        built = args.name + ("_Crop" if args.variant == "crop" else "")
+        if not (build_dir / f"{built}.pdf").exists():
+            # Before the crop step took an underscore, it wrote <name>Crop.
+            built = args.name + ("Crop" if args.variant == "crop" else "")
+        handed = args.name.replace("_Diff", "_DiffCrop") \
+            if args.variant == "crop" else args.name
+        out = here / f"{handed}.pdf"
+        shutil.copy2(build_dir / f"{built}.pdf", out)
         print(f"wrote {out}{f' ({pages} pages)' if pages else ''}")
         return 0
     finally:
