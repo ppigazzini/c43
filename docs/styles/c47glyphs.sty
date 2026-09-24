@@ -30,6 +30,7 @@
     \newcommand{\c47sym}[1]{\texttt{#1}}
     \newcommand{\c47numsym}[1]{\texttt{#1}}
     \newcommand{\c47tinysym}[1]{\texttt{#1}}
+    \newcommand{\rBbb}[1]{\ensuremath{\mathbb{#1}}}
 \else
     % Loaded by file, not by name. A name goes through luaotfload's
     % database, which answers with whichever copy it indexed first: on a
@@ -80,6 +81,24 @@
       \else\ifdim\f@size\p@<9.5\p@ \rfontstd@ix
       \else\ifdim\f@size\p@<10.5\p@ \rfontstd
       \else \rfontstd@xi\fi\fi\fi}
+    % A double-struck capital at the height of the letters around it.
+    %
+    % Maths takes its size from \f@size and from nothing else, so
+    % $\mathbb{R}$ comes out the same 7.543pt in prose and inside \cmd,
+    % where a mono capital is 6.356pt. That is the 19 per cent that made
+    % the calculator font's own ⅅ look too small beside a routed ℝ: the
+    % ⅅ was right, at 6.36pt against the mono's 6.356, and the maths
+    % letter was the one out of step.
+    %
+    % The correction measures both at use time rather than storing a
+    % ratio: the capital height of the current font, the height of
+    % $\mathbb{D}$ at the current size, and the size that brings the
+    % second onto the first. Verified in three contexts, prose, \texttt
+    % and \small\texttt, each matching its own capital to 0.00001pt.
+    \newcommand{\rBbb}[1]{{%
+      \setbox\z@=\hbox{\ensuremath{\mathbb{D}}}%
+      \fontsize{\fpeval{\f@size*\the\dimexpr\fontcharht\font`D\relax/\the\ht\z@}}%
+                {\f@size}\selectfont\ensuremath{\mathbb{#1}}}}
     \newcommand{\rsym}[1]{{\rfontstd@pick #1}}
     \newcommand{\rsymN}[1]{{\rfontnum #1}}
     \newcommand{\rsymT}[1]{{\rfonttiny #1}}
@@ -125,10 +144,10 @@
     \newunicodechar{Ȳ}{\rsym{Ȳ}}        % U+0232  root-index placeholder (∜Ȳ)
     \newunicodechar{ȳ}{\rsym{ȳ}}        % U+0233  cumulative-sum marker (ΣȳΔx)
     \newunicodechar{ẝ}{\rsym{ẝ}}        % U+1E9D  string-type marker
-    \newunicodechar{ℂ}{\ensuremath{\mathbb{C}}}   % U+2102  complex
+    \newunicodechar{ℂ}{\rBbb{C}}   % U+2102  complex
     \newunicodechar{ℐ}{\rsym{ℐ}}        % U+2110  integer
-    \newunicodechar{ℝ}{\ensuremath{\mathbb{R}}}   % U+211D  real
-    \newunicodechar{ℤ}{\ensuremath{\mathbb{Z}}}   % U+2124  integers (flag 'dℤ.0')
+    \newunicodechar{ℝ}{\rBbb{R}}   % U+211D  real
+    \newunicodechar{ℤ}{\rBbb{Z}}   % U+2124  integers (flag 'dℤ.0')
     % U+2138 stays with the calculator font, and this is the one entry
     % above that a maths command must not take. rejig's charset.go
     % records why: `0x2138: {C47: "time type", Unicode: "dalet symbol"}`.

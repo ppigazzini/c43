@@ -204,6 +204,14 @@ Two rules do most of the work:
   `realSlv`, `HOME` and `MyM` work the same way — write
   `\cmd{cpxSlv$^x_y$}` or `\cmd{Draw\(_\mathrm{y}^\mathrm{x}\)}`.
 
+* **A double-struck capital follows the text around it.** `ℝ`, `ℂ` and
+  `ℤ` are set from the maths font, which takes its size from the
+  document and not from the font beside it, so inside `\cmd{}` they
+  came out a fifth taller than the mono letters they sat with. The
+  routing in `c47glyphs.sty` now measures the current capital and sets
+  them to match, which is what the calculator font's own `ⅅ` and `ⅈ`
+  already did. Write the character, the size follows.
+
 * **Name a menu the way the display does.** RefDB47's `menu.name` is
   the C array identifier from `softmenus.c`, and **35 of the 140
   menus display under something else** — so the array name is exactly
