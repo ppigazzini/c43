@@ -168,15 +168,15 @@ WTICK
 # placeholder, same role as CAT.*/⇒angle above, not one firmware name.
 CL… all
 
-# "∫ fd□" -- \cmd{$\int f\,d\square$}, the numerical integrator
-# (11-mathfn.tex:616, 16-programming.tex:510). refdb47 has related
+# "∫fd□" -- \cmd{∫f\,d$\square$}, the numerical integrator
+# (11-mathfn.tex, 16-programming.tex). refdb47 has related
 # integrator entries (MNU_Sf "∫f", ITM_Sfdx_VAR "∫fdx VarL" / "∫fdx E",
 # a bare "∫_y^x" stack-argument form) but none spelled with a plain □
 # placeholder for the integration variable -- the variable name is
 # filled in dynamically on-device, not a fixed glyph. □ is the
 # author's generic "a name goes here" notation, not a literal catalog
 # string.
-∫ fd□
+∫fd□
 
 # "Xxx" -- 12-stats.tex's own explicit menu-prefix placeholder ("Each
 # distribution offers four verbs, derived from the menu prefix Xxx"),

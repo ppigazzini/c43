@@ -114,7 +114,7 @@ From the \menu{EQN} menu, with an equation selected:
 \item \rmenu{f'} (\menuat{EQN}{F4}) numerically differentiates with
 respect to one variable. The function on that menu is \cmd{Calc f'}.
 \item \cmdmenui{f""}{f"} (\menuat{EQN}{F3}) second derivative, \cmdi{Calc f""}{Calc f"}.
-\item \cmd{$\int$f\,d} numerically integrates.
+\item \cmd{∫f\,d} numerically integrates.
 \item \cmd{cpxSlv} solves over the complex domain.
 \item \rmenu{DELETE} (\menuat{EQN}{f-F1}) deletes the equation.
 \item \cmdmenu{EDIT} (\menuat{EQN}{F2}) re-opens the editor on it.
@@ -229,7 +229,7 @@ See \autoref{ch:plotting}.
 
 \cmd{f'} numerically differentiates the equation at the current value
 of the chosen variable. \cmdi{f""}{f"} returns the second derivative.
-\cmd{$\int$f\,d} integrates between \cmd{$\downarrow$Lim} and
+\cmd{∫f\,d} integrates between \cmd{$\downarrow$Lim} and
 \cmd{$\uparrow$Lim} with accuracy \cmd{ACC}.
 
 \subsection{Example: derivative of $\sin x$}
@@ -260,13 +260,13 @@ The pattern is:
 or more variables \emph{declared by} \cmd{MVAR}. \cmdi{MVAR}{MVAR\,'\textit{x}'}
 tells the calculator \enquote{stop here and expose \textit{x} in a soft-key
 menu when this program is the target of \cmd{SOLVE},
-$\cmd{$\int$f\,d}$ or a derivative}. After \cmd{MVAR} you use \cmdi{RCL}{RCL\,'\textit{x}'}
+$\cmd{∫f\,d}$ or a derivative}. After \cmd{MVAR} you use \cmdi{RCL}{RCL\,'\textit{x}'}
 to bring the value onto the stack.
 \item In normal mode press \gkey{ADV}. Name the program with
 \cmd{PGMSLV} (real root finder), \cmd{PGMINT} (numeric integrator),
 \cmd{PGMPLT} (plotter) or \cmd{PGMDRV} (derivatives), then run it
 with the matching function on the unshifted row: \cmd{SOLVE},
-\cmd{$\int$f\,d}, the plot key, or \cmd{f'} / \cmdi{f""}{f"}.
+\cmd{∫f\,d}, the plot key, or \cmd{f'} / \cmdi{f""}{f"}.
 \cmd{i∏⒩} / \cmd{i∑⒩} are the
 \enquote{iterated} product / summation operators. The older
 \texttt{f'(x)} and \texttt{f"(x)} have been withdrawn; calling one
@@ -318,15 +318,15 @@ arranges the roots and integral in the visible levels.
 \item Keep helper programs in the same program space as the calling
 program. \cmd{WRITEP} / \cmd{XPORTP} then exports them as one file.
 \item For speed, use $\alpha$ to type a name directly after
-\cmd{XEQ}, \cmd{SOLVE}, or \cmd{$\int$f\,d}, instead of catalog
+\cmd{XEQ}, \cmd{SOLVE}, or \cmd{∫f\,d}, instead of catalog
 navigation.
 \item Manual interactive integration (no wrapper program): press
-\cmd{$\int$f\,d}; press \cmd{PROG} to select the \cmd{MVAR}-decorated
+\cmd{∫f\,d}; press \cmd{PROG} to select the \cmd{MVAR}-decorated
 program; the variable menu pops up; press the variable soft-key
 \emph{twice} to commit it as the integration variable, which opens
 the limits menu (\cmd{$\downarrow$Lim}, \cmd{$\uparrow$Lim},
 \cmd{ACC}); enter the limits, then press
-\cmd{$\int$\textsubscript{y}\textsuperscript{x}} to evaluate.
+\cmd{∫\textsubscript{y}\textsuperscript{x}} to evaluate.
 \end{itemize}
 
 \section{Finding complex roots}
