@@ -257,6 +257,11 @@
 \newcommand{\gmenui}[2]{\cnameindexmenuname{#1}\gkey{#2}}
 \newcommand{\gmenus}[2]{\cnameindexmenuname{#1@#2}\gkey{#2}}
 
+% commands for menus in lists, correctly indexed but without the []
+\newcommand{\lmenu}[1]{\cnameindexmenuname{#1}\texttt{#1}}
+\newcommand{\lmenui}[2]{\cnameindexmenuname{#1}\texttt{#2}}
+\newcommand{\lmenus}[2]{\cnameindexmenuname{#1@#2}\texttt{#2}}
+
 % commands for menus in soft keys, with indexing abilities
 \renewcommand{\cnameindexmenumenu}[1]{\index[commands]{#1 (menu)|hyperpage}}
 
