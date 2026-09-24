@@ -587,6 +587,41 @@ the c47 repository first. Anything genuinely local — `\R`, the
 `\menuimage` family, the index hooks — belongs in the preamble of
 `tex/C47_R47_calc.tex` instead.
 
+### `make check-index` — after a build, when the index matters
+
+makeindex reserves four characters: `@` separates a sort key from the
+text to print, `!` opens a sub-entry, `|` starts the page encapsulation
+and `"` quotes the next one. An index entry containing one of them
+unquoted fails in one of two ways, and neither appears in the LaTeX
+log.
+
+A second unquoted `@` makes makeindex drop the entry. The report goes
+to `tex/commands.ilg`, nothing else reads that file, and the build
+stays green with the command missing from the index.
+
+A single `@` is the normal sort-key syntax, so an entry with one is
+accepted even where nobody wrote it. Every amsmath operator expands to
+an internal name ending in `@`:
+
+```latex
+\cmd{$\int$AREA}   % \indexentry{$\DOTSI \intop \ilimits@ $AREA|hyperpage}
+```
+
+makeindex takes the first half as the sort key, prints the second, and
+`tex/commands.ind` gets a `$` with no partner. The next LaTeX run stops
+on it, latexmk reports "lualatex: gave an error in previous invocation
+of latexmk", and the real message sits 3600 lines into
+`C47_R47_calc.log`.
+
+```sh
+make pdf
+make check-index
+```
+
+The check names the entry, the page it came from and the macro behind
+the `@`. The cure is to give the sort key yourself, with `\cmdi{KEY}{X}`
+or `\cmds{KEY}{X}`.
+
 ### `make refdb47-check-stamp` — after a firmware bump
 
 `tex/firmware.tex` holds three hand-set macros (`\fwVersion`,

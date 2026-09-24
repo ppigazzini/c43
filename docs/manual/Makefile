@@ -327,6 +327,21 @@ refdb47-check-glyphs:
 	  --sty ../styles/c47glyphs.sty \
 	  --ignore $(REFDB47_TOOLS)/glyph-ignore.txt
 
+# Check the index the last build handed to makeindex. Two failures hide
+# there and neither one names itself in the LaTeX log: an entry makeindex
+# drops, reported only in tex/commands.ilg, and an entry it cuts in half
+# at an @ nobody typed, which leaves an unbalanced $ in tex/commands.ind
+# and stops the next run with "Missing $ inserted" 3600 lines into the
+# log. Every amsmath operator expands to an internal name ending in @,
+# which is how \cmd{$\int$AREA} takes the index down.
+#
+# Needs a build first: it reads what the last `make pdf` wrote.
+.PHONY: check-index
+
+check-index:
+	@python3 tools/check-index.py \
+	  --idx $(TEXDIR)/commands.idx
+
 # Cross-check tex/firmware.tex (the hand-set \fwVersion / \fwCommit /
 # \fwDate stamped on page 2) against what RefDB47 actually ingested.
 # Hand-set because a generated stamp needs a RefDB47 checkout, which a
@@ -487,6 +502,9 @@ help:
 	@echo '  check-appnote-list      report whether that generated table is stale'
 	@echo '  refdb47-check-commands  validate \cmd{} args in CHAPTER (default: tex/30-fnref.tex)'
 	@echo '  refdb47-check-keys      validate \key/\fkey/\gkey legends against R47 keyboard data'
+	@echo '  refdb47-check-errors    validate \msg{} args against the error message table'
+	@echo '  refdb47-check-glyphs    refuse a substitute for a glyph only the C47 font paints'
+	@echo '  check-index             report index entries makeindex drops or cuts (build first)'
 	@echo '  refdb47-check-stamp     verify tex/firmware.tex still names the ingested firmware'
 	@echo '  refdb47-regen-programs  rewrite tex/programs/*/program.tex via rejig -t latex'
 	@echo '  refdb47-check-listings  report stale program.tex listings (no writes)'
