@@ -111,6 +111,35 @@ TO_QSPI const reservedVariableHeader_t allReservedVariables[] = { // MUST be in 
 
 // REMEMBER: SET LAST_RESERVED_VARIABLE in defines.h
 
+TO_QSPI const char * registerLetter[REGISTER_W - FIRST_LETTERED_REGISTER + 1] = {
+            [REGISTER_X - FIRST_LETTERED_REGISTER] = STD_X,
+            [REGISTER_Y - FIRST_LETTERED_REGISTER] = STD_Y,
+            [REGISTER_Z - FIRST_LETTERED_REGISTER] = STD_Z,
+            [REGISTER_T - FIRST_LETTERED_REGISTER] = STD_T,
+            [REGISTER_A - FIRST_LETTERED_REGISTER] = STD_A,
+            [REGISTER_B - FIRST_LETTERED_REGISTER] = STD_B,
+            [REGISTER_C - FIRST_LETTERED_REGISTER] = STD_C,
+            [REGISTER_D - FIRST_LETTERED_REGISTER] = STD_D,
+            [REGISTER_L - FIRST_LETTERED_REGISTER] = STD_L,
+            [REGISTER_I - FIRST_LETTERED_REGISTER] = STD_I,
+            [REGISTER_J - FIRST_LETTERED_REGISTER] = STD_J,
+            [REGISTER_K - FIRST_LETTERED_REGISTER] = STD_K,
+            [REGISTER_M - FIRST_LETTERED_REGISTER] = STD_M,
+            [REGISTER_N - FIRST_LETTERED_REGISTER] = STD_N,
+            [REGISTER_P - FIRST_LETTERED_REGISTER] = STD_P,
+            [REGISTER_Q - FIRST_LETTERED_REGISTER] = STD_Q,
+            [REGISTER_R - FIRST_LETTERED_REGISTER] = STD_R,
+            [REGISTER_S - FIRST_LETTERED_REGISTER] = STD_S,
+            [REGISTER_E - FIRST_LETTERED_REGISTER] = STD_E,
+            [REGISTER_F - FIRST_LETTERED_REGISTER] = STD_F,
+            [REGISTER_G - FIRST_LETTERED_REGISTER] = STD_G,
+            [REGISTER_H - FIRST_LETTERED_REGISTER] = STD_H,
+            [REGISTER_O - FIRST_LETTERED_REGISTER] = STD_O,
+            [REGISTER_U - FIRST_LETTERED_REGISTER] = STD_U,
+            [REGISTER_V - FIRST_LETTERED_REGISTER] = STD_V,
+            [REGISTER_W - FIRST_LETTERED_REGISTER] = STD_W
+          };
+
 
 static inline registerHeader_t *POINTER_TO_LOCAL_REGISTER(const calcRegister_t a) {
   return (registerHeader_t *)(currentLocalRegisters + a);
@@ -1014,6 +1043,9 @@ void fnDeleteVariable(uint16_t regist) {
     printStatus(0, "fnDeleteVariable", force);
   #endif //VERBOSE_REGISTERS
   if(regist >= FIRST_NAMED_VARIABLE && regist < (FIRST_NAMED_VARIABLE + numberOfNamedVariables)) {
+    if(alphaRegister == regist) {
+      alphaRegister = REGISTER_K;  // Restore the default alpha register value
+    }
     removeUserItemAssignments(ITM_RCL, (char *)allNamedVariables[regist - FIRST_NAMED_VARIABLE].variableName+1);   // Remove assignments before deleting the variable
     freeRegisterData(regist);
     for(uint16_t i = (regist - FIRST_NAMED_VARIABLE); i < (numberOfNamedVariables - 1); ++i) {
@@ -1702,7 +1734,7 @@ int16_t indirectAddressing(calcRegister_t regist, uint16_t parameterType, int16_
     value = findNamedLabel(REGISTER_STRING_DATA(regist), ALL_LABELS);
     isValidAlpha = true;
   /* [DL] remove error here to allow INVARIABLE_VARIABLE to be passed to LBL?
-          INVARIABLE_VARIABLE error is handled in the LBL, GTO, XEQ ...  
+          INVARIABLE_VARIABLE error is handled in the LBL, GTO, XEQ ...
     if(value == INVALID_VARIABLE) {
       displayCalcErrorMessage(ERROR_LABEL_NOT_FOUND, ERR_REGISTER_LINE);
       #if (EXTRA_INFO_ON_CALC_ERROR == 1)
@@ -2516,6 +2548,7 @@ bool_t isFunctionAllowingNewVariable(uint16_t op) {
     case ITM_FOR:
     case ITM_FORYX:
     case ITM_FORTOP:
+    case ITM_SET_42ALPHA:
       return true;
 
     default:

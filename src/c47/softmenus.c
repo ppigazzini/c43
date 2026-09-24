@@ -139,11 +139,11 @@ TO_QSPI const int16_t menu_INFO[]        = { ITM_VERS,                      ITM_
                                              ITM_SET_ADM,                   ITM_SET_ISM,                ITM_SET_REALDF,           ITM_SET_NDEC,          ITM_SET_DMX,                  ITM_SET_GRAMOD,
                                              ITM_NULL,                      ITM_NULL,                   ITM_NULL,                 ITM_NULL,              ITM_NULL,                     ITM_NULL,
 
-                                             ITM_GET_LPFCT,                 ITM_GET_DPFCT,              ITM_NULL,                 ITM_NULL,              ITM_NULL,                     ITM_GET_RM,
-                                             ITM_SET_LPFCT,                 ITM_SET_DPFCT,              ITM_NULL,                 ITM_NULL,              ITM_NULL,                     ITM_SET_RM,
+                                             ITM_GET_LPFCT,                 ITM_GET_DPFCT,              ITM_GET_42ALPHA,          ITM_NULL,              ITM_NULL,                     ITM_GET_RM,
+                                             ITM_SET_LPFCT,                 ITM_SET_DPFCT,              ITM_SET_42ALPHA,          ITM_NULL,              ITM_NULL,                     ITM_SET_RM,
 };
 
-TO_QSPI const int16_t menu_RMODE[]       = { ITM_RM_HALF_EVEN,              ITM_RM_HALF_UP,             ITM_RM_HALF_DOWN,         ITM_RM_UP,             ITM_RM_DOWN,                  ITM_RM_FLOOR,     
+TO_QSPI const int16_t menu_RMODE[]       = { ITM_RM_HALF_EVEN,              ITM_RM_HALF_UP,             ITM_RM_HALF_DOWN,         ITM_RM_UP,             ITM_RM_DOWN,                  ITM_RM_FLOOR,
                                              ITM_NULL,                      ITM_NULL,                   ITM_NULL,                 ITM_NULL,              ITM_NULL,                     ITM_RM_CEILING               };
 
 
@@ -2768,6 +2768,15 @@ static void changeSoftKey(int16_t itemNr, char * itemName, videoMode_t * vm, int
                         stringCopy(showText + stringByteLength(showText), indexOfItems[roundingMode + ITM_RM_HALF_EVEN].itemSoftmenuName);
                         *showValue = NOVAL;
                         break;
+      case ITM_SET_42ALPHA:
+                        if(FIRST_LETTERED_REGISTER  <= alphaRegister && alphaRegister <= REGISTER_W){
+                          sprintf(showText + stringByteLength(showText), STD_SPACE_3_PER_EM "%s", stringToSub(registerLetter[alphaRegister - FIRST_LETTERED_REGISTER]));
+                          *showValue = NOVAL;
+                        }
+                        else if(FIRST_NAMED_VARIABLE <= alphaRegister && alphaRegister <= LAST_NAMED_VARIABLE) {
+                          sprintf(showText + stringByteLength(showText), STD_SPACE_3_PER_EM "%s", stringToSub("var"));
+                          *showValue = NOVAL;
+                        }
 
       default: ;
       }
