@@ -221,6 +221,55 @@
 \newcommand{\cnameindexmenumenu}[1]{}
 
 % ---------------------------------------------------------------------
+% The minus a name carries
+%
+% The firmware spells subtraction with the ASCII hyphen: items.utf8.tsv
+% gives ITM_SUB the catalog name `-' and ITM_STOSUB `STO-'. The source
+% keeps that character, because it is what refdb47 exports and what
+% refdb47-check-commands.py compares a name against. On the page it is
+% then a hyphen, short and set high, which beside \cmd{+} does not read
+% as an operator at all.
+%
+% \cnsetname turns the hyphen of a name into \cnminus while the name is
+% set. It walks the token list and expands nothing, so a name carrying
+% maths or another macro comes through unharmed, and \cnminus itself
+% leaves a minus that is already inside maths where it was.
+%
+% \cnminus is the one line that decides what that minus looks like.
+% Whether the manual should show the calculator's own letterforms or
+% keep its own typography is a larger question than this macro, and an
+% open one; when it is answered, this is the line that changes, and
+% nothing else has to.
+%
+% \iffontchar guards the substitution rather than assuming a face. The
+% calculator's own font has no U+2212 at all, so a document that routes
+% names there keeps the hyphen instead of losing the character -- which
+% is not a nicety for the application notes, where one missing
+% character stops the build.
+% ---------------------------------------------------------------------
+\newcommand{\cnminus}{%
+  \ifmmode-\else\iffontchar\font"2212 \textminus\else-\fi\fi}
+% The scratch box the design layer's cap variant boxes the minus in,
+% declared here because the macro it belongs to is declared here.
+\newsavebox{\cn@box}
+
+\ExplSyntaxOn
+\tl_new:N \l__cn_name_tl
+\NewDocumentCommand{\cnsetname}{m}
+  {
+    \tl_set:Nn \l__cn_name_tl {#1}
+    \tl_replace_all:Nnn \l__cn_name_tl { - } { \cnminus }
+    \tl_use:N \l__cn_name_tl
+  }
+\ExplSyntaxOff
+
+% A name that reaches a PDF bookmark is a string, where neither macro
+% can run. hyperref is told to drop the pass and keep the text.
+\AtBeginDocument{%
+  \providecommand\pdfstringdefDisableCommands[1]{}%
+  \pdfstringdefDisableCommands{\def\cnsetname#1{#1}\def\cnminus{-}}}
+
+% ---------------------------------------------------------------------
 % Commands
 %
 % \cmd{X}         a command as the catalog names it            SLVP
@@ -260,7 +309,7 @@
 % rather than repeating the definition -- one place to change how a
 % command name is set.
 % ---------------------------------------------------------------------
-\newcommand{\cmdi}[2]{\cnameindexcmd{#1}\texttt{#2}}
+\newcommand{\cmdi}[2]{\cnameindexcmd{#1}\texttt{\cnsetname{#2}}}
 \newcommand{\cmd}[1]{\cmdi{#1}{#1}}
 
 % ---------------------------------------------------------------------

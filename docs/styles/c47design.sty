@@ -187,6 +187,48 @@
 % badges and menu-access notes off the clipboard: they are instructions
 % to a pair of hands, not part of a command sequence.
 \RequirePackage{accsupp}
+% The minus c47names sets a name's hyphen as, with the hyphen kept in
+% the text layer: the page shows the operator, and a reader copies out
+% `STO-', the name the firmware and refdb47 spell. The plain
+% declaration lives in c47names.sty; this is the drawn half of the same
+% split the keycaps follow, and accsupp is loaded here.
+%
+% At \begin{document}, because the manual loads this package before
+% c47names and a document may not load c47names at all: by then either
+% it has declared both and \providecommand does nothing, or the two
+% fallbacks stand in and every name is set exactly as before.
+\AtBeginDocument{%
+  \providecommand{\cnsetname}[1]{#1}%
+  \providecommand{\cnminus}{-}%
+  \renewcommand{\cnminus}{%
+    \ifmmode-\else
+      \iffontchar\font"2212
+        \BeginAccSupp{ActualText=-}\textminus\EndAccSupp{}%
+      \else-\fi
+    \fi}}
+
+% In a keycap legend the same minus takes one more thing. The legend
+% centres the box it is given, on the assumption that the ink fills it
+% from the baseline up -- letters do. A minus is a bar floating at the
+% maths axis, its box counts the empty space beneath, and the bar came
+% out 1.0 pt high in a cap 6 pt tall.
+%
+% Moving the bar does not help: lowering it gives the box exactly that
+% much depth, and the centring lifts it back. The outcome is the same
+% whatever the shift, which is why it has to be the box that changes.
+%
+% So the minus is given the box the plus occupies. The two are drawn on
+% one axis, so a cap that centres the plus centres the minus with it,
+% and the numbers come from the very font and size the legend is set
+% in -- no maths font, no size arithmetic. Measured on page 36:
+% -1.02 pt before, -0.03 after.
+\newcommand{\cdesign@minus@cap}{%
+  \ifmmode-\else
+    \iffontchar\font"2212
+      \sbox\cn@box{\BeginAccSupp{ActualText=-}\textminus\EndAccSupp{}}%
+      \raisebox{0pt}[\fontcharht\font`\+][\fontchardp\font`\+]{\usebox\cn@box}%
+    \else-\fi
+  \fi}
 % The machine's own colours are in c47styles.sty, shared with the notes.
 \definecolor{rmenufill}{HTML}{747371} % darker than menufill, lighter than keyink
 \definecolor{rmenuink}{HTML}{FFFFFF}  % white for legibility
@@ -263,11 +305,11 @@
 % the padding above and below comes out equal.
 \newsavebox{\cdesign@sb}
 \newcommand{\cdesign@legend}[1]{%
-  \sbox\cdesign@sb{\footnotesize\sffamily #1}%
+  \sbox\cdesign@sb{\footnotesize\sffamily\let\cnminus\cdesign@minus@cap\cnsetname{#1}}%
   \raisebox{\dimexpr(\dp\cdesign@sb-\ht\cdesign@sb)/2\relax}{\usebox\cdesign@sb}%
   \rule[-1.35mm]{0pt}{2.7mm}}
 \newcommand{\cdesign@legendb}[1]{%
-  \sbox\cdesign@sb{\footnotesize\sffamily\bfseries #1}%
+  \sbox\cdesign@sb{\footnotesize\sffamily\bfseries\let\cnminus\cdesign@minus@cap\cnsetname{#1}}%
   \raisebox{\dimexpr(\dp\cdesign@sb-\ht\cdesign@sb)/2\relax}{\usebox\cdesign@sb}%
   \rule[-1.35mm]{0pt}{2.7mm}}
 
@@ -427,7 +469,7 @@
 % 1.6s against 0.6s for the box backend.) Robust macros are written
 % unexpanded and re-executed later in a normal typesetting context.
 \newcommand{\cdesign@keystyle@text}{%
-  \DeclareRobustCommand{\key}[1]{\textsf{\textbf{[##1]}}}%
+  \DeclareRobustCommand{\key}[1]{\textsf{\textbf{[\cnsetname{##1}]}}}%
   \DeclareRobustCommand{\fkey}[1]{\textcolor{fcol!80!black}{\textsf{\textbf{f}}}\,\key{##1}}%
   \DeclareRobustCommand{\gkey}[1]{\textcolor{gcol}{\textsf{\textbf{g}}}\,\key{##1}}%
   \DeclareRobustCommand{\mkey}[1]{\texttt{##1}}%
