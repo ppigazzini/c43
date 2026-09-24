@@ -500,6 +500,17 @@
   \cdesign@nocopy{\nobreakspace\textcolor{soft}{\footnotesize
     \let\cdesign@nocopy\@firstofone
     (#1\hspace{0.55em}#2)}}}
+\newcommand{\mviaf}[2]{\mvia{#1}{\fkey{}\,\key{#2}}}
+\newcommand{\mviag}[2]{\mvia{#1}{\gkey{}\,\key{#2}}}
+\newcommand{\mviap}[2]{\mvia{#1}{\key{#2}}}
+
+\DeclareRobustCommand{\fgpvia}[2]{%
+  \cdesign@nocopy{\nobreakspace\textcolor{soft}{\footnotesize
+    \let\cdesign@nocopy\@firstofone
+    (#1\key{#2})}}}
+\newcommand{\fvia}[1]{\fgpvia{\fkey{}\,}{#1}}
+\newcommand{\gvia}[1]{\fgpvia{\gkey{}\,}{#1}}
+\newcommand{\pvia}[1]{\fgpvia{}{#1}}
 
 % ---- keyseq: a keystroke walkthrough, which is NOT program code ------------
 % The manual has two code-shaped blocks and they are not interchangeable:
