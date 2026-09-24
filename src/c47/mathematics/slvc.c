@@ -85,8 +85,65 @@ static int cmplxSortCompare(const void *v1, const void *v2) {
   }
   return 0;
 }
+#endif // OPTION_SLVQ_SLVC
 
 
+#if defined(OPTION_CUBIC_159) || defined(OPTION_EIGEN_159)
+// The homogeneous form avoids another normalisation. A sign obscured by p159 round-off gives roots indistinguishable at Real34.
+static bool_t _realCubicHasOnlyRealRoots(const real_t *a, const real_t *b, const real_t *c, const real_t *d, realContext_t *realContext) {
+  REAL_T_PTR(discriminant, 159);
+  REAL_T_PTR(p, 159);
+  REAL_T_PTR(q, 159);
+  REAL_T_PTR(sumAbs, 159);
+  REAL_T_PTR(term, 159);
+
+  if(realIsSpecial(a) || realIsSpecial(b) || realIsSpecial(c) || realIsSpecial(d)) {
+    return false;
+  }
+
+  realMultiply(b, b, p, realContext);                         // b^2 c^2
+  realMultiply(c, c, q, realContext);
+  realMultiply(p, q, discriminant, realContext);
+  realCopy(discriminant, sumAbs);
+
+  realMultiply(q, c, p, realContext);                         // -4 a c^3
+  realMultiply(a, p, term, realContext);
+  realMultiply(const_4, term, p, realContext);
+  realSetPositiveSign(p);
+  realAdd(sumAbs, p, sumAbs, realContext);
+  realFMA(const__4, term, discriminant, discriminant, realContext);
+
+  realMultiply(b, b, p, realContext);                         // -4 b^3 d
+  realMultiply(p, b, q, realContext);
+  realMultiply(q, d, term, realContext);
+  realMultiply(const_4, term, p, realContext);
+  realSetPositiveSign(p);
+  realAdd(sumAbs, p, sumAbs, realContext);
+  realFMA(const__4, term, discriminant, discriminant, realContext);
+
+  realMultiply(a, d, p, realContext);                         // -27 a^2 d^2
+  realMultiply(p, p, q, realContext);
+  realMultiply(q, const_3, term, realContext);
+  realMultiply(term, const_9, p, realContext);
+  realAdd(sumAbs, p, sumAbs, realContext);
+  realSubtract(discriminant, p, discriminant, realContext);
+
+  realMultiply(a, b, p, realContext);                         // +18 a b c d
+  realMultiply(c, d, q, realContext);
+  realMultiply(p, q, term, realContext);
+  realMultiply(term, const_2, p, realContext);
+  realMultiply(p, const_9, q, realContext);
+  realSetPositiveSign(q);
+  realAdd(sumAbs, q, sumAbs, realContext);
+  realFMA(p, const_9, discriminant, discriminant, realContext);
+
+  return realCompareGreaterEqual(discriminant, const_0)
+         || (!realIsZero(sumAbs) && realGetExponent(discriminant) <= realGetExponent(sumAbs) - 150);
+}
+#endif // OPTION_CUBIC_159 || OPTION_EIGEN_159
+
+
+#if defined(OPTION_SLVQ_SLVC)
 // a x^3 + b x^2 + c x + d = 0: a leading zero degrades to the quadratic at 75 digits with a NaN third root; b, c, d are consumed and the roots come back sorted
 static void solveGeneralCubic(const cplx_t *a, cplx_t *b, cplx_t *c, cplx_t *d, cplx_t *r, cplx_t x[3]) {
   if(realIsZero(&a->Real) && realIsZero(&a->Imag)) {
@@ -94,12 +151,13 @@ static void solveGeneralCubic(const cplx_t *a, cplx_t *b, cplx_t *c, cplx_t *d, 
     realSetNaN(&x[2].Real);
     realSetNaN(&x[2].Imag);
   }
+  else if(realIsZero(&d->Real) && realIsZero(&d->Imag)) {
+    solveQuadraticEquation(a, b, c, r, &x[0], &x[1], &ctxtReal75);
+    realSetZero(&x[2].Real);
+    realSetZero(&x[2].Imag);
+  }
   else {
-    divComplexComplex(b, a, b, &ctxtReal75);
-    divComplexComplex(c, a, c, &ctxtReal75);
-    divComplexComplex(d, a, d, &ctxtReal75);
-
-    solveCubic(b, c, d, r, &x[0], &x[1], &x[2]);
+    solveCubic(a, b, c, d, r, &x[0], &x[1], &x[2]);
   }
   qsort(x, 3, sizeof(x[0]), &cmplxSortCompare);
 }
@@ -236,8 +294,15 @@ void solveCoefficientVector(void) {
   }
 
   if(m == 2) {                                           // the trivial linear case keeps the family symmetrical: the single root is -b/a, as SLVP delivers it
-    divComplexComplex(&co[1], &co[0], &x[0], &ctxtReal75);
-    chsComplex(&x[0]);
+    if(realIsZero(&co[0].Imag) && realIsZero(&co[1].Imag)) {
+      realDivide(&co[1].Real, &co[0].Real, &x[0].Real, &ctxtReal39);
+      realChangeSign(&x[0].Real);
+      realSetZero(&x[0].Imag);
+    }
+    else {
+      divComplexComplex(&co[1], &co[0], &x[0], &ctxtReal75);
+      chsComplex(&x[0]);
+    }
     nRoots = 1;
   }
   else if(m == 3) {
@@ -352,20 +417,117 @@ static void _realCheckedSubtract(const real_t *operand1, const real_t *operand2,
   }
 }
 
-// Monic x^3 + b x^2 + c x + d = 0 at the precision the build selects: 159 digits under OPTION_CUBIC_159, 75 otherwise, results rounded to 39.
+#if defined(OPTION_CUBIC_159) || defined(OPTION_EIGEN_159)
+static void _solveMonicQuadratic159(const cplx159_t *b, const cplx159_t *c, cplx159_t *x1, cplx159_t *x2, realContext_t *realContext) {
+  cplx159_t discriminant, sqrtDiscriminant, plus, minus;
+  REAL_T_PTR(plusMagnitude2, 159);
+  REAL_T_PTR(minusMagnitude2, 159);
+  REAL_T_PTR(magnitudeTerm, 159);
+
+  if(realIsZero(&c->Real) && realIsZero(&c->Imag)) {
+    realMinus(&b->Real, &x1->Real, realContext);
+    realMinus(&b->Imag, &x1->Imag, realContext);
+    realSetZero(&x2->Real);
+    realSetZero(&x2->Imag);
+    return;
+  }
+
+  mulComplexComplex159(b, b, &discriminant, realContext);
+  mulComplexReal159(c, const_4, &plus, realContext);
+  subComplex159(&discriminant, &plus, &discriminant, realContext);
+  sqrtComplex159(&discriminant, &sqrtDiscriminant, realContext);
+
+  realMinus(&b->Real, &plus.Real, realContext);
+  realMinus(&b->Imag, &plus.Imag, realContext);
+  realCopy(&plus.Real, &minus.Real);
+  realCopy(&plus.Imag, &minus.Imag);
+  addComplex159(&plus, &sqrtDiscriminant, &plus, realContext);
+  subComplex159(&minus, &sqrtDiscriminant, &minus, realContext);
+  realMultiply(&plus.Real, &plus.Real, plusMagnitude2, realContext);
+  realMultiply(&plus.Imag, &plus.Imag, magnitudeTerm, realContext);
+  realAdd(plusMagnitude2, magnitudeTerm, plusMagnitude2, realContext);
+  realMultiply(&minus.Real, &minus.Real, minusMagnitude2, realContext);
+  realMultiply(&minus.Imag, &minus.Imag, magnitudeTerm, realContext);
+  realAdd(minusMagnitude2, magnitudeTerm, minusMagnitude2, realContext);
+
+  if(realCompareGreaterEqual(plusMagnitude2, minusMagnitude2)) {
+    mulComplexReal159(&plus, const_1on2, x1, realContext);
+  }
+  else {
+    mulComplexReal159(&minus, const_1on2, x1, realContext);
+  }
+  divComplexComplex159(c, x1, x2, realContext);
+}
+
+
+static void _deflateCubic159(const cplx159_t *c2, const cplx159_t *c1, const cplx159_t *c0,
+                             cplx159_t *x1, cplx159_t *x2, cplx159_t *x3, realContext_t *realContext) {
+  REAL_T_PTR(magnitude1, 159);
+  REAL_T_PTR(magnitude2, 159);
+  REAL_T_PTR(magnitude3, 159);
+  REAL_T_PTR(magnitudeTerm, 159);
+  cplx159_t root, b, c;
+
+  realMultiply(&x1->Real, &x1->Real, magnitude1, realContext);
+  realMultiply(&x1->Imag, &x1->Imag, magnitudeTerm, realContext);
+  realAdd(magnitude1, magnitudeTerm, magnitude1, realContext);
+  realMultiply(&x2->Real, &x2->Real, magnitude2, realContext);
+  realMultiply(&x2->Imag, &x2->Imag, magnitudeTerm, realContext);
+  realAdd(magnitude2, magnitudeTerm, magnitude2, realContext);
+  realMultiply(&x3->Real, &x3->Real, magnitude3, realContext);
+  realMultiply(&x3->Imag, &x3->Imag, magnitudeTerm, realContext);
+  realAdd(magnitude3, magnitudeTerm, magnitude3, realContext);
+  if(realCompareGreaterEqual(magnitude1, magnitude2) && realCompareGreaterEqual(magnitude1, magnitude3)) {
+    realCopy(&x1->Real, &root.Real);
+    realCopy(&x1->Imag, &root.Imag);
+  }
+  else if(realCompareGreaterEqual(magnitude2, magnitude3)) {
+    realCopy(&x2->Real, &root.Real);
+    realCopy(&x2->Imag, &root.Imag);
+  }
+  else {
+    realCopy(&x3->Real, &root.Real);
+    realCopy(&x3->Imag, &root.Imag);
+  }
+
+  if(realIsZero(&root.Real) && realIsZero(&root.Imag)) {
+    return;
+  }
+
+  divComplexComplex159(c0, &root, &c, realContext);
+  realChangeSign(&c.Real);
+  realChangeSign(&c.Imag);
+  subComplex159(&c, c1, &b, realContext);
+  divComplexComplex159(&b, &root, &b, realContext);
+  realCopy(&root.Real, &x1->Real);
+  realCopy(&root.Imag, &x1->Imag);
+  _solveMonicQuadratic159(&b, &c, x2, x3, realContext);
+  addComplex159(x2, x3, &root, realContext);
+  addComplex159(c2, &root, x1, realContext);
+  realChangeSign(&x1->Real);
+  realChangeSign(&x1->Imag);
+}
+#endif // OPTION_CUBIC_159 || OPTION_EIGEN_159
+
+
+// a x^3 + b x^2 + c x + d = 0 at the precision the build selects: 159 digits under OPTION_CUBIC_159, 75 otherwise, results rounded to 39.
 #if defined(OPTION_SLVQ_SLVC)
-void solveCubic(const cplx_t *b, const cplx_t *c, const cplx_t *d, cplx_t *r, cplx_t *x1, cplx_t *x2, cplx_t *x3) {
+void solveCubic(const cplx_t *a, const cplx_t *b, const cplx_t *c, const cplx_t *d, cplx_t *r, cplx_t *x1, cplx_t *x2, cplx_t *x3) {
 #if defined(OPTION_CUBIC_159)
   realContext_t ctx159 = ctxtReal75;
   ctx159.digits = 159;
-  cplx159_t x1H, x2H, x3H, r0, bH, cH, dH;
+  const bool_t onlyRealRoots = realIsZero(&a->Imag) && realIsZero(&b->Imag) && realIsZero(&c->Imag) && realIsZero(&d->Imag)
+                               && _realCubicHasOnlyRealRoots(&a->Real, &b->Real, &c->Real, &d->Real, &ctx159);
+  cplx159_t x1H, x2H, x3H, r0, aH, bH, cH, dH;
 
-  realPlus(&b->Real, &bH.Real, &ctx159);
-  realPlus(&b->Imag, &bH.Imag, &ctx159);
-  realPlus(&c->Real, &cH.Real, &ctx159);
-  realPlus(&c->Imag, &cH.Imag, &ctx159);
-  realPlus(&d->Real, &dH.Real, &ctx159);
-  realPlus(&d->Imag, &dH.Imag, &ctx159);
+  realCopy(&a->Real, &aH.Real);
+  realCopy(&a->Imag, &aH.Imag);
+  realCopy(&b->Real, &bH.Real);
+  realCopy(&b->Imag, &bH.Imag);
+  realCopy(&c->Real, &cH.Real);
+  realCopy(&c->Imag, &cH.Imag);
+  realCopy(&d->Real, &dH.Real);
+  realCopy(&d->Imag, &dH.Imag);
   realSetZero(&r0.Real);
   realSetZero(&r0.Imag);
   realSetZero(&x1H.Real);
@@ -374,7 +536,15 @@ void solveCubic(const cplx_t *b, const cplx_t *c, const cplx_t *d, cplx_t *r, cp
   realSetZero(&x2H.Imag);
   realSetZero(&x3H.Real);
   realSetZero(&x3H.Imag);
+  divComplexComplex159(&bH, &aH, &bH, &ctx159);
+  divComplexComplex159(&cH, &aH, &cH, &ctx159);
+  divComplexComplex159(&dH, &aH, &dH, &ctx159);
   solveCubicEquation159(&bH, &cH, &dH, &r0, &x1H, &x2H, &x3H, &ctx159);
+  if(onlyRealRoots) {
+    realSetZero(&x1H.Imag);
+    realSetZero(&x2H.Imag);
+    realSetZero(&x3H.Imag);
+  }
   realPlus(&r0.Real, &r->Real,  &ctxtReal39);
   realPlus(&r0.Imag, &r->Imag,  &ctxtReal39);
   realPlus(&x1H.Real, &x1->Real, &ctxtReal39);
@@ -384,7 +554,11 @@ void solveCubic(const cplx_t *b, const cplx_t *c, const cplx_t *d, cplx_t *r, cp
   realPlus(&x3H.Real, &x3->Real, &ctxtReal39);
   realPlus(&x3H.Imag, &x3->Imag, &ctxtReal39);
 #else // OPTION_CUBIC_159
-  solveCubicEquation(b, c, d, r, x1, x2, x3, &ctxtReal75);
+  cplx_t bMonic, cMonic, dMonic;
+  divComplexComplex(b, a, &bMonic, &ctxtReal75);
+  divComplexComplex(c, a, &cMonic, &ctxtReal75);
+  divComplexComplex(d, a, &dMonic, &ctxtReal75);
+  solveCubicEquation(&bMonic, &cMonic, &dMonic, r, x1, x2, x3, &ctxtReal75);
 #endif // OPTION_CUBIC_159
 }
 #endif // OPTION_SLVQ_SLVC
@@ -461,7 +635,7 @@ void solveCubicEquation(const cplx_t *c2, const cplx_t *c1, const cplx_t *c0, cp
 
   // Force real outputs when the roots are known to be real
   if(realIn) {
-    if(realIsZero(&r->Real) || realIsNegative(&r->Imag)) {
+    if(realIsZero(&r->Real) || realIsNegative(&r->Real)) {
       /* Three real roots */
       realSetZero(&x1->Imag);
       realSetZero(&x2->Imag);
@@ -610,9 +784,12 @@ void solveCubicEquation159(const cplx159_t *c2, const cplx159_t *c1, const cplx1
   realSubtract(&x3->Real, &rr.Real, &x3->Real, realContext);       // x3Real -= rr
   realSubtract(&x3->Imag, &rr.Imag, &x3->Imag, realContext);       // x3Imag -= ri
 
+  // One Cardano root has no subtraction between unlike root scales. Deflation reconstructs the other two without that loss.
+  _deflateCubic159(c2, c1, c0, x1, x2, x3, realContext);
+
   // Force real outputs when the roots are known to be real
   if(realIn) {
-    if(realIsZero(&r->Real) || realIsNegative(&r->Imag)) {
+    if(_realCubicHasOnlyRealRoots(const_1, &c2->Real, &c1->Real, &c0->Real, realContext)) {
       /* Three real roots */
       realSetZero(&x1->Imag);
       realSetZero(&x2->Imag);
@@ -637,23 +814,6 @@ void solveCubicEquation159(const cplx159_t *c2, const cplx159_t *c1, const cplx1
         }
       }
     }
-  }
-
-  // Zero tiny imaginary parts that are below precision threshold
-  int eff_exp;
-  eff_exp = realGetExponent(&x1->Imag);
-  if(eff_exp < -realContext->digits) {
-    realSetZero(&x1->Imag);
-  }
-
-  eff_exp = realGetExponent(&x2->Imag);
-  if(eff_exp < -realContext->digits) {
-    realSetZero(&x2->Imag);
-  }
-
-  eff_exp = realGetExponent(&x3->Imag);
-  if(eff_exp < -realContext->digits) {
-    realSetZero(&x3->Imag);
   }
 
 #if defined(DISCRIMINANT)
@@ -977,6 +1137,3 @@ void solveCubicEquation159(const cplx159_t *c2, const cplx159_t *c1, const cplx1
 //     }
 //   }
 // }
-
-
-

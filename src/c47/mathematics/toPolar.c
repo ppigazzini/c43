@@ -178,7 +178,7 @@ void real34RectangularToPolar(const real34_t *real34, const real34_t *imag34, re
   real34ToReal(real34, &z.Real);
   real34ToReal(imag34, &z.Imag);
 
-  realRectangularToPolar(&z, &z.Mag, &z.Arg, &ctxtReal39); // theta in radian
+  realRectangularToPolar(&z, &z.Mag, &z.Arg, &ctxtReal39);               // theta in radian
 
   realToReal34(&z.Mag, magnitude34);
   realToReal34(&z.Arg, theta34);
@@ -229,7 +229,7 @@ void realRectangularToPolarCached(const cplx_t *z, real_t *magnitude, real_t *th
 }
 
 
-void realRectangularToPolar(const cplx_t *z, real_t *magnitude, real_t *theta, realContext_t *realContext) { // theta is in ]-pi, pi]
+void realRectangularToPolar(const cplx_t *z, real_t *magnitude, real_t *theta, realContext_t *realContext) {                        // theta is in ]-pi, pi]
   ///////////////////////////////////////////
   //
   //    a > 0  and  b > 0
@@ -240,7 +240,7 @@ void realRectangularToPolar(const cplx_t *z, real_t *magnitude, real_t *theta, r
   //  |NaN |any |NaN     |NaN         |   1
   //  |any |NaN |NaN     |NaN         |   2
   //  |-∞  |-∞  |∞       |-3π/4       |   3
-  //  |-∞  |-b  |∞       |π           |   4
+  //  |-∞  |-b  |∞       |-π          |   4
   //  |-∞  |0   |∞       |π           |   5
   //  |-∞  |+b  |∞       |π           |   6
   //  |-∞  |+∞  |∞       |3π/4        |   7
@@ -260,7 +260,7 @@ void realRectangularToPolar(const cplx_t *z, real_t *magnitude, real_t *theta, r
   //  |+a  |+b  |√(a²+b²)|atan2(+b,+a)|  21
   //  |+a  |+∞  |∞       |π/2         |  22
   //  |+∞  |-∞  |∞       |-π/4        |  23
-  //  |+∞  |-b  |∞       |0           |  24
+  //  |+∞  |-b  |∞       |-0          |  24
   //  |+∞  |0   |∞       |0           |  25
   //  |+∞  |+b  |∞       |0           |  26
   //  |+∞  |+∞  |∞       |π/4         |  27
@@ -291,7 +291,7 @@ void realRectangularToPolar(const cplx_t *z, real_t *magnitude, real_t *theta, r
       //  | Re | Im | ρ      | θ          |
       //  +----+----+--------+------------+
       //  |+∞  |-∞  |∞       |-π/4        |  23
-      //  |+∞  |-b  |∞       |0           |  24
+      //  |+∞  |-b  |∞       |-0          |  24
       //  |+∞  |0   |∞       |0           |  25
       //  |+∞  |+b  |∞       |0           |  26
       //  |+∞  |+∞  |∞       |π/4         |  27
@@ -304,6 +304,9 @@ void realRectangularToPolar(const cplx_t *z, real_t *magnitude, real_t *theta, r
       }
       else { // re = +inf  im ≠ infinite
         realSetZero(theta);
+        if(!realIsZero(&im) && realIsNegative(&im)) {
+          realSetNegativeSign(theta);
+        }
       }
     }
     else { // re = -inf
@@ -311,7 +314,7 @@ void realRectangularToPolar(const cplx_t *z, real_t *magnitude, real_t *theta, r
       //  | Re | Im | ρ      | θ          |
       //  +----+----+--------+------------+
       //  |-∞  |-∞  |∞       |-3π/4       |   3
-      //  |-∞  |-b  |∞       |π           |   4
+      //  |-∞  |-b  |∞       |-π          |   4
       //  |-∞  |0   |∞       |π           |   5
       //  |-∞  |+b  |∞       |π           |   6
       //  |-∞  |+∞  |∞       |3π/4        |   7
@@ -324,6 +327,9 @@ void realRectangularToPolar(const cplx_t *z, real_t *magnitude, real_t *theta, r
       }
       else { // re = -inf  im ≠ infinite
         realCopy(const39_pi, theta);
+        if(!realIsZero(&im) && realIsNegative(&im)) {
+          realSetNegativeSign(theta);
+        }
       }
     }
 

@@ -665,7 +665,7 @@ void mimEnter(bool_t commit) {
             int ang = (tag & 0x07) == amNone ? currentAngularMode : (tag & 0x07);
             real34ToReal(&openMatrixMIMPointer.realMatrix.matrixElements[0], &z.Real);
             real34ToReal(&openMatrixMIMPointer.realMatrix.matrixElements[1], &z.Imag);
-            realRectangularToPolar(&z, &z.Mag, &z.Arg, &ctxtReal39); // theta in radian
+            realRectangularToPolar(&z, &z.Mag, &z.Arg, &ctxtReal39);                     // theta in radian
             convertAngleFromTo(&z.Arg, amRadian, ang, &ctxtReal39);
             if(col == 0) {
               real34ToReal(&real34tmp, &z.Mag);
@@ -673,12 +673,7 @@ void mimEnter(bool_t commit) {
             if(col == 1) {
               real34ToReal(&real34tmp, &z.Arg);
             }
-            convertAngleFromTo(&z.Arg, ang, amRadian, &ctxtReal39);
-            if(realCompareLessThan(&z.Mag, const_0)) {
-              realSetPositiveSign(&z.Mag);
-              realAdd(&z.Arg, const_pi, &z.Arg, &ctxtReal39);
-            }
-            realPolarToRectangular(&z.Mag, &z.Arg, &z, &ctxtReal39); // theta in radian
+            realPolarToRectangularInUnit(&z.Mag, &z.Arg, ang, &z, &ctxtReal39);
             realToReal34(&z.Real, &openMatrixMIMPointer.realMatrix.matrixElements[0]);
             realToReal34(&z.Imag, &openMatrixMIMPointer.realMatrix.matrixElements[1]);
           }
@@ -861,7 +856,7 @@ void mimAddNumber(int16_t item) {
             realCopy(const39_piOn2, &theta);
             convertAngleFromTo(&theta, amRadian, currentAngularMode, &ctxtReal39);
             real34SetOne(VARIABLE_REAL34_DATA(elm));
-            real34Copy(&theta, VARIABLE_IMAG34_DATA(elm));
+            realToReal34(&theta, VARIABLE_IMAG34_DATA(elm));
           }
           else {
             real34SetZero(VARIABLE_REAL34_DATA(elm));

@@ -8,13 +8,15 @@
 #include "c47.h"
 
 
-static void logXYComplex(const cplx_t *x, const cplx_t *y, cplx_t *r, realContext_t *realContext) {
+static void logXYComplex(const cplx_t *x,
+                         const cplx_t *y,
+                         cplx_t *r) {
   cplx_t lnx;
 
-  // lnComplex handle the case where y = 0+i0.
-  lnComplex(y, r, realContext);                                                   //   r = Ln(y)
-  lnComplex(x, &lnx, realContext);                                                // lnx = Ln(x)
-  divComplexComplex(r, &lnx, r, realContext);                                     // r = Ln(y) / Ln(x)
+  // lnComplexDirect handles the case where y = 0+i0.
+  lnComplexDirect(y, r);                           //   r = Ln(y)
+  lnComplexDirect(x, &lnx);                        // lnx = Ln(x)
+  divComplexComplex(r, &lnx, r, &ctxtReal75);
 }
 
 #define COMPLEX_IS_ZERO(real, imag) (realIsZero(real) && (imag==NULL || realIsZero(imag)))
@@ -72,7 +74,7 @@ static void logxy(const real_t *xReal, const real_t *yReal, realContext_t *realC
       realSetZero(&x.Imag);
       realCopy(yReal, &r.Real);
       realSetZero(&r.Imag);
-      logXYComplex(&x, &r, &r, realContext);
+      logXYComplex(&x, &r, &r);
 
       if(!realIsZero(&r.Imag)) {
         if(getFlag(FLAG_CPXRES)) {
@@ -155,7 +157,7 @@ static void logXYCplx(void) {
     return;
   }
   if(checkArgs(&x.Real, &x.Imag, &y.Real, &y.Imag)) {
-    logXYComplex(&x, &y, &r, &ctxtReal39);
+    logXYComplex(&x, &y, &r);
     convertComplexToResultRegister(&r, REGISTER_X);
   }
 }

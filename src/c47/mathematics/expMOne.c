@@ -9,7 +9,8 @@
 #include "c47.h"
 
 void expM1Complex(const cplx_t *z, cplx_t *res, realContext_t *realContext) {
-  cplx_t z2, e;
+  cplx_t z2;
+  cplx_t e;
 
   if(realIsZero(&z->Imag)) {
     if(realIsInfinite(&z->Real) && realIsNegative(&z->Real)) {
@@ -22,9 +23,19 @@ void expM1Complex(const cplx_t *z, cplx_t *res, realContext_t *realContext) {
     return;
   }
 
-  if(realIsSpecial(&z->Real) || realIsSpecial(&z->Imag)) {
+  if(realIsNaN(&z->Real) || realIsSpecial(&z->Imag)) {
     realSetNaN(&res->Real);
     realSetNaN(&res->Imag);
+    return;
+  }
+
+  /* The split identity below has factors that approach zero and infinity for
+   * a large negative real part. Direct subtraction is well-conditioned for
+   * real <= -0.1 and avoids multiplying those factors.
+   */
+  if(realIsInfinite(&z->Real) || (realIsNegative(&z->Real) && !realCompareAbsLessThan(&z->Real, const_1on10))) {
+    expComplex(z, res, realContext);
+    realSubtract(&res->Real, const_1, &res->Real, realContext);
     return;
   }
 
@@ -32,7 +43,7 @@ void expM1Complex(const cplx_t *z, cplx_t *res, realContext_t *realContext) {
    *
    * With a bit of algebra it can be shown that:
    *  e^z - 1 = -exp(z/2) * 2*i*sin(i*z/2)
-   * which has no obvious accuracy issues inherent here.
+   * which avoids direct subtraction near the zeros of e^z - 1.
    *
    * The negation and multiplication by i are simplified to negates and swaps.
    */
@@ -76,12 +87,16 @@ static void expM1Real(void) {
 
 static void expM1Cplx(void) {
   cplx_t z;
+  realContext_t *realContext = &ctxtReal75;
 
   if(!getRegisterAsComplex(REGISTER_X, &z)) {
     return;
   }
 
-  expM1Complex(&z, &z, &ctxtReal75);
+  if(realIsInfinite(&z.Real) || (realIsNegative(&z.Real) && !realCompareAbsLessThan(&z.Real, const_1on10))) {
+    realContext = &ctxtReal39;
+  }
+  expM1Complex(&z, &z, realContext);
   convertComplexToResultRegister(&z, REGISTER_X);
 }
 
@@ -96,6 +111,3 @@ static void expM1Cplx(void) {
 void fnExpM1(uint16_t unusedButMandatoryParameter) {
   processRealComplexMonadicFunction(&expM1Real, &expM1Cplx);
 }
-
-
-

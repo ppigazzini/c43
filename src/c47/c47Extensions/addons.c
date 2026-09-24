@@ -1794,25 +1794,6 @@ void fnConvertStkToMx(uint16_t constVector1) {
     }
   }
 
-
-  //only allow VECT_CR_yx to allow an angle to be processed here, and immediately convert to 2D vector
-  if(validPolarInput) {
-    convertAngleFromTo(&x[0].Real, ang2Dx, amRadian, &ctxtReal39);
-    if(realCompareLessThan(&x[1].Real, const_0)) {
-      realSetPositiveSign(&x[1].Real);
-      realAdd(&x[0].Real, const39_pi, &x[0].Real, &ctxtReal39);
-    }
-  }
-
-
-  //only allow VECT_CR_zyx to allow an angle to be processed here, and immediately convert to 3D vector
-  if(validSPHInput) {
-    convertAngleFromTo(&x[vecCreate[constVector].x].Real, ang3Dx, amRadian, &ctxtReal39);
-    convertAngleFromTo(&x[vecCreate[constVector].y].Real, ang3Dy, amRadian, &ctxtReal39);
-  }
-  else if(validCYLInput) {
-    convertAngleFromTo(&x[vecCreate[constVector].y].Real, ang3Dy, amRadian, &ctxtReal39);
-  }
 #endif //OPTION_VECTOR || OPTION_ELEC
 
 
@@ -1857,20 +1838,20 @@ void fnConvertStkToMx(uint16_t constVector1) {
 
 #if defined(OPTION_VECTOR) || defined(OPTION_ELEC)
     if(ang2Dx != amNone && ang2Dy == amNone && constVector == VECT_CR_yx) {
-      convertPOLto2D(&x[1].Real, &x[0].Real, amRadian, &matrix, &ctxtReal39);
+      convertPOLto2D(&x[1].Real, &x[0].Real, ang2Dx, &matrix, &ctxtReal39);
       matrixRegisterLoaded = true;
     }
     else if(ang3Dx != amNone && ang3Dy != amNone && (constVector == VECT_CR_zyx || constVector == VECT_CR_zxy)) {
       if(constVector == VECT_CR_zxy) {
-        convertSPHto3D(&x[2].Real, &x[0].Real, &x[1].Real, amRadian, &matrix, &ctxtReal39);
+        convertSPHto3D(&x[2].Real, &x[0].Real, &x[1].Real, ang3Dx, ang3Dy, &matrix, &ctxtReal39);
       }
       else {
-        convertSPHto3D(&x[2].Real, &x[1].Real, &x[0].Real, amRadian, &matrix, &ctxtReal39);
+        convertSPHto3D(&x[2].Real, &x[1].Real, &x[0].Real, ang3Dy, ang3Dx, &matrix, &ctxtReal39);
       }
       matrixRegisterLoaded = true;
     }
     else if(ang3Dx == amNone && ang3Dy != amNone && constVector == VECT_CR_zyx) {
-      convertCYLto3D(&x[2].Real, &x[1].Real, &x[0].Real, amRadian, &matrix, &ctxtReal39);
+      convertCYLto3D(&x[2].Real, &x[1].Real, &x[0].Real, ang3Dy, &matrix, &ctxtReal39);
       matrixRegisterLoaded = true;
     }
 #endif //OPTION_VECTOR || OPTION_ELEC
@@ -2027,7 +2008,7 @@ void fnConvertMxToStk(uint16_t param1) { //first try the vector type in lower ni
     cplx_t v;
     real34ToReal(&matrix.matrixElements[0], &v.Real);
     real34ToReal(&matrix.matrixElements[1], &v.Imag);
-    realRectangularToPolar(&v, &v.Mag, &v.Arg, &ctxtReal39); // theta in radian
+    realRectangularToPolar(&v, &v.Mag, &v.Arg, &ctxtReal39);                     // theta in radian
     convertAngleFromTo(&v.Arg, amRadian, ang2Dx, &ctxtReal39);
     realToReal34(&v.Mag, &matrix.matrixElements[0]);
     realToReal34(&v.Arg, &matrix.matrixElements[1]);

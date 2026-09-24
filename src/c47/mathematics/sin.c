@@ -7,6 +7,42 @@
 
 #include "c47.h"
 
+/********************************************//**
+ * \brief Multiply trigonometric and hyperbolic factors, preserving exact zeros with an infinite factor.
+ *
+ * \param[in] trigonometric Trigonometric factor
+ * \param[in] hyperbolic Hyperbolic factor
+ * \param[out] res Product
+ * \param[in] realContext Working context
+ * \return void
+ ***********************************************/
+void multiplyTrigByHyperbolic(const real_t *trigonometric, const real_t *hyperbolic, real_t *res, realContext_t *realContext) {
+  if(realIsZero(trigonometric)) {
+    realCopy(trigonometric, res);
+    if(!realIsNaN(hyperbolic) && realIsNegative(hyperbolic)) {
+      realChangeSign(res);
+    }
+  }
+  else if(realIsZero(hyperbolic)) {
+    realCopy(hyperbolic, res);
+    if(!realIsNaN(trigonometric) && realIsNegative(trigonometric)) {
+      realChangeSign(res);
+    }
+  }
+  else if(!realIsInfinite(hyperbolic)) {
+    realMultiply(trigonometric, hyperbolic, res, realContext);
+  }
+  else if(realIsNaN(trigonometric)) {
+    realSetNaN(res);
+  }
+  else {
+    realSetPlusInfinity(res);
+    if(realIsNegative(trigonometric) != realIsNegative(hyperbolic)) {
+      realSetNegativeSign(res);
+    }
+  }
+}
+
 void sinComplex(const cplx_t *z, cplx_t *res, realContext_t *realContext) {
   // sin(a + ib) = sin(a)*cosh(b) + i*cos(a)*sinh(b)
   real_t sina, cosa, sinhb, coshb;
@@ -14,8 +50,8 @@ void sinComplex(const cplx_t *z, cplx_t *res, realContext_t *realContext) {
   C47_WP34S_Cvt2RadSinCosTan(&z->Real, amRadian, &sina, &cosa, NULL, realContext);
   WP34S_SinhCosh(&z->Imag, &sinhb, &coshb, realContext);
 
-  realMultiply(&sina, &coshb, &res->Real, realContext);
-  realMultiply(&cosa, &sinhb, &res->Imag, realContext);
+  multiplyTrigByHyperbolic(&sina, &coshb, &res->Real, realContext);
+  multiplyTrigByHyperbolic(&cosa, &sinhb, &res->Imag, realContext);
 }
 
 
@@ -33,10 +69,10 @@ void sinCosReal(trigType_t trigType) {
   }
   else {
     if(trigType == trigSin) {
-      C47_WP34S_Cvt2RadSinCosTan(r = &x, xAngularMode, &x,   NULL, NULL, &ctxtReal75);
+      C47_WP34S_Cvt2RadSinCosTan(r = &x, xAngularMode, &x,   NULL, NULL, &ctxtReal34);
     }
     else {
-      C47_WP34S_Cvt2RadSinCosTan(r = &x, xAngularMode, NULL, &x,   NULL, &ctxtReal75);
+      C47_WP34S_Cvt2RadSinCosTan(r = &x, xAngularMode, NULL, &x,   NULL, &ctxtReal34);
     }
   }
   convertRealToResultRegister(r, REGISTER_X, amNone);
@@ -51,10 +87,10 @@ void sinCosCplx(trigType_t trigType) {
   }
 
   if(trigType == trigSin) {
-    sinComplex(&z, &z, &ctxtReal75);
+    sinComplex(&z, &z, &ctxtReal39);
   }
   else {
-    cosComplex(&z, &z, &ctxtReal75);
+    cosComplex(&z, &z, &ctxtReal39);
   }
 
   convertComplexToResultRegister(&z, REGISTER_X);

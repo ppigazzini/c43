@@ -12,13 +12,17 @@
 //-----------------------------------------------------------------------------
 
 // Numerically stable dot product funtion.  Slower but accurate.
-void dotCplx(const cplx_t *x, const cplx_t *y, real_t *rReal, realContext_t *realContext) {
+void dotCplx(const real_t *xReal, const real_t *xImag, const real_t *yReal, const real_t *yImag, real_t *rReal, realContext_t *realContext) {
   real_t p, t;
 
-  realMultiply(&x->Real, &y->Real, &p, realContext);
-  realFMA(&x->Imag, &y->Imag, &p, &t, realContext);
+  realMultiply(xReal, yReal, &p, realContext);
+  realFMA(xImag, yImag, &p, &t, realContext);
+  if(realIsSpecial(xReal) || realIsSpecial(xImag) || realIsSpecial(yReal) || realIsSpecial(yImag)) {
+    realCopy(&t, rReal);
+    return;
+  }
   realChangeSign(&p);
-  realFMA(&x->Real, &y->Real, &p, rReal, realContext);
+  realFMA(xReal, yReal, &p, rReal, realContext);
   realAdd(rReal, &t, rReal, realContext);
 }
 
@@ -31,9 +35,17 @@ void dotCplx(const cplx_t *x, const cplx_t *y, real_t *rReal, realContext_t *rea
  ***********************************************/
 void doDotReal(void) {
   real_t x, y, r;
+  real34_t exactResult;
+  const uint32_t typeX = getRegisterDataType(REGISTER_X);
+  const uint32_t typeY = getRegisterDataType(REGISTER_Y);
+  realContext_t *realContext = typeX == dtReal34 && typeY == dtReal34 ? &ctxtReal34 : &ctxtReal39;
 
-  if(getRegisterAsReal(REGISTER_X, &x) && getRegisterAsReal(REGISTER_Y, &y)) {
-    realMultiply(&x, &y, &r, &ctxtReal39);
+  if((typeX == dtLongInteger || typeY == dtLongInteger) && multiplyRegisterValuesToReal34Scaled(REGISTER_X, REGISTER_Y, 0, &exactResult)) {
+    reallocateRegister(REGISTER_X, dtReal34, REAL34_SIZE_IN_BLOCKS, amNone);
+    real34Copy(&exactResult, REGISTER_REAL34_DATA(REGISTER_X));
+  }
+  else if(getRegisterAsReal(REGISTER_X, &x) && getRegisterAsReal(REGISTER_Y, &y)) {
+    realMultiply(&x, &y, &r, realContext);
     convertRealToResultRegister(&r, REGISTER_X, amNone);
   }
 }
@@ -49,7 +61,7 @@ void doDotCplx(void) {
   real_t rReal;
 
   if(getRegisterAsComplex(REGISTER_X, &x) && getRegisterAsComplex(REGISTER_Y, &y)) {
-    dotCplx(&x, &y, &rReal, &ctxtReal39);
+    dotCplx(&x.Real, &x.Imag, &y.Real, &y.Imag, &rReal, &ctxtReal39);
     convertRealToResultRegister(&rReal, REGISTER_X, amNone);
   }
 }

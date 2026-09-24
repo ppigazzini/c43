@@ -43,24 +43,34 @@ static void tanhCplx(void) {
 
 
 uint8_t TanhComplex(const cplx_t *x, cplx_t *r, realContext_t *realContext) {
-  // tanh(a + i b) = (tanh(a) + i tan(b)) / (1 + i tanh(a) tan(b))
+  cplx_t iz, tanIz;
 
-  real_t sina, cosa;
-  cplx_t denom;
+  if(realIsNaN(&x->Real) && realIsZero(&x->Imag)) {
+    realCopy(&x->Imag, &r->Imag);
+    realSetNaN(&r->Real);
+    return ERROR_NONE;
+  }
 
-  if(realIsZero(&x->Imag)) {
-    WP34S_Tanh(&x->Real, &r->Real, &ctxtReal39);
+  if(realIsInfinite(&x->Real) && realIsSpecial(&x->Imag)) {
+    const bool_t negative = realIsNegative(&x->Real);
+
+    realCopy(const_1, &r->Real);
+    if(negative) {
+      realSetNegativeSign(&r->Real);
+    }
     realSetZero(&r->Imag);
+    return ERROR_NONE;
   }
-  else {
-    WP34S_Tanh(&x->Real, &r->Real, &ctxtReal39);
-    C47_WP34S_Cvt2RadSinCosTan(&x->Imag, amRadian, &sina, &cosa, &r->Imag, &ctxtReal39);
 
-    realSetOne(&denom.Real);
-    realMultiply(&r->Real, &r->Imag, &denom.Imag, &ctxtReal39);
+  // tanh(z) = -i tan(iz), with iz = -Im(z) + i Re(z).
+  realCopy(&x->Imag, &iz.Real);
+  realChangeSign(&iz.Real);
+  realCopy(&x->Real, &iz.Imag);
+  TanComplex(&iz, &tanIz, realContext);
 
-    divComplexComplex(r, &denom, r, &ctxtReal39);
-  }
+  realCopy(&tanIz.Imag, &r->Real);
+  realCopy(&tanIz.Real, &r->Imag);
+  realChangeSign(&r->Imag);
 
   return ERROR_NONE;
 }

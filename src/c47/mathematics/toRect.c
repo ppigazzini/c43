@@ -8,6 +8,7 @@
 #include "c47.h"
 
 static void fnToRect(int8_t angleInY);
+static void polarToRect(const real_t *magnitude, const real_t *theta, angularMode_t angularMode, bool_t reduceRadianAtP75, cplx_t *z, realContext_t *realContext);
 
   void fnToRect_HP             (uint16_t unusedButMandatoryParameter){
     bool_t FLAG_HPRP_mem = getSystemFlag(FLAG_HPRP);
@@ -109,7 +110,11 @@ void fnToRect(int8_t angleInY) {
   dataTypeY = getRegisterDataType(REG_Y);
 
   if((dataTypeX == dtReal34 || dataTypeX == dtLongInteger) && (dataTypeY == dtReal34 || dataTypeY == dtLongInteger)) {
-    angularMode_t yAngularMode = getRegisterAngularMode(REG_Y);
+    angularMode_t yAngularMode;
+
+    if(!getRegisterAsRealAngle(REG_Y, &z.Arg, &yAngularMode, true) || lastErrorCode != ERROR_NONE) {
+      return;
+    }
 
     if(!saveLastX()) {
       return;
@@ -130,30 +135,7 @@ void fnToRect(int8_t angleInY) {
       }
     }
 
-    if(yAngularMode == amNone) {
-      yAngularMode = currentAngularMode;
-    }
-
-    switch(dataTypeY) {
-      case dtLongInteger: {
-        convertLongIntegerRegisterToReal(REG_Y, &z.Arg, &ctxtReal39);
-        convertAngleFromTo(&z.Arg, currentAngularMode, amRadian, &ctxtReal39);
-        break;
-      }
-
-      case dtReal34: {
-        real34ToReal(REGISTER_REAL34_DATA(REG_Y), &z.Arg);
-        convertAngleFromTo(&z.Arg, yAngularMode, amRadian, &ctxtReal39);
-        break;
-      }
-
-      default: {
-        sprintf(errorMessage, commonBugScreenMessages[bugMsgUnexpectedSValue], "fnToRect", dataTypeY, "dataTypeY");
-        displayBugScreen(errorMessage);
-      }
-    }
-
-    realPolarToRectangular(&z.Mag, &z.Arg, &z, &ctxtReal39);
+    polarToRect(&z.Mag, &z.Arg, yAngularMode, false, &z, &ctxtReal39);
 
     if(getSystemFlag(FLAG_HPRP)) {
       REG_X = REGISTER_X;
@@ -202,6 +184,37 @@ void real34PolarToRectangular(const real34_t *magnitude34, const real34_t *theta
 */
 
 void realPolarToRectangular(const real_t *mag, const real_t *the, cplx_t *z, realContext_t *realContext) {
+  polarToRect(mag, the, amRadian, true, z, realContext);
+}
+
+
+/**
+ * \brief Converts a polar pair while retaining the supplied angular unit
+ * through argument reduction.
+ *
+ * \param[in] magnitude Magnitude
+ * \param[in] theta Angle in angularMode
+ * \param[in] angularMode Unit of theta
+ * \param[out] z Complex result
+ * \param[in] realContext Arithmetic context
+ */
+void realPolarToRectangularInUnit(const real_t *magnitude, const real_t *theta, angularMode_t angularMode,
+                                  cplx_t *z, realContext_t *realContext) {
+  polarToRect(magnitude, theta, angularMode, false, z, realContext);
+}
+
+
+/**
+ * \brief Converts a magnitude and tagged angle to rectangular components.
+ *
+ * \param[in] mag Magnitude
+ * \param[in] the Angle
+ * \param[in] angularMode Unit of the angle
+ * \param[in] reduceRadianAtP75 Whether to retain the reusable helper's p75 radian reduction
+ * \param[out] z Complex result
+ * \param[in] realContext Arithmetic context
+ */
+static void polarToRect(const real_t *mag, const real_t *the, angularMode_t angularMode, bool_t reduceRadianAtP75, cplx_t *z, realContext_t *realContext) {
   ///////////////////////////////////////////
   //
   //  +----+----+-------------+------+------+
@@ -239,6 +252,7 @@ void realPolarToRectangular(const real_t *mag, const real_t *the, cplx_t *z, rea
   //  |+∞  |+∞  |             |NaN   |NaN   | 30
 
   real_t sin, cos, magnitude, theta;
+  const real_t *trigAngle = the;
   bool_t negativeAngle;
 
   // Testing NaNs and infinities
@@ -262,11 +276,29 @@ void realPolarToRectangular(const real_t *mag, const real_t *the, cplx_t *z, rea
   }
 
   realCopy(mag, &magnitude);
-  mod2Pi(the, &theta, &ctxtReal75);  // here   0 ≤ theta < 2pi
-  negativeAngle = realIsNegative(&theta);
 
   // Magnitude is infinite
   if(realIsInfinite(&magnitude)) {
+    if(angularMode != amRadian) {
+      C47_WP34S_Cvt2RadSinCosTan(the, angularMode, &sin, &cos, NULL, realContext);
+      if(realIsZero(&cos)) {
+        realSetZero(&z->Real);
+      }
+      else {
+        realMultiply(&magnitude, &cos, &z->Real, realContext);
+      }
+      if(realIsZero(&sin)) {
+        realSetZero(&z->Imag);
+      }
+      else {
+        realMultiply(&magnitude, &sin, &z->Imag, realContext);
+      }
+      return;
+    }
+
+    mod2Pi(the, &theta, &ctxtReal75);
+    negativeAngle = realIsNegative(&theta);
+
     if(negativeAngle) {
       realChangeSign(&theta);
     }
@@ -398,7 +430,11 @@ void realPolarToRectangular(const real_t *mag, const real_t *the, cplx_t *z, rea
     //  +----+----+-------------+------+------+
     //  |r   |θ   |             |r·cosθ|r·sinθ| 18
 
-  C47_WP34S_Cvt2RadSinCosTan(&theta, amRadian, &sin, &cos, NULL, realContext);
+  if(angularMode == amRadian && reduceRadianAtP75) {
+    mod2Pi(the, &theta, &ctxtReal75);
+    trigAngle = &theta;
+  }
+  C47_WP34S_Cvt2RadSinCosTan(trigAngle, angularMode, &sin, &cos, NULL, realContext);
   realMultiply(&magnitude, &cos, &z->Real, realContext);
   realMultiply(&magnitude, &sin, &z->Imag, realContext);
 }

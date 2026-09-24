@@ -682,10 +682,15 @@ static void _doFnEvPFacts     (uint16_t param) {
     longInteger_t currentNumber;
     if(param == M_SIGMA_k) {
       if(getRegisterDataType(REGISTER_X) == dtReal34) { //Allow decimals to be rounded down, to be able to get the next prime despite being decimal input;
+        bool_t conversionError;
+
         if(!getRegisterAsReal(REGISTER_X, &x)) {
           goto abort;
         }
-        pwr = realToInt32C47(&x, NULL);
+        pwr = realToInt32C47(&x, &conversionError);
+        if(conversionError || pwr > 3321 || pwr < 0) {
+          goto abort;
+        }
         fnDrop(NOPARAM);
       }
       else {

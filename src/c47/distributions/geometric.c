@@ -19,43 +19,35 @@
   //void WP34S_qf_discrete_final(uint16_t dist, const real_t *r, const real_t *p, const real_t *i, const real_t *j, const real_t *k, real_t *res, realContext_t *realContext){}
 
 #else
-  static bool_t checkParamGeometric(real_t *x, real_t *i) {
-    if(!saveLastX()) {
+  static bool_t geometricCheckDomain(bool_t registersValid, real_t *x, real_t *i, real_t *unusedSecond, real_t *unusedThird, uint16_t unusedParameter) {
+    if(!registersValid) {
       return false;
     }
 
-    if(!getRegisterAsReal(REGISTER_X, x) || !getRegisterAsReal(REGISTER_P, i)) {
-      goto err;
+    if(realIsNaN(x)) {
+      if(!getSystemFlag(FLAG_SPCRES)) {
+        displayDomainErrorMessage(ERROR_ARG_EXCEEDS_FUNCTION_DOMAIN, ERR_REGISTER_LINE);
+        #if (EXTRA_INFO_ON_CALC_ERROR == 1)
+          moreInfoOnError("In function geometricCheckDomain:", "x is NaN", NULL, NULL);
+        #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
+      }
+      return false;
     }
-
-    if(realIsNegative(x)) {
-      displayDomainErrorMessage(ERROR_ARG_EXCEEDS_FUNCTION_DOMAIN, ERR_REGISTER_LINE);
-      #if (EXTRA_INFO_ON_CALC_ERROR == 1)
-        moreInfoOnError("In function checkParamGeometric:", "cannot calculate for x < 0", NULL, NULL);
-      #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
-      goto err;
-    }
-    else if(realIsZero(i) || realIsNegative(i) || realCompareGreaterThan(i, const_1)) {
+    else if(realIsSpecial(i) || realCompareLessEqual(i, const_0) || realCompareGreaterThan(i, const_1)) {
       displayDomainErrorMessage(ERROR_INVALID_DISTRIBUTION_PARAM, ERR_REGISTER_LINE);
       #if (EXTRA_INFO_ON_CALC_ERROR == 1)
-        moreInfoOnError("In function checkParamGeometric:", "the parameter must be 0 < p " STD_LESS_EQUAL " 1", NULL, NULL);
+        moreInfoOnError("In function geometricCheckDomain:", "the parameter must be 0 < p " STD_LESS_EQUAL " 1", NULL, NULL);
       #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
-      goto err;
+      return false;
     }
     return true;
-
-  err:
-    if(getSystemFlag(FLAG_SPCRES)) {
-      convertRealToResultRegister(const_NaN, REGISTER_X, amNone);
-    }
-    return false;
   }
 
 
   void fnGeometricP(uint16_t unusedButMandatoryParameter) {
     real_t val, ans, prob;
 
-    if(checkParamGeometric(&val, &prob)) {
+    if(WP34S_CheckDistributionParameters(&val, REGISTER_P, &prob, 0, NULL, 0, NULL, 0, geometricCheckDomain)) {
       WP34S_Pdf_Geom(&val, &prob, &ans, &ctxtReal39);
       convertRealToResultRegister(&ans, REGISTER_X, amNone);
       adjustResult(REGISTER_X, false, false, REGISTER_X, -1, -1);
@@ -66,7 +58,7 @@
   void fnGeometricL(uint16_t unusedButMandatoryParameter) {
     real_t val, ans, prob;
 
-    if(checkParamGeometric(&val, &prob)) {
+    if(WP34S_CheckDistributionParameters(&val, REGISTER_P, &prob, 0, NULL, 0, NULL, 0, geometricCheckDomain)) {
       WP34S_Cdf_Geom(&val, &prob, &ans, &ctxtReal39);
       convertRealToResultRegister(&ans, REGISTER_X, amNone);
       adjustResult(REGISTER_X, false, false, REGISTER_X, -1, -1);
@@ -77,7 +69,7 @@
   void fnGeometricR(uint16_t unusedButMandatoryParameter) {
     real_t val, ans, prob;
 
-    if(checkParamGeometric(&val, &prob)) {
+    if(WP34S_CheckDistributionParameters(&val, REGISTER_P, &prob, 0, NULL, 0, NULL, 0, geometricCheckDomain)) {
       WP34S_Cdfu_Geom(&val, &prob, &ans, &ctxtReal39);
       convertRealToResultRegister(&ans, REGISTER_X, amNone);
       adjustResult(REGISTER_X, false, false, REGISTER_X, -1, -1);
@@ -88,14 +80,16 @@
   void fnGeometricI(uint16_t unusedButMandatoryParameter) {
     real_t val, ans, prob;
 
-    if(checkParamGeometric(&val, &prob)) {
+    if(WP34S_CheckDistributionParameters(&val, REGISTER_P, &prob, 0, NULL, 0, NULL, 0, geometricCheckDomain)) {
       if(realCompareLessEqual(&val, const_0) || realCompareGreaterEqual(&val, const_1)) {
-        displayDomainErrorMessage(ERROR_ARG_EXCEEDS_FUNCTION_DOMAIN, ERR_REGISTER_LINE);
-        #if (EXTRA_INFO_ON_CALC_ERROR == 1)
-          moreInfoOnError("In function fnGeometricI:", "the argument must be 0 < x < 1", NULL, NULL);
-        #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
         if(getSystemFlag(FLAG_SPCRES)) {
           convertRealToResultRegister(const_NaN, REGISTER_X, amNone);
+        }
+        else {
+          displayDomainErrorMessage(ERROR_ARG_EXCEEDS_FUNCTION_DOMAIN, ERR_REGISTER_LINE);
+          #if (EXTRA_INFO_ON_CALC_ERROR == 1)
+            moreInfoOnError("In function fnGeometricI:", "the argument must be 0 < x < 1", NULL, NULL);
+          #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
         }
         return;
       }
@@ -111,23 +105,62 @@
    * This functions are borrowed from the WP34S project
    ******************************************************/
 
+  /********************************************//**
+   * \brief Checks the geometric probability parameter.
+   ***********************************************/
+  static bool_t geometricParameterIsValid(const real_t *p) {
+    return !realIsSpecial(p) && realCompareGreaterThan(p, const_0) && realCompareLessEqual(p, const_1);
+  }
+
+
+  /********************************************//**
+   * \brief Evaluates log(1-p) without losing a small p or a small 1-p.
+   ***********************************************/
+  static void geometricLogSurvival(const real_t *p, real_t *res, realContext_t *realContext) {
+    real_t argument;
+
+    if(realCompareLessEqual(p, const_1on2)) {
+      realMinus(p, &argument, realContext);
+      WP34S_Ln1P(&argument, res, realContext);
+    }
+    else {
+      realSubtract(const_1, p, &argument, realContext);
+      WP34S_Ln(&argument, res, realContext);
+    }
+  }
+
+
   void WP34S_Pdf_Geom(const real_t *x, const real_t *p0, real_t *res, realContext_t *realContext) {
     real_t p;
 
-    if(realIsNegative(x) || (!realIsAnInteger(x))) {
+    if(realIsNaN(x) || !geometricParameterIsValid(p0)) {
+      realSetNaN(res);
+      return;
+    }
+    if(realCompareLessThan(x, const_0) || realIsInfinite(x) || !realIsAnInteger(x)) {
       realSetZero(res);
       return;
     }
-    realMinus(p0, &p, realContext);
-    WP34S_Ln1P(&p, &p, realContext);
+    if(realIsZero(x)) {
+      realCopy(p0, res);
+      return;
+    }
+    geometricLogSurvival(p0, &p, realContext);
     realMultiply(x, &p, &p, realContext);
     realExp(&p, &p, realContext);
     realMultiply(&p, p0, res, realContext);
+    if(realCompareLessThan(p0, const_1)) {
+      WP34S_MarkProbability(res, realContext);
+    }
   }
 
   void WP34S_Cdfu_Geom(const real_t *x, const real_t *p0, real_t *res, realContext_t *realContext) {
     real_t p, q;
 
+    if(realIsNaN(x) || !geometricParameterIsValid(p0)) {
+      realSetNaN(res);
+      return;
+    }
     realToIntegralValue(x, &p, DEC_ROUND_CEILING, realContext);
     if(realCompareLessThan(&p, const_1)) {
       realSetOne(res);
@@ -137,13 +170,21 @@
       realSetZero(res);
       return;
     }
-    realSubtract(const_1, p0, &q, realContext);
-    realPower(&q, &p, res, realContext);
+    geometricLogSurvival(p0, &q, realContext);
+    realMultiply(&p, &q, &p, realContext);
+    realExp(&p, res, realContext);
+    if(realCompareLessThan(p0, const_1)) {
+      WP34S_MarkProbability(res, realContext);
+    }
   }
 
   void WP34S_Cdf_Geom(const real_t *x, const real_t *p0, real_t *res, realContext_t *realContext) {
     real_t p, q;
 
+    if(realIsNaN(x) || !geometricParameterIsValid(p0)) {
+      realSetNaN(res);
+      return;
+    }
     if(realCompareLessThan(x, const_0)) {
       realSetZero(res);
       return;
@@ -154,24 +195,33 @@
     }
     realToIntegralValue(x, &p, DEC_ROUND_FLOOR, realContext);
     realAdd(&p, const_1, &p, realContext);
-    realMinus(p0, &q, realContext);
-    WP34S_Ln1P(&q, &q, realContext);
+    geometricLogSurvival(p0, &q, realContext);
     realMultiply(&p, &q, &p, realContext);
     WP34S_ExpM1(&p, res, realContext);
     realChangeSign(res);
+    if(realCompareLessThan(p0, const_1)) {
+      WP34S_MarkProbability(res, realContext);
+    }
   }
 
   void WP34S_Qf_Geom(const real_t *x, const real_t *p0, real_t *res, realContext_t *realContext) {
     real_t p, q;
 
-    if(realCompareLessEqual(x, const_0)) {
+    if(realIsNaN(x) || !geometricParameterIsValid(p0) || realCompareLessThan(x, const_0) || realCompareGreaterThan(x, const_1)) {
+      realSetNaN(res);
+      return;
+    }
+    if(realIsZero(x)) {
       realSetZero(res);
+      return;
+    }
+    if(realCompareEqual(x, const_1)) {
+      realSetPlusInfinity(res);
       return;
     }
     realMinus(x, &p, realContext);
     WP34S_Ln1P(&p, &p, realContext);
-    realMinus(p0, &q, realContext);
-    WP34S_Ln1P(&q, &q, realContext);
+    geometricLogSurvival(p0, &q, realContext);
     realDivide(&p, &q, &p, realContext);
     realSubtract(&p, const_1, &p, realContext);
     realToIntegralValue(&p, &p, DEC_ROUND_FLOOR, realContext);
@@ -189,7 +239,6 @@
       case QF_DISCRETE_CDF_HYPERGEOMETRIC: cdf_Hypergeometric2(r, i, j, k, &q, &ctxtReal75); break;
       default:                             realSetZero(&q);
     }
-    realAdd(&q, const_0, &q, realContext);
     if(realCompareLessThan(&q, p)) {
       realAdd(r, const_1, res, realContext);
     }

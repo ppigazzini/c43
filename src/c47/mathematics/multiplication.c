@@ -23,6 +23,18 @@ TO_QSPI void (* const multiplication[NUMBER_OF_DATA_TYPES_FOR_CALCULATIONS][NUMB
 };
 
 
+static void multiplyLongIntegerMatrixElement(calcRegister_t integerRegister, const real_t *integer, real34_t *element) {
+  if(!multiplyLongIntegerReal34(integerRegister, element, element)) {
+    real_t value;
+
+    real34ToReal(element, &value);
+    realMultiply(integer, &value, &value, &ctxtReal39);
+    roundToSignificantDigits(&value, &value, significantDigits == 0 ? 34 : significantDigits, &ctxtReal39);
+    realToReal34(&value, element);
+  }
+}
+
+
 
 /********************************************//**
  * \brief Data type error in multiplication
@@ -73,6 +85,7 @@ void mulComplexi(const cplx_t *in, cplx_t *product) {
 void mulComplexComplex(const cplx_t *factor1, const cplx_t *factor2, cplx_t *product, realContext_t *realContext) {
   real_t a, b, c, d, p, t;
   bool_t aIsZero, bIsZero, cIsZero, dIsZero, aIsInfinite, bIsInfinite, cIsInfinite, dIsInfinite;
+  bool_t infiniteResult = false;
 
   realCopy(&factor1->Real, &a);
   aIsZero = realIsZero(&a);
@@ -110,6 +123,37 @@ void mulComplexComplex(const cplx_t *factor1, const cplx_t *factor2, cplx_t *pro
   //  realPolarToRectangular(&a, &b, productReal, productImag, realContext);
   //}
   else { // perform multiplication in rectangular form using numerically stable approach
+    if(aIsInfinite || bIsInfinite) {
+      if(aIsInfinite) {
+        int32ToReal(realIsNegative(&a) ? -1 : 1, &a);
+      }
+      else {
+        realSetZero(&a);
+      }
+      if(bIsInfinite) {
+        int32ToReal(realIsNegative(&b) ? -1 : 1, &b);
+      }
+      else {
+        realSetZero(&b);
+      }
+      infiniteResult = true;
+    }
+    else if(cIsInfinite || dIsInfinite) {
+      if(cIsInfinite) {
+        int32ToReal(realIsNegative(&c) ? -1 : 1, &c);
+      }
+      else {
+        realSetZero(&c);
+      }
+      if(dIsInfinite) {
+        int32ToReal(realIsNegative(&d) ? -1 : 1, &d);
+      }
+      else {
+        realSetZero(&d);
+      }
+      infiniteResult = true;
+    }
+
     // real part
     realMultiply(&a, &c, &p, realContext);                  // RN(ac)
     realChangeSign(&b);
@@ -125,6 +169,25 @@ void mulComplexComplex(const cplx_t *factor1, const cplx_t *factor2, cplx_t *pro
     realChangeSign(&p);
     realFMA(&a, &d, &p, &product->Imag, realContext);       // RN(ad - p)
     realAdd(&product->Imag, &t, &product->Imag, realContext);  // RN(RN(bc + p) + RN(ad - p))
+
+    if(infiniteResult) {
+      if(!realIsZero(&product->Real)) {
+        if(realIsNegative(&product->Real)) {
+          realSetMinusInfinity(&product->Real);
+        }
+        else {
+          realSetPlusInfinity(&product->Real);
+        }
+      }
+      if(!realIsZero(&product->Imag)) {
+        if(realIsNegative(&product->Imag)) {
+          realSetMinusInfinity(&product->Imag);
+        }
+        else {
+          realSetPlusInfinity(&product->Imag);
+        }
+      }
+    }
   }
 }
 
@@ -306,14 +369,14 @@ void mulTimeLonI(void) {
  * \return void
  ***********************************************/
 void mulLonIRema(void) {
-  real34Matrix_t matrix, res;
+  real34Matrix_t matrix;
   real_t y;
 
   convertLongIntegerRegisterToReal(REGISTER_Y, &y, &ctxtReal39);
   linkToRealMatrixRegister(REGISTER_X, &matrix);
-  _multiplyRealMatrix(&matrix, &y, &res, &ctxtReal39);
-  convertReal34MatrixToReal34MatrixRegister(&res, REGISTER_X);
-  realMatrixFree(&res);
+  for(int32_t i = 0; i < matrix.header.matrixColumns * matrix.header.matrixRows; ++i) {
+    multiplyLongIntegerMatrixElement(REGISTER_Y, &y, &matrix.matrixElements[i]);
+  }
 }
 
 
@@ -325,14 +388,15 @@ void mulLonIRema(void) {
  * \return void
  ***********************************************/
 void mulRemaLonI(void) {
-  real34Matrix_t matrix, res;
+  real34Matrix_t matrix;
   real_t x;
 
   convertLongIntegerRegisterToReal(REGISTER_X, &x, &ctxtReal39);
   linkToRealMatrixRegister(REGISTER_Y, &matrix);
-  _multiplyRealMatrix(&matrix, &x, &res, &ctxtReal39);
-  convertReal34MatrixToReal34MatrixRegister(&res, REGISTER_X);
-  realMatrixFree(&res);
+  for(int32_t i = 0; i < matrix.header.matrixColumns * matrix.header.matrixRows; ++i) {
+    multiplyLongIntegerMatrixElement(REGISTER_X, &x, &matrix.matrixElements[i]);
+  }
+  fnSwapXY(NOPARAM);
 }
 
 
@@ -344,15 +408,15 @@ void mulRemaLonI(void) {
  * \return void
  ***********************************************/
 void mulLonICxma(void) {
-  complex34Matrix_t matrix, res;
-  cplx_t y;
+  complex34Matrix_t matrix;
+  real_t y;
 
-  convertLongIntegerRegisterToReal(REGISTER_Y, &y.Real, &ctxtReal39);
-  realSetZero(&y.Imag);
+  convertLongIntegerRegisterToReal(REGISTER_Y, &y, &ctxtReal39);
   linkToComplexMatrixRegister(REGISTER_X, &matrix);
-  _multiplyComplexMatrix(&matrix, &y, &res, &ctxtReal39);
-  convertComplex34MatrixToComplex34MatrixRegister(&res, REGISTER_X);
-  complexMatrixFree(&res);
+  for(int32_t i = 0; i < matrix.header.matrixColumns * matrix.header.matrixRows; ++i) {
+    multiplyLongIntegerMatrixElement(REGISTER_Y, &y, VARIABLE_REAL34_DATA(&matrix.matrixElements[i]));
+    multiplyLongIntegerMatrixElement(REGISTER_Y, &y, VARIABLE_IMAG34_DATA(&matrix.matrixElements[i]));
+  }
 }
 
 
@@ -364,15 +428,16 @@ void mulLonICxma(void) {
  * \return void
  ***********************************************/
 void mulCxmaLonI(void) {
-  complex34Matrix_t matrix, res;
-  cplx_t y;
+  complex34Matrix_t matrix;
+  real_t x;
 
-  convertLongIntegerRegisterToReal(REGISTER_X, &y.Real, &ctxtReal39);
-  realSetZero(&y.Imag);
+  convertLongIntegerRegisterToReal(REGISTER_X, &x, &ctxtReal39);
   linkToComplexMatrixRegister(REGISTER_Y, &matrix);
-  _multiplyComplexMatrix(&matrix, &y, &res, &ctxtReal39);
-  convertComplex34MatrixToComplex34MatrixRegister(&res, REGISTER_X);
-  complexMatrixFree(&res);
+  for(int32_t i = 0; i < matrix.header.matrixColumns * matrix.header.matrixRows; ++i) {
+    multiplyLongIntegerMatrixElement(REGISTER_X, &x, VARIABLE_REAL34_DATA(&matrix.matrixElements[i]));
+    multiplyLongIntegerMatrixElement(REGISTER_X, &x, VARIABLE_IMAG34_DATA(&matrix.matrixElements[i]));
+  }
+  fnSwapXY(NOPARAM);
 }
 
 
@@ -433,15 +498,19 @@ void mulLonIReal(void) {
   real_t y, x;
   angularMode_t xAngularMode;
 
-  convertLongIntegerRegisterToReal(REGISTER_Y, &y, &ctxtReal39);
-  real34ToReal(REGISTER_REAL34_DATA(REGISTER_X), &x);
   xAngularMode = getRegisterAngularMode(REGISTER_X);
 
   if(xAngularMode == amNone) {
-    realMultiply(&y, &x, &x, &ctxtReal39);
-    convertRealToReal34ResultRegister(&x, REGISTER_X);
+    if(!multiplyLongIntegerReal34(REGISTER_Y, REGISTER_REAL34_DATA(REGISTER_X), REGISTER_REAL34_DATA(REGISTER_X))) {
+      convertLongIntegerRegisterToReal(REGISTER_Y, &y, &ctxtReal39);
+      real34ToReal(REGISTER_REAL34_DATA(REGISTER_X), &x);
+      realMultiply(&y, &x, &x, &ctxtReal39);
+      convertRealToReal34ResultRegister(&x, REGISTER_X);
+    }
   }
   else {
+    convertLongIntegerRegisterToReal(REGISTER_Y, &y, &ctxtReal39);
+    real34ToReal(REGISTER_REAL34_DATA(REGISTER_X), &x);
     convertAngleFromTo(&x, xAngularMode, currentAngularMode, &ctxtReal39);
     realMultiply(&y, &x, &x, &ctxtReal39);
     convertRealToReal34ResultRegister(&x, REGISTER_X);
@@ -459,18 +528,28 @@ void mulLonIReal(void) {
  ***********************************************/
 void mulRealLonI(void) {
   real_t y, x;
+  real34_t result;
   angularMode_t yAngularMode;
 
-  real34ToReal(REGISTER_REAL34_DATA(REGISTER_Y), &y);
   yAngularMode = getRegisterAngularMode(REGISTER_Y);
-  convertLongIntegerRegisterToReal(REGISTER_X, &x, &ctxtReal39);
-  reallocateRegister(REGISTER_X, dtReal34, 0, amNone);
 
   if(yAngularMode == amNone) {
-    realMultiply(&y, &x, &x, &ctxtReal39);
-    convertRealToReal34ResultRegister(&x, REGISTER_X);
+    if(multiplyLongIntegerReal34(REGISTER_X, REGISTER_REAL34_DATA(REGISTER_Y), &result)) {
+      reallocateRegister(REGISTER_X, dtReal34, 0, amNone);
+      real34Copy(&result, REGISTER_REAL34_DATA(REGISTER_X));
+    }
+    else {
+      real34ToReal(REGISTER_REAL34_DATA(REGISTER_Y), &y);
+      convertLongIntegerRegisterToReal(REGISTER_X, &x, &ctxtReal39);
+      reallocateRegister(REGISTER_X, dtReal34, 0, amNone);
+      realMultiply(&y, &x, &x, &ctxtReal39);
+      convertRealToReal34ResultRegister(&x, REGISTER_X);
+    }
   }
   else {
+    real34ToReal(REGISTER_REAL34_DATA(REGISTER_Y), &y);
+    convertLongIntegerRegisterToReal(REGISTER_X, &x, &ctxtReal39);
+    reallocateRegister(REGISTER_X, dtReal34, 0, amNone);
     convertAngleFromTo(&y, yAngularMode, currentAngularMode, &ctxtReal39);
     realMultiply(&y, &x, &x, &ctxtReal39);
     convertRealToReal34ResultRegister(&x, REGISTER_X);
@@ -489,15 +568,21 @@ void mulRealLonI(void) {
 void mulLonICplx(void) {
   real_t a;
   cplx_t x;
+  real34_t real, imag;
 
-  convertLongIntegerRegisterToReal(REGISTER_Y, &a, &ctxtReal39);
-  real34ToReal(REGISTER_REAL34_DATA(REGISTER_X), &x.Real);
-  real34ToReal(REGISTER_IMAG34_DATA(REGISTER_X), &x.Imag);
-
-  realMultiply(&x.Real, &a, &x.Real, &ctxtReal39);
-  realMultiply(&x.Imag, &a, &x.Imag, &ctxtReal39);
-
-  convertComplexToResultRegister(&x, REGISTER_X);
+  if(multiplyLongIntegerReal34(REGISTER_Y, REGISTER_REAL34_DATA(REGISTER_X), &real) &&
+     multiplyLongIntegerReal34(REGISTER_Y, REGISTER_IMAG34_DATA(REGISTER_X), &imag)) {
+    real34Copy(&real, REGISTER_REAL34_DATA(REGISTER_X));
+    real34Copy(&imag, REGISTER_IMAG34_DATA(REGISTER_X));
+  }
+  else {
+    convertLongIntegerRegisterToReal(REGISTER_Y, &a, &ctxtReal39);
+    real34ToReal(REGISTER_REAL34_DATA(REGISTER_X), &x.Real);
+    real34ToReal(REGISTER_IMAG34_DATA(REGISTER_X), &x.Imag);
+    realMultiply(&x.Real, &a, &x.Real, &ctxtReal39);
+    realMultiply(&x.Imag, &a, &x.Imag, &ctxtReal39);
+    convertComplexToResultRegister(&x, REGISTER_X);
+  }
 }
 
 
@@ -511,16 +596,23 @@ void mulLonICplx(void) {
 void mulCplxLonI(void) {
   real_t c;
   cplx_t y;
+  real34_t real, imag;
 
-  real34ToReal(REGISTER_REAL34_DATA(REGISTER_Y), &y.Real);
-  real34ToReal(REGISTER_IMAG34_DATA(REGISTER_Y), &y.Imag);
-  convertLongIntegerRegisterToReal(REGISTER_X, &c, &ctxtReal39);
-
-  realMultiply(&y.Real, &c, &y.Real, &ctxtReal39);
-  realMultiply(&y.Imag, &c, &y.Imag, &ctxtReal39);
-
-  reallocateRegister(REGISTER_X, dtComplex34, 0, amNone);
-  convertComplexToResultRegister(&y, REGISTER_X);
+  if(multiplyLongIntegerReal34(REGISTER_X, REGISTER_REAL34_DATA(REGISTER_Y), &real) &&
+     multiplyLongIntegerReal34(REGISTER_X, REGISTER_IMAG34_DATA(REGISTER_Y), &imag)) {
+    reallocateRegister(REGISTER_X, dtComplex34, 0, amNone);
+    real34Copy(&real, REGISTER_REAL34_DATA(REGISTER_X));
+    real34Copy(&imag, REGISTER_IMAG34_DATA(REGISTER_X));
+  }
+  else {
+    real34ToReal(REGISTER_REAL34_DATA(REGISTER_Y), &y.Real);
+    real34ToReal(REGISTER_IMAG34_DATA(REGISTER_Y), &y.Imag);
+    convertLongIntegerRegisterToReal(REGISTER_X, &c, &ctxtReal39);
+    realMultiply(&y.Real, &c, &y.Real, &ctxtReal39);
+    realMultiply(&y.Imag, &c, &y.Imag, &ctxtReal39);
+    reallocateRegister(REGISTER_X, dtComplex34, 0, amNone);
+    convertComplexToResultRegister(&y, REGISTER_X);
+  }
 }
 
 
@@ -696,14 +788,8 @@ void mulCxmaRema(void) {
  * \return void
  ***********************************************/
 void mulRemaShoI(void) {
-  real34Matrix_t matrix, res;
-  real_t x;
-
-  convertShortIntegerRegisterToReal(REGISTER_X, &x, &ctxtReal39);
-  linkToRealMatrixRegister(REGISTER_Y, &matrix);
-  _multiplyRealMatrix(&matrix, &x, &res, &ctxtReal39);
-  convertReal34MatrixToReal34MatrixRegister(&res, REGISTER_X);
-  realMatrixFree(&res);
+  convertShortIntegerRegisterToReal34Register(REGISTER_X, REGISTER_X);
+  mulRemaReal();
 }
 
 
@@ -715,15 +801,8 @@ void mulRemaShoI(void) {
  * \return void
  ***********************************************/
 void mulShoIRema(void) {
-  real34Matrix_t matrix, res;
-  real_t y;
-
-  convertShortIntegerRegisterToReal(REGISTER_Y, &y, &ctxtReal39);
-
-  linkToRealMatrixRegister(REGISTER_X, &matrix);
-  _multiplyRealMatrix(&matrix, &y, &res, &ctxtReal39);
-  convertReal34MatrixToReal34MatrixRegister(&res, REGISTER_X);
-  realMatrixFree(&res);
+  convertShortIntegerRegisterToReal34Register(REGISTER_Y, REGISTER_Y);
+  mulRealRema();
 }
 
 
@@ -951,18 +1030,19 @@ void mulShoIShoI(void) {
  * \return void
  ***********************************************/
 void mulShoIReal(void) {
-  real_t y, x;
   angularMode_t xAngularMode;
 
-  convertShortIntegerRegisterToReal(REGISTER_Y, &y, &ctxtReal39);
-  real34ToReal(REGISTER_REAL34_DATA(REGISTER_X), &x);
   xAngularMode = getRegisterAngularMode(REGISTER_X);
 
   if(xAngularMode == amNone) {
-    realMultiply(&y, &x, &x, &ctxtReal39);
-    convertRealToReal34ResultRegister(&x, REGISTER_X);
+    convertShortIntegerRegisterToReal34Register(REGISTER_Y, REGISTER_Y);
+    real34Multiply(REGISTER_REAL34_DATA(REGISTER_Y), REGISTER_REAL34_DATA(REGISTER_X), REGISTER_REAL34_DATA(REGISTER_X));
   }
   else {
+    real_t y, x;
+
+    convertShortIntegerRegisterToReal(REGISTER_Y, &y, &ctxtReal39);
+    real34ToReal(REGISTER_REAL34_DATA(REGISTER_X), &x);
     convertAngleFromTo(&x, xAngularMode, currentAngularMode, &ctxtReal39);
     realMultiply(&y, &x, &x, &ctxtReal39);
     convertRealToReal34ResultRegister(&x, REGISTER_X);
@@ -979,19 +1059,20 @@ void mulShoIReal(void) {
  * \return void
  ***********************************************/
 void mulRealShoI(void) {
-  real_t y, x;
   angularMode_t yAngularMode;
 
-  real34ToReal(REGISTER_REAL34_DATA(REGISTER_Y), &y);
   yAngularMode = getRegisterAngularMode(REGISTER_Y);
-  convertShortIntegerRegisterToReal(REGISTER_X, &x, &ctxtReal39);
-  reallocateRegister(REGISTER_X, dtReal34, 0, amNone);
 
   if(yAngularMode == amNone) {
-    realMultiply(&y, &x, &x, &ctxtReal39);
-    convertRealToReal34ResultRegister(&x, REGISTER_X);
+    convertShortIntegerRegisterToReal34Register(REGISTER_X, REGISTER_X);
+    real34Multiply(REGISTER_REAL34_DATA(REGISTER_Y), REGISTER_REAL34_DATA(REGISTER_X), REGISTER_REAL34_DATA(REGISTER_X));
   }
   else {
+    real_t y, x;
+
+    real34ToReal(REGISTER_REAL34_DATA(REGISTER_Y), &y);
+    convertShortIntegerRegisterToReal(REGISTER_X, &x, &ctxtReal39);
+    reallocateRegister(REGISTER_X, dtReal34, 0, amNone);
     convertAngleFromTo(&y, yAngularMode, currentAngularMode, &ctxtReal39);
     realMultiply(&y, &x, &x, &ctxtReal39);
     convertRealToReal34ResultRegister(&x, REGISTER_X);

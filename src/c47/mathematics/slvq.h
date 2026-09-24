@@ -11,7 +11,7 @@
 
   /**
    * Solve quadratic equation a x^2 + b x + c = 0 at the precision the build options select:
-   * 159 digits under OPTION_SQUARE_159, 75 otherwise, results rounded to 39 digits.
+   * 159 digits under OPTION_SQUARE_159, 75 otherwise.  The caller converts the work results.
    * Parameters as solveQuadraticEquation, without the context.
    */
   void solveQuadratic(const cplx_t *a, const cplx_t *b, const cplx_t *c, cplx_t *r, cplx_t *x1, cplx_t *x2);

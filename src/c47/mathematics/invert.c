@@ -15,6 +15,7 @@
  ***********************************************/
 static void invertReal(void) {
   real_t x, *res = &x;
+  const uint32_t type = getRegisterDataType(REGISTER_X);
 
   if(!getRegisterAsReal(REGISTER_X, &x)) {
     return;
@@ -45,8 +46,17 @@ static void invertReal(void) {
   else if(realCompareAbsEqual(&x, const_1)) {
     return;
   }
+  else if(type == dtLongInteger) {
+    real34_t reciprocal;
+
+    if(reciprocalLongIntegerRegisterToReal34(REGISTER_X, &reciprocal)) {
+      reallocateRegister(REGISTER_X, dtReal34, REAL34_SIZE_IN_BLOCKS, amNone);
+      real34Copy(&reciprocal, REGISTER_REAL34_DATA(REGISTER_X));
+    }
+    return;
+  }
   else {
-    realDivide(const_1, &x, &x, &ctxtReal39);
+    realDivide(const_1, &x, &x, &ctxtReal34);
   }
   convertRealToResultRegister(res, REGISTER_X, amNone);
 }

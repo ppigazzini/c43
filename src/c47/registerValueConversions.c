@@ -256,29 +256,836 @@ void convertUInt64ToShortIntegerRegister(int16_t sign, uint64_t value, uint32_t 
 
 
 void convertReal34ToLongInteger(const real34_t *re34, longInteger_t lgInt, enum rounding roundingMode) {
-  uint8_t bcd[DECQUAD_Pmax];
-  int32_t sign, exponent;
+  int32_t exponent;
   real34_t real34;
 
   real34ToIntegralValue(re34, &real34, roundingMode);
-  sign = real34GetCoefficient(&real34, bcd);
-  exponent = real34GetExponent(&real34);
-
-  longIntegerInit(lgInt);
-  uInt32ToLongInteger(bcd[0], lgInt);
-
-  for(int i=1; i<DECQUAD_Pmax; i++) {
-    longIntegerMultiplyUInt(lgInt, 10, lgInt);
-    longIntegerAddUInt(lgInt, bcd[i], lgInt);
+  if(!convertReal34ToScaledLongInteger(&real34, lgInt, &exponent)) {
+    longIntegerInit(lgInt);
+    return;
   }
 
   while(exponent > 0) {
     longIntegerMultiplyUInt(lgInt, 10, lgInt);
     exponent--;
   }
+}
+
+
+
+/********************************************//**
+ * \brief Converts an integer or finite Real34 register to an integer coefficient and decimal exponent
+ *
+ * \param[in] regist source register
+ * \param[out] coefficient signed integer coefficient, initialised when conversion succeeds
+ * \param[out] exponent decimal exponent
+ * \return true when conversion succeeds, false for an unsupported or special value
+ ***********************************************/
+bool_t convertRegisterToScaledLongInteger(calcRegister_t regist, longInteger_t coefficient, int32_t *exponent) {
+  *exponent = 0;
+
+  switch(getRegisterDataType(regist)) {
+    case dtLongInteger: {
+      convertLongIntegerRegisterToLongInteger(regist, coefficient);
+      return true;
+    }
+    case dtShortInteger: {
+      convertShortIntegerRegisterToLongInteger(regist, coefficient);
+      return true;
+    }
+    case dtReal34: {
+      return convertReal34ToScaledLongInteger(REGISTER_REAL34_DATA(regist), coefficient, exponent);
+    }
+    default: {
+      return false;
+    }
+  }
+}
+
+
+/********************************************//**
+ * \brief Returns the exact parity of an integer register value
+ *
+ * \param[in] regist source register
+ * \return one for odd, zero for even, or minus one for a noninteger or unsupported value
+ ***********************************************/
+int32_t getRegisterIntegerParity(calcRegister_t regist) {
+  longInteger_t integer;
+
+  switch(getRegisterDataType(regist)) {
+    case dtLongInteger: {
+      convertLongIntegerRegisterToLongInteger(regist, integer);
+      break;
+    }
+    case dtShortInteger: {
+      convertShortIntegerRegisterToLongInteger(regist, integer);
+      break;
+    }
+    case dtReal34: {
+      if(!real34IsAnInteger(REGISTER_REAL34_DATA(regist))) {
+        return -1;
+      }
+      convertReal34ToLongInteger(REGISTER_REAL34_DATA(regist), integer, DEC_ROUND_DOWN);
+      break;
+    }
+    default: {
+      return -1;
+    }
+  }
+
+  const int32_t parity = longIntegerIsOdd(integer) ? 1 : 0;
+  longIntegerFree(integer);
+  return parity;
+}
+
+
+
+/********************************************//**
+ * \brief Converts a finite Real34 to its signed integer coefficient and decimal exponent
+ *
+ * \param[in] real34 source value
+ * \param[out] coefficient signed integer coefficient, initialised when the source is finite
+ * \param[out] exponent decimal exponent
+ * \return true for a finite source, false for a special value
+ ***********************************************/
+bool_t convertReal34ToScaledLongInteger(const real34_t *real34, longInteger_t coefficient, int32_t *exponent) {
+  uint8_t bcd[DECQUAD_Pmax];
+  int32_t sign;
+
+  if(real34IsSpecial(real34)) {
+    return false;
+  }
+
+  sign = real34GetCoefficient(real34, bcd);
+  *exponent = real34GetExponent(real34);
+
+  longIntegerInit(coefficient);
+  uInt32ToLongInteger(bcd[0], coefficient);
+
+  for(int i=1; i<DECQUAD_Pmax; i++) {
+    longIntegerMultiplyUInt(coefficient, 10, coefficient);
+    longIntegerAddUInt(coefficient, bcd[i], coefficient);
+  }
 
   if(sign) {
-    longIntegerChangeSign(lgInt);
+    longIntegerChangeSign(coefficient);
+  }
+
+  return true;
+}
+
+
+
+static uint32_t exactLongIntegerDecimalDigits(const longInteger_t value) {
+  uint32_t digits;
+  longInteger_t boundary;
+
+  longIntegerInit(boundary);
+  digits = longIntegerBase10Digits(value);
+  longIntegerPowerUIntUInt(10u, digits - 1, boundary);
+  if(longIntegerCompareAbs(value, boundary) < 0) {
+    digits--;
+  }
+  longIntegerFree(boundary);
+  return digits;
+}
+
+
+
+/********************************************//**
+ * \brief Converts a signed integer coefficient and decimal exponent to a Real
+ *
+ * \param[in] coefficient signed integer coefficient
+ * \param[in] exponent decimal exponent
+ * \param[out] real result value
+ * \param[in] realContext destination context
+ * \return void
+ ***********************************************/
+void convertScaledLongIntegerToReal(const longInteger_t coefficient, int32_t exponent, real_t *real, realContext_t *realContext) {
+  size_t length;
+  uint32_t digits;
+
+  if(longIntegerIsZero(coefficient)) {
+    realSetZero(real);
+    return;
+  }
+
+  digits = longIntegerBase10Digits(coefficient);
+
+  if(digits > (uint32_t)realContext->digits + 2) {
+    const uint32_t discarded = digits - ((uint32_t)realContext->digits + 2);
+    longInteger_t leading, trailing, boundary;
+
+    longIntegerInit(boundary);
+    longIntegerPowerUIntUInt(10u, discarded, boundary);
+    longIntegerInit(leading);
+    longIntegerInit(trailing);
+    longIntegerDivideQuotientRemainder(coefficient, boundary, leading, trailing);
+    longIntegerToAllocatedString(leading, tmpString, TMP_STR_LENGTH);
+    length = strlen(tmpString);
+    if(!longIntegerIsZero(trailing)) {
+      tmpString[length++] = '1';
+      tmpString[length] = 0;
+      exponent += (int32_t)discarded - 1;
+    }
+    else {
+      exponent += (int32_t)discarded;
+    }
+    longIntegerFree(trailing);
+    longIntegerFree(leading);
+    longIntegerFree(boundary);
+  }
+  else {
+    longIntegerToAllocatedString(coefficient, tmpString, TMP_STR_LENGTH);
+  }
+
+  length = strlen(tmpString);
+  snprintf(tmpString + length, TMP_STR_LENGTH - length, "e%" PRId32, exponent);
+  stringToReal(tmpString, real, realContext);
+}
+
+
+
+static void exactResultContext(realContext_t *realContext) {
+  *realContext = ctxtReal34;
+  if(significantDigits > 0 && significantDigits < 34) {
+    realContext->digits = significantDigits;
+    realContext->emin += significantDigits - 34;
+  }
+}
+
+
+
+static void convertScaledLongIntegerToReal34Result(const longInteger_t coefficient, int32_t exponent, real34_t *real34) {
+  real_t real;
+  realContext_t realContext;
+
+  exactResultContext(&realContext);
+  convertScaledLongIntegerToReal(coefficient, exponent, &real, &realContext);
+  realToReal34(&real, real34);
+}
+
+
+
+/********************************************//**
+ * \brief Converts a signed integer coefficient and decimal exponent to Real34
+ *
+ * \param[in] coefficient signed integer coefficient
+ * \param[in] exponent decimal exponent
+ * \param[out] real34 result value
+ * \return void
+ ***********************************************/
+void convertScaledLongIntegerToReal34(const longInteger_t coefficient, int32_t exponent, real34_t *real34) {
+  real_t real;
+
+  convertScaledLongIntegerToReal(coefficient, exponent, &real, &ctxtReal34);
+  realToReal34(&real, real34);
+}
+
+
+
+/********************************************//**
+ * \brief Adds or subtracts two scaled integer coefficients exactly
+ *
+ * \p result is initialised by this function and must be freed by the caller.
+ *
+ * \param[in] first first signed integer coefficient
+ * \param[in] firstExponent decimal exponent of the first coefficient
+ * \param[in] second second signed integer coefficient
+ * \param[in] secondExponent decimal exponent of the second coefficient
+ * \param[in] subtract true for subtraction, false for addition
+ * \param[out] result exact signed integer coefficient
+ * \param[out] resultExponent decimal exponent of the result coefficient
+ * \return void
+ ***********************************************/
+void addSubtractScaledLongIntegers(const longInteger_t first, int32_t firstExponent, const longInteger_t second, int32_t secondExponent, bool_t subtract, longInteger_t result, int32_t *resultExponent) {
+  mpz_srcptr firstScaled = first, secondScaled = second;
+  longInteger_t scale;
+
+  *resultExponent = min(firstExponent, secondExponent);
+  longIntegerInit(scale);
+  longIntegerInit(result);
+  if(firstExponent > *resultExponent) {
+    longIntegerPowerUIntUInt(10u, firstExponent - *resultExponent, result);
+    longIntegerMultiplyUnbounded(first, result, scale);
+    firstScaled = scale;
+  }
+  else if(secondExponent > *resultExponent) {
+    longIntegerPowerUIntUInt(10u, secondExponent - *resultExponent, result);
+    longIntegerMultiplyUnbounded(second, result, scale);
+    secondScaled = scale;
+  }
+
+  if(subtract) {
+    longIntegerSubtractUnbounded(firstScaled, secondScaled, result);
+  }
+  else {
+    longIntegerAddUnbounded(firstScaled, secondScaled, result);
+  }
+
+  longIntegerFree(scale);
+}
+
+
+
+static bool_t rootLongIntegerToReal34Internal(const longInteger_t operand, uint32_t order, bool_t reciprocal, real34_t *result) {
+  if(order < 2u || order > 4u || longIntegerIsZero(operand) || ((order & 1u) == 0u && longIntegerIsNegative(operand))) {
+    return false;
+  }
+
+  const bool_t negative = longIntegerIsNegative(operand);
+  const uint32_t targetDigits = significantDigits > 0 && significantDigits < 34 ? significantDigits : 34;
+  int64_t decimalScale;
+  longInteger_t magnitude, scale, scaled, discarded, coefficient, remainder;
+  longInteger_t midpoint, midpointPower, comparison;
+
+  longIntegerInit(magnitude);
+  longIntegerCopy(operand, magnitude);
+  longIntegerSetPositiveSign(magnitude);
+  const uint32_t digits = exactLongIntegerDecimalDigits(magnitude);
+  if(reciprocal) {
+    const uint64_t adjustedExponent = digits - 1u;
+    int64_t rootExponent = (int64_t)((adjustedExponent + order - 1u) / order);
+
+    if(adjustedExponent % order == 0u) {
+      longIntegerInit(scale);
+      longIntegerPowerUIntUInt(10u, (uint32_t)adjustedExponent, scale);
+      if(longIntegerCompare(magnitude, scale) > 0) {
+        rootExponent++;
+      }
+      longIntegerFree(scale);
+    }
+    decimalScale = targetDigits - 1 + rootExponent;
+  }
+  else {
+    decimalScale = targetDigits - 1 - (int64_t)((digits - 1u) / order);
+  }
+  const uint64_t scalePower = order * (uint64_t)(decimalScale < 0 ? -decimalScale : decimalScale);
+  if(scalePower > UINT32_MAX || decimalScale < INT32_MIN || decimalScale > INT32_MAX) {
+    longIntegerFree(magnitude);
+    return false;
+  }
+
+  longIntegerInit(scale);
+  longIntegerInit(scaled);
+  longIntegerInit(discarded);
+  longIntegerInit(coefficient);
+  longIntegerInit(remainder);
+  longIntegerPowerUIntUInt(10u, (uint32_t)scalePower, scale);
+  if(reciprocal) {
+    longIntegerDivideQuotientRemainder(scale, magnitude, scaled, discarded);
+  }
+  else if(decimalScale >= 0) {
+    longIntegerMultiplyUnbounded(magnitude, scale, scaled);
+  }
+  else {
+    longIntegerDivideQuotientRemainder(magnitude, scale, scaled, discarded);
+  }
+  mpz_rootrem(coefficient, remainder, scaled, order);
+  const bool_t inexact = !longIntegerIsZero(remainder) || !longIntegerIsZero(discarded);
+
+  bool_t increment = false;
+  if(inexact) {
+    const enum rounding mode = roundingModeTable[roundingMode];
+
+    if(mode == DEC_ROUND_HALF_EVEN || mode == DEC_ROUND_HALF_UP || mode == DEC_ROUND_HALF_DOWN) {
+      longIntegerInit(midpoint);
+      longIntegerInit(midpointPower);
+      longIntegerInit(comparison);
+      longIntegerMultiplyUInt(coefficient, 2u, midpoint);
+      longIntegerAddUInt(midpoint, 1u, midpoint);
+      mpz_pow_ui(midpointPower, midpoint, order);
+      if(reciprocal) {
+        longIntegerMultiplyUInt(scale, 1u << order, comparison);
+        longIntegerMultiplyUnbounded(midpointPower, magnitude, midpointPower);
+      }
+      else {
+        longIntegerMultiplyUInt(magnitude, 1u << order, comparison);
+        if(decimalScale >= 0) {
+          longIntegerMultiplyUnbounded(comparison, scale, comparison);
+        }
+        else {
+          longIntegerMultiplyUnbounded(midpointPower, scale, midpointPower);
+        }
+      }
+      const int32_t midpointComparison = longIntegerCompare(comparison, midpointPower);
+      increment = midpointComparison > 0
+                  || (midpointComparison == 0
+                      && (mode == DEC_ROUND_HALF_UP || (mode == DEC_ROUND_HALF_EVEN && longIntegerIsOdd(coefficient))));
+      longIntegerFree(comparison);
+      longIntegerFree(midpointPower);
+      longIntegerFree(midpoint);
+    }
+    else if(mode == DEC_ROUND_UP) {
+      increment = true;
+    }
+    else if(mode == DEC_ROUND_CEILING) {
+      increment = !negative;
+    }
+    else if(mode == DEC_ROUND_FLOOR) {
+      increment = negative;
+    }
+  }
+
+  if(increment) {
+    longIntegerAddUInt(coefficient, 1u, coefficient);
+  }
+  if(negative) {
+    longIntegerChangeSign(coefficient);
+  }
+  convertScaledLongIntegerToReal34Result(coefficient, -(int32_t)decimalScale, result);
+
+  longIntegerFree(remainder);
+  longIntegerFree(coefficient);
+  longIntegerFree(discarded);
+  longIntegerFree(scaled);
+  longIntegerFree(scale);
+  longIntegerFree(magnitude);
+  return true;
+}
+
+
+
+/********************************************//**
+ * \brief Rounds a positive square root or signed cube root of a long integer directly to Real34
+ *
+ * \param[in] operand integer radicand
+ * \param[in] order root order from two through four
+ * \param[out] result correctly rounded Real34 result
+ * \return true for a supported radicand and order, otherwise false
+ ***********************************************/
+bool_t rootLongIntegerToReal34(const longInteger_t operand, uint32_t order, real34_t *result) {
+  return rootLongIntegerToReal34Internal(operand, order, false, result);
+}
+
+
+
+/********************************************//**
+ * \brief Rounds a reciprocal square root or reciprocal signed cube root of a long integer directly to Real34
+ *
+ * \param[in] operand integer radicand
+ * \param[in] order root order from two through four
+ * \param[out] result correctly rounded Real34 result
+ * \return true for a supported radicand and order, otherwise false
+ ***********************************************/
+bool_t reciprocalRootLongIntegerToReal34(const longInteger_t operand, uint32_t order, real34_t *result) {
+  return rootLongIntegerToReal34Internal(operand, order, true, result);
+}
+
+
+
+/********************************************//**
+ * \brief Evaluates a long integer to a small signed integral power with one Real34 rounding
+ *
+ * \param[in] base integer base
+ * \param[in] exponent exponent from minus four through four, excluding minus one through one
+ * \param[out] result correctly rounded Real34 result
+ * \return true for a supported base and exponent, otherwise false
+ ***********************************************/
+bool_t powerLongIntegerToReal34(const longInteger_t base, int32_t exponent, real34_t *result) {
+  uint32_t magnitude;
+  longInteger_t power;
+
+  if((exponent < -4 || exponent > 4 || (exponent >= -1 && exponent <= 1)) || (exponent < 0 && longIntegerIsZero(base))) {
+    return false;
+  }
+  magnitude = exponent < 0 ? (uint32_t)-exponent : (uint32_t)exponent;
+
+  longIntegerInit(power);
+  mpz_pow_ui(power, base, magnitude);
+  if(exponent > 0) {
+    convertScaledLongIntegerToReal34Result(power, 0, result);
+  }
+  else {
+    longInteger_t one;
+
+    longIntegerInit(one);
+    uInt32ToLongInteger(1u, one);
+    divideScaledLongIntegersToReal34(one, 0, false, power, 0, result);
+    longIntegerFree(one);
+  }
+  longIntegerFree(power);
+  return true;
+}
+
+
+
+/********************************************//**
+ * \brief Adds or subtracts a long integer and a finite Real34 exactly before the Real34 conversion
+ *
+ * \param[in] integerRegister long integer source register
+ * \param[in] real34 Real34 source value
+ * \param[in] integerFirst true when the integer is the left operand
+ * \param[in] subtract true for subtraction, false for addition
+ * \param[out] result Real34 result
+ * \return true for a finite Real34 source, false for a special value
+ ***********************************************/
+bool_t addSubtractLongIntegerReal34(calcRegister_t integerRegister, const real34_t *real34, bool_t integerFirst, bool_t subtract, real34_t *result) {
+  int32_t exponent;
+  longInteger_t integer, coefficient, combined;
+  const bool_t integerNegative = subtract && !integerFirst;
+  const bool_t realNegative = real34IsNegative(real34) != (subtract && integerFirst);
+
+  convertLongIntegerRegisterToLongInteger(integerRegister, integer);
+  if(!convertReal34ToScaledLongInteger(real34, coefficient, &exponent)) {
+    longIntegerFree(integer);
+    return false;
+  }
+
+  const bool_t negativeZero = longIntegerIsZero(integer) && longIntegerIsZero(coefficient) && integerNegative == realNegative
+                              ? integerNegative : ctxtReal34.round == DEC_ROUND_FLOOR;
+  if(integerFirst) {
+    addSubtractScaledLongIntegers(integer, 0, coefficient, exponent, subtract, combined, &exponent);
+  }
+  else {
+    addSubtractScaledLongIntegers(coefficient, exponent, integer, 0, subtract, combined, &exponent);
+  }
+
+  convertScaledLongIntegerToReal34Result(combined, exponent, result);
+  if(longIntegerIsZero(combined) && negativeZero) {
+    real34SetNegativeSign(result);
+  }
+
+  longIntegerFree(combined);
+  longIntegerFree(coefficient);
+  longIntegerFree(integer);
+  return true;
+}
+
+
+
+/********************************************//**
+ * \brief Multiplies two scaled integer coefficients before one Real34 conversion
+ *
+ * \param[in] first first signed integer coefficient
+ * \param[in] firstExponent decimal exponent of the first coefficient
+ * \param[in] second second signed integer coefficient
+ * \param[in] secondExponent decimal exponent of the second coefficient
+ * \param[in] exponentAdjustment additional decimal exponent adjustment
+ * \param[in] negativeZero sign to use when the product coefficient is zero
+ * \param[out] result Real34 result
+ * \return void
+ ***********************************************/
+static void multiplyScaledLongIntegersToReal34(const longInteger_t first, int32_t firstExponent, const longInteger_t second, int32_t secondExponent, int32_t exponentAdjustment, bool_t negativeZero, real34_t *result) {
+  longInteger_t product;
+
+  longIntegerInit(product);
+  longIntegerMultiplyUnbounded(first, second, product);
+  convertScaledLongIntegerToReal34Result(product, firstExponent + secondExponent + exponentAdjustment, result);
+  if(longIntegerIsZero(product) && negativeZero) {
+    real34SetNegativeSign(result);
+  }
+  longIntegerFree(product);
+}
+
+
+
+/********************************************//**
+ * \brief Multiplies a long integer and a finite Real34 exactly before the Real34 conversion
+ *
+ * \param[in] integerRegister long integer source register
+ * \param[in] real34 Real34 source value
+ * \param[out] result Real34 result
+ * \return true for a finite Real34 source, false for a special value
+ ***********************************************/
+bool_t multiplyLongIntegerReal34(calcRegister_t integerRegister, const real34_t *real34, real34_t *result) {
+  int32_t exponent;
+  longInteger_t integer, coefficient;
+  const bool_t negative = (getRegisterLongIntegerSign(integerRegister) == LI_NEGATIVE) != real34IsNegative(real34);
+
+  convertLongIntegerRegisterToLongInteger(integerRegister, integer);
+  if(!convertReal34ToScaledLongInteger(real34, coefficient, &exponent)) {
+    longIntegerFree(integer);
+    return false;
+  }
+
+  multiplyScaledLongIntegersToReal34(integer, 0, coefficient, exponent, 0, negative, result);
+
+  longIntegerFree(coefficient);
+  longIntegerFree(integer);
+  return true;
+}
+
+
+
+/********************************************//**
+ * \brief Multiplies two finite register values with a decimal scale and one Real34 rounding
+ *
+ * \param[in] firstRegister first integer or Real34 source register
+ * \param[in] secondRegister second integer or Real34 source register
+ * \param[in] exponentAdjustment additional decimal exponent adjustment
+ * \param[out] result Real34 result
+ * \return true for supported finite operands, otherwise false
+ ***********************************************/
+bool_t multiplyRegisterValuesToReal34Scaled(calcRegister_t firstRegister, calcRegister_t secondRegister, int32_t exponentAdjustment, real34_t *result) {
+  int32_t firstExponent, secondExponent;
+  longInteger_t first, second;
+
+  if(!convertRegisterToScaledLongInteger(firstRegister, first, &firstExponent)) {
+    return false;
+  }
+  if(!convertRegisterToScaledLongInteger(secondRegister, second, &secondExponent)) {
+    longIntegerFree(first);
+    return false;
+  }
+
+  bool_t firstNegative = longIntegerIsNegative(first);
+  bool_t secondNegative = longIntegerIsNegative(second);
+  if(longIntegerIsZero(first) && getRegisterDataType(firstRegister) == dtReal34) {
+    firstNegative = real34IsNegative(REGISTER_REAL34_DATA(firstRegister));
+  }
+  if(longIntegerIsZero(second) && getRegisterDataType(secondRegister) == dtReal34) {
+    secondNegative = real34IsNegative(REGISTER_REAL34_DATA(secondRegister));
+  }
+  multiplyScaledLongIntegersToReal34(first, firstExponent, second, secondExponent, exponentAdjustment, firstNegative != secondNegative, result);
+
+  longIntegerFree(second);
+  longIntegerFree(first);
+  return true;
+}
+
+
+
+/********************************************//**
+ * \brief Divides two scaled integer coefficients in the supplied context
+ *
+ * \param[in] numerator signed numerator coefficient
+ * \param[in] numeratorExponent decimal exponent of the numerator coefficient
+ * \param[in] negativeZero sign to use when the numerator coefficient is zero
+ * \param[in] denominator signed denominator coefficient
+ * \param[in] denominatorExponent decimal exponent of the denominator coefficient
+ * \param[out] result Real result
+ * \param[in] realContext destination context
+ * \return true for a nonzero denominator, otherwise false
+ ***********************************************/
+bool_t divideScaledLongIntegersToReal(const longInteger_t numerator, int32_t numeratorExponent, bool_t negativeZero, const longInteger_t denominator, int32_t denominatorExponent, real_t *result, realContext_t *realContext) {
+  int32_t scale;
+  longInteger_t scaledNumerator, scaledDenominator, power, quotient, remainder;
+
+  if(longIntegerIsZero(denominator)) {
+    return false;
+  }
+
+  if(longIntegerIsZero(numerator)) {
+    realSetZero(result);
+    if(negativeZero) {
+      realSetNegativeSign(result);
+    }
+    return true;
+  }
+
+  const bool_t negative = longIntegerIsNegative(numerator) != longIntegerIsNegative(denominator);
+  // Each base-10 digit count can exceed the exact count by one; two extra places guarantee a rounding digit.
+  scale = realContext->digits + 2 + longIntegerBase10Digits(denominator) - longIntegerBase10Digits(numerator);
+
+  longIntegerInit(scaledNumerator);
+  longIntegerInit(scaledDenominator);
+  longIntegerInit(power);
+  longIntegerInit(quotient);
+  longIntegerInit(remainder);
+  longIntegerCopy(numerator, scaledNumerator);
+  longIntegerCopy(denominator, scaledDenominator);
+  longIntegerSetPositiveSign(scaledNumerator);
+  longIntegerSetPositiveSign(scaledDenominator);
+  if(scale >= 0) {
+    longIntegerPowerUIntUInt(10u, scale, power);
+    longIntegerMultiplyUnbounded(scaledNumerator, power, scaledNumerator);
+  }
+  else {
+    longIntegerPowerUIntUInt(10u, -scale, power);
+    longIntegerMultiplyUnbounded(scaledDenominator, power, scaledDenominator);
+  }
+  longIntegerDivideQuotientRemainder(scaledNumerator, scaledDenominator, quotient, remainder);
+
+  if(!longIntegerIsZero(remainder)) {
+    longIntegerMultiplyUInt(quotient, 10u, quotient);
+    longIntegerAddUInt(quotient, 1u, quotient);
+    scale++;
+  }
+  if(negative) {
+    longIntegerChangeSign(quotient);
+  }
+
+  convertScaledLongIntegerToReal(quotient, numeratorExponent - denominatorExponent - scale, result, realContext);
+  longIntegerFree(remainder);
+  longIntegerFree(quotient);
+  longIntegerFree(power);
+  longIntegerFree(scaledDenominator);
+  longIntegerFree(scaledNumerator);
+  return true;
+}
+
+
+
+/********************************************//**
+ * \brief Divides two scaled integer coefficients with one result rounding
+ *
+ * \param[in] numerator signed numerator coefficient
+ * \param[in] numeratorExponent decimal exponent of the numerator coefficient
+ * \param[in] negativeZero sign to use when the numerator coefficient is zero
+ * \param[in] denominator signed denominator coefficient
+ * \param[in] denominatorExponent decimal exponent of the denominator coefficient
+ * \param[out] result Real34 result
+ * \return true for a nonzero denominator, otherwise false
+ ***********************************************/
+bool_t divideScaledLongIntegersToReal34(const longInteger_t numerator, int32_t numeratorExponent, bool_t negativeZero, const longInteger_t denominator, int32_t denominatorExponent, real34_t *result) {
+  real_t real;
+  realContext_t realContext;
+
+  exactResultContext(&realContext);
+  const bool_t ok = divideScaledLongIntegersToReal(numerator, numeratorExponent, negativeZero, denominator, denominatorExponent, &real, &realContext);
+  if(ok) {
+    realToReal34(&real, result);
+  }
+  return ok;
+}
+
+
+
+/********************************************//**
+ * \brief Divides a long integer and a finite Real34 with one result rounding
+ *
+ * \param[in] integerRegister long integer source register
+ * \param[in] real34 Real34 source value
+ * \param[in] integerFirst true when the integer is the numerator
+ * \param[out] result Real34 result
+ * \return true for finite operands and a nonzero denominator, otherwise false
+ ***********************************************/
+bool_t divideLongIntegerReal34(calcRegister_t integerRegister, const real34_t *real34, bool_t integerFirst, real34_t *result) {
+  int32_t exponent;
+  longInteger_t integer, coefficient;
+
+  convertLongIntegerRegisterToLongInteger(integerRegister, integer);
+  if(!convertReal34ToScaledLongInteger(real34, coefficient, &exponent)) {
+    longIntegerFree(integer);
+    return false;
+  }
+
+  bool_t ok;
+  if(integerFirst) {
+    ok = divideScaledLongIntegersToReal34(integer, 0, real34IsNegative(real34), coefficient, exponent, result);
+  }
+  else {
+    const bool_t negativeZero = longIntegerIsZero(coefficient) && (real34IsNegative(real34) != longIntegerIsNegative(integer));
+    ok = divideScaledLongIntegersToReal34(coefficient, exponent, negativeZero, integer, 0, result);
+  }
+  longIntegerFree(coefficient);
+  longIntegerFree(integer);
+  return ok;
+}
+
+
+
+/********************************************//**
+ * \brief Divides two finite integer or Real34 register values with a decimal scale and one Real34 rounding
+ *
+ * \param[in] numeratorRegister numerator source register
+ * \param[in] denominatorRegister denominator source register
+ * \param[in] exponentAdjustment additional decimal exponent adjustment
+ * \param[out] result Real34 result
+ * \return true for finite operands and a nonzero denominator, otherwise false
+ ***********************************************/
+bool_t divideRegisterValuesToReal34Scaled(calcRegister_t numeratorRegister, calcRegister_t denominatorRegister, int32_t exponentAdjustment, real34_t *result) {
+  int32_t numeratorExponent, denominatorExponent;
+  longInteger_t numerator, denominator;
+
+  if(!convertRegisterToScaledLongInteger(numeratorRegister, numerator, &numeratorExponent)) {
+    return false;
+  }
+  if(!convertRegisterToScaledLongInteger(denominatorRegister, denominator, &denominatorExponent)) {
+    longIntegerFree(numerator);
+    return false;
+  }
+
+  bool_t negativeZero = false;
+  if(longIntegerIsZero(numerator)) {
+    const bool_t numeratorNegative = getRegisterDataType(numeratorRegister) == dtReal34 && real34IsNegative(REGISTER_REAL34_DATA(numeratorRegister));
+    negativeZero = numeratorNegative != longIntegerIsNegative(denominator);
+  }
+  const bool_t ok = divideScaledLongIntegersToReal34(numerator, numeratorExponent + exponentAdjustment, negativeZero, denominator, denominatorExponent, result);
+  longIntegerFree(denominator);
+  longIntegerFree(numerator);
+  return ok;
+}
+
+
+
+/********************************************//**
+ * \brief Divides two finite integer or Real34 register values with one Real34 rounding
+ *
+ * \param[in] numeratorRegister numerator source register
+ * \param[in] denominatorRegister denominator source register
+ * \param[out] result Real34 result
+ * \return true for finite operands and a nonzero denominator, otherwise false
+ ***********************************************/
+bool_t divideRegisterValuesToReal34(calcRegister_t numeratorRegister, calcRegister_t denominatorRegister, real34_t *result) {
+  return divideRegisterValuesToReal34Scaled(numeratorRegister, denominatorRegister, 0, result);
+}
+
+
+
+/********************************************//**
+ * \brief Divides one by a long integer with one Real34 rounding
+ *
+ * \param[in] denominatorRegister long integer denominator register
+ * \param[out] result Real34 result
+ * \return true for a nonzero denominator, otherwise false
+ ***********************************************/
+bool_t reciprocalLongIntegerRegisterToReal34(calcRegister_t denominatorRegister, real34_t *result) {
+  longInteger_t numerator, denominator;
+
+  longIntegerInit(numerator);
+  uInt32ToLongInteger(1u, numerator);
+  convertLongIntegerRegisterToLongInteger(denominatorRegister, denominator);
+  const bool_t ok = divideScaledLongIntegersToReal34(numerator, 0, false, denominator, 0, result);
+  longIntegerFree(denominator);
+  longIntegerFree(numerator);
+  return ok;
+}
+
+
+
+/********************************************//**
+ * \brief Evaluates a finite scalar base raised to an exponent of plus or minus one
+ *
+ * \param[in] baseRegister scalar base register
+ * \param[in] exponentRegister Real34 exponent register
+ * \param[out] result Real34 result
+ * \return true when the identity was evaluated, otherwise false
+ ***********************************************/
+bool_t registerIdentityExponentToReal34(calcRegister_t baseRegister, calcRegister_t exponentRegister, real34_t *result) {
+  if(getRegisterDataType(exponentRegister) != dtReal34 || !real34CompareAbsEqual(REGISTER_REAL34_DATA(exponentRegister), const34_1)) {
+    return false;
+  }
+
+  const bool_t reciprocal = real34IsNegative(REGISTER_REAL34_DATA(exponentRegister));
+  switch(getRegisterDataType(baseRegister)) {
+    case dtLongInteger: {
+      if(reciprocal) {
+        return reciprocalLongIntegerRegisterToReal34(baseRegister, result);
+      }
+      longInteger_t base;
+
+      convertLongIntegerRegisterToLongInteger(baseRegister, base);
+      convertScaledLongIntegerToReal34Result(base, 0, result);
+      longIntegerFree(base);
+      return true;
+    }
+    case dtReal34: {
+      if(reciprocal) {
+        if(real34IsSpecial(REGISTER_REAL34_DATA(baseRegister)) || real34IsZero(REGISTER_REAL34_DATA(baseRegister))) {
+          return false;
+        }
+        real34Divide(const34_1, REGISTER_REAL34_DATA(baseRegister), result);
+      }
+      else {
+        real34Copy(REGISTER_REAL34_DATA(baseRegister), result);
+      }
+      return true;
+    }
+    default: {
+      return false;
+    }
   }
 }
 
@@ -359,15 +1166,25 @@ void realToIntegralValue(const real_t *source, real_t *destination, enum roundin
 
 
 void convertRealToReal34ResultRegister(const real_t *real, calcRegister_t dest) {
-  real_t rounded;
-  roundToSignificantDigits(real, &rounded, significantDigits == 0 ? 34 : significantDigits, &ctxtReal75);
-  realToReal34(&rounded, REGISTER_REAL34_DATA(dest));
+  if(significantDigits == 0 || significantDigits >= 34) {
+    realToReal34(real, REGISTER_REAL34_DATA(dest));
+  }
+  else {
+    real_t rounded;
+    roundToSignificantDigits(real, &rounded, significantDigits, &ctxtReal34);
+    realToReal34(&rounded, REGISTER_REAL34_DATA(dest));
+  }
 }
 
 void convertRealToImag34ResultRegister(const real_t *real, calcRegister_t dest) {
-  real_t rounded;
-  roundToSignificantDigits(real, &rounded, significantDigits == 0 ? 34 : significantDigits, &ctxtReal75);
-  realToReal34(&rounded, REGISTER_IMAG34_DATA(dest));
+  if(significantDigits == 0 || significantDigits >= 34) {
+    realToReal34(real, REGISTER_IMAG34_DATA(dest));
+  }
+  else {
+    real_t rounded;
+    roundToSignificantDigits(real, &rounded, significantDigits, &ctxtReal34);
+    realToReal34(&rounded, REGISTER_IMAG34_DATA(dest));
+  }
 }
 
 void convertRealToResultRegister(const real_t *x, calcRegister_t dest, angularMode_t angle) {
@@ -1362,8 +2179,10 @@ bool_t getRegisterAsUint32Param(uint16_t regist, uint32_t *value) {   // For set
   longInteger_t lgInt;
   bool_t ok = getRegisterAsLongInt(regist, lgInt, NULL);
   if(ok) {
-    ok = longIntegerCompareInt(lgInt, 0) >= 0;
-    longIntegerToUInt32(lgInt, *value);
+    ok = longIntegerCompareInt(lgInt, 0) >= 0 && longIntegerCompareUInt(lgInt, UINT32_MAX) <= 0;
+    if(ok) {
+      longIntegerToUInt32(lgInt, *value);
+    }
   }
   longIntegerFree(lgInt);
   return ok;
@@ -1373,13 +2192,16 @@ bool_t getRegisterAsInt32Param(uint16_t regist, int32_t *value) {     // signed 
   longInteger_t lgInt;
   bool_t ok = getRegisterAsLongInt(regist, lgInt, NULL);
   if(ok) {
-    longIntegerToInt32(lgInt, *value);
+    ok = longIntegerCompareInt(lgInt, INT32_MIN) >= 0 && longIntegerCompareInt(lgInt, INT32_MAX) <= 0;
+    if(ok) {
+      longIntegerToInt32(lgInt, *value);
+    }
   }
   longIntegerFree(lgInt);
   return ok;
 }
 
-static void longIntegerAngleReduction(calcRegister_t regist, angularMode_t angularMode, real_t *reducedAngle, bool_t reduceLongintegerAngle) {
+bool_t reduceLongIntegerRegisterAngle(calcRegister_t regist, angularMode_t angularMode, real_t *reducedAngle, bool_t reduceLongintegerAngle) {
   uint32_t oneTurn;
   longInteger_t angle;
 
@@ -1407,7 +2229,7 @@ static void longIntegerAngleReduction(calcRegister_t regist, angularMode_t angul
           REAL_T_FREE(reducedAngleTmp,  2139);
           REAL_T_FREE(reducedAngleTmp2, 2139);
           displayCalcErrorMessage(ERROR_RAM_FULL, ERR_REGISTER_LINE);
-          return;
+          return false;
         }
         realContext_t c = ctxtReal75;
         c.digits = 2139;                               // Cannot be increased further. It works well on 1071, worked for a few tests already on 2139 but crashes if this goes to 6147 (together with the real_xxx above)
@@ -1417,26 +2239,26 @@ static void longIntegerAngleReduction(calcRegister_t regist, angularMode_t angul
         if(longIntegerBase10Digits(angle) > 1000) {
           displayCalcErrorMessage(ERROR_OUT_OF_RANGE, ERR_REGISTER_LINE);
           #if (EXTRA_INFO_ON_CALC_ERROR == 1)
-            moreInfoOnError("In function longIntegerAngleReduction:", "Invalid integer size for angle reduction in radians: exponent too large.", NULL, NULL);
+            moreInfoOnError("In function reduceLongIntegerRegisterAngle:", "Invalid integer size for angle reduction in radians: exponent too large.", NULL, NULL);
           #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
           longIntegerFree(angle);
           REAL_T_FREE(reducedAngleTmp,  2139);
           REAL_T_FREE(reducedAngleTmp2, 2139);
-          return;
+          return false;
         }
 
         longIntegerToString(angle, 10, tmpString);
         decNumberFromString(reducedAngleTmp, tmpString, &c);
-        WP34S_Mod(reducedAngleTmp, const6147_2pi, reducedAngleTmp2, &c);
+        WP34S_Mod(reducedAngleTmp, const12321_2pi, reducedAngleTmp2, &c);
         realPlus(reducedAngleTmp2, reducedAngle, &ctxtReal75);
         longIntegerFree(angle);
         REAL_T_FREE(reducedAngleTmp,  2139);
         REAL_T_FREE(reducedAngleTmp2, 2139);
-        return;
+        return true;
       }
       default: { //amNone
         convertLongIntegerRegisterToReal(regist, reducedAngle, &ctxtReal75);
-        return;
+        return true;
       }
     }
   }
@@ -1448,6 +2270,7 @@ static void longIntegerAngleReduction(calcRegister_t regist, angularMode_t angul
   } else {
     convertLongIntegerRegisterToReal(regist, reducedAngle, &ctxtReal39);  // No reduction for DEG, GRAD, MULPI branch
   }
+  return true;
 }
 
 
@@ -1455,8 +2278,10 @@ static void longIntegerAngleReduction(calcRegister_t regist, angularMode_t angul
 bool_t getRegisterAsRealAngle(calcRegister_t reg, real_t *val, angularMode_t *xAngularMode, bool_t reduceLongintegerAngle) {
   switch(getRegisterDataType(reg)) {
     case dtLongInteger:
-      longIntegerAngleReduction(reg, currentAngularMode, val, reduceLongintegerAngle);
-      // out of range error rolled into longIntegerAngleReduction as the longintegr is not accessible here except for converting again
+      if(!reduceLongIntegerRegisterAngle(reg, currentAngularMode, val, reduceLongintegerAngle)) {
+        return false;
+      }
+      // out of range error rolled into reduceLongIntegerRegisterAngle as the longintegr is not accessible here except for converting again
       *xAngularMode = currentAngularMode;
       break;
 
@@ -1690,7 +2515,12 @@ void processRealComplexDyadicFunction(void (*realf)(void), void (*complexf)(void
     goto fin;
   }
   else if(typeY == dtComplex34Matrix && xNumber) {
-    elementwiseCxmaCplx(complexf);
+    if(complexf != NULL) {
+      elementwiseCxmaCplx(complexf);
+    }
+    else {
+      badTypeError(REGISTER_Y);
+    }
     goto fin;
   }
 

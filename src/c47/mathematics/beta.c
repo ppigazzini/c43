@@ -12,9 +12,6 @@
 
 #else //OPTION_ZETA_BETA
 static bool_t complexBeta(cplx_t *x, cplx_t *y, cplx_t *r, realContext_t *realContext) {
-  // Beta(x, y) := Gamma(x) * Gamma(y) / Gamma(x+y)
-  cplx_t t;
-
   if(realCompareLessEqual(&x->Real, const_0)) {
     displayCalcErrorMessage(ERROR_INVALID_DATA_TYPE_FOR_OP, ERR_REGISTER_LINE);
     #if (EXTRA_INFO_ON_CALC_ERROR == 1)
@@ -32,16 +29,20 @@ static bool_t complexBeta(cplx_t *x, cplx_t *y, cplx_t *r, realContext_t *realCo
     return false;
   }
 
-  WP34S_ComplexGamma(x, &t, realContext);                                     // t = Gamma(x)
-  WP34S_ComplexGamma(y, r, realContext);                                      // r = Gamma(y)
-
-  mulComplexComplex(r, &t, r, realContext);                                   // r = Gamma(x) * Gamma(y)
-
-  realAdd(&x->Real, &y->Real, &t.Real, realContext);                      // t = x + y
-  realAdd(&x->Imag, &y->Imag, &t.Imag, realContext);
-
-  WP34S_ComplexGamma(&t, &t, realContext);                                    // t = Gamma(x + y);
-  divComplexComplex(r, &t, r, realContext);                                   // r = Gamma(x) * Gamma(y) / Gamma(x + y);
+  if(realIsSpecial(&x->Real) || realIsSpecial(&x->Imag) || realIsSpecial(&y->Real) || realIsSpecial(&y->Imag)) {
+    if(getSystemFlag(FLAG_SPCRES) && realIsZero(&x->Imag) && realIsZero(&y->Imag) &&
+       !realIsNaN(&x->Real) && !realIsNaN(&y->Real) && (realIsInfinite(&x->Real) || realIsInfinite(&y->Real))) {
+      realSetZero(&r->Real);
+      realSetZero(&r->Imag);
+      return true;
+    }
+    realSetNaN(&r->Real);
+    realSetNaN(&r->Imag);
+  }
+  else {
+    C47_LnBetaPositiveComplex(x, y, r);
+    expComplex(r, r, realContext);
+  }
 
   if(realIsNaN(&r->Imag) || realIsNaN(&r->Real)) {
     displayCalcErrorMessage(ERROR_OUT_OF_RANGE, ERR_REGISTER_LINE);
@@ -55,8 +56,7 @@ static bool_t complexBeta(cplx_t *x, cplx_t *y, cplx_t *r, realContext_t *realCo
   return true;
 }
 
-static bool_t realBeta(real_t *x, real_t *y, real_t *r, realContext_t *realContext) {
-  // Beta(x, y) := Gamma(x) * Gamma(y) / Gamma(x+y)
+static bool_t realBeta(real_t *x, real_t *y, real_t *r) {
   real_t tReal;
 
   if(realCompareLessEqual(x, const_0)) {
@@ -76,15 +76,20 @@ static bool_t realBeta(real_t *x, real_t *y, real_t *r, realContext_t *realConte
     return false;
   }
 
-  WP34S_Gamma(x, &tReal, realContext);              // t = Gamma(x)
-  WP34S_Gamma(y, r, realContext);                // r = Gamma(y)
-
-  realMultiply(r, &tReal, r, realContext); // r = Gamma(x) * Gamma(y)
-
-  realAdd(x, y, &tReal, realContext);                             // t = x + y
-
-  WP34S_Gamma(&tReal, &tReal, realContext);            // t = Gamma(x + y);
-  realDivide(r, &tReal, r, realContext); // r = Gamma(x) * Gamma(y) / Gamma(x + y);
+  if(realIsNaN(x) || realIsNaN(y)) {
+    realSetNaN(r);
+  }
+  else if(realIsInfinite(x) || realIsInfinite(y)) {
+    if(getSystemFlag(FLAG_SPCRES)) {
+      realSetZero(r);
+      return true;
+    }
+    realSetNaN(r);
+  }
+  else {
+    C47_LnBetaPositiveReal(x, y, &tReal);
+    realExp(&tReal, r, &ctxtReal75);
+  }
 
   if(realIsNaN(r)) {
     displayCalcErrorMessage(ERROR_OUT_OF_RANGE, ERR_REGISTER_LINE);
@@ -119,7 +124,7 @@ static void betaReal(void) {
     return;
   }
 
-  if(realBeta(&x, &y, &r, &ctxtReal39)) {
+  if(realBeta(&x, &y, &r)) {
     convertRealToResultRegister(&r, REGISTER_X, amNone);
   }
 }

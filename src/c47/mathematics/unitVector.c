@@ -110,7 +110,13 @@ void unitVectorCxma(void) {
   for(int i = 0; i < matrix.header.matrixRows * matrix.header.matrixColumns; ++i) {
     real34ToReal(VARIABLE_REAL34_DATA(&matrix.matrixElements[i]), &elem.Real);
     real34ToReal(VARIABLE_IMAG34_DATA(&matrix.matrixElements[i]), &elem.Imag);
-    divComplexComplex(&elem, &sum, &elem, &ctxtReal39);
+    if(realIsSpecial(&elem.Real) || realIsSpecial(&elem.Imag) || realIsSpecial(&sum.Real)) {
+      divComplexComplex(&elem, &sum, &elem, &ctxtReal39);
+    }
+    else {
+      realDivide(&elem.Real, &sum.Real, &elem.Real, &ctxtReal39);
+      realDivide(&elem.Imag, &sum.Real, &elem.Imag, &ctxtReal39);
+    }
     realToReal34(&elem.Real, VARIABLE_REAL34_DATA(&matrix.matrixElements[i]));
     realToReal34(&elem.Imag, VARIABLE_IMAG34_DATA(&matrix.matrixElements[i]));
   }

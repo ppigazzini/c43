@@ -60,6 +60,43 @@ void fnIDiv(uint16_t unusedButMandatoryParameter) {
 
 
 
+/********************************************//**
+ * \brief Computes exact integer division for finite integer and Real34 registers
+ *
+ * \param[in] returnRemainder whether to return the Real34 remainder in Y
+ * \return true when both registers are finite supported values, false when a special Real34 needs the decimal path
+ ***********************************************/
+bool_t integerDivideFiniteRegisters(bool_t returnRemainder) {
+  int32_t exponentY, exponentX, remainderExponent;
+  longInteger_t y, x, quotient, remainder;
+
+  if(!convertRegisterToScaledLongInteger(REGISTER_Y, y, &exponentY)) {
+    return false;
+  }
+  if(!convertRegisterToScaledLongInteger(REGISTER_X, x, &exponentX)) {
+    longIntegerFree(y);
+    return false;
+  }
+
+  longIntegerInit(quotient);
+  longIntegerInit(remainder);
+  longIntegerScaledDivide(y, exponentY, x, exponentX, quotient, remainder, &remainderExponent);
+  convertLongIntegerToLongIntegerRegister(quotient, REGISTER_X);
+
+  if(returnRemainder) {
+    reallocateRegister(REGISTER_Y, dtReal34, 0, amNone);
+    convertScaledLongIntegerToReal34(remainder, remainderExponent, REGISTER_REAL34_DATA(REGISTER_Y));
+  }
+
+  longIntegerFree(remainder);
+  longIntegerFree(quotient);
+  longIntegerFree(x);
+  longIntegerFree(y);
+  return true;
+}
+
+
+
 /******************************************************************************************************************************************************************************************/
 /* long integer idiv ...                                                                                                                                                                     */
 /******************************************************************************************************************************************************************************************/
@@ -175,6 +212,10 @@ void idivLonIReal(void) {
     return;
   }
 
+  if(integerDivideFiniteRegisters(false)) {
+    return;
+  }
+
   real_t y, x;
 
   convertLongIntegerRegisterToReal(REGISTER_Y, &y, &ctxtReal39);
@@ -200,6 +241,10 @@ void idivRealLonI(void) {
     #if (EXTRA_INFO_ON_CALC_ERROR == 1)
       moreInfoOnError("In function idivRealLonI:", "cannot IDIV a real34 by 0", NULL, NULL);
     #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
+    return;
+  }
+
+  if(integerDivideFiniteRegisters(false)) {
     return;
   }
 
@@ -256,6 +301,10 @@ void idivShoIReal(void) {
     return;
   }
 
+  if(integerDivideFiniteRegisters(false)) {
+    return;
+  }
+
   real_t y, x;
 
   convertShortIntegerRegisterToReal(REGISTER_Y, &y, &ctxtReal39);
@@ -284,6 +333,10 @@ void idivRealShoI(void) {
     return;
   }
 
+  if(integerDivideFiniteRegisters(false)) {
+    return;
+  }
+
   real_t y;
 
   real34ToReal(REGISTER_REAL34_DATA(REGISTER_Y), &y);
@@ -309,6 +362,10 @@ void idivRealReal(void) {
     #if (EXTRA_INFO_ON_CALC_ERROR == 1)
       moreInfoOnError("In function idivRealReal:", "cannot IDIV a real34 by 0", NULL, NULL);
     #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
+    return;
+  }
+
+  if(integerDivideFiniteRegisters(false)) {
     return;
   }
 

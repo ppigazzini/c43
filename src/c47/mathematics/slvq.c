@@ -9,6 +9,48 @@
 
 #undef DISCRIMINANT //Note the testSuite tests were revised to remove the discriminant
 
+
+/**
+ * \brief Compute the principal square root of a finite complex discriminant.
+ *
+ * The larger component is formed without subtraction.  The smaller component
+ * then follows from the product identity 2*u*v = imag, which retains values
+ * beside either side of the negative-real cut.
+ */
+static void quadraticComplexSquareRoot(const cplx_t *z, cplx_t *root, realContext_t *realContext) {
+  REAL_T_PTR(magnitude, 75);
+  REAL_T_PTR(component, 75);
+
+  if(realIsSpecial(&z->Real) || realIsSpecial(&z->Imag)) {
+    sqrtComplex(z, root, realContext);
+    return;
+  }
+
+  complexMagnitude(z, magnitude, realContext);
+  if(!realIsNegative(&z->Real)) {
+    realAdd(magnitude, &z->Real, component, realContext);
+    realMultiply(component, const_1on2, component, realContext);
+    realSquareRoot(component, &root->Real, realContext);
+    if(realIsZero(&root->Real)) {
+      realSetZero(&root->Imag);
+    }
+    else {
+      realAdd(&root->Real, &root->Real, component, realContext);
+      realDivide(&z->Imag, component, &root->Imag, realContext);
+    }
+  }
+  else {
+    realSubtract(magnitude, &z->Real, component, realContext);
+    realMultiply(component, const_1on2, component, realContext);
+    realSquareRoot(component, &root->Imag, realContext);
+    if(realIsNegative(&z->Imag)) {
+      realChangeSign(&root->Imag);
+    }
+    realAdd(&root->Imag, &root->Imag, component, realContext);
+    realDivide(&z->Imag, component, &root->Real, realContext);
+  }
+}
+
 /********************************************//**
  * \brief (c, b, a) ==> (x1, x2, r) c ==> regL
  * enables stack lift and refreshes the stack
@@ -117,12 +159,12 @@ void solveQuadratic(const cplx_t *a, const cplx_t *b, const cplx_t *c, cplx_t *r
   ctx159.digits = 159;
   cplx159_t x1H, x2H, r0, aH, bH, cH;
 
-  realPlus(&a->Real, &aH.Real, &ctx159);
-  realPlus(&a->Imag, &aH.Imag, &ctx159);
-  realPlus(&b->Real, &bH.Real, &ctx159);
-  realPlus(&b->Imag, &bH.Imag, &ctx159);
-  realPlus(&c->Real, &cH.Real, &ctx159);
-  realPlus(&c->Imag, &cH.Imag, &ctx159);
+  realCopy(&a->Real, &aH.Real);
+  realCopy(&a->Imag, &aH.Imag);
+  realCopy(&b->Real, &bH.Real);
+  realCopy(&b->Imag, &bH.Imag);
+  realCopy(&c->Real, &cH.Real);
+  realCopy(&c->Imag, &cH.Imag);
   realSetZero(&r0.Real);
   realSetZero(&r0.Imag);
   realSetZero(&x1H.Real);
@@ -267,31 +309,46 @@ void solveQuadraticEquation(const cplx_t *a, const cplx_t *b, const cplx_t *c, c
     else {
       // ax² + bx + c = 0   (a and c are not 0 here)
 
+      cplx_t ac, b2, sqrtR, q;
+      REAL_T_PTR(dot, 75);
+      REAL_T_PTR(product, 75);
+      bool_t qUsesMinusRoot;
+
       // r = b² - 4ac
-      realMultiply(const__4, &a->Real, &r->Real, realContext);
-      realMultiply(const__4, &a->Imag, &r->Imag, realContext);
-      mulComplexComplex(c, r, r, realContext);
-      mulComplexComplex(b, b, x1, realContext);
-      realAdd(&x1->Real, &r->Real, &r->Real, realContext);
-      realAdd(&x1->Imag, &r->Imag, &r->Imag, realContext);
+      mulComplexComplex(a, c, &ac, realContext);
+      mulComplexReal(&ac, const_4, r, realContext);
+      mulComplexComplex(b, b, &b2, realContext);
+      realSubtract(&b2.Real, &r->Real, &r->Real, realContext);
+      realSubtract(&b2.Imag, &r->Imag, &r->Imag, realContext);
 
-      // x1 = (-b + sqrt(r)) / 2a
-      realCopy(&r->Real, &x1->Real);
-      realCopy(&r->Imag, &x1->Imag);
-      realRectangularToPolar(x1, &x1->Mag, &x1->Arg, realContext);
-      realSquareRoot(&x1->Mag, &x1->Mag, realContext);
-      realMultiply(&x1->Arg, const_1on2, &x1->Arg, realContext);
-      realPolarToRectangular(&x1->Mag, &x1->Arg, x1, realContext);
+      quadraticComplexSquareRoot(r, &sqrtR, realContext);
 
-      realSubtract(&x1->Real, &b->Real, &x1->Real, realContext);
-      realSubtract(&x1->Imag, &b->Imag, &x1->Imag, realContext);
-      realMultiply(&x1->Real, const_1on2, &x1->Real, realContext);
-      realMultiply(&x1->Imag, const_1on2, &x1->Imag, realContext);
-      divComplexComplex(x1, a, x1, realContext);
+      // Choose the sign that makes q = -(b +/- sqrt(r))/2 the larger numerator.
+      realMultiply(&b->Imag, &sqrtR.Imag, product, realContext);
+      realFMA(&b->Real, &sqrtR.Real, product, dot, realContext);
+      qUsesMinusRoot = realIsPositive(dot) && !realIsZero(dot);
+      if(qUsesMinusRoot) {
+        realAdd(&b->Real, &sqrtR.Real, &q.Real, realContext);
+        realAdd(&b->Imag, &sqrtR.Imag, &q.Imag, realContext);
+        realChangeSign(&q.Real);
+        realChangeSign(&q.Imag);
+      }
+      else {
+        realSubtract(&sqrtR.Real, &b->Real, &q.Real, realContext);
+        realSubtract(&sqrtR.Imag, &b->Imag, &q.Imag, realContext);
+      }
+      realMultiply(&q.Real, const_1on2, &q.Real, realContext);
+      realMultiply(&q.Imag, const_1on2, &q.Imag, realContext);
 
-      // x2 = c / ax1  (x1 connot be 0 here)
-      divComplexComplex(c, a, x2, realContext);
-      divComplexComplex(x2, x1, x2, realContext);
+      // Preserve the principal-square-root ordering while using c/q for the smaller numerator.
+      if(qUsesMinusRoot) {
+        divComplexComplex(c, &q, x1, realContext);
+        divComplexComplex(&q, a, x2, realContext);
+      }
+      else {
+        divComplexComplex(&q, a, x1, realContext);
+        divComplexComplex(c, &q, x2, realContext);
+      }
     }
   }
 }

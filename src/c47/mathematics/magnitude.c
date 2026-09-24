@@ -18,12 +18,17 @@ static void magnitudeLonI(void) {
 static void magnitudeCxma(void) {
   complex34Matrix_t cMat;
   real34Matrix_t rMat;
-  real34_t dummy;
 
   linkToComplexMatrixRegister(REGISTER_X, &cMat);
   if(realMatrixInit(&rMat, cMat.header.matrixRows, cMat.header.matrixColumns)) {
     for(uint16_t i = 0; i < cMat.header.matrixRows * cMat.header.matrixColumns; ++i) {
-      real34RectangularToPolar(VARIABLE_REAL34_DATA(&cMat.matrixElements[i]), VARIABLE_IMAG34_DATA(&cMat.matrixElements[i]), &rMat.matrixElements[i], &dummy);
+      real_t magnitude;
+      cplx_t z;
+      real34ToReal(VARIABLE_REAL34_DATA(&cMat.matrixElements[i]), &z.Real);
+      real34ToReal(VARIABLE_IMAG34_DATA(&cMat.matrixElements[i]), &z.Imag);
+      complexMagnitude(&z, &magnitude, &ctxtReal39);
+      roundToSignificantDigits(&magnitude, &magnitude, significantDigits == 0 ? 34 : significantDigits, &ctxtReal39);
+      realToReal34(&magnitude, &rMat.matrixElements[i]);
     }
 
     convertReal34MatrixToReal34MatrixRegister(&rMat, REGISTER_X);
@@ -78,6 +83,7 @@ void fnMagnitude(uint16_t unusedButMandatoryParameter) {
   if(getRegisterDataType(REGISTER_X) == dtComplex34Matrix) {
     if(saveLastX()) {
       magnitudeCxma();
+      adjustResult(REGISTER_X, false, true, REGISTER_X, -1, -1);
     }
   }
   else {

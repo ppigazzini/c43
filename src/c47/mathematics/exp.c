@@ -37,7 +37,9 @@ void realExp(const real_t *x, real_t *res, realContext_t *set) {
 }
 
 void expComplex(const cplx_t *z, cplx_t *res, realContext_t *realContext) {
-  real_t expa, sin, cos;
+  REAL_T_PTR(expa, 75);
+  REAL_T_PTR(sin,  75);
+  REAL_T_PTR(cos,  75);
 
   if(realIsZero(&z->Imag)) {
    realExp(&z->Real, &res->Real, realContext);
@@ -45,16 +47,16 @@ void expComplex(const cplx_t *z, cplx_t *res, realContext_t *realContext) {
    return;
   }
 
-  if(realIsSpecial(&z->Real) || realIsSpecial(&z->Imag)) {
+  if(realIsNaN(&z->Real) || realIsSpecial(&z->Imag)) {
     realSetNaN(&res->Real);
     realSetNaN(&res->Imag);
     return;
   }
 
- realExp(&z->Real, &expa, realContext);
- C47_WP34S_Cvt2RadSinCosTan(&z->Imag, amRadian, &sin, &cos, NULL, realContext);
- realMultiply(&expa, &cos, &res->Real, realContext);
- realMultiply(&expa, &sin, &res->Imag, realContext);
+ realExp(&z->Real, expa, realContext);
+ C47_WP34S_Cvt2RadSinCosTan(&z->Imag, amRadian, sin, cos, NULL, realContext);
+ realMultiply(expa, cos, &res->Real, realContext);
+ realMultiply(expa, sin, &res->Imag, realContext);
 }
 
 static void expReal(void) {

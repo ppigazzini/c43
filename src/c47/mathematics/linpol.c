@@ -7,6 +7,67 @@
 
 #include "c47.h"
 
+static bool_t linpolExactEndpoint(calcRegister_t regist, real_t *result, realContext_t *realContext) {
+  int32_t exponent;
+  longInteger_t coefficient;
+
+  if(getRegisterDataType(regist) == dtReal34) {
+    real34ToReal(REGISTER_REAL34_DATA(regist), result);
+    return true;
+  }
+  if(!convertRegisterToScaledLongInteger(regist, coefficient, &exponent)) {
+    return false;
+  }
+  convertScaledLongIntegerToReal(coefficient, exponent, result, realContext);
+  longIntegerFree(coefficient);
+  return true;
+}
+
+
+
+static bool_t linpolExactRegisters(const real_t *pReal, real_t *result) {
+  int32_t aExponent, bExponent, pExponent, differenceExponent, productExponent, resultExponent;
+  longInteger_t a, b, p, difference, product, exactResult;
+  realContext_t resultContext = ctxtReal34;
+
+  if(significantDigits > 0 && significantDigits < 34) {
+    resultContext.digits = significantDigits;
+  }
+  if(realIsZero(pReal)) {
+    return linpolExactEndpoint(REGISTER_Z, result, &resultContext);
+  }
+  if(realCompareEqual(pReal, const_1)) {
+    return linpolExactEndpoint(REGISTER_Y, result, &resultContext);
+  }
+
+  if(!convertRegisterToScaledLongInteger(REGISTER_Z, a, &aExponent)) {
+    return false;
+  }
+  if(!convertRegisterToScaledLongInteger(REGISTER_Y, b, &bExponent)) {
+    longIntegerFree(a);
+    return false;
+  }
+  if(!convertRegisterToScaledLongInteger(REGISTER_X, p, &pExponent)) {
+    longIntegerFree(b);
+    longIntegerFree(a);
+    return false;
+  }
+
+  addSubtractScaledLongIntegers(b, bExponent, a, aExponent, true, difference, &differenceExponent);
+  longIntegerInit(product);
+  longIntegerMultiplyUnbounded(p, difference, product);
+  productExponent = pExponent + differenceExponent;
+  addSubtractScaledLongIntegers(a, aExponent, product, productExponent, false, exactResult, &resultExponent);
+  convertScaledLongIntegerToReal(exactResult, resultExponent, result, &resultContext);
+  longIntegerFree(exactResult);
+  longIntegerFree(product);
+  longIntegerFree(difference);
+  longIntegerFree(p);
+  longIntegerFree(b);
+  longIntegerFree(a);
+  return true;
+}
+
 /*
  * Linear interpolation between a and b by an amount p.
  * p = 0 returns a, p = 1 returns b.
@@ -22,24 +83,44 @@ void linpol(const real_t *a, const real_t *b, const real_t *p, real_t *res) {
   if(realIsNaN(a) || realIsNaN(b) || realIsNaN(p) || realIsInfinite(p)) {
     realSetNaN(res);
   }
-  else if(realIsInfinite(a)) {
-    if(realIsInfinite(b)) {    // both infinite, either NaN or one of them
-      if(realIsNegative(a) == realIsNegative(b)) {
-        realCopy(a, res);
+  else if(realIsZero(p)) {
+    realCopy(a, res);
+  }
+  else if(realCompareEqual(p, const_1)) {
+    realCopy(b, res);
+  }
+  else if(realCompareEqual(a, b)) {
+    realCopy(a, res);
+  }
+  else if(realIsInfinite(a) || realIsInfinite(b)) {
+    bool_t aNegative, bNegative;
+
+    realSubtract(const_1, p, &x, &ctxtReal75);
+    aNegative = realIsNegative(a) != realIsNegative(&x);
+    bNegative = realIsNegative(b) != realIsNegative(p);
+    if(realIsInfinite(a) && realIsInfinite(b)) {
+      if(aNegative != bNegative) {
+        realSetNaN(res);
       }
       else {
-        realSetNaN(res);
+        realSetPlusInfinity(res);
+        if(aNegative) {
+          realChangeSign(res);
+        }
+      }
+    }
+    else if(realIsInfinite(a)) {
+      realCopy(a, res);
+      if(realIsNegative(&x)) {
+        realChangeSign(res);
       }
     }
     else {
-      realCopy(a, res);         // a only is infinite, return a
+      realCopy(b, res);
+      if(realIsNegative(p)) {
+        realChangeSign(res);
+      }
     }
-  }
-  else if(realIsInfinite(b)) {
-    realCopy(b, res);           // b only is infinite, return b
-  }
-  else if(realCompareEqual(a, b)) {
-    realCopy(a, res);           // both same, return one
   }
   else if(realIsNegative(a) != realIsNegative(b)) {
     /* a * b < 0, use linpol = (1 - p) * a + p * b */
@@ -70,14 +151,16 @@ void linpol(const real_t *a, const real_t *b, const real_t *p, real_t *res) {
 void fnLINPOL(uint16_t unusedButMandatoryParameter) {
   real_t p;
   cplx_t a, b, r;
+  real_t exactResult;
   bool_t realCoefs = true;
-  uint32_t dataTypeY, dataTypeZ;
+  uint32_t dataTypeX, dataTypeY, dataTypeZ;
   uint16_t dataTagY, dataTagZ;
 
   realSetZero(&a.Imag);
   realSetZero(&b.Imag);
 
-  switch(getRegisterDataType(REGISTER_X)) {
+  dataTypeX = getRegisterDataType(REGISTER_X);
+  switch(dataTypeX) {
     case dtReal34: {
       real34ToReal(REGISTER_REAL34_DATA(REGISTER_X), &p);
       break;
@@ -210,6 +293,12 @@ void fnLINPOL(uint16_t unusedButMandatoryParameter) {
     }
   }
 
+  const bool_t exactInterpolation = realCoefs
+                                    && (dataTypeX == dtLongInteger || dataTypeY == dtLongInteger || dataTypeZ == dtLongInteger)
+                                    && (dataTypeY == dtLongInteger || dataTypeY == dtShortInteger || (dataTypeY == dtReal34 && !isYangle))
+                                    && (dataTypeZ == dtLongInteger || dataTypeZ == dtShortInteger || (dataTypeZ == dtReal34 && !isZangle))
+                                    && linpolExactRegisters(&p, &exactResult);
+
   if(!saveLastX()) {
     return;
   }
@@ -218,7 +307,9 @@ void fnLINPOL(uint16_t unusedButMandatoryParameter) {
   fnDrop(NOPARAM);
   fnDrop(NOPARAM);
 
-  linpol(&a.Real, &b.Real, &p, &r.Real);
+  if(!exactInterpolation) {
+    linpol(&a.Real, &b.Real, &p, &r.Real);
+  }
   if(realCoefs) {
     if(dataTypeY == dtTime) {
       reallocateRegister(REGISTER_X, dtReal34, 0, amNone);      // use standard Real type for time, to change to Time below
@@ -244,7 +335,12 @@ void fnLINPOL(uint16_t unusedButMandatoryParameter) {
         dataTagY = amNone;
       }
       reallocateRegister(REGISTER_X, dtReal34, 0, dataTagY);   // use the type and tag of b (Y)
-      convertRealToReal34ResultRegister(&r.Real, REGISTER_X);
+      if(exactInterpolation) {
+        convertRealToReal34ResultRegister(&exactResult, REGISTER_X);
+      }
+      else {
+        convertRealToReal34ResultRegister(&r.Real, REGISTER_X);
+      }
     }
   }
   else {

@@ -11,6 +11,8 @@
    * This functions are borrowed from the WP34S project
    ******************************************************/
 
+  typedef bool_t (*wp34sDistributionDomainRule_t)(bool_t registersValid, real_t *x, real_t *first, real_t *second, real_t *third, uint16_t parameter);
+
   void   reduceAngleToRange        (real_t* angle, const real_t** angle45, const real_t** angle90, const real_t** angle180, angularMode_t* angularMode, int32_t savedContextDigits, realContext_t* realContext);
   void   C47_WP34S_Cvt2RadSinCosTan(const real_t *angle, angularMode_t am, real_t *sin, real_t *cos, real_t *tan, realContext_t *realContext);
   void   C47_WP34S_SinCosTanTaylor (const real_t *angle, bool_t swap, real_t *sinOut, real_t *cosOut, real_t *tanOut, realContext_t *realContext); // angle in radian, only used in bessel.c & cauchy.c
@@ -20,6 +22,19 @@
   void   C47_WP34S_Atan2           (const real_t *y, const real_t *x, real_t *atan, realContext_t *realContext);
 
   void   WP34S_Factorial       (const real_t *x, real_t *res, realContext_t *realContext);
+  void   WP34S_AdjustPositiveUnderflow(real_t *value);
+  realContext_t *WP34S_AtLeastContext(realContext_t *realContext, realContext_t *fallbackContext);
+  realContext_t *WP34S_BetaCalculationContext(const real_t *a, const real_t *b);
+  bool_t WP34S_CheckDistributionParameters(real_t *x, calcRegister_t firstRegister, real_t *first, calcRegister_t secondRegister, real_t *second, calcRegister_t thirdRegister, real_t *third, uint16_t parameter, wp34sDistributionDomainRule_t domainRule);
+  void   WP34S_DistributionProbabilityData(const real_t *probability, real_t *complement, real_t *logProbability, real_t *logComplement, real_t *logit, realContext_t *realContext);
+  bool_t WP34S_HasCancellation(const real_t *left, const real_t *right, const real_t *result, int32_t places);
+  bool_t WP34S_IsPositiveFinite(const real_t *value);
+  void   WP34S_LanczosSum      (const real_t *x, const real_t *offset, real_t *res, realContext_t *realContext);
+  void   WP34S_LnExtended      (const real_t *x, real_t *res, realContext_t *realContext);
+  void   WP34S_Log1pMinus      (const real_t *value, real_t *res, realContext_t *realContext);
+  void   WP34S_MarkPositive    (real_t *value, realContext_t *realContext);
+  void   WP34S_MarkProbability (real_t *value, realContext_t *realContext);
+  void   WP34S_SetPowerOfTen   (int32_t exponent, real_t *res);
   void   WP34S_LnGamma         (const real_t *x, real_t *res, realContext_t *realContext);
   void   WP34S_Gamma           (const real_t *x, real_t *res, realContext_t *realContext);
   void   WP34S_Ln              (const real_t *x, real_t *res, realContext_t *realContext);
@@ -37,11 +52,13 @@
   void   WP34S_ComplexLnGamma  (const cplx_t *zin, cplx_t *res, realContext_t *realContext);
   void   WP34S_Mod             (const real_t *x, const real_t *y, real_t *res, realContext_t *realContext);
   void   WP34S_BigMod          (const real_t *x, const real_t *y, real_t *res, realContext_t *realContext);
+  void   WP34S_Real34Remainder (const real_t *x, const real_t *y, real_t *res);
   void   mod2Pi                (const real_t *x, real_t *res, realContext_t *realContext);
   bool_t WP34S_RelativeError   (const real_t *x, const real_t *y, const real_t *tol, realContext_t *realContext);
   bool_t WP34S_AbsoluteError   (const real_t *x, const real_t *y, const real_t *tol, realContext_t *realContext);
   bool_t WP34S_ComplexRelativeError (const cplx_t *x, const cplx_t *y, const real_t *tol, realContext_t *realContext);
   bool_t WP34S_ComplexAbsError (const cplx_t *x, const cplx_t *y, const real_t *tol, realContext_t *realContext);
+  bool_t WP34S_BetaFraction    (const real_t *a, const real_t *b, const real_t *x, int32_t convergenceExponent, int32_t iterationMax, real_t *res, realContext_t *realContext);
   void   WP34S_GammaP          (const real_t *x, const real_t *a, real_t *res, realContext_t *realContext, bool_t upper, bool_t regularised);
   void   WP34S_Erf             (const real_t *x, real_t *res, realContext_t *realContext);
   #if defined(OPTION_DIST_NORMAL)

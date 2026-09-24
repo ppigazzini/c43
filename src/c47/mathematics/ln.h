@@ -9,4 +9,5 @@
 
   void fnLn   (uint16_t unusedButMandatoryParameter);
   void lnComplex(const cplx_t *z, cplx_t *ln, realContext_t *realContext);
+  void lnComplexDirect(const cplx_t *z, cplx_t *ln);
 #endif // !LN_H

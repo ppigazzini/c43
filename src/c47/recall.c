@@ -449,7 +449,7 @@ void _fnRecallElement(bool_t stepForward) {
   }
   else {
     callByIndexedMatrix(recallElementReal, recallElementComplex);
-    if(stepForward) {
+    if(stepForward && lastErrorCode == ERROR_NONE) {
       fnIncDecJ(INC_FLAG);
     }
   }

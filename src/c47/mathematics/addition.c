@@ -23,6 +23,18 @@ TO_QSPI void (* const addition[NUMBER_OF_DATA_TYPES_FOR_CALCULATIONS][NUMBER_OF_
 };
 
 
+static void addLongIntegerMatrixElement(calcRegister_t integerRegister, const real_t *integer, real34_t *element) {
+  if(!addSubtractLongIntegerReal34(integerRegister, element, true, false, element)) {
+    real_t value;
+
+    real34ToReal(element, &value);
+    realAdd(integer, &value, &value, &ctxtReal39);
+    roundToSignificantDigits(&value, &value, significantDigits == 0 ? 34 : significantDigits, &ctxtReal39);
+    realToReal34(&value, element);
+  }
+}
+
+
 
 /********************************************//**
  * \brief Data type error in addition
@@ -221,15 +233,19 @@ void addLonIReal(void) {
   real_t y, x;
   angularMode_t xAngularMode;
 
-  convertLongIntegerRegisterToReal(REGISTER_Y, &y, &ctxtReal39);
-  real34ToReal(REGISTER_REAL34_DATA(REGISTER_X), &x);
   xAngularMode = getRegisterAngularMode(REGISTER_X);
 
   if(xAngularMode == amNone) {
-    realAdd(&y, &x, &x, &ctxtReal39);
-    convertRealToReal34ResultRegister(&x, REGISTER_X);
+    if(!addSubtractLongIntegerReal34(REGISTER_Y, REGISTER_REAL34_DATA(REGISTER_X), true, false, REGISTER_REAL34_DATA(REGISTER_X))) {
+      convertLongIntegerRegisterToReal(REGISTER_Y, &y, &ctxtReal39);
+      real34ToReal(REGISTER_REAL34_DATA(REGISTER_X), &x);
+      realAdd(&y, &x, &x, &ctxtReal39);
+      convertRealToReal34ResultRegister(&x, REGISTER_X);
+    }
   }
   else {
+    convertLongIntegerRegisterToReal(REGISTER_Y, &y, &ctxtReal39);
+    real34ToReal(REGISTER_REAL34_DATA(REGISTER_X), &x);
     convertAngleFromTo(&x, xAngularMode, currentAngularMode, &ctxtReal39);
     realAdd(&y, &x, &x, &ctxtReal39);
     convertRealToReal34ResultRegister(&x, REGISTER_X);
@@ -247,18 +263,28 @@ void addLonIReal(void) {
  ***********************************************/
 void addRealLonI(void) {
   real_t y, x;
+  real34_t result;
   angularMode_t yAngularMode;
 
-  real34ToReal(REGISTER_REAL34_DATA(REGISTER_Y), &y);
   yAngularMode = getRegisterAngularMode(REGISTER_Y);
-  convertLongIntegerRegisterToReal(REGISTER_X, &x, &ctxtReal39);
-  reallocateRegister(REGISTER_X, dtReal34, 0, amNone);
 
   if(yAngularMode == amNone) {
-    realAdd(&y, &x, &x, &ctxtReal39);
-    convertRealToReal34ResultRegister(&x, REGISTER_X);
+    if(addSubtractLongIntegerReal34(REGISTER_X, REGISTER_REAL34_DATA(REGISTER_Y), false, false, &result)) {
+      reallocateRegister(REGISTER_X, dtReal34, 0, amNone);
+      real34Copy(&result, REGISTER_REAL34_DATA(REGISTER_X));
+    }
+    else {
+      real34ToReal(REGISTER_REAL34_DATA(REGISTER_Y), &y);
+      convertLongIntegerRegisterToReal(REGISTER_X, &x, &ctxtReal39);
+      reallocateRegister(REGISTER_X, dtReal34, 0, amNone);
+      realAdd(&y, &x, &x, &ctxtReal39);
+      convertRealToReal34ResultRegister(&x, REGISTER_X);
+    }
   }
   else {
+    real34ToReal(REGISTER_REAL34_DATA(REGISTER_Y), &y);
+    convertLongIntegerRegisterToReal(REGISTER_X, &x, &ctxtReal39);
+    reallocateRegister(REGISTER_X, dtReal34, 0, amNone);
     convertAngleFromTo(&y, yAngularMode, currentAngularMode, &ctxtReal39);
     realAdd(&y, &x, &x, &ctxtReal39);
     convertRealToReal34ResultRegister(&x, REGISTER_X);
@@ -277,12 +303,12 @@ void addRealLonI(void) {
 void addLonICplx(void) {
   real_t a, c;
 
-  convertLongIntegerRegisterToReal(REGISTER_Y, &a, &ctxtReal39);
-  real34ToReal(REGISTER_REAL34_DATA(REGISTER_X), &c);
-
-  realAdd(&a, &c, &c, &ctxtReal39);
-
-  convertRealToReal34ResultRegister(&c, REGISTER_X);
+  if(!addSubtractLongIntegerReal34(REGISTER_Y, REGISTER_REAL34_DATA(REGISTER_X), true, false, REGISTER_REAL34_DATA(REGISTER_X))) {
+    convertLongIntegerRegisterToReal(REGISTER_Y, &a, &ctxtReal39);
+    real34ToReal(REGISTER_REAL34_DATA(REGISTER_X), &c);
+    realAdd(&a, &c, &c, &ctxtReal39);
+    convertRealToReal34ResultRegister(&c, REGISTER_X);
+  }
 }
 
 
@@ -295,16 +321,20 @@ void addLonICplx(void) {
  ***********************************************/
 void addCplxLonI(void) {
   real_t a, c;
-  real34_t b;
+  real34_t b, result;
 
-  real34ToReal(REGISTER_REAL34_DATA(REGISTER_Y), &a);
   real34Copy(REGISTER_IMAG34_DATA(REGISTER_Y), &b);
-  convertLongIntegerRegisterToReal(REGISTER_X, &c, &ctxtReal39);
-
-  realAdd(&a, &c, &c, &ctxtReal39);
-
-  reallocateRegister(REGISTER_X, dtComplex34, 0, amNone);
-  convertRealToReal34ResultRegister(&c, REGISTER_X);
+  if(addSubtractLongIntegerReal34(REGISTER_X, REGISTER_REAL34_DATA(REGISTER_Y), false, false, &result)) {
+    reallocateRegister(REGISTER_X, dtComplex34, 0, amNone);
+    real34Copy(&result, REGISTER_REAL34_DATA(REGISTER_X));
+  }
+  else {
+    real34ToReal(REGISTER_REAL34_DATA(REGISTER_Y), &a);
+    convertLongIntegerRegisterToReal(REGISTER_X, &c, &ctxtReal39);
+    realAdd(&a, &c, &c, &ctxtReal39);
+    reallocateRegister(REGISTER_X, dtComplex34, 0, amNone);
+    convertRealToReal34ResultRegister(&c, REGISTER_X);
+  }
   real34Copy(&b, REGISTER_IMAG34_DATA(REGISTER_X));
 }
 
@@ -589,7 +619,7 @@ void addStriCplx(void) {
  ***********************************************/
 void addRemaLonI(void) {
   real34Matrix_t ym;
-  real_t y, x;
+  real_t x;
 
   linkToRealMatrixRegister(REGISTER_Y, &ym);
 
@@ -599,10 +629,7 @@ void addRemaLonI(void) {
 
   convertLongIntegerRegisterToReal(REGISTER_X, &x, &ctxtReal39);
   for(i = 0; i < cols * rows; ++i) {
-    real34ToReal(&ym.matrixElements[i], &y);
-    realAdd(&y, &x, &y, &ctxtReal39);
-    roundToSignificantDigits(&y, &y, significantDigits == 0 ? 34 : significantDigits, &ctxtReal39);
-    realToReal34(&y, &ym.matrixElements[i]);
+    addLongIntegerMatrixElement(REGISTER_X, &x, &ym.matrixElements[i]);
   }
   fnSwapXY(NOPARAM);
 }
@@ -617,7 +644,7 @@ void addRemaLonI(void) {
  ***********************************************/
 void addLonIRema(void) {
   real34Matrix_t xm;
-  real_t y, x;
+  real_t y;
 
   linkToRealMatrixRegister(REGISTER_X, &xm);
 
@@ -627,10 +654,7 @@ void addLonIRema(void) {
 
   convertLongIntegerRegisterToReal(REGISTER_Y, &y, &ctxtReal39);
   for(i = 0; i < cols * rows; ++i) {
-    real34ToReal(&xm.matrixElements[i], &x);
-    realAdd(&y, &x, &x, &ctxtReal39);
-    roundToSignificantDigits(&x, &x, significantDigits == 0 ? 34 : significantDigits, &ctxtReal39);
-    realToReal34(&x, &xm.matrixElements[i]);
+    addLongIntegerMatrixElement(REGISTER_Y, &y, &xm.matrixElements[i]);
   }
 }
 
@@ -709,23 +733,8 @@ void addCxmaRema(void) {
  * \return void
  ***********************************************/
 void addRemaShoI(void) {
-  real34Matrix_t ym;
-  real_t y, x;
-
-  linkToRealMatrixRegister(REGISTER_Y, &ym);
-
-  const uint16_t rows = ym.header.matrixRows;
-  const uint16_t cols = ym.header.matrixColumns;
-  int32_t i;
-
-  convertShortIntegerRegisterToReal(REGISTER_X, &x, &ctxtReal39);
-  for(i = 0; i < cols * rows; ++i) {
-    real34ToReal(&ym.matrixElements[i], &y);
-    realAdd(&y, &x, &y, &ctxtReal39);
-    roundToSignificantDigits(&y, &y, significantDigits == 0 ? 34 : significantDigits, &ctxtReal39);
-    realToReal34(&y, &ym.matrixElements[i]);
-  }
-  fnSwapXY(NOPARAM);
+  convertShortIntegerRegisterToReal34Register(REGISTER_X, REGISTER_X);
+  addRemaReal();
 }
 
 
@@ -737,22 +746,8 @@ void addRemaShoI(void) {
  * \return void
  ***********************************************/
 void addShoIRema(void) {
-  real34Matrix_t xm;
-  real_t y, x;
-
-  linkToRealMatrixRegister(REGISTER_X, &xm);
-
-  const uint16_t rows = xm.header.matrixRows;
-  const uint16_t cols = xm.header.matrixColumns;
-  int32_t i;
-
-  convertShortIntegerRegisterToReal(REGISTER_Y, &y, &ctxtReal39);
-  for(i = 0; i < cols * rows; ++i) {
-    real34ToReal(&xm.matrixElements[i], &x);
-    realAdd(&y, &x, &x, &ctxtReal39);
-    roundToSignificantDigits(&x, &x, significantDigits == 0 ? 34 : significantDigits, &ctxtReal39);
-    realToReal34(&x, &xm.matrixElements[i]);
-  }
+  convertShortIntegerRegisterToReal34Register(REGISTER_Y, REGISTER_Y);
+  addRealRema();
 }
 
 
@@ -860,7 +855,7 @@ void addCplxRema(void) {
  ***********************************************/
 void addCxmaLonI(void) {
   complex34Matrix_t ym;
-  real_t y, x;
+  real_t x;
 
   linkToComplexMatrixRegister(REGISTER_Y, &ym);
 
@@ -870,10 +865,7 @@ void addCxmaLonI(void) {
 
   convertLongIntegerRegisterToReal(REGISTER_X, &x, &ctxtReal39);
   for(i = 0; i < cols * rows; ++i) {
-    real34ToReal(VARIABLE_REAL34_DATA(&ym.matrixElements[i]), &y);
-    realAdd(&y, &x, &y, &ctxtReal39);
-    roundToSignificantDigits(&y, &y, significantDigits == 0 ? 34 : significantDigits, &ctxtReal39);
-    realToReal34(&y, VARIABLE_REAL34_DATA(&ym.matrixElements[i]));
+    addLongIntegerMatrixElement(REGISTER_X, &x, VARIABLE_REAL34_DATA(&ym.matrixElements[i]));
   }
   fnSwapXY(NOPARAM);
 }
@@ -888,7 +880,7 @@ void addCxmaLonI(void) {
  ***********************************************/
 void addLonICxma(void) {
   complex34Matrix_t xm;
-  real_t y, x;
+  real_t y;
 
   linkToComplexMatrixRegister(REGISTER_X, &xm);
 
@@ -898,10 +890,7 @@ void addLonICxma(void) {
 
   convertLongIntegerRegisterToReal(REGISTER_Y, &y, &ctxtReal39);
   for(i = 0; i < cols * rows; ++i) {
-    real34ToReal(VARIABLE_REAL34_DATA(&xm.matrixElements[i]), &x);
-    realAdd(&y, &x, &x, &ctxtReal39);
-    roundToSignificantDigits(&x, &x, significantDigits == 0 ? 34 : significantDigits, &ctxtReal39);
-    realToReal34(&x, VARIABLE_REAL34_DATA(&xm.matrixElements[i]));
+    addLongIntegerMatrixElement(REGISTER_Y, &y, VARIABLE_REAL34_DATA(&xm.matrixElements[i]));
   }
 }
 
@@ -948,23 +937,8 @@ void addCxmaCxma(void) {
  * \return void
  ***********************************************/
 void addCxmaShoI(void) {
-  complex34Matrix_t ym;
-  real_t y, x;
-
-  linkToComplexMatrixRegister(REGISTER_Y, &ym);
-
-  const uint16_t rows = ym.header.matrixRows;
-  const uint16_t cols = ym.header.matrixColumns;
-  int32_t i;
-
-  convertShortIntegerRegisterToReal(REGISTER_X, &x, &ctxtReal39);
-  for(i = 0; i < cols * rows; ++i) {
-    real34ToReal(VARIABLE_REAL34_DATA(&ym.matrixElements[i]), &y);
-    realAdd(&y, &x, &y, &ctxtReal39);
-    roundToSignificantDigits(&y, &y, significantDigits == 0 ? 34 : significantDigits, &ctxtReal39);
-    realToReal34(&y, VARIABLE_REAL34_DATA(&ym.matrixElements[i]));
-  }
-  fnSwapXY(NOPARAM);
+  convertShortIntegerRegisterToReal34Register(REGISTER_X, REGISTER_X);
+  addCxmaReal();
 }
 
 
@@ -976,22 +950,8 @@ void addCxmaShoI(void) {
  * \return void
  ***********************************************/
 void addShoICxma(void) {
-  complex34Matrix_t xm;
-  real_t y, x;
-
-  linkToComplexMatrixRegister(REGISTER_X, &xm);
-
-  const uint16_t rows = xm.header.matrixRows;
-  const uint16_t cols = xm.header.matrixColumns;
-  int32_t i;
-
-  convertShortIntegerRegisterToReal(REGISTER_Y, &y, &ctxtReal39);
-  for(i = 0; i < cols * rows; ++i) {
-    real34ToReal(VARIABLE_REAL34_DATA(&xm.matrixElements[i]), &x);
-    realAdd(&y, &x, &x, &ctxtReal39);
-    roundToSignificantDigits(&x, &x, significantDigits == 0 ? 34 : significantDigits, &ctxtReal39);
-    realToReal34(&x, VARIABLE_REAL34_DATA(&xm.matrixElements[i]));
-  }
+  convertShortIntegerRegisterToReal34Register(REGISTER_Y, REGISTER_Y);
+  addRealCxma();
 }
 
 
@@ -1126,18 +1086,19 @@ void addShoIShoI(void) {
  * \return void
  ***********************************************/
 void addShoIReal(void) {
-  real_t y, x;
   angularMode_t xAngularMode;
 
-  convertShortIntegerRegisterToReal(REGISTER_Y, &y, &ctxtReal39);
-  real34ToReal(REGISTER_REAL34_DATA(REGISTER_X), &x);
   xAngularMode = getRegisterAngularMode(REGISTER_X);
 
   if(xAngularMode == amNone) {
-    realAdd(&y, &x, &x, &ctxtReal39);
-    convertRealToReal34ResultRegister(&x, REGISTER_X);
+    convertShortIntegerRegisterToReal34Register(REGISTER_Y, REGISTER_Y);
+    real34Add(REGISTER_REAL34_DATA(REGISTER_Y), REGISTER_REAL34_DATA(REGISTER_X), REGISTER_REAL34_DATA(REGISTER_X));
   }
   else {
+    real_t y, x;
+
+    convertShortIntegerRegisterToReal(REGISTER_Y, &y, &ctxtReal39);
+    real34ToReal(REGISTER_REAL34_DATA(REGISTER_X), &x);
     convertAngleFromTo(&x, xAngularMode, currentAngularMode, &ctxtReal39);
     realAdd(&y, &x, &x, &ctxtReal39);
     convertRealToReal34ResultRegister(&x, REGISTER_X);
@@ -1154,19 +1115,20 @@ void addShoIReal(void) {
  * \return void
  ***********************************************/
 void addRealShoI(void) {
-  real_t y, x;
   angularMode_t yAngularMode;
 
-  real34ToReal(REGISTER_REAL34_DATA(REGISTER_Y), &y);
   yAngularMode = getRegisterAngularMode(REGISTER_Y);
-  convertShortIntegerRegisterToReal(REGISTER_X, &x, &ctxtReal39);
-  reallocateRegister(REGISTER_X, dtReal34, 0, amNone);
 
   if(yAngularMode == amNone) {
-    realAdd(&y, &x, &x, &ctxtReal39);
-    convertRealToReal34ResultRegister(&x, REGISTER_X);
+    convertShortIntegerRegisterToReal34Register(REGISTER_X, REGISTER_X);
+    real34Add(REGISTER_REAL34_DATA(REGISTER_Y), REGISTER_REAL34_DATA(REGISTER_X), REGISTER_REAL34_DATA(REGISTER_X));
   }
   else {
+    real_t y, x;
+
+    real34ToReal(REGISTER_REAL34_DATA(REGISTER_Y), &y);
+    convertShortIntegerRegisterToReal(REGISTER_X, &x, &ctxtReal39);
+    reallocateRegister(REGISTER_X, dtReal34, 0, amNone);
     convertAngleFromTo(&y, yAngularMode, currentAngularMode, &ctxtReal39);
     realAdd(&y, &x, &x, &ctxtReal39);
     convertRealToReal34ResultRegister(&x, REGISTER_X);

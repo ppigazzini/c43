@@ -24,6 +24,10 @@ static void realEigenvectors   (const real34Matrix_t *matrix, real34Matrix_t *re
 static void complexEigenvectors(const complex34Matrix_t *matrix, complex34Matrix_t *res);
 #endif // OPTION_EIGEN
 
+static void matrixAccumulateValue(const real_t *value, real_t *sum, real_t *correction, real_t *absoluteSum, realContext_t *realContext);
+static bool_t matrixNeedsExtendedAccumulator(const real_t *absoluteSum, const real_t *result);
+static void matrixFinishAccumulator(const real_t *sum, const real_t *correction, real_t *result, realContext_t *realContext);
+
 
 // Eigenvalue setup
 //unlikely to change:
@@ -64,6 +68,7 @@ static void complexEigenvectors(const complex34Matrix_t *matrix, complex34Matrix
 
   #define eigenTolerance          (min(70, toleranceDigits*2))
   #define blockDetectionTolerance 40
+  #define finalBlockTolerance     30
   #define POST_QR_RELATIVE_BLOCK_CHECK
   #define symmetricTolerance      30
   #define eigenNoiseThreshold     70                                              // clamp rediculously small numbers to zero if smaller than 10^-eigenZeroing
@@ -1143,9 +1148,130 @@ static void _fnEuclideanNorm(uint16_t pParam) {
 }
 
 
+/**
+ * \brief Calculate the p39 magnitude of one matrix-element difference.
+ *
+ * Real matrices supply an exact zero imaginary component.  Keeping both component differences wide avoids a Real34 conversion between subtraction and magnitude.
+ *
+ * \param[in] yType Data type of the minuend matrix.
+ * \param[in] xType Data type of the subtrahend matrix.
+ * \param[in] element Zero-based element index.
+ * \param[out] magnitude Magnitude of the element difference.
+ */
+static void matrixElementDifferenceMagnitude(uint32_t yType, uint32_t xType, uint16_t element, real_t *magnitude) {
+  cplx_t yElement, xElement;
+
+  if(yType == dtReal34Matrix) {
+    real34ToReal(REGISTER_REAL34_MATRIX_ELEMENTS(REGISTER_Y) + element, &yElement.Real);
+    realSetZero(&yElement.Imag);
+  }
+  else {
+    const complex34_t *y = REGISTER_COMPLEX34_MATRIX_ELEMENTS(REGISTER_Y) + element;
+    real34ToReal(VARIABLE_REAL34_DATA(y), &yElement.Real);
+    real34ToReal(VARIABLE_IMAG34_DATA(y), &yElement.Imag);
+  }
+
+  if(xType == dtReal34Matrix) {
+    real34ToReal(REGISTER_REAL34_MATRIX_ELEMENTS(REGISTER_X) + element, &xElement.Real);
+    realSetZero(&xElement.Imag);
+  }
+  else {
+    const complex34_t *x = REGISTER_COMPLEX34_MATRIX_ELEMENTS(REGISTER_X) + element;
+    real34ToReal(VARIABLE_REAL34_DATA(x), &xElement.Real);
+    real34ToReal(VARIABLE_IMAG34_DATA(x), &xElement.Imag);
+  }
+
+  realSubtract(&yElement.Real, &xElement.Real, &yElement.Real, &ctxtReal39);
+  if(yType == dtReal34Matrix && xType == dtReal34Matrix) {
+    realSetPositiveSign(&yElement.Real);
+    realCopy(&yElement.Real, magnitude);
+  }
+  else {
+    realSubtract(&yElement.Imag, &xElement.Imag, &yElement.Imag, &ctxtReal39);
+    complexMagnitude(&yElement, magnitude, &ctxtReal39);
+  }
+}
+
+
+/**
+ * \brief Calculate the Euclidean distance between two equally shaped real or complex matrices.
+ *
+ * Component differences, scaling, the non-negative sum, and the closing square root remain at p39 until the public Real34 conversion.
+ *
+ * \param[in] yType Data type of the minuend matrix.
+ * \param[in] xType Data type of the subtrahend matrix.
+ * \param[in] elements Number of elements in each matrix.
+ * \param[out] distance P39 Euclidean distance.
+ */
+static void matrixEuclideanDistance(uint32_t yType, uint32_t xType, uint16_t elements, real_t *distance) {
+  REAL_T_PTR(elementMagnitude, 39);
+  REAL_T_PTR(scale, 39);
+  REAL_T_PTR(sum, 39);
+
+  realSetZero(scale);
+  for(uint16_t i = 0; i < elements; ++i) {
+    matrixElementDifferenceMagnitude(yType, xType, i, elementMagnitude);
+    if(realIsNaN(elementMagnitude)) {
+      realCopy(elementMagnitude, distance);
+      return;
+    }
+    if(realCompareGreaterThan(elementMagnitude, scale)) {
+      realCopy(elementMagnitude, scale);
+    }
+  }
+  if(realIsInfinite(scale) || realIsZero(scale)) {
+    realCopy(scale, distance);
+    return;
+  }
+
+  realSetZero(sum);
+  for(uint16_t i = 0; i < elements; ++i) {
+    matrixElementDifferenceMagnitude(yType, xType, i, elementMagnitude);
+    realDivide(elementMagnitude, scale, elementMagnitude, &ctxtReal39);
+    realFMA(elementMagnitude, elementMagnitude, sum, sum, &ctxtReal39);
+  }
+  realSquareRoot(sum, distance, &ctxtReal39);
+  realMultiply(scale, distance, distance, &ctxtReal39);
+}
+
+
+/**
+ * \brief Return the Euclidean distance between equally shaped real or complex matrices.
+ *
+ * \param[in] unusedParamButMandatory Unused catalogue parameter.
+ */
 void fnVectorDist(uint16_t unusedParamButMandatory) {
-  fnSubtract(NOPARAM);
-  _fnEuclideanNorm(2);
+  const uint32_t xType = getRegisterDataType(REGISTER_X);
+  const uint32_t yType = getRegisterDataType(REGISTER_Y);
+  REAL_T_PTR(distance, 39);
+
+  if((xType != dtReal34Matrix && xType != dtComplex34Matrix) || (yType != dtReal34Matrix && yType != dtComplex34Matrix)) {
+    fnSubtract(NOPARAM);
+    _fnEuclideanNorm(2);
+    return;
+  }
+
+  if(!saveLastX()) {
+    return;
+  }
+
+  const matrixHeader_t *xHeader = REGISTER_MATRIX_HEADER(REGISTER_X);
+  const matrixHeader_t *yHeader = REGISTER_MATRIX_HEADER(REGISTER_Y);
+  if(xHeader->matrixRows != yHeader->matrixRows || xHeader->matrixColumns != yHeader->matrixColumns) {
+    displayCalcErrorMessage(ERROR_MATRIX_MISMATCH, ERR_REGISTER_LINE);
+    #if (EXTRA_INFO_ON_CALC_ERROR == 1)
+      sprintf(errorMessage, "cannot calculate the distance between %d" STD_CROSS "%d and %d" STD_CROSS "%d matrices",
+              yHeader->matrixRows, yHeader->matrixColumns, xHeader->matrixRows, xHeader->matrixColumns);
+      moreInfoOnError("In function fnVectorDist:", errorMessage, NULL, NULL);
+    #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
+  }
+  else {
+    matrixEuclideanDistance(yType, xType, xHeader->matrixRows * xHeader->matrixColumns, distance);
+    reallocateRegister(REGISTER_X, dtReal34, 0, amNone);
+    convertRealToReal34ResultRegister(distance, REGISTER_X);
+  }
+
+  adjustResult(REGISTER_X, true, true, REGISTER_X, REGISTER_Y, -1);
 }
 
 
@@ -1159,7 +1285,11 @@ void fnRowColSum(uint16_t isRow) {
 
   if(getRegisterDataType(REGISTER_X) == dtReal34Matrix) {
     real34Matrix_t x, res;
-    real_t sum, elem;
+    realContext_t *sumContext;
+    REAL_T_PTR(sum, 75);
+    REAL_T_PTR(correction, 75);
+    REAL_T_PTR(absoluteSum, 75);
+    REAL_T_PTR(elem, 75);
     uint16_t outerLimit, innerLimit, cols;
     linkToRealMatrixRegister(REGISTER_X, &x);
     cols       = x.header.matrixColumns;
@@ -1167,12 +1297,24 @@ void fnRowColSum(uint16_t isRow) {
     innerLimit = isRow ? cols                : x.header.matrixRows;
     if(realMatrixInit(&res, isRow ? outerLimit : 1, isRow ? 1 : outerLimit)) {
       for(uint16_t i = 0; i < outerLimit; ++i) {
-        realSetZero(&sum);
-        for(uint16_t j = 0; j < innerLimit; ++j) {
-          real34ToReal(x.matrixElements + (isRow ? i * cols + j : j * cols + i), &elem);
-          realAdd(&sum, &elem, &sum, &ctxtReal39);
-        }
-        realToReal34(&sum, res.matrixElements + i);
+        sumContext = &ctxtReal39;
+        do {
+          realSetZero(sum);
+          realSetZero(correction);
+          realSetZero(absoluteSum);
+          for(uint16_t j = 0; j < innerLimit; ++j) {
+            real34ToReal(x.matrixElements + (isRow ? i * cols + j : j * cols + i), elem);
+            matrixAccumulateValue(elem, sum, correction, absoluteSum, sumContext);
+          }
+          matrixFinishAccumulator(sum, correction, sum, sumContext);
+          if(sumContext == &ctxtReal39 && matrixNeedsExtendedAccumulator(absoluteSum, sum)) {
+            sumContext = &ctxtReal75;
+          }
+          else {
+            break;
+          }
+        } while(true);
+        realToReal34(sum, res.matrixElements + i);
       }
 
       convertReal34MatrixToReal34MatrixRegister(&res, REGISTER_X);
@@ -1188,7 +1330,14 @@ void fnRowColSum(uint16_t isRow) {
   }
   else if(getRegisterDataType(REGISTER_X) == dtComplex34Matrix) {
     complex34Matrix_t x, res;
-    real_t sumr, sumi, elem;
+    realContext_t *sumContext;
+    REAL_T_PTR(sumr, 75);
+    REAL_T_PTR(sumi, 75);
+    REAL_T_PTR(correctionr, 75);
+    REAL_T_PTR(correctioni, 75);
+    REAL_T_PTR(absoluteSumr, 75);
+    REAL_T_PTR(absoluteSumi, 75);
+    REAL_T_PTR(elem, 75);
     uint16_t outerLimit, innerLimit, cols, idx;
     linkToComplexMatrixRegister(REGISTER_X, &x);
     cols       = x.header.matrixColumns;
@@ -1196,17 +1345,32 @@ void fnRowColSum(uint16_t isRow) {
     innerLimit = isRow ? cols                : x.header.matrixRows;
     if(complexMatrixInit(&res, isRow ? outerLimit : 1, isRow ? 1 : outerLimit)) {
       for(uint16_t i = 0; i < outerLimit; ++i) {
-        realSetZero(&sumr);
-        realSetZero(&sumi);
-        for(uint16_t j = 0; j < innerLimit; ++j) {
-          idx = isRow ? i * cols + j : j * cols + i;
-          real34ToReal(VARIABLE_REAL34_DATA(x.matrixElements + idx), &elem);
-          realAdd(&sumr, &elem, &sumr, &ctxtReal39);
-          real34ToReal(VARIABLE_IMAG34_DATA(x.matrixElements + idx), &elem);
-          realAdd(&sumi, &elem, &sumi, &ctxtReal39);
-        }
-        realToReal34(&sumr, VARIABLE_REAL34_DATA(res.matrixElements + i));
-        realToReal34(&sumi, VARIABLE_IMAG34_DATA(res.matrixElements + i));
+        sumContext = &ctxtReal39;
+        do {
+          realSetZero(sumr);
+          realSetZero(sumi);
+          realSetZero(correctionr);
+          realSetZero(correctioni);
+          realSetZero(absoluteSumr);
+          realSetZero(absoluteSumi);
+          for(uint16_t j = 0; j < innerLimit; ++j) {
+            idx = isRow ? i * cols + j : j * cols + i;
+            real34ToReal(VARIABLE_REAL34_DATA(x.matrixElements + idx), elem);
+            matrixAccumulateValue(elem, sumr, correctionr, absoluteSumr, sumContext);
+            real34ToReal(VARIABLE_IMAG34_DATA(x.matrixElements + idx), elem);
+            matrixAccumulateValue(elem, sumi, correctioni, absoluteSumi, sumContext);
+          }
+          matrixFinishAccumulator(sumr, correctionr, sumr, sumContext);
+          matrixFinishAccumulator(sumi, correctioni, sumi, sumContext);
+          if(sumContext == &ctxtReal39 && (matrixNeedsExtendedAccumulator(absoluteSumr, sumr) || matrixNeedsExtendedAccumulator(absoluteSumi, sumi))) {
+            sumContext = &ctxtReal75;
+          }
+          else {
+            break;
+          }
+        } while(true);
+        realToReal34(sumr, VARIABLE_REAL34_DATA(res.matrixElements + i));
+        realToReal34(sumi, VARIABLE_IMAG34_DATA(res.matrixElements + i));
       }
 
       convertComplex34MatrixToComplex34MatrixRegister(&res, REGISTER_X);
@@ -1312,7 +1476,11 @@ static void _row_columnNorm(uint16_t pParam) {
         realSetPositiveSign(&elem);
         realAdd(&sum, &elem, &sum, &ctxtReal39);
       }
-      if(realCompareGreaterThan(&sum, &norm)) {
+      if(realIsNaN(&sum)) {
+        realCopy(&sum, &norm);
+        break;
+      }
+      else if(realCompareGreaterThan(&sum, &norm)) {
         realCopy(&sum, &norm);
       }
     }
@@ -1339,7 +1507,11 @@ static void _row_columnNorm(uint16_t pParam) {
         complexMagnitude(&elem, &elem.Real, &ctxtReal39);
         realAdd(&sum, &elem.Real, &sum, &ctxtReal39);
       }
-      if(realCompareGreaterThan(&sum, &norm)) {
+      if(realIsNaN(&sum)) {
+        realCopy(&sum, &norm);
+        break;
+      }
+      else if(realCompareGreaterThan(&sum, &norm)) {
         realCopy(&sum, &norm);
       }
     }
@@ -1382,7 +1554,7 @@ void fnVectorAngle(uint16_t unusedParamButMandatory) {
 
   if(getRegisterDataType(REGISTER_X) == dtReal34Matrix && getRegisterDataType(REGISTER_Y) == dtReal34Matrix) {
     real34Matrix_t x, y;
-    real34_t res;
+    REAL_T_PTR(res, 39);
     linkToRealMatrixRegister(REGISTER_X, &x);
     linkToRealMatrixRegister(REGISTER_Y, &y);
 
@@ -1394,10 +1566,10 @@ void fnVectorAngle(uint16_t unusedParamButMandatory) {
       #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
     }
     else {
-      vectorAngle(&y, &x, &res);
-      convertAngle34FromTo(&res, amRadian, currentAngularMode);
+      vectorAngle(&y, &x, res);
+      convertAngleFromTo(res, amRadian, currentAngularMode, &ctxtReal39);
       reallocateRegister(REGISTER_X, dtReal34, 0, currentAngularMode);
-      real34Copy(&res, REGISTER_REAL34_DATA(REGISTER_X));
+      convertRealToReal34ResultRegister(res, REGISTER_X);
     }
   }
   else {
@@ -2974,6 +3146,118 @@ void subtractComplexMatrices(const complex34Matrix_t *y, const complex34Matrix_t
 
 
 /* Multiplication */
+
+/**
+ * \brief Add two finite values and retain the rounding residual.
+ *
+ * The greater-magnitude operand is selected for the FastTwoSum identity.
+ */
+static void matrixTwoSum(const real_t *a, const real_t *b, real_t *sum, real_t *error, realContext_t *realContext) {
+  REAL_T_PTR(z, 75);
+  const real_t *larger = a;
+  const real_t *smaller = b;
+
+  if(realCompareAbsLessThan(larger, smaller)) {
+    larger = b;
+    smaller = a;
+  }
+  realAdd(larger, smaller, sum, realContext);
+  realSubtract(sum, larger, z, realContext);
+  realSubtract(smaller, z, error, realContext);
+}
+
+
+/**
+ * \brief Add one value to a two-term compensated accumulator.
+ *
+ * Special values use ordinary addition and discard a finite correction once
+ * the main sum becomes non-finite.
+ */
+static void matrixAccumulate(const real_t *value, real_t *sum, real_t *correction, realContext_t *realContext) {
+  REAL_T_PTR(next, 75);
+  REAL_T_PTR(error, 75);
+
+  if(realIsSpecial(value) || realIsSpecial(sum) || realIsSpecial(correction)) {
+    realAdd(sum, value, sum, realContext);
+    realSetZero(correction);
+    return;
+  }
+  matrixTwoSum(sum, value, next, error, realContext);
+  realAdd(correction, error, correction, realContext);
+  realCopy(next, sum);
+}
+
+
+/**
+ * \brief Add a value to a compensated sum and its positive magnitude sum.
+ */
+static void matrixAccumulateValue(const real_t *value, real_t *sum, real_t *correction, real_t *absoluteSum, realContext_t *realContext) {
+  REAL_T_PTR(magnitude, 75);
+
+  if(!realIsSpecial(value)) {
+    realCopy(value, magnitude);
+    realSetPositiveSign(magnitude);
+    realAdd(absoluteSum, magnitude, absoluteSum, realContext);
+  }
+  matrixAccumulate(value, sum, correction, realContext);
+}
+
+
+/**
+ * \brief Accumulate an optionally negated product and its fused residual.
+ *
+ * A product of two Real34 operands has at most 68 coefficient digits.  Its
+ * residual after a p39 product has at most 29 digits and is therefore exact.
+ */
+static void matrixAccumulateProduct(const real_t *a, const real_t *b, bool_t subtract, real_t *sum, real_t *correction, real_t *absoluteSum, realContext_t *realContext) {
+  REAL_T_PTR(product, 75);
+  REAL_T_PTR(residual, 75);
+  REAL_T_PTR(magnitude, 75);
+
+  realMultiply(a, b, product, realContext);
+  if(realIsSpecial(a) || realIsSpecial(b) || realIsSpecial(product)) {
+    if(subtract) {
+      realChangeSign(product);
+    }
+    matrixAccumulate(product, sum, correction, realContext);
+    return;
+  }
+  if(absoluteSum != NULL) {
+    realCopy(product, magnitude);
+    realSetPositiveSign(magnitude);
+    realAdd(absoluteSum, magnitude, absoluteSum, realContext);
+  }
+  realCopy(product, residual);
+  realChangeSign(residual);
+  realFMA(a, b, residual, residual, realContext);
+  if(subtract) {
+    realChangeSign(product);
+    realChangeSign(residual);
+  }
+  matrixAccumulate(product, sum, correction, realContext);
+  matrixAccumulate(residual, sum, correction, realContext);
+}
+
+
+/**
+ * \brief Test whether cancellation merits a p75 accumulator replay.
+ */
+static bool_t matrixNeedsExtendedAccumulator(const real_t *absoluteSum, const real_t *result) {
+  if(realIsZero(absoluteSum) || realIsSpecial(absoluteSum) || realIsSpecial(result)) {
+    return false;
+  }
+  return realIsZero(result) || realGetExponent(absoluteSum) - realGetExponent(result) > 20;
+}
+
+
+/**
+ * \brief Convert a two-term accumulator to one working result.
+ */
+static void matrixFinishAccumulator(const real_t *sum, const real_t *correction, real_t *result, realContext_t *realContext) {
+  realAdd(sum, correction, result, realContext);
+}
+
+
 void multiplyRealMatrix(const real34Matrix_t *matrix, const real34_t *x, real34Matrix_t *res) {
   const uint16_t rows = matrix->header.matrixRows;
   const uint16_t cols = matrix->header.matrixColumns;
@@ -3022,7 +3306,9 @@ void multiplyRealMatrices(const real34Matrix_t *y, const real34Matrix_t *x, real
   const uint16_t iter = y->header.matrixColumns;
   const uint16_t cols = x->header.matrixColumns;
   int32_t i, j, k;
-  real_t sum, prod, p, q;
+  real_t sum, absoluteSum, p, q;
+  realContext_t *dotContext;
+  REAL_T_PTR(correction, 75);
 
   if(y->header.matrixColumns != x->header.matrixRows) {
     res->matrixElements = NULL; // Matrix mismatch
@@ -3033,14 +3319,24 @@ void multiplyRealMatrices(const real34Matrix_t *y, const real34Matrix_t *x, real
   if(realMatrixInit(res, rows, cols)) {
     for(i = 0; i < rows; ++i) {
       for(j = 0; j < cols; ++j) {
-        realSetZero(&sum);
-        realSetZero(&prod);
-        for(k = 0; k < iter; ++k) {
-          real34ToReal(y->matrixElements + (i * iter + k), &p);
-          real34ToReal(x->matrixElements + (k * cols + j), &q);
-          realMultiply(&p, &q, &prod, &ctxtReal39);
-          realAdd(&sum, &prod, &sum, &ctxtReal39);
-        }
+        dotContext = &ctxtReal39;
+        do {
+          realSetZero(&sum);
+          realSetZero(&absoluteSum);
+          realSetZero(correction);
+          for(k = 0; k < iter; ++k) {
+            real34ToReal(y->matrixElements + (i * iter + k), &p);
+            real34ToReal(x->matrixElements + (k * cols + j), &q);
+            matrixAccumulateProduct(&p, &q, false, &sum, correction, &absoluteSum, dotContext);
+          }
+          matrixFinishAccumulator(&sum, correction, &sum, dotContext);
+          if(dotContext == &ctxtReal39 && matrixNeedsExtendedAccumulator(&absoluteSum, &sum)) {
+            dotContext = &ctxtReal75;
+          }
+          else {
+            break;
+          }
+        } while(true);
         realToReal34(&sum, res->matrixElements + (i * cols + j));
       }
     }
@@ -3147,7 +3443,9 @@ void multiplyComplexMatrices(const complex34Matrix_t *y, const complex34Matrix_t
   const uint16_t iter = y->header.matrixColumns;
   const uint16_t cols = x->header.matrixColumns;
   int32_t i, j, k;
-  cplx_t sum, prod, p, q;
+  cplx_t sum, absoluteSum, prod, p, q;
+  realContext_t *dotContext;
+  cplx_t correction;
 
   if(y->header.matrixColumns != x->header.matrixRows) {
     res->matrixElements = NULL; // Matrix mismatch
@@ -3158,19 +3456,40 @@ void multiplyComplexMatrices(const complex34Matrix_t *y, const complex34Matrix_t
   if(complexMatrixInit(res, rows, cols)) {
     for(i = 0; i < rows; ++i) {
       for(j = 0; j < cols; ++j) {
-        realSetZero(&sum.Real);
-        realSetZero(&sum.Imag);
-        realSetZero(&prod.Real);
-        realSetZero(&prod.Imag);
-        for(k = 0; k < iter; ++k) {
-          real34ToReal(VARIABLE_REAL34_DATA(y->matrixElements + (i * iter + k)), &p.Real);
-          real34ToReal(VARIABLE_IMAG34_DATA(y->matrixElements + (i * iter + k)), &p.Imag);
-          real34ToReal(VARIABLE_REAL34_DATA(x->matrixElements + (k * cols + j)), &q.Real);
-          real34ToReal(VARIABLE_IMAG34_DATA(x->matrixElements + (k * cols + j)), &q.Imag);
-          mulComplexComplex(&p, &q, &prod, &ctxtReal39);
-          realAdd(&sum.Real, &prod.Real, &sum.Real, &ctxtReal39);
-          realAdd(&sum.Imag, &prod.Imag, &sum.Imag, &ctxtReal39);
-        }
+        dotContext = &ctxtReal39;
+        do {
+          realSetZero(&sum.Real);
+          realSetZero(&sum.Imag);
+          realSetZero(&absoluteSum.Real);
+          realSetZero(&absoluteSum.Imag);
+          realSetZero(&correction.Real);
+          realSetZero(&correction.Imag);
+          for(k = 0; k < iter; ++k) {
+            real34ToReal(VARIABLE_REAL34_DATA(y->matrixElements + (i * iter + k)), &p.Real);
+            real34ToReal(VARIABLE_IMAG34_DATA(y->matrixElements + (i * iter + k)), &p.Imag);
+            real34ToReal(VARIABLE_REAL34_DATA(x->matrixElements + (k * cols + j)), &q.Real);
+            real34ToReal(VARIABLE_IMAG34_DATA(x->matrixElements + (k * cols + j)), &q.Imag);
+            if(realIsSpecial(&p.Real) || realIsSpecial(&p.Imag) || realIsSpecial(&q.Real) || realIsSpecial(&q.Imag)) {
+              mulComplexComplex(&p, &q, &prod, dotContext);
+              matrixAccumulate(&prod.Real, &sum.Real, &correction.Real, dotContext);
+              matrixAccumulate(&prod.Imag, &sum.Imag, &correction.Imag, dotContext);
+            }
+            else {
+              matrixAccumulateProduct(&p.Real, &q.Real, false, &sum.Real, &correction.Real, &absoluteSum.Real, dotContext);
+              matrixAccumulateProduct(&p.Imag, &q.Imag, true,  &sum.Real, &correction.Real, &absoluteSum.Real, dotContext);
+              matrixAccumulateProduct(&p.Real, &q.Imag, false, &sum.Imag, &correction.Imag, &absoluteSum.Imag, dotContext);
+              matrixAccumulateProduct(&p.Imag, &q.Real, false, &sum.Imag, &correction.Imag, &absoluteSum.Imag, dotContext);
+            }
+          }
+          matrixFinishAccumulator(&sum.Real, &correction.Real, &sum.Real, dotContext);
+          matrixFinishAccumulator(&sum.Imag, &correction.Imag, &sum.Imag, dotContext);
+          if(dotContext == &ctxtReal39 && (matrixNeedsExtendedAccumulator(&absoluteSum.Real, &sum.Real) || matrixNeedsExtendedAccumulator(&absoluteSum.Imag, &sum.Imag))) {
+            dotContext = &ctxtReal75;
+          }
+          else {
+            break;
+          }
+        } while(true);
         realToReal34(&sum.Real, VARIABLE_REAL34_DATA(res->matrixElements + (i * cols + j)));
         realToReal34(&sum.Imag, VARIABLE_IMAG34_DATA(res->matrixElements + (i * cols + j)));
       }
@@ -3186,19 +3505,81 @@ void multiplyComplexMatrices(const complex34Matrix_t *y, const complex34Matrix_t
 }
 
 
+/**
+ * \brief Raise a finite value in [0,1] to a positive integer power.
+ */
+static void matrixPositiveIntegerPower(const real_t *base, uint16_t exponent, real_t *result, realContext_t *realContext) {
+  REAL_T_PTR(factor, 75);
+  REAL_T_PTR(product, 75);
+
+  realCopy(base, factor);
+  realSetOne(result);
+  while(exponent != 0) {
+    if(exponent & 1) {
+      realMultiply(result, factor, product, realContext);
+      realCopy(product, result);
+    }
+    exponent >>= 1;
+    if(exponent != 0) {
+      realMultiply(factor, factor, product, realContext);
+      realCopy(product, factor);
+    }
+  }
+}
+
+
+/**
+ * \brief Take the positive p-th root used to close a scaled matrix norm.
+ */
+static void matrixPositiveIntegerRoot(const real_t *value, const real_t *pReal, uint16_t pParam, real_t *result, realContext_t *realContext) {
+  if(pParam == 1) {
+    realCopy(value, result);
+  }
+  else if(pParam == 2) {
+    realSquareRoot(value, result, realContext);
+  }
+  else {
+    WP34S_Ln(value, result, realContext);
+    realDivide(result, pReal, result, realContext);
+    realExp(result, result, realContext);
+  }
+}
+
+
 /* Euclidean (Frobenius) norm */
 static void _euclideanNormRealMatrix(const real34Matrix_t *matrix, uint16_t pParam, real_t *res, realContext_t *realContext) {
-  real_t elem, pReal, pInv;
-  uInt32ToReal(pParam, &pReal);
-  realDivide(const_1, &pReal, &pInv, realContext);
+  REAL_T_PTR(elem, 75);
+  REAL_T_PTR(scale, 75);
+  REAL_T_PTR(pReal, 75);
+
+  realSetZero(scale);
+  for(int i = 0; i < matrix->header.matrixRows * matrix->header.matrixColumns; ++i) {
+    real34ToReal(matrix->matrixElements + i, elem);
+    realSetPositiveSign(elem);
+    if(realIsNaN(elem)) {
+      realCopy(elem, res);
+      return;
+    }
+    if(realCompareGreaterThan(elem, scale)) {
+      realCopy(elem, scale);
+    }
+  }
+  if(realIsInfinite(scale) || realIsZero(scale)) {
+    realCopy(scale, res);
+    return;
+  }
+
+  uInt32ToReal(pParam, pReal);
   realSetZero(res);
   for(int i = 0; i < matrix->header.matrixRows * matrix->header.matrixColumns; ++i) {
-    real34ToReal(matrix->matrixElements + i, &elem);
-    realSetPositiveSign(&elem);
-    realPower(&elem, &pReal, &elem, realContext);
-    realAdd(res, &elem, res, realContext);
+    real34ToReal(matrix->matrixElements + i, elem);
+    realSetPositiveSign(elem);
+    realDivide(elem, scale, elem, realContext);
+    matrixPositiveIntegerPower(elem, pParam, elem, realContext);
+    realAdd(res, elem, res, realContext);
   }
-  realPower(res, &pInv, res, realContext);
+  matrixPositiveIntegerRoot(res, pReal, pParam, res, realContext);
+  realMultiply(scale, res, res, realContext);
 }
 
 
@@ -3211,20 +3592,42 @@ void euclideanNormRealMatrix(const real34Matrix_t *matrix, uint16_t pParam, real
 
 
 void euclideanNormComplexMatrix(const complex34Matrix_t *matrix, uint16_t pParam, real34_t *res) {
-  real_t pReal, pInv, sum;
   cplx_t elem;
-  uInt32ToReal(pParam, &pReal);
-  realDivide(const_1, &pReal, &pInv, &ctxtReal39);
-  realSetZero(&sum);
+  REAL_T_PTR(scale, 75);
+  REAL_T_PTR(pReal, 75);
+  REAL_T_PTR(sum, 75);
+
+  realSetZero(scale);
   for(int i = 0; i < matrix->header.matrixRows * matrix->header.matrixColumns; ++i) {
     real34ToReal(VARIABLE_REAL34_DATA(matrix->matrixElements + i), &elem.Real);
     real34ToReal(VARIABLE_IMAG34_DATA(matrix->matrixElements + i), &elem.Imag);
     complexMagnitude(&elem, &elem.Real, &ctxtReal39);
-    realPower(&elem.Real, &pReal, &elem.Real, &ctxtReal39);
-    realAdd(&sum, &elem.Real, &sum, &ctxtReal39);
+    if(realIsNaN(&elem.Real)) {
+      realToReal34(&elem.Real, res);
+      return;
+    }
+    if(realCompareGreaterThan(&elem.Real, scale)) {
+      realCopy(&elem.Real, scale);
+    }
   }
-  realPower(&sum, &pInv, &sum, &ctxtReal39);
-  realToReal34(&sum, res);
+  if(realIsInfinite(scale) || realIsZero(scale)) {
+    realToReal34(scale, res);
+    return;
+  }
+
+  uInt32ToReal(pParam, pReal);
+  realSetZero(sum);
+  for(int i = 0; i < matrix->header.matrixRows * matrix->header.matrixColumns; ++i) {
+    real34ToReal(VARIABLE_REAL34_DATA(matrix->matrixElements + i), &elem.Real);
+    real34ToReal(VARIABLE_IMAG34_DATA(matrix->matrixElements + i), &elem.Imag);
+    complexMagnitude(&elem, &elem.Real, &ctxtReal39);
+    realDivide(&elem.Real, scale, &elem.Real, &ctxtReal39);
+    matrixPositiveIntegerPower(&elem.Real, pParam, &elem.Real, &ctxtReal39);
+    realAdd(sum, &elem.Real, sum, &ctxtReal39);
+  }
+  matrixPositiveIntegerRoot(sum, pReal, pParam, sum, &ctxtReal39);
+  realMultiply(scale, sum, sum, &ctxtReal39);
+  realToReal34(sum, res);
 }
 
 
@@ -3242,17 +3645,27 @@ uint16_t realVectorSize(const real34Matrix_t *matrix) {
 static void _dotRealVectors(const real34Matrix_t *y, const real34Matrix_t *x, real_t *res, realContext_t *realContext) {
   const uint16_t elements = realVectorSize(y);
   int32_t i;
-  real_t sum, p, q;
+  real_t sum, absoluteSum, p, q;
+  realContext_t *dotContext = realContext;
+  REAL_T_PTR(correction, 75);
 
-  realSetZero(&sum);
-  for(i = 0; i < elements; ++i) {
-    real34ToReal(y->matrixElements + i, &p);
-    real34ToReal(x->matrixElements + i, &q);
-    real_t temp_pq;
-    realFMA(&p, &q, &sum, &temp_pq, realContext);
-    realCopy(&temp_pq, &sum);
-  }
-  realCopy(&sum, res);
+  do {
+    realSetZero(&sum);
+    realSetZero(&absoluteSum);
+    realSetZero(correction);
+    for(i = 0; i < elements; ++i) {
+      real34ToReal(y->matrixElements + i, &p);
+      real34ToReal(x->matrixElements + i, &q);
+      matrixAccumulateProduct(&p, &q, false, &sum, correction, &absoluteSum, dotContext);
+    }
+    matrixFinishAccumulator(&sum, correction, res, dotContext);
+    if(dotContext->digits <= 39 && matrixNeedsExtendedAccumulator(&absoluteSum, res)) {
+      dotContext = &ctxtReal75;
+    }
+    else {
+      break;
+    }
+  } while(true);
 }
 
 
@@ -3287,19 +3700,19 @@ void crossRealVectors(const real34Matrix_t *y, const real34Matrix_t *x, real34Ma
   real34ToReal(elementsX >= 3 ? x->matrixElements + 2 : const34_0, &b3);
 
   if(realMatrixInit(res, 1, 3)) {
-    realMultiply(&a2, &b3, &p, &ctxtReal39);
-    realMultiply(&a3, &b2, &q, &ctxtReal39);
-    realSubtract(&p, &q, &p, &ctxtReal39);
+    realCopy(&b2, &q);
+    realChangeSign(&q);
+    dotCplx(&a2, &a3, &b3, &q, &p, &ctxtReal39);
     realToReal34(&p, res->matrixElements);
 
-    realMultiply(&a3, &b1, &p, &ctxtReal39);
-    realMultiply(&a1, &b3, &q, &ctxtReal39);
-    realSubtract(&p, &q, &p, &ctxtReal39);
+    realCopy(&b3, &q);
+    realChangeSign(&q);
+    dotCplx(&a3, &a1, &b1, &q, &p, &ctxtReal39);
     realToReal34(&p, res->matrixElements + 1);
 
-    realMultiply(&a1, &b2, &p, &ctxtReal39);
-    realMultiply(&a2, &b1, &q, &ctxtReal39);
-    realSubtract(&p, &q, &p, &ctxtReal39);
+    realCopy(&b1, &q);
+    realChangeSign(&q);
+    dotCplx(&a1, &a2, &b2, &q, &p, &ctxtReal39);
     realToReal34(&p, res->matrixElements + 2);
   }
   else {
@@ -3317,10 +3730,66 @@ uint16_t complexVectorSize(const complex34Matrix_t *matrix) {
 }
 
 
+/**
+ * \brief Evaluate the difference of two complex products with compensated component sums.
+ *
+ * P39 is used first. A component that loses more than twenty decimal places is evaluated again at p75.
+ *
+ * \param[in] a1 First left factor.
+ * \param[in] b1 First right factor.
+ * \param[in] a2 Second left factor.
+ * \param[in] b2 Second right factor.
+ * \param[out] res Difference.
+ */
+static void matrixComplexProductDifference(const cplx_t *a1, const cplx_t *b1, const cplx_t *a2, const cplx_t *b2, cplx_t *res) {
+  cplx_t correction, second, sum, absoluteSum;
+  realContext_t *workContext = &ctxtReal39;
+
+  if(realIsSpecial(&a1->Real) || realIsSpecial(&a1->Imag) || realIsSpecial(&b1->Real) || realIsSpecial(&b1->Imag)
+     || realIsSpecial(&a2->Real) || realIsSpecial(&a2->Imag) || realIsSpecial(&b2->Real) || realIsSpecial(&b2->Imag)) {
+    mulComplexComplex(a1, b1, res, &ctxtReal39);
+    mulComplexComplex(a2, b2, &second, &ctxtReal39);
+    realSubtract(&res->Real, &second.Real, &res->Real, &ctxtReal39);
+    realSubtract(&res->Imag, &second.Imag, &res->Imag, &ctxtReal39);
+    return;
+  }
+
+  do {
+    realSetZero(&sum.Real);
+    realSetZero(&sum.Imag);
+    realSetZero(&absoluteSum.Real);
+    realSetZero(&absoluteSum.Imag);
+    realSetZero(&correction.Real);
+    realSetZero(&correction.Imag);
+
+    matrixAccumulateProduct(&a1->Real, &b1->Real, false, &sum.Real, &correction.Real, &absoluteSum.Real, workContext);
+    matrixAccumulateProduct(&a1->Imag, &b1->Imag, true,  &sum.Real, &correction.Real, &absoluteSum.Real, workContext);
+    matrixAccumulateProduct(&a2->Real, &b2->Real, true,  &sum.Real, &correction.Real, &absoluteSum.Real, workContext);
+    matrixAccumulateProduct(&a2->Imag, &b2->Imag, false, &sum.Real, &correction.Real, &absoluteSum.Real, workContext);
+
+    matrixAccumulateProduct(&a1->Real, &b1->Imag, false, &sum.Imag, &correction.Imag, &absoluteSum.Imag, workContext);
+    matrixAccumulateProduct(&a1->Imag, &b1->Real, false, &sum.Imag, &correction.Imag, &absoluteSum.Imag, workContext);
+    matrixAccumulateProduct(&a2->Real, &b2->Imag, true,  &sum.Imag, &correction.Imag, &absoluteSum.Imag, workContext);
+    matrixAccumulateProduct(&a2->Imag, &b2->Real, true,  &sum.Imag, &correction.Imag, &absoluteSum.Imag, workContext);
+
+    matrixFinishAccumulator(&sum.Real, &correction.Real, &res->Real, workContext);
+    matrixFinishAccumulator(&sum.Imag, &correction.Imag, &res->Imag, workContext);
+    if(workContext == &ctxtReal39 && (matrixNeedsExtendedAccumulator(&absoluteSum.Real, &res->Real) || matrixNeedsExtendedAccumulator(&absoluteSum.Imag, &res->Imag))) {
+      workContext = &ctxtReal75;
+    }
+    else {
+      break;
+    }
+  } while(true);
+}
+
+
 void dotComplexVectors(const complex34Matrix_t *y, const complex34Matrix_t *x, real34_t *res_r, real34_t *res_i) {
   const uint16_t elements = complexVectorSize(y);
   int32_t i;
-  cplx_t sum, prod, p, q;
+  cplx_t sum, absoluteSum, prod, p, q;
+  realContext_t *dotContext = &ctxtReal39;
+  cplx_t correction;
 
   if((complexVectorSize(y) == 0) || (complexVectorSize(x) == 0) || (complexVectorSize(y) != complexVectorSize(x))) {
     realToReal34(const_NaN, res_r);
@@ -3328,19 +3797,39 @@ void dotComplexVectors(const complex34Matrix_t *y, const complex34Matrix_t *x, r
     return;
   }
 
-  realSetZero(&sum.Real);
-  realSetZero(&sum.Imag);
-  realSetZero(&prod.Real);
-  realSetZero(&prod.Imag);
-  for(i = 0; i < elements; ++i) {
-    real34ToReal(VARIABLE_REAL34_DATA(y->matrixElements + i), &p.Real);
-    real34ToReal(VARIABLE_IMAG34_DATA(y->matrixElements + i), &p.Imag);
-    real34ToReal(VARIABLE_REAL34_DATA(x->matrixElements + i), &q.Real);
-    real34ToReal(VARIABLE_IMAG34_DATA(x->matrixElements + i), &q.Imag);
-    mulComplexComplex(&p, &q, &prod, &ctxtReal39);
-    realAdd(&sum.Real, &prod.Real, &sum.Real, &ctxtReal39);
-    realAdd(&sum.Imag, &prod.Imag, &sum.Imag, &ctxtReal39);
-  }
+  do {
+    realSetZero(&sum.Real);
+    realSetZero(&sum.Imag);
+    realSetZero(&absoluteSum.Real);
+    realSetZero(&absoluteSum.Imag);
+    realSetZero(&correction.Real);
+    realSetZero(&correction.Imag);
+    for(i = 0; i < elements; ++i) {
+      real34ToReal(VARIABLE_REAL34_DATA(y->matrixElements + i), &p.Real);
+      real34ToReal(VARIABLE_IMAG34_DATA(y->matrixElements + i), &p.Imag);
+      real34ToReal(VARIABLE_REAL34_DATA(x->matrixElements + i), &q.Real);
+      real34ToReal(VARIABLE_IMAG34_DATA(x->matrixElements + i), &q.Imag);
+      if(realIsSpecial(&p.Real) || realIsSpecial(&p.Imag) || realIsSpecial(&q.Real) || realIsSpecial(&q.Imag)) {
+        mulComplexComplex(&p, &q, &prod, dotContext);
+        matrixAccumulate(&prod.Real, &sum.Real, &correction.Real, dotContext);
+        matrixAccumulate(&prod.Imag, &sum.Imag, &correction.Imag, dotContext);
+      }
+      else {
+        matrixAccumulateProduct(&p.Real, &q.Real, false, &sum.Real, &correction.Real, &absoluteSum.Real, dotContext);
+        matrixAccumulateProduct(&p.Imag, &q.Imag, true,  &sum.Real, &correction.Real, &absoluteSum.Real, dotContext);
+        matrixAccumulateProduct(&p.Real, &q.Imag, false, &sum.Imag, &correction.Imag, &absoluteSum.Imag, dotContext);
+        matrixAccumulateProduct(&p.Imag, &q.Real, false, &sum.Imag, &correction.Imag, &absoluteSum.Imag, dotContext);
+      }
+    }
+    matrixFinishAccumulator(&sum.Real, &correction.Real, &sum.Real, dotContext);
+    matrixFinishAccumulator(&sum.Imag, &correction.Imag, &sum.Imag, dotContext);
+    if(dotContext == &ctxtReal39 && (matrixNeedsExtendedAccumulator(&absoluteSum.Real, &sum.Real) || matrixNeedsExtendedAccumulator(&absoluteSum.Imag, &sum.Imag))) {
+      dotContext = &ctxtReal75;
+    }
+    else {
+      break;
+    }
+  } while(true);
   realToReal34(&sum.Real, res_r);
   realToReal34(&sum.Imag, res_i);
 }
@@ -3349,7 +3838,7 @@ void dotComplexVectors(const complex34Matrix_t *y, const complex34Matrix_t *x, r
 void crossComplexVectors(const complex34Matrix_t *y, const complex34Matrix_t *x, complex34Matrix_t *res) {
   const uint16_t elementsY = complexVectorSize(y);
   const uint16_t elementsX = complexVectorSize(x);
-  cplx_t a1, a2, a3, b1, b2, b3, p, q;
+  cplx_t a1, a2, a3, b1, b2, b3, p;
 
   if((elementsY == 0) || (elementsX == 0) || (elementsY > 3) || (elementsX > 3)) {
     return; // Not a vector or mismatched
@@ -3370,21 +3859,15 @@ void crossComplexVectors(const complex34Matrix_t *y, const complex34Matrix_t *x,
   real34ToReal(elementsX >= 3 ? VARIABLE_IMAG34_DATA(x->matrixElements + 2) : const34_0, &b3.Imag);
 
   if(complexMatrixInit(res, 1, 3)) {
-    mulComplexComplex(&a2, &b3, &p, &ctxtReal39);
-    mulComplexComplex(&a3, &b2, &q, &ctxtReal39);
-    realSubtract(&p.Real, &q.Real, &p.Real, &ctxtReal39), realSubtract(&p.Imag, &q.Imag, &p.Imag, &ctxtReal39);
+    matrixComplexProductDifference(&a2, &b3, &a3, &b2, &p);
     realToReal34(&p.Real, VARIABLE_REAL34_DATA(res->matrixElements));
     realToReal34(&p.Imag, VARIABLE_IMAG34_DATA(res->matrixElements));
 
-    mulComplexComplex(&a3, &b1, &p, &ctxtReal39);
-    mulComplexComplex(&a1, &b3, &q, &ctxtReal39);
-    realSubtract(&p.Real, &q.Real, &p.Real, &ctxtReal39), realSubtract(&p.Imag, &q.Imag, &p.Imag, &ctxtReal39);
+    matrixComplexProductDifference(&a3, &b1, &a1, &b3, &p);
     realToReal34(&p.Real, VARIABLE_REAL34_DATA(res->matrixElements + 1));
     realToReal34(&p.Imag, VARIABLE_IMAG34_DATA(res->matrixElements + 1));
 
-    mulComplexComplex(&a1, &b2, &p, &ctxtReal39);
-    mulComplexComplex(&a2, &b1, &q, &ctxtReal39);
-    realSubtract(&p.Real, &q.Real, &p.Real, &ctxtReal39), realSubtract(&p.Imag, &q.Imag, &p.Imag, &ctxtReal39);
+    matrixComplexProductDifference(&a1, &b2, &a2, &b1, &p);
     realToReal34(&p.Real, VARIABLE_REAL34_DATA(res->matrixElements + 2));
     realToReal34(&p.Imag, VARIABLE_IMAG34_DATA(res->matrixElements + 2));
   }
@@ -3398,26 +3881,84 @@ void crossComplexVectors(const complex34Matrix_t *y, const complex34Matrix_t *x,
 }
 
 
-void vectorAngle(const real34Matrix_t *y, const real34Matrix_t *x, real34_t *radians) {
+/**
+ * \brief Calculate one compensated component of a real-vector cross product.
+ */
+static void matrixRealVectorCrossComponent(const real34_t *a, const real34_t *b, const real34_t *c, const real34_t *d, real_t *component) {
+  REAL_T_PTR(aReal, 39);
+  REAL_T_PTR(bReal, 39);
+  REAL_T_PTR(cReal, 39);
+  REAL_T_PTR(dReal, 39);
+
+  real34ToReal(a, aReal);
+  real34ToReal(b, bReal);
+  real34ToReal(c, cReal);
+  real34ToReal(d, dReal);
+  if(realIsSpecial(aReal) || realIsSpecial(bReal) || realIsSpecial(cReal) || realIsSpecial(dReal)) {
+    realSetNaN(component);
+    return;
+  }
+  realChangeSign(dReal);
+  dotCplx(aReal, bReal, cReal, dReal, component, &ctxtReal39);
+}
+
+
+/**
+ * \brief Calculate the magnitude of a two- or three-dimensional real-vector cross product.
+ *
+ * Each component uses the compensated two-product kernel at p39.  Keeping the components wide preserves a small angle which would disappear if a cross product
+ * matrix were converted to Real34 before its norm was calculated.
+ */
+static void matrixRealVectorCrossMagnitude(const real34Matrix_t *y, const real34Matrix_t *x, real_t *magnitude) {
   const uint16_t elements = realVectorSize(y);
-  real_t a, b;
+  cplx_t c;
+
+  if(elements == 2) {
+    matrixRealVectorCrossComponent(y->matrixElements, y->matrixElements + 1, x->matrixElements + 1, x->matrixElements, magnitude);
+    realSetPositiveSign(magnitude);
+    return;
+  }
+
+  matrixRealVectorCrossComponent(y->matrixElements + 1, y->matrixElements + 2, x->matrixElements + 2, x->matrixElements + 1, &c.Real);
+  matrixRealVectorCrossComponent(y->matrixElements + 2, y->matrixElements,     x->matrixElements,     x->matrixElements + 2, &c.Imag);
+  complexMagnitude(&c, &c.Real, &ctxtReal39);
+  matrixRealVectorCrossComponent(y->matrixElements,     y->matrixElements + 1, x->matrixElements + 1, x->matrixElements,     &c.Imag);
+  complexMagnitude(&c, magnitude, &ctxtReal39);
+}
+
+
+/**
+ * \brief Calculate the angle between two real vectors in radians.
+ *
+ * \param[in] y A two- or three-dimensional Real34 vector.
+ * \param[in] x A Real34 vector with the same dimension as y.
+ * \param[out] radians The p39 radian result, or NaN for invalid vectors.
+ */
+void vectorAngle(const real34Matrix_t *y, const real34Matrix_t *x, real_t *radians) {
+  const uint16_t elements = realVectorSize(y);
+  REAL_T_PTR(crossMagnitude, 39);
+  REAL_T_PTR(dot, 75);
 
   if((elements == 0) || (realVectorSize(x) == 0) || (elements != realVectorSize(x))) {
-    realToReal34(const_NaN, radians); // Not a vector or mismatched
+    realSetNaN(radians); // Not a vector or mismatched
     return;
   }
 
   if(elements == 2 || elements == 3) {
-    _dotRealVectors(y, x, &a, &ctxtReal39);
-    _euclideanNormRealMatrix(y, 2, &b, &ctxtReal39);
-    realDivide(&a, &b, &a, &ctxtReal39);
-    _euclideanNormRealMatrix(x, 2, &b, &ctxtReal39);
-    realDivide(&a, &b, &a, &ctxtReal39);
-    C47_WP34S_Acos(&a, &a, &ctxtReal39);
-    realToReal34(&a, radians);
+    matrixRealVectorCrossMagnitude(y, x, crossMagnitude);
+    if(realIsNaN(crossMagnitude)) {
+      realCopy(crossMagnitude, radians);
+      return;
+    }
+    _dotRealVectors(y, x, dot, &ctxtReal39);
+    if(realIsZero(crossMagnitude) && realIsZero(dot)) {
+      realSetNaN(radians);
+      return;
+    }
+    C47_WP34S_Atan2(crossMagnitude, dot, radians, &ctxtReal39);
   }
   else {
-    realToReal34(const_NaN, radians);
+    realSetNaN(radians);
   }
 }
 
@@ -3426,7 +3967,7 @@ void vectorAngle(const real34Matrix_t *y, const real34Matrix_t *x, real34_t *rad
 void WP34S_LU_decomposition(const real34Matrix_t *matrix, real34Matrix_t *lu, uint16_t *p) {
   int i, j, k;
   int pvt;
-  real_t max, t, u;
+  real_t max, t, u, tolerance;
   real_t *tmpMat;
 
   const uint16_t m = matrix->header.matrixRows;
@@ -3446,6 +3987,8 @@ void WP34S_LU_decomposition(const real34Matrix_t *matrix, real34Matrix_t *lu, ui
     }
 
     if(lu->matrixElements) {
+      realCopy(const_1, &tolerance);
+      tolerance.exponent = 2 - ctxtReal75.digits;
       for(i = 0; i < n; i++) {
         for(j = 0; j < n; j++) {
           real34ToReal(lu->matrixElements + (i * n + j), &tmpMat[i * n + j]);
@@ -3490,7 +4033,7 @@ void WP34S_LU_decomposition(const real34Matrix_t *matrix, real34Matrix_t *lu, ui
         for(i = k + 1; i < n; i++) {
           realCopy(&tmpMat[k * n + k], &t);
           realCopy(&tmpMat[i * n + k], &u);
-          realDivide(&u, &t, &max, &ctxtReal39);
+          realDivide(&u, &t, &max, &ctxtReal75);
           realCopy(&max, &tmpMat[i * n + k]);
         }
         /* Update the upper triangular elements */
@@ -3498,11 +4041,11 @@ void WP34S_LU_decomposition(const real34Matrix_t *matrix, real34Matrix_t *lu, ui
           for(j = k + 1; j < n; j++) {
             realCopy(&tmpMat[i * n + k], &t);
             realCopy(&tmpMat[k * n + j], &u);
-            realMultiply(&t, &u, &max, &ctxtReal39);
+            realMultiply(&t, &u, &max, &ctxtReal75);
             realCopy(&tmpMat[i * n + j], &t);
-            realSubtract(&t, &max, &u, &ctxtReal39);
-            realDivide(&u, &t, &max, &ctxtReal39); // condition number
-            if(realCompareAbsLessThan(&max, const_1e_37)) {
+            realSubtract(&t, &max, &u, &ctxtReal75);
+            realDivide(&u, &t, &max, &ctxtReal75); // condition number
+            if(realCompareAbsLessThan(&max, &tolerance)) {
               realSetZero(&tmpMat[i * n + j]); // prevent ill-conditionedness (likely singular)
             }
             else {
@@ -3545,11 +4088,13 @@ void WP34S_LU_decomposition(const real34Matrix_t *matrix, real34Matrix_t *lu, ui
 static bool_t luCpxMat(cplx_t *tmpMat, uint16_t size, uint16_t *p, realContext_t *realContext) {
   int i, j, k;
   int pvt;
-  real_t max, t, u, v;
-  cplx_t prod;
+  real_t max, t, u, tolerance;
+  cplx_t prod, previous;
 
   const uint16_t n = size;
 
+  realCopy(const_1, &tolerance);
+  tolerance.exponent = 2 - realContext->digits;
   for(k = 0; k < n; k++) {
     /* Find the pivot row */
     pvt = k;
@@ -3568,12 +4113,12 @@ static bool_t luCpxMat(cplx_t *tmpMat, uint16_t size, uint16_t *p, realContext_t
     /* pivot if required */
     if(pvt != k) {
       for(i = 0; i < n; i++) {
-        realCopy(&tmpMat[k   * n + i].Real, &t                            );
+        realCopy(&tmpMat[k   * n + i].Real, &t                        );
         realCopy(&tmpMat[pvt * n + i].Real, &tmpMat[k   * n + i].Real);
-        realCopy(&t,                             &tmpMat[pvt * n + i].Real);
-        realCopy(&tmpMat[k   * n + i].Imag, &t                            );
+        realCopy(&t,                        &tmpMat[pvt * n + i].Real);
+        realCopy(&tmpMat[k   * n + i].Imag, &t                        );
         realCopy(&tmpMat[pvt * n + i].Imag, &tmpMat[k   * n + i].Imag);
-        realCopy(&t,                             &tmpMat[pvt * n + i].Imag);
+        realCopy(&t,                        &tmpMat[pvt * n + i].Imag);
       }
     }
 
@@ -3590,16 +4135,15 @@ static bool_t luCpxMat(cplx_t *tmpMat, uint16_t size, uint16_t *p, realContext_t
     for(i = k + 1; i < n; i++) {
       for(j = k + 1; j < n; j++) {
         mulComplexComplex(&tmpMat[i * n + k], &tmpMat[k * n + j], &prod, realContext);
-        realCopy(&tmpMat[i * n + j].Real, &v);
-        realCopy(&tmpMat[i * n + j].Imag, &max);
-        realSubtract(&v,   &prod.Real, &tmpMat[i * n + j].Real, realContext);
-        realSubtract(&max, &prod.Imag, &tmpMat[i * n + j].Imag, realContext);
-        realDivide(&tmpMat[i * n + j].Real, &v,   &t, &ctxtReal39); // condition number
-        realDivide(&tmpMat[i * n + j].Imag, &max, &u, &ctxtReal39);
-        if(realCompareAbsLessThan(&t, const_1e_37)) {
-          realSetZero(&tmpMat[i * n + j].Real); // prevent ill-conditionedness
-        }
-        if(realCompareAbsLessThan(&u, const_1e_37)) {
+        realCopy(&tmpMat[i * n + j].Real, &previous.Real);
+        realCopy(&tmpMat[i * n + j].Imag, &previous.Imag);
+        realSubtract(&previous.Real, &prod.Real, &tmpMat[i * n + j].Real, realContext);
+        realSubtract(&previous.Imag, &prod.Imag, &tmpMat[i * n + j].Imag, realContext);
+        complexMagnitude(&tmpMat[i * n + j], &t, realContext);
+        complexMagnitude(&previous, &u, realContext);
+        realDivide(&t, &u, &t, realContext); // condition number
+        if(realCompareAbsLessThan(&t, &tolerance)) {
+          realSetZero(&tmpMat[i * n + j].Real);      // prevent ill-conditionedness
           realSetZero(&tmpMat[i * n + j].Imag);
         }
       }
@@ -3638,7 +4182,7 @@ void complex_LU_decomposition(const complex34Matrix_t *matrix, complex34Matrix_t
         }
       }
 
-      if(luCpxMat(tmpMat, n, p, &ctxtReal39)) {
+      if(luCpxMat(tmpMat, n, p, &ctxtReal75)) {
         for(i = 0; i < n; i++) {
           for(j = 0; j < n; j++) {
             realToReal34(&tmpMat[i * n + j].Real, VARIABLE_REAL34_DATA(lu->matrixElements + (i * n + j)));
@@ -3809,13 +4353,17 @@ void detRealMatrix(const real34Matrix_t *matrix, real34_t *res) {
     realToReal34(const_NaN, res);
     return;
   }
+  if(n == 1) {
+    real34Copy(matrix->matrixElements, res);
+    return;
+  }
 
   if((lu = allocC47Blocks(n * n * REAL_SIZE_IN_BLOCKS(75) * 2))) {
     for(int i = 0; i < n * n; ++i) {
       real34ToReal(matrix->matrixElements + i, &lu[i].Real);
       realSetZero(&lu[i].Imag);
     }
-    detCpxMat(lu, n, &det, &ctxtReal51);
+    detCpxMat(lu, n, &det, &ctxtReal75);
     freeC47Blocks(lu, n * n * REAL_SIZE_IN_BLOCKS(75) * 2);
     realToReal34(&det.Real, res);
   }
@@ -3840,13 +4388,18 @@ void detComplexMatrix(const complex34Matrix_t *matrix, real34_t *res_r, real34_t
     realToReal34(const_NaN, res_i);
     return;
   }
+  if(n == 1) {
+    real34Copy(VARIABLE_REAL34_DATA(matrix->matrixElements), res_r);
+    real34Copy(VARIABLE_IMAG34_DATA(matrix->matrixElements), res_i);
+    return;
+  }
 
   if((lu = allocC47Blocks(n * n * REAL_SIZE_IN_BLOCKS(75) * 2))) {
     for(int i = 0; i < n * n; ++i) {
       real34ToReal(VARIABLE_REAL34_DATA(matrix->matrixElements + i), &lu[i].Real);
       real34ToReal(VARIABLE_IMAG34_DATA(matrix->matrixElements + i), &lu[i].Imag);
     }
-    detCpxMat(lu, n, &det, &ctxtReal51);
+    detCpxMat(lu, n, &det, &ctxtReal75);
     freeC47Blocks(lu, n * n * REAL_SIZE_IN_BLOCKS(75) * 2);
     realToReal34(&det.Real, res_r);
     realToReal34(&det.Imag, res_i);
@@ -4040,7 +4593,7 @@ void invertRealMatrix(const real34Matrix_t *matrix, real34Matrix_t *res) {
       }
     }
 
-    if(invCpxMat(tmpMat, n, &ctxtReal39)) {
+    if(invCpxMat(tmpMat, n, n == 1 ? &ctxtReal39 : &ctxtReal75)) {
       if(matrix != res) {
         copyRealMatrix(matrix, res);
       }
@@ -4419,6 +4972,60 @@ static bool_t verifySqrtMatrix(const real34Matrix_t *inputReal,    const real34M
 }
 
 
+/**
+ * \brief Evaluate the principal square root of a symmetric positive-semidefinite 2 by 2 real matrix.
+ *
+ * For A with determinant d, the result is (A + sqrt(d) I) / sqrt(trace(A) + 2 sqrt(d)).
+ *
+ * \param[in] matrix Input matrix.
+ * \param[out] res Result matrix.
+ * \return True when the direct formula is applicable and storage succeeds.
+ */
+static bool_t sqrtSymmetricRealMatrix2x2(const real34Matrix_t *matrix, real34Matrix_t *res) {
+  real_t a, b, d, determinant, negativeB, rootDeterminant, denominator, value;
+
+  if(!real34CompareEqual(matrix->matrixElements + 1, matrix->matrixElements + 2)) {
+    return false;
+  }
+
+  real34ToReal(matrix->matrixElements, &a);
+  real34ToReal(matrix->matrixElements + 1, &b);
+  real34ToReal(matrix->matrixElements + 3, &d);
+  if(realIsNegative(&a) || realIsNegative(&d) || realIsSpecial(&a) || realIsSpecial(&b) || realIsSpecial(&d)) {
+    return false;
+  }
+
+  realCopy(&b, &negativeB);
+  realChangeSign(&negativeB);
+  dotCplx(&a, &b, &d, &negativeB, &determinant, &ctxtReal39);
+  if(realIsNegative(&determinant) || realIsSpecial(&determinant)) {
+    return false;
+  }
+  realSquareRoot(&determinant, &rootDeterminant, &ctxtReal39);
+  realAdd(&a, &d, &denominator, &ctxtReal39);
+  realAdd(&rootDeterminant, &rootDeterminant, &value, &ctxtReal39);
+  realAdd(&denominator, &value, &denominator, &ctxtReal39);
+  if(!realCompareGreaterThan(&denominator, const_0)) {
+    return false;
+  }
+  realSquareRoot(&denominator, &denominator, &ctxtReal39);
+  if(!realMatrixInit(res, 2, 2)) {
+    return false;
+  }
+
+  realAdd(&a, &rootDeterminant, &value, &ctxtReal39);
+  realDivide(&value, &denominator, &value, &ctxtReal39);
+  realToReal34(&value, res->matrixElements);
+  realDivide(&b, &denominator, &value, &ctxtReal39);
+  realToReal34(&value, res->matrixElements + 1);
+  realToReal34(&value, res->matrixElements + 2);
+  realAdd(&d, &rootDeterminant, &value, &ctxtReal39);
+  realDivide(&value, &denominator, &value, &ctxtReal39);
+  realToReal34(&value, res->matrixElements + 3);
+  return true;
+}
+
+
 
 // Compute Y such that Y*Y == matrix. Matrix must be square. On failure res->matrixElements is NULL. Fast paths handle 1x1 and diagonal inputs;
 // otherwise dispatches to the eigendecomposition or Denman-Beavers iteration based on MATRIX_SQRT_USE_EIGEN == 1 or 0.
@@ -4455,6 +5062,13 @@ void sqrtRealMatrix(const real34Matrix_t *matrix, real34Matrix_t *res) {
       }
       realSquareRoot(&a, &a, &ctxtReal39);
       realToReal34(&a, res->matrixElements + (i * n + i));
+    }
+    return;
+  }
+
+  if(n == 2 && sqrtSymmetricRealMatrix2x2(matrix, res)) {
+    if(!verifySqrtMatrix(matrix, res, NULL, NULL)) {
+      goto fail;
     }
     return;
   }
@@ -4743,7 +5357,7 @@ void invertComplexMatrix(const complex34Matrix_t *matrix, complex34Matrix_t *res
       }
     }
 
-    if(invCpxMat(tmpMat, n, &ctxtReal39)) {
+    if(invCpxMat(tmpMat, n, n == 1 ? &ctxtReal39 : &ctxtReal75)) {
       if(matrix != res) {
         copyComplexMatrix(matrix, res);
       }
@@ -5398,6 +6012,57 @@ static bool_t isProblematicMatrix(const cplx_t *matrix, uint16_t size) {
 }
 
 
+/**
+ * scaleEigenMatrix - multiply every finite component by one common exact decimal power so the absolute QR tolerances are relative to the largest input component.
+ */
+static int32_t scaleEigenMatrix(cplx_t *matrix, uint16_t size) {
+  int32_t scale = -999999;
+
+  for(uint32_t i = 0; i < (uint32_t)size * size; i++) {
+    if(realIsSpecial(&matrix[i].Real) || realIsSpecial(&matrix[i].Imag)) {
+      return 0;
+    }
+    if(!realIsZero(&matrix[i].Real)) {
+      scale = max(scale, realGetExponent(&matrix[i].Real));
+    }
+    if(!realIsZero(&matrix[i].Imag)) {
+      scale = max(scale, realGetExponent(&matrix[i].Imag));
+    }
+  }
+  if(scale == -999999 || scale == 0) {
+    return 0;
+  }
+  for(uint32_t i = 0; i < (uint32_t)size * size; i++) {
+    if(!realIsZero(&matrix[i].Real) && !realIsSpecial(&matrix[i].Real)) {
+      matrix[i].Real.exponent -= scale;
+    }
+    if(!realIsZero(&matrix[i].Imag) && !realIsSpecial(&matrix[i].Imag)) {
+      matrix[i].Imag.exponent -= scale;
+    }
+  }
+  return scale;
+}
+
+
+/**
+ * rescaleEigenvalues - multiply the diagonal eigenvalues by the inverse decimal power from scaleEigenMatrix.
+ */
+static void rescaleEigenvalues(cplx_t *eig, uint16_t size, int32_t scale) {
+  if(scale == 0) {
+    return;
+  }
+  for(uint16_t i = 0; i < size; i++) {
+    cplx_t *value = &eig[i * size + i];
+    if(!realIsZero(&value->Real) && !realIsSpecial(&value->Real)) {
+      value->Real.exponent += scale;
+    }
+    if(!realIsZero(&value->Imag) && !realIsSpecial(&value->Imag)) {
+      value->Imag.exponent += scale;
+    }
+  }
+}
+
+
 
 
 static void QR_decomposition_householder(const cplx_t *mat, uint16_t size, cplx_t *q, cplx_t *r, realContext_t *realContext) {
@@ -5491,11 +6156,10 @@ static void QR_decomposition_householder(const cplx_t *mat, uint16_t size, cplx_
       }
       realSquareRoot(&sum, &sum, realContext);
 
-      // Calculate v = u / ||u|| with bounds checking: Create minimum threshold based on realContext precision: Currently for 75 digits precision, use 1E-75 as effective zero
+      // Calculate v = u / ||u|| with a precision-dependent zero threshold.
       real_t min_norm;
-      char threshold_str[20];
-      sprintf(threshold_str, "1E-%d", (int)(realContext->digits));
-      stringToReal(threshold_str, &min_norm, realContext);
+      realSetOne(&min_norm);
+      min_norm.exponent -= realContext->digits;
 
       for(i = 0; i < (size - j); i++) {
         if(realCompareLessThan(&sum, &min_norm)) {
@@ -5608,7 +6272,7 @@ void real_QR_decomposition(const real34Matrix_t *matrix, real34Matrix_t *q, real
       }
 
       // Calculate
-      QR_decomposition_householder(mat, matrix->header.matrixRows, matq, matr, &ctxtReal39);
+      QR_decomposition_householder(mat, matrix->header.matrixRows, matq, matr, &ctxtReal75);
       if(lastErrorCode == ERROR_NONE) {
         // Write back
         if(realMatrixInit(q, matrix->header.matrixRows, matrix->header.matrixRows)) {
@@ -5674,7 +6338,7 @@ void complex_QR_decomposition(const complex34Matrix_t *matrix, complex34Matrix_t
       }
 
       // Calculate
-      QR_decomposition_householder(mat, matrix->header.matrixRows, matq, matr, &ctxtReal39);
+      QR_decomposition_householder(mat, matrix->header.matrixRows, matq, matr, &ctxtReal75);
 
       // Write back
       if(complexMatrixInit(q, matrix->header.matrixRows, matrix->header.matrixRows)) {
@@ -6381,7 +7045,7 @@ static void printComplexMatrix(const char *heading, const cplx_t *m, uint16_t si
     for(uint16_t j = 0; j < activeSize; j++) {
       uint32_t offset = i * size + j;
       //printf("[%u,%u] = ", i, j);
-      realPlus(&m[offset].Real, &tmp, &c);       // Real part
+      realPlus(&m[offset].Real, &tmp, &c);  // Real part
       if(realGetExponent(&tmp) < -50) {
         printf("[≈0 ");
       }
@@ -6389,7 +7053,7 @@ static void printComplexMatrix(const char *heading, const cplx_t *m, uint16_t si
         realToString(&tmp, reStr);
         printf("[%s", reStr);
       }
-      realPlus(&m[offset].Imag, &tmp, &c);      // Imag part
+      realPlus(&m[offset].Imag, &tmp, &c);     // Imag part
       if(realGetExponent(&tmp) < -50) {
         printf(" i≈0] ");
       }
@@ -6494,6 +7158,103 @@ static void solveEigenBlock(cplx_t *a, cplx_t *eig, uint16_t size, int first_unc
 }
 
 
+/**
+ * calculateSymmetricEigenvalues - compute the eigenvalues of an exact real symmetric matrix with cyclic Jacobi rotations.
+ */
+static bool_t calculateSymmetricEigenvalues(cplx_t *matrix, uint16_t size, realContext_t *realContext) {
+  for(uint32_t i = 0; i < (uint32_t)size * size; i++) {
+    if(realIsSpecial(&matrix[i].Real) || realIsSpecial(&matrix[i].Imag)) {
+      return false;
+    }
+  }
+  for(uint16_t row = 0; row < size; row++) {
+    for(uint16_t column = row; column < size; column++) {
+      if(!realIsZero(&matrix[row * size + column].Imag) ||
+         !realIsZero(&matrix[column * size + row].Imag) ||
+         !realCompareEqual(&matrix[row * size + column].Real, &matrix[column * size + row].Real)) {
+        return false;
+      }
+    }
+  }
+
+  const uint32_t iterationLimit = (uint32_t)size * 12 + 24;
+  for(uint32_t iteration = 0; iteration < iterationLimit; iteration++) {
+    for(uint16_t p = 0; p + 1 < size; p++) {
+      for(uint16_t q = p + 1; q < size; q++) {
+        real_t *apq = &matrix[p * size + q].Real;
+        if(realIsZero(apq)) {
+          continue;
+        }
+
+        real_t tau, denominator, magnitude, t, c, s, term;
+        realSubtract(&matrix[q * size + q].Real, &matrix[p * size + p].Real, &tau, realContext);
+        realMultiply(apq, const_2, &denominator, realContext);
+        realDivide(&tau, &denominator, &tau, realContext);
+        realCopyAbs(&tau, &magnitude);
+        realFMA(&magnitude, &magnitude, const_1, &denominator, realContext);
+        realSquareRoot(&denominator, &denominator, realContext);
+        realAdd(&magnitude, &denominator, &denominator, realContext);
+        realDivide(const_1, &denominator, &t, realContext);
+        if(realIsNegative(&tau)) {
+          realChangeSign(&t);
+        }
+
+        realFMA(&t, &t, const_1, &denominator, realContext);
+        realSquareRoot(&denominator, &denominator, realContext);
+        realDivide(const_1, &denominator, &c, realContext);
+        realMultiply(&t, &c, &s, realContext);
+
+        realMultiply(&t, apq, &term, realContext);
+        realSubtract(&matrix[p * size + p].Real, &term, &matrix[p * size + p].Real, realContext);
+        realAdd(&matrix[q * size + q].Real, &term, &matrix[q * size + q].Real, realContext);
+        realSetZero(apq);
+        realSetZero(&matrix[q * size + p].Real);
+
+        for(uint16_t k = 0; k < size; k++) {
+          if(k == p || k == q) {
+            continue;
+          }
+          real_t oldP, oldQ, newP, newQ;
+          realCopy(&matrix[k * size + p].Real, &oldP);
+          realCopy(&matrix[k * size + q].Real, &oldQ);
+          realMultiply(&c, &oldP, &newP, realContext);
+          realMultiply(&s, &oldQ, &term, realContext);
+          realSubtract(&newP, &term, &newP, realContext);
+          realMultiply(&c, &oldQ, &newQ, realContext);
+          realFMA(&s, &oldP, &newQ, &newQ, realContext);
+          realCopy(&newP, &matrix[k * size + p].Real);
+          realCopy(&newP, &matrix[p * size + k].Real);
+          realCopy(&newQ, &matrix[k * size + q].Real);
+          realCopy(&newQ, &matrix[q * size + k].Real);
+        }
+      }
+    }
+
+    real_t offDiagonalMax, diagonalMax, magnitude, tolerance;
+    realSetZero(&offDiagonalMax);
+    realSetOne(&diagonalMax);
+    for(uint16_t row = 0; row < size; row++) {
+      realCopyAbs(&matrix[row * size + row].Real, &magnitude);
+      if(realCompareLessThan(&diagonalMax, &magnitude)) {
+        realCopy(&magnitude, &diagonalMax);
+      }
+      for(uint16_t column = row + 1; column < size; column++) {
+        realCopyAbs(&matrix[row * size + column].Real, &magnitude);
+        if(realCompareLessThan(&offDiagonalMax, &magnitude)) {
+          realCopy(&magnitude, &offDiagonalMax);
+        }
+      }
+    }
+    realCopy(&diagonalMax, &tolerance);
+    tolerance.exponent -= 60;
+    if(realCompareLessThan(&offDiagonalMax, &tolerance)) {
+      return true;
+    }
+  }
+  return false;
+}
+
+
 
 #if !defined(OPTION_SLVP_POLY)                                                                     // SLVP feeds its companion matrix through here; without it the engine stays file-local
 static
@@ -6549,6 +7310,7 @@ void calculateEigenvalues(cplx_t *a, cplx_t *q, cplx_t *r, cplx_t *eig, cplx_t *
     #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
   }
 
+  const int32_t eigenScale = scaleEigenMatrix(a, size);
   bool_t is_real_symmetric = isRealSymmetric(a, size, realContext);
   #if defined(EIGENDEBUG) || defined(EIGENDEBUGMINIMAL)
     if(is_real_symmetric) {
@@ -6624,14 +7386,20 @@ void calculateEigenvalues(cplx_t *a, cplx_t *q, cplx_t *r, cplx_t *eig, cplx_t *
   if(size == 2) {
     calculateEigenvalues22(a, size, &eig[0], &eig[3], is_real_symmetric, realContext);
     sortEigenvalues(eig, size, 0, (size + 1) / 2, size - 1, realContext);
-    dropNoise(eig, size, toleranceDigits);
+    dropNoise(eig, size, 39);
   }
   else if(size == 3) {
     calculateEigenvalues33(a, size, &eig[0], &eig[4], &eig[8], is_real_symmetric, realContext);
     sortEigenvalues(eig, size, 0, (size + 1) / 2, size - 1, realContext);
-    dropNoise(eig, size, toleranceDigits);
+    dropNoise(eig, size, 39);
   }
   else { //size > 3
+    if(is_real_symmetric && calculateSymmetricEigenvalues(eig, size, realContext)) {
+      sortEigenvalues(eig, size, 0, (size + 1) / 2, size - 1, realContext);
+      dropNoise(eig, size, 39);
+      goto eigenvaluesDone;
+    }
+
     #if defined(EIGENDEBUGMINIMAL) || defined(EIGENDEBUG)
       printf("None found, continue setting up QR solve\n");
     #endif //EIGENDEBUGMINIMAL) || defined(EIGENDEBUG)
@@ -7082,7 +7850,7 @@ if(iteration % 20 == 0) {
           //if(i >= 1) {
 
             real_t subdiag_mag, threshold;
-            complexMagnitude(&eig[i * size + (i-1)], &subdiag_mag, realContext);     // magnitude of subdiagonal element eig[i][i-1]
+            complexMagnitude(&eig[i * size + (i-1)], &subdiag_mag, realContext);                                             // magnitude of subdiagonal element eig[i][i-1]
             realSetOne(&threshold);                                                                                   // Check if small enough to deflate; was tol / 100000
             threshold.exponent -= blockDetectionTolerance;
 
@@ -7331,13 +8099,13 @@ if(iteration % 20 == 0) {
 
     #if defined(POST_QR_RELATIVE_BLOCK_CHECK)
       // Compute relative threshold based on average diagonal magnitude
-      real_t diag_sum, avg_diag, rel_threshold;
+      real_t diag_sum, avg_diag, rel_threshold, matrixSize;
       sumOfSubSupDiagonalAll("", eig, NULL, size, size, DIAG, &diag_sum, true, realContext);
       // avg_diag = diag_sum / size
-      realCopy(&diag_sum, &avg_diag);
-      avg_diag.exponent -= size;  // Divide by size (~14 ≈ 10)
+      int32ToReal(size, &matrixSize);
+      realDivide(&diag_sum, &matrixSize, &avg_diag, realContext);
       realCopy(&avg_diag, &rel_threshold);
-      rel_threshold.exponent -= 10;
+      rel_threshold.exponent -= finalBlockTolerance;
     #endif //POST_QR_RELATIVE_BLOCK_CHECK
 
 
@@ -7463,7 +8231,7 @@ if(iteration % 20 == 0) {
       printf("=== END CONDITION NUMBER CHECK ===\n");
     #endif
 
-    dropNoise(eig, size, toleranceDigits - extraDigits);
+    dropNoise(eig, size, 39);
 
 
                                                                 #if defined(EIGENDEBUG) || defined(EIGENDEBUGMINIMAL)
@@ -7519,6 +8287,8 @@ if(iteration % 20 == 0) {
                                                                   printf("=== END VERIFICATION ===\n");
                                                                 #endif // EIGENDEBUG
 
+eigenvaluesDone:
+  rescaleEigenvalues(eig, size, eigenScale);
   if((--currentSolverNestingDepth) == 0) {
     clearSystemFlag(FLAG_SOLVING);
   }
@@ -7532,7 +8302,7 @@ if(iteration % 20 == 0) {
 static void calculateEigenvectors(const any34Matrix_t *matrix, bool_t isComplex, cplx_t *a, cplx_t *q, cplx_t *r, cplx_t *eig, realContext_t *realContext) {
   // Call after the eigenvalues are calculated!
   const uint16_t size = matrix->header.matrixRows;
-  uint16_t       i, j, k;
+  uint16_t       i, j, k = 0;
   cplx_t         *v = NULL;
   uint16_t       freeUnknowns = 1;
   uint16_t       duplicateEigenvalueCount = 0;
@@ -7543,11 +8313,6 @@ static void calculateEigenvectors(const any34Matrix_t *matrix, bool_t isComplex,
     for(i = 0; i < size * size; i++) {
       realSetZero(&r[i].Real);
       realSetZero(&r[i].Imag);
-    }
-    for(k = 0; k < size; k++) {
-      // Round to 34 digits
-      realPlus(&eig[k * size + k].Real, &eig[k * size + k].Real, &ctxtReal34);
-      realPlus(&eig[k * size + k].Imag, &eig[k * size + k].Imag, &ctxtReal34);
     }
 
     // Fast path: diagonal matrix has trivial unit eigenvectors permuted to match the eigenvalue ordering. The augmented-system technique below
@@ -7896,6 +8661,31 @@ static void complexEigenvalues(const complex34Matrix_t *matrix, complex34Matrix_
 }
 
 
+/**
+ * normaliseEigenvectorColumns - scale every real or complex column to Euclidean unit norm.
+ */
+static void normaliseEigenvectorColumns(cplx_t *vectors, uint16_t size, realContext_t *realContext) {
+  for(uint16_t column = 0; column < size; column++) {
+    real_t sum;
+    realSetZero(&sum);
+    for(uint16_t row = 0; row < size; row++) {
+      real_t term;
+      realFMA(&vectors[row * size + column].Real, &vectors[row * size + column].Real, &sum, &term, realContext);
+      realCopy(&term, &sum);
+      realFMA(&vectors[row * size + column].Imag, &vectors[row * size + column].Imag, &sum, &term, realContext);
+      realCopy(&term, &sum);
+    }
+    realSquareRoot(&sum, &sum, realContext);
+    if(!realIsZero(&sum) && !realIsSpecial(&sum)) {
+      for(uint16_t row = 0; row < size; row++) {
+        realDivide(&vectors[row * size + column].Real, &sum, &vectors[row * size + column].Real, realContext);
+        realDivide(&vectors[row * size + column].Imag, &sum, &vectors[row * size + column].Imag, realContext);
+      }
+    }
+  }
+}
+
+
 static void realEigenvectors(const real34Matrix_t *matrix, real34Matrix_t *res, real34Matrix_t *ires) {
   const uint16_t size = matrix->header.matrixRows;
   cplx_t *bulk, *a, *q, *r, *eig, *previousDiagonal;
@@ -7956,25 +8746,7 @@ static void realEigenvectors(const real34Matrix_t *matrix, real34Matrix_t *res, 
         }
       }
 
-      // Normalize
-      for(j = 0; j < size; j++) {
-        real_t sum;
-        realSetZero(&sum);
-        for(i = 0; i < size; i++) {
-          real_t temp_r1, temp_r2;
-          realFMA(&r[i * size + j].Real, &r[i * size + j].Real, &sum, &temp_r1, eigenContext);
-          realCopy(&temp_r1, &sum);
-          realFMA(&r[i * size + j].Imag, &r[i * size + j].Imag, &sum, &temp_r2, eigenContext);
-          realCopy(&temp_r2, &sum);
-        }
-        realSquareRoot(&sum, &sum, eigenContext);
-        if(!realIsZero(&sum) && !realIsSpecial(&sum)) {
-          for(i = 0; i < size; i++) {
-            realDivide(&r[i * size + j].Real, &sum, &r[i * size + j].Real, eigenContext);
-            realDivide(&r[i * size + j].Imag, &sum, &r[i * size + j].Imag, eigenContext);
-          }
-        }
-      }
+      normaliseEigenvectorColumns(r, size, eigenContext);
 
       // Write back
       if(matrix == res || realMatrixInit(res, size, size)) {
@@ -8074,6 +8846,8 @@ static void complexEigenvectors(const complex34Matrix_t *matrix, complex34Matrix
           goto fail;
         }
       }
+
+      normaliseEigenvectorColumns(r, size, eigenContext);
 
       // Write back
       if(matrix == res || complexMatrixInit(res, size, size)) {
@@ -8894,23 +9668,23 @@ void callByIndexedMatrix(bool_t (*real_f)(real34Matrix_t *), bool_t (*complex_f)
 
 #if defined(OPTION_VECTOR)
   void convert3DtoSPH(const real34Matrix_t *matrix, real_t *r, real_t *th1, real_t *th2, uint8_t am, decContext *ctxtRealDisplay) {
-    real_t x, y, z;
-    _euclideanNormRealMatrix(matrix, 2, r, &ctxtReal39);
+    real_t z, xyRadius;
+    cplx_t xy;
+    _euclideanNormRealMatrix(matrix, 2, r, ctxtRealDisplay);
 
-    real34ToReal(matrix->matrixElements, &x);
-    real34ToReal(matrix->matrixElements + 1, &y);
+    real34ToReal(matrix->matrixElements, &xy.Real);
+    real34ToReal(matrix->matrixElements + 1, &xy.Imag);
     real34ToReal(matrix->matrixElements + 2, &z);
 
-    if(realIsZero(&x) && realIsZero(&y) && realIsZero(&z)) { //by convention [0 0 0] ==> Both angles (θ and φ) are undefined since there's no direction from the origin. By convention, both angles can be set to 0, but any values could be used
+    if(realIsZero(&xy.Real) && realIsZero(&xy.Imag) && realIsZero(&z)) { //by convention [0 0 0] ==> Both angles (θ and φ) are undefined since there's no direction from the origin. By convention, both angles can be set to 0, but any values could be used
       realSetZero(r);
       realSetZero(th1);
       realSetZero(th2);
       goto SPH_ret1;
     }
 
-    C47_WP34S_Atan2(&y, &x, th1, ctxtRealDisplay);
-    realDivide(&z, r, &z, ctxtRealDisplay);
-    C47_WP34S_Acos(&z, th2, ctxtRealDisplay);
+    realRectangularToPolar(&xy, &xyRadius, th1, ctxtRealDisplay);
+    C47_WP34S_Atan2(&xyRadius, &z, th2, ctxtRealDisplay);
 
 SPH_ret1:
     convertAngleFromTo(th1, amRadian, am, ctxtRealDisplay);
@@ -8924,43 +9698,31 @@ SPH_ret1:
   }
 
 
-  void convertSPHto3D(real_t *r, real_t *th1, real_t *th2, uint8_t am, real34Matrix_t *matrix, decContext *ctxtRealDisplay) {
-    real_t x, y, z, theta1, theta2, sinTh2;
+  void convertSPHto3D(real_t *r, real_t *th1, real_t *th2, uint8_t am1, uint8_t am2, real34Matrix_t *matrix, decContext *ctxtRealDisplay) {
+    cplx_t xy, zRadius;
 
-    realCopy(th1, &theta1);
-    realCopy(th2, &theta2);
-    convertAngleFromTo(&theta1, am, amRadian, ctxtRealDisplay);
-    convertAngleFromTo(&theta2, am, amRadian, ctxtRealDisplay);
+    realPolarToRectangularInUnit(r, th2, am2, &zRadius, ctxtRealDisplay);
+    if(realIsZero(&zRadius.Imag)) {
+      realSetZero(&xy.Real);
+      realSetZero(&xy.Imag);
+    }
+    else {
+      realPolarToRectangularInUnit(&zRadius.Imag, th1, am1, &xy, ctxtRealDisplay);
+    }
 
-    C47_WP34S_Cvt2RadSinCosTan(&theta2, amRadian, NULL,    &z,   NULL, ctxtRealDisplay);
-    realMultiply(r, &z, &z, ctxtRealDisplay);
-    C47_WP34S_Cvt2RadSinCosTan(&theta2, amRadian, &sinTh2, NULL, NULL, ctxtRealDisplay);
-    C47_WP34S_Cvt2RadSinCosTan(&theta1, amRadian, NULL,    &x,   NULL, ctxtRealDisplay);
-    realMultiply(r, &x, &x, ctxtRealDisplay);
-    realMultiply(&x, &sinTh2, &x, ctxtRealDisplay);
-
-    C47_WP34S_Cvt2RadSinCosTan(&theta1, amRadian, &y,      NULL, NULL, ctxtRealDisplay);
-    realMultiply(r, &y, &y, ctxtRealDisplay);
-    realMultiply(&y, &sinTh2, &y, ctxtRealDisplay);
-
-    realToReal34(&x, matrix->matrixElements);
-    realToReal34(&y, matrix->matrixElements + 1);
-    realToReal34(&z, matrix->matrixElements + 2);
+    realToReal34(&xy.Real, matrix->matrixElements);
+    realToReal34(&xy.Imag, matrix->matrixElements + 1);
+    realToReal34(&zRadius.Real, matrix->matrixElements + 2);
   }
 
 
   void convert3DtoCYL(const real34Matrix_t *matrix, real_t *r, real_t *th1, real_t *z, uint8_t am, decContext *ctxtRealDisplay) {
-    real_t x, y, t;
-    real34ToReal(matrix->matrixElements, &x);
-    real34ToReal(matrix->matrixElements + 1, &y);
+    cplx_t xy;
+    real34ToReal(matrix->matrixElements, &xy.Real);
+    real34ToReal(matrix->matrixElements + 1, &xy.Imag);
     real34ToReal(matrix->matrixElements + 2, z);
 
-    realMultiply(&x, &x, r, ctxtRealDisplay);
-    realMultiply(&y, &y, &t, ctxtRealDisplay);
-    realAdd(&t, r, r, ctxtRealDisplay);
-    realSquareRoot(r, r, ctxtRealDisplay);
-
-    C47_WP34S_Atan2(&y, &x, th1, ctxtRealDisplay);
+    realRectangularToPolar(&xy, r, th1, ctxtRealDisplay);
 
     convertAngleFromTo(th1, amRadian, am, ctxtRealDisplay);
     if(realIsZero(th1)) {
@@ -8970,19 +9732,12 @@ SPH_ret1:
 
 
   void convertCYLto3D(real_t *r, real_t *th1, real_t *z, uint8_t am, real34Matrix_t *matrix, decContext *ctxtRealDisplay) {
-    real_t x, y, theta1;
+    cplx_t xy;
 
-    realCopy(th1, &theta1);
-    convertAngleFromTo(&theta1, am, amRadian, ctxtRealDisplay);
+    realPolarToRectangularInUnit(r, th1, am, &xy, ctxtRealDisplay);
 
-    C47_WP34S_Cvt2RadSinCosTan(&theta1, amRadian, NULL, &x, NULL, ctxtRealDisplay);
-    realMultiply(r, &x, &x, ctxtRealDisplay);
-
-    C47_WP34S_Cvt2RadSinCosTan(&theta1, amRadian, &y, NULL, NULL, ctxtRealDisplay);
-    realMultiply(r, &y, &y, ctxtRealDisplay);
-
-    realToReal34(&x, matrix->matrixElements);
-    realToReal34(&y, matrix->matrixElements + 1);
+    realToReal34(&xy.Real, matrix->matrixElements);
+    realToReal34(&xy.Imag, matrix->matrixElements + 1);
     realToReal34(z, matrix->matrixElements + 2);
   }
 
@@ -9002,11 +9757,8 @@ SPH_ret1:
   }
 
   void convertPOLto2D(real_t *r, real_t *th1, uint8_t am, real34Matrix_t *matrix, decContext *ctxtRealDisplay) {
-    real_t theta1;
     cplx_t xy;
-    realCopy(th1, &theta1);
-    convertAngleFromTo(&theta1, am, amRadian, ctxtRealDisplay);
-    realPolarToRectangular(r, &theta1, &xy, ctxtRealDisplay);
+    realPolarToRectangularInUnit(r, th1, am, &xy, ctxtRealDisplay);
     realToReal34(&xy.Real, matrix->matrixElements);
     realToReal34(&xy.Imag, matrix->matrixElements + 1);
   }
@@ -9397,7 +10149,7 @@ static bool columnMinMaxReal(real34Matrix_t *matrix, bool calcMax) {
 
 #else //OPTION_VECTOR
   void convert3DtoSPH(const real34Matrix_t *matrix, real_t *r, real_t *th1, real_t *th2, uint8_t am, decContext *ctxtRealDisplay) {;}
-  void convertSPHto3D(real_t *r, real_t *th1, real_t *th2, uint8_t am, real34Matrix_t *matrix, decContext *ctxtRealDisplay) {;}
+  void convertSPHto3D(real_t *r, real_t *th1, real_t *th2, uint8_t am1, uint8_t am2, real34Matrix_t *matrix, decContext *ctxtRealDisplay) {;}
   void convert3DtoCYL(const real34Matrix_t *matrix, real_t *r, real_t *th1, real_t *z, uint8_t am, decContext *ctxtRealDisplay) {;}
   void convertCYLto3D(real_t *r, real_t *th1, real_t *z, uint8_t am, real34Matrix_t *matrix, decContext *ctxtRealDisplay) {;}
   void convert2DtoPOL(const real34Matrix_t *matrix, real_t *r, real_t *th1, uint8_t am, decContext *ctxtRealDisplay) {;}

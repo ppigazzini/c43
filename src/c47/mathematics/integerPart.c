@@ -14,7 +14,7 @@ static void doIP(real_t *x, enum rounding mode) {
     }
   }
   else {
-    realToIntegralValue(x, x, mode, &ctxtReal39);
+    realToIntegralValue(x, x, mode, &ctxtReal34);
   }
 }
 

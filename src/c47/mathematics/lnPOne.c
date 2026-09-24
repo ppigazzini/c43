@@ -26,6 +26,10 @@ void lnP1Complex(const cplx_t *z, cplx_t *ln, realContext_t *realContext) {
 
   complexMagnitude(z, &t, realContext);
   if(realCompareAbsLessThan(&t, const_1e_6)) {
+    realContext_t seriesContext = *realContext;
+    if(seriesContext.digits > 51) {
+      seriesContext.digits = 51;
+    }
     realCopy(&z->Real, &term.Real); /* Sequential terms */
     realCopy(&z->Imag, &term.Imag);
     realCopy(&z->Real, &sum.Real);  /* Running summation */
@@ -35,16 +39,16 @@ void lnP1Complex(const cplx_t *z, cplx_t *ln, realContext_t *realContext) {
       * The assumption is a worst case of five digits per iteration and
       * always using an odd number of iterations.
       */
-    n = (realContext->digits / 5) | 1;
+    n = (seriesContext.digits / 5) | 1;
     for(i = 1; i <= n; i++) {
-      mulComplexComplex(&term, z, &term, realContext);
+      mulComplexComplex(&term, z, &term, &seriesContext);
       realChangeSign(&term.Real);
       realChangeSign(&term.Imag);
       int32ToReal(i + 1, &r);
-      realDivide(&term.Real, &r, &t, realContext);
-      realAdd(&sum.Real, &t, &sum.Real, realContext);
-      realDivide(&term.Imag, &r, &t, realContext);
-      realAdd(&sum.Imag, &t, &sum.Imag, realContext);
+      realDivide(&term.Real, &r, &t, &seriesContext);
+      realAdd(&sum.Real, &t, &sum.Real, &seriesContext);
+      realDivide(&term.Imag, &r, &t, &seriesContext);
+      realAdd(&sum.Imag, &t, &sum.Imag, &seriesContext);
     }
     realCopy(&sum.Real, &ln->Real);
     realCopy(&sum.Imag, &ln->Imag);
@@ -58,8 +62,19 @@ void lnP1Complex(const cplx_t *z, cplx_t *ln, realContext_t *realContext) {
       realSetZero(&ln->Imag);
     }
     else {
+      realCopy(&z->Imag, &sum.Imag);
       realRectangularToPolar(&term, &ln->Mag, &ln->Arg, realContext);
-      WP34S_Ln(&ln->Mag, &ln->Real, realContext);
+      if(realCompareGreaterThan(&ln->Mag, const_1on2) && realCompareLessThan(&ln->Mag, const_2)) {
+        realSubtract(&term.Real, const_1, &t, realContext);
+        realAdd(&term.Real, const_1, &sum.Real, realContext);
+        realMultiply(&t, &sum.Real, &sum.Real, realContext);
+        realFMA(&sum.Imag, &sum.Imag, &sum.Real, &sum.Real, realContext);
+        WP34S_Ln1P(&sum.Real, &ln->Real, realContext);
+        realMultiply(&ln->Real, const_1on2, &ln->Real, realContext);
+      }
+      else {
+        WP34S_Ln(&ln->Mag, &ln->Real, realContext);
+      }
     }
   }
   realAdd(&z->Real, const_1, &r, realContext);
@@ -96,14 +111,12 @@ static void lnP1Real(void) {
       #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
       return;
     }
+    else if(realIsPositive(&r)) {
+      realSetPlusInfinity(&x);
+    }
     else if(getFlag(FLAG_CPXRES)) {
-      if(realIsPositive(&r)) {
-        realSetPlusInfinity(&x);
-      }
-      else {
-        convertComplexPartsToResultRegister(const_plusInfinity, const39_pi, REGISTER_X);
-        return;
-      }
+      convertComplexPartsToResultRegister(const_plusInfinity, const39_pi, REGISTER_X);
+      return;
     }
     else {
       realSetNaN(&x);

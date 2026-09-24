@@ -606,7 +606,7 @@ static bool_t forHasNext(void) {
 }
 
 // True when the two registers hold the same value. Long and short integers compare exactly. A complex value is compared part by part, the ordinary compare having no
-// meaning for it.
+// meaning for it. Comparing the components directly also avoids rounding a difference merely to test whether it is zero.
 static bool_t forValuesEqual(uint16_t first, uint16_t second) {
   int8_t cmp;
 
@@ -618,9 +618,7 @@ static bool_t forValuesEqual(uint16_t first, uint16_t second) {
     || !getRegisterAsComplexOrAnyRealQuiet(second, &secondValue, &cmplx)) {
       return false;
     }
-    realSubtract(&firstValue.Real, &secondValue.Real, &firstValue.Real, &ctxtReal39);
-    realSubtract(&firstValue.Imag, &secondValue.Imag, &firstValue.Imag, &ctxtReal39);
-    return realIsZero(&firstValue.Real) && realIsZero(&firstValue.Imag);
+    return realCompareEqual(&firstValue.Real, &secondValue.Real) && realCompareEqual(&firstValue.Imag, &secondValue.Imag);
   }
   return registerCmp(first, second, &cmp) && cmp == 0;
 }
@@ -654,7 +652,8 @@ static bool_t forStepCannotMove(uint16_t value, uint16_t stepReg) {
 
 // True when the counter has passed the end value, which ends the loop. A real or integer counter compares against the end directly, upwards for a positive step and
 // downwards for a negative one or a descending row, in an arithmetic that keeps a long integer exact. A complex value in any of the three compares two lengths from the
-// origin instead, the counter's against the end value's, squared so no root is needed and no answer changes.
+// origin instead, the counter's against the end value's, squared so no root is needed and no answer changes. Each Real34 square has at most 68 coefficient digits and
+// their sum at most 69, so p75 preserves the exact finite squared lengths used for this control-flow decision.
 static bool_t forCounterPastEnd(uint16_t counter, uint16_t endReg, uint16_t stepReg, bool_t descends) {
   int8_t cmp;
 
@@ -668,14 +667,13 @@ static bool_t forCounterPastEnd(uint16_t counter, uint16_t endReg, uint16_t step
     || !getRegisterAsComplexOrAnyRealQuiet(endReg,  &endValue,     &cmplx)) {
       return true; // a value the arithmetic cannot read ends the loop instead of running for ever
     }
-    realMultiply(&counterValue.Real, &counterValue.Real, &reach,  &ctxtReal39);
-    realMultiply(&counterValue.Imag, &counterValue.Imag, &term,   &ctxtReal39);
-    realAdd(&reach, &term, &reach, &ctxtReal39);
-    realMultiply(&endValue.Real, &endValue.Real, &target, &ctxtReal39);
-    realMultiply(&endValue.Imag, &endValue.Imag, &term,   &ctxtReal39);
-    realAdd(&target, &term, &target, &ctxtReal39);
-    realCompare(&reach, &target, &term, &ctxtReal39);
-    return !realIsZero(&term) && realIsPositive(&term);
+    realMultiply(&counterValue.Real, &counterValue.Real, &reach,  &ctxtReal75);
+    realMultiply(&counterValue.Imag, &counterValue.Imag, &term,   &ctxtReal75);
+    realAdd(&reach, &term, &reach, &ctxtReal75);
+    realMultiply(&endValue.Real, &endValue.Real, &target, &ctxtReal75);
+    realMultiply(&endValue.Imag, &endValue.Imag, &term,   &ctxtReal75);
+    realAdd(&target, &term, &target, &ctxtReal75);
+    return realCompareGreaterThan(&reach, &target);
   }
 
   real_t step39;

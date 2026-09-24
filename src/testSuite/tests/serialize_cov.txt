@@ -19,6 +19,31 @@
 ;*************************************************************
 In: FL_SPCRES=0 FL_CPXRES=0 SD=0 RMODE=0 IM=2compl SS=4 WS=64
 
+; decimal-valued backup fields preserve the Real34 range limits, signed zero,
+; NaN and infinity independently of the raw register-memory image.
+Func: fnBackupDecimalCov
+In:  FARG=0
+Out: EC=0 RX=Real:"1"
+
+; malformed and inexact decimal text leaves the reset value unchanged
+Func: fnBackupDecimalCov
+In:  FARG=1
+Out: EC=0 RX=Real:"1"
+Func: fnBackupDecimalCov
+In:  FARG=2
+Out: EC=0 RX=Real:"1"
+Func: fnBackupDecimalCov
+In:  FARG=3
+Out: EC=0 RX=Real:"1"
+Func: fnBackupDecimalCov
+In:  FARG=4
+Out: EC=0 RX=Real:"1"
+
+; the historical Real34 infinity spelling retains its sign
+Func: fnBackupDecimalCov
+In:  FARG=5
+Out: EC=0 RX=Real:"1"
+
 ; seed a little varied state, then round-trip it through backup.cfg
 Func: fnStore
 In:  FARG=0 RX=Real:"1234.5678"

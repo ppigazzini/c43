@@ -20,8 +20,8 @@ static void wNegReal(void) {
     return;
   }
 
-  if(realCompareGreaterEqual(&x, get_1oneE(&res)) && realCompareLessEqual(&x, const_0)) {
-    WP34S_LambertW(&x, &res, true, &ctxtReal39);
+  if(realIsNaN(&x) || (realCompareGreaterEqual(&x, get_1oneE(&res)) && realCompareLessEqual(&x, const_0))) {
+    WP34S_LambertW(&x, &res, true, &ctxtReal75);
     convertRealToResultRegister(&res, REGISTER_X, amNone);
   }
   else {
@@ -40,9 +40,13 @@ static void wNegCplx(void) {
     return;
   }
 
-  if(realIsZero(&x.Imag)) {
+  if(realIsNaN(&x.Real) || realIsNaN(&x.Imag)) {
+    realSetNaN(&res);
+    convertComplexPartsToResultRegister(&res, &res, REGISTER_X);
+  }
+  else if(realIsZero(&x.Imag)) {
     if(realCompareGreaterEqual(&x.Real, get_1oneE(&res)) && realCompareLessEqual(&x.Real, const_0)) {
-      WP34S_LambertW(&x.Real, &res, true, &ctxtReal39);
+      WP34S_LambertW(&x.Real, &res, true, &ctxtReal75);
       convertComplexPartsToResultRegister(&res, const_0, REGISTER_X);
     }
     else {

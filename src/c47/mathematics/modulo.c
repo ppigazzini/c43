@@ -39,8 +39,9 @@ static void modLonI(void) {
 
     longIntegerInit(remainder);
     longIntegerDivideRemainder(y, x, remainder);
-    longIntegerAdd(remainder, x, remainder);
-    longIntegerDivideRemainder(remainder, x, remainder);
+    if(!longIntegerIsZero(remainder) && longIntegerSign(y) != longIntegerSign(x)) {
+      longIntegerAdd(remainder, x, remainder);
+    }
 
     convertLongIntegerToLongIntegerRegister(remainder, REGISTER_X);
 
@@ -86,8 +87,9 @@ static void modShoI(void) {
 
     longIntegerInit(remainder);
     longIntegerDivideRemainder(y, x, remainder);
-    longIntegerAdd(remainder, x, remainder);
-    longIntegerDivideRemainder(remainder, x, remainder);
+    if(!longIntegerIsZero(remainder) && longIntegerSign(y) != longIntegerSign(x)) {
+      longIntegerAdd(remainder, x, remainder);
+    }
 
     convertLongIntegerToShortIntegerRegister(remainder, baseY, REGISTER_X);
 
@@ -112,7 +114,11 @@ err1:
  ***********************************************/
 void modReal(void) {
   real_t x, y, r;
+  bool_t real34Operands = getRegisterDataType(REGISTER_X) == dtReal34 && getRegisterDataType(REGISTER_Y) == dtReal34;
 
+  if(mixedIntegerRealRemainder(true)) {
+    return;
+  }
   if(!getRegisterAsReal(REGISTER_X, &x) || !getRegisterAsReal(REGISTER_Y, &y)) {
     return;
   }
@@ -125,9 +131,17 @@ void modReal(void) {
     return;
   }
 
-  WP34S_BigMod(&y, &x, &r, &ctxtReal39);
-  if(!realIsZero(&r) && realGetSign(&y) != realGetSign(&x)) {
-    realAdd(&r, &x, &r, &ctxtReal39);
+  if(real34Operands) {
+    WP34S_Real34Remainder(&y, &x, &r);
+  }
+  else {
+    WP34S_BigMod(&y, &x, &r, &ctxtReal39);
+  }
+  if(realIsZero(&r)) {
+    realSetPositiveSign(&r);
+  }
+  else if(realGetSign(&y) != realGetSign(&x)) {
+    realAdd(&r, &x, &r, real34Operands ? &ctxtReal34 : &ctxtReal39);
   }
 
   convertRealToResultRegister(&r, REGISTER_X, amNone);
@@ -143,4 +157,3 @@ void modReal(void) {
 void fnMod(uint16_t unusedButMandatoryParameter) {
   processIntRealComplexDyadicFunction(&modReal, NULL, &modShoI, &modLonI);
 }
-

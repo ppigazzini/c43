@@ -7,6 +7,27 @@
 
 #include "c47.h"
 
+static void multiplyHyperbolicByTrig(const real_t *hyperbolic, const real_t *trigonometric, real_t *res) {
+  if(!realIsInfinite(hyperbolic)) {
+    realMultiply(hyperbolic, trigonometric, res, &ctxtReal39);
+  }
+  else if(realIsNaN(trigonometric)) {
+    realSetNaN(res);
+  }
+  else if(realIsZero(trigonometric)) {
+    realCopy(trigonometric, res);
+    if(realIsNegative(hyperbolic)) {
+      realChangeSign(res);
+    }
+  }
+  else {
+    realSetPlusInfinity(res);
+    if(realIsNegative(hyperbolic) != realIsNegative(trigonometric)) {
+      realSetNegativeSign(res);
+    }
+  }
+}
+
 void sinhCoshReal(trigType_t trigType) {
   real_t x;
 
@@ -42,18 +63,38 @@ void sinhCoshCplx(trigType_t trigType) {
     return;
   }
 
-  WP34S_SinhCosh(&x.Real, &sinha, &cosha, &ctxtReal39);
-  C47_WP34S_Cvt2RadSinCosTan(&x.Imag, amRadian, &sinb, &cosb, NULL, &ctxtReal39);
+  if(realIsInfinite(&x.Real) && realIsSpecial(&x.Imag)) {
+    const bool_t negative = realIsNegative(&x.Real);
 
-  if(trigType == trigSin) {
-    // sinh(a + i b) = sinh(a) cos(b) + i cosh(a) sin(b)
-    realMultiply(&sinha, &cosb, &x.Real, &ctxtReal39);
-    realMultiply(&cosha, &sinb, &x.Imag, &ctxtReal39);
+    realSetPlusInfinity(&x.Real);
+    if(trigType == trigSin && negative) {
+      realSetNegativeSign(&x.Real);
+    }
+    realSetNaN(&x.Imag);
   }
-  else {
-    // cosh(a + i b) = cosh(a) cos(b) + i sinh(a) sin(b)
-    realMultiply(&cosha, &cosb, &x.Real, &ctxtReal39);
-    realMultiply(&sinha, &sinb, &x.Imag, &ctxtReal39);
+  else if(realIsZero(&x.Real) && realIsSpecial(&x.Imag)) {
+    if(trigType == trigSin) {
+      realSetNaN(&x.Imag);
+    }
+    else {
+      realCopy(&x.Real, &x.Imag);
+      realSetNaN(&x.Real);
+    }
+  }
+  else if(!(realIsNaN(&x.Real) && realIsZero(&x.Imag))) {
+    WP34S_SinhCosh(&x.Real, &sinha, &cosha, &ctxtReal39);
+    C47_WP34S_Cvt2RadSinCosTan(&x.Imag, amRadian, &sinb, &cosb, NULL, &ctxtReal39);
+
+    if(trigType == trigSin) {
+      // sinh(a + i b) = sinh(a) cos(b) + i cosh(a) sin(b)
+      multiplyHyperbolicByTrig(&sinha, &cosb, &x.Real);
+      multiplyHyperbolicByTrig(&cosha, &sinb, &x.Imag);
+    }
+    else {
+      // cosh(a + i b) = cosh(a) cos(b) + i sinh(a) sin(b)
+      multiplyHyperbolicByTrig(&cosha, &cosb, &x.Real);
+      multiplyHyperbolicByTrig(&sinha, &sinb, &x.Imag);
+    }
   }
 
   convertComplexToResultRegister(&x, REGISTER_X);

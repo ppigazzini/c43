@@ -8,6 +8,7 @@
 #include "c47.h"
 
 void sqrt1Px2Complex(const cplx_t *z, cplx_t *res, realContext_t *realContext) {
+  real_t magnitude;
   cplx_t w;
 
   if(realIsZero(&z->Imag)) {
@@ -32,15 +33,39 @@ void sqrt1Px2Complex(const cplx_t *z, cplx_t *res, realContext_t *realContext) {
   realFMA(&z->Imag, &z->Imag, const__1, &w.Real, realContext);
   realChangeSign(&w.Real);
   realFMA(&z->Real, &z->Real, &w.Real, &w.Real, realContext);
-  realMultiply(&z->Real, &z->Imag, &w.Imag, realContext);
-  realAdd(&w.Imag, &w.Imag, &w.Imag, realContext);
-  sqrtComplex(&w, res, realContext);
+  realAdd(&z->Real, &z->Real, &w.Imag, realContext);
+  realMultiply(&w.Imag, &z->Imag, &w.Imag, realContext);
+
+  if(realIsZero(&w.Imag)) {
+    sqrtComplex(&w, res, realContext);
+  }
+  else {
+    complexMagnitude(&w, &magnitude, realContext);
+    if(realIsNegative(&w.Real)) {
+      realSubtract(&magnitude, &w.Real, &res->Imag, realContext);
+      realDivideBy2(&res->Imag, realContext);
+      realSquareRoot(&res->Imag, &res->Imag, realContext);
+      if(realIsNegative(&w.Imag)) {
+        realChangeSign(&res->Imag);
+      }
+      realDivide(&w.Imag, &res->Imag, &res->Real, realContext);
+      realDivideBy2(&res->Real, realContext);
+    }
+    else {
+      realAdd(&magnitude, &w.Real, &res->Real, realContext);
+      realDivideBy2(&res->Real, realContext);
+      realSquareRoot(&res->Real, &res->Real, realContext);
+      realDivide(&w.Imag, &res->Real, &res->Imag, realContext);
+      realDivideBy2(&res->Imag, realContext);
+    }
+  }
 }
 
 
 
+
 static void sqrt1Px2Real(void) {
-  real_t x;
+  real_t magnitude, x;
 
   if(!getRegisterAsReal(REGISTER_X, &x)) {
     return;
@@ -61,8 +86,12 @@ static void sqrt1Px2Real(void) {
     realSetNaN(&x);
   }
   else {
-    realFMA(&x, &x, const_1, &x, &ctxtReal51);
-    realSquareRoot(&x, &x, &ctxtReal51);
+    realCopyAbs(&x, &magnitude);
+    realFMA(&x, &x, const_1, &x, &ctxtReal39);
+    realSquareRoot(&x, &x, &ctxtReal39);
+    if(realCompareEqual(&x, &magnitude)) {
+      realNextToward(&x, const_plusInfinity, &x, &ctxtReal39);
+    }
   }
   convertRealToResultRegister(&x, REGISTER_X, amNone);
 }
@@ -76,7 +105,7 @@ static void sqrt1Px2Cplx(void) {
     return;
   }
 
-  sqrt1Px2Complex(&z, &z, &ctxtReal75);
+  sqrt1Px2Complex(&z, &z, &ctxtReal39);
 
   convertComplexToResultRegister(&z, REGISTER_X);
 }
@@ -92,6 +121,5 @@ static void sqrt1Px2Cplx(void) {
 void fnSqrt1Px2(uint16_t unusedButMandatoryParameter) {
   processRealComplexMonadicFunction(&sqrt1Px2Real, &sqrt1Px2Cplx);
 }
-
 
 

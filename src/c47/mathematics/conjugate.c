@@ -7,6 +7,23 @@
 
 #include "c47.h"
 
+static void roundComponent(real34_t *component) {
+  if(significantDigits != 0 && significantDigits < 34) {
+    real_t value;
+    real34ToReal(component, &value);
+    roundToSignificantDigits(&value, &value, significantDigits, &ctxtReal34);
+    realToReal34(&value, component);
+  }
+}
+
+static void conjugateComponent(real34_t *component) {
+  real34ChangeSign(component);
+  if(real34IsZero(component) && !getSystemFlag(FLAG_SPCRES)) {
+    real34SetPositiveSign(component);
+  }
+  roundComponent(component);
+}
+
 static void conjRema(void) {
   complex34Matrix_t cMat;
 
@@ -14,10 +31,9 @@ static void conjRema(void) {
   if(lastErrorCode != 0) {
     return;
   }
-  if(getSystemFlag(FLAG_SPCRES)) {
-    for(uint16_t i = 0; i < cMat.header.matrixRows * cMat.header.matrixColumns; ++i) {
-      real34ChangeSign(VARIABLE_IMAG34_DATA(&cMat.matrixElements[i]));
-    }
+  for(uint16_t i = 0; i < cMat.header.matrixRows * cMat.header.matrixColumns; ++i) {
+    roundComponent(VARIABLE_REAL34_DATA(&cMat.matrixElements[i]));
+    conjugateComponent(VARIABLE_IMAG34_DATA(&cMat.matrixElements[i]));
   }
   convertComplex34MatrixToComplex34MatrixRegister(&cMat, REGISTER_X);
   complexMatrixFree(&cMat);
@@ -29,16 +45,47 @@ static void conjCxma(void) {
   linkToComplexMatrixRegister(REGISTER_X, &cMat);
 
   for(uint16_t i = 0; i < cMat.header.matrixRows * cMat.header.matrixColumns; ++i) {
-    real34ChangeSign(VARIABLE_IMAG34_DATA(&cMat.matrixElements[i]));
-    if(real34IsZero(VARIABLE_IMAG34_DATA(&cMat.matrixElements[i])) && !getSystemFlag(FLAG_SPCRES)) {
-      real34SetPositiveSign(VARIABLE_IMAG34_DATA(&cMat.matrixElements[i]));
-    }
+    roundComponent(VARIABLE_REAL34_DATA(&cMat.matrixElements[i]));
+    conjugateComponent(VARIABLE_IMAG34_DATA(&cMat.matrixElements[i]));
   }
+  setRegisterTag(REGISTER_X, amNone);
 }
 
 void conjCplx(void) {
+  const uint32_t type = getRegisterDataType(REGISTER_X);
   cplx_t x;
 
+  if(type == dtComplex34) {
+    roundComponent(REGISTER_REAL34_DATA(REGISTER_X));
+    conjugateComponent(REGISTER_IMAG34_DATA(REGISTER_X));
+    setRegisterTag(REGISTER_X, amNone);
+    return;
+  }
+  if(type == dtReal34) {
+    real34_t r34;
+    real34Copy(REGISTER_REAL34_DATA(REGISTER_X), &r34);
+    roundComponent(&r34);
+    reallocateRegister(REGISTER_X, dtComplex34, 0, amNone);
+    if(lastErrorCode == ERROR_RAM_FULL) {
+      return;
+    }
+    real34Copy(&r34, REGISTER_REAL34_DATA(REGISTER_X));
+    real34SetZero(REGISTER_IMAG34_DATA(REGISTER_X));
+    conjugateComponent(REGISTER_IMAG34_DATA(REGISTER_X));
+    return;
+  }
+  if(type == dtLongInteger && (significantDigits == 0 || significantDigits == 34)) {
+    real34_t r34;
+    convertLongIntegerRegisterToReal34(REGISTER_X, &r34);
+    reallocateRegister(REGISTER_X, dtComplex34, 0, amNone);
+    if(lastErrorCode == ERROR_RAM_FULL) {
+      return;
+    }
+    real34Copy(&r34, REGISTER_REAL34_DATA(REGISTER_X));
+    real34SetZero(REGISTER_IMAG34_DATA(REGISTER_X));
+    conjugateComponent(REGISTER_IMAG34_DATA(REGISTER_X));
+    return;
+  }
   if(!getRegisterAsComplex(REGISTER_X, &x)) {
     return;
   }
@@ -75,4 +122,3 @@ void fnConjugate(uint16_t unusedButMandatoryParameter) {
     conjCplx();
   }
 }
-

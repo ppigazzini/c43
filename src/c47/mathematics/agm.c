@@ -16,7 +16,18 @@ typedef enum {
 static int _realAgm(AGM_MODE mode, const real_t *a, const real_t *b, real_t *c, real_t *res, real_t *_a, real_t *_b, size_t _sz, realContext_t *realContext) {
   real_t aReal, bReal, cReal;
   real_t cCoeff;
+  const real_t *tol;
   int n = 0;
+
+  if(realContext->digits <= 39) {
+    tol = const_1e_37;
+  }
+  else if(realContext->digits <= 51) {
+    tol = const_1e_49;
+  }
+  else {
+    tol = const_1e_71;
+  }
 
   realCopy(a, &aReal);
   realCopy(b, &bReal);
@@ -29,7 +40,7 @@ static int _realAgm(AGM_MODE mode, const real_t *a, const real_t *b, real_t *c, 
   }
 
 
-  while(!WP34S_RelativeError(&aReal, &bReal, const_1e_37, realContext)) {
+  while(!WP34S_RelativeError(&aReal, &bReal, tol, realContext)) {
     if(mode==AGM_MODE_E) {
       realMultiply(&cCoeff, const_2, &cCoeff, realContext);
       realSubtract(&aReal, &bReal, &cReal, realContext);     // c = a - b
@@ -63,7 +74,18 @@ static int _complexAgm(AGM_MODE mode, const cplx_t *a0, const cplx_t *b0, cplx_t
   cplx_t a, b, c;
   real_t aArg, bArg, cArg;
   real_t cCoeff;
+  const real_t *tol;
   int n = 0;
+
+  if(realContext->digits <= 39) {
+    tol = const_1e_37;
+  }
+  else if(realContext->digits <= 51) {
+    tol = const_1e_49;
+  }
+  else {
+    tol = const_1e_71;
+  }
 
   realCopy(&a0->Real, &a.Real);
   realCopy(&a0->Imag, &a.Imag);
@@ -79,7 +101,7 @@ static int _complexAgm(AGM_MODE mode, const cplx_t *a0, const cplx_t *b0, cplx_t
     realCopy(&b.Imag, &_b->Imag);
   }
 
-  while(!WP34S_RelativeError(&a.Real, &b.Real, const_1e_37, realContext) || !WP34S_RelativeError(&a.Imag, &b.Imag, const_1e_37, realContext)) {
+  while(!WP34S_RelativeError(&a.Real, &b.Real, tol, realContext) || !WP34S_RelativeError(&a.Imag, &b.Imag, tol, realContext)) {
     if(mode==AGM_MODE_E) {
       realMultiply(&cCoeff, const_2, &cCoeff, realContext);
       realSubtract(&a.Real, &b.Real, &c.Real, realContext);
@@ -164,10 +186,40 @@ size_t complexAgmStep(const cplx_t *a, const cplx_t *b, cplx_t *res, cplx_t *aSt
 }
 // Complex AGM from the stack
 static void doComplexAGM(void) {
-  cplx_t a, b;
-  cplx_t r;
+  cplx_t a, b, r;
 
   if(!getRegisterAsComplex(REGISTER_X, &a) || !getRegisterAsComplex(REGISTER_Y, &b)) {
+    return;
+  }
+
+  if(realIsNaN(&a.Real) || realIsNaN(&a.Imag) || realIsNaN(&b.Real) || realIsNaN(&b.Imag)) {
+    realSetNaN(&r.Real);
+    realSetNaN(&r.Imag);
+    convertComplexToResultRegister(&r, REGISTER_X);
+    return;
+  }
+
+  if(realIsInfinite(&a.Real) || realIsInfinite(&a.Imag) || realIsInfinite(&b.Real) || realIsInfinite(&b.Imag)) {
+    if(!getSystemFlag(FLAG_SPCRES)) {
+      displayCalcErrorMessage(ERROR_ARG_EXCEEDS_FUNCTION_DOMAIN, ERR_REGISTER_LINE);
+      return;
+    }
+
+    if(realIsZero(&a.Imag) && realIsZero(&b.Imag) &&
+       realCompareGreaterEqual(&a.Real, const_0) && realCompareGreaterEqual(&b.Real, const_0)) {
+      if(realIsZero(&a.Real) || realIsZero(&b.Real)) {
+        realSetZero(&r.Real);
+      }
+      else {
+        realSetPlusInfinity(&r.Real);
+      }
+      realSetZero(&r.Imag);
+    }
+    else {
+      realSetNaN(&r.Real);
+      realSetNaN(&r.Imag);
+    }
+    convertComplexToResultRegister(&r, REGISTER_X);
     return;
   }
 
@@ -180,6 +232,11 @@ static void doRealAGM(void) {
   real_t a, b, r;
 
   if(!getRegisterAsReal(REGISTER_X, &a) || !getRegisterAsReal(REGISTER_Y, &b)) {
+    return;
+  }
+
+  if(realIsNaN(&a) || realIsNaN(&b)) {
+    convertRealToResultRegister(const_NaN, REGISTER_X, amNone);
     return;
   }
 
@@ -201,8 +258,16 @@ static void doRealAGM(void) {
       #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
     }
   }
+  else if(realIsInfinite(&a) || realIsInfinite(&b)) {
+    if(getSystemFlag(FLAG_SPCRES)) {
+      convertRealToResultRegister(const_plusInfinity, REGISTER_X, amNone);
+    }
+    else {
+      displayCalcErrorMessage(ERROR_ARG_EXCEEDS_FUNCTION_DOMAIN, ERR_REGISTER_LINE);
+    }
+  }
   else {
-    realAgm(&a, &b, &r, &ctxtReal75);
+    realAgm(&a, &b, &r, &ctxtReal39);
     convertRealToResultRegister(&r, REGISTER_X, amNone);
   }
 }

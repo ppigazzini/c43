@@ -23,6 +23,23 @@ TO_QSPI void (* const division[NUMBER_OF_DATA_TYPES_FOR_CALCULATIONS][NUMBER_OF_
 };
 
 
+static void divideLongIntegerMatrixElement(calcRegister_t integerRegister, const real_t *integer, bool_t integerFirst, real34_t *element) {
+  if(!divideLongIntegerReal34(integerRegister, element, integerFirst, element)) {
+    real_t value;
+
+    real34ToReal(element, &value);
+    if(integerFirst) {
+      realDivide(integer, &value, &value, &ctxtReal39);
+    }
+    else {
+      realDivide(&value, integer, &value, &ctxtReal39);
+    }
+    roundToSignificantDigits(&value, &value, significantDigits == 0 ? 34 : significantDigits, &ctxtReal39);
+    realToReal34(&value, element);
+  }
+}
+
+
 
 /********************************************//**
  * \brief Data type error in division
@@ -256,14 +273,12 @@ void divLonILonI(void) {
       convertLongIntegerToLongIntegerRegister(quotient, REGISTER_X);
     }
     else {
-      real_t xIc, yIc;
+      real34_t result;
 
-      convertLongIntegerRegisterToReal(REGISTER_Y, &yIc, &ctxtReal39);
-      convertLongIntegerRegisterToReal(REGISTER_X, &xIc, &ctxtReal39);
-      reallocateRegister(REGISTER_X, dtReal34, 0, amNone);
-
-      realDivide(&yIc, &xIc, &xIc, &ctxtReal39);
-      convertRealToReal34ResultRegister(&xIc, REGISTER_X);
+      if(divideRegisterValuesToReal34(REGISTER_Y, REGISTER_X, &result)) {
+        reallocateRegister(REGISTER_X, dtReal34, 0, amNone);
+        real34Copy(&result, REGISTER_REAL34_DATA(REGISTER_X));
+      }
     }
 
     longIntegerFree(quotient);
@@ -344,25 +359,24 @@ void divShoILonI(void) {
  ***********************************************/
 void divLonIReal(void) {
   real_t y, x;
+  real34_t result;
 
   setRegisterAngularMode(REGISTER_X, amNone);
   convertLongIntegerRegisterToReal(REGISTER_Y, &y, &ctxtReal39);
 
   if(real34IsZero(REGISTER_REAL34_DATA(REGISTER_X))) {
-    if(realIsZero(&y)) {
-      if(getSystemFlag(FLAG_SPCRES)) {
-        convertRealToReal34ResultRegister(const_NaN, REGISTER_X);
-      }
-      else {
+    if(getSystemFlag(FLAG_SPCRES)) {
+      real34_t numerator;
+
+      realToReal34(&y, &numerator);
+      real34Divide(&numerator, REGISTER_REAL34_DATA(REGISTER_X), REGISTER_REAL34_DATA(REGISTER_X));
+    }
+    else {
+      if(realIsZero(&y)) {
         displayCalcErrorMessage(ERROR_ARG_EXCEEDS_FUNCTION_DOMAIN, ERR_REGISTER_LINE);
         #if (EXTRA_INFO_ON_CALC_ERROR == 1)
           moreInfoOnError("In function divLonIReal:", "cannot divide 0 by 0", NULL, NULL);
         #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
-      }
-    }
-    else {
-      if(getSystemFlag(FLAG_SPCRES)) {
-        realToReal34((realIsPositive(&y) ? const_plusInfinity : const_minusInfinity), REGISTER_REAL34_DATA(REGISTER_X));
       }
       else {
         displayCalcErrorMessage(ERROR_ARG_EXCEEDS_FUNCTION_DOMAIN, ERR_REGISTER_LINE);
@@ -374,9 +388,14 @@ void divLonIReal(void) {
   }
 
   else {
-    real34ToReal(REGISTER_REAL34_DATA(REGISTER_X), &x);
-    realDivide(&y, &x, &x, &ctxtReal39);
-    convertRealToReal34ResultRegister(&x, REGISTER_X);
+    if(!divideRegisterValuesToReal34(REGISTER_Y, REGISTER_X, &result)) {
+      real34ToReal(REGISTER_REAL34_DATA(REGISTER_X), &x);
+      realDivide(&y, &x, &x, &ctxtReal39);
+      convertRealToReal34ResultRegister(&x, REGISTER_X);
+    }
+    else {
+      real34Copy(&result, REGISTER_REAL34_DATA(REGISTER_X));
+    }
   }
 }
 
@@ -390,26 +409,22 @@ void divLonIReal(void) {
  ***********************************************/
 void divRealLonI(void) {
   real_t y, x;
+  real34_t result;
   angularMode_t yAngularMode;
 
   convertLongIntegerRegisterToReal(REGISTER_X, &x, &ctxtReal39);
-  reallocateRegister(REGISTER_X, dtReal34, 0, amNone);
 
   if(realIsZero(&x)) {
-    if(real34IsZero(REGISTER_REAL34_DATA(REGISTER_Y))) {
-      if(getSystemFlag(FLAG_SPCRES)) {
-        convertRealToReal34ResultRegister(const_NaN, REGISTER_X);
-      }
-      else {
+    reallocateRegister(REGISTER_X, dtReal34, 0, amNone);
+    if(getSystemFlag(FLAG_SPCRES)) {
+      real34Divide(REGISTER_REAL34_DATA(REGISTER_Y), const34_0, REGISTER_REAL34_DATA(REGISTER_X));
+    }
+    else {
+      if(real34IsZero(REGISTER_REAL34_DATA(REGISTER_Y))) {
         displayCalcErrorMessage(ERROR_ARG_EXCEEDS_FUNCTION_DOMAIN, ERR_REGISTER_LINE);
         #if (EXTRA_INFO_ON_CALC_ERROR == 1)
           moreInfoOnError("In function divRealLonI:", "cannot divide 0 by 0", NULL, NULL);
         #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
-      }
-    }
-    else {
-      if(getSystemFlag(FLAG_SPCRES)) {
-        realToReal34((real34IsPositive(REGISTER_REAL34_DATA(REGISTER_Y)) ? const_plusInfinity : const_minusInfinity), REGISTER_REAL34_DATA(REGISTER_X));
       }
       else {
         displayCalcErrorMessage(ERROR_ARG_EXCEEDS_FUNCTION_DOMAIN, ERR_REGISTER_LINE);
@@ -421,14 +436,23 @@ void divRealLonI(void) {
   }
 
   else {
-    real34ToReal(REGISTER_REAL34_DATA(REGISTER_Y), &y);
     yAngularMode = getRegisterAngularMode(REGISTER_Y);
 
     if(yAngularMode == amNone) {
-      realDivide(&y, &x, &x, &ctxtReal39);
-      convertRealToReal34ResultRegister(&x, REGISTER_X);
+      if(divideRegisterValuesToReal34(REGISTER_Y, REGISTER_X, &result)) {
+        reallocateRegister(REGISTER_X, dtReal34, 0, amNone);
+        real34Copy(&result, REGISTER_REAL34_DATA(REGISTER_X));
+      }
+      else {
+        real34ToReal(REGISTER_REAL34_DATA(REGISTER_Y), &y);
+        reallocateRegister(REGISTER_X, dtReal34, 0, amNone);
+        realDivide(&y, &x, &x, &ctxtReal39);
+        convertRealToReal34ResultRegister(&x, REGISTER_X);
+      }
     }
     else {
+      real34ToReal(REGISTER_REAL34_DATA(REGISTER_Y), &y);
+      reallocateRegister(REGISTER_X, dtReal34, 0, amNone);
       convertAngleFromTo(&y, yAngularMode, currentAngularMode, &ctxtReal39);
       realDivide(&y, &x, &x, &ctxtReal39);
       convertRealToReal34ResultRegister(&x, REGISTER_X);
@@ -734,7 +758,7 @@ void divTimeTime(void) {
  * \return void
  ***********************************************/
 void divRemaLonI(void) {
-  real34Matrix_t matrix, res;
+  real34Matrix_t matrix;
   real_t x;
 
   convertLongIntegerRegisterToReal(REGISTER_X, &x, &ctxtReal39);
@@ -747,9 +771,10 @@ void divRemaLonI(void) {
 
   else {
     linkToRealMatrixRegister(REGISTER_Y, &matrix);
-    _divideRealMatrix(&matrix, &x, &res, &ctxtReal39);
-    convertReal34MatrixToReal34MatrixRegister(&res, REGISTER_X);
-    realMatrixFree(&res);
+    for(int32_t i = 0; i < matrix.header.matrixColumns * matrix.header.matrixRows; ++i) {
+      divideLongIntegerMatrixElement(REGISTER_X, &x, false, &matrix.matrixElements[i]);
+    }
+    fnSwapXY(NOPARAM);
   }
 }
 
@@ -762,7 +787,7 @@ void divRemaLonI(void) {
  * \return void
  ***********************************************/
 void divLonIRema(void) {
-  real34Matrix_t matrix, res;
+  real34Matrix_t matrix;
   real_t y;
   bool_t divZeroOccurs = false;
 
@@ -788,9 +813,9 @@ void divLonIRema(void) {
   }
 
   else {
-    _divideByRealMatrix(&y, &matrix, &res, &ctxtReal39);
-    convertReal34MatrixToReal34MatrixRegister(&res, REGISTER_X);
-    realMatrixFree(&res);
+    for(int32_t i = 0; i < matrix.header.matrixColumns * matrix.header.matrixRows; ++i) {
+      divideLongIntegerMatrixElement(REGISTER_Y, &y, true, &matrix.matrixElements[i]);
+    }
   }
 }
 
@@ -858,23 +883,8 @@ void divRemaCxma(void) {
  * \return void
  ***********************************************/
 void divRemaShoI(void) {
-  real34Matrix_t matrix, res;
-  real_t x;
-
-  convertShortIntegerRegisterToReal(REGISTER_X, &x, &ctxtReal39);
-  if(!getSystemFlag(FLAG_SPCRES) && realIsZero(&x)) {
-    displayCalcErrorMessage(ERROR_ARG_EXCEEDS_FUNCTION_DOMAIN, ERR_REGISTER_LINE);
-    #if (EXTRA_INFO_ON_CALC_ERROR == 1)
-      moreInfoOnError("In function divRemaShoI:", "cannot divide by 0", NULL, NULL);
-    #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
-  }
-
-  else {
-    linkToRealMatrixRegister(REGISTER_Y, &matrix);
-    _divideRealMatrix(&matrix, &x, &res, &ctxtReal39);
-    convertReal34MatrixToReal34MatrixRegister(&res, REGISTER_X);
-    realMatrixFree(&res);
-  }
+  convertShortIntegerRegisterToReal34Register(REGISTER_X, REGISTER_X);
+  divRemaReal();
 }
 
 
@@ -886,36 +896,8 @@ void divRemaShoI(void) {
  * \return void
  ***********************************************/
 void divShoIRema(void) {
-  real34Matrix_t matrix, res;
-  real_t y;
-  bool_t divZeroOccurs = false;
-
-  convertShortIntegerRegisterToReal(REGISTER_Y, &y, &ctxtReal39);
-  linkToRealMatrixRegister(REGISTER_X, &matrix);
-  if(!getSystemFlag(FLAG_SPCRES)) {
-    const uint16_t rows = matrix.header.matrixRows;
-    const uint16_t cols = matrix.header.matrixColumns;
-    int32_t i;
-
-    for(i = 0; i < cols * rows; ++i) {
-      if(real34IsZero(&matrix.matrixElements[i])) {
-        divZeroOccurs = true;
-      }
-    }
-  }
-
-  if(divZeroOccurs) {
-    displayCalcErrorMessage(ERROR_ARG_EXCEEDS_FUNCTION_DOMAIN, ERR_REGISTER_LINE);
-    #if (EXTRA_INFO_ON_CALC_ERROR == 1)
-      moreInfoOnError("In function divShoIRema:", "cannot divide by 0", NULL, NULL);
-    #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
-  }
-
-  else {
-    _divideByRealMatrix(&y, &matrix, &res, &ctxtReal39);
-    convertReal34MatrixToReal34MatrixRegister(&res, REGISTER_X);
-    realMatrixFree(&res);
-  }
+  convertShortIntegerRegisterToReal34Register(REGISTER_Y, REGISTER_Y);
+  divRealRema();
 }
 
 
@@ -996,11 +978,15 @@ void divRealRema(void) {
  * \return void
  ***********************************************/
 void divRemaCplx(void) {
+  complex34Matrix_t matrix;
+
   convertReal34MatrixRegisterToComplex34MatrixRegister(REGISTER_Y, REGISTER_Y);
   if(lastErrorCode != 0) {
     return;
   }
-  divCxmaCplx();
+  linkToComplexMatrixRegister(REGISTER_Y, &matrix);
+  divideComplexMatrix(&matrix, REGISTER_REAL34_DATA(REGISTER_X), REGISTER_IMAG34_DATA(REGISTER_X), &matrix);
+  convertComplex34MatrixToComplex34MatrixRegister(&matrix, REGISTER_X);
 }
 
 
@@ -1012,11 +998,14 @@ void divRemaCplx(void) {
  * \return void
  ***********************************************/
 void divCplxRema(void) {
+  complex34Matrix_t matrix;
+
   convertReal34MatrixRegisterToComplex34MatrixRegister(REGISTER_X, REGISTER_X);
   if(lastErrorCode != 0) {
     return;
   }
-  divCplxCxma();
+  linkToComplexMatrixRegister(REGISTER_X, &matrix);
+  divideByComplexMatrix(REGISTER_REAL34_DATA(REGISTER_Y), REGISTER_IMAG34_DATA(REGISTER_Y), &matrix, &matrix);
 }
 
 
@@ -1193,8 +1182,12 @@ void divRealCxma(void) {
  ***********************************************/
 void divCxmaCplx(void) {
   complex34Matrix_t matrix;
+  cplx_t x;
+
   linkToComplexMatrixRegister(REGISTER_Y, &matrix);
-  divideComplexMatrix(&matrix, REGISTER_REAL34_DATA(REGISTER_X), REGISTER_IMAG34_DATA(REGISTER_X), &matrix);
+  real34ToReal(REGISTER_REAL34_DATA(REGISTER_X), &x.Real);
+  real34ToReal(REGISTER_IMAG34_DATA(REGISTER_X), &x.Imag);
+  _divideComplexMatrix(&matrix, &x, &matrix, &ctxtReal75);
   convertComplex34MatrixToComplex34MatrixRegister(&matrix, REGISTER_X);
 }
 
@@ -1208,8 +1201,12 @@ void divCxmaCplx(void) {
  ***********************************************/
 void divCplxCxma(void) {
   complex34Matrix_t matrix;
+  cplx_t y;
+
   linkToComplexMatrixRegister(REGISTER_X, &matrix);
-  divideByComplexMatrix(REGISTER_REAL34_DATA(REGISTER_Y), REGISTER_IMAG34_DATA(REGISTER_Y), &matrix, &matrix);
+  real34ToReal(REGISTER_REAL34_DATA(REGISTER_Y), &y.Real);
+  real34ToReal(REGISTER_IMAG34_DATA(REGISTER_Y), &y.Imag);
+  _divideByComplexMatrix(&y, &matrix, &matrix, &ctxtReal75);
 }
 
 
@@ -1250,26 +1247,24 @@ void divShoIShoI(void) {
  * \return void
  ***********************************************/
 void divShoIReal(void) {
-  real_t y, x;
+  real_t y;
 
   setRegisterAngularMode(REGISTER_X, amNone);
   convertShortIntegerRegisterToReal(REGISTER_Y, &y, &ctxtReal39);
 
   if(real34IsZero(REGISTER_REAL34_DATA(REGISTER_X))) {
-    if(realIsZero(&y)) {
-      if(getSystemFlag(FLAG_SPCRES)) {
-        convertRealToReal34ResultRegister(const_NaN, REGISTER_X);
-      }
-      else {
+    if(getSystemFlag(FLAG_SPCRES)) {
+      real34_t numerator;
+
+      realToReal34(&y, &numerator);
+      real34Divide(&numerator, REGISTER_REAL34_DATA(REGISTER_X), REGISTER_REAL34_DATA(REGISTER_X));
+    }
+    else {
+      if(realIsZero(&y)) {
         displayCalcErrorMessage(ERROR_ARG_EXCEEDS_FUNCTION_DOMAIN, ERR_REGISTER_LINE);
         #if (EXTRA_INFO_ON_CALC_ERROR == 1)
           moreInfoOnError("In function divShoIReal:", "cannot divide 0 by 0", NULL, NULL);
         #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
-      }
-    }
-    else {
-      if(getSystemFlag(FLAG_SPCRES)) {
-        realToReal34((realIsPositive(&y) ? const_plusInfinity : const_minusInfinity), REGISTER_REAL34_DATA(REGISTER_X));
       }
       else {
         displayCalcErrorMessage(ERROR_ARG_EXCEEDS_FUNCTION_DOMAIN, ERR_REGISTER_LINE);
@@ -1281,9 +1276,8 @@ void divShoIReal(void) {
   }
 
   else {
-    real34ToReal(REGISTER_REAL34_DATA(REGISTER_X), &x);
-    realDivide(&y, &x, &x, &ctxtReal39);
-    convertRealToReal34ResultRegister(&x, REGISTER_X);
+    convertShortIntegerRegisterToReal34Register(REGISTER_Y, REGISTER_Y);
+    real34Divide(REGISTER_REAL34_DATA(REGISTER_Y), REGISTER_REAL34_DATA(REGISTER_X), REGISTER_REAL34_DATA(REGISTER_X));
   }
 }
 
@@ -1297,26 +1291,34 @@ void divShoIReal(void) {
  ***********************************************/
 void divRealShoI(void) {
   real_t y, x;
+  uint64_t shortIntegerValue;
+  int16_t shortIntegerSign;
+  bool_t negativeZero;
   angularMode_t yAngularMode;
 
+  convertShortIntegerRegisterToUInt64(REGISTER_X, &shortIntegerSign, &shortIntegerValue);
+  negativeZero = shortIntegerSign && shortIntegerValue == 0;
   convertShortIntegerRegisterToReal(REGISTER_X, &x, &ctxtReal39);
-  reallocateRegister(REGISTER_X, dtReal34, 0, amNone);
 
-  if(realIsZero(&x)) {
-    if(real34IsZero(REGISTER_REAL34_DATA(REGISTER_Y))) {
-      if(getSystemFlag(FLAG_SPCRES)) {
-        convertRealToReal34ResultRegister(const_NaN, REGISTER_X);
+  if(shortIntegerValue == 0) {
+    if(getSystemFlag(FLAG_SPCRES)) {
+      real34_t denominator;
+
+      realToReal34(&x, &denominator);
+      real34SetPositiveSign(&denominator);
+      reallocateRegister(REGISTER_X, dtReal34, 0, amNone);
+      real34Divide(REGISTER_REAL34_DATA(REGISTER_Y), &denominator, REGISTER_REAL34_DATA(REGISTER_X));
+      if(negativeZero && !real34IsNaN(REGISTER_REAL34_DATA(REGISTER_X))) {
+        real34ChangeSign(REGISTER_REAL34_DATA(REGISTER_X));
       }
-      else {
+    }
+    else {
+      reallocateRegister(REGISTER_X, dtReal34, 0, amNone);
+      if(real34IsZero(REGISTER_REAL34_DATA(REGISTER_Y))) {
         displayCalcErrorMessage(ERROR_ARG_EXCEEDS_FUNCTION_DOMAIN, ERR_REGISTER_LINE);
         #if (EXTRA_INFO_ON_CALC_ERROR == 1)
           moreInfoOnError("In function divRealShoI:", "cannot divide 0 by 0", NULL, NULL);
         #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
-      }
-    }
-    else {
-      if(getSystemFlag(FLAG_SPCRES)) {
-        realToReal34((real34IsPositive(REGISTER_REAL34_DATA(REGISTER_Y)) ? const_plusInfinity : const_minusInfinity), REGISTER_REAL34_DATA(REGISTER_X));
       }
       else {
         displayCalcErrorMessage(ERROR_ARG_EXCEEDS_FUNCTION_DOMAIN, ERR_REGISTER_LINE);
@@ -1328,14 +1330,15 @@ void divRealShoI(void) {
   }
 
   else {
-    real34ToReal(REGISTER_REAL34_DATA(REGISTER_Y), &y);
     yAngularMode = getRegisterAngularMode(REGISTER_Y);
 
     if(yAngularMode == amNone) {
-      realDivide(&y, &x, &x, &ctxtReal39);
-      convertRealToReal34ResultRegister(&x, REGISTER_X);
+      convertShortIntegerRegisterToReal34Register(REGISTER_X, REGISTER_X);
+      real34Divide(REGISTER_REAL34_DATA(REGISTER_Y), REGISTER_REAL34_DATA(REGISTER_X), REGISTER_REAL34_DATA(REGISTER_X));
     }
     else {
+      real34ToReal(REGISTER_REAL34_DATA(REGISTER_Y), &y);
+      reallocateRegister(REGISTER_X, dtReal34, 0, amNone);
       convertAngleFromTo(&y, yAngularMode, currentAngularMode, &ctxtReal39);
       realDivide(&y, &x, &x, &ctxtReal39);
       convertRealToReal34ResultRegister(&x, REGISTER_X);
@@ -1394,21 +1397,21 @@ void divCplxShoI(void) {
  * \return void
  ***********************************************/
 void divRealReal(void) {
-  if(real34IsZero(REGISTER_REAL34_DATA(REGISTER_Y)) && real34IsZero(REGISTER_REAL34_DATA(REGISTER_X))) {
+  angularMode_t yAngularMode, xAngularMode;
+
+  yAngularMode = getRegisterAngularMode(REGISTER_Y);
+  xAngularMode = getRegisterAngularMode(REGISTER_X);
+
+  if(real34IsZero(REGISTER_REAL34_DATA(REGISTER_X))) {
     if(getSystemFlag(FLAG_SPCRES)) {
-      convertRealToReal34ResultRegister(const_NaN, REGISTER_X);
+      real34Divide(REGISTER_REAL34_DATA(REGISTER_Y), REGISTER_REAL34_DATA(REGISTER_X), REGISTER_REAL34_DATA(REGISTER_X));
+      setRegisterAngularMode(REGISTER_X, yAngularMode != amNone && xAngularMode == amNone ? currentAngularMode : amNone);
     }
-    else {
+    else if(real34IsZero(REGISTER_REAL34_DATA(REGISTER_Y))) {
       displayCalcErrorMessage(ERROR_ARG_EXCEEDS_FUNCTION_DOMAIN, ERR_REGISTER_LINE);
       #if (EXTRA_INFO_ON_CALC_ERROR == 1)
         moreInfoOnError("In function divRealReal:", "cannot divide 0 by 0", NULL, NULL);
       #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
-    }
-  }
-
-  else if(real34IsZero(REGISTER_REAL34_DATA(REGISTER_X))) {
-    if(getSystemFlag(FLAG_SPCRES)) {
-      realToReal34((real34IsPositive(REGISTER_REAL34_DATA(REGISTER_Y)) ? const_plusInfinity : const_minusInfinity), REGISTER_REAL34_DATA(REGISTER_X));
     }
     else {
       displayCalcErrorMessage(ERROR_ARG_EXCEEDS_FUNCTION_DOMAIN, ERR_REGISTER_LINE);
@@ -1419,12 +1422,7 @@ void divRealReal(void) {
   }
 
   else {
-
-
     real_t y, x;
-    angularMode_t yAngularMode, xAngularMode;
-    yAngularMode = getRegisterAngularMode(REGISTER_Y);
-    xAngularMode = getRegisterAngularMode(REGISTER_X);
 
     if(yAngularMode == amNone) { // real / (real or angle)
       real34Divide(REGISTER_REAL34_DATA(REGISTER_Y), REGISTER_REAL34_DATA(REGISTER_X), REGISTER_REAL34_DATA(REGISTER_X));
@@ -1506,7 +1504,7 @@ void divCplxCplx(void) {
   real34ToReal(REGISTER_REAL34_DATA(REGISTER_X), &x.Real);
   real34ToReal(REGISTER_IMAG34_DATA(REGISTER_X), &x.Imag);
 
-  divComplexComplex(&y, &x, &x, &ctxtReal39);
+  divComplexComplex(&y, &x, &x, &ctxtReal75);
 
   convertComplexToResultRegister(&x, REGISTER_X);
 }

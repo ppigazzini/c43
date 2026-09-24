@@ -66,7 +66,7 @@
   void       fnPNorm                        (uint16_t unusedParamButMandatory);
   void       fnVectorDist                   (uint16_t unusedParamButMandatory);
   void       convert3DtoSPH                 (const real34Matrix_t *matrix, real_t *r, real_t *th1, real_t *th2, uint8_t am, decContext *ctxtRealDisplay);
-  void       convertSPHto3D                 (real_t *r, real_t *th1, real_t *th2, uint8_t am, real34Matrix_t *matrix, decContext *ctxtRealDisplay);
+  void       convertSPHto3D                 (real_t *r, real_t *th1, real_t *th2, uint8_t am1, uint8_t am2, real34Matrix_t *matrix, decContext *ctxtRealDisplay);
   void       convert3DtoCYL                 (const real34Matrix_t *matrix, real_t *r, real_t *th1, real_t *z, uint8_t am, decContext *ctxtRealDisplay);
   void       convertCYLto3D                 (real_t *r, real_t *th1, real_t *z, uint8_t am, real34Matrix_t *matrix, decContext *ctxtRealDisplay);
   void       convert2DtoPOL                 (const real34Matrix_t *matrix, real_t *r, real_t *th1, uint8_t am, decContext *ctxtRealDisplay);
@@ -148,7 +148,7 @@
 
   #if defined(OPTION_SLVP_POLY)
   /**
-   * Eigenvalues of a size x size matrix held as caller-allocated interleaved re/im real_t arrays; results land on the diagonal of eig.
+   * Eigenvalues of a size x size matrix in caller-allocated cplx_t arrays; results land on the diagonal of eig.
    * SLVP feeds its companion matrix through here; on builds without SLVP the engine stays file-local.
    */
   void       calculateEigenvalues           (cplx_t *a, cplx_t *q, cplx_t *r, cplx_t *eig, cplx_t *previousDiagonal, uint16_t size, bool_t shifted, bool_t reducedSignificantDigits, realContext_t *realContext);
@@ -381,7 +381,7 @@
   void     dotComplexVectors              (const complex34Matrix_t *y, const complex34Matrix_t *x, real34_t *res_r, real34_t *res_i);
   void     crossComplexVectors            (const complex34Matrix_t *y, const complex34Matrix_t *x, complex34Matrix_t *res);
 
-  void     vectorAngle                    (const real34Matrix_t *y, const real34Matrix_t *x, real34_t *radians);
+  void     vectorAngle                    (const real34Matrix_t *y, const real34Matrix_t *x, real_t *radians);
 
   void     WP34S_LU_decomposition         (const real34Matrix_t *matrix, real34Matrix_t *lu, uint16_t *p);
   void     realMatrixSwapRows             (const real34Matrix_t *matrix, real34Matrix_t *res, uint16_t a, uint16_t b);

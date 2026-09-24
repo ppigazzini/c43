@@ -14,7 +14,7 @@ static void arcsinhReal(void) {
     return;
   }
 
-  ArcsinhReal(&x, &x, &ctxtReal51);
+  ArcsinhReal(&x, &x, &ctxtReal39);
   convertRealToResultRegister(&x, REGISTER_X, amNone);
 }
 
@@ -45,38 +45,84 @@ uint8_t ArcsinhReal(const real_t *x, real_t *res, realContext_t *realContext) {
 }
 
 
-uint8_t ArcsinhComplex(const cplx_t *x, cplx_t *r, realContext_t *realContext) {
-  cplx_t z;
+uint8_t ArcsinhComplex(const cplx_t *z, cplx_t *r, realContext_t *realContext) {
+  real_t x, xAbs, xSquared, y, yAbs, q, d, t;
 
-  realCopy(&x->Real, &z.Real);
-  realCopy(&x->Imag, &z.Imag);
+  realCopy(&z->Real, &x);
+  realCopy(&z->Imag, &y);
 
-  // arcsinh(z) = ln(z + sqrt(z� + 1))
-  // calculate z�   real part
-  realMultiply(&z.Imag, &z.Imag, &r->Real, realContext);
-  realChangeSign(&r->Real);
-  realFMA(&z.Real, &z.Real, &r->Real, &r->Real, realContext);
+  if(realIsNaN(&x) || realIsNaN(&y)) {
+    realSetNaN(&r->Real);
+    realSetNaN(&r->Imag);
+    return ERROR_NONE;
+  }
 
-  // calculate z�   imaginary part
-  realMultiply(&z.Real, &z.Imag, &r->Imag, realContext);
-  realMultiply(&r->Imag, const_2, &r->Imag, realContext);
+  if(realIsInfinite(&x)) {
+    realCopy(realIsNegative(&x) ? const_minusInfinity : const_plusInfinity, &r->Real);
+    if(realIsInfinite(&y)) {
+      realCopy(const39_piOn4, &r->Imag);
+      if(realIsNegative(&y)) {
+        realSetNegativeSign(&r->Imag);
+      }
+    } else {
+      realSetZero(&r->Imag);
+      if(realIsNegative(&y)) {
+        realSetNegativeSign(&r->Imag);
+      }
+    }
+    return ERROR_NONE;
+  }
 
-  // calculate z� + 1
-  realAdd(&r->Real, const_1, &r->Real, realContext);
+  if(realIsInfinite(&y)) {
+    realCopy(realIsNegative(&x) ? const_minusInfinity : const_plusInfinity, &r->Real);
+    realCopy(const39_piOn2, &r->Imag);
+    if(realIsNegative(&y)) {
+      realSetNegativeSign(&r->Imag);
+    }
+    return ERROR_NONE;
+  }
 
-  // calculate sqrt(z� + 1)
-  realRectangularToPolar(r, &r->Mag, &r->Arg, realContext);
-  realSquareRoot(&r->Mag, &r->Mag, realContext);
-  realMultiply(&r->Arg, const_1on2, &r->Arg, realContext);
-  realPolarToRectangular(&r->Mag, &r->Arg, r, realContext);
+  // For asinh(x+iy)=u+iv, t=sinh(u)² is the nonnegative root of t²-(x²+y²-1)t-x²=0; this separates component signs from their magnitudes during evaluation.
+  realCopyAbs(&x, &xAbs);
+  realCopyAbs(&y, &yAbs);
+  realMultiply(&xAbs, &xAbs, &xSquared, realContext);
+  realSubtract(&yAbs, const_1, &q, realContext);
+  realAdd(&yAbs, const_1, &d, realContext);
+  realMultiply(&q, &d, &q, realContext);
+  realFMA(&xAbs, &xAbs, &q, &q, realContext);
 
-  // calculate z + sqrt(z� + 1)
-  realAdd(&z.Real, &r->Real, &r->Real, realContext);
-  realAdd(&z.Imag, &r->Imag, &r->Imag, realContext);
+  // d=sqrt(q²+4x²); the q<0 expression uses d-q instead of q+d, avoiding subtraction of nearly equal operands near the finite imaginary-axis segment.
+  realMultiply(&xSquared, const_4, &d, realContext);
+  realFMA(&q, &q, &d, &d, realContext);
+  realSquareRoot(&d, &d, realContext);
+  if(realIsNegative(&q)) {
+    realSubtract(&d, &q, &r->Imag, realContext);
+    realMultiply(&xSquared, const_2, &t, realContext);
+    realDivide(&t, &r->Imag, &t, realContext);
+  } else {
+    realAdd(&q, &d, &t, realContext);
+    realMultiply(&t, const_1on2, &t, realContext);
+  }
 
-  // calculate ln(z + sqtr(z� + 1))
-  realRectangularToPolar(r, &r->Mag, &r->Arg, realContext);
-  WP34S_Ln(&r->Mag, &r->Real, realContext);
+  realSquareRoot(&t, &xSquared, realContext);
+  WP34S_ArcSinh(&xSquared, &r->Real, realContext);
+  if(realIsNegative(&x)) {
+    realSetNegativeSign(&r->Real);
+  }
+
+  realAdd(&t, const_1, &r->Imag, realContext);
+  realSquareRoot(&r->Imag, &r->Imag, realContext);
+  if(realIsZero(&t)) {
+    realSubtract(const_1, &yAbs, &q, realContext);
+    realAdd(const_1, &yAbs, &d, realContext);
+    realMultiply(&q, &d, &q, realContext);
+    realSquareRoot(&q, &q, realContext);
+    C47_WP34S_Atan2(&y, &q, &r->Imag, realContext);
+  } else {
+    realMultiply(&y, &xSquared, &q, realContext);
+    realMultiply(&xAbs, &r->Imag, &d, realContext);
+    C47_WP34S_Atan2(&q, &d, &r->Imag, realContext);
+  }
 
   return ERROR_NONE;
 }

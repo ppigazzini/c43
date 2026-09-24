@@ -13,6 +13,25 @@ TO_QSPI void (* const Round[NUMBER_OF_DATA_TYPES_FOR_CALCULATIONS])(void) = {
             doNothing,   roundReal, roundCplx, roundTime, roundDate, roundError, roundRema, roundCxma,  doNothing,    roundError
 };
 
+static bool_t roundSpecial(const real34_t *x) {
+  uint16_t errorCode;
+
+  if(!real34IsSpecial(x)) {
+    return false;
+  }
+
+  if(!getSystemFlag(FLAG_SPCRES)) {
+    if(real34IsNaN(x)) {
+      errorCode = ERROR_ARG_EXCEEDS_FUNCTION_DOMAIN;
+    }
+    else {
+      errorCode = real34IsNegative(x) ? ERROR_OVERFLOW_MINUS_INF : ERROR_OVERFLOW_PLUS_INF;
+    }
+    displayCalcErrorMessage(errorCode, ERR_REGISTER_LINE);
+  }
+  return true;
+}
+
 
 
 /********************************************//**
@@ -51,70 +70,104 @@ void fnRound(uint16_t unusedButMandatoryParameter) {
 
 
 void roundTime(void) {
-  real34_t real34;
+  real_t real;
 
-  real34Copy(REGISTER_REAL34_DATA(REGISTER_X), &real34);
+  if(roundSpecial(REGISTER_REAL34_DATA(REGISTER_X))) {
+    return;
+  }
+
+  real34ToReal(REGISTER_REAL34_DATA(REGISTER_X), &real);
 
   switch(timeDisplayFormatDigits) {
     case 0: { // no rounding
-      break;
+      return;
     }
     case 1:
     case 2: { // round to minutes
-      real34Divide(&real34, const34_60, &real34);
-      real34ToIntegralValue(&real34, &real34, DEC_ROUND_DOWN);
-      real34Multiply(&real34, const34_60, &real34);
+      realDivide(&real, const_60, &real, &ctxtReal39);
+      realToIntegralValue(&real, &real, DEC_ROUND_DOWN, &ctxtReal39);
+      realMultiply(&real, const_60, &real, &ctxtReal39);
       break;
     }
     default: { // round to seconds, milliseconds, microseconds, ...
       // round to timeDisplayFormatDigits decimal places via scaleB (exponent shift)
       int32_t n = timeDisplayFormatDigits - 3;
-      real34_t shift;
-      int32ToReal34(n, &shift);
-      real34ScaleB(&real34, &shift, &real34);
-      real34ToIntegralValue(&real34, &real34, roundingModeTable[roundingMode]);
-      int32ToReal34(-n, &shift);
-      real34ScaleB(&real34, &shift, &real34);
+      real.exponent += n;
+      realToIntegralValue(&real, &real, roundingModeTable[roundingMode], &ctxtReal39);
+      real.exponent -= n;
     }
   }
 
-  real34Copy(&real34, REGISTER_REAL34_DATA(REGISTER_X));
+  realToReal34(&real, REGISTER_REAL34_DATA(REGISTER_X));
 }
 
 
 
 void roundDate(void) {
   // For the case accidentally added fractions of a day. It should not occur.
-  real34_t real34;
+  real_t real, offset;
 
-  real34Copy(REGISTER_REAL34_DATA(REGISTER_X), &real34);
+  if(roundSpecial(REGISTER_REAL34_DATA(REGISTER_X))) {
+    return;
+  }
 
-  real34Subtract(&real34, const34_43200, &real34);
-  real34Divide(&real34, const34_86400, &real34);
+  real34ToReal(REGISTER_REAL34_DATA(REGISTER_X), &real);
+  int32ToReal(43200, &offset);
 
-  real34ToIntegralValue(&real34, &real34, roundingModeTable[roundingMode]);
+  realSubtract(&real, &offset, &real, &ctxtReal39);
+  realDivide(&real, const_86400, &real, &ctxtReal39);
 
-  real34Multiply(&real34, const34_86400, &real34);
-  real34Add(&real34, const34_43200, &real34);
+  realToIntegralValue(&real, &real, roundingModeTable[roundingMode], &ctxtReal39);
 
-  real34Copy(&real34, REGISTER_REAL34_DATA(REGISTER_X));
+  realMultiply(&real, const_86400, &real, &ctxtReal39);
+  realAdd(&real, &offset, &real, &ctxtReal39);
+
+  realToReal34(&real, REGISTER_REAL34_DATA(REGISTER_X));
 }
 
 
 
 void roundRema(void) {
+  if(!getSystemFlag(FLAG_SPCRES)) {
+    real34Matrix_t x;
+    uint32_t elements;
+
+    linkToRealMatrixRegister(REGISTER_X, &x);
+    elements = x.header.matrixRows * x.header.matrixColumns;
+    for(uint32_t i = 0; i < elements; i++) {
+      if(roundSpecial(x.matrixElements + i)) {
+        return;
+      }
+    }
+  }
   elementwiseRema(roundReal);
 }
 
 
 
 void roundCxma(void) {
+  if(!getSystemFlag(FLAG_SPCRES)) {
+    complex34Matrix_t x;
+    uint32_t elements;
+
+    linkToComplexMatrixRegister(REGISTER_X, &x);
+    elements = x.header.matrixRows * x.header.matrixColumns;
+    for(uint32_t i = 0; i < elements; i++) {
+      if(roundSpecial(VARIABLE_REAL34_DATA(x.matrixElements + i)) || roundSpecial(VARIABLE_IMAG34_DATA(x.matrixElements + i))) {
+        return;
+      }
+    }
+  }
   elementwiseCxma(roundCplx);
 }
 
 
 
 void roundReal(void) {
+  if(roundSpecial(REGISTER_REAL34_DATA(REGISTER_X))) {
+    return;
+  }
+
   updateDisplayValueX = true;
   displayValueX[0] = 0;
   refreshRegisterLine(REGISTER_X);
@@ -122,32 +175,33 @@ void roundReal(void) {
 
   if(getSystemFlag(FLAG_FRACT)) {
     int16_t endOfIntegerPart, slashPos;
-    real34_t numerator, denominator;
+    real_t value, numerator, denominator;
 
     endOfIntegerPart = -1;
     if(getSystemFlag(FLAG_PROPFR)) { // a b/c
       while(displayValueX[++endOfIntegerPart] != ' ') {
       }
       displayValueX[endOfIntegerPart] = 0;
-      stringToReal34(displayValueX, REGISTER_REAL34_DATA(REGISTER_X));
+      stringToReal(displayValueX, &value, &ctxtReal39);
     }
     else { // FT_IMPROPER d/c
-      real34SetZero(REGISTER_REAL34_DATA(REGISTER_X));
+      realSetZero(&value);
     }
 
     slashPos = endOfIntegerPart++;
     while(displayValueX[++slashPos] != '/') {
     }
     displayValueX[slashPos++] = 0;
-    int32ToReal34(stringToInt32(displayValueX + endOfIntegerPart), &numerator);
-    int32ToReal34(stringToInt32(displayValueX + slashPos), &denominator);
-    real34Divide(&numerator, &denominator, &numerator);
+    int32ToReal(stringToInt32(displayValueX + endOfIntegerPart), &numerator);
+    int32ToReal(stringToInt32(displayValueX + slashPos), &denominator);
+    realDivide(&numerator, &denominator, &numerator, &ctxtReal39);
     if(displayValueX[0] == '-') {
-      real34Subtract(REGISTER_REAL34_DATA(REGISTER_X), &numerator, REGISTER_REAL34_DATA(REGISTER_X));
+      realSubtract(&value, &numerator, &value, &ctxtReal39);
     }
     else {
-      real34Add(REGISTER_REAL34_DATA(REGISTER_X), &numerator, REGISTER_REAL34_DATA(REGISTER_X));
+      realAdd(&value, &numerator, &value, &ctxtReal39);
     }
+    realToReal34(&value, REGISTER_REAL34_DATA(REGISTER_X));
   }
   else {
     stringToReal34(displayValueX, REGISTER_REAL34_DATA(REGISTER_X));
@@ -159,6 +213,10 @@ void roundReal(void) {
 void roundCplx(void) {
   int32_t pos, posI;
   bool_t polar = false;
+
+  if(roundSpecial(REGISTER_REAL34_DATA(REGISTER_X)) || roundSpecial(REGISTER_IMAG34_DATA(REGISTER_X))) {
+    return;
+  }
 
   updateDisplayValueX = true;
   displayValueX[0] = 0;

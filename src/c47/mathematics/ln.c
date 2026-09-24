@@ -22,6 +22,35 @@ void lnComplex(const cplx_t *z, cplx_t *ln, realContext_t *realContext) {
 }
 
 
+void lnComplexDirect(const cplx_t *z, cplx_t *ln) {
+  cplx_t w;
+
+  realCopy(&z->Real, &w.Real);
+  realCopy(&z->Imag, &w.Imag);
+  realRectangularToPolar(&w, &ln->Mag, &ln->Arg, &ctxtReal39);
+  if(realCompareGreaterThan(&ln->Mag, const_1on2) && realCompareLessThan(&ln->Mag, const_2)) {
+    realContext_t nearUnitContext = ctxtReal75;
+    if(realCompareAbsLessThan(&w.Real, &w.Imag)) {
+      realSubtract(&w.Imag, const_1, &ln->Real, &nearUnitContext);
+      realAdd(&w.Imag, const_1, &w.Imag, &nearUnitContext);
+      realMultiply(&ln->Real, &w.Imag, &ln->Real, &nearUnitContext);
+      realFMA(&w.Real, &w.Real, &ln->Real, &ln->Real, &nearUnitContext);
+    }
+    else {
+      realSubtract(&w.Real, const_1, &ln->Real, &nearUnitContext);
+      realAdd(&w.Real, const_1, &w.Real, &nearUnitContext);
+      realMultiply(&ln->Real, &w.Real, &ln->Real, &nearUnitContext);
+      realFMA(&w.Imag, &w.Imag, &ln->Real, &ln->Real, &nearUnitContext);
+    }
+    WP34S_Ln1P(&ln->Real, &ln->Real, &nearUnitContext);
+    realMultiply(&ln->Real, const_1on2, &ln->Real, &nearUnitContext);
+  }
+  else {
+    WP34S_Ln(&ln->Mag, &ln->Real, &ctxtReal39);
+  }
+}
+
+
 
 /**********************************************************************
  * In all the functions below:
@@ -93,7 +122,8 @@ void lnReal(void) {
 
 
 void lnCplx(void) {
-    cplx_t x;
+  cplx_t x;
+  cplx_t result;
 
   if(!getRegisterAsComplex(REGISTER_X, &x)) {
     return;
@@ -107,8 +137,8 @@ void lnCplx(void) {
     return;
   }
 
-  lnComplex(&x, &x, &ctxtReal39);                           // Ln(0) gives -inf + 0i in there
-  convertComplexToResultRegister(&x, REGISTER_X);
+  lnComplexDirect(&x, &result);
+  convertComplexToResultRegister(&result, REGISTER_X);
 }
 
 

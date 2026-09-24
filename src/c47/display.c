@@ -1498,7 +1498,7 @@ static void complex34ToDisplayString2(const complex34_t *complex34, char *displa
     // (MR !1615; gated by polar_display_cov) while the repeated-input calls hit
     // the trig cache. SHOW keeps its full 39 digits.
     c.digits = min(displayHasNDigits + 2, (SHOWMODE ? 39 : POLAR_DISPLAY_COMPUTE_DIGITS));
-    realRectangularToPolarCached(&z, &z.Mag, &z.Arg, &c, cache); // imagIc in radian
+    realRectangularToPolarCached(&z, &z.Mag, &z.Arg, &c, cache);             // imagIc in radian
     // convertAngleFromTo runs at the same c.digits; radian->grad (x 200/pi) is
     // the worst case for the conversion and stays inside that precision.
     convertAngleFromTo(&z.Arg, amRadian, tagAngle == amNone ? currentAngularMode : tagAngle, &c);
@@ -1798,11 +1798,15 @@ void angle34ToDisplayString2(const real34_t *angle34, uint8_t modeIn, char *disp
     char degStr[100];
     uint32_t m, s, fs;
     int16_t sign;
-    real34_t angle34Dms;
     real_t angleDms, degrees, minutes, seconds;
 
-    real34FromDegToDms(angle34, &angle34Dms);
-    real34ToReal(&angle34Dms, &angleDms);
+    if(real34IsSpecial(angle34)) {
+      real34ToDisplayString2(angle34, displayString, displayHasNDigits, limitExponent, false, frontSpace, true, limitIrfrac);
+      strcat(displayString, STD_DEGREE);
+      return;
+    }
+
+    real34ToReal(angle34, &angleDms);
 
     sign = realIsNegative(&angleDms);
     realSetPositiveSign(&angleDms);
@@ -1812,12 +1816,12 @@ void angle34ToDisplayString2(const real34_t *angle34, uint8_t modeIn, char *disp
 
     // Get the minutes
     realSubtract(&angleDms, &degrees, &angleDms, &ctxtReal39);
-    angleDms.exponent += 2; // angleDms = angleDms * 100
+    realMultiply(&angleDms, const_60, &angleDms, &ctxtReal39);
     realToIntegralValue(&angleDms, &minutes, DEC_ROUND_DOWN, &ctxtReal39);
 
     // Get the seconds
     realSubtract(&angleDms, &minutes, &angleDms, &ctxtReal39);
-    angleDms.exponent += 2; // angleDms = angleDms * 100
+    realMultiply(&angleDms, const_60, &angleDms, &ctxtReal39);
     realToIntegralValue(&angleDms, &seconds, DEC_ROUND_DOWN, &ctxtReal39);
 
     // Get the fractional seconds
@@ -2804,8 +2808,8 @@ void timeToDisplayString(calcRegister_t regist, char *displayString, bool_t igno
   bool_t isValid12hTime = false, isAfternoon = false;
   uint8_t savedDisplayFormat = displayFormat, savedDisplayFormatDigits = displayFormatDigits;
 
-  // The fraction loop below never ends on a NaN, and under ignoreTDisp there is no digit cap to stop it.
-  if(real34IsNaN(REGISTER_REAL34_DATA(regist))) {
+  // A special value has no HMS decomposition.
+  if(real34IsSpecial(REGISTER_REAL34_DATA(regist))) {
     real34ToString(REGISTER_REAL34_DATA(regist), displayString);
     return;
   }
@@ -2895,6 +2899,11 @@ void timeToDisplayString(calcRegister_t regist, char *displayString, bool_t igno
         tDigits = 0u;
       }
     }
+  }
+  if(!ignoreTDisp && timeDisplayFormatDigits == 0) {
+    realDivide(&real, const_3600, &h, &ctxtReal39);
+    realSetPositiveSign(&h);
+    realToIntegralValue(&h, &h, DEC_ROUND_DOWN, &ctxtReal39);
   }
   realSetPositiveSign(&real);
 

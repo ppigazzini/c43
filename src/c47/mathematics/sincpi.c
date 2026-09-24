@@ -11,37 +11,24 @@
 void sincpiComplex(const cplx_t *z, cplx_t *res, realContext_t *realContext) {
   // sin(a + ib) = sin(a)*cosh(b) + i*cos(a)*sinh(b)
   // sinc(a + ib) = sin(a + ib) / (a + ib), for the allowable conditions
-  real_t rmdr;
   cplx_t x;
+  const real_t *pi = realContext->digits > 39 ? const75_pi : const39_pi;
 
   realCopy(&z->Real, &x.Real);
   realCopy(&z->Imag, &x.Imag);
-  realDivideRemainder(&x.Real, const_1, &rmdr, realContext);
 
   if(realIsZero(&x.Real) && realIsZero(&x.Imag)) {
     realSetOne(&res->Real);
     realSetZero(&res->Imag);
   }
-  else if(realIsZero(&rmdr) && realIsZero(&x.Imag)) {
+  else if(!realIsSpecial(&x.Real) && realIsAnInteger(&x.Real) && realIsZero(&x.Imag)) {
     realSetZero(&res->Real);
     realSetZero(&res->Imag);
   }
   else {
-    real_t sina, cosa, sinhb, coshb;
-    cplx_t sinZ;
-
-    realMultiply(&x.Real, const39_pi, &x.Real, realContext);
-    realMultiply(&x.Imag, const39_pi, &x.Imag, realContext);
-
-    C47_WP34S_Cvt2RadSinCosTan(&x.Real, amRadian, &sina, &cosa, NULL, realContext);
-    WP34S_SinhCosh(&x.Imag, &sinhb, &coshb, realContext);
-
-    realMultiply(&sina, &coshb, &res->Real, realContext);
-    realMultiply(&cosa, &sinhb, &res->Imag, realContext);
-
-    realCopy(&res->Real, &sinZ.Real);
-    realCopy(&res->Imag, &sinZ.Imag);
-    divComplexComplex(&sinZ, &x, res, realContext);
+    realMultiply(&x.Real, pi, &x.Real, realContext);
+    realMultiply(&x.Imag, pi, &x.Imag, realContext);
+    sincComplex(&x, res, realContext);
   }
 }
 
@@ -80,9 +67,14 @@ static void sincpiReal(void) {
       if(xAngularMode != amNone) {
         convertAngleFromTo(&x, xAngularMode, amRadian, &ctxtReal75);
       }
-      realMultiply(&x, const39_pi, &x, &ctxtReal75);   //This pi is to convert sincpi to sinc for all input, regardless
-      C47_WP34S_Cvt2RadSinCosTan(&x, amRadian, &sine, NULL, NULL, &ctxtReal75);
-      realDivide(&sine, &x, &x, &ctxtReal75);
+      if(realIsAnInteger(&x)) {
+        r = const_0;
+      }
+      else {
+        realMultiply(&x, const75_pi, &x, &ctxtReal75);   //This pi is to convert sincpi to sinc for all input, regardless
+        C47_WP34S_Cvt2RadSinCosTan(&x, amRadian, &sine, NULL, NULL, &ctxtReal75);
+        realDivide(&sine, &x, &x, &ctxtReal75);
+      }
     }
   }
   convertRealToResultRegister(r, REGISTER_X, amNone);
@@ -96,7 +88,7 @@ static void sincpiCplx(void) {
     return;
   }
 
-  sincpiComplex(&z, &z, &ctxtReal39);
+  sincpiComplex(&z, &z, &ctxtReal75);
 
   convertComplexToResultRegister(&z, REGISTER_X);
 }

@@ -54,42 +54,58 @@ static void arctanCplx(void) {
 }
 
 uint8_t ArctanComplex(cplx_t *x, cplx_t *r, realContext_t *realContext) {
-  real_t numer, denom;
+  real_t aSquared, denominator, numerator;
   cplx_t w;
 
   realCopy(&x->Real, &w.Real);
   realCopy(&x->Imag, &w.Imag);
 
-  // arctan(z) = i/2 . ln((1 - iz) / (1 + iz))
+  if(realIsNaN(&w.Real) || realIsNaN(&w.Imag)) {
+    realSetNaN(&r->Real);
+    realSetNaN(&r->Imag);
+    return ERROR_NONE;
+  }
 
-  // calculate (1 - iz) / (1 + iz)  with z = a + bi
+  if(realIsInfinite(&w.Real) || realIsInfinite(&w.Imag)) {
+    C47_WP34S_Atan2(const_1, const_0, &r->Real, realContext);
+    if(realIsNegative(&w.Real)) {
+      realSetNegativeSign(&r->Real);
+    }
+    realSetZero(&r->Imag);
+    if(realIsNegative(&w.Imag)) {
+      realSetNegativeSign(&r->Imag);
+    }
+    return ERROR_NONE;
+  }
 
-  // 1 - (a + bi)i      1 - (a² + b²)             - 2a
-  // -------------  =  ----------------  +  ---------------- i
-  // 1 + (a + bi)i     a² + b² - 2b + 1     a² + b² - 2b + 1
+  // Re(atan(a+bi)) = atan2(2a, (1-b)(1+b)-a²)/2.
+  realSubtract(const_1, &w.Imag, &denominator, realContext);
+  realAdd(const_1, &w.Imag, &numerator, realContext);
+  realMultiply(&denominator, &numerator, &denominator, realContext);
+  realMinus(&w.Real, &numerator, realContext);
+  realFMA(&numerator, &w.Real, &denominator, &denominator, realContext);
+  realMultiply(&w.Real, const_2, &numerator, realContext);
+  C47_WP34S_Atan2(&numerator, &denominator, &r->Real, realContext);
+  realMultiply(&r->Real, const_1on2, &r->Real, realContext);
 
-  realMultiply(&w.Real, &w.Real, &denom, realContext);         // denom = a²
-  realFMA(&w.Imag, &w.Imag, &denom, &denom, realContext);   // denom = a² + b²
-  realSubtract(const_1, &denom, &numer, realContext);         // numer = 1 - (a² + b²)
-  realChangeSign(&w.Imag);                                              // b = -b
-  realFMA(&w.Imag, const_2, &denom, &denom, realContext);     // denom = a² + b² - 2b
-  realAdd(&denom, const_1, &denom, realContext);             // denom = a² + b² - 2b + 1
-  realMultiply(&w.Real, const_2, &w.Imag, realContext);      // imag part = 2a
-  realChangeSign(&w.Imag);                                             // imag part = -2a
-  realDivide(&numer, &denom, &w.Real, realContext);  // real part = numer / denom
-  realDivide(&w.Imag, &denom, &w.Imag, realContext);  // imag part = -2a / denom
-
-  // calculate ln((1 - iz) / (1 + iz))
-  realRectangularToPolar(&w, &w.Mag, &w.Arg, realContext);
-  WP34S_Ln(&w.Mag, &w.Real, realContext);
-
-  // arctan(z) = i/2 . ln((1 - iz) / (1 + iz))
-  realMultiply(&w.Real, const_1on2, &w.Real, realContext);
-  realMultiply(&w.Imag, const_1on2, &w.Imag, realContext);
-  realChangeSign(&w.Imag);
-
-  realCopy(&w.Imag, &r->Real);
-  realCopy(&w.Real, &r->Imag);
+  // Use a positive ln1p argument on either side of the real axis:
+  // Im(atan(a+bi)) = sign(b)/4 * ln(1 + 4|b|/(a²+(|b|-1)²)).
+  realMultiply(&w.Real, &w.Real, &aSquared, realContext);
+  if(realIsNegative(&w.Imag)) {
+    realAdd(&w.Imag, const_1, &denominator, realContext);
+    realMultiply(&w.Imag, const__4, &numerator, realContext);
+  } else {
+    realSubtract(&w.Imag, const_1, &denominator, realContext);
+    realMultiply(&w.Imag, const_4, &numerator, realContext);
+  }
+  realFMA(&denominator, &denominator, &aSquared, &denominator, realContext);
+  realDivide(&numerator, &denominator, &numerator, realContext);
+  WP34S_Ln1P(&numerator, &r->Imag, realContext);
+  realMultiply(&r->Imag, const_1on2, &r->Imag, realContext);
+  realMultiply(&r->Imag, const_1on2, &r->Imag, realContext);
+  if(realIsNegative(&w.Imag)) {
+    realSetNegativeSign(&r->Imag);
+  }
 
   return ERROR_NONE;
 }
