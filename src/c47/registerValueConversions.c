@@ -2398,6 +2398,26 @@ void restoreRegisterSnapshot(calcRegister_t reg, snap_t *s) {
   setRegisterDataType(reg, s->t, s->tag);
 }
 
+// Write a snapshot back and leave it usable, for a loop that puts the same operand back at every element. restoreRegisterSnapshot frees what it owns, so this
+// takes a fresh copy of the register straight after writing it back.
+void applyRegisterSnapshot(calcRegister_t reg, snap_t *s) {
+  restoreRegisterSnapshot(reg, s);
+  saveRegisterSnapshot(reg, s);
+}
+
+// Release what a snapshot owns without writing it back. A loop driven by applyRegisterSnapshot ends with this, so the result register is left alone.
+void freeRegisterSnapshot(snap_t *s) {
+  if(s->t == dtLongInteger) {
+    longIntegerFree(s->li);
+  }
+  else if(s->mem) {
+    freeC47Blocks(s->mem, s->blocks);
+    s->mem = NULL;
+    s->blocks = 0;
+  }
+}
+
+
 void processRealComplexMonadicFunction(void (*realf)(void), void (*complexf)(void)) {
   processIntRealComplexMonadicFunction(realf, complexf, NULL, NULL);
 }

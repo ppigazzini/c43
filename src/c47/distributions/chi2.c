@@ -7,7 +7,7 @@
 
 #include "c47.h"
 
-#if !defined(OPTION_DIST_B)
+#if !defined(OPTION_DIST_CHI2)
   void fnChi2P(uint16_t unusedButMandatoryParameter){}
   void fnChi2L(uint16_t unusedButMandatoryParameter){}
   void fnChi2R(uint16_t unusedButMandatoryParameter){}
@@ -21,7 +21,7 @@
     return realCompareEqual(reg, &flooredI);
   }
 
-  static bool_t chi2CheckDomain(bool_t registersValid, real_t *x, real_t *i, real_t *unusedSecond, real_t *unusedThird, uint16_t unusedParameter) {
+  bool_t chi2CheckDomain(bool_t registersValid, real_t *x, real_t *i, real_t *unusedSecond, real_t *unusedThird, uint16_t unusedParameter) {
     if(!registersValid) {
       return false;
     }
@@ -52,66 +52,22 @@
 
 
   void fnChi2P(uint16_t unusedButMandatoryParameter) {
-    real_t val, ans, dof;
-
-    if(WP34S_CheckDistributionParameters(&val, REGISTER_M, &dof, 0, NULL, 0, NULL, 0, chi2CheckDomain)) {
-      WP34S_Pdf_Chi2(&val, &dof, &ans, &ctxtReal39);
-      convertRealToResultRegister(&ans, REGISTER_X, amNone);
-      adjustResult(REGISTER_X, false, false, REGISTER_X, -1, -1);
-    }
+    fnDistribution(DIST_CHI2 * 4 + DIST_P);
   }
 
 
   void fnChi2L(uint16_t unusedButMandatoryParameter) {
-    real_t val, ans, dof;
-
-    if(WP34S_CheckDistributionParameters(&val, REGISTER_M, &dof, 0, NULL, 0, NULL, 0, chi2CheckDomain)) {
-      WP34S_Cdf_Chi2(&val, &dof, &ans, &ctxtReal39);
-      convertRealToResultRegister(&ans, REGISTER_X, amNone);
-      adjustResult(REGISTER_X, false, false, REGISTER_X, -1, -1);
-    }
+    fnDistribution(DIST_CHI2 * 4 + DIST_L);
   }
 
 
   void fnChi2R(uint16_t unusedButMandatoryParameter) {
-    real_t val, ans, dof;
-
-    if(WP34S_CheckDistributionParameters(&val, REGISTER_M, &dof, 0, NULL, 0, NULL, 0, chi2CheckDomain)) {
-      WP34S_Cdfu_Chi2(&val, &dof, &ans, &ctxtReal39);
-      convertRealToResultRegister(&ans, REGISTER_X, amNone);
-      adjustResult(REGISTER_X, false, false, REGISTER_X, -1, -1);
-    }
+    fnDistribution(DIST_CHI2 * 4 + DIST_R);
   }
 
 
   void fnChi2I(uint16_t unusedButMandatoryParameter) {
-    real_t val, ans, dof;
-
-    if(WP34S_CheckDistributionParameters(&val, REGISTER_M, &dof, 0, NULL, 0, NULL, 0, chi2CheckDomain)) {
-      if(realIsNaN(&val) || realCompareLessEqual(&val, const_0) || realCompareGreaterEqual(&val, const_1)) {
-        displayDomainErrorMessage(ERROR_ARG_EXCEEDS_FUNCTION_DOMAIN, ERR_REGISTER_LINE);
-        #if (EXTRA_INFO_ON_CALC_ERROR == 1)
-          moreInfoOnError("In function fnChi2I:", "the argument must be 0 < x < 1", NULL, NULL);
-        #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
-        if(getSystemFlag(FLAG_SPCRES)) {
-          convertRealToResultRegister(const_NaN, REGISTER_X, amNone);
-        }
-        return;
-      }
-      WP34S_Qf_Chi2(&val, &dof, &ans, &ctxtReal39);
-      if(realIsNaN(&ans)) {
-        displayDomainErrorMessage(ERROR_NO_ROOT_FOUND, ERR_REGISTER_LINE);
-        #if (EXTRA_INFO_ON_CALC_ERROR == 1)
-          moreInfoOnError("In function fnChi2I:", "WP34S_Qf_Chi2 did not converge", NULL, NULL);
-        #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
-        if(getSystemFlag(FLAG_SPCRES)) {
-          convertRealToResultRegister(const_NaN, REGISTER_X, amNone);
-        }
-        return;
-      }
-      convertRealToResultRegister(&ans, REGISTER_X, amNone);
-      adjustResult(REGISTER_X, false, false, REGISTER_X, -1, -1);
-    }
+    fnDistribution(DIST_CHI2 * 4 + DIST_I);
   }
 
 
@@ -408,4 +364,4 @@
     realSetNaN(res);
   }
 
-#endif // !OPTION_DIST_B
+#endif // !OPTION_DIST_CHI2

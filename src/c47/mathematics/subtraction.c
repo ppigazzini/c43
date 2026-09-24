@@ -90,17 +90,7 @@ void fnSubtract(uint16_t unusedButMandatoryParameter) {
  * \return void
  ***********************************************/
 void subLonILonI(void) {
-  longInteger_t y, x;
-
-  convertLongIntegerRegisterToLongInteger(REGISTER_Y, y);
-  convertLongIntegerRegisterToLongInteger(REGISTER_X, x);
-
-  longIntegerSubtract(y, x, x);
-
-  convertLongIntegerToLongIntegerRegister(x, REGISTER_X);
-
-  longIntegerFree(y);
-  longIntegerFree(x);
+  addSubIntInt(longIntegerSubtract, convertLongIntegerRegisterToLongInteger, convertLongIntegerRegisterToLongInteger);
 }
 
 
@@ -112,8 +102,7 @@ void subLonILonI(void) {
  * \return void
  ***********************************************/
 void subLonITime(void) {
-  convertLongIntegerRegisterToTimeRegister(REGISTER_Y, REGISTER_Y);
-  real34Subtract(REGISTER_REAL34_DATA(REGISTER_Y), REGISTER_REAL34_DATA(REGISTER_X), REGISTER_REAL34_DATA(REGISTER_X));
+  addSubTimeLonI(real34SubtractOp, REGISTER_Y);
 }
 
 
@@ -125,8 +114,7 @@ void subLonITime(void) {
  * \return void
  ***********************************************/
 void subTimeLonI(void) {
-  convertLongIntegerRegisterToTimeRegister(REGISTER_X, REGISTER_X);
-  real34Subtract(REGISTER_REAL34_DATA(REGISTER_Y), REGISTER_REAL34_DATA(REGISTER_X), REGISTER_REAL34_DATA(REGISTER_X));
+  addSubTimeLonI(real34SubtractOp, REGISTER_X);
 }
 
 
@@ -138,11 +126,7 @@ void subTimeLonI(void) {
  * \return void
  ***********************************************/
 void subDateLonI(void) {
-  real34_t val;
-  convertLongIntegerRegisterToReal34Register(REGISTER_X, REGISTER_X);
-  real34Multiply(REGISTER_REAL34_DATA(REGISTER_X), const34_86400, &val);
-  reallocateRegister(REGISTER_X, dtDate, 0, amNone);
-  real34Subtract(REGISTER_REAL34_DATA(REGISTER_Y), &val, REGISTER_REAL34_DATA(REGISTER_X));
+  addSubDateLonI(real34SubtractOp);
 }
 
 
@@ -154,17 +138,7 @@ void subDateLonI(void) {
  * \return void
  ***********************************************/
 void subLonIShoI(void) {
-  longInteger_t y, x;
-
-  convertLongIntegerRegisterToLongInteger(REGISTER_Y, y);
-  convertShortIntegerRegisterToLongInteger(REGISTER_X, x);
-
-  longIntegerSubtract(y, x, x);
-
-  convertLongIntegerToLongIntegerRegister(x, REGISTER_X);
-
-  longIntegerFree(y);
-  longIntegerFree(x);
+  addSubIntInt(longIntegerSubtract, convertLongIntegerRegisterToLongInteger, convertShortIntegerRegisterToLongInteger);
 }
 
 
@@ -176,17 +150,7 @@ void subLonIShoI(void) {
  * \return void
  ***********************************************/
 void subShoILonI(void) {
-  longInteger_t y, x;
-
-  convertShortIntegerRegisterToLongInteger(REGISTER_Y, y);
-  convertLongIntegerRegisterToLongInteger(REGISTER_X, x);
-
-  longIntegerSubtract(y, x, x);
-
-  convertLongIntegerToLongIntegerRegister(x, REGISTER_X);
-
-  longIntegerFree(y);
-  longIntegerFree(x);
+  addSubIntInt(longIntegerSubtract, convertShortIntegerRegisterToLongInteger, convertLongIntegerRegisterToLongInteger);
 }
 
 
@@ -198,27 +162,7 @@ void subShoILonI(void) {
  * \return void
  ***********************************************/
 void subLonIReal(void) {
-  real_t y, x;
-  angularMode_t xAngularMode;
-
-  xAngularMode = getRegisterAngularMode(REGISTER_X);
-
-  if(xAngularMode == amNone) {
-    if(!addSubtractLongIntegerReal34(REGISTER_Y, REGISTER_REAL34_DATA(REGISTER_X), true, true, REGISTER_REAL34_DATA(REGISTER_X))) {
-      convertLongIntegerRegisterToReal(REGISTER_Y, &y, &ctxtReal39);
-      real34ToReal(REGISTER_REAL34_DATA(REGISTER_X), &x);
-      realSubtract(&y, &x, &x, &ctxtReal39);
-      convertRealToReal34ResultRegister(&x, REGISTER_X);
-    }
-  }
-  else {
-    convertLongIntegerRegisterToReal(REGISTER_Y, &y, &ctxtReal39);
-    real34ToReal(REGISTER_REAL34_DATA(REGISTER_X), &x);
-    convertAngleFromTo(&x, xAngularMode, currentAngularMode, &ctxtReal39);
-    realSubtract(&y, &x, &x, &ctxtReal39);
-    convertRealToReal34ResultRegister(&x, REGISTER_X);
-    setRegisterAngularMode(REGISTER_X, currentAngularMode);
-  }
+  lonIRealOp(subFastLonIReal, realSubtractOp);
 }
 
 
@@ -230,34 +174,7 @@ void subLonIReal(void) {
  * \return void
  ***********************************************/
 void subRealLonI(void) {
-  real_t y, x;
-  real34_t result;
-  angularMode_t yAngularMode;
-
-  yAngularMode = getRegisterAngularMode(REGISTER_Y);
-
-  if(yAngularMode == amNone) {
-    if(addSubtractLongIntegerReal34(REGISTER_X, REGISTER_REAL34_DATA(REGISTER_Y), false, true, &result)) {
-      reallocateRegister(REGISTER_X, dtReal34, 0, amNone);
-      real34Copy(&result, REGISTER_REAL34_DATA(REGISTER_X));
-    }
-    else {
-      real34ToReal(REGISTER_REAL34_DATA(REGISTER_Y), &y);
-      convertLongIntegerRegisterToReal(REGISTER_X, &x, &ctxtReal39);
-      reallocateRegister(REGISTER_X, dtReal34, 0, amNone);
-      realSubtract(&y, &x, &x, &ctxtReal39);
-      convertRealToReal34ResultRegister(&x, REGISTER_X);
-    }
-  }
-  else {
-    real34ToReal(REGISTER_REAL34_DATA(REGISTER_Y), &y);
-    convertLongIntegerRegisterToReal(REGISTER_X, &x, &ctxtReal39);
-    reallocateRegister(REGISTER_X, dtReal34, 0, amNone);
-    convertAngleFromTo(&y, yAngularMode, currentAngularMode, &ctxtReal39);
-    realSubtract(&y, &x, &x, &ctxtReal39);
-    convertRealToReal34ResultRegister(&x, REGISTER_X);
-    setRegisterAngularMode(REGISTER_X, currentAngularMode);
-  }
+  realLonIOp(subFastLonIReal, realSubtractOp);
 }
 
 
@@ -566,25 +483,7 @@ void subShoIRema(void) {
  * \return void
  ***********************************************/
 void subRemaReal(void) {
-  real34Matrix_t y;
-  angularMode_t xAngularMode;
-
-  linkToRealMatrixRegister(REGISTER_Y, &y);
-  xAngularMode = getRegisterAngularMode(REGISTER_X);
-
-  if(xAngularMode == amNone) {
-    const uint16_t rows = y.header.matrixRows;
-    const uint16_t cols = y.header.matrixColumns;
-    int32_t i;
-
-    for(i = 0; i < cols * rows; ++i) {
-      real34Subtract(&y.matrixElements[i], REGISTER_REAL34_DATA(REGISTER_X), &y.matrixElements[i]);
-    }
-    fnSwapXY(NOPARAM);
-  }
-  else {
-    elementwiseRemaReal(subRealReal);
-  }
+  addSubRemaReal(real34SubtractOp, subRealReal);
 }
 
 
@@ -596,24 +495,7 @@ void subRemaReal(void) {
  * \return void
  ***********************************************/
 void subRealRema(void) {
-  real34Matrix_t x;
-  angularMode_t yAngularMode;
-
-  linkToRealMatrixRegister(REGISTER_X, &x);
-  yAngularMode = getRegisterAngularMode(REGISTER_Y);
-
-  if(yAngularMode == amNone) {
-    const uint16_t rows = x.header.matrixRows;
-    const uint16_t cols = x.header.matrixColumns;
-    int32_t i;
-
-    for(i = 0; i < cols * rows; ++i) {
-      real34Subtract(REGISTER_REAL34_DATA(REGISTER_Y), &x.matrixElements[i], &x.matrixElements[i]);
-    }
-  }
-  else {
-    elementwiseRealRema(subRealReal);
-  }
+  addSubRealRema(real34SubtractOp, subRealReal);
 }
 
 
@@ -771,25 +653,7 @@ void subShoICxma(void) {
  * \return void
  ***********************************************/
 void subCxmaReal(void) {
-  complex34Matrix_t y;
-  angularMode_t xAngularMode;
-
-  linkToComplexMatrixRegister(REGISTER_Y, &y);
-  xAngularMode = getRegisterAngularMode(REGISTER_X);
-
-  if(xAngularMode == amNone) {
-    const uint16_t rows = y.header.matrixRows;
-    const uint16_t cols = y.header.matrixColumns;
-    int32_t i;
-
-    for(i = 0; i < cols * rows; ++i) {
-      real34Subtract(VARIABLE_REAL34_DATA(&y.matrixElements[i]), REGISTER_REAL34_DATA(REGISTER_X), VARIABLE_REAL34_DATA(&y.matrixElements[i]));
-    }
-    fnSwapXY(NOPARAM);
-  }
-  else {
-    elementwiseCxmaReal(subCplxReal);
-  }
+  addSubCxmaReal(real34SubtractOp, subCplxReal);
 }
 
 
@@ -831,19 +695,7 @@ void subRealCxma(void) {
  * \return void
  ***********************************************/
 void subCxmaCplx(void) {
-  complex34Matrix_t y;
-
-  linkToComplexMatrixRegister(REGISTER_Y, &y);
-
-  const uint16_t rows = y.header.matrixRows;
-  const uint16_t cols = y.header.matrixColumns;
-  int32_t i;
-
-  for(i = 0; i < cols * rows; ++i) {
-    real34Subtract(VARIABLE_REAL34_DATA(&y.matrixElements[i]), REGISTER_REAL34_DATA(REGISTER_X), VARIABLE_REAL34_DATA(&y.matrixElements[i]));
-    real34Subtract(VARIABLE_IMAG34_DATA(&y.matrixElements[i]), REGISTER_IMAG34_DATA(REGISTER_X), VARIABLE_IMAG34_DATA(&y.matrixElements[i]));
-  }
-  fnSwapXY(NOPARAM);
+  addSubCxmaCplx(real34SubtractOp);
 }
 
 
@@ -855,18 +707,7 @@ void subCxmaCplx(void) {
  * \return void
  ***********************************************/
 void subCplxCxma(void) {
-  complex34Matrix_t x;
-
-  linkToComplexMatrixRegister(REGISTER_X, &x);
-
-  const uint16_t rows = x.header.matrixRows;
-  const uint16_t cols = x.header.matrixColumns;
-  int32_t i;
-
-  for(i = 0; i < cols * rows; ++i) {
-    real34Subtract(REGISTER_REAL34_DATA(REGISTER_Y), VARIABLE_REAL34_DATA(&x.matrixElements[i]), VARIABLE_REAL34_DATA(&x.matrixElements[i]));
-    real34Subtract(REGISTER_IMAG34_DATA(REGISTER_Y), VARIABLE_IMAG34_DATA(&x.matrixElements[i]), VARIABLE_IMAG34_DATA(&x.matrixElements[i]));
-  }
+  addSubCplxCxma(real34SubtractOp);
 }
 
 
@@ -965,10 +806,7 @@ void subShoICplx(void) {
  * \return void
  ***********************************************/
 void subCplxShoI(void) {
-  convertShortIntegerRegisterToReal34Register(REGISTER_X, REGISTER_X);
-  real34Subtract(REGISTER_REAL34_DATA(REGISTER_Y), REGISTER_REAL34_DATA(REGISTER_X), REGISTER_REAL34_DATA(REGISTER_Y)); // real part
-  reallocateRegister(REGISTER_X, dtComplex34, 0, amNone);
-  complex34Copy(REGISTER_COMPLEX34_DATA(REGISTER_Y), REGISTER_COMPLEX34_DATA(REGISTER_X));
+  addSubCplxShoI(real34SubtractOp);
 }
 
 
@@ -1065,6 +903,5 @@ void subComplex159(const cplx159_t *a, const cplx159_t *b, cplx159_t *res, realC
  * \return void
  ***********************************************/
 void subCplxCplx(void) {
-  real34Subtract(REGISTER_REAL34_DATA(REGISTER_Y), REGISTER_REAL34_DATA(REGISTER_X), REGISTER_REAL34_DATA(REGISTER_X)); // real part
-  real34Subtract(REGISTER_IMAG34_DATA(REGISTER_Y), REGISTER_IMAG34_DATA(REGISTER_X), REGISTER_IMAG34_DATA(REGISTER_X)); // imaginary part
+  addSubCplxCplx(real34SubtractOp);
 }

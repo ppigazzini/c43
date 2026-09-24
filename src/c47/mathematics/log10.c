@@ -151,7 +151,9 @@ static void log10Real(void) {
   logxyReal(const39_ln10);
 }
 
-static void log10Cplx(void) {
+// log10 and log2 of a complex differ only in the constant they divide by. logxyCplx above has no near unit branch, so it is a different routine and is
+// left alone.
+void logBaseCplx(const real_t *denom) {
   cplx_t x;
   cplx_t result;
 
@@ -167,7 +169,7 @@ static void log10Cplx(void) {
     else {
       displayCalcErrorMessage(ERROR_ARG_EXCEEDS_FUNCTION_DOMAIN, ERR_REGISTER_LINE);
       #if (EXTRA_INFO_ON_CALC_ERROR == 1)
-        moreInfoOnError("In function log10Cplx:", "cannot calculate log10(0)", NULL, NULL);
+        moreInfoOnError("In function logBaseCplx:", "cannot calculate the log of 0", NULL, NULL);
       #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
       return;
     }
@@ -191,15 +193,20 @@ static void log10Cplx(void) {
       }
       WP34S_Ln1P(&result.Real, &result.Real, &nearUnitContext);
       realMultiply(&result.Real, const_1on2, &result.Real, &nearUnitContext);
-      realDivide(&result.Real, const39_ln10, &result.Real, &nearUnitContext);
+      realDivide(&result.Real, denom, &result.Real, &nearUnitContext);
     }
     else {
       WP34S_Ln(&result.Real, &result.Real, &ctxtReal39);
-      realDivide(&result.Real, const39_ln10, &result.Real, &ctxtReal39);
+      realDivide(&result.Real, denom, &result.Real, &ctxtReal39);
     }
-    realDivide(&result.Imag, const39_ln10, &result.Imag, &ctxtReal39);
+    realDivide(&result.Imag, denom, &result.Imag, &ctxtReal39);
   }
   convertComplexToResultRegister(&result, REGISTER_X);
+}
+
+
+static void log10Cplx(void) {
+  logBaseCplx(const39_ln10);
 }
 
 
