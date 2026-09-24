@@ -523,6 +523,34 @@ the c47 repository first. Anything genuinely local — `\R`, the
 `\menuimage` family, the index hooks — belongs in the preamble of
 `tex/C47_R47_calc.tex` instead.
 
+### `make diff` — the changes marked on the page
+
+A merge request reads as a list of diffs over LaTeX source. This is the
+other half of the picture: the document itself, with what goes set in
+red and what comes in blue, on the page where it lands.
+
+```sh
+make diff                      # master against your working tree
+make diff MERGE=<branch>       # what merging that branch changes
+make diff OLD=<rev> NEW=<rev>  # any two revisions
+```
+
+`MERGE` is the merge-request view and the one to reach for. It test
+merges the branch onto `OLD` and compares `OLD` with the result, so the
+page shows what the document becomes. A diff against the merge base
+answers a different question, and answers it wrongly wherever master has
+moved in the same files since the branch forked.
+
+It writes `C47_R47_calcDiff.pdf` beside the manual. Two things to know
+when reading it: tables come through unmarked, because latexdiff cannot
+mark up a `tabularx` row without losing it, and the diff carries no
+index, because it holds both revisions and so both sets of index keys.
+`tools/latexdiff-build.py` states the rest of the reasoning at the top.
+
+Keep `$a$$b$` out of the sources. Two adjacent maths groups read as
+display maths to latexdiff's parser and derail it; write `$a b$` or
+`$a{}b$` instead.
+
 ### `make refdb47-check-stamp` — after a firmware bump
 
 `tex/firmware.tex` holds three hand-set macros (`\fwVersion`,

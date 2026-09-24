@@ -1,0 +1,323 @@
+#!/usr/bin/env python3
+"""Build the manual with every change between two revisions marked.
+
+A reviewer reads a merge request as a list of diffs over LaTeX source.
+This produces the other half of the picture: the document itself, with
+what goes and what comes set in red and blue on the page where it
+lands.
+
+    make diff                      # master against the working tree
+    make diff MERGE=<branch>       # what merging that branch changes
+    make diff OLD=<rev> NEW=<rev>  # any two revisions
+    make diff NOTES=1              # and a note per changed paragraph, with its source diff
+    make diff VARIANT=crop         # cropped for the screen, as the CI publishes it
+
+`MERGE` is the merge-request view and the one to reach for. It test
+merges the branch onto OLD and diffs OLD against the result, so the
+page shows what the document becomes, not what the branch carries.
+Diffing against the merge base would answer a different question, and
+answer it wrongly wherever OLD has moved in the same files since.
+
+Four things the manual needs on top of a plain latexdiff run, each one
+measured on c43 !1906:
+
+* **tabular.** latexdiff loses a `\\\\` in a `tabularx` row and the build
+  stops. The environments listed in PICTUREENV below are taken whole
+  from the new revision instead, so the tables are unmarked and the
+  document compiles.
+* **`$$`.** Two adjacent maths groups read as display maths and the
+  parse derails. The sources have none left, but an older revision on
+  the OLD side may, so they are normalised in the temporary checkout.
+* **the naming macros.** Without them in `--append-safecmd`, a deleted
+  `\\vr{PPER/a}` is dropped rather than struck out: the new name shows,
+  the old one silently is not there. They are declared safe, so both
+  sides of a rename appear.
+* **the index and the bookmarks.** The diff document holds both
+  revisions, so it holds the old index keys too, and an old key that
+  makeindex cuts in half stops the run. A diff needs no index, so the
+  three index hooks are emptied. The markup also reaches section
+  titles, where hyperref builds a PDF string out of it, so `\\DIFadd`
+  and its siblings are declared there as well.
+
+Exit codes: 0 built, 1 latexdiff or the build failed, 2 a revision or
+a tool is missing.
+"""
+
+from __future__ import annotations
+
+import argparse
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+# Environments taken whole from the new revision. latexdiff calls this
+# class "picture-like": anything it cannot safely mark up inside.
+PICTURE_ENV = (
+    r"(?:picture|DIFnomarkup|tabularx|tabular|longtable|rpncode|example)"
+    r"[\w\d*@]*"
+)
+
+# The manual's own naming macros. Declared safe so latexdiff keeps them
+# inside its markup rather than dropping them from a deletion.
+SAFE_CMDS = (
+    "cmd,cmdi,cmds,cmdmenu,cmdmenui,cmdmenus,vr,menu,menui,menuat,"
+    "flag,reg,msg,key,fkey,gkey,mkey,screen"
+)
+
+# `$a$$b$` is two maths groups to a reader and display maths to
+# latexdiff's parser. Fixed in the sources; normalised here for an
+# older revision that still has it.
+DOUBLE_MATHS = [
+    (r"$_{Xnn}$$\to$", r"$_{Xnn}\to$"),
+    (r"$_{nn}$$\to$", r"$_{nn}\to$"),
+    (r"$1 + \bm{i}$$\times$$2$", r"$1 + \bm{i}\times 2$"),
+]
+
+# One bookmark per changed paragraph, carrying the source of the first
+# change in it. The hook is `\DIFadd` and `\DIFdel`, which is where the
+# text is; a shipout hook would be the obvious place for a page-level
+# note and does not fire more than once here. `para/begin` clears the
+# flag, so a paragraph with eight changes still gets one entry.
+#
+# The bookmarks go one level below whatever section they sit in, so the
+# outline stays readable and a viewer's contents panel becomes the list
+# of changes: click, and the page with that change opens.
+NOTES = r"""%DIF One note per changed paragraph, holding the source diff of that
+%DIF paragraph: every deleted line with a minus, every added one with a
+%DIF plus. A reader opens the note on the page and sees what the source
+%DIF did, without going back to the repository.
+%DIF
+%DIF Collected across the paragraph and written at its end, because the
+%DIF two sides of a change arrive as separate macros and both belong in
+%DIF one note. The collection is emptied when the note is written, and
+%DIF at no other point.
+%DIF
+%DIF Emptying it at `para/begin` is the obvious place and the wrong one.
+%DIF A paragraph that opens with a change collects it before its first
+%DIF character is set, so the hook fires afterwards and throws that
+%DIF collection away -- with the flag, so the paragraph writes no note at
+%DIF all and its text joins the next one that happens to change in the
+%DIF middle. A document whose changes sit inside sentences never shows
+%DIF it; a newly added section, where every paragraph begins with a
+%DIF change, loses all of them. Measured on c43 !1914, a note added
+%DIF whole: 31 notes before, 58 after, and page 14 went from 2 to 11,
+%DIF one per paragraph and each starting at the paragraph's first word.
+%DIF The manual over the same two revisions is unchanged at 21.
+%DIF
+%DIF \escapechar renders a macro with a slash. \detokenize gives a real
+%DIF backslash, which breaks the byte pairing of the UTF-16 string the
+%DIF note is written as, and every note came out as Chinese. The text is
+%DIF expanded into a macro while \escapechar is set, since the note is
+%DIF written later, outside the group.
+\usepackage{pdfcomment}
+\makeatletter
+\newif\ifDIF@para
+\gdef\DIF@acc{}
+
+%DIF The conditional closes before the payload runs: a note written from
+%DIF an \else branch takes the \fi with it.
+%DIF The test sits in a macro, not in the hook's own token list: a bare
+%DIF conditional there loses its \fi to the hook machinery.
+\AddToHook{para/end}{\DIF@maybeflush}
+\newcommand{\DIF@maybeflush}{\ifDIF@para\expandafter\DIF@flush\fi}
+\newcommand{\DIF@flush}{%
+  \global\DIF@parafalse
+  \pdfcomment[icon=Note,color=yellow,open=false,author={latexdiff}]{\DIF@acc}%
+  \gdef\DIF@acc{}}
+\let\DIF@origadd\DIFadd
+\let\DIF@origdel\DIFdel
+%DIF A section title carries its markup into the .toc and into the PDF
+%DIF bookmark, and collecting there breaks the write. \protect tells the
+%DIF two apart: it is \@typeset@protect only while the page is really
+%DIF being set.
+\newcommand{\DIF@collect}[2]{%
+  \ifx\protect\@typeset@protect
+    \global\DIF@paratrue
+    \begingroup\escapechar=`\/\relax
+      \protected@xdef\DIF@acc{\DIF@acc#1 \detokenize{#2}^^J}%
+    \endgroup
+  \fi}
+\renewcommand{\DIFadd}[1]{\DIF@collect{+}{#1}\DIF@origadd{#1}}
+\renewcommand{\DIFdel}[1]{\DIF@collect{-}{#1}\DIF@origdel{#1}}
+%DIF A float variant sits in a caption, a moving argument, and a note
+%DIF written from there stops the run. Those keep the colour and take no
+%DIF note.
+\renewcommand{\DIFaddFL}[1]{\DIF@origadd{#1}}
+\renewcommand{\DIFdelFL}[1]{\DIF@origdel{#1}}
+\makeatother
+"""
+
+PREAMBLE = r"""%DIF the diff holds both revisions, so it holds the old index keys too,
+%DIF and an old key that makeindex cuts in half stops the run. A diff
+%DIF needs no index.
+\makeatletter
+\renewcommand{\cnameindexcmd}[1]{}
+\renewcommand{\cnameindexmenu}[1]{}
+\renewcommand{\cnameindexmenuname}[1]{}
+\makeatother
+%DIF the markup reaches section titles, and a bookmark is a PDF string.
+\pdfstringdefDisableCommands{%
+  \def\DIFadd#1{#1}\def\DIFdel#1{}%
+  \def\DIFaddbegin{}\def\DIFaddend{}\def\DIFdelbegin{}\def\DIFdelend{}%
+}
+"""
+
+
+def run(cmd: list[str], cwd: Path | None = None, quiet: bool = True):
+    return subprocess.run(
+        cmd, cwd=cwd, text=True,
+        stdout=subprocess.PIPE if quiet else None,
+        stderr=subprocess.PIPE if quiet else None,
+    )
+
+
+def repo_root(start: Path) -> Path:
+    out = run(["git", "rev-parse", "--show-toplevel"], cwd=start)
+    if out.returncode:
+        raise SystemExit("error: not inside a git checkout")
+    return Path(out.stdout.strip())
+
+
+def normalise(tex_dir: Path) -> int:
+    """Remove the `$$` adjacency an older revision may still carry."""
+    n = 0
+    for path in sorted(tex_dir.glob("*.tex")):
+        text = path.read_text(encoding="utf-8")
+        before = text
+        for a, b in DOUBLE_MATHS:
+            text = text.replace(a, b)
+        if text != before:
+            path.write_text(text, encoding="utf-8")
+            n += 1
+    return n
+
+
+def main(argv: list[str] | None = None) -> int:
+    here = Path(__file__).resolve().parent.parent      # docs/manual
+    p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    p.add_argument("--old", default="upstream/master",
+                   help="the revision to compare against (default: %(default)s)")
+    p.add_argument("--new", default=None,
+                   help="the revision to compare (default: the working tree)")
+    p.add_argument("--merge", default=None,
+                   help="test merge this branch onto --old and compare the result")
+    p.add_argument("--name", default="C47_R47_calcDiff",
+                   help="job name of the document to write (default: %(default)s)")
+    p.add_argument("--variant", default="",
+                   help="passed to the build, as VARIANT= is: crop writes "
+                        "the cropped PDF the CI publishes")
+    p.add_argument("--notes", action="store_true",
+                   help="a note per changed paragraph, holding its source diff")
+    p.add_argument("--keep", action="store_true",
+                   help="keep the temporary checkouts, for a look at the diff source")
+    args = p.parse_args(argv)
+
+    for tool in ("latexdiff", "git"):
+        if shutil.which(tool) is None:
+            print(f"ERROR: {tool} not on PATH", file=sys.stderr)
+            return 2
+
+    root = repo_root(here)
+    tmp = Path(tempfile.mkdtemp(prefix="c47diff-"))
+    worktrees: list[Path] = []
+
+    def worktree(rev: str, name: str) -> Path:
+        path = tmp / name
+        r = run(["git", "worktree", "add", "-q", "--detach", str(path), rev], cwd=root)
+        if r.returncode:
+            print(f"ERROR: no revision {rev!r}\n{r.stderr}", file=sys.stderr)
+            raise SystemExit(2)
+        worktrees.append(path)
+        return path
+
+    try:
+        old = worktree(args.old, "old")
+        if args.merge:
+            new = worktree(args.old, "new")
+            r = run(["git", "-c", "submodule.recurse=false", "merge",
+                     "--no-commit", "--no-ff", args.merge], cwd=new)
+            if r.returncode:
+                print(f"ERROR: {args.merge} does not merge onto {args.old} "
+                      f"without conflict:\n{r.stdout}{r.stderr}", file=sys.stderr)
+                return 2
+            print(f"test merged {args.merge} onto {args.old}")
+        elif args.new:
+            new = worktree(args.new, "new")
+        else:
+            new = here.parent.parent                    # the working tree
+
+        old_manual, new_manual = old / "docs/manual", new / "docs/manual"
+        n_old = normalise(old_manual / "tex")
+        n_new = normalise(new_manual / "tex") if new is not here.parent.parent else 0
+        if n_old or n_new:
+            print(f"normalised `$$` in {n_old + n_new} file(s)")
+
+        diff = tmp / "diff.tex"
+        cmd = ["latexdiff", "--flatten", "--type=CFONT", "--math-markup=off",
+               f"--append-safecmd={SAFE_CMDS}",
+               "--config", f"PICTUREENV={PICTURE_ENV}",
+               str(old_manual / "tex/C47_R47_calc.tex"),
+               str(new_manual / "tex/C47_R47_calc.tex")]
+        print("latexdiff …", flush=True)
+        r = subprocess.run(cmd, text=True, stdout=diff.open("w"),
+                           stderr=subprocess.DEVNULL)
+        if r.returncode or not diff.stat().st_size:
+            print("ERROR: latexdiff failed", file=sys.stderr)
+            return 1
+        body = diff.read_text(encoding="utf-8")
+        marks = len(re.findall(r"\\DIF(?:add|del)(?:begin|end)?\b", body))
+        # Built in the new tree, not in the current one. The style files
+        # are part of what a branch changes -- c47design.sty is where
+        # \RequirePackage{bm} arrived -- and they are loaded by name from
+        # TEXINPUTS, so a build beside the old styles meets new text with
+        # an old preamble. The figures and tex/programs go the same way.
+        build_dir = new_manual
+        target = build_dir / "tex" / f"{args.name}.tex"
+        preamble = PREAMBLE + (NOTES if args.notes else "")
+        target.write_text(
+            body.replace(r"\begin{document}", preamble + r"\begin{document}", 1),
+            encoding="utf-8")
+
+        for stale in build_dir.glob(f"tex/{args.name}.*"):
+            if stale.suffix != ".tex":
+                stale.unlink()
+        (build_dir / f"{args.name}.pdf").unlink(missing_ok=True)
+
+        print(f"{marks} markup spans; building {args.name}.pdf …", flush=True)
+        make_args = ["make", "pdf", f"DOC={args.name}"]
+        if args.variant:
+            make_args.append(f"VARIANT={args.variant}")
+        build = run(make_args, cwd=build_dir)
+        log = build_dir / "tex" / f"{args.name}.log"
+        pages = ""
+        if log.exists():
+            m = re.findall(r"\((\d+) pages", log.read_text(encoding="utf-8",
+                                                           errors="replace"))
+            pages = m[-1] if m else ""
+        if build.returncode:
+            shutil.copy2(log, here / "tex" / log.name)
+            print(f"ERROR: the build failed, see tex/{log.name}",
+                  file=sys.stderr)
+            return 1
+        # VARIANT=crop writes <name>Crop.pdf beside the plain one; that
+        # is the file the CI publishes, so it is the one handed back.
+        name = args.name + ("Crop" if args.variant == "crop" else "")
+        out = here / f"{name}.pdf"
+        if build_dir != here:
+            shutil.copy2(build_dir / f"{name}.pdf", out)
+        print(f"wrote {out}{f' ({pages} pages)' if pages else ''}")
+        return 0
+    finally:
+        if args.keep:
+            print(f"temporary checkouts kept under {tmp}")
+        else:
+            for path in worktrees:
+                run(["git", "worktree", "remove", "--force", str(path)], cwd=root)
+            shutil.rmtree(tmp, ignore_errors=True)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

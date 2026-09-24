@@ -309,6 +309,30 @@ refdb47-check-errors:
 	  --ignore $(REFDB47_TOOLS)/errmsg-ignore.txt \
 	  --tex $(wildcard tex/*.tex)
 
+# The manual with every change between two revisions marked on the page.
+# A merge request reads as a list of source diffs; this is the other half,
+# the document itself with what goes in red and what comes in blue.
+#
+#   make diff                      master against the working tree
+#   make diff MERGE=<branch>       what merging that branch changes
+#   make diff OLD=<rev> NEW=<rev>  any two revisions
+#   make diff NOTES=1              and a note per changed paragraph, with its source diff
+#   make diff VARIANT=crop         cropped for the screen, as the CI publishes it
+#
+# Every revision is quoted in the recipe: a branch name here carries
+# parentheses, as docs(manual)--... does, and the shell would take them.
+#
+# MERGE is the merge-request view: it test merges onto OLD and compares
+# OLD with the result, so the page shows what the document becomes.
+.PHONY: diff
+
+OLD ?= upstream/master
+
+diff:
+	@python3 tools/latexdiff-build.py --old '$(OLD)' \
+	  $(if $(MERGE),--merge '$(MERGE)') $(if $(NEW),--new '$(NEW)') \
+	  $(if $(NOTES),--notes) $(if $(VARIANT),--variant '$(VARIANT)')
+
 # Cross-check tex/firmware.tex (the hand-set \fwVersion / \fwCommit /
 # \fwDate stamped on page 2) against what RefDB47 actually ingested.
 # Hand-set because a generated stamp needs a RefDB47 checkout, which a
@@ -469,6 +493,8 @@ help:
 	@echo '  check-appnote-list      report whether that generated table is stale'
 	@echo '  refdb47-check-commands  validate \cmd{} args in CHAPTER (default: tex/30-fnref.tex)'
 	@echo '  refdb47-check-keys      validate \key/\fkey/\gkey legends against R47 keyboard data'
+	@echo '  diff                    the manual with a revision'\''s changes marked on the page'
+	@echo '                          (make diff MERGE=<branch> for the merge-request view)'
 	@echo '  refdb47-check-stamp     verify tex/firmware.tex still names the ingested firmware'
 	@echo '  refdb47-regen-programs  rewrite tex/programs/*/program.tex via rejig -t latex'
 	@echo '  refdb47-check-listings  report stale program.tex listings (no writes)'
