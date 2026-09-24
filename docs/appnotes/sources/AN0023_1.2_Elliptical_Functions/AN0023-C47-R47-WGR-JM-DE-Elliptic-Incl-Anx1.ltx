@@ -28,6 +28,16 @@
 \definecolor{anxnote}{HTML}{4472C4}
 \newcommand{\anxed}[1]{\textcolor{anxnote}{\textit{#1}}}
 
+% \revbarstart and \revbarend mark the text of revision 1.4 with a red bar in the left margin, 3 mm out from the text. Both ends are on one page.
+\usepackage{tikzpagenodes}
+\newcounter{revbar}
+\newcommand{\revbarstart}{\stepcounter{revbar}\tikz[remember picture,overlay]\coordinate (rbs\therevbar) at (0,1.8ex);}
+\newcommand{\revbarend}{\tikz[remember picture,overlay]{\coordinate (rbe\therevbar) at (0,-0.6ex);
+  \draw[warnink, line width=1.2pt] ([xshift=-3mm]current page text area.west |- rbs\therevbar) -- ([xshift=-3mm]current page text area.west |- rbe\therevbar);}}
+% revblock takes the same bar down a block that crosses a page break.
+\newtcolorbox{revblock}{breakable, enhanced, parbox=false, frame hidden, interior hidden, boxrule=0pt, boxsep=0pt, left=0pt, right=0pt, top=0pt, bottom=0pt,
+  sharp corners, before skip=0pt, after skip=0pt, borderline west={1.2pt}{-3mm}{warnink}}
+
 \notenumber{023}
 \noteshorttitle{Elliptic Functions}
 \notedate{2026-04-17}
@@ -78,6 +88,7 @@
     anything wrong.
     \end{warning}
 
+\clearpage
 \tableofcontents
 
 \vspace{2em}
@@ -102,6 +113,8 @@
                                named, here and in the author list.}
     \revision{1.3}{2026-09-18}{RA.  The \enquote{modulus} quotation moves to logical
                                (British) quoting, the C47 docs' convention.}
+    \revision{1.4}{2026-09-24}{JM.  \hyperref[annex1]{Annex 1} converted to LaTeX.  Complex angles, Section \ref{sec:complexphi}.  Corrections, pages
+                               \pageref{fix:mrange} and \pageref{fix:pi}, and Annex 1 items 16 and 17.}
 \end{revisions}
 
 % ===================================================================================================
@@ -240,7 +253,7 @@
     See also \cite{WI01}.
 
     Just understand that $k$ is eccentricity of the ellipse, $m=k^2$, and that
-    for both you have the restriction $k \in [0,1), m \in [0,1)$.
+    for both you have the restriction $k \in [0,1), m \in [0,1)$\revbarstart{} for a real ellipse.  Only \mkey{$\Pi$(n,m)} refuses an $m$ outside it.\revbarend\label{fix:mrange}
 
     So now we have an understandable application if you followed all the bits about
     conic sections, eccentricity, and arc length.  We simply want to take an ellipse
@@ -411,10 +424,34 @@ FindRoot[EllipticE[x, .96] == .19872, {x, .5}]
     Section \ref{jacobiEllipFns}, is the inverse
     of the incomplete elliptic integral of the first kind.
 
+    \subsection{Negative, Large and Complex Angles}\label{sec:complexphi}
+
+    \begin{revblock}
+
+    \fmkey{F($\phi$,m)} and \fmkey{E($\phi$,m)} take any angle, not only one between 0 and $\pi/2$.  Three rules apply:
+
+    \begin{itemize}
+        \item A negative angle gives the negative result: $F(-\phi,m) = -F(\phi,m)$.
+        \item Each half turn added to the angle adds twice the complete integral: $F(\phi+\pi,m) = F(\phi,m) + 2K(m)$ and
+              $E(\phi+\pi,m) = E(\phi,m) + 2E(m)$.
+        \item A complex angle gives a complex result.
+    \end{itemize}
+
+    The first example shows the sign rule, with $\phi = -2$ radians and $m = .5$:
+
+    \seq{\key{.}\key{5}\quad\key{ENTER}\quad\key{2}\quad\key{+/-}\quad\fmkey{F($\phi$,m)}}{X:\ \ -2.444 38}
+
+    The same keys without \key{+/-} return \screen{2.444 38}.
+
+    The second example takes the complex angle $\phi = 2-i$ with $m = 2$.  For an $m$ above 1, $K(m)$ is itself complex:
+
+    \seq{\key{2}\quad\key{ENTER}\quad\key{2}\quad\key{ENTER}\quad\key{1}\quad\key{+/-}\quad\fkey{COMPLEX}\quad\fmkey{F($\phi$,m)}}{X:\ \ 2.148 47-3.717 39$i$}
+    \end{revblock}
+
 % ===================================================================================================
 \section{Elliptic Integrals of the Third Kind and Jacobi Zeta}
 
-    $\Pi(n,m)$ is the incomplete Elliptic Integral of the third kind.  It has applications in Physics,
+    $\Pi(n,m)$ is the \revbarstart{}complete\revbarend\label{fix:pi} Elliptic Integral of the third kind.  It has applications in Physics,
     e.g. electrostatic potential.
 
     In Mathematica, use \cmd{EllipticPi[n,m]}.  On the C47/R47, use \mkey{$\Pi$(n,m)}.
@@ -736,8 +773,8 @@ JacobiDN[u,m]
         \item p.122: Given u = 1.62530, k = 1/2 . Find \uph. Ans. \uph{} = 87°
         \item p.123: Given k= 0.9327, \uph{} = 80°. Find E(k, \uph). E(k, \uph) = 1.0562 (\anxed{Ed. Incorrect, it is 1.06349})
         \item p.123: Given k= sin 75°, tan \uph{} = √(2/√3). To find E(k, \uph). E(k, \uph) = 0.7387196. Ans.
-        \item p.127: Given k = sin 75°. Find E(k, \upi). E(k, \upi) = 1.076405. Ans.
-        \item p.127: Given k =sin 30°, \uph{} = 81°. Find E(k, 0). Ans. E(k, 0) =1.33124.
+        \item \revbarstart p.127: Given k = sin 75°. Find E(k, \upi/2). E(k, \upi/2) = 1.076405. Ans.
+        \item p.127: Given k =sin 30°, \uph{} = 81°. Find E(k, \uph). Ans. E(k, \uph) =1.33124.\revbarend
         \item p.127: Find E(sin 80°, \uph{} = 55°). Ans. 0.82417.
         \item p.127: Find E(sin 27°, \uph{} = \upi{} /2). Ans. 1.48642.
         \item p.127: Find E(sin 19°, \uph{} = 27°). Ans. 0.46946.
@@ -777,11 +814,11 @@ JacobiDN[u,m]
 \end{thebibliography}
 \endgroup
 
-% Three contributors, matching the three sets of initials in the filename. The .ltx here is the
-% note alone; Annex 1 rides in the published PDF.
+% Three contributors, matching the three sets of initials in the filename. Annex 1 is the last
+% section of this .ltx.
 \authors{
     \contributor{William Gordon Rutherdale}{}{}{This note}
-    \contributor{Jaco Mostert}{}{}{Annex 1, the worked tutorial appended to the published PDF}
+    \contributor{Jaco Mostert}{}{}{Annex 1, the worked tutorial}
     \contributor{David Emerson}{}{}{The 2026 editions: the house notation and design language,
         the simulator-verified keystrokes and screen captures, and the added tips}
 }
