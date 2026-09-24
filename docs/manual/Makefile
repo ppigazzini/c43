@@ -317,7 +317,7 @@ refdb47-check-errors:
 #   make diff MERGE=<branch>       what merging that branch changes
 #   make diff OLD=<rev> NEW=<rev>  any two revisions
 #
-# It writes C47_R47_calc_DiffCrop.pdf. The crop is the default: a review
+# It writes C47_R47_calc_Diff_Crop.pdf. The crop is the default: a review
 # reads on a screen, and the margins of a printed page are in the way.
 #   make diff NOTES=1              and a note per changed paragraph, with its source diff
 #

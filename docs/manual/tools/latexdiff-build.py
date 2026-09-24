@@ -10,7 +10,7 @@ lands.
     make diff MERGE=<branch>       # what merging that branch changes
     make diff OLD=<rev> NEW=<rev>  # any two revisions
 
-It writes ``C47_R47_calc_DiffCrop.pdf``, cropped: a review reads on a
+It writes ``C47_R47_calc_Diff_Crop.pdf``, cropped: a review reads on a
 screen, where the margins of a printed page are only in the way. Pass
 ``VARIANT=`` empty for the uncropped one.
     make diff NOTES=1              # and a note per changed paragraph, with its source diff
@@ -332,18 +332,14 @@ def main(argv: list[str] | None = None) -> int:
             print(f"ERROR: the build failed, see tex/{log.name}",
                   file=sys.stderr)
             return 1
-        # The build appends _Crop to the job name, so the crop of
-        # C47_R47_calc_Diff lands as C47_R47_calc_Diff_Crop.pdf. It is
-        # handed back as C47_R47_calc_DiffCrop.pdf: one underscore
-        # separates the document from what was done to it, and
-        # "DiffCrop" is one thing done, not two.
+        # The crop step appends _Crop to the job name, so the file is
+        # C47_R47_calc_Diff_Crop.pdf: one underscore before each suffix,
+        # the same rule twice rather than a spelling of its own. Older
+        # checkouts crop without the underscore, and are accepted.
         built = args.name + ("_Crop" if args.variant == "crop" else "")
         if not (build_dir / f"{built}.pdf").exists():
-            # Before the crop step took an underscore, it wrote <name>Crop.
             built = args.name + ("Crop" if args.variant == "crop" else "")
-        handed = args.name.replace("_Diff", "_DiffCrop") \
-            if args.variant == "crop" else args.name
-        out = here / f"{handed}.pdf"
+        out = here / f"{built}.pdf"
         shutil.copy2(build_dir / f"{built}.pdf", out)
         print(f"wrote {out}{f' ({pages} pages)' if pages else ''}")
         return 0
