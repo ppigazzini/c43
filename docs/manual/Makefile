@@ -162,7 +162,7 @@ $(error MARGIN takes one or two numbers in mm, the sides and then top and bottom
 endif
 
 define cropuniform
-	@python3 ../tools/pdfcrop-uniform.py $(1).pdf $(1)Crop.pdf $(MARGIN_MM)
+	@python3 ../tools/pdfcrop-uniform.py $(1).pdf $(1)_Crop.pdf $(MARGIN_MM)
 endef
 
 # The font. c47design's `heros' option is that face on the book pairing's maths and monospace,

@@ -211,7 +211,7 @@ manual:
     expire_in: 1 week
     paths:
       - docs/manual/C47_R47_calc.pdf
-      - docs/manual/C47_R47_calcCrop.pdf
+      - docs/manual/C47_R47_calc_Crop.pdf
   tags:
     - saas-linux-small-amd64
 
