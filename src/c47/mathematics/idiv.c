@@ -101,27 +101,22 @@ bool_t integerDivideFiniteRegisters(bool_t returnRemainder) {
 /* long integer idiv ...                                                                                                                                                                     */
 /******************************************************************************************************************************************************************************************/
 
-/********************************************//**
- * \brief Y(long integer) idiv X(long integer) ==> X(long integer)
- *
- * \param void
- * \return void
- ***********************************************/
-void idivLonILonI(void) {
+// The three integer IDIV routines differ only in the conversion that reads each operand.
+static void idivIntInt(registerToLongInteger_t cvtX, registerToLongInteger_t cvtY) {
   longInteger_t x;
 
-  convertLongIntegerRegisterToLongInteger(REGISTER_X, x);
+  cvtX(REGISTER_X, x);
 
   if(longIntegerIsZero(x)) {
     displayCalcErrorMessage(ERROR_ARG_EXCEEDS_FUNCTION_DOMAIN, ERR_REGISTER_LINE);
     #if (EXTRA_INFO_ON_CALC_ERROR == 1)
-      moreInfoOnError("In function idivLonILonI:", "cannot IDIV a long integer by 0", NULL, NULL);
+      moreInfoOnError("In function idivIntInt:", "cannot IDIV an integer by 0", NULL, NULL);
     #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
   }
   else {
     longInteger_t y;
 
-    convertLongIntegerRegisterToLongInteger(REGISTER_Y, y);
+    cvtY(REGISTER_Y, y);
     longIntegerDivide(y, x, x);
     convertLongIntegerToLongIntegerRegister(x, REGISTER_X);
 
@@ -129,6 +124,18 @@ void idivLonILonI(void) {
   }
 
   longIntegerFree(x);
+}
+
+
+
+/********************************************//**
+ * \brief Y(long integer) idiv X(long integer) ==> X(long integer)
+ *
+ * \param void
+ * \return void
+ ***********************************************/
+void idivLonILonI(void) {
+  idivIntInt(convertLongIntegerRegisterToLongInteger, convertLongIntegerRegisterToLongInteger);
 }
 
 
@@ -140,27 +147,7 @@ void idivLonILonI(void) {
  * \return void
  ***********************************************/
 void idivLonIShoI(void) {
-  longInteger_t x;
-
-  convertShortIntegerRegisterToLongInteger(REGISTER_X, x);
-
-  if(longIntegerIsZero(x)) {
-    displayCalcErrorMessage(ERROR_ARG_EXCEEDS_FUNCTION_DOMAIN, ERR_REGISTER_LINE);
-    #if (EXTRA_INFO_ON_CALC_ERROR == 1)
-      moreInfoOnError("In function idivLonIShoI:", "cannot IDIV a long integer by 0", NULL, NULL);
-    #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
-  }
-  else {
-    longInteger_t y;
-
-    convertLongIntegerRegisterToLongInteger(REGISTER_Y, y);
-    longIntegerDivide(y, x, x);
-    convertLongIntegerToLongIntegerRegister(x, REGISTER_X);
-
-    longIntegerFree(y);
-  }
-
-  longIntegerFree(x);
+  idivIntInt(convertShortIntegerRegisterToLongInteger, convertLongIntegerRegisterToLongInteger);
 }
 
 
@@ -172,27 +159,7 @@ void idivLonIShoI(void) {
  * \return void
  ***********************************************/
 void idivShoILonI(void) {
-  longInteger_t x;
-
-  convertLongIntegerRegisterToLongInteger(REGISTER_X, x);
-
-  if(longIntegerIsZero(x)) {
-    displayCalcErrorMessage(ERROR_ARG_EXCEEDS_FUNCTION_DOMAIN, ERR_REGISTER_LINE);
-    #if (EXTRA_INFO_ON_CALC_ERROR == 1)
-      moreInfoOnError("In function idivShoILonI:", "cannot IDIV a short integer by 0", NULL, NULL);
-    #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
-  }
-  else {
-    longInteger_t y;
-
-    convertShortIntegerRegisterToLongInteger(REGISTER_Y, y);
-    longIntegerDivide(y, x, x);
-    convertLongIntegerToLongIntegerRegister(x, REGISTER_X);
-
-    longIntegerFree(y);
-  }
-
-  longIntegerFree(x);
+  idivIntInt(convertLongIntegerRegisterToLongInteger, convertShortIntegerRegisterToLongInteger);
 }
 
 

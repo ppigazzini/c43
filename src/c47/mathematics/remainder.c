@@ -89,34 +89,7 @@ bool_t mixedIntegerRealRemainder(bool_t modulo) {
  * \return void
  ***********************************************/
 static void rmdLonI(void) {
-  longInteger_t x, y, remainder;
-
-  if(!getRegisterAsLongInt(REGISTER_X, x, NULL)) {
-    goto err1;
-  }
-
-  if(longIntegerIsZero(x)) {
-    displayCalcErrorMessage(ERROR_ARG_EXCEEDS_FUNCTION_DOMAIN, ERR_REGISTER_LINE);
-    #if (EXTRA_INFO_ON_CALC_ERROR == 1)
-      moreInfoOnError("In function rmdLonI:", "cannot IDIVR a long integer by 0", NULL, NULL);
-    #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
-    goto err1;
-  }
-  else {
-    if(!getRegisterAsLongInt(REGISTER_Y, y, NULL)) {
-      goto err2;
-    }
-    longIntegerInit(remainder);
-    longIntegerDivideRemainder(y, x, remainder);
-
-    convertLongIntegerToLongIntegerRegister(remainder, REGISTER_X);
-
-    longIntegerFree(remainder);
-  }
-err2:
-  longIntegerFree(y);
-err1:
-  longIntegerFree(x);
+  integerRemainder(false, false);
 }
 
 /******************************************************************************************************************************************************************************************/
@@ -130,37 +103,7 @@ err1:
  * \return void
  ***********************************************/
 static void rmdShoI(void) {
-  longInteger_t x, y, remainder;
-  uint32_t baseY;
-
-  if(!getRegisterAsLongInt(REGISTER_X, x, NULL)) {
-    goto err1;
-  }
-
-  if(longIntegerIsZero(x)) {
-    displayCalcErrorMessage(ERROR_ARG_EXCEEDS_FUNCTION_DOMAIN, ERR_REGISTER_LINE);
-    #if (EXTRA_INFO_ON_CALC_ERROR == 1)
-      moreInfoOnError("In function rmdShoI:", "cannot IDIVR a short integer by 0", NULL, NULL);
-    #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
-    goto err1;
-  }
-  else {
-    if(!getRegisterAsLongInt(REGISTER_Y, y, NULL)) {
-      goto err2;
-    }
-    baseY = getRegisterShortIntegerBase(REGISTER_Y);
-
-    longIntegerInit(remainder);
-    longIntegerDivideRemainder(y, x, remainder);
-
-    convertLongIntegerToShortIntegerRegister(remainder, baseY, REGISTER_X);
-
-    longIntegerFree(remainder);
-  }
-err2:
-  longIntegerFree(y);
-err1:
-  longIntegerFree(x);
+  integerRemainder(false, true);
 }
 
 /******************************************************************************************************************************************************************************************/

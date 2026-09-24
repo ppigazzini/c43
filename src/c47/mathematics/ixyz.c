@@ -12,7 +12,7 @@
  * \brief Evaluates the regularised incomplete beta for Real34 inputs.
  ***********************************************/
 static bool_t ixyzEvaluate(const real_t *x, const real_t *a, const real_t *b, real_t *res) {
-#if defined(OPTION_DIST_C)
+#if defined(OPTION_DIST_F)
   REAL_T_PTR(complement, 75);
   REAL_T_PTR(logComplement, 75);
   REAL_T_PTR(logit, 75);
@@ -53,7 +53,7 @@ static bool_t ixyzEvaluate(const real_t *x, const real_t *a, const real_t *b, re
 #else
   WP34S_betai(b, a, x, res, &ctxtReal75);
   return !realIsNaN(res);
-#endif // OPTION_DIST_C
+#endif // OPTION_DIST_F
 }
 
 

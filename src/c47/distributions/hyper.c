@@ -7,7 +7,7 @@
 
 #include "c47.h"
 
-#if !defined(OPTION_DIST_C)
+#if !defined(OPTION_DIST_HYPER)
   void fnHypergeometricP  (uint16_t unusedButMandatoryParameter){}
   void fnHypergeometricL  (uint16_t unusedButMandatoryParameter){}
   void fnHypergeometricR  (uint16_t unusedButMandatoryParameter){}
@@ -858,4 +858,4 @@
     realSetNaN(res);
   }
 
-#endif // !OPTION_DIST_C
+#endif // !OPTION_DIST_HYPER
