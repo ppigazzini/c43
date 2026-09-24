@@ -859,8 +859,10 @@ def load_flag_names(items_tsv: Path, flags_tsv: Path | None) -> set[str]:
     return out
 
 
-def load_known(items_tsv: Path) -> tuple[set[str], set[str], set[str], set[str]]:
-    """Return ``(known_short, known_menu, known_enum, known_catalog)``.
+def load_known(
+    items_tsv: Path,
+) -> tuple[set[str], set[str], set[str], set[str], set[str]]:
+    """Return ``(known_short, known_menu, known_enum, known_catalog, rvar)``.
 
     ``known_short`` is catalog_name ∪ softmenu_name (used for the
     lenient `\\cmd{}` lookup — still tolerates pre-migration soft-menu
@@ -870,27 +872,41 @@ def load_known(items_tsv: Path) -> tuple[set[str], set[str], set[str], set[str]]
     ``known_catalog`` is catalog_name only (used by the strict
     `\\cmd{}` mode under ``--strict-cmd``, which surfaces
     soft-menu-only matches as CANDIDATE for `\\cmdmenu` conversion).
+
+    ``rvar`` is the names that belong to a **reserved variable and to
+    nothing else**: every row carrying them has ``CAT_RVAR`` in its
+    ``categories`` column. ``D.MAX`` is one, ``ACC`` and ``↓Lim``
+    are two more, 16 in all. They are a storage location, not a verb,
+    so `\\cmd{}` is the wrong macro for them and `\\vr{}` is the right
+    one. A name that a command also carries stays out of this set --
+    ``X``, ``A`` and ``I`` name both a lettered register and a
+    catalogue entry, and the register use is no error there.
+
+    The names stay in ``known_menu``: a reserved variable does appear
+    on a soft key, in the VAR menu, so `\\cmdmenu{}` is right for it.
     """
     short: set[str] = set()
     menu: set[str] = set()
     enum: set[str] = set()
     catalog: set[str] = set()
+    rvar: set[str] = set()
     with items_tsv.open(encoding="utf-8") as f:
         reader = csv.DictReader(without_banner(f), delimiter="\t")
         for row in reader:
             if row.get("enum_name"):
                 enum.add(row["enum_name"])
-            for col in ("catalog_name", "softmenu_name"):
-                v = row.get(col)
-                if v:
-                    short.add(v)
             sm = row.get("softmenu_name")
             if sm:
                 menu.add(sm)
+            names = {v for v in (row.get("catalog_name"), sm) if v}
+            if "CAT_RVAR" in (row.get("categories") or ""):
+                rvar |= names
+                continue
+            short |= names
             cn = row.get("catalog_name")
             if cn:
                 catalog.add(cn)
-    return short, menu, enum, catalog
+    return short, menu, enum, catalog, rvar - short
 
 
 def load_menu_names(
@@ -1200,7 +1216,8 @@ def main(argv: list[str] | None = None) -> int:
         )
         return 2
 
-    known_short, known_menu, known_enum, known_catalog = load_known(items_path)
+    known_short, known_menu, known_enum, known_catalog, rvar_names = \
+        load_known(items_path)
     ignore = load_ignore(Path(args.ignore))
     softmenus_path = Path(args.softmenus)
     if not softmenus_path.exists():
@@ -1225,6 +1242,7 @@ def main(argv: list[str] | None = None) -> int:
     menu_feat_hits: list[dict] = []
 
     unknowns: list[dict[str, object]] = []
+    rvar_hits: list[dict[str, object]] = []
     unresolveds: list[dict[str, object]] = []
     candidates: list[dict[str, object]] = []
     arg_forms: list[dict[str, object]] = []
@@ -1387,6 +1405,21 @@ def main(argv: list[str] | None = None) -> int:
                     "note": feat[canonical],
                 })
                 continue
+            if target is not known_menu:
+                # A reserved variable, and nothing else, carries this
+                # name. It is a place a value is kept, not a verb, so
+                # the macro is wrong rather than the name. The operand
+                # form is the same mistake: `\cmd{D.MAX = 64}` is a
+                # variable, an equals sign and a number.
+                rvar_base = (canonical if canonical in rvar_names
+                             else strip_arg_suffix(canonical, rvar_names))
+                if rvar_base is not None:
+                    rvar_hits.append({
+                        "file": str(path), "line": lineno, "macro": macro,
+                        "arg": arg, "canonical": canonical,
+                        "base": rvar_base,
+                    })
+                    continue
             unknowns.append({
                 "file": str(path),
                 "line": lineno,
@@ -1411,6 +1444,7 @@ def main(argv: list[str] | None = None) -> int:
                 "candidates": candidates,
                 "arg_forms": arg_forms,
                 "menu_checked": total_menu_calls,
+                "rvar": rvar_hits,
                 "menu_bad": menu_bad,
                 "gaps": gaps,
             },
@@ -1438,6 +1472,13 @@ def main(argv: list[str] | None = None) -> int:
             print(
                 f"UNKNOWN  {u['file']}:{u['line']}  "
                 f"\\{u['macro']}{star}{{{u['arg']}}} → {u['canonical']!r}{sug}"
+            )
+        for r in rvar_hits:
+            print(
+                f"RVAR  {r['file']}:{r['line']}  "
+                f"\\{r['macro']}{{{r['arg']}}} → {r['canonical']!r}\n"
+                f"      {r['base']!r} is a reserved variable (CAT_RVAR in "
+                f"items.c) and no command; write \\vr{{{r['base']}}}"
             )
         for u in unresolveds:
             print(
@@ -1512,6 +1553,7 @@ def main(argv: list[str] | None = None) -> int:
             f"{len(arg_forms)} arg-form, "
             f"{len(unknowns)} unknown, "
             f"{len(commented_hits)} commented, "
+            f"{len(rvar_hits)} reserved variable, "
             f"{len(feat_hits)} feature-absent, "
             f"{len(unresolveds)} unresolved, "
             f"{len(gaps)} gap{'s' if not args.no_gap else ' (suppressed)'}"
@@ -1543,7 +1585,7 @@ def main(argv: list[str] | None = None) -> int:
             )
 
     # Exit non-zero only on real failures; candidates are informational.
-    return 1 if (unknowns or menu_bad or flag_bad) else 0
+    return 1 if (unknowns or rvar_hits or menu_bad or flag_bad) else 0
 
 
 if __name__ == "__main__":

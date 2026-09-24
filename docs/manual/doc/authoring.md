@@ -531,6 +531,17 @@ recognised argument shape rescues it either. Typo or rename. Exits 1.
 UNKNOWN  tex/06-tagging.tex:308  \cmd{CONV\_hp} → 'CONV_hp'  did you mean CONV?
 ```
 
+**RVAR** — the argument names a reserved variable, not a command.
+`D.MAX`, `ACC`, `↑Lim` and 13 more are storage locations the firmware
+marks `CAT_RVAR` in `items.c`, so `\cmd{}` is the wrong macro and
+`\vr{}` is the right one. A name a command also carries stays
+accepted, so `\cmd{X}` and `\cmd{A}` are untouched. Exits 1.
+
+```
+RVAR  tex/08-fractions.tex:9  \cmd{D.MAX} → 'D.MAX'
+      'D.MAX' is a reserved variable (CAT_RVAR in items.c) and no command; write \vr{D.MAX}
+```
+
 **MENU-ARRAY** — the commonest menu mistake, and a silent one: you
 named the `menu_FOO[]` array from `softmenus.c` instead of the label
 on the display. The PDF builds; the reader hunts for a string that is
