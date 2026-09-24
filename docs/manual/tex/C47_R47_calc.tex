@@ -230,6 +230,24 @@
 \newcommand{\menus}[2]{\cnameindexmenuname{#1@#2}\texttt{[#2]}}
 \newcommand{\menuats}[3]{\cnameindexmenuname{#1@#2}\texttt{[#2]\,#3}}
 
+% commands for menus in soft keys, with indexing abilities
+\renewcommand{\cnameindexmenumenu}[1]{\index[commands]{#1 (menu)|hyperpage}}
+
+\renewcommand{\mmenu}[1]{\cnameindexmenumenu{#1}\rmenu{#1}}
+\newcommand{\mmenui}[2]{\cnameindexmenumenu{#1}\rmenu{#2}}
+\newcommand{\mmenus}[2]{\cnameindexmenumenu{#1@#2}\rmenu{#2}}
+
+\renewcommand{\mmenuat}[2]{\cnameindexmenumenu{#1}\rmenu{#1}\;\key{#2}}
+\newcommand{\mmenuati}[3]{\cnameindexmenumenu{#1}\rmenu{#2}\;\key{#3}}
+\newcommand{\mmenuats}[3]{\cnameindexmenumenu{#1@#2}\rmenu{#2}\;\key{#3}}
+
+\newcommand{\mmenuatf}[2]{\cnameindexmenumenu{#1}\rmenu{#1}\;\fkey{}\,\key{#2}}
+\newcommand{\mmenuatfi}[3]{\cnameindexmenumenu{#1}\rmenu{#2}\;\fkey{}\,\key{#3}}
+\newcommand{\mmenuatfs}[3]{\cnameindexmenumenu{#1@#2}\rmenu{#2}\;\fkey{}\,\key{#3}}
+
+\newcommand{\mmenuatg}[2]{\cnameindexmenumenu{#1}\rmenu{#1}\;\gkey{}\,\key{#2}}
+\newcommand{\mmenuatgi}[3]{\cnameindexmenumenu{#1}\rmenu{#2}\;\gkey{}\,\key{#3}}
+\newcommand{\mmenuatgs}[3]{\cnameindexmenumenu{#1@#2}\rmenu{#2}\;\gkey{}\,\key{#3}}
 
 % ---- \rpntab: visible indent that survives PDF text extraction -------------
 % Use inside an rpncode environment at the start of a continuation line

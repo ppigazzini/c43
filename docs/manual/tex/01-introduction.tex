@@ -65,7 +65,7 @@ $G$, Khinchin, $\ldots$).
 \item Keystroke programmable with tests, flags, looping, branching,
 local registers, and local flags.
 \item User-customisable keyboard (\texttt{USER} mode) and soft-key
-menus (\menu{HOME}, \menu{MyM}, \menu{P.FN}, \menu{Myα}, plus
+menus (\mmenu{HOME}, \mmenu{MyM}, \mmenu{P.FN}, \mmenu{Myα}, plus
 user-defined ones), permanently visible across the bottom of the
 screen rather than recalled on demand.
 \item I/O to built-in flash memory or via USB mass storage for
@@ -150,8 +150,8 @@ of the R47 functionality as possible, the C47's second shift state
 (\gkey{}, blue) can only be reached by pressing the DM42's single
 physical shift key twice in succession; a third tap cycles back to
 unshifted.  This also impacts the way a C47 accesses the shifted
-functions \emph{above} these two shift keys on the R47, \menu{HOME}
-and \menu{MyM}; they become long presses of \fkey{} and \gkey{},
+functions \emph{above} these two shift keys on the R47, \mmenu{HOME}
+and \mmenu{MyM}; they become long presses of \fkey{} and \gkey{},
 governed by \flag{KEY.LP}. The full set of shift-layout options
 (including the \enquote{blank key} variants that free up one shift slot) lives
 in \autoref{ch:custom}.
@@ -191,8 +191,8 @@ to be converted to a C47.
 C47/R47 runs on top of (replacing the older DMCP on the original
 DM42). DMCP5 provides USB mass storage, the \textsc{System Menu},
 on/off, screenshot facilities, and the flash-loading mechanism. You
-can return to the DMCP menu through \menuat{PREF}{F1} 
-(R47) or \menuat{MODE}{f F1} (C47).
+can return to the DMCP menu through \mmenuat{PREF}{F1} 
+(R47) or \mmenuatf{MODE}{F1} (C47).
 
 \item \textbf{The simulator} -- A PC build of the same firmware exists
 for Windows, GNU/Linux, and macOS. Both R47 and C47 versions are provided. All
@@ -212,17 +212,17 @@ live in \gkey{TRG} instead, and \fkey{PREF} starts directly with
 \cmd{DMCP} / \cmd{ActUSB} / \flag{eRPN}.
 
 Both calculators have a dedicated \gkey{TRG} label on the faceplate,
-leading to the corresponding \menu{TRG} menu, but they are actually
+leading to the corresponding \mmenu{TRG} menu, but they are actually
 two different menus, each one appropriate for its calculator;
 see \autoref{sec:tagging} for details.
 
 \paragraph{Menu-reference notation.} Throughout this manual,
-\menuat{PREF}{F1}\footnote{Note to contributors: the right way to 
+\mmenuat{PREF}{F1}\footnote{Note to contributors: the right way to 
 create this syntax and the other ones is described in README.md 
 and Authoring.md along the sources}
 names the \emph{key action} that activates a command
  — with the menu open, press the key shown in the second argument.
-The form \menuati{PREF}{PREF.2}{F1} is used
+The form \mmenuati{PREF}{PREF.2}{F1} is used
 only when prose specifically points at page~2 \emph{within} that
 menu — e.g. when telling the reader which page carries
 a particular item. A page holds \emph{eighteen} entries — the six
@@ -235,7 +235,7 @@ listed above presents one: a block per page, headed \emph{Page~1},
 \emph{Page~2}, \ldots, with its three rows labelled \emph{unshifted},
 \emph{f-shift} and \emph{g-shift}. A page reference here therefore
 names the same page that catalog shows, and the second argument picks
-the row and column within it — \menuat{CAT}{f F6} is the sixth
+the row and column within it — \mmenuatf{CAT}{F6} is the sixth
 soft-key of the f-shift row. To move between pages of an open menu,
 press \key{$\uparrow$} for the next page and \key{$\downarrow$} for the
 previous one; both wrap round, and a menu short enough to fit on one
@@ -311,14 +311,14 @@ shift key.
 \item[\gkey{NAME}] The same for the blue \gkey{} shift, naming the
 blue legend. On the C47/DM42 this is two taps of the single shift key.
 \item[\menuat{NAME}{Fn}] Menu page \texttt{NAME}, soft-key \texttt{Fn}.
-For example \menuat{DISP}{F4} reads \enquote{in the \menu{DISP} menu,
+For example \menuat{DISP}{F4} reads \enquote{in the \mmenu{DISP} menu,
 page~1, press soft-key \key{F4}}.
 \item[\cmdmenu{LABEL}] A \emph{soft-key label} as the display shows it
 above \key{F1}--\key{F6}. Drawn in grey, not as a white key, because
 it lives on the screen rather than on the faceplate. Where the route is
 not obvious, the menu and the soft key follow:
 \cmdmenu{$\Rightarrow$MUL$\pi$}\mvia{\gkey{TRG}}{\fkey{F5}} reads
-\enquote{open \menu{TRG} with the \gkey{} shift, then press
+\enquote{open \mmenu{TRG} with the \gkey{} shift, then press
 \fkey{}\,\key{F5}}.
 \item[\rmenu{MENU}] Similar to the previous one, for a menu.
 \item[\cmd{NAME}] On-screen calculator text. This can refer to
@@ -328,14 +328,14 @@ registers, flags, or status-bar indicators.
 
 \textbf{The faceplate shows the default, not a fixed arrangement.}
 This matters most on the R47, where both shift keys are themselves
-configurable: \menu{KEYS} can combine \texttt{f} and \texttt{g} onto
+configurable: \mmenu{KEYS} can combine \fkey{} and \gkey{} onto
 one key, reached by a single and a double press, and free the other as
 a blank programmable key. The \texttt{HOME} and \texttt{CUST} legends
 printed above the two are defaults in the same way. \texttt{CUST} is
-the customisable position, and the menu it opens is \cmd{MyMenu} out
+the customisable position, and the menu it opens is \mmenu{MyMenu} out
 of the box. So if a machine no longer behaves as printed,
-something has been reassigned: \cmd{KEYS.R} on the \rmenu{RESETS} page
-of \menu{KEYS} puts the defaults back, and
+something has been reassigned: \cmd{KEYS.R} on the \mmenu{RESETS} page
+of \mmenu{KEYS} puts the defaults back, and
 \autoref{ch:assignment} and \autoref{ch:custom} describe the choices in
 full.
 
@@ -363,7 +363,7 @@ keys \emph{are} the subject and are drawn accordingly.
 
 \begin{tip}
 There are orange and blue legends above most keys on the R47. If
-you forget what is where, \cmd{KEYMAP} (\menuat{KEYS}{F6}) walks
+you forget what is where, \cmd{KEYMAP}\mvia{\mmenu{KEYS}}{\key{F6}} walks
 you through every keyboard layer; for the full reference see
 \refan{0018}.
 \end{tip}
@@ -382,9 +382,9 @@ intermediate results that the calculator manages for you.
 The R47 itself can be a useful companion to this manual. Key tools:
 
 \begin{itemize}[leftmargin=*,nosep]
-\item \rmenu{FCNS}\mvia{\fkey{CAT}}{\key{F1}} --- alphabetical catalog of every
+\item \mmenu{FCNS}\mvia{\fkey{CAT}}{\key{F1}} --- alphabetical catalog of every
 function. Press a letter to jump to that band.
-\item \rmenu{MENUS}\mvia{\fkey{CAT}}{\key{F6}} --- list of every menu, helpful when you forget
+\item \mmenu{MENUS}\mvia{\fkey{CAT}}{\key{F6}} --- list of every menu, helpful when you forget
 where a soft-key lives.
 \item \cmdmenu{KEYMAP}\mvia{\gkey{KEYS}}{\key{F6}} --- visual map of every key
 in every shift state, including USER-mode assignments.

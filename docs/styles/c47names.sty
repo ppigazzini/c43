@@ -218,6 +218,7 @@
 % \menuat themselves, which is what the manual did, and that was the one
 % place its markup behaved differently from a note's.
 \newcommand{\cnameindexmenuname}[1]{}
+\newcommand{\cnameindexmenumenu}[1]{}
 
 % ---------------------------------------------------------------------
 % Commands
@@ -304,6 +305,8 @@
 % ---------------------------------------------------------------------
 \newcommand{\menu}[1]{\cnameindexmenuname{#1}\texttt{[#1]}}
 \newcommand{\menuat}[2]{\cnameindexmenuname{#1}\texttt{[#1]\,#2}}
+\newcommand{\mmenu}[1]{\cnameindexmenumenu{#1}\texttt{[#1]}}
+\newcommand{\mmenuat}[2]{\cnameindexmenumenu{#1}\texttt{[#1]\,#2}}
 
 % ---------------------------------------------------------------------
 % Flags and annunciators
