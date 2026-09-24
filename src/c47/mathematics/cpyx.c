@@ -322,7 +322,7 @@ static void cpyxReal(uint16_t combOrPerm) {
 
   if(realIsSpecial(&x) || realIsSpecial(&y)) {
     if(!getSystemFlag(FLAG_SPCRES)) {
-      displayCalcErrorMessage(ERROR_OUT_OF_RANGE, ERR_REGISTER_LINE, REGISTER_X);
+      displayCalcErrorMessage(ERROR_OUT_OF_RANGE, ERR_REGISTER_LINE);
       return;
     }
     REAL_T_PTR(t, 39);

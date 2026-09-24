@@ -244,7 +244,7 @@ static void calculateWeightedStandardDeviation(int sample, int rootn, int exp, i
                               && (sample ? realCompareLessEqual(SIGMA_Y, const_1)
                                          : realCompareLessEqual(SIGMA_Y, const_0));
     if(invalidWeight) {
-      displayCalcErrorMessage(ERROR_TOO_FEW_DATA, ERR_REGISTER_LINE, REGISTER_X);
+      displayCalcErrorMessage(ERROR_TOO_FEW_DATA, ERR_REGISTER_LINE);
       return;
     }
     liftStack();

@@ -150,3 +150,25 @@ void realSetMinusInfinity(real_t *r) {
   r->digits   = 1;
   r->lsu[0]   = 0;
 }
+
+
+// A routine that is the same under addition and under subtraction takes one of these. real34Add and real34Subtract are macros and cannot be pointed at.
+void real34AddOp(const real34_t *y, const real34_t *x, real34_t *res) {
+  real34Add(y, x, res);
+}
+
+void real34SubtractOp(const real34_t *y, const real34_t *x, real34_t *res) {
+  real34Subtract(y, x, res);
+}
+
+void realAddOp(const real_t *y, const real_t *x, real_t *res, realContext_t *realContext) {
+  realAdd(y, x, res, realContext);
+}
+
+void realSubtractOp(const real_t *y, const real_t *x, real_t *res, realContext_t *realContext) {
+  realSubtract(y, x, res, realContext);
+}
+
+void realMultiplyOp(const real_t *y, const real_t *x, real_t *res, realContext_t *realContext) {
+  realMultiply(y, x, res, realContext);
+}

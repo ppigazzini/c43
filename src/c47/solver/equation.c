@@ -1079,7 +1079,7 @@ static void _processOperator(uint16_t func, char *mvarBuffer) {
         }
         default: {
           if(*PARSER_NUMERIC_STACK_POINTER != 1) {
-            displayCalcErrorMessage(ERROR_SYNTAX_ERROR_IN_EQUATION, ERR_REGISTER_LINE, NIM_REGISTER_LINE);
+            displayCalcErrorMessage(ERROR_SYNTAX_ERROR_IN_EQUATION, ERR_REGISTER_LINE);
             #if (EXTRA_INFO_ON_CALC_ERROR == 1)
               moreInfoOnError("In function _processOperator:", "an expression must produce one value", NULL, NULL);
             #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)

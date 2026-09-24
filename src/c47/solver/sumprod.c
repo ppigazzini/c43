@@ -128,7 +128,7 @@
       scale = realExponent > imagExponent ? realExponent : imagExponent;
     }
     if((scale > 0 && *exponent > INT64_MAX - scale) || (scale < 0 && *exponent < INT64_MIN - scale)) {
-      displayCalcErrorMessage(ERROR_OUT_OF_RANGE, ERR_REGISTER_LINE, REGISTER_X);
+      displayCalcErrorMessage(ERROR_OUT_OF_RANGE, ERR_REGISTER_LINE);
       return false;
     }
     if(!realIsZero(real)) {
@@ -205,7 +205,7 @@
     realSetZero(correctionRi);
 
     if(real34IsSpecial(&loopStep) || real34IsSpecial(&loopTo) || real34IsSpecial(&counter)) {
-      displayCalcErrorMessage(ERROR_BAD_INPUT, ERR_REGISTER_LINE, REGISTER_X);
+      displayCalcErrorMessage(ERROR_BAD_INPUT, ERR_REGISTER_LINE);
       #if (EXTRA_INFO_ON_CALC_ERROR == 1)
         moreInfoOnError("In function _programmableSumProd:", "Range controls must be finite", NULL, NULL);
       #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
@@ -403,7 +403,7 @@
         }
         real34Add(&counter, &loopStep, &moved);
         if(real34CompareEqual(&moved, &counter)) {
-          displayCalcErrorMessage(ERROR_STEP_OF_ZERO, ERR_REGISTER_LINE, REGISTER_X);
+          displayCalcErrorMessage(ERROR_STEP_OF_ZERO, ERR_REGISTER_LINE);
           break;
         }
         real34Copy(&moved, &counter);

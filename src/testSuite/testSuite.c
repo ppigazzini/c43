@@ -2056,14 +2056,14 @@ void covStatsRegister(uint16_t unusedButMandatoryParameter) {
 void covHistoElement(uint16_t element) {
   const calcRegister_t regHisto = findNamedVariable("HISTO");
   if(regHisto == INVALID_VARIABLE || getRegisterDataType(regHisto) != dtReal34Matrix) {
-    displayCalcErrorMessage(ERROR_MATRIX_MISMATCH, ERR_REGISTER_LINE, REGISTER_X);
+    displayCalcErrorMessage(ERROR_MATRIX_MISMATCH, ERR_REGISTER_LINE);
     return;
   }
 
   real34Matrix_t histo;
   linkToRealMatrixRegister(regHisto, &histo);
   if(element >= histo.header.matrixRows * histo.header.matrixColumns) {
-    displayCalcErrorMessage(ERROR_OUT_OF_RANGE, ERR_REGISTER_LINE, REGISTER_X);
+    displayCalcErrorMessage(ERROR_OUT_OF_RANGE, ERR_REGISTER_LINE);
     return;
   }
 

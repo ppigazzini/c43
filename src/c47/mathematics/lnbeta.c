@@ -398,7 +398,7 @@ static bool_t _lnBetaReal(real_t *xReal, real_t *yReal, real_t *rReal, real_t *r
       realSetZero(rImag);
       return true;
     }
-    displayCalcErrorMessage(ERROR_ARG_EXCEEDS_FUNCTION_DOMAIN, ERR_REGISTER_LINE, REGISTER_X);
+    displayCalcErrorMessage(ERROR_ARG_EXCEEDS_FUNCTION_DOMAIN, ERR_REGISTER_LINE);
     EXTRA_INFO_MESSAGE("_lnBetaReal", "cannot use positive infinity in lnbeta when flag SPCRES is not set");
     return false;
   }

@@ -194,13 +194,6 @@
   void     fnMatrixIdentity               (uint16_t unusedButMandatoryParameter);
 
   /**
-   * Redemention a real matrix.
-   *
-   * \param[in] matrix
-   */
-  void     realMatrixRedim                (real34Matrix_t *matrix, uint16_t rows, uint16_t cols);
-
-  /**
    * Initialize a complex matrix.
    *
    * \param[out] matrix
@@ -223,13 +216,6 @@
    * \param[in] matrix
    */
   void     complexMatrixIdentity          (complex34Matrix_t *matrix, uint16_t size);
-
-  /**
-   * Redemention a complex matrix.
-   *
-   * \param[in] matrix
-   */
-  void     complexMatrixRedim             (complex34Matrix_t *matrix, uint16_t rows, uint16_t cols);
 
   /**
    * Displays the matrix editor.

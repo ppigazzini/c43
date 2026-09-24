@@ -27,7 +27,7 @@ static bool_t roundSpecial(const real34_t *x) {
     else {
       errorCode = real34IsNegative(x) ? ERROR_OVERFLOW_MINUS_INF : ERROR_OVERFLOW_PLUS_INF;
     }
-    displayCalcErrorMessage(errorCode, ERR_REGISTER_LINE, REGISTER_X);
+    displayCalcErrorMessage(errorCode, ERR_REGISTER_LINE);
   }
   return true;
 }

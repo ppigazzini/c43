@@ -7,7 +7,7 @@
 
 #include "c47.h"
 
-#if !defined(OPTION_DIST_C)
+#if !defined(OPTION_DIST_POISS)
   void fnPoissonP                (uint16_t unusedButMandatoryParameter){}
   void fnPoissonL                (uint16_t unusedButMandatoryParameter){}
   void fnPoissonR                (uint16_t unusedButMandatoryParameter){}
@@ -20,7 +20,7 @@
   //void WP34S_Qf_Poisson          (const real_t *x, const real_t *lambda, real_t *res, realContext_t *realContext){}
 
 #else
-  static bool_t poissonCheckDomain(bool_t registersValid, real_t *x, real_t *i, real_t *unusedSecond, real_t *unusedThird, uint16_t unusedParameter) {
+  bool_t poissonCheckDomain(bool_t registersValid, real_t *x, real_t *i, real_t *unusedSecond, real_t *unusedThird, uint16_t unusedParameter) {
     if(!registersValid) {
       return false;
     }
@@ -44,66 +44,22 @@
 
 
   void fnPoissonP(uint16_t unusedButMandatoryParameter) {
-    real_t val, ans, prob;
-
-    if(WP34S_CheckDistributionParameters(&val, REGISTER_R, &prob, 0, NULL, 0, NULL, 0, poissonCheckDomain)) {
-      WP34S_Pdf_Poisson(&val, &prob, &ans, &ctxtReal39);
-      convertRealToResultRegister(&ans, REGISTER_X, amNone);
-      adjustResult(REGISTER_X, false, false, REGISTER_X, -1, -1);
-    }
+    fnDistribution(DIST_POISSON * 4 + DIST_P);
   }
 
 
   void fnPoissonL(uint16_t unusedButMandatoryParameter) {
-    real_t val, ans, prob;
-
-    if(WP34S_CheckDistributionParameters(&val, REGISTER_R, &prob, 0, NULL, 0, NULL, 0, poissonCheckDomain)) {
-      WP34S_Cdf_Poisson(&val, &prob, &ans, &ctxtReal39);
-      convertRealToResultRegister(&ans, REGISTER_X, amNone);
-      adjustResult(REGISTER_X, false, false, REGISTER_X, -1, -1);
-    }
+    fnDistribution(DIST_POISSON * 4 + DIST_L);
   }
 
 
   void fnPoissonR(uint16_t unusedButMandatoryParameter) {
-    real_t val, ans, prob;
-
-    if(WP34S_CheckDistributionParameters(&val, REGISTER_R, &prob, 0, NULL, 0, NULL, 0, poissonCheckDomain)) {
-      WP34S_Cdfu_Poisson(&val, &prob, &ans, &ctxtReal39);
-      convertRealToResultRegister(&ans, REGISTER_X, amNone);
-      adjustResult(REGISTER_X, false, false, REGISTER_X, -1, -1);
-    }
+    fnDistribution(DIST_POISSON * 4 + DIST_R);
   }
 
 
   void fnPoissonI(uint16_t unusedButMandatoryParameter) {
-    real_t val, ans, prob;
-
-    if(WP34S_CheckDistributionParameters(&val, REGISTER_R, &prob, 0, NULL, 0, NULL, 0, poissonCheckDomain)) {
-      if(realIsNaN(&val) || realCompareLessEqual(&val, const_0) || realCompareGreaterEqual(&val, const_1)) {
-        displayDomainErrorMessage(ERROR_ARG_EXCEEDS_FUNCTION_DOMAIN, ERR_REGISTER_LINE);
-        #if (EXTRA_INFO_ON_CALC_ERROR == 1)
-          moreInfoOnError("In function fnPoissonI:", "the argument must be 0 < x < 1", NULL, NULL);
-        #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
-        if(getSystemFlag(FLAG_SPCRES)) {
-          convertRealToResultRegister(const_NaN, REGISTER_X, amNone);
-        }
-        return;
-      }
-      WP34S_Qf_Poisson(&val, &prob, &ans, &ctxtReal39);
-      if(realIsNaN(&ans)) {
-        displayDomainErrorMessage(ERROR_NO_ROOT_FOUND, ERR_REGISTER_LINE);
-        #if (EXTRA_INFO_ON_CALC_ERROR == 1)
-          moreInfoOnError("In function fnPoissonI:", "WP34S_Qf_Poisson did not converge", NULL, NULL);
-        #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
-        if(getSystemFlag(FLAG_SPCRES)) {
-          convertRealToResultRegister(const_NaN, REGISTER_X, amNone);
-        }
-        return;
-      }
-      convertRealToResultRegister(&ans, REGISTER_X, amNone);
-      adjustResult(REGISTER_X, false, false, REGISTER_X, -1, -1);
-    }
+    fnDistribution(DIST_POISSON * 4 + DIST_I);
   }
 
 
@@ -377,4 +333,4 @@
     realSetNaN(res);
   }
 
-#endif // !OPTION_DIST_C
+#endif // !OPTION_DIST_POISS

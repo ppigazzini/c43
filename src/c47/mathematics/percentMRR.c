@@ -139,7 +139,7 @@ static void percentMRR() {
       realSetNaN(&q);
     }
     else {
-      displayCalcErrorMessage(ERROR_ARG_EXCEEDS_FUNCTION_DOMAIN, ERR_REGISTER_LINE, REGISTER_Z);
+      displayCalcErrorMessage(ERROR_ARG_EXCEEDS_FUNCTION_DOMAIN, ERR_REGISTER_LINE);
       #if (EXTRA_INFO_ON_CALC_ERROR == 1)
         moreInfoOnError("In function percentMRR:", "cannot calculate a mean rate over zero periods", NULL, NULL);
       #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
