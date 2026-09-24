@@ -207,9 +207,9 @@ prominent exceptions are the preferences menu and the trigonometric
 menu.
 
 \fmenu{MODE} on C47 carries the trigonometric display-mode verbs  % keys-ok: C47 legend, named here to contrast with the R47's PREF
-(\cmd{DEG} / \cmd{RAD} / \cmd{GRAD}) on its first page; on R47 those
+(\mcmd{DEG} / \mcmd{RAD} / \mcmd{GRAD}) on its first page; on R47 those
 live in \gmenu{TRG} instead, and \fmenu{PREF} starts directly with
-\cmd{DMCP} / \cmd{ActUSB} / \flag{eRPN}.
+\mcmd{DMCP} / \mcmd{ActUSB} / \mcmd{eRPN}.
 
 Both calculators have a dedicated \gmenu{TRG} label on the faceplate,
 leading to the corresponding \mmenu{TRG} menu, but they are actually
@@ -313,11 +313,11 @@ blue legend. On the C47/DM42 this is two taps of the single shift key.
 \item[\menuat{NAME}{Fn}] Menu page \texttt{NAME}, soft-key \texttt{Fn}.
 For example \menuat{DISP}{F4} reads \enquote{in the \mmenu{DISP} menu,
 page~1, press soft-key \key{F4}}.
-\item[\cmdmenu{LABEL}] A \emph{soft-key label} as the display shows it
+\item[\mkey{LABEL}] A \emph{soft-key label} as the display shows it
 above \key{F1}--\key{F6}. Drawn in grey, not as a white key, because
 it lives on the screen rather than on the faceplate. Where the route is
 not obvious, the menu and the soft key follow:
-\cmdmenu{$\Rightarrow$MUL$\pi$}\mvia{\gmenu{TRG}}{\fkey{}\,\key{F5}} reads
+\mcmd{$\Rightarrow$MUL$\pi$}\mvia{\gmenu{TRG}}{\fkey{}\,\key{F5}} reads
 \enquote{open \mmenu{TRG} with the \gkey{} shift, then press
 \fkey{}\,\key{F5}}.
 \item[\rmenu{MENU}] Similar to the previous one, for a menu.
@@ -334,28 +334,28 @@ a blank programmable key. The \texttt{HOME} and \texttt{CUST} legends
 printed above the two are defaults in the same way. \texttt{CUST} is
 the customisable position, and the menu it opens is \mmenu{MyMenu} out
 of the box. So if a machine no longer behaves as printed,
-something has been reassigned: \cmd{KEYS.R} on the \mmenu{RESETS} page
+something has been reassigned: \mcmd{KEYS.R} on the \mmenu{RESETS} page
 of \mmenu{KEYS} puts the defaults back, and
 \autoref{ch:assignment} and \autoref{ch:custom} describe the choices in
 full.
 
 \textbf{An item can have two names.} A catalog entry has a full name
 and a short label that fits above a soft key, and the two need not
-match: \cmd{ASSIGN} is the name you pick from the catalog,
-\cmdmenu{ASN} the label the display prints for it. Both name the same
+match: \mcmd{ASSIGN} is the name you pick from the catalog,
+\mcmd{ASN} the label the display prints for it. Both name the same
 item, and this manual uses whichever one appears in the place under
 discussion.
 
 \textbf{The same notation is drawn two ways.} In the tutorial chapters
 keys and soft-key labels appear as boxes; in the reference part they
-are written compactly, so \key{ENTER} becomes \texttt{[ENTER]} and a
+are written compactly, so \pcmd{ENTER} becomes \cmd{ENTER} and a
 soft-key label loses its grey box. The meaning is identical --- only
 the depiction changes, and no difference should be read into it. The
 reference chapters are dense with key names, where full boxes would
 crowd the tables.
 
 \textbf{Digits and alpha text carry no box at all}, and are written as
-you would type them: \fkey{$\bm{i}$} between \emph{0.5} and \emph{0.75}
+you would type them: \fcmd{$\bm{i}$} between \emph{0.5} and \emph{0.75}
 assembles a complex number. A box marks something that exists on the
 machine --- a key, or a label on the screen --- and a number you key
 in is neither. \autoref{ch:alpha} covers alpha entry itself, where the
@@ -363,7 +363,7 @@ keys \emph{are} the subject and are drawn accordingly.
 
 \begin{tip}
 There are orange and blue legends above most keys on the R47. If
-you forget what is where, \cmd{KEYMAP}\mvia{\mmenu{KEYS}}{\key{F6}} walks
+you forget what is where, \mcmd{KEYMAP}\mvia{\mmenu{KEYS}}{\key{F6}} walks
 you through every keyboard layer; for the full reference see
 \refan{0018}.
 \end{tip}
@@ -386,10 +386,10 @@ The R47 itself can be a useful companion to this manual. Key tools:
 function. Press a letter to jump to that band.
 \item \mmenu{MENUS}\mvia{\fmenu{CAT}}{\key{F6}} --- list of every menu, helpful when you forget
 where a soft-key lives.
-\item \cmdmenu{KEYMAP}\mvia{\gkey{KEYS}}{\key{F6}} --- visual map of every key
+\item \mcmd{KEYMAP}\mvia{\gkey{KEYS}}{\key{F6}} --- visual map of every key
 in every shift state, including USER-mode assignments.
-\item \cmd{FLGS} (\gkey{FLGS}) --- interactive flag browser.
-\item \cmd{REGS} (\gkey{REGS}) --- register/variable browser.
+\item \gcmd{FLGS} --- interactive flag browser.
+\item \gcmd{REGS} --- register/variable browser.
 \item \gmenu{INFO} menu --- \enquote{what version am I running},
 \enquote{how much RAM is free}, and other diagnostics.
 \end{itemize}

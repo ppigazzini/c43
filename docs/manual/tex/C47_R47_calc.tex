@@ -230,6 +230,24 @@
 \newcommand{\menus}[2]{\cnameindexmenuname{#1@#2}\texttt{[#2]}}
 \newcommand{\menuats}[3]{\cnameindexmenuname{#1@#2}\texttt{[#2]\,#3}}
 
+% commands for commands with the keys opening them
+\newcommand{\fcmd}[1]{\cnameindexcmd{#1}\fkey{#1}}
+\newcommand{\fcmdi}[2]{\cnameindexcmd{#1}\fkey{#2}}
+\newcommand{\fcmds}[2]{\cnameindexcmd{#1@#2}\fkey{#2}}
+
+\newcommand{\gcmd}[1]{\cnameindexcmd{#1}\gkey{#1}}
+\newcommand{\gcmdi}[2]{\cnameindexcmd{#1}\gkey{#2}}
+\newcommand{\gcmds}[2]{\cnameindexcmd{#1@#2}\gkey{#2}}
+
+\newcommand{\pcmd}[1]{\cnameindexcmd{#1}\key{#1}}
+\newcommand{\pcmdi}[2]{\cnameindexcmd{#1}\key{#2}}
+\newcommand{\pcmds}[2]{\cnameindexcmd{#1@#2}\key{#2}}
+
+% shorter versions
+\newcommand{\mcmd}[1]{\cmdmenu{#1}}
+\newcommand{\mcmdi}[2]{\cmdmenui{#1}{#2}}
+\newcommand{\mcmds}[2]{\cmdmenus{#1}{#2}}
+
 % commands for menus with the keys opening them
 \newcommand{\fmenu}[1]{\cnameindexmenuname{#1}\fkey{#1}}
 \newcommand{\fmenui}[2]{\cnameindexmenuname{#1}\fkey{#2}}
