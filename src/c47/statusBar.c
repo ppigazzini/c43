@@ -14,9 +14,6 @@
 
 #include "c47.h"
 
-#define BATTERY_DIAGONAL                       // the diagonal line inside the battery gauge
-#undef  BATTERY_DIAGONAL
-
 
 void drawBattery(uint16_t voltage);
 
@@ -780,11 +777,6 @@ void drawBattery(uint16_t voltage) {
         setBlackPixel(X_BATTERY + left, y);
         setBlackPixel(X_BATTERY + right, y);
       }
-      #if defined(BATTERY_DIAGONAL)
-        if(y >= 5 && y <= 16) {
-          setBlackPixel(X_BATTERY + DX_BATTERY - 1 - (y - 4) / 2, y);                        // the diagonal, two rows to a step, which the bar uncovers as it sinks
-        }
-      #endif // BATTERY_DIAGONAL
     }
   }
 }
