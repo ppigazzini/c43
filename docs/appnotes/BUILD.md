@@ -80,9 +80,9 @@ sources/AN00NN_Slug/<base name>-annex.pdf  - Appended to the Crop PDF, pages unc
 
 A note that publishes with an annex behind it keeps that annex as a PDF in its own source folder, named
 after the base name with `-annex` on the end. The crop build appends it after the crop, at its own page
-size. AN0023 has one, in both its source folders.
+size. AN0023 has one, in both its source folders. A source whose .ltx has `\label{annex1}` contains the annex as a section, and its annex PDF is left out; AN0023 1.2 is written that way.
 
-Only the crop build appends it. `make AN0023` writes the note alone, 15 pages against the 22 that
+Only the crop build appends it. `make AN0023` writes the 1.0 note alone, 10 pages against the 17 that
 publish. Do not send that file to anyone.
 
 The annex is never rebuilt here. AN0023's annex is a Word document, and only Windows Word exports it

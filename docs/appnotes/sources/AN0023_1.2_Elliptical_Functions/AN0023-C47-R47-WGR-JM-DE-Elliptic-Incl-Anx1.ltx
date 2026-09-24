@@ -21,6 +21,13 @@
 % red is the shared palette's warnink rather than pure red, so it prints like the rest of the house.
 \newcommand{\mo}[1]{\textcolor{warnink}{\symbf{#1}}}
 
+% Annex 1 keeps the glyphs of its Word original: upright Greek, one stroked phi for both φ and ϕ, and the editor's remarks in blue italic.
+\newcommand{\uth}{\ensuremath{\symup{θ}}}
+\newcommand{\uph}{\ensuremath{\symup{ϕ}}}
+\newcommand{\upi}{\ensuremath{\symup{π}}}
+\definecolor{anxnote}{HTML}{4472C4}
+\newcommand{\anxed}[1]{\textcolor{anxnote}{\textit{#1}}}
+
 \notenumber{023}
 \noteshorttitle{Elliptic Functions}
 \notedate{2026-04-17}
@@ -615,6 +622,126 @@ JacobiDN[u,m]
     In each case except for $\Pi(n,m)$, the $u$ or $\phi$ parameter is the primary argument, and the
     $m$ parameter is the square of eccentricity of the ellipse.
     For $\Pi(n,m)$, $n$ is the characteristic and $m$ is the square of eccentricity.
+
+% ===================================================================================================
+% Annex 1 is Jaco Mostert's tutorial, copied from the Word source in this folder.
+\clearpage
+\section*{ANNEX 1: Tutorial to Appnote 23: calculating with ellipses}\label{annex1}
+\addcontentsline{toc}{section}{Annex 1: Tutorial to Appnote 23}
+
+    Below, complimentary to the AN0023 by Will, follows:
+
+    \begin{enumerate}
+        \item Explanatory sketches clarifying the variable used by the c47/R47 implementations,
+        \item Explanatory notes relating to the sketches,
+        \item Two worked examples, complete with detailed diagrams,
+        \item 20 problems with solutions, verified on C47/R47, excerpted from Baker, 1890 (see footnote 1 below).
+    \end{enumerate}
+
+    Let me quote Baker from 1890 (see footnote 1 below):
+
+    \begin{quote}\itshape
+    It is in the hope of smoothing the road to this interesting and increasingly important branch of Mathematics, and of putting within reach of the
+    English student a tolerably complete outline of the subject, clothed in simple mathematical language and methods, that the present work has been
+    compiled.
+
+    New or original methods of treatment are not to be looked for. The most that can be expected will be the simplifying of methods and the reduction of
+    them to such as will be intelligible to the average student of Higher Mathematics.
+    \end{quote}
+
+    Funny that in 1890 already, this work was considered mature enough to not want new fashioned treatments ;-) 130 years later the R47/C47 implements
+    still the same math with no new treatments.
+
+    R47/C47 X.FN menu \hfill $\rightarrow$ \hfill R47/C47 Elliptic / Jacobi functions:
+
+    \shotpair{anx1-xfn}{anx1-ellipt}{\textit{Fig. 1: The worked examples below can be replicated with the R47/C47 }\menu{Ellipt}\textit{ menu functions above:}}
+
+    \shot[0.99\textwidth]{scripts/ellipse_diagram0_Basic full parameters}{\textit{Fig. 2: Ellipse definition \& command summary}}
+
+    The ellipse above is fully described by its two semi-axes a and b. From these the calculator parameter m = 1−(a/b)² and modulus k = √m follow
+    directly.
+
+    The eccentricity angle \uth{} = arcsin(k) ties the ellipse shape to the function parameters. With P on the outer circle at angle \uth, the vertical
+    from P drops to R on the major axis and OR = a, giving cos\uth{} = a/b. If a and b are known, m = 1−(a/b)² follows directly. If the ellipse is given
+    as a drawing, \uth{} is the angle to measure to get m without needing to know a and b explicitly.
+
+    For a point Q on the ellipse, the amplitude angle \uph{} gives the coordinates of Q through the ellipse equations x = b·cos\uph{} and y = a·sin\uph.
+    This is the critical distinction the diagram is meant to convey: \uph{} is not the geometric angle QOR visible in the figure, which would be
+    arctan(y/x) evaluated at Q.
+
+    \begin{center}
+    \textcolor{warnink}{\textbf{The two different angles \uth{} and \uph, at the same point, are most easily confused.}}
+    \end{center}
+
+    \shot[0.99\textwidth]{scripts/ellipse_diagram2_full}{\textit{Fig. 3: Elliptical Function Summary and clarification}}
+
+    Once m and \uph{} are known, u = F(\uph,m) is the single quantity that unlocks all Jacobi functions. F is the inverse of the amplitude function:
+    \uph{} = am(u,m), so u is simply the argument whose amplitude is \uph. The diagram shows this geometrically — the blue arc sweeps \uph{} as input to F,
+    and K(m) = F(\upi/2,m) is the same function evaluated at its quarter-period input.
+
+    The arc length along the ellipse from 0 to Q is b·(E(m) − E(\upi/2−\uph,m)), not b·E(\uph,m). The distinction matters in practice: E(\uph,m) alone
+    does not give arc length except at the quarter period where it equals b·E(m) exactly. The correction term E(\upi/2−\uph,m) accounts for the asymmetry
+    of the integrand between the two ends of the quarter arc.
+
+    The segments b·cn(u,m), a·sn(u,m) and b·dn(u,m) form a right triangle OQR, so once u and m are known all three dimensions of Q are available
+    simultaneously.
+
+    \begin{center}
+    \textcolor{warnink}{\textbf{A single call to F gives u, and from u the full geometry of the ellipse follows in one step.}}
+    \end{center}
+
+    \shot[0.99\textwidth]{scripts/ellipse_diagram4_Example1}{\textit{Fig. 4: Elliptical Numerical Solutions 1}}
+
+    Above, the highly eccentric ellipse with a=100 and b=300 which gives m=0.889 and k=0.943. At this eccentricity the elliptic functions behave quite
+    differently from a near-circular case, and the geometry is more visible precisely because the ellipse is so elongated.
+
+    The instruction block top left gives the workflow in four steps: get m from a and b, get \uph{} from the coordinates of Q, get u from F(\uph,m), then
+    read off any dimension. Everything flows from m and \uph.
+
+    The blue arc shows \uph=23° being fed into F. The output u=0.41133 is neither an angle nor a length and does not appear on the drawing. It is the
+    argument to all the Jacobi functions. From u and m the calculator returns b·cn=276.15, a·sn=39.07 and b·dn=278.90 as the three sides of the right
+    triangle around the point on the ellipse, i.e. OQRq. K(m)=2.529 is F evaluated at \uph=\upi/2, the quarter period input.
+
+    The arc OQ along the ellipse is 47.385, obtained as b·(E(m)−E(67°,m)) where 67°=90°−\uph. The full quarter arc b·E(m)=334.12 is considerably longer
+    than a less eccentric ellipse would give, reflecting how much the curve stretches near the major axis when k approaches 1.
+
+    \begin{center}
+    \textcolor{warnink}{\textbf{The red identity block (bottom right) states u=F(\uph,m) and \uph=am(u,m) as inverses.}}
+
+    \textcolor{warnink}{\textbf{To solve the ellipse, starting with a coordinate, arc length, or angle, requires finding \uph, then u.}}
+    \end{center}
+
+    \shot[0.99\textwidth]{scripts/ellipse_diagram3_Example1}{\textit{Fig. 5: Elliptical Numerical Solutions 2}}
+
+    Second exercise left to user, with no comments
+
+    \clearpage
+    Examples from Baker\footnote{\textit{Baker Arthur L, Elliptic Functions An Elementary Text-Book for Students of Mathematics, New York John Wiley and
+    Sons, 1890, re-released Project Gutenberg, January 25, 2010 [eBook \#31076]}},
+
+    \begin{enumerate}
+        \item p.106: Let k= sin \uth= sin 19°30$'$. Required K. K= 1.615101 (\anxed{ed. Printing error. 3 digits correct in the book; log K was given
+              correctly as log K=0.208852, implying their log-book lookup was wrong}).
+        \item p.108: Given k= sin 75°. Find K. K= 2.768064 Ans.
+        \item p.109: Given k= sin 45°. Find K. K= 1.8540747 Ans.
+        \item p.110: Given \uth= 63°30$'$. Find K. Ans. log K= 0.3539686
+        \item p.110: Given \uth= 34°30$'$. Find K. Ans. K= 1.72627
+        \item p.111: Let \uph{} = 30° k= sin 45°. Find u. u =0.535623, Ans.
+        \item P.113: Given k= sin 75°, tan \uph{} = √(2/√3). To find F(k, \uph). F(k, \uph) = 0.9226878. Ans.
+        \item p.117: Given \uph{} = 30°, k= sin 89°. Find u. F(k, \uph) = 0.549297. Ans.
+        \item p.118: Given = 79°, k = 0.25882. Find u. Ans. u = 0.39947. (\anxed{ed. Printing error: 1.39947}).
+        \item p.118: Given = 37°, k = 0.86603. Find u. Ans. u =0.68141.
+        \item p.119: Given u = 1.368407, \uth{} = 38°. Find \uph. \uph{} = 72°. Ans.
+        \item p.122: Given u = 2.41569, \uth{} = 80°. Find \uph. Ans. \uph{} = 82°
+        \item p.122: Given u = 1.62530, k = 1/2 . Find \uph. Ans. \uph{} = 87°
+        \item p.123: Given k= 0.9327, \uph{} = 80°. Find E(k, \uph). E(k, \uph) = 1.0562 (\anxed{Ed. Incorrect, it is 1.06349})
+        \item p.123: Given k= sin 75°, tan \uph{} = √(2/√3). To find E(k, \uph). E(k, \uph) = 0.7387196. Ans.
+        \item p.127: Given k = sin 75°. Find E(k, \upi). E(k, \upi) = 1.076405. Ans.
+        \item p.127: Given k =sin 30°, \uph{} = 81°. Find E(k, 0). Ans. E(k, 0) =1.33124.
+        \item p.127: Find E(sin 80°, \uph{} = 55°). Ans. 0.82417.
+        \item p.127: Find E(sin 27°, \uph{} = \upi{} /2). Ans. 1.48642.
+        \item p.127: Find E(sin 19°, \uph{} = 27°). Ans. 0.46946.
+    \end{enumerate}
 
 % ================= KEYBOARD MAPS =================
 \keyboardappendix
