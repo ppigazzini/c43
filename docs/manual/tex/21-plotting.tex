@@ -82,7 +82,7 @@ Inside a plot:
 \textbf{Key} & \textbf{Effect} \\
 \midrule
 \key{$\uparrow$}, \key{$\downarrow$} & page through the \menu{PLFUNC} soft-menu \\
-\cmd{$-$ZOOM}, \cmd{$+$ZOOM}       & zoom in / out (page~1, g-shift) \\
+\cmd{-ZOOM}, \cmd{+ZOOM}       & zoom in / out (page~1, g-shift) \\
 \cmd{POINT}                       & inspect a specific $(x,y)$ on the curve \\
 \cmd{CENTRL}                      & re-centre the window \\
 \cmd{AGRAPH}                      & paint a short integer as a column of pixels \\
@@ -174,7 +174,7 @@ visible area at the cost of some empty margin.
 
 \flag{PLxy:1} (\cmd{X:Y=1} toggle, page~1 of the plot menu) forces
 1:1 axis scaling so circles look like circles. Combine with
-\cmd{$-$ZOOM} / \cmd{$+$ZOOM} on page~1 to enlarge or shrink the
+\cmd{-ZOOM} / \cmd{+ZOOM} on page~1 to enlarge or shrink the
 viewport without recalculating.
 
 The bottom-left corner coordinate and the top-right corner
@@ -185,8 +185,8 @@ range is actually rendered.
 \subsection*{The plot menu pages}
 
 \begin{description}[leftmargin=1.5em,style=nextline]
-\item[Page 1] \cmd{$-$ZOOM}\textsubscript{$n$},
-\cmd{$+$ZOOM}\textsubscript{$n$} (steps the zoom counter $n$ up or
+\item[Page 1] \cmd{-ZOOM}\textsubscript{$n$},
+\cmd{+ZOOM}\textsubscript{$n$} (steps the zoom counter $n$ up or
 down), \cmd{X:Y=1}, \cmd{PLTRST} (reset zoom/pan/aspect, do
 \emph{not} recalculate), \cmd{$\downarrow$X}\textsubscript{$v$},
 \cmd{$\uparrow$X}\textsubscript{$v$}.
