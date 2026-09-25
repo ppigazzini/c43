@@ -5859,6 +5859,65 @@ static int32_t scaleEigenMatrix(real_t *matrix, uint16_t size) {
 
 
 /**
+ * balanceEigenMatrix - diagonal similarity D^-1 A D with exact powers of ten (Parlett and Reinsch balancing). The largest order of magnitude of each row is
+ * brought to that of its column, which leaves the eigenvalues unchanged and keeps the QR tolerances relative to the eigenvalues of a graded or companion matrix.
+ * A row or column that is zero off the diagonal leaves the diagonal element as an eigenvalue, and its other side comes down to the order of the rest.
+ */
+static void balanceEigenMatrix(real_t *matrix, uint16_t size) {
+  bool_t changed = true;
+
+  for(uint16_t balanceRound = 0; balanceRound < 10 && changed; balanceRound++) {
+    changed = false;
+    for(uint16_t i = 0; i < size; i++) {
+      int32_t rowExponent = -999999, columnExponent = -999999, restExponent = -999999, shift = 0;
+
+      for(uint32_t k = 0; k < (uint32_t)size * size * 2; k++) {
+        const uint16_t row = k / 2 / size, column = k / 2 % size;
+        if(realIsSpecial(matrix + k)) {
+          return;
+        }
+        if(!realIsZero(matrix + k)) {
+          if(row == i && column != i) {
+            rowExponent = max(rowExponent, realGetExponent(matrix + k));
+          }
+          else if(column == i && row != i) {
+            columnExponent = max(columnExponent, realGetExponent(matrix + k));
+          }
+          else {
+            restExponent = max(restExponent, realGetExponent(matrix + k));
+          }
+        }
+      }
+      if(rowExponent != -999999 && columnExponent != -999999) {
+        shift = (rowExponent - columnExponent) / 2;
+      }
+      else if(columnExponent != -999999 && restExponent != -999999 && columnExponent > restExponent) {
+        shift = restExponent - columnExponent;
+      }
+      else if(rowExponent != -999999 && restExponent != -999999 && rowExponent > restExponent) {
+        shift = rowExponent - restExponent;
+      }
+      if(shift != 0) {
+        for(uint16_t j = 0; j < size * 2; j++) {
+          real_t *rowElement = matrix + i * size * 2 + j;
+          real_t *columnElement = matrix + ((j / 2) * size + i) * 2 + j % 2;
+          if(j / 2 != i) {
+            if(!realIsZero(rowElement)) {
+              rowElement->exponent -= shift;
+            }
+            if(!realIsZero(columnElement)) {
+              columnElement->exponent += shift;
+            }
+          }
+        }
+        changed = true;
+      }
+    }
+  }
+}
+
+
+/**
  * rescaleEigenvalues - multiply the diagonal eigenvalues by the inverse decimal power from scaleEigenMatrix.
  */
 static void rescaleEigenvalues(real_t *eig, uint16_t size, int32_t scale) {
@@ -7156,6 +7215,7 @@ void calculateEigenvalues(real_t *a, real_t *q, real_t *r, real_t *eig, real_t *
     #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
   }
 
+  balanceEigenMatrix(a, size);
   const int32_t eigenScale = scaleEigenMatrix(a, size);
   bool_t is_real_symmetric = isRealSymmetric(a, size, realContext);
   #if defined(EIGENDEBUG) || defined(EIGENDEBUGMINIMAL)

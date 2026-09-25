@@ -217,6 +217,14 @@ Out: EC=0
 Func: fnEigenvalues
 In:  RX=ReMa:"M4,4[2E-100,1E-100,0,0,1E-100,2E-100,1E-100,0,0,1E-100,2E-100,1E-100,0,0,1E-100,2E-100]"
 Out: EC=0 RX=ReMa:"M1,4[3.618033988749894848204586834365638E-100,2.618033988749894848204586834365638E-100,1.381966011250105151795413165634362E-100,3.819660112501051517954131656343619E-101]"
+; Row 1 and column 4 are zero off the diagonal, so 2 and 4 are eigenvalues, and the middle block [31, -7E-9; 1.2E11, -27] has trace 4 and determinant 3.
+Func: fnEigenvalues
+In:  RX=ReMa:"M4,4[2,0,0,0,-1E11,31,-7E-9,0,-4E20,1.2E11,-27,0,-2E30,1.2E21,-3.1E11,4]"
+Out: EC=0 RX=ReMa:"M1,4[4,3,2,1]"
+; Row 3 and column 4 are zero off the diagonal, so 4 and -1 are eigenvalues, and the rows and columns 1 and 2 leave -6 and 2.
+Func: fnEigenvalues
+In:  RX=ReMa:"M4,4[-6,0,1E1,0,0,2,-2,0,0,0,4,0,-5,-3,7,-1]"
+Out: EC=0 RX=ReMa:"M1,4[-6,4,2,-1]"
 
 ; The same symmetric spectrum remains valid near the upper Real34 exponent limit.
 Func: fnEigenvalues
