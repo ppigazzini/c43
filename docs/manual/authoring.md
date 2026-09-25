@@ -206,7 +206,7 @@ Two rules do most of the work:
   ```latex
   assign it with \cmdmenu{ASN}       % display; catalog name is ASSIGN
   All menus, used by \cmd{ASSIGN}.   % catalog; softkey reads ASN
-  \cmd{M.FIND} (rendered as \cmdmenu{FIND} in the soft-menu)
+  \cmd{M.FIND} (rendered as \cmdmenu{FIND} in the soft menu)
   ```
 
   A variable is not a command, however command-like it looks. The
@@ -494,7 +494,7 @@ appnote citation). Five workflows below let you call it from
 within an editing session — all are local-only; CI doesn't need
 them. [`refdb47/usage.md`](../refdb47/usage.md) has the long-form reference.
 
-### `\menuimage{NAME}` — embed a screenshot of a soft-menu
+### `\menuimage{NAME}` — embed a screenshot of a soft menu
 
 ```latex
 \par\noindent\centerline{\menuimage{TRG}}     % page 1, default width

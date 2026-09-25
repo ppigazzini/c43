@@ -119,18 +119,18 @@ Run that three times, then copy the PDF to `docs/appnotes/` under the published 
 | Back matter | `\colophon`, `\authorblock`, `\authors` + `\contributor`, `\keyboardappendix`, `\ckeyboard` `\rkeyboard`, `\kc` `\shiftcell` |
 
 **A legend is spelled from `items.c`, never from a screen capture or an older document.** An item's two
-name fields are its catalogue name and its soft-key name, and the soft-key name is the legend the menu
+name fields are its catalogue name and its softkey name, and the softkey name is the legend the menu
 draws. `fonts.h` then gives the glyph for each character in it. AN0020 printed the exchange arrow U+21C4
 on nine keys, where the firmware draws U+2194, because the legends were copied out of the word-processor
 document it came from. Every legend that needs a firmware glyph is named in `c47keys.sty` with the item
 number it came from, so it can be rechecked without leaving the repository. Add a legend there rather
 than typing it into a note.
 
-**A key legend is not always the command name.** `\key` and the keyboard maps print the legend on the bezel.
-`\cmd` prints the name in the catalog. The change-sign key is `+/-` on the C47 bezel, `CHS` on the R47 bezel
+**A key legend is not always the command name.** `\key` and the keyboard maps print the legend on the key cap.
+`\cmd` prints the name in the catalog. The change-sign key is `+/-` on the C47 key cap, `CHS` on the R47
 and `CHS` in the catalog, `items.c` item 97, and each spelling is correct in its own macro. The exponent key
-is `E` on the C47 bezel and `EEX` on the R47. Undo runs the other way: the catalog names it `UNDO`, item 1723,
-and `⎌` is its soft-key label, which is `\cmdmenu`.
+is `E` on the C47 key cap and `EEX` on the R47. Undo runs the other way: the catalog names it `UNDO`, item 1723,
+and `⎌` is its softkey label, which is `\cmdmenu`.
 
 **A command name and a listing of it are spelled differently. `\prog` shows what rejig prints, `\cmd` the
 name in the catalogue.** `\cmd` is set in the calculator's own face, so
@@ -181,8 +181,8 @@ ours. Keeping the vocabulary in one file is what lets that manual's checkers, wh
 | --- | --- | --- |
 | `\cmd{X}` | a command as the catalog names it | `SLVP` |
 | `\cmdi{KEY}{X}` | ditto, with an explicit index key | `SLVP` |
-| `\cmdmenu{X}` | a command as its soft-key labels it | soft-key cap |
-| `\cmdmenui{KEY}{X}` | ditto, with an explicit index key | soft-key cap |
+| `\cmdmenu{X}` | a command as its softkey labels it | softkey cap |
+| `\cmdmenui{KEY}{X}` | ditto, with an explicit index key | softkey cap |
 | `\menu{NAME}` | a menu | `[UNCT]` |
 | `\menuat{NAME}{SLOT}` | a position within one | `[EQN] F6` |
 | `\flag{X}` | a user or system flag | `FLAG_CPXRES` |

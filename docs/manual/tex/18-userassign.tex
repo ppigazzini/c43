@@ -24,7 +24,7 @@ To assign in normal mode (i.e.\ to define a USER-mode keystroke):
 \item the alpha entry, by spelling the function name and pressing
 \key{ENTER}.
 \end{itemize}
-\item Press the destination key (or soft-button on a user menu).
+\item Press the destination key (or softkey on a user menu).
 \end{enumerate}
 \end{keyseq}
 
@@ -58,7 +58,7 @@ which carry their identity.
 
 User menus (\menu{HOME}, \menu{MyMenu}, \menu{Myα}, \menu{P.FN}, plus any
 created by \mcmd{ASN} to a not-yet-existing name) display \emph{rivets} (small dots in the
-corners of soft-buttons) to indicate that they are assignable
+corners of softkeys) to indicate that they are assignable
 targets. The full assignment map is browsable through \cmd{KEYMAP}
 (\mmenuatf{CAT}{F6}); from inside \cmd{KEYMAP}, the \key{.} key
 toggles between the standard layout and the user layout.
@@ -150,17 +150,17 @@ Then \gcmd{ASN} again to populate.
 
 \paragraph{Add an item.} Open the target menu. \gcmd{ASN}, pick the
 function (by key, catalog, or alpha), and finally press the
-soft-button where you want it (using \fkey{} or \gkey{} to choose
+softkey where you want it (using \fkey{} or \gkey{} to choose
 upper rows in a multi-row menu).
 
 \paragraph{Add a sub-menu.} Open the target menu. \gcmd{ASN}
 \fmenu{CAT} \mmenu{MENUS} for a built-in menu or \mmenu{UMENUS} for a
 user menu, navigate to the sub-menu's name, select it,
-\key{EXIT} to leave the catalog (the soft-button row now shows the
-target menu's slots in editable state), then press the soft-button.
+\key{EXIT} to leave the catalog (the softkey row now shows the
+target menu's slots in editable state), then press the softkey.
 
 \paragraph{Delete an item (replace with NOP).} Open the menu.
-\gcmd{ASN} \key{ENTER}, then press the soft-button to clear.
+\gcmd{ASN} \key{ENTER}, then press the softkey to clear.
 \key{ENTER} as the source maps to the special \cmd{NOP}
 (no-operation) entry.
 
@@ -173,7 +173,7 @@ underlying function name may differ. For example, the \menu{DISP}
 sub-menu \mmenu{RADIX} contains an item labelled \mcmd{PER.} that, when
 pressed, shows \cmd{RPER.} in the top-left of the screen: that is
 the actual function name in the catalog. Labels are constrained by
-soft-button width; full names are in \cmd{CAT.FCNS}.
+softkey width; full names are in \cmd{CAT.FCNS}.
 
 \section{Special key assignments in normal mode}
 
@@ -210,7 +210,7 @@ reaches them. Build a menu of your own:
 \begin{enumerate}[nosep]
 \item \gcmd{ASN} \fcmd{USER}, name it \texttt{tempK}, \key{ENTER}.
 \item Open via \fmenu{CAT} \mmenu{UMENUS}, navigate to \texttt{tempK},
-press its soft-button (the menu opens, empty).
+press its softkey (the menu opens, empty).
 \item Open the \texttt{tempK} menu, \gcmd{ASN}, navigate to
 \fmenu{CONV} \mmenu{Temp:} \mcmd{°C→°F}, press \key{F1};
 \gcmd{ASN}, navigate to \mcmd{°F→°C}, press \key{F2}.

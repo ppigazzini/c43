@@ -159,7 +159,7 @@
 %
 % THE EMPTY ARGUMENT IS PART OF THE CONTRACT. \fkey{} and \gkey{} mean
 % the shift key ITSELF, not a shifted key with a blank legend -- the
-% manual writes \fkey{} 24 times and \gkey{} 26. The soft-key forms
+% manual writes \fkey{} 24 times and \gkey{} 26. The softkey forms
 % \fmkey{} and \gmkey{} read the same way; nothing writes them yet. A
 % design layer must emit the badge alone and no cap, which the fallbacks
 % below do. This is written down here precisely because all four of
@@ -213,7 +213,7 @@
 % ---------------------------------------------------------------------
 \newcommand{\cnameindexcmd}[1]{}
 \newcommand{\cnameindexmenu}[1]{}
-% The third of the same shape, for a menu NAME rather than a soft-key
+% The third of the same shape, for a menu NAME rather than a softkey
 % label. Without it a document that indexes menus has to renew \menu and
 % \menuat themselves, which is what the manual did, and that was the one
 % place its markup behaved differently from a note's.
@@ -313,12 +313,12 @@
 \newcommand{\cmd}[1]{\cmdi{#1}{#1}}
 
 % ---------------------------------------------------------------------
-% Soft-menu items
+% Soft menu items
 %
-% \cmdmenu{X}        a catalog command as its soft-key labels it
+% \cmdmenu{X}        a catalog command as its softkey labels it
 % \cmdmenui{KEY}{X}  ditto, with an explicit index key
 %
-% M.FIND is labelled FIND on its soft-key; \cmdmenu{FIND} states "this
+% M.FIND is labelled FIND on its softkey; \cmdmenu{FIND} states "this
 % is that display label", which is what refdb47-check-commands.py checks
 % against softmenu_name rather than catalog_name.
 %
@@ -335,7 +335,7 @@
 %
 % This is the one place where the two definitions genuinely conflicted:
 % \menu took one argument here and two in the manual. They are not the
-% same concept -- the manual's second argument is a soft-key position
+% same concept -- the manual's second argument is a softkey position
 % *inside* the menu, not part of its name -- so the resolution is two
 % macros rather than one macro with two arities.
 %
