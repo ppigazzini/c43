@@ -354,8 +354,86 @@
 % ---------------------------------------------------------------------
 \newcommand{\menu}[1]{\cnameindexmenuname{#1}\texttt{[#1]}}
 \newcommand{\menuat}[2]{\cnameindexmenuname{#1}\texttt{[#1]\,#2}}
-\newcommand{\mmenu}[1]{\cnameindexmenumenu{#1}\texttt{[#1]}}
-\newcommand{\mmenuat}[2]{\cnameindexmenumenu{#1}\texttt{[#1]\,#2}}
+% ---------------------------------------------------------------------
+% The same name, reached another way
+%
+% A command or a menu can be named in prose, drawn as the key that
+% opens it, or drawn as the soft key that carries it. The name does not
+% change, only the rendering, so these compose rather than fork: a
+% prefix chooses the rendering, a suffix chooses what the index gets.
+%
+%   prefix   f g p   on the f-shifted, g-shifted or primary key
+%            m       on a soft key
+%            l       a menu named in a list, without its brackets
+%   suffix   i       an index key of its own, for a name an index
+%                    cannot carry: `\cmdi{->INT}{$\to$INT}'
+%            s       an index key that sorts the name under the plain
+%                    character it is a variant of
+%
+% They are here rather than in the manual's preamble because a note may
+% want them too. The index hooks they call do nothing where there is no
+% index, which is what the hooks are for, so a document pays only for
+% the rendering.
+%
+% Written for c43 !1906, where the tutorial chapters started showing
+% keys instead of naming them.
+% ---------------------------------------------------------------------
+\newcommand{\cmds}[2]{\cnameindexcmd{#1@#2}\texttt{#2}}
+\newcommand{\cmdmenus}[2]{\cnameindexmenu{#1@#2}\mkey{#2}}
+
+\newcommand{\menui}[2]{\cnameindexmenuname{#1}\texttt{[#2]}}
+\newcommand{\menus}[2]{\cnameindexmenuname{#1@#2}\texttt{[#2]}}
+\newcommand{\menuati}[3]{\cnameindexmenuname{#1}\texttt{[#2]\,#3}}
+\newcommand{\menuats}[3]{\cnameindexmenuname{#1@#2}\texttt{[#2]\,#3}}
+
+% a command, shown as the key that runs it
+\newcommand{\fcmd}[1]{\cnameindexcmd{#1}\fkey{#1}}
+\newcommand{\fcmdi}[2]{\cnameindexcmd{#1}\fkey{#2}}
+\newcommand{\fcmds}[2]{\cnameindexcmd{#1@#2}\fkey{#2}}
+
+\newcommand{\gcmd}[1]{\cnameindexcmd{#1}\gkey{#1}}
+\newcommand{\gcmdi}[2]{\cnameindexcmd{#1}\gkey{#2}}
+\newcommand{\gcmds}[2]{\cnameindexcmd{#1@#2}\gkey{#2}}
+
+\newcommand{\pcmd}[1]{\cnameindexcmd{#1}\key{#1}}
+\newcommand{\pcmdi}[2]{\cnameindexcmd{#1}\key{#2}}
+\newcommand{\pcmds}[2]{\cnameindexcmd{#1@#2}\key{#2}}
+
+% a command on a soft key: \cmdmenu under the family's spelling
+\newcommand{\mcmd}[1]{\cmdmenu{#1}}
+\newcommand{\mcmdi}[2]{\cmdmenui{#1}{#2}}
+\newcommand{\mcmds}[2]{\cmdmenus{#1}{#2}}
+
+% a menu, shown as the key that opens it
+\newcommand{\fmenu}[1]{\cnameindexmenuname{#1}\fkey{#1}}
+\newcommand{\fmenui}[2]{\cnameindexmenuname{#1}\fkey{#2}}
+\newcommand{\fmenus}[2]{\cnameindexmenuname{#1@#2}\fkey{#2}}
+
+\newcommand{\gmenu}[1]{\cnameindexmenuname{#1}\gkey{#1}}
+\newcommand{\gmenui}[2]{\cnameindexmenuname{#1}\gkey{#2}}
+\newcommand{\gmenus}[2]{\cnameindexmenuname{#1@#2}\gkey{#2}}
+
+% a menu in a list: indexed as a menu, set without the brackets
+\newcommand{\lmenu}[1]{\cnameindexmenuname{#1}\texttt{#1}}
+\newcommand{\lmenui}[2]{\cnameindexmenuname{#1}\texttt{#2}}
+\newcommand{\lmenus}[2]{\cnameindexmenuname{#1@#2}\texttt{#2}}
+
+% a menu on a soft key, and the key it sits on
+\newcommand{\mmenu}[1]{\cnameindexmenumenu{#1}\rmenu{#1}}
+\newcommand{\mmenui}[2]{\cnameindexmenumenu{#1}\rmenu{#2}}
+\newcommand{\mmenus}[2]{\cnameindexmenumenu{#1@#2}\rmenu{#2}}
+
+\newcommand{\mmenuat}[2]{\cnameindexmenumenu{#1}\rmenu{#1}\;\key{#2}}
+\newcommand{\mmenuati}[3]{\cnameindexmenumenu{#1}\rmenu{#2}\;\key{#3}}
+\newcommand{\mmenuats}[3]{\cnameindexmenumenu{#1@#2}\rmenu{#2}\;\key{#3}}
+
+\newcommand{\mmenuatf}[2]{\cnameindexmenumenu{#1}\rmenu{#1}\;\fkey{}\,\key{#2}}
+\newcommand{\mmenuatfi}[3]{\cnameindexmenumenu{#1}\rmenu{#2}\;\fkey{}\,\key{#3}}
+\newcommand{\mmenuatfs}[3]{\cnameindexmenumenu{#1@#2}\rmenu{#2}\;\fkey{}\,\key{#3}}
+
+\newcommand{\mmenuatg}[2]{\cnameindexmenumenu{#1}\rmenu{#1}\;\gkey{}\,\key{#2}}
+\newcommand{\mmenuatgi}[3]{\cnameindexmenumenu{#1}\rmenu{#2}\;\gkey{}\,\key{#3}}
+\newcommand{\mmenuatgs}[3]{\cnameindexmenumenu{#1@#2}\rmenu{#2}\;\gkey{}\,\key{#3}}
 
 % ---------------------------------------------------------------------
 % Flags and annunciators

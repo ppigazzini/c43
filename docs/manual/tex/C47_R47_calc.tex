@@ -215,71 +215,13 @@
 % menu scatters across as many headwords as it has pages, as RCL and
 % STO once did.
 \renewcommand{\cnameindexmenuname}[1]{\index[commands]{#1 (menu)|hyperpage}}
-\newcommand{\menui}[2]{\cnameindexmenuname{#1}\texttt{[#2]}}
-\newcommand{\menuati}[3]{\cnameindexmenuname{#1}\texttt{[#2]\,#3}}
 \newcommand{\R}[1]{\texttt{R#1}}      % register R<n>
 \newcommand{\trishift}{\ensuremath{\rotatebox[origin=c]{90}{\(\circ\!\circ\!\circ\)}}}  % triple-shift glyph
 \newcommand{\bsmash}{\ensuremath{\Updownarrow}}    % stand-in glyph for HOME$\bsmash$/MyM$\bsmash$
 
-% commands allowing to control the sort order in the index
-% \cmds, \cmdmenus, \menus and \menuats carry an explicit index sorting key
-% allowing special characters to be sorted along the normal character for
-% which they are a variant
-\newcommand{\cmds}[2]{\cnameindexcmd{#1@#2}\texttt{#2}}
-\newcommand{\cmdmenus}[2]{\cnameindexmenu{#1@#2}\mkey{#2}}
-\newcommand{\menus}[2]{\cnameindexmenuname{#1@#2}\texttt{[#2]}}
-\newcommand{\menuats}[3]{\cnameindexmenuname{#1@#2}\texttt{[#2]\,#3}}
-
-% commands for commands with the keys opening them
-\newcommand{\fcmd}[1]{\cnameindexcmd{#1}\fkey{#1}}
-\newcommand{\fcmdi}[2]{\cnameindexcmd{#1}\fkey{#2}}
-\newcommand{\fcmds}[2]{\cnameindexcmd{#1@#2}\fkey{#2}}
-
-\newcommand{\gcmd}[1]{\cnameindexcmd{#1}\gkey{#1}}
-\newcommand{\gcmdi}[2]{\cnameindexcmd{#1}\gkey{#2}}
-\newcommand{\gcmds}[2]{\cnameindexcmd{#1@#2}\gkey{#2}}
-
-\newcommand{\pcmd}[1]{\cnameindexcmd{#1}\key{#1}}
-\newcommand{\pcmdi}[2]{\cnameindexcmd{#1}\key{#2}}
-\newcommand{\pcmds}[2]{\cnameindexcmd{#1@#2}\key{#2}}
-
-% shorter versions
-\newcommand{\mcmd}[1]{\cmdmenu{#1}}
-\newcommand{\mcmdi}[2]{\cmdmenui{#1}{#2}}
-\newcommand{\mcmds}[2]{\cmdmenus{#1}{#2}}
-
-% commands for menus with the keys opening them
-\newcommand{\fmenu}[1]{\cnameindexmenuname{#1}\fkey{#1}}
-\newcommand{\fmenui}[2]{\cnameindexmenuname{#1}\fkey{#2}}
-\newcommand{\fmenus}[2]{\cnameindexmenuname{#1@#2}\fkey{#2}}
-
-\newcommand{\gmenu}[1]{\cnameindexmenuname{#1}\gkey{#1}}
-\newcommand{\gmenui}[2]{\cnameindexmenuname{#1}\gkey{#2}}
-\newcommand{\gmenus}[2]{\cnameindexmenuname{#1@#2}\gkey{#2}}
-
-% commands for menus in lists, correctly indexed but without the []
-\newcommand{\lmenu}[1]{\cnameindexmenuname{#1}\texttt{#1}}
-\newcommand{\lmenui}[2]{\cnameindexmenuname{#1}\texttt{#2}}
-\newcommand{\lmenus}[2]{\cnameindexmenuname{#1@#2}\texttt{#2}}
-
-% commands for menus in soft keys, with indexing abilities
+% The third index hook, filled here as the other two are above: a menu
+% named on a soft key indexes under the menu, not under the label.
 \renewcommand{\cnameindexmenumenu}[1]{\index[commands]{#1 (menu)|hyperpage}}
-
-\renewcommand{\mmenu}[1]{\cnameindexmenumenu{#1}\rmenu{#1}}
-\newcommand{\mmenui}[2]{\cnameindexmenumenu{#1}\rmenu{#2}}
-\newcommand{\mmenus}[2]{\cnameindexmenumenu{#1@#2}\rmenu{#2}}
-
-\renewcommand{\mmenuat}[2]{\cnameindexmenumenu{#1}\rmenu{#1}\;\key{#2}}
-\newcommand{\mmenuati}[3]{\cnameindexmenumenu{#1}\rmenu{#2}\;\key{#3}}
-\newcommand{\mmenuats}[3]{\cnameindexmenumenu{#1@#2}\rmenu{#2}\;\key{#3}}
-
-\newcommand{\mmenuatf}[2]{\cnameindexmenumenu{#1}\rmenu{#1}\;\fkey{}\,\key{#2}}
-\newcommand{\mmenuatfi}[3]{\cnameindexmenumenu{#1}\rmenu{#2}\;\fkey{}\,\key{#3}}
-\newcommand{\mmenuatfs}[3]{\cnameindexmenumenu{#1@#2}\rmenu{#2}\;\fkey{}\,\key{#3}}
-
-\newcommand{\mmenuatg}[2]{\cnameindexmenumenu{#1}\rmenu{#1}\;\gkey{}\,\key{#2}}
-\newcommand{\mmenuatgi}[3]{\cnameindexmenumenu{#1}\rmenu{#2}\;\gkey{}\,\key{#3}}
-\newcommand{\mmenuatgs}[3]{\cnameindexmenumenu{#1@#2}\rmenu{#2}\;\gkey{}\,\key{#3}}
 
 % commands for formatting input and result
 \newcommand{\keys}[1]{\texttt{#1}}
