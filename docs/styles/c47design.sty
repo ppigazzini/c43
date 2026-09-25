@@ -188,6 +188,8 @@
 % to a pair of hands, not part of a command sequence.
 \RequirePackage{accsupp}
 % The machine's own colours are in c47styles.sty, shared with the notes.
+\definecolor{rmenufill}{HTML}{747371} % darker than menufill, lighter than keyink
+\definecolor{rmenuink}{HTML}{FFFFFF}  % white for legibility
 \definecolor{menuline}{HTML}{B9B5AC}  % soft-key cap outline, the manual's own
 
 % Manual-specific chrome. Deliberately NOT the shift colours: these keep
@@ -299,10 +301,10 @@
 % without the reader being told which is which. c47appnote.sty draws the
 % same badge under the same name.
 \newcommand{\cdesign@rcap@box}[1]{%
-  {\setlength{\fboxsep}{1.6pt}%
+  {\setlength{\fboxrule}{0.5pt}\setlength{\fboxsep}{1.6pt}%
    \raisebox{0pt}[\ht\strutbox][\dp\strutbox]{%
-     $\vcenter{\hbox{\colorbox{keyink}{%
-        \textcolor{lcdbg}{\cdesign@legend{#1}}}}}$}}}
+     $\vcenter{\hbox{\fcolorbox{keyink}{rmenufill}{%
+        \textcolor{rmenuink}{\cdesign@legend{#1}}}}}$}}}
 
 % --- backend: TikZ (rounded, matches upstream) --------------------------
 \RequirePackage{tikz}
@@ -334,7 +336,7 @@
   \raisebox{0pt}[\ht\strutbox][\dp\strutbox]{%
     $\vcenter{\hbox{%
       \tikz{\node[cdesign@keybase, draw=keyink, line width=0.5pt,
-        fill=keyink, text=lcdbg, inner sep=1.6pt] (r)
+        fill=rmenufill, text=lcdbg, inner sep=1.6pt] (r)
         {\cdesign@legend{#1}};}}}$}}
 
 % \screen{X: 7} -- one line of display, inline. Same panel the application
