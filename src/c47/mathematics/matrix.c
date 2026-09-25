@@ -7067,9 +7067,14 @@ static void solveEigenBlock(real_t *a, real_t *eig, uint16_t size, int first_unc
  * calculateSymmetricEigenvalues - compute the eigenvalues of an exact real symmetric matrix with cyclic Jacobi rotations.
  */
 static bool_t calculateSymmetricEigenvalues(real_t *matrix, uint16_t size, realContext_t *realContext) {
+  int32_t smallestExponent = 999999;
+
   for(uint32_t i = 0; i < (uint32_t)size * size * 2; i++) {
     if(realIsSpecial(matrix + i)) {
       return false;
+    }
+    if(!realIsZero(matrix + i)) {
+      smallestExponent = min(smallestExponent, realGetExponent(matrix + i));
     }
   }
   for(uint16_t row = 0; row < size; row++) {
@@ -7153,6 +7158,11 @@ static bool_t calculateSymmetricEigenvalues(real_t *matrix, uint16_t size, realC
     realCopy(&diagonalMax, &tolerance);
     tolerance.exponent -= 60;
     if(realCompareLessThan(&offDiagonalMax, &tolerance)) {
+      for(uint16_t row = 0; row < size; row++) {                                              // rounding noise of the rotations, below the smallest input element
+        if(realGetExponent(matrix + (row * size + row) * 2) < smallestExponent - eigenNoiseThreshold) {
+          realSetZero(matrix + (row * size + row) * 2);
+        }
+      }
       return true;
     }
   }
