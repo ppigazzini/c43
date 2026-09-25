@@ -57,6 +57,12 @@
                                 real_t *x2Real,       real_t *x2Imag,
                                 real_t *x3Real,       real_t *x3Imag, realContext_t *realContext);
 
+  /**
+   * Whether every root of a x^3 + b x^2 + c x + d = 0 with real coefficients is real, from the sign of the discriminant formed without dividing by a, which for a = 0
+   * is b^2 times the discriminant of b x^2 + c x + d. A discriminant 150 orders below the sum of its terms counts as zero: realContext has 159 digits.
+   */
+  bool_t realCubicHasOnlyRealRoots(const real_t *a, const real_t *b, const real_t *c, const real_t *d, realContext_t *realContext);
+
   void solveCubicEquation159(const real_t *c2Real, const real_t *c2Imag,
                                 const real_t *c1Real, const real_t *c1Imag,
                                 const real_t *c0Real, const real_t *c0Imag,

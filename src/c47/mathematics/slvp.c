@@ -247,11 +247,36 @@ void fnSlvp(uint16_t unusedButMandatoryParameter) {
           freeC47Blocks(coef, wsSize);
           return;
         }
-        for(i = 0; i < d; i++) {
-          real_t *re = roots + i * 2;
-          real_t *im = re + 1;
-          realCopy(eig + ((size_t)i * d + i) * 2,     re);
-          realCopy(eig + ((size_t)i * d + i) * 2 + 1, im);
+        {
+          bool_t onlyRealRoots = false, pureImaginaryPair = false;
+          if(realContent && finiteCoefs && d <= 3) {                     // rounding the monic companion to 75 digits splits a double root by about 1E-38: imaginary
+            realContext_t c159 = ctxtReal75;                             // parts are set to zero when the discriminant of the Real34 coefficients is not negative, and
+            c159.digits = 159;                                           // for a cubic the pair's real parts when a d = b c, (x - r)(x^2 + s) up to scale
+            onlyRealRoots = realCubicHasOnlyRealRoots(d == 3 ? aLead : const_0, coef + (lead + d - 2) * 2, coef + (lead + d - 1) * 2, coef + (lead + d) * 2, &c159);
+            if(d == 3) {
+              real_t ad, bc;
+              realMultiply(aLead, coef + (lead + 3) * 2, &ad, &ctxtReal75);
+              realMultiply(coef + (lead + 1) * 2, coef + (lead + 2) * 2, &bc, &ctxtReal75);
+              pureImaginaryPair = realCompareEqual(&ad, &bc);
+            }
+          }
+          for(i = 0; i < d; i++) {
+            real_t *re = roots + i * 2;
+            real_t *im = re + 1;
+            realCopy(eig + ((size_t)i * d + i) * 2,     re);
+            realCopy(eig + ((size_t)i * d + i) * 2 + 1, im);
+            if(onlyRealRoots) {
+              realSetZero(im);
+            }
+            else if(pureImaginaryPair && !realIsZero(im)) {
+              realSetZero(re);
+            }
+            else if(realContent && finiteCoefs && d > 3) {               // the QR iteration stops at a diagonal change of 1E-37: a real part 36 orders below the
+              if(!realIsZero(im) && realGetExponent(re) < realGetExponent(im) - 36) { // imaginary part is residue of the iteration, not a feature of the root
+                realSetZero(re);
+              }
+            }
+          }
         }
         freeC47Blocks(bulk, bulkSize);
       }
