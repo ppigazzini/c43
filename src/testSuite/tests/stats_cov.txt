@@ -589,3 +589,72 @@ Out: EC=0 RX=Real:"NaN" RY=Real:"NaN"
 Func: fnClSigma
 In:  FARG=0 RX=Real:"0"
 Out: EC=0
+
+Func: fnClSigma
+In:  FARG=0 RX=Real:"0"
+Out: EC=0
+Func: fnSigmaAddRem
+In:  FARG=1 RY=Real:"2" RX=Real:"1"
+Out: EC=0
+Func: fnSigmaAddRem
+In:  FARG=1 RY=Real:"4" RX=Real:"2"
+Out: EC=0
+Func: fnSigmaAddRem
+In:  FARG=1 RY=Real:"5" RX=Real:"4"
+Out: EC=0
+Func: fnDeleteAllVariables
+In:  FARG=9877
+Out: EC=0
+Func: fnSampleStdDev
+In:  FARG=0
+Out: EC=28
+
+Func: fnClSigma
+In:  FARG=0 RX=Real:"0"
+Out: EC=0
+Func: fnSigmaAddRem
+In:  FARG=1 RY=Real:"1" RX=Real:"1"
+Out: EC=0
+Func: fnSigmaAddRem
+In:  FARG=1 RY=Real:"2" RX=Real:"1.4"
+Out: EC=0
+Func: fnSigmaAddRem
+In:  FARG=1 RY=Real:"3" RX=Real:"1.8"
+Out: EC=0
+Func: fnSigmaAddRem
+In:  FARG=1 RY=Real:"4" RX=Real:"2.2"
+Out: EC=0
+Func: fnSigmaAddRem
+In:  FARG=1 RY=Real:"5" RX=Real:"2.4"
+Out: EC=0
+Func: fnSigmaAddRem
+In:  FARG=1 RY=Real:"6" RX=Real:"2.6"
+Out: EC=0
+Func: fnSigmaAddRem
+In:  FARG=1 RY=Real:"7" RX=Real:"2.8"
+Out: EC=0
+Func: fnSigmaAddRem
+In:  FARG=1 RY=Real:"8" RX=Real:"3.2"
+Out: EC=0
+Func: fnSigmaAddRem
+In:  FARG=1 RY=Real:"9" RX=Real:"4"
+Out: EC=0
+Item: ITM_HISTOX
+In:  FL_SPCRES=0
+Out: EC=0
+Item: ITM_HNORM
+In:  FL_SPCRES=0
+Out: EC=0
+Func: fnCoeffDetermination
+In:  FARG=0
+Out: EC=0
+Item: ITM_EXIT1
+In:  FL_SPCRES=0
+Out: EC=0
+Func: fnMeanXY
+In:  FARG=0
+Out: EC=0 RX=Real:"2.377777777777777777777777777777778" RY=Real:"5"
+
+Func: fnClSigma
+In:  FARG=0 RX=Real:"0"
+Out: EC=0
