@@ -3930,7 +3930,7 @@ void WP34S_LU_decomposition(const real34Matrix_t *matrix, real34Matrix_t *lu, ui
 }
 
 
-static bool_t luCpxMat(real_t *tmpMat, uint16_t size, uint16_t *p, realContext_t *realContext) {
+static bool_t luCpxMat(real_t *tmpMat, uint16_t size, uint16_t *p, int32_t toleranceExponent, realContext_t *realContext) {
   int i, j, k;
   int pvt;
   real_t max, t, u, v, tolerance;
@@ -3938,7 +3938,7 @@ static bool_t luCpxMat(real_t *tmpMat, uint16_t size, uint16_t *p, realContext_t
   const uint16_t n = size;
 
   realCopy(const_1, &tolerance);
-  tolerance.exponent = 2 - realContext->digits;
+  tolerance.exponent = toleranceExponent != 0 ? toleranceExponent : 2 - realContext->digits;  // an update cancelling below this fraction of its value is set to zero
   for(k = 0; k < n; k++) {
     /* Find the pivot row */
     pvt = k;
@@ -4028,7 +4028,7 @@ void complex_LU_decomposition(const complex34Matrix_t *matrix, complex34Matrix_t
         }
       }
 
-      if(luCpxMat(tmpMat, n, p, &ctxtReal75)) {
+      if(luCpxMat(tmpMat, n, p, 0, &ctxtReal75)) {
         for(i = 0; i < n; i++) {
           for(j = 0; j < n; j++) {
             realToReal34(&tmpMat[(i * n + j) * 2    ], VARIABLE_REAL34_DATA(lu->matrixElements + (i * n + j)));
@@ -4117,7 +4117,7 @@ static void detCpxMat(const real_t *matrix, uint16_t size, real_t *res_r, real_t
     if((p = allocC47Blocks(TO_BLOCKS(size * sizeof(uint16_t))))) {
       realSetOne(&tr);
       realSetZero(&ti);
-      if(luCpxMat(lu, size, p, realContext)) {
+      if(luCpxMat(lu, size, p, 0, realContext)) {
         for(uint16_t i = 0; i < size; ++i) {
           mulComplexComplex(&tr, &ti, &lu[(i * size + i) * 2], &lu[(i * size + i) * 2 + 1], &tr, &ti, realContext);
         }
@@ -4287,7 +4287,7 @@ static void complex_matrix_pivoting_solve(const real_t *LU, uint16_t n, real_t *
  * Do this by calculating the LU decomposition and solving lots of systems
  * of linear equations.
  */
-static bool_t invCpxMat(real_t *matrix, uint16_t n, realContext_t *realContext) {
+static bool_t invCpxMat(real_t *matrix, uint16_t n, int32_t toleranceExponent, realContext_t *realContext) {
   real_t *x;
   real_t *lu;
   uint16_t *pivots;
@@ -4299,7 +4299,7 @@ static bool_t invCpxMat(real_t *matrix, uint16_t n, realContext_t *realContext) 
       for(i = 0; i < n * n * 2; i++) {
         realCopy(matrix + i, lu + i);
       }
-      if(!luCpxMat(lu, n, pivots, realContext)) {
+      if(!luCpxMat(lu, n, pivots, toleranceExponent, realContext)) {
           freeC47Blocks(lu, n * n * REAL_SIZE_IN_BLOCKS(75) * 2);
           freeC47Blocks(pivots, TO_BLOCKS(n * sizeof(uint16_t)));
         return false;
@@ -4413,7 +4413,7 @@ void invertRealMatrix(const real34Matrix_t *matrix, real34Matrix_t *res) {
       }
     }
 
-    if(invCpxMat(tmpMat, n, n == 1 ? &ctxtReal39 : &ctxtReal75)) {
+    if(invCpxMat(tmpMat, n, 0, n == 1 ? &ctxtReal39 : &ctxtReal75)) {
       if(matrix != res) {
         copyRealMatrix(matrix, res);
       }
@@ -5177,7 +5177,7 @@ void invertComplexMatrix(const complex34Matrix_t *matrix, complex34Matrix_t *res
       }
     }
 
-    if(invCpxMat(tmpMat, n, n == 1 ? &ctxtReal39 : &ctxtReal75)) {
+    if(invCpxMat(tmpMat, n, 0, n == 1 ? &ctxtReal39 : &ctxtReal75)) {
       if(matrix != res) {
         copyComplexMatrix(matrix, res);
       }
@@ -5321,7 +5321,7 @@ void divideRealMatrices(const real34Matrix_t *y, const real34Matrix_t *x, real34
           real34ToReal(x->matrixElements + i, &xx[i * 2]);
           realSetZero(&xx[i * 2 + 1]);
         }
-        if(invCpxMat(xx, size, &ctxtReal39)) {
+        if(invCpxMat(xx, size, 0, &ctxtReal39)) {
           for(int i = 0; i < sizeY * size; ++i) {
             real34ToReal(y->matrixElements + i, &yy[i * 2]);
             realSetZero(&yy[i * 2 + 1]);
@@ -5481,7 +5481,7 @@ void divideComplexMatrices(const complex34Matrix_t *y, const complex34Matrix_t *
           real34ToReal(VARIABLE_REAL34_DATA(x->matrixElements + i), &xx[i * 2    ]);
           real34ToReal(VARIABLE_IMAG34_DATA(x->matrixElements + i), &xx[i * 2 + 1]);
         }
-        if(invCpxMat(xx, size, &ctxtReal39)) {
+        if(invCpxMat(xx, size, 0, &ctxtReal39)) {
           for(int i = 0; i < sizeY * size; ++i) {
             real34ToReal(VARIABLE_REAL34_DATA(y->matrixElements + i), &yy[i * 2    ]);
             real34ToReal(VARIABLE_IMAG34_DATA(y->matrixElements + i), &yy[i * 2 + 1]);
@@ -5556,12 +5556,12 @@ void divideComplexMatrices(const complex34Matrix_t *y, const complex34Matrix_t *
 
 
 // Solve a system of linear equations Ac = b
-static void cpxLinearEqn(const real_t *a, const real_t *b, real_t *r, uint16_t size, realContext_t *realContext) {
+static void cpxLinearEqn(const real_t *a, const real_t *b, real_t *r, uint16_t size, int32_t toleranceExponent, realContext_t *realContext) {
   real_t *inv_a;
 
   if((inv_a = allocC47Blocks(size * size * REAL_SIZE_IN_BLOCKS(75) * 2))) {
     xcopy(inv_a, a, TO_BYTES(size * size * REAL_SIZE_IN_BLOCKS(75) * 2));
-    if(invCpxMat(inv_a, size, realContext)) {
+    if(invCpxMat(inv_a, size, toleranceExponent, realContext)) {
       mulCpxMat(inv_a, b, size, size, 1, r, realContext);
     }
     else if(lastErrorCode != ERROR_RAM_FULL) {
@@ -5615,7 +5615,7 @@ static void cpxLinearEqn(const real_t *a, const real_t *b, real_t *r, uint16_t s
             real34ToReal(b->matrixElements + i, &bb[i * 2]);
             realSetZero(&bb[i * 2 + 1]);
           }
-          cpxLinearEqn(aa, bb, rr, size, &ctxtReal51);
+          cpxLinearEqn(aa, bb, rr, size, 0, &ctxtReal51);
           if(lastErrorCode == ERROR_NONE) {
             if(realMatrixInit(r, size, 1)) {
               for(int i = 0; i < size; ++i) {
@@ -5714,7 +5714,7 @@ static void cpxLinearEqn(const real_t *a, const real_t *b, real_t *r, uint16_t s
             real34ToReal(VARIABLE_REAL34_DATA(b->matrixElements + i), &bb[i * 2    ]);
             real34ToReal(VARIABLE_IMAG34_DATA(b->matrixElements + i), &bb[i * 2 + 1]);
           }
-          cpxLinearEqn(aa, bb, rr, size, &ctxtReal51);
+          cpxLinearEqn(aa, bb, rr, size, 0, &ctxtReal51);
           if(lastErrorCode == ERROR_NONE) {
             if(complexMatrixInit(r, size, 1)) {
               for(int i = 0; i < size; ++i) {
@@ -8220,6 +8220,8 @@ static void calculateEigenvectors(const any34Matrix_t *matrix, bool_t isComplex,
     for(i = 0; i < size * size * 2; i++) {
       realSetZero(r + i);
     }
+    // The digits past the 34th are residue of the iteration. Rounding them away makes an exact eigenvalue exact, so dependent rows of A - lambda I cancel in the solve.
+    dropNoise(eig, size, 34);
 
     // Fast path: diagonal matrix has trivial unit eigenvectors permuted to match the eigenvalue ordering. The augmented-system technique below
     // fails on diagonal A because (A - lambda*I) has at least one entirely zero row for any eigenvalue, making the augmented matrix singular.
@@ -8292,6 +8294,12 @@ static void calculateEigenvectors(const any34Matrix_t *matrix, bool_t isComplex,
 
     if((unknownsToFill = allocC47Blocks(size * 2 * REAL_SIZE_IN_BLOCKS(75) * 2))) {
       for(k = 0; k < size && lastErrorCode != ERROR_RAM_FULL; k++) {                            // a full RAM stops the remaining columns
+        uint16_t sameEigenvalue = 0;                                                            // earlier columns with this eigenvalue: the symmetric route can deliver
+        for(j = 0; j < k; j++) {                                                                // equal eigenvalues apart, as 1, -1, 1, -1
+          if(realCompareEqual(eig + (j * size + j) * 2, eig + (k * size + k) * 2) && realCompareEqual(eig + (j * size + j) * 2 + 1, eig + (k * size + k) * 2 + 1)) {
+            ++sameEigenvalue;
+          }
+        }
         if(k > 0 && realCompareEqual(eig + (k * size + k) * 2, eig + ((k - 1) * size + (k - 1)) * 2) && realCompareEqual(eig + (k * size + k) * 2 + 1, eig + ((k - 1) * size + (k - 1)) * 2 + 1)) {
           ++duplicateEigenvalueCount;
           if(freeUnknowns > size) {
@@ -8350,13 +8358,13 @@ static void calculateEigenvectors(const any34Matrix_t *matrix, bool_t isComplex,
 
             // Make the equation matrices
             for(j = 0; j < size + freeUnknowns; j++) {
-              realCopy(j == duplicateEigenvalueCount + size ? const_1 : const_0, q + j * 2    );
-              realSetZero(                                                          q + j * 2 + 1);
+              realCopy(j == sameEigenvalue + size ? const_1 : const_0, q + j * 2    );
+              realSetZero(                                                q + j * 2 + 1);
             }
 
             // Solve linear equations from the submatrix
             lastErrorCode = ERROR_NONE;
-            cpxLinearEqn(a, q, v, size + freeUnknowns, realContext);
+            cpxLinearEqn(a, q, v, size + freeUnknowns, 2 - 34, realContext);                    // a 34-digit eigenvalue is off by up to half a unit in its 34th digit
             if(lastErrorCode != ERROR_SINGULAR_MATRIX) {
               break;
             }
