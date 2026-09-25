@@ -433,17 +433,21 @@
 \newcommand{\mmenui}[2]{\cnameindexmenumenu{#1}\rmenu{#2}}
 \newcommand{\mmenus}[2]{\cnameindexmenumenu{#1@#2}\rmenu{#2}}
 
-\newcommand{\mmenuat}[2]{\cnameindexmenumenu{#1}\rmenu{#1}\;\key{#2}}
-\newcommand{\mmenuati}[3]{\cnameindexmenumenu{#1}\rmenu{#2}\;\key{#3}}
-\newcommand{\mmenuats}[3]{\cnameindexmenumenu{#1@#2}\rmenu{#2}\;\key{#3}}
+\newcommand{\atp}[1]{\;\key{#1}}
+\newcommand{\atf}[1]{\;\fkey{}\,\key{#1}}
+\newcommand{\atg}[1]{\;\gkey{}\,\key{#1}}
 
-\newcommand{\mmenuatf}[2]{\cnameindexmenumenu{#1}\rmenu{#1}\;\fkey{}\,\key{#2}}
-\newcommand{\mmenuatfi}[3]{\cnameindexmenumenu{#1}\rmenu{#2}\;\fkey{}\,\key{#3}}
-\newcommand{\mmenuatfs}[3]{\cnameindexmenumenu{#1@#2}\rmenu{#2}\;\fkey{}\,\key{#3}}
+\newcommand{\mmenuat}[2]{\mmenu{#1}\atp{#2}}
+\newcommand{\mmenuati}[3]{\mmenui{#1}{#2}\atp{#3}}
+\newcommand{\mmenuats}[3]{\mmenus{#1}{#2}\atp{#3}}
 
-\newcommand{\mmenuatg}[2]{\cnameindexmenumenu{#1}\rmenu{#1}\;\gkey{}\,\key{#2}}
-\newcommand{\mmenuatgi}[3]{\cnameindexmenumenu{#1}\rmenu{#2}\;\gkey{}\,\key{#3}}
-\newcommand{\mmenuatgs}[3]{\cnameindexmenumenu{#1@#2}\rmenu{#2}\;\gkey{}\,\key{#3}}
+\newcommand{\mmenuatf}[2]{\mmenu{#1}\atf{#2}}
+\newcommand{\mmenuatfi}[3]{\mmenui{#1}{#2}\atf{#3}}
+\newcommand{\mmenuatfs}[3]{\mmenus{#1}{#2}\atf{#3}}
+
+\newcommand{\mmenuatg}[2]{\mmenu{#1}\atg{#2}}
+\newcommand{\mmenuatgi}[3]{\mmenui{#1}{#2}\atg{#3}}
+\newcommand{\mmenuatgs}[3]{\mmenus{#1}{#2}\atg{#3}}
 
 % ---------------------------------------------------------------------
 % Flags and annunciators
