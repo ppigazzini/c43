@@ -1027,7 +1027,7 @@ bool_t divideRegisterValuesToReal34(calcRegister_t numeratorRegister, calcRegist
 /********************************************//**
  * \brief Divides one by a long integer with one Real34 rounding
  *
- * \param[in] denominatorRegister long integer denominator register
+ * \param[in] denominatorRegister long or short integer denominator register
  * \param[out] result Real34 result
  * \return true for a nonzero denominator, otherwise false
  ***********************************************/
@@ -1036,7 +1036,7 @@ bool_t reciprocalLongIntegerRegisterToReal34(calcRegister_t denominatorRegister,
 
   longIntegerInit(numerator);
   uInt32ToLongInteger(1u, numerator);
-  convertLongIntegerRegisterToLongInteger(denominatorRegister, denominator);
+  getRegisterAsLongIntQuiet(denominatorRegister, denominator, NULL);
   const bool_t ok = divideScaledLongIntegersToReal34(numerator, 0, false, denominator, 0, result);
   longIntegerFree(denominator);
   longIntegerFree(numerator);
