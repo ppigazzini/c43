@@ -373,7 +373,13 @@ static void DEI_xeq_user(calcRegister_t regist, const real_t *x, real_t *res, re
     //printReal34ToConsole(REGISTER_REAL34_DATA(regist), "", " -> ");
     _integratorIteration();
     //printReal34ToConsole(REGISTER_REAL34_DATA(REGISTER_X), "", "\n"); fflush(stdout);
-    if(lastErrorCode != ERROR_NONE || !getRegisterAsReal(REGISTER_X, res) || realIsSpecial(res)) { // do not stop in error (if SPCRES was set)
+    if(lastErrorCode != ERROR_NONE) { // do not stop in error (if SPCRES was set)
+      realSetZero(res);
+    }
+    else if(getRegisterDataType(REGISTER_X) == dtLongInteger) {
+      convertLongIntegerRegisterToReal(REGISTER_X, res, realContext);  // at the working context: res can be a 39-digit REAL_T_ALLOC buffer, and getRegisterAsReal converts at 75 digits
+    }
+    else if(!getRegisterAsReal(REGISTER_X, res) || realIsSpecial(res)) {
       realSetZero(res);
     }
     //if(d) {
