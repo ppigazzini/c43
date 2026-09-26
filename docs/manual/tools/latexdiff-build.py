@@ -78,12 +78,25 @@ PICTURE_ENV = (
     r"[\w\d*@]*"
 )
 
-# The manual's own naming macros. Declared safe so latexdiff keeps them
-# inside its markup rather than dropping them from a deletion.
-SAFE_CMDS = (
-    "cmd,cmdi,cmds,cmdmenu,cmdmenui,cmdmenus,vr,menu,menui,menuat,"
-    "flag,reg,msg,key,fkey,gkey,mkey,screen"
-)
+# The manual's own naming macros, the whole family of them, taken from
+# c47names.sty and c47design.sty. A command latexdiff has not been told
+# is safe stays *outside* the markup it puts around the words next to
+# it: the run reads `\\mmenu{HOME}\\DIFadd{, }\\mmenu{MyM}`, so the two
+# caps are drawn unmarked and only the comma between them is a change.
+# It also drops the command from a deletion rather than striking it out,
+# which loses the old side of a rename. Declared safe, both sides show
+# and a marked cap is a marked cap.
+SAFE_CMDS = ",".join((
+    "cmd,cmdi,cmds,fcmd,fcmdi,fcmds,gcmd,gcmdi,gcmds",
+    "mcmd,mcmdi,mcmds,pcmd,pcmdi,pcmds,cmdmenu,cmdmenui,cmdmenus",
+    "menu,menui,menus,menuat,menuati,menuats",
+    "fmenu,fmenui,fmenus,gmenu,gmenui,gmenus,lmenu,lmenui,lmenus",
+    "mmenu,mmenui,mmenus,mmenuat,mmenuati,mmenuats",
+    "mmenuatf,mmenuatfi,mmenuatfs,mmenuatg,mmenuatgi,mmenuatgs",
+    "key,fkey,gkey,lkey,mkey,fmkey,gmkey,rmenu,frmenu,grmenu",
+    "via,fvia,gvia,pvia,mvia,mviaf,mviag,mviap,fgpvia",
+    "vr,ann,flag,reg,msg,screen",
+))
 
 # `$a$$b$` is two maths groups to a reader and display maths to
 # latexdiff's parser. Fixed in the sources; normalised here for an
@@ -133,8 +146,59 @@ HIGHLIGHT = r"""%DIF The markup is a background, not a colour on the glyphs.
 \usepackage{lua-ul}
 \definecolor{DIFaddback}{RGB}{205,240,205}
 \definecolor{DIFdelback}{RGB}{252,212,212}
-\renewcommand{\DIFadd}[1]{\highLight[DIFaddback]{#1}}
-\renewcommand{\DIFdel}[1]{\highLight[DIFdelback]{#1}}
+\makeatletter
+%DIF The band is the line's own strut: as high as \strutbox and as deep,
+%DIF so it stands clear of every ascender and descender, and of the drawn
+%DIF boxes -- a cap is about 10.9pt tall centred on the maths axis, which
+%DIF leaves 1.3pt of band above it and the same below. Being exactly the
+%DIF strut, the band cannot move a line: it is the box the line already
+%DIF has, and two marked lines above each other tile without a seam.
+\newif\ifDIF@inband
+\colorlet{DIF@backink}{DIFaddback}
+\DeclareRobustCommand{\DIF@band}[2]{%
+  \begingroup\DIF@inbandtrue\colorlet{DIF@backink}{#1}%
+    \underLine[color=#1, top=\ht\strutbox, bottom=-\dp\strutbox]{#2}%
+  \endgroup}
+\renewcommand{\DIFadd}[1]{\DIF@band{DIFaddback}{#1}}
+\renewcommand{\DIFdel}[1]{\DIF@band{DIFdelback}{#1}}
+%DIF A drawn key or menu box takes the band away twice over: lua-ul
+%DIF steps into the box and paints nothing behind a picture it cannot
+%DIF bracket, and the box then fills its own ground -- white for a key,
+%DIF menufill for a soft key, keyink for a menu on a soft key, white
+%DIF again for a note's key. An added box therefore came out looking
+%DIF untouched, which is the one thing a reader must not conclude from
+%DIF a diff.
+%DIF
+%DIF So a box inside a marked span gets the band laid under it by hand,
+%DIF as wide as the box and as high as the strut, and the box is set on
+%DIF top of it: the ground shows around the cap, the cap itself is left
+%DIF exactly as the page has it everywhere else. The hooks are the four
+%DIF macros that draw a box, each taken only if the document has it, so
+%DIF a document with no design layer is left exactly as it was.
+\DeclareRobustCommand{\DIF@backing}[1]{%
+  \begingroup
+    \sbox\z@{#1}%
+    \rlap{\color{DIF@backink}%
+      \vrule height\ht\strutbox depth\dp\strutbox width\wd\z@}%
+    \usebox\z@
+  \endgroup}
+%DIF The test carries no \else: a conditional with one, inside a macro
+%DIF a cap expands in, loses its \fi to the surrounding machinery and
+%DIF the run stops on `Incomplete \iffalse'. \expandafter closes the
+%DIF conditional before the backing runs, which is the same shape the
+%DIF paragraph notes below use.
+\DeclareRobustCommand{\DIF@maybeback}[1]{\ifDIF@inband\expandafter\DIF@backing\fi{#1}}
+\AtBeginDocument{%
+  \@ifundefined{cdesign@cap}{}{\let\DIF@ocap\cdesign@cap
+    \renewcommand{\cdesign@cap}[2]{\DIF@maybeback{\DIF@ocap{#1}{#2}}}}%
+  \@ifundefined{cdesign@mcap}{}{\let\DIF@omcap\cdesign@mcap
+    \renewcommand{\cdesign@mcap}[1]{\DIF@maybeback{\DIF@omcap{#1}}}}%
+  \@ifundefined{cdesign@rcap}{}{\let\DIF@orcap\cdesign@rcap
+    \renewcommand{\cdesign@rcap}[1]{\DIF@maybeback{\DIF@orcap{#1}}}}%
+  \@ifundefined{kbx}{}{\let\DIF@okbx\kbx
+    \renewcommand{\kbx}[3]{\DIF@maybeback{\DIF@okbx{#1}{#2}{#3}}}}%
+}
+\makeatother
 """
 
 
@@ -386,8 +450,20 @@ def main(argv: list[str] | None = None) -> int:
         where, pattern = (("docs/manual/tex", "*.tex") if not note
                           else (str(doc.parent), "*.ltx"))
         n_old = normalise(old / where, pattern)
-        n_new = (normalise(new / where, pattern)
-                 if (args.merge or args.new) else 0)
+        new_doc = new / doc
+        if args.merge or args.new:
+            n_new = normalise(new / where, pattern)
+        else:
+            # The new side is the working tree, which belongs to whoever
+            # is reading the diff and is never written to. latexdiff only
+            # reads it -- `--flatten` puts the chapters into the diff
+            # file, and the build compiles that -- so a parted copy of
+            # the sources is enough, and the tree keeps what it has.
+            copy = tmp / "worktree" / where
+            copy.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copytree(new / where, copy)
+            n_new = normalise(copy, pattern)
+            new_doc = copy / doc.name
         if n_old or n_new:
             print(f"parted `$$` in {n_old + n_new} file(s)")
 
@@ -395,7 +471,7 @@ def main(argv: list[str] | None = None) -> int:
         cmd = ["latexdiff", "--flatten", "--type=CFONT", "--math-markup=off",
                f"--append-safecmd={SAFE_CMDS}",
                "--config", f"PICTUREENV={PICTURE_ENV}",
-               str(old / doc), str(new / doc)]
+               str(old / doc), str(new_doc)]
         print("latexdiff …", flush=True)
         r = subprocess.run(cmd, text=True, stdout=diff.open("w"),
                            stderr=subprocess.DEVNULL)
@@ -443,7 +519,9 @@ def main(argv: list[str] | None = None) -> int:
                                log.read_text(encoding="utf-8", errors="replace"))
                 pages = m[-1] if m else ""
             if build.returncode:
-                shutil.copy2(log, here / "tex" / log.name)
+                dest = here / "tex" / log.name
+                if log.resolve() != dest.resolve():
+                    shutil.copy2(log, dest)
                 print(f"ERROR: the build failed, see tex/{log.name}",
                       file=sys.stderr)
                 return 1
