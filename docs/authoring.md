@@ -27,7 +27,7 @@ loaded by the manual and by `c47appnote.sty` alike. It marks what a
 piece of text **is**, leaving each tree to decide how it looks.
 
 * `\cmd{X}`: the catalog or PEM identifier, the form `rejig` round-trips.
-* `\cmdmenu{X}`: the on-screen soft-key label, often shorter:
+* `\cmdmenu{X}`: the on-screen softkey label, often shorter:
   `\cmd{ASSIGN}` for the catalog name, `\cmdmenu{ASN}` for the key.
 * `\menu{X}`, `\flag{X}`, `\vr{X}`, `\key{X}` and the shift forms for
   menus, flags, variables and keys. `\cmd`, `\cmdmenu`, `\menu`,
@@ -49,6 +49,11 @@ in what we send upstream, and `-ize` is the Oxford form and British, so
 `factorize` rather than `factorise`. Some `-ise` spellings predate the
 rule and are left where they are; match the rule in new text rather
 than rewriting old paragraphs.
+
+Softkey is one word. It names the six keys F1 to F6 under the screen
+and the labels above them: a softkey, the softkeys, a softkey label.
+Never write soft-key. Write soft key, two words, only where the key
+itself is soft.
 
 Quote prose with `\enquote{…}` (`csquotes`), never a typed `"…"` or
 `` `` '' ``. A typed pair sets both marks as closing ones. `\enquote`

@@ -208,7 +208,7 @@
 
 % "(menu)" means a MENU, and nothing else.
 %
-% \cmdmenu marks a soft-key LABEL, not a menu -- ITM_LBL is one item
+% \cmdmenu marks a softkey LABEL, not a menu -- ITM_LBL is one item
 % whose catalog_name and softmenu_name are both "LBL", and there is no
 % menu_LBL[] in softmenus.c. Suffixing its index entry with "(menu)"
 % invented a menu that does not exist, and did it for 41 labels whose
@@ -223,7 +223,7 @@
 % suffix now, and are the only things that do.
 %
 % \menu and \menuat call \cnameindexmenuname in c47names.sty now, the
-% third hook of the same shape as the two for commands and soft-key
+% third hook of the same shape as the two for commands and softkey
 % labels. Only the body is renewed here, so a note can opt in the same
 % way and the manual's markup no longer behaves differently from a
 % note's.
@@ -241,7 +241,7 @@
 \newcommand{\bsmash}{\ensuremath{\Updownarrow}}    % stand-in glyph for HOME$\bsmash$/MyM$\bsmash$
 
 % The third index hook, filled here as the other two are above: a menu
-% named on a soft key indexes under the menu, not under the label.
+% named on a softkey indexes under the menu, not under the label.
 \renewcommand{\cnameindexmenumenu}[1]{\index[commands]{#1 (menu)|hyperpage}}
 
 % commands for formatting input and result
