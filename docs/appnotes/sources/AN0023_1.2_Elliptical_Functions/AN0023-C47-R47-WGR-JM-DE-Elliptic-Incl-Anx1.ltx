@@ -107,8 +107,8 @@
                                reproduced unchanged.}
     \revision{1.2}{2026-08-01}{DE.  The modulus marker is red again, in the shared palette's red
                                and keeping the weight; bold alone had lost the effect of the
-                               original edition (issue \#632).  The \cmd{EllE} entry sequence is
-                               re-set one action per line in the new \cmd{keying} block, after
+                               original edition (issue \#632).  The \texttt{EllE} entry sequence is
+                               re-set one action per line in the new \texttt{keying} block, after
                                review found the prose form too dense to follow.  Revision authors
                                named, here and in the author list.}
     \revision{1.3}{2026-09-18}{RA.  The \enquote{modulus} quotation moves to logical
@@ -363,7 +363,7 @@ FindRoot[EllipticE[x, .96] == .19872, {x, .5}]
     \begin{keying}
         \step{\key{XEQ}\,\key{.}\,\key{.}}{open a new program}
         \step{\fkey{PRGM}}{enter program-entry mode}
-        \step{\gkey{LBL}\,\fkey{$\alpha$}\,\key{E}\,\key{l}\,\key{l}\,\key{E}\,\key{ENTER}}{the label \cmd{EllE}}
+        \step{\gkey{LBL}\,\fkey{$\alpha$}\,\key{E}\,\key{l}\,\key{l}\,\key{E}\,\key{ENTER}}{the label \texttt{EllE}}
         \step{\mkey{P.FN1}\ \mkey{P.FN2}\ \mkey{MVAR}\,\fkey{$\alpha$}\,\key{x}\,\key{ENTER}}{declare the first variable; the menu stays on \menu{P.FN2}}
         \step{\mkey{MVAR}\,\fkey{$\alpha$}\,\key{m}\,\key{ENTER}}{the second variable}
         \step{\mkey{MVAR}\,\fkey{$\alpha$}\,\key{u}\,\key{ENTER}}{the third}
@@ -377,7 +377,7 @@ FindRoot[EllipticE[x, .96] == .19872, {x, .5}]
     Application Note~29 \cite{AN0029} walks through program entry from the beginning if any of that
     is unfamiliar.
 
-    \shot{04-elle}{\cmd{EllE} keyed in, seen from the top: nine steps in 38 bytes.  The listing
+    \shot{04-elle}{\texttt{EllE} keyed in, seen from the top: nine steps in 38 bytes.  The listing
     continues past \cmd{RCL} \vr{x} with \fmkey{E($\phi$,m)} and \cmd{RCL$-$} \vr{u}, and the
     \menu{Ellipt} menu is still open underneath because the last function was taken from it.  The
     three \cmd{MVAR} declarations are what let the solver ask for $m$ and $u$ and solve for $x$.}
@@ -389,7 +389,7 @@ FindRoot[EllipticE[x, .96] == .19872, {x, .5}]
     what lets the solver ask you for it afterwards.
     \end{note}
 
-    If you run this program \cmd{EllE} under \fkey{ADV}, \mkey{SOLVE}
+    If you run this program \texttt{EllE} under \fkey{ADV}, \mkey{SOLVE}
     with a modulus of $.96$ and a $u$ value of $.19872$, you will get an answer
     of $0.20000$.  Naming the program puts its three declared variables on the soft keys in the order
     they were declared, so \mkey{m} takes the modulus, \mkey{u} takes the arc length, and \mkey{x} is
@@ -454,7 +454,7 @@ FindRoot[EllipticE[x, .96] == .19872, {x, .5}]
     $\Pi(n,m)$ is the \revbarstart{}complete\revbarend\label{fix:pi} Elliptic Integral of the third kind.  It has applications in Physics,
     e.g. electrostatic potential.
 
-    In Mathematica, use \cmd{EllipticPi[n,m]}.  On the C47/R47, use \mkey{$\Pi$(n,m)}.
+    In Mathematica, use \texttt{EllipticPi[n,m]}.  On the C47/R47, use \mkey{$\Pi$(n,m)}.
 
     Comparison of values from Mathematica and the C47/R47:
 
@@ -466,7 +466,7 @@ EllipticPi[0.4,0.6]
 
     \seq{\key{.}\key{6}\quad\key{ENTER}\quad\key{.}\key{4}\quad\mkey{$\Pi$(n,m)}}{X:\ \ 2.590 92}
 
-    The Jacobi Zeta function is found in Mathematica as \cmd{JacobiZeta[$\phi$,m]} and on
+    The Jacobi Zeta function is found in Mathematica as \texttt{JacobiZeta[$\phi$,m]} and on
     the C47/R47 as \fmkey{Z($\phi$,m)}.  It has applications in physics and in interpretation of
     elliptic arc compared with circle.
 
@@ -496,7 +496,7 @@ JacobiZeta[2,.5]
     $\theta_{1}(z,q), \theta_{2}(z,q), \theta_{3}(z,q), \theta_{4}(z,q)$.
 
     The C47/R47 calculator does not implement these Theta functions, but Mathematica does:
-    \cmd{EllipticTheta}\allowbreak\cmd{[a,u,q]}.
+    \texttt{EllipticTheta}\allowbreak\texttt{[a,u,q]}.
     These are used for the theory behind the following Elliptic functions, which also have applications in
     the Elliptic integrals.
 
@@ -609,7 +609,7 @@ JacobiDN[u,m]
 
     Apart from this issue for $sn()$,
     there is also the Jacobi amplitude function, represented in the C47/R47 as \fmkey{am(u,m)}
-    and in Mathematica as \cmd{JacobiAmplitude[u,m]}.
+    and in Mathematica as \texttt{JacobiAmplitude[u,m]}.
     Here, $m$ is the modulus representing
     the square of eccentricity, as before.
 
