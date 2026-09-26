@@ -750,7 +750,7 @@ void fnSetDisplayRoundingModeRegist(uint16_t regist) {
     temporaryInformation = TI_DISPLAY_ROUNDING_MODE;
   }
   else if(lastErrorCode == ERROR_NONE) {
-    displayCalcErrorMessage(ERROR_OUT_OF_RANGE, ERR_REGISTER_LINE, REGISTER_X);
+    displayCalcErrorMessage(ERROR_OUT_OF_RANGE, ERR_REGISTER_LINE);
   }
 }
 
