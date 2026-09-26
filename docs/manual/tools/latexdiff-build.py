@@ -413,9 +413,31 @@ NOTES = r"""%DIF One note per changed paragraph, holding the source diff of that
 %DIF conditional there loses its \fi to the hook machinery.
 \AddToHook{para/end}{\DIF@maybeflush}
 \newcommand{\DIF@maybeflush}{\ifDIF@para\expandafter\DIF@flush\fi}
+%DIF A backslash cannot travel in a PDF string: hyperref's \pdfstringdef
+%DIF drops the character and leaves the UTF-16 text one byte short, so
+%DIF everything after it is misread. \textbackslash survives and arrives
+%DIF as U+005C. So the source is detokenized with ^^A as the escape
+%DIF character -- a character no .tex file contains -- and each one
+%DIF becomes \textbackslash here, where the note is written. Until now
+%DIF the escape character was `/', which read as `/mmenu' in every note.
+%DIF The substitution runs here rather than inside \pdfcomment: its
+%DIF argument is read by \pdfstringdef, where expl3 does not execute and
+%DIF the sentinel would travel through untouched.
+\ExplSyntaxOn
+\tl_new:N \l__dif_note_tl
+\cs_generate_variant:Nn \tl_replace_all:Nnn { Nen }
+\cs_new_protected:Npn \DIF@makesafe
+  {
+    \tl_set_eq:NN \l__dif_note_tl \DIF@acc
+    \tl_replace_all:Nen \l__dif_note_tl
+      { \char_generate:nn {1} {12} } { \textbackslash }
+    \tl_gset_eq:cN { DIF@safe } \l__dif_note_tl
+  }
+\ExplSyntaxOff
 \newcommand{\DIF@flush}{%
   \global\DIF@parafalse
-  \pdfcomment[icon=Note,color=yellow,open=false,author={latexdiff}]{\DIF@acc}%
+  \DIF@makesafe
+  \pdfcomment[icon=Note,color=yellow,open=false,author={latexdiff}]{\DIF@safe}%
   \gdef\DIF@acc{}}
 \let\DIF@origadd\DIFadd
 \let\DIF@origdel\DIFdel
@@ -426,7 +448,7 @@ NOTES = r"""%DIF One note per changed paragraph, holding the source diff of that
 \newcommand{\DIF@collect}[2]{%
   \ifx\protect\@typeset@protect
     \global\DIF@paratrue
-    \begingroup\escapechar=`\/\relax
+    \begingroup\escapechar=1\relax
       \protected@xdef\DIF@acc{\DIF@acc#1 \detokenize{#2}^^J}%
     \endgroup
   \fi}
