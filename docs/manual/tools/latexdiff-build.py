@@ -160,6 +160,34 @@ def defines(paths) -> dict[str, tuple[int, bool]]:
     return found
 
 
+def definitions(paths, names: set[str]) -> dict[str, str]:
+    r"""The `\newcommand` line that defines each of `names`, as written.
+
+    A `\renewcommand` is not read: the one an application note makes of
+    a shared command calls the note's own commands, which the manual has
+    not got, and a `\renewcommand` of something undefined stops the run
+    in any case.
+    """
+    found: dict[str, str] = {}
+    first = re.compile(r"\\(?:new|provide)command\*?\s*\{?\\([A-Za-z]+)\}?"
+                       r"\s*(?:\[(\d+)\])?\s*(\[)?")
+    for path in paths:
+        text = path.read_text(encoding="utf-8", errors="replace")
+        for m in first.finditer(text):
+            name = m.group(1)
+            if name not in names or name in found:
+                continue
+            start = m.end()
+            if m.group(3):
+                close = text.find("]", start)
+                start = start + 1 if close < 0 else close + 1
+            end = _group(text, start, "{", "}")
+            if end > start:
+                found[name] = (text[m.start():end]
+                               .replace("\\newcommand", "\\providecommand", 1))
+    return found
+
+
 def _group(text: str, i: int, open_c: str, close_c: str) -> int:
     """Past one {...} (or [...]) starting at or after i; i if there is none."""
     j = i
@@ -644,12 +672,29 @@ def main(argv: list[str] | None = None) -> int:
                             + sorted(Path(old / where).glob(pattern)))
         fresh = {n: a for n, a in own_new.items()
                  if n not in known_old and n not in styles_new}
+        # The other end of the same question: a command this revision
+        # deletes is undefined in the tree the diff is built from, so
+        # latexdiff comments the deleted line out and the page shows the
+        # new side alone -- a rename reads as a plain addition, and the
+        # note for it holds one half. Its own definition comes back in
+        # the preamble, which is enough to run it inside the markup, as
+        # long as it does not call something else that went with it.
+        removed = definitions(
+            sorted((old / "docs/styles").glob("*.sty"))
+            + sorted(Path(old / where).glob(pattern)),
+            set(known_old) - set(styles_new) - set(own_new))
+        removed = {n: t for n, t in removed.items()
+                   if not any(f"\\{other}" in t for other in removed if other != n)}
         # The core is the floor only where the new tree has no styles: with
-        # them, a core command the styles no longer define stays unsafe, or a
-        # deleted call of it is kept live and is undefined at build time.
-        safe = ((set(styles_new) | set(own_new)
+        # them, a core command the styles no longer define stays unsafe unless
+        # its definition came back above, or a deleted call of it is kept live
+        # and is undefined at build time.
+        safe = ((set(styles_new) | set(own_new) | set(removed)
                  | (set() if styles_new else SAFE_CORE))
                 - set(fresh) - UNSAFE_CMDS)
+        if removed:
+            print("restored, the commands this revision deletes: "
+                  + ", ".join(f"\\{n}" for n in sorted(removed)))
 
         diff = tmp / "diff.tex"
         cmd = ["latexdiff", "--flatten", "--type=CFONT", "--math-markup=off",
@@ -683,6 +728,10 @@ def main(argv: list[str] | None = None) -> int:
         # an old preamble. The figures and tex/programs go the same way.
         target = new / doc.with_name(f"{name}{doc.suffix}")
         preamble = PREAMBLE + HIGHLIGHT + (NOTES if args.notes else "")
+        if removed:
+            preamble += ("%DIF The commands this revision deletes, defined as the\n"
+                         "%DIF old revision had them, so a deleted line still runs.\n"
+                         + "\n".join(removed[n] for n in sorted(removed)) + "\n")
         target.write_text(
             body.replace(r"\begin{document}", preamble + r"\begin{document}", 1),
             encoding="utf-8")
