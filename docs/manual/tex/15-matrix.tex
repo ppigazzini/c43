@@ -185,7 +185,7 @@ treatment of the roots, \refan{0031} of the identification.
 \cmdM{tzyx\,$\to$\,$\bar{v}_4$} & compose a 4-element vector from
                $T, Z, Y, X$ \\
 \cmdM{$\bar{v}_4$\,$\to$\,tzyx} & decompose it back to $T, Z, Y, X$ \\
-\cmdM{R$_{Xnn}$$\to$V} & build a vector of $n$ elements, $n$ taken
+\cmdM{R$_{Xnn}\to$V} & build a vector of $n$ elements, $n$ taken
                from $X$, filled from the stack or from an ascending
                register range \\
 \cmdM{V$\to$R$_{nn}$}  & copy the elements of the vector in $X$ out to
@@ -216,7 +216,7 @@ angle tags. Plain untagged coefficients are packed in stack order and
 nothing else happens to them.
 \end{note}
 
-Beyond four coefficients the stack runs out. \cmdM{R$_{Xnn}$$\to$V}
+Beyond four coefficients the stack runs out. \cmdM{R$_{Xnn}\to$V}
 takes the element count from $X$ and then prompts for where to read
 from: answer with $Y$ and it fills from the stack registers above the
 count, which reaches degree six, answer with a numbered register and
