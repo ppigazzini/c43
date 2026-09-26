@@ -28,7 +28,6 @@ if [[ -z $OLD || -z $BUILT ]]; then
 fi
 
 PICTUREENV='(?:picture|DIFnomarkup|tabularx|tabular|longtable|rpncode|example)[\w\d*@]*'
-SAFECMD='cmd,cmdi,cmds,cmdmenu,cmdmenui,cmdmenus,vr,menu,menui,menuat,flag,reg,msg,key,fkey,gkey,mkey,screen'
 
 SCRATCH=$(mktemp -d ${TMPDIR:-/tmp}/manual-redline.XXXXXX)
 # KEEP=1 keeps the temporary tree for a look at the redline source after a failed build.
@@ -46,8 +45,31 @@ cp -R $ROOT/res/fonts $SCRATCH/new/res/
 # `$$' into `${}$', which renders the same, as latexdiff-build.py does. The sources keep what their author wrote.
 perl -pi -e 's/\$\$/\$\{\}\$/g' $SCRATCH/old/docs/manual/tex/*.tex $SCRATCH/new/docs/manual/tex/*.tex
 
+# The safe list is read from the sources rather than kept here, the way latexdiff-build.py reads it: every inline command the new tree defines, in the
+# shared styles or in the document itself, minus the ones this revision introduces, which have no old side. A command latexdiff has not been told about
+# is left outside the markup, so an added call of one prints unmarked -- the one thing an additions-only redline must not do. The hand-written list this
+# replaces knew nothing of \mcmd, \mmenu, \lmenu, \fmenu or \gmenu, which is 136 call-sites in the tutorial pass alone.
+SAFECMD=$(python3 - $ROOT/docs/manual/tools/latexdiff-build.py $SCRATCH/old $SCRATCH/new <<'PYEOF'
+import importlib.util, pathlib, sys
+
+spec = importlib.util.spec_from_file_location("ldb", sys.argv[1])
+ldb = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(ldb)
+old, new = pathlib.Path(sys.argv[2]), pathlib.Path(sys.argv[3])
+tex, sty = "docs/manual/tex", "docs/styles"
+own_new = ldb.defines(sorted((new / tex).glob("*.tex")))
+styles_new = ldb.defines(sorted((new / sty).glob("*.sty")))
+known_old = ldb.defines(sorted((old / sty).glob("*.sty")) + sorted((old / tex).glob("*.tex")))
+fresh = {n for n in own_new if n not in known_old and n not in styles_new}
+safe = ((set(styles_new) | set(own_new) | (set() if styles_new else ldb.SAFE_CORE))
+        - fresh - ldb.UNSAFE_CMDS)
+print(",".join(sorted(safe)))
+PYEOF
+)
+echo "safe commands: $(print -- $SAFECMD | tr ',' '\n' | wc -l)"
+
 TEX=$SCRATCH/new/docs/manual/tex
-latexdiff --flatten --math-markup=off --preamble=$TOOLS/appnote-redline-preamble.tex --append-safecmd=$SAFECMD --config "PICTUREENV=$PICTUREENV" \
+latexdiff --flatten --math-markup=off --preamble=$TOOLS/appnote-redline-preamble.tex --append-safecmd=$SAFECMD --exclude-textcmd=href --config "PICTUREENV=$PICTUREENV" \
   $SCRATCH/old/docs/manual/tex/C47_R47_calc.tex $TEX/C47_R47_calc.tex > $SCRATCH/diff.tex 2> $SCRATCH/latexdiff.log
 
 # The old index keys and the PDF bookmarks, as in latexdiff-build.py: a diff needs no index, and a bookmark is a PDF string that cannot take the colour.

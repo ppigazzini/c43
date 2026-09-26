@@ -699,6 +699,13 @@ def main(argv: list[str] | None = None) -> int:
         diff = tmp / "diff.tex"
         cmd = ["latexdiff", "--flatten", "--type=CFONT", "--math-markup=off",
                f"--append-safecmd={','.join(sorted(safe))}",
+               # A URL is not text. latexdiff marks inside \href's first
+               # argument by default, which writes `\href{\DIFadd{https://…}}`
+               # and takes the closing brace of the second group with it: the
+               # run stops on an input stack overflow, or on a conditional it
+               # never closes. Excluded, the link is taken whole and the words
+               # it shows are still marked.
+               "--exclude-textcmd=href",
                "--config", f"PICTUREENV={PICTURE_ENV}",
                str(old / doc), str(new_doc)]
         print("latexdiff …", flush=True)
