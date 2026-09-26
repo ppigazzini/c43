@@ -655,6 +655,11 @@ def main(argv: list[str] | None = None) -> int:
 
     try:
         old = worktree(args.old, "old")
+        # A document the old revision has not got has nothing to compare
+        # with, and appnote-redline.sh skips it the same way.
+        if not (old / doc).exists():
+            print(f"{doc.name} is not in {args.old}, no diff")
+            return 0
         if args.merge:
             new = worktree(args.old, "new")
             r = run(["git", "-c", "submodule.recurse=false", "merge",

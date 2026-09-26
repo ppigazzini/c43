@@ -153,8 +153,7 @@ list:
 # Named beside a note number, the note rule below writes the redline and this recipe has nothing left to do.
 diff:
 ifeq ($(filter-out diff,$(MAKECMDGOALS)),)
-	@echo "diff: against $(OLD)"
-	@$(MAKE) --no-print-directory -C ../manual diff OLD='$(OLD)'
+	@env -u PAPER $(MAKE) --no-print-directory -C ../manual diff OLD='$(OLD)'
 else
 	@:
 endif
