@@ -992,7 +992,7 @@ void fnSet42Alpha(uint16_t regist) {
 
 void fnSet42AlphaX(uint16_t regist) {
   longInteger_t reg;
-  uint16_t xx;
+  int16_t xx;
 
   if(getRegisterDataType(regist) == dtString) {  // Named variable, created when missing
     xx = indirectAddressing(regist, INDPM_REGISTER, 0, 0, true);
@@ -1006,7 +1006,7 @@ void fnSet42AlphaX(uint16_t regist) {
   }
   longIntegerToInt32(reg, xx);
   if(xx < 0) {
-    xx = 0;
+    xx = NOPARAM; // force out of range 9876
   }
   fnSet42Alpha(xx);
 end:
