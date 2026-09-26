@@ -32,7 +32,8 @@ SHELL := /bin/zsh
 # Only a folder that contains a .ltx can be built, so only those numbers are targets and only those are
 # listed.  The rest of sources/ is the older notes, written in Word and published from there.
 NOTESRC   := $(wildcard sources/AN*_*/*.ltx)
-NOTES     := $(sort $(foreach f,$(NOTESRC),$(firstword $(subst _, ,$(notdir $(patsubst %/,%,$(dir $(f))))))))
+# override, because NOTES=1 on the command line is the redline's comment option and would replace this list.
+override NOTES := $(sort $(foreach f,$(NOTESRC),$(firstword $(subst _, ,$(notdir $(patsubst %/,%,$(dir $(f))))))))
 PUBLISHED := sources/published.tsv
 
 # Which build a note target runs.  A misspelt value stops the run here, before any build starts.
@@ -49,6 +50,25 @@ VARIANT ?=
 # on the command line still overrides the margin.
 ifneq ($(filter stdcrop,$(MAKECMDGOALS)),)
 override VARIANT := crop
+endif
+
+# `diff' named beside a note number writes a redline of each .ltx of that number instead of building it, through the
+# diff target of docs/manual/Makefile.  OLD, MERGE, NEW and NOTES on the command line go down with it:
+#
+#   make AN0025 diff OLD=origin/master    a redline of every .ltx of sources/AN0025_*
+#   make all diff OLD=origin/master       the same for every note this folder can build
+DIFFNOTE := $(if $(filter diff,$(MAKECMDGOALS)),yes)
+
+# `redline' named beside a note number writes the additions-only redline of each .ltx of that number instead: the note as
+# it is now, every insertion since OLD in red, every deletion dropped.  ../tools/appnote-redline.sh builds it, cropped at MARGIN.
+#
+#   make AN0007 redline OLD=origin/master    <published name>_Redline_Crop.pdf for every .ltx of sources/AN0007_*
+REDONLY := $(if $(filter redline,$(MAKECMDGOALS)),yes)
+
+# The older version a redline compares against, when OLD is not given: upstream/master where the checkout has an
+# upstream remote, origin/master where the main repository is origin.
+ifneq ($(filter diff redline,$(MAKECMDGOALS)),)
+OLD ?= $(shell git rev-parse --verify -q upstream/master > /dev/null && echo upstream/master || echo origin/master)
 endif
 
 ifneq ($(filter-out 115 crop,$(VARIANT))$(word 2,$(VARIANT)),)
@@ -110,7 +130,7 @@ define buildnote
 	echo "$(1)$(3): $$built PDF written"
 endef
 
-.PHONY: all list stdcrop $(NOTES)
+.PHONY: all list stdcrop diff redline $(NOTES)
 
 # First, so a bare `make' builds every note.
 all: $(NOTES)
@@ -122,6 +142,26 @@ stdcrop: $(if $(filter-out stdcrop,$(MAKECMDGOALS)),,all)
 
 list:
 	@echo $(NOTES)
+
+# The marked-up build of a note, for review.  The target is the one in docs/manual/Makefile, and make hands every
+# NAME=value on the command line down to it, so `make diff LTX=...' here and in docs/manual are the same run.
+# Named beside a note number, the note rule below writes the redline and this recipe has nothing left to do.
+diff:
+ifeq ($(filter-out diff,$(MAKECMDGOALS)),)
+	@echo "diff: against $(OLD)"
+	@$(MAKE) --no-print-directory -C ../manual diff OLD='$(OLD)'
+else
+	@:
+endif
+
+# Named beside a note number, the note rule below writes the redline.  On its own there is no note to write one of.
+redline:
+ifeq ($(filter-out redline,$(MAKECMDGOALS)),)
+	@echo "redline: name a note number, as make AN0007 redline"
+	@exit 2
+else
+	@:
+endif
 
 # One rule for every note, and VARIANT decides which build it runs.  The screen build takes one window
 # for the whole note, MARGIN at the sides and then top and bottom.  The sides are the tighter pair because a screen is wider than it is tall.  The plain build runs
@@ -143,7 +183,22 @@ list:
 # it is the file to keep in docs/appnotes, and the file to keep beside the .ltx of a source that has
 # no published name.
 $(NOTES):
-ifeq ($(VARIANT),115)
+ifeq ($(REDONLY),yes)
+	@for f in sources/$@_*/*.ltx(N); do \
+	  [[ $$f == *_Diff.ltx ]] && continue; \
+	  base=$${f:t:r}; \
+	  name=$$(awk -F'\t' -v b="$$base" '$$1 == b { print $$2 }' $(PUBLISHED)); \
+	  if [ -z "$$name" ]; then name=$$base; fi; \
+	  echo "$@: $${f:t} against $(OLD)"; \
+	  zsh ../tools/appnote-redline.sh $$f '$(OLD)' $${name}_Redline_Crop.pdf $(MARGIN_MM) || exit 1; \
+	done
+else ifeq ($(DIFFNOTE),yes)
+	@for f in sources/$@_*/*.ltx(N); do \
+	  [[ $$f == *_Diff.ltx ]] && continue; \
+	  echo "$@: $${f:t} against $(OLD)"; \
+	  $(MAKE) --no-print-directory -C ../manual diff LTX=docs/appnotes/$$f OLD='$(OLD)' || exit 1; \
+	done
+else ifeq ($(VARIANT),115)
 	$(call buildnote,$@,build-note-115.sh,$(PAPERSUFFIX)115)
 else ifeq ($(VARIANT),crop)
 	@$(MAKE) $@ VARIANT=

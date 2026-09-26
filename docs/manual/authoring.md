@@ -523,6 +523,50 @@ the c47 repository first. Anything genuinely local — `\R`, the
 `\menuimage` family, the index hooks — belongs in the preamble of
 `tex/C47_R47_calc.tex` instead.
 
+### `make diff` — the changes marked on the page
+
+A merge request reads as a list of diffs over LaTeX source. This is the
+other half of the picture: the document itself, with what goes set in
+red and what comes in green, on the page where it lands.
+
+```sh
+make diff                      # master against your working tree
+make diff MERGE=<branch>       # what merging that branch changes
+make diff OLD=<rev> NEW=<rev>  # any two revisions
+make diff LTX=<path.ltx>       # an application note instead of the manual
+```
+
+`MERGE` is the merge-request view and the one to reach for. It test
+merges the branch onto `OLD` and compares `OLD` with the result, so the
+page shows what the document becomes. A diff against the merge base
+answers a different question, and answers it wrongly wherever master has
+moved in the same files since the branch forked.
+
+It writes `C47_R47_calc_Diff_Crop.pdf` beside the manual. Two things to know
+when reading it: tables come through unmarked, because latexdiff cannot
+mark up a `tabularx` row without losing it, and the diff carries no
+index, because it holds both revisions and so both sets of index keys.
+`tools/latexdiff-build.py` states the rest of the reasoning at the top.
+
+Write maths as the page needs it, adjacent groups included: `$a$$b$`
+keeps maths from adding space where the calculator shows none. The diff
+build post-processes those into `$a${}$b$` in its own temporary copy —
+same rendering, and a form latexdiff can parse.
+
+`LTX` names an application note, which is built the way it publishes,
+by its own `build-note-100.sh` and the same crop, and lands in
+`docs/appnotes` under the note's published name with `_Diff_Crop` on
+it.
+
+CI runs both, so a reviewer does not have to. `docs-manual` builds the
+manual, its crop and the marked-up crop; `docs-appnotes` builds the
+marked-up crop of each note the branch changes, and of no other. Both
+compare against the merge request's target branch, or against the
+default branch on a branch with no merge request, and both are the
+artefacts of the pipeline. A release tag has nothing to compare
+against and gets the plain builds alone. `docs/tools/ci-diff.sh` is
+the whole of it.
+
 ### `make refdb47-check-stamp` — after a firmware bump
 
 `tex/firmware.tex` holds three hand-set macros (`\fwVersion`,

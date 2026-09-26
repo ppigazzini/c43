@@ -1,126 +1,145 @@
-# Build Targets
+# Building the Application Notes
 
-Run every target from inside `docs/appnotes`.
+Run every command below in `docs/appnotes`.
 
 ## Application Notes
 ```
-make                        - Build every note this folder can build, at 100%
-make AN0007                 - Build every .ltx of sources/AN0007_*, at 100%
-make stdcrop                - Every note, the build that publishes
-make AN0007 stdcrop         - One note, the build that publishes
-make list                   - List the note numbers this folder can build
+make                        - Every note, at 100%
+make AN0007                 - Every note in sources/AN0007_*, at 100%
+make stdcrop                - Every note, as it publishes
+make AN0007 stdcrop         - Every note in sources/AN0007_*, as it publishes
+make list                   - The note numbers this folder can build
+make AN0007 redline         - Every note in sources/AN0007_*, new text in red, removals left out; see Redlines
+make AN0007 diff            - Every note in sources/AN0007_*, removals and new text both shown; see Redlines
 ```
 
 ## Options
+`<name>` below is the note's published name, see Published Names.
+
 ```
-stdcrop                     - crop at the margin below; the options that publish, under one word
-VARIANT=crop                - Also write <name>Crop.pdf, cut back to the ink for the screen
-VARIANT=115                 - Also write <name>115.pdf, magnified to 115% on the same paper
+VARIANT=crop                - Also write <name>Crop.pdf, trimmed to the printed content for reading on a screen
+VARIANT=115                 - Also write <name>115.pdf, the type enlarged to 115% on the same paper
 MARGIN=3,5                  - The crop margin in mm, sides then top and bottom; MARGIN=5 is all round
 PAPER=a4                    - Write <name>A4.pdf on A4 paper; PAPER=letter is the default
+stdcrop                     - The options a note publishes with: VARIANT=crop at the default MARGIN
 ```
 
-An option is a word or a `NAME=value` typed after the target. Write as many as the build needs, in any
-order, separated by a space:
+Options go after the command, in any order. Each combination
+writes its own file, so one build never overwrites another. A value not in the table stops the run
+before anything is built.
 
 ```
-make AN0007 stdcrop                     that note, the build that publishes
+make AN0007 stdcrop                     that note, as it publishes
 make AN0007 VARIANT=crop MARGIN=5       that note, cropped at 5 mm all round
-make AN0007 VARIANT=115                 that note, the 115% enlargement
+make AN0007 VARIANT=115                 that note, at 115%
 make AN0020 PAPER=a4                    that note at 100%, on A4
-make AN0023 VARIANT=115 PAPER=a4        that note, the 115% enlargement, on A4
+make AN0023 VARIANT=115 PAPER=a4        that note, at 115%, on A4
 make stdcrop PAPER=a4 MARGIN=5          every note, cropped at 5 mm, on A4
 ```
 
-Each combination writes its own file, so one build never overwrites another. A value that is not in the
-list above stops the run before any build starts.
+- `stdcrop` on its own means every note.
+- `make AN0007` with no option writes the note at 100%, uncropped and without an annex. That file is
+  a working copy.
+- A note publishes on letter paper. `PAPER=a4` keeps the printed area at 6 by 8.5 in, so the lines break
+  in the same places and the page count does not change.
+- `VARIANT=115` is the older enlargement. The paper stays the same size, so the margins run off the sheet.
 
-`stdcrop` is an option word, not a target of its own. Typed alone it means every note.
+## The Crop
+- The crop trims every page to the printed content plus the margin, for reading on a screen.
+- Every page of a note gets the same crop, so the text sits in the same place on every page.
+- A page or two can lose a little at the edge. `../tools/pdfcrop-uniform.py` names them in its report.
+- The uncropped PDF is deleted once it is cropped.
 
-A note publishes at the crop size, under the base name plus `Crop`. `sources/published.tsv` gives the
-base name.
-
-A note that more than one author works on, or is expected to, has no date in its source name. A source
-date goes stale as soon as a second author edits the file, so only the PDF is dated, and that date is the
-date it published. AN0007, AN0023 and AN0031 are written that way.
-
-`make AN0007` with no option after it writes the note at 100%, with no crop and no annex, under the base
-name alone. That file is a working copy.
-
-`VARIANT=crop` is the screen size. The page is cut back to the ink plus 3 mm at the sides and 5 mm top
-and bottom, so a reader who fits the page to the window gets larger text out of the same type. `MARGIN`
-sets those two figures, the sides first.
-
-One window is measured for the whole note, and every page is shown through it. The text therefore sits
-in the same place on every page, and the type is one size throughout. Each note is measured on its own,
-so two notes seldom share a page size.
-
-The top and bottom of the window hold every page's ink. The sides are taken at the 98th percentile, so a
-page or two in a hundred can lose a few points at the edge rather than the whole note standing off to
-make room for them. At least one page is allowed to lose ink, whatever the note length, or a short note
-would take its widest page and trim nothing. The measurer names those pages, and how much each loses, at
-the end of its report.
-
-A note's section numbers sit to the left of the body text. The same width is added on the right, which
-puts equal white each side of the text.
-
-`VARIANT=115` is the older enlargement. The paper size is unchanged and the type is magnified, so the
-margins run off the sheet.
-
-`PAPER=a4` moves the note onto A4. The type block is fixed at 6 by 8.5 in and the margins take up the
-difference between the two sheets, so the lines break in the same places and the page count is the same.
-A note publishes on letter paper.
-
-`../tools/pdfcrop-uniform.py` measures the ink, with Ghostscript.
-
-## An Annex Bound Behind A Note
+## Published Names
 ```
-sources/AN00NN_Slug/<base name>-annex.pdf  - Appended to the Crop PDF, pages unchanged
+sources/published.tsv       - One line per note: its file name, a tab, its published name
+listed                      - The PDF is written in docs/appnotes under the published name
+not listed                  - The PDF is left in the note's folder under the note's file name
 ```
 
-A note that publishes with an annex behind it keeps that annex as a PDF in its own source folder, named
-after the base name with `-annex` on the end. The crop build appends it after the crop, at its own page
-size. AN0023 has one, in both its source folders. A source whose .ltx has `\label{annex1}` contains the annex as a section, and its annex PDF is left out; AN0023 1.2 is written that way.
+- A note publishes as `<published name>Crop.pdf`.
+- The published name is looked up, never worked out from the file name. The AN0032 Template file is
+  dated 2026-07-29, and its published name 2026-08-01.
+- Add a line when a note is added. Edit it when a note is re-dated or re-titled.
+- A note with no line is a technical or internal note.
+- A note that more than one author works on has no date in its file name, because that date is out of
+  date after the second author's first edit. The PDF takes the date it published. AN0007, AN0023 and
+  AN0031 are written that way.
 
-Only the crop build appends it. `make AN0023` writes the 1.0 note alone, 10 pages against the 17 that
-publish. Do not send that file to anyone.
-
-The annex is never rebuilt here. AN0023's annex is a Word document, and only Windows Word exports it
-with the right fonts. Anything else substitutes the font and drops the Greek letters, and reports no
-error. The PDF in the source folder was taken from the previously published PDF by removing the note
-pages from the front. Do the same if the annex is revised, from a PDF that Windows Word wrote.
-
-## Where Each PDF Is Written, And Under What Name
+## An Annex Bound Behind a Note
 ```
-sources/published.tsv       - The table: the .ltx file name, a tab, the base name it takes
-listed in the table         - The PDF is written here, in docs/appnotes, under the table's base name
-not in the table            - The PDF is left beside its own .ltx, under the .ltx name
-redlines                    - Produced separately; the Guide redline belongs in docs/appnotes
+sources/<note's folder>/<published name>-annex.pdf  - Added after the crop, pages unchanged
 ```
 
-The base name is never worked out from the source name. The AN0032 Template is dated 2026-07-29 in its
-source and 2026-08-01 in its base name. Add a line to
-`sources/published.tsv` when a note is added, and edit its line when a note is re-dated or re-titled.
-A source with no line is a technical note or an internal note, and is left in its folder.
+- Only the crop build adds the annex. `make AN0023` writes the 1.0 note alone, 10 pages against the 17
+  that publish. Do not send that file to anyone.
+- Only the older AN0023, in `sources/AN0023_1.0_Elliptical_Functions`, has one. It is a Word export and
+  is never rebuilt here.
+- A note whose `.ltx` has `\label{annex1}` contains its annex as a section, and an annex PDF beside it
+  is left out. The current AN0023 is written that way.
+
+## Redlines
+A redline is a note with its changes against an older version marked on the page. `OLD` names the older
+version. A word after the note number picks the kind:
+
+- `redline` shows the note as it is now, with new text in red and removed text left out.
+- `diff` shows both: removed text on a red background and new text on a green one.
+
+```
+OLD=<version>                                    - The older version: a branch, a commit or a tag
+make AN0007 redline OLD=<version>                - The note in your files now, new text in red
+make AN0025 diff OLD=<version>                   - The note in your files now, against the older version
+make AN0025 diff OLD=<version> MERGE=<branch>    - The note as it becomes when <branch> is merged, against the older version
+make AN0025 diff OLD=<version> NEW=<version>     - The note at version NEW, against the older version
+make AN0025 diff OLD=<version> NOTES=1           - Also a comment in the PDF on each changed paragraph, with the changed LaTeX lines
+make all diff OLD=<version>                      - A redline of every note
+make diff LTX=<path> OLD=<version>               - A redline of one file, named by its path from the top of the repository
+```
+
+Without `OLD=` the older version is `upstream/master`, or `origin/master` where your copy of the
+repository has no `upstream`. The run prints which one it used.
+
+```
+make AN0007 redline                                    AN0007 in your files, new text since master in red
+make AN0007 redline OLD=HEAD                           AN0007 in your files, new text since your last commit in red
+make AN0025 diff OLD=origin/master                     AN0025 in your files, against master
+make AN0025 diff OLD=origin/master MERGE=my-branch     AN0025 once my-branch is merged, against master
+make AN0025 diff OLD=58818cae0^ NEW=58818cae0          the change commit 58818cae0 made; ^ is the commit before it
+make AN0025 diff OLD=origin/master NOTES=1             AN0025 against master, with a comment on each change
+```
+
+- A note number with several notes, such as AN0032, gives one redline for each.
+- A redline is written in `docs/appnotes`, built and cropped as the note publishes. `redline` writes
+  `<published name>_Redline_Crop.pdf` and `diff` writes `<published name>_Diff_Crop.pdf`. Git ignores both.
+- `redline` marks new text in tables too. `diff` leaves tables unmarked.
+- `redline` takes `OLD` only. `MERGE`, `NEW` and `NOTES` belong to `diff`.
+- A redline is always cropped. `VARIANT=` left empty does not give an uncropped one.
+- `make diff LTX=<path>` typed in `docs/manual` writes the same file as `diff` here.
+- GitLab builds a redline of each note a branch changes, in its `docs-appnotes` job.
+- A redline needs `zsh` and `latexdiff`.
+- A redline of the Guide goes in `docs/appnotes`.
+
+Two lines that work as typed. Commit 58818cae0 changed one word of AN0025, "six" to "five" on page 8, and
+`58818cae0^` is the commit before it:
+
+```
+make AN0025 redline OLD=58818cae0^      shows differences in red, not highlighting deletions
+make AN0025 diff OLD=58818cae0^         shows deletions and additions
+```
 
 ## The Build Itself
 ```
-sources/build-note-100.sh   - Three lualatex passes; the build behind every target
-../tools/pdfcrop-uniform.py - The screen crop; one page size for the whole PDF, the same window everywhere
+sources/build-note-100.sh   - Three LuaLaTeX runs; every build uses it
+../tools/pdfcrop-uniform.py - The crop
 ```
 
 ## Notes
-- Every PDF comes from these targets. A raw `lualatex` run is not one.
-- A note number with two source folders, such as AN0023, builds both folders.
-- The source folder is cleaned after each build, so no `.aux`, `.log` or `.toc` file is left in it.
-- Run the target twice after a change to a cross reference or to the table of contents. The script runs
-  lualatex more than once, and a new label can still need a second target run to settle.
-- The crop build leaves one PDF per source. The uncropped file is deleted once it has been cropped,
-  in `docs/appnotes` and in a source folder alike, because the crop is the build that publishes.
+- Every PDF comes from these commands. A PDF from running `lualatex` by hand is not one.
+- A note number with two folders, such as AN0023, builds both.
+- A note's folder is cleaned after each build, so no `.aux`, `.log` or `.toc` file is left in it.
+- After a change to a cross reference or to the table of contents, run the command twice. A new label can
+  need a second run to come out right.
 
-## Writing A Note
-
-The conventions a note shares with the owner's manual are in
-[`../authoring.md`](../authoring.md): sourcing every claim, the naming
-macros of `c47names.sty`, British spelling, and `\enquote{…}` for
-quoted prose. This file covers only the build.
+## Writing a Note
+What a note shares with the owner's manual is in [`../authoring.md`](../authoring.md): a source for every
+claim, the naming macros of `c47names.sty`, British spelling, and `\enquote{…}` for quoted text.
