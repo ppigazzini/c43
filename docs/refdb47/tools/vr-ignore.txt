@@ -1,0 +1,19 @@
+# Whitelist for the \vr{} reports in refdb47-check-commands.py — a
+# variable name the manual writes differently from the firmware, on
+# purpose.
+#
+# One canonicalised form per line (Unicode, post-canonicalisation —
+# what the checker prints in the "→ '...'" suffix). Lines starting
+# with `#` are comments.
+#
+# Two kinds of name are reported. VAR-CMD is the command name of a
+# reserved variable, the soft key that starts its solver: `n` for
+# NPPER, `cp/a` for CPER/a. A program stores to the variable name and
+# not to that one. VAR-NEAR is a name a letter or two from a variable,
+# which is usually a typo. A name the firmware has in no shape is one
+# the author chose, and those are never reported.
+#
+# The file is empty, and that is the normal state. refdb47 carries both
+# names of all seventeen in variables.utf8.tsv, read out of the table
+# gperf turns into reservedRegisterLookup.h, so neither kind of finding
+# rests on a guess.
