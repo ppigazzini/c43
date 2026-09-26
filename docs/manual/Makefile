@@ -94,10 +94,10 @@ SAMPLE  := sampleC47font
 #
 #   VARIANT=       the PDF as LaTeX wrote it (default)
 #   VARIANT=115    also write <name>115.pdf, magnified to 115% about the centre of each page
-#   VARIANT=crop   also write <name>Crop.pdf, cut back to the ink plus MARGIN for the screen
+#   VARIANT=crop   also write <name>_Crop.pdf, cut back to the ink plus MARGIN for the screen
 #   FONT=heros     set the body in TeX Gyre Heros and write <name>Heros.pdf
 #
-# `make pdf VARIANT=crop FONT=heros' writes C47_R47_calcHerosCrop.pdf. Every combination writes its
+# `make pdf VARIANT=crop FONT=heros' writes C47_R47_calcHeros_Crop.pdf. Every combination writes its
 # own file, so one build never overwrites another. A misspelt value stops the run here, before any
 # build starts.
 VARIANT ?=
@@ -311,7 +311,7 @@ refdb47-check-errors:
 
 # The manual with every change between two revisions marked on the page.
 # A merge request reads as a list of source diffs; this is the other half,
-# the document itself with what goes in red and what comes in blue.
+# the document itself with what goes in red and what comes in green.
 #
 #   make diff                      master against the working tree
 #   make diff MERGE=<branch>       what merging that branch changes
@@ -340,6 +340,19 @@ diff:
 	  $(if $(MERGE),--merge '$(MERGE)') $(if $(NEW),--new '$(NEW)') \
 	  $(if $(LTX),--doc '$(LTX)') \
 	  $(if $(NOTES),--notes) $(if $(VARIANT),--variant '$(VARIANT)')
+
+# The additions-only redline: the manual as it is now, every insertion since OLD in red, every deletion dropped. It writes
+# C47_R47_calc_Redline_Crop.pdf. ../tools/manual-redline.sh builds it. OLD left at its default is upstream/master where the
+# checkout has an upstream remote, and origin/master where the main repository is origin.
+#   make redline                   the working tree against that default
+#   make redline OLD=<version>     against a branch, a commit or a tag
+.PHONY: redline
+
+REDLINE_OLD = $(if $(filter file,$(origin OLD)),$(shell git rev-parse --verify -q upstream/master > /dev/null && echo upstream/master || echo origin/master),$(OLD))
+
+redline:
+	@echo "redline: against $(REDLINE_OLD)"
+	@zsh ../tools/manual-redline.sh '$(REDLINE_OLD)' C47_R47_calc_Redline_Crop.pdf $(MARGIN_MM)
 
 # Cross-check tex/firmware.tex (the hand-set \fwVersion / \fwCommit /
 # \fwDate stamped on page 2) against what RefDB47 actually ingested.
@@ -487,7 +500,7 @@ help:
 	@echo '  sampleC47font        build $(SAMPLE).pdf, the calculator glyph sample'
 	@echo '  <target> stdcrop     the build that publishes: crop, TeX Gyre Heros, MARGIN (now $(MARGIN))'
 	@echo '    VARIANT=115        also write <name>115.pdf, magnified to $(SCALE)'
-	@echo '    VARIANT=crop       also write <name>Crop.pdf, cut to the ink plus MARGIN mm (now $(MARGIN))'
+	@echo '    VARIANT=crop       also write <name>_Crop.pdf, cut to the ink plus MARGIN mm (now $(MARGIN))'
 	@echo '    FONT=heros         set the body in TeX Gyre Heros, as <name>Heros.pdf'
 	@echo '                       (e.g. make pdf VARIANT=crop FONT=heros)'
 	@echo '  watch                rebuild on every source change (latexmk -pvc)'

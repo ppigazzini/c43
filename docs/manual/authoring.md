@@ -527,7 +527,7 @@ the c47 repository first. Anything genuinely local — `\R`, the
 
 A merge request reads as a list of diffs over LaTeX source. This is the
 other half of the picture: the document itself, with what goes set in
-red and what comes in blue, on the page where it lands.
+red and what comes in green, on the page where it lands.
 
 ```sh
 make diff                      # master against your working tree
