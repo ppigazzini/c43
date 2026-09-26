@@ -39,8 +39,10 @@ measured on c43 !1906:
   from the new revision instead, so the tables are unmarked and the
   document compiles.
 * **`$$`.** Two adjacent maths groups read as display maths and the
-  parse derails. The sources have none left, but an older revision on
-  the OLD side may, so they are normalised in the temporary checkout.
+  parse derails, taking the brace nesting with it. The sources keep
+  them -- they are how you stop maths adding space the machine does not
+  show -- and the temporary checkout parts them with `${}$`, which
+  renders identically.
 * **the colours.** latexdiff paints the glyphs, and the manual's own
   keycaps, soft keys and screen lines paint themselves, so a changed
   one looks like an unchanged one. The markup is a background tint
@@ -87,11 +89,26 @@ SAFE_CMDS = (
 # `$a$$b$` is two maths groups to a reader and display maths to
 # latexdiff's parser. Fixed in the sources; normalised here for an
 # older revision that still has it.
-DOUBLE_MATHS = [
-    (r"$_{Xnn}$$\to$", r"$_{Xnn}\to$"),
-    (r"$_{nn}$$\to$", r"$_{nn}\to$"),
-    (r"$1 + \bm{i}$$\times$$2$", r"$1 + \bm{i}\times 2$"),
-]
+# `$a$$b$` is two maths groups to a reader and display maths to
+# latexdiff's parser, which loses the brace nesting on it: an `\ann{...}`
+# whose argument holds one came out with half the argument outside the
+# braces, and the build stopped on `Extra }`.
+#
+# Writing `$a${}$b$` instead keeps the two groups exactly as they were --
+# an empty group in text mode contributes nothing, and the two formulas
+# stay separate, so the spacing is unchanged. Measured on the case that
+# broke: 34.048pt either way, where joining the groups into `$ab$` gives
+# 38.492pt, because the operator stops being the first atom of its
+# formula and becomes a binary one.
+#
+# Done here rather than asked of the authors, because the pattern is not
+# an error: it is how you keep maths from adding space where the machine
+# shows none, and the manual and the notes both rely on that.
+#
+# The substitution is textual and would mangle `$$...$$` display maths.
+# Neither document family uses it -- display maths here is `\[...\]` --
+# and a file that did would need this stepped over.
+DOUBLE_MATHS = "${}$"
 
 # One bookmark per changed paragraph, carrying the source of the first
 # change in it. The hook is `\DIFadd` and `\DIFdel`, which is where the
@@ -229,17 +246,16 @@ def repo_root(start: Path) -> Path:
     return Path(out.stdout.strip())
 
 
-def normalise(tex_dir: Path) -> int:
-    """Remove the `$$` adjacency an older revision may still carry."""
+def normalise(tex_dir: Path, pattern: str = "*.tex") -> int:
+    """Part the `$$` adjacencies in a temporary checkout, and count the
+    files touched. The source is left as its author wrote it."""
     n = 0
-    for path in sorted(tex_dir.glob("*.tex")):
+    for path in sorted(tex_dir.glob(pattern)):
         text = path.read_text(encoding="utf-8")
-        before = text
-        for a, b in DOUBLE_MATHS:
-            text = text.replace(a, b)
-        if text != before:
-            path.write_text(text, encoding="utf-8")
-            n += 1
+        if "$$" not in text:
+            continue
+        path.write_text(text.replace("$$", DOUBLE_MATHS), encoding="utf-8")
+        n += 1
     return n
 
 
@@ -365,13 +381,16 @@ def main(argv: list[str] | None = None) -> int:
             new = root                                  # the working tree
 
         # The working tree belongs to whoever is reading the diff, so the
-        # `$$` normalisation is for the temporary checkouts only.
-        if not note:
-            n_old = normalise(old / "docs/manual/tex")
-            n_new = (normalise(new / "docs/manual/tex")
-                     if (args.merge or args.new) else 0)
-            if n_old or n_new:
-                print(f"normalised `$$` in {n_old + n_new} file(s)")
+        # `$$` parting happens in the temporary checkouts only. A note
+        # carries the same pattern for the same reason, so it gets the
+        # same treatment, over its own folder.
+        where, pattern = (("docs/manual/tex", "*.tex") if not note
+                          else (str(doc.parent), "*.ltx"))
+        n_old = normalise(old / where, pattern)
+        n_new = (normalise(new / where, pattern)
+                 if (args.merge or args.new) else 0)
+        if n_old or n_new:
+            print(f"parted `$$` in {n_old + n_new} file(s)")
 
         diff = tmp / "diff.tex"
         cmd = ["latexdiff", "--flatten", "--type=CFONT", "--math-markup=off",
