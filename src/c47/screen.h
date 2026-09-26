@@ -230,6 +230,14 @@
   void     showFunctionName                   (int16_t itm, int16_t delayInMs, const char * arg);
 
   /**
+   * Draws a text in the function name box straight to the LCD and leaves lcd_buffer as it is.
+   * A text too wide for the screen stops where an ellipsis still fits, and the ellipsis ends it. hideFunctionName takes the box down.
+   *
+   * \param[in] str  Text to draw
+   */
+  void     drawFuncName                       (const char *str);
+
+  /**
    * Hides the function name.
    * The function name in the upper left corner of the T register line is hidden
    * and the counter is cleared.
