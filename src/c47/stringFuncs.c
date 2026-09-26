@@ -990,6 +990,29 @@ void fnSet42Alpha(uint16_t regist) {
   }
 }
 
+void fnSet42AlphaX(uint16_t regist) {
+  longInteger_t reg;
+  uint16_t xx;
+
+  if(getRegisterDataType(regist) == dtString) {  // Named variable, created when missing
+    xx = indirectAddressing(regist, INDPM_REGISTER, 0, 0, true);
+    if(xx != FAILED_INDIRECTION) {
+      fnSet42Alpha(xx);
+    }
+    return;
+  }
+  if(!getRegisterAsLongInt(regist, reg, NULL)) {
+    goto end;
+  }
+  longIntegerToInt32(reg, xx);
+  if(xx < 0) {
+    xx = 0;
+  }
+  fnSet42Alpha(xx);
+end:
+  longIntegerFree(reg);
+}
+
 
 void fnGet42Alpha(uint16_t unusedButMandatoryParameter) {
   longInteger_t alphaR;

@@ -2549,6 +2549,7 @@ bool_t isFunctionAllowingNewVariable(uint16_t op) {
     case ITM_FORYX:
     case ITM_FORTOP:
     case ITM_SET_42ALPHA:
+    case ITM_SET_42ALPHAX:
       return true;
 
     default:
