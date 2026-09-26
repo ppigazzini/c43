@@ -161,6 +161,34 @@
 \newcommand{\lsc}[1]{\textls[110]{\MakeUppercase{#1}}}
 
 % ---------------------------------------------------------------------------------------------------
+% Writing about something that is not a calculator command.
+%
+% \cmd{} means "the calculator has this name", and refdb47-check-commands.py reads it that way. A note
+% that writes \cmd{} for a Mathematica function, for the label its own program carries, or for a
+% LaTeX environment claims a firmware name that does not exist -- ten such calls sat in AN0023 alone,
+% unseen because nothing checked a note's names until now.
+%
+% Each of these says which kind it is, and all but \cs render exactly as \cmd does, so no page moves.
+% The naming follows l3doc, which is what the LaTeX team's own documentation uses (\cs{foo} prints the
+% control sequence, \meta{} marks a placeholder); \env and \ltx are taken by amsmath, environ and
+% ltxcmds, hence \lenv.
+%
+%   \cs{authors}                a LaTeX macro, printed with its backslash
+%   \lenv{keying}               a LaTeX environment
+%   \clr{warnink}               a colour name, or a hex value
+%   \cli{make AN0023}           a command line, an option or a file name
+%   \lbl{EllE}                  a label a program in this note creates
+%   \fname{EllipticPi[n,m]}     a function of another system: Mathematica, PARI/GP
+% ---------------------------------------------------------------------------------------------------
+\newcommand{\cs}[1]{\texttt{\textbackslash #1}}
+\newcommand{\lenv}[1]{\texttt{#1}}
+\newcommand{\clr}[1]{\texttt{#1}}
+\newcommand{\cli}[1]{\texttt{#1}}
+\newcommand{\lbl}[1]{\texttt{#1}}
+\newcommand{\fname}[1]{\texttt{#1}}
+
+
+% ---------------------------------------------------------------------------------------------------
 % Palette
 %
 % keyink   the ink everything is printed in: body, headings, rules, keyboard
