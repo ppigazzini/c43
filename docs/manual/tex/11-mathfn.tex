@@ -400,10 +400,10 @@ still run, but newer documentation favours the explicit
 \item the Gudermannian and inverse: \cmd{g$_d$}, \cmd{g\_d$^{-1}$};
 \item Jacobi elliptic functions: \cmd{sn(u,m)}, \cmd{cn(u,m)},
 \cmd{dn(u,m)}, the amplitude \cmd{am(u,m)} (inverse of $F(\phi,m)$);
-\item elliptic integrals: \cmd{K(m)}, \cmd{E(m)}, \cmd{F($\varphi$,m)},
-\cmd{E($\varphi$,m)}, \cmd{$\Pi$(n,m)}, Jacobi Zeta \cmd{Z($\varphi$,m)};
+\item elliptic integrals: \cmd{K(m)}, \cmd{E(m)}, \cmd{F($\phi$,m)},
+\cmd{E($\phi$,m)}, \cmd{$\Pi$(n,m)}, Jacobi Zeta \cmd{Z($\phi$,m)};
 \item the AGM (arithmetic-geometric mean): \cmd{AGM};
-\item Euler's totient \cmd{$\varphi_e$}, prime testing \cmd{PRIME?},
+\item Euler's totient \cmd{ϕⓔ}, prime testing \cmd{PRIME?},
 factorisation \cmd{FACTORS}, \cmd{NEXTP}, \cmd{GCD}, \cmd{LCM},
 \texttt{Fibonacci(n)} (\cmd{FIB}).
 \end{itemize}
@@ -493,13 +493,13 @@ sub-menus of \menu{X.FN}: implemented domain.}
   $m>1$ needs \flag{CPXRES} \\
 \cmd{E(m)} & \menu{Ellipt} & $m\le 1$, real &
   $m>1$ needs \flag{CPXRES} \\
-\cmd{F($\varphi$,m)} & \menu{Ellipt} & $\varphi\in\mathbb{C}$, $m$ real &
+\cmd{F($\phi$,m)} & \menu{Ellipt} & $\varphi\in\mathbb{C}$, $m$ real &
   A real $\varphi$ is read in the current angular mode; a complex result
   from real input needs \flag{CPXRES} \\
-\cmd{E($\varphi$,m)} & \menu{Ellipt} & $\varphi\in\mathbb{C}$, $m$ real &
-  As \cmd{F($\varphi$,m)} \\
-\cmd{Z($\varphi$,m)} & \menu{Ellipt} & $\varphi\in\mathbb{C}$, $m$ real &
-  Jacobi Zeta; as \cmd{F($\varphi$,m)} \\
+\cmd{E($\phi$,m)} & \menu{Ellipt} & $\varphi\in\mathbb{C}$, $m$ real &
+  As \cmd{F($\phi$,m)} \\
+\cmd{Z($\phi$,m)} & \menu{Ellipt} & $\varphi\in\mathbb{C}$, $m$ real &
+  Jacobi Zeta; as \cmd{F($\phi$,m)} \\
 \cmd{$\Pi$(n,m)} & \menu{Ellipt} & $n$ real, $0\le m<1$ &
   A complex $n$ is rejected; a complex result needs \flag{CPXRES} \\
 \cmd{sn(u,m)} & \menu{Ellipt} & $u\in\mathbb{C}$, $m$ real &
@@ -862,7 +862,7 @@ intermediate factors are spilled to a TSV file in the \texttt{DATA/}
 directory.
 \item[\cmd{M.FACT}] multiplies a factorisation matrix back into a
 number, the inverse of \cmd{FACTORS}.
-\item[\cmd{$\varphi_e$}] Euler's totient. Accepts either a long
+\item[\cmd{ϕⓔ}] Euler's totient. Accepts either a long
 integer or a factorisation matrix (the latter is much faster for
 large numbers).
 \item[\cmd{GCD}, \cmd{LCM}] greatest common divisor and least common
