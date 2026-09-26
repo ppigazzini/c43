@@ -46,10 +46,16 @@ measured on c43 !1906:
   keycaps, soft keys and screen lines paint themselves, so a changed
   one looks like an unchanged one. The markup is a background tint
   instead, drawn by lua-ul, which survives a line break.
-* **the naming macros.** Without them in `--append-safecmd`, a deleted
-  `\\vr{PPER/a}` is dropped rather than struck out: the new name shows,
-  the old one silently is not there. They are declared safe, so both
-  sides of a rename appear.
+* **the document's own commands.** Everything the new revision defines,
+  in the shared styles or in the document itself, is declared safe, so
+  latexdiff keeps it inside its markup: a deleted `\\vr{PPER/a}` is
+  struck out rather than dropped, and an added `\\mmenu{HOME}` is a
+  marked cap rather than an unmarked one. The list is read from the
+  sources, not kept by hand.
+* **a command this revision adds.** It has no old side, so latexdiff
+  leaves it outside the markup and it would read as unchanged text.
+  Those calls are wrapped in `\\DIFunknown`, which grounds them in
+  yellow: changed here, and the tool cannot show what.
 * **the index and the bookmarks.** The diff document holds both
   revisions, so it holds the old index keys too, and an old key that
   makeindex cuts in half stops the run. A diff needs no index, so the
@@ -78,25 +84,147 @@ PICTURE_ENV = (
     r"[\w\d*@]*"
 )
 
-# The manual's own naming macros, the whole family of them, taken from
-# c47names.sty and c47design.sty. A command latexdiff has not been told
-# is safe stays *outside* the markup it puts around the words next to
-# it: the run reads `\\mmenu{HOME}\\DIFadd{, }\\mmenu{MyM}`, so the two
-# caps are drawn unmarked and only the comma between them is a change.
-# It also drops the command from a deletion rather than striking it out,
-# which loses the old side of a rename. Declared safe, both sides show
-# and a marked cap is a marked cap.
-SAFE_CMDS = ",".join((
-    "cmd,cmdi,cmds,fcmd,fcmdi,fcmds,gcmd,gcmdi,gcmds",
-    "mcmd,mcmdi,mcmds,pcmd,pcmdi,pcmds,cmdmenu,cmdmenui,cmdmenus",
-    "menu,menui,menus,menuat,menuati,menuats",
-    "fmenu,fmenui,fmenus,gmenu,gmenui,gmenus,lmenu,lmenui,lmenus",
-    "mmenu,mmenui,mmenus,mmenuat,mmenuati,mmenuats",
-    "mmenuatf,mmenuatfi,mmenuatfs,mmenuatg,mmenuatgi,mmenuatgs",
-    "key,fkey,gkey,lkey,mkey,fmkey,gmkey,rmenu,frmenu,grmenu",
-    "via,fvia,gvia,pvia,mvia,mviaf,mviag,mviap,fgpvia",
-    "vr,ann,flag,reg,msg,screen",
-))
+# Safe commands are the ones latexdiff may keep inside its markup. One
+# it has not been told about stays *outside* it -- the run reads
+# `\mmenu{HOME}\DIFadd{, }\mmenu{MyM}`, so the two caps are drawn
+# unmarked and only the comma between them is a change -- and is dropped
+# from a deletion rather than struck out, which loses the old side of a
+# rename.
+#
+# The rule is mechanical, so no list has to be kept by hand: a command
+# the *new* revision defines can run inside the markup on both sides,
+# because the diff document is built from the new tree. One only the old
+# revision had cannot, and stays unsafe, which is exactly why latexdiff
+# drops it instead of stopping on an undefined control sequence.
+#
+# The core below is the floor, for a document built away from the styles.
+SAFE_CORE = frozenset((
+    "cmd,cmdi,cmds,cmdmenu,cmdmenui,cmdmenus,vr,menu,menui,menuat,"
+    "flag,reg,msg,key,fkey,gkey,mkey,screen"
+).split(","))
+
+# Defined in the styles, and still not safe: a switch sets state for what
+# comes after it, and inside \DIFadd that state ends with the markup. A
+# program listing reads a file. \texorpdfstring passes its argument
+# through, so declaring it safe keeps a deleted line live -- and a line
+# this revision deleted may call a command it also deleted, which is an
+# undefined control sequence at build time. Unsafe, latexdiff comments
+# the line out instead, which is what it is for.
+UNSAFE_CMDS = frozenset(
+    "keystyle keyshape rpnheadon rpnheadoff rpnprogram rpncode "
+    "texorpdfstring".split())
+
+_DEFINES = (
+    re.compile(r"\\(?:new|renew|provide)command\*?\s*\{?\\([A-Za-z]+)\}?"
+               r"\s*(?:\[(\d+)\])?\s*(\[)?"),
+    re.compile(r"\\DeclareRobustCommand\*?\s*\{?\\([A-Za-z]+)\}?"
+               r"\s*(?:\[(\d+)\])?\s*(\[)?"),
+)
+
+# A command is safe only if it is inline. One that builds a block or a
+# table row is not: `\revision` is `#1 & #2 & #3 \\`, and markup around
+# a row takes the alignment with it -- the run stopped on `Missing \cr'.
+# The body says which it is, so this is read rather than listed.
+_BLOCK = re.compile(
+    r"\\par\b|\\begin\{|\\item\b|\\\\|&|\\vspace\b|\\hspace\*|"
+    r"\\medskip\b|\\bigskip\b|\\noindent\b|\\clearpage\b|\\newpage\b|"
+    r"\\section\b|\\caption\b|\\centering\b|\\vfill\b|\\tabularnewline\b"
+)
+
+
+def defines(paths) -> dict[str, tuple[int, bool]]:
+    r"""The inline commands the given files define: name -> (arguments,
+    first optional).
+
+    latexdiff's own `\DIF...` are skipped, so a diff source left in the
+    folder by --keep does not read as a definition of them.
+    """
+    found: dict[str, tuple[int, bool]] = {}
+    for path in paths:
+        text = path.read_text(encoding="utf-8", errors="replace")
+        for rx in _DEFINES:
+            for m in rx.finditer(text):
+                name = m.group(1)
+                if name.startswith("DIF"):
+                    continue
+                start = m.end()
+                if m.group(3):          # past the optional argument's default
+                    close = text.find("]", start)
+                    start = start + 1 if close < 0 else close + 1
+                body = text[start:_group(text, start, "{", "}")]
+                if _BLOCK.search(body):
+                    found.pop(name, None)
+                    continue
+                found[name] = (int(m.group(2) or 0), bool(m.group(3)))
+    return found
+
+
+def _group(text: str, i: int, open_c: str, close_c: str) -> int:
+    """Past one {...} (or [...]) starting at or after i; i if there is none."""
+    j = i
+    while j < len(text) and text[j] in " \t\n":
+        j += 1
+    if j >= len(text) or text[j] != open_c:
+        return i
+    depth, j = 1, j + 1
+    while j < len(text) and depth:
+        if text[j] == "\\":
+            j += 2
+            continue
+        if text[j] == open_c:
+            depth += 1
+        elif text[j] == close_c:
+            depth -= 1
+        j += 1
+    return j
+
+
+def flag(text: str, watched: dict[str, tuple[int, bool]]) -> tuple[str, dict]:
+    r"""Wrap each call of a watched command in `\DIFunknown{...}`.
+
+    These are the commands this revision introduces itself, outside the
+    shared styles. latexdiff knows nothing about them, so it leaves them
+    outside its markup: on a changed page they are the one thing that
+    carries no mark, and a reader takes an unmarked word for unchanged.
+    """
+    out: list[str] = []
+    seen: dict[str, int] = {}
+    i, n = 0, len(text)
+    while i < n:
+        if text[i] == "%" and (i == 0 or text[i - 1] != "\\"):
+            j = text.find("\n", i)
+            j = n if j < 0 else j + 1
+            out.append(text[i:j])
+            i = j
+            continue
+        if text[i] != "\\":
+            out.append(text[i])
+            i += 1
+            continue
+        m = re.compile(r"\\([A-Za-z]+)").match(text, i)
+        if not m:
+            out.append(text[i:i + 2])
+            i += 2
+            continue
+        args = watched.get(m.group(1))
+        if args is None:
+            out.append(m.group(0))
+            i = m.end()
+            continue
+        # The arguments travel inside the wrapper. Left outside it, the
+        # command would read its first argument past the closing brace
+        # and the run would stop there.
+        count, optional = args
+        j = m.end()
+        if optional:
+            j = _group(text, j, "[", "]")
+            count -= 1
+        for _ in range(count):
+            j = _group(text, j, "{", "}")
+        out.append("\\DIFunknown{" + text[i:j] + "}")
+        seen[m.group(1)] = seen.get(m.group(1), 0) + 1
+        i = j
+    return "".join(out), seen
 
 # `$a$$b$` is two maths groups to a reader and display maths to
 # latexdiff's parser. Fixed in the sources; normalised here for an
@@ -161,6 +289,13 @@ HIGHLIGHT = r"""%DIF The markup is a background, not a colour on the glyphs.
   \endgroup}
 \renewcommand{\DIFadd}[1]{\DIF@band{DIFaddback}{#1}}
 \renewcommand{\DIFdel}[1]{\DIF@band{DIFdelback}{#1}}
+%DIF A third colour, for a command this revision brings with it. It is
+%DIF new, so latexdiff has nothing to compare it against and leaves it
+%DIF outside the markup: green would claim the tool checked it, and no
+%DIF mark at all would read as unchanged. Yellow says what is true --
+%DIF changed here, and the tool cannot show what.
+\definecolor{DIFunkback}{RGB}{250,232,120}
+\DeclareRobustCommand{\DIFunknown}[1]{\DIF@band{DIFunkback}{#1}}
 %DIF A drawn key or menu box takes the band away twice over: lua-ul
 %DIF steps into the box and paints nothing behind a picture it cannot
 %DIF bracket, and the box then fills its own ground -- white for a key,
@@ -467,9 +602,23 @@ def main(argv: list[str] | None = None) -> int:
         if n_old or n_new:
             print(f"parted `$$` in {n_old + n_new} file(s)")
 
+        # Safe by the rule above: everything the new tree defines, in
+        # the shared styles or in the document itself. `fresh` is what
+        # this revision adds on its own, which stays unsafe and is
+        # marked yellow further down.
+        own_new = defines(f for f in sorted(Path(new / where).glob(pattern))
+                          if f.name != f"{name}{doc.suffix}")
+        styles_new = defines(sorted((new / "docs/styles").glob("*.sty")))
+        known_old = defines(sorted((old / "docs/styles").glob("*.sty"))
+                            + sorted(Path(old / where).glob(pattern)))
+        fresh = {n: a for n, a in own_new.items()
+                 if n not in known_old and n not in styles_new}
+        safe = ((set(styles_new) | set(own_new) | SAFE_CORE)
+                - set(fresh) - UNSAFE_CMDS)
+
         diff = tmp / "diff.tex"
         cmd = ["latexdiff", "--flatten", "--type=CFONT", "--math-markup=off",
-               f"--append-safecmd={SAFE_CMDS}",
+               f"--append-safecmd={','.join(sorted(safe))}",
                "--config", f"PICTUREENV={PICTURE_ENV}",
                str(old / doc), str(new_doc)]
         print("latexdiff …", flush=True)
@@ -479,6 +628,14 @@ def main(argv: list[str] | None = None) -> int:
             print("ERROR: latexdiff failed", file=sys.stderr)
             return 1
         body = diff.read_text(encoding="utf-8")
+        if fresh:
+            head, sep, text = body.partition(r"\begin{document}")
+            text, flagged = flag(text, fresh)
+            body = head + sep + text
+            if flagged:
+                print("yellow, the commands this revision brings: "
+                      + ", ".join(f"\\{n} ×{c}"
+                                  for n, c in sorted(flagged.items())))
         # Counted in the document, not in the preamble latexdiff writes:
         # that defines the same six macros, so two identical revisions
         # came out as eight spans.
