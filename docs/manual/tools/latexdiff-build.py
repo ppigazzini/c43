@@ -308,6 +308,16 @@ HIGHLIGHT = r"""%DIF The markup is a background, not a colour on the glyphs.
 %DIF
 %DIF lua-ul does it and survives a line break, which \colorbox does not.
 %DIF It needs luacolor, and says so rather than degrading.
+%DIF Deleted text can call a command the new tree has no package for:
+%DIF \bm, where the old revision loaded bm and this one does not. The
+%DIF definition cannot come back the way a deleted command's own one
+%DIF does -- it lives in a package that is not here -- so a stub keeps
+%DIF the run going and the deletion legible. \providecommand touches
+%DIF nothing where the package is loaded after all.
+\AtBeginDocument{%
+  \providecommand{\boldsymbol}[1]{\mathbf{#1}}%
+  \providecommand{\bm}[1]{\boldsymbol{#1}}%
+}
 \usepackage{luacolor}
 \usepackage{lua-ul}
 \definecolor{DIFaddback}{RGB}{205,240,205}
@@ -705,8 +715,21 @@ def main(argv: list[str] | None = None) -> int:
             sorted((old / "docs/styles").glob("*.sty"))
             + sorted(Path(old / where).glob(pattern)),
             set(known_old) - set(styles_new) - set(own_new))
-        removed = {n: t for n, t in removed.items()
-                   if not any(f"\\{other}" in t for other in removed if other != n)}
+        # A restored definition may call another restored one -- \mmenu
+        # is \cnameindexmenumenu plus \rmenu, and a revision that adds
+        # the family adds all three. TeX resolves a name when it is used,
+        # not when it is defined, so they may come back together. What
+        # cannot come back is a definition calling a *local* command that
+        # neither tree has: an application note's \renewcommand of a
+        # shared name reaches for the note's own macros, and the manual
+        # has none of them.
+        known_now = set(styles_new) | set(own_new)
+        removed = {
+            n: t for n, t in removed.items()
+            if all(called in removed or called in known_now
+                   or called not in known_old
+                   for called in re.findall(r"\\([A-Za-z@]+)", t))
+        }
         # The core is the floor only where the new tree has no styles: with
         # them, a core command the styles no longer define stays unsafe unless
         # its definition came back above, or a deleted call of it is kept live
