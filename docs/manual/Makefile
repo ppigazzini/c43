@@ -335,24 +335,32 @@ refdb47-check-errors:
 
 OLD ?= upstream/master
 
+# Both review builds, diff and redline, take the options of the build they review: FONT, PAPER, VARIANT, MARGIN and SCALE, and the same suffixes in
+# the file name. VARIANT left out is crop, the size a review reads at, and VARIANT= given empty is the plain build. PAPER goes on only when it is given,
+# so a note keeps its own default, letter. OLD left at its default is upstream/master where the checkout has an upstream remote, and origin/master
+# where the main repository is origin.
+REVIEW_VARIANT = $(if $(filter file undefined,$(origin VARIANT)),crop,$(VARIANT))
+REVIEW_TAIL    = $(SUFFIX)$(if $(filter crop,$(REVIEW_VARIANT)),_Crop,$(if $(filter 115,$(REVIEW_VARIANT)),115))
+REVIEW_OLD     = $(if $(filter file,$(origin OLD)),$(shell git rev-parse --verify -q upstream/master > /dev/null && echo upstream/master || echo origin/master),$(OLD))
+
 diff:
-	@python3 tools/latexdiff-build.py --old '$(OLD)' \
+	@echo "diff: against $(REVIEW_OLD)"
+	@python3 tools/latexdiff-build.py --old '$(REVIEW_OLD)' \
 	  $(if $(MERGE),--merge '$(MERGE)') $(if $(NEW),--new '$(NEW)') \
 	  $(if $(LTX),--doc '$(LTX)') \
-	  $(if $(NOTES),--notes) $(if $(VARIANT),--variant '$(VARIANT)')
+	  $(if $(NOTES),--notes) --variant '$(REVIEW_VARIANT)' --font '$(FONT)' \
+	  $(if $(filter-out file,$(origin PAPER)),--paper '$(PAPER)')
 
 # The additions-only redline: the manual as it is now, every insertion since OLD in red, every deletion dropped. It writes
-# C47_R47_calc_Redline_Crop.pdf. ../tools/manual-redline.sh builds it. OLD left at its default is upstream/master where the
-# checkout has an upstream remote, and origin/master where the main repository is origin.
-#   make redline                   the working tree against that default
+# C47_R47_calc_Redline_Crop.pdf, with Heros, Letter or 115 in the name as `make pdf' puts them. ../tools/manual-redline.sh builds it.
+#   make redline                   the working tree against the default OLD
 #   make redline OLD=<version>     against a branch, a commit or a tag
 .PHONY: redline
 
-REDLINE_OLD = $(if $(filter file,$(origin OLD)),$(shell git rev-parse --verify -q upstream/master > /dev/null && echo upstream/master || echo origin/master),$(OLD))
-
 redline:
-	@echo "redline: against $(REDLINE_OLD)"
-	@zsh ../tools/manual-redline.sh '$(REDLINE_OLD)' C47_R47_calc_Redline_Crop.pdf $(MARGIN_MM)
+	@echo "redline: against $(REVIEW_OLD)"
+	@zsh ../tools/manual-redline.sh '$(REVIEW_OLD)' C47_R47_calc_Redline$(REVIEW_TAIL).pdf \
+	  VARIANT='$(REVIEW_VARIANT)' FONT='$(FONT)' PAPER='$(PAPER)' MARGIN='$(MARGIN)' SCALE='$(SCALE)'
 
 # Cross-check tex/firmware.tex (the hand-set \fwVersion / \fwCommit /
 # \fwDate stamped on page 2) against what RefDB47 actually ingested.
