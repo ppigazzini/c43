@@ -2305,6 +2305,9 @@ bool_t nimWhenButtonPressed = false;                  //PHM eRPN 2021-07
           }
         }
       }
+      else {
+        hideFunctionName();                       // the program step SST or BST displays while the key is down
+      }
 
       if(programRunStop == PGM_SINGLE_STEP) {     // Key pressed was SST
         programRunStop = PGM_STOPPED;

@@ -29,7 +29,6 @@ piece of text **is**, leaving each tree to decide how it looks.
 * `\cmd{X}`: the catalog or PEM identifier, the form `rejig` round-trips.
 * `\cmdmenu{X}`: the on-screen soft-key label, often shorter:
   `\cmd{ASSIGN}` for the catalog name, `\cmdmenu{ASN}` for the key.
-* `\cmdM{$…$}`: the same for a maths argument.
 * `\menu{X}`, `\flag{X}`, `\vr{X}`, `\key{X}` and the shift forms for
   menus, flags, variables and keys. `\cmd`, `\cmdmenu`, `\menu`,
   `\flag` and the key macros are each validated against RefDB47, in
