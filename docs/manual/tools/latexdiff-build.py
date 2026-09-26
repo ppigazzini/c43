@@ -202,6 +202,15 @@ def flag(text: str, watched: dict[str, tuple[int, bool]]) -> tuple[str, dict]:
             out.append(text[i])
             i += 1
             continue
+        # Inside \DIFadd or \DIFdel the call is marked already: a
+        # wrapper there would ground it twice and, since a note keeps
+        # the source of what it marks, would show up in the note text.
+        marked = re.compile(r"\\DIF(?:add|del)\{").match(text, i)
+        if marked:
+            j = _group(text, marked.end() - 1, "{", "}")
+            out.append(text[i:j])
+            i = j
+            continue
         m = re.compile(r"\\([A-Za-z]+)").match(text, i)
         if not m:
             out.append(text[i:i + 2])
@@ -394,6 +403,12 @@ NOTES = r"""%DIF One note per changed paragraph, holding the source diff of that
     \endgroup
   \fi}
 \renewcommand{\DIFadd}[1]{\DIF@collect{+}{#1}\DIF@origadd{#1}}
+%DIF A command this revision brings is an addition that never reaches
+%DIF \DIFadd -- latexdiff leaves it outside -- and a list item whose
+%DIF whole new side is one such call had a note with the old text and
+%DIF nothing new. It is collected here, so the note holds both sides.
+\let\DIF@origunknown\DIFunknown
+\renewcommand{\DIFunknown}[1]{\DIF@collect{+}{#1}\DIF@origunknown{#1}}
 \renewcommand{\DIFdel}[1]{\DIF@collect{-}{#1}\DIF@origdel{#1}}
 %DIF A float variant sits in a caption, a moving argument, and a note
 %DIF written from there stops the run. Those keep the colour and take no
