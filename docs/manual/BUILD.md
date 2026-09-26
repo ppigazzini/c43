@@ -88,13 +88,13 @@ make diff OLD=<version> NOTES=1           - Also a comment in the PDF on each ch
 make diff OLD=<version> LTX=<path>        - A redline of an application note instead, see docs/appnotes/BUILD.md
 ```
 
-Without `OLD=`, `make redline` compares against `upstream/master`, or `origin/master` where your copy of
-the repository has no `upstream`, and prints which one it used. `make diff` compares against
-`upstream/master` only, so where the main repository is called `origin`, write `OLD=origin/master`.
+Without `OLD=`, both compare against `upstream/master`, or `origin/master` where your copy of the
+repository has no `upstream`, and print which one they used.
 
 ```
 make redline                                    the manual in your files, new text since master in red
 make redline OLD=HEAD                           the manual in your files, new text since your last commit in red
+make redline FONT=heros PAPER=letter            the same in TeX Gyre Heros, on letter paper
 make diff OLD=origin/master                     the manual in your files, against master
 make diff OLD=origin/master MERGE=my-branch     the manual once my-branch is merged, against master
 make diff OLD=a80509068^ NEW=a80509068          the change commit a80509068 made; ^ is the commit before it
@@ -106,7 +106,9 @@ make diff OLD=origin/master NOTES=1             the manual against master, with 
   Git ignores both.
 - Tables are not marked, and neither kind has an index.
 - `make redline` takes `OLD` only. `MERGE`, `NEW` and `NOTES` belong to `make diff`.
-- A redline is always cropped. `VARIANT=` left empty does not give an uncropped one.
+- Both take the options of `make pdf`, `VARIANT`, `FONT`, `PAPER`, `MARGIN` and `SCALE`, and add the same
+  to the file name, as `C47_R47_calc_RedlineHerosLetter115.pdf`. Without `VARIANT` the file is cropped.
+  `VARIANT=` left empty gives the uncropped one.
 - GitLab builds a redline of the manual on a branch and in a merge request, in its `docs-manual` job.
 
 Two lines that work as typed. Commit a80509068 added a "C47 difference" box to the stopwatch chapter, on

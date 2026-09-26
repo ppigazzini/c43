@@ -70,6 +70,7 @@ a tool is missing.
 from __future__ import annotations
 
 import argparse
+import os
 import re
 import shutil
 import subprocess
@@ -159,6 +160,34 @@ def defines(paths) -> dict[str, tuple[int, bool]]:
     return found
 
 
+def definitions(paths, names: set[str]) -> dict[str, str]:
+    r"""The `\newcommand` line that defines each of `names`, as written.
+
+    A `\renewcommand` is not read: the one an application note makes of
+    a shared command calls the note's own commands, which the manual has
+    not got, and a `\renewcommand` of something undefined stops the run
+    in any case.
+    """
+    found: dict[str, str] = {}
+    first = re.compile(r"\\(?:new|provide)command\*?\s*\{?\\([A-Za-z]+)\}?"
+                       r"\s*(?:\[(\d+)\])?\s*(\[)?")
+    for path in paths:
+        text = path.read_text(encoding="utf-8", errors="replace")
+        for m in first.finditer(text):
+            name = m.group(1)
+            if name not in names or name in found:
+                continue
+            start = m.end()
+            if m.group(3):
+                close = text.find("]", start)
+                start = start + 1 if close < 0 else close + 1
+            end = _group(text, start, "{", "}")
+            if end > start:
+                found[name] = (text[m.start():end]
+                               .replace("\\newcommand", "\\providecommand", 1))
+    return found
+
+
 def _group(text: str, i: int, open_c: str, close_c: str) -> int:
     """Past one {...} (or [...]) starting at or after i; i if there is none."""
     j = i
@@ -200,6 +229,15 @@ def flag(text: str, watched: dict[str, tuple[int, bool]]) -> tuple[str, dict]:
         if text[i] != "\\":
             out.append(text[i])
             i += 1
+            continue
+        # Inside \DIFadd or \DIFdel the call is marked already: a
+        # wrapper there would ground it twice and, since a note keeps
+        # the source of what it marks, would show up in the note text.
+        marked = re.compile(r"\\DIF(?:add|del)\{").match(text, i)
+        if marked:
+            j = _group(text, marked.end() - 1, "{", "}")
+            out.append(text[i:j])
+            i = j
             continue
         m = re.compile(r"\\([A-Za-z]+)").match(text, i)
         if not m:
@@ -393,6 +431,12 @@ NOTES = r"""%DIF One note per changed paragraph, holding the source diff of that
     \endgroup
   \fi}
 \renewcommand{\DIFadd}[1]{\DIF@collect{+}{#1}\DIF@origadd{#1}}
+%DIF A command this revision brings is an addition that never reaches
+%DIF \DIFadd -- latexdiff leaves it outside -- and a list item whose
+%DIF whole new side is one such call had a note with the old text and
+%DIF nothing new. It is collected here, so the note holds both sides.
+\let\DIF@origunknown\DIFunknown
+\renewcommand{\DIFunknown}[1]{\DIF@collect{+}{#1}\DIF@origunknown{#1}}
 \renewcommand{\DIFdel}[1]{\DIF@collect{-}{#1}\DIF@origdel{#1}}
 %DIF A float variant sits in a caption, a moving argument, and a note
 %DIF written from there stops the run. Those keep the colour and take no
@@ -418,6 +462,8 @@ PREAMBLE = r"""%DIF the diff holds both revisions, so it holds the old index key
 \renewcommand{\cnameindexmenuname}[1]{}
 \makeatother
 %DIF the markup reaches section titles, and a bookmark is a PDF string.
+%DIF A document without hyperref has no bookmarks, and no such command.
+\providecommand{\pdfstringdefDisableCommands}[1]{}
 \pdfstringdefDisableCommands{%
   \def\DIFadd#1{#1}\def\DIFdel#1{}%
   \def\DIFaddbegin{}\def\DIFaddend{}\def\DIFdelbegin{}\def\DIFdelend{}%
@@ -429,9 +475,10 @@ PREAMBLE = r"""%DIF the diff holds both revisions, so it holds the old index key
 MANUAL = "docs/manual/tex/C47_R47_calc.tex"
 
 
-def run(cmd: list[str], cwd: Path | None = None, quiet: bool = True):
+def run(cmd: list[str], cwd: Path | None = None, quiet: bool = True,
+        env: dict | None = None):
     return subprocess.run(
-        cmd, cwd=cwd, text=True,
+        cmd, cwd=cwd, text=True, env=env,
         stdout=subprocess.PIPE if quiet else None,
         stderr=subprocess.PIPE if quiet else None,
     )
@@ -470,19 +517,24 @@ def published_name(root: Path, doc: Path) -> str:
     return doc.stem
 
 
-def build_note(root: Path, doc: Path, name: str, variant: str) -> tuple[int, Path, str]:
+def build_note(root: Path, doc: Path, name: str, variant: str,
+               paper: str) -> tuple[int, Path, str]:
     """Build one note in `root` and return (exit code, the PDF, its pages).
 
     The note's own build, not a second one written here:
     build-note-100.sh is what publishes a note, and it stops on a LaTeX
-    error and on a character the font does not have. The crop is the
-    Makefile's, at the same 3 mm and 5 mm.
+    error and on a character the font does not have. The options are the
+    ones docs/appnotes/Makefile takes, with its names: A4 after the
+    published name for PAPER=a4, 115 for VARIANT=115 at 1.15, and the crop
+    at MARGIN, 3 mm and 5 mm unless given.
     """
     folder = root / doc.parent
-    pub = published_name(root, doc) + "_Diff"
-    pdf = root / "docs/appnotes" / f"{pub}.pdf"
-    r = run(["zsh", "../build-note-100.sh", f"{name}.ltx", f"../../{pub}.pdf"],
-            cwd=folder)
+    pub = published_name(root, doc) + "_Diff" + ("A4" if paper == "a4" else "")
+    stem = pub + ("115" if variant == "115" else "")
+    pdf = root / "docs/appnotes" / f"{stem}.pdf"
+    scale = ["1.15"] if variant == "115" else []
+    r = run(["zsh", "../build-note-100.sh", f"{name}.ltx", f"../../{stem}.pdf"]
+            + scale, cwd=folder, env=dict(os.environ, PAPER=paper))
     if r.returncode or not pdf.exists():
         print(f"ERROR: the note did not build\n{r.stdout}{r.stderr}",
               file=sys.stderr)
@@ -492,8 +544,9 @@ def build_note(root: Path, doc: Path, name: str, variant: str) -> tuple[int, Pat
     if variant != "crop":
         return 0, pdf, pages
     cropped = pdf.with_name(f"{pub}_Crop.pdf")
+    margin = os.environ.get("MARGIN", "3,5").split(",")
     c = run(["python3", str(root / "docs/tools/pdfcrop-uniform.py"),
-             str(pdf), str(cropped), "3", "5"])
+             str(pdf), str(cropped)] + margin)
     if c.returncode or not cropped.exists():
         print(f"ERROR: the crop failed\n{c.stdout}{c.stderr}", file=sys.stderr)
         return 1, pdf, pages
@@ -523,6 +576,12 @@ def main(argv: list[str] | None = None) -> int:
                         "margins of a printed page are in the way, so the "
                         "crop is the one worth keeping. Pass an empty value "
                         "for the uncropped PDF")
+    p.add_argument("--font", default="",
+                   help="passed to the manual's build, as FONT= is: heros sets "
+                        "the body in TeX Gyre Heros and puts Heros in the name")
+    p.add_argument("--paper", default=None,
+                   help="passed to the build, as PAPER= is (default: a4 for the "
+                        "manual, letter for a note)")
     p.add_argument("--notes", action="store_true",
                    help="a note per changed paragraph, holding its source diff")
     p.add_argument("--keep", action="store_true",
@@ -613,8 +672,29 @@ def main(argv: list[str] | None = None) -> int:
                             + sorted(Path(old / where).glob(pattern)))
         fresh = {n: a for n, a in own_new.items()
                  if n not in known_old and n not in styles_new}
-        safe = ((set(styles_new) | set(own_new) | SAFE_CORE)
+        # The other end of the same question: a command this revision
+        # deletes is undefined in the tree the diff is built from, so
+        # latexdiff comments the deleted line out and the page shows the
+        # new side alone -- a rename reads as a plain addition, and the
+        # note for it holds one half. Its own definition comes back in
+        # the preamble, which is enough to run it inside the markup, as
+        # long as it does not call something else that went with it.
+        removed = definitions(
+            sorted((old / "docs/styles").glob("*.sty"))
+            + sorted(Path(old / where).glob(pattern)),
+            set(known_old) - set(styles_new) - set(own_new))
+        removed = {n: t for n, t in removed.items()
+                   if not any(f"\\{other}" in t for other in removed if other != n)}
+        # The core is the floor only where the new tree has no styles: with
+        # them, a core command the styles no longer define stays unsafe unless
+        # its definition came back above, or a deleted call of it is kept live
+        # and is undefined at build time.
+        safe = ((set(styles_new) | set(own_new) | set(removed)
+                 | (set() if styles_new else SAFE_CORE))
                 - set(fresh) - UNSAFE_CMDS)
+        if removed:
+            print("restored, the commands this revision deletes: "
+                  + ", ".join(f"\\{n}" for n in sorted(removed)))
 
         diff = tmp / "diff.tex"
         cmd = ["latexdiff", "--flatten", "--type=CFONT", "--math-markup=off",
@@ -648,6 +728,10 @@ def main(argv: list[str] | None = None) -> int:
         # an old preamble. The figures and tex/programs go the same way.
         target = new / doc.with_name(f"{name}{doc.suffix}")
         preamble = PREAMBLE + HIGHLIGHT + (NOTES if args.notes else "")
+        if removed:
+            preamble += ("%DIF The commands this revision deletes, defined as the\n"
+                         "%DIF old revision had them, so a deleted line still runs.\n"
+                         + "\n".join(removed[n] for n in sorted(removed)) + "\n")
         target.write_text(
             body.replace(r"\begin{document}", preamble + r"\begin{document}", 1),
             encoding="utf-8")
@@ -655,7 +739,8 @@ def main(argv: list[str] | None = None) -> int:
 
         print(f"{marks} markup spans; building {name} …", flush=True)
         if note:
-            code, pdf, pages = build_note(new, doc, name, args.variant)
+            code, pdf, pages = build_note(new, doc, name, args.variant,
+                                          args.paper or "letter")
             if code:
                 return code
             out = here.parent / "appnotes" / pdf.name
@@ -665,9 +750,9 @@ def main(argv: list[str] | None = None) -> int:
                 if stale.suffix != ".tex":
                     stale.unlink()
             (build_dir / f"{name}.pdf").unlink(missing_ok=True)
-            make_args = ["make", "pdf", f"DOC={name}"]
-            if args.variant:
-                make_args.append(f"VARIANT={args.variant}")
+            paper = args.paper or "a4"
+            make_args = ["make", "pdf", f"DOC={name}", f"VARIANT={args.variant}",
+                         f"FONT={args.font}", f"PAPER={paper}"]
             build = run(make_args, cwd=build_dir)
             log = build_dir / "tex" / f"{name}.log"
             pages = ""
@@ -686,9 +771,14 @@ def main(argv: list[str] | None = None) -> int:
             # C47_R47_calc_Diff_Crop.pdf: one underscore before each suffix,
             # the same rule twice rather than a spelling of its own. Older
             # checkouts crop without the underscore, and are accepted.
-            built = name + ("_Crop" if args.variant == "crop" else "")
+            # FONT and PAPER put Heros and Letter in the job name, as they do
+            # for `make pdf', and VARIANT=115 adds 115.
+            job = (name + ("Heros" if args.font else "")
+                   + ("Letter" if paper == "letter" else ""))
+            tail = {"crop": "_Crop", "115": "115"}.get(args.variant, "")
+            built = job + tail
             if not (build_dir / f"{built}.pdf").exists():
-                built = name + ("Crop" if args.variant == "crop" else "")
+                built = job + ("Crop" if args.variant == "crop" else tail)
             pdf = build_dir / f"{built}.pdf"
             out = here / pdf.name
         if pdf != out:
