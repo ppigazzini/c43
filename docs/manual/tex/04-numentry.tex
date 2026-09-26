@@ -89,9 +89,9 @@ practical:
 
 \noindent\texttt{50.\ x!}\quad gives the same value but as a real in
 scientific notation (rounded to 34 significant digits), displaying as
-approximately \texttt{3.041\,409$\times$10$^{64}$}.
+approximately \shows{3.041\,409{\times}10^{64}}.
 
-\noindent\texttt{50 x! 49 x! /}\quad gives the long integer $50$, not
+\noindent\texttt{50 x! 49 x! /}\quad gives the long integer \shows{50}, not
 $50.000\ldots$.
 \end{example}
 
@@ -230,8 +230,8 @@ For the typical Indian number system \enquote{\,12,34,567} set
 
 \cmdi{IPGRP1x}{IPGRP1x\,$n$} keeps a lone leading digit in the first group:
 when the integer part has one digit more than that group and the digit is
-$n$ or smaller, no separator is set, so \texttt{1\,234} displays as
-\texttt{1234}. With $n=9$, which the \texttt{S.USA} preset sets, every
+$n$ or smaller, no separator is set, so \shows{1\,234} displays as
+\shows{1234}. With $n=9$, which the \texttt{S.USA} preset sets, every
 four-digit number is unbroken, and $0$, the default, turns it off.
 \end{tip}
 
@@ -260,7 +260,7 @@ The same glyphs are available for the integer part (via the
 
 In R47, every real number on the stack carries an \emph{angular display
 mode (ADM) tag} when it represents an angle. The \cmd{TYPE} command
-returns \texttt{1.0} through \texttt{1.5} for plain real, multiples of
+returns \shows{1.0} through \shows{1.5} for plain real, multiples of
 $\pi$, sexagesimal D.M.S, degrees, gradians, and radians respectively.
 The current ADM (set from \texttt{TRG\_R47} menu, or the \cmd{DRG}
 cycle on \key{DRG}) is applied to \emph{untagged} numbers; tagged
@@ -279,7 +279,7 @@ gives a value in degrees:
 \begin{example}
 With ADM = \cmd{RAD}: \\
 30 \cmdmenu{$\Rightarrow$DEG}\mvia{\gkey{TRG}}{\fkey{F1}} \fkey{SIN} \\
-gives $0.5$. The \cmd{$\Rightarrow$DEG} verb tags the $30$ on the stack
+gives \shows{0.5}. The \cmd{$\Rightarrow$DEG} verb tags the $30$ on the stack
 as a degree value, so \cmd{SIN} interprets it correctly even though
 the global mode is radians. The tag persists across stores and recalls.
 \end{example}
@@ -345,8 +345,8 @@ For the gory details, see \refan{0014}.
 \item For \cmd{SIG}: $n+1$ significant digits.
 \item For \cmd{ALL}: the maximum number of trailing zeros allowed
 before falling back to a more compact format. The default is 3, which
-means a real \texttt{1.0000} is displayed as \texttt{1.000\,0} but
-\texttt{1.00000} switches to scientific to avoid an excess of zeros.
+means a real \shows{1.0000} is displayed as \shows{1.000\,0} but
+\shows{1.00000} switches to scientific to avoid an excess of zeros.
 \item For \cmd{UNIT}: $n+1$ significant digits, but with the exponent
 expressed as an SI prefix.
 \end{itemize}
@@ -396,7 +396,7 @@ to \cmdi{ENG}{ENG\,4}: \texttt{3.1416E0}. Switch to \cmdi{UNIT}{UNIT\,4}:
 Set \cmdi{ALL}{ALL\,3}, then enter \texttt{0.1 ENTER 0.2 +}:
 
 \begin{example}
-\noindent The visible result is \texttt{0.3} --- but only because
+\noindent The visible result is \shows{0.3} --- but only because
 of internal rounding to 34 digits. \cmd{SHOW} reveals
 \texttt{0.300\,000\,000\,000\,000\,000\,000\,000\,000\,000\,000\,0},
 i.e.\ the result \emph{is} exactly $0.3$.
