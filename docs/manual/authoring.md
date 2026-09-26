@@ -548,10 +548,10 @@ mark up a `tabularx` row without losing it, and the diff carries no
 index, because it holds both revisions and so both sets of index keys.
 `tools/latexdiff-build.py` states the rest of the reasoning at the top.
 
-`$a$$b$` needs no avoiding. Two adjacent maths groups stop maths from
-adding space where the calculator shows none, and latexdiff cannot read
-them — so the diff build parts them with `${}$` in its own temporary
-copy, which renders identically. The sources keep what you wrote.
+Write maths as the page needs it, adjacent groups included: `$a$$b$`
+keeps maths from adding space where the calculator shows none. The diff
+build post-processes those into `$a${}$b$` in its own temporary copy —
+same rendering, and a form latexdiff can parse.
 
 `LTX` names an application note, which is built the way it publishes,
 by its own `build-note-100.sh` and the same crop, and lands in

@@ -38,11 +38,10 @@ measured on c43 !1906:
   stops. The environments listed in PICTUREENV below are taken whole
   from the new revision instead, so the tables are unmarked and the
   document compiles.
-* **`$$`.** Two adjacent maths groups read as display maths and the
-  parse derails, taking the brace nesting with it. The sources keep
-  them -- they are how you stop maths adding space the machine does not
-  show -- and the temporary checkout parts them with `${}$`, which
-  renders identically.
+* **`$$`.** Adjacent maths groups are post-processed into `$a${}$b$`
+  in the temporary checkout: same rendering, and a form latexdiff can
+  parse. Left as they are, they read as display maths and the parse
+  derails, taking the brace nesting with it.
 * **the colours.** latexdiff paints the glyphs, and the manual's own
   keycaps, soft keys and screen lines paint themselves, so a changed
   one looks like an unchanged one. The markup is a background tint
