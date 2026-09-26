@@ -55,9 +55,9 @@ two flags are mutually exclusive.
 On dual-shift R47 hardware, ensure \flag{KEY.LP} is set so a
 long-press of \gkey{} gets you there.
 
-\paragraph{Redefine the \texttt{$\Sigma$+} key for fraction toggling
+\paragraph{Redefine the \texttt{$\Sigma+$} key for fraction toggling
 in normal mode.} \gkey{KEYS} \texttt{$\to$+NRM}, find
-\cmd{a b/c}, assign. Original \cmdM{$\Sigma$+} is reachable
+\cmd{a b/c}, assign. Original \cmd{$\Sigma+$} is reachable
 via \menuat{STAT}{F1}.
 
 \paragraph{Hide demo content.}
@@ -177,7 +177,7 @@ Conversions          & destination on key & \cmd{CONVⓗⓟ} clear (source on ke
 Fractions            & off                & \cmd{IRFRAC}, \cmd{PROPFR}, \cmd{DENANY}, \cmdi{DMX}{DMX\,12} \\
 Number range         & $\pm 6145$         & $\pm 6143$ \\
 Tiny numbers         & shown to last digit & \cmdi{HIDE}{HIDE\,31} ($\le 10^{-31}$ shows as $\approx 0$) \\
-Long-integer font    & large              & small (42-digit width); \cmdM{d$\mathbb{Z}$.0} \\
+Long-integer font    & large              & small (42-digit width); \cmd{d$\mathbb{Z}$.0} \\
 Stack                & 4-level classic    & 8-level (\cmd{SSIZE8}) with eRPN entry \\
 Exceptions           & complex \& $\infty$ allowed & kept on \\
 \bottomrule
@@ -199,6 +199,6 @@ a different base than $Y$/$Z$/$T$.
 \item \cmdi{SDIGS}{SDIGS\,16}: reduce the solver's working precision from
 the default 34 down to 16 for faster iteration. Restore
 \cmdi{SDIGS}{SDIGS\,34} afterwards.
-\item \cmdM{i\,$\mathbb{R}$}: force NIM to interpret numbers without a decimal
+\item \cmd{i\,$\mathbb{R}$}: force NIM to interpret numbers without a decimal
 as Real rather than Long Integer.
 \end{itemize}
