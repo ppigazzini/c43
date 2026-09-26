@@ -1005,7 +1005,7 @@ void fnSet42AlphaX(uint16_t regist) {
     goto end;
   }
   longIntegerToInt32(reg, xx);
-  if(xx < 0) {
+  if((xx < 0) || (xx > 255)) {
     xx = INVALID_VARIABLE; // force out of range
   }
   fnSet42Alpha(regKStoC(xx));
