@@ -187,6 +187,19 @@
 \newcommand{\lbl}[1]{\texttt{#1}}
 \newcommand{\fname}[1]{\texttt{#1}}
 
+% ---------------------------------------------------------------------------------------------------
+% Upright Greek, for a quantity the display shows rather than a variable in a formula.
+%
+% ISO 80000-2 sets a variable in italic, which is what $\phi$ gives and what the maths in a note
+% should keep. A letter the calculator draws is upright, and AN0023's Annex 1 is set that way
+% throughout because it keeps the glyphs of its Word original -- one stroked phi, U+03D5, for both
+% φ and ϕ. The three letters it needs live here rather than in the note, so a second note that wants
+% them does not define them again.
+% ---------------------------------------------------------------------------------------------------
+\newcommand{\uth}{\ensuremath{\symup{θ}}}
+\newcommand{\uph}{\ensuremath{\symup{ϕ}}}
+\newcommand{\upi}{\ensuremath{\symup{π}}}
+
 
 % ---------------------------------------------------------------------------------------------------
 % Palette
