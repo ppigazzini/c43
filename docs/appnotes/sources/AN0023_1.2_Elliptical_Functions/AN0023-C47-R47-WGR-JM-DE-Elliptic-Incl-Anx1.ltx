@@ -316,7 +316,7 @@ EllipticE[.2, .96]
 
     For the partial angle, in radians:
 
-    \seq{\key{.}\key{9}\key{6}\quad\key{ENTER}\quad\key{.}\key{2}\quad\fmkey{E($\phi$,m)}}{X:\ \ 0.198 72}
+    \seq{\key{.}\key{9}\key{6}\quad\key{ENTER}\quad\key{.}\key{2}\quad\fmkey{E(ϕ,m)}}{X:\ \ 0.198 72}
 
     \shotpair{02-em}{03-ephim}{Left, the perimeter parameter: \mkey{E(m)} at $m=.96$ leaves
     \screen{1.050 50}, matching Mathematica.  Right, the partial arc at $\phi=.2$, which needs radian
@@ -328,8 +328,8 @@ EllipticE[.2, .96]
 
     \begin{note}
     The complete integral is on the menu's first row and the incomplete one is on the orange row
-    above it, so \mkey{E(m)} is a plain soft key and \fmkey{E($\phi$,m)} takes a shift first.  The
-    same split holds for the first kind, \mkey{K(m)} against \fmkey{F($\phi$,m)}.  The complete
+    above it, so \mkey{E(m)} is a plain soft key and \fmkey{E(ϕ,m)} takes a shift first.  The
+    same split holds for the first kind, \mkey{K(m)} against \fmkey{F(ϕ,m)}.  The complete
     forms take one argument and the incomplete forms take two, $m$ in \reg{Y} and the angle in
     \reg{X}.
     \end{note}
@@ -367,7 +367,7 @@ FindRoot[EllipticE[x, .96] == .19872, {x, .5}]
         \step{\mkey{MVAR}\,\fkey{$\alpha$}\,\key{u}\,\key{ENTER}}{the third}
         \step{\key{RCL}\,\fkey{$\alpha$}\,\key{m}\,\key{ENTER}}{begin the body}
         \step{\key{RCL}\,\fkey{$\alpha$}\,\key{x}\,\key{ENTER}}{}
-        \step{\gkey{X.FN}\,\key{$\uparrow$}\ \gmkey{Ellipt}\ \fmkey{E($\phi$,m)}}{the incomplete integral, from the second page of the extended-functions menu}
+        \step{\gkey{X.FN}\,\key{$\uparrow$}\ \gmkey{Ellipt}\ \fmkey{E(ϕ,m)}}{the incomplete integral, from the second page of the extended-functions menu}
         \step{\key{RCL}\,\key{$-$}\,\fkey{$\alpha$}\,\key{u}\,\key{ENTER}}{}
         \step{\fkey{PRGM}}{leave program-entry mode}
     \end{keying}
@@ -376,7 +376,7 @@ FindRoot[EllipticE[x, .96] == .19872, {x, .5}]
     is unfamiliar.
 
     \shot{04-elle}{\lbl{EllE} keyed in, seen from the top: nine steps in 38 bytes.  The listing
-    continues past \cmd{RCL} \vr{x} with \fmkey{E($\phi$,m)} and \cmd{RCL$-$} \vr{u}, and the
+    continues past \cmd{RCL} \vr{x} with \fmkey{E(ϕ,m)} and \cmd{RCL$-$} \vr{u}, and the
     \menu{Ellipt} menu is still open underneath because the last function was taken from it.  The
     three \cmd{MVAR} declarations are what let the solver ask for $m$ and $u$ and solve for $x$.}
 
@@ -426,7 +426,7 @@ FindRoot[EllipticE[x, .96] == .19872, {x, .5}]
 
     \begin{revblock}
 
-    \fmkey{F($\phi$,m)} and \fmkey{E($\phi$,m)} take any angle, not only one between 0 and $\pi/2$.  Three rules apply:
+    \fmkey{F(ϕ,m)} and \fmkey{E(ϕ,m)} take any angle, not only one between 0 and $\pi/2$.  Three rules apply:
 
     \begin{itemize}
         \item A negative angle gives the negative result: $F(-\phi,m) = -F(\phi,m)$.
@@ -437,13 +437,13 @@ FindRoot[EllipticE[x, .96] == .19872, {x, .5}]
 
     The first example shows the sign rule, with $\phi = -2$ radians and $m = .5$:
 
-    \seq{\key{.}\key{5}\quad\key{ENTER}\quad\key{2}\quad\key{+/-}\quad\fmkey{F($\phi$,m)}}{X:\ \ -2.444 38}
+    \seq{\key{.}\key{5}\quad\key{ENTER}\quad\key{2}\quad\key{+/-}\quad\fmkey{F(ϕ,m)}}{X:\ \ -2.444 38}
 
     The same keys without \key{+/-} return \screen{2.444 38}.
 
     The second example takes the complex angle $\phi = 2-i$ with $m = 2$.  For an $m$ above 1, $K(m)$ is itself complex:
 
-    \seq{\key{2}\quad\key{ENTER}\quad\key{2}\quad\key{ENTER}\quad\key{1}\quad\key{+/-}\quad\fkey{COMPLEX}\quad\fmkey{F($\phi$,m)}}{X:\ \ 2.148 47-3.717 39$i$}
+    \seq{\key{2}\quad\key{ENTER}\quad\key{2}\quad\key{ENTER}\quad\key{1}\quad\key{+/-}\quad\fkey{COMPLEX}\quad\fmkey{F(ϕ,m)}}{X:\ \ 2.148 47-3.717 39$i$}
     \end{revblock}
 
 % ===================================================================================================
@@ -464,8 +464,8 @@ EllipticPi[0.4,0.6]
 
     \seq{\key{.}\key{6}\quad\key{ENTER}\quad\key{.}\key{4}\quad\mkey{$\Pi$(n,m)}}{X:\ \ 2.590 92}
 
-    The Jacobi Zeta function is found in Mathematica as \fname{JacobiZeta[$\phi$,m]} and on
-    the C47/R47 as \fmkey{Z($\phi$,m)}.  It has applications in physics and in interpretation of
+    The Jacobi Zeta function is found in Mathematica as \fname{JacobiZeta[ϕ,m]} and on
+    the C47/R47 as \fmkey{Z(ϕ,m)}.  It has applications in physics and in interpretation of
     elliptic arc compared with circle.
 
     Mathematica example:
@@ -478,7 +478,7 @@ JacobiZeta[2,.5]
 
     C47/R47 example:
 
-    \seq{\key{.}\key{5}\quad\key{ENTER}\quad\key{2}\quad\fmkey{Z($\phi$,m)}}{X:\ \ -0.117 77}
+    \seq{\key{.}\key{5}\quad\key{ENTER}\quad\key{2}\quad\fmkey{Z(ϕ,m)}}{X:\ \ -0.117 77}
 
     These two match.
 
@@ -615,7 +615,7 @@ JacobiDN[u,m]
     To test this on the C47/R47, try an example of $\phi=.1, m=.7$.  Calculation
     of elliptic integral of first kind:
 
-    \seq{\key{.}\key{7}\quad\fkey{$x^{2}$}\quad\key{.}\key{1}\quad\fmkey{F($\phi$,m)}}{X:\ \ 0.100 08}
+    \seq{\key{.}\key{7}\quad\fkey{$x^{2}$}\quad\key{.}\key{1}\quad\fmkey{F(ϕ,m)}}{X:\ \ 0.100 08}
 
     Calculation of inverse with same modulus:
 
@@ -639,11 +639,11 @@ JacobiDN[u,m]
         \mkey{cn(u,m)}       & Jacobi cn Function \\
         \mkey{dn(u,m)}       & Jacobi dn Function \\
         \mkey{K(m)}          & Complete Elliptic Integral of First Kind \\
-        \fmkey{F($\phi$,m)}  & Incomplete Elliptic Integral of First Kind \\
+        \fmkey{F(ϕ,m)}  & Incomplete Elliptic Integral of First Kind \\
         \mkey{E(m)}          & Complete Elliptic Integral of Second Kind \\
-        \fmkey{E($\phi$,m)}  & Incomplete Elliptic Integral of Second Kind \\
+        \fmkey{E(ϕ,m)}  & Incomplete Elliptic Integral of Second Kind \\
         \mkey{$\Pi$(n,m)}    & Elliptic Integral of Third Kind \\
-        \fmkey{Z($\phi$,m)}  & Jacobi Zeta \\
+        \fmkey{Z(ϕ,m)}  & Jacobi Zeta \\
         \addlinespace
         \gmkey{a,b$\rightarrow$m} & Semi-axes to modulus, $m = 1 - (a/b)^2$ with $a$ the smaller \\
         \fmkey{k$\rightarrow$m}   & Modulus convention $k$ to $m$, that is $m = k^2$ \\
