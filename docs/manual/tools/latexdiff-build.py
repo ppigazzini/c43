@@ -419,6 +419,8 @@ PREAMBLE = r"""%DIF the diff holds both revisions, so it holds the old index key
 \renewcommand{\cnameindexmenuname}[1]{}
 \makeatother
 %DIF the markup reaches section titles, and a bookmark is a PDF string.
+%DIF A document without hyperref has no bookmarks, and no such command.
+\providecommand{\pdfstringdefDisableCommands}[1]{}
 \pdfstringdefDisableCommands{%
   \def\DIFadd#1{#1}\def\DIFdel#1{}%
   \def\DIFaddbegin{}\def\DIFaddend{}\def\DIFdelbegin{}\def\DIFdelend{}%
