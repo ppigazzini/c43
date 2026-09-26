@@ -1019,19 +1019,19 @@ limited to 15 bytes (\autoref{ch:registers}); pure-ASCII
 names use one byte each, so the practical ceiling for
 ASCII-only names is 15 characters.
 
-\medskip\noindent\textbf{No comment between \cmd{LBL} and the
+\medskip\noindent\textbf{Only comments between \cmd{LBL} and the
 first \cmd{MVAR}.}  The dynamic-menu builder
-(\texttt{softmenus.c:1484} in c43) walks instructions starting
-at the first step after the named \cmd{LBL} and stops as soon
+(\texttt{softmenus.c:1647} in c43) steps through the instructions starting
+at the first step after the named \cmd{LBL}, skips every \cmd{REM} step, and stops as soon
 as the next step is anything other than an \cmd{MVAR}
-with string-name operand --- including a \texttt{\#}- or
-\texttt{;}-comment, which is encoded as an \cmd{REM} step
+with string-name operand. A \texttt{\#}- or
+\texttt{;}-comment is encoded as an \cmd{REM} step
 (opcode 1554) by \texttt{rejig} and the on-calc editor.  Put
 the four (or however many) \cmdi{MVAR}{MVAR\,'name'} lines
-\emph{immediately} below the opening \cmd{LBL} with nothing
-between them; any descriptive comments belong after the last
-\cmd{MVAR}.  The HP-42S Owner's Manual (p.~125) puts it
-exactly the same way: \enquote{the calculator builds the variable
+below the opening \cmd{LBL} with nothing but \cmd{REM} steps
+between them; the first other step after the last
+\cmd{MVAR} ends the menu.  The HP-42S Owner's Manual (p.~125) states the rule
+without the comment exception: \enquote{the calculator builds the variable
 menu using the \cmd{MVAR} instructions \emph{immediately
 following} the specified label}.
 \end{warning}
