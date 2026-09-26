@@ -15,7 +15,7 @@ since it is the document that uses them today. The vocabulary they
 check, `c47names.sty`, is shared with the application notes, so the
 command and key checkers apply to a note unchanged; the paths do not.
 The manual's own contributor recipes are in
-[`../manual/doc/authoring.md`](../manual/doc/authoring.md).
+[`../manual/authoring.md`](../manual/authoring.md).
 
 For the RefDB47-side guide (the CLI, the schema) see
 [`integration-latex-wiki.md`](https://gitlab.com/raprism/refdb47/-/blob/main/doc/integration-latex-wiki.md)
@@ -570,6 +570,6 @@ The checkers are not run in CI. `refdb47-check-commands` and
 
 * [`the CLI usage guide`](https://gitlab.com/raprism/refdb47/-/blob/main/doc/usage.md): the RefDB47 CLI reference.
 * [`integration-latex-wiki.md`](https://gitlab.com/raprism/refdb47/-/blob/main/doc/integration-latex-wiki.md): the matching consumer guide on the RefDB47 side.
-* [`../manual/doc/authoring.md`](../manual/doc/authoring.md): the manual's contributor orientation, with the short-form recipes for everything above.
+* [`../manual/authoring.md`](../manual/authoring.md): the manual's contributor orientation, with the short-form recipes for everything above.
 * [`../manual/README.md`](../manual/README.md): the manual's build and file inventory.
 * [`../authoring.md`](../authoring.md): the writing conventions both document families share.

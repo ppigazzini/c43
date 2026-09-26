@@ -1,0 +1,710 @@
+#!/usr/bin/env python3
+"""Build the manual with every change between two revisions marked.
+
+A reviewer reads a merge request as a list of diffs over LaTeX source.
+This produces the other half of the picture: the document itself, with
+what goes and what comes set in red and blue on the page where it
+lands.
+
+    make diff                      # master against the working tree
+    make diff MERGE=<branch>       # what merging that branch changes
+    make diff OLD=<rev> NEW=<rev>  # any two revisions
+
+It writes ``C47_R47_calc_Diff_Crop.pdf``, cropped: a review reads on a
+screen, where the margins of a printed page are only in the way. Pass
+``VARIANT=`` empty for the uncropped one.
+    make diff NOTES=1              # and a note per changed paragraph, with its source diff
+
+An application note takes the same run, named with ``--doc``:
+
+    python3 tools/latexdiff-build.py --doc docs/appnotes/sources/AN0032_Template/AN0032-\
+        2026-07-29-C47-R47-DE-Template.ltx --merge <branch>
+
+It is built the way the note itself is, by ``build-note-100.sh`` and
+``pdfcrop-uniform.py``, and lands in ``docs/appnotes`` under the note's
+published name with ``_Diff_Crop`` on it. The manual is the default
+document, so nothing else changes.
+
+`MERGE` is the merge-request view and the one to reach for. It test
+merges the branch onto OLD and diffs OLD against the result, so the
+page shows what the document becomes, not what the branch carries.
+Diffing against the merge base would answer a different question, and
+answer it wrongly wherever OLD has moved in the same files since.
+
+Four things the manual needs on top of a plain latexdiff run, each one
+measured on c43 !1906:
+
+* **tabular.** latexdiff loses a `\\\\` in a `tabularx` row and the build
+  stops. The environments listed in PICTUREENV below are taken whole
+  from the new revision instead, so the tables are unmarked and the
+  document compiles.
+* **`$$`.** Adjacent maths groups are post-processed into `$a${}$b$`
+  in the temporary checkout: same rendering, and a form latexdiff can
+  parse. Left as they are, they read as display maths and the parse
+  derails, taking the brace nesting with it.
+* **the colours.** latexdiff paints the glyphs, and the manual's own
+  keycaps, soft keys and screen lines paint themselves, so a changed
+  one looks like an unchanged one. The markup is a background tint
+  instead, drawn by lua-ul, which survives a line break.
+* **the document's own commands.** Everything the new revision defines,
+  in the shared styles or in the document itself, is declared safe, so
+  latexdiff keeps it inside its markup: a deleted `\\vr{PPER/a}` is
+  struck out rather than dropped, and an added `\\mmenu{HOME}` is a
+  marked cap rather than an unmarked one. The list is read from the
+  sources, not kept by hand.
+* **a command this revision adds.** It has no old side, so latexdiff
+  leaves it outside the markup and it would read as unchanged text.
+  Those calls are wrapped in `\\DIFunknown`, which grounds them in
+  yellow: changed here, and the tool cannot show what.
+* **the index and the bookmarks.** The diff document holds both
+  revisions, so it holds the old index keys too, and an old key that
+  makeindex cuts in half stops the run. A diff needs no index, so the
+  three index hooks are emptied. The markup also reaches section
+  titles, where hyperref builds a PDF string out of it, so `\\DIFadd`
+  and its siblings are declared there as well.
+
+Exit codes: 0 built, 1 latexdiff or the build failed, 2 a revision or
+a tool is missing.
+"""
+
+from __future__ import annotations
+
+import argparse
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+# Environments taken whole from the new revision. latexdiff calls this
+# class "picture-like": anything it cannot safely mark up inside.
+PICTURE_ENV = (
+    r"(?:picture|DIFnomarkup|tabularx|tabular|longtable|rpncode|example)"
+    r"[\w\d*@]*"
+)
+
+# Safe commands are the ones latexdiff may keep inside its markup. One
+# it has not been told about stays *outside* it -- the run reads
+# `\mmenu{HOME}\DIFadd{, }\mmenu{MyM}`, so the two caps are drawn
+# unmarked and only the comma between them is a change -- and is dropped
+# from a deletion rather than struck out, which loses the old side of a
+# rename.
+#
+# The rule is mechanical, so no list has to be kept by hand: a command
+# the *new* revision defines can run inside the markup on both sides,
+# because the diff document is built from the new tree. One only the old
+# revision had cannot, and stays unsafe, which is exactly why latexdiff
+# drops it instead of stopping on an undefined control sequence.
+#
+# The core below is the floor, for a document built away from the styles.
+SAFE_CORE = frozenset((
+    "cmd,cmdi,cmds,cmdmenu,cmdmenui,cmdmenus,vr,menu,menui,menuat,"
+    "flag,reg,msg,key,fkey,gkey,mkey,screen"
+).split(","))
+
+# Defined in the styles, and still not safe: a switch sets state for what
+# comes after it, and inside \DIFadd that state ends with the markup. A
+# program listing reads a file. \texorpdfstring passes its argument
+# through, so declaring it safe keeps a deleted line live -- and a line
+# this revision deleted may call a command it also deleted, which is an
+# undefined control sequence at build time. Unsafe, latexdiff comments
+# the line out instead, which is what it is for.
+UNSAFE_CMDS = frozenset(
+    "keystyle keyshape rpnheadon rpnheadoff rpnprogram rpncode "
+    "texorpdfstring".split())
+
+_DEFINES = (
+    re.compile(r"\\(?:new|renew|provide)command\*?\s*\{?\\([A-Za-z]+)\}?"
+               r"\s*(?:\[(\d+)\])?\s*(\[)?"),
+    re.compile(r"\\DeclareRobustCommand\*?\s*\{?\\([A-Za-z]+)\}?"
+               r"\s*(?:\[(\d+)\])?\s*(\[)?"),
+)
+
+# A command is safe only if it is inline. One that builds a block or a
+# table row is not: `\revision` is `#1 & #2 & #3 \\`, and markup around
+# a row takes the alignment with it -- the run stopped on `Missing \cr'.
+# The body says which it is, so this is read rather than listed.
+_BLOCK = re.compile(
+    r"\\par\b|\\begin\{|\\item\b|\\\\|&|\\vspace\b|\\hspace\*|"
+    r"\\medskip\b|\\bigskip\b|\\noindent\b|\\clearpage\b|\\newpage\b|"
+    r"\\section\b|\\caption\b|\\centering\b|\\vfill\b|\\tabularnewline\b"
+)
+
+
+def defines(paths) -> dict[str, tuple[int, bool]]:
+    r"""The inline commands the given files define: name -> (arguments,
+    first optional).
+
+    latexdiff's own `\DIF...` are skipped, so a diff source left in the
+    folder by --keep does not read as a definition of them.
+    """
+    found: dict[str, tuple[int, bool]] = {}
+    for path in paths:
+        text = path.read_text(encoding="utf-8", errors="replace")
+        for rx in _DEFINES:
+            for m in rx.finditer(text):
+                name = m.group(1)
+                if name.startswith("DIF"):
+                    continue
+                start = m.end()
+                if m.group(3):          # past the optional argument's default
+                    close = text.find("]", start)
+                    start = start + 1 if close < 0 else close + 1
+                body = text[start:_group(text, start, "{", "}")]
+                if _BLOCK.search(body):
+                    found.pop(name, None)
+                    continue
+                found[name] = (int(m.group(2) or 0), bool(m.group(3)))
+    return found
+
+
+def _group(text: str, i: int, open_c: str, close_c: str) -> int:
+    """Past one {...} (or [...]) starting at or after i; i if there is none."""
+    j = i
+    while j < len(text) and text[j] in " \t\n":
+        j += 1
+    if j >= len(text) or text[j] != open_c:
+        return i
+    depth, j = 1, j + 1
+    while j < len(text) and depth:
+        if text[j] == "\\":
+            j += 2
+            continue
+        if text[j] == open_c:
+            depth += 1
+        elif text[j] == close_c:
+            depth -= 1
+        j += 1
+    return j
+
+
+def flag(text: str, watched: dict[str, tuple[int, bool]]) -> tuple[str, dict]:
+    r"""Wrap each call of a watched command in `\DIFunknown{...}`.
+
+    These are the commands this revision introduces itself, outside the
+    shared styles. latexdiff knows nothing about them, so it leaves them
+    outside its markup: on a changed page they are the one thing that
+    carries no mark, and a reader takes an unmarked word for unchanged.
+    """
+    out: list[str] = []
+    seen: dict[str, int] = {}
+    i, n = 0, len(text)
+    while i < n:
+        if text[i] == "%" and (i == 0 or text[i - 1] != "\\"):
+            j = text.find("\n", i)
+            j = n if j < 0 else j + 1
+            out.append(text[i:j])
+            i = j
+            continue
+        if text[i] != "\\":
+            out.append(text[i])
+            i += 1
+            continue
+        m = re.compile(r"\\([A-Za-z]+)").match(text, i)
+        if not m:
+            out.append(text[i:i + 2])
+            i += 2
+            continue
+        args = watched.get(m.group(1))
+        if args is None:
+            out.append(m.group(0))
+            i = m.end()
+            continue
+        # The arguments travel inside the wrapper. Left outside it, the
+        # command would read its first argument past the closing brace
+        # and the run would stop there.
+        count, optional = args
+        j = m.end()
+        if optional:
+            j = _group(text, j, "[", "]")
+            count -= 1
+        for _ in range(count):
+            j = _group(text, j, "{", "}")
+        out.append("\\DIFunknown{" + text[i:j] + "}")
+        seen[m.group(1)] = seen.get(m.group(1), 0) + 1
+        i = j
+    return "".join(out), seen
+
+# `$a$$b$` is two maths groups to a reader and display maths to
+# latexdiff's parser. Fixed in the sources; normalised here for an
+# older revision that still has it.
+# `$a$$b$` is two maths groups to a reader and display maths to
+# latexdiff's parser, which loses the brace nesting on it: an `\ann{...}`
+# whose argument holds one came out with half the argument outside the
+# braces, and the build stopped on `Extra }`.
+#
+# Writing `$a${}$b$` instead keeps the two groups exactly as they were --
+# an empty group in text mode contributes nothing, and the two formulas
+# stay separate, so the spacing is unchanged. Measured on the case that
+# broke: 34.048pt either way, where joining the groups into `$ab$` gives
+# 38.492pt, because the operator stops being the first atom of its
+# formula and becomes a binary one.
+#
+# Done here rather than asked of the authors, because the pattern is not
+# an error: it is how you keep maths from adding space where the machine
+# shows none, and the manual and the notes both rely on that.
+#
+# The substitution is textual and would mangle `$$...$$` display maths.
+# Neither document family uses it -- display maths here is `\[...\]` --
+# and a file that did would need this stepped over.
+DOUBLE_MATHS = "${}$"
+
+# One bookmark per changed paragraph, carrying the source of the first
+# change in it. The hook is `\DIFadd` and `\DIFdel`, which is where the
+# text is; a shipout hook would be the obvious place for a page-level
+# note and does not fire more than once here. `para/begin` clears the
+# flag, so a paragraph with eight changes still gets one entry.
+#
+# The bookmarks go one level below whatever section they sit in, so the
+# outline stays readable and a viewer's contents panel becomes the list
+# of changes: click, and the page with that change opens.
+HIGHLIGHT = r"""%DIF The markup is a background, not a colour on the glyphs.
+%DIF
+%DIF latexdiff paints added text blue and deleted text red, which the
+%DIF manual's own colours beat: a keycap, a soft key and a screen line
+%DIF set their own ink, so a changed \fkey{i} looks exactly like an
+%DIF unchanged one and the reader cannot tell the sides apart. A tint
+%DIF behind the text leaves every one of those colours alone and still
+%DIF marks the span.
+%DIF
+%DIF lua-ul does it and survives a line break, which \colorbox does not.
+%DIF It needs luacolor, and says so rather than degrading.
+\usepackage{luacolor}
+\usepackage{lua-ul}
+\definecolor{DIFaddback}{RGB}{205,240,205}
+\definecolor{DIFdelback}{RGB}{252,212,212}
+\makeatletter
+%DIF The band is the line's own strut: as high as \strutbox and as deep,
+%DIF so it stands clear of every ascender and descender, and of the drawn
+%DIF boxes -- a cap is about 10.9pt tall centred on the maths axis, which
+%DIF leaves 1.3pt of band above it and the same below. Being exactly the
+%DIF strut, the band cannot move a line: it is the box the line already
+%DIF has, and two marked lines above each other tile without a seam.
+\newif\ifDIF@inband
+\colorlet{DIF@backink}{DIFaddback}
+\DeclareRobustCommand{\DIF@band}[2]{%
+  \begingroup\DIF@inbandtrue\colorlet{DIF@backink}{#1}%
+    \underLine[color=#1, top=\ht\strutbox, bottom=-\dp\strutbox]{#2}%
+  \endgroup}
+\renewcommand{\DIFadd}[1]{\DIF@band{DIFaddback}{#1}}
+\renewcommand{\DIFdel}[1]{\DIF@band{DIFdelback}{#1}}
+%DIF A third colour, for a command this revision brings with it. It is
+%DIF new, so latexdiff has nothing to compare it against and leaves it
+%DIF outside the markup: green would claim the tool checked it, and no
+%DIF mark at all would read as unchanged. Yellow says what is true --
+%DIF changed here, and the tool cannot show what.
+\definecolor{DIFunkback}{RGB}{250,232,120}
+\DeclareRobustCommand{\DIFunknown}[1]{\DIF@band{DIFunkback}{#1}}
+%DIF A drawn key or menu box takes the band away twice over: lua-ul
+%DIF steps into the box and paints nothing behind a picture it cannot
+%DIF bracket, and the box then fills its own ground -- white for a key,
+%DIF menufill for a soft key, keyink for a menu on a soft key, white
+%DIF again for a note's key. An added box therefore came out looking
+%DIF untouched, which is the one thing a reader must not conclude from
+%DIF a diff.
+%DIF
+%DIF So a box inside a marked span gets the band laid under it by hand,
+%DIF as wide as the box and as high as the strut, and the box is set on
+%DIF top of it: the ground shows around the cap, the cap itself is left
+%DIF exactly as the page has it everywhere else. The hooks are the four
+%DIF macros that draw a box, each taken only if the document has it, so
+%DIF a document with no design layer is left exactly as it was.
+\DeclareRobustCommand{\DIF@backing}[1]{%
+  \begingroup
+    \sbox\z@{#1}%
+    \rlap{\color{DIF@backink}%
+      \vrule height\ht\strutbox depth\dp\strutbox width\wd\z@}%
+    \usebox\z@
+  \endgroup}
+%DIF The test carries no \else: a conditional with one, inside a macro
+%DIF a cap expands in, loses its \fi to the surrounding machinery and
+%DIF the run stops on `Incomplete \iffalse'. \expandafter closes the
+%DIF conditional before the backing runs, which is the same shape the
+%DIF paragraph notes below use.
+\DeclareRobustCommand{\DIF@maybeback}[1]{\ifDIF@inband\expandafter\DIF@backing\fi{#1}}
+\AtBeginDocument{%
+  \@ifundefined{cdesign@cap}{}{\let\DIF@ocap\cdesign@cap
+    \renewcommand{\cdesign@cap}[2]{\DIF@maybeback{\DIF@ocap{#1}{#2}}}}%
+  \@ifundefined{cdesign@mcap}{}{\let\DIF@omcap\cdesign@mcap
+    \renewcommand{\cdesign@mcap}[1]{\DIF@maybeback{\DIF@omcap{#1}}}}%
+  \@ifundefined{cdesign@rcap}{}{\let\DIF@orcap\cdesign@rcap
+    \renewcommand{\cdesign@rcap}[1]{\DIF@maybeback{\DIF@orcap{#1}}}}%
+  \@ifundefined{kbx}{}{\let\DIF@okbx\kbx
+    \renewcommand{\kbx}[3]{\DIF@maybeback{\DIF@okbx{#1}{#2}{#3}}}}%
+}
+\makeatother
+"""
+
+
+NOTES = r"""%DIF One note per changed paragraph, holding the source diff of that
+%DIF paragraph: every deleted line with a minus, every added one with a
+%DIF plus. A reader opens the note on the page and sees what the source
+%DIF did, without going back to the repository.
+%DIF
+%DIF Collected across the paragraph and written at its end, because the
+%DIF two sides of a change arrive as separate macros and both belong in
+%DIF one note. The collection is emptied when the note is written, and
+%DIF at no other point.
+%DIF
+%DIF Emptying it at `para/begin` is the obvious place and the wrong one.
+%DIF A paragraph that opens with a change collects it before its first
+%DIF character is set, so the hook fires afterwards and throws that
+%DIF collection away -- with the flag, so the paragraph writes no note at
+%DIF all and its text joins the next one that happens to change in the
+%DIF middle. A document whose changes sit inside sentences never shows
+%DIF it; a newly added section, where every paragraph begins with a
+%DIF change, loses all of them. Measured on c43 !1914, a note added
+%DIF whole: 31 notes before, 58 after, and page 14 went from 2 to 11,
+%DIF one per paragraph and each starting at the paragraph's first word.
+%DIF The manual over the same two revisions is unchanged at 21.
+%DIF
+%DIF \escapechar renders a macro with a slash. \detokenize gives a real
+%DIF backslash, which breaks the byte pairing of the UTF-16 string the
+%DIF note is written as, and every note came out as Chinese. The text is
+%DIF expanded into a macro while \escapechar is set, since the note is
+%DIF written later, outside the group.
+\usepackage{pdfcomment}
+\makeatletter
+\newif\ifDIF@para
+\gdef\DIF@acc{}
+
+%DIF The conditional closes before the payload runs: a note written from
+%DIF an \else branch takes the \fi with it.
+%DIF The test sits in a macro, not in the hook's own token list: a bare
+%DIF conditional there loses its \fi to the hook machinery.
+\AddToHook{para/end}{\DIF@maybeflush}
+\newcommand{\DIF@maybeflush}{\ifDIF@para\expandafter\DIF@flush\fi}
+\newcommand{\DIF@flush}{%
+  \global\DIF@parafalse
+  \pdfcomment[icon=Note,color=yellow,open=false,author={latexdiff}]{\DIF@acc}%
+  \gdef\DIF@acc{}}
+\let\DIF@origadd\DIFadd
+\let\DIF@origdel\DIFdel
+%DIF A section title carries its markup into the .toc and into the PDF
+%DIF bookmark, and collecting there breaks the write. \protect tells the
+%DIF two apart: it is \@typeset@protect only while the page is really
+%DIF being set.
+\newcommand{\DIF@collect}[2]{%
+  \ifx\protect\@typeset@protect
+    \global\DIF@paratrue
+    \begingroup\escapechar=`\/\relax
+      \protected@xdef\DIF@acc{\DIF@acc#1 \detokenize{#2}^^J}%
+    \endgroup
+  \fi}
+\renewcommand{\DIFadd}[1]{\DIF@collect{+}{#1}\DIF@origadd{#1}}
+\renewcommand{\DIFdel}[1]{\DIF@collect{-}{#1}\DIF@origdel{#1}}
+%DIF A float variant sits in a caption, a moving argument, and a note
+%DIF written from there stops the run. Those keep the colour and take no
+%DIF note.
+\renewcommand{\DIFaddFL}[1]{\DIF@origadd{#1}}
+\renewcommand{\DIFdelFL}[1]{\DIF@origdel{#1}}
+\makeatother
+"""
+
+PREAMBLE = r"""%DIF the diff holds both revisions, so it holds the old index keys too,
+%DIF and an old key that makeindex cuts in half stops the run. A diff
+%DIF needs no index.
+%DIF
+%DIF Provided first: the revision the document is built beside may be older
+%DIF than one of the three, and \renewcommand on a macro that is not there
+%DIF stops the run.
+\makeatletter
+\providecommand{\cnameindexcmd}[1]{}
+\providecommand{\cnameindexmenu}[1]{}
+\providecommand{\cnameindexmenuname}[1]{}
+\renewcommand{\cnameindexcmd}[1]{}
+\renewcommand{\cnameindexmenu}[1]{}
+\renewcommand{\cnameindexmenuname}[1]{}
+\makeatother
+%DIF the markup reaches section titles, and a bookmark is a PDF string.
+\pdfstringdefDisableCommands{%
+  \def\DIFadd#1{#1}\def\DIFdel#1{}%
+  \def\DIFaddbegin{}\def\DIFaddend{}\def\DIFdelbegin{}\def\DIFdelend{}%
+}
+"""
+
+
+# The document a bare run compares. Any other is named with --doc.
+MANUAL = "docs/manual/tex/C47_R47_calc.tex"
+
+
+def run(cmd: list[str], cwd: Path | None = None, quiet: bool = True):
+    return subprocess.run(
+        cmd, cwd=cwd, text=True,
+        stdout=subprocess.PIPE if quiet else None,
+        stderr=subprocess.PIPE if quiet else None,
+    )
+
+
+def repo_root(start: Path) -> Path:
+    out = run(["git", "rev-parse", "--show-toplevel"], cwd=start)
+    if out.returncode:
+        raise SystemExit("error: not inside a git checkout")
+    return Path(out.stdout.strip())
+
+
+def normalise(tex_dir: Path, pattern: str = "*.tex") -> int:
+    """Part the `$$` adjacencies in a temporary checkout, and count the
+    files touched. The source is left as its author wrote it."""
+    n = 0
+    for path in sorted(tex_dir.glob(pattern)):
+        text = path.read_text(encoding="utf-8")
+        if "$$" not in text:
+            continue
+        path.write_text(text.replace("$$", DOUBLE_MATHS), encoding="utf-8")
+        n += 1
+    return n
+
+
+def published_name(root: Path, doc: Path) -> str:
+    """The name a note's PDF publishes under. Looked up, never derived:
+    the AN0032 Template is dated 2026-07-29 in its source name and
+    2026-08-01 in its published one."""
+    tsv = root / "docs/appnotes/sources/published.tsv"
+    if tsv.exists():
+        for line in tsv.read_text(encoding="utf-8").splitlines():
+            cells = line.split("\t")
+            if len(cells) >= 2 and cells[0] == doc.stem:
+                return cells[1]
+    return doc.stem
+
+
+def build_note(root: Path, doc: Path, name: str, variant: str) -> tuple[int, Path, str]:
+    """Build one note in `root` and return (exit code, the PDF, its pages).
+
+    The note's own build, not a second one written here:
+    build-note-100.sh is what publishes a note, and it stops on a LaTeX
+    error and on a character the font does not have. The crop is the
+    Makefile's, at the same 3 mm and 5 mm.
+    """
+    folder = root / doc.parent
+    pub = published_name(root, doc) + "_Diff"
+    pdf = root / "docs/appnotes" / f"{pub}.pdf"
+    r = run(["zsh", "../build-note-100.sh", f"{name}.ltx", f"../../{pub}.pdf"],
+            cwd=folder)
+    if r.returncode or not pdf.exists():
+        print(f"ERROR: the note did not build\n{r.stdout}{r.stderr}",
+              file=sys.stderr)
+        return 1, pdf, ""
+    m = re.findall(r"\((\d+) pages", r.stdout or "")
+    pages = m[-1] if m else ""
+    if variant != "crop":
+        return 0, pdf, pages
+    cropped = pdf.with_name(f"{pub}_Crop.pdf")
+    c = run(["python3", str(root / "docs/tools/pdfcrop-uniform.py"),
+             str(pdf), str(cropped), "3", "5"])
+    if c.returncode or not cropped.exists():
+        print(f"ERROR: the crop failed\n{c.stdout}{c.stderr}", file=sys.stderr)
+        return 1, pdf, pages
+    pdf.unlink()
+    return 0, cropped, pages
+
+
+def main(argv: list[str] | None = None) -> int:
+    here = Path(__file__).resolve().parent.parent      # docs/manual
+    p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    p.add_argument("--old", default="upstream/master",
+                   help="the revision to compare against (default: %(default)s)")
+    p.add_argument("--new", default=None,
+                   help="the revision to compare (default: the working tree)")
+    p.add_argument("--merge", default=None,
+                   help="test merge this branch onto --old and compare the result")
+    p.add_argument("--doc", default=MANUAL,
+                   help="the document to compare, as a path in the repository "
+                        "(default: %(default)s). A .ltx under docs/appnotes/ "
+                        "is an application note and is built as one")
+    p.add_argument("--name", default=None,
+                   help="job name of the document to write (default: the "
+                        "document's own name with _Diff on it)")
+    p.add_argument("--variant", default="crop",
+                   help="passed to the build, as VARIANT= is (default: "
+                        "%(default)s). A review reads on a screen, where the "
+                        "margins of a printed page are in the way, so the "
+                        "crop is the one worth keeping. Pass an empty value "
+                        "for the uncropped PDF")
+    p.add_argument("--notes", action="store_true",
+                   help="a note per changed paragraph, holding its source diff")
+    p.add_argument("--keep", action="store_true",
+                   help="keep the temporary checkouts, for a look at the diff source")
+    args = p.parse_args(argv)
+
+    root = repo_root(here)
+    doc = Path(args.doc)
+    if doc.is_absolute():
+        doc = doc.relative_to(root)
+    if not (root / doc).exists():
+        print(f"ERROR: no document {doc}", file=sys.stderr)
+        return 2
+    # A note is built by build-note-100.sh, which is zsh; the manual's own
+    # Makefile is not. Named here rather than left to fail as a missing
+    # file deep in the build.
+    note = doc.parts[:2] == ("docs", "appnotes")
+    for tool in ("latexdiff", "git") + (("zsh",) if note else ()):
+        if shutil.which(tool) is None:
+            print(f"ERROR: {tool} not on PATH", file=sys.stderr)
+            return 2
+    name = args.name or f"{doc.stem}_Diff"
+    tmp = Path(tempfile.mkdtemp(prefix="c47diff-"))
+    worktrees: list[Path] = []
+    # The diff source, written beside the document it is built from. In
+    # the working tree it is the one file of this run that git would see,
+    # and a stray *_Diff.ltx in a note folder is a note the Makefile
+    # would build, so it goes again unless --keep asked for it.
+    sources: list[Path] = []
+
+    def worktree(rev: str, name: str) -> Path:
+        path = tmp / name
+        r = run(["git", "worktree", "add", "-q", "--detach", str(path), rev], cwd=root)
+        if r.returncode:
+            print(f"ERROR: no revision {rev!r}\n{r.stderr}", file=sys.stderr)
+            raise SystemExit(2)
+        worktrees.append(path)
+        return path
+
+    try:
+        old = worktree(args.old, "old")
+        if args.merge:
+            new = worktree(args.old, "new")
+            r = run(["git", "-c", "submodule.recurse=false", "merge",
+                     "--no-commit", "--no-ff", args.merge], cwd=new)
+            if r.returncode:
+                print(f"ERROR: {args.merge} does not merge onto {args.old} "
+                      f"without conflict:\n{r.stdout}{r.stderr}", file=sys.stderr)
+                return 2
+            print(f"test merged {args.merge} onto {args.old}")
+        elif args.new:
+            new = worktree(args.new, "new")
+        else:
+            new = root                                  # the working tree
+
+        # The working tree belongs to whoever is reading the diff, so the
+        # `$$` parting happens in the temporary checkouts only. A note
+        # carries the same pattern for the same reason, so it gets the
+        # same treatment, over its own folder.
+        where, pattern = (("docs/manual/tex", "*.tex") if not note
+                          else (str(doc.parent), "*.ltx"))
+        n_old = normalise(old / where, pattern)
+        new_doc = new / doc
+        if args.merge or args.new:
+            n_new = normalise(new / where, pattern)
+        else:
+            # The new side is the working tree, which belongs to whoever
+            # is reading the diff and is never written to. latexdiff only
+            # reads it -- `--flatten` puts the chapters into the diff
+            # file, and the build compiles that -- so a parted copy of
+            # the sources is enough, and the tree keeps what it has.
+            copy = tmp / "worktree" / where
+            copy.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copytree(new / where, copy)
+            n_new = normalise(copy, pattern)
+            new_doc = copy / doc.name
+        if n_old or n_new:
+            print(f"parted `$$` in {n_old + n_new} file(s)")
+
+        # Safe by the rule above: everything the new tree defines, in
+        # the shared styles or in the document itself. `fresh` is what
+        # this revision adds on its own, which stays unsafe and is
+        # marked yellow further down.
+        own_new = defines(f for f in sorted(Path(new / where).glob(pattern))
+                          if f.name != f"{name}{doc.suffix}")
+        styles_new = defines(sorted((new / "docs/styles").glob("*.sty")))
+        known_old = defines(sorted((old / "docs/styles").glob("*.sty"))
+                            + sorted(Path(old / where).glob(pattern)))
+        fresh = {n: a for n, a in own_new.items()
+                 if n not in known_old and n not in styles_new}
+        safe = ((set(styles_new) | set(own_new) | SAFE_CORE)
+                - set(fresh) - UNSAFE_CMDS)
+
+        diff = tmp / "diff.tex"
+        cmd = ["latexdiff", "--flatten", "--type=CFONT", "--math-markup=off",
+               f"--append-safecmd={','.join(sorted(safe))}",
+               "--config", f"PICTUREENV={PICTURE_ENV}",
+               str(old / doc), str(new_doc)]
+        print("latexdiff …", flush=True)
+        r = subprocess.run(cmd, text=True, stdout=diff.open("w"),
+                           stderr=subprocess.DEVNULL)
+        if r.returncode or not diff.stat().st_size:
+            print("ERROR: latexdiff failed", file=sys.stderr)
+            return 1
+        body = diff.read_text(encoding="utf-8")
+        if fresh:
+            head, sep, text = body.partition(r"\begin{document}")
+            text, flagged = flag(text, fresh)
+            body = head + sep + text
+            if flagged:
+                print("yellow, the commands this revision brings: "
+                      + ", ".join(f"\\{n} ×{c}"
+                                  for n, c in sorted(flagged.items())))
+        # Counted in the document, not in the preamble latexdiff writes:
+        # that defines the same six macros, so two identical revisions
+        # came out as eight spans.
+        marks = len(re.findall(r"\\DIF(?:add|del)(?:begin|end)?\b",
+                               body.split(r"\begin{document}", 1)[-1]))
+        # Built in the new tree, not in the current one. The style files
+        # are part of what a branch changes -- c47design.sty is where
+        # \RequirePackage{bm} arrived -- and they are loaded by name from
+        # TEXINPUTS, so a build beside the old styles meets new text with
+        # an old preamble. The figures and tex/programs go the same way.
+        target = new / doc.with_name(f"{name}{doc.suffix}")
+        preamble = PREAMBLE + HIGHLIGHT + (NOTES if args.notes else "")
+        target.write_text(
+            body.replace(r"\begin{document}", preamble + r"\begin{document}", 1),
+            encoding="utf-8")
+        sources.append(target)
+
+        print(f"{marks} markup spans; building {name} …", flush=True)
+        if note:
+            code, pdf, pages = build_note(new, doc, name, args.variant)
+            if code:
+                return code
+            out = here.parent / "appnotes" / pdf.name
+        else:
+            build_dir = new / "docs/manual"
+            for stale in build_dir.glob(f"tex/{name}.*"):
+                if stale.suffix != ".tex":
+                    stale.unlink()
+            (build_dir / f"{name}.pdf").unlink(missing_ok=True)
+            make_args = ["make", "pdf", f"DOC={name}"]
+            if args.variant:
+                make_args.append(f"VARIANT={args.variant}")
+            build = run(make_args, cwd=build_dir)
+            log = build_dir / "tex" / f"{name}.log"
+            pages = ""
+            if log.exists():
+                m = re.findall(r"\((\d+) pages",
+                               log.read_text(encoding="utf-8", errors="replace"))
+                pages = m[-1] if m else ""
+            if build.returncode:
+                dest = here / "tex" / log.name
+                if log.resolve() != dest.resolve():
+                    shutil.copy2(log, dest)
+                print(f"ERROR: the build failed, see tex/{log.name}",
+                      file=sys.stderr)
+                return 1
+            # The crop step appends _Crop to the job name, so the file is
+            # C47_R47_calc_Diff_Crop.pdf: one underscore before each suffix,
+            # the same rule twice rather than a spelling of its own. Older
+            # checkouts crop without the underscore, and are accepted.
+            built = name + ("_Crop" if args.variant == "crop" else "")
+            if not (build_dir / f"{built}.pdf").exists():
+                built = name + ("Crop" if args.variant == "crop" else "")
+            pdf = build_dir / f"{built}.pdf"
+            out = here / pdf.name
+        if pdf != out:
+            shutil.copy2(pdf, out)
+        print(f"wrote {out}{f' ({pages} pages)' if pages else ''}")
+        return 0
+    finally:
+        if args.keep:
+            print(f"temporary checkouts kept under {tmp}")
+        else:
+            for src in sources:
+                src.unlink(missing_ok=True)
+            for path in worktrees:
+                run(["git", "worktree", "remove", "--force", str(path)], cwd=root)
+            shutil.rmtree(tmp, ignore_errors=True)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

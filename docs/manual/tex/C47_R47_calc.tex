@@ -38,6 +38,27 @@
     twoside=false,
 ]{scrreprt}
 
+% --- minimum LaTeX kernel -------------------------------------------------
+% \cmd and its family write an index entry, and a naming macro in a section
+% title takes that write into the .toc, where the kernel has to neutralise
+% \index. Until LaTeX 2025/06/01 it did so with \@gobble, which removes one
+% token: the opening bracket of \index[commands]{...}. The remainder of the
+% argument was then typeset into the table of contents, as
+% "commands]IF|hyperpageIF". Since that release the kernel uses
+% \@gobble@som, which removes the optional argument as well.
+%
+% Reported from a build on an older kernel, 2026-09-23, and reproduced here
+% with \RequirePackage[2025-01-01]{latexrelease}: 62 mangled entries and not
+% one error in the log. A defect that silent earns a stop.
+\makeatletter
+\@ifl@t@r\fmtversion{2025/06/01}{}{%
+  \@latex@error{This manual needs a LaTeX kernel of 2025/06/01 or newer}%
+    {Your format is \fmtversion. An older kernel writes the index entry of a
+     command name into the table of contents. Update your TeX distribution,
+     see docs/manual/BUILD.md.}%
+  \@@end}
+\makeatother
+
 % ---- The sheet --------------------------------------------------------------
 % A4 is the default and takes this branch not at all: the class option above sets the paper and
 % KOMA's typearea computes the block from it, which is the layout this manual has always had.
@@ -320,7 +341,7 @@
 %   - Sub/superscript and math-italic Unicode (ₙ, ₖ, ˣ, 𝑥, 𝒿) DOES render
 %     here as of the \rpnfont fallback above, so rejig's canonical
 %     spelling is safe in a listing. The ASCII aliases remain equally
-%     valid input and stay in hand-written blocks.  See doc/authoring.md,
+%     valid input and stay in hand-written blocks.  See authoring.md,
 %     "Program listings".
 \newenvironment{rpncode}{%
   % Built on `alltt` (preserves runs of spaces and source newlines

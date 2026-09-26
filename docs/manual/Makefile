@@ -94,10 +94,10 @@ SAMPLE  := sampleC47font
 #
 #   VARIANT=       the PDF as LaTeX wrote it (default)
 #   VARIANT=115    also write <name>115.pdf, magnified to 115% about the centre of each page
-#   VARIANT=crop   also write <name>Crop.pdf, cut back to the ink plus MARGIN for the screen
+#   VARIANT=crop   also write <name>_Crop.pdf, cut back to the ink plus MARGIN for the screen
 #   FONT=heros     set the body in TeX Gyre Heros and write <name>Heros.pdf
 #
-# `make pdf VARIANT=crop FONT=heros' writes C47_R47_calcHerosCrop.pdf. Every combination writes its
+# `make pdf VARIANT=crop FONT=heros' writes C47_R47_calcHeros_Crop.pdf. Every combination writes its
 # own file, so one build never overwrites another. A misspelt value stops the run here, before any
 # build starts.
 VARIANT ?=
@@ -162,7 +162,7 @@ $(error MARGIN takes one or two numbers in mm, the sides and then top and bottom
 endif
 
 define cropuniform
-	@python3 ../tools/pdfcrop-uniform.py $(1).pdf $(1)Crop.pdf $(MARGIN_MM)
+	@python3 ../tools/pdfcrop-uniform.py $(1).pdf $(1)_Crop.pdf $(MARGIN_MM)
 endef
 
 # The font. c47design's `heros' option is that face on the book pairing's maths and monospace,
@@ -344,6 +344,51 @@ check-index:
 	@python3 tools/check-index.py \
 	  --idx $(TEXDIR)/commands.idx
 
+# The manual with every change between two revisions marked on the page.
+# A merge request reads as a list of source diffs; this is the other half,
+# the document itself with what goes in red and what comes in green.
+#
+#   make diff                      master against the working tree
+#   make diff MERGE=<branch>       what merging that branch changes
+#   make diff OLD=<rev> NEW=<rev>  any two revisions
+#
+# It writes C47_R47_calc_Diff_Crop.pdf. The crop is the default: a review
+# reads on a screen, and the margins of a printed page are in the way.
+#   make diff NOTES=1              and a note per changed paragraph, with its source diff
+#   make diff LTX=<path to a .ltx>  an application note instead of the manual
+#
+# LTX names any document in the repository and is how a note is built:
+# the note is written the way it publishes, under its published name with
+# _Diff_Crop on it, in docs/appnotes.
+#
+# Every revision is quoted in the recipe: a branch name here carries
+# parentheses, as docs(manual)--... does, and the shell would take them.
+#
+# MERGE is the merge-request view: it test merges onto OLD and compares
+# OLD with the result, so the page shows what the document becomes.
+.PHONY: diff
+
+OLD ?= upstream/master
+
+diff:
+	@python3 tools/latexdiff-build.py --old '$(OLD)' \
+	  $(if $(MERGE),--merge '$(MERGE)') $(if $(NEW),--new '$(NEW)') \
+	  $(if $(LTX),--doc '$(LTX)') \
+	  $(if $(NOTES),--notes) $(if $(VARIANT),--variant '$(VARIANT)')
+
+# The additions-only redline: the manual as it is now, every insertion since OLD in red, every deletion dropped. It writes
+# C47_R47_calc_Redline_Crop.pdf. ../tools/manual-redline.sh builds it. OLD left at its default is upstream/master where the
+# checkout has an upstream remote, and origin/master where the main repository is origin.
+#   make redline                   the working tree against that default
+#   make redline OLD=<version>     against a branch, a commit or a tag
+.PHONY: redline
+
+REDLINE_OLD = $(if $(filter file,$(origin OLD)),$(shell git rev-parse --verify -q upstream/master > /dev/null && echo upstream/master || echo origin/master),$(OLD))
+
+redline:
+	@echo "redline: against $(REDLINE_OLD)"
+	@zsh ../tools/manual-redline.sh '$(REDLINE_OLD)' C47_R47_calc_Redline_Crop.pdf $(MARGIN_MM)
+
 # Cross-check tex/firmware.tex (the hand-set \fwVersion / \fwCommit /
 # \fwDate stamped on page 2) against what RefDB47 actually ingested.
 # Hand-set because a generated stamp needs a RefDB47 checkout, which a
@@ -490,7 +535,7 @@ help:
 	@echo '  sampleC47font        build $(SAMPLE).pdf, the calculator glyph sample'
 	@echo '  <target> stdcrop     the build that publishes: crop, TeX Gyre Heros, MARGIN (now $(MARGIN))'
 	@echo '    VARIANT=115        also write <name>115.pdf, magnified to $(SCALE)'
-	@echo '    VARIANT=crop       also write <name>Crop.pdf, cut to the ink plus MARGIN mm (now $(MARGIN))'
+	@echo '    VARIANT=crop       also write <name>_Crop.pdf, cut to the ink plus MARGIN mm (now $(MARGIN))'
 	@echo '    FONT=heros         set the body in TeX Gyre Heros, as <name>Heros.pdf'
 	@echo '                       (e.g. make pdf VARIANT=crop FONT=heros)'
 	@echo '  watch                rebuild on every source change (latexmk -pvc)'
@@ -507,6 +552,8 @@ help:
 	@echo '  refdb47-check-errors    validate \msg{} args against the error message table'
 	@echo '  refdb47-check-glyphs    refuse a substitute for a glyph only the C47 font paints'
 	@echo '  check-index             report index entries makeindex drops or cuts (build first)'
+	@echo '  diff                  the manual with a revision'\''s changes marked on the page'
+	@echo '                          (make diff MERGE=<branch> for the merge-request view)'
 	@echo '  refdb47-check-stamp     verify tex/firmware.tex still names the ingested firmware'
 	@echo '  refdb47-regen-programs  rewrite tex/programs/*/program.tex via rejig -t latex'
 	@echo '  refdb47-check-listings  report stale program.tex listings (no writes)'

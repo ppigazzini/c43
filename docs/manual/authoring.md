@@ -4,18 +4,18 @@ A short orientation for human contributors writing or editing the
 C47/R47 owner's manual.
 
 **Where the manual is.** Every source file is under
-[`tex/`](../tex/), the style layer it shares with the application notes
-is at [`docs/styles/`](../../styles/), and the reference tables the
-checkers use are at [`docs/refdb47/`](../../refdb47/). Paths below are
+[`tex/`](tex/), the style layer it shares with the application notes
+is at [`docs/styles/`](../styles/), and the reference tables the
+checkers use are at [`docs/refdb47/`](../refdb47/). Paths below are
 written relative to `docs/manual/`, and the `make` targets are run from
 there.
 
 The manual follows this repository's own branching and review; see
 *Submitting changes* below. The conventions it shares with the
-application notes are in [`docs/authoring.md`](../../authoring.md).
+application notes are in [`docs/authoring.md`](../authoring.md).
 
 For the build side (which `.tex` files are where, how to run
-`make pdf`, CI), see [`README.md`](../README.md).
+`make pdf`, CI), see [`README.md`](README.md).
 
 ## Pre-flight
 
@@ -29,11 +29,11 @@ TeX Live is the only requirement. The C47 display fonts come from
 them, so nothing is installed and nothing is cloned.
 
 The checkers in *Using the RefDB47 tools* below read
-[`docs/refdb47/data/`](../../refdb47/data/), which is tracked, so they
+[`docs/refdb47/data/`](../refdb47/data/), which is tracked, so they
 need Python and nothing else. Only *regenerating* those tables
 (`make refdb47-data`) needs [pixi](https://pixi.sh/) and a checkout of
 [`raprism/refdb47`](https://gitlab.com/raprism/refdb47) — see
-[`docs/refdb47/README.md`](../../refdb47/README.md). Without either,
+[`docs/refdb47/README.md`](../refdb47/README.md). Without either,
 every macro still renders and the PDF still builds; a missing menu PNG
 draws a placeholder frame.
 
@@ -41,7 +41,7 @@ draws a placeholder frame.
 
 Three of the four rules that catch first-time contributors are shared
 with the application notes and live in
-[`docs/authoring.md`](../../authoring.md): verify every claim against a
+[`docs/authoring.md`](../authoring.md): verify every claim against a
 source, name what the calculator shows with the naming macros rather
 than `\texttt{}`, and write British English with `\enquote{…}` for
 quoted prose. Read that file first.
@@ -57,13 +57,13 @@ worked-example programs, put the source under
 ## The markup defined in `C47_R47_calc.tex`
 
 The naming vocabulary lives in
-[`tex/c47names.sty`](../../styles/c47names.sty), which the manual shares
+[`tex/c47names.sty`](../styles/c47names.sty), which the manual shares
 with the c47 application notes; the preamble of
-[`tex/C47_R47_calc.tex`](../tex/C47_R47_calc.tex) loads it, fills in
+[`tex/C47_R47_calc.tex`](tex/C47_R47_calc.tex) loads it, fills in
 its index hooks and adds what is only ours (`\R`, the `\menuimage`
 family). Each macro carries a comment at its definition.
 
-`c47names.sty` lives at [`docs/styles/`](../../styles/), one copy,
+`c47names.sty` lives at [`docs/styles/`](../styles/), one copy,
 shared with the application notes.
 
 Since **v1.0** it covers two families, not one. The naming macros
@@ -271,7 +271,7 @@ Two rules do most of the work:
   Yes, that query keys on the array name: it is the right key to *look
   things up by* and the wrong string to *print*. An empty result means
   no array is called TRG — never that the menu doesn't exist.
-  [`refdb47/usage.md`](../../refdb47/usage.md) has the join that converts one to the
+  [`refdb47/usage.md`](../refdb47/usage.md) has the join that converts one to the
   other.
 
 * **Flags, annunciators and registers take the plain forms.** No index
@@ -464,7 +464,7 @@ contract rather than being a house habit of ours.
 mirror of the c43 firmware (every menu, item, flag, key binding,
 appnote citation). Five workflows below let you call it from
 within an editing session — all are local-only; CI doesn't need
-them. [`refdb47/usage.md`](../../refdb47/usage.md) has the long-form reference.
+them. [`refdb47/usage.md`](../refdb47/usage.md) has the long-form reference.
 
 ### `\menuimage{NAME}` — embed a screenshot of a soft-menu
 
@@ -503,7 +503,7 @@ every `[[case]]` headlessly and report PASS/FAIL. For programs that
 can't drive headless (interactive `INPUT`/`PROMPT`, solver `MVAR`,
 side-effects-on-flags-only), add `skip = "reason"` to `meta.toml`
 and the checker render-only's the program. See
-[`refdb47/usage.md`](../../refdb47/usage.md) for the full `meta.toml`
+[`refdb47/usage.md`](../refdb47/usage.md) for the full `meta.toml`
 schema.
 
 ### `make refdb47-check-commands` — validate `\cmd{}`, `\cmdmenu{}` and `\menu{}` args
@@ -599,7 +599,7 @@ MENU-UNKNOWN  tex/06-tagging.tex:243  \menu{CONST} → 'CONST'  did you mean CNS
 ```
 
 A `NAME.PAGE` argument — the *menu.page* shorthand of
-[§1.6](../tex/01-introduction.tex), `\menu{PREF.4}{F1}` for page 4 of
+[§1.6](tex/01-introduction.tex), `\menu{PREF.4}{F1}` for page 4 of
 the already-open `PREF` menu — is validated on its base, so the page
 form needs no whitelist entry and a page reference to a menu you named
 wrongly is still caught. The report says which base it judged:
@@ -634,7 +634,7 @@ right and RefDB47 has no name for what it describes.
 ### Touching the shared vocabulary
 
 `\cmd`, `\menu` and `\flag` are defined in
-[`docs/styles/c47names.sty`](../../styles/c47names.sty), which the
+[`docs/styles/c47names.sty`](../styles/c47names.sty), which the
 manual and the application notes both load. An edit there changes both
 documents at once, so rebuild a note as well as the manual before
 proposing one. There is no drift check any more, and none is needed:
@@ -679,6 +679,50 @@ make check-index
 The check names the entry, the page it came from and the macro behind
 the `@`. The cure is to give the sort key yourself, with `\cmdi{KEY}{X}`
 or `\cmds{KEY}{X}`.
+
+### `make diff` — the changes marked on the page
+
+A merge request reads as a list of diffs over LaTeX source. This is the
+other half of the picture: the document itself, with what goes set in
+red and what comes in green, on the page where it lands.
+
+```sh
+make diff                      # master against your working tree
+make diff MERGE=<branch>       # what merging that branch changes
+make diff OLD=<rev> NEW=<rev>  # any two revisions
+make diff LTX=<path.ltx>       # an application note instead of the manual
+```
+
+`MERGE` is the merge-request view and the one to reach for. It test
+merges the branch onto `OLD` and compares `OLD` with the result, so the
+page shows what the document becomes. A diff against the merge base
+answers a different question, and answers it wrongly wherever master has
+moved in the same files since the branch forked.
+
+It writes `C47_R47_calc_Diff_Crop.pdf` beside the manual. Two things to know
+when reading it: tables come through unmarked, because latexdiff cannot
+mark up a `tabularx` row without losing it, and the diff carries no
+index, because it holds both revisions and so both sets of index keys.
+`tools/latexdiff-build.py` states the rest of the reasoning at the top.
+
+Write maths as the page needs it, adjacent groups included: `$a$$b$`
+keeps maths from adding space where the calculator shows none. The diff
+build post-processes those into `$a${}$b$` in its own temporary copy —
+same rendering, and a form latexdiff can parse.
+
+`LTX` names an application note, which is built the way it publishes,
+by its own `build-note-100.sh` and the same crop, and lands in
+`docs/appnotes` under the note's published name with `_Diff_Crop` on
+it.
+
+CI runs both, so a reviewer does not have to. `docs-manual` builds the
+manual, its crop and the marked-up crop; `docs-appnotes` builds the
+marked-up crop of each note the branch changes, and of no other. Both
+compare against the merge request's target branch, or against the
+default branch on a branch with no merge request, and both are the
+artefacts of the pipeline. A release tag has nothing to compare
+against and gets the plain builds alone. `docs/tools/ci-diff.sh` is
+the whole of it.
 
 ### `make refdb47-check-stamp` — after a firmware bump
 
@@ -733,15 +777,15 @@ without touching the tracked files.
 
 ## AI-assisted contributions (Claude Code / etc.)
 
-[`AGENTS.md`](../../../AGENTS.md) at the repository root is the
+[`AGENTS.md`](../../AGENTS.md) at the repository root is the
 instructions file for AI tools working in this repository; its §8
 covers comments and written text.
 
 For the manual's own conventions, give the assistant this file and
-[`refdb47/usage.md`](../../refdb47/usage.md) as well:
+[`refdb47/usage.md`](../refdb47/usage.md) as well:
 
 ```sh
-aider --read AGENTS.md --read docs/manual/doc/authoring.md \
+aider --read AGENTS.md --read docs/manual/authoring.md \
       --read docs/refdb47/usage.md docs/manual/tex/12-stats.tex
 ```
 
@@ -762,9 +806,9 @@ attachments, paste *Writing conventions in one minute* and the relevant
 
 ## Where to look next
 
-- [`README.md`](../README.md) — the per-chapter file inventory and
+- [`README.md`](README.md) — the per-chapter file inventory and
   build/CI details.
-- [`refdb47/usage.md`](../../refdb47/usage.md) — the RefDB47
+- [`refdb47/usage.md`](../refdb47/usage.md) — the RefDB47
   integration reference (full `\menuimage` / `\cmd` checker /
   `\rpnprogram` / emit-tool docs).
 - The manual's previous home, [h2x/c47-wiki](https://gitlab.com/h2x/c47-wiki),
@@ -772,6 +816,6 @@ attachments, paste *Writing conventions in one minute* and the relevant
   conventions this file summarises, and `tex/TODO.md` the items still
   open at the move.
 
-Reading offline? `tools/md2pdf.sh doc/authoring.md` renders any of
+Reading offline? `tools/md2pdf.sh authoring.md` renders any of
 these to PDF (quarto + typst), with fonts chosen to cover the
 calculator glyphs the docs quote. The output is gitignored.

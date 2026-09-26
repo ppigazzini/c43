@@ -1,87 +1,131 @@
-# Build Targets
+# Building the Manual
 
-Run these from `docs/manual/`. TeX Live is the only requirement; `README.md` names the
-packages and `doc/authoring.md` covers writing for the manual.
+Run every command below in `docs/manual`. TeX Live is the only requirement, and `README.md` names the
+packages.
+
+## LaTeX version
+- LaTeX must be dated 2025/06/01 or newer. The build stops with a message if it is not.
+- An older LaTeX writes a command's index entry into the table of contents, so a title shows as
+  `commands]IF|hyperpageIF`, and the log reports nothing.
+- TeX Live 2026 is new enough. On TeX Live 2025, point `tlmgr` at that year's frozen repository and
+  update:
+
+```sh
+tlmgr option repository \
+  https://ftp.math.utah.edu/pub/tex/historic/systems/texlive/2025/tlnet-final
+tlmgr update --self --all
+```
+
+- The first line of `tex/C47_R47_calc.log` gives the LaTeX date you have.
 
 ## Documents
 ```
-make                        - Build C47_R47_calc.pdf beside this file
+make                        - C47_R47_calc.pdf, beside this file
 make pdf                    - The same
-make stdcrop                - The manual, the build that publishes
+make stdcrop                - The manual, as it publishes
 make pdf stdcrop            - The same
-make sampleC47font          - Build sampleC47font.pdf, the calculator glyph sample
-make watch                  - Rebuild on every source change (latexmk -pvc)
+make sampleC47font          - sampleC47font.pdf, a sample of the calculator's characters
+make watch                  - Rebuild on every change to a source file (latexmk -pvc)
+make redline                - The manual, new text in red, removals left out; see Redlines
+make diff                   - The manual, removals and new text both shown; see Redlines
 ```
 
 ## Options
+`<name>` below is the document's file name, `C47_R47_calc` or `sampleC47font`.
+
 ```
-stdcrop                     - crop, in TeX Gyre Heros, at MARGIN 5; the options that publish
-VARIANT=crop                - Also write <name>Crop.pdf, cut back to the ink for the screen
-VARIANT=115                 - Also write <name>115.pdf, magnified to 115% on the same paper
-FONT=heros                  - Set the body in TeX Gyre Heros and write <name>Heros.pdf
+VARIANT=crop                - Also write <name>_Crop.pdf, trimmed to the printed content for reading on a screen
+VARIANT=115                 - Also write <name>115.pdf, the type enlarged on the same paper
+SCALE=1.15                  - The VARIANT=115 factor; 1.118 keeps a quarter inch clear at the head
+FONT=heros                  - Set the text in TeX Gyre Heros and write <name>Heros.pdf
 MARGIN=5                    - The crop margin in mm all round; MARGIN=3,5 is sides, then top and bottom
 PAPER=letter                - Write <name>Letter.pdf on letter paper; PAPER=a4 is the default
-SCALE=1.15                  - The VARIANT=115 factor; 1.118 keeps a quarter inch clear at the head
+stdcrop                     - The options the manual publishes with: VARIANT=crop and FONT=heros at MARGIN 5
 ```
 
-An option is a word or a `NAME=value` typed after the target. Write as many as the build needs,
-in any order, separated by a space:
+Options go after the command,
+in any order. Each combination writes its own file, so one build never overwrites another. A value not in
+the table stops the run before anything is built.
 
 ```
-make pdf stdcrop                        the manual, the build that publishes
+make pdf stdcrop                        the manual, as it publishes
 make pdf VARIANT=crop FONT=heros        that same pair written out, which is what stdcrop means
 make pdf VARIANT=crop MARGIN=3,5        the manual cropped, 3 mm at the sides and 5 top and bottom
 make pdf VARIANT=115 SCALE=1.118        the manual enlarged, at a factor of your own
 make pdf FONT=heros PAPER=letter        the manual in TeX Gyre Heros, on letter paper
-make sampleC47font VARIANT=crop         the glyph sample, cropped
+make sampleC47font VARIANT=crop         the character sample, cropped
 ```
 
-Each combination writes its own file, so one build never overwrites another. A value that is not
-in the list above stops the run before any build starts.
+- `stdcrop` on its own means the manual.
+- `PAPER=letter` keeps the printed area the same, so the lines break in the same places and the page
+  count does not change. `tex/C47_R47_calc.tex` gives the two sizes.
+- `VARIANT=115` is the older enlargement. The paper stays the same size, so the margins run off the sheet.
+  `SCALE` sets the factor.
+- `FONT=heros` is the free Helvetica the application notes are set in. It gives `c47design` its `heros`
+  option, which changes the text fonts and leaves the maths and the fixed-width font as they are. It writes
+  its own file and keeps its own working files.
 
-`stdcrop` is an option word, not a target of its own. Typed alone it means the manual.
+## The crop
+- The crop trims every page to the printed content plus the margin, for reading on a screen.
+- Every page gets the same crop, so the text sits in the same place on every page.
+- A page or two can lose a little at the edge. `../tools/pdfcrop-uniform.py` names them in its report.
+- The links, the table of contents and the bookmarks still work in the cropped file.
 
-`VARIANT=crop` is the screen size. The page is cut back to the ink plus `MARGIN`, so a reader who
-fits the page to the window gets larger text out of the same type.
+## Redlines
+A redline is the manual with its changes against an older version marked on the page. `OLD` names the
+older version. The command picks the kind:
 
-`VARIANT=115` is the older enlargement. The paper size is unchanged and the type is magnified, so
-the margins run off the sheet. `SCALE` sets the factor.
+- `make redline` shows the manual as it is now, with new text in red and removed text left out.
+- `make diff` shows both: removed text on a red background and new text on a green one.
 
-`PAPER=letter` moves the manual onto letter paper. The type block is fixed and the margins take up
-the difference between the two sheets, so the lines break in the same places and the page count is
-the same. `tex/C47_R47_calc.tex` states the two figures.
+```
+OLD=<version>                             - The older version: a branch, a commit or a tag
+make redline OLD=<version>                - The manual in your files now, new text in red
+make diff OLD=<version>                   - The manual in your files now, against the older version
+make diff OLD=<version> MERGE=<branch>    - The manual as it becomes when <branch> is merged, against the older version
+make diff OLD=<version> NEW=<version>     - The manual at version NEW, against the older version
+make diff OLD=<version> NOTES=1           - Also a comment in the PDF on each changed paragraph, with the changed LaTeX lines
+make diff OLD=<version> LTX=<path>        - A redline of an application note instead, see docs/appnotes/BUILD.md
+```
 
-One window is measured for the whole file, and every page is shown through it. The text therefore
-sits in the same place on every page, and the type is one size throughout.
+Without `OLD=`, `make redline` compares against `upstream/master`, or `origin/master` where your copy of
+the repository has no `upstream`, and prints which one it used. `make diff` compares against
+`upstream/master` only, so where the main repository is called `origin`, write `OLD=origin/master`.
 
-The top and bottom of the window hold every page's ink. The sides are taken at the 98th percentile,
-so a page or two in a hundred can lose a few points at the edge rather than the whole file standing
-off to make room for them. At least one page is allowed to lose ink, whatever the file length, or a
-short file would take its widest page and trim nothing. The measurer names those pages, and how much
-each loses, at the end of its report.
+```
+make redline                                    the manual in your files, new text since master in red
+make redline OLD=HEAD                           the manual in your files, new text since your last commit in red
+make diff OLD=origin/master                     the manual in your files, against master
+make diff OLD=origin/master MERGE=my-branch     the manual once my-branch is merged, against master
+make diff OLD=a80509068^ NEW=a80509068          the change commit a80509068 made; ^ is the commit before it
+make diff OLD=origin/master NOTES=1             the manual against master, with a comment on each change
+```
 
-The manual has tables that run past the measure on the right. The same width is added on the left,
-so the white each side of the text is equal.
+- `make redline` writes `C47_R47_calc_Redline_Crop.pdf` beside this file. `make diff` writes
+  `C47_R47_calc_Diff_Crop.pdf`; a version from before the `_Crop` name writes `C47_R47_calc_DiffCrop.pdf`.
+  Git ignores both.
+- Tables are not marked, and neither kind has an index.
+- `make redline` takes `OLD` only. `MERGE`, `NEW` and `NOTES` belong to `make diff`.
+- A redline is always cropped. `VARIANT=` left empty does not give an uncropped one.
+- GitLab builds a redline of the manual on a branch and in a merge request, in its `docs-manual` job.
 
-`../tools/pdfcrop-uniform.py` measures the ink, with Ghostscript, and Ghostscript then writes the
-window as the CropBox of every page. The pages are rewritten, not placed into a new document, so the
-links, the table of contents and the bookmarks work in the cropped file as they do in the plain one.
-`pdfpages`, and `pdfjam` built on it, drop all three.
+Two lines that work as typed. Commit a80509068 added a "C47 difference" box to the stopwatch chapter, on
+page 219, and `a80509068^` is the commit before it:
 
-`FONT=heros` sets the body in TeX Gyre Heros, the free Helvetica the application notes are set
-in. It gives `c47design` its `heros` option on the command line, which changes the text faces and
-leaves the maths and the monospace face as the book pairing has them. The build takes its own job
-name, so it keeps its own aux files as well.
+```
+make redline OLD=a80509068^                 shows differences in red, not highlighting deletions
+make diff OLD=a80509068^ NEW=a80509068      shows deletions and additions
+```
 
 ## Checks
 ```
-make refdb47-check-commands - Validate \cmd and \cmdmenu names in CHAPTER (default tex/30-fnref.tex)
-make refdb47-check-keys     - Validate \key, \fkey and \gkey legends against the R47 keyboard data
-make refdb47-check-stamp    - Verify tex/firmware.tex names the firmware RefDB47 ingested
+make refdb47-check-commands - Check the \cmd and \cmdmenu names in CHAPTER (default tex/30-fnref.tex)
+make refdb47-check-keys     - Check the \key, \fkey and \gkey legends against the R47 keyboard data
+make refdb47-check-stamp    - Check that tex/firmware.tex names the firmware RefDB47 read in
 make refdb47-check-listings - Report program listings that no longer match their byte code
 make refdb47-check-programs - Run the programs in tex/programs/ on t47
 make refdb47-check-trace    - Compare each program's trace column against its listing
-make check-appnote-list     - Report whether tex/appnotes-list.tex is stale
+make check-appnote-list     - Report whether tex/appnotes-list.tex is out of date
 ```
 
 ## Generated sources
@@ -89,27 +133,29 @@ make check-appnote-list     - Report whether tex/appnotes-list.tex is stale
 make refdb47-data           - Refresh the five tables in docs/refdb47/data/ (needs RefDB47)
 make refdb47-stage-menu IMG=ADV - Copy one menu image into tex/figures/menus/
 make refdb47-regen-programs - Rewrite tex/programs/*/program.tex through rejig
-make appnote-list           - Regenerate tex/appnotes-list.tex from the appnote filenames
+make appnote-list           - Regenerate tex/appnotes-list.tex from the application note file names
 ```
 
-## Utilities
+## Tidying up
 ```
-make clean                  - Remove the aux files in tex/, keep the PDF
-make distclean              - Remove the aux files and the PDF
-make help                   - List every target with a one-line description
+make clean                  - Remove LaTeX's working files in tex/, keep the PDF
+make distclean              - Remove LaTeX's working files and the PDF
+make help                   - List every make command with one line on each
 ```
 
-## Fonts and glyphs
-- The style layer is `docs/styles/`, shared with `docs/appnotes/`. `make` reaches it through
-  `TEXINPUTS`, and names the calculator's faces through `C47_FONT_DIR`.
-- A calculator glyph is typed as the character itself. `c47glyphs.sty` puts
-  `C47__StandardFont.ttf` behind the text faces, so a glyph Latin Modern lacks is drawn from
-  the calculator's font. `make sampleC47font` prints a sample of them.
-- `\rsym{X}` sets one glyph in that font at a matched size, and `\rsym{\char"NNNN}` reaches a
-  code point Unicode does not assign. Application note AN0032 prints the whole character set.
+## Fonts and characters
+- The style files are in `docs/styles/`, shared with `docs/appnotes/`. `make` finds them through
+  `TEXINPUTS`, and finds the calculator's fonts through `C47_FONT_DIR`.
+- A calculator character is typed as itself. `c47glyphs.sty` puts `C47__StandardFont.ttf` behind the text
+  fonts, so a character Latin Modern lacks is taken from the calculator's font. `make sampleC47font`
+  prints a sample of them.
+- `\rsym{X}` sets one character in that font at a matching size. `\rsym{\char"NNNN}` reaches a character
+  Unicode leaves unassigned. Application note AN0032 prints the whole character set.
 
 ## A build that passed
-A clean build ends with no LaTeX error, no `Missing character` line and no unresolved
-reference. Check the exit status of `make pdf`, then read `tex/C47_R47_calc.log`: a
-`-file-line-error` build writes errors as `./file.tex:304:`, so a search for a leading `!`
-misses them.
+- A clean build ends with no LaTeX error, no `Missing character` line and no unresolved reference.
+- Check the exit status of `make pdf`, then read `tex/C47_R47_calc.log`. The log writes an error as
+  `./file.tex:304:`, so a search for a leading `!` misses it.
+
+## Writing for the manual
+The conventions are in `authoring.md`.
