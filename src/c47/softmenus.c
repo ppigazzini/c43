@@ -2770,12 +2770,12 @@ static void changeSoftKey(int16_t itemNr, char * itemName, videoMode_t * vm, int
       case ITM_SET_42ALPHA:
       case ITM_SET_42ALPHAX:
                         if(FIRST_LETTERED_REGISTER  <= alphaRegister && alphaRegister <= REGISTER_W){
-                          sprintf(showText + stringByteLength(showText), STD_SPACE_3_PER_EM "%s", stringToSub((const char *)&registerLetter[alphaRegister - FIRST_LETTERED_REGISTER]));
+                          sprintf(showText + stringByteLength(showText), "%s", stringToSub((const char *)&registerLetter[alphaRegister - FIRST_LETTERED_REGISTER]));
                           *showValue = NOVAL;
                         }
                         else if(FIRST_NAMED_VARIABLE <= alphaRegister && alphaRegister <= LAST_NAMED_VARIABLE) {
                           if(itemNr%10000 == ITM_SET_42ALPHA) {
-                            sprintf(showText + stringByteLength(showText), STD_SPACE_3_PER_EM "%s", stringToSub("var"));
+                            sprintf(showText + stringByteLength(showText), "%s", stringToSub("var"));
                           } else {
                             sprintf(showText + stringByteLength(showText), "%s", stringToSub("vr"));
                           }
