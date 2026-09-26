@@ -1008,7 +1008,7 @@ void fnSet42AlphaX(uint16_t regist) {
   if(xx < 0) {
     xx = INVALID_VARIABLE; // force out of range
   }
-  fnSet42Alpha(xx);
+  fnSet42Alpha(regKStoC(xx));
 end:
   longIntegerFree(reg);
 }
