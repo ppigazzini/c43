@@ -348,6 +348,7 @@ _CMD_OPEN_RE = re.compile(
     r"|mcmdi|mcmds|mcmd"
     r"|mmenuati|mmenuats|mmenuat|mmenui|mmenus|mmenu"
     r"|lmenui|lmenus|lmenu"
+    r"|fmenui|fmenus|fmenu|gmenui|gmenus|gmenu"
     r"|menuati|menuats|menuat|menui|menus|menu"
     r"|frmenu|grmenu|rmenu|fmkey|gmkey|flag|vr)(\*?)(\[[^]\n]*\])?\{"
 )
@@ -368,8 +369,14 @@ _SHIFTED_MENU_MACROS = frozenset({"fmkey", "gmkey", "frmenu", "grmenu"})
 # `\menu{NAME}{SLOT}` and `\menuat{NAME}{SLOT}` both carry the name
 # first; the trailing slot group is deliberately NOT consumed, so a
 # `\cmd{}` nested inside it still gets checked on the next pass.
+# `\lmenu{}` is NOT here. It names a soft key that opens a menu, and
+# the firmware gives that key an item of its own rather than an MNU_
+# row: CFLG is ITM_CFG and REGS is ITM_RBR, so the name lives in the
+# soft-key namespace `\cmdmenu` is checked against, not among the
+# display names of menus.
 _MENU_MACROS = frozenset({"menu", "menuat", "rmenu",
-                         "mmenu", "mmenuat", "lmenu"})
+                         "mmenu", "mmenuat", "lmenu",
+                         "fmenu", "gmenu"})
 
 # `\flag{X}` names a flag, or a setting a flag backs, as the machine
 # shows it. Its namespace is neither of the two above: the names come
@@ -459,6 +466,10 @@ _INDEX_KEY_MACROS = {
     "mmenuats": "mmenuat",
     "lmenui": "lmenu",
     "lmenus": "lmenu",
+    "fmenui": "fmenu",
+    "fmenus": "fmenu",
+    "gmenui": "gmenu",
+    "gmenus": "gmenu",
 }
 
 
@@ -1444,6 +1455,17 @@ def main(argv: list[str] | None = None) -> int:
                 # also runs against the base rather than the whole
                 # string, which would match nothing.
                 base, page = strip_menu_page(canonical)
+                # A list of menus holds two kinds of name. Most are
+                # menus, with an MNU_ row and a display name. Some are
+                # the soft key that opens a settings view instead, and
+                # the firmware gives that an item of its own: CFLG is
+                # ITM_CFG under fnCFGsettings, REGS is ITM_RBR, both at
+                # slot 5 of MODE and PREF. `\lmenu` takes either, since
+                # the reader presses the same key for both.
+                if macro in ("lmenu", "fmenu", "gmenu") \
+                        and base not in menu_display \
+                        and (base in known_menu or base in known_catalog):
+                    continue
                 if base in menu_display:
                     if base in menu_other_spelling:
                         # Both spellings are on the machine; which one
