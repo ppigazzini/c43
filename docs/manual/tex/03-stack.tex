@@ -373,13 +373,13 @@ Outside NIM, and inside \emph{program entry mode (PEM)}, \key{ENTER}
 With \flag{eRPN} \texttt{CLEAR} (classical):
 
 \noindent
-\texttt{4 ENTER $\times$}\quad gives $16$ (because \key{ENTER}
+\texttt{4 ENTER $\times$}\quad gives \shows{16} (because \key{ENTER}
 duplicated $4$ into $Y$, then $4 \times 4$).
 
 With \flag{eRPN} \texttt{SET} (eRPN):
 
 \noindent
-\texttt{4 ENTER $\times$}\quad gives $0$ on a fresh stack ($Y$ was
+\texttt{4 ENTER $\times$}\quad gives \shows{0} on a fresh stack ($Y$ was
 empty/zero, so $0 \times 4$).
 \end{example}
 
@@ -398,10 +398,10 @@ For the most common workflow --- type, \key{ENTER}, type, operator
 \textbf{Three-keystroke discrimination test.} On a fresh stack, type
 \texttt{4\,ENTER\,$\times$}:
 \begin{itemize}[leftmargin=*,nosep]
-\item if the result is $16$, you are in \emph{classical} RPN
+\item if the result is \shows{16}, you are in \emph{classical} RPN
 (the \cmd{ENTER} duplicated $4$ into $Y$, so the multiplication saw
 $4 \times 4$);
-\item if the result is $0$ (or $4 \times \langle\!\text{whatever was in }Y\rangle$),
+\item if the result is \shows{0} (or $4 \times \langle\!\text{whatever was in }Y\rangle$),
 you are in \emph{eRPN}.
 \end{itemize}
 \end{tip}

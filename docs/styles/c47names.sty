@@ -352,6 +352,16 @@
 %
 %     \renewcommand{\menu}[1]{\texttt{#1}}
 % ---------------------------------------------------------------------
+% ---------------------------------------------------------------------
+% \shows{0.198 72} -- what the display reads after a keystroke, as
+% against the maths of the surrounding prose. The rendering is the one
+% the manual already used for a result, so a call reads the same on the
+% page; the name is there to say which of the two a value is. The input
+% side of the pair is the manual's own \keys{}, which stays where it is
+% until the name it collides with in c47appnote.sty is settled.
+% ---------------------------------------------------------------------
+\newcommand{\shows}[1]{{\ensuremath{#1}}}
+
 \newcommand{\menu}[1]{\cnameindexmenuname{#1}\texttt{[#1]}}
 \newcommand{\menuat}[2]{\cnameindexmenuname{#1}\texttt{[#1]\,#2}}
 % ---------------------------------------------------------------------
