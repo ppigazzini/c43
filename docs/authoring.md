@@ -101,7 +101,7 @@ the reverse, without a line of the document moving.
 
 ## Where the tree-specific guides are
 
-* The manual: [`manual/doc/authoring.md`](manual/doc/authoring.md) for
+* The manual: [`manual/authoring.md`](manual/authoring.md) for
   its markup, its style framework and the RefDB47 make targets;
   [`manual/README.md`](manual/README.md) for the build.
 * The application notes: [`appnotes/BUILD.md`](appnotes/BUILD.md) for

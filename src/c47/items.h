@@ -1366,13 +1366,13 @@
 #define ITM_ROUNDMM                 1324
 #define ITM_SET_RM                  1325
 #define ITM_1326                    1326 // General items / any items spare
-#define ITM_1327                    1327 // General items / any items spare
+#define ITM_SET_42ALPHAX            1327
 #define ITM_GET_LPFCT               1328
 #define ITM_SET_LPFCT               1329
 #define ITM_GET_DPFCT               1330
 #define ITM_SET_DPFCT               1331
-#define ITM_1332                    1332 // General items / any items spare
-#define ITM_1333                    1333 // General items / any items spare
+#define ITM_SET_42ALPHA             1332
+#define ITM_GET_42ALPHA             1333
 #define ITM_BASEMENU                1334
 #define ITM_1335                    1335 // General items / any items spare
 #define ITM_1336                    1336 // General items / any items spare

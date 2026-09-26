@@ -969,6 +969,76 @@ void fnAlphaSL(uint16_t regist) {
 //
 // New 42 alpha functions
 //
+void fnSet42Alpha(uint16_t regist) {
+  if((regist <= LAST_SPARE_REGISTER) || (FIRST_NAMED_VARIABLE <= regist && regist < FIRST_NAMED_VARIABLE + numberOfNamedVariables)) {  // Global register or named variable only
+    fnClearAlpha(regist);
+    alphaRegister = regist;
+  }
+  else if(FIRST_RESERVED_VARIABLE <= regist && regist <= LAST_RESERVED_VARIABLE) {
+    displayCalcErrorMessage(ERROR_RESERVED_VARIABLE_NAME, ERR_REGISTER_LINE);
+    sprintf(errorMessage, "%s", allReservedVariables[regist - FIRST_RESERVED_VARIABLE].reservedVariableName + 1);
+    #if (EXTRA_INFO_ON_CALC_ERROR == 1)
+      moreInfoOnError("In function fnSet42Alpha:", errorMessage, " is a reserved variable.", NULL);
+    #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
+  }
+  else {
+    displayCalcErrorMessage(ERROR_OUT_OF_RANGE, ERR_REGISTER_LINE);
+    #if (EXTRA_INFO_ON_CALC_ERROR == 1)
+      sprintf(errorMessage, "%04d", regist);
+      moreInfoOnError("In function fnSet42Alpha:", errorMessage, " is out of range.", NULL);
+    #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
+  }
+}
+
+void fnSet42AlphaX(uint16_t regist) {
+  longInteger_t reg;
+  int16_t xx;
+
+  if(getRegisterDataType(regist) == dtString) {  // Named variable, created when missing
+    xx = indirectAddressing(regist, INDPM_REGISTER, 0, 0, true);
+    if(xx != FAILED_INDIRECTION) {
+      fnSet42Alpha(xx);
+    }
+    return;
+  }
+  if(!getRegisterAsLongInt(regist, reg, NULL)) {
+    goto end;
+  }
+  longIntegerToInt32(reg, xx);
+  if(xx < 0) {
+    xx = INVALID_VARIABLE; // force out of range
+  }
+  fnSet42Alpha(regKStoC(xx));
+end:
+  longIntegerFree(reg);
+}
+
+
+void fnGet42Alpha(uint16_t unusedButMandatoryParameter) {
+  longInteger_t alphaR;
+  if(alphaRegister <= LAST_SPARE_REGISTER) {  // Global register
+    liftStack();
+    longIntegerInit(alphaR);
+    uInt32ToLongInteger(regCtoKS(alphaRegister), alphaR);
+    convertLongIntegerToLongIntegerRegister(alphaR, REGISTER_X);
+    longIntegerFree(alphaR);
+  }
+  else if(FIRST_NAMED_VARIABLE <= alphaRegister && alphaRegister < FIRST_NAMED_VARIABLE + numberOfNamedVariables) {  // Named variable
+    int16_t nameLength = 16;
+    liftStack();
+    reallocateRegister(REGISTER_X, dtString, TO_BLOCKS(nameLength), amNone);
+    xcopy(REGISTER_STRING_DATA(REGISTER_X), allNamedVariables[alphaRegister - FIRST_NAMED_VARIABLE].variableName + 1, nameLength);
+  }
+  else {
+    displayCalcErrorMessage(ERROR_OUT_OF_RANGE, ERR_REGISTER_LINE);
+    #if (EXTRA_INFO_ON_CALC_ERROR == 1)
+      sprintf(errorMessage, "%04d", alphaRegister);
+      moreInfoOnError("In function fnGet42Alpha:", errorMessage, " is out of range.", NULL);
+    #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
+  }
+}
+
+
 void truncateAlphaRegisterTo44Char() {
   int16_t stringGlyphLen, steps, glyphPointer;
   char *ptr;
@@ -1424,7 +1494,7 @@ void fnAlphaTrim(uint16_t regist) {
     pos = stringNextGlyph(ptrString, pos);
   }
   memmove(ptrString, ptrString + pos, strlen(ptrString + pos) + 1);
-  
+
   // Trim character at the end of the string
   pos = stringLastGlyph(ptrString);
   while(_isSameGlyph(glyph, ptrString + pos)) {
