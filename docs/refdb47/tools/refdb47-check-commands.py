@@ -345,6 +345,9 @@ _LITERAL_CARET = "﷑"
 # after the macro name, and `\menuimage{` has an `i` there.
 _CMD_OPEN_RE = re.compile(
     r"\\(cmdmenui|cmdmenus|cmdmenu|cmdi|cmds|cmd"
+    r"|mcmdi|mcmds|mcmd"
+    r"|mmenuati|mmenuats|mmenuat|mmenui|mmenus|mmenu"
+    r"|lmenui|lmenus|lmenu"
     r"|menuati|menuats|menuat|menui|menus|menu"
     r"|frmenu|grmenu|rmenu|fmkey|gmkey|flag|vr)(\*?)(\[[^]\n]*\])?\{"
 )
@@ -365,7 +368,8 @@ _SHIFTED_MENU_MACROS = frozenset({"fmkey", "gmkey", "frmenu", "grmenu"})
 # `\menu{NAME}{SLOT}` and `\menuat{NAME}{SLOT}` both carry the name
 # first; the trailing slot group is deliberately NOT consumed, so a
 # `\cmd{}` nested inside it still gets checked on the next pass.
-_MENU_MACROS = frozenset({"menu", "menuat", "rmenu"})
+_MENU_MACROS = frozenset({"menu", "menuat", "rmenu",
+                         "mmenu", "mmenuat", "lmenu"})
 
 # `\flag{X}` names a flag, or a setting a flag backs, as the machine
 # shows it. Its namespace is neither of the two above: the names come
@@ -447,6 +451,14 @@ _INDEX_KEY_MACROS = {
     "cmdmenus": "cmdmenu",
     "menus": "menu",
     "menuats": "menuat",
+    "mcmdi": "mcmd",
+    "mcmds": "mcmd",
+    "mmenui": "mmenu",
+    "mmenus": "mmenu",
+    "mmenuati": "mmenuat",
+    "mmenuats": "mmenuat",
+    "lmenui": "lmenu",
+    "lmenus": "lmenu",
 }
 
 
@@ -743,6 +755,22 @@ def _expand_clusters(arg: str) -> str:
     return arg
 
 
+# A soft-menu command that takes a numeric argument is written with the
+# argument as a subscript -- `\mcmd{DMX$_n$}` for the family and
+# `\mcmdi{DMX$_n$}{DMX$_\mathrm{64}$}` for one setting of it. The
+# firmware knows the stem, `DMX`, and nothing with a subscript, so the
+# subscript is dropped before the name is looked up (c43 !1906,
+# be-philippe). Only a trailing one goes: a subscript inside a name,
+# such as `x$_\mathrm{sum}$`, is part of what the display prints.
+_SUBSCRIPT_TAIL_RE = re.compile(r"\$_(?:\{[^{}]*\}|\\mathrm\{[^{}]*\}|[A-Za-z0-9])\$\s*$")
+
+
+def strip_subscript(arg: str) -> tuple[str, bool]:
+    """``(arg without a trailing subscript, whether one was dropped)``."""
+    stripped = _SUBSCRIPT_TAIL_RE.sub("", arg)
+    return stripped, stripped != arg
+
+
 def canonicalise(arg: str) -> tuple[str, bool]:
     """Return ``(canonical_form, fully_resolved)``.
 
@@ -905,6 +933,13 @@ def load_known(
     enum: set[str] = set()
     catalog: set[str] = set()
     rvar: set[str] = set()
+    # refdb47 appends CAT_DEPREC? where the enum name is its own opcode,
+    # the function pointer is the itemToBeCoded stub and the slot is not
+    # CAT_FREE: a name the firmware once answered to and took back. The
+    # question mark is refdb47's, and it carries through to the report --
+    # an item not yet written has the same shape as a withdrawn one.
+    global _WITHDRAWN
+    _WITHDRAWN = set()
     with items_tsv.open(encoding="utf-8") as f:
         reader = csv.DictReader(without_banner(f), delimiter="\t")
         for row in reader:
@@ -914,6 +949,8 @@ def load_known(
             if sm:
                 menu.add(sm)
             names = {v for v in (row.get("catalog_name"), sm) if v}
+            if "CAT_DEPREC?" in (row.get("categories") or ""):
+                _WITHDRAWN |= names
             if "CAT_RVAR" in (row.get("categories") or ""):
                 rvar |= names
                 continue
@@ -1322,6 +1359,8 @@ def main(argv: list[str] | None = None) -> int:
     vr_known = 0
     seen_canonical: set[str] = set()
     total_calls = 0
+    subscript_forms = 0
+    withdrawn_hits: list[dict] = []
     total_menu_calls = 0
 
     for tex_path in args.tex:
@@ -1446,12 +1485,27 @@ def main(argv: list[str] | None = None) -> int:
                 continue
             total_calls += 1
             canonical, resolved = canonicalise(arg)
+            # The name as written wins. Only when the firmware has no
+            # such name is the trailing subscript read as the argument
+            # it stands for and dropped: `→POL$_\mathrm{hp}$` is a name
+            # and stays whole, `DMX$_n$` is DMX with its argument shown.
+            if canonical not in known_enum and canonical not in known_menu \
+                    and canonical not in known_catalog:
+                stem, subscripted = strip_subscript(arg)
+                if subscripted:
+                    stem_canonical, stem_resolved = canonicalise(stem)
+                    if (stem_canonical in known_menu
+                            or stem_canonical in known_catalog
+                            or stem_canonical in known_enum):
+                        subscript_forms += 1
+                        arg, canonical, resolved = (
+                            stem, stem_canonical, stem_resolved)
             if canonical in ignore:
                 continue
             seen_canonical.add(canonical)
             if starred:
                 target = known_enum
-            elif macro == "cmdmenu" or macro in _SHIFTED_MENU_MACROS:
+            elif macro in ("cmdmenu", "mcmd") or macro in _SHIFTED_MENU_MACROS:
                 target = known_menu
             elif args.strict_cmd:
                 # Strict mode: \cmd must match catalog_name.
@@ -1522,6 +1576,12 @@ def main(argv: list[str] | None = None) -> int:
                 rvar_base = (canonical if canonical in rvar_names
                              else strip_arg_suffix(canonical, rvar_names))
                 if rvar_base is not None:
+                    if rvar_base in _WITHDRAWN:
+                        withdrawn_hits.append({
+                            "file": str(path), "line": lineno,
+                            "macro": macro, "arg": arg, "base": rvar_base,
+                        })
+                        continue
                     rvar_hits.append({
                         "file": str(path), "line": lineno, "macro": macro,
                         "arg": arg, "canonical": canonical,
@@ -1600,6 +1660,15 @@ def main(argv: list[str] | None = None) -> int:
                 f"a long form no display shows, which belongs in "
                 f"tools/vr-ignore.txt with its reason"
             )
+        for w in withdrawn_hits:
+            print(
+                f"WITHDRAWN  {w['file']}:{w['line']}  "
+                f"\\{w['macro']}{{{w['arg']}}}\n"
+                f"      {w['base']!r} is marked CAT_DEPREC? in refdb47: the "
+                f"slot still holds a value, the name no longer reaches it, "
+                f"and no menu shows it. Name the setting's live commands "
+                f"instead, or use plain words"
+            )
         for r in rvar_hits:
             print(
                 f"RVAR  {r['file']}:{r['line']}  "
@@ -1675,12 +1744,14 @@ def main(argv: list[str] | None = None) -> int:
                 print(f"  ... and {len(gaps) - 20} more")
         print(
             f"\nSTATS  checked {total_calls} \\cmd/\\cmdmenu uses "
+            f"({subscript_forms} with the argument as a subscript) "
             f"({len(seen_canonical)} unique), "
             f"{len(candidates)} candidate, "
             f"{len(arg_forms)} arg-form, "
             f"{len(unknowns)} unknown, "
             f"{len(commented_hits)} commented, "
             f"{len(rvar_hits)} reserved variable, "
+            f"{len(withdrawn_hits)} withdrawn name, "
             f"{len(feat_hits)} feature-absent, "
             f"{len(unresolveds)} unresolved, "
             f"{len(gaps)} gap{'s' if not args.no_gap else ' (suppressed)'}"
@@ -1718,7 +1789,7 @@ def main(argv: list[str] | None = None) -> int:
             )
 
     # Exit non-zero only on real failures; candidates are informational.
-    return 1 if (unknowns or rvar_hits or menu_bad or flag_bad
+    return 1 if (unknowns or rvar_hits or withdrawn_hits or menu_bad or flag_bad
                  or vr_near or vr_command) else 0
 
 
