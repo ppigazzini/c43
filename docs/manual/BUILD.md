@@ -20,14 +20,14 @@ tlmgr update --self --all
 
 ## Documents
 ```
-make                        - C47_R47_calc.pdf, beside this file
+make                        - The manual as it publishes: C47_R47_calc.pdf, beside this file
 make pdf                    - The same
-make stdcrop                - The manual, as it publishes
-make pdf stdcrop            - The same
-make sampleC47font          - sampleC47font.pdf, a sample of the calculator's characters
 make watch                  - Rebuild on every change to a source file (latexmk -pvc)
 make redline                - The manual, new text in red, removals left out; see Redlines
 make diff                   - The manual, removals and new text both shown; see Redlines
+make stdcrop                - The manual, shortcut for cropped and in Heros font
+make pdf stdcrop            - The same
+make sampleC47font          - sampleC47font.pdf, a sample of the calculator's characters
 ```
 
 ## Options
@@ -48,12 +48,12 @@ in any order. Each combination writes its own file, so one build never overwrite
 the table stops the run before anything is built.
 
 ```
-make pdf stdcrop                        the manual, as it publishes
-make pdf VARIANT=crop FONT=heros        that same pair written out, which is what stdcrop means
-make pdf VARIANT=crop MARGIN=3,5        the manual cropped, 3 mm at the sides and 5 top and bottom
-make pdf VARIANT=115 SCALE=1.118        the manual enlarged, at a factor of your own
-make pdf FONT=heros PAPER=letter        the manual in TeX Gyre Heros, on letter paper
-make sampleC47font VARIANT=crop         the character sample, cropped
+make pdf stdcrop                        The manual, shortcut for cropped and in Heros font
+make pdf VARIANT=crop FONT=heros        That same pair written out, which is what stdcrop means
+make pdf VARIANT=crop MARGIN=3,5        The manual cropped, 3 mm at the sides and 5 top and bottom
+make pdf VARIANT=115 SCALE=1.118        The manual enlarged, at a factor of your own
+make pdf FONT=heros PAPER=letter        The manual in TeX Gyre Heros, on letter paper
+make sampleC47font VARIANT=crop         The character sample, cropped
 ```
 
 - `stdcrop` on its own means the manual.
@@ -61,9 +61,7 @@ make sampleC47font VARIANT=crop         the character sample, cropped
   count does not change. `tex/C47_R47_calc.tex` gives the two sizes.
 - `VARIANT=115` is the older enlargement. The paper stays the same size, so the margins run off the sheet.
   `SCALE` sets the factor.
-- `FONT=heros` is the free Helvetica the application notes are set in. It gives `c47design` its `heros`
-  option, which changes the text fonts and leaves the maths and the fixed-width font as they are. It writes
-  its own file and keeps its own working files.
+- `FONT=heros` is the free Helvetica-looking font that also the application notes are set in.
 
 ## The crop
 - The crop trims every page to the printed content plus the margin, for reading on a screen.
