@@ -1010,6 +1010,7 @@ calcRegister_t allocateNamedVariableOnMiss(const char *variableName) {
     return regist;
   }
   if(numberOfNamedVariables <= (LAST_NAMED_VARIABLE - FIRST_NAMED_VARIABLE)) {
+    lastErrorCode = ERROR_NONE;  // Clears an error code latched by an earlier function
     allocateNamedVariable(variableName, dtReal34, REAL34_SIZE_IN_BLOCKS);
     if(lastErrorCode == ERROR_NONE) {
       // New variables are zero by default - although this might be immediately overridden, it might require an
