@@ -206,6 +206,7 @@
   #define realReduce(operand, res, ctxt)                         decNumberReduce          (TO_REAL_T(res), TO_REAL_T(operand), ctxt)
   #define realSetNegativeSign(operand)                           TO_REAL_HEADER(operand)->bits |= DECNEG
   #define realSetPositiveSign(operand)                           TO_REAL_HEADER(operand)->bits &= (uint8_t)~DECNEG
+  #define realSetSignFrom(source, destination)                   decNumberCopySign        (TO_REAL_T(destination), TO_REAL_T(destination), TO_REAL_T(source))
   #define realSetUnadjustedExponent(destination, value)          TO_REAL_HEADER(destination)->exponent = (value)
   #define realAdjustExponent(destination, adjustment)            TO_REAL_HEADER(destination)->exponent += (adjustment)
   #define realSquareRoot(operand, res, ctxt)                     decNumberSquareRoot      (TO_REAL_T(res), TO_REAL_T(operand), ctxt)

@@ -980,13 +980,16 @@ void ellipticF(const cplx_t *amplitude, const real_t *m, cplx_t *res, realContex
       realChangeSign(&res->Real);
       realChangeSign(&res->Imag);
     }
-    if(realIsNegative(phi)) {
-      realChangeSign(&res->Real);
-      realChangeSign(&res->Imag);
+    if(!realIsZero(psi)) {
+      realSetSignFrom(&reduced.Imag, &res->Imag);
     }
     ellipticComplexKE(m, &k, NULL, realContext);
     realFMA(&phiQuotient, &k.Real, &res->Real, &res->Real, realContext);
     realFMA(&phiQuotient, &k.Imag, &res->Imag, &res->Imag, realContext);
+    if(realIsNegative(phi)) {
+      realChangeSign(&res->Real);
+      realChangeSign(&res->Imag);
+    }
   }
 
   if(realCompareGreaterThan(m, const_1) && (realCompareAbsGreaterThan(phi, ELLIPTIC_PI_ON_2(realContext)) || realIsZero(psi))) {
@@ -1200,18 +1203,17 @@ void ellipticE(const cplx_t *amplitude, const real_t *m, cplx_t *res, realContex
         realChangeSign(&res->Real);
       }
 
+      if(realIsNegative(psi)) {
+        realChangeSign(&res->Imag);
+      }
+
       if(!realIsZero(&phiQuotient)) {
         ellipticComplexKE(m, NULL, B1, realContext);
-        realSetPositiveSign(&phiQuotient);
         realAdd(&phiQuotient, &phiQuotient, &phiQuotient, realContext);
         realMultiply(&phiQuotient, &B1->Real, &B1->Real, realContext);
         realMultiply(&phiQuotient, &B1->Imag, &B1->Imag, realContext);
         realAdd(&res->Real, &B1->Real, &res->Real, realContext);
         realAdd(&res->Imag, &B1->Imag, &res->Imag, realContext);
-      }
-
-      if(realIsNegative(psi)) {
-        realChangeSign(&res->Imag);
       }
 
       freeC47Blocks(tmpVal, 25 * REAL_SIZE_IN_BLOCKS(75));
