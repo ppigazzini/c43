@@ -3,3 +3,12 @@
 # build stops, so they are kept on disk and only kept out of git.
 *.pass[0-9].txt
 *-out.pdf
+
+# The marked-up build's own source, written beside the note it compares.
+# latexdiff-build.py removes it after the build; an interrupted run leaves
+# one, and `make AN0025' would take it for a note of its own.
+*_Diff.ltx
+
+# The PDF comments of `make AN0025 diff NOTES=1' leave these two empty files beside the note.
+*.upa
+*.upb
