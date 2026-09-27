@@ -147,26 +147,18 @@ uint8_t InverseGudermannianReal(const real_t *x, real_t *res, realContext_t *rea
 }
 
 uint8_t InverseGudermannianComplex(const real_t *xReal, const real_t *xImag, real_t *resReal, real_t *resImag, realContext_t *realContext) {
-  const real_t *pi = realContext->digits > 39 ? const75_pi : const39_pi;
-  real_t tangentReal, tangentImag, sine, cosine;
-  bool_t negativeImag = realIsNegative(xImag);
-  bool_t nonzeroImag = !realIsZero(xImag);
+  real_t sine, cosine, sinhImag, modulus;
 
-  TanComplex(xReal, xImag, &tangentReal, &tangentImag, realContext);
+  // With z = a + ib and c = cos a + i sinh b, InvGd(z) = asinh(sin a / |c|) + i arg(c): asinh(tan z) where cos a > 0, and i pi - asinh(tan z), or -i pi - asinh(tan z)
+  // for b < 0, where cos a < 0. For a large |b|, tan z comes within e^(-2|b|) of +-i, the branch points of asinh, and asinh(tan z) loses those digits.
   C47_WP34S_Cvt2RadSinCosTan(xReal, amRadian, &sine, &cosine, NULL, realContext);
-  ArcsinhComplex(&tangentReal, &tangentImag, resReal, resImag, realContext);
-
-  // The cosine sign selects the asinh(tan(z)) branch; a zero cosine and negative sine select the odd half-period when the imaginary input is nonzero.
-  if(realIsNegative(&cosine) || (realIsZero(&cosine) && realIsNegative(&sine) && nonzeroImag)) {
-    realChangeSign(resReal);
-    realChangeSign(resImag);
-    if(negativeImag) {
-      realSubtract(resImag, pi, resImag, realContext);
-    }
-    else {
-      realAdd(resImag, pi, resImag, realContext);
-    }
-  }
+  WP34S_SinhCosh(xImag, &sinhImag, NULL, realContext);
+  realMultiply(&cosine, &cosine, &modulus, realContext);
+  realFMA(&sinhImag, &sinhImag, &modulus, &modulus, realContext);
+  realSquareRoot(&modulus, &modulus, realContext);
+  realDivide(&sine, &modulus, resReal, realContext);
+  ArcsinhReal(resReal, resReal, realContext);
+  C47_WP34S_Atan2(&sinhImag, &cosine, resImag, realContext);
 
   return ERROR_NONE;
 }
