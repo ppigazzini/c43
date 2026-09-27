@@ -231,6 +231,7 @@ void decomposeReal(const real_t *x, longInteger_t integerPart, real_t *fractiona
     mantissa->exponent += scaleAmount;
     realContext_t cc = *c;                                    // convert scaled mantissa to integral part, and condition the string
     cc.round = DEC_ROUND_HALF_UP;
+    cc.status = 0;                                            // decNumberToIntegralExact folds the incoming status into its result, and an error flag turns it into NaN
     decNumberToIntegralExact(mantissa, mantissa, &cc);
     realSetPositiveSign(mantissa);
     realToString(mantissa, tmpString);                    // Convert real to string and load string into integerPart
