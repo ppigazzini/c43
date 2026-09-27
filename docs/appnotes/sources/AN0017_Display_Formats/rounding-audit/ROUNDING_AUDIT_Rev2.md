@@ -666,14 +666,10 @@ The work, on FIN-12C:
 - **The three AMORT steps that follow RM** take a fixed mode instead, the half even they were tested at. A user who sets RM, FRM or DRM then no longer changes
   an HP-12C schedule. Measured now: RM ←0→ or ⌈x⌉ moves the balance of a PV 1E13 schedule from 9932640711504.09 to 9932640711628.08 on master's route (section 3.4).
 - **The fixed half-up steps stay as they are.**
-- **ΣDep is wrong at 39 digits.** An HP-12C keeps 10 digits, possibly 12 inside, so a sum formed at 39 digits cannot match it. The model tests did not show it,
-  because the hardware was read at FIX 9 (f 9), where the difference did not appear. Rework: ΣDep adds the 10-digit charges in a 10-digit register, rounded as
-  the HP-12C rounds, and every other step of the HP-12C mode of AMORT and DEPR is checked for arithmetic at 39 digits where the machine has 10.
-- **Compared with the documented tests.** The rework is proved against the hardware results on file in `docs/appnotes/sources/AN0035_FIN-12C/Specifications/`
+- **ΣDep, an open question, reasoned only.** ΣDep adds the charges at 39 digits, where an HP-12C keeps 10. Nothing measured shows a difference, and no
+  change is decided. It is confirmed against the model and the hardware results on file in `docs/appnotes/sources/AN0035_FIN-12C/Specifications/`
   `05 HP12C model conf and flag test/` on FIN-12C: `Tests Sources/HP-12C DB Tests.md`, `HP-12C DB Raw tests.md`, `HP-12C AMORT Tests*.md` and
   `HP-12C AMORT Raw Tests historical.md`, with `HP-12C DB Rounding Analysis.md`, `HP-12C AMORT Rounding Analysis.md` and the `AMORT model harness/`.
-- **The documentation follows.** `DEPR.md`, `AMORT.md` and `CONVENTIONS.md` in `Specifications/02 Spreadsheet and md specs/`, the AN0035 Guide and Technical
-  Note `.ltx`, and the generated Specifications `.ltx`, are revised to the rounding the rework settles.
 - **Master's AMORT** (`tvm.c:1483`: the rate to 10 digits by RM; PMT and the balance to cents half up) is the model FIN-12C remodelled. It is replaced by FIN-12C's
   when the package is merged, so its RM step is corrected on FIN-12C, not on master.
 - **The tests.** The FIN-12C suite sets RM ½E in every file, so it cannot show a mode leaking in. Cases with the HP12C flag set under RM ½↑ to ⌊x⌋, FRM ½↑ to ⌊x⌋ and
@@ -723,6 +719,8 @@ The report before this revision, `ROUNDING_AUDIT_master-d39a40f5b_vs_1b02d53.md`
 - **S2.** Relaxed under Q4 point 4. The Newton refinement is removed and `tvm.c` is byte identical to `eaa8fc614~1`. Measured without it: 85322 of 85329, the 7
   failures being the i% cases of `rm_tvm_cov`, each 1 ulp from the correctly rounded rate. `rm_tvm_cov` is removed.
 - **Q4.** Revised: every result within 1 ulp of the exact value; + − × ÷ of two reals and the store rounded once, by RM. Section 3.2, points 4 and 5.
+- **ΣDep.** Rev 1 section 12.1 stated that ΣDep is wrong at 39 digits and planned a rework. That was reasoned, not measured, and nothing measured supports it;
+  section 12.1 now gives it as an open question, and no rework is planned.
 - **Words.** Three refused words of Rev 1 are replaced: "expects" in section 6, "reads" in row X3 of section 7, "the rest" in section 13.
 
 ### 15.2 RM does not reach + − × ÷ of two reals on Display-Rounding
@@ -752,13 +750,13 @@ The heads on 2026-09-27: master `103464c38`, Display-Rounding `5328d1461`, MR 18
 Steps 1 to 6 are done: `c3a71a604`, then master merged as `abc558ceb` (16.2), then `2909e3b61`, `2468c4309` and `eace5c9c4`; the suite on `eace5c9c4` gives
 85316 of 85316. FIN-12C-RM-import took `abc558ceb` as `a5cfd6a14` (16.6).
 
-1. Commit the working tree: the S2 removal (`tvm.c`, `testSuiteList.txt`, `rm_tvm_cov.txt` deleted), Rev 1 and Rev 2 of this report, `bugFix`, and AN0017.
-2. Cherry-pick `e7053b70b`. Resolve the three files as prepared in scratch, with the two adapted lines of section 15.2. Commit.
-3. Commit the follow-up of section 15.2: `config.c`, `recall.c`, `saveRestoreBackup.c`, `graph.c`.
-4. Add the status clear in `decomposeReal` (`xfn.c`), proved on the trial merge of MR 1830, where 1286 `drm_xfn_cov` cases failed without it. Run the suite on
+1. **DONE** Commit the working tree: the S2 removal (`tvm.c`, `testSuiteList.txt`, `rm_tvm_cov.txt` deleted), Rev 1 and Rev 2 of this report, `bugFix`, and AN0017.
+2. **DONE** Cherry-pick `e7053b70b`. Resolve the three files as prepared in scratch, with the two adapted lines of section 15.2. Commit.
+3. **DONE** Commit the follow-up of section 15.2: `config.c`, `recall.c`, `saveRestoreBackup.c`, `graph.c`.
+4. **DONE** Add the status clear in `decomposeReal` (`xfn.c`), proved on the trial merge of MR 1830, where 1286 `drm_xfn_cov` cases failed without it. Run the suite on
    Display-Rounding with it before committing.
-5. Correct the author note of AN0017 section 6.1 and Q4 point 5: the defect of section 15.2 is repaired. Measure Table 1a again on the committed branch.
-6. `make repeattest`.
+5. **DONE** Correct the author note of AN0017 section 6.1 and Q4 point 5: the defect of section 15.2 is repaired. Measure Table 1a again on the committed branch.
+6. **DONE** `make repeattest`.
 
 ### 16.2 Merge master into Display-Rounding
 
@@ -768,9 +766,9 @@ Done: master `969fe11a5` merged as `abc558ceb`, without a conflict.
   text merges without a conflict (**reasoned** from the two file lists; no trial merge). Master changes `docs/styles/c47appnote.sty` and `c47names.sty`,
   which AN0017 uses.
 
-1. Merge master into Display-Rounding.
-2. `make clean`, `make simc47 t47`, `make repeattest`.
-3. `make AN0017 stdcrop`: no error, no overfull box, no missing character.
+1. **DONE** Merge master into Display-Rounding.
+2. **DONE** `make clean`, `make simc47 t47`, `make repeattest`: the suite on `eace5c9c4`.
+3. **DONE** `make AN0017 stdcrop`: no error, no overfull box, no missing character.
 
 ### 16.3 Our commit on the MR 1830 tip
 
@@ -818,16 +816,19 @@ Done: master `969fe11a5` merged as `abc558ceb`, without a conflict.
   `amortCompute` call (keep FIN-12C-RM-import's `&payoff` argument, take master's two-argument error call), and `softmenus.c` 1 (keep both `case` blocks,
   `ITM_FIN_RM_M` and `ITM_SET_42ALPHA`); `testPgms.bin` is regenerated.
 
-1. Merge Display-Rounding into FIN-12C-RM-import: repeat the trial merge on the committed head, resolve the 4 conflicts as above. Done as `a5cfd6a14`, from
+1. **DONE** Merge Display-Rounding into FIN-12C-RM-import: repeat the trial merge on the committed head, resolve the 4 conflicts as above. Done as `a5cfd6a14`, from
    `abc558ceb`: the 4 conflicts resolved, and 18 error calls of FIN-12C-RM-import's own code take two arguments, as master's `ff1fa90ee` requires. The suite
    gives 96435 of 96435. The committed `testPgms.bin` is 23146 bytes and the tree generates 23584; the regenerated `testPgms.bin` and `testPgms.zip` are to
-   be committed. FIN-12C-RM-import does not yet have `2909e3b61`, `2468c4309` and `eace5c9c4`.
+   be committed at publish time. The second merge, `555a3a70a`, brings `2909e3b61`, `2468c4309`, `eace5c9c4` and `a1fd5ac60`; its one conflict, in
+   `fnSetRoundingMode`, keeps FIN-12C-RM-import's FRM branch and then calls `setRoundingMode`.
 2. Repeat the trial merge into FIN-12C after 16.1, then merge and resolve the 15 conflicts; `config.c` by the rule above.
-3. `finRoundOutput` and the restore on leaving the FIN menus call `setRoundingMode`, so that `ctxtReal34` follows FRM while a FIN menu is open (new with 16.1).
+3. **DONE** `finRoundOutput` and the restore on leaving the FIN menus call `setRoundingMode`, so that `ctxtReal34` follows FRM while a FIN menu is open
+   (new with 16.1). Committed as `c7719d289` on FIN-12C-RM-import. Measured with TVM open and FRM ⌈x⌉: 1.000…001 × 1.000…001 gives 1.000…002 on
+   `555a3a70a` and 1.000…003, rounded once, with the change; after EXITALL, RM ½E gives 1.000…002 on both. The suite gives 96451 of 96451.
 4. The adaptations of section 12: FRM overrides DRM, `finFormatCheck` and `finRoundPack` keep DRM, `DRM#` in a FIN menu, the DRMODE key in a FIN menu.
-5. Section 12.1: the HP-12C steps take a fixed mode, `RM_HP12C`, half even; ΣDep reworked to 10 digits.
-6. `make clean`, `make dist_macos`: commit the regenerated `testPgms.bin`.
-7. Prove in the simulator, which the suite cannot (`fin12c.c:378`): with TVM open, FRM half even and DRM half up, 2.345 under FFIX 2 and 3.145 under FSIG 2 show 2.34 and
+5. Section 12.1: the three AMORT steps that follow RM take a fixed mode, `RM_HP12C`, ½E; ΣDep is confirmed against the model, no change decided.
+6. At publish time only: `make clean`, `make dist_macos`, and commit the regenerated `testPgms.bin`.
+7. Prove in the simulator, which the suite cannot (`fin12c.c:378`): with TVM open, FRM ½E and DRM ½↑, 2.345 under FFIX 2 and 3.145 under FSIG 2 show 2.34 and
    3.14; after EXITALL 2.35 and 3.15; `RM#`, `DRM#` and `F.FRM#` give back the values set before. The same on the build before the change as the control.
 8. `make repeattest`: the FIN suite and the DRM corpus.
 9. AN0017 and AN0035 gain FRM, section 17.
@@ -850,6 +851,6 @@ table; the register kept; the SIG tie; RM on a result; ROUND by DRM; the time li
 5. RM and DRM are kept through OFF, SAVEST and LOADST, STOCFG and RCLCFG; RESET gives RM ½E and DRM ½↑; a stored mode above 6 is replaced by the default.
 6. INFO and the status screen show both modes.
 7. FRM, the financial mode, is not on Display-Rounding; it arrives with FIN-12C (16.6).
-8. The author note of section 6.1: corrected with 16.1, measured on `eace5c9c4`.
+8. **DONE** The author note of section 6.1: corrected with 16.1, measured on `eace5c9c4`.
 
 To do: add items 1 to 6 to section 6 of AN0017, each measured on the committed branch before it is written, and rebuild; item 7 with 16.6; item 8 with 16.1.

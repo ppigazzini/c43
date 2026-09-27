@@ -1428,19 +1428,11 @@ The work, on FIN-12C:
 \item
   \textbf{The fixed half-up steps stay as they are.}
 \item
-  \textbf{ΣDep is wrong at 39 digits.} An HP-12C keeps 10 digits, possibly 12 inside, so a sum formed at 39 digits cannot match it. The model tests did not show
-  it, because the hardware was read at FIX 9 (f 9), where the difference did not appear. Rework: ΣDep adds the 10-digit charges in a 10-digit register, rounded
-  as the HP-12C rounds, and every other step of the HP-12C mode of AMORT and DEPR is checked for arithmetic at 39 digits where the machine has 10.
-\item
-  \textbf{Compared with the documented tests.} The rework is proved against the hardware results on file in
-  \texttt{docs/appnotes/sources/AN0035\_FIN-12C/Specifications/} \texttt{05\ HP12C\ model\ conf\ and\ flag\ test/} on FIN-12C:
-  \texttt{Tests\ Sources/HP-12C\ DB\ Tests.md}, \texttt{HP-12C\ DB\ Raw\ tests.md}, \texttt{HP-12C\ AMORT\ Tests*.md} and
-  \texttt{HP-12C\ AMORT\ Raw\ Tests\ historical.md}, with \texttt{HP-12C\ DB\ Rounding\ Analysis.md}, \texttt{HP-12C\ AMORT\ Rounding\ Analysis.md} and the
-  \texttt{AMORT\ model\ harness/}.
-\item
-  \textbf{The documentation follows.} \texttt{DEPR.md}, \texttt{AMORT.md} and \texttt{CONVENTIONS.md} in
-  \texttt{Specifications/02\ Spreadsheet\ and\ md\ specs/}, the AN0035 Guide and Technical Note \texttt{.ltx}, and the generated Specifications \texttt{.ltx},
-  are revised to the rounding the rework settles.
+  \textbf{ΣDep, an open question, reasoned only.} ΣDep adds the charges at 39 digits, where an HP-12C keeps 10. Nothing measured shows a difference, and no
+  change is decided. It is confirmed against the model and the hardware results on file in \texttt{docs/appnotes/sources/AN0035\_FIN-12C/Specifications/}
+  \texttt{05\ HP12C\ model\ conf\ and\ flag\ test/} on FIN-12C: \texttt{Tests\ Sources/HP-12C\ DB\ Tests.md}, \texttt{HP-12C\ DB\ Raw\ tests.md},
+  \texttt{HP-12C\ AMORT\ Tests*.md} and \texttt{HP-12C\ AMORT\ Raw\ Tests\ historical.md}, with \texttt{HP-12C\ DB\ Rounding\ Analysis.md},
+  \texttt{HP-12C\ AMORT\ Rounding\ Analysis.md} and the \texttt{AMORT\ model\ harness/}.
 \item
   \textbf{Master's AMORT} (\texttt{tvm.c:1483}: the rate to 10 digits by RM; PMT and the balance to cents half up) is the model FIN-12C remodelled. It is
   replaced by FIN-12C's when the package is merged, so its RM step is corrected on FIN-12C, not on master.
@@ -1549,6 +1541,9 @@ the working record.
 \item
   \textbf{Q4.} Revised: every result within 1 ulp of the exact value; + − × ÷ of two reals and the store rounded once, by RM. Section 3.2, points 4 and 5.
 \item
+  \textbf{ΣDep.} Rev 1 section 12.1 stated that ΣDep is wrong at 39 digits and planned a rework. That was reasoned, not measured, and nothing measured supports
+  it; section 12.1 now gives it as an open question, and no rework is planned.
+\item
   \textbf{Words.} Three refused words of Rev 1 are replaced: ``expects'' in section 6, ``reads'' in row X3 of section 7, ``the rest'' in section 13.
 \end{itemize}
 
@@ -1595,19 +1590,22 @@ the suite on \texttt{eace5c9c4} gives 85316 of 85316. FIN-12C-RM-import took \te
 \def\labelenumi{\arabic{enumi}.}
 \tightlist
 \item
-  Commit the working tree: the S2 removal (\texttt{tvm.c}, \texttt{testSuiteList.txt}, \texttt{rm\_tvm\_cov.txt} deleted), Rev 1 and Rev 2 of this report,
-  \texttt{bugFix}, and AN0017.
+  \textcolor{green!50!black}{\textbf{DONE}} Commit the working tree: the S2 removal (\texttt{tvm.c}, \texttt{testSuiteList.txt}, \texttt{rm\_tvm\_cov.txt}
+  deleted), Rev 1 and Rev 2 of this report, \texttt{bugFix}, and AN0017.
 \item
-  Cherry-pick \texttt{e7053b70b}. Resolve the three files as prepared in scratch, with the two adapted lines of section 15.2. Commit.
+  \textcolor{green!50!black}{\textbf{DONE}} Cherry-pick \texttt{e7053b70b}. Resolve the three files as prepared in scratch, with the two adapted lines of
+  section 15.2. Commit.
 \item
-  Commit the follow-up of section 15.2: \texttt{config.c}, \texttt{recall.c}, \texttt{saveRestoreBackup.c}, \texttt{graph.c}.
+  \textcolor{green!50!black}{\textbf{DONE}} Commit the follow-up of section 15.2: \texttt{config.c}, \texttt{recall.c}, \texttt{saveRestoreBackup.c},
+  \texttt{graph.c}.
 \item
-  Add the status clear in \texttt{decomposeReal} (\texttt{xfn.c}), proved on the trial merge of MR 1830, where 1286 \texttt{drm\_xfn\_cov} cases failed without
-  it. Run the suite on Display-Rounding with it before committing.
+  \textcolor{green!50!black}{\textbf{DONE}} Add the status clear in \texttt{decomposeReal} (\texttt{xfn.c}), proved on the trial merge of MR 1830, where 1286
+  \texttt{drm\_xfn\_cov} cases failed without it. Run the suite on Display-Rounding with it before committing.
 \item
-  Correct the author note of AN0017 section 6.1 and Q4 point 5: the defect of section 15.2 is repaired. Measure Table 1a again on the committed branch.
+  \textcolor{green!50!black}{\textbf{DONE}} Correct the author note of AN0017 section 6.1 and Q4 point 5: the defect of section 15.2 is repaired. Measure Table
+  1a again on the committed branch.
 \item
-  \texttt{make\ repeattest}.
+  \textcolor{green!50!black}{\textbf{DONE}} \texttt{make\ repeattest}.
 \end{enumerate}
 
 \subsubsection{16.2 Merge master into Display-Rounding}\label{merge-master-into-display-rounding}
@@ -1626,11 +1624,11 @@ Done: master \texttt{969fe11a5} merged as \texttt{abc558ceb}, without a conflict
 \def\labelenumi{\arabic{enumi}.}
 \tightlist
 \item
-  Merge master into Display-Rounding.
+  \textcolor{green!50!black}{\textbf{DONE}} Merge master into Display-Rounding.
 \item
-  \texttt{make\ clean}, \texttt{make\ simc47\ t47}, \texttt{make\ repeattest}.
+  \textcolor{green!50!black}{\textbf{DONE}} \texttt{make\ clean}, \texttt{make\ simc47\ t47}, \texttt{make\ repeattest}: the suite on \texttt{eace5c9c4}.
 \item
-  \texttt{make\ AN0017\ stdcrop}: no error, no overfull box, no missing character.
+  \textcolor{green!50!black}{\textbf{DONE}} \texttt{make\ AN0017\ stdcrop}: no error, no overfull box, no missing character.
 \end{enumerate}
 
 \subsubsection{16.3 Our commit on the MR 1830 tip}\label{our-commit-on-the-mr-1830-tip}
@@ -1723,27 +1721,30 @@ Done: master \texttt{969fe11a5} merged as \texttt{abc558ceb}, without a conflict
 \def\labelenumi{\arabic{enumi}.}
 \tightlist
 \item
-  Merge Display-Rounding into FIN-12C-RM-import: repeat the trial merge on the committed head, resolve the 4 conflicts as above. Done as \texttt{a5cfd6a14},
-  from \texttt{abc558ceb}: the 4 conflicts resolved, and 18 error calls of FIN-12C-RM-import's own code take two arguments, as master's \texttt{ff1fa90ee}
-  requires. The suite gives 96435 of 96435. The committed \texttt{testPgms.bin} is 23146 bytes and the tree generates 23584; the regenerated
-  \texttt{testPgms.bin} and \texttt{testPgms.zip} are to be committed. FIN-12C-RM-import does not yet have \texttt{2909e3b61}, \texttt{2468c4309} and
-  \texttt{eace5c9c4}.
+  \textcolor{green!50!black}{\textbf{DONE}} Merge Display-Rounding into FIN-12C-RM-import: repeat the trial merge on the committed head, resolve the 4 conflicts
+  as above. Done as \texttt{a5cfd6a14}, from \texttt{abc558ceb}: the 4 conflicts resolved, and 18 error calls of FIN-12C-RM-import's own code take two
+  arguments, as master's \texttt{ff1fa90ee} requires. The suite gives 96435 of 96435. The committed \texttt{testPgms.bin} is 23146 bytes and the tree generates
+  23584; the regenerated \texttt{testPgms.bin} and \texttt{testPgms.zip} are to be committed at publish time. The second merge, \texttt{555a3a70a}, brings
+  \texttt{2909e3b61}, \texttt{2468c4309}, \texttt{eace5c9c4} and \texttt{a1fd5ac60}; its one conflict, in \texttt{fnSetRoundingMode}, keeps FIN-12C-RM-import's
+  FRM branch and then calls \texttt{setRoundingMode}.
 \item
   Repeat the trial merge into FIN-12C after 16.1, then merge and resolve the 15 conflicts; \texttt{config.c} by the rule above.
 \item
-  \texttt{finRoundOutput} and the restore on leaving the FIN menus call \texttt{setRoundingMode}, so that \texttt{ctxtReal34} follows FRM while a FIN menu is
-  open (new with 16.1).
+  \textcolor{green!50!black}{\textbf{DONE}} \texttt{finRoundOutput} and the restore on leaving the FIN menus call \texttt{setRoundingMode}, so that
+  \texttt{ctxtReal34} follows FRM while a FIN menu is open (new with 16.1). Committed as \texttt{c7719d289} on FIN-12C-RM-import. Measured with TVM open and FRM
+  ⌈x⌉: 1.000\ldots001 × 1.000\ldots001 gives 1.000\ldots002 on \texttt{555a3a70a} and 1.000\ldots003, rounded once, with the change; after EXITALL, RM ½E gives
+  1.000\ldots002 on both. The suite gives 96451 of 96451.
 \item
   The adaptations of section 12: FRM overrides DRM, \texttt{finFormatCheck} and \texttt{finRoundPack} keep DRM, \texttt{DRM\#} in a FIN menu, the DRMODE key in
   a FIN menu.
 \item
-  Section 12.1: the HP-12C steps take a fixed mode, \texttt{RM\_HP12C}, half even; ΣDep reworked to 10 digits.
+  Section 12.1: the three AMORT steps that follow RM take a fixed mode, \texttt{RM\_HP12C}, ½E; ΣDep is confirmed against the model, no change decided.
 \item
-  \texttt{make\ clean}, \texttt{make\ dist\_macos}: commit the regenerated \texttt{testPgms.bin}.
+  At publish time only: \texttt{make\ clean}, \texttt{make\ dist\_macos}, and commit the regenerated \texttt{testPgms.bin}.
 \item
-  Prove in the simulator, which the suite cannot (\texttt{fin12c.c:378}): with TVM open, FRM half even and DRM half up, 2.345 under FFIX 2 and 3.145 under FSIG
-  2 show 2.34 and 3.14; after EXITALL 2.35 and 3.15; \texttt{RM\#}, \texttt{DRM\#} and \texttt{F.FRM\#} give back the values set before. The same on the build
-  before the change as the control.
+  Prove in the simulator, which the suite cannot (\texttt{fin12c.c:378}): with TVM open, FRM ½E and DRM ½↑, 2.345 under FFIX 2 and 3.145 under FSIG 2 show 2.34
+  and 3.14; after EXITALL 2.35 and 3.15; \texttt{RM\#}, \texttt{DRM\#} and \texttt{F.FRM\#} give back the values set before. The same on the build before the
+  change as the control.
 \item
   \texttt{make\ repeattest}: the FIN suite and the DRM corpus.
 \item
@@ -1780,7 +1781,7 @@ RM; the accuracy of a result.
 \item
   FRM, the financial mode, is not on Display-Rounding; it arrives with FIN-12C (16.6).
 \item
-  The author note of section 6.1: corrected with 16.1, measured on \texttt{eace5c9c4}.
+  \textcolor{green!50!black}{\textbf{DONE}} The author note of section 6.1: corrected with 16.1, measured on \texttt{eace5c9c4}.
 \end{enumerate}
 
 To do: add items 1 to 6 to section 6 of AN0017, each measured on the committed branch before it is written, and rebuild; item 7 with 16.6; item 8 with 16.1.
