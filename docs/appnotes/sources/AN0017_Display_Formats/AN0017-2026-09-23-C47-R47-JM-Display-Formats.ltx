@@ -95,6 +95,7 @@
                                Tables~\ref{tab:sigrange} and~\ref{tab:sigclear}; the group width \cmd{IPGRP} and the \cmd{SIG} switch
                                (\flag{SIG0} set), Table~\ref{tab:ipgrp}; numbered figures; shaded rows $k = 3$, 4 and 5 in
                                Table~\ref{tab:sigrange}; every discrepancy checked on the old and the new firmware.}
+    \revision{0.3}{2026-09-27}{JM. Time, Section~\ref{time}.}
 \end{revisions}
 
 % ===================================================================================================
@@ -655,13 +656,40 @@
     \textbf{RM on the result.} $2 \div 3$ gives 0.666\ldots667 at \cmd{RM}~0 with \cmd{DRM}~4, and 0.666\ldots666 at \cmd{RM}~4 with \cmd{DRM}~1,
     34 digits each.
 
-    \textbf{ROUND.} \cmd{ROUND} rounds \reg{X} to the digits shown, so it follows \cmd{DRM}. Under \cmd{FIX}~2, 2.345 \cmd{ROUND} gives 2.34 at
-    \cmd{DRM}~0 with \cmd{RM}~4, and 2.35 at \cmd{DRM}~1 with \cmd{RM}~0.
+    \textbf{ROUND.} \cmd{ROUND} rounds \reg{X} to the digits shown, so it follows \cmd{DRM}; a time follows the time line, Section~\ref{time}.
+    Under \cmd{FIX}~2, 2.345 \cmd{ROUND} gives 2.34 at \cmd{DRM}~0 with \cmd{RM}~4, and 2.35 at \cmd{DRM}~1 with \cmd{RM}~0.
 
     \begin{authornote}
     Not a bug: this section is new in this issue. Every statement in it is measured on the \fwnew, and \file{screens/scripts/rmodes.sh} gives the
     readings that are not pictures.
     \end{authornote}
+
+% ===================================================================================================
+\section{Time Display and ROUND}
+\label{time}
+
+    A time is shown in hours, minutes and seconds, to the unit \cmd{TDISP}~$n$ sets. The time line has its own rounding: \cmd{DRM} and \cmd{RM} do
+    not reach it.
+
+    \begin{itemize}
+        \item \cmd{TDISP}~0 shows every decimal of the seconds.
+        \item \cmd{TDISP}~1 and 2 show hours and minutes, and drop the seconds.
+        \item \cmd{TDISP}~3, 4 and 5 show whole seconds, tenths and hundredths, and round the last unit shown half up. A round up carries into the
+              seconds, the minutes and the hours.
+        \item \cmd{ROUND} of a time stores the time the line shows, in whole seconds of exponent 0.
+    \end{itemize}
+
+    Table~\ref{tab:time} gives two times at each setting. At \cmd{TDISP}~3, 12:34:59.95 shows \dv{12:35:00} and \cmd{ROUND} stores 12:35:00; at
+    \cmd{TDISP}~2 it shows \dv{12:34} and \cmd{ROUND} stores 12:34:00, 45\,240 seconds.
+
+    \begin{ftable}{@{}c l l@{}}{Two times on the time line at each \cmd{TDISP} setting, whatever \cmd{DRM} and \cmd{RM} are.}{tab:time}
+        \hd{TDISP} & \hd{12:34:59.95} & \hd{0:59:59.999} \\ \midrule
+        0 & \dv{12:34:59.95} & \dv{0:59:59.999} \\
+        2 & \dv{12:34}       & \dv{0:59} \\
+        3 & \dv{12:35:00}    & \dv{1:00:00} \\
+        4 & \dv{12:35:00.0}  & \dv{1:00:00.0} \\
+        5 & \dv{12:34:59.95} & \dv{1:00:00.00} \\
+    \end{ftable}
 
 % ===================================================================================================
 \section{RSD and RDP}

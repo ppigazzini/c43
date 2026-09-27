@@ -2967,7 +2967,7 @@ void timeToDisplayString(calcRegister_t regist, char *displayString, bool_t igno
         for(digits = bDigits; digits < tDigits; ++digits) {
           ++real.exponent;
         }
-        realToIntegralValue(&real, &real, timeDisplayFormatDigits == 0 ? DEC_ROUND_HALF_UP : DEC_ROUND_DOWN, &ctxtReal39);
+        realToIntegralValue(&real, &real, DEC_ROUND_HALF_UP, &ctxtReal39);   // the last shown unit is rounded half up; ROUND stores the same value
         for(digits = bDigits; digits < tDigits; ++digits) {
           --real.exponent;
         }
@@ -2975,7 +2975,7 @@ void timeToDisplayString(calcRegister_t regist, char *displayString, bool_t igno
       }
     }
   }
-  if(!ignoreTDisp && timeDisplayFormatDigits == 0) {
+  if(!ignoreTDisp) {                                                          // the rounding can carry into the hours
     realDivide(&real, const_3600, &h, &ctxtReal39);
     realSetPositiveSign(&h);
     realToIntegralValue(&h, &h, DEC_ROUND_DOWN, &ctxtReal39);

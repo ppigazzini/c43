@@ -149,8 +149,8 @@ D1 & yes \solved{} & A DMS angle keyed at a seconds tie is stored below it, and 
 \xsnap{D1-1}{$0^\circ0'30.00''$. Correct: $0^\circ0'29.99''$.} \tabularnewline
 \midrule
 
-D2 & yes & The time line truncates at TDISP 1 to 5, and ROUND of a time rounds by RM, so ROUND does not give what the line shows.
-The direction of the fix is not decided. &
+D2 & yes \solved{} & The time line truncates at TDISP 1 to 5, and ROUND of a time rounds by RM, so ROUND does not give what the line shows.
+Decided: at TDISP 3 to 5 the line rounds its last unit half up and ROUND stores it. Correct: 12:35:00 on the line and after ROUND. &
 \begin{enumerate}
 \item \K{f DISP}, \K{g F6 TDISP}, \K{3}.
 \item \K{12.345995}, \K{g CLK}, \K{g F4 H.MS$\to\mathbb{T}$}: 12:34:59.95. Capture 1.
@@ -160,7 +160,7 @@ The direction of the fix is not decided. &
 \xsnap{D2-2}{2: ROUND stores 12:35:00, rounded.} \tabularnewline
 \midrule
 
-T1 & yes, not on screen & ROUND at TDISP 2 stores 45240~s as $4.524\times10^{4}$ with exponent 1. The value is right, the stored form is not.
+T1 & yes, not on screen \solved{} & ROUND at TDISP 2 stores 45240~s as $4.524\times10^{4}$ with exponent 1. The value is right, the stored form is not.
 Correct: 45240 with exponent 0. &
 \begin{enumerate}
 \item \K{f DISP}, \K{g F6 TDISP}, \K{2}.

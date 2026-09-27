@@ -925,11 +925,13 @@ rounds half even. Decided: half away from zero & \texttt{display.c:679-682} (mas
 D1 & master & \textcolor{green!50!black}{\textbf{SOLVED}} on \texttt{0cb152c87} by the cherry-pick of MR 1830's \texttt{f257ca256}. \textbf{Double rounding,
 7.1.} A DMS angle keyed at a seconds tie, 0°0′29.995″, is stored below it and shows 30.00″: the D.MS conversion rounds to 34 digits, then the display rounds
 half up. Correct: 29.99″ & \texttt{display.c}, \texttt{real34FromDegToDms} then line 1852 & 7 of 7 & 1 of 1 \\
-D2 & master & The time line truncates at TDISP 1 to 5, while ROUND of a time rounds by RM. Reproduced now; the direction of the fix is not decided &
-\texttt{display.c:2914}, \texttt{round.c:75} & no cases & \\
-T1 & master & ROUND at TDISP 2 stores 45240 as \texttt{4.524E+4}: \texttt{const34\_60} is \texttt{6E+1} at run time, because \texttt{generateConstant34} reduces
-every constant (\texttt{generateConstants.c:123}), and \texttt{round.c:66} multiplies by it. The value is right, the stored form is not & \texttt{round.c:66} &
-8 of 8 & 8 of 8 \\
+D2 & master & \textcolor{green!50!black}{\textbf{SOLVED}} in the time repair: at TDISP 3 to 5 the time line rounds its last shown unit half up and ROUND stores
+the same, whatever RM and DRM are; 135 cases changed, measured by keys and in the suite. The time line truncates at TDISP 1 to 5, while ROUND of a time rounds
+by RM & \texttt{display.c:2914}, \texttt{round.c:75} & no cases & \\
+T1 & master & \textcolor{green!50!black}{\textbf{SOLVED}} in the time repair: \texttt{roundTime} multiplies by a 60 of exponent 0; 192 cases at TDISP 1 and 2.
+ROUND at TDISP 2 stores 45240 as \texttt{4.524E+4}: \texttt{const34\_60} is \texttt{6E+1} at run time, because \texttt{generateConstant34} reduces every
+constant (\texttt{generateConstants.c:123}), and \texttt{round.c:66} multiplies by it. The value is right, the stored form is not & \texttt{round.c:66} & 8 of 8
+& 8 of 8 \\
 X1 & master & \textcolor{green!50!black}{\textbf{SOLVED}} in the double-rounding repair: the view rounds once by DRM, and a long integer Y is converted in full.
 \textbf{Double rounding, 7.1.} The XFN view rounds half even at 75, 39 and 34 digits, whatever RM and DRM are, and can land on the wrong digit. Decided: one
 rounding of the exact value, by DRM & \texttt{screen.c}, \texttt{registerFMA} & 120 of 336 & 120 of 336 \\
@@ -1039,7 +1041,8 @@ This commit reproduces master; the bugs are fixed in the next commit & section 7
 H1 (Q5): with fewer than 10 digits shown, the HP35 profile rounds the exact value once at the shown digit; at 10 digits the tie is half away from zero & next
 commit \\
 X1: the XFN view rounds the exact value once, by DRM & next commit \\
-D2: reproduce now, fix in the next commit & next commit \\
+D2: the time line rounds its last shown unit half up at TDISP 3 to 5, and ROUND of a time stores what the line shows; RM and DRM do not reach time & next
+commit \\
 Bug 4: a restored RM above 6 is set to its default, 0 & next commit \\
 The DRM and RM messages stay the same text & step 1 \\
 The HP-12C compatibility rounding of AMORT and DEPR (the 10-digit rate, each 10-digit value reported, and the accumulated sums) keeps the rounding it was model
@@ -1408,7 +1411,7 @@ master move to FRM & on FIN-12C \\
 \texttt{RM\_HP12C} & \texttt{RM\_HALF\_EVEN} & RM in the HP-12C 10-digit steps: rate, balance, ΣINT, ΣPRN & \texttt{tvm.c:1483} on master; \texttt{tvm.c:1707},
 \texttt{1761}, \texttt{1776-1777} on FIN-12C; the fixed half-up steps of section 12.1 stay & FIN-12C work, section 12.1 \\
 \texttt{RM\_SEXAGESIMAL} & \texttt{RM\_HALF\_UP} & the last shown unit of a time, date or DMS & \texttt{display.c:1831,2895}, \texttt{dateTime.c:472},
-\texttt{addons.c:2587}; D1 and D2 are fixed with it & planned \\
+\texttt{addons.c:2587}; D1 and D2 are fixed, with the literal half up for now & planned \\
 \texttt{RM\_TIMER} & \texttt{RM\_HALF\_EVEN} & the timer's own half even & \texttt{timer.c:445,452}; join \texttt{RM\_SEXAGESIMAL} or keep its own: to decide &
 to decide \\
 \texttt{RM\_ROUNDI} & \texttt{RM\_HALF\_UP} & ROUNDI & \texttt{roundi.c:68,93} & planned \\
