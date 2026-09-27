@@ -9,11 +9,11 @@ lands.
     make diff                      # master against the working tree
     make diff MERGE=<branch>       # what merging that branch changes
     make diff OLD=<rev> NEW=<rev>  # any two revisions
+    make diff NOTES=1              # and a note per changed paragraph, with its source diff
 
 It writes ``C47_R47_calc_Diff_Crop.pdf``, cropped: a review reads on a
 screen, where the margins of a printed page are only in the way. Pass
 ``VARIANT=`` empty for the uncropped one.
-    make diff NOTES=1              # and a note per changed paragraph, with its source diff
 
 An application note takes the same run, named with ``--doc``:
 
@@ -264,9 +264,6 @@ def flag(text: str, watched: dict[str, tuple[int, bool]]) -> tuple[str, dict]:
         i = j
     return "".join(out), seen
 
-# `$a$$b$` is two maths groups to a reader and display maths to
-# latexdiff's parser. Fixed in the sources; normalised here for an
-# older revision that still has it.
 # `$a$$b$` is two maths groups to a reader and display maths to
 # latexdiff's parser, which loses the brace nesting on it: an `\ann{...}`
 # whose argument holds one came out with half the argument outside the
