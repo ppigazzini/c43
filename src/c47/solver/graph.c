@@ -2658,7 +2658,7 @@ static inline void powCplxNat(const cplx_t *base, const uint8_t *exp, cplx_t *re
       convertDoubleToReal34Register(conjugates ? (double)SOLVER_RESULT_CONJUGATES : (double)SOLVER_RESULT_NORMAL, REGISTER_T);
     }
 
-    roundingMode = cpxSlvUserRoundingMode;                             // the results are rounded once, by RM
+    setRoundingMode(cpxSlvUserRoundingMode);                           // the results are rounded once, by RM
     convertRealToResultRegister(&cpxSlvBestMagnitudeY, REGISTER_Z, amNone);
     convertComplexToResultRegister(CPLX(*X1), REGISTER_Y);
     convertComplexRegisterToRealIfZeroImag(REGISTER_Y);
@@ -2720,9 +2720,9 @@ freeWork:
                                         #endif // VERBOSE_SOLVER00 || VERBOSE_SOLVER0
     // initialize_function();
     cpxSlvUserRoundingMode = roundingMode;
-    roundingMode = RM_HALF_EVEN;                                       // the iteration takes no mode from RM
+    setRoundingMode(RM_HALF_EVEN);                                     // the iteration takes no mode from RM
     complexSolver();
-    roundingMode = cpxSlvUserRoundingMode;
+    setRoundingMode(cpxSlvUserRoundingMode);
   }
 
 #endif //OPTION_GRAPHICS

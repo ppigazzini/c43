@@ -783,7 +783,7 @@ void fnSetRoundingModeRegist(uint16_t regist) {
   uint32_t value;
   if(getRegisterAsUint32Param(regist, &value) && value <= RM_FLOOR) {           // a value above the last mode is refused, not clamped, so no reading names the wrong mode
     if(displayRoundActive()) {
-      roundingMode = value;
+      setRoundingMode(value);
     }
     else {
       fnSetRoundingMode(value);

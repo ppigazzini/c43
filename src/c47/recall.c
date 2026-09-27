@@ -263,6 +263,7 @@ void fnRecallConfig(uint16_t regist) {
     if(roundingMode > RM_FLOOR) {
       roundingMode = RM_HALF_EVEN;
     }
+    setRoundingMode(roundingMode);
     recallFromDtConfigDescriptor(systemFlags0);
     recallFromDtConfigDescriptor(systemFlags1);
     xcopy(kbd_usr, configToRecall->kbd_usr, sizeof(kbd_usr));
