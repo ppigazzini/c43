@@ -658,3 +658,23 @@ Out: EC=0 RX=Real:"2.377777777777777777777777777777778" RY=Real:"5"
 Func: fnClSigma
 In:  FARG=0 RX=Real:"0"
 Out: EC=0
+
+; Sigma- takes off the row Sigma+ added: 10^37+1 is 1E37 in STATS and in the sums -> means 6 and 1.5
+Func: fnClSigma
+In:  FARG=0 RX=Real:"0"
+Out: EC=0
+Func: fnSigmaAddRem
+In:  FARG=1 RY=Real:"1" RX=Real:"5"
+Out: EC=0
+Func: fnSigmaAddRem
+In:  FARG=1 RY=Real:"2" RX=Real:"7"
+Out: EC=0
+Func: fnSigmaAddRem
+In:  FARG=1 RY=LonI:"10000000000000000000000000000000000001" RX=LonI:"10000000000000000000000000000000000001"
+Out: EC=0
+Func: fnSigmaAddRem
+In:  FARG=2
+Out: EC=0
+Func: fnMeanXY
+In:  FARG=0
+Out: EC=0 RX=Real:"6" RY=Real:"1.5"

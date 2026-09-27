@@ -456,6 +456,8 @@ static void getLastRowStatsMatrix(real_t *x, real_t *y) {
       cols = stats.header.matrixColumns;
       realToReal34(x, &stats.matrixElements[(rows-1) * cols    ]);
       realToReal34(y, &stats.matrixElements[(rows-1) * cols + 1]);
+      real34ToReal(&stats.matrixElements[(rows-1) * cols    ], x);  // the sums take x and y rounded to 34 digits, as in STATS
+      real34ToReal(&stats.matrixElements[(rows-1) * cols + 1], y);
     }
     else {
       displayCalcErrorMessage(ERROR_NOT_ENOUGH_MEMORY_FOR_NEW_MATRIX, ERR_REGISTER_LINE); // Invalid input data type for this operation
