@@ -1,5 +1,10 @@
 C47__ManualFont change log:
 
+2. Docs(manual): Angles copied from another font
+- Added angle glyphs copied from the MASM10 font included in C47_R47_calc.pdf
+  - angle (U+2220)
+  - measuredangle (U+2221)
+
 1. Docs(manual): Scalable versions of some arrows (+ swap)
 - Added hand drawn glyphs (the C47__StandardFont glyphs kept in the invisible back layer):
   - arrowleft (U+2190)
