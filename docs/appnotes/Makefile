@@ -60,7 +60,7 @@ endif
 DIFFNOTE := $(if $(filter diff,$(MAKECMDGOALS)),yes)
 
 # `redline' named beside a note number writes the additions-only redline of each .ltx of that number instead: the note as
-# it is now, every insertion since OLD in red, every deletion dropped.  ../manual/tools/latexdiff-build.py builds it, in its
+# it is now, every insertion since OLD in red, every deletion dropped.  ../tools/latexdiff-build.py builds it, in its
 # redline mode, which is the same pipeline `make diff' takes.
 #
 #   make AN0007 redline OLD=origin/master    <published name>_Redline_Crop.pdf for every .ltx of sources/AN0007_*

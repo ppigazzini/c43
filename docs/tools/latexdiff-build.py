@@ -17,7 +17,7 @@ screen, where the margins of a printed page are only in the way. Pass
 
 An application note takes the same run, named with ``--doc``:
 
-    python3 tools/latexdiff-build.py --doc docs/appnotes/sources/AN0032_Template/AN0032-\
+    docs/tools/appnote-redline.sh docs/appnotes/sources/AN0032_Template/AN0032-\
         2026-07-29-C47-R47-DE-Template.ltx --merge <branch>
 
 It is built the way the note itself is, by ``build-note-100.sh`` and
@@ -639,7 +639,7 @@ def build_note(root: Path, doc: Path, name: str, variant: str,
 
 
 def main(argv: list[str] | None = None) -> int:
-    here = Path(__file__).resolve().parent.parent      # docs/manual
+    here = Path(__file__).resolve().parent             # docs/tools
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("--old", default="upstream/master",
                    help="the revision to compare against (default: %(default)s)")
@@ -685,6 +685,10 @@ def main(argv: list[str] | None = None) -> int:
     args = p.parse_args(argv)
 
     root = repo_root(here)
+    # The tool sits in docs/tools, beside the two other files the manual
+    # and the notes both run; the manual it builds is found from the
+    # checkout, not from where the file lives.
+    manual = root / "docs/manual"
     doc = Path(args.doc)
     if doc.is_absolute():
         doc = doc.relative_to(root)
@@ -891,7 +895,7 @@ def main(argv: list[str] | None = None) -> int:
                 "_Redline" if args.mode == "redline" else "_Diff")
             if code:
                 return code
-            out = here.parent / "appnotes" / pdf.name
+            out = root / "docs/appnotes" / pdf.name
         else:
             build_dir = new / "docs/manual"
             for stale in build_dir.glob(f"tex/{name}.*"):
@@ -915,7 +919,7 @@ def main(argv: list[str] | None = None) -> int:
                                log.read_text(encoding="utf-8", errors="replace"))
                 pages = m[-1] if m else ""
             if build.returncode:
-                dest = here / "tex" / log.name
+                dest = manual / "tex" / log.name
                 if log.resolve() != dest.resolve():
                     shutil.copy2(log, dest)
                 print(f"ERROR: the build failed, see tex/{log.name}",
@@ -934,7 +938,7 @@ def main(argv: list[str] | None = None) -> int:
             if not (build_dir / f"{built}.pdf").exists():
                 built = job + ("Crop" if args.variant == "crop" else tail)
             pdf = build_dir / f"{built}.pdf"
-            out = here / pdf.name
+            out = manual / pdf.name
         if pdf != out:
             shutil.copy2(pdf, out)
         print(f"wrote {out}{f' ({pages} pages)' if pages else ''}")

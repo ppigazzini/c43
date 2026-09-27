@@ -380,7 +380,7 @@ REVIEW_OLD     = $(if $(filter file,$(origin OLD)),$(shell git rev-parse --verif
 
 diff:
 	@echo "diff: against $(REVIEW_OLD)"
-	@python3 tools/latexdiff-build.py --old '$(REVIEW_OLD)' \
+	@../tools/manual-diff.sh --old '$(REVIEW_OLD)' \
 	  $(if $(MERGE),--merge '$(MERGE)') $(if $(NEW),--new '$(NEW)') \
 	  $(if $(LTX),--doc '$(LTX)') \
 	  $(if $(NOTES),--notes) $(if $(KEEP),--keep) --variant '$(REVIEW_VARIANT)' --font '$(FONT)' \
@@ -398,7 +398,7 @@ diff:
 
 redline:
 	@echo "redline: against $(REVIEW_OLD)"
-	@python3 tools/latexdiff-build.py --mode redline --old '$(REVIEW_OLD)' \
+	@../tools/manual-redline.sh --old '$(REVIEW_OLD)' \
 	  $(if $(MERGE),--merge '$(MERGE)') $(if $(NEW),--new '$(NEW)') \
 	  $(if $(LTX),--doc '$(LTX)') \
 	  $(if $(KEEP),--keep) --variant '$(REVIEW_VARIANT)' --font '$(FONT)' \

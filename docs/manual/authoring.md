@@ -703,7 +703,7 @@ It writes `C47_R47_calc_Diff_Crop.pdf` beside the manual. Two things to know
 when reading it: tables come through unmarked, because latexdiff cannot
 mark up a `tabularx` row without losing it, and the diff carries no
 index, because it holds both revisions and so both sets of index keys.
-`tools/latexdiff-build.py` states the rest of the reasoning at the top.
+`../tools/latexdiff-build.py` states the rest of the reasoning at the top.
 
 Write maths as the page needs it, adjacent groups included: `$a$$b$`
 keeps maths from adding space where the calculator shows none. The diff
