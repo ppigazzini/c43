@@ -76,6 +76,22 @@ Out: EC=0 RX=Real:"0"
 Func: fnDeterminant
 In:  RMODE=0 FL_SPCRES=1 RX=ReMa:"M1,1[NaN]"
 Out: EC=0 RX=Real:"NaN"
+; The third row is twice the first minus the second, so the determinant is exactly 0.
+Func: fnDeterminant
+In:  RX=ReMa:"M3,3[5658905598910378976408991,-9268397789958112837291122,-4134241751852316457224936,-8961953171115812489378304,-4646171438599295050311097,6694594275965845298096153,20279764368936570442196286,-13890624141316930624271147,-14963077779670478212546025]"
+Out: EC=0 RX=Real:"0"
+; First-row expansion: -1*(2*8-3*4) + 2*(2*(-3)-0*4) = -16.
+Func: fnDeterminant
+In:  RX=ReMa:"M3,3[0,1,2,2,0,3,4,-3,8]"
+Out: EC=0 RX=Real:"-16"
+; First-row expansion: inf*(1*1-0*0) - 1*(1*1-0*1) + 1*(1*0-1*1) = inf.
+Func: fnDeterminant
+In:  FL_SPCRES=1 RX=ReMa:"M3,3[inf,1,1,1,1,0,1,0,1]"
+Out: EC=0 RX=Real:"inf"
+; 1E-80 times its cofactor 4 adds 4E-80 to the determinant -12 of the integer matrix, below the Real34 resolution.
+Func: fnDeterminant
+In:  RX=ReMa:"M4,4[1E-80,1,2,3,1,0,1,2,2,1,0,1,3,2,1,0]"
+Out: EC=0 RX=Real:"-12"
 
 ; --- inverse: nonsingular 2x2, 3x3, singular (error), complex ---
 Func: fnInvertMatrix
