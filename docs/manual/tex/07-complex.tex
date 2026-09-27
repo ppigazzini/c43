@@ -10,13 +10,13 @@ four different ways to do it. The example is taken from
 \section{The example}
 
 \begin{itemize}[nosep]
-\item $0.5 + 0.75\bm{i}$ (rectangular)
+\item $0.5 + 0.75\ii$ (rectangular)
 \item $1.5\,\measuredangle\,30^\circ$ (polar, degrees)
 \item $2\,\measuredangle\,\pi/4$ (polar, radians)
 \end{itemize}
 
 The expected sum, displayed in rectangular form, is roughly
-\shows{3.213 + 2.914\bm{i}}; in polar with degrees, roughly
+\shows{3.213 + 2.914\ii}; in polar with degrees, roughly
 $4.338\,\measuredangle\,42.206^\circ$; in polar with radians, roughly
 $4.338\,\measuredangle\,0.737\,\mathrm{rad}$.
 
@@ -32,7 +32,7 @@ about to enter, then assemble with \fcmd{COMPLEX}.
 \begin{enumerate}[leftmargin=*,nosep]
 \item \gmenu{CPX}, set \mcmd{RECT}; \gmenu{TRG}, set \mcmd{DEG}.
 \item 0.5 \key{ENTER} 0.75 \fcmd{COMPLEX}\\
-{\to} rectangular complex $0.5 + 0.75\bm{i}$ on the stack.
+{\to} rectangular complex $0.5 + 0.75\ii$ on the stack.
 \item \gmenu{CPX}, set \mcmd{POLAR}.
 \item 1.5 \key{ENTER} 30 \fcmd{COMPLEX}\\
 {\to} polar complex $1.5\,\measuredangle\,30^\circ$ below the first.
@@ -77,22 +77,20 @@ The last complex entry step is interesting: because the angle is tagged as a
 multiple of $\pi$, the constructor honours the tag regardless of the
 current ADM. This is tagging in action.
 
-\section{Method 3: direct entry with $\bm{i}$ and $\bm{i}_\odot$}
-\cnameindexcmd{i@$\bm{i}$}
-\cnameindexcmd{i$_\odot$@$\bm{i}_\odot$}
+\section{Method 3: direct entry with \cmds{i}{\ii} and \cmds{i⊚}{\ii⊚}}
 
 The shortest path. Both constructors are f-shifted on the R47:
-\fcmd{$\bm{i}$} (rectangular) and \fcmd{$\bm{i}_\odot$} (polar).
+\fcmd{\ii} (rectangular) and \fcmd{\ii⊚} (polar).
 
 Digits are shown as you would type them, without keycaps; only named
 keys and softkey labels are drawn.
 
 \begin{keyseq}
 \begin{enumerate}[leftmargin=*,nosep]
-\item 0.5 \fcmd{$\bm{i}$} 0.75 \key{ENTER}.
-\item 1.5 \fcmd{$\bm{i}_\odot$} 30 \key{ENTER}, with the angular mode set to
+\item 0.5 \fcmd{\ii} 0.75 \key{ENTER}.
+\item 1.5 \fcmd{\ii⊚} 30 \key{ENTER}, with the angular mode set to
 \cmd{DEG}.
-\item 2 \fcmd{$\bm{i}_\odot$} .25 \key{ENTER}, with the angular mode set to
+\item 2 \fcmd{\ii⊚} .25 \key{ENTER}, with the angular mode set to
 \cmd{MUL$\pi$}.
 \item \key{$+$} twice to sum.
 \end{enumerate}
@@ -131,7 +129,7 @@ Once the value is on the stack, the \menu{CPX} menu (\gmenu{CPX}) provides:
 \cmd{CONJ}      & complex conjugate \\
 \cmd{Re{\swap}Im} & swap real and imaginary parts \\
 \cmd{{\rightarrow}RECT}, \cmd{{\rightarrow}POLAR} & switch display format \\
-\cmds{C{\rightarrow}R}{$\mathbb{C}${\rightarrow}$\mathbb{R}$}    & strip imaginary part if zero \\
+\cmds{C{\rightarrow}R}{\CC{\rightarrow}\RR}    & strip imaginary part if zero \\
 \cmd{Re$=$0?}, \cmd{Im$=$0?}, \cmd{Re$\neq$0?}, \cmd{Im$\neq$0?} & component tests (in \menu{TEST} menu) \\
 \bottomrule
 \end{tabularx}
@@ -163,17 +161,17 @@ ENTER \\
 ADV cpxSlv 'cube'
 \end{quote}
 
-\noindent With initial estimate $X = 2 + 0.1\bm{i}$,
-\cmd{cpxSlv} finds $1 + \sqrt{3}\bm{i}$. With $X = -2$, it
-finds the real root $-2$. With $X = 1 - 0.1\bm{i}$, it finds
-the conjugate $1 - \sqrt{3}\bm{i}$. Result code 200 indicates
+\noindent With initial estimate $X = 2 + 0.1\ii$,
+\cmd{cpxSlv} finds $1 + \sqrt{3}\ii$. With $X = -2$, it
+finds the real root $-2$. With $X = 1 - 0.1\ii$, it finds
+the conjugate $1 - \sqrt{3}\ii$. Result code 200 indicates
 the conjugate has been confirmed.
 \end{example}
 
 \section{Common pitfalls}
 
 \paragraph{Forgetting to switch ADM.} If your global ADM is degrees
-but you type a polar complex with the angle in radians (\cmds{i$_\odot$}{$\bm{i}_\odot$}
+but you type a polar complex with the angle in radians (\cmds{i⊚}{\ii⊚}
 of $\pi/4$), the calculator interprets $\pi/4$ as
 $45^\circ \cdot \pi/180 \approx 0.785^\circ$, not as a 45-degree
 angle. Either switch ADM beforehand, or tag the angle, but tag the
@@ -181,10 +179,10 @@ right number: \cmd{{\toAngle}RAD} applies to the $0.785$ you typed,
 while \cmd{{\toAngle}MUL$\pi$} applies to $0.25$, the multiple
 itself.
 
-\paragraph{The $\bm{j}$ surprise.} If \flag{CPX$\bm{j}$} is
-\texttt{SET}, the imaginary unit is displayed as $\bm{j}$. The
-constructor verb is still called \cmds{i}{$\bm{i}$} (the keyboard label may show
-$\bm{j}$ on a C47 with engineering bezel) and the value is the
+\paragraph{The {\jj} surprise.} If \flag{CPX\jj} is
+\texttt{SET}, the imaginary unit is displayed as {\jj}. The
+constructor verb is still called \cmds{i}{\ii} (the keyboard label may show
+{\jj} on a C47 with engineering bezel) and the value is the
 same; only the display changes.
 
 \paragraph{Polar-radian display when you wanted polar-degrees.} The
@@ -202,7 +200,7 @@ it sits on the stack:
 see \autoref{ch:programming}.)}}
 
 \begin{quote}\ttfamily
-0.5 $\bm{i}$ 0.75 ENTER       ; rectangular \\
+0.5 {\ii} 0.75 ENTER       ; rectangular \\
 ENTER \cmd{{\rightarrow}POLAR} \cmd{{\toAngle}DEG} ; polar-deg copy on top \\
 ENTER \cmd{{\toAngle}RAD}            ; polar-rad copy on top \\
 \end{quote}
@@ -242,7 +240,7 @@ CPX F5 RECT          ; rectangular output
 \begin{quote}\ttfamily
 132 ENTER 33 $\div$\quad $x^2$\quad $\div$\quad STO 'zs33'
 \end{quote}
-$\to 0.02872 + \bm{j}\!\cdot\!0.2872\;\Omega$.
+$\to 0.02872 + \jj\!\cdot\!0.2872\;\Omega$.
 
 \textbf{Transformer impedance} ($Z_t = (Z\%/100)\,V^2/S$ at
 33\,kV, with angle from $X/R$):

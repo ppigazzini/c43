@@ -2,3 +2,4 @@ Site: https://ctan.org/pkg/amsfonts
 License: The SIL Open Font License (https://ctan.org/license/ofl)
 Fonts:
 - MASM10
+- MSBM10

@@ -51,26 +51,26 @@ The two behaviours are different functions sharing one name.
 \section{Default input type}\label{sec:default-input}
 
 The default type assigned to a \emph{closed} number is set by
-\cmds{i\,LI/R}{i\,LI/$\mathbb{R}$} and family, in \menu{MODE} on the C47 and
+\cmds{i\,LI/R}{i\,LI/\RR} and family, in \menu{MODE} on the C47 and
 \menu{PREF} on the R47:
 
 \begin{description}[style=nextline]
-\item[\cmds{i\,LI/R}{i\,LI/$\mathbb{R}$} (default)] Auto-recognition. A number entered
+\item[\cmds{i\,LI/R}{i\,LI/\RR} (default)] Auto-recognition. A number entered
 \emph{without} a decimal radix becomes a long integer; with a radix it
 becomes a real.
-\item[\cmds{i\,R}{i\,$\mathbb{R}$}] Always real, even without a radix. 845
+\item[\cmds{i\,R}{i\,\RR}] Always real, even without a radix. 845
 \pcmd{ENTER} produces \texttt{845.000\ldots} rather than \texttt{845}.
-\item[\cmds{i\,C}{i\,$\mathbb{C}$}] Every number is a complex with zero imaginary part;
-327 \key{ENTER} produces $327 + 0\,\mathrm{i}$.
+\item[\cmds{i\,C}{i\,\CC}] Every number is a complex with zero imaginary part;
+327 \key{ENTER} produces $327 + 0\ii$.
 \item[\cmd{i\,LI}] Every number is a long integer; the decimal point is
 ignored.
 \end{description}
 
-You can force complex input with \cmds{i\,C}{i\,$\mathbb{C}$} or pure-real
-input with \cmds{i\,R}{i\,$\mathbb{R}$} by toggling the appropriate setting.
+You can force complex input with \cmds{i\,C}{i\,\CC} or pure-real
+input with \cmds{i\,R}{i\,\RR} by toggling the appropriate setting.
 
 \begin{tip}
-The default \cmds{i\,LI/R}{i\,LI/$\mathbb{R}$} is almost always the right choice. Long
+The default \cmds{i\,LI/R}{i\,LI/\RR} is almost always the right choice. Long
 integer arithmetic stays exact (\cmdi{x"!}{x!} of 50 is exact), real
 arithmetic gives 34 digits of precision. Switch only if you have a
 specific reason.
@@ -112,7 +112,7 @@ FIX  & \cmd{FIX}  & Fixed point with $n$ decimals after the radix. \\
 SCI  & \cmd{SCI}  & Scientific, $n+1$ significant digits. \\
 ENG  & \cmd{ENG}  & Engineering: scientific with the exponent always a multiple of 3.\label{disp:eng} \\
 SIG  & \cmd{SIG}  & Significant digits, falling back to SCI/ENG when trailing zeros become awkward. \\
-UNIT & \cmd{UNIT} & SI-prefix notation (k, M, G, m, $\mu$, n, $\ldots$). With \flag{1024$^n$} \texttt{SET}, use binary (kibi/mebi/$\ldots$) prefixes; long-integer values are flagged with the prefix \texttt{$\mathbb{Z}$:}. \\
+UNIT & \cmd{UNIT} & SI-prefix notation (k, M, G, m, $\mu$, n, $\ldots$). With \flag{1024$^n$} \texttt{SET}, use binary (kibi/mebi/$\ldots$) prefixes; long-integer values are flagged with the prefix {\zz}:. \\
 \bottomrule
 \end{tabularx}
 
@@ -311,8 +311,8 @@ the global mode is radians. The tag persists across stores and recalls.
 
 We come back to tagging in \autoref{ch:tagging}.
 
-Similarly, \emph{dates} (\cmds{$x${\rightarrow}D}{$x$\rightarrow$\mathbb{D}$}) and \emph{times}
-(\cmds{H.MS{\rightarrow}T}{H.MS\rightarrow$\mathbb{T}$}) are tagged types
+Similarly, \emph{dates} (\cmds{$x${\rightarrow}D}{$x$\rightarrow\DD}) and \emph{times}
+(\cmds{H.MS{\rightarrow}T}{H.MS\rightarrow\TT}) are tagged types
 distinct from real. Dates are entered/displayed in
 \texttt{DD.MM.YYYY}, \texttt{MM/DD/YYYY}, or \texttt{YYYY-MM-DD}
 according to flags \flag{DMY}/\flag{MDY}/\flag{YMD}; two-digit year
@@ -346,7 +346,7 @@ The conversion verbs are summarised in Table~\ref{tab:time-conv}.
 \textbf{Cmd} & \textbf{Where} & \textbf{Effect} \\
 \midrule
 \gcmd{.ms}      & alpha shortcut & In NIM, parses the input as HMS and stores as a time tag. \\
-\cmds{H.MS{\rightarrow}T}{H.MS\rightarrow$\mathbb{T}$} & catalog & Converts an HMS-encoded real to a time tag. \\
+\cmds{H.MS{\rightarrow}T}{H.MS\rightarrow\TT} & catalog & Converts an HMS-encoded real to a time tag. \\
 \cmd{.ms}       & on a closed real & \emph{Decimal hour} {\to} time tag. So \texttt{8.5} \cmd{.ms} gives \texttt{8:30:00} (eight and a half hours). \\
 \cmd{.ms$^{-1}$} & in \menu{CLK} menu & The inverse: converts an HMS-encoded number to decimal hours. \\
 \gcmd{.d} & on a time tag & Strips the tag and returns the decimal-hour value. \\

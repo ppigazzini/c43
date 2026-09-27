@@ -1,5 +1,23 @@
 C47__ManualFont change log:
 
+3. Docs(manual): Maths characters extracted from the PDF
+- Added math glyphs copied from the MSBM10 font included in C47_R47_calc.pdf
+  - double-struck C (U+2102)
+  - double-struck I (U+2110)
+  - double-struck N (U+2115)
+  - double-struck Q (U+211a)
+  - double-struck R (U+211d)
+  - double-struck Z (U+2124)
+  - smaller double-struck Z (U+2125) - resized
+  - double-struck T (U+2138)
+  - double-struck D (U+2145)
+- Added math glyphs copied from the CMMIB10 font included in C47_R47_calc.pdf
+  - complex i (U+2148)
+  - complex j (U+2149)
+- Added math glyphs copied from Noto Sans Symbols 2 Regular
+  - circled dot (U+2299)
+  - polar indicator (U+229a) - the previous one resized and lowered
+
 2. Docs(manual): Angles copied from another font
 - Added angle glyphs copied from the MASM10 font included in C47_R47_calc.pdf
   - angle (U+2220)

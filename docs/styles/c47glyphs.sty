@@ -144,10 +144,11 @@
     \newunicodechar{Ȳ}{\rsym{Ȳ}}        % U+0232  root-index placeholder (∜Ȳ)
     \newunicodechar{ȳ}{\rsym{ȳ}}        % U+0233  cumulative-sum marker (ΣȳΔx)
     \newunicodechar{ẝ}{\rsym{ẝ}}        % U+1E9D  string-type marker
-    \newunicodechar{ℂ}{\rBbb{C}}   % U+2102  complex
+    \newunicodechar{ℂ}{\rsym{ℂ}}   % U+2102  complex
     \newunicodechar{ℐ}{\rsym{ℐ}}        % U+2110  integer
-    \newunicodechar{ℝ}{\rBbb{R}}   % U+211D  real
-    \newunicodechar{ℤ}{\rBbb{Z}}   % U+2124  integers (flag 'dℤ.0')
+    \newunicodechar{ℝ}{\rsym{ℝ}}   % U+211D  real
+    \newunicodechar{ℤ}{\rsym{ℤ}}   % U+2124  integers (flag 'dℤ.0')
+    \newunicodechar{℥}{\rsym{℥}}   % U+2125  small ℤ prefix for integers
     % U+2138 stays with the calculator font, and this is the one entry
     % above that a maths command must not take. rejig's charset.go
     % records why: `0x2138: {C47: "time type", Unicode: "dalet symbol"}`.
@@ -265,3 +266,14 @@
 % Easier special characters
 \newcommand{\swap}{⇄}
 \newcommand{\toAngle}{⇒}
+
+\newcommand{\unicodeOrMath}[2]{\ifmmode{#2}\else{#1}\fi}
+\newcommand{\ii}{\unicodeOrMath{ⅈ}{\,\bm{i}}}
+\newcommand{\jj}{\unicodeOrMath{ⅉ}{\,\bm{j}}}
+\newcommand{\CC}{ℂ}
+\newcommand{\DD}{ⅅ}
+\newcommand{\II}{ℐ}
+\newcommand{\RR}{ℝ}
+\newcommand{\TT}{ℸ}
+\newcommand{\ZZ}{ℤ}
+\newcommand{\zz}{℥}
