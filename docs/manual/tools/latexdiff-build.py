@@ -503,6 +503,48 @@ PREAMBLE = r"""%DIF the diff holds both revisions, so it holds the old index key
 # The document a bare run compares. Any other is named with --doc.
 MANUAL = "docs/manual/tex/C47_R47_calc.tex"
 
+# `--mode redline` writes the additions-only form: every insertion in red,
+# every deletion dropped, so the page reads as the new text with the new
+# parts marked. It was a pair of zsh scripts until this file took it over,
+# and the two implementations had drifted -- the note redline knew the
+# \char fix and nothing else did, the manual redline knew \href and the
+# note one did not. One backend, two modes, so a rule is written once.
+#
+# The red-only preamble stays in its own file, docs/tools/
+# appnote-redline-preamble.tex, which is where the key bands and the
+# \DIFredon machinery live.
+RED_PREAMBLE = "docs/tools/appnote-redline-preamble.tex"
+
+# A note's own text commands. latexdiff treats an unknown command's
+# argument as one opaque token, so without them a word added inside
+# \ctext{} or \step{} is not marked at all. Longer rather than shorter:
+# a macro left out is a change the redline does not show.
+NOTE_TEXTCMD = (
+    "revision,ctext,entry,cmd,cmdi,cmdmenu,menu,vr,reg,flag,screen,prog,"
+    "lkey,hd,step,notetitle,noteshorttitle,mkey,fmkey,gmkey,grmenu,lit,file"
+)
+
+# What latexdiff leaves behind in a note's redline, and what to do with it.
+# Each of these was measured on a real note; the comment says which case.
+NOTE_FIXUPS = (
+    # A deleted key label or badge would still show its empty frame: the
+    # wrapper stays and only its text is emptied.
+    (r"\\(?:mkey|fmkey|gmkey|menu|grmenu|vr|ctext|cmd|reg|lit|file|screen)"
+     r"\{\\DIFdel\{[^{}]*\}\}", ""),
+    # \lit is \lstinline, whose argument is verbatim: the mark has to sit
+    # outside it, or the argument prints the markup.
+    (r"\\lit\{\\DIFadd\{([^{}]*)\}\}", r"\\DIFadd{\\lit{\1}}"),
+    # A new \cmidrule comes back split, which stops the build on "Argument
+    # of \@@@cmidrule has an extra }". It draws a line and takes no mark.
+    (r"\\cmidrule\\DIFadd\{(\([a-z]*\))\}\{\\DIFadd\{([0-9]+-[0-9]+)\}\}",
+     r"\\cmidrule\1{\2}"),
+    # A table header is set in capitals, and \MakeUppercase turns the
+    # \color{red} of an insertion into \color{RED}, which is not a colour.
+    # The header is left unmarked; its rows show the mark.
+    (r"\\hd\{\\DIFadd\{([^{}]*)\}\}", r"\\hd{\1}"),
+)
+
+
 
 def run(cmd: list[str], cwd: Path | None = None, quiet: bool = True,
         env: dict | None = None):
@@ -521,14 +563,27 @@ def repo_root(start: Path) -> Path:
 
 
 def normalise(tex_dir: Path, pattern: str = "*.tex") -> int:
-    """Part the `$$` adjacencies in a temporary checkout, and count the
-    files touched. The source is left as its author wrote it."""
+    r"""Make a temporary copy safe for latexdiff, and count the files
+    touched. The source is left as its author wrote it.
+
+    Two rules, both measured on a build that stopped:
+
+    * `$a$$b$` is two maths groups to a reader and display maths to the
+      parser, which loses the brace nesting on it. Written `$a${}$b$`,
+      which renders the same. See DOUBLE_MATHS above.
+    * `\char"007F` is split into `\char\DIFadd{"007F}`, which parts the
+      number from the command: the AN0032 Character Set stopped on 26
+      "Missing number" errors. `\symbol{"007F}` is the same glyph and
+      one command with one argument, so the markup goes around it.
+    """
     n = 0
     for path in sorted(tex_dir.glob(pattern)):
         text = path.read_text(encoding="utf-8")
-        if "$$" not in text:
+        fixed = re.sub(r'\\char"([0-9A-Fa-f]+)', r'\\symbol{"\1}',
+                       text.replace("$$", DOUBLE_MATHS))
+        if fixed == text:
             continue
-        path.write_text(text.replace("$$", DOUBLE_MATHS), encoding="utf-8")
+        path.write_text(fixed, encoding="utf-8")
         n += 1
     return n
 
@@ -547,7 +602,7 @@ def published_name(root: Path, doc: Path) -> str:
 
 
 def build_note(root: Path, doc: Path, name: str, variant: str,
-               paper: str) -> tuple[int, Path, str]:
+               paper: str, mark: str = "_Diff") -> tuple[int, Path, str]:
     """Build one note in `root` and return (exit code, the PDF, its pages).
 
     The note's own build, not a second one written here:
@@ -558,7 +613,7 @@ def build_note(root: Path, doc: Path, name: str, variant: str,
     at MARGIN, 3 mm and 5 mm unless given.
     """
     folder = root / doc.parent
-    pub = published_name(root, doc) + "_Diff" + ("A4" if paper == "a4" else "")
+    pub = published_name(root, doc) + mark + ("A4" if paper == "a4" else "")
     stem = pub + ("115" if variant == "115" else "")
     pdf = root / "docs/appnotes" / f"{stem}.pdf"
     scale = ["1.15"] if variant == "115" else []
@@ -611,6 +666,18 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--paper", default=None,
                    help="passed to the build, as PAPER= is (default: a4 for the "
                         "manual, letter for a note)")
+    p.add_argument("--margin", default=None,
+                   help="passed to the build, as MARGIN= is: the crop's edge "
+                        "in millimetres")
+    p.add_argument("--scale", default=None,
+                   help="passed to the build, as SCALE= is: magnify the page "
+                        "about its centre")
+    p.add_argument("--mode", default="diff", choices=("diff", "redline"),
+                   help="diff marks both sides on a tinted band and can take "
+                        "a note per paragraph; redline sets every insertion "
+                        "in red and drops the deletions, so the page reads as "
+                        "the new text with the new parts marked (default: "
+                        "%(default)s)")
     p.add_argument("--notes", action="store_true",
                    help="a note per changed paragraph, holding its source diff")
     p.add_argument("--keep", action="store_true",
@@ -632,7 +699,7 @@ def main(argv: list[str] | None = None) -> int:
         if shutil.which(tool) is None:
             print(f"ERROR: {tool} not on PATH", file=sys.stderr)
             return 2
-    name = args.name or f"{doc.stem}_Diff"
+    name = args.name or f"{doc.stem}_{'Redline' if args.mode == 'redline' else 'Diff'}"
     tmp = Path(tempfile.mkdtemp(prefix="c47diff-"))
     worktrees: list[Path] = []
     # The diff source, written beside the document it is built from. In
@@ -653,7 +720,7 @@ def main(argv: list[str] | None = None) -> int:
     try:
         old = worktree(args.old, "old")
         # A document the old revision has not got has nothing to compare
-        # with, and appnote-redline.sh skips it the same way.
+        # with: `make redline` takes the same path.
         if not (old / doc).exists():
             print(f"{doc.name} is not in {args.old}, no diff")
             return 0
@@ -744,7 +811,16 @@ def main(argv: list[str] | None = None) -> int:
                   + ", ".join(f"\\{n}" for n in sorted(removed)))
 
         diff = tmp / "diff.tex"
-        cmd = ["latexdiff", "--flatten", "--type=CFONT", "--math-markup=off",
+        # --type: the diff colours the glyphs and the preamble then paints
+        # bands behind them; the redline sets its own colour, so it takes
+        # latexdiff's plain markup and the red-only preamble decides.
+        cmd = ["latexdiff", "--flatten", "--math-markup=off",
+               *(["--type=CFONT"] if args.mode == "diff"
+                 # --preamble replaces latexdiff's own markup definitions.
+                 # Appended to the document instead, the file's
+                 # \providecommand would find them already there and do
+                 # nothing, and the deletions would come back struck out.
+                 else [f"--preamble={root / RED_PREAMBLE}"]),
                f"--append-safecmd={','.join(sorted(safe))}",
                # A URL is not text. latexdiff marks inside \href's first
                # argument by default, which writes `\href{\DIFadd{https://…}}`
@@ -753,6 +829,9 @@ def main(argv: list[str] | None = None) -> int:
                # never closes. Excluded, the link is taken whole and the words
                # it shows are still marked.
                "--exclude-textcmd=href",
+               # A note's own text commands, so a word added inside one is
+               # marked. The manual's are in the safe list above.
+               *([f"--append-textcmd={NOTE_TEXTCMD}"] if note else []),
                "--config", f"PICTUREENV={PICTURE_ENV}",
                str(old / doc), str(new_doc)]
         print("latexdiff …", flush=True)
@@ -781,7 +860,14 @@ def main(argv: list[str] | None = None) -> int:
         # TEXINPUTS, so a build beside the old styles meets new text with
         # an old preamble. The figures and tex/programs go the same way.
         target = new / doc.with_name(f"{name}{doc.suffix}")
-        preamble = PREAMBLE + HIGHLIGHT + (NOTES if args.notes else "")
+        if args.mode == "redline":
+            # The red-only rules went to latexdiff above; this adds only
+            # what both modes need.
+            preamble = PREAMBLE
+            for pattern, replacement in NOTE_FIXUPS if note else ():
+                body = re.sub(pattern, replacement, body)
+        else:
+            preamble = PREAMBLE + HIGHLIGHT + (NOTES if args.notes else "")
         if removed:
             preamble += ("%DIF The commands this revision deletes, defined as the\n"
                          "%DIF old revision had them, so a deleted line still runs.\n"
@@ -790,11 +876,19 @@ def main(argv: list[str] | None = None) -> int:
             body.replace(r"\begin{document}", preamble + r"\begin{document}", 1),
             encoding="utf-8")
         sources.append(target)
+        if args.mode == "redline" and note:
+            # A revision row whose description was deleted would print as
+            # a number and a date beside nothing. The rule needs the file,
+            # so it runs on what was just written.
+            run(["python3", str(root / "docs/tools"
+                                / "appnote-redline-drop-revisions.py"),
+                 str(target)])
 
         print(f"{marks} markup spans; building {name} …", flush=True)
         if note:
-            code, pdf, pages = build_note(new, doc, name, args.variant,
-                                          args.paper or "letter")
+            code, pdf, pages = build_note(
+                new, doc, name, args.variant, args.paper or "letter",
+                "_Redline" if args.mode == "redline" else "_Diff")
             if code:
                 return code
             out = here.parent / "appnotes" / pdf.name
@@ -807,6 +901,12 @@ def main(argv: list[str] | None = None) -> int:
             paper = args.paper or "a4"
             make_args = ["make", "pdf", f"DOC={name}", f"VARIANT={args.variant}",
                          f"FONT={args.font}", f"PAPER={paper}"]
+            # Left out where they are not given, so the Makefile's own
+            # defaults stand rather than an empty value overriding them.
+            if args.margin is not None:
+                make_args.append(f"MARGIN={args.margin}")
+            if args.scale is not None:
+                make_args.append(f"SCALE={args.scale}")
             build = run(make_args, cwd=build_dir)
             log = build_dir / "tex" / f"{name}.log"
             pages = ""
