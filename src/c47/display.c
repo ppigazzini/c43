@@ -2613,7 +2613,7 @@ void longIntegerToDisplayString(longInteger_t lgInt, char *displayString, int32_
 
   //for any exponent display, further manipulation of GRP is not needed
   if(stringWidth(displayString, allowLARGELI && getSystemFlag(FLAG_LARGELI) ? &numericFont : &standardFont, false, false) > maxWidth) {      //JM
-    char exponentString[14], lastRemovedDigit;
+    char exponentString[17], lastRemovedDigit;  // product sign, ₁₀, the five superscript digits of an int16_t, hair space and terminator
     int16_t lastChar, stringStep, tenExponent;
 
     stringStep = (GROUPLEFT_DISABLED ? 1 : GROUPWIDTH_LEFT + (SEPARATOR_LEFT[1] == 1 ? 1 : 2));

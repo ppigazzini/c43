@@ -945,6 +945,17 @@ static int nimCmd(Jim_Interp *interp, int argc, Jim_Obj *const *argv) {
     Jim_SetResultString(interp, "nim: missing string argument", -1);
     return JIM_ERR;
   }
+  long long digits = 0;
+  for(const char *p = Jim_String(argv[1]); *p != 0 && *p != 'e' && *p != 'E'; p++) {
+    if(*p >= '0' && *p <= '9') {
+      digits++;
+    }
+  }
+  if(digits > MAX_LONG_INTEGER_DIGITS) {  // mantissa digits, counted before any key reaches NIM
+    char got[DSL_NUM_LEN], mx[DSL_NUM_LEN];
+    Jim_SetResultFormatted(interp, "nim: %s digits exceed max length %s", dslNum(got, digits), dslNum(mx, (long long)MAX_LONG_INTEGER_DIGITS));
+    return JIM_ERR;
+  }
   if(calcMode == CM_GRAPH) {  // incoming digits, change modes and go to the GRAPHS input page as the keyboard digit path does; addItemToNimBuffer opens NIM only from CM_NORMAL
     calcMode = CM_NORMAL;
     showSoftmenu(-MNU_GRAPHS);
