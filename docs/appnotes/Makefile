@@ -60,7 +60,8 @@ endif
 DIFFNOTE := $(if $(filter diff,$(MAKECMDGOALS)),yes)
 
 # `redline' named beside a note number writes the additions-only redline of each .ltx of that number instead: the note as
-# it is now, every insertion since OLD in red, every deletion dropped.  ../tools/appnote-redline.sh builds it, cropped at MARGIN.
+# it is now, every insertion since OLD in red, every deletion dropped.  ../tools/latexdiff-build.py builds it, in its
+# redline mode, which is the same pipeline `make diff' takes.
 #
 #   make AN0007 redline OLD=origin/master    <published name>_Redline_Crop.pdf for every .ltx of sources/AN0007_*
 REDONLY := $(if $(filter redline,$(MAKECMDGOALS)),yes)
@@ -70,6 +71,11 @@ REDONLY := $(if $(filter redline,$(MAKECMDGOALS)),yes)
 ifneq ($(filter diff redline,$(MAKECMDGOALS)),)
 OLD ?= $(shell git rev-parse --verify -q upstream/master > /dev/null && echo upstream/master || echo origin/master)
 endif
+
+# Both redlines take the options of the build they review, PAPER, VARIANT and MARGIN, and the same suffixes in the file name.
+# VARIANT left out is crop, the size a review reads at, and VARIANT= given empty is the plain build.
+REVIEW_VARIANT = $(if $(filter file undefined,$(origin VARIANT)),crop,$(VARIANT))
+REVIEW_TAIL    = $(PAPERSUFFIX)$(if $(filter crop,$(REVIEW_VARIANT)),_Crop,$(if $(filter 115,$(REVIEW_VARIANT)),115))
 
 ifneq ($(filter-out 115 crop,$(VARIANT))$(word 2,$(VARIANT)),)
 $(error VARIANT must be empty, 115 or crop, not '$(VARIANT)')
@@ -148,8 +154,7 @@ list:
 # Named beside a note number, the note rule below writes the redline and this recipe has nothing left to do.
 diff:
 ifeq ($(filter-out diff,$(MAKECMDGOALS)),)
-	@echo "diff: against $(OLD)"
-	@$(MAKE) --no-print-directory -C ../manual diff OLD='$(OLD)'
+	@env -u PAPER $(MAKE) --no-print-directory -C ../manual diff OLD='$(OLD)'
 else
 	@:
 endif
@@ -184,18 +189,17 @@ endif
 $(NOTES):
 ifeq ($(REDONLY),yes)
 	@for f in sources/$@_*/*.ltx(N); do \
-	  [[ $$f == *_Diff.ltx ]] && continue; \
-	  base=$${f:t:r}; \
-	  name=$$(awk -F'\t' -v b="$$base" '$$1 == b { print $$2 }' $(PUBLISHED)); \
-	  if [ -z "$$name" ]; then name=$$base; fi; \
+	  [[ $$f == *_Diff.ltx || $$f == *_Redline.ltx ]] && continue; \
 	  echo "$@: $${f:t} against $(OLD)"; \
-	  zsh ../tools/appnote-redline.sh $$f '$(OLD)' $${name}_Redline_Crop.pdf $(MARGIN_MM) || exit 1; \
+	  $(MAKE) --no-print-directory -C ../manual redline LTX=docs/appnotes/$$f OLD='$(OLD)' \
+	    VARIANT='$(REVIEW_VARIANT)' PAPER='$(PAPER)' MARGIN='$(MARGIN)' || exit 1; \
 	done
 else ifeq ($(DIFFNOTE),yes)
 	@for f in sources/$@_*/*.ltx(N); do \
-	  [[ $$f == *_Diff.ltx ]] && continue; \
+	  [[ $$f == *_Diff.ltx || $$f == *_Redline.ltx ]] && continue; \
 	  echo "$@: $${f:t} against $(OLD)"; \
-	  $(MAKE) --no-print-directory -C ../manual diff LTX=docs/appnotes/$$f OLD='$(OLD)' || exit 1; \
+	  $(MAKE) --no-print-directory -C ../manual diff LTX=docs/appnotes/$$f OLD='$(OLD)' \
+	    VARIANT='$(REVIEW_VARIANT)' PAPER='$(PAPER)' MARGIN='$(MARGIN)' || exit 1; \
 	done
 else ifeq ($(VARIANT),115)
 	$(call buildnote,$@,build-note-115.sh,$(PAPERSUFFIX)115)

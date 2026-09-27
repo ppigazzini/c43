@@ -20,14 +20,14 @@ tlmgr update --self --all
 
 ## Documents
 ```
-make                        - C47_R47_calc.pdf, beside this file
+make                        - The manual as it publishes: C47_R47_calc.pdf, beside this file
 make pdf                    - The same
-make stdcrop                - The manual, as it publishes
-make pdf stdcrop            - The same
-make sampleC47font          - sampleC47font.pdf, a sample of the calculator's characters
 make watch                  - Rebuild on every change to a source file (latexmk -pvc)
 make redline                - The manual, new text in red, removals left out; see Redlines
 make diff                   - The manual, removals and new text both shown; see Redlines
+make stdcrop                - The manual, shortcut for cropped and in Heros font
+make pdf stdcrop            - The same
+make sampleC47font          - sampleC47font.pdf, a sample of the calculator's characters
 ```
 
 ## Options
@@ -48,12 +48,12 @@ in any order. Each combination writes its own file, so one build never overwrite
 the table stops the run before anything is built.
 
 ```
-make pdf stdcrop                        the manual, as it publishes
-make pdf VARIANT=crop FONT=heros        that same pair written out, which is what stdcrop means
-make pdf VARIANT=crop MARGIN=3,5        the manual cropped, 3 mm at the sides and 5 top and bottom
-make pdf VARIANT=115 SCALE=1.118        the manual enlarged, at a factor of your own
-make pdf FONT=heros PAPER=letter        the manual in TeX Gyre Heros, on letter paper
-make sampleC47font VARIANT=crop         the character sample, cropped
+make pdf stdcrop                        The manual, shortcut for cropped and in Heros font
+make pdf VARIANT=crop FONT=heros        That same pair written out, which is what stdcrop means
+make pdf VARIANT=crop MARGIN=3,5        The manual cropped, 3 mm at the sides and 5 top and bottom
+make pdf VARIANT=115 SCALE=1.118        The manual enlarged, at a factor of your own
+make pdf FONT=heros PAPER=letter        The manual in TeX Gyre Heros, on letter paper
+make sampleC47font VARIANT=crop         The character sample, cropped
 ```
 
 - `stdcrop` on its own means the manual.
@@ -61,9 +61,7 @@ make sampleC47font VARIANT=crop         the character sample, cropped
   count does not change. `tex/C47_R47_calc.tex` gives the two sizes.
 - `VARIANT=115` is the older enlargement. The paper stays the same size, so the margins run off the sheet.
   `SCALE` sets the factor.
-- `FONT=heros` is the free Helvetica the application notes are set in. It gives `c47design` its `heros`
-  option, which changes the text fonts and leaves the maths and the fixed-width font as they are. It writes
-  its own file and keeps its own working files.
+- `FONT=heros` is the free Helvetica-looking font that also the application notes are set in.
 
 ## The crop
 - The crop trims every page to the printed content plus the margin, for reading on a screen.
@@ -88,13 +86,13 @@ make diff OLD=<version> NOTES=1           - Also a comment in the PDF on each ch
 make diff OLD=<version> LTX=<path>        - A redline of an application note instead, see docs/appnotes/BUILD.md
 ```
 
-Without `OLD=`, `make redline` compares against `upstream/master`, or `origin/master` where your copy of
-the repository has no `upstream`, and prints which one it used. `make diff` compares against
-`upstream/master` only, so where the main repository is called `origin`, write `OLD=origin/master`.
+Without `OLD=`, both compare against `upstream/master`, or `origin/master` where your copy of the
+repository has no `upstream`, and print which one they used.
 
 ```
 make redline                                    the manual in your files, new text since master in red
 make redline OLD=HEAD                           the manual in your files, new text since your last commit in red
+make redline FONT=heros PAPER=letter            the same in TeX Gyre Heros, on letter paper
 make diff OLD=origin/master                     the manual in your files, against master
 make diff OLD=origin/master MERGE=my-branch     the manual once my-branch is merged, against master
 make diff OLD=a80509068^ NEW=a80509068          the change commit a80509068 made; ^ is the commit before it
@@ -104,9 +102,14 @@ make diff OLD=origin/master NOTES=1             the manual against master, with 
 - `make redline` writes `C47_R47_calc_Redline_Crop.pdf` beside this file. `make diff` writes
   `C47_R47_calc_Diff_Crop.pdf`; a version from before the `_Crop` name writes `C47_R47_calc_DiffCrop.pdf`.
   Git ignores both.
+- Each file is copied to a name ending in `_vs_OLD_` and the first eight digits of the commit it was compared
+  against, the default `OLD` included, eg. `C47_R47_calc_Redline_Crop_vs_OLD_79e7a528.pdf`. When run by
+  CI, no such copies are made.
 - Tables are not marked, and neither kind has an index.
 - `make redline` takes `OLD` only. `MERGE`, `NEW` and `NOTES` belong to `make diff`.
-- A redline is always cropped. `VARIANT=` left empty does not give an uncropped one.
+- Both take the options of `make pdf`, `VARIANT`, `FONT`, `PAPER`, `MARGIN` and `SCALE`, and add the same
+  to the file name, as `C47_R47_calc_RedlineHerosLetter115.pdf`. Without `VARIANT` the file is cropped.
+  `VARIANT=` left empty gives the uncropped one.
 - GitLab builds a redline of the manual on a branch and in a merge request, in its `docs-manual` job.
 
 Two lines that work as typed. Commit a80509068 added a "C47 difference" box to the stopwatch chapter, on

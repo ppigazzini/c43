@@ -223,11 +223,11 @@ refdb47-data:
 	@# while the firmware derived columns stay GPL-3.0-only; each file
 	@# states both in the # block above its header row.
 	$(REFDB47_RUN) export tsv
-	@for f in items menus keyboard flags errors; do \
+	@for f in items menus softmenus keyboard flags errors fonts variables; do \
 	  cp $(REFDB47_DIR)/output/tsv/$$f.utf8.tsv $(REFDB47_OUT)/; \
 	done
 	@echo
-	@echo "Refreshed the five tables in docs/refdb47/data/."
+	@echo "Refreshed the eight tables in docs/refdb47/data/."
 	@echo "Review the diff and say in the commit message which firmware"
 	@echo "revision the new files describe."
 
@@ -259,11 +259,14 @@ refdb47-stage-menu:
 # Override CHAPTER=path or call the script directly to scan others.
 #
 # The same pass also checks \menu{NAME} / \menuat{NAME}{SLOT} against
-# the names menus are *displayed* under. menus.utf8.tsv is passed only
-# so a wrong name can be diagnosed as "that is the softmenus.c array
-# identifier; it displays as X" -- refdb47's menu.name is the C array
-# identifier, and 35 of the 140 arrays display under a different name
-# (PARTS shows as REAL, IO as I/O, CONST as CNST).
+# the names menus are *displayed* under. softmenus.utf8.tsv carries
+# both of them: a menu shows its soft-key name on a soft key and its
+# catalog name in CATALOG, OPENM and the program editor, and ten menus
+# differ between the two (MyM / MyMenu). It also ties each menu to its
+# softmenus.c array identifier, so a wrong name can be diagnosed as
+# "that is the array identifier; it displays as X" -- 35 of the 140
+# arrays display under a different name (PARTS shows as REAL, IO as
+# I/O, CONST as CNST).
 CHAPTER ?= tex/30-fnref.tex
 
 .PHONY: refdb47-check-commands
@@ -271,11 +274,13 @@ CHAPTER ?= tex/30-fnref.tex
 refdb47-check-commands:
 	@python3 $(REFDB47_TOOLS)/refdb47-check-commands.py \
 	  --items $(REFDB47_OUT)/items.utf8.tsv \
-	  --menus $(REFDB47_OUT)/menus.utf8.tsv \
+	  --softmenus $(REFDB47_OUT)/softmenus.utf8.tsv \
 	  --tex $(CHAPTER) \
 	  --flags $(REFDB47_OUT)/flags.utf8.tsv \
 	  --ignore $(REFDB47_TOOLS)/cmd-ignore.txt \
 	  --menu-ignore $(REFDB47_TOOLS)/menu-ignore.txt \
+	  --vr-ignore $(REFDB47_TOOLS)/vr-ignore.txt \
+	  --variables $(REFDB47_OUT)/variables.utf8.tsv \
 	  --flag-ignore $(REFDB47_TOOLS)/flag-ignore.txt
 
 # Cross-check \key/\fkey/\gkey legends against refdb47's keyboard data.
@@ -309,18 +314,48 @@ refdb47-check-errors:
 	  --ignore $(REFDB47_TOOLS)/errmsg-ignore.txt \
 	  --tex $(wildcard tex/*.tex)
 
+# Refuse a substitute for a glyph that only the calculator font paints.
+# c47glyphs.sty routes each private codepoint either to \rsym or to a
+# maths command, and the second is wrong for the 179 codepoints rejig
+# records as painted differently from what Unicode names the slot.
+# U+2138 is the one that taught us: the C47 draws a T there and every
+# other font draws the dalet. The rule was written down twice and broken
+# twice in a day, which is why it is a target and not a paragraph.
+.PHONY: refdb47-check-glyphs
+
+refdb47-check-glyphs:
+	@python3 $(REFDB47_TOOLS)/refdb47-check-glyphs.py \
+	  --fonts $(REFDB47_OUT)/fonts.utf8.tsv \
+	  --sty ../styles/c47glyphs.sty \
+	  --ignore $(REFDB47_TOOLS)/glyph-ignore.txt
+
+# Check the index the last build handed to makeindex. Two failures hide
+# there and neither one names itself in the LaTeX log: an entry makeindex
+# drops, reported only in tex/commands.ilg, and an entry it cuts in half
+# at an @ nobody typed, which leaves an unbalanced $ in tex/commands.ind
+# and stops the next run with "Missing $ inserted" 3600 lines into the
+# log. Every amsmath operator expands to an internal name ending in @,
+# which is how \cmd{$\int$AREA} takes the index down.
+#
+# Needs a build first: it reads what the last `make pdf` wrote.
+.PHONY: check-index
+
+check-index:
+	@python3 tools/check-index.py \
+	  --idx $(TEXDIR)/commands.idx
+
 # The manual with every change between two revisions marked on the page.
 # A merge request reads as a list of source diffs; this is the other half,
-# the document itself with what goes in red and what comes in green.
+# the document itself with what goes shaded red and what comes shaded green.
 #
 #   make diff                      master against the working tree
 #   make diff MERGE=<branch>       what merging that branch changes
 #   make diff OLD=<rev> NEW=<rev>  any two revisions
+#   make diff NOTES=1              and a note per changed paragraph, with its source diff
+#   make diff LTX=<path to a .ltx> an application note instead of the manual
 #
 # It writes C47_R47_calc_Diff_Crop.pdf. The crop is the default: a review
 # reads on a screen, and the margins of a printed page are in the way.
-#   make diff NOTES=1              and a note per changed paragraph, with its source diff
-#   make diff LTX=<path to a .ltx>  an application note instead of the manual
 #
 # LTX names any document in the repository and is how a note is built:
 # the note is written the way it publishes, under its published name with
@@ -335,24 +370,41 @@ refdb47-check-errors:
 
 OLD ?= upstream/master
 
+# Both review builds, diff and redline, take the options of the build they review: FONT, PAPER, VARIANT, MARGIN and SCALE, and the same suffixes in
+# the file name. VARIANT left out is crop, the size a review reads at, and VARIANT= given empty is the plain build. PAPER goes on only when it is given,
+# so a note keeps its own default, letter. OLD left at its default is upstream/master where the checkout has an upstream remote, and origin/master
+# where the main repository is origin.
+REVIEW_VARIANT = $(if $(filter file undefined,$(origin VARIANT)),crop,$(VARIANT))
+REVIEW_TAIL    = $(SUFFIX)$(if $(filter crop,$(REVIEW_VARIANT)),_Crop,$(if $(filter 115,$(REVIEW_VARIANT)),115))
+REVIEW_OLD     = $(if $(filter file,$(origin OLD)),$(shell git rev-parse --verify -q upstream/master > /dev/null && echo upstream/master || echo origin/master),$(OLD))
+
 diff:
-	@python3 tools/latexdiff-build.py --old '$(OLD)' \
+	@echo "diff: against $(REVIEW_OLD)"
+	@../tools/manual-diff.sh --old '$(REVIEW_OLD)' \
 	  $(if $(MERGE),--merge '$(MERGE)') $(if $(NEW),--new '$(NEW)') \
 	  $(if $(LTX),--doc '$(LTX)') \
-	  $(if $(NOTES),--notes) $(if $(VARIANT),--variant '$(VARIANT)')
+	  $(if $(NOTES),--notes) $(if $(KEEP),--keep) --variant '$(REVIEW_VARIANT)' --font '$(FONT)' \
+	  $(if $(filter-out file,$(origin PAPER)),--paper '$(PAPER)')
 
 # The additions-only redline: the manual as it is now, every insertion since OLD in red, every deletion dropped. It writes
-# C47_R47_calc_Redline_Crop.pdf. ../tools/manual-redline.sh builds it. OLD left at its default is upstream/master where the
-# checkout has an upstream remote, and origin/master where the main repository is origin.
-#   make redline                   the working tree against that default
+# C47_R47_calc_Redline_Crop.pdf, with Heros, Letter or 115 in the name as `make pdf' puts them.
+#   make redline                   the working tree against the default OLD
 #   make redline OLD=<version>     against a branch, a commit or a tag
+#   make redline LTX=<path>        an application note instead of the manual
+#
+# The same tool as `make diff', in its other mode: one pipeline parts the `$$' and the `\char"' forms, reads the safe list from the sources, runs
+# latexdiff, fixes what it leaves behind, builds and crops. What differs between the two is the markup, and that is a preamble.
 .PHONY: redline
 
-REDLINE_OLD = $(if $(filter file,$(origin OLD)),$(shell git rev-parse --verify -q upstream/master > /dev/null && echo upstream/master || echo origin/master),$(OLD))
-
 redline:
-	@echo "redline: against $(REDLINE_OLD)"
-	@zsh ../tools/manual-redline.sh '$(REDLINE_OLD)' C47_R47_calc_Redline_Crop.pdf $(MARGIN_MM)
+	@echo "redline: against $(REVIEW_OLD)"
+	@../tools/manual-redline.sh --old '$(REVIEW_OLD)' \
+	  $(if $(MERGE),--merge '$(MERGE)') $(if $(NEW),--new '$(NEW)') \
+	  $(if $(LTX),--doc '$(LTX)') \
+	  $(if $(KEEP),--keep) --variant '$(REVIEW_VARIANT)' --font '$(FONT)' \
+	  $(if $(filter-out file,$(origin PAPER)),--paper '$(PAPER)') \
+	  $(if $(filter-out file,$(origin MARGIN)),--margin '$(MARGIN)') \
+	  $(if $(filter-out file,$(origin SCALE)),--scale '$(SCALE)')
 
 # Cross-check tex/firmware.tex (the hand-set \fwVersion / \fwCommit /
 # \fwDate stamped on page 2) against what RefDB47 actually ingested.
@@ -514,7 +566,10 @@ help:
 	@echo '  check-appnote-list      report whether that generated table is stale'
 	@echo '  refdb47-check-commands  validate \cmd{} args in CHAPTER (default: tex/30-fnref.tex)'
 	@echo '  refdb47-check-keys      validate \key/\fkey/\gkey legends against R47 keyboard data'
-	@echo '  diff                    the manual with a revision'\''s changes marked on the page'
+	@echo '  refdb47-check-errors    validate \msg{} args against the error message table'
+	@echo '  refdb47-check-glyphs    refuse a substitute for a glyph only the C47 font paints'
+	@echo '  check-index             report index entries makeindex drops or cuts (build first)'
+	@echo '  diff                  the manual with a revision'\''s changes marked on the page'
 	@echo '                          (make diff MERGE=<branch> for the merge-request view)'
 	@echo '  refdb47-check-stamp     verify tex/firmware.tex still names the ingested firmware'
 	@echo '  refdb47-regen-programs  rewrite tex/programs/*/program.tex via rejig -t latex'

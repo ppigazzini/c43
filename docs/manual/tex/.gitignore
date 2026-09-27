@@ -13,6 +13,8 @@
 *.idx
 *.ilg
 *.ind
+*.upa
+*.upb
 *.xdv
 missfont.log
 
@@ -20,6 +22,7 @@ missfont.log
 # note: written by latexdiff-build.py, removed by it, left behind only by
 # an interrupted run.
 *_Diff.tex
+*_Redline.tex
 
 # AUCTeX (Emacs) intermediates: per-file *.el style information
 auto/

@@ -7,7 +7,7 @@
 # for those. Both write <name>_Diff_Crop.pdf, which the job keeps as an
 # artefact for the reviewer.
 #
-# docs/manual/tools/latexdiff-build.py does the work and is the same
+# latexdiff-build.py beside this file does the work and is the same
 # tool `make diff' runs by hand. This only answers the two questions
 # a pipeline has to answer for it: which revision the branch is
 # measured against, and which documents changed.
@@ -54,7 +54,7 @@ export GIT_AUTHOR_NAME GIT_AUTHOR_EMAIL GIT_COMMITTER_NAME GIT_COMMITTER_EMAIL
 # one, so the job reads and builds one revision and not two.
 REV=${CI_COMMIT_SHA:-HEAD}
 
-DIFF="python3 docs/manual/tools/latexdiff-build.py --old origin/$BASE --merge $REV --notes"
+DIFF="docs/tools/manual-diff.sh --old origin/$BASE --merge $REV --notes"
 
 case $WHAT in
   manual)

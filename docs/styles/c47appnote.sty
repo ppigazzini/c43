@@ -601,7 +601,7 @@
 %
 % Nothing an author types changes. \cmd{SLVP}, \vr{U.TAB}, \reg{X}, \file{src/testSuite/tests},
 % \menu{UNCT}, \HW{...} and \TODO{...} all still work, with the same arguments. The package adds
-% \cmdi, \cmdM, \cmdmenu, \cmdmenui, \cmdmenuM, \menuat, \flag and \ann, which the manual needed and
+% \cmdi, \cmdmenu, \cmdmenui, \menuat, \flag and \ann, which the manual needed and
 % these notes may now use. The one visible difference is that \menu{UNCT} now prints [UNCT]; see the
 % \menu commentary in c47names.sty, which also gives the one-line renewcommand that reverses it.
 %
@@ -621,7 +621,6 @@
 % \entry{150}\quad\cmdmenu{ENTER}\quad\entry{45} shows two literals with a key between them.
 \newcommand{\entry}[1]{\ctext{#1}}
 \renewcommand{\cmdi}[2]{\cnameindexcmd{#1}\ctext{#2}}
-\renewcommand{\cmdM}[1]{\ctext{#1}}
 % \menu names a menu in prose. Two renderings, and the package option picks which:
 %   default    [FINPREF]        the manual's convention, brackets to separate a menu from a command
 %   revmenu    a reverse badge  the display's own convention, which the soft-key captures show
