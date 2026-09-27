@@ -8,6 +8,7 @@
 # latexdiff-build.py removes it after the build; an interrupted run leaves
 # one, and `make AN0025' would take it for a note of its own.
 *_Diff.ltx
+*_Redline.ltx
 
 # The PDF comments of `make AN0025 diff NOTES=1' leave these two empty files beside the note.
 *.upa
