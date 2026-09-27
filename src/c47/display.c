@@ -532,6 +532,9 @@ static void real34ToDisplayString2(const real34_t *real34, char *displayString, 
       if(neg) {
         realSetNegativeSign(&x);
       }
+      c.digits = 34;
+      c.round = DEC_ROUND_05UP;
+      realPlus(&x, &x, &c);                                // 05UP at 34 digits, so realToReal34 takes the value exactly and the display rounds it once
       realToReal34(&x, real34);
     }
     else {
@@ -1023,7 +1026,7 @@ overRange:
          #if defined(SIG_VARIABLE_JUMP)
            exponent < -(int32_t)displayFormatDigits ||                                           //allow zero digits .00...1 to track n
          #else
-           ((displayFormat == DF_SF) && (exponent < (getSystemFlag(FLAG_ENGOVR) ? -2 : -3))) ||  //in SIG & ENGOVR,  allow 2 zero digits .001 then jump, in SIG & !ENGOVR, allow 3 zero digits .0001 then jump
+           ((displayFormat == DF_SF) && (exponent < (getSystemFlag(FLAG_ENGOVR) ? -2 : -3))) ||  //in SIG & ENGOVR,  allow 1 zero digit .01 then jump, in SIG & !ENGOVR, allow 2 zero digits .001 then jump
            ((displayFormat != DF_SF) && (exponent < -(int32_t)(displayFormatDigits))) ||
          #endif //SIG_VARIABLE_JUMP
          ( displayFormat == DF_SF && exponent -(int32_t)displayFormatDigits < -(checkHP ? 10+1 : displayHasNDigits)) ||

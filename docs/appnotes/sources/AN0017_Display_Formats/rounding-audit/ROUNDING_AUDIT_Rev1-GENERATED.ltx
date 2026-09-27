@@ -832,10 +832,10 @@ differs from what step 2 shows: 120 of 336 means 336 cases were written for X1 a
 {\def\LTcaptype{none} % do not increment counter
 \begin{longtable}[]{@{}
   >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.0344}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2556}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2607}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1687}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2505}}@{}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2515}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2716}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1660}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2465}}@{}}
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedright
 Id
@@ -858,7 +858,7 @@ X3 & XFN with a long integer Y of more than 1000 digits & half up to 1000 digits
 keys \\
 B3 & a long integer with an exponent on the X line & half even at 75 digits, then at 48 & DRM at 16 digits & 560 of 560 cases wrong \\
 B4 & a long integer on the X line with flag dℤ.0 set & half even at 34 digits & DRM at the shown digit & no cases yet; measured \\
-B5 & UNIT with binary prefixes, 1024 and up & half even at 39 digits in the (1000/1024)\^{}k scaling & DRM at the shown digit & no cases yet; measured \\
+B5 & UNIT with binary prefixes, 1024 and up & half even at 34 digits after the (1000/1024)\^{}k scaling & DRM at the shown digit & 20 of 84 cases wrong \\
 B2 & a long integer added to a string & truncated by a power of ten & DRM on the text & 50 of 50 cases wrong \\
 D1 & a DMS angle & to 34 digits in the D.MS conversion & half up at the shown unit & 7 of 7 cases wrong; 80 of 395 probe strings \\
 H1 & the HP35 profile & half even at 10 digits & DRM at the shown digit & 16 of 32 cases wrong \\
@@ -868,8 +868,7 @@ H1 & the HP35 profile & half even at 10 digits & DRM at the shown digit & 16 of 
 \textbf{H1, decided (Q5).} When fewer than 10 digits are shown, the HP35 profile rounds the exact value once, at the shown digit, in DRM, and the 10-digit step
 is not applied first. The 10-digit value is what the profile shows when 10 digits are shown; its tie is decided half away from zero.
 
-X3 was found by the keyboard reproduction and B4 by the repair, after the corpus was written. The next commits repair all nine and make their cases active; B5
-is found but not yet repaired.
+X3 was found by the keyboard reproduction and B4 by the repair, after the corpus was written. The next commits repair all nine and make their cases active.
 
 \subsubsection{7.2 The bug list}\label{the-bug-list}
 
@@ -954,18 +953,23 @@ B4 & master & \textcolor{green!50!black}{\textbf{SOLVED}} in the double-rounding
 the X line goes through the real route at 34 digits, half even, then DRM: 3141592653589793 4 999\ldots{} shows \ldots794 where one rounding shows \ldots793. The
 UNIT 2¹⁰ route uses the same branch & \texttt{display.c}, the dℤ.0 branch of the long integer route & 2156 new cases, in the fix & measured on step 2 and on the
 fix build \\
-B5 & master & \textbf{Double rounding, 7.1.} UNIT with binary prefixes, 1024 and up: the value is scaled by (1000/1024)\^{}k at 39 digits half even before the
-DRM rounding, for reals and long integers & \texttt{display.c}, \texttt{real34ToDisplayString2}, the UNIT 2¹⁰ scaling & no cases yet & measured on the fix
-build \\
-A1 & master & The firmware aborts (SIGABRT) when the HP35 profile is chosen with a long integer of more than about 1011 digits on the stack; 1020 digits
-aborted, 1033 to 1044 did not in one key sequence. Not traced. For another branch & the HP35 profile switch; not traced & no cases & measured by keys on step
-2 \\
+B5 & master & \textcolor{green!50!black}{\textbf{SOLVED}} in the UNIT repair: the scaled value is taken to 34 digits by 05UP, so the display rounds it once; 84
+new cases in \texttt{drm\_unit2\_cov}, 20 of them failing before the fix. By keys, 2305843873904792892344.714064717414 under UNIT 13 showed
+\texttt{1.953\ 125\ 732\ 421\ 9\ Zi}; the exact scaled value is 1.9531257324218499\ldots, shown \texttt{…421\ 8\ Zi} after the fix. \textbf{Double rounding,
+7.1.} UNIT with binary prefixes, 1024 and up: the value scaled by (1000/1024)\^{}k is rounded to 34 digits half even before the DRM rounding. A shown boundary
+with at least 3k zeros after it on the 34-digit grid is reached only by an exact scaled value, so only 1024⁷ with UNIT 13 to 15 shows the fault &
+\texttt{display.c}, \texttt{real34ToDisplayString2}, the UNIT 2¹⁰ scaling & 84 new cases, in the fix & measured by keys before and after the fix \\
+A1 & master & Closing number entry holding a long integer of 1017 digits or more ends the simulator with SIGABRT: ENTER, CLRMOD or EXIT after 1017 to 1020 keyed
+digits. 1016 digits close normally, and entry takes no more than 1020. The HP35 profile is not the cause: its key closes the entry. Same on master
+\texttt{103464c38}. Not traced. Not rounding. For another branch & \texttt{closeNim}, the long integer route; not traced & no cases & measured in t47 on master
+and on the branch \\
 M1 & master & \textcolor{green!50!black}{\textbf{SOLVED}} in the ROUND repair: each element is measured with its sign, its minus sign counted as the front
 space; 169 active cases, 45 of them failing before the fix. The matrix editor sizes a column from the magnitude of its elements. Under CEIL or FLOOR a negative
 element rounds the other way and the cell loses digits: SCI 2 of −0.9995 under CEIL shows −0.9. Shows under DRM 5 and 6 & \texttt{getRealMatrixColumnWidths} &
 45 of 169 & no DRM 1 case \\
-C1 & master & Comment only. The SIG switch comment gives ``.001'' with ENGOVR and ``.0001'' without; the code switches one zero earlier in both &
-\texttt{display.c}, \texttt{real34ToDisplayString2}, the \texttt{DF\_SF} exponent test & no cases & \\
+C1 & master & \textcolor{green!50!black}{\textbf{SOLVED}}: the comment states the switch measured with SIG 3: with ENGOVR 0.012 30 is the last plain form and
+0.00123 goes to SCI; without it 0.001 230 and 0.000123. Comment only. The SIG switch comment gives ``.001'' with ENGOVR and ``.0001'' without; the code switches
+one zero earlier in both & \texttt{display.c}, \texttt{real34ToDisplayString2}, the \texttt{DF\_SF} exponent test & no cases & \\
 4 & master & A restored RM is not range checked, through \texttt{backup.cfg}, a state file and RCLCFG. At RM 9, 1 ÷ 3 gives NaN, and \texttt{RM\#} and the
 status screen raise the firmware bug screen ``rounding mode 9 is not defined''. Decided: a restored RM above 6 is set to its default, 0, as DRM above 6 is set
 to 1 & \texttt{saveRestoreBackup.c}, \texttt{saveRestoreCalcState.c}, \texttt{recall.c} & no cases & \\

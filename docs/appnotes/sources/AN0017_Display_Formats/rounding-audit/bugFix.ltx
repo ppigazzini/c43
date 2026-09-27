@@ -244,19 +244,24 @@ $3.141~592~653~589~793\times10^{39}$. &
 \xsnap{B4-2}{2: d$\mathbb{Z}$.0 set, $\ldots589~794\times10^{39}$. Correct: $\ldots589~793\times10^{39}$.} \tabularnewline
 \midrule
 
-B5 & not shown by keys & UNIT with binary prefixes, 1024 and up: the value is scaled by $(1000/1024)^k$ at 39 digits, half even, before the DRM rounding. &
-The 39-digit step is in the code. Reasoned: the exact value $v/1024^k$ of a 34-digit real is on a display tie or at least about $10^{-34}$ of its size away
-from it, so a rounding at 39 digits cannot move a shown digit; a long integer is farther still.
-The factor is exact at 39 digits up to $k=5$ and off by less than half a unit of the 39th digit at $k=6$ and 7.
-Tried: \K{g HOME}, \K{g F3 Prefix}, \K{g F6 1024$^n$}, \K{f DISP}, \K{F4 UNIT}, \K{3}, \K{1048576 ENTER}: 1.000~Mi, correct. &
-No capture. \tabularnewline
+B5 & yes \solved{} & UNIT with binary prefixes, 1024 and up: the value scaled by $(1000/1024)^k$ is rounded to 34 digits, half even, before the DRM
+rounding. Only $1024^7$ with UNIT 13 to 15 shows it. Correct: $1.953~125~732~421~8$~Zi, the exact value being $1.953~125~732~421~849~99\ldots$. &
+\begin{enumerate}
+\item \K{g HOME}, \K{g F3 Prefix}, \K{g F6 1024$^n$}, \K{EXIT EXIT}.
+\item \K{f FLAGS}, \K{F1 SF}, \K{F2 SYS.FL}, \K{P F}, \K{F1 PFX.All}, \K{EXIT}.
+\item \K{f DISP}, \K{F4 UNIT}, \K{1 3}.
+\item \K{2305843873904792892344.714064717414 ENTER}. Capture.
+\end{enumerate} &
+\xsnap{B5-1}{$1.953~125~732~421~9$~Zi. Correct: $\ldots421~8$~Zi.} \tabularnewline
 \midrule
 
-A1 & not shown by keys & The firmware aborts when the HP35 profile is chosen with a long integer of more than about 1011 digits on the stack; 1020 digits
-aborted, 1033 to 1044 did not, in one key sequence. Not traced. &
-On this build a long integer stops at 3328 bits, 1002 digits: $y^x$ and $10^x$ refuse $10^{1019}$ and $2^{3386}$, and \K{+} refuses to double $2^{3327}$.
-Tried: \K{2 ENTER 3300}, \K{f $y^x$}, then \K{ENTER +} 27 times: $2^{3327}$, 1002 digits. Then the HP35 profile as in H1, steps 1 to 3: no abort. &
-No capture: nothing aborted. \tabularnewline
+A1 & yes & Closing number entry holding a long integer of 1017 digits or more ends the simulator: ENTER, CLRMOD or EXIT after 1017 to 1020 keyed
+digits. 1016 digits close normally. The HP35 profile is not the cause: its key closes the entry. Same on master. Not traced; not rounding. &
+\begin{enumerate}
+\item Key 1017 digits.
+\item \K{ENTER}. The simulator ends with SIGABRT.
+\end{enumerate} &
+No capture: the simulator has ended. \tabularnewline
 \midrule
 
 M1 & yes \solved{} & The matrix editor sizes a column from the magnitude of its elements. Under DRM \ceilkey{} a negative element rounds the other way and the
@@ -270,8 +275,9 @@ cell loses digits. Correct: $-9.99\times10^{-1}$. &
 \fsnap{M1-1}{Cell: $9.\times10^{-1}$, digits and sign cut. The edit line below it: $-9.99\times10^{-1}$, correct.} \tabularnewline
 \midrule
 
-C1 & not keyable & Comment only. The comment on the switch out of SIG, SIG0 set or clear, gives .001 with ENGOVR and .0001 without; the code switches one zero
-earlier in both. &
+C1 & not keyable \solved{} & Comment only. The comment on the switch out of SIG, SIG0 set or clear, gives .001 with ENGOVR and .0001 without; the code
+switches one zero earlier in both. The comment now states what SIG 3 shows: with ENGOVR 0.012~30, then $1.230\times10^{-3}$; without it 0.001~230, then
+$1.230\times10^{-4}$. &
 A comment in \texttt{display.c} has no behaviour to show. & No capture. \tabularnewline
 \midrule
 
