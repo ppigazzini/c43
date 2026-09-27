@@ -98,7 +98,7 @@ void covIntegrateCheck(uint16_t which);
 void covIntegrateErr(uint16_t which);
 void covMvarKey(uint16_t which);
 void covMatrixEditorScroll(uint16_t which);
-void covIntegratePgm(uint16_t unusedButMandatoryParameter);
+void covIntegratePgm(uint16_t which);
 void covNamedVariableCache(uint16_t unusedButMandatoryParameter);
 void covSumProd(uint16_t which);
 #if defined(OPTION_ALGDEP)
@@ -3339,13 +3339,25 @@ void covMatrixEditorScroll(uint16_t which) {
   int32ToReal34(reported, REGISTER_REAL34_DATA(REGISTER_X));
 }
 
-void covIntegratePgm(uint16_t unusedButMandatoryParameter) {
+void covIntegratePgm(uint16_t which) {
   // Program-based integral: integrate the loaded program S (f(X)=X^2-4) over [Y,X] through fnPgmInt -> the integrator's execProgram branch (integrate.c),
   // distinct from the formula path covIntegrate drives. Integral of X^2-4 over [0,3] is [X^3/3 - 4X] = 9 - 12 = -3. Requires the sample programs staged,
   // so its corpus runs after programs.txt.
-  const calcRegister_t label = findNamedLabel("S", GLOBAL_LABELS);
+  // which = 1 loads and integrates L instead, a long integer wider than the integrator's 39-digit buffers.
+  static const uint8_t pgmL[] = {                       // L: 2^200 from long-integer literals, for every X
+    ITM_LBL, STRING_LABEL_VARIABLE, 1, 'L',
+    ITM_LITERAL, STRING_LONG_INTEGER, 1, '2',
+    ITM_LITERAL, STRING_LONG_INTEGER, 3, '2', '0', '0',
+    ITM_YX,
+    (uint8_t)((ITM_END >> 8) | 0x80), (uint8_t)(ITM_END & 0xff),
+  };
+  if(which == 1) {
+    covWriteAndLoadPgm(pgmL, sizeof(pgmL));
+  }
+  const char *name = which == 1 ? "L" : "S";
+  const calcRegister_t label = findNamedLabel(name, GLOBAL_LABELS);
   if(label == INVALID_VARIABLE) {
-    printf("\nUnknown global label: S\n");
+    printf("\nUnknown global label: %s\n", name);
     abortTest();
     return;
   }

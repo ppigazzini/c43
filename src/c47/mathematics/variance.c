@@ -53,7 +53,6 @@ static void centredSquareSum(const real_t *sumX, const real_t *numberX, deviatio
   realDivide(sumX, numberX, mean, &ctxtReal75);
   realSetZero(res);
 
-  strcpy(statMx, "STATS");
   regStats = findNamedVariable(statMx);
   linkToRealMatrixRegister(regStats, &stats);
   rows = stats.header.matrixRows;
@@ -97,7 +96,6 @@ static void centredProductSum(const real_t *sumX, const real_t *sumY, deviationS
   realDivide(sumY, SIGMA_N, meanY, &ctxtReal75);
   realSetZero(res);
 
-  strcpy(statMx, "STATS");
   regStats = findNamedVariable(statMx);
   linkToRealMatrixRegister(regStats, &stats);
   rows = stats.header.matrixRows;
@@ -140,7 +138,6 @@ static void centredResidualSquareSum(const real_t *sumX, const real_t *sumY, dev
   realMinus(ratio, negativeRatio, &ctxtReal75);
   realSetZero(res);
 
-  strcpy(statMx, "STATS");
   regStats = findNamedVariable(statMx);
   linkToRealMatrixRegister(regStats, &stats);
   rows = stats.header.matrixRows;
@@ -160,6 +157,25 @@ static void centredResidualSquareSum(const real_t *sumX, const real_t *sumY, dev
     }
     realFMA(residual, residual, res, res, &ctxtReal39);
   }
+}
+
+/**
+ * \brief Checks the data count and the statistics matrix the centred sums take their observations from.
+ *
+ * \param n Minimum number of data points
+ * \return true when the sums cover at least n points and the selected statistics matrix exists
+ */
+static bool_t checkMinimumObservations(const real_t *n) {
+  uint16_t rows;
+
+  if(!checkMinimumDataPoints(n)) {
+    return false;
+  }
+  if(!isStatsMatrix(&rows, statMx)) {
+    displayCalcErrorMessage(ERROR_NO_SUMMATION_DATA, ERR_REGISTER_LINE);
+    return false;
+  }
+  return true;
 }
 
 /* Standard deviations and standard errors. */
@@ -199,7 +215,7 @@ static void calculateStandardDeviation(const real_t *sumX, deviationSource_t sou
                                        const real_t *sumY, deviationSource_t sourceY,
                                        int sample, int rootn, int exp,
                                        int displayInfo) {
-  if(checkMinimumDataPoints(const_2)) {
+  if(checkMinimumObservations(const_2)) {
     liftStack();
     setSystemFlag(FLAG_ASLIFT);
     liftStack();
@@ -239,7 +255,7 @@ void fnGeometricStandardError(uint16_t unusedButMandatoryParameter) {
 
 // Weighted standard deviation, standard error
 static void calculateWeightedStandardDeviation(int sample, int rootn, int exp, int display) {
-  if(checkMinimumDataPoints(const_2)) {
+  if(checkMinimumObservations(const_2)) {
     const bool_t invalidWeight = !realIsNaN(SIGMA_Y)
                               && (sample ? realCompareLessEqual(SIGMA_Y, const_1)
                                          : realCompareLessEqual(SIGMA_Y, const_0));
@@ -270,7 +286,7 @@ void fnWeightedStandardError(uint16_t unusedButMandatoryParameter) {
 void fnStatSX_SY(real_t *SX, real_t *SY){
   realContext_t *realContext = &ctxtReal39;
   real_t TT;
-  if(checkMinimumDataPoints(const_2)) {
+  if(checkMinimumObservations(const_2)) {
     realSubtract(SIGMA_N, const_1, &TT, realContext);
     centredSquareSum(SIGMA_X, SIGMA_N, DEVIATION_X, SX, realContext);
     realDivide(SX, &TT, SX, realContext);
@@ -285,7 +301,7 @@ void fnStatSX_SY(real_t *SX, real_t *SY){
 void fnStatSXY(real_t *SXY){
   realContext_t *realContext = &ctxtReal75;
   real_t TT;
-  if(checkMinimumDataPoints(const_2)) {
+  if(checkMinimumObservations(const_2)) {
     centredProductSum(SIGMA_X, SIGMA_Y, DEVIATION_X, DEVIATION_Y, SXY, realContext);
     realSubtract(SIGMA_N, const_1, &TT, realContext);
     realDivide(SXY, &TT, SXY, realContext);
@@ -294,7 +310,7 @@ void fnStatSXY(real_t *SXY){
 
 void fnPopulationCovariance(uint16_t unusedButMandatoryParameter){    //COVxy
   real_t SXY;
-  if(checkMinimumDataPoints(const_2)) {
+  if(checkMinimumObservations(const_2)) {
     centredProductSum(SIGMA_X, SIGMA_Y, DEVIATION_X, DEVIATION_Y, &SXY, &ctxtReal75);
     realDivide(&SXY, SIGMA_N, &SXY, &ctxtReal34);
 
@@ -308,7 +324,7 @@ void fnPopulationCovariance(uint16_t unusedButMandatoryParameter){    //COVxy
 
 void fnSampleCovariance(uint16_t unusedButMandatoryParameter){    //sxy
   real_t SXY, TT;
-  if(checkMinimumDataPoints(const_2)) {
+  if(checkMinimumObservations(const_2)) {
     centredProductSum(SIGMA_X, SIGMA_Y, DEVIATION_X, DEVIATION_Y, &SXY, &ctxtReal75);
     realSubtract(SIGMA_N, const_1, &TT, &ctxtReal34);
     realDivide(&SXY, &TT, &SXY, &ctxtReal34);
@@ -323,7 +339,7 @@ void fnSampleCovariance(uint16_t unusedButMandatoryParameter){    //sxy
 void fnStatR(real_t *RR, real_t *SXY, real_t *SX, real_t *SY){
   realContext_t *realContext = &ctxtReal75;
   real_t rootX, rootY, TT;
-  if(checkMinimumDataPoints(const_2)) {
+  if(checkMinimumObservations(const_2)) {
     centredSquareSum(SIGMA_X, SIGMA_N, DEVIATION_X, SX, realContext);
     centredSquareSum(SIGMA_Y, SIGMA_N, DEVIATION_Y, SY, realContext);
     centredProductSum(SIGMA_X, SIGMA_Y, DEVIATION_X, DEVIATION_Y, SXY, realContext);
@@ -350,7 +366,7 @@ void fnStatR(real_t *RR, real_t *SXY, real_t *SX, real_t *SY){
 
 void fnCoefficientDetermination(uint16_t unusedButMandatoryParameter){  //r
   real_t RR, SMI, aa0, aa1, aa2;
-  if(checkMinimumDataPoints(const_2)) {
+  if(checkMinimumObservations(const_2)) {
     if(lrChosen == 0) {                    //if lrChosen contains something, the stat data exists, otherwise set it to linear. lrSelection still has 1 at this point, i.e. the * will not appear.
       lrChosen = CF_LINEAR_FITTING;
     }
@@ -365,7 +381,7 @@ void fnCoefficientDetermination(uint16_t unusedButMandatoryParameter){  //r
 
 void fnStatSMI(real_t *SMI){
   real_t absCXY, CXX, CXY, ratio, residualSum, scale2, denominator;
-  if(checkMinimumDataPoints(const_2)) {
+  if(checkMinimumObservations(const_2)) {
     centredSquareSum(SIGMA_X, SIGMA_N, DEVIATION_X, &CXX, &ctxtReal75);
     centredProductSum(SIGMA_X, SIGMA_Y, DEVIATION_X, DEVIATION_Y, &CXY, &ctxtReal75);
     realCopyAbs(&CXY, &absCXY);
@@ -388,7 +404,7 @@ void fnStatSMI(real_t *SMI){
 void fnMinExpStdDev(uint16_t unusedButMandatoryParameter){ //smi
   real_t SMI, RR, aa0, aa1, aa2, n30;
   uInt32ToReal(30, &n30);
-  if(checkMinimumDataPoints(&n30)) {
+  if(checkMinimumObservations(&n30)) {
     lrChosen = CF_ORTHOGONAL_FITTING;                      //force to ORTHOF only
     lrSelection = CF_ORTHOGONAL_FITTING;
     processCurvefitSelection(lrChosen, &RR, &SMI, &aa0, &aa1, &aa2);
@@ -423,7 +439,7 @@ bool_t processCurvefitSA(real_t *SA0, real_t *SA1) {
   //LOGF:   new values for SX2, SX, MX
   //ORTOF:  new values same as LINF
 
-  if(checkMinimumDataPoints(const_3)) {
+  if(checkMinimumObservations(const_3)) {
     realSetZero(&aa0);
     realSetZero(&aa1);
     realSetZero(&aa2);

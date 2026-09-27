@@ -122,7 +122,12 @@ static void _calc_real_elliptic(real_t *sn, real_t *cn, real_t *dn, const real_t
           realSubtract(const_1, m, &a, realContext);
           realSquareRoot(&a, &a, realContext);
           n = realAgmStep(const_1, &a, &b, MU, NU, ELLIPTIC_N, realContext);
-          realSubtract(mu(n-1), nu(n-1), &e, realContext);
+          if(n == 0) {
+            realSetZero(&e);  // No AGM step for |m| below about 1e-71: e = 0 selects the branch below that gives sin u, cos u and 1, the m = 0 limit to 75 digits.
+          }
+          else {
+            realSubtract(mu(n-1), nu(n-1), &e, realContext);
+          }
 
           realMultiply(u, mu(n), &a, realContext);
           C47_WP34S_Cvt2RadSinCosTan(&a, amRadian, &sin_umu, &cos_umu, NULL, realContext);
