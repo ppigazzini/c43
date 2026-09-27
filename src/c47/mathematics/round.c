@@ -125,7 +125,7 @@ void roundReal(void) {
     real34_t numerator, denominator;
 
     endOfIntegerPart = -1;
-    if(getSystemFlag(FLAG_PROPFR)) { // a b/c
+    if(getSystemFlag(FLAG_PROPFR) && strchr(displayValueX, ' ') != NULL) { // a b/c; below 1 the line shows d/c
       while(displayValueX[++endOfIntegerPart] != ' ') {
       }
       displayValueX[endOfIntegerPart] = 0;
@@ -133,6 +133,9 @@ void roundReal(void) {
     }
     else { // FT_IMPROPER d/c
       real34SetZero(REGISTER_REAL34_DATA(REGISTER_X));
+      if(displayValueX[0] == '-') {
+        endOfIntegerPart = 0;                                            // the numerator starts after the minus sign
+      }
     }
 
     slashPos = endOfIntegerPart++;
@@ -193,6 +196,7 @@ void roundCplx(void) {
 
     stringToReal(displayValueX,        &magnitude, &ctxtReal39);
     stringToReal(displayValueX + posI, &theta,     &ctxtReal39);
+    convertAngleFromTo(&theta, getComplexRegisterAngularMode(REGISTER_X), amRadian, &ctxtReal39);   // the angle is shown in the unit of the register
     realPolarToRectangular(&magnitude, &theta, &magnitude, &theta, &ctxtReal39);
     realToReal34(&magnitude, REGISTER_REAL34_DATA(REGISTER_X));
     realToReal34(&theta,     REGISTER_IMAG34_DATA(REGISTER_X));

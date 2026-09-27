@@ -59,7 +59,7 @@ Id & Step 2 & Bug & Steps in the UI & X-snap of the damage \tabularnewline
 \bottomrule
 \endfoot
 
-F1 & yes & ROUND of a complex on the SCI route puts the imaginary part in the real part and NaN in the imaginary part. Correct: $1.235+6.543i$. &
+F1 & yes \solved{} & ROUND of a complex on the SCI route puts the imaginary part in the real part and NaN in the imaginary part. Correct: $1.235+6.543i$. &
 \begin{enumerate}
 \item \K{f DISP}, \K{F2 SCI}, \K{3}.
 \item \K{1.23456 ENTER 6.54321}, \K{f COMPLEX}. Capture 1.
@@ -69,7 +69,7 @@ F1 & yes & ROUND of a complex on the SCI route puts the imaginary part in the re
 \xsnap{F1-2}{2: after ROUND, $6.543+\mathrm{NaN}\,i$. Correct: $1.235+6.543i$.} \tabularnewline
 \midrule
 
-F2 & yes & ROUND of a polar complex gives NaN in both parts. Correct: $3\angle 4^\circ$, as the line shows it before ROUND, $3.00\angle 4.00^\circ$. &
+F2 & yes \solved{} & ROUND of a polar complex gives NaN in both parts. Correct: $3\angle 4^\circ$, as the line shows it before ROUND, $3.00\angle 4.00^\circ$. &
 \begin{enumerate}
 \item \K{f MODE}, \K{F6 POLAR}, \K{EXIT}.
 \item \K{f DISP}, \K{F1 FIX}, \K{2}.
@@ -79,7 +79,7 @@ F2 & yes & ROUND of a polar complex gives NaN in both parts. Correct: $3\angle 4
 \xsnap{F2-1}{After ROUND, $\mathrm{NaN}\angle\mathrm{NaN}^\circ$. Correct: $3.00\angle 4.00^\circ$.} \tabularnewline
 \midrule
 
-F3 & yes & ROUND under FRACT of a negative value drops the sign. Correct: $-11/2$. &
+F3 & yes \solved{} & ROUND under FRACT of a negative value drops the sign. Correct: $-11/2$. &
 \begin{enumerate}
 \item \K{f DISP}, \K{f F1 FRACT}, \K{f F3 PROPFR}, which clears PROPFR.
 \item \K{5.5 CHS ENTER}. Capture 1.
@@ -89,7 +89,7 @@ F3 & yes & ROUND under FRACT of a negative value drops the sign. Correct: $-11/2
 \xsnap{F3-2}{2: after ROUND, $11/2$. Correct: $-11/2$.} \tabularnewline
 \midrule
 
-F4 & yes & ROUND under FRACT with PROPFR set gives NaN below 1. Correct: $3/4$. &
+F4 & yes \solved{} & ROUND under FRACT with PROPFR set gives NaN below 1. Correct: $3/4$. &
 \begin{enumerate}
 \item \K{f DISP}, \K{f F1 FRACT}. PROPFR is set at the factory setting.
 \item \K{.75 ENTER}. The line shows $3/4$.
@@ -98,7 +98,7 @@ F4 & yes & ROUND under FRACT with PROPFR set gives NaN below 1. Correct: $3/4$. 
 \xsnap{F4-1}{After ROUND, NaN. Correct: $3/4$.} \tabularnewline
 \midrule
 
-F5 & yes & ROUND under UNIT drops the power of ten of the prefix. Correct: 12350, shown 12.35~k. &
+F5 & yes \solved{} & ROUND under UNIT drops the power of ten of the prefix. Correct: 12350, shown 12.35~k. &
 \begin{enumerate}
 \item \K{f DISP}, \K{F4 UNIT}, \K{3}.
 \item \K{12345.678 ENTER}. Capture 1.
@@ -108,7 +108,7 @@ F5 & yes & ROUND under UNIT drops the power of ten of the prefix. Correct: 12350
 \xsnap{F5-2}{2: after ROUND, 12.35. Correct: 12.35~k.} \tabularnewline
 \midrule
 
-F6 & yes & ROUND under UNIT beyond the prefixes takes the exponent digits as mantissa digits and stores 3.1418. Correct: $3.14\times10^{18}$. &
+F6 & yes \solved{} & ROUND under UNIT beyond the prefixes takes the exponent digits as mantissa digits and stores 3.1418. Correct: $3.14\times10^{18}$. &
 \begin{enumerate}
 \item \K{f DISP}, \K{F4 UNIT}, \K{2}.
 \item \K{3.14 EEX 18 ENTER}. Capture 1.
@@ -118,7 +118,7 @@ F6 & yes & ROUND under UNIT beyond the prefixes takes the exponent digits as man
 \xsnap{F6-2}{2: after ROUND, 3.14, stored 3.1418. Correct: $3.14\times10^{18}$.} \tabularnewline
 \midrule
 
-F7 & yes & ROUND of a DMS angle keeps whole degrees. Correct: $12^\circ0'3.13''$. &
+F7 & yes \solved{} & ROUND of a DMS angle keeps whole degrees. Correct: $12^\circ0'3.13''$. &
 \begin{enumerate}
 \item \K{f DISP}, \K{F1 FIX}, \K{2}.
 \item \K{12.0003125}, \K{g TRG}, \K{F4 $\Rightarrow$D.MS}. Capture 1.

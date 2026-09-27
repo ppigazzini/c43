@@ -357,7 +357,7 @@ static void emitSciDigits(uint8_t *bcd, int16_t firstDigit, int16_t lastDigit, i
                           int16_t digitToRound, int16_t digitsToDisplay, bool_t frontSpace, trailingZeros_t stripTrailingZeros,
                           char *displayString, char *displayValueX, bool_t updateDisplayValueX) {
   int32_t charIndex  = 0;
-  int32_t valueIndex = 0;
+  int32_t valueIndex = (updateDisplayValueX ? strlen(displayValueX) : 0);   // displayValueX appends to any existing prefix
   int16_t digitCount, digitPointer;
   bool_t  firstDigitAfterPeriod = true;
 
@@ -472,7 +472,7 @@ static void real34ToDisplayString2(const real34_t *real34, char *displayString, 
   #define MAX_DIGITS 37 // 34 + 1 before (used when rounding from 9.999 to 10.000) + 2 after (used for rounding and ENG display mode)
   #define exponentUNlimit1024max (getSystemFlag(FLAG_PFX_ALL) ? 7 : 5) //1024^7 is the maximum UNIT_1024^n before skipping over to standard unit presentation
 
-  uint8_t charIndex, valueIndex;
+  uint8_t charIndex, valueIndex, valueStart;
   int16_t digitToRound=0;
   uint8_t *bcd;
   int16_t digitsToDisplay=0, numDigits, digitPointer, firstDigit, lastDigit, i, digitCount, digitsToTruncate=0, exponent, roundedAt;
@@ -839,6 +839,7 @@ overRange:
   // Reset output indices; displayValueX appends to any existing prefix
   charIndex = 0;
   valueIndex = (updateDisplayValueX ? strlen(displayValueX) : 0);
+  valueStart = valueIndex;
 
   //////////////
   // ALL mode //
@@ -1398,7 +1399,15 @@ overRange:
         }
       }                                                                                 //JM UNIT
       else {  //DF_UN                                                                   //JM UNIT
-        exponentToUnitDisplayString(exponent, flag2To10, displayString + charIndex, displayValueX + valueIndex, false);          //JM UNIT
+        exponentToUnitDisplayString(exponent, flag2To10, displayString + charIndex, updateDisplayValueX ? displayValueX + valueIndex : NULL, false);          //JM UNIT
+        if(updateDisplayValueX && flag2To10) {                                          // the value shown is the mantissa times 1024^(exponent/3)
+          real_t shown;
+          stringToReal(displayValueX + valueStart, &shown, &ctxtReal75);
+          for(int32_t k = exponent / 3; k > 0; k--) {
+            realMultiply(&shown, const_1024, &shown, &ctxtReal75);
+          }
+          realToString(&shown, displayValueX + valueStart);
+        }
       }                                                                                 //JM UNIT
     }
 
@@ -1562,7 +1571,10 @@ static void complex34ToDisplayString2(const complex34_t *complex34, char *displa
     }
   }
 
+  const bool_t savedUpdateDisplayValueX = updateDisplayValueX;
+  updateDisplayValueX = updateDisplayValueX && !tagPolar;              // the polar angle is written into displayValueX by angle34ToDisplayString2 below
   real34ToDisplayString2(&imag34, displayString + imagOffset, displayHasNDigits, limitExponent, false, !FRONTSPACE, isComplex, limitIrfrac);
+  updateDisplayValueX = savedUpdateDisplayValueX;
 
   #if defined(PC_BUILD_TELLTALE)
     printTempDisplayString(displayString, displayString + imagOffset);
@@ -1897,7 +1909,21 @@ void angle34ToDisplayString2(const real34_t *angle34, uint8_t modeIn, char *disp
     //format without decimals
     displayFormatDigits = 0;
     displayFormat = DF_ALL;
+    const size_t dmsValueStart = (updateDisplayValueX ? strlen(displayValueX) : 0);
     real34ToDisplayString2(&tmp, degStr, displayHasNDigits, limitExponent, false, frontSpace, true, limitIrfrac);
+    if(updateDisplayValueX) {                                         // displayValueX takes the angle the line shows: (d x 360000 + m x 6000 + s x 100 + fs) / 360000
+      real_t shown, part;
+      int32ToReal(360000, &part);
+      realMultiply(&degrees, &part, &shown, &ctxtReal75);
+      int32ToReal(m * 6000 + s * 100 + fs, &part);
+      realAdd(&shown, &part, &shown, &ctxtReal75);
+      if(sign) {
+        realSetNegativeSign(&shown);
+      }
+      int32ToReal(360000, &part);
+      realDivide(&shown, &part, &shown, &ctxtReal34);
+      realToString(&shown, displayValueX + dmsValueStart);
+    }
     if(degStr[0] == ' ' && degStr[1] != 0) {       //degStr has a leading space as it is always positive, and the sign is separately handled.
       memmove(degStr, degStr + 1, strlen(degStr));
     }

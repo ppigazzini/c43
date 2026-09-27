@@ -795,7 +795,7 @@ Plan
 \endhead
 \bottomrule\noalign{}
 \endlastfoot
-the X line of a polar complex, beyond the F2 ROUND cases & yes & cases with the F2 fix, next commit \\
+the X line of a polar complex, beyond the F2 ROUND cases & yes & none: 77 F2 cases in five units are active \\
 matrix editor cells over 15 digits, the editor's cut & yes & cases in the next commit \\
 a 2 by 3 matrix at n = 10, which falls to SCI 3 under M.ALL & yes, as SCI & cases in the next commit \\
 integer matrices, shown in FIX 0 & no: integers & none needed \\
@@ -903,14 +903,23 @@ Master
 \endhead
 \bottomrule\noalign{}
 \endlastfoot
-F1 & master & ROUND of a complex on the SCI route puts NaN in the imaginary part & the SCI route of a complex part, \texttt{display.c}; line not re-read & 56 of
-56 & 8 of 8 \\
-F2 & master & ROUND of a polar complex gives NaN & the polar complex route, \texttt{display.c}; line not re-read & 7 of 7 & 1 of 1 \\
-F3 & master & ROUND under FRACT of a negative value comes back positive & \texttt{round.c:142-145} & 16 of 16 & 16 of 16 \\
-F4 & master & ROUND under FRACT with PROPFR set gives NaN below 1 & \texttt{round.c:129} & 7 of 7 & 1 of 1 \\
-F5 & master & ROUND under UNIT drops the power of ten of the prefix: 12345.678 gives 12.35 & \texttt{addons.c:2170-2176} & 58 of 58 & 34 of 34 \\
-F6 & master & ROUND under UNIT beyond the prefixes gives a wrong value or NaN & \texttt{addons.c:2197} & 36 of 36 & 36 of 36 \\
-F7 & master & ROUND of a DMS angle keeps whole degrees & the DMS route of ROUND; line not re-read & 1 of 1 & 1 of 1 \\
+F1 & master & \textcolor{green!50!black}{\textbf{SOLVED}} in the ROUND repair: \texttt{emitSciDigits} appends to \texttt{displayValueX}; 364 active cases, 336
+complex and 28 complex matrix. ROUND of a complex on the SCI route puts NaN in the imaginary part & the SCI route of a complex part, \texttt{display.c}; line
+not re-read & 56 of 56 & 8 of 8 \\
+F2 & master & \textcolor{green!50!black}{\textbf{SOLVED}} in the ROUND repair: the angle is written into \texttt{displayValueX} once and converted from the unit
+of the register; 77 active cases in degrees, D.MS, radians, grads and multiples of pi. ROUND of a polar complex gives NaN & the polar complex route,
+\texttt{display.c}; line not re-read & 7 of 7 & 1 of 1 \\
+F3 & master & \textcolor{green!50!black}{\textbf{SOLVED}} in the ROUND repair: the numerator is taken after the minus sign; with F4, 224 new active cases, 196
+of them failing before the fix. ROUND under FRACT of a negative value comes back positive & \texttt{round.c:142-145} & 16 of 16 & 16 of 16 \\
+F4 & master & \textcolor{green!50!black}{\textbf{SOLVED}} in the ROUND repair: a text without an integer part is taken as n/d; cases with F3. ROUND under FRACT
+with PROPFR set gives NaN below 1 & \texttt{round.c:129} & 7 of 7 & 1 of 1 \\
+F5 & master & \textcolor{green!50!black}{\textbf{SOLVED}} in the ROUND repair: the SI power of ten is written into \texttt{displayValueX}, and a binary prefix
+is multiplied into the mantissa; with F6, 1284 new active cases in \texttt{drm\_unit\_cov} and 56 in \texttt{drm\_unit2\_cov}. ROUND under UNIT drops the power
+of ten of the prefix: 12345.678 gives 12.35 & \texttt{addons.c:2170-2176} & 58 of 58 & 34 of 34 \\
+F6 & master & \textcolor{green!50!black}{\textbf{SOLVED}} in the ROUND repair: the exponent follows an e; cases with F5. ROUND under UNIT beyond the prefixes
+gives a wrong value or NaN & \texttt{addons.c:2197} & 36 of 36 & 36 of 36 \\
+F7 & master & \textcolor{green!50!black}{\textbf{SOLVED}} in the ROUND repair: the angle the line shows is written into \texttt{displayValueX} in degrees,
+rounded once under RM; 70 active cases, RM 0 to 6. ROUND of a DMS angle keeps whole degrees & the DMS route of ROUND; line not re-read & 1 of 1 & 1 of 1 \\
 H1 & master & \textcolor{green!50!black}{\textbf{SOLVED}} in the double-rounding repair. \textbf{Double rounding, 7.1.} HP35 profile: the 10-digit first step
 rounds half even. Decided: half away from zero & \texttt{display.c:679-682} (master 629-632) & 16 of 32 & 4 of 8 \\
 D1 & master & \textcolor{green!50!black}{\textbf{SOLVED}} on \texttt{0cb152c87} by the cherry-pick of MR 1830's \texttt{f257ca256}. \textbf{Double rounding,
