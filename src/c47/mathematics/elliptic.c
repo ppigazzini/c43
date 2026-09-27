@@ -908,6 +908,12 @@ void ellipticF(const real_t *phi, const real_t *psi, const real_t *m, real_t *re
   real_t phi1, phiQuotient, phiRemainder, psi1;
   bool_t   remainderNegative = false;
 
+  // _ellipticF_5 and _ellipticF_4 hand a NaN amplitude back to ellipticF, which would repeat without end, and carlsonRF does not end on a NaN parameter.
+  if(realIsNaN(phi) || realIsNaN(m)) {
+    realSetNaN(res);
+    realSetNaN(resi);
+    return;
+  }
   realCopy(phi, &phi1);
   realCopy(psi, &psi1);
   if(realIsNegative(phi)) {
