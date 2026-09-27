@@ -8,6 +8,7 @@
 \usepackage{xcolor}
 \newcommand{\solved}{\newline\textcolor{green!50!black}{\textbf{SOLVED}}}
 \newcommand{\partly}{\newline\textcolor{green!50!black}{\textbf{PARTLY SOLVED}}}
+\newcommand{\notbug}{\newline\textcolor{red!80!black}{\textbf{NOT A BUG}}}
 \usepackage{enumitem}
 \setlist[enumerate]{nosep,leftmargin=1.4em,label=\arabic*.}
 \setlength{\parindent}{0pt}
@@ -34,6 +35,7 @@ Build \texttt{5774eeb30} (Display-Rounding, step 2), the C47 simulator, started 
 section 7 of \texttt{ROUNDING\_AUDIT\_Rev1.md}, in its order. Every step is a key press. Each capture is the X line of the screen after the step named, or the
 whole screen where the damage is not on the X line: a SHOW page, a program listing, the XFN view, the matrix editor and the HP35 profile.
 \textcolor{green!50!black}{\textbf{SOLVED}} marks a bug repaired in the owner's tree; its captures show the fault on \texttt{5774eeb30}.
+\textcolor{red!80!black}{\textbf{NOT A BUG}} marks a row decided to be no fault, with the reason in red.
 
 The shifted keys used below, and the key that shows each label:
 
@@ -257,8 +259,8 @@ Tried: \K{2 ENTER 3300}, \K{f $y^x$}, then \K{ENTER +} 27 times: $2^{3327}$, 100
 No capture: nothing aborted. \tabularnewline
 \midrule
 
-M1 & yes & The matrix editor sizes a column from the magnitude of its elements. Under DRM \ceilkey{} a negative element rounds the other way and the cell loses
-digits. Correct: $-9.99\times10^{-1}$. &
+M1 & yes \solved{} & The matrix editor sizes a column from the magnitude of its elements. Under DRM \ceilkey{} a negative element rounds the other way and the
+cell loses digits. Correct: $-9.99\times10^{-1}$. &
 \begin{enumerate}
 \item \K{f MODE}, \K{$\uparrow$}, \K{f F5 RMODES}, \K{F1 \drmkey}, \K{f F6 \ceilkey}, \K{EXIT EXIT EXIT}.
 \item \K{f DISP}, \K{F2 SCI}, \K{2}.
@@ -280,7 +282,8 @@ calculator. Shortest route a user has: a state file edited on a computer, loaded
 No capture. \tabularnewline
 \midrule
 
-S1 & yes & The complex solver depends on RM beyond the last digit: under RM \ceilkey{} it converges to the other root.
+S1 & yes \partly{} & Partly solved: every RM gives the same root; open: the root is 1 unit from the correctly rounded one in the 34th digit.
+The complex solver depends on RM beyond the last digit: under RM \ceilkey{} it converges to the other root.
 Correct: the same root under every RM, $-i$ as at RM $\frac{1}{2}$E. &
 \begin{enumerate}
 \item \K{f EQN}, \K{F1 NEW}, \K{X X}, \K{F3 \^{}}, \K{g 2}, \K{g +}, \K{g 1}, \K{ENTER}: the formula $xx^2+1$.
@@ -294,7 +297,7 @@ Correct: the same root under every RM, $-i$ as at RM $\frac{1}{2}$E. &
 \xsnap{S1-2}{2: RM \ceilkey, $xx=1.i$, the other root. Correct: $-1.i$.} \tabularnewline
 \midrule
 
-S2 & yes & The TVM i\% solve returns 0.625~955 727 397 089 208 317 000 058 641 006 2, 1 unit low in the 34th digit at the factory setting. Correct:
+S2 & yes \solved{} & The TVM i\% solve returns 0.625~955 727 397 089 208 317 000 058 641 006 2, 1 unit low in the 34th digit at the factory setting. Correct:
 $\ldots$641~006~3. &
 \begin{enumerate}
 \item \K{g FIN}, \K{g F6 TVM}.
@@ -317,7 +320,8 @@ then \K{f PRGM}. &
 No capture. \tabularnewline
 \midrule
 
-7 & yes & In PRGM an empty softkey inserts NOP. Correct: nothing is inserted. &
+7 & yes \notbug{} & In PRGM an empty softkey inserts NOP. \textcolor{red!80!black}{Decided by Jaco: RMODES has no use in PRGM, so what its empty key does
+there needs no change.} &
 \begin{enumerate}
 \item \K{f PRGM}.
 \item \K{f MODE}, \K{$\uparrow$}, \K{f F5 RMODES}.
@@ -326,14 +330,25 @@ No capture. \tabularnewline
 \fsnap{7-1}{Step 0001 is NOP, 4 bytes, 2 steps. Correct: 2 bytes, 1 step.} \tabularnewline
 \midrule
 
-8 & yes & In PRGM the two keys of RMODES do nothing, so the display rounding keys and the RM keys cannot be reached by key there. Correct: F1 opens the display
-rounding keys and F2 the RM keys. &
+8 & yes \notbug{} & In PRGM the two keys of RMODES do nothing, so the display rounding keys and the RM keys cannot be reached by key there.
+\textcolor{red!80!black}{Decided by Jaco: the seven mode keys are not programmable. They set RM only, they cannot set DRM or FRM, and fourteen more
+keys are not wanted; a program sets the modes with DRM, DRM\#, RM and RM\#. So the two RMODES keys doing nothing in PRGM is right.} &
 \begin{enumerate}
 \item \K{f PRGM}.
 \item \K{f MODE}, \K{$\uparrow$}, \K{f F5 RMODES}.
 \item \K{F1 \drmkey}. Capture, the listing and the menu.
 \end{enumerate} &
 \fsnap{8-1}{RMODES stays open and the program is unchanged, 2 bytes, 1 step. The cursor moved from step 0000 to 0001.} \tabularnewline
+\midrule
+
+7a & yes \solved{} & In PRGM with the cursor on step 0000, a key that cannot be programmed, such as CFLG or RM, inserts nothing and moves the cursor to step
+0001. Correct: the cursor stays on step 0000. &
+\begin{enumerate}
+\item \K{f PRGM}.
+\item \K{f MODE}, \K{$\uparrow$}, \K{f F5 RMODES}.
+\item \K{F1 \drmkey}. Capture, the listing and the menu.
+\end{enumerate} &
+\fsnap{8-1}{The cursor moved from step 0000 to 0001 and nothing was inserted. Correct: the cursor on step 0000.} \tabularnewline
 \end{longtable}
 
 \end{document}
