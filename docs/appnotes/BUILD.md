@@ -102,6 +102,7 @@ repository has no `upstream`. The run prints which one it used.
 ```
 make AN0007 redline                                    AN0007 in your files, new text since master in red
 make AN0007 redline OLD=HEAD                           AN0007 in your files, new text since your last commit in red
+make AN0007 redline PAPER=a4 VARIANT=115               the same at 115%, on A4
 make AN0025 diff OLD=origin/master                     AN0025 in your files, against master
 make AN0025 diff OLD=origin/master MERGE=my-branch     AN0025 once my-branch is merged, against master
 make AN0025 diff OLD=58818cae0^ NEW=58818cae0          the change commit 58818cae0 made; ^ is the commit before it
@@ -109,11 +110,13 @@ make AN0025 diff OLD=origin/master NOTES=1             AN0025 against master, wi
 ```
 
 - A note number with several notes, such as AN0032, gives one redline for each.
-- A redline is written in `docs/appnotes`, built and cropped as the note publishes. `redline` writes
+- A redline is written in `docs/appnotes`, built as the note is. `redline` writes
   `<published name>_Redline_Crop.pdf` and `diff` writes `<published name>_Diff_Crop.pdf`. Git ignores both.
 - `redline` marks new text in tables too. `diff` leaves tables unmarked.
 - `redline` takes `OLD` only. `MERGE`, `NEW` and `NOTES` belong to `diff`.
-- A redline is always cropped. `VARIANT=` left empty does not give an uncropped one.
+- Both take the note's options, `VARIANT`, `PAPER` and `MARGIN`, and add the same to the file name, as
+  `<published name>_RedlineA4115.pdf`. Without `VARIANT` the file is cropped. `VARIANT=` left empty gives
+  the uncropped one.
 - `make diff LTX=<path>` typed in `docs/manual` writes the same file as `diff` here.
 - GitLab builds a redline of each note a branch changes, in its `docs-appnotes` job.
 - A redline needs `zsh` and `latexdiff`.
