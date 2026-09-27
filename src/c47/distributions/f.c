@@ -336,8 +336,8 @@
     realAdd(&term, const_2, &term, realContext);
     realAdd(a, const_1, &threshold, realContext);
     realDivide(&threshold, &term, &threshold, realContext);
-    if(realCompareLessThan(y, &threshold)) {
-      if(!WP34S_BetaFraction(a, b, y, -42, 1000, &fraction, realContext)) {
+    if(realCompareLessThan(y, &threshold)) {  // next to 1 a step of the fraction cancels as many digits as the larger shape has: past about 5E14 it settles at p75 only
+      if(!WP34S_BetaFraction(a, b, y, -42, 1000, &fraction, realContext) && !WP34S_BetaFraction(a, b, y, -42, 1000, &fraction, &ctxtReal75)) {
         return false;
       }
       realDivide(&fraction, a, &fraction, realContext);
@@ -345,7 +345,7 @@
       realSubtract(const_1, lower, upper, realContext);
     }
     else {
-      if(!WP34S_BetaFraction(b, a, z, -42, 1000, &fraction, realContext)) {
+      if(!WP34S_BetaFraction(b, a, z, -42, 1000, &fraction, realContext) && !WP34S_BetaFraction(b, a, z, -42, 1000, &fraction, &ctxtReal75)) {
         return false;
       }
       realDivide(&fraction, b, &fraction, realContext);
