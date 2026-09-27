@@ -158,6 +158,11 @@ Func: fnNegBinomialI
 In:  RP=Real:"0.9999999999999999999999999999999999" RN=Real:"1" RX=Real:"0.5"
 Out: EC=0 RX=Real:"6931471805599453094172321214581765"
 
+; The Newton estimate stops at 0, about 1E33 below the quantile.
+Func: fnNegBinomialI
+In:  RP=Real:"0.9999999999999999999999999999999999" RN=Real:"1" RX=Real:"0.1"
+Out: EC=0 RX=Real:"1053605156578263012275009808393127"
+
 ; The p51 CDF is below the target although its p39 image equals it.
 Func: fnNegBinomialI
 In:  RP=Real:"0.1730308614747440923815211764011360" RN=Real:"1" RX=Real:"0.9700603209773079206557417474640028"
