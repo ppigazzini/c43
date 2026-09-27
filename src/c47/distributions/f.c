@@ -255,23 +255,16 @@
     realDivide(&value, &scale, &scaledValue, realContext);
 
     calculateLower = realCompareLessEqual(&scaledValue, const_0);
-    int32ToReal(15, &bound);
+    int32ToReal(180, &bound);
+    realFMA(&scaledValue, &scaledValue, &bound, &bound, realContext);  // a Gaussian density at sqrt(v^2 + 180) is e^-90 of that at v, so the dropped mass
+    realSquareRoot(&bound, &bound, realContext);                        // is that far below the requested tail, however deep v is
     if(calculateLower) {
       realMinus(&bound, &left, realContext);
-      if(realCompareLessThan(&scaledValue, &left)) {
-        realCopyAbs(&scaledValue, &value);
-        realDivide(const_50, &value, &value, realContext);
-        realSubtract(&scaledValue, &value, &left, realContext);
-      }
       realCopy(&scaledValue, &right);
     }
     else {
       realCopy(&scaledValue, &left);
       realCopy(&bound, &right);
-      if(realCompareGreaterThan(&scaledValue, &right)) {
-        realDivide(const_50, &scaledValue, &value, realContext);
-        realAdd(&scaledValue, &value, &right, realContext);
-      }
     }
     realAdd(&left, &right, &midpoint, realContext);
     realMultiply(&midpoint, const_1on2, &midpoint, realContext);
