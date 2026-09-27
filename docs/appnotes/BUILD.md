@@ -110,6 +110,9 @@ make AN0025 diff OLD=origin/master NOTES=1             AN0025 against master, wi
 - A note number with several notes, such as AN0032, gives one redline for each.
 - A redline is written in `docs/appnotes`, built as the note is. `redline` writes
   `<published name>_Redline_Crop.pdf` and `diff` writes `<published name>_Diff_Crop.pdf`. Git ignores both.
+- Each is copied to a name ending in `_vs_OLD_` and the first eight digits of the commit it was compared
+  against, the default `OLD` included, eg. `<published name>_Redline_Crop_vs_OLD_79e7a528.pdf`. When run by
+  CI, no copies are make.
 - `redline` marks new text in tables too. `diff` leaves tables unmarked.
 - `redline` takes `OLD` only. `MERGE`, `NEW` and `NOTES` belong to `diff`.
 - Both take the note's options, `VARIANT`, `PAPER` and `MARGIN`, and add the same to the file name, as

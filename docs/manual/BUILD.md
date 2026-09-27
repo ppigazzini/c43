@@ -102,6 +102,9 @@ make diff OLD=origin/master NOTES=1             the manual against master, with 
 - `make redline` writes `C47_R47_calc_Redline_Crop.pdf` beside this file. `make diff` writes
   `C47_R47_calc_Diff_Crop.pdf`; a version from before the `_Crop` name writes `C47_R47_calc_DiffCrop.pdf`.
   Git ignores both.
+- Each file is copied to a name ending in `_vs_OLD_` and the first eight digits of the commit it was compared
+  against, the default `OLD` included, eg. `C47_R47_calc_Redline_Crop_vs_OLD_79e7a528.pdf`. When run by 
+  CI, no such copies are made.
 - Tables are not marked, and neither kind has an index.
 - `make redline` takes `OLD` only. `MERGE`, `NEW` and `NOTES` belong to `make diff`.
 - Both take the options of `make pdf`, `VARIANT`, `FONT`, `PAPER`, `MARGIN` and `SCALE`, and add the same

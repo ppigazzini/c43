@@ -346,7 +346,7 @@ check-index:
 
 # The manual with every change between two revisions marked on the page.
 # A merge request reads as a list of source diffs; this is the other half,
-# the document itself with what goes in red and what comes in green.
+# the document itself with what goes shaded red and what comes shaded green.
 #
 #   make diff                      master against the working tree
 #   make diff MERGE=<branch>       what merging that branch changes

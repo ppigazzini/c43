@@ -2,7 +2,7 @@
 # manual-diff.sh [options]
 #
 # The manual with every change between two revisions marked on the page,
-# red for what goes and blue for what comes. `make diff' in docs/manual
+# shaded red for what goes and green for what comes. `make diff' in docs/manual
 # runs this, and so can you.
 #
 #   ./manual-diff.sh                       origin/master against the working tree

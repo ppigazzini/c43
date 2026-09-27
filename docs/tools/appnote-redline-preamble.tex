@@ -21,6 +21,8 @@
 \providecommand{\DIFdelendFL}{}
 \providecommand{\DIFmodbegin}{}
 \providecommand{\DIFmodend}{}
+% A call of a command this revision brings is wrapped in \DIFunknown by latexdiff-build.py. It is new, so it prints as an insertion.
+\providecommand{\DIFunknown}[1]{\DIFadd{#1}}
 % A key or soft key box sets its own ink and fill, so an added one prints as an unchanged one. Inside an insertion each box is set on a red band that
 % sits 1.5pt clear of the box on every side, and the box itself is left as the page has it everywhere else. The band takes no width, so the line is set
 % as without it. The hooks are the macros that set a box, each taken only where the document has it: \kbx, \shsq and \mkey in a note, \cdesign@cap,

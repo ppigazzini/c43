@@ -2,7 +2,7 @@
 # appnote-diff.sh <note.ltx> [options]
 #
 # One application note with every change between two revisions marked,
-# red for what goes and blue for what comes. It is built the way the note
+# shaded red for what goes and green for what comes. It is built the way the note
 # publishes and lands in docs/appnotes under the published name with
 # _Diff_Crop on it.
 #

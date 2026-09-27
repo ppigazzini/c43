@@ -3,7 +3,7 @@
 
 A reviewer reads a merge request as a list of diffs over LaTeX source.
 This produces the other half of the picture: the document itself, with
-what goes and what comes set in red and blue on the page where it
+what goes and what comes shaded red and green on the page where it
 lands.
 
     make diff                      # master against the working tree
@@ -17,7 +17,7 @@ screen, where the margins of a printed page are only in the way. Pass
 
 An application note takes the same run, named with ``--doc``:
 
-    docs/tools/appnote-redline.sh docs/appnotes/sources/AN0032_Template/AN0032-\
+    docs/tools/appnote-diff.sh docs/appnotes/sources/AN0032_Template/AN0032-\
         2026-07-29-C47-R47-DE-Template.ltx --merge <branch>
 
 It is built the way the note itself is, by ``build-note-100.sh`` and
@@ -602,7 +602,8 @@ def published_name(root: Path, doc: Path) -> str:
 
 
 def build_note(root: Path, doc: Path, name: str, variant: str,
-               paper: str, mark: str = "_Diff") -> tuple[int, Path, str]:
+               paper: str, mark: str = "_Diff", margin: str | None = None,
+               scale: str | None = None) -> tuple[int, Path, str]:
     """Build one note in `root` and return (exit code, the PDF, its pages).
 
     The note's own build, not a second one written here:
@@ -611,12 +612,13 @@ def build_note(root: Path, doc: Path, name: str, variant: str,
     ones docs/appnotes/Makefile takes, with its names: A4 after the
     published name for PAPER=a4, 115 for VARIANT=115 at 1.15, and the crop
     at MARGIN, 3 mm and 5 mm unless given.
+    --scale and --margin win when given.
     """
     folder = root / doc.parent
     pub = published_name(root, doc) + mark + ("A4" if paper == "a4" else "")
     stem = pub + ("115" if variant == "115" else "")
     pdf = root / "docs/appnotes" / f"{stem}.pdf"
-    scale = ["1.15"] if variant == "115" else []
+    scale = [scale or "1.15"] if variant == "115" else []
     r = run(["zsh", "../build-note-100.sh", f"{name}.ltx", f"../../{stem}.pdf"]
             + scale, cwd=folder, env=dict(os.environ, PAPER=paper))
     if r.returncode or not pdf.exists():
@@ -628,7 +630,7 @@ def build_note(root: Path, doc: Path, name: str, variant: str,
     if variant != "crop":
         return 0, pdf, pages
     cropped = pdf.with_name(f"{pub}_Crop.pdf")
-    margin = os.environ.get("MARGIN", "3,5").split(",")
+    margin = (margin or os.environ.get("MARGIN", "3,5")).split(",")
     c = run(["python3", str(root / "docs/tools/pdfcrop-uniform.py"),
              str(pdf), str(cropped)] + margin)
     if c.returncode or not cropped.exists():
@@ -685,6 +687,9 @@ def main(argv: list[str] | None = None) -> int:
     args = p.parse_args(argv)
 
     root = repo_root(here)
+    # A checkout without an upstream remote takes origin/master, as the Makefiles do.
+    if args.old == "upstream/master" and run(["git", "rev-parse", "--verify", "-q", "upstream/master"], cwd=root).returncode:
+        args.old = "origin/master"
     # The tool sits in docs/tools, beside the two other files the manual
     # and the notes both run; the manual it builds is found from the
     # checkout, not from where the file lives.
@@ -723,10 +728,15 @@ def main(argv: list[str] | None = None) -> int:
 
     try:
         old = worktree(args.old, "old")
+        # The PDF keeps its name, which CI takes as its artefact. Outside CI a
+        # copy states what it was compared against: _vs_OLD_ and the first
+        # eight digits of OLD's commit, the default one included.
+        vs = "_vs_OLD_" + run(["git", "rev-parse", "--short=8", f"{args.old}^{{commit}}"],
+                              cwd=root).stdout.strip()
         # A document the old revision has not got has nothing to compare
         # with: `make redline` takes the same path.
         if not (old / doc).exists():
-            print(f"{doc.name} is not in {args.old}, no diff")
+            print(f"{doc.name} is not in {args.old}, no {args.mode}")
             return 0
         if args.merge:
             new = worktree(args.old, "new")
@@ -836,7 +846,10 @@ def main(argv: list[str] | None = None) -> int:
                # A note's own text commands, so a word added inside one is
                # marked. The manual's are in the safe list above.
                *([f"--append-textcmd={NOTE_TEXTCMD}"] if note else []),
-               "--config", f"PICTUREENV={PICTURE_ENV}",
+               # A note's redline marks its tables: the \cmidrule and \hd
+               # entries of NOTE_FIXUPS are for exactly that.
+               *(["--config", f"PICTUREENV={PICTURE_ENV}"]
+                 if not (note and args.mode == "redline") else []),
                str(old / doc), str(new_doc)]
         print("latexdiff …", flush=True)
         r = subprocess.run(cmd, text=True, stdout=diff.open("w"),
@@ -892,7 +905,8 @@ def main(argv: list[str] | None = None) -> int:
         if note:
             code, pdf, pages = build_note(
                 new, doc, name, args.variant, args.paper or "letter",
-                "_Redline" if args.mode == "redline" else "_Diff")
+                "_Redline" if args.mode == "redline" else "_Diff",
+                args.margin, args.scale)
             if code:
                 return code
             out = root / "docs/appnotes" / pdf.name
@@ -912,7 +926,7 @@ def main(argv: list[str] | None = None) -> int:
             if args.scale is not None:
                 make_args.append(f"SCALE={args.scale}")
             build = run(make_args, cwd=build_dir)
-            log = build_dir / "tex" / f"{name}.log"
+            log = build_dir / "tex" / f"{name}{'Heros' if args.font else ''}{'Letter' if paper == 'letter' else ''}.log"
             pages = ""
             if log.exists():
                 m = re.findall(r"\((\d+) pages",
@@ -942,6 +956,10 @@ def main(argv: list[str] | None = None) -> int:
         if pdf != out:
             shutil.copy2(pdf, out)
         print(f"wrote {out}{f' ({pages} pages)' if pages else ''}")
+        if not os.environ.get("CI"):
+            copy = out.with_name(f"{out.stem}{vs}{out.suffix}")
+            shutil.copy2(out, copy)
+            print(f"copied to {copy.name}")
         return 0
     finally:
         if args.keep:

@@ -189,14 +189,14 @@ endif
 $(NOTES):
 ifeq ($(REDONLY),yes)
 	@for f in sources/$@_*/*.ltx(N); do \
-	  [[ $$f == *_Diff.ltx ]] && continue; \
+	  [[ $$f == *_Diff.ltx || $$f == *_Redline.ltx ]] && continue; \
 	  echo "$@: $${f:t} against $(OLD)"; \
 	  $(MAKE) --no-print-directory -C ../manual redline LTX=docs/appnotes/$$f OLD='$(OLD)' \
 	    VARIANT='$(REVIEW_VARIANT)' PAPER='$(PAPER)' MARGIN='$(MARGIN)' || exit 1; \
 	done
 else ifeq ($(DIFFNOTE),yes)
 	@for f in sources/$@_*/*.ltx(N); do \
-	  [[ $$f == *_Diff.ltx ]] && continue; \
+	  [[ $$f == *_Diff.ltx || $$f == *_Redline.ltx ]] && continue; \
 	  echo "$@: $${f:t} against $(OLD)"; \
 	  $(MAKE) --no-print-directory -C ../manual diff LTX=docs/appnotes/$$f OLD='$(OLD)' \
 	    VARIANT='$(REVIEW_VARIANT)' PAPER='$(PAPER)' MARGIN='$(MARGIN)' || exit 1; \

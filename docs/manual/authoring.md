@@ -683,8 +683,8 @@ or `\cmds{KEY}{X}`.
 ### `make diff` — the changes marked on the page
 
 A merge request reads as a list of diffs over LaTeX source. This is the
-other half of the picture: the document itself, with what goes set in
-red and what comes in green, on the page where it lands.
+other half of the picture: the document itself, with what goes shaded
+red and what comes shaded green, on the page where it lands.
 
 ```sh
 make diff                      # master against your working tree
