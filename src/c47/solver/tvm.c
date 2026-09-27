@@ -744,6 +744,24 @@ int solveTvmVariable51(uint16_t variable) {
 
   TO_QSPI static const char bugScreenNotForTvm[] = "In function fnTvmVar: this variable is not intended for TVM application!";
 
+static bool_t tvmIpFromIpona(real_t *v);
+
+#if defined(OPTION_TVM_NEWTON)
+  static void tvmRefineIpona(real_t *rate) {                  // Newton on I%/a in the working precision of the engine, from the root the 34-digit solver returns
+    real_t f, d;
+    for(int n = 0; n < 6; n++) {
+      realCopy(rate, &f);
+      tvmEquation(RESERVED_VARIABLE_IPONA, &f, &d);
+      if(realIsNaN(&d) || realIsZero(&d) || realIsNaN(&f)) {
+        return;
+      }
+      realDivide(&f, &d, &f, &ctxtTvm);
+      realSubtract(rate, &f, rate, &ctxtTvm);
+    }
+  }
+#endif // OPTION_TVM_NEWTON
+
+
 void fnTvmVar(uint16_t variable) {
     ensureTvmContext();
     #if defined(PC_BUILD) && defined(TVMDEBUG2)
@@ -907,6 +925,18 @@ void fnTvmVar(uint16_t variable) {
               #endif //PC_BUILD
               reallocateRegister(REGISTER_X, dtReal34, 0, amNone);
               real34Copy(&resX, REGISTER_REAL34_DATA(REGISTER_X));
+              #if defined(OPTION_TVM_NEWTON)
+                if(variable == RESERVED_VARIABLE_IPONA) {             // the rate is refined in the working precision and rounded once, by RM, with i% from the same value
+                  real_t rate;
+                  real34ToReal(&resX, &rate);
+                  tvmRefineIpona(&rate);
+                  convertRealToReal34ResultRegister(&rate, RESERVED_VARIABLE_IPONA);
+                  convertRealToReal34ResultRegister(&rate, REGISTER_X);
+                  if(tvmIpFromIpona(&rate)) {
+                    convertRealToReal34ResultRegister(&rate, RESERVED_VARIABLE_IP);
+                  }
+                }
+              #endif // OPTION_TVM_NEWTON
               temporaryInformation = TI_SOLVER_VARIABLE;
               thereIsSomethingToUndo = false;
               break;
@@ -980,6 +1010,27 @@ void fnTvmVar(uint16_t variable) {
 
 
 
+static bool_t tvmIpFromIpona(real_t *v) {                     // i% from I%/a in v, in 39 digits; false when there is no payment frequency to convert with
+  real_t pperA, cperA, r, t;
+  real34ToReal(REGISTER_REAL34_DATA(RESERVED_VARIABLE_PPERONA), &pperA);
+  real34ToReal(REGISTER_REAL34_DATA(RESERVED_VARIABLE_CPERONA), &cperA);
+  if(realIsZero(&pperA)) {
+    return false;
+  }
+  realDivide(&cperA, &pperA, &r, &ctxtReal39);
+  realDivide(v, &pperA, v, &ctxtReal39);
+  if(!(realIsZero(&r) || realCompareEqual(const_1, &r))) {
+    realDivide(v, const_100, v, &ctxtReal39);
+    realDivide(v, &r, v, &ctxtReal39);
+    WP34S_Ln1P(v, &t, &ctxtReal39);
+    realMultiply(&t, &r, &t, &ctxtReal39);
+    WP34S_ExpM1(&t, v, &ctxtReal39);
+    realMultiply(v, const_100, v, &ctxtReal39);
+  }
+  return true;
+}
+
+
 void tvmSyncIp(calcRegister_t written) {                      // automatic I%/a <-> i% coupling in 39 digits. i% is the engine's own rate per period: iA/pperA, and
   real_t v, pperA, cperA, r, t;                               // (1 + (iA/100)/pperA/r)^r - 1 when r = cperA/pperA differs from 1, the same expression tvmEquation uses
   real34ToReal(REGISTER_REAL34_DATA(RESERVED_VARIABLE_PPERONA), &pperA);
@@ -990,15 +1041,7 @@ void tvmSyncIp(calcRegister_t written) {                      // automatic I%/a 
   realDivide(&cperA, &pperA, &r, &ctxtReal39);
   if(written == RESERVED_VARIABLE_IPONA) {
     real34ToReal(REGISTER_REAL34_DATA(RESERVED_VARIABLE_IPONA), &v);
-    realDivide(&v, &pperA, &v, &ctxtReal39);
-    if(!(realIsZero(&r) || realCompareEqual(const_1, &r))) {
-      realDivide(&v, const_100, &v, &ctxtReal39);
-      realDivide(&v, &r, &v, &ctxtReal39);
-      WP34S_Ln1P(&v, &t, &ctxtReal39);
-      realMultiply(&t, &r, &t, &ctxtReal39);
-      WP34S_ExpM1(&t, &v, &ctxtReal39);
-      realMultiply(&v, const_100, &v, &ctxtReal39);
-    }
+    tvmIpFromIpona(&v);
     realToReal34(&v, REGISTER_REAL34_DATA(RESERVED_VARIABLE_IP));
   }
   else {
