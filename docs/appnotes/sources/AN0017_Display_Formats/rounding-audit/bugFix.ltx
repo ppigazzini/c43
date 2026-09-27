@@ -281,11 +281,14 @@ $1.230\times10^{-4}$. &
 A comment in \texttt{display.c} has no behaviour to show. & No capture. \tabularnewline
 \midrule
 
-4 & not keyable & A restored RM is not range checked. At RM 9, $1\div3$ gives NaN, and RM\# and the status screen raise the firmware bug screen.
-Decided: set to 0. &
-No key sets RM above 6: the seven RM keys set 0 to 6. RM 9 comes only from a \texttt{backup.cfg}, a state file or a configuration register written outside the
-calculator. Shortest route a user has: a state file edited on a computer, loaded with LOADST. &
-No capture. \tabularnewline
+4 & not keyable \solved{} & A restored RM is not range checked, through a \texttt{backup.cfg}, a state file and RCLCFG. At RM 9, RM\# raises the firmware bug
+screen and $1\div3$ gives $\ldots334$. Decided: a restored RM above 6 is set to 0. &
+No key sets RM above 6. RM 9 comes only from a file or a configuration register written outside the calculator.
+\begin{enumerate}
+\item Save a state file with SAVEST; on a computer, change the value after \texttt{roundingMode} to 9.
+\item LOADST of that file, then RM\#. Capture.
+\end{enumerate} &
+\fsnap{4-1}{The firmware bug screen: rounding mode 9 is not defined. Correct: RM\# gives 0.} \tabularnewline
 \midrule
 
 S1 & yes \partly{} & Partly solved: every RM gives the same root; open: the root is 1 unit from the correctly rounded one in the 34th digit.
@@ -314,16 +317,23 @@ $\ldots$641~006~3. &
 \fsnap{S2-1}{$\ldots586~410~062\times10^{-1}$. Correct: $\ldots586~410~063\times10^{-1}$.} \tabularnewline
 \midrule
 
-5 & not keyable & A program containing one of the seven RM key steps stops with ``Non-programmable command, please remove''. &
-A step of an RM key cannot be keyed on step 2. In PRGM the RMODES keys do nothing (bug 8), and PRGM replaces the menu open before it with its own. Such a step
-was keyed only on the builds of 2026-09-20 to 2026-09-22. Shortest route a user has: READP of a program keyed on one of those builds, then run it. &
-No capture. \tabularnewline
+5 & not keyable \notbug{} & A program holding one of the seven RM key steps stops with ``Non-programmable command, please remove''.
+\textcolor{red!80!black}{Decided by Jaco: programmability of the seven mode keys is removed, for the reasons at bug 8, and nothing may allow such a step.
+The stop is right; the listing names the step to remove (bug 6).} &
+\begin{enumerate}
+\item READP of a program holding such a step.
+\item XEQ it. Capture.
+\end{enumerate} &
+\fsnap{5-1}{``Non-programmable command, please remove''. Right.} \tabularnewline
 \midrule
 
-6 & not keyable & The listing of a non-programmable step repeats the text of the step before it. &
-It needs a program containing a non-programmable step, and bug 5 gives the reason none can be keyed. Shortest route a user has: READP of such a program,
-then \K{f PRGM}. &
-No capture. \tabularnewline
+6 & not keyable \solved{} & The listing of a non-programmable step repeats the text before it: in PRGM the step number, in an XPORTP export the whole
+line of the step before. Correct: the name of the step, $\frac{1}{2}$E. &
+\begin{enumerate}
+\item READP of a program holding such a step, as in bug 5.
+\item GTO its label, \K{f PRGM}. Capture.
+\end{enumerate} &
+\fsnap{6-1}{Step 0003 shows 0003:. Correct: $\frac{1}{2}$E.} \tabularnewline
 \midrule
 
 7 & yes \notbug{} & In PRGM an empty softkey inserts NOP. \textcolor{red!80!black}{Decided by Jaco: RMODES has no use in PRGM, so what its empty key does

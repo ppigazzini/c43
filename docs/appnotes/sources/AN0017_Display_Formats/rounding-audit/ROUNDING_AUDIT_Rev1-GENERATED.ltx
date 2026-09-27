@@ -970,8 +970,9 @@ element rounds the other way and the cell loses digits: SCI 2 of −0.9995 under
 C1 & master & \textcolor{green!50!black}{\textbf{SOLVED}}: the comment states the switch measured with SIG 3: with ENGOVR 0.012 30 is the last plain form and
 0.00123 goes to SCI; without it 0.001 230 and 0.000123. Comment only. The SIG switch comment gives ``.001'' with ENGOVR and ``.0001'' without; the code switches
 one zero earlier in both & \texttt{display.c}, \texttt{real34ToDisplayString2}, the \texttt{DF\_SF} exponent test & no cases & \\
-4 & master & A restored RM is not range checked, through \texttt{backup.cfg}, a state file and RCLCFG. At RM 9, 1 ÷ 3 gives NaN, and \texttt{RM\#} and the
-status screen raise the firmware bug screen ``rounding mode 9 is not defined''. Decided: a restored RM above 6 is set to its default, 0, as DRM above 6 is set
+4 & master & \textcolor{green!50!black}{\textbf{SOLVED}} in the restore repair: each of the three restores sets an RM above 6 to 0, measured by all three
+routes, RM\# 9 before and 0 after. A restored RM is not range checked, through \texttt{backup.cfg}, a state file and RCLCFG. At RM 9, \texttt{RM\#} raises the
+firmware bug screen ``rounding mode 9 is not defined'' and 1 ÷ 3 gives \ldots334. Decided: a restored RM above 6 is set to its default, 0, as DRM above 6 is set
 to 1 & \texttt{saveRestoreBackup.c}, \texttt{saveRestoreCalcState.c}, \texttt{recall.c} & no cases & \\
 S1 & master & \textcolor{green!50!black}{\textbf{PARTLY SOLVED}}: the iteration and the conjugate check run at half even and the results are stored by RM, so
 every RM gives the same root, measured on x² + 1 and x⁵ − x + 1; open: the root is 1 ulp from the correctly rounded one under every RM, because the formula is
@@ -982,9 +983,13 @@ S2 & master & \textcolor{green!50!black}{\textbf{SOLVED}} in the solver repair: 
 once, by RM, with i\% from the same value; 28 cases in \texttt{rm\_tvm\_cov}, 7 of them failing before the fix. The TVM i\% solve returns
 0.6259557273970892083170000586410062; the true value rounds to \ldots0626 at the factory setting & \texttt{tvm.c}, the i\% search & no cases & measured on step
 2 \\
-5 & step 1 & A program containing one of the seven RM key steps stops with ``Non-programmable command, please remove''; such a step could be keyed only on the
-builds of 2026-09-20 to 2026-09-22 & \texttt{items.c} rows 1317 to 1323, \texttt{PTP\_DISABLED} & no cases & \\
-6 & master & The listing of a non-programmable step repeats the text of the step before it & \texttt{decode.c}, \texttt{case\ PTP\_DISABLED} & no cases & \\
+5 & step 1 & \textcolor{red!80!black}{\textbf{NOT A BUG}}, decided by Jaco: programmability of the seven mode keys is removed, for the reasons at bug 8, and
+nothing may allow such a step. The stop is right; the listing names the step to remove (bug 6). A program holding one of the seven RM key steps stops with
+``Non-programmable command, please remove''; such a step could be keyed only on the builds of 2026-09-20 to 2026-09-22 & \texttt{items.c} rows 1317 to 1323,
+\texttt{PTP\_DISABLED} & no cases & \\
+6 & master & \textcolor{green!50!black}{\textbf{SOLVED}} in the restore repair: the step is listed by its name, \texttt{½E}, measured in PRGM and in an XPORTP
+export. The listing of a non-programmable step repeats the text before it: in PRGM the step number, in an export the line of the step before &
+\texttt{decode.c}, \texttt{case\ PTP\_DISABLED} & no cases & \\
 7 & master & \textcolor{red!80!black}{\textbf{NOT A BUG}}, decided by Jaco: RMODES has no use in PEM, so what its empty key does there needs no change. In PEM
 an empty softkey inserts NOP & the PEM softkey route & no cases & \\
 8 & step 1 & \textcolor{red!80!black}{\textbf{NOT A BUG}}, decided by Jaco: the seven mode keys are not programmable. They set RM only, they cannot set DRM or
@@ -1054,8 +1059,8 @@ tested with on FIN-12C before the RM work, \texttt{b51a749e6}; it takes no mode 
 Q4: the four working contexts stay fixed at half even, named \texttt{RM\_SOLVERS}; RM rounds only a command's final result when it is written into a register &
 step 3, section 13 \\
 \texttt{graphs\_cov} sets DRM 0 and keeps its hash & step 2 \\
-The seven mode keys are not programmable: they set RM only; a program sets the modes with DRM, DRM\#, RM and RM\#. Bugs 7 and 8 are not bugs & step 1, section
-7 \\
+The seven mode keys are not programmable: they set RM only; a program sets the modes with DRM, DRM\#, RM and RM\#. Bugs 5, 7 and 8 are not bugs & step 1,
+section 7 \\
 \end{longtable}
 }
 

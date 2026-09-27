@@ -2818,7 +2818,11 @@ int64_t stringToInt64(const char *str) {
           else if(strcmp(aimBuffer, "grpGroupingBin"              ) == 0) { grpGroupingBin             = toUint8(tmpString);
             grpGroupingHexBinDefault();
           }
-          else if(strcmp(aimBuffer, "roundingMode"                ) == 0) { roundingMode               = toUint8(tmpString);  }
+          else if(strcmp(aimBuffer, "roundingMode"                ) == 0) { roundingMode               = toUint8(tmpString);
+            if(roundingMode > RM_FLOOR) {
+              roundingMode = RM_HALF_EVEN;
+            }
+          }
           else if(strcmp(aimBuffer, "displayStack"                ) == 0) { displayStack               = toUint8(tmpString);  }
           else if(strcmp(aimBuffer, "displayRoundingMode"         ) == 0) { displayRoundingMode        = toUint8(tmpString);
             if(displayRoundingMode > RM_FLOOR) {

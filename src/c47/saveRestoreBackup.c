@@ -1051,6 +1051,9 @@ static void convertOldMatrixHeaderToNewMatrixHeader(calcRegister_t regist) {
       displayRoundingMode = DRM_DFLT;
     }
     restoreStateValue(&roundingMode,                   sizeof(roundingMode),                                        "roundingMode",                   "uint8");
+    if(roundingMode > RM_FLOOR) {
+      roundingMode = RM_HALF_EVEN;
+    }
     restoreStateValue(&calcMode,                       sizeof(calcMode),                                            "calcMode",                       "uint8");
     restoreStateValue(&nextChar,                       sizeof(nextChar),                                            "nextChar",                       "uint8");
     restoreStateValue(&alphaCase,                      sizeof(alphaCase),                                           "alphaCase",                      "uint8");
