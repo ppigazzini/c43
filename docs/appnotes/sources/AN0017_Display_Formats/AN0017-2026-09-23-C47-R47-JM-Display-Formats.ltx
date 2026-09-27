@@ -96,6 +96,7 @@
                                (\flag{SIG0} set), Table~\ref{tab:ipgrp}; numbered figures; shaded rows $k = 3$, 4 and 5 in
                                Table~\ref{tab:sigrange}; every discrepancy checked on the old and the new firmware.}
     \revision{0.3}{2026-09-27}{JM. Time, Section~\ref{time}.}
+    \revision{0.4}{2026-09-27}{JM. Accuracy, Section~\ref{rmacc}.}
 \end{revisions}
 
 % ===================================================================================================
@@ -664,6 +665,58 @@
     readings that are not pictures.
     \end{authornote}
 
+    \subsection{The Accuracy of a Result}
+    \label{rmacc}
+
+    A result is within one unit in its 34th digit of the exact value, whatever \cmd{RM} is. The four operations $+$, $-$, $\times$ and $\div$ on two real
+    numbers are exact: their result is the exact value rounded once, by \cmd{RM}.
+
+    \begin{itemize}
+        \item $+$, $-$, $\times$ and $\div$ of two real numbers work at 34 digits and round once, by \cmd{RM}.
+        \item The functions work at 39 digits or more, round to that precision half even, and then round the result to 34 digits by \cmd{RM}.
+        \item Where the first rounding lands exactly on a 34-digit number, or exactly half way between two, the second rounding works on that number
+              and not on the exact value.
+              The result can then be one unit from the exact value rounded once.
+        \item A result one unit from the exact value, on either side of it, is within the rule. A result further away is a fault.
+    \end{itemize}
+
+    \textbf{The square root.} The square root of 1.000\,000\,000\,000\,000\,000\,000\,000\,000\,000\,002 at \cmd{RM}~4, towards zero, shows the two
+    roundings. Table~\ref{tab:sqrt} gives each step.
+
+    \begin{ftable}{@{}l l@{}}{The square root of 1.000\ldots002 at \cmd{RM}~4, towards zero. The bar follows the 34th digit.}{tab:sqrt}
+        \hd{Step} & \hd{Value} \\ \midrule
+        the exact value                   & 1.000\,000\,000\,000\,000\,000\,000\,000\,000\,000\,000\,$|$\,999\,99\ldots \\
+        half even at 39 digits            & 1.000\,000\,000\,000\,000\,000\,000\,000\,000\,000\,001\,$|$\,000\,00 \\
+        towards zero at 34 digits, stored & 1.000\,000\,000\,000\,000\,000\,000\,000\,000\,000\,001 \\
+        the exact value rounded once      & 1.000\,000\,000\,000\,000\,000\,000\,000\,000\,000\,000 \\
+    \end{ftable}
+
+    The first rounding lands on a 34-digit number, so rounding towards zero finds nothing to drop, and the stored result is one unit high. The first
+    rounding moves the square root by less than half a unit in the 39th digit, which cannot move it past a 34-digit number, so the result is always one of
+    the two 34-digit numbers either side of the exact value.
+
+    \textbf{Why the rule is one unit.} Exact rounding in every mode needs a separate check for each function, real and complex, and a known bound on the error
+    of each. IEEE~754-2008 requires exact rounding for $+$, $-$, $\times$, $\div$ and the square root, and recommends it for the other functions without
+    requiring it \cite{IEEE754}. The calculator keeps exact rounding for the four operations and takes the square root with the functions.
+
+    \begin{authornote}
+    A bug on the \fwnew: \cmd{RM} does not reach $+$, $-$, $\times$ and $\div$ of two real numbers, which round half even whatever \cmd{RM} is. 2.0 $\div$
+    3.0 at \cmd{RM}~4 gives 0.666\ldots667, where 2 $\div$ 3 of two integers gives 0.666\ldots666. MR~1830 sets the 34-digit rounding from \cmd{RM}, and on
+    its tip each of the four operations below is rounded once. The square root is measured on both. The column rounded once is computed with Python
+    \texttt{decimal} at 200 digits.
+
+    \smallskip
+    {\footnotesize
+    \begin{tabular}{@{}l c l l l@{}}
+        \hd{Case} & \hd{RM} & \hd{Rounded once} & \hd{MR 1830 tip} & \hd{\fwnew} \\ \midrule
+        $1.000\ldots001^2$         & 5 & 1.000\ldots003 & 1.000\ldots003 & 1.000\ldots002 \\
+        $1.0 \div 1.000\ldots001$  & 5 & 0.999\ldots991 & 0.999\ldots991 & 0.999\ldots990 \\
+        $1.0 + 10^{-50}$           & 5 & 1.000\ldots001 & 1.000\ldots001 & 1.000\ldots000 \\
+        $1.0 - 10^{-50}$           & 4 & 0.999\ldots999 & 0.999\ldots999 & 1.000\ldots000 \\
+        $\sqrt{1.000\ldots002}$    & 4 & 1.000\ldots000 & 1.000\ldots001 & 1.000\ldots001 \\
+    \end{tabular}}
+    \end{authornote}
+
 % ===================================================================================================
 \section{Time Display and ROUND}
 \label{time}
@@ -791,6 +844,8 @@
 \small
 \begin{thebibliography}{99}
 \bibitem{AN0016} C47/R47 Application Note 016, \emph{The 1000-digit issue}, 2026-02-06.
+\bibitem{IEEE754} IEEE Std 754-2008, \emph{IEEE Standard for Floating-Point Arithmetic}, clause 5.4.1, the required operations, and clause 9.2, the
+recommended correctly rounded functions.
 \end{thebibliography}
 \endgroup
 

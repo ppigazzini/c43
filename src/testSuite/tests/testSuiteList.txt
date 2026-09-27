@@ -305,7 +305,6 @@ drm_xfn_cov
 drm_tsv_cov
 drm_longint_cov
 drm_medit_cov
-rm_tvm_cov
 storercl_cov
 compare_cov
 mathspecial_cov

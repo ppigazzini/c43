@@ -9,6 +9,7 @@
 \newcommand{\solved}{\newline\textcolor{green!50!black}{\textbf{SOLVED}}}
 \newcommand{\partly}{\newline\textcolor{green!50!black}{\textbf{PARTLY SOLVED}}}
 \newcommand{\notbug}{\newline\textcolor{red!80!black}{\textbf{NOT A BUG}}}
+\newcommand{\relaxed}{\newline\textcolor{red!80!black}{\textbf{RELAXED}}}
 \usepackage{enumitem}
 \setlist[enumerate]{nosep,leftmargin=1.4em,label=\arabic*.}
 \setlength{\parindent}{0pt}
@@ -36,6 +37,7 @@ section 7 of \texttt{ROUNDING\_AUDIT\_Rev1.md}, in its order. Every step is a ke
 whole screen where the damage is not on the X line: a SHOW page, a program listing, the XFN view, the matrix editor and the HP35 profile.
 \textcolor{green!50!black}{\textbf{SOLVED}} marks a bug repaired in the owner's tree; its captures show the fault on \texttt{5774eeb30}.
 \textcolor{red!80!black}{\textbf{NOT A BUG}} marks a row decided to be no fault, with the reason in red.
+\textcolor{red!80!black}{\textbf{RELAXED}} marks a fault accepted under a revised rule, with the rule in red.
 
 The shifted keys used below, and the key that shows each label:
 
@@ -306,15 +308,15 @@ Correct: the same root under every RM, $-i$ as at RM $\frac{1}{2}$E. &
 \xsnap{S1-2}{2: RM \ceilkey, $xx=1.i$, the other root. Correct: $-1.i$.} \tabularnewline
 \midrule
 
-S2 & yes \solved{} & The TVM i\% solve returns 0.625~955 727 397 089 208 317 000 058 641 006 2, 1 unit low in the 34th digit at the factory setting. Correct:
-$\ldots$641~006~3. &
+S2 & yes \relaxed{} & The TVM i\% solve returns 0.625~955 727 397 089 208 317 000 058 641 006 2, 1 unit low in the 34th digit at the factory setting. Correct:
+$\ldots$641~006~3. \textcolor{red!80!black}{Decided by Jaco: within 1 unit in the 34th digit is the rule for every result but + $-$ $\times$ $\div$ of two reals (Q4). Accepted.} &
 \begin{enumerate}
 \item \K{g FIN}, \K{g F6 TVM}.
 \item \K{360 F1 n}, \K{100000 F3 PV}, \K{700 CHS F4 PMT}, \K{0 F5 FV}.
 \item \K{f F2 i\%}: i\% is solved.
 \item \K{f SHOW}. Capture, the SHOW page: the X line shows 0.625~955~7.
 \end{enumerate} &
-\fsnap{S2-1}{$\ldots586~410~062\times10^{-1}$. Correct: $\ldots586~410~063\times10^{-1}$.} \tabularnewline
+\fsnap{S2-1}{$\ldots586~410~062\times10^{-1}$. Correct: $\ldots586~410~063\times10^{-1}$. Within 1 unit: accepted.} \tabularnewline
 \midrule
 
 5 & not keyable \notbug{} & A program holding one of the seven RM key steps stops with ``Non-programmable command, please remove''.

@@ -23,7 +23,8 @@ line states **reasoned**. Line numbers are those of the build named.
   routes in master do this, section 7.1. Each is a bug, and each is repaired so that the exact value is rounded once, at the digit that is kept.
 - **The bugs are recorded, not fixed.** Section 7 lists 30 rows: 28 bugs and 2 declared not bugs (7 and 8). 27 bugs are on master and older than DRM; 1 comes with step 1. Each defect with a defined correct result is in the corpus as
   commented cases; the next commit fixes the code and makes them active.
-- **Decided:** the working contexts stay fixed at half even (`RM_SOLVERS`) and RM rounds only a command's final result. **Open**, section 9: the complex
+- **Decided:** the working contexts stay fixed at half even (`RM_SOLVERS`) and RM rounds only a command's final result. A result is within 1 ulp of the
+  exact value; + − × ÷ of two reals and the store into a register are rounded once, by RM, and exact (Q4, revised 2026-09-27). **Open**, section 9: the complex
   solver, which lands on a different root under RM 5 and 6, with a proposed repair of its conjugate check.
 
 ## 2. The three builds
@@ -86,7 +87,8 @@ is written 1 ulp.
   recorded as S1 in section 7.
 - **The TVM i% solve** is 1 ulp from the correctly rounded value at the factory setting. Recorded as S2.
 
-**Advice, agreed by Jaco (Q4).** Criterion: every result correct to 34 digits and the same whatever mode the user has set for their own rounding.
+**Advice, agreed by Jaco (Q4), revised 2026-09-27.** Criterion: every result within 1 ulp of the exact value whatever RM is; + − × ÷ of two reals and the
+store of a value into a register rounded once, by RM, and so exact. Points 4 and 5 are the revision.
 
 1. **Keep the four contexts fixed at half even. Recommended and agreed.** The working precision of 39, 51 and 75 digits exists to take guard digits into the
    last rounding. Half even is unbiased and it is decNumber's default. The mode is to be named `RM_SOLVERS`, with a comment that keeps it at ½E (section 13).
@@ -97,6 +99,41 @@ is written 1 ulp.
    a variable of its own. Iterations (SOLVE, the complex solver, TVM's search, the integrator) take no mode from RM at any step; their result is rounded once, by
    RM, when it is written into X.
 3. **Half up for the contexts. Not recommended.** It is biased at every tie, and it is the rule of a display or of money, not of arithmetic.
+4. **A result is within 1 ulp of the exact value. Agreed 2026-09-27.** Point 2 rounds a value that point 1 has already rounded: half even at 39 digits in the
+   working context, then RM at 34 digits in the store. Where the 39-digit value is exactly a 34-digit step, or exactly half way between two, the store rounds
+   that value and not the exact one, and keeps a digit that one rounding of the exact value does not give.
+   - **The case**, measured on Display-Rounding `5328d1461` and on the MR 1830 tip `053df902a` alike: √1.000000000000000000000000000000002 is
+     1.000000000000000000000000000000000|99999 99999…, the bar after the 34th digit. Half even at 39 digits gives 1.000000000000000000000000000000001|00000.
+     RM 4, towards zero, then keeps …001. One rounding of the exact value gives …000.
+   - **Why it stays within 1 ulp.** decNumber rounds the square root correctly at 39 digits, so the 39-digit value is within half a unit of the 39th digit and
+     cannot move past a 34-digit step. The stored result is one of the two 34-digit numbers either side of the exact value.
+   - **Why no shared rounder repairs it.** The store receives the 39-digit value, not the side of the exact value it was rounded from, and a function computed
+     in several steps does not keep that side either. Correct rounding in every mode needs a method per function: the squares check of Hull and Abrham for the
+     square root (`decNumber.c:2841-2855`), Ziv's test with a known error bound for eˣ, ln and the others. That is every function of C47, real and complex, the
+     cube root and the cubic solver at 159 digits among them, and the error bound of none of them is known.
+   - **The standard.** IEEE 754-2008 requires correct rounding for + − × ÷ and the square root, and recommends it for the other functions without requiring
+     it (clauses 5.4.1 and 9.2). decNumber's own eˣ, which the eˣ key of C47 uses, may be 1 ulp in error in rare cases at half even (`decNumber.c:1087-1089`). C47 keeps
+     correct rounding for + − × ÷, point 5, and takes the square root with the functions.
+   - **The rule.** A result further than 1 ulp from the exact value is a bug. A result 1 ulp from it, on either side, is not.
+5. **+ − × ÷ of two reals, and the store, are rounded once. Agreed 2026-09-27.** Each is one decNumber operation at 34 digits in `ctxtReal34`, which MR 1830
+   sets from RM (`setRoundingMode`, section 10). One operation rounds once, so the result is the exact value rounded by RM. Table 1a gives the cases, each built
+   so that rounding twice lands on another digit; the expected values are Python `decimal` at 200 digits, rounded once and twice.
+   - **Display-Rounding before the MR 1830 merge.** RM does not reach the four operations on two reals: `fnSetRoundingMode` sets `roundingMode` and leaves
+     `ctxtReal34` at half even (`config.c:772`, `1967`). Measured: 2.0 ÷ 3.0 at RM 4 gives …667, where 2 ÷ 3 of two integers gives …666. The merge repairs it.
+   - **One operation only.** A command that chains several 34-digit operations rounds each of them by RM; section 13 gives the question this leaves.
+
+Table 1a. One operation under RM, on the MR 1830 tip `053df902a` and on Display-Rounding `5328d1461`.
+
+| Case              | RM  | Rounded once, correct | Rounded twice | MR 1830 tip | Display-Rounding |
+|-------------------|-----|-----------------------|---------------|-------------|------------------|
+| 1.000…001²        | 5   | 1.000…003             | 1.000…002     | 1.000…003   | 1.000…002        |
+| 1.0 ÷ 1.000…001   | 5   | 0.999…991             | 0.999…990     | 0.999…991   | 0.999…990        |
+| 1.0 + 1E-50       | 5   | 1.000…001             | 1.000…000     | 1.000…001   | 1.000…000        |
+| 1.0 − 1E-50       | 4   | 0.999…999             | 1.000…000     | 0.999…999   | 1.000…000        |
+| integer 1 + 1E-50 | 5   | 1.000…001             | 1.000…000     | 1.000…001   | 1.000…000        |
+| √1.000…002        | 4   | 1.000…000             | 1.000…001     | 1.000…001   | 1.000…001        |
+
+Every number written 1.000…d or 0.999…d has 34 digits: 1.000…001 is 1.000000000000000000000000000000001 and 0.999…991 is 0.9999999999999999999999999999999991.
 
 The contexts are half even, not half up: a solver that ignores RM therefore works half even, not half up.
 
@@ -454,7 +491,7 @@ many fail at step 2 when made active; *master* is how many of the DRM 1 ones fai
 | C1  | master | **SOLVED**: the comment states the switch measured with SIG 3: with ENGOVR 0.012 30 is the last plain form and 0.00123 goes to SCI; without it 0.001 230 and 0.000123. Comment only. The SIG switch comment gives ".001" with ENGOVR and ".0001" without; the code switches one zero earlier in both                                                                                                                                                                                                                                                                                                                                                                                          | `display.c`, `real34ToDisplayString2`, the `DF_SF` exponent test | no cases                   |                                             |
 | 4   | master | **SOLVED** in the restore repair: each of the three restores sets an RM above 6 to 0, measured by all three routes, RM# 9 before and 0 after. A restored RM is not range checked, through `backup.cfg`, a state file and RCLCFG. At RM 9, `RM#` raises the firmware bug screen "rounding mode 9 is not defined" and 1 ÷ 3 gives …334. Decided: a restored RM above 6 is set to its default, 0, as DRM above 6 is set to 1                                                                                                                                                                                                                                                                     | `saveRestoreBackup.c`, `saveRestoreCalcState.c`, `recall.c`      | no cases                   |                                             |
 | S1  | master | **PARTLY SOLVED**: the iteration and the conjugate check run at half even and the results are stored by RM, so every RM gives the same root, measured on x² + 1 and x⁵ − x + 1; open: the root is 1 ulp from the correctly rounded one under every RM, because the formula is evaluated at 34 digits. The complex solver `cpxSlvˣᵧ` depends on RM beyond the last digit: under RM 5 and 6 it converges to the conjugate root, and its results are 1 to 2 ulp from the correctly rounded root under every RM. Cause not established                                                                                                                                                            | `graph.c:2123`, `complexSolver`                                  | no cases                   | measured on step 2                          |
-| S2  | master | **SOLVED** in the solver repair: I%/a is refined by Newton in the working precision of the engine and rounded once, by RM, with i% from the same value; 28 cases in `rm_tvm_cov`, 7 of them failing before the fix. The TVM i% solve returns 0.6259557273970892083170000586410062; the true value rounds to …0626 at the factory setting                                                                                                                                                                                                                                                                                                                                                      | `tvm.c`, the i% search                                           | no cases                   | measured on step 2                          |
+| S2  | master | **RELAXED** under Q4 point 4: 1 ulp is within the rule. The Newton refinement of the solver repair is removed, and `tvm.c` is as before it; I%/a and i% are the solver's own. Measured without it: the 14 I%/a cases of `rm_tvm_cov` agree with the correctly rounded rate and 7 of its 14 i% cases are 1 ulp from it, so `rm_tvm_cov` is removed. The TVM i% solve returns 0.6259557273970892083170000586410062; the true value rounds to …0626 at the factory setting                                                                                                                                                                                                                       | `tvm.c`, the i% search                                           | no cases                   | measured on step 2                          |
 | 5   | step 1 | **NOT A BUG**, decided by Jaco: programmability of the seven mode keys is removed, for the reasons at bug 8, and nothing may allow such a step. The stop is right; the listing names the step to remove (bug 6). A program holding one of the seven RM key steps stops with "Non-programmable command, please remove"; such a step could be keyed only on the builds of 2026-09-20 to 2026-09-22                                                                                                                                                                                                                                                                                              | `items.c` rows 1317 to 1323, `PTP_DISABLED`                      | no cases                   |                                             |
 | 6   | master | **SOLVED** in the restore repair: the step is listed by its name, `½E`, measured in PRGM and in an XPORTP export. The listing of a non-programmable step repeats the text before it: in PRGM the step number, in an export the line of the step before                                                                                                                                                                                                                                                                                                                                                                                                                                        | `decode.c`, `case PTP_DISABLED`                                  | no cases                   |                                             |
 | 7   | master | **NOT A BUG**, decided by Jaco: RMODES has no use in PEM, so what its empty key does there needs no change. In PEM an empty softkey inserts NOP                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | the PEM softkey route                                            | no cases                   |                                             |
@@ -484,7 +521,7 @@ Cases that do not fail at step 2 state the result the fix must give, but cannot 
 | Bug 4: a restored RM above 6 is set to its default, 0                                                                                                                                                                                                        | next commit                   |
 | The DRM and RM messages stay the same text                                                                                                                                                                                                                   | step 1                        |
 | The HP-12C compatibility rounding of AMORT and DEPR (the 10-digit rate, each 10-digit value reported, and the accumulated sums) keeps the rounding it was model tested with on FIN-12C before the RM work, `b51a749e6`; it takes no mode from RM, FRM or DRM | FIN-12C work, section 12.1    |
-| Q4: the four working contexts stay fixed at half even, named `RM_SOLVERS`; RM rounds only a command's final result when it is written into a register                                                                                                        | step 3, section 13            |
+| Q4: the four working contexts stay fixed at half even, named `RM_SOLVERS`; RM rounds only a command's final result when it is written into a register. Revised: within 1 ulp; + − × ÷ of two reals and the store exact (section 3.2)                         | step 3, section 13            |
 | `graphs_cov` sets DRM 0 and keeps its hash                                                                                                                                                                                                                   | step 2                        |
 | The seven mode keys are not programmable: they set RM only; a program sets the modes with DRM, DRM#, RM and RM#. Bugs 5, 7 and 8 are not bugs                                                                                                                | step 1, section 7             |
 

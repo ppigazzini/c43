@@ -121,8 +121,9 @@ unless the line states \textbf{reasoned}. Line numbers are those of the build na
   \textbf{The bugs are recorded, not fixed.} Section 7 lists 30 rows: 28 bugs and 2 declared not bugs (7 and 8). 27 bugs are on master and older than DRM; 1
   comes with step 1. Each defect with a defined correct result is in the corpus as commented cases; the next commit fixes the code and makes them active.
 \item
-  \textbf{Decided:} the working contexts stay fixed at half even (\texttt{RM\_SOLVERS}) and RM rounds only a command's final result. \textbf{Open}, section 9:
-  the complex solver, which lands on a different root under RM 5 and 6, with a proposed repair of its conjugate check.
+  \textbf{Decided:} the working contexts stay fixed at half even (\texttt{RM\_SOLVERS}) and RM rounds only a command's final result. A result is within 1 ulp of
+  the exact value; + − × ÷ of two reals and the store into a register are rounded once, by RM, and exact (Q4, revised 2026-09-27). \textbf{Open}, section 9: the
+  complex solver, which lands on a different root under RM 5 and 6, with a proposed repair of its conjugate check.
 \end{itemize}
 
 \subsection{2. The three builds}\label{the-three-builds}
@@ -253,7 +254,8 @@ complex solver \texttt{cpxSlvˣᵧ}, x⁵ − x + 1 & 1 to 2 ulp from the refere
   \textbf{The TVM i\% solve} is 1 ulp from the correctly rounded value at the factory setting. Recorded as S2.
 \end{itemize}
 
-\textbf{Advice, agreed by Jaco (Q4).} Criterion: every result correct to 34 digits and the same whatever mode the user has set for their own rounding.
+\textbf{Advice, agreed by Jaco (Q4), revised 2026-09-27.} Criterion: every result within 1 ulp of the exact value whatever RM is; + − × ÷ of two reals and the
+store of a value into a register rounded once, by RM, and so exact. Points 4 and 5 are the revision.
 
 \begin{enumerate}
 \def\labelenumi{\arabic{enumi}.}
@@ -270,7 +272,87 @@ complex solver \texttt{cpxSlvˣᵧ}, x⁵ − x + 1 & 1 to 2 ulp from the refere
   rounded once, by RM, when it is written into X.
 \item
   \textbf{Half up for the contexts. Not recommended.} It is biased at every tie, and it is the rule of a display or of money, not of arithmetic.
+\item
+  \textbf{A result is within 1 ulp of the exact value. Agreed 2026-09-27.} Point 2 rounds a value that point 1 has already rounded: half even at 39 digits in
+  the working context, then RM at 34 digits in the store. Where the 39-digit value is exactly a 34-digit step, or exactly half way between two, the store rounds
+  that value and not the exact one, and keeps a digit that one rounding of the exact value does not give.
+
+  \begin{itemize}
+  \tightlist
+  \item
+    \textbf{The case}, measured on Display-Rounding \texttt{5328d1461} and on the MR 1830 tip \texttt{053df902a} alike: √1.000000000000000000000000000000002 is
+    1.000000000000000000000000000000000\textbar99999 99999\ldots, the bar after the 34th digit. Half even at 39 digits gives
+    1.000000000000000000000000000000001\textbar00000. RM 4, towards zero, then keeps \ldots001. One rounding of the exact value gives \ldots000.
+  \item
+    \textbf{Why it stays within 1 ulp.} decNumber rounds the square root correctly at 39 digits, so the 39-digit value is within half a unit of the 39th digit
+    and cannot move past a 34-digit step. The stored result is one of the two 34-digit numbers either side of the exact value.
+  \item
+    \textbf{Why no shared rounder repairs it.} The store receives the 39-digit value, not the side of the exact value it was rounded from, and a function
+    computed in several steps does not keep that side either. Correct rounding in every mode needs a method per function: the squares check of Hull and Abrham
+    for the square root (\texttt{decNumber.c:2841-2855}), Ziv's test with a known error bound for eˣ, ln and the others. That is every function of C47, real and
+    complex, the cube root and the cubic solver at 159 digits among them, and the error bound of none of them is known.
+  \item
+    \textbf{The standard.} IEEE 754-2008 requires correct rounding for + − × ÷ and the square root, and recommends it for the other functions without requiring
+    it (clauses 5.4.1 and 9.2). decNumber's own eˣ, which the eˣ key of C47 uses, may be 1 ulp in error in rare cases at half even
+    (\texttt{decNumber.c:1087-1089}). C47 keeps correct rounding for + − × ÷, point 5, and takes the square root with the functions.
+  \item
+    \textbf{The rule.} A result further than 1 ulp from the exact value is a bug. A result 1 ulp from it, on either side, is not.
+  \end{itemize}
+\item
+  \textbf{+ − × ÷ of two reals, and the store, are rounded once. Agreed 2026-09-27.} Each is one decNumber operation at 34 digits in \texttt{ctxtReal34}, which
+  MR 1830 sets from RM (\texttt{setRoundingMode}, section 10). One operation rounds once, so the result is the exact value rounded by RM. Table 1a gives the
+  cases, each built so that rounding twice lands on another digit; the expected values are Python \texttt{decimal} at 200 digits, rounded once and twice.
+
+  \begin{itemize}
+  \tightlist
+  \item
+    \textbf{Display-Rounding before the MR 1830 merge.} RM does not reach the four operations on two reals: \texttt{fnSetRoundingMode} sets
+    \texttt{roundingMode} and leaves \texttt{ctxtReal34} at half even (\texttt{config.c:772}, \texttt{1967}). Measured: 2.0 ÷ 3.0 at RM 4 gives \ldots667, where
+    2 ÷ 3 of two integers gives \ldots666. The merge repairs it.
+  \item
+    \textbf{One operation only.} A command that chains several 34-digit operations rounds each of them by RM; section 13 gives the question this leaves.
+  \end{itemize}
 \end{enumerate}
+
+Table 1a. One operation under RM, on the MR 1830 tip \texttt{053df902a} and on Display-Rounding \texttt{5328d1461}.
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.2038}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.0349}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.2518}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1559}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1319}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1918}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Case
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+RM
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Rounded once, correct
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Rounded twice
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+MR 1830 tip
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Display-Rounding
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+1.000\ldots001² & 5 & 1.000\ldots003 & 1.000\ldots002 & 1.000\ldots003 & 1.000\ldots002 \\
+1.0 ÷ 1.000\ldots001 & 5 & 0.999\ldots991 & 0.999\ldots990 & 0.999\ldots991 & 0.999\ldots990 \\
+1.0 + 1E-50 & 5 & 1.000\ldots001 & 1.000\ldots000 & 1.000\ldots001 & 1.000\ldots000 \\
+1.0 − 1E-50 & 4 & 0.999\ldots999 & 1.000\ldots000 & 0.999\ldots999 & 1.000\ldots000 \\
+integer 1 + 1E-50 & 5 & 1.000\ldots001 & 1.000\ldots000 & 1.000\ldots001 & 1.000\ldots000 \\
+√1.000\ldots002 & 4 & 1.000\ldots000 & 1.000\ldots001 & 1.000\ldots001 & 1.000\ldots001 \\
+\end{longtable}
+}
+
+Every number written 1.000\ldots d or 0.999\ldots d has 34 digits: 1.000\ldots001 is 1.000000000000000000000000000000001 and 0.999\ldots991 is
+0.9999999999999999999999999999999991.
 
 The contexts are half even, not half up: a solver that ignores RM therefore works half even, not half up.
 
@@ -979,10 +1061,10 @@ every RM gives the same root, measured on x² + 1 and x⁵ − x + 1; open: the 
 evaluated at 34 digits. The complex solver \texttt{cpxSlvˣᵧ} depends on RM beyond the last digit: under RM 5 and 6 it converges to the conjugate root, and its
 results are 1 to 2 ulp from the correctly rounded root under every RM. Cause not established & \texttt{graph.c:2123}, \texttt{complexSolver} & no cases &
 measured on step 2 \\
-S2 & master & \textcolor{green!50!black}{\textbf{SOLVED}} in the solver repair: I\%/a is refined by Newton in the working precision of the engine and rounded
-once, by RM, with i\% from the same value; 28 cases in \texttt{rm\_tvm\_cov}, 7 of them failing before the fix. The TVM i\% solve returns
-0.6259557273970892083170000586410062; the true value rounds to \ldots0626 at the factory setting & \texttt{tvm.c}, the i\% search & no cases & measured on step
-2 \\
+S2 & master & \textbf{RELAXED} under Q4 point 4: 1 ulp is within the rule. The Newton refinement of the solver repair is removed, and \texttt{tvm.c} is as
+before it; I\%/a and i\% are the solver's own. Measured without it: the 14 I\%/a cases of \texttt{rm\_tvm\_cov} agree with the correctly rounded rate and 7 of
+its 14 i\% cases are 1 ulp from it, so \texttt{rm\_tvm\_cov} is removed. The TVM i\% solve returns 0.6259557273970892083170000586410062; the true value rounds
+to \ldots0626 at the factory setting & \texttt{tvm.c}, the i\% search & no cases & measured on step 2 \\
 5 & step 1 & \textcolor{red!80!black}{\textbf{NOT A BUG}}, decided by Jaco: programmability of the seven mode keys is removed, for the reasons at bug 8, and
 nothing may allow such a step. The stop is right; the listing names the step to remove (bug 6). A program holding one of the seven RM key steps stops with
 ``Non-programmable command, please remove''; such a step could be keyed only on the builds of 2026-09-20 to 2026-09-22 & \texttt{items.c} rows 1317 to 1323,
@@ -1056,8 +1138,8 @@ Bug 4: a restored RM above 6 is set to its default, 0 & next commit \\
 The DRM and RM messages stay the same text & step 1 \\
 The HP-12C compatibility rounding of AMORT and DEPR (the 10-digit rate, each 10-digit value reported, and the accumulated sums) keeps the rounding it was model
 tested with on FIN-12C before the RM work, \texttt{b51a749e6}; it takes no mode from RM, FRM or DRM & FIN-12C work, section 12.1 \\
-Q4: the four working contexts stay fixed at half even, named \texttt{RM\_SOLVERS}; RM rounds only a command's final result when it is written into a register &
-step 3, section 13 \\
+Q4: the four working contexts stay fixed at half even, named \texttt{RM\_SOLVERS}; RM rounds only a command's final result when it is written into a register.
+Revised: within 1 ulp; + − × ÷ of two reals and the store exact (section 3.2) & step 3, section 13 \\
 \texttt{graphs\_cov} sets DRM 0 and keeps its hash & step 2 \\
 The seven mode keys are not programmable: they set RM only; a program sets the modes with DRM, DRM\#, RM and RM\#. Bugs 5, 7 and 8 are not bugs & step 1,
 section 7 \\
