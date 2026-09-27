@@ -552,6 +552,7 @@ int solver(calcRegister_t variable, const real34_t *y, const real34_t *x, real34
     int loop = 0;
     int16_t getOutOfLevel = 17;
     bool_t fbIsAlmostZero = false;
+    bool_t zeroSampled = false;
     if(currentSolverStatus & SOLVER_STATUS_TVM_APPLICATION) {
       realSetOne(tol);
       tol->exponent -= (significantDigits == 0 || significantDigits == 34) ? solverTvmTol : significantDigits;
@@ -781,6 +782,20 @@ retryLevel:
           programRunStop = PGM_WAITING;
           displayCalcErrorMessage(ERROR_SOLVER_ABORT, REGISTER_T);
         break;
+      }
+
+      // No relative width test ends at a root at zero. The first time aa and bb have opposite signs, zero is sampled, and an exact zero there is the root.
+      if(!zeroSampled && realIsNegative(aa) != realIsNegative(bb)) {
+        const uint8_t errorCode = lastErrorCode;
+        zeroSampled = true;
+        realSetZero(ss);
+        _executeSolverReal(variable, ss, tmp, NULL);
+        lastErrorCode = errorCode;  // an error of the function at zero is discarded with the sample
+        if(realIsZero(tmp)) {
+          realSetZero(bb);
+          fbIsAlmostZero = true;
+          break;
+        }
       }
 
       // pre-calculation
