@@ -49,15 +49,15 @@
     % to give underscore letter-catcode at \font-definition time.
     \begingroup
     \catcode`\_=11\relax
-    \global\font\rfontstd="[\cglyphs@fontdir C47__StandardFont.ttf]:" at 10pt\relax
+    \global\font\rfontstd="[\cglyphs@fontdir C47__ManualFont.ttf]:" at 10pt\relax
     \global\font\rfontnum="[\cglyphs@fontdir C47__NumericFont.ttf]:" at 10.5pt\relax
     \global\font\rfonttiny="[\cglyphs@fontdir C47__TinyFont.ttf]:" at 9.5pt\relax
     % Smaller cuts of the Standard face, so a calculator glyph shrinks
     % with its surroundings instead of staying at 10pt. Without these a
     % glyph inside a \footnotesize keycap or a \small table cell renders
     % at full size and visibly outgrows its neighbours.
-    \global\font\rfontstd@viii="[\cglyphs@fontdir C47__StandardFont.ttf]:" at 8pt\relax
-    \global\font\rfontstd@ix="[\cglyphs@fontdir C47__StandardFont.ttf]:" at 9pt\relax
+    \global\font\rfontstd@viii="[\cglyphs@fontdir C47__ManualFont.ttf]:" at 8pt\relax
+    \global\font\rfontstd@ix="[\cglyphs@fontdir C47__ManualFont.ttf]:" at 9pt\relax
     % And one larger cut, for a document set at 11pt. Measured in the
     % manual: a capital in Latin Modern Mono at Scale=0.95 of 11pt is
     % 6.356pt tall, the Standard face at 10pt is 6.000pt, so a routed
@@ -65,13 +65,13 @@
     % scales linearly (10pt gives 6.0, 11pt gives 6.6), and 10.6pt lands
     % on 6.36pt. The application notes are a 10pt class, so \f@size is 10
     % there and nothing about them changes.
-    \global\font\rfontstd@xi="[\cglyphs@fontdir C47__StandardFont.ttf]:" at 10.6pt\relax
+    \global\font\rfontstd@xi="[\cglyphs@fontdir C47__ManualFont.ttf]:" at 10.6pt\relax
     % A named fallback, the route the application notes take and the same mechanism
     % C47_R47_calc.tex uses for listings: a codepoint the text face lacks is drawn from
     % the calculator's own font. A document face declared with RawFeature={fallback=c47fb}
     % picks it up, so a glyph with no \newunicodechar entry below still renders.
     \directlua{luaotfload.add_fallback("c47fb",
-      {"[\cglyphs@fontdir C47__StandardFont.ttf]:mode=node;"})}
+      {"[\cglyphs@fontdir C47__ManualFont.ttf]:mode=node;"})}
     \endgroup
     % Deliberately conservative: the cut follows \f@size, and a document
     % at 11pt reaches \rfontstd@xi so a routed glyph matches the letters
@@ -195,7 +195,10 @@
     \newunicodechar{ω}{\rsym{ω}}        % U+03C9  omega
     \newunicodechar{⧰}{\rsym{⧰}}        % U+29F0  integration bounds y→x (rejig: ∫⧰)
     \newunicodechar{Ⅲ}{\rsym{Ⅲ}}        % U+2162  Roman III
+    \newunicodechar{←}{\rsym{←}}        % U+2190  leftwards arrow
+    \newunicodechar{↑}{\rsym{↑}}        % U+2191  upwards arrow
     \newunicodechar{→}{\rsym{→}}        % U+2192  rightwards arrow
+    \newunicodechar{↓}{\rsym{↓}}        % U+2193  downwards arrow
     \newunicodechar{↵}{\rsym{↵}}        % U+21B5  carriage return
     \newunicodechar{⇀}{\rsym{⇀}}        % U+21C0  right harpoon
     % U+21C4 swap (paired arrows) — routed to the ordinary math glyph
@@ -207,7 +210,7 @@
     % a routing or font-size issue). \rightleftarrows is already used
     % throughout the manual via \cmd{...} and renders correctly, so
     % this makes the literal-character spelling match it visually.
-    \newunicodechar{⇄}{\ensuremath{\rightleftarrows}}
+    \newunicodechar{⇄}{\rsym{⇄}}        % U+21C4  rightwards arrow over leftwards arrow
     \newunicodechar{⇉}{\rsym{⇉}}        % U+21C9  paired right arrows
     % U+21D2 opens the eight angle-tagging verbs (⇒DEG, ⇒RAD, ⇒MULπ,
     % ⇒D.MS …). Latin Modern has it in neither the roman nor the mono
@@ -231,8 +234,34 @@
     % (⎌ is glyph 523, `otfinfo -u' lists uni238C), which matters
     % because no sans face TeX Live ships has ⎌ at all -- left
     % unrouted it prints as a silent blank keycap.
-    \newunicodechar{⎌}{{\fontspec{C47__StandardFont.ttf}[Path=\cglyphs@fontdir]⎌}} % U+238C  undo (R47 f-shift of ←)
-    \newunicodechar{⏻}{{\fontspec{C47__StandardFont.ttf}[Path=\cglyphs@fontdir]⏻}} % U+23FB  power symbol (R47 OFF label)
-    \newunicodechar{⭡}{{\fontspec{C47__StandardFont.ttf}[Path=\cglyphs@fontdir]⭡}} % U+2B61  up block arrow (R47 BST label)
-    \newunicodechar{⭣}{{\fontspec{C47__StandardFont.ttf}[Path=\cglyphs@fontdir]⭣}} % U+2B63  down block arrow (R47 SST label)
+    \newunicodechar{⎌}{{\fontspec{C47__ManualFont.ttf}[Path=\cglyphs@fontdir]⎌}} % U+238C  undo (R47 f-shift of ←)
+    \newunicodechar{⏻}{{\fontspec{C47__ManualFont.ttf}[Path=\cglyphs@fontdir]⏻}} % U+23FB  power symbol (R47 OFF label)
+    \newunicodechar{⭡}{{\fontspec{C47__ManualFont.ttf}[Path=\cglyphs@fontdir]⭡}} % U+2B61  up block arrow (R47 BST label)
+    \newunicodechar{⭣}{{\fontspec{C47__ManualFont.ttf}[Path=\cglyphs@fontdir]⭣}} % U+2B63  down block arrow (R47 SST label)
 \fi
+
+% New environment into which the math commands used to create
+% some special characters are usable outside of math mode
+% and insert the corresponding unicode char.
+% The diverse \newunicodechar commands above then ensure
+% the characters missing in the normal font are chosen from the calculator fonts
+\newcommand{\unicodechar}[2]{
+  \expandafter\let\csname cglyphs@math\string#1\endcsname#1
+  \renewcommand{#1}{%
+    \expandafter\ifmmode\csname cglyphs@math\string#1\endcsname\else#2\fi%
+  }
+}
+\newenvironment{cdesignfonts}
+{
+  \unicodechar{\leftarrow}{←}
+  \unicodechar{\uparrow}{↑}
+  \unicodechar{\rightarrow}{→}
+  \unicodechar{\downarrow}{↓}
+  \unicodechar{\rightleftarrows}{⇄}
+  \unicodechar{\Rightarrow}{⇒}
+}
+{}
+
+% Easier special characters
+\newcommand{\swap}{⇄}
+\newcommand{\toAngle}{⇒}

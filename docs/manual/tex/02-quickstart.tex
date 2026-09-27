@@ -57,7 +57,7 @@ anything else:
 
 \begin{itemize}[leftmargin=*,nosep]
 \item \key{EXIT} backs out of a menu, a prompt, or a half-typed entry.
-\item \key{$\leftarrow$} rubs out the last digit while you are typing,
+\item \key{\leftarrow} rubs out the last digit while you are typing,
 and it clears the number in the display when you are not.
 \end{itemize}
 
@@ -205,7 +205,7 @@ on, no menu hunting.
 \subsection{Naming a state file}
 
 Press \cmd{SAVEST}; the R47 opens a small file-manager view of the
-\texttt{STATE/} folder. Use \key{$\uparrow$} and \key{$\downarrow$} to
+\texttt{STATE/} folder. Use \key{\uparrow} and \key{\downarrow} to
 move between existing files. To overwrite one, press \key{ENTER} on
 that file. To make a new file, navigate to \texttt{<New File>} and
 press \key{ENTER}; you are then in alpha entry, where you can spell
@@ -276,7 +276,7 @@ sequence, and when it cannot, it tells you why.
 Two universal escape-hatches:
 
 \begin{itemize}[leftmargin=*]
-\item \lkey{$\leftarrow$} (release when \cmd{CLSTK} appears
+\item \lkey{\leftarrow} (release when \cmd{CLSTK} appears
 in the top-left corner) clears the entire stack.
 \item \lkey{EXIT} (release when \cmd{CLRMOD} appears) exits
 all menus, ends any pending numeric or alpha input, and restores default
@@ -287,7 +287,7 @@ If you start a long-press by accident, keep holding until the
 top-left shows \cmd{NOP} (no-operation) and release: nothing happens.
 
 \begin{warning}
-The arrow keys (\key{$\uparrow$}, \key{$\downarrow$}) and the numeric
+The arrow keys (\key{\uparrow}, \key{\downarrow}) and the numeric
 keys (including \key{.} and \key{EEX}) do \emph{not} support long
 presses, for technical reasons. The other keys all do.
 \end{warning}
@@ -321,7 +321,7 @@ shifted labels to a gray tint (underlining off).
 row unshifted, middle row f-shifted, top row g-shifted.}\normalsize
 
 Menus that hold more than eighteen items spill onto further
-\emph{pages}, navigated with \key{$\uparrow$} and \key{$\downarrow$}
+\emph{pages}, navigated with \key{\uparrow} and \key{\downarrow}
 (see the next subsection). Pages are addressed as
 \texttt{[NAME.\textit{p}]} where \textit{p} is the page index; the
 page number rolls if you cross either end of the menu. The shift
@@ -346,10 +346,10 @@ the middle, g-shifted on top).
 
 \noindent To launch \cmd{CLSTK} (the rightmost item on the bottom
 row) press \key{F6}. To launch the function \emph{above} \cmd{CLSTK}
-(\cmd{⇄}, the full-stack swap), first press \fkey{}; the middle row
-is now highlighted and \key{F6} fires \cmd{⇄}. The g-shifted top row
+(\cmd{\swap}, the full-stack swap), first press \fkey{}; the middle row
+is now highlighted and \key{F6} fires \cmd{\swap}. The g-shifted top row
 is reached with \gkey{} instead. Written as one keystroke those read
-\fmkey{⇄} and, for the leftmost item of the top row, \gmkey{4SWAP}:
+\fmkey{\swap} and, for the leftmost item of the top row, \gmkey{4SWAP}:
 the badge names the shift row, the cap the label the display prints.
 \end{example}
 
@@ -357,8 +357,8 @@ the badge names the shift row, the cap the label the display prints.
 
 When a menu has more soft items than fit on one screen worth of three
 rows, two small arrow indicators (\(\blacktriangle\blacktriangledown\))
-appear at the left top edge of the menu. Use \key{$\uparrow$} and
-\key{$\downarrow$} to move between pages. The page number is updated
+appear at the left top edge of the menu. Use \key{\uparrow} and
+\key{\downarrow} to move between pages. The page number is updated
 silently in the background; with \flag{MNUp1} \texttt{SET} (the
 default), returning to a menu always opens it on its first page.
 
@@ -381,7 +381,7 @@ the third page: \mcmd{CHINA}, \mcmd{EUROP}, \mcmd{INDIA},
 \mcmd{JAPAN}, \mcmd{UK}, \mcmd{USA}, with \mcmd{DEFLT}, the
 factory choice, on the shifted row above. One press retunes the
 regional conventions together, the decimal mark and the digit grouping
-among them. Paging wraps, so a single \key{$\downarrow$} is the
+among them. Paging wraps, so a single \key{\downarrow} is the
 quickest way to the third page.
 
 \paragraph{How many digits you see.} Still under \fmenu{DISP}, the first
@@ -461,12 +461,12 @@ about it once.
 
 \begin{itemize}[leftmargin=*,nosep]
 \item \emph{Math keys} (the two rows above \key{ENTER}, plus
-\key{ENTER}, \key{x⇄y} and \key{CHS} themselves) support a
+\key{ENTER}, \key{x{\swap}y} and \key{CHS} themselves) support a
 long-press cycle: hold and the calculator walks
 \texttt{unshifted~{\to}~f~{\to}~g~{\to}~NOP}, releasing as soon as the
 desired step appears. This means you can reach the f-shifted function
 without using the shift key, menus included: \lkey{CHS} opens
-\menu{MODE} on the C47 and \menu{DISP} on the R47. \key{EEX} and \key{$\leftarrow$} do not cycle, and neither do the
+\menu{MODE} on the C47 and \menu{DISP} on the R47. \key{EEX} and \key{\leftarrow} do not cycle, and neither do the
 shift keys: on the R47 they sit in the same two rows, but they
 carry nothing to cycle to. The flags \flag{M.1234}, \flag{M.124},
 \flag{M.14} configure the cycle (full / skip-g / skip-f-and-g).
@@ -488,7 +488,7 @@ step appears sooner, at 150 later. \cmd{DP\%} sets the double-tap time
 of the function keys for \flag{g.2Tp} in the same way. Both accept 40
 to 150 and are 100 by default, and \cmd{LP\%\#} and \cmd{DP\%\#} return
 the value set to $X$. The long press of the \fkey{} and \gkey{} keys
-and the double press of \key{$\leftarrow$} keep their own timing. In
+and the double press of \key{\leftarrow} keep their own timing. In
 the DM42 packages both are struck through.
 \end{itemize}
 

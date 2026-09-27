@@ -44,8 +44,8 @@ about to enter, then assemble with \fcmd{COMPLEX}.
 \end{keyseq}
 
 You will end up with a polar-radian display because the third operand
-was polar-radian. To re-cast the result, use \cmd{$\Rightarrow$DEG}
-(or \cmd{{\to}RECT}).
+was polar-radian. To re-cast the result, use \cmd{{\toAngle}DEG}
+(or \cmd{{\rightarrow}RECT}).
 
 \section{Method 2: via the \menu{TRG} menu}
 
@@ -55,23 +55,23 @@ calculator's current mode. Particularly useful with mixed-format input:
 \begin{keyseq}
 \begin{enumerate}[leftmargin=*,nosep]
 \item in \gmenu{CPX}, select rectangular mode using \gkey{F5}
-\item in \gmenu{TRG}, locate \cmd{{\to}R}, \cmd{$\Rightarrow$DEG},
-\cmd{$\Rightarrow$RAD}, \cmd{$\Rightarrow$MUL$\pi$} (all in \menu{TRG});
+\item in \gmenu{TRG}, locate \cmd{{\rightarrow}R}, \cmd{{\toAngle}DEG},
+\cmd{{\toAngle}RAD}, \cmd{{\toAngle}MUL$\pi$} (all in \menu{TRG});
 \item 0.5 \key{ENTER} 0.75 \fcmd{COMPLEX}.
-\item 1.5 \key{ENTER} 30 \mcmd{$\Rightarrow$DEG} \fcmd{COMPLEX}.
-\item 2 \key{ENTER} .25 \mcmd{$\Rightarrow$MUL$\pi$} \fcmd{COMPLEX}.
+\item 1.5 \key{ENTER} 30 \mcmd{{\toAngle}DEG} \fcmd{COMPLEX}.
+\item 2 \key{ENTER} .25 \mcmd{{\toAngle}MUL$\pi$} \fcmd{COMPLEX}.
 \item \key{$+$} twice to sum.
-\item Convert with \cmd{$\Rightarrow$DEG}, \cmd{{\to}RECT} as desired.
+\item Convert with \cmd{{\toAngle}DEG}, \cmd{{\rightarrow}RECT} as desired.
 \end{enumerate}
 \end{keyseq}
 
 It is worth knowing which of the two things
-\mcmd{$\Rightarrow$MUL$\pi$} is doing. Applied
+\mcmd{{\toAngle}MUL$\pi$} is doing. Applied
 to a bare real it attaches a unit and leaves the number alone, which is
 the use above. Applied to a value that already carries an angle tag it
 \emph{converts}: a $\theta$ tagged as $0.25$ radians becomes
-$0.0796\,\pi$. The same holds for \cmd{$\Rightarrow$DEG} and
-\cmd{$\Rightarrow$RAD}.
+$0.0796\,\pi$. The same holds for \cmd{{\toAngle}DEG} and
+\cmd{{\toAngle}RAD}.
 
 The last complex entry step is interesting: because the angle is tagged as a
 multiple of $\pi$, the constructor honours the tag regardless of the
@@ -129,9 +129,9 @@ Once the value is on the stack, the \menu{CPX} menu (\gmenu{CPX}) provides:
 \cmdi{"|x"|}{|x|}       & magnitude (\,$\sqrt{a^2+b^2}$\,) \\
 \cmd{$\measuredangle$}  & argument $\theta$ \\
 \cmd{CONJ}      & complex conjugate \\
-\cmd{Re$\rightleftarrows$Im} & swap real and imaginary parts \\
-\cmd{{\to}RECT}, \cmd{{\to}POLAR} & switch display format \\
-\cmds{C{\to}R}{$\mathbb{C}${\to}$\mathbb{R}$}    & strip imaginary part if zero \\
+\cmd{Re{\swap}Im} & swap real and imaginary parts \\
+\cmd{{\rightarrow}RECT}, \cmd{{\rightarrow}POLAR} & switch display format \\
+\cmds{C{\rightarrow}R}{$\mathbb{C}${\rightarrow}$\mathbb{R}$}    & strip imaginary part if zero \\
 \cmd{Re$=$0?}, \cmd{Im$=$0?}, \cmd{Re$\neq$0?}, \cmd{Im$\neq$0?} & component tests (in \menu{TEST} menu) \\
 \bottomrule
 \end{tabularx}
@@ -177,8 +177,8 @@ but you type a polar complex with the angle in radians (\cmds{i$_\odot$}{$\bm{i}
 of $\pi/4$), the calculator interprets $\pi/4$ as
 $45^\circ \cdot \pi/180 \approx 0.785^\circ$, not as a 45-degree
 angle. Either switch ADM beforehand, or tag the angle, but tag the
-right number: \cmd{$\Rightarrow$RAD} applies to the $0.785$ you typed,
-while \cmd{$\Rightarrow$MUL$\pi$} applies to $0.25$, the multiple
+right number: \cmd{{\toAngle}RAD} applies to the $0.785$ you typed,
+while \cmd{{\toAngle}MUL$\pi$} applies to $0.25$, the multiple
 itself.
 
 \paragraph{The $\bm{j}$ surprise.} If \flag{CPX$\bm{j}$} is
@@ -189,7 +189,7 @@ same; only the display changes.
 
 \paragraph{Polar-radian display when you wanted polar-degrees.} The
 last-used unit \enquote{wins}. If your last polar input was in radians, the
-sum will display in radians. Use \cmd{$\Rightarrow$DEG} after the sum
+sum will display in radians. Use \cmd{{\toAngle}DEG} after the sum
 to re-cast.
 
 \section{Seeing it all on the stack}
@@ -203,8 +203,8 @@ see \autoref{ch:programming}.)}}
 
 \begin{quote}\ttfamily
 0.5 $\bm{i}$ 0.75 ENTER       ; rectangular \\
-ENTER \cmd{{\to}POLAR} \cmd{$\Rightarrow$DEG} ; polar-deg copy on top \\
-ENTER \cmd{$\Rightarrow$RAD}            ; polar-rad copy on top \\
+ENTER \cmd{{\rightarrow}POLAR} \cmd{{\toAngle}DEG} ; polar-deg copy on top \\
+ENTER \cmd{{\toAngle}RAD}            ; polar-rad copy on top \\
 \end{quote}
 
 \noindent The stack now shows the same complex value three times in
@@ -228,7 +228,7 @@ adiabatic equation $A = \sqrt{I^2 t}/94$.
 \noindent\textbf{Engineering display setup} (R47):
 \begin{quote}\ttfamily
 DISP F5 SIG 3        ; 3 significant digits \\
-$\uparrow$ F2 CPX$j$ F4 CPXmul F6 MULT$\cdot$  ; complex format \enquote{1.234+j$\cdot$4.567} \\
+\uparrow F2 CPX$j$ F4 CPXmul F6 MULT$\cdot$  ; complex format \enquote{1.234+j$\cdot$4.567} \\
 TRG F1 DEG           ; angles in degrees \\
 CPX F5 RECT          ; rectangular output
 \end{quote}
@@ -253,7 +253,7 @@ $\to 1.497\;\Omega\;\measuredangle\;88.00°$.
 
 \textbf{Fault current at 33\,kV} ($I = (V/\sqrt{3})/(Z_s + Z_t)$):
 \begin{quote}\ttfamily
-RCL 'zs33'\quad +\quad 33 EEX 3 ENTER\quad 3 $\sqrt{x}$ $\div$\quad x$\rightleftarrows$y $\div$\quad |x|
+RCL 'zs33'\quad +\quad 33 EEX 3 ENTER\quad 3 $\sqrt{x}$ $\div$\quad x{\swap}y$\div$\quad |x|
 \end{quote}
 $\to 10\,670\,\text{A}$.
 
@@ -267,8 +267,8 @@ $\to 80.27\,\text{mm}^2$. Round up to the next standard cable:
 
 \paragraph{Key takeaways:}
 \begin{itemize}[leftmargin=*,nosep]
-\item Once a number is in complex notation, \cmd{{\to}POLAR} and
-\cmd{{\to}RECT} affect display only: internal storage is always
+\item Once a number is in complex notation, \cmd{{\rightarrow}POLAR} and
+\cmd{{\rightarrow}RECT} affect display only: internal storage is always
 rectangular.
 \item Calculations are correct regardless of display format; polar
 and rectangular can be mixed freely.
@@ -283,5 +283,5 @@ exercise \cmd{SIG} formatting.
 (C47 keystrokes for the same problem differ slightly. Consult
 App Note 001a for the side-by-side comparison, including the use of
 the C47 Prefix menu with multipliers \texttt{.k} and \texttt{.M}, and
-the alternative real-number formulation with \mcmd{{\to}R}/%
-\mcmd{{\to}P} when complex notation is not used.)
+the alternative real-number formulation with \mcmd{{\rightarrow}R}/%
+\mcmd{{\rightarrow}P} when complex notation is not used.)

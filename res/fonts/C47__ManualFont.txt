@@ -1,0 +1,10 @@
+C47__ManualFont change log:
+
+1. Docs(manual): Scalable versions of some arrows (+ swap)
+- Added hand drawn glyphs (the C47__StandardFont glyphs kept in the invisible back layer):
+  - arrowleft (U+2190)
+  - arrowup (U+2191)
+  - arrowright (U+2192)
+  - arrowdown (U+2193)
+  - swap (U+21c4)
+  - arrowdblright (U+21d2)

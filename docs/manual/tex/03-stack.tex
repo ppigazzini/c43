@@ -162,9 +162,9 @@ textbook does.
 negative exponent.
 \item \cmd{LASTx} (or \fcmd{LASTx}) recalls the value last consumed
 in $X$. This is your \enquote{oops, I needed that} button.
-\item \key{x$\rightleftarrows$y} swaps $X$ and $Y$ when an argument
+\item \key{x{\swap}y} swaps $X$ and $Y$ when an argument
 order needs adjusting.
-\item \pcmd{R$\downarrow$} cycles the stack downward; \gcmd{R$\uparrow$}
+\item \pcmd{R\downarrow} cycles the stack downward; \gcmd{R\uparrow}
 cycles upward.
 \end{itemize}
 
@@ -206,7 +206,7 @@ punctuation and Greek. This is all you need for now:
 \item \fcmd{PRGM}: enter program entry mode.
 \item \gmenu{P.FN} \mcmd{LBL} \fcmd{$\alpha$} \key{H}\key{W} \key{ENTER}: create
 a global label \texttt{HW}.
-\item \fcmd{$\alpha$}, input \texttt{H}, switch off \cmd{CAPS} (\gkey{F1} or \fkey{CASE DN}), type
+\item \fcmd{$\alpha$}, input \texttt{H}, switch off \cmd{CAPS} (\gkey{F1} or \fkey{\downarrow}), type
 \texttt{ello}, switch off alpha, type \screen{!} (via the
 \menu{$\alpha$Misc} menu), \key{ENTER}.
 \item Add an \cmd{AVIEW} step to display the alpha buffer.
@@ -240,7 +240,7 @@ stack keeps it there until it is wanted:
 \cmd{RCL} \texttt{‘a’} fetches the variable called \texttt{a}. You spell
 the name the way you spelled \texttt{Hello!} in
 \autoref{sec:hello-world} (press \fcmd{$\alpha$} at the prompt, type
-the letters, \gkey{F1} or \fkey{CASE DN} for lower case, \key{ENTER}), and the variable
+the letters, \gkey{F1} or \fkey{\downarrow} for lower case, \key{ENTER}), and the variable
 comes into existence when you store into it, so keying \texttt{4}
 \cmd{STO} \texttt{‘a’} before the run is what makes \(a=4\).
 \autoref{sec:tam} is the prompt, \autoref{ch:registers} the naming
@@ -281,8 +281,8 @@ familiar from HP-15C/HP-42S habits.
 \begin{figure}[ht]
 \centering
 \input{figures/r47-stack.tex}
-\caption{The R47 stack, classical 4-level and 8-level. \cmd{R$\downarrow$}
-rolls the stack down; \cmd{R$\uparrow$} rolls it up. \cmd{x$\rightleftarrows$y}
+\caption{The R47 stack, classical 4-level and 8-level. \cmd{R\downarrow}
+rolls the stack down; \cmd{R\uparrow} rolls it up. \cmd{x{\swap}y}
 swaps $X$ and $Y$. \cmd{LASTx} returns the value last consumed in $X$,
 which is always in register $L$.}
 \label{fig:stack}
@@ -324,7 +324,7 @@ The conservative choice. Reasons to stay at 4:
 subtle ways) on 8.
 \item The display shows the lower 4 registers anyway; with
 \flag{SSIZE4} the display shows the entire stack, which means
-\cmd{R$\downarrow$} cycles back to where you started after exactly
+\cmd{R\downarrow} cycles back to where you started after exactly
 four presses, a nice reassuring property.
 \item Lettered registers $A$--$D$ become independent storage, freeing
 you from the \enquote{did I just overwrite the stack?} worry.
@@ -414,7 +414,7 @@ named (from bottom to top): $X, Y, Z, T, A, B, C, D$. The bottom
 four are visible on the display in the usual way; the upper four
 (A--D) are out of view but accessible via \cmdi{RCL}{RCL\,A}--\cmdi{RCL}{RCL\,D},
 \cmdi{STO}{STO\,A}, and the \cmd{REGS} catalog. Pressing
-\gkey{$\uparrow$} (\cmd{REGS}) brings up the named-stack-register inspector.
+\gkey{\uparrow} (\cmd{REGS}) brings up the named-stack-register inspector.
 \end{sloppypar}
 
 On \flag{SSIZE4}, only $X, Y, Z, T$ exist; rolling the stack down
@@ -437,26 +437,26 @@ rather than lifting).
 \toprule
 \textbf{Key/Cmd} & \textbf{Effect} & \textbf{Where} \\
 \midrule
-\key{x$\rightleftarrows$y}    & swap $X$ and $Y$                                   & primary keyboard \\
-\key{R$\downarrow$}           & roll stack down (\,$X{\to}T$, $Y{\to}X$, \dots\,) & primary keyboard \\
-\gcmd{R$\uparrow$}           & roll stack up                                      & g-shifted \\
+\key{$x${\swap}$y$}    & swap $X$ and $Y$                                   & primary keyboard \\
+\key{R\downarrow}           & roll stack down (\,$X{\to}T$, $Y{\to}X$, \dots\,) & primary keyboard \\
+\gcmd{R\uparrow}           & roll stack up                                      & g-shifted \\
 \key{ENTER}                   & push $X$ (eRPN) or duplicate $X$ to $Y$ (classic) & primary keyboard \\
-\cmd{DROPx}                   & drop $X$, lift remainder down                       & double-press \key{$\leftarrow$}, or \menuat{STK}{F1} \\
-\cmd{CLX}                     & replace $X$ with $0$                                 & \key{$\leftarrow$} (depending on \flag{$\leftarrow$DROP}) \\
-\cmd{CLSTK}                   & clear all stack registers                            & long-press \key{$\leftarrow$}, or \menuat{CLR}{F6} \\
+\cmd{DROPx}                   & drop $X$, lift remainder down                       & double-press \key{\leftarrow}, or \menuat{STK}{F1} \\
+\cmd{CLX}                     & replace $X$ with $0$                                 & \key{\leftarrow} (depending on \flag{{\leftarrow}DROP}) \\
+\cmd{CLSTK}                   & clear all stack registers                            & long-press \key{\leftarrow}, or \menuat{CLR}{F6} \\
 \fcmd{LASTx}                  & recall last value consumed in $X$ (register $L$)    & f-shifted or \menu{STK} \\
 \cmd{NDROP}, \cmd{NDUP}, \cmd{NSWAP} & generalised drop/duplicate/swap of $n$ items & \menu{MULTSTK} menu \\
 \cmd{3DROP}, \cmd{3DUP}, \cmd{3SWAP}, \cmd{4SWAP} & shortcuts for triplet/quadruplet operations & \menu{MULTSTK} menu \\
-\mcmd{x$\rightleftarrows$}, \mcmd{y$\rightleftarrows$}, \mcmd{z$\rightleftarrows$}, \mcmd{t$\rightleftarrows$}\,\textit{var} & swap the named stack register with any of the others or with a stored variable & soft menu in \menu{STK} \\
-\mcmd{Re$\rightleftarrows$Im}     & swap the real and imaginary parts of a complex $X$ & \menu{CPX} menu \\
-\mcmd{R$\rightleftarrows$R}    & swap rows in the indexed matrix                    & matrix menu \\
-\mcmd{$\rightleftarrows$\,tzyx} (shuffle) & permute four stack registers per the given pattern: \texttt{tzyx} reverses them top-to-bottom & soft menu \\
+\mcmd{x\swap}, \mcmd{y\swap}, \mcmd{z\swap}, \mcmd{t\swap}\,\textit{var} & swap the named stack register with any of the others or with a stored variable & soft menu in \menu{STK} \\
+\mcmd{Re{\swap}Im}     & swap the real and imaginary parts of a complex $X$ & \menu{CPX} menu \\
+\mcmd{R{\swap}R}    & swap rows in the indexed matrix                    & matrix menu \\
+\mcmd{{\swap}\,tzyx} (shuffle) & permute four stack registers per the given pattern: \texttt{tzyx} reverses them top-to-bottom & soft menu \\
 \bottomrule
 \end{tabularx}
 
-\noindent The \key{$\leftarrow$} key behaves the same way on every
+\noindent The \key{\leftarrow} key behaves the same way on every
 layout, C47 and R47 alike: a single press is \cmd{CLX}, a double press
-is \cmd{DROPx}. Setting \flag{$\leftarrow$DROP} makes \cmd{DROPx} the
+is \cmd{DROPx}. Setting \flag{{\leftarrow}DROP} makes \cmd{DROPx} the
 single-press action instead. The flag is \texttt{CLEAR} by default.
 
 \subsection{LASTx as a safety net}
@@ -469,7 +469,7 @@ it is always available regardless of stack size.
 \begin{example}
 You computed $\sin(30^\circ)$ but forgot you were in radians, so
 \cmd{SIN} gave you $-0.988$ instead of $0.5$. Press \cmd{LASTx},
-\cmd{$\Rightarrow$DEG} (tag the recovered $30$ as degrees), \cmd{SIN},
+\cmd{{\toAngle}DEG} (tag the recovered $30$ as degrees), \cmd{SIN},
 result $0.5$. The original was never lost.
 \end{example}
 
@@ -492,11 +492,11 @@ the value of $X$ is written into the chosen slot. The
 \cmd{NDROP} and so on.
 
 To browse the entire register file (stack, lettered, and numbered),
-press \gkey{$\uparrow$} for \cmd{REGS}. Inside \cmd{REGS}, \key{.}
+press \gkey{\uparrow} for \cmd{REGS}. Inside \cmd{REGS}, \key{.}
 toggles between register and variable view, \key{R/S} toggles between
 contents and storage view, \key{RCL} recalls the highlighted item to
-$X$, and a letter or two-digit number jumps directly. \key{$\uparrow$}
-and \key{$\downarrow$} move ten lines at a time.
+$X$, and a letter or two-digit number jumps directly. \key{\uparrow}
+and \key{\downarrow} move ten lines at a time.
 
 \subsection{Save and restore the entire stack as a unit}
 
@@ -545,7 +545,7 @@ In a program, the stack-lift behaviour matters more than during
 manual entry, because programs frequently push values without an
 \pcmd{ENTER}. The HP-style convention is: \emph{numeric literals
 written in a program lift the stack}; \emph{stack operations like
-\cmd{ENTER}, \cmd{CLX}, \cmd{R$\downarrow$} are stack-neutral or
+\cmd{ENTER}, \cmd{CLX}, \cmd{R\downarrow} are stack-neutral or
 explicitly drop}.
 
 The flag \flag{ASLIFT} is the master switch and is internally managed.
