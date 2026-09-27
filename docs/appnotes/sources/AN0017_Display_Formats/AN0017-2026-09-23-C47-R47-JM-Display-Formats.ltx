@@ -617,7 +617,7 @@
         6 & \mkey{$\lfloor x\rfloor$} & floor \\
     \end{ftable}
 
-    The factory settings are \cmd{RM}~0, half even, and \cmd{DRM}~1, half up.
+    The factory settings are \cmd{RM}~\mkey{½E}, half even, and \cmd{DRM}~\mkey{½↑}, half up.
 
     \textbf{Setting them.} Press \fkey{MODE}, \key{$\uparrow$} for page 2, then \fmkey{RMODES}. The \menu{RMODES} menu, \fr{fig:rmodes}, has two soft
     keys, \mkey{DRM} for the display and \mkey{RM} for results, and each label shows the mode in use. Each key opens a menu of the seven modes.
@@ -627,38 +627,38 @@
     key opens, the Radio button selection on half up.}{fig:drmmenu}
 
     A key sets its mode and confirms it on the X line. The other mode is left alone: \mkey{→0←} on the menu \mkey{DRM} opens, after 2~\cmd{RM},
-    gives \cmd{DRM}~4 and leaves \cmd{RM}~2. \fr{fig:drm0} and \fr{fig:drmti} show \mkey{½E} pressed.
+    gives \cmd{DRM}~\mkey{→0←} and leaves \cmd{RM}~\mkey{½↓}. \fr{fig:drm0} and \fr{fig:drmti} show \mkey{½E} pressed.
 
     \xpair{rm-drmode0}{\mkey{½E} pressed: the Radio button selection moves to half even.}{fig:drm0}{rm-ti}{\mkey{½E} pressed: the X line confirms the
     mode.}{fig:drmti}
 
     From the stack or a program, $n$~\cmd{DRM} and $n$~\cmd{RM} take the mode from \reg{X}, and \cmd{DRM\#} and \cmd{RM\#} return it.
 
-    \textbf{DRM on the display.} 2.345 is exactly half way between 2.34 and 2.35. Under \cmd{FIX}~2 it shows \dv{2.34} at \cmd{DRM}~0,
-    \fr{fig:fixd0}, and \dv{2.35} at \cmd{DRM}~1, \fr{fig:fixd1}. Table~\ref{tab:drm} gives four values in all seven modes.
+    \textbf{DRM on the display.} 2.345 is exactly half way between 2.34 and 2.35. Under \cmd{FIX}~2 it shows \dv{2.34} at \cmd{DRM}~\mkey{½E},
+    \fr{fig:fixd0}, and \dv{2.35} at \cmd{DRM}~\mkey{½↑}, \fr{fig:fixd1}. Table~\ref{tab:drm} gives four values in all seven modes.
 
-    \xpair{rm-fix2-d0-a}{2.345 under \cmd{FIX}~2, \cmd{DRM}~0, half even.}{fig:fixd0}{rm-fix2-d1-a}{2.345 under \cmd{FIX}~2, \cmd{DRM}~1, half
+    \xpair{rm-fix2-d0-a}{2.345 under \cmd{FIX}~2, \cmd{DRM}~\mkey{½E}, half even.}{fig:fixd0}{rm-fix2-d1-a}{2.345 under \cmd{FIX}~2, \cmd{DRM}~\mkey{½↑}, half
     up.}{fig:fixd1}
 
     \begin{ftable}{@{}c l r r r r@{}}{Four values under \cmd{FIX}~2, in each display rounding mode.}{tab:drm}
         \hd{DRM} & \hd{Mode} & \hd{2.345} & \hd{$-$2.345} & \hd{0.125} & \hd{2.3451} \\ \midrule
-        0 & half even      & \dv{2.34} & \dv{-2.34} & \dv{0.12} & \dv{2.35} \\
-        1 & half up        & \dv{2.35} & \dv{-2.35} & \dv{0.13} & \dv{2.35} \\
-        2 & half down      & \dv{2.34} & \dv{-2.34} & \dv{0.12} & \dv{2.35} \\
-        3 & away from zero & \dv{2.35} & \dv{-2.35} & \dv{0.13} & \dv{2.35} \\
-        4 & towards zero   & \dv{2.34} & \dv{-2.34} & \dv{0.12} & \dv{2.34} \\
-        5 & ceiling        & \dv{2.35} & \dv{-2.34} & \dv{0.13} & \dv{2.35} \\
-        6 & floor          & \dv{2.34} & \dv{-2.35} & \dv{0.12} & \dv{2.34} \\
+        \mkey{½E} & half even      & \dv{2.34} & \dv{-2.34} & \dv{0.12} & \dv{2.35} \\
+        \mkey{½↑} & half up        & \dv{2.35} & \dv{-2.35} & \dv{0.13} & \dv{2.35} \\
+        \mkey{½↓} & half down      & \dv{2.34} & \dv{-2.34} & \dv{0.12} & \dv{2.35} \\
+        \mkey{←0→} & away from zero & \dv{2.35} & \dv{-2.35} & \dv{0.13} & \dv{2.35} \\
+        \mkey{→0←} & towards zero   & \dv{2.34} & \dv{-2.34} & \dv{0.12} & \dv{2.34} \\
+        \mkey{$\lceil x\rceil$} & ceiling        & \dv{2.35} & \dv{-2.34} & \dv{0.13} & \dv{2.35} \\
+        \mkey{$\lfloor x\rfloor$} & floor          & \dv{2.34} & \dv{-2.35} & \dv{0.12} & \dv{2.34} \\
     \end{ftable}
 
-    The display changes and the register does not: at \cmd{DRM}~0, \reg{X} still contains 2.345.
-    The \cmd{SIG}~3 (\flag{SIG0} set) example of Section~\ref{sigset} is a tie too: 12\,345 shows \dv{12\,350.} at \cmd{DRM}~1 and \dv{12\,340.} at \cmd{DRM}~0.
+    The display changes and the register does not: at \cmd{DRM}~\mkey{½E}, \reg{X} still contains 2.345.
+    The \cmd{SIG}~3 (\flag{SIG0} set) example of Section~\ref{sigset} is a tie too: 12\,345 shows \dv{12\,350.} at \cmd{DRM}~\mkey{½↑} and \dv{12\,340.} at \cmd{DRM}~\mkey{½E}.
 
-    \textbf{RM on the result.} $2 \div 3$ gives 0.666\ldots667 at \cmd{RM}~0 with \cmd{DRM}~4, and 0.666\ldots666 at \cmd{RM}~4 with \cmd{DRM}~1,
+    \textbf{RM on the result.} $2 \div 3$ gives 0.666\ldots667 at \cmd{RM}~\mkey{½E} with \cmd{DRM}~\mkey{→0←}, and 0.666\ldots666 at \cmd{RM}~\mkey{→0←} with \cmd{DRM}~\mkey{½↑},
     34 digits each.
 
     \textbf{ROUND.} \cmd{ROUND} rounds \reg{X} to the digits shown, so it follows \cmd{DRM}; a time follows the time line, Section~\ref{time}.
-    Under \cmd{FIX}~2, 2.345 \cmd{ROUND} gives 2.34 at \cmd{DRM}~0 with \cmd{RM}~4, and 2.35 at \cmd{DRM}~1 with \cmd{RM}~0.
+    Under \cmd{FIX}~2, 2.345 \cmd{ROUND} gives 2.34 at \cmd{DRM}~\mkey{½E} with \cmd{RM}~\mkey{→0←}, and 2.35 at \cmd{DRM}~\mkey{½↑} with \cmd{RM}~\mkey{½E}.
 
     \begin{authornote}
     Not a bug: this section is new in this issue. Every statement in it is measured on the \fwnew, and \file{screens/scripts/rmodes.sh} gives the
@@ -680,10 +680,10 @@
         \item A result one unit from the exact value, on either side of it, is within the rule. A result further away is a fault.
     \end{itemize}
 
-    \textbf{The square root.} The square root of 1.000\,000\,000\,000\,000\,000\,000\,000\,000\,000\,002 at \cmd{RM}~4, towards zero, shows the two
+    \textbf{The square root.} The square root of 1.000\,000\,000\,000\,000\,000\,000\,000\,000\,000\,002 with \cmd{RM}~\mkey{→0←} shows the two
     roundings. Table~\ref{tab:sqrt} gives each step.
 
-    \begin{ftable}{@{}l l@{}}{The square root of 1.000\ldots002 at \cmd{RM}~4, towards zero. The bar follows the 34th digit.}{tab:sqrt}
+    \begin{ftable}{@{}l l@{}}{The square root of 1.000\ldots002 with \cmd{RM}~\protect\mkey{→0←}. The bar follows the 34th digit.}{tab:sqrt}
         \hd{Step} & \hd{Value} \\ \midrule
         the exact value                   & 1.000\,000\,000\,000\,000\,000\,000\,000\,000\,000\,000\,$|$\,999\,99\ldots \\
         half even at 39 digits            & 1.000\,000\,000\,000\,000\,000\,000\,000\,000\,000\,001\,$|$\,000\,00 \\
@@ -700,20 +700,21 @@
     requiring it \cite{IEEE754}. The calculator keeps exact rounding for the four operations and takes the square root with the functions.
 
     \begin{authornote}
-    A bug on the \fwnew: \cmd{RM} does not reach $+$, $-$, $\times$ and $\div$ of two real numbers, which round half even whatever \cmd{RM} is. 2.0 $\div$
-    3.0 at \cmd{RM}~4 gives 0.666\ldots667, where 2 $\div$ 3 of two integers gives 0.666\ldots666. MR~1830 sets the 34-digit rounding from \cmd{RM}, and on
-    its tip each of the four operations below is rounded once. The square root is measured on both. The column rounded once is computed with Python
-    \texttt{decimal} at 200 digits.
+    A bug on the \fwnew\ up to \texttt{abc558ceb}, repaired: \cmd{RM} did not reach $+$, $-$, $\times$ and $\div$ of two real numbers, which rounded half
+    even whatever \cmd{RM} was. 2.0 $\div$ 3.0 with \cmd{RM}~\mkey{→0←} gave 0.666\ldots667, where 2 $\div$ 3 of two integers gives 0.666\ldots666. MR~1830's
+    \texttt{e7053b70b}, taken as \texttt{2909e3b61} with the follow-up \texttt{2468c4309}, sets the 34-digit rounding from \cmd{RM}. Measured on
+    \texttt{eace5c9c4}: 2.0 $\div$ 3.0 with \cmd{RM}~\mkey{→0←} gives 0.666\ldots666, and each of the four operations below is rounded once. The square root is
+    rounded twice before and after, Table~\ref{tab:sqrt}. The column rounded once is computed with Python \texttt{decimal} at 200 digits.
 
     \smallskip
     {\footnotesize
     \begin{tabular}{@{}l c l l l@{}}
-        \hd{Case} & \hd{RM} & \hd{Rounded once} & \hd{MR 1830 tip} & \hd{\fwnew} \\ \midrule
-        $1.000\ldots001^2$         & 5 & 1.000\ldots003 & 1.000\ldots003 & 1.000\ldots002 \\
-        $1.0 \div 1.000\ldots001$  & 5 & 0.999\ldots991 & 0.999\ldots991 & 0.999\ldots990 \\
-        $1.0 + 10^{-50}$           & 5 & 1.000\ldots001 & 1.000\ldots001 & 1.000\ldots000 \\
-        $1.0 - 10^{-50}$           & 4 & 0.999\ldots999 & 0.999\ldots999 & 1.000\ldots000 \\
-        $\sqrt{1.000\ldots002}$    & 4 & 1.000\ldots000 & 1.000\ldots001 & 1.000\ldots001 \\
+        \hd{Case} & \hd{RM} & \hd{Rounded once} & \hd{5328d1461} & \hd{eace5c9c4} \\ \midrule
+        $1.000\ldots001^2$         & \mkey{$\lceil x\rceil$} & 1.000\ldots003 & 1.000\ldots002 & 1.000\ldots003 \\
+        $1.0 \div 1.000\ldots001$  & \mkey{$\lceil x\rceil$} & 0.999\ldots991 & 0.999\ldots990 & 0.999\ldots991 \\
+        $1.0 + 10^{-50}$           & \mkey{$\lceil x\rceil$} & 1.000\ldots001 & 1.000\ldots000 & 1.000\ldots001 \\
+        $1.0 - 10^{-50}$           & \mkey{→0←} & 0.999\ldots999 & 1.000\ldots000 & 0.999\ldots999 \\
+        $\sqrt{1.000\ldots002}$    & \mkey{→0←} & 1.000\ldots000 & 1.000\ldots001 & 1.000\ldots001 \\
     \end{tabular}}
     \end{authornote}
 
@@ -751,24 +752,24 @@
     \cmd{RSD}~$n$ rounds \reg{X} to $n$ significant digits, and \cmd{RDP}~$n$ rounds it to $n$ decimal places. Both change the number in the register,
     whatever the display shows, and both round with \cmd{RM}, not with \cmd{DRM}.
 
-    2.345 \cmd{RSD}~3 and 0.125 \cmd{RDP}~2 are ties. At \cmd{RM}~0 with \cmd{DRM}~1, half up, set, both are rounded half even, \fr{fig:rsd0} and
-    \fr{fig:rdp0}. At \cmd{RM}~1 with \cmd{DRM}~0, half even, set, both are rounded half up, \fr{fig:rsd1} and \fr{fig:rdp1}. The X line keeps the
+    2.345 \cmd{RSD}~3 and 0.125 \cmd{RDP}~2 are ties. At \cmd{RM}~\mkey{½E} with \cmd{DRM}~\mkey{½↑}, half up, set, both are rounded half even, \fr{fig:rsd0} and
+    \fr{fig:rdp0}. At \cmd{RM}~\mkey{½↑} with \cmd{DRM}~\mkey{½E}, half even, set, both are rounded half up, \fr{fig:rsd1} and \fr{fig:rdp1}. The X line keeps the
     message of \cmd{RM} on its left.
 
-    \xpair{rsd-rm0}{2.345 \cmd{RSD}~3 at \cmd{RM}~0, \cmd{DRM}~1: \dv{2.34}.}{fig:rsd0}{rsd-rm1}{2.345 \cmd{RSD}~3 at \cmd{RM}~1, \cmd{DRM}~0:
+    \xpair{rsd-rm0}{2.345 \cmd{RSD}~3 at \cmd{RM}~\mkey{½E}, \cmd{DRM}~\mkey{½↑}: \dv{2.34}.}{fig:rsd0}{rsd-rm1}{2.345 \cmd{RSD}~3 at \cmd{RM}~\mkey{½↑}, \cmd{DRM}~\mkey{½E}:
     \dv{2.35}.}{fig:rsd1}
 
-    \xpair{rdp-rm0}{0.125 \cmd{RDP}~2 at \cmd{RM}~0, \cmd{DRM}~1: \dv{0.12}.}{fig:rdp0}{rdp-rm1}{0.125 \cmd{RDP}~2 at \cmd{RM}~1, \cmd{DRM}~0:
+    \xpair{rdp-rm0}{0.125 \cmd{RDP}~2 at \cmd{RM}~\mkey{½E}, \cmd{DRM}~\mkey{½↑}: \dv{0.12}.}{fig:rdp0}{rdp-rm1}{0.125 \cmd{RDP}~2 at \cmd{RM}~\mkey{½↑}, \cmd{DRM}~\mkey{½E}:
     \dv{0.13}.}{fig:rdp1}
 
     \begin{ftable}{@{}c c r r r@{}}{\cmd{RSD} and \cmd{RDP} at a tie, \cmd{RM} and \cmd{DRM} set apart: the value left in \reg{X}.}{tab:rsd}
         \hd{RM} & \hd{DRM} & \hd{2.345 RSD 3} & \hd{$-$2.345 RSD 3} & \hd{0.125 RDP 2} \\ \midrule
-        0 & 0 & 2.34 & $-$2.34 & 0.12 \\
-        0 & 1 & 2.34 & $-$2.34 & 0.12 \\
-        1 & 0 & 2.35 & $-$2.35 & 0.13 \\
-        1 & 1 & 2.35 & $-$2.35 & 0.13 \\
-        4 & 0 & 2.34 & $-$2.34 & 0.12 \\
-        4 & 1 & 2.34 & $-$2.34 & 0.12 \\
+        \mkey{½E} & \mkey{½E} & 2.34 & $-$2.34 & 0.12 \\
+        \mkey{½E} & \mkey{½↑} & 2.34 & $-$2.34 & 0.12 \\
+        \mkey{½↑} & \mkey{½E} & 2.35 & $-$2.35 & 0.13 \\
+        \mkey{½↑} & \mkey{½↑} & 2.35 & $-$2.35 & 0.13 \\
+        \mkey{→0←} & \mkey{½E} & 2.34 & $-$2.34 & 0.12 \\
+        \mkey{→0←} & \mkey{½↑} & 2.34 & $-$2.34 & 0.12 \\
     \end{ftable}
 
 % ===================================================================================================
@@ -784,27 +785,27 @@
         \item Both round with \cmd{RM}, not with \cmd{DRM}, in the 1000-digit mantissa as well.
     \end{itemize}
 
-    2.345 \cmd{X→XFN} \cmd{XRSD}~3 and $1 \div 8$ \cmd{XRDP}~2 are ties. At \cmd{RM}~0 with \cmd{DRM}~1 they are rounded half even, \fr{fig:xrsd0}
-    and \fr{fig:xrdp0}. At \cmd{RM}~1 with \cmd{DRM}~0 they are rounded half up, \fr{fig:xrsd1} and \fr{fig:xrdp1}. Each picture is the X line after \cmd{×} and
+    2.345 \cmd{X→XFN} \cmd{XRSD}~3 and $1 \div 8$ \cmd{XRDP}~2 are ties. At \cmd{RM}~\mkey{½E} with \cmd{DRM}~\mkey{½↑} they are rounded half even, \fr{fig:xrsd0}
+    and \fr{fig:xrdp0}. At \cmd{RM}~\mkey{½↑} with \cmd{DRM}~\mkey{½E} they are rounded half up, \fr{fig:xrsd1} and \fr{fig:xrdp1}. Each picture is the X line after \cmd{×} and
     \cmd{+}.
 
-    \xpair{xrsd-rm0}{\cmd{XRSD}~3 of 2.345 at \cmd{RM}~0, \cmd{DRM}~1: \dv{2.34}.}{fig:xrsd0}{xrsd-rm1}{\cmd{XRSD}~3 of 2.345 at \cmd{RM}~1,
-    \cmd{DRM}~0: \dv{2.35}.}{fig:xrsd1}
+    \xpair{xrsd-rm0}{\cmd{XRSD}~3 of 2.345 at \cmd{RM}~\mkey{½E}, \cmd{DRM}~\mkey{½↑}: \dv{2.34}.}{fig:xrsd0}{xrsd-rm1}{\cmd{XRSD}~3 of 2.345 at \cmd{RM}~\mkey{½↑},
+    \cmd{DRM}~\mkey{½E}: \dv{2.35}.}{fig:xrsd1}
 
-    \xpair{xrdp-rm0}{\cmd{XRDP}~2 of $1\div8$ at \cmd{RM}~0, \cmd{DRM}~1: \dv{0.12}.}{fig:xrdp0}{xrdp-rm1}{\cmd{XRDP}~2 of $1\div8$ at \cmd{RM}~1,
-    \cmd{DRM}~0: \dv{0.13}.}{fig:xrdp1}
+    \xpair{xrdp-rm0}{\cmd{XRDP}~2 of $1\div8$ at \cmd{RM}~\mkey{½E}, \cmd{DRM}~\mkey{½↑}: \dv{0.12}.}{fig:xrdp0}{xrdp-rm1}{\cmd{XRDP}~2 of $1\div8$ at \cmd{RM}~\mkey{½↑},
+    \cmd{DRM}~\mkey{½E}: \dv{0.13}.}{fig:xrdp1}
 
     A tie beyond the 34 digits of a real is rounded the same way. The 40-digit integer $L = 1\,234\ldots567\,845$, made a composite with
     \cmd{X→XFN}, has its mantissa in \reg{Y}. \cmd{XRSD}~39 rounds it to 39 digits, and $L \div 1000$ \cmd{XRDP}~2 rounds it to two decimals.
 
     \begin{ftable}{@{}c c l l@{}}{A tie in the mantissa: \reg{Y} after the rounding, \cmd{RM} and \cmd{DRM} set apart.}{tab:xrsd}
         \hd{RM} & \hd{DRM} & \hd{$L$ XRSD 39} & \hd{$L \div 1000$ XRDP 2} \\ \midrule
-        0 & 0 & \ldots 456\,784 & \ldots 456\,784 \\
-        0 & 1 & \ldots 456\,784 & \ldots 456\,784 \\
-        1 & 0 & \ldots 456\,785 & \ldots 456\,785 \\
-        1 & 1 & \ldots 456\,785 & \ldots 456\,785 \\
-        4 & 0 & \ldots 456\,784 & \ldots 456\,784 \\
-        4 & 1 & \ldots 456\,784 & \ldots 456\,784 \\
+        \mkey{½E} & \mkey{½E} & \ldots 456\,784 & \ldots 456\,784 \\
+        \mkey{½E} & \mkey{½↑} & \ldots 456\,784 & \ldots 456\,784 \\
+        \mkey{½↑} & \mkey{½E} & \ldots 456\,785 & \ldots 456\,785 \\
+        \mkey{½↑} & \mkey{½↑} & \ldots 456\,785 & \ldots 456\,785 \\
+        \mkey{→0←} & \mkey{½E} & \ldots 456\,784 & \ldots 456\,784 \\
+        \mkey{→0←} & \mkey{½↑} & \ldots 456\,784 & \ldots 456\,784 \\
     \end{ftable}
 
     \textbf{51-digit arithmetic.} \cmd{XRSD}~51 after every step simulates a calculator that works to 51 digits, as Application Note 16 does to show
@@ -835,7 +836,7 @@
     Not a bug: Sections~\ref{rsd} and~\ref{xrsd} are new in this issue. Every statement in them is measured on the \fwnew, and
     \file{screens/scripts/rsdrdp.sh} and \file{screens/scripts/xfn51.sh} give the readings. The code route, \cmd{XRSD} and \cmd{XRDP} through the
     functions that take the global \cmd{RM} with the XFN output contexts fixed at half up, was checked by these ties and not taken from the code: at
-    \cmd{RM}~0 the tie goes to the even digit, which a fixed half up would not give.
+    \cmd{RM}~\mkey{½E} the tie goes to the even digit, which a fixed half up would not give.
     \end{authornote}
 
 % ===================================================================================================

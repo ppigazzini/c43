@@ -19,10 +19,10 @@ measured on that build in the simulator or the test suite unless the line states
 - **Step 2**, `5774eeb30`, makes the display round by DRM. Two helpers in `display.c` replace the hand-coded half-up tests. DM42 flash goes from 690040 to 690008
   bytes, 32 fewer.
 - **The factory setting shows what master shows.** DRM resets to 1, half up, the rule master uses at every display site. On master `3244db3bd` the 17 DRM corpus
-  files give 14939 of 14939 correct at DRM 1 with RM 1. With the RM 0 of the file headers, 282 differ, and every one is SIG with SIG0 set at a tie: master rounds
+  files give 14939 of 14939 correct at DRM ½↑ with RM ½↑. With the RM ½E of the file headers, 282 differ, and every one is SIG with SIG0 set at a tie: master rounds
   that one format by RM, half even at reset, and step 2 rounds it by DRM like every other format. That is the only change at the factory setting, and it is
   intended.
-- **Every mode is right.** At step 2 the suite gives 79999 of 79999 correct, and 263074 display strings under DRM 0 to 6 agree with an independent computation.
+- **Every mode is right.** At step 2 the suite gives 79999 of 79999 correct, and 263074 display strings under all seven DRM modes agree with an independent computation.
 - **Every test can fail.** Each corpus file was run against a build with one rounding rule broken on purpose, and failed.
 - **Rounding twice gives wrong digits, and every such route is to be repaired.** A value rounded at one digit and then again at a later, shorter digit can
   end on a digit that one rounding of the exact value never gives: 0.2449 is 0.245 at three places and 0.25 at two, where one rounding gives 0.24. Nine
@@ -74,22 +74,22 @@ them. `config.c:964` `fnRoundingMode` would set `ctxtReal34.round` from RM and h
 It rounds the result to 34 digits, or to the SDIGS digit count when SDIGS is set, with `roundToSignificantDigits`, and so by RM. Division stores its quotient
 that way (`division.c:388` and the lines like it), and so do about 40 other files, TVM, SOLVE and the integrator among them.
 
-Table 1. Results under RM 0 to 6 at step 2, against an independent 80-digit computation rounded once to 34 digits in the same mode. One unit in the 34th digit
+Table 1. Results under all seven RM modes at step 2, against an independent 80-digit computation rounded once to 34 digits in the same mode. One unit in the 34th digit
 is written 1 ulp.
 
-| Operation                             | What RM does                                                                                                                                                     |
-|---------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| 2 ÷ 3, 1 ÷ 3, √2                      | only the 34th digit moves, and every result equals the reference in its mode                                                                                     |
-| TVM, solve PMT                        | only the 34th digit moves; every result equals the reference                                                                                                     |
-| ∫ 1/x from 1 to 2, default ACC        | only the 34th digit moves; 1 ulp high at RM 3 and 5, equal to the reference in the other five                                                                    |
-| SOLVE, x² − 2 and x³ − x − 1          | the result is the same 34 digits under every RM; 1 ulp below the reference at RM 3 and 5                                                                         |
-| TVM, solve i%                         | the result is the same 34 digits under every RM, 0.6259557273970892083170000586410062; the true value rounds to …0626, so it is 1 ulp low at RM 0, 1, 2, 3 and 5 |
-| complex solver `cpxSlvˣᵧ`, x² + 1     | RM 0, 1, 2 give 0 − i0.9999999999999999999999999999999999; RM 4 gives −i exactly; **RM 5 and 6 give the other root, +i**                                         |
-| complex solver `cpxSlvˣᵧ`, x⁵ − x + 1 | 1 to 2 ulp from the reference under every RM; **RM 5 and 6 give the conjugate root**                                                                             |
+| Operation                             | What RM does                                                                                                                                                            |
+|---------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| 2 ÷ 3, 1 ÷ 3, √2                      | only the 34th digit moves, and every result equals the reference in its mode                                                                                            |
+| TVM, solve PMT                        | only the 34th digit moves; every result equals the reference                                                                                                            |
+| ∫ 1/x from 1 to 2, default ACC        | only the 34th digit moves; 1 ulp high at RM ←0→ and ⌈x⌉, equal to the reference in the other five                                                                       |
+| SOLVE, x² − 2 and x³ − x − 1          | the result is the same 34 digits under every RM; 1 ulp below the reference at RM ←0→ and ⌈x⌉                                                                            |
+| TVM, solve i%                         | the result is the same 34 digits under every RM, 0.6259557273970892083170000586410062; the true value rounds to …0626, so it is 1 ulp low at RM ½E, ½↑, ½↓, ←0→ and ⌈x⌉ |
+| complex solver `cpxSlvˣᵧ`, x² + 1     | RM ½E, ½↑, ½↓ give 0 − i0.9999999999999999999999999999999999; RM →0← gives −i exactly; **RM ⌈x⌉ and ⌊x⌋ give the other root, +i**                                       |
+| complex solver `cpxSlvˣᵧ`, x⁵ − x + 1 | 1 to 2 ulp from the reference under every RM; **RM ⌈x⌉ and ⌊x⌋ give the conjugate root**                                                                                |
 
 - **Division, the functions, TVM PMT and the integrator:** RM reaches the last digit and nothing else. That is one rounding of the result in the chosen mode.
 - **SOLVE and the TVM i% solve:** the result is taken from the iteration and is not rounded again, so RM does not reach it.
-- **The complex solver:** RM changes more than the last digit. Under RM 5 and 6 it converges to a different root. The mechanism is not established. It is
+- **The complex solver:** RM changes more than the last digit. Under RM ⌈x⌉ and ⌊x⌋ it converges to a different root. The mechanism is not established. It is
   recorded as S1 in section 7. Table 1 is master and step 2; since the solver repair every RM gives the same root, 1 ulp from the correctly rounded one.
 - **The TVM i% solve** is 1 ulp from the correctly rounded value at the factory setting. Recorded as S2, relaxed under Q4 point 4.
 
@@ -110,7 +110,7 @@ store of a value into a register rounded once, by RM, and so exact. Points 4 and
    that value and not the exact one, and keeps a digit that one rounding of the exact value does not give.
    - **The case**, measured on Display-Rounding `5328d1461` and on the MR 1830 tip `053df902a` alike: √1.000000000000000000000000000000002 is
      1.000000000000000000000000000000000|99999 99999…, the bar after the 34th digit. Half even at 39 digits gives 1.000000000000000000000000000000001|00000.
-     RM 4, towards zero, then keeps …001. One rounding of the exact value gives …000.
+     With RM set to towards zero, the store then keeps …001. One rounding of the exact value gives …000.
    - **Why it stays within 1 ulp.** decNumber rounds the square root correctly at 39 digits, so the 39-digit value is within half a unit of the 39th digit and
      cannot move past a 34-digit step. The stored result is one of the two 34-digit numbers either side of the exact value.
    - **Why no shared rounder repairs it.** The store receives the 39-digit value, not the side of the exact value it was rounded from, and a function computed
@@ -124,20 +124,23 @@ store of a value into a register rounded once, by RM, and so exact. Points 4 and
 5. **+ − × ÷ of two reals, and the store, are rounded once. Agreed 2026-09-27.** Each is one decNumber operation at 34 digits in `ctxtReal34`, which MR 1830
    sets from RM (`setRoundingMode`, section 10). One operation rounds once, so the result is the exact value rounded by RM. Table 1a gives the cases, each built
    so that rounding twice lands on another digit; the expected values are Python `decimal` at 200 digits, rounded once and twice.
-   - **Display-Rounding before the MR 1830 merge.** RM does not reach the four operations on two reals: `fnSetRoundingMode` sets `roundingMode` and leaves
-     `ctxtReal34` at half even (`config.c:772`, `1967`). Measured: 2.0 ÷ 3.0 at RM 4 gives …667, where 2 ÷ 3 of two integers gives …666. The merge repairs it.
+   - **Display-Rounding up to `abc558ceb`.** RM did not reach the four operations on two reals: `fnSetRoundingMode` set `roundingMode` and left
+     `ctxtReal34` at half even (`config.c:772`, `1967`). Measured: 2.0 ÷ 3.0 with RM towards zero gave …667, where 2 ÷ 3 of two integers gives …666. Repaired by
+     `2909e3b61`, MR 1830's `e7053b70b` taken onto Display-Rounding, and `2468c4309`, section 15.2. Measured on `eace5c9c4`: 2.0 ÷ 3.0 with RM towards zero gives …666.
    - **One operation only.** A command that chains several 34-digit operations rounds each of them by RM; section 13 gives the question this leaves.
 
-Table 1a. One operation under RM, on the MR 1830 tip `053df902a` and on Display-Rounding `5328d1461`.
+Table 1a. One operation under RM, on the MR 1830 tip `053df902a` and on Display-Rounding before the repair, `5328d1461`, and after it, `eace5c9c4`.
 
-| Case              | RM  | Rounded once, correct | Rounded twice | MR 1830 tip | Display-Rounding |
-|-------------------|-----|-----------------------|---------------|-------------|------------------|
-| 1.000…001²        | 5   | 1.000…003             | 1.000…002     | 1.000…003   | 1.000…002        |
-| 1.0 ÷ 1.000…001   | 5   | 0.999…991             | 0.999…990     | 0.999…991   | 0.999…990        |
-| 1.0 + 1E-50       | 5   | 1.000…001             | 1.000…000     | 1.000…001   | 1.000…000        |
-| 1.0 − 1E-50       | 4   | 0.999…999             | 1.000…000     | 0.999…999   | 1.000…000        |
-| integer 1 + 1E-50 | 5   | 1.000…001             | 1.000…000     | 1.000…001   | 1.000…000        |
-| √1.000…002        | 4   | 1.000…000             | 1.000…001     | 1.000…001   | 1.000…001        |
+| Case              | RM           | Rounded once, correct | Rounded twice | MR 1830 tip | `5328d1461` | `eace5c9c4` |
+|-------------------|--------------|-----------------------|---------------|-------------|-------------|-------------|
+| 1.000…001²        | ceiling      | 1.000…003             | 1.000…002     | 1.000…003   | 1.000…002   | 1.000…003   |
+| 1.0 ÷ 1.000…001   | ceiling      | 0.999…991             | 0.999…990     | 0.999…991   | 0.999…990   | 0.999…991   |
+| 1.0 + 1E-50       | ceiling      | 1.000…001             | 1.000…000     | 1.000…001   | 1.000…000   | 1.000…001   |
+| 1.0 − 1E-50       | towards zero | 0.999…999             | 1.000…000     | 0.999…999   | 1.000…000   | 0.999…999   |
+| integer 1 + 1E-50 | ceiling      | 1.000…001             | 1.000…000     | 1.000…001   | 1.000…000   | 1.000…000   |
+| √1.000…002        | towards zero | 1.000…000             | 1.000…001     | 1.000…001   | 1.000…001   | 1.000…001   |
+
+Integer + real on `eace5c9c4` is rounded twice, 1 ulp from the exact value, which point 4 allows; the MR 1830 tip rounds it once.
 
 Every number written 1.000…d or 0.999…d has 34 digits: 1.000…001 is 1.000000000000000000000000000000001 and 0.999…991 is 0.9999999999999999999999999999999991.
 
@@ -188,10 +191,10 @@ and groups A and D to J are fixed: no setting reaches them.
 
 Two numerical routines reach RM through `roundToSignificantDigits`. Both were measured at step 2, whose code is master's here:
 
-- `normal.c:366`, the start value of the normal quantile. The inverse normal at seven probabilities under RM 0 to 6 moves only in the 34th digit, and all 98
+- `normal.c:366`, the start value of the normal quantile. The inverse normal at seven probabilities under all seven RM modes moves only in the 34th digit, and all 98
   readings equal an independent 80-digit computation rounded once in that mode. No effect of the start value was seen.
 - `tvm.c:1483`, the HP-12C periodic rate, rounded to 10 digits. In HP-12C mode it changes an AMORT result: PV 1E13, PMT −7E10, 7.75 %, 12 payments a year,
-  periods 1 to 12 give a balance of 9932640711504.09 at RM 0, 4 and 6 and 9932640711628.08 at RM 3 and 5; ΣINT and ΣPRN move with it. PV 100000 and PMT
+  periods 1 to 12 give a balance of 9932640711504.09 at RM ½E, →0← and ⌊x⌋ and 9932640711628.08 at RM ←0→ and ⌈x⌉; ΣINT and ΣPRN move with it. PV 100000 and PMT
   −716.41 show no change. **Reasoned:** the split follows 7.75/1200 = 0.006458333333|33… being cut at the tenth digit or raised. Decided: the HP-12C mode takes a
   fixed mode, section 8.
 
@@ -228,8 +231,8 @@ Step 1 is commit `7ea28cdeb`. It is in step 2 unchanged, and in `ae75880a9` merg
   right after `DRM` and `DRM#`. The captures of the DRM and RM routes are byte identical, so the message does not state which mode was set. TIs 153 and 154
   (`defines.h:1972-1973`) against RM's 149 and 150.
 - **Where it shows.** INFO has `DRM₁` and `DRM#` beside `RM₀` and `RM#`. The status screen has a line `DRM=` under `RM=`.
-- **Kept.** DRM 5 with RM 2 survives SAVEST and LOADST, STOCFG and RCLCFG, and OFF with a restart. RESET gives RM 0 and DRM 1. A state file or `backup.cfg`
-  without the DRM line, and a configuration register stored before DRM existed, give DRM 1. A DRM of 9 in any of them is replaced by 1.
+- **Kept.** DRM ⌈x⌉ with RM ½↓ survives SAVEST and LOADST, STOCFG and RCLCFG, and OFF with a restart. RESET gives RM ½E and DRM ½↑. A state file or `backup.cfg`
+  without the DRM line, and a configuration register stored before DRM existed, give DRM ½↑. A DRM of 9 in any of them is replaced by 1.
 - **Programs.** `5 DRM DRM#` and `3 RM RM#` as program steps run and return 5 and 3. The seven RM keys are not programmable: keyed in PEM they record nothing,
   and a program that contains one stops with "Non-programmable command, please remove" (bug 5).
 
@@ -330,14 +333,14 @@ DM42 flash 690040 bytes before step 2 and 690008 after, on the same scratch tree
 ### 6.1 How the tests are built
 
 **The control case is master.** The 17 DRM corpus files were run first on master `3244db3bd`, which has no DRM. The suite on master was given a port: the DRM
-cases at DRM 1 run, the others are skipped, and the check keys the corpus uses (the stored text, each stack line, the printer bytes, the TSV row, the matrix
-editor cell) report what master shows. DRM 1 is half up, master's display rule, so master must give every case correct except where it rounds by RM.
+cases at DRM ½↑ run, the others are skipped, and the check keys the corpus uses (the stored text, each stack line, the printer bytes, the TSV row, the matrix
+editor cell) report what master shows. DRM ½↑ is half up, master's display rule, so master must give every case correct except where it rounds by RM.
 
 **The expected values are independent.** No value was taken from a build. A generator in `support/expected/` computes each expected display with Python `decimal` at 80
 digits, from the format, the digit count and the mode. The key `RXT` compares the stored text, so FIX 3 of 234.5674 must be exactly `234.567`: the digits and
 their count, not only the rounding.
 
-**The later commits are tested against the same cases.** Step 2 must give every case correct under DRM 0 to 6. Because master gives the DRM 1 cases correct,
+**The later commits are tested against the same cases.** Step 2 must give every case correct under all seven DRM modes. Because master gives the DRM ½↑ cases correct,
 the step 2 run proves that the new rounding does not change what master shows at the factory setting, digits and digit count alike, and that each
 other mode rounds once in its own direction.
 
@@ -363,10 +366,10 @@ byte before the next.
 
 ### 6.3 Results per channel
 
-Cases are the `Out:` lines of the file, setup lines included. *Master* is *correct / run* at DRM 1 with the file's RM 0; *RM 1* is the same run with RM 1
+Cases are the `Out:` lines of the file, setup lines included. *Master* is *correct / run* at DRM ½↑ with the file's RM ½E; *RM ½↑* is the same run with RM ½↑
 in the header. *Fault* is the number of cases that failed on the broken build.
 
-| Channel                                          | File               | Cases | Master        | RM 1          | Step 2                    | Fault injected: failures                                           |
+| Channel                                          | File               | Cases | Master        | RM ½↑         | Step 2                    | Fault injected: failures                                           |
 |--------------------------------------------------|--------------------|-------|---------------|---------------|---------------------------|--------------------------------------------------------------------|
 | X line, real, and ROUND of it                    | `drm_round_cov`    | 18986 | 2606 / 2714   | 2714 / 2714   | all correct               | half-even parity inverted: 1032                                    |
 | X line, ALL cut by the line width                | `drm_all_cov`      | 702   | 102 / 102     | 102 / 102     | all correct               | parity: 40                                                         |
@@ -385,7 +388,7 @@ in the header. *Fault* is the number of cases that failed on the broken build.
 | Printer: X and all registers                     | `drm_print_cov`    | 1513  | 211 / 217     | 217 / 217     | all correct               | parity: 90                                                         |
 | TSV row and clipboard: DRM and RM must not reach | `drm_tsv_cov`      | 3606  | 516 / 516     | 516 / 516     | all correct               | the stored value copied instead of reduced: 1785                   |
 | XFN: XRSD, XRDP, view, SHOW, plain string, print | `drm_xfn_cov`      | 8361  | 6657 / 6657   | 6657 / 6657   | all correct               | rsd.c half up: 1344; rdp.c half up: 832; fixed steps and view: 378 |
-| Graph corner label                               | `graphs_cov`       | 1     | not run       | not run       | all correct               | not injected; the case sets DRM 0 and keeps its original hash      |
+| Graph corner label                               | `graphs_cov`       | 1     | not run       | not run       | all correct               | not injected; the case sets DRM ½E and keeps its original hash     |
 | **Total, the 17 DRM files**                      |                    | 66162 | 14657 / 14939 | 14939 / 14939 | 79999 / 79999 whole suite |                                                                    |
 
 **The 282 cases master gets wrong** are the difference between the *Master* column and its total, 14939 run and 14657 correct. They are in nine files:
@@ -403,20 +406,20 @@ in the header. *Fault* is the number of cases that failed on the broken build.
 | `drm_hp35_cov`   | 2             | the same, in the HP35 profile                      |
 | **Total**        | **282**       |                                                    |
 
-Every one is SIG with SIG0 set at a tie. Master rounds that format by RM, and the file headers set RM 0, half even; the corpus asserts DRM 1, half up. Each case
-was recomputed with that one change and agrees digit for digit with what master shows (`support/master-control/rev1_explain.py`). The *RM 1* column is the control: with RM 1
+Every one is SIG with SIG0 set at a tie. Master rounds that format by RM, and the file headers set RM ½E, half even; the corpus asserts DRM ½↑, half up. Each case
+was recomputed with that one change and agrees digit for digit with what master shows (`support/master-control/rev1_explain.py`). The *RM ½↑* column is the control: with RM ½↑
 in the headers master gives all 14939 correct.
 
 **Step 2**, `make test` on `5774eeb30` in a scratch copy: 79999 of 79999 correct, 0 compiler warnings.
 
 ### 6.4 Probes beside the suite
 
-| What                                                              | Compared | Result                                                       |
-|-------------------------------------------------------------------|----------|--------------------------------------------------------------|
-| Master's display rule against Python `decimal` (section 3.3)      | 39686    | agree, except DMS 80 (bug D1) and time (bug D2)              |
-| Step 2 at DRM 1 against the build before it, every display string | 29518    | 63 differ, every one SIG with SIG0 set at a tie, as intended |
-| Step 2, DRM 0 to 6, FIX SCI ENG SIG ALL, against Python `decimal` | 263074   | 0 disagree                                                   |
-| Step 2, DRM 0 to 6, long integer text of 20 to 400 digits         | 11900    | 249 disagree, all bug B2                                     |
+| What                                                                       | Compared | Result                                                       |
+|----------------------------------------------------------------------------|----------|--------------------------------------------------------------|
+| Master's display rule against Python `decimal` (section 3.3)               | 39686    | agree, except DMS 80 (bug D1) and time (bug D2)              |
+| Step 2 at DRM ½↑ against the build before it, every display string         | 29518    | 63 differ, every one SIG with SIG0 set at a tie, as intended |
+| Step 2, all seven DRM modes, FIX SCI ENG SIG ALL, against Python `decimal` | 263074   | 0 disagree                                                   |
+| Step 2, all seven DRM modes, long integer text of 20 to 400 digits         | 11900    | 249 disagree, all bug B2                                     |
 
 ### 6.5 Not tested
 
@@ -469,7 +472,7 @@ X3 was found by the keyboard reproduction and B4 by the repair, after the corpus
 
 This commit reproduces master's behaviour. Every bug below is kept. Where a correct result is defined it is in the corpus as commented cases stating it; the
 next commit fixes the code, makes the cases active and runs the suite. *Origin* is the first build that has the fault. *Cases* is the commented cases and how
-many fail at step 2 when made active; *master* is how many of the DRM 1 ones fail on master with the same value.
+many fail at step 2 when made active; *master* is how many of the DRM ½↑ ones fail on master with the same value.
 
 | Id  | Origin | Bug                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           | Where                                                            | Cases: step 2              | Master                                      |
 |-----|--------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|------------------------------------------------------------------|----------------------------|---------------------------------------------|
@@ -479,7 +482,7 @@ many fail at step 2 when made active; *master* is how many of the DRM 1 ones fai
 | F4  | master | **SOLVED** in the ROUND repair: a text without an integer part is taken as n/d; cases with F3. ROUND under FRACT with PROPFR set gives NaN below 1                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            | `round.c:129`                                                    | 7 of 7                     | 1 of 1                                      |
 | F5  | master | **SOLVED** in the ROUND repair: the SI power of ten is written into `displayValueX`, and a binary prefix is multiplied into the mantissa; with F6, 1284 new active cases in `drm_unit_cov` and 56 in `drm_unit2_cov`. ROUND under UNIT drops the power of ten of the prefix: 12345.678 gives 12.35                                                                                                                                                                                                                                                                                                                                                                                            | `addons.c:2170-2176`                                             | 58 of 58                   | 34 of 34                                    |
 | F6  | master | **SOLVED** in the ROUND repair: the exponent follows an e; cases with F5. ROUND under UNIT beyond the prefixes gives a wrong value or NaN                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | `addons.c:2197`                                                  | 36 of 36                   | 36 of 36                                    |
-| F7  | master | **SOLVED** in the ROUND repair: the angle the line shows is written into `displayValueX` in degrees, rounded once under RM; 70 active cases, RM 0 to 6. ROUND of a DMS angle keeps whole degrees                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | the DMS route of ROUND; line not re-read                         | 1 of 1                     | 1 of 1                                      |
+| F7  | master | **SOLVED** in the ROUND repair: the angle the line shows is written into `displayValueX` in degrees, rounded once under RM; 70 active cases, all seven RM modes. ROUND of a DMS angle keeps whole degrees                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | the DMS route of ROUND; line not re-read                         | 1 of 1                     | 1 of 1                                      |
 | H1  | master | **SOLVED** in the double-rounding repair. **Double rounding, 7.1.** HP35 profile: the 10-digit first step rounds half even. Decided: half away from zero                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | `display.c:679-682` (master 629-632)                             | 16 of 32                   | 4 of 8                                      |
 | D1  | master | **SOLVED** on `0cb152c87` by the cherry-pick of MR 1830's `f257ca256`. **Double rounding, 7.1.** A DMS angle keyed at a seconds tie, 0°0′29.995″, is stored below it and shows 30.00″: the D.MS conversion rounds to 34 digits, then the display rounds half up. Correct: 29.99″                                                                                                                                                                                                                                                                                                                                                                                                              | `display.c`, `real34FromDegToDms` then line 1852                 | 7 of 7                     | 1 of 1                                      |
 | D2  | master | **SOLVED** in the time repair: at TDISP 3 to 5 the time line rounds its last shown unit half up and ROUND stores the same, whatever RM and DRM are; 135 cases changed, measured by keys and in the suite. The time line truncates at TDISP 1 to 5, while ROUND of a time rounds by RM                                                                                                                                                                                                                                                                                                                                                                                                         | `display.c:2914`, `round.c:75`                                   | no cases                   |                                             |
@@ -488,15 +491,15 @@ many fail at step 2 when made active; *master* is how many of the DRM 1 ones fai
 | X2  | master | **SOLVED** in the double-rounding repair. **Double rounding, 7.1.** The SHOW string and the plain string round twice when X × Y has more digits than their context                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            | `xfn.c:527`, `547`                                               | 12 of 12                   | 8 of 8                                      |
 | X3  | master | **SOLVED** in the double-rounding repair. **Double rounding, 7.1.** XFN takes a long integer Y wider than its string at the string's width, so Y is rounded before the product: for Y = 10¹⁰⁰⁰ + 4, X = 3E-1000 and Z = 0 the string shows `3.`; with one rounding it ends …001, measured on the fix build                                                                                                                                                                                                                                                                                                                                                                                    | `xfn.c`, `readThreeRegisters`                                    | 256 new cases, in the fix  | measured by keys and in the suite on step 2 |
 | B1  | master | **SOLVED** in the double-rounding repair. Long integer, left separator NONE: the cut writes a NUL over a dropped digit. Master then rounds on the wrong digit; step 2 skips the NUL and every digit after it, so the kept digits are never rounded. Seen where a long integer is added to a string                                                                                                                                                                                                                                                                                                                                                                                            | `longIntegerToDisplayString`, the cut                            | 704 of 704                 | 148 of 148                                  |
-| B2  | master | **SOLVED** in the double-rounding repair. **Double rounding, 7.1.** Long integer: divided by powers of ten with truncation before its text is made, so dropped digits past the text never reach the rounding. Shows under DRM other than 1                                                                                                                                                                                                                                                                                                                                                                                                                                                    | `longIntegerToDisplayString`, `exponentShift`                    | 50 of 50                   | no DRM 1 case                               |
+| B2  | master | **SOLVED** in the double-rounding repair. **Double rounding, 7.1.** Long integer: divided by powers of ten with truncation before its text is made, so dropped digits past the text never reach the rounding. Shows under DRM other than ½↑                                                                                                                                                                                                                                                                                                                                                                                                                                                   | `longIntegerToDisplayString`, `exponentShift`                    | 50 of 50                   | no DRM ½↑ case                              |
 | B3  | master | **SOLVED** in the double-rounding repair. **Double rounding, 7.1.** Long integer with an exponent on the X line: rounded half even at 75 and at 48 digits before DRM. The 48-digit step makes or breaks a tie; all nines past digit 48 show `1.` where one rounding shows `1.000000000000000`                                                                                                                                                                                                                                                                                                                                                                                                 | `display.c`, long integer route of the X line                    | 560 of 560                 | 112 of 112                                  |
 | B4  | master | **SOLVED** in the double-rounding repair. **Double rounding, 7.1.** With flag dℤ.0 set, a long integer on the X line goes through the real route at 34 digits, half even, then DRM: 3141592653589793 4 999… shows …794 where one rounding shows …793. The UNIT 2¹⁰ route uses the same branch                                                                                                                                                                                                                                                                                                                                                                                                 | `display.c`, the dℤ.0 branch of the long integer route           | 2156 new cases, in the fix | measured on step 2 and on the fix build     |
 | B5  | master | **SOLVED** in the UNIT repair: the scaled value is taken to 34 digits by 05UP, so the display rounds it once; 84 new cases in `drm_unit2_cov`, 20 of them failing before the fix. By keys, 2305843873904792892344.714064717414 under UNIT 13 showed `1.953 125 732 421 9 Zi`; the exact scaled value is 1.9531257324218499…, shown `…421 8 Zi` after the fix. **Double rounding, 7.1.** UNIT with binary prefixes, 1024 and up: the value scaled by (1000/1024)^k is rounded to 34 digits half even before the DRM rounding. A shown boundary with at least 3k zeros after it on the 34-digit grid is reached only by an exact scaled value, so only 1024⁷ with UNIT 13 to 15 shows the fault | `display.c`, `real34ToDisplayString2`, the UNIT 2¹⁰ scaling      | 84 new cases, in the fix   | measured by keys before and after the fix   |
 | A1  | master | Closing number entry holding a long integer of 1017 digits or more ends the simulator with SIGABRT: ENTER, CLRMOD or EXIT after 1017 to 1020 keyed digits. 1016 digits close normally, and entry takes no more than 1020. The HP35 profile is not the cause: its key closes the entry. Same on master `103464c38`. Not traced. Not rounding. For another branch                                                                                                                                                                                                                                                                                                                               | `closeNim`, the long integer route; not traced                   | no cases                   | measured in t47 on master and on the branch |
-| M1  | master | **SOLVED** in the ROUND repair: each element is measured with its sign, its minus sign counted as the front space; 169 active cases, 45 of them failing before the fix. The matrix editor sizes a column from the magnitude of its elements. Under CEIL or FLOOR a negative element rounds the other way and the cell loses digits: SCI 2 of −0.9995 under CEIL shows −0.9. Shows under DRM 5 and 6                                                                                                                                                                                                                                                                                           | `getRealMatrixColumnWidths`                                      | 45 of 169                  | no DRM 1 case                               |
+| M1  | master | **SOLVED** in the ROUND repair: each element is measured with its sign, its minus sign counted as the front space; 169 active cases, 45 of them failing before the fix. The matrix editor sizes a column from the magnitude of its elements. Under CEIL or FLOOR a negative element rounds the other way and the cell loses digits: SCI 2 of −0.9995 under CEIL shows −0.9. Shows under DRM ⌈x⌉ and ⌊x⌋                                                                                                                                                                                                                                                                                       | `getRealMatrixColumnWidths`                                      | 45 of 169                  | no DRM ½↑ case                              |
 | C1  | master | **SOLVED**: the comment states the switch measured with SIG 3: with ENGOVR 0.012 30 is the last plain form and 0.00123 goes to SCI; without it 0.001 230 and 0.000123. Comment only. The SIG switch comment gives ".001" with ENGOVR and ".0001" without; the code switches one zero earlier in both                                                                                                                                                                                                                                                                                                                                                                                          | `display.c`, `real34ToDisplayString2`, the `DF_SF` exponent test | no cases                   |                                             |
 | 4   | master | **SOLVED** in the restore repair: each of the three restores sets an RM above 6 to 0, measured by all three routes, RM# 9 before and 0 after. A restored RM is not range checked, through `backup.cfg`, a state file and RCLCFG. At RM 9, `RM#` raises the firmware bug screen "rounding mode 9 is not defined" and 1 ÷ 3 gives …334. Decided: a restored RM above 6 is set to its default, 0, as DRM above 6 is set to 1                                                                                                                                                                                                                                                                     | `saveRestoreBackup.c`, `saveRestoreCalcState.c`, `recall.c`      | no cases                   |                                             |
-| S1  | master | **PARTLY SOLVED**: the iteration and the conjugate check run at half even and the results are stored by RM, so every RM gives the same root, measured on x² + 1 and x⁵ − x + 1; open: the root is 1 ulp from the correctly rounded one under every RM, because the formula is evaluated at 34 digits. The complex solver `cpxSlvˣᵧ` depends on RM beyond the last digit: under RM 5 and 6 it converges to the conjugate root, and its results are 1 to 2 ulp from the correctly rounded root under every RM. Cause not established                                                                                                                                                            | `graph.c:2123`, `complexSolver`                                  | no cases                   | measured on step 2                          |
+| S1  | master | **PARTLY SOLVED**: the iteration and the conjugate check run at half even and the results are stored by RM, so every RM gives the same root, measured on x² + 1 and x⁵ − x + 1; open: the root is 1 ulp from the correctly rounded one under every RM, because the formula is evaluated at 34 digits. The complex solver `cpxSlvˣᵧ` depends on RM beyond the last digit: under RM ⌈x⌉ and ⌊x⌋ it converges to the conjugate root, and its results are 1 to 2 ulp from the correctly rounded root under every RM. Cause not established                                                                                                                                                        | `graph.c:2123`, `complexSolver`                                  | no cases                   | measured on step 2                          |
 | S2  | master | **RELAXED** under Q4 point 4: 1 ulp is within the rule. The Newton refinement of the solver repair is removed, and `tvm.c` is as before it; I%/a and i% are the solver's own. Measured without it: the 14 I%/a cases of `rm_tvm_cov` agree with the correctly rounded rate and 7 of its 14 i% cases are 1 ulp from it, so `rm_tvm_cov` is removed. The TVM i% solve returns 0.6259557273970892083170000586410062; the true value rounds to …0626 at the factory setting                                                                                                                                                                                                                       | `tvm.c`, the i% search                                           | no cases                   | measured on step 2                          |
 | 5   | step 1 | **NOT A BUG**, decided by Jaco: programmability of the seven mode keys is removed, for the reasons at bug 8, and nothing may allow such a step. The stop is right; the listing names the step to remove (bug 6). A program holding one of the seven RM key steps stops with "Non-programmable command, please remove"; such a step could be keyed only on the builds of 2026-09-20 to 2026-09-22                                                                                                                                                                                                                                                                                              | `items.c` rows 1317 to 1323, `PTP_DISABLED`                      | no cases                   |                                             |
 | 6   | master | **SOLVED** in the restore repair: the step is listed by its name, `½E`, measured in PRGM and in an XPORTP export. The listing of a non-programmable step repeats the text before it: in PRGM the step number, in an export the line of the step before                                                                                                                                                                                                                                                                                                                                                                                                                                        | `decode.c`, `case PTP_DISABLED`                                  | no cases                   |                                             |
@@ -528,22 +531,22 @@ Cases that do not fail at step 2 state the result the fix must give, but cannot 
 | The DRM and RM messages stay the same text                                                                                                                                                                                                                   | step 1                        |
 | The HP-12C compatibility rounding of AMORT and DEPR (the 10-digit rate, each 10-digit value reported, and the accumulated sums) keeps the rounding it was model tested with on FIN-12C before the RM work, `b51a749e6`; it takes no mode from RM, FRM or DRM | FIN-12C work, section 12.1    |
 | Q4: the four working contexts stay fixed at half even, named `RM_SOLVERS`; RM rounds only a command's final result when it is written into a register. Revised: within 1 ulp; + − × ÷ of two reals and the store exact (section 3.2)                         | step 3, section 13            |
-| `graphs_cov` sets DRM 0 and keeps its hash                                                                                                                                                                                                                   | step 2                        |
+| `graphs_cov` sets DRM ½E and keeps its hash                                                                                                                                                                                                                  | step 2                        |
 | The seven mode keys are not programmable: they set RM only; a program sets the modes with DRM, DRM#, RM and RM#. Bugs 5, 7 and 8 are not bugs                                                                                                                | step 1, section 7             |
 
-**The HP-12C reference, measured at the factory setting**, flag HP12C set, 7.75 %, 12 a year, periods 1 to 12. RM is 0 and FRM 1 on both:
+**The HP-12C reference, measured at the factory setting**, flag HP12C set, 7.75 %, 12 a year, periods 1 to 12. RM is ½E and FRM ½↑ on both:
 
 | Build               | PV 100000, PMT −716.41: BAL, ΣINT, ΣPRN | PV 1E13, PMT −7E10: BAL           |
 |---------------------|-----------------------------------------|-----------------------------------|
 | master `3244db3bd`  | 99122.32, −7719.24, −877.68             | 9932640711504.09                  |
 | FIN-12C `b51a749e6` | 99122.32, −7719.24, −877.68             | 9.932640710E+12, cut to 10 digits |
 
-The fixed rounding of section 12.1 must reproduce these. RM 0, half even, is the mode both ran at. The two builds differ on the 1E13 case because FIN-12C also cuts the balance and the
+The fixed rounding of section 12.1 must reproduce these. RM ½E, half even, is the mode both ran at. The two builds differ on the 1E13 case because FIN-12C also cuts the balance and the
 totals to 10 digits (`tvm.c:1761`, `1776-1777` on `ae75880a9`); which a real HP-12C shows is not measured.
 
 ## 9. Open questions
 
-- **S1. The complex solver and RM.** Measured: under RM 5 and 6 the root returned in X is the conjugate one (section 3.2).
+- **S1. The complex solver and RM.** Measured: under RM ⌈x⌉ and ⌊x⌋ the root returned in X is the conjugate one (section 3.2).
   - **What the conjugate check does, read from the source.** After the iteration, `graph.c:2618-2634` evaluates the formula at the conjugate of the best root
     and sets `conjugates` when |f(x̄)| is below `tolClose`. `tolClose` is an absolute 1E-27 when SDIGS is 0 or 34 (`graph.c:2217-2218`). The flag sets only the
     result code in T (`graph.c:2656`); it never changes the root in X.
@@ -619,7 +622,7 @@ together with the adaptation of section 12, which sets DRM to FRM while a FIN me
 3. Do not stop there: after the merge, FRM no longer reaches the display in a FIN menu (the table above). In the same work, make the changes of section 12:
    `finFormatCheck` saves DRM beside RM and `finRoundOutput` sets DRM to FRM as well as RM while a FIN menu is open; on leaving the FIN menus RM and DRM are each
    put back from their own saved value; `finRoundPack` keeps the saved DRM for `backup.cfg`, with the range check to its default on restore.
-4. Prove it in the simulator, not in the suite, which cannot open a FIN menu (`fin12c.c:378`): with TVM open, FRM 0 and DRM 1, the ties 2.345 under FFIX 2 and
+4. Prove it in the simulator, not in the suite, which cannot open a FIN menu (`fin12c.c:378`): with TVM open, FRM ½E and DRM ½↑, the ties 2.345 under FFIX 2 and
    3.145 under FSIG 2 with SIG0 set must show 2.34 and 3.14, by FRM; after EXITALL they must show 2.35 and 3.15, by DRM, and `RM#`, `DRM#` and `F.FRM#` must give
    back the values set before TVM was opened. Run the same cases on the build before the change as the control.
 5. Run `make repeattest`: 91134 cases must stay correct.
@@ -641,27 +644,27 @@ The branch imports step 1 and is not yet adjusted. What the design of section 4.
 ### 12.1 HP-12C compatibility rounding, FIN-12C work
 
 The HP-12C compatibility mode (flag HP12C, `FLAG_AMORT_HP12C`) models an HP-12C, which keeps 10 digits. AMORT was first built on master and remodelled on
-FIN-12C; DEPR has its own HP-12C model. Both were model tested on FIN-12C before the RM work, `b51a749e6`, and their test files set RM 0 (`amort2.txt`,
-`tvm.txt`, `tvm_cov.txt`) and, for DEPR, FRM 0 as well (`depr.txt`). The rounding they were tested with is the rounding they keep: no step of the HP-12C mode
+FIN-12C; DEPR has its own HP-12C model. Both were model tested on FIN-12C before the RM work, `b51a749e6`, and their test files set RM ½E (`amort2.txt`,
+`tvm.txt`, `tvm_cov.txt`) and, for DEPR, FRM ½E as well (`depr.txt`). The rounding they were tested with is the rounding they keep: no step of the HP-12C mode
 takes its mode from RM, FRM or DRM.
 
 The model rounds three kinds of value: the periodic rate held in a 10-digit register, every value it reports, and the sums it accumulates. The sites, the same
 lines on `b51a749e6` and `ae75880a9`, read from the source:
 
-| Package | Value                                                                                                   | Where, FIN-12C                           | Rounding now                                     | As tested, and to keep           |
-|---------|---------------------------------------------------------------------------------------------------------|------------------------------------------|--------------------------------------------------|----------------------------------|
-| AMORT   | the periodic rate, 10 digits                                                                            | `tvm.c:1707`, `roundToSignificantDigits` | RM                                               | half even, the RM 0 of the tests |
-| AMORT   | the balance after each period, 10 digits                                                                | `tvm.c:1761`                             | RM                                               | half even                        |
-| AMORT   | ΣINT and ΣPRN after each period, 10 digits                                                              | `tvm.c:1776-1777`                        | RM                                               | half even                        |
-| AMORT   | PMT, FV, each period's interest and extra payment, to the currency's places                             | `tvm.c:1675`, `amortRoundMoney`          | half up, fixed                                   | half up                          |
-| DEPR    | the depreciation rate, 10 digits                                                                        | `finDepr.c:189`, `deprSig10`             | half up, fixed                                   | half up                          |
-| DEPR    | the remaining depreciable value before and after each period, 10 digits; the charge is their difference | `finDepr.c:288`, `301`                   | half up, fixed                                   | half up                          |
-| DEPR    | ΣDep over P1 to P2                                                                                      | `finDepr.c`, `fnDeprSumDep`              | the charges added at 39 digits; no 10-digit step | to confirm against the model     |
+| Package | Value                                                                                                   | Where, FIN-12C                           | Rounding now                                     | As tested, and to keep            |
+|---------|---------------------------------------------------------------------------------------------------------|------------------------------------------|--------------------------------------------------|-----------------------------------|
+| AMORT   | the periodic rate, 10 digits                                                                            | `tvm.c:1707`, `roundToSignificantDigits` | RM                                               | half even, the RM ½E of the tests |
+| AMORT   | the balance after each period, 10 digits                                                                | `tvm.c:1761`                             | RM                                               | half even                         |
+| AMORT   | ΣINT and ΣPRN after each period, 10 digits                                                              | `tvm.c:1776-1777`                        | RM                                               | half even                         |
+| AMORT   | PMT, FV, each period's interest and extra payment, to the currency's places                             | `tvm.c:1675`, `amortRoundMoney`          | half up, fixed                                   | half up                           |
+| DEPR    | the depreciation rate, 10 digits                                                                        | `finDepr.c:189`, `deprSig10`             | half up, fixed                                   | half up                           |
+| DEPR    | the remaining depreciable value before and after each period, 10 digits; the charge is their difference | `finDepr.c:288`, `301`                   | half up, fixed                                   | half up                           |
+| DEPR    | ΣDep over P1 to P2                                                                                      | `finDepr.c`, `fnDeprSumDep`              | the charges added at 39 digits; no 10-digit step | to confirm against the model      |
 
 The work, on FIN-12C:
 
 - **The three AMORT steps that follow RM** take a fixed mode instead, the half even they were tested at. A user who sets RM, FRM or DRM then no longer changes
-  an HP-12C schedule. Measured now: RM 3 or 5 moves the balance of a PV 1E13 schedule from 9932640711504.09 to 9932640711628.08 on master's route (section 3.4).
+  an HP-12C schedule. Measured now: RM ←0→ or ⌈x⌉ moves the balance of a PV 1E13 schedule from 9932640711504.09 to 9932640711628.08 on master's route (section 3.4).
 - **The fixed half-up steps stay as they are.**
 - **ΣDep is wrong at 39 digits.** An HP-12C keeps 10 digits, possibly 12 inside, so a sum formed at 39 digits cannot match it. The model tests did not show it,
   because the hardware was read at FIX 9 (f 9), where the difference did not appear. Rework: ΣDep adds the 10-digit charges in a 10-digit register, rounded as
@@ -673,8 +676,8 @@ The work, on FIN-12C:
   Note `.ltx`, and the generated Specifications `.ltx`, are revised to the rounding the rework settles.
 - **Master's AMORT** (`tvm.c:1483`: the rate to 10 digits by RM; PMT and the balance to cents half up) is the model FIN-12C remodelled. It is replaced by FIN-12C's
   when the package is merged, so its RM step is corrected on FIN-12C, not on master.
-- **The tests.** The FIN-12C suite sets RM 0 in every file, so it cannot show a mode leaking in. Cases with the HP12C flag set under RM 1 to 6, FRM 1 to 6 and
-  DRM 0 to 6 must give the RM 0 figures.
+- **The tests.** The FIN-12C suite sets RM ½E in every file, so it cannot show a mode leaking in. Cases with the HP12C flag set under RM ½↑ to ⌊x⌋, FRM ½↑ to ⌊x⌋ and
+  all seven DRM modes must give the RM ½E figures.
 
 ## 13. Step 3, after MR 1830: the rounding constants
 
@@ -715,7 +718,7 @@ The report before this revision, `ROUNDING_AUDIT_master-d39a40f5b_vs_1b02d53.md`
 
 ### 15.1 Corrections to the text of Rev 1
 
-- **S1.** Rev 1 states in section 1 and in section 3.2 that the complex solver lands on another root under RM 5 and 6. That is master and step 2. Since the solver
+- **S1.** Rev 1 states in section 1 and in section 3.2 that the complex solver lands on another root under RM ⌈x⌉ and ⌊x⌋. That is master and step 2. Since the solver
   repair (`eaa8fc614`) every RM gives the same root, 1 ulp from the correctly rounded one; section 7 records it. Both places are corrected in this revision.
 - **S2.** Relaxed under Q4 point 4. The Newton refinement is removed and `tvm.c` is byte identical to `eaa8fc614~1`. Measured without it: 85322 of 85329, the 7
   failures being the i% cases of `rm_tvm_cov`, each 1 ulp from the correctly rounded rate. `rm_tvm_cov` is removed.
@@ -726,7 +729,7 @@ The report before this revision, `ROUNDING_AUDIT_master-d39a40f5b_vs_1b02d53.md`
 
 - **What.** + − × ÷ of two reals are one `real34*` operation in `ctxtReal34`. On Display-Rounding `fnSetRoundingMode` sets `roundingMode` and leaves
   `ctxtReal34.round` at half even (`config.c:772`, `1967`), so these four round half even whatever RM is.
-- **Measured** on `5328d1461`: 2.0 ÷ 3.0 at RM 4 gives …667, and 2 ÷ 3 of two integers gives …666. Table 1a gives the four operations.
+- **Measured** on `5328d1461`: 2.0 ÷ 3.0 at RM →0← gives …667, and 2 ÷ 3 of two integers gives …666. Table 1a gives the four operations.
 - **The repair.** MR 1830's `e7053b70b` (Dr Paul Dale, "Synchronise configuration rounding context") adds `setRoundingMode()`, which sets both. A cherry-pick
   onto Display-Rounding stops in three files: `config.c` (`fnSetRoundingMode`, our DRM block kept), `saveRestoreCalcState.c` (our bug 4 range check kept, then
   `setRoundingMode`), and `serialize_state_cov.txt` (RMODE added to the round-trip case). Two lines that apply cleanly need adapting: the error call in
@@ -734,8 +737,10 @@ The report before this revision, `ROUNDING_AUDIT_master-d39a40f5b_vs_1b02d53.md`
   and blanks the X line: 71 cases of `drm_dms_time_cov` gave NaN until it was changed.
 - **The follow-up** the commit does not cover: RCLCFG (`recall.c`), `backup.cfg` (`saveRestoreBackup.c`), RM from X with DRMODE open (`config.c`) and the
   complex solver (`graph.c`) call `setRoundingMode`.
-- **Measured** in scratch on Display-Rounding with the S2 removal, the cherry-pick and the follow-up: the four cases of Table 1a are rounded once; RM 5 restored
+- **Measured** in scratch on Display-Rounding with the S2 removal, the cherry-pick and the follow-up: the four cases of Table 1a are rounded once; RM set to ceiling and restored
   from `backup.cfg` gives 1.0 ÷ 3.0 = …334; the suite gives 85316 of 85316. Integer + real still rounds twice, 1 ulp, within the rule.
+- **Committed** on Display-Rounding: the cherry-pick as `2909e3b61`, author Dr Paul Dale, the follow-up as `2468c4309`, and the status clear in the XFN
+  mantissa as `eace5c9c4`. The suite on `eace5c9c4` gives 85316 of 85316, and Table 1a is measured on it.
 
 ## 16. Plans forward
 
@@ -743,6 +748,9 @@ The heads on 2026-09-27: master `103464c38`, Display-Rounding `5328d1461`, MR 18
 `88e29ad49` on origin, FIN-12C-RM-import `ae75880a9`. The plans are in the order they are done. Every git step is Jaco's, in Fork.
 
 ### 16.1 Settle Display-Rounding first
+
+Steps 1 to 6 are done: `c3a71a604`, then master merged as `abc558ceb` (16.2), then `2909e3b61`, `2468c4309` and `eace5c9c4`; the suite on `eace5c9c4` gives
+85316 of 85316. FIN-12C-RM-import took `abc558ceb` as `a5cfd6a14` (16.6).
 
 1. Commit the working tree: the S2 removal (`tvm.c`, `testSuiteList.txt`, `rm_tvm_cov.txt` deleted), Rev 1 and Rev 2 of this report, `bugFix`, and AN0017.
 2. Cherry-pick `e7053b70b`. Resolve the three files as prepared in scratch, with the two adapted lines of section 15.2. Commit.
@@ -753,6 +761,8 @@ The heads on 2026-09-27: master `103464c38`, Display-Rounding `5328d1461`, MR 18
 6. `make repeattest`.
 
 ### 16.2 Merge master into Display-Rounding
+
+Done: master `969fe11a5` merged as `abc558ceb`, without a conflict.
 
 - **Facts.** Merge base `e2bfd63dc`. Master has changed 55 files since, every one under `docs/`; Display-Rounding 198. No file is changed on both sides, so the
   text merges without a conflict (**reasoned** from the two file lists; no trial merge). Master changes `docs/styles/c47appnote.sty` and `c47names.sty`,
@@ -808,13 +818,16 @@ The heads on 2026-09-27: master `103464c38`, Display-Rounding `5328d1461`, MR 18
   `amortCompute` call (keep FIN-12C-RM-import's `&payoff` argument, take master's two-argument error call), and `softmenus.c` 1 (keep both `case` blocks,
   `ITM_FIN_RM_M` and `ITM_SET_42ALPHA`); `testPgms.bin` is regenerated.
 
-1. Merge Display-Rounding into FIN-12C-RM-import: repeat the trial merge on the committed head, resolve the 4 conflicts as above.
+1. Merge Display-Rounding into FIN-12C-RM-import: repeat the trial merge on the committed head, resolve the 4 conflicts as above. Done as `a5cfd6a14`, from
+   `abc558ceb`: the 4 conflicts resolved, and 18 error calls of FIN-12C-RM-import's own code take two arguments, as master's `ff1fa90ee` requires. The suite
+   gives 96435 of 96435. The committed `testPgms.bin` is 23146 bytes and the tree generates 23584; the regenerated `testPgms.bin` and `testPgms.zip` are to
+   be committed. FIN-12C-RM-import does not yet have `2909e3b61`, `2468c4309` and `eace5c9c4`.
 2. Repeat the trial merge into FIN-12C after 16.1, then merge and resolve the 15 conflicts; `config.c` by the rule above.
 3. `finRoundOutput` and the restore on leaving the FIN menus call `setRoundingMode`, so that `ctxtReal34` follows FRM while a FIN menu is open (new with 16.1).
 4. The adaptations of section 12: FRM overrides DRM, `finFormatCheck` and `finRoundPack` keep DRM, `DRM#` in a FIN menu, the DRMODE key in a FIN menu.
 5. Section 12.1: the HP-12C steps take a fixed mode, `RM_HP12C`, half even; ΣDep reworked to 10 digits.
 6. `make clean`, `make dist_macos`: commit the regenerated `testPgms.bin`.
-7. Prove in the simulator, which the suite cannot (`fin12c.c:378`): with TVM open, FRM 0 and DRM 1, 2.345 under FFIX 2 and 3.145 under FSIG 2 show 2.34 and
+7. Prove in the simulator, which the suite cannot (`fin12c.c:378`): with TVM open, FRM half even and DRM half up, 2.345 under FFIX 2 and 3.145 under FSIG 2 show 2.34 and
    3.14; after EXITALL 2.35 and 3.15; `RM#`, `DRM#` and `F.FRM#` give back the values set before. The same on the build before the change as the control.
 8. `make repeattest`: the FIN suite and the DRM corpus.
 9. AN0017 and AN0035 gain FRM, section 17.
@@ -834,9 +847,9 @@ table; the register kept; the SIG tie; RM on a result; ROUND by DRM; the time li
 3. The HP35 profile: with fewer than 10 digits shown, one rounding by DRM; at 10 digits a tie goes away from zero (H1, Q5).
 4. What DRM does not reach: a TSV row and the clipboard (the stored value), FRACT, and the DMS angle, which rounds its last unit by its own rule: 0°0′29.995″
    shows 29.99″ (D1).
-5. RM and DRM are kept through OFF, SAVEST and LOADST, STOCFG and RCLCFG; RESET gives RM 0 and DRM 1; a stored mode above 6 is replaced by the default.
+5. RM and DRM are kept through OFF, SAVEST and LOADST, STOCFG and RCLCFG; RESET gives RM ½E and DRM ½↑; a stored mode above 6 is replaced by the default.
 6. INFO and the status screen show both modes.
 7. FRM, the financial mode, is not on Display-Rounding; it arrives with FIN-12C (16.6).
-8. The author note of section 6.1 is out of date once 16.1 is done.
+8. The author note of section 6.1: corrected with 16.1, measured on `eace5c9c4`.
 
 To do: add items 1 to 6 to section 6 of AN0017, each measured on the committed branch before it is written, and rebuild; item 7 with 16.6; item 8 with 16.1.
