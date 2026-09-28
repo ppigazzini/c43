@@ -88,6 +88,12 @@ export GIT_AUTHOR_NAME GIT_AUTHOR_EMAIL GIT_COMMITTER_NAME GIT_COMMITTER_EMAIL
 
 DIFF="docs/tools/manual-diff.sh --old $OLD $NEW --notes"
 
+# The note built when the tooling changes and no note does. AN0031 is
+# eleven pages, the shortest note that uses the macros a note brings of
+# its own. A revision older than the note itself has nothing to compare
+# with, and latexdiff-build.py reports that and builds nothing.
+REFERENCE_NOTE=docs/appnotes/sources/AN0031_Algebraic_Numbers/AN0031-C47-R47-DE-Algebraic-number-identification.ltx
+
 case $WHAT in
   manual)
     echo "ci-diff: the manual against $OLD"
@@ -101,6 +107,19 @@ case $WHAT in
     CHANGED=$(git diff --name-only --diff-filter=d "$RANGE" \
               -- docs/appnotes/sources | grep '\.ltx$' || true)
     if [ -z "$CHANGED" ]; then
+      # The note path is not the manual path: build-note-100.sh instead of
+      # the manual's Makefile, the note's own text commands given to
+      # latexdiff, no PICTUREENV in redline mode, the published name on
+      # the file. A change to the tooling can break any of that while the
+      # manual still builds, so where the revision touches docs/tools and
+      # no note, one note is built to try the path. It is a small one, and
+      # its PDF is an artefact like any other.
+      if [ -n "$(git diff --name-only "$RANGE" -- docs/tools)" ]; then
+        echo "ci-diff: no application note changed against $OLD," \
+             "the tooling did; building $REFERENCE_NOTE"
+        $DIFF --doc "$REFERENCE_NOTE"
+        exit $?
+      fi
       echo "ci-diff: no application note changed against $OLD"
       exit 0
     fi

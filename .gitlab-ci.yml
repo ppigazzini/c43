@@ -106,6 +106,10 @@ variables:
   - docs/appnotes/sources/**/*.tex
   # The two build scripts, which build every note.
   - docs/appnotes/sources/build-note-*.sh
+  # The marked-up build's own machinery. Where it changes and no note
+  # does, ci-diff.sh builds one note to try the note path, which is not
+  # the manual path.
+  - docs/tools/**/*
   - .gitlab-ci.yml
   - .gitlab/ci/**/*
 
