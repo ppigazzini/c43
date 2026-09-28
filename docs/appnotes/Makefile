@@ -177,7 +177,8 @@ endif
 # the crop, at their own size and untouched.  AN0023 has one: its annex is a Word document that only
 # Windows Word exports with the right fonts, so the pages are kept as a PDF and never rebuilt here.  The
 # annex is appended after the crop, not before, so the crop window is measured from the note alone and
-# the annex pages keep the size they were written at.
+# the annex pages keep the size they were written at.  A source whose .ltx has \label{annex1} contains
+# the annex as a section of its own, and its annex PDF is left out.
 #
 # Only VARIANT=crop appends it.  `make AN0023' writes the note alone, under the published name and short by
 # the annex.  That file is a working copy and is not the one to send anywhere.
@@ -216,7 +217,7 @@ else ifeq ($(VARIANT),crop)
 	    name=$${name}$(PAPERSUFFIX); \
 	    python3 ../tools/pdfcrop-uniform.py $$name.pdf $${name}Crop.pdf $(MARGIN_MM) || exit 1; \
 	    annex=$$dir/$${name:t}-annex.pdf; \
-	    if [ -e "$$annex" ]; then \
+	    if [ -e "$$annex" ] && ! grep -q '\\label{annex1}' "$$f"; then \
 	      pdfunite $${name}Crop.pdf $$annex $${name}Crop-with-annex.pdf 2>/dev/null || exit 1; \
 	      mv $${name}Crop-with-annex.pdf $${name}Crop.pdf; \
 	      echo "$@: $$annex appended"; \

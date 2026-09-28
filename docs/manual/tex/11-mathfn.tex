@@ -400,8 +400,8 @@ still run, but newer documentation favours the explicit
 \item the Gudermannian and inverse: \cmd{g$_d$}, \cmd{g\_d$^{-1}$};
 \item Jacobi elliptic functions: \cmd{sn(u,m)}, \cmd{cn(u,m)},
 \cmd{dn(u,m)}, the amplitude \cmd{am(u,m)} (inverse of $F(\phi,m)$);
-\item elliptic integrals: \cmd{K(m)}, \cmd{E(m)}, \cmd{F($\phi$,m)},
-\cmd{E($\phi$,m)}, \cmd{$\Pi$(n,m)}, Jacobi Zeta \cmd{Z($\phi$,m)};
+\item elliptic integrals: \cmd{K(m)}, \cmd{E(m)}, \cmd{F(ϕ,m)},
+\cmd{E(ϕ,m)}, \cmd{$\Pi$(n,m)}, Jacobi Zeta \cmd{Z(ϕ,m)};
 \item the AGM (arithmetic-geometric mean): \cmd{AGM};
 \item Euler's totient \cmd{ϕⓔ}, prime testing \cmd{PRIME?},
 factorisation \cmd{FACTORS}, \cmd{NEXTP}, \cmd{GCD}, \cmd{LCM},
@@ -493,13 +493,13 @@ sub-menus of \menu{X.FN}: implemented domain.}
   $m>1$ needs \flag{CPXRES} \\
 \cmd{E(m)} & \menu{Ellipt} & $m\le 1$, real &
   $m>1$ needs \flag{CPXRES} \\
-\cmd{F($\phi$,m)} & \menu{Ellipt} & $\phi\in\mathbb{C}$, $m$ real &
+\cmd{F(ϕ,m)} & \menu{Ellipt} & $\phi\in\mathbb{C}$, $m$ real &
   A real $\phi$ is read in the current angular mode; a complex result
   from real input needs \flag{CPXRES} \\
-\cmd{E($\phi$,m)} & \menu{Ellipt} & $\phi\in\mathbb{C}$, $m$ real &
-  As \cmd{F($\phi$,m)} \\
-\cmd{Z($\phi$,m)} & \menu{Ellipt} & $\phi\in\mathbb{C}$, $m$ real &
-  Jacobi Zeta; as \cmd{F($\phi$,m)} \\
+\cmd{E(ϕ,m)} & \menu{Ellipt} & $\phi\in\mathbb{C}$, $m$ real &
+  As \cmd{F(ϕ,m)} \\
+\cmd{Z(ϕ,m)} & \menu{Ellipt} & $\phi\in\mathbb{C}$, $m$ real &
+  Jacobi Zeta; as \cmd{F(ϕ,m)} \\
 \cmd{$\Pi$(n,m)} & \menu{Ellipt} & $n$ real, $0\le m<1$ &
   A complex $n$ is rejected; a complex result needs \flag{CPXRES} \\
 \cmd{sn(u,m)} & \menu{Ellipt} & $u\in\mathbb{C}$, $m$ real &
