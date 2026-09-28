@@ -110,6 +110,11 @@ Func: fnGeometricI
 In:  FL_SPCRES=0 RP=Real:"0.000004437523649444452986436945480874079" RX=Real:"0.9647858929614629660014656050472651"
 Out: EC=0 RX=Real:"754092"
 
+; L(0) = p equals the target exactly, and the CDF can come out a few units of its last digits below it.
+Func: fnGeometricI
+In:  FL_SPCRES=0 RP=Real:"0.25" RX=Real:"0.25"
+Out: EC=0 RX=Real:"0"
+
 ; At 7.8E35 a unit step changes the p51 CDF by less than its rounding, so the result is the closed form's.
 Func: fnGeometricI
 In:  FL_SPCRES=0 RP=Real:"1e-34" RX=Real:"0.9999999999999999999999999999999999"

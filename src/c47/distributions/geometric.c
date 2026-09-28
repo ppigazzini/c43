@@ -168,6 +168,8 @@
     }
   }
 
+  static bool_t qfDiscreteBelow(uint16_t dist, const real_t *r, const real_t *p, const real_t *i, const real_t *j, const real_t *k);
+
   void WP34S_Qf_Geom(const real_t *x, const real_t *p0, real_t *res, realContext_t *realContext) {
     real_t p, q;
 
@@ -189,8 +191,7 @@
     realDivide(&p, &q, &p, realContext);
     realSubtract(&p, const_1, &p, realContext);
     realToIntegralValue(&p, &p, DEC_ROUND_FLOOR, realContext);
-    WP34S_Cdf_Geom(&p, p0, &q, &ctxtReal51);
-    if(realCompareLessThan(&q, x)) {  // the closed form is accurate to the context, so the quantile is its floor or the next integer
+    if(qfDiscreteBelow(QF_DISCRETE_CDF_GEOMETRIC, &p, x, p0, NULL, NULL)) {  // the closed form is accurate to the context, so the quantile is its floor or the next integer
       realAdd(&p, const_1, &p, realContext);
     }
     realCopy(&p, res);
@@ -200,6 +201,7 @@
    * \brief Returns true when the CDF of a discrete distribution at r is below p.
    ***********************************************/
   static bool_t qfDiscreteBelow(uint16_t dist, const real_t *r, const real_t *p, const real_t *i, const real_t *j, const real_t *k) {
+    realContext_t tieContext = ctxtReal51;
     real_t q;
 
     switch(dist) { // qf_discrete_cdf
@@ -210,6 +212,10 @@
       case QF_DISCRETE_CDF_HYPERGEOMETRIC: cdf_Hypergeometric2(r, i, j, k, &q, &ctxtReal75); break;
       default:                             realSetZero(&q);
     }
+    // At an exact tie, such as L(0) = u = 1E-34 for NB(1, 1 - 1E-34), the CDF comes out up to about 1E-45 of u either side. Rounded to 43 digits a tie meets
+    // u, and the documented near-ties, 4E-40 below u, stay below.
+    tieContext.digits = 43;
+    realPlus(&q, &q, &tieContext);
     return realCompareLessThan(&q, p);
   }
 
