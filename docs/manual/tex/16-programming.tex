@@ -1021,8 +1021,8 @@ ASCII-only names is 15 characters.
 
 \medskip\noindent\textbf{Only comments between \cmd{LBL} and the
 first \cmd{MVAR}.}  The dynamic-menu builder
-(\texttt{\_dynmenuConstructMVarsFromPgm} in \texttt{softmenus.c}) steps through the instructions starting
-at the first step after the named \cmd{LBL}, skips every \cmd{REM} step, and stops as soon
+steps through the instructions starting
+at the first step after the program label \cmd{LBL}, skips every \cmd{REM} step it finds, registers every \cmd{MVAR} it finds and stops as soon
 as the next step is anything other than an \cmd{MVAR}
 with string-name operand. A \texttt{\#}- or
 \texttt{;}-comment is encoded as an \cmd{REM} step
