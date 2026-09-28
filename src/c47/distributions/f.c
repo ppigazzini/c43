@@ -234,7 +234,7 @@
   }
 
 
-  static void fLargeBetaPair(const real_t *a, const real_t *b, const real_t *logit, real_t *lower, real_t *upper,
+  static void fLargeBetaPair(const real_t *a, const real_t *b, const real_t *y, const real_t *logit, real_t *lower, real_t *upper,
                              realContext_t *realContext) {
     real_t total, ratioA, ratioB, modeLogit, modePrefix, scale, value, scaledValue, left, right, midpoint, halfWidth;
     real_t h, u, sinhU, coshU, argument, tanhArgument, coshArgument, node, jacobian, density, term, sum, bound;
@@ -255,16 +255,23 @@
     realDivide(&value, &scale, &scaledValue, realContext);
 
     calculateLower = realCompareLessEqual(&scaledValue, const_0);
+    // m, the slope of the log density at v in mode widths, sets the step to the far end: over sqrt(m^2 + 180) - m a Gaussian log density falls by 90, and for shapes
+    // of 1E5 and more the logit density falls by at least 88 there while the tail is above 1E-6176, so the mass left out is below e^-88 of the tail.
+    realMultiply(&total, y, &value, realContext);
+    realSubtract(&value, a, &value, realContext);
+    realMultiply(&value, &scale, &value, realContext);
+    realCopyAbs(&value, &value);
     int32ToReal(180, &bound);
-    realFMA(&scaledValue, &scaledValue, &bound, &bound, realContext);  // a Gaussian density at sqrt(v^2 + 180) is e^-90 of that at v, so the dropped mass
-    realSquareRoot(&bound, &bound, realContext);                        // is that far below the requested tail, however deep v is
+    realFMA(&value, &value, &bound, &bound, realContext);
+    realSquareRoot(&bound, &bound, realContext);
+    realSubtract(&bound, &value, &bound, realContext);
     if(calculateLower) {
-      realMinus(&bound, &left, realContext);
+      realSubtract(&scaledValue, &bound, &left, realContext);
       realCopy(&scaledValue, &right);
     }
     else {
       realCopy(&scaledValue, &left);
-      realCopy(&bound, &right);
+      realAdd(&scaledValue, &bound, &right, realContext);
     }
     realAdd(&left, &right, &midpoint, realContext);
     realMultiply(&midpoint, const_1on2, &midpoint, realContext);
@@ -326,7 +333,7 @@
     realSetOne(&largeThreshold);
     largeThreshold.exponent = 5;
     if(realCompareGreaterEqual(a, &largeThreshold) && realCompareGreaterEqual(b, &largeThreshold)) {
-      fLargeBetaPair(a, b, logit, lower, upper, realContext);
+      fLargeBetaPair(a, b, y, logit, lower, upper, realContext);
       return true;
     }
 
