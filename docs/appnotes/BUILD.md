@@ -71,10 +71,12 @@ not listed                  - The PDF is left in the note's folder under the not
 sources/<note's folder>/<published name>-annex.pdf  - Added after the crop, pages unchanged
 ```
 
-- Only the crop build adds the annex.
+- Only the crop build adds the annex. `make AN0023` writes the 1.0 note alone, 10 pages against the 17
+  that publish. Do not send that file to anyone.
 - Only the older AN0023, in `sources/AN0023_1.0_Elliptical_Functions`, has one. It is a Word export and
   is never rebuilt here.
-- The current AN0023 is written wholly in LaTeX, its annex included.
+- A note whose `.ltx` has `\label{annex1}` contains its annex as a section, and an annex PDF beside it
+  is left out. The current AN0023 is written that way.
 
 ## Redlines
 A redline is a note with its changes against an older version marked on the page. `OLD` names the older

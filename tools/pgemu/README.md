@@ -95,7 +95,7 @@ Steps are separated by `;` or a new line, and `#` starts a comment. A press goes
 
 | To | Script |
 |---|---|
-| run a function or a label by name | `XEQ; XEQ; C; H; S; ENTER` runs CHS. A name of seven letters runs as the seventh is typed, and letters that already spell a function run it: typing SINTINT runs SIN |
+| run a function or a label by name | `XEQ; XEQ; C; H; S; ENTER` runs CHS. A name of seven letters runs as the seventh is typed: typing SINTINT runs the label SINTINT |
 | open a menu and press a softkey | the I/O menu is `@k 11; 0` on the R47 and `@g; SUB` on the C47; then `F4` is LOADP, `@f; F1` READP and `@k 11; F1` XPORTP on the R47 |
 | answer a Y/N confirmation | `F2` is YES and `F5` NO, as in `XEQ; XEQ; D; E; L; B; k; u; p; wait 60; F2` |
 

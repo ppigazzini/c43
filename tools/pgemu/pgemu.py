@@ -1232,6 +1232,8 @@ class Emulator:
       deepest, depth, at_floor = self._read_stack_depth()
       heap_top = self.alloc.high if self.alloc.base < self.target.stack_top else None   # the highest address the heap has handed out, to the pool or to anything else
       print('stack      %d bytes below the entry frame%s, deepest 0x%08x%s' % (depth, ' since %s' % self.marked_at if self.marked_at else '', deepest, ', which is the floor, so the run went at least that far' if at_floor else ''))
+      if self.live_depth()[1]:
+        print('           the image marks the stack itself with STACK_WATERMARK, so this is the span that marking covers and not a depth')
       if self.deepest_sp is not None:
         print('           lowest stack pointer seen at a DMCP call 0x%08x, %d bytes below the entry frame' % (self.deepest_sp, self.target.stack_top - self.deepest_sp))
       if heap_top is not None:
@@ -1385,10 +1387,9 @@ def main():
     emulator.cross_on_key_empty()
     emulator.watch_pool(args.elf)
     print('drive it at http://127.0.0.1:%d/ , and stop with ctrl-c' % port, flush=True)
-  emulator.keys = [int(k) for k in args.keys.split(',') if k.strip()]
+  keys = [(keyscript.PRESS, int(k)) for k in args.keys.split(',') if k.strip()]   # through the script, which feeds the ring of stubs.c one press at a time
   text = sys.stdin.read() if args.script == '-' else Path(args.script).read_text() if args.script else args.press
-  if text:
-    emulator.script = keyscript.parse(text, emulator.layout)
+  emulator.script = keys + (keyscript.parse(text, emulator.layout) if text else [])
   emulator.stop_on_interrupt()
   emulator.run(budget)
   emulator.ended.set()

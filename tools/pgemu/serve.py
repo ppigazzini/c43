@@ -319,43 +319,43 @@ document.body.focus();
 # numbering there is by place, row then column, so what is left to supply is the DMCP code each place sends. On C47 that is the place itself. On R47 seven of them differ,
 # from the grid in convertKeyCode, and every one of those was confirmed by running R47.pg5 and reading the screen: see keyscript.py.
 #
-# What the grid prints on the R47 keys is the silkscreen and not what they do: on the R47 this was checked on the key that performs DRG is printed SIN, and the two
+# What the grid prints on the R47 keys is the silkscreen and not what they do: on the R47 the key that performs DRG is printed SIN, and the two
 # the grid calls SHIFT and TAN are the gold and the blue shift, side by side with nothing written on either. The function is what is drawn here, so that nobody is
 # told to press XEQ and given LN.
 #
 # A menu has a frame on the calculator and a plain function does not, which the tables already show: a menu is written there as a negative number. Where the f and the g
 # of one key are both menus the calculator draws a single frame around the pair, so box is one of f, g or fg. A photograph of the R47 confirms every frame this produces.
 FACE_C47 = [
-  [[1, '\u03a3+', '\u2192I', 'a b/c', 'A'], [2, '1/x', 'y\u02e3', '#', 'B'], [3, '\u221ax', 'x\u00b2', '.ms', 'C'], [4, 'LOG', '10\u02e3', '.d', 'D'], 
+  [[1, '\u03a3+', '\u2192I', 'a b/c', 'A'], [2, '1/x', 'y\u02e3', '#', 'B'], [3, '\u221ax', 'x\u00b2', '.ms', 'C'], [4, 'LOG', '10\u02e3', '.d', 'D'],
    [5, 'LN', 'e\u02e3', 'LBL', 'E'], [6, 'XEQ', '\u03b1', 'GTO', 'F']],
-  [[7, 'STO', '|x|', '\u2221', 'G'], [8, 'RCL', '%', '\u0394%', 'H'], [9, 'R\u2193', '\u03c0', '\u02e3\u221ay', 'I'], [10, 'SIN', 'ASIN', 'i', 'J'], 
+  [[7, 'STO', '|x|', '\u2221', 'G'], [8, 'RCL', '%', '\u0394%', 'H'], [9, 'R\u2193', '\u03c0', '\u02e3\u221ay', 'I'], [10, 'SIN', 'ASIN', 'i', 'J'],
    [11, 'COS', 'ACOS', '\u2192R', 'K'], [12, 'TAN', 'ATAN', '\u2192P', 'L']],
-  [[13, 'ENTER', 'COMPLEX', 'CPX', '', {'box': 'g', 'span': 2}], [14, 'x\u21c4y', 'LASTx', 'STK', 'M', {'box': 'g'}], 
+  [[13, 'ENTER', 'COMPLEX', 'CPX', '', {'box': 'g', 'span': 2}], [14, 'x\u21c4y', 'LASTx', 'STK', 'M', {'box': 'g'}],
    [15, 'CHS', 'MODE', 'TRG', 'N', {'box': 'fg'}], [16, 'EEX', 'DISP', 'EXP', 'O', {'box': 'fg'}], [17, '\u2190', '\u21a9', 'CLR', '', {'box': 'g'}]],
-  [[18, '\u2191', 'BST', 'REGS', ''], [19, '7', 'EQN', 'HOME', 'P', {'box': 'fg'}], [20, '8', 'ADV', 'FIN', 'Q', {'box': 'fg'}], 
+  [[18, '\u2191', 'BST', 'REGS', ''], [19, '7', 'EQN', 'HOME', 'P', {'box': 'fg'}], [20, '8', 'ADV', 'FIN', 'Q', {'box': 'fg'}],
    [21, '9', 'MATX', 'X.FN', 'R', {'box': 'fg'}], [22, '\u00f7', 'STAT', 'PLOT', 'S', {'box': 'fg'}]],
-  [[23, '\u2193', 'SST', 'FLGS', ''], [24, '4', 'BASE', 'BITS', 'T', {'box': 'fg'}], [25, '5', 'CONV', 'CLK', 'U', {'box': 'fg'}], 
+  [[23, '\u2193', 'SST', 'FLGS', ''], [24, '4', 'BASE', 'BITS', 'T', {'box': 'fg'}], [25, '5', 'CONV', 'CLK', 'U', {'box': 'fg'}],
    [26, '6', 'FLAG', 'REAL', 'V', {'box': 'fg'}], [27, '\u00d7', 'PROB', 'INTS', 'W', {'box': 'fg'}]],
-  [[28, '', '', '', '', {'tint': 'f'}], [29, '1', 'ASN', 'KEYS', 'X', {'box': 'g'}], [30, '2', 'USER', '\u03b1.FN', 'Y', {'box': 'g'}], 
+  [[28, '', '', '', '', {'tint': 'f'}], [29, '1', 'ASN', 'KEYS', 'X', {'box': 'g'}], [30, '2', 'USER', '\u03b1.FN', 'Y', {'box': 'g'}],
    [31, '3', 'P.FN', 'LOOP', 'Z', {'box': 'fg'}], [32, '-', 'PRINT', 'I/O', '_', {'box': 'fg'}]],
-  [[33, 'EXIT', 'OFF', 'SNAP', ''], [34, '0', 'VIEW', 'STOPW', ':'], [35, '.', 'SHOW', 'INFO', ',', {'box': 'g'}], 
+  [[33, 'EXIT', 'OFF', 'SNAP', ''], [34, '0', 'VIEW', 'STOPW', ':'], [35, '.', 'SHOW', 'INFO', ',', {'box': 'g'}],
    [36, 'R/S', 'PRGM', 'TEST', '?', {'box': 'g'}], [37, '+', 'CAT', 'CNST', '', {'box': 'fg'}]],
 ]
 
 FACE_R47 = [
-  [[1, 'x\u00b2', 'i', '\u2192R', 'A'], [2, '\u221ax', 'i\u2299', '\u2192P', 'B'], [3, '1/x', 'x!', '.ms', 'C'], 
+  [[1, 'x\u00b2', 'i', '\u2192R', 'A'], [2, '\u221ax', 'i\u2299', '\u2192P', 'B'], [3, '1/x', 'x!', '.ms', 'C'],
    [4, 'y\u02e3', '\u02e3\u221ay', '.d', 'D'], [5, 'LOG', '10\u02e3', '\u2192I', 'E'], [6, 'LN', 'e\u02e3', '#', 'F']],
-  [[7, 'STO', '|x|', '\u2221', 'G'], [8, 'RCL', '%', '\u0394%', 'H'], [9, 'R\u2193', '\u03c0', 'R\u2191', 'I'], [10, 'DRG', 'USER', 'ASN', 'J'], 
+  [[7, 'STO', '|x|', '\u2221', 'G'], [8, 'RCL', '%', '\u0394%', 'H'], [9, 'R\u2193', '\u03c0', 'R\u2191', 'I'], [10, 'DRG', 'USER', 'ASN', 'J'],
    [28, '', '', '', '', {'tint': 'f'}], [12, '', '', '', '', {'tint': 'g'}]],
-  [[13, 'ENTER', 'COMPLEX', 'CPX', '', {'box': 'g', 'span': 2}], [14, 'x\u21c4y', 'LASTx', 'STK', 'K', {'box': 'g'}], 
+  [[13, 'ENTER', 'COMPLEX', 'CPX', '', {'box': 'g', 'span': 2}], [14, 'x\u21c4y', 'LASTx', 'STK', 'K', {'box': 'g'}],
    [16, 'CHS', 'DISP', 'TRG', 'L', {'box': 'fg'}], [15, 'EEX', 'PFX', 'EXP', 'M', {'box': 'fg'}], [17, '\u2190', '\u21a9', 'CLR', '', {'box': 'g'}]],
-  [[11, 'XEQ', '\u03b1', 'GTO', '_'], [19, '7', 'SIN', 'ASIN', 'N'], [20, '8', 'COS', 'ACOS', 'O'], [21, '9', 'TAN', 'ATAN', 'P'], 
+  [[11, 'XEQ', '\u03b1', 'GTO', '_'], [19, '7', 'SIN', 'ASIN', 'N'], [20, '8', 'COS', 'ACOS', 'O'], [21, '9', 'TAN', 'ATAN', 'P'],
    [22, '\u00f7', 'STAT', 'PLOT', 'Q', {'box': 'fg'}]],
-  [[18, '\u2191', 'BST', 'REGS', ''], [24, '4', 'BASE', 'BITS', 'R', {'box': 'fg'}], [25, '5', 'INTS', 'REAL', 'S', {'box': 'fg'}], 
+  [[18, '\u2191', 'BST', 'REGS', ''], [24, '4', 'BASE', 'BITS', 'R', {'box': 'fg'}], [25, '5', 'INTS', 'REAL', 'S', {'box': 'fg'}],
    [26, '6', 'MATX', 'X.FN', 'T', {'box': 'fg'}], [27, '\u00d7', 'EQN', 'ADV', 'U', {'box': 'fg'}]],
-  [[23, '\u2193', 'SST', 'FLGS', ''], [29, '1', 'PREF', 'KEYS', 'V', {'box': 'fg'}], [30, '2', 'CONV', 'CLK', 'W', {'box': 'fg'}], 
+  [[23, '\u2193', 'SST', 'FLGS', ''], [29, '1', 'PREF', 'KEYS', 'V', {'box': 'fg'}], [30, '2', 'CONV', 'CLK', 'W', {'box': 'fg'}],
    [31, '3', 'FLAG', '\u03b1.FN', 'X', {'box': 'fg'}], [32, '-', 'PROB', 'FIN', 'Y', {'box': 'fg'}]],
-  [[33, 'EXIT', 'OFF', 'INFO', '', {'box': 'g'}], [34, '0', 'VIEW', 'I/O', 'Z', {'box': 'g'}], [35, '.', 'SHOW', 'a b/c', ','], 
+  [[33, 'EXIT', 'OFF', 'INFO', '', {'box': 'g'}], [34, '0', 'VIEW', 'I/O', 'Z', {'box': 'g'}], [35, '.', 'SHOW', 'a b/c', ','],
    [36, 'R/S', 'PRGM', 'P.FN', '?', {'box': 'g'}], [37, '+', 'CAT', 'CNST', '', {'box': 'fg'}]],
 ]
 
