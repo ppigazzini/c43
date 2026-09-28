@@ -391,6 +391,15 @@
   inner ysep=3pt, font=\sffamily\small] (n) {\strut #1};}}
 \newcommand{\msg}[1]{\screen{#1}}
 
+% unicode-math gives \symup, and the book branch above does not load it,
+% so a document that writes upright Greek the way AN0023 does --
+% \symup{ϕ}, \symup{θ}, \symup{π} -- would stop on an undefined
+% control sequence. Provided here for the branch that lacks it: the
+% argument is a character, set in the text font, which is upright. A
+% name the calculator draws wants exactly that, and \providecommand
+% leaves unicode-math's own definition alone where it is loaded.
+\AtBeginDocument{\providecommand{\symup}[1]{\text{#1}}}
+
 % \keyshape{tikz|box} -- choose the backend. Independent of \keystyle:
 % \keystyle picks *whether* keys are drawn at all, \keyshape picks *how*.
 \newcommand{\cdesign@cap}[2]{}

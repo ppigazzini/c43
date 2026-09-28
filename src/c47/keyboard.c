@@ -2305,6 +2305,9 @@ bool_t nimWhenButtonPressed = false;                  //PHM eRPN 2021-07
           }
         }
       }
+      else {
+        hideFunctionName();                       // the program step SST or BST displays while the key is down
+      }
 
       if(programRunStop == PGM_SINGLE_STEP) {     // Key pressed was SST
         programRunStop = PGM_STOPPED;
@@ -4135,7 +4138,7 @@ void fnKeyCC(uint16_t complex_Type) {    //JM Using 'unusedButMandatoryParameter
       addItemToNimBuffer(ITM_EXIT1);
     }    //JM Allow COMPLEX to be used from NIM
 
-    if(calcMode == CM_NORMAL || ((calcMode == CM_NIM) && (complex_Type == KEY_COMPLEX))) {      //JM
+    if(calcMode == CM_NORMAL || (GRAPHMODE && programRunStop == PGM_RUNNING) || ((calcMode == CM_NIM) && (complex_Type == KEY_COMPLEX))) {      //JM
 
       uint8_t sdataTypeX = getRegisterDataType(REGISTER_X);
       uint8_t sdataAtagX = getRegisterAngularMode(REGISTER_X);

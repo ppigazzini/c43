@@ -346,16 +346,16 @@ check-index:
 
 # The manual with every change between two revisions marked on the page.
 # A merge request reads as a list of source diffs; this is the other half,
-# the document itself with what goes in red and what comes in green.
+# the document itself with what goes shaded red and what comes shaded green.
 #
 #   make diff                      master against the working tree
 #   make diff MERGE=<branch>       what merging that branch changes
 #   make diff OLD=<rev> NEW=<rev>  any two revisions
+#   make diff NOTES=1              and a note per changed paragraph, with its source diff
+#   make diff LTX=<path to a .ltx> an application note instead of the manual
 #
 # It writes C47_R47_calc_Diff_Crop.pdf. The crop is the default: a review
 # reads on a screen, and the margins of a printed page are in the way.
-#   make diff NOTES=1              and a note per changed paragraph, with its source diff
-#   make diff LTX=<path to a .ltx>  an application note instead of the manual
 #
 # LTX names any document in the repository and is how a note is built:
 # the note is written the way it publishes, under its published name with
@@ -380,22 +380,31 @@ REVIEW_OLD     = $(if $(filter file,$(origin OLD)),$(shell git rev-parse --verif
 
 diff:
 	@echo "diff: against $(REVIEW_OLD)"
-	@python3 tools/latexdiff-build.py --old '$(REVIEW_OLD)' \
+	@../tools/manual-diff.sh --old '$(REVIEW_OLD)' \
 	  $(if $(MERGE),--merge '$(MERGE)') $(if $(NEW),--new '$(NEW)') \
 	  $(if $(LTX),--doc '$(LTX)') \
-	  $(if $(NOTES),--notes) --variant '$(REVIEW_VARIANT)' --font '$(FONT)' \
+	  $(if $(NOTES),--notes) $(if $(KEEP),--keep) --variant '$(REVIEW_VARIANT)' --font '$(FONT)' \
 	  $(if $(filter-out file,$(origin PAPER)),--paper '$(PAPER)')
 
 # The additions-only redline: the manual as it is now, every insertion since OLD in red, every deletion dropped. It writes
-# C47_R47_calc_Redline_Crop.pdf, with Heros, Letter or 115 in the name as `make pdf' puts them. ../tools/manual-redline.sh builds it.
+# C47_R47_calc_Redline_Crop.pdf, with Heros, Letter or 115 in the name as `make pdf' puts them.
 #   make redline                   the working tree against the default OLD
 #   make redline OLD=<version>     against a branch, a commit or a tag
+#   make redline LTX=<path>        an application note instead of the manual
+#
+# The same tool as `make diff', in its other mode: one pipeline parts the `$$' and the `\char"' forms, reads the safe list from the sources, runs
+# latexdiff, fixes what it leaves behind, builds and crops. What differs between the two is the markup, and that is a preamble.
 .PHONY: redline
 
 redline:
 	@echo "redline: against $(REVIEW_OLD)"
-	@zsh ../tools/manual-redline.sh '$(REVIEW_OLD)' C47_R47_calc_Redline$(REVIEW_TAIL).pdf \
-	  VARIANT='$(REVIEW_VARIANT)' FONT='$(FONT)' PAPER='$(PAPER)' MARGIN='$(MARGIN)' SCALE='$(SCALE)'
+	@../tools/manual-redline.sh --old '$(REVIEW_OLD)' \
+	  $(if $(MERGE),--merge '$(MERGE)') $(if $(NEW),--new '$(NEW)') \
+	  $(if $(LTX),--doc '$(LTX)') \
+	  $(if $(KEEP),--keep) --variant '$(REVIEW_VARIANT)' --font '$(FONT)' \
+	  $(if $(filter-out file,$(origin PAPER)),--paper '$(PAPER)') \
+	  $(if $(filter-out file,$(origin MARGIN)),--margin '$(MARGIN)') \
+	  $(if $(filter-out file,$(origin SCALE)),--scale '$(SCALE)')
 
 # Cross-check tex/firmware.tex (the hand-set \fwVersion / \fwCommit /
 # \fwDate stamped on page 2) against what RefDB47 actually ingested.

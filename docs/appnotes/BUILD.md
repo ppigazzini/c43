@@ -71,10 +71,12 @@ not listed                  - The PDF is left in the note's folder under the not
 sources/<note's folder>/<published name>-annex.pdf  - Added after the crop, pages unchanged
 ```
 
-- Only the crop build adds the annex.
+- Only the crop build adds the annex. `make AN0023` writes the 1.0 note alone, 10 pages against the 17
+  that publish. Do not send that file to anyone.
 - Only the older AN0023, in `sources/AN0023_1.0_Elliptical_Functions`, has one. It is a Word export and
   is never rebuilt here.
-- The current AN0023 is written wholly in LaTeX, its annex included.
+- A note whose `.ltx` has `\label{annex1}` contains its annex as a section, and an annex PDF beside it
+  is left out. The current AN0023 is written that way.
 
 ## Redlines
 A redline is a note with its changes against an older version marked on the page. `OLD` names the older
@@ -110,6 +112,9 @@ make AN0025 diff OLD=origin/master NOTES=1             AN0025 against master, wi
 - A note number with several notes, such as AN0032, gives one redline for each.
 - A redline is written in `docs/appnotes`, built as the note is. `redline` writes
   `<published name>_Redline_Crop.pdf` and `diff` writes `<published name>_Diff_Crop.pdf`. Git ignores both.
+- Each is copied to a name ending in `_vs_OLD_` and the first eight digits of the commit it was compared
+  against, the default `OLD` included, eg. `<published name>_Redline_Crop_vs_OLD_79e7a528.pdf`. When run by
+  CI, no copies are made.
 - `redline` marks new text in tables too. `diff` leaves tables unmarked.
 - `redline` takes `OLD` only. `MERGE`, `NEW` and `NOTES` belong to `diff`.
 - Both take the note's options, `VARIANT`, `PAPER` and `MARGIN`, and add the same to the file name, as

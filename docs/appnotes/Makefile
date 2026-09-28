@@ -60,7 +60,8 @@ endif
 DIFFNOTE := $(if $(filter diff,$(MAKECMDGOALS)),yes)
 
 # `redline' named beside a note number writes the additions-only redline of each .ltx of that number instead: the note as
-# it is now, every insertion since OLD in red, every deletion dropped.  ../tools/appnote-redline.sh builds it.
+# it is now, every insertion since OLD in red, every deletion dropped.  ../tools/latexdiff-build.py builds it, in its
+# redline mode, which is the same pipeline `make diff' takes.
 #
 #   make AN0007 redline OLD=origin/master    <published name>_Redline_Crop.pdf for every .ltx of sources/AN0007_*
 REDONLY := $(if $(filter redline,$(MAKECMDGOALS)),yes)
@@ -153,8 +154,7 @@ list:
 # Named beside a note number, the note rule below writes the redline and this recipe has nothing left to do.
 diff:
 ifeq ($(filter-out diff,$(MAKECMDGOALS)),)
-	@echo "diff: against $(OLD)"
-	@$(MAKE) --no-print-directory -C ../manual diff OLD='$(OLD)'
+	@env -u PAPER $(MAKE) --no-print-directory -C ../manual diff OLD='$(OLD)'
 else
 	@:
 endif
@@ -177,7 +177,8 @@ endif
 # the crop, at their own size and untouched.  AN0023 has one: its annex is a Word document that only
 # Windows Word exports with the right fonts, so the pages are kept as a PDF and never rebuilt here.  The
 # annex is appended after the crop, not before, so the crop window is measured from the note alone and
-# the annex pages keep the size they were written at.
+# the annex pages keep the size they were written at.  A source whose .ltx has \label{annex1} contains
+# the annex as a section of its own, and its annex PDF is left out.
 #
 # Only VARIANT=crop appends it.  `make AN0023' writes the note alone, under the published name and short by
 # the annex.  That file is a working copy and is not the one to send anywhere.
@@ -189,16 +190,14 @@ endif
 $(NOTES):
 ifeq ($(REDONLY),yes)
 	@for f in sources/$@_*/*.ltx(N); do \
-	  [[ $$f == *_Diff.ltx ]] && continue; \
-	  base=$${f:t:r}; \
-	  name=$$(awk -F'\t' -v b="$$base" '$$1 == b { print $$2 }' $(PUBLISHED)); \
-	  if [ -z "$$name" ]; then name=$$base; fi; \
+	  [[ $$f == *_Diff.ltx || $$f == *_Redline.ltx ]] && continue; \
 	  echo "$@: $${f:t} against $(OLD)"; \
-	  zsh ../tools/appnote-redline.sh $$f '$(OLD)' $${name}_Redline$(REVIEW_TAIL).pdf '$(REVIEW_VARIANT)' $(MARGIN_MM) || exit 1; \
+	  $(MAKE) --no-print-directory -C ../manual redline LTX=docs/appnotes/$$f OLD='$(OLD)' \
+	    VARIANT='$(REVIEW_VARIANT)' PAPER='$(PAPER)' MARGIN='$(MARGIN)' || exit 1; \
 	done
 else ifeq ($(DIFFNOTE),yes)
 	@for f in sources/$@_*/*.ltx(N); do \
-	  [[ $$f == *_Diff.ltx ]] && continue; \
+	  [[ $$f == *_Diff.ltx || $$f == *_Redline.ltx ]] && continue; \
 	  echo "$@: $${f:t} against $(OLD)"; \
 	  $(MAKE) --no-print-directory -C ../manual diff LTX=docs/appnotes/$$f OLD='$(OLD)' \
 	    VARIANT='$(REVIEW_VARIANT)' PAPER='$(PAPER)' MARGIN='$(MARGIN)' || exit 1; \
@@ -218,7 +217,7 @@ else ifeq ($(VARIANT),crop)
 	    name=$${name}$(PAPERSUFFIX); \
 	    python3 ../tools/pdfcrop-uniform.py $$name.pdf $${name}Crop.pdf $(MARGIN_MM) || exit 1; \
 	    annex=$$dir/$${name:t}-annex.pdf; \
-	    if [ -e "$$annex" ]; then \
+	    if [ -e "$$annex" ] && ! grep -q '\\label{annex1}' "$$f"; then \
 	      pdfunite $${name}Crop.pdf $$annex $${name}Crop-with-annex.pdf 2>/dev/null || exit 1; \
 	      mv $${name}Crop-with-annex.pdf $${name}Crop.pdf; \
 	      echo "$@: $$annex appended"; \

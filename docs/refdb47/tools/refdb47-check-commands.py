@@ -100,7 +100,7 @@ _LATEX_MAP: dict[str, str] = {
     "iota": "ι", "kappa": "κ", "lambda": "λ", "mu": "μ",
     "nu": "ν", "xi": "ξ", "omicron": "ο", "pi": "π",
     "rho": "ρ", "sigma": "σ", "tau": "τ", "upsilon": "υ",
-    "phi": "φ", "chi": "χ", "psi": "ψ", "omega": "ω",
+    "chi": "χ", "psi": "ψ", "omega": "ω",
     # uppercase greek
     "Alpha": "Α", "Beta": "Β", "Gamma": "Γ", "Delta": "Δ",
     "Epsilon": "Ε", "Zeta": "Ζ", "Eta": "Η", "Theta": "Θ",
@@ -108,11 +108,17 @@ _LATEX_MAP: dict[str, str] = {
     "Nu": "Ν", "Xi": "Ξ", "Omicron": "Ο", "Pi": "Π",
     "Rho": "Ρ", "Sigma": "Σ", "Tau": "Τ", "Upsilon": "Υ",
     "Phi": "Φ", "Chi": "Χ", "Psi": "Ψ", "Omega": "Ω",
-    # variants. `\varphi` maps to U+03D5 ϕ (PHI SYMBOL) because that's
-    # the codepoint refdb47 uses; LaTeX convention reserves `\phi` for
-    # the closed-loop form and `\varphi` for the cursive form, but the
-    # firmware doesn't make that distinction in catalog names.
-    "varphi": "ϕ", "varepsilon": "ε", "vartheta": "ϑ",
+    # variants. The two phis are the engine's, not a convention: under
+    # unicode-math `\phi` sets U+1D719, the italic of U+03D5 ϕ (PHI
+    # SYMBOL, the closed-loop form the calculator draws), and `\varphi`
+    # sets U+1D711, the italic of U+03C6 φ (the cursive form). Read off
+    # the built pages: AN0023's `\fmkey{E($\phi$,m)}` prints U+1D719
+    # and the manual's `\cmd{E($\varphi$,m)}` prints U+03C6. refdb47
+    # spells `ITM_Ephik` with U+03D5, so `\phi` is the one that matches
+    # it. Mapped the other way round until 2026-09-26, which passed the
+    # manual's cursive φ and refused the note's correct one.
+    "phi": "ϕ",
+    "varphi": "φ", "varepsilon": "ε", "vartheta": "ϑ",
     # arrows and relations
     "to": "→", "rightarrow": "→", "leftarrow": "←",
     "uparrow": "↑", "downarrow": "↓",
