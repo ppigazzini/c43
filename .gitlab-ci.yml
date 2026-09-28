@@ -93,13 +93,21 @@ variables:
   - .gitlab-ci.yml
   - .gitlab/ci/**/*
 
-# A note is built from its own .ltx and the marked-up build shows what
-# that file changed, so the file is the gate. The shared styles are in
-# the manual's list above and are not in this one: a style change leaves
-# every note source as it was, and a diff of a file against itself is an
-# unmarked copy of the note.
+# A note is built from its own source and the marked-up build shows what
+# that source changed, so the source is the gate. The shared styles are
+# in the manual's list above and are not in this one: a style change
+# leaves every note source as it was, and a diff of a file against itself
+# is an unmarked copy of the note. The screens and the program listings
+# are out for the same reason, since latexdiff marks text.
 .docs-appnotes-changes: &docs-appnotes-changes
   - docs/appnotes/sources/**/*.ltx
+  # A note's own .tex: AN0007's revblock.tex is read by two of them, and
+  # *.ltx above does not match it.
+  - docs/appnotes/sources/**/*.tex
+  # The two build scripts, which build every note.
+  - docs/appnotes/sources/build-note-*.sh
+  - .gitlab-ci.yml
+  - .gitlab/ci/**/*
 
 macOS:
   stage: build
