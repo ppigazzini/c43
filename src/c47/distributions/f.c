@@ -313,7 +313,7 @@
 
   static bool_t fBetaPair(const real_t *a, const real_t *b, const real_t *y, const real_t *z, const real_t *logit, real_t *lower, real_t *upper,
                           realContext_t *realContext) {
-    real_t fraction, largeThreshold, logPrefix, threshold, value, term;
+    real_t fraction, largeThreshold, logPrefix, threshold, value, term, wideY, wideZ;
 
     if(realIsZero(y)) {
       realSetZero(lower);
@@ -344,16 +344,24 @@
     realAdd(a, const_1, &threshold, realContext);
     realDivide(&threshold, &term, &threshold, realContext);
     if(realCompareLessThan(y, &threshold)) {  // next to 1 a step of the fraction cancels as many digits as the larger shape has: past about 5E14 it settles at p75 only
-      if(!WP34S_BetaFraction(a, b, y, -42, 1000, &fraction, realContext) && !WP34S_BetaFraction(a, b, y, -42, 1000, &fraction, &ctxtReal75)) {
-        return false;
+      if(!WP34S_BetaFraction(a, b, y, -42, 1000, &fraction, realContext)) {
+        // The retry cancels its argument against 1 as well, which leaves the digits below its leading nines, so it takes y from the logit at p75. For a shape of
+        // 5E39 its change stalls between 1E-41 and 1E-39 while the value is good to 1E-35, so it settles at 1E-39.
+        fLogitToBetaPair(logit, &wideY, &wideZ, &ctxtReal75);
+        if(!WP34S_BetaFraction(a, b, &wideY, -39, 1000, &fraction, &ctxtReal75)) {
+          return false;
+        }
       }
       realDivide(&fraction, a, &fraction, realContext);
       realMultiply(&value, &fraction, lower, realContext);
       realSubtract(const_1, lower, upper, realContext);
     }
     else {
-      if(!WP34S_BetaFraction(b, a, z, -42, 1000, &fraction, realContext) && !WP34S_BetaFraction(b, a, z, -42, 1000, &fraction, &ctxtReal75)) {
-        return false;
+      if(!WP34S_BetaFraction(b, a, z, -42, 1000, &fraction, realContext)) {
+        fLogitToBetaPair(logit, &wideY, &wideZ, &ctxtReal75);  // z to 75 digits and 1E-39, as for the lower tail
+        if(!WP34S_BetaFraction(b, a, &wideZ, -39, 1000, &fraction, &ctxtReal75)) {
+          return false;
+        }
       }
       realDivide(&fraction, b, &fraction, realContext);
       realMultiply(&value, &fraction, upper, realContext);
@@ -395,8 +403,7 @@
     realAdd(&logit, &term, &logit, calculationContext);
     WP34S_Ln(d2, &term, calculationContext);
     realSubtract(&logit, &term, &logit, calculationContext);
-    // A beta fraction next to 1 cancels its argument against 1, which leaves the digits the argument has below its leading nines: at p51, 24 of 1 - z = 2.55E-28.
-    fLogitToBetaPair(&logit, &y, &z, &ctxtReal75);
+    fLogitToBetaPair(&logit, &y, &z, calculationContext);
     realMultiply(d1, const_1on2, &a, calculationContext);
     realMultiply(d2, const_1on2, &b, calculationContext);
     if(logPrefix != NULL) {
@@ -513,7 +520,7 @@
     for(i=0; i<320; i++) {
       realAdd(&value, &logD1, &logit, calculationContext);
       realSubtract(&logit, &logD2, &logit, calculationContext);
-      fLogitToBetaPair(&logit, &y, &z, &ctxtReal75);  // at p75 for a fraction next to 1, as in fEvaluate
+      fLogitToBetaPair(&logit, &y, &z, calculationContext);
       if(!fBetaPair(&a, &b, &y, &z, &logit, &lower, &upper, calculationContext)) {
         return false;
       }
