@@ -94,7 +94,7 @@ static int cmplxSortCompare(const void *v1, const void *v2) {
 
 #if defined(OPTION_CUBIC_159) || defined(OPTION_EIGEN_159) || defined(OPTION_SLVP_POLY)
 // The homogeneous form avoids another normalisation. A sign obscured by p159 round-off gives roots indistinguishable at Real34.
-bool_t realCubicHasOnlyRealRoots(const real_t *a, const real_t *b, const real_t *c, const real_t *d, int32_t unresolvedDigits, realContext_t *realContext) {
+bool_t realCubicHasOnlyRealRoots(const real_t *a, const real_t *b, const real_t *c, const real_t *d, int32_t unresolvedDigits, real_t *discriminantOut, realContext_t *realContext) {
   REAL_T_PTR(discriminant, 159);
   REAL_T_PTR(p, 159);
   REAL_T_PTR(q, 159);
@@ -141,6 +141,9 @@ bool_t realCubicHasOnlyRealRoots(const real_t *a, const real_t *b, const real_t 
   realAdd(sumAbs, q, sumAbs, realContext);
   realFMA(p, const_9, discriminant, discriminant, realContext);
 
+  if(discriminantOut != NULL) {
+    realCopy(discriminant, discriminantOut);
+  }
   return realCompareGreaterEqual(discriminant, const_0)
          || (!realIsZero(sumAbs) && realGetExponent(discriminant) <= realGetExponent(sumAbs) - unresolvedDigits);
 }
@@ -527,14 +530,53 @@ static void _deflateCubic159(const real_t *c2Real, const real_t *c2Imag, const r
 #endif // OPTION_CUBIC_159 || OPTION_EIGEN_159
 
 
+#if defined(OPTION_SLVQ_SLVC) && defined(OPTION_CUBIC_159)
+// Real coefficients with D < 0 give a real root x1 and a pair u +- iv with D = -4 v^2 a^4 ((x1 - u)^2 + v^2)^2. Next to a double root the deflated quadratic
+// cancels v^2 against u^2 at p159, while D has exact terms: where v^2 is 40 orders or more below (x1 - u)^2, v = sqrt(-D) / (2 a^2 (x1 - u)^2) to that order.
+// The real root is the one whose imaginary part is the smallest, as the solver sets it.
+static void _cubicPairFromDiscriminant(const real_t *a, const real_t *discriminant, real_t *xReal[3], real_t *xImag[3], realContext_t *realContext) {
+  REAL_T_PTR(v, 159);
+  REAL_T_PTR(denominator, 159);
+  uint32_t r = 0, p, q;
+
+  if(realCompareAbsLessThan(xImag[1], xImag[r])) {
+    r = 1;
+  }
+  if(realCompareAbsLessThan(xImag[2], xImag[r])) {
+    r = 2;
+  }
+  p = (r + 1) % 3;
+  q = (r + 2) % 3;
+
+  realSubtract(xReal[r], xReal[p], denominator, realContext);
+  realMultiply(denominator, denominator, denominator, realContext);
+  realMultiply(xImag[p], xImag[p], v, realContext);                          // v^2 from the solver
+  if(realIsZero(denominator) || realGetExponent(v) > realGetExponent(denominator) - 40) {
+    return;
+  }
+  realMultiply(a, a, v, realContext);
+  realMultiply(denominator, v, denominator, realContext);
+  realMultiply(denominator, const_2, denominator, realContext);
+  realMinus(discriminant, v, realContext);
+  realSquareRoot(v, v, realContext);
+  realDivide(v, denominator, v, realContext);
+
+  realCopy(v, xImag[p]);                                                     // the roots are sorted afterwards
+  realMinus(v, xImag[q], realContext);
+}
+#endif // OPTION_SLVQ_SLVC && OPTION_CUBIC_159
+
+
 // a x^3 + b x^2 + c x + d = 0 at the precision the build selects: 159 digits under OPTION_CUBIC_159, 75 otherwise, results rounded to 39.
 #if defined(OPTION_SLVQ_SLVC)
 void solveCubic(const real_t *aReal, const real_t *aImag, const real_t *bReal, const real_t *bImag, const real_t *cReal, const real_t *cImag, const real_t *dReal, const real_t *dImag, real_t *rReal, real_t *rImag, real_t *x1Real, real_t *x1Imag, real_t *x2Real, real_t *x2Imag, real_t *x3Real, real_t *x3Imag) {
 #if defined(OPTION_CUBIC_159)
   realContext_t c = ctxtReal75;
   c.digits = 159;
-  const bool_t onlyRealRoots = realIsZero(aImag) && realIsZero(bImag) && realIsZero(cImag) && realIsZero(dImag)
-                               && realCubicHasOnlyRealRoots(aReal, bReal, cReal, dReal, 156, &c);
+  const bool_t realCoefficients = realIsZero(aImag) && realIsZero(bImag) && realIsZero(cImag) && realIsZero(dImag);
+  REAL_T_PTR(discriminant, 159);
+  realSetZero(discriminant);
+  const bool_t onlyRealRoots = realCoefficients && realCubicHasOnlyRealRoots(aReal, bReal, cReal, dReal, 156, discriminant, &c);
   REAL_T_PTR(x1r, 159);
   REAL_T_PTR(x1i, 159);
   REAL_T_PTR(x2r, 159);
@@ -576,6 +618,12 @@ void solveCubic(const real_t *aReal, const real_t *aImag, const real_t *bReal, c
     realSetZero(x1i);
     realSetZero(x2i);
     realSetZero(x3i);
+  }
+  else if(realCoefficients && realIsNegative(discriminant)) {
+    real_t *xReal[3] = {x1r, x2r, x3r};
+    real_t *xImag[3] = {x1i, x2i, x3i};
+
+    _cubicPairFromDiscriminant(aReal, discriminant, xReal, xImag, &c);
   }
   realPlus(r0r, rReal,  &ctxtReal39);
   realPlus(r0i, rImag,  &ctxtReal39);
@@ -833,7 +881,7 @@ void solveCubicEquation159(const real_t *c2Real, const real_t *c2Imag,
 
   // Force real outputs when the roots are known to be real
   if(realIn) {
-    if(realCubicHasOnlyRealRoots(const_1, c2Real, c1Real, c0Real, 156, realContext)) {
+    if(realCubicHasOnlyRealRoots(const_1, c2Real, c1Real, c0Real, 156, NULL, realContext)) {
       /* Three real roots */
       realSetZero(x1Imag);
       realSetZero(x2Imag);

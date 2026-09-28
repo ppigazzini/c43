@@ -112,6 +112,11 @@ Out: EC=0 FL_CPXRES=1 FL_ASLIFT=1 RL=Real:"1e-600" RZ=Cplx:"5e-201 i -8.66025403
 In:  FL_ASLIFT=0 FL_CPXRES=0 FL_SPCRES=0 RL=Real:"3.5" RT=LonI:"1" RZ=Real:"-1.5" RY=Real:"1e-152" RX=Real:"0.5"
 Out: EC=0 FL_CPXRES=1 FL_ASLIFT=1 RL=Real:"0.5" RZ=Cplx:"1 i -8.164965809277260327324280249019638e-77" RY=Cplx:"1 i 8.164965809277260327324280249019638e-77" RX=Real:"-0.5"
 
+; Next to a double root the deflated quadratic cancels the pair to about 8 digits at p159, while the cubic's discriminant has exact terms and gives it in
+; full: 2x^3 + 2e-150x^2 - 6x + 4 = 0 has the roots -2 and 1 +- 5.8E-76 i
+In:  FL_ASLIFT=0 FL_CPXRES=0 FL_SPCRES=0 RL=Real:"3.5" RT=LonI:"2" RZ=Real:"2e-150" RY=LonI:"-6" RX=LonI:"4"
+Out: EC=0 FL_CPXRES=1 FL_ASLIFT=1 RL=LonI:"4" RZ=Cplx:"1 i -5.773502691896257645091487805019575e-76" RY=Cplx:"1 i 5.773502691896257645091487805019575e-76" RX=Real:"-2"
+
 
 ;Cubic equation for stress testing: x^3 - 10000000001.0000000001·x^2 + 10000000001.0000000001·x - 1 = 0
 ; x1 = 1e-10, x2 = 1, x3 = 1e10
