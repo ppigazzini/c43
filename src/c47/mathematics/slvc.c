@@ -94,7 +94,7 @@ static int cmplxSortCompare(const void *v1, const void *v2) {
 
 #if defined(OPTION_CUBIC_159) || defined(OPTION_EIGEN_159) || defined(OPTION_SLVP_POLY)
 // The homogeneous form avoids another normalisation. A sign obscured by p159 round-off gives roots indistinguishable at Real34.
-bool_t realCubicHasOnlyRealRoots(const real_t *a, const real_t *b, const real_t *c, const real_t *d, realContext_t *realContext) {
+bool_t realCubicHasOnlyRealRoots(const real_t *a, const real_t *b, const real_t *c, const real_t *d, int32_t unresolvedDigits, realContext_t *realContext) {
   REAL_T_PTR(discriminant, 159);
   REAL_T_PTR(p, 159);
   REAL_T_PTR(q, 159);
@@ -142,7 +142,7 @@ bool_t realCubicHasOnlyRealRoots(const real_t *a, const real_t *b, const real_t 
   realFMA(p, const_9, discriminant, discriminant, realContext);
 
   return realCompareGreaterEqual(discriminant, const_0)
-         || (!realIsZero(sumAbs) && realGetExponent(discriminant) <= realGetExponent(sumAbs) - 150);
+         || (!realIsZero(sumAbs) && realGetExponent(discriminant) <= realGetExponent(sumAbs) - unresolvedDigits);
 }
 #endif // OPTION_CUBIC_159 || OPTION_EIGEN_159 || OPTION_SLVP_POLY
 
@@ -534,7 +534,7 @@ void solveCubic(const real_t *aReal, const real_t *aImag, const real_t *bReal, c
   realContext_t c = ctxtReal75;
   c.digits = 159;
   const bool_t onlyRealRoots = realIsZero(aImag) && realIsZero(bImag) && realIsZero(cImag) && realIsZero(dImag)
-                               && realCubicHasOnlyRealRoots(aReal, bReal, cReal, dReal, &c);
+                               && realCubicHasOnlyRealRoots(aReal, bReal, cReal, dReal, 156, &c);
   REAL_T_PTR(x1r, 159);
   REAL_T_PTR(x1i, 159);
   REAL_T_PTR(x2r, 159);
@@ -833,7 +833,7 @@ void solveCubicEquation159(const real_t *c2Real, const real_t *c2Imag,
 
   // Force real outputs when the roots are known to be real
   if(realIn) {
-    if(realCubicHasOnlyRealRoots(const_1, c2Real, c1Real, c0Real, realContext)) {
+    if(realCubicHasOnlyRealRoots(const_1, c2Real, c1Real, c0Real, 156, realContext)) {
       /* Three real roots */
       realSetZero(x1Imag);
       realSetZero(x2Imag);

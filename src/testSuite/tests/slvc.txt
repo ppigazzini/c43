@@ -107,6 +107,11 @@ Out: EC=0 FL_CPXRES=0 FL_ASLIFT=1 RL=LonI:"-192" RZ=Real:"4" RY=Real:"-3.4285714
 In:  FL_ASLIFT=0 FL_CPXRES=0 FL_SPCRES=0 RL=Real:"3.5" RT=LonI:"1" RZ=LonI:"0" RY=LonI:"0" RX=Real:"1e-600"
 Out: EC=0 FL_CPXRES=1 FL_ASLIFT=1 RL=Real:"1e-600" RZ=Cplx:"5e-201 i -8.660254037844386467637231707529362e-201" RY=Cplx:"5e-201 i 8.660254037844386467637231707529362e-201" RX=Real:"-1e-200"
 
+; A discriminant of -1.35E-151 is 150 orders below its terms but far above their rounding, so the pair keeps its imaginary part:
+; x^3 - 1.5x^2 + 1e-152x + 0.5 = 0 has the roots -0.5 and 1 +- 8.2E-77 i
+In:  FL_ASLIFT=0 FL_CPXRES=0 FL_SPCRES=0 RL=Real:"3.5" RT=LonI:"1" RZ=Real:"-1.5" RY=Real:"1e-152" RX=Real:"0.5"
+Out: EC=0 FL_CPXRES=1 FL_ASLIFT=1 RL=Real:"0.5" RZ=Cplx:"1 i -8.164965809277260327324280249019638e-77" RY=Cplx:"1 i 8.164965809277260327324280249019638e-77" RX=Real:"-0.5"
+
 
 ;Cubic equation for stress testing: x^3 - 10000000001.0000000001·x^2 + 10000000001.0000000001·x - 1 = 0
 ; x1 = 1e-10, x2 = 1, x3 = 1e10
