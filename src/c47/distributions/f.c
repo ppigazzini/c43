@@ -395,7 +395,8 @@
     realAdd(&logit, &term, &logit, calculationContext);
     WP34S_Ln(d2, &term, calculationContext);
     realSubtract(&logit, &term, &logit, calculationContext);
-    fLogitToBetaPair(&logit, &y, &z, calculationContext);
+    // A beta fraction next to 1 cancels its argument against 1, which leaves the digits the argument has below its leading nines: at p51, 24 of 1 - z = 2.55E-28.
+    fLogitToBetaPair(&logit, &y, &z, &ctxtReal75);
     realMultiply(d1, const_1on2, &a, calculationContext);
     realMultiply(d2, const_1on2, &b, calculationContext);
     if(logPrefix != NULL) {
@@ -512,7 +513,7 @@
     for(i=0; i<320; i++) {
       realAdd(&value, &logD1, &logit, calculationContext);
       realSubtract(&logit, &logD2, &logit, calculationContext);
-      fLogitToBetaPair(&logit, &y, &z, calculationContext);
+      fLogitToBetaPair(&logit, &y, &z, &ctxtReal75);  // at p75 for a fraction next to 1, as in fEvaluate
       if(!fBetaPair(&a, &b, &y, &z, &logit, &lower, &upper, calculationContext)) {
         return false;
       }
