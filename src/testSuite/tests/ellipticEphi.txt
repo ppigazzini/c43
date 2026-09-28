@@ -185,6 +185,10 @@ Out: EC=0 FL_CPXRES=0 FL_ASLIFT=1 RL=Real:"3" RX=Real:"3.67813530866078299971775
 In:  AM=RAD FL_ASLIFT=0 FL_CPXRES=0 RY=Real:"-1" RX=Real:"5"
 Out: EC=0 FL_CPXRES=0 FL_ASLIFT=1 RL=Real:"5" RX=Real:"6.134265321110390150776959098000447"
 
+; For 1 < m < 2 and pi/4 < phi < asin(1/sqrt m) the value is real: the Carlson form returns it, where E(m) F(phi|m)/K(m) + Z(phi|m) leaves an imaginary part.
+In:  AM=RAD FL_ASLIFT=0 FL_CPXRES=0 RY=Real:"1.5" RX=Real:"0.8"
+Out: EC=0 FL_CPXRES=0 FL_ASLIFT=1 RL=Real:"0.8" RX=Real:"0.6671592741428521069135122225613842"
+
 
 
 ;=======================================

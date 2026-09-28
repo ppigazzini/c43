@@ -749,6 +749,19 @@ static void _ellipticE(const real_t *phi, const real_t *m, real_t *res, realCont
   realFMA(&a, &rd, res, res, realContext);
 }
 
+/**
+ * Returns true when m sin^2(phi) is at most 1, where the Carlson forms of F(phi|m) and E(phi|m) are real. The product is rounded as in _ellipticF and _ellipticE,
+ * so their 1 - m sin^2(phi) is not negative when this returns true.
+ */
+static bool_t _ellipticCarlsonReal(const real_t *phi, const real_t *m, realContext_t *realContext) {
+  REAL_T_PTR(s, 75);
+
+  C47_WP34S_Cvt2RadSinCosTan(phi, amRadian, s, NULL, NULL, realContext);
+  realMultiply(s, s, s, realContext);
+  realMultiply(m, s, s, realContext);
+  return !realCompareGreaterThan(s, const_1);
+}
+
 static void _ellipticF_1(const real_t *phi, const real_t *m, real_t *res, realContext_t *realContext) {
   // Carlson RF handles full [0,pi/2] range without cancellation; no transformation needed.
   _ellipticF(phi, m, res, realContext);
@@ -862,8 +875,8 @@ static void _ellipticF_5(const real_t *phi, const real_t *psi, const real_t *m, 
   // Abramowitz & Stegun §17.4.13
   if(realCompareAbsGreaterThan(phi, ELLIPTIC_PI_ON_4(realContext))) {
     real_t psir, psii, m1, k1, k1i, tanPhi, tanPhiI, k, ki;
-    if(realIsZero(psi) && realCompareAbsLessThan(phi, ELLIPTIC_PI_ON_2(realContext)) && !realCompareGreaterThan(m, const_1)) {
-      // Real phi in (pi/4, pi/2), m<=1: Carlson RF avoids K-F cancellation.
+    if(realIsZero(psi) && realCompareAbsLessThan(phi, ELLIPTIC_PI_ON_2(realContext)) && (!realCompareGreaterThan(m, const_1) || _ellipticCarlsonReal(phi, m, realContext))) {
+      // Real phi in (pi/4, pi/2), m sin^2(phi) <= 1: Carlson RF avoids K-F cancellation.
       _ellipticF(phi, m, res, realContext);
       realSetZero(resi);
       return;
@@ -1068,20 +1081,9 @@ void ellipticE(const real_t *phi, const real_t *psi, const real_t *m, real_t *re
       realAdd(res, &phiQuotient, res, realContext);
     }
   }
-  else if(realIsZero(psi) && realCompareGreaterThan(m, const_1)) {
-    real_t k, ki, m_1, u, ui, a, b;
-
-    // Check if the imaginary part is zero: am(F(φ+iψ|m)*sqrt(m)|1/m)
-    ellipticF(phi, const_0, m, &u, &ui, realContext);
-    rcSqrt(m, &k, &ki, realContext);
-    realDivide(const_1, m, &m_1, realContext);
-    mulComplexComplex(&u, &ui, &k, &ki, &a, &b, realContext);
-    jacobiComplexAm(&a, &b, &m_1, &a, &b, realContext);
-
+  else if(realIsZero(psi) && realCompareGreaterThan(m, const_1) && (!realIsZero(&phiQuotient) || !_ellipticCarlsonReal(phi, m, realContext))) {
+    // For |phi| <= pi/2 and m sin^2(phi) <= 1 E is real, and the Carlson form below returns it where E from Z leaves an imaginary part. Beyond that E is complex.
     _ellipticE_fromZeta(phi, const_0, m, res, resi, realContext);
-    if(realIsZero(&b)) {
-      realSetZero(resi);
-    }
   }
   else if(realIsZero(psi)) {
     real_t e;
