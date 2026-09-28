@@ -80,8 +80,16 @@ from pathlib import Path
 
 # Environments taken whole from the new revision. latexdiff calls this
 # class "picture-like": anything it cannot safely mark up inside.
+#
+# ntable is a note's own table. Its head cell is \hd, which goes through
+# \lsc to \MakeUppercase, and a mark inside that argument runs the case
+# change past the end of the cell: AN0023 stopped with "File ended while
+# scanning use of \__text_expand_loop:w". A note's tables therefore come
+# through unmarked, as the manual's already do, and the redline marks
+# them, since it drops this list for a note.
 PICTURE_ENV = (
-    r"(?:picture|DIFnomarkup|tabularx|tabular|longtable|rpncode|example)"
+    r"(?:picture|DIFnomarkup|tabularx|tabular|longtable|rpncode|example"
+    r"|ntable)"
     r"[\w\d*@]*"
 )
 
