@@ -234,9 +234,10 @@ docs-manual:
     paths:
       - docs/manual/C47_R47_calc.pdf
       - docs/manual/C47_R47_calc_Crop.pdf
-      # Written on a branch and in a merge request. A release tag has
-      # nothing to compare against, so this one is not there and the job
-      # says so rather than failing.
+      # Written in a merge request, on a branch, and on the default
+      # branch, where the comparison is the revision before the push. A
+      # release tag has no predecessor in the clone, so there this file
+      # is missing and the job reports that rather than failing.
       - docs/manual/C47_R47_calc_Diff_Crop.pdf
   tags:
     - saas-linux-small-amd64
