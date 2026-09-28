@@ -308,3 +308,10 @@ Func: fnEllipticFphi
 ; Tiny real component of a complex argument near the imaginary axis.
 In: AM=RAD RY=Real:"0.5" RX=Cplx:"1e-34i1"
 Out: EC=0 RX=Cplx:"7.691058741267908380953808785284643e-35i0.9200974303141546982857302712788767"
+
+; A NaN amplitude or parameter gives NaN: the lambda-mu split would hand the amplitude back to F without end, and RF does not end on a NaN parameter.
+In: AM=RAD FL_SPCRES=1 FL_CPXRES=1 RY=Real:"0.5" RX=Real:"NaN"
+Out: EC=0 RX=Cplx:"NaN i NaN"
+
+In: AM=RAD FL_SPCRES=1 FL_CPXRES=1 RY=Real:"NaN" RX=Real:"1"
+Out: EC=0 RX=Cplx:"NaN i NaN"
