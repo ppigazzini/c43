@@ -733,6 +733,9 @@
       }
       // qf_newton_again
     } while(--r_iterations > 0);
+    if(f_discrete) {
+      goto qf_newton_done;  // the final search reaches the integer from wherever the iteration stops
+    }
     realSetNaN(res);
     return;
 

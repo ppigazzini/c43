@@ -444,15 +444,23 @@ void ellipticKE(const real_t *m, real_t *k, real_t *ki, real_t *e, real_t *ei, r
     }
 
     if(k && ki && !e && !ei) {
-      real_t mInv, mComp;
-      realDivide(const_1, m, &mInv, realContext);
-      realSubtract(const_1, &mInv, &mComp, realContext);
-      ellipticKE(&mInv, k, NULL, NULL, NULL, realContext);
-      ellipticKE(&mComp, ki, NULL, NULL, NULL, realContext);
-      realSquareRoot(m, &a, realContext);
-      realDivide(k, &a, k, realContext);
-      realDivide(ki, &a, ki, realContext);
-      realChangeSign(ki);
+      // K(m) = (K(1/m) - i K(1 - 1/m)) / sqrt(m) and K(x) = pi/2 / AGM(1, sqrt(1 - x)) give K(m) = pi/2 / AGM(sqrt(m), sqrt(m - 1)) - i pi/2 / AGM(sqrt(m), 1),
+      // as the AGM scales with its arguments. No 1 - 1/m is rounded on the way, which at p39 keeps only 39 - log10(m) digits of 1/m. An infinite m gives the limit 0
+      // and a NaN gives NaN, since the AGM iteration of either does not end.
+      if(realIsSpecial(m)) {
+        realDivide(const_1, m, k, realContext);
+        realDivide(const__1, m, ki, realContext);
+      }
+      else {
+        realSquareRoot(m, &a, realContext);
+        realSubtract(m, const_1, &b, realContext);
+        realSquareRoot(&b, &b, realContext);
+        realAgm(&a, &b, &b, realContext);
+        realAgm(&a, const_1, &a, realContext);
+        realDivide(ELLIPTIC_PI_ON_2(realContext), &b, k, realContext);
+        realDivide(ELLIPTIC_PI_ON_2(realContext), &a, ki, realContext);
+        realChangeSign(ki);
+      }
     }
     else {
       realSubtract(m, const_1, &b, realContext);
