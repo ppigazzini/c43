@@ -321,3 +321,14 @@ Out: EC=0 RX=Cplx:"1.300211107001823709959489695208941e-34i1.0934793053921357008
 ; E(1|1E76) returns: its Jacobi zeta takes F of an amplitude that is NaN.
 In: AM=RAD FL_SPCRES=1 FL_CPXRES=1 RY=Real:"1e76" RX=Real:"1"
 Out: EC=0
+
+; A NaN parameter gives NaN.
+In: AM=RAD FL_SPCRES=1 FL_CPXRES=1 RY=Real:"NaN" RX=Real:"1"
+Out: EC=0 RX=Real:"NaN"
+
+; An infinite amplitude and m of at most 1 give the limit, as E rises by 2E(m) each half turn; above m = 1 NaN.
+In: AM=RAD FL_SPCRES=1 FL_CPXRES=1 RY=Real:"0.5" RX=Real:"-inf"
+Out: EC=0 RX=Real:"-inf"
+
+In: AM=RAD FL_SPCRES=1 FL_CPXRES=1 RY=Real:"2" RX=Real:"inf"
+Out: EC=0 RX=Real:"NaN"

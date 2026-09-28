@@ -911,15 +911,33 @@ static void _ellipticF_5(const real_t *phi, const real_t *psi, const real_t *m, 
   }
 }
 
+/**
+ * Sets F(phi|m), E(phi|m) or Z(phi|m) for a NaN or infinite amplitude or parameter: NaN, with a zero imaginary part when the amplitude is real. With grows
+ * set, a real amplitude of +-inf and a finite m of at most 1 give +-inf, since F and E rise by 2K(m) or 2E(m) each half turn there.
+ */
+static void _ellipticSpecialArguments(const real_t *phi, const real_t *psi, const real_t *m, bool_t grows, real_t *res, real_t *resi) {
+  if(grows && realIsInfinite(phi) && realIsZero(psi) && !realIsSpecial(m) && realCompareLessEqual(m, const_1)) {
+    realCopy(phi, res);
+  }
+  else {
+    realSetNaN(res);
+  }
+  if(realIsZero(psi)) {
+    realSetZero(resi);
+  }
+  else {
+    realSetNaN(resi);
+  }
+}
+
 void ellipticF(const real_t *phi, const real_t *psi, const real_t *m, real_t *res, real_t *resi, realContext_t *realContext) {
   // Abramowitz & Stegun §17.4.1, §17.4.3
   real_t phi1, phiQuotient, phiRemainder, psi1;
   bool_t   remainderNegative = false;
 
-  // _ellipticF_5 and _ellipticF_4 hand a NaN amplitude back to ellipticF, which would repeat without end, and carlsonRF does not end on a NaN parameter.
-  if(realIsNaN(phi) || realIsNaN(m)) {
-    realSetNaN(res);
-    realSetNaN(resi);
+  // _ellipticF_5 and _ellipticF_4 hand a NaN amplitude back to ellipticF, which would repeat without end.
+  if(realIsSpecial(phi) || realIsSpecial(psi) || realIsSpecial(m)) {
+    _ellipticSpecialArguments(phi, psi, m, true, res, resi);
     return;
   }
   realCopy(phi, &phi1);
@@ -1035,6 +1053,10 @@ static void _ellipticE_fromZeta(const real_t *phi, const real_t *psi, const real
 void ellipticE(const real_t *phi, const real_t *psi, const real_t *m, real_t *res, real_t *resi, realContext_t *realContext) {
   real_t phi1, phiQuotient, phiRemainder, psi1;
 
+  if(realIsSpecial(phi) || realIsSpecial(psi) || realIsSpecial(m)) {
+    _ellipticSpecialArguments(phi, psi, m, true, res, resi);
+    return;
+  }
   realCopyAbs(phi, &phi1);
   realCopyAbs(psi, &psi1);
   realDivide(&phi1, ELLIPTIC_PI(realContext), &phiQuotient, realContext);
@@ -1463,6 +1485,10 @@ void jacobiZeta(const real_t *phi, const real_t *psi, const real_t *m, real_t *r
   real_t v, vi;
   bool_t   negative = realIsNegative(phi);
 
+  if(realIsSpecial(phi) || realIsSpecial(psi) || realIsSpecial(m)) {  // Z repeats with period pi in phi
+    _ellipticSpecialArguments(phi, psi, m, false, res, resi);
+    return;
+  }
   if(realIsZero(m)) {
     realSetZero(res);
     realSetZero(resi);

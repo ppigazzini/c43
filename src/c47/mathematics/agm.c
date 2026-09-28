@@ -40,7 +40,8 @@ static int _realAgm(AGM_MODE mode, const real_t *a, const real_t *b, real_t *c, 
   }
 
 
-  while(!WP34S_RelativeError(&aReal, &bReal, tol, realContext)) {
+  // a NaN or infinite mean never meets the tolerance, so the iteration also ends on one
+  while(!realIsSpecial(&aReal) && !WP34S_RelativeError(&aReal, &bReal, tol, realContext)) {
     if(mode==AGM_MODE_E) {
       realMultiply(&cCoeff, const_2, &cCoeff, realContext);
       realSubtract(&aReal, &bReal, &cReal, realContext);     // c = a - b
@@ -102,7 +103,9 @@ static int _complexAgm(AGM_MODE mode, const real_t *ar, const real_t *ai, const 
     realCopy(&bImag, _bi);
   }
 
-  while(!WP34S_RelativeError(&aReal, &bReal, tol, realContext) || !WP34S_RelativeError(&aImag, &bImag, tol, realContext)) {
+  // a NaN or infinite mean never meets the tolerance, so the iteration also ends on one
+  while(!realIsSpecial(&aReal) && !realIsSpecial(&aImag)
+        && (!WP34S_RelativeError(&aReal, &bReal, tol, realContext) || !WP34S_RelativeError(&aImag, &bImag, tol, realContext))) {
     if(mode==AGM_MODE_E) {
       realMultiply(&cCoeff, const_2, &cCoeff, realContext);
       realSubtract(&aReal, &bReal, &cReal, realContext);
