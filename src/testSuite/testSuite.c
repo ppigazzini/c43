@@ -1231,7 +1231,11 @@ void covSolveRoot(uint16_t which) {
     "X^2-1E-6000",
     "X^2-2E6000",
     "X",
-    "(X-2.1)" STD_CROSS "EXP(44" STD_CROSS "(X-1))"
+    "(X-2.1)" STD_CROSS "EXP(44" STD_CROSS "(X-1))",
+    "X^3",
+    "X^3-4" STD_CROSS "X",
+    "X^2",
+    "LN(X^2)-1"
   };
   if(which >= sizeof(formulae) / sizeof(formulae[0])) {
     return;

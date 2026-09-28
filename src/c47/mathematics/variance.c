@@ -63,6 +63,63 @@ static const real_t *productMoment(deviationSource_t sourceX, deviationSource_t 
 }
 
 /**
+ * \brief Returns true when the observations in STATS give the stored sums of x^2 and y^2.
+ *
+ * A long integer wider than 34 digits enters the sums with all its digits and STATS rounded to 34, which changes its square. Every value below 1E32 is stored as
+ * it was summed, so the squares in STATS are summed again, as addSigma sums them, only when an extreme value reaches 1E32.
+ *
+ * \return true when the centred sums may take their observations from STATS
+ */
+static bool_t statsMatchSums(void) {
+  real34Matrix_t stats;
+  REAL_T_PTR(value, 75);
+  REAL_T_PTR(sumX2, 75);
+  REAL_T_PTR(sumY2, 75);
+  uint16_t rows, cols;
+
+  if(realCompareAbsLessThan(SIGMA_XMIN, const_1e32) && realCompareAbsLessThan(SIGMA_XMAX, const_1e32)
+     && realCompareAbsLessThan(SIGMA_YMIN, const_1e32) && realCompareAbsLessThan(SIGMA_YMAX, const_1e32)) {
+    return true;
+  }
+  linkToRealMatrixRegister(findNamedVariable(statMx), &stats);
+  rows = stats.header.matrixRows;
+  cols = stats.header.matrixColumns;
+  realSetZero(sumX2);
+  realSetZero(sumY2);
+  for(uint16_t i = 0; i < rows; ++i) {
+    real34ToReal(stats.matrixElements + i * cols, value);
+    realMultiply(value, value, value, &ctxtReal75);
+    realAdd(sumX2, value, sumX2, &ctxtReal75);
+    real34ToReal(stats.matrixElements + i * cols + 1, value);
+    realMultiply(value, value, value, &ctxtReal75);
+    realAdd(sumY2, value, sumY2, &ctxtReal75);
+  }
+  return realCompareEqual(sumX2, SIGMA_X2) && realCompareEqual(sumY2, SIGMA_Y2);
+}
+
+/**
+ * \brief Forms a centred sum from the stored sums: moment - sumX * sumY / number.
+ *
+ * The FMA forms the product exactly. The quotient is formed to 150 digits, so its rounding moves the result by at most |sumX * sumY / number| * 5E-150: at 75 digits
+ * that bound is 1.5 for three long integers next to 1E37, whose centred square sum is 18.7.
+ *
+ * \param sumY Stored first moment the mean is formed from
+ * \param number Observation count or total weight
+ * \param sumX Stored first moment it multiplies
+ * \param moment Stored second or product moment
+ * \param res Centred sum
+ */
+static void centredFromSums(const real_t *sumY, const real_t *number, const real_t *sumX, const real_t *moment, real_t *res) {
+  realContext_t context = ctxtReal75;
+  REAL_T_PTR(mean, 150);
+
+  context.digits = 150;
+  realDivide(sumY, number, mean, &context);
+  realChangeSign(mean);
+  realFMA(sumX, mean, moment, res, &ctxtReal75);
+}
+
+/**
  * \brief Forms the centred square sum from the stored Real34 observations.
  *
  * \param sumX Stored first moment, weighted when source is DEVIATION_WEIGHTED_X
@@ -83,9 +140,8 @@ static void centredSquareSum(const real_t *sumX, const real_t *numberX, deviatio
   realDivide(sumX, numberX, mean, &ctxtReal75);
   realSetZero(res);
 
-  if(!isStatsMatrix(&rows, statMx)) {  // DELVall deletes the observations and keeps the sums, which the mean takes as well
-    realChangeSign(mean);
-    realFMA(sumX, mean, secondMoment(source), res, &ctxtReal75);
+  if(!isStatsMatrix(&rows, statMx) || !statsMatchSums()) {  // after DELVall, and for long integers wider than 34 digits, the stored sums replace the observations
+    centredFromSums(sumX, numberX, sumX, secondMoment(source), res);
     return;
   }
   regStats = findNamedVariable(statMx);
@@ -131,9 +187,8 @@ static void centredProductSum(const real_t *sumX, const real_t *sumY, deviationS
   realDivide(sumY, SIGMA_N, meanY, &ctxtReal75);
   realSetZero(res);
 
-  if(!isStatsMatrix(&rows, statMx)) {
-    realChangeSign(meanY);
-    realFMA(sumX, meanY, productMoment(sourceX, sourceY), res, &ctxtReal75);
+  if(!isStatsMatrix(&rows, statMx) || !statsMatchSums()) {
+    centredFromSums(sumY, SIGMA_N, sumX, productMoment(sourceX, sourceY), res);
     return;
   }
   regStats = findNamedVariable(statMx);
@@ -178,7 +233,7 @@ static void centredResidualSquareSum(const real_t *sumX, const real_t *sumY, dev
   realMinus(ratio, negativeRatio, &ctxtReal75);
   realSetZero(res);
 
-  if(!isStatsMatrix(&rows, statMx)) {  // from the centred sums: Syy - 2 b Sxy + b^2 Sxx, or b^2 Syy - 2 b Sxy + Sxx for the reciprocal slope
+  if(!isStatsMatrix(&rows, statMx) || !statsMatchSums()) {  // from the centred sums: Syy - 2 b Sxy + b^2 Sxx, or b^2 Syy - 2 b Sxy + Sxx for the reciprocal slope
     centredSquareSum(sumX, SIGMA_N, sourceX, steep ? y : x, &ctxtReal75);
     centredSquareSum(sumY, SIGMA_N, sourceY, steep ? x : y, &ctxtReal75);
     centredProductSum(sumX, sumY, sourceX, sourceY, residual, &ctxtReal75);

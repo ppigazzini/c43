@@ -4161,6 +4161,67 @@ static void detCpxMat(const real_t *matrix, uint16_t size, real_t *res_r, real_t
 }
 
 
+/**
+ * \brief Calculate the determinant of a real matrix by fraction-free (Bareiss) elimination, and report whether it is exact.
+ *
+ * After step k each element below and right of the pivot is a minor of order k + 2, and the division by the previous pivot is exact. The difference of two products
+ * before it is the new minor times the previous pivot, at most 150 digits in the 159 of its context, so no step rounds while every minor fits in 75 digits, and an
+ * exactly singular matrix gives exactly zero. A zero pivot is replaced by adding the first later row with a nonzero element in its column, which changes the minors
+ * but not the determinant.
+ *
+ * \param[in,out] matrix Complex work matrix with zero imaginary parts. The real parts are overwritten.
+ * \param[in] size Order of the matrix, at least two.
+ * \param[out] res Determinant, set when the return value is true.
+ * \return false for a NaN or infinite element, or as soon as a step rounds.
+ */
+static bool_t detRealMatExact(real_t *matrix, uint16_t size, real_t *res) {
+  realContext_t context = ctxtReal75;
+  REAL_T_PTR(difference, 159);
+  const real_t *pivot = const_1;
+  const int rowLength = size * 2;  // the real and imaginary part of each element
+  real_t *const end = matrix + rowLength * size;
+
+  for(real_t *element = matrix; element < end; element += 2) {
+    if(realIsSpecial(element)) {
+      return false;
+    }
+  }
+  context.status = 0;
+  for(int k = 0; k < rowLength; k += 2) {  // k is the offset of the pivot column in a row
+    real_t *rowK = matrix + k / 2 * rowLength;
+    real_t *rowP = rowK;
+    while(realIsZero(rowP + k)) {
+      rowP += rowLength;
+      if(rowP == end) {
+        realSetZero(res);
+        return true;
+      }
+    }
+    if(rowP != rowK) {
+      for(int j = k; j < rowLength; j += 2) {
+        realAdd(rowK + j, rowP + j, rowK + j, &context);
+      }
+    }
+    for(real_t *rowI = rowK + rowLength; rowI < end; rowI += rowLength) {
+      realChangeSign(rowI + k);
+      for(int j = k + 2; j < rowLength; j += 2) {
+        context.digits = 159;
+        realMultiply(rowI + j, rowK + k, difference, &context);
+        realFMA(rowI + k, rowK + j, difference, difference, &context);
+        context.digits = 75;
+        realDivide(difference, pivot, rowI + j, &context);
+      }
+    }
+    if(context.status & DEC_Inexact) {
+      return false;
+    }
+    pivot = rowK + k;
+  }
+  realCopy(pivot, res);
+  return true;
+}
+
+
 void detRealMatrix(const real34Matrix_t *matrix, real34_t *res) {
   const uint16_t n = matrix->header.matrixColumns;
   real_t *lu;
@@ -4180,7 +4241,12 @@ void detRealMatrix(const real34Matrix_t *matrix, real34_t *res) {
       real34ToReal(matrix->matrixElements + i, &lu[i * 2]);
       realSetZero(&lu[i * 2 + 1]);
     }
-    detCpxMat(lu, n, &tr, &ti, &ctxtReal75);
+    if(!detRealMatExact(lu, n, &tr)) {
+      for(int i = 0; i < n * n; ++i) {
+        real34ToReal(matrix->matrixElements + i, &lu[i * 2]);
+      }
+      detCpxMat(lu, n, &tr, &ti, &ctxtReal75);
+    }
     freeC47Blocks(lu, n * n * REAL_SIZE_IN_BLOCKS(75) * 2);
     realToReal34(&tr, res);
   }

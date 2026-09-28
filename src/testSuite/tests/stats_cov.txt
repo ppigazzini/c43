@@ -706,3 +706,103 @@ Out: EC=0 RX=Real:"2.377777777777777777777777777777778" RY=Real:"5"
 Func: fnClSigma
 In:  FARG=0 RX=Real:"0"
 Out: EC=0
+
+; STATS keeps 10^37+1 as 1E37 and the sums keep all its digits: Sigma- takes off the row as Sigma+ added it -> means 6 and 1.5
+Func: fnClSigma
+In:  FARG=0 RX=Real:"0"
+Out: EC=0
+Func: fnSigmaAddRem
+In:  FARG=1 RY=Real:"1" RX=Real:"5"
+Out: EC=0
+Func: fnSigmaAddRem
+In:  FARG=1 RY=Real:"2" RX=Real:"7"
+Out: EC=0
+Func: fnSigmaAddRem
+In:  FARG=1 RY=LonI:"10000000000000000000000000000000000001" RX=LonI:"10000000000000000000000000000000000001"
+Out: EC=0
+Func: fnSigmaAddRem
+In:  FARG=2
+Out: EC=0
+Func: fnMeanXY
+In:  FARG=0
+Out: EC=0 RX=Real:"6" RY=Real:"1.5"
+
+; the sums keep every digit of 10^37+1 and -10^37
+Func: fnClSigma
+In:  FARG=0 RX=Real:"0"
+Out: EC=0
+Func: fnSigmaAddRem
+In:  FARG=1 RY=Real:"1" RX=LonI:"10000000000000000000000000000000000001"
+Out: EC=0
+Func: fnSigmaAddRem
+In:  FARG=1 RY=Real:"1" RX=LonI:"-10000000000000000000000000000000000000"
+Out: EC=0
+Func: fnSumXY
+In:  FARG=0
+Out: EC=0 RX=Real:"1" RY=Real:"2"
+
+; s with 10^37+1 and 10^37+3 in y comes from the sums, as STATS keeps both as 1E37
+Func: fnClSigma
+In:  FARG=0 RX=Real:"0"
+Out: EC=0
+Func: fnSigmaAddRem
+In:  FARG=1 RY=LonI:"10000000000000000000000000000000000001" RX=Real:"1"
+Out: EC=0
+Func: fnSigmaAddRem
+In:  FARG=1 RY=LonI:"10000000000000000000000000000000000003" RX=Real:"2"
+Out: EC=0
+Func: fnSampleStdDev
+In:  FARG=0
+Out: EC=0 RX=Real:"0.7071067811865475244008443621048490" RY=Real:"1.414213562373095048801688724209698"
+
+; 10^37+1, +3 and +7: the exponential s(a) from the sums, with the mean to 150 digits
+Func: fnClSigma
+In:  FARG=0 RX=Real:"0"
+Out: EC=0
+Func: fnSigmaAddRem
+In:  FARG=1 RY=Real:"1" RX=LonI:"10000000000000000000000000000000000001"
+Out: EC=0
+Func: fnSigmaAddRem
+In:  FARG=1 RY=Real:"2" RX=LonI:"10000000000000000000000000000000000003"
+Out: EC=0
+Func: fnSigmaAddRem
+In:  FARG=1 RY=Real:"4" RX=LonI:"10000000000000000000000000000000000007"
+Out: EC=0
+Func: fnCurveFitting
+In:  FARG=2
+Out: EC=0
+Func: fnProcessLR
+In:  FARG=1
+Out: EC=0
+Func: fnStatSa
+In:  FARG=0
+Out: EC=0 RX=Real:"4.287736192331941704089655185852617e35" RY=Real:"0.04287736192331941704089655185852617"
+
+; Sigma- takes the saved row only when both of its columns round to the last row
+Func: fnClSigma
+In:  FARG=0 RX=Real:"0"
+Out: EC=0
+Func: fnSigmaAddRem
+In:  FARG=1 RY=Real:"1" RX=Real:"5"
+Out: EC=0
+Func: fnSigmaAddRem
+In:  FARG=1 RY=Real:"3" RX=Real:"1e40"
+Out: EC=0
+Func: fnSigmaAddRem
+In:  FARG=1 RY=Real:"4" RX=Real:"1e40"
+Out: EC=0
+Func: fnSigmaAddRem
+In:  FARG=1 RY=Real:"4" RX=Real:"2e40"
+Out: EC=0
+Func: fnSigmaAddRem
+In:  FARG=2
+Out: EC=0
+Func: fnSigmaAddRem
+In:  FARG=2
+Out: EC=0
+Func: fnSigmaAddRem
+In:  FARG=2
+Out: EC=0
+Func: fnMeanXY
+In:  FARG=0
+Out: EC=0 RX=Real:"5" RY=Real:"1"
