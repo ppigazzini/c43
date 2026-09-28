@@ -261,8 +261,7 @@
     realSubtract(&value, a, &value, realContext);
     realMultiply(&value, &scale, &value, realContext);
     realCopyAbs(&value, &value);
-    int32ToReal(180, &bound);
-    realFMA(&value, &value, &bound, &bound, realContext);
+    realFMA(&value, &value, const_180, &bound, realContext);
     realSquareRoot(&bound, &bound, realContext);
     realSubtract(&bound, &value, &bound, realContext);
     if(calculateLower) {
