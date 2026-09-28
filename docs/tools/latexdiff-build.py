@@ -80,8 +80,16 @@ from pathlib import Path
 
 # Environments taken whole from the new revision. latexdiff calls this
 # class "picture-like": anything it cannot safely mark up inside.
+#
+# ntable is a note's own table. Its head cell is \hd, which goes through
+# \lsc to \MakeUppercase, and a mark inside that argument runs the case
+# change past the end of the cell: AN0023 stopped with "File ended while
+# scanning use of \__text_expand_loop:w". A note's tables therefore come
+# through unmarked, as the manual's already do, and the redline marks
+# them, since it drops this list for a note.
 PICTURE_ENV = (
-    r"(?:picture|DIFnomarkup|tabularx|tabular|longtable|rpncode|example)"
+    r"(?:picture|DIFnomarkup|tabularx|tabular|longtable|rpncode|example"
+    r"|ntable)"
     r"[\w\d*@]*"
 )
 
@@ -341,6 +349,14 @@ HIGHLIGHT = r"""%DIF The markup is a background, not a colour on the glyphs.
 %DIF changed here, and the tool cannot show what.
 \definecolor{DIFunkback}{RGB}{250,232,120}
 \DeclareRobustCommand{\DIFunknown}[1]{\DIF@band{DIFunkback}{#1}}
+%DIF The same three colours under their capitalised names. A note's table
+%DIF head cell is \hd, which goes through \lsc to \MakeUppercase, and the
+%DIF case change reaches the colour name inside the markup it wraps: xcolor
+%DIF is handed DIFDELBACK and stops the run. Measured on AN0023, where a
+%DIF word changed in the head cell of the summary table.
+\colorlet{DIFADDBACK}{DIFaddback}
+\colorlet{DIFDELBACK}{DIFdelback}
+\colorlet{DIFUNKBACK}{DIFunkback}
 %DIF A drawn key or menu box takes the band away twice over: lua-ul
 %DIF steps into the box and paints nothing behind a picture it cannot
 %DIF bracket, and the box then fills its own ground -- white for a key,

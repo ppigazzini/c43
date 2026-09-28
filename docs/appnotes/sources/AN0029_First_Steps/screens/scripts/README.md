@@ -56,7 +56,7 @@ magick <name>.bmp -filter point -resize 300% screens/<nn>-<name>.png
 32 EXIT        33 0        34 .         35 R/S      36 plus [space]
 ```
 
-`press @f` and `press @g` set the pending shift; `press F1`..`F6` press the soft keys.
+`press @f` and `press @g` set the pending shift; `press F1`..`F6` press the softkeys.
 
 ## Firmware floor
 
