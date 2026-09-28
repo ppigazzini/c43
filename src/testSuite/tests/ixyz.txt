@@ -212,6 +212,16 @@ Func: fnMultiply
 In:  RY=Real:"1e40"
 Out: EC=0 RX=Real:"0"
 
+; A small tail 14.9 mode widths below the mode, where the integration limit is taken relative to the requested point.
+Func: fnIxyz
+In:  RMODE=0 RX=Real:"0.4833" RY=Real:"100000" RZ=Real:"100000"
+Out: EC=0 RX=Real:"8.902792769152845233148848280736328E-51"
+
+; A tail 150 mode widths below the mode of shapes 1E5 and 1E7, where the log density falls more slowly than a Gaussian one.
+Func: fnIxyz
+In:  RMODE=0 RX=Real:"0.00616993674642057738284" RY=Real:"100000" RZ=Real:"10000000"
+Out: EC=0 RX=Real:"5.870210000184967754284630467499847E-4208" ACC=34
+
 ; A small first shape exercises a direct lower tail.
 Func: fnIxyz
 In:  RMODE=0 RX=Real:"1e-20" RY=Real:"0.25" RZ=Real:"100000"

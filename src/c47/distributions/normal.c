@@ -325,7 +325,7 @@
   /********************************************//**
    * \brief Computes a central normal probability from its alternating power series.
    ***********************************************/
-  static void normalCentralCdf(const real_t *x, real_t *res, realContext_t *realContext, bool_t upper) {
+  static void normalCentralCdf(const real_t *x, const real_t *offset, real_t *res, realContext_t *realContext, bool_t upper) {
     REAL_T_PTR(square, realContext->digits);
     REAL_T_PTR(term, realContext->digits);
     REAL_T_PTR(sum, realContext->digits);
@@ -357,10 +357,10 @@
     realSquareRoot(twoPi, rootTwoPi, realContext);
     realDivide(delta, rootTwoPi, delta, realContext);
     if(upper) {
-      realSubtract(const_1on2, delta, res, realContext);
+      realSubtract(offset, delta, res, realContext);
     }
     else {
-      realAdd(const_1on2, delta, res, realContext);
+      realAdd(offset, delta, res, realContext);
     }
   }
 
@@ -436,7 +436,7 @@
 
     realCopyAbs(x, absX);
     if(realCompareLessThan(absX, const_8)) {
-      normalCentralCdf(x, res, realContext, upper);
+      normalCentralCdf(x, const_1on2, res, realContext, upper);
     }
     else {
       normalUpperTailExtended(absX, tail, realContext);
@@ -544,7 +544,7 @@
     }
     for(int32_t n = 0; n < 2; n++) {
       if(realCompareLessThan(p, const_8)) {
-        normalCentralCdf(p, q, realContext, true);
+        normalCentralCdf(p, const_1on2, q, realContext, true);
       }
       else {
         normalUpperTailExtended(p, q, realContext);
@@ -707,8 +707,8 @@
           realSubtract(&q, &reg0, &q, realContext);
         }
         else { // qf_q_small
-          normalCentralCdf(&p, &q, realContext, true);
-          realSubtract(&q, &reg0, &q, realContext);
+          realSubtract(const_1on2, &reg0, &q, realContext);  // 1/2 - reg0 is exact, so the residual (1/2 - reg0) - delta is rounded once
+          normalCentralCdf(&p, &q, &q, realContext, true);
         }
         // qf_q_common
         WP34S_Pdf_Q(&p, &r, realContext);

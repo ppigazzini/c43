@@ -234,7 +234,7 @@
   }
 
 
-  static void fLargeBetaPair(const real_t *a, const real_t *b, const real_t *logit, real_t *lower, real_t *upper,
+  static void fLargeBetaPair(const real_t *a, const real_t *b, const real_t *y, const real_t *logit, real_t *lower, real_t *upper,
                              realContext_t *realContext) {
     real_t total, ratioA, ratioB, modeLogit, modePrefix, scale, value, scaledValue, left, right, midpoint, halfWidth;
     real_t h, u, sinhU, coshU, argument, tanhArgument, coshArgument, node, jacobian, density, term, sum, bound;
@@ -255,23 +255,22 @@
     realDivide(&value, &scale, &scaledValue, realContext);
 
     calculateLower = realCompareLessEqual(&scaledValue, const_0);
-    int32ToReal(15, &bound);
+    // m, the slope of the log density at v in mode widths, sets the step to the far end: over sqrt(m^2 + 180) - m a Gaussian log density falls by 90, and for shapes
+    // of 1E5 and more the logit density falls by at least 88 there while the tail is above 1E-6176, so the mass left out is below e^-88 of the tail.
+    realMultiply(&total, y, &value, realContext);
+    realSubtract(&value, a, &value, realContext);
+    realMultiply(&value, &scale, &value, realContext);
+    realCopyAbs(&value, &value);
+    realFMA(&value, &value, const_180, &bound, realContext);
+    realSquareRoot(&bound, &bound, realContext);
+    realSubtract(&bound, &value, &bound, realContext);
     if(calculateLower) {
-      realMinus(&bound, &left, realContext);
-      if(realCompareLessThan(&scaledValue, &left)) {
-        realCopyAbs(&scaledValue, &value);
-        realDivide(const_50, &value, &value, realContext);
-        realSubtract(&scaledValue, &value, &left, realContext);
-      }
+      realSubtract(&scaledValue, &bound, &left, realContext);
       realCopy(&scaledValue, &right);
     }
     else {
       realCopy(&scaledValue, &left);
-      realCopy(&bound, &right);
-      if(realCompareGreaterThan(&scaledValue, &right)) {
-        realDivide(const_50, &scaledValue, &value, realContext);
-        realAdd(&scaledValue, &value, &right, realContext);
-      }
+      realAdd(&scaledValue, &bound, &right, realContext);
     }
     realAdd(&left, &right, &midpoint, realContext);
     realMultiply(&midpoint, const_1on2, &midpoint, realContext);
@@ -313,7 +312,7 @@
 
   static bool_t fBetaPair(const real_t *a, const real_t *b, const real_t *y, const real_t *z, const real_t *logit, real_t *lower, real_t *upper,
                           realContext_t *realContext) {
-    real_t fraction, largeThreshold, logPrefix, threshold, value, term;
+    real_t fraction, largeThreshold, logPrefix, threshold, value, term, wideY, wideZ;
 
     if(realIsZero(y)) {
       realSetZero(lower);
@@ -333,7 +332,7 @@
     realSetOne(&largeThreshold);
     largeThreshold.exponent = 5;
     if(realCompareGreaterEqual(a, &largeThreshold) && realCompareGreaterEqual(b, &largeThreshold)) {
-      fLargeBetaPair(a, b, logit, lower, upper, realContext);
+      fLargeBetaPair(a, b, y, logit, lower, upper, realContext);
       return true;
     }
 
@@ -343,9 +342,14 @@
     realAdd(&term, const_2, &term, realContext);
     realAdd(a, const_1, &threshold, realContext);
     realDivide(&threshold, &term, &threshold, realContext);
-    if(realCompareLessThan(y, &threshold)) {
+    if(realCompareLessThan(y, &threshold)) {  // next to 1 a step of the fraction cancels as many digits as the larger shape has: past about 5E14 it settles at p75 only
       if(!WP34S_BetaFraction(a, b, y, -42, 1000, &fraction, realContext)) {
-        return false;
+        // The retry cancels its argument against 1 as well, which leaves the digits below its leading nines, so it takes y from the logit at p75. For a shape of
+        // 5E39 its change stalls between 1E-41 and 1E-39 while the value is good to 1E-35, so it settles at 1E-39.
+        fLogitToBetaPair(logit, &wideY, &wideZ, &ctxtReal75);
+        if(!WP34S_BetaFraction(a, b, &wideY, -39, 1000, &fraction, &ctxtReal75)) {
+          return false;
+        }
       }
       realDivide(&fraction, a, &fraction, realContext);
       realMultiply(&value, &fraction, lower, realContext);
@@ -353,7 +357,10 @@
     }
     else {
       if(!WP34S_BetaFraction(b, a, z, -42, 1000, &fraction, realContext)) {
-        return false;
+        fLogitToBetaPair(logit, &wideY, &wideZ, &ctxtReal75);  // z to 75 digits and 1E-39, as for the lower tail
+        if(!WP34S_BetaFraction(b, a, &wideZ, -39, 1000, &fraction, &ctxtReal75)) {
+          return false;
+        }
       }
       realDivide(&fraction, b, &fraction, realContext);
       realMultiply(&value, &fraction, upper, realContext);
