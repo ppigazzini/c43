@@ -28,6 +28,9 @@
 % as without it. The hooks are the macros that set a box, each taken only where the document has it: \kbx, \shsq and \mkey in a note, \cdesign@cap,
 % \cdesign@badge, \cdesign@mcap and \cdesign@rcap in the manual.
 \makeatletter
+% An insertion inside a table head cell is uppercased with the cell, \hd through \lsc to \MakeUppercase, and the case change reaches the
+% colour name in \DIFadd above: xcolor is handed RED. The capitalised name is the same colour, so the word prints red as anywhere else.
+\colorlet{RED}{red}
 \definecolor{DIF@redback}{rgb}{1,0.6,0.6}
 \newcommand{\DIF@redbacking}[1]{%
   \begingroup
