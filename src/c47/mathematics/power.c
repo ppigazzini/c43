@@ -285,8 +285,9 @@ finish:
  * getInfiniteComplexAngle() reports, so phi.x is representable only when it lands on one too. Returns false when it does
  * not, the exponent being infinite or the product fractional, leaving the caller to return an infinity of no angle.
  */
-static bool_t setInfiniteComplexPower(const real_t *yReal, const real_t *yImag, const real_t *xReal, real_t *rReal, real_t *rImag, realContext_t *realContext) {
-  real_t re, im, sector;
+static bool_t setInfiniteComplexPower(const real_t *yReal, const real_t *yImag, const real_t *xReal, int32_t exponentModulo8, real_t *rReal, real_t *rImag, realContext_t *realContext) {
+  real_t re, im, sector, residue;
+  const real_t *exponent = xReal;
 
   if(realIsInfinite(xReal)) {                            // phi.x is then unbounded, and WP34S_Mod() of it is a NaN
     return false;
@@ -295,7 +296,11 @@ static bool_t setInfiniteComplexPower(const real_t *yReal, const real_t *yImag, 
   realCopy(yReal, &re);                                  // getInfiniteComplexAngle() takes non-const operands
   realCopy(yImag, &im);
   int32ToReal(getInfiniteComplexAngle(&re, &im), &sector);
-  realMultiply(&sector, xReal, &sector, realContext);
+  if(exponentModulo8 >= 0) {                             // a long integer exponent above 75 digits comes rounded in xReal
+    int32ToReal(exponentModulo8, &residue);
+    exponent = &residue;
+  }
+  realMultiply(&sector, exponent, &sector, realContext);
   WP34S_Mod(&sector, const_8, &sector, realContext);     // remainder is truncated, so lift it into [0, 8) = one revolution
   if(realIsNegative(&sector)) {
     realAdd(&sector, const_8, &sector, realContext);
@@ -353,12 +358,16 @@ static void lnPowerComplex(const real_t *real, const real_t *imag, real_t *lnRea
  *
  * \param[in] exponent real component of the exponent
  * \param[in] period phase period in exponent units
+ * \param[in] exponentModulo8 a long integer exponent modulo 8, a multiple of every period, which the real component rounded above 75 digits no longer gives, or -1
  * \param[out] remainder reduced exponent
  * \param[in] realContext working context
  * \return void
  ***********************************************/
-static void reducePowerExponent(const real_t *exponent, const real_t *period, real_t *remainder, realContext_t *realContext) {
-  if(exponent->digits <= 34 && period->digits <= 34) {
+static void reducePowerExponent(const real_t *exponent, const real_t *period, int32_t exponentModulo8, real_t *remainder, realContext_t *realContext) {
+  if(exponentModulo8 >= 0) {
+    int32ToReal(exponentModulo8, remainder);
+  }
+  else if(exponent->digits <= 34 && period->digits <= 34) {
     WP34S_Real34Remainder(exponent, period, remainder);
   } else {
     WP34S_Mod(exponent, period, remainder, realContext);
@@ -369,7 +378,7 @@ static void reducePowerExponent(const real_t *exponent, const real_t *period, re
 /*
  * Calculate y^x for complex numbers.
  */
-uint8_t PowerComplex(const real_t *yReal, const real_t *yImag, const real_t *xReal, const real_t *xImag, real_t *rReal, real_t *rImag, realContext_t *realContext) {
+static uint8_t powerComplexWithResidue(const real_t *yReal, const real_t *yImag, const real_t *xReal, const real_t *xImag, real_t *rReal, real_t *rImag, realContext_t *realContext, int32_t exponentModulo8) {
   uint8_t errorCode = ERROR_NONE;
 
   if(realIsInfinite(yReal) || realIsInfinite(yImag)) {   // the base has an infinite component
@@ -393,7 +402,7 @@ uint8_t PowerComplex(const real_t *yReal, const real_t *yImag, const real_t *xRe
       bool_t onSector = false;
 
       if(realIsZero(xImag)) {                            // Im(exponent) != 0 adds Im(x).ln r to the argument, leaving it unbounded
-        onSector = setInfiniteComplexPower(yReal, yImag, xReal, rReal, rImag, realContext);
+        onSector = setInfiniteComplexPower(yReal, yImag, xReal, exponentModulo8, rReal, rImag, realContext);
       }
       if(!onSector) {
         realSetPlusInfinity(rReal);
@@ -435,7 +444,7 @@ uint8_t PowerComplex(const real_t *yReal, const real_t *yImag, const real_t *xRe
     bool_t doZeroingReal = false;
     bool_t doZeroingImag = false;
     if(realCompareAbsEqual(yReal, yImag)) {
-      reducePowerExponent(xReal, const_8, &xR, realContext);        // {See [5], if yR=yI then we have theta = pi/4 exact, then we can do a Xr remainder by 8}
+      reducePowerExponent(xReal, const_8, exponentModulo8, &xR, realContext);        // {See [5], if yR=yI then we have theta = pi/4 exact, then we can do a Xr remainder by 8}
       if(realIsZero(xImag) && realIsAnInteger(&xR)) {              // only compute md when exponent is integer
         md = realToInt32C47(&xR, NULL);
         if(md % 4 == 0) {
@@ -447,7 +456,7 @@ uint8_t PowerComplex(const real_t *yReal, const real_t *yImag, const real_t *xRe
       }
     }
     else if(realIsZero(yReal)) {
-      reducePowerExponent(xReal, const_4, &xR, realContext);        // {See [5], if yR=0 then we have theta = pi/2 exact, then we can do a Xr remainder by 4}
+      reducePowerExponent(xReal, const_4, exponentModulo8, &xR, realContext);        // {See [5], if yR=0 then we have theta = pi/2 exact, then we can do a Xr remainder by 4}
       if(realIsZero(xImag) && realIsAnInteger(&xR)) {              // only compute md when exponent is integer
         md = realToInt32C47(&xR, NULL);
         if(md % 2 == 0) {
@@ -459,7 +468,7 @@ uint8_t PowerComplex(const real_t *yReal, const real_t *yImag, const real_t *xRe
       }
     }
     else if(realIsZero(yImag) && realIsNegative(yReal)) {
-      reducePowerExponent(xReal, const_2, &xR, realContext);
+      reducePowerExponent(xReal, const_2, exponentModulo8, &xR, realContext);
       if(realIsZero(xImag) && realIsAnInteger(&xR)) {
         doZeroingImag = true;
       }
@@ -493,6 +502,31 @@ uint8_t PowerComplex(const real_t *yReal, const real_t *yImag, const real_t *xRe
   return errorCode;
 }
 
+
+uint8_t PowerComplex(const real_t *yReal, const real_t *yImag, const real_t *xReal, const real_t *xImag, real_t *rReal, real_t *rImag, realContext_t *realContext) {
+  return powerComplexWithResidue(yReal, yImag, xReal, xImag, rReal, rImag, realContext, -1);
+}
+
+
+/********************************************//**
+ * \brief Returns a long integer register value modulo 8
+ *
+ * \param[in] regist source register
+ * \return the residue from 0 to 7, or -1 for any other data type
+ ***********************************************/
+static int32_t registerLongIntegerModulo8(calcRegister_t regist) {
+  longInteger_t integer;
+  int32_t residue;
+
+  if(getRegisterDataType(regist) != dtLongInteger) {
+    return -1;
+  }
+  convertLongIntegerRegisterToLongInteger(regist, integer);
+  residue = longIntegerModuloUInt(integer, 8);
+  longIntegerFree(integer);
+  return residue;
+}
+
 /********************************************//**
  * \brief Y(complex34) ^ X(complex34) ==> X(complex34)
  *
@@ -506,7 +540,7 @@ static void powCplx(void) {
     return;
   }
 
-  uint8_t errorCode = PowerComplex(&yReal, &yImag, &xReal, &xImag, &rReal, &rImag, &ctxtReal75);
+  uint8_t errorCode = powerComplexWithResidue(&yReal, &yImag, &xReal, &xImag, &rReal, &rImag, &ctxtReal75, registerLongIntegerModulo8(REGISTER_X));
 
   if(errorCode != ERROR_NONE) {
     displayCalcErrorMessage(errorCode, ERR_REGISTER_LINE);

@@ -267,6 +267,24 @@ Out: EC=0
 Func: fnSubtract
 Out: EC=0 RX=Cplx:"0 i 0"
 
+; A long integer exponent above 75 digits is rounded as a real, so its exact residue modulo 8 sets the phase: i^(1E80 + 1) = i, (-1)^(1E80 + 1) = -1,
+; and (1 + i)^(1E80 + 2) and (i inf)^(1E80 + 1) point along +i.
+Func: fnPower
+In: RMODE=0 FL_SPCRES=1 FL_CPXRES=1 RY=Cplx:"0 i 1" RX=LonI:"100000000000000000000000000000000000000000000000000000000000000000000000000000001"
+Out: EC=0 RX=Cplx:"0 i 1"
+
+Func: fnPower
+In: RMODE=0 FL_SPCRES=1 FL_CPXRES=1 RY=Cplx:"-1 i 0" RX=LonI:"100000000000000000000000000000000000000000000000000000000000000000000000000000001"
+Out: EC=0 RX=Cplx:"-1 i 0"
+
+Func: fnPower
+In: RMODE=0 FL_SPCRES=1 FL_CPXRES=1 RY=Cplx:"1 i 1" RX=LonI:"100000000000000000000000000000000000000000000000000000000000000000000000000000002"
+Out: EC=0 RX=Cplx:"0 i inf"
+
+Func: fnPower
+In: RMODE=0 FL_SPCRES=1 FL_CPXRES=1 RY=Cplx:"0 i inf" RX=LonI:"100000000000000000000000000000000000000000000000000000000000000000000000000000001"
+Out: EC=0 RX=Cplx:"0 i inf"
+
 ; Signed zero selects the side of the negative-real branch cut.
 Func: fnPower
 In: RMODE=0 FL_SPCRES=1 FL_CPXRES=1 RZ=Cplx:"0 i 1" RY=Cplx:"-1 i 0" RX=Cplx:"0.5 i 0"
