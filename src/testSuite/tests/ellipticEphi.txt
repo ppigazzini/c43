@@ -317,3 +317,7 @@ Func: fnEllipticEphi
 ; Tiny real component of a complex argument near the imaginary axis.
 In: AM=RAD RY=Real:"0.5" RX=Cplx:"1e-34i1"
 Out: EC=0 RX=Cplx:"1.300211107001823709959489695208941e-34i1.093479305392135700863364643157361"
+
+; E(1|1E76) returns: its Jacobi zeta takes F of an amplitude that is NaN.
+In: AM=RAD FL_SPCRES=1 FL_CPXRES=1 RY=Real:"1e76" RX=Real:"1"
+Out: EC=0

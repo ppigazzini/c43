@@ -605,9 +605,57 @@ Out: EC=0
 Func: fnDeleteAllVariables
 In:  FARG=9877
 Out: EC=0
+; DELVall deletes STATS and keeps the sums, and the centred statistics take them as the mean does
 Func: fnSampleStdDev
 In:  FARG=0
-Out: EC=28
+Out: EC=0 RX=Real:"1.527525231651946668862682397909336" RY=Real:"1.527525231651946668862682397909336"
+Func: fnWeightedSampleStdDev
+In:  FARG=0
+Out: EC=0 RX=Real:"1.272077756342676633400998854940584"
+Func: fnSampleCovariance
+In:  FARG=0
+Out: EC=0 RX=Real:"2.166666666666666666666666666666667"
+Func: fnCurveFitting
+In:  FARG=2
+Out: EC=0
+Func: fnProcessLR
+In:  FARG=1
+Out: EC=0
+Func: fnStatSa
+In:  FARG=0
+Out: EC=0 RX=Real:"0.3807304736131225759946206177423617" RY=Real:"0.1439025928177373669077280072457393"
+Func: fnCurveFitting
+In:  FARG=4
+Out: EC=0
+Func: fnProcessLR
+In:  FARG=1
+Out: EC=0
+Func: fnStatSa
+In:  FARG=0
+Out: EC=0 RX=Real:"0.3726779962499649494015289447885460" RY=Real:"0.4164701851078905862262682201948440"
+Func: fnCurveFitting
+In:  FARG=8
+Out: EC=0
+Func: fnProcessLR
+In:  FARG=1
+Out: EC=0
+Func: fnStatSa
+In:  FARG=0
+Out: EC=0 RX=Real:"0.1751600107775121510835269537242242" RY=Real:"0.1957424984733518635778792023446847"
+
+; a steep line after DELVall: the orthogonal residuals from the sums
+Func: fnClSigma
+In:  FARG=0 RX=Real:"0"
+Out: EC=0
+Func: fnSigmaAddRem
+In:  FARG=1 RX=ReMa:"M30,2[1,3,2,7,3,8,4,14,5,15,6,16,7,22,8,24,9,26,10,31,11,35,12,35,13,39,14,43,15,43,16,48,17,52,18,53,19,57,20,62,21,62,22,66,23,70,24,70,25,76,26,78,27,80,28,86,29,87,30,89]"
+Out: EC=0
+Func: fnDeleteAllVariables
+In:  FARG=9877
+Out: EC=0
+Func: fnMinExpStdDev
+In:  FARG=0
+Out: EC=0 RX=Real:"0.3802364285245103810142043383317246"
 
 Func: fnClSigma
 In:  FARG=0 RX=Real:"0"
