@@ -103,7 +103,12 @@ uint8_t GudermannianComplex(const real_t *xReal, const real_t *xImag, real_t *re
   realMultiply(resImag, const_2, resImag, realContext);
 
   // The defining branch differs from 2*atan(tanh(z/2)) by -2*pi when Re(z) is nonnegative and cos(Im(z)) is negative; both tests precede aliased output.
-  if(nonnegativeReal && realIsNegative(&cosine)) {
+  if(nonnegativeReal && realIsNaN(&cosine)) {
+    // cos(Im(z)) is NaN for an infinite or NaN Im(z), where the branch is unknown: gd(+inf + iy) is pi/2 or -3pi/2 by the sign of cos(y).
+    realSetNaN(resReal);
+    realSetNaN(resImag);
+  }
+  else if(nonnegativeReal && realIsNegative(&cosine)) {
     realSubtract(resReal, twoPi, resReal, realContext);
   }
 
