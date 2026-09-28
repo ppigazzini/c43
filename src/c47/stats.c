@@ -409,6 +409,28 @@ void calcSigma(uint16_t maxOffset) {
 }
 
 
+/********************************************//**
+ * \brief Returns true when x and y are the row Sigma+ or Sigma- saved last, rounded as STATS stores it.
+ *
+ * \param[in] x const real_t* Last row of STATS, first column
+ * \param[in] y const real_t* Last row of STATS, second column
+ * \return bool_t
+ ***********************************************/
+static bool_t isSavedSigmaRow(const real_t *x, const real_t *y) {
+  real34_t stored;
+  real_t value;
+
+  realToReal34(&SAVED_SIGMA_LASTX, &stored);
+  real34ToReal(&stored, &value);
+  if(!realCompareEqual(&value, x)) {
+    return false;
+  }
+  realToReal34(&SAVED_SIGMA_LASTY, &stored);
+  real34ToReal(&stored, &value);
+  return realCompareEqual(&value, y);
+}
+
+
 static void getLastRowStatsMatrix(real_t *x, real_t *y) {
   uint16_t rows = 0, cols;
   calcRegister_t regStats = findNamedVariable(statMx);
@@ -456,8 +478,6 @@ static void getLastRowStatsMatrix(real_t *x, real_t *y) {
       cols = stats.header.matrixColumns;
       realToReal34(x, &stats.matrixElements[(rows-1) * cols    ]);
       realToReal34(y, &stats.matrixElements[(rows-1) * cols + 1]);
-      real34ToReal(&stats.matrixElements[(rows-1) * cols    ], x);  // the sums take x and y rounded to 34 digits, as in STATS
-      real34ToReal(&stats.matrixElements[(rows-1) * cols + 1], y);
     }
     else {
       displayCalcErrorMessage(ERROR_NOT_ENOUGH_MEMORY_FOR_NEW_MATRIX, ERR_REGISTER_LINE); // Invalid input data type for this operation
@@ -675,6 +695,10 @@ void fnSigmaAddRem(uint16_t plusMinusSelection) {
     else if(plusMinusSelection == SIGMA_MINUS) { // SIGMA-
       if(checkMinimumDataPoints(const_1)) {
         getLastRowStatsMatrix(&x, &y);
+        if(isSavedSigmaRow(&x, &y)) {  // STATS keeps a long integer wider than 34 digits rounded, and the sums take it with all its digits
+          realCopy(&SAVED_SIGMA_LASTX, &x);
+          realCopy(&SAVED_SIGMA_LASTY, &y);
+        }
         if(statisticalSumsUpdate) {
           subSigma(&x, &y);
         }
