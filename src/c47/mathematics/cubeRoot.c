@@ -18,7 +18,7 @@ static void correctExactReal34Cube(const real_t *operand, real_t *root) {
   realContext_t nearestContext = ctxtReal34;
   real_t nearest, cube;
 
-  if(realIsSpecial(operand)) {
+  if(realIsSpecial(operand) || realIsZero(operand)) {
     return;
   }
   nearestContext.round = DEC_ROUND_HALF_EVEN;
