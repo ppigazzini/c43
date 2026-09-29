@@ -1268,7 +1268,7 @@ void execTimerApp(uint16_t timerType) {
   uint8_t  maxiC = 0;                                                              //JM ENLARGE letters. Use Numericfont & combinationFontsDefault=2;
   bool_t   noShow = false;                                                         //JM
 #if defined(OPTION_ATEXT)
-  bool_t   allowGramodInShowString = false;                                        // GRMOD sets the glyph cell clear and the pixel operation, and a line feed string stops at the screen bottom
+  bool_t   allowGramodInShowString = false;                                        // GRMOD sets the glyph cell clear and the pixel operation
   uint32_t lastShowStringY = 0;                                                    // top y of the last line of the last line feed string
 #else // !OPTION_ATEXT
   #define allowGramodInShowString false
@@ -1601,9 +1601,6 @@ return res;
           y += (font == &tinyFont ? 8 : 20);
         }
         noShow = false;
-      }
-      if(allowGramodInShowString && y + 20 > SCREEN_HEIGHT) {   //20 y-pixels is the standard font line, the only font ATEXT uses
-        break;
       }
 
       x = showGlyphCode(charCodeFromString(string, &ch), font, x, y - raiseString, videoMode, slc, sec, false) - compressString;
@@ -6940,7 +6937,7 @@ void fnAGraph(uint16_t regist) {
 }
 
 #if defined(OPTION_ATEXT)
-void fnAText(uint16_t regist) {  // only the standard font is supported: every line is 20 y-pixels, here and in the screen bottom stop of _doShowString
+void fnAText(uint16_t regist) {  // only the standard font is supported: every line is 20 y-pixels
   int32_t x, y, top, nextX, nextY;
   longInteger_t lgInt;
 
@@ -6956,10 +6953,6 @@ void fnAText(uint16_t regist) {  // only the standard font is supported: every l
     return;
   }
   top = SCREEN_HEIGHT - y - 20;
-  if(top < 0) {
-    displayCalcErrorMessage(ERROR_OUT_OF_RANGE, ERR_REGISTER_LINE);
-    return;
-  }
 
   screenUpdatingMode |= SCRUPD_MANUAL_STACK | SCRUPD_MANUAL_MENU | SCRUPD_MANUAL_SHIFT_STATUS;
   screenHoldsDrawnPixels = true;
@@ -6974,9 +6967,8 @@ void fnAText(uint16_t regist) {  // only the standard font is supported: every l
     nextX = x;
     nextY -= 20;
   }
-  if(nextY < 0) {
-    displayCalcErrorMessage(ERROR_OUT_OF_RANGE, ERR_REGISTER_LINE);
-    return;
+  if(nextY < 0) {  // a next line below the screen hands back y 0, as a negative Y takes the other sign convention
+    nextY = 0;
   }
 
   copySourceRegisterToDestRegister(REGISTER_Z, TEMP_REGISTER_1);  // X and Y take the offset to nextX and nextY added in their own data type, as AGRAPH does; Z is scratch and is restored
