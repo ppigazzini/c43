@@ -561,9 +561,11 @@ static void _deflateCubic159(const real_t *c2Real, const real_t *c2Imag, const r
 #if defined(OPTION_SLVQ_SLVC) && defined(OPTION_CUBIC_159)
 // Real coefficients with D < 0 give a real root x1 and a pair u +- iv with D = -4 v^2 a^4 ((x1 - u)^2 + v^2)^2. Next to a double root the deflated quadratic
 // cancels v^2 against u^2 at p159, while D has exact terms: where v^2 is 40 orders or more below (x1 - u)^2, v = sqrt(-D) / (2 a^2 (x1 - u)^2) to that order.
+// u = (ad - bc) / (2 (a^2 x1^2 + ac)) at any size, as d - bc = (x1 + x2)(x1 + x3)(x2 + x3) for a = 1: ad - bc is exact and 0 for a pair on the imaginary axis,
+// and the denominator is 2 a^2 ((x1 + u)^2 + v^2), with no cancellation.
 // The real root is the one whose imaginary part is the smallest, as the solver sets it. When the solver has taken all three as real, its own test of the
-// discriminant being coarser, the pair is the two closest roots and u their mean.
-static void _cubicPairFromDiscriminant(const real_t *a, const real_t *discriminant, real_t *xReal[3], real_t *xImag[3], realContext_t *realContext) {
+// discriminant being coarser, the pair is the two closest roots.
+static void _cubicPairFromDiscriminant(const real_t *a, const real_t *b, const real_t *c, const real_t *d, const real_t *discriminant, real_t *xReal[3], real_t *xImag[3], realContext_t *realContext) {
   REAL_T_PTR(v, 159);
   REAL_T_PTR(denominator, 159);
   uint32_t r = 0, p, q;
@@ -596,8 +598,14 @@ static void _cubicPairFromDiscriminant(const real_t *a, const real_t *discrimina
   p = (r + 1) % 3;
   q = (r + 2) % 3;
 
-  if(allReal) {
-    realAdd(xReal[p], xReal[q], v, realContext);
+  realMultiply(a, xReal[r], v, realContext);
+  realMultiply(v, v, v, realContext);
+  realFMA(a, c, v, denominator, realContext);
+  if(!realIsZero(denominator)) {
+    realMultiply(b, c, v, realContext);
+    realChangeSign(v);
+    realFMA(a, d, v, v, realContext);
+    realDivide(v, denominator, v, realContext);
     realMultiply(v, const_1on2, xReal[p], realContext);
     realCopy(xReal[p], xReal[q]);
   }
@@ -658,7 +666,7 @@ void solveCubic(const real_t *aReal, const real_t *aImag, const real_t *bReal, c
     real_t *xReal[3] = {x1r, x2r, x3r};
     real_t *xImag[3] = {x1i, x2i, x3i};
 
-    _cubicPairFromDiscriminant(aReal, discriminant, xReal, xImag, &c);
+    _cubicPairFromDiscriminant(aReal, bReal, cReal, dReal, discriminant, xReal, xImag, &c);
   }
   realPlus(r0r, rReal,  &ctxtReal39);
   realPlus(r0i, rImag,  &ctxtReal39);
