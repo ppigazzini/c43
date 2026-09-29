@@ -1723,6 +1723,7 @@ static inline uint8_t regCtoKS(const int16_t regC) {
 #define RM_CEIL                                    5
 #define RM_FLOOR                                   6
 #define DRM_DFLT                          RM_HALF_UP
+#define RM_ENGINE                       RM_HALF_EVEN  // the mode an iterative engine runs its function at; the engine's result is stored once by RM
 
 // Calc mode 5 bits
 #define CM_NORMAL                                  0 // Normal operation
@@ -1962,8 +1963,6 @@ static inline uint8_t regCtoKS(const int16_t regC) {
 #define TI_DATA_SAVED                            144
 #define TI_DERIV_STEP                            145
 
-// 145 and 146 are left free on purpose for !1643. These are only distinct ids, so starting at 147 costs nothing and means no merge order has to renumber
-// anything.
 #define TI_ALGDEP_POLY                           147
 #define TI_FIN_RESULT                            148
 #define TI_ROUNDING_MODE                         149  // X prefixed

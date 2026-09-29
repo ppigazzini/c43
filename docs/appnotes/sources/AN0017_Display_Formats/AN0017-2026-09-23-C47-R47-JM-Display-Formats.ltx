@@ -97,6 +97,7 @@
                                Table~\ref{tab:sigrange}; every discrepancy checked on the old and the new firmware.}
     \revision{0.3}{2026-09-27}{JM. Time, Section~\ref{time}.}
     \revision{0.4}{2026-09-27}{JM. Accuracy, Section~\ref{rmacc}.}
+    \revision{0.5}{2026-09-29}{JM. Engines, Section~\ref{engines}; accuracy, Section~\ref{rmacc}; time, Section~\ref{time}; FIX, Section~\ref{fix}.}
 \end{revisions}
 
 % ===================================================================================================
@@ -155,7 +156,7 @@
     \xpair{fix1b-1}{\cmd{FIX}~3: 0.000123, \flag{ENGOVR} clear.}{fig:fix1b1}{fix1b-2}{\cmd{FIX}~3: 0.000123, \flag{ENGOVR} set.}{fig:fix1b2}
 
     \textbf{A large number.} An integer part of more than 20 digits is shown in exponent form, as \fr{fig:fix1c2} shows. \fr{fig:fix1c1} shows a
-    20-digit integer, the longest that stays in fixed notation.
+    20-digit integer, the longest that stays in fixed notation. A number that rounds up to 21 integer digits is shown in exponent form too: 99\,999\,999\,999\,999\,999\,999.995 under \cmd{FIX}~2 shows \dv{1.00}\tp{20}.
 
     \xpair{fix1c-1}{\cmd{FIX}~3: a 20-digit integer, with no room for a decimal.}{fig:fix1c1}{fix1c-2}{\cmd{FIX}~3: a 21-digit
     integer.}{fig:fix1c2}
@@ -633,6 +634,7 @@
     mode.}{fig:drmti}
 
     From the stack or a program, $n$~\cmd{DRM} and $n$~\cmd{RM} take the mode from \reg{X}, and \cmd{DRM\#} and \cmd{RM\#} return it.
+    A mode step in a running program sets \cmd{RM}, also while the menu of the \mkey{DRM} key is shown.
 
     \textbf{DRM on the display.} 2.345 is exactly half way between 2.34 and 2.35. Under \cmd{FIX}~2 it shows \dv{2.34} at \cmd{DRM}~\mkey{½E},
     \fr{fig:fixd0}, and \dv{2.35} at \cmd{DRM}~\mkey{½↑}, \fr{fig:fixd1}. Table~\ref{tab:drm} gives four values in all seven modes.
@@ -669,42 +671,54 @@
     \label{rmacc}
 
     A result is within one unit in its 34th digit of the exact value, whatever \cmd{RM} is. The four operations $+$, $-$, $\times$ and $\div$ on two real
-    numbers are exact: their result is the exact value rounded once, by \cmd{RM}.
+    numbers, and the square root, are rounded once: their result is the exact value rounded by \cmd{RM}.
 
     \begin{itemize}
         \item $+$, $-$, $\times$ and $\div$ of two real numbers work at 34 digits and round once, by \cmd{RM}.
-        \item The functions work at 39 digits or more, round to that precision half even, and then round the result to 34 digits by \cmd{RM}.
+        \item The square root of a real number, and of a long integer that is not a square, is rounded once, by \cmd{RM}. The square root of a long integer that is a square is that integer.
+        \item \cmd{LOG} and \cmd{LB} of a long integer that is an exact power of 10 or of 2 give the exponent, as an integer. Next to a power, the result is a real rounded by \cmd{RM}.
+        \item For the functions below, a result whose exact value has 34 digits or fewer is that value under every mode.
+              \begin{itemize}
+                  \item \cmd{LOG} and \cmd{LB} of an exact power of 10 or of 2.
+                  \item \cmd{10ˣ} and \cmd{2ˣ} of an integer.
+                  \item \cmd{yˣ} with an integer exponent, and with the exponent $1/n$ of an exact $n$-th power.
+                  \item The cube root and the $x$-th root of an exact power.
+                  \item \cmd{SIN} and \cmd{COS} at every angle in degrees where the value is $\pm\frac{1}{2}$.
+                  \item \cmd{ARCSIN} and \cmd{ARCCOS} at 0, $\pm\frac{1}{2}$ and $\pm 1$: every angle in degrees, and 0°, 90° and 180° in grads and in multiples of $\pi$.
+              \end{itemize}
+              \cmd{LOG} of 10.0 gives 1 under \mkey{→0←} and \mkey{$\lfloor x\rfloor$}, and \cmd{SIN} of 30° gives 0.5.
+        \item The other functions work at 39 digits or more, round to that precision half even, and then round the result to 34 digits by \cmd{RM}.
         \item Where the first rounding lands exactly on a 34-digit number, or exactly half way between two, the second rounding works on that number
               and not on the exact value.
               The result can then be one unit from the exact value rounded once.
         \item A result one unit from the exact value, on either side of it, is within the rule. A result further away is a fault.
     \end{itemize}
 
-    \textbf{The square root.} The square root of 1.000\,000\,000\,000\,000\,000\,000\,000\,000\,000\,002 with \cmd{RM}~\mkey{→0←} shows the two
-    roundings. Table~\ref{tab:sqrt} gives each step.
+    \textbf{The exponential.} $e^{x}$ of $-10^{-40}$ with \cmd{RM}~\mkey{→0←} shows the two roundings. Table~\ref{tab:sqrt} gives each step.
 
-    \begin{ftable}{@{}l l@{}}{The square root of 1.000\ldots002 with \cmd{RM}~\protect\mkey{→0←}. The bar follows the 34th digit.}{tab:sqrt}
+    \begin{ftable}{@{}l l@{}}{$e^{x}$ of $-10^{-40}$ with \cmd{RM}~\protect\mkey{→0←}. The bar follows the 34th digit.}{tab:sqrt}
         \hd{Step} & \hd{Value} \\ \midrule
-        the exact value                   & 1.000\,000\,000\,000\,000\,000\,000\,000\,000\,000\,000\,$|$\,999\,99\ldots \\
-        half even at 39 digits            & 1.000\,000\,000\,000\,000\,000\,000\,000\,000\,000\,001\,$|$\,000\,00 \\
-        towards zero at 34 digits, stored & 1.000\,000\,000\,000\,000\,000\,000\,000\,000\,000\,001 \\
-        the exact value rounded once      & 1.000\,000\,000\,000\,000\,000\,000\,000\,000\,000\,000 \\
+        the exact value                   & 0.999\,999\,999\,999\,999\,999\,999\,999\,999\,999\,999\,9\,$|$\,999\,99\ldots \\
+        half even at 39 digits            & 1.000\,000\,000\,000\,000\,000\,000\,000\,000\,000\,000\,$|$\,000\,00 \\
+        towards zero at 34 digits, stored & 1.000\,000\,000\,000\,000\,000\,000\,000\,000\,000\,000 \\
+        the exact value rounded once      & 0.999\,999\,999\,999\,999\,999\,999\,999\,999\,999\,999\,9 \\
     \end{ftable}
 
     The first rounding lands on a 34-digit number, so rounding towards zero finds nothing to drop, and the stored result is one unit high. The first
-    rounding moves the square root by less than half a unit in the 39th digit, which cannot move it past a 34-digit number, so the result is always one of
-    the two 34-digit numbers either side of the exact value.
+    rounding moves the result by less than half a unit in the 39th digit, which cannot move it past a 34-digit number, so the result is always one of
+    the two 34-digit numbers either side of the exact value. \cmd{RM}~\mkey{$\lfloor x\rfloor$} also gives 1, one unit high. Under \mkey{½E} and
+    \mkey{$\lceil x\rceil$} the exact value rounded once is 1, and the result is right.
 
     \textbf{Why the rule is one unit.} Exact rounding in every mode needs a separate check for each function, real and complex, and a known bound on the error
     of each. IEEE~754-2008 requires exact rounding for $+$, $-$, $\times$, $\div$ and the square root, and recommends it for the other functions without
-    requiring it \cite{IEEE754}. The calculator keeps exact rounding for the four operations and takes the square root with the functions.
+    requiring it \cite{IEEE754}. The calculator keeps exact rounding for the four operations and the square root.
 
     \begin{authornote}
     A bug on the \fwnew\ up to \texttt{abc558ceb}, repaired: \cmd{RM} did not reach $+$, $-$, $\times$ and $\div$ of two real numbers, which rounded half
     even whatever \cmd{RM} was. 2.0 $\div$ 3.0 with \cmd{RM}~\mkey{→0←} gave 0.666\ldots667, where 2 $\div$ 3 of two integers gives 0.666\ldots666. MR~1830's
     \texttt{e7053b70b}, taken as \texttt{2909e3b61} with the follow-up \texttt{2468c4309}, sets the 34-digit rounding from \cmd{RM}. Measured on
     \texttt{eace5c9c4}: 2.0 $\div$ 3.0 with \cmd{RM}~\mkey{→0←} gives 0.666\ldots666, and each of the four operations below is rounded once. The square root is
-    rounded twice before and after, Table~\ref{tab:sqrt}. The column rounded once is computed with Python \texttt{decimal} at 200 digits.
+    rounded twice on both, and once on the \fwnew\ of 2026-09-29, which gives 1.000\ldots000. The column rounded once is computed with Python \texttt{decimal} at 200 digits.
 
     \smallskip
     {\footnotesize
@@ -719,30 +733,105 @@
     \end{authornote}
 
 % ===================================================================================================
+\section{Engines}
+\label{engines}
+
+    An engine finds its result by evaluating a function many times, as the solver and the integrator do. Every engine of Table~\ref{tab:engines} works
+    at \mkey{½E}, half even, whatever \cmd{RM} is, and its result is rounded once, by \cmd{RM}, when it is stored.
+
+    \begin{itemize}
+        \item The function an engine evaluates runs at \mkey{½E} too. An \cmd{RM} step in the function sets \cmd{RM} until the function returns, and the
+              engine goes on at \mkey{½E}.
+        \item The \cmd{RM} in force before the engine is in force again after it.
+        \item $\Sigma_n$ and $\Pi_n$ step their counter at \mkey{½E}, so the number of terms is the same under every \cmd{RM}. A step too small to
+              change the counter in its 34 digits is refused with \enquote{Step of zero}.
+    \end{itemize}
+
+    \begin{ftable}{@{}l l l@{}}{The engines and how \cmd{RM} reaches them.}{tab:engines}
+        \hd{Engine} & \hd{Commands} & \hd{Iterates at} \\ \midrule
+        real solver               & \cmd{SOLVE}, the equation solver, the \menu{TVM} keys & \mkey{½E} \\
+        complex solver            & \cmd{cpxSlv}, \cmd{cpxSlv$^x_y$}& \mkey{½E} \\
+        integrator                & \cmd{∫f d}                                             & \mkey{½E} \\
+        derivative                & \cmd{f'}, \cmd{f"}                                     & \mkey{½E} \\
+        sum and product           & $\Sigma_n$, $\Pi_n$                                    & \mkey{½E} \\
+        integer sum and product   & i$\Sigma_n$, i$\Pi_n$                                  & exact long integers, no rounding \\
+    \end{ftable}
+
+    A plot is not an engine. Each point is the function evaluated once, at \cmd{RM}.
+
+    \textbf{The integrator.} $\int_1^2 dx/x = \ln 2 = 0.693\,147\,180\,559\,945\,309\,417\,232\,121\,458\,176\,5\,$|$\,680\,7\ldots$ is stored as
+    0.693\ldots176\,6 under \mkey{½E}, \mkey{½↑}, \mkey{½↓}, \mkey{←0→} and \mkey{$\lceil x\rceil$}, and as 0.693\ldots176\,5 under \mkey{→0←} and
+    \mkey{$\lfloor x\rfloor$}, the exact value rounded once in each mode. An integrand that sets \cmd{RM}~\mkey{$\lceil x\rceil$} with an \cmd{RM} step gives
+    0.693\ldots176\,6 as well, and \cmd{RM} is \mkey{½E} again afterwards.
+
+    \textbf{Where the engine's own error shows.} An engine stops when its working value is within its tolerance, and a directed \cmd{RM} rounds the working value, not the
+    exact value, so the result can be one unit from the exact value rounded once.
+
+    \begin{itemize}
+        \item $\Pi_n$ of $1 + 1/k$ for $k = 1$ to 10 is 11 exactly. Under \mkey{←0→} and \mkey{$\lceil x\rceil$} it is stored as 11.000\ldots001, and as 11
+              under the five other modes: the working value is above 11 by less than one unit.
+        \item The real solver stores its last estimate, a 34-digit number, so \cmd{RM} does not change it. \cmd{SOLVE} of $x^2 - 2$ gives
+              1.414\,213\,562\,373\,095\,048\,801\,688\,724\,209\,698 under every mode, where \mkey{←0→} and \mkey{$\lceil x\rceil$} of $\sqrt{2}$ rounded
+              once give 1.414\ldots699.
+        \item The \mkey{i\%} key of \menu{TVM} divides \vr{I\%/a} by the 12 periods a year of the factory setting, which rounds a second time. For $n = 360$, $PV = 100\,000$,
+              $PMT = -700$ and $FV = 0$ it returns 0.625\ldots006\,2 under every mode. The rate rounded once is
+              0.625\ldots006\,3.
+    \end{itemize}
+
+    \begin{authornote}
+    Not a bug: this section is new in this issue. Every value in it is measured on the \fwnew\ of 2026-09-29 under all seven modes, against Python
+    \texttt{decimal} at 120 digits. The \texttt{Display-Rounding} branch before this issue rounded the working values of $\int$, $\Sigma_n$ and $\Pi_n$ by
+    \cmd{RM}: $\ln 2$ came out 0.693\ldots176\,4 under \mkey{←0→}, and $\Pi_n$ above gave 11.000\ldots002. The eigenvalue commands are not measured
+    here.
+    \end{authornote}
+
+% ===================================================================================================
 \section{Time Display and ROUND}
 \label{time}
 
-    A time is shown in hours, minutes and seconds, to the unit \cmd{TDISP}~$n$ sets. The time line has its own rounding: \cmd{DRM} and \cmd{RM} do
-    not reach it.
+    A time is shown in hours, minutes and seconds, to the unit \cmd{TDISP}~$n$ sets. The line truncates its last unit,
+    and \cmd{ROUND} rounds it by \cmd{DRM}, as it does a number. \cmd{RM} does not reach a time.
 
     \begin{itemize}
         \item \cmd{TDISP}~0 shows every decimal of the seconds.
         \item \cmd{TDISP}~1 and 2 show hours and minutes, and drop the seconds.
-        \item \cmd{TDISP}~3, 4 and 5 show whole seconds, tenths and hundredths, and round the last unit shown half up. A round up carries into the
-              seconds, the minutes and the hours.
-        \item \cmd{ROUND} of a time stores the time the line shows, in whole seconds of exponent 0.
+        \item \cmd{TDISP}~3, 4 and 5 show whole seconds, tenths and hundredths, and truncate the last unit shown.
+        \item A time below the unit of the setting, a minute at \cmd{TDISP}~1 and 2, a second at 3, a tenth at 4 and a hundredth at 5, is shown in
+              seconds in exponent form, four digits rounded by \cmd{DRM}. 59.9999999 seconds at \cmd{TDISP}~1 shows \dv{6.000}\tp{1}\dv{s} at \cmd{DRM}~\mkey{½↑}.
+        \item \cmd{ROUND} of a time drops the seconds at \cmd{TDISP}~1 and 2, and at \cmd{TDISP}~3, 4 and 5 rounds the last unit by \cmd{DRM}, in seconds of
+              exponent 0. Rounding up can change the seconds, the minutes and the hours: 0:59:59.999 at \cmd{TDISP}~5 stores 1:00:00. 59.9999999 seconds at \cmd{TDISP}~1 stores 0, and 0.12345 seconds at
+              \cmd{TDISP}~3, which shows \dv{1.235}\tp{-1}\dv{s}, stores 0.
     \end{itemize}
 
-    Table~\ref{tab:time} gives two times at each setting. At \cmd{TDISP}~3, 12:34:59.95 shows \dv{12:35:00} and \cmd{ROUND} stores 12:35:00; at
-    \cmd{TDISP}~2 it shows \dv{12:34} and \cmd{ROUND} stores 12:34:00, 45\,240 seconds.
+    Table~\ref{tab:time} gives four times at each setting. Only a time exactly half way between two units rounds differently under \mkey{½↑}
+    and \mkey{½E}.
 
-    \begin{ftable}{@{}c l l@{}}{Two times on the time line at each \cmd{TDISP} setting, whatever \cmd{DRM} and \cmd{RM} are.}{tab:time}
-        \hd{TDISP} & \hd{12:34:59.95} & \hd{0:59:59.999} \\ \midrule
-        0 & \dv{12:34:59.95} & \dv{0:59:59.999} \\
-        2 & \dv{12:34}       & \dv{0:59} \\
-        3 & \dv{12:35:00}    & \dv{1:00:00} \\
-        4 & \dv{12:35:00.0}  & \dv{1:00:00.0} \\
-        5 & \dv{12:34:59.95} & \dv{1:00:00.00} \\
+    \begin{ftable}{@{}l c r r r@{}}{Times at \cmd{TDISP}~1 to 5: the line, and \cmd{ROUND} at \cmd{DRM}~\protect\mkey{½↑} and \protect\mkey{½E}, whatever \cmd{RM} is.}{tab:time}
+        \hd{Time} & \hd{TDISP} & \hd{Display} & \hd{ROUND, DRM ½↑} & \hd{ROUND, DRM ½E} \\ \midrule
+        0:01:30 & 1 & \dv{0:01} & 0:01:00 & 0:01:00 \\
+        12:34:59.95 & 1 & \dv{12:34} & 12:34:00 & 12:34:00 \\
+        0:59:59.999 & 1 & \dv{0:59} & 0:59:00 & 0:59:00 \\
+        0:00:59.9999999 & 1 & \dv{6.000}\tp{1}\dv{s} & 0:00:00 & 0:00:00 \\
+        \addlinespace
+        0:02:30 & 2 & \dv{0:02} & 0:02:00 & 0:02:00 \\
+        2:02:02.5 & 2 & \dv{2:02} & 2:02:00 & 2:02:00 \\
+        23:59:59.9 & 2 & \dv{23:59} & 23:59:00 & 23:59:00 \\
+        0:00:30 & 2 & \dv{3.000}\tp{1}\dv{s} & 0:00:00 & 0:00:00 \\
+        \addlinespace
+        0:00:00.5 & 3 & \dv{5.000}\tp{-1}\dv{s} & 0:00:01 & 0:00:00 \\
+        0:00:02.5 & 3 & \dv{0:00:02} & 0:00:03 & 0:00:02 \\
+        12:34:58.5 & 3 & \dv{12:34:58} & 12:34:59 & 12:34:58 \\
+        0:00:00.595 & 3 & \dv{5.950}\tp{-1}\dv{s} & 0:00:01 & 0:00:01 \\
+        \addlinespace
+        0:00:12.25 & 4 & \dv{0:00:12.2} & 0:00:12.3 & 0:00:12.2 \\
+        0:00:12.35 & 4 & \dv{0:00:12.3} & 0:00:12.4 & 0:00:12.4 \\
+        12:34:59.95 & 4 & \dv{12:34:59.9} & 12:35:00 & 12:35:00 \\
+        0:00:00.05 & 4 & \dv{5.000}\tp{-2}\dv{s} & 0:00:00.1 & 0:00:00 \\
+        \addlinespace
+        0:00:01.125 & 5 & \dv{0:00:01.12} & 0:00:01.13 & 0:00:01.12 \\
+        0:00:01.135 & 5 & \dv{0:00:01.13} & 0:00:01.14 & 0:00:01.14 \\
+        0:59:59.999 & 5 & \dv{0:59:59.99} & 1:00:00 & 1:00:00 \\
+        0:00:00.005 & 5 & \dv{5.000}\tp{-3}\dv{s} & 0:00:00.01 & 0:00:00 \\
     \end{ftable}
 
 % ===================================================================================================

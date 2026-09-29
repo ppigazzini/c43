@@ -1,10 +1,11 @@
 ;*******************************************************************************************************************************
-;** Coverage: DMS angles and times, which keep their own rounding and not DRM. DSX checks the X line text, compacted:         **
+;** Coverage: DMS angles, which keep their own rounding, and times. DSX checks the X line text, compacted:                    **
 ;** degree D, minute M, second S, spaces dropped. DMS: the seconds half up to two decimals under FIX 2, ALL 3 and SCI 6       **
-;** and DRM 0 to 6, and 29.995 seconds rounded once (bug D1). Time: the line truncated at TDISP 2, half up at 3 to 5;         **
+;** and DRM 0 to 6, and 29.995 seconds rounded once (bug D1). Time: the line truncated at TDISP 2 to 5, ROUND by DRM;         **
 ;** ROUND at TDISP 0 to 5 under RM 0, 1, 4 and 6 and DRM 0, 3 and 5. ROUND of a DMS angle, F7, is at the end, RM 0 to 6.      **
 ;** Expected: Python decimal from the rules in probe/gen_drm_ext_cov.py.                                                      **
 ;*******************************************************************************************************************************
+Acc: 34
 In: FL_SPCRES=0 FL_CPXRES=0 SD=0 RMODE=0 IM=2compl SS=4 WS=64 FL_FRACT=0
 
 ; ROUND renders the X line, and a TI left by the reset or an earlier file replaces it: CLRMOD clears it first
@@ -452,7 +453,7 @@ Out: EC=0 DSX="0D0M29.99S"
 In:  DSP=FIX2 DRM=6 AM=DMS FL_ASLIFT=0 RX=Real:"0.008331944444444444444444444444444444":DMS
 Out: EC=0 DSX="0D0M29.99S"
 
-; time line: truncated to minutes at TDISP 1 and 2, the last shown unit rounded half up at TDISP 3 to 5 (D2), every decimal at TDISP 0
+; time line: truncated to minutes at TDISP 1 and 2, the last shown unit truncated at TDISP 3 to 5, every decimal at TDISP 0
 Func: fnDisplayFormatTime
 In:  FARG=0
 Out: EC=0
@@ -562,105 +563,105 @@ In:  FARG=3
 Out: EC=0
 Func: fnNop
 In:  DRM=0 FL_ASLIFT=0 RX=Time:"45299.95"
-Out: EC=0 DSX="12:35:00"
+Out: EC=0 DSX="12:34:59"
 In:  DRM=0 FL_ASLIFT=0 RX=Time:"-45299.95"
-Out: EC=0 DSX="-12:35:00"
+Out: EC=0 DSX="-12:34:59"
 In:  DRM=0 FL_ASLIFT=0 RX=Time:"3599.999"
-Out: EC=0 DSX="1:00:00"
+Out: EC=0 DSX="0:59:59"
 In:  DRM=0 FL_ASLIFT=0 RX=Time:"-3599.999"
-Out: EC=0 DSX="-1:00:00"
+Out: EC=0 DSX="-0:59:59"
 In:  DRM=0 FL_ASLIFT=0 RX=Time:"45299.5"
-Out: EC=0 DSX="12:35:00"
+Out: EC=0 DSX="12:34:59"
 In:  DRM=0 FL_ASLIFT=0 RX=Time:"-45299.5"
-Out: EC=0 DSX="-12:35:00"
+Out: EC=0 DSX="-12:34:59"
 In:  DRM=0 FL_ASLIFT=0 RX=Time:"86399.9999"
-Out: EC=0 DSX="24:00:00"
+Out: EC=0 DSX="23:59:59"
 In:  DRM=0 FL_ASLIFT=0 RX=Time:"-86399.9999"
-Out: EC=0 DSX="-24:00:00"
+Out: EC=0 DSX="-23:59:59"
 In:  DRM=1 FL_ASLIFT=0 RX=Time:"45299.95"
-Out: EC=0 DSX="12:35:00"
+Out: EC=0 DSX="12:34:59"
 In:  DRM=1 FL_ASLIFT=0 RX=Time:"-45299.95"
-Out: EC=0 DSX="-12:35:00"
+Out: EC=0 DSX="-12:34:59"
 In:  DRM=1 FL_ASLIFT=0 RX=Time:"3599.999"
-Out: EC=0 DSX="1:00:00"
+Out: EC=0 DSX="0:59:59"
 In:  DRM=1 FL_ASLIFT=0 RX=Time:"-3599.999"
-Out: EC=0 DSX="-1:00:00"
+Out: EC=0 DSX="-0:59:59"
 In:  DRM=1 FL_ASLIFT=0 RX=Time:"45299.5"
-Out: EC=0 DSX="12:35:00"
+Out: EC=0 DSX="12:34:59"
 In:  DRM=1 FL_ASLIFT=0 RX=Time:"-45299.5"
-Out: EC=0 DSX="-12:35:00"
+Out: EC=0 DSX="-12:34:59"
 In:  DRM=1 FL_ASLIFT=0 RX=Time:"86399.9999"
-Out: EC=0 DSX="24:00:00"
+Out: EC=0 DSX="23:59:59"
 In:  DRM=1 FL_ASLIFT=0 RX=Time:"-86399.9999"
-Out: EC=0 DSX="-24:00:00"
+Out: EC=0 DSX="-23:59:59"
 In:  DRM=4 FL_ASLIFT=0 RX=Time:"45299.95"
-Out: EC=0 DSX="12:35:00"
+Out: EC=0 DSX="12:34:59"
 In:  DRM=4 FL_ASLIFT=0 RX=Time:"-45299.95"
-Out: EC=0 DSX="-12:35:00"
+Out: EC=0 DSX="-12:34:59"
 In:  DRM=4 FL_ASLIFT=0 RX=Time:"3599.999"
-Out: EC=0 DSX="1:00:00"
+Out: EC=0 DSX="0:59:59"
 In:  DRM=4 FL_ASLIFT=0 RX=Time:"-3599.999"
-Out: EC=0 DSX="-1:00:00"
+Out: EC=0 DSX="-0:59:59"
 In:  DRM=4 FL_ASLIFT=0 RX=Time:"45299.5"
-Out: EC=0 DSX="12:35:00"
+Out: EC=0 DSX="12:34:59"
 In:  DRM=4 FL_ASLIFT=0 RX=Time:"-45299.5"
-Out: EC=0 DSX="-12:35:00"
+Out: EC=0 DSX="-12:34:59"
 In:  DRM=4 FL_ASLIFT=0 RX=Time:"86399.9999"
-Out: EC=0 DSX="24:00:00"
+Out: EC=0 DSX="23:59:59"
 In:  DRM=4 FL_ASLIFT=0 RX=Time:"-86399.9999"
-Out: EC=0 DSX="-24:00:00"
+Out: EC=0 DSX="-23:59:59"
 Func: fnDisplayFormatTime
 In:  FARG=4
 Out: EC=0
 Func: fnNop
 In:  DRM=0 FL_ASLIFT=0 RX=Time:"45299.95"
-Out: EC=0 DSX="12:35:00.0"
+Out: EC=0 DSX="12:34:59.9"
 In:  DRM=0 FL_ASLIFT=0 RX=Time:"-45299.95"
-Out: EC=0 DSX="-12:35:00.0"
+Out: EC=0 DSX="-12:34:59.9"
 In:  DRM=0 FL_ASLIFT=0 RX=Time:"3599.999"
-Out: EC=0 DSX="1:00:00.0"
+Out: EC=0 DSX="0:59:59.9"
 In:  DRM=0 FL_ASLIFT=0 RX=Time:"-3599.999"
-Out: EC=0 DSX="-1:00:00.0"
+Out: EC=0 DSX="-0:59:59.9"
 In:  DRM=0 FL_ASLIFT=0 RX=Time:"45299.5"
 Out: EC=0 DSX="12:34:59.5"
 In:  DRM=0 FL_ASLIFT=0 RX=Time:"-45299.5"
 Out: EC=0 DSX="-12:34:59.5"
 In:  DRM=0 FL_ASLIFT=0 RX=Time:"86399.9999"
-Out: EC=0 DSX="24:00:00.0"
+Out: EC=0 DSX="23:59:59.9"
 In:  DRM=0 FL_ASLIFT=0 RX=Time:"-86399.9999"
-Out: EC=0 DSX="-24:00:00.0"
+Out: EC=0 DSX="-23:59:59.9"
 In:  DRM=1 FL_ASLIFT=0 RX=Time:"45299.95"
-Out: EC=0 DSX="12:35:00.0"
+Out: EC=0 DSX="12:34:59.9"
 In:  DRM=1 FL_ASLIFT=0 RX=Time:"-45299.95"
-Out: EC=0 DSX="-12:35:00.0"
+Out: EC=0 DSX="-12:34:59.9"
 In:  DRM=1 FL_ASLIFT=0 RX=Time:"3599.999"
-Out: EC=0 DSX="1:00:00.0"
+Out: EC=0 DSX="0:59:59.9"
 In:  DRM=1 FL_ASLIFT=0 RX=Time:"-3599.999"
-Out: EC=0 DSX="-1:00:00.0"
+Out: EC=0 DSX="-0:59:59.9"
 In:  DRM=1 FL_ASLIFT=0 RX=Time:"45299.5"
 Out: EC=0 DSX="12:34:59.5"
 In:  DRM=1 FL_ASLIFT=0 RX=Time:"-45299.5"
 Out: EC=0 DSX="-12:34:59.5"
 In:  DRM=1 FL_ASLIFT=0 RX=Time:"86399.9999"
-Out: EC=0 DSX="24:00:00.0"
+Out: EC=0 DSX="23:59:59.9"
 In:  DRM=1 FL_ASLIFT=0 RX=Time:"-86399.9999"
-Out: EC=0 DSX="-24:00:00.0"
+Out: EC=0 DSX="-23:59:59.9"
 In:  DRM=4 FL_ASLIFT=0 RX=Time:"45299.95"
-Out: EC=0 DSX="12:35:00.0"
+Out: EC=0 DSX="12:34:59.9"
 In:  DRM=4 FL_ASLIFT=0 RX=Time:"-45299.95"
-Out: EC=0 DSX="-12:35:00.0"
+Out: EC=0 DSX="-12:34:59.9"
 In:  DRM=4 FL_ASLIFT=0 RX=Time:"3599.999"
-Out: EC=0 DSX="1:00:00.0"
+Out: EC=0 DSX="0:59:59.9"
 In:  DRM=4 FL_ASLIFT=0 RX=Time:"-3599.999"
-Out: EC=0 DSX="-1:00:00.0"
+Out: EC=0 DSX="-0:59:59.9"
 In:  DRM=4 FL_ASLIFT=0 RX=Time:"45299.5"
 Out: EC=0 DSX="12:34:59.5"
 In:  DRM=4 FL_ASLIFT=0 RX=Time:"-45299.5"
 Out: EC=0 DSX="-12:34:59.5"
 In:  DRM=4 FL_ASLIFT=0 RX=Time:"86399.9999"
-Out: EC=0 DSX="24:00:00.0"
+Out: EC=0 DSX="23:59:59.9"
 In:  DRM=4 FL_ASLIFT=0 RX=Time:"-86399.9999"
-Out: EC=0 DSX="-24:00:00.0"
+Out: EC=0 DSX="-23:59:59.9"
 Func: fnDisplayFormatTime
 In:  FARG=5
 Out: EC=0
@@ -670,52 +671,53 @@ Out: EC=0 DSX="12:34:59.95"
 In:  DRM=0 FL_ASLIFT=0 RX=Time:"-45299.95"
 Out: EC=0 DSX="-12:34:59.95"
 In:  DRM=0 FL_ASLIFT=0 RX=Time:"3599.999"
-Out: EC=0 DSX="1:00:00.00"
+Out: EC=0 DSX="0:59:59.99"
 In:  DRM=0 FL_ASLIFT=0 RX=Time:"-3599.999"
-Out: EC=0 DSX="-1:00:00.00"
+Out: EC=0 DSX="-0:59:59.99"
 In:  DRM=0 FL_ASLIFT=0 RX=Time:"45299.5"
 Out: EC=0 DSX="12:34:59.50"
 In:  DRM=0 FL_ASLIFT=0 RX=Time:"-45299.5"
 Out: EC=0 DSX="-12:34:59.50"
 In:  DRM=0 FL_ASLIFT=0 RX=Time:"86399.9999"
-Out: EC=0 DSX="24:00:00.00"
+Out: EC=0 DSX="23:59:59.99"
 In:  DRM=0 FL_ASLIFT=0 RX=Time:"-86399.9999"
-Out: EC=0 DSX="-24:00:00.00"
+Out: EC=0 DSX="-23:59:59.99"
 In:  DRM=1 FL_ASLIFT=0 RX=Time:"45299.95"
 Out: EC=0 DSX="12:34:59.95"
 In:  DRM=1 FL_ASLIFT=0 RX=Time:"-45299.95"
 Out: EC=0 DSX="-12:34:59.95"
 In:  DRM=1 FL_ASLIFT=0 RX=Time:"3599.999"
-Out: EC=0 DSX="1:00:00.00"
+Out: EC=0 DSX="0:59:59.99"
 In:  DRM=1 FL_ASLIFT=0 RX=Time:"-3599.999"
-Out: EC=0 DSX="-1:00:00.00"
+Out: EC=0 DSX="-0:59:59.99"
 In:  DRM=1 FL_ASLIFT=0 RX=Time:"45299.5"
 Out: EC=0 DSX="12:34:59.50"
 In:  DRM=1 FL_ASLIFT=0 RX=Time:"-45299.5"
 Out: EC=0 DSX="-12:34:59.50"
 In:  DRM=1 FL_ASLIFT=0 RX=Time:"86399.9999"
-Out: EC=0 DSX="24:00:00.00"
+Out: EC=0 DSX="23:59:59.99"
 In:  DRM=1 FL_ASLIFT=0 RX=Time:"-86399.9999"
-Out: EC=0 DSX="-24:00:00.00"
+Out: EC=0 DSX="-23:59:59.99"
 In:  DRM=4 FL_ASLIFT=0 RX=Time:"45299.95"
 Out: EC=0 DSX="12:34:59.95"
 In:  DRM=4 FL_ASLIFT=0 RX=Time:"-45299.95"
 Out: EC=0 DSX="-12:34:59.95"
 In:  DRM=4 FL_ASLIFT=0 RX=Time:"3599.999"
-Out: EC=0 DSX="1:00:00.00"
+Out: EC=0 DSX="0:59:59.99"
 In:  DRM=4 FL_ASLIFT=0 RX=Time:"-3599.999"
-Out: EC=0 DSX="-1:00:00.00"
+Out: EC=0 DSX="-0:59:59.99"
 In:  DRM=4 FL_ASLIFT=0 RX=Time:"45299.5"
 Out: EC=0 DSX="12:34:59.50"
 In:  DRM=4 FL_ASLIFT=0 RX=Time:"-45299.5"
 Out: EC=0 DSX="-12:34:59.50"
 In:  DRM=4 FL_ASLIFT=0 RX=Time:"86399.9999"
-Out: EC=0 DSX="24:00:00.00"
+Out: EC=0 DSX="23:59:59.99"
 In:  DRM=4 FL_ASLIFT=0 RX=Time:"-86399.9999"
-Out: EC=0 DSX="-24:00:00.00"
+Out: EC=0 DSX="-23:59:59.99"
 
-; ROUND of a time stores what the line shows: TDISP 1 and 2 truncate to minutes, TDISP 3 and up round half up; RM and DRM are not used
-; D2, fixed: the line rounded down at TDISP 3 to 5 while ROUND rounded under RM; both now round half up, so 12:34:59.95 at TDISP 3 shows and stores 12:35:00.
+; ROUND of a time: TDISP 1 and 2 truncate to minutes, TDISP 3 and up round the last unit by DRM, as a number does; RM is not used
+; D2, decided: the line truncates at TDISP 3 to 5, as on master, and ROUND rounds by DRM; 12:34:59.5 at TDISP 3 shows 12:34:59 and ROUND stores
+; 12:35:00 at DRM ½E and ½↑ and 12:34:59 at DRM →0←.
 ; T1, fixed: at TDISP 1 and 2 ROUND stores the whole seconds with exponent 0, 45240 and not 4524E+1: roundTime multiplies by a 60 of exponent 0.
 Func: fnDisplayFormatTime
 In:  FARG=0
@@ -1344,19 +1346,19 @@ Out: EC=0 RXTP=-86400
 In:  RMODE=0 DRM=5 FL_ASLIFT=0 RX=Time:"45299.95"
 Out: EC=0 RXTP=45300
 In:  RMODE=0 DRM=5 FL_ASLIFT=0 RX=Time:"-45299.95"
-Out: EC=0 RXTP=-45300
+Out: EC=0 RXTP=-45299
 In:  RMODE=0 DRM=5 FL_ASLIFT=0 RX=Time:"3599.999"
 Out: EC=0 RXTP=3600
 In:  RMODE=0 DRM=5 FL_ASLIFT=0 RX=Time:"-3599.999"
-Out: EC=0 RXTP=-3600
+Out: EC=0 RXTP=-3599
 In:  RMODE=0 DRM=5 FL_ASLIFT=0 RX=Time:"45299.5"
 Out: EC=0 RXTP=45300
 In:  RMODE=0 DRM=5 FL_ASLIFT=0 RX=Time:"-45299.5"
-Out: EC=0 RXTP=-45300
+Out: EC=0 RXTP=-45299
 In:  RMODE=0 DRM=5 FL_ASLIFT=0 RX=Time:"86399.9999"
 Out: EC=0 RXTP=86400
 In:  RMODE=0 DRM=5 FL_ASLIFT=0 RX=Time:"-86399.9999"
-Out: EC=0 RXTP=-86400
+Out: EC=0 RXTP=-86399
 In:  RMODE=1 DRM=0 FL_ASLIFT=0 RX=Time:"45299.95"
 Out: EC=0 RXTP=45300
 In:  RMODE=1 DRM=0 FL_ASLIFT=0 RX=Time:"-45299.95"
@@ -1392,19 +1394,19 @@ Out: EC=0 RXTP=-86400
 In:  RMODE=1 DRM=5 FL_ASLIFT=0 RX=Time:"45299.95"
 Out: EC=0 RXTP=45300
 In:  RMODE=1 DRM=5 FL_ASLIFT=0 RX=Time:"-45299.95"
-Out: EC=0 RXTP=-45300
+Out: EC=0 RXTP=-45299
 In:  RMODE=1 DRM=5 FL_ASLIFT=0 RX=Time:"3599.999"
 Out: EC=0 RXTP=3600
 In:  RMODE=1 DRM=5 FL_ASLIFT=0 RX=Time:"-3599.999"
-Out: EC=0 RXTP=-3600
+Out: EC=0 RXTP=-3599
 In:  RMODE=1 DRM=5 FL_ASLIFT=0 RX=Time:"45299.5"
 Out: EC=0 RXTP=45300
 In:  RMODE=1 DRM=5 FL_ASLIFT=0 RX=Time:"-45299.5"
-Out: EC=0 RXTP=-45300
+Out: EC=0 RXTP=-45299
 In:  RMODE=1 DRM=5 FL_ASLIFT=0 RX=Time:"86399.9999"
 Out: EC=0 RXTP=86400
 In:  RMODE=1 DRM=5 FL_ASLIFT=0 RX=Time:"-86399.9999"
-Out: EC=0 RXTP=-86400
+Out: EC=0 RXTP=-86399
 In:  RMODE=4 DRM=0 FL_ASLIFT=0 RX=Time:"45299.95"
 Out: EC=0 RXTP=45300
 In:  RMODE=4 DRM=0 FL_ASLIFT=0 RX=Time:"-45299.95"
@@ -1440,19 +1442,19 @@ Out: EC=0 RXTP=-86400
 In:  RMODE=4 DRM=5 FL_ASLIFT=0 RX=Time:"45299.95"
 Out: EC=0 RXTP=45300
 In:  RMODE=4 DRM=5 FL_ASLIFT=0 RX=Time:"-45299.95"
-Out: EC=0 RXTP=-45300
+Out: EC=0 RXTP=-45299
 In:  RMODE=4 DRM=5 FL_ASLIFT=0 RX=Time:"3599.999"
 Out: EC=0 RXTP=3600
 In:  RMODE=4 DRM=5 FL_ASLIFT=0 RX=Time:"-3599.999"
-Out: EC=0 RXTP=-3600
+Out: EC=0 RXTP=-3599
 In:  RMODE=4 DRM=5 FL_ASLIFT=0 RX=Time:"45299.5"
 Out: EC=0 RXTP=45300
 In:  RMODE=4 DRM=5 FL_ASLIFT=0 RX=Time:"-45299.5"
-Out: EC=0 RXTP=-45300
+Out: EC=0 RXTP=-45299
 In:  RMODE=4 DRM=5 FL_ASLIFT=0 RX=Time:"86399.9999"
 Out: EC=0 RXTP=86400
 In:  RMODE=4 DRM=5 FL_ASLIFT=0 RX=Time:"-86399.9999"
-Out: EC=0 RXTP=-86400
+Out: EC=0 RXTP=-86399
 In:  RMODE=6 DRM=0 FL_ASLIFT=0 RX=Time:"45299.95"
 Out: EC=0 RXTP=45300
 In:  RMODE=6 DRM=0 FL_ASLIFT=0 RX=Time:"-45299.95"
@@ -1488,19 +1490,19 @@ Out: EC=0 RXTP=-86400
 In:  RMODE=6 DRM=5 FL_ASLIFT=0 RX=Time:"45299.95"
 Out: EC=0 RXTP=45300
 In:  RMODE=6 DRM=5 FL_ASLIFT=0 RX=Time:"-45299.95"
-Out: EC=0 RXTP=-45300
+Out: EC=0 RXTP=-45299
 In:  RMODE=6 DRM=5 FL_ASLIFT=0 RX=Time:"3599.999"
 Out: EC=0 RXTP=3600
 In:  RMODE=6 DRM=5 FL_ASLIFT=0 RX=Time:"-3599.999"
-Out: EC=0 RXTP=-3600
+Out: EC=0 RXTP=-3599
 In:  RMODE=6 DRM=5 FL_ASLIFT=0 RX=Time:"45299.5"
 Out: EC=0 RXTP=45300
 In:  RMODE=6 DRM=5 FL_ASLIFT=0 RX=Time:"-45299.5"
-Out: EC=0 RXTP=-45300
+Out: EC=0 RXTP=-45299
 In:  RMODE=6 DRM=5 FL_ASLIFT=0 RX=Time:"86399.9999"
 Out: EC=0 RXTP=86400
 In:  RMODE=6 DRM=5 FL_ASLIFT=0 RX=Time:"-86399.9999"
-Out: EC=0 RXTP=-86400
+Out: EC=0 RXTP=-86399
 Func: fnDisplayFormatTime
 In:  FARG=4
 Out: EC=0
@@ -1540,11 +1542,11 @@ Out: EC=0 RXTP=-86400.0
 In:  RMODE=0 DRM=5 FL_ASLIFT=0 RX=Time:"45299.95"
 Out: EC=0 RXTP=45300.0
 In:  RMODE=0 DRM=5 FL_ASLIFT=0 RX=Time:"-45299.95"
-Out: EC=0 RXTP=-45300.0
+Out: EC=0 RXTP=-45299.9
 In:  RMODE=0 DRM=5 FL_ASLIFT=0 RX=Time:"3599.999"
 Out: EC=0 RXTP=3600.0
 In:  RMODE=0 DRM=5 FL_ASLIFT=0 RX=Time:"-3599.999"
-Out: EC=0 RXTP=-3600.0
+Out: EC=0 RXTP=-3599.9
 In:  RMODE=0 DRM=5 FL_ASLIFT=0 RX=Time:"45299.5"
 Out: EC=0 RXTP=45299.5
 In:  RMODE=0 DRM=5 FL_ASLIFT=0 RX=Time:"-45299.5"
@@ -1552,7 +1554,7 @@ Out: EC=0 RXTP=-45299.5
 In:  RMODE=0 DRM=5 FL_ASLIFT=0 RX=Time:"86399.9999"
 Out: EC=0 RXTP=86400.0
 In:  RMODE=0 DRM=5 FL_ASLIFT=0 RX=Time:"-86399.9999"
-Out: EC=0 RXTP=-86400.0
+Out: EC=0 RXTP=-86399.9
 In:  RMODE=1 DRM=0 FL_ASLIFT=0 RX=Time:"45299.95"
 Out: EC=0 RXTP=45300.0
 In:  RMODE=1 DRM=0 FL_ASLIFT=0 RX=Time:"-45299.95"
@@ -1588,11 +1590,11 @@ Out: EC=0 RXTP=-86400.0
 In:  RMODE=1 DRM=5 FL_ASLIFT=0 RX=Time:"45299.95"
 Out: EC=0 RXTP=45300.0
 In:  RMODE=1 DRM=5 FL_ASLIFT=0 RX=Time:"-45299.95"
-Out: EC=0 RXTP=-45300.0
+Out: EC=0 RXTP=-45299.9
 In:  RMODE=1 DRM=5 FL_ASLIFT=0 RX=Time:"3599.999"
 Out: EC=0 RXTP=3600.0
 In:  RMODE=1 DRM=5 FL_ASLIFT=0 RX=Time:"-3599.999"
-Out: EC=0 RXTP=-3600.0
+Out: EC=0 RXTP=-3599.9
 In:  RMODE=1 DRM=5 FL_ASLIFT=0 RX=Time:"45299.5"
 Out: EC=0 RXTP=45299.5
 In:  RMODE=1 DRM=5 FL_ASLIFT=0 RX=Time:"-45299.5"
@@ -1600,7 +1602,7 @@ Out: EC=0 RXTP=-45299.5
 In:  RMODE=1 DRM=5 FL_ASLIFT=0 RX=Time:"86399.9999"
 Out: EC=0 RXTP=86400.0
 In:  RMODE=1 DRM=5 FL_ASLIFT=0 RX=Time:"-86399.9999"
-Out: EC=0 RXTP=-86400.0
+Out: EC=0 RXTP=-86399.9
 In:  RMODE=4 DRM=0 FL_ASLIFT=0 RX=Time:"45299.95"
 Out: EC=0 RXTP=45300.0
 In:  RMODE=4 DRM=0 FL_ASLIFT=0 RX=Time:"-45299.95"
@@ -1636,11 +1638,11 @@ Out: EC=0 RXTP=-86400.0
 In:  RMODE=4 DRM=5 FL_ASLIFT=0 RX=Time:"45299.95"
 Out: EC=0 RXTP=45300.0
 In:  RMODE=4 DRM=5 FL_ASLIFT=0 RX=Time:"-45299.95"
-Out: EC=0 RXTP=-45300.0
+Out: EC=0 RXTP=-45299.9
 In:  RMODE=4 DRM=5 FL_ASLIFT=0 RX=Time:"3599.999"
 Out: EC=0 RXTP=3600.0
 In:  RMODE=4 DRM=5 FL_ASLIFT=0 RX=Time:"-3599.999"
-Out: EC=0 RXTP=-3600.0
+Out: EC=0 RXTP=-3599.9
 In:  RMODE=4 DRM=5 FL_ASLIFT=0 RX=Time:"45299.5"
 Out: EC=0 RXTP=45299.5
 In:  RMODE=4 DRM=5 FL_ASLIFT=0 RX=Time:"-45299.5"
@@ -1648,7 +1650,7 @@ Out: EC=0 RXTP=-45299.5
 In:  RMODE=4 DRM=5 FL_ASLIFT=0 RX=Time:"86399.9999"
 Out: EC=0 RXTP=86400.0
 In:  RMODE=4 DRM=5 FL_ASLIFT=0 RX=Time:"-86399.9999"
-Out: EC=0 RXTP=-86400.0
+Out: EC=0 RXTP=-86399.9
 In:  RMODE=6 DRM=0 FL_ASLIFT=0 RX=Time:"45299.95"
 Out: EC=0 RXTP=45300.0
 In:  RMODE=6 DRM=0 FL_ASLIFT=0 RX=Time:"-45299.95"
@@ -1684,11 +1686,11 @@ Out: EC=0 RXTP=-86400.0
 In:  RMODE=6 DRM=5 FL_ASLIFT=0 RX=Time:"45299.95"
 Out: EC=0 RXTP=45300.0
 In:  RMODE=6 DRM=5 FL_ASLIFT=0 RX=Time:"-45299.95"
-Out: EC=0 RXTP=-45300.0
+Out: EC=0 RXTP=-45299.9
 In:  RMODE=6 DRM=5 FL_ASLIFT=0 RX=Time:"3599.999"
 Out: EC=0 RXTP=3600.0
 In:  RMODE=6 DRM=5 FL_ASLIFT=0 RX=Time:"-3599.999"
-Out: EC=0 RXTP=-3600.0
+Out: EC=0 RXTP=-3599.9
 In:  RMODE=6 DRM=5 FL_ASLIFT=0 RX=Time:"45299.5"
 Out: EC=0 RXTP=45299.5
 In:  RMODE=6 DRM=5 FL_ASLIFT=0 RX=Time:"-45299.5"
@@ -1696,7 +1698,7 @@ Out: EC=0 RXTP=-45299.5
 In:  RMODE=6 DRM=5 FL_ASLIFT=0 RX=Time:"86399.9999"
 Out: EC=0 RXTP=86400.0
 In:  RMODE=6 DRM=5 FL_ASLIFT=0 RX=Time:"-86399.9999"
-Out: EC=0 RXTP=-86400.0
+Out: EC=0 RXTP=-86399.9
 Func: fnDisplayFormatTime
 In:  FARG=5
 Out: EC=0
@@ -1740,7 +1742,7 @@ Out: EC=0 RXTP=-45299.95
 In:  RMODE=0 DRM=5 FL_ASLIFT=0 RX=Time:"3599.999"
 Out: EC=0 RXTP=3600.00
 In:  RMODE=0 DRM=5 FL_ASLIFT=0 RX=Time:"-3599.999"
-Out: EC=0 RXTP=-3600.00
+Out: EC=0 RXTP=-3599.99
 In:  RMODE=0 DRM=5 FL_ASLIFT=0 RX=Time:"45299.5"
 Out: EC=0 RXTP=45299.5
 In:  RMODE=0 DRM=5 FL_ASLIFT=0 RX=Time:"-45299.5"
@@ -1748,7 +1750,7 @@ Out: EC=0 RXTP=-45299.5
 In:  RMODE=0 DRM=5 FL_ASLIFT=0 RX=Time:"86399.9999"
 Out: EC=0 RXTP=86400.00
 In:  RMODE=0 DRM=5 FL_ASLIFT=0 RX=Time:"-86399.9999"
-Out: EC=0 RXTP=-86400.00
+Out: EC=0 RXTP=-86399.99
 In:  RMODE=1 DRM=0 FL_ASLIFT=0 RX=Time:"45299.95"
 Out: EC=0 RXTP=45299.95
 In:  RMODE=1 DRM=0 FL_ASLIFT=0 RX=Time:"-45299.95"
@@ -1788,7 +1790,7 @@ Out: EC=0 RXTP=-45299.95
 In:  RMODE=1 DRM=5 FL_ASLIFT=0 RX=Time:"3599.999"
 Out: EC=0 RXTP=3600.00
 In:  RMODE=1 DRM=5 FL_ASLIFT=0 RX=Time:"-3599.999"
-Out: EC=0 RXTP=-3600.00
+Out: EC=0 RXTP=-3599.99
 In:  RMODE=1 DRM=5 FL_ASLIFT=0 RX=Time:"45299.5"
 Out: EC=0 RXTP=45299.5
 In:  RMODE=1 DRM=5 FL_ASLIFT=0 RX=Time:"-45299.5"
@@ -1796,7 +1798,7 @@ Out: EC=0 RXTP=-45299.5
 In:  RMODE=1 DRM=5 FL_ASLIFT=0 RX=Time:"86399.9999"
 Out: EC=0 RXTP=86400.00
 In:  RMODE=1 DRM=5 FL_ASLIFT=0 RX=Time:"-86399.9999"
-Out: EC=0 RXTP=-86400.00
+Out: EC=0 RXTP=-86399.99
 In:  RMODE=4 DRM=0 FL_ASLIFT=0 RX=Time:"45299.95"
 Out: EC=0 RXTP=45299.95
 In:  RMODE=4 DRM=0 FL_ASLIFT=0 RX=Time:"-45299.95"
@@ -1836,7 +1838,7 @@ Out: EC=0 RXTP=-45299.95
 In:  RMODE=4 DRM=5 FL_ASLIFT=0 RX=Time:"3599.999"
 Out: EC=0 RXTP=3600.00
 In:  RMODE=4 DRM=5 FL_ASLIFT=0 RX=Time:"-3599.999"
-Out: EC=0 RXTP=-3600.00
+Out: EC=0 RXTP=-3599.99
 In:  RMODE=4 DRM=5 FL_ASLIFT=0 RX=Time:"45299.5"
 Out: EC=0 RXTP=45299.5
 In:  RMODE=4 DRM=5 FL_ASLIFT=0 RX=Time:"-45299.5"
@@ -1844,7 +1846,7 @@ Out: EC=0 RXTP=-45299.5
 In:  RMODE=4 DRM=5 FL_ASLIFT=0 RX=Time:"86399.9999"
 Out: EC=0 RXTP=86400.00
 In:  RMODE=4 DRM=5 FL_ASLIFT=0 RX=Time:"-86399.9999"
-Out: EC=0 RXTP=-86400.00
+Out: EC=0 RXTP=-86399.99
 In:  RMODE=6 DRM=0 FL_ASLIFT=0 RX=Time:"45299.95"
 Out: EC=0 RXTP=45299.95
 In:  RMODE=6 DRM=0 FL_ASLIFT=0 RX=Time:"-45299.95"
@@ -1884,7 +1886,7 @@ Out: EC=0 RXTP=-45299.95
 In:  RMODE=6 DRM=5 FL_ASLIFT=0 RX=Time:"3599.999"
 Out: EC=0 RXTP=3600.00
 In:  RMODE=6 DRM=5 FL_ASLIFT=0 RX=Time:"-3599.999"
-Out: EC=0 RXTP=-3600.00
+Out: EC=0 RXTP=-3599.99
 In:  RMODE=6 DRM=5 FL_ASLIFT=0 RX=Time:"45299.5"
 Out: EC=0 RXTP=45299.5
 In:  RMODE=6 DRM=5 FL_ASLIFT=0 RX=Time:"-45299.5"
@@ -1892,7 +1894,7 @@ Out: EC=0 RXTP=-45299.5
 In:  RMODE=6 DRM=5 FL_ASLIFT=0 RX=Time:"86399.9999"
 Out: EC=0 RXTP=86400.00
 In:  RMODE=6 DRM=5 FL_ASLIFT=0 RX=Time:"-86399.9999"
-Out: EC=0 RXTP=-86400.00
+Out: EC=0 RXTP=-86399.99
 
 ; F7, fixed: ROUND of a DMS angle. The DMS line writes the angle it shows into displayValueX, in degrees, rounded once to 34 digits under RM, so ROUND
 ; stores 12.000313888... for 12 degrees 0 minutes 1.13 seconds. RM 0 to 6, the angles of the DMS line above, both signs.
@@ -2045,3 +2047,4 @@ Out: EC=0
 Func: fnRound
 In:  RMODE=0 AM=DEG DSP=ALL3 DRM=1 FL_SIG0=1 FL_ENGOVR=0 FL_ASLIFT=0 RX=Real:"1"
 Out: EC=0 DRM=1 RX=Real:"1"
+Acc: 30

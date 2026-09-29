@@ -6,6 +6,7 @@
 ;** under RM and DRM varied. XFNV checks the value of X x Y + Z at 1071 digits, XFNP the plain string, XFNS the               **
 ;** SHOW string reduced to digits and exponent, RY the mantissa. Expected: Python decimal, probe/gen_drm_xfn_cov.py.          **
 ;*******************************************************************************************************************************
+Acc: 34
 In: FL_SPCRES=0 FL_CPXRES=0 SD=0 RMODE=0 IM=2compl SS=8 WS=64 FL_FRACT=0
 
 ; XRSD n and XRDP n round by RM (roundToSignificantDigits, roundToDecimalPlace), measured: a tie at digit n under RM 0 to 6 with DRM 1, and under DRM 0 and 2 to 6 with
@@ -18281,3 +18282,4 @@ Out: EC=0 XFNP=-7E+10
 Func: fnNop
 In:  RMODE=0 DRM=1 SS=4 FL_0xC020=0 FL_ASLIFT=0 RZ=Real:"0" RY=Real:"0" RX=Real:"1"
 Out: EC=0 DRM=1
+Acc: 30

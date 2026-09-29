@@ -766,7 +766,7 @@ void setRoundingMode(uint16_t RM) {
 }
 
 void fnSetRoundingMode(uint16_t RM) {
-  if(displayRoundActive()) {
+  if(displayRoundActive() && programRunStop != PGM_RUNNING) {                   // a program step sets RM whatever menu is on show
     displayRoundingMode = RM;
     temporaryInformation = TI_DISPLAY_ROUNDING_MODE_ONLY;
     return;
@@ -797,14 +797,13 @@ void fnSetRoundingModeRegist(uint16_t regist) {
 
 // Decnumber PDF:
 // 0 DEC_ROUND_CEILING Round towards +Infinity.
-// 1 DEC_ROUND_DOWN Round towards 0 (truncation).
-// 2 DEC_ROUND_FLOOR Round towards -Infinity.
-// 3 DEC_ROUND_HALF_DOWN Round to nearest; if equidistant, round down.
-// 4 DEC_ROUND_HALF_EVEN Round to nearest; if equidistant, round so that the final digit
-// 5 is even.
-// 6 DEC_ROUND_HALF_UP Round to nearest; if equidistant, round up.
-// 7 DEC_ROUND_UP Round away from 0.
-// 8 DEC_ROUND_05UP The same as DEC_ROUND_UP, except that rounding up only occurs if the digit to be rounded up is 0 or 5 and after Overflow the result is the same as for DEC_ROUND_DOWN.
+// 1 DEC_ROUND_UP Round away from 0.
+// 2 DEC_ROUND_HALF_UP Round to nearest; if equidistant, round up.
+// 3 DEC_ROUND_HALF_EVEN Round to nearest; if equidistant, round so that the final digit is even.
+// 4 DEC_ROUND_HALF_DOWN Round to nearest; if equidistant, round down.
+// 5 DEC_ROUND_DOWN Round towards 0 (truncation).
+// 6 DEC_ROUND_FLOOR Round towards -Infinity.
+// 7 DEC_ROUND_05UP The same as DEC_ROUND_UP, except that rounding up only occurs if the digit to be rounded up is 0 or 5 and after Overflow the result is the same as for DEC_ROUND_DOWN.
 
 // C47 definition of roundingMode
 // 0: round half even: ½ E 0.5 rounds to next even number (default, used in science).

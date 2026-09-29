@@ -3479,6 +3479,13 @@ static bool_t displayTrueFalse(calcRegister_t regist) {
     return true;
   }
 
+
+  // The value the XFN view shows for the triple at regist, X x Y + Z rounded once to 34 digits by DRM. The view line and the test suite both take it from here.
+  bool_t xfnViewValue(calcRegister_t regist, real34_t *value, angularMode_t *angle) {
+    real_t product, term, addend;
+    return isXFNregisterValid3r(regist) && registerFMA(regist, &product, &term, &addend, value, angle, &ctxtReal34);
+  }
+
 #define LRWidth 140
 
 static void displayLRtemporaryInformation(char *prefix1, char *prefix2, char *prefix, const char *label, bool_t prefixPre, bool_t prefixPost,
@@ -4033,7 +4040,6 @@ static void displayLRtemporaryInformation(char *prefix1, char *prefix2, char *pr
           int tmpY = Y_POSITION_OF_REGISTER_X_LINE - REGISTER_LINE_HEIGHT*(REGISTER_T - REGISTER_X);
 
           angularMode_t angle;
-          real_t tmp1, tmp2, tmp4;
           real34_t tmp3;
           #define FMA_X 19-3
           #define FMA_T -1-3
@@ -4045,7 +4051,7 @@ static void displayLRtemporaryInformation(char *prefix1, char *prefix2, char *pr
           {
             sprintf(tmpString, "X%sY+Z=", PRODUCT_SIGN);
             int xx = showString(tmpString, &standardFont, indentFMA, tmpY + FMA_X, vmNormal, false, true);
-              if(isXFNregisterValid3r(REGISTER_X + (calcMode == CM_NIM ? 1 : 0)) && registerFMA(REGISTER_X + (calcMode == CM_NIM ? 1 : 0), &tmp1, &tmp2, &tmp4, &tmp3, &angle, &ctxtReal34)) {
+              if(xfnViewValue(REGISTER_X + (calcMode == CM_NIM ? 1 : 0), &tmp3, &angle)) {
                 tmpString[0] = 0;
                 real34ToDisplayString(&tmp3, angle, tmpString, &standardFont, SCREEN_WIDTH - indentFMA - xx, 34, LIMITEXP, FRONTSPACE, NOIRFRAC);
               } else {
@@ -4056,7 +4062,7 @@ static void displayLRtemporaryInformation(char *prefix1, char *prefix2, char *pr
           if(getSystemFlag(FLAG_SSIZE8)) {
             sprintf(tmpString, "T%sA+B=", PRODUCT_SIGN);
             int xx = showString(tmpString, &standardFont, indentFMA, tmpY + FMA_T, vmNormal, false, true);
-              if(isXFNregisterValid3r(REGISTER_T + (calcMode == CM_NIM ? 1 : 0)) && registerFMA(REGISTER_T + (calcMode == CM_NIM ? 1 : 0), &tmp1, &tmp2, &tmp4, &tmp3, &angle, &ctxtReal34)) {
+              if(xfnViewValue(REGISTER_T + (calcMode == CM_NIM ? 1 : 0), &tmp3, &angle)) {
                 tmpString[0] = 0;
                 real34ToDisplayString(&tmp3, angle, tmpString, &standardFont, SCREEN_WIDTH - indentFMA - xx, 34, LIMITEXP, FRONTSPACE, NOIRFRAC);
               } else {

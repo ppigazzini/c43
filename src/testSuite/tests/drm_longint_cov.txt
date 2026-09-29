@@ -8,6 +8,7 @@
 ;** digit the line keeps, plus all nines; each positive and negative; separator on and NONE. Expected: Python decimal from    **
 ;** the rules in probe/gen_drm_longint_cov.py, not from a build.                                                              **
 ;*******************************************************************************************************************************
+Acc: 34
 In: FL_SPCRES=0 FL_CPXRES=0 SD=0 RMODE=0 IM=2compl SS=4 WS=64 FL_FRACT=0
 
 ; the left separator on, a punctuation space every 3 digits
@@ -19753,3 +19754,4 @@ Out: EC=0 DLX=-1.000000000E100
 Item: ITM_GAPSPC_L
 In:  DSP=ALL3 DRM=1 FL_0x804A=0 FL_ASLIFT=0 RX=Real:"1"
 Out: EC=0 DRM=1
+Acc: 30

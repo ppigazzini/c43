@@ -86,6 +86,7 @@ void covDerivUi(uint16_t which);
 void covSolvePgm(uint16_t unusedButMandatoryParameter);
 void covMvarPageNoProgram(uint16_t unusedButMandatoryParameter);
 void covIntegrate(uint16_t which);
+void covRmIteration(uint16_t which);
 void covIntegrateErr(uint16_t which);
 void covMvarKey(uint16_t which);
 void covMatrixEditorScroll(uint16_t which);
@@ -318,6 +319,7 @@ const funcTest_t funcTestNoParam[] = {
   {"fnDerivUiCov",               covDerivUi,                  1 },
   {"fnSolvePgmCov",              covSolvePgm,                 1 },
   {"fnIntegrateCov",             covIntegrate,                1 },
+  {"fnRmIterationCov",           covRmIteration,              1 },
   {"fnIntegrateErrCov",          covIntegrateErr,             1 },
   {"fnMvarKeyCov",               covMvarKey,                  1 },
   {"fnMatEditScrollCov",         covMatrixEditorScroll,       1 },
@@ -2529,6 +2531,45 @@ void covTvm(uint16_t which) {
   // The closed-form variables (FV/PV/PMT/N) ignore the wrong seed and simply overwrite it; the iterative I% solve takes the seeded 50 as its starting guess,
   // a wrong start inside the convergence basin, so that case proves the solver moves from a wrong start to 100.
   covSolveTvmTarget(target);
+}
+
+void covRmIteration(uint16_t which) {
+  // An iteration takes no mode from RM, and the RM of the caller is in force again after it. which selects:
+  //   0  SOLVE of the formula 3X-2 from the guesses in Y and X, root 2/3
+  //   1  TVM I%/a for N=360, PV=100000, PMT=-700, FV=0, one payment and compounding period a year
+  //   2  the RM step ⌈x⌉ of a running program with the DRM menu on show: RM is set and DRM is left alone
+  if(which == 2) {
+    const uint8_t savedRunStop = programRunStop;
+    showSoftmenu(-MNU_DRM);
+    programRunStop = PGM_RUNNING;
+    fnSetRoundingMode(RM_CEIL);
+    programRunStop = savedRunStop;
+    popSoftmenu();
+  }
+  else if(which == 0) {
+    if(numberOfFormulae == 0) {
+      fnEqNew(NOPARAM);
+    }
+    setEquation(currentFormula, "3" STD_CROSS "X-2");
+    const uint16_t var = findOrAllocateNamedVariable("X");
+    currentSolverVariable = var;
+    currentSolverStatus = SOLVER_STATUS_USES_FORMULA;
+    fnSolve(var);
+  }
+  else {
+    setSystemFlag(FLAG_ENDPMT);
+    covStoTvm(360,    RESERVED_VARIABLE_NPPER);
+    covStoTvm(100000, RESERVED_VARIABLE_PV);
+    covStoTvm(-700,   RESERVED_VARIABLE_PMT);
+    covStoTvm(0,      RESERVED_VARIABLE_FV);
+    covStoTvm(1,      RESERVED_VARIABLE_PPERONA);
+    covStoTvm(1,      RESERVED_VARIABLE_CPERONA);
+    covStoTvm(1,      RESERVED_VARIABLE_IPONA);
+    currentSolverStatus = 0;
+    fnTvmVar(RESERVED_VARIABLE_IPONA);
+    reallocateRegister(REGISTER_X, dtReal34, 0, amNone);
+    real34Copy(REGISTER_REAL34_DATA(RESERVED_VARIABLE_IPONA), REGISTER_REAL34_DATA(REGISTER_X));
+  }
 }
 
 void covTvmPmt(uint16_t which) {
@@ -5390,13 +5431,12 @@ void checkExpectedOutParameter(char *p) {
       REAL_T_FREE(xfnValue, 1071);
     }
 
-    //Checking the 34-digit value the XFN view shows, the X x Y + Z line over the stack on the XFCNS menu: registerFMA in ctxtReal34, as screen.c calls it
+    //Checking the 34-digit value the XFN view shows, the X x Y + Z line over the stack on the XFCNS menu: xfnViewValue, the call the view line makes
     else if(strcmp(l, "XFNW") == 0) {
-      real_t viewProduct, viewTerm, viewAddend;
       real34_t viewValue;
       angularMode_t viewAngle;
       char text[64];
-      if(!registerFMA(REGISTER_X, &viewProduct, &viewTerm, &viewAddend, &viewValue, &viewAngle, &ctxtReal34)) {
+      if(!xfnViewValue(REGISTER_X, &viewValue, &viewAngle)) {
         printf("\nRegisters X, Y and Z should be an XFN triple for XFNW but they are not!\n");
         abortTest();
       }

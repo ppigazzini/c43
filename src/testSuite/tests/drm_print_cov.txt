@@ -4,6 +4,7 @@
 ;** number printed. DRM 0 to 6; FIX 0, 2 and 6, SCI 2 and 6, ENG 2, SIG 3 with SIG0 set; the six points of drm_round_cov,     **
 ;** both signs. Expected: Python decimal, probe/drm_model.py and probe/gen_drm_ext_cov.py.                                    **
 ;*******************************************************************************************************************************
+Acc: 34
 In: FL_SPCRES=0 FL_CPXRES=0 SD=0 RMODE=0 IM=2compl SS=4 WS=64 FL_FRACT=0
 Func: fnP_All_Regs
 
@@ -3050,3 +3051,4 @@ Out: EC=0 PRX=-1.000E4
 Func: fnNop
 In:  DSP=ALL3 DRM=1 FL_SIG0=1 FL_ENGOVR=0 FL_0xC020=0 FL_ASLIFT=0 RX=Real:"1"
 Out: EC=0 DRM=1
+Acc: 30

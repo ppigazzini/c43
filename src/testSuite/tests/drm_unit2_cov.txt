@@ -4,6 +4,7 @@
 ;** and 5; exponents -5 to 2 and 1017.59...; the six points of drm_round_cov, both signs. From 1024 up, shown with Ki, Mi     **
 ;** and Gi, F5 at the end, then B5 at 1024^7. Expected: Python decimal, probe/gen_drm_ext_cov.py.                             **
 ;*******************************************************************************************************************************
+Acc: 34
 In: FL_SPCRES=0 FL_CPXRES=0 SD=0 RMODE=0 IM=2compl SS=4 WS=64 FL_FRACT=0
 
 ; ROUND renders the X line, and a TI left by the reset or an earlier file replaces it: CLRMOD clears it first
@@ -2670,3 +2671,4 @@ Out: EC=0 RXT=-2305843873904824768318.473434822607
 ; back to the defaults, so the next file starts from them
 In:  DSP=ALL3 DRM=1 FL_SIG0=1 FL_ENGOVR=0 FL_0x803D=0 FL_0x8049=0 FL_ASLIFT=0 RX=Real:"1"
 Out: EC=0 DRM=1 RX=Real:"1"
+Acc: 30

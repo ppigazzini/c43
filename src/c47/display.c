@@ -3,6 +3,8 @@
 
 #include "c47.h"
 
+#define ALL_show_zeroes (getSystemFlag(FLAG_SIGZEROS))  // ALL, fixed and exponent form: true shows the trailing zeros of the shown digits, false removes them
+
 #define isComplex true
 #define isReal    false
 static void real34ToDisplayString2(const real34_t *real34, char *displayString, int16_t displayHasNDigits, bool_t limitExponent, bool_t noFix, bool_t frontSpace, bool_t complex, irfracOption_t limitIrfrac);
@@ -895,7 +897,7 @@ overRange:
       }
 
       // Remove trailling zeros
-      while(numDigits > 1 && bcd[lastDigit] == 0) {
+      while(!ALL_show_zeroes && numDigits > 1 && bcd[lastDigit] == 0) {
         lastDigit--;
         numDigits--;
       }
@@ -1085,8 +1087,21 @@ overRange:
           displayFormatDigits_Active--;
         }
         exponent++;
+        if(displayFormat == DF_FIX && !checkHP && exponent >= displayHasNDigits) {  // the rounding took the integer part past its limit: the exponent form, as for any larger number
+          digitsToTruncate = 0;                                           // the value is rounded already, and the dropped digits are not read again
+          digitsToDisplay  = min(displayFormatDigits, displayHasNDigits - 1);
+          digitToRound     = min(firstDigit + digitsToDisplay, lastDigit);
+          ovrSCI = !getSystemFlag(FLAG_ENGOVR);
+          ovrENG = getSystemFlag(FLAG_ENGOVR);
+          goto fixCarriedPastLimit;
+        }
       }
 
+      if(displayFormat == DF_SF && !forceSigZeroes) {                     // no-zero: a kept decimal the rounding leaves as 0 is a trailing zero as well
+        while(lastDigit > firstDigit && lastDigit > firstDigit + exponent && bcd[lastDigit] == 0) {
+          lastDigit--;
+        }
+      }
 
       //JM SIGFIG - blank out non-sig digits to the right                 //JM SIGFIGNEW vv
       if(displayFormat == DF_SF && forceSigZeroes) {
@@ -1236,6 +1251,7 @@ overRange:
     }
   }
 
+fixCarriedPastLimit:
   //////////////
   // SCI mode //
   //////////////
@@ -1244,7 +1260,7 @@ overRange:
       digitsToDisplay = displayFormatDigits;
       digitToRound    = min(firstDigit + (int16_t)displayFormatDigits, lastDigit);
     }
-    emitSciDigits(bcd, firstDigit, lastDigit + digitsToTruncate, numDigits, exponent, sign, digitToRound, digitsToDisplay, frontSpace, (displayFormat == DF_SF && !forceSigZeroes) ? STRIP_TRAILING_ZEROS : KEEP_TRAILING_ZEROS, displayString, displayValueX, updateDisplayValueX);
+    emitSciDigits(bcd, firstDigit, lastDigit + digitsToTruncate, numDigits, exponent, sign, digitToRound, digitsToDisplay, frontSpace, ((displayFormat == DF_SF && !forceSigZeroes) || (displayFormat == DF_ALL && !ALL_show_zeroes)) ? STRIP_TRAILING_ZEROS : KEEP_TRAILING_ZEROS, displayString, displayValueX, updateDisplayValueX);
     return;
   }
 
@@ -1274,8 +1290,8 @@ overRange:
       exponent++;
     }
 
-    // SIG no-zero: clamp to the significant digits (ignore noise past numDigits), then drop trailing zeros left by the value or by rounding
-    if(displayFormat == DF_SF && !forceSigZeroes) {
+    // SIG no-zero, and ALL without ALL_show_zeroes: clamp to the significant digits (ignore noise past numDigits), then drop trailing zeros left by the value or by rounding
+    if((displayFormat == DF_SF && !forceSigZeroes) || (displayFormat == DF_ALL && !ALL_show_zeroes)) {
       if(digitsToDisplay > numDigits - 1) {
         digitsToDisplay = numDigits - 1;
       }
@@ -2691,7 +2707,7 @@ void longIntegerToDisplayString(longInteger_t lgInt, char *displayString, int32_
 
   //for any exponent display, further manipulation of GRP is not needed
   if(stringWidth(displayString, allowLARGELI && getSystemFlag(FLAG_LARGELI) ? &numericFont : &standardFont, false, false) > maxWidth) {      //JM
-    char exponentString[14];
+    char exponentString[24];                    // ×, ₁₀, the sign, five digits and a gap at 2 bytes each, and the terminator: any int16_t exponent
     int16_t lastChar, stringStep, tenExponent, lastIndex = strlen(displayString) - 1;
 
     stringStep = (GROUPLEFT_DISABLED ? 1 : GROUPWIDTH_LEFT + (SEPARATOR_LEFT[1] == 1 ? 1 : 2));
@@ -2970,7 +2986,7 @@ void timeToDisplayString(calcRegister_t regist, char *displayString, bool_t igno
         for(digits = bDigits; digits < tDigits; ++digits) {
           ++real.exponent;
         }
-        realToIntegralValue(&real, &real, DEC_ROUND_HALF_UP, &ctxtReal39);   // the last shown unit is rounded half up; ROUND stores the same value
+        realToIntegralValue(&real, &real, timeDisplayFormatDigits == 0 ? DEC_ROUND_HALF_UP : DEC_ROUND_DOWN, &ctxtReal39);
         for(digits = bDigits; digits < tDigits; ++digits) {
           --real.exponent;
         }
@@ -2978,7 +2994,7 @@ void timeToDisplayString(calcRegister_t regist, char *displayString, bool_t igno
       }
     }
   }
-  if(!ignoreTDisp) {                                                          // the rounding can carry into the hours
+  if(!ignoreTDisp && timeDisplayFormatDigits == 0) {
     realDivide(&real, const_3600, &h, &ctxtReal39);
     realSetPositiveSign(&h);
     realToIntegralValue(&h, &h, DEC_ROUND_DOWN, &ctxtReal39);

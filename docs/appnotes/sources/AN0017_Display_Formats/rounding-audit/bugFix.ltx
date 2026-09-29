@@ -38,6 +38,8 @@ whole screen where the damage is not on the X line: a SHOW page, a program listi
 \textcolor{green!50!black}{\textbf{SOLVED}} marks a bug repaired in the owner's tree; its captures show the fault on \texttt{5774eeb30}.
 \textcolor{red!80!black}{\textbf{NOT A BUG}} marks a row decided to be no fault, with the reason in red.
 \textcolor{red!80!black}{\textbf{RELAXED}} marks a fault accepted under a revised rule, with the rule in red.
+Rows R1 to R13 are the bugs of the audit of \texttt{594b022}, repaired and measured on the Display-Rounding work tree of 2026-09-29. They have no captures:
+the last column gives the values measured with \texttt{--reset}.
 
 The shifted keys used below, and the key that shows each label:
 
@@ -152,7 +154,7 @@ D1 & yes \solved{} & A DMS angle keyed at a seconds tie is stored below it, and 
 \midrule
 
 D2 & yes \solved{} & The time line truncates at TDISP 1 to 5, and ROUND of a time rounds by RM, so ROUND does not give what the line shows.
-Decided: at TDISP 3 to 5 the line rounds its last unit half up and ROUND stores it. Correct: 12:35:00 on the line and after ROUND. &
+Decided: the line truncates, as on master, and ROUND of a time rounds its last unit by DRM, as it does a number. Correct at DRM $\frac{1}{2}\uparrow$: 12:34:59 on the line and 12:35:00 after ROUND. &
 \begin{enumerate}
 \item \K{f DISP}, \K{g F6 TDISP}, \K{3}.
 \item \K{12.345995}, \K{g CLK}, \K{g F4 H.MS$\to\mathbb{T}$}: 12:34:59.95. Capture 1.
@@ -257,13 +259,14 @@ rounding. Only $1024^7$ with UNIT 13 to 15 shows it. Correct: $1.953~125~732~421
 \xsnap{B5-1}{$1.953~125~732~421~9$~Zi. Correct: $\ldots421~8$~Zi.} \tabularnewline
 \midrule
 
-A1 & yes & Closing number entry holding a long integer of 1017 digits or more ends the simulator: ENTER, CLRMOD or EXIT after 1017 to 1020 keyed
-digits. 1016 digits close normally. The HP35 profile is not the cause: its key closes the entry. Same on master. Not traced; not rounding. &
+A1 & yes \solved{} & Closing number entry holding a long integer of 1017 digits or more ends the simulator: ENTER, CLRMOD or EXIT after 1017 to 1020 keyed
+digits. 1016 digits close normally. The HP35 profile is not the cause: its key closes the entry. Same on master. Not traced; not rounding.
+Solved: number entry keeps at most 84 digits, by keys and, since \texttt{09a412de5}, by the simulator's number entry as well, so 1017 digits cannot be keyed. &
 \begin{enumerate}
 \item Key 1017 digits.
-\item \K{ENTER}. The simulator ends with SIGABRT.
+\item \K{ENTER}. The entry keeps 84 digits and closes; the simulator runs on.
 \end{enumerate} &
-No capture: the simulator has ended. \tabularnewline
+No capture. Measured: 1016, 1017 and 1020 digits, each closed with ENTER, CLRMOD and EXIT, keep 84 digits and the simulator runs on. \tabularnewline
 \midrule
 
 M1 & yes \solved{} & The matrix editor sizes a column from the magnitude of its elements. Under DRM \ceilkey{} a negative element rounds the other way and the
@@ -309,7 +312,8 @@ Correct: the same root under every RM, $-i$ as at RM $\frac{1}{2}$E. &
 \midrule
 
 S2 & yes \relaxed{} & The TVM i\% solve returns 0.625~955 727 397 089 208 317 000 058 641 006 2, 1 unit low in the 34th digit at the factory setting. Correct:
-$\ldots$641~006~3. \textcolor{red!80!black}{Decided by Jaco: within 1 unit in the 34th digit is the rule for every result but + $-$ $\times$ $\div$ of two reals (Q4). Accepted.} &
+$\ldots$641~006~3. The solve is of I\%/a, 7.511~468 728 765 070 499 804 000 703 692 075, and i\% is I\%/a $\div$ 12, a second rounding, at the tie $\ldots$006~2|5.
+\textcolor{red!80!black}{Decided by Jaco: within 1 unit in the 34th digit is the rule for every result but + $-$ $\times$ $\div$ of two reals (Q4). Accepted.} &
 \begin{enumerate}
 \item \K{g FIN}, \K{g F6 TVM}.
 \item \K{360 F1 n}, \K{100000 F3 PV}, \K{700 CHS F4 PMT}, \K{0 F5 FV}.
@@ -367,6 +371,78 @@ keys are not wanted; a program sets the modes with DRM, DRM\#, RM and RM\#. So t
 \item \K{F1 \drmkey}. Capture, the listing and the menu.
 \end{enumerate} &
 \fsnap{8-1}{The cursor moved from step 0000 to 0001 and nothing was inserted. Correct: the cursor on step 0000.} \tabularnewline
+\midrule
+
+R1 & yes \solved{} & The integrator, the sums and products and the solvers rounded their working values by RM, so a directed RM moved the result by more than one
+unit. Correct: every engine works at half even and its result is rounded once, by RM. &
+RM \K{$\leftarrow$0$\rightarrow$}, then $\int_1^2 dx/x$. &
+Before: 0.693\ldots176~4. After: 0.693\ldots176~6, $\ln 2$ rounded once. RM is back at \K{$\leftarrow$0$\rightarrow$} afterwards. \tabularnewline
+\midrule
+
+R2 & yes \solved{} & $\Sigma_n$ and $\Pi_n$ stepped their counter by RM, so the number of terms depended on RM, and a step too small for the counter's 34 digits
+never ended. Correct: the counter steps at half even; such a step is refused. &
+RM \ceilkey{}, then $\Sigma_n$ of $n^2 - 4$ from 1 to 2 by 0.3333333333333333333333333333333333; then a step of $10^{-40}$. &
+Before: 3 terms, and no end. After: 4 terms, $-6.444\ldots451$ under every RM; the step of $10^{-40}$ gives ``Step of zero''. \tabularnewline
+\midrule
+
+R3 & yes \solved{} & The square root rounded at 39 digits and then by RM, and could land one unit off. Correct: the exact root rounded once. &
+RM \K{$\rightarrow$0$\leftarrow$}, then $\sqrt{1.000\ldots002}$. &
+Before: 1.000\ldots001. After: 1.000\ldots000. \tabularnewline
+\midrule
+
+R4 & yes \solved{} & The square root of a long integer of more than 75 digits rounded the argument first. Correct: the root rounded once. &
+RM \ceilkey{}, then $\sqrt{10^{80}+1}$ keyed as a long integer. &
+Before: $1\times10^{40}$. After: $1.000\ldots001\times10^{40}$. \tabularnewline
+\midrule
+
+R5 & yes \solved{} & LOG and LB of a long integer next to a power returned the integer, and LOG of a real exact power came back one unit low under a directed RM.
+Correct: the integer only for an exact power, and an exact result exact under every RM. &
+RM \ceilkey{}, then LOG of $10^{32}+1$ keyed as a long integer; RM $\lfloor x\rfloor$, then LOG of 10.0. &
+Before: 32, an integer, and 0.999\ldots9. After: 32.000\ldots001, a real, and 1. \tabularnewline
+\midrule
+
+R6 & yes \solved{} & $y^x$, the cube and $x$-th roots, $10^x$, $2^x$, SIN and COS at 30° and ARCSIN and ARCCOS at $\pm\frac{1}{2}$ and $\pm 1$ lost exact results
+under a directed RM. Correct: the exact value under every RM. &
+RM $\lfloor x\rfloor$, then $2^3$, $\sqrt[3]{8}$, SIN 30° and ARCSIN 0.5. &
+Before: 7.999\ldots9, 1.999\ldots9, 0.499\ldots9 and 29.99\ldots9°. After: 8, 2, 0.5 and 30°; 58 of 392 readings wrong before, 0 after. \tabularnewline
+\midrule
+
+R7 & yes \solved{} & arsinh and artanh of a negative argument lost digits by cancellation, and arsinh of a small argument came out above $|x|$ under a directed RM.
+Correct: the value of $|x|$, negated, and $x - x^3/6$. &
+arsinh of $-10^{25}$; RM \K{$\rightarrow$0$\leftarrow$}, then arsinh of $7.894\ldots124\times10^{-43}$. &
+After: $-58.257\,774\ldots728$ and $7.894\ldots123\times10^{-43}$, each the value rounded once. \tabularnewline
+\midrule
+
+R8 & yes \solved{} & ARCSIN and ARCCOS next to $\pm 1$, and $x!$ next to a negative integer, lost digits by cancellation. Correct: the value rounded once. &
+DEG, then ARCSIN of $-0.999\,999\,999\,999\,999\,999\,204\ldots$; then $x!$ of $-4.000\ldots001$. &
+After: $-89.999\,999\,927\ldots280$° and 166\,666\ldots666.5. \tabularnewline
+\midrule
+
+R9 & yes \solved{} & artanh of $-0$ gave $+0$, where arsinh, arcsin and arctan keep the sign. Correct: $-0$. &
+SPCRES set, then artanh of $-0.0$. &
+Before: 0. After: $-0$. \tabularnewline
+\midrule
+
+R10 & yes \solved{} & ROUND of $a\,b/c$ under PROPFR divided $b$ by $c$ first and rounded twice. Correct: $(ac+b)/c$, divided once. &
+FRACT, PROPFR, $16 \div 11$, then \K{f F3 ROUND}. &
+Before: 1.454\ldots454. After: 1.454\ldots455. \tabularnewline
+\midrule
+
+R11 & yes \solved{} & FIX of a number whose rounding adds a 21st integer digit gave a line of the wrong form. Correct: the exponent form. &
+\K{f DISP}, \K{F1 FIX}, \K{2}, then 99\,999\,999\,999\,999\,999\,999.995. &
+After: $1.00\times10^{20}$. \tabularnewline
+\midrule
+
+R12 & yes \solved{} & SIG with SIG0 clear, and ALL, kept or dropped a trailing zero the rounding makes against the setting of \texttt{ALL\_show\_zeroes}. Correct: SIG
+with SIG0 clear drops it; ALL keeps it while \texttt{ALL\_show\_zeroes} is true. &
+SIG 2 with SIG0 clear, then 2.104\,999\ldots; ALL 3, then $7.366\,036\,532\,827\,363\,95\times10^{-5}$. &
+After: 2.1, and $7.366\,036\,532\,827\,364\,0\times10^{-5}$. \tabularnewline
+\midrule
+
+R13 & yes \solved{} & The simulator's number entry kept more digits than the keys allow after a message on the X line: 101 digits, where the keys keep 84. Fixed in
+\texttt{09a412de5}: the entry clears the message first, as a digit key does, and the cap applies. Correct: 84 digits, as by keys. &
+A message on the X line, then 101 digits. &
+Before: 101 digits. After: 84 digits, the same as by keys. \tabularnewline
 \end{longtable}
 
 \end{document}

@@ -74,7 +74,7 @@ void roundTime(void) {
       real34_t shift;
       int32ToReal34(n, &shift);
       real34ScaleB(&real34, &shift, &real34);
-      real34ToIntegralValue(&real34, &real34, DEC_ROUND_HALF_UP);   // the time line rounds its last unit half up, and ROUND stores what it shows
+      real34ToIntegralValue(&real34, &real34, roundingModeTable[displayRoundingMode]);   // the last unit is rounded by DRM, as ROUND rounds a number
       int32ToReal34(-n, &shift);
       real34ScaleB(&real34, &shift, &real34);
     }
@@ -146,13 +146,14 @@ void roundReal(void) {
     displayValueX[slashPos++] = 0;
     int32ToReal34(stringToInt32(displayValueX + endOfIntegerPart), &numerator);
     int32ToReal34(stringToInt32(displayValueX + slashPos), &denominator);
-    real34Divide(&numerator, &denominator, &numerator);
+    real34Multiply(REGISTER_REAL34_DATA(REGISTER_X), &denominator, REGISTER_REAL34_DATA(REGISTER_X));  // a b/c is (a c + b)/c: exact integers, divided once
     if(displayValueX[0] == '-') {
       real34Subtract(REGISTER_REAL34_DATA(REGISTER_X), &numerator, REGISTER_REAL34_DATA(REGISTER_X));
     }
     else {
       real34Add(REGISTER_REAL34_DATA(REGISTER_X), &numerator, REGISTER_REAL34_DATA(REGISTER_X));
     }
+    real34Divide(REGISTER_REAL34_DATA(REGISTER_X), &denominator, REGISTER_REAL34_DATA(REGISTER_X));
   }
   else {
     stringToReal34(displayValueX, REGISTER_REAL34_DATA(REGISTER_X));

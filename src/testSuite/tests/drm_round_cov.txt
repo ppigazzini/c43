@@ -6,6 +6,7 @@
 ;** parity, all nines; each positive and negative. Expected: Python decimal from the rules in probe/gen_drm_round_cov.py, not **
 ;** from a build.                                                                                                             **
 ;*******************************************************************************************************************************
+Acc: 34
 In: FL_SPCRES=0 FL_CPXRES=0 SD=0 RMODE=0 IM=2compl SS=4 WS=64 FL_FRACT=0
 
 ; ROUND renders the X line, and a TI left by the reset or an earlier file replaces it: CLRMOD clears it first
@@ -38000,3 +38001,4 @@ Out: EC=0 RX=Real:"-1E+21" RXT=-1E+21
 ; back to the defaults, so the next file starts from them
 In:  DSP=ALL3 DRM=1 FL_SIG0=1 FL_ENGOVR=0 FL_ASLIFT=0 RX=Real:"1"
 Out: EC=0 DRM=1 RX=Real:"1"
+Acc: 30

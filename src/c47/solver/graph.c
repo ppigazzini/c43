@@ -2130,7 +2130,7 @@ static inline void powCplxNat(const cplx_t *base, const uint8_t *exp, cplx_t *re
   // END SOLVER HELPER FUNCTIONS
   // =============================================================================
 
-  static uint8_t cpxSlvUserRoundingMode;                               // RM while the complex solver runs at RM_HALF_EVEN
+  static uint8_t cpxSlvUserRoundingMode;                               // RM while the complex solver runs at RM_ENGINE
 
   static void complexSolver() {         //Input parameters in registers SREG_STARTX0, SREG_STARTX1
     currentKeyCode = 255;
@@ -2730,7 +2730,7 @@ freeWork:
                                         #endif // VERBOSE_SOLVER00 || VERBOSE_SOLVER0
     // initialize_function();
     cpxSlvUserRoundingMode = roundingMode;
-    setRoundingMode(RM_HALF_EVEN);                                     // the iteration takes no mode from RM
+    setRoundingMode(RM_ENGINE);                                        // the iteration takes no mode from RM
     complexSolver();
     setRoundingMode(cpxSlvUserRoundingMode);
   }
