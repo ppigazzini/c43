@@ -850,10 +850,8 @@ void solveCubicEquation159(const real_t *c2Real, const real_t *c2Imag,
   addComplex(rr, ri, s1r, s1i, s1r, s1i, realContext);
   // Two cube roots taken apart can differ by a cube root of unity, which turns two of the roots by 120 degrees: the larger of r +- sqrt takes the cube root, and
   // the other is -q over it, as s1 s2 = -q.
-  realMultiply(s1r, s1r, ar, realContext);
-  realFMA(s1i, s1i, ar, ar, realContext);
-  realMultiply(s2r, s2r, ai, realContext);
-  realFMA(s2i, s2i, ai, ai, realContext);
+  complexMagnitude2(s1r, s1i, ar, realContext);
+  complexMagnitude2(s2r, s2i, ai, realContext);
   {
     const bool_t s2Larger = realCompareLessThan(ar, ai);
     real_t *rootReal = s2Larger ? s2r : s1r, *rootImag = s2Larger ? s2i : s1i;
