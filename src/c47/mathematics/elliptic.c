@@ -859,6 +859,18 @@ static void _ellipticF_4(const real_t *phi, const real_t *psi, const real_t *m, 
 }
 
 static void _ellipticF_5(const real_t *phi, const real_t *psi, const real_t *m, real_t *res, real_t *resi, realContext_t *realContext) {
+  if(realIsInfinite(psi) && !realIsZero(phi)) {
+    // F(phi + i inf | m) = i K(1 - m) for 0 < phi <= pi/2, the limit of Abramowitz & Stegun §17.4.8 at phi = 0 from the right: far above the real axis the
+    // integrand falls as e^-Im, so the limit does not depend on phi. phi = 0 takes §17.4.8 in _ellipticF_4, as for m < 0 the imaginary axis is a cut where F
+    // is odd. ellipticF sets the sign of the imaginary part and adds the half turns as for a finite psi.
+    real_t m1, k, ki;
+
+    realSubtract(const_1, m, &m1, realContext);
+    ellipticKE(&m1, &k, &ki, NULL, NULL, realContext);
+    realMinus(&ki, res, realContext);
+    realCopy(&k, resi);
+    return;
+  }
   // Abramowitz & Stegun §17.4.13
   if(realCompareAbsGreaterThan(phi, ELLIPTIC_PI_ON_4(realContext))) {
     real_t psir, psii, m1, k1, k1i, tanPhi, tanPhiI, k, ki;
@@ -935,8 +947,9 @@ void ellipticF(const real_t *phi, const real_t *psi, const real_t *m, real_t *re
   real_t phi1, phiQuotient, phiRemainder, psi1;
   bool_t   remainderNegative = false;
 
-  // _ellipticF_5 and _ellipticF_4 hand a NaN amplitude back to ellipticF, which would repeat without end.
-  if(realIsSpecial(phi) || realIsSpecial(psi) || realIsSpecial(m)) {
+  // _ellipticF_5 and _ellipticF_4 hand a NaN amplitude back to ellipticF, which would repeat without end. An infinite psi with a finite phi and m takes the
+  // route below, where _ellipticF_5 returns its limit.
+  if(realIsSpecial(phi) || realIsNaN(psi) || realIsSpecial(m)) {
     _ellipticSpecialArguments(phi, psi, m, true, res, resi);
     return;
   }
