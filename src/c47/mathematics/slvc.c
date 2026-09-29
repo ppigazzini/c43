@@ -443,14 +443,10 @@ static void _realCheckedAdd(const real_t *operand1, const real_t *operand2, real
   }
 }
 static void _realCheckedSubtract(const real_t *operand1, const real_t *operand2, real_t *res, realContext_t *realContext) {
-  real_t r;
-  realSubtract(operand1, operand2, &r, realContext);
-  if(_checkConditionNumberOfAddSub(operand1, operand2, &r, realContext)) {
-    realSetZero(res);
-  }
-  else {
-    realCopy(&r, res);
-  }
+  real_t minus;
+  realCopy(operand2, &minus);
+  realChangeSign(&minus);
+  _realCheckedAdd(operand1, &minus, res, realContext);
 }
 
 #if defined(OPTION_CUBIC_159) || defined(OPTION_EIGEN_159)
@@ -719,6 +715,7 @@ void solveCubicEquation(const real_t *c2Real, const real_t *c2Imag, const real_t
   // Abramowitz & Stegun §3.8.2
   real_t qr, qi, rr, ri, s1r, s1i, s2r, s2i, ar, ai;
   const bool_t realIn = realIsZero(c2Imag) && realIsZero(c1Imag) && realIsZero(c0Imag);
+  bool_t swapped;
 
   // Compute q, r and the discriminant
   // This is done by scaling things up so that divisions are avoided until the final step.
@@ -728,27 +725,26 @@ void solveCubicEquation(const real_t *c2Real, const real_t *c2Imag, const real_t
   // of 729 and r^2 of 2916.  729 times 4 is 2916, so we upscale by 2916.
 
   // q = (c - b^2 / 3) / 3
-  // 9q = (3c - b^2)
+  // -9q = b^2 - 3c
   mulComplexReal(c1Real, c1Imag, const_3, &rr, &ri, realContext);
-  mulComplexComplex(c2Real, c2Imag, c2Real, c2Imag, &qr, &qi, realContext);
-  subComplex(&rr, &ri, &qr, &qi, &qr, &qi, realContext);
+  mulComplexComplex(c2Real, c2Imag, c2Real, c2Imag, &ar, &ai, realContext);
+  subComplex(&ar, &ai, &rr, &ri, &qr, &qi, realContext);
 
   // r = (b c - 3 d) / 6 - b^3 / 27
   // 54r = 9(b c - 3 d) - 2 b^3
   mulComplexComplex(c2Real, c2Imag, c1Real, c1Imag, &rr, &ri, realContext);
-  mulComplexReal(c0Real, c0Imag, const_3, &ar, &ai, realContext);
-  subComplex(&rr, &ri, &ar, &ai, &rr, &ri, realContext);
+  mulComplexReal(c0Real, c0Imag, const_3, &s1r, &s1i, realContext);
+  subComplex(&rr, &ri, &s1r, &s1i, &rr, &ri, realContext);
   mulComplexReal(&rr, &ri, const_9, &rr, &ri, realContext);
 
-  mulComplexComplex(c2Real, c2Imag, c2Real, c2Imag, &ar, &ai, realContext);
   mulComplexComplex(&ar, &ai, c2Real, c2Imag, &ar, &ai, realContext);
   addComplex(&ar, &ai, &ar, &ai, &ar, &ai, realContext);
   subComplex(&rr, &ri, &ar, &ai, &rr, &ri, realContext);
 
-  // q^3 + r^2 = (4 (9q)^3 + (54r)^2) / 2916
+  // q^3 + r^2 = (-4 (-9q)^3 + (54r)^2) / 2916
   mulComplexComplex(&qr, &qi, &qr, &qi, rReal, rImag, realContext);
   mulComplexComplex(rReal, rImag, &qr, &qi, rReal, rImag, realContext);
-  mulComplexReal(rReal, rImag, const_4, rReal, rImag, realContext);
+  mulComplexReal(rReal, rImag, const__4, rReal, rImag, realContext);
   mulComplexComplex(&rr, &ri, &rr, &ri, &ar, &ai, realContext);
   addComplex(rReal, rImag, &ar, &ai, rReal, rImag, realContext);
   divComplexReal(rReal, rImag, const_2916, rReal, rImag, realContext);
@@ -756,16 +752,28 @@ void solveCubicEquation(const real_t *c2Real, const real_t *c2Imag, const real_t
   // Scale r back to it's proper range, q isn't needed anymore so it's good.
   divComplexReal(&rr, &ri, const_54, &rr, &ri, realContext);
 
-  // s1, s2 = cbrt(r ± sqrt(q^3 + r^2))
-  sqrtComplex(rReal, rImag, &s1r, &s1i, realContext);
-  subComplex(&rr, &ri, &s1r, &s1i, &s2r, &s2i, realContext);
-  addComplex(&rr, &ri, &s1r, &s1i, &s1r, &s1i, realContext);
+  // s1 = cbrt(r + sqrt(q^3 + r^2)) and s2 = -q / s1, as two cube roots taken apart can differ by a cube root of unity. The square root takes the sign that
+  // makes r + sqrt the larger sum, Re(r conj(sqrt)) >= 0; with the sign changed, s1 and s2 trade places, and s1 - s2 is negated to keep the order of the roots.
+  sqrtComplex(rReal, rImag, &s2r, &s2i, realContext);
+  realMultiply(&rr, &s2r, &ar, realContext);
+  realFMA(&ri, &s2i, &ar, &ar, realContext);
+  swapped = realIsNegative(&ar);
+  if(swapped) {
+    chsComplex(&s2r, &s2i);
+  }
+  addComplex(&rr, &ri, &s2r, &s2i, &s1r, &s1i, realContext);
   curtComplex(&s1r, &s1i, &s1r, &s1i, realContext);
-  curtComplex(&s2r, &s2i, &s2r, &s2i, realContext);
+  if(!realIsZero(&s1r)) {                                   // a cube root with no real part is 0, and then r, the square root and s2 are 0 too
+    divComplexComplex(&qr, &qi, &s1r, &s1i, &s2r, &s2i, realContext);
+    divComplexReal(&s2r, &s2i, const_9, &s2r, &s2i, realContext);
+  }
 
   // reusing q, r for (s1 ± s2)
   addComplex(&s1r, &s1i, &s2r, &s2i, &qr, &qi, realContext);
   subComplex(&s1r, &s1i, &s2r, &s2i, &rr, &ri, realContext);
+  if(swapped) {
+    chsComplex(&rr, &ri);
+  }
   mulComplexComplex(&rr, &ri, const_0, const39_root3on2, &rr, &ri, realContext);
 
   // roots
@@ -781,33 +789,11 @@ void solveCubicEquation(const real_t *c2Real, const real_t *c2Imag, const real_t
   _realCheckedSubtract(x3Real, &rr, x3Real, realContext);
   _realCheckedSubtract(x3Imag, &ri, x3Imag, realContext);
 
-  // Force real outputs when the roots are known to be real
-  if(realIn) {
-    if(realIsZero(rReal) || realIsNegative(rReal)) {
-      /* Three real roots */
-      realSetZero(x1Imag);
-      realSetZero(x2Imag);
-      realSetZero(x3Imag);
-    }
-    else {
-      /* One real, two complex roots */
-      if(realCompareAbsLessThan(x1Imag, x2Imag)) {
-        if(realCompareAbsLessThan(x1Imag, x3Imag)) {
-          realSetZero(x1Imag);
-        }
-        else {
-          realSetZero(x3Imag);
-        }
-      }
-      else {
-        if(realCompareAbsLessThan(x2Imag, x3Imag)) {
-          realSetZero(x2Imag);
-        }
-        else {
-          realSetZero(x3Imag);
-        }
-      }
-    }
+  // Force real outputs when the roots are known to be real. With one real root and a pair, s1 and s2 are real and x1 is the real root already.
+  if(realIn && realCompareLessEqual(rReal, const_0)) {
+    realSetZero(x1Imag);
+    realSetZero(x2Imag);
+    realSetZero(x3Imag);
   }
 
 #if defined(DISCRIMINANT)
