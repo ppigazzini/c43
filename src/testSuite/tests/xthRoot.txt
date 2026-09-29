@@ -811,6 +811,14 @@ Out: EC=0 FL_SPCRES=1 FL_CPXRES=1 FL_ASLIFT=1 RX=Cplx:"0 i 2.8284271247461900976
 In:  FL_ASLIFT=0 FL_SPCRES=1 FL_CPXRES=1 RY=Cplx:"0 i 2" RX=Cplx:"1 i 0"
 Out: EC=0 FL_SPCRES=1 FL_CPXRES=1 FL_ASLIFT=1 RL=Cplx:"1 i 0" RX=Cplx:"0 i 2"
 
+; A phase from pi/2 or 3pi/4 and X can miss the 75-digit pi or pi/2 in its last digit. Arg Y = pi/2 with X = 0.5 gives pi, which puts an infinite root
+; on the negative real axis; Arg Y = 3pi/4 with X = 1.5 gives pi/2, and the size of Y lifts the residue of the real part above the comparison floor.
+In:  FL_ASLIFT=0 FL_SPCRES=1 FL_CPXRES=1 RY=Cplx:"1 i inf" RX=Real:"0.5"
+Out: EC=0 FL_SPCRES=1 FL_CPXRES=1 FL_ASLIFT=1 RL=Real:"0.5" RX=Cplx:"-inf i 0"
+
+In:  FL_ASLIFT=0 FL_SPCRES=1 FL_CPXRES=1 RY=Cplx:"-1e90 i 1e90" RX=Real:"1.5"
+Out: EC=0 FL_SPCRES=1 FL_CPXRES=1 FL_ASLIFT=1 RL=Real:"1.5" RX=Cplx:"0 i 1.259921049894873164767210607278228e60"
+
 ;---------------------------------------
 ; Y = 0 with X = inf matches both the "0" and the "1" rule in the SPCRES
 ; table. The rules are evaluated in sequence and the LAST match wins, so the

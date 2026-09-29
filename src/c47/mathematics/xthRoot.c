@@ -125,6 +125,24 @@ static void lnXthRootComplex(const real_t *real, const real_t *imag, real_t *lnR
 }
 
 /********************************************//**
+ * \brief Tests whether a phase is pi or pi/2 to the rounding of the working digits
+ *
+ * A phase formed from pi/4 or pi/2 and X can miss the 75-digit pi or pi/2 in its last digits: twice pi/2 is one unit below pi. The bound is that of the
+ * test for -pi in cpxXthRoot.
+ *
+ * \param[in] phase absolute phase in radians
+ * \param[in] axis pi or pi/2 at the working digits
+ * \param[in] realContext working context
+ * \return true when phase and axis differ by less than 1E(3 - digits)
+ ***********************************************/
+static bool_t phaseOnAxis(const real_t *phase, const real_t *axis, realContext_t *realContext) {
+  REAL_T_PTR(difference, 75);
+
+  realSubtract(phase, axis, difference, realContext);
+  return realIsZero(difference) || difference->exponent + difference->digits - 1 <= 2 - realContext->digits;
+}
+
+/********************************************//**
  * \brief find R such that R^X == Y
  *
  * Cases with no solution
@@ -295,13 +313,13 @@ static bool_t cpxXthRoot(const real_t *yReal, const real_t *yImag, const real_t 
 
   // Remove residue due to going through polar form and back
   realCopyAbs(&lnRImag, &k);
-  if(realCompareEqual(&k, pi)) {
+  if(phaseOnAxis(&k, pi, realContext)) {
     if(realIsNegative(&lnRImag) && !(realIsZero(xImag) && realIsAnInteger(xReal))) {
       return false;                                              // exp gives Arg r = +pi, so this r is not a root
     }
     realSetZero(rImag);
   }
-  else if(realCompareEqual(&k, piOn2)) {
+  else if(phaseOnAxis(&k, piOn2, realContext)) {
     realSetZero(rReal);
   }
 

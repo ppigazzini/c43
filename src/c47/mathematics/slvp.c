@@ -252,7 +252,7 @@ void fnSlvp(uint16_t unusedButMandatoryParameter) {
           if(realContent && finiteCoefs && d <= 3) {                     // rounding the monic companion to 75 digits splits a double root by about 1E-38: imaginary
             realContext_t c159 = ctxtReal75;                             // parts are set to zero when the discriminant of the Real34 coefficients is not negative, and
             c159.digits = 159;                                           // for a cubic the pair's real parts when a d = b c, (x - r)(x^2 + s) up to scale
-            onlyRealRoots = realCubicHasOnlyRealRoots(d == 3 ? aLead : const_0, coef + (lead + d - 2) * 2, coef + (lead + d - 1) * 2, coef + (lead + d) * 2, &c159);
+            onlyRealRoots = realCubicHasOnlyRealRoots(d == 3 ? aLead : const_0, coef + (lead + d - 2) * 2, coef + (lead + d - 1) * 2, coef + (lead + d) * 2, 150, NULL, &c159);
             if(d == 3) {
               real_t ad, bc;
               realMultiply(aLead, coef + (lead + 3) * 2, &ad, &ctxtReal75);
