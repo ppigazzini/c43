@@ -652,6 +652,10 @@ void solveCubic(const real_t *aReal, const real_t *aImag, const real_t *bReal, c
   REAL_T_PTR(cImagH, 159);
   REAL_T_PTR(dRealH, 159);
   REAL_T_PTR(dImagH, 159);
+  real_t *xReal[3] = {x1r, x2r, x3r};
+  real_t *xImag[3] = {x1i, x2i, x3i};
+  real_t *tReal = bRealH, *tImag = bImagH, *pReal = cRealH, *pImag = cImagH;       // free once the solver is done
+  int32_t i;
 
   divComplexComplex(bReal, bImag, aReal, aImag, bRealH, bImagH, &c);
   divComplexComplex(cReal, cImag, aReal, aImag, cRealH, cImagH, &c);
@@ -663,10 +667,33 @@ void solveCubic(const real_t *aReal, const real_t *aImag, const real_t *bReal, c
     realSetZero(x3i);
   }
   else if(realCoefficients && realIsNegative(discriminant)) {
-    real_t *xReal[3] = {x1r, x2r, x3r};
-    real_t *xImag[3] = {x1i, x2i, x3i};
-
     _cubicPairFromDiscriminant(aReal, bReal, cReal, dReal, discriminant, xReal, xImag, &c);
+  }
+
+  // A root rounded to 34 digits, with a part more than 34 digits below the other dropped, is exact where the cubic takes it to 0 with no rounding: with
+  // 34-digit coefficients the Horner terms stay within 159 digits. A root on an axis then has an exact 0 in place of the noise of the solver.
+  for(i = 0; i < 3; i++) {
+    c.digits = 34;
+    realPlus(xReal[i], tReal, &c);
+    realPlus(xImag[i], tImag, &c);
+    c.digits = 159;
+    if(realGetExponent(tImag) < realGetExponent(tReal) - 34) {
+      realSetZero(tImag);
+    }
+    else if(realGetExponent(tReal) < realGetExponent(tImag) - 34) {
+      realSetZero(tReal);
+    }
+    c.status = 0;
+    mulComplexComplex(aReal, aImag, tReal, tImag, pReal, pImag, &c);
+    addComplex(pReal, pImag, bReal, bImag, pReal, pImag, &c);
+    mulComplexComplex(pReal, pImag, tReal, tImag, pReal, pImag, &c);
+    addComplex(pReal, pImag, cReal, cImag, pReal, pImag, &c);
+    mulComplexComplex(pReal, pImag, tReal, tImag, pReal, pImag, &c);
+    addComplex(pReal, pImag, dReal, dImag, pReal, pImag, &c);
+    if(realIsZero(pReal) && realIsZero(pImag) && !(c.status & DEC_Inexact)) {
+      realCopy(tReal, xReal[i]);
+      realCopy(tImag, xImag[i]);
+    }
   }
   realPlus(r0r, rReal,  &ctxtReal39);
   realPlus(r0i, rImag,  &ctxtReal39);

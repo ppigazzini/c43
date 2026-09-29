@@ -134,6 +134,16 @@ Out: EC=0 FL_CPXRES=0 FL_ASLIFT=1 RL=LonI:"-158013277570853943993433756519449281
 In:  FL_ASLIFT=0 FL_CPXRES=0 FL_SPCRES=0 RL=Real:"3.5" RT=LonI:"1" RZ=LonI:"0" RY=LonI:"1" RX=Real:"1e-300"
 Out: EC=0 FL_CPXRES=1 FL_ASLIFT=1 RL=Real:"1e-300" RZ=Cplx:"5e-301 i -1" RY=Cplx:"5e-301 i 1" RX=Real:"-1e-300"
 
+; A root rounded to 34 digits is that root where the cubic takes it to 0 exactly: x^3 + (7 + 16i)x^2 + (-130 + 104i)x - 816 + 48i = 0 has the roots -6,
+; 8 - 8i and -9 - 8i
+In:  FL_ASLIFT=0 FL_CPXRES=0 FL_SPCRES=0 RL=Real:"3.5" RT=LonI:"1" RZ=Cplx:"7 i 16" RY=Cplx:"-130 i 104" RX=Cplx:"-816 i 48"
+Out: EC=0 FL_CPXRES=1 FL_ASLIFT=1 RL=Cplx:"-816 i 48" RZ=Cplx:"-9 i -8" RY=Cplx:"8 i -8" RX=Real:"-6"
+
+; and a root on the imaginary axis has a real part of 0. The roots 3E130 i, (-2 + 4i)E130 and (-5 - 7i)E130 put a real part 1E-159 of the modulus above
+; the absolute floor of a comparison with 0.
+In:  FL_ASLIFT=0 FL_CPXRES=0 FL_SPCRES=0 RL=Real:"3.5" RT=LonI:"1" RZ=Real:"7e130" RY=Cplx:"47e260 i -27e260" RX=Cplx:"-18e390 i -114e390"
+Out: EC=0 FL_CPXRES=1 FL_ASLIFT=1 RL=Cplx:"-18e390 i -114e390" RZ=Cplx:"-5e130 i -7e130" RY=Cplx:"-2e130 i 4e130" RX=Cplx:"0 i 3e130"
+
 
 ;Cubic equation for stress testing: x^3 - 10000000001.0000000001·x^2 + 10000000001.0000000001·x - 1 = 0
 ; x1 = 1e-10, x2 = 1, x3 = 1e10
