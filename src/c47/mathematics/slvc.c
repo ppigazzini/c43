@@ -638,8 +638,6 @@ void solveCubic(const real_t *aReal, const real_t *aImag, const real_t *bReal, c
   REAL_T_PTR(x3i, 159);
   REAL_T_PTR(r0r, 159);
   REAL_T_PTR(r0i, 159);
-  REAL_T_PTR(aRealH, 159);
-  REAL_T_PTR(aImagH, 159);
   REAL_T_PTR(bRealH, 159);
   REAL_T_PTR(bImagH, 159);
   REAL_T_PTR(cRealH, 159);
@@ -647,25 +645,9 @@ void solveCubic(const real_t *aReal, const real_t *aImag, const real_t *bReal, c
   REAL_T_PTR(dRealH, 159);
   REAL_T_PTR(dImagH, 159);
 
-  realCopy(aReal, aRealH);
-  realCopy(aImag, aImagH);
-  realCopy(bReal, bRealH);
-  realCopy(bImag, bImagH);
-  realCopy(cReal, cRealH);
-  realCopy(cImag, cImagH);
-  realCopy(dReal, dRealH);
-  realCopy(dImag, dImagH);
-  realSetZero(r0r);
-  realSetZero(r0i);
-  realSetZero(x1r);
-  realSetZero(x1i);
-  realSetZero(x2r);
-  realSetZero(x2i);
-  realSetZero(x3r);
-  realSetZero(x3i);
-  divComplexComplex(bRealH, bImagH, aRealH, aImagH, bRealH, bImagH, &c);
-  divComplexComplex(cRealH, cImagH, aRealH, aImagH, cRealH, cImagH, &c);
-  divComplexComplex(dRealH, dImagH, aRealH, aImagH, dRealH, dImagH, &c);
+  divComplexComplex(bReal, bImag, aReal, aImag, bRealH, bImagH, &c);
+  divComplexComplex(cReal, cImag, aReal, aImag, cRealH, cImagH, &c);
+  divComplexComplex(dReal, dImag, aReal, aImag, dRealH, dImagH, &c);
   solveCubicEquation159(bRealH, bImagH, cRealH, cImagH, dRealH, dImagH, r0r, r0i, x1r, x1i, x2r, x2i, x3r, x3i, &c);
   if(onlyRealRoots) {
     realSetZero(x1i);
