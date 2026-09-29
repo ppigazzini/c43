@@ -53,6 +53,20 @@ Func: fnBackupRoundtrip
 In:  FARG=0
 Out: EC=0 R00=Real:"1234.5678"
 
+; RM restored from backup.cfg sets the Real34 context too: RM 0 is selected between the save and the restore, and under RM 5, ceiling, 1/3 rounds up to ...334
+Func: fnSetRoundingMode
+In:  FARG=5 SD=0
+Out: EC=0
+Func: fnBackupRoundtrip
+In:  FARG=1
+Out: EC=0 RMODE=5
+Func: fnDivide
+In:  FL_ASLIFT=0 RY=LonI:"1" RX=LonI:"3"
+Out: EC=0 RX=Real:"0.3333333333333333333333333333333334" ACC=34
+Func: fnSetRoundingMode
+In:  FARG=0
+Out: EC=0
+
 ; an out-of-range free region count in the file must not become the live one
 Func: fnBackupBadRegionCount
 In:  FARG=0
