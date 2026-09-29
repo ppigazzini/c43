@@ -366,7 +366,7 @@ TO_QSPI const int16_t menu_PFN_2[]       = { ITM_KEYG,                  ITM_KEYX
 
 TO_QSPI const int16_t menu_PFN_3[]       = { ITM_LBL,                   ITM_GTO,                   ITM_XEQ,                   ITM_RTN,                   ITM_END,                   -MNU_PFN,
                                              ITM_SKIP,                  ITM_BACK,                  ITM_XEQP1,                 ITM_RTNP1,                 -MNU_LOOP,                 -MNU_TEST,
-                                             ITM_EDIT,                  ITM_CASE,                  ITM_RCLP1,                 ITM_NULL,                  -MNU_STRUCTPGM,            ITM_USER_PRESET                };
+                                             ITM_EDIT,                  ITM_CASE,                  ITM_RCLP1,                 ITM_ATEXT,                 -MNU_STRUCTPGM,            ITM_USER_PRESET                };
 
 
 TO_QSPI const int16_t menu_STAT[]        = { ITM_SIGMAPLUS,                 ITM_XBAR,                   ITM_STDDEVWEIGHTED,       ITM_STDDEV,            ITM_SM,                      ITM_XRMS,

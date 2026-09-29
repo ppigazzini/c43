@@ -1431,6 +1431,7 @@ bool_t isFunctionOldParam16(uint16_t func) {
   void fnPixel                     (uint16_t unusedButMandatoryParameter) {}
   void fnPoint                     (uint16_t unusedButMandatoryParameter) {}
   void fnAGraph                    (uint16_t unusedButMandatoryParameter) {}
+  void fnAText                     (uint16_t unusedButMandatoryParameter) {}
   void fnSetLoBin                  (uint16_t unusedButMandatoryParameter) {}
   void fnSetHiBin                  (uint16_t unusedButMandatoryParameter) {}
   void fnSetNBins                  (uint16_t unusedButMandatoryParameter) {}
@@ -1848,6 +1849,16 @@ bool_t isFunctionOldParam16(uint16_t func) {
   #define INF_FNCT           CAT_NONE
   #define INF_TM             NOPARAM
 #endif //OPTION_INFSUMS
+
+#if defined(OPTION_ATEXT)
+  #define ATX_fnAText        fnAText
+  #define ATX_FNCT           CAT_FNCT
+  #define ATX_TM             TM_REGISTER
+#else //OPTION_ATEXT
+  #define ATX_fnAText        itemToBeCoded
+  #define ATX_FNCT           CAT_NONE
+  #define ATX_TM             NOPARAM
+#endif //OPTION_ATEXT
 
 #if defined(OPTION_LP_DP_TIMING)
   #define LPDP_fnGetLP       fnGetLPFCT
@@ -3259,7 +3270,7 @@ TO_QSPI const item_t indexOfItems[] = {
 /* 1337 */  { itemToBeCoded,                   NOPARAM,                     "1337",                                        "1337",                                        (0 << TAM_MAX_BITS) |     0, CAT_FREE | SLS_UNCHANGED | US_UNCHANGED | EIM_DISABLED | PTP_DISABLED     | HG_ENABLED         },
 /* 1338 */  { itemToBeCoded,                   NOPARAM,                     "1338",                                        "1338",                                        (0 << TAM_MAX_BITS) |     0, CAT_FREE | SLS_UNCHANGED | US_UNCHANGED | EIM_DISABLED | PTP_DISABLED     | HG_ENABLED         },
 /* 1339 */  { itemToBeCoded,                   NOPARAM,                     "1339",                                        "1339",                                        (0 << TAM_MAX_BITS) |     0, CAT_FREE | SLS_UNCHANGED | US_UNCHANGED | EIM_DISABLED | PTP_DISABLED     | HG_ENABLED         },
-/* 1340 */  { itemToBeCoded,                   NOPARAM,                     "1340",                                        "1340",                                        (0 << TAM_MAX_BITS) |     0, CAT_FREE | SLS_UNCHANGED | US_UNCHANGED | EIM_DISABLED | PTP_DISABLED     | HG_ENABLED         },
+/* 1340 */  { ATX_fnAText,                     ATX_TM,                      "ATEXT",                                       "ATEXT",                                       (0 << TAM_MAX_BITS) |    99, ATX_FNCT | SLS_ENABLED   | US_ENABLED   | EIM_DISABLED | PTP_REGISTER     | HG_ENABLED         },
 /* 1341 */  { itemToBeCoded,                   NOPARAM,                     "1341",                                        "1341",                                        (0 << TAM_MAX_BITS) |     0, CAT_FREE | SLS_UNCHANGED | US_UNCHANGED | EIM_DISABLED | PTP_DISABLED     | HG_ENABLED         },
 /* 1342 */  { itemToBeCoded,                   NOPARAM,                     "1342",                                        "1342",                                        (0 << TAM_MAX_BITS) |     0, CAT_FREE | SLS_UNCHANGED | US_UNCHANGED | EIM_DISABLED | PTP_DISABLED     | HG_ENABLED         },
 /* 1343 */  { itemToBeCoded,                   NOPARAM,                     "1343",                                        "1343",                                        (0 << TAM_MAX_BITS) |     0, CAT_FREE | SLS_UNCHANGED | US_UNCHANGED | EIM_DISABLED | PTP_DISABLED     | HG_ENABLED         },

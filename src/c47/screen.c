@@ -1267,6 +1267,12 @@ void execTimerApp(uint16_t timerType) {
   uint8_t  miniC = 0;                                                              //JM miniature letters
   uint8_t  maxiC = 0;                                                              //JM ENLARGE letters. Use Numericfont & combinationFontsDefault=2;
   bool_t   noShow = false;                                                         //JM
+#if defined(OPTION_ATEXT)
+  bool_t   allowGramodInShowString = false;                                        // GRMOD sets the glyph cell clear and the pixel operation, and a line feed string stops at the screen bottom
+  uint32_t lastShowStringY = 0;                                                    // top y of the last line of the last line feed string
+#else // !OPTION_ATEXT
+  #define allowGramodInShowString false
+#endif // OPTION_ATEXT
   uint8_t  displaymode = stdNoEnlarge;
 
 
@@ -1402,7 +1408,7 @@ return res;
     // Clearing the space needed by the glyph
     bool_t rep_enlarge = numDouble || (enlarge && combinationFonts != 0);                //JM ENLARGE
     uint32_t yNewMaxDx = (rep_enlarge ? 2 : 1) * (((glyph->rowsAboveGlyph + glyph->rowsGlyph + glyph->rowsBelowGlyph) >> mini) - (rep_enlarge ? 4 : 0));
-    if(!noPreClear) {
+    if(!noPreClear && !(allowGramodInShowString && graMod != 1)) {
       lcd_fill_rect(x, max(0, yy), (uint32_t)(doubling * ((xGlyph + glyph->colsGlyph + endingCols) >> mini)) >> 3, max(0, (int32_t)(yNewMaxDx) + (yy<0 ? yy : 0)), (videoMode == vmNormal ? LCD_SET_VALUE : LCD_EMPTY_VALUE));  //JMmini
     }
     if(displaymode == numHalf) {
@@ -1414,6 +1420,9 @@ return res;
     //x += xGlyph; //JM
 
     int bltOp = (videoMode == vmNormal) ? BLT_OR : BLT_ANDN;
+    if(allowGramodInShowString) {
+      bltOp = (graMod == 2 ? BLT_ANDN : (graMod == 3 ? BLT_XOR : BLT_OR));  // GRMOD 0 and 1 set, 2 clears and 3 flips the glyph pixels
+    }
     // Drawing the glyph
     bool_t secondRow = false;
     uint32_t bits = 0;
@@ -1593,6 +1602,9 @@ return res;
         }
         noShow = false;
       }
+      if(allowGramodInShowString && y + 20 > SCREEN_HEIGHT) {   //20 y-pixels is the standard font line, the only font ATEXT uses
+        break;
+      }
 
       x = showGlyphCode(charCodeFromString(string, &ch), font, x, y - raiseString, videoMode, slc, sec, false) - compressString;
       if(resStr) { // for stringAfterPixelsC47
@@ -1614,7 +1626,8 @@ return res;
         }
       }
       uint16_t tmp = ch;                                     //LF after 0x0A is recognized (/n)
-      while(LF && (charCodeFromString(string, &tmp) == 0x0A)) {   //do not touch character pointer
+      uint16_t code;
+      while(LF && ((code = charCodeFromString(string, &tmp)) == 0x0A || code == 0xA1B5)) {   //do not touch character pointer; 0xA1B5 = charCodeFromString(STD_CR, NULL), the AVIEW line break, fixed to skip a decode per glyph
         charCodeFromString(string, &ch);                       //increment character pointer to skip 0x0A
         x = orgX;
         prevX = x;
@@ -1623,6 +1636,9 @@ return res;
     }
     compressString = 0;        //JM compressString
     raiseString = 0;
+    #if defined(OPTION_ATEXT)
+      lastShowStringY = y;
+    #endif // OPTION_ATEXT
     return x;
   }
 
@@ -6883,6 +6899,7 @@ void fnAGraph(uint16_t regist) {
     int32_t x, y;
     uint32_t gramod = graMod;
     getPixelPos(&x, &y);
+    bool_t negativeX = (x < 0);
     x= abs(x);
     y= abs(y);
     if(lastErrorCode == ERROR_NONE) {
@@ -6909,7 +6926,7 @@ void fnAGraph(uint16_t regist) {
           val >>= 1;
         }
 
-        fnInc(REGISTER_X);
+        (negativeX ? fnDec : fnInc)(REGISTER_X);  // a negative X keeps its sign and grows in magnitude
       }
 
       else {
@@ -6921,6 +6938,64 @@ void fnAGraph(uint16_t regist) {
       }
     }
 }
+
+#if defined(OPTION_ATEXT)
+void fnAText(uint16_t regist) {  // only the standard font is supported: every line is 20 y-pixels, here and in the screen bottom stop of _doShowString
+  int32_t x, y, top, nextX, nextY;
+  longInteger_t lgInt;
+
+  getPixelPos(&x, &y);
+  bool_t negativeX = (x < 0), negativeY = (y < 0);
+  x = abs(x);
+  y = abs(y);
+  if(lastErrorCode != ERROR_NONE) {
+    return;
+  }
+  if(getRegisterDataType(regist) != dtString) {
+    displayCalcErrorMessage(ERROR_INVALID_DATA_TYPE_FOR_OP, ERR_REGISTER_LINE);
+    return;
+  }
+  top = SCREEN_HEIGHT - y - 20;
+  if(top < 0) {
+    displayCalcErrorMessage(ERROR_OUT_OF_RANGE, ERR_REGISTER_LINE);
+    return;
+  }
+
+  screenUpdatingMode |= SCRUPD_MANUAL_STACK | SCRUPD_MANUAL_MENU | SCRUPD_MANUAL_SHIFT_STATUS;
+  screenHoldsDrawnPixels = true;
+  if(top <= Y_POSITION_OF_REGISTER_T_LINE) {
+    screenUpdatingMode |= SCRUPD_MANUAL_STATUSBAR;
+  }
+  allowGramodInShowString = true;
+  nextX = showStringEnhanced(REGISTER_STRING_DATA(regist), &standardFont, x, top, vmNormal, true, true, NO_compress, NO_raise, DO_Show, NO_Bold, DO_LF);
+  allowGramodInShowString = false;
+  nextY = SCREEN_HEIGHT - lastShowStringY - 20;
+  if(nextX > SCREEN_WIDTH - 20) {  // the full line test of _doShowString
+    nextX = x;
+    nextY -= 20;
+  }
+  if(nextY < 0) {
+    displayCalcErrorMessage(ERROR_OUT_OF_RANGE, ERR_REGISTER_LINE);
+    return;
+  }
+
+  copySourceRegisterToDestRegister(REGISTER_Z, TEMP_REGISTER_1);  // X and Y take the offset to nextX and nextY added in their own data type, as AGRAPH does; Z is scratch and is restored
+  copySourceRegisterToDestRegister(REGISTER_Y, REGISTER_Z);
+  longIntegerInit(lgInt);
+  int32ToLongInteger(negativeX ? x - nextX : nextX - x, lgInt);  // a negative X or Y keeps its sign and grows in magnitude
+  convertLongIntegerToLongIntegerRegister(lgInt, REGISTER_Y);
+  addition[getRegisterDataType(REGISTER_X)][getRegisterDataType(REGISTER_Y)]();
+  copySourceRegisterToDestRegister(REGISTER_Z, REGISTER_Y);
+  copySourceRegisterToDestRegister(REGISTER_X, REGISTER_Z);
+  int32ToLongInteger(negativeY ? y - nextY : nextY - y, lgInt);
+  convertLongIntegerToLongIntegerRegister(lgInt, REGISTER_X);
+  addition[getRegisterDataType(REGISTER_X)][getRegisterDataType(REGISTER_Y)]();
+  longIntegerFree(lgInt);
+  copySourceRegisterToDestRegister(REGISTER_X, REGISTER_Y);
+  copySourceRegisterToDestRegister(REGISTER_Z, REGISTER_X);
+  copySourceRegisterToDestRegister(TEMP_REGISTER_1, REGISTER_Z);
+}
+#endif // OPTION_ATEXT
 
 
 void insertAlphaCursor(uint16_t startAt) {
