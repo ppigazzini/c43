@@ -848,8 +848,28 @@ void solveCubicEquation159(const real_t *c2Real, const real_t *c2Imag,
   sqrtComplex(discrimR, discrimI, s1r, s1i, realContext);
   subComplex(rr, ri, s1r, s1i, s2r, s2i, realContext);
   addComplex(rr, ri, s1r, s1i, s1r, s1i, realContext);
-  curtComplex(s1r, s1i, s1r, s1i, realContext);
-  curtComplex(s2r, s2i, s2r, s2i, realContext);
+  // Two cube roots taken apart can differ by a cube root of unity, which turns two of the roots by 120 degrees: the larger of r +- sqrt takes the cube root, and
+  // the other is -q over it, as s1 s2 = -q.
+  realMultiply(s1r, s1r, ar, realContext);
+  realFMA(s1i, s1i, ar, ar, realContext);
+  realMultiply(s2r, s2r, ai, realContext);
+  realFMA(s2i, s2i, ai, ai, realContext);
+  {
+    const bool_t s2Larger = realCompareLessThan(ar, ai);
+    real_t *rootReal = s2Larger ? s2r : s1r, *rootImag = s2Larger ? s2i : s1i;
+    real_t *otherReal = s2Larger ? s1r : s2r, *otherImag = s2Larger ? s1i : s2i;
+
+    curtComplex(rootReal, rootImag, rootReal, rootImag, realContext);
+    if(realIsZero(rootReal) && realIsZero(rootImag)) {
+      realSetZero(otherReal);
+      realSetZero(otherImag);
+    }
+    else {
+      divComplexComplex(qr, qi, rootReal, rootImag, otherReal, otherImag, realContext);
+      divComplexReal(otherReal, otherImag, const_9, otherReal, otherImag, realContext);  // qr holds 9q
+      chsComplex(otherReal, otherImag);
+    }
+  }
 
   // reusing q, r for (s1 ± s2)
   addComplex(s1r, s1i, s2r, s2i, qr, qi, realContext);
