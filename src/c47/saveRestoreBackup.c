@@ -1088,6 +1088,7 @@ static void convertOldMatrixHeaderToNewMatrixHeader(calcRegister_t regist) {
     scrLock &= 0x03;
 
     restoreStateValue(&roundingMode,                   sizeof(roundingMode),                                        "roundingMode",                   "uint8");
+    setRoundingMode(roundingMode);
     restoreStateValue(&calcMode,                       sizeof(calcMode),                                            "calcMode",                       "uint8");
     restoreStateValue(&nextChar,                       sizeof(nextChar),                                            "nextChar",                       "uint8");
     restoreStateValue(&alphaCase,                      sizeof(alphaCase),                                           "alphaCase",                      "uint8");
