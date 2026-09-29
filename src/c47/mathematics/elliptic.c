@@ -446,7 +446,7 @@ void ellipticKE(const real_t *m, real_t *k, real_t *ki, real_t *e, real_t *ei, r
     if(k && ki && !e && !ei) {
       // K(m) = (K(1/m) - i K(1 - 1/m)) / sqrt(m) and K(x) = pi/2 / AGM(1, sqrt(1 - x)) give K(m) = pi/2 / AGM(sqrt(m), sqrt(m - 1)) - i pi/2 / AGM(sqrt(m), 1),
       // as the AGM scales with its arguments. No 1 - 1/m is rounded on the way, which at p39 keeps only 39 - log10(m) digits of 1/m. An infinite m gives the limit 0
-      // and a NaN gives NaN, since the AGM iteration of either does not end.
+      // and a NaN gives NaN, here without the AGM.
       if(realIsSpecial(m)) {
         realDivide(const_1, m, k, realContext);
         realDivide(const__1, m, ki, realContext);
@@ -924,8 +924,8 @@ static void _ellipticF_5(const real_t *phi, const real_t *psi, const real_t *m, 
 }
 
 /**
- * Sets F(phi|m), E(phi|m) or Z(phi|m) for a NaN or infinite amplitude or parameter: NaN, with a zero imaginary part when the amplitude is real. With grows
- * set, a real amplitude of +-inf and a finite m of at most 1 give +-inf, since F and E rise by 2K(m) or 2E(m) each half turn there.
+ * Sets F(phi|m), E(phi|m) or Z(phi|m) for a NaN or infinite amplitude or parameter: NaN, with a zero imaginary part when the amplitude is real. With grows set,
+ * a real amplitude of +-inf and a finite m of at most 1 give +-inf, since F and E rise by 2K(m) or 2E(m) each half turn there.
  */
 static void _ellipticSpecialArguments(const real_t *phi, const real_t *psi, const real_t *m, bool_t grows, real_t *res, real_t *resi) {
   if(grows && realIsInfinite(phi) && realIsZero(psi) && !realIsSpecial(m) && realCompareLessEqual(m, const_1)) {
