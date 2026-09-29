@@ -329,3 +329,8 @@ Func: fnSubtract
 Out: EC=0
 Func: fnMultiply
 Out: EC=0 RX=Real:"0"
+
+Func: fnJacobiZeta
+; An infinite amplitude gives NaN, as Z repeats with period pi in phi.
+In: AM=RAD FL_SPCRES=1 FL_CPXRES=1 RY=Real:"0.5" RX=Real:"inf"
+Out: EC=0 RX=Real:"NaN"
