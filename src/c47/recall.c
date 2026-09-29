@@ -260,6 +260,9 @@ void fnRecallConfig(uint16_t regist) {
     recallFromDtConfigDescriptor(displayStack);
     recallFromDtConfigDescriptor(firstGregorianDay);
     recallFromDtConfigDescriptor(roundingMode);
+    if(roundingMode > RM_FLOOR) {
+      roundingMode = RM_HALF_EVEN;
+    }
     setRoundingMode(roundingMode);
     recallFromDtConfigDescriptor(systemFlags0);
     recallFromDtConfigDescriptor(systemFlags1);
