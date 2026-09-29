@@ -299,3 +299,16 @@ Out: EC=0 RX=Cplx:"1 i 0"
 
 In:  RMODE=0 FL_SPCRES=1 FL_ASLIFT=0 FL_CPXRES=0 RX=Cplx:"-inf i -inf"
 Out: EC=0 RX=Cplx:"-1 i 0"
+
+; A zero imaginary component keeps its sign, which sets the side of the negative real axis for ARG.
+Func: fnTanh
+In:  AM=RAD RMODE=0 FL_SPCRES=1 FL_ASLIFT=0 FL_CPXRES=0 RX=Cplx:"-2 i 0"
+Out: EC=0 RX=Cplx:"-0.9640275800758168839464137241009232 i 0"
+Func: fnArg
+Out: EC=0 RX=Real:"3.141592653589793238462643383279503":RAD
+
+Func: fnTanh
+In:  AM=RAD RMODE=0 FL_SPCRES=1 FL_ASLIFT=0 FL_CPXRES=0 RX=Cplx:"-2 i -0"
+Out: EC=0 RX=Cplx:"-0.9640275800758168839464137241009232 i -0"
+Func: fnArg
+Out: EC=0 RX=Real:"-3.141592653589793238462643383279503":RAD

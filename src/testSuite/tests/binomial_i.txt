@@ -151,3 +151,20 @@ Out: EC=0 RX=Real:"506118"
 Func: fnBinomialI
 In:  FL_SPCRES=1 RP=Real:"NaN" RN=Real:"5" RX=Real:"0.5"
 Out: EC=0 RX=Real:"NaN"
+
+; Quantiles where the Newton estimate stops above or below the answer, or where its iteration runs out.
+Func: fnBinomialI
+In:  RP=Real:"0.37" RN=Real:"1000" RX=Real:"0.9999999999999999999999999999999999"
+Out: EC=0 RX=Real:"561"
+
+Func: fnBinomialI
+In:  RP=Real:"0.37" RN=Real:"5" RX=Real:"0.99"
+Out: EC=0 RX=Real:"4"
+
+Func: fnBinomialI
+In:  RP=Real:"0.01" RN=Real:"100" RX=Real:"0.9999999999999999999999999999999999"
+Out: EC=0 RX=Real:"29"
+
+Func: fnBinomialI
+In:  RP=Real:"0.999" RN=Real:"100" RX=Real:"1e-20"
+Out: EC=0 RX=Real:"89"

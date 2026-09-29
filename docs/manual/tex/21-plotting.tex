@@ -23,7 +23,7 @@ series from the same data instead.
 
 When several families are competitive, \cmd{ASSESS} cycles through
 them, redrawing each candidate's line on top of the points. The
-soft-key \cmd{NXTFIT} steps to the next family. Pressing \key{EXIT}
+softkey \cmd{NXTFIT} steps to the next family. Pressing \key{EXIT}
 keeps the most recently displayed fit.
 
 \subsection{Histograms}
@@ -45,8 +45,8 @@ drawing verbs in one place rather than reaching them through the
 equation each time.
 
 The window is governed by four reserved variables:
-\cmdM{$\downarrow$X}, \cmdM{$\uparrow$X}, \cmdM{$\downarrow$Y},
-\cmdM{$\uparrow$Y}. Default values are typically $-10$ to $10$ on both
+\cmd{$\downarrow$X}, \cmd{$\uparrow$X}, \cmd{$\downarrow$Y},
+\cmd{$\uparrow$Y}. Default values are typically $-10$ to $10$ on both
 axes; the autoscale flags \flag{PLx.ax}, \flag{PLy.ax},
 \flag{PLxy:1} let the calculator choose for you.
 
@@ -82,7 +82,7 @@ Inside a plot:
 \textbf{Key} & \textbf{Effect} \\
 \midrule
 \key{$\uparrow$}, \key{$\downarrow$} & page through the \menu{PLFUNC} soft-menu \\
-\cmdM{$-$ZOOM}, \cmdM{$+$ZOOM}       & zoom in / out (page~1, g-shift) \\
+\cmd{-ZOOM}, \cmd{+ZOOM}       & zoom in / out (page~1, g-shift) \\
 \cmd{POINT}                       & inspect a specific $(x,y)$ on the curve \\
 \cmd{CENTRL}                      & re-centre the window \\
 \cmd{AGRAPH}                      & paint a short integer as a column of pixels \\
@@ -141,13 +141,13 @@ time. The combination is enough to reconstruct what was plotted.
 \section{Plotting from EQN: \cmd{Draw} vs.\ \cmd{Draw\(_\mathrm{y}^\mathrm{x}\)}}
 
 Once an equation is selected in the EQN editor, \menuat{EQN}{f F6}
---- the soft-key labelled \texttt{f Graph} --- jumps straight into the
+--- the softkey labelled \texttt{f Graph} --- jumps straight into the
 plotting feature. Two \enquote{draw} verbs differ in
 where they read the $x$-range from:
 
 \begin{itemize}[leftmargin=*,nosep]
 \item \cmd{Draw} uses the stored window limits
-$\downarrow$X\,/\,$\uparrow$X (\cmd{Graphs} menu, soft-keys F1/F2).
+$\downarrow$X\,/\,$\uparrow$X (\cmd{Graphs} menu, softkeys F1/F2).
 \item \cmd{Draw\(_\mathrm{y}^\mathrm{x}\)} reads the limits directly
 from the stack: $Y$ as the left edge, $X$ as the right edge. The
 small \enquote{\,$_\mathrm{y}^\mathrm{x}$\,} badge on the key reminds you.
@@ -174,7 +174,7 @@ visible area at the cost of some empty margin.
 
 \flag{PLxy:1} (\cmd{X:Y=1} toggle, page~1 of the plot menu) forces
 1:1 axis scaling so circles look like circles. Combine with
-\cmdM{$-$ZOOM} / \cmdM{$+$ZOOM} on page~1 to enlarge or shrink the
+\cmd{-ZOOM} / \cmd{+ZOOM} on page~1 to enlarge or shrink the
 viewport without recalculating.
 
 The bottom-left corner coordinate and the top-right corner
@@ -185,11 +185,11 @@ range is actually rendered.
 \subsection*{The plot menu pages}
 
 \begin{description}[leftmargin=1.5em,style=nextline]
-\item[Page 1] \cmdM{$-$ZOOM}\textsubscript{$n$},
-\cmdM{$+$ZOOM}\textsubscript{$n$} (steps the zoom counter $n$ up or
+\item[Page 1] \cmd{-ZOOM}\textsubscript{$n$},
+\cmd{+ZOOM}\textsubscript{$n$} (steps the zoom counter $n$ up or
 down), \cmd{X:Y=1}, \cmd{PLTRST} (reset zoom/pan/aspect, do
-\emph{not} recalculate), \cmdM{$\downarrow$X}\textsubscript{$v$},
-\cmdM{$\uparrow$X}\textsubscript{$v$}.
+\emph{not} recalculate), \cmd{$\downarrow$X}\textsubscript{$v$},
+\cmd{$\uparrow$X}\textsubscript{$v$}.
 \item[Page 2] \cmd{Graphs} (back to the input menu),
 \cmd{SNAP} (screenshot --- also reachable via long-press \key{EXIT}
 or \fkey{} \key{CHS}), \cmd{CXPLT} (plot the complex result of a
@@ -201,11 +201,11 @@ marker and line-style toggles (same as the flags listed above).
 \item[Page 4] \cmd{N.VECT}, \cmd{VECT} --- draw each coordinate pair
 as a vector. \cmd{N.VECT} sets a compass plane with North on the
 $+y$-axis and clockwise rotation, which is the natural convention
-for navigation. \cmdM{$\int$AREA} (trapezoid integral),
-\cmdM{$\Delta$y/$\Delta$x} (numerical-difference graph),
-\cmdM{$\Sigma$ȳ$\Delta$x} (cumulative trapezoid sum),
+for navigation. \cmd{∫AREA} (trapezoid integral),
+\cmd{$\Delta$y/$\Delta$x} (numerical-difference graph),
+\cmd{$\Sigma$ȳ$\Delta$x} (cumulative trapezoid sum),
 \cmd{RMS} (cumulative root-mean-square average).
-The analytic counterparts \cmdM{$\int$f}, \cmd{f'}, \cmdi{f""}{f"}
+The analytic counterparts \cmd{∫f}, \cmd{f'}, \cmdi{f""}{f"}
 are in the \cmd{EQN} menu.
 \end{description}
 
@@ -225,7 +225,7 @@ and $\theta = 2\pi$, the result is the unit circle (after
 
 You can also plot a curve from the \cmd{STATS} matrix without
 defining an equation: write the function as a short program that
-generates $(x, y)$ pairs and stores them via \cmdM{$\Sigma+$}.
+generates $(x, y)$ pairs and stores them via \cmd{$\Sigma+$}.
 
 \paragraph{Two cycles of a sine wave.} 51 evenly spaced points from
 $-2\pi$ to $+2\pi$:

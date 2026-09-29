@@ -3905,7 +3905,7 @@ void WP34S_LU_decomposition(const real34Matrix_t *matrix, real34Matrix_t *lu, ui
 }
 
 
-static bool_t luCpxMat(cplx_t *tmpMat, uint16_t size, uint16_t *p, realContext_t *realContext) {
+static bool_t luCpxMat(cplx_t *tmpMat, uint16_t size, uint16_t *p, int32_t toleranceExponent, realContext_t *realContext) {
   int i, j, k;
   int pvt;
   real_t max, t, u, tolerance;
@@ -3914,7 +3914,7 @@ static bool_t luCpxMat(cplx_t *tmpMat, uint16_t size, uint16_t *p, realContext_t
   const uint16_t n = size;
 
   realCopy(const_1, &tolerance);
-  tolerance.exponent = 2 - realContext->digits;
+  tolerance.exponent = toleranceExponent != 0 ? toleranceExponent : 2 - realContext->digits;  // an update cancelling below this fraction of its value is set to zero
   for(k = 0; k < n; k++) {
     /* Find the pivot row */
     pvt = k;
@@ -4002,7 +4002,7 @@ void complex_LU_decomposition(const complex34Matrix_t *matrix, complex34Matrix_t
         }
       }
 
-      if(luCpxMat(tmpMat, n, p, &ctxtReal75)) {
+      if(luCpxMat(tmpMat, n, p, 0, &ctxtReal75)) {
         for(i = 0; i < n; i++) {
           for(j = 0; j < n; j++) {
             realToReal34(&tmpMat[i * n + j].Real, VARIABLE_REAL34_DATA(lu->matrixElements + (i * n + j)));
@@ -4091,7 +4091,7 @@ static void detCpxMat(const cplx_t *matrix, uint16_t size, cplx_t *res, realCont
     if((p = allocC47Blocks(TO_BLOCKS(size * sizeof(uint16_t))))) {
       realSetOne(&t.Real);
       realSetZero(&t.Imag);
-      if(luCpxMat(lu, size, p, realContext)) {
+      if(luCpxMat(lu, size, p, 0, realContext)) {
         for(uint16_t i = 0; i < size; ++i) {
           mulComplexComplex(&t, &lu[i * size + i], &t, realContext);
         }
@@ -4135,6 +4135,66 @@ static void detCpxMat(const cplx_t *matrix, uint16_t size, cplx_t *res, realCont
 }
 
 
+/**
+ * \brief Calculate the determinant of a real matrix by fraction-free (Bareiss) elimination, and report whether it is exact.
+ *
+ * After step k each element below and right of the pivot is a minor of order k + 2, and the division by the previous pivot is exact. The difference of two products
+ * before it is the new minor times the previous pivot, at most 150 digits in the 159 of its context, so no step rounds while every minor fits in 75 digits, and an
+ * exactly singular matrix gives exactly zero. A zero pivot is replaced by adding the first later row with a nonzero element in its column, which changes the minors
+ * but not the determinant.
+ *
+ * \param[in,out] matrix Complex work matrix with zero imaginary parts. The real parts are overwritten.
+ * \param[in] size Order of the matrix, at least two.
+ * \param[out] res Determinant, set when the return value is true.
+ * \return false for a NaN or infinite element, or as soon as a step rounds.
+ */
+static bool_t detRealMatExact(cplx_t *matrix, uint16_t size, real_t *res) {
+  realContext_t context = ctxtReal75;
+  REAL_T_PTR(difference, 159);
+  const real_t *pivot = const_1;
+  cplx_t *const end = matrix + size * size;
+
+  for(cplx_t *element = matrix; element < end; element++) {
+    if(realIsSpecial(&element->Real)) {
+      return false;
+    }
+  }
+  context.status = 0;
+  for(int k = 0; k < size; k++) {  // k is the offset of the pivot column in a row
+    cplx_t *rowK = matrix + k * size;
+    cplx_t *rowP = rowK;
+    while(realIsZero(&rowP[k].Real)) {
+      rowP += size;
+      if(rowP == end) {
+        realSetZero(res);
+        return true;
+      }
+    }
+    if(rowP != rowK) {
+      for(int j = k; j < size; j++) {
+        realAdd(&rowK[j].Real, &rowP[j].Real, &rowK[j].Real, &context);
+      }
+    }
+    for(cplx_t *rowI = rowK + size; rowI < end; rowI += size) {
+      realChangeSign(&rowI[k].Real);
+      for(int j = k + 1; j < size; j++) {
+        context.digits = 159;
+        realMultiply(&rowI[j].Real, &rowK[k].Real, difference, &context);
+        realFMA(&rowI[k].Real, &rowK[j].Real, difference, difference, &context);
+        context.digits = 75;
+        realDivide(difference, pivot, &rowI[j].Real, &context);
+      }
+    }
+    if(context.status & DEC_Inexact) {
+      return false;
+    }
+    pivot = &rowK[k].Real;
+  }
+  realCopy(pivot, res);
+  return true;
+}
+
+
 void detRealMatrix(const real34Matrix_t *matrix, real34_t *res) {
   const uint16_t n = matrix->header.matrixColumns;
   cplx_t *lu;
@@ -4154,7 +4214,12 @@ void detRealMatrix(const real34Matrix_t *matrix, real34_t *res) {
       real34ToReal(matrix->matrixElements + i, &lu[i].Real);
       realSetZero(&lu[i].Imag);
     }
-    detCpxMat(lu, n, &det, &ctxtReal75);
+    if(!detRealMatExact(lu, n, &det.Real)) {
+      for(int i = 0; i < n * n; ++i) {
+        real34ToReal(matrix->matrixElements + i, &lu[i].Real);
+      }
+      detCpxMat(lu, n, &det, &ctxtReal75);
+    }
     freeC47Blocks(lu, n * n * REAL_SIZE_IN_BLOCKS(75) * 2);
     realToReal34(&det.Real, res);
   }
@@ -4261,7 +4326,7 @@ static void complex_matrix_pivoting_solve(const cplx_t *LU, uint16_t n, cplx_t *
  * Do this by calculating the LU decomposition and solving lots of systems
  * of linear equations.
  */
-static bool_t invCpxMat(cplx_t *matrix, uint16_t n, realContext_t *realContext) {
+static bool_t invCpxMat(cplx_t *matrix, uint16_t n, int32_t toleranceExponent, realContext_t *realContext) {
   cplx_t *x;
   cplx_t *lu;
   uint16_t *pivots;
@@ -4274,7 +4339,7 @@ static bool_t invCpxMat(cplx_t *matrix, uint16_t n, realContext_t *realContext) 
         realCopy(&matrix[i].Real, &lu[i].Real);
         realCopy(&matrix[i].Imag, &lu[i].Imag);
       }
-      if(!luCpxMat(lu, n, pivots, realContext)) {
+      if(!luCpxMat(lu, n, pivots, toleranceExponent, realContext)) {
           freeC47Blocks(lu, n * n * REAL_SIZE_IN_BLOCKS(75) * 2);
           freeC47Blocks(pivots, TO_BLOCKS(n * sizeof(uint16_t)));
         return false;
@@ -4384,7 +4449,7 @@ void invertRealMatrix(const real34Matrix_t *matrix, real34Matrix_t *res) {
       }
     }
 
-    if(invCpxMat(tmpMat, n, n == 1 ? &ctxtReal39 : &ctxtReal75)) {
+    if(invCpxMat(tmpMat, n, 0, n == 1 ? &ctxtReal39 : &ctxtReal75)) {
       if(matrix != res) {
         copyRealMatrix(matrix, res);
       }
@@ -5148,7 +5213,7 @@ void invertComplexMatrix(const complex34Matrix_t *matrix, complex34Matrix_t *res
       }
     }
 
-    if(invCpxMat(tmpMat, n, n == 1 ? &ctxtReal39 : &ctxtReal75)) {
+    if(invCpxMat(tmpMat, n, 0, n == 1 ? &ctxtReal39 : &ctxtReal75)) {
       if(matrix != res) {
         copyComplexMatrix(matrix, res);
       }
@@ -5292,7 +5357,7 @@ void divideRealMatrices(const real34Matrix_t *y, const real34Matrix_t *x, real34
           real34ToReal(x->matrixElements + i, &xx[i].Real);
           realSetZero(&xx[i].Imag);
         }
-        if(invCpxMat(xx, size, &ctxtReal39)) {
+        if(invCpxMat(xx, size, 0, &ctxtReal39)) {
           for(int i = 0; i < sizeY * size; ++i) {
             real34ToReal(y->matrixElements + i, &yy[i].Real);
             realSetZero(&yy[i].Imag);
@@ -5452,7 +5517,7 @@ void divideComplexMatrices(const complex34Matrix_t *y, const complex34Matrix_t *
           real34ToReal(VARIABLE_REAL34_DATA(x->matrixElements + i), &xx[i].Real);
           real34ToReal(VARIABLE_IMAG34_DATA(x->matrixElements + i), &xx[i].Imag);
         }
-        if(invCpxMat(xx, size, &ctxtReal39)) {
+        if(invCpxMat(xx, size, 0, &ctxtReal39)) {
           for(int i = 0; i < sizeY * size; ++i) {
             real34ToReal(VARIABLE_REAL34_DATA(y->matrixElements + i), &yy[i].Real);
             real34ToReal(VARIABLE_IMAG34_DATA(y->matrixElements + i), &yy[i].Imag);
@@ -5527,12 +5592,12 @@ void divideComplexMatrices(const complex34Matrix_t *y, const complex34Matrix_t *
 
 
 // Solve a system of linear equations Ac = b
-static void cpxLinearEqn(const cplx_t *a, const cplx_t *b, cplx_t *r, uint16_t size, realContext_t *realContext) {
+static void cpxLinearEqn(const cplx_t *a, const cplx_t *b, cplx_t *r, uint16_t size, int32_t toleranceExponent, realContext_t *realContext) {
   cplx_t *inv_a;
 
   if((inv_a = allocC47Blocks(size * size * REAL_SIZE_IN_BLOCKS(75) * 2))) {
     xcopy(inv_a, a, TO_BYTES(size * size * REAL_SIZE_IN_BLOCKS(75) * 2));
-    if(invCpxMat(inv_a, size, realContext)) {
+    if(invCpxMat(inv_a, size, toleranceExponent, realContext)) {
       mulCpxMat(inv_a, b, size, size, 1, r, realContext);
     }
     else if(lastErrorCode != ERROR_RAM_FULL) {
@@ -5586,7 +5651,7 @@ static void cpxLinearEqn(const cplx_t *a, const cplx_t *b, cplx_t *r, uint16_t s
             real34ToReal(b->matrixElements + i, &bb[i].Real);
             realSetZero(&bb[i].Imag);
           }
-          cpxLinearEqn(aa, bb, rr, size, &ctxtReal51);
+          cpxLinearEqn(aa, bb, rr, size, 0, &ctxtReal51);
           if(lastErrorCode == ERROR_NONE) {
             if(realMatrixInit(r, size, 1)) {
               for(int i = 0; i < size; ++i) {
@@ -5685,7 +5750,7 @@ static void cpxLinearEqn(const cplx_t *a, const cplx_t *b, cplx_t *r, uint16_t s
             real34ToReal(VARIABLE_REAL34_DATA(b->matrixElements + i), &bb[i].Real);
             real34ToReal(VARIABLE_IMAG34_DATA(b->matrixElements + i), &bb[i].Imag);
           }
-          cpxLinearEqn(aa, bb, rr, size, &ctxtReal51);
+          cpxLinearEqn(aa, bb, rr, size, 0, &ctxtReal51);
           if(lastErrorCode == ERROR_NONE) {
             if(complexMatrixInit(r, size, 1)) {
               for(int i = 0; i < size; ++i) {
@@ -5832,6 +5897,67 @@ static int32_t scaleEigenMatrix(cplx_t *matrix, uint16_t size) {
     }
   }
   return scale;
+}
+
+
+/**
+ * balanceEigenMatrix - diagonal similarity D^-1 A D with exact powers of ten (Parlett and Reinsch balancing). The largest order of magnitude of each row is
+ * brought to that of its column, which leaves the eigenvalues unchanged and keeps the QR tolerances relative to the eigenvalues of a graded or companion matrix.
+ * A row or column that is zero off the diagonal leaves the diagonal element as an eigenvalue, and its other side comes down to the order of the rest.
+ */
+static void balanceEigenMatrix(cplx_t *matrix, uint16_t size) {
+  bool_t changed = true;
+
+  for(uint16_t balanceRound = 0; balanceRound < 10 && changed; balanceRound++) {
+    changed = false;
+    for(uint16_t i = 0; i < size; i++) {
+      int32_t rowExponent = -999999, columnExponent = -999999, restExponent = -999999, shift = 0;
+
+      for(uint32_t k = 0; k < (uint32_t)size * size; k++) {
+        const uint16_t row = k / size, column = k % size;
+        int32_t *exponent = (row == i && column != i) ? &rowExponent : (column == i && row != i) ? &columnExponent : &restExponent;
+        if(realIsSpecial(&matrix[k].Real) || realIsSpecial(&matrix[k].Imag)) {
+          return;
+        }
+        if(!realIsZero(&matrix[k].Real)) {
+          *exponent = max(*exponent, realGetExponent(&matrix[k].Real));
+        }
+        if(!realIsZero(&matrix[k].Imag)) {
+          *exponent = max(*exponent, realGetExponent(&matrix[k].Imag));
+        }
+      }
+      if(rowExponent != -999999 && columnExponent != -999999) {
+        shift = (rowExponent - columnExponent) / 2;
+      }
+      else if(columnExponent != -999999 && restExponent != -999999 && columnExponent > restExponent) {
+        shift = restExponent - columnExponent;
+      }
+      else if(rowExponent != -999999 && restExponent != -999999 && rowExponent > restExponent) {
+        shift = rowExponent - restExponent;
+      }
+      if(shift != 0) {
+        for(uint16_t j = 0; j < size; j++) {
+          cplx_t *rowElement = &matrix[i * size + j];
+          cplx_t *columnElement = &matrix[j * size + i];
+          if(j != i) {
+            if(!realIsZero(&rowElement->Real)) {
+              rowElement->Real.exponent -= shift;
+            }
+            if(!realIsZero(&rowElement->Imag)) {
+              rowElement->Imag.exponent -= shift;
+            }
+            if(!realIsZero(&columnElement->Real)) {
+              columnElement->Real.exponent += shift;
+            }
+            if(!realIsZero(&columnElement->Imag)) {
+              columnElement->Imag.exponent += shift;
+            }
+          }
+        }
+        changed = true;
+      }
+    }
+  }
 }
 
 
@@ -6953,9 +7079,17 @@ static void solveEigenBlock(cplx_t *a, cplx_t *eig, uint16_t size, int first_unc
  * calculateSymmetricEigenvalues - compute the eigenvalues of an exact real symmetric matrix with cyclic Jacobi rotations.
  */
 static bool_t calculateSymmetricEigenvalues(cplx_t *matrix, uint16_t size, realContext_t *realContext) {
+  int32_t smallestExponent = 999999;
+
   for(uint32_t i = 0; i < (uint32_t)size * size; i++) {
     if(realIsSpecial(&matrix[i].Real) || realIsSpecial(&matrix[i].Imag)) {
       return false;
+    }
+    if(!realIsZero(&matrix[i].Real)) {
+      smallestExponent = min(smallestExponent, realGetExponent(&matrix[i].Real));
+    }
+    if(!realIsZero(&matrix[i].Imag)) {
+      smallestExponent = min(smallestExponent, realGetExponent(&matrix[i].Imag));
     }
   }
   for(uint16_t row = 0; row < size; row++) {
@@ -7039,6 +7173,11 @@ static bool_t calculateSymmetricEigenvalues(cplx_t *matrix, uint16_t size, realC
     realCopy(&diagonalMax, &tolerance);
     tolerance.exponent -= 60;
     if(realCompareLessThan(&offDiagonalMax, &tolerance)) {
+      for(uint16_t row = 0; row < size; row++) {                                              // rounding noise of the rotations, below the smallest input element
+        if(realGetExponent(&matrix[row * size + row].Real) < smallestExponent - eigenNoiseThreshold) {
+          realSetZero(&matrix[row * size + row].Real);
+        }
+      }
       return true;
     }
   }
@@ -7101,6 +7240,7 @@ void calculateEigenvalues(cplx_t *a, cplx_t *q, cplx_t *r, cplx_t *eig, cplx_t *
     #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
   }
 
+  balanceEigenMatrix(a, size);
   const int32_t eigenScale = scaleEigenMatrix(a, size);
   bool_t is_real_symmetric = isRealSymmetric(a, size, realContext);
   #if defined(EIGENDEBUG) || defined(EIGENDEBUGMINIMAL)
@@ -8105,6 +8245,8 @@ static void calculateEigenvectors(const any34Matrix_t *matrix, bool_t isComplex,
       realSetZero(&r[i].Real);
       realSetZero(&r[i].Imag);
     }
+    // The digits past the 34th are residue of the iteration. Rounding them away makes an exact eigenvalue exact, so dependent rows of A - lambda I cancel in the solve.
+    dropNoise(eig, size, 34);
 
     // Fast path: diagonal matrix has trivial unit eigenvectors permuted to match the eigenvalue ordering. The augmented-system technique below
     // fails on diagonal A because (A - lambda*I) has at least one entirely zero row for any eigenvalue, making the augmented matrix singular.
@@ -8178,6 +8320,12 @@ static void calculateEigenvectors(const any34Matrix_t *matrix, bool_t isComplex,
 
     if((unknownsToFill = allocC47Blocks(size * 2 * REAL_SIZE_IN_BLOCKS(75) * 2))) {
       for(k = 0; k < size && lastErrorCode != ERROR_RAM_FULL; k++) {                            // a full RAM stops the remaining columns
+        uint16_t sameEigenvalue = 0;                                                            // earlier columns with this eigenvalue: the symmetric route can deliver
+        for(j = 0; j < k; j++) {                                                                // equal eigenvalues apart, as 1, -1, 1, -1
+          if(realCompareEqual(&eig[j * size + j].Real, &eig[k * size + k].Real) && realCompareEqual(&eig[j * size + j].Imag, &eig[k * size + k].Imag)) {
+            ++sameEigenvalue;
+          }
+        }
         if(k > 0 && realCompareEqual(&eig[k * size + k].Real, &eig[(k - 1) * size + (k - 1)].Real) && realCompareEqual(&eig[k * size + k].Imag, &eig[(k - 1) * size + (k - 1)].Imag)) {
           ++duplicateEigenvalueCount;
           if(freeUnknowns > size) {
@@ -8237,13 +8385,13 @@ static void calculateEigenvectors(const any34Matrix_t *matrix, bool_t isComplex,
 
             // Make the equation matrices
             for(j = 0; j < size + freeUnknowns; j++) {
-              realCopy(j == duplicateEigenvalueCount + size ? const_1 : const_0, &q[j].Real    );
-              realSetZero(                                                          &q[j].Imag);
+              realCopy(j == sameEigenvalue + size ? const_1 : const_0, &q[j].Real    );
+              realSetZero(                                                &q[j].Imag);
             }
 
             // Solve linear equations from the submatrix
             lastErrorCode = ERROR_NONE;
-            cpxLinearEqn(a, q, v, size + freeUnknowns, realContext);
+            cpxLinearEqn(a, q, v, size + freeUnknowns, 2 - 34, realContext);                    // a 34-digit eigenvalue is off by up to half a unit in its 34th digit
             if(lastErrorCode != ERROR_SINGULAR_MATRIX) {
               break;
             }

@@ -195,6 +195,11 @@ Out: EC=0
 Func: fnMultiply
 Out: EC=0 RX=Cplx:"0 i 0"
 
+; A large imaginary part keeps the digits of the small real part.
+Func: fnInvGd
+In:  RMODE=0 FL_ASLIFT=0 FL_CPXRES=1 RX=Cplx:"0.5 i 40"
+Out: EC=0 RX=Cplx:"4.073539054049255576463131562276319e-18 i 1.570796326794896611774758469286433"
+
 ; The complex continuation has a repeated zero at 2*pi. Preserve the
 ; 2.316...e-34 residual of the nearest Real34 value above it.
 Func: fnInvGd

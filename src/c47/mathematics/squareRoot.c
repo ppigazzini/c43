@@ -216,12 +216,20 @@ void sqrtComplex159(const cplx159_t *z, cplx159_t *res, realContext_t *realConte
   realSquareRoot(mag, mag, realContext);
 
   // Initial guess: xr = sqrt((mag + zr)/2), xi = sign(zi)*sqrt((mag - zr)/2)
+  // With zi zero or below the precision of zr, mag rounds to one unit below |zr| and one radicand to a negative value. It starts at zero instead, and the first
+  // Newton step forms that part.
   realAdd(mag, zr, temp1, realContext);
   realDivideBy2(temp1, realContext);
+  if(realIsNegative(temp1)) {
+    realSetZero(temp1);
+  }
   realSquareRoot(temp1, xr, realContext);
 
   realSubtract(mag, zr, temp2, realContext);
   realDivideBy2(temp2, realContext);
+  if(realIsNegative(temp2)) {
+    realSetZero(temp2);
+  }
   realSquareRoot(temp2, xi, realContext);
   if(realIsNegative(zi)) {
     realChangeSign(xi);

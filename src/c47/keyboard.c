@@ -1163,8 +1163,19 @@ endReturnTrue:
               uint16_t nameLength = stringByteLength(itmLabel);
               xcopy(aimBuffer, itmLabel, nameLength + 1);
               tam.alpha = true;
-              addStepInProgram(tamOperation());
-              leaveTamModeIfEnabled();
+              int16_t value = findNamedVariable(aimBuffer);
+              if((tam.function == ITM_SET_42ALPHA) && (FIRST_RESERVED_VARIABLE <= value && value <= LAST_RESERVED_VARIABLE)) {
+                displayCalcErrorMessage(ERROR_RESERVED_VARIABLE_NAME, ERR_REGISTER_LINE);
+                sprintf(errorMessage, "%s", aimBuffer);
+                #if (EXTRA_INFO_ON_CALC_ERROR == 1)
+                  moreInfoOnError("In function executeFunction:", errorMessage, " is a reserved variable.", NULL);
+                #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
+                aimBuffer[0] = 0;
+              }
+              else {
+                addStepInProgram(tamOperation());
+                leaveTamModeIfEnabled();
+              }
             }
             else {
                     #if defined(VERBOSEKEYS)
@@ -2293,6 +2304,9 @@ bool_t nimWhenButtonPressed = false;                  //PHM eRPN 2021-07
                     #endif // PC_BUILD &&MONITOR_CLRSCR
           }
         }
+      }
+      else {
+        hideFunctionName();                       // the program step SST or BST displays while the key is down
       }
 
       if(programRunStop == PGM_SINGLE_STEP) {     // Key pressed was SST
@@ -4124,7 +4138,7 @@ void fnKeyCC(uint16_t complex_Type) {    //JM Using 'unusedButMandatoryParameter
       addItemToNimBuffer(ITM_EXIT1);
     }    //JM Allow COMPLEX to be used from NIM
 
-    if(calcMode == CM_NORMAL || ((calcMode == CM_NIM) && (complex_Type == KEY_COMPLEX))) {      //JM
+    if(calcMode == CM_NORMAL || (GRAPHMODE && programRunStop == PGM_RUNNING) || ((calcMode == CM_NIM) && (complex_Type == KEY_COMPLEX))) {      //JM
 
       uint8_t sdataTypeX = getRegisterDataType(REGISTER_X);
       uint8_t sdataAtagX = getRegisterAngularMode(REGISTER_X);

@@ -113,7 +113,7 @@ unless you have the deeper stack, which removes that too
 The R47 maintains a small stack of recent values, default size 8 (or
 4 on classical settings). \emph{Push} a value onto the stack with
 \key{ENTER}; \emph{pop} two values and push the result with any
-binary operator (\key{+}, \key{$-$}, \key{$\times$}, \key{$\div$},
+binary operator (\key{+}, \key{-}, \key{×}, \key{÷},
 \key{y$^x$}). Unary operators (\key{1/x}, \key{$\sqrt{}$},
 \fkey{SIN}, \key{LN}) consume one and produce one.
 
@@ -195,7 +195,7 @@ name in quotes --- the \texttt{HW} below, the \texttt{‘HORNER’} in the
 next section --- is \emph{alpha} text, and typing it means leaving the
 number keyboard for a moment. \fkey{$\alpha$} switches the keypad to
 the white letters printed beside each key and switches back the same
-way; \gkey{F3} toggles \cmd{CAPS} while you are there.
+way; \gkey{F1} toggles \cmd{CAPS} while you are there.
 \autoref{ch:alpha} is the whole story, including how to reach
 punctuation and Greek. This is all you need for now:
 
@@ -206,9 +206,9 @@ punctuation and Greek. This is all you need for now:
 \item \fkey{PRGM} --- enter program entry mode.
 \item \gkey{P.FN} \cmdmenu{LBL} \fkey{$\alpha$} \key{H}\key{W} \key{ENTER} --- create
 a global label \texttt{HW}.
-\item \fkey{$\alpha$}, input \texttt{H}, switch off \cmd{CAPS} (\gkey{F3}), type
+\item \fkey{$\alpha$}, input \texttt{H}, switch off \cmd{CAPS} (\gkey{F1} or \fkey{$\downarrow$}), type
 \texttt{ello}, switch off alpha, type \screen{!} (via the
-\cmdM{$\alpha$Misc} menu), \key{ENTER}.
+\menu{$\alpha$Misc} menu), \key{ENTER}.
 \item Add an \cmd{AVIEW} step to display the alpha buffer.
 \item \fkey{PRGM} again to leave program entry.
 \item \key{XEQ} \cmd{PROG} \texttt{HW} to run; the calculator displays
@@ -240,7 +240,7 @@ stack simply keeps it there until it is wanted:
 \cmd{RCL} \texttt{‘a’} fetches the variable called \texttt{a}. You spell
 the name the way you spelled \texttt{Hello!} in
 \autoref{sec:hello-world} --- press \fkey{$\alpha$} at the prompt, type
-the letters, \gkey{F3} for lower case, \key{ENTER} --- and the variable
+the letters, \gkey{F1} or \fkey{$\downarrow$} for lower case, \key{ENTER} --- and the variable
 comes into existence when you store into it, so keying \texttt{4}
 \cmd{STO} \texttt{‘a’} before the run is what makes \(a=4\).
 \autoref{sec:tam} is the prompt, \autoref{ch:registers} the naming
@@ -256,7 +256,7 @@ appear here when it did not in \autoref{sec:first-calc}.
 
 \noindent Read the $Y$ column: the copy \key{ENTER} made at step 03
 survives untouched through two recall-arithmetic steps and is consumed
-by the \cmdM{$\times$} at step 06. Nothing stored it, nothing named it,
+by the \cmd{$\times$} at step 06. Nothing stored it, nothing named it,
 and no parenthesis was typed. This is the idiomatic way to key a
 polynomial on a stack-based HP calculator; the form generalises to any
 degree, two steps per coefficient.
@@ -281,8 +281,8 @@ familiar from HP-15C/HP-42S habits.
 \begin{figure}[ht]
 \centering
 \input{figures/r47-stack.tex}
-\caption{The R47 stack, classical 4-level and 8-level. \cmdM{R$\downarrow$}
-rolls the stack down; \cmdM{R$\uparrow$} rolls it up. \cmdM{x$\rightleftarrows$y}
+\caption{The R47 stack, classical 4-level and 8-level. \cmd{R$\downarrow$}
+rolls the stack down; \cmd{R$\uparrow$} rolls it up. \cmd{x$\rightleftarrows$y}
 swaps $X$ and $Y$. \cmd{LASTx} returns the value last consumed in $X$,
 which always lives in register $L$.}
 \label{fig:stack}
@@ -324,7 +324,7 @@ The conservative choice. Reasons to stay at 4:
 subtle ways) on 8.
 \item The display shows the lower 4 registers anyway; with
 \flag{SSIZE4} the display shows the entire stack, which means
-\cmdM{R$\downarrow$} cycles back to where you started after exactly
+\cmd{R$\downarrow$} cycles back to where you started after exactly
 four presses --- a nice reassuring property.
 \item Lettered registers $A$--$D$ become independent storage, freeing
 you from the \enquote{did I just stomp on the stack?} worry.
@@ -373,13 +373,13 @@ Outside NIM, and inside \emph{program entry mode (PEM)}, \key{ENTER}
 With \flag{eRPN} \texttt{CLEAR} (classical):
 
 \noindent
-\texttt{4 ENTER $\times$}\quad gives $16$ (because \key{ENTER}
+\texttt{4 ENTER $\times$}\quad gives \shows{16} (because \key{ENTER}
 duplicated $4$ into $Y$, then $4 \times 4$).
 
 With \flag{eRPN} \texttt{SET} (eRPN):
 
 \noindent
-\texttt{4 ENTER $\times$}\quad gives $0$ on a fresh stack ($Y$ was
+\texttt{4 ENTER $\times$}\quad gives \shows{0} on a fresh stack ($Y$ was
 empty/zero, so $0 \times 4$).
 \end{example}
 
@@ -398,10 +398,10 @@ For the most common workflow --- type, \key{ENTER}, type, operator
 \textbf{Three-keystroke discrimination test.} On a fresh stack, type
 \texttt{4\,ENTER\,$\times$}:
 \begin{itemize}[leftmargin=*,nosep]
-\item if the result is $16$, you are in \emph{classical} RPN
+\item if the result is \shows{16}, you are in \emph{classical} RPN
 (the \cmd{ENTER} duplicated $4$ into $Y$, so the multiplication saw
 $4 \times 4$);
-\item if the result is $0$ (or $4 \times \langle\!\text{whatever was in }Y\rangle$),
+\item if the result is \shows{0} (or $4 \times \langle\!\text{whatever was in }Y\rangle$),
 you are in \emph{eRPN}.
 \end{itemize}
 \end{tip}
@@ -469,7 +469,7 @@ it is always available regardless of stack size.
 \begin{example}
 You computed $\sin(30^\circ)$ but forgot you were in radians, so
 \cmd{SIN} gave you $-0.988$ instead of $0.5$. Press \cmd{LASTx},
-\cmdM{$\Rightarrow$DEG} (tag the recovered $30$ as degrees), \cmd{SIN}
+\cmd{$\Rightarrow$DEG} (tag the recovered $30$ as degrees), \cmd{SIN}
 --- result $0.5$. The original was never lost.
 \end{example}
 
@@ -545,7 +545,7 @@ In a program, the stack-lift behaviour matters more than during
 manual entry, because programs frequently push values without an
 \key{ENTER}. The HP-style convention is: \emph{numeric literals
 written in a program lift the stack}; \emph{stack operations like
-\cmd{ENTER}, \cmd{CLX}, \cmdM{R$\downarrow$} are stack-neutral or
+\cmd{ENTER}, \cmd{CLX}, \cmd{R$\downarrow$} are stack-neutral or
 explicitly drop}.
 
 The flag \flag{ASLIFT} is the master switch and is internally managed.
@@ -564,14 +564,14 @@ consuming it:
 \midrule
 \cmd{NUMBR?} & $X$ is any kind of number (real, complex, integer,\dots). \\
 \cmd{INT?}   & $X$ is a long integer. \\
-\cmd{ℝ?}     & $X$ is real. \\
-\cmd{ℂ?}     & $X$ is complex. \\
-\cmdM{$\mathbb{D}$?} & $X$ is a date. \\
-\cmd{ℸ?}     & $X$ is a time. \\
+\cmds{R?}{$\mathbb{R}$?} & $X$ is real. \\
+\cmds{C?}{$\mathbb{C}$?} & $X$ is complex. \\
+\cmds{D?}{$\mathbb{D}$?} & $X$ is a date. \\
+\cmds{T?}{$\mathbb{T}$?} & $X$ is a time. \\
 \cmd{STRI?}  & $X$ is a string. \\
 \cmd{SPEC?}  & $X$ is $\pm\infty$ or NaN. \\
 \cmd{NaN?}   & $X$ is NaN. \\
-\cmdM{$\pm\infty$?} & $X$ is $\pm\infty$. \\
+\cmd{$\pm\infty$?} & $X$ is $\pm\infty$. \\
 \bottomrule
 \end{tabularx}
 
@@ -633,7 +633,7 @@ Future value of \$1\,000 invested at $5\,\%$ for 10 years
 
 \begin{example}
 \begin{quote}\ttfamily
-1 0.05 + 10 y$^x$ 1000 $\times$
+1 ENTER 0.05 + 10 y$^x$ 1000 $\times$
 \end{quote}
 \end{example}
 

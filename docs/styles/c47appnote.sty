@@ -161,6 +161,47 @@
 \newcommand{\lsc}[1]{\textls[110]{\MakeUppercase{#1}}}
 
 % ---------------------------------------------------------------------------------------------------
+% Writing about something that is not a calculator command.
+%
+% \cmd{} means "the calculator has this name", and refdb47-check-commands.py reads it that way. A note
+% that writes \cmd{} for a Mathematica function, for the label its own program carries, or for a
+% LaTeX environment claims a firmware name that does not exist -- ten such calls sat in AN0023 alone,
+% unseen because nothing checked a note's names until now.
+%
+% Each of these says which kind it is, and all but \cs render exactly as \cmd does, so no page moves.
+% The naming follows l3doc, which is what the LaTeX team's own documentation uses (\cs{foo} prints the
+% control sequence, \meta{} marks a placeholder); \env and \ltx are taken by amsmath, environ and
+% ltxcmds, hence \lenv.
+%
+%   \cs{authors}                a LaTeX macro, printed with its backslash
+%   \lenv{keying}               a LaTeX environment
+%   \clr{warnink}               a colour name, or a hex value
+%   \cli{make AN0023}           a command line, an option or a file name
+%   \lbl{EllE}                  a label a program in this note creates
+%   \fname{EllipticPi[n,m]}     a function of another system: Mathematica, PARI/GP
+% ---------------------------------------------------------------------------------------------------
+\newcommand{\cs}[1]{\texttt{\textbackslash #1}}
+\newcommand{\lenv}[1]{\texttt{#1}}
+\newcommand{\clr}[1]{\texttt{#1}}
+\newcommand{\cli}[1]{\texttt{#1}}
+\newcommand{\lbl}[1]{\texttt{#1}}
+\newcommand{\fname}[1]{\texttt{#1}}
+
+% ---------------------------------------------------------------------------------------------------
+% Upright Greek, for a quantity the display shows rather than a variable in a formula.
+%
+% ISO 80000-2 sets a variable in italic, which is what $\phi$ gives and what the maths in a note
+% should keep. A letter the calculator draws is upright, and AN0023's Annex 1 is set that way
+% throughout because it keeps the glyphs of its Word original -- one stroked phi, U+03D5, for both
+% φ and ϕ. The three letters it needs live here rather than in the note, so a second note that wants
+% them does not define them again.
+% ---------------------------------------------------------------------------------------------------
+\newcommand{\uth}{\ensuremath{\symup{θ}}}
+\newcommand{\uph}{\ensuremath{\symup{ϕ}}}
+\newcommand{\upi}{\ensuremath{\symup{π}}}
+
+
+% ---------------------------------------------------------------------------------------------------
 % Palette
 %
 % keyink   the ink everything is printed in: body, headings, rules, keyboard
@@ -601,7 +642,7 @@
 %
 % Nothing an author types changes. \cmd{SLVP}, \vr{U.TAB}, \reg{X}, \file{src/testSuite/tests},
 % \menu{UNCT}, \HW{...} and \TODO{...} all still work, with the same arguments. The package adds
-% \cmdi, \cmdM, \cmdmenu, \cmdmenui, \cmdmenuM, \menuat, \flag and \ann, which the manual needed and
+% \cmdi, \cmdmenu, \cmdmenui, \menuat, \flag and \ann, which the manual needed and
 % these notes may now use. The one visible difference is that \menu{UNCT} now prints [UNCT]; see the
 % \menu commentary in c47names.sty, which also gives the one-line renewcommand that reverses it.
 %
@@ -621,7 +662,6 @@
 % \entry{150}\quad\cmdmenu{ENTER}\quad\entry{45} shows two literals with a key between them.
 \newcommand{\entry}[1]{\ctext{#1}}
 \renewcommand{\cmdi}[2]{\cnameindexcmd{#1}\ctext{#2}}
-\renewcommand{\cmdM}[1]{\ctext{#1}}
 % \menu names a menu in prose. Two renderings, and the package option picks which:
 %   default    [FINPREF]        the manual's convention, brackets to separate a menu from a command
 %   revmenu    a reverse badge  the display's own convention, which the soft-key captures show

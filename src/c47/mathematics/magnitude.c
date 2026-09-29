@@ -58,19 +58,16 @@ static void magnitudeCplx(void) {
   }
 }
 
+// c may be the same variable as a->Real, not as a->Imag. The square is formed in c, which needs room for the digits of realContext.
 void complexMagnitude2(const cplx_t *a, real_t *c, realContext_t *realContext) {
-  real_t t;
-
-  realMultiply(&a->Real, &a->Real, &t, realContext);
-  realFMA(&a->Imag, &a->Imag, &t, c, realContext);
+  realMultiply(&a->Real, &a->Real, c, realContext);
+  realFMA(&a->Imag, &a->Imag, c, c, realContext);
 }
 
 
 void complexMagnitude(const cplx_t *a, real_t *c, realContext_t *realContext) {
-  real_t u;
-
-  complexMagnitude2(a, &u, realContext);
-  realSquareRoot(&u, c, realContext);
+  complexMagnitude2(a, c, realContext);
+  realSquareRoot(c, c, realContext);
 }
 
 /********************************************//**

@@ -110,6 +110,16 @@ Func: fnGeometricI
 In:  FL_SPCRES=0 RP=Real:"0.000004437523649444452986436945480874079" RX=Real:"0.9647858929614629660014656050472651"
 Out: EC=0 RX=Real:"754092"
 
+; L(0) = p equals the target exactly, and the CDF can come out a few units of its last digits below it.
+Func: fnGeometricI
+In:  FL_SPCRES=0 RP=Real:"0.25" RX=Real:"0.25"
+Out: EC=0 RX=Real:"0"
+
+; At 7.8E35 a unit step changes the p51 CDF by less than its rounding, so the result is the closed form's.
+Func: fnGeometricI
+In:  FL_SPCRES=0 RP=Real:"1e-34" RX=Real:"0.9999999999999999999999999999999999"
+Out: EC=0 RX=Real:"7.828789316179755325661170945926838e35"
+
 ; P34 logarithms alter the final Real34 digit for a large quantile.
 Func: fnGeometricI
 In:  FL_SPCRES=0 RP=Real:"1.958079851970846282562006398700402e-54" RY=Real:"3.822526732724112758274874332612710e52" RX=Real:"0.07211560266196917375288943563991330"

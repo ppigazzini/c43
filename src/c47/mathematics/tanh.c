@@ -71,6 +71,11 @@ uint8_t TanhComplex(const cplx_t *x, cplx_t *r, realContext_t *realContext) {
   realCopy(&tanIz.Imag, &r->Real);
   realCopy(&tanIz.Real, &r->Imag);
   realChangeSign(&r->Imag);
+  // TanComplex returns +0 as the real part of tan(-0 + iy), where tanh(x +- i0) is tanh(x) +- i0, so a zero Im(z) gives the sign of Im(tanh(z)) directly.
+  if(realIsZero(&iz.Real)) {
+    realCopy(&iz.Real, &r->Imag);
+    realChangeSign(&r->Imag);
+  }
 
   return ERROR_NONE;
 }

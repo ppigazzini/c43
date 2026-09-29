@@ -122,7 +122,12 @@ static void _calc_real_elliptic(real_t *sn, real_t *cn, real_t *dn, const real_t
           realSubtract(const_1, m, &a, realContext);
           realSquareRoot(&a, &a, realContext);
           n = realAgmStep(const_1, &a, &b, MU, NU, ELLIPTIC_N, realContext);
-          realSubtract(mu(n-1), nu(n-1), &e, realContext);
+          if(n == 0) {
+            realSetZero(&e);  // No AGM step for |m| below about 1e-71: e = 0 selects the branch below that gives sin u, cos u and 1, the m = 0 limit to 75 digits.
+          }
+          else {
+            realSubtract(mu(n-1), nu(n-1), &e, realContext);
+          }
 
           realMultiply(u, mu(n), &a, realContext);
           C47_WP34S_Cvt2RadSinCosTan(&a, amRadian, &sin_umu, &cos_umu, NULL, realContext);
@@ -438,15 +443,25 @@ void ellipticComplexKE(const real_t *m, cplx_t *k, cplx_t *e, realContext_t *rea
     }
   }
   else if(k && !e) {
-    real_t mInv, mComp, a;
-    realDivide(const_1, m, &mInv, realContext);
-    realSubtract(const_1, &mInv, &mComp, realContext);
-    ellipticKE(&mInv, &k->Real, NULL, realContext);
-    ellipticKE(&mComp, &k->Imag, NULL, realContext);
-    realSquareRoot(m, &a, realContext);
-    realDivide(&k->Real, &a, &k->Real, realContext);
-    realDivide(&k->Imag, &a, &k->Imag, realContext);
-    realChangeSign(&k->Imag);
+    // K(m) = (K(1/m) - i K(1 - 1/m)) / sqrt(m) and K(x) = pi/2 / AGM(1, sqrt(1 - x)) give K(m) = pi/2 / AGM(sqrt(m), sqrt(m - 1)) - i pi/2 / AGM(sqrt(m), 1),
+    // as the AGM scales with its arguments. No 1 - 1/m is rounded on the way, which at p39 keeps only 39 - log10(m) digits of 1/m. An infinite m gives the limit 0
+    // and a NaN gives NaN, here without the AGM.
+    real_t a, b;
+
+    if(realIsSpecial(m)) {
+      realDivide(const_1, m, &k->Real, realContext);
+      realDivide(const__1, m, &k->Imag, realContext);
+    }
+    else {
+      realSquareRoot(m, &a, realContext);
+      realSubtract(m, const_1, &b, realContext);
+      realSquareRoot(&b, &b, realContext);
+      realAgm(&a, &b, &b, realContext);
+      realAgm(&a, const_1, &a, realContext);
+      realDivide(ELLIPTIC_PI_ON_2(realContext), &b, &k->Real, realContext);
+      realDivide(ELLIPTIC_PI_ON_2(realContext), &a, &k->Imag, realContext);
+      realChangeSign(&k->Imag);
+    }
   }
   else {
     cplx_t a, c, one;
@@ -739,6 +754,19 @@ static void _ellipticE(const real_t *phi, const real_t *m, real_t *res, realCont
   realFMA(&a, &rd, res, res, realContext);
 }
 
+/**
+ * Returns true when m sin^2(phi) is at most 1, where the Carlson forms of F(phi|m) and E(phi|m) are real. The product is rounded as in _ellipticF and _ellipticE,
+ * so their 1 - m sin^2(phi) is not negative when this returns true.
+ */
+static bool_t _ellipticCarlsonReal(const real_t *phi, const real_t *m, realContext_t *realContext) {
+  REAL_T_PTR(s, 75);
+
+  C47_WP34S_Cvt2RadSinCosTan(phi, amRadian, s, NULL, NULL, realContext);
+  realMultiply(s, s, s, realContext);
+  realMultiply(m, s, s, realContext);
+  return !realCompareGreaterThan(s, const_1);
+}
+
 static void _ellipticF_1(const real_t *phi, const real_t *m, real_t *res, realContext_t *realContext) {
   // Carlson RF handles full [0,pi/2] range without cancellation; no transformation needed.
   _ellipticF(phi, m, res, realContext);
@@ -855,12 +883,25 @@ static void _ellipticF_4(const cplx_t *amplitude, const real_t *m, cplx_t *res, 
 
 static void _ellipticF_5(const cplx_t *amplitude, const real_t *m, cplx_t *res, realContext_t *realContext) {
   const real_t *phi = &amplitude->Real, *psi = &amplitude->Imag;
+  if(realIsInfinite(psi) && !realIsZero(phi)) {
+    // F(phi + i inf | m) = i K(1 - m) for 0 < phi <= pi/2, the limit of Abramowitz & Stegun §17.4.8 at phi = 0 from the right: far above the real axis the
+    // integrand falls as e^-Im, so the limit does not depend on phi. phi = 0 takes §17.4.8 in _ellipticF_4, as for m < 0 the imaginary axis is a cut where F
+    // is odd. ellipticF sets the sign of the imaginary part and adds the half turns as for a finite psi.
+    real_t m1;
+    cplx_t k;
+
+    realSubtract(const_1, m, &m1, realContext);
+    ellipticComplexKE(&m1, &k, NULL, realContext);
+    realMinus(&k.Imag, &res->Real, realContext);
+    realCopy(&k.Real, &res->Imag);
+    return;
+  }
   // Abramowitz & Stegun §17.4.13
   if(realCompareAbsGreaterThan(phi, ELLIPTIC_PI_ON_4(realContext))) {
     real_t m1;
     cplx_t psiZ, k1, tanPhi, k;
-    if(realIsZero(psi) && realCompareAbsLessThan(phi, ELLIPTIC_PI_ON_2(realContext)) && !realCompareGreaterThan(m, const_1)) {
-      // Real phi in (pi/4, pi/2), m<=1: Carlson RF avoids K-F cancellation.
+    if(realIsZero(psi) && realCompareAbsLessThan(phi, ELLIPTIC_PI_ON_2(realContext)) && (!realCompareGreaterThan(m, const_1) || _ellipticCarlsonReal(phi, m, realContext))) {
+      // Real phi in (pi/4, pi/2), m sin^2(phi) <= 1: Carlson RF avoids K-F cancellation.
       _ellipticF(phi, m, &res->Real, realContext);
       realSetZero(&res->Imag);
       return;
@@ -910,6 +951,27 @@ static void _ellipticF_5(const cplx_t *amplitude, const real_t *m, cplx_t *res, 
   }
 }
 
+/**
+ * Sets F(phi|m), E(phi|m) or Z(phi|m) for a NaN or infinite amplitude or parameter: NaN, with a zero imaginary part when the amplitude is real. With grows set,
+ * a real amplitude of +-inf and a finite m of at most 1 give +-inf, since F and E rise by 2K(m) or 2E(m) each half turn there.
+ */
+static void _ellipticSpecialArguments(const cplx_t *amplitude, const real_t *m, bool_t grows, cplx_t *res) {
+  const real_t *phi = &amplitude->Real, *psi = &amplitude->Imag;
+
+  if(grows && realIsInfinite(phi) && realIsZero(psi) && !realIsSpecial(m) && realCompareLessEqual(m, const_1)) {
+    realCopy(phi, &res->Real);
+  }
+  else {
+    realSetNaN(&res->Real);
+  }
+  if(realIsZero(psi)) {
+    realSetZero(&res->Imag);
+  }
+  else {
+    realSetNaN(&res->Imag);
+  }
+}
+
 void ellipticF(const cplx_t *amplitude, const real_t *m, cplx_t *res, realContext_t *realContext) {
   const real_t *phi = &amplitude->Real, *psi = &amplitude->Imag;
   // Abramowitz & Stegun §17.4.1, §17.4.3
@@ -917,6 +979,12 @@ void ellipticF(const cplx_t *amplitude, const real_t *m, cplx_t *res, realContex
   cplx_t reduced;
   bool_t   remainderNegative = false;
 
+  // _ellipticF_5 and _ellipticF_4 hand a NaN amplitude back to ellipticF, which would repeat without end. An infinite psi with a finite phi and m takes the
+  // route below, where _ellipticF_5 returns its limit.
+  if(realIsSpecial(phi) || realIsNaN(psi) || realIsSpecial(m)) {
+    _ellipticSpecialArguments(amplitude, m, true, res);
+    return;
+  }
   realCopy(phi, &phi1);
   realCopy(psi, &reduced.Imag);
   if(realIsNegative(phi)) {
@@ -1034,6 +1102,10 @@ void ellipticE(const cplx_t *amplitude, const real_t *m, cplx_t *res, realContex
   real_t phi1, phiQuotient;
   cplx_t reduced;
 
+  if(realIsSpecial(phi) || realIsSpecial(psi) || realIsSpecial(m)) {
+    _ellipticSpecialArguments(amplitude, m, true, res);
+    return;
+  }
   realCopyAbs(phi, &phi1);
   realCopyAbs(psi, &reduced.Imag);
   realDivide(&phi1, ELLIPTIC_PI(realContext), &phiQuotient, realContext);
@@ -1069,23 +1141,13 @@ void ellipticE(const cplx_t *amplitude, const real_t *m, cplx_t *res, realContex
       realAdd(&res->Real, &phiQuotient, &res->Real, realContext);
     }
   }
-  else if(realIsZero(psi) && realCompareGreaterThan(m, const_1)) {
-    real_t m_1;
-    cplx_t k, u, a, realPhi;
+  else if(realIsZero(psi) && realCompareGreaterThan(m, const_1) && (!realIsZero(&phiQuotient) || !_ellipticCarlsonReal(phi, m, realContext))) {
+    // For |phi| <= pi/2 and m sin^2(phi) <= 1 E is real, and the Carlson form below returns it where E from Z leaves an imaginary part. Beyond that E is complex.
+    cplx_t realPhi;
 
     realCopy(phi, &realPhi.Real);
     realSetZero(&realPhi.Imag);
-    // Check if the imaginary part is zero: am(F(φ+iψ|m)*sqrt(m)|1/m)
-    ellipticF(&realPhi, m, &u, realContext);
-    rcSqrt(m, &k, realContext);
-    realDivide(const_1, m, &m_1, realContext);
-    mulComplexComplex(&u, &k, &a, realContext);
-    jacobiComplexAm(&a, &m_1, &a, realContext);
-
     _ellipticE_fromZeta(&realPhi, m, res, realContext);
-    if(realIsZero(&a.Imag)) {
-      realSetZero(&res->Imag);
-    }
   }
   else if(realIsZero(psi)) {
     real_t e;
@@ -1436,6 +1498,10 @@ void jacobiZeta(const cplx_t *amplitude, const real_t *m, cplx_t *res, realConte
   cplx_t reduced;
   bool_t   negative = realIsNegative(phi);
 
+  if(realIsSpecial(phi) || realIsSpecial(psi) || realIsSpecial(m)) {  // Z repeats with period pi in phi
+    _ellipticSpecialArguments(amplitude, m, false, res);
+    return;
+  }
   if(realIsZero(m)) {
     realSetZero(&res->Real);
     realSetZero(&res->Imag);

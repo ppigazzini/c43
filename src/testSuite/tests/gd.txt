@@ -144,6 +144,16 @@ Out: EC=0 FL_CPXRES=1 FL_ASLIFT=1 RL=Cplx:"inf i 2" RX=Cplx:"-4.7123889803846898
 In:  AM=RAD RMODE=0 FL_SPCRES=1 FL_ASLIFT=0 FL_CPXRES=1 RX=Cplx:"-inf i 2"
 Out: EC=0 FL_CPXRES=1 FL_ASLIFT=1 RL=Cplx:"-inf i 2" RX=Cplx:"-1.570796326794896619231321691639751 i 0"
 
+; An infinite or NaN imaginary component leaves that branch unknown for a real component of +inf, which gives NaN; for -inf the limit is -pi/2 on every branch.
+In:  AM=RAD RMODE=0 FL_SPCRES=1 FL_ASLIFT=0 FL_CPXRES=1 RX=Cplx:"inf i inf"
+Out: EC=0 FL_CPXRES=1 FL_ASLIFT=1 RL=Cplx:"inf i inf" RX=Cplx:"NaN i NaN"
+
+In:  AM=RAD RMODE=0 FL_SPCRES=1 FL_ASLIFT=0 FL_CPXRES=1 RX=Cplx:"inf i NaN"
+Out: EC=0 FL_CPXRES=1 FL_ASLIFT=1 RL=Cplx:"inf i NaN" RX=Cplx:"NaN i NaN"
+
+In:  AM=RAD RMODE=0 FL_SPCRES=1 FL_ASLIFT=0 FL_CPXRES=1 RX=Cplx:"-inf i inf"
+Out: EC=0 FL_CPXRES=1 FL_ASLIFT=1 RL=Cplx:"-inf i inf" RX=Cplx:"-1.570796326794896619231321691639751 i 0"
+
 ; Both tiny rectangular components must survive the complex formula.
 Func: fnGd
 In:  RMODE=0 FL_ASLIFT=0 FL_CPXRES=1 RZ=Real:"1e140" RY=Cplx:"1e-100 i 2e-100" RX=Cplx:"1e-100 i 2e-100"

@@ -9,7 +9,7 @@ useful} in roughly half an hour. You will learn how to…
 \item back out of any menu
 \item do a first calculation
 \item read the display
-\item use a soft-key menu
+\item use a softkey menu
 \item call up the catalog
 \item avoid catastrophe
 \end{itemize}
@@ -85,7 +85,7 @@ so the multiplication picks up whatever was already in $Y$ instead
 (typically $0$, giving $0$ on a fresh stack).
 
 \begin{tip}
-Switch behaviours from \menu{MODE} or by toggling flag
+Switch behaviours from \menu{PREF} or by toggling flag
 \flag{eRPN}. The status bar will display \ann{8} or \ann{4} (according
 to \flag{SSIZE8}) in normal font when eRPN is on, inverted when
 classical RPN is on, provided the \flag{SBss} status-bar flag is set.
@@ -121,7 +121,7 @@ ENTER  & 6  &  &  &  \\
 stack is concerned nothing did: typing a number fills the
 \emph{number-input buffer} (NIM), and the stack is untouched until
 something commits it. \key{ENTER} is one such thing, and an operator is
-another --- which is why \texttt{4}~\cmdM{$\times$} is one row and not
+another --- which is why \texttt{4}~\cmd{$\times$} is one row and not
 two. The operator does both jobs at once: it commits the buffer exactly
 as \key{ENTER} would, lifting the typed value in and pushing the
 topmost register off the end of the stack, and then executes. Both
@@ -163,7 +163,7 @@ the fourth row possible. A percent command that consumed its base would
 need the price keyed a second time.
 
 \cmd{\%T} returns $X$ as a \emph{percentage of} $Y$ (also keeping
-$Y$). \cmdM{$\Delta$\%} returns the percentage change from $Y$ to $X$.
+$Y$). \cmd{$\Delta$\%} returns the percentage change from $Y$ to $X$.
 \cmd{\%MRR} computes the mean rate of return over $Z$ periods, with $Y$
 the start value and $X$ the end value. The full set lives in the
 \menu{FIN} menu.
@@ -178,7 +178,7 @@ state. There are three flavours, all in the \menu{I/O} menu:
 \item[\cmd{SAVE} / \cmd{LOAD}] write/read a single anonymous file
 \texttt{R47.sav} (or \texttt{C47.sav} on C47). \cmd{SAVE} requires a
 manual \cmd{LOAD} (or one of the category-specific loaders
-\cmdM{LOAD$\Sigma$}, \cmd{LOADP}, \cmd{LOADSS}, \cmd{LOADR},
+\cmd{LOAD$\Sigma$}, \cmd{LOADP}, \cmd{LOADSS}, \cmd{LOADR},
 \cmd{LOADV}) to restore.
 \item[\cmd{SAVEAUT}] writes \texttt{R47auto.sav}, which is loaded
 \emph{automatically} every time the firmware starts. This is your
@@ -225,7 +225,7 @@ bottom you see:
 USB, etc.\,---\,see \autoref{ch:statusbar});
 \item up to four lines of \emph{stack} contents (registers $X, Y, Z, T$
 by default; see \autoref{ch:stack});
-\item the current \emph{soft-key menu} along the bottom: up to three
+\item the current \emph{softkey menu} along the bottom: up to three
 rows of six labels mapped to \texttt{F1}--\texttt{F6} (unshifted on
 the bottom, f-shifted in the middle, g-shifted on top); pressing
 \fkey{} or \gkey{} underlines the active row.
@@ -300,15 +300,15 @@ not a session history. \cmd{UNDO} is most useful when you have just run a long
 calculation that did not produce the expected result and want to back
 up one step before figuring out what went wrong.
 
-\section{Soft-key menus, shift states, and pages}
+\section{Softkey menus, shift states, and pages}
 
-Most of the R47's expressive power lives in soft-key menus. A menu
-page shows up to three rows of six soft-key items --- the unshifted
+Most of the R47's expressive power lives in softkey menus. A menu
+page shows up to three rows of six softkey items --- the unshifted
 row on the bottom, the f-shifted row in the middle, the g-shifted
 row on top --- and \fkey{} or \gkey{} selects which row
 \key{F1}--\key{F6} addresses. All three rows are visible at once.
 On the C47 --- the bezel that comes with a DM42 or DM42n conversion ---
-the lighter labels printed above each soft key match the f- and
+the lighter labels printed above each softkey match the f- and
 g-shifted positions. The flag \flag{fg.FUL} (\texttt{SET}
 by default) underlines the entire active row to indicate the shift;
 \flag{fg.LIM} underlines the whole row too, but only when that row
@@ -388,13 +388,13 @@ quickest way to the third page.
 row offers \cmdmenu{FIX}, \cmdmenu{SCI}, \cmdmenu{ENG},
 \cmdmenu{UNIT}, \cmdmenu{SIG} and \cmdmenu{ALL}. \cmd{FIX} takes a
 digit count, so \cmdmenu{FIX}~\key{4} shows four decimals and displays
-$\pi$ as \texttt{3.141 6} --- the gap being the digit grouping you just
+$\pi$ as \shows{3.141\,6} --- the gap being the digit grouping you just
 chose. \cmd{SCI} is scientific, \cmd{ENG} engineering in powers of a
 thousand, and \cmd{ALL} every significant figure.
 
 \paragraph{The angle unit, before any trigonometry.} \gkey{TRG} opens
 with \cmdmenu{DEG}, \cmdmenu{RAD} and \cmdmenu{GRAD} on its first three
-soft-keys. The small circle beside each label is filled on the one in
+softkeys. The small circle beside each label is filled on the one in
 force. It matters immediately: in degrees the sine of 30 is exactly one
 half.
 
@@ -404,10 +404,10 @@ the second page of \gkey{CLK} --- \cmdmenu{DMY}, \cmdmenu{MDY},
 of \fkey{PREF} switches between the eight-level stack you start with,
 \cmd{SSIZE8}, and the classic four-level \cmd{SSIZE4}. If you work in
 electronics and prefer $j$ for the imaginary unit, the shifted row of
-the second \fkey{DISP} page has \cmdmenuM{CPXⅈ} and \cmdmenuM{CPXⅉ}.
+the second \fkey{DISP} page has \cmdmenu{CPXⅈ} and \cmdmenu{CPXⅉ}.
 
 \begin{tip}
-A soft-key label with a line struck through it is a function that
+A softkey label with a line struck through it is a function that
 exists in the firmware family but not in the build you are running.
 The simulator strikes out \cmd{DMCP} and \cmd{ActUSB}, for instance,
 because both need real hardware.
@@ -441,12 +441,12 @@ Once you find a function in \cmd{CAT.FCNS}, there are two natural ways
 to use it:
 
 \begin{itemize}[leftmargin=*,nosep]
-\item Press the soft key (\key{F1}--\key{F6}) that highlights the
+\item Press the softkey (\key{F1}--\key{F6}) that highlights the
 function, with \fkey{} or \gkey{} first if the function sits on the
 f- or g-shifted row. The function runs once and the catalog closes.
 \item To assign the function for permanent reuse, press \gkey{ASN}
-\emph{before} opening \cmd{CAT.FCNS}: \gkey{ASN} $\to$
-\menu{CAT.FCNS} $\to$ softkey to pick the function $\to$ target
+\emph{before} opening \cmd{CAT.FCNS}: \gkey{ASN} {\to}
+\menu{CAT.FCNS} {\to} softkey to pick the function {\to} target
 key or soft-button. See \autoref{ch:assignment}.
 \end{itemize}
 
@@ -463,7 +463,7 @@ about it once.
 \item \emph{Math keys} --- the two rows above \key{ENTER}, plus
 \key{ENTER}, \key{x⇄y} and \key{CHS} themselves --- support a
 long-press cycle: hold and the calculator walks
-\texttt{unshifted~$\to$~f~$\to$~g~$\to$~NOP}, releasing as soon as the
+\texttt{unshifted~{\to}~f~{\to}~g~{\to}~NOP}, releasing as soon as the
 desired step appears. This means you can reach the f-shifted function
 without using the shift key, menus included: \lkey{CHS} opens
 \menu{MODE} on the C47 and \menu{DISP} on the R47. \key{EEX} and \key{$\leftarrow$} do not cycle, and neither do the
@@ -545,7 +545,7 @@ behind it:
 \begin{description}[style=nextline,leftmargin=*]
 \item[Complex numbers are first-class.] \fkey{COMPLEX} assembles the
 two values on the stack into one. \texttt{0.5} \key{ENTER}
-\texttt{0.75} \fkey{COMPLEX} gives $0.5 + 0.75\mathrm{i}$, and every
+\texttt{0.75} \fkey{COMPLEX} gives \shows{0.5 + 0.75\mathrm{i}}, and every
 function that can take it will. \autoref{ch:complex-workflows}.
 \item[Equations are objects, not keystrokes.] \fkey{EQN} stores a
 formula under a name, then solves it for \emph{any} of its variables,

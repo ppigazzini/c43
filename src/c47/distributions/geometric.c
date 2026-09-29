@@ -168,6 +168,8 @@
     }
   }
 
+  static bool_t qfDiscreteBelow(uint16_t dist, const real_t *r, const real_t *p, const real_t *i, const real_t *j, const real_t *k);
+
   void WP34S_Qf_Geom(const real_t *x, const real_t *p0, real_t *res, realContext_t *realContext) {
     real_t p, q;
 
@@ -189,10 +191,17 @@
     realDivide(&p, &q, &p, realContext);
     realSubtract(&p, const_1, &p, realContext);
     realToIntegralValue(&p, &p, DEC_ROUND_FLOOR, realContext);
-    WP34S_qf_discrete_final(QF_DISCRETE_CDF_GEOMETRIC, &p, x, p0, NULL, NULL, res, realContext);
+    if(qfDiscreteBelow(QF_DISCRETE_CDF_GEOMETRIC, &p, x, p0, NULL, NULL)) {  // the closed form is accurate to the context, so the quantile is its floor or the next integer
+      realAdd(&p, const_1, &p, realContext);
+    }
+    realCopy(&p, res);
   }
 
-  void WP34S_qf_discrete_final(uint16_t dist, const real_t *r, const real_t *p, const real_t *i, const real_t *j, const real_t *k, real_t *res, realContext_t *realContext) {
+  /********************************************//**
+   * \brief Returns true when the CDF of a discrete distribution at r is below p.
+   ***********************************************/
+  static bool_t qfDiscreteBelow(uint16_t dist, const real_t *r, const real_t *p, const real_t *i, const real_t *j, const real_t *k) {
+    realContext_t tieContext = ctxtReal51;
     real_t q;
 
     switch(dist) { // qf_discrete_cdf
@@ -203,12 +212,48 @@
       case QF_DISCRETE_CDF_HYPERGEOMETRIC: cdf_Hypergeometric2(r, i, j, k, &q, &ctxtReal75); break;
       default:                             realSetZero(&q);
     }
-    if(realCompareLessThan(&q, p)) {
-      realAdd(r, const_1, res, realContext);
+    // At an exact tie, such as L(0) = u = 1E-34 for NB(1, 1 - 1E-34), the CDF comes out up to about 1E-45 of u either side. Rounded to 43 digits a tie meets
+    // u, and the documented near-ties, 4E-40 below u, stay below.
+    tieContext.digits = 43;
+    realPlus(&q, &q, &tieContext);
+    return realCompareLessThan(&q, p);
+  }
+
+
+  void WP34S_qf_discrete_final(uint16_t dist, const real_t *r, const real_t *p, const real_t *i, const real_t *j, const real_t *k, real_t *res, realContext_t *realContext) {
+    real_t low, high, step;
+    real_t *nearEnd, *farEnd;
+    bool_t below;
+
+    // The quantile is the smallest integer whose CDF reaches p. farEnd moves from r, up when the CDF at r is below p and down otherwise, by a step that doubles until
+    // the CDF at farEnd crosses p, and nearEnd follows one position behind. The bracket from low to high is then halved, so a start d away costs about 2 log2(d) CDF
+    // evaluations. Where the integers are further apart than the step, as beyond 1E39 at 39 digits, a step that leaves the value unchanged ends the doubling and a
+    // midpoint outside the bracket ends the halving.
+    below = qfDiscreteBelow(dist, r, p, i, j, k);
+    nearEnd = below ? &low : &high;
+    farEnd = below ? &high : &low;
+    realCopy(below ? const_1 : const__1, &step);
+    realCopy(r, farEnd);
+    do {
+      realCopy(farEnd, nearEnd);
+      realAdd(nearEnd, &step, farEnd, realContext);
+      realAdd(&step, &step, &step, realContext);
+    } while(!realCompareEqual(&high, &low) && qfDiscreteBelow(dist, farEnd, p, i, j, k) == below);
+    while(true) {
+      realAdd(&low, &high, &step, realContext);
+      realMultiply(&step, const_1on2, &step, realContext);
+      realToIntegralValue(&step, &step, DEC_ROUND_FLOOR, realContext);
+      if(!realCompareGreaterThan(&step, &low) || !realCompareLessThan(&step, &high)) {
+        break;
+      }
+      if(qfDiscreteBelow(dist, &step, p, i, j, k)) {
+        realCopy(&step, &low);
+      }
+      else {
+        realCopy(&step, &high);
+      }
     }
-    else { // qf_discrere_out
-      realCopy(r, res);
-    }
+    realCopy(&high, res);
   }
 
 #endif // !OPTION_DIST_GEOM

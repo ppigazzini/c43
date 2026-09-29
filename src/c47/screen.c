@@ -7,6 +7,8 @@
 static void refreshRegisterLineRestoreT(void);
 static bool_t shiftGlyphOnScreen = false;                        // set where the f or g glyph is drawn, cleared where it is taken off
 static bool_t functionNameOnScreen = false;                      // set where showFunctionName puts a name up, cleared where hideFunctionName takes it down
+static bool_t xxfnActive   = false;                              // XXFNMODEACTIVE, worked out once a refresh instead of at each of its sites
+static bool_t xxfnOnScreen = false;                              // set where the two XFN rows are drawn over the T line, cleared where that line is redrawn without them
 static void _refreshPemScreen(void);
 
 
@@ -771,9 +773,11 @@ void execTimerApp(uint16_t timerType) {
   }
 
   /* Function name, drawn straight to the LCD. */
-  static void drawFuncName(const char *str) {
+  void drawFuncName(const char *str) {
     uint16_t xStart = funcNameOffset_x;
     uint16_t y = FUNC_FRAME_Y;
+    const glyph_t *ellipsis = standardFont.glyphs + findGlyphExact(&standardFont, charCodeFromString(STD_ELLIPSIS, NULL));
+    uint16_t xLimit = SCREEN_WIDTH - FUNC_FRAME_MARGIN - ellipsis->colsBeforeGlyph - ellipsis->colsGlyph;   // an ellipsis starting at or before this fits in the box
 
     if(y + STANDARD_FONT_HEIGHT >= SCREEN_HEIGHT) {           // the bottom row of the box is the one that has to fit, not the top row
       return;
@@ -790,6 +794,11 @@ void execTimerApp(uint16_t timerType) {
         }
         const glyph_t *glyph = standardFont.glyphs + glyphId;
         uint16_t advance = glyph->colsBeforeGlyph + glyph->colsGlyph + glyph->colsAfterGlyph;
+        if(xPos + advance > xLimit) {                        // no room for this glyph and an ellipsis after it: the ellipsis goes here and ends the name
+          glyph = ellipsis;
+          advance = glyph->colsBeforeGlyph + glyph->colsGlyph + glyph->colsAfterGlyph;
+          offset = stringByteLength(str);
+        }
         int16_t row     = yRel - 1 - glyph->rowsAboveGlyph;
 
         lineSetWhiteRange(xPos, xPos + advance);
@@ -823,6 +832,7 @@ void execTimerApp(uint16_t timerType) {
       }
       lineFlush();
     }
+    functionNameOnScreen = true;
   }
 
 
@@ -1165,7 +1175,7 @@ void execTimerApp(uint16_t timerType) {
         if(calcMode == CM_NORMAL && programRunStop == PGM_STOPPED && (isArrowUp(currentKeyCode))) {
           aimBuffer[0] = 0;
           fnSkip(0);
-          refreshRegisterLine(REGISTER_T);
+          hideFunctionName();
           if(JM_auto_longpress_enabled == ITM_NOP) {
             FN_timeouts_in_progress = false;
             fnTimerStop(TO_FN_LONG);
@@ -1174,7 +1184,7 @@ void execTimerApp(uint16_t timerType) {
         }
         else if(calcMode == CM_NORMAL && programRunStop == PGM_SINGLE_STEP && (isArrowDown(currentKeyCode))) {
           programRunStop = PGM_STOPPED;
-          refreshRegisterLine(REGISTER_T);
+          hideFunctionName();
           if(JM_auto_longpress_enabled == ITM_NOP) {
             FN_timeouts_in_progress = false;
             fnTimerStop(TO_FN_LONG);
@@ -1182,7 +1192,7 @@ void execTimerApp(uint16_t timerType) {
           }
         }
         else if(calcMode == CM_NORMAL && (programRunStop == PGM_STOPPED || programRunStop == PGM_SINGLE_STEP) && currentKeyCode == 35) { //R/S
-          refreshRegisterLine(REGISTER_T);
+          hideFunctionName();
           lastKeyItemDetermined = 0;
           if(JM_auto_longpress_enabled == ITM_NOP) {
             FN_timeouts_in_progress = false;
@@ -2311,7 +2321,6 @@ return res;
         _lcdRefresh();
       }
       drawFuncName(functionName);
-      functionNameOnScreen = true;
     }
     if(temporaryInformation != TI_NO_INFO) {
       if(item != ITM_SNAP) {            //SNAP captures the screen as it stands, so the long press that runs it keeps the TI
@@ -3517,7 +3526,7 @@ static void displayLRtemporaryInformation(char *prefix1, char *prefix2, char *pr
         fnDisplayStack(3);
       }
     } else {
-      if(XXFNMODEACTIVE) {
+      if(xxfnActive) {
         fnDisplayStack(3);
       }
     }
@@ -3999,7 +4008,7 @@ static void displayLRtemporaryInformation(char *prefix1, char *prefix2, char *pr
         }
 
         // XXFN DISPLAY
-        if(origRegist == REGISTER_X && XXFNMODEACTIVE) {
+        if(origRegist == REGISTER_X && xxfnActive) {
           int tmpY = Y_POSITION_OF_REGISTER_X_LINE - REGISTER_LINE_HEIGHT*(REGISTER_T - REGISTER_X);
 
           angularMode_t angle;
@@ -4038,6 +4047,7 @@ static void displayLRtemporaryInformation(char *prefix1, char *prefix2, char *pr
           displayFormatDigits = savedDisplayFormatDigits;
           drawSinglePixelFullWidthLine(Y_POSITION_OF_REGISTER_Z_LINE - 2);
           fnDisplayStack(3);
+          xxfnOnScreen = true;
         }
 
 
@@ -5661,7 +5671,7 @@ static void displayLRtemporaryInformation(char *prefix1, char *prefix2, char *pr
       }
     }
 
-    if(getRegisterDataType(REGISTER_X) == dtReal34Matrix || getRegisterDataType(REGISTER_X) == dtComplex34Matrix || calcMode == CM_MIM || distModeActive || BASEMODEACTIVE || XXFNMODEACTIVE) {
+    if(getRegisterDataType(REGISTER_X) == dtReal34Matrix || getRegisterDataType(REGISTER_X) == dtComplex34Matrix || calcMode == CM_MIM || distModeActive || BASEMODEACTIVE || xxfnActive) {
       displayStack = origDisplayStack;
     }
   }
@@ -6075,6 +6085,11 @@ static void displayLRtemporaryInformation(char *prefix1, char *prefix2, char *pr
           }
         }
 
+        if(xxfnOnScreen && !xxfnActive) {
+          xxfnOnScreen = false;
+          refreshRegisterLine(REGISTER_T);                                             // the XFN rows and their line are drawn over the T line, and leaving the menu redraws nothing there
+        }
+
         if(BASEMODEACTIVE) {
           showFracMode();
 //          screenUpdatingMode &= ~SCRUPD_MANUAL_STATUSBAR;
@@ -6271,6 +6286,7 @@ static void displayLRtemporaryInformation(char *prefix1, char *prefix2, char *pr
 
   void refreshScreen(uint16_t source) {
     updateShiftOnTline();             // LOADST, a reset and UNDO put the flags back without going through setSystemFlag
+    xxfnActive = XXFNMODEACTIVE;
     screenHoldsDrawnPixels = false;   // this repaint is what destroys anything CLLCD, PIXEL, POINT or AGRAPH drew
                               #if defined(ANALYSE_REFRESH)
                                 print_caller(NULL);

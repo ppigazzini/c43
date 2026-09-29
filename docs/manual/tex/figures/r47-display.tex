@@ -18,7 +18,7 @@
 \node[box,sb,minimum width=\W cm,minimum height=0.55cm,
       anchor=north west] (sbar) at (screen.north west) {};
 \node[anchor=west,inner sep=2pt] at ([xshift=2pt]sbar.west)
-    {\scriptsize\ttfamily 2026-05-02\ \ 12:34\ \ \(\angle\)\textdegree\ \ 64:2\ \ 8\ \ \(\Box\)};
+    {\scriptsize\ttfamily 2026-05-02\ \ 12:34\ \ \(\measuredangle\)\textdegree\ \ 64:2\ \ 8\ \ \(\Box\)};
 
 % stack lines (4 of them, with X at the bottom)
 \foreach \i/\name/\val in {1/T:/0., 2/Z:/0., 3/Y:/0., 4/X:/0.} {
@@ -34,9 +34,9 @@
        {\ttfamily \val};
 }
 
-% soft-key menu (one row, 6 cells)
+% softkey menu (one row, 6 cells)
 \pgfmathsetmacro{\menuY}{\H - 0.55 - 4*0.85 - 0.6}
-% Vertical middle of the soft-key row, as a named coordinate. The
+% Vertical middle of the softkey row, as a named coordinate. The
 % right-hand label below aligns to it via `|-`, which needs a node or
 % coordinate name on its right: a braced coordinate literal inside the
 % shifted form `([...]a|-{(x,y)})` is mis-parsed by TikZ, which then
@@ -57,6 +57,6 @@
 \node[anchor=west,font=\footnotesize] at ([xshift=4pt,yshift=-1.6cm]screen.north east)
     {\textit{stack: T, Z, Y, X}};
 \node[anchor=west,font=\footnotesize] at ([xshift=4pt]screen.south east|-menurow)
-    {\textit{soft-keys F1..F6}};
+    {\textit{softkeys F1..F6}};
 
 \end{tikzpicture}

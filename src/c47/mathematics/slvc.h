@@ -37,6 +37,14 @@
    */
   void solveCubicEquation(const cplx_t *c2, const cplx_t *c1, const cplx_t *c0, cplx_t *r, cplx_t *x1, cplx_t *x2, cplx_t *x3, realContext_t *realContext);
 
+  /**
+   * Whether every root of a x^3 + b x^2 + c x + d = 0 with real coefficients is real, from the sign of the discriminant formed without dividing by a, which for a = 0
+   * is b^2 times the discriminant of b x^2 + c x + d. A discriminant unresolvedDigits orders below the sum of its terms counts as zero: realContext has 159
+   * digits, and the rounding of the terms and of their sum stays within about 1E-157 of that sum, which 156 covers. For finite coefficients D is also written to
+   * discriminantOut unless it is NULL.
+   */
+  bool_t realCubicHasOnlyRealRoots(const real_t *a, const real_t *b, const real_t *c, const real_t *d, int32_t unresolvedDigits, real_t *discriminantOut, realContext_t *realContext);
+
   void solveCubicEquation159(const cplx159_t *c2, const cplx159_t *c1, const cplx159_t *c0, cplx159_t *r, cplx159_t *x1, cplx159_t *x2, cplx159_t *x3, realContext_t *realContext);
 
 #endif // !SLVC_H
