@@ -700,11 +700,15 @@ void solveCubic(const real_t *aReal, const real_t *aImag, const real_t *bReal, c
   realPlus(x3r, x3Real, &ctxtReal39);
   realPlus(x3i, x3Imag, &ctxtReal39);
 #else // OPTION_CUBIC_159
-  real_t br, bi, cr, ci, dr, di;
-  divComplexComplex(bReal, bImag, aReal, aImag, &br, &bi, &ctxtReal75);
-  divComplexComplex(cReal, cImag, aReal, aImag, &cr, &ci, &ctxtReal75);
-  divComplexComplex(dReal, dImag, aReal, aImag, &dr, &di, &ctxtReal75);
-  solveCubicEquation(&br, &bi, &cr, &ci, &dr, &di, rReal, rImag, x1Real, x1Imag, x2Real, x2Imag, x3Real, x3Imag, &ctxtReal75);
+  // y = a x gives y^3 + b y^2 + a c y + a^2 d, whose coefficients stay exact where those of x^3 + b/a x^2 + c/a x + d/a are rounded
+  real_t cr, ci, dr, di;
+  mulComplexComplex(cReal, cImag, aReal, aImag, &cr, &ci, &ctxtReal75);
+  mulComplexComplex(dReal, dImag, aReal, aImag, &dr, &di, &ctxtReal75);
+  mulComplexComplex(&dr, &di, aReal, aImag, &dr, &di, &ctxtReal75);
+  solveCubicEquation(bReal, bImag, &cr, &ci, &dr, &di, rReal, rImag, x1Real, x1Imag, x2Real, x2Imag, x3Real, x3Imag, &ctxtReal75);
+  divComplexComplex(x1Real, x1Imag, aReal, aImag, x1Real, x1Imag, &ctxtReal75);
+  divComplexComplex(x2Real, x2Imag, aReal, aImag, x2Real, x2Imag, &ctxtReal75);
+  divComplexComplex(x3Real, x3Imag, aReal, aImag, x3Real, x3Imag, &ctxtReal75);
 #endif // OPTION_CUBIC_159
 }
 #endif // OPTION_SLVQ_SLVC
