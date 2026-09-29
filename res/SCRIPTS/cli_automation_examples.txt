@@ -31,6 +31,9 @@ Graphic screen (PIXEL / POINT / plot):
   ./t47 --exec 'cllcd; nim 240; chs; nim 300; pixel; snap'
   A screen the program drew is protected from snap's redraw, so both snap modes give an identical capture here. --snapskiprefresh changes nothing for PIXEL, POINT or
   a plot; it still matters for a screen nothing has painted, where it leaves the start-up splash in place.
+  A program that writes to the screen with PIXEL, POINT, AGRAPH or ATEXT can capture a snap: end it PAUSE 1 SNAP. PAUSE 00 repaints,
+  but a SNAP after it, or a SNAP with no pause at all, saves the screen from before the run. After PAUSE 1 both snap modes give the same capture. A snap after xeq
+  cannot do it, --snapskiprefresh included: the program's end repaints the stack, and xeq waits through a pause, so a program ending in PAUSE 99 never returns.
 
 Stat graph (SCATR / HISTOX / HISTOY): Σ+ the data, then plot. Either snap mode captures them:
   ./t47 --exec 'clΣ; nim 1; nim 1; xeq Σ+; nim 4; nim 2; xeq Σ+; nim 9; nim 3; xeq Σ+; nim 16; nim 4; xeq Σ+; nim 25; nim 5; xeq Σ+; xeq SCATR; snap'

@@ -102,10 +102,8 @@ since the appnotes have no index:
 |---|---|---|---|
 | `\cmd{X}` | `\texttt{X}` | `X` | catalog ∪ softmenu |
 | `\cmdi{KEY}{X}` | `\texttt{X}` | `KEY` | catalog ∪ softmenu |
-| `\cmdM{$…$}` | `\texttt{…}` | none (math-safe) | catalog ∪ softmenu |
 | `\cmdmenu{X}` | soft-key cap (`\mkey`) | `X (menu)` | softmenu only |
 | `\cmdmenui{KEY}{X}` | soft-key cap | `KEY (menu)` | softmenu only |
-| `\cmdmenuM{$…$}` | soft-key cap | none (math-safe) | softmenu only |
 
 The `M` forms exist only to suppress index emission for math-mode
 arguments, since the index cannot take `$…$` in a key.
@@ -148,7 +146,7 @@ decide how you write a name in the first place:
 * **Stacked markers**: the single codepoint written for a whole
   cluster on `Draw`, `cpxSlv`, `realSlv`, `∫`, `HOME` and `MyM`, are
   matched from the idioms the manual writes,
-  `\cmdM{cpxSlv$^x_y$}` and `\cmd{Draw\(_\mathrm{y}^\mathrm{x}\)}`.
+  `\cmd{cpxSlv$^x_y$}` and `\cmd{Draw\(_\mathrm{y}^\mathrm{x}\)}`.
   RefDB47 exports these as the literal ASCII cluster rejig uses
   (`Draw_y^x`), so without the translation the prose would have to
   contain the ASCII too.
@@ -189,7 +187,7 @@ The checker reports seven kinds of finding:
   `tools/refdb47-check-commands.py`. Informational only.
 * **GAP**: catalog name never referenced in any scanned chapter.
   Informational; the manual is a tutorial, not a complete catalogue.
-* **CANDIDATE** (`--strict-cmd` only): a `\cmd{}`/`\cmdM{}` whose
+* **CANDIDATE** (`--strict-cmd` only): a `\cmd{}` whose
   argument matches a softmenu name but no catalog name, i.e. it
   should probably be `\cmdmenu{}`. Off by default, because the
   lenient mode deliberately accepts the union.
@@ -201,6 +199,32 @@ counterpart). One standardised form per line, `#` for comments.
 `tools/flag-ignore.txt` for `\flag{}`. Three files on purpose:
 exempting a string as a menu or flag name must not also exempt it as a
 command name.
+
+### A finding is a question, not a verdict
+
+When the checker reports a name, two things can be wrong: the document
+or the checker. Its tables were written by hand, and a hand-written
+table has holes, so the second is as likely as the first.
+
+Before any prose changes, trace the name to the firmware and quote a
+path and line: `items.c` for what an item is called, `fonts.h` for what
+a glyph is, `defines.h` for a flag. If the source supports the prose,
+the **checker** is what changes.
+
+Do not settle it from `items.utf8.tsv`. That file is the decoded
+string, and the decode is lossy about intent: the firmware expresses
+"subscript" by picking a different codepoint, so a name that reads
+`ⅈ⊚` says nothing about whether the ring is lowered. `STD_SUB_SUN` in
+`fonts.h` does.
+
+One signal is worth watching. A round of corrections that changes
+several documents and no tool is suspect, because the tool is the part
+built by hand. On 2026-09-23 a round changed five chapters and nothing
+else, and one of the five was wrong: `\cmd{$\bm{i}_\odot$}` was
+flattened to `$\bm{i}\odot$` on the strength of the decoded string,
+against `items.c:3903`, which builds the name from `STD_op_i
+STD_SUB_SUN`. The contributor who reported it had the calculator in
+front of him.
 
 ### The flag namespace
 

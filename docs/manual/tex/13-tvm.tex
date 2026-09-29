@@ -4,7 +4,7 @@
 
 The R47/C47 TVM implementation follows the modern HP financial
 calculator conventions (closest in spirit to the HP\,30b: explicit
-\vr{PPER/a} and \vr{CPER/a}, separate \cmdM{EFF$\leftrightarrow$I/a}
+\vr{PPER/a} and \vr{CPER/a}, separate \cmd{EFF$\leftrightarrow$I/a}
 conversion, RPN-style register variables). It is mathematically
 identical to the HP\,12C and HP\,10bII+; apparent differences in
 results between calculators almost always stem from differing payment
@@ -16,15 +16,15 @@ timing or rate-entry conventions rather than from different formulas.
 \toprule
 \textbf{Variable} & \textbf{Meaning} \\
 \midrule
-\vr{NPPER}          & total number of payment periods (display: \texttt{n} in TVM menu) \\
-\vr{I\%/a}          & annual nominal interest rate, in percent (enter $7$ for $7\,\%$) \\
-\vr{i\%}            & nominal interest rate, in percent (enter $0.8$ for $0.8\,\%$) \\
-\cmd{PV}             & present value (principal today; sign $+$ for cash inflow) \\
-\cmd{PMT}            & payment per period \\
-\cmd{FV}             & future value (amount at end of term) \\
-\vr{CPER/a}         & compounding periods per year (default 12, monthly) \\
-\vr{PPER/a}         & payment periods per year (default 12) \\
-$p$                  & payment-timing flag, $0$ for end mode, $1$ for begin
+\vr{NPPER}  & total number of payment periods (the softkey shows \cmd{n}) \\
+\vr{I\%/a}  & annual nominal interest rate, in percent (enter $7$ for $7\,\%$) \\
+\vr{i\%}    & nominal interest rate, in percent (enter $0.8$ for $0.8\,\%$) \\
+\vr{PV}     & present value (principal today; sign $+$ for cash inflow) \\
+\vr{PMT}    & payment per period \\
+\vr{FV}     & future value (amount at end of term) \\
+\vr{CPER/a} & compounding periods per year (default 12, monthly) \\
+\vr{PPER/a} & payment periods per year (default 12) \\
+$p$         & payment-timing flag, $0$ for end mode, $1$ for begin
                        mode --- not a register but controlled by the
                        BEGIN/END toggle in the menu \\
 \bottomrule
@@ -123,13 +123,13 @@ are the same as also in the case of the HP30B and the HP12C.
 
 \begin{tabularx}{\textwidth}{lX}
 \toprule
-\textbf{Row} & \textbf{Soft keys} \\
+\textbf{Row} & \textbf{Softkeys} \\
 \midrule
-unshifted & \vr{n}, \vr{I\%/a}, \vr{PV}, \vr{PMT}, \vr{FV},
+unshifted & \vr{NPPER}, \vr{I\%/a}, \vr{PV}, \vr{PMT}, \vr{FV},
             \cmd{CLRTVM} \\
 f         & \cmd{SDIGS}, \vr{i\%}, \cmd{PmtBeg}, \vr{PPER/a},
             \vr{CPER/a}, \cmd{RSTTVM} \\
-g         & \cmdM{I$\to$EFF/a}, \cmdM{EFF$\to$I/a}, and
+g         & \cmd{I$\to$EFF/a}, \cmd{EFF$\to$I/a}, and
             \rmenu{AMORT} on the last key \\
 \bottomrule
 \end{tabularx}
@@ -141,7 +141,7 @@ work with. It is one of the six values \cmd{CLRTVM} zeroes.
 \subsection{Clearing: \cmd{CLRTVM} vs.\ \cmd{RSTTVM}}
 
 \cmd{CLRTVM} zeroes the six TVM variables and nothing else:
-\vr{n}, \vr{I\%/a}, \vr{i\%}, \vr{PV}, \vr{PMT}, \vr{FV}. Periods
+\vr{NPPER}, \vr{I\%/a}, \vr{i\%}, \vr{PV}, \vr{PMT}, \vr{FV}. Periods
 per year and the payment-timing flag are left as you set them, which
 is what you want between two problems on the same schedule.
 
@@ -189,9 +189,9 @@ A nominal annual rate compounded $n$ times a year is not the same as
 the effective annual rate. The conversions live in the menu:
 
 \begin{itemize}[leftmargin=*,nosep]
-\item \cmdM{I$\to$EFF/a}: convert the nominal rate in \vr{I\%/a} to
+\item \cmd{I$\to$EFF/a}: convert the nominal rate in \vr{I\%/a} to
 the effective annual rate; result appears in $X$ on the stack (\vr{I\%/a} is unchanged).
-\item \cmdM{EFF$\to$I/a}: the inverse.
+\item \cmd{EFF$\to$I/a}: the inverse.
 \end{itemize}
 
 Convert $6\,\%$ nominal monthly compounding to the effective annual
@@ -236,12 +236,12 @@ Useful sanity check (full schedule): $\Sigma\text{INT}(1{\to}N) +
 \Sigma\text{PRN}(1{\to}N) = \text{PMT} \cdot N$ and
 $\Sigma\text{PRN}(1{\to}N) = PV - FV$.
 
-\subsection*{Soft keys in the AMORT menu}
+\subsection*{Softkeys in the AMORT menu}
 
 \begin{itemize}[leftmargin=*,nosep]
 \item \cmd{P1}, \cmd{P2}: set the start and end period for the range.
-\item \cmdM{$\Sigma$INT}: cumulative interest paid in $[\cmd{P1}, \cmd{P2}]$.
-\item \cmdM{$\Sigma$PRN}: cumulative principal paid in $[\cmd{P1}, \cmd{P2}]$.
+\item \cmd{$\Sigma$INT}: cumulative interest paid in $[\cmd{P1}, \cmd{P2}]$.
+\item \cmd{$\Sigma$PRN}: cumulative principal paid in $[\cmd{P1}, \cmd{P2}]$.
 \item \cmd{BAL}: remaining balance after period \cmd{P2}.
 \item \cmd{NXTPER}: advance the range by its width (so $[1,12]$ becomes $[13,24]$).
 \item \cmd{HP12C}: when ticked, results are rounded as the HP\,12C
@@ -258,12 +258,12 @@ above:
 1 STO P1\quad 12 STO P2\quad $\Sigma$INT
 \end{quote}
 \noindent returns approximately $-1\,402.18$ (interest paid in
-months 1--12). \cmdM{$\Sigma$PRN} returns $-4\,397.66$ (principal
+months 1--12). \cmd{$\Sigma$PRN} returns $-4\,397.66$ (principal
 paid). \cmd{BAL} returns $20\,602.34$ (balance after month 12).
 \end{example}
 
 \noindent Press \cmd{NXTPER} to roll forward to months 13--24, then
-\cmdM{$\Sigma$INT}, \cmdM{$\Sigma$PRN}, \cmd{BAL} for the second year.
+\cmd{$\Sigma$INT}, \cmd{$\Sigma$PRN}, \cmd{BAL} for the second year.
 
 \paragraph{Mortgage example.} \$180\,000 at 7.75\,\% p.a.,
 30 years, monthly payments:
@@ -279,7 +279,7 @@ Interest and principal paid in the first year:
 \begin{quote}\ttfamily
 1 STO P1\quad 12 STO P2\quad $\Sigma$INT
 \end{quote}
-\noindent $\to -13\,894.66$. \cmdM{$\Sigma$PRN} $\to -1\,579.82$.
+\noindent $\to -13\,894.66$. \cmd{$\Sigma$PRN} $\to -1\,579.82$.
 \cmd{BAL} $\to 178\,420.18$.
 \end{example}
 
@@ -368,7 +368,7 @@ Net-present-value, internal-rate-of-return and modified-IRR verbs
 (\cmd{NPV} / \cmd{IRR} / \cmd{MIRR}) do not exist in the current
 firmware. Until \cmd{CASHFL} is populated, irregular cash-flow
 problems --- e.g.\ the HP\,10bII+ tutorial Examples 8--10
-(uneven cash-flow sets) --- have to be scripted manually --- e.g.\ \cmdM{$\sum_n$} over a
+(uneven cash-flow sets) --- have to be scripted manually --- e.g.\ \cmd{∑⒩} over a
 register-stored sequence of cash flows for present-value sums,
 and the level-payment TVM machinery (this chapter) for everything
 that fits the constant-payment model.

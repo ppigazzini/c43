@@ -39,20 +39,24 @@ draws a placeholder frame.
 
 ## Writing conventions in one minute
 
-Three of the four rules that catch first-time contributors are shared
+Four of the five rules that catch first-time contributors are shared
 with the application notes and live in
 [`docs/authoring.md`](../authoring.md): verify every claim against a
 source, name what the calculator shows with the naming macros rather
-than `\texttt{}`, and write British English with `\enquote{…}` for
-quoted prose. Read that file first.
+than `\texttt{}`, write British English with `\enquote{…}` for
+quoted prose, and write softkey as one word. Read that file first.
 
-The fourth is the manual's own:
+The fifth is the manual's own:
 
 **RPN programs round-trip through `rejig`.** Use
 `\begin{rpncode}…\end{rpncode}` for inline listings; for runnable
 worked-example programs, put the source under
 `tex/programs/<NAME>/program.tex` + `meta.toml` and `\input` via
 `\rpnprogram{NAME}`. See *Using `\rpnprogram`* below.
+
+The softkey rule has one exception in this file: the VAR-CMD message of
+`make refdb47-check-commands`, quoted further down. The checker prints
+soft key, so the quote says soft key until the checker's message is changed.
 
 ## The markup defined in `C47_R47_calc.tex`
 
@@ -81,12 +85,10 @@ How things *look* is the next section.
 | macro | for | renders | indexed |
 |---|---|---|---|
 | `\cmd{X}` | catalog / PEM / program name | `X` in mono | `X` |
-| `\cmdM{$…$}` | the same, when the name contains maths | `…` in mono | no |
-| `\cmdmenu{X}` | on-screen soft-key label | soft-key cap | `X (menu)` |
-| `\cmdmenuM{$…$}` | the same, when it contains maths | soft-key cap | no |
-| `\cmdmenui{KEY}{X}` | the same, filed under `KEY` instead of `X` | soft-key cap | `KEY (menu)` |
+| `\cmdmenu{X}` | on-screen softkey label | softkey cap | `X (menu)` |
+| `\cmdmenui{KEY}{X}` | the same, filed under `KEY` instead of `X` | softkey cap | `KEY (menu)` |
 | `\menu{NAME}` | a menu | `[NAME]` | `NAME (menu)` |
-| `\menuat{NAME}{SLOT}` | a menu, and a soft-key *within* it | `[NAME] SLOT` | `NAME (menu)` |
+| `\menuat{NAME}{SLOT}` | a menu, and a softkey *within* it | `[NAME] SLOT` | `NAME (menu)` |
 | `\menui{KEY}{NAME}` | a menu, filed under `KEY` instead of `NAME` | `[NAME]` | `KEY (menu)` |
 | `\menuati{KEY}{NAME}{SLOT}` | the same, with a slot | `[NAME] SLOT` | `KEY (menu)` |
 | `\flag{X}` | a flag name | `X` in mono | no |
@@ -94,9 +96,24 @@ How things *look* is the next section.
 | `\ann{X}` | a status-bar annunciator | `X` bold mono | no |
 | `\R{n}` | numbered register | `Rn` | no |
 
-The `M` variants exist because `makeindex` reads `commands.idx` back
-in text mode, where a `$` breaks the build — so those names skip the
-index instead.
+There is no `M` variant any more. `\cmdM`, `\cmdmenuM` and `\menuM`
+were removed in 2026-09. They existed for a name set as maths and never
+wrote an index entry, on the belief that an index key cannot contain
+`$…$`. It can: `\index` writes its argument as plain text and
+`makeindex` sorts it as a string, and entries such as
+`Re$\rightleftarrows $Im` were in `commands.idx` the whole time. What
+breaks is the four characters `makeindex` reserves, `@ | ! "`, and a
+macro expanding into one of them. Only `\sum` and `\prod` did, and
+those four names are written as the characters the firmware shows.
+
+The M forms cost 225 command names their index entry, among them
+`CLΣ`, `nΣ`, `ΣPRN`, `∫fd`, `V→EQ`, `Γ(x)`, `ζ(x)`, `W⁻¹` and
+`cpxSlv_y^x`. Removing them added 528 entries. If a name will not file
+under itself, `\cmdi` gives it a key; dropping it from the index is not
+the answer.
+
+A broken key is reported in `tex/commands.ilg`, never in the LaTeX log,
+so read that file after a build that touches the index.
 
 The `i` variants take an index key as their first argument, for names
 `makeindex` cannot file under themselves. Three reasons occur here:
@@ -110,8 +127,45 @@ The `i` variants take an index key as their first argument, for names
 The first argument is a sort key, never a second name. Reach for these
 only where the plain form files wrongly.
 
+A section title needs nothing extra. `C47_R47_calc.tex` tells `hyperref`
+what each naming macro means in a PDF bookmark, so `\section{... \cmd{SHOW}}`
+gives the bookmark "... SHOW" on its own. `\texorpdfstring` at the call
+site is not needed.
+
+#### Which font a calculator character gets
+
+Write the character the calculator shows and nothing else. The choice
+of face is made once, in `c47glyphs.sty`, by one rule: **a maths command
+whose codepoint is the same one the firmware uses wins, otherwise the
+calculator's own font supplies the character.** So a chapter writes `ℝ?`,
+not `$\mathbb{R}$?`, and both come out identical.
+
+Four groups keep the calculator font although a maths command exists,
+and the package states why at each of them: the large operators `∑` and
+`∫`, because `\sum` and `\int` set at operator size in running text and
+expand into a name with `@` in it; the arrows, because `\to` and its
+family are maths relations and add space the calculator does not show;
+the Greek letters, because the maths forms are italic and the
+calculator's are upright; and `ⅅ ⅇ ⅈ ⅉ ℸ`, which no maths font we pair
+with has at all, or has under a different picture.
+
+**Check rejig before substituting anything.** `charset.go`'s
+`unicodeExtensions` lists 207 codepoints where the C47 paints something
+other than what Unicode names the slot, and 20 of the glyphs routed to
+the calculator font are among them. Where a codepoint appears there, no
+other font can stand in for it, however close it looks. The time marker
+is the case that taught us: `0x2138: {C47: "time type", Unicode: "dalet
+symbol"}`, so the C47 draws a T and `\daleth` draws a dalet. The
+codepoint is right either way; only the calculator font paints it
+right.
+
+Two traps this rule avoids. `\mathbb{D}` is U+1D53B and `\mathbb{T}` is
+U+1D54B, while the calculator shows `ⅅ` U+2145 and `ℸ` U+2138, so
+neither is the right character for the date and time markers. And
+`\bm{i}` is a bold italic `i`, not the `ⅈ` U+2148 the calculator draws.
+
 One more is on its way and deliberately absent here. `\rmenu`, with
-`\frmenu` and `\grmenu`, draws a soft key that opens a menu the way
+`\frmenu` and `\grmenu`, draws a softkey that opens a menu the way
 the display draws it, in reverse video, where `\cmdmenu` draws the
 outlined cap of a key that runs a function. The application notes have
 had it since AN0007; the manual reaches it through c43 !1879, where
@@ -127,23 +181,23 @@ Two rules do most of the work:
 
   ```latex
   assign it with \cmdmenu{ASN}       % display; catalog name is ASSIGN
-  All menus, used by \cmd{ASSIGN}.   % catalog; soft-key reads ASN
+  All menus, used by \cmd{ASSIGN}.   % catalog; softkey reads ASN
   \cmd{M.FIND} (rendered as \cmdmenu{FIND} in the soft-menu)
   ```
 
   A variable is not a command, however command-like it looks. The
   \autoref-able example is ch.15: `\vr{Mat\_A}` is the variable
-  \cmd{SIM\_EQ} reads, and `\cmdmenu{Mat A}` is the soft-key you press
+  \cmd{SIM\_EQ} reads, and `\cmdmenu{Mat A}` is the softkey you press
   to edit it — same thing, two names, and neither is `MATA`, which is
   only the C identifier.
 
-* **The `M` variants only drop the index entry.** Take one when the
-  name contains maths, for whichever macro you would have used anyway:
+* **Maths in a name needs no special macro.** Use the one the name
+  calls for and put the maths in its argument:
 
   ```latex
-  \cmdM{$\to$POLAR}                          % \cmd + maths
-  \cmdmenu{[A]} and \cmdmenuM{[A$^{-1}$]}    % \cmdmenu + maths
-  \cmdM{W$_p$}, \cmdM{k$_B$}, \cmdM{r$_{Bohr}$}   % sub/superscripts
+  \cmd{$\to$POLAR}                           % a catalog name
+  \cmdmenu{[A]} and \cmdmenu{[A$^{-1}$]}     % softkey labels
+  \cmd{W$_p$}, \cmd{k$_B$}, \cmd{r$_{Bohr}$}    % sub/superscripts
   ```
 
   Write sub- and superscripts the ordinary LaTeX way, in either case.
@@ -152,7 +206,29 @@ Two rules do most of the work:
   the right one, so there is never a reason to drop to plain `\texttt`
   and lose the index entry. The stacked markers on `Draw`, `cpxSlv`,
   `realSlv`, `HOME` and `MyM` work the same way — write
-  `\cmdM{cpxSlv$^x_y$}` or `\cmd{Draw\(_\mathrm{y}^\mathrm{x}\)}`.
+  `\cmd{cpxSlv$^x_y$}` or `\cmd{Draw\(_\mathrm{y}^\mathrm{x}\)}`.
+
+* **A variable with a value takes `\vr[V]{NAME}`.** The macro sets the
+  `=` as a maths relation, so the spacing comes from TeX and every site
+  reads the same. The value is in the same face as the name, and it can
+  be a name of its own:
+
+  ```latex
+  \vr{D.MAX}              % D.MAX
+  \vr[64]{D.MAX}          % D.MAX = 64
+  \vr[\cmd{RAD}]{ADM}     % ADM = RAD
+  ```
+
+  The checker reads both arguments, so a name inside the brackets is
+  validated like any other.
+
+* **A double-struck capital follows the text around it.** `ℝ`, `ℂ` and
+  `ℤ` are set from the maths font, which takes its size from the
+  document and not from the font beside it, so inside `\cmd{}` they
+  came out a fifth taller than the mono letters they sat with. The
+  routing in `c47glyphs.sty` now measures the current capital and sets
+  them to match, which is what the calculator font's own `ⅅ` and `ⅈ`
+  already did. Write the character, the size follows.
 
 * **Name a menu the way the display does.** RefDB47's `menu.name` is
   the C array identifier from `softmenus.c`, and **35 of the 140
@@ -166,7 +242,21 @@ Two rules do most of the work:
   \menu{Misc:}    % the colon really is part of the label
   ```
 
-  Naming a menu alone is `\menu`; naming a soft-key **inside** it —
+  A menu can appear under **two** names, and both are right. The soft
+  key shows the short one, CATALOG and the program editor show the full
+  one:
+
+  ```latex
+  \menu{MyM}      % what the softkey shows
+  \menu{MyMenu}   % what CATALOG and the program editor show
+  ```
+
+  Ten menus differ between the two, among them `Ellipt`/`ELLIPT` and
+  `Orthog`/`ORTHOG`. The check accepts either spelling and prints a
+  count per menu, so a chapter can be kept consistent with the chapters
+  beside it.
+
+  Naming a menu alone is `\menu`; naming a softkey **inside** it —
   not the key that opens it — is `\menuat`:
 
   ```latex
@@ -315,14 +405,14 @@ Two renderings exist:
 
 `\keystyle` picks *whether* keys are drawn; `\keyshape` picks *how*.
 
-`\fmkey{X}`, `\gmkey{X}` and `\lkey{X}` — a shifted soft key and a long
+`\fmkey{X}`, `\gmkey{X}` and `\lkey{X}` — a shifted softkey and a long
 press — come with v1.0 from the application notes, which had them
 first. No chapter uses them yet; until `c47design.sty` draws them they
 render in the shared file's plain fallback.
 
-Soft-key (display) labels get their own cap: `\cmdmenu{X}` renders as a
+Softkey (display) labels get their own cap: `\cmdmenu{X}` renders as a
 grey-washed box under `caps`, so a keystroke sequence reads consistently
-while still distinguishing "press this key" from "this soft-key is
+while still distinguishing "press this key" from "this softkey is
 labelled X". `\cmd{}` stays plain in both styles — it names a catalog
 identifier, not something on the display.
 
@@ -459,6 +549,42 @@ recognised argument shape rescues it either. Typo or rename. Exits 1.
 UNKNOWN  tex/06-tagging.tex:308  \cmd{CONV\_hp} → 'CONV_hp'  did you mean CONV?
 ```
 
+**VAR-CMD** — the argument is the command name, not the variable. A
+reserved variable has two names: the softkey that starts the solver
+for that quantity, and the name a program stores to. `STO 'NPPER'`
+reaches the TVM period count, `STO 'n'` makes a variable of the
+reader's own, and the firmware translates only when the key is pressed.
+refdb47 exports both in `variables.utf8.tsv`. Exits 1.
+
+```
+VAR-CMD  tex/13-tvm.tex:19  \vr{n} → 'n'
+         that is the command name, the soft key that starts the solver.
+         The variable is 'NPPER' …
+```
+
+**VAR-NEAR** — a `\vr{}` argument close to a reserved variable without
+being one. A variable name the author chose (`tmp`, `ctr`, `maxIter`)
+is never reported, since inventing one is the point of the macro. A
+name a letter or two from a firmware variable is either a typo or a
+long form no display shows, and the second case belongs in
+`tools/vr-ignore.txt` with its reason. Exits 1.
+
+```
+VAR-NEAR  tex/13-tvm.tex:20  \vr{I\%/a} → 'I%/a'
+          the firmware spells that variable 'I/a'. …
+```
+
+**RVAR** — the argument names a reserved variable, not a command.
+`D.MAX`, `ACC`, `↑Lim` and 13 more are storage locations the firmware
+marks `CAT_RVAR` in `items.c`, so `\cmd{}` is the wrong macro and
+`\vr{}` is the right one. A name a command also carries stays
+accepted, so `\cmd{X}` and `\cmd{A}` are untouched. Exits 1.
+
+```
+RVAR  tex/08-fractions.tex:9  \cmd{D.MAX} → 'D.MAX'
+      'D.MAX' is a reserved variable (CAT_RVAR in items.c) and no command; write \vr{D.MAX}
+```
+
 **MENU-ARRAY** — the commonest menu mistake, and a silent one: you
 named the `menu_FOO[]` array from `softmenus.c` instead of the label
 on the display. The PDF builds; the reader hunts for a string that is
@@ -522,6 +648,85 @@ A macro you need that the package does not have is a change to make in
 the c47 repository first. Anything genuinely local — `\R`, the
 `\menuimage` family, the index hooks — belongs in the preamble of
 `tex/C47_R47_calc.tex` instead.
+
+### `make check-index` — after a build, when the index matters
+
+makeindex reserves four characters: `@` separates a sort key from the
+text to print, `!` opens a sub-entry, `|` starts the page encapsulation
+and `"` quotes the next one. An index entry containing one of them
+unquoted fails in one of two ways, and neither appears in the LaTeX
+log.
+
+A second unquoted `@` makes makeindex drop the entry. The report goes
+to `tex/commands.ilg`, nothing else reads that file, and the build
+stays green with the command missing from the index.
+
+A single `@` is the normal sort-key syntax, so an entry with one is
+accepted even where nobody wrote it. Every amsmath operator expands to
+an internal name ending in `@`:
+
+```latex
+\cmd{$\int$AREA}   % \indexentry{$\DOTSI \intop \ilimits@ $AREA|hyperpage}
+```
+
+makeindex takes the first half as the sort key, prints the second, and
+`tex/commands.ind` gets a `$` with no partner. The next LaTeX run stops
+on it, latexmk reports "lualatex: gave an error in previous invocation
+of latexmk", and the real message sits 3600 lines into
+`C47_R47_calc.log`.
+
+```sh
+make pdf
+make check-index
+```
+
+The check names the entry, the page it came from and the macro behind
+the `@`. The cure is to give the sort key yourself, with `\cmdi{KEY}{X}`
+or `\cmds{KEY}{X}`.
+
+### `make diff` — the changes marked on the page
+
+A merge request reads as a list of diffs over LaTeX source. This is the
+other half of the picture: the document itself, with what goes shaded
+red and what comes shaded green, on the page where it lands.
+
+```sh
+make diff                      # master against your working tree
+make diff MERGE=<branch>       # what merging that branch changes
+make diff OLD=<rev> NEW=<rev>  # any two revisions
+make diff LTX=<path.ltx>       # an application note instead of the manual
+```
+
+`MERGE` is the merge-request view and the one to reach for. It test
+merges the branch onto `OLD` and compares `OLD` with the result, so the
+page shows what the document becomes. A diff against the merge base
+answers a different question, and answers it wrongly wherever master has
+moved in the same files since the branch forked.
+
+It writes `C47_R47_calc_Diff_Crop.pdf` beside the manual. Two things to know
+when reading it: tables come through unmarked, because latexdiff cannot
+mark up a `tabularx` row without losing it, and the diff carries no
+index, because it holds both revisions and so both sets of index keys.
+`../tools/latexdiff-build.py` states the rest of the reasoning at the top.
+
+Write maths as the page needs it, adjacent groups included: `$a$$b$`
+keeps maths from adding space where the calculator shows none. The diff
+build post-processes those into `$a${}$b$` in its own temporary copy —
+same rendering, and a form latexdiff can parse.
+
+`LTX` names an application note, which is built the way it publishes,
+by its own `build-note-100.sh` and the same crop, and lands in
+`docs/appnotes` under the note's published name with `_Diff_Crop` on
+it.
+
+CI runs both, so a reviewer does not have to. `docs-manual` builds the
+manual, its crop and the marked-up crop; `docs-appnotes` builds the
+marked-up crop of each note the branch changes, and of no other. Both
+compare against the merge request's target branch, or against the
+default branch on a branch with no merge request, and both are the
+artefacts of the pipeline. A release tag has nothing to compare
+against and gets the plain builds alone. `docs/tools/ci-diff.sh` is
+the whole of it.
 
 ### `make refdb47-check-stamp` — after a firmware bump
 

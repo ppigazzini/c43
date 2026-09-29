@@ -61,6 +61,6 @@ compare -metric AE /tmp/r.png screens/02-result.png null:
 32 EXIT        33 0        34 .         35 R/S      36 plus [space]
 ```
 
-`press @f` and `press @g` set the pending shift; `press F1`..`F6` press the soft keys. A longer
+`press @f` and `press @g` set the pending shift; `press F1`..`F6` press the softkeys. A longer
 sequence goes in a `.t47` script in this directory rather than on the command line, driven with
 `./c47 --reset --script myscript.t47`.
