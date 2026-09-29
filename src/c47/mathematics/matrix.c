@@ -6744,7 +6744,7 @@ static void sortEigenvalues(real_t *eig, uint16_t size, uint16_t begin_a, uint16
       realCopy(eig + 6, eig    );
       realCopy(eig + 7, eig + 1);
       realCopy(eig + 2, eig + 6);
-      realCopy(eig + 1, eig + 7);
+      realCopy(eig + 3, eig + 7);
     }
   }
   else {
