@@ -1380,8 +1380,8 @@
 #define ITM_1338                    1338 // General items / any items spare
 #define ITM_1339                    1339 // General items / any items spare
 #define ITM_ATEXT                   1340
-#define ITM_1341                    1341 // General items / any items spare (reserved: graphic primitives)
-#define ITM_1342                    1342 // General items / any items spare (reserved: graphic primitives)
+#define ITM_GET_GRFNT               1341
+#define ITM_SET_GRFNT               1342
 #define ITM_1343                    1343 // General items / any items spare (reserved: graphic primitives)
 #define ITM_1344                    1344 // General items / any items spare (reserved: graphic primitives)
 #define ITM_1345                    1345 // General items / any items spare (reserved: graphic primitives)

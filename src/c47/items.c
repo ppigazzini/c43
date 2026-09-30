@@ -1665,6 +1665,8 @@ bool_t isFunctionOldParam16(uint16_t func) {
   void fnSetGRAMOD                (uint16_t unusedButMandatoryParameter) {}
   void fnGetLPFCT                 (uint16_t unusedButMandatoryParameter) {}
   void fnSetLPFCT                 (uint16_t unusedButMandatoryParameter) {}
+  void fnGetGRFNT                 (uint16_t unusedButMandatoryParameter) {}
+  void fnSetGRFNT                 (uint16_t unusedButMandatoryParameter) {}
   void fnGetDPFCT                 (uint16_t unusedButMandatoryParameter) {}
   void fnSetDPFCT                 (uint16_t unusedButMandatoryParameter) {}
   void fnSetADM                   (uint16_t unusedButMandatoryParameter) {}
@@ -1859,6 +1861,16 @@ bool_t isFunctionOldParam16(uint16_t func) {
   #define ATX_FNCT           CAT_NONE
   #define ATX_TM             NOPARAM
 #endif //OPTION_ATEXT
+
+#if defined(OPTION_ATEXT_FONTS)
+  #define ATF_fnGetGRFNT     fnGetGRFNT
+  #define ATF_fnSetGRFNT     fnSetGRFNT
+  #define ATF_FNCT           CAT_FNCT
+#else //OPTION_ATEXT_FONTS
+  #define ATF_fnGetGRFNT     itemToBeCoded
+  #define ATF_fnSetGRFNT     itemToBeCoded
+  #define ATF_FNCT           CAT_NONE
+#endif //OPTION_ATEXT_FONTS
 
 #if defined(OPTION_LP_DP_TIMING)
   #define LPDP_fnGetLP       fnGetLPFCT
@@ -3271,8 +3283,8 @@ TO_QSPI const item_t indexOfItems[] = {
 /* 1338 */  { itemToBeCoded,                   NOPARAM,                     "1338",                                        "1338",                                        (0 << TAM_MAX_BITS) |     0, CAT_FREE | SLS_UNCHANGED | US_UNCHANGED | EIM_DISABLED | PTP_DISABLED     | HG_ENABLED         },
 /* 1339 */  { itemToBeCoded,                   NOPARAM,                     "1339",                                        "1339",                                        (0 << TAM_MAX_BITS) |     0, CAT_FREE | SLS_UNCHANGED | US_UNCHANGED | EIM_DISABLED | PTP_DISABLED     | HG_ENABLED         },
 /* 1340 */  { ATX_fnAText,                     ATX_TM,                      "ATEXT",                                       "ATEXT",                                       (0 << TAM_MAX_BITS) |    99, ATX_FNCT | SLS_ENABLED   | US_ENABLED   | EIM_DISABLED | PTP_REGISTER     | HG_ENABLED         },
-/* 1341 */  { itemToBeCoded,                   NOPARAM,                     "1341",                                        "1341",                                        (0 << TAM_MAX_BITS) |     0, CAT_FREE | SLS_UNCHANGED | US_UNCHANGED | EIM_DISABLED | PTP_DISABLED     | HG_ENABLED         },
-/* 1342 */  { itemToBeCoded,                   NOPARAM,                     "1342",                                        "1342",                                        (0 << TAM_MAX_BITS) |     0, CAT_FREE | SLS_UNCHANGED | US_UNCHANGED | EIM_DISABLED | PTP_DISABLED     | HG_ENABLED         },
+/* 1341 */  { ATF_fnGetGRFNT,                  NOPARAM,                     "GRFNT#",                                      "GRFNT#",                                      (0 << TAM_MAX_BITS) |     0, ATF_FNCT | SLS_ENABLED   | US_ENABLED   | EIM_DISABLED | PTP_NONE         | HG_ENABLED         | RESULT_IN_X },
+/* 1342 */  { ATF_fnSetGRFNT,                  REGISTER_X,                  "GRFNT",                                       "GRFNT",                                       (0 << TAM_MAX_BITS) |    99, ATF_FNCT | SLS_ENABLED   | US_ENABLED   | EIM_DISABLED | PTP_NONE         | HG_ENABLED         | RESULT_IN_X },
 /* 1343 */  { itemToBeCoded,                   NOPARAM,                     "1343",                                        "1343",                                        (0 << TAM_MAX_BITS) |     0, CAT_FREE | SLS_UNCHANGED | US_UNCHANGED | EIM_DISABLED | PTP_DISABLED     | HG_ENABLED         },
 /* 1344 */  { itemToBeCoded,                   NOPARAM,                     "1344",                                        "1344",                                        (0 << TAM_MAX_BITS) |     0, CAT_FREE | SLS_UNCHANGED | US_UNCHANGED | EIM_DISABLED | PTP_DISABLED     | HG_ENABLED         },
 /* 1345 */  { itemToBeCoded,                   NOPARAM,                     "1345",                                        "1345",                                        (0 << TAM_MAX_BITS) |     0, CAT_FREE | SLS_UNCHANGED | US_UNCHANGED | EIM_DISABLED | PTP_DISABLED     | HG_ENABLED         },
