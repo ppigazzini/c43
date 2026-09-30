@@ -668,6 +668,9 @@ static void doWP34S_SinCosTanTaylor(real_t* angle, bool* sinNeg, bool* cosNeg, b
       realSubtract(angle90, angle, angle, realContext); // 90° - angle  --> angle
       *swap = !(*swap);
     }
+    real_t thirty;
+    int32ToReal(30, &thirty);
+    const bool_t angle30 = (angularMode == amDegree && realCompareEqual(angle, &thirty));   // exactly 30°: its sine is 1/2
     if(angularMode != amRadian) {
       convertAngleFromTo(angle, angularMode, amRadian, realContext);
     }
@@ -682,6 +685,10 @@ static void doWP34S_SinCosTanTaylor(real_t* angle, bool* sinNeg, bool* cosNeg, b
     #endif // OPTION_XFN_1000
     {
       C47_WP34S_SinCosTanTaylor_temp75(angle, *swap, (*swap) ? cosOut : sinOut, (*swap) ? sinOut : cosOut, tanOut, realContext); // angle in radian
+    }
+    real_t *sinOfAngle = (*swap) ? cosOut : sinOut;
+    if(angle30 && sinOfAngle != NULL) {
+      realCopy(const_1on2, sinOfAngle);
     }
   }
 
