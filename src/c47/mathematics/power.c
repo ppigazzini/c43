@@ -213,6 +213,13 @@ static void powReal(void) {
     return;
   }
 
+  if((realCompareEqual(&x, const_1on2) || realCompareEqual(&x, const_1on4))
+     && rootRegisterToReal34(REGISTER_Y, realCompareEqual(&x, const_1on2) ? 2u : 4u, false, &exactResult)) {   // y^(1/n) is the n-th root of y, rounded once
+    reallocateRegister(REGISTER_X, dtReal34, REAL34_SIZE_IN_BLOCKS, amNone);
+    real34Copy(&exactResult, REGISTER_REAL34_DATA(REGISTER_X));
+    return;
+  }
+
   if(realIsInfinite(&y)) {                             // y (the base) is +/- infinity
     if(realIsNaN(&x)) {                                // inf ^ NaN is NaN; must precede the tests below, realIsPositive() is true for a NaN
       realSetNaN(&res);
@@ -253,6 +260,10 @@ static void powReal(void) {
       }
     }
     goto finish;
+  }
+
+  if(realIsZero(&y) && !realIsAnInteger(&x)) {        // (-0) ^ non-integer is (+0) ^ non-integer, a real
+    realSetPositiveSign(&y);
   }
 
   powerRealWithParity(&y, &x, &res, realIsAnInteger(&x) ? &ctxtReal39 : &ctxtReal51, integerParity);

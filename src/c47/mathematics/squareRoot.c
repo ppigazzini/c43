@@ -45,6 +45,13 @@ static void sqrtReal(void) {
     convertRealToResultRegister(&a, REGISTER_X, amNone);
   }
   else if(realIsPositive(&a)) {
+    real34_t root;
+
+    if(rootRegisterToReal34(REGISTER_X, 2u, true, &root)) {
+      reallocateRegister(REGISTER_X, dtReal34, REAL34_SIZE_IN_BLOCKS, amNone);
+      real34Copy(&root, REGISTER_REAL34_DATA(REGISTER_X));
+      return;
+    }
     realSquareRoot(&a, &a, &ctxtReal39);
     convertRealToResultRegister(&a, REGISTER_X, amNone);
   }

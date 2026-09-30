@@ -675,6 +675,48 @@ bool_t reciprocalRootLongIntegerToReal34(const longInteger_t operand, uint32_t o
 
 
 /********************************************//**
+ * \brief Rounds the root of an integer or Real34 register once to Real34
+ *
+ * c·10ᵉ is scaled to an exponent that is a multiple of the order, so its root is the root of the integer c, scaled exactly.
+ *
+ * \param[in] regist register containing the radicand
+ * \param[in] order root order from two through four
+ * \param[in] exactExponent true gives an exact root the exponent e/order, false gives it 34 digits as an inexact root has
+ * \param[out] result correctly rounded Real34 result
+ * \return true for a supported radicand and order, otherwise false
+ ***********************************************/
+bool_t rootRegisterToReal34(calcRegister_t regist, uint32_t order, bool_t exactExponent, real34_t *result) {
+  longInteger_t coefficient, root;
+  int32_t exponent;
+  real34_t shift;
+  bool_t rooted = true;
+
+  if(!convertRegisterToScaledLongInteger(regist, coefficient, &exponent)) {
+    return false;
+  }
+  while(exponent % (int32_t)order != 0) {
+    longIntegerMultiplyUInt(coefficient, 10, coefficient);
+    exponent--;
+  }
+  longIntegerInit(root);
+  if(exactExponent && longIntegerIsPositive(coefficient) && longIntegerRoot(coefficient, order, root)) {   // an exact root takes the exponent e/order, as decNumber gives an exact square root
+    convertScaledLongIntegerToReal34Result(root, exponent / (int32_t)order, result);
+  }
+  else {
+    rooted = rootLongIntegerToReal34(coefficient, order, result);
+    if(rooted) {
+      int32ToReal34(exponent / (int32_t)order, &shift);
+      real34ScaleB(result, &shift, result);
+    }
+  }
+  longIntegerFree(root);
+  longIntegerFree(coefficient);
+  return rooted;
+}
+
+
+
+/********************************************//**
  * \brief Evaluates a long integer to a small signed integral power with one Real34 rounding
  *
  * \param[in] base integer base
