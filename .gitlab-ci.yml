@@ -101,14 +101,14 @@ variables:
 # are out for the same reason, since latexdiff marks text.
 .docs-appnotes-changes: &docs-appnotes-changes
   - docs/appnotes/sources/**/*.ltx
-  # A note's own .tex: AN0007's revblock.tex is read by two of them, and
-  # *.ltx above does not match it.
+  # A note's own .tex, such as AN0007's revblock.tex, which the Internal
+  # Notes includes with \input. *.ltx above does not match it, and ci-diff.sh
+  # builds the note that includes it.
   - docs/appnotes/sources/**/*.tex
-  # The two build scripts, which build every note.
+  # The build scripts, the marked-up build's own machinery and this file.
+  # Where one of them changes and no note does, ci-diff.sh builds one note
+  # to try the note path, which is not the manual path.
   - docs/appnotes/sources/build-note-*.sh
-  # The marked-up build's own machinery. Where it changes and no note
-  # does, ci-diff.sh builds one note to try the note path, which is not
-  # the manual path.
   - docs/tools/**/*
   - .gitlab-ci.yml
   - .gitlab/ci/**/*

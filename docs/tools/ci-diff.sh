@@ -106,15 +106,31 @@ case $WHAT in
     # out, since a note that is gone has nothing to build.
     CHANGED=$(git diff --name-only --diff-filter=d "$RANGE" \
               -- docs/appnotes/sources | grep '\.ltx$' || true)
+    # A .tex in a note's folder is part of a note and cannot be built on its
+    # own. The .ltx beside it that includes it with \input is built instead,
+    # and latexdiff's --flatten brings the changed lines into that diff.
+    for tex in $(git diff --name-only --diff-filter=d "$RANGE" \
+                 -- docs/appnotes/sources | grep '\.tex$' || true); do
+      case $tex in docs/appnotes/sources/*/*) ;; *) continue ;; esac
+      folder=$(echo "$tex" | cut -d/ -f1-4)
+      name=${tex#"$folder"/}
+      name=${name%.tex}
+      CHANGED="$CHANGED
+$(grep -lF -e "\\input{$name}" -e "\\input{$name.tex}" "$folder"/*.ltx 2>/dev/null || true)"
+    done
+    CHANGED=$(printf '%s\n' "$CHANGED" | sed '/^$/d' | sort -u)
     if [ -z "$CHANGED" ]; then
       # The note path is not the manual path: build-note-100.sh instead of
       # the manual's Makefile, the note's own text commands given to
       # latexdiff, no PICTUREENV in redline mode, the published name on
-      # the file. A change to the tooling can break any of that while the
-      # manual still builds, so where the revision touches docs/tools and
-      # no note, one note is built to try the path. It is a small one, and
-      # its PDF is an artefact like any other.
-      if [ -n "$(git diff --name-only "$RANGE" -- docs/tools)" ]; then
+      # the file. A change to the tooling, to a build script or to the job
+      # itself can break any of that while the manual still builds, so where
+      # the revision touches one of them and no note, one note is built to
+      # try the path. It is a small one, and its PDF is an artefact like
+      # any other.
+      if [ -n "$(git diff --name-only "$RANGE" -- docs/tools \
+                 'docs/appnotes/sources/build-note-*.sh' \
+                 .gitlab-ci.yml .gitlab/ci)" ]; then
         echo "ci-diff: no application note changed against $OLD," \
              "the tooling did; building $REFERENCE_NOTE"
         $DIFF --doc "$REFERENCE_NOTE"
