@@ -110,16 +110,21 @@ for k in range(-5, 7):
   x('t5c9%+03d' % k, 'sig 9; flag TRL0 0', PI % k)
 
 # RSD, RDP, XRSD and XRDP at a tie, RM and DRM set apart, working tree only. The X line is taken after the command; an XFN composite is first
-# collapsed to one real with × then +. The message RM leaves stays on the left of the X line, beside the result.
+# collapsed to one real with × then +. The number keyed after RM clears the message RM leaves.
 for rm, drm in ((0, 1), (1, 0)):
-  s = 'nim %d; drm; nim %d; rm; ' % (drm, rm)                           # RM last, so the message on the X line names the RM mode
+  s = 'nim %d; drm; nim %d; rm; ' % (drm, rm)
   CASES.append(('rsd-rm%d' % rm, 'xs', s + 'nim 2.345; rsd 3', None))
   CASES.append(('rdp-rm%d' % rm, 'xs', s + 'nim 0.125; rdp 2', None))
   CASES.append(('xrsd-rm%d' % rm, 'xs', s + 'nim 2.345; x→xfn; xrsd 3; ×; xeq +', None))
   CASES.append(('xrdp-rm%d' % rm, 'xs', s + 'nim 1; x→xfn; nim 8; x→xfn; xdiv; xrdp 2; ×; xeq +', None))
 
-# The pictures the note prints. ex-sig3 is printed twice, from the working tree and, with --suffix -old, from 591d82889.
-USED = ['m-disp', 'm-disp2', 'ex-sig2-b', 'ex-all2-a', 'ex-sig3', 'fix1a-1', 'fix1a-2', 'fix1b-1', 'fix1b-2', 'fix1c-1',
+# ALL 3 and TRL0: one unit in the 34th digit above 2, TRL0 set and clear, and one unit below 2 with TRL0 set.
+x('trl-all-s', 'all 3; flag TRL0 1', '2.000000000000000000000000000000001')
+x('trl-all-c', 'all 3; flag TRL0 0', '2.000000000000000000000000000000001')
+x('trl-all-r', 'all 3; flag TRL0 1', '1.999999999999999999999999999999999')
+
+# The pictures the note prints.
+USED = ['m-disp', 'm-disp2', 'trl-all-s', 'trl-all-c', 'trl-all-r', 'fix1a-1', 'fix1a-2', 'fix1b-1', 'fix1b-2', 'fix1c-1',
         'fix1c-2', 'dig2a-1', 'dig2a-2', 'dig2b-1', 'dig2b-4', 'sig0s-1', 'sig0s-2', 'sig0c-1', 'sig0c-2', 'sigl-1', 'sigl-2', 'sigs-1', 'sigs-2',
         'all-1', 'all-2', 'pf-16', 'pf+18', 't5s-04', 't5s-03', 't6s4+08', 't6s4+09', 'rm-rmodes', 'rm-drmode', 'rm-drmode0', 'rm-ti',
         'rm-fix2-d0-a', 'rm-fix2-d1-a', 'm-ipart', 'gw3+06', 'gw4+06', 'rsd-rm0', 'rsd-rm1', 'rdp-rm0', 'rdp-rm1', 'xrsd-rm0', 'xrsd-rm1',
