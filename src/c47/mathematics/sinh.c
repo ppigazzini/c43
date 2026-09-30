@@ -43,7 +43,10 @@ void sinhCoshReal(trigType_t trigType) {
     return;
   }
 
-  if(trigType == trigSin) {
+  if(trigType == trigSin && !realIsZero(&x) && !realIsSpecial(&x) && realGetExponent(&x) < -18) {   // sinh x = x + x³/6 to 72 digits, above |x| by less than half a unit at 34 digits
+    WP34S_TinyOddSeries(&x, const_6, true, &x, &ctxtReal75);
+  }
+  else if(trigType == trigSin) {
     WP34S_SinhCosh(&x, &x,   NULL, &ctxtReal39);
   }
   else {

@@ -32,6 +32,9 @@ static void arctanReal(void) {
       return;
     }
   }
+  else if(currentAngularMode == amRadian && !realIsZero(&x) && realGetExponent(&x) < -18) {   // arctan x = x - x³/3 to 72 digits, below |x| by less than half a unit at 34 digits
+    WP34S_TinyOddSeries(&x, const_3, false, &x, &ctxtReal75);
+  }
   else {
     C47_WP34S_Atan(&x, &x, &ctxtReal39);
     convertAngleFromTo(&x, amRadian, currentAngularMode, &ctxtReal39);

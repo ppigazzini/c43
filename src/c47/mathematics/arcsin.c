@@ -48,6 +48,9 @@ static void arcsinReal(void) {
       return;
     }
   }
+  else if(currentAngularMode == amRadian && !realIsZero(&x) && realGetExponent(&x) < -18) {   // arcsin x = x + x³/6 to 72 digits, above |x| by less than half a unit at 34 digits
+    WP34S_TinyOddSeries(&x, const_6, true, &x, &ctxtReal75);
+  }
   else {
     C47_WP34S_Asin(&x, &x, &ctxtReal39);
     convertAngleFromTo(&x, amRadian, currentAngularMode, &ctxtReal39);

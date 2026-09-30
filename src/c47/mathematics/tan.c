@@ -19,6 +19,9 @@ static void tanReal(void) {
   if(realIsSpecial(&tan)) {
     r = const_NaN;
   }
+  else if(xAngularMode == amRadian && !realIsZero(&tan) && realGetExponent(&tan) < -18) {   // tan x = x + x³/3 to 72 digits, above |x| by less than half a unit at 34 digits
+    WP34S_TinyOddSeries(&tan, const_3, true, &tan, &ctxtReal75);
+  }
   else {
     C47_WP34S_Cvt2RadSinCosTan(&tan, xAngularMode, &sin, &cos, &tan, &ctxtReal34);
     if(realIsZero(&sin)) {
