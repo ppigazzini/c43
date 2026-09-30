@@ -9,6 +9,7 @@
 ;** exercised for EC=0. SETHP35 stores the config into R35   **
 ;** before SETC47 recalls it. fnClAll takes FARG = CONFIRMED.**
 ;*************************************************************
+Acc: 34
 In: FL_SPCRES=0 SD=0
 
 ; last error code is clear at the start of this file
@@ -202,3 +203,4 @@ Out: EC=0
 Func: fnClAll
 In:  FARG=9877
 Out: EC=0
+Acc: 30

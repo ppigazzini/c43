@@ -2616,6 +2616,16 @@ void createSubstrings(uint8_t number) {
   }
 
 
+  static void _fnShowRModeTI2(char * prefix, int16_t *prefixWidth, uint16_t mode) {
+    prefix[0] = 0;
+    stringCopy(prefix, getRoundModeName(mode, abbreviation));
+    stringCopy(prefix + stringByteLength(prefix), ": ");
+    stringCopy(prefix + stringByteLength(prefix), getRoundModeName(mode, !abbreviation));
+    *prefixWidth = stringWidth(prefix, &standardFont, true, true) + 1;
+    screenUpdatingMode |= SCRUPD_SKIP_STACK_ONE_TIME;
+  }
+
+
   static void _fnShowRecallTI(char * prefix, int16_t *prefixWidth) {
     viewRegName2(prefix + sprintf(prefix, "SHOW RCL"));
     *prefixWidth = prefixWidthAt(prefix, noShiftOffset);
@@ -2629,7 +2639,6 @@ void createSubstrings(uint8_t number) {
     stringCopy(prefix, getRoundModeName(roundingMode, abbreviation));
     stringCopy(prefix + stringByteLength(prefix), ": ");
     stringCopy(prefix + stringByteLength(prefix), getRoundModeName(roundingMode, !abbreviation));
-    stringCopy(prefix + stringByteLength(prefix), ".");
     *prefixWidth = stringWidth(prefix, &standardFont, true, true) + 1;
     screenUpdatingMode |= SCRUPD_SKIP_STACK_ONE_TIME;
   }
@@ -3458,7 +3467,14 @@ static bool_t displayTrueFalse(calcRegister_t regist) {
     if(!getRegisterAsRealQuiet(regist+2, tmp4)) {
       return false;
     }
-    realFMA(tmp1, tmp2, tmp4, tmp1, c);
+    realContext_t fmaContext = *c;
+    fmaContext.round = roundingModeTable[displayRoundingMode];         // X x Y + Z is rounded once to the digits of c by DRM
+    #if defined(OPTION_XFN_1000)
+      if(isXFNregisterValid3r(regist)) {
+        return registerFMAToReal34(regist, tmp3, &fmaContext);         // a long integer is converted in full, not at 75 digits
+      }
+    #endif // OPTION_XFN_1000
+    realFMA(tmp1, tmp2, tmp4, tmp1, &fmaContext);
     realToReal34(tmp1, tmp3);
     return true;
   }
@@ -3569,7 +3585,7 @@ static void displayLRtemporaryInformation(char *prefix1, char *prefix2, char *pr
         }
       }
 
-      else if(temporaryInformation == TI_ROUNDING_MODE && regist == REGISTER_X) {
+      else if(temporaryInformation == TI_ROUNDING_MODE_ONLY && regist == REGISTER_X) {
         _fnShowRModeTI(prefix, &prefixWidth);
         showString(prefix, &standardFont, 1, Y_POSITION_OF_REGISTER_X_LINE + TEMPORARY_INFO_OFFSET + 6, vmNormal, true, true);
       }
@@ -3577,6 +3593,11 @@ static void displayLRtemporaryInformation(char *prefix1, char *prefix2, char *pr
       else if(temporaryInformation == TI_BATTV && regist == REGISTER_X) {
         sprintf(prefix, "V" STD_SPACE_FIGURE "=");
         displayTemporaryInformationOnX(prefix);
+      }
+
+      else if(temporaryInformation == TI_DISPLAY_ROUNDING_MODE_ONLY && regist == REGISTER_X) {
+        _fnShowRModeTI2(prefix, &prefixWidth, displayRoundingMode);
+        showString(prefix, &standardFont, 1, Y_POSITION_OF_REGISTER_X_LINE + TEMPORARY_INFO_OFFSET + 6, vmNormal, true, true);
       }
 
       else if(temporaryInformation == TI_BYTES && regist == REGISTER_X) {
@@ -4275,6 +4296,14 @@ static void displayLRtemporaryInformation(char *prefix1, char *prefix2, char *pr
         else if(getRegisterDataType(regist) == dtReal34) {
           if(temporaryInformation == TI_COPY_FROM_SHOW && regist == REGISTER_X) {
             _fnShowRecallTI(prefix, &prefixWidth);
+          }
+
+          else if(temporaryInformation == TI_ROUNDING_MODE && regist == REGISTER_X) {
+            _fnShowRModeTI(prefix, &prefixWidth);
+          }
+
+          else if(temporaryInformation == TI_DISPLAY_ROUNDING_MODE && regist == REGISTER_X) {
+            _fnShowRModeTI2(prefix, &prefixWidth, displayRoundingMode);
           }
 
           else if(temporaryInformation == TI_THETA_RADIUS) {
@@ -5305,6 +5334,14 @@ static void displayLRtemporaryInformation(char *prefix1, char *prefix2, char *pr
 
           if(temporaryInformation == TI_COPY_FROM_SHOW && regist == REGISTER_X) {
             _fnShowRecallTI(prefix, &prefixWidth);
+          }
+
+          else if(temporaryInformation == TI_ROUNDING_MODE && regist == REGISTER_X) {
+            _fnShowRModeTI(prefix, &prefixWidth);
+          }
+
+          else if(temporaryInformation == TI_DISPLAY_ROUNDING_MODE && regist == REGISTER_X) {
+            _fnShowRModeTI2(prefix, &prefixWidth, displayRoundingMode);
           }
 
           else if(temporaryInformation == TI_SOLVER_VARIABLE) {

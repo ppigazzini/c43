@@ -114,7 +114,8 @@ Write your own TSV from a running program (⎙xy, flag ⎙ACT clear):
   The file is opened, written and closed for each line, so a row already written survives whatever a later step does. Nothing is written while the calculator is on the
   graph screen, so a program that has just plotted needs  CLSTK  first, which leaves the graph without stopping the run (CLRMOD and EXIT leave it too but both stop the
   program, and EXITALL only closes menus).
-  A real is written through the display format: 7080 as a real comes out 7.08E+3. Store a count as a long integer and it is written as its digits.
+  A real is written as its stored value with trailing zeros dropped, not as the display shows it: under FIX 2, 2.345678 is written 2.345678, and 7080 as a real
+  comes out 7.08E+3. Store a count as a long integer and it is written as its digits.
 
 Jim Tcl scripting (the DSL is Jim: set, expr, while, if, for and puts all work):
   ./t47 --reset --exec 'set s 0; set n 0; while {$n < 5} {set n [expr {$n + 1}]; set s [expr {$s + $n}]}; puts "sum=$s"'   (sum=15)
@@ -172,9 +173,9 @@ State save/load and register assertions (savest/loadst take a filename):
    Register data also moves through hand-written .d47 files; format in AN0025.)
 
 Build a 3D vector, tag it spherical, and capture it under the VECTOR menu:
-  ./t47 --reset --exec 'flag BOLD 1; flag SIG0 0; sig 2; nim 1; nim 2; nim 3; xeq "zyx↔ ΁₃"; →sph; openm VECTOR; snap'
+  ./t47 --reset --exec 'flag BOLD 1; flag TRL0 0; sig 2; nim 1; nim 2; nim 3; xeq "zyx↔ ΁₃"; →sph; openm VECTOR; snap'
   (nim fills Z, Y then X. →sph tags the display, the stored value stays rectangular. openm and menu VECTOR give byte-identical captures.
-   flag reaches BOLD and SIG0; the bold and sig0 commands only set. Defaults are BOLD clear, SIG0 set. Screen: [ρθᵢⱼφₖ]M [ 3.74  63.4°  36.7° ]S.)
+   flag reaches BOLD and TRL0; the bold and trl0 commands toggle. Defaults are BOLD clear, TRL0 set. Screen: [ρθᵢⱼφₖ]M [ 3.74  63.4°  36.7° ]S.)
 
 A function a softmenu starts, headless (the equation derivative):
   menu <name> officially opens the menu and works on headless too. Use braces because an apostrophe is not Jim quoting, and a script file because

@@ -14,6 +14,7 @@
 ;** loaded they still exit cleanly. File I/O is observable    **
 ;** only as the success exit code, so those cases assert EC.   **
 ;*************************************************************
+Acc: 34
 In: FL_SPCRES=0 FL_CPXRES=0 FL_YMD=1 FL_MDY=0 FL_DMY=0 SD=0 RMODE=0 IM=2compl SS=4 WS=64
 
 ; save the loaded sample programs to file and export one (saveRestorePrograms.c)
@@ -82,3 +83,4 @@ Out: EC=0
 Func: fnSumXY
 In:  FARG=0
 Out: EC=0 RX=Real:"1e-70" RY=Real:"0"
+Acc: 30

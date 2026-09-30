@@ -5,7 +5,7 @@
 ;** (wide exponent spread, near-axis, near-45deg, tiny, huge, zero angle), so narrowing the cap fails here instead of        **
 ;** silently changing the display. Reads nothing back; self-contained.                                                       **
 ;******************************************************************************************************************************
-In: FL_SPCRES=0 FL_CPXRES=0 FL_IRFRAC=0 FL_SIG0=0 FL_ENGOVR=0 SD=0 RMODE=0 IM=2compl SS=4 WS=64
+In: FL_SPCRES=0 FL_CPXRES=0 FL_IRFRAC=0 FL_TRL0=0 FL_ENGOVR=0 SD=0 RMODE=0 IM=2compl SS=4 WS=64
 
 Func: fnPolarDisplayCapCov
 In:  FARG=0

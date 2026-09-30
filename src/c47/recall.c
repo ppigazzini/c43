@@ -312,7 +312,10 @@ void fnRecallConfig(uint16_t regist) {
     recallFromDtConfigDescriptor(    compatibility_byte11);
     recallFromDtConfigDescriptor(    compatibility_byte12);
     recallFromDtConfigDescriptor(    compatibility_byte13);
-    recallFromDtConfigDescriptor(    compatibility_byte14);
+    displayRoundingMode = configToRecall->displayRoundingMode ^ DRM_DFLT;
+    if(displayRoundingMode > RM_FLOOR) {
+      displayRoundingMode = DRM_DFLT;
+    }
     recallFromDtConfigDescriptor(    compatibility_byte15);
     recallFromDtConfigDescriptor(fractionDigits);
     recallFromDtConfigDescriptor(    compatibility_byte23);
