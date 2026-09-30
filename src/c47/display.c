@@ -288,6 +288,8 @@ typedef enum {
 } trailingZeros_t;
 
 static bool_t hp35Round10 = false;  // HP35 profile on the real34 route: roundBcdAt rounds a value kept with 10 digits or more to 10 digits
+static bool_t polarTieWatch = false;  // a polar line computed to POLAR_DISPLAY_COMPUTE_DIGITS is being formatted
+static bool_t polarNearTie  = false;  // set under polarTieWatch: the dropped digits are a tie, or zero under UP, DOWN, CEIL and FLOOR; the exact value may round either way
 
 /********************************************//**
  * \brief True when the kept digit d[kept] goes up by one under DRM, d[kept+1] to d[last] being dropped
@@ -316,6 +318,9 @@ static bool_t roundUpDrm(const uint8_t *d, int16_t kept, int16_t last, bool_t si
   }
   if(next == 10) {
     next = 0;
+  }
+  if(polarTieWatch && (m >= RM_UP ? !(next | tail) : (next == 5 && !tail))) {
+    polarNearTie = true;
   }
   if(m >= RM_UP) {  // UP, DOWN, CEIL and FLOOR test only for a non-zero dropped digit: UP goes up, CEIL for a positive and FLOOR for a negative value, DOWN never
     return (next | tail) && (m == RM_UP || (m == RM_CEIL && !sign) || (m == RM_FLOOR && sign));
@@ -628,6 +633,16 @@ overRange:
       c.digits = (SHOWMODE ? 39 : NUMBER_OF_DISPLAY_REAL_CONTEXT_DIGITS);
       if(forceSigZeroes && !(checkHP && displayFormatDigits >= 9)) {
         uint8_t savedRoundingMode = roundingMode;
+        if(polarTieWatch) {
+          real_t away, toward;
+          roundingMode = (displayRoundingMode >= RM_UP ? RM_UP : RM_HALF_UP);
+          roundToSignificantDigits(&tmp1, &away, displayFormatDigits+1, &c);
+          roundingMode = (displayRoundingMode >= RM_UP ? RM_DOWN : RM_HALF_DOWN);
+          roundToSignificantDigits(&tmp1, &toward, displayFormatDigits+1, &c);
+          if(realCompareEqual(&away, &toward) == (displayRoundingMode >= RM_UP)) {  // UP equal to DOWN: nothing dropped; HALF_UP unequal to HALF_DOWN: a tie
+            polarNearTie = true;
+          }
+        }
         roundingMode = displayRoundingMode;
         roundToSignificantDigits(&tmp1, &tmp1, displayFormatDigits+1, &c); //  &ctxtReal75);
         roundingMode = savedRoundingMode;
@@ -861,15 +876,24 @@ overRange:
       // Clearing the dropped digits to prevent the "Round the displayed number"
       // step to bump the same digit a second time.
       memset(bcd + lastDigit + 1, 0, digitsToTruncate);
-      numDigits -= lastDigit - roundedAt;
-      lastDigit = roundedAt;
+      if(ALL_show_zeroes) {  // TRL0 set: the zeros a round up leaves are shown digits
+        if(roundedAt < firstDigit) {  // 9.9999 rounds to 10.000: one digit more on the left, one less on the right
+          firstDigit--;
+          lastDigit--;
+          exponent++;
+        }
+      }
+      else {
+        numDigits -= lastDigit - roundedAt;
+        lastDigit = roundedAt;
 
-      // Case when 9.9999 rounds to 10.0000
-      if(lastDigit < firstDigit) {
-        firstDigit--;
-        lastDigit = firstDigit;
-        numDigits = 1;
-        exponent++;
+        // Case when 9.9999 rounds to 10.0000
+        if(lastDigit < firstDigit) {
+          firstDigit--;
+          lastDigit = firstDigit;
+          numDigits = 1;
+          exponent++;
+        }
       }
     }
 
@@ -885,15 +909,24 @@ overRange:
     else { // display all digits without ten exponent factor
       // Round the displayed number
       roundedAt = roundBcdAt(bcd, lastDigit, lastDigit + digitsToTruncate, sign);
-      numDigits -= lastDigit - roundedAt;
-      lastDigit = roundedAt;
+      if(ALL_show_zeroes) {  // TRL0 set: the zeros a round up leaves are shown digits
+        if(roundedAt < firstDigit) {  // 9.9999 rounds to 10.000: one digit more on the left, one less on the right
+          firstDigit--;
+          lastDigit--;
+          exponent++;
+        }
+      }
+      else {
+        numDigits -= lastDigit - roundedAt;
+        lastDigit = roundedAt;
 
-      // Case when 9.9999 rounds to 10.0000
-      if(lastDigit < firstDigit) {
-        firstDigit--;
-        lastDigit = firstDigit;
-        numDigits = 1;
-        exponent++;
+        // Case when 9.9999 rounds to 10.0000
+        if(lastDigit < firstDigit) {
+          firstDigit--;
+          lastDigit = firstDigit;
+          numDigits = 1;
+          exponent++;
+        }
       }
 
       // Remove trailling zeros
@@ -1555,7 +1588,10 @@ static void complex34ToDisplayString2(const complex34_t *complex34, char *displa
   int16_t imagOffset = 100;
   real34_t real34, imag34, absimag34;
   real_t real, imagIc;
+  bool_t polarAt39 = false;
+  size_t valueXLength = strlen(displayValueX);
 
+polarFormat:
   if(tagPolar) { // polar mode
     real34ToReal(VARIABLE_REAL34_DATA(complex34), &real);
     real34ToReal(VARIABLE_IMAG34_DATA(complex34), &imagIc);
@@ -1567,6 +1603,11 @@ static void complex34ToDisplayString2(const complex34_t *complex34, char *displa
     // (MR !1615; gated by polar_display_cov) while the repeated-input calls hit
     // the trig cache. SHOW keeps its full 39 digits.
     c.digits = min(displayHasNDigits + 2, (SHOWMODE ? 39 : POLAR_DISPLAY_COMPUTE_DIGITS));
+    if(polarAt39) {
+      c.digits = 39;
+    }
+    polarTieWatch = (c.digits < 39);  // a value within one unit of its last computed digit from a rounding boundary is computed again at 39 digits
+    polarNearTie = false;
     realRectangularToPolarCached(&real, &imagIc, &real, &imagIc, &c, cache); // imagIc in radian
     // convertAngleFromTo runs at the same c.digits; radian->grad (x 200/pi) is
     // the worst case for the conversion and stays inside that precision.
@@ -1622,6 +1663,13 @@ static void complex34ToDisplayString2(const complex34_t *complex34, char *displa
     if(strncmp(displayString + kk, STD_ALMOST_EQUAL, 2) == 0) {          //if almost equal char in front of IM part, transfer it to the Left (Real) side
       displayString[kk] = STD_NOCHAR;    //0x01 is the new 'no char' character
       displayString[kk+1] = STD_NOCHAR;  //0x01 is the new 'no char' character
+    }
+    polarTieWatch = false;
+    if(polarNearTie) {
+      polarNearTie = false;
+      polarAt39 = true;
+      displayValueX[valueXLength] = 0;  // the first formatting appended to displayValueX
+      goto polarFormat;
     }
   }
   else { // rectangular mode

@@ -1,0 +1,544 @@
+% Options for packages loaded elsewhere
+\PassOptionsToPackage{unicode}{hyperref}
+\PassOptionsToPackage{hyphens}{url}
+\documentclass[
+  12pt,
+  a4paper,
+]{article}
+\usepackage{xcolor}
+\usepackage[landscape,margin=15mm]{geometry}
+\usepackage{amsmath,amssymb}
+\setcounter{secnumdepth}{-\maxdimen} % remove section numbering
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{textcomp} % provide euro and other symbols
+\else % if luatex or xetex
+  \usepackage{unicode-math} % this also loads fontspec
+  \defaultfontfeatures{Scale=MatchLowercase}
+  \defaultfontfeatures[\rmfamily]{Ligatures=TeX,Scale=1}
+\fi
+\usepackage{lmodern}
+\ifPDFTeX\else
+  % xetex/luatex font selection
+  \setmainfont[]{DejaVu Sans}
+  \setmonofont[]{DejaVu Sans Mono}
+\fi
+% Use upquote if available, for straight quotes in verbatim environments
+\IfFileExists{upquote.sty}{\usepackage{upquote}}{}
+\IfFileExists{microtype.sty}{% use microtype if available
+  \usepackage[]{microtype}
+  \UseMicrotypeSet[protrusion]{basicmath} % disable protrusion for tt fonts
+}{}
+\makeatletter
+\@ifundefined{KOMAClassName}{% if non-KOMA class
+  \IfFileExists{parskip.sty}{%
+    \usepackage{parskip}
+  }{% else
+    \setlength{\parindent}{0pt}
+    \setlength{\parskip}{6pt plus 2pt minus 1pt}}
+}{% if KOMA class
+  \KOMAoptions{parskip=half}}
+\makeatother
+\usepackage{longtable,booktabs,array}
+\usepackage{caption}
+\captionsetup[table]{skip=6pt}
+\newcounter{none} % for unnumbered tables
+\usepackage{calc} % for calculating minipage widths
+% Correct order of tables after \paragraph or \subparagraph
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd\longtable{\par}{\if@noskipsec\mbox{}\fi\par}{}{}
+\makeatother
+% Allow footnotes in longtable head/foot
+\IfFileExists{footnotehyper.sty}{\usepackage{footnotehyper}}{\usepackage{footnote}}
+\makesavenoteenv{longtable}
+\setlength{\emergencystretch}{3em} % prevent overfull lines
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\usepackage{bookmark}
+\IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
+\urlstyle{same}
+% fallback for those not using the hyperref driver hyperxmp:
+\makeatletter
+\@ifundefined{xmpquote}{\newcommand{\xmpquote}[1]{#1}}{}
+\makeatother
+\hypersetup{
+  hidelinks,
+  pdfcreator={LaTeX via pandoc}}
+
+\author{}
+\date{}
+
+\begin{document}
+
+\section{Merging Display-Rounding into MR
+1830}\label{merging-display-rounding-into-mr-1830}
+
+This merge brings the Display-Rounding branch into MR 1830,
+\texttt{decimal-context-analysis}. The merge commit is
+\texttt{bb5ef2ea8} on
+\texttt{decimal-context-analysis-trial-merge-with-display-rounding},
+from \texttt{decimal-context-analysis} \texttt{90ebceed9} and
+Display-Rounding \texttt{046f700f9}.
+
+\subsection{The Audit and the Bug
+Fixes}\label{the-audit-and-the-bug-fixes}
+
+Display-Rounding comes with a full audit of rounding on master and on
+the branch. Both documents are in the merged tree:
+
+\begin{itemize}
+\tightlist
+\item
+  \texttt{docs/appnotes/sources/AN0017\_Display\_Formats/rounding-audit/ROUNDING\_AUDIT\_Rev2.md}:
+  the audit, the bug list, and the repair of each bug. Its PDF is
+  \texttt{ROUNDING\_AUDIT\_Rev2-GENERATED.pdf} beside it.
+\item
+  \texttt{docs/appnotes/sources/AN0017\_Display\_Formats/rounding-audit/bugFix.pdf}:
+  each bug reproduced key by key, with a capture of the screen after
+  each step.
+\end{itemize}
+
+The bugs fixed are of two kinds:
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Latent defects on master.} They were there before DRM, and the
+  DRM work exposed them.
+\item
+  \textbf{Faults that come with the rounding modes.} The display now
+  rounds by any of seven modes, and some routes gave a wrong digit only
+  under a mode other than the default.
+\end{itemize}
+
+\subsection{What Display-Rounding
+Adds}\label{what-display-rounding-adds}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{DRM, the display rounding mode.} A user setting beside RM,
+  with the same seven modes.
+
+  \begin{itemize}
+  \tightlist
+  \item
+    RM rounds the result of a calculation.
+  \item
+    DRM rounds what the screen, the printer and ROUND of a displayed
+    value show.
+  \item
+    DRM resets to ½↑, the rule master uses at every display site.
+  \end{itemize}
+\item
+  \textbf{One rounding of the exact value.} A result rounded at one
+  digit and again at a shorter one can end on a wrong digit: 0.2449 is
+  0.245 at three places and 0.25 at two, where one rounding gives 0.24.
+  Display-Rounding repairs the routes that did this in functions,
+  engines and the display.
+\item
+  \textbf{TRL0.} The flag SIG0 is renamed TRL0. It also applies to ALL:
+  with TRL0 set, ALL shows trailing zeros where the register has more
+  digits than the line shows. The same change is a separate MR to
+  master, !1945, head \texttt{b1f5d2191}.
+\item
+  \textbf{Tests.} 71551 new cases in 19 new corpora and one extended
+  corpus. The section Tests lists them.
+\item
+  \textbf{AN0017}, the Display Formats note. It is in progress, and it
+  records the cases this work adds.
+\end{itemize}
+
+\subsection{Commits Made Before the
+Merge}\label{commits-made-before-the-merge}
+
+On MR 1830. Most of the cases they correct are in Display-Rounding's
+\texttt{accuracy\_fix\_cov.txt}, where MR 1830 alone fails them. With
+all five, \texttt{make\ repeattest} on MR 1830 gives 19279 of 19279.
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.1512}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.8488}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Commit
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Change
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\texttt{14bd5d001} & odd functions of a tiny x round once (x below
+1E-18) \\
+\texttt{9d8de9451} & sine of exactly 30° in degrees is 1/2 \\
+\texttt{47142ce8a} & arcsin and arccos return exact angles for ±1/2, ±1
+and arccos 0 \\
+\texttt{6e7275730} & √x and y\^{}(1/2), y\^{}(1/4) round once; (−0) to a
+non-integer power is real \\
+\texttt{5eb23656d} & LOG and LB of an exact power of the base return the
+integer \\
+\end{longtable}
+}
+
+On Display-Rounding:
+
+\begin{itemize}
+\tightlist
+\item
+  \texttt{8685597d8} renames SIG0 to TRL0 in 19 corpora, the generators,
+  the probes and the comments. Without it 47304 of 85435 cases fail.
+\item
+  \texttt{046f700f9} updates AN0017 and AN0020.
+\end{itemize}
+
+These commits make the merge correct. They do not remove the conflicts:
+both branches rewrote the same functions since their common base.
+
+\subsection{The Conflicts}\label{the-conflicts}
+
+18 files, 41 conflict blocks. Where both sides changed a function, MR
+1830's code is the base, and only what a test shows it lacks is added.
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.2740}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.7260}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Function or file
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Resolution
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+√, yˣ with exponent ½ or ¼ & MR 1830's exact root through
+\texttt{rootRegisterToReal34}; \texttt{realIntegerPowerExact} and
+\texttt{realExactRoot} dropped \\
+LOG, LB & MR 1830's code with the exact-power test \\
+SIN and COS core, arcsin, arccos & MR 1830's functions with the 30° test
+and \texttt{exactArcSinCosAngle} \\
+arsinh & MR 1830's function with the tiny-x series of
+\texttt{14bd5d001} \\
+10ˣ, x-th root, ∛, Γ, artanh, x², tanh & MR 1830 unchanged \\
+ROUND of a time, a b/c and a polar & MR 1830's code, rounding by DRM \\
+RM and DRM keys, state file & Display-Rounding's
+\texttt{fnSetRoundingMode}; DRM saved; both modes range-checked on
+restore \\
+X×Y+Z view & \texttt{registerFMA} rounds by DRM at MR 1830's call
+sites \\
+\texttt{testSuite.c} and 4 corpora & both sides' tests kept; the new
+cases are listed under Tests \\
+\end{longtable}
+}
+
+Five files merge without a conflict, and each is then given the
+resolution above:
+
+\begin{itemize}
+\tightlist
+\item
+  \texttt{10pow.c}, \texttt{power.h}, \texttt{xthRoot.c}:
+  Display-Rounding's \texttt{realIntegerPowerExact} and
+  \texttt{realExactRoot} removed. The merge does not use them.
+\item
+  \texttt{polar\_display\_cov.txt}: \texttt{FL\_SIG0} becomes
+  \texttt{FL\_TRL0}.
+\item
+  \texttt{roundB.txt}: the time cases set DRM, not RM.
+\end{itemize}
+
+\subsection{Tests}\label{tests}
+
+On the merge commit, after \texttt{make\ clean}:
+
+\begin{itemize}
+\tightlist
+\item
+  \texttt{make\ simc47\ t47} with no warning.
+\item
+  \texttt{make\ repeattest}: 90830 of 90830. MR 1830 has 19279; the
+  merge adds 71551.
+\end{itemize}
+
+Table 1. The cases the merge adds, by what they check. Every display
+corpus runs its cases under all seven DRM modes. ``Other'' is the reset
+case at the top of a file.
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.1579}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.3553}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.0461}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.4408}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Corpus
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+What it checks
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Cases
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Split
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\texttt{drm\_round\_cov.txt} & ROUND keeps the digits the X line shows &
+18986 & SIG 9072, FIX 4872, SCI 2520, ENG 2520, other 2 \\
+\texttt{drm\_stack\_cov.txt} & the Y, Z and T lines & 4705 & FIX 1680,
+SIG 1680, SCI 672, ENG 672, other 1 \\
+\texttt{drm\_group\_cov.txt} & other digit grouping, comma as radix mark
+& 3931 & SIG 2940, FIX 490, SCI 428, ENG 70, other 3 \\
+\texttt{drm\_all\_cov.txt} & ALL 3 where the line width cuts the digits
+& 702 & 100 per DRM mode \\
+\texttt{drm\_cplx\_cov.txt} & a complex number, rectangular & 2263 & FIX
+917, SIG 840, ENG 336, SCI 168, other 2 \\
+\texttt{drm\_cplxw\_cov.txt} & a complex line too wide for the screen &
+3444 & FIX 1400, ENG 1400, SIG 630, other 14 \\
+\texttt{drm\_longint\_cov.txt} & a long integer too wide for its line &
+9822 & line text 6440, after an addition 3374, grouping 8; 1402 per
+mode \\
+\texttt{drm\_matrix\_cov.txt} & the elements of a matrix & 254 & \\
+\texttt{drm\_medit\_cov.txt} & the cells of the matrix editor & 7595 &
+SIG 2898, FIX 2008, SCI 1344, ENG 1344, other 1 \\
+\texttt{drm\_xfn\_cov.txt} & XRSD, XRDP and the X×Y+Z view & 9045 & XFN
+functions run 7088, view line 1957 \\
+\texttt{drm\_print\_cov.txt} & the printer route & 1513 & FIX 588, SCI
+420, ENG 252, SIG 252, other 1 \\
+\texttt{drm\_tsv\_cov.txt} & the TSV row and the clipboard text & 3606 &
+SIG 1008, FIX 581, ALL 505, SCI 504, ENG 504, UNIT 504 \\
+\texttt{drm\_unit\_cov.txt} & the UNIT format, decimal prefixes & 2018 &
+288 per DRM mode \\
+\texttt{drm\_unit2\_cov.txt} & the UNIT format, binary prefixes & 1318 &
+188 per DRM mode \\
+\texttt{drm\_dms\_time\_cov.txt} & DMS angles and times & 997 & ROUND
+647, line text 337, TIME format 12, other 1 \\
+\texttt{drm\_fract\_cov.txt} & ROUND under FRACT; DRM does not reach it
+& 566 & 80 per DRM mode \\
+\texttt{drm\_hp35\_cov.txt} & the HP-35 profile, 10 digits shown & 667 &
+FIX 228, SCI 226, SIG 140, ENG 70, other 3 \\
+\texttt{accuracy\_fix\_cov.txt} & functions rounded once in every RM &
+68 & \\
+\texttt{rm\_iter\_cov.txt} & RM, and the engines that take no mode from
+it & 46 & \\
+\texttt{pgm\_solve\_cov.txt} & extended: Σ and Π counters step at ½E
+under every RM & 5 & \\
+\end{longtable}
+}
+
+\subsection{Size}\label{size}
+
+Package 4 \texttt{C47.pgm}, \texttt{make\ PKG=4\ dmcp\_pkg4}, each
+commit built from a clean export:
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}lll@{}}
+\toprule\noalign{}
+Commit & Bytes & Merge adds \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+MR 1830 \texttt{90ebceed9} & 715540 & 2024 \\
+Display-Rounding \texttt{046f700f9} & 692468 & 25096 \\
+merge \texttt{bb5ef2ea8} & 717564 & \\
+\end{longtable}
+}
+
+Each build gives the same four toolchain warnings:
+\texttt{\_gettimeofday} is not implemented, and a LOAD segment with RWX
+permissions, once each for \texttt{C47\_pre.elf} and \texttt{C47.elf}.
+
+\subsection{Open}\label{open}
+
+\begin{itemize}
+\tightlist
+\item
+  \texttt{res/testPgms/testPgms.bin} is as git merged it. It is
+  regenerated at publish time.
+\item
+  RefDB47 \texttt{docs/refdb47/data/items.utf8.tsv} and
+  \texttt{menus.utf8.tsv} still name SIG0. They are generated with
+  \texttt{make\ refdb47-data}, \texttt{docs/refdb47/usage.md}.
+\end{itemize}
+
+\subsection{Detail: Every Conflict}\label{detail-every-conflict}
+
+The two count columns give the lines in which the resolved file differs
+from each side. Where a count is 0, the file is that side's file.
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2519}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.0611}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2290}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2977}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1603}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+File
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Blocks
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Lines differing from MR 1830
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Lines differing from Display-Rounding
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Taken
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\texttt{mathematics/wp34s.c} & 7 & 0 & 1541 & MR 1830 \\
+\texttt{mathematics/round.c} & 5 & 15 & 122 & MR 1830, 7 changes \\
+\texttt{testSuite/testSuite.c} & 5 & 495 & 1058 & both, all kept \\
+\texttt{screen.c} & 4 & 43 & 12 & Display-Rounding, 3 \\
+\texttt{config.c} & 2 & 67 & 0 & Display-Rounding \\
+\texttt{mathematics/cubeRoot.c} & 2 & 0 & 73 & MR 1830 \\
+\texttt{mathematics/power.c} & 2 & 0 & 252 & MR 1830 \\
+\texttt{tests/display\_cov.txt} & 2 & 2 & 0 & Display-Rounding \\
+\texttt{tests/serialize\_state\_cov.txt} & 2 & 2 & 53 & MR 1830, 2
+lines \\
+\texttt{tests/xfn.txt} & 2 & 29 & 0 & Display-Rounding \\
+\texttt{mathematics/arcsin.c} & 1 & 0 & 138 & MR 1830 \\
+\texttt{mathematics/arcsin.h} & 1 & 0 & 1 & MR 1830 \\
+\texttt{mathematics/arctanh.c} & 1 & 0 & 79 & MR 1830 \\
+\texttt{mathematics/log10.c} & 1 & 0 & 82 & MR 1830 \\
+\texttt{mathematics/squareRoot.c} & 1 & 0 & 123 & MR 1830 \\
+\texttt{saveRestoreCalcState.c} & 1 & 13 & 39 & MR 1830, 3 changes \\
+\texttt{screen.h} & 1 & 0 & 1 & MR 1830 \\
+\texttt{tests/config\_cov.txt} & 1 & 2 & 19 & MR 1830, 2 lines \\
+\end{longtable}
+}
+
+\textbf{The functions.} \texttt{wp34s.c}, \texttt{power.c},
+\texttt{squareRoot.c}, \texttt{cubeRoot.c}, \texttt{log10.c},
+\texttt{arcsin.c}, \texttt{arcsin.h} and \texttt{arctanh.c} are each MR
+1830's file as it is on \texttt{90ebceed9}. What Display-Rounding
+corrected in these functions is in MR 1830 through the five commits
+above:
+
+\begin{itemize}
+\tightlist
+\item
+  √ of a real rounds once, through \texttt{rootRegisterToReal34}.
+\item
+  √ of a long integer is MR 1830's \texttt{rootLonI}; the 75-digit block
+  of Display-Rounding is not taken.
+\item
+  yˣ with an exponent ½ or ¼ is the root rounded once; 4\^{}0.5 and
+  16\^{}0.25 give 2 under →0← and ⌊x⌋, where MR 1830 alone gives
+  1.999\ldots9.
+\item
+  (−0) to a non-integer power is a real 0.
+\item
+  LOG and LB of an exact power of the base return the integer, tested on
+  MR 1830's \texttt{realPower10} and \texttt{realPower2}.
+\item
+  SIN and COS: the 30° test inside MR 1830's function; sin 30° and cos
+  60° are 1/2.
+\item
+  arcsin and arccos in degrees: \texttt{exactArcSinCosAngle}, called
+  once in each of MR 1830's functions.
+\item
+  arsinh, tan, arcsin, sin, sinh, tanh, arctan and artanh of an x below
+  1E-18: the tiny-x series of \texttt{14bd5d001}.
+\item
+  10ˣ, the x-th root, ∛, Γ, artanh, x² and tanh are MR 1830's code
+  unchanged.
+\end{itemize}
+
+\textbf{ROUND, \texttt{round.c}.} MR 1830's 39-digit code with seven
+changes, which Display-Rounding's time, fraction and polar cases need:
+
+\begin{itemize}
+\tightlist
+\item
+  A time rounds its last unit by DRM, as ROUND rounds a number.
+\item
+  The minutes of a time are multiplied by an integer 60, so the seconds
+  keep exponent 0.
+\item
+  A b/c is used only where the line shows a space; below 1 the line
+  shows d/c.
+\item
+  The numerator of a negative fraction is read after its minus sign.
+\item
+  A b/c is formed as (a c + b)/c from exact integers and divided once.
+\item
+  That division is at 34 digits.
+\item
+  A complex in polar form converts its angle from the register's own
+  unit.
+\end{itemize}
+
+\textbf{The RM and DRM keys, \texttt{config.c}.} Display-Rounding's
+file: \texttt{fnSetRoundingMode} and \texttt{fnRoundingMode} for the RM
+and DRM keys.
+
+\textbf{The state file, \texttt{saveRestoreCalcState.c}.} MR 1830's file
+with three changes:
+
+\begin{itemize}
+\tightlist
+\item
+  DRM is saved.
+\item
+  RM above ⌊x⌋ restores as ½E.
+\item
+  DRM above ⌊x⌋ restores as its default.
+\end{itemize}
+
+\textbf{The X×Y+Z view, \texttt{screen.c} and \texttt{screen.h}.}
+
+\begin{itemize}
+\tightlist
+\item
+  \texttt{screen.c} is Display-Rounding's file without
+  \texttt{xfnViewValue}.
+\item
+  Its two callers call \texttt{registerFMA} directly, as MR 1830 does.
+\item
+  \texttt{screen.h} is MR 1830's file, without the \texttt{xfnViewValue}
+  declaration.
+\end{itemize}
+
+\textbf{The test program, \texttt{testSuite.c}.} Every coverage function
+of both sides is kept.
+
+\begin{itemize}
+\tightlist
+\item
+  MR 1830 has 15 that Display-Rounding lacks, among them the comparison,
+  check-value, real-type, backup, data file, register parameter and
+  integrator functions.
+\item
+  Display-Rounding adds \texttt{covRmIteration} and the table entries of
+  its corpora.
+\end{itemize}
+
+\textbf{The corpora.}
+
+\begin{itemize}
+\tightlist
+\item
+  \texttt{display\_cov.txt}: Display-Rounding's file, the display cases
+  under DRM.
+\item
+  \texttt{xfn.txt}: Display-Rounding's file, the X×Y+Z view by DRM.
+\item
+  \texttt{config\_cov.txt} and \texttt{serialize\_state\_cov.txt}: MR
+  1830's files with Display-Rounding's two \texttt{Acc:} lines, which
+  set the digits a case compares.
+\end{itemize}
+
+\end{document}

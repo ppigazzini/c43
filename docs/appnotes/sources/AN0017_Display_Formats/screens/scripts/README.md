@@ -49,4 +49,7 @@ On 2026-09-30 every case ran on `5774eeb30` and on `0c5c79c79`: 349 of the 358 c
 number keyed after RM clears the message, with `nim` and with the digits pressed as keys alike; on `5774eeb30` `nim` left it. The result on the
 right of each of the eight is the same pixel for pixel. The nine PNGs are from `0c5c79c79`.
 
+On 2026-09-30 every case ran on `e9227ecc2` and on `e9227ecc2` with the TRL0 round-up fix in `display.c`: 360 of the 361 captures are byte for byte
+the same. `trl-all-r` differs, and shows the zeros. Its PNG is from the build with the fix.
+
     zsh rmodes.sh <working tree t47> <empty scratch folder>

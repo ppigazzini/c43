@@ -419,6 +419,8 @@ def all_expect(x, mode):
     if fixed:
       shown = dm.strip_fraction(r)
       digits = len(shown.as_tuple().digits)
+      if r != x:
+        shown = r                               # TRL0 set and the value cut: the zeros the rounding leaves are shown digits
     else:
       shown = dm.sig(x, min(count, have) - 1, mode)
       digits = min(count, have)
@@ -685,7 +687,8 @@ def cut_expect(x, kind, e, k, mode):
     r = dm.sig(x, count - 1, mode)
     if r.adjusted() != e or len(dm.strip_fraction(r).as_tuple().digits) < count:
       return None
-  return dm.strip_fraction(dm.sig(x, k - 1, mode))
+  r = dm.sig(x, k - 1, mode)
+  return r if r != x else dm.strip_fraction(r)  # TRL0 set and the value cut: the zeros the rounding leaves are shown digits
 
 
 def cplx_narrow():
