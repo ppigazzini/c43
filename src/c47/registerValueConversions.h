@@ -43,6 +43,7 @@
   void addSubtractScaledLongIntegers                         (const longInteger_t first, int32_t firstExponent, const longInteger_t second, int32_t secondExponent, bool_t subtract, longInteger_t result, int32_t *resultExponent);
   bool_t rootLongIntegerToReal34                             (const longInteger_t operand, uint32_t order, real34_t *result);
   bool_t reciprocalRootLongIntegerToReal34                   (const longInteger_t operand, uint32_t order, real34_t *result);
+  bool_t rootRegisterToReal34                                (calcRegister_t regist, uint32_t order, bool_t exactExponent, real34_t *result);
   bool_t powerLongIntegerToReal34                            (const longInteger_t base, int32_t exponent, real34_t *result);
   bool_t addSubtractLongIntegerReal34                        (calcRegister_t integerRegister, const real34_t *real34, bool_t integerFirst, bool_t subtract, real34_t *result);
   bool_t multiplyLongIntegerReal34                           (calcRegister_t integerRegister, const real34_t *real34, real34_t *result);
