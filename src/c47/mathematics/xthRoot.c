@@ -451,6 +451,8 @@ static void xthRootRealWithParity(const real_t *yy, const real_t *xx, realContex
   }
 
   if(!haveResult) {
+    realContext_t *powerContext = realContext->digits < 51 ? &ctxtReal51 : realContext;   // y^(1/x) multiplies the error of 1/x by |ln y|, up to 14200
+
     if(realCompareEqual(&x, const_1)) {
       realCopy(&y, &o);
     }
@@ -458,16 +460,16 @@ static void xthRootRealWithParity(const real_t *yy, const real_t *xx, realContex
       realDivide(const_1, &y, &o, realContext);
     }
     else if(realIsPositive(&y)) {                                  //positive base, no problem, get the power function y^(1/x)
-      realDivide(const_1, &x, &x, realContext);
-      PowerReal(&y, &x, &o, realContext);
+      realDivide(const_1, &x, &x, powerContext);
+      PowerReal(&y, &x, &o, powerContext);
     }
     else {
       // negative base and odd exp: the root is real. 
       if(orderIsInteger && realCompareAbsEqual(&r, const_1)) {
-        realDivide(const_1, &x, &x, realContext);
+        realDivide(const_1, &x, &x, powerContext);
 
         realSetPositiveSign(&y);
-        PowerReal(&y, &x, &o, realContext);
+        PowerReal(&y, &x, &o, powerContext);
         realSetNegativeSign(&o);
       }
       else {

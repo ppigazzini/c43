@@ -51,8 +51,19 @@ static void arccosReal(void) {
     }
   }
   else if(!exactArcSinCosAngle(&x, true, &x)) {
-    C47_WP34S_Acos(&x, &x, &ctxtReal39);
-    convertAngleFromTo(&x, amRadian, currentAngularMode, &ctxtReal39);
+    if(currentAngularMode != amRadian && realCompareAbsLessThan(&x, const_1on2)) {   // 90° less arcsin x: the right angle is exact outside radians
+      real_t rightAngle;
+
+      realCopy(const_90, &rightAngle);
+      convertAngleFromTo(&rightAngle, amDegree, currentAngularMode, &ctxtReal39);
+      C47_WP34S_Asin(&x, &x, &ctxtReal39);
+      convertAngleFromTo(&x, amRadian, currentAngularMode, &ctxtReal39);
+      realSubtract(&rightAngle, &x, &x, &ctxtReal39);
+    }
+    else {
+      C47_WP34S_Acos(&x, &x, &ctxtReal39);
+      convertAngleFromTo(&x, amRadian, currentAngularMode, &ctxtReal39);
+    }
   }
   convertRealToResultRegister(r, REGISTER_X, currentAngularMode);
 }
