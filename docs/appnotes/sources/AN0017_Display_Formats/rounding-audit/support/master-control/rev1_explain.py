@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-# Explains each failed case of a MASTER run of the DRM corpus (ported testSuite, DRM 1 only). The expectation: every failure is SIG with SIG0 set at a tie,
+# Explains each failed case of a MASTER run of the DRM corpus (ported testSuite, DRM 1 only). The expectation: every failure is SIG with TRL0 set at a tie,
 # which MASTER rounds under RM (RMODE 0 in the headers, half even) and STEP2 under DRM (DRM 1, half up). For each failed case this script takes the value
 # of the register the Out: key checks (DVY checks RY, every other key RX; MEC the last element; every part of a complex or a matrix), rounds each part
-# half up and half even at n+1 significant digits for SIG n or, where the line shows fewer (a complex at SIG 10), at the last digit of the expected text, and calls the case explained when: the In: line sets DSP=SIG and FL_SIG0=1, every part's half up
+# half up and half even at n+1 significant digits for SIG n or, where the line shows fewer (a complex at SIG 10), at the last digit of the expected text, and calls the case explained when: the In: line sets DSP=SIG and FL_TRL0=1, every part's half up
 # value equals the expected part and its half even value equals what MASTER returned, expected and returned parts have the same exponent, and at least one
 # part is a tie (half up and half even differ). Anything else is printed as UNEXPLAINED. Usage: rev1_explain.py <logs dir> <tests dir> name ...
 import decimal, os, re, sys
@@ -52,7 +52,7 @@ for name in sys.argv[3:]:
     xs = literal_numbers(lit.group(1)) if lit else []
     if key and key.group(1) == "MEC":
       xs = xs[-1:]
-    ok = want is not None and got is not None and len(want) == len(got) == len(xs) and "DSP=SIG" in last_in and "FL_SIG0=1" in last_in
+    ok = want is not None and got is not None and len(want) == len(got) == len(xs) and "DSP=SIG" in last_in and "FL_TRL0=1" in last_in
     if ok:
       digits, tie = int(re.search(r"DSP=SIG(\d+)", last_in).group(1)) + 1, False
       for x, w, g in zip(xs, want, got):
@@ -68,7 +68,7 @@ for name in sys.argv[3:]:
       explained += 1
     else:
       bad.append((i, last_in[:170], l[:120], want, got))
-  print("%-18s failed %4d, SIG with SIG0 set at a tie, expected half up, MASTER half even: %4d" % (name, len(failed), len(failed) - len(bad)))
+  print("%-18s failed %4d, SIG with TRL0 set at a tie, expected half up, MASTER half even: %4d" % (name, len(failed), len(failed) - len(bad)))
   for b in bad:
     print("  UNEXPLAINED line %d\n    %s\n    %s\n    expected %s, MASTER gave %s" % b)
 print("total failed %d, explained %d, UNEXPLAINED %d" % (total, explained, total - explained))

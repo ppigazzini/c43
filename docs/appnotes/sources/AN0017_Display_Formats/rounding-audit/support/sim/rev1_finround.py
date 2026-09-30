@@ -9,7 +9,7 @@ SIM = "/Users/jacomostert/c43/_Project_Improvements/_scratch/rev1-sim/"
 CAP = SIM + "cap/X/"
 BUILDS = [("F", "runF"), ("MG", "runMG")]
 MODESETS = [("a", 0, 0, 1), ("b", 0, 4, 1), ("c", 4, 0, 1), ("d", 0, 0, 4), ("e", 4, 0, 0)]   # tag, FRM, RM, DRM
-FORMATS = [("sig", "flag SIG0 1; sig 2", "flag SIG0 1; f.fsig 2", ("3.145", "3.135")),
+FORMATS = [("sig", "flag TRL0 1; sig 2", "flag TRL0 1; f.fsig 2", ("3.145", "3.135")),
            ("fix", "fix 2", "f.ffix 2", ("2.345", "2.335"))]
 
 

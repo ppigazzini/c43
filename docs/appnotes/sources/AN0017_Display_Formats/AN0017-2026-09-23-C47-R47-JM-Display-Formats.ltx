@@ -8,8 +8,8 @@
 %
 % Run it twice so the table of contents and the cross references settle.
 %
-% Capture policy. Every picture is a real capture of the simulator, from --reset, with the BOLD flag set in every run. The X line alone (snapx) is
-% used wherever the menu and the other lines of the screen do not matter, the soft-key band alone (snapmenu) where the screen does not matter, and the
+% Capture policy. Every picture is a real capture of the simulator, from --reset, with the BOLD flag set in every run. Register X alone (snapx) is
+% used wherever the menu and the other parts of the screen do not matter, the soft-key band alone (snapmenu) where the screen does not matter, and the
 % whole screen (snap) only where both are needed; this note has none of those. Every picture is set at 40 % of the text width, two side by side
 % where they show one point, and a lone picture centred at the same width. Every picture is a numbered figure, referred to by its number.
 % screens/scripts/ has the scripts that make every capture and every reading, and its README.md gives the commands and the two firmwares.
@@ -44,11 +44,19 @@
 \captionsetup[figure]{name=Fig., labelsep=colon, font={footnotesize,color=soft}, labelfont={footnotesize,color=soft}, justification=raggedright,
   singlelinecheck=false, skip=3pt, list=no}
 \newlength{\xw}\setlength{\xw}{0.4\textwidth}
-\newcommand{\xframe}[1]{{\setlength{\fboxsep}{0pt}\setlength{\fboxrule}{0.4pt}\color{keyink!45}\fbox{\includegraphics[width=\xw]{screens/#1}}}}
+% A menu picture, one of \menushots, takes a 2 pt border in the palette's soft grey, the picture narrowed by the wider rule so every figure keeps one width.
+\newcommand{\menushots}{,m-disp,m-disp2,m-ipart,rm-rmodes,rm-drmode,rm-drmode0,rm-rmode,}
+\makeatletter
+\newcommand{\xframe}[1]{\edef\@tempa{\noexpand\in@{,#1,}{\menushots}}\@tempa\ifin@
+  {\setlength{\fboxsep}{0pt}\setlength{\fboxrule}{2pt}\color{soft}\fbox{\includegraphics[width=\dimexpr\xw-3.2pt\relax]{screens/#1}}}%
+  \else
+  {\setlength{\fboxsep}{0pt}\setlength{\fboxrule}{0.4pt}\color{keyink!45}\fbox{\includegraphics[width=\xw]{screens/#1}}}%
+  \fi}
+\makeatother
 \newcommand{\xfig}[3]{\begin{minipage}[t]{\dimexpr\xw+0.8pt\relax}\centering\xframe{#1}\captionsetup{type=figure}\caption{#2}\label{#3}%
   \end{minipage}}
 \newcommand{\xshot}[3]{\par\medskip\begin{center}\xfig{#1}{#2}{#3}\end{center}\par\medskip}
-\newcommand{\xpair}[6]{\par\medskip\begin{center}\xfig{#1}{#2}{#3}\hspace{4mm}\xfig{#4}{#5}{#6}\end{center}\par\medskip}
+\newcommand{\xpair}[6]{\par\medskip\begin{center}\xfig{#1}{#2}{#3}\hspace{8mm}\xfig{#4}{#5}{#6}\end{center}\par\medskip}
 \newcommand{\fr}[1]{Fig.~\ref{#1}}
 
 \begin{document}
@@ -83,13 +91,14 @@
     \revision{0.5}{2026-09-29}{JM. Engines, Section~\ref{engines}; accuracy, Section~\ref{rmacc}; time, Section~\ref{time}; FIX, Section~\ref{fix}.}
     \revision{0.6}{2026-09-30}{JM. \flag{TRL0}, Section~\ref{sigset}; \cmd{ALL} and \cmd{SIG} with \flag{TRL0}, Section~\ref{trl0}; rounding
                                modes, Section~\ref{rmodes}; \cmd{RSD}, Section~\ref{rsd}; the \cmd{SIG} source; settled notes removed.}
+    \revision{0.7}{2026-09-30}{JM. \flag{TRL0} round up, Section~\ref{trl0}; menu picture borders; wording.}
 \end{revisions}
 
 % ===================================================================================================
 \section{Global Real Number Numeric Format and Basic Display}
 \label{formats}
 
-    Table~\ref{tab:examples} gives two or three examples for each setting, each a capture of the X line.
+    Table~\ref{tab:examples} gives two or three examples for each setting, each a capture of the number in \reg{X}.
 
     \begin{ftable}{@{}r l r@{}}{Examples under each setting.}{tab:examples}
         \hd{Value} & \hd{Setting} & \hd{Display} \\ \midrule
@@ -120,7 +129,7 @@
     Fixed-point display shows numbers with a fixed number of digits after the decimal point, $n = 0$ to $19$ decimals. \cmd{FIX} is useful for billing,
     finance, currency, and any application requiring consistent decimal precision. The size of the number puts it in one of three cases.
 
-    \textbf{A number that fits.} A number of at least $10^{-n}$ is shown with $n$ decimals. Where the digits do not fit the line, the last decimals are
+    \textbf{A number that fits.} A number of at least $10^{-n}$ is shown with $n$ decimals. Where the digits do not fit the screen, the last decimals are
     dropped. \fr{fig:fix1a1} and \fr{fig:fix1a2} show both under \cmd{FIX}~3.
 
     \xpair{fix1a-1}{\cmd{FIX}~3: 0.00123 shows three decimals.}{fig:fix1a1}{fix1a-2}{\cmd{FIX}~3: 1\,234\,567\,890\,123\,456\,789 leaves room for
@@ -143,8 +152,8 @@
     Scientific notation displays numbers in the form d.ddd$\times10^n$ with one digit before the decimal point and $n$ digits after, $n = 0$ to $19$.
     The exponent adjusts to maintain this format. \cmd{SCI} is ideal for very large or very small numbers when the magnitude matters.
 
-    \textbf{The digits on the line.} \cmd{SCI}~$n$ shows $n+1$ digits while they fit on the line, so \cmd{SCI}~19 shows all 20 when no power of ten is
-    shown, as in \fr{fig:dig2a1} and \fr{fig:dig2a2}. A power of ten, or the prefix of \cmd{UNIT}, takes room on the line, and the last digits are
+    \textbf{The digits shown.} \cmd{SCI}~$n$ shows $n+1$ digits while they fit on the screen, so \cmd{SCI}~19 shows all 20 when no power of ten is
+    shown, as in \fr{fig:dig2a1} and \fr{fig:dig2a2}. A power of ten, or the prefix of \cmd{UNIT}, takes room on the screen, and the last digits are
     dropped to make that room, as in \fr{fig:dig2b1} and \fr{fig:dig2b4}. \cmd{ENG}, \cmd{UNIT} and \cmd{SIG} (\flag{TRL0} set or clear) share this limit.
 
     \xpair{dig2a-1}{\cmd{SCI}~19 of $1.234\ldots$: 20 digits.}{fig:dig2a1}{dig2a-2}{\cmd{ENG}~19 of $123.456\ldots$: 20 digits.}{fig:dig2a2}
@@ -156,21 +165,21 @@
     \label{eng}
 
     Engineering notation is similar to \cmd{SCI} but constrains the exponent to multiples of 3 (\ldots, $-6$, $-3$, 0, $+3$, $+6$, \ldots). This shifts
-    1 to 3 digits before the decimal point to maintain the exponent restriction. $n$ runs from 0 to 19, and the digits on the line follow
+    1 to 3 digits before the decimal point to maintain the exponent restriction. $n$ runs from 0 to 19, and the number of digits shown follows
     Section~\ref{sci}. \cmd{ENG} is useful where SI unit prefixes apply.
 
     \subsection{UNIT n}
     \label{unit}
 
     UNIT/prefix display mode extends \cmd{ENG} by replacing the $\times10^n$ exponent with SI prefixes (f, p, n, \textmu, m, k, M, G, T and P). $n$ runs
-    from 0 to 19, and the digits on the line follow Section~\ref{sci}. The numeric portion appears between 1 and 999 with the appropriate prefix symbol.
+    from 0 to 19, and the number of digits shown follows Section~\ref{sci}. The numeric portion appears between 1 and 999 with the appropriate prefix symbol.
     \cmd{UNIT} mode is useful for physical measurements with metric units.
 
     \subsection{SIG n with TRL0 Set}
     \label{sigset}
 
     \cmd{SIG} mode with \flag{TRL0} set displays a specified total number of significant digits, $n+1$ for \cmd{SIG}~$n$ (\flag{TRL0} set), with $n = 0$ to $19$
-    and the digits on the line as in Section~\ref{sci}. Numbers display in fixed notation where practical, avoiding both unnecessary exponential form and
+    and the number of digits shown as in Section~\ref{sci}. Numbers display in fixed notation where practical, avoiding both unnecessary exponential form and
     unnecessary precision for everyday values. When fixed notation would produce excessive trailing zeros (exceeding the integer grouping size), or when numbers
     fall outside a reasonable range, the display switches to exponential form (scientific or engineering per \cmd{SCIOVR}/\cmd{ENGOVR} settings).
 
@@ -300,32 +309,27 @@
     \subsection{ALL and SIG, TRL0 Set and Clear}
     \label{trl0}
 
-    With \flag{TRL0} set, the line writes out the zeros at the end of a number. With it clear, the line ends at the last digit that is not zero.
+    With \flag{TRL0} set, a number shows the zeros at its end. With it clear, the number ends at the last digit that is not zero.
     \flag{TRL0} works in \cmd{ALL} as well as in \cmd{SIG}. In this section one ulp is one unit in the 34th digit of the register, so 2 + 1~ulp is
     2.000\ldots001 with 34 digits.
 
     \begin{itemize}
-        \item In \cmd{ALL}, the zeros show only when the register has more digits than the line. With \flag{TRL0} set, 2 + 1~ulp shows
+        \item In \cmd{ALL}, the zeros show only when the register has more digits than are shown. With \flag{TRL0} set, 2 + 1~ulp shows
               \dv{2.000\,000\,000\,000\,000\,000\,0}, \fr{fig:trls}, and you see that \reg{X} is not exactly 2. With \flag{TRL0} clear it shows
               \dv{2.}, as 2 does, \fr{fig:trlc}.
-        \item A number the line shows completely, such as 1.5 or 0.125, looks the same with the flag set or clear.
+        \item A number shown completely, such as 1.5 or 0.125, looks the same with the flag set or clear.
         \item In \cmd{SIG}~$n$ with \flag{TRL0} set, every number shows $n+1$ digits, zeros included: 1.5 shows \dv{1.500} under \cmd{SIG}~3.
-        \item When the last digit on the line is rounded up, the zeros do not show, even with \flag{TRL0} set. 2 $-$ 1~ulp shows \dv{2.} at
+        \item When the last digit shown is rounded up, the zeros that the rounding leaves are shown with \flag{TRL0} set. 2 $-$ 1~ulp shows \dv{2.000\,000\,000\,000\,000\,000\,0} at
               \cmd{DRM}~\mkey{½↑}, \fr{fig:trlr}. At \cmd{DRM}~\mkey{→0←} the extra digits are cut off instead, and it shows
               \dv{1.999\,999\,999\,999\,999\,999\,9}.
         \item At \cmd{DRM}~\mkey{←0→} and \mkey{$\lceil x\rceil$} the last digit of 2 + 1~ulp is rounded up to 1, with the flag set or clear.
-              The line shows \dv{2.000\,000\,000\,000\,000\,000\,1}.
+              The number shows \dv{2.000\,000\,000\,000\,000\,000\,1}.
     \end{itemize}
 
     \xpair{trl-all-s}{\cmd{ALL}~3, \flag{TRL0} set: 2 + 1~ulp.}{fig:trls}{trl-all-c}{\cmd{ALL}~3, \flag{TRL0} clear:
     2 + 1~ulp.}{fig:trlc}
 
     \xshot{trl-all-r}{\cmd{ALL}~3, \flag{TRL0} set: 2 $-$ 1~ulp.}{fig:trlr}
-
-    \begin{authornote}
-    A question, not settled: with \flag{TRL0} set, 2 + 1~ulp shows the zeros and 2 $-$ 1~ulp shows \dv{2.} at \cmd{DRM}~\mkey{½↑}. Neither register
-    contains exactly 2. Is the second form intended? Tables~\ref{tab:ulp0} to~\ref{tab:ulp6} give every display rounding mode.
-    \end{authornote}
 
     Table~\ref{tab:trl0} sets \cmd{ALL}~3 beside \cmd{SIG}~3, each with \flag{TRL0} set and clear, at the factory \cmd{DRM}~\mkey{½↑}.
 
@@ -341,7 +345,7 @@
         1.5 +1 ulp             & \dv{1.500\,000\,000\,000\,000\,000\,0}     & \dv{1.5}                    & \dv{1.500}         & \dv{1.5} \\
         2                      & \dv{2.}                                    & \dv{2.}                     & \dv{2.000}         & \dv{2.} \\
         2 +1 ulp               & \dv{2.000\,000\,000\,000\,000\,000\,0}     & \dv{2.}                     & \dv{2.000}         & \dv{2.} \\
-        2 $-$1 ulp             & \dv{2.}                                    & \dv{2.}                     & \dv{2.000}         & \dv{2.} \\
+        2 $-$1 ulp             & \dv{2.000\,000\,000\,000\,000\,000\,0}     & \dv{2.}                     & \dv{2.000}         & \dv{2.} \\
         0.1 +1 ulp             & \dv{0.100\,000\,000\,000\,000\,000\,0}     & \dv{0.1}                    & \dv{0.100\,0}      & \dv{0.1} \\
         0.001 +1 ulp           & \dv{0.001\,000\,000\,000\,000\,000\,0}     & \dv{0.001}                  & \dv{0.001\,000}    & \dv{0.001} \\
         0.00012 +1 ulp         & \dv{1.200\,000\,000\,000\,000\,0}\tp{-4}   & \dv{1.2}\tp{-4}             & \dv{1.200}\tp{-4}  & \dv{1.2}\tp{-4} \\
@@ -366,41 +370,41 @@
     \begin{ftable}{@{}l r r@{}}{\cmd{ALL}~3 at \cmd{DRM}~\protect\mkey{½E}, one ulp above and below.}{tab:ulp0}
         \hd{Value} & \hd{TRL0 set} & \hd{TRL0 clear} \\ \midrule
         2 +1 ulp            & \dv{2.000\,000\,000\,000\,000\,000\,0}   & \dv{2.} \\
-        2 $-$1 ulp          & \dv{2.}                                  & \dv{2.} \\
+        2 $-$1 ulp          & \dv{2.000\,000\,000\,000\,000\,000\,0}   & \dv{2.} \\
         $10^{20}$ +1 ulp    & \dv{1.000\,000\,000\,000\,000\,0}\tp{20} & \dv{1.}\tp{20} \\
-        $10^{20}$ $-$1 ulp  & \dv{1.}\tp{20}                           & \dv{1.}\tp{20} \\
+        $10^{20}$ $-$1 ulp  & \dv{1.000\,000\,000\,000\,000\,0}\tp{20} & \dv{1.}\tp{20} \\
         $10^{-20}$ +1 ulp   & \dv{1.000\,000\,000\,000\,000}\tp{-20}   & \dv{1.}\tp{-20} \\
-        $10^{-20}$ $-$1 ulp & \dv{1.}\tp{-20}                          & \dv{1.}\tp{-20} \\
+        $10^{-20}$ $-$1 ulp & \dv{1.000\,000\,000\,000\,000}\tp{-20}   & \dv{1.}\tp{-20} \\
     \end{ftable}
 
     \begin{ftable}{@{}l r r@{}}{\cmd{ALL}~3 at \cmd{DRM}~\protect\mkey{½↑}, one ulp above and below.}{tab:ulp1}
         \hd{Value} & \hd{TRL0 set} & \hd{TRL0 clear} \\ \midrule
         2 +1 ulp            & \dv{2.000\,000\,000\,000\,000\,000\,0}   & \dv{2.} \\
-        2 $-$1 ulp          & \dv{2.}                                  & \dv{2.} \\
+        2 $-$1 ulp          & \dv{2.000\,000\,000\,000\,000\,000\,0}   & \dv{2.} \\
         $10^{20}$ +1 ulp    & \dv{1.000\,000\,000\,000\,000\,0}\tp{20} & \dv{1.}\tp{20} \\
-        $10^{20}$ $-$1 ulp  & \dv{1.}\tp{20}                           & \dv{1.}\tp{20} \\
+        $10^{20}$ $-$1 ulp  & \dv{1.000\,000\,000\,000\,000\,0}\tp{20} & \dv{1.}\tp{20} \\
         $10^{-20}$ +1 ulp   & \dv{1.000\,000\,000\,000\,000}\tp{-20}   & \dv{1.}\tp{-20} \\
-        $10^{-20}$ $-$1 ulp & \dv{1.}\tp{-20}                          & \dv{1.}\tp{-20} \\
+        $10^{-20}$ $-$1 ulp & \dv{1.000\,000\,000\,000\,000}\tp{-20}   & \dv{1.}\tp{-20} \\
     \end{ftable}
 
     \begin{ftable}{@{}l r r@{}}{\cmd{ALL}~3 at \cmd{DRM}~\protect\mkey{½↓}, one ulp above and below.}{tab:ulp2}
         \hd{Value} & \hd{TRL0 set} & \hd{TRL0 clear} \\ \midrule
         2 +1 ulp            & \dv{2.000\,000\,000\,000\,000\,000\,0}   & \dv{2.} \\
-        2 $-$1 ulp          & \dv{2.}                                  & \dv{2.} \\
+        2 $-$1 ulp          & \dv{2.000\,000\,000\,000\,000\,000\,0}   & \dv{2.} \\
         $10^{20}$ +1 ulp    & \dv{1.000\,000\,000\,000\,000\,0}\tp{20} & \dv{1.}\tp{20} \\
-        $10^{20}$ $-$1 ulp  & \dv{1.}\tp{20}                           & \dv{1.}\tp{20} \\
+        $10^{20}$ $-$1 ulp  & \dv{1.000\,000\,000\,000\,000\,0}\tp{20} & \dv{1.}\tp{20} \\
         $10^{-20}$ +1 ulp   & \dv{1.000\,000\,000\,000\,000}\tp{-20}   & \dv{1.}\tp{-20} \\
-        $10^{-20}$ $-$1 ulp & \dv{1.}\tp{-20}                          & \dv{1.}\tp{-20} \\
+        $10^{-20}$ $-$1 ulp & \dv{1.000\,000\,000\,000\,000}\tp{-20}   & \dv{1.}\tp{-20} \\
     \end{ftable}
 
     \begin{ftable}{@{}l r r@{}}{\cmd{ALL}~3 at \cmd{DRM}~\protect\mkey{←0→}, one ulp above and below.}{tab:ulp3}
         \hd{Value} & \hd{TRL0 set} & \hd{TRL0 clear} \\ \midrule
         2 +1 ulp            & \dv{2.000\,000\,000\,000\,000\,000\,1}   & \dv{2.000\,000\,000\,000\,000\,000\,1} \\
-        2 $-$1 ulp          & \dv{2.}                                  & \dv{2.} \\
+        2 $-$1 ulp          & \dv{2.000\,000\,000\,000\,000\,000\,0}   & \dv{2.} \\
         $10^{20}$ +1 ulp    & \dv{1.000\,000\,000\,000\,000\,1}\tp{20} & \dv{1.000\,000\,000\,000\,000\,1}\tp{20} \\
-        $10^{20}$ $-$1 ulp  & \dv{1.}\tp{20}                           & \dv{1.}\tp{20} \\
+        $10^{20}$ $-$1 ulp  & \dv{1.000\,000\,000\,000\,000\,0}\tp{20} & \dv{1.}\tp{20} \\
         $10^{-20}$ +1 ulp   & \dv{1.000\,000\,000\,000\,001}\tp{-20}   & \dv{1.000\,000\,000\,000\,001}\tp{-20} \\
-        $10^{-20}$ $-$1 ulp & \dv{1.}\tp{-20}                          & \dv{1.}\tp{-20} \\
+        $10^{-20}$ $-$1 ulp & \dv{1.000\,000\,000\,000\,000}\tp{-20}   & \dv{1.}\tp{-20} \\
     \end{ftable}
 
     \begin{ftable}{@{}l r r@{}}{\cmd{ALL}~3 at \cmd{DRM}~\protect\mkey{→0←}, one ulp above and below.}{tab:ulp4}
@@ -416,11 +420,11 @@
     \begin{ftable}{@{}l r r@{}}{\cmd{ALL}~3 at \cmd{DRM}~\protect\mkey{$\lceil x\rceil$}, one ulp above and below.}{tab:ulp5}
         \hd{Value} & \hd{TRL0 set} & \hd{TRL0 clear} \\ \midrule
         2 +1 ulp            & \dv{2.000\,000\,000\,000\,000\,000\,1}   & \dv{2.000\,000\,000\,000\,000\,000\,1} \\
-        2 $-$1 ulp          & \dv{2.}                                  & \dv{2.} \\
+        2 $-$1 ulp          & \dv{2.000\,000\,000\,000\,000\,000\,0}   & \dv{2.} \\
         $10^{20}$ +1 ulp    & \dv{1.000\,000\,000\,000\,000\,1}\tp{20} & \dv{1.000\,000\,000\,000\,000\,1}\tp{20} \\
-        $10^{20}$ $-$1 ulp  & \dv{1.}\tp{20}                           & \dv{1.}\tp{20} \\
+        $10^{20}$ $-$1 ulp  & \dv{1.000\,000\,000\,000\,000\,0}\tp{20} & \dv{1.}\tp{20} \\
         $10^{-20}$ +1 ulp   & \dv{1.000\,000\,000\,000\,001}\tp{-20}   & \dv{1.000\,000\,000\,000\,001}\tp{-20} \\
-        $10^{-20}$ $-$1 ulp & \dv{1.}\tp{-20}                          & \dv{1.}\tp{-20} \\
+        $10^{-20}$ $-$1 ulp & \dv{1.000\,000\,000\,000\,000}\tp{-20}   & \dv{1.}\tp{-20} \\
     \end{ftable}
 
     \begin{ftable}{@{}l r r@{}}{\cmd{ALL}~3 at \cmd{DRM}~\protect\mkey{$\lfloor x\rfloor$}, one ulp above and below.}{tab:ulp6}
@@ -460,8 +464,7 @@
     \keys{\cmd{ENG}~5\quad\dv{123.456}\tp{6}\qquad\cmd{ENG→}\quad\dv{123.456\,000}\tp{6}\qquad\cmd{ENG→}\quad\dv{0.123\,456}\tp{9}}
 
     \begin{authornote}
-    Not a bug: the feature is not in this firmware. The third value of the example follows the author's answer to the question the Word draft asks of
-    it. The proof of concept is the local branch \texttt{TI-ENG-temp-display}, commit \texttt{b24d2473d}.
+    The feature is not in this firmware. This is vapourware. The proof of concept is the local branch \texttt{TI-ENG-temp-display}, commit \texttt{b24d2473d}.
     \end{authornote}
 
 % ===================================================================================================
@@ -599,18 +602,16 @@
     \xpair{rm-rmodes}{The \menu{RMODES} menu: \mkey{DRM} at half up and \mkey{RM} at half even.}{fig:rmodes}{rm-drmode}{The menu the \mkey{DRM} soft
     key opens, the Radio button selection on half up.}{fig:drmmenu}
 
-    A key sets its mode and confirms it on the X line. The other mode is left alone: \mkey{→0←} on the menu \mkey{DRM} opens, after 2~\cmd{RM},
-    gives \cmd{DRM}~\mkey{→0←} and leaves \cmd{RM}~\mkey{½↓}. \fr{fig:drm0} and \fr{fig:drmti} show \mkey{½E} pressed.
+    A key sets its mode and confirms it with a confirmation on screen.
 
-    \xpair{rm-drmode0}{\mkey{½E} pressed: the Radio button selection moves to half even.}{fig:drm0}{rm-ti}{\mkey{½E} pressed: the X line confirms the
+    \xpair{rm-drmode0}{\mkey{½E} pressed: the Radio button selection moves to half even.}{fig:drm0}{rm-ti}{\mkey{½E} pressed: the message confirms the
     mode.}{fig:drmti}
 
-    From the stack or a program, $n$~\cmd{DRM} and $n$~\cmd{RM} take the mode from \reg{X}, and \cmd{DRM\#} and \cmd{RM\#} return it.
-    A mode step in a running program sets \cmd{RM}, also while the menu of the \mkey{DRM} key is shown.
-    In the program editor the \mkey{DRM} and \mkey{RM} keys put no step into the program and open no menu, so a program sets the modes with
-    $n$~\cmd{DRM} and $n$~\cmd{RM}. Both modes are kept through \cmd{OFF}, through \cmd{SAVEST} and \cmd{LOADST}, and through \cmd{STOCFG} and
+    From the stack or a program, the $n$~\cmd{DRM} and $n$~\cmd{RM} setters take the mode number from \reg{X}, and the getters \cmd{DRM\#} and \cmd{RM\#} return it in \reg{X}.
+    In the program editor the \mkey{DRM} and \mkey{RM} do not work, so a program sets the modes with
+    $n$~\cmd{DRM} and $n$~\cmd{RM}. Both modes are stored in states \cmd{SAVEST} and \cmd{LOADST}, and through \cmd{STOCFG} and
     \cmd{RCLCFG}. The \cmd{STATUS} screen shows both by their key labels: after 4~\cmd{RM} and 6~\cmd{DRM} it shows \mkey{→0←} and
-    \mkey{$\lfloor x\rfloor$}.
+    \mkey{$\lfloor x\rfloor$} respectively.
 
     \textbf{DRM on the display.} 2.345 is exactly half way between 2.34 and 2.35. Under \cmd{FIX}~2 it shows \dv{2.34} at \cmd{DRM}~\mkey{½E},
     \fr{fig:fixd0}, and \dv{2.35} at \cmd{DRM}~\mkey{½↑}, \fr{fig:fixd1}. Table~\ref{tab:drm} gives four values in all seven modes.
@@ -632,8 +633,8 @@
     The display changes and the register does not: at \cmd{DRM}~\mkey{½E}, \reg{X} still contains 2.345.
     The \cmd{SIG}~3 (\flag{TRL0} set) example of Section~\ref{sigset} is a tie too: 12\,345 shows \dv{12\,350.} at \cmd{DRM}~\mkey{½↑} and \dv{12\,340.} at \cmd{DRM}~\mkey{½E}.
 
-    \textbf{Where DRM reaches.} \cmd{DRM} rounds the other stack lines as it does the X line, and both parts of a complex number. Under \cmd{FIX}~2,
-    2.345 on the \reg{Y} line shows \dv{2.34} at \cmd{DRM}~\mkey{½E} and \dv{2.35} at \mkey{½↑}, and $2.345 + 0.125i$ shows \dv{2.34+0.12}$i$
+    \textbf{Where DRM reaches.} \cmd{DRM} rounds the numbers shown for the other stack registers as it does the number in \reg{X}, and both parts of a complex number. Under \cmd{FIX}~2,
+    2.345 in \reg{Y} shows \dv{2.34} at \cmd{DRM}~\mkey{½E} and \dv{2.35} at \mkey{½↑}, and $2.345 + 0.125i$ shows \dv{2.34+0.12}$i$
     and \dv{2.35+0.13}$i$. A DMS angle keeps its own rounding: 0°00'29.995'' shows \dv{0° 0’ 29.99”} at \mkey{½E}, \mkey{½↑} and
     \mkey{$\lceil x\rceil$} alike, where \mkey{$\lceil x\rceil$} rounds a number up. A TSV row contains the stored value: 2.345 is written 2.345
     under \cmd{FIX}~2 at \mkey{½E} and at \mkey{½↑}.
@@ -646,7 +647,7 @@
     \textbf{RM on the result.} $2 \div 3$ gives 0.666\ldots667 at \cmd{RM}~\mkey{½E} with \cmd{DRM}~\mkey{→0←}, and 0.666\ldots666 at \cmd{RM}~\mkey{→0←} with \cmd{DRM}~\mkey{½↑},
     34 digits each.
 
-    \textbf{ROUND.} \cmd{ROUND} rounds \reg{X} to the digits shown, so it follows \cmd{DRM}; a time follows the time line, Section~\ref{time}.
+    \textbf{ROUND.} \cmd{ROUND} rounds \reg{X} to the digits shown, so it follows \cmd{DRM}; \cmd{ROUND} of a time is in Section~\ref{time}.
     Under \cmd{FIX}~2, 2.345 \cmd{ROUND} gives 2.34 at \cmd{DRM}~\mkey{½E} with \cmd{RM}~\mkey{→0←}, and 2.35 at \cmd{DRM}~\mkey{½↑} with \cmd{RM}~\mkey{½E}.
 
     \subsection{The Accuracy of a Result}
@@ -745,7 +746,7 @@
 \section{Time Display and ROUND}
 \label{time}
 
-    A time is shown in hours, minutes and seconds, to the unit \cmd{TDISP}~$n$ sets. The line truncates its last unit,
+    A time is shown in hours, minutes and seconds, to the unit \cmd{TDISP}~$n$ sets. The time shown is truncated at that unit,
     and \cmd{ROUND} rounds it by \cmd{DRM}, as it does a number. \cmd{RM} does not reach a time.
 
     \begin{itemize}
@@ -762,7 +763,7 @@
     Table~\ref{tab:time} gives four times at each setting. Only a time exactly half way between two units rounds differently under \mkey{½↑}
     and \mkey{½E}.
 
-    \begin{ftable}{@{}l c r r r@{}}{Times at \cmd{TDISP}~1 to 5: the line, and \cmd{ROUND} at \cmd{DRM}~\protect\mkey{½↑} and \protect\mkey{½E}, whatever \cmd{RM} is.}{tab:time}
+    \begin{ftable}{@{}l c r r r@{}}{Times at \cmd{TDISP}~1 to 5: the time shown, and \cmd{ROUND} at \cmd{DRM}~\protect\mkey{½↑} and \protect\mkey{½E}, whatever \cmd{RM} is.}{tab:time}
         \hd{Time} & \hd{TDISP} & \hd{Display} & \hd{ROUND, DRM ½↑} & \hd{ROUND, DRM ½E} \\ \midrule
         0:01:30 & 1 & \dv{0:01} & 0:01:00 & 0:01:00 \\
         12:34:59.95 & 1 & \dv{12:34} & 12:34:00 & 12:34:00 \\
@@ -830,7 +831,7 @@
     \end{itemize}
 
     2.345 \cmd{X→XFN} \cmd{XRSD}~3 and $1 \div 8$ \cmd{XRDP}~2 are ties. At \cmd{RM}~\mkey{½E} with \cmd{DRM}~\mkey{½↑} they are rounded half even, \fr{fig:xrsd0}
-    and \fr{fig:xrdp0}. At \cmd{RM}~\mkey{½↑} with \cmd{DRM}~\mkey{½E} they are rounded half up, \fr{fig:xrsd1} and \fr{fig:xrdp1}. Each picture is the X line after \cmd{×} and
+    and \fr{fig:xrdp0}. At \cmd{RM}~\mkey{½↑} with \cmd{DRM}~\mkey{½E} they are rounded half up, \fr{fig:xrsd1} and \fr{fig:xrdp1}. Each picture shows the number in \reg{X} after \cmd{×} and
     \cmd{+}.
 
     \xpair{xrsd-rm0}{\cmd{XRSD}~3 of 2.345 at \cmd{RM}~\mkey{½E}, \cmd{DRM}~\mkey{½↑}: \dv{2.34}.}{fig:xrsd0}{xrsd-rm1}{\cmd{XRSD}~3 of 2.345 at \cmd{RM}~\mkey{½↑},
