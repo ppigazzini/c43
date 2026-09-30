@@ -907,7 +907,7 @@ void pemAlpha(int16_t item) {
       editCommand = true;
       item = 0;
     }
-    else if(aimFunc == ITM_REM)   { // REM
+    else if(aimFunc == ITM_REM || aimFunc == ITM_DIE)   { // REM or DIE
       xcopy(aimBuffer, tmpString + 6, ll);        //purposely overshoot aimbuffer, as there is sufficient space
       aimBuffer[ll - 2 - 6] = 0;
       T_cursorPos = stringLastGlyph(aimBuffer) + 1;
@@ -1106,7 +1106,7 @@ void pemAlphaEdit (uint16_t unusedButMandatoryParameter) {
     func <<= 8;
     func |= currentStep[1];
   }
-  if((func == ITM_LITERAL || func == ITM_REM)) {
+  if((func == ITM_LITERAL || func == ITM_REM || func == ITM_DIE)) {
     pemAlpha(ITM_EDIT);
   }
   hourGlassIconEnabled = false;
@@ -1507,7 +1507,7 @@ void insertStepInProgram(const int16_t newFunc) {
     pemCursorIsZerothStep = false;
     return;
   }
-  else if(func == ITM_REM) {
+  else if(func == ITM_REM || func == ITM_DIE) {
     if(aimBuffer[0] != 0 && !getSystemFlag(FLAG_ALPHA)) {
       pemCloseNumberInput();
       aimBuffer[0] = 0;

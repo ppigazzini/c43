@@ -322,6 +322,26 @@ void fnStopProgram(uint16_t unusedButMandatoryParameter) {
 
 
 
+void fnDie(uint16_t unusedButMandatoryParameter) {
+  char *msg = (programRunStop == PGM_RUNNING ? tmpStringLabelOrVariableName : aimBuffer);
+  int32_t len = 0;
+  int16_t glyphs;
+
+  for(glyphs = 0; glyphs < MAX_NUMBER_OF_GLYPHS_IN_STRING && msg[len] != 0; glyphs++) {
+    const int32_t step = (msg[len] & 0x80) ? 2 : 1;
+    if(len + step >= ERROR_MESSAGE_LENGTH) {
+      break;
+    }
+    len += step;
+  }
+  xcopy(errorMessage, msg, len);
+  errorMessage[len] = 0;
+  temporaryInformation = TI_DIE;
+  fnStopProgram(NOPARAM);
+}
+
+
+
 static void _executeWithIndirectRegister(uint8_t *paramAddress, uint16_t op) {
   uint8_t opParam = *(uint8_t *)paramAddress;
   bool_t  tryAllocate = isFunctionAllowingNewVariable(op);
@@ -883,6 +903,12 @@ int16_t executeOneStep(uint8_t *step) {
               }
               getStringLabelOrVariableName(step);
               fn42Append(NOPARAM);
+            }
+          }
+          else if(op == ITM_DIE) {
+            if(*step++ == STRING_LABEL_VARIABLE) {
+              getStringLabelOrVariableName(step);
+              fnDie(NOPARAM);
             }
           }
           else {  // REM
