@@ -53,15 +53,15 @@ x('dig2b-3', 'eng 19', '-123456.7890123456789012345678901234')
 x('dig2b-4', 'unit 19', '-123456.7890123456789012345678901234')
 x('dig2b-5', 'sig 19', '-' + D34 + 'e-10')
 
-# SIG 2 over the range, SIG0 set and clear, ENGOVR clear and set.
+# SIG 2 over the range, TRL0 set and clear, ENGOVR clear and set.
 for s0 in (1, 0):
   for eo in (0, 1):
     for k in range(-6, 9):
-      x('sg%d%d-%+03d' % (s0, eo, k), 'sig 2; flag SIG0 %d; flag ENGOVR %d' % (s0, eo), PI % k)
-x('sig0s-1', 'sig 2; flag SIG0 1', '2.5')
-x('sig0s-2', 'sig 2; flag SIG0 1', '314159.')
-x('sig0c-1', 'sig 2; flag SIG0 0', '2.5')
-x('sig0c-2', 'sig 2; flag SIG0 0', '314159.')
+      x('sg%d%d-%+03d' % (s0, eo, k), 'sig 2; flag TRL0 %d; flag ENGOVR %d' % (s0, eo), PI % k)
+x('sig0s-1', 'sig 2; flag TRL0 1', '2.5')
+x('sig0s-2', 'sig 2; flag TRL0 1', '314159.')
+x('sig0c-1', 'sig 2; flag TRL0 0', '2.5')
+x('sig0c-2', 'sig 2; flag TRL0 0', '314159.')
 x('sigl-1', 'sig 2', '999499.')
 x('sigl-2', 'sig 2', '999500.')
 x('sigs-1', 'sig 2', '0.00123')
@@ -104,10 +104,10 @@ for g in (2, 3, 4, 5):
   for k in range(3, 9):
     x('gw%d%+03d' % (g, k), 'sig 2; ipgrp %d' % g, PI % k)
 
-# Table 5, SIG0 clear at SIG 4 and SIG 9.
+# Table 5, TRL0 clear at SIG 4 and SIG 9.
 for k in range(-5, 7):
-  x('t5c4%+03d' % k, 'sig 4; flag SIG0 0', PI % k)
-  x('t5c9%+03d' % k, 'sig 9; flag SIG0 0', PI % k)
+  x('t5c4%+03d' % k, 'sig 4; flag TRL0 0', PI % k)
+  x('t5c9%+03d' % k, 'sig 9; flag TRL0 0', PI % k)
 
 # RSD, RDP, XRSD and XRDP at a tie, RM and DRM set apart, working tree only. The X line is taken after the command; an XFN composite is first
 # collapsed to one real with × then +. The message RM leaves stays on the left of the X line, beside the result.

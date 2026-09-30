@@ -9,7 +9,7 @@ OUT = sys.argv[1] if len(sys.argv) > 1 else "/Users/jacomostert/c43/_Project_Imp
 ONLY = sys.argv[2:]
 HEADER_IN = "In: FL_SPCRES=0 FL_CPXRES=0 SD=0 RMODE=0 IM=2compl SS=4 WS=64 FL_FRACT=0"
 RESTORE = ["; back to the defaults, so the next file starts from them",
-           'In:  DSP=ALL3 DRM=1 FL_SIG0=1 FL_ENGOVR=0 FL_ASLIFT=0 RX=Real:"1"',
+           'In:  DSP=ALL3 DRM=1 FL_TRL0=1 FL_ENGOVR=0 FL_ASLIFT=0 RX=Real:"1"',
            'Out: EC=0 DRM=1 RX=Real:"1"']
 COUNTS = {}
 CLEAR_TI = ["; ROUND renders the X line, and a TI left by the reset or an earlier file replaces it: CLRMOD clears it first",
@@ -52,14 +52,14 @@ def stack():
               x = D(sign + digits).scaleb(e - 33)
               r = dm.expect(x, kind, n, sig0, engovr, mode)
               regs = " ".join('R%s=Real:"%s"' % (l, str(x) if l == line else markers[l]) for l in "XYZT")
-              body.append("In:  DSP=%s DRM=%d FL_SIG0=%d FL_ENGOVR=%d %s" % (dsp(kind, n), m, sig0, engovr, regs))
+              body.append("In:  DSP=%s DRM=%d FL_TRL0=%d FL_ENGOVR=%d %s" % (dsp(kind, n), m, sig0, engovr, regs))
               body.append("Out: EC=0 DV%s=%s" % (line, str(r)))
     body.append("")
   write("drm_stack_cov", [
     "Coverage: display rounding under DRM on the stack lines. DVY, DVZ and DVT render the Y, Z or T line and check the text",
     "of the real that line shows; DVX checks the X line, the route ROUND takes, as the control. The other three lines take",
-    "marker values. DRM 0 to 6; FIX 2 and 6, FIX 2 under ENGOVR, SCI 6, ENG 2, SIG 6 with SIG0 set and clear,",
-    "SIG 2 with SIG0 set under ENGOVR. Per point: digits of pi, a tie, the tie plus and minus one in the 34th digit, a tie on",
+    "marker values. DRM 0 to 6; FIX 2 and 6, FIX 2 under ENGOVR, SCI 6, ENG 2, SIG 6 with TRL0 set and clear,",
+    "SIG 2 with TRL0 set under ENGOVR. Per point: digits of pi, a tie, the tie plus and minus one in the 34th digit, a tie on",
     "the other parity, all nines; each positive and negative. Expected: Python decimal, probe/drm_model.py and",
     "probe/gen_drm_ext_cov.py.",
   ], body)
@@ -80,7 +80,7 @@ def cplx_cases(sets, m, mode, prefix=""):
           im_ = D(sim + vs[(v + 1) % len(vs)][1]).scaleb(e - 33)
           rr = dm.expect(re_, kind, n, sig0, engovr, mode)
           ri = dm.expect(im_, kind, n, sig0, engovr, mode)
-          out.append('%sIn:  DSP=%s DRM=%d FL_SIG0=%d FL_ENGOVR=%d FL_ASLIFT=0 RX=Cplx:"%s i %s"' % (prefix, dsp(kind, n), m, sig0, engovr, str(re_), str(im_)))
+          out.append('%sIn:  DSP=%s DRM=%d FL_TRL0=%d FL_ENGOVR=%d FL_ASLIFT=0 RX=Cplx:"%s i %s"' % (prefix, dsp(kind, n), m, sig0, engovr, str(re_), str(im_)))
           out.append("%sOut: EC=0 RXTP=%s,%s" % (prefix, str(rr), str(ri)))
   return out
 
@@ -93,7 +93,7 @@ def cplx():
     body.append("; DRM %d, %s" % (m, dm.NAMES[m]))
     body += cplx_cases(sets, m, mode)
     body.append("")
-  body += ["; Fault F1, not run: through the SCI route, SCI itself or FIX and SIG out of range, here SCI 3 and SIG 3 with SIG0 set, emitSciDigits (display.c) starts displayValueX",
+  body += ["; Fault F1, not run: through the SCI route, SCI itself or FIX and SIG out of range, here SCI 3 and SIG 3 with TRL0 set, emitSciDigits (display.c) starts displayValueX",
            "; at index 0, so the imaginary part overwrites the real part and ROUND stores the imaginary value as the real part and NaN as the imaginary part. The cases below state",
            "; the correct result; they fail on the current build."]
   for m, mode in enumerate(dm.MODES):
@@ -109,12 +109,12 @@ def cplx():
     s, c = dm.sincos(th * p / 180)
     re_ = dm.round_to(dm.round_to(rho * c, 39), 34)
     im_ = dm.round_to(dm.round_to(rho * s, 39), 34)
-    body.append(';In:  DSP=FIX0 DRM=%d FL_SIG0=1 FL_ENGOVR=0 FL_ASLIFT=0 RX=Cplx:"2.5 ang %s":DEG' % (m, str(theta)))
+    body.append(';In:  DSP=FIX0 DRM=%d FL_TRL0=1 FL_ENGOVR=0 FL_ASLIFT=0 RX=Cplx:"2.5 ang %s":DEG' % (m, str(theta)))
     body.append(";Out: EC=0 RXTP=%s,%s" % (str(re_), str(im_)))
   write("drm_cplx_cov", [
     "Coverage: display rounding under DRM of a complex X, rectangular. ROUND keeps the digits the line shows on each part.",
     "RXTP checks the stored text of the real part, then of the imaginary part. DRM 0 to 6; FIX 2 and 4, FIX 2 under ENGOVR,",
-    "ENG 2, SIG 3 with SIG0 set and clear, SIG 3 over range under ENGOVR with SIG0 set and clear; the imaginary part takes the",
+    "ENG 2, SIG 3 with TRL0 set and clear, SIG 3 over range under ENGOVR with TRL0 set and clear; the imaginary part takes the",
     "next point of the six, so each point is on both parts; all four sign pairs. The SCI route is at the end, not run: see the",
     "fault note there. Expected: Python decimal, probe/drm_model.py and probe/gen_drm_ext_cov.py.",
   ], body)
@@ -137,7 +137,7 @@ def cxma_cases(csets, m, mode, prefix=""):
           im_ = D(sim + vs[v + 1][1]).scaleb(e - 33)
           els.append("%si%s" % (str(re_), str(im_)))            # the In: CxMa parser takes no space around the i
           exp_ += [str(dm.expect(re_, kind, n, sig0, engovr, mode)), str(dm.expect(im_, kind, n, sig0, engovr, mode))]
-        out.append('%sIn:  DSP=%s DRM=%d FL_SIG0=%d FL_ENGOVR=%d FL_ASLIFT=0 RX=CxMa:"M2,2[%s]"' % (prefix, dsp(kind, n), m, sig0, engovr, ",".join(els)))
+        out.append('%sIn:  DSP=%s DRM=%d FL_TRL0=%d FL_ENGOVR=%d FL_ASLIFT=0 RX=CxMa:"M2,2[%s]"' % (prefix, dsp(kind, n), m, sig0, engovr, ",".join(els)))
         out.append("%sOut: EC=0 RXTP=%s" % (prefix, ",".join(exp_)))
   return out
 
@@ -155,11 +155,11 @@ def matrix():
         for first in ("", "-"):
           xs = [D((first if v % 2 == 0 else ("-" if first == "" else "")) + vs[v][1]).scaleb(e - 33) for v in range(6)]
           rs = [dm.expect(x, kind, n, sig0, engovr, mode) for x in xs]
-          body.append('In:  DSP=%s DRM=%d FL_SIG0=%d FL_ENGOVR=%d FL_ASLIFT=0 RX=ReMa:"M2,3[%s]"' % (dsp(kind, n), m, sig0, engovr, ",".join(str(x) for x in xs)))
+          body.append('In:  DSP=%s DRM=%d FL_TRL0=%d FL_ENGOVR=%d FL_ASLIFT=0 RX=ReMa:"M2,3[%s]"' % (dsp(kind, n), m, sig0, engovr, ",".join(str(x) for x in xs)))
           body.append("Out: EC=0 RXTP=%s" % ",".join(str(r) for r in rs))
     body += cxma_cases(csets, m, mode)
     body.append("")
-  body += ["; Fault F1, not run: a complex matrix element through the SCI route, SCI itself or SIG over range, here SCI 3 and SIG 3 with SIG0 set. elementwiseCxma rounds each",
+  body += ["; Fault F1, not run: a complex matrix element through the SCI route, SCI itself or SIG over range, here SCI 3 and SIG 3 with TRL0 set. elementwiseCxma rounds each",
            "; element with roundCplx, so the element meets the fault of drm_cplx_cov: emitSciDigits starts displayValueX at index 0. The cases below state the correct result."]
   for m, mode in enumerate(dm.MODES):
     body += cxma_cases([("SCI", 3, 1, 0, [-7]), ("SIG", 3, 1, 0, [8])], m, mode, ";")
@@ -167,8 +167,8 @@ def matrix():
     "Coverage: display rounding under DRM of the elements of a matrix. ROUND rounds each element through the X line; RXTP",
     "checks the stored text of every element, row by row, real then imaginary part for a complex matrix. DRM 0 to 6.",
     "Real 2 by 3 of the six points of drm_round_cov, signs alternating: FIX 2 and 6, FIX 2 under ENGOVR, SCI 3, ENG 2,",
-    "SIG 3 with SIG0 set and clear. Complex 2 by 2: FIX 2, ENG 2, SIG 3 with SIG0 set,",
-    "SIG 3 over range under ENGOVR with SIG0 clear; the SCI route of a complex element is fault F1, at the end, not run.",
+    "SIG 3 with TRL0 set and clear. Complex 2 by 2: FIX 2, ENG 2, SIG 3 with TRL0 set,",
+    "SIG 3 over range under ENGOVR with TRL0 clear; the SCI route of a complex element is fault F1, at the end, not run.",
     "Expected: Python decimal, probe/drm_model.py and probe/gen_drm_ext_cov.py.",
   ], body)
 
@@ -252,7 +252,7 @@ def fract():
 
 RESTORE_FRACT = ["; back to the defaults, so the next file starts from them",
                  "Func: fnDenMax", "In:  FARG=9999", "Out: EC=0", "Func: fnRound",
-                 'In:  DSP=ALL3 DRM=1 FL_SIG0=1 FL_ENGOVR=0 FL_FRACT=0 FL_PROPFR=1 FL_DENANY=1 FL_DENFIX=1 FL_ASLIFT=0 RX=Real:"1"',
+                 'In:  DSP=ALL3 DRM=1 FL_TRL0=1 FL_ENGOVR=0 FL_FRACT=0 FL_PROPFR=1 FL_DENANY=1 FL_DENFIX=1 FL_ASLIFT=0 RX=Real:"1"',
                  'Out: EC=0 DRM=1 RX=Real:"1"']
 
 # 5. UNIT. DSP=UN n rounds in the ENG block, so the digits follow the ENG rule. Measured on t47 2026-09-23: a value shown with an SI prefix (ENG exponent
@@ -345,7 +345,7 @@ def unit2():
 
 
 RESTORE_UNIT2 = ["; back to the defaults, so the next file starts from them",
-                 'In:  DSP=ALL3 DRM=1 FL_SIG0=1 FL_ENGOVR=0 FL_0x803D=0 FL_ASLIFT=0 RX=Real:"1"',
+                 'In:  DSP=ALL3 DRM=1 FL_TRL0=1 FL_ENGOVR=0 FL_0x803D=0 FL_ASLIFT=0 RX=Real:"1"',
                  'Out: EC=0 DRM=1 RX=Real:"1"']
 
 # 10b. The printer route. With PRTACT set (0xC020, FL_0xC020) the printing of X (fnP_All_Regs, PRN_Xr) formats the real through real34ToDisplayString
@@ -378,25 +378,25 @@ def print_cov():
           for sign in ("", "-"):
             x = D(sign + digits).scaleb(e - 33)
             r = dm.expect(x, kind, n, sig0, 0, mode, 0)       # grouping off: the first group width is 0
-            body.append('In:  FARG=6 FL_0xC020=1 DSP=%s DRM=%d FL_SIG0=%d FL_ENGOVR=0 RX=Real:"%s"' % (dsp(kind, n), m, sig0, str(x)))
-            sci = kind == "SIG" and (e < -3 or r.adjusted() - n > 0)   # the SIG switch of drm_model.expect with SIG0 set and a first group width of 0
+            body.append('In:  FARG=6 FL_0xC020=1 DSP=%s DRM=%d FL_TRL0=%d FL_ENGOVR=0 RX=Real:"%s"' % (dsp(kind, n), m, sig0, str(x)))
+            sci = kind == "SIG" and (e < -3 or r.adjusted() - n > 0)   # the SIG switch of drm_model.expect with TRL0 set and a first group width of 0
             body.append("Out: EC=0 PRX=%s" % print_text(r, "SCI" if sci else kind, n))
     body.append("")
   write("drm_print_cov", [
     "Coverage: display rounding under DRM on the printer route, several prints in one run. With the print flag set, the",
     "printing of X formats it as the display does, without grouping; the testSuite HAL keeps the bytes and PRX checks the",
-    "number printed. DRM 0 to 6; FIX 0, 2 and 6, SCI 2 and 6, ENG 2, SIG 3 with SIG0 set; the six points of drm_round_cov,",
+    "number printed. DRM 0 to 6; FIX 0, 2 and 6, SCI 2 and 6, ENG 2, SIG 3 with TRL0 set; the six points of drm_round_cov,",
     "both signs. Expected: Python decimal, probe/drm_model.py and probe/gen_drm_ext_cov.py.",
   ], body, RESTORE_PRINT)
 
 
 RESTORE_PRINT = ["; back to the defaults, so the next file starts from them",
                  "Func: fnNop",
-                 'In:  DSP=ALL3 DRM=1 FL_SIG0=1 FL_ENGOVR=0 FL_0xC020=0 FL_ASLIFT=0 RX=Real:"1"',
+                 'In:  DSP=ALL3 DRM=1 FL_TRL0=1 FL_ENGOVR=0 FL_0xC020=0 FL_ASLIFT=0 RX=Real:"1"',
                  "Out: EC=0 DRM=1"]
 
 RESTORE_UNIT = ["; back to the defaults, so the next file starts from them",
-                'In:  DSP=ALL3 DRM=1 FL_SIG0=1 FL_ENGOVR=0 FL_ASLIFT=0 RX=Real:"1"',
+                'In:  DSP=ALL3 DRM=1 FL_TRL0=1 FL_ENGOVR=0 FL_ASLIFT=0 RX=Real:"1"',
                 'Out: EC=0 DRM=1 RX=Real:"1"']
 
 # 6. ALL where the width cuts the digits. Measured 2026-09-23 on t47 with probe/measure_all.py, ALL 3, 34 digit values of pi, both signs, the text ROUND
@@ -467,7 +467,7 @@ def group():
             for sign in ("", "-"):
               x = D(sign + digits).scaleb(e - 33)
               r = dm.expect(x, kind, n, sig0, engovr, mode, g)
-              body.append('In:  %s DSP=%s DRM=%d FL_SIG0=%d FL_ENGOVR=%d FL_ASLIFT=0 RX=Real:"%s"' % (gap, dsp(kind, n), m, sig0, engovr, str(x)))
+              body.append('In:  %s DSP=%s DRM=%d FL_TRL0=%d FL_ENGOVR=%d FL_ASLIFT=0 RX=Real:"%s"' % (gap, dsp(kind, n), m, sig0, engovr, str(x)))
               body.append("Out: EC=0 RXT=%s" % str(r))
     body.append("")
   body += ["; comma as the radix mark, IPGRP1 back to 0", "Func: fnSettingsDispFormatGrp1L", "In:  FARG=0", "Out: EC=0",
@@ -479,14 +479,14 @@ def group():
           for sign in ("", "-"):
             x = D(sign + digits).scaleb(e - 33)
             r = dm.expect(x, kind, n, sig0, engovr, mode)
-            body.append('In:  GAP=3 DSP=%s DRM=%d FL_SIG0=%d FL_ENGOVR=%d FL_ASLIFT=0 RX=Real:"%s"' % (dsp(kind, n), m, sig0, engovr, str(x)))
+            body.append('In:  GAP=3 DSP=%s DRM=%d FL_TRL0=%d FL_ENGOVR=%d FL_ASLIFT=0 RX=Real:"%s"' % (dsp(kind, n), m, sig0, engovr, str(x)))
             body.append("Out: EC=0 RXT=%s" % str(r))
   body += ["", "; the period back as the radix mark", "Item: ITM_GAPPER_RX", 'In:  FL_ASLIFT=0 RX=Real:"1"', "Out: EC=0"]
   write("drm_group_cov", [
-    "Coverage: display rounding under DRM with other grouping and the comma as radix mark. SIG, SIG0 set or clear, switches to",
+    "Coverage: display rounding under DRM with other grouping and the comma as radix mark. SIG, TRL0 set or clear, switches to",
     "SCI, or ENG under ENGOVR, where exponent - n exceeds the first group width: IPGRP1 when set, else IPGRP. GAP 2, 4 and 0,",
-    "and GAP 3 with IPGRP1 1 and 5: SIG 2 with SIG0 set and clear and SIG 3 with SIG0 set under ENGOVR on both sides of the",
-    "switch; FIX 2 and SCI 3 as controls. Comma radix: FIX 2, SIG 3 with SIG0 set, ENG 2, SCI 3. DRM 0 to 6; five points of",
+    "and GAP 3 with IPGRP1 1 and 5: SIG 2 with TRL0 set and clear and SIG 3 with TRL0 set under ENGOVR on both sides of the",
+    "switch; FIX 2 and SCI 3 as controls. Comma radix: FIX 2, SIG 3 with TRL0 set, ENG 2, SCI 3. DRM 0 to 6; five points of",
     "drm_round_cov, both signs. RXT checks the stored text. Expected: Python decimal, probe/drm_model.py and",
     "probe/gen_drm_ext_cov.py.",
   ], body, RESTORE_GROUP)
@@ -494,12 +494,12 @@ def group():
 
 RESTORE_GROUP = ["; back to the defaults, so the next file starts from them",
                  "Func: fnSettingsDispFormatGrp1L", "In:  FARG=0", "Out: EC=0", "Func: fnRound",
-                 'In:  GAP=3 DSP=ALL3 DRM=1 FL_SIG0=1 FL_ENGOVR=0 FL_ASLIFT=0 RX=Real:"1"',
+                 'In:  GAP=3 DSP=ALL3 DRM=1 FL_TRL0=1 FL_ENGOVR=0 FL_ASLIFT=0 RX=Real:"1"',
                  'Out: EC=0 DRM=1 RX=Real:"1"']
 
 # 8. The HP35 profile. With checkHP true (defines.h: SDIGS 16 or fewer, DSTACK 1, RNG 99, input DP) real34ToDisplayString2 first rounds the value to 10
 # significant digits with ctxtReal39, half even and not DRM (display.c, the realPlus at 10 digits), then rounds the display under DRM. So a point one unit
-# below a tie in the 34th digit becomes a tie at 10 digits: SCI 3 of 3.141499..9 is 3.142 under DRM 1. SIG with SIG0 set is the exception, measured: its
+# below a tie in the 34th digit becomes a tie at 10 digits: SCI 3 of 3.141499..9 is 3.142 under DRM 1. SIG with TRL0 set is the exception, measured: its
 # roundToSignificantDigits under DRM comes first (display.c, the DF_SF block before the checkHP block), so the 10 digit step finds nothing to round and
 # SIG 3 of 31.41499..9 is 31.41 under DRM 0. fnSetHP35 stores the configuration in R35 and fnSetC47 recalls it.
 def hp35():
@@ -513,7 +513,7 @@ def hp35():
           for sign in ("", "-"):
             x = D(sign + digits).scaleb(e - 33)
             r = dm.expect(x if (kind == "SIG" and sig0) else dm.round_to(x, 10), kind, n, sig0, engovr, mode)
-            body.append('In:  DSP=%s DRM=%d FL_SIG0=%d FL_ENGOVR=%d FL_ASLIFT=0 RX=Real:"%s"' % (dsp(kind, n), m, sig0, engovr, str(x)))
+            body.append('In:  DSP=%s DRM=%d FL_TRL0=%d FL_ENGOVR=%d FL_ASLIFT=0 RX=Real:"%s"' % (dsp(kind, n), m, sig0, engovr, str(x)))
             body.append("Out: EC=0 RXT=%s" % str(r))
     body.append("")
   # A tie at the 10 digit step itself: 11 significant digits, the 11th a 5. Shown with 10 digits (SCI 9, FIX 5 of a 5 digit integer part), so the
@@ -527,7 +527,7 @@ def hp35():
         x = D(sign + s)
         now = dm.expect(dm.round_to(x, 10, dm.MODES[0]), kind, n, 1, 0, dm.MODES[m])
         fixed = dm.expect(dm.round_to(x, 10, dm.MODES[1]), kind, n, 1, 0, dm.MODES[m])
-        line = 'In:  DSP=%s DRM=%d FL_SIG0=1 FL_ENGOVR=0 FL_ASLIFT=0 RX=Real:"%s"' % (dsp(kind, n), m, str(x))
+        line = 'In:  DSP=%s DRM=%d FL_TRL0=1 FL_ENGOVR=0 FL_ASLIFT=0 RX=Real:"%s"' % (dsp(kind, n), m, str(x))
         body += [line, "Out: EC=0 RXT=%s" % str(now)]
         later += [";" + line, ";Out: EC=0 RXT=%s" % str(fixed)]
   body += ["", "; Bug H1, fix in the next commit, not run: the 10 digit step (display.c, realPlus with ctxtReal39 at 10 digits) rounds half even. It is to round half away from zero. The",
@@ -537,8 +537,8 @@ def hp35():
   write("drm_hp35_cov", [
     "Coverage: display rounding under DRM in the HP35 profile. The value is rounded to 10 digits half even first, then the",
     "display rounds under DRM, so a point one unit below a tie in the 34th digit is shown as a tie. RXT checks the stored",
-    "text; SIG with SIG0 set rounds once, under DRM, before the 10 digit step. DRM 0 to 6; FIX 2 and 5, SCI 3 and 7, ENG 2,",
-    "SIG 3 with SIG0 set and clear; five points of drm_round_cov, both signs. fnSetHP35 and fnSetC47 enter and leave the",
+    "text; SIG with TRL0 set rounds once, under DRM, before the 10 digit step. DRM 0 to 6; FIX 2 and 5, SCI 3 and 7, ENG 2,",
+    "SIG 3 with TRL0 set and clear; five points of drm_round_cov, both signs. fnSetHP35 and fnSetC47 enter and leave the",
     "profile. Expected: Python decimal, probe/drm_model.py and probe/gen_drm_ext_cov.py.",
   ], body)
 
@@ -658,7 +658,7 @@ def dms_time():
 
 RESTORE_TIME = ["; back to the defaults, so the next file starts from them",
                 "Func: fnDisplayFormatTime", "In:  FARG=0", "Out: EC=0", "Func: fnRound",
-                'In:  RMODE=0 AM=DEG DSP=ALL3 DRM=1 FL_SIG0=1 FL_ENGOVR=0 FL_ASLIFT=0 RX=Real:"1"',
+                'In:  RMODE=0 AM=DEG DSP=ALL3 DRM=1 FL_TRL0=1 FL_ENGOVR=0 FL_ASLIFT=0 RX=Real:"1"',
                 'Out: EC=0 DRM=1 RX=Real:"1"']
 
 # 2b. The narrower complex line. complex34ToDisplayString (display.c:1397-1436) renders both parts on one line and, while the line is too wide, cuts FIX
@@ -702,12 +702,12 @@ def cplx_narrow():
             rr, ri = cut_expect(re_, kind, e, k, mode), cut_expect(im_, kind, e, k, mode)
             if rr is None or ri is None:
               continue
-            body.append('In:  DSP=%s DRM=%d FL_SIG0=1 FL_ENGOVR=0 FL_ASLIFT=0 RX=Cplx:"%s i %s"' % (dsp(kind, n), m, str(re_), str(im_)))
+            body.append('In:  DSP=%s DRM=%d FL_TRL0=1 FL_ENGOVR=0 FL_ASLIFT=0 RX=Cplx:"%s i %s"' % (dsp(kind, n), m, str(re_), str(im_)))
             body.append("Out: EC=0 RXTP=%s,%s" % (str(rr), str(ri)))
     body.append("")
   write("drm_cplxw_cov", [
     "Coverage: display rounding under DRM where the complex line is too wide and complex34ToDisplayString cuts the digits.",
-    "ROUND keeps what the line shows; RXTP checks both parts. FIX 2, 6 and 10, ENG 6 and 10, SIG 10 with SIG0 set and ALL 3,",
+    "ROUND keeps what the line shows; RXTP checks both parts. FIX 2, 6 and 10, ENG 6 and 10, SIG 10 with TRL0 set and ALL 3,",
     "at the sizes where the cut takes digits off, 6 to 9 digits kept per part, measured on t47 with the digits of pi.",
     "DRM 0 to 6; five points of drm_round_cov, the imaginary part on the next point; real part positive and negative.",
     "Expected: Python decimal from the measured cut, probe/gen_drm_ext_cov.py.",

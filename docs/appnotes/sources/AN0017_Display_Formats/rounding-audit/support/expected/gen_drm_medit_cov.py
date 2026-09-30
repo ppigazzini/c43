@@ -24,7 +24,7 @@ for n in (2, 6, 10):
 BOX = [
   "Coverage: display rounding under DRM in the cells of the matrix editor. MEC opens the editor on X, draws the cells as",
   "showMatrixEditor does, through showRealMatrix and real34ToDisplayString, and checks the last cell drawn by value and",
-  "digits, as RXT does for ROUND. DRM 0 to 6; FIX 0 2 6 10; SCI and ENG 2 6 10; SIG 2 6 10 with SIG0 set and clear; a 1 by 1",
+  "digits, as RXT does for ROUND. DRM 0 to 6; FIX 0 2 6 10; SCI and ENG 2 6 10; SIG 2 6 10 with TRL0 set and clear; a 1 by 1",
   "matrix and the bottom right cell of a 2 by 3 one; the six points of drm_round_cov, positive and negative. Left out: a",
   "cell of more than 15 digits, the editor's cap, and an integer, shown in FIX 0 for its column. Expected: Python decimal",
   "from the rules in probe/drm_model.py and probe/gen_drm_medit_cov.py, not from a build.",
@@ -46,7 +46,7 @@ for mode in range(7):
         r = dm.expect(x, kind, n, sig0, 0, dm.MODES[mode])
         if len(r.as_tuple().digits) > 15:
           continue
-        setting = "DSP=%s%d DRM=%d FL_SIG0=%d FL_ENGOVR=0 FL_ASLIFT=0" % (kind, n, mode, sig0)
+        setting = "DSP=%s%d DRM=%d FL_TRL0=%d FL_ENGOVR=0 FL_ASLIFT=0" % (kind, n, mode, sig0)
         if name in ("digits", "tie") and n <= 6:
           other = D("-1.5") if sign == "" else D("1.5")
           case = ['In:  %s RX=ReMa:"M2,3[%s,%s,%s,%s,%s,%s]"' % (setting, other, other, other, other, other, x), "Out: EC=0 MEC=%s" % str(r)]
@@ -76,7 +76,7 @@ for case in m1:
 lines.append("")
 
 lines += ["; back to the defaults, so the next file starts from them",
-          'In:  DSP=ALL3 DRM=1 FL_SIG0=1 FL_ENGOVR=0 FL_ASLIFT=0 RX=Real:"1"',
+          'In:  DSP=ALL3 DRM=1 FL_TRL0=1 FL_ENGOVR=0 FL_ASLIFT=0 RX=Real:"1"',
           'Out: EC=0 DRM=1 RX=Real:"1"',
           ""]
 open(OUT + "/drm_medit_cov.txt", "w", encoding="utf-8").write("\n".join(lines))

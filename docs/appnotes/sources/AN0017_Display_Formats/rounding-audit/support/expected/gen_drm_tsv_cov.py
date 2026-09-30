@@ -41,8 +41,8 @@ BOX = [
   "Coverage: the TSV row and the clipboard text of X. stackregister_csv_out writes each register through",
   "copyRegisterToClipboardString2, utf8ToString and stringToASCII; TSX runs the same three calls on X and checks the text. The",
   "row is the stored value with trailing zeros dropped, a radix added to an integer, then the angle unit: the display format,",
-  "DRM and RM do not reach it, so each value expects the same text under every setting. FIX 2, SCI 3, ENG 2, SIG 3 with SIG0",
-  "set, SIG 3 with SIG0 clear, ALL 3, UNIT 2; DRM 0 to 6, each with a different RM; the six points of drm_round_cov after",
+  "DRM and RM do not reach it, so each value expects the same text under every setting. FIX 2, SCI 3, ENG 2, SIG 3 with TRL0",
+  "set, SIG 3 with TRL0 clear, ALL 3, UNIT 2; DRM 0 to 6, each with a different RM; the six points of drm_round_cov after",
   "digit 3 and 11, at exponents -12, 0 and 20; each positive and negative. Also a complex, long integers, and angles in DEG,",
   "D.MS, RAD, GRAD and MULTPI. Expected: Python decimal from the rules in probe/gen_drm_tsv_cov.py, not from a build.",
 ]
@@ -61,7 +61,7 @@ for drm in range(7):
         for digits in variants(k):
           for sign in ("", "-"):
             x = D(sign + digits).scaleb(e - 33)
-            lines.append('In:  DSP=%s DRM=%d RMODE=%d FL_SIG0=%d FL_ENGOVR=0 FL_ASLIFT=0 RX=Real:"%s"' % (fmt, drm, rm, sig0, str(x)))
+            lines.append('In:  DSP=%s DRM=%d RMODE=%d FL_TRL0=%d FL_ENGOVR=0 FL_ASLIFT=0 RX=Real:"%s"' % (fmt, drm, rm, sig0, str(x)))
             lines.append("Out: EC=0 TSX=%s" % quoted(real_text(x)))
             count += 1
   lines.append("")
@@ -94,7 +94,7 @@ for drm in range(7):
 lines.append("")
 
 lines += ["; back to the defaults, so the next file starts from them",
-          'In:  DSP=ALL3 DRM=1 RMODE=0 FL_SIG0=1 FL_ENGOVR=0 FL_ASLIFT=0 RX=Real:"1"',
+          'In:  DSP=ALL3 DRM=1 RMODE=0 FL_TRL0=1 FL_ENGOVR=0 FL_ASLIFT=0 RX=Real:"1"',
           'Out: EC=0 DRM=1 RX=Real:"1"',
           ""]
 open(OUT + "/drm_tsv_cov.txt", "w", encoding="utf-8").write("\n".join(lines))

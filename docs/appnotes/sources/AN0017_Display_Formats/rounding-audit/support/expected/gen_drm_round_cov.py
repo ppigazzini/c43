@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Writes src/testSuite/tests/drm_round_cov.txt: ROUND of a real under each DRM mode, display format, SIG0 and ENGOVR setting and decade. ROUND keeps the digits
+# Writes src/testSuite/tests/drm_round_cov.txt: ROUND of a real under each DRM mode, display format, TRL0 and ENGOVR setting and decade. ROUND keeps the digits
 # the display shows, so each case checks the display rounding: RX the value, RXT the exact stored text, so every digit and the number of digits.
 # Expected values are computed here with Python decimal from the rules below, never read from a build. Python prints a decimal with the same rule as
 # decNumber, so str() is the text the calculator stores.
@@ -7,9 +7,9 @@
 # Rules, each measured in the simulator before it was written here:
 #   FIX n:  n decimals; SCI n instead when the value's exponent is below -n. Kept to 16 digits or fewer, below the display width.
 #   SCI n and ENG n:  n+1 significant digits; ENG pads the mantissa to its integer digits (300.e-6 is stored 0.000300).
-#   SIG n, SIG0 set:  n+1 significant digits, printed with max(n - exponent, 0) decimals after rounding (1235000, 2.000, 10.00).
-#   SIG n, SIG0 clear:  FIX with max(n - exponent, 0) decimals, exponent taken before rounding, then zeros after the radix dropped (12346, 2, 10).
-#   SIG, both:  SCI n instead when exponent < -3 or exponent - n > 3 (default grouping; SIG0 set takes the exponent after rounding), SIG0 clear\n#     then dropping trailing zeros. ENGOVR set: ENG instead of SCI, and the small-value switch at exponent < -2. FIX under ENGOVR switches to ENG too.
+#   SIG n, TRL0 set:  n+1 significant digits, printed with max(n - exponent, 0) decimals after rounding (1235000, 2.000, 10.00).
+#   SIG n, TRL0 clear:  FIX with max(n - exponent, 0) decimals, exponent taken before rounding, then zeros after the radix dropped (12346, 2, 10).
+#   SIG, both:  SCI n instead when exponent < -3 or exponent - n > 3 (default grouping; TRL0 set takes the exponent after rounding), TRL0 clear\n#     then dropping trailing zeros. ENGOVR set: ENG instead of SCI, and the small-value switch at exponent < -2. FIX under ENGOVR switches to ENG too.
 import decimal
 from decimal import Decimal as D
 
@@ -104,8 +104,8 @@ for n in (2, 6, 10):
 
 BOX = [
   "Coverage: display rounding under DRM. ROUND keeps the digits the display shows. RX checks the value, RXT the stored text,",
-  "so every digit and how many. DRM 0 to 6; FIX 0 2 6 10; SCI and ENG 2 6 10; SIG 2 6 10 with SIG0 set and clear; ENGOVR set",
-  "and clear on FIX, and on SIG with SIG0 set and clear. Exponents -30 to 30. Rounding after digit 3, 7, 11, or where FIX",
+  "so every digit and how many. DRM 0 to 6; FIX 0 2 6 10; SCI and ENG 2 6 10; SIG 2 6 10 with TRL0 set and clear; ENGOVR set",
+  "and clear on FIX, and on SIG with TRL0 set and clear. Exponents -30 to 30. Rounding after digit 3, 7, 11, or where FIX",
   "places it, to 16. Per point: digits of pi, a tie, the tie plus and minus one in the 34th digit, a tie on the other",
   "parity, all nines; each positive and negative. Expected: Python decimal from the rules in probe/gen_drm_round_cov.py, not",
   "from a build.",
@@ -130,12 +130,12 @@ for k_mode, mode in enumerate(MODES):
         for sign in ("", "-"):
           x = D(sign + digits).scaleb(e - 33)
           r = expect(x, kind, n, sig0, engovr, mode)
-          lines.append('In:  DSP=%s%d DRM=%d FL_SIG0=%d FL_ENGOVR=%d FL_ASLIFT=0 RX=Real:"%s"' % (kind, n, k_mode, sig0, engovr, str(x)))
+          lines.append('In:  DSP=%s%d DRM=%d FL_TRL0=%d FL_ENGOVR=%d FL_ASLIFT=0 RX=Real:"%s"' % (kind, n, k_mode, sig0, engovr, str(x)))
           lines.append('Out: EC=0 RX=Real:"%s" RXT=%s' % (str(r), str(r)))
           count += 1
   lines.append("")
 lines += ["; back to the defaults, so the next file starts from them",
-          'In:  DSP=ALL3 DRM=1 FL_SIG0=1 FL_ENGOVR=0 FL_ASLIFT=0 RX=Real:"1"',
+          'In:  DSP=ALL3 DRM=1 FL_TRL0=1 FL_ENGOVR=0 FL_ASLIFT=0 RX=Real:"1"',
           'Out: EC=0 DRM=1 RX=Real:"1"',
           ""]
 open(OUT, "w", encoding="utf-8").write("\n".join(lines))

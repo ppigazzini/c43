@@ -80,7 +80,7 @@ def values():
 
 
 def run(fmt, rm, sig0, vals):
-  cmds = ["flag SIG0 %d" % sig0, "nim %d" % rm, "rm", fmt] + (["nim %d" % DRM, "drm"] if DRM >= 0 else [])
+  cmds = ["flag TRL0 %d" % sig0, "nim %d" % rm, "rm", fmt] + (["nim %d" % DRM, "drm"] if DRM >= 0 else [])
   for s in vals:
     neg = s.startswith("-")
     t = s.lstrip("-")
@@ -139,7 +139,7 @@ def main():
           bad += 1
           rows.append((fmt, rm, sig0, s, text, str(want), modes))
   for r in rows:
-    print("%-6s RM%d SIG0=%d  in %-40s shown %-28s half-up %-28s modes %s" % r)
+    print("%-6s RM%d TRL0=%d  in %-40s shown %-28s half-up %-28s modes %s" % r)
   for fmt in fmts:
     print("%-6s compared %5d; shown value differs from each RM mode: %s" % (fmt, PERFMT.get(fmt, 0),
           "  ".join("%s %d" % (RMODES[k][0], MODEDIFF.get((fmt, k), 0)) for k in range(7))))

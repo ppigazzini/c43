@@ -1,7 +1,7 @@
 ;*******************************************************************************************************************************
 ;** Coverage: √ rounded once in every RM, a long integer over 75 digits included; arsinh and artanh of a negative, arsinh of a   **
 ;** small x, arcsin and arccos near ±1, and Γ next to a negative integer and on both reflection branches, to 34 digits; LOG next **
-;** to a power of ten; ROUND of a b/c divided once; SIG with SIG0 clear and ALL dropping a trailing zero the rounding makes; the **
+;** to a power of ten; ROUND of a b/c divided once; SIG with TRL0 clear and ALL dropping a trailing zero the rounding makes; the **
 ;** X line of a long integer whose exponent has four digits; exact results of LOG, LB, 10ˣ, 2ˣ, yˣ, the roots, SIN, COS, ARCSIN **
 ;** and ARCCOS under every RM; artanh of -0. Expected: Python decimal at 200 digits or the exact value, not from a build.        **
 ;*******************************************************************************************************************************
@@ -172,24 +172,24 @@ In:  FL_FRACT=1 FL_PROPFR=1 FL_DENANY=1 FL_DENFIX=0 FL_ASLIFT=0 RX=Real:"1.54545
 Out: EC=0 RX=Real:"1.545454545454545454545454545454545"
 In:  FL_FRACT=1 FL_PROPFR=1 FL_DENANY=1 FL_DENFIX=0 FL_ASLIFT=0 RX=Real:"-1.454545454545454545454545454545455"
 Out: EC=0 RX=Real:"-1.454545454545454545454545454545455"
-; SIG 2 with SIG0 clear: 2.10|4999... rounds to 2.10, shown 2.1; SIG 3: 0.001299... rounds to 0.001300, shown 0.0013
-In:  DSP=SIG2 DRM=0 FL_FRACT=0 FL_SIG0=0 FL_ENGOVR=0 FL_ASLIFT=0 RX=Real:"2.104999999999999999999999999999999"
+; SIG 2 with TRL0 clear: 2.10|4999... rounds to 2.10, shown 2.1; SIG 3: 0.001299... rounds to 0.001300, shown 0.0013
+In:  DSP=SIG2 DRM=0 FL_FRACT=0 FL_TRL0=0 FL_ENGOVR=0 FL_ASLIFT=0 RX=Real:"2.104999999999999999999999999999999"
 Out: EC=0 RXT=2.1
-In:  DSP=SIG3 DRM=0 FL_FRACT=0 FL_SIG0=0 FL_ENGOVR=0 FL_ASLIFT=0 RX=Real:"0.001299999999999999999999999999999999"
+In:  DSP=SIG3 DRM=0 FL_FRACT=0 FL_TRL0=0 FL_ENGOVR=0 FL_ASLIFT=0 RX=Real:"0.001299999999999999999999999999999999"
 Out: EC=0 RXT=0.0013
 ; ALL 3 in the exponent form, read off the X line: 7.3660365328273639|5 at the width cut rounds to ...364 0; ALL_show_zeroes true keeps the 0, with ENGOVR too
 Func: fnNop
-In:  DSP=ALL3 DRM=0 FL_SIG0=1 FL_ENGOVR=0 FL_ASLIFT=0 RX=Real:"7.36603653282736395E-5"
+In:  DSP=ALL3 DRM=0 FL_TRL0=1 FL_ENGOVR=0 FL_ASLIFT=0 RX=Real:"7.36603653282736395E-5"
 Out: EC=0 DSX="7.3660365328273640"
-In:  DSP=ALL3 DRM=0 FL_SIG0=1 FL_ENGOVR=1 FL_ASLIFT=0 RX=Real:"7.36603653282736395E-5"
+In:  DSP=ALL3 DRM=0 FL_TRL0=1 FL_ENGOVR=1 FL_ASLIFT=0 RX=Real:"7.36603653282736395E-5"
 Out: EC=0 DSX="73.660365328273640"
 ; FIX 2 at 20 integer digits: a rounding that adds a 21st digit gives the exponent form, one that does not stays fixed
-In:  DSP=FIX2 DRM=1 FL_SIG0=1 FL_ENGOVR=0 FL_ASLIFT=0 RX=Real:"99999999999999999999.995"
+In:  DSP=FIX2 DRM=1 FL_TRL0=1 FL_ENGOVR=0 FL_ASLIFT=0 RX=Real:"99999999999999999999.995"
 Out: EC=0 DSX="1.00"
-In:  DSP=FIX2 DRM=1 FL_SIG0=1 FL_ENGOVR=0 FL_ASLIFT=0 RX=Real:"99999999999999999999.49"
+In:  DSP=FIX2 DRM=1 FL_TRL0=1 FL_ENGOVR=0 FL_ASLIFT=0 RX=Real:"99999999999999999999.49"
 Out: EC=0 DSX="99999999999999999999."
 ; back to the defaults, so the next file starts from them
-In:  DSP=ALL3 DRM=1 FL_FRACT=0 FL_SIG0=1 FL_ENGOVR=0 FL_ASLIFT=0 RX=Real:"1"
+In:  DSP=ALL3 DRM=1 FL_FRACT=0 FL_TRL0=1 FL_ENGOVR=0 FL_ASLIFT=0 RX=Real:"1"
 Out: EC=0 DRM=1 RX=Real:"1"
 
 ; the X line of -(10^1016 - 1) under DRM ½↑ rounds to -1E1016, an exponent of four digits

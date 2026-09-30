@@ -33,7 +33,7 @@ def scripts():
     yield fmt, "; ".join([fmt] + entries)
   for fmt in ("sig 0", "sig 2", "sig 5"):
     for sig0 in (0, 1):
-      yield "%s SIG0=%d" % (fmt, sig0), "; ".join(["flag SIG0 %d" % sig0, fmt] + entries)
+      yield "%s TRL0=%d" % (fmt, sig0), "; ".join(["flag TRL0 %d" % sig0, fmt] + entries)
   li = [s for s in dprobe_li.values() if dprobe_li.build(s) is not None]
   for c0 in range(0, len(li), 40):
     cmds = []

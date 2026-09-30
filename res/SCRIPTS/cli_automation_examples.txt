@@ -173,9 +173,9 @@ State save/load and register assertions (savest/loadst take a filename):
    Register data also moves through hand-written .d47 files; format in AN0025.)
 
 Build a 3D vector, tag it spherical, and capture it under the VECTOR menu:
-  ./t47 --reset --exec 'flag BOLD 1; flag SIG0 0; sig 2; nim 1; nim 2; nim 3; xeq "zyx↔ ΁₃"; →sph; openm VECTOR; snap'
+  ./t47 --reset --exec 'flag BOLD 1; flag TRL0 0; sig 2; nim 1; nim 2; nim 3; xeq "zyx↔ ΁₃"; →sph; openm VECTOR; snap'
   (nim fills Z, Y then X. →sph tags the display, the stored value stays rectangular. openm and menu VECTOR give byte-identical captures.
-   flag reaches BOLD and SIG0; the bold and sig0 commands only set. Defaults are BOLD clear, SIG0 set. Screen: [ρθᵢⱼφₖ]M [ 3.74  63.4°  36.7° ]S.)
+   flag reaches BOLD and TRL0; the bold and trl0 commands toggle. Defaults are BOLD clear, TRL0 set. Screen: [ρθᵢⱼφₖ]M [ 3.74  63.4°  36.7° ]S.)
 
 A function a softmenu starts, headless (the equation derivative):
   menu <name> officially opens the menu and works on headless too. Use braces because an apostrophe is not Jim quoting, and a script file because
