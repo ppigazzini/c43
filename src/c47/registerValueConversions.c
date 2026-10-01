@@ -528,7 +528,7 @@ void addSubtractScaledLongIntegers(const longInteger_t first, int32_t firstExpon
 
 
 
-static bool_t rootLongIntegerToReal34Internal(const longInteger_t operand, uint32_t order, bool_t reciprocal, real34_t *result) {
+static bool_t rootLongIntegerToReal34Internal(const longInteger_t operand, uint32_t order, bool_t reciprocal, int32_t exponentShift, real34_t *result) {
   if(order < 2u || order > 4u || longIntegerIsZero(operand) || ((order & 1u) == 0u && longIntegerIsNegative(operand))) {
     return false;
   }
@@ -633,7 +633,7 @@ static bool_t rootLongIntegerToReal34Internal(const longInteger_t operand, uint3
   if(negative) {
     longIntegerChangeSign(coefficient);
   }
-  convertScaledLongIntegerToReal34Result(coefficient, -(int32_t)decimalScale, result);
+  convertScaledLongIntegerToReal34Result(coefficient, exponentShift - (int32_t)decimalScale, result);
 
   longIntegerFree(remainder);
   longIntegerFree(coefficient);
@@ -655,7 +655,7 @@ static bool_t rootLongIntegerToReal34Internal(const longInteger_t operand, uint3
  * \return true for a supported radicand and order, otherwise false
  ***********************************************/
 bool_t rootLongIntegerToReal34(const longInteger_t operand, uint32_t order, real34_t *result) {
-  return rootLongIntegerToReal34Internal(operand, order, false, result);
+  return rootLongIntegerToReal34Internal(operand, order, false, 0, result);
 }
 
 
@@ -669,7 +669,7 @@ bool_t rootLongIntegerToReal34(const longInteger_t operand, uint32_t order, real
  * \return true for a supported radicand and order, otherwise false
  ***********************************************/
 bool_t reciprocalRootLongIntegerToReal34(const longInteger_t operand, uint32_t order, real34_t *result) {
-  return rootLongIntegerToReal34Internal(operand, order, true, result);
+  return rootLongIntegerToReal34Internal(operand, order, true, 0, result);
 }
 
 
@@ -688,7 +688,6 @@ bool_t reciprocalRootLongIntegerToReal34(const longInteger_t operand, uint32_t o
 bool_t rootRegisterToReal34(calcRegister_t regist, uint32_t order, bool_t exactExponent, real34_t *result) {
   longInteger_t coefficient, root;
   int32_t exponent;
-  real34_t shift;
   bool_t rooted = true;
 
   if(!convertRegisterToScaledLongInteger(regist, coefficient, &exponent)) {
@@ -703,11 +702,7 @@ bool_t rootRegisterToReal34(calcRegister_t regist, uint32_t order, bool_t exactE
     convertScaledLongIntegerToReal34Result(root, exponent / (int32_t)order, result);
   }
   else {
-    rooted = rootLongIntegerToReal34(coefficient, order, result);
-    if(rooted) {
-      int32ToReal34(exponent / (int32_t)order, &shift);
-      real34ScaleB(result, &shift, result);
-    }
+    rooted = rootLongIntegerToReal34Internal(coefficient, order, false, exponent / (int32_t)order, result);
   }
   longIntegerFree(root);
   longIntegerFree(coefficient);
@@ -1140,6 +1135,21 @@ void convertReal34ToLongIntegerRegister(const real34_t *real34, calcRegister_t d
   convertLongIntegerToLongIntegerRegister(lgInt, dest);
 
   longIntegerFree(lgInt);
+}
+
+
+
+void convertReal34ToReal34Register(const real34_t *real34, calcRegister_t dest) {
+  reallocateRegister(dest, dtReal34, REAL34_SIZE_IN_BLOCKS, amNone);
+  real34Copy(real34, REGISTER_REAL34_DATA(dest));
+}
+
+
+
+void convertReal34ToComplex34Register(const real34_t *real34, const real34_t *imag34, calcRegister_t dest) {
+  reallocateRegister(dest, dtComplex34, COMPLEX34_SIZE_IN_BLOCKS, amNone);
+  real34Copy(real34, REGISTER_REAL34_DATA(dest));
+  real34Copy(imag34, REGISTER_IMAG34_DATA(dest));
 }
 
 

@@ -253,8 +253,7 @@ void realLonIOp(longIntegerReal34Op_t fast, realOp_t op) {
 
   if(yAngularMode == amNone) {
     if(fast(REGISTER_X, REGISTER_REAL34_DATA(REGISTER_Y), false, &result)) {
-      reallocateRegister(REGISTER_X, dtReal34, 0, amNone);
-      real34Copy(&result, REGISTER_REAL34_DATA(REGISTER_X));
+      convertReal34ToReal34Register(&result, REGISTER_X);
     }
     else {
       real34ToReal(REGISTER_REAL34_DATA(REGISTER_Y), &y);
@@ -1200,8 +1199,7 @@ void addShoICplx(void) {
 void addSubCplxShoI(real34Op_t op) {
   convertShortIntegerRegisterToReal34Register(REGISTER_X, REGISTER_X);
   op(REGISTER_REAL34_DATA(REGISTER_Y), REGISTER_REAL34_DATA(REGISTER_X), REGISTER_REAL34_DATA(REGISTER_Y)); // real part
-  reallocateRegister(REGISTER_X, dtComplex34, 0, amNone);
-  complex34Copy(REGISTER_COMPLEX34_DATA(REGISTER_Y), REGISTER_COMPLEX34_DATA(REGISTER_X));
+  convertReal34ToComplex34Register(REGISTER_REAL34_DATA(REGISTER_Y), REGISTER_IMAG34_DATA(REGISTER_Y), REGISTER_X);
 }
 
 
@@ -1280,8 +1278,7 @@ void addRealCplx(void) {
  ***********************************************/
 void addCplxReal(void) {
   real34Add(REGISTER_REAL34_DATA(REGISTER_Y), REGISTER_REAL34_DATA(REGISTER_X), REGISTER_REAL34_DATA(REGISTER_Y)); // real part
-  reallocateRegister(REGISTER_X, dtComplex34, 0, amNone);
-  complex34Copy(REGISTER_COMPLEX34_DATA(REGISTER_Y), REGISTER_COMPLEX34_DATA(REGISTER_X)); // imaginary part
+  convertReal34ToComplex34Register(REGISTER_REAL34_DATA(REGISTER_Y), REGISTER_IMAG34_DATA(REGISTER_Y), REGISTER_X); // imaginary part
 }
 
 

@@ -69,8 +69,7 @@ void fnIxyz(uint16_t unusedButMandatoryParameter) {
        realCompareGreaterEqual(&x, const_0) && realCompareLessEqual(&x, const_1) &&
        realCompareGreaterThan(&a, const_0) && realCompareGreaterThan(&b, const_0) &&
        ixyzEvaluate(&x, &a, &b, &val)) {
-      reallocateRegister(REGISTER_X, dtReal34, 0, amNone);
-      convertRealToReal34ResultRegister(&val, REGISTER_X);
+      convertRealToResultRegister(&val, REGISTER_X, amNone);
       fnDropY(NOPARAM);
       if(lastErrorCode == ERROR_NONE) {
         fnDropY(NOPARAM);

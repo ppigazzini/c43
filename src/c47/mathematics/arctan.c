@@ -36,17 +36,9 @@ static void arctanReal(void) {
     WP34S_TinyOddSeries(&x, const_3, false, &x, &ctxtReal75);
   }
   else if(currentAngularMode != amRadian && realCompareAbsGreaterThan(&x, const_1)) {   // ±90° less arctan(1/x): the right angle is exact outside radians
-    real_t rightAngle;
-
-    realCopy(const_90, &rightAngle);
-    if(realIsNegative(&x)) {
-      realSetNegativeSign(&rightAngle);
-    }
-    convertAngleFromTo(&rightAngle, amDegree, currentAngularMode, &ctxtReal39);
     realDivide(const_1, &x, &x, &ctxtReal39);
     C47_WP34S_Atan(&x, &x, &ctxtReal39);
-    convertAngleFromTo(&x, amRadian, currentAngularMode, &ctxtReal39);
-    realSubtract(&rightAngle, &x, &x, &ctxtReal39);
+    rightAngleLessRadians(&x, realIsNegative(&x));
   }
   else {
     C47_WP34S_Atan(&x, &x, &ctxtReal39);

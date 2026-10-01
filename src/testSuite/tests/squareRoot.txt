@@ -243,3 +243,24 @@ Out: EC=1 FL_CPXRES=0 FL_ASLIFT=0 RX=Real:"-inf"
 
 In:  FL_SPCRES=1 FL_ASLIFT=0 FL_CPXRES=1 RX=Cplx:"inf i 0"
 Out: EC=0 FL_CPXRES=1 FL_ASLIFT=1 RX=Cplx:"inf i 0"
+
+;=========================================================
+; sqrt(Real) of an inexact root: the coefficient root is rounded once, at the final exponent, subnormal radicands and SD included. A root that misses the exponent
+; shift fails every case.
+;=========================================================
+In:  FL_ASLIFT=0 FL_CPXRES=0 RX=Real:"2E-100"
+Out: EC=0 FL_ASLIFT=1 RX=Real:"1.41421356237309504880168872420969807856967187537694807317668E-50"
+
+In:  FL_ASLIFT=0 FL_CPXRES=0 RX=Real:"2E-6175"
+Out: EC=0 FL_ASLIFT=1 RX=Real:"4.47213595499957939281834733746255247088123671922305144854179E-3088"
+
+In:  FL_ASLIFT=0 FL_CPXRES=0 RX=Real:"2E-6176"
+Out: EC=0 FL_ASLIFT=1 RX=Real:"1.41421356237309504880168872420969807856967187537694807317668E-3088"
+
+In:  SD=5 FL_ASLIFT=0 FL_CPXRES=0 RX=Real:"1E-6175"
+Out: EC=0 FL_ASLIFT=1 RX=Real:"3.1623E-3088"
+
+In:  SD=5 FL_ASLIFT=0 FL_CPXRES=0 RX=Real:"2E-6176"
+Out: EC=0 FL_ASLIFT=1 RX=Real:"1.4142E-3088"
+
+In:  SD=0

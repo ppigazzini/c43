@@ -880,8 +880,7 @@ void fnDeterminant(uint16_t unusedParamButMandatory) {
     else {
       detRealMatrix(&x, &res);
       if(lastErrorCode == ERROR_NONE) {
-        reallocateRegister(REGISTER_X, dtReal34, 0, amNone);
-        real34Copy(&res, REGISTER_REAL34_DATA(REGISTER_X));
+        convertReal34ToReal34Register(&res, REGISTER_X);
       }
     }
   }
@@ -901,9 +900,7 @@ void fnDeterminant(uint16_t unusedParamButMandatory) {
     else {
       detComplexMatrix(&x, &res_r, &res_i);
       if(lastErrorCode == ERROR_NONE) {
-        reallocateRegister(REGISTER_X, dtComplex34, 0, amNone);
-        real34Copy(&res_r, REGISTER_REAL34_DATA(REGISTER_X));
-        real34Copy(&res_i, REGISTER_IMAG34_DATA(REGISTER_X));
+        convertReal34ToComplex34Register(&res_r, &res_i, REGISTER_X);
       }
     }
   }
@@ -1161,8 +1158,7 @@ static void _fnEuclideanNorm(uint16_t pParam) {
     euclideanNormRealMatrix(&matrix, pParam, &sum);
 
     // `matrix` invalidates here
-    reallocateRegister(REGISTER_X, dtReal34, 0, amNone);
-    real34Copy(&sum, REGISTER_REAL34_DATA(REGISTER_X));
+    convertReal34ToReal34Register(&sum, REGISTER_X);
   }
   else if(getRegisterDataType(REGISTER_X) == dtComplex34Matrix) {
     complex34Matrix_t matrix;
@@ -1173,8 +1169,7 @@ static void _fnEuclideanNorm(uint16_t pParam) {
     euclideanNormComplexMatrix(&matrix, pParam, &sum);
 
     // `matrix` invalidates here
-    reallocateRegister(REGISTER_X, dtReal34, 0, amNone);
-    real34Copy(&sum, REGISTER_REAL34_DATA(REGISTER_X));
+    convertReal34ToReal34Register(&sum, REGISTER_X);
   }
   else {
     displayCalcErrorMessage(ERROR_INVALID_DATA_TYPE_FOR_OP, ERR_REGISTER_LINE);
@@ -1310,8 +1305,7 @@ void fnVectorDist(uint16_t unusedParamButMandatory) {
   }
   else {
     matrixEuclideanDistance(yType, xType, xHeader->matrixRows * xHeader->matrixColumns, distance);
-    reallocateRegister(REGISTER_X, dtReal34, 0, amNone);
-    convertRealToReal34ResultRegister(distance, REGISTER_X);
+    convertRealToResultRegister(distance, REGISTER_X, amNone);
   }
 
   adjustResult(REGISTER_X, true, true, REGISTER_X, REGISTER_Y, -1);
@@ -1469,8 +1463,7 @@ static void _row_columnNorm(uint16_t pParam) {
         }
       }
       uInt32ToReal(nnzi, &nnz);
-      reallocateRegister(REGISTER_X, dtReal34, 0, amNone);
-      convertRealToReal34ResultRegister(&nnz, REGISTER_X);
+      convertRealToResultRegister(&nnz, REGISTER_X, amNone);
     }
     else if(getRegisterDataType(REGISTER_X) == dtComplex34Matrix) {
       complex34Matrix_t x;
@@ -1484,8 +1477,7 @@ static void _row_columnNorm(uint16_t pParam) {
         }
       }
       uInt32ToReal(nnzi, &nnz);
-      reallocateRegister(REGISTER_X, dtReal34, 0, amNone);
-      convertRealToReal34ResultRegister(&nnz, REGISTER_X);
+      convertRealToResultRegister(&nnz, REGISTER_X, amNone);
     }
     else {
       displayCalcErrorMessage(ERROR_INVALID_DATA_TYPE_FOR_OP, ERR_REGISTER_LINE);
@@ -1528,8 +1520,7 @@ static void _row_columnNorm(uint16_t pParam) {
       }
     }
 
-    reallocateRegister(REGISTER_X, dtReal34, 0, amNone);
-    convertRealToReal34ResultRegister(&norm, REGISTER_X);
+    convertRealToResultRegister(&norm, REGISTER_X, amNone);
   }
   else if(getRegisterDataType(REGISTER_X) == dtComplex34Matrix) {
     complex34Matrix_t x;
@@ -1558,8 +1549,7 @@ static void _row_columnNorm(uint16_t pParam) {
       }
     }
 
-    reallocateRegister(REGISTER_X, dtReal34, 0, amNone);
-    convertRealToReal34ResultRegister(&norm, REGISTER_X);
+    convertRealToResultRegister(&norm, REGISTER_X, amNone);
   }
   else {
     displayCalcErrorMessage(ERROR_INVALID_DATA_TYPE_FOR_OP, ERR_REGISTER_LINE);

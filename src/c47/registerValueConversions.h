@@ -35,6 +35,8 @@
 
   void convertReal34ToLongInteger                            (const real34_t *real34, longInteger_t lgInt, enum rounding mode);
   void convertReal34ToLongIntegerRegister                    (const real34_t *real34, calcRegister_t dest, enum rounding mode);
+  void convertReal34ToReal34Register                         (const real34_t *real34, calcRegister_t dest);
+  void convertReal34ToComplex34Register                      (const real34_t *real34, const real34_t *imag34, calcRegister_t dest);
   bool_t convertRegisterToScaledLongInteger                  (calcRegister_t regist, longInteger_t coefficient, int32_t *exponent);
   int32_t getRegisterIntegerParity                           (calcRegister_t regist);
   bool_t convertReal34ToScaledLongInteger                    (const real34_t *real34, longInteger_t coefficient, int32_t *exponent);

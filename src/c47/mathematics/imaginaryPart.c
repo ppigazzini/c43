@@ -30,8 +30,7 @@ static void imagPartCplx(void) {
   real34_t imaginary;
 
   real34Copy(REGISTER_IMAG34_DATA(REGISTER_X), &imaginary);
-  reallocateRegister(REGISTER_X, dtReal34, 0, amNone);
-  real34Copy(&imaginary, REGISTER_REAL34_DATA(REGISTER_X));
+  convertReal34ToReal34Register(&imaginary, REGISTER_X);
 }
 
 
