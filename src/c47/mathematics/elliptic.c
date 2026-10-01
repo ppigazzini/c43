@@ -315,15 +315,17 @@ static int jacobi_check_inputs_phi(real_t *m, real_t *phiReal, real_t *phiImag, 
 }
 
 /**
- * Adds 2 pi round(u / (4K)) to am, given in (-pi, pi] as the angle of cn + i sn. For m < 1 am rises by pi each 2K, so it crosses an odd multiple of pi, where
- * that angle turns from pi to -pi, at an odd multiple of 2K, where u / (4K) crosses a half-integer.
+ * Adds 2 pi n to am, the angle of cn + i sn in (-pi, pi], with n = round(u / (4K) - am / (2 pi)) the winding count. For m < 1 am rises by pi each 2K; subtracting the
+ * wrapped angle before rounding keeps n exact at an odd multiple of 2K, where u / (4K) alone lands on a half-integer and the round tie disagrees with the atan2 branch.
  */
 static void _jacobiAmUnfold(const real_t *u, const real_t *m, real_t *am, realContext_t *realContext) {
-  real_t k, ki;
+  real_t k, t;
 
-  ellipticKE(m, &k, &ki, NULL, NULL, realContext);
+  ellipticKE(m, &k, NULL, NULL, NULL, realContext);
   realDivide(u, &k, &k, realContext);
   realMultiply(&k, const_1on4, &k, realContext);
+  realDivide(am, const75_2pi, &t, realContext);
+  realSubtract(&k, &t, &k, realContext);
   realToIntegralValue(&k, &k, DEC_ROUND_HALF_EVEN, realContext);
   realFMA(&k, const75_2pi, am, am, realContext);
 }
