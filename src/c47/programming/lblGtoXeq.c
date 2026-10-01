@@ -323,7 +323,10 @@ void fnStopProgram(uint16_t unusedButMandatoryParameter) {
 
 
 void fnDie(uint16_t unusedButMandatoryParameter) {
-  char *msg = (programRunStop == PGM_RUNNING ? tmpStringLabelOrVariableName : aimBuffer);
+  if(programRunStop != PGM_RUNNING) {                  // DIE keyed in by hand has no string argument, so it does nothing, as REM does
+    return;
+  }
+  char *msg = tmpStringLabelOrVariableName;
   int32_t len = 0;
   int16_t glyphs;
 
@@ -336,17 +339,15 @@ void fnDie(uint16_t unusedButMandatoryParameter) {
   }
   xcopy(errorMessage, msg, len);
   errorMessage[len] = 0;
-  if(programRunStop == PGM_RUNNING) {                  // a DIE step aborts the run; DIE keyed in by hand only shows the message
-    const uint16_t theProgram = currentProgramNumber;  // the DIE's own program, read before the unwind moves the pointer
-    forClearLoops();                                   // every open FOR gives up its row and its two local registers
-    while(currentSubroutineLevel > 0) {                // every subroutine that has not returned is unwound, the same as an error does
-      fnReturn(0);
-    }
-    cleanLocalFlagsAndRegisters();                     // the level the run started in gives up its locals
-    programRunStop = PGM_STOPPED;                      // terminated, not paused: the ! icon is cleared and R/S does not resume it
-    goToPgmStep(theProgram, 1);                        // the step pointer sits at the top of that program
+  const uint16_t theProgram = currentProgramNumber;  // the DIE's own program, read before the unwind moves the pointer
+  forClearLoops();                                   // every open FOR gives up its row and its two local registers
+  while(currentSubroutineLevel > 0) {                // every subroutine that has not returned is unwound, the same as an error does
+    fnReturn(0);
   }
-  temporaryInformation = TI_DIE;                       // the message shows on the X line by either route
+  cleanLocalFlagsAndRegisters();                     // the level the run started in gives up its locals
+  programRunStop = PGM_STOPPED;                      // terminated, not paused: the ! icon is cleared and R/S does not resume it
+  goToPgmStep(theProgram, 1);                        // the step pointer sits at the top of that program
+  temporaryInformation = TI_DIE;                     // the message shows on the X line
 }
 
 
