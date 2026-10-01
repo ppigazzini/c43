@@ -3,8 +3,6 @@
 
 #include "c47.h"
 
-#define ALL_show_zeroes (getSystemFlag(FLAG_SIGZEROS))  // ALL, fixed and exponent form: true shows the trailing zeros of the shown digits, false removes them
-
 #define isComplex true
 #define isReal    false
 static void real34ToDisplayString2(const real34_t *real34, char *displayString, int16_t displayHasNDigits, bool_t limitExponent, bool_t noFix, bool_t frontSpace, bool_t complex, irfracOption_t limitIrfrac);
@@ -876,7 +874,7 @@ overRange:
       // Clearing the dropped digits to prevent the "Round the displayed number"
       // step to bump the same digit a second time.
       memset(bcd + lastDigit + 1, 0, digitsToTruncate);
-      if(ALL_show_zeroes) {  // TRL0 set: the zeros a round up leaves are shown digits
+      if(getSystemFlag(FLAG_SIGZEROS)) {  // TRL0 set: the zeros a round up leaves are shown digits
         if(roundedAt < firstDigit) {  // 9.9999 rounds to 10.000: one digit more on the left, one less on the right
           firstDigit--;
           lastDigit--;
@@ -909,7 +907,7 @@ overRange:
     else { // display all digits without ten exponent factor
       // Round the displayed number
       roundedAt = roundBcdAt(bcd, lastDigit, lastDigit + digitsToTruncate, sign);
-      if(ALL_show_zeroes) {  // TRL0 set: the zeros a round up leaves are shown digits
+      if(getSystemFlag(FLAG_SIGZEROS)) {  // TRL0 set: the zeros a round up leaves are shown digits
         if(roundedAt < firstDigit) {  // 9.9999 rounds to 10.000: one digit more on the left, one less on the right
           firstDigit--;
           lastDigit--;
@@ -930,7 +928,7 @@ overRange:
       }
 
       // Remove trailling zeros
-      while(!ALL_show_zeroes && numDigits > 1 && bcd[lastDigit] == 0) {
+      while(!(getSystemFlag(FLAG_SIGZEROS)) && numDigits > 1 && bcd[lastDigit] == 0) {
         lastDigit--;
         numDigits--;
       }
@@ -1293,7 +1291,7 @@ fixCarriedPastLimit:
       digitsToDisplay = displayFormatDigits;
       digitToRound    = min(firstDigit + (int16_t)displayFormatDigits, lastDigit);
     }
-    emitSciDigits(bcd, firstDigit, lastDigit + digitsToTruncate, numDigits, exponent, sign, digitToRound, digitsToDisplay, frontSpace, ((displayFormat == DF_SF && !forceSigZeroes) || (displayFormat == DF_ALL && !ALL_show_zeroes)) ? STRIP_TRAILING_ZEROS : KEEP_TRAILING_ZEROS, displayString, displayValueX, updateDisplayValueX);
+    emitSciDigits(bcd, firstDigit, lastDigit + digitsToTruncate, numDigits, exponent, sign, digitToRound, digitsToDisplay, frontSpace, ((displayFormat == DF_SF && !forceSigZeroes) || (displayFormat == DF_ALL && !(getSystemFlag(FLAG_SIGZEROS)))) ? STRIP_TRAILING_ZEROS : KEEP_TRAILING_ZEROS, displayString, displayValueX, updateDisplayValueX);
     return;
   }
 
@@ -1323,8 +1321,8 @@ fixCarriedPastLimit:
       exponent++;
     }
 
-    // SIG no-zero, and ALL without ALL_show_zeroes: clamp to the significant digits (ignore noise past numDigits), then drop trailing zeros left by the value or by rounding
-    if((displayFormat == DF_SF && !forceSigZeroes) || (displayFormat == DF_ALL && !ALL_show_zeroes)) {
+    // SIG no-zero, and ALL without (getSystemFlag(FLAG_SIGZEROS)): clamp to the significant digits (ignore noise past numDigits), then drop trailing zeros left by the value or by rounding
+    if((displayFormat == DF_SF && !forceSigZeroes) || (displayFormat == DF_ALL && !(getSystemFlag(FLAG_SIGZEROS)))) {
       if(digitsToDisplay > numDigits - 1) {
         digitsToDisplay = numDigits - 1;
       }
@@ -2768,7 +2766,8 @@ void longIntegerToDisplayString(longInteger_t lgInt, char *displayString, int32_
     }
     exponentString[0] = 0;
     exponentToDisplayString(tenExponent, exponentString, NULL, false);
-    while(stringWidth(displayString,   allowLARGELI && getSystemFlag(FLAG_LARGELI) ? &numericFont : &standardFont, false, true) + stringWidth(exponentString,   allowLARGELI && getSystemFlag(FLAG_LARGELI) ? &numericFont : &standardFont, true, false) > maxWidth) {  //JM getSystemFlag(FLAG_LARGELI)
+    // the cut stops at the first digit group when no width is left for it
+    while(lastChar > stringStep && stringWidth(displayString,   allowLARGELI && getSystemFlag(FLAG_LARGELI) ? &numericFont : &standardFont, false, true) + stringWidth(exponentString,   allowLARGELI && getSystemFlag(FLAG_LARGELI) ? &numericFont : &standardFont, true, false) > maxWidth) {  //JM getSystemFlag(FLAG_LARGELI)
       displayString[lastChar] = cutChar;  // the byte under the previous cut is written back: with the separator NONE it is a dropped digit, which roundUpDrm takes into the rounding
       lastChar -= stringStep;
       tenExponent += exponentStep;
