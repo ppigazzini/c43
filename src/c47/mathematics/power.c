@@ -228,17 +228,10 @@ static void powReal(void) {
   real34_t exactResult;
   const int32_t integerParity = getRegisterIntegerParity(REGISTER_X);
 
-  if(getRegisterDataType(REGISTER_Y) == dtLongInteger && getRegisterDataType(REGISTER_X) == dtReal34
-     && (real34CompareAbsEqual(REGISTER_REAL34_DATA(REGISTER_X), const34_2)
-         || real34CompareAbsEqual(REGISTER_REAL34_DATA(REGISTER_X), const34_3)
-         || real34CompareAbsEqual(REGISTER_REAL34_DATA(REGISTER_X), const34_4))) {
+  if(getRegisterDataType(REGISTER_Y) == dtLongInteger && getRegisterDataType(REGISTER_X) == dtReal34 && real34IsAnInteger(REGISTER_REAL34_DATA(REGISTER_X))) {
     longInteger_t base;
-    int32_t exponent = real34CompareAbsEqual(REGISTER_REAL34_DATA(REGISTER_X), const34_2) ? 2
-                       : real34CompareAbsEqual(REGISTER_REAL34_DATA(REGISTER_X), const34_3) ? 3 : 4;
+    const int32_t exponent = real34ToInt32(REGISTER_REAL34_DATA(REGISTER_X));   // 0 out of range; powerLongIntegerToReal34 takes ±2, ±3 and ±4 only
 
-    if(real34IsNegative(REGISTER_REAL34_DATA(REGISTER_X))) {
-      exponent = -exponent;
-    }
     convertLongIntegerRegisterToLongInteger(REGISTER_Y, base);
     const bool_t exactPower = powerLongIntegerToReal34(base, exponent, &exactResult);
     longIntegerFree(base);
