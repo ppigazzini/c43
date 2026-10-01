@@ -5799,10 +5799,13 @@ static void displayLRtemporaryInformation(char *prefix1, char *prefix2, char *pr
   }
 
   //conditions where an extra space in T register display is not possible, to prevent for the f/g indicator to clash, we reduce the size of the f/g indicator
-  #define useSmallShifts (shiftOnTline && !SHOWMODE && calcMode == CM_NORMAL\
-                                       &&  ( ((!BASEMODEACTIVE || displayStackSHOIDISP == 0) &&  getRegisterDataType(REGISTER_T) == dtShortInteger && getRegisterShortIntegerBase(REGISTER_T) < 4)       ||\
-                                              ((dispBase > 0)                               && (getRegisterDataType(REGISTER_X) == dtShortInteger || getRegisterDataType(REGISTER_X) == dtLongInteger))   \
-                                           ) )
+  static bool_t smallShifts(void) {
+    return (shiftOnTline && !SHOWMODE && calcMode == CM_NORMAL
+                                       &&  ( ((!BASEMODEACTIVE || displayStackSHOIDISP == 0) &&  getRegisterDataType(REGISTER_T) == dtShortInteger && getRegisterShortIntegerBase(REGISTER_T) < 4)       ||
+                                              ((dispBase > 0)                               && (getRegisterDataType(REGISTER_X) == dtShortInteger || getRegisterDataType(REGISTER_X) == dtLongInteger))
+                                           ) );
+  }
+  #define useSmallShifts (smallShifts())
   #define displayF (useSmallShifts ? STD_f : STD_MODE_F)
   #define displayG (useSmallShifts ? STD_g : STD_MODE_G)
 
@@ -5820,20 +5823,20 @@ static void displayLRtemporaryInformation(char *prefix1, char *prefix2, char *pr
     }
   }
 
-  void showShiftStateF(void) {
+  static void showShiftGlyph(const char *glyph) {
         if(functionNameOnScreen) {                               // a function name is displayed: it is what the glyph was taken off for
           return;
         }
         shiftGlyphOnScreen = true;
-        showGlyph(displayF, &standardFont, X_SHIFT, Y_SHIFT, vmNormal, true, true, false); // f is pixel 4+8+3 wide
+        showGlyph(glyph, &standardFont, X_SHIFT, Y_SHIFT, vmNormal, true, true, false); // f is pixel 4+8+3 wide, g 4+10+1
+  }
+
+  void showShiftStateF(void) {
+        showShiftGlyph(displayF);
   }
 
   void showShiftStateG(void) {
-        if(functionNameOnScreen) {                               // a function name is displayed: it is what the glyph was taken off for
-          return;
-        }
-        shiftGlyphOnScreen = true;
-        showGlyph(displayG, &standardFont, X_SHIFT, Y_SHIFT, vmNormal, true, true, false); // g is pixel 4+10+1 wide
+        showShiftGlyph(displayG);
   }
 
 
