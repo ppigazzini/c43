@@ -339,6 +339,7 @@ void fnDie(uint16_t unusedButMandatoryParameter) {
   }
   xcopy(errorMessage, msg, len);
   errorMessage[len] = 0;
+  temporaryInformation = TI_DIE;
   const uint16_t theProgram = currentProgramNumber;  // the DIE's own program, read before the unwind moves the pointer
   forClearLoops();                                   // every open FOR gives up its row and its two local registers
   while(currentSubroutineLevel > 0) {                // every subroutine that has not returned is unwound, the same as an error does
@@ -347,7 +348,6 @@ void fnDie(uint16_t unusedButMandatoryParameter) {
   cleanLocalFlagsAndRegisters();                     // the level the run started in gives up its locals
   programRunStop = PGM_STOPPED;                      // terminated, not paused: the ! icon is cleared and R/S does not resume it
   goToPgmStep(theProgram, 1);                        // the step pointer sits at the top of that program
-  temporaryInformation = TI_DIE;                     // the message shows on the X line
 }
 
 
