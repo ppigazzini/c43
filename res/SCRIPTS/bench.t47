@@ -6,7 +6,7 @@
 #   ./t47bench --headless --snapskiprefresh --reset --script res/SCRIPTS/bench.t47
 #
 # Runs every program of tools/bench/PROGRAMS/ (see tools/bench/genbench.py),
-# each of which times itself with a TICKS bracket and leaves its elapsed
+# each of which times itself with a TICKS# bracket and leaves its elapsed
 # ticks in R97. This script wraps each run in Jim's microsecond `time` as
 # well, so every repetition reports both clocks. Machine-readable output on
 # stdout, one line per measurement:
