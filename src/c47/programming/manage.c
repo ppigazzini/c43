@@ -666,14 +666,8 @@ void fnPem(uint16_t unusedButMandatoryParameter) {
         if(getSystemFlag(FLAG_ALPHA)) {
           char tmpChar = tmpString[4];
           tmpString[4] = 0;
-          const bool_t isRem = (strcmp(tmpString, "REM ") == 0);
-          const bool_t is42 = (strcmp(tmpString, "42" STD_alpha) == 0) || (strcmp(tmpString, "42" STD_RIGHT_TACK) == 0);
+          int16_t cursorInString = (strcmp(tmpString, "REM ") == 0 || strcmp(tmpString, "DIE ") == 0 ? T_cursorPos + 4 : (strcmp(tmpString, "42" STD_alpha) == 0)  || (strcmp(tmpString, "42" STD_RIGHT_TACK) == 0) ? T_cursorPos +5 : T_cursorPos);
           tmpString[4] = tmpChar;
-          const char tmpChar6 = tmpString[6];
-          tmpString[6] = 0;
-          const bool_t isDoerr = (strcmp(tmpString, "DOERR ") == 0);  // DOERR with its space is six bytes, so the four-byte compare above cannot see it
-          tmpString[6] = tmpChar6;
-          int16_t cursorInString = isRem ? T_cursorPos + 4 : isDoerr ? T_cursorPos + 6 : is42 ? T_cursorPos + 5 : T_cursorPos;
           xcopy(tmpString + 2 + cursorInString + 2, tmpString + 2 + cursorInString, stringByteLength(tmpString + 2 + cursorInString) + 1);
           tmpString[2 + cursorInString    ] = STD_CURSOR[0];
           tmpString[2 + cursorInString + 1] = STD_CURSOR[1];
@@ -913,10 +907,9 @@ void pemAlpha(int16_t item) {
       editCommand = true;
       item = 0;
     }
-    else if(aimFunc == ITM_REM || aimFunc == ITM_DOERR)   { // REM or DOERR
-      const uint16_t pfx = stringByteLength(indexOfItems[aimFunc].itemCatalogName) + 3; // the name, the space and the two-byte opening quote before the text
-      xcopy(aimBuffer, tmpString + pfx, ll);        //purposely overshoot aimbuffer, as there is sufficient space
-      aimBuffer[ll - 2 - pfx] = 0;
+    else if(aimFunc == ITM_REM || aimFunc == ITM_DIE)   { // REM or DIE
+      xcopy(aimBuffer, tmpString + 6, ll);        //purposely overshoot aimbuffer, as there is sufficient space
+      aimBuffer[ll - 2 - 6] = 0;
       T_cursorPos = stringLastGlyph(aimBuffer) + 1;
       deleteStepsFromTo(currentStep, findNextStep(currentStep));
       tam.function = aimFunc;
@@ -1113,7 +1106,7 @@ void pemAlphaEdit (uint16_t unusedButMandatoryParameter) {
     func <<= 8;
     func |= currentStep[1];
   }
-  if((func == ITM_LITERAL || func == ITM_REM || func == ITM_DOERR)) {
+  if((func == ITM_LITERAL || func == ITM_REM || func == ITM_DIE)) {
     pemAlpha(ITM_EDIT);
   }
   hourGlassIconEnabled = false;
@@ -1514,7 +1507,7 @@ void insertStepInProgram(const int16_t newFunc) {
     pemCursorIsZerothStep = false;
     return;
   }
-  else if(func == ITM_REM || func == ITM_DOERR) {
+  else if(func == ITM_REM || func == ITM_DIE) {
     if(aimBuffer[0] != 0 && !getSystemFlag(FLAG_ALPHA)) {
       pemCloseNumberInput();
       aimBuffer[0] = 0;

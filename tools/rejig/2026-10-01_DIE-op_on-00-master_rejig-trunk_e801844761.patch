@@ -9,7 +9,7 @@ Index: r47/rejig/program/ops.go
  	OP_From_ms
  	OP_From_ymd
 -	_ // undefined
-+	OP_DOERR // was spare ITM_1912
++	OP_DIE // was spare ITM_1912
  	_ // undefined
  	OP_KeysManagement_N_to_U
  	_ // deassign a prior special ASN on C47 only; set to NULL/nil
@@ -21,7 +21,7 @@ Index: r47/rejig/program/ops.go
  	{OP_DeleteProgram, "DELP", ARG_LABEL, AliasMap{AltSpelling1: `CLP`}},
  	{OP_DeleteUserMenus, "DELMall", ARG_NONE, nil},
  	{OP_DeleteVariable, "DELITM", ARG_REGISTER, AliasMap{AltSpelling1: `CLV`}},
-+	{OP_DOERR, "DOERR", ARG_LABEL, nil},
++	{OP_DIE, "DIE", ARG_LABEL, nil},
  	{OP_DeltaPercent, "Δ%", ARG_NONE, AliasMap{
  		HP32SIIName:  `%CHG`,
  		HP42SName:    `%CH`,
