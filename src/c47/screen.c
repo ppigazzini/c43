@@ -3710,7 +3710,7 @@ static void displayLRtemporaryInformation(char *prefix1, char *prefix2, char *pr
         showString(tmpString, &standardFont, SCREEN_WIDTH - w, Y_POSITION_OF_REGISTER_X_LINE + 6, vmNormal, true, true);
       }
 
-      else if(temporaryInformation == TI_DIE && regist == REGISTER_X) {
+      else if(temporaryInformation == TI_DOERR && regist == REGISTER_X) {
         w = stringWidth(errorMessage, &standardFont, true, true);
         showString(errorMessage, &standardFont, SCREEN_WIDTH - w, Y_POSITION_OF_REGISTER_X_LINE + 6, vmNormal, true, true);
       }
