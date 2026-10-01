@@ -4,6 +4,8 @@
 #include "c47.h"
 #include "version.h"
 
+#define DOERR_LOCATION_TI false                                  // false: the DOERR message sits at the ERR line, left-aligned, as a calc error; true: at the TI line on X, right-aligned
+
 static void refreshRegisterLineRestoreT(void);
 static bool_t shiftGlyphOnScreen = false;                        // set where the f or g glyph is drawn, cleared where it is taken off
 static bool_t functionNameOnScreen = false;                      // set where showFunctionName puts a name up, cleared where hideFunctionName takes it down
@@ -3710,10 +3712,17 @@ static void displayLRtemporaryInformation(char *prefix1, char *prefix2, char *pr
         showString(tmpString, &standardFont, SCREEN_WIDTH - w, Y_POSITION_OF_REGISTER_X_LINE + 6, vmNormal, true, true);
       }
 
-      else if(temporaryInformation == TI_DOERR && regist == REGISTER_X) {
+      #if DOERR_LOCATION_TI
+      else if(temporaryInformation == TI_DOERR && regist == REGISTER_X) {        // the message sits at the TI line on X, right-aligned
         w = stringWidth(errorMessage, &standardFont, true, true);
         showString(errorMessage, &standardFont, SCREEN_WIDTH - w, Y_POSITION_OF_REGISTER_X_LINE + 6, vmNormal, true, true);
       }
+      #else
+      else if(temporaryInformation == TI_DOERR && regist == ERR_REGISTER_LINE) { // the message sits at the ERR line, left-aligned, the way a calc error does
+        const int16_t errorY = Y_POSITION_OF_REGISTER_X_LINE - REGISTER_LINE_HEIGHT*(ERR_REGISTER_LINE - REGISTER_X) + 6;
+        showString(errorMessage, &standardFont, 1, errorY, vmNormal, true, true);
+      }
+      #endif // DOERR_LOCATION_TI
 
       else if(temporaryInformation == TI_CLEAR_ALL_MENUS && regist == REGISTER_X) {
         sprintf(tmpString, "%s", errorMessageOf(TI_All_user_menus_cleared));
