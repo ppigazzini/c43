@@ -177,7 +177,7 @@ In:  DSP=SIG2 DRM=0 FL_FRACT=0 FL_TRL0=0 FL_ENGOVR=0 FL_ASLIFT=0 RX=Real:"2.1049
 Out: EC=0 RXT=2.1
 In:  DSP=SIG3 DRM=0 FL_FRACT=0 FL_TRL0=0 FL_ENGOVR=0 FL_ASLIFT=0 RX=Real:"0.001299999999999999999999999999999999"
 Out: EC=0 RXT=0.0013
-; ALL 3 in the exponent form, read off the X line: 7.3660365328273639|5 at the width cut rounds to ...364 0; ALL_show_zeroes true keeps the 0, with ENGOVR too
+; ALL 3 in the exponent form, read off the X line: 7.3660365328273639|5 at the width cut rounds to ...364 0; TRL0 set keeps the 0, with ENGOVR too
 Func: fnNop
 In:  DSP=ALL3 DRM=0 FL_TRL0=1 FL_ENGOVR=0 FL_ASLIFT=0 RX=Real:"7.36603653282736395E-5"
 Out: EC=0 DSX="7.3660365328273640"

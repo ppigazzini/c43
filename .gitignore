@@ -219,3 +219,8 @@ tools/hwtest/**/LIBRARY/
 tools/hwtest/**/PGEMU/
 tools/hwtest/**/SAVFILES/
 tools/hwtest/**/STATE/
+
+# rejig built with the C47 items upstream does not have yet, macOS and Windows; tracked
+!tools/rejig_patched/
+!tools/rejig_patched/rejig
+!tools/rejig_patched/rejig.exe
