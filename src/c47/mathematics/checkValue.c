@@ -374,8 +374,7 @@ static void _pushIntOut(int dtp) {
 static void _pushRealOut(real34_t* rr) {
   setSystemFlag(FLAG_ASLIFT); // 5
   liftStack();
-  reallocateRegister(REGISTER_X, dtReal34, 0, amNone);
-  real34Copy(rr, REGISTER_REAL34_DATA(REGISTER_X));
+  convertReal34ToReal34Register(rr, REGISTER_X);
   setSystemFlag(FLAG_ASLIFT);
 }
 

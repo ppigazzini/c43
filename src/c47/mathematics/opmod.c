@@ -154,8 +154,7 @@ static void toRealResult(longInteger_t longIntVal, int32_t exponent) {
   }
   convertLongIntegerToReal(shortened, &r, &ctxtReal39);
   r.exponent += discardedDigits - exponent;
-  reallocateRegister(REGISTER_X, dtReal34, 0, amNone);
-  convertRealToReal34ResultRegister(&r, REGISTER_X);
+  convertRealToResultRegister(&r, REGISTER_X, amNone);
   longIntegerFree(shortened);
   longIntegerFree(divisor);
   longIntegerFree(remainder);

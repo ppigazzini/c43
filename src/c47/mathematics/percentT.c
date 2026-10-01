@@ -65,12 +65,10 @@ void fnPercentT(uint16_t unusedButMandatoryParameter) {
   }
 
   if(exactQuotient) {
-    reallocateRegister(REGISTER_X, dtReal34, 0, amNone);
-    real34Copy(&exactResult, REGISTER_REAL34_DATA(REGISTER_X));
+    convertReal34ToReal34Register(&exactResult, REGISTER_X);
   }
   else if(percentTReal(&xReal, &yReal, &rReal, &ctxtReal34)) {
-    reallocateRegister(REGISTER_X, dtReal34, 0, amNone);
-    convertRealToReal34ResultRegister(&rReal, REGISTER_X);
+    convertRealToResultRegister(&rReal, REGISTER_X, amNone);
   }
 
   adjustResult(REGISTER_X, false, true, REGISTER_X, -1, -1);

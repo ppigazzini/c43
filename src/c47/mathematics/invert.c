@@ -50,8 +50,7 @@ static void invertReal(void) {
     real34_t reciprocal;
 
     if(reciprocalLongIntegerRegisterToReal34(REGISTER_X, &reciprocal)) {
-      reallocateRegister(REGISTER_X, dtReal34, REAL34_SIZE_IN_BLOCKS, amNone);
-      real34Copy(&reciprocal, REGISTER_REAL34_DATA(REGISTER_X));
+      convertReal34ToReal34Register(&reciprocal, REGISTER_X);
     }
     return;
   }
