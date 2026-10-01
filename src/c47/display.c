@@ -3,8 +3,6 @@
 
 #include "c47.h"
 
-#define ALL_show_zeroes (getSystemFlag(FLAG_SIGZEROS))  // ALL, fixed and exponent form: true shows the trailing zeros of the shown digits, false removes them
-
 #define isComplex true
 #define isReal    false
 static void real34ToDisplayString2(const real34_t *real34, char *displayString, int16_t displayHasNDigits, bool_t limitExponent, bool_t noFix, bool_t frontSpace, bool_t complex, irfracOption_t limitIrfrac);
@@ -839,7 +837,7 @@ overRange:
       }
 
       // Remove trailling zeros
-      while(!ALL_show_zeroes && numDigits > 1 && bcd[lastDigit] == 0) {
+      while(!(getSystemFlag(FLAG_SIGZEROS)) && numDigits > 1 && bcd[lastDigit] == 0) {
         lastDigit--;
         numDigits--;
       }
@@ -1195,7 +1193,7 @@ overRange:
       digitsToDisplay = displayFormatDigits;
       digitToRound    = min(firstDigit + (int16_t)displayFormatDigits, lastDigit);
     }
-    emitSciDigits(bcd, firstDigit, lastDigit, numDigits, exponent, sign, digitToRound, digitsToDisplay, frontSpace, ((displayFormat == DF_SF && !forceSigZeroes) || (displayFormat == DF_ALL && !ALL_show_zeroes)) ? STRIP_TRAILING_ZEROS : KEEP_TRAILING_ZEROS, displayString, displayValueX, updateDisplayValueX);
+    emitSciDigits(bcd, firstDigit, lastDigit, numDigits, exponent, sign, digitToRound, digitsToDisplay, frontSpace, ((displayFormat == DF_SF && !forceSigZeroes) || (displayFormat == DF_ALL && !(getSystemFlag(FLAG_SIGZEROS)))) ? STRIP_TRAILING_ZEROS : KEEP_TRAILING_ZEROS, displayString, displayValueX, updateDisplayValueX);
     return;
   }
 
@@ -1231,8 +1229,8 @@ overRange:
       exponent++;
     }
 
-    // SIG no-zero, and ALL without ALL_show_zeroes: clamp to the significant digits (ignore noise past numDigits), then drop trailing zeros left by the value or by rounding
-    if((displayFormat == DF_SF && !forceSigZeroes) || (displayFormat == DF_ALL && !ALL_show_zeroes)) {
+    // SIG no-zero, and ALL without (getSystemFlag(FLAG_SIGZEROS)): clamp to the significant digits (ignore noise past numDigits), then drop trailing zeros left by the value or by rounding
+    if((displayFormat == DF_SF && !forceSigZeroes) || (displayFormat == DF_ALL && !(getSystemFlag(FLAG_SIGZEROS)))) {
       if(digitsToDisplay > numDigits - 1) {
         digitsToDisplay = numDigits - 1;
       }
