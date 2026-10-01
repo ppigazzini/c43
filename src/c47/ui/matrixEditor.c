@@ -928,13 +928,10 @@ void mimRunFunction(int16_t func, uint16_t param) {
     real34SetZero(&im);
   }
   if(isComplex) {
-    reallocateRegister(REGISTER_X, dtComplex34, 0, amNone);
-    real34Copy(&re, REGISTER_REAL34_DATA(REGISTER_X));
-    real34Copy(&im, REGISTER_IMAG34_DATA(REGISTER_X));
+    convertReal34ToComplex34Register(&re, &im, REGISTER_X);
   }
   else {
-    reallocateRegister(REGISTER_X, dtReal34, 0, amNone);
-    real34Copy(&re, REGISTER_REAL34_DATA(REGISTER_X));
+    convertReal34ToReal34Register(&re, REGISTER_X);
   }
 
   saveForUndo();                                                           //an error in the editor destroys the undo buffer, re-store the stack
@@ -949,13 +946,10 @@ void mimRunFunction(int16_t func, uint16_t param) {
     case ITM_XTHROOT: {
       dyadic = true;
       if(isComplex) {
-        reallocateRegister(REGISTER_Y, dtComplex34, 0, amNone);
-        real34Copy(&re1, REGISTER_REAL34_DATA(REGISTER_Y));
-        real34Copy(&im1, REGISTER_IMAG34_DATA(REGISTER_Y));
+        convertReal34ToComplex34Register(&re1, &im1, REGISTER_Y);
       }
       else {
-        reallocateRegister(REGISTER_Y, dtReal34, 0, amNone);
-        real34Copy(&re1, REGISTER_REAL34_DATA(REGISTER_Y));
+        convertReal34ToReal34Register(&re1, REGISTER_Y);
       }
       break;
     }

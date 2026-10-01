@@ -8,8 +8,7 @@
     const int16_t j = getJRegisterAsInt(true);
 
     liftStack();
-    reallocateRegister(REGISTER_X, dtReal34, 0, amNone);
-    real34Copy(&matrix->matrixElements[i * matrix->header.matrixColumns + j], REGISTER_REAL34_DATA(REGISTER_X));
+    convertReal34ToReal34Register(&matrix->matrixElements[i * matrix->header.matrixColumns + j], REGISTER_X);
     return false;
   }
 
@@ -260,6 +259,10 @@ void fnRecallConfig(uint16_t regist) {
     recallFromDtConfigDescriptor(displayStack);
     recallFromDtConfigDescriptor(firstGregorianDay);
     recallFromDtConfigDescriptor(roundingMode);
+    if(roundingMode > RM_FLOOR) {
+      roundingMode = RM_HALF_EVEN;
+    }
+    setRoundingMode(roundingMode);
     recallFromDtConfigDescriptor(systemFlags0);
     recallFromDtConfigDescriptor(systemFlags1);
     xcopy(kbd_usr, configToRecall->kbd_usr, sizeof(kbd_usr));
@@ -408,8 +411,7 @@ static void _elementToRegister(uint16_t ix, calcRegister_t r) {               //
   else {
     real34_t v;
     real34Copy(REGISTER_REAL34_MATRIX_ELEMENTS(REGISTER_X) + ix - 1, &v);
-    reallocateRegister(r, dtReal34, REAL34_SIZE_IN_BLOCKS, amNone);
-    real34Copy(&v, REGISTER_REAL34_DATA(r));
+    convertReal34ToReal34Register(&v, r);
   }
 }
 

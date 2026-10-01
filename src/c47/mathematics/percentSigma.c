@@ -43,8 +43,7 @@ static void percentSigmaReal(void) {
     return;
   }
 
-  reallocateRegister(REGISTER_X, dtReal34, 0, amNone);
-  convertRealToReal34ResultRegister(&rReal, REGISTER_X);
+  convertRealToResultRegister(&rReal, REGISTER_X, amNone);
 }
 
 //=============================================================================

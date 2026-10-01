@@ -178,8 +178,7 @@ void idivrLonIReal(void) {
   convertRealToLongIntegerRegister(&q, REGISTER_X, DEC_ROUND_DOWN);
 
   WP34S_Mod(&y, &x, &y, &ctxtReal39);
-  reallocateRegister(REGISTER_Y, dtReal34, 0, amNone);
-  convertRealToReal34ResultRegister(&y, REGISTER_Y);
+  convertRealToResultRegister(&y, REGISTER_Y, amNone);
 }
 
 
@@ -264,8 +263,7 @@ void idivrShoIReal(void) {
   convertRealToLongIntegerRegister(&q, REGISTER_X, DEC_ROUND_DOWN);
 
   WP34S_Mod(&y, &x, &y, &ctxtReal39);
-  reallocateRegister(REGISTER_Y, dtReal34, 0, amNone);
-  convertRealToReal34ResultRegister(&y, REGISTER_Y);
+  convertRealToResultRegister(&y, REGISTER_Y, amNone);
 }
 
 

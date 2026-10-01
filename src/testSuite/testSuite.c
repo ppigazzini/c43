@@ -51,7 +51,7 @@ bool_t          screenChange;
 
 void (*funcToTest)(uint16_t);
 void runPgm(uint16_t unusedButMandatoryParameter);
-void covBackupRoundtrip(uint16_t unusedButMandatoryParameter);
+void covBackupRoundtrip(uint16_t which);
 void covBackupDecimalRoundtrip(uint16_t unusedButMandatoryParameter);
 void covBackupCorruptRegionCount(uint16_t which);
 void covDataDecimalRoundtrip(uint16_t unusedButMandatoryParameter);
@@ -862,11 +862,15 @@ void runPgm(uint16_t unusedButMandatoryParameter) {
 
 
 
-void covBackupRoundtrip(uint16_t unusedButMandatoryParameter) {
+void covBackupRoundtrip(uint16_t which) {
   // Save the whole calculator state to backup.cfg and restore it, exercising both the serialize and deserialize halves of saveRestoreBackup.c.
   // restoreCalc() bails when the sample programs are loaded, so clear that flag first; it resets the calculator, so this must be the last test in the list.
+  // With which set, RM 0 is selected between the save and the restore, as at power-on, so a restored RM has to reach the Real34 context itself.
   loadTestPrograms = false;
   saveCalc();
+  if(which) {
+    fnSetRoundingMode(RM_HALF_EVEN);
+  }
   restoreCalc();
 }
 

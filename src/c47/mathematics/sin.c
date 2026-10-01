@@ -67,6 +67,9 @@ void sinCosReal(trigType_t trigType) {
   if(realIsSpecial(&x)) {
     r = const_NaN;
   }
+  else if(trigType == trigSin && xAngularMode == amRadian && !realIsZero(&x) && realGetExponent(&x) < -18) {   // sin x = x - x³/6 to 72 digits, below |x| by less than half a unit at 34 digits
+    WP34S_TinyOddSeries(&x, const_6, false, &x, &ctxtReal75);
+  }
   else {
     if(trigType == trigSin) {
       C47_WP34S_Cvt2RadSinCosTan(r = &x, xAngularMode, &x,   NULL, NULL, &ctxtReal34);

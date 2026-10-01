@@ -7,15 +7,6 @@
 
 #include "c47.h"
 
-static void roundComponent(real34_t *component) {
-  if(significantDigits != 0 && significantDigits < 34) {
-    real_t value;
-    real34ToReal(component, &value);
-    roundToSignificantDigits(&value, &value, significantDigits, &ctxtReal34);
-    realToReal34(&value, component);
-  }
-}
-
 static void swapReImCxma(void) {
   complex34Matrix_t cMat;
   real34_t tmp;
@@ -26,8 +17,8 @@ static void swapReImCxma(void) {
     real34Copy(VARIABLE_REAL34_DATA(&cMat.matrixElements[i]), &tmp);
     real34Copy(VARIABLE_IMAG34_DATA(&cMat.matrixElements[i]), VARIABLE_REAL34_DATA(&cMat.matrixElements[i]));
     real34Copy(&tmp                                         , VARIABLE_IMAG34_DATA(&cMat.matrixElements[i]));
-    roundComponent(VARIABLE_REAL34_DATA(&cMat.matrixElements[i]));
-    roundComponent(VARIABLE_IMAG34_DATA(&cMat.matrixElements[i]));
+    roundReal34ResultToSignificantDigits(VARIABLE_REAL34_DATA(&cMat.matrixElements[i]));
+    roundReal34ResultToSignificantDigits(VARIABLE_IMAG34_DATA(&cMat.matrixElements[i]));
   }
   setRegisterTag(REGISTER_X, amNone);
 }
@@ -45,7 +36,7 @@ static void swapReImRema(void) {
   for(uint16_t i = 0; i < c.header.matrixRows * c.header.matrixColumns; ++i) {
     real34Copy(VARIABLE_REAL34_DATA(&c.matrixElements[i]), VARIABLE_IMAG34_DATA(&c.matrixElements[i]));
     real34SetZero(VARIABLE_REAL34_DATA(&c.matrixElements[i]));
-    roundComponent(VARIABLE_IMAG34_DATA(&c.matrixElements[i]));
+    roundReal34ResultToSignificantDigits(VARIABLE_IMAG34_DATA(&c.matrixElements[i]));
   }
 
   convertComplex34MatrixToComplex34MatrixRegister(&c, REGISTER_X);
@@ -78,14 +69,14 @@ void fnSwapRealImaginary(uint16_t unusedButMandatoryParameter) {
     real34Copy(REGISTER_REAL34_DATA(REGISTER_X), &tmp);
     real34Copy(REGISTER_IMAG34_DATA(REGISTER_X), REGISTER_REAL34_DATA(REGISTER_X));
     real34Copy(&tmp, REGISTER_IMAG34_DATA(REGISTER_X));
-    roundComponent(REGISTER_REAL34_DATA(REGISTER_X));
-    roundComponent(REGISTER_IMAG34_DATA(REGISTER_X));
+    roundReal34ResultToSignificantDigits(REGISTER_REAL34_DATA(REGISTER_X));
+    roundReal34ResultToSignificantDigits(REGISTER_IMAG34_DATA(REGISTER_X));
     setRegisterTag(REGISTER_X, amNone);
   }
   else if(type == dtReal34) {
     real34_t real;
     real34Copy(REGISTER_REAL34_DATA(REGISTER_X), &real);
-    roundComponent(&real);
+    roundReal34ResultToSignificantDigits(&real);
     reallocateRegister(REGISTER_X, dtComplex34, 0, amNone);
     if(lastErrorCode == ERROR_RAM_FULL) {
       return;

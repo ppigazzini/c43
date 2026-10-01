@@ -45,6 +45,12 @@ static void sqrtReal(void) {
     convertRealToResultRegister(&a, REGISTER_X, amNone);
   }
   else if(realIsPositive(&a)) {
+    real34_t root;
+
+    if(rootRegisterToReal34(REGISTER_X, 2u, true, &root)) {
+      convertReal34ToReal34Register(&root, REGISTER_X);
+      return;
+    }
     realSquareRoot(&a, &a, &ctxtReal39);
     convertRealToResultRegister(&a, REGISTER_X, amNone);
   }
@@ -95,15 +101,12 @@ void rootLonI(int32_t n) {
     const bool_t exactRoot = rootLongIntegerToReal34(magnitude, 2u, &roundedRoot);
     longIntegerFree(magnitude);
     if(exactRoot) {
-      reallocateRegister(REGISTER_X, dtComplex34, COMPLEX34_SIZE_IN_BLOCKS, amNone);
-      real34Copy(const34_0, REGISTER_REAL34_DATA(REGISTER_X));
-      real34Copy(&roundedRoot, REGISTER_IMAG34_DATA(REGISTER_X));
+      convertReal34ToComplex34Register(const34_0, &roundedRoot, REGISTER_X);
       goto end;
     }
   }
   if(rootLongIntegerToReal34(lgInt, n, &roundedRoot)) {
-    reallocateRegister(REGISTER_X, dtReal34, REAL34_SIZE_IN_BLOCKS, amNone);
-    real34Copy(&roundedRoot, REGISTER_REAL34_DATA(REGISTER_X));
+    convertReal34ToReal34Register(&roundedRoot, REGISTER_X);
     goto end;
   }
   //fall through to Real calculation with errors

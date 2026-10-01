@@ -22,7 +22,12 @@ static void tanhReal(void) {
     return;
   }
 
-  WP34S_Tanh(&x, &x, &ctxtReal39);
+  if(!realIsZero(&x) && !realIsSpecial(&x) && realGetExponent(&x) < -18) {   // tanh x = x - x³/3 to 72 digits, below |x| by less than half a unit at 34 digits
+    WP34S_TinyOddSeries(&x, const_3, false, &x, &ctxtReal75);
+  }
+  else {
+    WP34S_Tanh(&x, &x, &ctxtReal39);
+  }
   convertRealToResultRegister(&x, REGISTER_X, amNone);
 }
 

@@ -72,6 +72,7 @@ static void curtShoI(void) {
 
 void curtReal(void) {
   real_t x, operand;
+  real34_t root;
 
   if(!getRegisterAsReal(REGISTER_X, &x)) {
     return;
@@ -90,7 +91,10 @@ void curtReal(void) {
     convertRealToResultRegister(&x, REGISTER_X, amNone);
     return;
   }
-  if(realIsPositive(&x)) {
+  if(rootRegisterToReal34(REGISTER_X, 3u, true, &root)) {   // the cube root of the integer coefficient, rounded once by RM
+    real34ToReal(&root, &x);
+  }
+  else if(realIsPositive(&x)) {
     PowerReal(&x, const39_1on3, &x, &ctxtReal39);
   }
   else {

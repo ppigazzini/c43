@@ -30,8 +30,7 @@ static void realPartCplx(void) {
   real34_t real;
 
   real34Copy(REGISTER_REAL34_DATA(REGISTER_X), &real);
-  reallocateRegister(REGISTER_X, dtReal34, 0, amNone);
-  real34Copy(&real, REGISTER_REAL34_DATA(REGISTER_X));
+  convertReal34ToReal34Register(&real, REGISTER_X);
 }
 
 

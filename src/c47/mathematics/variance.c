@@ -402,8 +402,7 @@ void fnPopulationCovariance(uint16_t unusedButMandatoryParameter){    //COVxy
 
     liftStack();
     setSystemFlag(FLAG_ASLIFT);
-    reallocateRegister(REGISTER_X, dtReal34, 0, amNone);
-    convertRealToReal34ResultRegister(&SXY, REGISTER_X);
+    convertRealToResultRegister(&SXY, REGISTER_X, amNone);
     temporaryInformation = TI_COV;
   }
 }
@@ -416,8 +415,7 @@ void fnSampleCovariance(uint16_t unusedButMandatoryParameter){    //sxy
     realDivide(&SXY, &TT, &SXY, &ctxtReal34);
     liftStack();
     setSystemFlag(FLAG_ASLIFT);
-    reallocateRegister(REGISTER_X, dtReal34, 0, amNone);
-    convertRealToReal34ResultRegister(&SXY, REGISTER_X);
+    convertRealToResultRegister(&SXY, REGISTER_X, amNone);
     temporaryInformation = TI_SXY;
   }
 }
@@ -459,8 +457,7 @@ void fnCoefficientDetermination(uint16_t unusedButMandatoryParameter){  //r
     processCurvefitSelection(lrChosen, &RR, &SMI, &aa0, &aa1, &aa2);
     liftStack();
     setSystemFlag(FLAG_ASLIFT);
-    reallocateRegister(REGISTER_X, dtReal34, 0, amNone);
-    convertRealToReal34ResultRegister(&RR, REGISTER_X);
+    convertRealToResultRegister(&RR, REGISTER_X, amNone);
     temporaryInformation = TI_CORR;
   }
 }
@@ -496,8 +493,7 @@ void fnMinExpStdDev(uint16_t unusedButMandatoryParameter){ //smi
     processCurvefitSelection(lrChosen, &RR, &SMI, &aa0, &aa1, &aa2);
     liftStack();
     setSystemFlag(FLAG_ASLIFT);
-    reallocateRegister(REGISTER_X, dtReal34, 0, amNone);
-    convertRealToReal34ResultRegister(&SMI, REGISTER_X);
+    convertRealToResultRegister(&SMI, REGISTER_X, amNone);
     temporaryInformation = TI_SMI;
   }
 }

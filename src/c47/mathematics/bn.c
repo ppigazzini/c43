@@ -26,8 +26,7 @@ static void bn_common(bool_t bnstar) {
     #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
   }
   else {
-    reallocateRegister(REGISTER_X, dtReal34, 0, amNone);
-    convertRealToReal34ResultRegister(&res, REGISTER_X);
+    convertRealToResultRegister(&res, REGISTER_X, amNone);
   }
 
   adjustResult(REGISTER_X, false, true, REGISTER_X, -1, -1);

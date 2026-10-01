@@ -276,8 +276,7 @@ void divLonILonI(void) {
       real34_t result;
 
       if(divideRegisterValuesToReal34(REGISTER_Y, REGISTER_X, &result)) {
-        reallocateRegister(REGISTER_X, dtReal34, 0, amNone);
-        real34Copy(&result, REGISTER_REAL34_DATA(REGISTER_X));
+        convertReal34ToReal34Register(&result, REGISTER_X);
       }
     }
 
@@ -440,8 +439,7 @@ void divRealLonI(void) {
 
     if(yAngularMode == amNone) {
       if(divideRegisterValuesToReal34(REGISTER_Y, REGISTER_X, &result)) {
-        reallocateRegister(REGISTER_X, dtReal34, 0, amNone);
-        real34Copy(&result, REGISTER_REAL34_DATA(REGISTER_X));
+        convertReal34ToReal34Register(&result, REGISTER_X);
       }
       else {
         real34ToReal(REGISTER_REAL34_DATA(REGISTER_Y), &y);
@@ -1380,8 +1378,7 @@ void divCplxShoI(void) {
   convertShortIntegerRegisterToReal34Register(REGISTER_X, REGISTER_X);
   real34Divide(REGISTER_REAL34_DATA(REGISTER_Y), REGISTER_REAL34_DATA(REGISTER_X), REGISTER_REAL34_DATA(REGISTER_Y)); // real part
   real34Divide(REGISTER_IMAG34_DATA(REGISTER_Y), REGISTER_REAL34_DATA(REGISTER_X), REGISTER_IMAG34_DATA(REGISTER_Y)); // imaginary part
-  reallocateRegister(REGISTER_X, dtComplex34, 0, amNone);
-  complex34Copy(REGISTER_COMPLEX34_DATA(REGISTER_Y), REGISTER_COMPLEX34_DATA(REGISTER_X));
+  convertReal34ToComplex34Register(REGISTER_REAL34_DATA(REGISTER_Y), REGISTER_IMAG34_DATA(REGISTER_Y), REGISTER_X);
 }
 
 
@@ -1480,8 +1477,7 @@ void divRealCplx(void) {
 void divCplxReal(void) {
   real34Divide(REGISTER_REAL34_DATA(REGISTER_Y), REGISTER_REAL34_DATA(REGISTER_X), REGISTER_REAL34_DATA(REGISTER_Y)); // real part
   real34Divide(REGISTER_IMAG34_DATA(REGISTER_Y), REGISTER_REAL34_DATA(REGISTER_X), REGISTER_IMAG34_DATA(REGISTER_Y)); // imaginary part
-  reallocateRegister(REGISTER_X, dtComplex34, 0, amNone);
-  complex34Copy(REGISTER_COMPLEX34_DATA(REGISTER_Y), REGISTER_COMPLEX34_DATA(REGISTER_X));
+  convertReal34ToComplex34Register(REGISTER_REAL34_DATA(REGISTER_Y), REGISTER_IMAG34_DATA(REGISTER_Y), REGISTER_X);
 }
 
 

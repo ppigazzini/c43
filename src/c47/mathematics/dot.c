@@ -41,8 +41,7 @@ void doDotReal(void) {
   realContext_t *realContext = typeX == dtReal34 && typeY == dtReal34 ? &ctxtReal34 : &ctxtReal39;
 
   if((typeX == dtLongInteger || typeY == dtLongInteger) && multiplyRegisterValuesToReal34Scaled(REGISTER_X, REGISTER_Y, 0, &exactResult)) {
-    reallocateRegister(REGISTER_X, dtReal34, REAL34_SIZE_IN_BLOCKS, amNone);
-    real34Copy(&exactResult, REGISTER_REAL34_DATA(REGISTER_X));
+    convertReal34ToReal34Register(&exactResult, REGISTER_X);
   }
   else if(getRegisterAsReal(REGISTER_X, &x) && getRegisterAsReal(REGISTER_Y, &y)) {
     realMultiply(&x, &y, &r, realContext);
@@ -94,8 +93,7 @@ static void dotRemaRema(void) {
   }
   else {
     dotRealVectors(&y, &x, &res);
-    reallocateRegister(REGISTER_X, dtReal34, 0, amNone);
-    real34Copy(&res, REGISTER_REAL34_DATA(REGISTER_X));
+    convertReal34ToReal34Register(&res, REGISTER_X);
   }
 }
 
@@ -123,9 +121,7 @@ static void dotCpmaCpma(void) {
   }
   else {
     dotComplexVectors(&y, &x, &res_r, &res_i);
-    reallocateRegister(REGISTER_X, dtComplex34, 0, amNone);
-    real34Copy(&res_r, REGISTER_REAL34_DATA(REGISTER_X));
-    real34Copy(&res_i, REGISTER_IMAG34_DATA(REGISTER_X));
+    convertReal34ToComplex34Register(&res_r, &res_i, REGISTER_X);
   }
 }
 

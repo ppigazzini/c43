@@ -277,8 +277,7 @@ static bool_t _checkLnGammaArgs(int8_t *resultType, real_t *xReal, realContext_t
         EXTRA_INFO_MESSAGE("_checkLnGammaArgs", "cannot use a negative integer as X input of lnbeta when flag SPCRES is not set");
       }
       else {
-        reallocateRegister(REGISTER_X, dtReal34, 0, amNone);
-        convertRealToReal34ResultRegister(const_NaN, REGISTER_X);
+        convertRealToResultRegister(const_NaN, REGISTER_X, amNone);
       }
 
       result = false;

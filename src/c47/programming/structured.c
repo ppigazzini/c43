@@ -860,9 +860,7 @@ void fnForYx(uint16_t regist) {
       break;
     }
     case dtComplex34: {
-      reallocateRegister(REGISTER_X, dtComplex34, 0, amNone);
-      real34Copy(const34_1, REGISTER_REAL34_DATA(REGISTER_X));
-      real34Copy(const34_0, REGISTER_IMAG34_DATA(REGISTER_X));
+      convertReal34ToComplex34Register(const34_1, const34_0, REGISTER_X);
       break;
     }
     default: { // liftStack() has made X a real34 already, so only the value is left to write

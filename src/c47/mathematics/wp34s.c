@@ -668,6 +668,9 @@ static void doWP34S_SinCosTanTaylor(real_t* angle, bool* sinNeg, bool* cosNeg, b
       realSubtract(angle90, angle, angle, realContext); // 90° - angle  --> angle
       *swap = !(*swap);
     }
+    real_t thirty;
+    int32ToReal(30, &thirty);
+    const bool_t angle30 = (angularMode == amDegree && realCompareEqual(angle, &thirty));   // exactly 30°: its sine is 1/2
     if(angularMode != amRadian) {
       convertAngleFromTo(angle, angularMode, amRadian, realContext);
     }
@@ -682,6 +685,10 @@ static void doWP34S_SinCosTanTaylor(real_t* angle, bool* sinNeg, bool* cosNeg, b
     #endif // OPTION_XFN_1000
     {
       C47_WP34S_SinCosTanTaylor_temp75(angle, *swap, (*swap) ? cosOut : sinOut, (*swap) ? sinOut : cosOut, tanOut, realContext); // angle in radian
+    }
+    real_t *sinOfAngle = (*swap) ? cosOut : sinOut;
+    if(angle30 && sinOfAngle != NULL) {
+      realCopy(const_1on2, sinOfAngle);
     }
   }
 
@@ -2364,6 +2371,43 @@ void WP34S_Tanh(const real_t *x, real_t *res, realContext_t *realContext) {
 }
 
 
+/********************************************//**
+ * \brief x + x³/d or x - x³/d of an odd function for a nonzero |x| below 1E-18, kept on its side of x
+ *
+ * Where x³/d is below the last digit of the context, the sum equals x; one step from x keeps it above or below |x|, so rounding it to 34 digits gives
+ * the exact value rounded once. The series runs on |x| and the result takes the sign of x.
+ *
+ * \param[in]  x           const real_t*  a nonzero real, |x| below 1E-18
+ * \param[in]  divisor     const real_t*  d
+ * \param[in]  above       bool_t         true for x + x³/d, false for x - x³/d
+ * \param[out] res         real_t*        the result
+ * \param[in]  realContext realContext_t* the working context
+ * \return void
+ ***********************************************/
+void WP34S_TinyOddSeries(const real_t *x, const real_t *divisor, bool_t above, real_t *res, realContext_t *realContext) {
+  real_t a, t, s;
+  const bool_t negative = realIsNegative(x);
+
+  realCopyAbs(x, &a);
+  realMultiply(&a, &a, &t, realContext);
+  realMultiply(&t, &a, &t, realContext);
+  realDivide(&t, divisor, &t, realContext);
+  if(above) {
+    realAdd(&a, &t, &s, realContext);
+  }
+  else {
+    realSubtract(&a, &t, &s, realContext);
+  }
+  if(realCompareEqual(&s, &a)) {
+    realNextToward(&a, above ? const_plusInfinity : const_0, &s, realContext);
+  }
+  realCopy(&s, res);
+  if(negative) {
+    realSetNegativeSign(res);
+  }
+}
+
+
 void WP34S_ArcSinh(const real_t *x, real_t *res, realContext_t *realContext) {
   real_t a, s;
   const bool_t negative = realIsNegative(x);
@@ -2382,6 +2426,13 @@ void WP34S_ArcSinh(const real_t *x, real_t *res, realContext_t *realContext) {
   }
 
   realCopyAbs(x, &a);
+  if(realGetExponent(&a) < -18) {         // arsinh x = x - x³/6 to 72 digits, below |x| by less than half a unit at 34 digits
+    WP34S_TinyOddSeries(&a, const_6, false, res, realContext);
+    if(negative) {
+      realSetNegativeSign(res);
+    }
+    return;
+  }
   realFMA(&a, &a, const_1, &s, realContext);
   realSquareRoot(&s, &s, realContext);
   realAdd(&s, const_1, &s, realContext);

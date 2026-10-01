@@ -7,21 +7,12 @@
 
 #include "c47.h"
 
-static void roundComponent(real34_t *component) {
-  if(significantDigits != 0 && significantDigits < 34) {
-    real_t value;
-    real34ToReal(component, &value);
-    roundToSignificantDigits(&value, &value, significantDigits, &ctxtReal34);
-    realToReal34(&value, component);
-  }
-}
-
 static void conjugateComponent(real34_t *component) {
   real34ChangeSign(component);
   if(real34IsZero(component) && !getSystemFlag(FLAG_SPCRES)) {
     real34SetPositiveSign(component);
   }
-  roundComponent(component);
+  roundReal34ResultToSignificantDigits(component);
 }
 
 static void conjRema(void) {
@@ -32,7 +23,7 @@ static void conjRema(void) {
     return;
   }
   for(uint16_t i = 0; i < cMat.header.matrixRows * cMat.header.matrixColumns; ++i) {
-    roundComponent(VARIABLE_REAL34_DATA(&cMat.matrixElements[i]));
+    roundReal34ResultToSignificantDigits(VARIABLE_REAL34_DATA(&cMat.matrixElements[i]));
     conjugateComponent(VARIABLE_IMAG34_DATA(&cMat.matrixElements[i]));
   }
   convertComplex34MatrixToComplex34MatrixRegister(&cMat, REGISTER_X);
@@ -45,7 +36,7 @@ static void conjCxma(void) {
   linkToComplexMatrixRegister(REGISTER_X, &cMat);
 
   for(uint16_t i = 0; i < cMat.header.matrixRows * cMat.header.matrixColumns; ++i) {
-    roundComponent(VARIABLE_REAL34_DATA(&cMat.matrixElements[i]));
+    roundReal34ResultToSignificantDigits(VARIABLE_REAL34_DATA(&cMat.matrixElements[i]));
     conjugateComponent(VARIABLE_IMAG34_DATA(&cMat.matrixElements[i]));
   }
   setRegisterTag(REGISTER_X, amNone);
@@ -56,7 +47,7 @@ void conjCplx(void) {
   cplx_t x;
 
   if(type == dtComplex34) {
-    roundComponent(REGISTER_REAL34_DATA(REGISTER_X));
+    roundReal34ResultToSignificantDigits(REGISTER_REAL34_DATA(REGISTER_X));
     conjugateComponent(REGISTER_IMAG34_DATA(REGISTER_X));
     setRegisterTag(REGISTER_X, amNone);
     return;
@@ -64,7 +55,7 @@ void conjCplx(void) {
   if(type == dtReal34) {
     real34_t r34;
     real34Copy(REGISTER_REAL34_DATA(REGISTER_X), &r34);
-    roundComponent(&r34);
+    roundReal34ResultToSignificantDigits(&r34);
     reallocateRegister(REGISTER_X, dtComplex34, 0, amNone);
     if(lastErrorCode == ERROR_RAM_FULL) {
       return;

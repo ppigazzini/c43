@@ -315,17 +315,64 @@ static int jacobi_check_inputs_phi(real_t *m, cplx_t *phi, bool_t *realInput) {
   return 1;
 }
 
+/**
+ * Adds 2 pi n to am, the angle of cn + i sn in (-pi, pi], with n = round(u / (4K) - am / (2 pi)) the winding count. For m < 1 am rises by pi each 2K; subtracting the
+ * wrapped angle before rounding keeps n exact at an odd multiple of 2K, where u / (4K) alone lands on a half-integer and the round tie disagrees with the atan2 branch.
+ */
+static void _jacobiAmUnfold(const real_t *u, const real_t *m, real_t *am, realContext_t *realContext) {
+  real_t k, t;
+
+  ellipticKE(m, &k, NULL, realContext);
+  realDivide(u, &k, &k, realContext);
+  realMultiply(&k, const_1on4, &k, realContext);
+  realDivide(am, const75_2pi, &t, realContext);
+  realSubtract(&k, &t, &k, realContext);
+  realToIntegralValue(&k, &k, DEC_ROUND_HALF_EVEN, realContext);
+  realFMA(&k, const75_2pi, am, am, realContext);
+}
+
 void jacobiElliptic(const real_t *u, const real_t *m, real_t *am, real_t *sn, real_t *cn, real_t *dn, realContext_t *realContext) {
-  real_t _sn;
-  calc_real_elliptic(sn ? sn : &_sn, cn, dn, u, m, realContext);
+  real_t _sn, _cn;
+
+  if(sn == NULL) {
+    sn = &_sn;
+  }
+  if(cn == NULL) {
+    cn = &_cn;
+  }
+  calc_real_elliptic(sn, cn, dn, u, m, realContext);
   if(am) {
-    C47_WP34S_Asin(sn ? sn : &_sn, am, realContext);
+    // For m < 1 am is atan2(sn, cn) unfolded, which keeps its digits next to u = K where asin(sn) folds into [-pi/2, pi/2]. For m >= 1, am stays within
+    // asin(1 / sqrt m) of 0 and is asin(sn).
+    if(realCompareLessThan(m, const_1)) {
+      C47_WP34S_Atan2(sn, cn, am, realContext);
+      _jacobiAmUnfold(u, m, am, realContext);
+    }
+    else {
+      C47_WP34S_Asin(sn, am, realContext);
+    }
   }
 }
 
 void jacobiComplexAm(const cplx_t *u, const real_t *m, cplx_t *r, realContext_t *realContext) {
-  jacobiComplexSn(u, m, r, realContext);
-  ArcsinComplex(r, r, realContext);
+  if(realCompareLessThan(m, const_1)) {
+    // am = -i ln(cn + i sn), its real part unfolded as for a real u
+    cplx_t s, c;
+
+    jacobiComplexSn(u, m, &s, realContext);
+    jacobiComplexCn(u, m, &c, realContext);
+    realSubtract(&c.Real, &s.Imag, &c.Real, realContext);
+    realAdd(&c.Imag, &s.Real, &c.Imag, realContext);
+    lnComplex(&c, &s, realContext);
+    realCopy(&s.Imag, &r->Real);
+    realCopy(&s.Real, &r->Imag);
+    realChangeSign(&r->Imag);
+    _jacobiAmUnfold(&u->Real, m, &r->Real, realContext);
+  }
+  else {
+    jacobiComplexSn(u, m, r, realContext);
+    ArcsinComplex(r, r, realContext);
+  }
 }
 
 void jacobiComplexSn(const cplx_t *u, const real_t *m, cplx_t *r, realContext_t *realContext) {

@@ -320,8 +320,7 @@ void fnSolveVar(uint16_t unusedButMandatoryParameter) {
 }
 
 static void _executeSolver(calcRegister_t variable, const real34_t *val, real34_t *res) {
-  reallocateRegister(REGISTER_X, dtReal34, 0, amNone);
-  real34Copy(val, REGISTER_REAL34_DATA(REGISTER_X));
+  convertReal34ToReal34Register(val, REGISTER_X);
   if(currentSolverStatus & SOLVER_STATUS_TVM_APPLICATION) {
     copySourceRegisterToDestRegister(REGISTER_X, variable);
   }
@@ -721,8 +720,7 @@ retryLevel:
       real34SetZero(resY);
       realToReal34(realIsZero(faa) ? aa : bb, resX);
 
-      reallocateRegister(REGISTER_X, dtReal34, 0, amNone);
-      real34Copy(resX, REGISTER_REAL34_DATA(REGISTER_X));
+      convertReal34ToReal34Register(resX, REGISTER_X);
       copySourceRegisterToDestRegister(REGISTER_X, variable);
 
       result = SOLVER_RESULT_NORMAL;
@@ -902,8 +900,7 @@ retryLevel:
             realToReal34(newton_fx, resZ);
             realToReal34(newton_x, resY);
             realToReal34(newton_x, resX);
-            reallocateRegister(REGISTER_X, dtReal34, 0, amNone);
-            real34Copy(resX, REGISTER_REAL34_DATA(REGISTER_X));
+            convertReal34ToReal34Register(resX, REGISTER_X);
             copySourceRegisterToDestRegister(REGISTER_X, variable);
             --engineNestingDepth;
             if((--currentSolverNestingDepth) == 0) {
@@ -960,8 +957,7 @@ retryLevel:
                 realToReal34(fbp1, resZ);
                 realToReal34(newton_x, resY);
                 realToReal34(newton_x, resX);
-                reallocateRegister(REGISTER_X, dtReal34, 0, amNone);
-                real34Copy(resX, REGISTER_REAL34_DATA(REGISTER_X));
+                convertReal34ToReal34Register(resX, REGISTER_X);
                 copySourceRegisterToDestRegister(REGISTER_X, variable);
                 --engineNestingDepth;
                 if((--currentSolverNestingDepth) == 0) {
@@ -975,8 +971,7 @@ retryLevel:
                 realToReal34(brent_best_fx, resZ);
                 realToReal34(brent_best_x, resY);
                 realToReal34(brent_best_x, resX);
-                reallocateRegister(REGISTER_X, dtReal34, 0, amNone);
-                real34Copy(resX, REGISTER_REAL34_DATA(REGISTER_X));
+                convertReal34ToReal34Register(resX, REGISTER_X);
                 copySourceRegisterToDestRegister(REGISTER_X, variable);
                 --engineNestingDepth;
                 if((--currentSolverNestingDepth) == 0) {
@@ -1009,8 +1004,7 @@ retryLevel:
             realToReal34(fbp1, resZ);
             realToReal34(newton_x, resY);
             realToReal34(newton_x, resX);
-            reallocateRegister(REGISTER_X, dtReal34, 0, amNone);
-            real34Copy(resX, REGISTER_REAL34_DATA(REGISTER_X));
+            convertReal34ToReal34Register(resX, REGISTER_X);
             copySourceRegisterToDestRegister(REGISTER_X, variable);
             --engineNestingDepth;
             if((--currentSolverNestingDepth) == 0) {
@@ -1042,8 +1036,7 @@ retryLevel:
             realToReal34(fbp1, resZ);
             realToReal34(newton_x, resY);
             realToReal34(newton_x, resX);
-            reallocateRegister(REGISTER_X, dtReal34, 0, amNone);
-            real34Copy(resX, REGISTER_REAL34_DATA(REGISTER_X));
+            convertReal34ToReal34Register(resX, REGISTER_X);
             copySourceRegisterToDestRegister(REGISTER_X, variable);
             --engineNestingDepth;
             if((--currentSolverNestingDepth) == 0) {
@@ -1258,8 +1251,7 @@ retryLevel:
     realToReal34(tmp, resZ);
     realToReal34(bb1, resY);
     realToReal34(bb, resX);
-    reallocateRegister(REGISTER_X, dtReal34, 0, amNone);
-    real34Copy(resX, REGISTER_REAL34_DATA(REGISTER_X));
+    convertReal34ToReal34Register(resX, REGISTER_X);
     copySourceRegisterToDestRegister(REGISTER_X, variable);
     goto solver_final_print;
 
@@ -1268,8 +1260,7 @@ retryLevel:
     solver_polish_exit:
 #endif //OPTION_TVM_NEWTON
 
-    reallocateRegister(REGISTER_X, dtReal34, 0, amNone);
-    real34Copy(resX, REGISTER_REAL34_DATA(REGISTER_X));
+    convertReal34ToReal34Register(resX, REGISTER_X);
     copySourceRegisterToDestRegister(REGISTER_X, variable);
 
 solver_final_print:;

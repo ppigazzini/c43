@@ -1418,16 +1418,18 @@ static void adjustRealRegister(calcRegister_t reg, real34_t *val) {
 }
 
 /********************************************//**
- * \brief round one stored Real34 result to the selected significant digits
+ * \brief round one stored Real34 result to the selected significant digits; unchanged when SDIGS is 0 or 34
  *
  * \param[in,out] val stored Real34 result
  * \return void
  ***********************************************/
-static void roundReal34ResultToSignificantDigits(real34_t *val) {
-  real_t tmp;
-  real34ToReal(val, &tmp);
-  roundToSignificantDigits(&tmp, &tmp, significantDigits, &ctxtReal34);
-  realToReal34(&tmp, val);
+void roundReal34ResultToSignificantDigits(real34_t *val) {
+  if(significantDigits > 0 && significantDigits < 34) {
+    real_t tmp;
+    real34ToReal(val, &tmp);
+    roundToSignificantDigits(&tmp, &tmp, significantDigits, &ctxtReal34);
+    realToReal34(&tmp, val);
+  }
 }
 
 void adjustResult(calcRegister_t res, bool_t dropY, bool_t setCpxRes, calcRegister_t op1, calcRegister_t op2, calcRegister_t op3) {

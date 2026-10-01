@@ -197,8 +197,7 @@ void fnRandom(uint16_t unusedButMandatoryParameter) {
 
   realRandomU01(&r);
   liftStack();
-  reallocateRegister(REGISTER_X, dtReal34, 0, amNone);
-  convertRealToReal34ResultRegister(&r, REGISTER_X);
+  convertRealToResultRegister(&r, REGISTER_X, amNone);
   adjustResult(REGISTER_X, false, false, REGISTER_X, -1, -1);
 }
 
