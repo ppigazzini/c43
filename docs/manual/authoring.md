@@ -722,8 +722,10 @@ it.
 CI runs both, so a reviewer does not have to. `docs-manual` builds the
 manual, its crop and the marked-up crop; `docs-appnotes` builds the
 marked-up crop of each note the branch changes, and of no other. Both
-compare against the merge request's target branch, or against the
-default branch on a branch with no merge request, and both are the
+compare against the merge request's target branch, against the
+default branch on a branch with no merge request, and on the default
+branch itself against the revision before the push, so a merge to
+master keeps the marked-up build of what it brought. Both are
 artefacts of the pipeline. A release tag has nothing to compare
 against and gets the plain builds alone. `docs/tools/ci-diff.sh` is
 the whole of it.
