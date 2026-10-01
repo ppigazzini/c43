@@ -53,6 +53,30 @@ static void gammaReal(void) {
 
 
 
+/**
+ * ln|Gamma(x)| at 75 digits for a negative x that is not an integer; returns whether Gamma(x) is negative. Where it is, ln|Gamma(x)| is lnGamma(x + 1) - ln(-x),
+ * since Gamma(x + 1) = x Gamma(x) is then positive. Next to the zeros of ln|Gamma| on the negative axis the terms of the reflection cancel, so all of it is at 75 digits.
+ */
+static bool_t lnAbsGammaNegative(const real_t *x, real_t *res) {
+  real_t xin, t;
+
+  realCopy(x, &xin);
+  realMinus(&xin, &t, &ctxtReal75);
+  WP34S_Mod(&t, const_2, &t, &ctxtReal75);
+  if(realCompareGreaterThan(&t, const_1)) {
+    WP34S_LnGamma(&xin, res, &ctxtReal75);
+    return false;
+  }
+  realAdd(&xin, const_1, &t, &ctxtReal75);
+  WP34S_LnGamma(&t, res, &ctxtReal75);
+  realMinus(&xin, &t, &ctxtReal75);
+  WP34S_Ln(&t, &t, &ctxtReal75);
+  realSubtract(res, &t, res, &ctxtReal75);
+  return true;
+}
+
+
+
 static void lnGammaReal(void) {
   real_t xReal, xImag;
 
@@ -67,19 +91,13 @@ static void lnGammaReal(void) {
 
   if(realCompareLessEqual(&xReal, const_0)) { // x <= 0
     // x is negative and not an integer
-    realMinus(&xReal, &xImag, &ctxtReal39); // x.imag is used as a temp variable here
-    WP34S_Mod(&xImag, const_2, &xImag, &ctxtReal39);
-    if(realCompareGreaterThan(&xImag, const_1)) { // the result is a real
-      WP34S_LnGamma(&xReal, &xReal, &ctxtReal39);
+    realCopy(&xReal, &xImag); // x.imag is used as a temp variable here
+    if(!lnAbsGammaNegative(&xImag, &xReal)) { // the result is a real
       convertRealToReal34ResultRegister(&xReal, REGISTER_X);
     }
     else { // the result is a complex
       if(getFlag(FLAG_CPXRES)) { // We can calculate a complex
-        real34ToReal(REGISTER_REAL34_DATA(REGISTER_X), &xImag);
         reallocateRegister(REGISTER_X, dtComplex34, 0, amNone);
-        WP34S_Gamma(&xReal, &xReal, &ctxtReal39);
-        realSetPositiveSign(&xReal);
-        WP34S_Ln(&xReal, &xReal, &ctxtReal39);
         realToIntegralValue(&xImag, &xImag, DEC_ROUND_FLOOR, &ctxtReal39);
         realMultiply(&xImag, const39_pi, &xImag, &ctxtReal39);
         convertComplexToResultRegister(&xReal, &xImag, REGISTER_X);
@@ -140,7 +158,13 @@ static void complexLnGamma_Stirling(const real_t *xReal, const real_t *xImag, re
 
 
 void complexLnGamma(const real_t *xReal, const real_t *xImag, real_t *rReal, real_t *rImag, realContext_t *realContext) {
-  if(realIsZero(xImag)) {
+  if(realIsZero(xImag) && realIsNegative(xReal) && !realIsAnInteger(xReal)) {
+    // On the cut along the negative axis, the value from above: ln|Gamma(x)| + i pi floor(x)
+    realToIntegralValue(xReal, rImag, DEC_ROUND_FLOOR, realContext);
+    realMultiply(rImag, const75_pi, rImag, realContext);
+    lnAbsGammaNegative(xReal, rReal);
+  }
+  else if(realIsZero(xImag)) {
     WP34S_LnGamma(xReal, rReal, realContext);
     realCopy(realIsNaN(rReal) ? const_NaN : const_0, rImag);
   }
