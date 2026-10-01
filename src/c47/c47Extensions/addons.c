@@ -2574,8 +2574,7 @@ void timeToReal34(uint16_t hms) { //always 24 hour time;
 
   if(hms == 3) {
     //total seconds
-    reallocateRegister(regist, dtReal34, 0, amNone);
-    real34Copy(&real34, REGISTER_REAL34_DATA(regist));
+    convertReal34ToReal34Register(&real34, regist);
     if(sign) {
       real34ChangeSign(REGISTER_REAL34_DATA(regist));
     }

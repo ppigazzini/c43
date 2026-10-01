@@ -1139,6 +1139,21 @@ void convertReal34ToLongIntegerRegister(const real34_t *real34, calcRegister_t d
 
 
 
+void convertReal34ToReal34Register(const real34_t *real34, calcRegister_t dest) {
+  reallocateRegister(dest, dtReal34, REAL34_SIZE_IN_BLOCKS, amNone);
+  real34Copy(real34, REGISTER_REAL34_DATA(dest));
+}
+
+
+
+void convertReal34ToComplex34Register(const real34_t *real34, const real34_t *imag34, calcRegister_t dest) {
+  reallocateRegister(dest, dtComplex34, COMPLEX34_SIZE_IN_BLOCKS, amNone);
+  real34Copy(real34, REGISTER_REAL34_DATA(dest));
+  real34Copy(imag34, REGISTER_IMAG34_DATA(dest));
+}
+
+
+
 void convertRealToLongInteger(const real_t *re, longInteger_t lgInt, enum rounding roundingMode) {
   uint8_t bcd[75];
   int32_t sign, exponent;

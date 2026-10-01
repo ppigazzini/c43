@@ -887,24 +887,18 @@ static void _runDyadicFunction(char *mvarBuffer, uint16_t item) {
 
   _popNumericStack(mvarBuffer, &re, &im);
   if(real34IsZero(&im)) {
-    reallocateRegister(REGISTER_X, dtReal34, 0, amNone);
-    real34Copy(&re, REGISTER_REAL34_DATA(REGISTER_X));
+    convertReal34ToReal34Register(&re, REGISTER_X);
   }
   else {
-    reallocateRegister(REGISTER_X, dtComplex34, 0, amNone);
-    real34Copy(&re, REGISTER_REAL34_DATA(REGISTER_X));
-    real34Copy(&im, REGISTER_IMAG34_DATA(REGISTER_X));
+    convertReal34ToComplex34Register(&re, &im, REGISTER_X);
   }
 
   _popNumericStack(mvarBuffer, &re, &im);
   if(real34IsZero(&im)) {
-    reallocateRegister(REGISTER_Y, dtReal34, 0, amNone);
-    real34Copy(&re, REGISTER_REAL34_DATA(REGISTER_Y));
+    convertReal34ToReal34Register(&re, REGISTER_Y);
   }
   else {
-    reallocateRegister(REGISTER_Y, dtComplex34, 0, amNone);
-    real34Copy(&re, REGISTER_REAL34_DATA(REGISTER_Y));
-    real34Copy(&im, REGISTER_IMAG34_DATA(REGISTER_Y));
+    convertReal34ToComplex34Register(&re, &im, REGISTER_Y);
   }
 
   runFunction(item);
@@ -926,13 +920,10 @@ static void _runMonadicFunction(char *mvarBuffer, uint16_t item) {
 
   _popNumericStack(mvarBuffer, &re, &im);
   if(real34IsZero(&im)) {
-    reallocateRegister(REGISTER_X, dtReal34, 0, amNone);
-    real34Copy(&re, REGISTER_REAL34_DATA(REGISTER_X));
+    convertReal34ToReal34Register(&re, REGISTER_X);
   }
   else {
-    reallocateRegister(REGISTER_X, dtComplex34, 0, amNone);
-    real34Copy(&re, REGISTER_REAL34_DATA(REGISTER_X));
-    real34Copy(&im, REGISTER_IMAG34_DATA(REGISTER_X));
+    convertReal34ToComplex34Register(&re, &im, REGISTER_X);
   }
 
   runFunction(item);

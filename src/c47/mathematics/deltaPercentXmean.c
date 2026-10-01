@@ -75,8 +75,7 @@ void fnDeltaPercentXmean(uint16_t unusedButMandatoryParameter) {
 
   realSetZero(&rReal);
   if(deltaPercentXmeanReal(&xReal, &rReal, &ctxtReal34)) {
-    reallocateRegister(REGISTER_X, dtReal34, 0, amNone);
-    convertRealToReal34ResultRegister(&rReal, REGISTER_X);
+    convertRealToResultRegister(&rReal, REGISTER_X, amNone);
     setRegisterAngularMode(REGISTER_X, amNone);
   }
 
