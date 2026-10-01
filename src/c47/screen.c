@@ -51,6 +51,20 @@ void setLastintegerBasetoZero(void) {
 
 bool_t blockMonitoring = false;
 
+#if defined(DMCP_BUILD)
+  void setBlackPixel(uint32_t x, uint32_t y) {
+    bitblt24(x, 1, y, 1, BLT_OR,   BLT_NONE);
+  }
+
+  void setWhitePixel(uint32_t x, uint32_t y) {
+    bitblt24(x, 1, y, 1, BLT_ANDN, BLT_NONE);
+  }
+
+  void flipPixel(uint32_t x, uint32_t y) {
+    bitblt24(x, 1, y, 1, BLT_XOR,  BLT_NONE);
+  }
+#endif // DMCP_BUILD
+
 
   #define spc STD_SPACE
   #define spc1 STD_SPACE STD_SPACE_3_PER_EM
