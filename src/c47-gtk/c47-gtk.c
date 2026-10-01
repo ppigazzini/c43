@@ -248,6 +248,10 @@
           snapSkipRefresh = true;
           printf("Activated: --snapskiprefresh\n");
       }
+      if(strcmp(argv[arg], "--snapkeepshift") == 0) {
+          snapKeepShift = true;
+          printf("Activated: --snapkeepshift\n");
+      }
       if(strcmp(argv[arg], "--mockup") == 0) {
         printf("Activated: %s\n", argv[arg]);
         mockup = true;
@@ -356,6 +360,7 @@
         printf("%s47 --e, %s47 -e <commands>: see --exec,                  ┴ e.g. ./t47 --exec 'nim 3; nim -4; xeq yˣ'\n", cc, cc);
         printf("%s47 --headless            : suppress GTK interface startup\n", cc);
         printf("%s47 --snapskiprefresh     : prevents refresh spoiling the graphic screens for DSL snap\n", cc);
+        printf("%s47 --snapkeepshift       : SNAP keeps the f or g shift and its glyph in the capture\n", cc);
         #if defined(HAVE_T47_DSL)
           printf("%s47 --dslcommands         : produce T47 ops table in %s\n", cc, dslOpsFileName);
         #endif
