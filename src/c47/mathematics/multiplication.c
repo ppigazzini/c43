@@ -560,9 +560,7 @@ void mulCplxLonI(void) {
 
   if(multiplyLongIntegerReal34(REGISTER_X, REGISTER_REAL34_DATA(REGISTER_Y), &real) &&
      multiplyLongIntegerReal34(REGISTER_X, REGISTER_IMAG34_DATA(REGISTER_Y), &imag)) {
-    reallocateRegister(REGISTER_X, dtComplex34, 0, amNone);
-    real34Copy(&real, REGISTER_REAL34_DATA(REGISTER_X));
-    real34Copy(&imag, REGISTER_IMAG34_DATA(REGISTER_X));
+    convertReal34ToComplex34Register(&real, &imag, REGISTER_X);
   }
   else {
     real34ToReal(REGISTER_REAL34_DATA(REGISTER_Y), &a);
@@ -1066,8 +1064,7 @@ void mulCplxShoI(void) {
   convertShortIntegerRegisterToReal34Register(REGISTER_X, REGISTER_X);
   real34Multiply(REGISTER_REAL34_DATA(REGISTER_Y), REGISTER_REAL34_DATA(REGISTER_X), REGISTER_REAL34_DATA(REGISTER_Y)); // real part
   real34Multiply(REGISTER_IMAG34_DATA(REGISTER_Y), REGISTER_REAL34_DATA(REGISTER_X), REGISTER_IMAG34_DATA(REGISTER_Y)); // imaginary part
-  reallocateRegister(REGISTER_X, dtComplex34, 0, amNone);
-  complex34Copy(REGISTER_COMPLEX34_DATA(REGISTER_Y), REGISTER_COMPLEX34_DATA(REGISTER_X));
+  convertReal34ToComplex34Register(REGISTER_REAL34_DATA(REGISTER_Y), REGISTER_IMAG34_DATA(REGISTER_Y), REGISTER_X);
 }
 
 
@@ -1133,8 +1130,7 @@ void mulRealCplx(void) {
 void mulCplxReal(void) {
   real34Multiply(REGISTER_REAL34_DATA(REGISTER_Y), REGISTER_REAL34_DATA(REGISTER_X), REGISTER_REAL34_DATA(REGISTER_Y)); // real part
   real34Multiply(REGISTER_IMAG34_DATA(REGISTER_Y), REGISTER_REAL34_DATA(REGISTER_X), REGISTER_IMAG34_DATA(REGISTER_Y)); // imaginary part
-  reallocateRegister(REGISTER_X, dtComplex34, 0, amNone);
-  complex34Copy(REGISTER_COMPLEX34_DATA(REGISTER_Y), REGISTER_COMPLEX34_DATA(REGISTER_X)); // imaginary part
+  convertReal34ToComplex34Register(REGISTER_REAL34_DATA(REGISTER_Y), REGISTER_IMAG34_DATA(REGISTER_Y), REGISTER_X); // imaginary part
 }
 
 

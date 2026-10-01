@@ -377,6 +377,27 @@ void convertAngle34FromTo(real34_t *angle34, angularMode_t fromAngularMode, angu
 
 
 
+/********************************************//**
+ * \brief Replaces an angle in radians with the right angle less that angle, both in the current angular mode
+ *
+ * \param[in,out] angle angle in radians, returned as ±90° less the angle in the current angular mode
+ * \param[in] negative true for -90°
+ * \return void
+ ***********************************************/
+void rightAngleLessRadians(real_t *angle, bool_t negative) {
+  real_t rightAngle;
+
+  realCopy(const_90, &rightAngle);
+  if(negative) {
+    realSetNegativeSign(&rightAngle);
+  }
+  convertAngleFromTo(&rightAngle, amDegree, currentAngularMode, &ctxtReal39);
+  convertAngleFromTo(angle, amRadian, currentAngularMode, &ctxtReal39);
+  realSubtract(&rightAngle, angle, angle, &ctxtReal39);
+}
+
+
+
 void convertAngleFromTo(real_t *angle, angularMode_t fromAngularMode, angularMode_t toAngularMode, realContext_t *realContext) {
   if(fromAngularMode == amNone) {
     fromAngularMode = currentAngularMode;

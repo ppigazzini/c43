@@ -21,6 +21,7 @@ void     fnCvtMultPiToRad            (uint16_t unusedButMandatoryParameter);
 */
 void     convertAngle34FromTo        (real34_t *angle34, angularMode_t fromAngularMode, angularMode_t toAngularMode);
 void     convertAngleFromTo          (real_t *angle, angularMode_t fromAngularMode, angularMode_t toAngularMode, realContext_t *realContext);
+void     rightAngleLessRadians       (real_t *angle, bool_t negative);
 void     checkDms34                  (real34_t *angle34Dms);
 uint32_t getInfiniteComplexAngle     (real_t *x, real_t *y);
 void     setInfiniteComplexAngle     (uint32_t angle, real_t *x, real_t *y);

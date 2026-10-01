@@ -187,14 +187,12 @@ static void powLonI(void) {
     goto finish2;
   }
   else if(longIntegerCompareInt(exponent, -1) == 0 && reciprocalLongIntegerRegisterToReal34(REGISTER_Y, &reciprocal)) {
-    reallocateRegister(REGISTER_X, dtReal34, REAL34_SIZE_IN_BLOCKS, amNone);
-    real34Copy(&reciprocal, REGISTER_REAL34_DATA(REGISTER_X));
+    convertReal34ToReal34Register(&reciprocal, REGISTER_X);
     goto finish2;
   }
   else if((longIntegerCompareInt(exponent, -2) == 0 || longIntegerCompareInt(exponent, -3) == 0 || longIntegerCompareInt(exponent, -4) == 0)
           && powerLongIntegerToReal34(base, longIntegerCompareInt(exponent, -2) == 0 ? -2 : longIntegerCompareInt(exponent, -3) == 0 ? -3 : -4, &exactPower)) {
-    reallocateRegister(REGISTER_X, dtReal34, REAL34_SIZE_IN_BLOCKS, amNone);
-    real34Copy(&exactPower, REGISTER_REAL34_DATA(REGISTER_X));
+    convertReal34ToReal34Register(&exactPower, REGISTER_X);
     goto finish2;
   }
   else if(longIntegerIsNegative(exponent)) {
@@ -230,30 +228,21 @@ static void powReal(void) {
   real34_t exactResult;
   const int32_t integerParity = getRegisterIntegerParity(REGISTER_X);
 
-  if(getRegisterDataType(REGISTER_Y) == dtLongInteger && getRegisterDataType(REGISTER_X) == dtReal34
-     && (real34CompareAbsEqual(REGISTER_REAL34_DATA(REGISTER_X), const34_2)
-         || real34CompareAbsEqual(REGISTER_REAL34_DATA(REGISTER_X), const34_3)
-         || real34CompareAbsEqual(REGISTER_REAL34_DATA(REGISTER_X), const34_4))) {
+  if(getRegisterDataType(REGISTER_Y) == dtLongInteger && getRegisterDataType(REGISTER_X) == dtReal34 && real34IsAnInteger(REGISTER_REAL34_DATA(REGISTER_X))) {
     longInteger_t base;
-    int32_t exponent = real34CompareAbsEqual(REGISTER_REAL34_DATA(REGISTER_X), const34_2) ? 2
-                       : real34CompareAbsEqual(REGISTER_REAL34_DATA(REGISTER_X), const34_3) ? 3 : 4;
+    const int32_t exponent = real34ToInt32(REGISTER_REAL34_DATA(REGISTER_X));   // 0 out of range; powerLongIntegerToReal34 takes ±2, ±3 and ±4 only
 
-    if(real34IsNegative(REGISTER_REAL34_DATA(REGISTER_X))) {
-      exponent = -exponent;
-    }
     convertLongIntegerRegisterToLongInteger(REGISTER_Y, base);
     const bool_t exactPower = powerLongIntegerToReal34(base, exponent, &exactResult);
     longIntegerFree(base);
     if(exactPower) {
-      reallocateRegister(REGISTER_X, dtReal34, REAL34_SIZE_IN_BLOCKS, amNone);
-      real34Copy(&exactResult, REGISTER_REAL34_DATA(REGISTER_X));
+      convertReal34ToReal34Register(&exactResult, REGISTER_X);
       return;
     }
   }
 
   if(registerIdentityExponentToReal34(REGISTER_Y, REGISTER_X, &exactResult)) {
-    reallocateRegister(REGISTER_X, dtReal34, REAL34_SIZE_IN_BLOCKS, amNone);
-    real34Copy(&exactResult, REGISTER_REAL34_DATA(REGISTER_X));
+    convertReal34ToReal34Register(&exactResult, REGISTER_X);
     return;
   }
 
@@ -263,8 +252,7 @@ static void powReal(void) {
 
   if((realCompareEqual(&x, const_1on2) || realCompareEqual(&x, const_1on4))
      && rootRegisterToReal34(REGISTER_Y, realCompareEqual(&x, const_1on2) ? 2u : 4u, false, &exactResult)) {   // y^(1/n) is the n-th root of y, rounded once
-    reallocateRegister(REGISTER_X, dtReal34, REAL34_SIZE_IN_BLOCKS, amNone);
-    real34Copy(&exactResult, REGISTER_REAL34_DATA(REGISTER_X));
+    convertReal34ToReal34Register(&exactResult, REGISTER_X);
     return;
   }
 
