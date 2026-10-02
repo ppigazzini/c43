@@ -70,6 +70,10 @@
     % C47_R47_calc.tex uses for listings: a codepoint the text face lacks is drawn from
     % the calculator's own font. A document face declared with RawFeature={fallback=c47fb}
     % picks it up, so a glyph with no \newunicodechar entry below still renders.
+
+    % Font for the hardware part, keys and faceplate
+    \global\font\rfontkey="[\cglyphs@fontdir C47__KeysFont.ttf]:" at 10pt\relax
+
     \directlua{luaotfload.add_fallback("c47fb",
       {"[\cglyphs@fontdir C47__ManualFont.ttf]:mode=node;"})}
     \endgroup
@@ -77,10 +81,11 @@
     % at 11pt reaches \rfontstd@xi so a routed glyph matches the letters
     % beside it. Only genuinely small contexts pick a smaller cut.
     \newcommand{\rfontstd@pick}{%
-      \ifdim\f@size\p@<8.5\p@ \rfontstd@viii
+      \ifcdesign@rfontkey@selected \rfontkey
+      \else\ifdim\f@size\p@<8.5\p@ \rfontstd@viii
       \else\ifdim\f@size\p@<9.5\p@ \rfontstd@ix
       \else\ifdim\f@size\p@<10.5\p@ \rfontstd
-      \else \rfontstd@xi\fi\fi\fi}
+      \else \rfontstd@xi\fi\fi\fi\fi}
     % A double-struck capital at the height of the letters around it.
     %
     % Maths takes its size from \f@size and from nothing else, so
@@ -195,7 +200,7 @@
     \newunicodechar{π}{\rsym{π}}        % U+03C0  pi (math constants, worked examples)
     \newunicodechar{ω}{\rsym{ω}}        % U+03C9  omega
     \newunicodechar{⧰}{\rsym{⧰}}        % U+29F0  integration bounds y→x (rejig: ∫⧰)
-    \newunicodechar{Ⅲ}{\rsym{Ⅲ}}        % U+2162  Roman III
+    \newunicodechar{Ⅲ}{\rsym{Ⅲ}}       % U+2162  Roman III (²)
     \newunicodechar{←}{\rsym{←}}        % U+2190  leftwards arrow
     \newunicodechar{↑}{\rsym{↑}}        % U+2191  upwards arrow
     \newunicodechar{→}{\rsym{→}}        % U+2192  rightwards arrow
@@ -224,8 +229,10 @@
     \newunicodechar{⇢}{\rsym{⇢}}        % U+21E2  dashed right arrow
     \newunicodechar{∏}{\rsym{∏}}        % U+220F  n-ary product
     \newunicodechar{∑}{\rsym{∑}}        % U+2211  n-ary summation (rejig: ∑n for Σₙ)
+    \newunicodechar{√}{\rsym{√}}        % U+221A  Square Root
+    \newunicodechar{∛}{\rsym{∛}}        % U+221B  Cube Root
+    \newunicodechar{∜}{\rsym{∜}}        % U+221C  Fourth Root (R47: Xth root)
     \newunicodechar{∫}{\rsym{∫}}        % U+222B  integral (rejig: ∫⧰ for IntegrateYX)
-    \newunicodechar{∜}{\rsym{∜}}        % U+221C  fourth root
     \newunicodechar{∡}{\rsym{∡}}        % U+2221  measured angle
     \newunicodechar{∥}{\rsym{∥}}        % U+2225  parallel to
     \newunicodechar{⋅}{\rsym{⋅}}        % U+22C5  dot operator (RWDOT's wide-dot
@@ -256,6 +263,7 @@
 }
 \newenvironment{cdesignfonts}
 {
+  \keysfont{hard}
   \unicodechar{\leftarrow}{←}
   \unicodechar{\uparrow}{↑}
   \unicodechar{\rightarrow}{→}
@@ -263,7 +271,9 @@
   \unicodechar{\rightleftarrows}{⇄}
   \unicodechar{\Rightarrow}{⇒}
 }
-{}
+{
+  \keysfont{std}
+}
 
 % Easier special characters
 \newcommand{\swap}{⇄}
@@ -280,7 +290,12 @@
 \newcommand{\ZZ}{ℤ}
 \newcommand{\zz}{℥}
 
+\newcommand{\squared}{Ⅲ}
 \newcommand{\undo}{⎌}
 \newcommand{\power}{⏻}
 \newcommand{\stopwatch}{⏱}
 \newcommand{\USB}{␴}
+
+\newcommand{\sqrtX}{√Ϳ}
+\newcommand{\cubertX}{∛Ϳ}
+\newcommand{\xthrtY}{∜Ȳ}

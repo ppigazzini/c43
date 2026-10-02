@@ -303,22 +303,42 @@
 % something with a descender. A symmetric rule then enforces a uniform
 % minimum size, and because it is now symmetric about the *centred* ink,
 % the padding above and below comes out equal.
+\providecommand{\cdesign@rfontstd}{}
+\providecommand{\cdesign@rfontkey}{}
+\newif\ifcdesign@rfontkey@selected \cdesign@rfontkey@selectedfalse
+\newcommand{\keysfont}[1]{\csname cdesign@keysfont@#1\endcsname}
+\newcommand{\cdesign@keysfont@hard}{%
+  \renewcommand{\cdesign@rfontstd}{\rfontstd}%
+  \renewcommand{\cdesign@rfontkey}{\rfontkey}%
+}
+\newcommand{\cdesign@keysfont@std}{%
+  \renewcommand{\cdesign@rfontstd}{\footnotesize\sffamily}%
+  \renewcommand{\cdesign@rfontkey}{\footnotesize\sffamily}%
+}
+\keysfont{std}
+
 \newsavebox{\cdesign@sb}
 \newcommand{\cdesign@legend}[1]{%
-  \sbox\cdesign@sb{\footnotesize\sffamily\let\cnminus\cdesign@minus@cap\cnsetname{#1}}%
+  \sbox\cdesign@sb{\cdesign@rfontstd\let\cnminus\cdesign@minus@cap\cnsetname{#1}}%
   \raisebox{\dimexpr(\dp\cdesign@sb-\ht\cdesign@sb)/2\relax}{\usebox\cdesign@sb}%
   \rule[-1.35mm]{0pt}{2.7mm}}
 \newcommand{\cdesign@legendb}[1]{%
   \sbox\cdesign@sb{\footnotesize\sffamily\bfseries\let\cnminus\cdesign@minus@cap\cnsetname{#1}}%
   \raisebox{\dimexpr(\dp\cdesign@sb-\ht\cdesign@sb)/2\relax}{\usebox\cdesign@sb}%
   \rule[-1.35mm]{0pt}{2.7mm}}
+\newcommand{\cdesign@legendk}[1]{%
+  \cdesign@rfontkey@selectedtrue%
+  \sbox\cdesign@sb{\cdesign@rfontkey\let\cnminus\cdesign@minus@cap\cnsetname{#1}}%
+  \raisebox{\dimexpr(\dp\cdesign@sb-\ht\cdesign@sb)/2\relax}{\usebox\cdesign@sb}%
+  \rule[-1.35mm]{0pt}{2.7mm}%
+  \cdesign@rfontkey@selectedfalse}
 
 % --- backend: \fcolorbox -----------------------------------------------
 \newcommand{\cdesign@cap@box}[2]{%
   {\setlength{\fboxrule}{0.5pt}\setlength{\fboxsep}{1.6pt}%
    \raisebox{0pt}[\ht\strutbox][\dp\strutbox]{%
      $\vcenter{\hbox{\fcolorbox{#1}{white}{%
-        \textcolor{#1}{\cdesign@legend{#2}}}}}$}}}
+        \textcolor{#1}{\cdesign@legendk{#2}}}}}$}}}
 \newcommand{\cdesign@badge@box}[2]{%
   {\setlength{\fboxsep}{1.6pt}%
    \raisebox{0pt}[\ht\strutbox][\dp\strutbox]{%
@@ -351,7 +371,7 @@
 % --- backend: TikZ (rounded, matches upstream) --------------------------
 \RequirePackage{tikz}
 \tikzset{cdesign@keybase/.style={rounded corners=1pt, minimum height=3.0mm,
-  inner ysep=0pt, inner xsep=1.6pt, font=\sffamily\footnotesize}}
+  line width=0.5pt, inner sep=1.6pt, font=\sffamily\footnotesize}}
 % Positioned with \vcenter, exactly like the box backend -- NOT with
 % TikZ's baseline=(n.base). Since \cdesign@legend deliberately shifts the
 % legend so its *ink* is centred on the baseline, anchoring the node's
@@ -361,24 +381,24 @@
 \newcommand{\cdesign@cap@tikz}[2]{%
   \raisebox{0pt}[\ht\strutbox][\dp\strutbox]{%
     $\vcenter{\hbox{%
-      \tikz{\node[cdesign@keybase, draw=#1, line width=0.5pt,
-        fill=white, text=#1, inner sep=1.6pt] (n) {\cdesign@legend{#2}};}}}$}}
+      \tikz{\node[cdesign@keybase, draw=#1, font=\cdesign@rfontkey,
+        fill=white, text=#1] (n) {\cdesign@legendk{#2}};}}}$}}
 \newcommand{\cdesign@badge@tikz}[2]{%
   \raisebox{0pt}[\ht\strutbox][\dp\strutbox]{%
     $\vcenter{\hbox{%
-      \tikz{\node[cdesign@keybase, sharp corners, draw=#1, line width=0.5pt,
-        fill=#1, text=white, inner sep=1.6pt] (s) {\cdesign@legendb{#2}};}}}$}}
+      \tikz{\node[cdesign@keybase, sharp corners, draw=#1,
+        fill=#1, text=white] (s) {\cdesign@legendb{#2}};}}}$}}
 \newcommand{\cdesign@mcap@tikz}[1]{%
   \raisebox{0pt}[\ht\strutbox][\dp\strutbox]{%
     $\vcenter{\hbox{%
-      \tikz{\node[cdesign@keybase, draw=menuline, line width=0.5pt,
-        fill=menufill, text=keyink, inner sep=1.6pt] (m)
+      \tikz{\node[cdesign@keybase, draw=menuline, font=\cdesign@rfontstd,
+        fill=menufill, text=keyink] (m)
         {\cdesign@legend{#1}};}}}$}}
 \newcommand{\cdesign@rcap@tikz}[1]{%
   \raisebox{0pt}[\ht\strutbox][\dp\strutbox]{%
     $\vcenter{\hbox{%
-      \tikz{\node[cdesign@keybase, draw=keyink, line width=0.5pt,
-        fill=rmenufill, text=lcdbg, inner sep=1.6pt] (r)
+      \tikz{\node[cdesign@keybase, draw=keyink, font=\cdesign@rfontstd,
+        fill=rmenufill, text=lcdbg] (r)
         {\cdesign@legend{#1}};}}}$}}
 
 % \screen{X: 7} -- one line of display, inline. Same panel the application

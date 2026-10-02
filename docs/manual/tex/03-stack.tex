@@ -114,7 +114,7 @@ The R47 maintains a small stack of recent values, default size 8 (or
 4 on classical settings). \emph{Push} a value onto the stack with
 \pcmd{ENTER}; \emph{pop} two values and push the result with any
 binary operator (\pcmd{+}, \pcmd{-}, \pcmd{×}, \pcmd{÷},
-\pcmd{y$^x$}). Unary operators (\pcmd{1/x}, \key{$\sqrt{}$},
+\pcmd{yˣ}). Unary operators (\pcmd{1/x}, \pcmd{\sqrtX},
 \fcmd{SIN}, \pcmd{LN}) consume one and produce one.
 
 Numeric literals \emph{lift} the stack: typing a number after a
@@ -603,7 +603,7 @@ RCL 'S' 3 $-$ \\
 RCL 'S' 4 $-$ $\times$ \\
 RCL 'S' 5 $-$ $\times$ \\
 RCL 'S' $\times$ \\
-$\sqrt{}$
+\sqrtX
 \end{quote}
 
 \noindent Result: $6$.

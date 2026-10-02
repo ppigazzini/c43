@@ -68,7 +68,7 @@ mathematically integer. Notable transitions to real:
 \item Division when the result is non-integer:
 \texttt{7 ENTER 3 $\div$} gives the real \shows{2.333\ldots}, not the
 integer $2$.
-\item Square root of a non-square: \texttt{2 $\sqrt{}$} gives the
+\item Square root of a non-square: \texttt{2 \sqrtX} gives the
 real \shows{1.414\ldots}.
 \item Transcendental functions (\cmd{SIN}, \cmd{LN}, \cmd{EXP}\dots)
 unconditionally return real.
@@ -163,7 +163,7 @@ There are several ways to type a complex number; each user picks a
 favourite (\autoref{ch:complex-workflows} works through them all):
 
 \begin{description}[style=nextline]
-\item[\cmds{i}{\ii}] (\fcmd{\ii}, the f-shift of \key{x²} on R47 layouts):
+\item[\cmds{i}{\ii}] (\fcmd{\ii}, the f-shift of \key{x\squared} on R47 layouts):
 the simplest rectangular form. Type \texttt{1 \ii\ 2 ENTER} for
 $1+2\,\ii$.
 \item[\cmds{i⊚}{\ii⊚}] (\cmds{j⊚}{\jj⊚} when \flag{CPX\jj}):
@@ -343,7 +343,7 @@ Most arithmetic functions adapt to the type of $X$ (and $Y$):
 is integer; on a long integer + real returns real; on two reals
 returns real; on two complex returns complex; on real + complex
 promotes; on two matrices does element-wise addition.
-\item \mcmd{$\sqrt{}$} on a non-negative real returns real; on a
+\item \mcmd{\sqrtX} on a non-negative real returns real; on a
 negative real returns either NaN (if \flag{CPXRES} is clear) or a
 complex (if \flag{CPXRES} is set).
 \item \cmd{SIN} on a real applies the ADM tag; on a complex returns a
