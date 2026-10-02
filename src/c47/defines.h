@@ -1977,7 +1977,7 @@ static inline uint8_t regCtoKS(const int16_t regC) {
 #define TI_GRFNT                                 151  // X prefixed
 #define TI_LPFCT                                 152  // X prefixed
 #define TI_DPFCT                                 153  // X prefixed
-#define TI_DIE                                   154
+#define TI_FINISH                                154
 
 #define SET_TI_TRUE_FALSE(condition)               do { temporaryInformation = TI_FALSE + (condition); } while(0) // TI_TRUE must be TI_FALSE + 1
 

@@ -322,8 +322,8 @@ void fnStopProgram(uint16_t unusedButMandatoryParameter) {
 
 
 
-void fnDie(uint16_t unusedButMandatoryParameter) {
-  if(programRunStop != PGM_RUNNING) {                  // DIE keyed in by hand has no string argument, so it does nothing, as REM does
+void fnFinish(uint16_t unusedButMandatoryParameter) {
+  if(programRunStop != PGM_RUNNING) {                  // FINISH keyed in by hand has no string argument, so it does nothing, as REM does
     return;
   }
   char *msg = tmpStringLabelOrVariableName;
@@ -340,9 +340,9 @@ void fnDie(uint16_t unusedButMandatoryParameter) {
   xcopy(errorMessage, msg, len);
   errorMessage[len] = 0;
   if(len > 0) {                                        // an empty string shows no message; the termination below still runs
-    temporaryInformation = TI_DIE;
+    temporaryInformation = TI_FINISH;
   }
-  const uint16_t theProgram = currentProgramNumber;  // the DIE's own program, read before the unwind moves the pointer
+  const uint16_t theProgram = currentProgramNumber;  // the FINISH op's own program, read before the unwind moves the pointer
   forClearLoops();                                   // every open FOR gives up its row and its two local registers
   while(currentSubroutineLevel > 0) {                // every subroutine that has not returned is unwound, the same as an error does
     fnReturn(0);
@@ -917,11 +917,11 @@ int16_t executeOneStep(uint8_t *step) {
               fn42Append(NOPARAM);
             }
           }
-          else if(op == ITM_DIE) {
+          else if(op == ITM_FINISH) {
             if(*step++ == STRING_LABEL_VARIABLE) {
               getStringLabelOrVariableName(step);
-              fnDie(NOPARAM);
-              return -1; // fnDie has stopped the run and set the step pointer; the engine must not advance it
+              fnFinish(NOPARAM);
+              return -1; // fnFinish has stopped the run and set the step pointer; the engine must not advance it
             }
           }
           else {  // REM
