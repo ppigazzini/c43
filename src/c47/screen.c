@@ -5304,7 +5304,9 @@ static void displayLRtemporaryInformation(char *prefix1, char *prefix2, char *pr
             //This is for the VIEW line, drawn after the register name and not at the right margin
             if(temporaryInformation == TI_VIEW_REGISTER && origRegist == REGISTER_T && (w = stringWidthWithLimitC47(REGISTER_STRING_DATA(regist), stdnumEnlarge, nocompress, SCREEN_WIDTH - prefixWidth, false, true)) < SCREEN_WIDTH - prefixWidth) {
               lineWidth = w;
-              showStringC47(REGISTER_STRING_DATA(regist), stdnumEnlarge, nocompress, prefixWidth, baseY + 2 - checkHPoffset, vmNormal, false, true);
+              COPY_REGISTER_STRING_TO(tmpString, regist);
+              createSubstrings(1);
+              showStringC47(tmpString, stdnumEnlarge, nocompress, prefixWidth, baseY + 2 - checkHPoffset, vmNormal, false, true);
             }
             else                                                                  //JM
           #endif // STACK_X_STR_LRG_FONT
