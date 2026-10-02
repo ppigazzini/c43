@@ -2079,17 +2079,17 @@ static void WP34S_Gamma_LnGamma(const real_t *xin, const bool_t calculateLnGamma
         realSubtract(const__1, &t, &t, realContext);
       }
     }
-    realMultiply(&t, const39_pi, &t, realContext);                            // t = xin·pi
+    realMultiply(&t, const75_pi, &t, realContext);                            // t = xin·pi
     C47_WP34S_SinCosTanTaylor_temp75(&t, false, &x, NULL, NULL, realContext); // x = sin(xin·pi)
 
     if(calculateLnGamma) {
-      realDivide(const39_pi, &x, &t, realContext);                            // t = pi / sin(pi·xin)
+      realDivide(const75_pi, &x, &t, realContext);                            // t = pi / sin(pi·xin)
       WP34S_Ln(&t, &t, realContext);                                          // t = ln(pi / sin(pi·xin))
       realSubtract(&t, res, res, realContext);                                // res = ln(pi / sin(pi·xin)) - lngamma(1-xin)
     }
     else {
       realMultiply(&x, res, &t, realContext);                                 // t = sin(pi·xin) × gamma(1-xin)
-      realDivide(const39_pi, &t, res, realContext);                           // res = pi / (sin(pi·xin)·gamma(1-xin))
+      realDivide(const75_pi, &t, res, realContext);                           // res = pi / (sin(pi·xin)·gamma(1-xin))
     }
   }
 }
