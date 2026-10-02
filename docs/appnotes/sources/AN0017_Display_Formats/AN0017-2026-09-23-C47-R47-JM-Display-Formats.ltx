@@ -175,6 +175,17 @@
     from 0 to 19, and the number of digits shown follows Section~\ref{sci}. The numeric portion appears between 1 and 999 with the appropriate prefix symbol.
     \cmd{UNIT} mode is useful for physical measurements with metric units.
 
+
+    \subsection{SIG n and ALL n with TRL0 flag}
+    \label{sigall}
+
+    \cmd{SIG} and \cmd{ALL} are both general modes attempting to be an everyday mode for display of reals. The \flag{TRL0} flag changes the behaviour of both
+    \cmd{SIG} and \cmd{ALL} differently and is summarised below and in the paragraphs below that.
+
+    \cmd{SIG}~$n$ rounds numbers to (n+1) significant digits. Set \flag{TRL0} to zero trailing digits to the right of the (n+1) digit. The default \cmd{ALL} with \flag{TRL0}
+    sets all digits to fit display width and clearing \flag{TRL0} removes trailing decimal zeroes due to off-screen non-zero digits.
+
+
     \subsection{SIG n with TRL0 Set}
     \label{sigset}
 
