@@ -5286,7 +5286,14 @@ static void displayLRtemporaryInformation(char *prefix1, char *prefix2, char *pr
             //This is for Y, Z & T
             if(regist >= REGISTER_Y && regist <= REGISTER_T && (w = stringWidthWithLimitC47(REGISTER_STRING_DATA(regist), numHalf, nocompress, SCREEN_WIDTH - prefixWidth, false, true)) < SCREEN_WIDTH - prefixWidth) {
               lineWidth = w;
-              showStringC47(REGISTER_STRING_DATA(regist), numHalf, nocompress, SCREEN_WIDTH - w, baseY + 6 - checkHPoffset, vmNormal, false, true);
+              if(temporaryInformation == TI_VIEW_REGISTER && origRegist == REGISTER_T) {
+                COPY_REGISTER_STRING_TO(tmpString, regist);
+                createSubstrings(1);
+                showStringC47(tmpString, numHalf, nocompress, prefixWidth, baseY + 6 - checkHPoffset, vmNormal, false, true);
+              }
+              else {
+                showStringC47(REGISTER_STRING_DATA(regist), numHalf, nocompress, SCREEN_WIDTH - w, baseY + 6 - checkHPoffset, vmNormal, false, true);
+              }
             }
             else                                                                  //JM
           #endif // STACK_STR_MED_FONT
