@@ -25,7 +25,7 @@ void fnBesselJ(uint16_t unusedButMandatoryParameter) {
       realSetPositiveSign(&x);
       WP34S_BesselJ(&n, &x, &r, &ctxtReal75);
       WP34S_Mod(&n, const_2, &a, &ctxtReal75);
-      realMultiply(&a, const39_pi, &a, &ctxtReal75);
+      realMultiply(&a, const75_pi, &a, &ctxtReal75);
       realPolarToRectangular(&r, &a, &r, &a, &ctxtReal75);
       reallocateRegister(REGISTER_X, dtComplex34, 0, amNone);
       convertComplexToResultRegister(&r, &a, REGISTER_X);
@@ -60,7 +60,7 @@ void fnBesselY(uint16_t unusedButMandatoryParameter) {
       realSetPositiveSign(&x);
       WP34S_BesselY(&n, &x, &r, &ctxtReal75);
       WP34S_Mod(&n, const_2, &a, &ctxtReal75);
-      realMultiply(&a, const39_pi, &b, &ctxtReal75);
+      realMultiply(&a, const75_pi, &b, &ctxtReal75);
       realMinus(&b, &a, &ctxtReal75);
       realPolarToRectangular(&r, &a, &r, &a, &ctxtReal75);
 
@@ -95,7 +95,7 @@ static void bessel_asymptotic_large_x(const real_t *alpha, const real_t *x, bool
 
   realMultiply(alpha, const_2, &chi, realContext);
   realAdd(&chi, const_1, &chi, realContext);
-  realMultiply(&chi, const39_piOn4, &chi, realContext);
+  realMultiply(&chi, const75_piOn4, &chi, realContext);
   mod2Pi(x, &tmp, realContext);
   realSubtract(&tmp, &chi, &tmp, realContext);
   mod2Pi(&tmp, &chi, realContext);
@@ -133,9 +133,14 @@ static void bessel_asymptotic_large_x(const real_t *alpha, const real_t *x, bool
     realAdd(&k21, const_2, &k21, realContext);
     realMultiply(&k21, &k21, &k21sq, realContext);
     realSubtract(&mu, &k21sq, &k21sq, realContext);
-    realMultiply(&nm, &k21sq, &nm, realContext);
-    realDivide(&nm, &z8, &nm, realContext);
     int32ToReal(k, &tmp);
+    realMultiply(&tmp, &z8, &tmp, realContext);
+    // The series is asymptotic. Once (2k - 1)^2 exceeds mu, the ratio |mu - (2k - 1)^2| / (z8 k) of a term to the one before it rises with k, so the first term
+    // larger than the one before it comes right after the smallest term, and the sum diverges from there.
+    if(realIsNegative(&k21sq) && realCompareAbsGreaterThan(&k21sq, &tmp)) {
+      break;
+    }
+    realMultiply(&nm, &k21sq, &nm, realContext);
     realDivide(&nm, &tmp, &nm, realContext);
 
     if(k % 4 < 2) {
@@ -161,7 +166,7 @@ static void bessel_asymptotic_large_x(const real_t *alpha, const real_t *x, bool
     realSubtract(&p, &q, &p, realContext);
   }
 
-  realDivide(const_2, const39_pi, &q, realContext);
+  realDivide(const_2, const75_pi, &q, realContext);
   realDivide(&q, x, &q, realContext);
   realSquareRoot(&q, &q, realContext);
   realMultiply(&p, &q, res, realContext);
@@ -323,7 +328,9 @@ static void Sigma_u_k(const real_t *nu, const real_t *t_r, const real_t *t_i, in
 #undef NUMBER_OF_COEFF
 
 // Debye's asymptotic expansion (based on Abramowitz and Stegun, p.366)
-static void bessel_asymptotic_large_order_hyp(const real_t *nu, const real_t *x, bool_t is_y, real_t *res, realContext_t *realContext) {
+// Its terms shrink to about exp(-2 nu xi) before they grow again, with xi = alpha - tanh(alpha) here and tan(beta) - beta in the trigonometric form.
+// Below nu xi = 45 the smallest term is above 1E-39, and both forms return false and leave res unset.
+static bool_t bessel_asymptotic_large_order_hyp(const real_t *nu, const real_t *x, bool_t is_y, real_t *res, realContext_t *realContext) {
   real_t alpha, tanh_alpha, coefficient, itrval, t, tmp;
 
   // nu * sech(alpha) = nu / cosh(alpha) = x
@@ -337,6 +344,9 @@ static void bessel_asymptotic_large_order_hyp(const real_t *nu, const real_t *x,
     realChangeSign(&coefficient);
   }
   realMultiply(nu, &coefficient, &coefficient, realContext);
+  if(realCompareAbsLessThan(&coefficient, const_45)) {
+    return false;
+  }
   realExp(&coefficient, &coefficient, realContext);
   if(is_y) {
     realChangeSign(&coefficient);
@@ -351,9 +361,10 @@ static void bessel_asymptotic_large_order_hyp(const real_t *nu, const real_t *x,
   realDivide(const_1, &tanh_alpha, &t, realContext);
   Sigma_u_k(nu, &t, const_0, is_y ? -1 : 1, 1, &itrval, &tmp, realContext);
   realMultiply(&coefficient, &itrval, res, realContext);
+  return true;
 }
 
-static void bessel_asymptotic_large_order_trig(const real_t *nu, const real_t *x, bool_t is_y, real_t *res, realContext_t *realContext) {
+static bool_t bessel_asymptotic_large_order_trig(const real_t *nu, const real_t *x, bool_t is_y, real_t *res, realContext_t *realContext) {
   real_t beta, sin_beta, cos_beta, tan_beta, cot_beta, coefficient, psi, sin_psi, cos_psi, lr, li, mr, mi;
 
   // nu * sec(beta) = nu / cos(beta) = x
@@ -366,7 +377,7 @@ static void bessel_asymptotic_large_order_trig(const real_t *nu, const real_t *x
   realDivide(&sin_beta, &cos_beta, &tan_beta, realContext); // tanβ
 
   // coefficient
-  realDivide(const_2, const39_pi, &coefficient, realContext);
+  realDivide(const_2, const75_pi, &coefficient, realContext);
   realDivide(&coefficient, nu, &coefficient, realContext);
   realDivide(&coefficient, &tan_beta, &coefficient, realContext);
   realSquareRoot(&coefficient, &coefficient, realContext);
@@ -374,7 +385,10 @@ static void bessel_asymptotic_large_order_trig(const real_t *nu, const real_t *x
   // psi = nu * (tan(beta) - beta) - pi/4
   realSubtract(&tan_beta, &beta, &psi, realContext);
   realMultiply(&psi, nu, &psi, realContext);
-  realSubtract(&psi, const39_piOn4, &psi, realContext);
+  if(realCompareLessThan(&psi, const_45)) {
+    return false;
+  }
+  realSubtract(&psi, const75_piOn4, &psi, realContext);
   mod2Pi(&psi, &psi, realContext);
   if(is_y) {
     C47_WP34S_SinCosTanTaylor(&psi, false, &cos_psi, &sin_psi, NULL, realContext);
@@ -396,6 +410,7 @@ static void bessel_asymptotic_large_order_trig(const real_t *nu, const real_t *x
   }
   realAdd(&lr, &mr, res, realContext);
   realMultiply(res, &coefficient, res, realContext);
+  return true;
 }
 
 
@@ -450,7 +465,7 @@ static void bessel_recur(const real_t *nu, const real_t *x, bool_t is_y, bool_t 
 static void digamma(const real_t *x, real_t *res, realContext_t *realContext) {
   if(realIsAnInteger(x) && realCompareGreaterThan(x, const_0)) {
     real_t a, ar;
-    realMinus(const39_gammaEM, res, realContext);
+    realMinus(const75_egamma, res, realContext);
     realSetOne(&a);
     while(realCompareLessThan(&a, x)) {
       realDivide(const_1, &a, &ar, realContext);
@@ -509,9 +524,56 @@ static void bessel(const real_t *alpha, const real_t *x, bool_t neg, real_t *res
 #endif // OPTION_BESSEL
 
 #if defined(OPTION_BESSEL)
+/**
+ * Copies the order alpha to a, without its sign for an integer order, and returns whether alpha is an odd integer: J and Y of order -n are (-1)^n times those of order n.
+ */
+static bool_t bessel_order(const real_t *alpha, real_t *a, realContext_t *realContext) {
+  real_t parity;
+
+  realCopy(alpha, a);
+  if(!realIsAnInteger(alpha)) {
+    return false;
+  }
+  realSetPositiveSign(a);
+  realDivideRemainder(alpha, const_2, &parity, realContext);
+  return !realIsZero(&parity);
+}
+
+/**
+ * The routes for an order a above 90, and for x above 90 and above 1.25 a: Debye's expansions, the recurrence and Hankel's expansion. Returns false, with res unset,
+ * where none of them applies and the caller takes its power series.
+ */
+static bool_t bessel_large(const real_t *a, const real_t *x, bool_t is_y, real_t *res, realContext_t *realContext) {
+  real_t beta, gamma;
+
+  realSubtract(const_1, const_1on4, &beta, realContext);
+  realMultiply(a, &beta, &beta, realContext);
+  realAdd(const_1, const_1on4, &gamma, realContext);
+  realMultiply(a, &gamma, &gamma, realContext);
+  if(realCompareGreaterThan(a, const_90)) {
+    bool_t recur = true;
+
+    if(realCompareAbsLessThan(x, &beta)) {
+      recur = !bessel_asymptotic_large_order_hyp(a, x, is_y, res, realContext);
+    }
+    else if(realCompareAbsGreaterThan(x, &gamma)) {
+      recur = !bessel_asymptotic_large_order_trig(a, x, is_y, res, realContext);
+    }
+    if(recur) {
+      bessel_recur(a, x, is_y, !is_y && realCompareAbsLessThan(x, a), res, realContext);
+    }
+    return true;
+  }
+  if(realCompareAbsGreaterThan(x, const_90) && realCompareAbsGreaterThan(x, &gamma)) {
+    bessel_asymptotic_large_x(a, x, is_y, res, realContext);
+    return true;
+  }
+  return false;
+}
+
 void WP34S_BesselJ(const real_t *alpha, const real_t *x, real_t *res, realContext_t *realContext) {
-  real_t a, beta, gamma, parity;
-  bool_t negate = false;
+  real_t a, absx;
+  bool_t odd, negate;
 
   if(realIsSpecial(alpha) || realIsNaN(x)) {
     realSetNaN(res);
@@ -521,10 +583,8 @@ void WP34S_BesselJ(const real_t *alpha, const real_t *x, real_t *res, realContex
     realSetZero(res);
     return;
   }
-  if(realIsNegative(alpha) && realIsAnInteger(alpha)) {
-    realDivideRemainder(alpha, const_2, &parity, realContext);
-    negate = !realIsZero(&parity);
-  }
+  odd = bessel_order(alpha, &a, realContext);
+  negate = odd && realIsNegative(alpha);
   if(realIsZero(x)) {
     if(realIsZero(alpha)) {
       realSetOne(res);
@@ -536,29 +596,13 @@ void WP34S_BesselJ(const real_t *alpha, const real_t *x, real_t *res, realContex
     }
     return;
   }
-  realCopy(alpha, &a);
-  if(realIsNegative(alpha) && realIsAnInteger(alpha)) {
-    realSetPositiveSign(&a);
+  if(realIsNegative(x) && realIsAnInteger(alpha)) {
+    // J(n, -x) = (-1)^n J(n, x)
+    negate = (negate != odd);
+    realCopyAbs(x, &absx);
+    x = &absx;
   }
-  realSubtract(const_1, const_1on4, &beta, realContext);
-  realMultiply(&a, &beta, &beta, realContext);
-  realAdd(const_1, const_1on4, &gamma, realContext);
-  realMultiply(&a, &gamma, &gamma, realContext);
-  if(realCompareGreaterThan(&a, const_90)) {
-    if(realCompareAbsLessThan(x, &beta)) {
-      bessel_asymptotic_large_order_hyp(&a, x, false, res, realContext);
-    }
-    else if(realCompareAbsGreaterThan(x, &gamma)) {
-      bessel_asymptotic_large_order_trig(&a, x, false, res, realContext);
-    }
-    else {
-      bessel_recur(&a, x, false, realCompareAbsLessThan(x, &a), res, realContext);
-    }
-  }
-  else if(realCompareAbsGreaterThan(x, const_90) && realCompareAbsGreaterThan(x, &gamma)) {
-    bessel_asymptotic_large_x(&a, x, false, res, realContext);
-  }
-  else {
+  if(!bessel_large(&a, x, false, res, realContext)) {
     bessel(&a, x, true, res, realContext);
   }
   if(negate) {
@@ -576,7 +620,7 @@ static void bessel2_int_series(const real_t *n, const real_t *x, real_t *res, re
   int32_t i, in, n_neg;
   int32_t loop = 0;
 
-  realDivide(const__1, const39_pi, &factor, realContext);
+  realDivide(const__1, const75_pi, &factor, realContext);
 
   if(realIsNegative(n)) {
     realCopyAbs(n, &absn);
@@ -625,7 +669,7 @@ static void bessel2_int_series(const real_t *n, const real_t *x, real_t *res, re
   realChangeSign(&x2on4);
   realAdd(n, const_1, &t, realContext);              // t = n+1
   digamma(&t, &u, realContext);                      // u = Psi(n+1)
-  realSubtract(&u, const39_egamma, &v, realContext); // v = psi(k+1) + psi(n+k+1)
+  realSubtract(&u, const75_egamma, &v, realContext); // v = psi(k+1) + psi(n+k+1)
   realSetZero(&k);
   realCopy(n, &npk);
   realDivide(const_1, &nf, &p, realContext);         // p = (x^2/4)^k/(k!(n+k)!)
@@ -657,7 +701,7 @@ static void bessel2_int_series(const real_t *n, const real_t *x, real_t *res, re
   }
   realMultiply(&s, &xon2n, &t, realContext);
 
-  realDivide(&t, const39_pi, &u, realContext);
+  realDivide(&t, const75_pi, &u, realContext);
 
   realSubtract(res, &u, res, realContext);
   if(n_neg) {
@@ -668,8 +712,8 @@ static void bessel2_int_series(const real_t *n, const real_t *x, real_t *res, re
 
 #if defined(OPTION_BESSEL)
 void WP34S_BesselY(const real_t *alpha, const real_t *x, real_t *res, realContext_t *realContext) {
-  real_t a, t, u, s, c, beta, gamma, parity;
-  bool_t negate = false;
+  real_t a, t, u, s, c;
+  bool_t negate;
 
   if(realIsNaN(alpha) || realIsNaN(x)) {
     realSetNaN(res);
@@ -679,10 +723,7 @@ void WP34S_BesselY(const real_t *alpha, const real_t *x, real_t *res, realContex
     realSetZero(res);
     return;
   }
-  if(realIsNegative(alpha) && realIsAnInteger(alpha)) {
-    realDivideRemainder(alpha, const_2, &parity, realContext);
-    negate = !realIsZero(&parity);
-  }
+  negate = bessel_order(alpha, &a, realContext) && realIsNegative(alpha);
   if(realIsZero(x)) {
     realSetMinusInfinity(res);
     if(negate) {
@@ -694,17 +735,9 @@ void WP34S_BesselY(const real_t *alpha, const real_t *x, real_t *res, realContex
     realSetNaN(res);
     return;
   }
-  realCopy(alpha, &a);
-  if(realIsNegative(alpha) && realIsAnInteger(alpha)) {
-    realSetPositiveSign(&a);
-  }
-  realSubtract(const_1, const_1on4, &beta, realContext);
-  realMultiply(&a, &beta, &beta, realContext);
-  realAdd(const_1, const_1on4, &gamma, realContext);
-  realMultiply(&a, &gamma, &gamma, realContext);
   if(!realIsAnInteger(&a)) {
     WP34S_Mod(&a, const_2, &t, realContext);
-    realMultiply(&t, const39_pi, &t, realContext);
+    realMultiply(&t, const75_pi, &t, realContext);
     C47_WP34S_Cvt2RadSinCosTan(&t, amRadian, &s, &c, NULL, realContext);
     WP34S_BesselJ(&a, x, &t, realContext);
     realMultiply(&t, &c, &u, realContext);
@@ -713,21 +746,7 @@ void WP34S_BesselY(const real_t *alpha, const real_t *x, real_t *res, realContex
     realSubtract(&u, &t, &c, realContext);
     realDivide(&c, &s, res, realContext);
   }
-  else if(realCompareGreaterThan(&a, const_90)) {
-    if(realCompareAbsLessThan(x, &beta)) {
-      bessel_asymptotic_large_order_hyp(&a, x, true, res, realContext);
-    }
-    else if(realCompareAbsGreaterThan(x, &gamma)) {
-      bessel_asymptotic_large_order_trig(&a, x, true, res, realContext);
-    }
-    else {
-      bessel_recur(&a, x, true, false, res, realContext);
-    }
-  }
-  else if(realCompareAbsGreaterThan(x, const_90) && realCompareAbsGreaterThan(x, &gamma)) {
-    bessel_asymptotic_large_x(&a, x, true, res, realContext);
-  }
-  else {
+  else if(!bessel_large(&a, x, true, res, realContext)) {
     bessel2_int_series(&a, x, res, realContext);
   }
   if(negate) {
