@@ -339,7 +339,9 @@ void fnDie(uint16_t unusedButMandatoryParameter) {
   }
   xcopy(errorMessage, msg, len);
   errorMessage[len] = 0;
-  temporaryInformation = TI_DIE;
+  if(len > 0) {                                        // an empty string shows no message; the termination below still runs
+    temporaryInformation = TI_DIE;
+  }
   const uint16_t theProgram = currentProgramNumber;  // the DIE's own program, read before the unwind moves the pointer
   forClearLoops();                                   // every open FOR gives up its row and its two local registers
   while(currentSubroutineLevel > 0) {                // every subroutine that has not returned is unwound, the same as an error does
