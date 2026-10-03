@@ -7149,6 +7149,7 @@ EIGENVALUES_LINKAGE void calculateEigenvalues(real_t *a, real_t *scratch, real_t
     // shortcut above copies a whole matrix whose off-diagonals are merely under the deep tolerance, and it is that path this scan solves rather than checks.
     {
       real_t blockThreshold, mag;
+      bool_t solveWhole = false;
       #if defined(POST_QR_RELATIVE_BLOCK_CHECK)
         realCopy(&rel_threshold, &blockThreshold);
       #else // !POST_QR_RELATIVE_BLOCK_CHECK
@@ -7179,9 +7180,17 @@ EIGENVALUES_LINKAGE void calculateEigenvalues(real_t *a, real_t *scratch, real_t
           solveEigenBlock(a, eig, size, i, j, is_real_symmetric, realContext);
         }
         else if((coupled || j > i + 2) && lastErrorCode == ERROR_NONE) {
+          solveWhole = true;
+        }
+      }
+      if(solveWhole) {                                                                       // the diagonal shortcut took couplings no 2x2 or 3x3 block solver takes:
+        for(i = 0; i < size * size * 2; i++) {                                               // eig still holds the input, so solve the whole matrix
+          realCopy(eig + i, a + i);
+        }
+        if(!eigenHessenbergQr((cplx_t *)a, (cplx_t *)eig, (cplx_t *)scratch, scratch + (size_t)size * 4, size, realContext)) {
           displayCalcErrorMessage(ERROR_NO_ROOT_FOUND, ERR_REGISTER_LINE);
           #if (EXTRA_INFO_ON_CALC_ERROR == 1)
-            sprintf(errorMessage, "rows %d to %d are not a block of at most 3 rows apart from the rows below", i, j);
+            sprintf(errorMessage, "QR did not converge for a %d x %d matrix", size, size);
             moreInfoOnError("In function calculateEigenvalues:", errorMessage, NULL, NULL);
           #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
         }
