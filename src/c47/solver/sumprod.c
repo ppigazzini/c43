@@ -83,7 +83,7 @@
     int32_t       loop = 0;
     int16_t       finished = 0;
     real_t        resultX, resultXi, resultR, resultRi;
-    real34_t      loopStep, loopTo, counter, compare, sign, rLoop;
+    real34_t      loopStep, loopTo, counter, compare, sign, rLoop, moved;
     bool_t        changedOverToComplex = false;
     longInteger_t iLoop;
     fnToReal(NOPARAM);
@@ -106,13 +106,21 @@
     loop = (int32_t)longIntegerModuloUInt(iLoop, (int32_t)(0x7FFFFFFF));
     longIntegerFree(iLoop);
 
-    if( !real34CompareEqual(&loopTo, &counter) &&
-        (  real34IsZero(&loopStep) ||
+    real34Add(&counter, &loopStep, &moved);                 // the counter plus the step, against the counter, which is the test the FOR structure makes
+    if(real34CompareEqual(&moved, &counter)) {              // a step of zero, and a step too small for the counter's digits, are the same fault
+      displayCalcErrorMessage(ERROR_STEP_OF_ZERO, ERR_REGISTER_LINE);
+      #if (EXTRA_INFO_ON_CALC_ERROR == 1)
+        sprintf(errorMessage, "Counter will not move");
+        moreInfoOnError("In function _programmableSumProd:", errorMessage, NULL, NULL);
+      #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
+    }
+    else if( !real34CompareEqual(&loopTo, &counter) &&
+        (  real34IsZero(&loopStep) ||                         // unreachable, leave a backup in case input filtering change
           (real34CompareGreaterThan(&loopTo, &counter) && real34CompareLessEqual(&loopStep, const34_0)) ||
           (real34CompareLessThan(&loopTo, &counter) && real34CompareGreaterEqual(&loopStep, const34_0))
         )
       ) {
-      displayCalcErrorMessage(ERROR_BAD_INPUT, ERR_REGISTER_LINE, REGISTER_X);
+      displayCalcErrorMessage(ERROR_BAD_INPUT, ERR_REGISTER_LINE);
       #if (EXTRA_INFO_ON_CALC_ERROR == 1)
         sprintf(errorMessage, "Counter will not count to destination");
         moreInfoOnError("In function _programmableSumProd:", errorMessage, NULL, NULL);
@@ -167,7 +175,7 @@
             changedOverToComplex = true;     //Only latch over to complex operation if CPXRES is true, as well as either sum or new f(n) is complex
           }
           else {
-            displayCalcErrorMessage(ERROR_ARG_EXCEEDS_FUNCTION_DOMAIN, ERR_REGISTER_LINE, REGISTER_X);
+            displayCalcErrorMessage(ERROR_ARG_EXCEEDS_FUNCTION_DOMAIN, ERR_REGISTER_LINE);
             #if (EXTRA_INFO_ON_CALC_ERROR == 1)
               sprintf(errorMessage, "f(n) returned a complex value while flag I is not set!");
               moreInfoOnError("In function _programmableSumProd:", errorMessage, NULL, NULL);
@@ -285,7 +293,7 @@
       adjustResult(REGISTER_X, false, false, REGISTER_X, -1, -1);
       }
       else {
-        displayCalcErrorMessage(lastErrorCode, ERR_REGISTER_LINE, REGISTER_X);
+        displayCalcErrorMessage(lastErrorCode, ERR_REGISTER_LINE);
         #if (EXTRA_INFO_ON_CALC_ERROR == 1)
           sprintf(errorMessage, "Error or exit while calculating");
           moreInfoOnError("In function _programmableSumProd:", errorMessage, NULL, NULL);
@@ -306,32 +314,9 @@
 
 
   static void _checkArgument(uint16_t label, bool_t prod, earlyAbort_t *early) {
-    if(FIRST_LABEL <= label && label <= LAST_LABEL) {
+    label = findProgramLabel(label, "In function _checkArgument:");
+    if(label != INVALID_VARIABLE) {
       _programmableSumProd(label, prod, early);
-    }
-    else if(REGISTER_X <= label && label <= REGISTER_T) {
-      // Interactive mode
-      char buf[2];
-      buf[0] = letteredRegisterName((calcRegister_t)label);
-      buf[1] = 0;
-      label = findNamedLabel(buf, GLOBAL_LABELS);
-      if(label == INVALID_VARIABLE) {
-        displayCalcErrorMessage(ERROR_LABEL_NOT_FOUND, ERR_REGISTER_LINE, REGISTER_X);
-        #if (EXTRA_INFO_ON_CALC_ERROR == 1)
-          sprintf(errorMessage, "string '%s' is not a named label", buf);
-          moreInfoOnError("In function _checkArgument:", errorMessage, NULL, NULL);
-        #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
-      }
-      else {
-        _programmableSumProd(label, prod, early);
-      }
-    }
-    else {
-      displayCalcErrorMessage(ERROR_OUT_OF_RANGE, ERR_REGISTER_LINE, REGISTER_X);
-      #if (EXTRA_INFO_ON_CALC_ERROR == 1)
-        sprintf(errorMessage, "unexpected parameter %u", label);
-        moreInfoOnError("In function _checkArgument:", errorMessage, NULL, NULL);
-      #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
     }
   }
 

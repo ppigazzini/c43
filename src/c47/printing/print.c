@@ -7,7 +7,6 @@
 #if defined(OPTION_IR_PRINTING)
 
   #define RETURN_IF_PRINT_OFF do { if(!getSystemFlag(FLAG_PRTACT)) { return; } } while(0)
-  #define BREAK_IF_EXIT       do { if(key_pop() == KEY_EXIT)       { break;  } } while(0)
 
   //
   // Alias table for instruction names to get nice prints
@@ -395,7 +394,13 @@
   }
 
 
+  static bool_t printExitPressed = false;   // EXIT taken at a line advance
+
   static bool_t _exitKeyPressed() {
+    if(printExitPressed) {
+      printExitPressed = false;
+      return true;
+    }
     #if defined(DMCP_BUILD)
       int key = C47PopKeyNoBuffer(!DISPLAY_WAIT_FOR_RELEASE) + 1;
       if(key == 36 || key == 33 ) {  // R/S or EXIT
@@ -435,7 +440,7 @@ void prepareNewLine(void) {
   }
   setSystemFlag(FLAG_PRTACT);
   //finish_PRT();
-#endif // !DMCP_BUILD
+#endif // DMCP_BUILD
 }
 
 
@@ -472,6 +477,9 @@ void printAdvance(uint8_t nlMode) {
     printIR(nlMode ? 0x04 : '\n');
   }
   prepareNewLine();
+  if(_exitKeyPressed()) {   // once per paper line
+    printExitPressed = true;
+  }
 }
 
 
@@ -691,9 +699,13 @@ void printLine(const char *buff, int with_lf) {
 
   // Show Print SBI
   setPrinterSBI(true);
+  printExitPressed = false;   // an abort raised by the previous line has been reported by then; this line starts clean
 
   // Print line
   while((c = *((const unsigned char *)buff++)) != '\0') {
+    if(printExitPressed) {    // EXIT at the last advance: stop before the next glyph
+      break;
+    }
     w= 0;
     switch(mode) {
       case PMODE_DEFAULT:      // Mixed character and graphic printing
@@ -963,6 +975,49 @@ static void _complex34ToPrintString(real34_t *registReal34, real34_t *registImag
 }
 
 //
+//  Pad the value already built in tmpString and send it to the paper
+//
+
+static void _printTmpString(const char *label, printArea_t where) {
+  if(label == NULL && (where == LINE_FULL || (where == LINE_NOLF))) {     // Padding for PRX
+    uint16_t i, padding;
+    uint16_t glen = stringGlyphLength(tmpString);
+    if((where == LINE_NOLF) && (glen < 17)) {
+      padding = 17 - glen;
+      printTab(padding * 7 - 1);
+    }
+
+    if(glen > 17) {
+      glen = glen % 24;
+      padding = (glen <= 17 ? 17 - glen : 24 - (glen - 17));
+      for(i=0; i < padding; i++) {
+        strcat(tmpString, " ");  // pad string to ensure "***" will be right aligned
+      }
+    }
+
+    if(where == LINE_FULL) {
+      strcpy(tmpString + strlen(tmpString), "    ***");   // End line with "    ***" as on the HP-41 and 42
+    }
+  }
+
+  switch(where) {
+    case LINE_FULL:
+    case LINE_RIGHT:
+      printJustified(tmpString);
+      break;
+    case LINE_LEFT:
+      printJustifiedLeft(tmpString);
+      break;
+    case LINE_NOLF:
+    case LINE_ASIS:
+      printLine(tmpString, 0);
+      break;
+    default:
+      printJustified(tmpString);
+  }
+}
+
+//
 //  Print a single register
 //
 void printReg(uint16_t regist, const char *label, bool_t eq, printArea_t where, bool prSigma) {
@@ -1094,42 +1149,7 @@ void printReg(uint16_t regist, const char *label, bool_t eq, printArea_t where, 
       break;
   }
 
-  if(label == NULL && (where == LINE_FULL || (where == LINE_NOLF))) {     // Padding for PRX
-    uint16_t i, padding;
-    uint16_t glen = stringGlyphLength(tmpString);
-    if((where == LINE_NOLF) && (glen < 17)) {
-      padding = 17 - glen;
-      printTab(padding * 7 - 1);
-    }
-
-    if(glen > 17) {
-      glen = glen % 24;
-      padding = (glen <= 17 ? 17 - glen : 24 - (glen - 17));
-      for(i=0; i < padding; i++) {
-        strcat(tmpString, " ");  // pad string to ensure "***" will be right aligned
-      }
-    }
-
-    if(where == LINE_FULL) {
-      strcpy(tmpString + strlen(tmpString), "    ***");   // End line with "    ***" as on the HP-41 and 42
-    }
-  }
-
-  switch(where) {
-    case LINE_FULL:
-    case LINE_RIGHT:
-      printJustified(tmpString);
-      break;
-    case LINE_LEFT:
-      printJustifiedLeft(tmpString);
-      break;
-    case LINE_NOLF:
-    case LINE_ASIS:
-      printLine(tmpString, 0);
-      break;
-    default:
-      printJustified(tmpString);
-  }
+  _printTmpString(label, where);
 }
 
 
@@ -1166,7 +1186,7 @@ void cmdPrint(uint16_t arg, printArgument_t op) {
 
   if(!getSystemFlag(FLAG_PRTACT)) {
     if(getSystemFlag(FLAG_PRTEN) || ((programRunStop != PGM_RUNNING) && (programRunStop != PGM_SINGLE_STEP))) {
-      displayCalcErrorMessage(ERROR_PRINTING_DISABLED, ERR_REGISTER_LINE, NIM_REGISTER_LINE);
+      displayCalcErrorMessage(ERROR_PRINTING_DISABLED, ERR_REGISTER_LINE);
       #if defined(PC_BUILD)
         sprintf(errorMessage, "Printing is disabled");
         moreInfoOnError("In function cmdPrint:", errorMessage, NULL, NULL);
@@ -1890,7 +1910,7 @@ static uint16_t _getUnicodeValue(calcRegister_t regist) {
 
     int32ToReal34(0x8000, &maxValue34);
     if(real34CompareLessThan(REGISTER_REAL34_DATA(regist), const34_0) || real34CompareLessEqual(&maxValue34, REGISTER_REAL34_DATA(regist))) {
-      displayCalcErrorMessage(ERROR_OUT_OF_RANGE, ERR_REGISTER_LINE, REGISTER_X);
+      displayCalcErrorMessage(ERROR_OUT_OF_RANGE, ERR_REGISTER_LINE);
       #if defined(PC_BUILD)
         real34ToString(REGISTER_REAL34_DATA(regist), errorMessage);
         sprintf(tmpString, "x %" PRId16 " = %s:", regist, errorMessage);
@@ -1906,7 +1926,7 @@ static uint16_t _getUnicodeValue(calcRegister_t regist) {
 
     convertLongIntegerRegisterToLongInteger(regist, lgInt);
     if(longIntegerCompareUInt(lgInt, 0) < 0 || longIntegerCompareUInt(lgInt, 0x8000) >= 0) {
-      displayCalcErrorMessage(ERROR_OUT_OF_RANGE, ERR_REGISTER_LINE, REGISTER_X);
+      displayCalcErrorMessage(ERROR_OUT_OF_RANGE, ERR_REGISTER_LINE);
       #if defined(PC_BUILD)
         longIntegerToAllocatedString(lgInt, errorMessage, ERROR_MESSAGE_LENGTH);
         sprintf(tmpString, "register %" PRId16 " = %s:", regist, errorMessage);
@@ -1928,7 +1948,7 @@ static uint16_t _getUnicodeValue(calcRegister_t regist) {
   }
 
   else {
-    displayCalcErrorMessage(ERROR_INVALID_DATA_TYPE_FOR_OP, ERR_REGISTER_LINE, REGISTER_X);
+    displayCalcErrorMessage(ERROR_INVALID_DATA_TYPE_FOR_OP, ERR_REGISTER_LINE);
     #if defined(PC_BUILD)
       sprintf(errorMessage, "register %" PRId16 " is %s:", regist, getRegisterDataTypeName(regist, true, false));
       moreInfoOnError("In function _getPositionFromRegister:", errorMessage, "not suited for addressing!", NULL);
@@ -2067,7 +2087,7 @@ void fnP_User(uint16_t unusedButMandatoryParameter) {
 
     if(!getSystemFlag(FLAG_PRTACT)) {
       if(getSystemFlag(FLAG_PRTEN) || ((programRunStop != PGM_RUNNING) && (programRunStop != PGM_SINGLE_STEP))) {
-        displayCalcErrorMessage(ERROR_PRINTING_DISABLED, ERR_REGISTER_LINE, NIM_REGISTER_LINE);
+        displayCalcErrorMessage(ERROR_PRINTING_DISABLED, ERR_REGISTER_LINE);
         #if defined(PC_BUILD)
           sprintf(errorMessage, "Printing is disabled");
           moreInfoOnError("In function fnP_User:", errorMessage, NULL, NULL);
@@ -2287,7 +2307,7 @@ void fnP_Sigma(uint16_t unusedButMandatoryParameter) {
     #if defined(OPTION_IR_PRINTING)
       uint16_t regist;
       if(!getSystemFlag(FLAG_PRTEN) && ((programRunStop == PGM_RUNNING) || (programRunStop == PGM_SINGLE_STEP))) {
-        displayCalcErrorMessage(ERROR_PRINTING_DISABLED, ERR_REGISTER_LINE, NIM_REGISTER_LINE);
+        displayCalcErrorMessage(ERROR_PRINTING_DISABLED, ERR_REGISTER_LINE);
         #if defined(PC_BUILD)
           sprintf(errorMessage, "Printing is disabled");
           moreInfoOnError("In function fnP_Sigma:", errorMessage, NULL, NULL);
@@ -2307,7 +2327,7 @@ void fnP_Sigma(uint16_t unusedButMandatoryParameter) {
     }
   }
   else {
-    displayCalcErrorMessage(ERROR_NO_SUMMATION_DATA, ERR_REGISTER_LINE, REGISTER_X);
+    displayCalcErrorMessage(ERROR_NO_SUMMATION_DATA, ERR_REGISTER_LINE);
     #if (EXTRA_INFO_ON_CALC_ERROR == 1)
       moreInfoOnError("In function fnP_Sigma:", "There is no statistical data available!", NULL, NULL);
     #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
@@ -2349,12 +2369,20 @@ void fnP_All_Regs(uint16_t option) {
           _printRegRange(s, (s + n) -1);
         }
         else {
-          displayCalcErrorMessage(lastErrorCode, ERR_REGISTER_LINE, NIM_REGISTER_LINE);
+          displayCalcErrorMessage(lastErrorCode, ERR_REGISTER_LINE);
         }
         break;
 
       case PRN_Xr:
         printReg(REGISTER_X, NULL, false, LINE_FULL, false );  // Print register X without name header
+        break;
+
+      case PRN_XFN:
+        #if defined(OPTION_XFN_1000)
+          if(registerFMAOutputPlainString(REGISTER_X, "", tmpString)) {  // every digit of X x Y + Z, the string the .d47 export writes
+            _printTmpString(NULL, LINE_FULL);                            // wraps over paper lines the way a long integer does under PRN_Xr
+          }
+        #endif // OPTION_XFN_1000
         break;
 
       case PRN_STK:
@@ -2381,7 +2409,7 @@ void fnP_All_Regs(uint16_t option) {
                 return;
               }
               default: {
-                displayCalcErrorMessage(ERROR_INVALID_DATA_TYPE_FOR_OP, ERR_REGISTER_LINE, REGISTER_Y);
+                displayCalcErrorMessage(ERROR_INVALID_DATA_TYPE_FOR_OP, ERR_REGISTER_LINE);
                 #if (EXTRA_INFO_ON_CALC_ERROR == 1)
                   sprintf(errorMessage, "invalid data type %s for register Y", getRegisterDataTypeName(REGISTER_Y, true, false));
                   moreInfoOnError("In function fnP_All_Regs(PRN_XYr):", errorMessage, NULL, NULL);
@@ -2416,7 +2444,7 @@ void fnP_All_Regs(uint16_t option) {
               }
             }
             else {
-              displayCalcErrorMessage(ERROR_MATRIX_MISMATCH, ERR_REGISTER_LINE, REGISTER_X);
+              displayCalcErrorMessage(ERROR_MATRIX_MISMATCH, ERR_REGISTER_LINE);
               #if (EXTRA_INFO_ON_CALC_ERROR == 1)
                 sprintf(errorMessage, "cannot print xy when matrix size is %d x %d", x.header.matrixRows, x.header.matrixColumns);
                 moreInfoOnError("In function fnP_All_Regs(PRN_XYr):", errorMessage, NULL, NULL);
@@ -2448,7 +2476,7 @@ void fnP_All_Regs(uint16_t option) {
               }
             }
             else {
-              displayCalcErrorMessage(ERROR_MATRIX_MISMATCH, ERR_REGISTER_LINE, REGISTER_X);
+              displayCalcErrorMessage(ERROR_MATRIX_MISMATCH, ERR_REGISTER_LINE);
               #if (EXTRA_INFO_ON_CALC_ERROR == 1)
                 sprintf(errorMessage, "cannot print xy when matrix size is %d x %d", xc.header.matrixRows, xc.header.matrixColumns);
                 moreInfoOnError("In function fnP_All_Regs(PRN_XYr):", errorMessage, NULL, NULL);
@@ -2458,7 +2486,7 @@ void fnP_All_Regs(uint16_t option) {
           }
 
           default: {
-            displayCalcErrorMessage(ERROR_INVALID_DATA_TYPE_FOR_OP, ERR_REGISTER_LINE, REGISTER_X);
+            displayCalcErrorMessage(ERROR_INVALID_DATA_TYPE_FOR_OP, ERR_REGISTER_LINE);
             #if (EXTRA_INFO_ON_CALC_ERROR == 1)
               sprintf(errorMessage, "invalid data type %s for register X", getRegisterDataTypeName(REGISTER_X, true, false));
               moreInfoOnError("In function fnP_All_Regs(PRN_XYr):", errorMessage, NULL, NULL);
@@ -2508,7 +2536,7 @@ void fnP_All_Regs(uint16_t option) {
           stackregister_csv_out(s, (s + n) -1 , !ONELINE);
         }
         else {
-          displayCalcErrorMessage(lastErrorCode, ERR_REGISTER_LINE, NIM_REGISTER_LINE);
+          displayCalcErrorMessage(lastErrorCode, ERR_REGISTER_LINE);
         }
         break;
 
@@ -2539,6 +2567,15 @@ void fnP_All_Regs(uint16_t option) {
 
       case PRN_Xr:
         stackregister_csv_out(REGISTER_X, REGISTER_X, !ONELINE);
+        break;
+
+      case PRN_XFN:
+        #if defined(OPTION_XFN_1000)
+          if(registerFMAOutputPlainString(REGISTER_X, "", tmpString)) {
+            export_append_line(tmpString);                               // one row, every digit of X x Y + Z
+            export_append_line(CSV_NEWLINE);
+          }
+        #endif // OPTION_XFN_1000
         break;
 
       case PRN_TMP:

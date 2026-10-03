@@ -1,0 +1,43 @@
+LBL ‘SR’ \\
+\rpntab 4 \\
+\rpntab × \\
+\rpntab 𝑥! \\
+\rpntab 𝑥⇄𝑦 \\
+\rpntab 𝑥! \\
+\rpntab 4 \\
+\rpntab 𝑦ˣ \\
+\rpntab ÷ \\
+\rpntab 𝑥⇄𝑦 \\
+\rpntab 4 \\
+\rpntab × \\
+\rpntab 396 \\
+\rpntab 𝑥⇄𝑦 \\
+\rpntab 𝑦ˣ \\
+\rpntab ÷ \\
+\rpntab 𝑥⇄𝑦 \\
+\rpntab 26390 \\
+\rpntab × \\
+\rpntab 1103 \\
+\rpntab + \\
+\rpntab × \\
+\rpntab RTN \\
+
+LBL ‘SRSEQ’ \\
+\rpntab ; sum 0..(n on X) step 1 \\
+\rpntab 0 \\
+\rpntab STO Z \\
+\rpntab R↓ \\
+\rpntab 1 \\
+\rpntab Σₙ ‘SR’ \\
+
+\rpntab ; finish Ramanujan: sqrt(8)/9801 -> 1/π, invert \\
+\rpntab 8 \\
+\rpntab √𝑥 \\
+\rpntab × \\
+\rpntab 9801 \\
+\rpntab ÷ \\
+\rpntab 1/𝑥 \\
+\rpntab 𝜋 \\
+\rpntab - \\
+\rpntab RTN \\
+END

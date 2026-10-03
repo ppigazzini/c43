@@ -31,10 +31,17 @@ void     fnSettingsDispFormatGrpL     (uint16_t param);
 void     fnSettingsDispFormatGrp1Lo   (uint16_t param);
 void     fnSettingsDispFormatGrp1L    (uint16_t param);
 void     fnSettingsDispFormatGrpR     (uint16_t param);
+void     fnSettingsDispFormatGrpHex   (uint16_t param);
+void     fnSettingsDispFormatGrpBin   (uint16_t param);
+void     grpGroupingHexBinDefault     (void);
 void     fnMenuGapL                   (uint16_t unusedButMandatoryParameter);
 void     fnMenuGapRX                  (uint16_t unusedButMandatoryParameter);
 void     fnMenuGapR                   (uint16_t unusedButMandatoryParameter);
-void     fnResetTVM                   (uint16_t unusedButMandatoryParameter);
+void     fnClearAllFin                (uint16_t unusedButMandatoryParameter);
+
+#define abbreviation true
+const char *getRoundModeName              (uint16_t RM, bool_t abbreviated);
+
 
 /********************************************//**
  * \brief Sets the integer mode
@@ -84,6 +91,8 @@ void     fnGetRoundingMode            (uint16_t unusedButMandatoryParameter);
  * \param[in] RM uint16_t
  ***********************************************/
 void     fnSetRoundingMode            (uint16_t RM);
+void     fnSetRoundingModeM           (uint16_t unusedButMandatoryParameter);
+void     fnSetRoundingModeRegist      (uint16_t regist);
 
 /********************************************//**
  * \brief Sets X to the value of the integer mode
@@ -200,6 +209,14 @@ void     initSimEqMatABX              (void);
 
 void     fnGetADM                     (uint16_t unusedButMandatoryParameter);
 void     fnSetADM                     (uint16_t unusedButMandatoryParameter);
+void     fnGetGRAMOD                  (uint16_t unusedButMandatoryParameter);
+void     fnSetGRAMOD                  (uint16_t unusedButMandatoryParameter);
+void     fnGetGRFNT                   (uint16_t unusedButMandatoryParameter);
+void     fnSetGRFNT                   (uint16_t unusedButMandatoryParameter);
+void     fnGetLPFCT                   (uint16_t unusedButMandatoryParameter);
+void     fnSetLPFCT                   (uint16_t unusedButMandatoryParameter);
+void     fnGetDPFCT                   (uint16_t unusedButMandatoryParameter);
+void     fnSetDPFCT                   (uint16_t unusedButMandatoryParameter);
 void     fnSetISM                     (uint16_t unusedButMandatoryParameter);
 void     fnGetREALDF                  (uint16_t unusedButMandatoryParameter);
 void     fnSetREALDF                  (uint16_t unusedButMandatoryParameter);

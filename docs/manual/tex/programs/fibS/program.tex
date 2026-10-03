@@ -1,0 +1,26 @@
+LBL ‘fibS’ \\
+\rpntab LocR 04 \\
+\rpntab STO R.00 \\
+\rpntab 0 \\
+\rpntab STO R.01 \\
+\rpntab 1 \\
+\rpntab STO R.02 \\
+\rpntab DROP𝑥 \\
+\rpntab DROP𝑥 \\
+\rpntab 𝑥>? 0. \\
+\rpntab IF₁ \\
+\rpntab\rpntab 1 \\
+\rpntab\rpntab RCL R.00 \\
+\rpntab\rpntab FOR𝑦ˣ R.03 \\
+\rpntab\rpntab\rpntab RCL R.01 \\
+\rpntab\rpntab\rpntab RCL+ R.02 \\
+\rpntab\rpntab\rpntab RCL R.02 \\
+\rpntab\rpntab\rpntab STO R.01 \\
+\rpntab\rpntab\rpntab DROP𝑥 \\
+\rpntab\rpntab\rpntab STO R.02 \\
+\rpntab\rpntab\rpntab DROP𝑥 \\
+\rpntab\rpntab NEXT R.03 \\
+\rpntab ENDIF₁ \\
+\rpntab RCL R.01 \\
+\rpntab RTN \\
+END

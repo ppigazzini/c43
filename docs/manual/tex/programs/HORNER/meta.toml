@@ -1,0 +1,10 @@
+# Metadata for the HORNER program in tex/programs/HORNER/.
+#
+# See tex/programs/SQ/meta.toml for what the driver does with this.
+
+name = "HORNER"
+description = "a·x² + b·x + c by Horner's scheme: the idiomatic way to key a polynomial on a stack machine, after Thomas Klemm (MoHPC #222411)."
+skip = "Needs a, b, c and X preloaded as named variables. The t47 harness sets up stack_in only -- there is no variable preload -- so this is render-only, like EQ1."
+
+[mode]
+drg = "DEG"

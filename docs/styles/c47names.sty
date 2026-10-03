@@ -1,0 +1,506 @@
+% c47names.sty -- the shared C47/R47 naming vocabulary: the macros that
+% say what a piece of text IS (a command, a menu, a flag, a variable),
+% as opposed to how it looks.
+%
+% Loaded by c47appnote.sty, which owns the appearance of an application
+% note, and by the owner's manual in docs/manual/, whose c47design.sty
+% owns its own. Neither package
+% has to agree with the other about typography; they only have to agree
+% about what \cmd means.
+%
+% That agreement is the point. The manual runs three checkers over its
+% own source -- refdb47-check-commands, -check-keys and -check-stamp --
+% which verify every \cmd, \cmdmenu and key legend against RefDB47, a
+% regenerable SQLite mirror of this firmware's items.c, softmenus.c,
+% assign.c, defines.h and fonts.h. Those checkers can only be pointed
+% at the application notes once \cmd means the same thing in both.
+%
+% ---------------------------------------------------------------------
+% What this package is for
+%
+% Two document families describe this firmware: the application notes
+% and the owner's manual in docs/manual/. They should look different,
+% and they do -- that is c47appnote.sty's job for the one and
+% c47design.sty's for the other. What they should NOT differ on is what a
+% piece of markup means, and until now they did:
+%
+%   macro     c47appnote.sty (before)   the manual (before)
+%   \cmd      \texttt{#1}               \index[commands]{...}\texttt{#1}
+%   \menu     1 argument, \texttt{#1}   2 arguments, \texttt{[#1]\,#2}
+%   \flag     not defined               \texttt{#1}
+%   \ann      not defined               \textbf{\texttt{#1}}
+%   \vr \reg \file \HW \TODO  defined   not defined
+%
+% Two hand-maintained copies of the same vocabulary, in two
+% repositories, already pulling apart. This package is that vocabulary,
+% owned in one place.
+%
+% Only the naming layer moved. c47appnote.sty keeps every one of its
+% design decisions: \key, \fkey, \gkey, \mkey, \screen, \seq, \prog,
+% the palette, the callouts, the keyboard maps. Nothing about how an
+% application note looks changes, with one deliberate exception noted
+% at \menu below.
+%
+% ---------------------------------------------------------------------
+% What v1.0 adds: umbrellas
+%
+% v0.1 shipped 2026-08-11, with Jaco's \RequirePackage{xcolor} fix on
+% 2026-08-13. This is v1.0: with the keystroke family declared, the file
+% covers what both document families write.
+%
+% v0.1 moved the naming macros here and left the keystroke macros where
+% they were. So the same vocabulary is still declared twice, one layer
+% down: \key, \fkey, \gkey and \mkey are defined in c47appnote.sty and
+% again -- twice, once per \keystyle -- in the manual's c47design.sty,
+% with nothing anywhere saying what they MEAN. The gap is not
+% theoretical. An EMPTY argument to a shift macro means the shift key
+% itself in the manual -- \fkey{} 24 times, \gkey{} 26 -- where the same
+% macro in c47appnote.sty would draw a stray empty cap for it.
+%
+% An umbrella closes that without touching either design: the meaning is
+% declared and documented here, the drawing stays where it is. Every
+% umbrella is a deferred \providecommand, so a design package that
+% defines the macro wins outright and no document changes appearance.
+% What they buy:
+%
+%   * one written contract per keystroke concept -- which is what
+%     refdb47-check-keys.py validates a legend against, and it can only
+%     be pointed at both document families once the contract is shared;
+%   * three macros the manual lacks (\fmkey, \gmkey, \lkey) and one the
+%     notes lack (\mvia), each already proven in the other tree;
+%   * a document that loads c47names.sty ALONE still compiles.
+%
+% ---------------------------------------------------------------------
+% Two rules this package will not break
+%
+% 1. EVERY MACRO THAT WRITES AN INDEX ENTRY IS FRAGILE (plain
+%    \newcommand -- no \NewDocumentCommand, no optional arguments, no
+%    \DeclareRobustCommand).
+%
+%    A macro with an optional argument is self-protecting. Inside a
+%    \caption or a \section title it therefore survives into the .lot /
+%    .toc *unexpanded* and runs again when that list is typeset -- at
+%    which point its \index fires with a front-matter page number. A
+%    fragile macro instead expands at write time, where
+%    \addcontentsline's \let\index\relax neutralises it. This is not
+%    hypothetical: giving \cmd an optional index key added 49 spurious
+%    index entries on pages 4-13 of the manual before it was caught
+%    (then in h2x/c47-wiki, tex/DONE.md, 2026-08-11). Hence \cmdi{KEY}{X} rather than
+%    \cmd[KEY]{X}, and \menuat rather than \menu with an optional slot.
+%
+%    The rule is about the index write, not about robustness for its own
+%    sake, and v0.1 overstated it: \file below is a \NewDocumentCommand
+%    and therefore robust ON PURPOSE -- it writes no index entry and is
+%    wanted inside a caption, where a fragile \texttt would break. The
+%    keystroke umbrellas are the same case. Read the rule as: nothing
+%    that can fire \index may be self-protecting.
+%
+% 2. APPEARANCE BELONGS TO THE DESIGN LAYER. Anything that draws a key
+%    cap defers to that layer's \mkey -- c47appnote.sty's here,
+%    c47design.sty's in the manual. This package settles only which
+%    concept is which.
+%
+%    That is also the whole of what an umbrella does. It states a
+%    meaning and supplies a plain fallback for a document that has no
+%    design layer at all; the moment one is loaded, the fallback is a
+%    no-op. An umbrella never draws anything a reader can see.
+%
+% ---------------------------------------------------------------------
+
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{c47names}[2026/08/25 v1.0 C47/R47 semantic markup]
+
+% warnink below is a colour, and \HW and \TODO print in it.
+\RequirePackage{xcolor}
+
+% Fallbacks for the three things this package borrows from the design
+% layer. Each is a \providecommand, so whichever design package is
+% loaded first wins and these are no-ops:
+%
+%   \lsc     letter-spaced caps  -- c47appnote.sty only
+%   warnink  the accent colour   -- both
+%
+% \mkey used to be borrowed here too. It is now declared alongside the
+% keystroke family below, on the same terms.
+%
+% The fallbacks exist so the package is usable on its own and so
+% adoption cannot fail on a missing definition in whichever tree
+% installs it second.
+% Deferred to \AtBeginDocument on purpose. A bare \providecommand here
+% would win the race when this package is required from the TOP of a
+% design package, and that package's own \newcommand{\mkey} would then
+% abort with "already defined". Deferring makes the load order a
+% non-question: whoever defines these during the preamble wins, and
+% these apply only if nobody did.
+\AtBeginDocument{%
+  \providecommand{\lsc}[1]{\MakeUppercase{#1}}%
+  \@ifundefined{color@warnink}{\definecolor{warnink}{HTML}{B3261E}}{}%
+}
+
+% ---------------------------------------------------------------------
+% Keystrokes -- the umbrella family
+%
+% What the reader is told to press. The concepts are shared; the caps
+% are not. c47appnote.sty draws them in TikZ, c47design.sty draws them
+% two ways (\keystyle{caps} and \keystyle{text}), and this package draws
+% nothing a reader can see.
+%
+% \key{7}        press the key whose primary legend is 7
+% \fkey{MODE}    f shift, then the key whose orange label is MODE
+% \gkey{CLK}     g shift, then the key whose blue label is CLK
+% \mkey{DEG}     a soft key, named by the label the display prints
+%                above it -- this is \cmdmenu's renderer
+% \fmkey{U.P}    f shift, then the soft key printed with U.P on its orange row
+% \gmkey{REGR}   g shift, then the soft key printed with REGR on its blue row
+% \lkey{f}       a long press
+% \mvia{X}{Y}    how a soft key is reached -- which menu, which of its
+%                eighteen slots -- set after the label it annotates:
+%                \cmdmenu{$\Rightarrow$MUL$\pi$}\mvia{\gkey{TRG}}{\fkey{F5}}
+%
+% THE EMPTY ARGUMENT IS PART OF THE CONTRACT. \fkey{} and \gkey{} mean
+% the shift key ITSELF, not a shifted key with a blank legend -- the
+% manual writes \fkey{} 24 times and \gkey{} 26. The soft-key forms
+% \fmkey{} and \gmkey{} read the same way; nothing writes them yet. A
+% design layer must emit the badge alone and no cap, which the fallbacks
+% below do. This is written down here precisely because all four of
+% c47appnote.sty's shift macros do the opposite, and nothing else in
+% either tree states which reading is right.
+%
+% ROBUSTNESS IS THE DESIGN LAYER'S JOB, and it is not optional for a
+% drawn cap: a tikzpicture cannot survive being written to a .toc, and
+% cannot run inside a PDF bookmark at all. A \key in a section title
+% therefore needs \DeclareRobustCommand plus \texorpdfstring -- see rule
+% 1 above for why the index macros here need the opposite. c47design.sty
+% does this; c47appnote.sty's \key is fragile, which no note has tripped
+% over only because none of them puts a cap in a heading.
+%
+% All eight are \providecommand and deferred to \AtBeginDocument, so
+% load order is a non-question and no existing document changes.
+% ---------------------------------------------------------------------
+\newcommand{\cname@shift}[3]{%
+  \textsf{\textbf{#1}}%
+  \if\relax\detokenize{#3}\relax\else\,#2{#3}\fi}
+
+\AtBeginDocument{%
+  \providecommand{\key}[1]{\textsf{\textbf{[#1]}}}%
+  \providecommand{\mkey}[1]{\texttt{#1}}%
+  \providecommand{\fkey}[1]{\cname@shift{f}{\key}{#1}}%
+  \providecommand{\gkey}[1]{\cname@shift{g}{\key}{#1}}%
+  \providecommand{\fmkey}[1]{\cname@shift{f}{\mkey}{#1}}%
+  \providecommand{\gmkey}[1]{\cname@shift{g}{\mkey}{#1}}%
+  \providecommand{\lkey}[1]{\key{#1}\,\textsf{\footnotesize\lsc{long}}}%
+  \providecommand{\mvia}[2]{\nobreakspace(#1\hspace{0.55em}#2)}%
+  \providecommand{\screen}[1]{\texttt{#1}}%
+  \providecommand{\msg}[1]{\screen{#1}}%
+  \providecommand{\rmenu}[1]{\texttt{[#1]}}%
+  \providecommand{\frmenu}[1]{\cname@shift{f}{\rmenu}{#1}}%
+  \providecommand{\grmenu}[1]{\cname@shift{g}{\rmenu}{#1}}%
+}
+
+% ---------------------------------------------------------------------
+% Index hooks
+%
+% The manual has a command index; the application notes do not.
+% Rather than fork \cmd, the index write is a hook that defaults to
+% nothing. A document needing an index redefines the two hooks in
+% its preamble -- see the manual's C47_R47_calc.tex for the live
+% example:
+%
+%   \renewcommand{\cnameindexcmd}[1]{\index[commands]{#1|hyperpage}}
+%   \renewcommand{\cnameindexmenu}[1]{\index[commands]{#1 (menu)|hyperpage}}
+%
+% Keep any replacement fragile and \index-only, for the reason above.
+% ---------------------------------------------------------------------
+\newcommand{\cnameindexcmd}[1]{}
+\newcommand{\cnameindexmenu}[1]{}
+% The third of the same shape, for a menu NAME rather than a soft-key
+% label. Without it a document that indexes menus has to renew \menu and
+% \menuat themselves, which is what the manual did, and that was the one
+% place its markup behaved differently from a note's.
+\newcommand{\cnameindexmenuname}[1]{}
+\newcommand{\cnameindexmenumenu}[1]{}
+
+% ---------------------------------------------------------------------
+% The minus a name carries
+%
+% The firmware spells subtraction with the ASCII hyphen: items.utf8.tsv
+% gives ITM_SUB the catalog name `-' and ITM_STOSUB `STO-'. The source
+% keeps that character, because it is what refdb47 exports and what
+% refdb47-check-commands.py compares a name against. On the page it is
+% then a hyphen, short and set high, which beside \cmd{+} does not read
+% as an operator at all.
+%
+% \cnsetname turns the hyphen of a name into \cnminus while the name is
+% set. It walks the token list and expands nothing, so a name carrying
+% maths or another macro comes through unharmed, and \cnminus itself
+% leaves a minus that is already inside maths where it was.
+%
+% \cnminus is the one line that decides what that minus looks like.
+% Whether the manual should show the calculator's own letterforms or
+% keep its own typography is a larger question than this macro, and an
+% open one; when it is answered, this is the line that changes, and
+% nothing else has to.
+%
+% \iffontchar guards the substitution rather than assuming a face. The
+% calculator's own font has no U+2212 at all, so a document that routes
+% names there keeps the hyphen instead of losing the character -- which
+% is not a nicety for the application notes, where one missing
+% character stops the build.
+% ---------------------------------------------------------------------
+\newcommand{\cnminus}{%
+  \ifmmode-\else\iffontchar\font"2212 \textminus\else-\fi\fi}
+% The scratch box the design layer's cap variant boxes the minus in,
+% declared here because the macro it belongs to is declared here.
+\newsavebox{\cn@box}
+
+\ExplSyntaxOn
+\tl_new:N \l__cn_name_tl
+\NewDocumentCommand{\cnsetname}{m}
+  {
+    \tl_set:Nn \l__cn_name_tl {#1}
+    \tl_replace_all:Nnn \l__cn_name_tl { - } { \cnminus }
+    \tl_use:N \l__cn_name_tl
+  }
+\ExplSyntaxOff
+
+% A name that reaches a PDF bookmark is a string, where neither macro
+% can run. hyperref is told to drop the pass and keep the text.
+\AtBeginDocument{%
+  \providecommand\pdfstringdefDisableCommands[1]{}%
+  \pdfstringdefDisableCommands{\def\cnsetname#1{#1}\def\cnminus{-}}}
+
+% ---------------------------------------------------------------------
+% Commands
+%
+% \cmd{X}         a command as the catalog names it            SLVP
+% \cmdi{KEY}{X}   ditto, but KEY is what reaches the index
+%
+% \cmdi exists because makeindex reserves | ! " and @, and C47 command
+% names use three of them as ordinary text: |x|, x!, f". Left
+% unquoted each fails silently and differently -- a rejected entry, a
+% stray sub-entry, or a literal "NAME|hyperpage" with a dead page
+% reference. Quote by doubling behind a quote character:
+%
+%   \cmdi{x"!}{x!}      \cmdi{"|x"|}{|x|}      \cmdi{f""}{f"}
+%
+% The second use of \cmdi has nothing to do with quoting: a keystroke
+% repeated for effect should still index under the single command --
+% \cmdi{ENTER}{ENTER\,ENTER\,ENTER}.
+%
+% There were M forms here until 2026-09, \cmdM, \cmdmenuM and \menuM,
+% for a name set as maths, and they were never indexed. The reason given
+% was that an index key cannot contain $…$. It can: \index writes its
+% argument as plain text and makeindex sorts it as a string, and entries
+% such as `Re$\rightleftarrows $Im' were in commands.idx the whole time.
+% What breaks is the four characters makeindex reserves, @ | ! ", and a
+% macro expanding into one of them. Only \sum and \prod did, amsmath
+% defining them as \DOTSB\sum@\slimits@, and those four names are
+% written as the characters the firmware shows instead.
+%
+% The cost was 225 command names, `CLΣ', `nΣ', `∫fd', `V→EQ', `Γ(x)' and
+% the others, that reached no index entry at all. Removing the M forms
+% added 528 entries. If a name will not file under itself, \cmdi gives
+% it a key; dropping it from the index is not the answer.
+% Choose between \cmd and \cmdmenu by what the name IS -- a catalog
+% identifier or a display label -- never by whether it happens to contain
+% maths.
+%
+% \cmd is \cmdi with the name used as its own index key, and states so
+% rather than repeating the definition -- one place to change how a
+% command name is set.
+% ---------------------------------------------------------------------
+\newcommand{\cmdi}[2]{\cnameindexcmd{#1}\texttt{\cnsetname{#2}}}
+\newcommand{\cmd}[1]{\cmdi{#1}{#1}}
+
+% ---------------------------------------------------------------------
+% Soft-menu items
+%
+% \cmdmenu{X}        a catalog command as its soft-key labels it
+% \cmdmenui{KEY}{X}  ditto, with an explicit index key
+%
+% M.FIND is labelled FIND on its soft-key; \cmdmenu{FIND} states "this
+% is that display label", which is what refdb47-check-commands.py checks
+% against softmenu_name rather than catalog_name.
+%
+% Same relationship as \cmd to \cmdi, for the same reason.
+% ---------------------------------------------------------------------
+\newcommand{\cmdmenui}[2]{\cnameindexmenu{#1}\mkey{#2}}
+\newcommand{\cmdmenu}[1]{\cmdmenui{#1}{#1}}
+
+% ---------------------------------------------------------------------
+% Menus
+%
+% \menu{NAME}          a menu, named as the catalog names it   [EQN]
+% \menuat{NAME}{SLOT}  a position within one                   [EQN] F6
+%
+% This is the one place where the two definitions genuinely conflicted:
+% \menu took one argument here and two in the manual. They are not the
+% same concept -- the manual's second argument is a soft-key position
+% *inside* the menu, not part of its name -- so the resolution is two
+% macros rather than one macro with two arities.
+%
+% \menu keeps THIS tree's one-argument signature. All 14 call-sites in
+% the application notes are unchanged; the manual absorbed all 68 of
+% the edits on its side.
+%
+% THE ONE VISIBLE CHANGE IN THIS MERGE REQUEST: the brackets. They are
+% the manual's convention, kept because in a reference where command
+% names and menu names appear on nearly every page, rendering them
+% identically loses a distinction the reader needs. The 14 appnote
+% call-sites gain them. If that is unwanted, one line in
+% c47appnote.sty reverses it and nothing else moves:
+%
+%     \renewcommand{\menu}[1]{\texttt{#1}}
+% ---------------------------------------------------------------------
+% ---------------------------------------------------------------------
+% \shows{0.198 72} -- what the display reads after a keystroke, as
+% against the maths of the surrounding prose. The rendering is the one
+% the manual already used for a result, so a call reads the same on the
+% page; the name is there to say which of the two a value is. The input
+% side of the pair is the manual's own \keys{}, which stays where it is
+% until the name it collides with in c47appnote.sty is settled.
+% ---------------------------------------------------------------------
+\newcommand{\shows}[1]{{\ensuremath{#1}}}
+
+\newcommand{\menu}[1]{\cnameindexmenuname{#1}\texttt{[#1]}}
+\newcommand{\menuat}[2]{\cnameindexmenuname{#1}\texttt{[#1]\,#2}}
+% ---------------------------------------------------------------------
+% The same name, reached another way
+%
+% A command or a menu can be named in prose, drawn as the key that
+% opens it, or drawn as the soft key that carries it. The name does not
+% change, only the rendering, so these compose rather than fork: a
+% prefix chooses the rendering, a suffix chooses what the index gets.
+%
+%   prefix   f g p   on the f-shifted, g-shifted or primary key
+%            m       on a soft key
+%            l       a menu named in a list, without its brackets
+%   suffix   i       an index key of its own, for a name an index
+%                    cannot carry: `\cmdi{->INT}{$\to$INT}'
+%            s       an index key that sorts the name under the plain
+%                    character it is a variant of
+%
+% They are here rather than in the manual's preamble because a note may
+% want them too. The index hooks they call do nothing where there is no
+% index, which is what the hooks are for, so a document pays only for
+% the rendering.
+%
+% Written for c43 !1906, where the tutorial chapters started showing
+% keys instead of naming them.
+% ---------------------------------------------------------------------
+\newcommand{\cmds}[2]{\cnameindexcmd{#1@#2}\texttt{#2}}
+\newcommand{\cmdmenus}[2]{\cnameindexmenu{#1@#2}\mkey{#2}}
+
+\newcommand{\menui}[2]{\cnameindexmenuname{#1}\texttt{[#2]}}
+\newcommand{\menus}[2]{\cnameindexmenuname{#1@#2}\texttt{[#2]}}
+\newcommand{\menuati}[3]{\cnameindexmenuname{#1}\texttt{[#2]\,#3}}
+\newcommand{\menuats}[3]{\cnameindexmenuname{#1@#2}\texttt{[#2]\,#3}}
+
+% a command, shown as the key that runs it
+\newcommand{\fcmd}[1]{\cnameindexcmd{#1}\fkey{#1}}
+\newcommand{\fcmdi}[2]{\cnameindexcmd{#1}\fkey{#2}}
+\newcommand{\fcmds}[2]{\cnameindexcmd{#1@#2}\fkey{#2}}
+
+\newcommand{\gcmd}[1]{\cnameindexcmd{#1}\gkey{#1}}
+\newcommand{\gcmdi}[2]{\cnameindexcmd{#1}\gkey{#2}}
+\newcommand{\gcmds}[2]{\cnameindexcmd{#1@#2}\gkey{#2}}
+
+\newcommand{\pcmd}[1]{\cnameindexcmd{#1}\key{#1}}
+\newcommand{\pcmdi}[2]{\cnameindexcmd{#1}\key{#2}}
+\newcommand{\pcmds}[2]{\cnameindexcmd{#1@#2}\key{#2}}
+
+% a command on a soft key: \cmdmenu under the family's spelling
+\newcommand{\mcmd}[1]{\cmdmenu{#1}}
+\newcommand{\mcmdi}[2]{\cmdmenui{#1}{#2}}
+\newcommand{\mcmds}[2]{\cmdmenus{#1}{#2}}
+
+% a menu, shown as the key that opens it
+\newcommand{\fmenu}[1]{\cnameindexmenuname{#1}\fkey{#1}}
+\newcommand{\fmenui}[2]{\cnameindexmenuname{#1}\fkey{#2}}
+\newcommand{\fmenus}[2]{\cnameindexmenuname{#1@#2}\fkey{#2}}
+
+\newcommand{\gmenu}[1]{\cnameindexmenuname{#1}\gkey{#1}}
+\newcommand{\gmenui}[2]{\cnameindexmenuname{#1}\gkey{#2}}
+\newcommand{\gmenus}[2]{\cnameindexmenuname{#1@#2}\gkey{#2}}
+
+% a menu in a list: indexed as a menu, set without the brackets
+\newcommand{\lmenu}[1]{\cnameindexmenuname{#1}\texttt{#1}}
+\newcommand{\lmenui}[2]{\cnameindexmenuname{#1}\texttt{#2}}
+\newcommand{\lmenus}[2]{\cnameindexmenuname{#1@#2}\texttt{#2}}
+
+% a menu on a soft key, and the key it sits on
+\newcommand{\mmenu}[1]{\cnameindexmenumenu{#1}\rmenu{#1}}
+\newcommand{\mmenui}[2]{\cnameindexmenumenu{#1}\rmenu{#2}}
+\newcommand{\mmenus}[2]{\cnameindexmenumenu{#1@#2}\rmenu{#2}}
+
+\newcommand{\mmenuat}[2]{\cnameindexmenumenu{#1}\rmenu{#1}\;\key{#2}}
+\newcommand{\mmenuati}[3]{\cnameindexmenumenu{#1}\rmenu{#2}\;\key{#3}}
+\newcommand{\mmenuats}[3]{\cnameindexmenumenu{#1@#2}\rmenu{#2}\;\key{#3}}
+
+\newcommand{\mmenuatf}[2]{\cnameindexmenumenu{#1}\rmenu{#1}\;\fkey{}\,\key{#2}}
+\newcommand{\mmenuatfi}[3]{\cnameindexmenumenu{#1}\rmenu{#2}\;\fkey{}\,\key{#3}}
+\newcommand{\mmenuatfs}[3]{\cnameindexmenumenu{#1@#2}\rmenu{#2}\;\fkey{}\,\key{#3}}
+
+\newcommand{\mmenuatg}[2]{\cnameindexmenumenu{#1}\rmenu{#1}\;\gkey{}\,\key{#2}}
+\newcommand{\mmenuatgi}[3]{\cnameindexmenumenu{#1}\rmenu{#2}\;\gkey{}\,\key{#3}}
+\newcommand{\mmenuatgs}[3]{\cnameindexmenumenu{#1@#2}\rmenu{#2}\;\gkey{}\,\key{#3}}
+
+% ---------------------------------------------------------------------
+% Flags and annunciators
+%
+% \flag{X}  a user or system flag, as defines.h names it     FLAG_CPXRES
+% \ann{X}   a status-bar annunciator                         RAD
+%
+% Manual-only today; neither is defined in c47appnote.sty, so both
+% move across unopposed. \flag is checkable against refdb47's `flag`
+% table on the same footing as \cmd -- see the migration path in the
+% proposal.
+% ---------------------------------------------------------------------
+\newcommand{\flag}[1]{\texttt{#1}}
+\newcommand{\ann}[1]{\textbf{\texttt{#1}}}
+
+% ---------------------------------------------------------------------
+% Variables, registers, paths, and draft markers
+%
+% \vr{X}      a named variable                        U.TAB
+% \vr[V]{X}   the same, with the value it takes        D.MAX = 64
+% \reg{X}   a stack register or labelled display field  X
+% \file{X}  a path in the source tree                 src/testSuite/tests
+% \HW{X}    a figure still to be read off real hardware
+% \TODO{X}  a hole in the draft
+%
+% All five are c43's, taken over verbatim from c47appnote.sty so its
+% call-sites keep working unchanged; \HW and \TODO print in the accent
+% colour on purpose. \file is c43's expl3 definition unaltered: a path
+% breaks after its slashes rather than running past the margin, never
+% inside a filename, and unlike \path it survives a moving argument,
+% so it can go in a caption. Its argument is taken as a string, so
+% underscores in a source filename need no escaping.
+%
+% warnink is defined by both design packages.
+% ---------------------------------------------------------------------
+% The optional argument is the value the variable takes. The `=` is a
+% maths relation, so its spacing comes from TeX rather than from typed
+% spaces, and every call site sets it the same way. The value is in the
+% same face as the name: both are what the machine shows.
+\newcommand{\vr}[2][]{%
+  \texttt{#2}%
+  \ifx\relax#1\relax\else\ensuremath{{}={}}\texttt{#1}\fi}
+\newcommand{\reg}[1]{\textbf{#1}}
+
+\ExplSyntaxOn
+\tl_new:N \l__cname_path_tl
+\cs_new_protected:Npn \__cname_path:n #1
+  {
+    \tl_set:Nn \l__cname_path_tl {#1}
+    \tl_replace_all:Nnn \l__cname_path_tl { / } { / \allowbreak }
+    \tl_use:N \l__cname_path_tl
+  }
+\cs_generate_variant:Nn \__cname_path:n { e }
+\NewDocumentCommand \file { m } { \texttt { \__cname_path:e { \tl_to_str:n {#1} } } }
+\ExplSyntaxOff
+
+\newcommand{\HW}[1]{\textcolor{warnink}{\textbf{[\lsc{hardware}: #1]}}}
+\newcommand{\TODO}[1]{\textcolor{warnink}{\textbf{[\lsc{todo}: #1]}}}
+
+\endinput

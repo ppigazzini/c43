@@ -1,0 +1,6 @@
+name = "SwapXY"
+description = "Swap columns 1 and 2 of the STATS matrix in place (recovers from a forgotten-Σ+-order slip), with IGN1ER/LSTERR# guard for the case of no STATS matrix at all."
+skip = "Requires a preloaded STATS matrix; control flow branches to AVIEW or matrix-mutation side effects. Cannot drive headless."
+
+[mode]
+drg = "DEG"

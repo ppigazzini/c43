@@ -1,0 +1,6 @@
+name = "LR0"
+description = "Zero-intercept linear regression: reads the STATS accumulators (Σxy, Σx², Σy², nΣ), reports a1 and its standard deviation s1 via AVIEW on a four-line label template."
+skip = "Requires a preloaded STATS matrix (Σ+ accumulators); displays via AVIEW. Cannot drive headless."
+
+[mode]
+drg = "DEG"

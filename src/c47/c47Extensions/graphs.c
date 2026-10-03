@@ -9,6 +9,8 @@
 
 //#define STATDEBUG
 
+bool_t    plotXYroute = false;      // plotXY: set by graph_stat (PLSTAT) only, so no other route into graph_plotmem takes the plotXY form; the option itself is FLAG_PL_2L (2LINE)
+
 bool_t    invalid_intg = true;
 bool_t    invalid_diff = true;
 bool_t    invalid_rms  = true;
@@ -30,13 +32,10 @@ int8_t    PLOT_ZMY = 0;
 
 
 void graphResetCommon() {
-  graph_dx      = 0;
-  graph_dy      = 0;
-
   realSetZero(x_min);
-  realCopy(const_1, x_max);
+  realSetOne(x_max);
   realSetZero(y_min);
-  realCopy(const_1, y_max);
+  realSetOne(y_max);
 
   clearSystemFlag(FLAG_CPXPLOT);
   clearSystemFlag(FLAG_SHOWY);
@@ -45,6 +44,7 @@ void graphResetCommon() {
   clearSystemFlag(FLAG_NVECT);
   setSystemFlag(FLAG_PLINE);
   setSystemFlag(FLAG_PBOX);
+  clearSystemFlag(FLAG_PL_2L);
   clearSystemFlag(FLAG_PCURVE);
   clearSystemFlag(FLAG_PCROS);
   clearSystemFlag(FLAG_PPLUS);
@@ -83,6 +83,12 @@ void fnClGrf(uint16_t unusedButMandatoryParameter) {
 
 void fnPline(uint16_t unusedButMandatoryParameter) {
   flipSystemFlag(FLAG_PLINE);
+  fnPlotSQ(0);
+}
+
+
+void fnP2line(uint16_t unusedButMandatoryParameter) {
+  flipSystemFlag(FLAG_PL_2L);
   fnPlotSQ(0);
 }
 
@@ -255,8 +261,7 @@ void fnPshade (uint16_t unusedButMandatoryParameter) {
 void fnComplexPlot (uint16_t mode) {
   if(mode == ITM_CPXPLOT) {
     flipSystemFlag(FLAG_CPXPLOT);
-  } else
-  if(mode == ITM_IMPLOT) {
+  } else if(mode == ITM_IMPLOT) {
     flipSystemFlag(FLAG_IMPLOT);
   }
   fnEqSolvGraph(EQ_PLOT_LU);
@@ -312,9 +317,9 @@ void fnPlotSQ(uint16_t unusedButMandatoryParameter) {
     else {
       previousCalcMode = calcMode;
 
-// Removed due to interfering and unneccesry statusbar clear befoire the user can program SNAP after PLOTf. 
+// Removed due to interfering and unneccesry statusbar clear befoire the user can program SNAP after PLOTf.
 //      0.5 % chance that removing it might cause remaining hourglass on the wrong side of screen.
-//      LEaving this comment and original for a while to monitor performance. 
+//      LEaving this comment and original for a while to monitor performance.
 //      clearScreenOld(clrStatusBar, !clrRegisterLines, !clrSoftkeys); //Change over hourglass to the left side
 
     }
@@ -350,6 +355,7 @@ void fnListXY(uint16_t unusedButMandatoryParameter) {
   void fnPlotStatAdv(uint16_t unusedButMandatoryParameter) {
     lastPlotMode = PLOT_NOTHING;
     strcpy(plotStatMx, "STATS");
+    plotXYroute = false;
     setSystemFlag(FLAG_PLINE);
     fnPlotSQ(0);
   }
@@ -888,6 +894,8 @@ void graph_plotmem(void) {
 
       if(statnum >= 2) {
         //GRAPH SETUP
+        plotXYn = (getSystemFlag(FLAG_PL_2L) && plotXYroute && plotStatMx[0] == 'S') ? statnum : 0;    // plotXYn: count-vs-value: read N rows as 2N points
+        statnum += plotXYn;                                                         // so scaling and drawing cover both series; reset to 0 at plotmemExit
 
         roundedTicks = true;
         graph_axis();                        //Draw the axis on any uncontrolled scale to start. Maybe optimize by remembering if there is an image on screen Otherwise double axis draw.
@@ -1172,14 +1180,12 @@ void graph_plotmem(void) {
 /**/        convertDoubleToReal(sy, &yr, &ctxtReal39); // yr = sy
 /**/        if(realCompareLessThan(&xr, x_min)) {                          // if(sx < x_min) x_min = sx
 /**/          realCopy(&xr, x_min);
-/**/        } else
-/**/        if(realCompareGreaterThan(&xr, x_max)) {                       // else if(sx > x_max) x_max = sx
+/**/        } else if(realCompareGreaterThan(&xr, x_max)) {                // else if(sx > x_max) x_max = sx
 /**/          realCopy(&xr, x_max);
 /**/        }
 /**/        if(realCompareLessThan(&yr, y_min)) {                          // if(sy < y_min) y_min = sy
 /**/          realCopy(&yr, y_min);
-/**/        } else
-/**/        if(realCompareGreaterThan(&yr, y_max)) {                       // else if(sy > y_max) y_max = sy
+/**/        } else if(realCompareGreaterThan(&yr, y_max)) {                // else if(sy > y_max) y_max = sy
 /**/          realCopy(&yr, y_max);
 /**/        }
 /**/        if(exitKeyWaiting()) {
@@ -1192,7 +1198,7 @@ void graph_plotmem(void) {
 
         if(realCompareGreaterThan(x_min, x_max) || realCompareGreaterThan(y_min, y_max)) { //the +-1E38 seeds are untouched: not one finite sample in the range, nothing to draw
           calcMode = CM_NORMAL;
-          displayCalcErrorMessage(ERROR_ARG_EXCEEDS_FUNCTION_DOMAIN, ERR_REGISTER_LINE, REGISTER_X);
+          displayCalcErrorMessage(ERROR_ARG_EXCEEDS_FUNCTION_DOMAIN, ERR_REGISTER_LINE);
           #if (EXTRA_INFO_ON_CALC_ERROR == 1)
             sprintf(errorMessage, "no plottable sample in the plot range");
             moreInfoOnError("In function graph_plotmem:", errorMessage, NULL, NULL);
@@ -1303,15 +1309,19 @@ void graph_plotmem(void) {
           yN1 = screen_window_y_nolimit_r(y_min, &yr, y_max);
           int16_t current_y_unclipped = yN1;
 
-          if(ix == 0) {
+          if(ix == 0 || ix == plotXYn) {   // plotXYn: first point: ix == plotXYn starts the second (y column) line
+            if(plotInCurves && ix != 0) {
+              plotline3(0, 0, 0, 0, false, true);  //clear the first series' last curve segment
+              plotline3(0, 0, 0, 0, true, false);  //reset for the second series
+            }
             xo = xN1;
             yo = yN1;
             yN0 = yN1;
             prev_y_unclipped = yN1;  // Initialize for next iteration
             if(plotmode != _VECT && xN1 < SCREEN_WIDTH_GRAPH && xN1 >= (SCREEN_WIDTH - SCREEN_HEIGHT_GRAPH) && yN1 < SCREEN_HEIGHT_GRAPH && yN1 >= 0) {
               plotPointGeneric(xN1, yN1, xN1, yN1,   // draw the first point's marker; no line (no previous point)
-                                 getSystemFlag(FLAG_PCROS), false, getSystemFlag(FLAG_PBOX),
-                                 getSystemFlag(FLAG_PPLUS), false);
+                                 (plotXYn && ix < plotXYn) ? (getSystemFlag(FLAG_PBOX) || getSystemFlag(FLAG_PPLUS)) : getSystemFlag(FLAG_PCROS), false, (plotXYn && ix < plotXYn) ? getSystemFlag(FLAG_PCROS) : getSystemFlag(FLAG_PBOX),
+                                 (plotXYn && ix < plotXYn) ? false : getSystemFlag(FLAG_PPLUS), false);   // plotXYn: the x line takes the other marker, a cross for BOX or PLUS, a box for CROSS
             }
             continue;  // Skip clipping/line for first point (no previous point)
           }
@@ -1414,10 +1424,10 @@ void graph_plotmem(void) {
               #endif // STATDEBUG
 
               plotPointGeneric(xn, yn, xo, yo,
-                                 getSystemFlag(FLAG_PCROS) /*cross*/ ,
-                                 false                     /*fatbox*/,
-                                 getSystemFlag(FLAG_PBOX)  /*box*/   ,
-                                 getSystemFlag(FLAG_PPLUS) /*plus*/  ,
+                                 (plotXYn && ix < plotXYn) ? (getSystemFlag(FLAG_PBOX) || getSystemFlag(FLAG_PPLUS)) : getSystemFlag(FLAG_PCROS) /*cross*/ ,   // plotXYn: the x line takes the other marker,
+                                 false                     /*fatbox*/,                                                                                        //   a cross for BOX or PLUS, a box for CROSS
+                                 (plotXYn && ix < plotXYn) ? getSystemFlag(FLAG_PCROS) : getSystemFlag(FLAG_PBOX)  /*box*/   ,
+                                 (plotXYn && ix < plotXYn) ? false : getSystemFlag(FLAG_PPLUS) /*plus*/  ,
                                  false                     /*line*/   );
 
 
@@ -1535,7 +1545,7 @@ void graph_plotmem(void) {
       else {
         if(plotStatMx[0] == 'S') {   // "no statistical data" only applies to a stat plot. A draw matrix ('D') with <2 points is a function plot still being built (e.g. a mistimed refresh mid-build) - not an error, draw nothing.
           calcMode = CM_NORMAL;
-          displayCalcErrorMessage(ERROR_NO_SUMMATION_DATA, ERR_REGISTER_LINE, REGISTER_X);
+          displayCalcErrorMessage(ERROR_NO_SUMMATION_DATA, ERR_REGISTER_LINE);
           #if (EXTRA_INFO_ON_CALC_ERROR == 1)
             sprintf(errorMessage, "There is no statistical data available!");
             moreInfoOnError("In function graph_plotmem:", errorMessage, NULL, NULL);
@@ -1544,6 +1554,7 @@ void graph_plotmem(void) {
       }
 
 plotmemExit: ;
+      plotXYn = 0;
       #if defined(LOW_GRAPH_ACC)
         //Change to normal operation for graphs;
         ctxtReal34.digits = s34;
@@ -1551,7 +1562,7 @@ plotmemExit: ;
         ctxtReal51.digits = s51;
         ctxtReal75.digits = s75;
       #endif //LOW_GRAPH_ACC
-  #endif // !OPTION_MOREGRAPHICS
+  #endif // OPTION_MOREGRAPHICS
 }
 
 

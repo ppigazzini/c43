@@ -1,0 +1,20 @@
+LBL ‘BOXSURF’ \\
+\rpntab MVAR ‘S’ \\
+\rpntab MVAR ‘L’ \\
+\rpntab MVAR ‘H’ \\
+\rpntab MVAR ‘W’ \\
+
+\rpntab ; S = 2(LH + LW + HW): surface area of a rectangular box \\
+\rpntab RCL ‘L’ \\
+\rpntab RCL× ‘H’ \\
+\rpntab RCL ‘L’ \\
+\rpntab RCL× ‘W’ \\
+\rpntab + \\
+\rpntab RCL ‘H’ \\
+\rpntab RCL× ‘W’ \\
+\rpntab + \\
+\rpntab 2 \\
+\rpntab × \\
+\rpntab RCL- ‘S’ \\
+\rpntab RTN \\
+END

@@ -1,0 +1,15 @@
+# Whitelist for the \flag{} check in refdb47-check-commands.py -- names
+# that are not a flag or a setting the firmware shows under that name.
+#
+# Separate from cmd-ignore.txt and menu-ignore.txt on purpose: an entry
+# here is exempt as a FLAG name only.
+#
+# Use sparingly. A \flag{} argument that names nothing is usually the
+# document inventing a name, which is what this check exists to catch.
+
+# Family placeholder, not a name: ch. 9 writes the fourteen status-bar
+# master flags as one form, `SBxxx`, and names the individual members
+# (SBdate, SBtime, SBcr, ...) in the table below it. defines.h spells
+# them out one #define at a time, so no firmware name matches the
+# placeholder.
+SBxxx

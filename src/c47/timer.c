@@ -237,6 +237,15 @@ void fnTimerStart(uint8_t nr, uint16_t param, uint32_t time) {//time is in ms
   gint64 now = g_get_monotonic_time();                        //PC time is in us
   #endif // PC_BUILD
 
+  #if defined(OPTION_LP_DP_TIMING)
+  if(nr == TO_CL_LONG || nr == TO_FN_LONG) {
+    time = time * (10000 + longPressFactor) / 10000;          // LPFCT
+  }
+  else if(nr == TO_FN_EXEC) {
+    time = time * (10000 + doublePressFactor) / 10000;        // DPFCT
+  }
+  #endif // OPTION_LP_DP_TIMING
+
   if(nr < TMR_NUMBER) {
     timer[nr].param = param;
     #if defined(DMCP_BUILD)
@@ -369,7 +378,7 @@ void fnItemTimerApp(uint16_t unusedButMandatoryParameter) {
       //  gdk_threads_add_timeout(100, _updateTimer, NULL);
       //#endif // PC_BUILD
   }
-  #endif // !OPTION_STOPWATCH
+  #endif // OPTION_STOPWATCH
 }
 
 void fnDecisecondTimerApp(uint16_t unusedButMandatoryParameter) {
@@ -444,7 +453,7 @@ bool_t inputHelper(uint16_t regist, uint32_t *val, bool_t *overflow) {
       break;
     }
     default: {
-      displayCalcErrorMessage(ERROR_INVALID_DATA_TYPE_FOR_OP, ERR_REGISTER_LINE, REGISTER_X);
+      displayCalcErrorMessage(ERROR_INVALID_DATA_TYPE_FOR_OP, ERR_REGISTER_LINE);
       #if (EXTRA_INFO_ON_CALC_ERROR == 1)
         sprintf(errorMessage, "cannot recall %s to the stopwatch", getRegisterDataTypeName(regist, true, false));
         moreInfoOnError("In function inputHelper:", errorMessage, NULL, NULL);
@@ -498,7 +507,7 @@ void fnStartStopTimerApp(uint16_t unusedButMandatoryParameter) {
     fnStopTimerApp();
   }
   rbr1stDigit = true;
-#endif // !OPTION_STOPWATCH
+#endif // OPTION_STOPWATCH
 }
 
 void fnStopTimerApp(void) {
@@ -517,7 +526,7 @@ void fnStopTimerApp(void) {
     setSystemFlagChanged(SETTING_WATCHICON);
     watchIconEnabled = false;
   }
-#endif // !OPTION_STOPWATCH
+#endif // OPTION_STOPWATCH
 }
 
 void fnShowTimerApp(void) {
@@ -601,7 +610,7 @@ void fnShowTimerApp(void) {
         calcModeNormalGui();
       }
     }
-  #endif // !OPTION_STOPWATCH
+  #endif // OPTION_STOPWATCH
 }
 
 void fnUpdateTimerApp(void) {
@@ -616,7 +625,7 @@ void fnUpdateTimerApp(void) {
       refreshLcd(NULL);
     #endif // DMCP_BUILD
   }
-  #endif // !OPTION_STOPWATCH
+  #endif // OPTION_STOPWATCH
 }
 
 void fnRegAddTimerApp(uint16_t unusedButMandatoryParameter) {  //ENTER
@@ -636,7 +645,7 @@ void fnRegAddTimerApp(uint16_t unusedButMandatoryParameter) {  //ENTER
     timerCraAndDeciseconds = (timerCraAndDeciseconds & 0x80u) + (uint8_t)(aimBuffer[AIM_BUFFER_LENGTH / 2] - '0');
     rbr1stDigit = true;
   }
-  #endif // !OPTION_STOPWATCH
+  #endif // OPTION_STOPWATCH
 }
 
 void fnRegAddLapTimerApp(uint16_t unusedButMandatoryParameter) {   //dot
@@ -662,7 +671,7 @@ void fnRegAddLapTimerApp(uint16_t unusedButMandatoryParameter) {   //dot
     timerStartTime = _currentTime();
     fnTimerStart(TO_TIMER_APP, TO_TIMER_APP, TIMER_APP_PERIOD);
   }
-  #endif // !OPTION_STOPWATCH
+  #endif // OPTION_STOPWATCH
 }
 
 
@@ -727,7 +736,7 @@ void fnAddLapTimerApp(uint16_t unusedButMandatoryParameter) {
   }
 
   refreshScreen(31);
-  #endif // !OPTION_STOPWATCH
+  #endif // OPTION_STOPWATCH
 }
 
 
@@ -740,7 +749,7 @@ void fnUpTimerApp(void) {
     ++timerCraAndDeciseconds;
   }
   rbr1stDigit = true;
-  #endif // !OPTION_STOPWATCH
+  #endif // OPTION_STOPWATCH
 }
 
 void fnDownTimerApp(void) {
@@ -764,7 +773,7 @@ void fnDigitKeyTimerApp(uint16_t digit) {
     timerCraAndDeciseconds = (timerCraAndDeciseconds & 0x80u) + (uint8_t)(aimBuffer[AIM_BUFFER_LENGTH / 2] - '0') * 10u + digit;
     rbr1stDigit = true;
   }
-  #endif // !OPTION_STOPWATCH
+  #endif // OPTION_STOPWATCH
 }
 
 
@@ -775,7 +784,7 @@ void fnRecallTimerApp(uint16_t regist) {
     return;
   }
   if(overflow) {
-    displayCalcErrorMessage(ERROR_OUT_OF_RANGE, ERR_REGISTER_LINE, REGISTER_X);
+    displayCalcErrorMessage(ERROR_OUT_OF_RANGE, ERR_REGISTER_LINE);
     #if (EXTRA_INFO_ON_CALC_ERROR == 1)
       sprintf(errorMessage, "the %s does not fit to uint32_t", getRegisterDataTypeName(regist, true, false));
       moreInfoOnError("In function fnRecallTimerApp:", errorMessage, NULL, NULL);

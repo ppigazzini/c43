@@ -11,6 +11,8 @@
 #define _gprr   3
 #define _gapr   ITM_SPACE_PUNCTUATION
 #define _gaprx  ITM_PERIOD
+#define _gprhex 2
+#define _gprbin 4
 
 TO_QSPI static const struct {
     unsigned tdm24 : 1;
@@ -141,6 +143,8 @@ void configCommon(uint16_t idx) {
 #define FPGRP                 113    // config_grpGroupingRight
 #define IPGRP1                114    // config_grpGroupingGr1Left
 #define IPGRP1x               115    // config_grpGroupingGr1LeftOverflow
+#define HEXGRP                116    // config_grpGroupingHex
+#define BINGRP                117    // config_grpGroupingBin
 #define HIDE                  118    // config_exponentHideLimit
 
 #define DenMaX                120    // config_denmax
@@ -180,6 +184,8 @@ IPGRP,                               xxx,        3,                             
 FPGRP,                               xxx,        3,                              3,               _gprr,                3,                      _gprr,           xxx,             xxx,
 IPGRP1,                              xxx,        0,                              0,               _gpr1,                0,                      _gpr1,           xxx,             xxx,
 IPGRP1x,                             xxx,        0,                              0,               _gpr1x,               1,                      _gpr1x,          xxx,             xxx,
+HEXGRP,                              xxx,        _gprhex,                        _gprhex,         _gprhex,              _gprhex,                _gprhex,         xxx,             xxx,
+BINGRP,                              xxx,        _gprbin,                        _gprbin,         _gprbin,              _gprbin,                _gprbin,         xxx,             xxx,
 
 3,                                   0,          FLAG_IRFRAC,                    xxx,             xxx,                  xxx,                    xxx,             xxx,             xxx,
 3,                                   1,          xxx,                            xxx,             FLAG_IRFRAC,          FLAG_IRFRAC,            xxx,             xxx,             xxx,
@@ -187,12 +193,14 @@ IPGRP1x,                             xxx,        0,                             
 3,                                   1,          xxx,                            xxx,             FLAG_IRFRQ,           FLAG_IRFRQ,             xxx,             xxx,             xxx,
 3,                                   0,          xxx,                            FLAG_ERPN,       xxx,                  xxx,                    xxx,             xxx,             xxx,
 3,                                   1,          FLAG_ERPN,                      xxx,             FLAG_ERPN,            FLAG_ERPN,              FLAG_ERPN,       xxx,             xxx,
+3,                                   1,          FLAG_M_ALL,                     FLAG_M_ALL,      FLAG_M_ALL,           FLAG_M_ALL,             FLAG_M_ALL,      xxx,             xxx,
+3,                                   0,          FLAG_PL_2L,                     FLAG_PL_2L,      FLAG_PL_2L,           FLAG_PL_2L,             FLAG_PL_2L,      xxx,             xxx,
 3,                                   0,          FLAG_CPXMULT,                   xxx,             xxx,                  xxx,                    xxx,             xxx,             xxx,
 3,                                   1,          FLAG_LARGELI,                   xxx,             xxx,                  xxx,                    xxx,             xxx,             xxx,
 3,                                   0,          FLAG_PFX_ALL,                   xxx,             xxx,                  xxx,                    xxx,             xxx,             xxx,
 3,                                   0,          FLAG_DREAL,                     xxx,             xxx,                  xxx,                    xxx,             xxx,             xxx,
 3,                                   1,          xxx,                            xxx,             FLAG_DREAL,           FLAG_DREAL,             xxx,             xxx,             xxx,
-
+3,                                   1,          FLAG_AUTOVALID,                 xxx,             FLAG_AUTOVALID,       FLAG_AUTOVALID,         FLAG_AUTOVALID,  xxx,             xxx,
 
 
 DenMaX,                              xxx,        64,                             xxx,             120,                  999,                    64,              xxx,             xxx,
@@ -200,12 +208,13 @@ DenMaX,                              xxx,        64,                            
 TVMIKnown,                           xxx,        0,                              xxx,             xxx,                  xxx,                    xxx,             xxx,             0,                    // Clear flag TVMIKnown
 TVMIChanges,                         xxx,        0,                              xxx,             xxx,                  xxx,                    xxx,             xxx,             0,                    // Clear flag TVMIChanges
 //TVM,                               n/a,        Reset,                          HP35,            JM,                   RJ,                     C47,             DefltSB,         TVM,
-RESERVED_VARIABLE_LX,                xxx,        -10,                            xxx,             xxx,                  xxx,                    xxx,             xxx,             0,
-RESERVED_VARIABLE_UX,                xxx,        10,                             xxx,             xxx,                  xxx,                    xxx,             xxx,             0,
-RESERVED_VARIABLE_LY,                xxx,        0,                              xxx,             xxx,                  xxx,                    xxx,             xxx,             0,
-RESERVED_VARIABLE_UY,                xxx,        0,                              xxx,             xxx,                  xxx,                    xxx,             xxx,             0,
+RESERVED_VARIABLE_LX,                xxx,        -10,                            xxx,             xxx,                  xxx,                    xxx,             xxx,             xxx,
+RESERVED_VARIABLE_UX,                xxx,        10,                             xxx,             xxx,                  xxx,                    xxx,             xxx,             xxx,
+RESERVED_VARIABLE_LY,                xxx,        0,                              xxx,             xxx,                  xxx,                    xxx,             xxx,             xxx,
+RESERVED_VARIABLE_UY,                xxx,        0,                              xxx,             xxx,                  xxx,                    xxx,             xxx,             xxx,
 RESERVED_VARIABLE_FV,                xxx,        0,                              xxx,             xxx,                  xxx,                    xxx,             xxx,             0,
 RESERVED_VARIABLE_IPONA,             xxx,        0,                              xxx,             xxx,                  xxx,                    xxx,             xxx,             0,
+RESERVED_VARIABLE_IP,                xxx,        0,                              xxx,             xxx,                  xxx,                    xxx,             xxx,             0,
 RESERVED_VARIABLE_NPPER,             xxx,        0,                              xxx,             xxx,                  xxx,                    xxx,             xxx,             0,
 RESERVED_VARIABLE_PMT,               xxx,        0,                              xxx,             xxx,                  xxx,                    xxx,             xxx,             0,
 RESERVED_VARIABLE_PV,                xxx,        0,                              xxx,             xxx,                  xxx,                    xxx,             xxx,             0,
@@ -346,6 +355,8 @@ void Sett(int16_t grp) {
         case FPGRP                : grpGroupingRight           =  Settings[ptr*(_numberOfGrps+2) + 1 + grp];       break; // FPGRP
         case IPGRP1               : grpGroupingGr1Left         =  Settings[ptr*(_numberOfGrps+2) + 1 + grp];       break; // IPGRP1
         case IPGRP1x              : grpGroupingGr1LeftOverflow =  Settings[ptr*(_numberOfGrps+2) + 1 + grp];       break; // IPGRP1x
+        case HEXGRP               : grpGroupingHex             =  Settings[ptr*(_numberOfGrps+2) + 1 + grp];       break; // HEXGRP
+        case BINGRP               : grpGroupingBin             =  Settings[ptr*(_numberOfGrps+2) + 1 + grp];       break; // BINGRP
         case DenMaX               : denMax                     =  Settings[ptr*(_numberOfGrps+2) + 1 + grp];       break; // DenMaX
         case TVMIKnown            : tvmIKnown                  = (Settings[ptr*(_numberOfGrps+2) + 1 + grp] == 1); break; // TVMIKnown
         case TVMIChanges          : tvmIChanges                = (Settings[ptr*(_numberOfGrps+2) + 1 + grp] == 1); break; // TVMIChanges
@@ -358,6 +369,7 @@ void Sett(int16_t grp) {
         case RESERVED_VARIABLE_UY     :
         case RESERVED_VARIABLE_FV     :
         case RESERVED_VARIABLE_IPONA  :
+        case RESERVED_VARIABLE_IP     :
         case RESERVED_VARIABLE_NPPER  :
         case RESERVED_VARIABLE_PMT    :
         case RESERVED_VARIABLE_PV     :
@@ -440,7 +452,7 @@ void Sett(int16_t grp) {
     if(!isR47FAM) {
       fnKeysManagement(ITM_RIBBON_C47PL);
     } else {
-      fnKeysManagement(ITM_RIBBON_R47PL);      
+      fnKeysManagement(ITM_RIBBON_R47PL);
     }
 
     itemToBeAssigned = ITM_op_j;
@@ -462,7 +474,7 @@ void Sett(int16_t grp) {
     fnRefreshState();
     screenUpdatingMode = SCRUPD_AUTO;
     refreshScreen(161);
-  #endif //#!OPTION_DEVPROFILES
+  #endif //OPTION_DEVPROFILES
   }
 
 
@@ -480,7 +492,7 @@ void Sett(int16_t grp) {
     fnRefreshState();
     screenUpdatingMode = SCRUPD_AUTO;
     refreshScreen(165);
-  #endif //!OPTION_DEVPROFILES
+  #endif //OPTION_DEVPROFILES
   }
 
 
@@ -610,6 +622,23 @@ void fnSettingsDispFormatGrpR   (uint16_t param) {
   grpGroupingRight = param;
 }
 
+void fnSettingsDispFormatGrpHex (uint16_t param) {
+  grpGroupingHex = param;
+}
+
+void fnSettingsDispFormatGrpBin (uint16_t param) {
+  grpGroupingBin = param < 4 ? 4 : param;            // TAM minimum field is 2 bits, so 3 is accepted and lifted to 4
+}
+
+void grpGroupingHexBinDefault(void) {         // a restored 0 (older file or Conf register without the fields) takes the default
+  if(grpGroupingHex == 0) {
+    grpGroupingHex = _gprhex;
+  }
+  if(grpGroupingBin == 0) {
+    grpGroupingBin = _gprbin;
+  }
+}
+
 void fnMenuGapL (uint16_t unusedButMandatoryParameter) {
   showSoftmenu(-MNU_GAP_L);
 }
@@ -662,23 +691,99 @@ void fnFreeMemory(uint16_t unusedButMandatoryParameter) {
 }
 
 
+// Rounding mode text, indexed by the RM_* values. The abbreviation is the glyph group the flag browser and the temporary information line display.
+TO_QSPI static const struct {
+  const char name[21];        // 21 bytes: 20 characters + 1 sentinel
+  const char abbreviations[6]; // 6 bytes: 5 bytes of glyphs + 1 sentinel
+} roundingModeName[7] = {
+  /* RM_HALF_EVEN */ { "round half even",      STD_ONE_HALF "E"                   },
+  /* RM_HALF_UP   */ { "round half up",        STD_ONE_HALF STD_UP_ARROW          },
+  /* RM_HALF_DOWN */ { "round half down",      STD_ONE_HALF STD_DOWN_ARROW        },
+  /* RM_UP        */ { "round away from zero", STD_LEFT_ARROW "0" STD_RIGHT_ARROW },
+  /* RM_DOWN      */ { "round towards zero",   STD_RIGHT_ARROW "0" STD_LEFT_ARROW },
+  /* RM_CEIL      */ { "ceiling",              STD_MAT_TL "x" STD_MAT_TR          },
+  /* RM_FLOOR     */ { "floor",                STD_MAT_BL "x" STD_MAT_BR          },
+};
+
+
+/********************************************//**
+ * \brief Returns the text of a rounding mode
+ *
+ * \param[in] RM uint16_t Rounding mode, an RM_* value
+ * \param[in] abbreviated bool_t true returns the display glyphs, false the full name
+ * \return char* Text of the rounding mode
+ ***********************************************/
+const char *getRoundModeName(uint16_t RM, bool_t abbreviated) {
+  if(RM >= nbrOfElements(roundingModeName)) {
+    sprintf(errorMessage, commonBugScreenMessages[bugMsgNotDefinedMustBe], "getRoundModeName", "rounding mode", RM, (uint16_t)(nbrOfElements(roundingModeName) - 1));
+    displayBugScreen(errorMessage);
+    return "???";
+  }
+  return abbreviated ? roundingModeName[RM].abbreviations : roundingModeName[RM].name;
+}
+
+
 
 void fnGetRoundingMode(uint16_t unusedButMandatoryParameter) {
   fnIntInputLongint(roundingMode);
+  temporaryInformation = TI_ROUNDING_MODE;
 }
 
 
 
 void fnSetRoundingMode(uint16_t RM) {
   roundingMode = RM;
+  temporaryInformation = TI_ROUNDING_MODE_ONLY;                                 // a mode key of RMODE sets the mode outright, so the X content is not part of the reading
 }
+
+void fnSetRoundingModeM(uint16_t unusedButMandatoryParameter) {
+  showSoftmenu(-MNU_RMODE);
+}
+
+void fnSetRoundingModeRegist(uint16_t regist) {
+  uint32_t value;
+  if(getRegisterAsUint32Param(regist, &value) && value <= RM_FLOOR) {           // a value above the last mode is refused, not clamped, so no reading names the wrong mode
+    fnSetRoundingMode(value);
+    temporaryInformation = TI_ROUNDING_MODE;                                    // RM takes its value from X, so the mode is confirmed against that value
+  }
+  else if(lastErrorCode == ERROR_NONE) {
+    displayCalcErrorMessage(ERROR_OUT_OF_RANGE, ERR_REGISTER_LINE);
+  }
+}
+
+// Decnumber PDF:
+// 0 DEC_ROUND_CEILING Round towards +Infinity.
+// 1 DEC_ROUND_DOWN Round towards 0 (truncation).
+// 2 DEC_ROUND_FLOOR Round towards -Infinity.
+// 3 DEC_ROUND_HALF_DOWN Round to nearest; if equidistant, round down.
+// 4 DEC_ROUND_HALF_EVEN Round to nearest; if equidistant, round so that the final digit
+// 5 is even.
+// 6 DEC_ROUND_HALF_UP Round to nearest; if equidistant, round up.
+// 7 DEC_ROUND_UP Round away from 0.
+// 8 DEC_ROUND_05UP The same as DEC_ROUND_UP, except that rounding up only occurs if the digit to be rounded up is 0 or 5 and after Overflow the result is the same as for DEC_ROUND_DOWN.
+
+// C47 definition of roundingMode
+// 0: round half even: ½ E 0.5 rounds to next even number (default, used in science).
+// 1: round half up: 0.5 rounds up (‘business-man’s rounding’ 44).
+// 2: round half down: ½ ↓ 0.5 rounds down.
+// 3: round up: ←0→ rounds away from 0.
+// 4: round down: →0← rounds towards 0.
+// 5: ceiling: ⌈x⌉ rounds towards + ∞.
+// 6: floor: ⌊x⌋ rounds towards – ∞.
+
+
 
 // "enum rounding" does not match with the specification of WP 43s rounding mode.
 // So you need roundingModeTable[roundingMode] rather than roundingMode
 // to specify rounding mode in the real number functions.
 TO_QSPI const enum rounding roundingModeTable[7] = {
-  DEC_ROUND_HALF_EVEN, DEC_ROUND_HALF_UP, DEC_ROUND_HALF_DOWN,
-  DEC_ROUND_UP, DEC_ROUND_DOWN, DEC_ROUND_CEILING, DEC_ROUND_FLOOR
+  DEC_ROUND_HALF_EVEN,
+  DEC_ROUND_HALF_UP,
+  DEC_ROUND_HALF_DOWN,
+  DEC_ROUND_UP,
+  DEC_ROUND_DOWN,
+  DEC_ROUND_CEILING,
+  DEC_ROUND_FLOOR
 };
 
 
@@ -709,7 +814,7 @@ uint8_t boundShortIntegerWordSize(uint8_t wordSize) {
 
 void updateShortIntegerMasks(void) {
   // Derive the word-size-dependent short-integer bit masks from the current shortIntegerWordSize. fnSetWordSize uses this when the size changes interactively;
-  // code that assigns shortIntegerWordSize directly (state-file restore, which stores neither mask) must call it too, so that shortIntegerMask and 
+  // code that assigns shortIntegerWordSize directly (state-file restore, which stores neither mask) must call it too, so that shortIntegerMask and
   // shortIntegerSignBit stay consistent with the word size.
   if(shortIntegerWordSize == 64) {
     shortIntegerMask    = -1;
@@ -786,7 +891,23 @@ void fnBatteryVoltage(uint16_t unusedButMandatoryParameter) {
   #if defined(DMCP_BUILD)
 //    int32ToReal(get_vbat(), &value);
     int tmpVbat = get_vbat();
-    int32ToReal(tmpVbat < vbatVIntegrated ? tmpVbat : vbatVIntegrated, &value);
+    if(tmpVbat < vbatVIntegrated) {
+      vbatVIntegrated = tmpVbat;             // Use BATT# outside the sampling schedule to pull the intgrator down. Any opportunity to keep it down in addition to the schedule
+    }
+    int32ToReal(tmpVbat, &value);
+  #endif // DMCP_BUILD
+
+  value.exponent -= 3; // value = value / 1000
+  convertRealToResultRegister(&value, REGISTER_X, amNone);   // the actual reading, lifted to Y by the integrator push below
+  setSystemFlag(FLAG_ASLIFT);
+  liftStack();
+
+  #if defined(PC_BUILD)
+    int32ToReal(3100, &value);
+  #endif // PC_BUILD
+
+  #if defined(DMCP_BUILD)
+    int32ToReal(vbatVIntegrated, &value);    // after the pull-down above this equals the previous min(reading, integrator) result
   #endif // DMCP_BUILD
 
   temporaryInformation = TI_BATTV;
@@ -878,18 +999,122 @@ void fnGetADM(uint16_t unusedButMandatoryParameter) {
 
 
 void fnSetADM(uint16_t regist) {
-  longInteger_t lgInt;
-  if(!getRegisterAsLongInt(regist, lgInt, NULL)) {
-    goto end;
-  }
   uint32_t value;
-  longIntegerToUInt32(lgInt, value);
-  if(value < nbrOfElements(admToAngularMode)) {
+  if(getRegisterAsUint32Param(regist, &value) && value < nbrOfElements(admToAngularMode)) {
     fnAngularMode(admToAngularMode[value]);
   }
-end:
-  longIntegerFree(lgInt);
+  else if(lastErrorCode == ERROR_NONE) {
+    displayCalcErrorMessage(ERROR_OUT_OF_RANGE, ERR_REGISTER_LINE);
+  }
 }
+
+
+
+static void _getGraSetting(uint8_t setting, uint8_t ti) {
+  fnIntInputLongint(setting);
+  temporaryInformation = ti;
+}
+
+
+
+void fnGetGRAMOD(uint16_t unusedButMandatoryParameter) {
+  _getGraSetting(graMod, TI_GRMOD);
+}
+
+
+
+static void _setGraSetting(uint16_t regist, uint8_t *setting, uint8_t ti) {  // GRMOD takes 0 to 4, GRFNT a code of the font table
+  uint32_t value;
+  bool_t valid = getRegisterAsUint32Param(regist, &value);
+  #if defined(OPTION_ATEXT_FONTS)
+    valid = valid && (ti == TI_GRFNT ? graFontValid(value) : value <= 4);
+  #else // !OPTION_ATEXT_FONTS
+    valid = valid && value <= 4;
+  #endif // OPTION_ATEXT_FONTS
+  if(valid) {
+    *setting = value;
+    temporaryInformation = ti;
+  }
+  else if(lastErrorCode == ERROR_NONE) {
+    displayCalcErrorMessage(ERROR_OUT_OF_RANGE, ERR_REGISTER_LINE);
+  }
+}
+
+
+
+void fnSetGRAMOD(uint16_t regist) {
+  _setGraSetting(regist, &graMod, TI_GRMOD);
+}
+
+
+
+#if defined(OPTION_ATEXT_FONTS)
+void fnGetGRFNT(uint16_t unusedButMandatoryParameter) {
+  _getGraSetting(graFont, TI_GRFNT);
+}
+
+
+
+void fnSetGRFNT(uint16_t regist) {
+  _setGraSetting(regist, &graFont, TI_GRFNT);
+}
+#endif // OPTION_ATEXT_FONTS
+
+
+
+#if defined(OPTION_LP_DP_TIMING)
+static void getPressFactor(int16_t factor, uint8_t ti) {
+  REAL_T_PTR(value, 75);
+
+  liftStack();
+  int32ToReal(10000 + factor, value);
+  value->exponent -= 2; // value = value / 10000 * 100
+  convertRealToResultRegister(value, REGISTER_X, amNone);
+  setSystemFlag(FLAG_ASLIFT);
+  temporaryInformation = ti;
+}
+
+
+
+static void setPressFactor(uint16_t regist, int16_t *factor, uint8_t ti) {
+  REAL_T_PTR(value, 75);
+  if(getRegisterAsReal(regist, value)) {
+    value->exponent += 2; // value = value * 10000 / 100
+    int32_t scaled = realToInt32C47(value, NULL);
+    if(scaled >= 4000 && scaled <= 15000) {
+      *factor = scaled - 10000;
+      temporaryInformation = ti;
+    }
+    else {
+      displayCalcErrorMessage(ERROR_OUT_OF_RANGE, ERR_REGISTER_LINE);
+    }
+  }
+}
+
+
+
+void fnGetLPFCT(uint16_t unusedButMandatoryParameter) {
+  getPressFactor(longPressFactor, TI_LPFCT);
+}
+
+
+
+void fnSetLPFCT(uint16_t regist) {
+  setPressFactor(regist, &longPressFactor, TI_LPFCT);
+}
+
+
+
+void fnGetDPFCT(uint16_t unusedButMandatoryParameter) {
+  getPressFactor(doublePressFactor, TI_DPFCT);
+}
+
+
+
+void fnSetDPFCT(uint16_t regist) {
+  setPressFactor(regist, &doublePressFactor, TI_DPFCT);
+}
+#endif // OPTION_LP_DP_TIMING
 
 
 
@@ -900,20 +1125,21 @@ void fnGetIntegerSignMode(uint16_t unusedButMandatoryParameter) {
 
 
 void fnSetISM(uint16_t regist) {
-  longInteger_t lgInt;
-  if(!getRegisterAsLongInt(regist, lgInt, NULL)) {
-    goto end;
-  }
   int32_t value;
-  longIntegerToInt32(lgInt, value);
-  switch(value) {
-    case 2:  shortIntegerMode = SIM_2COMPL; break;
-    case 1:  shortIntegerMode = SIM_1COMPL; break;
-    case 0:  shortIntegerMode = SIM_UNSIGN; break;
-    default: shortIntegerMode = SIM_SIGNMT; break;
+  if(getRegisterAsInt32Param(regist, &value)) {
+    switch(value) {
+      case 2:  shortIntegerMode = SIM_2COMPL; break;
+      case 1:  shortIntegerMode = SIM_1COMPL; break;
+      case 0:  shortIntegerMode = SIM_UNSIGN; break;
+      case -1: shortIntegerMode = SIM_SIGNMT; break;                                             // the four values shortIntegerModeValue() returns
+      default: {
+        if(lastErrorCode == ERROR_NONE) {
+          displayCalcErrorMessage(ERROR_OUT_OF_RANGE, ERR_REGISTER_LINE);
+        }
+        break;
+      }
     }
-end:
-  longIntegerFree(lgInt);
+  }
 }
 
 
@@ -925,15 +1151,13 @@ void fnGetDMX(uint16_t unusedButMandatoryParameter) {
 
 
 void fnSetDMX(uint16_t regist) {
-  longInteger_t lgInt;
-  if(!getRegisterAsLongInt(regist, lgInt, NULL)) {
-    goto end;
-  }
   uint32_t value;
-  longIntegerToUInt32(lgInt, value);
-  fnDenMax(value);
-end:
-  longIntegerFree(lgInt);
+  if(getRegisterAsUint32Param(regist, &value)) {
+    fnDenMax(value > MAX_DENMAX ? MAX_DENMAX : value);                                           // fnDenMax takes a uint16_t, so an unbounded value wraps into range instead of clamping
+  }
+  else if(lastErrorCode == ERROR_NONE) {
+    displayCalcErrorMessage(ERROR_OUT_OF_RANGE, ERR_REGISTER_LINE);
+  }
 }
 
 
@@ -945,17 +1169,13 @@ void fnGetREALDF(uint16_t unusedButMandatoryParameter) {
 
 
 void fnSetREALDF                (uint16_t regist) {
-  longInteger_t lgInt;
-  if(!getRegisterAsLongInt(regist, lgInt, NULL)) {
-    goto end;
-  }
   uint32_t value;
-  longIntegerToUInt32(lgInt, value);
-  if(value <= DF_UN) {
+  if(getRegisterAsUint32Param(regist, &value) && value <= DF_UN) {
     displayFormat = value;
   }
-end:
-  longIntegerFree(lgInt);
+  else if(lastErrorCode == ERROR_NONE) {
+    displayCalcErrorMessage(ERROR_OUT_OF_RANGE, ERR_REGISTER_LINE);
+  }
 }
 
 
@@ -966,15 +1186,13 @@ void fnGetNDEC(uint16_t unusedButMandatoryParameter) {
 
 
 void fnSetNDEC(uint16_t regist) {
-  longInteger_t lgInt;
-  if(!getRegisterAsLongInt(regist, lgInt, NULL)) {
-    goto end;
-  }
   uint32_t value;
-  longIntegerToUInt32(lgInt, value);
-  fnDisplayFormatDsp(value);
-end:
-  longIntegerFree(lgInt);
+  if(getRegisterAsUint32Param(regist, &value)) {
+    fnDisplayFormatDsp(value > DSP_MAX ? DSP_MAX : value);                                       // fnDisplayFormatDsp takes a uint16_t, so an unbounded value wraps into range instead of clamping
+  }
+  else if(lastErrorCode == ERROR_NONE) {
+    displayCalcErrorMessage(ERROR_OUT_OF_RANGE, ERR_REGISTER_LINE);
+  }
 }
 
 
@@ -1290,7 +1508,7 @@ void addTestPrograms(void) {
     printf("freeProgramBytes = %u\n", freeProgramBytes);
 
     scanLabelsAndPrograms();
-    leavePem();
+    (void)leavePem();
     printf("freeProgramBytes = %u\n", freeProgramBytes);
     //listPrograms();
     //listLabelsAndPrograms();
@@ -1429,8 +1647,9 @@ void fnShowVersion(uint16_t option) {  //KEYS VERSION LOADED
 }
 
 
-void fnResetTVM (uint16_t unusedButMandatoryParameter) {
-  Sett(_TVM);
+void fnClearAllFin (uint16_t unusedButMandatoryParameter) {
+  Sett(_TVM);                                                                 // the whole FIN group: the TVM variables and i%, pp/a, cp/a, Beg, the amortisation range and the solver's known flags
+  fnRefreshState();
 }
 
 
@@ -1473,6 +1692,12 @@ void resetOtherConfigurationStuff(bool_t allowUserKeys) {
   LongPressF = RBX_F124;
   lastIntegerBase = 0;
   decodedIntegerBase = 0;
+  graMod = 0;
+  #if defined(OPTION_ATEXT_FONTS)
+    graFont = 20;
+  #endif // OPTION_ATEXT_FONTS
+  longPressFactor = 0;
+  doublePressFactor = 0;
   timeLastOp = 0;
   timeLastOp0 = 0;
   timeLastOp1 = 0;
@@ -1551,7 +1776,7 @@ void doFnReset(uint16_t confirmation, bool_t autoSav) {
         globalRegister = malloc(sizeof(registerHeader_t) * NUMBER_OF_GLOBAL_REGISTERS);
         freeMemoryRegions = malloc(sizeof(freeMemoryRegion_t) * MAX_FREE_REGIONS);
       }
-    #endif // DMCP_BUILD && OLD_HW
+    #endif // !DMCP_BUILD || !OLD_HW
 
     freeMemoryRegions[0].blockAddress = TO_C47MEMPTR(ram + allReservedVariables[LAST_RESERVED_VARIABLE - FIRST_RESERVED_VARIABLE].header.pointerToRegisterData + REAL34_SIZE_IN_BLOCKS);
     freeMemoryRegions[0].sizeInBlocks = RAM_SIZE_IN_BLOCKS - freeMemoryRegions[0].blockAddress - 1; // - 1: one block for an empty program
@@ -1591,6 +1816,8 @@ void doFnReset(uint16_t confirmation, bool_t autoSav) {
     firstFreeProgramByte          = beginOfProgramMemory + 2;
     firstDisplayedStep            = beginOfProgramMemory;
     firstDisplayedLocalStepNumber = 0;
+    currentLocalStepNumber        = 1;
+    currentProgramNumber          = 1;
     labelList                     = NULL;
     programList                   = NULL;
     *(beginOfProgramMemory + 0) = (ITM_END >> 8) | 0x80;
@@ -1612,30 +1839,13 @@ void doFnReset(uint16_t confirmation, bool_t autoSav) {
     xcopy(kbd_usr, kbd_std, sizeof(kbd_std));
     //setLongPressFg(calcModel, (calcModel == USER_R47bk_fg ? -MNU_MyMenu : -MNU_HOME));
 
-    // initialize 9 real34 reserved variables: ACC, ↑Lim, ↓Lim, FV, i%/a, NPPER, PPER/a, PMT, and PV
-    for(int i=VAR_NO_ACC; i<=VAR_NO_PV; i++) {
+    // initialize 17 real34 reserved variables: ACC, ↑Lim, ↓Lim, FV, i%/a, NPPER, PPER/a, PMT, PV, i%, ↑X, ↓X, CPERONA, ↑EST, ↓EST, ↑Y, ↓Y
+    for(int i=VAR_NO_ACC; i<=VAR_NO_LY; i++) {
       real34SetZero((real34_t *)TO_PCMEMPTR(allReservedVariables[i].header.pointerToRegisterData));
     }
 
-    // initialize 1 long integer reserved variable: GRAMOD
-    strLgIntHeader_t *ptr = TO_PCMEMPTR(allReservedVariables[VAR_NO_GRAMOD].header.pointerToRegisterData);
-    #if defined(OS64BIT)
-      (ptr++)->dataMaxLengthInBlocks = TO_BLOCKS(8);
-      *(int64_t *)ptr = 0;
-    #else // !OS64BIT
-      (ptr++)->dataMaxLengthInBlocks = TO_BLOCKS(4);
-      *(int32_t *)ptr = 0;
-    #endif // OS64BIT
-
-    // initialize 7 real34 reserved variables: ↑X, ↓X, CPERONA, ↑EST, ↓EST, ↑Y, ↓Y
-    for(int i=VAR_NO_UX; i<=VAR_NO_LY; i++) {
-      real34SetZero((real34_t *)TO_PCMEMPTR(allReservedVariables[i].header.pointerToRegisterData));
-    }
-
-    // initialize the global registers
-    #if defined(DMCP_BUILD) && defined(OLD_HW)
-      memset(globalRegister, 0, sizeof(globalRegister));
-    #endif // DMCP_BUILD && OLD_HW
+    // initialize the global registers, including reserved header bits
+    memset(globalRegister, 0, sizeof(registerHeader_t) * NUMBER_OF_GLOBAL_REGISTERS);
     for(calcRegister_t regist=FIRST_GLOBAL_REGISTER; regist<=LAST_GLOBAL_REGISTER; regist++) {
       setRegisterDataType(regist, dtReal34, amNone);
       memPtr = allocC47Blocks(REAL34_SIZE_IN_BLOCKS);
@@ -1718,7 +1928,7 @@ void doFnReset(uint16_t confirmation, bool_t autoSav) {
     int32ToReal(-10, x_min);
     int32ToReal(10, x_max);
     realSetZero(y_min);
-    realCopy(const_1, y_max);
+    realSetOne(y_max);
 
 
 
@@ -1783,6 +1993,7 @@ void doFnReset(uint16_t confirmation, bool_t autoSav) {
     tam.mode = 0;
     catalog = CATALOG_NONE;
     memset(lastCatalogPosition, 0, NUMBER_OF_CATALOGS * sizeof(lastCatalogPosition[0]));
+    memset(retainedPageFirstItem, 0, NUMBER_OF_RETAINED_PAGE_MENUS * sizeof(retainedPageFirstItem[0]));
     lastDenominator = 4;
     temporaryInformation = TI_RESET;
 
@@ -1884,7 +2095,7 @@ void doFnReset(uint16_t confirmation, bool_t autoSav) {
       if(loadTestPrograms) {
         addTestPrograms();
       }
-    #endif // !OPTION_SAMPLEPGMS
+    #endif // OPTION_SAMPLEPGMS
 
     // Equation formulae
     allFormulae = NULL;
@@ -1893,6 +2104,7 @@ void doFnReset(uint16_t confirmation, bool_t autoSav) {
 
     currentSolverStatus = 0;
     currentSolverProgram = 0xffffu;
+    currentDerivProgram = 0xffffu;
     currentSolverVariable = INVALID_VARIABLE;
     currentSolverNestingDepth = 0;
     engineNestingDepth = 0;
@@ -2122,8 +2334,9 @@ void runDMCPmenu(uint16_t confirmation) {
 //      #endif // PC_BUILD
       run_menu_item_sys(MI_DMCP_MENU);
       clearScreen(200);
+      screenUpdatingMode = SCRUPD_AUTO;
     }
-  #endif //!PC_BUILD
+  #endif //DMCP_BUILD
 }
 
 void activateUSBdisk(uint16_t confirmation) {
@@ -2135,8 +2348,9 @@ void activateUSBdisk(uint16_t confirmation) {
       cancelFilename = true;
       run_menu_item_sys(MI_MSC);
       clearScreen(201);
+      screenUpdatingMode = SCRUPD_AUTO;
     }
-  #endif //!PC_BUILD
+  #endif //DMCP_BUILD
 }
 
 
@@ -2161,7 +2375,7 @@ void fnKeysManagement(uint16_t choice) {
         }
         else {
           Norm_Key_00.used = false;
-          displayCalcErrorMessage(ERROR_CANNOT_ASSIGN_HERE, ERR_REGISTER_LINE, NIM_REGISTER_LINE);
+          displayCalcErrorMessage(ERROR_CANNOT_ASSIGN_HERE, ERR_REGISTER_LINE);
           #if (EXTRA_INFO_ON_CALC_ERROR == 1)
             moreInfoOnError("In function fnKeysManagement: TO_USER", "the NRM key is not available.", NULL, NULL);
           #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
@@ -2183,7 +2397,7 @@ void fnKeysManagement(uint16_t choice) {
       }
       else {
         Norm_Key_00.used = false;
-        displayCalcErrorMessage(ERROR_CANNOT_ASSIGN_HERE, ERR_REGISTER_LINE, NIM_REGISTER_LINE);
+        displayCalcErrorMessage(ERROR_CANNOT_ASSIGN_HERE, ERR_REGISTER_LINE);
         #if (EXTRA_INFO_ON_CALC_ERROR == 1)
           moreInfoOnError("In function fnKeysManagement: FROM_USER", "the NRM key is not available.", NULL, NULL);
         #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)

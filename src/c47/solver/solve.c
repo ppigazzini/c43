@@ -54,34 +54,10 @@ bool_t engineNestingRefused(bool_t isPlot) {
 
 
 void fnPgmSlv(uint16_t label) {
-  if(FIRST_LABEL <= label && label <= LAST_LABEL) {
+  label = findProgramLabel(label, "In function fnPgmSlv:");
+  if(label != INVALID_VARIABLE) {
     currentSolverProgram = label - FIRST_LABEL;
     currentSolverStatus &= ~SOLVER_STATUS_USES_FORMULA;
-  }
-  else if(REGISTER_X <= label && label <= REGISTER_T) {
-    // Interactive mode
-    char buf[2];
-    buf[0] = letteredRegisterName((calcRegister_t)label);
-    buf[1] = 0;
-    label = findNamedLabel(buf, GLOBAL_LABELS);
-    if(label == INVALID_VARIABLE) {
-      displayCalcErrorMessage(ERROR_LABEL_NOT_FOUND, ERR_REGISTER_LINE, REGISTER_X);
-      #if (EXTRA_INFO_ON_CALC_ERROR == 1)
-        sprintf(errorMessage, "string '%s' is not a named label", buf);
-        moreInfoOnError("In function fnPgmSlv:", errorMessage, NULL, NULL);
-      #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
-    }
-    else {
-      currentSolverProgram = label - FIRST_LABEL;
-      currentSolverStatus &= ~SOLVER_STATUS_USES_FORMULA;
-    }
-  }
-  else {
-    displayCalcErrorMessage(ERROR_OUT_OF_RANGE, ERR_REGISTER_LINE, REGISTER_X);
-    #if (EXTRA_INFO_ON_CALC_ERROR == 1)
-      sprintf(errorMessage, "unexpected parameter %u", label);
-      moreInfoOnError("In function fnPgmSlv:", errorMessage, NULL, NULL);
-    #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
   }
 }
 
@@ -92,7 +68,7 @@ void fnPgmPlt(uint16_t label) {
 }
 
 void fnSolve(uint16_t labelOrVariable) {
-  if((FIRST_LABEL <= labelOrVariable && labelOrVariable <= LAST_LABEL) || (REGISTER_X <= labelOrVariable && labelOrVariable <= REGISTER_T)) {
+  if((FIRST_UC_LOCAL_LABEL <= labelOrVariable && labelOrVariable <= LAST_LOCAL_LABEL) || (FIRST_LABEL <= labelOrVariable && labelOrVariable <= LAST_LABEL) || (REGISTER_X <= labelOrVariable && labelOrVariable <= REGISTER_T)) {
     // Interactive mode
     fnPgmSlv(labelOrVariable);
     if(lastErrorCode == ERROR_NONE) {
@@ -101,7 +77,7 @@ void fnSolve(uint16_t labelOrVariable) {
     adjustResult(REGISTER_X, false, false, REGISTER_X, -1, -1);
   }
   else if(!(currentSolverStatus & SOLVER_STATUS_USES_FORMULA) && (FIRST_NAMED_VARIABLE <= labelOrVariable && labelOrVariable <= LAST_NAMED_VARIABLE) && currentSolverProgram >= numberOfLabels) {
-    displayCalcErrorMessage(ERROR_NO_PROGRAM_SPECIFIED, ERR_REGISTER_LINE, REGISTER_X);
+    displayCalcErrorMessage(ERROR_NO_PROGRAM_SPECIFIED, ERR_REGISTER_LINE);
     #if (EXTRA_INFO_ON_CALC_ERROR == 1)
       sprintf(errorMessage, "label %u not found", labelOrVariable);
       moreInfoOnError("In function fnSolve:", errorMessage, NULL, NULL);
@@ -152,32 +128,32 @@ void fnSolve(uint16_t labelOrVariable) {
         }
         case SOLVER_RESULT_SIGN_REVERSAL: {
           temporaryInformation = TI_SOLVER_FAILED;
-          displayCalcErrorMessage(ERROR_LARGE_DELTA_AND_OPPOSITE_SIGN, ERR_REGISTER_LINE, NIM_REGISTER_LINE);
+          displayCalcErrorMessage(ERROR_LARGE_DELTA_AND_OPPOSITE_SIGN, ERR_REGISTER_LINE);
           break;
         }
         case SOLVER_RESULT_EXTREMUM: {
           temporaryInformation = TI_SOLVER_FAILED;
-          displayCalcErrorMessage(ERROR_SOLVER_REACHED_LOCAL_EXTREMUM, ERR_REGISTER_LINE, NIM_REGISTER_LINE);
+          displayCalcErrorMessage(ERROR_SOLVER_REACHED_LOCAL_EXTREMUM, ERR_REGISTER_LINE);
           break;
         }
         case SOLVER_RESULT_BAD_GUESS: {
           temporaryInformation = TI_SOLVER_FAILED;
-          displayCalcErrorMessage(ERROR_INITIAL_GUESS_OUT_OF_DOMAIN, ERR_REGISTER_LINE, NIM_REGISTER_LINE);
+          displayCalcErrorMessage(ERROR_INITIAL_GUESS_OUT_OF_DOMAIN, ERR_REGISTER_LINE);
           break;
         }
         case SOLVER_RESULT_CONSTANT: {
           temporaryInformation = TI_SOLVER_FAILED;
-          displayCalcErrorMessage(ERROR_FUNCTION_VALUES_LOOK_CONSTANT, ERR_REGISTER_LINE, NIM_REGISTER_LINE);
+          displayCalcErrorMessage(ERROR_FUNCTION_VALUES_LOOK_CONSTANT, ERR_REGISTER_LINE);
           break;
         }
         case SOLVER_RESULT_OTHER_FAILURE: {
           temporaryInformation = TI_SOLVER_FAILED;
-          displayCalcErrorMessage(ERROR_NO_ROOT_FOUND, ERR_REGISTER_LINE, NIM_REGISTER_LINE);
+          displayCalcErrorMessage(ERROR_NO_ROOT_FOUND, ERR_REGISTER_LINE);
           break;
         }
         case SOLVER_RESULT_ABORTED: {
           temporaryInformation = TI_SOLVER_FAILED;
-          displayCalcErrorMessage(ERROR_SOLVER_ABORT, ERR_REGISTER_LINE, NIM_REGISTER_LINE);
+          displayCalcErrorMessage(ERROR_SOLVER_ABORT, ERR_REGISTER_LINE);
           programRunStop = PGM_WAITING;   // R/S halts the whole program on the SOLVE step
           break;
         }
@@ -187,7 +163,7 @@ void fnSolve(uint16_t labelOrVariable) {
 
     }
     else {
-      displayCalcErrorMessage(ERROR_INVALID_DATA_TYPE_FOR_OP, ERR_REGISTER_LINE, NIM_REGISTER_LINE);
+      displayCalcErrorMessage(ERROR_INVALID_DATA_TYPE_FOR_OP, ERR_REGISTER_LINE);
       #if (EXTRA_INFO_ON_CALC_ERROR == 1)
         sprintf(errorMessage, "DataType %" PRIu32, getRegisterDataType(REGISTER_X));
         moreInfoOnError("In function fnSolve:", errorMessage, "is not a real number.", "");
@@ -196,7 +172,7 @@ void fnSolve(uint16_t labelOrVariable) {
     }
   }
   else {
-    displayCalcErrorMessage(ERROR_OUT_OF_RANGE, ERR_REGISTER_LINE, REGISTER_X);
+    displayCalcErrorMessage(ERROR_OUT_OF_RANGE, ERR_REGISTER_LINE);
     #if (EXTRA_INFO_ON_CALC_ERROR == 1)
       sprintf(errorMessage, "unexpected parameter %u", labelOrVariable);
       moreInfoOnError("In function fnSolve:", errorMessage, NULL, NULL);
@@ -209,7 +185,7 @@ void fnSolve(uint16_t labelOrVariable) {
 // ====== === temporarily / permanently use the SOLVE's "currentSolverVariable" for plotting
 
 void fnMvarPlot(uint16_t labelOrVariable) {
-  if((FIRST_LABEL <= labelOrVariable && labelOrVariable <= LAST_LABEL) || (REGISTER_X <= labelOrVariable && labelOrVariable <= REGISTER_T)) {
+  if((FIRST_UC_LOCAL_LABEL <= labelOrVariable && labelOrVariable <= LAST_LOCAL_LABEL) || (FIRST_LABEL <= labelOrVariable && labelOrVariable <= LAST_LABEL) || (REGISTER_X <= labelOrVariable && labelOrVariable <= REGISTER_T)) {
     // Interactive mode
     fnPgmSlv(labelOrVariable);
     if(lastErrorCode == ERROR_NONE) {
@@ -217,7 +193,7 @@ void fnMvarPlot(uint16_t labelOrVariable) {
     }
   }
   else if(!(currentSolverStatus & SOLVER_STATUS_USES_FORMULA) && (FIRST_NAMED_VARIABLE <= labelOrVariable && labelOrVariable <= LAST_NAMED_VARIABLE) && currentSolverProgram >= numberOfLabels) {
-    displayCalcErrorMessage(ERROR_NO_PROGRAM_SPECIFIED, ERR_REGISTER_LINE, REGISTER_X);
+    displayCalcErrorMessage(ERROR_NO_PROGRAM_SPECIFIED, ERR_REGISTER_LINE);
     #if (EXTRA_INFO_ON_CALC_ERROR == 1)
       sprintf(errorMessage, "label %u not found", labelOrVariable);
       moreInfoOnError("In function fnMvarPlot:", errorMessage, NULL, NULL);
@@ -249,7 +225,7 @@ void fnMvarPlot(uint16_t labelOrVariable) {
 
     }
     else {
-      displayCalcErrorMessage(ERROR_INVALID_DATA_TYPE_FOR_OP, ERR_REGISTER_LINE, NIM_REGISTER_LINE);
+      displayCalcErrorMessage(ERROR_INVALID_DATA_TYPE_FOR_OP, ERR_REGISTER_LINE);
       #if (EXTRA_INFO_ON_CALC_ERROR == 1)
         sprintf(errorMessage, "DataType %" PRIu32, getRegisterDataType(REGISTER_X));
         moreInfoOnError("In function fnMvarPlot:", errorMessage, "is not a real number.", "");
@@ -258,7 +234,7 @@ void fnMvarPlot(uint16_t labelOrVariable) {
     }
   }
   else {
-    displayCalcErrorMessage(ERROR_OUT_OF_RANGE, ERR_REGISTER_LINE, REGISTER_X);
+    displayCalcErrorMessage(ERROR_OUT_OF_RANGE, ERR_REGISTER_LINE);
     #if (EXTRA_INFO_ON_CALC_ERROR == 1)
       sprintf(errorMessage, "unexpected parameter %u", labelOrVariable);
       moreInfoOnError("In function fnMvarPlot:", errorMessage, NULL, NULL);
@@ -299,9 +275,34 @@ void fnSolveVar(uint16_t unusedButMandatoryParameter) {
       }
     }
     else if((currentSolverStatus & SOLVER_STATUS_EQUATION_MODE) == SOLVER_STATUS_EQUATION_1ST_DERIVATIVE || (currentSolverStatus & SOLVER_STATUS_EQUATION_MODE) == SOLVER_STATUS_EQUATION_2ND_DERIVATIVE) {
+      if(compareString(var, STD_delta STD_SUB_d, CMP_NAME) == 0) {   // the step key: it takes a value like any other, but it is not what the derivative is taken against
+        real_t given;
+
+        if(getRegisterAsRealQuiet(REGISTER_X, &given) && realIsInfinite(&given)) {
+          entryStatus &= 0xfe;
+          fnDeleteVariable(regist);   // an infinite step is no step: the variable goes, which is the only way to be rid of it, and the engine picks the step again
+        }
+        else if(entryStatus & 0x01) {
+          entryStatus &= 0xfe;
+          reallyRunFunction(ITM_STO, regist);
+        }
+        temporaryInformation = TI_DERIV_STEP;   // names the step itself: the selection is untouched, so TI_SOLVER_VARIABLE would name the variable last chosen
+        return;
+      }
       currentSolverVariable = regist;
-      reallyRunFunction(ITM_STO, regist);
-      temporaryInformation = TI_SOLVER_VARIABLE;
+      if(entryStatus & 0x01) { // MVAR menu key pressed after a user entry: save the value in the variable
+        entryStatus &= 0xfe;
+        reallyRunFunction(ITM_STO, regist);
+        temporaryInformation = TI_SOLVER_VARIABLE;
+      }
+      else { // MVAR menu key pressed without a user entry: the value stands, so differentiate with respect to this variable
+        if((currentSolverStatus & SOLVER_STATUS_EQUATION_MODE) == SOLVER_STATUS_EQUATION_1ST_DERIVATIVE) {
+          fn1stDerivEq(NOPARAM);
+        }
+        else {
+          fn2ndDerivEq(NOPARAM);
+        }
+      }
     }
     else if(currentSolverStatus & SOLVER_STATUS_READY_TO_EXECUTE) {
       if(currentSolverStatus & SOLVER_STATUS_RPN_GRAPHER) {
@@ -536,7 +537,7 @@ int solver(calcRegister_t variable, const real34_t *y, const real34_t *x, real34
          newton_trial == NULL || newton_fx == NULL || newton_deriv == NULL || newton_step == NULL || tol_converged == NULL
        #endif //OPTION_TVM_NEWTON
        ) {
-      displayCalcErrorMessage(ERROR_RAM_FULL, ERR_REGISTER_LINE, REGISTER_X);
+      displayCalcErrorMessage(ERROR_RAM_FULL, ERR_REGISTER_LINE);
       result = SOLVER_RESULT_OTHER_FAILURE;
       goto freeWork;
     }
@@ -739,7 +740,7 @@ retryLevel:
           #endif
           printf("\n");
         }
-      #endif
+      #endif // PC_BUILD && (SOLVERDEBUG || SOLVERDEBUG2)
 
       loop++;
       if(checkHalfSec()) {
@@ -759,7 +760,7 @@ retryLevel:
       if(exitKeyWaiting() || (programRunStop == PGM_WAITING)) {   // key/EXIT, or a nested engine already aborted (PGM_WAITING survives, lastErrorCode does not)
           progressHalfSecUpdate_Integer(force+1, "Interrupted Iter:", loop, halfSec_clearZ, halfSec_clearT, halfSec_disp);
           programRunStop = PGM_WAITING;
-          displayCalcErrorMessage(ERROR_SOLVER_ABORT, REGISTER_T, NIM_REGISTER_LINE);
+          displayCalcErrorMessage(ERROR_SOLVER_ABORT, REGISTER_T);
         break;
       }
 
@@ -1179,7 +1180,7 @@ retryLevel:
           }
         #else
           break;
-        #endif
+        #endif // OPTION_TVM_NEWTON
       }
       if(loop > (currentSolverStatus & SOLVER_STATUS_TVM_APPLICATION ? 2000 : 10000)) {
         result = SOLVER_RESULT_OTHER_FAILURE;

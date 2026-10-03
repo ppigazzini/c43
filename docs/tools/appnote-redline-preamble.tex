@@ -1,0 +1,59 @@
+%DIF PREAMBLE EXTENSION ADDED BY LATEXDIFF
+% Additions only. Every insertion is red; every deletion is dropped so the page reads as the
+% new text with the new parts marked, not as a two colour comparison.
+% \DIFredon marks the group as an insertion for the key bands below. It is robust, so a title written to the .toc or a bookmark takes it as one token.
+\makeatletter
+\newif\ifDIF@red
+\DeclareRobustCommand{\DIFredon}{\DIF@redtrue}
+\@ifundefined{pdfstringdefDisableCommands}{}{\pdfstringdefDisableCommands{\let\DIFredon\relax}}
+\makeatother
+\providecommand{\DIFadd}[1]{{\protect\color{red}\DIFredon#1}}
+\providecommand{\DIFdel}[1]{}
+\providecommand{\DIFaddbegin}{}
+\providecommand{\DIFaddend}{}
+\providecommand{\DIFdelbegin}{}
+\providecommand{\DIFdelend}{}
+\providecommand{\DIFaddFL}[1]{{\protect\color{red}\DIFredon#1}}
+\providecommand{\DIFdelFL}[1]{}
+\providecommand{\DIFaddbeginFL}{}
+\providecommand{\DIFaddendFL}{}
+\providecommand{\DIFdelbeginFL}{}
+\providecommand{\DIFdelendFL}{}
+\providecommand{\DIFmodbegin}{}
+\providecommand{\DIFmodend}{}
+% A call of a command this revision brings is wrapped in \DIFunknown by latexdiff-build.py. It is new, so it prints as an insertion.
+\providecommand{\DIFunknown}[1]{\DIFadd{#1}}
+% A key or soft key box sets its own ink and fill, so an added one prints as an unchanged one. Inside an insertion each box is set on a red band that
+% sits 1.5pt clear of the box on every side, and the box itself is left as the page has it everywhere else. The band takes no width, so the line is set
+% as without it. The hooks are the macros that set a box, each taken only where the document has it: \kbx, \shsq and \mkey in a note, \cdesign@cap,
+% \cdesign@badge, \cdesign@mcap and \cdesign@rcap in the manual.
+\makeatletter
+% An insertion inside a table head cell is uppercased with the cell, \hd through \lsc to \MakeUppercase, and the case change reaches the
+% colour name in \DIFadd above: xcolor is handed RED. The capitalised name is the same colour, so the word prints red as anywhere else.
+\colorlet{RED}{red}
+\definecolor{DIF@redback}{rgb}{1,0.6,0.6}
+\newcommand{\DIF@redbacking}[1]{%
+  \begingroup
+    \sbox\z@{#1}%
+    \rlap{\kern-1.5pt\color{DIF@redback}\vrule height\dimexpr\ht\z@+1.5pt\relax depth\dimexpr\dp\z@+1.5pt\relax width\dimexpr\wd\z@+3pt\relax}%
+    \usebox\z@
+  \endgroup}
+\newcommand{\DIF@redback}[1]{\ifDIF@red\expandafter\DIF@redbacking\fi{#1}}
+\AtBeginDocument{%
+  \@ifundefined{kbx}{}{\let\DIF@okbx\kbx
+    \renewcommand{\kbx}[3]{\DIF@redback{\DIF@okbx{#1}{#2}{#3}}}%
+    \let\DIF@omkey\mkey
+    \renewcommand{\mkey}[1]{\DIF@redback{\DIF@omkey{#1}}}}%
+  \@ifundefined{shsq}{}{\let\DIF@oshsq\shsq
+    \renewcommand{\shsq}[2]{\DIF@redback{\DIF@oshsq{#1}{#2}}}}%
+  \@ifundefined{cdesign@cap}{}{\let\DIF@ocap\cdesign@cap
+    \renewcommand{\cdesign@cap}[2]{\DIF@redback{\DIF@ocap{#1}{#2}}}}%
+  \@ifundefined{cdesign@badge}{}{\let\DIF@obadge\cdesign@badge
+    \renewcommand{\cdesign@badge}[2]{\DIF@redback{\DIF@obadge{#1}{#2}}}}%
+  \@ifundefined{cdesign@mcap}{}{\let\DIF@omcap\cdesign@mcap
+    \renewcommand{\cdesign@mcap}[1]{\DIF@redback{\DIF@omcap{#1}}}}%
+  \@ifundefined{cdesign@rcap}{}{\let\DIF@orcap\cdesign@rcap
+    \renewcommand{\cdesign@rcap}[1]{\DIF@redback{\DIF@orcap{#1}}}}%
+}
+\makeatother
+%DIF END PREAMBLE EXTENSION ADDED BY LATEXDIFF

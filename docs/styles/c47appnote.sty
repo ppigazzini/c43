@@ -1,0 +1,1001 @@
+% SPDX-License-Identifier: GFDL-1.3-or-later
+% Copyright The WP43 and C47 Authors
+%
+% c47appnote -- the shared design language for C47/R47 application notes.
+%
+% Compiled with lualatex. Consolidates the keypress and screen notation that AN0029, AN0030 and AN0031
+% each carried inline, the palette they share, the page geometry, the running heads, the callout
+% blocks, the listing and table styles and the two keyboard maps. A note that loads this package needs
+% a four-line preamble.
+%
+% Package options
+%   nofonts     do not touch the fonts; the note sets its own
+%   serifmath   leave mathematics in the default face instead of matching the sans body
+%
+% Fonts. Body and headings are TeX Gyre Heros, the metric-compatible Helvetica that ships with TeX Live,
+% so every contributor gets the same page. Mathematics is New Computer Modern Sans Math, also from
+% TeX Live, so a variable matches the prose around it rather than falling back to a serif. The display
+% face is JuliaMono, which is not in TeX Live: install it and the screen and program boxes reproduce the
+% calculator glyph for glyph, and without it the package falls back to DejaVu Sans Mono and warns.
+%
+% THREE RULES HOLD THE DESIGN TOGETHER. Break any of them and the notes stop looking like one another.
+%
+%   1. fcol and gcol mean "reached through the f shift" and "reached through the g shift". Nothing
+%      else may use them: not a heading, not a rule, not a running head, not a callout.
+%
+%   2. A filled panel is the calculator's own screen. \screen and \prog take the lcdbg wash because
+%      they reproduce the display. Everything else -- tables, listings, callouts -- is unfilled and
+%      bounded by hairlines, so a fill on the page always means the same thing.
+%
+%   3. Rules take weight in one direction only: 1pt closes the masthead, 0.7pt opens and closes a
+%      table, 0.4pt is every other hairline. No double rules and no vertical rules anywhere.
+%
+%   4. A chart separates its series by dash pattern and marker, not by hue. Rule 1 leaves almost no
+%      hue space: orange and blue are the shifts and red is the warning accent, and exactly one further
+%      hue clears all three under protanopia, deuteranopia, tritanopia and normal vision. It is
+%      chartink, and a chart gets at most that one. See the Charts section below for the arithmetic.
+
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{c47appnote}[2026/08/27 v1.2 C47/R47 application note design language]
+
+\newif\ifcan@fonts    \can@fontstrue
+\newif\ifcan@sansmath \can@sansmathtrue
+\newif\ifcan@revmenu  \can@revmenufalse
+% No digit in the switch name: a digit ends a control sequence, so \ifcan@a4 reads as \ifcan@a and a
+% stray 4 that lands in the page.
+\newif\ifcan@afour    \can@afourfalse
+\DeclareOption{nofonts}{\can@fontsfalse}
+\DeclareOption{serifmath}{\can@sansmathfalse}
+\DeclareOption{revmenu}{\can@revmenutrue}
+\DeclareOption{a4}{\can@afourtrue}
+\DeclareOption{letter}{\can@afourfalse}
+\DeclareOption*{\PackageWarning{c47appnote}{Unknown option '\CurrentOption'}}
+\ProcessOptions\relax
+
+\RequirePackage{iftex}
+\RequireLuaTeX
+
+% The type block, not the margin, is what is fixed. 6 by 8.5 in is the 1.25 in margin of letter paper,
+% which puts the measure near 75 characters, the usual readability target, and leaves the keyboard maps
+% room to sit at close to their natural width.
+%
+% Stating the block rather than the margin is what lets the `a4' option change the sheet and change
+% nothing else: the same block centred on a different sheet breaks the lines in the same places, so
+% pagination, the cross references and the page count are the same on both. A4 is 6 mm narrower and
+% 18 mm taller than letter, and the margins take that up: 1.25 in each side on letter against 1.14 on
+% A4, and 1.25 top and bottom against 1.59.
+\RequirePackage[\ifcan@afour a4paper\else letterpaper\fi, text={6in,8.5in}, centering]{geometry}
+
+% ---------------------------------------------------------------------------------------------------
+% Packages
+% ---------------------------------------------------------------------------------------------------
+% british babel and csquotes, the two decisions a note makes the same way as the manual.
+% c47styles gives babel the option directly, so a note that omits the class option still
+% gets british. Quoting is logical: the outer mark is single, punctuation sits outside a
+% quotation unless the punctuation is itself part of it. A note quotes the calculator's
+% own text character for character, so only logical placement keeps that exact.
+\RequirePackage{c47styles}
+\RequirePackage{amsmath}
+\RequirePackage{graphicx}
+\RequirePackage{tikz}
+\usetikzlibrary{calc}
+\RequirePackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepgfplotslibrary{groupplots}
+\RequirePackage{parskip}
+\RequirePackage{fancyhdr}
+\RequirePackage{lastpage}
+\RequirePackage{xcolor}
+\RequirePackage{needspace}
+\RequirePackage{array}
+\RequirePackage{booktabs}
+\RequirePackage{longtable}
+\RequirePackage{titlesec}
+\RequirePackage{caption}
+\RequirePackage{tocloft}
+\RequirePackage{listings}
+\RequirePackage{url}
+\urlstyle{tt}
+\RequirePackage[most]{tcolorbox}
+\RequirePackage{fontspec}
+
+% ---------------------------------------------------------------------------------------------------
+% Fonts
+% ---------------------------------------------------------------------------------------------------
+\ifcan@fonts
+  \setmainfont{TeX Gyre Heros}[Scale=0.94]
+  \setsansfont{TeX Gyre Heros}[Scale=0.94]
+  \IfFontExistsTF{JuliaMono}
+    {\setmonofont{JuliaMono}[Scale=0.80]}
+    {\setmonofont{DejaVu Sans Mono}[Scale=0.80]%
+     \PackageWarning{c47appnote}{JuliaMono not found; falling back to DejaVu Sans Mono.\MessageBreak
+       Calculator glyphs in screen and program boxes may not render.\MessageBreak
+       Install JuliaMono from https://juliamono.netlify.app}}
+  % The calculator's own display font, for the key legends of the keyboard maps: a key is printed
+  % with the glyph the firmware draws rather than a mathematical lookalike. build-note-100.sh sets
+  % C47_FONT_DIR from its own location, so this file assumes nothing about how deep the document
+  % being built sits. The owner's manual under docs/manual/ uses the same package from a different
+  % depth, which is why the relative path below is the fallback rather than the rule. A by-hand
+  % lualatex run from a note's own folder is still fine: the fallback is the path it always used.
+  %
+  % No digit in the macro name. A control sequence is letters only, so \c47@fontdir would parse as
+  % \c followed by the text 47@fontdir, the file would never be found, and the note would build with
+  % the fallback face and 24 missing characters. Measured on AN0032 on 2026-09-01.
+  \edef\ckey@fontdir{\directlua{tex.sprint(os.getenv("C47_FONT_DIR") or "../../../../res/fonts/")}}
+  \IfFileExists{\ckey@fontdir C47__StandardFont.ttf}
+    {\newfontfamily\ckeyfont{C47__StandardFont.ttf}[Path=\ckey@fontdir,
+       Scale=MatchLowercase]}
+    {\newcommand{\ckeyfont}{\sffamily}%
+     \PackageWarning{c47appnote}{C47__StandardFont.ttf not found; the key legends take the body
+       face.}}
+  % The face a drawn key label is set in. Heros has no Unicode subscripts, so a soft key named Sigma
+  % sub n printed as a bare Sigma and the note still built. c47names sets a key in \texttt for that
+  % reason. This keeps Heros and takes only the glyphs it lacks from the mono face.
+  \IfFontExistsTF{JuliaMono}
+    {\directlua{luaotfload.add_fallback("c47keyfb", {"JuliaMono:mode=node;"})}%
+     \newfontfamily\ckeylabel{TeX Gyre Heros}[Scale=0.94, RawFeature={fallback=c47keyfb}]}
+    {\newcommand{\ckeylabel}{\sffamily}}
+\else
+  \newcommand{\ckeyfont}{\sffamily}
+  \newcommand{\ckeylabel}{\sffamily}
+\fi
+
+% Sans mathematics needs unicode-math, which supplies its own symbols; without it the keyboard maps
+% still need \measuredangle and \rightleftarrows, so amssymb has to take its place. Every combination of
+% the two options has to leave one of the two loaded.
+\newif\ifcan@umath \can@umathfalse
+\ifcan@fonts \ifcan@sansmath \can@umathtrue \fi \fi
+\ifcan@umath
+  \RequirePackage{unicode-math}
+  % New Computer Modern Sans Math: correct minus and radical, a nu distinguishable from v, and
+  % complete coverage of the glyphs the keyboard maps need. Swap for LeteSansMath.otf if you want a
+  % heavier match to Heros; avoid FiraMath, whose minus sign is undersized.
+  \setmathfont{NewCMSansMath-Regular.otf}
+\else
+  \RequirePackage{amssymb}
+\fi
+
+% \lsc{...}   a letterspaced uppercase label. The one typographic accent the design uses: it marks
+%             structural furniture -- the masthead, a table head, a caption label, a callout title --
+%             so those never need a colour or a rule to be read as furniture.
+\newcommand{\lsc}[1]{\textls[110]{\MakeUppercase{#1}}}
+
+% ---------------------------------------------------------------------------------------------------
+% Writing about something that is not a calculator command.
+%
+% \cmd{} means "the calculator has this name", and refdb47-check-commands.py reads it that way. A note
+% that writes \cmd{} for a Mathematica function, for the label its own program carries, or for a
+% LaTeX environment claims a firmware name that does not exist -- ten such calls sat in AN0023 alone,
+% unseen because nothing checked a note's names until now.
+%
+% Each of these says which kind it is, and all but \cs render exactly as \cmd does, so no page moves.
+% The naming follows l3doc, which is what the LaTeX team's own documentation uses (\cs{foo} prints the
+% control sequence, \meta{} marks a placeholder); \env and \ltx are taken by amsmath, environ and
+% ltxcmds, hence \lenv.
+%
+%   \cs{authors}                a LaTeX macro, printed with its backslash
+%   \lenv{keying}               a LaTeX environment
+%   \clr{warnink}               a colour name, or a hex value
+%   \cli{make AN0023}           a command line, an option or a file name
+%   \lbl{EllE}                  a label a program in this note creates
+%   \fname{EllipticPi[n,m]}     a function of another system: Mathematica, PARI/GP
+% ---------------------------------------------------------------------------------------------------
+\newcommand{\cs}[1]{\texttt{\textbackslash #1}}
+\newcommand{\lenv}[1]{\texttt{#1}}
+\newcommand{\clr}[1]{\texttt{#1}}
+\newcommand{\cli}[1]{\texttt{#1}}
+\newcommand{\lbl}[1]{\texttt{#1}}
+\newcommand{\fname}[1]{\texttt{#1}}
+
+% ---------------------------------------------------------------------------------------------------
+% Upright Greek, for a quantity the display shows rather than a variable in a formula.
+%
+% ISO 80000-2 sets a variable in italic, which is what $\phi$ gives and what the maths in a note
+% should keep. A letter the calculator draws is upright, and AN0023's Annex 1 is set that way
+% throughout because it keeps the glyphs of its Word original -- one stroked phi, U+03D5, for both
+% φ and ϕ. The three letters it needs live here rather than in the note, so a second note that wants
+% them does not define them again.
+% ---------------------------------------------------------------------------------------------------
+\newcommand{\uth}{\ensuremath{\symup{θ}}}
+\newcommand{\uph}{\ensuremath{\symup{ϕ}}}
+\newcommand{\upi}{\ensuremath{\symup{π}}}
+
+
+% ---------------------------------------------------------------------------------------------------
+% Palette
+%
+% keyink   the ink everything is printed in: body, headings, rules, keyboard
+% soft     furniture and captions, and anything deliberately quiet
+% fcol     the f shift, orange, and everything reached through it
+% gcol     the g shift, blue, and everything reached through it
+% menufill the fill of a soft-key label
+% lcdbg    the paper colour of the display
+% warnink  the one accent, spent only on a warning and on the red draft markers
+%
+% Seven colours, and two of them are spoken for by rule 1 above. There is deliberately no hue for a
+% note or a tip: their titles tell them apart, which is cheaper than teaching the reader two more
+% colours. Tints of keyink do the remaining work.
+% ---------------------------------------------------------------------------------------------------
+% All seven are defined in c47styles.sty, shared with the manual.
+
+% ---- chart inks -----------------------------------------------------------------------------------
+% chartink        the one hue a chart may spend, for the single series that has to be picked out
+% seq1 .. seq5    the magnitude ramp: one hue, monotone lightness, seq1 = keyink and seq3 = soft
+%
+% Every value here was validated, not chosen. See the Charts section for what was tested and why the
+% set is this small.
+\definecolor{chartink}{HTML}{00A099}
+\definecolor{seq1}{HTML}{1B1B1B}
+\definecolor{seq2}{HTML}{454540}
+\definecolor{seq3}{HTML}{6B6A65}
+\definecolor{seq4}{HTML}{918F89}
+\definecolor{seq5}{HTML}{B4B2AB}
+
+% \swatch{colour}   a palette chip, outlined so a near-white fill still shows
+\newcommand{\swatch}[1]{\tikz[baseline=-0.6ex]{\filldraw[fill=#1, draw=keyink!45,
+  line width=0.3pt] (0,0) rectangle (7mm,2.6mm);}}
+
+% ---------------------------------------------------------------------------------------------------
+% Sectioning
+%
+% Numbers hang into the left margin so every heading and every paragraph starts on one vertical spine.
+% A hairline opens each section; subsections get space instead, which is cheaper and quieter. No size
+% inflation: a section is \large and a subsection is body size, and the weight shows the hierarchy.
+% ---------------------------------------------------------------------------------------------------
+\titleformat{\section}[block]
+  {\titlerule\vspace{8pt}\normalfont\large\bfseries\color{keyink}}
+  {\llap{\textcolor{soft}{\thesection\hspace{0.9em}}}}{0pt}{}
+\titlespacing*{\section}{0pt}{2\baselineskip}{0.7\baselineskip}
+
+\titleformat{\subsection}[hang]
+  {\normalfont\normalsize\bfseries\color{keyink}}
+  {\llap{\textcolor{soft}{\thesubsection\hspace{0.9em}}}}{0pt}{}
+\titlespacing*{\subsection}{0pt}{1.3\baselineskip}{0.4\baselineskip}
+
+\titleformat{\subsubsection}[hang]
+  {\normalfont\normalsize\itshape\color{keyink}}
+  {\llap{\textcolor{soft}{\thesubsubsection\hspace{0.9em}}}}{0pt}{}
+\titlespacing*{\subsubsection}{0pt}{1.1\baselineskip}{0.3\baselineskip}
+
+% Unnumbered sections, used by the keyboard appendix, take the same rule and spine
+\titleformat{name=\section,numberless}[block]
+  {\titlerule\vspace{8pt}\normalfont\large\bfseries\color{keyink}}{}{0pt}{}
+
+% ---------------------------------------------------------------------------------------------------
+% Contents
+%
+% No dot leaders. The page number sits flush right and the space between leads the eye, which is
+% what the leaders were for.
+% ---------------------------------------------------------------------------------------------------
+\renewcommand{\cftsecleader}{\hfill}
+\renewcommand{\cftsubsecleader}{\hfill}
+\renewcommand{\cftsecfont}{\bfseries}
+\renewcommand{\cftsecpagefont}{\bfseries}
+\renewcommand{\cftsubsecfont}{\normalfont}
+\renewcommand{\cftsubsecpagefont}{\normalfont\color{soft}}
+\setlength{\cftbeforesecskip}{5pt}
+\setlength{\cftbeforesubsecskip}{1pt}
+\renewcommand{\cfttoctitlefont}{\large\bfseries}
+\setlength{\cftaftertoctitleskip}{10pt}
+
+% ---------------------------------------------------------------------------------------------------
+% Captions
+%
+% TABLE 1 and FIG. 1 in a letterspaced label, then the sentence in soft. Captions go above tables and
+% below pictures, both flush left, both ragged right.
+% ---------------------------------------------------------------------------------------------------
+\DeclareCaptionFont{canlabel}{\bfseries\fontsize{8}{9.5}\selectfont\color{keyink}}
+\DeclareCaptionFont{cantext}{\fontsize{8.6}{11}\selectfont\color{soft}}
+\captionsetup{labelfont=canlabel, textfont=cantext, labelsep=quad,
+  justification=raggedright, singlelinecheck=false, skip=5pt}
+\renewcommand{\tablename}{\lsc{Table}}
+\renewcommand{\figurename}{\lsc{Fig.}}
+
+% ---------------------------------------------------------------------------------------------------
+% Tables
+%
+% booktabs throughout: \toprule, one \midrule under the head, \bottomrule. Never a vertical rule,
+% never a double rule. Head cells go in \hd, which letterspaces them so the head is read as furniture
+% without needing a rule of its own.
+%
+%   \begin{ntable}{@{}l l@{}}{The caption sentence.}{tab:label}
+%       \hd{Source} & \hd{Means} \\ \midrule
+%       \lit|\key{7}| & Press that key \\
+%   \end{ntable}
+%
+% @{} on the outer columns is what makes the rules line up with the text block. Use \addlinespace to
+% group rows, never a rule.
+% ---------------------------------------------------------------------------------------------------
+\setlength{\heavyrulewidth}{0.7pt}
+\setlength{\lightrulewidth}{0.4pt}
+\setlength{\cmidrulewidth}{0.4pt}
+\setlength{\aboverulesep}{0.5ex}
+\setlength{\belowrulesep}{0.6ex}
+\newcommand{\hd}[1]{\lsc{#1}}
+\newenvironment{ntable}[3]{%
+  \begin{table}[ht]\centering\small
+  \caption{#2}\label{#3}%
+  \begin{tabular}{#1}\toprule
+}{%
+  \bottomrule\end{tabular}\end{table}}
+
+% ---------------------------------------------------------------------------------------------------
+% Inline keyboxes, HP-manual style in C47 colours. Every element shares one fixed height so a keystroke
+% line sits on the baseline whatever it is made of. The corners are nearly square and the shift badge
+% is square: these reproduce a moulded key, not a user-interface button.
+% ---------------------------------------------------------------------------------------------------
+\tikzset{keybase/.style={rounded corners=1pt, minimum height=3.6mm, inner ysep=0pt,
+  inner xsep=2.6pt, font=\ckeyfont\footnotesize}}
+
+% A \strut inside the node gives the cap a descender allowance the legend
+% rarely uses. ENTER sits entirely above the baseline, so that allowance
+% shows up as space under the letters and the cap looks bottom-heavy.
+%
+% So: box the legend, measure it, and shift it by half the difference
+% between its height and depth. That puts the ink's optical centre on the
+% baseline whatever the legend contains, ENTER or $\leftarrow$ or something
+% with a descender. The symmetric rule then sets a uniform minimum size,
+% and because it is symmetric about the centred ink, the padding above
+% and below comes out equal.
+%
+% The point of it is the line spacing: with the cap's declared height and
+% depth clamped to a strut below, a paragraph with keycaps in it leads
+% exactly like one without. Taken over from the manual's c47design.sty,
+% where this was worked out, sizes included, so the two families draw the
+% same cap.
+\newsavebox{\ckey@sb}
+\newcommand{\ckeylegend}[1]{%
+  \sbox\ckey@sb{\footnotesize\ckeyfont #1}%
+  \raisebox{\dimexpr(\dp\ckey@sb-\ht\ckey@sb)/2\relax}{\usebox\ckey@sb}%
+  \rule[-1.35mm]{0pt}{2.7mm}}
+\newcommand{\ckeylegendb}[1]{%
+  \sbox\ckey@sb{\footnotesize\sffamily\bfseries #1}%
+  \raisebox{\dimexpr(\dp\ckey@sb-\ht\ckey@sb)/2\relax}{\usebox\ckey@sb}%
+  \rule[-1.35mm]{0pt}{2.7mm}}
+
+% Positioned with \vcenter, not with TikZ's baseline=(n.base): the legend
+% above is deliberately shifted so its ink centres on the baseline, and
+% anchoring the node's own baseline as well would hang the whole cap
+% below the line. \vcenter centres the finished cap on the maths axis.
+\newcommand{\kbx}[3]{\raisebox{0pt}[\ht\strutbox][\dp\strutbox]{%
+  $\vcenter{\hbox{\tikz{\node[keybase, draw=#1, line width=0.55pt,
+    fill=white, text=#2] (n) {\ckeylegend{#3}};}}}$}}
+\newcommand{\shsq}[2]{\raisebox{0pt}[\ht\strutbox][\dp\strutbox]{%
+  $\vcenter{\hbox{\tikz{\node[keybase, sharp corners, inner xsep=2.2pt,
+    draw=#1, line width=0.55pt, fill=#1, text=white] (s)
+    {\ckeylegendb{#2}};}}}$}}
+
+% \key{7}          press that key
+% \fkey{MODE}      f shift, then the key whose orange label is MODE
+% \gkey{CLK}       g shift, then the key whose blue label is CLK
+% \mkey{DEG}       a soft key, named by the label the screen prints above it
+% \fmkey{U.P}      f shift, then the soft key printed with U.P on its orange row
+% \gmkey{REGR}     g shift, then the soft key printed with REGR on its blue row
+% \lkey{f}         a long press
+\newcommand{\key}[1]{\kbx{keyink}{keyink}{#1}}
+\newcommand{\fkey}[1]{\shsq{fcol}{f}\hspace{1.3pt}\kbx{fcol}{fcol}{#1}}
+\newcommand{\gkey}[1]{\shsq{gcol}{g}\hspace{1.3pt}\kbx{gcol}{gcol}{#1}}
+\newcommand{\mkey}[1]{\raisebox{0pt}[\ht\strutbox][\dp\strutbox]{%
+  $\vcenter{\hbox{\tikz{\node[keybase, draw=keyink, line width=0.5pt,
+    fill=menufill, text=keyink] (n) {\ckeylegend{#1}};}}}$}}
+\newcommand{\fmkey}[1]{\shsq{fcol}{f}\hspace{1.3pt}\mkey{#1}}
+\newcommand{\gmkey}[1]{\shsq{gcol}{g}\hspace{1.3pt}\mkey{#1}}
+\newcommand{\lkey}[1]{\kbx{keyink}{keyink}{#1}\kern1.2pt%
+  \raisebox{0.15ex}{\color{soft}\fontsize{6.4}{7}\selectfont\sffamily\lsc{long}}}
+
+% \rmenu{FINPREF}  a soft key that opens a menu, drawn the way the display draws it
+%
+% The calculator prints a menu-opening key in the soft-key band in reverse video: the label in the
+% paper colour on a solid ground, against the outlined keys either side of it. \mkey is the outlined
+% form and this is the filled one, so a reader can tell a key that opens a menu from a key that runs
+% a function without being told which is which. The captures in the notes show the same thing.
+%
+% \frmenu and \grmenu take the f and g shift badge, as \fmkey and \gmkey do for a plain soft key.
+% Robust, because \menu goes in captions and a tikz picture expanded into a moving argument stops
+% the run with an undefined control sequence out of tikz's own catcode setup.
+\DeclareRobustCommand{\rmenu}[1]{\raisebox{0pt}[\ht\strutbox][\dp\strutbox]{%
+  $\vcenter{\hbox{\tikz{\node[keybase, draw=keyink, line width=0.5pt,
+    fill=keyink, text=lcdbg] (n) {\ckeylegend{#1}};}}}$}}
+\DeclareRobustCommand{\frmenu}[1]{\shsq{fcol}{f}\hspace{1.3pt}\rmenu{#1}}
+\DeclareRobustCommand{\grmenu}[1]{\shsq{gcol}{g}\hspace{1.3pt}\rmenu{#1}}
+
+% ---------------------------------------------------------------------------------------------------
+% The display
+%
+% These two are the only filled panels in the design, because they are the only ones reproducing a
+% real object. See rule 2 at the top of this file.
+% ---------------------------------------------------------------------------------------------------
+% \screen{X: 7}    one line of display, inline
+\newcommand{\screen}[1]{\tikz[baseline=(n.base)]{\node[draw=keyink!55, line width=0.5pt,
+  rounded corners=1pt, fill=lcdbg, inner xsep=6pt, inner ysep=3pt,
+  font=\ckeyfont\small] (n) {\strut #1};}}
+
+% \msg{Structure invalid}    an error, info or status message, quoted verbatim
+%
+% Renders exactly as \screen does, the panel is the point, not a second design,
+% but the distinct name lets a checker validate the text against the firmware's
+% own error table, which \screen (also used for arbitrary display values, not
+% only quoted firmware text) is not fit for.
+\newcommand{\msg}[1]{\screen{#1}}
+
+% \seq{keystrokes}{result}   a keystroke line and what it leaves on the display
+% \keys{keystrokes}          a keystroke line with nothing to show for it yet
+% Both wrap at the gaps between keys when the sequence runs long.
+\newcommand{\seq}[2]{\par\smallskip\noindent\hspace*{1.2em}%
+  \begin{minipage}{\dimexpr\linewidth-1.2em\relax}\raggedright
+  #1\quad\raisebox{0.15ex}{$\rightarrow$}\quad\screen{#2}%
+  \end{minipage}\par\smallskip}
+\newcommand{\keys}[1]{\par\smallskip\noindent\hspace*{1.2em}%
+  \begin{minipage}{\dimexpr\linewidth-1.2em\relax}\raggedright #1%
+  \end{minipage}\par\smallskip}
+
+% \prog{line\\line\\line}   a multi-line listing in the display face: a program, a matrix, a screenful
+\newcommand{\prog}[1]{\par\smallskip\noindent\hspace*{1.2em}%
+  \tikz{\node[draw=keyink!55, line width=0.5pt, rounded corners=1pt, fill=lcdbg,
+  inner xsep=7pt, inner ysep=5pt, font=\ttfamily\footnotesize, align=left] {#1};}\par\smallskip}
+
+% \begin{keying} \step{keys}{what they accomplish} ... \end{keying}
+% A keystroke sequence too long to read as prose: one action per row, the keys on the left, what
+% they accomplish on the right. \keys stays right for a few keystrokes inside a sentence; this
+% block is for keying in a whole program or a long setup, where inline keycaps clutter the
+% paragraph. The right column is set small and soft so the keys stay the thing being read.
+\newenvironment{keying}{%
+  \par\medskip\needspace{3\baselineskip}\noindent\hspace*{1.2em}%
+  \begin{minipage}{\dimexpr\linewidth-1.2em\relax}
+  \begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.46\linewidth}@{\hspace{1em}}>{\raggedright\arraybackslash}p{0.48\linewidth}@{}}
+}{%
+  \end{tabular}\end{minipage}\par\medskip}
+\newcommand{\step}[2]{#1 & {\color{soft}\small #2} \\[3pt]}
+
+% ---------------------------------------------------------------------------------------------------
+% Screen captures
+%
+% Every capture in a note is a real capture from the simulator, driven by the same keystrokes the note
+% prints, started with --reset so it reproduces on any machine. Record the recipe in screens/scripts.
+%
+% The frame is a hairline, the same weight as everything else that is not a table rule, and the
+% picture and its caption travel in one minipage so a page break cannot separate them.
+% ---------------------------------------------------------------------------------------------------
+\newlength{\shotwidth}\setlength{\shotwidth}{0.58\textwidth}
+% \shot[width]{file}{caption}   a capture with a caption, centred, not floating
+\newcommand{\shot}[3][\shotwidth]{\par\medskip
+  \begin{center}%
+  \begin{minipage}{\dimexpr#1+0.8pt\relax}\centering
+  \setlength{\fboxsep}{0pt}\setlength{\fboxrule}{0.4pt}%
+  {\color{keyink!45}\fbox{\includegraphics[width=#1]{screens/#2}}}\\[5pt]%
+  {\fontsize{8.6}{11}\selectfont\color{soft}\raggedright #3\par}%
+  \end{minipage}%
+  \end{center}\par\medskip}
+% \shotpair{left}{right}{caption}   two captures side by side, for a before and after.
+% Each lands at half the measure, so a pair compares the shape of two screens rather than their labels.
+\newcommand{\shotpair}[3]{\par\medskip
+  \begin{center}%
+  \begin{minipage}{\textwidth}\centering
+  \setlength{\fboxsep}{0pt}\setlength{\fboxrule}{0.4pt}%
+  {\color{keyink!45}\fbox{\includegraphics[width=0.48\textwidth]{screens/#1}}}\hspace{1.5mm}%
+  {\color{keyink!45}\fbox{\includegraphics[width=0.48\textwidth]{screens/#2}}}\\[5pt]%
+  {\fontsize{8.6}{11}\selectfont\color{soft}\raggedright #3\par}%
+  \end{minipage}%
+  \end{center}\par\medskip}
+% \shotfig[width]{file}{caption}{label}   the same picture as a numbered float, for one you cross-refer to
+\newcommand{\shotfig}[4][0.62\textwidth]{%
+  \begin{figure}[ht]\centering
+  \setlength{\fboxsep}{0pt}\setlength{\fboxrule}{0.4pt}%
+  {\color{keyink!45}\fbox{\includegraphics[width=#1]{screens/#2}}}
+  \caption{#3}\label{#4}
+  \end{figure}}
+
+% ---------------------------------------------------------------------------------------------------
+% Callout blocks
+%
+% note      an aside a reader can skip without losing the thread
+% tip       a shorter route to the same place
+% warning   a trap that will cost the reader an hour
+%
+% Three is the whole set on purpose. A page with six kinds of coloured box has none. Behaviour that
+% differs between the simulator, the DM42, the DM42n and the R47 is a trap like any other, so it goes
+% in a warning; say which build in the first sentence.
+%
+% Unfilled, per rule 2, and bounded on the left only: a rule and a letterspaced title are enough to
+% set a paragraph apart, and they leave the page quieter than a shaded panel does. Only the warning
+% spends the accent, because only the warning is a safety signal.
+% ---------------------------------------------------------------------------------------------------
+% frame hidden, then one borderline: tcolorbox will not draw a top, right or bottom rule at all, which
+% a boxrule=0pt with an explicit leftrule still leaves a trace of.
+\tcbset{c47callout/.style={
+  enhanced, breakable, sharp corners, frame hidden, colback=white, colbacktitle=white,
+  borderline west={1.6pt}{0pt}{keyink},
+  boxsep=0pt, left=9pt, right=0pt, top=2pt, bottom=3pt,
+  before skip=11pt, after skip=11pt,
+  fonttitle=\sffamily\bfseries\fontsize{7.6}{9}\selectfont, coltitle=keyink,
+  attach title to upper=\par\nobreak\vspace{1.5pt}}}
+
+\newtcolorbox{note}[1][]{c47callout, title={\lsc{Note}}, #1}
+\newtcolorbox{tip}[1][]{c47callout, title={\lsc{Tip}}, #1}
+\newtcolorbox{warning}[1][]{c47callout, coltitle=warnink,
+  borderline west={1.6pt}{0pt}{warnink}, title={\lsc{Warning}}, #1}
+
+% ---------------------------------------------------------------------------------------------------
+% Technical note
+%
+% \technicalnotehead{NNN}     the fixed opening of a TechnicalNote.ltx, before \tableofcontents
+%
+% A note may keep a TechnicalNote.ltx beside its .ltx: the working material behind the note, in the
+% same format, built with the same command, and never copied to docs/appnotes. Everything a user needs
+% in order to learn or operate the feature belongs in the note itself; the technical note is where the
+% rest goes, so that the note can be short and the detail is not lost. The head says so in the same
+% words every time, so a reader landing on the file knows at once what it is and what it is not.
+% ---------------------------------------------------------------------------------------------------
+\newcommand{\technicalnotehead}[1]{%
+  \begin{warning}[title={\lsc{Technical note}}]
+    This file is the technical companion to application note AN#1, and it is not part of it.  It is
+    machine-generated working material: the reasoning, measurements and checks behind the note, kept
+    as a record, checked for the facts it states but not edited for reading.  Everything a user needs
+    in order to learn or operate the feature is in the application note.  Nothing here is required to
+    use the calculator.
+  \end{warning}}
+
+% ---------------------------------------------------------------------------------------------------
+% Listing styles
+%
+% c47text   a plain-text excerpt: a state file, a t47 script, a menu capture
+% c47code   C source from the firmware
+%
+% Unfilled and closed top and bottom by the same hairline a table uses, so a listing is read as a
+% tabulated block rather than as a shaded panel. Per rule 2 the fill is reserved for \screen and
+% \prog, which is what keeps a quotation of the calculator distinguishable from a quotation of a file.
+% ---------------------------------------------------------------------------------------------------
+\lstdefinestyle{c47text}{
+  basicstyle=\ttfamily\small, mathescape, breaklines=true, breakindent=0pt,
+  breakautoindent=false, columns=fullflexible, keepspaces=true,
+  backgroundcolor=\color{white}, frame=lines, framerule=0.4pt,
+  rulecolor=\color{keyink!35}, xleftmargin=1.2em, framexleftmargin=1.2em,
+  framexrightmargin=0pt, aboveskip=11pt, belowskip=11pt}
+\lstdefinestyle{c47code}{
+  style=c47text, language=C, showstringspaces=false,
+  keywordstyle=\bfseries, commentstyle=\color{soft}\itshape,
+  stringstyle=\color{soft}, numbers=left, numberstyle=\tiny\color{soft},
+  numbersep=9pt}
+\lstdefinestyle{c47inline}{basicstyle=\ttfamily\small, columns=fullflexible, keepspaces=true,
+  breaklines=false, backgroundcolor=\color{white}, frame=none}
+\lstset{style=c47text}
+
+% \lit|literal text|   an inline literal, for a macro name or a fragment of a file format
+\newcommand{\lit}{\lstinline[style=c47inline]}
+
+% ---------------------------------------------------------------------------------------------------
+% Charts
+%
+% WHY THERE IS ALMOST NO COLOUR HERE. A categorical palette has to clear four checks at once: a chroma
+% floor, a lightness band, a contrast floor against the paper, and a separation floor of dE >= 15 in
+% normal vision and >= 8 under simulated protanopia and deuteranopia, measured pairwise. Rule 1 has
+% already spent orange on the f shift and blue on the g shift, and warnink has spent red. Testing the
+% remaining hue space against those three reserved inks:
+%
+%   violet #8A5CC7  collapses against gcol   dE 3.4 (protan)   -- unusable
+%   ochre  #8A6B00  collapses against warnink dE 2.5 (deutan)  -- unusable
+%   teal   #00918A  fails the chroma floor at C 0.089          -- shows as grey
+%   teal   #00A099  clears warnink, fcol and gcol on all pairs -- THE ONE THAT PASSES
+%
+% So a chart gets one hue, and identity for a second or third series comes from dash pattern and
+% marker instead. That is the right answer for a note that will be printed and photocopied anyway,
+% and it is why the line styles below run A, B, C rather than by colour.
+%
+% Magnitude is the grey ramp seq1..seq5, which passes the ordinal checks: monotone lightness, adjacent
+% dL >= 0.06, and a light end still clearing 2:1 against white.
+%
+% NEVER a second y axis. Two measures of different scale are two charts, or one indexed to a base.
+% ---------------------------------------------------------------------------------------------------
+\pgfplotsset{canaxis/.style={
+  width=0.80\textwidth, height=0.40\textwidth,
+  font=\fontsize{8}{10}\selectfont,
+  axis lines=left,
+  axis line style={draw=keyink!45, line width=0.4pt, -},
+  tick align=outside,
+  xtick style={draw=keyink!45, line width=0.4pt},
+  ytick style={draw=keyink!45, line width=0.4pt},
+  every tick label/.append style={color=soft},
+  label style={color=soft, font=\fontsize{8}{10}\selectfont},
+  title style={color=keyink, font=\bfseries\fontsize{8}{10}\selectfont},
+  ymajorgrids=true, xmajorgrids=false,
+  grid style={draw=keyink!15, line width=0.4pt},
+  legend style={draw=none, fill=none, font=\fontsize{7.6}{9.5}\selectfont,
+                text=keyink, cells={anchor=west}, at={(0.5,-0.26)}, anchor=north,
+                legend columns=-1, column sep=1.2em},
+  legend cell align=left,
+  clip mode=individual}}
+
+% Series identity: A solid, B dashed, C dotted, in that fixed order, never cycled. A fourth series is
+% not a fourth dash pattern; it is a second chart or a small multiple.
+\pgfplotsset{canA/.style={line width=0.9pt, color=keyink, mark=none}}
+\pgfplotsset{canB/.style={line width=0.9pt, color=keyink, mark=none,
+  dash pattern=on 3.2pt off 2.2pt}}
+\pgfplotsset{canC/.style={line width=0.9pt, color=keyink, mark=none,
+  dash pattern=on 0.6pt off 1.8pt}}
+% The one hue, for the single series that is the point of the chart
+\pgfplotsset{canaccent/.style={line width=1.1pt, color=chartink, mark=none}}
+% Measured points, as against a fitted line
+\pgfplotsset{canpoints/.style={only marks, mark=*, mark size=1.7pt, color=keyink}}
+\pgfplotsset{canpointsB/.style={only marks, mark=square*, mark size=1.5pt, color=keyink}}
+% Magnitude bars. canemph is the one bar under discussion; canrest is its context.
+\pgfplotsset{canbars/.style={xbar, bar width=7pt, draw=none,
+  y axis line style={draw=none}, ytick style={draw=none},
+  xmajorgrids=true, ymajorgrids=false,
+  nodes near coords, every node near coord/.append style={
+    color=soft, font=\fontsize{7.2}{8}\selectfont, anchor=west, /pgf/number format/fixed}}}
+\pgfplotsset{canemph/.style={fill=keyink}}
+\pgfplotsset{canrest/.style={fill=seq4}}
+
+% \begin{nchart}{caption}{label} ... \end{nchart}   a chart as a numbered float, caption below
+\newenvironment{nchart}[2]{%
+  \gdef\can@chartcap{#1}\gdef\can@chartlab{#2}%
+  \begin{figure}[ht]\centering}
+  {\caption{\can@chartcap}\label{\can@chartlab}\end{figure}}
+
+% ---------------------------------------------------------------------------------------------------
+% Semantic markup -- now in c47names.sty
+%
+% \cmd, \vr, \reg, \file, \menu, \HW and \TODO used to be defined here. They moved to c47names.sty so
+% that the owner's manual at https://gitlab.com/h2x/c47-wiki and these notes stop maintaining two
+% drifting copies of the same vocabulary. Read that file: it documents every macro, and why each one
+% is shaped the way it is.
+%
+% Nothing an author types changes. \cmd{SLVP}, \vr{U.TAB}, \reg{X}, \file{src/testSuite/tests},
+% \menu{UNCT}, \HW{...} and \TODO{...} all still work, with the same arguments. The package adds
+% \cmdi, \cmdmenu, \cmdmenui, \menuat, \flag and \ann, which the manual needed and
+% these notes may now use. The one visible difference is that \menu{UNCT} now prints [UNCT]; see the
+% \menu commentary in c47names.sty, which also gives the one-line renewcommand that reverses it.
+%
+% Required AFTER the palette and \mkey above, though c47names defers its own fallbacks to
+% \AtBeginDocument so the order is not load-bearing.
+% ---------------------------------------------------------------------------------------------------
+\RequirePackage{c47names}
+
+% The face calculator text is printed in. c47names.sty declares what \cmd, \menu and \vr MEAN and sets
+% them in \texttt; the face is this file's decision, per that package's rule 2. A command name, a menu
+% name and a variable name are all strings the calculator itself draws, so they are drawn in the font the
+% firmware draws them with, and so is a key cap and a \screen line. \prog keeps the mono face: it quotes a
+% rejig listing, which spells the same names in ordinary Unicode. c47keys.sty gives that distinction in full.
+\newcommand{\ctext}[1]{{\ckeyfont #1}}
+% \entry{150}   a literal the reader keys in: a number, a variable name, a value read back.
+% It is calculator text, so it takes the calculator face, and it is not a key, so it takes no box.
+% \entry{150}\quad\cmdmenu{ENTER}\quad\entry{45} shows two literals with a key between them.
+\newcommand{\entry}[1]{\ctext{#1}}
+\renewcommand{\cmdi}[2]{\cnameindexcmd{#1}\ctext{#2}}
+% \menu names a menu in prose. Two renderings, and the package option picks which:
+%   default    [FINPREF]        the manual's convention, brackets to separate a menu from a command
+%   revmenu    a reverse badge  the display's own convention, which the soft-key captures show
+% Either way \rmenu is available directly, for a place that needs the badge under either option.
+\ifcan@revmenu
+  \renewcommand{\menu}[1]{\rmenu{#1}}
+\else
+  \renewcommand{\menu}[1]{\ctext{[#1]}}
+\fi
+\renewcommand{\menuat}[2]{\ctext{[#1]\,#2}}
+\renewcommand{\vr}[1]{\ctext{#1}}
+
+% ---------------------------------------------------------------------------------------------------
+% Key legend spellings
+%
+% The legends that need a glyph from the calculator font are named in c47keys.sty rather than typed
+% here. The two maps below spell 99 legends the same way as each other, so each was written twice, and
+% nine of them were written wrong: an ASCII letter where the firmware has its own glyph. Naming them
+% makes the two maps share one spelling, and lets a note or the manual name the same legend in prose.
+% ---------------------------------------------------------------------------------------------------
+\RequirePackage{c47keys}
+
+% ---------------------------------------------------------------------------------------------------
+% Front matter
+%
+% The four macros below are set in the preamble. \notehead prints the masthead from them, and the
+% running heads take the same values.
+% ---------------------------------------------------------------------------------------------------
+\newcommand{\can@number}{000}
+\newcommand{\can@short}{Untitled}
+\newcommand{\can@date}{}
+\newcommand{\can@title}{Untitled}
+\newcommand{\notenumber}[1]{\renewcommand{\can@number}{#1}}
+\newcommand{\noteshorttitle}[1]{\renewcommand{\can@short}{#1}}
+\newcommand{\notedate}[1]{\renewcommand{\can@date}{#1}}
+\newcommand{\notetitle}[1]{\renewcommand{\can@title}{#1}}
+% There is no byline here. The author is named once, in \authorblock at the back, beside the
+% colophon. A second name under the title repeats it.
+
+% The running heads are letterspaced and set in the quiet ink, with one hairline under the header and
+% none under the footer. The page number is the only part of the furniture printed in full ink.
+% Prose furniture is set in the grotesque and letterspaced. Anything machine-readable, a note number,
+% a date or a page count, is set in the display face, so a value and a word are never in one face.
+\fancyhf{}
+\newcommand{\can@furniture}{\fontsize{7.4}{9}\selectfont\color{soft}}
+\newcommand{\can@meta}{\ttfamily\fontsize{7.8}{9}\selectfont\color{soft}}
+\fancyhead[L]{{\can@meta C47/R47~\can@number}}
+\fancyhead[C]{{\can@furniture\lsc{\can@short}}}
+\fancyhead[R]{{\can@meta \can@date}}
+\fancyfoot[R]{{\can@meta\textcolor{keyink}{\textbf{\thepage}}/\pageref{LastPage}}}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0pt}
+\let\can@headrule\headrule
+\renewcommand{\headrule}{{\color{keyink!25}\can@headrule}}
+\pagestyle{fancy}
+
+% The masthead page prints no running head, because the masthead already names the note and the date.
+% The footer is unchanged, so the page numbering runs the same on every page.
+\fancypagestyle{canfirst}{%
+  \fancyhf{}%
+  \fancyfoot[R]{{\can@meta\textcolor{keyink}{\textbf{\thepage}}/\pageref{LastPage}}}%
+  \renewcommand{\headrulewidth}{0pt}%
+  \renewcommand{\footrulewidth}{0pt}}
+
+% \notehead   the masthead: a datasheet header, flush left, closed by the one 1pt rule in the design.
+%             The licence identifier comes above that rule, so nothing is printed after it.
+\newcommand{\notehead}{%
+  \thispagestyle{canfirst}%
+  \noindent\begin{minipage}{\textwidth}
+    {\can@furniture\lsc{C47/R47 Application Note}}\enspace{\can@meta\can@number}\hfill
+    {\can@meta\can@date}\par
+    \vspace{2pt}
+    {\color{keyink!25}\rule{\textwidth}{0.4pt}}\par
+    \vspace{9pt}
+    {\fontsize{21}{24}\selectfont\bfseries\color{keyink}\can@title}\par
+    \vspace{6pt}
+    {\can@meta GFDL-1.3-or-later}\par
+    \vspace{4pt}
+    {\color{keyink}\rule{\textwidth}{1pt}}\par
+  \end{minipage}\par
+  \vspace{1.6em}}
+
+% Revision history. One \revision per line, newest last. A longtable, because the history only grows:
+% past one page it breaks and repeats the head, where a tabular ran off the bottom of the page. The
+% description column takes the rest of the measure, as every other table does, so the block stays short.
+\newlength{\revwidth}
+\setlength{\revwidth}{87pt}% the Rev and Date columns plus the two column gaps, measured
+\newenvironment{revisions}{%
+  \par\medskip\needspace{4\baselineskip}%
+  \small
+  \begin{longtable}{@{}l l >{\raggedright\arraybackslash}p{\dimexpr\textwidth-\revwidth\relax}@{}}
+  \caption{The revision history of this note.}\label{tab:revisions} \\
+  \toprule
+  \hd{Rev} & \hd{Date} & \hd{Description} \\
+  \midrule
+  \endfirsthead
+  \toprule
+  \hd{Rev} & \hd{Date} & \hd{Description} \\
+  \midrule
+  \endhead
+  \bottomrule
+  \endlastfoot
+}{%
+  \end{longtable}\par\medskip}
+\newcommand{\revision}[3]{#1 & #2 & #3 \\}
+
+% ---------------------------------------------------------------------------------------------------
+% Back matter
+% ---------------------------------------------------------------------------------------------------
+% \colophon{firmware version}   what built the document, on its own page
+%
+% A note that promises its captures reproduce has to say what they reproduce against. This is where
+% that promise is recorded, along with the faces and the toolchain.
+\newcommand{\colophon}[1]{%
+  \clearpage
+  \section*{Colophon}\phantomsection\label{colophon}
+  \begin{center}\small
+  \begin{tabular}{@{}l >{\raggedright\arraybackslash}p{0.60\textwidth}@{}}
+  \toprule
+  Body and headings & TeX Gyre Heros, the metric-compatible Helvetica from TeX Live \\
+  Mathematics       & New Computer Modern Sans Math, from TeX Live \\
+  Display face      & JuliaMono, from \href{https://juliamono.netlify.app}{juliamono.netlify.app} \\
+  \addlinespace
+  Typeset with      & \texttt{lualatex}, TeX Live 2025 \\
+  Design language   & \texttt{c47appnote} v1.2, \file{docs/appnotes/sources/style} \\
+  Charts            & \texttt{pgfplots}, one hue and the grey magnitude ramp \\
+  \addlinespace
+  Screen captures   & the GTK simulator at \texttt{-{}-reset}, upscaled 3$\times$ with a point filter \\
+  Written against   & firmware \texttt{#1} \\
+  \bottomrule
+  \end{tabular}\end{center}}
+
+% \authorblock{name}{site}{email}                                        one author
+% \authors{\contributor{name}{site}{email}{what they wrote} ...}         two or more
+%
+% Site and email are each optional in both forms. Leave one or both empty and the block prints what it
+% was given: an author who has published neither is named and nothing more, which is how AN0023
+% credits its author. Never fill either field in on an author's behalf.
+%
+% A note with more than one contributor uses \authors, and every contributor gets a line saying which
+% part is theirs. Attribution that does not say who wrote what is not attribution. A published PDF
+% that bundles an annex has more than one author even when the .ltx has one, so the credit here and
+% the initials in the filename have to agree; AN0032 gives the filename rule.
+\ExplSyntaxOn
+\NewDocumentCommand \canauthorline { m m m }
+  {
+    \tl_if_blank:nTF {#2} { #1 } { \href {#2} {#1} }
+    \tl_if_blank:nF {#3} { ,~\href { mailto:#3 } {#3} }
+  }
+\ExplSyntaxOff
+
+% The 1pt rule that opens the block, and the licence that closes it. Both forms share them, so the
+% two never drift apart.
+\newcommand{\can@authoropen}{%
+  \par\bigskip
+  \noindent{\color{keyink}\rule{\textwidth}{1pt}}\par
+  \vspace{5pt}}
+\newcommand{\can@authorclose}{%
+  \vspace{6pt}
+  \noindent{\color{soft}\fontsize{8}{10.5}\selectfont
+  Copyright (C) 2026 The C47 Development Team. Permission is granted to copy, distribute and/or modify
+  this document under the terms of the GNU Free Documentation License, Version 1.3 or any later version
+  published by the Free Software Foundation; with no Invariant Sections, no Front-Cover Texts, and no
+  Back-Cover Texts. A copy of the license can be downloaded from gnu.org.\par}}
+\newcommand{\can@authorlabel}[1]{%
+  \noindent{\fontsize{7.4}{9}\selectfont\color{soft}\lsc{#1}}}
+
+\newcommand{\authorblock}[3]{%
+  \can@authoropen
+  \can@authorlabel{Author}\quad
+  \canauthorline{#1}{#2}{#3}\par
+  \can@authorclose}
+
+% \contributor belongs inside \authors, one per line, in the order the work appears in the document.
+% Two boxes rather than a tabular: \makebox sits on the running baseline and \parbox[t] puts its first
+% line on the same one, so the name and what it is credited with start level however long either runs.
+\newlength{\can@namewidth}\setlength{\can@namewidth}{0.44\textwidth}
+\newcommand{\contributor}[4]{%
+  \par\noindent
+  \makebox[\can@namewidth][l]{\canauthorline{#1}{#2}{#3}}%
+  {\color{soft}\parbox[t]{\dimexpr\textwidth-\can@namewidth\relax}{\raggedright #4}}%
+  \par\smallskip}
+\newcommand{\authors}[1]{%
+  \can@authoropen
+  \can@authorlabel{Authors}\par
+  \vspace{5pt}
+  #1
+  \can@authorclose}
+
+% ---------------------------------------------------------------------------------------------------
+% Keyboard maps
+%
+% \kc{x}{y}{w}{f}{primary}{g}   one key, positioned in millimetres
+% \shiftcell{x}{y}{w}{label}    a key with no shifted functions of its own
+% \ckeyboard  \rkeyboard        the whole map, ready to drop on a page
+% \keyboardappendix             both maps, each on its own page, labelled fig:ckbd and fig:rkbd
+% ---------------------------------------------------------------------------------------------------
+% The key legends are set at twice the size the first draft used, 18pt on the key and 12.6pt for the
+% f and g labels.
+%
+% x² is drawn as \klXSQ, the superscript 2 at U+2162. c47keys.sty gives the reason. The \prog and
+% \screen boxes are set in JuliaMono and write x² with U+00B2, which the calculator font does not have,
+% so one key is spelled two ways in a note.
+%
+% \kbnarrow narrows the drawing. Every key width and every x coordinate is multiplied by it, and the row
+% pitch and the key height are left alone, so the keys stop being wide and squat and the whole
+% picture loses the same fraction of its width. \resizebox takes the same fraction of the text
+% width, so narrowing the drawing does not magnify what is inside it.
+\newcommand{\kbnarrow}{0.666}
+% The legends are twice the size they were, so the band between two key rows now has to contain two
+% lines of 12.6pt rather than two of 6.3pt. \kbtall opens the row pitch by the same measure, which
+% keeps a clear gap between one key's g label and the next key's f label. There is page height for
+% it: the drawing still finishes well inside the text block.
+\newcommand{\kbtall}{1.15}
+\newlength{\kbw}
+\newlength{\kbxp}
+\newlength{\kbyp}
+\tikzset{kbcell/.style={draw=keyink, line width=0.6pt, rounded corners=1pt, fill=white,
+  minimum height=8mm, inner sep=1pt, font=\ckeyfont\fontsize{18}{20}\selectfont, text=keyink}}
+\newcommand{\kc}[6]{%
+  \setlength{\kbw}{#3mm}\setlength{\kbw}{\kbnarrow\kbw}%
+  \setlength{\kbxp}{#1mm}\setlength{\kbxp}{\kbnarrow\kbxp}%
+  \setlength{\kbyp}{#2mm}\setlength{\kbyp}{\kbtall\kbyp}%
+  \node[kbcell, minimum width=\kbw] at (\kbxp,\kbyp) {#5};%
+  \node[font=\ckeyfont\fontsize{12.6}{14}\selectfont, text=fcol, anchor=south] at (\kbxp,\kbyp+5.1mm) {#4};%
+  \node[font=\ckeyfont\fontsize{12.6}{14}\selectfont, text=gcol, anchor=north] at (\kbxp,\kbyp-5.1mm) {#6};}
+\newcommand{\shiftcell}[4]{%
+  \setlength{\kbw}{#3mm}\setlength{\kbw}{\kbnarrow\kbw}%
+  \setlength{\kbxp}{#1mm}\setlength{\kbxp}{\kbnarrow\kbxp}%
+  \setlength{\kbyp}{#2mm}\setlength{\kbyp}{\kbtall\kbyp}%
+  \node[kbcell, minimum width=\kbw] at (\kbxp,\kbyp) {#4};}
+
+\newcommand{\ckeyboard}{%
+\begin{center}\resizebox{\kbnarrow\textwidth}{!}{\begin{tikzpicture}[x=1mm,y=1mm]
+\kc{12}{0}{22}{\klTOI}{\klSIGMAPLUS}{a b/c}
+\kc{36}{0}{22}{\klYX}{1/x}{\#}
+\kc{60}{0}{22}{\klXSQ}{\klSQRT}{.ms}
+\kc{84}{0}{22}{\klTENX}{LOG}{.d}
+\kc{108}{0}{22}{\klEX}{LN}{LBL}
+\kc{132}{0}{22}{\klALPHA}{XEQ}{GTO}
+\kc{12}{-21}{22}{|x|}{STO}{\klANGLE}
+\kc{36}{-21}{22}{\%}{RCL}{\klDPCT}
+\kc{60}{-21}{22}{\klPI}{\klRDOWN}{\klXROOTY}
+\kc{84}{-21}{22}{ASIN}{SIN}{\klI}
+\kc{108}{-21}{22}{ACOS}{COS}{\klTOR}
+\kc{132}{-21}{22}{ATAN}{TAN}{\klTOP}
+\kc{24}{-42}{46}{COMPLEX}{ENTER}{CPX}
+\kc{60}{-42}{22}{LASTx}{\klXEXY}{STK}
+\kc{84}{-42}{22}{MODE}{+/-}{TRG}
+\kc{108}{-42}{22}{DISP}{E}{EXP}
+\kc{132}{-42}{22}{UNDO}{\klBACKSP}{CLR}
+\kc{14.4}{-63}{27}{BST}{\klUP}{REGS}
+\kc{43.2}{-63}{27}{EQN}{7}{HOME}
+\kc{72}{-63}{27}{ADV}{8}{FIN}
+\kc{100.8}{-63}{27}{MATX}{9}{X.FN}
+\kc{129.6}{-63}{27}{STAT}{\klDIV}{PLOT}
+\kc{14.4}{-84}{27}{SST}{\klDOWN}{FLGS}
+\kc{43.2}{-84}{27}{BASE}{4}{BITS}
+\kc{72}{-84}{27}{CONV}{5}{CLK}
+\kc{100.8}{-84}{27}{FLAG}{6}{REAL}
+\kc{129.6}{-84}{27}{PROB}{\klMUL}{INTS}
+\shiftcell{14.4}{-105}{27}{\textcolor{fcol}{f}\,/\,\textcolor{gcol}{g}}
+\kc{43.2}{-105}{27}{ASN}{1}{KEYS}
+\kc{72}{-105}{27}{USER}{2}{\klALPHAFN}
+\kc{100.8}{-105}{27}{P.FN}{3}{LOOP}
+\kc{129.6}{-105}{27}{PRINT}{-}{I/O}
+\kc{14.4}{-126}{27}{OFF}{EXIT}{SNAP}
+\kc{43.2}{-126}{27}{VIEW}{0}{STOPW}
+\kc{72}{-126}{27}{SHOW}{.}{INFO}
+\kc{100.8}{-126}{27}{PRGM}{R/S}{TEST}
+\kc{129.6}{-126}{27}{CAT}{+}{CNST}
+\end{tikzpicture}}\end{center}}
+
+\newcommand{\rkeyboard}{%
+\begin{center}\resizebox{\kbnarrow\textwidth}{!}{\begin{tikzpicture}[x=1mm,y=1mm]
+\kc{12}{0}{22}{\klI}{\klXSQ}{\klTOR}
+\kc{36}{0}{22}{\klICPX}{\klSQRT}{\klTOP}
+\kc{60}{0}{22}{x!}{1/x}{.ms}
+\kc{84}{0}{22}{\klXROOTY}{\klYX}{.d}
+\kc{108}{0}{22}{\klTENX}{LOG}{\klTOI}
+\kc{132}{0}{22}{\klEX}{LN}{\#}
+\kc{12}{-21}{22}{|x|}{STO}{\klANGLE}
+\kc{36}{-21}{22}{\%}{RCL}{\klDPCT}
+\kc{60}{-21}{22}{\klPI}{\klRDOWN}{\klRUP}
+\kc{84}{-21}{22}{USER}{DRG}{ASN}
+\shiftcell{108}{-21}{22}{\textcolor{fcol}{f}}
+\shiftcell{132}{-21}{22}{\textcolor{gcol}{g}}
+\kc{24}{-42}{46}{COMPLEX}{ENTER}{CPX}
+\kc{60}{-42}{22}{LASTx}{\klXEXY}{STK}
+\kc{84}{-42}{22}{DISP}{CHS}{TRG}
+\kc{108}{-42}{22}{PFX}{EEX}{EXP}
+\kc{132}{-42}{22}{UNDO}{\klBACKSP}{CLR}
+\kc{14.4}{-63}{27}{\klALPHA}{XEQ}{GTO}
+\kc{43.2}{-63}{27}{SIN}{7}{ASIN}
+\kc{72}{-63}{27}{COS}{8}{ACOS}
+\kc{100.8}{-63}{27}{TAN}{9}{ATAN}
+\kc{129.6}{-63}{27}{STAT}{\klDIV}{PLOT}
+\kc{14.4}{-84}{27}{BST}{\klUP}{REGS}
+\kc{43.2}{-84}{27}{BASE}{4}{BITS}
+\kc{72}{-84}{27}{INTS}{5}{REAL}
+\kc{100.8}{-84}{27}{MATX}{6}{X.FN}
+\kc{129.6}{-84}{27}{EQN}{\klMUL}{ADV}
+\kc{14.4}{-105}{27}{SST}{\klDOWN}{FLGS}
+\kc{43.2}{-105}{27}{PREF}{1}{KEYS}
+\kc{72}{-105}{27}{CONV}{2}{CLK}
+\kc{100.8}{-105}{27}{FLAG}{3}{\klALPHAFN}
+\kc{129.6}{-105}{27}{PROB}{-}{FIN}
+\kc{14.4}{-126}{27}{OFF}{EXIT}{INFO}
+\kc{43.2}{-126}{27}{VIEW}{0}{I/O}
+\kc{72}{-126}{27}{SHOW}{.}{a b/c}
+\kc{100.8}{-126}{27}{PRGM}{R/S}{P.FN}
+\kc{129.6}{-126}{27}{CAT}{+}{CNST}
+\end{tikzpicture}}\end{center}}
+
+\newcommand{\keyboardappendix}{%
+  \clearpage
+  \section*{The C47 keyboard}\phantomsection\label{fig:ckbd}
+  {\color{soft}\small Primary function on the key; \textcolor{fcol}{orange = f} (shift once) above;
+  \textcolor{gcol}{blue = g} (shift twice) below.}
+  \vspace{4mm}
+  \ckeyboard
+  \clearpage
+  \section*{The R47 keyboard}\phantomsection\label{fig:rkbd}
+  {\color{soft}\small The R47 has two physical shift keys: a yellow \textcolor{fcol}{f} and a blue
+  \textcolor{gcol}{g}. Primary on the key; f above, g below.}
+  \vspace{4mm}
+  \rkeyboard}
+
+% ---------------------------------------------------------------------------------------------------
+% House defaults
+% ---------------------------------------------------------------------------------------------------
+\hyphenpenalty=1200
+\setcounter{tocdepth}{2}
+
+\RequirePackage[hidelinks]{hyperref}
+
+\endinput

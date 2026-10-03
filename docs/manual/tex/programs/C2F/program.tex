@@ -1,0 +1,24 @@
+LBL ‘C2F’ \\
+\rpntab LocR 02 \\
+\rpntab ; stash the prompt in R.00, then show it \\
+\rpntab ‘Temp °C? ’ \\
+\rpntab STO R.00 \\
+\rpntab DROP𝑥 \\
+\rpntab PROMPT R.00 \\
+
+\rpntab ; X now holds the user's input; convert \\
+\rpntab 1.8 \\
+\rpntab × \\
+\rpntab 32 \\
+\rpntab + \\
+
+\rpntab ; build "°F = <value>" in R.01, then show \\
+\rpntab ‘°F = ’ \\
+\rpntab 𝑥⇄𝑦 \\
+\rpntab + \\
+\rpntab STO R.01 \\
+\rpntab DROP𝑥 \\
+\rpntab AVIEW R.01 \\
+\rpntab RTN \\
+END \\
+.END.

@@ -11,8 +11,6 @@ static real_t RR, SMI, aa0, aa1, aa2, sa0, sa1; //L.R. variables
 static void drawline(uint16_t selection, real_t *RR, real_t *SMI, real_t *aa0, real_t *aa1, real_t *aa2, real_t *sa0, real_t *sa1);
 
 
-double    graph_dx;
-double    graph_dy;
 bool_t    roundedTicks;
 bool_t    PLOT_AXIS;
 int8_t    PLOT_ZOOM;
@@ -24,6 +22,7 @@ double    tick_int_x;
 double    tick_int_y;
 uint32_t  xzero;
 uint32_t  yzero;
+uint16_t  plotXYn = 0;      // plotXYn: Counter, also boolean enabler;
 
 
 
@@ -35,7 +34,7 @@ void statGraphReset(void){
   clearSystemFlag(FLAG_SHOWX);
   clearSystemFlag(FLAG_PLINE);
   realSetZero(y_min);
-  realCopy(const_1, y_max);
+  realSetOne(y_max);
 }
 
 
@@ -53,6 +52,9 @@ void statGraphReset(void){
     float xf=0;
     real_t xr;
 
+    if(plotXYn) {
+      return (float)(i % plotXYn);                     // count-vs-value: x is the sample index
+    }
     calcRegister_t regStats = regStatsXY;
     if(regStats != INVALID_VARIABLE) {
       real34Matrix_t stats;
@@ -69,6 +71,10 @@ void statGraphReset(void){
 
 
   void grf_x_r(int i, real_t *v) {                   // real_t reader of the stat/draw matrix; the float grf_x stays for float-precision consumers
+    if(plotXYn) {
+      int32ToReal(i % plotXYn, v);                   // count-vs-value: x is the sample index
+      return;
+    }
     calcRegister_t regStats = regStatsXY;
     if(regStats != INVALID_VARIABLE) {
       real34Matrix_t stats;
@@ -88,7 +94,7 @@ void statGraphReset(void){
       real34Matrix_t stats;
       linkToRealMatrixRegister(regStats, &stats);
       const uint16_t cols = stats.header.matrixColumns;
-      real34ToReal(&stats.matrixElements[i * cols + 1], v);
+      real34ToReal(&stats.matrixElements[plotXYn ? (i % plotXYn) * cols + i / plotXYn : i * cols + 1], v);   // count-vs-value: the x column for i < N, the y column after
     }
     else {
       realSetZero(v);
@@ -114,7 +120,7 @@ void statGraphReset(void){
       real34Matrix_t stats;
       linkToRealMatrixRegister(regStats, &stats);
       const uint16_t cols = stats.header.matrixColumns;
-      real34ToReal(&stats.matrixElements[i * cols + 1], &yr);
+      real34ToReal(&stats.matrixElements[plotXYn ? (i % plotXYn) * cols + i / plotXYn : i * cols + 1], &yr);   // count-vs-value: the x column for i < N, the y column after
       realToFloat(&yr, &yf);
     }
     else {
@@ -822,7 +828,7 @@ double auto_tick(double tick_int_f) {
     tick_int_f *= tick_int_f_mult;
 
     //printf("tick2 %f\n",tick_int_f);
-  #endif // !OPTION_GRAPHICS
+  #endif // OPTION_GRAPHICS
 
 return tick_int_f;
 }
@@ -830,28 +836,15 @@ return tick_int_f;
 
 void graph_axis (void){
 #if defined(OPTION_GRAPHICS)
-    graph_dx = 0; //XXX override manual setting from GRAPH to auto, temporarily. Can program these to fixed values.
-    graph_dy = 0;
-
     real_t w;
     double wd;
-    if(graph_dx == 0) {
-      realSubtract(x_max, x_min, &w, &ctxtReal39);   // w = x_max - x_min
-      realToDouble(&w, &wd);
-      tick_int_x = auto_tick(wd/20.0);               // tick_int_x = auto_tick((x_max - x_min) / 20)
-    }
-    else {
-      tick_int_x = graph_dx;
-    }
+    realSubtract(x_max, x_min, &w, &ctxtReal39);   // w = x_max - x_min
+    realToDouble(&w, &wd);
+    tick_int_x = auto_tick(wd/20.0);               // tick_int_x = auto_tick((x_max - x_min) / 20)
 
-    if(graph_dy == 0) {
-      realSubtract(y_max, y_min, &w, &ctxtReal39);   // w = y_max - y_min
-      realToDouble(&w, &wd);
-      tick_int_y = auto_tick(wd/20.0);               // tick_int_y = auto_tick((y_max - y_min) / 20)
-    }
-    else {
-      tick_int_y = graph_dy;
-    }
+    realSubtract(y_max, y_min, &w, &ctxtReal39);   // w = y_max - y_min
+    realToDouble(&w, &wd);
+    tick_int_y = auto_tick(wd/20.0);               // tick_int_y = auto_tick((y_max - y_min) / 20)
 
     #if defined(STATDEBUG)
      printf("TICKS X=%f Y=%f\n", tick_int_x, tick_int_y);
@@ -1019,6 +1012,28 @@ char * smallE(char *output, const char * ss) {
   }
 
 
+  // On a narrow key the radix mark of 1.2E6 is the one glyph that will not fit. The same number with the mantissa digits shifted left and the exponent taken down by the
+  // same count needs no mark: 12E5. Second choice only, tried after the marked form has been refused, so a key with room for 1.2E6 still draws it.
+  static void dropRadixMark(char* str) {
+    char* decimal_pos = strchr(str, '.');
+    char* e_pos       = decimal_pos ? strchr(decimal_pos, 'E') : NULL;
+    if(e_pos == NULL || e_pos == decimal_pos + 1) {
+      return;
+    }
+    const int shift    = (int)(e_pos - decimal_pos) - 1;                                    // the digits that stood after the mark, and how far the exponent comes down
+    const int exponent = atoi(e_pos + 1) - shift;
+    const int left     = (int)(decimal_pos - str);
+    char      mantissa[40];
+    if(exponent == 0 || left + shift >= (int)sizeof(mantissa)) {
+      return;                                                                               // 12E0 says nothing a plain 12 does not
+    }
+    memcpy(mantissa, str, left);
+    memcpy(mantissa + left, decimal_pos + 1, shift);
+    mantissa[left + shift] = 0;
+    sprintf(str, "%sE%d", mantissa, exponent);
+  }
+
+
 //success flag set if convertion was done and maxwidth is NOT overreached. Additionally ?? is output when no conversion is done.
 char* formatDoubleWidth(real34_t *real34, int digits, char* itemName, bool_t* success, int actual_max_width, char* buf, int digitswidthLimit) {
     uint8_t savedDisplayFormatDigits = displayFormatDigits;
@@ -1048,15 +1063,21 @@ char* formatDoubleWidth(real34_t *real34, int digits, char* itemName, bool_t* su
       goto done;
     }
     realLog10(&real, &reall10, &ctxtReal39);
-    if(realToInt32C47(&reall10, NULL) < digits) {
-      displayFormat = DF_SF;
-      displayFormatDigits = digits;
-    }
-    else {
-      displayFormat = DF_FIX;
-      displayFormatDigits = 0;
-    }
+    const int32_t exp10 = realToInt32C47(&reall10, NULL);
     for(int ddd = 8; ddd >= 2; ddd--) {
+      if(exp10 < digits) {                                                       // the integer part fits the significant count, so SIG runs the whole ladder here
+        displayFormat = DF_SF;                                                   // and ends on one digit at ddd 2, the same floor the SCI arm below has
+        displayFormatDigits = min(digits, ddd - 2);
+      }
+      else if(exp10 < ddd) {
+        displayFormat = DF_FIX;                                                  // the whole integer fits in ddd digits, so it is written out with no ten exponent
+        displayFormatDigits = 0;
+      }
+      else {                                                                     // ddd digits cannot hold the number, so real34ToDisplayString2 leaves its FIX block and
+        displayFormat = DF_SF;                                                   // prints the SCI form, whose mantissa length is displayFormatDigits. FIX has no
+        displayFormatDigits = min(digits, ddd - 2);                              // such count, and its 0 gave that form one digit: 1234567 as 1E6. SF is the mode that
+      }                                                                          // holds one. The ladder ends on that same single digit at ddd 2, so nothing that used
+                                                                                 // to fit stops fitting
       updateDisplayValueX = true;
       displayValueX[0] = 0;
       real34ToDisplayString(real34, amNone, buf, &standardFont, digitswidthLimit == 0 ? 60 : digitswidthLimit, ddd, LIMITEXP, !FRONTSPACE, NOIRFRAC);
@@ -1064,6 +1085,11 @@ char* formatDoubleWidth(real34_t *real34, int digits, char* itemName, bool_t* su
       strcpy(buf, displayValueX);
       cleanupTrailingZeros(buf);
 
+      if(checkWidthWithPrefix(itemName, buf, actual_max_width)) {
+         *success = false;
+         goto done;
+      }
+      dropRadixMark(buf);                                                        // the marked form was refused, so offer the same digits without the mark
       if(checkWidthWithPrefix(itemName, buf, actual_max_width)) {
          *success = false;
          goto done;
@@ -1528,7 +1554,7 @@ currentKeyCode = 255;
   }
   else {
     calcMode = CM_NORMAL;
-    displayCalcErrorMessage(ERROR_NO_SUMMATION_DATA, ERR_REGISTER_LINE, REGISTER_X);
+    displayCalcErrorMessage(ERROR_NO_SUMMATION_DATA, ERR_REGISTER_LINE);
     #if (EXTRA_INFO_ON_CALC_ERROR == 1)
       sprintf(errorMessage, "There is no statistical data available!");
       moreInfoOnError("In function graphPlotstat:", errorMessage, NULL, NULL);
@@ -1539,7 +1565,7 @@ currentKeyCode = 255;
 
   scalePlusInfinity:
   calcMode = CM_NORMAL;
-  displayCalcErrorMessage(ERROR_OVERFLOW_PLUS_INF, ERR_REGISTER_LINE, REGISTER_X);
+  displayCalcErrorMessage(ERROR_OVERFLOW_PLUS_INF, ERR_REGISTER_LINE);
   #if (EXTRA_INFO_ON_CALC_ERROR == 1)
     sprintf(errorMessage, "Plus Infinity encountered!");
     moreInfoOnError("In function graphPlotstat:", errorMessage, NULL, NULL);
@@ -1548,7 +1574,7 @@ currentKeyCode = 255;
 
   scaleMinusInfinity:
   calcMode = CM_NORMAL;
-  displayCalcErrorMessage(ERROR_OVERFLOW_MINUS_INF, ERR_REGISTER_LINE, REGISTER_X);
+  displayCalcErrorMessage(ERROR_OVERFLOW_MINUS_INF, ERR_REGISTER_LINE);
   #if (EXTRA_INFO_ON_CALC_ERROR == 1)
     sprintf(errorMessage, "Minus Infinity encountered!");
     moreInfoOnError("In function graphPlotstat:", errorMessage, NULL, NULL);
@@ -1711,14 +1737,14 @@ void graphDrawLRline(uint16_t selection) {
             xn = xN;
             #if defined(STATDEBUG_VERBOSE) && defined(PC_BUILD)
               printf("Plotting box to x=%d y=%d\n", xn, yn);
-            #endif // STATDEBUG && PC_BUILD
+            #endif // STATDEBUG_VERBOSE && PC_BUILD
             if(fittedcurveboxes) {
               plotbox(xn, yn);
             }
             if(xo < SCREEN_WIDTH_GRAPH && xo > minN_x && yo < SCREEN_HEIGHT_GRAPH-tol && yo > minN_y) {
               #if defined(STATDEBUG_VERBOSE) && defined(PC_BUILD)
                 printf("Plotting line to x=%d y=%d\n", xn, yn);
-              #endif // STATDEBUG && PC_BUILD
+              #endif // STATDEBUG_VERBOSE && PC_BUILD
               plotline2(xo, yo, xn, yn);
             }
           }
@@ -1889,7 +1915,7 @@ void graphDrawLRline(uint16_t selection) {
         showString("L.R. error", &standardFont, horOffset, Y_POSITION_OF_REGISTER_Z_LINE + autoinc * index++ -7+2 +autoshift, vmNormal, false, false);
     }
   }
-#endif // !OPTION_GRAPHICS
+#endif // OPTION_GRAPHICS
   }
 
 
@@ -2050,7 +2076,7 @@ void fnPlotStat(uint16_t plotMode){
   }
   else {
     calcMode = CM_NORMAL;
-    displayCalcErrorMessage(ERROR_NO_SUMMATION_DATA, ERR_REGISTER_LINE, REGISTER_X);
+    displayCalcErrorMessage(ERROR_NO_SUMMATION_DATA, ERR_REGISTER_LINE);
     #if (EXTRA_INFO_ON_CALC_ERROR == 1)
       sprintf(errorMessage, "There is no statistical/plot data available!");
       moreInfoOnError("In function fnPlotStat:", errorMessage, NULL, NULL);
@@ -2135,7 +2161,7 @@ void fnPlotRegressionLine(uint16_t plotMode){
       break;
     }
   }
-#endif // !OPTION_GRAPHICS
+#endif // OPTION_GRAPHICS
 }
 
 

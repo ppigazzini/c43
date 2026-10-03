@@ -1,0 +1,29 @@
+# Metadata for the C2K program in tex/programs/C2K/program.tex.
+#
+# tex/18-userassign.tex §"Conversion pairs": assigning °C→K and °R→K
+# to two user-menu slots makes the calculator merge them into one
+# Celsius↔Rankine pair. Wrapping each in a one-line program defeats
+# that, because a slot holding a program stores an XEQ of the label,
+# not a conversion.
+#
+# The harness xeq's the label named below, so only C2K is exercised
+# here; R2K is the same shape with the other verb and ships in the
+# same listing because the manual assigns both together.
+
+name = "C2K"
+description = "°C→K and °R→K behind one-line programs, so a user menu holds two one-way keys instead of one merged pair."
+
+[mode]
+drg = "DEG"
+
+[[case]]
+name = "freezing-point"
+stack_in = [0]              # 0 °C
+expect_stack = [273.15]     # K
+tolerance = 1e-28
+
+[[case]]
+name = "boiling-point"
+stack_in = [100]            # 100 °C
+expect_stack = [373.15]     # K
+tolerance = 1e-28

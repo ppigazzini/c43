@@ -7,7 +7,16 @@
 
 #include "c47.h"
 
-#define NUMBER_OF_CORRECT_SIGNIFICANT_DIGITS_EXPECTED 34
+// The floor a real34 comparison must reach, in correct significant digits. It is the
+// value every case gets unless the file lowers it: a build that computes a result at
+// 75 internal digits instead of 159, or through the solver instead of the formula, is
+// still correct but reaches fewer digits, and the case has to say how many.
+//   Acc: <n>   in a file sets the floor for every case that follows
+//   ACC=<n>    on one Out: line sets it for that line only
+#define DEFAULT_CORRECT_SIGNIFICANT_DIGITS 30
+
+int32_t fileSignificantDigits = DEFAULT_CORRECT_SIGNIFICANT_DIGITS; // set by Acc:
+int32_t requiredSignificantDigits = DEFAULT_CORRECT_SIGNIFICANT_DIGITS; // in force for the Out: line being checked
 
 
 extern const int16_t menu_FCNS[];
@@ -19,10 +28,12 @@ extern const int16_t menu_alpha_intl[];
 extern const int16_t menu_REGIST[];
 extern const softmenu_t softmenu[];
 const char *_ioFileNameFromFilePath(ioFilePath_t path); // the suite's own HAL (hal/io.c); no public header declares it
+static uint32_t parseComplexLiteral(char *r, char *real, char *imag, char *angMod, bool_t *polarLiteral); // the In: and Out: Cplx literal, rectangular or polar
 char line[100000], lastInParameters[10000], fileName[1000], *filePath, filePathName[2000], registerExpectedAndValue[2400], realString[2400];
 char testCaseName[1000], testCasePrefix[1000], testCaseSuffix[1000];
 int32_t lineNumber, numTestsFile, numTestsTotal, successfulTests, failedTests;
 int32_t functionIndex, funcType, correctSignificantDigits;
+bool_t reportAccuracy = false; // --report-accuracy: print the digits every comparison reached, so a floor is measured rather than guessed
 bool_t noFailForNow = true; // abortTest counts a failure only while set; starts true so the run's first test can fail
 // Set by every rejection path in functionToCall() and itemToCall(); the Out: handler fails the case, and the next setup line or the end of the file clears it.
 bool_t caseSetupFailed;
@@ -61,8 +72,11 @@ void covLoadStateLongLabel(uint16_t unusedButMandatoryParameter);
 void covIterationTi(uint16_t which);
 void covNamedVariableFold(uint16_t unusedButMandatoryParameter);
 void covStatsRegister(uint16_t unusedButMandatoryParameter);
+void covPolarDisplayCap(uint16_t unusedButMandatoryParameter);
 void covDerivPgm(uint16_t order);
 void covDerivMvarPgm(uint16_t which);
+void covDerivAccPgm(uint16_t which);
+void covDerivUi(uint16_t which);
 void covSolvePgm(uint16_t unusedButMandatoryParameter);
 void covMvarPageNoProgram(uint16_t unusedButMandatoryParameter);
 void covIntegrate(uint16_t which);
@@ -72,6 +86,9 @@ void covMatrixEditorScroll(uint16_t which);
 void covIntegratePgm(uint16_t unusedButMandatoryParameter);
 void covNamedVariableCache(uint16_t unusedButMandatoryParameter);
 void covSumProd(uint16_t which);
+#if defined(OPTION_ALGDEP)
+  void covAlgdep(uint16_t which);
+#endif // OPTION_ALGDEP
 void covISumProd(uint16_t which);
 void covProgramFlow(uint16_t which);
 void covTvm(uint16_t which);
@@ -82,10 +99,14 @@ void covAmort(uint16_t which);
 void covAmortNext(uint16_t which);
 void covEqSet(uint16_t which);
 void covEqClear(uint16_t unusedButMandatoryParameter);
+void covVecToEqnRoundTrip(uint16_t unusedButMandatoryParameter);
 void covLoadGraphPgms(uint16_t unusedButMandatoryParameter);
+void covLoadUndoErrPgms(uint16_t unusedButMandatoryParameter);
+void covErrThenUndo(uint16_t unusedButMandatoryParameter);
 void covLoadNestedPgms(uint16_t unusedButMandatoryParameter);
 void covBmpName(uint16_t which);
 void covHashBmp(uint16_t which);
+void covRealToDouble(uint16_t unusedButMandatoryParameter);
 
 static const char regNames[] = "XYZTABCDLIJKMNPQRSEFGHOUVW";
 
@@ -96,619 +117,632 @@ static const char regNames[] = "XYZTABCDLIJKMNPQRSEFGHOUVW";
 #endif
 const funcTest_t funcTestNoParam[] = {
   // Save / restore calc state (serializers; file I/O).
-  {"fnSaveRegister",         fnSaveRegister        },
-  {"fnSaveStackRegisters",   fnSaveStackRegisters  },
-  {"fnSave",                 fnSave                },
-  {"fnSaveAllPrograms",      fnSaveAllPrograms     },
-  {"fnSaveProgram",          fnSaveProgram         },
-  {"fnExportProgram",        fnExportProgram       },
+  {"fnSaveRegister",             fnSaveRegister                 },
+  {"fnSaveStackRegisters",       fnSaveStackRegisters           },
+  {"fnSave",                     fnSave                         },
+  {"fnSaveAllPrograms",          fnSaveAllPrograms              },
+  {"fnSaveProgram",              fnSaveProgram                  },
+  {"fnExportProgram",            fnExportProgram                },
   // Error raising / message display.
-  {"fnRaiseError",           fnRaiseError          },
-  {"fnErrorMessage",         fnErrorMessage        },
+  {"fnRaiseError",               fnRaiseError                   },
+  {"fnErrorMessage",             fnErrorMessage                 },
   // Curve fitting / linear regression (operate on accumulated sigma data).
-  {"fnCurveFitting",         fnCurveFitting        },
-  {"fnCurveFittingReset",    fnCurveFittingReset   },
-  {"fnCurveFittingLR",       fnCurveFittingLR      },
-  {"fnProcessLR",            fnProcessLR           },
-  {"fnYIsFnx",               fnYIsFnx              },
-  {"fnXIsFny",               fnXIsFny              },
+  {"fnCurveFitting",             fnCurveFitting                 },
+  {"fnCurveFittingReset",        fnCurveFittingReset            },
+  {"fnCurveFittingLR",           fnCurveFittingLR               },
+  {"fnProcessLR",                fnProcessLR                    },
+  {"fnYIsFnx",                   fnYIsFnx                       },
+  {"fnXIsFny",                   fnXIsFny                       },
   // Distributions: GEV, Pareto, Uniform (params in M/S/Q or M/N, input in X).
-  {"fnGEVP",                 fnGEVP                },
-  {"fnGEVL",                 fnGEVL                },
-  {"fnGEVR",                 fnGEVR                },
-  {"fnGEVI",                 fnGEVI                },
-  {"fnParetoP",              fnParetoP             },
-  {"fnParetoL",              fnParetoL             },
-  {"fnParetoU",              fnParetoU             },
-  {"fnParetoI",              fnParetoI             },
-  {"fnPareto2P",             fnPareto2P            },
-  {"fnPareto2L",             fnPareto2L            },
-  {"fnPareto2U",             fnPareto2U            },
-  {"fnPareto2I",             fnPareto2I            },
-  {"fnUniformP",             fnUniformP            },
-  {"fnUniformL",             fnUniformL            },
-  {"fnUniformU",             fnUniformU            },
-  {"fnUniformI",             fnUniformI            },
+  {"fnGEVP",                     fnGEVP                         },
+  {"fnGEVL",                     fnGEVL                         },
+  {"fnGEVR",                     fnGEVR                         },
+  {"fnGEVI",                     fnGEVI                         },
+  {"fnParetoP",                  fnParetoP                      },
+  {"fnParetoL",                  fnParetoL                      },
+  {"fnParetoU",                  fnParetoU                      },
+  {"fnParetoI",                  fnParetoI                      },
+  {"fnPareto2P",                 fnPareto2P                     },
+  {"fnPareto2L",                 fnPareto2L                     },
+  {"fnPareto2U",                 fnPareto2U                     },
+  {"fnPareto2I",                 fnPareto2I                     },
+  {"fnUniformP",                 fnUniformP                     },
+  {"fnUniformL",                 fnUniformL                     },
+  {"fnUniformU",                 fnUniformU                     },
+  {"fnUniformI",                 fnUniformI                     },
   // Comparisons (X vs Y) and angle conversions (operate on X).
-  {"fnXLessThan",            fnXLessThan           },
-  {"fnXLessEqual",           fnXLessEqual          },
-  {"fnXGreaterThan",         fnXGreaterThan        },
-  {"fnXGreaterEqual",        fnXGreaterEqual       },
-  {"fnXEqualsTo",            fnXEqualsTo           },
-  {"fnXNotEqual",            fnXNotEqual           },
-  {"fnXAlmostEqual",         fnXAlmostEqual        },
+  {"fnXLessThan",                fnXLessThan                    },
+  {"fnXLessEqual",               fnXLessEqual                   },
+  {"fnXGreaterThan",             fnXGreaterThan                 },
+  {"fnXGreaterEqual",            fnXGreaterEqual                },
+  {"fnXEqualsTo",                fnXEqualsTo                    },
+  {"fnXNotEqual",                fnXNotEqual                    },
+  {"fnXAlmostEqual",             fnXAlmostEqual                 },
   // Store / recall (FARG = register number; operate on X, and Y/Z for 2/3 variants).
-  {"fnStore",                fnStore               },
-  {"fnRecall",               fnRecall              },
-  {"fnStoreAdd",             fnStoreAdd            },
-  {"fnStoreSub",             fnStoreSub            },
-  {"fnStoreMult",            fnStoreMult           },
-  {"fnStoreDiv",             fnStoreDiv            },
-  {"fnStoreMax",             fnStoreMax            },
-  {"fnStoreMin",             fnStoreMin            },
-  {"fnRecallAdd",            fnRecallAdd           },
-  {"fnRecallSub",            fnRecallSub           },
-  {"fnRecallMult",           fnRecallMult          },
-  {"fnRecallDiv",            fnRecallDiv           },
-  {"fnRecallMax",            fnRecallMax           },
-  {"fnRecallMin",            fnRecallMin           },
-  {"fnStoreConfig",          fnStoreConfig         },
-  {"fnRecallConfig",         fnRecallConfig        },
-  {"fn2Sto",                 fn2Sto                },
-  {"fn3Sto",                 fn3Sto                },
-  {"fn2Rcl",                 fn2Rcl                },
-  {"fn3Rcl",                 fn3Rcl                },
-  {"fnLastX",                fnLastX               },
-  {"fnStoreStack",           fnStoreStack          },
-  {"fnRecallStack",          fnRecallStack         },
+  {"fnStore",                    fnStore                        },
+  {"fnRecall",                   fnRecall                       },
+  {"fnStoreAdd",                 fnStoreAdd                     },
+  {"fnStoreSub",                 fnStoreSub                     },
+  {"fnStoreMult",                fnStoreMult                    },
+  {"fnStoreDiv",                 fnStoreDiv                     },
+  {"fnStoreMax",                 fnStoreMax                     },
+  {"fnStoreMin",                 fnStoreMin                     },
+  {"fnRecallAdd",                fnRecallAdd                    },
+  {"fnRecallSub",                fnRecallSub                    },
+  {"fnRecallMult",               fnRecallMult                   },
+  {"fnRecallDiv",                fnRecallDiv                    },
+  {"fnRecallMax",                fnRecallMax                    },
+  {"fnRecallMin",                fnRecallMin                    },
+  {"fnStoreConfig",              fnStoreConfig                  },
+  {"fnRecallConfig",             fnRecallConfig                 },
+  {"fn2Sto",                     fn2Sto                         },
+  {"fn3Sto",                     fn3Sto                         },
+  {"fn2Rcl",                     fn2Rcl                         },
+  {"fn3Rcl",                     fn3Rcl                         },
+  {"fnLastX",                    fnLastX                        },
+  {"fnStoreStack",               fnStoreStack                   },
+  {"fnRecallStack",              fnRecallStack                  },
   // Vector store / recall. These index the matrix themselves - STOVEL/RCLVEL from the linear element number in FARG,
   // Rnn>V / V>Rnn walking the whole matrix from the register in FARG - and park the walking index in the shadow row and
   // column, so they need no INDEX and leave I, J and the indexed matrix as they found them.
-  {"fnStoreVElement",        fnStoreVElement       },
-  {"fnRecallVElement",       fnRecallVElement      },
-  {"fnStoreVector",          fnStoreVector         },
-  {"fnRecallVector",         fnRecallVector        },
+  {"fnStoreVElement",            fnStoreVElement                },
+  {"fnRecallVElement",           fnRecallVElement               },
+  {"fnStoreVector",              fnStoreVector                  },
+  {"fnStoreVectorX",             fnStoreVectorX                 },
+  {"fnRecallVector",             fnRecallVector                 },
   // Matrix creation and dimensions (FARG = register number where one is taken).
-  {"fnNewMatrix",            fnNewMatrix           },
-  {"fnGetMatrixDimensions",  fnGetMatrixDimensions },
-  {"fnGetMatrixDimensions42", fnGetMatrixDimensions42},
-  {"fnSetMatrixDimensionsGr", fnSetMatrixDimensionsGr},
+  {"fnNewMatrix",                fnNewMatrix                    },
+  {"fnGetMatrixDimensions",      fnGetMatrixDimensions          },
+  {"fnGetMatrixDimensions42",    fnGetMatrixDimensions42        },
+  {"fnSetMatrixDimensionsGr",    fnSetMatrixDimensionsGr        },
   // M.GROW and M.WRAP are this one function, the flag arriving as the parameter: ON from M.GROW, OFF from M.WRAP.
-  {"fnSetGrowMode",          fnSetGrowMode         },
+  {"fnSetGrowMode",              fnSetGrowMode                  },
   // The two editor entries whose only corpus-reachable arm is the mode guard: both work in CM_MIM and refuse elsewhere, and the corpus is always elsewhere.
-  {"fnOldMatrix",            fnOldMatrix           },
-  {"fnGoToElement",          fnGoToElement         },
+  {"fnOldMatrix",                fnOldMatrix                    },
+  {"fnGoToElement",              fnGoToElement                  },
   // The row and column operations, reached without the editor driver so the corpus takes the arm each one runs outside CM_MIM. fnGoToRow and fnGoToColumn take
   // the line number in FARG.
-  {"fnInsRow",               fnInsRow              },
-  {"fnAddRow",               fnAddRow              },
-  {"fnInsCol",               fnInsCol              },
-  {"fnAddCol",               fnAddCol              },
-  {"fnDelRow",               fnDelRow              },
-  {"fnDelCol",               fnDelCol              },
-  {"fnGoToRow",              fnGoToRow             },
-  {"fnGoToColumn",           fnGoToColumn          },
+  {"fnInsRow",                   fnInsRow                       },
+  {"fnAddRow",                   fnAddRow                       },
+  {"fnInsCol",                   fnInsCol                       },
+  {"fnAddCol",                   fnAddCol                       },
+  {"fnDelRow",                   fnDelRow                       },
+  {"fnDelCol",                   fnDelCol                       },
+  {"fnGoToRow",                  fnGoToRow                      },
+  {"fnGoToColumn",               fnGoToColumn                   },
   // Value/type predicates and small math ops.
-  {"fnCheckType",            fnCheckType           },
-  {"fnIse",                  fnIse                 },
-  {"fnIsg",                  fnIsg                 },
-  {"fnIsz",                  fnIsz                 },
-  {"fnDse",                  fnDse                 },
-  {"fnDsl",                  fnDsl                 },
-  {"fnDsz",                  fnDsz                 },
-  {"fnCheckNumber",          fnCheckNumber         },
-  {"fnCheckAngle",           fnCheckAngle          },
-  {"fnCheckMatrix",          fnCheckMatrix         },
-  {"fnCheckMatrixSquare",    fnCheckMatrixSquare   },
-  {"fnCheckForZero",         fnCheckForZero        },
-  {"fnCheckNaN",             fnCheckNaN            },
-  {"fnCheckInfinite",        fnCheckInfinite       },
-  {"fnCheckSpecial",         fnCheckSpecial        },
-  {"fnCheckPlusZero",        fnCheckPlusZero       },
-  {"fnCheckMinusZero",       fnCheckMinusZero      },
-  {"fnGetType",              fnGetType             },
-  {"fnCheckInteger",         fnCheckInteger        },
-  {"fnRdp",                  fnRdp                 },
-  {"fnRsd",                  fnRsd                 },
-  {"fnInc",                  fnInc                 },
-  {"fnSdl",                  fnSdl                 },
-  {"fnSdr",                  fnSdr                 },
-  {"fnRandom",               fnRandom              },
-  {"fnRandomI",              fnRandomI             },
-  {"fnSeed",                 fnSeed                },
+  {"fnCheckType",                fnCheckType                    },
+  {"fnIse",                      fnIse                          },
+  {"fnIsg",                      fnIsg                          },
+  {"fnIsz",                      fnIsz                          },
+  {"fnDse",                      fnDse                          },
+  {"fnDsl",                      fnDsl                          },
+  {"fnDsz",                      fnDsz                          },
+  {"fnCheckNumber",              fnCheckNumber                  },
+  {"fnCheckAngle",               fnCheckAngle                   },
+  {"fnCheckMatrix",              fnCheckMatrix                  },
+  {"fnCheckMatrixSquare",        fnCheckMatrixSquare            },
+  {"fnCheckForZero",             fnCheckForZero                 },
+  {"fnCheckNaN",                 fnCheckNaN                     },
+  {"fnCheckInfinite",            fnCheckInfinite                },
+  {"fnCheckSpecial",             fnCheckSpecial                 },
+  {"fnCheckPlusZero",            fnCheckPlusZero                },
+  {"fnCheckMinusZero",           fnCheckMinusZero               },
+  {"fnGetType",                  fnGetType                      },
+  {"fnCheckInteger",             fnCheckInteger                 },
+  {"fnRdp",                      fnRdp                          },
+  {"fnRsd",                      fnRsd                          },
+  {"fnInc",                      fnInc                          },
+  {"fnSdl",                      fnSdl                          },
+  {"fnSdr",                      fnSdr                          },
+  {"fnRandom",                   fnRandom                       },
+  {"fnRandomI",                  fnRandomI                      },
+  {"fnSeed",                     fnSeed                         },
   // Alpha register / string ops (build ALPHA with fnClearAlpha + fnXToAlpha).
-  {"fnClearAlpha",           fnClearAlpha          },
-  {"fnXToAlpha",             fnXToAlpha            },
-  {"fnXToAlphaOld",          fnXToAlphaOld         },
-  {"fnAlphaToX",             fnAlphaToX            },
-  {"fnAlphaLeng",            fnAlphaLeng           },
-  {"fnAlphaPos",             fnAlphaPos            },
-  {"fnAlphaIP",             fnAlphaIP             },
-  {"fnAlphaRL",              fnAlphaRL             },
-  {"fnAlphaRR",              fnAlphaRR             },
-  {"fnAlphaSL",              fnAlphaSL             },
-  {"fnAlphaSR",              fnAlphaSR             },
-  {"fnAlphaLeft",            fnAlphaLeft           },
-  {"fnAlphaRight",           fnAlphaRight          },
-  {"fnAlphaMid",             fnAlphaMid            },
-  {"fnAlphaUpper",           fnAlphaUpper          },
-  {"fnAlphaLower",           fnAlphaLower          },
-  {"fnAlphaRev",             fnAlphaRev            },
-  {"fnAlphaTrim",            fnAlphaTrim           },
+  {"fnClearAlpha",               fnClearAlpha                   },
+  {"fnXToAlpha",                 fnXToAlpha                     },
+  {"fnXToAlphaOld",              fnXToAlphaOld                  },
+  {"fnAlphaToX",                 fnAlphaToX                     },
+  {"fnAlphaLeng",                fnAlphaLeng                    },
+  {"fnAlphaPos",                 fnAlphaPos                     },
+  {"fnAlphaIP",                  fnAlphaIP                      },
+  {"fnAlphaRL",                  fnAlphaRL                      },
+  {"fnAlphaRR",                  fnAlphaRR                      },
+  {"fnAlphaSL",                  fnAlphaSL                      },
+  {"fnAlphaSR",                  fnAlphaSR                      },
+  {"fnAlphaLeft",                fnAlphaLeft                    },
+  {"fnAlphaRight",               fnAlphaRight                   },
+  {"fnAlphaMid",                 fnAlphaMid                     },
+  {"fnAlphaUpper",               fnAlphaUpper                   },
+  {"fnAlphaLower",               fnAlphaLower                   },
+  {"fnAlphaRev",                 fnAlphaRev                     },
+  {"fnAlphaTrim",                fnAlphaTrim                    },
   // HP-42S ALPHA ops on the alpha register (REGISTER_K): thin wrappers over the fnAlpha* family.
-  {"fn42Cla",                fn42Cla               },
-  {"fn42Xtoa",               fn42Xtoa              },
-  {"fn42Atox",               fn42Atox              },
-  {"fn42Aleng",              fn42Aleng             },
-  {"fn42Posa",               fn42Posa              },
-  {"fn42Aip",                fn42Aip               },
-  {"fn42AlphaRotate",        fn42AlphaRotate       },
-  {"fn42AlphaShift",         fn42AlphaShift        },
-  {"fn42Alpha",              fn42Alpha             },
+  {"fn42Cla",                    fn42Cla                        },
+  {"fn42Xtoa",                   fn42Xtoa                       },
+  {"fn42Atox",                   fn42Atox                       },
+  {"fn42Aleng",                  fn42Aleng                      },
+  {"fn42Posa",                   fn42Posa                       },
+  {"fn42Aip",                    fn42Aip                        },
+  {"fn42AlphaRotate",            fn42AlphaRotate                },
+  {"fn42AlphaShift",             fn42AlphaShift                 },
+  {"fn42Alpha",                  fn42Alpha                      },
   // Program engine: navigate to a global step (selects the current program) and clear the local variables of the current program (walks the loaded program steps;
   // needs res/testPgms/testPgms.bin staged in the CWD).
-  {"fnGotoDot",              fnGotoDot             },
-  {"fnClCVar",               fnClCVar              },
+  {"fnGotoDot",                  fnGotoDot                      },
+  {"fnClCVar",                   fnClCVar                       },
   // Backup serializer round-trip: save the whole calculator state to backup.cfg and restore it. Exercises both directions of saveRestoreBackup.c.
   // Resets the calculator, so its corpus test must run last.
-  {"fnBackupRoundtrip",      covBackupRoundtrip, 1 },
-  {"fnBackupBadRegionCount", covBackupCorruptRegionCount, 1 },
-  {"covConvToSI",            covConvToSI, 1 },
-  {"covConvFromSI",          covConvFromSI, 1 },
-  {"fnPlotReset",            fnPlotReset           },
-  {"fnEqSetCov",             covEqSet, 1 },
-  {"fnEqClearCov",           covEqClear, 1 },
-  {"fnLoadGraphPgmsCov",     covLoadGraphPgms, 1 },
-  {"fnLoadNestedPgmsCov",    covLoadNestedPgms, 1 },
-  {"fnBmpNameCov",           covBmpName, 1 },
-  {"fnHashBmpCov",           covHashBmp, 1 },
-  {"fnStateRoundtrip",       covStateRoundtrip, 1 },
-  {"fnShortIntWSRestoreCov", covShortIntWordSizeRestore, 1 },
-  {"fnEqCalcCov",            covEqCalc, 1 },
-  {"fnDerivEqCov",           covDerivEq, 1 },
-  {"fnSolveRootCov",         covSolveRoot, 1 },
-  {"fnCpxSolveRootCov",      covCpxSolveRoot, 1 },
-  {"fnEqSolveDispatchCov",   covEqSolveDispatch, 1 },
-  {"fnMimRowColCov",         covMimRowCol, 1 },
-  {"fnIndexedElementCov",    covIndexedElement, 1 },
-  {"fnDerivErrCov",          covDerivErr, 1 },
-  {"fnSolveErrCov",          covSolveErr, 1 },
-  {"fnLoadPgmCov",           covLoadPgm, 1 },
-  {"fnMvarPageNoPgmCov",     covMvarPageNoProgram, 1 },
-  {"fnLoadPgmLongLabelCov",  covLoadPgmLongLabel, 1 },
-  {"fnLoadStateLongLabelCov", covLoadStateLongLabel, 1 },
-  {"fnIterationTiCov",       covIterationTi, 1 },
-  {"fnNamedVarFoldCov",      covNamedVariableFold, 1 },
-  {"fnStatsRegisterCov",     covStatsRegister, 1 },
-  {"fnDerivPgmCov",          covDerivPgm, 1 },
-  {"fnDerivMvarPgmCov",      covDerivMvarPgm, 1 },
-  {"fnSolvePgmCov",          covSolvePgm, 1 },
-  {"fnIntegrateCov",         covIntegrate, 1 },
-  {"fnIntegrateErrCov",      covIntegrateErr, 1 },
-  {"fnMvarKeyCov",           covMvarKey, 1 },
-  {"fnMatEditScrollCov",     covMatrixEditorScroll, 1 },
-  {"fnIntegratePgmCov",      covIntegratePgm, 1 },
-  {"fnNamedVarCacheCov",     covNamedVariableCache, 1 },
-  {"fnSumProdCov",           covSumProd, 1 },
-  {"fnISumProdCov",          covISumProd, 1 },
-  {"fnProgramFlowCov",       covProgramFlow, 1 },
-  {"fnTvmCov",               covTvm, 1 },
-  {"fnTvmPmtCov",            covTvmPmt, 1 },
-  {"fnEffCov",               covEff, 1 },
-  {"fnEffToICov",            covEffToI, 1 },
-  {"fnAmortCov",             covAmort, 1 },
-  {"fnAmortNextCov",         covAmortNext, 1 },
+  {"fnBackupRoundtrip",          covBackupRoundtrip,          1 },
+  {"fnBackupBadRegionCount",     covBackupCorruptRegionCount, 1 },
+  {"covConvToSI",                covConvToSI,                 1 },
+  {"covConvFromSI",              covConvFromSI,               1 },
+  {"fnPlotReset",                fnPlotReset                    },
+  {"fnEqSetCov",                 covEqSet,                    1 },
+  {"fnEqClearCov",               covEqClear,                  1 },
+  {"fnLoadGraphPgmsCov",         covLoadGraphPgms,            1 },
+  {"fnLoadNestedPgmsCov",        covLoadNestedPgms,           1 },
+  {"fnBmpNameCov",               covBmpName,                  1 },
+  {"fnHashBmpCov",               covHashBmp,                  1 },
+  {"fnRealToDoubleCov",          covRealToDouble,             1 },
+  {"fnStateRoundtrip",           covStateRoundtrip,           1 },
+  {"fnShortIntWSRestoreCov",     covShortIntWordSizeRestore,  1 },
+  {"fnEqCalcCov",                covEqCalc,                   1 },
+  {"fnVecToEqnRtCov",            covVecToEqnRoundTrip,        1 },
+  {"fnDerivEqCov",               covDerivEq,                  1 },
+  {"fnSolveRootCov",             covSolveRoot,                1 },
+  {"fnCpxSolveRootCov",          covCpxSolveRoot,             1 },
+  {"fnEqSolveDispatchCov",       covEqSolveDispatch,          1 },
+  {"fnMimRowColCov",             covMimRowCol,                1 },
+  {"fnIndexedElementCov",        covIndexedElement,           1 },
+  {"fnDerivErrCov",              covDerivErr,                 1 },
+  {"fnSolveErrCov",              covSolveErr,                 1 },
+  {"fnLoadPgmCov",               covLoadPgm,                  1 },
+  {"fnLoadUndoErrPgmsCov",       covLoadUndoErrPgms,          1 },
+  {"fnErrThenUndoCov",           covErrThenUndo,              1 },
+  {"fnMvarPageNoPgmCov",         covMvarPageNoProgram,        1 },
+  {"fnLoadPgmLongLabelCov",      covLoadPgmLongLabel,         1 },
+  {"fnLoadStateLongLabelCov",    covLoadStateLongLabel,       1 },
+  {"fnIterationTiCov",           covIterationTi,              1 },
+  {"fnNamedVarFoldCov",          covNamedVariableFold,        1 },
+  {"fnStatsRegisterCov",         covStatsRegister,            1 },
+  {"fnPolarDisplayCapCov",       covPolarDisplayCap,          1 },
+  {"fnDerivPgmCov",              covDerivPgm,                 1 },
+  {"fnDerivMvarPgmCov",          covDerivMvarPgm,             1 },
+  {"fnDerivAccPgm",              covDerivAccPgm,              1 },
+  {"fnDerivUiCov",               covDerivUi,                  1 },
+  {"fnSolvePgmCov",              covSolvePgm,                 1 },
+  {"fnIntegrateCov",             covIntegrate,                1 },
+  {"fnIntegrateErrCov",          covIntegrateErr,             1 },
+  {"fnMvarKeyCov",               covMvarKey,                  1 },
+  {"fnMatEditScrollCov",         covMatrixEditorScroll,       1 },
+  {"fnIntegratePgmCov",          covIntegratePgm,             1 },
+  {"fnNamedVarCacheCov",         covNamedVariableCache,       1 },
+  {"fnSumProdCov",               covSumProd,                  1 },
+  {"fnAlgdepCov",                covAlgdep,                   1 },
+  {"fnISumProdCov",              covISumProd,                 1 },
+  {"fnProgramFlowCov",           covProgramFlow,              1 },
+  {"fnTvmCov",                   covTvm,                      1 },
+  {"fnTvmPmtCov",                covTvmPmt,                   1 },
+  {"fnEffCov",                   covEff,                      1 },
+  {"fnEffToICov",                covEffToI,                   1 },
+  {"fnAmortCov",                 covAmort,                    1 },
+  {"fnAmortNextCov",             covAmortNext,                1 },
   // Statistics (use FARG=1 with fnSigmaAddRem to accumulate a (Y,X) data point).
-  {"fnSigmaAddRem",          fnSigmaAddRem         },
-  {"fnMeanX",                fnMeanX               },
-  {"fnMeanXY",               fnMeanXY              },
-  {"fnGeometricMeanXY",      fnGeometricMeanXY     },
-  {"fnHarmonicMeanXY",       fnHarmonicMeanXY      },
-  {"fnRMSMeanXY",            fnRMSMeanXY           },
-  {"fnWeightedMeanX",        fnWeightedMeanX       },
-  {"fnMedianXY",             fnMedianXY            },
-  {"fnSampleStdDev",         fnSampleStdDev        },
-  {"fnPopulationStdDev",     fnPopulationStdDev    },
-  {"fnStandardError",        fnStandardError       },
-  {"fnSampleCovariance",     fnSampleCovariance    },
-  {"fnPopulationCovariance", fnPopulationCovariance},
-  {"fnLowerQuartileXY",      fnLowerQuartileXY     },
-  {"fnUpperQuartileXY",      fnUpperQuartileXY     },
-  {"fnIQRXY",                fnIQRXY               },
-  {"fnDeltaPercentXmean",    fnDeltaPercentXmean   },
-  {"fnPcSigmaDeltaPcXmean",  fnPcSigmaDeltaPcXmean },
-  {"fnGeometricSampleStdDev", fnGeometricSampleStdDev},
-  {"fnGeometricStandardError", fnGeometricStandardError},
-  {"fnWeightedSampleStdDev", fnWeightedSampleStdDev},
-  {"fnWeightedStandardError", fnWeightedStandardError},
-  {"fnPercentileXY",         fnPercentileXY        },
-  {"fnCoeffDetermination",   fnCoefficientDetermination},
-  {"fnAmortP",               fnAmortP              },
-  {"fnAmortInt",             fnAmortInt            },
-  {"fnAmortPrn",             fnAmortPrn            },
-  {"fnAmortBal",             fnAmortBal            },
-  {"fn10Pow",                fn10Pow               },
-  {"fn2Pow",                 fn2Pow                },
-  {"fnAdd",                  fnAdd                 },
-  {"fnAim",                  fnAim                 },
-  {"fnAgm",                  fnAgm                 },
-  {"fnArccos",               fnArccos              },
-  {"fnArccosh",              fnArccosh             },
-  {"fnArcsin",               fnArcsin              },
-  {"fnArcsinh",              fnArcsinh             },
-  {"fnArctan",               fnArctan              },
-  {"fnArctanh",              fnArctanh             },
-  {"fnArg",                  fnArg                 },
-  {"fnAsr",                  fnAsr                 },
-  {"fnAtan2",                fnAtan2               },
-  {"fnBatteryVoltage",       fnBatteryVoltage      },
-  {"fnBesselJ",              fnBesselJ             },
-  {"fnBesselY",              fnBesselY             },
-  {"fnBinomialI",            fnBinomialI           },
-  {"fnBinomialL",            fnBinomialL           },
-  {"fnBinomialP",            fnBinomialP           },
-  {"fnBinomialR",            fnBinomialR           },
-  {"fnBn",                   fnBn                  },
-  {"fnBnStar",               fnBnStar              },
-  {"fnCauchyI",              fnCauchyI             },
-  {"fnCauchyL",              fnCauchyL             },
-  {"fnCauchyP",              fnCauchyP             },
-  {"fnCauchyR",              fnCauchyR             },
-  {"fnCb",                   fnCb                  },
-  {"fnCeil",                 fnCeil                },
-  {"fnChangeSign",           fnChangeSign          },
-  {"fnChebyshevT",           fnChebyshevT          },
-  {"fnChebyshevU",           fnChebyshevU          },
-  {"fnChi2I",                fnChi2I               },
-  {"fnChi2L",                fnChi2L               },
-  {"fnChi2P",                fnChi2P               },
-  {"fnChi2R",                fnChi2R               },
-  {"fnClearRegisters",       fnClearRegisters      },
-  {"fnClearStack",           fnClearStack          },
-  {"fnClFAll",               fnClFAll              },
-  {"fnClSigma",              fnClSigma             },
-  {"fnClX",                  fnClX                 },
-  {"fnConjugate",            fnConjugate           },
-  {"fnConstant",             fnConstant            },
-  {"fnCos",                  fnCos                 },
-  {"fnCosh",                 fnCosh                },
-  {"fnCountBits",            fnCountBits           },
-  {"fnCross",                fnCross               },
-  {"fnCube",                 fnCube                },
-  {"fnCubeRoot",             fnCubeRoot            },
-  {"fnCvtDbRatio",           fnCvtDbRatio          },
-  {"fnCvtDegGrad",           fnCvtDegGrad          },
-  {"fnCvtDegRad",            fnCvtDegRad           },
-  {"fnCvtGradRad",           fnCvtGradRad          },
-  {"fnCvtHMSHR",             fnCvtHMSHR            },
-  {"fnCvtRatioDb",           fnCvtRatioDb          },
-  {"fnCvtTemp",              fnCvtTemp             },
-  {"fnCxToRe",               fnCxToRe              },
-  {"fnCyx",                  fnCyx                 },
-  {"fnDateTo",               fnDateTo              },
-  {"fnDateToJulian",         fnDateToJulian        },
-  {"fnDateTimeToJulian",     fnDateTimeToJulian    },
-  {"fnDay",                  fnDay                 },
-  {"fnDblDivide",            fnDblDivide           },
-  {"fnDblDivideRemainder",   fnDblDivideRemainder  },
-  {"fnDblMultiply",          fnDblMultiply         },
-  {"fnDec",                  fnDec                 },
-  {"fnDecomp",               fnDecomp              },
-  {"fnDeltaPercent",         fnDeltaPercent        },
-  {"fnDenMax",               fnDenMax              },
-  {"fnDeterminant",          fnDeterminant         },
-  {"fnVectorDist",           fnVectorDist          },
-  {"fnSwapRows",             fnSwapRows            },
-  {"fnSwapColumns",          fnSwapColumns         },
-  {"fnColumnMin",            fnColumnMin           },
-  {"fnColumnMax",            fnColumnMax           },
-  {"fnSetMatrixDimensions",  fnSetMatrixDimensions },
-  {"fnIndexMatrix",          fnIndexMatrix         },
-  {"fnDivide",               fnDivide              },
-  {"fnDot",                  fnDot                 },
-  {"fnDrop",                 fnDrop                },
-  {"fnDropY",                fnDropY               },
-  {"fnConvertMxToStk",       fnConvertMxToStk      },
-  {"fnConvertStkToMx",       fnConvertStkToMx      },
-  {"fnEigenvalues",          fnEigenvalues         },
-  {"fnEigenvectors",         fnEigenvectors        },
-  {"fnExchangeStkToMx",      fnExchangeStkToMx     },
-  {"fnEllipticE",            fnEllipticE           },
-  {"fnEllipticEphi",         fnEllipticEphi        },
-  {"fnEllipticFphi",         fnEllipticFphi        },
-  {"fnEllipticK",            fnEllipticK           },
-  {"fnEllipticPi",           fnEllipticPi          },
-  {"fnErf",                  fnErf                 },
-  {"fnErfc",                 fnErfc                },
-  {"fnPNorm",                fnPNorm               },
-  {"fnEulersFormula",        fnEulersFormula       },
-  {"fnExp",                  fnExp                 },
-  {"fnExpM1",                fnExpM1               },
-  {"fnExpMod",               fnExpMod              },
-  {"fnExponentialI",         fnExponentialI        },
-  {"fnExponentialL",         fnExponentialL        },
-  {"fnExponentialP",         fnExponentialP        },
-  {"fnExponentialR",         fnExponentialR        },
-  {"fnExpt",                 fnExpt                },
-  {"fnFactorial",            fnFactorial           },
-  {"fnFib",                  fnFib                 },
-  {"fnFillStack",            fnFillStack           },
-  {"fnFloor",                fnFloor               },
-  {"fnFp",                   fnFp                  },
-  {"fnFreeFlashMemory",      fnFreeFlashMemory     },
-  {"fnFreeMemory",           fnFreeMemory          },
-  {"fnF_I",                  fnF_I                 },
-  {"fnF_L",                  fnF_L                 },
-  {"fnF_P",                  fnF_P                 },
-  {"fnF_R",                  fnF_R                 },
-  {"fnGamma",                fnGamma               },
-  {"fnGammaX",               fnGammaX              },
-  {"fnGcd",                  fnGcd                 },
-  {"fnGd",                   fnGd                  },
-  {"fnGeometricI",           fnGeometricI          },
-  {"fnGeometricL",           fnGeometricL          },
-  {"fnGeometricP",           fnGeometricP          },
-  {"fnGeometricR",           fnGeometricR          },
-  {"fnGetIntegerSignMode",   fnGetIntegerSignMode  },
-  {"fnGetLocR",              fnGetLocR             },
-  {"fnGetRoundingMode",      fnGetRoundingMode     },
-  {"fnGetSignificantDigits", fnGetSignificantDigits},
-  {"fnGetStackSize",         fnGetStackSize        },
-  {"fnGetWordSize",          fnGetWordSize         },
-  {"fnHermite",              fnHermite             },
-  {"fnHermiteP",             fnHermiteP            },
-  {"fnHypergeometricI",      fnHypergeometricI     },
-  {"fnHypergeometricL",      fnHypergeometricL     },
-  {"fnHypergeometricP",      fnHypergeometricP     },
-  {"fnHypergeometricR",      fnHypergeometricR     },
-  {"fnIDiv",                 fnIDiv                },
-  {"fnIDivR",                fnIDivR               },
-  {"fnImaginaryPart",        fnImaginaryPart       },
-  {"fnInvert",               fnInvert              },
-  {"fnInvertMatrix",         fnInvertMatrix        },
-  {"fnInvGd",                fnInvGd               },
-  {"fnIp",                   fnIp                  },
-  {"fnLint",                 fnLint                },
-  {"fnSint",                 fnSint                },
-  {"fnIsPrime",              fnIsPrime             },
-  {"fnNextPrime",            fnNextPrime           },
-  {"fnPrimeFactors",         fnPrimeFactors        },
-  {"fnEvPFacts",             fnEvPFacts            },
-  {"fnIxyz",                 fnIxyz                },
-  {"fnJacobiAmplitude",      fnJacobiAmplitude     },
-  {"fnJacobiCn",             fnJacobiCn            },
-  {"fnJacobiDn",             fnJacobiDn            },
-  {"fnJacobiSn",             fnJacobiSn            },
-  {"fnJacobiZeta",           fnJacobiZeta          },
-  {"fnJulianToDateTime",     fnJulianToDateTime    },
-  {"fnKmletok100K",          fnKmletok100K         },
-  {"fnL100Tomgus",           fnL100Tomgus          },
-  {"fnL100Tomguk",           fnL100Tomguk          },
-  {"fnLaguerre",             fnLaguerre            },
-  {"fnLaguerreAlpha",        fnLaguerreAlpha       },
-  {"fnLcm",                  fnLcm                 },
-  {"fnLegendre",             fnLegendre            },
-  {"fnLINPOL",               fnLINPOL              },
-  {"fnLn",                   fnLn                  },
-  {"fnLnP1",                 fnLnP1                },
-  {"fnLnGamma",              fnLnGamma             },
-  {"fnLog10",                fnLog10               },
-  {"fnLog2",                 fnLog2                },
-  {"fnLogisticI",            fnLogisticI           },
-  {"fnLogisticL",            fnLogisticL           },
-  {"fnLogisticP",            fnLogisticP           },
-  {"fnLogisticR",            fnLogisticR           },
-  {"fnLogNormalI",           fnLogNormalI          },
-  {"fnLogNormalL",           fnLogNormalL          },
-  {"fnLogNormalP",           fnLogNormalP          },
-  {"fnLogNormalR",           fnLogNormalR          },
-  {"fnStdNormalI",           fnStdNormalI          },
-  {"fnStdNormalL",           fnStdNormalL          },
-  {"fnStdNormalP",           fnStdNormalP          },
-  {"fnStdNormalR",           fnStdNormalR          },
-  {"fnLogXY",                fnLogXY               },
-  {"fnLnBeta",               fnLnBeta              },
-  {"fnBeta",                 fnBeta                },
-  {"fnLj",                   fnLj                  },
-  {"fnLogicalAnd",           fnLogicalAnd          },
-  {"fnLogicalNand",          fnLogicalNand         },
-  {"fnLogicalNor",           fnLogicalNor          },
-  {"fnLogicalNot",           fnLogicalNot          },
-  {"fnLogicalOr",            fnLogicalOr           },
-  {"fnLogicalXnor",          fnLogicalXnor         },
-  {"fnLogicalXor",           fnLogicalXor          },
-  {"fnLuDecomposition",      fnLuDecomposition     },
-  {"fnM1Pow",                fnM1Pow               },
-  {"fnMagnitude",            fnMagnitude           },
-  {"fnMant",                 fnMant                },
-  {"fnMaskl",                fnMaskl               },
-  {"fnMaskr",                fnMaskr               },
-  {"fnMatrixIdentity",       fnMatrixIdentity      },
-  {"fnMatrixSquareRoot",     fnMatrixSquareRoot    },
-  {"fnMax",                  fnMax                 },
-  {"fnMgeuktok100M",         fnMgeuktok100M        },
-  {"fnMgeustok100M",         fnMgeustok100M        },
-  {"fnMin",                  fnMin                 },
-  {"fnMirror",               fnMirror              },
-  {"fnMod",                  fnMod                 },
-  {"fnMonth",                fnMonth               },
-  {"fnMulMod",               fnMulMod              },
-  {"fnMultiply",             fnMultiply            },
-  {"fnNegBinomialI",         fnNegBinomialI        },
-  {"fnNegBinomialL",         fnNegBinomialL        },
-  {"fnNegBinomialP",         fnNegBinomialP        },
-  {"fnNegBinomialR",         fnNegBinomialR        },
-  {"fnNeighb",               fnNeighb              },
-  {"fnNop",                  fnNop                 },
-  {"fnNormalI",              fnNormalI             },
-  {"fnNormalL",              fnNormalL             },
-  {"fnNormalP",              fnNormalP             },
-  {"fnNormalR",              fnNormalR             },
-  {"fnParallel",             fnParallel            },
-  {"fnPi",                   fnPi                  },
-  {"fnPercent",              fnPercent             },
-  {"fnPercentMRR",           fnPercentMRR          },
-  {"fnPercentT",             fnPercentT            },
-  {"fnPercentPlusMG",        fnPercentPlusMG       },
-  {"fnPercentSigma",         fnPercentSigma        },
-  {"fnPoissonI",             fnPoissonI            },
-  {"fnPoissonL",             fnPoissonL            },
-  {"fnPoissonP",             fnPoissonP            },
-  {"fnPoissonR",             fnPoissonR            },
-  {"fnPower",                fnPower               },
-  {"fnPyx",                  fnPyx                 },
-  {"fnQrDecomposition",      fnQrDecomposition     },
-  {"fnRealPart",             fnRealPart            },
-  {"fnRecallIJ",             fnRecallIJ            },
-  {"fnReToCx",               fnReToCx              },
-  {"fnRj",                   fnRj                  },
-  {"fnRL",                   fnRl                  },
-  {"fnRLC",                  fnRlc                 },
-  {"fnRmd",                  fnRmd                 },
-  {"fnRollDown",             fnRollDown            },
-  {"fnRollUp",               fnRollUp              },
-  {"fnRound",                fnRound               },
-  {"fnRoundi",               fnRoundi              },
-  {"fnRowColSum",            fnRowColSum           },
-  {"fnRR",                   fnRr                  },
-  {"fnRRC",                  fnRrc                 },
-  {"fnSign",                 fnSign                },
-  {"fnSin",                  fnSin                 },
-  {"fnSinc",                 fnSinc                },
-  {"fnSincpi",               fnSincpi              },
-  {"fnSinh",                 fnSinh                },
-  {"fnSl",                   fnSl                  },
-  {"fnSlvc",                 fnSlvc                },
-  {"fnSlvp",                 fnSlvp                },
-  {"fnSlvq",                 fnSlvq                },
-  {"fnSquare",               fnSquare              },
-  {"fnSr",                   fnSr                  },
-  {"fnStoreIJ",              fnStoreIJ             },
-  {"fnSqrt1Px2",             fnSqrt1Px2            },
-  {"fnSquareRoot",           fnSquareRoot          },
-  {"fnSubtract",             fnSubtract            },
-  {"fnSumXY",                fnSumXY               },
-  {"fnSwapRealImaginary",    fnSwapRealImaginary   },
-  {"fnSwapXY",               fnSwapXY              },
-  {"fnTan",                  fnTan                 },
-  {"fnTanh",                 fnTanh                },
-  {"fnToDate",               fnToDate              },
-  {"fnHRtoTM",               fnHRtoTM              },
-  {"fnHMStoTM",              fnHMStoTM             },
-  {"fnToReal",               fnToReal              },
-  {"fnToPolar2",             fnToPolar2            },
-  {"fnToRect2",              fnToRect2             },
-  {"fnTranspose",            fnTranspose           },
-  {"fnXXfn",                 fnXXfn                },
-  {"fnXXfn_RSD",             fnXXfn_RSD            },
-  {"fnXXfn_RDP",             fnXXfn_RDP            },
-  {"fnEffToI",               fnEffToI              },
-  {"fnEff",                  fnEff                 },
-  {"fnTvmVar",               fnTvmVar              },
-  {"fnT_I",                  fnT_I                 },
-  {"fnT_L",                  fnT_L                 },
-  {"fnT_P",                  fnT_P                 },
-  {"fnT_R",                  fnT_R                 },
-  {"fnUlp",                  fnUlp                 },
-  {"fnUnitConvert",          fnUnitConvert         },
-  {"fnUnitVector",           fnUnitVector          },
-  {"fnUnzip",                fnUnzip               },
-  {"fnVectorAngle",          fnVectorAngle         },
-  {"fnWday",                 fnWday                },
-  {"fnWeibullI",             fnWeibullI            },
-  {"fnWeibullL",             fnWeibullL            },
-  {"fnWeibullP",             fnWeibullP            },
-  {"fnWeibullR",             fnWeibullR            },
-  {"fnWinverse",             fnWinverse            },
-  {"fnWnegative",            fnWnegative           },
-  {"fnWpositive",            fnWpositive           },
-  {"fnXthRoot",              fnXthRoot             },
-  {"fnXToDate",              fnXToDate             },
-  {"fnXAlmostEqual",         fnXAlmostEqual        },
-  {"fnYear",                 fnYear                },
-  {"fnZeta",                 fnZeta                },
-  {"fnZip",                  fnZip                 },
-  {"fnDeltaToStar",          fnDeltaToStar         },
-  {"fnStarToDelta",          fnStarToDelta         },
-  {"fnSymToAbc",             fnSymToAbc            },
-  {"fnAbcToSym",             fnAbcToSym            },
-  {"fnCopyXtoAbc",           fnCopyXtoAbc          },
-  {"fnTripleZfromVI",        fnTripleZfromVI       },
-  {"fnTripleVfromIZ",        fnTripleVfromIZ       },
-  {"fnTripleIfromVZ",        fnTripleIfromVZ       },
-  {"fnTripleFlipPolar",      fnTripleFlipPolar     },
+  {"fnSigmaAddRem",              fnSigmaAddRem                  },
+  {"fnMeanX",                    fnMeanX                        },
+  {"fnMeanXY",                   fnMeanXY                       },
+  {"fnGeometricMeanXY",          fnGeometricMeanXY              },
+  {"fnHarmonicMeanXY",           fnHarmonicMeanXY               },
+  {"fnRMSMeanXY",                fnRMSMeanXY                    },
+  {"fnWeightedMeanX",            fnWeightedMeanX                },
+  {"fnMedianXY",                 fnMedianXY                     },
+  {"fnSampleStdDev",             fnSampleStdDev                 },
+  {"fnPopulationStdDev",         fnPopulationStdDev             },
+  {"fnStandardError",            fnStandardError                },
+  {"fnSampleCovariance",         fnSampleCovariance             },
+  {"fnPopulationCovariance",     fnPopulationCovariance         },
+  {"fnLowerQuartileXY",          fnLowerQuartileXY              },
+  {"fnUpperQuartileXY",          fnUpperQuartileXY              },
+  {"fnIQRXY",                    fnIQRXY                        },
+  {"fnDeltaPercentXmean",        fnDeltaPercentXmean            },
+  {"fnPcSigmaDeltaPcXmean",      fnPcSigmaDeltaPcXmean          },
+  {"fnGeometricSampleStdDev",    fnGeometricSampleStdDev        },
+  {"fnGeometricStandardError",   fnGeometricStandardError       },
+  {"fnWeightedSampleStdDev",     fnWeightedSampleStdDev         },
+  {"fnWeightedStandardError",    fnWeightedStandardError        },
+  {"fnPercentileXY",             fnPercentileXY                 },
+  {"fnCoeffDetermination",       fnCoefficientDetermination     },
+  {"fnAmortP",                   fnAmortP                       },
+  {"fnAmortInt",                 fnAmortInt                     },
+  {"fnAmortPrn",                 fnAmortPrn                     },
+  {"fnAmortBal",                 fnAmortBal                     },
+  {"fn10Pow",                    fn10Pow                        },
+  {"fn2Pow",                     fn2Pow                         },
+  {"fnAdd",                      fnAdd                          },
+  {"fnAim",                      fnAim                          },
+  {"fnAgm",                      fnAgm                          },
+  {"fnArccos",                   fnArccos                       },
+  {"fnArccosh",                  fnArccosh                      },
+  {"fnArcsin",                   fnArcsin                       },
+  {"fnArcsinh",                  fnArcsinh                      },
+  {"fnArctan",                   fnArctan                       },
+  {"fnArctanh",                  fnArctanh                      },
+  {"fnArg",                      fnArg                          },
+  {"fnAsr",                      fnAsr                          },
+  {"fnAtan2",                    fnAtan2                        },
+  {"fnBatteryVoltage",           fnBatteryVoltage               },
+  {"fnBesselJ",                  fnBesselJ                      },
+  {"fnBesselY",                  fnBesselY                      },
+  {"fnBinomialI",                fnBinomialI                    },
+  {"fnBinomialL",                fnBinomialL                    },
+  {"fnBinomialP",                fnBinomialP                    },
+  {"fnBinomialR",                fnBinomialR                    },
+  {"fnBn",                       fnBn                           },
+  {"fnBnStar",                   fnBnStar                       },
+  {"fnCauchyI",                  fnCauchyI                      },
+  {"fnCauchyL",                  fnCauchyL                      },
+  {"fnCauchyP",                  fnCauchyP                      },
+  {"fnCauchyR",                  fnCauchyR                      },
+  {"fnCb",                       fnCb                           },
+  {"fnCeil",                     fnCeil                         },
+  {"fnChangeSign",               fnChangeSign                   },
+  {"fnChebyshevT",               fnChebyshevT                   },
+  {"fnChebyshevU",               fnChebyshevU                   },
+  {"fnChi2I",                    fnChi2I                        },
+  {"fnChi2L",                    fnChi2L                        },
+  {"fnChi2P",                    fnChi2P                        },
+  {"fnChi2R",                    fnChi2R                        },
+  {"fnClearRegisters",           fnClearRegisters               },
+  {"fnClearStack",               fnClearStack                   },
+  {"fnClFAll",                   fnClFAll                       },
+  {"fnClSigma",                  fnClSigma                      },
+  {"fnClX",                      fnClX                          },
+  {"fnConjugate",                fnConjugate                    },
+  {"fnConstant",                 fnConstant                     },
+  {"fnCos",                      fnCos                          },
+  {"fnCosh",                     fnCosh                         },
+  {"fnCountBits",                fnCountBits                    },
+  {"fnCross",                    fnCross                        },
+  {"fnCube",                     fnCube                         },
+  {"fnCubeRoot",                 fnCubeRoot                     },
+  {"fnCvtDbRatio",               fnCvtDbRatio                   },
+  {"fnCvtDegGrad",               fnCvtDegGrad                   },
+  {"fnCvtDegRad",                fnCvtDegRad                    },
+  {"fnCvtGradRad",               fnCvtGradRad                   },
+  {"fnCvtHMSHR",                 fnCvtHMSHR                     },
+  {"fnCvtRatioDb",               fnCvtRatioDb                   },
+  {"fnCvtTemp",                  fnCvtTemp                      },
+  {"fnCxToRe",                   fnCxToRe                       },
+  {"fnCyx",                      fnCyx                          },
+  {"fnDateTo",                   fnDateTo                       },
+  {"fnDateToJulian",             fnDateToJulian                 },
+  {"fnDateTimeToJulian",         fnDateTimeToJulian             },
+  {"fnDay",                      fnDay                          },
+  {"fnDblDivide",                fnDblDivide                    },
+  {"fnDblDivideRemainder",       fnDblDivideRemainder           },
+  {"fnDblMultiply",              fnDblMultiply                  },
+  {"fnDec",                      fnDec                          },
+  {"fnDecomp",                   fnDecomp                       },
+  {"fnDeltaPercent",             fnDeltaPercent                 },
+  {"fnDenMax",                   fnDenMax                       },
+  {"fnDeterminant",              fnDeterminant                  },
+  {"fnVectorDist",               fnVectorDist                   },
+  {"fnSwapRows",                 fnSwapRows                     },
+  {"fnSwapColumns",              fnSwapColumns                  },
+  {"fnColumnMin",                fnColumnMin                    },
+  {"fnColumnMax",                fnColumnMax                    },
+  {"fnSetMatrixDimensions",      fnSetMatrixDimensions          },
+  {"fnIndexMatrix",              fnIndexMatrix                  },
+  {"fnDivide",                   fnDivide                       },
+  {"fnDot",                      fnDot                          },
+  {"fnDrop",                     fnDrop                         },
+  {"fnDropY",                    fnDropY                        },
+  {"fnConvertMxToStk",           fnConvertMxToStk               },
+  {"fnConvertStkToMx",           fnConvertStkToMx               },
+  {"fnEigenvalues",              fnEigenvalues                  },
+  {"fnEigenvectors",             fnEigenvectors                 },
+  {"fnExchangeStkToMx",          fnExchangeStkToMx              },
+  {"fnEllipticE",                fnEllipticE                    },
+  {"fnEllipticEphi",             fnEllipticEphi                 },
+  {"fnEllipticFphi",             fnEllipticFphi                 },
+  {"fnEllipticK",                fnEllipticK                    },
+  {"fnEllipticPi",               fnEllipticPi                   },
+  {"fnErf",                      fnErf                          },
+  {"fnErfc",                     fnErfc                         },
+  {"fnPNorm",                    fnPNorm                        },
+  {"fnEulersFormula",            fnEulersFormula                },
+  {"fnExp",                      fnExp                          },
+  {"fnExpM1",                    fnExpM1                        },
+  {"fnExpMod",                   fnExpMod                       },
+  {"fnExponentialI",             fnExponentialI                 },
+  {"fnExponentialL",             fnExponentialL                 },
+  {"fnExponentialP",             fnExponentialP                 },
+  {"fnExponentialR",             fnExponentialR                 },
+  {"fnExpt",                     fnExpt                         },
+  {"fnFactorial",                fnFactorial                    },
+  {"fnFib",                      fnFib                          },
+  {"fnFillStack",                fnFillStack                    },
+  {"fnFloor",                    fnFloor                        },
+  {"fnFp",                       fnFp                           },
+  {"fnFreeFlashMemory",          fnFreeFlashMemory              },
+  {"fnFreeMemory",               fnFreeMemory                   },
+  {"fnF_I",                      fnF_I                          },
+  {"fnF_L",                      fnF_L                          },
+  {"fnF_P",                      fnF_P                          },
+  {"fnF_R",                      fnF_R                          },
+  {"fnGamma",                    fnGamma                        },
+  {"fnGammaX",                   fnGammaX                       },
+  {"fnGcd",                      fnGcd                          },
+  {"fnGd",                       fnGd                           },
+  {"fnGeometricI",               fnGeometricI                   },
+  {"fnGeometricL",               fnGeometricL                   },
+  {"fnGeometricP",               fnGeometricP                   },
+  {"fnGeometricR",               fnGeometricR                   },
+  {"fnGetIntegerSignMode",       fnGetIntegerSignMode           },
+  {"fnGetLocR",                  fnGetLocR                      },
+  {"fnGetRoundingMode",          fnGetRoundingMode              },
+  {"fnGetSignificantDigits",     fnGetSignificantDigits         },
+  {"fnGetStackSize",             fnGetStackSize                 },
+  {"fnGetWordSize",              fnGetWordSize                  },
+  {"fnHermite",                  fnHermite                      },
+  {"fnHermiteP",                 fnHermiteP                     },
+  {"fnHypergeometricI",          fnHypergeometricI              },
+  {"fnHypergeometricL",          fnHypergeometricL              },
+  {"fnHypergeometricP",          fnHypergeometricP              },
+  {"fnHypergeometricR",          fnHypergeometricR              },
+  {"fnIDiv",                     fnIDiv                         },
+  {"fnIDivR",                    fnIDivR                        },
+  {"fnImaginaryPart",            fnImaginaryPart                },
+  {"fnInvert",                   fnInvert                       },
+  {"fnInvertMatrix",             fnInvertMatrix                 },
+  {"fnInvGd",                    fnInvGd                        },
+  {"fnIp",                       fnIp                           },
+  {"fnLint",                     fnLint                         },
+  {"fnSint",                     fnSint                         },
+  {"fnIsPrime",                  fnIsPrime                      },
+  {"fnNextPrime",                fnNextPrime                    },
+  {"fnPrimeFactors",             fnPrimeFactors                 },
+  {"fnEvPFacts",                 fnEvPFacts                     },
+  {"fnIxyz",                     fnIxyz                         },
+  {"fnJacobiAmplitude",          fnJacobiAmplitude              },
+  {"fnJacobiCn",                 fnJacobiCn                     },
+  {"fnJacobiDn",                 fnJacobiDn                     },
+  {"fnJacobiSn",                 fnJacobiSn                     },
+  {"fnJacobiZeta",               fnJacobiZeta                   },
+  {"fnJulianToDateTime",         fnJulianToDateTime             },
+  {"fnKmletok100K",              fnKmletok100K                  },
+  {"fnL100Tomgus",               fnL100Tomgus                   },
+  {"fnL100Tomguk",               fnL100Tomguk                   },
+  {"fnLaguerre",                 fnLaguerre                     },
+  {"fnLaguerreAlpha",            fnLaguerreAlpha                },
+  {"fnLcm",                      fnLcm                          },
+  {"fnLegendre",                 fnLegendre                     },
+  {"fnLINPOL",                   fnLINPOL                       },
+  {"fnLn",                       fnLn                           },
+  {"fnLnP1",                     fnLnP1                         },
+  {"fnLnGamma",                  fnLnGamma                      },
+  {"fnLog10",                    fnLog10                        },
+  {"fnLog2",                     fnLog2                         },
+  {"fnLogisticI",                fnLogisticI                    },
+  {"fnLogisticL",                fnLogisticL                    },
+  {"fnLogisticP",                fnLogisticP                    },
+  {"fnLogisticR",                fnLogisticR                    },
+  {"fnLogNormalI",               fnLogNormalI                   },
+  {"fnLogNormalL",               fnLogNormalL                   },
+  {"fnLogNormalP",               fnLogNormalP                   },
+  {"fnLogNormalR",               fnLogNormalR                   },
+  {"fnStdNormalI",               fnStdNormalI                   },
+  {"fnStdNormalL",               fnStdNormalL                   },
+  {"fnStdNormalP",               fnStdNormalP                   },
+  {"fnStdNormalR",               fnStdNormalR                   },
+  {"fnLogXY",                    fnLogXY                        },
+  {"fnLnBeta",                   fnLnBeta                       },
+  {"fnBeta",                     fnBeta                         },
+  {"fnLj",                       fnLj                           },
+  {"fnLogicalAnd",               fnLogicalAnd                   },
+  {"fnLogicalNand",              fnLogicalNand                  },
+  {"fnLogicalNor",               fnLogicalNor                   },
+  {"fnLogicalNot",               fnLogicalNot                   },
+  {"fnLogicalOr",                fnLogicalOr                    },
+  {"fnLogicalXnor",              fnLogicalXnor                  },
+  {"fnLogicalXor",               fnLogicalXor                   },
+  {"fnLuDecomposition",          fnLuDecomposition              },
+  {"fnM1Pow",                    fnM1Pow                        },
+  {"fnMagnitude",                fnMagnitude                    },
+  {"fnMant",                     fnMant                         },
+  {"fnMaskl",                    fnMaskl                        },
+  {"fnMaskr",                    fnMaskr                        },
+  {"fnMatrixIdentity",           fnMatrixIdentity               },
+  {"fnMatrixSquareRoot",         fnMatrixSquareRoot             },
+  {"fnMax",                      fnMax                          },
+  {"fnMgeuktok100M",             fnMgeuktok100M                 },
+  {"fnMgeustok100M",             fnMgeustok100M                 },
+  {"fnMin",                      fnMin                          },
+  {"fnMirror",                   fnMirror                       },
+  {"fnMod",                      fnMod                          },
+  {"fnMonth",                    fnMonth                        },
+  {"fnMulMod",                   fnMulMod                       },
+  {"fnMultiply",                 fnMultiply                     },
+  {"fnNegBinomialI",             fnNegBinomialI                 },
+  {"fnNegBinomialL",             fnNegBinomialL                 },
+  {"fnNegBinomialP",             fnNegBinomialP                 },
+  {"fnNegBinomialR",             fnNegBinomialR                 },
+  {"fnNeighb",                   fnNeighb                       },
+  {"fnNop",                      fnNop                          },
+  {"fnNormalI",                  fnNormalI                      },
+  {"fnNormalL",                  fnNormalL                      },
+  {"fnNormalP",                  fnNormalP                      },
+  {"fnNormalR",                  fnNormalR                      },
+  {"fnParallel",                 fnParallel                     },
+  {"fnPi",                       fnPi                           },
+  {"fnPercent",                  fnPercent                      },
+  {"fnPercentMRR",               fnPercentMRR                   },
+  {"fnPercentT",                 fnPercentT                     },
+  {"fnPercentPlusMG",            fnPercentPlusMG                },
+  {"fnPercentSigma",             fnPercentSigma                 },
+  {"fnPoissonI",                 fnPoissonI                     },
+  {"fnPoissonL",                 fnPoissonL                     },
+  {"fnPoissonP",                 fnPoissonP                     },
+  {"fnPoissonR",                 fnPoissonR                     },
+  {"fnPower",                    fnPower                        },
+  {"fnPyx",                      fnPyx                          },
+  {"fnQrDecomposition",          fnQrDecomposition              },
+  {"fnRealPart",                 fnRealPart                     },
+  {"fnRecallIJ",                 fnRecallIJ                     },
+  {"fnReToCx",                   fnReToCx                       },
+  {"fnRj",                       fnRj                           },
+  {"fnRL",                       fnRl                           },
+  {"fnRLC",                      fnRlc                          },
+  {"fnRmd",                      fnRmd                          },
+  {"fnRollDown",                 fnRollDown                     },
+  {"fnRollUp",                   fnRollUp                       },
+  {"fnRound",                    fnRound                        },
+  {"fnRoundi",                   fnRoundi                       },
+  {"fnRowColSum",                fnRowColSum                    },
+  {"fnRR",                       fnRr                           },
+  {"fnRRC",                      fnRrc                          },
+  {"fnSign",                     fnSign                         },
+  {"fnSin",                      fnSin                          },
+  {"fnSinc",                     fnSinc                         },
+  {"fnSincpi",                   fnSincpi                       },
+  {"fnSinh",                     fnSinh                         },
+  {"fnSl",                       fnSl                           },
+  {"fnSlvc",                     fnSlvc                         },
+  {"fnSlvp",                     fnSlvp                         },
+  {"fnSlvq",                     fnSlvq                         },
+  {"fnVecToEqn",                 fnVecToEqn                     },
+  {"fnSquare",                   fnSquare                       },
+  {"fnSr",                       fnSr                           },
+  {"fnStoreIJ",                  fnStoreIJ                      },
+  {"fnSqrt1Px2",                 fnSqrt1Px2                     },
+  {"fnSquareRoot",               fnSquareRoot                   },
+  {"fnSubtract",                 fnSubtract                     },
+  {"fnSumXY",                    fnSumXY                        },
+  {"fnSwapRealImaginary",        fnSwapRealImaginary            },
+  {"fnSwapXY",                   fnSwapXY                       },
+  {"fnTan",                      fnTan                          },
+  {"fnTanh",                     fnTanh                         },
+  {"fnToDate",                   fnToDate                       },
+  {"fnHRtoTM",                   fnHRtoTM                       },
+  {"fnHMStoTM",                  fnHMStoTM                      },
+  {"fnToReal",                   fnToReal                       },
+  {"fnToPolar2",                 fnToPolar2                     },
+  {"fnToRect2",                  fnToRect2                      },
+  {"fnTranspose",                fnTranspose                    },
+  {"fnXXfn",                     fnXXfn                         },
+  {"fnXXfn_RSD",                 fnXXfn_RSD                     },
+  {"fnXXfn_RDP",                 fnXXfn_RDP                     },
+  {"fnEffToI",                   fnEffToI                       },
+  {"fnEff",                      fnEff                          },
+  {"fnTvmVar",                   fnTvmVar                       },
+  {"fnTvmVarIp",                 fnTvmVarIp                     },
+  {"fnT_I",                      fnT_I                          },
+  {"fnT_L",                      fnT_L                          },
+  {"fnT_P",                      fnT_P                          },
+  {"fnT_R",                      fnT_R                          },
+  {"fnUlp",                      fnUlp                          },
+  {"fnUnitConvert",              fnUnitConvert                  },
+  {"fnUnitVector",               fnUnitVector                   },
+  {"fnUnzip",                    fnUnzip                        },
+  {"fnVectorAngle",              fnVectorAngle                  },
+  {"fnWday",                     fnWday                         },
+  {"fnWeibullI",                 fnWeibullI                     },
+  {"fnWeibullL",                 fnWeibullL                     },
+  {"fnWeibullP",                 fnWeibullP                     },
+  {"fnWeibullR",                 fnWeibullR                     },
+  {"fnWinverse",                 fnWinverse                     },
+  {"fnWnegative",                fnWnegative                    },
+  {"fnWpositive",                fnWpositive                    },
+  {"fnXthRoot",                  fnXthRoot                      },
+  {"fnXToDate",                  fnXToDate                      },
+  {"fnXAlmostEqual",             fnXAlmostEqual                 },
+  {"fnYear",                     fnYear                         },
+  {"fnZeta",                     fnZeta                         },
+  {"fnZip",                      fnZip                          },
+  {"fnDeltaToStar",              fnDeltaToStar                  },
+  {"fnStarToDelta",              fnStarToDelta                  },
+  {"fnSymToAbc",                 fnSymToAbc                     },
+  {"fnAbcToSym",                 fnAbcToSym                     },
+  {"fnCopyXtoAbc",               fnCopyXtoAbc                   },
+  {"fnTripleZfromVI",            fnTripleZfromVI                },
+  {"fnTripleVfromIZ",            fnTripleVfromIZ                },
+  {"fnTripleIfromVZ",            fnTripleIfromVZ                },
+  {"fnTripleFlipPolar",          fnTripleFlipPolar              },
   // Bit set/flip on X and the bit-set/clear tests (FARG = bit number).
-  {"fnSb",                   fnSb                  },
-  {"fnBs",                   fnBs                  },
-  {"fnBc",                   fnBc                  },
-  {"fnFb",                   fnFb                  },
+  {"fnSb",                       fnSb                           },
+  {"fnBs",                       fnBs                           },
+  {"fnBc",                       fnBc                           },
+  {"fnFb",                       fnFb                           },
   // Flag test and test-and-modify (FARG = flag number).
-  {"fnIsFlagSet",            fnIsFlagSet           },
-  {"fnIsFlagSetSet",         fnIsFlagSetSet        },
-  {"fnIsFlagSetClear",       fnIsFlagSetClear      },
-  {"fnIsFlagSetFlip",        fnIsFlagSetFlip       },
-  {"fnIsFlagClearSet",       fnIsFlagClearSet      },
-  {"fnIsFlagClearClear",     fnIsFlagClearClear    },
-  {"fnIsFlagClearFlip",      fnIsFlagClearFlip     },
-  {"fnFlipFlag",             fnFlipFlag            },
-  {"fnGetSystemFlag",        fnGetSystemFlag       },
+  {"fnIsFlagSet",                fnIsFlagSet                    },
+  {"fnIsFlagSetSet",             fnIsFlagSetSet                 },
+  {"fnIsFlagSetClear",           fnIsFlagSetClear               },
+  {"fnIsFlagSetFlip",            fnIsFlagSetFlip                },
+  {"fnIsFlagClearSet",           fnIsFlagClearSet               },
+  {"fnIsFlagClearClear",         fnIsFlagClearClear             },
+  {"fnIsFlagClearFlip",          fnIsFlagClearFlip              },
+  {"fnFlipFlag",                 fnFlipFlag                     },
+  {"fnGetSystemFlag",            fnGetSystemFlag                },
   // Clear / delete all named variables (FARG = confirmation).
-  {"fnClearAllVariables",    fnClearAllVariables   },
-  {"fnDeleteAllVariables",   fnDeleteAllVariables  },
+  {"fnClearAllVariables",        fnClearAllVariables            },
+  {"fnDeleteAllVariables",       fnDeleteAllVariables           },
   // Register range management (range packed in X as s.NNDDD).
-  {"fnRegSort",              fnRegSort             },
-  {"fnRegSwap",              fnRegSwap             },
-  {"fnRegCopy",              fnRegCopy             },
-  {"fnRegClr",               fnRegClr              },
+  {"fnRegSort",                  fnRegSort                      },
+  {"fnRegSwap",                  fnRegSwap                      },
+  {"fnRegCopy",                  fnRegCopy                      },
+  {"fnRegClr",                   fnRegClr                       },
   // Statistics readouts (need accumulated sigma data; FARG selects the sum).
-  {"fnXmin",                 fnXmin                },
-  {"fnXmax",                 fnXmax                },
-  {"fnRangeXY",              fnRangeXY             },
-  {"fnStatSum",              fnStatSum             },
+  {"fnXmin",                     fnXmin                         },
+  {"fnXmax",                     fnXmax                         },
+  {"fnRangeXY",                  fnRangeXY                      },
+  {"fnStatSum",                  fnStatSum                      },
   // Histogram setup (fnConvertStatsToHisto arms it; FARG = ITM_X / ITM_Y).
-  {"fnSetNBins",             fnSetNBins            },
-  {"fnSetLoBin",             fnSetLoBin            },
-  {"fnSetHiBin",             fnSetHiBin            },
-  {"fnConvertStatsToHisto",  fnConvertStatsToHisto },
+  {"fnSetNBins",                 fnSetNBins                     },
+  {"fnSetLoBin",                 fnSetLoBin                     },
+  {"fnSetHiBin",                 fnSetHiBin                     },
+  {"fnConvertStatsToHisto",      fnConvertStatsToHisto          },
   // Configuration: modes, display settings, getters (config.c).
-  {"fnAngularMode",          fnAngularMode         },
-  {"fnIntegerMode",          fnIntegerMode         },
-  {"fnFractionType",         fnFractionType        },
-  {"fnRange",                fnRange               },
-  {"fnHide",                 fnHide                },
-  {"fnResetTVM",             fnResetTVM            },
-  {"fnSetADM",               fnSetADM              },
-  {"fnSetDMX",               fnSetDMX              },
-  {"fnSetWordSize",          fnSetWordSize         },
-  {"fnSetISM",               fnSetISM              },
-  {"fnSetNDEC",              fnSetNDEC             },
-  {"fnSetBaseNr",            fnSetBaseNr           },
-  {"fnSetC47",               fnSetC47              },
-  {"fnSetRJ",                fnSetRJ               },
-  {"fnSetJM",                fnSetJM               },
-  {"fnSetHP35",              fnSetHP35             },
-  {"fnSetREALDF",            fnSetREALDF           },
-  {"fnSetFractionDigits",    fnSetFractionDigits   },
-  {"fnSetSignificantDigits", fnSetSignificantDigits},
-  {"fnSetRoundingMode",      fnSetRoundingMode     },
-  {"fnGetADM",               fnGetADM              },
-  {"fnGetDMX",               fnGetDMX              },
-  {"fnGetRange",             fnGetRange            },
-  {"fnGetHide",              fnGetHide             },
-  {"fnGetNDEC",              fnGetNDEC             },
-  {"fnGetREALDF",            fnGetREALDF           },
-  {"fnGetFractionDigits",    fnGetFractionDigits   },
-  {"fnGetLastErr",           fnGetLastErr          },
-  {"fnMenuGapL",             fnMenuGapL            },
-  {"fnMenuGapR",             fnMenuGapR            },
-  {"fnMenuGapRX",            fnMenuGapRX           },
-  {"fnSettingsDispFormatGrpL", fnSettingsDispFormatGrpL},
-  {"fnSettingsDispFormatGrpR", fnSettingsDispFormatGrpR},
-  {"fnClAll",                fnClAll               },
-  {"fnWho",                  fnWho                 },
+  {"fnAngularMode",              fnAngularMode                  },
+  {"fnIntegerMode",              fnIntegerMode                  },
+  {"fnFractionType",             fnFractionType                 },
+  {"fnRange",                    fnRange                        },
+  {"fnHide",                     fnHide                         },
+  {"fnClearAllFin",              fnClearAllFin                  },
+  {"fnSetADM",                   fnSetADM                       },
+  {"fnSetDMX",                   fnSetDMX                       },
+  {"fnSetWordSize",              fnSetWordSize                  },
+  {"fnSetISM",                   fnSetISM                       },
+  {"fnSetNDEC",                  fnSetNDEC                      },
+  {"fnSetBaseNr",                fnSetBaseNr                    },
+  {"fnSetC47",                   fnSetC47                       },
+  {"fnSetRJ",                    fnSetRJ                        },
+  {"fnSetJM",                    fnSetJM                        },
+  {"fnSetHP35",                  fnSetHP35                      },
+  {"fnSetREALDF",                fnSetREALDF                    },
+  {"fnSetFractionDigits",        fnSetFractionDigits            },
+  {"fnSetSignificantDigits",     fnSetSignificantDigits         },
+  {"fnSetRoundingMode",          fnSetRoundingMode              },
+  {"fnGetADM",                   fnGetADM                       },
+  {"fnGetDMX",                   fnGetDMX                       },
+  {"fnGetRange",                 fnGetRange                     },
+  {"fnGetHide",                  fnGetHide                      },
+  {"fnGetNDEC",                  fnGetNDEC                      },
+  {"fnGetREALDF",                fnGetREALDF                    },
+  {"fnGetFractionDigits",        fnGetFractionDigits            },
+  {"fnGetLastErr",               fnGetLastErr                   },
+  {"fnMenuGapL",                 fnMenuGapL                     },
+  {"fnMenuGapR",                 fnMenuGapR                     },
+  {"fnMenuGapRX",                fnMenuGapRX                    },
+  {"fnSettingsDispFormatGrpL",   fnSettingsDispFormatGrpL       },
+  {"fnSettingsDispFormatGrpHex", fnSettingsDispFormatGrpHex     },
+  {"fnSettingsDispFormatGrpBin", fnSettingsDispFormatGrpBin     },
+  {"fnSettingsDispFormatGrpR",   fnSettingsDispFormatGrpR       },
+  {"fnClAll",                    fnClAll                        },
+  {"fnWho",                      fnWho                          },
 
-  {"fnExecute",              runPgm                },
-  {"",                       NULL                  }
+  {"fnExecute",                  runPgm                         },
+  {"",                           NULL                           }
 };
 #if (defined __GNUC__ && __GNUC__ + (__GNUC_MINOR__ >= 6) > 4) || (defined __clang__ && __clang_major__ >= 3)
 #pragma GCC diagnostic pop
@@ -964,6 +998,26 @@ void covEqCalc(uint16_t formulaIndex) {
   fnEqCalc(NOPARAM);
 }
 
+void covVecToEqnRoundTrip(uint16_t unusedButMandatoryParameter) {
+  // Full loop for V->EQ: the coefficient vector in X becomes polynomial text (fnVecToEqn), the text is posted into the formula store by the true programmed
+  // X.SWAP branch (an editor buffer only exists interactively, so programRunStop is forced to PGM_RUNNING around the call), and fnEqCalc evaluates the stored
+  // formula at the eval point from Y, bound to the named variable x. Proves the rendered text re-parses through the equation engine, E notation included.
+  const uint8_t savedRunStop = programRunStop;
+  if(numberOfFormulae == 0) {
+    fnEqNew(NOPARAM);
+  }
+  fnVecToEqn(NOPARAM);                                           // X: vector -> polynomial text, L: the vector
+  if(lastErrorCode != ERROR_NONE) {
+    return;
+  }
+  programRunStop = PGM_RUNNING;
+  fnXSWAP(0);                                                    // the programmed swap: the text goes into the store, the previous formula text lands in X
+  programRunStop = savedRunStop;
+  fnDrop(NOPARAM);                                               // drop the swapped-out text: the eval point from Y is in X now
+  reallyRunFunction(ITM_STO, findOrAllocateNamedVariable("x"));
+  fnEqCalc(NOPARAM);
+}
+
 void covDerivEq(uint16_t order) {
   // Differentiate the current formula f(X) at the point in X, through the equation derivative path (fn1stDerivEq / fn2ndDerivEq in differentiate.c,
   // which evaluate the formula via parseEquation each iteration). A formula in the named variable X is set once and reused; the eval point comes from X.
@@ -1137,13 +1191,13 @@ void covEqSolveDispatch(uint16_t which) {
 }
 
 void covDerivErr(uint16_t which) {
-  // Drive the error/dispatch branches of the program-based derivative entry (derivativeCommon in differentiate.c), which the formula path covDerivEq does not reach.
+  // Drive the error/dispatch branches of the program-based derivative entry (derivativeVariable in differentiate.c), which the formula path covDerivEq does not reach.
   // which=0: a stack register whose letter names no program label -> ERROR_LABEL_NOT_FOUND; otherwise an out-of-range parameter -> ERROR_OUT_OF_RANGE.
   if(which == 0) {
-    fn1stDeriv(REGISTER_T);            // letter 'T' names no program label
+    fn1stDerivVar(REGISTER_T);               // letter 'T' names no program label
   }
   else {
-    fn1stDeriv(FIRST_NAMED_VARIABLE);  // outside [FIRST_LABEL,LAST_LABEL] and [X,T]
+    fn1stDerivVar(FIRST_RESERVED_VARIABLE);  // outside [FIRST_LABEL,LAST_LABEL], [X,T] and the named variables
   }
 }
 
@@ -1357,6 +1411,48 @@ void covStatsRegister(uint16_t unusedButMandatoryParameter) {
     fnDeleteVariable(createdStats);
     if(namedVariableIsStats(createdStats) || findNamedVariable("STATS") != INVALID_VARIABLE) {
       printf("\nstats-cov: STATS still reported after delete (reg=%d)\n", (int)createdStats);
+      abortTest();
+      return;
+    }
+  }
+}
+
+void covPolarDisplayCap(uint16_t unusedButMandatoryParameter) {
+  // Gates POLAR_DISPLAY_COMPUTE_DIGITS, the fixed rect->polar compute width the polar stack display uses (complex34ToDisplayString2, MR !1615) instead of one scaled
+  // by the operand exponent. Each adversarial probe (wide exponent spread, near-axis, near-45deg, tiny, huge, zero angle) compares the capped magnitude and angle to a
+  // 75-digit reference at 17 figures, the count the polar line shows, so narrowing the cap fails here instead of silently changing the display. 17 is a literal on
+  // purpose: derived from the cap it would narrow with it and let the regression through.
+  static const char * const probes[][2] = {
+    {"3", "4"}, {"1", "1"}, {"1e20", "1"}, {"1", "1e-20"}, {"-1e15", "1"},
+    {"1", "-1e15"}, {"1.000000000000001", "1"}, {"1e300", "1e-300"},
+    {"1e-30", "1e-30"}, {"123456.789", "987654.321"}, {"0.35", "99999"}, {"7", "0"},
+  };
+  for(unsigned int i = 0; i < nbrOfElements(probes); i++) {
+    decContext cCap = ctxtReal39;
+    cCap.digits = POLAR_DISPLAY_COMPUTE_DIGITS;
+    decContext cRef = ctxtReal39;
+    cRef.digits = 75;                             // full-precision reference
+    decContext cDsp = ctxtReal39;
+    cDsp.digits = 17;                             // figures the polar line shows
+    real_t re, im, magCap, thCap, magRef, thRef, roundCap, roundRef;
+    stringToReal(probes[i][0], &re, &cRef);
+    stringToReal(probes[i][1], &im, &cRef);
+    realRectangularToPolar(&re, &im, &magCap, &thCap, &cCap);
+    realRectangularToPolar(&re, &im, &magRef, &thRef, &cRef);
+
+    realPlus(&magCap, &roundCap, &cDsp);
+    realPlus(&magRef, &roundRef, &cDsp);
+    const bool_t magOk = realCompareEqual(&roundCap, &roundRef);
+    realPlus(&thCap, &roundCap, &cDsp);
+    realPlus(&thRef, &roundRef, &cDsp);
+    const bool_t angOk = realCompareEqual(&roundCap, &roundRef);
+
+    if(!magOk || !angOk) {
+      char bc[240], br[240];
+      realToString(magOk ? &thCap : &magCap, bc);
+      realToString(magOk ? &thRef : &magRef, br);
+      printf("\npolar-cap probe %u (%s, %s): magOk=%d angOk=%d cap=%s ref=%s\n",
+             i, probes[i][0], probes[i][1], (int)magOk, (int)angOk, bc, br);
       abortTest();
       return;
     }
@@ -1741,8 +1837,9 @@ void covProgramFlow(uint16_t which) {
 }
 
 void covDerivPgm(uint16_t order) {
-  // Program-based derivative: differentiate the loaded program S (f(X)=X^2-4) at the point in X through derivativeCommon -> calcDeriv -> execProgram (differentiate.c)
-  // - the program branch covDerivEq (formula) does not reach. f'(X)=2X, so the first derivative at X=3 is 6.
+  // Program-based derivative: differentiate the loaded program S (f(X)=X^2-4) at the point in X through derivativeVariable -> calcDeriv -> execProgram
+  // (differentiate.c) - the program branch covDerivEq (formula) does not reach. PGMDRV names the program and the operand names the variable, as a program step
+  // does. f'(X)=2X, so the first derivative at X=3 is 6.
   const calcRegister_t label = findNamedLabel("S", GLOBAL_LABELS);
   if(label == INVALID_VARIABLE) {
     printf("\nUnknown global label: S\n");
@@ -1750,11 +1847,13 @@ void covDerivPgm(uint16_t order) {
     return;
   }
   currentSolverStatus &= ~SOLVER_STATUS_USES_FORMULA;
+  fnPgmDrv(label);
+  const calcRegister_t variable = findOrAllocateNamedVariable("zs");
   if(order == 2) {
-    fn2ndDeriv(label);
+    fn2ndDerivVar(variable);
   }
   else {
-    fn1stDeriv(label);
+    fn1stDerivVar(variable);
   }
 }
 
@@ -1792,10 +1891,26 @@ void covDerivMvarPgm(uint16_t which) {
     ITM_SUB,                                                      // x^2 - p*x - 2
     (uint8_t)((ITM_END >> 8) | 0x80), (uint8_t)(ITM_END & 0xff),  // END
   };
+  // D1 and D2 differentiate MD as a program step, which is the path a running program takes: PGMDRV names the program, the operand names the variable and the
+  // point comes off the stack. No menu can be opened there.
+  static const uint8_t pgmD1[] = {
+    ITM_LBL, STRING_LABEL_VARIABLE, 2, 'D', '1',                  // LBL "D1"
+    (uint8_t)((ITM_PGMDRV >> 8) | 0x80), (uint8_t)(ITM_PGMDRV & 0xff), STRING_LABEL_VARIABLE, 2, 'M', 'D',  // PGMDRV "MD"
+    (uint8_t)((ITM_F1DRV >> 8) | 0x80), (uint8_t)(ITM_F1DRV & 0xff), STRING_LABEL_VARIABLE, 1, 'x',         // f' "x"
+    (uint8_t)((ITM_END >> 8) | 0x80), (uint8_t)(ITM_END & 0xff),  // END
+  };
+  static const uint8_t pgmD2[] = {
+    ITM_LBL, STRING_LABEL_VARIABLE, 2, 'D', '2',                  // LBL "D2"
+    (uint8_t)((ITM_PGMDRV >> 8) | 0x80), (uint8_t)(ITM_PGMDRV & 0xff), STRING_LABEL_VARIABLE, 2, 'M', 'D',  // PGMDRV "MD"
+    (uint8_t)((ITM_F2DRV >> 8) | 0x80), (uint8_t)(ITM_F2DRV & 0xff), STRING_LABEL_VARIABLE, 1, 'x',         // f" "x"
+    (uint8_t)((ITM_END >> 8) | 0x80), (uint8_t)(ITM_END & 0xff),  // END
+  };
   calcRegister_t label;
 
   if(which == 0) {
     covWriteAndLoadPgm(pgmM, sizeof(pgmM));
+    covWriteAndLoadPgm(pgmD1, sizeof(pgmD1));
+    covWriteAndLoadPgm(pgmD2, sizeof(pgmD2));
     covSeedMvarVariable("x", 5);
     covSeedMvarVariable("p", 0);
     return;
@@ -1824,17 +1939,112 @@ void covDerivMvarPgm(uint16_t which) {
     covSeedMvarVariable("p", 1);   // p leaves zero, so a wrong reading of p stops canceling and shows up in the derivative
   }
   currentSolverStatus &= ~SOLVER_STATUS_USES_FORMULA;
+  currentSolverProgram = label - FIRST_LABEL;
   switch(which) {
     case 4:  currentSolverVariable = findOrAllocateNamedVariable("p");    break;
-    case 5:  currentSolverVariable = INVALID_VARIABLE;                    break;   // nothing selected: the first declaration is the argument
-    case 8:  currentSolverVariable = findOrAllocateNamedVariable("zzz");  break;   // selected but not declared by M: falls back to the first declaration
     default: currentSolverVariable = findOrAllocateNamedVariable("x");    break;
   }
+
+  if(which == 12) {   // the menu route with nothing keyed in: the variable stands as it is, so the point is the value it holds and its type is what the sampling
+    fn1stDerivEq(NOPARAM);   // has to put back
+    return;
+  }
+
+  if(which >= 5) {   // as a program step: the point comes off the stack and the variable is only borrowed for the sampling
+    fnExecute(findNamedLabel(which == 11 ? "D2" : "D1", GLOBAL_LABELS));
+    programRunStop = PGM_STOPPED;
+    calcMode = CM_NORMAL;
+    return;
+  }
+
+  // Through the MVAR menu: its variable key stores the point in the variable and selects it, then the last softkey runs the derivative on the selected program.
+  reallyRunFunction(ITM_STO, currentSolverVariable);
   if(which == 2) {
-    fn2ndDeriv(label);
+    fn2ndDerivEq(NOPARAM);
   }
   else {
-    fn1stDeriv(label);
+    fn1stDerivEq(NOPARAM);
+  }
+}
+
+void covDerivAccPgm(uint16_t unusedButMandatoryParameter) {
+  // Load the fixtures the derivative accuracy tests differentiate. Seven functions, each reading its argument off the stack, and for each of them a first and a
+  // second derivative wrapper, so every case is an ordinary program run: Func fnExecute with PGM="Xa" and the point in X. The functions are chosen for what they
+  // do to the step: e^x is the smooth reference, ln and 1/x have exact rational derivatives at the points used, arcsin is taken beside the end of its domain
+  // where a wide stencil samples outside it, tan is taken near its pole, sin is taken 159 periods out where a step relative to x spans many of them, and the
+  // last is e^x lifted by 1E20, where the offset takes 21 of the 34 digits of every sample before they are differenced.
+  // Each wrapper is the programmed form of the derivative: park the point the caller left in X in the variable zz, name the function with PGMDRV, then take the
+  // derivative with respect to zz. Bytes: LBL name / function / RTN for each function, then LBL name / STO zz / PGMDRV name / f' zz / RTN, and one END for the file.
+  #define LBL2(a, b)   ITM_LBL, STRING_LABEL_VARIABLE, 2, (a), (b)
+  #define PGMD(a, b)   ITM_STO, STRING_LABEL_VARIABLE, 2, 'z', 'z',                                                                                                  \
+                       (uint8_t)((ITM_PGMDRV >> 8) | 0x80), (uint8_t)(ITM_PGMDRV & 0xff), STRING_LABEL_VARIABLE, 2, (a), (b)
+  #define DER1(a, b)   PGMD((a), (b)), (uint8_t)((ITM_F1DRV >> 8) | 0x80), (uint8_t)(ITM_F1DRV & 0xff), STRING_LABEL_VARIABLE, 2, 'z', 'z'
+  #define DER2(a, b)   PGMD((a), (b)), (uint8_t)((ITM_F2DRV >> 8) | 0x80), (uint8_t)(ITM_F2DRV & 0xff), STRING_LABEL_VARIABLE, 2, 'z', 'z'
+  static const uint8_t pgmK[] = {
+    LBL2('K', 'a'), ITM_EXP,    ITM_RTN,                                        // e^x
+    LBL2('K', 'b'), ITM_LN,     ITM_RTN,                                        // ln x
+    LBL2('K', 'c'), ITM_1ONX,   ITM_RTN,                                        // 1/x
+    LBL2('K', 'd'), ITM_arcsin, ITM_RTN,                                        // arcsin x
+    LBL2('K', 'e'), ITM_tan,    ITM_RTN,                                        // tan x
+    LBL2('K', 'f'), ITM_sin,    ITM_RTN,                                        // sin x
+    LBL2('K', 'g'), ITM_EXP, ITM_LITERAL, STRING_REAL34, 4, '1', 'E', '2', '0', ITM_ADD, ITM_RTN,   // e^x + 1E20
+    LBL2('K', 'm'), (uint8_t)((ITM_MVAR >> 8) | 0x80), (uint8_t)(ITM_MVAR & 0xff), STRING_LABEL_VARIABLE, 2, 'z', 'z',                                              \
+                    ITM_RCL, STRING_LABEL_VARIABLE, 2, 'z', 'z', ITM_ENTER, ITM_MULT, ITM_RTN,   // zz squared behind MVAR zz, the one fixture that declares one
+    LBL2('X', 'a'), DER1('K', 'a'), ITM_RTN,
+    LBL2('X', 'b'), DER1('K', 'b'), ITM_RTN,
+    LBL2('X', 'c'), DER1('K', 'c'), ITM_RTN,
+    LBL2('X', 'd'), DER1('K', 'd'), ITM_RTN,
+    LBL2('X', 'e'), DER1('K', 'e'), ITM_RTN,
+    LBL2('X', 'f'), DER1('K', 'f'), ITM_RTN,
+    LBL2('X', 'g'), DER1('K', 'g'), ITM_RTN,
+    LBL2('Y', 'a'), DER2('K', 'a'), ITM_RTN,
+    LBL2('Y', 'b'), DER2('K', 'b'), ITM_RTN,
+    LBL2('Y', 'c'), DER2('K', 'c'), ITM_RTN,
+    LBL2('Y', 'd'), DER2('K', 'd'), ITM_RTN,
+    LBL2('Y', 'e'), DER2('K', 'e'), ITM_RTN,
+    LBL2('Y', 'f'), DER2('K', 'f'), ITM_RTN,
+    LBL2('Y', 'g'), DER2('K', 'g'), ITM_RTN,
+    LBL2('X', 'm'), DER1('K', 'm'), ITM_RTN,
+    LBL2('Y', 'm'), DER2('K', 'm'), ITM_RTN,
+    (uint8_t)((ITM_END >> 8) | 0x80), (uint8_t)(ITM_END & 0xff),
+  };
+  #undef LBL2
+  #undef PGMD
+  #undef DER1
+  #undef DER2
+
+  covWriteAndLoadPgm(pgmK, sizeof(pgmK));
+}
+
+void covDerivUi(uint16_t which) {
+  // The keyboard route of the new f' and f": the operand is a program, which is named for the derivative and opens the MVAR menu on it. A program step cannot reach
+  // this, so it is driven here the way a key press would. which 1 and 2 are the two shapes of program, one that declares an MVAR and one that reads the stack; 3 is
+  // the action key the menu carries, which is what finishes either of them.
+  const calcRegister_t label = findNamedLabel(which == 2 ? "Ka" : "Km", GLOBAL_LABELS);
+
+  if(which == 3) {
+    fn1stDerivEq(NOPARAM);
+    return;
+  }
+  if(label == INVALID_VARIABLE) {
+    printf("\nUnknown global label: %s\n", which == 2 ? "Ka" : "Km");
+    abortTest();
+    return;
+  }
+  // A key press starts from an idle calculator. An earlier corpus can leave the solver status or either engine flag set, and the menu declines to open under any of
+  // them, which would leave the action key pointed at whatever program ran last. Assign rather than clear a bit, as covSolveRoot does for the same reason.
+  currentSolverStatus = 0;
+  clearSystemFlag(FLAG_SOLVING);
+  clearSystemFlag(FLAG_INTING);
+  fn1stDerivVar(label);
+  // The menu is open. Its variable key is what selects and stores the point, and no corpus can press it, so it is done here: the declaration for a program that has
+  // one, and nothing at all for a program that has none, which is the empty menu the action key then has to refuse.
+  if(which == 2) {
+    currentSolverVariable = INVALID_VARIABLE;
+  }
+  else {
+    currentSolverVariable = findOrAllocateNamedVariable("zz");
+    reallyRunFunction(ITM_STO, currentSolverVariable);
   }
 }
 
@@ -2099,6 +2309,35 @@ void covSumProd(uint16_t which) {
     fnProgrammableSum(label);
   }
 }
+
+#if defined(OPTION_ALGDEP)
+  // Algebraic number identification (algdep.c). The corpus supplies the value in X and FARG selects the form under test, so the fixture stays independent of the
+  // keyboard and menu wiring. Driving fnAlgdep directly also means the TM_VALUE degree bound is exercised by the command rows, not silently bypassed here.
+  //   0  x->POLY to degree 6,  coefficient vector left in X
+  //   1  x->POLY to degree 6,  the rendered polynomial left in X as a string
+  //   2  V->SUM=0 over the vector already in X
+  //   3  x->POLY to degree 10, for the cases that need the full sweep
+  //   4  x->POLY to degree 2,  so a lower bound provably refuses what degree 6 finds
+  void covAlgdep(uint16_t which) {
+    switch(which) {
+      case 1: {
+        fnAlgdep(6);
+        if(lastErrorCode == ERROR_NONE) {
+          const char *poly = algdepPolynomialString();
+          int32_t     len  = (int32_t)stringByteLength(poly);
+          reallocateRegister(REGISTER_X, dtString, TO_BLOCKS(len + 1), amNone);
+          xcopy(REGISTER_STRING_DATA(REGISTER_X), poly, len + 1);
+        }
+        break;
+      }
+      case 2:  fnLindep(NOPARAM); break;
+      case 3:  fnAlgdep(10);  break;
+      case 4:  fnAlgdep(2);   break;
+      default: fnAlgdep(6);   break;
+    }
+  }
+#endif // OPTION_ALGDEP
+
 
 void covISumProd(uint16_t which) {
   // Program-based indexed (long-integer) summation / product (isumprod.c). fnProgrammableiSum / fnProgrammableiProduct run the loaded program T (f(n)=n^2,
@@ -2380,6 +2619,100 @@ void covEqClear(uint16_t unusedButMandatoryParameter) {
 // Two-byte program opcode: the high bit on the first byte marks that a second opcode byte follows (the decoder's (op & 0x80) convention).
 #define OP2(itm) (uint8_t)(((itm) >> 8) | 0x80), (uint8_t)((itm) & 0xff)
 
+void covLoadUndoErrPgms(uint16_t unusedButMandatoryParameter) {
+  // Error-handling programs for undo_on_error.txt, each built to stop on an error so the case reads the stack the run leaves. The flags come from the case, not
+  // the program. A trailing 9 is the marker a run reaches only when the error is ignored (IGN1ER), so its presence in X tells a carry-on from a stop.
+  static const uint8_t pgmES[] = {                                                  // ES: one type error, the same whatever SPCRES and CPXRES are
+    ITM_LBL, STRING_LABEL_VARIABLE, 2, 'E', 'S',
+    ITM_LITERAL, STRING_REAL34, 2, '5', '5', ITM_FILL,                              // 55 FILL
+    ITM_LITERAL, STRING_REAL34, 1, '7',                                             // 7
+    ITM_LITERAL, STRING_LABEL_VARIABLE, 2, 'X', 'Y',                                // "XY"
+    ITM_DIV,                                                                        // 7 / "XY" raises a data type error
+    ITM_LITERAL, STRING_REAL34, 1, '9',                                             // 9 marker
+    OP2(ITM_END),
+  };
+  static const uint8_t pgmED1[] = {                                                 // ED1: 1/0 then ->I; SPCRES decides whether 1/0 is absorbed to Infinity or is the first error
+    ITM_LBL, STRING_LABEL_VARIABLE, 3, 'E', 'D', '1',
+    ITM_LITERAL, STRING_REAL34, 2, '5', '5', ITM_FILL,
+    ITM_LITERAL, STRING_REAL34, 1, '1',
+    ITM_LITERAL, STRING_REAL34, 1, '2',
+    ITM_ADD,                                                                        // 3
+    ITM_LITERAL, STRING_REAL34, 1, '0',
+    ITM_1ONX,                                                                       // 1/0
+    OP2(ITM_RI),                                                                    // ->I, errors on Infinity
+    ITM_LITERAL, STRING_REAL34, 1, '9',
+    OP2(ITM_END),
+  };
+  static const uint8_t pgmED2[] = {                                                 // ED2: sqrt(-1) then a type error; CPXRES decides whether sqrt(-1) is absorbed to a complex or is the first error
+    ITM_LBL, STRING_LABEL_VARIABLE, 3, 'E', 'D', '2',
+    ITM_LITERAL, STRING_REAL34, 2, '5', '5', ITM_FILL,
+    ITM_LITERAL, STRING_REAL34, 1, '1',
+    ITM_LITERAL, STRING_REAL34, 1, '2',
+    ITM_ADD,                                                                        // 3
+    ITM_LITERAL, STRING_REAL34, 1, '1',
+    ITM_CHS,                                                                        // -1
+    ITM_SQUAREROOTX,                                                                // sqrt(-1)
+    ITM_LITERAL, STRING_LABEL_VARIABLE, 2, 'X', 'Y',
+    ITM_DIV,                                                                        // "XY" over the complex raises a data type error
+    ITM_LITERAL, STRING_REAL34, 1, '9',
+    OP2(ITM_END),
+  };
+  static const uint8_t pgmEF1[] = {                                                 // EF1: the error is the first step, the stack comes from the case
+    ITM_LBL, STRING_LABEL_VARIABLE, 3, 'E', 'F', '1',
+    ITM_DIV,
+    OP2(ITM_END),
+  };
+  static const uint8_t pgmENS[] = {                                                 // ENS: the error happens one subroutine level down
+    ITM_LBL, STRING_LABEL_VARIABLE, 3, 'E', 'N', 'S',
+    ITM_LITERAL, STRING_REAL34, 2, '5', '5', ITM_FILL,
+    ITM_XEQ, STRING_LABEL_VARIABLE, 3, 'E', 'N', 'B',
+    ITM_LITERAL, STRING_REAL34, 1, '9',
+    OP2(ITM_END),
+  };
+  static const uint8_t pgmENB[] = {
+    ITM_LBL, STRING_LABEL_VARIABLE, 3, 'E', 'N', 'B',
+    ITM_LITERAL, STRING_REAL34, 1, '7',
+    ITM_LITERAL, STRING_LABEL_VARIABLE, 2, 'X', 'Y',
+    ITM_DIV,                                                                        // 7 / "XY" raises the error in the subroutine
+    OP2(ITM_END),
+  };
+  static const uint8_t pgmEDD[] = {                                                 // EDD: two real errors; IGN1ER ignores the first, the second still stops
+    ITM_LBL, STRING_LABEL_VARIABLE, 3, 'E', 'D', 'D',
+    ITM_LITERAL, STRING_REAL34, 2, '5', '5', ITM_FILL,
+    ITM_LITERAL, STRING_REAL34, 1, '7',
+    ITM_LITERAL, STRING_LABEL_VARIABLE, 2, 'X', 'Y',
+    ITM_DIV,                                                                        // first error
+    ITM_LITERAL, STRING_REAL34, 1, '3',
+    ITM_LITERAL, STRING_LABEL_VARIABLE, 2, 'A', 'B',
+    ITM_DIV,                                                                        // second error
+    ITM_LITERAL, STRING_REAL34, 1, '9',
+    OP2(ITM_END),
+  };
+  covWriteAndLoadPgm(pgmES,  sizeof(pgmES));
+  covWriteAndLoadPgm(pgmED1, sizeof(pgmED1));
+  covWriteAndLoadPgm(pgmED2, sizeof(pgmED2));
+  covWriteAndLoadPgm(pgmEF1, sizeof(pgmEF1));
+  covWriteAndLoadPgm(pgmENS, sizeof(pgmENS));
+  static const uint8_t pgmOK[] = {                                                  // OK: a clean RTN, run last to leave lastErrorCode clear for the next corpus file
+    ITM_LBL, STRING_LABEL_VARIABLE, 2, 'O', 'K',
+    ITM_RTN,
+    OP2(ITM_END),
+  };
+  covWriteAndLoadPgm(pgmENB, sizeof(pgmENB));
+  covWriteAndLoadPgm(pgmEDD, sizeof(pgmEDD));
+  covWriteAndLoadPgm(pgmOK,  sizeof(pgmOK));
+}
+
+void covErrThenUndo(uint16_t unusedButMandatoryParameter) {
+  // A program stopped by an error clears the launcher's undo snapshot, so a following UNDO must not pull the stack off the error state. Run ES (one error) then UNDO,
+  // and the stack stays the error state ES leaves. On the broken build the snapshot survived, so UNDO restored the pre-run stack instead.
+  calcRegister_t lbl = findNamedLabel("ES", GLOBAL_LABELS);
+  if(lbl != INVALID_VARIABLE) {
+    reallyRunFunction(ITM_XEQ, lbl);
+    fnUndo(NOPARAM);
+  }
+}
+
 void covLoadGraphPgms(uint16_t unusedButMandatoryParameter) {
   // Build and import the graph programs through the official loader like program S (covLoadPgm). G2..G4 match the numbered bitmaps they snap.
   static const uint8_t pgmG1[] = {
@@ -2471,6 +2804,106 @@ void covLoadGraphPgms(uint16_t unusedButMandatoryParameter) {
   covWriteAndLoadPgm(pgmG7, sizeof(pgmG7));
   covWriteAndLoadPgm(pgmG8, sizeof(pgmG8));
   covWriteAndLoadPgm(pgmG9, sizeof(pgmG9));
+}
+
+// In-suite pin for realToDouble() (fnRealToDouble in registerValueConversions.c), the graph engine's real_t to double conversion. Up to 19 coefficient
+// digits go into a uint64_t and one exact power of ten scales them, so a real of 15 digits or fewer whose scaling exponent stays within +-22 is a
+// single rounding and must match the host's correctly rounded strtod of the same decimal bit for bit; that host path, decNumberToString then strtod,
+// is what the device ran before. Past the envelope the pin is a ulp distance: 1 for 16 to 19 digits, 2 for a truncated coefficient, 7 on the 10^22
+// stepping path, the bounds a 21 M-vector fuzz against MPFR established. The count of failing vectors lands in X.
+static uint64_t _dblBits(double d) {
+  uint64_t u;
+  memcpy(&u, &d, sizeof(u));
+  return u;
+}
+
+static int64_t _dblOrdered(double d) {
+  uint64_t u = _dblBits(d);
+  return (u & 0x8000000000000000ULL) ? (int64_t)(0x8000000000000000ULL - u) : (int64_t)u;
+}
+
+static bool_t _ulpWithin(double a, double b, int64_t n) {
+  int64_t d = _dblOrdered(a) - _dblOrdered(b);
+  return (d < 0 ? -d : d) <= n;
+}
+
+static double _realToDoubleOf(const char *str, double *host) {    // the conversion under test, and the host reference for the same decimal
+  real_t r;
+  char buf[128];
+  double d;
+  stringToReal(str, &r, &ctxtReal39);
+  decNumberToString((decNumber *)&r, buf);
+  *host = strtod(buf, NULL);
+  realToDouble(&r, &d);
+  return d;
+}
+
+void covRealToDouble(uint16_t unusedButMandatoryParameter) {
+  static const struct { const char *str; int64_t ulp; } vec[] = {
+    // 15 digits or fewer, scaling exponent within +-22: a single rounding, bit-identical to host strtod
+    {"1",                                       0 },
+    {"-1",                                      0 },
+    {"3.5",                                     0 },
+    {"0.1",                                     0 },
+    {"50.000838",                               0 },
+    {"3.14159265358979",                        0 },
+    {"-2.5E10",                                 0 },
+    {"6.674E-11",                               0 },
+    {"1E22",                                    0 },  // the last exact power in the table
+    {"1E-22",                                   0 },
+    {"123456789012345",                         0 },
+    {"1.23456789012345E-8",                     0 },
+    // 16 to 19 digits: every digit reaches the uint64_t, the first rounding is the conversion off it
+    {"9007199254740993",                        1 },  // 2^53 + 1
+    {"3.1415926535897931",                      1 },
+    {"1234567890123456789",                     1 },
+    // longer coefficients are truncated to 17..19 digits
+    {"2.718281828459045235360287471352662",     2 },  // 34 digits, a graph range register's worth
+    {"1.2345678901234567890123456789012345678", 2 },  // 38 digits
+    // the 10^22 stepping path
+    {"1E300",                                   7 },
+    {"2.5E-300",                                7 },
+    {"1.7976931348623157E308",                  7 },  // DBL_MAX
+    {"2.2250738585072014E-308",                 7 },  // DBL_MIN
+    {"4.9E-324",                                7 },  // the subnormal floor
+  };
+  static const struct { const char *str; bool_t inf; bool_t neg; } edge[] = {   // specials, signed zeros and the real_t exponent range
+    {"NaN",       false, false },
+    {"Infinity",  true,  false },
+    {"-Infinity", true,  true  },
+    {"0",         false, false },
+    {"-0",        false, true  },
+    {"1E6144",    true,  false },
+    {"-1E6144",   true,  true  },
+    {"1E-6143",   false, false },
+    {"-1E-6143",  false, true  },
+  };
+  uint32_t fails = 0;
+
+  for(uint32_t i = 0; i < sizeof(vec) / sizeof(vec[0]); i++) {
+    double host;
+    double got = _realToDoubleOf(vec[i].str, &host);
+    if(vec[i].ulp == 0 ? _dblBits(got) != _dblBits(host) : !_ulpWithin(got, host, vec[i].ulp)) {
+      printf("\nrealToDouble(%s) = %.17e, host strtod %.17e, allowed %lld ulp\n", vec[i].str, got, host, (long long)vec[i].ulp);
+      fails++;
+    }
+  }
+  for(uint32_t i = 0; i < sizeof(edge) / sizeof(edge[0]); i++) {
+    real_t r;
+    double d;
+    stringToReal(edge[i].str, &r, &ctxtReal39);
+    realToDouble(&r, &d);
+    if(i == 0 ? !isnan(d) : ((isinf(d) != 0) != edge[i].inf || (!isinf(d) && d != 0) || (signbit(d) != 0) != edge[i].neg)) {   // glibc's isinf is -1 for -inf
+      printf("\nrealToDouble(%s) = %.17e\n", edge[i].str, d);
+      fails++;
+    }
+  }
+
+  longInteger_t li;
+  longIntegerInit(li);
+  uInt32ToLongInteger(fails, li);
+  convertLongIntegerToLongIntegerRegister(li, REGISTER_X);
+  longIntegerFree(li);
 }
 
 // The on-disk name of graph <which>'s bitmap. covBmpName points the SNAP capture at it and covHashBmp reads it back; one builder keeps the two from drifting.
@@ -3079,6 +3512,14 @@ void setParameter(char *p) {
           setSystemFlag(FLAG_CPXRES);
         }
       }
+      else if(!strcmp(l+3, "IGN1ER")) {
+        if(r[0] == '0') {
+          clearSystemFlag(FLAG_IGN1ER);
+        }
+        else {
+          setSystemFlag(FLAG_IGN1ER);
+        }
+      }
       else if(!strcmp(l+3, "CARRY")) {
         if(r[0] == '0') {
           clearSystemFlag(FLAG_CARRY);
@@ -3142,7 +3583,7 @@ void setParameter(char *p) {
           setSystemFlag(FLAG_ENDPMT);
         }
       }
-      // Generic fallback: resolve any system flag by its CAT_SYFL catalog name (e.g. SIG0, ENGOVR, FRACT), as dslParseFlagArg does
+      // Generic fallback: resolve any system flag by its CAT_SYFL catalog name (e.g. TRL0, ENGOVR, FRACT), as dslParseFlagArg does
       else {
         bool_t found = false;
         for(int16_t i = 0; i < LAST_ITEM; i++) {
@@ -3571,58 +4012,9 @@ var1:
       strToShortInteger(r, regist);
     }
     else if(strcmp(l, "CPLX") == 0) {
-      // remove beginning and ending " and removing leading spaces
-      xcopy(r, r + 1, strlen(r));
-      while(r[0] == ' ') {
-        xcopy(r, r + 1, strlen(r));
-      }
-      r[strlen(r) - 1] = 0;
-
-      // find the i separating the real and imagynary part
-      i = 0;
-      while(r[i] != 'i' && r[i] != 0) {
-        i++;
-      }
-      if(r[i] == 0) {
-        printf("\nMalformed register complex34 value. Missing i between real and imaginary part.\n");
-        abortTest();
-      }
-
-      // separate real and imaginary part
-      r[i] = 0;
-      strcpy(real, r);
-      strcpy(imag, r + i + 1);
-
-      // remove leading spaces
-      while(imag[0] == ' ') {
-        xcopy(imag, imag + 1, strlen(imag));
-      }
-
-      // removing trailing spaces from real part
-      while(real[strlen(real) - 1] == ' ') {
-        real[strlen(real) - 1] = 0;
-      }
-
-      // removing trailing spaces from imaginary part
-      while(imag[strlen(imag) - 1] == ' ') {
-        imag[strlen(imag) - 1] = 0;
-      }
-
-      // replace , with . in the real part
-      for(i=0; i<(int)strlen(real); i++) {
-        if(real[i] == ',') {
-          real[i] = '.';
-        }
-      }
-
-      // replace , with . in the imaginary part
-      for(i=0; i<(int)strlen(imag); i++) {
-        if(imag[i] == ',') {
-          imag[i] = '.';
-        }
-      }
-
-      reallocateRegister(regist, dtComplex34, 0, amNone);
+      bool_t polarLiteral;
+      am = parseComplexLiteral(r, real, imag, angMod, &polarLiteral);
+      reallocateRegister(regist, dtComplex34, 0, am);
       stringToReal34(real, REGISTER_REAL34_DATA(regist));
       stringToReal34(imag, REGISTER_IMAG34_DATA(regist));
     }
@@ -3777,12 +4169,44 @@ var1:
       }
     }
     else if(strcmp(l, "CXMA") == 0) {
-      // remove beginning and ending " and removing leading spaces
+      // an optional :∠DEG after the closing quote tags the whole matrix polar in that angular mode, the state →POLAR leaves on a complex matrix
+      am = amNone;
+      i = 0;
+      while(r[i] != ':' && r[i] != 0) {
+        i++;
+      }
+      if(r[i] == ':' && strncmp(r + i + 1, "\xe2\x88\xa0", 3) == 0) {
+        r[i] = 0;
+        strcpy(angMod, r + i + 4);
+        if(strcmp(angMod, "DEG"   ) == 0) {
+          am = amDegree | amPolar;
+        }
+        else if(strcmp(angMod, "DMS"   ) == 0) {
+          am = amDMS | amPolar;
+        }
+        else if(strcmp(angMod, "RAD"   ) == 0) {
+          am = amRadian | amPolar;
+        }
+        else if(strcmp(angMod, "MULTPI") == 0) {
+          am = amMultPi | amPolar;
+        }
+        else if(strcmp(angMod, "GRAD"  ) == 0) {
+          am = amGrad | amPolar;
+        }
+        else {
+          printf("\nMalformed register complex34 matrix angular mode. Unknown angular mode after the matrix.\n");
+          abortTest();
+        }
+      }
+
+      // remove beginning and ending " and removing leading spaces; the closing quote stays on the value when a tag follows it
       xcopy(r, r + 1, strlen(r));
       while(r[0] == ' ') {
         xcopy(r, r + 1, strlen(r));
       }
-      r[strlen(r) - 1] = 0;
+      if(r[0] != 0 && r[strlen(r) - 1] == '"') {
+        r[strlen(r) - 1] = 0;
+      }
 
       // 'M'
       if(r[0] == 'M') {
@@ -3859,6 +4283,9 @@ var1:
               while(r[0] == ' ') {
                 xcopy(r, r + 1, strlen(r));
               }
+            }
+            if(am != amNone) {
+              setRegisterTag(regist, am);
             }
           }
           else {
@@ -3952,6 +4379,133 @@ void inParameters(char *token) {
 
 
 
+// A complex literal is either "re i im", rectangular and untagged, or "magnitude ∠ angle" (ang also accepted) with the angular mode after the
+// closing quote, "3 ∠ 60":DEG. The polar form is converted the way the NIM close does in bufferize.c and tagged mode | amPolar. r arrives as
+// the quoted value with the optional :MODE after it and leaves as the real part text; real and imag leave as rectangular text.
+static uint32_t parseComplexLiteral(char *r, char *real, char *imag, char *angMod, bool_t *polarLiteral) {
+  uint32_t am = amNone;
+  int32_t i, separatorLength = 1;
+
+  *polarLiteral = false;
+  i = 0;
+  while(r[i] != ':' && r[i] != 0) {
+    i++;
+  }
+  if(r[i] == ':') {
+    r[i] = 0;
+    strcpy(angMod, r + i + 1);
+    if(strcmp(angMod, "DEG"   ) == 0) {
+      am = amDegree;
+    }
+    else if(strcmp(angMod, "DMS"   ) == 0) {
+      am = amDMS;
+    }
+    else if(strcmp(angMod, "RAD"   ) == 0) {
+      am = amRadian;
+    }
+    else if(strcmp(angMod, "MULTPI") == 0) {
+      am = amMultPi;
+    }
+    else if(strcmp(angMod, "GRAD"  ) == 0) {
+      am = amGrad;
+    }
+    else {
+      printf("\nMalformed register complex34 angular mode. Unknown angular mode after complex value.\n");
+      abortTest();
+    }
+  }
+
+  // remove beginning and ending " and removing leading spaces; the closing quote stays on the value when a tag follows it
+  xcopy(r, r + 1, strlen(r));
+  while(r[0] == ' ') {
+    xcopy(r, r + 1, strlen(r));
+  }
+  if(r[0] != 0 && r[strlen(r) - 1] == '"') {
+    r[strlen(r) - 1] = 0;
+  }
+
+  // find the ∠ or ang separating magnitude and angle, else the i separating the real and imagynary part
+  i = 0;
+  while(strncmp(r + i, "\xe2\x88\xa0", 3) != 0 && strncmp(r + i, "ang", 3) != 0 && r[i] != 0) {
+    i++;
+  }
+  if(r[i] != 0) {
+    *polarLiteral = true;
+    separatorLength = 3;
+  }
+  else {
+    i = 0;
+    while(r[i] != 'i' && r[i] != 0) {
+      i++;
+    }
+  }
+  if(r[i] == 0) {
+    printf("\nMalformed register complex34 value. Missing i between real and imaginary part.\n");
+    abortTest();
+  }
+  if(*polarLiteral != (am != amNone)) {
+    printf("\nMalformed register complex34 value. A polar literal takes an angular mode after the closing quote and a rectangular one takes none.\n");
+    abortTest();
+  }
+
+  // separate real and imaginary part
+  r[i] = 0;
+  strcpy(real, r);
+  strcpy(imag, r + i + separatorLength);
+
+  // remove leading spaces
+  while(imag[0] == ' ') {
+    xcopy(imag, imag + 1, strlen(imag));
+  }
+
+  // removing trailing spaces from real part
+  while(real[strlen(real) - 1] == ' ') {
+    real[strlen(real) - 1] = 0;
+  }
+
+  // removing trailing spaces from imaginary part
+  while(imag[strlen(imag) - 1] == ' ') {
+    imag[strlen(imag) - 1] = 0;
+  }
+
+  // replace , with . in the real part
+  for(i=0; i<(int)strlen(real); i++) {
+    if(real[i] == ',') {
+      real[i] = '.';
+    }
+  }
+
+  // replace , with . in the imaginary part
+  for(i=0; i<(int)strlen(imag); i++) {
+    if(imag[i] == ',') {
+      imag[i] = '.';
+    }
+  }
+
+  if(*polarLiteral) {
+    real_t magnitude, theta;
+    real34_t re34, im34;
+    stringToReal34(real, &re34);
+    stringToReal34(imag, &im34);
+    real34ToReal(&re34, &magnitude);
+    real34ToReal(&im34, &theta);
+    convertAngleFromTo(&theta, am, amRadian, &ctxtReal39);
+    if(realCompareLessThan(&magnitude, const_0)) {
+      realSetPositiveSign(&magnitude);
+      realAdd(&theta, const39_pi, &theta, &ctxtReal39);
+    }
+    realPolarToRectangular(&magnitude, &theta, &magnitude, &theta, &ctxtReal39); // theta in radian
+    realToReal34(&magnitude, &re34);
+    realToReal34(&theta,     &im34);
+    real34ToString(&re34, real);
+    real34ToString(&im34, imag);
+    strcpy(r, real);
+    am |= amPolar;
+  }
+  return am;
+}
+
+
 void checkRegisterType(calcRegister_t regist, char letter, uint32_t expectedDataType, uint32_t expectedTag) {
   if(getRegisterDataType(regist) != expectedDataType) {
     if(letter == 0) {
@@ -4025,11 +4579,13 @@ int relativeErrorReal34(real34_t *expectedValue34, real34_t *value34, char *numb
   realSetPositiveSign(&relativeError);
 
   correctSignificantDigits = -relativeError.exponent - relativeError.digits;
+  if(reportAccuracy) {
+    printf("ACCURACY %s:%d %s %d\n", fileName, lineNumber, numberPart, correctSignificantDigits);
+  }
   ctxtReal39.digits = 2;
   realPlus(&relativeError, &relativeError, &ctxtReal39);
   ctxtReal39.digits = 39;
-  if(correctSignificantDigits < 30) {
-    //printf("\nThere are only %d correct significant digits in the %s part of the value: %d are expected!\n", correctSignificantDigits, numberPart, NUMBER_OF_CORRECT_SIGNIFICANT_DIGITS_EXPECTED);
+  if(correctSignificantDigits < requiredSignificantDigits) {
     realToString(&relativeError, realString);
     if(letter == 0) {
       printf("\nThere are only %d correct significant digits in the %s part of register %d! Relative error is %s\n", correctSignificantDigits, numberPart, regist, realString);
@@ -4044,13 +4600,10 @@ int relativeErrorReal34(real34_t *expectedValue34, real34_t *value34, char *numb
     printf("%s\n", lastInParameters);
     printf("%s\n", line);
     printf("in file %s line %d\n", fileName, lineNumber);
-    if(correctSignificantDigits < 30 && correctSignificantDigits < NUMBER_OF_CORRECT_SIGNIFICANT_DIGITS_EXPECTED) {
-      puts(registerExpectedAndValue);
-      //exit(-1);
-    }
+    puts(registerExpectedAndValue);
   }
 
-  return (correctSignificantDigits < 30 && correctSignificantDigits < NUMBER_OF_CORRECT_SIGNIFICANT_DIGITS_EXPECTED) ? RE_INACCURATE : RE_ACCURATE;
+  return (correctSignificantDigits < requiredSignificantDigits) ? RE_INACCURATE : RE_ACCURATE;
 }
 
 
@@ -4330,6 +4883,16 @@ void checkExpectedOutParameter(char *p) {
         }
         else if(r[0] == '0' && getSystemFlag(FLAG_CPXRES)) {
           printf("\nSystem flag CPXRES should be clear but it is set!\n");
+          abortTest();
+        }
+      }
+      else if(!strcmp(l+3, "IGN1ER")) {
+        if(r[0] == '1' && !getSystemFlag(FLAG_IGN1ER)) {
+          printf("\nSystem flag IGN1ER should be set but it is clear!\n");
+          abortTest();
+        }
+        else if(r[0] == '0' && getSystemFlag(FLAG_IGN1ER)) {
+          printf("\nSystem flag IGN1ER should be clear but it is set!\n");
           abortTest();
         }
       }
@@ -4846,57 +5409,20 @@ var2:
       }
     }
     else if(strcmp(l, "CPLX") == 0) {
+      bool_t polarLiteral;
+      uint32_t expectedTag = parseComplexLiteral(r, real, imag, angMod, &polarLiteral);
       checkRegisterType(regist, letter, dtComplex34, amNone);
-
-      // remove beginning and ending " and removing leading spaces
-      xcopy(r, r + 1, strlen(r));
-      while(r[0] == ' ') {
-        xcopy(r, r + 1, strlen(r));
-      }
-      r[strlen(r) - 1] = 0;
-
-      // find the i separating the real and imagynary part
-      i = 0;
-      while(r[i] != 'i' && r[i] != 0) {
-        i++;
-      }
-      if(r[i] == 0) {
-        printf("\nMalformed register complex34 value. Missing i between real and imaginary part.\n");
+      if(polarLiteral && getRegisterTag(regist) != expectedTag) {               // only a polar literal asserts the tag, an untagged one never did
+        if(letter == 0) {
+          printf("\nRegister %d should be a complex tagged polar %s but its tag is %u!\n", regist, angMod, getRegisterTag(regist));
+          printf("R%d = ", regist);
+        }
+        else {
+          printf("\nRegister %c should be a complex tagged polar %s but its tag is %u!\n", letter, angMod, getRegisterTag(regist));
+          printf("R%c = ", letter);
+        }
+        printRegisterToConsole(regist, "", "\n");
         abortTest();
-      }
-
-      // separate real and imaginary part
-      r[i] = 0;
-      strcpy(real, r);
-      strcpy(imag, r + i + 1);
-
-      // remove leading spaces
-      while(imag[0] == ' ') {
-        xcopy(imag, imag + 1, strlen(imag));
-      }
-
-      // removing trailing spaces from real part
-      while(real[strlen(real) - 1] == ' ') {
-        real[strlen(real) - 1] = 0;
-      }
-
-      // removing trailing spaces from imaginary part
-      while(imag[strlen(imag) - 1] == ' ') {
-        imag[strlen(imag) - 1] = 0;
-      }
-
-      // replace , with . in the real part
-      for(i=0; i<(int)strlen(real); i++) {
-        if(real[i] == ',') {
-          real[i] = '.';
-        }
-      }
-
-      // replace , with . in the imaginary part
-      for(i=0; i<(int)strlen(imag); i++) {
-        if(imag[i] == ',') {
-          imag[i] = '.';
-        }
       }
 
       stringToReal34(real, &expectedReal34);
@@ -5320,7 +5846,7 @@ var2:
                   }
 
                   if(!real34AreEqual(VARIABLE_REAL34_DATA(REGISTER_COMPLEX34_MATRIX_ELEMENTS(regist) + element), &expectedReal34)) {
-                    char str[404];
+                    char str[4006]; // large enough for "%s %cix %s" with real[2000] and imag[2000]
                     sprintf(str, "%s %cix %s", real, imag[0] == '-' ? '-' : '+', imag + (imag[0] == '-' ? 1 : 0));
                     expectedAndShouldBeValueForElement(regist, letter, element / cols + 1, element % cols + 1, str, registerExpectedAndValue);
                     if(relativeErrorReal34(&expectedReal34, VARIABLE_REAL34_DATA(REGISTER_COMPLEX34_MATRIX_ELEMENTS(regist) + element), "real", regist, letter) == RE_INACCURATE) {
@@ -5328,7 +5854,7 @@ var2:
                     }
                   }
                   else if(!real34AreEqual(VARIABLE_IMAG34_DATA(REGISTER_COMPLEX34_MATRIX_ELEMENTS(regist) + element), &expectedImag34)) {
-                    char str[404];
+                    char str[4006]; // large enough for "%s %cix %s" with real[2000] and imag[2000]
                     sprintf(str, "%s %cix %s", real, imag[0] == '-' ? '-' : '+', imag + (imag[0] == '-' ? 1 : 0));
                     expectedAndShouldBeValueForElement(regist, letter, element / cols + 1, element % cols + 1, str, registerExpectedAndValue);
                     if(relativeErrorReal34(&expectedImag34, VARIABLE_IMAG34_DATA(REGISTER_COMPLEX34_MATRIX_ELEMENTS(regist) + element), "imaginary", regist, letter) == RE_INACCURATE) {
@@ -5390,6 +5916,103 @@ var2:
 
 
 
+// The options that change how many digits a correct result reaches, rather than whether
+// the function exists at all. A lowered floor names the one that causes it, so the build
+// decides whether the floor applies and the sim keeps its full-precision gate. Keep this
+// list to options that trade accuracy for flash; anything that removes a function belongs
+// nowhere near it.
+// The options that change how many digits a correct result reaches, rather than whether
+// the function exists at all. A lowered floor names the one that causes it, so the build
+// decides whether the floor applies and a full-precision build keeps its full gate.
+// Keep these to options that trade accuracy for flash; an option that removes a function
+// belongs nowhere near this list.
+//
+// Two lists, not one flag per row: the first validates the name an Out: line gave, so a
+// typo is a failed case rather than a silently relaxed one; the second is what this build
+// actually compiled.
+static const char *const accuracyOptionNames[] = {
+  "OPTION_CUBIC_159",
+  "OPTION_SQUARE_159",
+  "OPTION_EIGEN_159",
+  "OPTION_XFN_1000",
+  "OPTION_TVM_FORMULAS",
+  "OPTION_TVM_NEWTON",
+  NULL
+};
+
+static const char *const accuracyOptionsCompiledIn[] = {
+#if defined(OPTION_CUBIC_159)
+  "OPTION_CUBIC_159",
+#endif
+#if defined(OPTION_SQUARE_159)
+  "OPTION_SQUARE_159",
+#endif
+#if defined(OPTION_EIGEN_159)
+  "OPTION_EIGEN_159",
+#endif
+#if defined(OPTION_XFN_1000)
+  "OPTION_XFN_1000",
+#endif
+#if defined(OPTION_TVM_FORMULAS)
+  "OPTION_TVM_FORMULAS",
+#endif
+#if defined(OPTION_TVM_NEWTON)
+  "OPTION_TVM_NEWTON",
+#endif
+  NULL
+};
+
+
+
+static bool_t optionIsCompiledIn(const char *name, size_t lg) {
+  for(int32_t i=0; accuracyOptionsCompiledIn[i] != NULL; i++) {
+    if(strlen(accuracyOptionsCompiledIn[i]) == lg && strncmp(accuracyOptionsCompiledIn[i], name, lg) == 0) {
+      return true;
+    }
+  }
+  return false;
+}
+
+
+
+// An Out: line may carry ACC=<n>, the correct-significant-digit floor for that line, or
+// ACC=<n>:<OPTION_NAME>, which lowers the floor to n only in a build that does not
+// compile that option in. The floor has to be in force before any comparison runs, so it
+// is scanned out of the whole line rather than picked up in token order.
+static void outAccuracyFloor(const char *outLine) {
+  const char *acc = strstr(outLine, "ACC=");
+
+  requiredSignificantDigits = fileSignificantDigits;
+  while(acc != NULL) {
+    if(acc == outLine || *(acc - 1) == ' ') { // a token of its own, not the tail of another name
+      const char *colon = strchr(acc + 4, ':');
+      const char *end   = strchr(acc + 4, ' ');
+
+      if(colon == NULL || (end != NULL && colon > end)) { // ACC=<n>, unconditional
+        requiredSignificantDigits = atoi(acc + 4);
+        return;
+      }
+
+      for(int32_t i=0; accuracyOptionNames[i] != NULL; i++) {
+        size_t lg = strlen(accuracyOptionNames[i]);
+        if(strncmp(colon + 1, accuracyOptionNames[i], lg) == 0 && (colon[1 + lg] == ' ' || colon[1 + lg] == 0)) {
+          if(!optionIsCompiledIn(colon + 1, lg)) {
+            requiredSignificantDigits = atoi(acc + 4);
+          }
+          return;
+        }
+      }
+
+      printf("\nACC= names %s, which is not one of the options in accuracyOptionNames[]\n", colon + 1);
+      abortTest();
+      return;
+    }
+    acc = strstr(acc + 4, "ACC=");
+  }
+}
+
+
+
 void outParameters(char *token) {
   char parameter[2000];
   int32_t lg;
@@ -5423,7 +6046,9 @@ void outParameters(char *token) {
     parameter[index] = 0;
 
     //printf("  Check %s\n", parameter);
-    checkExpectedOutParameter(parameter);
+    if(strncmp(parameter, "ACC=", 4) != 0) { // consumed by outAccuracyFloor() before any comparison ran
+      checkExpectedOutParameter(parameter);
+    }
 
     while(*token == ' ') {
       token++;
@@ -5827,6 +6452,11 @@ void processLine(void) {
     strcpy(testCaseSuffix, line + 13);
   }
 
+  else if(strncmp(line, "ACC: ", 5) == 0 || strncmp(line, "Acc: ", 5) == 0) {
+    // The floor for every case that follows in this file, until the next Acc: line.
+    fileSignificantDigits = atoi(line + 5);
+  }
+
   else if(strncmp(line, "FUNC: ", 6) == 0) {
     //printf("%s\n", line);
     functionToCall(line + 6);
@@ -5855,6 +6485,7 @@ void processLine(void) {
     numTestsTotal++;
     successfulTests++;
     noFailForNow = true;
+    outAccuracyFloor(line + 5);
     if(caseSetupFailed) {
       // The setup line failed, so fnNop ran and the case fails here. The flag latches across this block's Out: lines, and the next setup line or the file end clears it.
       abortTest();
@@ -5890,6 +6521,9 @@ void processOneFile(void) {
     printf("Cannot open file %s!\n", fileName);
     exit(-1);
   }
+
+  fileSignificantDigits     = DEFAULT_CORRECT_SIGNIFICANT_DIGITS;
+  requiredSignificantDigits = DEFAULT_CORRECT_SIGNIFICANT_DIGITS;
 
   // Default function to call
   functionIndex = ITM_NOP;
@@ -6010,8 +6644,18 @@ int processTests(const char *listPath) {
 int main(int argc, char* argv[]) {
   int exitCode;
 
-  if(argc < 2) {
-    printf("Usage: testSuite <list file>\n");
+  int listArg = 1;
+
+  if(argc >= 2 && strcmp(argv[1], "--report-accuracy") == 0) {
+    // Print the correct significant digits every real comparison reached, then run as
+    // usual. Feeding this to tools/accuracyFloors.py turns a profile run into the
+    // Acc:/ACC= annotations that profile needs, so no floor is ever a guess.
+    reportAccuracy = true;
+    listArg = 2;
+  }
+
+  if(argc < listArg + 1) {
+    printf("Usage: testSuite [--report-accuracy] <list file>\n");
     return 1;
   }
 
@@ -6041,7 +6685,7 @@ int main(int argc, char* argv[]) {
   */
 
 
-  exitCode = processTests(argv[1]);
+  exitCode = processTests(argv[listArg]);
   printf("The memory owned by GMP should be 0 bytes. Else report a bug please!\n");
   debugMemory("End of testsuite");
 

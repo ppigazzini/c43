@@ -1,0 +1,6 @@
+name = "FMENU"
+description = "Front-end for BOXSURF: opens the VARMENU, waits for the user to store three knowns and press the fourth softkey w/o NIM input, then SOLVE →K resolves the indirection and solves for the chosen variable."
+skip = "Interactive VARMENU/STOP loop; cannot drive headless. Render-only — see tex/16-programming.tex §BOXSURF."
+
+[mode]
+drg = "DEG"

@@ -55,10 +55,7 @@ tags
 /testPgms_stamp
 /src/generated/*
 !/src/generated/constantsVerification.txt
-AGENTS.md
-
-# Over_score testing agent coding
-AGENTS.md
+# AGENTS.md and CLAUDE.md are tracked deliberately: they give the contribution rules to every clone.
 
 # Created by https://www.toptal.com/developers/gitignore/api/macos,windows,linux,codeblocks,valgrind,vscode
 # Edit at https://www.toptal.com/developers/gitignore?templates=macos,windows,linux,codeblocks,valgrind,vscode
@@ -200,3 +197,27 @@ docs/appnotes/sources/**/*.log
 docs/appnotes/sources/**/*.out
 docs/appnotes/sources/**/*.toc
 docs/appnotes/sources/**/*.pdf
+# An annex is not a byproduct. It is a PDF nothing here can rebuild, appended to the note by the Crop
+# target, so it is kept with its note source and tracked.
+!docs/appnotes/sources/**/*-annex.pdf
+
+# Python byte-cache from running the docs/refdb47 checkers in place
+docs/refdb47/tools/__pycache__/
+
+# tools/pgemu screen captures
+tools/pgemu/out*/
+tools/pgemu/__pycache__/
+tools/pgemu/.stubs-cache/
+tools/pgemu/fs/
+
+# What the calculator creates for itself in whatever folder --fs maps, so a tools/hwtest kit runs in place. PROGRAMS is absent on purpose: its contents are kept.
+tools/hwtest/**/DATA/
+tools/hwtest/**/LIBRARY/
+tools/hwtest/**/PGEMU/
+tools/hwtest/**/SAVFILES/
+tools/hwtest/**/STATE/
+
+# rejig built with the C47 items upstream does not have yet, macOS and Windows; tracked
+!tools/rejig_patched/
+!tools/rejig_patched/rejig
+!tools/rejig_patched/rejig.exe

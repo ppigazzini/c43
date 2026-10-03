@@ -362,10 +362,10 @@ typedef struct {
   float          compatibility_float1;              //Spare float          //
   float          compatibility_float2;              //Spare float          //
   normKey_t      Norm_Key_00;                                              //  BlankKey Config
-  bool_t         compatibility_byte2;               //Spare Byte           //
-  bool_t         compatibility_byte3;               //Spare Byte           //
-  bool_t         compatibility_byte4;               //Spare Byte           //
-  bool_t         compatibility_byte5;               //Spare Byte           //
+  uint8_t        grpGroupingHex;                                           //  HEXGRP
+  uint8_t        grpGroupingBin;                                           //  BINGRP
+  uint8_t        graMod;                                                   //  GRAMOD
+  uint8_t        graFont;                                                  //  GRFNT
   bool_t         compatibility_byte6;               //Spare Byte           //
   bool_t         compatibility_byte7;               //Spare Byte           //
   bool_t         compatibility_byte8;               //Spare Byte           //
@@ -497,6 +497,10 @@ typedef struct {
   uint8_t reservedVariableName[8]; ///< Variable name
 } reservedVariableHeader_t;
 
+
+typedef struct {
+  char letter[2];
+} registerLetter_t;
 
 /**
  * \struct formulaHeader_t
@@ -633,6 +637,16 @@ typedef struct {
   char           menuName[16];  ///< Name of menu
   userMenuItem_t menuItem[18];  ///< Items
 } userMenu_t;
+
+
+/**
+ * \struct menuRenumber_t
+ * One menu item number as it was written by an older file, and the number it has now.
+ */
+typedef struct {
+  uint16_t from;                ///< Item number in a file older than the renumbering
+  uint16_t to;                  ///< Item number now
+} menuRenumber_t;
 
 
 /**
@@ -791,6 +805,21 @@ typedef struct {
 
 
 /**
+ * \struct forLoop_t
+ * One running FOR structure. The loop's own end value and increment are not here: they are in the two local registers localRegisterBase names, so they carry any
+ * type a counter may be. A localStepNumber of 0, which no program step has, marks the row free.
+ */
+typedef struct {
+  uint16_t counterRegister;    ///< Register the loop counts in
+  uint16_t localStepNumber;    ///< Where the FOR stands in its program, as currentLocalStepNumber counts
+  uint16_t localRegisterBase;  ///< First of the two local registers holding the end value and the increment
+  uint16_t programNumber;      ///< Program the FOR is in
+  uint8_t  stepDescends;       ///< FOR_STEP_DESCENDS and FOR_TOP_TESTED, the two bits of structured.h
+  uint8_t  subroutineLevel;    ///< Subroutine level the loop opened in
+} forLoop_t;
+
+
+/**
  * \enum namedLabels_t
  */
 typedef enum {
@@ -817,4 +846,4 @@ typedef enum {
   };
   typedef struct cfgFileParam cfgFileParam_t;
   #endif // PC_BUILD
-#endif // TYPEDEFINITIONS_H
+#endif // !TYPEDEFINITIONS_H

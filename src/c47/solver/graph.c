@@ -71,7 +71,7 @@ uint8_t DXR = 0, DYR = 0, DXI = 0, DYI = 0;
         #endif //PC_BUILD
       }
     }
-  #endif // !OPTION_GRAPHICS
+  #endif // OPTION_GRAPHICS
 
 
   static void execute_rpn_function(void){
@@ -94,17 +94,27 @@ uint8_t DXR = 0, DYR = 0, DXI = 0, DYI = 0;
                                     #endif //VERBOSE_SOLVER0
 
     if(currentSolverStatus & SOLVER_STATUS_RPN_GRAPHER) {
-      real_t xReal, resReal;
-      real34ToReal(REGISTER_REAL34_DATA(REGISTER_X), &xReal);
-                                    #if defined(GRAPHDEBUG_MIN)
-                                      printRealToConsole(&xReal,"xReal:"," ==> ");
-                                    #endif //GRAPHDEBUG_MIN
-      _executeSolverReal(currentSolverVariable, &xReal, &resReal, NULL);
-                                    #if defined(GRAPHDEBUG_MIN)
-                                      printRealToConsole(&resReal,"resReal:","\n");
-                                    #endif //GRAPHDEBUG_MIN
-      reallocateRegister(REGISTER_X, dtReal34, 0, amNone);   // a program may leave any type in X;
-      realToReal34(&resReal, REGISTER_REAL34_DATA(REGISTER_X));
+      // a complex program result stays typed so it reaches the plotter; any other type becomes real34, NaN where it has no real value
+      reallyRunFunction(ITM_STO, currentSolverVariable);
+      fnFillStack(NOPARAM);
+      {
+        uint16_t savedCurrentSolverProgram = currentSolverProgram;
+        uint16_t savedCurrentSolverVariable = currentSolverVariable;
+        uint16_t savedCurrentSolverStatus = currentSolverStatus;
+        dynamicMenuItem = -1;
+        execProgram(currentSolverProgram + FIRST_LABEL);
+        currentSolverProgram = savedCurrentSolverProgram;
+        currentSolverVariable = savedCurrentSolverVariable;
+        currentSolverStatus = savedCurrentSolverStatus;
+      }
+      if(getRegisterDataType(REGISTER_X) != dtComplex34) {
+        real34_t res34;
+        if(!getRegisterAsReal34Quiet(REGISTER_X, &res34)) {
+          realToReal34(const_NaN, &res34);
+        }
+        reallocateRegister(REGISTER_X, dtReal34, 0, amNone);
+        real34Copy(&res34, REGISTER_REAL34_DATA(REGISTER_X));
+      }
     } else {
       parseEquation(currentFormula, EQUATION_PARSER_XEQ, tmpString, tmpString + AIM_BUFFER_LENGTH);
     }
@@ -232,7 +242,7 @@ uint8_t DXR = 0, DYR = 0, DXI = 0, DYI = 0;
     }
     else {
       calcMode = CM_NORMAL;
-      displayCalcErrorMessage(ERROR_NOT_ENOUGH_MEMORY_FOR_NEW_MATRIX, ERR_REGISTER_LINE, REGISTER_X); // Invalid input data type for this operation
+      displayCalcErrorMessage(ERROR_NOT_ENOUGH_MEMORY_FOR_NEW_MATRIX, ERR_REGISTER_LINE); // Invalid input data type for this operation
       #if (EXTRA_INFO_ON_CALC_ERROR == 1)
         sprintf(errorMessage, "additional matrix line not added; rows = %i", rows);
         moreInfoOnError("In function AddtoDrawMx:", errorMessage, NULL, NULL);
@@ -376,7 +386,7 @@ static void execute_rpn_function_graphAcc(void) {
     graphAccActive = savedGraphAccActive;
   #else
     execute_rpn_function();
-  #endif
+  #endif // LOW_GRAPH_ACC
 }
 
 typedef struct {
@@ -1103,7 +1113,7 @@ bool_t detectTrueDiscontinuityWithAsymptote(const real_t *y0, const real_t *y1, 
        linearSlope == NULL || interpolationError == NULL || curvatureChange == NULL || newDx == NULL || improvementRatio == NULL || highResStartX == NULL ||
        cumulativeCurvatureChange == NULL || baselineCurvatureChange == NULL || savedXBeforeHighres == NULL || savedDxBeforeHighres == NULL || tmpA == NULL ||
        tmpB == NULL || asymptotes == NULL) {
-      displayCalcErrorMessage(ERROR_RAM_FULL, ERR_REGISTER_LINE, REGISTER_X);
+      displayCalcErrorMessage(ERROR_RAM_FULL, ERR_REGISTER_LINE);
       goto freeWork;
     }
     currentKeyCode = 255;
@@ -1228,8 +1238,12 @@ bool_t detectTrueDiscontinuityWithAsymptote(const real_t *y0, const real_t *y1, 
 
       jumpedBack = false;
       // x = max(x_min, min(x_max, x))
-      if(realCompareGreaterThan(x, x_max_r)) realCopy(x_max_r, x);
-      if(realCompareLessThan(x, x_min_r)) realCopy(x_min_r, x);
+      if(realCompareGreaterThan(x, x_max_r)) {
+        realCopy(x_max_r, x);
+      }
+      if(realCompareLessThan(x, x_min_r)) {
+        realCopy(x_min_r, x);
+      }
 
       convertRealToReal34RegisterPush(x, REGISTER_X);
       execute_rpn_function_graphAcc();
@@ -1262,7 +1276,7 @@ bool_t detectTrueDiscontinuityWithAsymptote(const real_t *y0, const real_t *y1, 
 
 
 
-// === > === > === > Begin of skip and jump section  
+// === > === > === > Begin of skip and jump section
 
       // Calculate gradient and detect anomalies
       if(count > 0) {
@@ -1797,7 +1811,7 @@ bool_t detectTrueDiscontinuityWithAsymptote(const real_t *y0, const real_t *y1, 
         #endif // GRAPHDEBUG
       }
 
-// < === < === < === End of skip and jump section  
+// < === < === < === End of skip and jump section
 
 
       // Add point to plot (skip if in high-res buffering mode or jumped back)
@@ -1961,6 +1975,7 @@ bool_t detectTrueDiscontinuityWithAsymptote(const real_t *y0, const real_t *y1, 
 void graph_stat(uint16_t unusedButMandatoryParameter) {
     saveForUndo();
     strcpy(plotStatMx, "STATS");
+    plotXYroute = true;   // plotXYn: PLSTAT is the only route allowed
 
     if(statMxN()) {
       lastPlotMode = PLOT_NOTHING;
@@ -1976,7 +1991,7 @@ void graph_stat(uint16_t unusedButMandatoryParameter) {
     }
     else {
       calcMode = CM_NORMAL;
-      displayCalcErrorMessage(ERROR_NO_SUMMATION_DATA, ERR_REGISTER_LINE, REGISTER_X);
+      displayCalcErrorMessage(ERROR_NO_SUMMATION_DATA, ERR_REGISTER_LINE);
       #if (EXTRA_INFO_ON_CALC_ERROR == 1)
         sprintf(errorMessage, "There is no statistical/plot data available!");
         moreInfoOnError("In function graph_stat:", errorMessage, NULL, NULL);
@@ -2173,7 +2188,7 @@ static inline void powCplxNat(const cplx_t *base, const uint8_t *exp, cplx_t *re
        X0 == NULL || X1 == NULL || X2 == NULL || X2N == NULL || dX == NULL || dXold == NULL ||
        Y0 == NULL || Y1 == NULL || Y2 == NULL || Y2N == NULL || dY == NULL || dYold == NULL ||
        temp0 == NULL || temp1 == NULL || temp2 == NULL || temp3 == NULL) {
-      displayCalcErrorMessage(ERROR_RAM_FULL, ERR_REGISTER_LINE, REGISTER_X);
+      displayCalcErrorMessage(ERROR_RAM_FULL, ERR_REGISTER_LINE);
       calcMode = CM_NORMAL;
       goto freeWork;
     }
@@ -2351,7 +2366,7 @@ static inline void powCplxNat(const cplx_t *base, const uint8_t *exp, cplx_t *re
                                           #if defined(PC_BUILD)
                                                   printf("------- Kick #%d, iter:%u ", kicker, iterationCounter);
                                                   printComplexToConsole(CPLX(*temp1), "added: ", "\n");
-                                          #endif  // VERBOSE_SOLVER00 || VERBOSE_SOLVER0
+                                          #endif  // PC_BUILD
                                           #if defined(VERBOSE_SOLVER2)
                                                   printComplexToConsole(CPLX(*X2), " to ", "\n");
                                           #endif // VERBOSE_SOLVER2
@@ -2642,7 +2657,7 @@ static inline void powCplxNat(const cplx_t *base, const uint8_t *exp, cplx_t *re
 
     if(!Y2IsZero) {
       temporaryInformation = TI_SOLVER_FAILED;
-      displayCalcErrorMessage(ERROR_NO_ROOT_FOUND, ERR_REGISTER_LINE, NIM_REGISTER_LINE);
+      displayCalcErrorMessage(ERROR_NO_ROOT_FOUND, ERR_REGISTER_LINE);
       convertDoubleToReal34Register(SOLVER_RESULT_OTHER_FAILURE, REGISTER_T);
     }
     else {
@@ -2770,7 +2785,7 @@ void fnEqSolvGraph (uint16_t func) {
                                     && currentSolverVariable <= LAST_NAMED_VARIABLE;
       if(!rpnProgramPlot && (currentFormula >= numberOfFormulae || allFormulae[currentFormula].pointerToFormulaData == C47_NULL)) {
         calcMode = CM_NORMAL;
-        displayCalcErrorMessage(ERROR_NO_EQUATION_DEFINED, ERR_REGISTER_LINE, NIM_REGISTER_LINE);
+        displayCalcErrorMessage(ERROR_NO_EQUATION_DEFINED, ERR_REGISTER_LINE);
         #if (EXTRA_INFO_ON_CALC_ERROR == 1)
           moreInfoOnError("In function fnEqSolvGraph:", "no equation defined", NULL, NULL);
         #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
@@ -2829,7 +2844,7 @@ void fnEqSolvGraph (uint16_t func) {
           if(getRegisterAsReal(REGISTER_X, &x) && getRegisterAsReal(REGISTER_Y, &y)) {
             if(realIsSpecial(&x) || realIsSpecial(&y) || realCompareEqual(&x, &y)) { //screen raw incoming range: keep the old UX/LX and error
               calcMode = CM_NORMAL;    //leave the graph screen so the error line renders, same as graph_stat/fnPlotStat
-              displayCalcErrorMessage(ERROR_OUT_OF_RANGE, ERR_REGISTER_LINE, REGISTER_X);
+              displayCalcErrorMessage(ERROR_OUT_OF_RANGE, ERR_REGISTER_LINE);
               #if (EXTRA_INFO_ON_CALC_ERROR == 1)
                 moreInfoOnError("In function fnEqSolvGraph:", "plot range limits must be finite and distinct", NULL, NULL);
               #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
@@ -2865,7 +2880,7 @@ void fnEqSolvGraph (uint16_t func) {
       }
       else {
         calcMode = CM_NORMAL;
-        displayCalcErrorMessage(ERROR_OUT_OF_RANGE, ERR_REGISTER_LINE, REGISTER_X);
+        displayCalcErrorMessage(ERROR_OUT_OF_RANGE, ERR_REGISTER_LINE);
         #if (EXTRA_INFO_ON_CALC_ERROR == 1)
           sprintf(errorMessage, "unexpected parameter %u", graphVariabl1);
           moreInfoOnError("In function fnEqSolvGraph:", errorMessage, NULL, NULL);

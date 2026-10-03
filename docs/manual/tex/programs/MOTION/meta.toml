@@ -1,0 +1,7 @@
+name = "MOTION"
+description = "Projectile-motion solver MVAR program: y = y0 + v0·t + ½·g·t² (g = −9.8 m/s²), rearranged so the residual is zero at solution. HP-42S PE&T p.84 port."
+
+skip = "Solver MVAR program; driven via ADV SOLVE, not by direct xeq with stack args."
+
+[mode]
+drg = "DEG"

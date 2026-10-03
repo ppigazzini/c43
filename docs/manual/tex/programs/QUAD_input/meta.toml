@@ -1,0 +1,6 @@
+name = "QUAD_input"
+description = "Quadratic-formula roots driven by three INPUT prompts (a, b, c); displays x1 and x2 via VIEW."
+skip = "Interactive INPUT/R/S loop; cannot drive headless. Render-only — see tex/16-programming.tex §QUAD INPUT baseline."
+
+[mode]
+drg = "DEG"

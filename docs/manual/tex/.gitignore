@@ -1,0 +1,28 @@
+# LaTeX build artifacts
+*.aux
+*.log
+*.toc
+*.out
+*.lof
+*.lot
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.bbl
+*.blg
+*.idx
+*.ilg
+*.ind
+*.upa
+*.upb
+*.xdv
+missfont.log
+
+# The marked-up build's own source, the same case as *_Diff.ltx beside a
+# note: written by latexdiff-build.py, removed by it, left behind only by
+# an interrupted run.
+*_Diff.tex
+*_Redline.tex
+
+# AUCTeX (Emacs) intermediates: per-file *.el style information
+auto/

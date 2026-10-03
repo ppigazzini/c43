@@ -6,8 +6,17 @@
 ;   Desc_suffix: text following the test case description (until the next 'Desc_suffix')
 ;   In:   specifies the input parameters
 ;   Out:  specifies the expected output values
+;   Acc:  correct significant digits required of every case that follows in this file,
+;         until the next Acc: line. Defaults to 30. An Out: line may carry ACC=<n> to
+;         set the floor for that line alone.
+;         Lower it only where a build reaches fewer digits and is still right: a solver
+;         instead of a closed formula, or 75 internal digits instead of 159. It never
+;         changes the expected value, which stays the mathematically correct one, so
+;         the case keeps testing the answer rather than recording the output.
+;         Measure the floor, do not guess it: ./testSuite --report-accuracy <list file>
+;         prints the digits every comparison actually reached.
 ;
-;   FL_n  Flag n from 0 to 112, A,B,C,D,I,J,K,L,T,X,Y,Z, or name: 0 or 1
+;   FL_n  Flag n from 0 to 112, A,B,C,D,I,J,K,L,T,X,Y,Z, or a system-flag name such as SPCRES, CPXRES, IGN1ER: 0 or 1
 ;   IM    Integer Mode: 1COMPL, 2COMPL, UNSIGN or SIGNMT
 ;   AM    Angular Mode: DEG, DMS, GRAD, RAD, MULTPI
 ;   SS    Stack Size: 4 or 8
@@ -258,6 +267,8 @@ slvc
 slvp
 slvq
 stkexV4
+vtoeq
+vecreg
 agm
 
 decomp
@@ -472,6 +483,7 @@ matrix2_cov
 clcvar_cov
 named_variable_cov
 stats_register_cov
+polar_display_cov
 serialize_state_cov
 pgm_solve_cov
 mvarmenu_cov
@@ -479,6 +491,10 @@ mvarmenu_cov
 ; deriv_mvar_cov loads a program and creates the named variables x and p, so it
 ; belongs with pgm_solve_cov after programs.txt and before the resetting serialize_cov.
 deriv_mvar_cov
+
+; deriv_accuracy loads its own seven functions and their derivative wrappers, so it
+; belongs in the same place.
+deriv_accuracy
 
 histo_cov
 named_variable_cache_cov
@@ -498,7 +514,17 @@ serialize_cov
 
 graphs_cov
 
+realtodouble_cov
+
+algdep_cov
+algfunc_gen
+algfunc_cub
+algfunc_fp
+
 nested_cov
+
+; a program stopped by an error keeps the stack at the error point; stages its own programs, so it runs after serialize_cov's reset.
+undo_on_error
 
 config_cov
 stack_cov
