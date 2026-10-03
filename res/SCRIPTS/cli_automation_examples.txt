@@ -400,3 +400,10 @@ snapmenu and snapx, the two part-screen captures:
   snapmenu writes the band --dumpMenus1 writes: on the STK menu the capture is byte for byte the Menu_075_p1_STK.bmp of a --dumpMenus1 run.
   A --reset run opens on the start-up splash and the register lines keep it until a key is pressed, which is what the press above is for. The menu band is painted
   from the start, so snapmenu needs no key.
+
+The f or g shift in a capture (--snapkeepshift):
+  snap clears a pending f or g before it captures, so after  press @f  a plain snap shows no shift glyph and the next key is no longer shifted either.
+  --snapkeepshift leaves the shift in place: the glyph is in the capture and the next key still takes the shift.
+    ./t47 --reset --snapkeepshift -e 'press ENTER; press @f; snap fk'                             (fk.bmp has the f at the top left; without the option, none)
+    ./t47 --reset --snapkeepshift -e 'nim 1; press @f; snap fk; press "@k 04"; puts "X=[reg X]"'  (2.718, eˣ, so f survived the snap; without the option 0, ln 1)
+  The marker in the second line is what tells a kept shift from a cleared one, so a test of the shift glyph needs no picture viewer to be decisive.
