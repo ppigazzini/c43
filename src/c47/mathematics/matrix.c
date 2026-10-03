@@ -6965,30 +6965,6 @@ static void cxSetZero(cplx_t *z) {
   realSetZero(&z->Imag);
 }
 
-static void cxAdd(const cplx_t *x, const cplx_t *y, cplx_t *z, realContext_t *ctx) {
-  realAdd(&x->Real, &y->Real, &z->Real, ctx);
-  realAdd(&x->Imag, &y->Imag, &z->Imag, ctx);
-}
-
-static void cxSub(const cplx_t *x, const cplx_t *y, cplx_t *z, realContext_t *ctx) {
-  realSubtract(&x->Real, &y->Real, &z->Real, ctx);
-  realSubtract(&x->Imag, &y->Imag, &z->Imag, ctx);
-}
-
-static void cxMulReal(const cplx_t *x, const real_t *y, cplx_t *z, realContext_t *ctx) {
-  realMultiply(&x->Real, y, &z->Real, ctx);
-  realMultiply(&x->Imag, y, &z->Imag, ctx);
-}
-
-static void cxDivReal(const cplx_t *x, const real_t *y, cplx_t *z, realContext_t *ctx) {
-  realDivide(&x->Real, y, &z->Real, ctx);
-  realDivide(&x->Imag, y, &z->Imag, ctx);
-}
-
-static void cxMul(const cplx_t *x, const cplx_t *y, cplx_t *z, realContext_t *ctx) {
-  mulComplexComplex(x, y, z, ctx);
-}
-
 
 static void cxConj(const cplx_t *x, cplx_t *z) {
   realCopy(&x->Real, &z->Real);
@@ -6996,10 +6972,6 @@ static void cxConj(const cplx_t *x, cplx_t *z) {
   if(!realIsZero(&z->Imag)) {
     realChangeSign(&z->Imag);
   }
-}
-
-static void cxAbs(const cplx_t *x, real_t *r, realContext_t *ctx) {
-  complexMagnitude(x, r, ctx);
 }
 
 /* LAPACK CABS1: |Re x| + |Im x|, the norm zlahqr's deflation tests use, with no square root */
@@ -7046,7 +7018,7 @@ static void hessenbergReduce(cplx_t *a, uint16_t n, cplx_t *v, cplx_t *w, realCo
     /* x = a[k+1..n-1][k]; nothing to do when it is already a single element */
     realSetZero(&nrm);
     for(i = k + 1; i < n; i++) {
-      cxAbs(CX(a, n, i, k), &tmp, ctx);
+      complexMagnitude(CX(a, n, i, k), &tmp, ctx);
       realFMA(&tmp, &tmp, &nrm, &nrm, ctx);
     }
     realSquareRoot(&nrm, &nrm, ctx);
@@ -7069,20 +7041,20 @@ static void hessenbergReduce(cplx_t *a, uint16_t n, cplx_t *v, cplx_t *w, realCo
     for(i = k + 1; i < n; i++) {
       cxCopy(CX(a, n, i, k), v + i);
     }
-    cxAbs(v + k + 1, &alpha, ctx);
+    complexMagnitude(v + k + 1, &alpha, ctx);
     if(realIsZero(&alpha)) {
       realAdd(&(v + k + 1)->Real, &nrm, &(v + k + 1)->Real, ctx);
     }
     else {
       cplx_t phase;
       realDivide(&nrm, &alpha, &tmp, ctx);                       /* ||x|| / |x0| */
-      cxMulReal(v + k + 1, &tmp, &phase, ctx);
-      cxAdd(v + k + 1, &phase, v + k + 1, ctx);
+      mulComplexReal(v + k + 1, &tmp, &phase, ctx);
+      addComplex(v + k + 1, &phase, v + k + 1, ctx);
     }
 
     realSetZero(&nrm);
     for(i = k + 1; i < n; i++) {
-      cxAbs(v + i, &tmp, ctx);
+      complexMagnitude(v + i, &tmp, ctx);
       realFMA(&tmp, &tmp, &nrm, &nrm, ctx);
     }
     realSquareRoot(&nrm, &nrm, ctx);
@@ -7090,7 +7062,7 @@ static void hessenbergReduce(cplx_t *a, uint16_t n, cplx_t *v, cplx_t *w, realCo
       continue;
     }
     for(i = k + 1; i < n; i++) {
-      cxDivReal(v + i, &nrm, v + i, ctx);
+      divComplexReal(v + i, &nrm, v + i, ctx);
     }
 
     /* A[k+1:, :] -= 2 v (v^H A[k+1:, :]) */
@@ -7099,17 +7071,17 @@ static void hessenbergReduce(cplx_t *a, uint16_t n, cplx_t *v, cplx_t *w, realCo
       cxSetZero(&acc);
       for(i = k + 1; i < n; i++) {
         cxConj(v + i, &cv);
-        cxMul(&cv, CX(a, n, i, j), &prod, ctx);
-        cxAdd(&acc, &prod, &acc, ctx);
+        mulComplexComplex(&cv, CX(a, n, i, j), &prod, ctx);
+        addComplex(&acc, &prod, &acc, ctx);
       }
-      cxMulReal(&acc, &two, &acc, ctx);
+      mulComplexReal(&acc, &two, &acc, ctx);
       cxCopy(&acc, w + j);
     }
     for(i = k + 1; i < n; i++) {
       for(j = 0; j < n; j++) {
         cplx_t prod;
-        cxMul(v + i, w + j, &prod, ctx);
-        cxSub(CX(a, n, i, j), &prod, CX(a, n, i, j), ctx);
+        mulComplexComplex(v + i, w + j, &prod, ctx);
+        subComplex(CX(a, n, i, j), &prod, CX(a, n, i, j), ctx);
       }
     }
 
@@ -7118,18 +7090,18 @@ static void hessenbergReduce(cplx_t *a, uint16_t n, cplx_t *v, cplx_t *w, realCo
       cplx_t acc, prod;
       cxSetZero(&acc);
       for(j = k + 1; j < n; j++) {
-        cxMul(CX(a, n, i, j), v + j, &prod, ctx);
-        cxAdd(&acc, &prod, &acc, ctx);
+        mulComplexComplex(CX(a, n, i, j), v + j, &prod, ctx);
+        addComplex(&acc, &prod, &acc, ctx);
       }
-      cxMulReal(&acc, &two, &acc, ctx);
+      mulComplexReal(&acc, &two, &acc, ctx);
       cxCopy(&acc, w + i);
     }
     for(i = 0; i < n; i++) {
       for(j = k + 1; j < n; j++) {
         cplx_t cv, prod;
         cxConj(v + j, &cv);
-        cxMul(w + i, &cv, &prod, ctx);
-        cxSub(CX(a, n, i, j), &prod, CX(a, n, i, j), ctx);
+        mulComplexComplex(w + i, &cv, &prod, ctx);
+        subComplex(CX(a, n, i, j), &prod, CX(a, n, i, j), ctx);
       }
     }
 
@@ -7148,8 +7120,8 @@ static void hessenbergReduce(cplx_t *a, uint16_t n, cplx_t *v, cplx_t *w, realCo
 static void cxGivens(const cplx_t *f, const cplx_t *g, real_t *c, cplx_t *s, cplx_t *r, realContext_t *ctx) {
   real_t af, ag, t;
 
-  cxAbs(f, &af, ctx);
-  cxAbs(g, &ag, ctx);
+  complexMagnitude(f, &af, ctx);
+  complexMagnitude(g, &ag, ctx);
 
   if(realIsZero(&ag)) {
     realSetOne(c);
@@ -7173,11 +7145,11 @@ static void cxGivens(const cplx_t *f, const cplx_t *g, real_t *c, cplx_t *s, cpl
 
   {
     cplx_t phase, cg;
-    cxDivReal(f, &af, &phase, ctx);      /* phase = f / |f| */
+    divComplexReal(f, &af, &phase, ctx);  /* phase = f / |f| */
     cxConj(g, &cg);
-    cxMul(&phase, &cg, s, ctx);
-    cxDivReal(s, &t, s, ctx);            /* s = phase * conj(g) / t */
-    cxMulReal(&phase, &t, r, ctx);       /* r = phase * t */
+    mulComplexComplex(&phase, &cg, s, ctx);
+    divComplexReal(s, &t, s, ctx);       /* s = phase * conj(g) / t */
+    mulComplexReal(&phase, &t, r, ctx);  /* r = phase * t */
   }
 }
 
@@ -7190,7 +7162,7 @@ static void hessenbergQrSweep(cplx_t *a, uint16_t n, uint16_t lo, uint16_t hi,
   uint16_t k, i, j;
 
   for(i = lo; i <= hi; i++) {
-    cxSub(CX(a, n, i, i), shift, CX(a, n, i, i), ctx);
+    subComplex(CX(a, n, i, i), shift, CX(a, n, i, i), ctx);
   }
 
   /* QR: annihilate the subdiagonal left to right */
@@ -7211,14 +7183,14 @@ static void hessenbergQrSweep(cplx_t *a, uint16_t n, uint16_t lo, uint16_t hi,
       cxCopy(CX(a, n, k,     j), &u);
       cxCopy(CX(a, n, k + 1, j), &w);
 
-      cxMulReal(&u, &c, &t1, ctx);
-      cxMul(&s, &w, &t2, ctx);
-      cxAdd(&t1, &t2, CX(a, n, k, j), ctx);            /* c*u + s*w */
+      mulComplexReal(&u, &c, &t1, ctx);
+      mulComplexComplex(&s, &w, &t2, ctx);
+      addComplex(&t1, &t2, CX(a, n, k, j), ctx);       /* c*u + s*w */
 
       cxConj(&s, &cs2);
-      cxMul(&cs2, &u, &t1, ctx);
-      cxMulReal(&w, &c, &t2, ctx);
-      cxSub(&t2, &t1, CX(a, n, k + 1, j), ctx);        /* c*w - conj(s)*u */
+      mulComplexComplex(&cs2, &u, &t1, ctx);
+      mulComplexReal(&w, &c, &t2, ctx);
+      subComplex(&t2, &t1, CX(a, n, k + 1, j), ctx);   /* c*w - conj(s)*u */
     }
   }
 
@@ -7238,18 +7210,18 @@ static void hessenbergQrSweep(cplx_t *a, uint16_t n, uint16_t lo, uint16_t hi,
       cxCopy(CX(a, n, i, k    ), &u);
       cxCopy(CX(a, n, i, k + 1), &w);
 
-      cxMulReal(&u, &c, &t1, ctx);
-      cxMul(&cs2, &w, &t2, ctx);
-      cxAdd(&t1, &t2, CX(a, n, i, k), ctx);            /* c*u + conj(s)*w */
+      mulComplexReal(&u, &c, &t1, ctx);
+      mulComplexComplex(&cs2, &w, &t2, ctx);
+      addComplex(&t1, &t2, CX(a, n, i, k), ctx);       /* c*u + conj(s)*w */
 
-      cxMul(&s, &u, &t1, ctx);
-      cxMulReal(&w, &c, &t2, ctx);
-      cxSub(&t2, &t1, CX(a, n, i, k + 1), ctx);        /* c*w - s*u */
+      mulComplexComplex(&s, &u, &t1, ctx);
+      mulComplexReal(&w, &c, &t2, ctx);
+      subComplex(&t2, &t1, CX(a, n, i, k + 1), ctx);   /* c*w - s*u */
     }
   }
 
   for(i = lo; i <= hi; i++) {
-    cxAdd(CX(a, n, i, i), shift, CX(a, n, i, i), ctx);
+    addComplex(CX(a, n, i, i), shift, CX(a, n, i, i), ctx);
   }
 }
 
@@ -7261,20 +7233,20 @@ static void cxEig2x2Old(const cplx_t *a, uint16_t n, uint16_t hi, cplx_t *l1, cp
   const cplx_t *s = CX(a, n, hi,     hi    );
   cplx_t tr, det, disc, t1, t2;
 
-  cxAdd(p, s, &tr, ctx);
-  cxMul(p, s, &t1, ctx);
-  cxMul(q, rr, &t2, ctx);
-  cxSub(&t1, &t2, &det, ctx);
+  addComplex(p, s, &tr, ctx);
+  mulComplexComplex(p, s, &t1, ctx);
+  mulComplexComplex(q, rr, &t2, ctx);
+  subComplex(&t1, &t2, &det, ctx);
 
-  cxMul(&tr, &tr, &disc, ctx);
-  cxMulReal(&det, const_4, &t1, ctx);
-  cxSub(&disc, &t1, &disc, ctx);
+  mulComplexComplex(&tr, &tr, &disc, ctx);
+  mulComplexReal(&det, const_4, &t1, ctx);
+  subComplex(&disc, &t1, &disc, ctx);
   cxSqrt(&disc, &disc, ctx);
 
-  cxAdd(&tr, &disc, l1, ctx);
-  cxMulReal(l1, const_1on2, l1, ctx);
-  cxSub(&tr, &disc, l2, ctx);
-  cxMulReal(l2, const_1on2, l2, ctx);
+  addComplex(&tr, &disc, l1, ctx);
+  mulComplexReal(l1, const_1on2, l1, ctx);
+  subComplex(&tr, &disc, l2, ctx);
+  mulComplexReal(l2, const_1on2, l2, ctx);
 }
 
 static void cxEig2x2(const cplx_t *a, uint16_t n, uint16_t hi, cplx_t *l1, cplx_t *l2, realContext_t *ctx) {
@@ -7289,11 +7261,11 @@ static void cxEig2x2(const cplx_t *a, uint16_t n, uint16_t hi, cplx_t *l1, cplx_
   /* LAPACK zlahqr's Wilkinson shift: with x = (p - s) / 2 and u2 = q r, y = sqrt(x^2 + u2) takes the sign that makes x + y the
      larger of x -+ y, and the roots are p + u2 / (x + y) and s - u2 / (x + y). Neither subtracts two nearly equal numbers, where
      (tr - sqrt(tr^2 - 4 det)) / 2 cancels to 0 for a root many orders below the other. l1 keeps (tr + sqrt) / 2, l2 (tr - sqrt) / 2. */
-  cxSub(p, s, &x, ctx);
-  cxMulReal(&x, const_1on2, &x, ctx);
-  cxMul(q, rr, &u2, ctx);
-  cxMul(&x, &x, &y, ctx);
-  cxAdd(&y, &u2, &y, ctx);
+  subComplex(p, s, &x, ctx);
+  mulComplexReal(&x, const_1on2, &x, ctx);
+  mulComplexComplex(q, rr, &u2, ctx);
+  mulComplexComplex(&x, &x, &y, ctx);
+  addComplex(&y, &u2, &y, ctx);
   cxSqrt(&y, &y, ctx);
   realMultiply(&x.Real, &y.Real, &r1, ctx);
   realFMA(&x.Imag, &y.Imag, &r1, &r2, ctx);
@@ -7302,7 +7274,7 @@ static void cxEig2x2(const cplx_t *a, uint16_t n, uint16_t hi, cplx_t *l1, cplx_
     realChangeSign(&y.Real);
     realChangeSign(&y.Imag);
   }
-  cxAdd(&x, &y, &d, ctx);
+  addComplex(&x, &y, &d, ctx);
   if(cxIsZero(&d)) {                                                      // x = y = 0: p = s and q r = 0, a double root
     cxCopy(p, l1);
     cxCopy(s, l2);
@@ -7310,12 +7282,12 @@ static void cxEig2x2(const cplx_t *a, uint16_t n, uint16_t hi, cplx_t *l1, cplx_
   }
   divComplexComplex(&u2, &d, &t, ctx);
   if(flipped) {
-    cxSub(s, &t, l1, ctx);
-    cxAdd(p, &t, l2, ctx);
+    subComplex(s, &t, l1, ctx);
+    addComplex(p, &t, l2, ctx);
   }
   else {
-    cxAdd(p, &t, l1, ctx);
-    cxSub(s, &t, l2, ctx);
+    addComplex(p, &t, l1, ctx);
+    subComplex(s, &t, l2, ctx);
   }
 }
 
@@ -7327,10 +7299,10 @@ static void wilkinsonShift(const cplx_t *a, uint16_t n, uint16_t hi, cplx_t *shi
 
   cxEig2x2Old(a, n, hi, &l1, &l2, ctx);
 
-  cxSub(&l1, s, &t1, ctx);
-  cxAbs(&t1, &d1, ctx);
-  cxSub(&l2, s, &t2, ctx);
-  cxAbs(&t2, &d2, ctx);
+  subComplex(&l1, s, &t1, ctx);
+  complexMagnitude(&t1, &d1, ctx);
+  subComplex(&l2, s, &t2, ctx);
+  complexMagnitude(&t2, &d2, ctx);
 
   cxCopy(realCompareLessThan(&d1, &d2) ? &l1 : &l2, shift);
 }
@@ -7369,7 +7341,7 @@ static bool_t eigenHessenbergQr(cplx_t *a, cplx_t *eig, cplx_t *scratch1, real_t
       if(!realIsZero(&CX(a, n, i, j)->Imag)) {
         inputWasReal = false;
       }
-      cxAbs(CX(a, n, i, j), &tmp, ctx);
+      complexMagnitude(CX(a, n, i, j), &tmp, ctx);
       if(realCompareGreaterThan(&tmp, &scale)) {
         realCopy(&tmp, &scale);
       }
@@ -7410,7 +7382,7 @@ static bool_t eigenHessenbergQr(cplx_t *a, cplx_t *eig, cplx_t *scratch1, real_t
           realCopy(&ba, &ab);
           realCopy(&t2, &ba);
         }
-        cxSub(CX(a, n, i - 1, i - 1), CX(a, n, i, i), &dif, ctx);
+        subComplex(CX(a, n, i - 1, i - 1), CX(a, n, i, i), &dif, ctx);
         cxAbs1(&dif, &bb, ctx);
         cxAbs1(CX(a, n, i, i), &aa, ctx);
         if(realCompareLessThan(&aa, &bb)) {
@@ -7477,21 +7449,21 @@ static bool_t eigenHessenbergQr(cplx_t *a, cplx_t *eig, cplx_t *scratch1, real_t
         real_t ss;
         cplx_t bb, cc, disc, aa;
 
-        cxAbs(CX(a, n, hi, hi - 1), &ss, ctx);
+        complexMagnitude(CX(a, n, hi, hi - 1), &ss, ctx);
         if(hi >= lo + 2) {
-          cxAbs(CX(a, n, hi - 1, hi - 2), &tmp, ctx);
+          complexMagnitude(CX(a, n, hi - 1, hi - 2), &tmp, ctx);
           realAdd(&ss, &tmp, &ss, ctx);
         }
         realMultiply(&ss, &w1, &aa.Real, ctx);
         realSetZero(&aa.Imag);
-        cxAdd(&aa, CX(a, n, hi, hi), &aa, ctx);                           // AA = WILK1*SS + H(hi,hi)
+        addComplex(&aa, CX(a, n, hi, hi), &aa, ctx);                      // AA = WILK1*SS + H(hi,hi)
         realCopy(&ss, &bb.Real);
         realSetZero(&bb.Imag);                                            // BB = SS
         realMultiply(&ss, &w2, &cc.Real, ctx);
         realSetZero(&cc.Imag);                                            // CC = WILK2*SS
-        cxMul(&bb, &cc, &disc, ctx);
+        mulComplexComplex(&bb, &cc, &disc, ctx);
         cxSqrt(&disc, &disc, ctx);
-        cxAdd(&aa, &disc, &shift, ctx);                                   // an eigenvalue of [[AA,BB],[CC,AA]]
+        addComplex(&aa, &disc, &shift, ctx);                              // an eigenvalue of [[AA,BB],[CC,AA]]
       }
       else {
         wilkinsonShift(a, n, hi, &shift, ctx);
