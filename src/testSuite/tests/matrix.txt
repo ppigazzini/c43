@@ -1289,7 +1289,7 @@ TIMER: RCL11: 4x4 companion of x^4 - 1, the fourth roots of unity
 ; All four roots have magnitude 1, so the order below is the deflation order, not a sort: a change
 ; to the shift sequence moves it without any value being wrong.
 In: RT=LonI:"0" RZ=LonI:"0" RY=LonI:"0" FL_ASLIFT=0 FL_CPXRES=0 RX=ReMa:"M4,4[0,1,0,0,0,0,1,0,0,0,0,1,1,0,0,0]"
-Out: EC=0 FL_CPXRES=1 FL_ASLIFT=1 RX=CxMa:"M1,4[0i-1,1i0,0i1,-1i0]"
+Out: EC=0 FL_CPXRES=1 FL_ASLIFT=1 RX=CxMa:"M1,4[-1i0,0i1,0i-1,1i0]"
 
 
 
