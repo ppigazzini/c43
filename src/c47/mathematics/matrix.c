@@ -7409,53 +7409,59 @@ static bool_t solvesTheEigenProblem(const any34Matrix_t *matrix, bool_t isComple
 }
 
 
-/* Report whether v is a multiple of column col of r. Eigenvectors of distinct eigenvalues are independent, and a further copy of a repeated one re-solves the
-   system its first copy built, so a vector that is a multiple of an earlier column is a rank-deficient set rather than a basis. LAPACK zhsein keeps them apart
-   by perturbing the shift of each further copy by EPS3. The comparison is scale invariant: divide out the ratio at the column's largest entry and measure what
-   is left against v's own size. */
-static bool_t isMultipleOfColumn(const real_t *v, const real_t *r, uint16_t size, uint16_t col, realContext_t *realContext) {
-  const real_t *w;
-  uint16_t i, m = 0;
-  real_t best, mag, ratioRe, ratioIm, prodRe, prodIm, difRe, difIm, resid, vmax, tol;
+/* Report whether v is in the span of the m orthonormal columns of basis. When it is not, its remainder, normalised, is written as column m of basis for the caller
+   to keep. Eigenvectors of distinct eigenvalues are independent, so a vector in the span of the earlier columns, a multiple of one of them or a combination of
+   several, leaves a rank deficient set. Projecting the columns out twice keeps them orthogonal to working precision (Giraud, Langou and Rozloznik, 2005), and the
+   remainder is compared against v at 10^-(toleranceDigits/2): a defective multiple eigenvalue splits by about a root of the working precision, so the vectors of
+   its copies agree to about half the digits. */
+static bool_t isInSpanOfColumns(const real_t *v, real_t *basis, uint16_t size, uint16_t m, realContext_t *realContext) {
+  real_t *w = basis + m * size * 2;
+  const real_t *b;
+  uint16_t i, j, round;
+  real_t dotRe, dotIm, prodRe, prodIm, t, vNorm, wNorm;
 
-  realSetZero(&best);
-  for(i = 0; i < size; i++) {
-    w = r + (i * size + col) * 2;
-    complexMagnitude(w, w + 1, &mag, realContext);
-    if(realCompareGreaterThan(&mag, &best)) {
-      realCopy(&mag, &best);
-      m = i;
+  for(i = 0; i < size * 2; i++) {
+    realCopy(v + i, w + i);
+  }
+  for(round = 0; round < 2; round++) {
+    for(j = 0; j < m; j++) {
+      b = basis + j * size * 2;
+      realSetZero(&dotRe);
+      realSetZero(&dotIm);
+      for(i = 0; i < size; i++) {                                                                  // b^H w
+        realCopy(b + i * 2 + 1, &t);
+        realChangeSign(&t);
+        mulComplexComplex(b + i * 2, &t, w + i * 2, w + i * 2 + 1, &prodRe, &prodIm, realContext);
+        realAdd(&dotRe, &prodRe, &dotRe, realContext);
+        realAdd(&dotIm, &prodIm, &dotIm, realContext);
+      }
+      for(i = 0; i < size; i++) {
+        mulComplexComplex(&dotRe, &dotIm, b + i * 2, b + i * 2 + 1, &prodRe, &prodIm, realContext);
+        realSubtract(w + i * 2,     &prodRe, w + i * 2,     realContext);
+        realSubtract(w + i * 2 + 1, &prodIm, w + i * 2 + 1, realContext);
+      }
     }
   }
-  if(realIsZero(&best)) {
-    return false;                                                                                 // an all-zero column is already the failure signal
-  }
-  w = r + (m * size + col) * 2;
-  divComplexComplex(v + m * 2, v + m * 2 + 1, w, w + 1, &ratioRe, &ratioIm, realContext);
 
-  realSetZero(&resid);
-  realSetZero(&vmax);
-  for(i = 0; i < size; i++) {
-    w = r + (i * size + col) * 2;
-    mulComplexComplex(&ratioRe, &ratioIm, w, w + 1, &prodRe, &prodIm, realContext);
-    realSubtract(v + i * 2,     &prodRe, &difRe, realContext);
-    realSubtract(v + i * 2 + 1, &prodIm, &difIm, realContext);
-    complexMagnitude(&difRe, &difIm, &mag, realContext);
-    if(realCompareGreaterThan(&mag, &resid)) {
-      realCopy(&mag, &resid);
-    }
-    complexMagnitude(v + i * 2, v + i * 2 + 1, &mag, realContext);
-    if(realCompareGreaterThan(&mag, &vmax)) {
-      realCopy(&mag, &vmax);
-    }
+  realSetZero(&vNorm);
+  realSetZero(&wNorm);
+  for(i = 0; i < size * 2; i++) {
+    realMultiply(v + i, v + i, &t, realContext);
+    realAdd(&vNorm, &t, &vNorm, realContext);
+    realMultiply(w + i, w + i, &t, realContext);
+    realAdd(&wNorm, &t, &wNorm, realContext);
   }
-  if(realIsZero(&vmax)) {
-    return false;
+  realSquareRoot(&vNorm, &vNorm, realContext);
+  realSquareRoot(&wNorm, &wNorm, realContext);
+  realCopy(&vNorm, &t);
+  t.exponent -= (int32_t)(toleranceDigits) / 2;
+  if(!realCompareGreaterThan(&wNorm, &t)) {
+    return true;
   }
-  realDivide(&resid, &vmax, &mag, realContext);
-  realSetOne(&tol);
-  tol.exponent -= (int32_t)(toleranceDigits) / 2;                                                 // a defective multiple eigenvalue splits by about the square
-  return realCompareLessThan(&mag, &tol);                                                         // root of the working precision, so its copies agree to half
+  for(i = 0; i < size * 2; i++) {
+    realDivide(w + i, &wNorm, w + i, realContext);
+  }
+  return false;
 }
 
 
@@ -7554,7 +7560,8 @@ static void calculateEigenvectors(const any34Matrix_t *matrix, bool_t isComplex,
   // Call after the eigenvalues are calculated!
   const uint16_t size = matrix->header.matrixRows;
   uint16_t       i, j, k;
-  real_t         *v = NULL;
+  real_t         *v = NULL, *basis = NULL;
+  uint16_t       basisSize = 0;
   uint16_t       freeUnknowns = 1;
   uint16_t       duplicateEigenvalueCount = 0;
   uint16_t       rep = 0, systemBuiltFor = 0;
@@ -7675,6 +7682,7 @@ static void calculateEigenvectors(const any34Matrix_t *matrix, bool_t isComplex,
 
     if((unknownsToFill = allocC47Blocks(size * 2 * REAL_SIZE_IN_BLOCKS(75) * 2))) {
       slackRow = unknownsToFill + size;
+      basis = q + size * size * 4;                                                               // the right-hand side and the elimination use the first half of q
       for(k = 0; k < size && lastErrorCode != ERROR_RAM_FULL; k++) {                              // a full RAM stops the remaining columns
         rep = k;
         duplicateEigenvalueCount = 0;
@@ -7764,10 +7772,11 @@ static void calculateEigenvectors(const any34Matrix_t *matrix, bool_t isComplex,
             cpxLinearEqn(a, q, v, size + freeUnknowns, realContext);
             if(lastErrorCode != ERROR_SINGULAR_MATRIX) {
               bool_t usable = solvesTheEigenProblem(matrix, isComplex, v, eig + (k * size + k) * 2, size, &eps3, realContext);
-              for(j = 0; j < k && usable; j++) {
-                usable = !isMultipleOfColumn(v, r, size, j, realContext);
+              if(usable) {
+                usable = !isInSpanOfColumns(v, basis, size, basisSize, realContext);
               }
               if(usable) {
+                ++basisSize;                                                                      // isInSpanOfColumns wrote the remainder of v as this column of basis
                 acceptedVector = true;
                 break;
               }

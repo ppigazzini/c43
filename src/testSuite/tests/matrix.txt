@@ -1383,6 +1383,13 @@ Out: EC=22 FL_CPXRES=0 FL_ASLIFT=0 RL=ReMa:"M4,4[-1,-1,4,1,0,1,1,1,0,-1,3,1,0,0,
 ; A - 2I has rank 2, so the three copies of 2 have two eigenvectors. A vector in the span of the first two is a multiple of neither of them, so only the
 ; nullity of A - 2I, which is 2, leaves the third copy without one.
 
+TIMER: EIGVEC ERROR 5x5 with eigenvalue 2 of algebraic multiplicity five and geometric multiplicity two, Jordan blocks of 3 and 2
+In: FL_ASLIFT=0 FL_CPXRES=0 IM=2COMPL RL=ReMa:"M5,5[0,0,1,-2,-1,1,0,-4,5,0,2,1,3,0,1,2,0,-1,4,1,1,1,1,-1,3]" RX=ReMa:"M5,5[0,0,1,-2,-1,1,0,-4,5,0,2,1,3,0,1,2,0,-1,4,1,1,1,1,-1,3]"
+Out: EC=22 FL_CPXRES=0 FL_ASLIFT=0 RL=ReMa:"M5,5[0,0,1,-2,-1,1,0,-4,5,0,2,1,3,0,1,2,0,-1,4,1,1,1,1,-1,3]" RX=ReMa:"M5,5[0,0,1,-2,-1,1,0,-4,5,0,2,1,3,0,1,2,0,-1,4,1,1,1,1,-1,3]"
+; The eigenspace has dimension 2. The copies from the block of 2 are one eigenvalue by EPS3 and take the two null vectors of A - 2I, and the copies from the
+; block of 3 split by about 1E-25, outside EPS3, and each solves on its own. A third vector of the eigenspace is a combination of two earlier ones and a
+; multiple of neither, so only a test of the span refuses it.
+
 
 
 
