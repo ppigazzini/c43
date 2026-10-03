@@ -6667,7 +6667,13 @@ void fnSNAP(uint16_t unusedButMandatoryParameter) {
   #if defined(PC_BUILD)
     printf("fnSNAP!\n");
   #endif // PC_BUILD
-  resetShiftState();                  //JM To avoid f or g top left of the screen, clear to make sure
+  #if defined(PC_BUILD)
+    if(!snapKeepShift) {
+      resetShiftState();              //JM To avoid f or g top left of the screen, clear to make sure
+    }
+  #else // !PC_BUILD
+    resetShiftState();                  //JM To avoid f or g top left of the screen, clear to make sure
+  #endif // PC_BUILD
   #if defined(TESTSUITE_BUILD)
     testClockFrozen = true;           // the capture carries the date and time, so the test build reads a fixed clock and the stored hashes stay put
   #endif // TESTSUITE_BUILD
