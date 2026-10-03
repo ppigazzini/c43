@@ -264,6 +264,7 @@ bool_t isFunctionOldParam16(uint16_t func) {
       }
     #endif //OPTION_IR_PRINTING
 
+    bool_t undoSavedThisStep = false;  // true only when saveForUndo ran for this step, so the error path never undoes to a snapshot not taken (e.g. inside a running program)
     //do not store parameters for the commands ending or stopping a program as that is killing the prior RCL TI
     bool_t funcIsProgramStopControl = (func == ITM_END || func == ITM_RTN || func == ITM_STOP || func == ITM_RTNP1);
     if(!funcIsProgramStopControl) {
@@ -296,6 +297,7 @@ bool_t isFunctionOldParam16(uint16_t func) {
         #if defined(DEBUGUNDO)
           printf(">>> saveForUndo from reallyRunFunction: %i, %s, calcMode = %i ", func, indexOfItems[func].itemCatalogName, calcMode);
         #endif // DEBUGUNDO
+        undoSavedThisStep = true;
         saveForUndo();
       }
 
@@ -590,13 +592,13 @@ bool_t isFunctionOldParam16(uint16_t func) {
 
     if(lastErrorCode != 0) {
       if(getSystemFlag(FLAG_IGN1ER)) {
-        if(thereIsSomethingToUndo && (indexOfItems[func].status & US_STATUS) != US_UNCHANGED) {
+        if(thereIsSomethingToUndo && undoSavedThisStep && (indexOfItems[func].status & US_STATUS) != US_UNCHANGED) {
           undo();
         }
         lastErrorCode = ERROR_NONE;
       }
       else {
-        if(thereIsSomethingToUndo && (indexOfItems[func].status & US_STATUS) != US_UNCHANGED &&
+        if(thereIsSomethingToUndo && undoSavedThisStep && (indexOfItems[func].status & US_STATUS) != US_UNCHANGED &&
           !((func == ITM_EIGVAL || func == ITM_EIGVEC) && lastErrorCode == ERROR_SOLVER_ABORT)) {
           undo();
         }
