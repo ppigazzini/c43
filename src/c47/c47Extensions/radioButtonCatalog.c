@@ -591,6 +591,9 @@ int16_t fnItemShowValue(int16_t item) {
 //    case ITM_GET_ADM:
     case ITM_SET_ADM:   result = admValue();                                        break;
     case ITM_SET_GRAMOD: result = graMod;                                          break;
+  #if defined(OPTION_ATEXT_FONTS)
+    case ITM_SET_GRFNT: result = graFont;                                         break;
+  #endif // OPTION_ATEXT_FONTS
   #if defined(OPTION_LP_DP_TIMING)
     case ITM_SET_LPFCT: result = (10000 + longPressFactor) / 100;                   break;  // factor in percent: 3 digits fit beside the label
     case ITM_SET_DPFCT: result = (10000 + doublePressFactor) / 100;                 break;
@@ -618,7 +621,10 @@ int16_t fnItemShowValue(int16_t item) {
     case ITM_VOL:
     case ITM_VOLPLUS:
     case ITM_VOLMINUS:  result = getBeepVolume();                                   break; // DL
-    case ITM_PRINTERDLAY: result = printerState.delay;                              break; // DLr
+    case ITM_PRINTERDLAY: result = printerState.delay;                              break; // DL
+    case ITM_SET_42ALPHA:
+    case ITM_SET_42ALPHAX:
+                        result = regCtoKS(alphaRegister);                         break; // DL
     default:            if(indexOfItems[itemNr].func == itemToBeCoded) {
                          result = ITEM_NOT_CODED;
                         }

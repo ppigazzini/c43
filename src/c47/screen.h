@@ -44,6 +44,11 @@
   void       fnPixel                          (uint16_t unusedButMandatoryParameter);
   void       fnPoint                          (uint16_t unusedButMandatoryParameter);
   void       fnAGraph                         (uint16_t regist);
+  void       fnAText                          (uint16_t regist);
+  #if defined(OPTION_ATEXT_FONTS)
+    bool_t   graFontValid                     (uint32_t code);
+    void     graFontCheck                     (void);
+  #endif // OPTION_ATEXT_FONTS
   void       insertAlphaCursor                (uint16_t startAt);
 
   void       drawSinglePixelFullWidthLine     (int y);
@@ -228,6 +233,14 @@
    * \param[in] counter  number of 1/10 seconds until NOP
    */
   void     showFunctionName                   (int16_t itm, int16_t delayInMs, const char * arg);
+
+  /**
+   * Draws a text in the function name box straight to the LCD and leaves lcd_buffer as it is.
+   * A text too wide for the screen stops where an ellipsis still fits, and the ellipsis ends it. hideFunctionName takes the box down.
+   *
+   * \param[in] str  Text to draw
+   */
+  void     drawFuncName                       (const char *str);
 
   /**
    * Hides the function name.

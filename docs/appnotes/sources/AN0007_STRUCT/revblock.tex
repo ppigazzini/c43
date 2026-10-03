@@ -3,7 +3,7 @@
                                \cmd{∑⒩} stack layout.}
     \revision{0.1}{2026-07-14}{JM. Plan revised. FOR structures keep state and IF keeps none. An early return closes the open
                                structures. The FOR structure position is not saved in state files.}
-    \revision{0.2}{2026-08-06}{JM. NEXT clash resolved. NEXT is used for FOR, and the AMORT soft key NEXT is renamed NXTPER. The
+    \revision{0.2}{2026-08-06}{JM. NEXT clash resolved. NEXT is used for FOR, and the AMORT softkey NEXT is renamed NXTPER. The
                                STRUCT menu takes all structured programming commands. Counters widened
                                to long and short integer, real and complex. REMs allowed before IF and DO. Local labels in scope.
                                R47 and C47/DM42n only. Error message texts planned.}
@@ -70,7 +70,7 @@
     \revision{0.15}{2026-08-11}{JM. Three fixes. The counter-in-use refusal now covers a FOR structure in a routine called from the body, which used to hang
                                the outer FOR structure instead; local registers stay the exception, being per subroutine level. A start, end value or step that
                                FOR cannot count with is refused with \screen{Invalid input data type for this operation} rather than running the body once
-                               in silence, and so is a counter the body leaves that way. The \cmd{AVALID} tick box now works from its own soft key
+                               in silence, and so is a counter the body leaves that way. The \cmd{AVALID} tick box now works from its own softkey
                                inside the program editor, which is the only place the setting does anything.}
     \revision{0.16}{2026-08-11}{JM. Loading a state file now ends every FOR structure that was running, the FOR structure's own working values not being in the file.
                                A FOR structure no longer costs more the further down its program it sits: the \cmd{NEXT} returns to a place the \cmd{FOR} left

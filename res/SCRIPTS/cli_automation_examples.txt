@@ -31,6 +31,9 @@ Graphic screen (PIXEL / POINT / plot):
   ./t47 --exec 'cllcd; nim 240; chs; nim 300; pixel; snap'
   A screen the program drew is protected from snap's redraw, so both snap modes give an identical capture here. --snapskiprefresh changes nothing for PIXEL, POINT or
   a plot; it still matters for a screen nothing has painted, where it leaves the start-up splash in place.
+  A program that writes to the screen with PIXEL, POINT, AGRAPH or ATEXT can capture a snap: end it PAUSE 1 SNAP. PAUSE 00 repaints,
+  but a SNAP after it, or a SNAP with no pause at all, saves the screen from before the run. After PAUSE 1 both snap modes give the same capture. A snap after xeq
+  cannot do it, --snapskiprefresh included: the program's end repaints the stack, and xeq waits through a pause, so a program ending in PAUSE 99 never returns.
 
 Stat graph (SCATR / HISTOX / HISTOY): Σ+ the data, then plot. Either snap mode captures them:
   ./t47 --exec 'clΣ; nim 1; nim 1; xeq Σ+; nim 4; nim 2; xeq Σ+; nim 9; nim 3; xeq Σ+; nim 16; nim 4; xeq Σ+; nim 25; nim 5; xeq Σ+; xeq SCATR; snap'
@@ -169,9 +172,9 @@ State save/load and register assertions (savest/loadst take a filename):
    Register data also moves through hand-written .d47 files; format in AN0025.)
 
 Build a 3D vector, tag it spherical, and capture it under the VECTOR menu:
-  ./t47 --reset --exec 'flag BOLD 1; flag SIG0 0; sig 2; nim 1; nim 2; nim 3; xeq "zyx↔ ΁₃"; →sph; openm VECTOR; snap'
+  ./t47 --reset --exec 'flag BOLD 1; flag TRL0 0; sig 2; nim 1; nim 2; nim 3; xeq "zyx↔ ΁₃"; →sph; openm VECTOR; snap'
   (nim fills Z, Y then X. →sph tags the display, the stored value stays rectangular. openm and menu VECTOR give byte-identical captures.
-   flag reaches BOLD and SIG0; the bold and sig0 commands only set. Defaults are BOLD clear, SIG0 set. Screen: [ρθᵢⱼφₖ]M [ 3.74  63.4°  36.7° ]S.)
+   flag reaches BOLD and TRL0; the bold and trl0 commands toggle. Defaults are BOLD clear, TRL0 set. Screen: [ρθᵢⱼφₖ]M [ 3.74  63.4°  36.7° ]S.)
 
 A function a softmenu starts, headless (the equation derivative):
   menu <name> officially opens the menu and works on headless too. Use braces because an apostrophe is not Jim quoting, and a script file because
@@ -397,3 +400,10 @@ snapmenu and snapx, the two part-screen captures:
   snapmenu writes the band --dumpMenus1 writes: on the STK menu the capture is byte for byte the Menu_075_p1_STK.bmp of a --dumpMenus1 run.
   A --reset run opens on the start-up splash and the register lines keep it until a key is pressed, which is what the press above is for. The menu band is painted
   from the start, so snapmenu needs no key.
+
+The f or g shift in a capture (--snapkeepshift):
+  snap clears a pending f or g before it captures, so after  press @f  a plain snap shows no shift glyph and the next key is no longer shifted either.
+  --snapkeepshift leaves the shift in place: the glyph is in the capture and the next key still takes the shift.
+    ./t47 --reset --snapkeepshift -e 'press ENTER; press @f; snap fk'                             (fk.bmp has the f at the top left; without the option, none)
+    ./t47 --reset --snapkeepshift -e 'nim 1; press @f; snap fk; press "@k 04"; puts "X=[reg X]"'  (2.718, eˣ, so f survived the snap; without the option 0, ln 1)
+  The marker in the second line is what tells a kept shift from a cleared one, so a test of the shift glyph needs no picture viewer to be decisive.

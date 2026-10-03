@@ -17,8 +17,8 @@ functional area.
 \cmd{DROPx}      & drop $X$ from stack \\
 \cmd{CLX}        & replace $X$ with 0 \\
 \cmd{CLSTK}      & clear all stack registers \\
-\cmdM{x$\rightleftarrows$y}, \cmdM{y$\rightleftarrows$}, \cmdM{z$\rightleftarrows$}, \cmdM{t$\rightleftarrows$} & swap \\
-\cmdM{R$\downarrow$}, \cmdM{R$\uparrow$} & roll stack \\
+\cmd{x$\rightleftarrows$y}, \cmd{y$\rightleftarrows$}, \cmd{z$\rightleftarrows$}, \cmd{t$\rightleftarrows$} & swap \\
+\cmd{R$\downarrow$}, \cmd{R$\uparrow$} & roll stack \\
 \cmd{LASTx}      & recall last consumed $X$ \\
 \cmd{NDROP}, \cmd{NDUP}, \cmd{NSWAP}, \cmd{3DROP}, \cmd{3DUP}, \cmd{3SWAP}, \cmd{4SWAP} & generalised stack ops \\
 \cmd{B.SWP}      & swap two named stack registers (TAM) \\
@@ -34,10 +34,10 @@ functional area.
 \textbf{Cmd} & \textbf{Effect} \\
 \midrule
 \cmd{STO}, \cmd{RCL} & basic store/recall \\
-\cmd{STO+}, \cmdM{STO$-$}, \cmdM{STO$\times$}, \cmdM{STO$\div$} & arithmetic-store \\
-\cmd{RCL+}, \cmdM{RCL$-$}, \cmdM{RCL$\times$}, \cmdM{RCL$\div$} & arithmetic-recall \\
-\cmdM{STO$\uparrow$}, \cmdM{STO$\downarrow$} & store max / min of $X$ and target \\
-\cmdM{RCL$\uparrow$}, \cmdM{RCL$\downarrow$} & recall max / min \\
+\cmd{STO+}, \cmd{STO-}, \cmd{STO×}, \cmd{STO÷} & arithmetic-store \\
+\cmd{RCL+}, \cmd{RCL-}, \cmd{RCL×}, \cmd{RCL÷} & arithmetic-recall \\
+\cmd{STO$\uparrow$}, \cmd{STO$\downarrow$} & store max / min of $X$ and target \\
+\cmd{RCL$\uparrow$}, \cmd{RCL$\downarrow$} & recall max / min \\
 \cmd{STOS}, \cmd{RCLS} & store / recall the entire stack as a unit \\
 \cmd{STOCFG}, \cmd{RCLCFG} & store / recall a configuration \\
 \cmd{STOEL}, \cmd{RCLEL} & matrix element \\
@@ -53,17 +53,17 @@ functional area.
 \toprule
 \textbf{Cmd} & \textbf{Effect} \\
 \midrule
-\cmdM{$+$}, \cmdM{$-$}, \cmdM{$\times$}, \cmdM{$\div$} & basic arithmetic \\
-\cmd{1/x}, \cmdM{$x^2$}, \cmdmenuM{$\sqrt{}$}, \cmdM{$\sqrt[3]{}$}, \cmdM{$\sqrt[x]{y}$} & root functions \\
-\cmdM{y$^x$}, \cmdM{$10^x$}, \cmdM{$\mathrm{e}^x$}, \cmdM{$\mathrm{e}^x\!-\!1$} & power and exp \\
+\cmd{$+$}, \cmd{-}, \cmd{$\times$}, \cmd{$\div$} & basic arithmetic \\
+\cmd{1/x}, \cmd{$x^2$}, \cmdmenu{$\sqrt{}$}, \cmd{$\sqrt[3]{}$}, \cmd{$\sqrt[x]{y}$} & root functions \\
+\cmd{y$^x$}, \cmd{$10^x$}, \cmd{$\mathrm{e}^x$}, \cmd{$\mathrm{e}^x-1$} & power and exp \\
 \cmd{LN}, \cmd{LOG}, \cmd{LB}, \cmd{LN(1+x)} & logarithms \\
-\cmdM{LOG$_x$y} & log base $X$ of $Y$ \\
+\cmd{LOG$_x$y} & log base $X$ of $Y$ \\
 \cmd{IP}, \cmd{FP} & integer / fractional part \\
 \cmd{ceil}, \cmd{floor}, \cmd{ROUND}, \cmd{ROUNDI} & rounding \\
 \cmd{RSD}, \cmd{RDP} & round to $n$ significant digits / decimals \\
 \cmd{ABS} (\cmdi{"|x"|}{|x|}), \cmd{CHS}, \cmd{sign} & magnitude / sign \\
 \cmd{MOD}, \cmd{IDIV}, \cmd{IDIVR} & modulo and integer division \\
-\cmdM{$\times$MOD}, \cmd{\^{}MOD} & modular multiply / power \\
+\cmd{$\times$MOD}, \cmd{\^{}MOD} & modular multiply / power \\
 \cmd{GCD}, \cmd{LCM} & greatest common / least common \\
 \cmd{MAX}, \cmd{MIN} & max / min \\
 \bottomrule
@@ -80,11 +80,11 @@ functional area.
 \cmd{ATAN2}                                   & expanded inverse tangent \\
 \cmd{sinh}, \cmd{cosh}, \cmd{tanh}            & hyperbolic \\
 \cmd{arsinh}, \cmd{arcosh}, \cmd{artanh}      & inverse hyperbolic \\
-\cmd{sinc}, \cmdM{sinc$\pi$}                    & sinc and normalised sinc \\
-\cmdM{$\to$POLAR}, \cmdM{$\to$RECT}             & polar / rect for 2-vector \\
-\cmdM{$\to$POL$_{cx}$}, \cmdM{$\to$RECT$_{cx}$} & polar / rect for complex \\
-\cmdM{$\to$CYL}, \cmdM{$\to$SPH}                 & 3D vector tag \\
-\cmd{XDRG}, \cmdM{$\Rightarrow$DEG}, \cmdM{$\Rightarrow$RAD}, \cmdM{$\Rightarrow$GRAD}, \cmdM{$\Rightarrow$D.MS}, \cmdM{$\Rightarrow$MUL$\pi$} & angular tagging \\
+\cmd{sinc}, \cmd{sinc$\pi$}                    & sinc and normalised sinc \\
+\cmd{$\to$POLAR}, \cmd{$\to$RECT}             & polar / rect for 2-vector \\
+\cmd{$\to$POL$_{cx}$}, \cmd{$\to$RECT$_{cx}$} & polar / rect for complex \\
+\cmd{$\to$CYL}, \cmd{$\to$SPH}                 & 3D vector tag \\
+\cmd{XDRG}, \cmd{$\Rightarrow$DEG}, \cmd{$\Rightarrow$RAD}, \cmd{$\Rightarrow$GRAD}, \cmd{$\Rightarrow$D.MS}, \cmd{$\Rightarrow$MUL$\pi$} & angular tagging \\
 \bottomrule
 \end{tabularx}
 
@@ -95,16 +95,16 @@ functional area.
 \textbf{Cmd} & \textbf{Effect} \\
 \midrule
 \cmdi{x"!}{x!}, \cmd{COMB}, \cmd{PERM} & factorial, combinations, permutations \\
-\cmdM{$\Gamma$(x)}, \cmdM{LN$\Gamma$}, \cmdM{LN$\beta$}, \cmdM{$\beta$(x,y)} & gamma / beta family \\
+\cmd{$\Gamma$(x)}, \cmd{LN$\Gamma$}, \cmd{LN$\beta$}, \cmd{$\beta$(x,y)} & gamma / beta family \\
 \cmd{erf}, \cmd{erfc} & error function \\
-\cmdM{J$_y$(x)}, \cmdM{Y$_y$(x)} & Bessel --- subscripted \emph{y} because the order is taken from $Y$, not for the usual $\nu$ \\
-\cmdM{$\zeta$(x)} & Riemann zeta (real arg) \\
-\cmdM{W$^{-1}$}, \cmd{W} & Lambert $W$ \\
+\cmd{J$_y$(x)}, \cmd{Y$_y$(x)} & Bessel --- subscripted \emph{y} because the order is taken from $Y$, not for the usual $\nu$ \\
+\cmd{$\zeta$(x)} & Riemann zeta (real arg) \\
+\cmd{W$^{-1}$}, \cmd{W} & Lambert $W$ \\
 \cmd{AGM} & arithmetic-geometric mean \\
 \cmd{sn(u,m)}, \cmd{cn(u,m)}, \cmd{dn(u,m)} & Jacobi elliptic \\
-\cmd{K(m)}, \cmd{E(m)}, \cmdM{F($\varphi$,m)}, \cmdM{E($\varphi$,m)}, \cmdM{Ζ($\varphi$,m)}, \cmdM{$\Pi$(n,m)} & elliptic integrals \\
+\cmd{K(m)}, \cmd{E(m)}, \cmd{F(ϕ,m)}, \cmd{E(ϕ,m)}, \cmd{Ζ(ϕ,m)}, \cmd{$\Pi$(n,m)} & elliptic integrals \\
 \cmd{NEXTP}, \cmd{PRIME?}, \cmd{FACTORS}, \cmd{M.FACT} & primes and factorisation \\
-\cmdM{$\varphi_e$} & Euler's totient \\
+\cmd{ϕⓔ} & Euler's totient \\
 \cmd{LINPOL}, \cmd{LINT}, \cmd{LINT?} & linear interpolation \\
 \bottomrule
 \end{tabularx}
@@ -119,10 +119,10 @@ functional area.
 \cmd{COMPLEX} & combine $X, Y$ into a complex \\
 \cmd{CC}, \cmd{CB} & rectangular / polar constructor \\
 \cmd{CONJ}, \cmd{Re}, \cmd{Im}, \cmd{ANGLE?} & accessors \\
-\cmd{Re=0?}, \cmdM{Re$\neq$0?}, \cmd{Im=0?}, \cmdM{Im$\neq$0?} & predicates \\
-\cmdM{$\to$RECT}, \cmdM{$\to$POLAR} & change polar/rect tag \\
-\cmdM{Re$\rightleftarrows$Im} & swap real and imaginary parts \\
-\cmdM{$\mathbb{C}\to$\,$\bar{v}_2$}, \cmdM{$\bar{v}_2\to\mathbb{C}$} & complex $\leftrightarrow$ 2-vector \\
+\cmd{Re=0?}, \cmd{Re$\neq$0?}, \cmd{Im=0?}, \cmd{Im$\neq$0?} & predicates \\
+\cmd{$\to$RECT}, \cmd{$\to$POLAR} & change polar/rect tag \\
+\cmd{Re$\rightleftarrows$Im} & swap real and imaginary parts \\
+\cmd{$\mathbb{C}\to$\,$\bar{v}_2$}, \cmd{$\bar{v}_2\to\mathbb{C}$} & complex $\leftrightarrow$ 2-vector \\
 \bottomrule
 \end{tabularx}
 
@@ -136,19 +136,19 @@ functional area.
 \cmd{M.DIM}, \cmd{42DIM\#} & set / query dimensions \\
 \cmd{M.EDIT}, \cmd{M.EDITN} & open editor \\
 \cmd{INDEX} & set indexed matrix \\
-\cmdM{$[M]^{-1}$}, \cmdM{$[M]^\top$} & inverse, transpose \\
+\cmd{$[M]^{-1}$}, \cmd{$[M]^\top$} & inverse, transpose \\
 \cmd{M.LU}, \cmd{M.QR} & decompositions \\
 \cmd{EIGVAL}, \cmd{EIGVEC} & eigenvalues / vectors \\
 \cmd{SIM\_EQ} & solve $A x = b$ \\
 \cmd{DOT}, \cmd{CROSS} & dot / cross product \\
-\cmd{UNITV}, \cmdi{"|\,M\,"|}{|\,M\,|} & unit vector, determinant \\
+\cmd{UNITV}, \cmdi{"|M"|}{|M|} & unit vector, determinant \\
 \cmd{ENORM}, \cmd{HNORM}, \cmd{RNORM} & matrix norms \\
 \cmd{M.CNCTR}, \cmd{M.GROW}, \cmd{M.WRAP} & matrix manipulation \\
-\cmdM{zyx\,$\to$\,$\bar{v}_3$}, \cmdM{$\bar{v}_3$\,$\to$\,zyx} & stack $\leftrightarrow$ 3-vector (\cmdM{zyx$\leftrightarrow$\,$\bar{v}_3$} picks the direction) \\
-\cmdM{tzyx\,$\to$\,$\bar{v}_4$}, \cmdM{$\bar{v}_4$\,$\to$\,tzyx} & stack $\leftrightarrow$ 4-vector (\cmdM{tzyx$\leftrightarrow$\,$\bar{v}_4$} picks the direction) \\
-\cmdM{R$_{Xnn}$$\to$V}, \cmdM{V$\to$R$_{nn}$}, \cmdM{R$_{nn}$$\to$V} & registers $\leftrightarrow$ vector \\
+\cmd{zyx\,$\to$\,$\bar{v}_3$}, \cmd{$\bar{v}_3$\,$\to$\,zyx} & stack $\leftrightarrow$ 3-vector (\cmd{zyx$\leftrightarrow$\,$\bar{v}_3$} picks the direction) \\
+\cmd{tzyx\,$\to$\,$\bar{v}_4$}, \cmd{$\bar{v}_4$\,$\to$\,tzyx} & stack $\leftrightarrow$ 4-vector (\cmd{tzyx$\leftrightarrow$\,$\bar{v}_4$} picks the direction) \\
+\cmd{R$_{Xnn}$$\to$V}, \cmd{V$\to$R$_{nn}$}, \cmd{R$_{nn}$$\to$V} & registers $\leftrightarrow$ vector \\
 \cmd{SLVQ}, \cmd{SLVC}, \cmd{SLVP} & roots of a coefficient vector (\autoref{sec:poly-menu}) \\
-\cmdM{V\,$\to$\,EQ} & coefficient vector $\to$ equation text \\
+\cmd{V\,$\to$\,EQ} & coefficient vector $\to$ equation text \\
 \bottomrule
 \end{tabularx}
 
@@ -158,21 +158,21 @@ functional area.
 \toprule
 \textbf{Cmd} & \textbf{Effect} \\
 \midrule
-\cmdM{$\Sigma+$}, \cmdM{$\Sigma-$}, \cmdM{n$\Sigma$}, \cmdM{CL$\Sigma$} & accumulator add/remove/count/clear \\
-\cmdM{$\bar{x}$}, \cmdM{$\bar{x}_g$}, \cmdM{$\bar{x}_h$}, \cmdM{$\bar{x}_{\mathrm{rms}}$}, \cmdM{$\bar{x}_w$} & means \\
-\cmdM{$\sigma$}, \cmdM{$\sigma_w$}, \cmd{s}, \cmdM{s$_w$} & standard deviations \\
-\cmdM{$s_m$}, \cmdM{$s_{mw}$} & standard error of mean \\
+\cmd{$\Sigma+$}, \cmd{$\Sigma-$}, \cmd{n$\Sigma$}, \cmd{CL$\Sigma$} & accumulator add/remove/count/clear \\
+\cmd{$\bar{x}$}, \cmd{$\bar{x}_g$}, \cmd{$\bar{x}_h$}, \cmd{$\bar{x}_{\mathrm{rms}}$}, \cmd{$\bar{x}_w$} & means \\
+\cmd{$\sigma$}, \cmd{$\sigma_w$}, \cmd{s}, \cmd{s$_w$} & standard deviations \\
+\cmd{s$_m$}, \cmd{s$_{mw}$} & standard error of mean \\
 \cmd{COV}, \cmd{CORR} & covariance, correlation \\
 \cmd{L.R.} & best-fit regression \\
 \cmd{LR:a0}, \cmd{LR:a1}, \cmd{LR:a2} & regression coefficients \\
-\cmd{ŷ}, \cmdM{x\%$_{ile}$} & predict / percentile \\
+\cmd{ŷ}, \cmd{x\%$_{ile}$} & predict / percentile \\
 \cmd{BestF}, \cmd{AllF}, \cmd{ResetF}, \cmd{OrthoF}      & model selection (best fit, all fits, reset, orthogonal) \\
 \cmd{LinF}, \cmd{ExpF}, \cmd{LogF}, \cmd{PowerF} & linear, exponential, logarithmic, power \\
 \cmd{RootF}, \cmd{HypF}, \cmd{ParabF}                        & root, hyperbolic, parabolic \\
 \cmd{CauchF}, \cmd{GaussF}                                  & Cauchy, Gaussian \\
 \cmd{HISTOX}, \cmd{HISTOY}, \cmd{PLSTAT}, \cmd{ASSESS}    & plotting helpers \\
-\cmdM{Norml$_p$}, \cmd{Norml◭}, \cmd{Norml◮}, \cmdM{Norml$^{-1}$}   & normal PDF / CDF lower / CDF upper / inverse \\
-\cmdM{$\chi^2$\_p(x)}, \cmdM{$\chi^2$\_$\Phi$L(x)}, \cmdM{$\chi^2$\_$\Phi$R(x)}, \cmdM{(\(\chi^2\))$^{-1}$} & chi-squared family \\
+\cmd{Norml$_p$}, \cmd{Norml◭}, \cmd{Norml◮}, \cmd{Norml$^{-1}$}   & normal PDF / CDF lower / CDF upper / inverse \\
+\cmd{$\chi^2$\_p(x)}, \cmd{$\chi^2$\_$\Phi$L(x)}, \cmd{$\chi^2$\_$\Phi$R(x)}, \cmd{(\(\chi^2\))$^{-1}$} & chi-squared family \\
 $\dots$ & 16 distributions in total --- see \cmd{DISTR} \\
 \bottomrule
 \end{tabularx}
@@ -195,11 +195,11 @@ $\dots$ & 16 distributions in total --- see \cmd{DISTR} \\
 \cmd{FOR}, \cmd{FOR\(_\mathrm{y}^\mathrm{x}\)}, \cmd{FORⓉⓄⓅ}, \cmd{NEXT} & counted loop (step given / worked out / tested at the top) \\
 \cmd{VALID}, \cmd{AVALID}, \cmd{CLSTRUC} & number, auto-number and clear structures (not programmable) \\
 \cmd{FS?}, \cmd{FC?}, \cmd{FS?C}, \cmd{FS?S}, \cmd{FS?F}, \cmd{FC?C}, \cmd{FC?S}, \cmd{FC?F} & flag tests with side-effects \\
-\cmdM{x$<$ ?}, \cmdM{x$\le$ ?}, \cmdM{x$=$ ?}, \cmdM{x$\neq$ ?}, \cmdM{x$\ge$ ?}, \cmdM{x$>$ ?}, \cmdM{x$\approx$ ?}, \cmd{x=+0?}, \cmd{x=-0?} & numeric tests \\
+\cmd{x< ?}, \cmd{x$\le$ ?}, \cmd{x= ?}, \cmd{x$\neq$ ?}, \cmd{x$\ge$ ?}, \cmd{x> ?}, \cmd{x$\approx$ ?}, \cmd{x=+0?}, \cmd{x=-0?} & numeric tests \\
 \cmd{R/S}, \cmd{STOP}, \cmd{ERR}, \cmd{LSTERR\#} & flow control \\
 \cmd{PAUSE} & pause for display \\
 \cmd{SST}, \cmd{BST} & single step / backstep \\
-\cmd{TICKS}, \cmd{LASTT\#} & time / lap \\
+\cmd{TICKS\#}, \cmd{LASTT\#} & time / lap \\
 \bottomrule
 \end{tabularx}
 
@@ -213,7 +213,7 @@ $\dots$ & 16 distributions in total --- see \cmd{DISTR} \\
 \cmd{cp/a}, \cmd{pp/a} & compounding / payment frequency \\
 \cmd{CLRTVM} & clear TVM \\
 \cmd{AMORT} & amortisation table \\
-\cmdM{EFF$\to$I/a}, \cmdM{I$\to$EFF/a} & nominal $\leftrightarrow$ effective rate \\
+\cmd{EFF$\to$I/a}, \cmd{I$\to$EFF/a} & nominal $\leftrightarrow$ effective rate \\
 \bottomrule
 \end{tabularx}
 
@@ -230,7 +230,7 @@ $\dots$ & 16 distributions in total --- see \cmd{DISTR} \\
 \cmd{RL}, \cmd{RR}, \cmd{RLn}, \cmd{RRn}, \cmd{RLC}, \cmd{RRC}, \cmd{RLCn}, \cmd{RRCn} & rotates \\
 \cmd{SB}, \cmd{CB}, \cmd{FB}, \cmd{BC?}, \cmd{BS?} & bit set / clear / flip / test \\
 \cmd{MASKL}, \cmd{MASKR}, \cmd{\#B}, \cmd{MIRROR} & masks, popcount, reverse \\
-\cmdM{$\to$INT} & convert real / fraction to short integer \\
+\cmd{$\to$INT} & convert real / fraction to short integer \\
 \bottomrule
 \end{tabularx}
 
@@ -242,11 +242,11 @@ $\dots$ & 16 distributions in total --- see \cmd{DISTR} \\
 \midrule
 \cmd{Time→ℸ}, \cmd{Date→ⅅ} & system clock $\to$ tagged \\
 \cmd{x→ⅅ}, \cmd{ⅅ→x}, \cmd{ⅅ→J}, \cmd{J→ⅅℸ} & date $\leftrightarrow$ real / Julian day \\
-\cmd{H.MS→ℸ}, \cmd{ℸ→zyx}, \cmd{.ms}, \cmdM{.ms$^{-1}$} & time conversions \\
+\cmd{H.MS→ℸ}, \cmd{ℸ→zyx}, \cmd{.ms}, \cmd{.ms$^{-1}$} & time conversions \\
 \cmd{HR→}, \cmd{HMS→} & legacy HP-41 forms \\
 \cmd{WDAY}, \cmd{WOY}, \cmd{LEAP?} & weekday / week-of-year / leap test \\
 \cmd{HOUR}, \cmd{MINUTE}, \cmd{SECOND}, \cmd{DAY}, \cmd{MONTH}, \cmd{YEAR} & component access \\
-\cmd{SETDAT}, \cmd{SETTIM}, \cmd{TICKS} & set clock / millisecond counter \\
+\cmd{SETDAT}, \cmd{SETTIM}, \cmd{TICKS\#} & set clock / millisecond counter \\
 \bottomrule
 \end{tabularx}
 
@@ -256,11 +256,11 @@ $\dots$ & 16 distributions in total --- see \cmd{DISTR} \\
 \toprule
 \textbf{Cmd} & \textbf{Effect} \\
 \midrule
-\cmdM{$\alpha$}, \cmd{X.EDIT}, \cmd{X.SWAP} & enter / edit / swap alpha buffer \\
-\cmdM{x$\to\alpha$}, \cmdM{$\alpha\to$x} & alpha $\leftrightarrow$ stack \\
-\cmdM{$\alpha$LENG}, \cmdM{$\alpha$POS} & length, search \\
-\cmdM{$\alpha$SL}, \cmdM{$\alpha$SR}, \cmdM{$\alpha$RL}, \cmdM{$\alpha$RR} & shift / rotate \\
-\cmdM{$\alpha$PARSE} & alpha to numeric \\
+\cmd{$\alpha$}, \cmd{X.EDIT}, \cmd{X.SWAP} & enter / edit / swap alpha buffer \\
+\cmd{x$\to\alpha$}, \cmd{$\alpha\to$x} & alpha $\leftrightarrow$ stack \\
+\cmd{$\alpha$LENG}, \cmd{$\alpha$POS} & length, search \\
+\cmd{$\alpha$SL}, \cmd{$\alpha$SR}, \cmd{$\alpha$RL}, \cmd{$\alpha$RR} & shift / rotate \\
+\cmd{$\alpha$PARSE} & alpha to numeric \\
 \cmd{FBR} (Font Browser) & inspect / pick a Unicode glyph \\
 \bottomrule
 \end{tabularx}
@@ -275,7 +275,7 @@ $\dots$ & 16 distributions in total --- see \cmd{DISTR} \\
 \cmd{SAVEAUT} & auto-load state \\
 \cmd{SAVEST}, \cmd{LOADST} & named .s47 state \\
 \cmd{LOADP}, \cmd{WRITEP}, \cmd{READP}, \cmd{XPORTP} & program load / write / export \\
-\cmdM{LOAD$\Sigma$} & statistics matrix \\
+\cmd{LOAD$\Sigma$} & statistics matrix \\
 \cmd{LOADR} & registers \\
 \cmd{LOADV} & variables \\
 \cmd{SNAP} & screenshot \\

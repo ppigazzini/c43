@@ -32,7 +32,8 @@ SHELL := /bin/zsh
 # Only a folder that contains a .ltx can be built, so only those numbers are targets and only those are
 # listed.  The rest of sources/ is the older notes, written in Word and published from there.
 NOTESRC   := $(wildcard sources/AN*_*/*.ltx)
-NOTES     := $(sort $(foreach f,$(NOTESRC),$(firstword $(subst _, ,$(notdir $(patsubst %/,%,$(dir $(f))))))))
+# override, because NOTES=1 on the command line is the redline's comment option and would replace this list.
+override NOTES := $(sort $(foreach f,$(NOTESRC),$(firstword $(subst _, ,$(notdir $(patsubst %/,%,$(dir $(f))))))))
 PUBLISHED := sources/published.tsv
 
 # Which build a note target runs.  A misspelt value stops the run here, before any build starts.
@@ -50,6 +51,31 @@ VARIANT ?=
 ifneq ($(filter stdcrop,$(MAKECMDGOALS)),)
 override VARIANT := crop
 endif
+
+# `diff' named beside a note number writes a redline of each .ltx of that number instead of building it, through the
+# diff target of docs/manual/Makefile.  OLD, MERGE, NEW and NOTES on the command line go down with it:
+#
+#   make AN0025 diff OLD=origin/master    a redline of every .ltx of sources/AN0025_*
+#   make all diff OLD=origin/master       the same for every note this folder can build
+DIFFNOTE := $(if $(filter diff,$(MAKECMDGOALS)),yes)
+
+# `redline' named beside a note number writes the additions-only redline of each .ltx of that number instead: the note as
+# it is now, every insertion since OLD in red, every deletion dropped.  ../tools/latexdiff-build.py builds it, in its
+# redline mode, which is the same pipeline `make diff' takes.
+#
+#   make AN0007 redline OLD=origin/master    <published name>_Redline_Crop.pdf for every .ltx of sources/AN0007_*
+REDONLY := $(if $(filter redline,$(MAKECMDGOALS)),yes)
+
+# The older version a redline compares against, when OLD is not given: upstream/master where the checkout has an
+# upstream remote, origin/master where the main repository is origin.
+ifneq ($(filter diff redline,$(MAKECMDGOALS)),)
+OLD ?= $(shell git rev-parse --verify -q upstream/master > /dev/null && echo upstream/master || echo origin/master)
+endif
+
+# Both redlines take the options of the build they review, PAPER, VARIANT and MARGIN, and the same suffixes in the file name.
+# VARIANT left out is crop, the size a review reads at, and VARIANT= given empty is the plain build.
+REVIEW_VARIANT = $(if $(filter file undefined,$(origin VARIANT)),crop,$(VARIANT))
+REVIEW_TAIL    = $(PAPERSUFFIX)$(if $(filter crop,$(REVIEW_VARIANT)),_Crop,$(if $(filter 115,$(REVIEW_VARIANT)),115))
 
 ifneq ($(filter-out 115 crop,$(VARIANT))$(word 2,$(VARIANT)),)
 $(error VARIANT must be empty, 115 or crop, not '$(VARIANT)')
@@ -110,7 +136,7 @@ define buildnote
 	echo "$(1)$(3): $$built PDF written"
 endef
 
-.PHONY: all list stdcrop $(NOTES)
+.PHONY: all list stdcrop diff redline $(NOTES)
 
 # First, so a bare `make' builds every note.
 all: $(NOTES)
@@ -123,6 +149,25 @@ stdcrop: $(if $(filter-out stdcrop,$(MAKECMDGOALS)),,all)
 list:
 	@echo $(NOTES)
 
+# The marked-up build of a note, for review.  The target is the one in docs/manual/Makefile, and make hands every
+# NAME=value on the command line down to it, so `make diff LTX=...' here and in docs/manual are the same run.
+# Named beside a note number, the note rule below writes the redline and this recipe has nothing left to do.
+diff:
+ifeq ($(filter-out diff,$(MAKECMDGOALS)),)
+	@env -u PAPER $(MAKE) --no-print-directory -C ../manual diff OLD='$(OLD)'
+else
+	@:
+endif
+
+# Named beside a note number, the note rule below writes the redline.  On its own there is no note to write one of.
+redline:
+ifeq ($(filter-out redline,$(MAKECMDGOALS)),)
+	@echo "redline: name a note number, as make AN0007 redline"
+	@exit 2
+else
+	@:
+endif
+
 # One rule for every note, and VARIANT decides which build it runs.  The screen build takes one window
 # for the whole note, MARGIN at the sides and then top and bottom.  The sides are the tighter pair because a screen is wider than it is tall.  The plain build runs
 # first, then each PDF it wrote is cropped beside itself under the Crop name.  The walk is the one above,
@@ -132,7 +177,8 @@ list:
 # the crop, at their own size and untouched.  AN0023 has one: its annex is a Word document that only
 # Windows Word exports with the right fonts, so the pages are kept as a PDF and never rebuilt here.  The
 # annex is appended after the crop, not before, so the crop window is measured from the note alone and
-# the annex pages keep the size they were written at.
+# the annex pages keep the size they were written at.  A source whose .ltx has \label{annex1} contains
+# the annex as a section of its own, and its annex PDF is left out.
 #
 # Only VARIANT=crop appends it.  `make AN0023' writes the note alone, under the published name and short by
 # the annex.  That file is a working copy and is not the one to send anywhere.
@@ -142,7 +188,21 @@ list:
 # it is the file to keep in docs/appnotes, and the file to keep beside the .ltx of a source that has
 # no published name.
 $(NOTES):
-ifeq ($(VARIANT),115)
+ifeq ($(REDONLY),yes)
+	@for f in sources/$@_*/*.ltx(N); do \
+	  [[ $$f == *_Diff.ltx || $$f == *_Redline.ltx ]] && continue; \
+	  echo "$@: $${f:t} against $(OLD)"; \
+	  $(MAKE) --no-print-directory -C ../manual redline LTX=docs/appnotes/$$f OLD='$(OLD)' \
+	    VARIANT='$(REVIEW_VARIANT)' PAPER='$(PAPER)' MARGIN='$(MARGIN)' || exit 1; \
+	done
+else ifeq ($(DIFFNOTE),yes)
+	@for f in sources/$@_*/*.ltx(N); do \
+	  [[ $$f == *_Diff.ltx || $$f == *_Redline.ltx ]] && continue; \
+	  echo "$@: $${f:t} against $(OLD)"; \
+	  $(MAKE) --no-print-directory -C ../manual diff LTX=docs/appnotes/$$f OLD='$(OLD)' \
+	    VARIANT='$(REVIEW_VARIANT)' PAPER='$(PAPER)' MARGIN='$(MARGIN)' || exit 1; \
+	done
+else ifeq ($(VARIANT),115)
 	$(call buildnote,$@,build-note-115.sh,$(PAPERSUFFIX)115)
 else ifeq ($(VARIANT),crop)
 	@$(MAKE) $@ VARIANT=
@@ -157,7 +217,7 @@ else ifeq ($(VARIANT),crop)
 	    name=$${name}$(PAPERSUFFIX); \
 	    python3 ../tools/pdfcrop-uniform.py $$name.pdf $${name}Crop.pdf $(MARGIN_MM) || exit 1; \
 	    annex=$$dir/$${name:t}-annex.pdf; \
-	    if [ -e "$$annex" ]; then \
+	    if [ -e "$$annex" ] && ! grep -q '\\label{annex1}' "$$f"; then \
 	      pdfunite $${name}Crop.pdf $$annex $${name}Crop-with-annex.pdf 2>/dev/null || exit 1; \
 	      mv $${name}Crop-with-annex.pdf $${name}Crop.pdf; \
 	      echo "$@: $$annex appended"; \

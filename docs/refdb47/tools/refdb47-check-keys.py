@@ -164,8 +164,21 @@ _TEX_RE = re.compile("|".join(re.escape(k) for k in
                      + r"(?![A-Za-z])")
 
 
+# \bm{i} sets the imaginary unit bold. The weight is a typesetting
+# choice, the letter is the legend, so the body is what gets looked up.
+_BM_RE = re.compile(r"\\bm\{([^{}]*)\}")
+
+
+# `_\odot` is the subscript sun, STD_SUB_SUN in fonts.h, a glyph of its
+# own at U+229A. The full-size ⊙ is STD_SUN at U+2299, a different
+# character, so the subscript has to be read as the one the bezel shows.
+_SUBSUN_RE = re.compile(r"_\{?\\odot\}?")
+
+
 def normalise(arg: str) -> str:
     """Rewrite a TeX-typeset legend into the spelling refdb47 uses."""
+    arg = _SUBSUN_RE.sub("⊚", arg)
+    arg = _BM_RE.sub(lambda m: m.group(1), arg)
     arg = _SUP_RE.sub(lambda m: _SUPERSCRIPT[m.group(1)], arg)
     arg = _TEX_RE.sub(lambda m: _TEX_TO_LEGEND[m.group(0)], arg)
     arg = arg.replace("$", "").strip()

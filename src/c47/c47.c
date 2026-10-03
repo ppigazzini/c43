@@ -17,6 +17,7 @@ char                  lastTemp[16];
   uint32_t            deadKey;
   bool_t              testDeadKeys = false;
   bool_t              swapCtrlCode = false;
+  bool_t              snapKeepShift = false;
 #endif // PC_BUILD
 
 bool_t                headlessMode = false;
@@ -316,6 +317,7 @@ calcRegister_t         graphVariabl1;
 uint32_t               firstGregorianDay;
 uint32_t               denMax;
 uint8_t                graMod;
+uint8_t                graFont;
 int16_t                longPressFactor;
 int16_t                doublePressFactor;
 uint32_t               lastDenominator = 4;

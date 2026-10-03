@@ -12,110 +12,110 @@ The exhaustive list (over 100 menus) is in
 \toprule
 \textbf{Menu} & \textbf{Purpose} \\
 \midrule
-\cmd{HOME}    & user-customisable starter menu shown when all menus closed (if \flag{HOMEb}) \\
-\cmd{MyMenu}  & user-customisable ribbon menu (if \flag{MyMb}, default) \\
-\cmd{P.FN}    & programmer's quick-access menu \\
-\cmd{Myα}     & user-customisable alpha quick-pick menu \\
+\lmenu{HOME}    & user-customisable starter menu shown when all menus closed (if \flag{HOMEb}) \\
+\lmenu{MyMenu}  & user-customisable ribbon menu (if \flag{MyMb}, default) \\
+\lmenu{P.FN}    & programmer's quick-access menu \\
+\lmenu{Myα}     & user-customisable alpha quick-pick menu \\
 \rmenu{CAT} & root of catalogs (FCNS, MENUS, PROGS, VARS, CHARS, CNST) \\
-\cmd{MODE}    & top-level mode settings (DRG, RECT/POLAR, eRPN, SSIZE, AUTOFF, \dots) \\
-\cmd{DISP}    & display formatting (FIX, SCI, ENG, ALL, SIG, UNIT, separators, regional presets) \\
-\cmd{CLR}     & clear / delete / reset family \\
-\cmd{I/O}     & save, load, import, export, screenshot \\
-\cmd{ADV}     & solver, integrator, sums, products \\
-\cmd{FIN}     & TVM (time value of money) \\
-\cmd{STAT}    & statistics ($\Sigma+$, means, std-dev, etc.) \\
-\cmd{REGR}    & regression model selection \\
-\cmd{PROB}    & probability distributions \\
-\cmd{PLOT}    & function and statistics plotting \\
-\cmd{EQN}     & equation editor \\
-\cmd{BASE}    & short-integer base modes \\
-\cmd{MATX}    & matrix and vector operations \\
-\cmd{CPX}     & complex number operations \\
-\cmd{TRG}     & trigonometric and angle conversion \\
-\cmd{TRG\_R47} & R47-specific trig sub-menu (DRG, MUL$\pi$, D.MS) \\
-\cmd{KEYS}    & key assignments and ribbons \\
-\cmd{FLAG}    & flag menus (general purpose, system, status-bar) \\
-\cmd{INFO}    & version, free RAM, status \\
-\cmd{REGS}    & register browser \\
-\cmd{STK}     & stack manipulation (DROPx, CLSTK, NSWAP, etc.) \\
-\cmd{LOOP}    & loop primitives (ISG, DSE, INCR, DECR, \dots) \\
-\cmd{TEST}    & 43 conditional tests for programs \\
-\cmd{STRUCT}  & structured blocks (IF, DO, REPEAT, FOR, VALID, \dots) \\
-\cmd{CONV}    & unit conversions \\
-\cmd{PROG}    & user programs \\
-\cmd{VAR}     & user variables \\
-\cmd{PREF}    & preferences and DMCP entry \\
+\lmenu{MODE}    & top-level mode settings (DRG, RECT/POLAR, eRPN, SSIZE, AUTOFF, \dots) \\
+\lmenu{DISP}    & display formatting (FIX, SCI, ENG, ALL, SIG, UNIT, separators, regional presets) \\
+\lmenu{CLR}     & clear / delete / reset family \\
+\lmenu{I/O}     & save, load, import, export, screenshot \\
+\lmenu{ADV}     & solver, integrator, sums, products \\
+\lmenu{FIN}     & TVM (time value of money) \\
+\lmenu{STAT}    & statistics ($\Sigma+$, means, std-dev, etc.) \\
+\lmenu{REGR}    & regression model selection \\
+\lmenu{PROB}    & probability distributions \\
+\lmenu{PLOT}    & function and statistics plotting \\
+\lmenu{EQN}     & equation editor \\
+\lmenu{BASE}    & short-integer base modes \\
+\lmenu{MATX}    & matrix and vector operations \\
+\lmenu{CPX}     & complex number operations \\
+\lmenu{TRG}     & trigonometric and angle conversion \\
+\lmenu{TRG\_R47} & R47-specific trig sub-menu (DRG, MUL$\pi$, D.MS) \\
+\lmenu{KEYS}    & key assignments and ribbons \\
+\lmenu{FLAG}    & flag menus (general purpose, system, status-bar) \\
+\lmenu{INFO}    & version, free RAM, status \\
+\lmenu{REGS}    & register browser \\
+\lmenu{STK}     & stack manipulation (DROPx, CLSTK, NSWAP, etc.) \\
+\lmenu{LOOP}    & loop primitives (ISG, DSE, INCR, DECR, \dots) \\
+\lmenu{TEST}    & 43 conditional tests for programs \\
+\lmenu{STRUCT}  & structured blocks (IF, DO, REPEAT, FOR, VALID, \dots) \\
+\lmenu{CONV}    & unit conversions \\
+\lmenu{PROG}    & user programs \\
+\lmenu{VAR}     & user variables \\
+\lmenu{PREF}    & preferences and DMCP entry \\
 \bottomrule
 \end{tabularx}
 
-\section{Sub-menus of \cmd{DISP}}
+\section{Sub-menus of \lmenu{DISP}}
 
 \begin{tabularx}{\textwidth}{lX}
 \toprule
 \textbf{Menu} & \textbf{Purpose} \\
 \midrule
-\cmd{IPART}    & integer-part separator and grouping \\
-\cmd{FPART}    & fractional-part separator \\
-\cmd{RADIX}    & radix mark (period, comma, dot, \dots) \\
+\lmenu{IPART}    & integer-part separator and grouping \\
+\lmenu{FPART}    & fractional-part separator \\
+\lmenu{RADIX}    & radix mark (period, comma, dot, \dots) \\
 \cmd{S.DFLT}, \cmd{S.EUR}, \cmd{S.UK}, \cmd{S.USA}, \cmd{S.CHN}, \cmd{S.IND}, \cmd{S.JPN} & regional presets \\
 \bottomrule
 \end{tabularx}
 
-\section{Contents of \cmd{CPX}}
+\section{Contents of \lmenu{CPX}}
 
-\cmd{CPX} is a flat 18-item menu with no sub-menus. It provides: \cmd{Re}, \cmd{Im},
+\lmenu{CPX} is a flat 18-item menu with no sub-menus. It provides: \cmd{Re}, \cmd{Im},
 \cmd{CONJ}, \cmd{Re⇄Im}, complex-unit entry (\cmd{op\_ⅈ}, \cmd{op\_ⅈ⊚}),
 \cmd{COMPLEX}, \cmd{UNITV}, modulus \cmdi{"|x"|}{|x|}, argument \cmd{∡},
 \cmd{DOT}, \cmd{CROSS}, \cmd{→RECT}, \cmd{→POLAR}, \cmd{ℂ→ℝ}, \cmd{ℝ→ℂ},
 \cmd{RECT}, \cmd{POLAR}.
-The electrical-engineering helper menu \cmd{ELEC} (V=I×Z helpers, symmetrical-component
-transforms, \cmd{∥} parallel impedance) is accessible via \cmd{CAT.FCNS}.
+The electrical-engineering helper menu \lmenu{ELEC} (V=I×Z helpers, symmetrical-component
+transforms, \cmd{∥} parallel impedance) is accessible via \lmenu{CAT.FCNS}.
 
-\section{Sub-menus of \cmd{STAT}}
+\section{Sub-menus of \lmenu{STAT}}
 
 \begin{tabularx}{\textwidth}{lX}
 \toprule
 \textbf{Menu} & \textbf{Purpose} \\
 \midrule
-\cmd{REGR}    & regression and best-fit selection (\cmd{MODEL} \cmd{LinF}\dots\cmd{GaussF}) \\
+\lmenu{REGR}    & regression and best-fit selection (\cmd{MODEL} \cmd{LinF}\dots\cmd{GaussF}) \\
 \bottomrule
 \end{tabularx}
 
-\section{Sub-menus of \cmd{PROB}}
+\section{Sub-menus of \lmenu{PROB}}
 
 \begin{tabularx}{\textwidth}{lX}
 \toprule
 \textbf{Menu} & \textbf{Purpose} \\
 \midrule
-\cmd{DISTR}   & 17 distribution sub-menus (Norml, Cauch, $\chi^2$, $t$, $F$, Weibl, Expon,
+\lmenu{DISTR}   & 17 distribution sub-menus (Norml, Cauch, $\chi^2$, $t$, $F$, Weibl, Expon,
                 $\Phi$, Uniform, Pareto, Logis, GEV, DisUni, Geom, Hyper, Poiss, Binom) \\
 \bottomrule
 \end{tabularx}
 
-\section{Sub-menus of \cmd{PLOT}}
+\section{Sub-menus of \lmenu{PLOT}}
 
 \begin{tabularx}{\textwidth}{lX}
 \toprule
 \textbf{Menu} & \textbf{Purpose} \\
 \midrule
-\cmd{HIST}    & histogram bin and plot configuration \\
+\lmenu{HIST}    & histogram bin and plot configuration \\
 \bottomrule
 \end{tabularx}
 
-\section{Sub-menus of \cmd{BASE}}
+\section{Sub-menus of \lmenu{BASE}}
 
 \begin{tabularx}{\textwidth}{lX}
 \toprule
 \textbf{Menu} & \textbf{Purpose} \\
 \midrule
-\cmd{BITS}    & bit-level operations (AND, OR, XOR, NOT, shifts, rotates) \\
-\cmd{BITSET}  & signedness and base modes (1COMPL, 2COMPL, UNSIGN, SIGNMT, WSIZE, 9CMPL, 10CMPL, BCD) \\
+\lmenu{BITS}    & bit-level operations (AND, OR, XOR, NOT, shifts, rotates) \\
+\lmenu{BITSET}  & signedness and base modes (1COMPL, 2COMPL, UNSIGN, SIGNMT, WSIZE, 9CMPL, 10CMPL, BCD) \\
 \cmd{L.INTS}  & long-integer-only operations \\
 \cmd{S.INTS}  & short-integer-only operations \\
 \bottomrule
 \end{tabularx}
 
-\section{Sub-menus of \cmd{MATX} / \cmd{MATRS}}
+\section{Sub-menus of \lmenu{MATX} / \lmenu{MATRS}}
 
 \begin{tabularx}{\textwidth}{lX}
 \toprule
@@ -123,8 +123,8 @@ transforms, \cmd{∥} parallel impedance) is accessible via \cmd{CAT.FCNS}.
 \midrule
 \cmd{M\_EDIT}  & matrix editor (M.EDIT, M.DELC, M.DELR, M.INSC, M.INSR, M.ROW+1, M.COL+1, \dots) \\
 \cmd{M\_SIMQ}  & simultaneous-equation solver (\cmd{SIM\_EQ}, \cmd{Mat\_X}) \\
-\cmd{VECTOR}   & vector operations (DOT, CROSS, UNITV, $\|x\|$, $\angle$, coordinate conversions) \\
-\cmd{ORTHOG}   & orthogonal polynomial functions (Hermite H/$H^p$, Laguerre L, Legendre P, Chebyshev T/U) \\
+\lmenu{VECTOR}   & vector operations (DOT, CROSS, UNITV, $\|x\|$, $\angle$, coordinate conversions) \\
+\lmenu{ORTHOG}   & orthogonal polynomial functions (Hermite H/$H^p$, Laguerre L, Legendre P, Chebyshev T/U) \\
 \bottomrule
 \end{tabularx}
 
@@ -137,52 +137,52 @@ rows.
 \toprule
 \textbf{Menu} & \textbf{Purpose} \\
 \midrule
-\cmd{Energy:} & Wh, kWh, cal, Btu, eV, erg and foe to and from joules \\
-\cmd{Mass:} & pounds, ounces, stone, hundredweights, tons, the troy ounce, the carat, slug, slinch, blob and the Chinese jīn and liăng, to kg or g \\
-\cmd{Temp:} & °C, °F, K, °R, and eV$/k_B$ to kelvins \\
-\cmd{Length:} & miles, yards, feet, inches, the US survey foot, the fathom, the point, nautical miles, au, light years, parsecs and the Chinese lengths, to metric \\
-\cmd{Area:} & acres, the US acre, hectares, the Chinese mŭ and square feet, miles and nautical miles, to metric \\
-\cmd{Volume:} & UK and US fluid ounces, quarts and gallons, barrels, cubic inches and feet, to litres, millilitres and cubic metres \\
+\lmenu{Energy:} & Wh, kWh, cal, Btu, eV, erg and foe to and from joules \\
+\lmenu{Mass:} & pounds, ounces, stone, hundredweights, tons, the troy ounce, the carat, slug, slinch, blob and the Chinese jīn and liăng, to kg or g \\
+\lmenu{Temp:} & °C, °F, K, °R, and eV$/k_B$ to kelvins \\
+\lmenu{Length:} & miles, yards, feet, inches, the US survey foot, the fathom, the point, nautical miles, au, light years, parsecs and the Chinese lengths, to metric \\
+\lmenu{Area:} & acres, the US acre, hectares, the Chinese mŭ and square feet, miles and nautical miles, to metric \\
+\lmenu{Volume:} & UK and US fluid ounces, quarts and gallons, barrels, cubic inches and feet, to litres, millilitres and cubic metres \\
 \midrule
-\cmd{Power:} & electrical, UK and metric horsepower to watts \\
-\cmd{Ymmv:} & fuel and electricity consumption: $\ell$/100\,km, km/$\ell$, mpg, mi/kWh, kWh/100\,km, kWh/100\,mi and MPGe \\
-\cmd{Angle:} & degrees, radians, grads, milliradians, arcseconds, the angular mil, RPM and deg/s \\
-\cmd{Speed:} & m/s, km/h, mph, ft/s and knots \\
-\cmd{F\&p:} & mmHg, inHg, torr, atm, psi, kPa and bar to pascals, and lbf to newtons \\
-\cmd{Chef:} & UK and US teaspoons, tablespoons, cups, fluid ounces, pints and quarts \\
+\lmenu{Power:} & electrical, UK and metric horsepower to watts \\
+\lmenu{Ymmv:} & fuel and electricity consumption: $\ell$/100\,km, km/$\ell$, mpg, mi/kWh, kWh/100\,km, kWh/100\,mi and MPGe \\
+\lmenu{Angle:} & degrees, radians, grads, milliradians, arcseconds, the angular mil, RPM and deg/s \\
+\lmenu{Speed:} & m/s, km/h, mph, ft/s and knots \\
+\lmenu{F\&p:} & mmHg, inHg, torr, atm, psi, kPa and bar to pascals, and lbf to newtons \\
+\lmenu{Chef:} & UK and US teaspoons, tablespoons, cups, fluid ounces, pints and quarts \\
 \midrule
-\cmd{Misc:} & HMS to HR and back; V to dBV, W to dBW, mW to dBm, and field and power quantities to dB; year to seconds; N$\cdot$m to ft$\cdot$lbf \\
-\cmd{Struct:} & structural engineering: \cmd{SecPrp:}, \cmd{MatPrp:}, \cmd{FLoads:}, \cmd{MLoads:} and \cmd{PLoads:}, with \cmd{Mass:} and the display formats \\
-\cmd{FFF+:} & furlong, firkin and fortnight, the banana and the beard-second \\
+\lmenu{Misc:} & HMS to HR and back; V to dBV, W to dBW, mW to dBm, and field and power quantities to dB; year to seconds; N$\cdot$m to ft$\cdot$lbf \\
+\lmenu{Struct:} & structural engineering: \lmenu{SecPrp:}, \lmenu{MatPrp:}, \lmenu{FLoads:}, \lmenu{MLoads:} and \lmenu{PLoads:}, with \lmenu{Mass:} and the display formats \\
+\lmenu{FFF+:} & furlong, firkin and fortnight, the banana and the beard-second \\
 \bottomrule
 \end{tabularx}
 
-\section{Sub-menus of \cmd{KEYS}}
+\section{Sub-menus of \lmenu{KEYS}}
 
 \begin{tabularx}{\textwidth}{lX}
 \toprule
 \textbf{Menu} & \textbf{Purpose} \\
 \midrule
-\cmd{RIBBONS} & ten preset MyMenu ribbons (M.CPX, M.ENG, M.FIN, M.SAV, M.C47, M.R47, and four \texttt{+} extended variants) \\
-\cmd{▢Σ+KEY} & normal-mode assignment for the $\Sigma$+ key (⇢Σ+, ⇢USER, ⇢α, ⇢SNAP, ⇢STPW, \dots) \\
+\lmenu{RIBBONS} & ten preset MyMenu ribbons (M.CPX, M.ENG, M.FIN, M.SAV, M.C47, M.R47, and four \texttt{+} extended variants) \\
+\lmenu{▢Σ+KEY} & normal-mode assignment for the $\Sigma$+ key (⇢Σ+, ⇢USER, ⇢α, ⇢SNAP, ⇢STPW, \dots) \\
 \cmd{KEYMAP}   & visual map of all keyboard layers (browser; non-programmable) \\
-\cmd{RESETS}   & reset key assignments \\
+\lmenu{RESETS}   & reset key assignments \\
 \bottomrule
 \end{tabularx}
 
-\section{Sub-menus of \cmd{CLR}}
+\section{Sub-menus of \lmenu{CLR}}
 
 \begin{tabularx}{\textwidth}{lX}
 \toprule
 \textbf{Menu} & \textbf{Purpose} \\
 \midrule
-\cmd{DELETE}    & delete user items (programs, variables, menus) \\
+\lmenu{DELETE}    & delete user items (programs, variables, menus) \\
 \cmd{CLREGS}    & clear all numbered registers \\
 \cmd{CLSTK}     & clear stack \\
 \cmd{CLRMOD}    & exit modes \\
 \cmd{CLLCD}     & clear LCD \\
 \cmd{CLMENU}    & clear menus \\
-\cmdM{CL$\Sigma$} & clear statistics \\
+\cmd{CL$\Sigma$} & clear statistics \\
 \cmd{CLFIN}     & clear the financial registers \\
 \cmd{RESET}     & full RESET (use with care) \\
 \cmd{DELBkup}   & delete backup files \\
@@ -195,31 +195,31 @@ rows.
 \toprule
 \textbf{Menu} & \textbf{Purpose} \\
 \midrule
-\rmenu{SYS.FL} (\cmd{CFLG}) & system flag browser (SBdate, SBcpx, SBfrac, \dots, eRPN, ENDPMT, \dots) \\
+\lmenu{SYS.FL} (\lmenu{CFLG}) & system flag browser (SBdate, SBcpx, SBfrac, \dots, eRPN, ENDPMT, \dots) \\
 \cmd{CONFIGS}       & saved configuration slots \\
-\cmd{PREF}          & system preferences \\
+\lmenu{PREF}          & system preferences \\
 \bottomrule
 \end{tabularx}
 
-\section{Sub-menus of \cmd{FIN}}
+\section{Sub-menus of \lmenu{FIN}}
 
 \begin{tabularx}{\textwidth}{lX}
 \toprule
 \textbf{Menu} & \textbf{Purpose} \\
 \midrule
-\cmd{TVM}      & solver for $N$, $I$, $PV$, $PMT$, $FV$ \\
-\cmd{AMORT}    & amortization schedule (per-period interest, principal, balance) \\
-\cmd{CASHFL}   & irregular cash flows (placeholder menu --- see \autoref{ch:tvm}) \\
+\lmenu{TVM}      & solver for $N$, $I$, $PV$, $PMT$, $FV$ \\
+\lmenu{AMORT}    & amortization schedule (per-period interest, principal, balance) \\
+\lmenu{CASHFL}   & irregular cash flows (placeholder menu --- see \autoref{ch:tvm}) \\
 \bottomrule
 \end{tabularx}
 
-\section{Sub-menus of \cmd{ADV} (programming tools)}
+\section{Sub-menus of \lmenu{ADV} (programming tools)}
 
 \begin{tabularx}{\textwidth}{lX}
 \toprule
 \textbf{Menu} & \textbf{Purpose} \\
 \midrule
-\cmdM{Tool$\int$} & integrator helpers (limits, precision selection) \\
+\cmd{Tool∫} & integrator helpers (limits, precision selection) \\
 \cmd{ToolS}     & solver helpers (initial guess, range, root selection) \\
 \cmd{SOLVE}     & solve $f(x) = 0$ for a chosen user variable \\
 \cmd{Graphs}, \cmd{f Graph} & function-plot launchers (single, multiple, parametric) \\
@@ -234,10 +234,10 @@ rows.
 \toprule
 \textbf{Menu} & \textbf{Purpose} \\
 \midrule
-\cmdM{$\alpha$INTL} / \cmdM{$\alpha$intl} & international alpha entry (extended Unicode) \\
-\cmdM{$\alpha$Math}, \cmdM{$\alpha$Misc}  & math and miscellaneous alpha glyphs \\
-\cmdM{$\alpha$.FN}                       & alpha-mode function-key assignments \\
-\cmdM{Α\dots$\Omega$}, \cmdM{$\alpha$\dots$\omega$} & uppercase and lowercase Greek pickers \\
+\cmd{$\alpha$INTL} / \cmd{$\alpha$intl} & international alpha entry (extended Unicode) \\
+\cmd{$\alpha$Math}, \cmd{$\alpha$Misc}  & math and miscellaneous alpha glyphs \\
+\cmd{$\alpha$.FN}                       & alpha-mode function-key assignments \\
+\cmd{Α\dots$\Omega$}, \cmd{$\alpha$\dots$\omega$} & uppercase and lowercase Greek pickers \\
 \cmd{CHARS}    & full character catalog (browse all glyphs in the font) \\
 \cmd{STRINGS}  & string-operation verbs (concat, length, search, slice) \\
 \bottomrule
