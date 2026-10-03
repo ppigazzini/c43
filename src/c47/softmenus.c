@@ -2,6 +2,7 @@
 // SPDX-FileCopyrightText: Copyright The WP43 and C47 Authors
 
 #include "c47.h"
+#include "version.h"
 
 TO_QSPI static const char bugScreenIdMustNotBe0[] = "In function showSoftmenu: id must not be 0!";
 
@@ -57,11 +58,11 @@ TO_QSPI const int16_t menu_CPX[]         = { ITM_RE,                        ITM_
 
 TO_QSPI const int16_t menu_DISP[]        = { ITM_FIX,                       ITM_SCI,                    ITM_ENG,                  ITM_UNIT,              ITM_SIGFIG,                  ITM_ALL,
                                              ITM_FRACT,                     ITM_IRFRAC,                 ITM_PROPFR,               ITM_DENMAX2,           ITM_DENANY,                  ITM_DENFIX,
-                                             ITM_GAP_L,                     ITM_GAP_RX,                 ITM_GAP_R,                ITM_SETFDIGS,          ITM_FRCYC,                   ITM_TDISP,
+                                             ITM_GAP_L,                     ITM_GAP_RX,                 ITM_GAP_R,                ITM_SETFDIGS,          ITM_FRCYC,                   ITM_SIGZEROS,
 
                                              ITM_LARGELI,                   ITM_DREAL,                  ITM_DSTACK,               ITM_SHOIREP,           ITM_BASENR,                  ITM_CLKp2,
                                              ITM_CPXI,                      ITM_CPXJ,                   ITM_NULL,                 ITM_CPXMULT,           ITM_MULTCR,                  ITM_MULTDOT,
-                                             ITM_SCIOVR,                    ITM_ENGOVR,                 ITM_SIGZEROS,             ITM_NULL,              ITM_RNG,                     ITM_HIDE,
+                                             ITM_SCIOVR,                    ITM_ENGOVR,                 ITM_NULL,                 ITM_TDISP,             ITM_RNG,                     ITM_HIDE,
 
                                              ITM_SETCHN,                    ITM_SETEUR,                 ITM_SETIND,               ITM_SETJPN,            ITM_SETUK,                   ITM_SETUSA,
                                              ITM_NULL,                      ITM_NULL,                   ITM_NULL,                 ITM_NULL,              ITM_NULL,                    ITM_SETDFLT,
@@ -127,20 +128,20 @@ TO_QSPI const int16_t menu_FLAGS[]       = { ITM_SF,                        ITM_
                                              ITM_FSS,                       ITM_FSC,                    ITM_FSF,                  ITM_FCF,               ITM_FCS,                     ITM_FCC,
                                              ITM_NULL,                      ITM_NULL,                   ITM_NULL,                 ITM_NULL,              ITM_NULL,                    ITM_CLFALL                    };
 
-TO_QSPI const int16_t menu_INFO[]        = { ITM_VERS,                      ITM_LASTERR,                ITM_LASTT,                ITM_KTYP,              ITM_LocRQ,                   ITM_MEM,
-                                             ITM_WHO,                       ITM_BATT,                   ITM_DISK,                 ITM_VOLQ,              ITM_PRINTERDLAYQ,            ITM_LOADEDFILE,
-                                             ITM_NULL,                      ITM_NULL,                   ITM_NULL,                 ITM_NULL,              ITM_NULL,                    ITM_MENUQ,
+TO_QSPI const int16_t menu_INFO[]        = { ITM_VERS,                      ITM_LASTERR,                ITM_LASTT,                ITM_TICKS,             ITM_PRINTERDLAYQ,            ITM_MEM,
+                                             ITM_WHO,                       ITM_BATT,                   ITM_DISK,                 ITM_VOLQ,              ITM_LocRQ,                   ITM_LOADEDFILE,
+                                             ITM_NULL,                      ITM_NULL,                   ITM_NULL,                 ITM_NULL,              ITM_KTYP,                    ITM_MENUQ,
 
                                              ITM_TYPEQ,                     ITM_M_DIMNQ,                ITM_NEIGHB,               ITM_ULP,               ITM_SSIZE,                   ITM_WSIZEQ,
                                              ITM_GETRANGE,                  ITM_GETHIDE,                ITM_GETSDIGS,             ITM_GETFDIGS,          ITM_BESTFQ,                  ITM_NULL,
                                              ITM_GET_JUL_GREG,              ITM_GET_WOY,                ITM_NULL,                 ITM_NULL,              ITM_NULL,                    ITM_NULL,
 
-                                             ITM_GET_ADM,                   ITM_GET_ISM,                ITM_GET_REALDF,           ITM_GET_NDEC,          ITM_GET_DMX,                 ITM_GET_GRAMOD,
-                                             ITM_SET_ADM,                   ITM_SET_ISM,                ITM_SET_REALDF,           ITM_SET_NDEC,          ITM_SET_DMX,                 ITM_SET_GRAMOD,
+                                             ITM_GET_ADM,                   ITM_GET_ISM,                ITM_GET_REALDF,           ITM_GET_NDEC,          ITM_GET_DMX,                 ITM_GET_42ALPHA,
+                                             ITM_SET_ADM,                   ITM_SET_ISM,                ITM_SET_REALDF,           ITM_SET_NDEC,          ITM_SET_DMX,                 ITM_SET_42ALPHAX,
                                              ITM_NULL,                      ITM_NULL,                   ITM_NULL,                 ITM_NULL,              ITM_NULL,                    ITM_NULL,
 
-                                             ITM_GET_LPFCT,                 ITM_GET_DPFCT,              ITM_NULL,                 ITM_NULL,              ITM_GET_42ALPHA,             ITM_GET_RM,
-                                             ITM_SET_LPFCT,                 ITM_SET_DPFCT,              ITM_NULL,                 ITM_NULL,              ITM_SET_42ALPHAX,            ITM_SET_RM                    };
+                                             ITM_GET_LPFCT,                 ITM_GET_DPFCT,              ITM_GET_GRAMOD,           ITM_GET_GRFNT,         ITM_NULL,                    ITM_GET_RM,
+                                             ITM_SET_LPFCT,                 ITM_SET_DPFCT,              ITM_SET_GRAMOD,           ITM_SET_GRFNT,         ITM_NULL,                    ITM_SET_RM                    };
 
 TO_QSPI const int16_t menu_RMODE[]       = { ITM_RM_HALF_EVEN,              ITM_RM_HALF_UP,             ITM_RM_HALF_DOWN,         ITM_RM_UP,             ITM_RM_DOWN,                 ITM_RM_FLOOR,
                                              ITM_NULL,                      ITM_NULL,                   ITM_NULL,                 ITM_NULL,              ITM_NULL,                    ITM_RM_CEILING                };
@@ -356,17 +357,17 @@ TO_QSPI const int16_t menu_MyPFN[]       = { ITM_LBL,                   ITM_GTO,
                                              ITM_NULL,                  ITM_NULL,                  ITM_NULL,                  -MNU_STRUCTPGM,            -MNU_LOOP,                 -MNU_TEST,
                                              ITM_EDIT,                  ITM_NULL,                  ITM_NULL,                  ITM_NULL,                  -MNU_PFN_3,                -MNU_PFN_2                     };
 
-TO_QSPI const int16_t menu_PFN_1[]       = { ITM_INPUT,                 ITM_AVIEW,                 ITM_PROMPT,                ITM_PAUSE,                 ITM_TICKS,                 -MNU_PFN_2,
-                                             ITM_MSG,                   ITM_ERR,                   ITM_REM,                   ITM_KEYQ,                  ITM_KTYP,                  ITM_PUTK,
-                                             ITM_PIXEL,                 ITM_POINT,                 ITM_AGRAPH,                ITM_PLOTZOOM,              ITM_PLOTRST,               ITM_PLTFCNS,                   };
+TO_QSPI const int16_t menu_PFN_1[]       = { ITM_INPUT,                 ITM_PROMPT,                ITM_KEYQ,                  ITM_KTYP,                  ITM_PUTK,                  -MNU_PFN_2,
+                                             ITM_PAUSE,                 ITM_MSG,                   ITM_ERR,                   ITM_NULL,                  ITM_PLOTRST,               ITM_PLTFCNS,
+                                             ITM_AVIEW,                 ITM_ATEXT,                 ITM_AGRAPH,                ITM_PIXEL,                 ITM_POINT,                 ITM_PLOTZOOM                   };
 
 TO_QSPI const int16_t menu_PFN_2[]       = { ITM_KEYG,                  ITM_KEYX,                  ITM_MENU,                  ITM_MVAR,                  ITM_VARMNU,                -MNU_PFN_3,
                                              ITM_LocR,                  ITM_POPLR,                 ITM_CLMENU,                ITM_OPEN_MENU,             ITM_EXITALL,               -MNU_42,
                                              ITM_R_COPY,                ITM_R_SORT,                ITM_R_SWAP,                ITM_R_CLR,                 ITM_NULL,                  ITM_NULL                       };
 
 TO_QSPI const int16_t menu_PFN_3[]       = { ITM_LBL,                   ITM_GTO,                   ITM_XEQ,                   ITM_RTN,                   ITM_END,                   -MNU_PFN,
-                                             ITM_SKIP,                  ITM_BACK,                  ITM_XEQP1,                 ITM_RTNP1,                 -MNU_LOOP,                 -MNU_TEST,
-                                             ITM_EDIT,                  ITM_CASE,                  ITM_RCLP1,                 ITM_NULL,                  -MNU_STRUCTPGM,            ITM_USER_PRESET                };
+                                             ITM_REM,                   ITM_CASE,                  ITM_XEQP1,                 ITM_RTNP1,                 -MNU_LOOP,                 -MNU_TEST,
+                                             ITM_EDIT,                  ITM_BACK,                  ITM_SKIP,                  ITM_RCLP1,                 -MNU_STRUCTPGM,            ITM_USER_PRESET                };
 
 
 TO_QSPI const int16_t menu_STAT[]        = { ITM_SIGMAPLUS,                 ITM_XBAR,                   ITM_STDDEVWEIGHTED,       ITM_STDDEV,            ITM_SM,                      ITM_XRMS,
@@ -4651,4 +4652,48 @@ void fnDumpMenusAll(uint16_t newFilenameformat, const char *path) {
 
 void fnDumpMenusAllWrapper(uint16_t newFilenameformat) {
   fnDumpMenusAll(newFilenameformat, NULL);
+}
+
+
+#if defined(PC_BUILD)
+// Writes one catalog in its on-screen sequence as TSV: item code, catalog name, softmenu name. abs() takes a submenu entry's item code too.
+static void writeOneCatSequence(const char *path, const char *header, const char *title, const int16_t *catalog, int nbItems) {
+  FILE *f = fopen(path, "w");
+  if(f == NULL) {
+    printf("Cannot open %s for writing.\n", path);
+    return;
+  }
+  fprintf(f, "%s\n\n", header);
+  fprintf(f, "%s\n\n", title);
+  fprintf(f, "%s\t%s\t%s\n", "nnnn", "cat", "menu");
+  fprintf(f, "%s\t%s\t%s\n", "----", "---", "----");
+  for(int i = 0; i < nbItems; ++i) {
+    int code = abs(catalog[i]);
+    char catName[64];
+    char smName[64];
+    stringToUtf8(indexOfItems[code].itemCatalogName, (uint8_t *)catName);
+    stringToUtf8(indexOfItems[code].itemSoftmenuName, (uint8_t *)smName);
+    fprintf(f, "%d\t%s\t%s\n", code, catName, smName);
+  }
+  fprintf(f, "\n%d entries.\n", nbItems);
+  fclose(f);
+  printf("CAT sequence written to %s.\n", path);
+}
+#endif // PC_BUILD
+
+
+// Writes the CAT FCNS and CAT MENUS catalogs in catalog sequence, one TSV file each. Each file opens with a SHA, version and date header.
+void fnWriteCatSequence(const char *fcnsPath, const char *menusPath) {
+#if defined(PC_BUILD)
+  char header[128];
+  char dateStr[11];
+  time_t rawTime;
+  struct tm *timeInfo;
+  time(&rawTime);
+  timeInfo = localtime(&rawTime);
+  strftime(dateStr, sizeof(dateStr), "%Y-%m-%d", timeInfo);
+  sprintf(header, "SHA: %s\nVersion: %s\nDate: %s", VERSION_SHORT, VERSION1, dateStr);
+  writeOneCatSequence(fcnsPath,  header, "C47/R47 CAT FCNS in catalog sequence",  menu_FCNS,  sizeof(menu_FCNS )/sizeof(int16_t));
+  writeOneCatSequence(menusPath, header, "C47/R47 CAT MENUS in catalog sequence", menu_MENUS, sizeof(menu_MENUS)/sizeof(int16_t));
+#endif // PC_BUILD
 }

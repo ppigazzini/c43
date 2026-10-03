@@ -16,7 +16,7 @@ static bool_t _slotIsZero(const cplx_t *c) {
 }
 
 // All d roots of x^d = w, w != 0, in angle order; every root has magnitude |w|^(1/d).
-// The QR engine refuses a circulant companion matrix (isProblematicMatrix), so this closed form is the only path for such polynomials, not an optimisation.
+// Exact and O(d) where the companion matrix through the eigenvalue solver is O(d^3).
 // cleanNoise: only real coefficients cap how small a genuine root component can be; complex ones carry independent exponents, so their output stays raw.
 static void _rootsOfXdEqualsW(const cplx_t *w, uint16_t d, cplx_t *roots, bool_t cleanNoise, realContext_t *realContext) {
   real_t mag, theta, rho, oneOnD, dReal, kReal, angle;
@@ -169,7 +169,7 @@ void fnSlvp(uint16_t unusedButMandatoryParameter) {
         }
       }
 
-      if(middleZero) {                                                   // x^d = w in closed form: the QR engine refuses this circulant companion shape
+      if(middleZero) {                                                   // x^d = w in closed form
         cplx_t w;
         if(realContent && finiteCoefs) {
           realDivide(&coef[lead + d].Real, &aLead->Real, &w.Real, &ctxtReal39);
@@ -183,8 +183,8 @@ void fnSlvp(uint16_t unusedButMandatoryParameter) {
         _rootsOfXdEqualsW(&w, d, roots, realContent, realContent && finiteCoefs ? &ctxtReal39 : &ctxtReal75);
       }
       else {                                                             // monic companion matrix through the EIGEN QR solver
-        const size_t bulkSize = (size_t)REAL_SIZE_IN_BLOCKS(75) * ((size_t)d * d * 2 * 4 + d * 2);
-        cplx_t *bulk, *a, *q, *r, *eig, *previousDiagonal;
+        const size_t bulkSize = (size_t)REAL_SIZE_IN_BLOCKS(75) * ((size_t)d * d * 2 * 2 + d * 7);
+        cplx_t *bulk, *a, *scratch, *eig;
 
         if(!(bulk = allocC47Blocks(bulkSize))) {
           freeC47Blocks(coef, wsSize);
@@ -195,10 +195,8 @@ void fnSlvp(uint16_t unusedButMandatoryParameter) {
           return;
         }
         a   = bulk;
-        q   = bulk + (size_t)d * d;
-        r   = bulk + (size_t)d * d * 2;
-        eig = bulk + (size_t)d * d * 3;
-        previousDiagonal = bulk + (size_t)d * d * 4;
+        eig = bulk + (size_t)d * d;
+        scratch = bulk + (size_t)d * d * 2;
 
         for(j = 0; j < (uint32_t)d * d; j++) {
           realSetZero(&a[j].Real);
@@ -221,28 +219,7 @@ void fnSlvp(uint16_t unusedButMandatoryParameter) {
           }
         }
 
-        {                                                                // the engine's circulant screen reads only real parts, so a complex polynomial with purely
-          cplx_t *bottom = &a[(size_t)(d - 1) * d];                      // imaginary middle coefficients and a real constant would be refused although it is not
-          bool_t looksCirculant = !realIsZero(&bottom[0].Real);          // x^d = w at all: a diagonal similarity (superdiagonal 1/2, bottom row scaled by powers
-          for(i = 1; looksCirculant && i < d; i++) {                     // of 2) keeps every eigenvalue and makes the companion invisible to the screen
-            looksCirculant = realIsZero(&bottom[(size_t)i].Real);
-          }
-          if(looksCirculant) {
-            real_t two, scale;
-            realAdd(const_1, const_1, &two, &ctxtReal75);
-            realCopy(const_1, &scale);
-            for(i = 0; i + 1 < d; i++) {
-              realCopy(const_1on2, &a[(size_t)i * d + i + 1].Real);
-            }
-            for(i = d; i-- > 0;) {                                       // bottom row element i gains the factor 2^(d-1-i)
-              realMultiply(&bottom[(size_t)i].Real, &scale, &bottom[(size_t)i].Real, &ctxtReal75);
-              realMultiply(&bottom[(size_t)i].Imag, &scale, &bottom[(size_t)i].Imag, &ctxtReal75);
-              realMultiply(&scale, &two, &scale, &ctxtReal75);
-            }
-          }
-        }
-
-        calculateEigenvalues(a, q, r, eig, previousDiagonal, d, true, true, &ctxtReal75);
+        calculateEigenvalues(a, scratch, eig, d, true, true, &ctxtReal75);
         if(lastErrorCode != ERROR_NONE) {                                // abort or refusal: write nothing, the central undo puts X and L back
           freeC47Blocks(bulk, bulkSize);
           freeC47Blocks(coef, wsSize);
