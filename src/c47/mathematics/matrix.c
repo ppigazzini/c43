@@ -6471,6 +6471,14 @@ static void cxAbs(const cplx_t *x, real_t *r, realContext_t *ctx) {
   complexMagnitude(&x->Real, &x->Imag, r, ctx);
 }
 
+/* LAPACK CABS1: |Re x| + |Im x|, the norm zlahqr's deflation tests use, with no square root */
+static void cxAbs1(const cplx_t *x, real_t *r, realContext_t *ctx) {
+  real_t t;
+  realCopyAbs(&x->Real, r);
+  realCopyAbs(&x->Imag, &t);
+  realAdd(r, &t, r, ctx);
+}
+
 static bool_t cxIsZero(const cplx_t *x) {
   return realIsZero(&x->Real) && realIsZero(&x->Imag);
 }
@@ -6715,7 +6723,7 @@ static void hessenbergQrSweep(cplx_t *a, uint16_t n, uint16_t lo, uint16_t hi,
 }
 
 /* Both eigenvalues of the trailing 2x2 of the active window, [[p,q],[rr,s]] at rows hi-1 and hi, from its trace and determinant. */
-static void cxEig2x2(const cplx_t *a, uint16_t n, uint16_t hi, cplx_t *l1, cplx_t *l2, realContext_t *ctx) {
+static void cxEig2x2Old(const cplx_t *a, uint16_t n, uint16_t hi, cplx_t *l1, cplx_t *l2, realContext_t *ctx) {
   const cplx_t *p = CX(a, n, hi - 1, hi - 1);
   const cplx_t *q = CX(a, n, hi - 1, hi    );
   const cplx_t *rr= CX(a, n, hi,     hi - 1);
@@ -6738,13 +6746,55 @@ static void cxEig2x2(const cplx_t *a, uint16_t n, uint16_t hi, cplx_t *l1, cplx_
   cxMulReal(l2, const_1on2, l2, ctx);
 }
 
+static void cxEig2x2(const cplx_t *a, uint16_t n, uint16_t hi, cplx_t *l1, cplx_t *l2, realContext_t *ctx) {
+  const cplx_t *p = CX(a, n, hi - 1, hi - 1);
+  const cplx_t *q = CX(a, n, hi - 1, hi    );
+  const cplx_t *rr= CX(a, n, hi,     hi - 1);
+  const cplx_t *s = CX(a, n, hi,     hi    );
+  cplx_t x, u2, y, d, t;
+  real_t r1, r2;
+  bool_t flipped;
+
+  /* LAPACK zlahqr's Wilkinson shift: with x = (p - s) / 2 and u2 = q r, y = sqrt(x^2 + u2) takes the sign that makes x + y the
+     larger of x -+ y, and the roots are p + u2 / (x + y) and s - u2 / (x + y). Neither subtracts two nearly equal numbers, where
+     (tr - sqrt(tr^2 - 4 det)) / 2 cancels to 0 for a root many orders below the other. l1 keeps (tr + sqrt) / 2, l2 (tr - sqrt) / 2. */
+  cxSub(p, s, &x, ctx);
+  cxMulReal(&x, const_1on2, &x, ctx);
+  cxMul(q, rr, &u2, ctx);
+  cxMul(&x, &x, &y, ctx);
+  cxAdd(&y, &u2, &y, ctx);
+  cxSqrt(&y, &y, ctx);
+  realMultiply(&x.Real, &y.Real, &r1, ctx);
+  realFMA(&x.Imag, &y.Imag, &r1, &r2, ctx);
+  flipped = realIsNegative(&r2) && !realIsZero(&r2);
+  if(flipped) {
+    realChangeSign(&y.Real);
+    realChangeSign(&y.Imag);
+  }
+  cxAdd(&x, &y, &d, ctx);
+  if(cxIsZero(&d)) {                                                      // x = y = 0: p = s and q r = 0, a double root
+    cxCopy(p, l1);
+    cxCopy(s, l2);
+    return;
+  }
+  divComplexComplex(&u2.Real, &u2.Imag, &d.Real, &d.Imag, &t.Real, &t.Imag, ctx);
+  if(flipped) {
+    cxSub(s, &t, l1, ctx);
+    cxAdd(p, &t, l2, ctx);
+  }
+  else {
+    cxAdd(p, &t, l1, ctx);
+    cxSub(s, &t, l2, ctx);
+  }
+}
+
 /* Wilkinson shift: the eigenvalue of that 2x2 nearer its trailing entry. */
 static void wilkinsonShift(const cplx_t *a, uint16_t n, uint16_t hi, cplx_t *shift, realContext_t *ctx) {
   const cplx_t *s = CX(a, n, hi, hi);
   cplx_t t1, t2, l1, l2;
   real_t d1, d2;
 
-  cxEig2x2(a, n, hi, &l1, &l2, ctx);
+  cxEig2x2Old(a, n, hi, &l1, &l2, ctx);
 
   cxSub(&l1, s, &t1, ctx);
   cxAbs(&t1, &d1, ctx);
@@ -6805,9 +6855,9 @@ static bool_t eigenHessenbergQr(cplx_t *a, cplx_t *eig, cplx_t *scratch1, real_t
 
     /* deflate every negligible subdiagonal in the active window */
     for(i = hi; i >= 1; i--) {
-      cxAbs(CX(a, n, i, i - 1), &tmp, ctx);
-      cxAbs(CX(a, n, i - 1, i - 1), &t1, ctx);
-      cxAbs(CX(a, n, i, i), &t2, ctx);
+      cxAbs1(CX(a, n, i, i - 1), &tmp, ctx);
+      cxAbs1(CX(a, n, i - 1, i - 1), &t1, ctx);
+      cxAbs1(CX(a, n, i, i), &t2, ctx);
       realAdd(&t1, &t2, &t1, ctx);
       realMultiply(&t1, &eps, &t1, ctx);
       if(realIsZero(&tmp)) {
@@ -6822,7 +6872,7 @@ static bool_t eigenHessenbergQr(cplx_t *a, cplx_t *eig, cplx_t *scratch1, real_t
         real_t ab, ba, aa, bb, ss, lhs, rhs;
         cplx_t dif;
 
-        cxAbs(CX(a, n, i - 1, i), &ba, ctx);
+        cxAbs1(CX(a, n, i - 1, i), &ba, ctx);
         realCopy(&tmp, &ab);
         if(realCompareLessThan(&ab, &ba)) {
           realCopy(&tmp, &t2);
@@ -6830,8 +6880,8 @@ static bool_t eigenHessenbergQr(cplx_t *a, cplx_t *eig, cplx_t *scratch1, real_t
           realCopy(&t2, &ba);
         }
         cxSub(CX(a, n, i - 1, i - 1), CX(a, n, i, i), &dif, ctx);
-        cxAbs(&dif, &bb, ctx);
-        cxAbs(CX(a, n, i, i), &aa, ctx);
+        cxAbs1(&dif, &bb, ctx);
+        cxAbs1(CX(a, n, i, i), &aa, ctx);
         if(realCompareLessThan(&aa, &bb)) {
           realCopy(&aa, &t2);
           realCopy(&bb, &aa);
@@ -6870,7 +6920,10 @@ static bool_t eigenHessenbergQr(cplx_t *a, cplx_t *eig, cplx_t *scratch1, real_t
     if(hi == 1 || cxIsZero(CX(a, n, hi - 1, hi - 2))) {
       cplx_t l1, l2;
 
-      cxEig2x2(a, n, hi, &l1, &l2, ctx);
+      cxEig2x2Old(a, n, hi, &l1, &l2, ctx);
+      if(cxIsZero(&l1) || cxIsZero(&l2)) {                                 // (tr - sqrt(tr^2 - 4 det)) / 2 cancelled to 0: take zlahqr's form, which keeps a root
+        cxEig2x2(a, n, hi, &l1, &l2, ctx);                                 // many orders below the other
+      }
 
       cxCopy(&l1, CX(a, n, hi - 1, hi - 1));
       cxCopy(&l2, CX(a, n, hi, hi));
