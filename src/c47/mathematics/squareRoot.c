@@ -161,11 +161,39 @@ void sqrtComplex75(const real_t *real, const real_t *imag, real_t *resReal, real
     realSquareRoot(real, resReal, realContext);
     realSetZero(resImag);
   }
+  else if(realIsInfinite(imag)) {   // whatever the real part, NaN included
+    realCopyAbs(imag, resReal);
+    realCopy(imag, resImag);
+  }
   else {
-    realRectangularToPolar(real, imag, resReal, resImag, realContext);
-    realSquareRoot(resReal, resReal, realContext);
-    realMultiply(resImag, const_1on2, resImag, realContext);
-    realPolarToRectangular(resReal, resImag, resReal, resImag, realContext);
+    // t = sqrt((|x| + |z|) / 2) adds two terms of one sign, so no digits cancel, next to the negative real axis included. The other part is y / 2t: the root is
+    // t + i y/2t for x >= 0, and |y|/2t + i t with the sign of y for x < 0. A NaN part comes out as NaN + i NaN.
+    real_t t, u;
+    const bool_t imagNegative = realIsNegative(imag);
+    if(realIsInfinite(real) && !realIsNaN(imag)) {   // t is infinite and y / 2t is 0: the formula gives the same, with zeros at the smallest exponent
+      realCopyAbs(real, &t);
+      realSetZero(&u);
+    }
+    else {
+      complexMagnitude(real, imag, &t, realContext);
+      realCopyAbs(real, &u);
+      realAdd(&u, &t, &t, realContext);
+      realDivideBy2(&t, realContext);
+      realSquareRoot(&t, &t, realContext);
+      realDivide(imag, &t, &u, realContext);
+      realDivideBy2(&u, realContext);
+    }
+    if(realIsNegative(real)) {
+      realCopyAbs(&u, resReal);
+      realCopy(&t, resImag);
+      if(imagNegative) {
+        realSetNegativeSign(resImag);
+      }
+    }
+    else {
+      realCopy(&t, resReal);
+      realCopy(&u, resImag);
+    }
   }
 }
 

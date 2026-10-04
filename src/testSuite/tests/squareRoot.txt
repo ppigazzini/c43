@@ -244,6 +244,29 @@ Out: EC=1 FL_CPXRES=0 FL_ASLIFT=0 RX=Real:"-inf"
 In:  FL_SPCRES=1 FL_ASLIFT=0 FL_CPXRES=1 RX=Cplx:"inf i 0"
 Out: EC=0 FL_CPXRES=1 FL_ASLIFT=1 RX=Cplx:"inf i 0"
 
+; Off the real axis. Next to the negative real axis the real part is y / 2t, which keeps all its digits.
+In:  FL_ASLIFT=0 FL_CPXRES=1 RX=Cplx:"-1 i 1E-40"
+Out: EC=0 FL_CPXRES=1 FL_ASLIFT=1 RX=Cplx:"5E-41 i 1"
+
+In:  FL_ASLIFT=0 FL_CPXRES=1 RX=Cplx:"-1 i -1E-40"
+Out: EC=0 FL_CPXRES=1 FL_ASLIFT=1 RX=Cplx:"5E-41 i -1"
+
+; Infinite and NaN parts off the real axis, with the values mpmath gives
+In:  FL_SPCRES=1 FL_ASLIFT=0 FL_CPXRES=1 RX=Cplx:"-2 i -inf"
+Out: EC=0 FL_CPXRES=1 FL_ASLIFT=1 RX=Cplx:"inf i -inf"
+
+In:  FL_SPCRES=1 FL_ASLIFT=0 FL_CPXRES=1 RX=Cplx:"NaN i inf"
+Out: EC=0 FL_CPXRES=1 FL_ASLIFT=1 RX=Cplx:"inf i inf"
+
+In:  FL_SPCRES=1 FL_ASLIFT=0 FL_CPXRES=1 RX=Cplx:"inf i NaN"
+Out: EC=0 FL_CPXRES=1 FL_ASLIFT=1 RX=Cplx:"NaN i NaN"
+
+In:  FL_SPCRES=1 FL_ASLIFT=0 FL_CPXRES=1 RX=Cplx:"-inf i 1"
+Out: EC=0 FL_CPXRES=1 FL_ASLIFT=1 RX=Cplx:"0 i inf"
+
+In:  FL_SPCRES=1 FL_ASLIFT=0 FL_CPXRES=1 RX=Cplx:"inf i -1"
+Out: EC=0 FL_CPXRES=1 FL_ASLIFT=1 RX=Cplx:"inf i 0"
+
 ;=========================================================
 ; sqrt(Real) of an inexact root: the coefficient root is rounded once, at the final exponent, subnormal radicands and SD included. A root that misses the exponent
 ; shift fails every case.
