@@ -2248,6 +2248,10 @@ bool_t getRegisterAsInt32Param(uint16_t regist, int32_t *value) {     // signed 
   return ok;
 }
 
+// Integer radian reduction: one width for the context, the buffers and the 2pi divisor, so the divisor cannot drift from the context; 2139 covers the 1000 digit input cap.
+#define LONGINT_RADIAN_REDUCTION_DIGITS 2139
+#define LONGINT_RADIAN_REDUCTION_2PI    const2139_2pi
+
 bool_t reduceLongIntegerRegisterAngle(calcRegister_t regist, angularMode_t angularMode, real_t *reducedAngle, bool_t reduceLongintegerAngle) {
   uint32_t oneTurn;
   longInteger_t angle;
@@ -2270,37 +2274,37 @@ bool_t reduceLongIntegerRegisterAngle(calcRegister_t regist, angularMode_t angul
       case amRadian: {
         //incoming longInteger, converted via tempString to real6147, modulus 2pi into real6147, convert to real75
         // The two 2139 digit buffers are 1436 bytes each, 2872 of this function's 2936 byte frame. From the heap the frame falls to 64 bytes.
-        REAL_T_ALLOC(reducedAngleTmp,  2139); // This cannot be increased to 6147 further. 6147 overruns the stack even if we just have the type in here also when using 2139 digits below.
-        REAL_T_ALLOC(reducedAngleTmp2, 2139);
+        REAL_T_ALLOC(reducedAngleTmp,  LONGINT_RADIAN_REDUCTION_DIGITS); // This cannot be increased to 6147 further. 6147 overruns the stack even if we just have the type in here also when using 2139 digits below.
+        REAL_T_ALLOC(reducedAngleTmp2, LONGINT_RADIAN_REDUCTION_DIGITS);
         if(reducedAngleTmp == NULL || reducedAngleTmp2 == NULL) {
-          REAL_T_FREE(reducedAngleTmp,  2139);
-          REAL_T_FREE(reducedAngleTmp2, 2139);
+          REAL_T_FREE(reducedAngleTmp,  LONGINT_RADIAN_REDUCTION_DIGITS);
+          REAL_T_FREE(reducedAngleTmp2, LONGINT_RADIAN_REDUCTION_DIGITS);
           displayCalcErrorMessage(ERROR_RAM_FULL, ERR_REGISTER_LINE);
           return false;
         }
         realContext_t c = ctxtReal75;
-        c.digits = 2139;                               // Cannot be increased further. It works well on 1071, worked for a few tests already on 2139 but crashes if this goes to 6147 (together with the real_xxx above)
+        c.digits = LONGINT_RADIAN_REDUCTION_DIGITS;    // Cannot be increased further. It works well on 1071, worked for a few tests already on 2139 but crashes if this goes to 6147 (together with the real_xxx above)
                                                        // The minimum required for 1000 digits input reduction is slightly less than double, so 1071 is maybe ok for 99.99% cases, but 2139 is preferred as theoretically you will not have a case where 2139 will not work.
         convertLongIntegerRegisterToLongInteger(regist, angle);
 
-        if(longIntegerBase10Digits(angle) > 1000) {
+        if(longIntegerBase10Digits(angle) > 1001) {
           displayCalcErrorMessage(ERROR_OUT_OF_RANGE, ERR_REGISTER_LINE);
           #if (EXTRA_INFO_ON_CALC_ERROR == 1)
             moreInfoOnError("In function reduceLongIntegerRegisterAngle:", "Invalid integer size for angle reduction in radians: exponent too large.", NULL, NULL);
           #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
           longIntegerFree(angle);
-          REAL_T_FREE(reducedAngleTmp,  2139);
-          REAL_T_FREE(reducedAngleTmp2, 2139);
+          REAL_T_FREE(reducedAngleTmp,  LONGINT_RADIAN_REDUCTION_DIGITS);
+          REAL_T_FREE(reducedAngleTmp2, LONGINT_RADIAN_REDUCTION_DIGITS);
           return false;
         }
 
         longIntegerToString(angle, 10, tmpString);
         decNumberFromString(reducedAngleTmp, tmpString, &c);
-        WP34S_Mod(reducedAngleTmp, const12321_2pi, reducedAngleTmp2, &c);
+        WP34S_Mod(reducedAngleTmp, LONGINT_RADIAN_REDUCTION_2PI, reducedAngleTmp2, &c);  // the 2139-digit 2pi reduces at the 2139 context; the 12321-digit 2pi NaNs on the DM42 decNumber here
         realPlus(reducedAngleTmp2, reducedAngle, &ctxtReal75);
         longIntegerFree(angle);
-        REAL_T_FREE(reducedAngleTmp,  2139);
-        REAL_T_FREE(reducedAngleTmp2, 2139);
+        REAL_T_FREE(reducedAngleTmp,  LONGINT_RADIAN_REDUCTION_DIGITS);
+        REAL_T_FREE(reducedAngleTmp2, LONGINT_RADIAN_REDUCTION_DIGITS);
         return true;
       }
       default: { //amNone

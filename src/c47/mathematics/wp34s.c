@@ -416,13 +416,24 @@ void WP34S_Log1pMinus(const real_t *value, real_t *res, realContext_t *realConte
  * \param[in] realContext Arithmetic context
  */
 static void wp34sLnReduced(const real_t *x, real_t *res, realContext_t *realContext) {
-  REAL_T_PTR(divisor, realContext->digits);
-  REAL_T_PTR(factor, realContext->digits);
-  REAL_T_PTR(previous, realContext->digits);
-  REAL_T_PTR(square, realContext->digits);
-  REAL_T_PTR(sum, realContext->digits);
-  REAL_T_PTR(term, realContext->digits);
-  REAL_T_PTR(z, realContext->digits);
+  REAL_T_ALLOC(divisor,  realContext->digits);  // the ln series working reals, in a deep call chain under the solver, go on the heap not the DM42 frame
+  REAL_T_ALLOC(factor,   realContext->digits);
+  REAL_T_ALLOC(previous, realContext->digits);
+  REAL_T_ALLOC(square,   realContext->digits);
+  REAL_T_ALLOC(sum,      realContext->digits);
+  REAL_T_ALLOC(term,     realContext->digits);
+  REAL_T_ALLOC(z,        realContext->digits);
+  if(divisor == NULL || factor == NULL || previous == NULL || square == NULL || sum == NULL || term == NULL || z == NULL) {
+    REAL_T_FREE(divisor,  realContext->digits);
+    REAL_T_FREE(factor,   realContext->digits);
+    REAL_T_FREE(previous, realContext->digits);
+    REAL_T_FREE(square,   realContext->digits);
+    REAL_T_FREE(sum,      realContext->digits);
+    REAL_T_FREE(term,     realContext->digits);
+    REAL_T_FREE(z,        realContext->digits);
+    realSetNaN(res);
+    return;
+  }
 
   realCopy(x, z);
   realSetOne(factor);
@@ -448,6 +459,13 @@ static void wp34sLnReduced(const real_t *x, real_t *res, realContext_t *realCont
   }
   realMultiply(sum, factor, res, realContext);
   realMultiply(res, const_2, res, realContext);
+  REAL_T_FREE(divisor,  realContext->digits);
+  REAL_T_FREE(factor,   realContext->digits);
+  REAL_T_FREE(previous, realContext->digits);
+  REAL_T_FREE(square,   realContext->digits);
+  REAL_T_FREE(sum,      realContext->digits);
+  REAL_T_FREE(term,     realContext->digits);
+  REAL_T_FREE(z,        realContext->digits);
 }
 
 
@@ -459,16 +477,26 @@ static void wp34sLnReduced(const real_t *x, real_t *res, realContext_t *realCont
  * \param[in] realContext Arithmetic context
  */
 void WP34S_LnExtended(const real_t *x, real_t *res, realContext_t *realContext) {
-  REAL_T_PTR(exponent, realContext->digits);
-  REAL_T_PTR(logarithm, realContext->digits);
-  REAL_T_PTR(logTen, realContext->digits);
-  REAL_T_PTR(mantissa, realContext->digits);
   int32_t decimalExponent;
 
   if(realCompareGreaterEqual(x, const_1on2) && realCompareLessEqual(x, const_3on2)) {
     wp34sLnReduced(x, res, realContext);
     return;
   }
+
+  REAL_T_ALLOC(exponent,  realContext->digits);  // the ln working reals, in a deep call chain under the solver, go on the heap not the DM42 frame
+  REAL_T_ALLOC(logarithm, realContext->digits);
+  REAL_T_ALLOC(logTen,    realContext->digits);
+  REAL_T_ALLOC(mantissa,  realContext->digits);
+  if(exponent == NULL || logarithm == NULL || logTen == NULL || mantissa == NULL) {
+    REAL_T_FREE(exponent,  realContext->digits);
+    REAL_T_FREE(logarithm, realContext->digits);
+    REAL_T_FREE(logTen,    realContext->digits);
+    REAL_T_FREE(mantissa,  realContext->digits);
+    realSetNaN(res);
+    return;
+  }
+
   realCopy(x, mantissa);
   decimalExponent = realGetUnadjustedExponent(mantissa) + realStoredDigits(mantissa);
   realSetUnadjustedExponent(mantissa, -realStoredDigits(mantissa));
@@ -476,6 +504,10 @@ void WP34S_LnExtended(const real_t *x, real_t *res, realContext_t *realContext) 
   wp34sLnReduced(const_10, logTen, realContext);
   int32ToReal(decimalExponent, exponent);
   realFMA(exponent, logTen, logarithm, res, realContext);
+  REAL_T_FREE(exponent,  realContext->digits);
+  REAL_T_FREE(logarithm, realContext->digits);
+  REAL_T_FREE(logTen,    realContext->digits);
+  REAL_T_FREE(mantissa,  realContext->digits);
 }
 static void C47_WP34S_SinCosTanTaylor_temp75   (const real_t *angle, bool_t swap, real_t *sinOut, real_t *cosOut, real_t *tanOut, realContext_t *realContext); // angle in radian
 #if defined(OPTION_XFN_1000)
@@ -485,8 +517,10 @@ static void C47_WP34S_SinCosTanTaylor_temp75   (const real_t *angle, bool_t swap
 
 #if defined(DMCP_BUILD) && HARDWARE_MODEL == HWM_DM42
   #define RADIAN_REDUCTION_DIGITS 2139
+  #define RADIAN_REDUCTION_2PI    const2139_2pi    // DM42 reduces with the 2139-digit 2pi; the 12321-digit 2pi NaNs on the DM42 decNumber at this 2139 context
 #else
   #define RADIAN_REDUCTION_DIGITS 12321
+  #define RADIAN_REDUCTION_2PI    const12321_2pi
 #endif // defined(DMCP_BUILD) && HARDWARE_MODEL == HWM_DM42
 
 
@@ -511,7 +545,7 @@ static void reduceRadianToFirstOctant(real_t *angle, bool_t *sinNeg, bool_t *cos
   }
 
   c.digits = RADIAN_REDUCTION_DIGITS;
-  realDivideRemainder(angle, const12321_2pi, work, &c);
+  realDivideRemainder(angle, RADIAN_REDUCTION_2PI, work, &c);
   if(realIsNaN(work)) {
     realCopy(work, angle);
     REAL_T_FREE(work, RADIAN_REDUCTION_DIGITS);
@@ -520,8 +554,8 @@ static void reduceRadianToFirstOctant(real_t *angle, bool_t *sinNeg, bool_t *cos
 
   // Four times the remainder identifies its quadrant without shortening a value close to a multiple of pi/2.
   realMultiply(work, const_4, work, &c);
-  while(realCompareGreaterEqual(work, const12321_2pi)) {
-    realSubtract(work, const12321_2pi, work, &c);
+  while(realCompareGreaterEqual(work, RADIAN_REDUCTION_2PI)) {
+    realSubtract(work, RADIAN_REDUCTION_2PI, work, &c);
     quadrant++;
   }
 
@@ -544,9 +578,9 @@ static void reduceRadianToFirstOctant(real_t *angle, bool_t *sinNeg, bool_t *cos
 
   // The value is now four times an angle in [0, pi/2). Fold its upper half before shortening it.
   realMultiply(work, const_2, work, &c);
-  if(realCompareGreaterThan(work, const12321_2pi)) {
-    realSubtract(work, const12321_2pi, work, &c);
-    realSubtract(const12321_2pi, work, work, &c);
+  if(realCompareGreaterThan(work, RADIAN_REDUCTION_2PI)) {
+    realSubtract(work, RADIAN_REDUCTION_2PI, work, &c);
+    realSubtract(RADIAN_REDUCTION_2PI, work, work, &c);
     *swap = !(*swap);
   }
   realDivide(work, const_8, angle, realContext);
@@ -2817,7 +2851,7 @@ void WP34S_BigMod_Pauli(const real_t *x, const real_t *y, real_t *res, realConte
 
 // long integer handling: see longIntegerAngleReduction in registerValueConversions.c, case amRadian. A long integer angle never arrives here as an integer. There,
 // longIntegerToString writes it base 10 into tmpString and decNumberFromString reads that into a 2139 digit real, which is the x this function reduces against
-// const12321_2pi, and the result is rounded down to real75 in the same place. Angles over 1000 base 10 digits are refused before the conversion, and that context sits
+// const2139_2pi, and the result is rounded down to real75 in the same place. Angles over 1001 base 10 digits are refused before the conversion, and that context sits
 // at 2139 digits because 6147 overran the stack.
 // The reduction buffer comes from the heap, not the frame: 1436 bytes of this function's 1488 byte frame on the DM42, 8224 on every other build. Argument reduction runs
 // inside the integrand of a plotted integral, so this frame sits under two engine frames.
@@ -2873,7 +2907,11 @@ void WP34S_BigMod(const real_t *x, const real_t *y, real_t *res, realContext_t *
 
 
 void mod2Pi(const real_t *x, real_t *res, realContext_t *realContext) {
+#if defined(DMCP_BUILD) && HARDWARE_MODEL == HWM_DM42
+  WP34S_BigMod(x, const2139_2pi, res, realContext);     // DM42 reduces with the 2139-digit 2pi; the 12321-digit 2pi NaNs on the DM42 decNumber at this 2139 context
+#else
   WP34S_BigMod(x, const12321_2pi, res, realContext);
+#endif // defined(DMCP_BUILD) && HARDWARE_MODEL == HWM_DM42
 }
 
 TO_QSPI static const real_t *const igammaTemmeC0[] = {
