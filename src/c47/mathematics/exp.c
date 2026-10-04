@@ -37,10 +37,6 @@ void realExp(const real_t *x, real_t *res, realContext_t *set) {
 }
 
 void expComplex(const real_t *real, const real_t *imag, real_t *resReal, real_t *resImag, realContext_t *realContext) {
-  REAL_T_PTR(expa, 75);
-  REAL_T_PTR(sin,  75);
-  REAL_T_PTR(cos,  75);
-
   if(realIsZero(imag)) {
    realExp(real, resReal, realContext);
    realSetZero(resImag);
@@ -53,10 +49,25 @@ void expComplex(const real_t *real, const real_t *imag, real_t *resReal, real_t 
     return;
   }
 
+  REAL_T_ALLOC(expa, 75);                                                         // three wide working reals, in a deep call chain under the solver, go on the heap not the DM42 frame
+  REAL_T_ALLOC(sin,  75);
+  REAL_T_ALLOC(cos,  75);
+  if(expa == NULL || sin == NULL || cos == NULL) {
+    REAL_T_FREE(expa, 75);
+    REAL_T_FREE(sin,  75);
+    REAL_T_FREE(cos,  75);
+    realSetNaN(resReal);
+    realSetNaN(resImag);
+    return;
+  }
+
  realExp(real, expa, realContext);
  C47_WP34S_Cvt2RadSinCosTan(imag, amRadian, sin, cos, NULL, realContext);
  realMultiply(expa, cos, resReal, realContext);
  realMultiply(expa, sin, resImag, realContext);
+  REAL_T_FREE(expa, 75);
+  REAL_T_FREE(sin,  75);
+  REAL_T_FREE(cos,  75);
 }
 
 static void expReal(void) {
