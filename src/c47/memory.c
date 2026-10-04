@@ -128,17 +128,16 @@ void freeC47Blocks(void *pcMemPtr, size_t sizeInBlocks) {
 
 
 static void *gmpAllocFailed(void) {
-  // GMP never checks what its allocator returns, so a NULL here becomes limb writes through a null pointer. With
-  // --enable-alloca=malloc-reentrant routing GMP's scratch through these functions as well, this is the backstop
-  // that turns heap exhaustion into a visible stop instead of memory corruption mid-arithmetic.
+  // GMP never checks what its allocator returns, so a NULL here becomes limb writes through a null pointer. TMP_ALLOC blocks over the 1 KB split of the gmp-impl.h
+  // overlay reach these functions too, through __gmp_tmp_reentrant_alloc, so heap exhaustion stops here with a message instead of corrupting memory mid-arithmetic.
   displayBugScreen("In function allocGmp: GMP is out of memory");
   #if defined(DMCP_BUILD)
     lcd_refresh();
     wait_for_key_press();
     sys_reset();
-  #else
+  #else // !DMCP_BUILD
     exit(255);
-  #endif
+  #endif // DMCP_BUILD
   return NULL;
 }
 
