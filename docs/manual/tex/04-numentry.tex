@@ -28,11 +28,11 @@ afterwards to make the exponent negative.
 Numeric input ends as soon as you press \pcmd{ENTER}, an operator, a
 function, or a stack manipulation. After that point, the value is on
 the stack and is no longer \enquote{open}.
-\cmd{EDIT} (a longer press of \key{\leftarrow} than \cmd{CLSTK} takes) reopens the value in $X$.
+\cmd{EDIT} (a longer press of \key{\leftarrow} than \cmd{CLSTK} takes) reopens the value in \X.
 
 \subsection{Open vs.~closed numbers}
 
-Some commands behave differently depending on whether $X$ is an
+Some commands behave differently depending on whether \X\ is an
 \emph{open} number (still in NIM) or a \emph{closed} number (already
 on the stack). The most striking example is \cmd{.ms}:
 
@@ -116,7 +116,7 @@ UNIT & \cmd{UNIT} & SI-prefix notation (k, M, G, m, $\mu$, n, $\ldots$). With \f
 \bottomrule
 \end{tabularx}
 
-\menu{INFO} \cmd{DF\#} extracts the display format to $X$, \cmd{DF} restores it.
+\menu{INFO} \cmd{DF\#} extracts the display format to \X, \cmd{DF} restores it.
 
 The number of digits is set by \cmd{DSP} (or the menu shortcuts in
 \menu{DISP}). Independently, \cmd{SDIGS} sets the number of
@@ -253,7 +253,7 @@ settings.
 For the typical Indian number system \enquote{\,12,34,567} set
 \cmdi{IPGRP}{IPGRP\,2} \cmdi{IPGRP1}{IPGRP1\,3} (the \cmd{S.IND} preset does this).
 
-\cmdi{IPGRP1x}{IPGRP1x\,$n$} keeps a lone leading digit in the first group:
+\cmd{IPGRP1x$_n$} keeps a lone leading digit in the first group:
 when the integer part has one digit more than that group and the digit is
 $n$ or smaller, no separator is set, so \shows{1\,234} displays as
 \shows{1234}. With $n=9$, which the \cmd{S.USA} preset sets, every
@@ -311,7 +311,7 @@ the global mode is radians. The tag persists across stores and recalls.
 
 We come back to tagging in \autoref{ch:tagging}.
 
-Similarly, \emph{dates} (\cmds{$x${\rightarrow}D}{$x$\rightarrow\DD}) and \emph{times}
+Similarly, \emph{dates} (\cmds{x{\rightarrow}D}{x\rightarrow\DD}) and \emph{times}
 (\cmds{H.MS{\rightarrow}T}{H.MS\rightarrow\TT}) are tagged types
 distinct from real. Dates are entered/displayed in
 \texttt{DD.MM.YYYY}, \texttt{MM/DD/YYYY}, or \texttt{YYYY-MM-DD}

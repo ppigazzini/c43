@@ -74,14 +74,14 @@ Power on, and then enter:
 3 ENTER 4 +
 \end{quote}
 
-\noindent and the result $7$ appears in stack register $X$ (the bottom
+\noindent and the result $7$ appears in stack register \X\ (the bottom
 visible line). This is RPN: operands first, operator after. By default
 the R47 ships in \emph{eRPN} (entry RPN) mode, in which numbers are
 held in an entry buffer and only pushed onto the stack when \pcmd{ENTER}
 or an operator is pressed. To verify, press
-4 \key{ENTER} \key{$\times$}: classical RPN duplicates $X$
-into $Y$ on stack-lift after \pcmd{ENTER}, giving $16$; eRPN does not,
-so the multiplication picks up whatever was already in $Y$ instead
+4 \key{ENTER} \key{$\times$}: classical RPN duplicates \X\
+into \Y\ on stack-lift after \pcmd{ENTER}, giving $16$; eRPN does not,
+so the multiplication picks up whatever was already in \Y\ instead
 (typically $0$, giving $0$ on a fresh stack).
 
 \begin{tip}
@@ -129,7 +129,7 @@ halves fall between one keystroke and the next, so what the trace
 records is where the stack lands, never the lifted state in between.
 \autoref{sec:nim} has the details.
 
-$Y$ reads empty in every row, which is worth a second look, because it
+\Y\ reads empty in every row, which is worth a second look, because it
 is not that the stack was left unchanged: it is that each lift is
 undone by the operation that follows it, and this chain never needs to
 hold two values at once between
@@ -142,8 +142,8 @@ The stack does that for you. We come back to this in
 \subsection{A third calculation: percent}
 
 The percent commands are common enough on RPN calculators that they
-deserve a quick visit. With $Y$ holding the original quantity and $X$
-the percentage, \cmd{\%} returns $X\,\%$ of $Y$ \emph{and keeps $Y$ on
+deserve a quick visit. With \Y\ holding the original quantity and \X\
+the percentage, \cmd{\%} returns \X\,\% of \Y\ \emph{and keeps \Y\ on
 the stack} (so that you can immediately add the percentage back, for
 example to calculate a sales tax-inclusive price):
 
@@ -155,17 +155,17 @@ ENTER & 200 &     &  &  \\
 +     & 238 &     &  &
 \end{rpntrace}
 
-\noindent The point is the third row, and it is the first time $Y$
+\noindent The point is the third row, and it is the first time \Y\
 earns its keep: \cmd{\%} lifts the \texttt{19} in, works out $19\,\%$
-of \texttt{200}, and puts the answer in $X$ while \emph{leaving the
-original \texttt{200} behind in} $Y$. That is what makes the \pcmd{+} on
+of \texttt{200}, and puts the answer in \X\ while \emph{leaving the
+original \texttt{200} behind in} \Y. That is what makes the \pcmd{+} on
 the fourth row possible. A percent command that consumed its base would
 need the price keyed a second time.
 
-\cmd{\%T} returns $X$ as a \emph{percentage of} $Y$ (also keeping
-$Y$). \cmd{$\Delta$\%} returns the percentage change from $Y$ to $X$.
-\cmd{\%MRR} computes the mean rate of return over $Z$ periods, with $Y$
-the start value and $X$ the end value. The full set is in the
+\cmd{\%T} returns \X\ as a \emph{percentage of} \Y\ (also keeping
+\Y). \cmd{$\Delta$\%} returns the percentage change from \Y\ to \X.
+\cmd{\%MRR} computes the mean rate of return over \Z\ periods, with \Y\
+the start value and \X\ the end value. The full set is in the
 \menu{FIN} menu.
 
 
@@ -223,7 +223,7 @@ bottom you see:
 \begin{enumerate}[nosep]
 \item the \emph{status bar} (date, time, modes, shift state, battery,
 USB, etc., see \autoref{ch:statusbar});
-\item up to four lines of \emph{stack} contents (registers $X, Y, Z, T$
+\item up to four lines of \emph{stack} contents (registers \regs{X, Y, Z, T}
 by default; see \autoref{ch:stack});
 \item the current \emph{softkey menu} along the bottom: up to three
 rows of six labels mapped to \texttt{F1}--\texttt{F6} (unshifted on
@@ -241,7 +241,7 @@ are the lower four of eight (\autoref{sec:ssize}).}
 \end{figure}
 
 You can ask the display to show fewer stack lines via \cmdi{dSTACK}{dSTACK\,n}
-($n=1,2,3,4$). The choice is purely cosmetic: registers $T$ and above
+($n=1,2,3,4$). The choice is purely cosmetic: registers \T\ and above
 still exist, just out of view. With \flag{SSIZE8} you have eight
 registers; only the bottom four can ever be on screen, the rest are
 seen via \cmd{REGS} or by rolling them down.
@@ -262,7 +262,7 @@ This is the \emph{temporary information} (TI), and it confirms what
 just ran. It disappears with the next operation or with \key{EXIT};
 there is no verb to recall it.
 \item \emph{During a lengthy operation}, progress is reported on line
-$T$ and refreshed as the work proceeds. It clears when the operation
+\T\ and refreshed as the work proceeds. It clears when the operation
 finishes.
 \end{itemize}
 
@@ -483,11 +483,11 @@ after 4~seconds. It is \texttt{CLEAR} by default, so a shift normally
 waits indefinitely, and it applies only to layouts where f and g share
 one key: the C47, and the R47 layouts built that way.
 \item \menu{INFO} \cmd{LP\%} sets the time each long-press step takes,
-in percent of its usual time, from the value in $X$: at 75 the next
+in percent of its usual time, from the value in \X: at 75 the next
 step appears sooner, at 150 later. \cmd{DP\%} sets the double-tap time
 of the function keys for \flag{g.2Tp} in the same way. Both accept 40
 to 150 and are 100 by default, and \cmd{LP\%\#} and \cmd{DP\%\#} return
-the value set to $X$. The long press of the \fkey{} and \gkey{} keys
+the value set to \X. The long press of the \fkey{} and \gkey{} keys
 and the double press of \key{\leftarrow} keep their own timing. In
 the DM42 packages both are struck through.
 \end{itemize}

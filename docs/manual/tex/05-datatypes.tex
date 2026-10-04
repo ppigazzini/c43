@@ -37,7 +37,7 @@ each, is the foundation for understanding the rest of the firmware.
 7.1--7.5 & ComplexMatrix (polar) & Complex matrix or vector, polar; sub-code = ADM tag. \\
 8.\textit{nn} & ShortInteger & Short integer, base $\textit{nn}$ (\textit{nn}=02..16). \\
 9     & Configuration        & Snapshot of all settings, flags, key assignments. \\
-\textit{(virtual)} & Triplet & The values in $X, Y, Z$ interpreted as a fused $X\cdot Y + Z$. \\
+\textit{(virtual)} & Triplet & The values in \regs{X, Y, Z} interpreted as a fused $X\cdot Y + Z$. \\
 \bottomrule
 \end{longtable}
 
@@ -100,7 +100,7 @@ on the R47 beside \mcmd{DRM}, the display's own mode
 (\autoref{sec:drm}). Its softkey
 shows the active mode as a subscript, and the menu offers the seven
 options of Table~\ref{tab:rmode} as radio buttons. \cmd{RM} sets the
-mode from a number in $X$ and \cmd{RM\#} returns the current one, so a
+mode from a number in \X\ and \cmd{RM\#} returns the current one, so a
 program can save a mode, change it, and put it back.
 
 \begin{table}[ht]
@@ -143,9 +143,9 @@ becomes {\ii}.
 Tests on special values:
 
 \begin{itemize}[leftmargin=*,nosep]
-\item \cmd{SPEC?}: true if $X$ is $\pm\infty$ or NaN.
-\item \cmd{NaN?}: true if $X$ is NaN.
-\item \cmd{$\pm\infty$?}: true if $X$ is $\pm\infty$.
+\item \cmd{SPEC?}: true if \X\ is $\pm\infty$ or NaN.
+\item \cmd{NaN?}: true if \X\ is NaN.
+\item \cmd{$\pm\infty$?}: true if \X\ is $\pm\infty$.
 \end{itemize}
 
 Clear \flag{SPCRES} when you want a non-finite result to stop the
@@ -211,7 +211,7 @@ re-tags on the way out. Conversion between tags is essentially free.
 
 \begin{c47box}
 The flag \flag{RP$_{hp}$} governs the stack ordering used by
-P$\leftrightarrow$R conversions of real $X$,$Y$ pairs and by the
+P$\leftrightarrow$R conversions of real \X,\Y\ pairs and by the
 component layout of complex numbers. With \flag{RP$_{hp}$}
 \texttt{SET} (the R47 default), the calculator follows the
 HP-15C / HP-42S / WP\,43 convention: rectangular is
@@ -237,7 +237,7 @@ top row of letter keys enter hex digits \texttt{A}--\texttt{F} while in
 \texttt{\#BASE} mode, instead of their normal functions.
 
 When \texttt{\#BASE} is active, the top two display lines show the
-$X$ register simultaneously in two bases: the \emph{configured} base
+\X\ register simultaneously in two bases: the \emph{configured} base
 in the upper line, and base 10 below it as a sanity check. Press
 \gcmd{.d} to leave the mode entirely, or \gcmd{\#}
 (\cmd{\#}) to cycle to the next base.
@@ -282,7 +282,7 @@ Nothing on the object records this reading. The same $1\times4$ real
 matrix is still an ordinary vector for \cmd{DOT} or \cmd{UNITV}; what
 treats it as coefficients is the verb you call. That is what makes
 \cmd{SLVQ}, \cmd{SLVC} and \cmd{SLVP} one family rather than three
-unrelated solvers: all three take the coefficient vector from $X$ and
+unrelated solvers: all three take the coefficient vector from \X\ and
 return the roots as a vector. \cmd{SLVQ} and \cmd{SLVC} accept two to
 four elements and let the element count pick the linear, quadratic or
 cubic solver, while \cmd{SLVP} takes any degree that fits in memory.
@@ -309,9 +309,9 @@ restores from there). The shipped sample program
 \texttt{HP35fun.p47} uses this mechanism to switch the calculator
 into a classical 9-digit, 4-stack-level HP-35 look-alike.
 
-\item \emph{Virtual compound} (notional \enquote{triplet} across $X$, $Y$,
-$Z$): extended-accuracy fused multiply--add. The \menu{XFCNS} menu
-interprets $Z, Y, X$ as $X \cdot Y + Z$ for one extended-precision
+\item \emph{Virtual compound} (notional \enquote{triplet} across \X, \Y,
+\Z): extended-accuracy fused multiply--add. The \menu{XFCNS} menu
+interprets \regs{Z, Y, X} as $X \cdot Y + Z$ for one extended-precision
 evaluation. This is most useful in chained calculations where
 ordinary 34-digit arithmetic would otherwise lose digits to
 intermediate rounding.
@@ -336,7 +336,7 @@ Now recall whichever you need: \texttt{RCLCFG 'cfgEU'} or
 
 \section{Type-aware dispatch}
 
-Most arithmetic functions adapt to the type of $X$ (and $Y$):
+Most arithmetic functions adapt to the type of \X\ (and \Y):
 
 \begin{itemize}[leftmargin=*,nosep]
 \item \cmd{$+$} on two long integers stays long-integer if the result
@@ -362,21 +362,21 @@ the upstream catalog entry tells you which types are accepted.
 \textbf{Cmd} & \textbf{Returns true if$\dots$} \\
 \midrule
 \cmd{TYPE}   & always; pushes the type code onto the stack as a real. \\
-\cmd{NUMBR?} & $X$ is any kind of number. \\
-\cmd{LINT?}  & $X$ is a long integer. \\
-\cmd{SINT?}  & $X$ is a short integer. \\
-\cmd{INT?}   & $X$ is an integer: short, long, or a real whose fractional
+\cmd{NUMBR?} & \X\ is any kind of number. \\
+\cmd{LINT?}  & \X\ is a long integer. \\
+\cmd{SINT?}  & \X\ is a short integer. \\
+\cmd{INT?}   & \X\ is an integer: short, long, or a real whose fractional
                part is zero. \\
-\cmds{R?}{\RR?} & $X$ is real (any ADM tag). \\
-\cmd{ANGLE?} & $X$ is real and has an angular tag. \\
-\cmds{C?}{\CC?} & $X$ is complex. \\
-\cmds{D?}{\DD?} & $X$ is a date. \\
-\cmds{T?}{\TT?} & $X$ is a time. \\
-\cmd{STRI?}  & $X$ is a string. \\
-\cmd{Config?} & $X$ is a Configuration. \\
-\cmds{Rmatx?}{{\RR}matx?} & $X$ is a real matrix. \\
-\cmds{Cmatx?}{{\CC}matx?} & $X$ is a complex matrix. \\
-\cmd{MATR?}  & $X$ is a matrix of either kind. \\
+\cmds{R?}{\RR?} & \X\ is real (any ADM tag). \\
+\cmd{ANGLE?} & \X\ is real and has an angular tag. \\
+\cmds{C?}{\CC?} & \X\ is complex. \\
+\cmds{D?}{\DD?} & \X\ is a date. \\
+\cmds{T?}{\TT?} & \X\ is a time. \\
+\cmd{STRI?}  & \X\ is a string. \\
+\cmd{Config?} & \X\ is a Configuration. \\
+\cmds{Rmatx?}{{\RR}matx?} & \X\ is a real matrix. \\
+\cmds{Cmatx?}{{\CC}matx?} & \X\ is a complex matrix. \\
+\cmd{MATR?}  & \X\ is a matrix of either kind. \\
 \bottomrule
 \end{tabularx}
 
