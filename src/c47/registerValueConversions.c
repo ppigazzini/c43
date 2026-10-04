@@ -2287,7 +2287,7 @@ bool_t reduceLongIntegerRegisterAngle(calcRegister_t regist, angularMode_t angul
                                                        // The minimum required for 1000 digits input reduction is slightly less than double, so 1071 is maybe ok for 99.99% cases, but 2139 is preferred as theoretically you will not have a case where 2139 will not work.
         convertLongIntegerRegisterToLongInteger(regist, angle);
 
-        if(longIntegerBase10Digits(angle) > 1000) {
+        if(longIntegerBase10Digits(angle) > 1001) {
           displayCalcErrorMessage(ERROR_OUT_OF_RANGE, ERR_REGISTER_LINE);
           #if (EXTRA_INFO_ON_CALC_ERROR == 1)
             moreInfoOnError("In function reduceLongIntegerRegisterAngle:", "Invalid integer size for angle reduction in radians: exponent too large.", NULL, NULL);

@@ -2851,7 +2851,7 @@ void WP34S_BigMod_Pauli(const real_t *x, const real_t *y, real_t *res, realConte
 
 // long integer handling: see longIntegerAngleReduction in registerValueConversions.c, case amRadian. A long integer angle never arrives here as an integer. There,
 // longIntegerToString writes it base 10 into tmpString and decNumberFromString reads that into a 2139 digit real, which is the x this function reduces against
-// const12321_2pi, and the result is rounded down to real75 in the same place. Angles over 1000 base 10 digits are refused before the conversion, and that context sits
+// const2139_2pi, and the result is rounded down to real75 in the same place. Angles over 1001 base 10 digits are refused before the conversion, and that context sits
 // at 2139 digits because 6147 overran the stack.
 // The reduction buffer comes from the heap, not the frame: 1436 bytes of this function's 1488 byte frame on the DM42, 8224 on every other build. Argument reduction runs
 // inside the integrand of a plotted integral, so this frame sits under two engine frames.
