@@ -1,0 +1,43 @@
+@ Report revision 1, part A: solver, integrator and formula loaders for the RM sweep on the Display-Rounding build 5774eeb30.
+@ Encode with rejig into _scratch/rev1-sim/runS/solvers.p47. Driven by rev1_rmsweep.py.
+; Jaco Mostert  RM sweep solvers
+
+LBL 'FA'
+  # f(xx) = xx^2 - 2
+  MVAR 'xx'
+  RCL 'xx'
+  𝑥²
+  2
+  -
+  RTN
+
+LBL 'FB'
+  # f(xx) = xx^3 - xx - 1
+  MVAR 'xx'
+  RCL 'xx'
+  𝑥³
+  RCL 'xx'
+  -
+  1
+  -
+  RTN
+
+LBL 'FI'
+  # f(xx) = 1/xx
+  MVAR 'xx'
+  RCL 'xx'
+  1/𝑥
+  RTN
+
+LBL 'CS1'
+  # formula xx^2+1
+  'xx^2+1'
+  X.EDIT
+  RTN
+
+LBL 'CS2'
+  # formula xx^5-xx+1
+  'xx^5-xx+1'
+  X.EDIT
+  RTN
+END

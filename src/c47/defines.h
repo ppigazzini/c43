@@ -174,12 +174,12 @@
 
 //    Info 2026-08-03 00.109.04.00b
 //
-//       Pkg │ DIST    │ X.FN     │ FIN  │ EIGEN │ ELEC │ IR │ STRUC
-//      ─────┼─────────┼──────────┼──────┼───────┼──────┼──── ┼────
-//        1  │ all     │ no ellip │ fast │   ❌  │  ✅  │ ❌  │ ✅
-//        2  │ limB    │ full     │ slow │   ❌  │  ✅  │ ✅  │ 1
-//        3  │ limA    │ full     │ fast │   ✅  │  ✅  │ 1  │ 1
-//        4  │ none    │ no e-B-O │ slow │   ❌  │  ❌  │ ✅  │ ✅
+//       Pkg │ DIST    │ X.FN     │ FIN  │ EIGEN │ ELEC │ IR
+//      ─────┼─────────┼──────────┼──────┼───────┼──────┼────
+//        1  │ all     │ no ellip │ fast │   ❌  │  ✅  │ ❌
+//        2  │ limB    │ full     │ slow │   ❌  │  ❌  │ ✅
+//        3  │ limA    │ no ellip │ fast │   ✅  │  ✅  │ ❌
+//        4  │ none    │ no e-B-O │ slow │   ❌  │  ❌  │ ✅
 //
 //
 //      DIST   all      every distribution
@@ -191,7 +191,7 @@
 //             no e-B-O none of elliptic, Bessel, Orthogonal
 //      FIN    fast     financial funcs at full precision/speed
 //             slow     financial funcs available, but lower precision and slower
-//      EIGEN  ✅       EIGVAL + EIGVEC + POLY (est. > 16 digits) + MSQRT
+//      EIGEN  ✅       EIGVAL + EIGVEC (est. > 16 digits) + MSQRT
 //             ❌       none of the above
 //      ELEC   ✅       Star/Delta, Impedance, phase-sequence, parallel funcs
 //             ❌       none of the above
@@ -205,7 +205,7 @@
 // Package 3: Free flash: 11200
 // Package 4: Free flash: 73640
 
-  #if defined(DMCP_PACKAGE1)             // PACKAGE 1 (free 38416) // ALL DIST, Stripped ELLIPSE X.FN menu; NO EIGEN; ELEC; FAST FIN; NO IR PRINTING
+  #if defined(DMCP_PACKAGE1)             // PACKAGE 1 (free 1016) // ALL DIST, Stripped ELLIPSE X.FN menu; NO EIGEN; ELEC; FAST FIN; NO IR PRINTING
             #undef  OPTION_ELLIPTIC      // ✓ 13112 bytes // Without ELLIPTIC
     #define OPTION_BESSEL                // ☑  5000 bytes // Without X.FN BESSEL
     #define OPTION_ORTHO                 // ☑   504 bytes // Without X.FN ORTHO MENU
@@ -224,7 +224,7 @@
             #undef  OPTION_IR_PRINTING   // ✓ 10040 bytes // Remove IR printing for old hardware
   #endif // DMCP_PACKAGE1
 
-  #if defined(DMCP_PACKAGE2)             // PACKAGE 2 (free 10376 ☑) // Limited2 DIST; Full X.FN menu; NO EIGEN; NO ELEC; SLOW FIN; IR PRINTING
+  #if defined(DMCP_PACKAGE2)             // PACKAGE 2 (free 4624 ☑) // Limited2 DIST; Full X.FN menu; NO EIGEN; NO ELEC; SLOW FIN; IR PRINTING
     #define OPTION_ELLIPTIC              // ☑ 13192 bytes // Without ELLIPTIC
     #define OPTION_BESSEL                // ☑  4984 bytes // Without X.FN BESSEL
     #define OPTION_ORTHO                 // ☑   696 bytes // Without X.FN ORTHO MENU
@@ -267,7 +267,7 @@
             //  1    0       6240     26452   ELEC only
             //  1    1      15808     16884   both (ELEC+VECTOR share 3384)
 
-  #if defined(DMCP_PACKAGE4_NOOPT)       // PACKAGE 4 (free 73640) // Minimal, no math options included, IR PRINTING; FOR GITLAB PIPELINE COMPILE
+  #if defined(DMCP_PACKAGE4_NOOPT)       // PACKAGE 4 (free 30472) // Minimal, no math options included, IR PRINTING; FOR GITLAB PIPELINE COMPILE
             #undef  OPTION_ELLIPTIC      // ✓ 13112 bytes // Without ELLIPTIC
             #undef  OPTION_BESSEL        // ✓  4968 bytes // Without X.FN BESSEL
             #undef  OPTION_ORTHO         // ✓   656 bytes // Without X.FN ORTHO MENU
@@ -1756,6 +1756,8 @@ static inline uint8_t regCtoKS(const int16_t regC) {
 #define RM_DOWN                                    4
 #define RM_CEIL                                    5
 #define RM_FLOOR                                   6
+#define DRM_DFLT                          RM_HALF_UP
+#define RM_ENGINE                       RM_HALF_EVEN  // the mode an iterative engine runs its function at; the engine's result is stored once by RM
 
 // Calc mode 5 bits
 #define CM_NORMAL                                  0 // Normal operation
@@ -2002,9 +2004,15 @@ static inline uint8_t regCtoKS(const int16_t regC) {
 #define TI_GRFNT                                 151  // X prefixed
 #define TI_LPFCT                                 152  // X prefixed
 #define TI_DPFCT                                 153  // X prefixed
-#define TI_FINISH                                154
+#define TI_FIN_RESULT                            154
+#define TI_FIN_ROUNDING_MODE                     155  // X prefixed
+#define TI_FIN_ROUNDING_MODE_ONLY                156  // X line blanked
+#define TI_FINISH                                157
 
 #define SET_TI_TRUE_FALSE(condition)               do { temporaryInformation = TI_FALSE + (condition); } while(0) // TI_TRUE must be TI_FALSE + 1
+
+#define TI_DISPLAY_ROUNDING_MODE                 157  // X prefixed
+#define TI_DISPLAY_ROUNDING_MODE_ONLY            158  // X line blanked
 
 // Register browser mode
 #define RBR_GLOBAL                                 0 // Global registers are browsed
