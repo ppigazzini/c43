@@ -16,14 +16,14 @@ double \key{$\leftarrow$}    & \cmd{DROPx}   & Drop $X$ from the stack (when \fl
 long-press \key{$\leftarrow$} & \cmd{CLSTK}  & Clear the entire stack. \\
 long-press \key{$\leftarrow$} (NIM) & \cmd{CLN} & Clear the entry buffer. \\
 long-press \key{EXIT}        & \cmd{CLRMOD}  & Exit all menus, modes, fractions, \texttt{\#BASE}. \\
-long-press \key{XEQ}         & \cmdM{$\alpha$} & Open alpha entry. \\
+long-press \key{XEQ}         & \cmd{$\alpha$} & Open alpha entry. \\
 long-press \fkey{} (NM)      & \cmd{HOME}    & Open the \menu{HOME} menu (if \flag{KEY.LP}). \\
 long-press \gkey{} (NM)      & \cmd{MyMenu}  & Open the \menu{MyM} menu. \\
 triple-press \fkey{}/\gkey{} & \cmd{HOME} or \cmd{MyMenu} & Whichever of \flag{HOME\bsmash}, \flag{MyM\bsmash} is set. \\
 long-press \key{EXIT} (NM)   & \cmd{SNAP}    & Take a screenshot. \\
 \fkey{}+\key{CHS}            & \cmd{SNAP}    & DMCP screenshot shortcut. \\
-double-press soft-key (math) & f-shifted     & Equivalent to \fkey{} + soft-key. \\
-press-and-hold soft-key (math) & f-shifted, then g-shifted, then NOP & Cycle, release on the wanted state. \\
+double-press softkey (math) & f-shifted     & Equivalent to \fkey{} + softkey. \\
+press-and-hold softkey (math) & f-shifted, then g-shifted, then NOP & Cycle, release on the wanted state. \\
 \fkey{}+\key{ENTER} (AIM)    & \cmd{X.EDIT}  & Edit the current $X$-string. \\
 long-press \fkey{CASE UP} / \fkey{CASE DN} (AIM) & \cmd{CAPS} cycle & Walk a$\to$A$\to$symbols. \\
 \bottomrule
@@ -100,7 +100,7 @@ third page of \fkey{PREF}.
 \cmd{M.14}    & math-key long-press skips f and g \\
 \cmd{M.124}   & math-key long-press skips g \\
 \cmd{M.1234}  & math-key long-press cycles unshifted$\to$f$\to$g$\to$NOP \\
-\cmd{fg.GR}   & grey-style soft-key indicator bands \\
+\cmd{fg.GR}   & grey-style softkey indicator bands \\
 \cmd{fg.LIM}  & limited f/g highlighting \\
 \cmd{fg.FUL}  & full f/g highlighting (default) \\
 \cmd{g.2Tp}   & double-tap function keys for g-shift \\
@@ -119,10 +119,10 @@ unshifted $\to$ f-shifted $\to$ g-shifted $\to$ NOP
 \end{quote}
 
 Release on the desired state. The currently-selected state is shown
-in the top-left of the screen. \cmd{NOP} is a safe ``release without
-firing anything'' state if you started a long-press by accident.
+in the top-left of the screen. \cmd{NOP} is a safe \enquote{release without
+firing anything} state if you started a long-press by accident.
 
-The same logic applies to the soft-keys (\flag{F.1234}, etc.) and to
+The same logic applies to the softkeys (\flag{F.1234}, etc.) and to
 the \key{$\leftarrow$} key (whose long-press cycle is
 \cmd{CLX}~$\to$~\cmd{CLSTK}~$\to$~\cmd{EDIT}~$\to$~\cmd{NOP}).
 
@@ -132,7 +132,7 @@ With \flag{M.14} set, math-key long-press skips the f and g
 shifts --- with two exceptions designed to keep the HP-41C feel:
 
 \begin{itemize}[leftmargin=*,nosep]
-\item Long-press on \key{XEQ} cycles \cmd{XEQ}~--~\cmdM{$\alpha$}~--~\cmd{NOP}
+\item Long-press on \key{XEQ} cycles \cmd{XEQ}~--~\cmd{$\alpha$}~--~\cmd{NOP}
 (quick access to alpha entry).
 \item Long-press on \key{DRG} cycles \cmd{DRG}~--~\cmd{USER}~--~\cmd{NOP}
 (quick access to USER mode).
@@ -160,7 +160,7 @@ Some keys have specific double-press meanings:
 \item \key{.}\,\key{.} (in a number entry): improper-fraction
 shortcut. \texttt{13..16} enters the fraction $13/16$ directly.
 \item \key{.}\,\key{.} (rare): used in \cmd{GTO}\,.. to mean
-``end of program memory''.
+\enquote{end of program memory}.
 \end{itemize}
 
 \section{Triple-press}

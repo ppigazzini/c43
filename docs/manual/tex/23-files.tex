@@ -39,13 +39,13 @@ The on-board FAT stores:
 \begin{itemize}[leftmargin=*,nosep]
 \item firmware images during the update process
    (\texttt{*.pgm}, \texttt{*.qspi.bin});
-\item BMP-formatted ``OFF mode'' images that paint on screen when
+\item BMP-formatted \enquote{OFF mode} images that paint on screen when
    the unit is switched off (a personalisation);
 \item state files (\texttt{*.s47}) and program files
    (\texttt{*.p47}, \texttt{*.p47u}, \texttt{*.txt});
 \item screenshots from \cmd{SNAP} (\texttt{SCREENS/*});
 \item TSV data files from \cmd{SAVEAUT} and printer
-   ``print-to-file'' (\texttt{DATA/*.TSV});
+   \enquote{print-to-file} (\texttt{DATA/*.TSV});
 \item data interchange files from \cmd{EXPreg}
     and for incoming \cmd{IMPORTr} (\texttt{DATA/*.d47}).
 \end{itemize}
@@ -124,14 +124,32 @@ The R47 is able to export data of any type to a text based file
 where it can be processed on a PC, such as being read by a
 user program or imported to a spreadsheet.
 
-The export command is \cmd{EXPreg} (\menuati{I/O}{I/O.2}{F1}).  It prompts for which
-register is to be exported and then which file name is the target.
+Eight verbs write such a file and a ninth loads it back, all of them on
+page~2 of \menu{I/O}: the register exports and the import on the
+unshifted row, the three flag exports on the \fkey{} row. Each prompts
+for a file name; those that take an operand prompt for it first.
 
-The R47 can also import data of the same format.  The import command is
-\cmd{IMPORTr}, also in \menu{I/O}.  % exact position: \menuati{I/O}{I/O.2}{F6}
-It prompts for the file name; the file itself names the destination of
-each register it carries, so an import restores to the registers and
-variables it was written from.
+\begin{tabularx}{\textwidth}{llX}
+\toprule
+\textbf{Key} & \textbf{Where} & \textbf{What it writes} \\
+\midrule
+\cmd{EXPreg}  & \menuati{I/O}{I/O.2}{F1}   & one register or named variable, named by its operand \\
+\cmd{EXPstk}  & \menuati{I/O}{I/O.2}{F2}   & the stack registers, four of them or eight \\
+\cmd{EXPltr}  & \menuati{I/O}{I/O.2}{F3}   & the lettered registers, \R{X} to \R{W} \\
+\cmd{EXPnrg}  & \menuati{I/O}{I/O.2}{F4}   & a count $n$, 1 to 126: \R{00} to \R{$n-1$} \\
+\cmd{EXPxfnx} & \menuati{I/O}{I/O.2}{F5}   & the XFN register $X$, at its extended precision \\
+\cmd{EXPFLn}  & \menuati{I/O}{I/O.2}{f F1} & a count $n$, 1 to 112: global flags 00 to $n-1$ \\
+\cmd{EXPLFLn} & \menuati{I/O}{I/O.2}{f F2} & a count $n$, 1 to 32: local flags .00 to .$n-1$ of the open program \\
+\cmd{EXPSFL}  & \menuati{I/O}{I/O.2}{f F3} & the system flags that have a catalogue name; one without a name is omitted \\
+\midrule
+\cmd{IMPORTr} & \menuati{I/O}{I/O.2}{F6}   & loads a data file, whatever sections it contains \\
+\bottomrule
+\end{tabularx}
+
+\noindent A file names the destination of everything in it, so an
+import restores to the registers, variables and flags it was written
+from. One file can contain both a register section and a flag section;
+\refan{0025} gives the layout of each.
 
 All data types are supported, including long integers, real or complex matrices,
 complex numbers, and timestamps.  The rules for representing each data type
@@ -154,8 +172,9 @@ dropped on save.
 \section{Serial I/O}
 
 The R47 has a UART pin available on the hardware connector (DM42n).
-Setting \flag{RUNIO} engages the serial subsystem; the
-\ann{$\updownarrow$} status-bar icon (\flag{SBser}) confirms.
+The status bar reserves a zone for it, \flag{SBser}, which shows the
+\ann{$\updownarrow$} icon while serial I/O is active. No flag and no
+command in the current firmware engages a serial subsystem.
 
 \section{IR printer}
 
@@ -181,23 +200,23 @@ printers; 48-character lines and 384-pixel resolution. Set with
 \end{description}
 
 The Martel printers are advertised as 82240-compatible but do not
-implement the rare 0x04 ``leave print head at right'' control code
-(they print it as ``$\frac{1}{4}$'' instead). This matters for raw
+implement the rare 0x04 \enquote{leave print head at right} control code
+(they print it as \enquote{$\frac{1}{4}$} instead). This matters for raw
 control sequences but not for normal C47/R47 output.
 
 \subsection{The \cmd{PRINT} menu}
 
-Two pages of soft keys. Page 1: mode selection (\cmd{MAN},
+Two pages of softkeys. Page 1: mode selection (\cmd{MAN},
 \cmd{NORM}, \cmd{TRACE}, \cmd{⎙TRACE}); printer on/off
 (\cmd{⎙ON} / \cmd{⎙OFF}); raw character
 output (\cmd{⎙\#}, \cmd{⎙CHAR},
 \cmd{⎙LIST}); register dumps
 (\cmd{⎙ADV}, \cmd{⎙STK},
 \cmd{⎙x}, \cmd{⎙r},
-\cmdM{⎙$\alpha$}, \cmd{⎙PROG}). Page 2:
+\cmd{⎙$\alpha$}, \cmd{⎙PROG}). Page 2:
 \cmd{⎙XFN}, \cmd{⎙ALLr},
 \cmd{⎙WIDTH}, \cmd{⎙LCD},
-\cmdM{⎙$\Sigma$}, \cmd{⎙xy},
+\cmd{⎙$\Sigma$}, \cmd{⎙xy},
 \cmd{⎙REGS}, \cmd{⎙TAB},
 \cmd{⎙USER}.
 
@@ -217,8 +236,8 @@ Four flags govern what happens when you press a print verb:
 \midrule
 \cmd{⎙NORM} (flag 16 on HP-42S)  & set $\Rightarrow$ normal print mode \\
 \cmd{⎙TRACE} (flag 15)           & set $\Rightarrow$ trace print mode \\
-\cmd{⎙EN} (21)     & ``Printer Enable'' --- programs honour print verbs \\
-\cmd{⎙ACT} (55)   & ``Printer Active'' --- only set/cleared by \cmd{⎙ON} / \cmd{⎙OFF} \\
+\cmd{⎙EN} (21)     & \enquote{Printer Enable} --- programs honour print verbs \\
+\cmd{⎙ACT} (55)   & \enquote{Printer Active} --- only set/cleared by \cmd{⎙ON} / \cmd{⎙OFF} \\
 \bottomrule
 \end{tabularx}
 
@@ -236,7 +255,7 @@ set     & set     & Trace with stack (full stack printed each step) \\
 \end{tabular}
 \end{center}
 
-The \cmd{MAN}, \cmd{NORM}, \cmd{TRACE}, \cmd{⎙TRACE} soft keys are
+The \cmd{MAN}, \cmd{NORM}, \cmd{TRACE}, \cmd{⎙TRACE} softkeys are
 the convenient way to set these two flags together.
 
 \subsection*{When does a print verb actually print?}
@@ -251,7 +270,7 @@ For ordinary \cmd{⎙x}, \cmd{⎙r},
 \cmd{⎙ACT} & \cmd{⎙EN} & MAN & NORM & TRACE & MAN & NORM & TRACE \\
 \midrule
 clear & clear & --   & --   & --   & ign. & ign. & ign. \\
-clear & set   & --   & --   & --   & \multicolumn{3}{c}{stop with ``Printing Is Disabled''} \\
+clear & set   & --   & --   & --   & \multicolumn{3}{c}{stop with \msg{Printing Is Disabled}} \\
 set   & clear & print & print & print & ign. & ign. & ign. \\
 set   & set   & print & print & print & print & print & print \\
 \bottomrule
@@ -279,7 +298,7 @@ trailing \texttt{***} marker.
 two-column row. Numbers only, max 11 chars per column.
 \item[\cmd{⎙r}] Print a named register/variable,
 labelled with its name.
-\item[\cmdM{⎙$\alpha$}] Print a string register as text
+\item[\cmd{⎙$\alpha$}] Print a string register as text
 left-justified (no quotes, no label).
 \item[\cmd{⎙STK}] Print the stack registers (T, Z, Y, X
 or D, C, B, A, T, Z, Y, X with SSIZE8).
@@ -288,11 +307,11 @@ R00--R99) plus any currently allocated locals.
 \item[\cmd{⎙REGS}] Range of data registers from the
 \texttt{sss.nn} value in X (start $sss$, count $nn$). e.g.\ 10.08 in X
 prints R10--R17.
-\item[\cmdM{⎙$\Sigma$}] All statistics summation
+\item[\cmd{⎙$\Sigma$}] All statistics summation
 registers ($n$, $\Sigma x$, $\Sigma y$, $\Sigma x^2$, $\Sigma xy$,
 $\Sigma\ln x$, $\Sigma\ln y$ and the cross terms used for regression).
 \item[\cmd{⎙XFN}] Print X, Y, Z as a triple
-(``XFN-number'' format used by certain reports).
+(\enquote{XFN-number} format used by certain reports).
 \item[\cmd{⎙LCD}] Full graphic copy of the display
 (Martel) or the stack area only (HP-82240, due to resolution).
 \item[\cmd{⎙PROG}] Print one program (prompted by
@@ -334,7 +353,7 @@ degree/radian/grad/DMS/multPi suffixes follow display conventions.
 \item[Time, date] Match the on-display format (DMY, MDY, YMD;
 \texttt{HH:MM:SS.dec}).
 \item[String] Quoted form via \cmd{⎙r} (with the
-register label); unquoted via \cmdM{⎙$\alpha$}.
+register label); unquoted via \cmd{⎙$\alpha$}.
 \item[Matrix] HP-42S layout: \texttt{[~$m \times n$~Matrix~]} header
 followed by element list row by row. Complex matrices show
 \texttt{[~$m \times n$~Cpx~Matrix~]}.
@@ -354,7 +373,7 @@ interface used by HP-82240 emulators:
 \item Christoph Giesselink's
 \href{https://hp.giesselink.com/hp82240b.htm}{HP82240B simulator}
 on Windows.
-Enable ``Graphic'' to get a second window that mirrors what would
+Enable \enquote{Graphic} to get a second window that mirrors what would
 print on the physical paper (the text-only window only shows
 characters from the printer font, not graphic glyphs).
 \item Pascal Meheut's
@@ -374,6 +393,6 @@ The system clock lives in DMCP, not in the R47/C47 firmware. Reach
 the DMCP date/time setter via the \texttt{5.~Settings} item of the
 DMCP menu (\menuat{PREF}{F1} \cmd{DMCP} \texttt{5}).
 
-The R47 reads the clock through \cmdM{Time$\to$ℸ},
-\cmdM{Date$\to$ⅅ}, and \cmd{TICKS} (a millisecond counter).
+The R47 reads the clock through \cmd{Time$\to$ℸ},
+\cmd{Date$\to$ⅅ}, and \cmd{TICKS\#} (a millisecond counter).
 \cmd{SETTIM} and \cmd{SETDAT} set them programmatically.

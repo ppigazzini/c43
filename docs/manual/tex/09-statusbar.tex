@@ -3,10 +3,10 @@
 % =============================================================================
 
 The top line of the display is the status bar. It is divided into
-small zones, each controlled by a master ``\flag{SB\textit{xxx}}''
+small zones, each controlled by a master \enquote{\flag{SB\textit{xxx}}}
 flag that decides whether the annunciator is shown at all, plus the
 underlying mode flag that decides \emph{what} is shown. Disabling an
-\flag{SB} flag silences the corresponding annunciator entirely;
+\flag{SB\textit{xxx}} flag silences the corresponding annunciator entirely;
 disabling the underlying flag may simply change which symbol appears.
 
 \begin{figure}[ht]
@@ -68,7 +68,7 @@ I/O, USER, battery, USB, shift state.
 \ann{END} / \ann{BEG} & \flag{SBtvm} & TVM end-/begin-payments mode (\flag{ENDPMT}). \\
 \ann{8} / \ann{4} & \flag{SBss} & Stack size (\flag{SSIZE8}); inverted means classical RPN. \\
 \ann{$\circlearrowright$} & \flag{SBstw} & Stopwatch running. \\
-\ann{⎙} (printer) & \flag{SBprn} & Printing active (\flag{PRINTS}). \\
+\ann{⎙} (printer) & \flag{SBprn} & Printing active (\flag{PRNTR}). \\
 \ann{$\updownarrow$} & \flag{SBser} & Serial I/O active. \\
 \ann{f} / \ann{g} & \flag{SBshfR} & Shift state, displayed left or right of the bar. \\
 \ann{USER} & --- & USER-mode keymap is active. \\
@@ -105,8 +105,8 @@ several times to return.
 \section{Temporary information}
 
 A second informational area, just below the status bar in the
-top-left corner of the stack zone, shows transient ``what just
-happened'' notes: \texttt{CLSTK}, \texttt{Norml: PDF}, the long-press
+top-left corner of the stack zone, shows transient \enquote{what just
+happened} notes: \texttt{CLSTK}, \texttt{Norml: PDF}, the long-press
 key feedback, etc. These are TIs (Temporary Information) and clear on
 the next operation. They are not part of the status bar proper.
 

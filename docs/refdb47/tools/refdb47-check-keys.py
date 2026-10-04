@@ -164,8 +164,21 @@ _TEX_RE = re.compile("|".join(re.escape(k) for k in
                      + r"(?![A-Za-z])")
 
 
+# \bm{i} sets the imaginary unit bold. The weight is a typesetting
+# choice, the letter is the legend, so the body is what gets looked up.
+_BM_RE = re.compile(r"\\bm\{([^{}]*)\}")
+
+
+# `_\odot` is the subscript sun, STD_SUB_SUN in fonts.h, a glyph of its
+# own at U+229A. The full-size ⊙ is STD_SUN at U+2299, a different
+# character, so the subscript has to be read as the one the bezel shows.
+_SUBSUN_RE = re.compile(r"_\{?\\odot\}?")
+
+
 def normalise(arg: str) -> str:
     """Rewrite a TeX-typeset legend into the spelling refdb47 uses."""
+    arg = _SUBSUN_RE.sub("⊚", arg)
+    arg = _BM_RE.sub(lambda m: m.group(1), arg)
     arg = _SUP_RE.sub(lambda m: _SUPERSCRIPT[m.group(1)], arg)
     arg = _TEX_RE.sub(lambda m: _TEX_TO_LEGEND[m.group(0)], arg)
     arg = arg.replace("$", "").strip()
@@ -198,11 +211,32 @@ def legends(kbd_tsv: Path) -> dict[tuple[str, str], set[str]]:
 _ALLOW_RE = re.compile(r"%\s*keys-ok\b")
 
 
-def scan(tex: Path) -> list[tuple[int, str, str]]:
-    out: list[tuple[int, str, str]] = []
+def comment_from(line: str) -> int:
+    """Index of the LaTeX comment on this line, or ``len(line)``.
+
+    A ``%`` opens a comment unless a backslash escapes it, and ``\\``
+    is a line break rather than an escape, so the scan tracks the
+    backslash itself. Source inside a comment is source the document
+    does not typeset: a name there is reported, never failed on.
+    """
+    i = 0
+    while i < len(line):
+        c = line[i]
+        if c == "\\":
+            i += 2
+            continue
+        if c == "%":
+            return i
+        i += 1
+    return len(line)
+
+
+def scan(tex: Path) -> list[tuple[int, str, str, bool]]:
+    out: list[tuple[int, str, str, bool]] = []
     for lineno, line in enumerate(tex.read_text(encoding="utf-8").splitlines(), 1):
         if _ALLOW_RE.search(line):
             continue
+        cut = comment_from(line)
         pos = 0
         while (m := _KEY_RE.search(line, pos)) is not None:
             braced = _read_braced(line, m.end() - 1)
@@ -211,7 +245,7 @@ def scan(tex: Path) -> list[tuple[int, str, str]]:
                 continue
             arg, after = braced
             if arg.strip():
-                out.append((lineno, m.group(1), arg))
+                out.append((lineno, m.group(1), arg, m.start() >= cut))
             pos = after
     return out
 
@@ -247,10 +281,14 @@ def main(argv: list[str] | None = None) -> int:
                   if ln.strip() and not ln.startswith("#")}
 
     wrong = c47only = unknown = checked = 0
+    commented_hits: list[tuple[str, int, str, str]] = []
     fam = args.family
     for name in args.tex:
         path = Path(name)
-        for lineno, macro, raw in scan(path):
+        for lineno, macro, raw, commented in scan(path):
+            if commented:
+                commented_hits.append((str(path), lineno, macro, raw))
+                continue
             checked += 1
             want = _LAYER[macro]
             arg = normalise(raw)
@@ -278,7 +316,15 @@ def main(argv: list[str] | None = None) -> int:
                 unknown += 1
                 print(f"UNKNOWN  {path}:{lineno}  \\{macro}{shown}")
 
-    print(f"STATS  checked {checked} legends, {wrong} wrong-shift, "
+    if commented_hits:
+        print(f"\n# COMMENTED — inside a LaTeX comment, reported and not "
+              f"failed on ({len(commented_hits)}):")
+        for f, ln, macro, raw in commented_hits[:20]:
+            print(f"  {f}:{ln}  \\{macro}{{{raw}}}")
+        if len(commented_hits) > 20:
+            print(f"  ... and {len(commented_hits) - 20} more")
+    print(f"STATS  checked {checked} legends, {len(commented_hits)} commented, "
+          f"{wrong} wrong-shift, "
           f"{c47only} {fam}-absent" + (f", {unknown} unknown" if args.strict else ""))
     return 1 if (wrong or c47only or unknown) else 0
 

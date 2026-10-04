@@ -50,7 +50,7 @@ which carry their identity.
 \item Variables (\cmd{CAT.VARS}).
 \item Single characters (in alpha-mode assignment).
 \item Special keywords: \cmd{NOP}, \cmd{HOME}, \cmd{MyMenu},
-\cmd{P.FN}, \cmdM{$\alpha$}, \cmd{USER}, \cmd{UP}, \cmd{DOWN},
+\cmd{P.FN}, \cmd{$\alpha$}, \cmd{USER}, \cmd{UP}, \cmd{DOWN},
 \cmd{BKSPC}, \cmd{EXIT}, \cmd{ENTER}, \cmd{f/g}.
 \end{itemize}
 
@@ -82,6 +82,19 @@ links to the built-in programmer-function pages \menu{P.FN1},
 \menu{P.FN2}, and \menu{P.FN3}.
 \end{itemize}
 
+\paragraph{\texttt{HOME} and \texttt{CUST} on the R47 faceplate.}
+The R47 prints \texttt{HOME} above the \texttt{f} key and
+\texttt{CUST} above the \texttt{g} key. Only the first of the two
+names a menu. \texttt{CUST} names nothing in the firmware: it marks
+the position as customisable, and what a long press of \gkey{} opens
+there is \cmd{MyMenu} until you change it. Either destination can be
+reassigned, and the \enquote{blank key} layouts
+(\autoref{ch:custom}) rearrange the pair again. The wording differs
+between the two keys because the faceplate was settled before both
+shift keys became equally configurable, so treat \texttt{CUST} as a
+reminder that the position is yours to define rather than as the name
+of a menu.
+
 \flag{HOMEb} and \flag{MyMb} are mutually exclusive (only one of the
 two can be the menu shown when all others are dismissed); the same is
 true of the triple-shift shortcuts \flag{HOME$\bsmash$} /
@@ -89,7 +102,7 @@ true of the triple-shift shortcuts \flag{HOME$\bsmash$} /
 
 \subsection{The ten built-in MyMenu ribbons}
 
-The \menu{RIBBONS} menu (\gkey{KEYS} \cmdmenu{RIBBONS}) packages
+The \menu{RIBBONS} menu (\gkey{KEYS} \rmenu{RIBBONS}) packages
 common task-specific MyMenu loadouts. They are starting points: load
 one, then customise from there with \cmdmenu{ASN}. Page 1 holds the
 six everyday ribbons; page 2 adds four fuller "+" variants for the
@@ -97,7 +110,7 @@ financial, save/load, C47, and R47 sets.
 
 \begin{description}[style=nextline]
 \item[\cmd{M.CPX}] Functions for working with complex numbers
-(\cmd{COMPLEX}, \cmdM{$\to$RECT}, \cmdM{$\to$POLAR}, $\Re$, $\Im$,
+(\cmd{COMPLEX}, \cmd{$\to$RECT}, \cmd{$\to$POLAR}, $\Re$, $\Im$,
 \cmd{CONJ}).
 \item[\cmd{M.ENG}] Engineering shortcuts: the \menu{CPX} and
 \menu{MATX} menus, \cmd{$\pi$}, \cmd{ⅈ} (the i/j-shift key), and the
@@ -111,13 +124,13 @@ inconvenient shift, surfaced unshifted in MyMenu.
 \item[\cmd{M.R47}] The R47-keyboard equivalent: surfaces the
 analogous functions for the R47 layout.
 \item[\cmd{M.FIN+}] A denser percentage/TVM toolkit: \cmd{\%+MG},
-\cmd{\%T}, \cmd{\%}, \cmdM{$\Delta$\%}, and the \menu{TVM} and
+\cmd{\%T}, \cmd{\%}, \cmd{$\Delta$\%}, and the \menu{TVM} and
 \menu{FIN} menus.
 \item[\cmd{M.SAV+}] State management focused on program files:
 \cmd{DMCP}, \cmd{ActUSB}, \cmd{WRITEP}, \cmd{READP}, \cmd{SAVEST},
 \cmd{LOADST}.
 \item[\cmd{M.C47+}] A second C47 ribbon page: \cmd{DRG}, \cmd{DSP},
-\cmd{dℤ.0}, \cmd{FF}, \cmdM{R$\uparrow$}, \cmd{x!}.
+\cmd{dℤ.0}, \cmd{FF}, \cmd{R$\uparrow$}, \cmd{x!}.
 \item[\cmd{M.R47+}] A second R47 ribbon page: \cmd{STOPW}, \cmd{DSP},
 \cmd{dℤ.0}, \cmd{FF}, and the \menu{LOOP} and \menu{TEST} menus.
 \end{description}
@@ -131,7 +144,7 @@ swap the bottom row's mood when you change tasks.
 
 \paragraph{New menu.} \gkey{ASN} \fkey{USER}, then spell a name,
 \key{ENTER}. The new (empty) menu is created. Open it via
-\fkey{CAT} \cmd{MENUS}, navigate to the name, and press a soft-key.
+\fkey{CAT} \cmd{MENUS}, navigate to the name, and press a softkey.
 Then \gkey{ASN} again to populate.
 
 \paragraph{Add an item.} Open the target menu. \gkey{ASN}, pick the
@@ -155,7 +168,7 @@ pick the menu, confirm. Pre-defined menus are write-protected.
 \paragraph{Note on label discrepancies.} When you assign an item from
 a pre-existing menu to your custom menu, the menu label and the
 underlying function name may differ. For example, the \cmd{DISP}
-sub-menu \cmdmenu{RADIX} contains an item labelled \cmdmenu{PER.} that, when
+sub-menu \rmenu{RADIX} contains an item labelled \cmdmenu{PER.} that, when
 pressed, shows \cmd{RPER.} in the top-left of the screen --- that is
 the actual function name in the catalog. Labels are constrained by
 soft-button width; full names live in \cmd{CAT.FCNS}.
@@ -164,13 +177,13 @@ soft-button width; full names live in \cmd{CAT.FCNS}.
 
 A small number of keys can carry alternative \emph{normal-mode}
 assignments alongside their USER-mode ones --- most notably the
-\key{$\Sigma$+} key, which can be re-bound to toggle fraction modes,  % keys-ok: C47 legend; the R47 analogue is the blank key, see 18-userassign
+\key{$\Sigma+$} key, which can be re-bound to toggle fraction modes,  % keys-ok: C47 legend; the R47 analogue is the blank key, see 18-userassign
 or to open a different menu. The \menu{▢Σ+KEY} sub-menu of
-\menu{KEYS} (\gkey{KEYS} \cmdmenu{▢Σ+KEY}) lists the available
+\menu{KEYS} (\gkey{KEYS} \rmenu{▢Σ+KEY}) lists the available
 targets: \cmd{⇢Σ+} (restore the statistics-add default), \cmd{⇢USER}
 (make it a USER-mode toggle), \cmd{⇢α}, \cmd{⇢SNAP}, \cmd{⇢STPW},
 and a few others. After any such assignment, the original
-\key{$\Sigma$+} (statistics-add) is still reachable through  % keys-ok: C47 legend; the R47 analogue is the blank key, see 18-userassign
+\key{$\Sigma+$} (statistics-add) is still reachable through  % keys-ok: C47 legend; the R47 analogue is the blank key, see 18-userassign
 \menuat{STAT}{F1}.
 
 \section{The \cmd{KEYMAP} browser}
@@ -186,7 +199,7 @@ unshifted, f-shifted, and g-shifted layers.
 
 Suppose you frequently convert between Celsius and Fahrenheit. Both
 directions are already built in --- \cmdmenu{°C→°F} and
-\cmdmenu{°F→°C} sit in \cmd{CONV} \cmdmenu{Temp:} --- so the work is
+\cmdmenu{°F→°C} sit in \cmd{CONV} \rmenu{Temp:} --- so the work is
 not writing the arithmetic but putting those two keys where one press
 reaches them. Build a menu of your own:
 
@@ -197,7 +210,7 @@ reaches them. Build a menu of your own:
 \item Open via \fkey{CAT} \cmd{MENUS}, navigate to \texttt{tempK},
 press its soft-button (the menu opens, empty).
 \item Open the \texttt{tempK} menu, \gkey{ASN}, navigate to
-\cmd{CONV} \cmdmenu{Temp:} \cmdmenu{°C→°F}, press \key{F1};
+\cmd{CONV} \rmenu{Temp:} \cmdmenu{°C→°F}, press \key{F1};
 \gkey{ASN}, navigate to \cmdmenu{°F→°C}, press \key{F2}.
 \item \cmd{SAVEAUT}.
 \end{enumerate}
@@ -214,7 +227,7 @@ of the same quantity which are \emph{not} partners behave
 differently: put \cmdmenu{°C→K} on \key{F3} and \cmdmenu{°R→K} on
 \key{F4} and the calculator merges them into one $\leftrightarrow$
 pair bridging Celsius and Rankine --- a combination
-\cmdmenu{Temp:} itself does not offer. It does this automatically,
+\rmenu{Temp:} itself does not offer. It does this automatically,
 and there is no setting to decline it
 (\autoref{sec:custom-conv-pairs}). Welcome when you wanted the
 bridge; in the way when you wanted two separate one-way keys.
@@ -253,7 +266,7 @@ LBL ‘↓UNIT’ 1.E3 ÷ RTN
 \end{rpncode}
 (\texttt{$\to$UNIT} sets engineering-unit display mode 4;
 \texttt{$\uparrow$UNIT} and \texttt{$\downarrow$UNIT} scale by $10^3$.
-The arrows \cmdM{$\uparrow$} and \cmdM{$\downarrow$} are on the second
+The arrows \cmd{$\uparrow$} and \cmd{$\downarrow$} are on the second
 page of the \texttt{$\alpha$Misc} catalog.)
 
 \textbf{Step 2 --- assign to keys.}
@@ -285,17 +298,17 @@ TESTMNU now holds the three programs in its primary row.
 \begin{quote}\ttfamily
 ASN f CAT MENUS T TESTMNU long\_press\_on\_Yellow\_Shift
 \end{quote}
-(The ``destination key'' for the assignment is the long-press
+(The \enquote{destination key} for the assignment is the long-press
 gesture, captured by performing the long press during the
 \cmdmenu{ASN} sequence.) Now in USER mode a long press on the yellow
 shift key opens TESTMNU directly --- replacing the default \cmd{HOME}
 target for that gesture. Verify in \cmd{KEYMAP}'s g-shift plane.
 \end{example}
 
-\section{Customising the \key{$\Sigma$+} key (C47) or Blank key (R47)}  % keys-ok: C47 legend; the R47 analogue is the blank key, see 18-userassign
+\section{Customising the \key{$\Sigma+$} key (C47) or Blank key (R47)}  % keys-ok: C47 legend; the R47 analogue is the blank key, see 18-userassign
 
-The C47 \key{$\Sigma$+} key can be re-bound in \emph{normal} mode  % keys-ok: C47 legend; the R47 analogue is the blank key, see 18-userassign
-via \menu{KEYS} $>$ \cmdmenu{▢Σ+KEY}. Picking \cmd{⇢USER}
+The C47 \key{$\Sigma+$} key can be re-bound in \emph{normal} mode  % keys-ok: C47 legend; the R47 analogue is the blank key, see 18-userassign
+via \menu{KEYS} $>$ \rmenu{▢Σ+KEY}. Picking \cmd{⇢USER}
 makes the key a USER-mode toggle:
 
 \begin{quote}\ttfamily
@@ -303,24 +316,24 @@ KEYS $>$ $\Sigma$+ KEY $>$ ⇢USER       ; toggle in normal mode \\
 ($\Sigma$+ key now opens USER mode) \\
 ASN f $\alpha$ 'USER' ENTER $\Sigma$+     ; in USER mode, also toggle USER off
 \end{quote}
-The \key{$\Sigma$+} key now toggles USER mode in both directions.  % keys-ok: C47 legend; the R47 analogue is the blank key, see 18-userassign
+The \key{$\Sigma+$} key now toggles USER mode in both directions.  % keys-ok: C47 legend; the R47 analogue is the blank key, see 18-userassign
 The default statistics-add function remains reachable from
 \menuat{STAT}{F1}.
 
 For a custom menu shortcut, the same idea: in USER mode assign
-\texttt{TESTMNU} to \key{$\Sigma$+} with \cmdM{ASN f CAT MENUS T  % keys-ok: C47 legend; the R47 analogue is the blank key, see 18-userassign
+\texttt{TESTMNU} to \key{$\Sigma+$} with \cmd{ASN f CAT MENUS T  % keys-ok: C47 legend; the R47 analogue is the blank key, see 18-userassign
 TESTMNU $\Sigma$+}, then transfer the assignment to normal mode with
-\menu{KEYS} $>$ \cmdmenu{▢Σ+KEY} $>$ \cmdM{U$\to$N}. To restore
+\menu{KEYS} $>$ \rmenu{▢Σ+KEY} $>$ \cmd{U$\to$N}. To restore
 the default, \menu{KEYS} $>$ \cmd{RESETS} $>$ \cmd{KEYS.R}, or
-\menu{KEYS} $>$ \cmdmenu{▢Σ+KEY} $>$ \cmd{⇢$\Sigma$+}.
+\menu{KEYS} $>$ \rmenu{▢Σ+KEY} $>$ \cmd{⇢$\Sigma$+}.
 
 On the R47, the analogous customisation targets the \emph{Blank
 key} --- whichever of the two physical shift keys has been demoted
 from f/g duty to a programmable primary key. Configure shift-key
-roles in \menu{KEYS}: pick a row from \cmd{f g} / \cmdM{\_f\^g~▢}
-/ \cmdM{▢~\_f\^g} to designate one shift as the dual-shift
+roles in \menu{KEYS}: pick a row from \cmd{f g} / \cmd{\_f\^g~▢}
+/ \cmd{▢~\_f\^g} to designate one shift as the dual-shift
 (combined f/g via single/double press) and the other as the Blank.
-Then assign with \cmd{▢ KEY} similarly to the \cmdmenu{▢Σ+KEY}
+Then assign with \cmd{▢ KEY} similarly to the \rmenu{▢Σ+KEY}
 flow above.
 
 \section{Resetting USER mode}

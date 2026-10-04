@@ -73,7 +73,7 @@ The point of replaying the keystrokes is that three of them were wrong, and none
 have produced an error message:
 
 1. **The paging key.** The note said `↓` to reach page 2 of `X.FN`. Paging wraps, so `↓` goes to
-   page 3 and the following `g` soft key presses nothing.
+   page 3 and the following `g` softkey presses nothing.
 2. **The second and third `MVAR`.** Repeating `P.FN1`, `P.FN2`, `MVAR` for each variable is wrong:
    after the first one the menu is already on `P.FN2`, so the repeat lands on `RTN` and then enters a
    stray alpha literal. `EllE` came out as ten steps with `RTN` at 0003.
@@ -119,4 +119,4 @@ telling the reader to set `FIX 5`. The display shows `1.050 50`.
 32 EXIT        33 0        34 .         35 R/S      36 plus [space]
 ```
 
-`press @f` and `press @g` set the pending shift; `press F1`..`press F6` press the soft keys.
+`press @f` and `press @g` set the pending shift; `press F1`..`press F6` press the softkeys.

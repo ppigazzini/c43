@@ -8,12 +8,12 @@
 %
 % twice, so the table of contents, the page count and the cross references settle.
 
-\documentclass[canadian]{article}
+\documentclass[british]{article}
 \usepackage{c47appnote}
 
 \notenumber{031}
 \noteshorttitle{Algebraic Numbers}
-\notedate{2026-08-27}
+\notedate{2026-09-18}
 \notetitle{Algebraic Number Identification}
 
 % The two key names use glyphs, so they are spelt once here.
@@ -91,6 +91,8 @@
     \revision{0.9}{2026-08-27}{DE. The working material moves to \file{TechnicalNote.ltx} beside
         the source, per Jaco's proposal; the note points at it.  The PARI/GP citation named for
         \texttt{algdep} alone, which is the entry that carries it.}
+    \revision{0.10}{2026-09-18}{RA. Two quotations move to logical (British) quoting,
+        the C47 docs' convention.}
 \end{revisions}
 
 \section{What the Commands Compute}
@@ -186,7 +188,7 @@
     34 digits available, which leaves less than the 8 digit margin.  The engine refuses it, and that
     refusal is correct rather than a shortcoming: at 34 digits there is not enough evidence to
     separate that relation from a coincidence.  The test suite asserts the refusal (case
-    \texttt{FARG=3}), so that a future change which starts ``finding'' it is caught.
+    \texttt{FARG=3}), so that a future change which starts \enquote{finding} it is caught.
 
     Raising the degree limit does not help.  The limit is the number of digits in the input, and no
     amount of internal precision manufactures information the input never had.
@@ -284,7 +286,7 @@
 \section{What the Margin Means}
 \label{margin}
 
-    The margin in Y answers the question ``how much better than chance is this?''  30 is
+    The margin in Y answers the question \enquote{how much better than chance is this?}  30 is
     convincing.  9 is not.
 
     The engine compares two quantities.  The first is the residual: how close the candidate

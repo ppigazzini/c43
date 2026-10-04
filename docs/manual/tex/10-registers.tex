@@ -18,7 +18,7 @@ demand (typically up to ${\sim}1\,000$ user variables coexist).
 \caption{Lettered registers and their numerical aliases.}
 \label{tab:letteredregs}
 \small
-\begin{tabular}{@{}lll@{}}
+\begin{tabularx}{\textwidth}{@{}llX@{}}
 \toprule
 \textbf{Letter} & \textbf{Number} & \textbf{Special use} \\
 \midrule
@@ -26,15 +26,16 @@ $X, Y, Z, T$ & 100, 101, 102, 103 & Stack levels 1--4 \\
 $A, B, C, D$ & 104, 105, 106, 107 & Stack levels 5--8 (with \flag{SSIZE8}) \\
 $L$          & 108                & Last $X$ \\
 $I, J$       & 109, 110           & Matrix row / column index \\
-$K$          & 111                & Solver/MVAR ``current variable''; FACTORS leftover \\
+$K$          & 111                & HP-42S style singular alpha register; \cmd{VARMNU} target for \cmd{MVAR} choice in solver; last \gkey{X.FN}~\cmd{FACTORS} result \\
 $M, N, P, Q, R, S$ & 211--216     & Distribution parameters (mean, df, prob., shape, rate, scale) \\
-$E, F, G, H$ & 217--220           & General purpose; $G, H, K$ also hold the last prime factors \\
+$E, F$       & 217, 218           & General purpose \\
+$G, H$       & 219, 220           & Pre-K \gkey{X.FN}~\cmd{FACTORS} results \\
 $O, U, V, W$ & 221--224           & General purpose \\
 \bottomrule
-\end{tabular}
+\end{tabularx}
 \end{table}
 
-Indirection through ``\cmdM{$\to$}'' (the prefix in TAM menus) lets a
+Indirection through \enquote{\cmd{$\to$}} (the prefix in TAM menus) lets a
 function operate on register \texttt{R<n>} where the index $n$ comes
 from another register or variable.
 
@@ -43,7 +44,7 @@ Store $42$ in \R{15}, then recall via indirection through $X$:
 
 \noindent\texttt{42 STO 15}\quad (direct store)\\
 \texttt{15 ENTER}\quad (put 15 on the stack)\\
-\texttt{RCL F1 $\to$ X}\quad (the soft-menu shows ``$\to$'' as the
+\texttt{RCL F1 $\to$ X}\quad (the soft-menu shows \enquote{$\to$} as the
 indirection arrow; \texttt{X} as the indirect register; result is 42)
 \end{example}
 
@@ -95,11 +96,11 @@ locals can call \cmd{LocR} with a larger count, up to register
 
 \section{Storage variants of \cmd{STO} and \cmd{RCL}}
 
-The classical \cmd{STO+}, \cmd{STO-}, \cmdM{STO$\times$}, \cmdM{STO$\div$}
+The classical \cmd{STO+}, \cmd{STO-}, \cmd{STO$\times$}, \cmd{STO$\div$}
 arithmetic-store variants are present, and the equivalents for
-\cmd{RCL} are present too. There are also \cmdM{STO$\uparrow$},
-\cmdM{STO$\downarrow$} (store maximum, minimum) and \cmdM{RCL$\uparrow$},
-\cmdM{RCL$\downarrow$}.
+\cmd{RCL} are present too. There are also \cmd{STO$\uparrow$},
+\cmd{STO$\downarrow$} (store maximum, minimum) and \cmd{RCL$\uparrow$},
+\cmd{RCL$\downarrow$}.
 
 \subsection{The full table of \cmd{STO} variants}
 
@@ -110,10 +111,10 @@ arithmetic-store variants are present, and the equivalents for
 \cmd{STO}    & store $X$ into the named register / variable \\
 \cmd{STO+}   & add $X$ to the register; if it is a string, concatenate \\
 \cmd{STO-}   & subtract $X$ from the register \\
-\cmdM{STO$\times$} & multiply by $X$ \\
-\cmdM{STO$\div$}   & divide by $X$ \\
-\cmdM{STO$\uparrow$} & store $\max(X, \text{reg})$ \\
-\cmdM{STO$\downarrow$} & store $\min(X, \text{reg})$ \\
+\cmd{STO$\times$} & multiply by $X$ \\
+\cmd{STO$\div$}   & divide by $X$ \\
+\cmd{STO$\uparrow$} & store $\max(X, \text{reg})$ \\
+\cmd{STO$\downarrow$} & store $\min(X, \text{reg})$ \\
 \cmd{STOS}   & store the entire stack into a contiguous register block \\
 \cmd{STOEL}  & store $X$ into the current element of the indexed matrix \\
 \cmd{STOIJ}  & set the matrix indices $I, J$ \\
@@ -189,13 +190,13 @@ Three groups, in three quite different senses.
 
 \paragraph{Reserved variables.} These seventeen names always reach the
 machine's own variable, so you cannot have one of your own by that name:
-\cmd{ACC}, \cmdM{$\uparrow$Lim}, \cmdM{$\downarrow$Lim},
-\cmdM{$\uparrow$Est}, \cmdM{$\downarrow$Est}, \cmdM{$\uparrow$X},
-\cmdM{$\downarrow$X}, \cmdM{$\uparrow$Y}, \cmdM{$\downarrow$Y},
-\vr{GRAMOD}, and the TVM set \cmd{FV}, \vr{I\%/a}, \vr{NPPER},
-\vr{PPER/a}, \cmd{PMT}, \cmd{PV}, \vr{CPER/a}. This is a feature as
-often as a trap: a quoted \cmd{STO} on \cmd{ACC} is how a program sets
-the integration accuracy, and on \cmdM{$\downarrow$Lim} the lower limit.
+\vr{ACC}, \vr{$\uparrow$Lim}, \vr{$\downarrow$Lim},
+\vr{$\uparrow$EST}, \vr{$\downarrow$EST}, \vr{$\uparrow$X},
+\vr{$\downarrow$X}, \vr{$\uparrow$Y}, \vr{$\downarrow$Y},
+and the TVM set \vr{FV}, \vr{I\%/a}, \vr{i\%}, \vr{NPPER},
+\vr{PPER/a}, \vr{PMT}, \vr{PV}, \vr{CPER/a}. This is a feature as
+often as a trap: a quoted \cmd{STO} on \vr{ACC} is how a program sets
+the integration accuracy, and on \vr{$\downarrow$Lim} the lower limit.
 
 \paragraph{Lettered registers.} \texttt{A}--\texttt{Z} are registers,
 not variables, and four to eight of them are the stack
@@ -219,7 +220,7 @@ mean something else, and the list is short:
 \begin{itemize}[leftmargin=*,nosep]
 \item \texttt{π} is the constant $\pi$.
 \item \texttt{i} and \texttt{j} --- and the operator forms
-\cmdM{ⅈ}, \cmdM{ⅉ} --- are the imaginary unit.
+\cmd{ⅈ}, \cmd{ⅉ} --- are the imaginary unit.
 \item Every \emph{other} constant needs a \texttt{\#} prefix:
 \texttt{\#c} is the speed of light, \texttt{\#e} the elementary charge,
 \texttt{\#G}, \texttt{\#R} and the rest likewise
@@ -235,7 +236,7 @@ $c = 4$, not a statement about light.
 \texttt{i} and \texttt{j} are the two to keep away from. A variable
 called \texttt{i} works everywhere else and then silently becomes the
 imaginary unit the moment it appears in an equation. Use \vr{ii},
-\vr{idx} or \vr{n} for a loop counter.
+\vr{idx} or \vr{NPPER} for a loop counter.
 \end{warning}
 
 \begin{note}
@@ -260,7 +261,7 @@ The C47 wiki recommends:
 \item Camel-case for long-lived program variables: \vr{maxIter},
 \vr{lastResult}.
 \item All-caps prefix for global state: \cmd{CFG}, \cmd{LOG}.
-\item Reserved symbols (\cmdmenuM{$\Sigma$}, \cmdmenuM{$\Delta$}, etc.) for
+\item Reserved symbols (\cmdmenu{$\Sigma$}, \cmdmenu{$\Delta$}, etc.) for
 mathematical state.
 \end{itemize}
 
@@ -289,7 +290,7 @@ no demo content; \cmd{LOADST} that one when you start a session, then
 
 \section{The \menu{CLR} menu}
 
-\cmd{CLR} groups the various ``clear'' verbs:
+\cmd{CLR} groups the various \enquote{clear} verbs:
 
 \begin{tabularx}{\textwidth}{lX}
 \toprule
@@ -299,8 +300,8 @@ no demo content; \cmd{LOADST} that one when you start a session, then
 \cmd{CLSTK}   & clear the entire stack (registers $X$ through $T$ or $D$) \\
 \cmd{CLREGS}  & clear all numbered registers \R{00}--\R{99} \\
 \cmd{CLVall}  & clear all named variables \\
-\cmd{CLMall}  & clear all named matrices \\
-\cmdM{CL$\Sigma$} & clear the statistics matrix \\
+\cmd{CLMall}  & clear all user menus \\
+\cmd{CL$\Sigma$} & clear the statistics matrix \\
 \cmd{CLFALL}  & clear all flags \\
 \cmd{CLLCD}   & clear LCD (display refresh) \\
 \cmd{CLMENU}  & clear the current user menu \\
@@ -314,7 +315,7 @@ no demo content; \cmd{LOADST} that one when you start a session, then
 
 \cmd{DELETE} groups the per-item delete verbs (more surgical than
 \cmd{CL\dots all}). Names below are the catalog spellings;
-\cmd{DELPALL} is the one member of the family whose soft key is
+\cmd{DELPALL} is the one member of the family whose softkey is
 labelled differently --- the display shows \cmdmenu{DELPall}:
 
 \begin{tabularx}{\textwidth}{lX}
@@ -326,7 +327,7 @@ labelled differently --- the display shows \cmdmenu{DELPall}:
 \cmd{DELPALL} & delete all programs \\
 \cmd{DELall}  & delete \emph{everything} the user has created (asks twice) \\
 \cmd{DELBkup} & delete backup files in flash \\
-\cmd{DELMall} & delete all matrices \\
+\cmd{DELMall} & delete all user menus \\
 \cmd{DELVall} & delete all variables \\
 \bottomrule
 \end{tabularx}

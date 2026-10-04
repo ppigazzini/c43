@@ -69,8 +69,12 @@
 % ---------------------------------------------------------------------------------------------------
 % Packages
 % ---------------------------------------------------------------------------------------------------
-% babel picks up the language given as a class option, which the collection sets to canadian
-\RequirePackage{babel}
+% british babel and csquotes, the two decisions a note makes the same way as the manual.
+% c47styles gives babel the option directly, so a note that omits the class option still
+% gets british. Quoting is logical: the outer mark is single, punctuation sits outside a
+% quotation unless the punctuation is itself part of it. A note quotes the calculator's
+% own text character for character, so only logical placement keeps that exact.
+\RequirePackage{c47styles}
 \RequirePackage{amsmath}
 \RequirePackage{graphicx}
 \RequirePackage{tikz}
@@ -86,7 +90,6 @@
 \RequirePackage{array}
 \RequirePackage{booktabs}
 \RequirePackage{longtable}
-\RequirePackage{microtype}
 \RequirePackage{titlesec}
 \RequirePackage{caption}
 \RequirePackage{tocloft}
@@ -158,6 +161,47 @@
 \newcommand{\lsc}[1]{\textls[110]{\MakeUppercase{#1}}}
 
 % ---------------------------------------------------------------------------------------------------
+% Writing about something that is not a calculator command.
+%
+% \cmd{} means "the calculator has this name", and refdb47-check-commands.py reads it that way. A note
+% that writes \cmd{} for a Mathematica function, for the label its own program carries, or for a
+% LaTeX environment claims a firmware name that does not exist -- ten such calls sat in AN0023 alone,
+% unseen because nothing checked a note's names until now.
+%
+% Each of these says which kind it is, and all but \cs render exactly as \cmd does, so no page moves.
+% The naming follows l3doc, which is what the LaTeX team's own documentation uses (\cs{foo} prints the
+% control sequence, \meta{} marks a placeholder); \env and \ltx are taken by amsmath, environ and
+% ltxcmds, hence \lenv.
+%
+%   \cs{authors}                a LaTeX macro, printed with its backslash
+%   \lenv{keying}               a LaTeX environment
+%   \clr{warnink}               a colour name, or a hex value
+%   \cli{make AN0023}           a command line, an option or a file name
+%   \lbl{EllE}                  a label a program in this note creates
+%   \fname{EllipticPi[n,m]}     a function of another system: Mathematica, PARI/GP
+% ---------------------------------------------------------------------------------------------------
+\newcommand{\cs}[1]{\texttt{\textbackslash #1}}
+\newcommand{\lenv}[1]{\texttt{#1}}
+\newcommand{\clr}[1]{\texttt{#1}}
+\newcommand{\cli}[1]{\texttt{#1}}
+\newcommand{\lbl}[1]{\texttt{#1}}
+\newcommand{\fname}[1]{\texttt{#1}}
+
+% ---------------------------------------------------------------------------------------------------
+% Upright Greek, for a quantity the display shows rather than a variable in a formula.
+%
+% ISO 80000-2 sets a variable in italic, which is what $\phi$ gives and what the maths in a note
+% should keep. A letter the calculator draws is upright, and AN0023's Annex 1 is set that way
+% throughout because it keeps the glyphs of its Word original -- one stroked phi, U+03D5, for both
+% φ and ϕ. The three letters it needs live here rather than in the note, so a second note that wants
+% them does not define them again.
+% ---------------------------------------------------------------------------------------------------
+\newcommand{\uth}{\ensuremath{\symup{θ}}}
+\newcommand{\uph}{\ensuremath{\symup{ϕ}}}
+\newcommand{\upi}{\ensuremath{\symup{π}}}
+
+
+% ---------------------------------------------------------------------------------------------------
 % Palette
 %
 % keyink   the ink everything is printed in: body, headings, rules, keyboard
@@ -172,13 +216,7 @@
 % note or a tip: their titles tell them apart, which is cheaper than teaching the reader two more
 % colours. Tints of keyink do the remaining work.
 % ---------------------------------------------------------------------------------------------------
-\definecolor{keyink}{HTML}{1B1B1B}
-\definecolor{soft}{HTML}{6B6A65}
-\definecolor{fcol}{HTML}{DE6E10}
-\definecolor{gcol}{HTML}{2C6DB5}
-\definecolor{menufill}{HTML}{E9E7E2}
-\definecolor{lcdbg}{HTML}{F2F3EA}
-\definecolor{warnink}{HTML}{B3341F}
+% All seven are defined in c47styles.sty, shared with the manual.
 
 % ---- chart inks -----------------------------------------------------------------------------------
 % chartink        the one hue a chart may spend, for the single series that has to be picked out
@@ -288,11 +326,44 @@
 % ---------------------------------------------------------------------------------------------------
 \tikzset{keybase/.style={rounded corners=1pt, minimum height=3.6mm, inner ysep=0pt,
   inner xsep=2.6pt, font=\ckeyfont\footnotesize}}
-\newcommand{\kbx}[3]{\tikz[baseline=(n.base)]{\node[keybase, draw=#1, line width=0.55pt,
-  fill=white, text=#2] (n) {\strut #3};}}
-\newcommand{\shsq}[2]{\tikz[baseline=(s.base)]{\node[keybase, sharp corners, inner xsep=2.2pt,
-  draw=#1, line width=0.55pt, fill=#1, text=white,
-  font=\sffamily\footnotesize\bfseries] (s) {\strut #2};}}
+
+% A \strut inside the node gives the cap a descender allowance the legend
+% rarely uses. ENTER sits entirely above the baseline, so that allowance
+% shows up as space under the letters and the cap looks bottom-heavy.
+%
+% So: box the legend, measure it, and shift it by half the difference
+% between its height and depth. That puts the ink's optical centre on the
+% baseline whatever the legend contains, ENTER or $\leftarrow$ or something
+% with a descender. The symmetric rule then sets a uniform minimum size,
+% and because it is symmetric about the centred ink, the padding above
+% and below comes out equal.
+%
+% The point of it is the line spacing: with the cap's declared height and
+% depth clamped to a strut below, a paragraph with keycaps in it leads
+% exactly like one without. Taken over from the manual's c47design.sty,
+% where this was worked out, sizes included, so the two families draw the
+% same cap.
+\newsavebox{\ckey@sb}
+\newcommand{\ckeylegend}[1]{%
+  \sbox\ckey@sb{\footnotesize\ckeyfont #1}%
+  \raisebox{\dimexpr(\dp\ckey@sb-\ht\ckey@sb)/2\relax}{\usebox\ckey@sb}%
+  \rule[-1.35mm]{0pt}{2.7mm}}
+\newcommand{\ckeylegendb}[1]{%
+  \sbox\ckey@sb{\footnotesize\sffamily\bfseries #1}%
+  \raisebox{\dimexpr(\dp\ckey@sb-\ht\ckey@sb)/2\relax}{\usebox\ckey@sb}%
+  \rule[-1.35mm]{0pt}{2.7mm}}
+
+% Positioned with \vcenter, not with TikZ's baseline=(n.base): the legend
+% above is deliberately shifted so its ink centres on the baseline, and
+% anchoring the node's own baseline as well would hang the whole cap
+% below the line. \vcenter centres the finished cap on the maths axis.
+\newcommand{\kbx}[3]{\raisebox{0pt}[\ht\strutbox][\dp\strutbox]{%
+  $\vcenter{\hbox{\tikz{\node[keybase, draw=#1, line width=0.55pt,
+    fill=white, text=#2] (n) {\ckeylegend{#3}};}}}$}}
+\newcommand{\shsq}[2]{\raisebox{0pt}[\ht\strutbox][\dp\strutbox]{%
+  $\vcenter{\hbox{\tikz{\node[keybase, sharp corners, inner xsep=2.2pt,
+    draw=#1, line width=0.55pt, fill=#1, text=white] (s)
+    {\ckeylegendb{#2}};}}}$}}
 
 % \key{7}          press that key
 % \fkey{MODE}      f shift, then the key whose orange label is MODE
@@ -304,8 +375,9 @@
 \newcommand{\key}[1]{\kbx{keyink}{keyink}{#1}}
 \newcommand{\fkey}[1]{\shsq{fcol}{f}\hspace{1.3pt}\kbx{fcol}{fcol}{#1}}
 \newcommand{\gkey}[1]{\shsq{gcol}{g}\hspace{1.3pt}\kbx{gcol}{gcol}{#1}}
-\newcommand{\mkey}[1]{\tikz[baseline=(n.base)]{\node[keybase, draw=keyink, line width=0.5pt,
-  fill=menufill, text=keyink] (n) {\strut #1};}}
+\newcommand{\mkey}[1]{\raisebox{0pt}[\ht\strutbox][\dp\strutbox]{%
+  $\vcenter{\hbox{\tikz{\node[keybase, draw=keyink, line width=0.5pt,
+    fill=menufill, text=keyink] (n) {\ckeylegend{#1}};}}}$}}
 \newcommand{\fmkey}[1]{\shsq{fcol}{f}\hspace{1.3pt}\mkey{#1}}
 \newcommand{\gmkey}[1]{\shsq{gcol}{g}\hspace{1.3pt}\mkey{#1}}
 \newcommand{\lkey}[1]{\kbx{keyink}{keyink}{#1}\kern1.2pt%
@@ -321,8 +393,9 @@
 % \frmenu and \grmenu take the f and g shift badge, as \fmkey and \gmkey do for a plain soft key.
 % Robust, because \menu goes in captions and a tikz picture expanded into a moving argument stops
 % the run with an undefined control sequence out of tikz's own catcode setup.
-\DeclareRobustCommand{\rmenu}[1]{\tikz[baseline=(n.base)]{\node[keybase, draw=keyink,
-  line width=0.5pt, fill=keyink, text=lcdbg] (n) {\strut #1};}}
+\DeclareRobustCommand{\rmenu}[1]{\raisebox{0pt}[\ht\strutbox][\dp\strutbox]{%
+  $\vcenter{\hbox{\tikz{\node[keybase, draw=keyink, line width=0.5pt,
+    fill=keyink, text=lcdbg] (n) {\ckeylegend{#1}};}}}$}}
 \DeclareRobustCommand{\frmenu}[1]{\shsq{fcol}{f}\hspace{1.3pt}\rmenu{#1}}
 \DeclareRobustCommand{\grmenu}[1]{\shsq{gcol}{g}\hspace{1.3pt}\rmenu{#1}}
 
@@ -336,6 +409,14 @@
 \newcommand{\screen}[1]{\tikz[baseline=(n.base)]{\node[draw=keyink!55, line width=0.5pt,
   rounded corners=1pt, fill=lcdbg, inner xsep=6pt, inner ysep=3pt,
   font=\ckeyfont\small] (n) {\strut #1};}}
+
+% \msg{Structure invalid}    an error, info or status message, quoted verbatim
+%
+% Renders exactly as \screen does, the panel is the point, not a second design,
+% but the distinct name lets a checker validate the text against the firmware's
+% own error table, which \screen (also used for arbitrary display values, not
+% only quoted firmware text) is not fit for.
+\newcommand{\msg}[1]{\screen{#1}}
 
 % \seq{keystrokes}{result}   a keystroke line and what it leaves on the display
 % \keys{keystrokes}          a keystroke line with nothing to show for it yet
@@ -561,7 +642,7 @@
 %
 % Nothing an author types changes. \cmd{SLVP}, \vr{U.TAB}, \reg{X}, \file{src/testSuite/tests},
 % \menu{UNCT}, \HW{...} and \TODO{...} all still work, with the same arguments. The package adds
-% \cmdi, \cmdM, \cmdmenu, \cmdmenui, \cmdmenuM, \menuat, \flag and \ann, which the manual needed and
+% \cmdi, \cmdmenu, \cmdmenui, \menuat, \flag and \ann, which the manual needed and
 % these notes may now use. The one visible difference is that \menu{UNCT} now prints [UNCT]; see the
 % \menu commentary in c47names.sty, which also gives the one-line renewcommand that reverses it.
 %
@@ -581,7 +662,6 @@
 % \entry{150}\quad\cmdmenu{ENTER}\quad\entry{45} shows two literals with a key between them.
 \newcommand{\entry}[1]{\ctext{#1}}
 \renewcommand{\cmdi}[2]{\cnameindexcmd{#1}\ctext{#2}}
-\renewcommand{\cmdM}[1]{\ctext{#1}}
 % \menu names a menu in prose. Two renderings, and the package option picks which:
 %   default    [FINPREF]        the manual's convention, brackets to separate a menu from a command
 %   revmenu    a reverse badge  the display's own convention, which the soft-key captures show

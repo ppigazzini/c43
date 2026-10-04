@@ -1,0 +1,8 @@
+# A note's own PDF here is committed, because that is what publishes. The
+# marked-up build is not: it is written by `make -C docs/manual diff
+# LTX=...' and by the docs-appnotes CI job, and it is a review artefact with
+# a life of one merge request.
+# Either review build takes the note's options, so A4, 115 and _Crop can follow the name.
+*_Diff*.pdf
+# The additions-only redline of `make AN0007 redline', the same kind of review file.
+*_Redline*.pdf

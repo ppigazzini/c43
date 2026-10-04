@@ -1,23 +1,28 @@
-# RefDB47 integration
+# Using RefDB47 from a document
 
-The manual uses [RefDB47](https://gitlab.com/raprism/refdb47) to keep
-four classes of data in sync with the c47 firmware: menu screenshots,
-function-catalog names, keyboard legends, and verifiable RPN program
-listings. Each one has a LaTeX macro that anyone can use without
-RefDB47 installed, plus a checker tool that uses RefDB47 to validate
-what the macros produce.
+[RefDB47](https://gitlab.com/raprism/refdb47) keeps four classes of
+data in sync with the c47 firmware: menu screenshots, function-catalog
+names, keyboard legends, and verifiable RPN program listings. Each one
+has a LaTeX macro that anyone can use without RefDB47 installed, plus a
+checker that uses RefDB47 to validate what the macros produce.
 
-Contributor-facing recipes (the short version of each workflow, in the
-order you meet them while writing a chapter) are in
-[`authoring.md`](authoring.md); this file is the long-form
-reference behind them.
+[`README.md`](README.md) in this directory is the orientation: what the
+tables are, where they come from, and how to refresh them. This file is
+the long-form reference behind them.
+
+The macros and `make` targets named below are the owner's manual's,
+since it is the document that uses them today. The vocabulary they
+check, `c47names.sty`, is shared with the application notes, so the
+command and key checkers apply to a note unchanged; the paths do not.
+The manual's own contributor recipes are in
+[`../manual/authoring.md`](../manual/authoring.md).
 
 For the RefDB47-side guide (the CLI, the schema) see
-[`refdb47/doc/integration-latex-wiki.md`](https://gitlab.com/raprism/refdb47/-/blob/main/doc/integration-latex-wiki.md)
+[`integration-latex-wiki.md`](https://gitlab.com/raprism/refdb47/-/blob/main/doc/integration-latex-wiki.md)
 and
-[`refdb47/doc/usage.md`](https://gitlab.com/raprism/refdb47/-/blob/main/doc/usage.md).
+[`the CLI usage guide`](https://gitlab.com/raprism/refdb47/-/blob/main/doc/usage.md).
 
-## What lives where
+## Where each piece sits
 
 | Path | Tracked? | Source | When to refresh |
 |---|---|---|---|
@@ -34,7 +39,7 @@ needed only for `make refdb47-data`, which rewrites the five tables, and
 for `make refdb47-stage-menu`, which copies a menu PNG out of RefDB47's
 own `output/tsv/menu_images/`.
 
-## `\menuimage{NAME}[page][width]` — calculator screenshots
+## `\menuimage{NAME}[page][width]`: calculator screenshots
 
 Inline rendering of a static softmenu screenshot inside prose.
 
@@ -42,15 +47,15 @@ Inline rendering of a static softmenu screenshot inside prose.
 \par\noindent\centerline{\menuimage{TRIG}}
 ```
 
-The macro family lives in `tex/C47_R47_calc.tex` near `\rpntab`:
+The macro family is defined in `tex/C47_R47_calc.tex` near `\rpntab`:
 
-* `\menuimage{NAME}` — page 1, default width (`0.45\linewidth`)
-* `\menuimagep{NAME}{2}` — explicit page
-* `\menuimagepw{NAME}{1}{0.7\linewidth}` — full control
+* `\menuimage{NAME}`: page 1, default width (`0.45\linewidth`)
+* `\menuimagep{NAME}{2}`: explicit page
+* `\menuimagepw{NAME}{1}{0.7\linewidth}`: full control
 
 PNGs are read from `tex/figures/menus/<NAME>.<page>.png`. When the
 PNG is missing (typo, or contributor without staged data), the macro
-renders a framed placeholder noting which menu would appear — the
+renders a framed placeholder noting which menu would appear, and the
 build still succeeds.
 
 ### Adding a new menu image
@@ -71,7 +76,7 @@ git add tex/figures/menus/FOO.1.png tex/XX-something.tex
 ```
 
 Dynamic softmenus (HOME, MyMenu, the catalog menus) are *not* in the
-RefDB47 static export — the c43 dumper skips entries with
+RefDB47 static export, the c43 capture skips entries with
 `numItems == 0`. There's no PNG to stage; either describe the menu
 in prose or use a hand-cropped screenshot via plain
 `\includegraphics`.
@@ -97,13 +102,11 @@ since the appnotes have no index:
 |---|---|---|---|
 | `\cmd{X}` | `\texttt{X}` | `X` | catalog ∪ softmenu |
 | `\cmdi{KEY}{X}` | `\texttt{X}` | `KEY` | catalog ∪ softmenu |
-| `\cmdM{$…$}` | `\texttt{…}` | none (math-safe) | catalog ∪ softmenu |
 | `\cmdmenu{X}` | soft-key cap (`\mkey`) | `X (menu)` | softmenu only |
 | `\cmdmenui{KEY}{X}` | soft-key cap | `KEY (menu)` | softmenu only |
-| `\cmdmenuM{$…$}` | soft-key cap | none (math-safe) | softmenu only |
 
 The `M` forms exist only to suppress index emission for math-mode
-arguments — the index cannot take `$…$` in a key.
+arguments, since the index cannot take `$…$` in a key.
 
 The `i` forms decouple the index key from what is typeset. Reach for
 them when a name contains one of makeindex's four metacharacters ---
@@ -113,36 +116,44 @@ entry, a stray sub-entry, or a literal `NAME|hyperpage` with a dead
 page number. So the gate for these is `tex/commands.ilg`, not this
 checker --- the names are right, only the key is wrong. Quote by
 doubling behind a `"`: `\cmdi{x"!}{x!}`, `\cmdi{"|x"|}{|x|}`,
-`\cmdi{f""}{f"}`. The checker reads the second group and treats the
+`\cmdi{f""}{f"}`. The checker takes the second group and treats the
 call exactly as the base macro, so coverage is unchanged. The full
 rationale --- including why these take two mandatory arguments rather
 than an optional key --- is in the macro comment.
 
-`tools/refdb47-check-commands.py` reads every such call in a chapter,
-canonicalises LaTeX-math markup (`$\alpha$` → α, `$\bar{x}$` → x̄,
+`tools/refdb47-check-commands.py` scans every such call in a chapter,
+standardises LaTeX-math markup (`$\alpha$` → α, `$\bar{x}$` → x̄,
 `^{-1}` → ⁻¹, etc.), and looks the result up in
 `docs/refdb47/data/items.utf8.tsv`.
 
-Three parts of that canonicalisation are worth knowing, because they
+Three parts of that standardisation are worth knowing, because they
 decide how you write a name in the first place:
 
 * **Subscript letters come in two glyph families**, and the firmware
-  picks per item — lower case maps to the parenthesised block
+  picks per item: lower case maps to the parenthesised block
   (`$_p$` → ⒫), upper case to the circled one (`$_B$` → ⓑ). Write the
   subscript the ordinary LaTeX way in either case; a mixed run lands
   exactly as firmware spells it, e.g. `r$_{Bohr}$` → `rⓑ⒪⒣⒭`. A
   fallback also tries the other family when a name uses one uniformly.
-* **Stacked markers** — the single codepoint standing for a whole
-  cluster on `Draw`, `cpxSlv`, `realSlv`, `∫`, `HOME` and `MyM` — are
-  matched from the idioms the manual actually writes,
-  `\cmdM{cpxSlv$^x_y$}` and `\cmd{Draw\(_\mathrm{y}^\mathrm{x}\)}`.
+* **Superscript letters split the same way** one block lower, and here
+  the ordinary LaTeX spelling and the firmware spelling differ: write
+  `1024$^n$` and the standardised form is `1024ⁿ` (U+207F), while
+  firmware's `STD_SUP_n` decodes to `1024⒏` (U+248F). rejig leaves
+  that codepoint alone: `charset.go`'s `unicodeExtensions` only
+  records that the C47 paints a superscript n in a slot Unicode calls
+  "digit eight full stop", so the same fallback covers it, and the
+  prose stays readable.
+* **Stacked markers**: the single codepoint written for a whole
+  cluster on `Draw`, `cpxSlv`, `realSlv`, `∫`, `HOME` and `MyM`, are
+  matched from the idioms the manual writes,
+  `\cmd{cpxSlv$^x_y$}` and `\cmd{Draw\(_\mathrm{y}^\mathrm{x}\)}`.
   RefDB47 exports these as the literal ASCII cluster rejig uses
   (`Draw_y^x`), so without the translation the prose would have to
-  carry the ASCII too.
+  contain the ASCII too.
 * **`\_` and `\^` are literal characters**, not sub/superscript
-  markers. Firmware names really do contain them — `TRG_C47`,
-  `SIM_EQ`, `'γ_Brent'` — so they are parked on sentinels while the
-  sub/superscript passes run.
+  markers. Firmware names really do contain them, `TRG_C47`,
+  `SIM_EQ`, `'γ_Brent'` among them, so they are parked on sentinels while the
+  sub/superscript steps run.
 
 Usage:
 
@@ -154,44 +165,96 @@ make refdb47-check-commands CHAPTER=tex/12-stats.tex
 
 The checker reports seven kinds of finding:
 
-* **UNKNOWN** — resolved canonical form not in the catalog, and no
+* **UNKNOWN**: resolved standardised form not in the catalog, and no
   recognised trailing-argument shape rescues it either (see ARG,
   below). Likely typo, rename, or notation drift. Exits 1.
-* **MENU-ARRAY** — a `\menu{}` / `\menuat{}` argument that names a
+* **MENU-ARRAY**: a `\menu{}` / `\menuat{}` argument that names a
   `softmenus.c` array identifier instead of the name the menu is
   *displayed* under. The message gives the display name to use.
   Exits 1. See *Two namespaces for one menu* below.
-* **MENU-UNKNOWN** — a `\menu{}` / `\menuat{}` argument that is
+* **MENU-UNKNOWN**: a `\menu{}` / `\menuat{}` argument that is
   neither a display name nor a known array identifier. Exits 1.
-* **UNRESOLVED** — canonicalisation hit LaTeX it doesn't know
+* **FLAG-UNKNOWN**: a `\flag{}` argument naming neither a flag nor a
+  setting a flag backs. Exits 1. See *The flag namespace* below.
+* **UNRESOLVED**: standardisation met LaTeX it does not cover
   (e.g. `\lceil`). Extend the `_LATEX_MAP` /
   `_COMBINING` / `_MATHBB` dicts in
   `tools/refdb47-check-commands.py`. Informational only.
-* **ARG** — the argument is a known name plus a recognised
+* **ARG**: the argument is a known name plus a recognised
   trailing-argument shape (`\cmd{FIX\,n}`, `\cmd{D.MAX = 64}`,
-  `\cmd{IPGRP1\,3}`) — the manual's own documented idiom for writing a
+  `\cmd{IPGRP1\,3}`), the manual's own documented idiom for writing a
   command that takes a value, not an error. See `strip_arg_suffix` in
   `tools/refdb47-check-commands.py`. Informational only.
-* **GAP** — catalog name never referenced in any scanned chapter.
+* **GAP**: catalog name never referenced in any scanned chapter.
   Informational; the manual is a tutorial, not a complete catalogue.
-* **CANDIDATE** — `--strict-cmd` only: a `\cmd{}`/`\cmdM{}` whose
+* **CANDIDATE** (`--strict-cmd` only): a `\cmd{}` whose
   argument matches a softmenu name but no catalog name, i.e. it
   should probably be `\cmdmenu{}`. Off by default, because the
   lenient mode deliberately accepts the union.
 
 `tools/cmd-ignore.txt` whitelists `\cmd{...}` calls that should be
 excluded from the check (typographic uses that have no firmware
-counterpart). One canonicalised form per line, `#` for comments.
+counterpart). One standardised form per line, `#` for comments.
 `tools/menu-ignore.txt` does the same for `\menu{}` / `\menuat{}`, and
-is a separate file on purpose — exempting a string as a menu name must
-not also exempt it as a command name.
+`tools/flag-ignore.txt` for `\flag{}`. Three files on purpose:
+exempting a string as a menu or flag name must not also exempt it as a
+command name.
+
+### A finding is a question, not a verdict
+
+When the checker reports a name, two things can be wrong: the document
+or the checker. Its tables were written by hand, and a hand-written
+table has holes, so the second is as likely as the first.
+
+Before any prose changes, trace the name to the firmware and quote a
+path and line: `items.c` for what an item is called, `fonts.h` for what
+a glyph is, `defines.h` for a flag. If the source supports the prose,
+the **checker** is what changes.
+
+Do not settle it from `items.utf8.tsv`. That file is the decoded
+string, and the decode is lossy about intent: the firmware expresses
+"subscript" by picking a different codepoint, so a name that reads
+`ⅈ⊚` says nothing about whether the ring is lowered. `STD_SUB_SUN` in
+`fonts.h` does.
+
+One signal is worth watching. A round of corrections that changes
+several documents and no tool is suspect, because the tool is the part
+built by hand. On 2026-09-23 a round changed five chapters and nothing
+else, and one of the five was wrong: `\cmd{$\bm{i}_\odot$}` was
+flattened to `$\bm{i}\odot$` on the strength of the decoded string,
+against `items.c:3903`, which builds the name from `STD_op_i
+STD_SUB_SUN`. The contributor who reported it had the calculator in
+front of him.
+
+### The flag namespace
+
+`\flag{}` is checked against a third set, built from the item rows
+through which the firmware reaches a flag: `fnGetSystemFlag` for a
+system flag (the `SFL_` items, `CAT_SYFL`), `SetSetting` and
+`fnFlipFlag` for the settings a flag backs, `fnLongPressSwitches` for
+the shift-cycle choices, plus the lettered flags from
+`data/flags.utf8.tsv`, which no item names.
+
+A flag therefore often has two spellings, and both are accepted: the
+system-flag item and the setting item give `FLAG_PRTACT` the names
+`⎙ACT` and `PRNTR`. What is *not* accepted is a name the firmware
+never shows. The first run over the manual corrected nine such
+arguments, among them a `PRINTS` that should have been `PRNTR`, an
+`fg.OFF` where the third long-press choice is `fg.GR`, a `RADIX,` /
+`RADIX.` pair that is the `RADIX` soft menu, and a `RUNIO` engaging a
+serial subsystem that no flag and no command engages.
+
+Two arguments that fail are commands rather than flags. `HIDE` and
+`LEAP?` both appear in ch. 29's flag tables, and both are items
+(`fnHide` takes a value, `fnIsLeap` is a predicate). `\cmd{}` is the
+macro for those.
 
 ### Two namespaces for one menu
 
 RefDB47's `menu.name` is the firmware's **C array identifier**, taken
 from the `menu_FOO[]` arrays in `softmenus.c`. It is the correct key
 for looking up pages and slots, and the wrong string to print in the
-manual. The displayed name lives on the matching `MNU_FOO` item row,
+manual. The displayed name is on the matching `MNU_FOO` item row,
 in `softmenu_name`:
 
 | array (`menu.name`) | displayed (`MNU_*` item) |
@@ -204,15 +267,15 @@ in `softmenu_name`:
 | `TRI` | `TRIG` |
 
 **35 of the 140 arrays differ.** The join needs `UPPER()` on both
-sides — the `MNU_` item is frequently uppercased relative to its array
-(`Misc` carries `MNU_MISC`) — but exact match must win first, or the
+sides, since the `MNU_` item is frequently uppercased relative to its array
+(`Misc` takes `MNU_MISC`), but exact match must win first, or the
 genuinely distinct `MNU_ALPHA_OMEGA` (`Α…Ω`) and `MNU_alpha_omega`
 (`α…ω`) get conflated.
 
 Two consequences worth internalising:
 
 1. Naming a menu by its array identifier is a **silent** error. The
-   PDF builds, the prose reads fine, and the reader hunts for a label
+   PDF builds, the prose is fine, and the reader hunts for a label
    that is nowhere on the machine. This check exists because exactly
    that shipped: `\menu{IO}` and `\menu{CONST}` ×2 were live in the
    manual until 2026-08-15.
@@ -228,9 +291,47 @@ when added it will use xparse's `\NewDocumentCommand{\cmd}{s m}`
 and the checker already extracts the starred form for `enum_name`
 lookup.
 
+### Source inside a comment
+
+A `\cmd`, `\menu`, `\key` or `\msg` on a commented line is reported
+under **COMMENTED** and never fails the run. A comment is what LaTeX
+takes as one: the first `%` that a backslash does not escape, with
+`\\` counted as a line break rather than an escape.
+
+That is what a comment is for. A chapter may park the wording for a
+change the firmware has not made yet, or keep an example of a name the
+document deliberately does not use, and neither is a defect in the
+document as it is typeset. The names still appear in the run, so nobody
+loses sight of them, and the count is in both STATS lines.
+
+### A manual branch that follows a feature firmware
+
+`LaTeX-Units` and `LaTeX-FIN` export their tables from the firmware they
+document, not from master, so each lags master by whatever has merged
+since it forked. The text they inherit from master then names things
+their own tables cannot resolve.
+
+Those names go in `tools/cmd-ignore-feat.txt` and
+`tools/menu-ignore-feat.txt`, one per line with the merge request that
+added them upstream after the `#`:
+
+```
+EXPFLn   # 0dd1577af, flags in .d47 files; absent from units/algebra
+```
+
+The checker reports them under **FEAT** with that note and does not count
+them as unknown, so the branch keeps a green gate and a new mistake in
+its own text is still visible. An entry whose name the firmware does
+provide is reported under **STALE-FEAT**: the branch has caught up and
+the entry belongs deleted.
+
+Both files are empty on master and stay so. They are statements about one
+branch's firmware lag, never about the manual, so they are not merged
+back.
+
 ## `\key{}` / `\fkey{}` / `\gkey{}` + the key checker
 
-The command checker validates command *names*; it says nothing about
+The command checker validates command *names*, it states nothing about
 key *legends*. That gap is how a mis-decoded `\fkey{xⅢ}` (for `x²`)
 and a set of C47-only trig keys both reached the PDF.
 `tools/refdb47-check-keys.py` closes it against
@@ -241,23 +342,23 @@ make refdb47-check-keys                  # scans every tex/*.tex
 ```
 
 **The semantics are easy to get backwards.** `\fkey{ENTER}` means
-"press **f**, then the key legended ENTER" — the argument names the
-key's *primary* legend and the macro name says which shift precedes
+"press **f**, then the key legended ENTER", so the argument names the
+key's *primary* legend and the macro name states which shift precedes
 it. So an argument being a primary legend is correct, not a mismatch.
 What the checker therefore asks is whether the named key exists on the
 keyboard the manual is written for. Since `01-introduction.tex` states
 the manual is written primarily from the R47's perspective, it
 defaults to the R47 family.
 
-* **C47ONLY** — the legend is primary on C47/DM42 but absent from the
+* **C47ONLY**: the legend is primary on C47/DM42 but absent from the
   R47, i.e. an instruction the reader cannot follow on the machine the
   book is about. Exits 1.
-* **UNKNOWN** — `--strict` only: the legend matches no keyboard at
+* **UNKNOWN** (`--strict` only): the legend matches no keyboard at
   all. Off by default because many legitimate arguments are not
   keyboard legends (`F1`…`F6` soft-keys, prose like
   `\key{any key}`, maths symbols).
 
-A deliberate cross-family reference — "on the C47 this is g+SIN" — is
+A deliberate cross-family reference, "on the C47 this is g+SIN", is
 legitimate. Whitelisting it *by legend* would hide every genuine
 C47-ism on that key, so it is marked **per line** instead, where the
 intent is visible to a reader:
@@ -291,7 +392,7 @@ git log -1 --format=%h                 # -> \fwCommit
 git log -1 --format=%cd --date=short   # -> \fwDate
 ```
 
-### `make refdb47-check-stamp` — is the stamp still true?
+### `make refdb47-check-stamp`: is the stamp still true?
 
 A stale stamp builds cleanly and misidentifies the release, which is
 the one real cost of hand-maintaining it. This catches that:
@@ -300,14 +401,14 @@ the one real cost of hand-maintaining it. This catches that:
 make refdb47-check-stamp
 ```
 
-It reads truth from RefDB47's `db_meta` — what was actually *ingested*,
-so it matches the exported TSVs — and dates that commit from the
+It takes the facts from RefDB47's `db_meta`, what was *ingested*,
+so it matches the exported TSVs, and dates that commit from the
 `dep/c47` submodule. It needs a RefDB47 checkout; without one it exits
 2 with a message.
 
-* **STALE** — a macro disagrees with RefDB47. Exits 1.
-* **INFO** — something could not be checked, or `db_meta` and the
-  submodule's current HEAD disagree. The latter means *RefDB47* wants a
+* **STALE**: a macro disagrees with RefDB47. Exits 1.
+* **INFO**: something could not be checked, or `db_meta` and the
+  submodule's current HEAD disagree. The latter means *RefDB47* needs a
   re-ingest and is not a stamp problem, so it does not fail the run.
 * Exit 2 is a setup error: neither source reachable, or the macros are
   missing from `tex/firmware.tex`.
@@ -321,7 +422,7 @@ RPN programs that should be verified live under `tex/programs/<NAME>/`:
 
 ```
 tex/programs/SQ/
-├── program.tex        # rejig-canonical listing, generated by `rejig -t latex`
+├── program.tex        # listing in rejig's own spelling, from `rejig -t latex`
 └── meta.toml          # name, description, mode, [[case]]s with stack_in/expect_stack
 ```
 
@@ -334,7 +435,7 @@ In a chapter:
 The macro `\input`s `programs/<NAME>/program.tex` inside an `rpncode`
 environment. Unlike an inline `rpncode` block it is generated, not
 transcribed: `rejig -f p47 -t latex` emits exactly this shape, so the
-listing carries rejig's canonical op spelling and one program step per
+listing shows rejig's own op spelling and one program step per
 line. Regenerate with `make refdb47-regen-programs`.
 
 Running the checker:
@@ -351,10 +452,10 @@ The driver `tools/refdb47-check-programs.py`:
 2. Runs `rejig -f utf8 -t p47 - -o /tmp/<NAME>.p47`.
 3. For each `[[case]]`: generates a Jim Tcl `.d47` script that sets
    DRG mode, preloads the stack, `readp`s the .p47, `xeq`s the
-   program, and dumps the X register via `tsvfn` + `xeq ⎙x`.
+   program, and captures the X register via `tsvfn` + `xeq ⎙x`.
 4. Runs `t47 --headless --script <file>` from the c43 source root
    (it needs `res/c47_pre.css` relative to cwd).
-5. Reads the TSV from t47's cwd, parses X, compares to
+5. Takes the TSV from t47's cwd, parses X, compares to
    `expect_stack[0]` within the per-case `tolerance`.
 
 ### meta.toml schema
@@ -375,13 +476,13 @@ tolerance = 1e-30
 
 ### Prerequisites for the checker
 
-* `rejig` on `$PATH` — the RPN translator
+* `rejig` on `$PATH`: the RPN translator
   ([source](https://tangentsoft.com/rpn/)).
 * The c43 `t47` headless build, on `PATH` as `t47` or `t47.sh`, at the
   repository root, or given via `T47_BINARY` or `--t47 PATH`.
 
 Without those, the checker exits 2 (setup error). The PDF build is
-unaffected — `\rpnprogram{NAME}` always renders.
+unaffected, `\rpnprogram{NAME}` always renders.
 
 ### Prototype limitations
 
@@ -391,14 +492,14 @@ unaffected — `\rpnprogram{NAME}` always renders.
 * **X register comparison only.** Multi-register output checks
   (Y, Z, T) aren't implemented yet; extend the driver if needed.
 * **`tsvfn` 10-char filename limit.** Internal detail handled by the
-  driver — the TSV is written to t47's cwd with a short name and
+  driver: the TSV is written to t47's cwd with a short name and
   copied into the per-case tempdir.
 
-## `tools/refdb47-emit-tex.py` — LaTeX snippet generation
+## `tools/refdb47-emit-tex.py`: LaTeX snippet generation
 
 The checkers above *validate* the manual against RefDB47 data. The
 emit tool *generates* LaTeX snippets from the same TSVs so chapter
-authors don't hand-write tables that RefDB47 already pins down.
+authors do not hand-write tables that RefDB47 already defines.
 
 Four sub-commands:
 
@@ -447,7 +548,7 @@ make refdb47-emit-layout LAYOUT=C47 STYLE=sketch \
 Tracked vs. ephemeral output: snippets are emitted to stdout by
 default and intended to be **pasted into prose** (the
 `% Auto-generated …` comment surfaces the regeneration recipe at
-the use site). Long-lived snippets — like a keyboard sketch — can
+the use site). Long-lived snippets, a keyboard sketch for one, can
 be staged to a tracked path via `-o` and committed alongside the
 chapter edit, paralleling the `\menuimage{}` PNG-staging convention.
 
@@ -467,7 +568,8 @@ The checkers are not run in CI. `refdb47-check-commands` and
 
 ## See also
 
-* [`refdb47/doc/usage.md`](https://gitlab.com/raprism/refdb47/-/blob/main/doc/usage.md) — RefDB47 CLI reference.
-* [`refdb47/doc/integration-latex-wiki.md`](https://gitlab.com/raprism/refdb47/-/blob/main/doc/integration-latex-wiki.md) — the matching consumer guide on the RefDB47 side.
-* [`authoring.md`](authoring.md) — contributor orientation; the short-form recipes for everything above.
-* [`../README.md`](../README.md) — build and file inventory.
+* [`the CLI usage guide`](https://gitlab.com/raprism/refdb47/-/blob/main/doc/usage.md): the RefDB47 CLI reference.
+* [`integration-latex-wiki.md`](https://gitlab.com/raprism/refdb47/-/blob/main/doc/integration-latex-wiki.md): the matching consumer guide on the RefDB47 side.
+* [`../manual/authoring.md`](../manual/authoring.md): the manual's contributor orientation, with the short-form recipes for everything above.
+* [`../manual/README.md`](../manual/README.md): the manual's build and file inventory.
+* [`../authoring.md`](../authoring.md): the writing conventions both document families share.

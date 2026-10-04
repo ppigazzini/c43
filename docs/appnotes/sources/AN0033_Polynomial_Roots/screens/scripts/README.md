@@ -25,7 +25,7 @@ reproducible on any machine. `snap <name>` writes `<name>.bmp`.
 | 03-roots | as 02, then `press F3; snap c3roots` |
 | 04-cpx | as 01 with elements 1, -2, 5 (`"@k 28"` F6 `"@k 29"` `"@k 14"` F6 `"@k 24"`), then EXIT, ADV, `@g` F4, F3, `snap c4cpx` |
 | 05-error | `./c47 --reset --exec 'press "@k 28"; press "@k 12"; press "@k 28"; press @f; press "@k 20"; press F1; press F3; press "@k 24"; press "@k 32"; press @f; press "@k 19"; press @g; press F4; press F3; snap c5error'` |
-| 06-stack | `1 ENTER 3 +/- ENTER 2 ENTER 3`, then POLY, `@g` F5 (Rxnn→V), F4 (the Y soft key of the register prompt) |
+| 06-stack | `1 ENTER 3 +/- ENTER 2 ENTER 3`, then POLY, `@g` F5 (Rxnn→V), F4 (the Y softkey of the register prompt) |
 
 The sequences in full, one line per shot, ready to paste:
 
@@ -75,4 +75,4 @@ vector `[1,-3,2]`, returning `[2,1]`. The same eleven program bytes are printed 
 32 EXIT        33 0        34 .         35 R/S      36 plus [space]
 ```
 
-`press @f` and `press @g` set the pending shift; `press F1`..`F6` press the soft keys.
+`press @f` and `press @g` set the pending shift; `press F1`..`F6` press the softkeys.

@@ -19,15 +19,15 @@
 %      table being allowed to split. A longtable is for a table that must break; a table that fits
 %      goes in a tabular inside a centred minipage, as Tables 3, 14 and 15 do, and moves as one block.
 %
-%   2. Every capture is taken with BOLD set, SIG0 clear and SIG 2. --reset leaves BOLD clear and
-%      SIG0 set, so all three are given in every run:
+%   2. Every capture is taken with BOLD set, TRL0 clear and SIG 2. --reset leaves BOLD clear and
+%      TRL0 set, so all three are given in every run:
 %
-%        ./t47 --reset --exec 'flag BOLD 1; flag SIG0 0; sig 2; ...; snap'
+%        ./t47 --reset --exec 'flag BOLD 1; flag TRL0 0; sig 2; ...; snap'
 %
 %      The recipe is recorded at res/SCRIPTS/cli_automation_examples.txt. Taken at the defaults, the
 %      value line is light and carries trailing zeros, and the note no longer matches its own text.
 
-\documentclass[canadian]{article}
+\documentclass[british]{article}
 \usepackage{c47appnote}
 \usepackage{longtable}
 
@@ -238,11 +238,11 @@ On the stack line, \cmd{SIG n} gives each element n+1 significant digits and wri
 
 Row four of Figure \ref{fig:mall} shows it. The 2 by 20 matrix is under \cmd{ALL}. Every element is in exponent form at two significant digits, and all forty fit the page. Under \cmd{SIG 5}, each element is a plain decimal, and thirty-four fit, the others behind the ellipsis. You trade elements for digits.
 
-\cmd{ALL} is better for an integer matrix. Row two of Figure \ref{fig:mall} shows why. \cmd{ALL} shows the integers as integers. \cmd{SIG 5} pads each with trailing zeros, to six significant digits on the stack line and as many as the line takes on the \cmd{SHOW} page. The padding is \ctext{SIG0}, set at reset. Clear \ctext{SIG0} and \cmd{SIG 5} shows the integers with nothing after the radix mark.
+\cmd{ALL} is better for an integer matrix. Row two of Figure \ref{fig:mall} shows why. \cmd{ALL} shows the integers as integers. \cmd{SIG 5} pads each with trailing zeros, to six significant digits on the stack line and as many as the line takes on the \cmd{SHOW} page. The padding is \ctext{TRL0}, set at reset. Clear \ctext{TRL0} and \cmd{SIG 5} shows the integers with nothing after the radix mark.
 
 \cmd{SHOW} uses only the display format, not the set digit count. \ctext{M.ALL} clear gives each element up to 34 significant digits, until the line is full. \cmd{SIG 2}, \cmd{SIG 5} and \cmd{SIG 9} for example produce the same numbers of digits. \cmd{FIX}, \cmd{SCI} and \cmd{ENG} display their usual format on that \cmd{SHOW} screen, also with maximized number of digits.
 
-\ctext{SIG0} controls the padding zeroes of \cmd{SIG}. It pads each element with trailing zeros to the end of the line. When clear each element displays to iots last significant digit without padding zeroes. This flag does the same when displaying the matrix on the stack. \cmd{ALL} has no trailing zeros to pad. \cmd{FIX}, \cmd{SCI} and \cmd{ENG} pad to their own number of digits, regardless of the flag. Under those four, the matrix display is the same either way, and with \ctext{M.ALL} set, is in \cmd{ALL} and the flag doesn’t matter.
+\ctext{TRL0} controls the padding zeroes of \cmd{SIG}. It pads each element with trailing zeros to the end of the line. When clear each element displays to its last significant digit without padding zeroes. This flag does the same when displaying the matrix on the stack. \cmd{ALL} pads an element only where it has more digits than the column shows. \cmd{FIX}, \cmd{SCI} and \cmd{ENG} pad to their own number of digits, regardless of the flag. Under those three, the matrix display is the same either way. With \ctext{M.ALL} set, the matrix is in \cmd{ALL} and the flag works as it does in \cmd{ALL}.
 
 The stack line displays a matrix at the format and number of digits you set. \cmd{SHOW} shows it at \cmd{ALL} when \ctext{M.ALL} is set, and at your format with maximized digits opened up to the line when it is clear.
 
@@ -270,15 +270,15 @@ The pages are tried in this order, and the first that shows the matrix whole is 
 \label{fig:mall}
 \end{minipage}\end{center}
 
-\fourshot{mxv-01}{Stack. 2 by 2 real. \ctext{M.ALL} set}{mxv-02}{\cmd{SHOW}. \ctext{M.ALL} set}{mxv-03}{Stack. \ctext{M.ALL} clear, \cmd{SIG 5}, \ctext{SIG0} set}{mxv-04}{\cmd{SHOW}. \ctext{M.ALL} clear, \cmd{SIG 5}, \ctext{SIG0} set}
+\fourshot{mxv-01}{Stack. 2 by 2 real. \ctext{M.ALL} set}{mxv-02}{\cmd{SHOW}. \ctext{M.ALL} set}{mxv-03}{Stack. \ctext{M.ALL} clear, \cmd{SIG 5}, \ctext{TRL0} set}{mxv-04}{\cmd{SHOW}. \ctext{M.ALL} clear, \cmd{SIG 5}, \ctext{TRL0} set}
 
-\fourshot{mxv-05}{Stack. 3 by 3 integer. \ctext{M.ALL} set}{mxv-06}{\cmd{SHOW}. \ctext{M.ALL} set}{mxv-07}{Stack. \ctext{M.ALL} clear, \cmd{SIG 5}, \ctext{SIG0} set}{mxv-08}{\cmd{SHOW}. \ctext{M.ALL} clear, \cmd{SIG 5}, \ctext{SIG0} set}
+\fourshot{mxv-05}{Stack. 3 by 3 integer. \ctext{M.ALL} set}{mxv-06}{\cmd{SHOW}. \ctext{M.ALL} set}{mxv-07}{Stack. \ctext{M.ALL} clear, \cmd{SIG 5}, \ctext{TRL0} set}{mxv-08}{\cmd{SHOW}. \ctext{M.ALL} clear, \cmd{SIG 5}, \ctext{TRL0} set}
 
-\fourshot{mxv-09}{Stack. \cmdmenu{[A]} from \menu{ELEC}. \ctext{M.ALL} set}{mxv-10}{\cmd{SHOW}. \ctext{M.ALL} set}{mxv-11}{Stack. \ctext{M.ALL} clear, \cmd{SIG 5}, \ctext{SIG0} set}{mxv-12}{\cmd{SHOW}. \ctext{M.ALL} clear, \cmd{SIG 5}, \ctext{SIG0} set}
+\fourshot{mxv-09}{Stack. \cmdmenu{[A]} from \menu{ELEC}. \ctext{M.ALL} set}{mxv-10}{\cmd{SHOW}. \ctext{M.ALL} set}{mxv-11}{Stack. \ctext{M.ALL} clear, \cmd{SIG 5}, \ctext{TRL0} set}{mxv-12}{\cmd{SHOW}. \ctext{M.ALL} clear, \cmd{SIG 5}, \ctext{TRL0} set}
 
-\fourshot{mxv-13}{Stack. 2 by 20 real. \ctext{M.ALL} set}{mxv-14}{\cmd{SHOW}. \ctext{M.ALL} set}{mxv-15}{Stack. \ctext{M.ALL} clear, \cmd{SIG 5}, \ctext{SIG0} set}{mxv-16}{\cmd{SHOW}. \ctext{M.ALL} clear, \cmd{SIG 5}, \ctext{SIG0} set}
+\fourshot{mxv-13}{Stack. 2 by 20 real. \ctext{M.ALL} set}{mxv-14}{\cmd{SHOW}. \ctext{M.ALL} set}{mxv-15}{Stack. \ctext{M.ALL} clear, \cmd{SIG 5}, \ctext{TRL0} set}{mxv-16}{\cmd{SHOW}. \ctext{M.ALL} clear, \cmd{SIG 5}, \ctext{TRL0} set}
 
-\fourshot{mxv-17}{Stack. 4 by 4 complex. \ctext{M.ALL} set}{mxv-18}{\cmd{SHOW}. \ctext{M.ALL} set}{mxv-19}{Stack. \ctext{M.ALL} clear, \cmd{SIG 5}, \ctext{SIG0} set}{mxv-20}{\cmd{SHOW}. \ctext{M.ALL} clear, \cmd{SIG 5}, \ctext{SIG0} set}
+\fourshot{mxv-17}{Stack. 4 by 4 complex. \ctext{M.ALL} set}{mxv-18}{\cmd{SHOW}. \ctext{M.ALL} set}{mxv-19}{Stack. \ctext{M.ALL} clear, \cmd{SIG 5}, \ctext{TRL0} set}{mxv-20}{\cmd{SHOW}. \ctext{M.ALL} clear, \cmd{SIG 5}, \ctext{TRL0} set}
 
 \clearpage
 
@@ -296,7 +296,7 @@ The pages are tried in this order, and the first that shows the matrix whole is 
 
 \fourshot{mxv-33}{\cmd{SHOW}. 10 by 10 complex, upright. \ctext{M.ALL} set}{mxv-34}{\cmd{SHOW}. 11 by 1 real, upright. \ctext{M.ALL} set}{mxv-35}{\cmd{VIEW}. 11 by 1 real. \ctext{M.ALL} set}{mxv-36}{\cmd{SHOW}. 2 by 20 real, wrapped. \ctext{M.ALL} clear, \cmd{FIX 4}}
 
-\fourshot{mxv-37}{\cmd{SHOW}. 2 by 20 real, wrapped. \ctext{M.ALL} clear, \cmd{SIG 5}, \ctext{SIG0} set}{mxv-38}{\cmd{SHOW}. 2 by 20 real, wrapped. \ctext{M.ALL} clear, \cmd{ENG 3}}{mxv-39}{\cmd{SHOW}. 3 by 3 real, rolled out. \ctext{M.ALL} clear, \cmd{FIX 2}}{mxv-40}{\cmd{VIEW}. 20 by 2 integer. \ctext{M.ALL} set}
+\fourshot{mxv-37}{\cmd{SHOW}. 2 by 20 real, wrapped. \ctext{M.ALL} clear, \cmd{SIG 5}, \ctext{TRL0} set}{mxv-38}{\cmd{SHOW}. 2 by 20 real, wrapped. \ctext{M.ALL} clear, \cmd{ENG 3}}{mxv-39}{\cmd{SHOW}. 3 by 3 real, rolled out. \ctext{M.ALL} clear, \cmd{FIX 2}}{mxv-40}{\cmd{VIEW}. 20 by 2 integer. \ctext{M.ALL} set}
 
 % ===================================================================================================
 \section{Matrices and Vectors: Worked Examples}

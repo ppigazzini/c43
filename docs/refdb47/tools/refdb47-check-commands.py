@@ -1,17 +1,14 @@
 #!/usr/bin/env python3
-"""Cross-check `\\cmd{...}`, `\\cmdM{...}`, `\\cmdmenu{...}`, `\\cmdmenuM{...}`
-and the shifted soft-key macros `\\fmkey{...}` / `\\gmkey{...}`
-against refdb47.
+"""Cross-check `\\cmd{...}`, `\\cmdmenu{...}` and the shifted soft-key
+macros `\\fmkey{...}` / `\\gmkey{...}` against refdb47.
 
-Scans the supplied `.tex` file(s) for `\\cmd{NAME}`, `\\cmdM{NAME}`,
-and `\\cmdmenu{NAME}` calls, canonicalises each NAME from LaTeX-math
+Scans the supplied `.tex` file(s) for `\\cmd{NAME}` and
+`\\cmdmenu{NAME}` calls, canonicalises each NAME from LaTeX-math
 markup to Unicode, and looks up the result in
-`docs/refdb47/data/items.utf8.tsv`. `\\cmd` and `\\cmdM` are both matched
+`docs/refdb47/data/items.utf8.tsv`. `\\cmd` is matched
 against `catalog_name` ∪ `softmenu_name` (lenient: this is the
 historical behaviour and tolerates pre-migration soft-menu uses still
-wrapped in `\\cmd`; the only difference between them is that `\\cmdM`
-exists for math-mode args whose .idx round-trip would break makeindex,
-and the macro suppresses index emission for those). `\\cmdmenu` is
+wrapped in `\\cmd`). `\\cmdmenu` is
 matched against `softmenu_name` only — treat any mismatch as either
 a typo or a case where the soft-menu form really is a renamed
 catalog item that needs a different treatment. Unknowns are printed
@@ -30,16 +27,32 @@ the reason the check exists:
 
   refdb47's `menu.name` is the firmware's **C array identifier**, taken
   from the `menu_FOO[]` arrays in softmenus.c. What the calculator
-  shows on screen is a different field — `softmenu_name` on the
-  matching `MNU_FOO` item row. **35 of the 140 menu arrays differ**:
-  PARTS displays as REAL, IO as I/O, CONST as CNST, PLOTTING as PLOT,
-  TRI as TRIG.
+  shows on screen is a different field — the names on the matching
+  `MNU_FOO` item row. **35 of the 140 menu arrays differ**: PARTS
+  displays as REAL, IO as I/O, CONST as CNST, PLOTTING as PLOT, TRI as
+  TRIG.
 
 Naming a menu by its array identifier is therefore a silent error: it
 points the reader at a string that appears nowhere on the machine. A
 `\\menu{}` arg that is not a display name but *is* an array name is
 reported as MENU-ARRAY with the display name it should have been,
 rather than as a bare unknown — that is the diagnosis, not a guess.
+The array-to-menu link is read from softmenus.utf8.tsv, which exports
+the firmware's own `softmenu[]` registry; it is never derived from the
+two identifiers, which agree by convention only (`menu_TRG` belongs to
+`MNU_TRG_R47`).
+
+A menu has **two** display names and both are accepted. The firmware
+resolves an item's name under one of two priorities it names itself
+(`screen.c::pickValidItemFromItems`): a soft key in an open menu takes
+`itemSoftmenuName`, while CATALOG, OPENM, the program editor and the
+status bar take `itemCatalogName`. Ten menus differ between the two —
+MyMenu appears as `MyM` on the soft key and as `MyMenu` wherever a menu
+is named — so a checker holding one column would reject a name the
+reader really sees. Which spelling the manual prefers is an editorial
+choice, not a firmware fact; the STATS line lists the uses so the
+choice can be seen, and refdb47 answers the question instead of each
+case being argued again (c43 !1878).
 
 A trailing `.<digits>` is the manual's *menu.page* shorthand
 (`\\menu{PREF.2}` = page 2 of the already-open PREF menu, defined at
@@ -87,7 +100,7 @@ _LATEX_MAP: dict[str, str] = {
     "iota": "ι", "kappa": "κ", "lambda": "λ", "mu": "μ",
     "nu": "ν", "xi": "ξ", "omicron": "ο", "pi": "π",
     "rho": "ρ", "sigma": "σ", "tau": "τ", "upsilon": "υ",
-    "phi": "φ", "chi": "χ", "psi": "ψ", "omega": "ω",
+    "chi": "χ", "psi": "ψ", "omega": "ω",
     # uppercase greek
     "Alpha": "Α", "Beta": "Β", "Gamma": "Γ", "Delta": "Δ",
     "Epsilon": "Ε", "Zeta": "Ζ", "Eta": "Η", "Theta": "Θ",
@@ -95,11 +108,17 @@ _LATEX_MAP: dict[str, str] = {
     "Nu": "Ν", "Xi": "Ξ", "Omicron": "Ο", "Pi": "Π",
     "Rho": "Ρ", "Sigma": "Σ", "Tau": "Τ", "Upsilon": "Υ",
     "Phi": "Φ", "Chi": "Χ", "Psi": "Ψ", "Omega": "Ω",
-    # variants. `\varphi` maps to U+03D5 ϕ (PHI SYMBOL) because that's
-    # the codepoint refdb47 uses; LaTeX convention reserves `\phi` for
-    # the closed-loop form and `\varphi` for the cursive form, but the
-    # firmware doesn't make that distinction in catalog names.
-    "varphi": "ϕ", "varepsilon": "ε", "vartheta": "ϑ",
+    # variants. The two phis are the engine's, not a convention: under
+    # unicode-math `\phi` sets U+1D719, the italic of U+03D5 ϕ (PHI
+    # SYMBOL, the closed-loop form the calculator draws), and `\varphi`
+    # sets U+1D711, the italic of U+03C6 φ (the cursive form). Read off
+    # the built pages: AN0023's `\fmkey{E($\phi$,m)}` prints U+1D719
+    # and the manual's `\cmd{E($\varphi$,m)}` prints U+03C6. refdb47
+    # spells `ITM_Ephik` with U+03D5, so `\phi` is the one that matches
+    # it. Mapped the other way round until 2026-09-26, which passed the
+    # manual's cursive φ and refused the note's correct one.
+    "phi": "ϕ",
+    "varphi": "φ", "varepsilon": "ε", "vartheta": "ϑ",
     # arrows and relations
     "to": "→", "rightarrow": "→", "leftarrow": "←",
     "uparrow": "↑", "downarrow": "↓",
@@ -186,29 +205,132 @@ _SUPER: dict[str, str] = {
 # ITM_XW uses the first, ITM_XG the second.
 _SUB_PAREN_A, _SUB_CIRCLED_A = 0x249C, 0x24D0
 
-_SUB: dict[str, str] = {
-    # Digits and signs use the real Unicode subscripts, matching how
-    # refdb47 decodes them (ITM_XMEAN is `x̅₁`).
-    "0": "₀", "1": "₁", "2": "₂", "3": "₃", "4": "₄",
-    "5": "₅", "6": "₆", "7": "₇", "8": "₈", "9": "₉",
-    "+": "₊", "-": "₋", "(": "₍", ")": "₎",
+
+# ---------------------------------------------------------------------
+# The sub/superscript tables come from refdb47, not from this file.
+#
+# They used to be written out by hand, and a hand-written table of 150
+# entries is a table with holes in it: 80 of the firmware's
+# `STD_SUB_*` / `STD_SUP_*` macros had no entry, so a name using one of
+# them could not be resolved and looked like a mistake in the prose. It
+# cost a wrong "correction" to the manual on 2026-09-23, where
+# `\cmd{$\bm{i}_\odot$}` was flattened to `$\bm{i}\odot$` because
+# `STD_SUB_SUN` was one of the 80. The macro name says SUB; the decoded
+# string in items.utf8.tsv cannot, because the firmware encodes the
+# subscript in the choice of codepoint. So the macro name decides, and
+# it is read here rather than copied by hand.
+#
+# The source is `data/fonts.utf8.tsv`, refdb47's export of its
+# `font_codepoint` table, which is fonts.h parsed once per firmware
+# version. Reading the export rather than the firmware source also
+# settles a question the source cannot answer: `rejig_canonical` says
+# what a glyph looks like *inside an exported name*, and the two part
+# company wherever the firmware paints one thing in a slot Unicode
+# names another. STD_SUP_MINUS is stored as the roman numeral Ⅻ and
+# every other export carries ⁻.
+#
+# The rule fonts.h follows, and the export preserves in its macro
+# names: `STD_SUB_X` is the subscript form of `STD_X`, and `STD_SUP_X`
+# the superscript form. A single letter or digit is its own base.
+# Anything else must be listed in _GLYPH_NO_BASE with a reason, and a
+# macro that is neither raises at import — a new firmware glyph fails
+# loudly instead of going missing.
+#
+# The path is fixed rather than an option, because the tables are built
+# at import and argparse has not run yet. It sits beside the five other
+# tables the checkers read.
+# ---------------------------------------------------------------------
+_GLYPH_NO_BASE = {
+    # Two characters, not one, so no single base glyph to key on.
+    "10": "subscript 10, ITM_LOG10's suffix",
+    "pir": "superscript πr, one glyph for two characters",
+    # No full-size counterpart in fonts.h.
+    "EARTH": "subscript earth, used in r⊕; fonts.h has no STD_EARTH",
+    "E_OUTLINE": "subscript e outline, an unassigned Unicode slot",
+    # The BOLD_ superscripts are the *real* Unicode modifier letters,
+    # ˣ ᵀ ʰ ʳ ᶠ ᵍ, and items.c picks between them and the calculator
+    # block per item. Both spellings reach the same name through
+    # _lookup_variants, so the plain macro is the one keyed on.
+    "BOLD_f": "real-Unicode variant of STD_SUP_f",
+    "BOLD_g": "real-Unicode variant of STD_SUP_g",
+    "BOLD_h": "real-Unicode variant of STD_SUP_h",
+    "BOLD_r": "real-Unicode variant of STD_SUP_r",
+    "BOLD_T": "real-Unicode variant of STD_SUP_T",
+    "BOLD_x": "real-Unicode variant of STD_SUP_x",
 }
-# Subscript *letters* are not Unicode subscripts in firmware: the
-# `STD_SUB_<letter>` glyphs decode into the parenthesised block
-# (⒜…⒵), e.g. ITM_XW is `x̅⒲`. Generated rather than spelled out so the
-# table can't drift from the rule. `_lookup_variants` covers the circled
-# spelling firmware uses for some items.
-_SUB.update({
-    chr(ord("a") + i): chr(_SUB_PAREN_A + i) for i in range(26)
-})
-# Upper case takes the circled block, by the same rule firmware follows.
-# Without these, `k$_B$` fell through as the literal text `k_B` and was
-# reported UNKNOWN even though refdb47 has `kⓑ` — likewise `N$_A$` (Nⓐ),
-# `G$_C$` (Gⓒ), `T$_P$` (Tⓟ). Mixed-case runs then resolve exactly as
-# firmware spells them, with no swap needed: `r$_{Bohr}$` → `rⓑ⒪⒣⒭`.
-_SUB.update({
-    chr(ord("A") + i): chr(_SUB_CIRCLED_A + i) for i in range(26)
-})
+
+_FONTS_TSV = Path(__file__).resolve().parent.parent / "data" / "fonts.utf8.tsv"
+
+
+def _glyph_tables(tsv: Path) -> tuple[dict[str, str], dict[str, str]]:
+    """(subscripts, superscripts), each base character -> the exported glyph.
+
+    `fonts.utf8.tsv` is refdb47's export of `font_codepoint`, which is
+    `fonts.h` parsed once per firmware version. Its `rejig_canonical`
+    column is the spelling the other exports carry, and that is the one
+    a name is matched against: firmware stores the superscript minus as
+    the roman numeral Ⅻ and `items.utf8.tsv` says ⁻.
+    """
+    macros: dict[str, str] = {}
+    with tsv.open(encoding="utf-8", newline="") as f:
+        # `without_banner` is defined below this point and the tables are
+        # built at import, so the banner filter is inline here.
+        for row in csv.DictReader(
+                (ln for ln in f if not ln.startswith("#")), delimiter="\t"):
+            glyph = row["rejig_canonical"] or row["utf8"]
+            if glyph:
+                macros[row["macro"]] = glyph
+    sub: dict[str, str] = {}
+    sup: dict[str, str] = {}
+    unresolved: list[str] = []
+    for name, glyph in macros.items():
+        m = re.fullmatch(r"STD_(SUB|SUP)_(.+)", name)
+        if not m:
+            continue
+        kind, suffix = m.group(1), m.group(2)
+        if len(suffix) == 1 and suffix.isalnum():
+            base = suffix
+        elif macros.get("STD_" + suffix):
+            base = macros["STD_" + suffix]
+        elif suffix in _GLYPH_NO_BASE:
+            continue
+        else:
+            unresolved.append(name)
+            continue
+        (sub if kind == "SUB" else sup)[base] = glyph
+    if unresolved:
+        raise SystemExit(
+            "fonts.utf8.tsv has sub/superscript macros with no base character\n"
+            "and no entry in _GLYPH_NO_BASE: " + ", ".join(sorted(unresolved)) + "\n"
+            "Add the base macro, or the macro to _GLYPH_NO_BASE with a reason.")
+    # STD_SUP_BOLD_x is the real modifier letter ˣ where STD_SUP_x is the
+    # calculator block ⒙, and items.c picks per item. The bold one is what
+    # an author writes, so it wins; the other is tried by _lookup_variants.
+    bold = {m.group(1): g for n, g in macros.items()
+            if (m := re.fullmatch(r"STD_SUP_BOLD_(.)", n))}
+    return sub, {**sup, **{b: g for b, g in bold.items() if b in sup}}, sup
+
+
+_SUB, _SUPER, _SUP_PLAIN = _glyph_tables(_FONTS_TSV)
+# Parentheses have no STD_SUP_ macro; the manual writes them and refdb47
+# exports the real Unicode forms.
+_SUPER.setdefault("(", "⁽")
+_SUPER.setdefault(")", "⁾")
+_SUP_FIRMWARE = {_SUPER[b]: _SUP_PLAIN[b] for b in _SUP_PLAIN
+                 if b in _SUPER and _SUPER[b] != _SUP_PLAIN[b]}
+_SUP_UNICODE = {v: k for k, v in _SUP_FIRMWARE.items()}
+
+# Character classes for the single-character sub/superscript passes,
+# built from the tables so a new firmware glyph is matched the moment
+# fonts.h names it.
+_SUB_CLASS = "[" + re.escape("".join(sorted(_SUB))) + "]"
+_SUPER_CLASS = "[" + re.escape("".join(sorted(_SUPER))) + "]"
+
+# The imaginary unit is its own glyph, STD_op_i and STD_op_j in fonts.h,
+# decoding to ⅈ and ⅉ. An author types the ASCII letter, and the
+# firmware name carries the double-struck italic one: ITM_op_j_pol is
+# `ⅈ⊚`. Two letters, so they are listed rather than derived.
+_IMAGINARY_UNIT = {"i": "ⅈ", "j": "ⅉ", "ⅈ": "i", "ⅉ": "j"}
 
 # Sentinels standing in for `\_` and `\^` while the sub/superscript
 # passes run. Non-characters, so they cannot collide with a real name.
@@ -218,18 +340,23 @@ _LITERAL_CARET = "﷑"
 
 # Locates the macro and its opening brace only; the argument itself is
 # read by a balanced-brace scan (`_read_braced`). Args nest two deep in
-# practice — `\cmdM{$\bar{x}_{\mathrm{rms}}$}` — and the previous
+# practice — `\cmd{$\bar{x}_{\mathrm{rms}}$}` — and the previous
 # fixed-depth pattern truncated those mid-token, reporting UNRESOLVED
 # against LaTeX that was in fact well-formed.
 # Longest alternative first: `cmdmenu` would otherwise capture the
-# `\cmdmenu` prefix of `\cmdmenuM` and the trailing M would be left to
+# `\cmdmenu` prefix of `\cmdmenus` and the trailing s would be left to
 # be read as text. Same for the `i` (index-key) forms.
 # `menuat` before `menu`, same longest-first rule. `\menuimage` and
 # friends are NOT swept up: the pattern requires the brace immediately
 # after the macro name, and `\menuimage{` has an `i` there.
 _CMD_OPEN_RE = re.compile(
-    r"\\(cmdmenuM|cmdmenui|cmdmenu|cmdM|cmdi|cmd|menuati|menuat|menui|menu"
-    r"|fmkey|gmkey)(\*?)\{"
+    r"\\(cmdmenui|cmdmenus|cmdmenu|cmdi|cmds|cmd"
+    r"|mcmdi|mcmds|mcmd"
+    r"|mmenuati|mmenuats|mmenuat|mmenui|mmenus|mmenu"
+    r"|lmenui|lmenus|lmenu"
+    r"|fmenui|fmenus|fmenu|gmenui|gmenus|gmenu"
+    r"|menuati|menuats|menuat|menui|menus|menu"
+    r"|frmenu|grmenu|rmenu|fmkey|gmkey|flag|vr)(\*?)(\[[^]\n]*\])?\{"
 )
 
 # `\fmkey{U.P}` / `\gmkey{REGR}` name a soft key on the f- or g-shifted
@@ -241,14 +368,38 @@ _CMD_OPEN_RE = re.compile(
 #
 # `\lkey{}` is deliberately NOT here: its argument is a physical key
 # legend, so refdb47-check-keys.py owns it.
-_SHIFTED_MENU_MACROS = frozenset({"fmkey", "gmkey"})
+_SHIFTED_MENU_MACROS = frozenset({"fmkey", "gmkey", "frmenu", "grmenu"})
 
 # Macros whose argument names a *menu* rather than a command, and so is
 # looked up in the display-name namespace (see the module docstring).
 # `\menu{NAME}{SLOT}` and `\menuat{NAME}{SLOT}` both carry the name
 # first; the trailing slot group is deliberately NOT consumed, so a
 # `\cmd{}` nested inside it still gets checked on the next pass.
-_MENU_MACROS = frozenset({"menu", "menuat"})
+# `\lmenu{}` is NOT here. It names a soft key that opens a menu, and
+# the firmware gives that key an item of its own rather than an MNU_
+# row: CFLG is ITM_CFG and REGS is ITM_RBR, so the name lives in the
+# soft-key namespace `\cmdmenu` is checked against, not among the
+# display names of menus.
+_MENU_MACROS = frozenset({"menu", "menuat", "rmenu",
+                         "mmenu", "mmenuat", "lmenu",
+                         "fmenu", "gmenu"})
+
+# `\flag{X}` names a flag, or a setting a flag backs, as the machine
+# shows it. Its namespace is neither of the two above: the names come
+# from the item rows the firmware reaches a flag through, which is
+# fnGetSystemFlag for a system flag (the SFL_ items, CAT_SYFL),
+# SetSetting and fnFlipFlag for one the user toggles by name, and
+# fnLongPressSwitches for the shift-cycle choices. flags.utf8.tsv adds
+# the lettered flags, which no item names.
+#
+# `\ann{}` is deliberately NOT here. An annunciator is what the status
+# bar paints, not an item: BEG, rad and the printer glyph name nothing
+# in items.c, so checking them against this namespace would report the
+# whole status-bar chapter.
+_FLAG_MACROS = frozenset({"flag"})
+_FLAG_FN_POINTERS = frozenset({
+    "fnGetSystemFlag", "SetSetting", "fnFlipFlag", "fnLongPressSwitches",
+})
 
 # The manual's "menu.page" shorthand: a menu display name, a dot, and a
 # page number *within* that already-open menu. Documented at
@@ -300,11 +451,31 @@ def strip_menu_page(canonical: str) -> tuple[str, str | None]:
 # base macro — `\cmdi` is checked exactly as `\cmd` is, `\menuati`
 # exactly as `\menuat` is. `\menuati`'s third group is the soft-key
 # slot, which `\menuat` does not check either.
+# The `s` forms are the same shape with a different purpose: their first
+# group is a sort key that makes a name with a special character file
+# next to its plain sibling, rather than one that files it at all. Same
+# arity, same second group, so they are read the same way.
 _INDEX_KEY_MACROS = {
     "cmdi": "cmd",
     "cmdmenui": "cmdmenu",
     "menui": "menu",
     "menuati": "menuat",
+    "cmds": "cmd",
+    "cmdmenus": "cmdmenu",
+    "menus": "menu",
+    "menuats": "menuat",
+    "mcmdi": "mcmd",
+    "mcmds": "mcmd",
+    "mmenui": "mmenu",
+    "mmenus": "mmenu",
+    "mmenuati": "mmenuat",
+    "mmenuats": "mmenuat",
+    "lmenui": "lmenu",
+    "lmenus": "lmenu",
+    "fmenui": "fmenu",
+    "fmenus": "fmenu",
+    "gmenui": "gmenu",
+    "gmenus": "gmenu",
 }
 
 
@@ -343,12 +514,12 @@ def _canon_math_atom(atom: str) -> str:
     atom = atom.replace("~", " ")
     # LaTeX spacing macros are pure typesetting — they carry no part of
     # the command's name, so drop them before anything else looks at the
-    # string. Without this, `\cmdM{$\mathrm{e}^x\!-\!1$}` kept its `\!`
+    # string. Without this, `\cmd{$\mathrm{e}^x\!-\!1$}` kept its `\!`
     # and was reported UNRESOLVED.
     atom = re.sub(r"\\[,!;:>]|\\ (?=\S)|\\quad\b|\\qquad\b", "", atom)
     # \mathbb{X}: lookup; \mathrm{X} / \textit{X}: pass through. Both
     # are pure typesetting in this context — `\textit{angle}` in e.g.
-    # `\cmdM{$\Rightarrow$\textit{angle}}` names a *family* of verbs
+    # `\cmd{$\Rightarrow$\textit{angle}}` names a *family* of verbs
     # (⇒DEG, ⇒RAD, ⇒GRAD, …), not one firmware name, so passing it
     # through turns UNRESOLVED into a real UNKNOWN ("⇒angle") that a
     # human decides whether to whitelist — the point of this table is
@@ -368,6 +539,9 @@ def _canon_math_atom(atom: str) -> str:
     atom = re.sub(r"([_^])\\mathrm\{([^{}]+)\}", r"\1{\2}", atom)
     atom = re.sub(r"\\mathrm\{([^{}]*)\}", lambda m: m.group(1), atom)
     atom = re.sub(r"\\textit\{([^{}]*)\}", lambda m: m.group(1), atom)
+    # \bm{i} is the imaginary unit set bold, a weight rather than a
+    # different character, so the body is what names the item.
+    atom = re.sub(r"\\bm\{([^{}]*)\}", lambda m: m.group(1), atom)
     # Combining diacritics: \bar{x} → x̄, \hat{x} → x̂
     def sub_combining(m: re.Match[str]) -> str:
         name, body = m.group(1), m.group(2)
@@ -426,15 +600,18 @@ def _canon_math_atom(atom: str) -> str:
     # to "√x}" instead of "√x". Confirmed via direct canonicalise() probing,
     # 20-equations.tex:97/98.
     out = re.sub(r"\\(\^|\_|[A-Za-z]+|[%#&\$\{\}])(?:\{\})?", sub_cmd, atom)
-    # ^X and _X — single-char arg in super/sub
+    # ^X and _X — single-char arg in super/sub. The character class is
+    # the table's own keys, not a fixed [A-Za-z0-9+-()]: firmware has a
+    # subscript form for ⊙ ⊕ α δ μ π and more, and a fixed class made
+    # `$\bm{i}_\odot$` look like a name the firmware does not have.
     def sub_sup_single(m: re.Match[str]) -> str:
         ch = m.group(1)
         return _SUPER.get(ch, m.group(0))
-    out = re.sub(r"\^([A-Za-z0-9+\-()])", sub_sup_single, out)
+    out = re.sub(r"\^(" + _SUPER_CLASS + r")", sub_sup_single, out)
     def sub_sub_single(m: re.Match[str]) -> str:
         ch = m.group(1)
         return _SUB.get(ch, m.group(0))
-    out = re.sub(r"_([A-Za-z0-9+\-()])", sub_sub_single, out)
+    out = re.sub(r"_(" + _SUB_CLASS + r")", sub_sub_single, out)
     # ^{XYZ} and _{XYZ} — char-by-char super/sub if every char has a mapping
     def sub_sup_multi(m: re.Match[str]) -> str:
         body = m.group(1)
@@ -500,6 +677,12 @@ def _lookup_variants(canonical: str) -> list[str]:
             swapped.append(chr(cp - _SUB_PAREN_A + _SUB_CIRCLED_A))
         elif _SUB_CIRCLED_A <= cp < _SUB_CIRCLED_A + 26:
             swapped.append(chr(cp - _SUB_CIRCLED_A + _SUB_PAREN_A))
+        elif ch in _SUP_FIRMWARE:
+            swapped.append(_SUP_FIRMWARE[ch])
+        elif ch in _SUP_UNICODE:
+            swapped.append(_SUP_UNICODE[ch])
+        elif ch in _IMAGINARY_UNIT:
+            swapped.append(_IMAGINARY_UNIT[ch])
         else:
             swapped.append(ch)
     alt = "".join(swapped)
@@ -513,7 +696,7 @@ def _lookup_variants(canonical: str) -> list[str]:
 # `in→`, `km/h→`, `eV/kⓑ→`, and so on — because the real destination
 # depends on which menu page is open (`in→` alone serves cm, mm, ft, …).
 # Cross-verified: 06-tagging.tex spells the same two Misc: verbs
-# 04-numentry.tex describes as `\cmdM{HR$\to$HMS}` / `HMS$\to$HR` —
+# 04-numentry.tex describes as `\cmd{HR$\to$HMS}` / `HMS$\to$HR` —
 # matching firmware exactly — while 04-numentry.tex had drifted to
 # `H$\to$HMS` / `HMS$\to$H` (fixed in prose, not here). Writing the
 # destination back in is the reasonable, common thing an author does
@@ -526,7 +709,7 @@ def _matches_truncated_arrow_name(canonical: str, target: set[str]) -> bool:
         # idx == 0 means there is no SOURCE before the arrow — that is
         # not a truncated conversion name, it is the bare indirection
         # glyph (ITM_INDIRECTION "→") with something appended, e.g.
-        # `\cmdM{$\to$UNIT}` (18-userassign.tex:207/219, a user-authored
+        # `\cmd{$\to$UNIT}` (18-userassign.tex:207/219, a user-authored
         # program label in a worked example, not a firmware verb).
         # Matching that silently hid a real UNKNOWN.
         if idx > 0:
@@ -571,6 +754,13 @@ _CLUSTERS: dict[str, str] = {
         r"\(_\mathrm{f}^\mathrm{g}\)": "_f^g",
         r"$^g_f$": "_f^g",
         r"$_f^g$": "_f^g",
+        # \bsmash is the manual's own stand-in macro for that same
+        # f-over-g marker (C47_R47_calc.tex, \Updownarrow), written
+        # both bare and wrapped in math mode: `\flag{HOME\bsmash}`
+        # in ch. 26/28/29, `\flag{HOME$\bsmash$}` in ch. 18. One
+        # entry covers both, since the `$` pair around a sentinel
+        # cluster reduces to nothing.
+        r"\bsmash": "_f^g",
     }.items()
 }
 
@@ -580,6 +770,22 @@ def _expand_clusters(arg: str) -> str:
     for idiom, literal in _CLUSTERS.items():
         arg = arg.replace(idiom, literal)
     return arg
+
+
+# A soft-menu command that takes a numeric argument is written with the
+# argument as a subscript -- `\mcmd{DMX$_n$}` for the family and
+# `\mcmdi{DMX$_n$}{DMX$_\mathrm{64}$}` for one setting of it. The
+# firmware knows the stem, `DMX`, and nothing with a subscript, so the
+# subscript is dropped before the name is looked up (c43 !1906,
+# be-philippe). Only a trailing one goes: a subscript inside a name,
+# such as `x$_\mathrm{sum}$`, is part of what the display prints.
+_SUBSCRIPT_TAIL_RE = re.compile(r"\$_(?:\{[^{}]*\}|\\mathrm\{[^{}]*\}|[A-Za-z0-9])\$\s*$")
+
+
+def strip_subscript(arg: str) -> tuple[str, bool]:
+    """``(arg without a trailing subscript, whether one was dropped)``."""
+    stripped = _SUBSCRIPT_TAIL_RE.sub("", arg)
+    return stripped, stripped != arg
 
 
 def canonicalise(arg: str) -> tuple[str, bool]:
@@ -600,6 +806,13 @@ def canonicalise(arg: str) -> tuple[str, bool]:
         else:
             out.append(_canon_math_atom(part))
     canonical = "".join(out)
+    # A brace group around one translated character is a typesetting
+    # device, not part of the name: `\cmd{HR{\to}HMS}` writes the arrow
+    # in a group so it keeps the spacing the calculator shows, rather
+    # than the wider maths spacing of `$\to$`. Firmware names contain no
+    # braces except the two bracket items themselves, `{` and `}`, and
+    # those are single characters that this pattern cannot match.
+    canonical = re.sub(r"\{([^{}])\}", r"\1", canonical)
     # Detect leftover backslash commands — those are unresolved.
     resolved = "\\" not in canonical and "$" not in canonical
     return canonical, resolved
@@ -610,40 +823,107 @@ def canonicalise(arg: str) -> tuple[str, bool]:
 # ---------------------------------------------------------------------------
 
 
-def extract_cmds(tex_file: Path) -> list[tuple[str, bool, str, int]]:
-    """Return ``[(macro, starred, arg, line_number), ...]`` from one .tex file.
+def comment_from(line: str) -> int:
+    """Index of the LaTeX comment on this line, or ``len(line)``.
+
+    A ``%`` opens a comment unless a backslash escapes it, and ``\\``
+    is a line break rather than an escape, so the scan tracks the
+    backslash itself. Source inside a comment is source the document
+    does not typeset: a name there is reported, never failed on.
+    """
+    i = 0
+    while i < len(line):
+        c = line[i]
+        if c == "\\":
+            i += 2
+            continue
+        if c == "%":
+            return i
+        i += 1
+    return len(line)
+
+
+def extract_cmds(tex_file: Path) -> list[tuple[str, bool, str, int, bool]]:
+    """Return ``[(macro, starred, arg, line_number, commented), ...]``.
 
     ``macro`` is the bare LaTeX macro name (``cmd`` or ``cmdmenu``).
     """
-    out: list[tuple[str, bool, str, int]] = []
+    out: list[tuple[str, bool, str, int, bool]] = []
     with tex_file.open(encoding="utf-8") as f:
         for lineno, line in enumerate(f, start=1):
-            pos = 0
-            while (m := _CMD_OPEN_RE.search(line, pos)) is not None:
-                braced = _read_braced(line, m.end() - 1)
-                if braced is None:
-                    # Unbalanced on this line — skip past the macro name
-                    # so one wrapped arg can't swallow the rest of the file.
-                    pos = m.end()
-                    continue
-                arg, after = braced
-                macro = m.group(1)
-                if macro in _INDEX_KEY_MACROS:
-                    # First group was the index key; the name follows.
-                    second = _read_braced(line, after) if after < len(line) \
-                        and line[after] == "{" else None
-                    if second is None:
-                        pos = m.end()
-                        continue
-                    arg, after = second
-                    macro = _INDEX_KEY_MACROS[macro]
-                out.append((macro, bool(m.group(2)), arg, lineno))
-                pos = after
+            out.extend(_scan(line, lineno, comment_from(line)))
     return out
 
 
-def load_known(items_tsv: Path) -> tuple[set[str], set[str], set[str], set[str]]:
-    """Return ``(known_short, known_menu, known_enum, known_catalog)``.
+def _scan(line: str, lineno: int, cut: int) -> list[tuple[str, bool, str, int, bool]]:
+    """Every naming-macro call in one line."""
+    out: list[tuple[str, bool, str, int, bool]] = []
+    pos = 0
+    while (m := _CMD_OPEN_RE.search(line, pos)) is not None:
+        braced = _read_braced(line, m.end() - 1)
+        if braced is None:
+            # Unbalanced on this line — skip past the macro name
+            # so one wrapped arg can't swallow the rest of the file.
+            pos = m.end()
+            continue
+        arg, after = braced
+        macro = m.group(1)
+        if macro in _INDEX_KEY_MACROS:
+            # First group was the index key; the name follows.
+            second = _read_braced(line, after) if after < len(line) \
+                and line[after] == "{" else None
+            if second is None:
+                pos = m.end()
+                continue
+            arg, after = second
+            macro = _INDEX_KEY_MACROS[macro]
+        out.append(
+            (macro, bool(m.group(2)), arg, lineno, m.start() >= cut)
+        )
+        optional = m.group(3)
+        if optional:
+            # `\vr[\cmd{RAD}]{ADM}` — the value can be a name of
+            # its own, and the regex above steps over the bracket
+            # group on its way to the brace. Scanning it here is
+            # what keeps such a name from going unchecked.
+            out.extend(
+                (mac, star, a, lineno, m.start() >= cut)
+                for mac, star, a, _, _ in _scan(optional[1:-1], lineno, 0)
+            )
+        pos = after
+    return out
+
+
+def load_flag_names(items_tsv: Path, flags_tsv: Path | None) -> set[str]:
+    """Names the firmware shows for a flag or for a setting a flag backs.
+
+    From the item rows whose function is one of _FLAG_FN_POINTERS, both
+    the catalog and the soft-key spelling, plus the lettered flags from
+    flags.utf8.tsv, which no item names.
+    """
+    out: set[str] = set()
+    with items_tsv.open(encoding="utf-8", newline="") as f:
+        for row in csv.DictReader(
+            (ln for ln in f if not ln.startswith("#")), delimiter="\t"
+        ):
+            if row.get("fn_pointer") in _FLAG_FN_POINTERS:
+                for key in ("catalog_name", "softmenu_name"):
+                    if row.get(key):
+                        out.add(row[key])
+    if flags_tsv and flags_tsv.exists():
+        with flags_tsv.open(encoding="utf-8", newline="") as f:
+            for row in csv.DictReader(
+                (ln for ln in f if not ln.startswith("#")), delimiter="\t"
+            ):
+                if row.get("name_ascii"):
+                    out.add(row["name_ascii"])
+    return out
+
+
+def load_known(
+    items_tsv: Path,
+) -> tuple[set[str], set[str], set[str], set[str], set[str]]:
+    """Return ``(known_short, known_menu, known_enum, known_catalog, rvar)``.
 
     ``known_short`` is catalog_name ∪ softmenu_name (used for the
     lenient `\\cmd{}` lookup — still tolerates pre-migration soft-menu
@@ -653,63 +933,117 @@ def load_known(items_tsv: Path) -> tuple[set[str], set[str], set[str], set[str]]
     ``known_catalog`` is catalog_name only (used by the strict
     `\\cmd{}` mode under ``--strict-cmd``, which surfaces
     soft-menu-only matches as CANDIDATE for `\\cmdmenu` conversion).
+
+    ``rvar`` is every name a ``CAT_RVAR`` row uses, 54 of them. They
+    are a storage location, not a verb, so `\\vr{}` is the macro for
+    them. `\\cmd{}` is refused for the 16 that no command also uses --
+    ``D.MAX``, ``ACC``, ``↓Lim`` and 13 more. The other 38 are shared:
+    ``X``, ``A``, ``I``, ``PV`` and ``FV`` name both a register and a
+    catalogue entry, so neither macro is wrong on them and the caller
+    subtracts ``known_short`` to get the strict set.
+
+    The names stay in ``known_menu``: a reserved variable does appear
+    on a soft key, in the VAR menu, so `\\cmdmenu{}` is right for it.
     """
     short: set[str] = set()
     menu: set[str] = set()
     enum: set[str] = set()
     catalog: set[str] = set()
+    rvar: set[str] = set()
+    # refdb47 appends CAT_DEPREC? where the enum name is its own opcode,
+    # the function pointer is the itemToBeCoded stub and the slot is not
+    # CAT_FREE: a name the firmware once answered to and took back. The
+    # question mark is refdb47's, and it carries through to the report --
+    # an item not yet written has the same shape as a withdrawn one.
+    global _WITHDRAWN
+    _WITHDRAWN = set()
     with items_tsv.open(encoding="utf-8") as f:
         reader = csv.DictReader(without_banner(f), delimiter="\t")
         for row in reader:
             if row.get("enum_name"):
                 enum.add(row["enum_name"])
-            for col in ("catalog_name", "softmenu_name"):
-                v = row.get(col)
-                if v:
-                    short.add(v)
             sm = row.get("softmenu_name")
             if sm:
                 menu.add(sm)
+            names = {v for v in (row.get("catalog_name"), sm) if v}
+            if "CAT_DEPREC?" in (row.get("categories") or ""):
+                _WITHDRAWN |= names
+            if "CAT_RVAR" in (row.get("categories") or ""):
+                rvar |= names
+                continue
+            short |= names
             cn = row.get("catalog_name")
             if cn:
                 catalog.add(cn)
-    return short, menu, enum, catalog
+    return short, menu, enum, catalog, rvar
+
+
+def load_variable_names(variables_tsv: Path) -> tuple[set[str], dict[str, str]]:
+    """Return ``(names, command_of)`` from refdb47's variables.utf8.tsv.
+
+    ``names`` is what a program stores to, the seventeen entries of the
+    firmware's own lookup table. ``command_of`` maps each one to the
+    command name the display shows for the same quantity, where the two
+    differ.
+
+    A reserved variable has two names and they are not interchangeable.
+    `STO 'NPPER'` reaches the TVM period count; `STO 'n'` makes a
+    variable of the reader's own, because `n` is the soft key that
+    starts the solver. The firmware translates when the key is pressed,
+    not when the name is typed (c43 !1906, Jaco).
+    """
+    names: set[str] = set()
+    command_of: dict[str, str] = {}
+    with variables_tsv.open(encoding="utf-8") as f:
+        for row in csv.DictReader(without_banner(f), delimiter="\t"):
+            name = row.get("name") or ""
+            if not name:
+                continue
+            names.add(name)
+            command = row.get("command_name") or ""
+            if command and command != name:
+                command_of[command] = name
+    return names, command_of
 
 
 def load_menu_names(
-    items_tsv: Path, menus_tsv: Path | None,
-) -> tuple[set[str], dict[str, str | None]]:
-    """Return ``(display_names, array_to_display)`` for menus.
+    items_tsv: Path, softmenus_tsv: Path,
+) -> tuple[set[str], dict[str, str], dict[str, set[str]]]:
+    """Return ``(display_names, array_to_display, other_spelling)``.
 
-    ``display_names`` is what the calculator shows on screen: the
-    ``softmenu_name`` of every ``MNU_*`` item row, plus a handful of
-    colon-suffixed rows with no ``MNU_*`` enum at all (see the loop
-    below). This is the set a ``\\menu{}`` arg has to be in.
+    ``display_names`` is every name the calculator can show a menu
+    under. That is **two** names per menu, not one:
+    `screen.c::pickValidItemFromItems` resolves an item's name under one
+    of two priorities the firmware names itself, and which one applies
+    is a property of the place on screen, not of the menu. A soft key in
+    an open menu takes ``itemSoftmenuName`` (MyM); CATALOG, OPENM, the
+    program editor and the status bar take ``itemCatalogName`` (MyMenu).
+    Ten menus differ between the two, so checking against one column
+    would reject a correct name in either direction. c43 !1878 is the
+    upstream discussion of exactly this; the point of reading both is
+    that it does not have to be re-read per case.
 
-    ``array_to_display`` maps each ``menu_FOO[]`` array identifier from
-    softmenus.c (the ``menu`` column of menus.utf8.tsv) to the name it
-    displays under, or to ``None`` when the array has no ``MNU_FOO``
-    item to carry one. It exists purely to turn "unknown menu" into
-    "you used the array identifier; it displays as X".
+    ``array_to_display`` maps each ``menu_FOO[]`` array identifier to
+    the name that menu shows on a soft key. It comes from
+    softmenus.utf8.tsv, which exports the firmware's own ``softmenu[]``
+    registry — the one place the array is tied to the ``MNU_*`` item
+    carrying the names. Nothing here guesses the link from the
+    identifiers: ``menu_TRG`` belongs to ``MNU_TRG_R47``, and the
+    case-folding heuristic this function used before got that wrong.
 
-    Deliberately re-reads items.utf8.tsv rather than extending
-    ``load_known``: the `\\cmd` path is load-bearing and its counts are
-    a regression baseline, so it is left untouched. A few thousand rows
-    twice costs nothing.
+    ``other_spelling`` maps each name of a two-name menu to the other
+    names the same name is paired with, for the STATS line only. It is
+    a set per name because one name can serve several menus: ``CAT`` is
+    the soft-key name of CATALOG, CATα and CATe alike.
 
-    A missing menus.utf8.tsv is not an error — the display-name check
-    still runs, only the array-identifier diagnosis is skipped.
+    Both files are required. A missing one is a build error, not a
+    silently weaker check.
     """
     display: set[str] = set()
-    enum_to_display: dict[str, str] = {}
-    # Case-folded index for the fallback below. Maps to None where two
-    # different-cased enums share a fold, so an ambiguous fold never
-    # resolves to the wrong one.
-    folded: dict[str, str | None] = {}
     with items_tsv.open(encoding="utf-8") as f:
         for row in csv.DictReader(without_banner(f), delimiter="\t"):
             enum_name = row.get("enum_name") or ""
-            name = row.get("softmenu_name") or row.get("catalog_name")
+            names = [row.get("softmenu_name") or "", row.get("catalog_name") or ""]
             if not enum_name.startswith("MNU_"):
                 # A handful of rows (3, as of this writing: Pareto:,
                 # Uniform:, SecPrp:) carry no enum_name at all, so the
@@ -724,39 +1058,59 @@ def load_menu_names(
                 # is not otherwise part of a display name, so it is a
                 # safe, narrow net for this handful without loosening
                 # the MNU_ requirement generally.
-                if name and name.endswith(":"):
-                    display.add(name)
+                for name in names:
+                    if name.endswith(":"):
+                        display.add(name)
                 continue
-            if not name:
-                continue
-            display.add(name)
-            enum_to_display[enum_name] = name
-            key = enum_name.upper()
-            folded[key] = None if key in folded else name
+            display.update(n for n in names if n)
 
-    def display_of(array: str) -> str | None:
-        """Display name for a softmenus.c array identifier.
+    array_to_display: dict[str, str] = {}
+    other_spelling: dict[str, set[str]] = {}
+    with softmenus_tsv.open(encoding="utf-8") as f:
+        for row in csv.DictReader(without_banner(f), delimiter="\t"):
+            softkey = row.get("name_softkey") or ""
+            selected = row.get("name_selected") or ""
+            display.update(n for n in (softkey, selected) if n)
+            array = row.get("array_name")
+            if array and softkey and array not in array_to_display:
+                array_to_display[array] = softkey
+            if row.get("names_differ") == "1":
+                other_spelling.setdefault(softkey, set()).add(selected)
+                other_spelling.setdefault(selected, set()).add(softkey)
+    return display, array_to_display, other_spelling
 
-        Exact first, case-folded second. The fallback is needed because
-        the `MNU_` item is frequently uppercased relative to its array
-        — array `Misc` carries `MNU_MISC` ("Misc:"), `UnitConv` carries
-        `MNU_UNITCONV` ("CONV"), 45 arrays in all. Exact still wins, so
-        the genuinely distinct pair `MNU_ALPHA_OMEGA` ("Α…Ω") and
-        `MNU_alpha_omega` ("α…ω") is not conflated.
-        """
-        exact = enum_to_display.get(f"MNU_{array}")
-        if exact is not None:
-            return exact
-        return folded.get(f"MNU_{array}".upper())
 
-    array_to_display: dict[str, str | None] = {}
-    if menus_tsv is not None and menus_tsv.exists():
-        with menus_tsv.open(encoding="utf-8") as f:
-            for row in csv.DictReader(without_banner(f), delimiter="\t"):
-                array = row.get("menu")
-                if array and array not in array_to_display:
-                    array_to_display[array] = display_of(array)
-    return display, array_to_display
+def load_feat_ignore(ignore_file: Path | None) -> dict[str, str]:
+    """Names a *feature branch* documents that its own firmware lacks.
+
+    Separate from cmd-ignore.txt and menu-ignore.txt on purpose. Those
+    are permanent exemptions and travel to master; these are the opposite,
+    a branch-local record of names master has added since this branch
+    forked. They are reported, not silently skipped, and an entry whose
+    name the firmware does provide is called out as stale so it leaves
+    again when the branch catches up.
+
+    One name per line. Text after a `#` on the line is the note printed
+    with it, which is where the originating merge request belongs.
+    """
+    if ignore_file is None or not ignore_file.exists():
+        return {}
+    out: dict[str, str] = {}
+    for line in ignore_file.read_text(encoding="utf-8").splitlines():
+        s = line.strip()
+        if not s or s.startswith("#"):
+            continue
+        # The name is the first whitespace-delimited token and the note
+        # is the whole of the rest. NOT split on "#": a firmware name
+        # contains one whenever it is a getter -- LP%#, RM#, WSIZE# --
+        # and splitting there would register the wrong name and lose the
+        # entry that was meant.
+        parts = s.split(None, 1)
+        name = parts[0]
+        note = parts[1].lstrip("#").strip() if len(parts) > 1 else ""
+        if name:
+            out[name] = note
+    return out
 
 
 def load_ignore(ignore_file: Path | None) -> set[str]:
@@ -773,7 +1127,7 @@ def load_ignore(ignore_file: Path | None) -> set[str]:
 
 # `\cmd{FIX\,n}`, `\cmd{D.MAX = 64}`, `\cmd{IPGRP1\,3}` — the prose is
 # correct (FIX genuinely takes an argument, and "FIX n" is the manual's
-# own documented idiom, docs/manual/doc/authoring.md §*Wrap on-device verb names*)
+# own documented idiom, docs/manual/authoring.md §*Wrap on-device verb names*)
 # but the checker only knows the bare catalog/softmenu name, so every
 # one of these failed as UNKNOWN purely because of the trailing value.
 # Recognised here rather than silenced — a hit is still reported, as
@@ -784,8 +1138,8 @@ def load_ignore(ignore_file: Path | None) -> set[str]:
 # Six closed shapes, matching every instance found in the manual:
 #   "= <number>"    \cmd{D.MAX = 64}      -> base "D.MAX"
 #   <digits>        \cmd{FIX4}, \cmd{YY\,2050},   -> base "FIX", "YY", "DMX"
-#                   \cmdM{DMX$_{64}$} (subscript digits — the same
-#                   argument idiom, spelled the way `\cmdM{cpxSlv$^x_y$}`
+#                   \cmd{DMX$_{64}$} (subscript digits — the same
+#                   argument idiom, spelled the way `\cmd{cpxSlv$^x_y$}`
 #                   already spells other arguments, 08-fractions.tex:66).
 #                   A bare trailing "." with no fraction digits is also
 #                   accepted here: \cmd{x> ?1.} -> base "x> ?" (the
@@ -879,13 +1233,48 @@ def main(argv: list[str] | None = None) -> int:
         help="whitelist file (one entry per line, # for comments)",
     )
     p.add_argument(
-        "--menus",
-        default=str(Path(__file__).resolve().parent.parent / "data" / "menus.utf8.tsv"),
-        help=(
-            "path to refdb47's menus.utf8.tsv, used only to recognise "
-            "softmenus.c array identifiers. Optional: without it a bad "
-            "\\menu{} arg is still caught, just not diagnosed."
+        "--variables",
+        default=str(
+            Path(__file__).resolve().parent.parent / "data" / "variables.utf8.tsv"
         ),
+        help=(
+            "path to refdb47's variables.utf8.tsv: the names a program "
+            "stores to, and the command names they are not"
+        ),
+    )
+    p.add_argument(
+        "--vr-ignore",
+        default=str(Path(__file__).resolve().parent / "vr-ignore.txt"),
+        help=(
+            "whitelist for the \\vr{} near-miss report: a variable name "
+            "the manual uses on purpose although the firmware spells it "
+            "differently"
+        ),
+    )
+    p.add_argument(
+        "--softmenus",
+        default=str(
+            Path(__file__).resolve().parent.parent / "data" / "softmenus.utf8.tsv"
+        ),
+        help=(
+            "path to refdb47's softmenus.utf8.tsv: the firmware's menu "
+            "registry, carrying both names each menu can appear under "
+            "and the layout array it uses"
+        ),
+    )
+    p.add_argument(
+        "--flags",
+        default=str(Path(__file__).resolve().parent.parent / "data" / "flags.utf8.tsv"),
+        help=(
+            "path to refdb47's flags.utf8.tsv, for the lettered flags no "
+            "item names. The \\flag{} namespace itself comes from the "
+            "item rows that reach a flag."
+        ),
+    )
+    p.add_argument(
+        "--flag-ignore",
+        default=str(Path(__file__).resolve().parent / "flag-ignore.txt"),
+        help="whitelist for \\flag{} args, separate from --ignore",
     )
     p.add_argument(
         "--menu-ignore",
@@ -896,6 +1285,21 @@ def main(argv: list[str] | None = None) -> int:
             "placeholders that are not firmware menus, and exempting "
             "those must not also exempt them as command names."
         ),
+    )
+    p.add_argument(
+        "--ignore-feat",
+        default=str(Path(__file__).resolve().parent / "cmd-ignore-feat.txt"),
+        help=(
+            "names a feature branch documents that its own firmware does "
+            "not have yet. Reported separately, not counted as unknown; "
+            "an entry the firmware does provide is reported stale. Empty "
+            "on master."
+        ),
+    )
+    p.add_argument(
+        "--menu-ignore-feat",
+        default=str(Path(__file__).resolve().parent / "menu-ignore-feat.txt"),
+        help="the same, for \\menu{} and \\menuat{} names.",
     )
     p.add_argument(
         "--format",
@@ -928,20 +1332,52 @@ def main(argv: list[str] | None = None) -> int:
         )
         return 2
 
-    known_short, known_menu, known_enum, known_catalog = load_known(items_path)
+    known_short, known_menu, known_enum, known_catalog, rvar_all = \
+        load_known(items_path)
+    # The strict set: a name no command also uses, so `\cmd{}` on it is
+    # an error rather than a choice. See load_known's docstring.
+    rvar_names = rvar_all - known_short
     ignore = load_ignore(Path(args.ignore))
-    menu_display, menu_arrays = load_menu_names(
-        items_path, Path(args.menus) if args.menus else None,
+    softmenus_path = Path(args.softmenus)
+    if not softmenus_path.exists():
+        print(
+            f"ERROR: softmenus TSV not found at {softmenus_path}.\n"
+            "       Run `make refdb47-data` first.",
+            file=sys.stderr,
+        )
+        return 2
+    menu_display, menu_arrays, menu_other_spelling = load_menu_names(
+        items_path, softmenus_path,
     )
     menu_ignore = load_ignore(Path(args.menu_ignore))
+    vr_ignore = load_ignore(Path(args.vr_ignore))
+    variable_names, command_of_variable = load_variable_names(
+        Path(args.variables))
+    flag_names = load_flag_names(items_path, Path(args.flags))
+    flag_ignore = load_ignore(Path(args.flag_ignore))
+    flag_bad: list[dict] = []
+    total_flag_calls = 0
+    feat = load_feat_ignore(Path(args.ignore_feat))
+    menu_feat = load_feat_ignore(Path(args.menu_ignore_feat))
+    commented_hits: list[dict] = []
+    feat_hits: list[dict] = []
+    menu_feat_hits: list[dict] = []
 
     unknowns: list[dict[str, object]] = []
+    rvar_hits: list[dict[str, object]] = []
     unresolveds: list[dict[str, object]] = []
     candidates: list[dict[str, object]] = []
     arg_forms: list[dict[str, object]] = []
     menu_bad: list[dict[str, object]] = []
+    menu_two_name_uses: dict[str, int] = {}
+    vr_near: list[dict[str, object]] = []
+    vr_command: list[dict[str, object]] = []
+    total_vr_calls = 0
+    vr_known = 0
     seen_canonical: set[str] = set()
     total_calls = 0
+    subscript_forms = 0
+    withdrawn_hits: list[dict] = []
     total_menu_calls = 0
 
     for tex_path in args.tex:
@@ -949,7 +1385,69 @@ def main(argv: list[str] | None = None) -> int:
         if not path.exists():
             print(f"ERROR: tex file not found: {path}", file=sys.stderr)
             return 2
-        for macro, starred, arg, lineno in extract_cmds(path):
+        for macro, starred, arg, lineno, commented in extract_cmds(path):
+            if commented:
+                # Commented-out source: reported at the end, never a
+                # failure, and kept out of every count that measures the
+                # document, the GAP report included.
+                commented_hits.append({
+                    "file": str(path), "line": lineno,
+                    "macro": macro, "arg": arg,
+                })
+                continue
+            if macro == "vr":
+                # \vr{} names a variable, and a variable is not always
+                # the firmware's. A chapter invents `tmp`, `ctr` and
+                # `maxIter` freely, and those are right, so an unknown
+                # name here is not a finding. What is checkable is the
+                # near miss: a name close to a reserved variable without
+                # being it, which is either a typo or a long form the
+                # machine never shows. `I%/a` against the firmware's
+                # `I/a` is the case this found.
+                total_vr_calls += 1
+                canonical, _ = canonicalise(arg)
+                if canonical in vr_ignore:
+                    continue
+                if canonical in variable_names:
+                    vr_known += 1
+                    continue
+                variable = command_of_variable.get(canonical)
+                if variable is not None:
+                    # The display shows this for the same quantity, but
+                    # it is the soft key, not the variable.
+                    vr_command.append({
+                        "file": str(path), "line": lineno,
+                        "arg": arg, "canonical": canonical,
+                        "variable": variable,
+                    })
+                    continue
+                near = difflib.get_close_matches(
+                    canonical, variable_names, n=1, cutoff=0.7,
+                )
+                if near:
+                    vr_near.append({
+                        "file": str(path), "line": lineno,
+                        "arg": arg, "canonical": canonical,
+                        "suggestion": near[0],
+                    })
+                continue
+            if macro in _FLAG_MACROS:
+                total_flag_calls += 1
+                canonical, resolved = canonicalise(arg)
+                if canonical in flag_ignore:
+                    continue
+                flag_norm = _norm_index(flag_names)
+                if any(v in flag_names or _strip_thin_spaces(v) in flag_norm
+                       for v in _lookup_variants(canonical)):
+                    continue
+                flag_bad.append({
+                    "file": str(path), "line": lineno, "arg": arg,
+                    "canonical": canonical, "resolved": resolved,
+                    "suggestion": next(iter(difflib.get_close_matches(
+                        canonical, flag_names, n=1, cutoff=0.6,
+                    )), None),
+                })
+                continue
             if macro in _MENU_MACROS:
                 # Menu names live in their own namespace and must stay
                 # out of seen_canonical, or a menu mention would mask a
@@ -963,12 +1461,34 @@ def main(argv: list[str] | None = None) -> int:
                 # also runs against the base rather than the whole
                 # string, which would match nothing.
                 base, page = strip_menu_page(canonical)
-                if base in menu_display:
+                # A list of menus holds two kinds of name. Most are
+                # menus, with an MNU_ row and a display name. Some are
+                # the soft key that opens a settings view instead, and
+                # the firmware gives that an item of its own: CFLG is
+                # ITM_CFG under fnCFGsettings, REGS is ITM_RBR, both at
+                # slot 5 of MODE and PREF. `\lmenu` takes either, since
+                # the reader presses the same key for both.
+                if macro in ("lmenu", "fmenu", "gmenu") \
+                        and base not in menu_display \
+                        and (base in known_menu or base in known_catalog):
                     continue
-                array_of = (
-                    menu_arrays[base]
-                    if base in menu_arrays else False
-                )
+                if base in menu_display:
+                    if base in menu_other_spelling:
+                        # Both spellings are on the machine; which one
+                        # the manual uses is an editorial choice, so it
+                        # is counted and not judged.
+                        menu_two_name_uses[base] = \
+                            menu_two_name_uses.get(base, 0) + 1
+                    continue
+                array_of = menu_arrays.get(base, False)
+                feat_note = menu_feat.get(canonical, menu_feat.get(base))
+                if feat_note is not None:
+                    menu_feat_hits.append({
+                        "file": str(path), "line": lineno, "macro": macro,
+                        "arg": arg, "canonical": canonical,
+                        "note": feat_note,
+                    })
+                    continue
                 menu_bad.append({
                     "file": str(path),
                     "line": lineno,
@@ -977,8 +1497,8 @@ def main(argv: list[str] | None = None) -> int:
                     "canonical": canonical,
                     "base": base if page is not None else None,
                     "resolved": resolved,
-                    # False = not an array name at all; None = array
-                    # name with no MNU_ item to give it a display name.
+                    # False when the name is not an array identifier
+                    # either; otherwise the name that array displays under.
                     "array_display": array_of,
                     "suggestion": next(iter(difflib.get_close_matches(
                         base, menu_display, n=1, cutoff=0.7,
@@ -993,15 +1513,30 @@ def main(argv: list[str] | None = None) -> int:
                 continue
             total_calls += 1
             canonical, resolved = canonicalise(arg)
+            # The name as written wins. Only when the firmware has no
+            # such name is the trailing subscript read as the argument
+            # it stands for and dropped: `→POL$_\mathrm{hp}$` is a name
+            # and stays whole, `DMX$_n$` is DMX with its argument shown.
+            if canonical not in known_enum and canonical not in known_menu \
+                    and canonical not in known_catalog:
+                stem, subscripted = strip_subscript(arg)
+                if subscripted:
+                    stem_canonical, stem_resolved = canonicalise(stem)
+                    if (stem_canonical in known_menu
+                            or stem_canonical in known_catalog
+                            or stem_canonical in known_enum):
+                        subscript_forms += 1
+                        arg, canonical, resolved = (
+                            stem, stem_canonical, stem_resolved)
             if canonical in ignore:
                 continue
             seen_canonical.add(canonical)
             if starred:
                 target = known_enum
-            elif macro in ("cmdmenu", "cmdmenuM") or macro in _SHIFTED_MENU_MACROS:
+            elif macro in ("cmdmenu", "mcmd") or macro in _SHIFTED_MENU_MACROS:
                 target = known_menu
             elif args.strict_cmd:
-                # Strict mode: \cmd / \cmdM must match catalog_name.
+                # Strict mode: \cmd must match catalog_name.
                 # A canonical that's only in softmenu_name is a
                 # CANDIDATE for \cmdmenu conversion, not an UNKNOWN.
                 if canonical in known_catalog:
@@ -1018,10 +1553,9 @@ def main(argv: list[str] | None = None) -> int:
                     continue
                 target = known_catalog
             else:
-                # Lenient (default): cmd and cmdM both look up the
-                # catalog ∪ softmenu union. cmdM exists only to
-                # suppress index emission for math-mode args;
-                # semantically the lookup is the same.
+                # Lenient (default): cmd looks up the catalog ∪
+                # softmenu union, which tolerates a soft-menu name
+                # still wrapped in \cmd.
                 target = known_short
             target_norm = _norm_index(target)
             if any(v in target or _strip_thin_spaces(v) in target_norm
@@ -1054,6 +1588,34 @@ def main(argv: list[str] | None = None) -> int:
             suggestions = difflib.get_close_matches(
                 canonical, target, n=1, cutoff=0.7,
             )
+            if canonical in feat:
+                feat_hits.append({
+                    "file": str(path), "line": lineno, "macro": macro,
+                    "arg": arg, "canonical": canonical,
+                    "note": feat[canonical],
+                })
+                continue
+            if target is not known_menu:
+                # A reserved variable, and nothing else, carries this
+                # name. It is a place a value is kept, not a verb, so
+                # the macro is wrong rather than the name. The operand
+                # form is the same mistake: `\cmd{D.MAX = 64}` is a
+                # variable, an equals sign and a number.
+                rvar_base = (canonical if canonical in rvar_names
+                             else strip_arg_suffix(canonical, rvar_names))
+                if rvar_base is not None:
+                    if rvar_base in _WITHDRAWN:
+                        withdrawn_hits.append({
+                            "file": str(path), "line": lineno,
+                            "macro": macro, "arg": arg, "base": rvar_base,
+                        })
+                        continue
+                    rvar_hits.append({
+                        "file": str(path), "line": lineno, "macro": macro,
+                        "arg": arg, "canonical": canonical,
+                        "base": rvar_base,
+                    })
+                    continue
             unknowns.append({
                 "file": str(path),
                 "line": lineno,
@@ -1078,6 +1640,9 @@ def main(argv: list[str] | None = None) -> int:
                 "candidates": candidates,
                 "arg_forms": arg_forms,
                 "menu_checked": total_menu_calls,
+                "rvar": rvar_hits,
+                "vr_near": vr_near,
+                "vr_command": vr_command,
                 "menu_bad": menu_bad,
                 "gaps": gaps,
             },
@@ -1106,6 +1671,39 @@ def main(argv: list[str] | None = None) -> int:
                 f"UNKNOWN  {u['file']}:{u['line']}  "
                 f"\\{u['macro']}{star}{{{u['arg']}}} → {u['canonical']!r}{sug}"
             )
+        for v in vr_command:
+            print(
+                f"VAR-CMD  {v['file']}:{v['line']}  "
+                f"\\vr{{{v['arg']}}} → {v['canonical']!r}\n"
+                f"         that is the command name, the soft key that "
+                f"starts the solver. The variable is {v['variable']!r}: "
+                f"a program stores to that name and not to this one"
+            )
+        for v in vr_near:
+            print(
+                f"VAR-NEAR  {v['file']}:{v['line']}  "
+                f"\\vr{{{v['arg']}}} → {v['canonical']!r}\n"
+                f"          the firmware spells that variable "
+                f"{v['suggestion']!r}. Either the name is a typo, or it is "
+                f"a long form no display shows, which belongs in "
+                f"tools/vr-ignore.txt with its reason"
+            )
+        for w in withdrawn_hits:
+            print(
+                f"WITHDRAWN  {w['file']}:{w['line']}  "
+                f"\\{w['macro']}{{{w['arg']}}}\n"
+                f"      {w['base']!r} is marked CAT_DEPREC? in refdb47: the "
+                f"slot still holds a value, the name no longer reaches it, "
+                f"and no menu shows it. Name the setting's live commands "
+                f"instead, or use plain words"
+            )
+        for r in rvar_hits:
+            print(
+                f"RVAR  {r['file']}:{r['line']}  "
+                f"\\{r['macro']}{{{r['arg']}}} → {r['canonical']!r}\n"
+                f"      {r['base']!r} is a reserved variable (CAT_RVAR in "
+                f"items.c) and no command; write \\vr{{{r['base']}}}"
+            )
         for u in unresolveds:
             print(
                 f"UNRESOLVED  {u['file']}:{u['line']}  "
@@ -1127,19 +1725,45 @@ def main(argv: list[str] | None = None) -> int:
                     f"            that is the softmenus.c array "
                     f"identifier; this menu displays as {disp}"
                 )
-            elif disp is None:
-                print(
-                    f"MENU-ARRAY  {head}\n"
-                    "            that is a softmenus.c array "
-                    "identifier with no MNU_ item, so it has no "
-                    "display name — name the menu the reader sees"
-                )
             else:
                 sug = f"  did you mean {m['suggestion']}?" \
                     if m["suggestion"] else ""
                 hint = "" if m["resolved"] else \
                     "  (unresolved LaTeX — extend _LATEX_MAP)"
                 print(f"MENU-UNKNOWN  {head}{sug}{hint}")
+        if flag_bad:
+            print(f"\n# FLAG-UNKNOWN — names no flag and no setting ({len(flag_bad)}):")
+            for m in flag_bad:
+                sug = f"  did you mean {m['suggestion']}?" if m["suggestion"] else ""
+                hint = "" if m["resolved"] else "  (unresolved LaTeX)"
+                print(
+                    f"  {m['file']}:{m['line']}  \\flag{{{m['arg']}}}"
+                    f" → {m['canonical']!r}{sug}{hint}"
+                )
+        if commented_hits:
+            print(
+                f"\n# COMMENTED — inside a LaTeX comment, reported and not "
+                f"failed on ({len(commented_hits)}):"
+            )
+            for m in commented_hits[:20]:
+                print(f"  {m['file']}:{m['line']}  \\{m['macro']}{{{m['arg']}}}")
+            if len(commented_hits) > 20:
+                print(f"  ... and {len(commented_hits) - 20} more")
+        if feat_hits or menu_feat_hits:
+            n = len(feat_hits) + len(menu_feat_hits)
+            print(f"\n# FEAT — documented here, absent from this branch's firmware ({n}):")
+            for m in feat_hits + menu_feat_hits:
+                note = f"  ({m['note']})" if m["note"] else ""
+                print(f"  {m['file']}:{m['line']}  \\{m['macro']}{{{m['arg']}}}"
+                      f" → '{m['canonical']}'{note}")
+        stale = sorted(
+            [n for n in feat if n in known_short]
+            + [n for n in menu_feat if n in menu_display]
+        )
+        if stale:
+            print(f"\n# STALE-FEAT — the firmware has these now, drop the entry ({len(stale)}):")
+            for n in stale:
+                print(f"  {n}")
         if not args.no_gap and gaps:
             print(f"\n# GAP — known to refdb47 but never mentioned ({len(gaps)}):")
             for g in gaps[:20]:
@@ -1148,21 +1772,53 @@ def main(argv: list[str] | None = None) -> int:
                 print(f"  ... and {len(gaps) - 20} more")
         print(
             f"\nSTATS  checked {total_calls} \\cmd/\\cmdmenu uses "
+            f"({subscript_forms} with the argument as a subscript) "
             f"({len(seen_canonical)} unique), "
             f"{len(candidates)} candidate, "
             f"{len(arg_forms)} arg-form, "
             f"{len(unknowns)} unknown, "
+            f"{len(commented_hits)} commented, "
+            f"{len(rvar_hits)} reserved variable, "
+            f"{len(withdrawn_hits)} withdrawn name, "
+            f"{len(feat_hits)} feature-absent, "
             f"{len(unresolveds)} unresolved, "
             f"{len(gaps)} gap{'s' if not args.no_gap else ' (suppressed)'}"
         )
         print(
+            f"STATS  checked {total_vr_calls} \\vr uses, "
+            f"{vr_known} of them a name a program stores to, "
+            f"{len(vr_near)} near a reserved variable without being one, "
+            f"{len(vr_command)} a command name"
+        )
+        print(
+            f"STATS  checked {total_flag_calls} \\flag uses "
+            f"against {len(flag_names)} flag and setting names, "
+            f"{len(flag_bad)} unknown"
+        )
+        print(
             f"STATS  checked {total_menu_calls} \\menu/\\menuat uses "
             f"against {len(menu_display)} display names, "
-            f"{len(menu_bad)} bad"
+            f"{len(menu_bad)} bad, "
+            f"{len(menu_feat_hits)} feature-absent"
         )
+        if menu_two_name_uses:
+            # Not a finding. A menu whose soft-key name and catalog name
+            # differ is shown under both, so both spellings are correct
+            # and the manual may use either. Listed so a deliberate
+            # house choice can be seen, and seen to be consistent.
+            pairs = ", ".join(
+                f"{name}({n}, also "
+                f"{'/'.join(sorted(menu_other_spelling[name]))})"
+                for name, n in sorted(menu_two_name_uses.items())
+            )
+            print(
+                f"STATS  {sum(menu_two_name_uses.values())} of those name a "
+                f"menu that shows under two names: {pairs}"
+            )
 
     # Exit non-zero only on real failures; candidates are informational.
-    return 1 if (unknowns or menu_bad) else 0
+    return 1 if (unknowns or rvar_hits or withdrawn_hits or menu_bad or flag_bad
+                 or vr_near or vr_command) else 0
 
 
 if __name__ == "__main__":

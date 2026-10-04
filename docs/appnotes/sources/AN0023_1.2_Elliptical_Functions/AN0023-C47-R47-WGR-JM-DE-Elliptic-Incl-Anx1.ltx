@@ -9,7 +9,7 @@
 %
 % twice, so the table of contents, the page count and the cross references settle.
 
-\documentclass[canadian]{article}
+\documentclass[british]{article}
 \usepackage{c47appnote}
 
 % The ellipse diagram marks the parametric angle, which needs the TikZ angle machinery. The shared
@@ -20,6 +20,21 @@
 % red of the original edition with the weight kept: bold alone lost the effect (issue #632). The
 % red is the shared palette's warnink rather than pure red, so it prints like the rest of the house.
 \newcommand{\mo}[1]{\textcolor{warnink}{\symbf{#1}}}
+
+% Annex 1 keeps the glyphs of its Word original: the editor's remarks in blue italic. The upright
+% Greek it is set in -- \uth, \uph, \upi -- is in c47appnote.sty, for any note that wants it.
+\definecolor{anxnote}{HTML}{4472C4}
+\newcommand{\anxed}[1]{\textcolor{anxnote}{\textit{#1}}}
+
+% \revbarstart and \revbarend mark the text of revision 1.4 with a red bar in the left margin, 3 mm out from the text. Both ends are on one page.
+\usepackage{tikzpagenodes}
+\newcounter{revbar}
+\newcommand{\revbarstart}{\stepcounter{revbar}\tikz[remember picture,overlay]\coordinate (rbs\therevbar) at (0,1.8ex);}
+\newcommand{\revbarend}{\tikz[remember picture,overlay]{\coordinate (rbe\therevbar) at (0,-0.6ex);
+  \draw[warnink, line width=1.2pt] ([xshift=-3mm]current page text area.west |- rbs\therevbar) -- ([xshift=-3mm]current page text area.west |- rbe\therevbar);}}
+% revblock takes the same bar down a block that crosses a page break.
+\newtcolorbox{revblock}{breakable, enhanced, parbox=false, frame hidden, interior hidden, boxrule=0pt, boxsep=0pt, left=0pt, right=0pt, top=0pt, bottom=0pt,
+  sharp corners, before skip=0pt, after skip=0pt, borderline west={1.2pt}{-3mm}{warnink}}
 
 \notenumber{023}
 \noteshorttitle{Elliptic Functions}
@@ -60,7 +75,7 @@
     The menu runs to three pages and the paging wraps, so \key{$\uparrow$} gets there in one press
     where \key{$\downarrow$} would take you to the third page instead.  Everything this note uses is
     on the single page that \menu{Ellipt} opens, and the keystrokes below name each function by the
-    label the screen prints above its soft key.  Figure \ref{fig:ellipt} on page
+    label the screen prints above its softkey.  Figure \ref{fig:ellipt} on page
     \pageref{fig:ellipt} is that page as the calculator draws it.
 
     \begin{warning}
@@ -71,6 +86,7 @@
     anything wrong.
     \end{warning}
 
+\clearpage
 \tableofcontents
 
 \vspace{2em}
@@ -89,10 +105,14 @@
                                reproduced unchanged.}
     \revision{1.2}{2026-08-01}{DE.  The modulus marker is red again, in the shared palette's red
                                and keeping the weight; bold alone had lost the effect of the
-                               original edition (issue \#632).  The \cmd{EllE} entry sequence is
-                               re-set one action per line in the new \cmd{keying} block, after
+                               original edition (issue \#632).  The \lbl{EllE} entry sequence is
+                               re-set one action per line in the new \lenv{keying} block, after
                                review found the prose form too dense to follow.  Revision authors
                                named, here and in the author list.}
+    \revision{1.3}{2026-09-18}{RA.  The \enquote{modulus} quotation moves to logical
+                               (British) quoting, the C47 docs' convention.}
+    \revision{1.4}{2026-09-24}{JM.  \hyperref[annex1]{Annex 1} converted to LaTeX.  Complex angles, Section \ref{sec:complexphi}.  Corrections, pages
+                               \pageref{fix:mrange} and \pageref{fix:pi}, and Annex 1 items 16 and 17.}
 \end{revisions}
 
 % ===================================================================================================
@@ -185,7 +205,7 @@
     geometric parameters that we know from simple conic descriptions, like $a$ or $b$ or
     $e$, is not obvious.
 
-    The simple answer is, that when you see $k$ as a parameter, it is called the ``modulus'',
+    The simple answer is, that when you see $k$ as a parameter, it is called the \enquote{modulus},
     but actually it is equal to the eccentricity $e$ as seen in elementary conic section
     terminology.  Some sources instead refer to $m$ as the modulus.
 
@@ -231,7 +251,7 @@
     See also \cite{WI01}.
 
     Just understand that $k$ is eccentricity of the ellipse, $m=k^2$, and that
-    for both you have the restriction $k \in [0,1), m \in [0,1)$.
+    for both you have the restriction $k \in [0,1), m \in [0,1)$\revbarstart{} for a real ellipse.  Only \mkey{$\Pi$(n,m)} refuses an $m$ outside it.\revbarend\label{fix:mrange}
 
     So now we have an understandable application if you followed all the bits about
     conic sections, eccentricity, and arc length.  We simply want to take an ellipse
@@ -296,7 +316,7 @@ EllipticE[.2, .96]
 
     For the partial angle, in radians:
 
-    \seq{\key{.}\key{9}\key{6}\quad\key{ENTER}\quad\key{.}\key{2}\quad\fmkey{E($\phi$,m)}}{X:\ \ 0.198 72}
+    \seq{\key{.}\key{9}\key{6}\quad\key{ENTER}\quad\key{.}\key{2}\quad\fmkey{E(ϕ,m)}}{X:\ \ 0.198 72}
 
     \shotpair{02-em}{03-ephim}{Left, the perimeter parameter: \mkey{E(m)} at $m=.96$ leaves
     \screen{1.050 50}, matching Mathematica.  Right, the partial arc at $\phi=.2$, which needs radian
@@ -308,8 +328,8 @@ EllipticE[.2, .96]
 
     \begin{note}
     The complete integral is on the menu's first row and the incomplete one is on the orange row
-    above it, so \mkey{E(m)} is a plain soft key and \fmkey{E($\phi$,m)} takes a shift first.  The
-    same split holds for the first kind, \mkey{K(m)} against \fmkey{F($\phi$,m)}.  The complete
+    above it, so \mkey{E(m)} is a plain softkey and \fmkey{E(ϕ,m)} takes a shift first.  The
+    same split holds for the first kind, \mkey{K(m)} against \fmkey{F(ϕ,m)}.  The complete
     forms take one argument and the incomplete forms take two, $m$ in \reg{Y} and the angle in
     \reg{X}.
     \end{note}
@@ -334,20 +354,20 @@ FindRoot[EllipticE[x, .96] == .19872, {x, .5}]
     \needspace{12\baselineskip}
     In the C47/R47, enter a program:
 
-    \prog{0001: LBL 'EllE'\\0002: \ \ MVAR 'x'\\0003: \ \ MVAR 'm'\\0004: \ \ MVAR 'u'\\0005: \ \ RCL 'm'\\0006: \ \ RCL 'x'\\0007: \ \ E($\phi$,m)\\0008: \ \ RCL− 'u'\\0009: END}
+    \prog{0001: LBL 'EllE'\\0002: \ \ MVAR 'x'\\0003: \ \ MVAR 'm'\\0004: \ \ MVAR 'u'\\0005: \ \ RCL 'm'\\0006: \ \ RCL 'x'\\0007: \ \ E($\uph$,m)\\0008: \ \ RCL− 'u'\\0009: END}
 
     To key it in, one action per line:
 
     \begin{keying}
         \step{\key{XEQ}\,\key{.}\,\key{.}}{open a new program}
         \step{\fkey{PRGM}}{enter program-entry mode}
-        \step{\gkey{LBL}\,\fkey{$\alpha$}\,\key{E}\,\key{l}\,\key{l}\,\key{E}\,\key{ENTER}}{the label \cmd{EllE}}
+        \step{\gkey{LBL}\,\fkey{$\alpha$}\,\key{E}\,\key{l}\,\key{l}\,\key{E}\,\key{ENTER}}{the label \lbl{EllE}}
         \step{\mkey{P.FN1}\ \mkey{P.FN2}\ \mkey{MVAR}\,\fkey{$\alpha$}\,\key{x}\,\key{ENTER}}{declare the first variable; the menu stays on \menu{P.FN2}}
         \step{\mkey{MVAR}\,\fkey{$\alpha$}\,\key{m}\,\key{ENTER}}{the second variable}
         \step{\mkey{MVAR}\,\fkey{$\alpha$}\,\key{u}\,\key{ENTER}}{the third}
         \step{\key{RCL}\,\fkey{$\alpha$}\,\key{m}\,\key{ENTER}}{begin the body}
         \step{\key{RCL}\,\fkey{$\alpha$}\,\key{x}\,\key{ENTER}}{}
-        \step{\gkey{X.FN}\,\key{$\uparrow$}\ \gmkey{Ellipt}\ \fmkey{E($\phi$,m)}}{the incomplete integral, from the second page of the extended-functions menu}
+        \step{\gkey{X.FN}\,\key{$\uparrow$}\ \gmkey{Ellipt}\ \fmkey{E(ϕ,m)}}{the incomplete integral, from the second page of the extended-functions menu}
         \step{\key{RCL}\,\key{$-$}\,\fkey{$\alpha$}\,\key{u}\,\key{ENTER}}{}
         \step{\fkey{PRGM}}{leave program-entry mode}
     \end{keying}
@@ -355,28 +375,28 @@ FindRoot[EllipticE[x, .96] == .19872, {x, .5}]
     Application Note~29 \cite{AN0029} walks through program entry from the beginning if any of that
     is unfamiliar.
 
-    \shot{04-elle}{\cmd{EllE} keyed in, seen from the top: nine steps in 38 bytes.  The listing
-    continues past \cmd{RCL} \vr{x} with \fmkey{E($\phi$,m)} and \cmd{RCL$-$} \vr{u}, and the
+    \shot{04-elle}{\lbl{EllE} keyed in, seen from the top: nine steps in 38 bytes.  The listing
+    continues past \cmd{RCL} \vr{x} with \fmkey{E(ϕ,m)} and \cmd{RCL$-$} \vr{u}, and the
     \menu{Ellipt} menu is still open underneath because the last function was taken from it.  The
     three \cmd{MVAR} declarations are what let the solver ask for $m$ and $u$ and solve for $x$.}
 
     \begin{note}
     \cmd{MVAR} is not on \fkey{ADV}, which is where most readers look for it.  In program-entry mode
-    it is two pages into the program-functions menu already on the screen: \mkey{P.FN1} on soft key
-    6, \mkey{P.FN2} on soft key 6 again, then \mkey{MVAR}.  Declaring a variable with \cmd{MVAR} is
+    it is two pages into the program-functions menu already on the screen: \mkey{P.FN1} on softkey
+    6, \mkey{P.FN2} on softkey 6 again, then \mkey{MVAR}.  Declaring a variable with \cmd{MVAR} is
     what lets the solver ask you for it afterwards.
     \end{note}
 
-    If you run this program \cmd{EllE} under \fkey{ADV}, \mkey{SOLVE}
+    If you run this program \lbl{EllE} under \fkey{ADV}, \mkey{SOLVE}
     with a modulus of $.96$ and a $u$ value of $.19872$, you will get an answer
-    of $0.20000$.  Naming the program puts its three declared variables on the soft keys in the order
+    of $0.20000$.  Naming the program puts its three declared variables on the softkeys in the order
     they were declared, so \mkey{m} takes the modulus, \mkey{u} takes the arc length, and \mkey{x} is
     the one to solve for:
 
     \seq{\key{.}\key{9}\key{6}\ \ \mkey{m}\quad\key{.}\key{1}\key{9}\key{8}\key{7}\key{2}\ \
          \mkey{u}\quad\mkey{x}}{x:\ \ 0.200 00}
 
-    \shot{05-solve}{The angle recovered, \screen{0.200 00}, with the star on the \mkey{x} soft key
+    \shot{05-solve}{The angle recovered, \screen{0.200 00}, with the star on the \mkey{x} softkey
     marking the variable that was solved for.  Run this one in degrees by mistake and it returns
     \screen{11.458 99}, which is the same answer in the other unit and no error at all.}
 
@@ -402,13 +422,37 @@ FindRoot[EllipticE[x, .96] == .19872, {x, .5}]
     Section \ref{jacobiEllipFns}, is the inverse
     of the incomplete elliptic integral of the first kind.
 
+    \subsection{Negative, Large and Complex Angles}\label{sec:complexphi}
+
+    \begin{revblock}
+
+    \fmkey{F(ϕ,m)} and \fmkey{E(ϕ,m)} take any angle, not only one between 0 and $\pi/2$.  Three rules apply:
+
+    \begin{itemize}
+        \item A negative angle gives the negative result: $F(-\phi,m) = -F(\phi,m)$.
+        \item Each half turn added to the angle adds twice the complete integral: $F(\phi+\pi,m) = F(\phi,m) + 2K(m)$ and
+              $E(\phi+\pi,m) = E(\phi,m) + 2E(m)$.
+        \item A complex angle gives a complex result.
+    \end{itemize}
+
+    The first example shows the sign rule, with $\phi = -2$ radians and $m = .5$:
+
+    \seq{\key{.}\key{5}\quad\key{ENTER}\quad\key{2}\quad\key{+/-}\quad\fmkey{F(ϕ,m)}}{X:\ \ -2.444 38}
+
+    The same keys without \key{+/-} return \screen{2.444 38}.
+
+    The second example takes the complex angle $\phi = 2-i$ with $m = 2$.  For an $m$ above 1, $K(m)$ is itself complex:
+
+    \seq{\key{2}\quad\key{ENTER}\quad\key{2}\quad\key{ENTER}\quad\key{1}\quad\key{+/-}\quad\fkey{COMPLEX}\quad\fmkey{F(ϕ,m)}}{X:\ \ 2.148 47-3.717 39$i$}
+    \end{revblock}
+
 % ===================================================================================================
 \section{Elliptic Integrals of the Third Kind and Jacobi Zeta}
 
-    $\Pi(n,m)$ is the incomplete Elliptic Integral of the third kind.  It has applications in Physics,
+    $\Pi(n,m)$ is the \revbarstart{}complete\revbarend\label{fix:pi} Elliptic Integral of the third kind.  It has applications in Physics,
     e.g. electrostatic potential.
 
-    In Mathematica, use \cmd{EllipticPi[n,m]}.  On the C47/R47, use \mkey{$\Pi$(n,m)}.
+    In Mathematica, use \fname{EllipticPi[n,m]}.  On the C47/R47, use \mkey{$\Pi$(n,m)}.
 
     Comparison of values from Mathematica and the C47/R47:
 
@@ -420,8 +464,8 @@ EllipticPi[0.4,0.6]
 
     \seq{\key{.}\key{6}\quad\key{ENTER}\quad\key{.}\key{4}\quad\mkey{$\Pi$(n,m)}}{X:\ \ 2.590 92}
 
-    The Jacobi Zeta function is found in Mathematica as \cmd{JacobiZeta[$\phi$,m]} and on
-    the C47/R47 as \fmkey{Z($\phi$,m)}.  It has applications in physics and in interpretation of
+    The Jacobi Zeta function is found in Mathematica as \fname{JacobiZeta[ϕ,m]} and on
+    the C47/R47 as \fmkey{Z(ϕ,m)}.  It has applications in physics and in interpretation of
     elliptic arc compared with circle.
 
     Mathematica example:
@@ -434,7 +478,7 @@ JacobiZeta[2,.5]
 
     C47/R47 example:
 
-    \seq{\key{.}\key{5}\quad\key{ENTER}\quad\key{2}\quad\fmkey{Z($\phi$,m)}}{X:\ \ -0.117 77}
+    \seq{\key{.}\key{5}\quad\key{ENTER}\quad\key{2}\quad\fmkey{Z(ϕ,m)}}{X:\ \ -0.117 77}
 
     These two match.
 
@@ -450,7 +494,7 @@ JacobiZeta[2,.5]
     $\theta_{1}(z,q), \theta_{2}(z,q), \theta_{3}(z,q), \theta_{4}(z,q)$.
 
     The C47/R47 calculator does not implement these Theta functions, but Mathematica does:
-    \cmd{EllipticTheta}\allowbreak\cmd{[a,u,q]}.
+    \fname{EllipticTheta}\allowbreak\fname{[a,u,q]}.
     These are used for the theory behind the following Elliptic functions, which also have applications in
     the Elliptic integrals.
 
@@ -563,7 +607,7 @@ JacobiDN[u,m]
 
     Apart from this issue for $sn()$,
     there is also the Jacobi amplitude function, represented in the C47/R47 as \fmkey{am(u,m)}
-    and in Mathematica as \cmd{JacobiAmplitude[u,m]}.
+    and in Mathematica as \fname{JacobiAmplitude[u,m]}.
     Here, $m$ is the modulus representing
     the square of eccentricity, as before.
 
@@ -571,7 +615,7 @@ JacobiDN[u,m]
     To test this on the C47/R47, try an example of $\phi=.1, m=.7$.  Calculation
     of elliptic integral of first kind:
 
-    \seq{\key{.}\key{7}\quad\fkey{$x^{2}$}\quad\key{.}\key{1}\quad\fmkey{F($\phi$,m)}}{X:\ \ 0.100 08}
+    \seq{\key{.}\key{7}\quad\fkey{$x^{2}$}\quad\key{.}\key{1}\quad\fmkey{F(ϕ,m)}}{X:\ \ 0.100 08}
 
     Calculation of inverse with same modulus:
 
@@ -589,17 +633,17 @@ JacobiDN[u,m]
 
     \begin{ntable}{@{}l l@{}}{The elliptic functions described here, and where each one sits on the
              single page of the Ellipt menu.}{tab:summary}
-        \hd{Soft key} & \hd{Function} \\ \midrule
+        \hd{Softkey} & \hd{Function} \\ \midrule
         \fmkey{am(u,m)}      & Jacobi Amplitude Function \\
         \mkey{sn(u,m)}       & Jacobi sn Function \\
         \mkey{cn(u,m)}       & Jacobi cn Function \\
         \mkey{dn(u,m)}       & Jacobi dn Function \\
         \mkey{K(m)}          & Complete Elliptic Integral of First Kind \\
-        \fmkey{F($\phi$,m)}  & Incomplete Elliptic Integral of First Kind \\
+        \fmkey{F(ϕ,m)}  & Incomplete Elliptic Integral of First Kind \\
         \mkey{E(m)}          & Complete Elliptic Integral of Second Kind \\
-        \fmkey{E($\phi$,m)}  & Incomplete Elliptic Integral of Second Kind \\
+        \fmkey{E(ϕ,m)}  & Incomplete Elliptic Integral of Second Kind \\
         \mkey{$\Pi$(n,m)}    & Elliptic Integral of Third Kind \\
-        \fmkey{Z($\phi$,m)}  & Jacobi Zeta \\
+        \fmkey{Z(ϕ,m)}  & Jacobi Zeta \\
         \addlinespace
         \gmkey{a,b$\rightarrow$m} & Semi-axes to modulus, $m = 1 - (a/b)^2$ with $a$ the smaller \\
         \fmkey{k$\rightarrow$m}   & Modulus convention $k$ to $m$, that is $m = k^2$ \\
@@ -613,6 +657,126 @@ JacobiDN[u,m]
     In each case except for $\Pi(n,m)$, the $u$ or $\phi$ parameter is the primary argument, and the
     $m$ parameter is the square of eccentricity of the ellipse.
     For $\Pi(n,m)$, $n$ is the characteristic and $m$ is the square of eccentricity.
+
+% ===================================================================================================
+% Annex 1 is Jaco Mostert's tutorial, copied from the Word source in this folder.
+\clearpage
+\section*{ANNEX 1: Tutorial to Appnote 23: calculating with ellipses}\label{annex1}
+\addcontentsline{toc}{section}{Annex 1: Tutorial to Appnote 23}
+
+    Below, complimentary to the AN0023 by Will, follows:
+
+    \begin{enumerate}
+        \item Explanatory sketches clarifying the variable used by the c47/R47 implementations,
+        \item Explanatory notes relating to the sketches,
+        \item Two worked examples, complete with detailed diagrams,
+        \item 20 problems with solutions, verified on C47/R47, excerpted from Baker, 1890 (see footnote 1 below).
+    \end{enumerate}
+
+    Let me quote Baker from 1890 (see footnote 1 below):
+
+    \begin{quote}\itshape
+    It is in the hope of smoothing the road to this interesting and increasingly important branch of Mathematics, and of putting within reach of the
+    English student a tolerably complete outline of the subject, clothed in simple mathematical language and methods, that the present work has been
+    compiled.
+
+    New or original methods of treatment are not to be looked for. The most that can be expected will be the simplifying of methods and the reduction of
+    them to such as will be intelligible to the average student of Higher Mathematics.
+    \end{quote}
+
+    Funny that in 1890 already, this work was considered mature enough to not want new fashioned treatments ;-) 130 years later the R47/C47 implements
+    still the same math with no new treatments.
+
+    R47/C47 X.FN menu \hfill $\rightarrow$ \hfill R47/C47 Elliptic / Jacobi functions:
+
+    \shotpair{anx1-xfn}{anx1-ellipt}{\textit{Fig. 1: The worked examples below can be replicated with the R47/C47 }\menu{Ellipt}\textit{ menu functions above:}}
+
+    \shot[0.99\textwidth]{scripts/ellipse_diagram0_Basic full parameters}{\textit{Fig. 2: Ellipse definition \& command summary}}
+
+    The ellipse above is fully described by its two semi-axes a and b. From these the calculator parameter m = 1−(a/b)² and modulus k = √m follow
+    directly.
+
+    The eccentricity angle \uth{} = arcsin(k) ties the ellipse shape to the function parameters. With P on the outer circle at angle \uth, the vertical
+    from P drops to R on the major axis and OR = a, giving cos\uth{} = a/b. If a and b are known, m = 1−(a/b)² follows directly. If the ellipse is given
+    as a drawing, \uth{} is the angle to measure to get m without needing to know a and b explicitly.
+
+    For a point Q on the ellipse, the amplitude angle \uph{} gives the coordinates of Q through the ellipse equations x = b·cos\uph{} and y = a·sin\uph.
+    This is the critical distinction the diagram is meant to convey: \uph{} is not the geometric angle QOR visible in the figure, which would be
+    arctan(y/x) evaluated at Q.
+
+    \begin{center}
+    \textcolor{warnink}{\textbf{The two different angles \uth{} and \uph, at the same point, are most easily confused.}}
+    \end{center}
+
+    \shot[0.99\textwidth]{scripts/ellipse_diagram2_full}{\textit{Fig. 3: Elliptical Function Summary and clarification}}
+
+    Once m and \uph{} are known, u = F(\uph,m) is the single quantity that unlocks all Jacobi functions. F is the inverse of the amplitude function:
+    \uph{} = am(u,m), so u is simply the argument whose amplitude is \uph. The diagram shows this geometrically — the blue arc sweeps \uph{} as input to F,
+    and K(m) = F(\upi/2,m) is the same function evaluated at its quarter-period input.
+
+    The arc length along the ellipse from 0 to Q is b·(E(m) − E(\upi/2−\uph,m)), not b·E(\uph,m). The distinction matters in practice: E(\uph,m) alone
+    does not give arc length except at the quarter period where it equals b·E(m) exactly. The correction term E(\upi/2−\uph,m) accounts for the asymmetry
+    of the integrand between the two ends of the quarter arc.
+
+    The segments b·cn(u,m), a·sn(u,m) and b·dn(u,m) form a right triangle OQR, so once u and m are known all three dimensions of Q are available
+    simultaneously.
+
+    \begin{center}
+    \textcolor{warnink}{\textbf{A single call to F gives u, and from u the full geometry of the ellipse follows in one step.}}
+    \end{center}
+
+    \shot[0.99\textwidth]{scripts/ellipse_diagram4_Example1}{\textit{Fig. 4: Elliptical Numerical Solutions 1}}
+
+    Above, the highly eccentric ellipse with a=100 and b=300 which gives m=0.889 and k=0.943. At this eccentricity the elliptic functions behave quite
+    differently from a near-circular case, and the geometry is more visible precisely because the ellipse is so elongated.
+
+    The instruction block top left gives the workflow in four steps: get m from a and b, get \uph{} from the coordinates of Q, get u from F(\uph,m), then
+    read off any dimension. Everything flows from m and \uph.
+
+    The blue arc shows \uph=23° being fed into F. The output u=0.41133 is neither an angle nor a length and does not appear on the drawing. It is the
+    argument to all the Jacobi functions. From u and m the calculator returns b·cn=276.15, a·sn=39.07 and b·dn=278.90 as the three sides of the right
+    triangle around the point on the ellipse, i.e. OQRq. K(m)=2.529 is F evaluated at \uph=\upi/2, the quarter period input.
+
+    The arc OQ along the ellipse is 47.385, obtained as b·(E(m)−E(67°,m)) where 67°=90°−\uph. The full quarter arc b·E(m)=334.12 is considerably longer
+    than a less eccentric ellipse would give, reflecting how much the curve stretches near the major axis when k approaches 1.
+
+    \begin{center}
+    \textcolor{warnink}{\textbf{The red identity block (bottom right) states u=F(\uph,m) and \uph=am(u,m) as inverses.}}
+
+    \textcolor{warnink}{\textbf{To solve the ellipse, starting with a coordinate, arc length, or angle, requires finding \uph, then u.}}
+    \end{center}
+
+    \shot[0.99\textwidth]{scripts/ellipse_diagram3_Example1}{\textit{Fig. 5: Elliptical Numerical Solutions 2}}
+
+    Second exercise left to user, with no comments
+
+    \clearpage
+    Examples from Baker\footnote{\textit{Baker Arthur L, Elliptic Functions An Elementary Text-Book for Students of Mathematics, New York John Wiley and
+    Sons, 1890, re-released Project Gutenberg, January 25, 2010 [eBook \#31076]}},
+
+    \begin{enumerate}
+        \item p.106: Let k= sin \uth= sin 19°30$'$. Required K. K= 1.615101 (\anxed{ed. Printing error. 3 digits correct in the book; log K was given
+              correctly as log K=0.208852, implying their log-book lookup was wrong}).
+        \item p.108: Given k= sin 75°. Find K. K= 2.768064 Ans.
+        \item p.109: Given k= sin 45°. Find K. K= 1.8540747 Ans.
+        \item p.110: Given \uth= 63°30$'$. Find K. Ans. log K= 0.3539686
+        \item p.110: Given \uth= 34°30$'$. Find K. Ans. K= 1.72627
+        \item p.111: Let \uph{} = 30° k= sin 45°. Find u. u =0.535623, Ans.
+        \item P.113: Given k= sin 75°, tan \uph{} = √(2/√3). To find F(k, \uph). F(k, \uph) = 0.9226878. Ans.
+        \item p.117: Given \uph{} = 30°, k= sin 89°. Find u. F(k, \uph) = 0.549297. Ans.
+        \item p.118: Given = 79°, k = 0.25882. Find u. Ans. u = 0.39947. (\anxed{ed. Printing error: 1.39947}).
+        \item p.118: Given = 37°, k = 0.86603. Find u. Ans. u =0.68141.
+        \item p.119: Given u = 1.368407, \uth{} = 38°. Find \uph. \uph{} = 72°. Ans.
+        \item p.122: Given u = 2.41569, \uth{} = 80°. Find \uph. Ans. \uph{} = 82°
+        \item p.122: Given u = 1.62530, k = 1/2 . Find \uph. Ans. \uph{} = 87°
+        \item p.123: Given k= 0.9327, \uph{} = 80°. Find E(k, \uph). E(k, \uph) = 1.0562 (\anxed{Ed. Incorrect, it is 1.06349})
+        \item p.123: Given k= sin 75°, tan \uph{} = √(2/√3). To find E(k, \uph). E(k, \uph) = 0.7387196. Ans.
+        \item \revbarstart p.127: Given k = sin 75°. Find E(k, \upi/2). E(k, \upi/2) = 1.076405. Ans.
+        \item p.127: Given k =sin 30°, \uph{} = 81°. Find E(k, \uph). Ans. E(k, \uph) =1.33124.\revbarend
+        \item p.127: Find E(sin 80°, \uph{} = 55°). Ans. 0.82417.
+        \item p.127: Find E(sin 27°, \uph{} = \upi{} /2). Ans. 1.48642.
+        \item p.127: Find E(sin 19°, \uph{} = 27°). Ans. 0.46946.
+    \end{enumerate}
 
 % ================= KEYBOARD MAPS =================
 \keyboardappendix
@@ -648,11 +812,11 @@ JacobiDN[u,m]
 \end{thebibliography}
 \endgroup
 
-% Three contributors, matching the three sets of initials in the filename. The .ltx here is the
-% note alone; Annex 1 rides in the published PDF.
+% Three contributors, matching the three sets of initials in the filename. Annex 1 is the last
+% section of this .ltx.
 \authors{
     \contributor{William Gordon Rutherdale}{}{}{This note}
-    \contributor{Jaco Mostert}{}{}{Annex 1, the worked tutorial appended to the published PDF}
+    \contributor{Jaco Mostert}{}{}{Annex 1, the worked tutorial}
     \contributor{David Emerson}{}{}{The 2026 editions: the house notation and design language,
         the simulator-verified keystrokes and screen captures, and the added tips}
 }

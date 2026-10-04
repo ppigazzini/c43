@@ -21,7 +21,7 @@
 % Any other use of a refused word is a defect. A refused word inside a revision entry is a record of what
 % was changed and is left as written.
 
-\documentclass[canadian]{article}
+\documentclass[british]{article}
 \usepackage[revmenu]{c47appnote}
 
 % c47appnote sets JuliaMono at Scale=0.80, which is set smaller than the words beside it, most
@@ -37,7 +37,6 @@
 \newfontfamily\calcface{C47__StandardFont.ttf}[Path=../../../../res/fonts/, Scale=MatchLowercase,
   AutoFakeBold=1.6]
 \renewcommand{\cmdi}[2]{\cnameindexcmd{#1}{\calcface #2}}
-\renewcommand{\cmdM}[1]{{\calcface #1}}
 \renewcommand{\menu}[1]{\rmenu{\calcface #1}}
 \renewcommand{\vr}[1]{{\calcface #1}}
 \renewcommand{\screen}[1]{\tikz[baseline=(n.base)]{\node[draw=keyink!55, line width=0.5pt,
@@ -111,6 +110,7 @@
     \revision{0.38}{2026-09-05}{JM. A menu name is printed as the display prints it, in reverse video. \cmd{DISPL} and \cmd{TBL} use
                                \cmd{RCL×} and \cmd{RCL+} where two steps did the work of one.}
     \revision{0.39}{2026-09-15}{JM RA. The source file name drops its date. The published PDF takes the date it publishes.}
+    \revision{0.40}{2026-09-18}{RA. Quoted error and status messages are checked against the firmware's own table on every build; rendering is unchanged.}
 \end{revisions}
 
 \vspace{2em}
@@ -212,7 +212,7 @@
 
     \begin{warning}
     Put nothing between a test and its \cmd{IF}, not even a \cmd{REM}. The \cmd{IF} takes the answer the test left, and any step in between throws that
-    answer away. The calculator catches it and reports \screen{IF/WHILE/UNTIL condition missing} on the step at fault, but before that, \cmd{VALID} will prevent
+    answer away. The calculator catches it and reports \msg{IF/WHILE/UNTIL condition missing} on the step at fault, but before that, \cmd{VALID} will prevent
     it when leaving the editor.
     \end{warning}
 
@@ -444,7 +444,7 @@
     \begin{warning}
     Do not jump into the middle of a structure from outside it. The calculator will not always stop you, and what happens depends on which structure
     you landed in. A \cmd{FOR} reports it at once: the \cmd{FOR} step was never run, so the \cmd{NEXT} has nothing to close and the program stops
-    with \screen{NEXT without FOR}. An \cmd{IF}, a \cmd{DO} or a \cmd{REPEAT} reports nothing at all, because their two halves find each other by
+    with \msg{NEXT without FOR}. An \cmd{IF}, a \cmd{DO} or a \cmd{REPEAT} reports nothing at all, because their two halves find each other by
     their partner number rather than by having been run. Jump into a \cmd{REPEAT} body and it runs from where you landed, which is rarely what was
     meant and never obvious to the next reader.
     \end{warning}
@@ -517,34 +517,34 @@
 \section{When something goes wrong}
 \label{wrong}
 
-    \screen{Structure invalid} means the structures do not pair up: a closing command with nothing open, a closing command of the wrong kind, an
+    \msg{Structure invalid} means the structures do not pair up: a closing command with nothing open, a closing command of the wrong kind, an
     opening command never closed, a \cmd{DO} with no \cmd{WHILE}, or a \cmd{LocR} below the first \cmd{FOR} of a routine. The cursor is on the step at fault, and the
     listing in front of you gives the detail.
 
-    \screen{IF/WHILE/UNTIL condition missing} means a step has come between a test and its \cmd{IF}, \cmd{WHILE} or \cmd{UNTIL}. Take the step out.
+    \msg{IF/WHILE/UNTIL condition missing} means a step has come between a test and its \cmd{IF}, \cmd{WHILE} or \cmd{UNTIL}. Take the step out.
 
-    \screen{Structure not numbered (do VALID)} means the program has been edited and not checked since. Leave the editor with \cmd{AVALID} on, or key
+    \msg{Structure not numbered (do VALID)} means the program has been edited and not checked since. Leave the editor with \cmd{AVALID} on, or key
     \cmd{VALID}.
 
-    \screen{NEXT without FOR} means a \cmd{NEXT} was reached with no \cmd{FOR} of the same counter running. The two causes are a jump into a \cmd{FOR}
+    \msg{NEXT without FOR} means a \cmd{NEXT} was reached with no \cmd{FOR} of the same counter running. The two causes are a jump into a \cmd{FOR}
     body from outside, and a \cmd{NEXT} whose counter does not match its \cmd{FOR}. Editing a program paused inside a \cmd{FOR} structure gives a different
-    message or none: a step keyed above the \cmd{FOR} and then resumed reports \screen{Invalid counter register}, and one keyed below the \cmd{NEXT}
+    message or none: a step keyed above the \cmd{FOR} and then resumed reports \msg{Invalid counter register}, and one keyed below the \cmd{NEXT}
     reports nothing and runs to the \cmd{RTN} with the structure still open. Key \cmd{CLSTRUC} first: it ends the run and closes every structure the
     run left open, and the program is then safe to edit.
 
-    \screen{NEXT not found} means a \cmd{FOR} has no \cmd{NEXT} below it in its own routine, so the structure reaches the \cmd{END} still open. The cursor
+    \msg{NEXT not found} means a \cmd{FOR} has no \cmd{NEXT} below it in its own routine, so the structure reaches the \cmd{END} still open. The cursor
     is on the \cmd{FOR}.
 
-    \screen{Invalid counter register} means the counter is a register that does not exist, or another \cmd{FOR} is already using it.
+    \msg{Invalid counter register} means the counter is a register that does not exist, or another \cmd{FOR} is already using it.
 
-    \screen{Step of zero} means the step could never increase or decrease the counter, so counting could never end.
+    \msg{Step of zero} means the step could never increase or decrease the counter, so counting could never end.
 
-    \screen{Nesting too deep} means a nesting limit has been reached: 63 structures one inside another, more than eighteen \cmd{FOR} structures one
-    inside another, or a nineteenth \cmd{FOR} while eighteen are already running. Running out of numbers in a series gives \screen{Structure invalid}
+    \msg{Nesting too deep} means a nesting limit has been reached: 63 structures one inside another, more than eighteen \cmd{FOR} structures one
+    inside another, or a nineteenth \cmd{FOR} while eighteen are already running. Running out of numbers in a series gives \msg{Structure invalid}
     instead.
     Section \ref{dm42} gives the smaller DM42 figures.
 
-    \screen{Not available on this hardware} means the program is being run on a DM42 build that does not include the feature.
+    \msg{Not available on this hardware} means the program is being run on a DM42 build that does not include the feature.
 
 % ===================================================================================================
 \section{On a DM42}
@@ -554,8 +554,8 @@
     the limits are smaller, because a DM42 has less memory.
 
     You may nest ten levels of any kind, no more than four of them \cmd{FOR} structures, and you may number ten \cmd{IF} structures, ten \cmd{DO} structures
-    and ten \cmd{REPEAT} structures in one program. Exceed a nesting limit and the calculator reports \screen{Nesting too deep}; run out of numbers
-    and it reports \screen{Structure invalid}. On an R47 or a DM42n the same limits are 63 levels, eighteen \cmd{FOR} structures and 255 numbers of
+    and ten \cmd{REPEAT} structures in one program. Exceed a nesting limit and the calculator reports \msg{Nesting too deep}; run out of numbers
+    and it reports \msg{Structure invalid}. On an R47 or a DM42n the same limits are 63 levels, eighteen \cmd{FOR} structures and 255 numbers of
     each kind, which is more than a program is likely to reach.
 
     A DM42 build without the feature loads and lists a structured program but will not run one.

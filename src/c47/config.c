@@ -691,23 +691,99 @@ void fnFreeMemory(uint16_t unusedButMandatoryParameter) {
 }
 
 
+// Rounding mode text, indexed by the RM_* values. The abbreviation is the glyph group the flag browser and the temporary information line display.
+TO_QSPI static const struct {
+  const char name[21];        // 21 bytes: 20 characters + 1 sentinel
+  const char abbreviations[6]; // 6 bytes: 5 bytes of glyphs + 1 sentinel
+} roundingModeName[7] = {
+  /* RM_HALF_EVEN */ { "round half even",      STD_ONE_HALF "E"                   },
+  /* RM_HALF_UP   */ { "round half up",        STD_ONE_HALF STD_UP_ARROW          },
+  /* RM_HALF_DOWN */ { "round half down",      STD_ONE_HALF STD_DOWN_ARROW        },
+  /* RM_UP        */ { "round away from zero", STD_LEFT_ARROW "0" STD_RIGHT_ARROW },
+  /* RM_DOWN      */ { "round towards zero",   STD_RIGHT_ARROW "0" STD_LEFT_ARROW },
+  /* RM_CEIL      */ { "ceiling",              STD_MAT_TL "x" STD_MAT_TR          },
+  /* RM_FLOOR     */ { "floor",                STD_MAT_BL "x" STD_MAT_BR          },
+};
+
+
+/********************************************//**
+ * \brief Returns the text of a rounding mode
+ *
+ * \param[in] RM uint16_t Rounding mode, an RM_* value
+ * \param[in] abbreviated bool_t true returns the display glyphs, false the full name
+ * \return char* Text of the rounding mode
+ ***********************************************/
+const char *getRoundModeName(uint16_t RM, bool_t abbreviated) {
+  if(RM >= nbrOfElements(roundingModeName)) {
+    sprintf(errorMessage, commonBugScreenMessages[bugMsgNotDefinedMustBe], "getRoundModeName", "rounding mode", RM, (uint16_t)(nbrOfElements(roundingModeName) - 1));
+    displayBugScreen(errorMessage);
+    return "???";
+  }
+  return abbreviated ? roundingModeName[RM].abbreviations : roundingModeName[RM].name;
+}
+
+
 
 void fnGetRoundingMode(uint16_t unusedButMandatoryParameter) {
   fnIntInputLongint(roundingMode);
+  temporaryInformation = TI_ROUNDING_MODE;
 }
 
 
 
 void fnSetRoundingMode(uint16_t RM) {
   roundingMode = RM;
+  temporaryInformation = TI_ROUNDING_MODE_ONLY;                                 // a mode key of RMODE sets the mode outright, so the X content is not part of the reading
 }
+
+void fnSetRoundingModeM(uint16_t unusedButMandatoryParameter) {
+  showSoftmenu(-MNU_RMODE);
+}
+
+void fnSetRoundingModeRegist(uint16_t regist) {
+  uint32_t value;
+  if(getRegisterAsUint32Param(regist, &value) && value <= RM_FLOOR) {           // a value above the last mode is refused, not clamped, so no reading names the wrong mode
+    fnSetRoundingMode(value);
+    temporaryInformation = TI_ROUNDING_MODE;                                    // RM takes its value from X, so the mode is confirmed against that value
+  }
+  else if(lastErrorCode == ERROR_NONE) {
+    displayCalcErrorMessage(ERROR_OUT_OF_RANGE, ERR_REGISTER_LINE);
+  }
+}
+
+// Decnumber PDF:
+// 0 DEC_ROUND_CEILING Round towards +Infinity.
+// 1 DEC_ROUND_DOWN Round towards 0 (truncation).
+// 2 DEC_ROUND_FLOOR Round towards -Infinity.
+// 3 DEC_ROUND_HALF_DOWN Round to nearest; if equidistant, round down.
+// 4 DEC_ROUND_HALF_EVEN Round to nearest; if equidistant, round so that the final digit
+// 5 is even.
+// 6 DEC_ROUND_HALF_UP Round to nearest; if equidistant, round up.
+// 7 DEC_ROUND_UP Round away from 0.
+// 8 DEC_ROUND_05UP The same as DEC_ROUND_UP, except that rounding up only occurs if the digit to be rounded up is 0 or 5 and after Overflow the result is the same as for DEC_ROUND_DOWN.
+
+// C47 definition of roundingMode
+// 0: round half even: ½ E 0.5 rounds to next even number (default, used in science).
+// 1: round half up: 0.5 rounds up (‘business-man’s rounding’ 44).
+// 2: round half down: ½ ↓ 0.5 rounds down.
+// 3: round up: ←0→ rounds away from 0.
+// 4: round down: →0← rounds towards 0.
+// 5: ceiling: ⌈x⌉ rounds towards + ∞.
+// 6: floor: ⌊x⌋ rounds towards – ∞.
+
+
 
 // "enum rounding" does not match with the specification of WP 43s rounding mode.
 // So you need roundingModeTable[roundingMode] rather than roundingMode
 // to specify rounding mode in the real number functions.
 TO_QSPI const enum rounding roundingModeTable[7] = {
-  DEC_ROUND_HALF_EVEN, DEC_ROUND_HALF_UP, DEC_ROUND_HALF_DOWN,
-  DEC_ROUND_UP, DEC_ROUND_DOWN, DEC_ROUND_CEILING, DEC_ROUND_FLOOR
+  DEC_ROUND_HALF_EVEN,
+  DEC_ROUND_HALF_UP,
+  DEC_ROUND_HALF_DOWN,
+  DEC_ROUND_UP,
+  DEC_ROUND_DOWN,
+  DEC_ROUND_CEILING,
+  DEC_ROUND_FLOOR
 };
 
 
@@ -928,32 +1004,66 @@ void fnSetADM(uint16_t regist) {
     fnAngularMode(admToAngularMode[value]);
   }
   else if(lastErrorCode == ERROR_NONE) {
-    displayCalcErrorMessage(ERROR_OUT_OF_RANGE, ERR_REGISTER_LINE, REGISTER_X);
+    displayCalcErrorMessage(ERROR_OUT_OF_RANGE, ERR_REGISTER_LINE);
   }
+}
+
+
+
+static void _getGraSetting(uint8_t setting, uint8_t ti) {
+  fnIntInputLongint(setting);
+  temporaryInformation = ti;
 }
 
 
 
 void fnGetGRAMOD(uint16_t unusedButMandatoryParameter) {
-  fnIntInputLongint(graMod);
+  _getGraSetting(graMod, TI_GRMOD);
+}
+
+
+
+static void _setGraSetting(uint16_t regist, uint8_t *setting, uint8_t ti) {  // GRMOD takes 0 to 4, GRFNT a code of the font table
+  uint32_t value;
+  bool_t valid = getRegisterAsUint32Param(regist, &value);
+  #if defined(OPTION_ATEXT_FONTS)
+    valid = valid && (ti == TI_GRFNT ? graFontValid(value) : value <= 4);
+  #else // !OPTION_ATEXT_FONTS
+    valid = valid && value <= 4;
+  #endif // OPTION_ATEXT_FONTS
+  if(valid) {
+    *setting = value;
+    temporaryInformation = ti;
+  }
+  else if(lastErrorCode == ERROR_NONE) {
+    displayCalcErrorMessage(ERROR_OUT_OF_RANGE, ERR_REGISTER_LINE);
+  }
 }
 
 
 
 void fnSetGRAMOD(uint16_t regist) {
-  uint32_t value;
-  if(getRegisterAsUint32Param(regist, &value) && value <= 3) {
-    graMod = value;
-  }
-  else if(lastErrorCode == ERROR_NONE) {
-    displayCalcErrorMessage(ERROR_OUT_OF_RANGE, ERR_REGISTER_LINE, REGISTER_X);
-  }
+  _setGraSetting(regist, &graMod, TI_GRMOD);
 }
 
 
 
+#if defined(OPTION_ATEXT_FONTS)
+void fnGetGRFNT(uint16_t unusedButMandatoryParameter) {
+  _getGraSetting(graFont, TI_GRFNT);
+}
+
+
+
+void fnSetGRFNT(uint16_t regist) {
+  _setGraSetting(regist, &graFont, TI_GRFNT);
+}
+#endif // OPTION_ATEXT_FONTS
+
+
+
 #if defined(OPTION_LP_DP_TIMING)
-static void getPressFactor(int16_t factor) {
+static void getPressFactor(int16_t factor, uint8_t ti) {
   REAL_T_PTR(value, 75);
 
   liftStack();
@@ -961,20 +1071,22 @@ static void getPressFactor(int16_t factor) {
   value->exponent -= 2; // value = value / 10000 * 100
   convertRealToResultRegister(value, REGISTER_X, amNone);
   setSystemFlag(FLAG_ASLIFT);
+  temporaryInformation = ti;
 }
 
 
 
-static void setPressFactor(uint16_t regist, int16_t *factor) {
+static void setPressFactor(uint16_t regist, int16_t *factor, uint8_t ti) {
   REAL_T_PTR(value, 75);
   if(getRegisterAsReal(regist, value)) {
     value->exponent += 2; // value = value * 10000 / 100
     int32_t scaled = realToInt32C47(value, NULL);
     if(scaled >= 4000 && scaled <= 15000) {
       *factor = scaled - 10000;
+      temporaryInformation = ti;
     }
     else {
-      displayCalcErrorMessage(ERROR_OUT_OF_RANGE, ERR_REGISTER_LINE, REGISTER_X);
+      displayCalcErrorMessage(ERROR_OUT_OF_RANGE, ERR_REGISTER_LINE);
     }
   }
 }
@@ -982,25 +1094,25 @@ static void setPressFactor(uint16_t regist, int16_t *factor) {
 
 
 void fnGetLPFCT(uint16_t unusedButMandatoryParameter) {
-  getPressFactor(longPressFactor);
+  getPressFactor(longPressFactor, TI_LPFCT);
 }
 
 
 
 void fnSetLPFCT(uint16_t regist) {
-  setPressFactor(regist, &longPressFactor);
+  setPressFactor(regist, &longPressFactor, TI_LPFCT);
 }
 
 
 
 void fnGetDPFCT(uint16_t unusedButMandatoryParameter) {
-  getPressFactor(doublePressFactor);
+  getPressFactor(doublePressFactor, TI_DPFCT);
 }
 
 
 
 void fnSetDPFCT(uint16_t regist) {
-  setPressFactor(regist, &doublePressFactor);
+  setPressFactor(regist, &doublePressFactor, TI_DPFCT);
 }
 #endif // OPTION_LP_DP_TIMING
 
@@ -1022,7 +1134,7 @@ void fnSetISM(uint16_t regist) {
       case -1: shortIntegerMode = SIM_SIGNMT; break;                                             // the four values shortIntegerModeValue() returns
       default: {
         if(lastErrorCode == ERROR_NONE) {
-          displayCalcErrorMessage(ERROR_OUT_OF_RANGE, ERR_REGISTER_LINE, REGISTER_X);
+          displayCalcErrorMessage(ERROR_OUT_OF_RANGE, ERR_REGISTER_LINE);
         }
         break;
       }
@@ -1044,7 +1156,7 @@ void fnSetDMX(uint16_t regist) {
     fnDenMax(value > MAX_DENMAX ? MAX_DENMAX : value);                                           // fnDenMax takes a uint16_t, so an unbounded value wraps into range instead of clamping
   }
   else if(lastErrorCode == ERROR_NONE) {
-    displayCalcErrorMessage(ERROR_OUT_OF_RANGE, ERR_REGISTER_LINE, REGISTER_X);
+    displayCalcErrorMessage(ERROR_OUT_OF_RANGE, ERR_REGISTER_LINE);
   }
 }
 
@@ -1062,7 +1174,7 @@ void fnSetREALDF                (uint16_t regist) {
     displayFormat = value;
   }
   else if(lastErrorCode == ERROR_NONE) {
-    displayCalcErrorMessage(ERROR_OUT_OF_RANGE, ERR_REGISTER_LINE, REGISTER_X);
+    displayCalcErrorMessage(ERROR_OUT_OF_RANGE, ERR_REGISTER_LINE);
   }
 }
 
@@ -1079,7 +1191,7 @@ void fnSetNDEC(uint16_t regist) {
     fnDisplayFormatDsp(value > DSP_MAX ? DSP_MAX : value);                                       // fnDisplayFormatDsp takes a uint16_t, so an unbounded value wraps into range instead of clamping
   }
   else if(lastErrorCode == ERROR_NONE) {
-    displayCalcErrorMessage(ERROR_OUT_OF_RANGE, ERR_REGISTER_LINE, REGISTER_X);
+    displayCalcErrorMessage(ERROR_OUT_OF_RANGE, ERR_REGISTER_LINE);
   }
 }
 
@@ -1581,6 +1693,9 @@ void resetOtherConfigurationStuff(bool_t allowUserKeys) {
   lastIntegerBase = 0;
   decodedIntegerBase = 0;
   graMod = 0;
+  #if defined(OPTION_ATEXT_FONTS)
+    graFont = 20;
+  #endif // OPTION_ATEXT_FONTS
   longPressFactor = 0;
   doublePressFactor = 0;
   timeLastOp = 0;
@@ -2260,7 +2375,7 @@ void fnKeysManagement(uint16_t choice) {
         }
         else {
           Norm_Key_00.used = false;
-          displayCalcErrorMessage(ERROR_CANNOT_ASSIGN_HERE, ERR_REGISTER_LINE, NIM_REGISTER_LINE);
+          displayCalcErrorMessage(ERROR_CANNOT_ASSIGN_HERE, ERR_REGISTER_LINE);
           #if (EXTRA_INFO_ON_CALC_ERROR == 1)
             moreInfoOnError("In function fnKeysManagement: TO_USER", "the NRM key is not available.", NULL, NULL);
           #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
@@ -2282,7 +2397,7 @@ void fnKeysManagement(uint16_t choice) {
       }
       else {
         Norm_Key_00.used = false;
-        displayCalcErrorMessage(ERROR_CANNOT_ASSIGN_HERE, ERR_REGISTER_LINE, NIM_REGISTER_LINE);
+        displayCalcErrorMessage(ERROR_CANNOT_ASSIGN_HERE, ERR_REGISTER_LINE);
         #if (EXTRA_INFO_ON_CALC_ERROR == 1)
           moreInfoOnError("In function fnKeysManagement: FROM_USER", "the NRM key is not available.", NULL, NULL);
         #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)

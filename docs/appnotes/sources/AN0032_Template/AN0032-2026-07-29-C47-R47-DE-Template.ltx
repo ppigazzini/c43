@@ -8,7 +8,7 @@
 %
 % Run it twice so the table of contents, the page count and the cross references settle.
 
-\documentclass[canadian]{article}
+\documentclass[british]{article}
 \usepackage{c47appnote}
 
 \notenumber{032}
@@ -73,7 +73,7 @@
     The preamble you are keeping is four lines long:
 
 \begin{lstlisting}
-\documentclass[canadian]{article}
+\documentclass[british]{article}
 \usepackage{c47appnote}
 
 \notenumber{032}
@@ -274,7 +274,7 @@ make AN00NN stdcrop
             \cmd{fcol}     & \swatch{fcol} & DE6E10 & The f shift, and everything reached through it \\
             \cmd{gcol}     & \swatch{gcol} & 2C6DB5 & The g shift, and everything reached through it \\
             \addlinespace
-            \cmd{menufill} & \swatch{menufill} & E9E7E2 & The fill of a soft-key label \\
+            \cmd{menufill} & \swatch{menufill} & E9E7E2 & The fill of a softkey label \\
             \cmd{lcdbg}    & \swatch{lcdbg} & F2F3EA & The paper colour of the display \\
             \addlinespace
             \cmd{warnink}  & \swatch{warnink} & B3341F & The one accent: a warning, and the draft markers \\
@@ -328,9 +328,9 @@ make AN00NN stdcrop
             \lit|\key{7}|      & \key{7}      & Press that key \\
             \lit|\fkey{MODE}|  & \fkey{MODE}  & f shift, then the key whose orange label is MODE \\
             \lit|\gkey{CLK}|   & \gkey{CLK}   & g shift, then the key whose blue label is CLK \\
-            \lit|\mkey{DEG}|   & \mkey{DEG}   & A soft key, named by the label the screen prints above it \\
-            \lit|\fmkey{U.P}|  & \fmkey{U.P}  & f shift, then the soft key carrying U.P on its orange row \\
-            \lit|\gmkey{REGR}| & \gmkey{REGR} & g shift, then the soft key carrying REGR on its blue row \\
+            \lit|\mkey{DEG}|   & \mkey{DEG}   & A softkey, named by the label the screen prints above it \\
+            \lit|\fmkey{U.P}|  & \fmkey{U.P}  & f shift, then the softkey carrying U.P on its orange row \\
+            \lit|\gmkey{REGR}| & \gmkey{REGR} & g shift, then the softkey carrying REGR on its blue row \\
             \lit|\lkey{f}|     & \lkey{f}     & A long press \\
             \bottomrule
         \end{tabular}
@@ -342,7 +342,7 @@ make AN00NN stdcrop
 
     \begin{warning}
     A softmenu page is eighteen items: six unshifted, then six f-shifted, then six g-shifted.  Before drawing
-    a soft key, check the menu array in \file{src/c47/softmenus.c} and use \cmd{mkey}, \cmd{fmkey} or
+    a softkey, check the menu array in \file{src/c47/softmenus.c} and use \cmd{mkey}, \cmd{fmkey} or
     \cmd{gmkey} to match.  Prose like "\menu{ADV} \cmd{PGMSLV}" reads as unshifted and is wrong:
     \cmd{PGMSLV} is on the f row.  Drawing the badges on AN0030 and AN0031 caught two errors that bare
     command names had hidden.
@@ -464,7 +464,7 @@ make AN00NN stdcrop
 
     \begin{note}
     \cmd{MVAR} is not on \fkey{ADV}, which is where readers look for it.  In program-entry mode press
-    \mkey{P.FN1} on soft key 6, then \mkey{P.FN2} on soft key 6 again, then \mkey{MVAR} on soft key 4.  Say
+    \mkey{P.FN1} on softkey 6, then \mkey{P.FN2} on softkey 6 again, then \mkey{MVAR} on softkey 4.  Say
     this in full every time; it is the single step readers most often fail to find.
     \end{note}
 
@@ -539,7 +539,7 @@ magick s2add.bmp -filter point -resize 300% screens/02-result.png
 
     \cmd{press "@k NN"} presses physical key NN, numbered row-major from the C47 table in
     \file{src/c47/assign.c}.  \cmd{press @f} and \cmd{press @g} set a pending shift, and \cmd{press F1} to
-    \cmd{press F6} press the soft keys.  A longer sequence goes in a \file{.t47} script beside the README
+    \cmd{press F6} press the softkeys.  A longer sequence goes in a \file{.t47} script beside the README
     rather than on the command line.
 
     \begin{warning}
@@ -969,7 +969,7 @@ static real_t centralDifference(real_t (*f)(real_t), real_t x) {
               publishes.
         \item \cmd{fcol} orange means the f shift and \cmd{gcol} blue means the g shift.  Nothing else may
               use them.
-        \item Check \file{src/c47/softmenus.c} before drawing a soft key, and use \cmd{mkey}, \cmd{fmkey} or
+        \item Check \file{src/c47/softmenus.c} before drawing a softkey, and use \cmd{mkey}, \cmd{fmkey} or
               \cmd{gmkey} to match the row.  Eighteen items to a page, six per row.
         \item Every capture is a real \cmd{--reset} capture of the keystrokes printed beside it, with the
               recipe recorded in \file{screens/scripts/README.md}.

@@ -62,7 +62,7 @@ $\mathbb{Q}$, $\mathbb{N}$, $\mathbb{Z}$, $\mathbb{D}$).
 The full set is browsable through \cmd{FBR} (\menuati{α.FN}{$\alpha$.FN.1}{F1}).
 The font browser has 36 pages; navigate with \key{$\uparrow$},
 \key{$\downarrow$}, or by jumping to a specific code page. To insert
-a character into the alpha buffer, use \cmdM{x$\to\alpha$} from the
+a character into the alpha buffer, use \cmd{x$\to\alpha$} from the
 font-browser screen.
 
 \section{Common alpha-mode menus}
@@ -81,7 +81,7 @@ characters).
 
 The alpha entry buffer is a separate area from the stack. It is
 \emph{not} a directly addressable alpha register --- you cannot
-\cmdM{STO\,'$\alpha$'}. Instead, in AIM, the \cmd{X.SWAP} command
+\cmd{STO\,'$\alpha$'}. Instead, in AIM, the \cmd{X.SWAP} command
 (\menu{ALPHA}) swaps the alpha buffer with the string equivalent
 of $X$.
 
@@ -105,12 +105,12 @@ RTN
 \section{The Font Browser and \menu{Myα}}
 
 The \texttt{$\alpha$.FN} menu offers the font browser
-(\cmd{FBR}, on \menuati{α.FN}{$\alpha$.FN.1}{F1}), \cmdM{x$\to\alpha$}
-(append the character whose \emph{code} is in $X$), \cmdM{$\alpha\to$x} (parse the
+(\cmd{FBR}, on \menuati{α.FN}{$\alpha$.FN.1}{F1}), \cmd{x$\to\alpha$}
+(append the character whose \emph{code} is in $X$), \cmd{$\alpha\to$x} (parse the
 current string as a number), and the various $\alpha$ stack/string
-operations: \cmdM{$\alpha$LENG}, \cmdM{$\alpha$POS},
-\cmdM{$\alpha$SL}, \cmdM{$\alpha$SR}, \cmdM{$\alpha$RL}, \cmdM{$\alpha$RR},
-\cmdM{$\alpha$PARSE}.
+operations: \cmd{$\alpha$LENG}, \cmd{$\alpha$POS},
+\cmd{$\alpha$SL}, \cmd{$\alpha$SR}, \cmd{$\alpha$RL}, \cmd{$\alpha$RR},
+\cmd{$\alpha$PARSE}.
 
 The \menu{Myα} menu, opened from \menuati{α}{$\alpha$.1}{f F1} (or by
 long-pressing \fkey{} in AIM if \flag{KEY.LP} is set), is a
@@ -124,15 +124,15 @@ which you can pin frequently used characters via \cmdmenu{ASN} (see
 \toprule
 \textbf{Cmd} & \textbf{Effect} \\
 \midrule
-\cmdM{$\alpha$LENG} & length of the alpha buffer in characters \\
-\cmdM{$\alpha$POS\,'sub'} & position of substring in alpha; 0 if not found \\
-\cmdM{$\alpha$SL\,n} & shift alpha left by $n$ characters \\
-\cmdM{$\alpha$SR\,n} & shift alpha right by $n$ \\
-\cmdM{$\alpha$RL\,n} & rotate alpha left \\
-\cmdM{$\alpha$RR\,n} & rotate alpha right \\
-\cmdM{$\alpha$PARSE} & parse alpha as a numeric expression and push the result \\
-\cmdM{x$\to\alpha$} & append the character with code $X$ (as HP-42S \texttt{XTOA}); $X<32768$. Takes a destination register \\
-\cmdM{$\alpha\to$x} & parse alpha as a number into $X$ \\
+\cmd{$\alpha$LENG} & length of the alpha buffer in characters \\
+\cmd{$\alpha$POS\,'sub'} & position of substring in alpha; 0 if not found \\
+\cmd{$\alpha$SL\,n} & shift alpha left by $n$ characters \\
+\cmd{$\alpha$SR\,n} & shift alpha right by $n$ \\
+\cmd{$\alpha$RL\,n} & rotate alpha left \\
+\cmd{$\alpha$RR\,n} & rotate alpha right \\
+\cmd{$\alpha$PARSE} & parse alpha as a numeric expression and push the result \\
+\cmd{x$\to\alpha$} & append the character with code $X$ (as HP-42S \texttt{XTOA}); $X<32768$. Takes a destination register \\
+\cmd{$\alpha\to$x} & parse alpha as a number into $X$ \\
 \cmd{X.SWAP}      & swap alpha buffer with $X$ \\
 \cmd{X.EDIT}      & edit $X$ as a string \\
 \cmdi{AVIEW}{AVIEW\,reg}  & display the contents of a register (the
@@ -149,18 +149,18 @@ which you can pin frequently used characters via \cmdmenu{ASN} (see
 
 A program that prompts the user for a temperature and converts to
 Fahrenheit. On C47/R47 \cmd{PROMPT} and \cmd{AVIEW} take a register
-argument (the firmware folds the HP-42S ``argless = show the alpha
-buffer'' idiom into the register-display family), so a prompt or
+argument (the firmware folds the HP-42S \enquote{argless = show the alpha
+buffer} idiom into the register-display family), so a prompt or
 result string built on the stack is first stowed in a local
 register and then displayed from there.
 
 \begin{example}
 \rpnprogram{C2F}
 
-\noindent When run, the program shows ``\texttt{Temp °C?\,}'' from
+\noindent When run, the program shows \screen{Temp °C?\,} from
 local register \texttt{R.00} and waits. After the user types a
 value and presses \key{R/S} the input lands in $X$; the program
-converts and displays e.g.\ ``\texttt{°F = 68.}'' from \texttt{R.01}
+converts and displays e.g.\ \screen{°F = 68.} from \texttt{R.01}
 --- the trailing radix mark is the current display format showing an
 integer, not part of the message.
 \end{example}
@@ -181,7 +181,7 @@ search} (Alpha Selection Mode) appears as inverted letters when you
 are jumping in a long catalog list by typing the first one or two
 letters.
 
-\section{The C47 font: characters, encoding, and ``not quite Unicode''}
+\section{The C47 font: characters, encoding, and \enquote{not quite Unicode}}
 
 The on-screen character rendering --- on the calculator, in the
 desktop simulator, and on this manual's own typography for quoted
@@ -196,7 +196,7 @@ a 15-bit subset of Unicode.
 
 Internally the calculator encodes each character as a
 \texttt{uint16\_t} value, with the top bit reserved as a
-``non-ASCII'' marker: characters in the ASCII range
+\enquote{non-ASCII} marker: characters in the ASCII range
 ($\le$ \texttt{0x7F}) are stored as a single byte; any other
 character is stored as two bytes with the high bit of the first byte
 set. This is the standard saving of RAM and flash space (most text
@@ -222,9 +222,9 @@ classified as follows:
 1   & \texttt{ℐ} rendered as double-struck capital I \\
 1   & \texttt{∜} (fourth root) rendered as $x$\textsuperscript{th} root \\
 1   & \texttt{⇀} short-armed arrow \\
-1   & \texttt{⇄} (rightwards-leftwards harpoons) drawn in HP ``swap'' style \\
+1   & \texttt{⇄} (rightwards-leftwards harpoons) drawn in HP \enquote{swap} style \\
 1   & \texttt{ẝ} misused as the f-shift indicator \\
-1   & \texttt{Ϳ} (Coptic ``yot'') misused as $x$-under-root \\
+1   & \texttt{Ϳ} (Coptic \enquote{yot}) misused as $x$-under-root \\
 1   & \texttt{Ȳ} ($y$-under-root proxy) \\
 10  & superscript Arabic digits in the Roman-numeral block (I--X) \\
 27  & unassigned Unicode codepoints overloaded with C47 glyphs \\

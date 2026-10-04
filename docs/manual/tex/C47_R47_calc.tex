@@ -38,6 +38,27 @@
     twoside=false,
 ]{scrreprt}
 
+% --- minimum LaTeX kernel -------------------------------------------------
+% \cmd and its family write an index entry, and a naming macro in a section
+% title takes that write into the .toc, where the kernel has to neutralise
+% \index. Until LaTeX 2025/06/01 it did so with \@gobble, which removes one
+% token: the opening bracket of \index[commands]{...}. The remainder of the
+% argument was then typeset into the table of contents, as
+% "commands]IF|hyperpageIF". Since that release the kernel uses
+% \@gobble@som, which removes the optional argument as well.
+%
+% Reported from a build on an older kernel, 2026-09-23, and reproduced here
+% with \RequirePackage[2025-01-01]{latexrelease}: 62 mangled entries and not
+% one error in the log. A defect that silent earns a stop.
+\makeatletter
+\@ifl@t@r\fmtversion{2025/06/01}{}{%
+  \@latex@error{This manual needs a LaTeX kernel of 2025/06/01 or newer}%
+    {Your format is \fmtversion. An older kernel writes the index entry of a
+     command name into the table of contents. Update your TeX distribution,
+     see docs/manual/BUILD.md.}%
+  \@@end}
+\makeatother
+
 % ---- The sheet --------------------------------------------------------------
 % A4 is the default and takes this branch not at all: the class option above sets the paper and
 % KOMA's typearea computes the block from it, which is the layout this manual has always had.
@@ -61,8 +82,13 @@
 % --- C47 display fonts + private-glyph routing -------------------------------
 \usepackage{c47glyphs}
 
-\usepackage{microtype}
-\usepackage[english]{babel}
+% British, the variant AGENTS.md asks for in what we send upstream, so one
+% convention covers the code, the merge request text and the documents.
+\usepackage{c47styles}   % british babel + csquotes, shared with the notes
+% Logical quoting (the outer mark is single, punctuation sits outside unless it
+% is part of the quotation), which British style already gives: this book
+% quotes the calculator's own text character for character, and only logical
+% placement keeps that exact.
 % amsmath / amssymb / unicode-math are loaded by c47design — the maths
 % setup is coupled to the font pairing, so the package owns both.
 \usepackage{graphicx}
@@ -87,6 +113,7 @@
     urlcolor=blue!50!black,
     citecolor=blue!50!black,
     bookmarksnumbered=true,
+    psdextra,
 ]{hyperref}
 
 % imakeidx: load after hyperref so index page-number refs hyperlink.
@@ -133,9 +160,56 @@
 \renewcommand{\cnameindexcmd}[1]{\index[commands]{#1|hyperpage}}
 \renewcommand{\cnameindexmenu}[1]{\index[commands]{#1|hyperpage}}
 
+% A section title is written to the PDF bookmarks as plain text, and
+% hyperref has no way of knowing what a naming macro means, so the raw
+% index argument reached the bookmark: `mutool show ... outline' printed
+% "4.3.2 Showing all the digits: commands]SHOW|hyperpageSHOW", and the
+% log had 70 "Token not allowed in a PDF string" warnings.
+%
+% One block settles it for every title in the document, so no chapter
+% needs \texorpdfstring at the call site. The index write disappears,
+% each naming macro reduces to its text, and the two-argument forms give
+% the first argument, which is the plain-text key by design.
+%
+% The maths in a title is hyperref's own job once `psdextra' is on: it
+% maps \pi, \infty, \times and some 900 more onto the characters they
+% name. What is left here is the handful this document adds, plus the
+% wrappers that only change how a name looks.
+\pdfstringdefDisableCommands{%
+  \def\texttt#1{#1}%
+  \def\emph#1{#1}%
+  \def\bm#1{#1}%
+  \def\mathrm#1{#1}%
+  \def\mathbb#1{#1}%
+  \def\rBbb#1{#1}%
+  \def\enquote#1{'#1'}%
+  % psdextra covers some 900 symbols but not these four.
+  \def\varphi{\textphi}%
+  \def\phi{\textphi}%
+  \def\to{\textrightarrow}%
+  \def\sin{sin}%
+  \def\hpPET{HP-42S Programming Examples and Techniques (HP, 1988)}%
+  \def\hpFAH{HP-15C Advanced Functions Handbook (HP)}%
+  \def\cnameindexcmd#1{}%
+  \def\cnameindexmenu#1{}%
+  \def\cnameindexmenuname#1{}%
+  \def\cmd#1{#1}%
+  \def\cmdi#1#2{#1}%
+  \def\cmdmenu#1{#1}%
+  \def\cmdmenui#1#2{#1}%
+  \def\menu#1{[#1]}%
+  \def\menui#1#2{[#1]}%
+  \def\menuat#1#2{[#1] #2}%
+  \def\menuati#1#2#3{[#1] #3}%
+  \def\flag#1{#1}%
+  \def\ann#1{#1}%
+  \def\vr#1{#1}%
+  \def\reg#1{#1}%
+}
+
 % "(menu)" means a MENU, and nothing else.
 %
-% \cmdmenu marks a soft-key LABEL, not a menu -- ITM_LBL is one item
+% \cmdmenu marks a softkey LABEL, not a menu -- ITM_LBL is one item
 % whose catalog_name and softmenu_name are both "LBL", and there is no
 % menu_LBL[] in softmenus.c. Suffixing its index entry with "(menu)"
 % invented a menu that does not exist, and did it for 41 labels whose
@@ -149,10 +223,11 @@
 % back-matter index titled "Command and Menu Index". They get the
 % suffix now, and are the only things that do.
 %
-% \menu and \menuat are renewed here rather than hooked in
-% c47names.sty, which has no menu hook yet. Adding \cnameindexmenuname
-% there, so the application notes can opt in the same way they do for
-% the other two hooks, is still open.
+% \menu and \menuat call \cnameindexmenuname in c47names.sty now, the
+% third hook of the same shape as the two for commands and softkey
+% labels. Only the body is renewed here, so a note can opt in the same
+% way and the manual's markup no longer behaves differently from a
+% note's.
 %
 % \menui / \menuati carry an explicit index key, exactly as \cmdi does
 % for \cmd, and for the same two reasons: an index key cannot contain
@@ -161,14 +236,17 @@
 % index under PREF, not under a headword of its own -- otherwise one
 % menu scatters across as many headwords as it has pages, as RCL and
 % STO once did.
-\newcommand{\cnameindexmenuname}[1]{\index[commands]{#1 (menu)|hyperpage}}
-\renewcommand{\menu}[1]{\cnameindexmenuname{#1}\texttt{[#1]}}
-\renewcommand{\menuat}[2]{\cnameindexmenuname{#1}\texttt{[#1]\,#2}}
-\newcommand{\menui}[2]{\cnameindexmenuname{#1}\texttt{[#2]}}
-\newcommand{\menuati}[3]{\cnameindexmenuname{#1}\texttt{[#2]\,#3}}
+\renewcommand{\cnameindexmenuname}[1]{\index[commands]{#1 (menu)|hyperpage}}
 \newcommand{\R}[1]{\texttt{R#1}}      % register R<n>
 \newcommand{\trishift}{\ensuremath{\rotatebox[origin=c]{90}{\(\circ\!\circ\!\circ\)}}}  % triple-shift glyph
 \newcommand{\bsmash}{\ensuremath{\Updownarrow}}    % stand-in glyph for HOME$\bsmash$/MyM$\bsmash$
+
+% The third index hook, filled here as the other two are above: a menu
+% named on a softkey indexes under the menu, not under the label.
+\renewcommand{\cnameindexmenumenu}[1]{\index[commands]{#1 (menu)|hyperpage}}
+
+% commands for formatting input and result
+\newcommand{\keys}[1]{\texttt{#1}}
 
 % ---- \rpntab: visible indent that survives PDF text extraction -------------
 % Use inside an rpncode environment at the start of a continuation line
@@ -263,7 +341,7 @@
 %   - Sub/superscript and math-italic Unicode (ₙ, ₖ, ˣ, 𝑥, 𝒿) DOES render
 %     here as of the \rpnfont fallback above, so rejig's canonical
 %     spelling is safe in a listing. The ASCII aliases remain equally
-%     valid input and stay in hand-written blocks.  See doc/authoring.md,
+%     valid input and stay in hand-written blocks.  See authoring.md,
 %     "Program listings".
 \newenvironment{rpncode}{%
   % Built on `alltt` (preserves runs of spaces and source newlines

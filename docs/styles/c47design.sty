@@ -69,6 +69,7 @@
 % amsmath is wanted either way; what follows it differs per pairing, so
 % the document must not load amssymb or unicode-math itself.
 \RequirePackage{amsmath}
+\RequirePackage{bm}
 \ifcdesign@setfonts
 \ifPDFTeX
     % pdfTeX cannot reach either pairing; fall back to something that at
@@ -186,19 +187,57 @@
 % badges and menu-access notes off the clipboard: they are instructions
 % to a pair of hands, not part of a command sequence.
 \RequirePackage{accsupp}
-\definecolor{keyink}{HTML}{1B1B1B}    % key legend / cap outline
-\definecolor{soft}{HTML}{6B6A65}      % de-emphasised annotation
-\definecolor{fcol}{HTML}{DE6E10}      % f shift, and only f shift
-\definecolor{gcol}{HTML}{2C6DB5}      % g shift, and only g shift
-\definecolor{menufill}{HTML}{E9E7E2}  % soft-key (menu) cap wash
-\definecolor{menuline}{HTML}{B9B5AC}  % soft-key cap outline
-\definecolor{lcdbg}{HTML}{F2F3EA}     % the calculator display
+% The minus c47names sets a name's hyphen as, with the hyphen kept in
+% the text layer: the page shows the operator, and a reader copies out
+% `STO-', the name the firmware and refdb47 spell. The plain
+% declaration lives in c47names.sty; this is the drawn half of the same
+% split the keycaps follow, and accsupp is loaded here.
+%
+% At \begin{document}, because the manual loads this package before
+% c47names and a document may not load c47names at all: by then either
+% it has declared both and \providecommand does nothing, or the two
+% fallbacks stand in and every name is set exactly as before.
+\AtBeginDocument{%
+  \providecommand{\cnsetname}[1]{#1}%
+  \providecommand{\cnminus}{-}%
+  \renewcommand{\cnminus}{%
+    \ifmmode-\else
+      \iffontchar\font"2212
+        \BeginAccSupp{ActualText=-}\textminus\EndAccSupp{}%
+      \else-\fi
+    \fi}}
+
+% In a keycap legend the same minus takes one more thing. The legend
+% centres the box it is given, on the assumption that the ink fills it
+% from the baseline up -- letters do. A minus is a bar floating at the
+% maths axis, its box counts the empty space beneath, and the bar came
+% out 1.0 pt high in a cap 6 pt tall.
+%
+% Moving the bar does not help: lowering it gives the box exactly that
+% much depth, and the centring lifts it back. The outcome is the same
+% whatever the shift, which is why it has to be the box that changes.
+%
+% So the minus is given the box the plus occupies. The two are drawn on
+% one axis, so a cap that centres the plus centres the minus with it,
+% and the numbers come from the very font and size the legend is set
+% in -- no maths font, no size arithmetic. Measured on page 36:
+% -1.02 pt before, -0.03 after.
+\newcommand{\cdesign@minus@cap}{%
+  \ifmmode-\else
+    \iffontchar\font"2212
+      \sbox\cn@box{\BeginAccSupp{ActualText=-}\textminus\EndAccSupp{}}%
+      \raisebox{0pt}[\fontcharht\font`\+][\fontchardp\font`\+]{\usebox\cn@box}%
+    \else-\fi
+  \fi}
+% The machine's own colours are in c47styles.sty, shared with the notes.
+\definecolor{rmenufill}{HTML}{747371} % darker than menufill, lighter than keyink
+\definecolor{rmenuink}{HTML}{FFFFFF}  % white for legibility
+\definecolor{menuline}{HTML}{B9B5AC}  % soft-key cap outline, the manual's own
 
 % Manual-specific chrome. Deliberately NOT the shift colours: these keep
 % the book's existing callout appearance unchanged.
 \definecolor{boxink}{RGB}{30,80,160}
 \definecolor{boxback}{RGB}{240,240,245}
-\definecolor{warnink}{RGB}{160,40,40}
 
 % ---- keycaps ---------------------------------------------------------------
 % Two renderings of the same three macros, chosen with \keystyle:
@@ -266,11 +305,11 @@
 % the padding above and below comes out equal.
 \newsavebox{\cdesign@sb}
 \newcommand{\cdesign@legend}[1]{%
-  \sbox\cdesign@sb{\footnotesize\sffamily #1}%
+  \sbox\cdesign@sb{\footnotesize\sffamily\let\cnminus\cdesign@minus@cap\cnsetname{#1}}%
   \raisebox{\dimexpr(\dp\cdesign@sb-\ht\cdesign@sb)/2\relax}{\usebox\cdesign@sb}%
   \rule[-1.35mm]{0pt}{2.7mm}}
 \newcommand{\cdesign@legendb}[1]{%
-  \sbox\cdesign@sb{\footnotesize\sffamily\bfseries #1}%
+  \sbox\cdesign@sb{\footnotesize\sffamily\bfseries\let\cnminus\cdesign@minus@cap\cnsetname{#1}}%
   \raisebox{\dimexpr(\dp\cdesign@sb-\ht\cdesign@sb)/2\relax}{\usebox\cdesign@sb}%
   \rule[-1.35mm]{0pt}{2.7mm}}
 
@@ -297,6 +336,17 @@
    \raisebox{0pt}[\ht\strutbox][\dp\strutbox]{%
      $\vcenter{\hbox{\fcolorbox{menuline}{menufill}{%
         \textcolor{keyink}{\cdesign@legend{#1}}}}}$}}}
+% Menu-opening soft key: the display prints one in reverse video, the label
+% in the paper colour on a solid ground, against the outlined keys either
+% side. `\cdesign@mcap` above is the outlined form and this is the filled
+% one, so a key that opens a menu is told from a key that runs a function
+% without the reader being told which is which. c47appnote.sty draws the
+% same badge under the same name.
+\newcommand{\cdesign@rcap@box}[1]{%
+  {\setlength{\fboxrule}{0.5pt}\setlength{\fboxsep}{1.6pt}%
+   \raisebox{0pt}[\ht\strutbox][\dp\strutbox]{%
+     $\vcenter{\hbox{\fcolorbox{keyink}{rmenufill}{%
+        \textcolor{rmenuink}{\cdesign@legend{#1}}}}}$}}}
 
 % --- backend: TikZ (rounded, matches upstream) --------------------------
 \RequirePackage{tikz}
@@ -324,16 +374,43 @@
       \tikz{\node[cdesign@keybase, draw=menuline, line width=0.5pt,
         fill=menufill, text=keyink, inner sep=1.6pt] (m)
         {\cdesign@legend{#1}};}}}$}}
+\newcommand{\cdesign@rcap@tikz}[1]{%
+  \raisebox{0pt}[\ht\strutbox][\dp\strutbox]{%
+    $\vcenter{\hbox{%
+      \tikz{\node[cdesign@keybase, draw=keyink, line width=0.5pt,
+        fill=rmenufill, text=lcdbg, inner sep=1.6pt] (r)
+        {\cdesign@legend{#1}};}}}$}}
+
+% \screen{X: 7} -- one line of display, inline. Same panel the application
+% notes draw (c47appnote.sty), reproduced here since this book does not load
+% that file. \msg{} is c47names.sty's plain fallback of the same name,
+% \AtBeginDocument-deferred, so this definition (set during the preamble)
+% wins and the manual gets the drawn panel too, not the fallback text form.
+\newcommand{\screen}[1]{\tikz[baseline=(n.base)]{\node[draw=keyink!55,
+  line width=0.5pt, rounded corners=1pt, fill=lcdbg, inner xsep=6pt,
+  inner ysep=3pt, font=\sffamily\small] (n) {\strut #1};}}
+\newcommand{\msg}[1]{\screen{#1}}
+
+% unicode-math gives \symup, and the book branch above does not load it,
+% so a document that writes upright Greek the way AN0023 does --
+% \symup{ϕ}, \symup{θ}, \symup{π} -- would stop on an undefined
+% control sequence. Provided here for the branch that lacks it: the
+% argument is a character, set in the text font, which is upright. A
+% name the calculator draws wants exactly that, and \providecommand
+% leaves unicode-math's own definition alone where it is loaded.
+\AtBeginDocument{\providecommand{\symup}[1]{\text{#1}}}
 
 % \keyshape{tikz|box} -- choose the backend. Independent of \keystyle:
 % \keystyle picks *whether* keys are drawn at all, \keyshape picks *how*.
 \newcommand{\cdesign@cap}[2]{}
 \newcommand{\cdesign@badge}[2]{}
 \newcommand{\cdesign@mcap}[1]{}
+\newcommand{\cdesign@rcap}[1]{}
 \newcommand{\keyshape}[1]{%
   \expandafter\let\expandafter\cdesign@cap\csname cdesign@cap@#1\endcsname
   \expandafter\let\expandafter\cdesign@badge\csname cdesign@badge@#1\endcsname
-  \expandafter\let\expandafter\cdesign@mcap\csname cdesign@mcap@#1\endcsname}
+  \expandafter\let\expandafter\cdesign@mcap\csname cdesign@mcap@#1\endcsname
+  \expandafter\let\expandafter\cdesign@rcap\csname cdesign@rcap@#1\endcsname}
 \keyshape{tikz}
 
 % 51 call-sites write \fkey{} / \gkey{} with an EMPTY argument, meaning
@@ -366,6 +443,15 @@
     \cdesign@nocopy{\cdesign@badge{#1}{#2}}%
     \hspace{1.3pt}\cdesign@mcap{#3}%
   \fi}
+% The same again for the reverse badge, so \frmenu and \grmenu read as
+% \fmkey and \gmkey do.
+\newcommand{\cdesign@rshifted}[3]{%
+  \if\relax\detokenize{#3}\relax
+    \cdesign@badge{#1}{#2}%
+  \else
+    \cdesign@nocopy{\cdesign@badge{#1}{#2}}%
+    \hspace{1.3pt}\cdesign@rcap{#3}%
+  \fi}
 
 % The tag \lkey hangs off a cap. Suppressed on copy for the same reason
 % as the shift badge and \mvia: "LONG" says how to press the key, and a
@@ -392,12 +478,15 @@
 % 1.6s against 0.6s for the box backend.) Robust macros are written
 % unexpanded and re-executed later in a normal typesetting context.
 \newcommand{\cdesign@keystyle@text}{%
-  \DeclareRobustCommand{\key}[1]{\textsf{\textbf{[##1]}}}%
+  \DeclareRobustCommand{\key}[1]{\textsf{\textbf{[\cnsetname{##1}]}}}%
   \DeclareRobustCommand{\fkey}[1]{\textcolor{fcol!80!black}{\textsf{\textbf{f}}}\,\key{##1}}%
   \DeclareRobustCommand{\gkey}[1]{\textcolor{gcol}{\textsf{\textbf{g}}}\,\key{##1}}%
   \DeclareRobustCommand{\mkey}[1]{\texttt{##1}}%
   \DeclareRobustCommand{\fmkey}[1]{\textcolor{fcol!80!black}{\textsf{\textbf{f}}}\,\mkey{##1}}%
   \DeclareRobustCommand{\gmkey}[1]{\textcolor{gcol}{\textsf{\textbf{g}}}\,\mkey{##1}}%
+  \DeclareRobustCommand{\rmenu}[1]{\texttt{[##1]}}%
+  \DeclareRobustCommand{\frmenu}[1]{\textcolor{fcol!80!black}{\textsf{\textbf{f}}}\,\rmenu{##1}}%
+  \DeclareRobustCommand{\grmenu}[1]{\textcolor{gcol}{\textsf{\textbf{g}}}\,\rmenu{##1}}%
   \DeclareRobustCommand{\lkey}[1]{\key{##1}\cdesign@long}}
 
 % Each drawn form is wrapped in \texorpdfstring: a keycap is a
@@ -413,6 +502,9 @@
   \DeclareRobustCommand{\mkey}[1]{\texorpdfstring{\cdesign@mcap{##1}}{##1}}%
   \DeclareRobustCommand{\fmkey}[1]{\texorpdfstring{\cdesign@mshifted{fcol}{f}{##1}}{f ##1}}%
   \DeclareRobustCommand{\gmkey}[1]{\texorpdfstring{\cdesign@mshifted{gcol}{g}{##1}}{g ##1}}%
+  \DeclareRobustCommand{\rmenu}[1]{\texorpdfstring{\cdesign@rcap{##1}}{##1}}%
+  \DeclareRobustCommand{\frmenu}[1]{\texorpdfstring{\cdesign@rshifted{fcol}{f}{##1}}{f ##1}}%
+  \DeclareRobustCommand{\grmenu}[1]{\texorpdfstring{\cdesign@rshifted{gcol}{g}{##1}}{g ##1}}%
   \DeclareRobustCommand{\lkey}[1]{\texorpdfstring{\cdesign@cap{keyink}{##1}\cdesign@long}{##1 long}}}
 
 % Declare them so \renewcommand above always has something to replace,
@@ -461,12 +553,23 @@
   \cdesign@nocopy{\nobreakspace\textcolor{soft}{\footnotesize
     \let\cdesign@nocopy\@firstofone
     (#1\hspace{0.55em}#2)}}}
+\newcommand{\mviaf}[2]{\mvia{#1}{\fkey{}\,\key{#2}}}
+\newcommand{\mviag}[2]{\mvia{#1}{\gkey{}\,\key{#2}}}
+\newcommand{\mviap}[2]{\mvia{#1}{\key{#2}}}
+
+\DeclareRobustCommand{\fgpvia}[2]{%
+  \cdesign@nocopy{\nobreakspace\textcolor{soft}{\footnotesize
+    \let\cdesign@nocopy\@firstofone
+    (#1\key{#2})}}}
+\newcommand{\fvia}[1]{\fgpvia{\fkey{}\,}{#1}}
+\newcommand{\gvia}[1]{\fgpvia{\gkey{}\,}{#1}}
+\newcommand{\pvia}[1]{\fgpvia{}{#1}}
 
 % ---- keyseq: a keystroke walkthrough, which is NOT program code ------------
 % The manual has two code-shaped blocks and they are not interchangeable:
 %
 %   rpncode   a program listing. Must survive copy-paste into rejig
-%             verbatim -- see docs/manual/doc/authoring.md, "Program listings".
+%             verbatim -- see docs/manual/authoring.md, "Program listings".
 %   keyseq    what a pair of hands does: shifts, menu navigation, prose
 %             asides. Not a program; it never round-trips.
 %

@@ -24,8 +24,6 @@ lists every one with extended descriptions.
 \flag{d$\mathbb{Z}$.0} & CLR & Long integers shown as reals with trailing dot. \\
 \flag{dLrgLI}       & SET & Large long integers in big text. \\
 \flag{FRCSRN}       & CLR & Fraction display includes register name and relation symbol. \\
-\flag{HIDE}         & --- & numeric value: hide reals smaller than $10^{-n}$. \\
-\flag{LEAP?}        & ---  & predicate; not stored. \\
 \flag{3DPHYS}       & CLR & Physics convention in spherical polar vectors (clear: math). \\
 \flag{3Dxyz}        & CLR & $xyz$ ($r\theta z$) vector display (clear: $ijk$). \\
 \flag{TDM24}        & SET & 24-hour time display. \\
@@ -52,8 +50,8 @@ lists every one with extended descriptions.
 \flag{USER}        & CLR & USER-mode keymap active. \\
 \flag{ENDPMT}      & SET & TVM end-payments. \\
 \flag{GROW}        & CLR & Matrix-edit grows past edge instead of wrapping. \\
-\flag{DENFIX}      & CLR & Fraction denominator is fixed at \cmd{D.MAX}. \\
-\flag{DENANY}      & CLR & Fraction denominator can be any integer up to \cmd{D.MAX}. \\
+\flag{DENFIX}      & CLR & Fraction denominator is fixed at \mcmd{DMX$_n$}. \\
+\flag{DENANY}      & CLR & Fraction denominator can be any integer up to \mcmd{DMX$_n$}. \\
 \flag{FRACT}       & CLR & Rational fractions mode. \\
 \flag{IRFRAC}      & CLR & Irrational fractions mode (mutually exclusive with FRACT). \\
 \flag{PROPFR}      & SET & Proper (mixed) fractions; clear for improper. \\
@@ -68,9 +66,10 @@ lists every one with extended descriptions.
 \flag{RP$_{hp}$}   & SET & Classic HP rect/polar ordering in $X,Y$. \\
 \flag{HP12C}       & CLR & HP-12C standard precision (2 decimals). \\
 \flag{NUM.IN}      & CLR & Numeric entry mode is active. \\
-\flag{IRFR?}       & CLR & Predicate: irrational fractions mode preferred. \\
+\flag{IRFR}        & CLR & Predicate: irrational fractions mode preferred. \\
 \flag{WRPEDG}      & CLR & Matrix-edit: wrap at edge. \\
 \flag{WRPEND}      & CLR & Matrix-edit: wrap at end of row/column. \\
+\flag{M.ALL}       & SET & \cmd{SHOW} on a matrix uses its own ALL format, not the active display format. \\
 \flag{VMDISP}      & CLR & VarMNU is currently shown. \\
 \bottomrule
 \end{tabularx}
@@ -93,7 +92,6 @@ lists every one with extended descriptions.
 \flag{⎙NORM}  & CLR & Printer mode normal (clear together with ⎙TRACE = manual). \\
 \flag{⎙TRACE} & CLR & Print in trace mode. \\
 \flag{RUNTIM}      & CLR & Stopwatch running. \\
-\flag{SPARE}       & CLR & Reserved system flag (unused). \\
 \flag{QUIET}       & CLR & Beeper disabled. \\
 \flag{SLOW}        & CLR & Slow mode (reduces battery drain). \\
 \flag{$\leftarrow$DROP} & CLR & \key{$\leftarrow$} executes \cmd{DROPx} instead of \cmd{CLX}. \\
@@ -146,6 +144,7 @@ whether the underlying mode is active.
 \flag{PLx.ax}  & CLR & autoscale to show $x$-axis \\
 \flag{PLy.ax}  & CLR & autoscale to show $y$-axis \\
 \flag{PLcurve} & CLR & curve smoothing (reserved for future use) \\
+\flag{PL2lin}  & CLR & \cmd{PLSTAT} takes the \cmd{STATS} matrix as two interleaved series instead of one \\
 \bottomrule
 \end{tabularx}
 
@@ -167,6 +166,7 @@ whether the underlying mode is active.
 \flag{F.1234} / \flag{F.124} / \flag{F.14} & --- & function-key longpress cycle \\
 \flag{M.1234} / \flag{M.124} / \flag{M.14} & --- & math-key longpress cycle \\
 \flag{fg.FUL} / \flag{fg.LIM} / \flag{fg.GR} & --- & menu f/g highlighting \\
+\flag{AVALID} & SET & \cmd{VALID} runs automatically on leaving PEM or loading a program \\
 \bottomrule
 \end{tabularx}
 

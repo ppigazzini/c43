@@ -27,7 +27,7 @@
 # a rule that worked for the others would write the wrong file for that one.
 #
 # A note that more than one author works on, or is expected to, has no date in its source name at all, and the date in its published name is the date that
-# PDF published. AN0007 is written that way.
+# PDF published. AN0007, AN0023 and AN0031 are written that way.
 set -e
 
 LTX=$1
@@ -92,7 +92,7 @@ if [[ $ERRORS != 0 ]]; then
 fi
 
 # A character the font does not have is dropped and the build still succeeds, so the note publishes with the character silently gone. Measured on AN0005
-# 2026-08-29: a soft key named with a Unicode subscript printed as a bare letter. Stop here instead, and name the characters.
+# 2026-08-29: a softkey named with a Unicode subscript printed as a bare letter. Stop here instead, and name the characters.
 if [[ $MISSING != 0 ]]; then
   echo "build-note-100.sh: $MISSING character(s) are not in the font asked for them. Nothing is published." 1>&2
   grep "Missing character" $NOTE.pass3.txt | sort -u 1>&2
