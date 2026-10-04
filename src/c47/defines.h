@@ -164,12 +164,12 @@
 
 //    Info 2026-07-22 00.109.03.04
 //
-//       Pkg │ DIST    │ X.FN     │ FIN  │ EIGEN │ ELEC │ IR
-//      ─────┼─────────┼──────────┼──────┼───────┼──────┼────
-//        1  │ all     │ no ellip │ fast │   ❌  │  ✅  │ ❌
-//        2  │ limB    │ full     │ slow │   ❌  │  ❌  │ ✅
-//        3  │ limA    │ no ellip │ fast │   ✅  │  ✅  │ ❌
-//        4  │ none    │ no e-B-O │ slow │   ❌  │  ❌  │ ✅
+//       Pkg │ DIST    │ X.FN     │ FIN  │ EIGEN │ ELEC │ IR  │ STRUC
+//      ─────┼─────────┼──────────┼──────┼───────┼──────┼──── ┼────
+//        1  │ all     │ no ellip │ fast │   ❌  │  ✅  │ ❌  │ ✅
+//        2  │ limB    │ full     │ slow │   ❌  │  ❌  │ ✅  │ ✅
+//        3  │ limA    │ no ellip │ fast │   ✅  │  ✅  │ 1   │ 1
+//        4  │ none    │ no e-B-O │ slow │   ❌  │  ❌  │ ✅  │ ✅
 //
 //
 //      DIST   all      every distribution
@@ -181,7 +181,7 @@
 //             no e-B-O none of elliptic, Bessel, Orthogonal
 //      FIN    fast     financial funcs at full precision/speed
 //             slow     financial funcs available, but lower precision and slower
-//      EIGEN  ✅       EIGVAL + EIGVEC (est. > 16 digits) + MSQRT
+//      EIGEN  ✅       EIGVAL + EIGVEC + POLY (est. > 16 digits) + MSQRT
 //             ❌       none of the above
 //      ELEC   ✅       Star/Delta, Impedance, phase-sequence, parallel funcs
 //             ❌       none of the above
@@ -189,8 +189,42 @@
 //             ❌       no IR printing
 //      All C47 / DM42 packages (common to 1–4): no 2D/3D VECTOR conversions (matrix functions stay), no number editing, no 1000-digit XFN math.
 
+//Flash table
+// Package 1: Free flash: 936
+// Package 2: Free flash: 2064
+// Package 3: Free flash: 2752
+// Package 4: Free flash: 53000
 
-  #if defined(DMCP_PACKAGE1)             // PACKAGE 1 (free 1016) // ALL DIST, Stripped ELLIPSE X.FN menu; NO EIGEN; ELEC; FAST FIN; NO IR PRINTING
+
+//Info 2026-09-21, read from the built objects of each package
+//
+//   Pkg │ DIST    │ X.FN     │ FIN  │ EIGEN │ ELEC │ IR
+//  ─────┼─────────┼──────────┼──────┼───────┼──────┼────
+//    1  │ all 20  │ no ellip │ fast │   ❌  │  ✅  │ 0
+//    2  │ 9, gp1-2│ full     │ slow │   ❌  │  ❌  │ 1
+//    3  │ 3, gp1  │ no ellip │ fast │   ✅  │  ✅  │ ✅
+//    4  │ none    │ no e-B-O │ slow │   ❌  │  ❌  │ ✅
+//
+//
+//  DIST   all 20   every distribution, groups 1 to 4, listed in Table 1
+//         9, gp1-2 the three Normal distributions and the six of group 2
+//         3, gp1   the three Normal distributions
+//         none     no distributions
+//  X.FN   full     includes elliptic, Bessel, Orthogonal
+//         no ellip without elliptic
+//         no e-B-O none of elliptic, Bessel, Orthogonal
+//  FIN    fast     financial funcs at full precision/speed
+//         slow     financial funcs available, but lower precision and slower
+//  EIGEN  ✅       EIGVAL + EIGVEC (est. > 16 digits) + MSQRT
+//         ❌       none of the above
+//  ELEC   ✅       Star/Delta, Impedance, phase-sequence, parallel funcs
+//         ❌       none of the above
+//  IR     ✅       IR printing
+//         ❌       no IR printing
+//  All C47 / DM42 packages (common to 1–4): no 2D/3D VECTOR conversions (matrix functions stay), no number editing, no 1000-digit XFN math.
+
+
+  #if defined(DMCP_PACKAGE1)             // PACKAGE 1 (free 936) // ALL DIST, Stripped ELLIPSE X.FN menu; NO EIGEN; ELEC; FAST FIN; NO IR PRINTING
             #undef  OPTION_ELLIPTIC      // ✓ 13112 bytes // Without ELLIPTIC
     #define OPTION_BESSEL                // ☑  5000 bytes // Without X.FN BESSEL
     #define OPTION_ORTHO                 // ☑   504 bytes // Without X.FN ORTHO MENU
@@ -201,19 +235,15 @@
     #define OPTION_DIST_D                // ☑  3256 bytes // (4) Without GEV, Prto, Prto2, Unfm, DisU: 20 items, submenus GEV PARETO UNIFORM DISUNIFORM
     #define OPTION_TVM_FORMULAS          // ☑  2744 bytes // Use TVM analytical formulas where possible
     #define OPTION_TVM_NEWTON            // ☑  2128 bytes // Use TVM additional newton raphson in the brent solver for tvm where possible
+    #undef OPTION_TVM_AMORT              // ✓  1648 bytes // Use additional AMORT in tvm
     #define OPTION_ELEC                  // ☑  6856 bytes // ELEC   6240 saving if VECTOR is not in; 2856 saving if VECTOR is in
             #undef  OPTION_EIGEN         // ✓ 17440 bytes // Without EIGVAL, EIGVEC, M.QR, MSQRT
-            #undef  OPTION_IR_PRINTING   // ✓ 10040 bytes // Remove IR printing for old hardware
             #undef  OPTION_SLVP_POLY     // ✓  2024 bytes // SLVP general polynomial roots (companion matrix through the EIGEN QR solver)
-            #undef  OPTION_INFSUMS       // ?   400 bytes // Infinity sum with the early stop; the plain programmable sum and product stay
-            #undef  OPTION_ATEXT         // ✓   504 bytes // ATEXT: the string in a register, displayed from the PIXEL position
-            #undef  OPTION_ATEXT_FONTS   // ✓   592 bytes // GRFNT, GRFNT#: the ATEXT font
-            #undef  OPTION_LP_DP_TIMING  // ✓   296 bytes // LP%, DP% long press and double press timing in percent
-    #define OPTION_TVM_AMORT             // ✓  1648 bytes // Use additional AMORT in tvm
-            #undef  OPTION_STRUCTURED_PGM// ✓  5873 bytes // The DM42 can include STRUCT at 10 nesting levels, 4 FOR loops, and 10 IF, 10 DO and 10 REPEAT numbers
+    #define OPTION_STRUCTURED_PGM        // ✓  5873 bytes // The DM42 can include STRUCT at 10 nesting levels, 4 FOR loops, and 10 IF, 10 DO and 10 REPEAT numbers
+            #undef  OPTION_IR_PRINTING   // ✓ 10040 bytes // Remove IR printing for old hardware
   #endif // DMCP_PACKAGE1
 
-  #if defined(DMCP_PACKAGE2)             // PACKAGE 2 (free 4624 ☑) // Limited2 DIST; Full X.FN menu; NO EIGEN; NO ELEC; SLOW FIN; IR PRINTING
+  #if defined(DMCP_PACKAGE2)             // PACKAGE 2 (free 2064 ☑) // Limited2 DIST; Full X.FN menu; NO EIGEN; NO ELEC; SLOW FIN; IR PRINTING
     #define OPTION_ELLIPTIC              // ☑ 13192 bytes // Without ELLIPTIC
     #define OPTION_BESSEL                // ☑  4984 bytes // Without X.FN BESSEL
     #define OPTION_ORTHO                 // ☑   696 bytes // Without X.FN ORTHO MENU
@@ -224,19 +254,15 @@
             #undef  OPTION_DIST_D        // ✓  3280 bytes // Without (4) GEV, Prto, Prto2, Unfm, DisU: 20 items, submenus GEV PARETO UNIFORM DISUNIFORM
             #undef  OPTION_TVM_FORMULAS  // ✓  2744 bytes // Use TVM analytical formulas where possible
             #undef  OPTION_TVM_NEWTON    // ✓  2032 bytes // Use TVM additional newton raphson in the brent solver for tvm where possible
+            #undef  OPTION_TVM_AMORT     // ✓  1648 bytes // Use additional AMORT in tvm
             #undef  OPTION_ELEC          // ✓  6816 bytes // ELEC   see below
             #undef  OPTION_EIGEN         // ✓ 17440 bytes // Without EIGVAL, EIGVEC, M.QR, MSQRT
-    #define OPTION_IR_PRINTING   // ✓ 10040 bytes // Remove IR printing for old hardware
             #undef  OPTION_SLVP_POLY     // ✓  2024 bytes // SLVP general polynomial roots (companion matrix through the EIGEN QR solver)
-            #define  OPTION_INFSUMS       // ?   400 bytes // Infinity sum with the early stop; the plain programmable sum and product stay
-            #define  OPTION_ATEXT         // ✓   504 bytes // ATEXT: the string in a register, displayed from the PIXEL position
-            #define  OPTION_ATEXT_FONTS   // ✓   592 bytes // GRFNT, GRFNT#: the ATEXT font
-            #define  OPTION_LP_DP_TIMING  // ✓   296 bytes // LP%, DP% long press and double press timing in percent
-    #define OPTION_TVM_AMORT             // ✓  1648 bytes // Use additional AMORT in tvm
-            #define  OPTION_STRUCTURED_PGM// ✓  5873 bytes // The DM42 can include STRUCT at 10 nesting levels, 4 FOR loops, and 10 IF, 10 DO and 10 REPEAT numbers
+    #define OPTION_STRUCTURED_PGM        // ✓  5873 bytes // The DM42 can include STRUCT at 10 nesting levels, 4 FOR loops, and 10 IF, 10 DO and 10 REPEAT numbers
+    #define OPTION_IR_PRINTING           // ✓ 10040 bytes // Remove IR printing for old hardware
   #endif // DMCP_PACKAGE2
 
-  #if defined(DMCP_PACKAGE3)             // PACKAGE 3 (free 3280) // Limited0 DIST, Stripped ELLIPSE X.FN menu; EIGEN; ELEC; FAST FIN; IR PRINTING
+  #if defined(DMCP_PACKAGE3)             // PACKAGE 3 (free 2752) // Limited0 DIST, Full X.FN menu; EIGEN; ELEC; FAST FIN; IR PRINTING
             #undef  OPTION_ELLIPTIC      // ✓ 13112 bytes // Without ELLIPTIC
     #define OPTION_BESSEL               // ☑  5008 bytes // Without X.FN BESSEL
     #define OPTION_ORTHO                // ☑   696 bytes // Without X.FN ORTHO MENU
@@ -247,16 +273,12 @@
             #undef  OPTION_DIST_D        // ✓  3280 bytes // Without (4) GEV, Prto, Prto2, Unfm, DisU: 20 items, submenus GEV PARETO UNIFORM DISUNIFORM
     #define OPTION_TVM_FORMULAS          // ☑  2744 bytes // Use TVM analytical formulas where possible
     #define OPTION_TVM_NEWTON            // ☑  2088 bytes // Use TVM additional newton raphson in the brent solver for tvm where possible
+            #undef OPTION_TVM_AMORT      // ✓  1648 bytes // Use additional AMORT in tvm
     #define OPTION_ELEC                  // ☑  6824 bytes // ELEC   see below
     #define OPTION_EIGEN                 // ☑ 17464 bytes // Without EIGVAL, EIGVEC, M.QR, MSQRT
-            #define OPTION_IR_PRINTING           // ✓ 10040 bytes // Remove IR printing for old hardware
-            #define  OPTION_SLVP_POLY     // ✓  2024 bytes // SLVP general polynomial roots (companion matrix through the EIGEN QR solver)
-            #define  OPTION_INFSUMS       // ?   400 bytes // Infinity sum with the early stop; the plain programmable sum and product stay
-            #define  OPTION_ATEXT         // ✓   504 bytes // ATEXT: the string in a register, displayed from the PIXEL position
-            #define  OPTION_ATEXT_FONTS   // ✓   592 bytes // GRFNT, GRFNT#: the ATEXT font
-            #define  OPTION_LP_DP_TIMING  // ✓   296 bytes // LP%, DP% long press and double press timing in percent
-    #define OPTION_TVM_AMORT             // ✓  1648 bytes // Use additional AMORT in tvm
-            #undef  OPTION_STRUCTURED_PGM// ✓  5873 bytes // The DM42 can include STRUCT at 10 nesting levels, 4 FOR loops, and 10 IF, 10 DO and 10 REPEAT numbers
+    #define OPTION_SLVP_POLY             // ✓  2024 bytes // SLVP general polynomial roots (companion matrix through the EIGEN QR solver)
+            #define  OPTION_STRUCTURED_PGM// ✓  5873 bytes // The DM42 can include STRUCT at 10 nesting levels, 4 FOR loops, and 10 IF, 10 DO and 10 REPEAT numbers
+    #define OPTION_IR_PRINTING           // ✓ 10040 bytes // Remove IR printing for old hardware
   #endif // DMCP_PACKAGE3
             // ELEC VECT  FLASH cost   free   (pkg4, 720896 total)
             //  0    0          0     32692
@@ -264,7 +286,7 @@
             //  1    0       6240     26452   ELEC only
             //  1    1      15808     16884   both (ELEC+VECTOR share 3384)
 
-  #if defined(DMCP_PACKAGE4_NOOPT)       // PACKAGE 4 (free 30472) // Minimal, no math options included, IR PRINTING; FOR GITLAB PIPELINE COMPILE
+  #if defined(DMCP_PACKAGE4_NOOPT)       // PACKAGE 4 (free 53000) // Minimal, no math options included, IR PRINTING; FOR GITLAB PIPELINE COMPILE
             #undef  OPTION_ELLIPTIC      // ✓ 13112 bytes // Without ELLIPTIC
             #undef  OPTION_BESSEL        // ✓  4968 bytes // Without X.FN BESSEL
             #undef  OPTION_ORTHO         // ✓   656 bytes // Without X.FN ORTHO MENU
@@ -275,16 +297,12 @@
             #undef  OPTION_DIST_D        // ✓  3280 bytes // Without (4) GEV, Prto, Prto2, Unfm, DisU: 20 items, submenus GEV PARETO UNIFORM DISUNIFORM
             #undef  OPTION_TVM_FORMULAS  // ✓  2744 bytes // Use TVM analytical formulas where possible
             #undef  OPTION_TVM_NEWTON    // ✓  2032 bytes // Use TVM additional newton raphson in the brent solver for tvm where possible
+            #undef  OPTION_TVM_AMORT     // ✓  1648 bytes // Use additional AMORT in tvm
             #undef  OPTION_ELEC          // ✓  6816 bytes // ELEC   6240 saving if VECTOR is not in; 2856 saving if VECTOR is in
             #undef  OPTION_EIGEN         // ✓ 17440 bytes // Without EIGVAL, EIGVEC, M.QR, MSQRT
-    #define OPTION_IR_PRINTING           // ✓ 10040 bytes // Remove IR printing for old hardware
             #undef  OPTION_SLVP_POLY     // ✓  2024 bytes // SLVP general polynomial roots (companion matrix through the EIGEN QR solver)
-            #undef  OPTION_INFSUMS       // ?   400 bytes // Infinity sum with the early stop; the plain programmable sum and product stay
-            #undef  OPTION_ATEXT         // ✓   504 bytes // ATEXT: the string in a register, displayed from the PIXEL position
-            #undef  OPTION_ATEXT_FONTS   // ✓   592 bytes // GRFNT, GRFNT#: the ATEXT font
-            #undef  OPTION_LP_DP_TIMING  // ✓   296 bytes // LP%, DP% long press and double press timing in percent
-    #undef OPTION_TVM_AMORT             // ✓  1648 bytes // Use additional AMORT in tvm
             #undef  OPTION_STRUCTURED_PGM// ✓  5873 bytes // The DM42 can include STRUCT at 10 nesting levels, 4 FOR loops, and 10 IF, 10 DO and 10 REPEAT numbers
+    #define OPTION_IR_PRINTING           // ✓ 10040 bytes // Remove IR printing for old hardware
   #endif // DMCP_PACKAGE4_NOOPT
 
 
@@ -305,9 +323,13 @@
     #define OPTION_DEVPROFILES           // ✓   360 bytes // Without any dev profile shortcuts, and no JM, RJ & HP35
             #undef  OPTION_SAMPLEPGMS    // ✓   200 bytes // All hardware without Load programming sample programs testPgms
     #define OPTION_STOPWATCH             // ✓  1432 bytes // Without STOPW
-            #undef  OPTION_EDIT_X        // ✓  3240 bytes // Without number editing in X-register. Not complete EDIT removal.
-            #undef  OPTION_EDIT_PEM      // ✓  1808 bytes // Without number and function parameter editing in PEM. Not complete EDIT removal.
+    #define OPTION_EDIT_X      define // ✓  3240 bytes //         Without number editing in X-register. Not complete EDIT removal.
+    #define OPTION_EDIT_PEM    define // ✓  1808 bytes //         Without number and function parameter editing in PEM. Not complete EDIT removal.
     #define OPTION_LONGPRESS_CFG         // ✓  1248 bytes // Logic for longpress assignment to the f/g key
+    #define OPTION_INFSUMS               // ?   400 bytes // Infinity sum with the early stop; the plain programmable sum and product stay
+    #define OPTION_ATEXT                 // ✓   504 bytes // ATEXT: the string in a register, displayed from the PIXEL position
+    #define OPTION_ATEXT_FONTS           // ✓   592 bytes // GRFNT, GRFNT#: the ATEXT font
+    #define OPTION_LP_DP_TIMING          // ✓   296 bytes // LP%, DP% long press and double press timing in percent
   //Large packages developed for DM42/DM42n. Could arguably work on DM42.
             #undef  OPTION_CUBIC_159     // ✓  2880 bytes // C47 SLVC function is 159 digits internally
             #undef  OPTION_SQUARE_159    // ✓  2656 bytes // C47 SLVQ function is 159 digits internally
