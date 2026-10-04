@@ -1,0 +1,278 @@
+% =============================================================================
+\chapter{Menu Index}\label{ch:menuref}
+% =============================================================================
+
+This is a topical index of the menus, with one or two sentences each.
+The exhaustive list (over 100 menus) is in
+\emph{R47v0\_CAT-MENUS} on \href{https://47calc.com/doc/R47/}{47calc.com}.
+
+\section{Top-level menus reachable from the keyboard}
+
+\begin{tabularx}{\textwidth}{lX}
+\toprule
+\textbf{Menu} & \textbf{Purpose} \\
+\midrule
+\lmenu{HOME}    & user-customisable starter menu shown when all menus closed (if \flag{HOMEb}) \\
+\lmenu{MyMenu}  & user-customisable ribbon menu (if \flag{MyMb}, default) \\
+\lmenu{P.FN}    & programmer's quick-access menu \\
+\lmenu{Myα}     & user-customisable alpha quick-pick menu \\
+\rmenu{CAT} & root of catalogs (FCNS, MENUS, PROGS, VARS, CHARS, CNST) \\
+\lmenu{MODE}    & top-level mode settings (DRG, RECT/POLAR, eRPN, SSIZE, AUTOFF, \dots) \\
+\lmenu{DISP}    & display formatting (FIX, SCI, ENG, ALL, SIG, UNIT, separators, regional presets) \\
+\lmenu{CLR}     & clear / delete / reset family \\
+\lmenu{I/O}     & save, load, import, export, screenshot \\
+\lmenu{ADV}     & solver, integrator, sums, products \\
+\lmenu{FIN}     & TVM (time value of money) \\
+\lmenu{STAT}    & statistics ($\Sigma+$, means, std-dev, etc.) \\
+\lmenu{REGR}    & regression model selection \\
+\lmenu{PROB}    & probability distributions \\
+\lmenu{PLOT}    & function and statistics plotting \\
+\lmenu{EQN}     & equation editor \\
+\lmenu{BASE}    & short-integer base modes \\
+\lmenu{MATX}    & matrix and vector operations \\
+\lmenu{CPX}     & complex number operations \\
+\lmenu{TRG}     & trigonometric and angle conversion \\
+\lmenu{TRG\_R47} & R47-specific trig sub-menu (DRG, MUL$\pi$, D.MS) \\
+\lmenu{KEYS}    & key assignments and ribbons \\
+\lmenu{FLAG}    & flag menus (general purpose, system, status-bar) \\
+\lmenu{INFO}    & version, free RAM, status \\
+\lmenu{REGS}    & register browser \\
+\lmenu{STK}     & stack manipulation (DROPx, CLSTK, NSWAP, etc.) \\
+\lmenu{LOOP}    & loop primitives (ISG, DSE, INCR, DECR, \dots) \\
+\lmenu{TEST}    & 43 conditional tests for programs \\
+\lmenu{STRUCT}  & structured blocks (IF, DO, REPEAT, FOR, VALID, \dots) \\
+\lmenu{CONV}    & unit conversions \\
+\lmenu{PROG}    & user programs \\
+\lmenu{VAR}     & user variables \\
+\lmenu{PREF}    & preferences and DMCP entry \\
+\bottomrule
+\end{tabularx}
+
+\section{Sub-menus of \lmenu{DISP}}
+
+\begin{tabularx}{\textwidth}{lX}
+\toprule
+\textbf{Menu} & \textbf{Purpose} \\
+\midrule
+\lmenu{IPART}    & integer-part separator and grouping \\
+\lmenu{FPART}    & fractional-part separator \\
+\lmenu{RADIX}    & radix mark (period, comma, dot, \dots) \\
+\cmd{S.DFLT}, \cmd{S.EUR}, \cmd{S.UK}, \cmd{S.USA}, \cmd{S.CHN}, \cmd{S.IND}, \cmd{S.JPN} & regional presets \\
+\bottomrule
+\end{tabularx}
+
+\section{Contents of \lmenu{CPX}}
+
+\lmenu{CPX} is a flat 18-item menu with no sub-menus. It provides: \cmd{Re}, \cmd{Im},
+\cmd{CONJ}, \cmd{Re⇄Im}, complex-unit entry (\cmd{op\_ⅈ}, \cmd{op\_ⅈ⊚}),
+\cmd{COMPLEX}, \cmd{UNITV}, modulus \cmdi{"|x"|}{|x|}, argument \cmd{∡},
+\cmd{DOT}, \cmd{CROSS}, \cmd{→RECT}, \cmd{→POLAR}, \cmd{ℂ→ℝ}, \cmd{ℝ→ℂ},
+\cmd{RECT}, \cmd{POLAR}.
+The electrical-engineering helper menu \lmenu{ELEC} (V=I×Z helpers, symmetrical-component
+transforms, \cmd{∥} parallel impedance) is accessible via \lmenu{CAT.FCNS}.
+
+\section{Sub-menus of \lmenu{STAT}}
+
+\begin{tabularx}{\textwidth}{lX}
+\toprule
+\textbf{Menu} & \textbf{Purpose} \\
+\midrule
+\lmenu{REGR}    & regression and best-fit selection (\cmd{MODEL} \cmd{LinF}\dots\cmd{GaussF}) \\
+\bottomrule
+\end{tabularx}
+
+\section{Sub-menus of \lmenu{PROB}}
+
+\begin{tabularx}{\textwidth}{lX}
+\toprule
+\textbf{Menu} & \textbf{Purpose} \\
+\midrule
+\lmenu{DISTR}   & 17 distribution sub-menus (Norml, Cauch, $\chi^2$, $t$, $F$, Weibl, Expon,
+                $\Phi$, Uniform, Pareto, Logis, GEV, DisUni, Geom, Hyper, Poiss, Binom) \\
+\bottomrule
+\end{tabularx}
+
+\section{Sub-menus of \lmenu{PLOT}}
+
+\begin{tabularx}{\textwidth}{lX}
+\toprule
+\textbf{Menu} & \textbf{Purpose} \\
+\midrule
+\lmenu{HIST}    & histogram bin and plot configuration \\
+\bottomrule
+\end{tabularx}
+
+\section{Sub-menus of \lmenu{BASE}}
+
+\begin{tabularx}{\textwidth}{lX}
+\toprule
+\textbf{Menu} & \textbf{Purpose} \\
+\midrule
+\lmenu{BITS}    & bit-level operations (AND, OR, XOR, NOT, shifts, rotates) \\
+\lmenu{BITSET}  & signedness and base modes (1COMPL, 2COMPL, UNSIGN, SIGNMT, WSIZE, 9CMPL, 10CMPL, BCD) \\
+\cmd{L.INTS}  & long-integer-only operations \\
+\cmd{S.INTS}  & short-integer-only operations \\
+\bottomrule
+\end{tabularx}
+
+\section{Sub-menus of \lmenu{MATX} / \lmenu{MATRS}}
+
+\begin{tabularx}{\textwidth}{lX}
+\toprule
+\textbf{Menu} & \textbf{Purpose} \\
+\midrule
+\cmd{M\_EDIT}  & matrix editor (M.EDIT, M.DELC, M.DELR, M.INSC, M.INSR, M.ROW+1, M.COL+1, \dots) \\
+\cmd{M\_SIMQ}  & simultaneous-equation solver (\cmd{SIM\_EQ}, \cmd{Mat\_X}) \\
+\lmenu{VECTOR}   & vector operations (DOT, CROSS, UNITV, $\|x\|$, $\angle$, coordinate conversions) \\
+\lmenu{ORTHOG}   & orthogonal polynomial functions (Hermite H/$H^p$, Laguerre L, Legendre P, Chebyshev T/U) \\
+\bottomrule
+\end{tabularx}
+
+\section{Sub-menus of \cmd{CONV} (unit conversions)}
+
+Listed here in key order: unshifted row, then the \key{f} and \key{g}
+rows.
+
+\begin{tabularx}{\textwidth}{lX}
+\toprule
+\textbf{Menu} & \textbf{Purpose} \\
+\midrule
+\lmenu{Energy:} & Wh, kWh, cal, Btu, eV, erg and foe to and from joules \\
+\lmenu{Mass:} & pounds, ounces, stone, hundredweights, tons, the troy ounce, the carat, slug, slinch, blob and the Chinese jīn and liăng, to kg or g \\
+\lmenu{Temp:} & °C, °F, K, °R, and eV$/k_B$ to kelvins \\
+\lmenu{Length:} & miles, yards, feet, inches, the US survey foot, the fathom, the point, nautical miles, au, light years, parsecs and the Chinese lengths, to metric \\
+\lmenu{Area:} & acres, the US acre, hectares, the Chinese mŭ and square feet, miles and nautical miles, to metric \\
+\lmenu{Volume:} & UK and US fluid ounces, quarts and gallons, barrels, cubic inches and feet, to litres, millilitres and cubic metres \\
+\midrule
+\lmenu{Power:} & electrical, UK and metric horsepower to watts \\
+\lmenu{Ymmv:} & fuel and electricity consumption: $\ell$/100\,km, km/$\ell$, mpg, mi/kWh, kWh/100\,km, kWh/100\,mi and MPGe \\
+\lmenu{Angle:} & degrees, radians, grads, milliradians, arcseconds, the angular mil, RPM and deg/s \\
+\lmenu{Speed:} & m/s, km/h, mph, ft/s and knots \\
+\lmenu{F\&p:} & mmHg, inHg, torr, atm, psi, kPa and bar to pascals, and lbf to newtons \\
+\lmenu{Chef:} & UK and US teaspoons, tablespoons, cups, fluid ounces, pints and quarts \\
+\midrule
+\lmenu{Misc:} & HMS to HR and back; V to dBV, W to dBW, mW to dBm, and field and power quantities to dB; year to seconds; N$\cdot$m to ft$\cdot$lbf \\
+\lmenu{Struct:} & structural engineering: \lmenu{SecPrp:}, \lmenu{MatPrp:}, \lmenu{FLoads:}, \lmenu{MLoads:} and \lmenu{PLoads:}, with \lmenu{Mass:} and the display formats \\
+\lmenu{FFF+:} & furlong, firkin and fortnight, the banana and the beard-second \\
+\bottomrule
+\end{tabularx}
+
+\section{Sub-menus of \lmenu{KEYS}}
+
+\begin{tabularx}{\textwidth}{lX}
+\toprule
+\textbf{Menu} & \textbf{Purpose} \\
+\midrule
+\lmenu{RIBBONS} & ten preset MyMenu ribbons (M.CPX, M.ENG, M.FIN, M.SAV, M.C47, M.R47, and four \texttt{+} extended variants) \\
+\lmenu{▢Σ+KEY} & normal-mode assignment for the $\Sigma$+ key (⇢Σ+, ⇢USER, ⇢α, ⇢SNAP, ⇢STPW, \dots) \\
+\cmd{KEYMAP}   & visual map of all keyboard layers (browser; non-programmable) \\
+\lmenu{RESETS}   & reset key assignments \\
+\bottomrule
+\end{tabularx}
+
+\section{Sub-menus of \lmenu{CLR}}
+
+\begin{tabularx}{\textwidth}{lX}
+\toprule
+\textbf{Menu} & \textbf{Purpose} \\
+\midrule
+\lmenu{DELETE}    & delete user items (programs, variables, menus) \\
+\cmd{CLREGS}    & clear all numbered registers \\
+\cmd{CLSTK}     & clear stack \\
+\cmd{CLRMOD}    & exit modes \\
+\cmd{CLLCD}     & clear LCD \\
+\cmd{CLMENU}    & clear menus \\
+\cmd{CL$\Sigma$} & clear statistics \\
+\cmd{CLFIN}     & clear the financial registers \\
+\cmd{RESET}     & full RESET (use with care) \\
+\cmd{DELBkup}   & delete backup files \\
+\bottomrule
+\end{tabularx}
+
+\section{Configuration / system flags menu}
+
+\begin{tabularx}{\textwidth}{lX}
+\toprule
+\textbf{Menu} & \textbf{Purpose} \\
+\midrule
+\lmenu{SYS.FL} (\lmenu{CFLG}) & system flag browser (SBdate, SBcpx, SBfrac, \dots, eRPN, ENDPMT, \dots) \\
+\cmd{CONFIGS}       & saved configuration slots \\
+\lmenu{PREF}          & system preferences \\
+\bottomrule
+\end{tabularx}
+
+\section{Sub-menus of \lmenu{FIN}}
+
+\begin{tabularx}{\textwidth}{lX}
+\toprule
+\textbf{Menu} & \textbf{Purpose} \\
+\midrule
+\lmenu{TVM}      & solver for $N$, $I$, $PV$, $PMT$, $FV$ \\
+\lmenu{AMORT}    & amortization schedule (per-period interest, principal, balance) \\
+\lmenu{CASHFL}   & irregular cash flows (placeholder menu --- see \autoref{ch:tvm}) \\
+\bottomrule
+\end{tabularx}
+
+\section{Sub-menus of \lmenu{ADV} (programming tools)}
+
+\begin{tabularx}{\textwidth}{lX}
+\toprule
+\textbf{Menu} & \textbf{Purpose} \\
+\midrule
+\cmd{Tool∫} & integrator helpers (limits, precision selection) \\
+\cmd{ToolS}     & solver helpers (initial guess, range, root selection) \\
+\cmd{SOLVE}     & solve $f(x) = 0$ for a chosen user variable \\
+\cmd{Graphs}, \cmd{f Graph} & function-plot launchers (single, multiple, parametric) \\
+\cmd{f Solve}, \cmd{f'}, \cmdi{f""}{f"} & solver / first-derivative / second-derivative invocations \\
+\cmd{POLY}      & polynomial roots from a coefficient vector (\cmd{SLVQ}, \cmd{SLVC}, \cmd{SLVP}), plus the stack / register / equation conversions (\autoref{sec:poly-menu}) \\
+\bottomrule
+\end{tabularx}
+
+\section{Sub-menus of \cmd{ALPHA} and friends}
+
+\begin{tabularx}{\textwidth}{lX}
+\toprule
+\textbf{Menu} & \textbf{Purpose} \\
+\midrule
+\cmd{$\alpha$INTL} / \cmd{$\alpha$intl} & international alpha entry (extended Unicode) \\
+\cmd{$\alpha$Math}, \cmd{$\alpha$Misc}  & math and miscellaneous alpha glyphs \\
+\cmd{$\alpha$.FN}                       & alpha-mode function-key assignments \\
+\cmd{Α\dots$\Omega$}, \cmd{$\alpha$\dots$\omega$} & uppercase and lowercase Greek pickers \\
+\cmd{CHARS}    & full character catalog (browse all glyphs in the font) \\
+\cmd{STRINGS}  & string-operation verbs (concat, length, search, slice) \\
+\bottomrule
+\end{tabularx}
+
+\section{Sub-menus of \cmd{I/O}}
+
+\begin{tabularx}{\textwidth}{lX}
+\toprule
+\textbf{Menu} & \textbf{Purpose} \\
+\midrule
+\cmd{PRINT} / \cmd{⎙} & printer controls (paper feed, line spacing, IR transmit) \\
+\cmd{AUDIO}                & beep / tone parameters (frequency, duration, volume) \\
+\cmd{DATES}                & date verbs (today, weekday, day-of-year, calendar arithmetic) \\
+\cmd{TIMES}                & time verbs (now, set, alarm, stopwatch entry) \\
+\bottomrule
+\end{tabularx}
+
+\section{Other catalog and type menus}
+
+\begin{tabularx}{\textwidth}{lX}
+\toprule
+\textbf{Menu} & \textbf{Purpose} \\
+\midrule
+\cmd{NUMBRS}, \cmd{REAL}, \cmd{REALS}, \cmd{EXP} & numeric-type entry pickers \\
+\cmd{INTS}, \cmd{S.INTS}, \cmd{L.INTS}            & integer-type entry pickers (re-routed through BASE) \\
+\cmd{NumTh}                                       & number theory (primality, factors, gcd/lcm, divisors) \\
+\cmd{ANGLES}                                      & angle-entry helper (DMS, decimal, gradient) \\
+\cmd{ELLIPT}                                      & elliptic functions ($K$, $E$, Jacobi sn/cn/dn) \\
+\cmd{CNST}                                        & physical constants catalog (84 entries) \\
+\cmd{FCNS}, \cmd{FCNSe}                           & function catalog (root / extended) \\
+\cmd{X.FN}, \cmd{XFCNS}                           & user-extension functions \\
+\cmd{Prefix}                                      & SI prefix picker (n, $\mu$, m, k, M, G, \dots) \\
+\bottomrule
+\end{tabularx}
+
+The menu landscape is large; the most reliable way to find a menu is
+\cmd{CAT.MENUS} (a search-as-you-type alphabetical list).

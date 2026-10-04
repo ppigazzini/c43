@@ -6,7 +6,7 @@
 #define isComplex true
 #define isReal    false
 static void real34ToDisplayString2(const real34_t *real34, char *displayString, int16_t displayHasNDigits, bool_t limitExponent, bool_t noFix, bool_t frontSpace, bool_t complex, irfracOption_t limitIrfrac);
-static void complex34ToDisplayString2(const complex34_t *complex34, char *displayString, int16_t displayHasNDigits, bool_t limitExponent, bool_t frontSpace, const uint16_t tagAngle, const bool_t tagPolar, irfracOption_t limitIrfrac);
+static void complex34ToDisplayString2(const complex34_t *complex34, char *displayString, int16_t displayHasNDigits, bool_t limitExponent, bool_t frontSpace, const uint16_t tagAngle, const bool_t tagPolar, irfracOption_t limitIrfrac, rectToPolarCache_t *cache);
 static void insertSepsIntoIntegerText(char *displayString);
 
 
@@ -571,25 +571,25 @@ overRange:
       int8_t ii=0;
       while(tmpString100[ii]!=0) {                       //skip all zeroes
         while(tmpString100[ii] == '0') {
-          if(tmpString100[ii] == 0) {
-            break;
-          }
           ii++;
         }                                                //counter at first non-'0' or at end
+        if(tmpString100[ii] == 0) {                      //Stop at the terminator: the zero-skip above lands on it when the digits run out, and every scan below indexes from ii.
+          break;
+        }
         if(tmpString100[ii] == '.') {
         // printf("------- 004 >>>>%s|, %i\n",tmpString100, ii);
 
             ii++;                                        //move to first non-'.' and skip all zeroes
             while(tmpString100[ii] == '0') {
-              if(tmpString100[ii] == 0) {
-                break;
-              }
               ii++;
             }                                            //counter at first non-'0' or end, eg. 3.14159265358979E+15
             // printf("------- 004a >>>>%s|, %i, displayFormatDigits=%i\n",tmpString100, ii, displayFormatDigits);
 
-            if(tmpString100[ii] != 0 && forceSigZeroes) {   //SIG0 clear keeps full precision for the FIX stage to round; only SIG0 set truncates here
-              ii = ii + displayFormatDigits+1;           //2023-06-01 added 1 digit, giving FIX one extra digit for rounding. If it does not work properly, to do rounding here.
+            if(tmpString100[ii] != 0 && forceSigZeroes) {   //TRL0 clear keeps full precision for the FIX stage to round; only TRL0 set truncates here
+              //Hold the sum in int and clamp it to the terminator: displayFormatDigits is not bounded by the digits present, and an int8_t sum of the two wraps negative.
+              int stringLength = (int)strlen(tmpString100);
+              int digitsEnd    = ii + displayFormatDigits + 1;   //2023-06-01 added 1 digit, giving FIX one extra digit for rounding. If it does not work properly, to do rounding here.
+              ii = (int8_t)(digitsEnd > stringLength ? stringLength : digitsEnd);
               int8_t jj = ii;
               //round here
 
@@ -783,8 +783,11 @@ overRange:
     numDigits -= digitsToTruncate;
     lastDigit -= digitsToTruncate;
 
-    // Round the final 9s
+    // Round the final 9s.
     if(bcd[lastDigit+1] == 9) {
+      // Clearing lastDigit+1 to prevent the "Round the displayed number"
+      // step to bump the same digit a second time.
+      bcd[lastDigit+1] = 0;
       bcd[lastDigit]++;
 
       // Transfert the carry
@@ -834,7 +837,7 @@ overRange:
       }
 
       // Remove trailling zeros
-      while(numDigits > 1 && bcd[lastDigit] == 0) {
+      while(!(getSystemFlag(FLAG_SIGZEROS)) && numDigits > 1 && bcd[lastDigit] == 0) {
         lastDigit--;
         numDigits--;
       }
@@ -1190,7 +1193,7 @@ overRange:
       digitsToDisplay = displayFormatDigits;
       digitToRound    = min(firstDigit + (int16_t)displayFormatDigits, lastDigit);
     }
-    emitSciDigits(bcd, firstDigit, lastDigit, numDigits, exponent, sign, digitToRound, digitsToDisplay, frontSpace, (displayFormat == DF_SF && !forceSigZeroes) ? STRIP_TRAILING_ZEROS : KEEP_TRAILING_ZEROS, displayString, displayValueX, updateDisplayValueX);
+    emitSciDigits(bcd, firstDigit, lastDigit, numDigits, exponent, sign, digitToRound, digitsToDisplay, frontSpace, ((displayFormat == DF_SF && !forceSigZeroes) || (displayFormat == DF_ALL && !(getSystemFlag(FLAG_SIGZEROS)))) ? STRIP_TRAILING_ZEROS : KEEP_TRAILING_ZEROS, displayString, displayValueX, updateDisplayValueX);
     return;
   }
 
@@ -1226,8 +1229,8 @@ overRange:
       exponent++;
     }
 
-    // SIG no-zero: clamp to the significant digits (ignore noise past numDigits), then drop trailing zeros left by the value or by rounding
-    if(displayFormat == DF_SF && !forceSigZeroes) {
+    // SIG no-zero, and ALL without (getSystemFlag(FLAG_SIGZEROS)): clamp to the significant digits (ignore noise past numDigits), then drop trailing zeros left by the value or by rounding
+    if((displayFormat == DF_SF && !forceSigZeroes) || (displayFormat == DF_ALL && !(getSystemFlag(FLAG_SIGZEROS)))) {
       if(digitsToDisplay > numDigits - 1) {
         digitsToDisplay = numDigits - 1;
       }
@@ -1368,6 +1371,7 @@ overRange:
 
 
 void complex34ToDisplayString(const complex34_t *complex34, char *displayString, const font_t *font, int16_t maxWidth, int16_t displayHasNDigits, bool_t limitExponent, bool_t frontSpace, irfracOption_t limitIrfrac, const uint16_t tagAngle, const bool_t tagPolar) {
+  rectToPolarCache_t cache = { .valid = false };
   uint8_t savedDisplayFormatDigits = displayFormatDigits;
   uint8_t saveddisplayFormat       = displayFormat;
 
@@ -1377,7 +1381,7 @@ void complex34ToDisplayString(const complex34_t *complex34, char *displayString,
     displayValueX[0] = 0;
   }
 
-  complex34ToDisplayString2(complex34, displayString, displayHasNDigits, limitExponent, frontSpace, tagAngle, tagPolar, limitIrfrac);
+  complex34ToDisplayString2(complex34, displayString, displayHasNDigits, limitExponent, frontSpace, tagAngle, tagPolar, limitIrfrac, &cache);
   bool noFix = false;
   // bool overflown = false;
   int16_t overflow = stringWidth(displayString, font, true, true) - maxWidth;
@@ -1418,7 +1422,7 @@ void complex34ToDisplayString(const complex34_t *complex34, char *displayString,
       displayValueX[0] = 0;
     }
 
-    complex34ToDisplayString2(complex34, displayString, displayHasNDigits, limitExponent, frontSpace, tagAngle, tagPolar, limitIrfrac);
+    complex34ToDisplayString2(complex34, displayString, displayHasNDigits, limitExponent, frontSpace, tagAngle, tagPolar, limitIrfrac, &cache);
     overflow = stringWidth(displayString, font, true, true) - maxWidth;
   }
   // if(overflown && overflow < -3 * digitWidth) {
@@ -1478,7 +1482,7 @@ void strPrepend(char*dest, char*prefix) {
   }
 #endif //PC_BUILD_TELLTALE
 
-static void complex34ToDisplayString2(const complex34_t *complex34, char *displayString, int16_t displayHasNDigits, bool_t limitExponent, bool_t frontSpace, const uint16_t tagAngle, const bool_t tagPolar, irfracOption_t limitIrfrac) {
+static void complex34ToDisplayString2(const complex34_t *complex34, char *displayString, int16_t displayHasNDigits, bool_t limitExponent, bool_t frontSpace, const uint16_t tagAngle, const bool_t tagPolar, irfracOption_t limitIrfrac, rectToPolarCache_t *cache) {
   int16_t imagOffset = 100;
   real34_t real34, imag34, absimag34;
   real_t real, imagIc;
@@ -1488,10 +1492,15 @@ static void complex34ToDisplayString2(const complex34_t *complex34, char *displa
     real34ToReal(VARIABLE_IMAG34_DATA(complex34), &imagIc);
 
     decContext c = ctxtReal39;
-    int maxExponent = max(real.exponent + real.digits, imagIc.exponent + imagIc.digits);
-    c.digits = (SHOWMODE ? 39 : min(75, max(0, maxExponent) + NUMBER_OF_DISPLAY_REAL_CONTEXT_DIGITS + 2)); //add 2 guard digits for Taylor etc.
-    realRectangularToPolar(&real, &imagIc, &real, &imagIc, &c); // imagIc in radian
-    c.digits = (SHOWMODE ? 39 : 3 + NUMBER_OF_DISPLAY_REAL_CONTEXT_DIGITS); //converting from radians to grad is the worst, i.e. x 2E2 / pi, which requires 3 digits accuarcy more
+    // Compute the polar form at a fixed display precision (POLAR_DISPLAY_COMPUTE_DIGITS),
+    // not at a precision scaled by the operands' exponent: hypot and atan2 are
+    // well conditioned, so this reproduces the display exactly for all magnitudes
+    // (MR !1615; gated by polar_display_cov) while the repeated-input calls hit
+    // the trig cache. SHOW keeps its full 39 digits.
+    c.digits = min(displayHasNDigits + 2, (SHOWMODE ? 39 : POLAR_DISPLAY_COMPUTE_DIGITS));
+    realRectangularToPolarCached(&real, &imagIc, &real, &imagIc, &c, cache); // imagIc in radian
+    // convertAngleFromTo runs at the same c.digits; radian->grad (x 200/pi) is
+    // the worst case for the conversion and stays inside that precision.
     convertAngleFromTo(&imagIc, amRadian, tagAngle == amNone ? currentAngularMode : tagAngle, &c);
 
     realToReal34(&real, &real34);
@@ -1815,6 +1824,7 @@ void angle34ToDisplayString2(const real34_t *angle34, uint8_t modeIn, char *disp
     realSubtract(&angleDms, &seconds, &angleDms, &ctxtReal39);
     angleDms.exponent += 2; // angleDms = angleDms * 100
 
+    realToIntegralValue(&angleDms, &angleDms, DEC_ROUND_HALF_UP, &ctxtReal39);
     fs = realToUint32C47(&angleDms, NULL);
     s  = realToUint32C47(&seconds, NULL);
     m  = realToUint32C47(&minutes, NULL);
@@ -1849,12 +1859,7 @@ void angle34ToDisplayString2(const real34_t *angle34, uint8_t modeIn, char *disp
     displayFormatDigits = savedDisplayFormatDigits;
     displayFormat       = savedDisplayFormat;
     //remove the '.' radix indicating it is a real
-    int32_t slen = (int32_t)strlen(degStr);
-    int32_t mlen = (Rx[0] & 0x80) ? (int32_t)strlen(RADIX34_MARK_STRING) : (int32_t)strlen(Rx);
-    const char *marker = (Rx[0] & 0x80) ? RADIX34_MARK_STRING : Rx;
-    if(slen >= mlen && strcmp(degStr + slen - mlen, marker) == 0) {
-      degStr[slen - mlen] = '\0';
-    }
+    stripTrailingRadix(degStr);
 
 
     char tt[4];
@@ -1985,7 +1990,7 @@ void longIntegerToHexDisplayString(calcRegister_t regist, char *displayString, b
 }
 
 
-void shortIntegerToDisplayString(calcRegister_t regist, char *displayString, bool_t determineFont, uint8_t baseOverride) {
+void shortIntegerToDisplayString(calcRegister_t regist, char *displayString, bool_t determineFont, uint8_t baseOverride, int16_t maxWidth) {   //JM maxWidth: the room the caller has, so a temporary information prefix is not painted over
   int16_t i, j, k, unit, gap, digit, bitsPerDigit, maxDigits, base;
   uint64_t orgnumber, number, sign;
 
@@ -2083,9 +2088,12 @@ void shortIntegerToDisplayString(calcRegister_t regist, char *displayString, boo
   }
   else {
     if(base == 2) {
-      gap = 4;
+      gap = grpGroupingBin;
     }
-    else if(base == 4 || base == 16) {
+    else if(base == 16) {
+      gap = grpGroupingHex;
+    }
+    else if(base == 4) {
       gap = 2;
     }
     else if(base == 8) {
@@ -2231,7 +2239,7 @@ void shortIntegerToDisplayString(calcRegister_t regist, char *displayString, boo
       addBaseNumber(displayString, base);
     }
 
-    if(stringWidth(displayString, fontForShortInteger, false, false) < SCREEN_WIDTH) {
+    if(stringWidth(displayString, fontForShortInteger, false, false) < maxWidth) {
       return;
     }
 
@@ -2259,7 +2267,7 @@ void shortIntegerToDisplayString(calcRegister_t regist, char *displayString, boo
     }
 
 
-    if(stringWidth(displayString, fontForShortInteger, false, false) < SCREEN_WIDTH) {
+    if(stringWidth(displayString, fontForShortInteger, false, false) < maxWidth) {
       return;
     }
 
@@ -2284,7 +2292,7 @@ void shortIntegerToDisplayString(calcRegister_t regist, char *displayString, boo
       addBaseNumber(displayString, base);
     }
 
-    if(/*temporaryInformation == TI_SHOW_REGISTER_BIG ||*/ stringWidth(displayString, fontForShortInteger, false, false) < SCREEN_WIDTH) {     //JMSHOW
+    if(/*temporaryInformation == TI_SHOW_REGISTER_BIG ||*/ stringWidth(displayString, fontForShortInteger, false, false) < maxWidth) {     //JMSHOW
       return;
     }
 
@@ -2315,7 +2323,12 @@ void shortIntegerToDisplayString(calcRegister_t regist, char *displayString, boo
       addBaseNumber(displayString, base);
     }
 
-    if(stringWidth(displayString, fontForShortInteger, false, false) < SCREEN_WIDTH) {
+    if(stringWidth(displayString, fontForShortInteger, false, false) < maxWidth) {
+      return;
+    }
+
+    if(maxWidth < SCREEN_WIDTH) {                             //JM no font fits beside the caller's prefix, so take the whole line rather than report
+      shortIntegerToDisplayString(regist, displayString, determineFont, baseOverride, SCREEN_WIDTH);
       return;
     }
 
@@ -2348,7 +2361,7 @@ void shortIntegerToDisplayString(calcRegister_t regist, char *displayString, boo
       addBaseNumber(displayString, base);
     }
 
-    if(stringWidth(displayString, fontForShortInteger, false, false) < SCREEN_WIDTH) {
+    if(stringWidth(displayString, fontForShortInteger, false, false) < maxWidth) {
       return;
     }
 
@@ -2379,7 +2392,12 @@ void shortIntegerToDisplayString(calcRegister_t regist, char *displayString, boo
       addBaseNumber(displayString, base);
     }
 
-    if(stringWidth(displayString, fontForShortInteger, false, false) < SCREEN_WIDTH) {
+    if(stringWidth(displayString, fontForShortInteger, false, false) < maxWidth) {
+      return;
+    }
+
+    if(maxWidth < SCREEN_WIDTH) {                             //JM no font fits beside the caller's prefix, so take the whole line rather than report
+      shortIntegerToDisplayString(regist, displayString, determineFont, baseOverride, SCREEN_WIDTH);
       return;
     }
 
@@ -2608,7 +2626,8 @@ void longIntegerToDisplayString(longInteger_t lgInt, char *displayString, int32_
     }
     exponentString[0] = 0;
     exponentToDisplayString(tenExponent, exponentString, NULL, false);
-    while(stringWidth(displayString,   allowLARGELI && getSystemFlag(FLAG_LARGELI) ? &numericFont : &standardFont, false, true) + stringWidth(exponentString,   allowLARGELI && getSystemFlag(FLAG_LARGELI) ? &numericFont : &standardFont, true, false) > maxWidth) {  //JM getSystemFlag(FLAG_LARGELI)
+    // the cut stops at the first digit group when no width is left for it
+    while(lastChar > stringStep && stringWidth(displayString,   allowLARGELI && getSystemFlag(FLAG_LARGELI) ? &numericFont : &standardFont, false, true) + stringWidth(exponentString,   allowLARGELI && getSystemFlag(FLAG_LARGELI) ? &numericFont : &standardFont, true, false) > maxWidth) {  //JM getSystemFlag(FLAG_LARGELI)
       lastChar -= stringStep;
       tenExponent += exponentStep;
       lastRemovedDigit = displayString[lastChar + (SEPARATOR_LEFT[1] == 1 ? 1 : 2)];
@@ -2785,6 +2804,12 @@ void timeToDisplayString(calcRegister_t regist, char *displayString, bool_t igno
   char* bufPtr;
   bool_t isValid12hTime = false, isAfternoon = false;
   uint8_t savedDisplayFormat = displayFormat, savedDisplayFormatDigits = displayFormatDigits;
+
+  // The fraction loop below never ends on a NaN, and under ignoreTDisp there is no digit cap to stop it.
+  if(real34IsNaN(REGISTER_REAL34_DATA(regist))) {
+    real34ToString(REGISTER_REAL34_DATA(regist), displayString);
+    return;
+  }
 
   real34ToReal(REGISTER_REAL34_DATA(regist), &real);
   sign = realIsNegative(&real);
@@ -3030,12 +3055,11 @@ bool_t vectorToDisplayString(calcRegister_t regist, char *displayString) {
     if(isMatrixVector(matrixHeader->matrixRows, matrixHeader->matrixColumns)) {
       real34Matrix_t matrix;
       linkToRealMatrixRegister(regist, &matrix);
-      showRealMatrix(&matrix, 0, !toDisplayVectorMatrix, regXp);
-      sprintf(displayString, "%s", errorMessage);
+      showRealMatrix(&matrix, 0, regXp, displayString);
       //if(stringWidth(tmpString, &numericFont, true, true) + 1 > SCREEN_WIDTH) {
       //  return false;     //this is to revert to [4x4 Matrix] if the digits in the default standard font is too wide. Not needed as it is managed by reducing the font
       //}
-      return true;
+      return displayString[0] != 0;                    // empty means showRealMatrix refused, then shows [n×n Matrix]
     }
   }
   return false;
@@ -3116,9 +3140,8 @@ void mimShowElement(void) {
 
 #if defined(OPTION_SHOW)
 
-static void RegName(void) {    //JM using standard reg name, using showRegis, not using prefixWidth
-  int16_t tmp;
-  viewRegName2(tmpString + 2100, &tmp);
+static void RegName(void) {    //JM using standard reg name, using showRegis
+  viewRegName2(tmpString + 2100);
   //printf("|%s|%d|\n",tmpString + 2100, 2100+stringByteLength(tmpString + 2100));
 }
 
@@ -3180,7 +3203,7 @@ static void dispM(uint16_t regist, char * prefix) {
   if(getRegisterDataType(regist) == dtReal34Matrix) {
     real34Matrix_t matrix;
     linkToRealMatrixRegister(regist, &matrix);
-    showRealMatrix(&matrix, prefixWidth, toDisplayVectorMatrix, !regXp);
+    showRealMatrix(&matrix, prefixWidth, !regXp, NULL);
     //printf("#### tmpString=%s prefix=%s prefixWidth=%u lastErrorCode=%u temporaryInformation=%u\n",tmpString, prefix, prefixWidth, lastErrorCode, temporaryInformation);
     if(lastErrorCode != 0) {
       refreshRegisterLine(errorMessageRegisterLine);
@@ -3214,7 +3237,9 @@ static void dispM(uint16_t regist, char * prefix) {
 
 #undef MONITOR_SHOW
 
-static void prepLongintIntoLines(int16_t *last, int16_t *source, int16_t *dest, const font_t *fontToUse, int16_t maxWidth, int16_t numberOfLines, int16_t *startingLine) {
+static void prepIntoLines(const char *src, bool_t grouped, int16_t last, int16_t *source, const font_t *fontToUse, int16_t maxWidth, int16_t numberOfLines, int16_t startingLine) {
+        /* src is errorMessage for a number and the register for a string. A string is not grouped: it takes no separator */
+        /* allowance, no eat-back, and its terminator prints as the closing quote.                                        */
         /* checktmpStringSep macro:           */
         /* previous 2 bytes = double byte sep */
         /* previous byte = single byte sep    */
@@ -3227,43 +3252,49 @@ static void prepLongintIntoLines(int16_t *last, int16_t *source, int16_t *dest, 
   int8_t GRPWID = GROUPWIDTH_LEFT;
   bool_t GRP_DISABLED = GROUPLEFT_DISABLED;
 
-  if(strchr(errorMessage, '.') || strstr(errorMessage, RADIX34_MARK_STRING)) {
+  if(strchr(src, '.') || strstr(src, RADIX34_MARK_STRING)) {
     //in XFN decimal mode, a decimal point changes the seps to the right hand style
     SEP = SEPARATOR_RIGHT;
     GRPWID = GROUPWIDTH_RIGHT;
     GRP_DISABLED = GROUPRIGHT_DISABLED;
   }
-  int16_t Width_0 = stringWidth(SEP, fontToUse, true, true);
+  int16_t Width_0 = grouped ? stringWidth(SEP, fontToUse, true, true) : 0;
   #if defined(MONITOR_SHOW)
-    printf("000: source=%d %d %d [%d] %d %d\n", *source, errorMessage[*source-2], errorMessage[*source-1], errorMessage[*source], errorMessage[*source+1], errorMessage[*source+2]);
+    printf("000: source=%d %d %d [%d] %d %d\n", *source, src[*source-2], src[*source-1], src[*source], src[*source+1], src[*source+2]);
     printf("Width_0 = %d\n", Width_0);
   #endif //MONITOR_SHOW
 
   int16_t d;
-  *dest = 0;
+  int16_t dest = 0;
   int16_t sourceReturn = 0;
   for(d=0; d <= (numberOfLines)*SHOWLineSize ; d+=SHOWLineSize) {   //0 to (n-1)+1 one more that the displayed strings, to detect run-over
     tmpString[d] = 0;
   }
-  for(d = (*startingLine)*SHOWLineSize; d <= (*startingLine + (numberOfLines-1+1))*SHOWLineSize; d += SHOWLineSize) { //0 to (n-1)+1 one more that the displayed strings, to detect run-over
-    int16_t dCounter = d - (*startingLine)*SHOWLineSize;
-    //printf("dCounter=%i d=%i startingLine=%i last=%i source=%i dest=%i ...", dCounter, d, *startingLine, *last, *source, *dest);
-    *dest = dCounter;
+  for(d = (startingLine)*SHOWLineSize; d <= (startingLine + (numberOfLines-1+1))*SHOWLineSize; d += SHOWLineSize) { //0 to (n-1)+1 one more that the displayed strings, to detect run-over
+    int16_t dCounter = d - (startingLine)*SHOWLineSize;
+    //printf("dCounter=%i d=%i startingLine=%i last=%i source=%i dest=%i ...", dCounter, d, startingLine, last, *source, dest);
+    dest = dCounter;
+    if(!grouped && dCounter == 0 && *source == 0) {         //a string leads its first page with the register name and the opening quote
+      xcopy(tmpString, tmpString + 2100, stringByteLength(tmpString + 2100) + 1);
+      dest += stringByteLength(tmpString);
+      tmpString[dest++] = '\'';
+      tmpString[dest] = 0;
+    }
 
 
-    while((*source < *last) && (*dest < TMP_STR_LENGTH - 6)) {
+    while((*source < last) && (dest < TMP_STR_LENGTH - 6) && (dest - dCounter < SHOWLineSize - 2)) {   //the slot bounds the line as well as the width
       // Add the character(s)
-      tmpString[*dest] = errorMessage[*source];
+      tmpString[dest] = src[*source] ? src[*source] : '\'';
       int bytesToAdd = 1;
 
-      if(tmpString[*dest] & 0x80) {
-        tmpString[++*dest] = errorMessage[++*source];
+      if(tmpString[dest] & 0x80) {
+        tmpString[++dest] = src[++*source];
         bytesToAdd = 2;
         #if defined(MONITOR_SHOW)
-          printf("(%u)\n", (uint8_t)((tmpString + (*dest))[0]));
+          printf("(%u)\n", (uint8_t)((tmpString + (dest))[0]));
         #endif
       }
-      tmpString[++*dest] = 0;
+      tmpString[++dest] = 0;
       (*source)++;
 
       // Check width validity
@@ -3272,18 +3303,18 @@ static void prepLongintIntoLines(int16_t *last, int16_t *source, int16_t *dest, 
 
       if(currentWidth >= allowedWidth) {
         // Width exceeded - remove added character(s) and break
-        *dest -= bytesToAdd;
+        dest -= bytesToAdd;
         *source -= bytesToAdd;
-        tmpString[*dest] = 0;
+        tmpString[dest] = 0;
         break;
       }
       // Width is valid
 
       #if defined(MONITOR_SHOW)
         printf("dCounter = %d, Width_0 =%d, %s : Width=%d <> %d\n", dCounter, Width_0, tmpString + dCounter, currentWidth, allowedWidth);
-        printf("02--->d=%i startingLine=%i last=%i source=%i dest=%i wid=%i??maxwid=%i <<:%u ", d, *startingLine, *last, *source, *dest, currentWidth, allowedWidth, *dest < TMP_STR_LENGTH - 6);
-        printf("03    ==>%c (%u)", ((tmpString + (*dest-1))[0]), (uint8_t)((tmpString + (*dest-1))[0]));
-        if(((uint8_t)((tmpString + (*dest-1))[0]) & 0x80) == 0) {
+        printf("02--->d=%i startingLine=%i last=%i source=%i dest=%i wid=%i??maxwid=%i <<:%u ", d, startingLine, last, *source, dest, currentWidth, allowedWidth, dest < TMP_STR_LENGTH - 6);
+        printf("03    ==>%c (%u)", ((tmpString + (dest-1))[0]), (uint8_t)((tmpString + (dest-1))[0]));
+        if(((uint8_t)((tmpString + (dest-1))[0]) & 0x80) == 0) {
           printf("\n");
         }
       #endif
@@ -3294,16 +3325,16 @@ static void prepLongintIntoLines(int16_t *last, int16_t *source, int16_t *dest, 
       printf("  --->d=%i wid=%i\n", d, (int16_t)(stringWidth(tmpString + dCounter, fontToUse, true, true)));
     #endif
     uint8_t cnt = GRPWID+1;
-    while(cnt-- != 0 && *source < *last && !GRP_DISABLED ) { //Eat away characters at the end to line, up to and excluding the last seperator.
-      if(checktmpStringSep(SEP, *dest)) {                    //try the actual sep char, or any other double byte unicode character to split it there. That excludes all ligit digits
-        (*dest)--;                                           //line does not end on separator, so reduce the characters until it does
+    while(cnt-- != 0 && *source < last && grouped && !GRP_DISABLED ) { //Eat away characters at the end to line, up to and excluding the last seperator.
+      if(checktmpStringSep(SEP, dest)) {                     //try the actual sep char, or any other double byte unicode character to split it there. That excludes all ligit digits
+        dest--;                                              //line does not end on separator, so reduce the characters until it does
         (*source)--;
       }
       else {
-        (*dest)--;    //line ends on a seperator so reduce only the target and let the next line begins onthe number, not separator
+        dest--;       //line ends on a seperator so reduce only the target and let the next line begins onthe number, not separator
         (*source)--;
         if(SEP[0] & 0x80 && SEP[1] != 1) { //line ends on a double byte seperator
-          (*dest)--;
+          dest--;
           (*source)--;
         }
         break;
@@ -3313,27 +3344,27 @@ static void prepLongintIntoLines(int16_t *last, int16_t *source, int16_t *dest, 
 
 
     #if defined(MONITOR_SHOW)
-      printf("AAA: source=%d %d %d [%d] %d %d\n", (uint8_t)*source, (uint8_t)errorMessage[*source-2], (uint8_t)errorMessage[*source-1], (uint8_t)errorMessage[*source], (uint8_t)errorMessage[*source+1], (uint8_t)errorMessage[*source+2]);
-      printf("AAA: dest  =%d %d %d [%d] %d %d\n", (uint8_t)*dest  , (uint8_t)tmpString[*dest  -2],    (uint8_t)tmpString[*dest  -1],    (uint8_t)tmpString[*dest  ],    (uint8_t)tmpString[*dest  +1],    (uint8_t)tmpString[*dest  +2]);
-      printf("---: d=%d (*startingLine + (numberOfLines-1))*SHOWLineSize=%d\n", d, (*startingLine + (numberOfLines-1))*SHOWLineSize);
+      printf("AAA: source=%d %d %d [%d] %d %d\n", (uint8_t)*source, (uint8_t)src[*source-2], (uint8_t)src[*source-1], (uint8_t)src[*source], (uint8_t)src[*source+1], (uint8_t)src[*source+2]);
+      printf("AAA: dest  =%d %d %d [%d] %d %d\n", (uint8_t)dest  , (uint8_t)tmpString[dest  -2],    (uint8_t)tmpString[dest  -1],    (uint8_t)tmpString[dest  ],    (uint8_t)tmpString[dest  +1],    (uint8_t)tmpString[dest  +2]);
+      printf("---: d=%d (startingLine + (numberOfLines-1))*SHOWLineSize=%d\n", d, (startingLine + (numberOfLines-1))*SHOWLineSize);
     #endif //MONITOR_SHOW
 
-    tmpString[*dest] = 0;
-    if(d == (*startingLine + (numberOfLines-1))*SHOWLineSize) {
+    tmpString[dest] = 0;
+    if(d == (startingLine + (numberOfLines-1))*SHOWLineSize) {
       sourceReturn = *source; //numberOfLines-1 is the last visible line
     }
 
-    //printf("source=%i dest=%i [..3]=%i %i %i\n", *source, *dest, tmpString[*dest-2], tmpString[*dest-1], tmpString[*dest-0]);
+    //printf("source=%i dest=%i [..3]=%i %i %i\n", *source, dest, tmpString[dest-2], tmpString[dest-1], tmpString[dest-0]);
     //printf(">>>AA %u %u |%s|\n", d, (uint8_t)tmpString[d], tmpString+d);
-    //printf(">>>BB source=%i last=%i dest=%i\n", *source, *last, *dest);
+    //printf(">>>BB source=%i last=%i dest=%i\n", *source, last, dest);
   }
 
   *source = sourceReturn;
 
   #if defined(MONITOR_SHOW)
-    printf("###%s###\n", errorMessage + *dest);
-    printf("BBB: source=%d %d %d [%d] %d %d\n", (uint8_t)*source, (uint8_t)errorMessage[*source-2], (uint8_t)errorMessage[*source-1], (uint8_t)errorMessage[*source], (uint8_t)errorMessage[*source+1], (uint8_t)errorMessage[*source+2]);
-    printf("BBB: dest  =%d %d %d [%d] %d %d\n", (uint8_t)*dest  , (uint8_t)tmpString[*dest  -2],    (uint8_t)tmpString[*dest  -1],    (uint8_t)tmpString[*dest  ],    (uint8_t)tmpString[*dest  +1],    (uint8_t)tmpString[*dest  +2]);
+    printf("###%s###\n", src + dest);
+    printf("BBB: source=%d %d %d [%d] %d %d\n", (uint8_t)*source, (uint8_t)src[*source-2], (uint8_t)src[*source-1], (uint8_t)src[*source], (uint8_t)src[*source+1], (uint8_t)src[*source+2]);
+    printf("BBB: dest  =%d %d %d [%d] %d %d\n", (uint8_t)dest  , (uint8_t)tmpString[dest  -2],    (uint8_t)tmpString[dest  -1],    (uint8_t)tmpString[dest  ],    (uint8_t)tmpString[dest  +1],    (uint8_t)tmpString[dest  +2]);
   #endif //MONITOR_SHOW
 }
 
@@ -3353,16 +3384,16 @@ static void checkAndEat(int16_t *source, int16_t last, int16_t *dest) {
 
 
 static void showShortIntegerLine(calcRegister_t showRegis, int16_t tag, int16_t startOffset, int16_t numLines, bool_t showName) {
-  int16_t source, last, d, dest, prefixWidth;
+  int16_t source, last, d, dest;
   int16_t lastSlot = startOffset + (numLines - 1) * SHOWLineSize;
   setRegisterTag(showRegis, tag);
   if(showName) {
-    viewRegName2(tmpString + 2400, &prefixWidth);                       //name at 2400 so the width is taken into account
+    viewRegName2(tmpString + 2400);                                     //name at 2400, where the digits are put after it
   }
   else {
     tmpString[2400] = 0;
   }
-  shortIntegerToDisplayString(showRegis, tmpString + 2400 + stringByteLength(tmpString + 2400), true, noBaseOverride);
+  shortIntegerToDisplayString(showRegis, tmpString + 2400 + stringByteLength(tmpString + 2400), true, noBaseOverride, SCREEN_WIDTH);
   last = 2400 + stringByteLength(tmpString + 2400);
   source = 2400;
   tmpString[startOffset] = 0;
@@ -3400,11 +3431,15 @@ void fnC47Show(uint16_t fnShow_param) {
     uint8_t savedDisplayFormat = displayFormat, savedDisplayFormatDigits = displayFormatDigits;
     uint64_t ssf0 = systemFlags0;
     uint64_t ssf1 = systemFlags1;
-    bool_t thereIsANextLine;
-    int16_t dest = 0, last = 0, d, i, offset, bytesProcessed, aa, bb, cc, dd, numberOfLines = 0;
+    int16_t dest = 0, last = 0, d, i, aa, bb, cc, dd, numberOfLines = 0;
 
     displayFormat = DF_ALL;
     displayFormatDigits = 0;
+    #if defined(OPTION_MX_SHOW)
+      // Stash the user format
+      showMatrixUserDisplayFormat = savedDisplayFormat;
+      showMatrixUserDisplayFormatDigits = savedDisplayFormatDigits;
+    #endif // OPTION_MX_SHOW
     clearSystemFlag(FLAG_IRFRAC);
 
 
@@ -3438,6 +3473,20 @@ void fnC47Show(uint16_t fnShow_param) {
                      source = 0;
                      IntShowMode = SHOWTNY;
                    }
+                 }
+               }
+               else if(getRegisterDataType(showRegis) == dtString) {   //a string pages on source alone, one screen at a time, big then standard then tiny
+                 if(IntShowMode == SHOWTNY) {
+                   source = 0;
+                   IntShowMode = SHOWAUTO;
+                 }
+                 else if(IntShowMode != SHOWSML) {
+                   source = 0;
+                   IntShowMode = SHOWSML;
+                 }
+                 else if(source > stringByteLength(REGISTER_STRING_DATA(showRegis))) {   //source passes the length only once the closing quote is printed
+                   source = 0;
+                   IntShowMode = SHOWTNY;
                  }
                }
                break;
@@ -3508,9 +3557,9 @@ void fnC47Show(uint16_t fnShow_param) {
       printf(">>> ---- clearScreenOld from display.c fnC47Show\n");
     #endif // PC_BUILD && MONITOR_CLRSCR
       //      clearScreenOld(!clrStatusBar, clrRegisterLines, !clrSoftkeys); //Clear screen content while NEW SHOW
-    refreshScreen(153);
 
     SHOW_reset();
+    overrideShowBottomLine = 0;                          //the real34 page sets it again below; every other page keeps the standard line at two registers
 
 
 
@@ -3567,14 +3616,12 @@ XFNentryPoint:
             numberOfLines = 6;
             startingLine = 0;
             int16_t sourcemem = source;
-            int16_t destmem = dest;
-            prepLongintIntoLines(&last, &source, &dest, &numericFont, SCREEN_WIDTH, numberOfLines, &startingLine);
+            prepIntoLines(errorMessage, true, last, &source, &numericFont, SCREEN_WIDTH, numberOfLines, startingLine);
             //printf("001 ll=%i source=%i last=%i\n",glyphNumber, source, last);
             if(tmpString[numberOfLines*SHOWLineSize] == 0) {
               break;
             }
             source = sourcemem;
-            dest = destmem;
             IntShowMode = SHOWSML; // if not broken out, go smaller
           }
           else {
@@ -3588,7 +3635,7 @@ XFNentryPoint:
           SHOW_reset();
           temporaryInformation = TI_SHOW_REGISTER_SMALL;
           numberOfLines = 10;
-          prepLongintIntoLines(&last, &source, &dest, &standardFont, SCREEN_WIDTH, numberOfLines, &startingLine);
+          prepIntoLines(errorMessage, true, last, &source, &standardFont, SCREEN_WIDTH, numberOfLines, startingLine);
           if(tmpString[0] != 0) {
             goto goBreak1; //break if first line first character is non-terminator and display
           }
@@ -3607,7 +3654,7 @@ XFNentryPoint:
           temporaryInformation = TI_SHOW_REGISTER_TINY;
           numberOfLines = min(21, SHOWLineMax);
           startingLine = 0;
-          prepLongintIntoLines(&last, &source, &dest, &tinyFont, SCREEN_WIDTH, numberOfLines, &startingLine);
+          prepIntoLines(errorMessage, true, last, &source, &tinyFont, SCREEN_WIDTH, numberOfLines, startingLine);
 
 goBreak1:
 
@@ -3861,74 +3908,41 @@ goBreak1:
           printf("SHOW:String\n");
         #endif // VERBOSE_SCREEN && PC_BUILD
 
-        SHOW_reset();
-        temporaryInformation = TI_SHOW_REGISTER_BIG; //First try one line of big font.
-        offset = 0;
-        thereIsANextLine = true;
-        bytesProcessed = 2100;
-        strcat(tmpString + 2100, "'");
-        strcat(tmpString + 2100, REGISTER_STRING_DATA(showRegis));//, stringByteLength(REGISTER_STRING_DATA(showRegis)) + 4+1);
-        strcat(tmpString + 2100, "'");
-        #if defined(VERBOSE_SCREEN) && defined(PC_BUILD)
-          uint32_t tmp = 0;
-          printf("^^^0 %4u", tmp);
-          printf("^^^^$$ %s %d\n", tmpString + 2100, stringWidthC47(tmpString + 2100, stdnumEnlarge, nocompress, false, true));
-        #endif // VERBOSE_SCREEN && PC_BUILD
-        while(thereIsANextLine) {
-          char *strw;
-          xcopy(tmpString + offset, tmpString + bytesProcessed, stringByteLength(tmpString + bytesProcessed) + 1);
-          thereIsANextLine = false;
-          strw = stringAfterPixelsC47(tmpString + offset, stdnumEnlarge, nocompress, SCREEN_WIDTH - 1, false, true);
-          if(*strw != 0) {
-            *strw = 0;
-            thereIsANextLine = true;
-            #if defined(VERBOSE_SCREEN) && defined(PC_BUILD)
-              printf("^^^A %4u", tmp++);
-              printf("^^^^$$ %s %d\n", tmpString + offset, stringWidthC47(tmpString + offset, stdnumEnlarge, nocompress, false, true));
-            #endif // VERBOSE_SCREEN && PC_BUILD
+        last = stringByteLength(REGISTER_STRING_DATA(showRegis)) + 1;        //one past the string, where the terminator prints as the closing quote
+
+        if(IntShowMode == SHOWAUTO) {                                        //the big font keeps the string up to four lines
+          temporaryInformation = TI_SHOW_REGISTER_BIG;
+          numberOfLines = 4;
+          prepIntoLines(REGISTER_STRING_DATA(showRegis), false, last, &source, &numericFont, SCREEN_WIDTH, numberOfLines, 0);
+          if(tmpString[numberOfLines*SHOWLineSize] == 0) {
+            break;
           }
-          bytesProcessed += stringByteLength(tmpString + offset);
-          offset += SHOWLineSize;
-          tmpString[offset] = 0;
-        }
-        if(offset <= 4*SHOWLineSize) {
-          break; //else continue on the small font
+          source = 0;
+          IntShowMode = SHOWSML;
         }
 
+        if(IntShowMode == SHOWSML) {
+          temporaryInformation = TI_SHOW_REGISTER_SMALL;
+          numberOfLines = 10;
+          prepIntoLines(REGISTER_STRING_DATA(showRegis), false, last, &source, &standardFont, SCREEN_WIDTH, numberOfLines, 0);
+        }
+        else {
+          temporaryInformation = TI_SHOW_REGISTER_TINY;
+          numberOfLines = 20;                                                //21 are drawn, but a 21st run-over slot sits past tmpString; 20 lines take 1180 glyphs
+          prepIntoLines(REGISTER_STRING_DATA(showRegis), false, last, &source, &tinyFont, SCREEN_WIDTH, numberOfLines, 0);
+        }
 
-        SHOW_reset();
-        temporaryInformation = TI_SHOW_REGISTER_SMALL;
-        offset = 0;
-        thereIsANextLine = true;
-        bytesProcessed = 2100;
-        strcat(tmpString + 2100, "'");
-        strcat(tmpString + 2100, REGISTER_STRING_DATA(showRegis));//, stringByteLength(REGISTER_STRING_DATA(showRegis)) + 4+1);
-        strcat(tmpString + 2100, "'");
-        #if defined(VERBOSE_SCREEN) && defined(PC_BUILD)
-          uint32_t tmp2 = 0;
-        #endif // VERBOSE_SCREEN && PC_BUILD
-        while(thereIsANextLine) {
-          char *remainingString;
-          xcopy(tmpString + offset, tmpString + bytesProcessed, stringByteLength(tmpString + bytesProcessed) + 1);
-          thereIsANextLine = false;
-          #if defined(VERBOSE_SCREEN) && defined(PC_BUILD)
-            tmp =0;
-          #endif // VERBOSE_SCREEN && PC_BUILD
-          remainingString = stringAfterPixels(tmpString + offset, &standardFont, SCREEN_WIDTH, false, true);
-          if(*remainingString != 0) {
-            *remainingString = 0;
-            thereIsANextLine = true;
-            #if defined(VERBOSE_SCREEN) && defined(PC_BUILD)
-              printf("^^^B %4u %4u", tmp2, tmp++);
-              printf("^^^^$$ %s %d\n", tmpString + offset, stringWidth(tmpString + offset, &standardFont, false, true));
-            #endif // VERBOSE_SCREEN && PC_BUILD
+        if(tmpString[numberOfLines*SHOWLineSize] != 0) {                     //more to come: the last visible line ends in an ellipsis and R/S brings the next page
+          const font_t *pageFont = (temporaryInformation == TI_SHOW_REGISTER_SMALL) ? &standardFont : &tinyFont;
+          d = (numberOfLines-1)*SHOWLineSize;
+          i = stringByteLength(tmpString + d);
+          while(i > 0 && (i > SHOWLineSize - 7 || stringWidth(tmpString + d, pageFont, true, true) + stringWidth(STD_ELLIPSIS, pageFont, true, true) >= SCREEN_WIDTH)) {
+            i = stringPrevGlyph(tmpString + d, i);
+            tmpString[d + i] = 0;
+            source = stringPrevGlyph(REGISTER_STRING_DATA(showRegis), source);   //a glyph the ellipsis displaces is printed again on the next page
           }
-          #if defined(VERBOSE_SCREEN) && defined(PC_BUILD)
-            tmp2++;
-          #endif // VERBOSE_SCREEN && PC_BUILD
-          bytesProcessed += stringByteLength(tmpString + offset);
-          offset += SHOWLineSize;
-          tmpString[offset] = 0;
+          xcopy(tmpString + d + i, STD_ELLIPSIS, 2);
+          tmpString[d + i + 2] = 0;
         }
         break;
 
@@ -3943,6 +3957,9 @@ goBreak1:
         clearScreenOld(!clrStatusBar, clrRegisterLines, clrSoftkeys);
         dispM(showRegis, tmpString + 2100);                   //then display the matrix
         drawSinglePixelFullWidthLine(Y_POSITION_OF_REGISTER_T_LINE-4);
+        hourGlassIconEnabled = false;                         //clear hourglass as refresh below is skipped
+        showHideHourGlass();
+        screenUpdatingMode |= (SCRUPD_MANUAL_MENU | SCRUPD_MANUAL_STACK);   //the matrix is drawn here, refresh to leave the stack and menu
         temporaryInformation = TI_SHOWNOTHING;                //then tell the system it is in show nothing mode,
         if(programRunStop == PGM_RUNNING) {   //this needs to be checked - maybe needed for all show items not only here
           refreshScreen(150);
@@ -3954,7 +3971,7 @@ goBreak1:
 
       default:
         temporaryInformation = TI_NO_INFO;
-        displayCalcErrorMessage(ERROR_INVALID_DATA_TYPE_FOR_OP, ERR_REGISTER_LINE, showRegis);
+        displayCalcErrorMessage(ERROR_INVALID_DATA_TYPE_FOR_OP, ERR_REGISTER_LINE);
         #if (EXTRA_INFO_ON_CALC_ERROR == 1)
           sprintf(errorMessage, "cannot SHOW %s%s", tmpString + 2100, getRegisterDataTypeName(showRegis, true, false));
           moreInfoOnError("In function fnC47Show:", errorMessage, NULL, NULL);
@@ -3967,6 +3984,8 @@ goBreak1:
     displayFormatDigits = savedDisplayFormatDigits;
     systemFlags0 = ssf0;
     systemFlags1 = ssf1;
+
+    refreshScreen(153);
 
     #if defined(VERBOSE_SCREEN) && defined(PC_BUILD)
       printf("SHOW:Done |%s|\n", tmpString);

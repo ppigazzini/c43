@@ -57,7 +57,7 @@ void fnGoto(uint16_t label) {
         return;
       }
 
-      displayCalcErrorMessage(ERROR_LABEL_NOT_FOUND, ERR_REGISTER_LINE, REGISTER_X);
+      displayCalcErrorMessage(ERROR_LABEL_NOT_FOUND, ERR_REGISTER_LINE);
       #if (EXTRA_INFO_ON_CALC_ERROR == 1)
         if(label < REGISTER_X_IN_KS_CODE) {
           sprintf(errorMessage, "there is no local label %02u in current program", label);
@@ -74,7 +74,7 @@ void fnGoto(uint16_t label) {
         return;
       }
       else {
-        displayCalcErrorMessage(ERROR_LABEL_NOT_FOUND, ERR_REGISTER_LINE, REGISTER_X);
+        displayCalcErrorMessage(ERROR_LABEL_NOT_FOUND, ERR_REGISTER_LINE);
         #if (EXTRA_INFO_ON_CALC_ERROR == 1)
           sprintf(errorMessage, "label ID %u out of range", label - FIRST_LABEL);
           moreInfoOnError("In function fnGoto:", errorMessage, NULL, NULL);
@@ -82,7 +82,7 @@ void fnGoto(uint16_t label) {
       }
     }
     else {
-      displayCalcErrorMessage(ERROR_LABEL_NOT_FOUND, ERR_REGISTER_LINE, REGISTER_X);
+      displayCalcErrorMessage(ERROR_LABEL_NOT_FOUND, ERR_REGISTER_LINE);
       #if (EXTRA_INFO_ON_CALC_ERROR == 1)
         sprintf(errorMessage, "invalid parameter %u", label);
         moreInfoOnError("In function fnGoto:", errorMessage, NULL, NULL);
@@ -192,7 +192,7 @@ void fnExecute(uint16_t label) {
       // OUT OF MEMORY
       // May occur if nested too deeply: we don't have tail recursion optimization
       currentSubroutineLevelData = oldCurrentSubroutineLevelData;
-      displayCalcErrorMessage(ERROR_RAM_FULL, ERR_REGISTER_LINE, NIM_REGISTER_LINE);
+      displayCalcErrorMessage(ERROR_RAM_FULL, ERR_REGISTER_LINE);
     }
   }
   else {
@@ -281,7 +281,7 @@ void fnReturn(uint16_t skip) {
     #else
       goToPgmStep(currentProgramNumber, 1);
       pemCursorIsZerothStep = true;
-    #endif
+    #endif // PGMPTR_TO_NEXT_AFTER_RTN
     cleanLocalFlagsAndRegisters();
   }
 }
@@ -348,7 +348,7 @@ static void _executeWithIndirectVariable(uint8_t *stringAddress, uint16_t op) {
       }
   }
   else {
-    displayCalcErrorMessage(ERROR_UNDEF_SOURCE_VAR, ERR_REGISTER_LINE, REGISTER_X);
+    displayCalcErrorMessage(ERROR_UNDEF_SOURCE_VAR, ERR_REGISTER_LINE);
     #if (EXTRA_INFO_ON_CALC_ERROR == 1)
       sprintf(errorMessage, "string '%s' is not a named variable", tmpStringLabelOrVariableName);
       moreInfoOnError("In function _executeWithIndirectVariable:", errorMessage, NULL, NULL);
@@ -377,7 +377,7 @@ static void _executeOp(uint8_t *paramAddress, uint16_t op, uint16_t paramMode) {
           reallyRunFunction(op, label);
         }
         else {
-          displayCalcErrorMessage(ERROR_LABEL_NOT_FOUND, ERR_REGISTER_LINE, REGISTER_X);
+          displayCalcErrorMessage(ERROR_LABEL_NOT_FOUND, ERR_REGISTER_LINE);
           #if (EXTRA_INFO_ON_CALC_ERROR == 1)
             sprintf(errorMessage, "string '%s' is not a named label", tmpStringLabelOrVariableName);
             moreInfoOnError("In function _executeOp:", errorMessage, NULL, NULL);
@@ -497,7 +497,7 @@ static void _executeOp(uint8_t *paramAddress, uint16_t op, uint16_t paramMode) {
           reallyRunFunction(op, regist);
         }
         else {
-          displayCalcErrorMessage(ERROR_UNDEF_SOURCE_VAR, ERR_REGISTER_LINE, REGISTER_X);
+          displayCalcErrorMessage(ERROR_UNDEF_SOURCE_VAR, ERR_REGISTER_LINE);
           #if (EXTRA_INFO_ON_CALC_ERROR == 1)
             sprintf(errorMessage, "string '%s' is not a named variable", tmpStringLabelOrVariableName);
             moreInfoOnError("In function _executeOp:", errorMessage, NULL, NULL);
@@ -537,7 +537,7 @@ static void _executeOp(uint8_t *paramAddress, uint16_t op, uint16_t paramMode) {
           reallyRunFunction(op, menu_id);
         }
         else {
-          displayCalcErrorMessage(ERROR_UNDEF_MENU, ERR_REGISTER_LINE, REGISTER_X);
+          displayCalcErrorMessage(ERROR_UNDEF_MENU, ERR_REGISTER_LINE);
           #if (EXTRA_INFO_ON_CALC_ERROR == 1)
             sprintf(errorMessage, "string '%s' is not a menu name", tmpStringLabelOrVariableName);
             moreInfoOnError("In function _executeOp:", errorMessage, NULL, NULL);
@@ -752,6 +752,7 @@ static void _putLiteral(uint8_t *literalAddress) {
 
 
 int16_t executeOneStep(uint8_t *step) {
+  uint8_t * const stepBegin = step;
   uint16_t op;
 
   op = *(step++);
@@ -763,7 +764,7 @@ int16_t executeOneStep(uint8_t *step) {
 
   // Stop before the trace below and the switch, both of which index indexOfItems[op].
   if(op >= LAST_ITEM && op != 0x7fff) { // 0x7fff is .END., handled by its own case
-    displayCalcErrorMessage(ERROR_UNDEFINED_OPCODE, ERR_REGISTER_LINE, REGISTER_X);
+    displayCalcErrorMessage(ERROR_UNDEFINED_OPCODE, ERR_REGISTER_LINE);
     return 0;
   }
 
@@ -795,6 +796,28 @@ int16_t executeOneStep(uint8_t *step) {
       return 0;
     }
 
+    case ITM_IF:          //  2920
+    case ITM_ELSE:        //  2921
+    case ITM_ENDIF:       //  2922
+    case ITM_DO:          //  2924
+    case ITM_WHILE:       //  2925
+    case ITM_ENDDO:       //  2926
+    case ITM_REPEAT:      //  2935
+    case ITM_UNTIL: {     //  2936
+      _executeOp(step, op, PARAM_SKIP_BACK); // each carries the number of its structure, an operand type with no indirect form
+      return -1;
+    }
+
+    case ITM_NEXT: {      //  2928
+      _executeOp(step, op, PARAM_REGISTER); // NEXT places the step pointer itself, back to its FOR on a further pass and past itself on the last one
+      return -1;
+    }
+
+    case ITM_FORTOP: {    //  2938
+      _executeOp(step, op, PARAM_REGISTER); // FORTOP places the step pointer itself, into the body or past its NEXT when the start is already past the end
+      return -1;
+    }
+
     case 0x7fff: {        // 32767  .END.
       screenUpdatingMode = SCRUPD_AUTO;
       fnReturn(0);
@@ -809,7 +832,8 @@ int16_t executeOneStep(uint8_t *step) {
           return 0;
         }
         lastErrorCode = ERROR_NONE;
-        return 2;
+        // A STRUCT token next takes the step: an IF or WHILE reports the missing condition, and the other four must not be skipped.
+        return structNoLegacySkip(stepBegin) ? 1 : 2;
       }
       else {
         return 1;
@@ -828,7 +852,7 @@ int16_t executeOneStep(uint8_t *step) {
         }
 
         case PTP_DISABLED: {
-          displayCalcErrorMessage(ERROR_NON_PROGRAMMABLE_COMMAND, ERR_REGISTER_LINE, REGISTER_X);
+          displayCalcErrorMessage(ERROR_NON_PROGRAMMABLE_COMMAND, ERR_REGISTER_LINE);
           #if (EXTRA_INFO_ON_CALC_ERROR == 1)
             moreInfoOnError("In function executeOneStep:", "non-programmable function", indexOfItems[op].itemCatalogName, "appeared in the program!");
           #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
@@ -850,7 +874,7 @@ int16_t executeOneStep(uint8_t *step) {
           else if(op == ITM_42APPEND) {
             if(*step++ == STRING_LABEL_VARIABLE) {
               if(getRegisterDataType(alphaRegister) != dtString) {
-                displayCalcErrorMessage(ERROR_NO_STRING_IN_ALPHA_REGISTER, ERR_REGISTER_LINE, REGISTER_T);
+                displayCalcErrorMessage(ERROR_NO_STRING_IN_ALPHA_REGISTER, ERR_REGISTER_LINE);
                 #if (EXTRA_INFO_ON_CALC_ERROR == 1)
                   sprintf(errorMessage, "cannot use 42append on %s", getRegisterDataTypeName(alphaRegister, true, false));
                   moreInfoOnError("In function executeOneStep:", errorMessage, NULL, NULL);
@@ -881,7 +905,21 @@ int16_t executeOneStep(uint8_t *step) {
       //    printTraceX(LINE_FULL);
       //  }
       #endif //OPTION_IR_PRINTING
-      return temporaryInformation == TI_FALSE ? 2 : 1;
+      if(temporaryInformation != TI_TRUE && temporaryInformation != TI_FALSE) { // not a test, so the legacy rule below does not apply
+        return 1;
+      }
+      uint16_t fusedOp = structFusedOp(stepBegin);
+      if(fusedOp == 0) {
+        // The legacy rule: a false test skips the step after it. A STRUCT token is never skipped, since a skipped ENDDO or ELSE breaks the structure
+        // with no message. There is no IF or WHILE after this step, so only the other four have to be asked about.
+        return (temporaryInformation == TI_FALSE && !structStepIsJumpTarget(findNextStep(stepBegin))) ? 2 : 1;
+      }
+      // A test with IF or WHILE directly after it runs as one action: that step executes on this pass, from here. Nothing runs between the two steps, so the
+      // answer passes straight to it. An IF or WHILE reached any other way has no answer and stops with the error.
+      currentStep = findNextStep(stepBegin);
+      currentLocalStepNumber++;
+      _executeOp(currentStep + 2, fusedOp, PARAM_SKIP_BACK); // both are two-byte op codes, so the number is the third byte
+      return -1;
     }
   }
 }
@@ -908,9 +946,9 @@ void runProgram(bool_t singleStep, uint16_t menuLabel) {
   #endif // DMCP_BUILD
 
   if(!getSystemFlag(FLAG_INTING) && !getSystemFlag(FLAG_SOLVING) && !graphAccActive) {
-    showHideHourGlass();
     screenUpdatingMode = SCRUPD_AUTO;
     screenUpdatingMode |= SCRUPD_SKIP_STATUSBAR_ONE_TIME;
+    showHideHourGlass();               // paints the P; a set SCRUPD_MANUAL_STATUSBAR makes it return unpainted, so it must follow the screenUpdatingMode writes above
   }
 
   if(menuLabel != INVALID_VARIABLE) {
@@ -931,7 +969,7 @@ void runProgram(bool_t singleStep, uint16_t menuLabel) {
     if(opCode & 0x80) {
       opCode = ((uint16_t)(opCode & 0x7F) << 8) | *(currentStep + 1);
     }
-    if(temporaryInformation == TI_TRUE || temporaryInformation == TI_FALSE || temporaryInformation == TI_SOLVER_FAILED || (opCode != ITM_RTN && opCode != ITM_STOP && opCode != ITM_END && opCode != 0x7fff)) {
+    if(temporaryInformation == TI_TRUE || temporaryInformation == TI_FALSE || temporaryInformation == TI_SOLVER_FAILED || (opCode != ITM_RTN && opCode != ITM_STOP && opCode != ITM_END && opCode != ITM_SNAP && opCode != 0x7fff)) {
       temporaryInformation = TI_NO_INFO;
     }
     stepsToBeAdvanced = executeOneStep(currentStep);
@@ -973,7 +1011,7 @@ void runProgram(bool_t singleStep, uint16_t menuLabel) {
             programRunStop = PGM_WAITING;
             screenUpdatingMode = SCRUPD_AUTO;
             if(getSystemFlag(FLAG_INTING) || getSystemFlag(FLAG_SOLVING)) {
-              displayCalcErrorMessage(ERROR_SOLVER_ABORT, ERR_REGISTER_LINE, NIM_REGISTER_LINE);
+              displayCalcErrorMessage(ERROR_SOLVER_ABORT, ERR_REGISTER_LINE);
             }
             refreshScreen(1);
             lcd_refresh();
@@ -1002,10 +1040,14 @@ stopProgram:
   if(programRunStop == PGM_RUNNING && !nestedEngine) {
     programRunStop = PGM_STOPPED;
   }
+  if(lastErrorCode != ERROR_NONE && !nestedEngine) {
+    thereIsSomethingToUndo = false;  // a top-level program stopped by an error leaves the stack at the error point; its launcher (XEQ, R/S) must not undo it to the pre-run state
+  }
   if(programRunStop != PGM_RUNNING) {
     entryStatus &= 0xfe;
   }
   if(!nestedEngine) {
+    stackWatermarkAfterDispatch();                               // the run's own end, ahead of the statusbar repaint so that repaint's frames are not counted
     // Force a full statusbar repaint on every halt path and clear the one-time skip bit so the bar is current despite the cadence throttling in reallyRunFunction().
     // A program-set manual statusbar mode is left as is.
     forceSBupdate();
@@ -1031,10 +1073,16 @@ stopProgram:
 void execProgram(uint16_t label) {
   uint16_t origLocalStepNumber = currentLocalStepNumber;
   uint16_t origProgramNumber = currentProgramNumber;   // the nested run repoints to the function's program; restore it too so the caller (and the final return to the system) stays in the right program
+  uint16_t origSubroutineLevel = currentSubroutineLevel;
   uint8_t *origStep = currentStep;
   fnExecute(label);
   if(programRunStop == PGM_RUNNING && (getSystemFlag(FLAG_INTING) || getSystemFlag(FLAG_SOLVING) || (currentSolverStatus & SOLVER_STATUS_RPN_GRAPHER))) {
     runProgram(false, INVALID_VARIABLE);
+    // fnExecute above pushed one subroutine level to run the body, which the body's own RTN pops. A level still standing here means that RTN was never reached,
+    // which is what an error does, so it is popped here: left standing it stops the calling program's own RTN from matching and that program then never ends.
+    while(currentSubroutineLevel > origSubroutineLevel) {
+      fnReturn(0);
+    }
     currentLocalStepNumber = origLocalStepNumber;
     currentProgramNumber = origProgramNumber;
     currentStep = origStep;

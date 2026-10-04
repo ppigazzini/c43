@@ -48,6 +48,13 @@
     freeProgramBytes       -= size;
   }
 
+  static const uint8_t *_findLastStep(void) {
+    uint8_t *step = programList[numberOfPrograms - 1].instructionPointer;
+    while(!(isAtEndOfProgram(step) || isAtEndOfPrograms(step))) { // END or .END.
+      step = findNextStep(step);
+    }
+    return step;
+  }
 
   static bool_t _addEndNeeded(void) {
     if(firstFreeProgramByte <= beginOfProgramMemory) {
@@ -56,10 +63,20 @@
     if(firstFreeProgramByte == beginOfProgramMemory + 1) {
       return true;
     }
-    if(isAtEndOfProgram(firstFreeProgramByte - 2)) {
+    if(isAtEndOfProgram(_findLastStep())) {
       return false;
     }
     return true;
+  }
+
+  static bool_t _delEndNeeded(void) {
+    if(firstFreeProgramByte <= beginOfProgramMemory) {
+      return false;
+    }
+    if(isAtEndOfProgram(programList[numberOfPrograms - 1].instructionPointer)) {  // the last program's own first step. A step ending 133 178 not taken for a 2nd END
+      return true;
+    }
+    return false;
   }
 
 
@@ -220,11 +237,32 @@
     {"ISE",    0,  0, +2},
     {"ISZ",    0,  0, +2},
     {"ISG",    0,  0, +2},
+    //[STRUCT]
+#if defined(OPTION_STRUCT_INDENT)
+    {"IF",     0,  0,  0}, // an opener stands at the column of the step above it and its body two columns in; see structLevel in fnPExport below
+    {"ELSE",   0, -2,  0}, // ELSE and WHILE stand on their opener's column while the count still holds the body in
+    {"ENDIF",  0,  0,  0},
+    {"ENDDO",  0,  0,  0}, // before END below, which it would otherwise match
+    {"WHILE",  0, -2,  0},
+    {"DOT",    0,  0,  0}, // the dot product, listed here only so the DO row below does not claim it: the compare takes a prefix
+    {"DO",     0,  0,  0},
+    {"NEXTP",  0,  0,  0}, // the next prime, listed here only so the NEXT row below does not claim it, the same prefix case as DOT
+    {"NEXT",   0,  0,  0},
+    {"FOR",    0,  0,  0},
+    {"REPEAT", 0,  0,  0},
+    {"UNTIL",  0,  0,  0},
+#endif // OPTION_STRUCT_INDENT
     //[P.FN1]
     {"LBL",    1, -2,  0},
+#if defined(OPTION_STRUCT_INDENT)
+    {"GTO",    0,  0,  0},
+    {"XEQ",    0,  0,  0},
+    {"RTN",    0,  0,  0},
+#else // OPTION_STRUCT_INDENT
     {"GTO",    0, -2,  0},
     {"XEQ",    0, -2,  0},
     {"RTN",    0, -2,  0},
+#endif // OPTION_STRUCT_INDENT
     {"END",    0, -2,  0},
     {".END.",  0, -2,  0},
 
@@ -301,6 +339,9 @@ void fnPExport(void) {
     int8_t  indent;
     bool_t  newLine;
     int8_t  addnextLineIndent = 0;
+    #if defined(OPTION_STRUCT_INDENT)
+      int8_t  structLevel = 0;
+    #endif // OPTION_STRUCT_INDENT
     int16_t lastCommandFound = 0;
 
 
@@ -312,8 +353,20 @@ void fnPExport(void) {
       decodeOneStep_XPORT(step);
       //printf("§§=%s",tmpString);
 
-      indent = 2;
+      #if defined(OPTION_STRUCT_INDENT)
+        indent = XPORTP_STRUCT_INDENT; // every step hangs one indent in; only the first LBL, END and .END. take the outdent below and stand on the left margin
+      #else // OPTION_STRUCT_INDENT
+        indent = 2;
+      #endif // OPTION_STRUCT_INDENT
       newLine = false;
+      #if defined(OPTION_STRUCT_INDENT)
+        if(structStepClosesIndent(step) && structLevel > 0) {
+          structLevel--;         // the body ends here, so the closer prints on the column its opener printed on
+        }
+        if(addnextLineIndent != 0 && structDisplayOutdent(step)) {
+          addnextLineIndent = 0; // the STRUCT tokens take their own column even directly after a test; asked by opcode, since a name compare here is a prefix match
+        }
+      #endif // OPTION_STRUCT_INDENT
       if(addnextLineIndent == 0) {
         lastCommandFound = findIndents(&newLine, &indent, &addnextLineIndent); //uses tmpString as inpur
       }
@@ -325,6 +378,15 @@ void fnPExport(void) {
         }
         addnextLineIndent = 0;
       }
+      #if defined(OPTION_STRUCT_INDENT)
+        if(line != 1 && checkOpCodeOfStep(step, ITM_LBL)) {
+          indent += XPORTP_STRUCT_INDENT; // only the first label of the program stands on the left margin; every label below it hangs with the ordinary steps
+        }
+        indent += XPORTP_STRUCT_INDENT * (structLevel > XPORTP_MAX_STRUCT_LEVELS ? XPORTP_MAX_STRUCT_LEVELS : structLevel);
+        if(structStepOpensIndent(step)) {
+          structLevel++;         // the body steps below stand one level further in
+        }
+      #endif // OPTION_STRUCT_INDENT
 
 
 //MAKE THIS MORE EFFICIENT!
@@ -394,7 +456,7 @@ void _fnExportProgram(ioFilePath_t path) {
         #if !defined(DMCP_BUILD)
           printf("Cannot export program!\n");
         #endif
-        displayCalcErrorMessage(ERROR_CANNOT_WRITE_FILE, ERR_REGISTER_LINE, REGISTER_X);
+        displayCalcErrorMessage(ERROR_CANNOT_WRITE_FILE, ERR_REGISTER_LINE);
         return;
       }
     }
@@ -457,7 +519,7 @@ static void _selectProgram(uint16_t label) {
     }
     // Invalid label
     else {
-      displayCalcErrorMessage(ERROR_OUT_OF_RANGE, ERR_REGISTER_LINE, REGISTER_X);
+      displayCalcErrorMessage(ERROR_OUT_OF_RANGE, ERR_REGISTER_LINE);
       #if (EXTRA_INFO_ON_CALC_ERROR == 1)
         sprintf(errorMessage, "label %" PRIu16 " is not a global label", label);
         moreInfoOnError("In function fnSaveProgram/fnExportProgram (_selectProgram):", errorMessage, NULL, NULL);
@@ -467,18 +529,61 @@ static void _selectProgram(uint16_t label) {
 }
 
 
+// _selectProgram() uses fnGoto(), which moves the step, the step number, the program number, the displayed step, its number,
+// and the program bounds. This restores it for WRITEP and XPORTP
+typedef struct {
+  uint8_t *step;
+  uint8_t *firstDisplayed;
+  uint16_t localStepNumber;
+  uint16_t firstDisplayedLocalStepNumber;
+  uint16_t programNumber;
+} editorPosition_t;
+
+static void _saveEditorPosition(editorPosition_t *position) {
+  position->step                          = currentStep;
+  position->firstDisplayed                = firstDisplayedStep;
+  position->localStepNumber               = currentLocalStepNumber;
+  position->firstDisplayedLocalStepNumber = firstDisplayedLocalStepNumber;
+  position->programNumber                 = currentProgramNumber;
+}
+
+static void _restoreEditorPosition(const editorPosition_t *position) {
+  currentStep = position->step;
+  defineCurrentProgramFromCurrentStep(); // the program bounds follow the step
+  currentLocalStepNumber        = position->localStepNumber;
+  currentProgramNumber          = position->programNumber;
+  firstDisplayedStep            = position->firstDisplayed;
+  firstDisplayedLocalStepNumber = position->firstDisplayedLocalStepNumber;
+}
+
+
 void _exportProgram(uint16_t label, ioFilePath_t path) {
-    const uint16_t savedCurrentLocalStepNumber = currentLocalStepNumber;
-    uint16_t savedCurrentProgramNumber = currentProgramNumber;
+    editorPosition_t savedPosition;
+    if(calcMode == CM_PEM) { // _selectProgram below reaches fnGoto, which inserts a GTO step rather than moving while the editor is open
+      displayCalcErrorMessage(ERROR_OPERATION_UNDEFINED, ERR_REGISTER_LINE);
+      return;
+    }
+    _saveEditorPosition(&savedPosition);
 
     #if defined(DMCP_BUILD)
       // Don't pass through if the power is insufficient
-      if(power_check_screen()) {
+      bool_t lowPower = power_check_screen();
+      screenUpdatingMode = SCRUPD_AUTO;
+      if(lowPower) {
         return;
       }
     #endif // DMCP_BUILD
 
     _selectProgram(label);
+
+    // A program holding a 0 can be neither stored nor run; VALID puts the numbers in. The developer bulk export writes whatever is in memory and is
+    // not the user exporting one program, so it is not refused.
+    if(path != ioPathExportRTFAllPrograms && structProgramHasUnnumbered()) {
+      displayCalcErrorMessage(ERROR_STRUCTURE_NOT_NUMBERED, ERR_REGISTER_LINE);
+      _restoreEditorPosition(&savedPosition);
+      return;
+    }
+
     if((getSystemFlag(FLAG_PRTACT)) && (lastFunc == ITM_PRINTERPROG)) {     // If printer active and command is to print program then print to IR printer
     #if defined(OPTION_IR_PRINTING)
       printProgram(PROG, 0);
@@ -490,8 +595,7 @@ void _exportProgram(uint16_t label, ioFilePath_t path) {
       temporaryInformation = TI_SAVED;
     }
 
-    currentLocalStepNumber = savedCurrentLocalStepNumber;
-    currentProgramNumber = savedCurrentProgramNumber;
+    _restoreEditorPosition(&savedPosition);
 }
 
 
@@ -502,6 +606,10 @@ void fnExportProgram(uint16_t label) {
 
 
 void _saveProgram(uint16_t label, ioFilePath_t path) {
+    if(calcMode == CM_PEM) { // as in _exportProgram above: _selectProgram reaches fnGoto, which inserts a GTO step while the editor is open
+      displayCalcErrorMessage(ERROR_OPERATION_UNDEFINED, ERR_REGISTER_LINE);
+      return;
+    }
     uint32_t programVersion = PROGRAM_VERSION;
     //char tmpString[3000];           //The concurrent use of the global tmpString
     //                                //as target does not work while the source is at
@@ -512,27 +620,39 @@ void _saveProgram(uint16_t label, ioFilePath_t path) {
 
     #if defined(DMCP_BUILD)
       // Don't pass through if the power is insufficient
-      if(power_check_screen()) {
+      bool_t lowPower = power_check_screen();
+      screenUpdatingMode = SCRUPD_AUTO;
+      if(lowPower) {
         return;
       }
     #endif // DMCP_BUILD
 
-    const uint16_t savedCurrentLocalStepNumber = currentLocalStepNumber;
-    uint16_t savedCurrentProgramNumber = currentProgramNumber;
+    editorPosition_t savedPosition;
+    _saveEditorPosition(&savedPosition);
 
     _selectProgram(label);
+
+    // A program holding a 0 can be neither stored nor run; VALID puts the numbers in. The developer bulk export writes whatever is in memory and is
+    // not the user storing one program, so it is not refused.
+    if(path != ioPathSaveAllPrograms && structProgramHasUnnumbered()) {
+      displayCalcErrorMessage(ERROR_STRUCTURE_NOT_NUMBERED, ERR_REGISTER_LINE);
+      _restoreEditorPosition(&savedPosition);
+      return;
+    }
 
     ret = ioFileOpen(path, ioModeWrite);
 
     if(ret != FILE_OK ) {
       if(ret == FILE_CANCEL ) {
+        _restoreEditorPosition(&savedPosition);
         return;
       }
       else {
         #if !defined(DMCP_BUILD)
           printf("Cannot save program!\n");
         #endif
-        displayCalcErrorMessage(ERROR_CANNOT_WRITE_FILE, ERR_REGISTER_LINE, REGISTER_X);
+        displayCalcErrorMessage(ERROR_CANNOT_WRITE_FILE, ERR_REGISTER_LINE);
+        _restoreEditorPosition(&savedPosition);
         return;
       }
     }
@@ -561,8 +681,7 @@ void _saveProgram(uint16_t label, ioFilePath_t path) {
 
     ioFileClose();
 
-    currentLocalStepNumber = savedCurrentLocalStepNumber;
-    currentProgramNumber = savedCurrentProgramNumber;
+    _restoreEditorPosition(&savedPosition);
 
     temporaryInformation = TI_SAVED;
 }
@@ -574,6 +693,10 @@ void fnSaveProgram(uint16_t label) {
 
 
 void fnSaveAllPrograms(uint16_t unusedButMandatoryParameter) {
+  if(calcMode == CM_PEM) { // it selects each program itself, so it needs the same refusal the two above make
+    displayCalcErrorMessage(ERROR_OPERATION_UNDEFINED, ERR_REGISTER_LINE);
+    return;
+  }
   #if defined(PC_BUILD)
     const uint16_t savedCurrentLocalStepNumber = currentLocalStepNumber;
     uint16_t savedCurrentProgramNumber = currentProgramNumber;
@@ -626,7 +749,7 @@ void fnLoadProgram(uint16_t unusedButMandatoryParameter) {
         return;
       }
       else {
-        displayCalcErrorMessage(ERROR_CANNOT_READ_FILE, ERR_REGISTER_LINE, REGISTER_X);
+        displayCalcErrorMessage(ERROR_CANNOT_READ_FILE, ERR_REGISTER_LINE);
         return;
       }
     }
@@ -680,13 +803,13 @@ void fnLoadProgram(uint16_t unusedButMandatoryParameter) {
     // Refuse what cannot fit, before reserving anything. The second bound is the program area's own accounting: freeProgramBytes is a uint16_t,
     // and _addSpaceAfterPrograms() takes a uint16_t size, so a larger claim would reserve only its low 16 bits while the read loop writes them all.
     if((uint64_t)pgmSizeInByte + 2 > (uint64_t)freeProgramBytes + getFreeRamMemory() || (uint64_t)pgmSizeInByte + 2 > UINT16_MAX) {
-      displayCalcErrorMessage(ERROR_RAM_FULL, ERR_REGISTER_LINE, REGISTER_X);
+      displayCalcErrorMessage(ERROR_RAM_FULL, ERR_REGISTER_LINE);
       ioFileClose();
       return;
     }
     // First pass: screen the file before loading anything, so a refusal needs no rollback.
     if(_programFileRefused(pgmSizeInByte)) {
-      displayCalcErrorMessage(ERROR_INVALID_CORRUPTED_DATA, ERR_REGISTER_LINE, REGISTER_X);
+      displayCalcErrorMessage(ERROR_INVALID_CORRUPTED_DATA, ERR_REGISTER_LINE);
       ioFileClose();
       return;
     }
@@ -702,6 +825,12 @@ void fnLoadProgram(uint16_t unusedButMandatoryParameter) {
       *(firstFreeProgramByte    ) = 0xffu;
       *(firstFreeProgramByte + 1) = 0xffu;
       scanLabelsAndPrograms();
+    }
+    if(_delEndNeeded()) {
+      firstFreeProgramByte -= 2;
+      freeProgramBytes += 2;
+      *(firstFreeProgramByte    ) = 0xffu;
+      *(firstFreeProgramByte + 1) = 0xffu;
     }
 
     _addSpaceAfterPrograms(pgmSizeInByte);
@@ -731,4 +860,13 @@ void fnLoadProgram(uint16_t unusedButMandatoryParameter) {
     }
 
     temporaryInformation = TI_PROGRAM_LOADED;
+
+    #if defined(OPTION_STRUCTURED_PGM)
+      if(getSystemFlag(FLAG_AUTOVALID)) {
+        fnValid(NOPARAM); // the load leaves its own program open, so the setting numbers and checks it here, as it does on leaving the program editor
+        if(lastErrorCode == ERROR_NONE) { // VALID clears the confirmation as it leaves, so put it back; where it found a fault that message stands instead
+          temporaryInformation = TI_PROGRAM_LOADED;
+        }
+      }
+    #endif // OPTION_STRUCTURED_PGM
 }

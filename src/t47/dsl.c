@@ -22,6 +22,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <strings.h>
+#include <unistd.h>
 
 // Name of the output file written by --dslcommands
 const char *dslOpsFileName = "t47-op-commands.txt";
@@ -146,7 +147,8 @@ static void dslRenderPendingPlot(void) {
  */
 static int runCatalogItem(Jim_Interp *interp, int16_t index, int argArgc, Jim_Obj *const *argArgv, const char *cmdName) {
   if(index < 0 || index >= LAST_ITEM) {
-    Jim_SetResultFormatted(interp, "%s: invalid catalog index %d", cmdName, index);
+    char ix[DSL_NUM_LEN];
+    Jim_SetResultFormatted(interp, "%s: invalid catalog index %s", cmdName, dslNum(ix, index));
     return JIM_ERR;
   }
 
@@ -166,7 +168,8 @@ static int runCatalogItem(Jim_Interp *interp, int16_t index, int argArgc, Jim_Ob
 
   if(!needsArgs) {
     if(argArgc != 0) {
-      Jim_SetResultFormatted(interp, "%s: wrong # args: expected 0, got %d", cmdName, argArgc);
+      char got[DSL_NUM_LEN];
+      Jim_SetResultFormatted(interp, "%s: wrong # args: expected 0, got %s", cmdName, dslNum(got, argArgc));
       return JIM_ERR;
     }
     printf("Calling argless catalog function %s, index %d\n", item.itemCatalogName, index);
@@ -177,7 +180,8 @@ static int runCatalogItem(Jim_Interp *interp, int16_t index, int argArgc, Jim_Ob
   }
 
   if(argArgc != expected) {
-    Jim_SetResultFormatted(interp, "%s: wrong # args: expected %d, got %d", cmdName, expected, argArgc);
+    char exp[DSL_NUM_LEN], got[DSL_NUM_LEN];
+    Jim_SetResultFormatted(interp, "%s: wrong # args: expected %s, got %s", cmdName, dslNum(exp, expected), dslNum(got, argArgc));
     return JIM_ERR;
   }
 
@@ -217,10 +221,10 @@ static bool_t registerCatFn(Jim_Interp *interp, const char *name, void *idx, cha
   if(compareString(name, name, CMP_NAME) != 0) {
     return FALSE;  // not a "name"
   }
-  static const char *exprCommands[] = {"+", "-", "*", "/", "%", NULL};
+  static const char *exprCommands[] = {"+", "-", "*", "/", "%", "IF", "WHILE", "FOR", NULL};
   for(int i = 0; exprCommands[i] != NULL; ++i) {
     if(strcmp(cmdName, exprCommands[i]) == 0) {
-      return FALSE;  // do not shadow Jim expr arithmetic commands
+      return FALSE;  // do not shadow Jim expr arithmetic or control commands (lowercasing happens below); xeq IF etc. still reaches the STRUCT ops
     }
   }
   for(int i = 0; cmdName[i]; ++i) {
@@ -248,7 +252,8 @@ static int runCatalogFunctionByName(Jim_Interp *interp, const char *fnName, int 
   static const size_t max = sizeof(internalName) / 2;
 
   if(strlen(fnName) >= max) {
-    Jim_SetResultFormatted(interp, "%s: '%s' exceeds max length %d", cmdName, fnName, max);
+    char mx[DSL_NUM_LEN];
+    Jim_SetResultFormatted(interp, "%s: '%s' exceeds max length %s", cmdName, fnName, dslNum(mx, (long long)max));
     return JIM_ERR;
   }
   utf8ToString((const uint8_t *)fnName, internalName);
@@ -293,7 +298,8 @@ static int flagCmd(Jim_Interp *interp, int argc, Jim_Obj *const *argv) {
   }
 
   if(argc != 3) {
-    Jim_SetResultFormatted(interp, "flag: wrong # args: expected 1 or 2, got %d", argc - 1);
+    char got[DSL_NUM_LEN];
+    Jim_SetResultFormatted(interp, "flag: wrong # args: expected 1 or 2, got %s", dslNum(got, argc - 1));
     return JIM_ERR;
   }
 
@@ -308,7 +314,8 @@ static int flagCmd(Jim_Interp *interp, int argc, Jim_Obj *const *argv) {
   newValue = strtol(valueArg, NULL, 10);
 
   if(newValue != 0 && newValue != 1) {
-    Jim_SetResultFormatted(interp, "flag: value must be 0 or 1, got %ld", newValue);
+    char got[DSL_NUM_LEN];
+    Jim_SetResultFormatted(interp, "flag: value must be 0 or 1, got %s", dslNum(got, newValue));
     return JIM_ERR;
   }
 
@@ -354,7 +361,8 @@ static int regCmd(Jim_Interp *interp, int argc, Jim_Obj *const *argv) {
   }
 
   if(argc != 3) {
-    Jim_SetResultFormatted(interp, "reg: wrong # args: expected 1 or 2, got %d", argc - 1);
+    char got[DSL_NUM_LEN];
+    Jim_SetResultFormatted(interp, "reg: wrong # args: expected 1 or 2, got %s", dslNum(got, argc - 1));
     return JIM_ERR;
   }
 
@@ -405,7 +413,8 @@ static int varCmd(Jim_Interp *interp, int argc, Jim_Obj *const *argv) {
   }
 
   if(argc != 3) {
-    Jim_SetResultFormatted(interp, "var: wrong # args: expected 1 or 2, got %d", argc - 1);
+    char got[DSL_NUM_LEN];
+    Jim_SetResultFormatted(interp, "var: wrong # args: expected 1 or 2, got %s", dslNum(got, argc - 1));
     return JIM_ERR;
   }
 
@@ -463,7 +472,8 @@ static int itemCmd(Jim_Interp *interp, int argc, Jim_Obj *const *argv) {
     return JIM_ERR;
   }
   if(itemNr <= 0 || itemNr >= LAST_ITEM) {
-    Jim_SetResultFormatted(interp, "item: item number %lld out of range (1..%d)", (long long)itemNr, LAST_ITEM - 1);
+    char nr[DSL_NUM_LEN], hi[DSL_NUM_LEN];
+    Jim_SetResultFormatted(interp, "item: item number %s out of range (1..%s)", dslNum(nr, (long long)itemNr), dslNum(hi, LAST_ITEM - 1));
     return JIM_ERR;
   }
   int effectiveArgc = argc - 2;
@@ -486,7 +496,8 @@ static int dslJimObjToCString(Jim_Interp *interp, Jim_Obj *obj, char *buf, size_
   const char *s = Jim_GetString(obj, &len);
 
   if(len < 0 || (size_t)len >= bufSize) {
-    Jim_SetResultFormatted(interp, "%s: string too long (%d bytes, max %zu)", cmd, len, bufSize - 1);
+    char ln[DSL_NUM_LEN], mx[DSL_NUM_LEN];
+    Jim_SetResultFormatted(interp, "%s: string too long (%s bytes, max %s)", cmd, dslNum(ln, len), dslNum(mx, (long long)(bufSize - 1)));
     return JIM_ERR;
   }
   memcpy(buf, s, (size_t)len);
@@ -559,7 +570,8 @@ static int dslParseIntArg(Jim_Interp *interp, const char *cmdName, const char *a
 
   *outVal = strtol(arg, &end, 10);
   if(*outVal < minVal || *outVal > maxVal) {
-    Jim_SetResultFormatted(interp, "%s: value %ld out of range [%ld..%ld]", cmdName, *outVal, minVal, maxVal);
+    char val[DSL_NUM_LEN], lo[DSL_NUM_LEN], hi[DSL_NUM_LEN];
+    Jim_SetResultFormatted(interp, "%s: value %s out of range [%s..%s]", cmdName, dslNum(val, *outVal), dslNum(lo, minVal), dslNum(hi, maxVal));
     return JIM_ERR;
   }
 
@@ -574,7 +586,8 @@ static int dslAsnAssignSlot(Jim_Interp *interp, long fwRow, long col, bool_t fin
   int16_t menuId;
 
   if(fwRow < 0 || fwRow > 2 || col < 1 || col > 6) {
-    Jim_SetResultFormatted(interp, "asn: row must be 0..2 and column 1..6, got row %ld col %ld", fwRow, col);
+    char rw[DSL_NUM_LEN], cl[DSL_NUM_LEN];
+    Jim_SetResultFormatted(interp, "asn: row must be 0..2 and column 1..6, got row %s col %s", dslNum(rw, fwRow), dslNum(cl, col));
     return JIM_ERR;
   }
 
@@ -630,7 +643,8 @@ static int menuCmd(Jim_Interp *interp, int argc, Jim_Obj *const *argv) {
   char internalName[64];
 
   if(argc != 2) {
-    Jim_SetResultFormatted(interp, "menu: wrong # args: expected 1, got %d", argc - 1);
+    char got[DSL_NUM_LEN];
+    Jim_SetResultFormatted(interp, "menu: wrong # args: expected 1, got %s", dslNum(got, argc - 1));
     return JIM_ERR;
   }
 
@@ -673,7 +687,8 @@ static int asnCmd(Jim_Interp *interp, int argc, Jim_Obj *const *argv) {
     char labelBuf[AIM_BUFFER_LENGTH];
 
     if(argc != 3) {
-      Jim_SetResultFormatted(interp, "asn: wrong # args: expected 'asn resolve name', got %d args", argc - 1);
+      char got[DSL_NUM_LEN];
+      Jim_SetResultFormatted(interp, "asn: wrong # args: expected 'asn resolve name', got %s args", dslNum(got, argc - 1));
       return JIM_ERR;
     }
     if(dslJimObjToCString(interp, argv[2], labelBuf, sizeof(labelBuf), "asn") != JIM_OK) {
@@ -687,7 +702,8 @@ static int asnCmd(Jim_Interp *interp, int argc, Jim_Obj *const *argv) {
     long col;
 
     if(argc != 4) {
-      Jim_SetResultFormatted(interp, "asn: wrong # args: expected 'asn to row col', got %d args", argc - 1);
+      char got[DSL_NUM_LEN];
+      Jim_SetResultFormatted(interp, "asn: wrong # args: expected 'asn to row col', got %s args", dslNum(got, argc - 1));
       return JIM_ERR;
     }
     if(dslParseIntArg(interp, "asn", Jim_String(argv[2]), 0, 2, &fwRow) != JIM_OK) {
@@ -763,7 +779,8 @@ static int readpCmd(Jim_Interp *interp, int argc, Jim_Obj *const *argv) {
  */
 static int xportpCmd(Jim_Interp *interp, int argc, Jim_Obj *const *argv) {
   if(argc != 3) {
-    Jim_SetResultFormatted(interp, "xportp: wrong # args: expected <label> <filename>, got %d", argc - 1);
+    char got[DSL_NUM_LEN];
+    Jim_SetResultFormatted(interp, "xportp: wrong # args: expected <label> <filename>, got %s", dslNum(got, argc - 1));
     return JIM_ERR;
   }
 
@@ -773,7 +790,8 @@ static int xportpCmd(Jim_Interp *interp, int argc, Jim_Obj *const *argv) {
   static const size_t maxLabel = sizeof(internalLabel) / 2;
 
   if(strlen(labelName) >= maxLabel) {
-    Jim_SetResultFormatted(interp, "xportp: '%s' exceeds max length %d", labelName, maxLabel);
+    char mx[DSL_NUM_LEN];
+    Jim_SetResultFormatted(interp, "xportp: '%s' exceeds max length %s", labelName, dslNum(mx, maxLabel));
     return JIM_ERR;
   }
   utf8ToString((const uint8_t *)labelName, internalLabel);
@@ -815,7 +833,8 @@ static int xeqCmd(Jim_Interp *interp, int argc, Jim_Obj *const *argv) {
   // labelName is UTF-8 from Jim but findNamedLabel compares CMP_BINARY against internal-encoded labels, so non-ASCII never
   // matches (gamma 0xCE 0xB3 UTF-8 vs 0x83 0xB3 internal). Convert here as runCatalogFunctionByName does; not in findNamedLabel
   if(strlen(labelName) >= maxLabel) {
-    Jim_SetResultFormatted(interp, "xeq: '%s' exceeds max length %d", labelName, maxLabel);
+    char mx[DSL_NUM_LEN];
+    Jim_SetResultFormatted(interp, "xeq: '%s' exceeds max length %s", labelName, dslNum(mx, maxLabel));
     return JIM_ERR;
   }
   utf8ToString((const uint8_t *)labelName, internalLabel);
@@ -854,7 +873,7 @@ static int xeqCmd(Jim_Interp *interp, int argc, Jim_Obj *const *argv) {
  * Helper for pressOne() to handle the common elements for each keypress.
  */
 static int injectScriptKey(Jim_Interp *interp, const char *keyCode, uint32_t keyval) {
-  if(!scriptInjectGtkKey(keyval)) {
+  if(!(headlessMode ? scriptInjectKeyHeadless(keyval) : scriptInjectGtkKey(keyval))) {
     Jim_SetResultFormatted(interp, "press: failed to inject key '%s'", keyCode);
     return JIM_ERR;
   }
@@ -926,6 +945,14 @@ static int nimCmd(Jim_Interp *interp, int argc, Jim_Obj *const *argv) {
     Jim_SetResultString(interp, "nim: missing string argument", -1);
     return JIM_ERR;
   }
+  if(temporaryInformation != TI_NO_INFO) {  // incoming digits clear the temporary information as processKeyAction does for a digit key; displayNim then caps the entry
+    if(SHOWMODE) {
+      closeShowMenu();
+    }
+    temporaryInformation = TI_NO_INFO;
+    screenUpdatingMode = SCRUPD_AUTO;
+    screenUpdatingMode |= SCRUPD_SKIP_STATUSBAR_ONE_TIME;
+  }
   if(calcMode == CM_GRAPH) {  // incoming digits, change modes and go to the GRAPHS input page as the keyboard digit path does; addItemToNimBuffer opens NIM only from CM_NORMAL
     calcMode = CM_NORMAL;
     showSoftmenu(-MNU_GRAPHS);
@@ -955,7 +982,8 @@ static int nimCmd(Jim_Interp *interp, int argc, Jim_Obj *const *argv) {
       } else {
         printf("\n");
         fflush(stdout);
-        Jim_SetResultFormatted(interp, "nim: unexpected '-' at position %d", (int)(p - start));
+        char pos[DSL_NUM_LEN];
+        Jim_SetResultFormatted(interp, "nim: unexpected '-' at position %s", dslNum(pos, (long long)(p - start)));
         return JIM_ERR;
       }
       continue;
@@ -974,7 +1002,8 @@ static int nimCmd(Jim_Interp *interp, int argc, Jim_Obj *const *argv) {
     } else {
       printf("\n");
       fflush(stdout);
-      Jim_SetResultFormatted(interp, "nim: invalid character '%c' (expected 0-9, . , - e E or space)", *p);
+      char ch[2] = {*p, 0};                                                     // one character reaches the formatter as a string, not as %c
+      Jim_SetResultFormatted(interp, "nim: invalid character '%s' (expected 0-9, . , - e E or space)", ch);
       return JIM_ERR;
     }
     addItemToNimBuffer(item);
@@ -1000,13 +1029,6 @@ static int nimCmd(Jim_Interp *interp, int argc, Jim_Obj *const *argv) {
  * press <keycode> - Press a keyboard key (like pressing the button)
  */
 static int pressCmd(Jim_Interp *interp, int argc, Jim_Obj *const *argv) {
-  // Registered in every build so the refusal names the reason: an unregistered command reports only "invalid command name".
-  if(headlessMode) {
-    Jim_SetResultString(interp, "press: needs the GTK GUI, which t47 and --headless do not start. Run ./c47 or ./r47 without --headless, "
-                                "or drive the function directly with item, xeq or menu.", -1);
-    return JIM_ERR;
-  }
-
   if(argc < 2) {
     Jim_SetResultString(interp, "press: missing key code argument", -1);
     return JIM_ERR;
@@ -1029,6 +1051,80 @@ static int pressCmd(Jim_Interp *interp, int argc, Jim_Obj *const *argv) {
     if(pressOne(interp, keyCode) != JIM_OK) {
       return JIM_ERR;
     }
+  }
+
+  return JIM_OK;
+}
+
+static int snapAnyCmd(int argc, Jim_Obj *const *argv, void (*capture)(uint16_t));
+
+/**
+ * hold <keycode> <ms> [<basename>] - Hold a key down for <ms> milliseconds, then release it. Only "@k NN" and F1..F6 are held; the shifts and the ASCII
+ * injections have no separate press and release. The GTK main loop is what services the timers in a GUI run, so the wait below calls
+ * refreshTimer() itself every 5 ms, which is the same period c47-gtk.c uses. This is what makes the long press ladder reachable headless.
+ * A basename captures the screen while the key is still down, which is the only way to read the command preview a long press paints.
+ */
+static int holdCmd(Jim_Interp *interp, int argc, Jim_Obj *const *argv) {
+  static bool_t timersConfigured = false;
+  long ms;
+
+  if(!timersConfigured) {                    // the same list c47-gtk.c installs; a headless run returns before it and leaves every callback pointer unset
+    fnTimerReset();
+    fnTimerConfig(TO_FG_LONG, refreshFn, TO_FG_LONG);
+    fnTimerConfig(TO_CL_LONG, refreshFn, TO_CL_LONG);
+    fnTimerConfig(TO_FG_TIMR, refreshFn, TO_FG_TIMR);
+    fnTimerConfig(TO_FN_LONG, refreshFn, TO_FN_LONG);
+    fnTimerConfig(TO_FN_EXEC, execFnTimeout, 0);
+    fnTimerConfig(TO_3S_CTFF, shiftCutoff, TO_3S_CTFF);
+    fnTimerConfig(TO_CL_DROP, fnTimerDummy1, TO_CL_DROP);
+    fnTimerConfig(TO_TIMER_APP, execTimerApp, 0);
+    fnTimerConfig(TO_ASM_ACTIVE, refreshFn, TO_ASM_ACTIVE);
+    timersConfigured = true;
+  }
+
+  if(argc != 3 && argc != 4) {
+    Jim_SetResultString(interp, "hold: expected <keycode> <milliseconds> [<basename>]", -1);
+    return JIM_ERR;
+  }
+  if(Jim_GetLong(interp, argv[2], &ms) != JIM_OK) {
+    return JIM_ERR;
+  }
+
+  const char *keyCode = Jim_String(argv[1]);
+  bool_t fnKey = (keyCode[0] == 'F' && keyCode[1] >= '1' && keyCode[1] <= '6' && keyCode[2] == '\0');
+
+  if(!fnKey && strncmp(keyCode, "@k ", 3) != 0) {
+    Jim_SetResultFormatted(interp, "hold: '%s' is not F1..F6 or \"@k NN\"", keyCode);
+    return JIM_ERR;
+  }
+
+  const char *data = fnKey ? keyCode + 1 : keyCode + 3;
+
+  if(fnKey) {
+    btnFnClickedP(NULL, (gpointer)data);
+  }
+  else {
+    btnClickedP(NULL, (gpointer)data);
+  }
+
+  for(long elapsed = 0; elapsed < ms; elapsed += 5) {
+    usleep(5000);
+    refreshTimer(NULL);
+    if(elapsed % SCREEN_REFRESH_PERIOD == 0) {          // the second GTK timeout of a GUI run, which is what expires the command preview
+      refreshLcd(NULL);
+    }
+  }
+
+  if(argc == 4) {
+    Jim_Obj *snapArgv[2] = {argv[0], argv[3]};
+    snapAnyCmd(2, snapArgv, fnSNAP);
+  }
+
+  if(fnKey) {
+    btnFnClickedR(NULL, (gpointer)data);
+  }
+  else {
+    btnClickedR(NULL, (gpointer)data);
   }
 
   return JIM_OK;
@@ -1057,6 +1153,21 @@ static int savestCmd(Jim_Interp *interp, int argc, Jim_Obj *const *argv) {
   }
 
   fnSave(SM_STATE_SAVE);
+  return JIM_OK;
+}
+
+/**
+ * iofile <filename> - Set the one-shot file name override and call nothing, so the next file function reached by
+ * key press or by item takes that name instead of the chooser. The file commands below set it for themselves.
+ */
+static int iofileCmd(Jim_Interp *interp, int argc, Jim_Obj *const *argv) {
+  if(argc != 2) {
+    Jim_SetResultString(interp, "iofile: usage: iofile <filename>", -1);
+    return JIM_ERR;
+  }
+
+  strncpy(_ioFileNameOverride, Jim_String(argv[1]), C47_PATH_MAX - 1);
+  _ioFileNameOverride[C47_PATH_MAX - 1] = '\0';
   return JIM_OK;
 }
 
@@ -1146,10 +1257,9 @@ static void tsvfnClear(void) {
 }
 
 /**
- * snap [<basename>] - Wrap SNAP, producing basename.bmp and
- *                     basename.REGS.TSV output files.
+ * snapAnyCmd - The body of snap, snapmenu and snapx.  The capture function decides which band of the screen is written, and the file names are the same for all three.
  */
-static int snapCmd(Jim_Interp *interp, int argc, Jim_Obj *const *argv) {
+static int snapAnyCmd(int argc, Jim_Obj *const *argv, void (*capture)(uint16_t)) {
   if(argc > 1) {
     const char *baseName = Jim_String(argv[1]);
     char bmpFileName[C47_PATH_MAX];
@@ -1163,12 +1273,33 @@ static int snapCmd(Jim_Interp *interp, int argc, Jim_Obj *const *argv) {
     tsvfnSet(regsPath);
   }
 
-  fnSNAP(0);
+  capture(0);
   if(argc > 1) {
     tsvfnClear();
   }
 
   return JIM_OK;
+}
+
+/**
+ * snap [<basename>] - Wrap SNAP, the whole screen.  With a name it produces basename.bmp and basename.REGS.TSV, and without one the dated file name is used instead.
+ */
+static int snapCmd(Jim_Interp *interp, int argc, Jim_Obj *const *argv) {
+  return snapAnyCmd(argc, argv, fnSNAP);
+}
+
+/**
+ * snapmenu [<basename>] - Wrap SNAPMENU, the softkey menu band alone, which is the band --dumpMenus1 writes.  The output files are named exactly as snap names them.
+ */
+static int snapmenuCmd(Jim_Interp *interp, int argc, Jim_Obj *const *argv) {
+  return snapAnyCmd(argc, argv, fnSNAPMENU);
+}
+
+/**
+ * snapx [<basename>] - Wrap SNAPX, the band above the menu, which is the register X line in the big bold numericFont.  Output file names are exactly as snap writes them.
+ */
+static int snapxCmd(Jim_Interp *interp, int argc, Jim_Obj *const *argv) {
+  return snapAnyCmd(argc, argv, fnSNAPX);
 }
 
 /**
@@ -1307,6 +1438,7 @@ void initDSL(void) {
   Jim_CreateCommand(interp, "asn",    asnCmd,    NULL, NULL);
   Jim_CreateCommand(interp, "catfn",  catfnCmd,  NULL, NULL);
   Jim_CreateCommand(interp, "flag",   flagCmd,   NULL, NULL);
+  Jim_CreateCommand(interp, "hold",   holdCmd,   NULL, NULL);
   Jim_CreateCommand(interp, "item",   itemCmd,   NULL, NULL);
   Jim_CreateCommand(interp, "loadst", loadstCmd, NULL, NULL);
   Jim_CreateCommand(interp, "menu",   menuCmd,   NULL, NULL);
@@ -1315,10 +1447,13 @@ void initDSL(void) {
   Jim_CreateCommand(interp, "reg",    regCmd,    NULL, NULL);
   Jim_CreateCommand(interp, "readp",  readpCmd,  NULL, NULL);
   Jim_CreateCommand(interp, "savest", savestCmd, NULL, NULL);
+  Jim_CreateCommand(interp, "iofile", iofileCmd, NULL, NULL);
   Jim_CreateCommand(interp, "impreg", impregCmd, NULL, NULL);
   Jim_CreateCommand(interp, "expreg", expregCmd, NULL, NULL);
   Jim_CreateCommand(interp, "expnrg", expnrgCmd, NULL, NULL);
   Jim_CreateCommand(interp, "snap",   snapCmd,   NULL, NULL);
+  Jim_CreateCommand(interp, "snapmenu", snapmenuCmd, NULL, NULL);
+  Jim_CreateCommand(interp, "snapx",  snapxCmd,  NULL, NULL);
   Jim_CreateCommand(interp, "tsvfn",  tsvfnCmd,  NULL, NULL);
   Jim_CreateCommand(interp, "var",    varCmd,    NULL, NULL);
   Jim_CreateCommand(interp, "xeq",    xeqCmd,    NULL, NULL);
@@ -1337,4 +1472,4 @@ void cleanupDSL(void) {
   }
 }
 
-#endif
+#endif // PC_BUILD

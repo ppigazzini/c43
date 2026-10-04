@@ -9,7 +9,7 @@
 // VARIOUS OPTIONS
 //*********************************
 
-#define VERSION1 "00.109.03.04a0.int"       // major release . minor release . tracked build . internal OR un/tracked OR subrelease : Alpha / Beta / RC1
+#define VERSION1 "00.109.04.00b0"       // major release . minor release . tracked build . internal OR un/tracked OR subrelease : Alpha / Beta / RC1
 
 // Version 00.109.02.07b11   Public Release C47 & R47
 // Version 00.109.02.07b12   Public Release C47 & R47 launch
@@ -24,6 +24,7 @@
 // Version 00.109.03.02a0    Public C47 & R47 ALPHA version test vectors only
 // Version 00.109.03.02b0    Public C47 & R47
 // Version 00.109.03.03b0    Public C47 & R47
+// Version 00.109.04.00b0    Public C47 & R47
 
 #if !defined(CALCMODEL)
   #define CALCMODEL USER_C47               // USER_C47 or USER_R47
@@ -41,20 +42,28 @@
 #define OPTION_VECTOR                  //                   // 2D 3D vector conversions; vector swaps; display TI for vector
 #define OPTION_ASTRING                 //                   // Alpha string functions: aMID aLEFT aRIGHT aTRIM aREV aLOWER aUPPER
 #define OPTION_DATAFILE                //                   // Register/variable export & import to .d47 files: EXPstk/ltr/nrg/reg/xfnx, IMPORTr
+#define OPTION_ALGDEP                  //                   // x->POLY, V->SUM=0 (algebraic number identification by exact-integer LLL; uses the GMP already linked for PRIME/FACTORS)
 #define OPTION_PRIME                   //                   // ISPRIME, NEXTPRIME (primality tests)
 #define OPTION_FACTOR                  //                   // FACTORS, M.FACT, EULPHI, SIGMA, NumTh menu (GMP factorisation; requires OPTION_PRIME)
 #define OPTION_EIGEN                   //                   // EIGVAL, EIGVEC, M.QR, MSQRT (eigen/QR/matrix-sqrt; keeps LU/determinant/inverse)
-#define OPTION_DISTRIBUTIONS           //                   // DIST menu top-level link (menu only; the subsets below carry the code)
-#define OPTION_DIST_NORMAL             //                   // Norml, StdNrmal & LogNrml distributions
-#define OPTION_DIST_1                  //                   // Poisson, Hyper, Binomial, Geometrical, f distributions
-#define OPTION_DIST_2                  //                   // cauchy, chi, expo, logis, t, weibull distributions
-#define OPTION_DIST_3                  //                   // gev, Pareto, Uniform, Discr Uniform distributions
+#define OPTION_DISTRIBUTIONS           //                   // the DIST menu top-level link; the subsets below carry the code
+#define OPTION_DIST_NORMAL             //                   // Norml, LgNrm, StdNorml: 12 items, submenus NORML STDNORML; base set, undefines DIST_B/C/D
+#define OPTION_DIST_C                  //                   // F, Binom, NBin, Hyper, Poiss, Geom: 24 items, submenus F BINOM HYPER POISS GEOM
+#define OPTION_DIST_B                  //                   // Cauch, chi2, Expon, Weibl, Logis, t: 24 items, submenus CAUCH CHI2 EXPON WEIBL LOGIS T; +DIST_C
+#define OPTION_DIST_D                  //                   // GEV, Prto, Prto2, Unfm, DisU: 20 items, submenus GEV PARETO UNIFORM DISUNIFORM
 #define OPTION_REGBROWSER              //                   // Register Browser
 #define OPTION_FLAGBROWSER             //                   // Flag Browsers
 #define OPTION_ASNBROWSER              //                   // Assign Browser
 #define OPTION_FONTBROWSER             //                   // Font Browsers
 #define OPTION_SHOW                    //                   // SHOW (alternative to VIEW)
-#define OPTION_SLV_ZETA_BETA           //                   // SLVC, SLVQ, ZETA, BETA
+#define OPTION_MX_SHOW                 //                   // Matrix SHOW extension
+#define OPTION_ZETA_BETA               //                   // ZETA, BETA, LNBETA
+#define OPTION_SLVQ_SLVC               //                   // SLVQ, SLVC quadratic and cubic roots
+#define OPTION_SLVP_POLY               //                   // SLVP general polynomial roots (companion matrix through the EIGEN QR solver; requires OPTION_EIGEN)
+#define OPTION_INFSUMS                 // TEMPORARY         // Infinity sum with the early stop; the plain programmable sum and product stay
+#define OPTION_ATEXT                   //                   // ATEXT: the string in a register, displayed from the PIXEL position
+#define OPTION_ATEXT_FONTS             //                   // GRFNT, GRFNT#: the ATEXT font (requires OPTION_ATEXT)
+#define OPTION_LP_DP_TIMING            //                   // LP%, DP% long press and double press timing in percent
 #define OPTION_ELLIPTIC                //                   // Elliptic functions
 #define OPTION_BESSEL                  //                   // Bessel functions
 #define OPTION_ORTHO                   //                   // Orthogonal-polynomials menu (ORTHO)
@@ -67,6 +76,7 @@
 #define OPTION_EDIT_PEM                //                   // Number/parameter editing in PEM
 #define OPTION_DEVPROFILES             //                   // Dev profile shortcuts (JM, RJ, HP35)
 #define OPTION_IR_PRINTING             //                   // Enable printing everywhere
+#define OPTION_STRUCTURED_PGM          //                   // STRUCT: IF/ELSE/ENDIF, DO/WHILE/ENDDO, FOR/NEXT, REPEAT/UNTIL; 63 nesting levels, 18 FOR loops, 255 numbers
 
 #undef  OPTION_VECTOR_EDIT  //NOT AN OPTION. TEST, TO REMOVE, TO PHASE OUT. Enable vector editing in matrix editor: to be removed altogether?
 
@@ -100,7 +110,8 @@
       #undef OPTION_ASNBROWSER     //  1704 bytes // Assign Browser
       #undef OPTION_FONTBROWSER       //  1216 bytes // Font Browsers
       #undef OPTION_SHOW        //  6712 bytes // SHOW (use either old SHOW or VIEW, change in code)
-      #undef OPTION_SLV_ZETA_BETA       //  3288 bytes // SLVC, SLVQ, ZETA, BETA
+      #undef OPTION_ZETA_BETA       //  3288 bytes // ZETA, BETA, LNBETA
+      #undef OPTION_SLVQ_SLVC       //       bytes // SLVQ, SLVC quadratic and cubic roots
       #undef OPTION_ELLIPTIC  //       bytes // ELLIPTIC
       #undef  OPTION_PRIME             // 27208 bytes // Without ISPRIME, NEXTPRIME, FACTORS, EULPHI, MATXFACTOR
       #undef OPTION_BESSEL //  5129 bytes // Without BESSEL
@@ -108,11 +119,11 @@
       #undef OPTION_GRAPHICS    // 17472 bytes // Solver & graphics & stat graphics
       #undef OPTION_MOREGRAPHICS //  7520 bytes // More graphics
       #undef OPTION_SAMPLEPGMS       //   184 bytes // Load programming sample programs testPgms
-      #undef OPTION_DISTRIBUTIONS       // 17592 bytes // Without all distributions, i.e. binomial, cauchy, chi
-      #undef OPTION_DIST_NORMAL       //  2168 bytes // Without Norml distribution
-      #undef OPTION_DIST_1
-      #undef OPTION_DIST_2
-      #undef OPTION_DIST_3
+      #undef OPTION_DISTRIBUTIONS       // 17592 bytes // Without the DIST menu top-level link; the subsets below carry the code
+      #undef OPTION_DIST_NORMAL       //  2168 bytes // Without Norml, LgNrm, StdNorml: 12 items, submenus NORML STDNORML; base set, undefines DIST_B/C/D
+      #undef OPTION_DIST_C          //     ? bytes // Without F, Binom, NBin, Hyper, Poiss, Geom: 24 items, submenus F BINOM HYPER POISS GEOM
+      #undef OPTION_DIST_B          //     ? bytes // Without Cauch, chi2, Expon, Weibl, Logis, t: 24 items, submenus CAUCH CHI2 EXPON WEIBL LOGIS T; +DIST_C
+      #undef OPTION_DIST_D          //     ? bytes // Without GEV, Prto, Prto2, Unfm, DisU: 20 items, submenus GEV PARETO UNIFORM DISUNIFORM
       #undef OPTION_STOPWATCH //  1232 bytes // Without STOPW
       #undef OPTION_HP35  //   200 bytes // Without config file activations only. Not complete removal.
       #undef OPTION_EDIT_X //  3256 bytes // Without number editing in X-register. Not complete EDIT removal.
@@ -181,51 +192,51 @@
 
   #if defined(DMCP_PACKAGE1)             // PACKAGE 1 (free 1016) // ALL DIST, Stripped ELLIPSE X.FN menu; NO EIGEN; ELEC; FAST FIN; NO IR PRINTING
             #undef  OPTION_ELLIPTIC      // ✓ 13112 bytes // Without ELLIPTIC
-    #define OPTION_BESSEL                // ✓  4968 bytes // Without X.FN BESSEL
-    #define OPTION_ORTHO                 // ✓   656 bytes // Without X.FN ORTHO MENU
-    #define OPTION_DISTRIBUTIONS         // ✓     0 bytes // Without all distributions, i.e. , cauchy, chi, expo, logis, t, weibull
-    #define OPTION_DIST_NORMAL           // ✓  2000 bytes // (1) Without Norml, StdNrmal & LogNrml distributions
-    #define OPTION_DIST_2                // ✓  7136 bytes // (2) Without cauchy, chi, expo, logis, t, weibull
-    #define OPTION_DIST_1                // ✓  9624 bytes // (3) Without Poisson/Hyper/Binomial/Geometrical/f distributions
-    #define OPTION_DIST_3                // ✓  3280 bytes // (4) Without gev, Pareto, Uniform, Discr Uniform
-    #define OPTION_TVM_FORMULAS          // ✓  2744 bytes // Use TVM analytical formulas where possible
-    #define OPTION_TVM_NEWTON            // ✓  2032 bytes // Use TVM additional newton raphson in the brent solver for tvm where possible
-    #define OPTION_ELEC                  // ✓  6816 bytes // ELEC   6240 saving if VECTOR is not in; 2856 saving if VECTOR is in
+    #define OPTION_BESSEL                // ☑  5000 bytes // Without X.FN BESSEL
+    #define OPTION_ORTHO                 // ☑   504 bytes // Without X.FN ORTHO MENU
+    #define OPTION_DISTRIBUTIONS         // ✓     0 bytes // Without the DIST menu top-level link; the subsets below carry the code
+    #define OPTION_DIST_NORMAL           // ☑ 22096 bytes // (1) Without Norml, LgNrm, StdNorml: 12 items, submenus NORML STDNORML; base set, undefines DIST_B/C/D
+    #define OPTION_DIST_B                // ☑ 16648 bytes // (2) Without Cauch, chi2, Expon, Weibl, Logis, t: 24 items, submenus CAUCH CHI2 EXPON WEIBL LOGIS T; +DIST_C
+    #define OPTION_DIST_C                // ☑  9568 bytes // (3) Without F, Binom, NBin, Hyper, Poiss, Geom: 24 items, submenus F BINOM HYPER POISS GEOM
+    #define OPTION_DIST_D                // ☑  3256 bytes // (4) Without GEV, Prto, Prto2, Unfm, DisU: 20 items, submenus GEV PARETO UNIFORM DISUNIFORM
+    #define OPTION_TVM_FORMULAS          // ☑  2744 bytes // Use TVM analytical formulas where possible
+    #define OPTION_TVM_NEWTON            // ☑  2128 bytes // Use TVM additional newton raphson in the brent solver for tvm where possible
+    #define OPTION_ELEC                  // ☑  6856 bytes // ELEC   6240 saving if VECTOR is not in; 2856 saving if VECTOR is in
             #undef  OPTION_EIGEN         // ✓ 17440 bytes // Without EIGVAL, EIGVEC, M.QR, MSQRT
             #undef  OPTION_IR_PRINTING   // ✓ 10040 bytes // Remove IR printing for old hardware
-  #endif
+  #endif // DMCP_PACKAGE1
 
-  #if defined(DMCP_PACKAGE2)             // PACKAGE 2 (free 2032) // Limited2 DIST; Full X.FN menu; NO EIGEN; NO ELEC; SLOW FIN; IR PRINTING
-    #define OPTION_ELLIPTIC              // ✓ 13112 bytes // Without ELLIPTIC
-    #define OPTION_BESSEL                // ✓  4968 bytes // Without X.FN BESSEL
-    #define OPTION_ORTHO                 // ✓   656 bytes // Without X.FN ORTHO MENU
-    #define OPTION_DISTRIBUTIONS         // ✓     0 bytes // Without all distributions, i.e. , cauchy, chi, expo, logis, t, weibull
-    #define OPTION_DIST_NORMAL           // ✓  2000 bytes // Without (1) Norml, StdNrmal & LogNrml distributions
-    #define OPTION_DIST_2                // ✓  7136 bytes // Without (2) cauchy, chi, expo, logis, t, weibull
-            #undef  OPTION_DIST_1        // ✓  9624 bytes // Without (3) Poisson/Hyper/Binomial/Geometrical/f distributions
-            #undef  OPTION_DIST_3        // ✓  3280 bytes // Without (4) gev, Pareto, Uniform, Discr Uniform
+  #if defined(DMCP_PACKAGE2)             // PACKAGE 2 (free 4624 ☑) // Limited2 DIST; Full X.FN menu; NO EIGEN; NO ELEC; SLOW FIN; IR PRINTING
+    #define OPTION_ELLIPTIC              // ☑ 13192 bytes // Without ELLIPTIC
+    #define OPTION_BESSEL                // ☑  4984 bytes // Without X.FN BESSEL
+    #define OPTION_ORTHO                 // ☑   696 bytes // Without X.FN ORTHO MENU
+    #define OPTION_DISTRIBUTIONS         // ✓     0 bytes // Without the DIST menu top-level link; the subsets below carry the code
+    #define OPTION_DIST_NORMAL           // ☑  9264 bytes // Without (1) Norml, LgNrm, StdNorml: 12 items, submenus NORML STDNORML; base set, undefines DIST_B/C/D
+    #define OPTION_DIST_B                // ☑  7080 bytes // Without (2) Cauch, chi2, Expon, Weibl, Logis, t: 24 items, submenus CAUCH CHI2 EXPON WEIBL LOGIS T; +DIST_C
+            #undef  OPTION_DIST_C        // ✓  9624 bytes // Without (3) F, Binom, NBin, Hyper, Poiss, Geom: 24 items, submenus F BINOM HYPER POISS GEOM
+            #undef  OPTION_DIST_D        // ✓  3280 bytes // Without (4) GEV, Prto, Prto2, Unfm, DisU: 20 items, submenus GEV PARETO UNIFORM DISUNIFORM
             #undef  OPTION_TVM_FORMULAS  // ✓  2744 bytes // Use TVM analytical formulas where possible
             #undef  OPTION_TVM_NEWTON    // ✓  2032 bytes // Use TVM additional newton raphson in the brent solver for tvm where possible
             #undef  OPTION_ELEC          // ✓  6816 bytes // ELEC   see below
             #undef  OPTION_EIGEN         // ✓ 17440 bytes // Without EIGVAL, EIGVEC, M.QR, MSQRT
     #define OPTION_IR_PRINTING   // ✓ 10040 bytes // Remove IR printing for old hardware
-  #endif
+  #endif // DMCP_PACKAGE2
 
   #if defined(DMCP_PACKAGE3)             // PACKAGE 3 (free 3280) // Limited0 DIST, Stripped ELLIPSE X.FN menu; EIGEN; ELEC; FAST FIN; IR PRINTING
             #undef  OPTION_ELLIPTIC      // ✓ 13112 bytes // Without ELLIPTIC
-    #define  OPTION_BESSEL               // ✓  4968 bytes // Without X.FN BESSEL
-    #define  OPTION_ORTHO                // ✓   656 bytes // Without X.FN ORTHO MENU
-    #define OPTION_DISTRIBUTIONS         // ✓     0 bytes // Without all distributions, i.e. , cauchy, chi, expo, logis, t, weibull
-    #define OPTION_DIST_NORMAL           // ✓  2000 bytes // Without (1) Norml, StdNrmal & LogNrml distributions
-            #undef  OPTION_DIST_2        // ✓  7136 bytes // Without (2) cauchy, chi, expo, logis, t, weibull
-            #undef  OPTION_DIST_1        // ✓  9624 bytes // Without (3) Poisson/Hyper/Binomial/Geometrical/f distributions
-            #undef  OPTION_DIST_3        // ✓  3280 bytes // Without (4) gev, Pareto, Uniform, Discr Uniform
-    #define OPTION_TVM_FORMULAS          // ✓  2744 bytes // Use TVM analytical formulas where possible
-    #define OPTION_TVM_NEWTON            // ✓  2032 bytes // Use TVM additional newton raphson in the brent solver for tvm where possible
-    #define OPTION_ELEC                  // ✓  6816 bytes // ELEC   see below
-    #define OPTION_EIGEN                 // ✓ 17440 bytes // Without EIGVAL, EIGVEC, M.QR, MSQRT
+    #define OPTION_BESSEL               // ☑  5008 bytes // Without X.FN BESSEL
+    #define OPTION_ORTHO                // ☑   696 bytes // Without X.FN ORTHO MENU
+    #define OPTION_DISTRIBUTIONS         // ✓     0 bytes // Without the DIST menu top-level link; the subsets below carry the code
+    #define OPTION_DIST_NORMAL           // ☑  2200 bytes // Without (1) Norml, LgNrm, StdNorml: 12 items, submenus NORML STDNORML; base set, undefines DIST_B/C/D
+            #undef  OPTION_DIST_B        // ✓  7136 bytes // Without (2) Cauch, chi2, Expon, Weibl, Logis, t: 24 items, submenus CAUCH CHI2 EXPON WEIBL LOGIS T; +DIST_C
+            #undef  OPTION_DIST_C        // ✓  9624 bytes // Without (3) F, Binom, NBin, Hyper, Poiss, Geom: 24 items, submenus F BINOM HYPER POISS GEOM
+            #undef  OPTION_DIST_D        // ✓  3280 bytes // Without (4) GEV, Prto, Prto2, Unfm, DisU: 20 items, submenus GEV PARETO UNIFORM DISUNIFORM
+    #define OPTION_TVM_FORMULAS          // ☑  2744 bytes // Use TVM analytical formulas where possible
+    #define OPTION_TVM_NEWTON            // ☑  2088 bytes // Use TVM additional newton raphson in the brent solver for tvm where possible
+    #define OPTION_ELEC                  // ☑  6824 bytes // ELEC   see below
+    #define OPTION_EIGEN                 // ☑ 17464 bytes // Without EIGVAL, EIGVEC, M.QR, MSQRT
             #undef OPTION_IR_PRINTING           // ✓ 10040 bytes // Remove IR printing for old hardware
-  #endif
+  #endif // DMCP_PACKAGE3
             // ELEC VECT  FLASH cost   free   (pkg4, 720896 total)
             //  0    0          0     32692
             //  0    1      12952     19740   VECTOR only
@@ -236,17 +247,17 @@
             #undef  OPTION_ELLIPTIC      // ✓ 13112 bytes // Without ELLIPTIC
             #undef  OPTION_BESSEL        // ✓  4968 bytes // Without X.FN BESSEL
             #undef  OPTION_ORTHO         // ✓   656 bytes // Without X.FN ORTHO MENU
-            #undef  OPTION_DISTRIBUTIONS // ✓     0 bytes // Without all distributions, i.e. , cauchy, chi, expo, logis, t, weibull
-            #undef  OPTION_DIST_NORMAL   // ✓  2000 bytes // Without (1) Norml, StdNrmal & LogNrml distributions
-            #undef  OPTION_DIST_2        // ✓  7136 bytes // Without (2) cauchy, chi, expo, logis, t, weibull
-            #undef  OPTION_DIST_1        // ✓  9624 bytes // Without (3) Poisson/Hyper/Binomial/Geometrical/f distributions
-            #undef  OPTION_DIST_3        // ✓  3280 bytes // Without (4) gev, Pareto, Uniform, Discr Uniform
+            #undef  OPTION_DISTRIBUTIONS // ✓     0 bytes // Without the DIST menu top-level link; the subsets below carry the code
+            #undef  OPTION_DIST_NORMAL   // ✓  2000 bytes // Without (1) Norml, LgNrm, StdNorml: 12 items, submenus NORML STDNORML; base set, undefines DIST_B/C/D
+            #undef  OPTION_DIST_B        // ✓  7136 bytes // Without (2) Cauch, chi2, Expon, Weibl, Logis, t: 24 items, submenus CAUCH CHI2 EXPON WEIBL LOGIS T; +DIST_C
+            #undef  OPTION_DIST_C        // ✓  9624 bytes // Without (3) F, Binom, NBin, Hyper, Poiss, Geom: 24 items, submenus F BINOM HYPER POISS GEOM
+            #undef  OPTION_DIST_D        // ✓  3280 bytes // Without (4) GEV, Prto, Prto2, Unfm, DisU: 20 items, submenus GEV PARETO UNIFORM DISUNIFORM
             #undef  OPTION_TVM_FORMULAS  // ✓  2744 bytes // Use TVM analytical formulas where possible
             #undef  OPTION_TVM_NEWTON    // ✓  2032 bytes // Use TVM additional newton raphson in the brent solver for tvm where possible
             #undef  OPTION_ELEC          // ✓  6816 bytes // ELEC   6240 saving if VECTOR is not in; 2856 saving if VECTOR is in
             #undef  OPTION_EIGEN         // ✓ 17440 bytes // Without EIGVAL, EIGVEC, M.QR, MSQRT
     #define OPTION_IR_PRINTING           // ✓ 10040 bytes // Remove IR printing for old hardware
-  #endif
+  #endif // DMCP_PACKAGE4_NOOPT
 
 
   //Options common to all hardware packages 1-4
@@ -255,7 +266,8 @@
     #define OPTION_FLAGBROWSER           // ✓  2088 bytes // Without Flag Browsers
     #define OPTION_ASNBROWSER            // ✓  1936 bytes // Without Assign Browser
     #define OPTION_SHOW                  // ✓  6496 bytes // Without SHOW use VIEW
-    #define OPTION_SLV_ZETA_BETA         // ✓  5440 bytes // SLVC, SLVQ, ZETA, BETA
+    #define OPTION_ZETA_BETA             // ✓  5440 bytes // ZETA, BETA, LNBETA
+    #define OPTION_SLVQ_SLVC             // ?       bytes // SLVQ, SLVC quadratic and cubic roots
     #define OPTION_ASTRING               // ✓  1024 bytes // Without alpha string functions aMID aLEFT aRIGHT aTRIM aREV aLOWER aUPPER
     #define OPTION_PRIME                 // ✓ 31712 bytes // Without ISPRIME, NEXTPRIME (primality; undef also forces OPTION_FACTOR off)
     #define OPTION_FACTOR                // ✓  7120 bytes // Without FACTORS, M.FACT, EULPHI, SIGMA, NumTh menu (GMP factorisation; keeps primality)
@@ -274,6 +286,14 @@
             #undef  OPTION_EIGEN_159     // ✓  2568 bytes // C47 EINEN function is 159 digits internally; note both OPTION_SQUARE_159 & OPTION_CUBIC_159 used by OPTION_EIGEN_159
             #undef  OPTION_XFN_1000      // ✓  5224 bytes // XFN extended 1000 digit math Functionality
             #undef  OPTION_VECTOR        // ✓ 13672 bytes // Vector 12952 saving if ELEC is not in; 9568 saving if ELEC is in
+            #undef  OPTION_SLVP_POLY     // ✓  2024 bytes // SLVP general polynomial roots (companion matrix through the EIGEN QR solver)
+            #undef  OPTION_INFSUMS       // ?   400 bytes // Infinity sum with the early stop; the plain programmable sum and product stay
+            #undef  OPTION_ATEXT         // ✓   504 bytes // ATEXT: the string in a register, displayed from the PIXEL position
+            #undef  OPTION_ATEXT_FONTS   // ✓   592 bytes // GRFNT, GRFNT#: the ATEXT font
+            #undef  OPTION_LP_DP_TIMING  // ✓   296 bytes // LP%, DP% long press and double press timing in percent
+            #undef  OPTION_STRUCTURED_PGM// ✓  5873 bytes // The DM42 can include STRUCT at 10 nesting levels, 4 FOR loops, and 10 IF, 10 DO and 10 REPEAT numbers
+            #undef  OPTION_ALGDEP        // ✓  3896 bytes // Without x->POLY, V->SUM=0 algebraic number identification
+            #undef  OPTION_MX_SHOW       // ✓  5408 bytes // Matrix SHOW off: 9 rows not 11, no rolled out [[...] [...]], vector on one line, 15 digits not 34, ALL not user format, no per line SIG
     #define OPTION_TVM_AMORT             // ✓  1648 bytes // Use additional AMORT in tvm
     #define OPTION_DATAFILE              // ✓  2112 bytes // Without register/variable .d47 export & import
 
@@ -284,6 +304,31 @@
 // OPTION_FACTOR (factorisation) requires OPTION_PRIME (it prime-tests its candidate factors): never leave FACTOR on without PRIME
 #if !defined(OPTION_PRIME)
   #undef OPTION_FACTOR
+#endif
+
+// OPTION_ATEXT_FONTS (GRFNT) selects the font ATEXT displays with, and is undefined without OPTION_ATEXT
+#if !defined(OPTION_ATEXT)
+  #undef OPTION_ATEXT_FONTS
+#endif // !OPTION_ATEXT
+
+// OPTION_SLVP_POLY (polynomial roots) requires OPTION_EIGEN (it feeds the companion matrix to the QR eigensolver): never leave SLVP on without EIGEN
+// OPTION_EIGEN_159 is the eigen 159 digit path: without EIGEN its only callers go, leaving solveQuadraticEquation159 and solveCubicEquation159 in flash unused
+#if !defined(OPTION_EIGEN)
+  #undef OPTION_SLVP_POLY
+  #undef OPTION_EIGEN_159
+#endif
+
+// OPTION_DIST_C requires OPTION_DIST_B: its discrete distributions take their argument check, checkRegisterNoFP, from chi2.c
+#if !defined(OPTION_DIST_B)
+  #undef OPTION_DIST_C
+#endif
+
+// OPTION_DIST_NORMAL is the base set: without it there are no distributions at all. DIST_B and DIST_C also need it in code, since poisson, f, chi2 and t
+// start their quantile solvers from WP34S_qf_q_est in normal.c; DIST_D has no such call and is undefined here as a product rule, not a code dependency.
+#if !defined(OPTION_DIST_NORMAL)
+  #undef OPTION_DIST_C
+  #undef OPTION_DIST_B
+  #undef OPTION_DIST_D
 #endif
 
 
@@ -308,6 +353,11 @@
 
   #define    REFRESH_ON_SCREEN_MONITOR  //refresh debug on actual screen. Shows the refresh source number. Works on hardware and sim.
   #undef     REFRESH_ON_SCREEN_MONITOR
+
+  #define    CACHE_DEBUG                //Trace 3D vector trig cache
+  #undef     CACHE_DEBUG
+  #define    CACHE_VERIFY               //Recompute every trig-cache hit and abort on any mismatch (proves the key is complete)
+  #undef     CACHE_VERIFY
 
   #define    DM42_KEYCLICK              //Add a 1 ms click after key presses and releases, for scope syncing
   #undef     DM42_KEYCLICK
@@ -560,7 +610,7 @@
 // ERROR_NESTING_TOO_DEEP instead of overflowing the C stack. One level each way: the DM42's measured stack use leaves it the least room, the DM42n has more, and the
 // simulator runs on a host stack. This gates on OLD_HW and NEW_HW, not on DMCP_BUILD, which both calculators define.
 #if defined(OLD_HW)
-  #define MAX_ENGINE_NESTING_DEPTH       2
+  #define MAX_ENGINE_NESTING_DEPTH       1
 #elif defined(NEW_HW)
   #define MAX_ENGINE_NESTING_DEPTH       3
 #else // !OLD_HW && !NEW_HW
@@ -574,6 +624,8 @@
 #else // !OLD_HW
   #define PLOT_NESTING_ALLOWED           1
 #endif // OLD_HW
+#define STACK_WATERMARK                    // stack high-water mark into the named variables STCKGO, STCKSPN, STCKHI, STCKST, STCKHWM and STCKSPU; see memory.c
+#undef  STACK_WATERMARK
 #define ENABLE_COMPLEXSOLVER_FILE_OUTPUT 0 // 1 for PRINTXY to be done for the complex solver for every iteration; 2 to print the RPN function; Corrupts Reg_K
 #define INTEGRATION_TWO_STAGE_EXIT         // If set allows a level to complete before exiting the integrator
 #undef  INTEGRATION_TWO_STAGE_EXIT
@@ -615,6 +667,7 @@
   #undef FULLUPDATE
   #undef BUFFER_CLICK_DETECTION
   #undef JMSHOWCODES_KB3
+  #undef STACK_WATERMARK
 
   #undef  VERBOSE_LEVEL
   #define VERBOSE_LEVEL -1
@@ -782,7 +835,15 @@
 #define ERROR_NO_STRING_IN_ALPHA_REGISTER         64
 #define ERROR_NO_EQUATION_DEFINED                 65
 #define ERROR_NESTING_TOO_DEEP                    66
-#define LAST_ERROR_MESSAGE                        66
+#define ERROR_IF_WHILE_CONDITION_MISSING          67
+#define ERROR_NOT_AVAILABLE_HERE                  68
+#define ERROR_STRUCTURE_NOT_NUMBERED              69
+#define ERROR_STRUCTURE_INVALID                   70
+#define ERROR_NEXT_NOT_FOUND                      71
+#define ERROR_NEXT_WITHOUT_FOR                    72
+#define ERROR_INVALID_COUNTER_REGISTER            73
+#define ERROR_STEP_OF_ZERO                        74
+#define LAST_ERROR_MESSAGE                        74
 
 //Status output messages for time consuming tasks, to keep user informed
 #define LOADING_STATE_FILE                       100
@@ -979,8 +1040,11 @@
 #define FLAG_PDIFF                            0x806D
 #define FLAG_PSHADE                           0x806E //47
 #define FLAG_SBadm                            0x806F //48
+#define FLAG_AUTOVALID                        0x8070 //49
+#define FLAG_M_ALL                            0x8072 //50
+#define FLAG_PL_2L                            0x8073 //51
 
-#define NUMBER_OF_SYSTEM_FLAGS                 64+48 // We can have a maximum of 128 system flags
+#define NUMBER_OF_SYSTEM_FLAGS                 64+51 // We can have a maximum of 128 system flags
 
                                                      // only used as bit count for setting change detection
 #define SETTING_AMODE                         0x0080 // current angle mode
@@ -1196,7 +1260,7 @@
 #define VAR_NO_PPERONA 37
 #define VAR_NO_PMT     38
 #define VAR_NO_PV      39
-#define VAR_NO_GRAMOD  40
+#define VAR_NO_IP      40
 #define VAR_NO_UX      41
 #define VAR_NO_LX      42
 #define VAR_NO_CPERONA 43
@@ -1341,7 +1405,7 @@ enum REG_NUMBERS { // C program register codes
   RESERVED_VARIABLE_PPERONA,                             //2037
   RESERVED_VARIABLE_PMT,                                 //2038
   RESERVED_VARIABLE_PV,                                  //2039
-  RESERVED_VARIABLE_GRAMOD,                              //2040
+  RESERVED_VARIABLE_IP,                                  //2040
   RESERVED_VARIABLE_UX,                                  //2041
   RESERVED_VARIABLE_LX,                                  //2042
   RESERVED_VARIABLE_CPERONA,                             //2043
@@ -1486,6 +1550,7 @@ static inline uint8_t regCtoKS(const int16_t regC) {
 
 #define NUMBER_OF_DYNAMIC_SOFTMENUS               22
 #define SOFTMENU_HEIGHT                           23
+#define Y_POSITION_OF_MENU_TOP                   (SCREEN_HEIGHT - SOFTMENU_HEIGHT*3) // 171, first row of the three softkey rows, where fnMenuDump() and SNAPMENU start
 
 
 // Status bar updating mode
@@ -1509,7 +1574,11 @@ static inline uint8_t regCtoKS(const int16_t regC) {
 #define SBARUPD_Printer                         (getSystemFlag(FLAG_SBprn  ))
 #define SBARUPD_UserMode                        ( 1                         )
 #define SBARUPD_Battery                         ( 1                         )
-#define SBARUPD_BatVoltage                      (getSystemFlag(FLAG_SBbatV ))
+#if defined(BATTERYTEST)
+  #define SBARUPD_BatVoltage                    ( 1                         )  // RNG nnnn drives the gauge in the simulator without SBbatV
+#else // !BATTERYTEST
+  #define SBARUPD_BatVoltage                    (getSystemFlag(FLAG_SBbatV ))
+#endif // BATTERYTEST
 #define SBAR_SHIFT                              (getSystemFlag(FLAG_SBshfR ))
 
 
@@ -1586,6 +1655,11 @@ static inline uint8_t regCtoKS(const int16_t regC) {
 
 #define NUMBER_OF_DISPLAY_REAL_CONTEXT_DIGITS     ((displayFormat == DF_ALL || getSystemFlag(FLAG_2TO10)) ? NUMBER_OF_DISPLAY_DIGITS + 1 : displayFormatDigits + 2) //used for time consuming functions, divides, etc.
 #define NUMBER_OF_DISPLAY_DIGITS                  20
+// rect->polar compute precision for the (non-SHOW) polar stack display: 17
+// significant display figures + 2 Taylor guard digits. hypot/atan2 are well
+// conditioned, so this fixed width reproduces the display exactly for every
+// operand magnitude (MR !1615). polar_display_cov gates any narrowing of it.
+#define POLAR_DISPLAY_COMPUTE_DIGITS              (17 + 2)
 #define NUMBER_OF_DATA_TYPES_FOR_CALCULATIONS     10
 
 #if defined(DMCP_BUILD) && defined(OLD_HW) // The old HW has about 64Kb for user usable RAM
@@ -1886,13 +1960,23 @@ static inline uint8_t regCtoKS(const int16_t regC) {
 #define TI_ELLIPSE_M                             134
 #define TI_ELLIPSE_Theta                         135
 #define TI_PRINT_COMPLETE                        136
-#define TI_AMORT_BAL                             137
-#define TI_AMORT_PRN                             138
-#define TI_AMORT_INT                             139
-#define TI_AMORT_P1                              140
-#define TI_AMORT_P2                              141
-#define TI_DATA_LOADED                           142
-#define TI_DATA_SAVED                            143
+#define TI_AMORT_BAL                            137
+#define TI_AMORT_BAL2                            138
+#define TI_AMORT_PRN                             139
+#define TI_AMORT_INT                             140
+#define TI_AMORT_P1                              141
+#define TI_AMORT_P2                              142
+#define TI_DATA_LOADED                           143
+#define TI_DATA_SAVED                            144
+#define TI_DERIV_STEP                            145
+
+#define TI_ALGDEP_POLY                           147
+#define TI_ROUNDING_MODE                         148  // X prefixed
+#define TI_ROUNDING_MODE_ONLY                    149  // X line blanked
+#define TI_GRMOD                                 150  // X prefixed
+#define TI_GRFNT                                 151  // X prefixed
+#define TI_LPFCT                                 152  // X prefixed
+#define TI_DPFCT                                 153  // X prefixed
 
 #define SET_TI_TRUE_FALSE(condition)               do { temporaryInformation = TI_FALSE + (condition); } while(0) // TI_TRUE must be TI_FALSE + 1
 
@@ -1925,7 +2009,9 @@ static inline uint8_t regCtoKS(const int16_t regC) {
 #define CATALOG_ALLVARS                           20
 #define CATALOG_NUMBRS                            21
 #define CATALOG_FCNS_EIM                          22
-#define NUMBER_OF_CATALOGS                        23
+#define CATALOG_USRMENU                           23
+#define NUMBER_OF_CATALOGS                        24
+#define NUMBER_OF_RETAINED_PAGE_MENUS              2
 
 // String comparison type
 #define CMP_BINARY                                 0
@@ -2053,7 +2139,7 @@ static inline uint8_t regCtoKS(const int16_t regC) {
 #define SIGMA_YMAX   (statisticalSumsPointer + SUM_YMAX  ) // could be a real34. No, this must be old. SIGMA_** is a Real.
 
 #define MAX_NUMBER_OF_GLYPHS_IN_STRING           508 //WP=196: Change to 512 less 3, Also change error message 33, and AIM_BUFFER_LENGTH, and MAXLINES
-#define NUMBER_OF_GLYPH_ROWS                     268 //Used in the font browser application
+#define NUMBER_OF_GLYPH_ROWS                     291 //Used in the font browser application
 
 #define YY_OFF                                     2 // 2 is off and gets transferred to bit 15 (32768 + YY)
 #define YY_TRACKING                                1 // 1 gets transferred to bit 14 (16384 + YY)
@@ -2300,6 +2386,7 @@ static inline uint8_t regCtoKS(const int16_t regC) {
 
 #define RADIX34_MARK_CHAR                    (gapChar1Radix[0] == ',' || (gapChar1Radix[0] == STD_WCOMMA[0] && gapChar1Radix[1] == STD_WCOMMA[1]) ? ',' : '.') //map comma and wide comma to comma, and dot and period and wdot and wperiod to period
 #define RADIX34_MARK_STRING                  (gapChar1Radix)
+#define RADIX34_MARK_SUPSTRING               (gapChar1Radix[0] == ',' || (gapChar1Radix[0] == STD_WCOMMA[0] && gapChar1Radix[1] == STD_WCOMMA[1]) ? STD_SUP_COMMA : STD_SUP_DOT) //map to 2 SUP characters
 #define RADIX34_MARK_DEC_ITM                 (RADIX34_MARK_CHAR == '.' ? ITM_PERIOD : ITM_COMMA)
 #define RADIX34_MARK_NOT_DEC_ITM             (RADIX34_MARK_CHAR == '.' ? ITM_COMMA : ITM_PERIOD)
 
@@ -2405,7 +2492,8 @@ static inline uint8_t regCtoKS(const int16_t regC) {
 #define VECT_CR_yx  6
 #define VECT_CR_10  7
 #define VECT_CR_01  8
-#define M_CR_zyx    9
+#define VECT_CR_tzyx 9
+#define M_CR_zyx    10
 //#define VECT_yx_zyx 0x62
 
 #define V_D0        0
@@ -2466,11 +2554,16 @@ static inline uint8_t regCtoKS(const int16_t regC) {
 #define ignoreReturnedValue(function) (__extension__ ({ __typeof__ (function) __x = (function); (void) __x; }))
 
 #define TMP_STR_LENGTH         2560
+#define MAX_DYNMENU_SLOTS      (TMP_STR_LENGTH / 15)           // Names a dynamic menu can stage in tmpString, which lays each one out in a fixed 15-byte slot.
 #define WRITE_BUFFER_LEN       4096
 #define ERROR_MESSAGE_LENGTH    512
 #define DISPLAY_VALUE_LEN        80
 
-#define FILENAMELEN              40
+#if defined(PC_BUILD)
+  #define FILENAMELEN          1024                                     // sim: a scripted capture name may carry a path
+#else
+  #define FILENAMELEN            40                                     // hardware: DMCP DATA\ names, sized for RAM
+#endif
 
 //************************
 //* Macros for debugging *

@@ -59,11 +59,11 @@ TO_QSPI const uint16_t refreshStateFlags[] = {       //these flags need to updat
   FLAG_YMD, FLAG_DMY, FLAG_MDY, FLAG_TDM24, FLAG_CPXRES, FLAG_SPCRES,
   FLAG_CPXj, FLAG_POLAR, FLAG_LEAD0, FLAG_DENANY, FLAG_DENFIX, FLAG_SSIZE8,
   FLAG_MULTx, FLAG_ENGOVR, FLAG_ENDPMT, FLAG_HPRP, FLAG_MNUp1, FLAG_HPBASE,
-  FLAG_NUMLOCK, FLAG_CPXMULT, FLAG_ERPN, FLAG_CARRY, FLAG_OVERFLOW, FLAG_FRCYC,
+  FLAG_NUMLOCK, FLAG_CPXMULT, FLAG_ERPN, FLAG_CARRY, FLAG_OVERFLOW, FLAG_FRCYC, FLAG_M_ALL,
   FLAG_LARGELI, FLAG_alphaCAP, FLAG_2TO10, FLAG_AMORT_HP12C, FLAG_CPXPLOT, FLAG_IMPLOT, FLAG_SHOWX, FLAG_SHOWY,
   FLAG_PBOX, FLAG_PCURVE, FLAG_PCROS, FLAG_PPLUS, FLAG_PLINE, FLAG_SCALE,
   FLAG_VECT, FLAG_NVECT, FLAG_TOPHEX, FLAG_FGGR, FLAG_BOLD, FLAG_SIGZEROS,
-  FLAG_PRMS, FLAG_PINTG, FLAG_PDIFF, FLAG_PSHADE
+  FLAG_PRMS, FLAG_PINTG, FLAG_PDIFF, FLAG_PSHADE, FLAG_PL_2L, FLAG_AUTOVALID
 };
 
 TO_QSPI const uint16_t clearStatusBarFlags[] = {       //these flags need to clear the statusbar and start SB again
@@ -263,6 +263,8 @@ doInteractionFlags:
 
     default: break;
   }
+
+  updateShiftOnTline();                                // a status bar setting can have taken the room for the shift indicator, or given it back
 }
 
 void setSystemFlag(unsigned int sf) {
@@ -449,7 +451,7 @@ void fnSetFlag(uint16_t flag) {
       if(programRunStop == PGM_WAITING) {
         programRunStop = PGM_STOPPED;
       }
-      displayCalcErrorMessage(ERROR_WRITE_PROTECTED_SYSTEM_FLAG, ERR_REGISTER_LINE, REGISTER_X);
+      displayCalcErrorMessage(ERROR_WRITE_PROTECTED_SYSTEM_FLAG, ERR_REGISTER_LINE);
       #if (EXTRA_INFO_ON_CALC_ERROR == 1)
         sprintf(errorMessage, "protected system flag (%" PRIu16 ")!", (uint16_t)(flag & 0x3fff));
         moreInfoOnError("In function fnSetFlag:", "Tying to set a write", errorMessage, NULL);
@@ -520,7 +522,7 @@ void fnClearFlag(uint16_t flag) {
       if(programRunStop == PGM_WAITING) {
         programRunStop = PGM_STOPPED;
       }
-      displayCalcErrorMessage(ERROR_WRITE_PROTECTED_SYSTEM_FLAG, ERR_REGISTER_LINE, REGISTER_X);
+      displayCalcErrorMessage(ERROR_WRITE_PROTECTED_SYSTEM_FLAG, ERR_REGISTER_LINE);
       #if (EXTRA_INFO_ON_CALC_ERROR == 1)
         sprintf(errorMessage, "protected system flag (%" PRIu16 ")!", (uint16_t)(flag & 0x3fff));
         moreInfoOnError("In function fnClearFlag:", "Tying to clear a write", errorMessage, NULL);
@@ -592,7 +594,7 @@ void fnFlipFlag(uint16_t flag) {
       if(programRunStop == PGM_WAITING) {
         programRunStop = PGM_STOPPED;
       }
-      displayCalcErrorMessage(ERROR_WRITE_PROTECTED_SYSTEM_FLAG, ERR_REGISTER_LINE, REGISTER_X);
+      displayCalcErrorMessage(ERROR_WRITE_PROTECTED_SYSTEM_FLAG, ERR_REGISTER_LINE);
       #if (EXTRA_INFO_ON_CALC_ERROR == 1)
         sprintf(errorMessage, "protected system flag (%" PRIu16 ")!", (uint16_t)(flag & 0x3fff));
         moreInfoOnError("In function fnFlipFlag:", "Tying to flip a write", errorMessage, NULL);
@@ -763,6 +765,7 @@ TO_QSPI const uint16_t flipFlags[] = {                   // Flags that have HP42
   FLAG_CPXRES,
   FLAG_SPCRES,
   FLAG_ERPN,
+  FLAG_M_ALL,
   FLAG_CARRY,
   FLAG_OVERFLOW,
   FLAG_FRCYC,
@@ -783,6 +786,7 @@ TO_QSPI const uint16_t flipFlags[] = {                   // Flags that have HP42
   FLAG_PINTG,
   FLAG_PDIFF,
   FLAG_PSHADE,
+  FLAG_PL_2L,
   FLAG_TOPHEX,
   FLAG_BCD,
   FLAG_LARGELI,
@@ -792,7 +796,8 @@ TO_QSPI const uint16_t flipFlags[] = {                   // Flags that have HP42
   FLAG_SHFT_4s,
   FLAG_FGGR,
   FLAG_TRACE,
-  FLAG_NORM
+  FLAG_NORM,
+  FLAG_AUTOVALID
 };
 
 

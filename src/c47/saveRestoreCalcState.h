@@ -15,6 +15,8 @@
   #define manualSave 4
   #define stateSave  5
 
+  void     convertOldMenuNumbers(void);
+
   void     fnSave        (uint16_t unusedButMandatoryParameter);
   void     fnLoad        (uint16_t loadMode);
   void     fnSaveAuto    (uint16_t unusedButMandatoryParameter);
@@ -28,7 +30,6 @@
   int16_t  stringToInt16 (const char *str);
   int32_t  stringToInt32 (const char *str);
   int64_t  stringToInt64 (const char *str);
-  float    stringToFloat (const char *str);
 
   int32_t  toInt32 (const char *str);
 
@@ -49,6 +50,9 @@
   void     fnSaveLetteredRegisters(uint16_t unusedButMandatoryParameter);
   void     fnSaveNRegisters    (uint16_t N);
   void     fnSaveRegister      (uint16_t unusedButMandatoryParameter);
+  void     fnSaveGlobalFlags   (uint16_t N);
+  void     fnSaveLocalFlags    (uint16_t N);
+  void     fnSaveSystemFlags   (uint16_t unusedButMandatoryParameter);
   void     fnLoadRegisters     (uint16_t unusedButMandatoryParameter);
 
 

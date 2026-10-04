@@ -11,7 +11,7 @@
 
 // This is used for the backup.cfg simulator backup file
 // The variable backupVersion is used in the connection
-#define BACKUP_VERSION                     1017     // FLAG_SBadm
+#define BACKUP_VERSION                     1023     // retainedPageFirstItem[], the page each retained-page softmenu reopens on; lastCatalogPosition[] written as hexDump, every catalog; 1021 and 1022 are taken on FIN-12C, 1021 also on units/algebra
 /*
 1004     // Replace Norm_Key_00_VAR by the structure Norm_Key_00;
 1005     // 2024-09-06 Remove superfluous reporting when old cfg file items are not found in new files
@@ -22,6 +22,8 @@
 1010     // Change constant format in equation, adding a # prefix
 1011     // Added reserve variables UY, LY, UEST, LEST.
 1016     // Graph defaults changing from float to real
+1019     // 2026-08-16 Menu items renumbered into one block; 1017 and 1018 are taken on release branch 4.00a2
+1023     // 2026-09-11 retainedPageFirstItem[] added, the page each retained-page softmenu reopens on; lastCatalogPosition[] written as hexDump, every catalog; 1021 and 1022 are taken on FIN-12C, 1021 also on units/algebra
 */
 
 #define backupFileName (CALCMODEL == USER_C47 ? "backup.cfg" : "backupR47.cfg")
@@ -289,12 +291,18 @@ static void convertOldMatrixHeaderToNewMatrixHeader(calcRegister_t regist) {
     saveStateValue(oldTime,                         sizeof(oldTime),                                             "oldTime",                        "hexDump");
     saveStateValue(dateTimeString,                  sizeof(dateTimeString),                                      "dateTimeString",                 "hexDump");
     saveStateValue(softmenuStack,                   sizeof(softmenuStack),                                       "softmenuStack",                  "hexDump");
+    #if defined(OPTION_STRUCTURED_PGM)
+    saveStateValue(forLoopTable,                    sizeof(forLoopTable),                                        "forLoopTable",                   "hexDump");
+    #endif // OPTION_STRUCTURED_PGM
     saveStateValue(globalRegister,                  sizeof(registerHeader_t) * NUMBER_OF_GLOBAL_REGISTERS,       "globalRegister",                 "hexDump");
     saveStateValue(kbd_usr,                         sizeof(kbd_usr),                                             "kbd_usr",                        "hexDump");
     saveStateValue(userMenuItems,                   sizeof(userMenuItems),                                       "userMenuItems",                  "hexDump");
     saveStateValue(userAlphaItems,                  sizeof(userAlphaItems),                                      "userAlphaItems",                 "hexDump");
     saveStateValue(lastTemp,                        sizeof(lastTemp),                                            "lastTemp",                       "hexDump");
     saveStateValue(lastStateFileOpened,             sizeof(lastStateFileOpened),                                 "lastStateFileOpened",            "hexDump");
+    saveStateValue(lastFolderData,                  sizeof(lastFolderData),                                      "lastFolderData",                 "hexDump");
+    saveStateValue(lastFolderState,                 sizeof(lastFolderState),                                     "lastFolderState",                "hexDump");
+    saveStateValue(lastFolderPrograms,              sizeof(lastFolderPrograms),                                  "lastFolderPrograms",             "hexDump");
 
     saveStateValue(&lastI,                          sizeof(lastI),                                               "lastI",                          "int16");
     saveStateValue(&lastJ,                          sizeof(lastJ),                                               "lastJ",                          "int16");
@@ -381,7 +389,8 @@ static void convertOldMatrixHeaderToNewMatrixHeader(calcRegister_t regist) {
     saveStateValue(&c47MemInBlocks,                 sizeof(c47MemInBlocks),                                      "c47MemInBlocks",                 "uint64");
     saveStateValue(&gmpMemInBytes,                  sizeof(gmpMemInBytes),                                       "gmpMemInBytes",                  "uint64");
     saveStateValue(&catalog,                        sizeof(catalog),                                             "catalog",                        "int16");
-    saveStateValue(&lastCatalogPosition,            sizeof(lastCatalogPosition),                                 "lastCatalogPosition",            "int16");
+    saveStateValue(&lastCatalogPosition,            sizeof(lastCatalogPosition),                                 "lastCatalogPosition",            "hexDump");
+    saveStateValue(retainedPageFirstItem,           sizeof(retainedPageFirstItem),                               "retainedPageFirstItem",          "hexDump");
     saveStateValue(displayValueX,                   sizeof(displayValueX),                                       "displayValueX",                  "hexDump");
     saveStateValue(&pcg32_global,                   sizeof(pcg32_global),                                        "pcg32_global",                   "hexDump");
     saveStateValue(&exponentLimit,                  sizeof(exponentLimit),                                       "exponentLimit",                  "int16");
@@ -395,6 +404,7 @@ static void convertOldMatrixHeaderToNewMatrixHeader(calcRegister_t regist) {
     saveStateValue(&freeProgramBytes,               sizeof(freeProgramBytes),                                    "freeProgramBytes",               "uint16");
     saveStateValue(&firstDisplayedLocalStepNumber,  sizeof(firstDisplayedLocalStepNumber),                       "firstDisplayedLocalStepNumber",  "uint16");
     saveStateValue(&numberOfLabels,                 sizeof(numberOfLabels),                                      "numberOfLabels",                 "uint16");
+    saveStateValue(&numberOfStructureLabels,        sizeof(numberOfStructureLabels),                             "numberOfStructureLabels",        "uint16");
     saveStateValue(&numberOfPrograms,               sizeof(numberOfPrograms),                                    "numberOfPrograms",               "uint16");
     saveStateValue(&currentLocalStepNumber,         sizeof(currentLocalStepNumber),                              "currentLocalStepNumber",         "uint16");
     saveStateValue(&currentProgramNumber,           sizeof(currentProgramNumber),                                "currentProgramNumber",           "uint16");
@@ -413,8 +423,6 @@ static void convertOldMatrixHeaderToNewMatrixHeader(calcRegister_t regist) {
     saveStateValue(&lrChosenUndo,                   sizeof(lrChosenUndo),                                        "lrChosenUndo",                   "uint16");
     saveStateValue(&lastPlotMode,                   sizeof(lastPlotMode),                                        "lastPlotMode",                   "uint16");
     saveStateValue(&plotSelection,                  sizeof(plotSelection),                                       "plotSelection",                  "uint16");
-    saveStateValue(&graph_dx,                       sizeof(graph_dx),                                            "graph_dx",                       "double");
-    saveStateValue(&graph_dy,                       sizeof(graph_dy),                                            "graph_dy",                       "double");
     saveStateValue(&roundedTicks,                   sizeof(roundedTicks),                                        "roundedTicks",                   "bool");
     saveStateValue(&PLOT_AXIS,                      sizeof(PLOT_AXIS),                                           "PLOT_AXIS",                      "bool");
     saveStateValue(&PLOT_ZMY,                       sizeof(PLOT_ZMY),                                            "PLOT_ZMY",                       "int8");
@@ -435,6 +443,7 @@ static void convertOldMatrixHeaderToNewMatrixHeader(calcRegister_t regist) {
     saveStateValue(&currentViewRegister,            sizeof(currentViewRegister),                                 "currentViewRegister",            "uint16");
     saveStateValue(&currentSolverStatus,            sizeof(currentSolverStatus),                                 "currentSolverStatus",            "uint16");
     saveStateValue(&currentSolverProgram,           sizeof(currentSolverProgram),                                "currentSolverProgram",           "uint16");
+    saveStateValue(&currentDerivProgram,            sizeof(currentDerivProgram),                                 "currentDerivProgram",            "uint16");
     saveStateValue(&currentSolverVariable,          sizeof(currentSolverVariable),                               "currentSolverVariable",          "uint16");
     saveStateValue(&numberOfFormulae,               sizeof(numberOfFormulae),                                    "numberOfFormulae",               "uint16");
     saveStateValue(&currentFormula,                 sizeof(currentFormula),                                      "currentFormula",                 "uint16");
@@ -494,6 +503,8 @@ static void convertOldMatrixHeaderToNewMatrixHeader(calcRegister_t regist) {
     saveStateValue(&grpGroupingGr1LeftOverflow,     sizeof(grpGroupingGr1LeftOverflow),                          "grpGroupingGr1LeftOverflow",     "uint8");   //JM
     saveStateValue(&grpGroupingGr1Left,             sizeof(grpGroupingGr1Left),                                  "grpGroupingGr1Left",             "uint8");   //JM
     saveStateValue(&grpGroupingRight,               sizeof(grpGroupingRight),                                    "grpGroupingRight",               "uint8");   //JM
+    saveStateValue(&grpGroupingHex,                 sizeof(grpGroupingHex),                                      "grpGroupingHex",                 "uint8");
+    saveStateValue(&grpGroupingBin,                 sizeof(grpGroupingBin),                                      "grpGroupingBin",                 "uint8");
     saveStateValue(&firstDayOfWeek,                 sizeof(firstDayOfWeek),                                      "firstDayOfWeek",                 "uint8");
     saveStateValue(&firstWeekOfYearDay,             sizeof(firstWeekOfYearDay),                                  "firstWeekOfYearDay",             "uint8");
     saveStateValue(&dispBase,                       sizeof(dispBase),                                            "dispBase",                       "uint8");   //JM
@@ -562,6 +573,15 @@ static void convertOldMatrixHeaderToNewMatrixHeader(calcRegister_t regist) {
 
     saveStateValue(ram,                             TO_BYTES(RAM_SIZE_IN_BLOCKS),                                "ram",                            "hexDump");
 
+    saveStateValue(&graMod,                         sizeof(graMod),                                              "graMod",                         "uint8");
+    #if defined(OPTION_ATEXT_FONTS)
+      saveStateValue(&graFont,                        sizeof(graFont),                                             "graFont",                        "uint8");
+    #endif // OPTION_ATEXT_FONTS
+    saveStateValue(&longPressFactor,                sizeof(longPressFactor),                                     "longPressFactor",                "int16");
+    saveStateValue(&doublePressFactor,              sizeof(doublePressFactor),                                   "doublePressFactor",              "int16");
+
+    saveStateValue(&alphaRegister,                  sizeof(alphaRegister),                                       "alphaRegister",                  "uint16");
+
     // If you create a new parameter, proceed as following:
     //saveStateValue(&newParam,                       sizeof(newParam),                                            "newParam",                       "parameterType");
 
@@ -570,7 +590,7 @@ static void convertOldMatrixHeaderToNewMatrixHeader(calcRegister_t regist) {
   }
 
 
-  // A memory region count read from backup.cfg is how many entries of freeMemoryRegions or allocatedMemoryRegions freeList.c walks, so a count outside
+  // A memory region count read from backup.cfg is how many entries of freeMemoryRegions or allocatedMemoryRegions freeList.c reads, so a count outside
   // 0..ceiling cannot describe the file's own tables. Report it and let the caller refuse the file, as it already does for a wrong RAM size. This is a
   // coherence check, not the bound on the restore: those writes are bounded by the destination.
   static bool_t restoredRegionCountIsUsable(int32_t count, int32_t ceiling, const char *valueName) {
@@ -754,7 +774,7 @@ static void convertOldMatrixHeaderToNewMatrixHeader(calcRegister_t regist) {
 
   // Restore one c47Ptr - a block index into ram - together with the byte offset saveCalc() stored beside it where the field has one, and build the pointer from
   // the two integers. TO_PCMEMPTR() is ram + p and has no range of its own, so the range test here is what stops a p the file chose forming a pointer outside
-  // the pool, before scanLabelsAndPrograms() or the register walk is handed it.
+  // the pool, before scanLabelsAndPrograms() or the register restore is handed it.
   //
   // `current` seeds both numbers, so a field whose parameter the file omits keeps its own value. restoreStateValue() writes nothing when it finds no match, so
   // one scratch variable shared across the fields would hand an omitted field whichever pointer was restored before it.
@@ -911,6 +931,26 @@ static void convertOldMatrixHeaderToNewMatrixHeader(calcRegister_t regist) {
     numberOfAllocatedMemoryRegions = restoredAllocatedRegions;
 
     restoreStateValue(ram,                             TO_BYTES(RAM_SIZE_IN_BLOCKS),                                "ram",                            "hexDump");
+
+    graMod = 0;
+    if(backupVersion >= 1020) {
+      restoreStateValue(&graMod,                         sizeof(graMod),                                              "graMod",                         "uint8");
+    }
+    else { // pre-1020 backups: GRAMOD as a long integer reserved variable in the ram image, take its value over, convert, then clear
+      strLgIntHeader_t *ptr = TO_PCMEMPTR(36);
+      uint32_t oldGramod = *(uint32_t *)(ptr + 1);
+      graMod = (oldGramod <= 3) ? oldGramod : 0;
+      memset(TO_PCMEMPTR(36), 0, REAL34_SIZE_IN_BYTES);
+      real34SetZero(REGISTER_REAL34_DATA(RESERVED_VARIABLE_IP));     // Old GRAMOD slot now is i%: give it a real zero, then derive it from the restored I%/a
+      tvmSyncIp(RESERVED_VARIABLE_IPONA);
+    }
+    #if defined(OPTION_ATEXT_FONTS)
+      graFont = 20;
+      restoreStateValue(&graFont,                        sizeof(graFont),                                             "graFont",                        "uint8"); // a file without the key leaves 20, the standard font
+      graFontCheck();
+    #endif // OPTION_ATEXT_FONTS
+    restoreStateValue(&longPressFactor,                sizeof(longPressFactor),                                     "longPressFactor",                "int16"); // a file without the key leaves 0, factor 1
+    restoreStateValue(&doublePressFactor,              sizeof(doublePressFactor),                                   "doublePressFactor",              "int16");
     // The size argument is what stops the reader writing off the end, so it is the room the destination has, the way every other call here passes a sizeof().
     // These writes cannot leave their table whatever count the file carries.
     restoreStateValue(freeMemoryRegions,               sizeof(*freeMemoryRegions) * MAX_FREE_REGIONS,               "freeMemoryRegions",              "hexDump"); // as config.c allocates it
@@ -935,7 +975,7 @@ static void convertOldMatrixHeaderToNewMatrixHeader(calcRegister_t regist) {
     currentStep                 = restoredPoolPointer(currentStep,                 "currentStep",                 "currentStepOffset",          &poolPointersInRange);
 
     // Every field above is restored before this is tested, so one file reports every pointer it got wrong rather than only the first. A file that describes
-    // pointers into some other pool is refused: nothing here can repair it, and the next thing to run is scanLabelsAndPrograms() walking program memory
+    // pointers into some other pool is refused: nothing here can repair it, and the next thing to run is scanLabelsAndPrograms() reading program memory
     // through exactly these pointers.
     //
     // Unlike the region-count check above, this one cannot simply return. By here ram holds the file's bytes, the region counts are the file's, every pointer
@@ -957,12 +997,19 @@ static void convertOldMatrixHeaderToNewMatrixHeader(calcRegister_t regist) {
     restoreStateValue(oldTime,                         sizeof(oldTime),                                             "oldTime",                        "hexDump");
     restoreStateValue(dateTimeString,                  sizeof(dateTimeString),                                      "dateTimeString",                 "hexDump");
     restoreStateValue(softmenuStack,                   sizeof(softmenuStack),                                       "softmenuStack",                  "hexDump");
+    #if defined(OPTION_STRUCTURED_PGM)
+    forClearLoops(); // a file without the keyword below then leaves no loop running
+    restoreStateValue(forLoopTable,                    sizeof(forLoopTable),                                        "forLoopTable",                   "hexDump");
+    #endif // OPTION_STRUCTURED_PGM
     restoreStateValue(globalRegister,                  sizeof(registerHeader_t) * NUMBER_OF_GLOBAL_REGISTERS,       "globalRegister",                 "hexDump");
     restoreStateValue(kbd_usr,                         sizeof(kbd_usr),                                             "kbd_usr",                        "hexDump");
     restoreStateValue(userMenuItems,                   sizeof(userMenuItems),                                       "userMenuItems",                  "hexDump");
     restoreStateValue(userAlphaItems,                  sizeof(userAlphaItems),                                      "userAlphaItems",                 "hexDump");
     restoreStateValue(lastTemp,                        sizeof(lastTemp),                                            "lastTemp",                       "hexDump");
     restoreStateValue(lastStateFileOpened,             sizeof(lastStateFileOpened),                                 "lastStateFileOpened",            "hexDump");
+    restoreStateValue(lastFolderData,                  sizeof(lastFolderData),                                      "lastFolderData",                 "hexDump");
+    restoreStateValue(lastFolderState,                 sizeof(lastFolderState),                                     "lastFolderState",                "hexDump");
+    restoreStateValue(lastFolderPrograms,              sizeof(lastFolderPrograms),                                  "lastFolderPrograms",             "hexDump");
 
     lastI = 0;
     lastJ = 0;
@@ -1061,9 +1108,13 @@ static void convertOldMatrixHeaderToNewMatrixHeader(calcRegister_t regist) {
       restoreStateValue(&lastCatalogPosition,            sizeof(lastCatalogPosition) - 4,                             "lastCatalogPosition",            "int16");
       lastCatalogPosition[22 /* MNU_FNCS_EIM */]  = 0;
     }
-    else {
+    else if(backupVersion < 1023) {                                               // int16 wrote element 0 only
       restoreStateValue(&lastCatalogPosition,            sizeof(lastCatalogPosition),                                 "lastCatalogPosition",            "int16");
     }
+    else {
+      restoreStateValue(&lastCatalogPosition,            sizeof(lastCatalogPosition),                                 "lastCatalogPosition",            "hexDump");
+    }
+    restoreStateValue(retainedPageFirstItem,           sizeof(retainedPageFirstItem),                               "retainedPageFirstItem",          "hexDump");
     restoreStateValue(displayValueX,                   sizeof(displayValueX),                                       "displayValueX",                  "hexDump");
     restoreStateValue(&pcg32_global,                   sizeof(pcg32_global),                                        "pcg32_global",                   "hexDump");
     restoreStateValue(&exponentLimit,                  sizeof(exponentLimit),                                       "exponentLimit",                  "int16");
@@ -1079,6 +1130,7 @@ static void convertOldMatrixHeaderToNewMatrixHeader(calcRegister_t regist) {
     restoreStateValue(&freeProgramBytes,               sizeof(freeProgramBytes),                                    "freeProgramBytes",               "uint16");
     restoreStateValue(&firstDisplayedLocalStepNumber,  sizeof(firstDisplayedLocalStepNumber),                       "firstDisplayedLocalStepNumber",  "uint16");
     restoreStateValue(&numberOfLabels,                 sizeof(numberOfLabels),                                      "numberOfLabels",                 "uint16");
+    restoreStateValue(&numberOfStructureLabels,        sizeof(numberOfStructureLabels),                             "numberOfStructureLabels",        "uint16");
     restoreStateValue(&numberOfPrograms,               sizeof(numberOfPrograms),                                    "numberOfPrograms",               "uint16");
     restoreStateValue(&currentLocalStepNumber,         sizeof(currentLocalStepNumber),                              "currentLocalStepNumber",         "uint16");
     restoreStateValue(&currentProgramNumber,           sizeof(currentProgramNumber),                                "currentProgramNumber",           "uint16");
@@ -1103,8 +1155,6 @@ static void convertOldMatrixHeaderToNewMatrixHeader(calcRegister_t regist) {
     restoreStateValue(&PLOT_ZOOM,                      sizeof(PLOT_ZOOM),                                           "PLOT_ZOOM",                      "uint8");
     restoreStateValue(&plotmode,                       sizeof(plotmode),                                            "plotmode",                       "int8");
     if(backupVersion >= 1016) {
-      restoreStateValue(&graph_dx,                     sizeof(graph_dx),                                            "graph_dx",                       "double");
-      restoreStateValue(&graph_dy,                     sizeof(graph_dy),                                            "graph_dy",                       "double");
       restoreStateValue(&tick_int_x,                   sizeof(tick_int_x),                                          "tick_int_x",                     "double");
       restoreStateValue(&tick_int_y,                   sizeof(tick_int_y),                                          "tick_int_y",                     "double");
       restoreStateValue(x_min,                         REAL_SIZE_IN_BYTES(34),                                      "x_min",                          "real");
@@ -1113,8 +1163,6 @@ static void convertOldMatrixHeaderToNewMatrixHeader(calcRegister_t regist) {
       restoreStateValue(y_max,                         REAL_SIZE_IN_BYTES(34),                                      "y_max",                          "real");
     }
     else { //pre-1016 backups stored the graph settings as float: convert each once; the next save writes the new types
-      migrateFloatValue(&graph_dx,                     "graph_dx",                       "double");
-      migrateFloatValue(&graph_dy,                     "graph_dy",                       "double");
       migrateFloatValue(&tick_int_x,                   "tick_int_x",                     "double");
       migrateFloatValue(&tick_int_y,                   "tick_int_y",                     "double");
       migrateFloatValue(x_min,                         "x_min",                          "real");
@@ -1131,6 +1179,7 @@ static void convertOldMatrixHeaderToNewMatrixHeader(calcRegister_t regist) {
     restoreStateValue(&currentViewRegister,            sizeof(currentViewRegister),                                 "currentViewRegister",            "uint16");
     restoreStateValue(&currentSolverStatus,            sizeof(currentSolverStatus),                                 "currentSolverStatus",            "uint16");
     restoreStateValue(&currentSolverProgram,           sizeof(currentSolverProgram),                                "currentSolverProgram",           "uint16");
+    restoreStateValue(&currentDerivProgram,            sizeof(currentDerivProgram),                                 "currentDerivProgram",            "uint16");
     restoreStateValue(&currentSolverVariable,          sizeof(currentSolverVariable),                               "currentSolverVariable",          "uint16");
     restoreStateValue(&numberOfFormulae,               sizeof(numberOfFormulae),                                    "numberOfFormulae",               "uint16");
     restoreStateValue(&currentFormula,                 sizeof(currentFormula),                                      "currentFormula",                 "uint16");
@@ -1197,6 +1246,7 @@ static void convertOldMatrixHeaderToNewMatrixHeader(calcRegister_t regist) {
     restoreStateValue(&Norm_Key_00.funcParam,          sizeof(Norm_Key_00.funcParam),                               "Norm_Key_00.funcParam",          "hexDump");
     restoreStateValue(&Norm_Key_00.used,               sizeof(Norm_Key_00.used),                                    "Norm_Key_00.used",               "bool");
     restoreStateValue(&Input_Default,                  sizeof(Input_Default),                                       "Input_Default",                  "uint8");
+    set_def_Input_Default();
     IrFractionsCurrentStatus = CF_NORMAL;
     restoreStateValue(&T_cursorPos,                    sizeof(T_cursorPos),                                         "T_cursorPos",                    "int16");   //JM ^^
     restoreStateValue(&multiEdLines,                   sizeof(multiEdLines),                                        "multiEdLines",                   "uint8");   //JM ^^
@@ -1235,6 +1285,9 @@ static void convertOldMatrixHeaderToNewMatrixHeader(calcRegister_t regist) {
     restoreStateValue(&grpGroupingGr1LeftOverflow,     sizeof(grpGroupingGr1LeftOverflow),                          "grpGroupingGr1LeftOverflow",     "uint8");   //JM
     restoreStateValue(&grpGroupingGr1Left,             sizeof(grpGroupingGr1Left),                                  "grpGroupingGr1Left",             "uint8");   //JM
     restoreStateValue(&grpGroupingRight,               sizeof(grpGroupingRight),                                    "grpGroupingRight",               "uint8");   //JM
+    restoreStateValue(&grpGroupingHex,                 sizeof(grpGroupingHex),                                      "grpGroupingHex",                 "uint8");
+    restoreStateValue(&grpGroupingBin,                 sizeof(grpGroupingBin),                                      "grpGroupingBin",                 "uint8");
+    grpGroupingHexBinDefault();
     restoreStateValue(&firstDayOfWeek,                 sizeof(firstDayOfWeek),                                      "firstDayOfWeek",                 "uint8");
     restoreStateValue(&firstWeekOfYearDay,             sizeof(firstWeekOfYearDay),                                  "firstWeekOfYearDay",             "uint8");
     dispBase = 0;
@@ -1251,6 +1304,7 @@ static void convertOldMatrixHeaderToNewMatrixHeader(calcRegister_t regist) {
     printerState.delay = getLineDelay();
     restoreStateValue(&printerState.delay,             sizeof(printerState.delay),                                  "printerState.delay",             "uint16");  //DL
     restoreStateValue(&programmableMenu,               sizeof(programmableMenu),                                    "programmableMenu",               "hexDump");
+    restoreStateValue(&alphaRegister,                  sizeof(alphaRegister),                                       "alphaRegister",                  "uint16");  //DL
 
     if(backupVersion < 1014) {
       setLongPressFg(calcModel, -MNU_HOME);
@@ -1260,6 +1314,15 @@ static void convertOldMatrixHeaderToNewMatrixHeader(calcRegister_t regist) {
     }
     if(backupVersion < 1017) {
       setSystemFlag(FLAG_SBadm); //the angular mode annunciator is on per default
+    }
+    if(backupVersion < 1018) {
+      setSystemFlag(FLAG_M_ALL); // inclusive of this version, set the M.ALL
+      setSystemFlag(FLAG_AUTOVALID);
+    }
+    if(backupVersion < 1019) {                                                   // menu items renumbered into one block: move the stored menu links
+      convertOldMenuNumbers();
+      lastFunc = ITM_NOP;                                                        // lastFunc and param cleared when the menu items replaced during upgrade
+      lastParam = NOPARAM;
     }
     // Ensure valid relations between FLAG_FRACT, FLAG_IRFRAC and FLAG_IRFRQ
     if(getSystemFlag(FLAG_FRACT)) {
@@ -1470,6 +1533,14 @@ static void convertOldMatrixHeaderToNewMatrixHeader(calcRegister_t regist) {
       temporaryInformation = TI_NO_INFO;
     }
 
+    // Prior 0's occur in older cfg files. This repairs them to 1, without having a file version check
+    if(currentLocalStepNumber == 0) {
+      currentLocalStepNumber = 1;
+    }
+    if(currentProgramNumber == 0) {
+      currentProgramNumber = 1;
+    }
+
     scanLabelsAndPrograms();
     defineCurrentProgramFromGlobalStepNumber(currentLocalStepNumber + abs(programList[currentProgramNumber - 1].step) - 1);
     defineCurrentStep();
@@ -1536,5 +1607,8 @@ static void convertOldMatrixHeaderToNewMatrixHeader(calcRegister_t regist) {
     updateMatrixHeightCache();
     screenUpdatingMode = SCRUPD_AUTO;
     refreshScreen(93);
+    if(temporaryInformation == TI_SHOWNOTHING) {   // a SHOW page is painted once and nothing holds it, so the restore paints it again, on the register it was on
+      fnC47Show(ITM_NOP);
+    }
   }
 #endif // PC_BUILD

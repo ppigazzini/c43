@@ -31,7 +31,7 @@
     #define PRIu8 "u"
     #undef PRIi8
     #define PRIi8 "i"
-  #endif // DMCP_BUILD && OLD_HW
+  #endif // DMCP_BUILD
 
   #if !defined(GENERATE_CATALOGS) && !defined(GENERATE_CONSTANTS) && !defined(GENERATE_TESTPGMS)
     #include <gmp.h>
@@ -48,8 +48,6 @@
       #endif
 
     #endif // PC_BUILD
-
-    #include <locale.h>
 
     #if defined(DMCP_BUILD)
       #define DBG_PRINT
@@ -218,6 +216,7 @@
     extern uint32_t             deadKey;
     extern bool_t               testDeadKeys;
     extern bool_t               swapCtrlCode;
+    extern bool_t               snapKeepShift;
     extern bool_t               calcLandscape;
     extern bool_t               calcAutoLandscapePortrait;
     extern GtkWidget           *screen;
@@ -231,6 +230,7 @@
 
   extern bool_t                headlessMode;
   extern bool_t                snapSkipRefresh;
+  extern bool_t                screenHoldsDrawnPixels;   // CLLCD, PIXEL, POINT or AGRAPH painted the screen and no refresh has repainted over it since
   extern bool_t                loadTestPrograms;
   extern bool_t                loadTestData;
 
@@ -309,6 +309,7 @@
   extern bool_t                 programListEnd;
   extern bool_t                 pemCursorIsZerothStep;
   extern bool_t                 skippedStackLines;
+  extern bool_t                 bulkAssign;
   extern bool_t                 iterations;
   extern bool_t                 explicitTaylorIterVisibilitySelection;
 
@@ -318,6 +319,7 @@
   extern bool_t                 solverEstimatesUsed;
   extern bool_t                 graphAccActive;
   extern bool_t                 updateOldConstants;
+  extern bool_t                 eqnDrawLhsOnly;
 
 
   extern realContext_t          ctxtReal4;    //   Limited digits: used for high speed internal calcs
@@ -416,6 +418,8 @@
   extern uint8_t                grpGroupingGr1LeftOverflow;
   extern uint8_t                grpGroupingGr1Left;
   extern uint8_t                grpGroupingRight;
+  extern uint8_t                grpGroupingHex;
+  extern uint8_t                grpGroupingBin;
   extern uint8_t                roundingMode;
   extern uint8_t                calcMode;
   extern uint8_t                nextChar;
@@ -456,6 +460,7 @@
   extern int16_t                rbrRegister;
   extern int16_t                catalog;
   extern int16_t                lastCatalogPosition[NUMBER_OF_CATALOGS];
+  extern int16_t                retainedPageFirstItem[NUMBER_OF_RETAINED_PAGE_MENUS];
   extern int16_t                lastKeyItemDetermined;
   extern bool_t                 lastUserMode;                 //used in btnReleased and btnFnReleased
   extern int16_t                lastItem;                     //used in btnReleased, for CM_ASN_BROWSER and SHOW/SCREENDUMP
@@ -488,6 +493,10 @@
   extern int16_t                lastT_cursorPos;
   extern int16_t                displayAIMbufferoffset;       //JMCURSOR
   extern uint16_t               showRegis;                    //JMSHOW
+  #if defined(OPTION_MX_SHOW)
+    extern uint8_t              showMatrixUserDisplayFormat;  // the user format, stashed for SHOW
+    extern uint8_t              showMatrixUserDisplayFormatDigits;
+  #endif // OPTION_MX_SHOW
   extern uint8_t                overrideShowBottomLine;
   extern int16_t                ListXYposition;               //JM
   extern uint8_t                DRG_Cycling;                  //JM
@@ -495,7 +504,6 @@
   extern int16_t                JM_auto_doublepress_autodrop_enabled;  //JM TIMER CLRDROP //drop
   extern int16_t                JM_auto_longpress_enabled;    //JM TIMER CLRDROP //clstk
   extern uint8_t                JM_SHIFT_HOME_TIMER1;         //Local to keyboard.c, but defined here
-  extern bool_t                 ULFL, ULGL;                   //JM Underline
   extern int16_t                FN_key_pressed, FN_key_pressed_last; //JM LONGPRESS FN
   extern bool_t                 FN_timeouts_in_progress;      //JM LONGPRESS FN
   extern bool_t                 Shft_timeouts;                //JM SHIFT NEW FN
@@ -522,6 +530,7 @@
   extern uint16_t               freeProgramBytes;
   extern uint16_t               firstDisplayedLocalStepNumber;
   extern uint16_t               numberOfLabels;
+  extern uint16_t               numberOfStructureLabels;
   extern uint16_t               numberOfPrograms;
   extern uint16_t               numberOfNamedVariables;
   extern uint16_t               currentLocalStepNumber;
@@ -537,6 +546,7 @@
   extern uint16_t               currentViewRegister;
   extern uint16_t               currentSolverStatus;
   extern uint16_t               currentSolverProgram;
+  extern uint16_t               currentDerivProgram;             // PGMDRV, the derivative's own program, so a derivative does not repoint what SOLVE, INT and PLOT run
   extern uint16_t               currentSolverVariable;
   extern uint16_t               currentSolverNestingDepth;
   extern uint16_t               engineNestingDepth;              // PLOT, INT and SOLVE combined, capped at MAX_ENGINE_NESTING_DEPTH; PLOT only at level 1
@@ -564,6 +574,10 @@
 
   extern uint32_t               firstGregorianDay;
   extern uint32_t               denMax;
+  extern uint8_t                graMod;
+  extern uint8_t                graFont;
+  extern int16_t                longPressFactor;               // LPFCT minus 1, times 10000
+  extern int16_t                doublePressFactor;             // DPFCT minus 1, times 10000
   extern uint32_t               lastDenominator;
   extern uint32_t               lastIntegerBase;
   extern uint32_t               decodedIntegerBase;
@@ -573,8 +587,6 @@
   extern uint32_t               timerValue;
   extern uint32_t               timerStartTime;
   extern uint32_t               timerTotalTime;
-  extern uint32_t               pointerOfFlashPgmLibrary;
-  extern uint32_t               sizeOfFlashPgmLibrary;
 
   extern uint64_t               shortIntegerMask;
   extern uint64_t               shortIntegerSignBit;
@@ -612,6 +624,12 @@
   #define stateFileNameVarLength 20
   extern  char                  lastStateFileOpened[stateFileNameVarLength+12];
   extern  char                  fileNameSelected[stateFileNameVarLength];
+
+  #if defined(PC_BUILD)
+    extern char                 lastFolderData[C47_PATH_MAX];                    // folder the file chooser was left in, one per group of disk functions, saved in backup.cfg
+    extern char                 lastFolderState[C47_PATH_MAX];                   // empty means the group has no folder yet, so the chooser opens on the default folder
+    extern char                 lastFolderPrograms[C47_PATH_MAX];
+  #endif // PC_BUILD
 
   extern char                   filename_csv[FILENAMELEN]; //JMMAX                //JM_CSV
   extern uint32_t               mem__32;                                          //JM_CSV

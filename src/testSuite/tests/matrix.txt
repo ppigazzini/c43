@@ -1009,9 +1009,9 @@ Out: EC=0 FL_CPXRES=1 FL_ASLIFT=1 RL=ReMa:"M14,14[1,0,0,0,0,0,0,0,0,0,0,0,0,0,-1
 ;  ▐▌▝█▖▐▙   ▐▌   ▐▌ ▐▌▐▌ ▐▌
 ;  ▐▌ ▐▌ █▄▄▌▐▙▄▄▖▝█▄█▘ █▄█
 ;  ▝▘ ▝▀  ▀▀ ▝▀▀▀▘ ▝▀▘  ▝▀▘                                                        https://patorjk.com/software/taag/#p=display&f=Small+Mono+12&t=RCL60&x=none&v=4&h=0&w=80&we=false
-TIMER: DISABLED NO CONVERGE OSCILLATES 033 RCL60 TEST CASE 20: 5×5 integer in, complex out, companion matrix (100, -300, 200, -100, 10 coefficients) -- Not working in algo. Disabled test to pass testSuite temporarily
-;In: RT=LonI:"0" RZ=LonI:"0" RY=LonI:"0" FL_ASLIFT=0 FL_CPXRES=1 IM=2COMPL RX=ReMa:"M5,5[0,1,0,0,0,0,0,1,0,0,0,0,0,1,0,0,0,0,0,1,100,-300,200,-100,10]"
-;Out: EC=0 FL_CPXRES=1 FL_ASLIFT=1 RL=ReMa:"M5,5[0,1,0,0,0,0,0,1,0,0,0,0,0,1,0,0,0,0,0,1,100,-300,200,-100,10]" RY=CxMa:"M5,5[3.930973095712259496667443556797425i8.005680540385435780405924781128042,0,0,0,0,0,3.930973095712259496667443556797425i-8.005680540385435780405924781128038,0,0,0,0,0,0.8530383331319622753469193428747031i1.477364236754080833984574739166843,0,0,0,0,0,0.8530383331319622758653981820393341i-1.477364236754080833645388946395076,0,0,0,0,0,0.4319771423115564554527953614911131i-3.391857927717606015138231185488567E-19]"
+TIMER: 033 RCL60 TEST CASE 20: 5×5 integer in, complex out, companion matrix (100, -300, 200, -100, 10 coefficients), two complex pairs
+In: RT=LonI:"0" RZ=LonI:"0" RY=LonI:"0" FL_ASLIFT=0 FL_CPXRES=1 IM=2COMPL RX=ReMa:"M5,5[0,1,0,0,0,0,0,1,0,0,0,0,0,1,0,0,0,0,0,1,100,-300,200,-100,10]"
+Out: EC=0 FL_CPXRES=1 FL_ASLIFT=1 RL=ReMa:"M5,5[0,1,0,0,0,0,0,1,0,0,0,0,0,1,0,0,0,0,0,1,100,-300,200,-100,10]" RX=CxMa:"M1,5[3.930973095712259496667443556797425i8.005680540385435780405924781128037,3.930973095712259496667443556797425i-8.005680540385435780405924781128037,0.8530383331319622758653981820982252i1.477364236754080833645388946374897,0.8530383331319622758653981820982252i-1.477364236754080833645388946374897,0.4319771423115564549343165222086994i0]"
 ;Wolfram: Out: EC=0 FL_CPXRES=1 FL_ASLIFT=1 RX=CxMa:"M5,5[3.930973095712259496667443556797425i8.0056805403854357804059247811280374,0,0,0,0,0,3.930973095712259496667443556797425i-8.0056805403854357804059247811280374,0,0,0,0,0,0.8530383331319622758653981820982252i1.4773642367540808336453889463748971,0,0,0,0,0,0.8530383331319622758653981820982252i-1.4773642367540808336453889463748971,0,0,0,0,0,0.4319771423115564549343165222086994]"
 ;N[Eigenvalues[{{0,1,0,0,0},{0,0,1,0,0},{0,0,0,1,0},{0,0,0,0,1},{100,-300,200,-100,10}}], 34]
 ; [0   1   0   0   0  ]
@@ -1072,20 +1072,32 @@ TIMER: DISABLED 030 RCL67 TEST CASE 17: 6x6 integer in integer out, pathological
 
 
 
-; === === === CASE IDENTIFIED AND ERRORED === === ===:
-
-TIMER: TEST ERROR CASE RCL11 --- Not supported; matrix error checked; not in the QR method
+TIMER: RCL11: 4x4 companion of x^4 - 1, the fourth roots of unity
+; The exceptional shift: this companion's trailing 2x2 is [[0,1],[0,0]] at every sweep, so the
+; Wilkinson shift is zero throughout. N[Eigenvalues[{{0,1,0,0},{0,0,1,0},{0,0,0,1},{1,0,0,0}}], 34]
+; All four roots have magnitude 1, so the order below is the deflation order, not a sort: a change
+; to the shift sequence moves it without any value being wrong.
 In: RT=LonI:"0" RZ=LonI:"0" RY=LonI:"0" FL_ASLIFT=0 FL_CPXRES=0 RX=ReMa:"M4,4[0,1,0,0,0,0,1,0,0,0,0,1,1,0,0,0]"
-Out: EC=8 FL_CPXRES=0 FL_ASLIFT=0 RX=ReMa:"M4,4[0,1,0,0,0,0,1,0,0,0,0,1,1,0,0,0]"
-;Wolfram: Out: EC=0 FL_CPXRES=1 FL_ASLIFT=1 RX=CxMa:"M4,4[-1,0,0,0,0,1i1,0,0,0,0,-1i1,0,0,0,0,1]"
-;N[Eigenvalues[{{0,1,0,0},{0,0,1,0},{0,0,0,1},{1,0,0,0}}], 34]
-; [0 1 0 0]
-; [0 0 1 0]
-; [0 0 0 1]
-; [1 0 0 0]
-; Error case: EC=8 - Matrix type not supported by QR algorithm
+Out: EC=0 FL_CPXRES=1 FL_ASLIFT=1 RX=CxMa:"M1,4[0i-1,1i0,0i1,-1i0]"
 
 
+
+TIMER: companion of (x^2+1)^2: the double pair +/- i, defective
+In: RT=LonI:"0" RZ=LonI:"0" RY=LonI:"0" FL_ASLIFT=0 FL_CPXRES=1 IM=2COMPL RX=ReMa:"M4,4[0,1,0,0,0,0,1,0,0,0,0,1,-1,0,-2,0]"
+Out: EC=0 FL_CPXRES=1 FL_ASLIFT=1 RL=ReMa:"M4,4[0,1,0,0,0,0,1,0,0,0,0,1,-1,0,-2,0]" RX=CxMa:"M1,4[0i1,0i-1,0i1,0i-1]"
+; Each eigenvalue is double and the matrix is defective, so a value is determined to about half the 75 working digits:
+; the real parts come back at 4E-39, which is 38 correct digits against the exact 0 asserted here.
+
+TIMER: companion of (x^2+1)^2 with i added on the diagonal, eigenvalues 2i and 0 each twice
+In: RT=LonI:"0" RZ=LonI:"0" RY=LonI:"0" FL_ASLIFT=0 FL_CPXRES=1 IM=2COMPL RX=CxMa:"M4,4[0i1,1i0,0i0,0i0,0i0,0i1,1i0,0i0,0i0,0i0,0i1,1i0,-1i0,0i0,-2i0,0i1]"
+Out: EC=0 FL_CPXRES=1 FL_ASLIFT=1 RL=CxMa:"M4,4[0i1,1i0,0i0,0i0,0i0,0i1,1i0,0i0,0i0,0i0,0i1,1i0,-1i0,0i0,-2i0,0i1]" RX=CxMa:"M1,4[0i2,0i2,0i0,0i0]"
+; A + iI shifts the spectrum of the case above by i, so both eigenvalues stay double and defective. The pair at 0 comes
+; back at 3E-38 and the pair at 2i with real parts at 2E-40, 37 and 39 correct digits against the exact values asserted here.
+
+TIMER: 4x4 Jordan block with eigenvalue 0: zero diagonal, so the relative block threshold is 0
+In: RT=LonI:"0" RZ=LonI:"0" RY=LonI:"0" FL_ASLIFT=0 FL_CPXRES=1 IM=2COMPL RX=ReMa:"M4,4[0,1,0,0,0,0,1,0,0,0,0,1,0,0,0,0]"
+Out: EC=0 FL_CPXRES=1 FL_ASLIFT=1 RL=ReMa:"M4,4[0,1,0,0,0,0,1,0,0,0,0,1,0,0,0,0]" RX=ReMa:"M1,4[0,0,0,0]"
+; Every eigenvalue of a nilpotent matrix is exactly 0. With a zero threshold an exact zero below a block has to count as negligible, or No root found is displayed.
 
 ;=======================================
 ; Eigenvectors
@@ -1147,6 +1159,26 @@ TIMER: EIGVEC 004 2x2 nilpotent real, defective matrix rejected (BUG FIX VERIFIC
 In: FL_ASLIFT=0 FL_CPXRES=0 IM=2COMPL RT=LonI:"0" RZ=LonI:"0" RY=LonI:"0" RL=ReMa:"M2,2[0,0,1,0]" RX=ReMa:"M2,2[0,0,1,0]"
 Out: EC=22 FL_CPXRES=0 FL_ASLIFT=0 RL=ReMa:"M2,2[0,0,1,0]" RX=ReMa:"M2,2[0,0,1,0]"
 ; Both eigenvalues = 0 with geometric multiplicity 1 (Jordan block).
+
+TIMER: EIGVEC ERROR companion of (x^2+1)^2: the double pair +/- i is defective, so there is no full set of eigenvectors
+In: FL_ASLIFT=0 FL_CPXRES=1 IM=2COMPL RT=LonI:"0" RZ=LonI:"0" RY=LonI:"0" RL=ReMa:"M4,4[0,1,0,0,0,0,1,0,0,0,0,1,-1,0,-2,0]" RX=ReMa:"M4,4[0,1,0,0,0,0,1,0,0,0,0,1,-1,0,-2,0]"
+Out: EC=22 FL_CPXRES=1 FL_ASLIFT=0 RL=ReMa:"M4,4[0,1,0,0,0,0,1,0,0,0,0,1,-1,0,-2,0]" RX=ReMa:"M4,4[0,1,0,0,0,0,1,0,0,0,0,1,-1,0,-2,0]"
+; Each of +/- i has algebraic multiplicity 2 and geometric multiplicity 1. The two copies of an eigenvalue leave the QR
+; iteration 9E-39 apart, so they are one eigenvalue by the EPS3 = ULP * norm(A) test, the second copy asks the same system
+; for a second null-space vector, and there is none: the defective-matrix error is raised instead of a repeated column.
+
+TIMER: EIGVEC ERROR real Jordan block of the pair +/- i, defective, with the copies of an eigenvalue two places apart
+In: FL_ASLIFT=0 FL_CPXRES=1 IM=2COMPL RT=LonI:"0" RZ=LonI:"0" RY=LonI:"0" RL=ReMa:"M4,4[0,1,1,0,-1,0,0,1,0,0,0,1,0,0,-1,0]" RX=ReMa:"M4,4[0,1,1,0,-1,0,0,1,0,0,0,1,0,0,-1,0]"
+Out: EC=22 FL_CPXRES=1 FL_ASLIFT=0 RL=ReMa:"M4,4[0,1,1,0,-1,0,0,1,0,0,0,1,0,0,-1,0]" RX=ReMa:"M4,4[0,1,1,0,-1,0,0,1,0,0,0,1,0,0,-1,0]"
+; The eigenvalues come back as i, -i, i, -i, so the second copy of each sits two places from the first. A repeat found by
+; comparing with the previous eigenvalue alone is missed here, and the same eigenvector comes back twice with no error.
+
+TIMER: EIGVEC ERROR companion of (x^2+1)^3, the triple pair +/- i, defective
+In: FL_ASLIFT=0 FL_CPXRES=1 IM=2COMPL RT=LonI:"0" RZ=LonI:"0" RY=LonI:"0" RL=ReMa:"M6,6[0,1,0,0,0,0,0,0,1,0,0,0,0,0,0,1,0,0,0,0,0,0,1,0,0,0,0,0,0,1,-1,0,-3,0,-3,0]" RX=ReMa:"M6,6[0,1,0,0,0,0,0,0,1,0,0,0,0,0,0,1,0,0,0,0,0,0,1,0,0,0,0,0,0,1,-1,0,-3,0,-3,0]"
+Out: EC=22 FL_CPXRES=1 FL_ASLIFT=0 RL=ReMa:"M6,6[0,1,0,0,0,0,0,0,1,0,0,0,0,0,0,1,0,0,0,0,0,0,1,0,0,0,0,0,0,1,-1,0,-3,0,-3,0]" RX=ReMa:"M6,6[0,1,0,0,0,0,0,0,1,0,0,0,0,0,0,1,0,0,0,0,0,0,1,0,0,0,0,0,0,1,-1,0,-3,0,-3,0]"
+; A triple eigenvalue splits by about the cube root of the working precision, 1E-25 here, so its three copies are outside
+; EPS3 and the repeat test does not relate them. Each copy builds its own system and the retries reach a vector that is
+; independent of the two before it and is not an eigenvector: only the residual of (A - lambda I) v refuses it.
 
 TIMER: EIGVEC 005 2X2 DIAGONAL COMPLEX, DISTINCT REAL EIGENVALUES, DIAGONAL FAST PATH
 In: FL_ASLIFT=0 FL_CPXRES=0 IM=2COMPL RX=CxMa:"M2,2[1i0,0i0,0i0,2i0]"
@@ -1277,56 +1309,19 @@ In: FL_ASLIFT=0 FL_CPXRES=0 IM=2COMPL RX=ReMa:"M1,1[0]"
 Out: EC=0 FL_CPXRES=0 FL_ASLIFT=1 RL=ReMa:"M1,1[0]" RX=ReMa:"M1,1[1]"
 ; createEigenVectorIf1x1 returns [1] for any 1x1 input including zero.
 
+TIMER: EIGVEC 026 12x12 real, the working storage is larger than the whole RAM
+In: FL_ASLIFT=0 FL_CPXRES=0 IM=2COMPL RX=ReMa:"M12,12[0,1,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,1,0]"
+Out: EC=11 FL_CPXRES=0 FL_ASLIFT=0 RL=ReMa:"M12,12[0,1,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,1,0]" RX=ReMa:"M12,12[0,1,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,1,0]"
+; RAM is full is displayed and X keeps the input. A permutation matrix is used: the eigenvector comparison scales the columns of X, and unit columns stay unchanged.
+
+TIMER: EIGVEC 027 12x12 complex, the working storage is larger than the whole RAM
+In: FL_ASLIFT=0 FL_CPXRES=1 IM=2COMPL RX=CxMa:"M12,12[0i0,1i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,1i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,1i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,1i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,1i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,1i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,1i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,1i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,1i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,1i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,1i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,1i0,0i0]"
+Out: EC=11 FL_CPXRES=1 FL_ASLIFT=0 RL=CxMa:"M12,12[0i0,1i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,1i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,1i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,1i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,1i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,1i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,1i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,1i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,1i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,1i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,1i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,1i0,0i0]" RX=CxMa:"M12,12[0i0,1i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,1i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,1i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,1i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,1i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,1i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,1i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,1i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,1i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,1i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,1i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,0i0,1i0,0i0]"
+; RAM is full is displayed and X keeps the input. A permutation matrix is used: the eigenvector comparison scales the columns of X, and unit columns stay unchanged.
+
 
 
 ; ===== EIGENVECTOR BUGS =========
-; ----------------------------------------------------------------------------
-; BUG: EIGVEC-UPPER-TRIANGULAR-DROPS-COMPONENTS
-;   Symptom: For upper-triangular matrices with full off-diagonal coupling,
-;   calculateEigenvectors returns the first component correctly but zeroes
-;   trailing components. Test below: input [[1,2,3],[0,4,5],[0,0,6]], expected
-;   col 0 = (16, 25, 10)/sqrt(981), but engine returns (0.5108, 0, 0).
-;   Likely location: augmented-system back-substitution in calculateEigenvectors.
-;   Re-enable test 018 when fixed.
-; ----------------------------------------------------------------------------
-; TIMER: EIGVEC 018 3x3 upper triangular, integer distinct eigenvalues
-; In: FL_ASLIFT=0 FL_CPXRES=0 IM=2COMPL RX=ReMa:"M3,3[1,2,3,0,4,5,0,0,6]"
-; Out: EC=0 FL_CPXRES=0 FL_ASLIFT=1 RL=ReMa:"M3,3[1,2,3,0,4,5,0,0,6]" RX=ReMa:"M3,3[0.510840685451280742740440563794399886400,0.554700196225229122018341733456999376346,1,0.798188571017626160531938380928749822499,0.832050294337843683027512600185499064520,0,0.319275428407050464212775352371499929000,0,0]"
-; Wolfram: Eigensystem[{{1,2,3},{0,4,5},{0,0,6}}]
-; Eigenvalues: {6, 4, 1}.
-
-; ----------------------------------------------------------------------------
-; BUG: EIGVEC-BLOCK-DIAGONAL-FAILS
-;   Symptom: Block-diagonal matrices with non-trivial blocks fail eigendecomposition.
-;   The augmented system in calculateEigenvectors is genuinely singular when the
-;   matrix is reducible; cpxLinearEqn fails repeatedly (14 "attempt to invert a
-;   singular matrix" messages spam the UI), and the second block's eigenvectors
-;   are lost. Top block contributes rows 0-1; bottom block (rows 2-3) returns 0.
-;   Pre-existing engine limitation, NOT introduced by the EIGVEC fixes today.
-;   Likely fix: detect block-diagonal structure before QR and recurse on each
-;   block separately. Or use a different technique that handles reducibility.
-;   Re-enable test 020 when fixed.
-; ----------------------------------------------------------------------------
-; TIMER: EIGVEC 020 4x4 block diagonal with two 2x2 symmetric blocks
-; In: FL_ASLIFT=0 FL_CPXRES=0 IM=2COMPL RX=ReMa:"M4,4[2,1,0,0,1,2,0,0,0,0,5,2,0,0,2,5]"
-; Out: EC=0 FL_CPXRES=0 FL_ASLIFT=1 RL=ReMa:"M4,4[2,1,0,0,1,2,0,0,0,0,5,2,0,0,2,5]" RX=ReMa:"M4,4[0,0.707106781186547524400844362104849039285,0,-0.707106781186547524400844362104849039285,0,0.707106781186547524400844362104849039285,0,0.707106781186547524400844362104849039285,0.707106781186547524400844362104849039285,0,-0.707106781186547524400844362104849039285,0,0.707106781186547524400844362104849039285,0,0.707106781186547524400844362104849039285,0]"
-; Wolfram: Eigensystem[{{2,1,0,0},{1,2,0,0},{0,0,5,2},{0,0,2,5}}]
-; Eigenvalues: {7, 3, 3, 1}. Eigenvectors should live in their respective 2x2 blocks.
-
-; ----------------------------------------------------------------------------
-; BUG: EIGVEC-RANK-DEFICIENT-SYMMETRIC-FAILS
-; Symptom: 3x3 matrix [[1,1,0],[1,1,0],[0,0,2]] has structure of a 2x2 block
-; coupled to a 1x1 block (effectively block-diagonal). Same failure mode as
-; EIGVEC-BLOCK-DIAGONAL-FAILS. Engine returns wrong eigenvectors with some
-; rows zeroed. Likely the same fix as bug 020.
-; Re-enable test 024 when fixed.
-; ----------------------------------------------------------------------------
-; TIMER: EIGVEC 024 3x3 symmetric with one zero eigenvalue, rank-deficient diagonalisable
-; In: FL_ASLIFT=0 FL_CPXRES=0 IM=2COMPL RX=ReMa:"M3,3[1,1,0,1,1,0,0,0,2]"
-; Out: EC=0 FL_CPXRES=0 FL_ASLIFT=1 RL=ReMa:"M3,3[1,1,0,1,1,0,0,0,2]" RX=ReMa:"M3,3[0.707106781186547524400844362104849039285,0,-0.707106781186547524400844362104849039285,0.707106781186547524400844362104849039285,0,0.707106781186547524400844362104849039285,0,1,0]"
-; Wolfram: Eigensystem[{{1,1,0},{1,1,0},{0,0,2}}]
-; Eigenvalues: {2, 2, 0}. Rank 2 but full set of eigenvectors.
-
 ; ----------------------------------------------------------------------------
 ; BUG: EIGVEC-COMPLEX-HERMITIAN-UNNORMALIZED
 ; Symptom: For complex Hermitian input [[2,i],[-i,2]] the engine returns
@@ -1342,6 +1337,31 @@ Out: EC=0 FL_CPXRES=0 FL_ASLIFT=1 RL=ReMa:"M1,1[0]" RX=ReMa:"M1,1[1]"
 ; Out: EC=0 FL_CPXRES=1 FL_ASLIFT=1 RL=CxMa:"M2,2[2i0,0i1,0i-1,2i0]" RX=CxMa:"M2,2[0.707106781186547524400844362104849039285i0,0.707106781186547524400844362104849039285i0,0i-0.707106781186547524400844362104849039285,0i0.707106781186547524400844362104849039285]"
 ; Wolfram: Eigensystem[{{2,I},{-I,2}}]
 ; Hermitian -> real eigenvalues {3, 1}.
+
+; ===== EIGENVECTORS WITH THE DEPENDENT ROW OF A - lambda I BELOW THE FIRST ROW =========
+TIMER: EIGVEC 018 3x3 upper triangular, integer distinct eigenvalues
+In: FL_ASLIFT=0 FL_CPXRES=0 IM=2COMPL RX=ReMa:"M3,3[1,2,3,0,4,5,0,0,6]"
+Out: EC=0 FL_CPXRES=0 FL_ASLIFT=1 RL=ReMa:"M3,3[1,2,3,0,4,5,0,0,6]" RX=ReMa:"M3,3[0.510840685451280742740440563794399886400,0.554700196225229122018341733456999376346,1,0.798188571017626160531938380928749822499,0.832050294337843683027512600185499064520,0,0.319275428407050464212775352371499929000,0,0]"
+; Wolfram: Eigensystem[{{1,2,3},{0,4,5},{0,0,6}}]
+; Eigenvalues: {6, 4, 1}.
+
+TIMER: EIGVEC 020 4x4 block diagonal with two 2x2 symmetric blocks
+In: FL_ASLIFT=0 FL_CPXRES=0 IM=2COMPL RX=ReMa:"M4,4[2,1,0,0,1,2,0,0,0,0,5,2,0,0,2,5]"
+Out: EC=0 FL_CPXRES=0 FL_ASLIFT=1 RL=ReMa:"M4,4[2,1,0,0,1,2,0,0,0,0,5,2,0,0,2,5]" RX=ReMa:"M4,4[0,0.707106781186547524400844362104849039285,0,0.707106781186547524400844362104849039285,0,0.707106781186547524400844362104849039285,0,-0.707106781186547524400844362104849039285,0.707106781186547524400844362104849039285,0,0.707106781186547524400844362104849039285,0,0.707106781186547524400844362104849039285,0,-0.707106781186547524400844362104849039285,0]"
+; Wolfram: Eigensystem[{{2,1,0,0},{1,2,0,0},{0,0,5,2},{0,0,2,5}}]
+; Eigenvalues: {7, 3, 3, 1}. Eigenvectors should live in their respective 2x2 blocks. Columns 3 and 4 have the sign the engine returns: the eigenvector
+; comparison rescales a column, and a zero in a column scaled by -1 is compared as -0 and fails.
+
+TIMER: EIGVEC 024 3x3 symmetric with one zero eigenvalue, rank-deficient diagonalisable
+In: FL_ASLIFT=0 FL_CPXRES=0 IM=2COMPL RX=ReMa:"M3,3[1,1,0,1,1,0,0,0,2]"
+Out: EC=0 FL_CPXRES=0 FL_ASLIFT=1 RL=ReMa:"M3,3[1,1,0,1,1,0,0,0,2]" RX=ReMa:"M3,3[0.707106781186547524400844362104849039285,0,0.707106781186547524400844362104849039285,0.707106781186547524400844362104849039285,0,-0.707106781186547524400844362104849039285,0,1,0]"
+; Wolfram: Eigensystem[{{1,1,0},{1,1,0},{0,0,2}}]
+; Eigenvalues: {2, 2, 0}. Rank 2 but full set of eigenvectors. Column 3 has the sign the engine returns, as in test 020.
+
+TIMER: EIGVEC 028 3x3 upper bidiagonal, the dependent row of A - lambda I is not the first row
+In: FL_ASLIFT=0 FL_CPXRES=0 IM=2COMPL RX=ReMa:"M3,3[1,1,0,0,2,1,0,0,3]"
+Out: EC=0 FL_CPXRES=0 FL_ASLIFT=1 RL=ReMa:"M3,3[1,1,0,0,2,1,0,0,3]" RX=ReMa:"M3,3[0.333333333333333333333333333333333333333,0.707106781186547524400844362104849039285,1,0.666666666666666666666666666666666666667,0.707106781186547524400844362104849039285,0,0.666666666666666666666666666666666666667,0,0]"
+; Eigenvalues {3, 2, 1}, eigenvectors (1, 2, 2)/3, (1, 1, 0)/sqrt(2) and (1, 0, 0).
 
 
 
@@ -1566,3 +1586,14 @@ Out: EC=0 FL_CPXRES=1 FL_ASLIFT=1 RL=ReMa:"M2,2[1,2,2,1]" RX=CxMa:"M2,2[0.866025
 
 TIMEROFF:
 
+; Nilpotent 4x4, A^4 = 0: every eigenvalue is exactly 0, maximally defective. Gates the iteration budget at 134 iterations.
+; The values are not asserted: a quadruple eigenvalue reaches about 18 of the 75 working digits, the comparison requires 30.
+Func: fnEigenvalues
+In:  FL_ASLIFT=0 FL_CPXRES=1 RX=ReMa:"M4,4[1,0,0,-1,-1,0,0,-1,0,-1,0,0,1,0,0,-1]"
+Out: EC=0
+
+; blockdiag([[1E3000,1],[1,1E-3000]],[[1,2],[3,4]]): spectrum 1E3000, 0, (5 +- sqrt 33)/2, first block determinant 0.
+; Gates the deflation criterion: a subdiagonal tested against the size of its diagonal entries loses (5 +- sqrt 33)/2.
+Func: fnEigenvalues
+In:  FL_ASLIFT=0 FL_CPXRES=1 RX=ReMa:"M4,4[1E3000,1,0,0,1,1E-3000,0,0,0,0,1,2,0,0,3,4]"
+Out: EC=0 RX=ReMa:"M1,4[1E3000,5.372281323269014329925305734109465,-0.3722813232690143299253057341094647,0]"

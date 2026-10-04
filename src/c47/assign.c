@@ -38,7 +38,7 @@ TO_QSPI const calcKey_t kbd_std_C47[37] = { //C47 Layout, in the default positio
   {72,                  ITM_1,                ITM_ASSIGN,           -MNU_KEYS,            ITM_1,                ITM_X,                ITM_x,                ITM_1,                ITM_1               },
   {73,                  ITM_2,                ITM_USERMODE,         -MNU_ALPHAFN,         ITM_2,                ITM_Y,                ITM_y,                ITM_2,                ITM_2               },
   {74,                  ITM_3,                -MNU_PFN,             -MNU_LOOP,            ITM_3,                ITM_Z,                ITM_z,                ITM_3,                ITM_3               },
-  {75,                  ITM_SUB,              -MNU_PRINT,           -MNU_IO,              ITM_MINUS,            ITM_UNDERSCORE,       ITM_EulerE,           ITM_MINUS,            ITM_SUB             },
+  {75,                  ITM_SUB,              -MNU_PRINT,           -MNU_IO,              ITM_MINUS,            ITM_UNDERSCORE,       ITM_AT,               ITM_MINUS,            ITM_SUB             },
   {81,                  ITM_EXIT1,            ITM_OFF,              ITM_SNAP,             ITM_EXIT1,            ITM_EXIT1,            ITM_OFF,              ITM_SNAP,             ITM_EXIT1           },
   {82,                  ITM_0,                ITM_VIEW,             ITM_TIMER,            ITM_0,                ITM_COLON,            ITM_SEMICOLON,        ITM_0,                ITM_0               },
   {83,                  ITM_PERIOD,           ITM_SHOW,             -MNU_INFO,            ITM_PERIOD,           ITM_COMMA,            ITM_NUMBER_SIGN,      ITM_PERIOD,           ITM_PERIOD          },
@@ -308,7 +308,7 @@ TO_QSPI const calcKey_t kbd_std_DM42[37] = {
   {72,                  ITM_1,                ITM_ASSIGN,           -MNU_KEYS,            ITM_1,                ITM_X,                ITM_x,                ITM_1,                ITM_1               },
   {73,                  ITM_2,                ITM_USERMODE,         -MNU_ALPHAFN,         ITM_2,                ITM_Y,                ITM_y,                ITM_2,                ITM_2               },
   {74,                  ITM_3,                -MNU_PFN,             -MNU_LOOP,            ITM_3,                ITM_Z,                ITM_z,                ITM_3,                ITM_3               },
-  {75,                  ITM_SUB,              -MNU_PRINT,           -MNU_IO,              ITM_MINUS,            ITM_UNDERSCORE,       ITM_MINUS,            ITM_MINUS,            ITM_SUB             },
+  {75,                  ITM_SUB,              -MNU_PRINT,           -MNU_IO,              ITM_MINUS,            ITM_UNDERSCORE,       ITM_AT,               ITM_MINUS,            ITM_SUB             },
   {81,                  ITM_EXIT1,            ITM_OFF,              ITM_SNAP,             ITM_EXIT1,            ITM_EXIT1,            ITM_OFF,              ITM_SNAP,             ITM_EXIT1           },
   {82,                  ITM_0,                -MNU_BLUE_C47,        ITM_TIMER,            ITM_0,                ITM_COLON,            ITM_SEMICOLON,        ITM_0,                ITM_0               },
   {83,                  ITM_PERIOD,           ITM_SHOW,             -MNU_INFO,            ITM_PERIOD,           ITM_COMMA,            ITM_NUMBER_SIGN,      ITM_PERIOD,           ITM_PERIOD          },
@@ -640,7 +640,7 @@ void removeUserItemAssignments(int16_t userItem, char *userItemName) {
 
 void fnDeleteMenu(uint16_t id) {
   if(id >= numberOfUserMenus) {
-    displayCalcErrorMessage(ERROR_CANNOT_DELETE_PREDEF_ITEM, ERR_REGISTER_LINE, NIM_REGISTER_LINE);
+    displayCalcErrorMessage(ERROR_CANNOT_DELETE_PREDEF_ITEM, ERR_REGISTER_LINE);
     return;
   }
   else {
@@ -859,7 +859,9 @@ void assignToUserMenu(uint16_t position) {
     _assignItem(&userMenus[currentUserMenu].menuItem[position]);
   }
   cachedDynamicMenu = 0;
-  refreshScreen(22);
+  if(!bulkAssign) {                //a whole menu being filled repaints once at the end, from the caller that filled it, instead of once for every position written
+    refreshScreen(22);
+  }
 }
 
 
@@ -1049,7 +1051,7 @@ void initUserKeyArgument(void) {
   userKeyLabel = allocC47Blocks(TO_BLOCKS(userKeyLabelSize));
   if(userKeyLabel == NULL) {                                                    // the memset below writes through this pointer
     userKeyLabelSize = 0;
-    displayCalcErrorMessage(ERROR_RAM_FULL, ERR_REGISTER_LINE, REGISTER_X);
+    displayCalcErrorMessage(ERROR_RAM_FULL, ERR_REGISTER_LINE);
     #if (EXTRA_INFO_ON_CALC_ERROR == 1)
       moreInfoOnError("In function initUserKeyArgument:", "there is no memory for the key argument table", NULL, NULL);
     #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
@@ -1080,7 +1082,7 @@ void setUserKeyArgument(uint16_t position, const char *name) {
   char *newUserKeyLabelPtr = newUserKeyLabel;
 
   if(newUserKeyLabel == NULL) {                                                 // the pool can be empty when a state file restores a key argument, and the copies
-    displayCalcErrorMessage(ERROR_RAM_FULL, ERR_REGISTER_LINE, REGISTER_X);     //   below write through this pointer. Nothing is freed yet, so the labels already
+    displayCalcErrorMessage(ERROR_RAM_FULL, ERR_REGISTER_LINE);     //   below write through this pointer. Nothing is freed yet, so the labels already
     #if (EXTRA_INFO_ON_CALC_ERROR == 1)                                         //   held stay as they are and only this one name is lost.
       moreInfoOnError("In function setUserKeyArgument:", "there is no memory for the key argument", name, NULL);
     #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
@@ -1115,7 +1117,7 @@ void createMenu(const char *name) {
       }
       if(userMenus == NULL) {                                                   // the memset below writes through this pointer
         userMenus = oldUserMenus;                                               // the menus already held survive, and the old block is not orphaned
-        displayCalcErrorMessage(ERROR_RAM_FULL, ERR_REGISTER_LINE, REGISTER_X);
+        displayCalcErrorMessage(ERROR_RAM_FULL, ERR_REGISTER_LINE);
         #if (EXTRA_INFO_ON_CALC_ERROR == 1)
           moreInfoOnError("In function createMenu:", "there is no memory for the menu", name, NULL);
         #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
@@ -1132,12 +1134,12 @@ void createMenu(const char *name) {
                                            name,              stringByteLength(name),                                                    (int32_t)sizeof(userMenus[0].menuName));
         abortf(tmp);
       }
-      #endif // PC_PUILD
+      #endif // PC_BUILD
       xcopy(userMenus[numberOfUserMenus].menuName, name, stringByteLength(name) + 1);
       ++numberOfUserMenus;
     }
     else {
-      displayCalcErrorMessage(ERROR_ENTER_NEW_NAME, ERR_REGISTER_LINE, REGISTER_X);
+      displayCalcErrorMessage(ERROR_ENTER_NEW_NAME, ERR_REGISTER_LINE);
       #if (EXTRA_INFO_ON_CALC_ERROR == 1)
         sprintf(errorMessage, "the name %s", name);
         moreInfoOnError("In function createMenu:", errorMessage, "is already in use!", NULL);
@@ -1145,7 +1147,7 @@ void createMenu(const char *name) {
     }
   }
   else {
-    displayCalcErrorMessage(ERROR_INVALID_NAME, ERR_REGISTER_LINE, REGISTER_X);
+    displayCalcErrorMessage(ERROR_INVALID_NAME, ERR_REGISTER_LINE);
     #if (EXTRA_INFO_ON_CALC_ERROR == 1)
       moreInfoOnError("In function createMenu:", "the menu", name, "does not follow the naming convention");
     #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
@@ -1312,7 +1314,7 @@ void assignGetName2(void) {
   refreshScreen(23);
 
   if(!result) {
-    displayCalcErrorMessage(ERROR_CANNOT_ASSIGN_HERE, ERR_REGISTER_LINE, NIM_REGISTER_LINE);
+    displayCalcErrorMessage(ERROR_CANNOT_ASSIGN_HERE, ERR_REGISTER_LINE);
     #if (EXTRA_INFO_ON_CALC_ERROR == 1)
       moreInfoOnError("In function assignGetName2:", aimBuffer, "is invalid name.", NULL);
     #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)

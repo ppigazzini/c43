@@ -1,0 +1,42 @@
+# Iterative Fibonacci, written with *local named* labels — the feature
+# added in 00.109.04.00b0. Same algorithm as tex/programs/fib, whose
+# labels are the numbered kind; this one exists to show the syntax.
+#
+# Verified on t47 (R47 Sim 00.109.04.00b0, SHA 057b62fc) on 2026-08-08:
+# F(0,1,2,3,10,20,30) = 0, 1, 1, 2, 55, 6765, 832040.
+
+name = "FIBN"
+description = "Iterative Fibonacci F_n using local named labels (LBL :LOOP:, LBL :ONE:); takes n on X, returns F_n."
+
+[mode]
+drg = "DEG"
+
+[[case]]
+name = "fibn-0"
+stack_in = [0.0]
+expect_stack = [0.0]
+tolerance = 1e-30
+
+[[case]]
+name = "fibn-1"
+stack_in = [1.0]
+expect_stack = [1.0]
+tolerance = 1e-30
+
+[[case]]
+name = "fibn-2"
+stack_in = [2.0]
+expect_stack = [1.0]
+tolerance = 1e-30
+
+[[case]]
+name = "fibn-10"
+stack_in = [10.0]
+expect_stack = [55.0]
+tolerance = 1e-30
+
+[[case]]
+name = "fibn-20"
+stack_in = [20.0]
+expect_stack = [6765.0]
+tolerance = 1e-30

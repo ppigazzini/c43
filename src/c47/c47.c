@@ -20,10 +20,12 @@ char                  lastTemp[16];
   uint32_t            deadKey;
   bool_t              testDeadKeys = false;
   bool_t              swapCtrlCode = false;
+  bool_t              snapKeepShift = false;
 #endif // PC_BUILD
 
 bool_t                headlessMode = false;
 bool_t                snapSkipRefresh = false;
+bool_t                screenHoldsDrawnPixels = false;
 bool_t                loadTestPrograms = false;
 bool_t                loadTestData = false;
 const font_t          *fontForShortInteger;
@@ -56,6 +58,7 @@ bool_t                 lastProgramListEnd;
 bool_t                 programListEnd;
 bool_t                 pemCursorIsZerothStep;
 bool_t                 skippedStackLines = false;
+bool_t                 bulkAssign = false;
 bool_t                 iterations = false;
 bool_t                 explicitTaylorIterVisibilitySelection = false;
 
@@ -65,6 +68,7 @@ bool_t                 cleanupAfterShift = false;
 bool_t                 solverEstimatesUsed = false;
 bool_t                 graphAccActive = false;
 bool_t                 updateOldConstants;
+bool_t                 eqnDrawLhsOnly = false;
 
 
 realContext_t          ctxtReal4;    //   limited digits: used for higher speed internal real calcs
@@ -158,6 +162,8 @@ uint8_t                grpGroupingLeft;
 uint8_t                grpGroupingGr1LeftOverflow;
 uint8_t                grpGroupingGr1Left;
 uint8_t                grpGroupingRight;
+uint8_t                grpGroupingHex;
+uint8_t                grpGroupingBin;
 uint8_t                roundingMode;
 uint8_t                calcMode;
 uint8_t                nextChar;
@@ -193,6 +199,7 @@ int16_t                lineTWidth;
 int16_t                rbrRegister;
 int16_t                catalog;
 int16_t                lastCatalogPosition[NUMBER_OF_CATALOGS];
+int16_t                retainedPageFirstItem[NUMBER_OF_RETAINED_PAGE_MENUS];
 int16_t                lastKeyItemDetermined = 0;
 bool_t                 lastUserMode = false;         //used in btnReleased and btnFnReleased
 int16_t                lastItem = 0;                 //used in btnReleased, for CM_ASN_BROWSER and SHOW/SCREENDUMP
@@ -226,12 +233,15 @@ int16_t                alphaCursor;                  //DL
 int16_t                lastT_cursorPos = 0;
 int16_t                displayAIMbufferoffset;       //JMCURSOR
 uint16_t               showRegis;                    //JMSHOW
+#if defined(OPTION_MX_SHOW)
+  uint8_t              showMatrixUserDisplayFormat = DF_ALL; // the user format, stashed for SHOW
+  uint8_t              showMatrixUserDisplayFormatDigits = 0;
+#endif // OPTION_MX_SHOW
 uint8_t                overrideShowBottomLine;
 int16_t                ListXYposition;               //JMSHOW
 int16_t                JM_auto_doublepress_autodrop_enabled;  //JM TIMER CLRDROP //drop
 int16_t                JM_auto_longpress_enabled;    //JM TIMER CLRDROP //clstk
 uint8_t                JM_SHIFT_HOME_TIMER1;         //Local to keyboard.c, but defined here
-bool_t                 ULFL, ULGL;                   //JM Underline
 int16_t                FN_key_pressed, FN_key_pressed_last; //JM LONGPRESS FN
 bool_t                 FN_timeouts_in_progress;      //JM LONGPRESS FN
 bool_t                 Shft_timeouts;                //JM SHIFT NEW FN
@@ -267,6 +277,7 @@ uint16_t               freeProgramBytes;
 uint16_t               glyphRow[NUMBER_OF_GLYPH_ROWS];
 uint16_t               firstDisplayedLocalStepNumber;
 uint16_t               numberOfLabels;
+uint16_t               numberOfStructureLabels;
 uint16_t               numberOfPrograms;
 uint16_t               numberOfNamedVariables;
 uint16_t               currentLocalStepNumber;
@@ -280,6 +291,7 @@ uint16_t               plotSelection;
 uint16_t               currentViewRegister;
 uint16_t               currentSolverStatus;
 uint16_t               currentSolverProgram;
+uint16_t               currentDerivProgram;
 uint16_t               currentSolverVariable;
 uint16_t               currentSolverNestingDepth;
 uint16_t               engineNestingDepth;
@@ -307,6 +319,10 @@ calcRegister_t         graphVariabl1;
 
 uint32_t               firstGregorianDay;
 uint32_t               denMax;
+uint8_t                graMod;
+uint8_t                graFont;
+int16_t                longPressFactor;
+int16_t                doublePressFactor;
 uint32_t               lastDenominator = 4;
 uint32_t               lastIntegerBase;
 uint32_t               decodedIntegerBase;
@@ -316,8 +332,6 @@ uint32_t               tamOverPemYPos;
 uint32_t               timerValue;
 uint32_t               timerStartTime = TIMER_APP_STOPPED;
 uint32_t               timerTotalTime;
-uint32_t               pointerOfFlashPgmLibrary;
-uint32_t               sizeOfFlashPgmLibrary;
 
 uint64_t               shortIntegerMask;
 uint64_t               shortIntegerSignBit;
@@ -355,6 +369,12 @@ uint32_t               timeLastOp0 = 0;
 uint32_t               timeLastOp1 = 0;
 char                   lastStateFileOpened[stateFileNameVarLength+12];
 char                   fileNameSelected[stateFileNameVarLength];
+
+#if defined(PC_BUILD)
+  char                 lastFolderData[C47_PATH_MAX];
+  char                 lastFolderState[C47_PATH_MAX];
+  char                 lastFolderPrograms[C47_PATH_MAX];
+#endif // PC_BUILD
 
 char                   filename_csv[FILENAMELEN]; //JMMAX   //JM_CSV
 uint32_t               mem__32;                             //JM_CSV
@@ -622,6 +642,7 @@ int convertKeyCode(int key) {
 
                                                   //uint32_t now, previousRefresh, nextAutoRepeat = 0;      // removed autorepeat stuff
 
+    stackWatermarkAnchor();                                    // the shallowest frame of the run: everything the watermark reports is measured below this
     c47MemInBlocks = 0;
     gmpMemInBytes = 0;
     mp_set_memory_functions(allocGmp, reallocGmp, freeGmp);
@@ -791,7 +812,7 @@ int convertKeyCode(int key) {
                                                     convertLongIntegerToShortIntegerRegister(li, 10, 70);
 
                                                     longIntegerFree(li);
-                                                  #endif // 1
+                                                  #endif // 0
 
     backToDMCP = false;
 
@@ -1171,7 +1192,7 @@ int convertKeyCode(int key) {
       if(38 <= key && key <=43) { // Function key
                             #if defined(DM42_POWERMARK_KEYPRESS)
                               powerMarkerMsF(1, 4000);
-                            #endif //DM42_POWERMARK_BEGIN_WHILE
+                            #endif //DM42_POWERMARK_KEYPRESS
         sprintf(charKey, "%c", key+11);
         btnFnPressed(charKey);
                             #if defined(DM42_KEYCLICK)
@@ -1182,7 +1203,7 @@ int convertKeyCode(int key) {
       else if(1 <= key && key <= 37) { // Not a function key
                             #if defined(DM42_POWERMARK_KEYPRESS)
                               powerMarkerMsF(1, 4000);
-                            #endif //DM42_POWERMARK_BEGIN_WHILE
+                            #endif //DM42_POWERMARK_KEYPRESS
         sprintf(charKey, "%02u", key - 1);
         btnPressed(charKey);
                             #if defined(DM42_KEYCLICK)
@@ -1212,7 +1233,7 @@ int convertKeyCode(int key) {
       else if(key == 0 && charKey[1] == 0) {            //JM, key=0 is release, therefore there must have been a press before that. If the press was a FN key, FN_key_pressed > 0 when it comes back here for release.
                             #if defined(DM42_POWERMARK_KEYPRESS)
                               powerMarkerMsF(1, 4000);
-                            #endif //DM42_POWERMARK_BEGIN_WHILE
+                            #endif //DM42_POWERMARK_KEYPRESS
         btnFnReleased(charKey);                                //    in short, it can only execute FN release after there was a FN press.
                             #if defined(DM42_KEYCLICK)
                               keyClick(4);
@@ -1222,7 +1243,7 @@ int convertKeyCode(int key) {
       else if(key == 0) {
                             #if defined(DM42_POWERMARK_KEYPRESS)
                               powerMarkerMsF(1, 4000);
-                            #endif //DM42_POWERMARK_BEGIN_WHILE
+                            #endif //DM42_POWERMARK_KEYPRESS
         btnReleased(charKey);
                             #if defined(DM42_KEYCLICK)
                               keyClick(2);

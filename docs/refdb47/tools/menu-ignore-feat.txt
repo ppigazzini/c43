@@ -1,0 +1,20 @@
+# Menu names a feature branch documents that its own firmware does not have
+# yet — the counterpart to menu-ignore.txt, and its opposite in intent.
+#
+# menu-ignore.txt is permanent: notation that has no firmware form at all.
+# This file is temporary and branch-local. A manual branch that follows a
+# feature firmware (units/algebra, FIN-12C) lags master, so the text it
+# inherits from master names things its own tables cannot resolve. Those
+# names go here, and the checker reports them under FEAT instead of
+# failing on them.
+#
+# One name per line, canonicalised as the checker prints it in the
+# "→ '...'" suffix. Text after a `#` on the line is printed with the
+# entry: name the merge request that added it upstream, so the entry can
+# be removed when this branch picks up that work. The checker reports an
+# entry the firmware does provide as STALE-FEAT for exactly that reason.
+#
+# THIS FILE IS EMPTY ON master AND MUST STAY SO. An entry here is a
+# statement about one branch's firmware lag, never about the manual.
+#
+# Menu names only. Nothing here is exempted as a command name.

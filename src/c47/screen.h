@@ -5,6 +5,12 @@
 #define SCREEN_H
 
   extern bool_t blockMonitoring;
+  extern bool_t shiftOnTline;                                                                                     // set where the shift indicator is on the T line
+  void     updateShiftOnTline                 (void);
+
+  #define shiftOffset        17                                                                                   // room for the shift indicator, which is 15 px wide
+  #define noShiftOffset       2                                                                                   // the plain left indent, where the indicator is not on the line
+
   bool_t   registerFMA(calcRegister_t regist, real_t* tmp1, real_t* tmp2, real34_t* tmp3, angularMode_t* angle, realContext_t *c);
 
   void     setLastintegerBasetoZero           (void);
@@ -27,6 +33,10 @@
 
   void     fnScreenDump                       (uint16_t unusedButMandatoryParameter);
   void     fnSNAP                             (uint16_t unusedButMandatoryParameter);
+  #if defined(PC_BUILD)
+    void   fnSNAPMENU                         (uint16_t unusedButMandatoryParameter);
+    void   fnSNAPX                            (uint16_t unusedButMandatoryParameter);
+  #endif // PC_BUILD
 
 
   void       fnClLcd                          (uint16_t clear_mode);
@@ -34,6 +44,11 @@
   void       fnPixel                          (uint16_t unusedButMandatoryParameter);
   void       fnPoint                          (uint16_t unusedButMandatoryParameter);
   void       fnAGraph                         (uint16_t regist);
+  void       fnAText                          (uint16_t regist);
+  #if defined(OPTION_ATEXT_FONTS)
+    bool_t   graFontValid                     (uint32_t code);
+    void     graFontCheck                     (void);
+  #endif // OPTION_ATEXT_FONTS
   void       insertAlphaCursor                (uint16_t startAt);
 
   void       drawSinglePixelFullWidthLine     (int y);
@@ -220,6 +235,14 @@
   void     showFunctionName                   (int16_t itm, int16_t delayInMs, const char * arg);
 
   /**
+   * Draws a text in the function name box straight to the LCD and leaves lcd_buffer as it is.
+   * A text too wide for the screen stops where an ellipsis still fits, and the ellipsis ends it. hideFunctionName takes the box down.
+   *
+   * \param[in] str  Text to draw
+   */
+  void     drawFuncName                       (const char *str);
+
+  /**
    * Hides the function name.
    * The function name in the upper left corner of the T register line is hidden
    * and the counter is cleared.
@@ -248,7 +271,7 @@
    */
   void     refreshRegisterLine                (calcRegister_t regist);
 
-  void     viewRegName2(char *prefix, int16_t *prefixWidth); //register name + ":" for SHOW
+  void     viewRegName2(char *prefix); //register name + ":" for SHOW
   void     displayNim                         (const char *nim, const char *lastBase, int16_t wLastBaseNumeric, int16_t wLastBaseStandard);
   void     clearTamBuffer                     (void);
   void     clearShiftState                    (void);

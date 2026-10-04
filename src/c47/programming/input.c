@@ -29,6 +29,9 @@ void fnInput(uint16_t regist) {
 
 static bool_t _isVarMenu(uint16_t label) {
     uint8_t *step;
+    if(label < FIRST_LABEL || (uint16_t)(label - FIRST_LABEL) >= numberOfLabels) {  // a label the list does not hold would index the array from outside it
+      return false;
+    }
     step = labelList[label - FIRST_LABEL].instructionPointer;
     while(checkOpCodeOfStep(step, ITM_REM)) {
       step = findNextStep(step);
@@ -38,8 +41,12 @@ static bool_t _isVarMenu(uint16_t label) {
 
 
 void fnVarMnu(uint16_t label) {
+  label = findProgramLabel(label, "In function fnVarMnu:");
+  if(label == INVALID_VARIABLE) {
+    return;
+  }
   if(!_isVarMenu(label)) {
-    displayCalcErrorMessage(ERROR_NO_MVAR_FOUND, ERR_REGISTER_LINE, REGISTER_X);
+    displayCalcErrorMessage(ERROR_NO_MVAR_FOUND, ERR_REGISTER_LINE);
     #if (EXTRA_INFO_ON_CALC_ERROR == 1)
       sprintf(errorMessage, "No MVAR menu variable instruction after the label");
       moreInfoOnError("In function fnVarMnu:", errorMessage, NULL, NULL);
@@ -54,8 +61,12 @@ void fnVarMnu(uint16_t label) {
 
 
 void fn42VarMnu(uint16_t label) {
+  label = findProgramLabel(label, "In function fn42VarMnu:");
+  if(label == INVALID_VARIABLE) {
+    return;
+  }
   if(!_isVarMenu(label)) {
-    displayCalcErrorMessage(ERROR_NO_MVAR_FOUND, ERR_REGISTER_LINE, REGISTER_X);
+    displayCalcErrorMessage(ERROR_NO_MVAR_FOUND, ERR_REGISTER_LINE);
     #if (EXTRA_INFO_ON_CALC_ERROR == 1)
       sprintf(errorMessage, "No MVAR menu variable instruction after the label");
       moreInfoOnError("In function fn42VarMnu:", errorMessage, NULL, NULL);
@@ -179,7 +190,7 @@ void fnPause(uint16_t dur) {
 
     uint8_t previousProgramRunStop = programRunStop;
     if(previousProgramRunStop == PGM_RUNNING) {
-      refreshStatusBar();               // the run-mode statusbar cadence can leave the bar stale; paint it once so the pause shows the current state
+      refreshStatusBar();               // with the 256-step refresh cadence the bar can be out of date here; refresh it once so the pause shows the current state
     }
     programRunStop = PGM_PAUSED;
 
@@ -315,7 +326,7 @@ static uint16_t _getKeyArg(uint16_t regist) {
       /* fallthrough */
     }
     default: {
-      displayCalcErrorMessage(ERROR_INVALID_DATA_TYPE_FOR_OP, ERR_REGISTER_LINE, REGISTER_X);
+      displayCalcErrorMessage(ERROR_INVALID_DATA_TYPE_FOR_OP, ERR_REGISTER_LINE);
       #if (EXTRA_INFO_ON_CALC_ERROR == 1)
         sprintf(errorMessage, "cannot use %s for the parameter of CASE", getRegisterDataTypeName(REGISTER_X, true, false));
         moreInfoOnError("In function _getKeyArg:", errorMessage, NULL, NULL);
@@ -366,7 +377,7 @@ void fnKey(uint16_t regist) {
       lastKeyCode = 0;
     }
     else {
-      displayCalcErrorMessage(ERROR_OUT_OF_RANGE, ERR_REGISTER_LINE, REGISTER_X);
+      displayCalcErrorMessage(ERROR_OUT_OF_RANGE, ERR_REGISTER_LINE);
       #if (EXTRA_INFO_ON_CALC_ERROR == 1)
         sprintf(errorMessage, "register %u is out of range", regist);
         moreInfoOnError("In function fnKey:", errorMessage, NULL, NULL);
@@ -442,7 +453,7 @@ void fnKeyType(uint16_t regist) {
     case 85: uInt32ToLongInteger(12u, kt); break;
 
     default: {
-      displayCalcErrorMessage(ERROR_OUT_OF_RANGE, ERR_REGISTER_LINE, REGISTER_X);
+      displayCalcErrorMessage(ERROR_OUT_OF_RANGE, ERR_REGISTER_LINE);
       #if (EXTRA_INFO_ON_CALC_ERROR == 1)
         sprintf(errorMessage, "keycode %u is out of range", keyCode);
         moreInfoOnError("In function fnKeyType:", errorMessage, NULL, NULL);
@@ -517,7 +528,7 @@ void fnPutKey(uint16_t regist) {
       case 85: sprintf(kc, "%02u", keyCode - 81 + 32); btnClicked(NULL, kc);   break;
 
       default: {
-        displayCalcErrorMessage(ERROR_OUT_OF_RANGE, ERR_REGISTER_LINE, REGISTER_X);
+        displayCalcErrorMessage(ERROR_OUT_OF_RANGE, ERR_REGISTER_LINE);
         #if (EXTRA_INFO_ON_CALC_ERROR == 1)
           sprintf(errorMessage, "keycode %u is out of range", keyCode);
           moreInfoOnError("In function fnPutKey:", errorMessage, NULL, NULL);

@@ -118,7 +118,7 @@ static void executeFunction(const char *data, int16_t item_);
           item = ITM_FPHERE;
         }
         else if(IS_EQN_1STDER && dynamicMenuItem == 4) {
-          item = -MNU_GRAPHS;
+          item = ITM_SOLVE_VAR;   // the step key: parseEquation named that slot delta, and the MVAR key handler stores into it
         }
 
 //f''
@@ -126,7 +126,7 @@ static void executeFunction(const char *data, int16_t item_);
           item = ITM_FPPHERE;
         }
         else if(IS_EQN_2NDDER && dynamicMenuItem == 4) {
-          item = -MNU_GRAPHS;
+          item = ITM_SOLVE_VAR;   // the step key, as above
         }
 
 
@@ -182,8 +182,8 @@ static void executeFunction(const char *data, int16_t item_);
         break;
       }
 
-      case MNU_MENU:
-      case MNU_MENUS: {
+      case MNU_USRMENU:
+      case MNU_USRMENUS: {
         dynamicMenuItem = firstItem + itemShift + fn;
         item = ITM_NOP;
         if(dynamicMenuItem < dynamicSoftmenu[menuId].numItems) {
@@ -293,7 +293,8 @@ static void executeFunction(const char *data, int16_t item_);
          {
           return findNamedVariable((char *)getNthString(dynamicSoftmenu[menuId].menuContent, dynamicMenuItem)) - FIRST_NAMED_VARIABLE + ASSIGN_NAMED_VARIABLES;
         }
-        case MNU_MENUS: {
+        case MNU_USRMENU:
+        case MNU_USRMENUS: {
           if(item == -MNU_DYNAMIC) {
             for(int32_t i = 0; i < numberOfUserMenus; ++i) {
               if(compareString((char *)getNthString(dynamicSoftmenu[menuId].menuContent, dynamicMenuItem), userMenus[i].menuName, CMP_NAME) == 0) {
@@ -406,7 +407,10 @@ static void executeFunction(const char *data, int16_t item_);
       MNU_CHARS,
       MNU_PROGS,
       MNU_VARS,
+      MNU_MENU,
       MNU_MENUS,
+      MNU_USRMENU,
+      MNU_USRMENUS,
       //VARS MENU
       MNU_CONFIGS,
       MNU_MATRS,
@@ -575,6 +579,7 @@ static void executeFunction(const char *data, int16_t item_);
 
   uint8_t asnKey[4] = {0, 0, 0, 0};
   bool_t releaseOverride = false;
+  bool_t showScreenDismissed = false;               //this press closed a SHOW or WHO screen, which clears temporaryInformation before EXIT is handled
 
   #if defined(PC_BUILD)
     void btnFnPressed(GtkWidget *notUsed, GdkEvent *event, gpointer data) {
@@ -599,6 +604,8 @@ static void executeFunction(const char *data, int16_t item_);
                     #endif //VERBOSEKEYS
       if(SHOWMODE || currentMenu() == -MNU_SHOW) {
         closeShowMenu();
+        releaseOverride = true;                     //the key that dismissed the screen is swallowed: neither press nor release acts
+        return;
       }
 
       FN_timed_out_to_NOP_or_Executed = false;
@@ -663,7 +670,8 @@ static void executeFunction(const char *data, int16_t item_);
       #pragma GCC diagnostic push
       #pragma GCC diagnostic ignored "-Wimplicit-fallthrough"
         switch(-currentMenu()) {
-        case MNU_MENUS: {
+        case MNU_MENUS:
+        case MNU_USRMENUS: {
             if(item <= ASSIGN_USER_MENU) {
               currentUserMenu = ASSIGN_USER_MENU - item;
               item = -MNU_DYNAMIC;
@@ -785,12 +793,12 @@ static void executeFunction(const char *data, int16_t item_);
       case MNU_CHARS:
       case MNU_PROGS:
       case MNU_VARS:
-      case MNU_MENUS: {
+      case MNU_USRMENUS: {
         screenUpdatingMode &= ~SCRUPD_ONE_TIME_FLAGS;
         return false;
       }
       default: {
-        displayCalcErrorMessage(ERROR_CANNOT_ASSIGN_HERE, ERR_REGISTER_LINE, NIM_REGISTER_LINE);
+        displayCalcErrorMessage(ERROR_CANNOT_ASSIGN_HERE, ERR_REGISTER_LINE);
         #if (EXTRA_INFO_ON_CALC_ERROR == 1)
           moreInfoOnError("In function _assignToMenu:", "the menu", indexOfItems[-currentMenu()].itemCatalogName, "is write-protected.");
         #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
@@ -1038,7 +1046,7 @@ endReturnTrue:
             return;
           }
           else if(item < 0) { // softmenu
-            if(calcMode == CM_ASSIGN && itemToBeAssigned == 0 && currentMenu() == -MNU_MENUS) {
+            if(calcMode == CM_ASSIGN && itemToBeAssigned == 0 && (currentMenu() == -MNU_MENUS || currentMenu() == -MNU_USRMENUS)) {
               itemToBeAssigned = item;
               leaveAsmMode();
               popSoftmenu();
@@ -1048,7 +1056,7 @@ endReturnTrue:
               leaveAsmMode();
               showSoftmenu(item);
             }
-            else if((tam.mode == TM_MENU) && (item != -MNU_MENU) && !tam.alpha) {
+            else if((tam.mode == TM_MENU) && (item != -MNU_MENU) && (item != -MNU_USRMENU) && !tam.alpha) {
               if((currentMenu() ==  -MNU_TAMINDIRECT) && ((item == -MNU_VAR) || (item == -MNU_REG))) {
                 showSoftmenu(item);
               }
@@ -1155,8 +1163,19 @@ endReturnTrue:
               uint16_t nameLength = stringByteLength(itmLabel);
               xcopy(aimBuffer, itmLabel, nameLength + 1);
               tam.alpha = true;
-              addStepInProgram(tamOperation());
-              leaveTamModeIfEnabled();
+              int16_t value = findNamedVariable(aimBuffer);
+              if((tam.function == ITM_SET_42ALPHA) && (FIRST_RESERVED_VARIABLE <= value && value <= LAST_RESERVED_VARIABLE)) {
+                displayCalcErrorMessage(ERROR_RESERVED_VARIABLE_NAME, ERR_REGISTER_LINE);
+                sprintf(errorMessage, "%s", aimBuffer);
+                #if (EXTRA_INFO_ON_CALC_ERROR == 1)
+                  moreInfoOnError("In function executeFunction:", errorMessage, " is a reserved variable.", NULL);
+                #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
+                aimBuffer[0] = 0;
+              }
+              else {
+                addStepInProgram(tamOperation());
+                leaveTamModeIfEnabled();
+              }
             }
             else {
                     #if defined(VERBOSEKEYS)
@@ -1335,7 +1354,7 @@ endReturnTrue:
                         item = regist - FIRST_LABEL + ASSIGN_LABELS;
                       }
                       else {
-                        displayCalcErrorMessage(ERROR_LABEL_NOT_FOUND, ERR_REGISTER_LINE, REGISTER_X);
+                        displayCalcErrorMessage(ERROR_LABEL_NOT_FOUND, ERR_REGISTER_LINE);
                         #if (EXTRA_INFO_ON_CALC_ERROR == 1)
                           sprintf(errorMessage, "string '%s' is not a named label", varCatalogItem);
                           moreInfoOnError("In function executeFunction:", errorMessage, NULL, NULL);
@@ -1351,7 +1370,7 @@ endReturnTrue:
                         item = regist - FIRST_NAMED_VARIABLE + ASSIGN_NAMED_VARIABLES;
                       }
                       else {
-                        displayCalcErrorMessage(ERROR_LABEL_NOT_FOUND, ERR_REGISTER_LINE, REGISTER_X);
+                        displayCalcErrorMessage(ERROR_LABEL_NOT_FOUND, ERR_REGISTER_LINE);
                         #if (EXTRA_INFO_ON_CALC_ERROR == 1)
                           sprintf(errorMessage, "string '%s' is not a named variable", varCatalogItem);
                           moreInfoOnError("In function executeFunction:", errorMessage, NULL, NULL);
@@ -1802,6 +1821,10 @@ bool_t nimWhenButtonPressed = false;                  //PHM eRPN 2021-07
   #if defined(DMCP_BUILD)
     void btnPressed(void *data) {
   #endif //DMCP_BUILD
+      showScreenDismissed = (currentMenu() == -MNU_SHOW && !SHOWMODE);   //dismisses the WHO screen only; a real SHOW handled in processKeyAction.
+      if(showScreenDismissed) {
+        closeShowMenu();
+      }
 
       reDraw = false;
       nimWhenButtonPressed = (calcMode == CM_NIM);                  //PHM eRPN 2021-07
@@ -1979,7 +2002,7 @@ bool_t nimWhenButtonPressed = false;                  //PHM eRPN 2021-07
       for(int i=0; i<43; i++) {
         xMin = calcKeyboard[i].x;
         yMin = calcKeyboard[i].y;
-        if(i == 10 && currentBezel == 2 && (tam.mode == TM_LABEL || tam.mode == TM_LBLONLY || (tam.mode == TM_SOLVE && (tam.function != ITM_SOLVE || calcMode != CM_PEM)) || (tam.mode == TM_KEY && tam.keyInputFinished))) {
+        if(i == 10 && currentBezel == 2 && (tam.mode == TM_LABEL || tam.mode == TM_LBLONLY || (tam.mode == TM_SOLVE && ((tam.function != ITM_SOLVE && tam.function != ITM_F1DRV && tam.function != ITM_F2DRV) || calcMode != CM_PEM)) || (tam.mode == TM_KEY && tam.keyInputFinished))) {
           xMax = xMin + calcKeyboard[10].width[3];
           yMax = yMin + calcKeyboard[10].height[3];
         }
@@ -2154,6 +2177,10 @@ bool_t nimWhenButtonPressed = false;                  //PHM eRPN 2021-07
         fnTimerStop(TO_3S_CTFF);
         hideFunctionName();
 
+        if(item == ITM_NOP) {                                                   //the long press has run out to its NOP stage, so the key changes nothing and in CM_PEM adds no step
+          goto RELEASE_END;
+        }
+
         bool_t Norm_Key_00_released = !getSystemFlag(FLAG_USER) && (keyStateCode == 0) && (keyCode == Norm_Key_00_key) && Norm_Key_00.used && (!(lastIntegerBase >= 2 && getSystemFlag(FLAG_TOPHEX)));
 
         char *funcParam = (Norm_Key_00_released ? Norm_Key_00.funcParam : (char *)getUserKeyLabelString(keyCode * 6 + keyStateCode));
@@ -2218,7 +2245,7 @@ bool_t nimWhenButtonPressed = false;                  //PHM eRPN 2021-07
               }
             }
             else {
-              displayCalcErrorMessage(ERROR_UNDEF_SOURCE_VAR, ERR_REGISTER_LINE, REGISTER_X);
+              displayCalcErrorMessage(ERROR_UNDEF_SOURCE_VAR, ERR_REGISTER_LINE);
               #if (EXTRA_INFO_ON_CALC_ERROR == 1)
                 sprintf(errorMessage, "string '%s' is not a named variable", funcParam);
                 moreInfoOnError("In function btnReleased:", errorMessage, NULL, NULL);
@@ -2242,7 +2269,7 @@ bool_t nimWhenButtonPressed = false;                  //PHM eRPN 2021-07
               }
             }
             else {
-              displayCalcErrorMessage(ERROR_LABEL_NOT_FOUND, ERR_REGISTER_LINE, REGISTER_X);
+              displayCalcErrorMessage(ERROR_LABEL_NOT_FOUND, ERR_REGISTER_LINE);
               #if (EXTRA_INFO_ON_CALC_ERROR == 1)
                 sprintf(errorMessage, "string '%s' is not a named label", funcParam);
                 moreInfoOnError("In function btnReleased:", errorMessage, NULL, NULL);
@@ -2277,6 +2304,9 @@ bool_t nimWhenButtonPressed = false;                  //PHM eRPN 2021-07
                     #endif // PC_BUILD &&MONITOR_CLRSCR
           }
         }
+      }
+      else {
+        hideFunctionName();                       // the program step SST or BST displays while the key is down
       }
 
       if(programRunStop == PGM_SINGLE_STEP) {     // Key pressed was SST
@@ -2330,7 +2360,18 @@ RELEASE_END:
     }
 
 
-  void leavePem(void) {
+  // False when the editor must stay open. AVALID validates here, on the way out of PEM, rather than on a menu closing: there are only two ways out and this is both of
+  // them, so the numbers go in once and a fault holds the user in the editor on the offending step.
+  bool_t leavePem(void) {
+    #if defined(OPTION_STRUCTURED_PGM)
+      if(getSystemFlag(FLAG_AUTOVALID)) {
+        fnValid(NOPARAM);
+        if(lastErrorCode != ERROR_NONE) {
+          return false;
+        }
+      }
+    #endif // OPTION_STRUCTURED_PGM
+
     if(freeProgramBytes >= 4) { // Push the programs to the end of RAM
       uint32_t newProgramSize = (uint32_t)((uint8_t *)(ram + RAM_SIZE_IN_BLOCKS) - beginOfProgramMemory) - (freeProgramBytes & 0xfffc);
       uint16_t localStepNumber = currentLocalStepNumber;
@@ -2355,6 +2396,7 @@ RELEASE_END:
         defineCurrentProgramFromCurrentStep();
       }
     }
+    return true;
   }
 
   void processKeyAction(int16_t item) {
@@ -2379,7 +2421,7 @@ RELEASE_END:
         temporaryInformation = TI_VIEW_REGISTER;
       }
     }
-    else if(temporaryInformation != TI_NO_INFO && item != ITM_UP1 && item != ITM_DOWN1 && item != ITM_EXIT1 && item != ITM_BACKSPACE &&
+    else if(temporaryInformation != TI_NO_INFO && item != ITM_UP1 && item != ITM_DOWN1 && item != ITM_EXIT1 && item != ITM_BACKSPACE && item != ITM_SNAP &&
            !(  (  item == ITM_RCL || item == ITM_RS || (item >= ITM_0 && item <= ITM_9 && allowShowDigits)  ) && SHOWMODE  ) ) {
       if(SHOWMODE) {
         closeShowMenu();
@@ -2523,7 +2565,7 @@ RELEASE_END:
               keyActionProcessed = true;
             }
           }
-          if((temporaryInformation != TI_NO_INFO) && (calcMode != CM_CONFIRMATION)) {
+          if((temporaryInformation != TI_NO_INFO || showScreenDismissed) && (calcMode != CM_CONFIRMATION)) {   //EXIT off a SHOW or WHO screen only dismisses it, the menu underneath stays
             temporaryInformation = TI_NO_INFO;
             keyActionProcessed = true;
             screenUpdatingMode &= ~(SCRUPD_MANUAL_STACK | SCRUPD_MANUAL_STATUSBAR);
@@ -2701,8 +2743,12 @@ RELEASE_END:
                       printf("Switch - default: processKeyAction: calcMode=%d itemToBeAssigned=%d item=%d SHOWMODE=%u\n", calcMode, itemToBeAssigned, item, SHOWMODE);
                     #endif //PC_BUILD
           if(calcMode == CM_ASSIGN && itemToBeAssigned != 0 && item == ITM_USERMODE) {
+            uint16_t cnt = SOFTMENU_STACK_SIZE - 1;  // popSoftmenu() re-pushes HOME under FLAG_BASE_HOME, so the condition alone never ends
             while(softmenuStack[0].softmenuId > 1) {
               popSoftmenu();
+              if(cnt-- == 0) {
+                break;
+              }
             }
             if(previousCalcMode == CM_AIM) {
               softmenuStack[0].softmenuId = 1;
@@ -2985,6 +3031,7 @@ RELEASE_END:
                   setSystemFlag(FLAG_ASLIFT);
                   temporaryInformation = TI_STORCL;
                   lastParam = currentRegisterBrowserScreen;
+                  updateMatrixHeightCache();                                                  // the browser calls fnRecall direct, so nothing else sets the height for a matrix
                 }
                 else if(ITM_0 <= item && item <= ITM_9) {
                   if(rbr1stDigit) {
@@ -3111,10 +3158,11 @@ RELEASE_END:
 
               case CM_PEM: {
                 if(item == ITM_PR) {
-                  leavePem();
-                  calcModeNormal();
-                  //exit menus immediately when coming out of PEM
-                  extractPFNMenus();
+                  if(leavePem()) { // a VALID fault holds the editor open on the offending step
+                    calcModeNormal();
+                    //exit menus immediately when coming out of PEM
+                    extractPFNMenus();
+                  }
                   keyActionProcessed = true;
                   screenUpdatingMode = SCRUPD_AUTO;
                 }
@@ -3175,7 +3223,7 @@ RELEASE_END:
                         item = regist - FIRST_LABEL + ASSIGN_LABELS;
                       }
                       else {
-                        displayCalcErrorMessage(ERROR_LABEL_NOT_FOUND, ERR_REGISTER_LINE, REGISTER_X);
+                        displayCalcErrorMessage(ERROR_LABEL_NOT_FOUND, ERR_REGISTER_LINE);
                         #if (EXTRA_INFO_ON_CALC_ERROR == 1)
                           sprintf(errorMessage, "string '%s' is not a named label", label);
                           moreInfoOnError("In function processKeyAction:", errorMessage, NULL, NULL);
@@ -3190,7 +3238,7 @@ RELEASE_END:
                         item = regist - FIRST_NAMED_VARIABLE + ASSIGN_NAMED_VARIABLES;
                       }
                       else {
-                        displayCalcErrorMessage(ERROR_LABEL_NOT_FOUND, ERR_REGISTER_LINE, REGISTER_X);
+                        displayCalcErrorMessage(ERROR_LABEL_NOT_FOUND, ERR_REGISTER_LINE);
                         #if (EXTRA_INFO_ON_CALC_ERROR == 1)
                           sprintf(errorMessage, "string '%s' is not a named variable", var);
                           moreInfoOnError("In function processKeyAction:", errorMessage, NULL, NULL);
@@ -3399,10 +3447,12 @@ RELEASE_END:
 
 
 void fnKeyEnter(uint16_t unusedButMandatoryParameter) {
-  doRefreshSoftMenu = true;     //dr
     uint8_t effectiveCalcMode = calcMode;
     if(GRAPHMODE && programRunStop == PGM_RUNNING) {   // a program running under CM_GRAPH or CM_PLOT_STAT (e.g. plot(int) integrand, programmed HPLOT) needs normal ENTER dup, not the empty interactive-graph case
       effectiveCalcMode = CM_NORMAL;
+    }
+    if(effectiveCalcMode != CM_NORMAL) {     // in CM_NORMAL the softmenu isn't touched
+      doRefreshSoftMenu = true;
     }
     switch(effectiveCalcMode) {
       case CM_NORMAL: {
@@ -3592,7 +3642,7 @@ undo_disabled:
     return;
 
 ram_full:
-    displayCalcErrorMessage(ERROR_RAM_FULL, ERR_REGISTER_LINE, NIM_REGISTER_LINE);
+    displayCalcErrorMessage(ERROR_RAM_FULL, ERR_REGISTER_LINE);
                     #if defined(DEBUGUNDO)
                       printf(">>> Undo from fnKeyEnterD\n");
                     #endif // DEBUGUNDO
@@ -3638,7 +3688,7 @@ void fnKeyExit(uint16_t unusedButMandatoryParameter) {
                     #endif
 
     if(getSystemFlag(FLAG_INTING) || getSystemFlag(FLAG_SOLVING)) {
-      displayCalcErrorMessage(ERROR_SOLVER_ABORT, ERR_REGISTER_LINE, REGISTER_X);
+      displayCalcErrorMessage(ERROR_SOLVER_ABORT, ERR_REGISTER_LINE);
       return; // Done elsewhere
     }
 
@@ -3885,7 +3935,9 @@ void fnKeyExit(uint16_t unusedButMandatoryParameter) {
 
 
         aimBuffer[0] = 0;
-        leavePem();
+        if(!leavePem()) { // a VALID fault holds the editor open on the offending step
+          break;
+        }
         calcModeNormal();
                     #if defined(DEBUGUNDO)
                       printf(">>> saveForUndo from fnKeyExitB\n");
@@ -4086,7 +4138,7 @@ void fnKeyCC(uint16_t complex_Type) {    //JM Using 'unusedButMandatoryParameter
       addItemToNimBuffer(ITM_EXIT1);
     }    //JM Allow COMPLEX to be used from NIM
 
-    if(calcMode == CM_NORMAL || ((calcMode == CM_NIM) && (complex_Type == KEY_COMPLEX))) {      //JM
+    if(calcMode == CM_NORMAL || (GRAPHMODE && programRunStop == PGM_RUNNING) || ((calcMode == CM_NIM) && (complex_Type == KEY_COMPLEX))) {      //JM
 
       uint8_t sdataTypeX = getRegisterDataType(REGISTER_X);
       uint8_t sdataAtagX = getRegisterAngularMode(REGISTER_X);
@@ -4133,10 +4185,10 @@ void fnKeyCC(uint16_t complex_Type) {    //JM Using 'unusedButMandatoryParameter
       }
       else {
         if( (!polarOk && getSystemFlag(FLAG_POLAR)) || (!rectOk && !getSystemFlag(FLAG_POLAR))) {
-          displayCalcErrorMessage(ERROR_INVALID_DATA_TYPE_FOR_POLAR_RECT, ERR_REGISTER_LINE, REGISTER_X); // Invalid input data type for this operation
+          displayCalcErrorMessage(ERROR_INVALID_DATA_TYPE_FOR_POLAR_RECT, ERR_REGISTER_LINE); // Invalid input data type for this operation
         }
         else {
-          displayCalcErrorMessage(ERROR_INVALID_DATA_TYPE_FOR_OP, ERR_REGISTER_LINE, REGISTER_X); // Invalid input data type for this operation
+          displayCalcErrorMessage(ERROR_INVALID_DATA_TYPE_FOR_OP, ERR_REGISTER_LINE); // Invalid input data type for this operation
         }
         #if (EXTRA_INFO_ON_CALC_ERROR == 1)
         if(!polarOk && getSystemFlag(FLAG_POLAR)) {

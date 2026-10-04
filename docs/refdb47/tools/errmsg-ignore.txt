@@ -1,0 +1,3 @@
+# Whitelist for refdb47-check-errors.py's \msg{} check. One message text
+# per line, # for comments. Empty by design -- every entry here needs a
+# reason recorded next to it, not just the string.

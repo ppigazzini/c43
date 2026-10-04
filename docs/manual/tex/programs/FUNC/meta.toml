@@ -1,0 +1,6 @@
+name = "FUNC"
+description = "Worked-example solver function f(x) = x² + 2x − 2 (single MVAR 'x'), used to demonstrate ADV SOLVE root-finding and PGMINT integration in ch:equations."
+skip = "Solver MVAR program; driven via ADV SOLVE / PGMSLV / PGMINT, not by direct xeq with stack args."
+
+[mode]
+drg = "DEG"
