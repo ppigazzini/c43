@@ -10,47 +10,6 @@
 #undef DISCRIMINANT //Note the testSuite tests were revised to remove the discriminant
 
 
-/**
- * \brief Compute the principal square root of a finite complex discriminant.
- *
- * The larger component is formed without subtraction.  The smaller component
- * then follows from the product identity 2*u*v = imag, which retains values
- * beside either side of the negative-real cut.
- */
-static void quadraticComplexSquareRoot(const cplx_t *z, cplx_t *root, realContext_t *realContext) {
-  REAL_T_PTR(magnitude, 75);
-  REAL_T_PTR(component, 75);
-
-  if(realIsSpecial(&z->Real) || realIsSpecial(&z->Imag)) {
-    sqrtComplex(z, root, realContext);
-    return;
-  }
-
-  complexMagnitude(z, magnitude, realContext);
-  if(!realIsNegative(&z->Real)) {
-    realAdd(magnitude, &z->Real, component, realContext);
-    realMultiply(component, const_1on2, component, realContext);
-    realSquareRoot(component, &root->Real, realContext);
-    if(realIsZero(&root->Real)) {
-      realSetZero(&root->Imag);
-    }
-    else {
-      realAdd(&root->Real, &root->Real, component, realContext);
-      realDivide(&z->Imag, component, &root->Imag, realContext);
-    }
-  }
-  else {
-    realSubtract(magnitude, &z->Real, component, realContext);
-    realMultiply(component, const_1on2, component, realContext);
-    realSquareRoot(component, &root->Imag, realContext);
-    if(realIsNegative(&z->Imag)) {
-      realChangeSign(&root->Imag);
-    }
-    realAdd(&root->Imag, &root->Imag, component, realContext);
-    realDivide(&z->Imag, component, &root->Real, realContext);
-  }
-}
-
 /********************************************//**
  * \brief (c, b, a) ==> (x1, x2, r) c ==> regL
  * enables stack lift and refreshes the stack
@@ -321,7 +280,7 @@ void solveQuadraticEquation(const cplx_t *a, const cplx_t *b, const cplx_t *c, c
       realSubtract(&b2.Real, &r->Real, &r->Real, realContext);
       realSubtract(&b2.Imag, &r->Imag, &r->Imag, realContext);
 
-      quadraticComplexSquareRoot(r, &sqrtR, realContext);
+      sqrtComplex(r, &sqrtR, realContext);
 
       // Choose the sign that makes q = -(b +/- sqrt(r))/2 the larger numerator.
       realMultiply(&b->Imag, &sqrtR.Imag, product, realContext);
