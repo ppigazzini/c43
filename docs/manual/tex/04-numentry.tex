@@ -153,6 +153,29 @@ suppress important small digits in tiny numbers.
 instead of powers of ten: \texttt{2.7\,k} instead of \texttt{2.7$\times$10$^{3}$}.
 \end{itemize}
 
+\subsection{Rounding the display: \cmd{DRM}}\label{sec:drm}
+
+The display rounds a number to the digits it shows, and it does so
+under a rounding mode of its own, apart from the one the arithmetic
+uses. \mcmd{DRM} in \mmenu{RMODES}, which sits in \menu{MODE} on the
+C47 and in \menu{PREF} on the R47, opens \menu{DRMODE} with the seven
+modes of Table~\ref{tab:rmode}. While \menu{DRMODE} is on show, its
+keys set the display mode and leave the arithmetic's alone. The
+default is \mcmd{½↑}, so a tie goes away from zero.
+
+The mode settles the last digit that \cmd{FIX}, \cmd{SCI} and \cmd{ENG}
+show, and \cmd{ROUND}, which rounds $X$ to the digits on the display,
+follows it. With \cmdi{FIX}{FIX\,2}, $1.005$ shows as \shows{1.01}
+under \mcmd{½↑} and as \shows{1.00} under \mcmd{½↓}. The stored value
+stays $1.005$ until \cmd{ROUND} replaces it by what the display shows.
+
+A program sets the mode with \cmd{DRM}, which takes its number, 0 to 6
+as in Table~\ref{tab:rmode}, from $X$ and refuses any other value with
+\msg{Out of range}, and \cmd{DRM\#} returns it. A mode key of
+\menu{DRMODE} stored in a program sets the arithmetic's mode instead,
+so a program uses \cmd{DRM}. \menu{INFO} has \cmd{DRM\#} and \cmd{DRM}
+as well, and the setting is saved with the calculator's state.
+
 \subsection{Showing all the digits: \cmd{SHOW}}\label{sec:show}
 
 When you \emph{do} need to see all 34 digits of a real number that the
