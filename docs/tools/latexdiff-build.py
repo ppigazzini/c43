@@ -705,6 +705,31 @@ def _rows_move(old_body: str, new_body: str) -> bool:
     return False
 
 
+def _head(text: str, start: int) -> str:
+    r"""A table's opening: the \begin, its environment name and the brace
+    and bracket groups after it, the column specification among them."""
+    m = re.match(r"\\begin\{[^}]*\}", text[start:])
+    if not m:
+        return ""
+    i, depth, close = start + m.end(), 0, {"{": "}", "[": "]"}
+    while True:
+        while i < len(text) and text[i] in " \t":
+            i += 1
+        if i >= len(text) or text[i] not in close:
+            return " ".join(text[start:i].split())
+        opener, depth = text[i], 0
+        for j in range(i, len(text)):
+            if text[j] == opener:
+                depth += 1
+            elif text[j] == close[opener]:
+                depth -= 1
+                if depth == 0:
+                    i = j + 1
+                    break
+        else:
+            return " ".join(text[start:].split())
+
+
 def _wrap(text: str, tables: list[tuple[int, int, str]]) -> str:
     for start, end, _ in sorted(tables, reverse=True):
         text = (text[:start] + "\\begin{DIFnomarkup}" + text[start:end]
@@ -728,7 +753,12 @@ def whole_where_rows_move(old_dir: Path, new_dir: Path, pattern: str) -> int:
         old_tabs = _tables(_blank_comments(old_raw))
         new_tabs = _tables(_blank_comments(new_raw))
         if old_file.exists() and new_file.exists() and len(old_tabs) == len(new_tabs):
-            move = [_rows_move(o[2], n[2]) for o, n in zip(old_tabs, new_tabs)]
+            # A table whose opening changed, tabular to tabularx or another
+            # column specification, is taken whole as well: latexdiff would
+            # mark the \begin and \end themselves, and the table breaks.
+            old_text, new_text = _blank_comments(old_raw), _blank_comments(new_raw)
+            move = [_head(old_text, o[0]) != _head(new_text, n[0])
+                    or _rows_move(o[2], n[2]) for o, n in zip(old_tabs, new_tabs)]
         else:
             move = [True] * max(len(old_tabs), len(new_tabs))
         old_wrap = [tb for k, tb in enumerate(old_tabs) if move[k]]
@@ -936,7 +966,7 @@ def main(argv: list[str] | None = None) -> int:
             new_where = new / where if (args.merge or args.new) else copy
             n_tables = whole_where_rows_move(old / where, new_where, pattern)
             if n_tables:
-                print(f"{n_tables} table(s) taken whole, a row added or removed")
+                print(f"{n_tables} table(s) taken whole, a row added or removed or the opening changed")
 
         # Safe by the rule above: everything the new tree defines, in
         # the shared styles or in the document itself. `fresh` is what
