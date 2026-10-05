@@ -2278,16 +2278,22 @@ void fnAngularModeJM(uint16_t AMODE) { //Setting to HMS does not change AM
 
 
 
+TO_QSPI static const uint8_t drgNextUnit[] = { amGrad, amDMS, amMultPi, amDegree, amRadian };  // indexed by angularMode_t, the order D, MULπ, R, G, D.MS, D
+
 void DRG_cyc(uint16_t * dest) {
     DRG_Cycling = 1;
-    switch(*dest) {
-      case amNone:   *dest = currentAngularMode; break; //converts from to the same, i.e. get to current angle mode
-      case amRadian: *dest = amGrad;             break;
-      case amGrad:   *dest = amDegree;           break;
-      case amDegree: *dest = amRadian;           break;
-      case amDMS:    *dest = amDegree;           break;
-      case amMultPi: *dest = amRadian;           break; //do not support Mulpi but at least get out of it
-      default: ;
+    if(*dest == amNone) {
+      *dest = currentAngularMode; //converts from to the same, i.e. get to current angle mode
+    }
+    else if(*dest <= amMultPi) {  // the next unit set in drgConfig, or the same unit when no other is set
+      uint16_t unit = *dest;
+      do {
+        unit = drgNextUnit[unit];
+      } while(unit != *dest && !(drgConfig & (1 << unit)));
+      *dest = unit;
+    }
+    if((drgConfig & (1 << DRG_AUTO_ADM_BIT)) && *dest <= amMultPi && *dest != currentAngularMode) {  // AUTADM: the unit becomes ADM
+      fnAngularMode(*dest);
     }
   }
 
@@ -2345,6 +2351,11 @@ void fnDRG(uint16_t unusedButMandatoryParameter) {
   copySourceRegisterToDestRegister(TEMP_REGISTER_1, REGISTER_L);
   to_return_noLastX:
   return;
+}
+
+
+void fnDrgToggle(uint16_t bit) {
+  drgConfig ^= 1 << bit;
 }
 
 

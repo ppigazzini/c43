@@ -1802,6 +1802,10 @@ static inline uint8_t regCtoKS(const int16_t regC) {
 #define DF_YMD                                     1
 #define DF_MDY                                     2
 
+// DRG configuration: bit n for angularMode_t n, then the switches of the DRG menu
+#define DRG_AUTO_ADM_BIT                           6   // AUTADM: the unit DRG lands on becomes ADM
+#define DRG_CONFIG_DEFAULT                         ((1 << amRadian) | (1 << amGrad) | (1 << amDegree))
+
 // Curve fitting 10 bits
 #define CF_LINEAR_FITTING                          1
 #define CF_EXPONENTIAL_FITTING                     2

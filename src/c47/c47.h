@@ -502,6 +502,7 @@
   extern uint8_t                overrideShowBottomLine;
   extern int16_t                ListXYposition;               //JM
   extern uint8_t                DRG_Cycling;                  //JM
+  extern uint8_t                drgConfig;
   extern uint8_t                DM_Cycling;                   //JM
   extern int16_t                JM_auto_doublepress_autodrop_enabled;  //JM TIMER CLRDROP //drop
   extern int16_t                JM_auto_longpress_enabled;    //JM TIMER CLRDROP //clstk

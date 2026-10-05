@@ -218,6 +218,7 @@ bool_t                tvmIChanges;
 normKey_t             Norm_Key_00;                             //JM USER NORMAL
 uint8_t               Input_Default;                           //JM Input Default
 uint8_t               DRG_Cycling = 0;
+uint8_t               drgConfig;
 uint8_t               DM_Cycling = 0;
 #if defined(INLINE_TEST)                                             //vv dr
   bool_t                testEnabled;                             //
