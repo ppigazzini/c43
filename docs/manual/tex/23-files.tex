@@ -165,7 +165,7 @@ program list, and the user menus. They do \emph{not} contain the
 clock setting (which is DMCP-side) or the firmware version itself.
 
 Loading a state file into a different firmware version generally
-works, with the caveat that newly-introduced features are simply
+works, with the caveat that newly-introduced features are
 absent from the old state and that removed features will be silently
 dropped on save.
 
@@ -327,7 +327,7 @@ program labels.
 to the printer's Roman-8 set if possible, otherwise printed as a
 graphic glyph.
 \item[\cmd{⎙WIDTH}] Return in X the column count that a
-given string occupies on the current printer (handy when laying out
+given string occupies on the current printer (useful when laying out
 tabulated reports programmatically).
 \item[\cmd{⎙DLAY}\,$n$] Inter-line delay in ticks.
 Adjust if a fast printer is dropping lines or a slow one is buffering.
@@ -421,7 +421,7 @@ move it to another port and hand the bytes on with the script's
 
 \section{Time and date}
 
-The system clock lives in DMCP, not in the R47/C47 firmware. Reach
+The system clock is part of DMCP, not in the R47/C47 firmware. Reach
 the DMCP date/time setter via the \texttt{5.~Settings} item of the
 DMCP menu (\mmenuat{PREF}{F1} \cmd{DMCP} \texttt{5}).
 

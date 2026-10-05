@@ -14,7 +14,7 @@ $\pi$, factorial $x!$ (or $\Gamma(x{+}1)$ for non-integer $x$),
 
 \subsection{Trigonometric and hyperbolic}
 
-The trig family lives on the keyboard: \fcmd{SIN}, \fcmd{COS},
+The trig family is on the keyboard: \fcmd{SIN}, \fcmd{COS},
 \fcmd{TAN} for the forward, \gcmd{ASIN}, \gcmd{ACOS},
 \gcmd{ATAN} for the inverse. Hyperbolic
 versions are in the \menu{EXP} menu: \cmd{sinh}, \cmd{cosh},
@@ -287,7 +287,7 @@ X holds angle tag   & \cmd{.ms}           & corresponding Time (Angle $\to$ Time
 
 \begin{note}
 \texttt{1.3} can only mean \enquote{1\,h\,30} when typed in NIM (number
-input mode). Once the number is closed and lives in X, \texttt{1.3}
+input mode). Once the number is closed and is in X, \texttt{1.3}
 means $1.3$ decimal: the sexagesimal interpretation is lost.
 This is the reason \cmd{.ms} needs both NIM and X variants.
 \end{note}
@@ -558,7 +558,7 @@ calculator: that returns 0.69093, because the calculator treats
 
 \noindent A useful mnemonic when comparing to the literature:
 $\,m = k^2 = e^2 = 1 - (b/a)^2$ where $e$ is the ellipse's
-eccentricity and $a$, $b$ are its semi-axes. To pre-square, just
+eccentricity and $a$, $b$ are its semi-axes. To pre-square,
 type \cmd{$x^2$} between the literature's $k$ value and the
 elliptic function call.
 
@@ -590,7 +590,7 @@ Mathematica. Solve via the ADV menu:
 initial guess $x = 0.5$: returns $x = 0.20000$.
 \end{example}
 
-The elliptic functions and integrals live in the \texttt{X.FN
+The elliptic functions and integrals are in the \texttt{X.FN
 Ellipt} sub-menu. R47/C47 does not provide the four Theta functions
 or the imaginary-modulus variants. Use Mathematica
 (\texttt{EllipticTheta}) or a CAS for those.
@@ -647,7 +647,7 @@ Rounding   & \cmdi{XRDP}{XRDP\,n}, \cmdi{XRSD}{XRSD\,n}, \texttt{[$\times$][+]} 
 \textbf{The easy way.} Press \cmd{X$\pi$}. The display shows a
 triplet whose $X\cdot Y+Z$ value is $\pi$ to 1000 visible digits.
 \cmd{SHOW} reveals them on a multi-line screen, one screenful at a
-time, so press \key{R/S} three more times to walk through the rest
+time, so press \key{R/S} three more times to page through the remaining screens
 (\autoref{sec:show}).
 
 \textbf{From $\arccos(0)$.}
@@ -714,7 +714,7 @@ guard).
 
 \begin{tip}
 A pre-built USER-key state file \texttt{xfnToC47user.s47} (and the
-R47 equivalent \texttt{xfnToR47user.s47}) lives in the firmware
+R47 equivalent \texttt{xfnToR47user.s47}) is in the firmware
 distribution's \texttt{STATE/} directory. Loading it with
 \mmenuat{I/O}{F4} \cmd{LOADST} overlays a USER-mode keymap where
 \cmd{X$\to$XFN}, \cmd{XSIN}, \cmd{XCOS}, etc.\ sit on the

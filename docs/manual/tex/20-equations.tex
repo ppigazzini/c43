@@ -4,7 +4,7 @@
 
 The R47 equation editor is reached from the \menu{EQN} menu via
 \mcmd{NEW} (\mmenuat{EQN}{F1}) and \mcmd{EDIT} (\mmenuat{EQN}{F2}).
-Equations live in named slots and
+Equations are stored in named slots and
 support both the calculator's native function names (\cmd{SIN},
 \cmd{LN}, \mcmd{$\sqrt{}$}, \dots) and a generous set of textual
 aliases.
@@ -59,7 +59,7 @@ plots the left-hand side.
 
 \subsection{Naming an equation}
 
-The \mcmd{NEW} verb prompts for a name plus expression in one go,
+The \mcmd{NEW} verb prompts for a name plus expression in one step,
 separated by a colon:
 
 \begin{quote}\ttfamily
@@ -125,7 +125,7 @@ respect to one variable. The function on that menu is \cmd{Calc f'}.
 Both \cmd{SOLVE} (program) and \mmenu{f Solve} (equation) drive an
 expression to zero. The equation form is more convenient for one-off
 problems; the program form is more flexible (supports control flow,
-local registers, conditional branches) and is what you reach for when
+local registers, conditional branches) and is what you use when
 the function being solved cannot be written as a single expression.
 
 \subsection{Solver result codes}
@@ -384,7 +384,7 @@ it gains everything this chapter describes: plotting, the derivative
 and integral menus, and the solver for one root near a guess.
 \cmd{V\,$\to$\,EQ} (\autoref{sec:vtoeq}) converts a coefficient vector
 into exactly that equation text, so the two representations are one
-\cmd{X.EDIT} apart. Reach for the vector when every root is wanted at
+\cmd{X.EDIT} apart. Use the vector when every root is wanted at
 once, and for the equation when the polynomial is to be treated as a
 function.
 \end{note}
@@ -463,7 +463,7 @@ companion matrix is circulant, a shape the QR engine declines, so
 That is a correctness path, not a shortcut: the iteration has no answer
 to give there.
 
-For well-separated roots the answer is simply correct to the display.
+For well-separated roots the answer is correct to the display.
 The Wilkinson polynomial of degree 10 (roots $1,\dots,10$, the
 classical stress test for coefficient sensitivity) comes back as the
 exact integers to all 34 digits.

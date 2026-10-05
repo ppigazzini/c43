@@ -90,7 +90,7 @@ CLSTK                                      &          &          &  &  \\
 negative exponent is \cmd{CHS} applied to a number already on the
 stack, which is a different act from typing a minus sign. Sixty-six
 keystrokes against the algebraic seventy-five, close enough that
-keystroke count is not the argument, whatever you may have read.
+keystroke count is not the argument.
 
 \begin{note}
 The honest cost of RPN here is the first line of that paragraph:
@@ -102,7 +102,7 @@ but it holds five numbers at once, so it needs the eight-level stack
 this machine has by default and would not fit a classical four-level
 HP at all. The order above never holds more than three.
 
-That is the honest shape of the trade: RPN removes the parentheses and
+That is the trade-off: RPN removes the parentheses and
 the precedence traps, and asks you to think about order instead,
 unless you have the deeper stack, which removes that too
 (\autoref{sec:ssize}).
@@ -144,7 +144,7 @@ literally.
 \noindent None of the three is decisive against a machine that shows
 you the entire input expression before evaluating, as most modern
 \enquote{algebraic} calculators do. Once you have built the habit, though,
-RPN simply feels faster, and it generalises gracefully to a stack of
+RPN feels faster, and it generalises gracefully to a stack of
 any depth.
 
 The R47 honours both worldviews: classical RPN with stack-lift on
@@ -175,7 +175,7 @@ cycles upward.
 \item The SwissMicros DM32 manual has an
 \href{https://technical.swissmicros.com/dm32/doc/dm32_user_manual.html#_what_is_rpn}{RPN primer}.
 \item \emph{Appendix B} of the HP-15C \emph{Owner's Handbook} (Hewlett-Packard,
-1982) walks through the four-level stack and stack-lift rules; the
+1982) describes the four-level stack and stack-lift rules; the
 same model still underpins C47/R47 (with the eight-level extension
 described in \autoref{sec:ssize}).
 \end{itemize}
@@ -232,7 +232,7 @@ paper would.
 To evaluate \(a x^2 + b x + c\), write it as \(( a x + b ) x + c\).
 Now no term needs the argument twice in a row, but it does need it
 twice, four steps apart. One \pcmd{ENTER} puts a copy in $Y$ and the
-stack simply keeps it there until it is wanted:
+stack keeps it there until it is wanted:
 
 \rpntracefile[num]{HORNER}{evaluate a*x*x + b*x + c, coefficients in a b c, result in X}
 
@@ -284,7 +284,7 @@ familiar from HP-15C/HP-42S habits.
 \caption{The R47 stack, classical 4-level and 8-level. \cmd{R$\downarrow$}
 rolls the stack down; \cmd{R$\uparrow$} rolls it up. \cmd{x$\rightleftarrows$y}
 swaps $X$ and $Y$. \cmd{LASTx} returns the value last consumed in $X$,
-which always lives in register $L$.}
+which is always in register $L$.}
 \label{fig:stack}
 \end{figure}
 
@@ -327,7 +327,7 @@ subtle ways) on 8.
 \cmd{R$\downarrow$} cycles back to where you started after exactly
 four presses, a nice reassuring property.
 \item Lettered registers $A$--$D$ become independent storage, freeing
-you from the \enquote{did I just stomp on the stack?} worry.
+you from the \enquote{did I just overwrite the stack?} worry.
 \end{itemize}
 
 Reasons to use 8:
@@ -477,7 +477,7 @@ result $0.5$. The original was never lost.
 the better reflex: it puts the whole stack back as it was, where
 \cmd{LASTx} hands you one value and leaves you to rebuild around it.
 \cmd{LASTx} keeps two advantages. It survives longer: the undo
-buffer is one step deep and the next operation spends it, while $L$
+buffer is one step deep and the next operation consumes it, while $L$
 holds its value until something else consumes $X$, and it gives you
 the consumed operand as a value, which is what you want when you mean
 to \emph{use} it again rather than to take a step back.
@@ -610,7 +610,7 @@ $\sqrt{}$
 
 \noindent Nothing here needs a named variable. Because $Y$ is a
 lettered register like any other (\autoref{sec:ssize}), \cmd{STO}~$Y$
-(or simply \pcmd{ENTER}) and \cmd{RCL}~$Y$ do the same job.
+(or \pcmd{ENTER}) and \cmd{RCL}~$Y$ do the same job.
 \end{example}
 
 \noindent Notice how using a named variable to hold $s$ makes the

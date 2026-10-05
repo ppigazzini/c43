@@ -130,14 +130,14 @@ records is where the stack lands, never the lifted state in between.
 \autoref{sec:nim} has the details.
 
 $Y$ reads empty in every row, which is worth a second look, because it
-is not that the stack stayed out of the way: it is that each lift is
+is not that the stack was left unchanged: it is that each lift is
 undone by the operation that follows it, and this chain never needs to
 hold two values at once between
 keystrokes. \autoref{sec:horner} is where it does.
 
 Notice that you never had to write down \enquote{put 24 aside, then \dots}.
 The stack does that for you. We come back to this in
-\autoref{sec:rpn-primer}; for now just follow along.
+\autoref{sec:rpn-primer}; for now, follow along.
 
 \subsection{A third calculation: percent}
 
@@ -165,7 +165,7 @@ need the price keyed a second time.
 \cmd{\%T} returns $X$ as a \emph{percentage of} $Y$ (also keeping
 $Y$). \cmd{$\Delta$\%} returns the percentage change from $Y$ to $X$.
 \cmd{\%MRR} computes the mean rate of return over $Z$ periods, with $Y$
-the start value and $X$ the end value. The full set lives in the
+the start value and $X$ the end value. The full set is in the
 \menu{FIN} menu.
 
 
@@ -192,8 +192,8 @@ keypad's white-label letter assignments.
 \end{description}
 
 All three formats are byte-identical internally; you can rename and
-copy them between flash and PC freely. The recipe most users settle
-on is: \emph{spend a few minutes setting things up the way you like,
+copy them between flash and PC freely. The routine most users choose
+is: \emph{spend a few minutes setting things up the way you like,
 then \cmd{SAVEAUT} once. Now any reset returns you to that state.}
 
 \begin{tip}
@@ -283,7 +283,7 @@ all menus, ends any pending numeric or alpha input, and restores default
 fraction and \texttt{\#BASE} modes. This is the panic button.
 \end{itemize}
 
-If you start a long-press by accident, just keep holding until the
+If you start a long-press by accident, keep holding until the
 top-left shows \cmd{NOP} (no-operation) and release: nothing happens.
 
 \begin{warning}
@@ -302,7 +302,7 @@ up one step before figuring out what went wrong.
 
 \section{Softkey menus, shift states, and pages}
 
-Most of the R47's expressive power lives in softkey menus. A menu
+Most of the R47's expressive power is in softkey menus. A menu
 page shows up to three rows of six softkey items: the unshifted
 row on the bottom, the f-shifted row in the middle, the g-shifted
 row on top, and \fkey{} or \gkey{} selects which row
@@ -372,7 +372,7 @@ practice; deep menu trees are rare but not forbidden.
 \section{Settings worth making first}\label{sec:first-settings}
 
 Almost everything is adjustable and the defaults are sensible, so
-change as little as you like. These are the ones most people reach for
+change as little as you like. These are the ones most people use
 on day one, and now that you can page a menu they are all one press
 away.
 
@@ -424,7 +424,7 @@ Open \menu{CAT} to reach the catalogs. There are several:
 \item[\cmd{CAT.FCNS}] \emph{All} functions, alphabetised. Press a
 letter key while the catalog is open to jump to that letter band.
 \cmd{CAT.FCNS} is your fall-back when you remember the function name
-but not where it lives in the menus.
+but not where it is in the menus.
 \item[\cmd{CAT.MENUS}] All menus, used by \cmd{ASSIGN}.
 \item[\cmd{CAT.PROGS}] User programs.
 \item[\cmd{CAT.VARS}] User variables.
@@ -456,7 +456,7 @@ will use again and again, take the time to assign them.
 \section{Long-press, double-press, and the longpress timer}
 
 A handful of keys carry useful behaviours when held or double-tapped.
-Most of the time you will not notice this, but it pays to know
+Most of the time you will not notice this, but it helps to know
 about it once.
 
 \begin{itemize}[leftmargin=*,nosep]
@@ -530,11 +530,11 @@ through. When in doubt, plug the USB-C cable in first.
 
 \noindent You rarely need the disk at all: \cmd{SAVEST} and
 \cmd{LOADST} (\autoref{sec:save-first}) keep snapshots on the
-calculator itself. Reach for USB when you want files \emph{off} the
+calculator itself. Use USB when you want files \emph{off} the
 machine: \autoref{ch:files} covers the folder layout, and
 \autoref{ch:install} the firmware update itself. The
 \href{https://technical.swissmicros.com/dm42/doc/dm42_user_manual.html}{full DMCP user manual}
-lives on the SwissMicros technical site.
+is on the SwissMicros technical site.
 
 \section{A short tour}
 
@@ -568,7 +568,7 @@ accident and its behaviour is startling if you do not know what it is.
 \fcmd{PRGM} toggles \emph{program-entry mode}, PEM. In it, most keys
 stop executing and start \emph{recording}: press \pcmd{+} and nothing is
 added: a step reading \texttt{+} is written into the program instead.
-The status bar shows the step number, which is the tell.
+The status bar shows the step number, which is the indication.
 
 \begin{tip}
 \fcmd{PRGM} again leaves PEM and hands the keyboard back. If the
@@ -587,7 +587,7 @@ in seven steps, and \autoref{ch:programming} is the full reference.
 Two chapters are about bending the calculator to your habits rather
 than the other way round. \autoref{ch:assignment} covers USER mode and
 putting any function on any key, plus \menu{MyMenu}, the
-soft-menu you fill yourself, which is what most people reach for
+soft-menu you fill yourself, which is what most people use
 first. \autoref{ch:custom} is the wider tour: status-bar contents,
 long-press behaviour, display and regional conventions, and saving a
 bundle of settings you can restore later.

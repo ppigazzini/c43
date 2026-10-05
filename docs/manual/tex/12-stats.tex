@@ -14,14 +14,14 @@ subtract, \cmd{$\Sigma-$}. \cmd{n$\Sigma$} returns the count,
 ($y$ goes into $Y$ before \cmd{ENTER}; then $x$ goes into $X$).
 This is the opposite of the order most people write on paper
 (\enquote{the $x$-coordinate first}), and getting it backwards over a
-whole data set is a common slip.  When you notice after the
+whole data set is a common mistake.  When you notice after the
 fact, swap columns~1 and~2 of \cmd{STATS} in place using the
 \texttt{'SwapXY'} program in \autoref{ch:programming},
 example~\ref{example:swapxy}; the accumulators are
 recomputed automatically.
 \end{warning}
 
-If you only have one-dimensional data, just put the $x$ values in
+If you only have one-dimensional data, put the $x$ values in
 $X$ and press \cmd{$\Sigma+$}; whatever happens to be in $Y$ at the
 time becomes the $y$ component of the row, but the $y$-using
 statistics (slope, intercept, $\bar{y}$, $\Sigma y$, $\dots$) become
@@ -165,7 +165,7 @@ its left CDF. The parametrised sub-menus
 \menu{GEV:}, \menu{Hyper:}, \menu{Logis:}, \menu{Norml:},
 \menu{Pareto:}, \menu{Poiss:}, \menui{Φ:}{$\Phi$:}, \menu{t:},
 \menu{Uniform:}, \menu{Weibl:}) all live under \mmenuat{PROB}{F6}
-\menu{DISTR}. The parameters live in the lettered registers
+\menu{DISTR}. The parameters are in the lettered registers
 $M, N, P, Q, R, S$ as documented in Table~\ref{tab:distr}.
 
 \begin{longtable}{@{}llp{0.55\textwidth}@{}}

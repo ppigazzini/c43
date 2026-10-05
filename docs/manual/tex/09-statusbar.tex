@@ -7,7 +7,7 @@ small zones, each controlled by a master \enquote{\flag{SB\textit{xxx}}}
 flag that decides whether the annunciator is shown at all, plus the
 underlying mode flag that decides \emph{what} is shown. Disabling an
 \flag{SB\textit{xxx}} flag silences the corresponding annunciator entirely;
-disabling the underlying flag may simply change which symbol appears.
+disabling the underlying flag may change which symbol appears.
 
 \begin{figure}[ht]
 \centering
@@ -97,7 +97,7 @@ start with S, find \flag{SBbatV}, and toggle it.
 
 \section{Setting the date and time}
 
-The system clock lives in DMCP, not in the C47/R47 firmware. Reach it
+The system clock is part of DMCP, not in the C47/R47 firmware. Reach it
 via \mmenuat{PREF}{F1} \mcmd{DMCP} (R47) or \mmenuatf{MODE}{F1}
 (C47), then the DMCP entry \texttt{5.~Settings}. Press \key{EXIT}
 several times to return.
@@ -161,5 +161,5 @@ A typical R47 status bar at default settings looks roughly like
 \noindent reading: ISO date, 24-hour time, rectangular complex with
 ADM degrees, 64-bit two's complement short integer mode, 8-stack
 with eRPN, TVM end-payments, USB connected. Each piece can be turned
-off independently. Most users settle on a slimmed-down bar after a
+off independently. Most users choose a slimmed-down bar after a
 few weeks of use.

@@ -19,7 +19,7 @@ out, alpha literals enclosed in curled single quotes
 \texttt{\#}-annotation showing running stack content or a brief
 comment. \textbf{Everything after a
 \texttt{;} or \texttt{\#} is annotation only: do not type it
-into PEM.} The single-quote convention is load-bearing: writing
+into PEM.} The single-quote convention is significant: writing
 \cmdi{MVAR}{MVAR\,'A'} encodes a named variable, whereas bare
 \cmdi{MVAR}{MVAR\,A} encodes a reference to lettered register
 \texttt{A} and is silently ignored by \cmd{VARMNU}
@@ -52,7 +52,7 @@ program pointer without recording.
 
 \section{Program input and output}\label{sec:io-primer}
 
-Before getting into flow control and loops it pays to nail down the
+Before getting into flow control it helps to define the
 short vocabulary every program uses to talk to the user. Five verbs
 cover the everyday cases on C47/R47:
 
@@ -279,7 +279,7 @@ true (\autoref{sec:struct-repeat}) \\
 \bottomrule
 \end{tabularx}
 
-\medskip\noindent The set lives on one menu, \menu{STRUCT}. It hangs
+\medskip\noindent The set is on one menu, \menu{STRUCT}. It hangs
 off the programmer's menu at
 \mmenu{STRUCT}\mvia{\gmenu{P.FN}}{\fkey{F4}}, and permanently off
 \menu{P.FN3} at that menu's own \gkey{F5}. Its shifted rows open
@@ -663,7 +663,7 @@ Here the test sits after the body, at the \cmd{UNTIL}, and it asks
 whether to \emph{stop}: true ends the structure, false goes back to the
 \cmd{REPEAT}. The body has therefore already run by the time the test
 is read, so a \cmd{REPEAT} structure always makes at least one pass.
-Reach for it when the work has to happen before there is anything to
+Use it when the work has to happen before there is anything to
 judge: a first estimate, a first sample, a first read.
 
 \begin{quote}\ttfamily
@@ -721,7 +721,7 @@ three values as \cmd{FOR}, and the same counter, but makes its first
 comparison at the top of the structure instead of at the \cmd{NEXT}: a
 start already past the end runs no body, and the program continues at
 the step after the \cmd{NEXT}. Every later comparison is at the
-\cmd{NEXT}, exactly as in \cmd{FOR}. Reach for it where the count can
+\cmd{NEXT}, exactly as in \cmd{FOR}. Use it where the count can
 legitimately be empty (a block of registers with nothing in it yet, a
 table with no rows), which written with \cmd{FOR} needs an \cmd{IF}
 and a \cmd{GTO} around the whole structure to skip it. It sits on the
@@ -750,7 +750,7 @@ under the loop. \cmd{VALID} reports that one.
 \end{itemize}
 
 Counters need not be whole numbers, and a step that does not land on
-the end value simply stops short of it: 0 to 1 in steps of $0.3$ takes
+the end value stops short of it: 0 to 1 in steps of $0.3$ takes
 0, $0.3$, $0.6$ and $0.9$ and ends there, four passes. With fractional
 steps expect the count to be out by one now and then: nine steps of
 $5/9$ from 0 towards $9 \times 5/9$ fall one pass short, because the
@@ -763,7 +763,7 @@ close its counts, and a \cmd{FOR} left open keeps one of the eighteen
 slots until the run resumes, another \cmd{FOR} takes its level, or
 \cmd{CLSTRUC} clears it (\autoref{sec:struct-valid}).
 
-\subsection{Which loop to reach for}
+\subsection{Which structure to use}
 
 \begin{tabularx}{\textwidth}{lX}
 \toprule
@@ -800,7 +800,7 @@ gives $\approx 1.111\,1$ as expected.
 
 The integer variants \cmd{i∑⒩} and \cmd{i∏⒩} keep the
 result as a long integer when both inputs and intermediate values are
-integers, handy for combinatorial sums.
+integers, useful for combinatorial sums.
 
 \begin{tip}
 During each iteration of \cmd{∑⒩} / \cmd{∏⒩}, the
@@ -931,7 +931,7 @@ The \cmd{INPUT}-driven \texttt{'QUAD'} of
 three sequential halts, three \pcmd{R/S} presses, and there is no
 graceful way to back up and tweak \texttt{a} after entering
 \texttt{c}. The HP-42S Owner's Manual (p.~125) called this out as
-the canonical reason to reach for the \cmd{VARMNU} idiom instead:
+the main reason to use the \cmd{VARMNU} idiom instead:
 \emph{\enquote{Using a variable menu may be the most efficient way for a
 program to input values for several variables.}} The user keys
 in numbers and presses softkeys in any order, watches the values
@@ -951,8 +951,8 @@ Same arithmetic as \autoref{example:quad-input}, with the three
 
 \cmdi{XEQ}{XEQ\,'QUAD'} pops up a three-softkey menu \texttt{a},
 \texttt{b}, \texttt{c}. The user keys in numbers and presses
-softkeys to store them (see \emph{The STO/softkey gotcha} below);
-softkeys without a fresh number simply show the current value.
+softkeys to store them (see \emph{The STO/softkey pitfall} below);
+softkeys without a fresh number show the current value.
 \pcmd{R/S} releases the program from \cmd{STOP}; the arithmetic
 runs and the two roots appear via \cmd{VIEW}.
 \end{example}
@@ -966,7 +966,7 @@ softkeys in any sequence and revisit a variable to tweak it
 before releasing the program. With \cmd{INPUT} the order is
 baked into the program and there is no backtracking.
 
-\item[The \cmd{STO} / softkey gotcha.] When a number is sitting
+\item[The \cmd{STO} / softkey pitfall.] When a number is sitting
 in $X$ (\textsc{nim} input has been confirmed with \pcmd{ENTER}
 or by typing a fresh value), pressing one of the variable
 softkeys \emph{stores} the value into that variable. But on a
@@ -1126,7 +1126,7 @@ habit: \cmd{WRITEP} \emph{and} \cmd{XPORTP} every program you care
 about.
 \item \cmd{LOADP} loads all programs from a binary file (there is no
 corresponding \cmd{SAVEP}); \cmd{WRXPall} exports \emph{all} programs
-as human-readable text in one go.
+as human-readable text in one step.
 \item \cmd{LOAD$\Sigma$} imports the statistics matrix (there is no
 separate \cmd{SAVE$\Sigma$}).
 \item \cmd{SAVEAUT}, \cmd{SAVEST}, \cmd{LOADST} the calculator state.
