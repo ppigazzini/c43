@@ -105,22 +105,22 @@ program can save a mode, change it, and put it back.
 
 \begin{table}[ht]
 \centering
-\caption{The \menu{RMODE} rounding modes.}
+\caption{The seven rounding modes, offered by \menu{RMODE} for the arithmetic and by \menu{DRMODE} for the display.}
 \label{tab:rmode}
 \small
-\begin{tabular}{@{}lll@{}}
+\begin{tabularx}{\textwidth}{@{}llX@{}}
 \toprule
-\textbf{Code} & \textbf{Symbol} & \textbf{Description} \\
+\textbf{Code} & \textbf{Key} & \textbf{Description} \\
 \midrule
-0 & $\frac{1}{2}\mathrm{E}$ & Round half to even (IEEE 754 default; \enquote{banker's rounding}). \\
-1 & $\frac{1}{2}\!\uparrow$ & Round half up (away from zero in the positive direction). \\
-2 & $\frac{1}{2}\!\downarrow$ & Round half down (toward zero in the positive direction). \\
-3 & $\leftarrow 0 \rightarrow$ & Round away from zero. \\
-4 & $\rightarrow 0 \leftarrow$ & Round toward zero. \\
-5 & $\lceil x \rceil$ & Ceiling. \\
-6 & $\lfloor x \rfloor$ & Floor. \\
+0 & \mcmd{½E} & Nearest, a tie to the even neighbour (IEEE 754's default, \enquote{banker's rounding}). The default of \cmd{RM}. \\
+1 & \mcmd{½↑} & Nearest, a tie away from zero. The default of \cmd{DRM}. \\
+2 & \mcmd{½↓} & Nearest, a tie toward zero. \\
+3 & \mcmd{←0→} & Away from zero. \\
+4 & \mcmd{→0←} & Toward zero. \\
+5 & \mcmd{⎡x⎤} & Ceiling, toward $+\infty$. \\
+6 & \mcmd{⎣x⎦} & Floor, toward $-\infty$. \\
 \bottomrule
-\end{tabular}
+\end{tabularx}
 \end{table}
 
 The rounding mode affects only \cmd{RSD} and \cmd{RDP} (rounding
@@ -128,7 +128,9 @@ verbs you call explicitly) plus the very last step of converting the
 extended-precision internal format to the packed format that goes on
 the stack. \emph{Ordinary arithmetic} is essentially exact at 34
 digits; rounding mode does not change the result of $a + b$ or
-$a \times b$.
+$a \times b$. The display rounds under its own mode, \cmd{DRM}, chosen
+from the same seven (\autoref{sec:drm}). \cmd{ROUNDI} follows neither:
+it always takes a tie away from zero.
 
 \subsection{Special results: $\pm\infty$ and NaN}
 
