@@ -65,7 +65,14 @@ import re
 import sys
 from pathlib import Path
 
-_KEY_RE = re.compile(r"\\(key|fkey|gkey|lkey)\{")
+_KEY_RE = re.compile(r"\\(?:(key|fkey|gkey|lkey)|(pcmd|fcmd|gcmd|fmenu|gmenu)(i|s)?)\{")
+
+# A command or a menu drawn as its key (c47names.sty, c43 !1906) asserts
+# the same legend as the key macro it draws with, so it is checked as
+# that macro. The i and s forms carry an index key first; the legend is
+# their second argument.
+_AS_KEY = {"pcmd": "key", "fcmd": "fkey", "gcmd": "gkey",
+           "fmenu": "fkey", "gmenu": "gkey"}
 
 
 
@@ -240,12 +247,15 @@ def scan(tex: Path) -> list[tuple[int, str, str, bool]]:
         pos = 0
         while (m := _KEY_RE.search(line, pos)) is not None:
             braced = _read_braced(line, m.end() - 1)
+            if braced is not None and m.group(3):
+                braced = _read_braced(line, braced[1]) if line[braced[1]:braced[1] + 1] == "{" else None
             if braced is None:
                 pos = m.end()
                 continue
             arg, after = braced
+            macro = m.group(1) or _AS_KEY[m.group(2)]
             if arg.strip():
-                out.append((lineno, m.group(1), arg, m.start() >= cut))
+                out.append((lineno, macro, arg, m.start() >= cut))
             pos = after
     return out
 
