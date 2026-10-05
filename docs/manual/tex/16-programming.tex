@@ -1249,8 +1249,16 @@ leading \texttt{*} to a trailing \texttt{\#}, with no alias for the
 old form.)
 \item \cmdi{ERR}{ERR\,n} raises a chosen error inside a program (testing
 your error handling).
-\item \cmdi{FINISH}{FINISH\,'text'} aborts the program and shows your own
-message text instead of a numbered error.
+\item \cmdi{FINISH}{FINISH\,'text'} stops the program for good and shows
+your own text where an error message would be. Nothing is left to
+resume: open subroutines and \cmd{FOR} \ldots\ \cmd{NEXT} blocks are given up and the local
+registers and flags freed, as an error does, and the program pointer
+goes to the first step of the program the \cmd{FINISH} is in, which for
+a subroutine is the subroutine, not its caller, so \pcmd{R/S} does not
+continue after the \cmd{FINISH}. An
+empty text ends the run without a message, and keyed in by hand
+\cmd{FINISH} does nothing. It is on
+\mcmd{FINISH}\mviaf{\gmenu{P.FN}}{F4}.
 \item \cmd{IGN1ER} swallows the next error.
 \end{itemize}
 
