@@ -99,13 +99,35 @@ How things *look* is the next section.
 
 The prefix sets how the name is shown: `f`, `g`, `p` as a key, `m` on a
 soft key, `l` in a list. A suffix `i` takes an index key first, `s` a
-sort key (below). `\mviaf{\gmenu{P.FN}}{F4}` after a soft-key name
-gives the route to it, here g P.FN then f F4. `\cmdmenu` and `\rmenu`
-are the older spellings of `\mcmd` and `\mmenu`; `\rmenu` does not
-index, so neither is used in the chapters any more. A menu takes a menu
-macro even where the firmware also has an item of that name: `\cmd`
-files it as a command. `make refdb47-check-keys` checks the legend of
-the key forms as it does `\fkey` and `\gkey`.
+sort key (below). `\cmdmenu` and `\rmenu` are the older spellings of
+`\mcmd` and `\mmenu`; `\rmenu` does not index, so neither is used in
+the chapters any more. A menu takes a menu macro even where the
+firmware also has an item of that name: `\cmd` files it as a command.
+`make refdb47-check-keys` checks the legend of the key forms as it does
+`\fkey` and `\gkey`.
+
+Which form, by where the name appears:
+
+* **Running text, a soft key.** `\mcmd{X}` or `\mmenu{X}`, and where
+  the route is not obvious the route after it:
+  `\mcmd{FINISH}\mviaf{\gmenu{P.FN}}{F4}` means g P.FN, then f F4.
+  For a menu and one of its soft keys, `\mmenuat{NAME}{F4}`, with
+  `\mmenuatf` / `\mmenuatg` for the f and g rows. `\menuat` is the
+  older text form; reference tables keep it for now.
+* **Running text, a key that names a function.** A shifted legend is
+  `\fcmd` / `\gcmd`, or `\fmenu` / `\gmenu` when the key opens a
+  menu. A primary key is `\pcmd{ENTER}` where the text is about what the
+  command does ("\pcmd{ENTER} duplicates $X$ into $Y$"), and `\key`
+  where the key does something else: R/S paging a long \cmd{SHOW},
+  ENTER closing a prompt, a key held, remapped or described by its
+  place on the keyboard.
+* **Keystroke sequences** (`\keys{}`, numbered steps, listings). Primary
+  keys stay `\key{}`, so ENTER pressed in every example does not fill
+  the index; shifted keys keep `\fcmd` / `\gcmd`.
+* **Lists and tables of menus.** `\lmenu{NAME}`, without brackets.
+* **Placeholders.** `NAME` or `MENU` in a convention list switch the
+  index hook off locally, as section 1.4 does with
+  `\renewcommand{\cnameindexmenumenu}[1]{}` inside the label.
 
 There is no `M` variant any more. `\cmdM`, `\cmdmenuM` and `\menuM`
 were removed in 2026-09. They existed for a name set as maths and never

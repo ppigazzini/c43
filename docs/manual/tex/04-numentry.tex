@@ -18,14 +18,14 @@ stack line until you commit it. While in NIM:
 \item \key{$\leftarrow$} backspaces over the input;
 \item \cmd{CLN} (long-press \key{$\leftarrow$}) clears the buffer
 entirely;
-\item \key{ENTER} closes NIM and pushes (eRPN) or duplicates (classical);
+\item \pcmd{ENTER} closes NIM and pushes (eRPN) or duplicates (classical);
 \item any operator closes NIM, pushes the value, and applies itself;
-\item \key{CHS} flips the sign of the part you are currently typing;
-\item \key{EEX} adds the exponent indicator. Press \key{CHS}
+\item \pcmd{CHS} flips the sign of the part you are currently typing;
+\item \key{EEX} adds the exponent indicator. Press \pcmd{CHS}
 afterwards to make the exponent negative.
 \end{itemize}
 
-Numeric input ends as soon as you press \key{ENTER}, an operator, a
+Numeric input ends as soon as you press \pcmd{ENTER}, an operator, a
 function, or a stack manipulation. After that point, the value is on
 the stack and is no longer \enquote{open}.
 \cmd{EDIT} (a longer press of \key{$\leftarrow$} than \cmd{CLSTK} takes) reopens the value in $X$.
@@ -59,7 +59,7 @@ The default type assigned to a \emph{closed} number is set by
 \emph{without} a decimal radix becomes a long integer; with a radix it
 becomes a real.
 \item[\cmds{i\,R}{i\,$\mathbb{R}$}] Always real, even without a radix. 845
-\key{ENTER} produces \texttt{845.000\ldots} rather than \texttt{845}.
+\pcmd{ENTER} produces \texttt{845.000\ldots} rather than \texttt{845}.
 \item[\cmds{i\,C}{i\,$\mathbb{C}$}] Every number is a complex with zero imaginary part;
 327 \key{ENTER} produces $327 + 0\,\mathrm{i}$.
 \item[\cmd{i\,LI}] Every number is a long integer; the decimal point is
@@ -288,7 +288,7 @@ mode (ADM) tag} when it represents an angle. The \cmd{TYPE} command
 returns \shows{1.0} through \shows{1.5} for plain real, multiples of
 $\pi$, sexagesimal D.M.S, degrees, gradians, and radians respectively.
 The current ADM (set from \texttt{TRG\_R47} menu, or the \cmd{DRG}
-cycle on \key{DRG}) is applied to \emph{untagged} numbers; tagged
+cycle on \pcmd{DRG}) is applied to \emph{untagged} numbers; tagged
 numbers retain their original units across mode changes, much like the
 HP-42S date/time tagging.
 

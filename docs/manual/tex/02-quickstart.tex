@@ -77,10 +77,10 @@ Power on, and then enter:
 \noindent and the result $7$ appears in stack register $X$ (the bottom
 visible line). This is RPN: operands first, operator after. By default
 the R47 ships in \emph{eRPN} (entry RPN) mode, in which numbers are
-held in an entry buffer and only pushed onto the stack when \key{ENTER}
+held in an entry buffer and only pushed onto the stack when \pcmd{ENTER}
 or an operator is pressed. To verify, press
 4 \key{ENTER} \key{$\times$}: classical RPN duplicates $X$
-into $Y$ on stack-lift after \key{ENTER}, giving $16$; eRPN does not,
+into $Y$ on stack-lift after \pcmd{ENTER}, giving $16$; eRPN does not,
 so the multiplication picks up whatever was already in $Y$ instead
 (typically $0$, giving $0$ on a fresh stack).
 
@@ -120,10 +120,10 @@ ENTER  & 6  &  &  &  \\
 \noindent The first row looks like nothing happened, and as far as the
 stack is concerned nothing did: typing a number fills the
 \emph{number-input buffer} (NIM), and the stack is untouched until
-something commits it. \key{ENTER} is one such thing, and an operator is
+something commits it. \pcmd{ENTER} is one such thing, and an operator is
 another, which is why \texttt{4}~\cmd{$\times$} is one row and not
 two. The operator does both jobs at once: it commits the buffer exactly
-as \key{ENTER} would, lifting the typed value in and pushing the
+as \pcmd{ENTER} would, lifting the typed value in and pushing the
 topmost register off the end of the stack, and then executes. Both
 halves fall between one keystroke and the next, so what the trace
 records is where the stack lands, never the lifted state in between.
@@ -158,7 +158,7 @@ ENTER & 200 &     &  &  \\
 \noindent The point is the third row, and it is the first time $Y$
 earns its keep: \cmd{\%} lifts the \texttt{19} in, works out $19\,\%$
 of \texttt{200}, and puts the answer in $X$ while \emph{leaving the
-original \texttt{200} behind in} $Y$. That is what makes the \key{+} on
+original \texttt{200} behind in} $Y$. That is what makes the \pcmd{+} on
 the fourth row possible. A percent command that consumed its base would
 need the price keyed a second time.
 
@@ -566,7 +566,7 @@ You will meet one more mode early, because it is easy to enter by
 accident and its behaviour is startling if you do not know what it is.
 
 \fcmd{PRGM} toggles \emph{program-entry mode}, PEM. In it, most keys
-stop executing and start \emph{recording}: press \key{+} and nothing is
+stop executing and start \emph{recording}: press \pcmd{+} and nothing is
 added: a step reading \texttt{+} is written into the program instead.
 The status bar shows the step number, which is the tell.
 

@@ -75,7 +75,7 @@ cover the everyday cases on C47/R47:
                     message. \\
 \cmdi{INPUT}{INPUT\,'name'} & Display the named variable as a prompt
                     (\texttt{name=current\_value?}) and halt for
-                    the user to key in a new value plus \key{R/S}.
+                    the user to key in a new value plus \pcmd{R/S}.
                     The new value lands in \texttt{'name'} \emph{and}
                     in $X$; \key{$\leftarrow$} cancels without
                     storing. \\
@@ -101,7 +101,7 @@ and complex roots.
 \rpnprogram{QUAD_input}
 
 \cmdi{XEQ}{XEQ\,'QUAD'} prompts for \texttt{a}, \texttt{b}, and
-\texttt{c} in turn (three \cmd{INPUT} halts, three \key{R/S}
+\texttt{c} in turn (three \cmd{INPUT} halts, three \pcmd{R/S}
 resumes), then computes and displays \texttt{x1} and \texttt{x2}.
 The named registers \texttt{'a'}, \texttt{'b'}, \texttt{'c'},
 \texttt{'d'}, \texttt{'x1'}, \texttt{'x2'} persist after the run:
@@ -928,14 +928,14 @@ trick used to implement test-like subroutines that return \enquote{true}
 The \cmd{INPUT}-driven \texttt{'QUAD'} of
 \autoref{example:quad-input} works, but it forces the user through
 \texttt{a}, \texttt{b}, \texttt{c} \emph{in that fixed order}:
-three sequential halts, three \key{R/S} presses, and there is no
+three sequential halts, three \pcmd{R/S} presses, and there is no
 graceful way to back up and tweak \texttt{a} after entering
 \texttt{c}. The HP-42S Owner's Manual (p.~125) called this out as
 the canonical reason to reach for the \cmd{VARMNU} idiom instead:
 \emph{\enquote{Using a variable menu may be the most efficient way for a
 program to input values for several variables.}} The user keys
 in numbers and presses softkeys in any order, watches the values
-update on screen, then presses \key{R/S} once to release the
+update on screen, then presses \pcmd{R/S} once to release the
 program. C47/R47 carries the same mechanism: \cmdi{MVAR}{MVAR\,'name'}
 declares a menu variable, \cmdi{VARMNU}{VARMNU\,'PROG'} opens the variable
 menu built from the \cmd{MVAR}s following \cmdi{LBL}{LBL\,'PROG'},
@@ -953,7 +953,7 @@ Same arithmetic as \autoref{example:quad-input}, with the three
 \texttt{b}, \texttt{c}. The user keys in numbers and presses
 softkeys to store them (see \emph{The STO/softkey gotcha} below);
 softkeys without a fresh number simply show the current value.
-\key{R/S} releases the program from \cmd{STOP}; the arithmetic
+\pcmd{R/S} releases the program from \cmd{STOP}; the arithmetic
 runs and the two roots appear via \cmd{VIEW}.
 \end{example}
 
@@ -967,7 +967,7 @@ before releasing the program. With \cmd{INPUT} the order is
 baked into the program and there is no backtracking.
 
 \item[The \cmd{STO} / softkey gotcha.] When a number is sitting
-in $X$ (\textsc{nim} input has been confirmed with \key{ENTER}
+in $X$ (\textsc{nim} input has been confirmed with \pcmd{ENTER}
 or by typing a fresh value), pressing one of the variable
 softkeys \emph{stores} the value into that variable. But on a
 \emph{stale} $X$ (one already on the stack from earlier),
@@ -1085,7 +1085,7 @@ annunciator. Store any three values (e.g.\
 \texttt{5.5\,[L]}, \texttt{2\,[H]}, \texttt{3.75\,[W]},
 the HP-42S manual's worked inputs), then press the fourth
 softkey \emph{without} first keying a number; that writes the
-variable name into register \texttt{K}. Press \key{R/S} to
+variable name into register \texttt{K}. Press \pcmd{R/S} to
 resume from \cmd{STOP}: execution reaches \texttt{SOLVE$\to$K},
 which resolves the indirection and solves \texttt{BOXSURF} for
 the chosen variable. Pressing \texttt{S} produces
