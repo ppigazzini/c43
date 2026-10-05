@@ -125,7 +125,7 @@ plus a deliberately curated reference that fits in one volume.
 \section{R47 versus C47 versus DM42n}\label{sec:r47-vs-c47}
 
 \begin{itemize}[leftmargin=*]
-\item \textbf{R47} -- Cosmetically, this is a variant on the DM42n
+\item \textbf{R47}: Cosmetically, this is a variant on the DM42n
 hardware, with different legends printed on the faceplate and buttons,
 plus other details like the title on the display bezel and the
 machine-specific details printed on the back. Aside from allowing all
@@ -135,10 +135,10 @@ shift key (blue, \gkey{}) to ease access to the R47's three-level
 menus. The R47 is therefore a reskinned DM42n with the community R47
 firmware preloaded by SwissMicros, and sold directly by them.
 
-\item \textbf{C47} -- The R47 firmware was initially developed on the
+\item \textbf{C47}: The R47 firmware was initially developed on the
 older DM42 platform, with the intent that only a custom keyboard
 overlay be applied to the faceplate. The key caps were left as in the
-HP-42S -- including its single shift key -- to avoid the need for a
+HP-42S (including its single shift key) to avoid the need for a
 small, easily-damaged sticker on each key cap.  These constraints forced
 several compromises that were later lifted in the R47 redesign.
 
@@ -179,7 +179,7 @@ firmware.
 The primary differences are at the softmenu and programming levels,
 where the remaining operations are exposed.
 
-\item \textbf{DM42n} -- SwissMicros designed this hardware to host a
+\item \textbf{DM42n}: SwissMicros designed this hardware to host a
 \href{https://thomasokken.com/free42/}{Free42}-based HP-42S revival, but
 they left the design sufficiently open that alternate third-party
 firmware could replace it. This same hardware (ARM Cortex-M33,
@@ -187,14 +187,14 @@ firmware could replace it. This same hardware (ARM Cortex-M33,
 battery) powers the R47, and the openness allows an existing DM42n
 to be converted to a C47.
 
-\item \textbf{DMCP5} -- The SwissMicros firmware-platform layer that
+\item \textbf{DMCP5}: The SwissMicros firmware-platform layer that
 C47/R47 runs on top of (replacing the older DMCP on the original
 DM42). DMCP5 provides USB mass storage, the \textsc{System Menu},
 on/off, screenshot facilities, and the flash-loading mechanism. You
 can return to the DMCP menu through \mmenuat{PREF}{F1} 
 (R47) or \mmenuatf{MODE}{F1} (C47).
 
-\item \textbf{The simulator} -- A PC build of the same firmware exists
+\item \textbf{The simulator}: A PC build of the same firmware exists
 for Windows, GNU/Linux, and macOS. Both R47 and C47 versions are provided. All
 command-level behaviour, scripts, and \texttt{.s47} state files are
 binary-compatible across hardware and simulator for the same calculator

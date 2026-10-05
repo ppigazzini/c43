@@ -142,7 +142,7 @@ Read a vector as a list of coefficients, highest power first, and it
 is a polynomial. \autoref{sec:poly-vector} sets out that
 representation; the verbs that use it, together with the ones that
 build such a vector out of the stack or a register range, are
-collected in the \menu{POLY} soft-menu at \menuat{ADV}{g F4} --- press
+collected in the \menu{POLY} soft-menu at \menuat{ADV}{g F4}. Press
 \gkey{ADV}, then \gmkey{POLY}.
 
 \par\noindent\centerline{\menuimage{POLY}}
@@ -202,7 +202,7 @@ anyway.
 
 \cmd{zyx\,$\to$\,$\bar{v}_3$} packs $Z, Y, X$ into a $1\times3$ vector
 in the order the stack is displayed, so a quadratic keyed as $a$,
-$b$, $c$ becomes $[\,a,\ b,\ c\,]$ --- already highest power first.
+$b$, $c$ becomes $[\,a,\ b,\ c\,]$, already highest power first.
 \cmd{tzyx\,$\to$\,$\bar{v}_4$} does the same for four registers and a
 cubic. Both have an inverse on the next softkey, and the unshifted
 \cmd{zyx$\leftrightarrow$\,$\bar{v}_3$} and
@@ -211,7 +211,7 @@ is in $X$: a vector there unpacks, anything else packs.
 
 \begin{note}
 The three-element pair is the same machinery as the tagged 3D vectors
-below, so it consults \flag{3DPHYS} --- but only when $X$ and $Y$ carry
+below, so it consults \flag{3DPHYS}, but only when $X$ and $Y$ carry
 angle tags. Plain untagged coefficients are packed in stack order and
 nothing else happens to them.
 \end{note}
@@ -221,7 +221,7 @@ takes the element count from $X$ and then prompts for where to read
 from: answer with $Y$ and it fills from the stack registers above the
 count, which reaches degree six, answer with a numbered register and
 it fills from R00--R99 instead, which reaches any degree
-\cmd{SLVP} can solve. It recalls rather than moves --- the
+\cmd{SLVP} can solve. It recalls rather than moves: the
 source values are still there afterwards. \cmd{V$\to$R$_{nn}$} is the
 way back out, and is also how a root vector is unpacked into registers
 one root at a time.
@@ -232,7 +232,7 @@ the coefficients in writing order, pack them, and solve.
 
 \begin{keyseq}
 \begin{enumerate}[leftmargin=*,nosep]
-\item 1 \key{ENTER} 3 \key{CHS} \key{ENTER} 2 --- the coefficients,
+\item 1 \key{ENTER} 3 \key{CHS} \key{ENTER} 2: the coefficients,
 in writing order.
 \item \gkey{ADV}, then \gmkey{POLY}.
 \item \gkey{F1} (\cmdmenu{zyx\,$\to$\,$\bar{v}_3$}) packs them into
@@ -288,7 +288,7 @@ shares \cmd{SLVP}'s build option, so the DM42 packages that lack the
 one lack the other (\autoref{sec:slvp}).
 
 To make the string an equation, load it into the editor with
-\cmd{X.EDIT} --- the alpha-mode verb of \autoref{ch:alpha} also
+\cmd{X.EDIT}: the alpha-mode verb of \autoref{ch:alpha} also
 serves the equation editor, and in a program it stores the string in
 $X$ as the current equation, creating one if none exists.
 \cmd{X.SWAP} does the same and hands the previous equation text back
@@ -546,7 +546,7 @@ unit axis $\hat{\mathbf{n}}$, transforms to
 The inverse (new $\to$ old) uses $\sin(-\theta) = -\sin\theta$ and
 adds $\mathbf{T}$ back at the end. The HP-42S \texttt{COORD}
 program (p.~161, \enquote{A Three-Dimensional Translation with Rotation})
-implements this with a programmable \texttt{KEY n XEQ} menu --- it
+implements this with a programmable \texttt{KEY n XEQ} menu. It
 runs on C47/R47 with one rename: the HP-42S \texttt{VARMENU} verb
 is named \cmd{VARMNU} here. The \cmd{INPUT}, \cmd{CLMENU}, and
 prompt primitives are otherwise unchanged.
@@ -587,7 +587,7 @@ Mat X
 p.~166).} Substituting $R_i - j/(\omega C_i)$ for each diagonal
 term turns the system complex. The C47/R47 difference: instead of
 the HP-42S \cmd{COMPLEX} toggle on a real matrix, you can build the
-matrix as type \emph{complex} directly --- enter each element as a
+matrix as type \emph{complex} directly: enter each element as a
 complex number during \cmdmenu{Mat A} editing, and \cmdmenu{Mat X} returns
 the four loop currents as complex values in one step.
 
@@ -616,7 +616,7 @@ locate a value in the indexed matrix \\
 \cmdmenu{[A]}, \cmdmenu{[A$^{-1}$]} (ELEC) & symmetrical-component
 (Fortescue) transformation matrices (\autoref{sec:elec}) \\
 \cmd{zyx$\to$M}, \cmd{M$\to$zyx} & convert a 3-element stack
-triplet to a 3$\times$1 matrix and back --- the bridge between
+triplet to a 3$\times$1 matrix and back: the bridge between
 the ELEC triple-register workflow and matrix-based methods \\
 \bottomrule
 \end{tabularx}

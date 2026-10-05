@@ -4,7 +4,7 @@
 % =============================================================================
 
 R47 has a separate \emph{USER mode} (\flag{USER}) in which the entire
-keyboard --- primary, f-shifted, and g-shifted --- can be remapped to
+keyboard (primary, f-shifted, and g-shifted) can be remapped to
 any function, menu, program, variable, character, or assignable
 keyword. Toggle USER mode with \fkey{USER}; the
 \ann{USER} annunciator appears in the status bar.
@@ -38,7 +38,7 @@ because they are also keys themselves: \cmd{ENTER} for the
 \fkey{USER}, \cmd{EXIT} for \key{EXIT}, \cmd{UP} / \cmd{DOWN} for the
 arrows. The shifts \fkey{} and \gkey{} themselves can only be assigned
 via the catalog and never to the physical \key{f} and \key{g} keys
---- or the single \key{f/g} key on the layouts that combine them ---
+(or the single \key{f/g} key on the layouts that combine them),
 which carry their identity.
 
 \section{What can be assigned}
@@ -68,15 +68,15 @@ toggles between the standard layout and the user layout.
 Three special user-defined menus exist out of the box:
 
 \begin{itemize}[leftmargin=*]
-\item \menu{HOME} (long-press \fkey{}, or via \flag{HOME$\bsmash$})
---- the menu that pops up when all menus are exited (provided
+\item \menu{HOME} (long-press \fkey{}, or via \flag{HOME$\bsmash$}):
+the menu that pops up when all menus are exited (provided
 \flag{HOMEb} is set). Default contents: a mix of common scientific
 operations.
-\item \menu{MyM} (long-press \gkey{}, or via \flag{MyM$\bsmash$})
---- a quickly-reachable ribbon of user-pinned commands. Default:
+\item \menu{MyM} (long-press \gkey{}, or via \flag{MyM$\bsmash$}):
+a quickly-reachable ribbon of user-pinned commands. Default:
 \cmd{M.ENG} ribbon.
 \item \menu{P.FN} (long-press \key{EXIT} in PEM, or via
-\gkey{P.FN}) --- a programmer's menu, defaulted to \cmd{LBL},
+\gkey{P.FN}): a programmer's menu, defaulted to \cmd{LBL},
 \cmd{GTO}, \cmd{XEQ}, \cmd{RTN}, \cmd{END}, and \cmd{EDIT}, with
 links to the built-in programmer-function pages \menu{P.FN1},
 \menu{P.FN2}, and \menu{P.FN3}.
@@ -114,7 +114,7 @@ financial, save/load, C47, and R47 sets.
 \cmd{CONJ}).
 \item[\cmd{M.ENG}] Engineering shortcuts: the \menu{CPX} and
 \menu{MATX} menus, \cmd{$\pi$}, \cmd{ⅈ} (the i/j-shift key), and the
-\menu{TRG} menu --- the exact set is chosen automatically by keyboard
+\menu{TRG} menu. The exact set is chosen automatically by keyboard
 layout (C47 vs.\ R47).
 \item[\cmd{M.FIN}] Time-value-of-money keys.
 \item[\cmd{M.SAV}] State management: \cmd{SAVE}, \cmd{LOAD},
@@ -169,14 +169,14 @@ pick the menu, confirm. Pre-defined menus are write-protected.
 a pre-existing menu to your custom menu, the menu label and the
 underlying function name may differ. For example, the \cmd{DISP}
 sub-menu \rmenu{RADIX} contains an item labelled \cmdmenu{PER.} that, when
-pressed, shows \cmd{RPER.} in the top-left of the screen --- that is
+pressed, shows \cmd{RPER.} in the top-left of the screen: that is
 the actual function name in the catalog. Labels are constrained by
 soft-button width; full names live in \cmd{CAT.FCNS}.
 
 \section{Special key assignments in normal mode}
 
 A small number of keys can carry alternative \emph{normal-mode}
-assignments alongside their USER-mode ones --- most notably the
+assignments alongside their USER-mode ones: most notably the
 \key{$\Sigma+$} key, which can be re-bound to toggle fraction modes,  % keys-ok: C47 legend; the R47 analogue is the blank key, see 18-userassign
 or to open a different menu. The \menu{▢Σ+KEY} sub-menu of
 \menu{KEYS} (\gkey{KEYS} \rmenu{▢Σ+KEY}) lists the available
@@ -198,8 +198,8 @@ unshifted, f-shifted, and g-shifted layers.
 \section{Example: a custom unit-conversion menu}
 
 Suppose you frequently convert between Celsius and Fahrenheit. Both
-directions are already built in --- \cmdmenu{°C→°F} and
-\cmdmenu{°F→°C} sit in \cmd{CONV} \rmenu{Temp:} --- so the work is
+directions are already built in (\cmdmenu{°C→°F} and
+\cmdmenu{°F→°C} sit in \cmd{CONV} \rmenu{Temp:}), so the work is
 not writing the arithmetic but putting those two keys where one press
 reaches them. Build a menu of your own:
 
@@ -226,7 +226,7 @@ partner, so the two keys sit side by side unchanged. Two conversions
 of the same quantity which are \emph{not} partners behave
 differently: put \cmdmenu{°C→K} on \key{F3} and \cmdmenu{°R→K} on
 \key{F4} and the calculator merges them into one $\leftrightarrow$
-pair bridging Celsius and Rankine --- a combination
+pair bridging Celsius and Rankine, a combination
 \rmenu{Temp:} itself does not offer. It does this automatically,
 and there is no setting to decline it
 (\autoref{sec:custom-conv-pairs}). Welcome when you wanted the
@@ -258,7 +258,7 @@ gathered into a user menu, then the user menu surfaced on a long
 press of the shift key.
 
 \begin{example}
-\noindent\textbf{Step 1 --- write three tiny programs.}
+\noindent\textbf{Step 1: write three tiny programs.}
 \begin{rpncode}
 LBL ‘→UNIT’ UNIT 04 RTN \\
 LBL ‘↑UNIT’ 1.E3 × RTN \\
@@ -269,7 +269,7 @@ LBL ‘↓UNIT’ 1.E3 ÷ RTN
 The arrows \cmd{$\uparrow$} and \cmd{$\downarrow$} are on the second
 page of the \texttt{$\alpha$Misc} catalog.)
 
-\textbf{Step 2 --- assign to keys.}
+\textbf{Step 2: assign to keys.}
 \begin{quote}\ttfamily
 ASN  f CAT PROGS  $\to$UNIT  1/x \\
 ASN  PROGS  $\uparrow$UNIT  f $\alpha$ 'UP' ENTER \\
@@ -283,7 +283,7 @@ In USER mode, type a value and press \key{1/x} to set the engineering
 display mode, then \key{$\uparrow$} / \key{$\downarrow$} to step the
 exponent up and down by 3.
 
-\textbf{Step 3 --- gather in a user menu.}
+\textbf{Step 3: gather in a user menu.}
 \begin{quote}\ttfamily
 KEYS RESETS KEYS.R           ; wipe the per-key assignments \\
 ASN USER 'TESTMNU'           ; create empty user menu \\
@@ -294,14 +294,14 @@ ASN f CAT PROGS $\downarrow$UNIT EXIT F6
 \end{quote}
 TESTMNU now holds the three programs in its primary row.
 
-\textbf{Step 4 --- long-press shortcut to the menu.}
+\textbf{Step 4: long-press shortcut to the menu.}
 \begin{quote}\ttfamily
 ASN f CAT MENUS T TESTMNU long\_press\_on\_Yellow\_Shift
 \end{quote}
 (The \enquote{destination key} for the assignment is the long-press
 gesture, captured by performing the long press during the
 \cmdmenu{ASN} sequence.) Now in USER mode a long press on the yellow
-shift key opens TESTMNU directly --- replacing the default \cmd{HOME}
+shift key opens TESTMNU directly, replacing the default \cmd{HOME}
 target for that gesture. Verify in \cmd{KEYMAP}'s g-shift plane.
 \end{example}
 
@@ -328,7 +328,7 @@ the default, \menu{KEYS} $>$ \cmd{RESETS} $>$ \cmd{KEYS.R}, or
 \menu{KEYS} $>$ \rmenu{▢Σ+KEY} $>$ \cmd{⇢$\Sigma$+}.
 
 On the R47, the analogous customisation targets the \emph{Blank
-key} --- whichever of the two physical shift keys has been demoted
+key}: whichever of the two physical shift keys has been demoted
 from f/g duty to a programmable primary key. Configure shift-key
 roles in \menu{KEYS}: pick a row from \cmd{f g} / \cmd{\_f\^g~▢}
 / \cmd{▢~\_f\^g} to designate one shift as the dual-shift

@@ -141,7 +141,7 @@ Some rough guidance:
 With \cmdmenu{TRL0} set, the default, a value with more digits than
 fit fills the line with zeros. The zeros mark stored digits beyond the
 last one shown. With \cmdmenu{TRL0} clear, they are dropped.
-\item \cmdi{FIX}{FIX\,n} pins the number of decimals --- good for currency
+\item \cmdi{FIX}{FIX\,n} pins the number of decimals: good for currency
 ($n=2$) or engineering quantities measured in fixed units.
 \item \cmdi{SCI}{SCI\,n} or \cmdi{ENG}{ENG\,n} are best when the magnitude varies
 widely. \cmd{ENG} is nice for electronics ($\mu$F, mA, k$\Omega$,
@@ -181,7 +181,7 @@ as well, and the setting is saved with the calculator's state.
 When you \emph{do} need to see all 34 digits of a real number that the
 display mode is hiding, press \fkey{SHOW}. The screen redraws with
 group separators on every digit and survives until you press another
-key. \cmd{SHOW} is non-destructive --- it does not change the value or
+key. \cmd{SHOW} is non-destructive: it does not change the value or
 the mode.
 
 When the value is longer than one screen, \key{R/S} pages on to the
@@ -326,7 +326,7 @@ The R47 distinguishes three numeric flavours of time:
 \begin{itemize}[leftmargin=*,nosep]
 \item a \emph{decimal hour} value: $8.5$ means \enquote{eight and a half hours};
 \item an \emph{HMS-encoded} number: $8.30$ means \enquote{eight hours, thirty
-minutes} --- the integer part is hours, the first two decimals are
+minutes}: the integer part is hours, the first two decimals are
 minutes, the rest are seconds. This format works with the legacy HP-41
 conversion functions \cmd{HR{\to}HMS} and \cmd{HMS{\to}HR} found in
 \menu{CONV} \cmd{Misc:};
@@ -421,7 +421,7 @@ to \cmdi{ENG}{ENG\,4}: \texttt{3.1416E0}. Switch to \cmdi{UNIT}{UNIT\,4}:
 Set \cmdi{ALL}{ALL\,3}, then enter \texttt{0.1 ENTER 0.2 +}:
 
 \begin{example}
-\noindent The visible result is \shows{0.3} --- but only because
+\noindent The visible result is \shows{0.3}, but only because
 of internal rounding to 34 digits. \cmd{SHOW} reveals
 \texttt{0.300\,000\,000\,000\,000\,000\,000\,000\,000\,000\,000\,0},
 i.e.\ the result \emph{is} exactly $0.3$.

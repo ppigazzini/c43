@@ -111,7 +111,7 @@ Recall the triplets onto the stack.
 \item[\cmdi{3STO}{3STO\,nn}, \cmdi{3RCL}{3RCL\,nn}] (in the \menu{MULTSTK}
 sub-menu) generic versions that target any register $nn$\dots$nn{+}2$.
 \item[\cmd{3SWAP}] exchange ZYX with the three stack levels above
-(B, A, T --- which are accessible only when \cmd{SSIZE8} is set).
+(B, A, T, which are accessible only when \cmd{SSIZE8} is set).
 \item[\cmd{3DROP}] drop ZYX from the stack.
 \item[\cmd{3DUP}] (in \menu{MULTSTK}) duplicate ZYX into B, A, T.
 \item[\cmd{3R$\leftrightarrow$3P}] convert ZYX between rectangular
@@ -188,7 +188,7 @@ $[189, 203, 232]\,\text{V}$ (real). Find the average phase current.
 
 \begin{example}
 \noindent{\footnotesize\textit{(Listing convention: text after
-\texttt{;} is annotation, not keystrokes ---
+\texttt{;} is annotation, not keystrokes,
 see \autoref{ch:programming}.)}}
 
 \begin{quote}\ttfamily
@@ -204,7 +204,7 @@ average: \texttt{+\,+\,3\,$\div$} $\to$ 401.78\,A.
 \end{example}
 
 \noindent The whole calculation runs with no matrix arithmetic at
-all --- the triplet machinery keeps phase relationships consistent
+all: the triplet machinery keeps phase relationships consistent
 through the chain.
 
 \subsection{Example: symmetrical components}
@@ -238,7 +238,7 @@ expected.
 quickly toggle the angular display and complex output format
 without leaving the ELEC menu.
 \item \cmd{$\parallel$} (parallel-impedance, $XY/(X{+}Y)$) accepts
-real or complex inputs --- useful when paralleling two impedances.
+real or complex inputs, useful when paralleling two impedances.
 \item Matrix inversion is reachable as \cmd{$[M]^{-1}$} (same as
 the keyboard \cmd{1/x} on a matrix).
 \end{itemize}
@@ -288,7 +288,7 @@ X holds angle tag   & \texttt{.ms}           & corresponding Time (Angle $\to$ T
 \begin{note}
 \texttt{1.3} can only mean \enquote{1\,h\,30} when typed in NIM (number
 input mode). Once the number is closed and lives in X, \texttt{1.3}
-means $1.3$ decimal --- the sexagesimal interpretation is lost.
+means $1.3$ decimal: the sexagesimal interpretation is lost.
 This is the reason \cmd{.ms} needs both NIM and X variants.
 \end{note}
 
@@ -298,13 +298,13 @@ This is the reason \cmd{.ms} needs both NIM and X variants.
 \item[\cmd{.d}] Strip the tag from any tagged angle or Time and
 return the underlying decimal value. \texttt{1°30'00" .d} $\to 1.5$.
 For non-degree angle sub-types (RAD, GRAD, MUL$\pi$) the result is
-in those units --- convert with \cmd{$\Rightarrow$DEG} or
+in those units. Convert with \cmd{$\Rightarrow$DEG} or
 \cmd{$\Rightarrow$D.MS} first if you specifically want decimal
 degrees.
 \item[\cmd{.ms$^{-1}$}] Encode any tagged angle as sexagesimal-coded
 decimal (DMSdecimal), independent of the original sub-type.
 \texttt{1°30'00" .ms$^{-1}$} $\to 1.3$.
-\texttt{1.5° .ms$^{-1}$} $\to 1.5$ (DEG already not sexagesimal --- no
+\texttt{1.5° .ms$^{-1}$} $\to 1.5$ (DEG already not sexagesimal, no
 re-coding needed). \texttt{0.0262r .ms$^{-1}$} $\to 1.3$ (radians
 converted via DEG, then encoded).
 \end{description}
@@ -378,7 +378,7 @@ to confirm there is no other root in the month.
 \subsection{Pre-2026 C47 conversion habits (legacy)}
 
 Before firmware 00.109.02.06 the \cmd{.ms} key behaved less
-consistently --- conversions had to be routed through the Time type
+consistently: conversions had to be routed through the Time type
 even when an angle was wanted, NIM and X gave different answers for
 identical input, and \cmd{.ms} could not be programmed with
 \texttt{hh.mmss} input. Old programs written in that style should
@@ -552,7 +552,7 @@ references.
 \end{itemize}
 A book table that says \enquote{\,$\mathrm{sn}(u, k=0.5) = 0.70421$\,} is
 \emph{not} reproduced directly by \texttt{0.5\,sn(u,m)} on the
-calculator --- that returns 0.69093, because the calculator treats
+calculator: that returns 0.69093, because the calculator treats
 0.5 as $m$. The correct keystroke for the book example is
 \texttt{0.5\,$x^2$\,0.8\,sn(u,m)}, which gives 0.70421 as expected.
 
@@ -592,7 +592,7 @@ initial guess $x = 0.5$: returns $x = 0.20000$.
 
 The elliptic functions and integrals live in the \texttt{X.FN
 Ellipt} sub-menu. R47/C47 does not provide the four Theta functions
-or the imaginary-modulus variants --- use Mathematica
+or the imaginary-modulus variants. Use Mathematica
 (\texttt{EllipticTheta}) or a CAS for those.
 
 \section{Extended-precision XFCNS (the 1000-digit subsystem)}\label{sec:xfn}
@@ -603,7 +603,7 @@ type carrying 1034 decimal digits. Of those, 1000 are presented to
 the user and 34 are kept as guard digits to suppress cumulative
 round-off in chained operations. This is opt-in machinery, intended
 for problems where the regular 34-digit precision of the calculator
-is insufficient --- chiefly large-integer trigonometry, calculator
+is insufficient: chiefly large-integer trigonometry, calculator
 forensics, and number-theoretic explorations.
 
 Opt-in is literal: the verbs below do nothing until you are in the
@@ -619,7 +619,7 @@ XFN numbers occupy three stack registers at once:
 \item the $Y$ register holds a 1000-digit Long Integer mantissa;
 \item the $X$ register holds a 34-digit Real multiplier
 ($\sim 10^{-999}$\,\dots$10^{+999}$);
-\item the $Z$ register holds a 34-digit Real \emph{addition} term ---
+\item the $Z$ register holds a 34-digit Real \emph{addition} term:
 the \enquote{guard} value that survives chained operations.
 \end{itemize}
 The numerical value is $X \cdot Y + Z$, evaluated with a Fused
@@ -646,7 +646,7 @@ Rounding   & \cmdi{XRDP}{XRDP\,n}, \cmdi{XRSD}{XRSD\,n}, \texttt{[$\times$][+]} 
 \begin{example}
 \textbf{The easy way.} Press \cmd{X$\pi$}. The display shows a
 triplet whose $X\cdot Y+Z$ value is $\pi$ to 1000 visible digits.
-\cmd{SHOW} reveals them on a multi-line screen --- one screenful at a
+\cmd{SHOW} reveals them on a multi-line screen, one screenful at a
 time, so press \key{R/S} three more times to walk through the rest
 (\autoref{sec:show}).
 
@@ -663,7 +663,7 @@ one that merely resembles it.
 \begin{quote}\ttfamily
 RAD\quad X$\pi$\quad XSIN\quad [$\times$][+]
 \end{quote}
-returns $-1.817\!\times\!10^{-1034}$ --- as expected, the 1034th
+returns $-1.817\!\times\!10^{-1034}$: as expected, the 1034th
 digit of $\sin(\pi)$ is the first non-zero one.
 
 \textbf{Calculator forensics test:}
@@ -672,7 +672,7 @@ $\arcsin(\arccos(\arctan(\tan(\cos(\sin(9))))))$ should return $9$.
 DEG\quad 9 X$\to$XFN\quad XSIN\quad XCOS\quad XTAN\quad XATAN\quad XACOS\quad XASIN
 \end{quote}
 returns $9$ to 1027 digits (vs.\ only 28 digits with the
-standard 34-digit chain --- the guard layer keeps every
+standard 34-digit chain: the guard layer keeps every
 intermediate at 1034-digit precision instead of rounding to 34
 after each step).
 \end{example}
@@ -682,7 +682,7 @@ after each step).
 The calculator accepts Long Integer inputs up to $9.99\!\times\!10^{999}$.
 Asking for $\sin$ of such an integer (in radians) requires reducing
 the input modulo $2\pi$ at \emph{higher} precision than the input
-itself --- otherwise the modulo-2$\pi$ result is dominated by
+itself. Otherwise the modulo-2$\pi$ result is dominated by
 rounding error from the input itself. C47/R47 carries out the
 modulo-2$\pi$ reduction at 2139-digit precision precisely so that
 1000-digit integer inputs return correctly-rounded 34-digit
@@ -709,7 +709,7 @@ XFN values occupy three stack levels. Three helpers move whole
 triplets in one keystroke: \cmdi{3STO}{3STO\,n} stores X, Y, Z into
 registers $n$, $n{+}1$, $n{+}2$; \cmdi{3RCL}{3RCL\,n} recalls them;
 \cmd{3DROP} discards all three. \texttt{[$\times$][+]} collapses a
-triplet to a single 34-digit Real (lossy --- you cannot recover the
+triplet to a single 34-digit Real (lossy: you cannot recover the
 guard).
 
 \begin{tip}
@@ -726,7 +726,7 @@ entry. Save your current USER assignments before loading.
 
 The constants catalog (\gkey{+} or \menu{CNST}) is treated in
 \autoref{ch:tags-const-conv}, section \enquote{Constants}, alongside
-tagged values and unit conversions --- since a constant arrives on
+tagged values and unit conversions, since a constant arrives on
 the stack as a plain real and combines with tagged operands by the
 same rules.
 
@@ -763,7 +763,7 @@ progress.
 \textbf{Code} & \textbf{Family} & \textbf{Meaning} \\
 \midrule
 0   & both & Normal result. \\
-1   & real & Large $\Delta$ with opposite signs --- might be a pole. \\
+1   & real & Large $\Delta$ with opposite signs: might be a pole. \\
 2   & real & Local extremum reached, no root. \\
 3   & real & At least one initial guess outside the function's domain. \\
 4   & real & The function looks constant. \\

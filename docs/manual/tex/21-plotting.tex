@@ -98,7 +98,7 @@ There is no panning by arrow key. The R47 has no right-arrow key, and
 up, because \menu{PLFUNC} is long enough to scroll. Move the view by
 setting its bounds instead: \menuat{PLFUNC}{F1} and \menuat{PLFUNC}{F2}
 take the lower and upper $x$, and the \menu{Graphs} sub-menu
-(\menuati{PLFUNC}{PLFUNC.2}{g F1}) adds the matching $y$ pair --- or use
+(\menuati{PLFUNC}{PLFUNC.2}{g F1}) adds the matching $y$ pair, or use
 \cmd{CENTRL} to re-centre on what is already drawn.
 
 \section{Pixel graphics: \cmd{AGRAPH}, \cmd{ATEXT} and \cmd{GRMOD}}
@@ -183,7 +183,7 @@ time. The combination is enough to reconstruct what was plotted.
 \section{Plotting from EQN: \cmd{Draw} vs.\ \cmd{Draw\(_\mathrm{y}^\mathrm{x}\)}}
 
 Once an equation is selected in the EQN editor, \menuat{EQN}{f F6}
---- the softkey labelled \texttt{f Graph} --- jumps straight into the
+(the softkey labelled \texttt{f Graph}) jumps straight into the
 plotting feature. Two \enquote{draw} verbs differ in
 where they read the $x$-range from:
 
@@ -233,14 +233,14 @@ down), \cmd{X:Y=1}, \cmd{PLTRST} (reset zoom/pan/aspect, do
 \emph{not} recalculate), \cmd{$\downarrow$X}\textsubscript{$v$},
 \cmd{$\uparrow$X}\textsubscript{$v$}.
 \item[Page 2] \cmd{Graphs} (back to the input menu),
-\cmd{SNAP} (screenshot --- also reachable via long-press \key{EXIT}
+\cmd{SNAP} (screenshot, also reachable via long-press \key{EXIT}
 or \fkey{} \key{CHS}), \cmd{CXPLT} (plot the complex result of a
-function onto $\Re$/$\Im$ axes --- see App Note 011a),
+function onto $\Re$/$\Im$ axes, see App Note 011a),
 \cmd{LISTXY} (dump the coordinate list; likely to be removed in
 future firmware), \cmd{X.AXIS}, \cmd{Y.AXIS}.
-\item[Page 3] \cmd{LINE}, \cmd{BOX}, \cmd{CROSS}, \cmd{PLUS} ---
+\item[Page 3] \cmd{LINE}, \cmd{BOX}, \cmd{CROSS}, \cmd{PLUS}:
 marker and line-style toggles (same as the flags listed above).
-\item[Page 4] \cmd{N.VECT}, \cmd{VECT} --- draw each coordinate pair
+\item[Page 4] \cmd{N.VECT}, \cmd{VECT}: draw each coordinate pair
 as a vector. \cmd{N.VECT} sets a compass plane with North on the
 $+y$-axis and clockwise rotation, which is the natural convention
 for navigation. \cmd{∫AREA} (trapezoid integral),
@@ -256,7 +256,7 @@ are in the \cmd{EQN} menu.
 When an equation produces complex values, \cmd{Draw}/\cmd{Draw\(_\mathrm{y}^\mathrm{x}\)}
 plots only the real part on the $y$-axis against the swept variable
 on the $x$-axis. To visualise both the real and imaginary parts,
-press \cmd{CXPLT} on page 2 of the plot menu --- this samples the
+press \cmd{CXPLT} on page 2 of the plot menu: this samples the
 function at 40--80 values of the swept variable and plots the
 $\langle\Re f, \Im f\rangle$ pairs as points on the complex plane.
 For $f(\theta) = \mathrm{e}^{\mathrm{i}\theta}$ between $\theta = 0$
@@ -282,7 +282,7 @@ battery, much less on USB power. Then \cmd{PLSTAT} from the
 
 \begin{tip}
 USB power dramatically speeds up matrix generation and graph
-rendering --- the DMCP CPU clocks down on battery to save power.
+rendering: the DMCP CPU clocks down on battery to save power.
 For long graphing experiments it is worth tethering.
 \end{tip}
 

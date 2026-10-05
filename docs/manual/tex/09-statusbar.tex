@@ -83,7 +83,7 @@ I/O, USER, battery, USB, shift state.
 If you find the status bar visually noisy, clear the
 \flag{SB\textit{xxx}} flags you do not need (the
 \texttt{CFLG (SYS.FL)} menu groups them) rather than the underlying
-mode flags --- you keep the behaviour but lose the annunciator.
+mode flags: you keep the behaviour but lose the annunciator.
 \end{tip}
 
 \section{Showing the battery voltage}
@@ -116,20 +116,20 @@ Most of the SB-flags can be toggled from \menuat{PREF}{F6}; the
 relevant menu pages are 1--6. The full list:
 
 \begin{itemize}[leftmargin=*,nosep]
-\item \flag{SBshfR} -- show shift indicator on the right (otherwise
+\item \flag{SBshfR}: show shift indicator on the right (otherwise
 left).
-\item \flag{SBdate}, \flag{SBtime} -- date and time visibility.
-\item \flag{SBwoy} -- week of year.
-\item \flag{SBcr}, \flag{SBcpx}, \flag{SBang} -- complex/angle.
-\item \flag{SBfrac} -- fraction/\texttt{\#BASE}.
-\item \flag{SBint} -- short-integer word/sign.
-\item \flag{SBoc} -- overflow/carry.
-\item \flag{SBmx} -- matrix edit mode.
-\item \flag{SBtvm} -- TVM end/begin.
-\item \flag{SBss} -- stack size / eRPN.
-\item \flag{SBstw} -- stopwatch running.
-\item \flag{SBprn}, \flag{SBser} -- printer / serial I/O.
-\item \flag{SBbatV} -- detailed battery icon.
+\item \flag{SBdate}, \flag{SBtime}: date and time visibility.
+\item \flag{SBwoy}: week of year.
+\item \flag{SBcr}, \flag{SBcpx}, \flag{SBang}: complex/angle.
+\item \flag{SBfrac}: fraction/\texttt{\#BASE}.
+\item \flag{SBint}: short-integer word/sign.
+\item \flag{SBoc}: overflow/carry.
+\item \flag{SBmx}: matrix edit mode.
+\item \flag{SBtvm}: TVM end/begin.
+\item \flag{SBss}: stack size / eRPN.
+\item \flag{SBstw}: stopwatch running.
+\item \flag{SBprn}, \flag{SBser}: printer / serial I/O.
+\item \flag{SBbatV}: detailed battery icon.
 \end{itemize}
 
 \section{Reading the icon area}
@@ -137,16 +137,16 @@ left).
 The right-hand icons appear only when their condition is true:
 
 \begin{itemize}[leftmargin=*,nosep]
-\item Alpha (\ann{A}, \ann{a}, \ann{$\infty$}) --- AIM is active and
+\item Alpha (\ann{A}, \ann{a}, \ann{$\infty$}): AIM is active and
 shows the case-lock state.
-\item Busy (\ann{$\square$}) --- the calculator is computing.
-\item Program running (\ann{P}) --- a program is mid-execution.
-\item Program waiting (\ann{$\boxtimes$}) --- a program is paused for
+\item Busy (\ann{$\square$}): the calculator is computing.
+\item Program running (\ann{P}): a program is mid-execution.
+\item Program waiting (\ann{$\boxtimes$}): a program is paused for
 \cmd{INPUT} or \cmd{PROMPT}.
 \item Stopwatch (\ann{$\circlearrowright$}).
-\item Printer (\ann{⎙}) --- the IR printer is enabled.
+\item Printer (\ann{⎙}): the IR printer is enabled.
 \item Serial I/O (\ann{$\updownarrow$}).
-\item USER (\ann{USER}, inverted) --- USER-mode keymap is active.
+\item USER (\ann{USER}, inverted): USER-mode keymap is active.
 \item Battery / USB icons.
 \end{itemize}
 

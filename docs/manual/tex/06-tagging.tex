@@ -9,7 +9,7 @@ meaning the user attaches to it: \emph{tags} (metadata travelling
 with a value), \emph{constants} (named values pulled from a
 catalog), and \emph{unit conversions} (transformations between
 values of the same physical dimension expressed in different
-units). The three are not independent --- angle tags
+units). The three are not independent: angle tags
 (\cmd{DEG}, \cmd{RAD}, \cmd{GRAD}) \emph{are} unit markers, the
 result of arithmetic between two tagged values is itself a unit
 conversion in disguise, and constants enter the stack as plain
@@ -29,7 +29,7 @@ numbers, 2D \& 3D vectors, dates, times).
 \cmd{$\Rightarrow$D.MS}, and \cmd{$\Rightarrow$MUL$\pi$} attach an
 angle tag to the value in $X$. \cmd{TRG} verbs honour the tag. A
 first press of a \cmd{DRG} verb on an untagged number tags it with
-the current ADM (equivalent to \texttt{$\Rightarrow$ADM}) --- i.e.\
+the current ADM (equivalent to \texttt{$\Rightarrow$ADM}), i.e.\
 the number is treated as if it had been entered in the ADM unit.
 
 \begin{c47box}
@@ -161,7 +161,7 @@ Section \enquote{Times: hours/minutes/seconds vs.\ decimal hours}.
 
 The \menu{CONV} \menu{Misc:} menu offers the standard HP
 \cmd{HR{\to}HMS} / \cmd{HMS{\to}HR} direct conversions of coded
-decimals without going via the Date and Time types --- see also
+decimals without going via the Date and Time types, see also
 \autoref{sec:sex-and-time}.
 
 \subsection{Tag interactions}\label{sec:tag-interactions}
@@ -206,7 +206,7 @@ result.
 Tagged values, when stored to a register or named variable, retain
 the tag. Recalling the value restores both the magnitude and the tag.
 This means tagged values can persist across save/load cycles via
-\cmd{SAVEAUT}/\cmd{LOADST} --- a useful property for storing
+\cmd{SAVEAUT}/\cmd{LOADST}, a useful property for storing
 calibration constants in user-friendly units.
 
 \subsection{Untagging shortcuts}
@@ -249,8 +249,8 @@ Constants picked from the menu are inserted as numeric values; in
 equations they must be prefixed with \texttt{\#} (e.g.\ \texttt{\#c}
 for the speed of light) to distinguish them from user variables.
 
-A constant arrives on the stack as a plain real --- not a tagged
-value --- so it integrates cleanly with subsequent arithmetic.
+A constant arrives on the stack as a plain real, not a tagged
+value, so it integrates cleanly with subsequent arithmetic.
 Combine it with a tagged operand and the rules of
 \autoref{sec:tag-interactions} apply: the tag of the operand
 propagates to the result.
@@ -322,7 +322,7 @@ the unit you press. Pressing the same key on the same input gives
 \end{itemize}
 
 Both conventions produce the same numeric answer; only the mental
-model differs. Toggle the flag in the \cmd{CFLG} menu --- see
+model differs. Toggle the flag in the \cmd{CFLG} menu, see
 \autoref{ch:flagref} for the full flag entry.
 
 \subsection{Sexagesimal and time conversions}\label{sec:sex-and-time}
@@ -333,9 +333,9 @@ the C47/R47 also offers the proper $\mathbb{T}$ (time) and
 angle-with-D.MS-tag data types. The \rmenu{Misc:} sub-menu of
 \cmd{CONV} carries the HP-compatible direct converters
 (\cmd{HMS{\to}HR}, \cmd{HR{\to}HMS}) for working on the coded
-decimal form. The detailed treatment of this family --- the
+decimal form. The detailed treatment of this family (the
 \cmd{.ms} polymorphic key, the \rmenu{CLK} time-of-day menu,
-conversion between the coded form and the typed forms --- lives
+conversion between the coded form and the typed forms) lives
 in \autoref{ch:math}, section \enquote{Sexagesimal: hours, minutes,
 seconds and degrees}.
 
@@ -349,9 +349,9 @@ of the \emph{same} physical quantity can be joined into a pair of
 your own on the softkeys of \cmd{MyMenu}, or of a menu you created
 yourself.
 
-The pairing is positional. A user menu holds eighteen assignments ---
+The pairing is positional. A user menu holds eighteen assignments:
 six softkeys on each of its unshifted, \key{f}-shifted and
-\key{g}-shifted rows --- and each row is read two keys at a time:
+\key{g}-shifted rows, and each row is read two keys at a time:
 \key{F1} with \key{F2}, \key{F3} with \key{F4}, \key{F5} with
 \key{F6}. Put one half of the conversion on a key and the other half
 on the key beside it \emph{in the same row} and the two become a
@@ -361,7 +361,7 @@ whether or not you meant them to; a conversion whose neighbour is
 anything else stays the single-direction key it always was. If you
 want two same-quantity conversions on adjacent keys and want them to
 stay one-way, put each behind a one-line program and assign the
-programs --- \autoref{ch:assignment} works that through. Pressing
+programs. \autoref{ch:assignment} works that through. Pressing
 either key of a pair converts in that key's direction, routing
 through the quantity's SI base unit (metres, here) on the way; that
 detour is what lets two units which were never adjacent in the menu
@@ -380,7 +380,7 @@ two slots.
 \end{enumerate}
 \end{keyseq}
 
-The two slots now read as one conversion --- \cmdmenu{ly{\to}brds} one
+The two slots now read as one conversion: \cmdmenu{ly{\to}brds} one
 way, \cmdmenu{brds{\to}ly} the other. Every \menu{CONV} pair offers both
 of its directions on adjacent softkeys, and which of the two you
 assign depends on which \flag{HPCONV} convention you keep (see
@@ -390,7 +390,7 @@ Four limits are worth knowing before building one:
 
 \begin{itemize}[leftmargin=*,nosep]
 \item \textbf{Same quantity only.} Both halves must measure the same
-thing --- two lengths, two masses, two pressures. A length next to a
+thing: two lengths, two masses, two pressures. A length next to a
 mass is not a pair at all, and both keys simply go on behaving as
 they normally would.
 \item \textbf{User menus only.} \cmd{MyMenu} and menus you create

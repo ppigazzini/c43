@@ -1,5 +1,5 @@
 % =============================================================================
-\chapter{Working with Complex Numbers --- a Worked Tour}\label{ch:complex-workflows}
+\chapter{Working with Complex Numbers: a Worked Tour}\label{ch:complex-workflows}
 % =============================================================================
 
 To make \autoref{sec:complex-fundamentals} concrete, this chapter
@@ -21,9 +21,9 @@ $4.338\,\measuredangle\,42.206^\circ$; in polar with radians, roughly
 $4.338\,\measuredangle\,0.737\,\mathrm{rad}$.
 
 There are at least four routes to the same answer. They are all
-equivalent --- the choice is a matter of personal style.
+equivalent: the choice is a matter of personal style.
 
-\section{Method 1 --- via the mode settings in the \menu{TRG} and \menu{CPX} menus}
+\section{Method 1: via the mode settings in the \menu{TRG} and \menu{CPX} menus}
 
 Set the calculator mode to match the format of the number you are
 about to enter, then assemble with \fkey{COMPLEX}.
@@ -47,7 +47,7 @@ You will end up with a polar-radian display because the third operand
 was polar-radian. To re-cast the result, use \cmd{$\Rightarrow$DEG}
 (or \cmd{{\to}RECT}).
 
-\section{Method 2 --- via the \menu{TRG} menu}
+\section{Method 2: via the \menu{TRG} menu}
 
 \menu{TRG} provides the conversion verbs without leaving the
 calculator's current mode. Particularly useful with mixed-format input:
@@ -77,7 +77,7 @@ The last complex entry step is interesting: because the angle is tagged as a
 multiple of $\pi$, the constructor honours the tag regardless of the
 current ADM. This is tagging in action.
 
-\section{Method 3 --- direct entry with $\bm{i}$ and $\bm{i}_\odot$}
+\section{Method 3: direct entry with $\bm{i}$ and $\bm{i}_\odot$}
 \cnameindexcmd{i@$\bm{i}$}
 \cnameindexcmd{i$_\odot$@$\bm{i}_\odot$}
 
@@ -98,7 +98,7 @@ keys and softkey labels are drawn.
 \end{enumerate}
 \end{keyseq}
 
-\section{Method 4 --- a custom \cmd{MyMenu}}
+\section{Method 4: a custom \cmd{MyMenu}}
 
 The most pragmatic answer: pin the six functions you actually use to
 \cmd{MyMenu} once and never hunt them again.
@@ -176,7 +176,7 @@ the conjugate has been confirmed.
 but you type a polar complex with the angle in radians (\cmds{i$_\odot$}{$\bm{i}_\odot$}
 of $\pi/4$), the calculator interprets $\pi/4$ as
 $45^\circ \cdot \pi/180 \approx 0.785^\circ$, not as a 45-degree
-angle. Either switch ADM beforehand, or tag the angle --- but tag the
+angle. Either switch ADM beforehand, or tag the angle, but tag the
 right number: \cmd{$\Rightarrow$RAD} applies to the $0.785$ you typed,
 while \cmd{$\Rightarrow$MUL$\pi$} applies to $0.25$, the multiple
 itself.
@@ -198,7 +198,7 @@ A handy debugging trick is to convert each input to all formats while
 it sits on the stack:
 
 \noindent{\footnotesize\textit{(Listing convention: text after
-\texttt{;} is annotation, not keystrokes ---
+\texttt{;} is annotation, not keystrokes,
 see \autoref{ch:programming}.)}}
 
 \begin{quote}\ttfamily
@@ -268,7 +268,7 @@ $\to 80.27\,\text{mm}^2$. Round up to the next standard cable:
 \paragraph{Key takeaways:}
 \begin{itemize}[leftmargin=*,nosep]
 \item Once a number is in complex notation, \cmd{{\to}POLAR} and
-\cmd{{\to}RECT} affect display only --- internal storage is always
+\cmd{{\to}RECT} affect display only: internal storage is always
 rectangular.
 \item Calculations are correct regardless of display format; polar
 and rectangular can be mixed freely.
@@ -280,7 +280,7 @@ instead of \cmdi{SIG}{SIG\,3}; the example is in absolute units to
 exercise \cmd{SIG} formatting.
 \end{itemize}
 
-(C47 keystrokes for the same problem differ slightly --- consult
+(C47 keystrokes for the same problem differ slightly. Consult
 App Note 001a for the side-by-side comparison, including the use of
 the C47 Prefix menu with multipliers \texttt{.k} and \texttt{.M}, and
 the alternative real-number formulation with \cmdmenu{{\to}R}/%

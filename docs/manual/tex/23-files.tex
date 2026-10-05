@@ -20,7 +20,7 @@ In descending order of safety, the ways to detach from the host are:
 \begin{enumerate}[leftmargin=*,nosep]
 \item Eject from the host operating system (Finder, Explorer,
 \texttt{umount}). The OS flushes its filesystem cache before
-releasing the device --- safest.
+releasing the device, safest.
 \item Press \key{EXIT} on the calculator. A negotiated ejection;
 fine for normal use.
 \item Unplug the USB cable cold. Acceptable only when there has
@@ -68,7 +68,7 @@ A running stopwatch keeps the calculator awake while the
 \menu{STOPW} menu is visible; otherwise idle sleep still applies.
 \end{itemize}
 
-USB Power Delivery is not used --- the R47 fits well within the
+USB Power Delivery is not used: the R47 fits well within the
 baseline USB~2.0 power envelope.
 
 \section{Folder layout on the flash drive}
@@ -236,8 +236,8 @@ Four flags govern what happens when you press a print verb:
 \midrule
 \cmd{⎙NORM} (flag 16 on HP-42S)  & set $\Rightarrow$ normal print mode \\
 \cmd{⎙TRACE} (flag 15)           & set $\Rightarrow$ trace print mode \\
-\cmd{⎙EN} (21)     & \enquote{Printer Enable} --- programs honour print verbs \\
-\cmd{⎙ACT} (55)   & \enquote{Printer Active} --- only set/cleared by \cmd{⎙ON} / \cmd{⎙OFF} \\
+\cmd{⎙EN} (21)     & \enquote{Printer Enable}: programs honour print verbs \\
+\cmd{⎙ACT} (55)   & \enquote{Printer Active}: only set/cleared by \cmd{⎙ON} / \cmd{⎙OFF} \\
 \bottomrule
 \end{tabularx}
 
@@ -360,7 +360,7 @@ followed by element list row by row. Complex matrices show
 \item[Short integer (any base)] Trailing \texttt{\#}\textit{base}
 suffix.
 \item[Configuration data] (registers saved with \cmd{STOCFG}) print
-as the literal text \texttt{Config.\ data} --- the binary contents
+as the literal text \texttt{Config.\ data}: the binary contents
 are not user-readable.
 \end{description}
 

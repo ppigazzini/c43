@@ -136,7 +136,7 @@ consumed.
 \section{Special results: \flag{SPCRES}}
 
 When \flag{SPCRES} is \texttt{SET} (default), $\pm\infty$ and NaN do
-not raise errors --- they propagate through subsequent operations as
+not raise errors: they propagate through subsequent operations as
 their mathematical conventions dictate. Clearing \flag{SPCRES} makes
 non-finite results raise errors 4 (overflow at $+\infty$), 5 (overflow
 at $-\infty$), or 1 (domain) as appropriate.
@@ -173,8 +173,8 @@ to your last saved configuration.
 \section{Boot failures and DM42 recovery}
 
 The above checklist assumes a running calculator. If the device
-fails to boot at all --- the screen stays blank, no splash, no
-DMCP menu --- the cause is almost always one of:
+fails to boot at all (the screen stays blank, no splash, no
+DMCP menu), the cause is almost always one of:
 
 \begin{itemize}[leftmargin=*,nosep]
 \item a \textbf{corrupted state} (the calculator tries to restore
@@ -185,7 +185,7 @@ image, e.g.\ during a firmware swap where the \texttt{.pgm} and
 \texttt{qspi} versions disagree).
 \end{itemize}
 
-Hardware failures are rare and not user-serviceable --- if the
+Hardware failures are rare and not user-serviceable: if the
 recovery procedures below all fail, post on the
 \href{https://forum.swissmicros.com/}{SwissMicros forum}
 before sending the unit in.
@@ -205,7 +205,7 @@ the beep.
 \cmd{RESET}\,+\,\key{-} & Boot without loading the saved state (recovery from corrupt state); shows \enquote{Memory Clear} \\
 \cmd{RESET}\,+\,\key{F1}  & Jump straight into the DMCP menu instead of starting the calculator program \\
 \cmd{RESET}\,+\,\key{F6}  & Jump straight into the keyboard-test diagnostics screen \\
-\cmd{RESET}\,+\,\key{+}   & Jump straight into USB mass-storage mode --- only works when the unit was running the DM42 software before the reset \\
+\cmd{RESET}\,+\,\key{+}   & Jump straight into USB mass-storage mode: only works when the unit was running the DM42 software before the reset \\
 \bottomrule
 \end{tabular}
 
@@ -221,7 +221,7 @@ practice ranges from $\sim$3.3\,V (fresh) down to $\sim$2\,V
 1.7\,V; the R47 firmware begins warning at a conservative 2.5\,V
 to leave margin against transient sags under load. Cell internal
 resistance (ESR) starts around 10\,$\Omega$ on a fresh cell and
-rises with age, particularly near end-of-life --- and ESR matters
+rises with age, particularly near end-of-life, and ESR matters
 more than open-circuit voltage for \enquote{can the cell still drive the
 CPU through a key-down or long program loop}.
 
@@ -243,7 +243,7 @@ response:
 \begin{enumerate}[leftmargin=*,nosep]
 \item Remove the battery.
 \item Briefly short the $+$ and $-$ contacts of the battery holder
-with a paperclip (carefully --- avoid touching the surrounding
+with a paperclip (carefully: avoid touching the surrounding
 PCB).
 \item Wait a few seconds, replace the battery.
 \end{enumerate}
@@ -255,19 +255,19 @@ way.
 \subsection*{Re-flashing the firmware from FAT}
 
 When you can reach the DMCP menu but the calculator program will
-not start --- typical after a half-completed firmware swap:
+not start, typical after a half-completed firmware swap:
 
 \begin{enumerate}[leftmargin=*]
 \item From the DMCP menu, \texttt{6.~Activate USB Disk}. Mount the
 FAT drive on a host PC. (If the USB cable is a charge-only cable,
-the PC will not see the calculator --- use a data-capable cable.)
+the PC will not see the calculator. Use a data-capable cable.)
 \item Copy the calculator's contents to the PC as a backup.
 \item Back on the calculator, \texttt{5.~Format FAT Disk} to
 ensure a clean filesystem, then \texttt{6.~Activate USB Disk}
 again.
 \item \begin{sloppypar}Download the
 \href{https://technical.swissmicros.com/dm42/firmware/}{official
-DMCP+firmware bundle} --- typically a file named like
+DMCP+firmware bundle}, typically a file named like
 \texttt{DMCP\_flash\_3.24\_DM42-3.22.bin}. Copy it to the
 calculator's FAT root.\end{sloppypar}
 \item Eject the USB drive from the PC. If the calculator detects
@@ -281,7 +281,7 @@ to \texttt{Load Clean State}, then re-import data manually.
 
 \begin{warning}
 Don't interrupt the flash. Power loss during \texttt{Flash firmware
-from FAT} can leave the unit truly bricked --- USB-power the
+from FAT} can leave the unit truly bricked. USB-power the
 calculator if the battery is suspect.
 \end{warning}
 

@@ -25,7 +25,7 @@ timing or rate-entry conventions rather than from different formulas.
 \vr{CPER/a} & compounding periods per year (default 12, monthly) \\
 \vr{PPER/a} & payment periods per year (default 12) \\
 $p$         & payment-timing flag, $0$ for end mode, $1$ for begin
-                       mode --- not a register but controlled by the
+                       mode, not a register but controlled by the
                        BEGIN/END toggle in the menu \\
 \bottomrule
 \end{tabularx}
@@ -361,14 +361,14 @@ in the firmware) is a reserved placeholder in current C47/R47:
 the menu node exists, but its item list is empty and the
 \cmd{CASHFL} verb itself is marked
 \texttt{itemToBeCoded}\footnote{Verified against the c43 master
-HEAD \texttt{0a6761300} (2026-05-18) --- \texttt{menu\_CASHFL[] =
+HEAD \texttt{0a6761300} (2026-05-18): \texttt{menu\_CASHFL[] =
 \{ \}} in \texttt{src/c47/softmenus.c:955}, and the CASHFL row in
 \file{src/c47/items.c} carries \texttt{itemToBeCoded}.}.
 Net-present-value, internal-rate-of-return and modified-IRR verbs
 (\cmd{NPV} / \cmd{IRR} / \cmd{MIRR}) do not exist in the current
 firmware. Until \cmd{CASHFL} is populated, irregular cash-flow
-problems --- e.g.\ the HP\,10bII+ tutorial Examples 8--10
-(uneven cash-flow sets) --- have to be scripted manually --- e.g.\ \cmd{∑⒩} over a
+problems, e.g.\ the HP\,10bII+ tutorial Examples 8--10
+(uneven cash-flow sets), have to be scripted manually: e.g.\ \cmd{∑⒩} over a
 register-stored sequence of cash flows for present-value sums,
 and the level-payment TVM machinery (this chapter) for everything
 that fits the constant-payment model.
@@ -396,6 +396,6 @@ subroutine called from a programmable menu, and falls back to
 unchanged on C47/R47 (see \autoref{ch:programming},
 Section~\enquote{Compatibility with HP-42S programs}) and is a clean
 walk-through of the same algebra now embedded in the built-in
-\menu{FIN} menu --- with the difference that the built-in version
+\menu{FIN} menu, with the difference that the built-in version
 uses analytic formulas at 34-digit precision rather than 12-digit
 iteration.

@@ -143,9 +143,9 @@ becomes $\bm{i}$.
 Tests on special values:
 
 \begin{itemize}[leftmargin=*,nosep]
-\item \cmd{SPEC?} -- true if $X$ is $\pm\infty$ or NaN.
-\item \cmd{NaN?} -- true if $X$ is NaN.
-\item \cmd{$\pm\infty$?} -- true if $X$ is $\pm\infty$.
+\item \cmd{SPEC?}: true if $X$ is $\pm\infty$ or NaN.
+\item \cmd{NaN?}: true if $X$ is NaN.
+\item \cmd{$\pm\infty$?}: true if $X$ is $\pm\infty$.
 \end{itemize}
 
 Clear \flag{SPCRES} when you want a non-finite result to stop the
@@ -163,17 +163,17 @@ There are several ways to type a complex number; each user picks a
 favourite (\autoref{ch:complex-workflows} works through them all):
 
 \begin{description}[style=nextline]
-\item[\cmds{i}{$\bm{i}$}] (\fkey{$\bm{i}$}, the f-shift of \key{x²} on R47 layouts) --
+\item[\cmds{i}{$\bm{i}$}] (\fkey{$\bm{i}$}, the f-shift of \key{x²} on R47 layouts):
 the simplest rectangular form. Type \texttt{1 $\bm{i}$ 2 ENTER} for
 $1+2\,{\bm{i}}$.
-\item[\cmds{i$_\odot$}{$\bm{i}_\odot$}] (\cmds{j$_\odot$}{$\bm{j}_\odot$} when \flag{CPX$\bm{j}$}) --
+\item[\cmds{i$_\odot$}{$\bm{i}_\odot$}] (\cmds{j$_\odot$}{$\bm{j}_\odot$} when \flag{CPX$\bm{j}$}):
 polar form. \texttt{1.5 $\bm{i}_\odot$ 30 ENTER} for $1.5\,\measuredangle\,30$ in
 the current ADM.
-\item[\fkey{COMPLEX}] -- consume two stack values and
+\item[\fkey{COMPLEX}] consume two stack values and
 combine them into a complex. The most HP-42S-compatible.
-\item[\cmd{CC}] (rectangular constructor in \menu{CPX} menu) -- the
+\item[\cmd{CC}] (rectangular constructor in \menu{CPX} menu): the
 WP\,43-compatible style.
-\item[\cmd{CB}] (polar constructor) --- analogous for polar.
+\item[\cmd{CB}] (polar constructor): analogous for polar.
 \end{description}
 
 A complex number on the stack carries both a polar/rectangular tag
@@ -205,7 +205,7 @@ behaviour.
 
 A complex number tagged \emph{polar} displays as
 \texttt{$r$\,$\measuredangle$\,$\theta$}; tagged \emph{rectangular} as
-\texttt{$a + b\bm{i}$}. The TAG decides display, not arithmetic ---
+\texttt{$a + b\bm{i}$}. The TAG decides display, not arithmetic:
 the calculator uses 34-digit rectangular arithmetic internally and
 re-tags on the way out. Conversion between tags is essentially free.
 
@@ -213,7 +213,7 @@ re-tags on the way out. Conversion between tags is essentially free.
 The flag \flag{RP$_{hp}$} governs the stack ordering used by
 P$\leftrightarrow$R conversions of real $X$,$Y$ pairs and by the
 component layout of complex numbers. With \flag{RP$_{hp}$}
-\texttt{SET} --- the R47 default --- the calculator follows the
+\texttt{SET} (the R47 default), the calculator follows the
 HP-15C / HP-42S / WP\,43 convention: rectangular is
 $x{=}\mathrm{Re}, y{=}\mathrm{Im}$ and polar is $x{=}r, y{=}\theta$.
 Clear \flag{RP$_{hp}$} to switch to the R47-native ordering
@@ -265,7 +265,7 @@ String operations (concatenation with \cmd{STO+}, length with
 \section{A vector is also a polynomial}\label{sec:poly-vector}
 
 There is no polynomial data type. A polynomial is a vector, read as
-its list of coefficients with the highest power first --- the order in
+its list of coefficients with the highest power first, the order in
 which it is written on paper. Every power keeps its slot, so a missing
 term is an explicit 0 and not a gap:
 \[

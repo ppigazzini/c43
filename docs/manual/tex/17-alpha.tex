@@ -68,19 +68,19 @@ font-browser screen.
 \section{Common alpha-mode menus}
 
 \begin{itemize}[leftmargin=*,nosep]
-\item \texttt{Α..Ω} -- Greek capitals.
-\item \texttt{α..ω} -- Greek lowercase.
-\item \texttt{$\alpha$Math} -- mathematical operators.
-\item \texttt{$\alpha$Misc} -- punctuation and miscellany.
-\item \texttt{$\alpha$INTL} -- international (accents, special
+\item \texttt{Α..Ω}: Greek capitals.
+\item \texttt{α..ω}: Greek lowercase.
+\item \texttt{$\alpha$Math}: mathematical operators.
+\item \texttt{$\alpha$Misc}: punctuation and miscellany.
+\item \texttt{$\alpha$INTL}: international (accents, special
 characters).
-\item \menu{Myα} -- user-customisable alpha quick-reference.
+\item \menu{Myα}: user-customisable alpha quick-reference.
 \end{itemize}
 
 \section{The alpha entry buffer is not a register}
 
 The alpha entry buffer is a separate area from the stack. It is
-\emph{not} a directly addressable alpha register --- you cannot
+\emph{not} a directly addressable alpha register: you cannot
 \cmd{STO\,'$\alpha$'}. Instead, in AIM, the \cmd{X.SWAP} command
 (\menu{ALPHA}) swaps the alpha buffer with the string equivalent
 of $X$.
@@ -160,8 +160,8 @@ register and then displayed from there.
 \noindent When run, the program shows \screen{Temp °C?\,} from
 local register \texttt{R.00} and waits. After the user types a
 value and presses \key{R/S} the input lands in $X$; the program
-converts and displays e.g.\ \screen{°F = 68.} from \texttt{R.01}
---- the trailing radix mark is the current display format showing an
+converts and displays e.g.\ \screen{°F = 68.} from \texttt{R.01}:
+the trailing radix mark is the current display format showing an
 integer, not part of the message.
 \end{example}
 
@@ -183,10 +183,10 @@ letters.
 
 \section{The C47 font: characters, encoding, and \enquote{not quite Unicode}}
 
-The on-screen character rendering --- on the calculator, in the
+The on-screen character rendering, on the calculator, in the
 desktop simulator, and on this manual's own typography for quoted
 display strings (see the \texttt{\textbackslash rsym}/\texttt{\textbackslash rsymN}/%
-\texttt{\textbackslash rsymT} macros in the preamble) --- comes from a
+\texttt{\textbackslash rsymT} macros in the preamble), comes from a
 custom TrueType font family shipped with the firmware:
 \texttt{C47\_\_StandardFont.ttf}, \texttt{C47\_\_NumericFont.ttf}, and
 \texttt{C47\_\_TinyFont.ttf}. The family defines 707 glyphs spanning
@@ -249,7 +249,7 @@ revisually morph into a fourth-root glyph, for example).
 \item For the same reason, the desktop GTK simulator requires the
 font to be installed on the host system or the keypad bezel
 legends and on-screen display render with the host's default font
-substitutions --- visibly garbled to anyone familiar with the
+substitutions, visibly garbled to anyone familiar with the
 actual calculator.
 \end{itemize}
 
@@ -257,7 +257,7 @@ actual calculator.
 This manual uses the C47 font for display-mimic strings via the
 LaTeX macros \texttt{\textbackslash rsym\{…\}} (Standard),
 \texttt{\textbackslash rsymN\{…\}} (Numeric) and
-\texttt{\textbackslash rsymT\{…\}} (Tiny). Build with LuaLaTeX --- the
-engine this manual uses --- for the macros to take effect; pdfLaTeX
+\texttt{\textbackslash rsymT\{…\}} (Tiny). Build with LuaLaTeX (the
+engine this manual uses) for the macros to take effect; pdfLaTeX
 silently falls back to typewriter.
 \end{tip}
