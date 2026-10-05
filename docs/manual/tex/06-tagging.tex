@@ -27,7 +27,7 @@ numbers, 2D \& 3D vectors, dates, times).
 
 \cmd{$\Rightarrow$DEG}, \cmd{$\Rightarrow$RAD}, \cmd{$\Rightarrow$GRAD},
 \cmd{$\Rightarrow$D.MS}, and \cmd{$\Rightarrow$MUL$\pi$} attach an
-angle tag to the value in $X$. \cmd{TRG} verbs honour the tag. A
+angle tag to the value in $X$. \menu{TRG} verbs honour the tag. A
 first press of a \cmd{DRG} verb on an untagged number tags it with
 the current ADM (equivalent to \texttt{$\Rightarrow$ADM}), i.e.\
 the number is treated as if it had been entered in the ADM unit.
@@ -154,7 +154,7 @@ in \cmd{.d}. \cmd{YYoff} disables two-digit input entirely.
 
 \subsubsection{Time input formats}
 
-Time tags are produced by \gkey{.ms} (in NIM) or
+Time tags are produced by \gcmd{.ms} (in NIM) or
 \cmds{H.MS{\to}T}{H.MS{\to}$\mathbb{T}$} (on a closed real), with the input in
 $h.mmss$ encoding. See \autoref{ch:numentry},
 Section \enquote{Times: hours/minutes/seconds vs.\ decimal hours}.
@@ -286,27 +286,27 @@ reference in \autoref{ch:menuref}.
 
 \section{Unit conversions}\label{sec:unit-conversions}
 
-The \cmd{CONV} menu groups built-in conversions by physical
+The \menu{CONV} menu groups built-in conversions by physical
 dimension. Each sub-menu holds a softkey row of bidirectional
 conversion keys; pressing one converts the value in $X$ according
 to the menu's directional convention.
 
 \subsection{The CONV menu}
 
-\cmd{CONV} branches into one row of dimension-specific sub-menus
-(\rmenu{Length:}, \rmenu{Mass:}, \rmenu{Volume:},
-\rmenu{Area:}, \rmenu{Speed:}, \rmenu{Energy:},
-\rmenu{Angle:}, \rmenu{Temp:}, \rmenu{Power:}), a
-force-and-pressure sub-menu (\cmdmenu{F\&p:}), a miscellaneous
-bucket (\rmenu{Misc:}: HR/HMS, dB, percent), cooking units
-(\rmenu{Chef:}), the joke-but-real furlong/firkin/fortnight set
-(\rmenu{FFF+:}), and a user-customisable slot (\rmenu{Ymmv:}).
-The per-sub-menu key inventory is tabulated under \cmd{CONV} in
+\menu{CONV} branches into one row of dimension-specific sub-menus
+(\mmenu{Length:}, \mmenu{Mass:}, \mmenu{Volume:},
+\mmenu{Area:}, \mmenu{Speed:}, \mmenu{Energy:},
+\mmenu{Angle:}, \mmenu{Temp:}, \mmenu{Power:}), a
+force-and-pressure sub-menu (\mcmd{F\&p:}), a miscellaneous
+bucket (\mmenu{Misc:}: HR/HMS, dB, percent), cooking units
+(\mmenu{Chef:}), the joke-but-real furlong/firkin/fortnight set
+(\mmenu{FFF+:}), and a user-customisable slot (\mmenu{Ymmv:}).
+The per-sub-menu key inventory is tabulated under \menu{CONV} in
 \autoref{ch:menuref}.
 
 \subsection{Direction and the \flag{HPCONV} flag}
 
-Conversion keys are typeset as \cmdmenu{from\,$\leftrightarrow$\,to}
+Conversion keys are typeset as \mcmd{from\,$\leftrightarrow$\,to}
 in both the manual and on the softkey labels, but the direction
 the firmware takes when you press the key depends on flag
 \flag{HPCONV}:
@@ -314,7 +314,7 @@ the firmware takes when you press the key depends on flag
 \begin{itemize}[leftmargin=*,nosep]
 \item \flag{HPCONV} \emph{set} (the HP-style default): the key
 converts \emph{to} the unit on the side you press. Pressing
-\cmdmenu{km\,$\leftrightarrow$\,mi} after entering \texttt{8.5}
+\mcmd{km\,$\leftrightarrow$\,mi} after entering \texttt{8.5}
 gives \texttt{13.68\,km}, meaning \enquote{I want km}.
 \item \flag{HPCONV} \emph{clear}: the key converts \emph{from}
 the unit you press. Pressing the same key on the same input gives
@@ -330,20 +330,20 @@ model differs. Toggle the flag in the \cmd{CFLG} menu, see
 The sexagesimal-coded decimal (`1.30' meaning 1\,h\,30\,min) is
 the HP-style historical representation of clock times and angles;
 the C47/R47 also offers the proper $\mathbb{T}$ (time) and
-angle-with-D.MS-tag data types. The \rmenu{Misc:} sub-menu of
-\cmd{CONV} carries the HP-compatible direct converters
+angle-with-D.MS-tag data types. The \mmenu{Misc:} sub-menu of
+\menu{CONV} carries the HP-compatible direct converters
 (\cmd{HMS{\to}HR}, \cmd{HR{\to}HMS}) for working on the coded
 decimal form. The detailed treatment of this family (the
-\cmd{.ms} polymorphic key, the \rmenu{CLK} time-of-day menu,
+\cmd{.ms} polymorphic key, the \mmenu{CLK} time-of-day menu,
 conversion between the coded form and the typed forms) lives
 in \autoref{ch:math}, section \enquote{Sexagesimal: hours, minutes,
 seconds and degrees}.
 
 \subsection{Custom conversion pairs}\label{sec:custom-conv-pairs}
 
-The \cmd{CONV} tree pairs units the way its authors grouped them.
-\rmenu{Length:} converts between metres and light-years,
-\rmenu{FFF+:} between metres and beard-seconds, but nothing in
+The \menu{CONV} tree pairs units the way its authors grouped them.
+\mmenu{Length:} converts between metres and light-years,
+\mmenu{FFF+:} between metres and beard-seconds, but nothing in
 either goes from the one straight to the other. Any two conversions
 of the \emph{same} physical quantity can be joined into a pair of
 your own on the softkeys of \cmd{MyMenu}, or of a menu you created
@@ -371,17 +371,17 @@ tree meet at all.
 \begin{enumerate}[leftmargin=*,nosep]
 \item Open \menu{MyMenu} and pick two neighbouring free slots in one
 row. (To start from the default \menu{MyMenu} as AN0024 does, open
-\menu{KEYS}, drill into \rmenu{RESETS} and press \cmdmenu{MyM.R}.)
-\item Open \menu{CONV}, drill into \rmenu{Length:}, and use
-\cmdmenu{ASN} to put the light-year conversion on the first of the
+\menu{KEYS}, drill into \mmenu{RESETS} and press \mcmd{MyM.R}.)
+\item Open \menu{CONV}, drill into \mmenu{Length:}, and use
+\mcmd{ASN} to put the light-year conversion on the first of the
 two slots.
-\item Open \menu{CONV} again, drill into \rmenu{FFF+:}, and
-\cmdmenu{ASN} the beard-second conversion onto the slot beside it.
+\item Open \menu{CONV} again, drill into \mmenu{FFF+:}, and
+\mcmd{ASN} the beard-second conversion onto the slot beside it.
 \end{enumerate}
 \end{keyseq}
 
-The two slots now read as one conversion: \cmdmenu{ly{\to}brds} one
-way, \cmdmenu{brds{\to}ly} the other. Every \menu{CONV} pair offers both
+The two slots now read as one conversion: \mcmd{ly{\to}brds} one
+way, \mcmd{brds{\to}ly} the other. Every \menu{CONV} pair offers both
 of its directions on adjacent softkeys, and which of the two you
 assign depends on which \flag{HPCONV} convention you keep (see
 above); AN0024 gives a keystroke sequence for each setting.
@@ -395,7 +395,7 @@ mass is not a pair at all, and both keys simply go on behaving as
 they normally would.
 \item \textbf{User menus only.} \cmd{MyMenu} and menus you create
 yourself pair their keys this way. A conversion assigned to a
-physical key, or pressed where it lives in the \cmd{CONV} tree,
+physical key, or pressed where it lives in the \menu{CONV} tree,
 always uses its own built-in partner.
 \item \textbf{Pressed keys only.} The pairing is resolved from the
 softkey you press, so a custom pair executed by a running program

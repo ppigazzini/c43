@@ -108,13 +108,13 @@ derived-rate formulas above).
 
 \section{The TVM menu}
 
-Open with \gkey{FIN} or via the catalog. Pressing a variable label
+Open with \gmenu{FIN} or via the catalog. Pressing a variable label
 without prior numeric input solves for that variable using the others;
 pressing it after typing a value stores the value into that variable.
 The three rows:
 
 
-The \rmenu{TVM} menu relates to the HP30B concept of \vr{I\%/a} 
+The \mmenu{TVM} menu relates to the HP30B concept of \vr{I\%/a} 
 located on the second function key. In addition a \vr{i\%} is available
 which relates to the HP12C
 concept of \vr{i\%} on the shifted function key. In both cases the formulas
@@ -130,7 +130,7 @@ unshifted & \vr{NPPER}, \vr{I\%/a}, \vr{PV}, \vr{PMT}, \vr{FV},
 f         & \cmd{SDIGS}, \vr{i\%}, \cmd{PmtBeg}, \vr{PPER/a},
             \vr{CPER/a}, \cmd{RSTTVM} \\
 g         & \cmd{I$\to$EFF/a}, \cmd{EFF$\to$I/a}, and
-            \rmenu{AMORT} on the last key \\
+            \mmenu{AMORT} on the last key \\
 \bottomrule
 \end{tabularx}
 
@@ -175,8 +175,8 @@ Set up:
 0 STO 'FV'         ; loan paid off at the end
 \end{quote}
 
-\noindent Now solve for \cmd{PMT}: \gkey{FIN} \cmd{SOLVE}
-\texttt{PMT}\\
+\noindent Now solve for \cmd{PMT}: \gmenu{FIN} \cmd{SOLVE}
+\mcmd{PMT}\\
 $\to$ $-483.32$ (negative, you pay each month).
 \end{example}
 
@@ -205,7 +205,7 @@ $\to$ $X$ shows $6.16778\ldots$, the effective annual rate
 
 \section{Amortisation}
 
-\cmd{AMORT} computes amortisation tables. The classical inputs are
+\menu{AMORT} computes amortisation tables. The classical inputs are
 the period range $[p_1, p_2]$ and the loan terms (already in the TVM
 variables). The outputs are interest paid, principal paid, and the
 remaining balance.
@@ -356,7 +356,7 @@ required payment changes slightly.
 \section{Cash flow problems}
 
 \begin{c47box}
-The \cmd{CASHFL} menu (reachable from the parent statistics menu
+The \menu{CASHFL} menu (reachable from the parent statistics menu
 in the firmware) is a reserved placeholder in current C47/R47:
 the menu node exists, but its item list is empty and the
 \cmd{CASHFL} verb itself is marked
@@ -366,7 +366,7 @@ HEAD \texttt{0a6761300} (2026-05-18): \texttt{menu\_CASHFL[] =
 \file{src/c47/items.c} carries \texttt{itemToBeCoded}.}.
 Net-present-value, internal-rate-of-return and modified-IRR verbs
 (\cmd{NPV} / \cmd{IRR} / \cmd{MIRR}) do not exist in the current
-firmware. Until \cmd{CASHFL} is populated, irregular cash-flow
+firmware. Until \menu{CASHFL} is populated, irregular cash-flow
 problems, e.g.\ the HP\,10bII+ tutorial Examples 8--10
 (uneven cash-flow sets), have to be scripted manually: e.g.\ \cmd{∑⒩} over a
 register-stored sequence of cash flows for present-value sums,

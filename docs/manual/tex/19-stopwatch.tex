@@ -2,14 +2,14 @@
 \chapter{The Stopwatch}\label{ch:stopwatch}
 % =============================================================================
 
-The stopwatch (\gkey{CLK} \cmdmenu{STOPW})
+The stopwatch (\gmenu{CLK} \mcmd{STOPW})
 is a small sub-application with its own keymap. It
 maintains three timers: a running total, a lap timer, and a
 countdown timer.
 
 \begin{c47box}
 The C47 bezel gives the stopwatch a key of its own: \gkey{} \key{0}
-starts it directly, and \gkey{CLK} sits on the 5 key rather than the 2.
+starts it directly, and \gmenu{CLK} sits on the 5 key rather than the 2.
 The route through \menu{CLK} works on both layouts.
 \end{c47box}
 
@@ -35,7 +35,7 @@ Inside the stopwatch:
 \fkey{F5}              & \cmd{0.1s}                    & toggle tenths-of-second display \\
                        & \cmd{PLSTAT}                  & plot the \texttt{STATS} matrix (from within the stopwatch) \\
                        & \cmd{CL$\Sigma$}             & clear all statistics data (\texttt{STATS} and \texttt{HISTO} matrices) \\
-\gkey{SNAP}            & \cmd{SNAP}                    & save screenshot bitmap; also save stack / alpha buffer as text \\
+\gcmd{SNAP}            & \cmd{SNAP}                    & save screenshot bitmap; also save stack / alpha buffer as text \\
 \key{EXIT}             & ---                           & leave the app (the running timer keeps running) \\
 \bottomrule
 \end{tabularx}

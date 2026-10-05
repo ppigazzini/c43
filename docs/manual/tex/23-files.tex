@@ -9,7 +9,7 @@ the DMCP menu. The recipe:
 
 \begin{enumerate}[leftmargin=*,nosep]
 \item Plug the USB-C cable into the host computer.
-\item \menuat{PREF}{F1} \cmd{DMCP}.
+\item \mmenuat{PREF}{F1} \cmd{DMCP}.
 \item Press \texttt{6.~Activate USB Disk}.
 \item The R47 disk appears on the host as a small (16~MB-class)
 removable drive.
@@ -204,7 +204,7 @@ implement the rare 0x04 \enquote{leave print head at right} control code
 (they print it as \enquote{$\frac{1}{4}$} instead). This matters for raw
 control sequences but not for normal C47/R47 output.
 
-\subsection{The \cmd{PRINT} menu}
+\subsection{The \menu{PRINT} menu}
 
 Two pages of softkeys. Page 1: mode selection (\cmd{MAN},
 \cmd{NORM}, \cmd{TRACE}, \cmd{⎙TRACE}); printer on/off
@@ -383,7 +383,7 @@ on Linux, macOS, and Windows. On Linux you may need
 \end{itemize}
 
 In both cases launch the printer simulator first, then in the
-C47/R47 simulator's \cmd{PRINT} menu activate
+C47/R47 simulator's \menu{PRINT} menu activate
 \cmd{⎙ON} and start sending. The print annunciator in
 the status bar lights whenever the calculator is transmitting.
 
@@ -423,7 +423,7 @@ move it to another port and hand the bytes on with the script's
 
 The system clock lives in DMCP, not in the R47/C47 firmware. Reach
 the DMCP date/time setter via the \texttt{5.~Settings} item of the
-DMCP menu (\menuat{PREF}{F1} \cmd{DMCP} \texttt{5}).
+DMCP menu (\mmenuat{PREF}{F1} \cmd{DMCP} \texttt{5}).
 
 The R47 reads the clock through \cmd{Time$\to$ℸ},
 \cmd{Date$\to$ⅅ}, and \cmd{TICKS\#} (a millisecond counter).

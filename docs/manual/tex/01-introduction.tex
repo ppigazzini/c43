@@ -64,7 +64,7 @@ measured CODATA quantities up to 39 digits for mathematical constants
 $G$, Khinchin, $\ldots$).
 \item Keystroke programmable with tests, flags, looping, branching,
 local registers, and local flags.
-\item User-customisable keyboard (\texttt{USER} mode) and softkey
+\item User-customisable keyboard (\flag{USER} mode) and softkey
 menus (\mmenu{HOME}, \mmenu{MyM}, \mmenu{P.FN}, \mmenu{Myα}, plus
 user-defined ones), permanently visible across the bottom of the
 screen rather than recalled on demand.
@@ -296,14 +296,14 @@ calculator otherwise runs the same C47 firmware.
 \key{R/S}).
 \item[\fkey{NAME}] The function reached with the yellow \fkey{}
 shift. \textbf{\texttt{NAME} is the shifted function} (the yellow
-legend above the key), not the key's own label: \fkey{$\bm{i}$} means
+legend above the key), not the key's own label: \fcmd{$\bm{i}$} means
 \enquote{press \fkey{}, then the key whose yellow legend is
 \texttt{$\bm{i}$}}. On the C47/DM42 the shift is one tap of the single
 shift key.
 \item[\gkey{NAME}] The same for the blue \gkey{} shift, naming the
 blue legend. On the C47/DM42 this is two taps of the single shift key.
-\item[\menuat{NAME}{Fn}] Menu page \texttt{NAME}, softkey \texttt{Fn}.
-For example \menuat{DISP}{F4} means \enquote{in the \mmenu{DISP} menu,
+\item[{\renewcommand{\cnameindexmenumenu}[1]{}\mmenuat{NAME}{Fn}}] Menu page \texttt{NAME}, softkey \texttt{Fn}.
+For example \mmenuat{DISP}{F4} means \enquote{in the \mmenu{DISP} menu,
 page~1, press softkey \key{F4}}.
 \item[\mkey{LABEL}] A \emph{softkey label} as the display shows it
 above \key{F1}--\key{F6}. Printed in grey, not as a white key, because
@@ -312,7 +312,7 @@ not obvious, the menu and the softkey follow:
 \mcmd{$\Rightarrow$MUL$\pi$}\mviaf{\gmenu{TRG}}{F5} means
 \enquote{open \mmenu{TRG} with the \gkey{} shift, then press
 \fkey{}\,\key{F5}}.
-\item[\rmenu{MENU}] Similar to the previous one, for a menu.
+\item[{\renewcommand{\cnameindexmenumenu}[1]{}\mmenu{MENU}}] Similar to the previous one, for a menu.
 \item[\cmd{NAME}] On-screen calculator text. This can refer to
 named identifiers, commands, functions, settings, variables,
 registers, flags, or status-bar indicators.
@@ -378,7 +378,7 @@ The R47 itself can be a useful companion to this manual. Key tools:
 function. Press a letter to jump to that band.
 \item \mmenu{MENUS}\mviap{\fmenu{CAT}}{F6}: list of every menu, helpful when you forget
 where a softkey is located.
-\item \mcmd{KEYMAP}\mviap{\gkey{KEYS}}{F6}: visual map of every key
+\item \mcmd{KEYMAP}\mviap{\gmenu{KEYS}}{F6}: visual map of every key
 in every shift state, including USER-mode assignments.
 \item \gcmd{FLGS}: interactive flag browser.
 \item \gcmd{REGS}: register/variable browser.

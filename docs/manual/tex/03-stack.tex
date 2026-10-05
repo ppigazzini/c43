@@ -115,7 +115,7 @@ The R47 maintains a small stack of recent values, default size 8 (or
 \key{ENTER}; \emph{pop} two values and push the result with any
 binary operator (\key{+}, \key{-}, \key{×}, \key{÷},
 \key{y$^x$}). Unary operators (\key{1/x}, \key{$\sqrt{}$},
-\fkey{SIN}, \key{LN}) consume one and produce one.
+\fcmd{SIN}, \key{LN}) consume one and produce one.
 
 Numeric literals \emph{lift} the stack: typing a number after a
 completed operation pushes existing $X$ up to $Y$ and writes the new
@@ -160,11 +160,11 @@ textbook does.
 \item \key{CHS} flips the sign of the value being typed.
 \item \key{EEX} starts the exponent. Press \key{EEX}\,\key{CHS} for a
 negative exponent.
-\item \cmd{LASTx} (or \fkey{LASTx}) recalls the value last consumed
+\item \cmd{LASTx} (or \fcmd{LASTx}) recalls the value last consumed
 in $X$. This is your \enquote{oops, I needed that} button.
 \item \key{x$\rightleftarrows$y} swaps $X$ and $Y$ when an argument
 order needs adjusting.
-\item \key{R$\downarrow$} cycles the stack downward; \gkey{R$\uparrow$}
+\item \key{R$\downarrow$} cycles the stack downward; \gcmd{R$\uparrow$}
 cycles upward.
 \end{itemize}
 
@@ -193,7 +193,7 @@ apart from the letter keyboard, and that is the one thing
 Seven steps to enter, name and run one. One thing to know first: a
 name in quotes (the \texttt{HW} below, the \texttt{‘HORNER’} in the
 next section) is \emph{alpha} text, and typing it means leaving the
-number keyboard for a moment. \fkey{$\alpha$} switches the keypad to
+number keyboard for a moment. \fcmd{$\alpha$} switches the keypad to
 the white letters printed beside each key and switches back the same
 way; \gkey{F1} toggles \cmd{CAPS} while you are there.
 \autoref{ch:alpha} is the whole story, including how to reach
@@ -201,22 +201,22 @@ punctuation and Greek. This is all you need for now:
 
 \begin{keyseq}
 \begin{enumerate}[leftmargin=*,nosep]
-\item \gkey{GTO} \key{.} \key{.}: jump to the end of program memory
+\item \gcmd{GTO} \key{.} \key{.}: jump to the end of program memory
 (empty space).
-\item \fkey{PRGM}: enter program entry mode.
-\item \gkey{P.FN} \cmdmenu{LBL} \fkey{$\alpha$} \key{H}\key{W} \key{ENTER}: create
+\item \fcmd{PRGM}: enter program entry mode.
+\item \gmenu{P.FN} \mcmd{LBL} \fcmd{$\alpha$} \key{H}\key{W} \key{ENTER}: create
 a global label \texttt{HW}.
-\item \fkey{$\alpha$}, input \texttt{H}, switch off \cmd{CAPS} (\gkey{F1} or \fkey{$\downarrow$}), type
+\item \fcmd{$\alpha$}, input \texttt{H}, switch off \cmd{CAPS} (\gkey{F1} or \fkey{CASE DN}), type
 \texttt{ello}, switch off alpha, type \screen{!} (via the
 \menu{$\alpha$Misc} menu), \key{ENTER}.
 \item Add an \cmd{AVIEW} step to display the alpha buffer.
-\item \fkey{PRGM} again to leave program entry.
-\item \key{XEQ} \cmd{PROG} \texttt{HW} to run; the calculator displays
+\item \fcmd{PRGM} again to leave program entry.
+\item \key{XEQ} \mmenu{PROG} \texttt{HW} to run; the calculator displays
 \texttt{Hello!}.
 \end{enumerate}
 \end{keyseq}
 
-\noindent \fkey{PRGM} is program-entry mode, PEM. Most keys record
+\noindent \fcmd{PRGM} is program-entry mode, PEM. Most keys record
 themselves there instead of executing; \autoref{ch:programming} is the
 reference for it, and \autoref{sec:pem-preview} showed the two ways out
 of it. The \cmd{LBL} you keyed at step 3 is the same \cmd{LBL} that
@@ -239,8 +239,8 @@ stack simply keeps it there until it is wanted:
 \noindent The quoted names are \emph{variables}, not registers:
 \cmd{RCL} \texttt{‘a’} fetches the variable called \texttt{a}. You spell
 the name the way you spelled \texttt{Hello!} in
-\autoref{sec:hello-world} (press \fkey{$\alpha$} at the prompt, type
-the letters, \gkey{F1} or \fkey{$\downarrow$} for lower case, \key{ENTER}), and the variable
+\autoref{sec:hello-world} (press \fcmd{$\alpha$} at the prompt, type
+the letters, \gkey{F1} or \fkey{CASE DN} for lower case, \key{ENTER}), and the variable
 comes into existence when you store into it, so keying \texttt{4}
 \cmd{STO} \texttt{‘a’} before the run is what makes \(a=4\).
 \autoref{sec:tam} is the prompt, \autoref{ch:registers} the naming
@@ -274,8 +274,8 @@ vertically from $X$, a trace reads horizontally from $X$.
 The R47 has an \emph{eight-level} stack by default
 (\flag{SSIZE8} \texttt{SET}, registers $X, Y, Z, T, A, B, C, D$, plus
 $L$ for \enquote{last $X$}). Switching to a 4-level stack
-(\texttt{SSIZE4}, $X, Y, Z, T$) is one menu away via
-\menuati{MODE}{MODE.2}{F1} or \menuati{PREF}{PREF.2}{F1} and is, for many users, more
+(\flag{SSIZE4}, $X, Y, Z, T$) is one menu away via
+\mmenuati{MODE}{MODE.2}{F1} or \mmenuati{PREF}{PREF.2}{F1} and is, for many users, more
 familiar from HP-15C/HP-42S habits.
 
 \begin{figure}[ht]
@@ -413,7 +413,7 @@ With \flag{SSIZE8} set (the default), the stack has eight levels
 named (from bottom to top): $X, Y, Z, T, A, B, C, D$. The bottom
 four are visible on the display in the usual way; the upper four
 (A--D) are out of view but accessible via \cmdi{RCL}{RCL\,A}--\cmdi{RCL}{RCL\,D},
-\cmdi{STO}{STO\,A}, and the \texttt{REGS} catalog. Pressing
+\cmdi{STO}{STO\,A}, and the \cmd{REGS} catalog. Pressing
 \gkey{$\uparrow$} (\cmd{REGS}) brings up the named-stack-register inspector.
 \end{sloppypar}
 
@@ -439,18 +439,18 @@ rather than lifting).
 \midrule
 \key{x$\rightleftarrows$y}    & swap $X$ and $Y$                                   & primary keyboard \\
 \key{R$\downarrow$}           & roll stack down (\,$X{\to}T$, $Y{\to}X$, \dots\,) & primary keyboard \\
-\gkey{R$\uparrow$}           & roll stack up                                      & g-shifted \\
+\gcmd{R$\uparrow$}           & roll stack up                                      & g-shifted \\
 \key{ENTER}                   & push $X$ (eRPN) or duplicate $X$ to $Y$ (classic) & primary keyboard \\
 \cmd{DROPx}                   & drop $X$, lift remainder down                       & double-press \key{$\leftarrow$}, or \menuat{STK}{F1} \\
 \cmd{CLX}                     & replace $X$ with $0$                                 & \key{$\leftarrow$} (depending on \flag{$\leftarrow$DROP}) \\
 \cmd{CLSTK}                   & clear all stack registers                            & long-press \key{$\leftarrow$}, or \menuat{CLR}{F6} \\
-\fkey{LASTx}                  & recall last value consumed in $X$ (register $L$)    & f-shifted or \menu{STK} \\
+\fcmd{LASTx}                  & recall last value consumed in $X$ (register $L$)    & f-shifted or \menu{STK} \\
 \cmd{NDROP}, \cmd{NDUP}, \cmd{NSWAP} & generalised drop/duplicate/swap of $n$ items & \menu{MULTSTK} menu \\
 \cmd{3DROP}, \cmd{3DUP}, \cmd{3SWAP}, \cmd{4SWAP} & shortcuts for triplet/quadruplet operations & \menu{MULTSTK} menu \\
-\cmdmenu{x$\rightleftarrows$}, \cmdmenu{y$\rightleftarrows$}, \cmdmenu{z$\rightleftarrows$}, \cmdmenu{t$\rightleftarrows$}\,\textit{var} & swap the named stack register with any of the others or with a stored variable & soft menu in \menu{STK} \\
-\cmdmenu{Re$\rightleftarrows$Im}     & swap the real and imaginary parts of a complex $X$ & \menu{CPX} menu \\
-\cmdmenu{R$\rightleftarrows$R}    & swap rows in the indexed matrix                    & matrix menu \\
-\cmdmenu{$\rightleftarrows$\,tzyx} (shuffle) & permute four stack registers per the given pattern: \texttt{tzyx} reverses them top-to-bottom & soft menu \\
+\mcmd{x$\rightleftarrows$}, \mcmd{y$\rightleftarrows$}, \mcmd{z$\rightleftarrows$}, \mcmd{t$\rightleftarrows$}\,\textit{var} & swap the named stack register with any of the others or with a stored variable & soft menu in \menu{STK} \\
+\mcmd{Re$\rightleftarrows$Im}     & swap the real and imaginary parts of a complex $X$ & \menu{CPX} menu \\
+\mcmd{R$\rightleftarrows$R}    & swap rows in the indexed matrix                    & matrix menu \\
+\mcmd{$\rightleftarrows$\,tzyx} (shuffle) & permute four stack registers per the given pattern: \texttt{tzyx} reverses them top-to-bottom & soft menu \\
 \bottomrule
 \end{tabularx}
 
@@ -461,7 +461,7 @@ single-press action instead. The flag is \texttt{CLEAR} by default.
 
 \subsection{LASTx as a safety net}
 
-\cmd{LASTx} (\fkey{LASTx} on R47, also \cmd{LASTx} in \menu{STK})
+\cmd{LASTx} (\fcmd{LASTx} on R47, also \cmd{LASTx} in \menu{STK})
 recalls the value that was in $X$ \emph{just before} the last
 operation that consumed $X$. The register $L$ (number 108) holds it;
 it is always available regardless of stack size.
@@ -500,7 +500,7 @@ and \key{$\downarrow$} move ten lines at a time.
 
 \subsection{Save and restore the entire stack as a unit}
 
-\cmd{STOS} (or \key{STO} \cmdmenu{Stack} from the TAM menu) writes all 4
+\cmd{STOS} (or \key{STO} \mcmd{Stack} from the TAM menu) writes all 4
 or 8 stack registers into a contiguous block of registers as a single
 operation. The destination is a \emph{numbered} register (global
 \texttt{00}--\texttt{99} or local \texttt{.00}--\texttt{.98}), not a
@@ -531,7 +531,7 @@ thing in a more structured way.
 
 Register $L$ (number 108) holds the value that was in $X$ before the
 most recent operation that consumed $X$. \cmd{LASTx} (or
-\fkey{LASTx}) recalls it. $L$ is updated automatically; you generally
+\fcmd{LASTx}) recalls it. $L$ is updated automatically; you generally
 do not write to it explicitly. It survives stack rolls, swaps, and
 clears.
 
@@ -637,7 +637,7 @@ Future value of \$1\,000 invested at $5\,\%$ for 10 years
 \end{quote}
 \end{example}
 
-\noindent The \cmd{TVM} subsystem (\autoref{ch:tvm}) does this
+\noindent The \menu{TVM} subsystem (\autoref{ch:tvm}) does this
 properly with separate variables for $i$, $n$, $PV$, $FV$, $PMT$.
 For one-off computations, the stack is fine.
 

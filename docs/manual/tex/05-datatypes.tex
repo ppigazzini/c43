@@ -163,13 +163,13 @@ There are several ways to type a complex number; each user picks a
 favourite (\autoref{ch:complex-workflows} works through them all):
 
 \begin{description}[style=nextline]
-\item[\cmds{i}{$\bm{i}$}] (\fkey{$\bm{i}$}, the f-shift of \key{x²} on R47 layouts):
+\item[\cmds{i}{$\bm{i}$}] (\fcmd{$\bm{i}$}, the f-shift of \key{x²} on R47 layouts):
 the simplest rectangular form. Type \texttt{1 $\bm{i}$ 2 ENTER} for
 $1+2\,{\bm{i}}$.
 \item[\cmds{i$_\odot$}{$\bm{i}_\odot$}] (\cmds{j$_\odot$}{$\bm{j}_\odot$} when \flag{CPX$\bm{j}$}):
 polar form. \texttt{1.5 $\bm{i}_\odot$ 30 ENTER} for $1.5\,\measuredangle\,30$ in
 the current ADM.
-\item[\fkey{COMPLEX}] consume two stack values and
+\item[\fcmd{COMPLEX}] consume two stack values and
 combine them into a complex. The most HP-42S-compatible.
 \item[\cmd{CC}] (rectangular constructor in \menu{CPX} menu): the
 WP\,43-compatible style.
@@ -224,7 +224,7 @@ builds.
 \section{Short integers and \texttt{\#BASE} mode}
 
 For bit-twiddling, the R47 has a parallel \enquote{short integer} world.
-Open the \menu{BASE} menu (\gkey{\#}, the cycle
+Open the \menu{BASE} menu (\gcmd{\#}, the cycle
 command). When you are in \texttt{\#BASE} mode the screen shows the
 active base (\ann{HEX}, \ann{DEC}, \ann{OCT}, \ann{BIN}, \ldots) and
 word size (\ann{8-BIT}, \ann{16-BIT}, \ann{32-BIT}, \ann{64-BIT}) in
@@ -239,7 +239,7 @@ top row of letter keys enter hex digits \texttt{A}--\texttt{F} while in
 When \texttt{\#BASE} is active, the top two display lines show the
 $X$ register simultaneously in two bases: the \emph{configured} base
 in the upper line, and base 10 below it as a sanity check. Press
-\gkey{.d} to leave the mode entirely, or \gkey{\#}
+\gcmd{.d} to leave the mode entirely, or \gcmd{\#}
 (\cmd{\#}) to cycle to the next base.
 
 \autoref{ch:base} works through bit-level operations in detail.
@@ -343,12 +343,12 @@ Most arithmetic functions adapt to the type of $X$ (and $Y$):
 is integer; on a long integer + real returns real; on two reals
 returns real; on two complex returns complex; on real + complex
 promotes; on two matrices does element-wise addition.
-\item \cmdmenu{$\sqrt{}$} on a non-negative real returns real; on a
+\item \mcmd{$\sqrt{}$} on a non-negative real returns real; on a
 negative real returns either NaN (if \flag{CPXRES} is clear) or a
 complex (if \flag{CPXRES} is set).
 \item \cmd{SIN} on a real applies the ADM tag; on a complex returns a
-complex; on a date or string raises \cmd{Error~24 -- Invalid input
-data type for this operation}.
+complex; on a date or string raises error~24,
+\msg{Invalid input data type for this operation}.
 \end{itemize}
 
 The behaviour is documented per-function in the catalog. When in

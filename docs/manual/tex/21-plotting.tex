@@ -10,8 +10,8 @@ window/zoom controls.
 \section{Plotting from data: \cmd{PLSTAT}}
 
 With at least three points in the \cmd{STATS} matrix, \cmd{PLSTAT}
-plots them along with the chosen regression line. The \cmd{MODEL}
-sub-menu of \cmd{REGR} (\autoref{ch:stats}) controls which
+plots them along with the chosen regression line. The \menu{MODEL}
+sub-menu of \menu{REGR} (\autoref{ch:stats}) controls which
 families are tried; whichever has the highest correlation is plotted.
 
 \cmd{2LINE} toggles \flag{PL2lin}. Clear (default), \cmd{PLSTAT}
@@ -31,7 +31,7 @@ keeps the most recently displayed fit.
 \cmd{HISTOX} bins the $X$-values from the \cmd{STATS} matrix into
 the system matrix \cmd{HISTO} and plots a bar chart. \cmd{HISTOY}
 does the same for the $Y$-column. The bin count and edges can be
-configured from the \cmd{HIST} sub-menu.
+configured from the \menu{HIST} sub-menu.
 
 \section{Function graphs}
 
@@ -96,9 +96,9 @@ Inside a plot:
 There is no panning by arrow key. The R47 has no right-arrow key, and
 \key{$\uparrow$} / \key{$\downarrow$} page the soft-menu while a plot is
 up, because \menu{PLFUNC} is long enough to scroll. Move the view by
-setting its bounds instead: \menuat{PLFUNC}{F1} and \menuat{PLFUNC}{F2}
+setting its bounds instead: \mmenuat{PLFUNC}{F1} and \mmenuat{PLFUNC}{F2}
 take the lower and upper $x$, and the \menu{Graphs} sub-menu
-(\menuati{PLFUNC}{PLFUNC.2}{g F1}) adds the matching $y$ pair, or use
+(\mmenuatgi{PLFUNC}{PLFUNC.2}{F1}) adds the matching $y$ pair, or use
 \cmd{CENTRL} to re-centre on what is already drawn.
 
 \section{Pixel graphics: \cmd{AGRAPH}, \cmd{ATEXT} and \cmd{GRMOD}}
@@ -182,14 +182,14 @@ time. The combination is enough to reconstruct what was plotted.
 
 \section{Plotting from EQN: \cmd{Draw} vs.\ \cmd{Draw\(_\mathrm{y}^\mathrm{x}\)}}
 
-Once an equation is selected in the EQN editor, \menuat{EQN}{f F6}
-(the softkey labelled \texttt{f Graph}) jumps straight into the
+Once an equation is selected in the EQN editor, \mmenuatf{EQN}{F6}
+(the softkey labelled \mmenu{f Graph}) jumps straight into the
 plotting feature. Two \enquote{draw} verbs differ in
 where they read the $x$-range from:
 
 \begin{itemize}[leftmargin=*,nosep]
 \item \cmd{Draw} uses the stored window limits
-$\downarrow$X\,/\,$\uparrow$X (\cmd{Graphs} menu, softkeys F1/F2).
+$\downarrow$X\,/\,$\uparrow$X (\menu{Graphs} menu, softkeys F1/F2).
 \item \cmd{Draw\(_\mathrm{y}^\mathrm{x}\)} reads the limits directly
 from the stack: $Y$ as the left edge, $X$ as the right edge. The
 small \enquote{\,$_\mathrm{y}^\mathrm{x}$\,} badge on the key reminds you.
@@ -232,7 +232,7 @@ range is actually rendered.
 down), \cmd{X:Y=1}, \cmd{PLTRST} (reset zoom/pan/aspect, do
 \emph{not} recalculate), \cmd{$\downarrow$X}\textsubscript{$v$},
 \cmd{$\uparrow$X}\textsubscript{$v$}.
-\item[Page 2] \cmd{Graphs} (back to the input menu),
+\item[Page 2] \mmenu{Graphs} (back to the input menu),
 \cmd{SNAP} (screenshot, also reachable via long-press \key{EXIT}
 or \fkey{} \key{CHS}), \cmd{CXPLT} (plot the complex result of a
 function onto $\Re$/$\Im$ axes, see App Note 011a),
@@ -247,8 +247,8 @@ for navigation. \cmd{∫AREA} (trapezoid integral),
 \cmd{$\Delta$y/$\Delta$x} (numerical-difference graph),
 \cmd{$\Sigma$ȳ$\Delta$x} (cumulative trapezoid sum),
 \cmd{RMS} (cumulative root-mean-square average).
-The analytic counterparts \cmd{∫f}, \cmd{f'}, \cmdi{f""}{f"}
-are in the \cmd{EQN} menu.
+The analytic counterparts \mmenu{∫f}, \mmenu{f'}, \mmenui{f""}{f"}
+are in the \menu{EQN} menu.
 \end{description}
 
 \section{Plotting complex-valued equations}

@@ -26,18 +26,18 @@ equivalent: the choice is a matter of personal style.
 \section{Method 1: via the mode settings in the \menu{TRG} and \menu{CPX} menus}
 
 Set the calculator mode to match the format of the number you are
-about to enter, then assemble with \fkey{COMPLEX}.
+about to enter, then assemble with \fcmd{COMPLEX}.
 
 \begin{keyseq}
 \begin{enumerate}[leftmargin=*,nosep]
-\item \gkey{CPX}, set \cmdmenu{RECT}; \gkey{TRG}, set \cmdmenu{DEG}.
-\item 0.5 \key{ENTER} 0.75 \fkey{COMPLEX}\\
+\item \gmenu{CPX}, set \mcmd{RECT}; \gmenu{TRG}, set \mcmd{DEG}.
+\item 0.5 \key{ENTER} 0.75 \fcmd{COMPLEX}\\
 {\to} rectangular complex $0.5 + 0.75\bm{i}$ on the stack.
-\item \gkey{CPX}, set \cmdmenu{POLAR}.
-\item 1.5 \key{ENTER} 30 \fkey{COMPLEX}\\
+\item \gmenu{CPX}, set \mcmd{POLAR}.
+\item 1.5 \key{ENTER} 30 \fcmd{COMPLEX}\\
 {\to} polar complex $1.5\,\measuredangle\,30^\circ$ below the first.
 \item Switch ADM to radians (\cmd{RAD}).
-\item 2 \fkey{$\pi$} 4 \key{$\div$} \fkey{COMPLEX}\\
+\item 2 \fcmd{$\pi$} 4 \key{$\div$} \fcmd{COMPLEX}\\
 {\to} polar complex $2\,\measuredangle\,\pi/4$ below the others.
 \item \key{$+$} twice to sum.
 \end{enumerate}
@@ -54,19 +54,19 @@ calculator's current mode. Particularly useful with mixed-format input:
 
 \begin{keyseq}
 \begin{enumerate}[leftmargin=*,nosep]
-\item in \gkey{CPX}, select rectangular mode using \gkey{F5}
-\item in \gkey{TRG}, locate \cmd{{\to}R}, \cmd{$\Rightarrow$DEG},
+\item in \gmenu{CPX}, select rectangular mode using \gkey{F5}
+\item in \gmenu{TRG}, locate \cmd{{\to}R}, \cmd{$\Rightarrow$DEG},
 \cmd{$\Rightarrow$RAD}, \cmd{$\Rightarrow$MUL$\pi$} (all in \menu{TRG});
-\item 0.5 \key{ENTER} 0.75 \fkey{COMPLEX}.
-\item 1.5 \key{ENTER} 30 \cmdmenu{$\Rightarrow$DEG} \fkey{COMPLEX}.
-\item 2 \key{ENTER} .25 \cmdmenu{$\Rightarrow$MUL$\pi$} \fkey{COMPLEX}.
+\item 0.5 \key{ENTER} 0.75 \fcmd{COMPLEX}.
+\item 1.5 \key{ENTER} 30 \mcmd{$\Rightarrow$DEG} \fcmd{COMPLEX}.
+\item 2 \key{ENTER} .25 \mcmd{$\Rightarrow$MUL$\pi$} \fcmd{COMPLEX}.
 \item \key{$+$} twice to sum.
 \item Convert with \cmd{$\Rightarrow$DEG}, \cmd{{\to}RECT} as desired.
 \end{enumerate}
 \end{keyseq}
 
 It is worth knowing which of the two things
-\cmdmenu{$\Rightarrow$MUL$\pi$} is doing. Applied
+\mcmd{$\Rightarrow$MUL$\pi$} is doing. Applied
 to a bare real it attaches a unit and leaves the number alone, which is
 the use above. Applied to a value that already carries an angle tag it
 \emph{converts}: a $\theta$ tagged as $0.25$ radians becomes
@@ -82,17 +82,17 @@ current ADM. This is tagging in action.
 \cnameindexcmd{i$_\odot$@$\bm{i}_\odot$}
 
 The shortest path. Both constructors are f-shifted on the R47:
-\fkey{$\bm{i}$} (rectangular) and \fkey{$\bm{i}_\odot$} (polar).
+\fcmd{$\bm{i}$} (rectangular) and \fcmd{$\bm{i}_\odot$} (polar).
 
 Digits are shown as you would type them, without keycaps; only named
 keys and softkey labels are drawn.
 
 \begin{keyseq}
 \begin{enumerate}[leftmargin=*,nosep]
-\item 0.5 \fkey{$\bm{i}$} 0.75 \key{ENTER}.
-\item 1.5 \fkey{$\bm{i}_\odot$} 30 \key{ENTER}, with the angular mode set to
+\item 0.5 \fcmd{$\bm{i}$} 0.75 \key{ENTER}.
+\item 1.5 \fcmd{$\bm{i}_\odot$} 30 \key{ENTER}, with the angular mode set to
 \cmd{DEG}.
-\item 2 \fkey{$\bm{i}_\odot$} .25 \key{ENTER}, with the angular mode set to
+\item 2 \fcmd{$\bm{i}_\odot$} .25 \key{ENTER}, with the angular mode set to
 \cmd{MUL$\pi$}.
 \item \key{$+$} twice to sum.
 \end{enumerate}
@@ -107,7 +107,7 @@ The most pragmatic answer: pin the six functions you actually use to
 \begin{enumerate}[leftmargin=*,nosep]
 \item Make sure \cmd{MyMenu} is open (\key{EXIT} repeatedly, or
 long-press \gkey{} if \flag{KEY.LP} is set).
-\item \gkey{ASN}, navigate to or spell each of \cmd{DEG}, \cmd{RAD},
+\item \gcmd{ASN}, navigate to or spell each of \cmd{DEG}, \cmd{RAD},
 \cmd{RECT}, \cmd{POLAR}, $\pi$, \cmd{COMPLEX}, and assign each to one
 of \key{F1}--\key{F6}.
 \item \cmd{SAVEAUT} so the menu survives a reset.
@@ -118,7 +118,7 @@ Now the entire exercise is six softkey presses plus number entry.
 
 \section{Common complex operations}
 
-Once the value is on the stack, the \menu{CPX} menu (\gkey{CPX}) provides:
+Once the value is on the stack, the \menu{CPX} menu (\gmenu{CPX}) provides:
 
 \begin{tabularx}{\textwidth}{lX}
 \toprule
@@ -147,7 +147,7 @@ numbers, no conversion needed.
 
 \section{Complex roots: more than one}
 
-\cmdmenu{$\sqrt{}$} on a complex returns the principal square root. For
+\mcmd{$\sqrt{}$} on a complex returns the principal square root. For
 the full set of $n$th roots, the equation solver is the simplest
 approach: write the equation $x^n - a = 0$, set up an estimate that
 hints at the desired root, and let \cmd{cpxSlv} find it. Repeated
@@ -283,5 +283,5 @@ exercise \cmd{SIG} formatting.
 (C47 keystrokes for the same problem differ slightly. Consult
 App Note 001a for the side-by-side comparison, including the use of
 the C47 Prefix menu with multipliers \texttt{.k} and \texttt{.M}, and
-the alternative real-number formulation with \cmdmenu{{\to}R}/%
-\cmdmenu{{\to}P} when complex notation is not used.)
+the alternative real-number formulation with \mcmd{{\to}R}/%
+\mcmd{{\to}P} when complex notation is not used.)

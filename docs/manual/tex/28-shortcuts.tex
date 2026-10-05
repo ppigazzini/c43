@@ -41,9 +41,9 @@ of the screen. Release on whichever option you want; release on
 \midrule
 Normal (NM)   & \cmd{EXIT}~--~\cmd{SNAP}~--~\cmd{CLRMOD}~--~\cmd{NOP}    & \cmd{EXIT}~--~\cmd{MyMenu}~--~\cmd{CLRMOD}~--~\cmd{NOP} \\
 Numeric (NIM) & \cmd{EXIT}~--~\cmd{SNAP}~--~\cmd{CLRMOD}~--~\cmd{NOP}    & \cmd{EXIT}~--~\cmd{MyMenu}~--~\cmd{CLRMOD}~--~\cmd{NOP} \\
-Program (PEM) & \cmd{EXIT}~--~\cmd{P.FN}~--~\cmd{SNAP}~--~\cmd{CLRMOD}~--~\cmd{NOP} & \cmd{EXIT}~--~\cmd{P.FN}~--~\cmd{MyMenu}~--~\cmd{CLRMOD}~--~\cmd{NOP} \\
-Alpha (AIM)   & \cmd{EXIT}~--~\cmd{Myα}~--~\cmd{CLRMOD}~--~\cmd{NOP}    & \cmd{EXIT}~--~\cmd{Myα}~--~\cmd{CLRMOD}~--~\cmd{NOP} \\
-Equation (EIM)& \cmd{EXIT}~--~\cmd{Myα}~--~\cmd{CLRMOD}~--~\cmd{NOP}    & \cmd{EXIT}~--~\cmd{Myα}~--~\cmd{CLRMOD}~--~\cmd{NOP} \\
+Program (PEM) & \cmd{EXIT}~--~\lmenu{P.FN}~--~\cmd{SNAP}~--~\cmd{CLRMOD}~--~\cmd{NOP} & \cmd{EXIT}~--~\lmenu{P.FN}~--~\cmd{MyMenu}~--~\cmd{CLRMOD}~--~\cmd{NOP} \\
+Alpha (AIM)   & \cmd{EXIT}~--~\lmenu{Myα}~--~\cmd{CLRMOD}~--~\cmd{NOP}    & \cmd{EXIT}~--~\lmenu{Myα}~--~\cmd{CLRMOD}~--~\cmd{NOP} \\
+Equation (EIM)& \cmd{EXIT}~--~\lmenu{Myα}~--~\cmd{CLRMOD}~--~\cmd{NOP}    & \cmd{EXIT}~--~\lmenu{Myα}~--~\cmd{CLRMOD}~--~\cmd{NOP} \\
 \bottomrule
 \end{tabular}
 
@@ -70,7 +70,7 @@ Equation (EIM) & \cmd{BKSPC}~--~\cmd{CLA}~--~\cmd{EDIT}~--~\cmd{NOP}  & \cmd{CLA
 \section{Long-press \key{ENTER} in AIM/EIM}
 
 Long-pressing \key{ENTER} while editing alpha or an equation shows
-the sequence \cmd{X.EDIT}~--~\cmdmenu{↵}~--~\cmd{NOP}. \cmdmenu{↵} inserts
+the sequence \cmd{X.EDIT}~--~\mcmd{↵}~--~\cmd{NOP}. \mcmd{↵} inserts
 the carriage-return character used with
 \cmd{AVIEW} to add a typewriter-style indent.
 
@@ -88,7 +88,7 @@ than constantly toggling case lock.
 The flags listed in the table below tune the long-press machinery:
 function-key and math-key cycle modes, menu f/g highlighting, the
 double-tap behaviour, and the shift time-out. They all live on the
-third page of \fkey{PREF}.
+third page of \fmenu{PREF}.
 
 \begin{tabular}{@{}lp{0.7\textwidth}@{}}
 \toprule

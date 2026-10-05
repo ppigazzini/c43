@@ -26,10 +26,10 @@ $X, Y, Z, T$ & 100, 101, 102, 103 & Stack levels 1--4 \\
 $A, B, C, D$ & 104, 105, 106, 107 & Stack levels 5--8 (with \flag{SSIZE8}) \\
 $L$          & 108                & Last $X$ \\
 $I, J$       & 109, 110           & Matrix row / column index \\
-$K$          & 111                & HP-42S style singular alpha register; \cmd{VARMNU} target for \cmd{MVAR} choice in solver; last \gkey{X.FN}~\cmd{FACTORS} result \\
+$K$          & 111                & HP-42S style singular alpha register; \cmd{VARMNU} target for \cmd{MVAR} choice in solver; last \gmenu{X.FN}~\cmd{FACTORS} result \\
 $M, N, P, Q, R, S$ & 211--216     & Distribution parameters (mean, df, prob., shape, rate, scale) \\
 $E, F$       & 217, 218           & General purpose \\
-$G, H$       & 219, 220           & Pre-K \gkey{X.FN}~\cmd{FACTORS} results \\
+$G, H$       & 219, 220           & Pre-K \gmenu{X.FN}~\cmd{FACTORS} results \\
 $O, U, V, W$ & 221--224           & General purpose \\
 \bottomrule
 \end{tabularx}
@@ -48,8 +48,8 @@ Store $42$ in \R{15}, then recall via indirection through $X$:
 indirection arrow; \texttt{X} as the indirect register; result is 42)
 \end{example}
 
-The \texttt{REGS} catalog (\gkey{$\uparrow$}) browses all registers
-and variables. Inside \texttt{REGS}, press \key{.} to switch between
+The \cmd{REGS} catalog (\gkey{$\uparrow$}) browses all registers
+and variables. Inside \cmd{REGS}, press \key{.} to switch between
 register and variable view, \key{R/S} to switch between contents and
 storage view, and the letter keys \key{A}--\key{Z} or any two-digit
 number to jump.
@@ -140,7 +140,7 @@ rule (\autoref{sec:diftrue}).
 \end{itemize}
 
 \cmd{FLGS} (\gkey{$\downarrow$}) opens an interactive flag browser.
-\cmd{STATUS} (in the \cmd{INFO} menu) gives a one-screen overview of
+\cmd{STATUS} (in the \menu{INFO} menu) gives a one-screen overview of
 the most important named flags.
 
 \subsection{Flag categories}
@@ -177,8 +177,8 @@ Quoting is what separates a variable from a register, and it matters
 most for one-letter names. In a program, \cmd{STO} \texttt{‘E’} stores
 into the \emph{variable} \texttt{E} and leaves the lettered register
 \texttt{E} untouched; \cmd{STO} \texttt{E} stores into the register. At
-the keyboard the same split is the \fkey{$\alpha$} key: a bare letter
-keyed into the prompt is the register, while \fkey{$\alpha$} followed by
+the keyboard the same split is the \fcmd{$\alpha$} key: a bare letter
+keyed into the prompt is the register, while \fcmd{$\alpha$} followed by
 the letters and \key{ENTER} names a variable (\autoref{sec:tam}). Both
 cases are true of upper and lower case alike: \texttt{a} keyed
 straight into the prompt is register \texttt{A}.
@@ -261,7 +261,7 @@ The C47 wiki recommends:
 \item Camel-case for long-lived program variables: \vr{maxIter},
 \vr{lastResult}.
 \item All-caps prefix for global state: \cmd{CFG}, \cmd{LOG}.
-\item Reserved symbols (\cmdmenu{$\Sigma$}, \cmdmenu{$\Delta$}, etc.) for
+\item Reserved symbols (\mcmd{$\Sigma$}, \mcmd{$\Delta$}, etc.) for
 mathematical state.
 \end{itemize}
 
@@ -290,7 +290,7 @@ no demo content; \cmd{LOADST} that one when you start a session, then
 
 \section{The \menu{CLR} menu}
 
-\cmd{CLR} groups the various \enquote{clear} verbs:
+\menu{CLR} groups the various \enquote{clear} verbs:
 
 \begin{tabularx}{\textwidth}{lX}
 \toprule
@@ -316,7 +316,7 @@ no demo content; \cmd{LOADST} that one when you start a session, then
 \cmd{DELETE} groups the per-item delete verbs (more surgical than
 \cmd{CL\dots all}). Names below are the catalog spellings;
 \cmd{DELPALL} is the one member of the family whose softkey is
-labelled differently: the display shows \cmdmenu{DELPall}:
+labelled differently: the display shows \mcmd{DELPall}:
 
 \begin{tabularx}{\textwidth}{lX}
 \toprule

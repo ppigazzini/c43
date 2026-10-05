@@ -36,7 +36,7 @@ If you have not keyed a program in before, work through
 \autoref{sec:hello-world} first: it enters, names and runs one in
 seven steps. This section is the reference for what that was doing.
 
-\fkey{PRGM} toggles PEM. The status bar shows the current
+\fcmd{PRGM} toggles PEM. The status bar shows the current
 step number. Most keys \emph{record} themselves rather than executing;
 exceptions:
 
@@ -137,8 +137,8 @@ mix freely inside one program.
 Local labels can only be jumped to from \emph{within the same global
 labelled block} (i.e.\ once the program pointer is positioned inside
 the program). \cmdi{XEQ}{XEQ\,01} from the keyboard, after a \cmd{GTO}\,..
-that has un-anchored the pointer, will fail with \texttt{Error 6 --
-No such label found} unless you first \cmd{GTO} a global label.
+that has un-anchored the pointer, will fail with error~6,
+\msg{No such label found}, unless you first \cmd{GTO} a global label.
 
 \subsection{Local \emph{named} labels}\label{sec:local-named-labels}
 
@@ -281,7 +281,7 @@ true (\autoref{sec:struct-repeat}) \\
 
 \medskip\noindent The set lives on one menu, \menu{STRUCT}. It hangs
 off the programmer's menu at
-\rmenu{STRUCT}\mvia{\gkey{P.FN}}{\fkey{F4}}, and permanently off
+\mmenu{STRUCT}\mvia{\gmenu{P.FN}}{\fkey{F4}}, and permanently off
 \menu{P.FN3} at that menu's own \gkey{F5}. Its shifted rows open
 \menu{LOOP} and \menu{TEST} in turn, so the tests a structure needs are
 one keypress away:
@@ -302,7 +302,7 @@ started in. Jumping \emph{into} a body from outside is the case to
 avoid: an \cmd{IF}, a \cmd{DO} or a \cmd{REPEAT} will not notice, since
 their two halves find each other by their structure number and not by
 having been entered, while a \cmd{FOR} stops at its \cmd{NEXT} with
-\texttt{Error 72 -- NEXT without FOR}, the \cmd{FOR} step itself never
+error~72, \msg{NEXT without FOR}, the \cmd{FOR} step itself never
 having run.
 
 \subsubsection{Structure numbers, \cmd{VALID} and \cmd{AVALID}}
@@ -333,7 +333,7 @@ Until a structure has been numbered it can be neither run nor stored.
 A freshly keyed \cmd{IF} shows no subscript yet, and a freshly keyed
 \cmd{FOR} or \cmd{NEXT} lists as \cmd{FORⓧ} or \cmd{NEXTⓧ}; both mean
 \enquote{not checked since the last edit}, and running one stops with
-\texttt{Error 69 -- Structure not numbered (do VALID)}. Inserting or
+error~69, \msg{Structure not numbered (do VALID)}. Inserting or
 deleting a structure step clears the numbers of that whole program, so
 the next check re-allocates them, which is why the numbers you see
 may change as a program grows.
@@ -344,7 +344,7 @@ returned, stops the run, goes to step~1 of that program and clears that
 program's structure numbers, so \cmd{VALID} must pass again before it
 will run or be stored. No other program is touched. It sits on
 \menu{STRUCT} and, for reach, on \menu{CLR}:
-\cmdmenu{CLSTRUC}\mvia{\gkey{CLR}}{\gkey{F5}}.
+\mcmd{CLSTRUC}\mvia{\gmenu{CLR}}{\gkey{F5}}.
 
 \begin{note}
 \cmd{VALID}, \cmd{AVALID} and \cmd{CLSTRUC} are not program steps:
@@ -428,7 +428,7 @@ Nothing may stand between a test and its \cmd{IF}, \cmd{WHILE} or
 \cmd{UNTIL}, not even a \cmd{REM}. The structure step reads the answer
 the test left behind, and any step in between discards it.
 \cmd{VALID} catches this before you can run it, reporting
-\texttt{Error 67 -- IF/WHILE/UNTIL condition missing} with the cursor
+error~67, \msg{IF/WHILE/UNTIL condition missing}, with the cursor
 on the step at fault.
 \end{warning}
 
@@ -609,7 +609,7 @@ this section takes first, or as one of the three loop structures of the
 \menu{STRUCT} set (\autoref{sec:struct}). Both are ordinary program
 steps and both can appear in the same program.
 
-The \menu{LOOP} menu, on the second row of \gkey{P.FN} and on the
+The \menu{LOOP} menu, on the second row of \gmenu{P.FN} and on the
 third row of \menu{STRUCT}, gives:
 
 \begin{itemize}[leftmargin=*,nosep]
@@ -852,7 +852,7 @@ re-use the calculator's stack-pre-load discipline:
 \rpnprogram{gamma_Brent}
 
 \medskip\noindent To verify, subtract the C47 built-in
-\cmdmenu{c.eul.masc} (which holds $\gamma$ to full precision): the
+\mcmd{c.eul.masc} (which holds $\gamma$ to full precision): the
 residual is $\approx 6.7\!\times\!10^{-25}$ at $p=2$ and
 $\approx 1\!\times\!10^{-34}$ at $p=4$.
 \end{example}
@@ -882,15 +882,15 @@ TAM:
 \item Direct one-character entry works for the lettered registers
 \texttt{A--Z};
 \item Two-digit entry works for numbered registers \texttt{00--99};
-\item \fkey{$\alpha$} starts spelling a multi-character variable name;
+\item \fcmd{$\alpha$} starts spelling a multi-character variable name;
 \item The leftmost soft-button (\,$\to$\,) chooses \emph{indirection}:
 the next thing entered is interpreted as \enquote{register \emph{whose value
 points at} the actual target}.
 \end{itemize}
 
 The shortcut menus \menu{TamSto} and \menu{TamRcl} expose
-\cmdmenu{Stack} (the entire 4 or 8-register block as one bundle),
-\cmdmenu{Config} (the configuration type), \cmd{$\dots$\,IJ},
+\mcmd{Stack} (the entire 4 or 8-register block as one bundle),
+\mcmd{Config} (the configuration type), \cmd{$\dots$\,IJ},
 \cmd{$\dots$\,EL}, \cmd{$\dots$\,VEL$_{nn}$} (matrix index, current
 element, vector element), \cmd{$\dots$\,Min}, \cmd{$\dots$\,Max}
 (the \enquote{store min/max} verbs).
@@ -978,7 +978,7 @@ that always stores regardless of \textsc{nim} state.
 
 \item[\cmd{VIEW} vs \cmd{RCL}.] Outside the program, to inspect
 a stored value without disturbing the stack use \cmd{VIEW}
-(long-press \gkey{} on the \key{0} key, or \fkey{VIEW} from the
+(long-press \gkey{} on the \key{0} key, or \fcmd{VIEW} from the
 \menu{ADV} menu; the message disappears when you release the
 key). Plain \cmd{RCL} also shows the value but pushes it onto
 $X$, lifting the stack.
@@ -1107,7 +1107,7 @@ Most catalog functions are programmable. A few are explicitly
 non-programmable (e.g.\ \cmd{KEYMAP} browser, \cmd{REGS} browser,
 \cmd{FLGS} browser, the \cmd{HOME}/\cmd{MyMenu} editors). When you
 try to record one of these, the calculator displays
-\texttt{Error 50 -- Non-programmable command, please remove}.
+error~50, \msg{Non-programmable command, please remove}.
 
 \section{Saving and exporting programs}
 
@@ -1369,8 +1369,8 @@ notes are listed below.
 \midrule
 \texttt{MVARA\,'\textit{n}'}      & \cmdi{MVAR}{MVAR\,'\textit{n}'} & C47/R47 has no answer-marker variant; the variable you solve for is automatically the result \\
 \texttt{LBL\,"name"}, \texttt{XEQ\,"name"} & \cmdi{LBL}{LBL\,'name'}, \cmdi{XEQ}{XEQ\,'name'} & 7-char limit identical \\
-\cmd{ASSIGN}                  & \cmdmenu{ASN}                 & Same idea (\autoref{ch:assignment}) \\
-\texttt{CUSTOM} menu             & \cmd{MyMenu}, \cmd{HOME}, \cmd{P.FN}, \cmd{Myα} & Four built-in user menus + arbitrary user-created menus \\
+\cmd{ASSIGN}                  & \mcmd{ASN}                 & Same idea (\autoref{ch:assignment}) \\
+\texttt{CUSTOM} menu             & \lmenu{MyMenu}, \lmenu{HOME}, \lmenu{P.FN}, \lmenu{Myα} & Four built-in user menus + arbitrary user-created menus \\
 \texttt{$\to$HMS}, \texttt{$\to$HR} & \cmd{HR$\to$HMS}, \cmd{HMS$\to$HR}       & Renamed to show direction explicitly \\
 \cmd{CPXRES}, \cmd{POLAR}, \cmd{RECT}, \cmd{COMPLEX} & Identical & Same toggles, same flag positions \\
 \cmd{FS?}, \cmd{FS?C}, \cmd{CF}, \cmd{SF}  & Identical & Flag 22 is an ordinary numbered flag here, and numeric entry is the system flag \flag{NUM.IN} \\

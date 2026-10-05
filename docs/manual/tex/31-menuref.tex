@@ -16,7 +16,7 @@ The exhaustive list (over 100 menus) is in
 \lmenu{MyMenu}  & user-customisable ribbon menu (if \flag{MyMb}, default) \\
 \lmenu{P.FN}    & programmer's quick-access menu \\
 \lmenu{Myα}     & user-customisable alpha quick-pick menu \\
-\rmenu{CAT} & root of catalogs (FCNS, MENUS, PROGS, VARS, CHARS, CNST) \\
+\lmenu{CAT} & root of catalogs (FCNS, MENUS, PROGS, VARS, CHARS, CNST) \\
 \lmenu{MODE}    & top-level mode settings (DRG, RECT/POLAR, eRPN, SSIZE, AUTOFF, \dots) \\
 \lmenu{DISP}    & display formatting (FIX, SCI, ENG, ALL, SIG, UNIT, separators, regional presets) \\
 \lmenu{CLR}     & clear / delete / reset family \\
@@ -77,7 +77,7 @@ transforms, \cmd{∥} parallel impedance) is accessible via \lmenu{CAT.FCNS}.
 \toprule
 \textbf{Menu} & \textbf{Purpose} \\
 \midrule
-\lmenu{REGR}    & regression and best-fit selection (\cmd{MODEL} \cmd{LinF}\dots\cmd{GaussF}) \\
+\lmenu{REGR}    & regression and best-fit selection (\mmenu{MODEL} \cmd{LinF}\dots\cmd{GaussF}) \\
 \bottomrule
 \end{tabularx}
 
@@ -110,8 +110,8 @@ transforms, \cmd{∥} parallel impedance) is accessible via \lmenu{CAT.FCNS}.
 \midrule
 \lmenu{BITS}    & bit-level operations (AND, OR, XOR, NOT, shifts, rotates) \\
 \lmenu{BITSET}  & signedness and base modes (1COMPL, 2COMPL, UNSIGN, SIGNMT, WSIZE, 9CMPL, 10CMPL, BCD) \\
-\cmd{L.INTS}  & long-integer-only operations \\
-\cmd{S.INTS}  & short-integer-only operations \\
+\lmenu{L.INTS}  & long-integer-only operations \\
+\lmenu{S.INTS}  & short-integer-only operations \\
 \bottomrule
 \end{tabularx}
 
@@ -128,7 +128,7 @@ transforms, \cmd{∥} parallel impedance) is accessible via \lmenu{CAT.FCNS}.
 \bottomrule
 \end{tabularx}
 
-\section{Sub-menus of \cmd{CONV} (unit conversions)}
+\section{Sub-menus of \menu{CONV} (unit conversions)}
 
 Listed here in key order: unshifted row, then the \key{f} and \key{g}
 rows.
@@ -196,7 +196,7 @@ rows.
 \textbf{Menu} & \textbf{Purpose} \\
 \midrule
 \lmenu{SYS.FL} (\lmenu{CFLG}) & system flag browser (SBdate, SBcpx, SBfrac, \dots, eRPN, ENDPMT, \dots) \\
-\cmd{CONFIGS}       & saved configuration slots \\
+\lmenu{CONFIGS}       & saved configuration slots \\
 \lmenu{PREF}          & system preferences \\
 \bottomrule
 \end{tabularx}
@@ -219,12 +219,12 @@ rows.
 \toprule
 \textbf{Menu} & \textbf{Purpose} \\
 \midrule
-\cmd{Tool∫} & integrator helpers (limits, precision selection) \\
-\cmd{ToolS}     & solver helpers (initial guess, range, root selection) \\
+\lmenu{Tool∫} & integrator helpers (limits, precision selection) \\
+\lmenu{ToolS}     & solver helpers (initial guess, range, root selection) \\
 \cmd{SOLVE}     & solve $f(x) = 0$ for a chosen user variable \\
-\cmd{Graphs}, \cmd{f Graph} & function-plot launchers (single, multiple, parametric) \\
-\cmd{f Solve}, \cmd{f'}, \cmdi{f""}{f"} & solver / first-derivative / second-derivative invocations \\
-\cmd{POLY}      & polynomial roots from a coefficient vector (\cmd{SLVQ}, \cmd{SLVC}, \cmd{SLVP}), plus the stack / register / equation conversions (\autoref{sec:poly-menu}) \\
+\lmenu{Graphs}, \lmenu{f Graph} & function-plot launchers (single, multiple, parametric) \\
+\lmenu{f Solve}, \lmenu{f'}, \lmenui{f""}{f"} & solver / first-derivative / second-derivative invocations \\
+\lmenu{POLY}      & polynomial roots from a coefficient vector (\cmd{SLVQ}, \cmd{SLVC}, \cmd{SLVP}), plus the stack / register / equation conversions (\autoref{sec:poly-menu}) \\
 \bottomrule
 \end{tabularx}
 
@@ -238,21 +238,21 @@ rows.
 \cmd{$\alpha$Math}, \cmd{$\alpha$Misc}  & math and miscellaneous alpha glyphs \\
 \cmd{$\alpha$.FN}                       & alpha-mode function-key assignments \\
 \cmd{Α\dots$\Omega$}, \cmd{$\alpha$\dots$\omega$} & uppercase and lowercase Greek pickers \\
-\cmd{CHARS}    & full character catalog (browse all glyphs in the font) \\
-\cmd{STRINGS}  & string-operation verbs (concat, length, search, slice) \\
+\lmenu{CHARS}    & full character catalog (browse all glyphs in the font) \\
+\lmenu{STRINGS}  & string-operation verbs (concat, length, search, slice) \\
 \bottomrule
 \end{tabularx}
 
-\section{Sub-menus of \cmd{I/O}}
+\section{Sub-menus of \menu{I/O}}
 
 \begin{tabularx}{\textwidth}{lX}
 \toprule
 \textbf{Menu} & \textbf{Purpose} \\
 \midrule
-\cmd{PRINT} / \cmd{⎙} & printer controls (paper feed, line spacing, IR transmit) \\
-\cmd{AUDIO}                & beep / tone parameters (frequency, duration, volume) \\
-\cmd{DATES}                & date verbs (today, weekday, day-of-year, calendar arithmetic) \\
-\cmd{TIMES}                & time verbs (now, set, alarm, stopwatch entry) \\
+\lmenu{PRINT} / \lmenu{⎙} & printer controls (paper feed, line spacing, IR transmit) \\
+\lmenu{AUDIO}                & beep / tone parameters (frequency, duration, volume) \\
+\lmenu{DATES}                & date verbs (today, weekday, day-of-year, calendar arithmetic) \\
+\lmenu{TIMES}                & time verbs (now, set, alarm, stopwatch entry) \\
 \bottomrule
 \end{tabularx}
 
@@ -262,15 +262,15 @@ rows.
 \toprule
 \textbf{Menu} & \textbf{Purpose} \\
 \midrule
-\cmd{NUMBRS}, \cmd{REAL}, \cmd{REALS}, \cmd{EXP} & numeric-type entry pickers \\
-\cmd{INTS}, \cmd{S.INTS}, \cmd{L.INTS}            & integer-type entry pickers (re-routed through BASE) \\
-\cmd{NumTh}                                       & number theory (primality, factors, gcd/lcm, divisors) \\
-\cmd{ANGLES}                                      & angle-entry helper (DMS, decimal, gradient) \\
-\cmd{ELLIPT}                                      & elliptic functions ($K$, $E$, Jacobi sn/cn/dn) \\
+\lmenu{NUMBRS}, \lmenu{REAL}, \lmenu{REALS}, \lmenu{EXP} & numeric-type entry pickers \\
+\lmenu{INTS}, \lmenu{S.INTS}, \lmenu{L.INTS}            & integer-type entry pickers (re-routed through BASE) \\
+\lmenu{NumTh}                                       & number theory (primality, factors, gcd/lcm, divisors) \\
+\lmenu{ANGLES}                                      & angle-entry helper (DMS, decimal, gradient) \\
+\lmenu{ELLIPT}                                      & elliptic functions ($K$, $E$, Jacobi sn/cn/dn) \\
 \cmd{CNST}                                        & physical constants catalog (84 entries) \\
-\cmd{FCNS}, \cmd{FCNSe}                           & function catalog (root / extended) \\
-\cmd{X.FN}, \cmd{XFCNS}                           & user-extension functions \\
-\cmd{Prefix}                                      & SI prefix picker (n, $\mu$, m, k, M, G, \dots) \\
+\lmenu{FCNS}, \lmenu{FCNSe}                           & function catalog (root / extended) \\
+\lmenu{X.FN}, \lmenu{XFCNS}                           & user-extension functions \\
+\lmenu{Prefix}                                      & SI prefix picker (n, $\mu$, m, k, M, G, \dots) \\
 \bottomrule
 \end{tabularx}
 

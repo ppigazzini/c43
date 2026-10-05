@@ -10,13 +10,13 @@ $10^x$, the trig and hyperbolic families with their inverses,
 $\pi$, factorial $x!$ (or $\Gamma(x{+}1)$ for non-integer $x$),
 \cmd{ABS}, \cmd{IP}, \cmd{FP}, \cmd{ceil},
 \cmd{floor}, \dots The complete list is in the catalog
-(\fkey{$\alpha$}, or browse \menu{CAT}).
+(\fcmd{$\alpha$}, or browse \menu{CAT}).
 
 \subsection{Trigonometric and hyperbolic}
 
-The trig family lives on the keyboard: \fkey{SIN}, \fkey{COS},
-\fkey{TAN} for the forward, \gkey{ASIN}, \gkey{ACOS},
-\gkey{ATAN} for the inverse. Hyperbolic
+The trig family lives on the keyboard: \fcmd{SIN}, \fcmd{COS},
+\fcmd{TAN} for the forward, \gcmd{ASIN}, \gcmd{ACOS},
+\gcmd{ATAN} for the inverse. Hyperbolic
 versions are in the \menu{EXP} menu: \cmd{sinh}, \cmd{cosh},
 \cmd{tanh}, \cmd{arsinh}, \cmd{arcosh}, \cmd{artanh}.
 
@@ -24,7 +24,7 @@ The forward trig functions interpret an untagged real argument in the
 current ADM; tagged values follow their tag (\autoref{ch:tagging}).
 Inverse trig functions return a tagged result in the current ADM.
 
-\cmd{ATAN2} (in \cmd{TRG}) is the two-argument arctangent, $\arctan(y/x)$
+\cmd{ATAN2} (in \menu{TRG}) is the two-argument arctangent, $\arctan(y/x)$
 disambiguated by the sign of both arguments. Its result is always in
 the range $(-\pi, \pi]$ and is tagged in the current ADM.
 
@@ -143,13 +143,13 @@ X\,$=\,a^2\cdot X$ with $a = \mathrm{e}^{j 2\pi/3}$).
 \subsection{Sequence components}
 
 \begin{itemize}[leftmargin=*,nosep]
-\item \cmdmenu{abc$\to$012}: from a phase-component triplet in ZYX,
+\item \mcmd{abc$\to$012}: from a phase-component triplet in ZYX,
 return the symmetrical (zero, positive, negative)-sequence triplet:
 $V_0 = (V_A+V_B+V_C)/3$,
 $V_1 = (V_A + a\,V_B + a^2\,V_C)/3$,
 $V_2 = (V_A + a^2\,V_B + a\,V_C)/3$.
-\item \cmdmenu{012$\to$abc}: the inverse. Each transform pair is
-self-consistent: \cmdmenu{abc$\to$012} followed by \cmdmenu{012$\to$abc}
+\item \mcmd{012$\to$abc}: the inverse. Each transform pair is
+self-consistent: \mcmd{abc$\to$012} followed by \mcmd{012$\to$abc}
 returns the original.
 \end{itemize}
 
@@ -159,7 +159,7 @@ into ZYX while the result triplet returns to ZYX without overwriting.
 \subsection{Symmetrical-component matrices}
 
 For workflows that prefer explicit matrices, the \menu{ELEC} menu's
-softkeys \cmdmenu{[A]} and \cmdmenu{[A$^{-1}$]} push the standard
+softkeys \mcmd{[A]} and \mcmd{[A$^{-1}$]} push the standard
 transformation matrices (positive-sequence convention, middle cell $A_{22}=a$):
 \[
 A = \begin{pmatrix}1 & 1 & 1\\ 1 & a & a^2\\ 1 & a^2 & a\end{pmatrix},
@@ -167,7 +167,7 @@ A = \begin{pmatrix}1 & 1 & 1\\ 1 & a & a^2\\ 1 & a^2 & a\end{pmatrix},
 A^{-1}\,V_{012} = V_{ABC},
 \qquad V_{012} = \tfrac{1}{3} A\,V_{ABC}.
 \]
-\cmdmenu{zyx$\to$M} / \cmdmenu{M$\to$zyx}, two pages further into
+\mcmd{zyx$\to$M} / \mcmd{M$\to$zyx}, two pages further into
 the same \menu{ELEC} menu, convert between a ZYX triplet on the stack
 and a $3{\times}1$ matrix.
 
@@ -225,7 +225,7 @@ abc$\to$012
 \quad $V_1 = 1.030\angle 3.87°$,
 \quad $V_2 = 0.087\angle -147.7°$.
 
-\medskip\noindent Verify with the inverse: \cmdmenu{012$\to$abc}
+\medskip\noindent Verify with the inverse: \mcmd{012$\to$abc}
 returns $[1\angle 0°,\; 1.2\angle -110°,\; 0.9\angle 120°]$ as
 expected.
 \end{example}
@@ -255,7 +255,7 @@ or an angle.
 
 \subsection{The HP-compatible aliases: \cmd{HR} and \cmd{HMS}}
 
-The \cmd{CONV} \menu{Misc:} menu surfaces the HP-42S-style direct
+The \menu{CONV} \menu{Misc:} menu surfaces the HP-42S-style direct
 conversions. The arrow direction reflects which way the conversion
 goes:
 
@@ -280,8 +280,8 @@ NIM only            & \texttt{1.3 .ms .ms}  & angle tag \texttt{1°30'00"} (D.MS
 X or PRGM           & \texttt{1.5 ENTER .ms .ms}  & angle tag \texttt{1°30'00"} (decimal degrees $\to$ D.MS) \\
 NIM                 & \texttt{1.5 ENTER .ms} & Time \texttt{1:30:00} (decimal hours $\to$ Time) \\
 NIM                 & \texttt{1.3 .ms}      & Time \texttt{1:30:00} (HMS-coded decimal $\to$ Time) \\
-X holds Time        & \texttt{.ms}           & corresponding angle tag (Time $\to$ Angle) \\
-X holds angle tag   & \texttt{.ms}           & corresponding Time (Angle $\to$ Time) \\
+X holds Time        & \cmd{.ms}           & corresponding angle tag (Time $\to$ Angle) \\
+X holds angle tag   & \cmd{.ms}           & corresponding Time (Angle $\to$ Time) \\
 \bottomrule
 \end{tabular}
 
@@ -607,8 +607,8 @@ is insufficient: chiefly large-integer trigonometry, calculator
 forensics, and number-theoretic explorations.
 
 Opt-in is literal: the verbs below do nothing until you are in the
-menu that holds them. Press \gkey{X.FN}, then \gkey{}\,\key{F4} for
-\cmd{XFCNS}. Leaving that menu ends the mode, which is the usual reason
+menu that holds them. Press \gmenu{X.FN}, then \gkey{}\,\key{F4} for
+\mmenu{XFCNS}. Leaving that menu ends the mode, which is the usual reason
 a keystroke sequence copied from elsewhere appears to do nothing.
 
 \subsection{The composite ($X\cdot Y+Z$)
@@ -716,7 +716,7 @@ guard).
 A pre-built USER-key state file \texttt{xfnToC47user.s47} (and the
 R47 equivalent \texttt{xfnToR47user.s47}) lives in the firmware
 distribution's \texttt{STATE/} directory. Loading it with
-\menuat{I/O}{F4} \cmd{LOADST} overlays a USER-mode keymap where
+\mmenuat{I/O}{F4} \cmd{LOADST} overlays a USER-mode keymap where
 \cmd{X$\to$XFN}, \cmd{XSIN}, \cmd{XCOS}, etc.\ sit on the
 labelled keys (XEQ, SIN, COS, \dots) for fluent extended-precision
 entry. Save your current USER assignments before loading.

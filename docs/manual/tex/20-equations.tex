@@ -3,10 +3,10 @@
 % =============================================================================
 
 The R47 equation editor is reached from the \menu{EQN} menu via
-\cmdmenu{NEW} (\menuat{EQN}{F1}) and \cmdmenu{EDIT} (\menuat{EQN}{F2}).
+\mcmd{NEW} (\mmenuat{EQN}{F1}) and \mcmd{EDIT} (\mmenuat{EQN}{F2}).
 Equations live in named slots and
 support both the calculator's native function names (\cmd{SIN},
-\cmd{LN}, \cmdmenu{$\sqrt{}$}, \dots) and a generous set of textual
+\cmd{LN}, \mcmd{$\sqrt{}$}, \dots) and a generous set of textual
 aliases.
 
 \section{Why equations?}
@@ -53,13 +53,13 @@ value 3.7 and gives a wrong answer with no error.
 \item The equation editor pretty-prints superscripts, subscripts,
 fractions, square roots, and integrals.
 \item The \texttt{=} sign is optional. Without one the formula is an
-expression the solver drives to zero; with one, \rmenu{f Graph}
+expression the solver drives to zero; with one, \mmenu{f Graph}
 plots the left-hand side.
 \end{itemize}
 
 \subsection{Naming an equation}
 
-The \texttt{NEW} verb prompts for a name plus expression in one go,
+The \mcmd{NEW} verb prompts for a name plus expression in one go,
 separated by a colon:
 
 \begin{quote}\ttfamily
@@ -108,21 +108,21 @@ some highlights:
 From the \menu{EQN} menu, with an equation selected:
 
 \begin{itemize}[leftmargin=*,nosep]
-\item \rmenu{f Solve} (\menuat{EQN}{F6}) solves for one of the variables.
-\item \rmenu{f Graph} (\menuat{EQN}{f-F6}) plots the equation.
+\item \mmenu{f Solve} (\mmenuat{EQN}{F6}) solves for one of the variables.
+\item \mmenu{f Graph} (\mmenuatf{EQN}{F6}) plots the equation.
 \item \cmd{Calc f} evaluates it at the current variable values.
-\item \rmenu{f'} (\menuat{EQN}{F4}) numerically differentiates with
+\item \mmenu{f'} (\mmenuat{EQN}{F4}) numerically differentiates with
 respect to one variable. The function on that menu is \cmd{Calc f'}.
-\item \cmdmenui{f""}{f"} (\menuat{EQN}{F3}) second derivative, \cmdi{Calc f""}{Calc f"}.
+\item \mcmdi{f""}{f"} (\mmenuat{EQN}{F3}) second derivative, \cmdi{Calc f""}{Calc f"}.
 \item \cmd{∫f\,d} numerically integrates.
 \item \cmd{cpxSlv} solves over the complex domain.
-\item \rmenu{DELETE} (\menuat{EQN}{f-F1}) deletes the equation.
-\item \cmdmenu{EDIT} (\menuat{EQN}{F2}) re-opens the editor on it.
+\item \mmenu{DELETE} (\mmenuatf{EQN}{F1}) deletes the equation.
+\item \mcmd{EDIT} (\mmenuat{EQN}{F2}) re-opens the editor on it.
 \end{itemize}
 
 \subsection{Solver versus solver-by-program}
 
-Both \cmd{SOLVE} (program) and \rmenu{f Solve} (equation) drive an
+Both \cmd{SOLVE} (program) and \mmenu{f Solve} (equation) drive an
 expression to zero. The equation form is more convenient for one-off
 problems; the program form is more flexible (supports control flow,
 local registers, conditional branches) and is what you reach for when
@@ -186,7 +186,7 @@ ENTER
 \noindent (Make sure ADM is degrees, or use \cmd{$\Rightarrow$DEG}
 on the guess.)
 
-\medskip\noindent Then open \rmenu{f Solve} (\menuat{EQN}{F6}). Key
+\medskip\noindent Then open \mmenu{f Solve} (\mmenuat{EQN}{F6}). Key
 each guess and press the \texttt{theta} softkey after it, then press
 \texttt{theta} once more on its own:
 
@@ -212,7 +212,7 @@ around it instead, \texttt{60 [theta] 70 [theta] [theta]}.
 
 \section{Plotting an equation}
 
-\rmenu{f Graph} sets up the plot window using
+\mmenu{f Graph} sets up the plot window using
 \cmd{$\downarrow$X}, \cmd{$\uparrow$X}, \cmd{$\downarrow$Y},
 \cmd{$\uparrow$Y} (lower/upper limits per axis) and the chosen
 variable; the plot uses the calculator's 400$\times$240 graphics
@@ -262,7 +262,7 @@ tells the calculator \enquote{stop here and expose \textit{x} in a softkey
 menu when this program is the target of \cmd{SOLVE},
 $\cmd{∫f\,d}$ or a derivative}. After \cmd{MVAR} you use \cmdi{RCL}{RCL\,'\textit{x}'}
 to bring the value onto the stack.
-\item In normal mode press \gkey{ADV}. Name the program with
+\item In normal mode press \gmenu{ADV}. Name the program with
 \cmd{PGMSLV} (real root finder), \cmd{PGMINT} (numeric integrator),
 \cmd{PGMPLT} (plotter) or \cmd{PGMDRV} (derivatives), then run it
 with the matching function on the unshifted row: \cmd{SOLVE},
@@ -321,7 +321,7 @@ program. \cmd{WRITEP} / \cmd{XPORTP} then exports them as one file.
 \cmd{XEQ}, \cmd{SOLVE}, or \cmd{∫f\,d}, instead of catalog
 navigation.
 \item Manual interactive integration (no wrapper program): press
-\cmd{∫f\,d}; press \cmd{PROG} to select the \cmd{MVAR}-decorated
+\cmd{∫f\,d}; press \mmenu{PROG} to select the \cmd{MVAR}-decorated
 program; the variable menu pops up; press the variable softkey
 \emph{twice} to commit it as the integration variable, which opens
 the limits menu (\vr{$\downarrow$Lim}, \vr{$\uparrow$Lim},
@@ -346,8 +346,8 @@ and \vr{$\uparrow$EST}, and those two hold real numbers only, so a
 complex guess cannot reach it.
 
 \paragraph{Find the real and complex roots of $x^5 - x + 1$.}
-Enter the equation and open \rmenu{f Solve} (\menuat{EQN}{F6}). The
-solvers sit one level down, under \rmenu{ToolS}: \cmd{cpxSlv$^x_y$}
+Enter the equation and open \mmenu{f Solve} (\mmenuat{EQN}{F6}). The
+solvers sit one level down, under \mmenu{ToolS}: \cmd{cpxSlv$^x_y$}
 takes the two estimates from Y and X, \cmd{cpxSlv} works from the
 display alone.
 
@@ -521,7 +521,7 @@ estimate to encourage the solver into the complex plane:
 \texttt{1\,[x]\,i\,[x]\,cpxSlv}. Returns
 $0.76488 + 0.35247\,\mathrm{i}$. Store in \texttt{bb}. Real
 polynomial $\Rightarrow$ conjugate is also a root. Verify with
-\cmd{CPX} \cmdmenu{conj} \texttt{[x]} \cmd{Calc f} (the result is zero).
+\gmenu{CPX} \mcmd{conj} \texttt{[x]} \cmd{Calc f} (the result is zero).
 
 \medskip\noindent\textbf{Reduce again.} Edit to
 $f_2(x) = (x^5 - x + 1) / (x - \texttt{aa}) / (x - \texttt{bb}) / (x - \mathrm{conj}(\texttt{bb}))$.
@@ -535,7 +535,7 @@ For dense polynomials with several pairs of complex roots, this is
 much faster than blind-guessing initial estimates: each division
 \enquote{carves out} a region of the complex plane and forces the solver
 to look elsewhere. To verify a candidate root is part of a
-conjugate pair: press \cmd{CPX} \cmdmenu{conj} to flip the sign of the
+conjugate pair: press \gmenu{CPX} \mcmd{conj} to flip the sign of the
 imaginary part, store back into the variable with \texttt{[x]}, then
 \cmd{Calc f} the original equation. The result should be zero (up to
 the accuracy estimate).
