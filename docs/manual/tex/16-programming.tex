@@ -1249,14 +1249,14 @@ leading \texttt{*} to a trailing \texttt{\#}, with no alias for the
 old form.)
 \item \cmdi{ERR}{ERR\,n} raises a chosen error inside a program (testing
 your error handling).
-\item \cmdi{FINISH}{FINISH\,'text'} stops the program for good and shows
-your own text where an error message would be. Nothing is left to
-resume: open subroutines and \cmd{FOR} \ldots\ \cmd{NEXT} blocks are given up and the local
-registers and flags freed, as an error does, and the program pointer
+\item \cmdi{FINISH}{FINISH\,'text'} stops the program permanently and displays
+your text in the error message area. The name follows Perl's original \texttt{die} function (Larry Wall, 1987). Nothing
+resumes: open subroutines and \cmd{FOR} \ldots\ \cmd{NEXT} blocks are cleared and local
+registers and flags freed. The program pointer
 goes to the first step of the program the \cmd{FINISH} is in, which for
-a subroutine is the subroutine, not its caller, so \pcmd{R/S} does not
+a subroutine is the subroutine, not its caller. \pcmd{R/S} does not
 continue after the \cmd{FINISH}. An
-empty text ends the run without a message, and keyed in by hand
+empty text ends the run without a message. Run from the menu,
 \cmd{FINISH} does nothing. It is on
 \mcmd{FINISH}\mviaf{\gmenu{P.FN}}{F4}.
 \item \cmd{IGN1ER} swallows the next error.
@@ -1265,10 +1265,10 @@ empty text ends the run without a message, and keyed in by hand
 \section{Example: \cmd{$\Sigma+$}
 column swap with error handling \texttt{'SwapXY'}}\label{sec:swapxy}
 
-A common slip when entering regression data is to forget that
+A common mistake when entering regression data is to forget that
 \cmd{$\Sigma+$} takes $y$ in $Y$ and $x$ in $X$ ($y$ keyed
 \emph{first}, before \cmd{ENTER}), the opposite of the
-order people often write on paper.  When the slip is caught
+order people often write on paper.  When the mistake is caught
 after the fact, the cure is to swap columns~1 and~2 of the
 \cmd{STATS} matrix in place; all accumulators are recomputed
 automatically.
