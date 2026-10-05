@@ -352,6 +352,7 @@ _LITERAL_CARET = "﷑"
 _CMD_OPEN_RE = re.compile(
     r"\\(cmdmenui|cmdmenus|cmdmenu|cmdi|cmds|cmd"
     r"|mcmdi|mcmds|mcmd"
+    r"|mmenuatfi|mmenuatfs|mmenuatf|mmenuatgi|mmenuatgs|mmenuatg"
     r"|mmenuati|mmenuats|mmenuat|mmenui|mmenus|mmenu"
     r"|lmenui|lmenus|lmenu"
     r"|fmenui|fmenus|fmenu|gmenui|gmenus|gmenu"
@@ -381,7 +382,7 @@ _SHIFTED_MENU_MACROS = frozenset({"fmkey", "gmkey", "frmenu", "grmenu"})
 # soft-key namespace `\cmdmenu` is checked against, not among the
 # display names of menus.
 _MENU_MACROS = frozenset({"menu", "menuat", "rmenu",
-                         "mmenu", "mmenuat", "lmenu",
+                         "mmenu", "mmenuat", "mmenuatf", "mmenuatg", "lmenu",
                          "fmenu", "gmenu"})
 
 # `\flag{X}` names a flag, or a setting a flag backs, as the machine
@@ -470,6 +471,10 @@ _INDEX_KEY_MACROS = {
     "mmenus": "mmenu",
     "mmenuati": "mmenuat",
     "mmenuats": "mmenuat",
+    "mmenuatfi": "mmenuat",
+    "mmenuatfs": "mmenuat",
+    "mmenuatgi": "mmenuat",
+    "mmenuatgs": "mmenuat",
     "lmenui": "lmenu",
     "lmenus": "lmenu",
     "fmenui": "fmenu",
