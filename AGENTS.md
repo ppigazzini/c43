@@ -196,6 +196,11 @@ that file, and a run driven from a memory of it produces a result nobody can tru
 - Decide an expected value first, then store it. Never store what today's build happens to print.
 - A case that cannot be made to fail is not a test. Break the code, watch the case fail, restore the code, rebuild.
 - Run the test suite once, at the end of settled work: `make test`, or `make repeattest` while iterating.
+- `make test`, `make repeattest` and `make test_asan` regenerate `res/testPgms/testPgms.bin` and write it over the tracked copy. The file's AllOps program contains
+  every programmable item, so a new item, a changed parameter type or range, a moved item number or an edit to `src/generateTestPgms` changes it. Commit the
+  regenerated file in the same commit as that change, and resolve a conflict on it by running `make testPgms`, never by taking one side. Where the file changes
+  although the commit touches neither the item table nor the generator, the tracked copy is stale from an earlier merge: leave the refresh to a merge request of its
+  own and restore the file with `git checkout -- res/testPgms/testPgms.bin`.
 - `make clean` first, then the target, after any branch switch or merge. Stale generated files in `src/generated/` are the usual cause of a build that fails for no
   visible reason, and hand-installing them over the top is not the fix.
 - Force no state in a test unless the forced value is what the test is about. State the code establishes itself is left alone: an unforced value is what exposes a

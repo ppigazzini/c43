@@ -15903,7 +15903,7 @@ In:  FARG=9 FL_0xC020=1 RMODE=6 DRM=0 FL_ASLIFT=0 RZ=Real:"0" RY=LonI:"-99999999
 Out: EC=0 PRX=-1E1
 
 ; The XFN viewer's top line shows X x Y + Z on the XFCNS menu to 34 digits (screen.c registerFMA, then real34ToDisplayString). It is the exact value rounded once
-; to 34 digits by DRM, whatever RM is, and the display shows all 34 digits. A long integer Y is converted in full, not at 75 digits (xfn.c registerFMAToReal34). RM is
+; to 34 digits by DRM, whatever RM is, and the display shows all 34 digits. A long integer Y is converted in full, not at 75 digits (xfn.c registerMultiplyAddToReal34). RM is
 ; set here with fnSetRoundingMode, the RM function of the calculator, which leaves the 34-digit context alone. The corpus RMODE key also sets that context, so each
 ; block starts from RMODE 0. The cases cover all seven DRM under RM 0 and DRM 1 under the other six RM, with ties after digit 34 and after digit 39 and the triples in
 ; the stored form.
