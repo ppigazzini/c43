@@ -126,8 +126,8 @@
     \subsection{FIX n}
     \label{fix}
 
-    Fixed-point display shows numbers with a fixed number of digits after the decimal point, $n = 0$ to $19$ decimals. \cmd{FIX} is useful for billing,
-    finance, currency, and any application requiring consistent decimal precision. The size of the number puts it in one of three cases.
+    Fixed-point display shows numbers with a fixed number of digits after the decimal point, $n = 0$ to $19$ decimals.
+    The size of the number puts it in one of three cases.
 
     \textbf{A number that fits.} A number of at least $10^{-n}$ is shown with $n$ decimals. Where the digits do not fit the screen, the last decimals are
     dropped. \fr{fig:fix1a1} and \fr{fig:fix1a2} show both under \cmd{FIX}~3.
@@ -150,7 +150,6 @@
     \label{sci}
 
     Scientific notation displays numbers in the form d.ddd$\times10^n$ with one digit before the decimal point and $n$ digits after, $n = 0$ to $19$.
-    The exponent adjusts to maintain this format. \cmd{SCI} is ideal for very large or very small numbers when the magnitude matters.
 
     \textbf{The digits shown.} \cmd{SCI}~$n$ shows $n+1$ digits while they fit on the screen, so \cmd{SCI}~19 shows all 20 when no power of ten is
     shown, as in \fr{fig:dig2a1} and \fr{fig:dig2a2}. A power of ten, or the prefix of \cmd{UNIT}, takes room on the screen, and the last digits are
@@ -166,36 +165,31 @@
 
     Engineering notation is similar to \cmd{SCI} but constrains the exponent to multiples of 3 (\ldots, $-6$, $-3$, 0, $+3$, $+6$, \ldots). This shifts
     1 to 3 digits before the decimal point to maintain the exponent restriction. $n$ runs from 0 to 19, and the number of digits shown follows
-    Section~\ref{sci}. \cmd{ENG} is useful where SI unit prefixes apply.
+    Section~\ref{sci}.
 
     \subsection{UNIT n}
     \label{unit}
 
-    UNIT/prefix display mode extends \cmd{ENG} by replacing the $\times10^n$ exponent with SI prefixes (f, p, n, \textmu, m, k, M, G, T and P). $n$ runs
-    from 0 to 19, and the number of digits shown follows Section~\ref{sci}. The numeric portion appears between 1 and 999 with the appropriate prefix symbol.
-    \cmd{UNIT} mode is useful for physical measurements with metric units.
+    \cmd{UNIT} extends \cmd{ENG} by replacing the $\times10^n$ exponent with SI prefixes (f, p, n, \textmu, m, k, M, G, T and P). $n$ runs
+    from 0 to 19, and the number of digits shown follows Section~\ref{sci}. The numeric portion is between 1 and 999 with its prefix symbol.
 
 
     \subsection{SIG n and ALL n with TRL0 flag}
     \label{sigall}
 
-    \cmd{SIG} and \cmd{ALL} are both general modes attempting to be an everyday mode for display of reals. The \flag{TRL0} flag changes the behaviour of both
-    \cmd{SIG} and \cmd{ALL} differently and is summarised below and in the paragraphs below that.
+    \cmd{SIG} and \cmd{ALL} are the two general formats for a real number. The \flag{TRL0} flag changes each of them, in its own way, and the
+    subsections below give the four cases.
 
-    \cmd{SIG}~$n$ rounds numbers to (n+1) significant digits. Set \flag{TRL0} to zero trailing digits to the right of the (n+1) digit. The default \cmd{ALL} with \flag{TRL0}
-    sets all digits to fit display width and clearing \flag{TRL0} removes trailing decimal zeroes due to off-screen non-zero digits.
+    \cmd{SIG}~$n$ rounds a number to $n+1$ significant digits. With \flag{TRL0} set it shows all $n+1$ digits, zeros included; with \flag{TRL0}
+    clear it drops the trailing zeros. \cmd{ALL} shows every significant digit that fits the line, and \flag{TRL0} shows or drops its trailing zeros the same way.
 
 
     \subsection{SIG n with TRL0 Set}
     \label{sigset}
 
     \cmd{SIG} mode with \flag{TRL0} set displays a specified total number of significant digits, $n+1$ for \cmd{SIG}~$n$ (\flag{TRL0} set), with $n = 0$ to $19$
-    and the number of digits shown as in Section~\ref{sci}. Numbers display in fixed notation where practical, avoiding both unnecessary exponential form and
-    unnecessary precision for everyday values. When fixed notation would produce excessive trailing zeros (exceeding the integer grouping size), or when numbers
-    fall outside a reasonable range, the display switches to exponential form (scientific or engineering per \cmd{SCIOVR}/\cmd{ENGOVR} settings).
-
-    Significant-digit display mode shows meaningful digits, removing noise by rounding insignificant figures to zero. Ideal for real measurements, it
-    maintains consistent relative precision across the wide exponent range that real numbers offer.
+    and the number of digits shown as in Section~\ref{sci}. A number is shown in fixed notation where it fits. Where its trailing zeros would exceed the
+    integer group width, or the number is out of range, it switches to exponential form, scientific or engineering per \cmd{SCIOVR} and \cmd{ENGOVR}.
 
     \cmd{SIG} with \flag{TRL0} set is set as \cmd{SCI} is: 12\,345 displays as \dv{12\,350.} in \cmd{SIG}~3 (\flag{TRL0} set), the same as \dv{1.235}\tp{4} in
     \cmd{SCI}~3.
@@ -280,7 +274,7 @@
     \label{all}
 
     All-digits mode displays all significant digits where possible, $m = 0$ to $19$. A number below $10^{-m}$ is shown in exponent form (per
-    \cmd{SCIOVR}/\cmd{ENGOVR} settings). \cmd{ALL} provides maximum precision within specified decimal constraints. $m$ does not determine the number
+    \cmd{SCIOVR}/\cmd{ENGOVR} settings). $m$ does not determine the number
     of decimals displayed. Table~\ref{tab:all} shows $\pi$ scaled by powers of ten under three values of $m$, and \fr{fig:all1} and \fr{fig:all2} the
     two sides of the switch under \cmd{ALL}~2.
 
@@ -459,7 +453,7 @@
     biased in 3's.
 
     Both \cmd{←ENG} and \cmd{ENG→} change the display mode to \cmd{ENG}~6 and repeated pressing of \cmd{ENG→} biases the exponent to 0, $\pm3$ $\pm6$,
-    and after that resets it to 0. \key{EXIT}, backspace or any other function will clear the temporary mode to revert the actual display settings.
+    and after that resets it to 0. \key{EXIT}, backspace or any other function clears the temporary view and restores the display settings.
 
     In particular:
 
@@ -482,7 +476,7 @@
 \section{UNIT Prefixes}
 \label{prefixes}
 
-    \cmd{UNIT} mode operates similarly to \cmd{ENG} display mode and replaces the exponent with the appropriate metric unit prefix, from femto to peta.
+    \cmd{UNIT} replaces the exponent of \cmd{ENG} with the metric prefix, from femto to peta.
     Outside that range the exponent is shown, \fr{fig:pf16} and \fr{fig:pf18}.
 
     \begin{ftable}{@{}l l@{}}{The metric prefixes of \cmd{UNIT}.}{tab:prefixes}
@@ -509,8 +503,8 @@
     and later also on WP31S \& WP34C.
     The C47 added the command SIGFIG on 2019-08-29 and renamed it \cmd{SIG} on 2020-01-07.
 
-    \cmd{SIG}, \flag{TRL0} set or clear, operates like a variable \cmd{FIX}, automatically adjusting the \enquote{FIX level} to always maintain the number of
-    significant digits as opposed to maintaining the number of decimals to the right of the decimal point.
+    \cmd{SIG}, \flag{TRL0} set or clear, works like a variable \cmd{FIX}: it keeps the number of significant digits fixed, where \cmd{FIX} keeps the number of
+    decimals after the point fixed.
     Table~\ref{tab:sigunit} gives examples with \flag{TRL0} set, and Table~\ref{tab:sigclear} of Section~\ref{all} the same numbers with \flag{TRL0} clear.
 
     \begin{ftable}{@{}l r r@{}}{$\pi$ scaled by powers of ten under \cmd{SIG}~4, \flag{TRL0} set, and \cmd{UNIT}~4.}{tab:sigunit}
@@ -711,7 +705,7 @@
 \section{Engines}
 \label{engines}
 
-    An engine finds its result by evaluating a function many times by iteration or repatition, as the solver and the integrator do. Every engine of Table~\ref{tab:engines} works/iterates/adds internally
+    An engine finds its result by evaluating a function many times, as the solver and the integrator do. Every engine of Table~\ref{tab:engines} iterates internally
     at \mkey{½E}, half even, regardless of \cmd{RM}, and its result is rounded once, by \cmd{RM}, when it is stored.
 
     
@@ -739,8 +733,8 @@
     0.693\ldots176\,6 as well, and \cmd{RM} is \mkey{½E} again afterwards.
 
 
-    \textbf{In summary.} Both user choices for rounding are 'overridden' for the engines, as the engine results break with certain user modes.
-    The engines, the solver, the complex solver, the integrator, the derivatives, \cmd{Σn} and \cmd{Πn}, iterate at \mkey{½E}. When the engine finishes, its result is rounded once, by the user's \cmd{RM}, as it is written into X. The engine mode is separate from \cmd{RM} because \cmd{RM} is a user setting and may be a directed mode, \mkey{←0→}, \mkey{→0←}, \mkey{$\lceil x\rceil$} or \mkey{$\lfloor x\rfloor$}, which pushes every intermediate value the same way, so the error grows with the number of iterations. Before the separation, a directed RM changed the integral of 1/x from 1 to 2 by two units in the 34th digit. It made the complex solver return the other root of x² + 1. It changed the number of terms Σn counted, and caused an never ending loop due to a step that rounded to 0, too small to add to a sum.
+    \textbf{In summary.} An engine does not take \cmd{RM} or \cmd{DRM} for its internal work, because a directed mode there would move the result.
+    The engines, the solver, the complex solver, the integrator, the derivatives, \cmd{Σn} and \cmd{Πn}, iterate at \mkey{½E}. When the engine finishes, its result is rounded once, by the user's \cmd{RM}, as it is written into X. The engine mode is separate from \cmd{RM} because \cmd{RM} is a user setting and may be a directed mode, \mkey{←0→}, \mkey{→0←}, \mkey{$\lceil x\rceil$} or \mkey{$\lfloor x\rfloor$}, which pushes every intermediate value the same way, so the error grows with the number of iterations. Before the separation, a directed RM changed the integral of 1/x from 1 to 2 by two units in the 34th digit. It made the complex solver return the other root of x² + 1. It changed the number of terms \cmd{Σn} counted, and a step that rounded to zero, too small to add to the sum, made the iteration run without end.
 
 
     \textbf{Where the engine's errors show.} An engine stops when its working value is within its tolerance, and a directed \cmd{RM} rounds the working value, not the
