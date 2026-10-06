@@ -21,15 +21,15 @@ static void arcsinhReal(void) {
 
 
 static void arcsinhCplx(void) {
-  real_t xReal, xImag, rReal, rImag;
+  cplx_t x, r;
 
-  if(!getRegisterAsComplex(REGISTER_X, &xReal, &xImag)) {
+  if(!getRegisterAsComplex(REGISTER_X, &x)) {
     return;
   }
 
-  ArcsinhComplex(&xReal, &xImag, &rReal, &rImag, &ctxtReal39);
+  ArcsinhComplex(&x, &r, &ctxtReal39);
 
-  convertComplexToResultRegister(&rReal, &rImag, REGISTER_X);
+  convertComplexToResultRegister(&r, REGISTER_X);
 }
 
 
@@ -45,39 +45,39 @@ uint8_t ArcsinhReal(const real_t *x, real_t *res, realContext_t *realContext) {
 }
 
 
-uint8_t ArcsinhComplex(const real_t *xReal, const real_t *xImag, real_t *rReal, real_t *rImag, realContext_t *realContext) {
+uint8_t ArcsinhComplex(const cplx_t *z, cplx_t *r, realContext_t *realContext) {
   real_t x, xAbs, xSquared, y, yAbs, q, d, t;
 
-  realCopy(xReal, &x);
-  realCopy(xImag, &y);
+  realCopy(&z->Real, &x);
+  realCopy(&z->Imag, &y);
 
   if(realIsNaN(&x) || realIsNaN(&y)) {
-    realSetNaN(rReal);
-    realSetNaN(rImag);
+    realSetNaN(&r->Real);
+    realSetNaN(&r->Imag);
     return ERROR_NONE;
   }
 
   if(realIsInfinite(&x)) {
-    realCopy(realIsNegative(&x) ? const_minusInfinity : const_plusInfinity, rReal);
+    realCopy(realIsNegative(&x) ? const_minusInfinity : const_plusInfinity, &r->Real);
     if(realIsInfinite(&y)) {
-      realCopy(const39_piOn4, rImag);
+      realCopy(const39_piOn4, &r->Imag);
       if(realIsNegative(&y)) {
-        realSetNegativeSign(rImag);
+        realSetNegativeSign(&r->Imag);
       }
     } else {
-      realSetZero(rImag);
+      realSetZero(&r->Imag);
       if(realIsNegative(&y)) {
-        realSetNegativeSign(rImag);
+        realSetNegativeSign(&r->Imag);
       }
     }
     return ERROR_NONE;
   }
 
   if(realIsInfinite(&y)) {
-    realCopy(realIsNegative(&x) ? const_minusInfinity : const_plusInfinity, rReal);
-    realCopy(const39_piOn2, rImag);
+    realCopy(realIsNegative(&x) ? const_minusInfinity : const_plusInfinity, &r->Real);
+    realCopy(const39_piOn2, &r->Imag);
     if(realIsNegative(&y)) {
-      realSetNegativeSign(rImag);
+      realSetNegativeSign(&r->Imag);
     }
     return ERROR_NONE;
   }
@@ -96,32 +96,32 @@ uint8_t ArcsinhComplex(const real_t *xReal, const real_t *xImag, real_t *rReal, 
   realFMA(&q, &q, &d, &d, realContext);
   realSquareRoot(&d, &d, realContext);
   if(realIsNegative(&q)) {
-    realSubtract(&d, &q, rImag, realContext);
+    realSubtract(&d, &q, &r->Imag, realContext);
     realMultiply(&xSquared, const_2, &t, realContext);
-    realDivide(&t, rImag, &t, realContext);
+    realDivide(&t, &r->Imag, &t, realContext);
   } else {
     realAdd(&q, &d, &t, realContext);
     realMultiply(&t, const_1on2, &t, realContext);
   }
 
   realSquareRoot(&t, &xSquared, realContext);
-  WP34S_ArcSinh(&xSquared, rReal, realContext);
+  WP34S_ArcSinh(&xSquared, &r->Real, realContext);
   if(realIsNegative(&x)) {
-    realSetNegativeSign(rReal);
+    realSetNegativeSign(&r->Real);
   }
 
-  realAdd(&t, const_1, rImag, realContext);
-  realSquareRoot(rImag, rImag, realContext);
+  realAdd(&t, const_1, &r->Imag, realContext);
+  realSquareRoot(&r->Imag, &r->Imag, realContext);
   if(realIsZero(&t)) {
     realSubtract(const_1, &yAbs, &q, realContext);
     realAdd(const_1, &yAbs, &d, realContext);
     realMultiply(&q, &d, &q, realContext);
     realSquareRoot(&q, &q, realContext);
-    C47_WP34S_Atan2(&y, &q, rImag, realContext);
+    C47_WP34S_Atan2(&y, &q, &r->Imag, realContext);
   } else {
     realMultiply(&y, &xSquared, &q, realContext);
-    realMultiply(&xAbs, rImag, &d, realContext);
-    C47_WP34S_Atan2(&q, &d, rImag, realContext);
+    realMultiply(&xAbs, &r->Imag, &d, realContext);
+    C47_WP34S_Atan2(&q, &d, &r->Imag, realContext);
   }
 
   return ERROR_NONE;

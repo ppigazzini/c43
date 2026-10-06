@@ -59,47 +59,48 @@ void sinhCoshReal(trigType_t trigType) {
 
 
 void sinhCoshCplx(trigType_t trigType) {
-  real_t a, b, sinha, cosha, sinb, cosb;
+  real_t sinha, cosha, sinb, cosb;
+  cplx_t x;
 
-  if(!getRegisterAsComplex(REGISTER_X, &a, &b)) {
+  if(!getRegisterAsComplex(REGISTER_X, &x)) {
     return;
   }
 
-  if(realIsInfinite(&a) && realIsSpecial(&b)) {
-    const bool_t negative = realIsNegative(&a);
+  if(realIsInfinite(&x.Real) && realIsSpecial(&x.Imag)) {
+    const bool_t negative = realIsNegative(&x.Real);
 
-    realSetPlusInfinity(&a);
+    realSetPlusInfinity(&x.Real);
     if(trigType == trigSin && negative) {
-      realSetNegativeSign(&a);
+      realSetNegativeSign(&x.Real);
     }
-    realSetNaN(&b);
+    realSetNaN(&x.Imag);
   }
-  else if(realIsZero(&a) && realIsSpecial(&b)) {
+  else if(realIsZero(&x.Real) && realIsSpecial(&x.Imag)) {
     if(trigType == trigSin) {
-      realSetNaN(&b);
+      realSetNaN(&x.Imag);
     }
     else {
-      realCopy(&a, &b);
-      realSetNaN(&a);
+      realCopy(&x.Real, &x.Imag);
+      realSetNaN(&x.Real);
     }
   }
-  else if(!(realIsNaN(&a) && realIsZero(&b))) {
-    WP34S_SinhCosh(&a, &sinha, &cosha, &ctxtReal39);
-    C47_WP34S_Cvt2RadSinCosTan(&b, amRadian, &sinb, &cosb, NULL, &ctxtReal39);
+  else if(!(realIsNaN(&x.Real) && realIsZero(&x.Imag))) {
+    WP34S_SinhCosh(&x.Real, &sinha, &cosha, &ctxtReal39);
+    C47_WP34S_Cvt2RadSinCosTan(&x.Imag, amRadian, &sinb, &cosb, NULL, &ctxtReal39);
 
     if(trigType == trigSin) {
       // sinh(a + i b) = sinh(a) cos(b) + i cosh(a) sin(b)
-      multiplyHyperbolicByTrig(&sinha, &cosb, &a);
-      multiplyHyperbolicByTrig(&cosha, &sinb, &b);
+      multiplyHyperbolicByTrig(&sinha, &cosb, &x.Real);
+      multiplyHyperbolicByTrig(&cosha, &sinb, &x.Imag);
     }
     else {
       // cosh(a + i b) = cosh(a) cos(b) + i sinh(a) sin(b)
-      multiplyHyperbolicByTrig(&cosha, &cosb, &a);
-      multiplyHyperbolicByTrig(&sinha, &sinb, &b);
+      multiplyHyperbolicByTrig(&cosha, &cosb, &x.Real);
+      multiplyHyperbolicByTrig(&sinha, &sinb, &x.Imag);
     }
   }
 
-  convertComplexToResultRegister(&a, &b, REGISTER_X);
+  convertComplexToResultRegister(&x, REGISTER_X);
 }
 
 

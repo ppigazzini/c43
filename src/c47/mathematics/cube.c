@@ -54,66 +54,63 @@ static void cubeReal(void) {
 /********************************************//**
  * \brief Cubes a complex number with compensated component factors
  *
- * \param[in]  real       real component
- * \param[in]  imag       imaginary component
- * \param[out] cubedReal  real component of the cube
- * \param[out] cubedImag  imaginary component of the cube
+ * \param[in]  z          complex number
+ * \param[out] cubed      cube of z
  * \param[in]  realContext work context
  * \return void
  ***********************************************/
-static void cubeComplex(const real_t *real, const real_t *imag, real_t *cubedReal, real_t *cubedImag, realContext_t *realContext) {
-  real_t factor, product, term, correction, resultReal, resultImag;
+static void cubeComplex(const cplx_t *z, cplx_t *cubed, realContext_t *realContext) {
+  real_t factor, product, term, correction;
+  cplx_t result;
 
-  if(realIsNaN(real) || realIsNaN(imag)) {
-    realSetNaN(cubedReal);
-    realSetNaN(cubedImag);
+  if(realIsNaN(&z->Real) || realIsNaN(&z->Imag)) {
+    realSetNaN(&cubed->Real);
+    realSetNaN(&cubed->Imag);
     return;
   }
 
-  if(realIsInfinite(real) || realIsInfinite(imag)) {
-    realCopy(real, &factor);
-    realCopy(imag, &product);
-    setInfiniteComplexAngle((3 * getInfiniteComplexAngle(&factor, &product)) % 8, cubedReal, cubedImag);
+  if(realIsInfinite(&z->Real) || realIsInfinite(&z->Imag)) {
+    setInfiniteComplexAngle((3 * getInfiniteComplexAngle(z)) % 8, cubed);
     return;
   }
 
   // Real part: a(a^2 - 3b^2)
-  realMultiply(const_3, imag, &factor, realContext);
-  realMultiply(real, real, &product, realContext);
+  realMultiply(const_3, &z->Imag, &factor, realContext);
+  realMultiply(&z->Real, &z->Real, &product, realContext);
   realChangeSign(&factor);
-  realFMA(&factor, imag, &product, &term, realContext);
+  realFMA(&factor, &z->Imag, &product, &term, realContext);
   realChangeSign(&product);
-  realFMA(real, real, &product, &correction, realContext);
+  realFMA(&z->Real, &z->Real, &product, &correction, realContext);
   realAdd(&correction, &term, &correction, realContext);
-  realMultiply(real, &correction, &resultReal, realContext);
+  realMultiply(&z->Real, &correction, &result.Real, realContext);
 
   // Imaginary part: b(3a^2 - b^2)
-  realMultiply(const_3, real, &factor, realContext);
-  realMultiply(&factor, real, &product, realContext);
-  realCopy(imag, &correction);
+  realMultiply(const_3, &z->Real, &factor, realContext);
+  realMultiply(&factor, &z->Real, &product, realContext);
+  realCopy(&z->Imag, &correction);
   realChangeSign(&correction);
-  realFMA(&correction, imag, &product, &term, realContext);
+  realFMA(&correction, &z->Imag, &product, &term, realContext);
   realChangeSign(&product);
-  realFMA(&factor, real, &product, &correction, realContext);
+  realFMA(&factor, &z->Real, &product, &correction, realContext);
   realAdd(&correction, &term, &correction, realContext);
-  realMultiply(imag, &correction, &resultImag, realContext);
+  realMultiply(&z->Imag, &correction, &result.Imag, realContext);
 
-  if(realIsZero(&resultReal)) {
-    realSetZero(&resultReal);
+  if(realIsZero(&result.Real)) {
+    realSetZero(&result.Real);
   }
-  if(realIsZero(&resultImag)) {
-    realSetZero(&resultImag);
+  if(realIsZero(&result.Imag)) {
+    realSetZero(&result.Imag);
   }
-  realCopy(&resultReal, cubedReal);
-  realCopy(&resultImag, cubedImag);
+  realCopy(&result.Real, &cubed->Real);
+  realCopy(&result.Imag, &cubed->Imag);
 }
 
 static void cubeCplx(void) {
-  real_t a, b;
+  cplx_t a;
 
-  if(getRegisterAsComplex(REGISTER_X, &a, &b)) {
-    cubeComplex(&a, &b, &a, &b, &ctxtReal39);
-    convertComplexToResultRegister(&a, &b, REGISTER_X);
+  if(getRegisterAsComplex(REGISTER_X, &a)) {
+    cubeComplex(&a, &a, &ctxtReal39);
+    convertComplexToResultRegister(&a, REGISTER_X);
   }
 }
 

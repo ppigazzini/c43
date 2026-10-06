@@ -17,7 +17,7 @@ static void sqrtShoI(void) {
     reallocateRegister(REGISTER_X, dtComplex34, 0, amNone);
     realSetPositiveSign(&a);
     realSquareRoot(&a, &a, &ctxtReal39);
-    convertComplexToResultRegister(const_0, &a, REGISTER_X);
+    convertComplexPartsToResultRegister(const_0, &a, REGISTER_X);
   }
   else {
     *(REGISTER_SHORT_INTEGER_DATA(REGISTER_X)) = WP34S_intSqrt(*(REGISTER_SHORT_INTEGER_DATA(REGISTER_X)));
@@ -57,7 +57,7 @@ static void sqrtReal(void) {
   else if(getFlag(FLAG_CPXRES)) {
     realSetPositiveSign(&a);
     realSquareRoot(&a, &a, &ctxtReal39);
-    convertComplexToResultRegister(const_0, &a, REGISTER_X);
+    convertComplexPartsToResultRegister(const_0, &a, REGISTER_X);
   }
   else {
     displayCalcErrorMessage(ERROR_ARG_EXCEEDS_FUNCTION_DOMAIN, ERR_REGISTER_LINE);
@@ -141,58 +141,58 @@ static  void sqrtLonI(void) {
 
 
 static void sqrtCplx(void) {
-  real_t a, b;
+  cplx_t a;
 
-  if(getRegisterAsComplex(REGISTER_X, &a, &b)) {
-    sqrtComplex(&a, &b, &a, &b, &ctxtReal39);
-    convertComplexToResultRegister(&a, &b, REGISTER_X);
+  if(getRegisterAsComplex(REGISTER_X, &a)) {
+    sqrtComplex(&a, &a, &ctxtReal39);
+    convertComplexToResultRegister(&a, REGISTER_X);
   }
 }
 
 
 
-void sqrtComplex75(const real_t *real, const real_t *imag, real_t *resReal, real_t *resImag, realContext_t *realContext) {
-  if(realIsZero(imag) && realIsNegative(real)) {
-    realMinus(real, resImag, realContext);
-    realSquareRoot(resImag, resImag, realContext);
-    realSetZero(resReal);
+void sqrtComplex(const cplx_t *z, cplx_t *res, realContext_t *realContext) {
+  if(realIsZero(&z->Imag) && realIsNegative(&z->Real)) {
+    realMinus(&z->Real, &res->Imag, realContext);
+    realSquareRoot(&res->Imag, &res->Imag, realContext);
+    realSetZero(&res->Real);
   }
-  else if(realIsZero(imag)) {
-    realSquareRoot(real, resReal, realContext);
-    realSetZero(resImag);
+  else if(realIsZero(&z->Imag)) {
+    realSquareRoot(&z->Real, &res->Real, realContext);
+    realSetZero(&res->Imag);
   }
-  else if(realIsInfinite(imag)) {   // whatever the real part, NaN included
-    realCopyAbs(imag, resReal);
-    realCopy(imag, resImag);
+  else if(realIsInfinite(&z->Imag)) {  // whatever the real part, NaN included
+    realCopyAbs(&z->Imag, &res->Real);
+    realCopy(&z->Imag, &res->Imag);
   }
   else {
     // t = sqrt((|x| + |z|) / 2) adds two terms of one sign, so no digits cancel, next to the negative real axis included. The other part is y / 2t: the root is
     // t + i y/2t for x >= 0, and |y|/2t + i t with the sign of y for x < 0. A NaN part comes out as NaN + i NaN.
     real_t t, u;
-    const bool_t imagNegative = realIsNegative(imag);
-    if(realIsInfinite(real) && !realIsNaN(imag)) {   // t is infinite and y / 2t is 0: the formula gives the same, with zeros at the smallest exponent
-      realCopyAbs(real, &t);
+    const bool_t imagNegative = realIsNegative(&z->Imag);
+    if(realIsInfinite(&z->Real) && !realIsNaN(&z->Imag)) {  // t is infinite and y / 2t is 0: the formula gives the same, with zeros at the smallest exponent
+      realCopyAbs(&z->Real, &t);
       realSetZero(&u);
     }
     else {
-      complexMagnitude(real, imag, &t, realContext);
-      realCopyAbs(real, &u);
+      complexMagnitude(z, &t, realContext);
+      realCopyAbs(&z->Real, &u);
       realAdd(&u, &t, &t, realContext);
       realDivideBy2(&t, realContext);
       realSquareRoot(&t, &t, realContext);
-      realDivide(imag, &t, &u, realContext);
+      realDivide(&z->Imag, &t, &u, realContext);
       realDivideBy2(&u, realContext);
     }
-    if(realIsNegative(real)) {
-      realCopyAbs(&u, resReal);
-      realCopy(&t, resImag);
+    if(realIsNegative(&z->Real)) {
+      realCopyAbs(&u, &res->Real);
+      realCopy(&t, &res->Imag);
       if(imagNegative) {
-        realSetNegativeSign(resImag);
+        realSetNegativeSign(&res->Imag);
       }
     }
     else {
-      realCopy(&t, resReal);
-      realCopy(&u, resImag);
+      realCopy(&t, &res->Real);
+      realCopy(&u, &res->Imag);
     }
   }
 }
@@ -206,7 +206,7 @@ void sqrtComplex75(const real_t *real, const real_t *imag, real_t *resReal, real
 //-----------------------------------------------------------------------------------------------------------------------------------------------------------------
 //
 // Complex square root using Newton-Raphson: x_{n+1} = (x_n + z/x_n) / 2
-void sqrtComplex159(const real_t *zReal, const real_t *zImag, real_t *resReal, real_t *resImag, realContext_t *realContext) {
+void sqrtComplex159(const cplx159_t *z, cplx159_t *res, realContext_t *realContext) {
   REAL_T_PTR(xr, 159);
   REAL_T_PTR(xi, 159);
   REAL_T_PTR(zr, 159);
@@ -230,12 +230,12 @@ void sqrtComplex159(const real_t *zReal, const real_t *zImag, real_t *resReal, r
   realSetZero(mag);
 
   // Copy inputs
-  realCopy(zReal, zr);
-  realCopy(zImag, zi);
+  realCopy(&z->Real, zr);
+  realCopy(&z->Imag, zi);
 
   if(realIsZero(zr) && realIsZero(zi)) {
-    realSetZero(resReal);
-    realSetZero(resImag);
+    realSetZero(&res->Real);
+    realSetZero(&res->Imag);
     return;
   }
 
@@ -296,26 +296,10 @@ void sqrtComplex159(const real_t *zReal, const real_t *zImag, real_t *resReal, r
     realDivideBy2(xi, realContext);
   }
 
-  realCopy(xr, resReal);
-  realCopy(xi, resImag);
+  realCopy(xr, &res->Real);
+  realCopy(xi, &res->Imag);
 }
 #endif //OPTION_SQUARE_159 || OPTION_CUBIC_159 || OPTION_EIGEN_159
-
-
-void sqrtComplex(const real_t *real, const real_t *imag, real_t *resReal, real_t *resImag, realContext_t *realContext) {
-  if(realContext->digits <= 75) {
-    sqrtComplex75(real, imag, resReal, resImag, realContext);
-#if defined(OPTION_SQUARE_159) ||defined(OPTION_CUBIC_159) || defined(OPTION_EIGEN_159)
-  }
-  else if(realContext->digits <= 159) {
-    sqrtComplex159(real, imag, resReal, resImag, realContext);
-#endif //OPTION_SQUARE_159 || OPTION_CUBIC_159) || OPTION_EIGEN_159
-  }
-  else {
-    sprintf(errorMessage, "Exceed digits :sqrtComplex: %d", (int)(realContext->digits));
-    displayBugScreen(errorMessage);
-  }
-}
 
 
 

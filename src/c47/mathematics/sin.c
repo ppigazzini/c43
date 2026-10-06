@@ -43,15 +43,15 @@ void multiplyTrigByHyperbolic(const real_t *trigonometric, const real_t *hyperbo
   }
 }
 
-void sinComplex(const real_t *real, const real_t *imag, real_t *resReal, real_t *resImag, realContext_t *realContext) {
+void sinComplex(const cplx_t *z, cplx_t *res, realContext_t *realContext) {
   // sin(a + ib) = sin(a)*cosh(b) + i*cos(a)*sinh(b)
   real_t sina, cosa, sinhb, coshb;
 
-  C47_WP34S_Cvt2RadSinCosTan(real, amRadian, &sina, &cosa, NULL, realContext);
-  WP34S_SinhCosh(imag, &sinhb, &coshb, realContext);
+  C47_WP34S_Cvt2RadSinCosTan(&z->Real, amRadian, &sina, &cosa, NULL, realContext);
+  WP34S_SinhCosh(&z->Imag, &sinhb, &coshb, realContext);
 
-  multiplyTrigByHyperbolic(&sina, &coshb, resReal, realContext);
-  multiplyTrigByHyperbolic(&cosa, &sinhb, resImag, realContext);
+  multiplyTrigByHyperbolic(&sina, &coshb, &res->Real, realContext);
+  multiplyTrigByHyperbolic(&cosa, &sinhb, &res->Imag, realContext);
 }
 
 
@@ -83,20 +83,20 @@ void sinCosReal(trigType_t trigType) {
 
 
 void sinCosCplx(trigType_t trigType) {
-  real_t zReal, zImag;
+  cplx_t z;
 
-  if(!getRegisterAsComplex(REGISTER_X, &zReal, &zImag)) {
+  if(!getRegisterAsComplex(REGISTER_X, &z)) {
     return;
   }
 
   if(trigType == trigSin) {
-    sinComplex(&zReal, &zImag, &zReal, &zImag, &ctxtReal39);
+    sinComplex(&z, &z, &ctxtReal39);
   }
   else {
-    cosComplex(&zReal, &zImag, &zReal, &zImag, &ctxtReal39);
+    cosComplex(&z, &z, &ctxtReal39);
   }
 
-  convertComplexToResultRegister(&zReal, &zImag, REGISTER_X);
+  convertComplexToResultRegister(&z, REGISTER_X);
 }
 
 

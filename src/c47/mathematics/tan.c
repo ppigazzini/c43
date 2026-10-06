@@ -51,29 +51,30 @@ static void tanCplx(void) {
   // tan(a + ib) = -----------------------------------
   //                cos(a)*cosh(b) - i*sin(a)*sinh(b)
 
-  real_t xReal, xImag;
+  cplx_t x;
 
-  if(!getRegisterAsComplex(REGISTER_X, &xReal, &xImag)) {
+  if(!getRegisterAsComplex(REGISTER_X, &x)) {
     return;
   }
 
-  TanComplex(&xReal, &xImag, &xReal, &xImag, &ctxtReal39);
+  TanComplex(&x, &x, &ctxtReal39);
 
-  convertComplexToResultRegister(&xReal, &xImag, REGISTER_X);
+  convertComplexToResultRegister(&x, REGISTER_X);
 }
 
-uint8_t TanComplex(const real_t *xReal, const real_t *xImag, real_t *rReal, real_t *rImag, realContext_t *realContext) {
+uint8_t TanComplex(const cplx_t *x, cplx_t *r, realContext_t *realContext) {
   real_t sina, cosa, expTerm, oneMinusExp, onePlusExp;
-  real_t twiceImag, numerReal, numerImag, denominator, temporary;
+  real_t twiceImag, denominator, temporary;
+  cplx_t numer;
 
-  C47_WP34S_Cvt2RadSinCosTan(xReal, amRadian, &sina, &cosa, NULL, realContext);
-  if(realIsZero(xImag)) {
-    realDivide(&sina, &cosa, rReal, realContext);
-    realCopy(xImag, rImag);
+  C47_WP34S_Cvt2RadSinCosTan(&x->Real, amRadian, &sina, &cosa, NULL, realContext);
+  if(realIsZero(&x->Imag)) {
+    realDivide(&sina, &cosa, &r->Real, realContext);
+    realCopy(&x->Imag, &r->Imag);
     return ERROR_NONE;
   }
 
-  realCopyAbs(xImag, &twiceImag);
+  realCopyAbs(&x->Imag, &twiceImag);
   realAdd(&twiceImag, &twiceImag, &twiceImag, realContext);
   realSetNegativeSign(&twiceImag);
 
@@ -88,16 +89,16 @@ uint8_t TanComplex(const real_t *xReal, const real_t *xImag, real_t *rReal, real
   realMultiply(&oneMinusExp, &oneMinusExp, &temporary, realContext);
   realAdd(&denominator, &temporary, &denominator, realContext);
 
-  realMultiply(&sina, &cosa, &numerReal, realContext);
-  realMultiply(&numerReal, const_4, &numerReal, realContext);
-  realMultiply(&numerReal, &expTerm, &numerReal, realContext);
-  realMultiply(&oneMinusExp, &onePlusExp, &numerImag, realContext);
-  if(realIsNegative(xImag)) {
-    realSetNegativeSign(&numerImag);
+  realMultiply(&sina, &cosa, &numer.Real, realContext);
+  realMultiply(&numer.Real, const_4, &numer.Real, realContext);
+  realMultiply(&numer.Real, &expTerm, &numer.Real, realContext);
+  realMultiply(&oneMinusExp, &onePlusExp, &numer.Imag, realContext);
+  if(realIsNegative(&x->Imag)) {
+    realSetNegativeSign(&numer.Imag);
   }
 
-  realDivide(&numerReal, &denominator, rReal, realContext);
-  realDivide(&numerImag, &denominator, rImag, realContext);
+  realDivide(&numer.Real, &denominator, &r->Real, realContext);
+  realDivide(&numer.Imag, &denominator, &r->Imag, realContext);
 
   return ERROR_NONE;
 }

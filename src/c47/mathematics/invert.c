@@ -69,11 +69,11 @@ static void invertReal(void) {
  * \return void
  ***********************************************/
 static void invertCplx(void) {
-  real_t a, b;
+  cplx_t a;
 
-  if(getRegisterAsComplex(REGISTER_X, &a, &b)) {
-    divRealComplex(const_1, &a, &b, &a, &b, &ctxtReal39);
-    convertComplexToResultRegister(&a, &b, REGISTER_X);
+  if(getRegisterAsComplex(REGISTER_X, &a)) {
+    divRealComplex(const_1, &a, &a, &ctxtReal39);
+    convertComplexToResultRegister(&a, REGISTER_X);
   }
 }
 

@@ -56,11 +56,11 @@ void doDotReal(void) {
  * \return void
  ***********************************************/
 void doDotCplx(void) {
-  real_t xReal, xImag, yReal, yImag;
+  cplx_t x, y;
   real_t rReal;
 
-  if(getRegisterAsComplex(REGISTER_X, &xReal, &xImag) && getRegisterAsComplex(REGISTER_Y, &yReal, &yImag)) {
-    dotCplx(&xReal, &xImag, &yReal, &yImag, &rReal, &ctxtReal39);
+  if(getRegisterAsComplex(REGISTER_X, &x) && getRegisterAsComplex(REGISTER_Y, &y)) {
+    dotCplx(&x.Real, &x.Imag, &y.Real, &y.Imag, &rReal, &ctxtReal39);
     convertRealToResultRegister(&rReal, REGISTER_X, amNone);
   }
 }

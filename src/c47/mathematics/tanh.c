@@ -34,51 +34,52 @@ static void tanhReal(void) {
 
 
 static void tanhCplx(void) {
-  real_t xReal, xImag;
-  real_t rReal, rImag;
+  cplx_t x;
+  cplx_t r;
 
-  if(!getRegisterAsComplex(REGISTER_X, &xReal, &xImag)) {
+  if(!getRegisterAsComplex(REGISTER_X, &x)) {
     return;
   }
 
-  TanhComplex(&xReal, &xImag, &rReal, &rImag, &ctxtReal39);
+  TanhComplex(&x, &r, &ctxtReal39);
 
-  convertComplexToResultRegister(&rReal, &rImag, REGISTER_X);
+  convertComplexToResultRegister(&r, REGISTER_X);
 }
 
 
-uint8_t TanhComplex(const real_t *xReal, const real_t *xImag, real_t *rReal, real_t *rImag, realContext_t *realContext) {
-  real_t negImag, tanReal, tanImag;
+uint8_t TanhComplex(const cplx_t *x, cplx_t *r, realContext_t *realContext) {
+  cplx_t iz, tanIz;
 
-  if(realIsNaN(xReal) && realIsZero(xImag)) {
-    realCopy(xImag, rImag);
-    realSetNaN(rReal);
+  if(realIsNaN(&x->Real) && realIsZero(&x->Imag)) {
+    realCopy(&x->Imag, &r->Imag);
+    realSetNaN(&r->Real);
     return ERROR_NONE;
   }
 
-  if(realIsInfinite(xReal) && realIsSpecial(xImag)) {
-    const bool_t negative = realIsNegative(xReal);
+  if(realIsInfinite(&x->Real) && realIsSpecial(&x->Imag)) {
+    const bool_t negative = realIsNegative(&x->Real);
 
-    realCopy(const_1, rReal);
+    realCopy(const_1, &r->Real);
     if(negative) {
-      realSetNegativeSign(rReal);
+      realSetNegativeSign(&r->Real);
     }
-    realSetZero(rImag);
+    realSetZero(&r->Imag);
     return ERROR_NONE;
   }
 
   // tanh(z) = -i tan(iz), with iz = -Im(z) + i Re(z).
-  realCopy(xImag, &negImag);
-  realChangeSign(&negImag);
-  TanComplex(&negImag, xReal, &tanReal, &tanImag, realContext);
+  realCopy(&x->Imag, &iz.Real);
+  realChangeSign(&iz.Real);
+  realCopy(&x->Real, &iz.Imag);
+  TanComplex(&iz, &tanIz, realContext);
 
-  realCopy(&tanImag, rReal);
-  realCopy(&tanReal, rImag);
-  realChangeSign(rImag);
+  realCopy(&tanIz.Imag, &r->Real);
+  realCopy(&tanIz.Real, &r->Imag);
+  realChangeSign(&r->Imag);
   // TanComplex returns +0 as the real part of tan(-0 + iy), where tanh(x +- i0) is tanh(x) +- i0, so a zero Im(z) gives the sign of Im(tanh(z)) directly.
-  if(realIsZero(&negImag)) {
-    realCopy(&negImag, rImag);
-    realChangeSign(rImag);
+  if(realIsZero(&iz.Real)) {
+    realCopy(&iz.Real, &r->Imag);
+    realChangeSign(&r->Imag);
   }
 
   return ERROR_NONE;

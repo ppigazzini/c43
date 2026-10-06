@@ -2326,12 +2326,12 @@ TO_QSPI static const numStr NumMsg[] = { { "^0" }, { "^1" }, { "^2" }, { "^3" },
         real34SetZero(dest_i);
       }
       else {
-        real_t magnitude, theta;
-        real34ToReal(dest_r, &magnitude);
-        real34ToReal(dest_i, &theta);
-        realPolarToRectangularInUnit(&magnitude, &theta, currentAngularMode, &magnitude, &theta, &ctxtReal39);
-        realToReal34(&magnitude, dest_r);
-        realToReal34(&theta,     dest_i);
+        cplx_t z;
+        real34ToReal(dest_r, &z.Mag);
+        real34ToReal(dest_i, &z.Arg);
+        realPolarToRectangularInUnit(&z.Mag, &z.Arg, currentAngularMode, &z, &ctxtReal39);
+        realToReal34(&z.Real, dest_r);
+        realToReal34(&z.Imag, dest_i);
       }
       fnToPolar2(0);
     }

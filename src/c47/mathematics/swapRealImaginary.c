@@ -51,7 +51,7 @@ static void swapReImRema(void) {
  * \return void
  ***********************************************/
 void fnSwapRealImaginary(uint16_t unusedButMandatoryParameter) {
-  real_t a, b;
+  cplx_t x;
   const uint32_t type = getRegisterDataType(REGISTER_X);
 
   if(!saveLastX()) {
@@ -95,9 +95,9 @@ void fnSwapRealImaginary(uint16_t unusedButMandatoryParameter) {
     real34Copy(&real, REGISTER_IMAG34_DATA(REGISTER_X));
   }
   else {
-    if(!getRegisterAsComplex(REGISTER_X, &a, &b)) {
+    if(!getRegisterAsComplex(REGISTER_X, &x)) {
       return;
     }
-    convertComplexToResultRegister(&b, &a, REGISTER_X);
+    convertComplexPartsToResultRegister(&x.Imag, &x.Real, REGISTER_X);
   }
 }

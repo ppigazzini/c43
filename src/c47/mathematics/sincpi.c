@@ -8,27 +8,27 @@
 
 #include "c47.h"
 
-void sincpiComplex(const real_t *real, const real_t *imag, real_t *resReal, real_t *resImag, realContext_t *realContext) {
+void sincpiComplex(const cplx_t *z, cplx_t *res, realContext_t *realContext) {
   // sin(a + ib) = sin(a)*cosh(b) + i*cos(a)*sinh(b)
   // sinc(a + ib) = sin(a + ib) / (a + ib), for the allowable conditions
-  real_t rr, ii;
+  cplx_t x;
   const real_t *pi = realContext->digits > 39 ? const75_pi : const39_pi;
 
-  realCopy(real, &rr);
-  realCopy(imag, &ii);
+  realCopy(&z->Real, &x.Real);
+  realCopy(&z->Imag, &x.Imag);
 
-  if(realIsZero(&rr) && realIsZero(&ii)) {
-    realSetOne(resReal);
-    realSetZero(resImag);
+  if(realIsZero(&x.Real) && realIsZero(&x.Imag)) {
+    realSetOne(&res->Real);
+    realSetZero(&res->Imag);
   }
-  else if(!realIsSpecial(&rr) && realIsAnInteger(&rr) && realIsZero(&ii)) {
-    realSetZero(resReal);
-    realSetZero(resImag);
+  else if(!realIsSpecial(&x.Real) && realIsAnInteger(&x.Real) && realIsZero(&x.Imag)) {
+    realSetZero(&res->Real);
+    realSetZero(&res->Imag);
   }
   else {
-    realMultiply(&rr, pi, &rr, realContext);
-    realMultiply(&ii, pi, &ii, realContext);
-    sincComplex(&rr, &ii, resReal, resImag, realContext);
+    realMultiply(&x.Real, pi, &x.Real, realContext);
+    realMultiply(&x.Imag, pi, &x.Imag, realContext);
+    sincComplex(&x, res, realContext);
   }
 }
 
@@ -82,15 +82,15 @@ static void sincpiReal(void) {
 
 
 static void sincpiCplx(void) {
-  real_t zReal, zImag;
+  cplx_t z;
 
-  if(!getRegisterAsComplex(REGISTER_X, &zReal, &zImag)) {
+  if(!getRegisterAsComplex(REGISTER_X, &z)) {
     return;
   }
 
-  sincpiComplex(&zReal, &zImag, &zReal, &zImag, &ctxtReal75);
+  sincpiComplex(&z, &z, &ctxtReal75);
 
-  convertComplexToResultRegister(&zReal, &zImag, REGISTER_X);
+  convertComplexToResultRegister(&z, REGISTER_X);
 }
 
 

@@ -1286,10 +1286,19 @@ void addCplxReal(void) {
 /******************************************************************************************************************************************************************************************/
 /* complex34 + ...                                                                                                                                                                        */
 /******************************************************************************************************************************************************************************************/
-void addComplex(const real_t *aReal, const real_t *aImag, const real_t *bReal, const real_t *bImag, real_t *resReal, real_t *resImag, realContext_t *realContext) {
-  realAdd(aReal, bReal, resReal, realContext);
-  realAdd(aImag, bImag, resImag, realContext);
+void addComplex(const cplx_t *a, const cplx_t *b, cplx_t *res, realContext_t *realContext) {
+  realAdd(&a->Real, &b->Real, &res->Real, realContext);
+  realAdd(&a->Imag, &b->Imag, &res->Imag, realContext);
 }
+
+
+#if defined(OPTION_CUBIC_159) || defined(OPTION_SQUARE_159) || defined(OPTION_EIGEN_159)
+// addComplex for 159 digit values in a cplx159_t
+void addComplex159(const cplx159_t *a, const cplx159_t *b, cplx159_t *res, realContext_t *realContext) {
+  realAdd(&a->Real, &b->Real, &res->Real, realContext);
+  realAdd(&a->Imag, &b->Imag, &res->Imag, realContext);
+}
+#endif // OPTION_CUBIC_159 || OPTION_SQUARE_159 || OPTION_EIGEN_159
 
 void addSubCplxCplx(real34Op_t op) {
   op(REGISTER_REAL34_DATA(REGISTER_Y), REGISTER_REAL34_DATA(REGISTER_X), REGISTER_REAL34_DATA(REGISTER_X)); // real part

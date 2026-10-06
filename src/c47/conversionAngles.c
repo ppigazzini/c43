@@ -576,47 +576,47 @@ void checkDms34(real34_t *angle34Dms) {
 
 
 
-uint32_t getInfiniteComplexAngle(real_t *x, real_t *y) {
-  if(!realIsInfinite(x)) {
-    return 2 + 4*realIsNegative(y); // 2 -> 90°    6 -> -90° or 270°
+uint32_t getInfiniteComplexAngle(const cplx_t *z) {
+  if(!realIsInfinite(&z->Real)) {
+    return 2 + 4*realIsNegative(&z->Imag); // 2 -> 90°    6 -> -90° or 270°
   }
 
-  if(!realIsInfinite(y)) {
-    return 4*realIsNegative(x);     // 0 -> 0°     4 -> -180° or 180°
+  if(!realIsInfinite(&z->Imag)) {
+    return 4*realIsNegative(&z->Real);  // 0 -> 0°     4 -> -180° or 180°
   }
 
   // At this point, x and y are infinite
-  if(realIsPositive(x)) {
-    return 1 + 6*realIsNegative(y); // 1 -> 45°    7 -> -45° or 315°
+  if(realIsPositive(&z->Real)) {
+    return 1 + 6*realIsNegative(&z->Imag); // 1 -> 45°    7 -> -45° or 315°
   }
 
   // At this point, x is negative
-  return 3 + 2*realIsNegative(y);   // 3 -> 135°   5 -> -135° or 225°
+  return 3 + 2*realIsNegative(&z->Imag);  // 3 -> 135°   5 -> -135° or 225°
 }
 
 
 
-void setInfiniteComplexAngle(uint32_t angle, real_t *x, real_t *y) {
+void setInfiniteComplexAngle(uint32_t angle, cplx_t *z) {
   switch(angle) {
     case 3:
     case 4:
-    case 5: realSetMinusInfinity(x); break;
+    case 5: realSetMinusInfinity(&z->Real); break;
 
     case 2:
-    case 6: realSetZero(x);          break;
+    case 6: realSetZero(&z->Real);          break;
 
-    default:realSetPlusInfinity(x);
+    default:realSetPlusInfinity(&z->Real);
   }
 
   switch(angle) {
     case 5:
     case 6:
-    case 7: realSetMinusInfinity(y); break;
+    case 7: realSetMinusInfinity(&z->Imag); break;
 
     case 0:
-    case 4: realSetZero(y);          break;
+    case 4: realSetZero(&z->Imag);          break;
 
-    default:realSetPlusInfinity(y);
+    default:realSetPlusInfinity(&z->Imag);
   }
 }
 

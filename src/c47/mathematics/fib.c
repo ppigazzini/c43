@@ -64,29 +64,29 @@ static void fibonacciConstants(real_t *lnPhi, real_t *sqrt5, realContext_t *real
 }
 
 
-static void cosinePiComplex(const real_t *real, const real_t *imag, real_t *resReal, real_t *resImag, realContext_t *realContext) {
+static void cosinePiComplex(const cplx_t *z, cplx_t *res, realContext_t *realContext) {
   real_t sinReal, cosReal, sinhImag, coshImag, piImag;
   const real_t *pi = realContext->digits > 51 ? const75_pi : const39_pi;
 
-  C47_WP34S_Cvt2RadSinCosTan(real, amMultPi, &sinReal, &cosReal, NULL, realContext);
-  realMultiply(imag, pi, &piImag, realContext);
+  C47_WP34S_Cvt2RadSinCosTan(&z->Real, amMultPi, &sinReal, &cosReal, NULL, realContext);
+  realMultiply(&z->Imag, pi, &piImag, realContext);
   WP34S_SinhCosh(&piImag, &sinhImag, &coshImag, realContext);
-  multiplyTrigByHyperbolic(&cosReal, &coshImag, resReal, realContext);
-  multiplyTrigByHyperbolic(&sinReal, &sinhImag, resImag, realContext);
-  realChangeSign(resImag);
+  multiplyTrigByHyperbolic(&cosReal, &coshImag, &res->Real, realContext);
+  multiplyTrigByHyperbolic(&sinReal, &sinhImag, &res->Imag, realContext);
+  realChangeSign(&res->Imag);
 }
 
 
-static void sinePiHalfComplex(const real_t *real, const real_t *imag, real_t *resReal, real_t *resImag, realContext_t *realContext) {
+static void sinePiHalfComplex(const cplx_t *z, cplx_t *res, realContext_t *realContext) {
   real_t halfReal, sinReal, cosReal, sinhImag, coshImag, piImag;
   const real_t *piOn2 = realContext->digits > 51 ? const75_piOn2 : const39_piOn2;
 
-  realMultiply(real, const_1on2, &halfReal, realContext);
+  realMultiply(&z->Real, const_1on2, &halfReal, realContext);
   C47_WP34S_Cvt2RadSinCosTan(&halfReal, amMultPi, &sinReal, &cosReal, NULL, realContext);
-  realMultiply(imag, piOn2, &piImag, realContext);
+  realMultiply(&z->Imag, piOn2, &piImag, realContext);
   WP34S_SinhCosh(&piImag, &sinhImag, &coshImag, realContext);
-  multiplyTrigByHyperbolic(&sinReal, &coshImag, resReal, realContext);
-  multiplyTrigByHyperbolic(&cosReal, &sinhImag, resImag, realContext);
+  multiplyTrigByHyperbolic(&sinReal, &coshImag, &res->Real, realContext);
+  multiplyTrigByHyperbolic(&cosReal, &sinhImag, &res->Imag, realContext);
 }
 
 
@@ -129,47 +129,48 @@ static uint8_t FibonacciReal(const real_t *n, real_t *res, realContext_t *realCo
 }
 
 
-static uint8_t FibonacciComplex(const real_t *nReal, const real_t *nImag, real_t *resReal, real_t *resImag, realContext_t *realContext) {
+static uint8_t FibonacciComplex(const cplx_t *n, cplx_t *res, realContext_t *realContext) {
   // FIB(x) = [ PHI^(x) - PHI^(-x)*COS(PI * x) ] / SQRT(5)
 
-  real_t aReal, aImag, bReal, bImag, lnPhi, sqrt5;
+  real_t lnPhi, sqrt5;
+  cplx_t a, b;
 
   fibonacciConstants(&lnPhi, &sqrt5, realContext);
-  mulComplexReal(nReal, nImag, &lnPhi, &aReal, &aImag, realContext);
+  mulComplexReal(n, &lnPhi, &a, realContext);
 
-  if(realCompareAbsLessThan(nReal, const_1on10) && realCompareAbsLessThan(nImag, const_1on10)) {
-    real_t cReal, cImag;
+  if(realCompareAbsLessThan(&n->Real, const_1on10) && realCompareAbsLessThan(&n->Imag, const_1on10)) {
+    cplx_t c;
 
-    realCopy(&aReal, &bReal);
-    realCopy(&aImag, &bImag);
-    realChangeSign(&bReal);
-    realChangeSign(&bImag);
-    expComplex(&bReal, &bImag, &bReal, &bImag, realContext);
-    realAdd(&aReal, &aReal, &aReal, realContext);
-    realAdd(&aImag, &aImag, &aImag, realContext);
-    expM1Complex(&aReal, &aImag, &aReal, &aImag, realContext);
-    sinePiHalfComplex(nReal, nImag, &cReal, &cImag, realContext);
-    mulComplexComplex(&cReal, &cImag, &cReal, &cImag, &cReal, &cImag, realContext);
-    realAdd(&cReal, &cReal, &cReal, realContext);
-    realAdd(&cImag, &cImag, &cImag, realContext);
-    realAdd(&aReal, &cReal, &aReal, realContext);
-    realAdd(&aImag, &cImag, &aImag, realContext);
-    mulComplexComplex(&aReal, &aImag, &bReal, &bImag, &aReal, &aImag, realContext);
+    realCopy(&a.Real, &b.Real);
+    realCopy(&a.Imag, &b.Imag);
+    realChangeSign(&b.Real);
+    realChangeSign(&b.Imag);
+    expComplex(&b, &b, realContext);
+    realAdd(&a.Real, &a.Real, &a.Real, realContext);
+    realAdd(&a.Imag, &a.Imag, &a.Imag, realContext);
+    expM1Complex(&a, &a, realContext);
+    sinePiHalfComplex(n, &c, realContext);
+    mulComplexComplex(&c, &c, &c, realContext);
+    realAdd(&c.Real, &c.Real, &c.Real, realContext);
+    realAdd(&c.Imag, &c.Imag, &c.Imag, realContext);
+    realAdd(&a.Real, &c.Real, &a.Real, realContext);
+    realAdd(&a.Imag, &c.Imag, &a.Imag, realContext);
+    mulComplexComplex(&a, &b, &a, realContext);
   }
   else {
-    realCopy(&aReal, &bReal);
-    realCopy(&aImag, &bImag);
-    realChangeSign(&bReal);
-    realChangeSign(&bImag);
-    expComplex(&aReal, &aImag, &aReal, &aImag, realContext);
-    expComplex(&bReal, &bImag, &bReal, &bImag, realContext);
-    cosinePiComplex(nReal, nImag, resReal, resImag, realContext);
-    mulComplexComplex(&bReal, &bImag, resReal, resImag, &bReal, &bImag, realContext);
-    realSubtract(&aReal, &bReal, &aReal, realContext);
-    realSubtract(&aImag, &bImag, &aImag, realContext);
+    realCopy(&a.Real, &b.Real);
+    realCopy(&a.Imag, &b.Imag);
+    realChangeSign(&b.Real);
+    realChangeSign(&b.Imag);
+    expComplex(&a, &a, realContext);
+    expComplex(&b, &b, realContext);
+    cosinePiComplex(n, res, realContext);
+    mulComplexComplex(&b, res, &b, realContext);
+    realSubtract(&a.Real, &b.Real, &a.Real, realContext);
+    realSubtract(&a.Imag, &b.Imag, &a.Imag, realContext);
   }
 
-  divComplexReal(&aReal, &aImag, &sqrt5, resReal, resImag, realContext);
+  divComplexReal(&a, &sqrt5, res, realContext);
 
   return ERROR_NONE;
 }
@@ -194,20 +195,20 @@ static void fibReal(void) {
 }
 
 static void fibCplx(void) {
-  real_t xReal, xImag;
+  cplx_t x;
 
-  if(!getRegisterAsComplex(REGISTER_X,  &xReal, &xImag)) {
+  if(!getRegisterAsComplex(REGISTER_X,  &x)) {
     return;
   }
 
-  if(realIsZero(&xImag)) {
-    FibonacciReal(&xReal, &xReal, fibonacciRealContext(&xReal));
+  if(realIsZero(&x.Imag)) {
+    FibonacciReal(&x.Real, &x.Real, fibonacciRealContext(&x.Real));
   }
   else {
-    FibonacciComplex(&xReal, &xImag, &xReal, &xImag, &ctxtReal75);
+    FibonacciComplex(&x, &x, &ctxtReal75);
   }
 
-  convertComplexToResultRegister(&xReal, &xImag, REGISTER_X);
+  convertComplexToResultRegister(&x, REGISTER_X);
 }
 
 /********************************************//**

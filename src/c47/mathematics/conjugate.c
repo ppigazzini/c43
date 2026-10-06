@@ -44,7 +44,7 @@ static void conjCxma(void) {
 
 void conjCplx(void) {
   const uint32_t type = getRegisterDataType(REGISTER_X);
-  real_t r, i;
+  cplx_t x;
 
   if(type == dtComplex34) {
     roundReal34ResultToSignificantDigits(REGISTER_REAL34_DATA(REGISTER_X));
@@ -77,16 +77,16 @@ void conjCplx(void) {
     conjugateComponent(REGISTER_IMAG34_DATA(REGISTER_X));
     return;
   }
-  if(!getRegisterAsComplex(REGISTER_X, &r, &i)) {
+  if(!getRegisterAsComplex(REGISTER_X, &x)) {
     return;
   }
 
-  realChangeSign(&i);
-  if(realIsZero(&i) && !getSystemFlag(FLAG_SPCRES)) {
-    realSetPositiveSign(&i);
+  realChangeSign(&x.Imag);
+  if(realIsZero(&x.Imag) && !getSystemFlag(FLAG_SPCRES)) {
+    realSetPositiveSign(&x.Imag);
   }
   reallocateRegister(REGISTER_X, dtComplex34, 0, amNone);
-  convertComplexToResultRegister(&r, &i, REGISTER_X);
+  convertComplexToResultRegister(&x, REGISTER_X);
 }
 
 /********************************************//**

@@ -8,15 +8,15 @@
 #include "c47.h"
 
 static void arcsinCplx(void) {
-  real_t xReal, xImag, rReal, rImag;
+  cplx_t x, r;
 
-  if(!getRegisterAsComplex(REGISTER_X, &xReal, &xImag)) {
+  if(!getRegisterAsComplex(REGISTER_X, &x)) {
     return;
   }
 
-  ArcsinComplex(&xReal, &xImag, &rReal, &rImag, &ctxtReal39);
+  ArcsinComplex(&x, &r, &ctxtReal39);
 
-  convertComplexToResultRegister(&rReal, &rImag, REGISTER_X);
+  convertComplexToResultRegister(&r, REGISTER_X);
 }
 
 /********************************************//**
@@ -88,7 +88,7 @@ bool_t exactArcSinCosAngle(const real_t *x, bool_t cosine, real_t *res) {
 
 
 static void arcsinReal(void) {
-  real_t x, y, rImag;
+  real_t x;
   const real_t *r = &x;
 
   if(!getRegisterAsReal(REGISTER_X, &x)) {
@@ -97,12 +97,15 @@ static void arcsinReal(void) {
 
   if(realCompareAbsGreaterThan(&x, const_1)) {
     if(getFlag(FLAG_CPXRES)) {
-      realSetZero(&y);
+      cplx_t z;
+
+      realCopy(&x, &z.Real);
+      realSetZero(&z.Imag);
       if(!realIsNegative(&x)) {
-        realSetNegativeSign(&y);
+        realSetNegativeSign(&z.Imag);
       }
-      ArcsinComplex(&x, &y, &x, &rImag, &ctxtReal39);
-      convertComplexToResultRegister(&x, &rImag, REGISTER_X);
+      ArcsinComplex(&z, &z, &ctxtReal39);
+      convertComplexToResultRegister(&z, REGISTER_X);
       return;
     }
     else if(getSystemFlag(FLAG_SPCRES)) {
@@ -131,15 +134,13 @@ static void arcsinReal(void) {
 /********************************************//**
  * \brief calculate principal arcsin or arccos components
  *
- * \param[in] xReal real component
- * \param[in] xImag imaginary component
- * \param[out] rReal real result component
- * \param[out] rImag imaginary result component
+ * \param[in] z argument
+ * \param[out] r result
  * \param[in] calculateAcos select arccos instead of arcsin
  * \param[in] realContext working context
  * \return error code
  ***********************************************/
-uint8_t ArcsinAcosComplex(const real_t *xReal, const real_t *xImag, real_t *rReal, real_t *rImag, bool_t calculateAcos, realContext_t *realContext) {
+uint8_t ArcsinAcosComplex(const cplx_t *z, cplx_t *r, bool_t calculateAcos, realContext_t *realContext) {
   real_t x, xAbs, y, yAbs, ySquared, q, d, t;
   bool_t negativeImaginaryInput;
   const real_t *pi = realContext->digits > 39 ? const75_pi : const39_pi;
@@ -147,12 +148,12 @@ uint8_t ArcsinAcosComplex(const real_t *xReal, const real_t *xImag, real_t *rRea
   const real_t *piOn4 = realContext->digits > 39 ? const75_piOn4 : const39_piOn4;
   const real_t *pi3On4 = realContext->digits > 39 ? const75_3piOn4 : const39_3piOn4;
 
-  realCopy(xReal, &x);
-  realCopy(xImag, &y);
+  realCopy(&z->Real, &x);
+  realCopy(&z->Imag, &y);
 
   if(realIsNaN(&x) || realIsNaN(&y)) {
-    realSetNaN(rReal);
-    realSetNaN(rImag);
+    realSetNaN(&r->Real);
+    realSetNaN(&r->Imag);
     return ERROR_NONE;
   }
 
@@ -164,35 +165,35 @@ uint8_t ArcsinAcosComplex(const real_t *xReal, const real_t *xImag, real_t *rRea
 
   if(realIsInfinite(&x) || realIsInfinite(&y)) {
     if(realIsInfinite(&x) && realIsInfinite(&y)) {
-      realCopy(realIsNegative(&x) && calculateAcos ? pi3On4 : piOn4, rReal);
+      realCopy(realIsNegative(&x) && calculateAcos ? pi3On4 : piOn4, &r->Real);
       if(realIsNegative(&x) && !calculateAcos) {
-        realSetNegativeSign(rReal);
+        realSetNegativeSign(&r->Real);
       }
     } else if(realIsInfinite(&x)) {
       if(calculateAcos) {
         if(realIsNegative(&x)) {
-          realCopy(pi, rReal);
+          realCopy(pi, &r->Real);
         } else {
-          realSetZero(rReal);
+          realSetZero(&r->Real);
         }
       } else {
-        realCopy(piOn2, rReal);
+        realCopy(piOn2, &r->Real);
         if(realIsNegative(&x)) {
-          realSetNegativeSign(rReal);
+          realSetNegativeSign(&r->Real);
         }
       }
     } else if(calculateAcos) {
-      realCopy(piOn2, rReal);
+      realCopy(piOn2, &r->Real);
     } else {
-      realSetZero(rReal);
+      realSetZero(&r->Real);
       if(realIsNegative(&x)) {
-        realSetNegativeSign(rReal);
+        realSetNegativeSign(&r->Real);
       }
     }
 
-    realCopy(const_plusInfinity, rImag);
+    realCopy(const_plusInfinity, &r->Imag);
     if((calculateAcos && !negativeImaginaryInput) || (!calculateAcos && negativeImaginaryInput)) {
-      realSetNegativeSign(rImag);
+      realSetNegativeSign(&r->Imag);
     }
     return ERROR_NONE;
   }
@@ -211,40 +212,40 @@ uint8_t ArcsinAcosComplex(const real_t *xReal, const real_t *xImag, real_t *rRea
   realFMA(&q, &q, &d, &d, realContext);
   realSquareRoot(&d, &d, realContext);
   if(realIsNegative(&q)) {
-    realSubtract(&d, &q, rImag, realContext);
+    realSubtract(&d, &q, &r->Imag, realContext);
     realMultiply(&ySquared, const_2, &t, realContext);
-    realDivide(&t, rImag, &t, realContext);
+    realDivide(&t, &r->Imag, &t, realContext);
   } else {
     realAdd(&q, &d, &t, realContext);
     realMultiply(&t, const_1on2, &t, realContext);
   }
 
   realSquareRoot(&t, &ySquared, realContext);
-  WP34S_ArcSinh(&ySquared, rImag, realContext);
+  WP34S_ArcSinh(&ySquared, &r->Imag, realContext);
   if((calculateAcos && !negativeImaginaryInput) || (!calculateAcos && negativeImaginaryInput)) {
-    realSetNegativeSign(rImag);
+    realSetNegativeSign(&r->Imag);
   }
 
-  realAdd(&t, const_1, rReal, realContext);
-  realSquareRoot(rReal, rReal, realContext);
+  realAdd(&t, const_1, &r->Real, realContext);
+  realSquareRoot(&r->Real, &r->Real, realContext);
   if(realIsZero(&t)) {
     realSubtract(const_1, &xAbs, &q, realContext);
     realAdd(const_1, &xAbs, &d, realContext);
     realMultiply(&q, &d, &q, realContext);
     realSquareRoot(&q, &q, realContext);
-    C47_WP34S_Atan2(calculateAcos ? &q : &x, calculateAcos ? &x : &q, rReal, realContext);
+    C47_WP34S_Atan2(calculateAcos ? &q : &x, calculateAcos ? &x : &q, &r->Real, realContext);
   } else {
     realMultiply(&x, &ySquared, &q, realContext);
-    realMultiply(&yAbs, rReal, &d, realContext);
-    C47_WP34S_Atan2(calculateAcos ? &d : &q, calculateAcos ? &q : &d, rReal, realContext);
+    realMultiply(&yAbs, &r->Real, &d, realContext);
+    C47_WP34S_Atan2(calculateAcos ? &d : &q, calculateAcos ? &q : &d, &r->Real, realContext);
   }
 
   return ERROR_NONE;
 }
 
 
-uint8_t ArcsinComplex(const real_t *xReal, const real_t *xImag, real_t *rReal, real_t *rImag, realContext_t *realContext) {
-  return ArcsinAcosComplex(xReal, xImag, rReal, rImag, false, realContext);
+uint8_t ArcsinComplex(const cplx_t *x, cplx_t *r, realContext_t *realContext) {
+  return ArcsinAcosComplex(x, r, false, realContext);
 }
 
 

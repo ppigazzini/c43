@@ -62,18 +62,18 @@ void fnReToCx(uint16_t unusedButMandatoryParameter) {
         real34SetZero(REGISTER_IMAG34_DATA(REGISTER_X));
       }
       else {
-        real_t magnitude, theta;
+        cplx_t z;
 
-        real34ToReal(VARIABLE_REAL34_DATA(&temp), &magnitude);
+        real34ToReal(VARIABLE_REAL34_DATA(&temp), &z.Mag);
         if(longAngleWasReduced) {
-          realCopy(&reducedLongAngle, &theta);
+          realCopy(&reducedLongAngle, &z.Arg);
         }
         else {
-          real34ToReal(VARIABLE_IMAG34_DATA(&temp), &theta);
+          real34ToReal(VARIABLE_IMAG34_DATA(&temp), &z.Arg);
         }
-        realPolarToRectangularInUnit(&magnitude, &theta, tempAngle, &magnitude, &theta, &ctxtReal39);
-        convertRealToReal34ResultRegister(&magnitude, REGISTER_X);
-        convertRealToImag34ResultRegister(&theta, REGISTER_X);
+        realPolarToRectangularInUnit(&z.Mag, &z.Arg, tempAngle, &z, &ctxtReal39);
+        convertRealToReal34ResultRegister(&z.Real, REGISTER_X);
+        convertRealToImag34ResultRegister(&z.Imag, REGISTER_X);
         setComplexRegisterAngularMode(REGISTER_X, tempAngle);
       }
     }
@@ -113,13 +113,13 @@ void fnReToCx(uint16_t unusedButMandatoryParameter) {
               real34SetZero(VARIABLE_IMAG34_DATA(&cMat.matrixElements[i]));
             }
             else {
-              real_t magnitude, theta;
+              cplx_t z;
 
-              real34ToReal(VARIABLE_REAL34_DATA(&cMat.matrixElements[i]), &magnitude);
-              real34ToReal(VARIABLE_IMAG34_DATA(&cMat.matrixElements[i]), &theta);
-              realPolarToRectangularInUnit(&magnitude, &theta, currentAngularMode, &magnitude, &theta, &ctxtReal39);
-              realToReal34(&magnitude, VARIABLE_REAL34_DATA(&cMat.matrixElements[i]));
-              realToReal34(&theta,     VARIABLE_IMAG34_DATA(&cMat.matrixElements[i]));
+              real34ToReal(VARIABLE_REAL34_DATA(&cMat.matrixElements[i]), &z.Mag);
+              real34ToReal(VARIABLE_IMAG34_DATA(&cMat.matrixElements[i]), &z.Arg);
+              realPolarToRectangularInUnit(&z.Mag, &z.Arg, currentAngularMode, &z, &ctxtReal39);
+              realToReal34(&z.Real, VARIABLE_REAL34_DATA(&cMat.matrixElements[i]));
+              realToReal34(&z.Imag, VARIABLE_IMAG34_DATA(&cMat.matrixElements[i]));
             }
           }
         }

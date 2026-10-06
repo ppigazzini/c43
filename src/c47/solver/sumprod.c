@@ -14,7 +14,7 @@
 
 
 
-  void showProgressReal(const real_t *a, real_t *ai, bool_t cpx) {
+  void showProgressReal(const cplx_t *a, bool_t cpx) {
     real34_t a34, ai34;
     #if ENABLE_SOLVER_PROGRESS == 1
         uint8_t savedDisplayFormatDigits = displayFormatDigits;
@@ -25,13 +25,13 @@
 
         displayFormatDigits = displayFormat == DF_ALL ? 0 : 33;
         if(!cpx) {
-          realToReal34(a, &a34);
+          realToReal34(&a->Real, &a34);
           real34ToDisplayString(&a34, amNone, tmpString, &standardFont, 9999, 34, !LIMITEXP, FRONTSPACE, NOIRFRAC);
           showString(tmpString, &standardFont, 1, Y_POSITION_OF_REGISTER_X_LINE + 6, vmNormal, true, true);
         }
         else {
-          realToReal34(a, &a34);
-          realToReal34(ai, &ai34);
+          realToReal34(&a->Real, &a34);
+          realToReal34(&a->Imag, &ai34);
           real34ToDisplayString(&a34, amNone, tmpString, &standardFont, 9999, 34, !LIMITEXP, FRONTSPACE, NOIRFRAC);
           showString(tmpString, &standardFont, 1, Y_POSITION_OF_REGISTER_Y_LINE + 6, vmNormal, true, true);
           uint32_t x = 0;
@@ -175,9 +175,7 @@
     const bool_t  cpxAllowed = getFlag(FLAG_CPXRES);        //read once: the term program itself can set CPXRES
     int32_t       loop = 0;
     int16_t       finished = 0;
-    real_t        resultX, resultXi, resultR, resultRi;
-    REAL_T_PTR(correctionR, 75);
-    REAL_T_PTR(correctionRi, 75);
+    cplx_t        resultX, resultR, correctionR;
     real34_t      loopStep, loopTo, counter, compare, sign, rLoop, moved;
     bool_t        changedOverToComplex = false;
     int64_t       productExponent = 0;
@@ -199,10 +197,10 @@
       return;
     }
     real34Copy(REGISTER_REAL34_DATA(REGISTER_X), &counter); //Loopfrom
-    realCopy(prod ? const_1 : const_0, &resultR);           //Initialize real accumulator
-    realSetZero(&resultRi);                                    //Initialize complex accumulator
-    realSetZero(correctionR);
-    realSetZero(correctionRi);
+    realCopy(prod ? const_1 : const_0, &resultR.Real);      //Initialize real accumulator
+    realSetZero(&resultR.Imag);                                //Initialize complex accumulator
+    realSetZero(&correctionR.Real);
+    realSetZero(&correctionR.Imag);
 
     if(real34IsSpecial(&loopStep) || real34IsSpecial(&loopTo) || real34IsSpecial(&counter)) {
       displayCalcErrorMessage(ERROR_BAD_INPUT, ERR_REGISTER_LINE);
@@ -266,17 +264,17 @@
         loop--;
         if(checkHalfSec()) {
           if(progressHalfSecUpdate_Integer(timed, "Loop: ", loop, halfSec_clearZ, halfSec_clearT, halfSec_disp)) {
-            realCopy(&resultR, &resultX);
-            realCopy(&resultRi, &resultXi);
+            realCopy(&resultR.Real, &resultX.Real);
+            realCopy(&resultR.Imag, &resultX.Imag);
             if(prod) {
-              _sumProdRestoreExponent(&resultX, productExponent);
-              _sumProdRestoreExponent(&resultXi, productExponent);
+              _sumProdRestoreExponent(&resultX.Real, productExponent);
+              _sumProdRestoreExponent(&resultX.Imag, productExponent);
             }
             else {
-              realAdd(&resultX, correctionR, &resultX, &ctxtReal75);
-              realAdd(&resultXi, correctionRi, &resultXi, &ctxtReal75);
+              realAdd(&resultX.Real, &correctionR.Real, &resultX.Real, &ctxtReal75);
+              realAdd(&resultX.Imag, &correctionR.Imag, &resultX.Imag, &ctxtReal75);
             }
-            showProgressReal(&resultX, &resultXi, changedOverToComplex);
+            showProgressReal(&resultX, changedOverToComplex);
           }
         }
 
@@ -317,16 +315,16 @@
         }
 
         if(termIsComplex) {
-          real34ToReal(REGISTER_REAL34_DATA(REGISTER_X), &resultX);
-          real34ToReal(REGISTER_IMAG34_DATA(REGISTER_X), &resultXi);
+          real34ToReal(REGISTER_REAL34_DATA(REGISTER_X), &resultX.Real);
+          real34ToReal(REGISTER_IMAG34_DATA(REGISTER_X), &resultX.Imag);
         }
         else {
           fnToReal(NOPARAM);
           if(lastErrorCode != ERROR_NONE) {
             break;
           }
-          real34ToReal(REGISTER_REAL34_DATA(REGISTER_X), &resultX);
-          realSetZero(&resultXi);
+          real34ToReal(REGISTER_REAL34_DATA(REGISTER_X), &resultX.Real);
+          realSetZero(&resultX.Imag);
         }
 
         #if defined(OPTION_INFSUMS)
@@ -337,16 +335,16 @@
 
         if(!changedOverToComplex) {
           if(prod) {
-            realMultiply(&resultR, &resultX, &resultR, &ctxtReal75);
-            if(!_sumProdNormalise(&resultR, NULL, &productExponent)) {
+            realMultiply(&resultR.Real, &resultX.Real, &resultR.Real, &ctxtReal75);
+            if(!_sumProdNormalise(&resultR.Real, NULL, &productExponent)) {
               break;
             }
           }
           else {
-            _sumProdAdd(&resultR, correctionR, &resultX);
+            _sumProdAdd(&resultR.Real, &correctionR.Real, &resultX.Real);
             #if defined(OPTION_INFSUMS)
             if(inf) {
-              realCopy(&resultX, &early->term);             //the term itself, which outlives a saturated total
+              realCopy(&resultX.Real, &early->term);        //the term itself, which outlives a saturated total
               realSetPositiveSign(&early->term);
               if(!realIsZero(&early->term)) {               //a term of zero says nothing about the terms after it
                 if(early->haveTerm && early->pass >= EARLY_ABORT_WATCH_FROM
@@ -360,8 +358,8 @@
                   }
                   real34ToReal(&rLoop, &early->remaining);
                   realSetPositiveSign(&early->remaining);
-                  realAdd(&resultR, correctionR, &resultX, &ctxtReal75);
-                  realDivide(&resultX, &early->scale, &early->allowance, &ctxtReal75);  //one last digit of the answer
+                  realAdd(&resultR.Real, &correctionR.Real, &resultX.Real, &ctxtReal75);
+                  realDivide(&resultX.Real, &early->scale, &early->allowance, &ctxtReal75);  //one last digit of the answer
                   realSetPositiveSign(&early->allowance);
                   realDivide(&early->allowance, &early->term, &early->allowance, &ctxtReal75); //iterations it is worth
                   if(realCompareLessThan(&early->remaining, &early->allowance)) {
@@ -377,14 +375,14 @@
         }
         else { //dtComplex34, and EARLY_ABORT_IN_COMPLEX is false, so this branch always runs the full count
           if(prod) {
-            mulComplexComplex(&resultR, &resultRi, &resultX, &resultXi, &resultR, &resultRi, &ctxtReal75);
-            if(!_sumProdNormalise(&resultR, &resultRi, &productExponent)) {
+            mulComplexComplex(&resultR, &resultX, &resultR, &ctxtReal75);
+            if(!_sumProdNormalise(&resultR.Real, &resultR.Imag, &productExponent)) {
               break;
             }
           }
           else {
-            _sumProdAdd(&resultR, correctionR, &resultX);
-            _sumProdAdd(&resultRi, correctionRi, &resultXi);
+            _sumProdAdd(&resultR.Real, &correctionR.Real, &resultX.Real);
+            _sumProdAdd(&resultR.Imag, &correctionR.Imag, &resultX.Imag);
           }
         }
 
@@ -393,13 +391,13 @@
         #if defined(VERBOSE_COUNTER)
           printf(">>> Fin: %d, Cpx: %d ", finished, changedOverToComplex);
           printReal34ToConsole(&counter, " Cnt: ", " ");
-          printRealToConsole(&resultX, " X: ", " ");
+          printRealToConsole(&resultX.Real, " X: ", " ");
           if(changedOverToComplex) {
-            printRealToConsole(&resultXi, " Xi: ", " ");
+            printRealToConsole(&resultX.Imag, " Xi: ", " ");
           }
-          printRealToConsole(&resultR, " SUM: ", "");
+          printRealToConsole(&resultR.Real, " SUM: ", "");
           if(changedOverToComplex) {
-            printRealToConsole(&resultRi, " SUMii: ", " ");
+            printRealToConsole(&resultR.Imag, " SUMii: ", " ");
           }
           printf("\n");
         #endif // VERBOSE_COUNTER
@@ -428,25 +426,25 @@
         }
         #endif // OPTION_INFSUMS
         if(prod) {
-          _sumProdRestoreExponent(&resultR, productExponent);
-          _sumProdRestoreExponent(&resultRi, productExponent);
+          _sumProdRestoreExponent(&resultR.Real, productExponent);
+          _sumProdRestoreExponent(&resultR.Imag, productExponent);
         }
         else {
-          realAdd(&resultR, correctionR, &resultR, &ctxtReal75);
-          realAdd(&resultRi, correctionRi, &resultRi, &ctxtReal75);
+          realAdd(&resultR.Real, &correctionR.Real, &resultR.Real, &ctxtReal75);
+          realAdd(&resultR.Imag, &correctionR.Imag, &resultR.Imag, &ctxtReal75);
         }
         if(!changedOverToComplex) {
           if(getRegisterDataType(REGISTER_X) != dtReal34) {
             reallocateRegister(REGISTER_X, dtReal34, 0, amNone);
           }
-          convertRealToReal34ResultRegister(&resultR, REGISTER_X);
+          convertRealToReal34ResultRegister(&resultR.Real, REGISTER_X);
         }
         else {
           if(getRegisterDataType(REGISTER_X) != dtComplex34) {
             reallocateRegister(REGISTER_X, dtComplex34, 0, amNone);
           }
-          convertRealToReal34ResultRegister(&resultR, REGISTER_X);
-          convertRealToImag34ResultRegister(&resultRi, REGISTER_X);
+          convertRealToReal34ResultRegister(&resultR.Real, REGISTER_X);
+          convertRealToImag34ResultRegister(&resultR.Imag, REGISTER_X);
         }
       adjustResult(REGISTER_X, false, false, REGISTER_X, -1, -1);
       }

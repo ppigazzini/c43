@@ -881,10 +881,19 @@ void subCplxReal(void) {
 /******************************************************************************************************************************************************************************************/
 /* complex34 - ...                                                                                                                                                                        */
 /******************************************************************************************************************************************************************************************/
-void subComplex(const real_t *aReal, const real_t *aImag, const real_t *bReal, const real_t *bImag, real_t *resReal, real_t *resImag, realContext_t *realContext) {
-  realSubtract(aReal, bReal, resReal, realContext);
-  realSubtract(aImag, bImag, resImag, realContext);
+void subComplex(const cplx_t *a, const cplx_t *b, cplx_t *res, realContext_t *realContext) {
+  realSubtract(&a->Real, &b->Real, &res->Real, realContext);
+  realSubtract(&a->Imag, &b->Imag, &res->Imag, realContext);
 }
+
+
+#if defined(OPTION_CUBIC_159) || defined(OPTION_SQUARE_159) || defined(OPTION_EIGEN_159)
+// subComplex for 159 digit values in a cplx159_t
+void subComplex159(const cplx159_t *a, const cplx159_t *b, cplx159_t *res, realContext_t *realContext) {
+  realSubtract(&a->Real, &b->Real, &res->Real, realContext);
+  realSubtract(&a->Imag, &b->Imag, &res->Imag, realContext);
+}
+#endif // OPTION_CUBIC_159 || OPTION_SQUARE_159 || OPTION_EIGEN_159
 
 /********************************************//**
  * \brief Y(complex34) - X(complex34) ==> X(complex34)

@@ -60,16 +60,16 @@
   }
 
   static void elecGetXYZ(cplx_t *x, cplx_t *y, cplx_t *z) {                             // read Z, Y, X registers as complex real_t values
-    getRegisterAsComplex(REGISTER_X, CPLX(*x));
-    getRegisterAsComplex(REGISTER_Y, CPLX(*y));
-    getRegisterAsComplex(REGISTER_Z, CPLX(*z));
+    getRegisterAsComplex(REGISTER_X, x);
+    getRegisterAsComplex(REGISTER_Y, y);
+    getRegisterAsComplex(REGISTER_Z, z);
   }
 
   static void elecPutResults(const cplx_t *l, const cplx_t *x, const cplx_t *y, const cplx_t *z) {  // store L, X, Y, Z then collapse any pure-real result back to real34_t
-    convertComplexToResultRegister(CPLX(*l), REGISTER_L);
-    convertComplexToResultRegister(CPLX(*x), REGISTER_X);
-    convertComplexToResultRegister(CPLX(*y), REGISTER_Y);
-    convertComplexToResultRegister(CPLX(*z), REGISTER_Z);
+    convertComplexToResultRegister(l, REGISTER_L);
+    convertComplexToResultRegister(x, REGISTER_X);
+    convertComplexToResultRegister(y, REGISTER_Y);
+    convertComplexToResultRegister(z, REGISTER_Z);
     convertComplexRegisterToRealIfZeroImag(REGISTER_X);
     convertComplexRegisterToRealIfZeroImag(REGISTER_Y);
     convertComplexRegisterToRealIfZeroImag(REGISTER_Z);
@@ -161,12 +161,12 @@
     }
     elecGetXYZ(&x, &y, &z);
     elecAddThreeComplex(&x, &y, &z, &s, &ctxtReal75);                                // s = x + y + z
-    mulComplexComplex(CPLX(z), CPLX(x), CPLX(zx), &ctxtReal75);                       // pairwise products
-    mulComplexComplex(CPLX(x), CPLX(y), CPLX(xy), &ctxtReal75);
-    mulComplexComplex(CPLX(y), CPLX(z), CPLX(yz), &ctxtReal75);
-    divComplexComplex(CPLX(zx), CPLX(s), CPLX(rx), &ctxtReal75);                      // X = (z*x) / s
-    divComplexComplex(CPLX(xy), CPLX(s), CPLX(ry), &ctxtReal75);                      // Y = (x*y) / s
-    divComplexComplex(CPLX(yz), CPLX(s), CPLX(rz), &ctxtReal75);                      // Z = (y*z) / s
+    mulComplexComplex(&z, &x, &zx, &ctxtReal75);                                      // pairwise products
+    mulComplexComplex(&x, &y, &xy, &ctxtReal75);
+    mulComplexComplex(&y, &z, &yz, &ctxtReal75);
+    divComplexComplex(&zx, &s, &rx, &ctxtReal75);                                     // X = (z*x) / s
+    divComplexComplex(&xy, &s, &ry, &ctxtReal75);                                     // Y = (x*y) / s
+    divComplexComplex(&yz, &s, &rz, &ctxtReal75);                                     // Z = (y*z) / s
     if(!elecResultsOk(results, 3)) {                                                  // abort clean: nothing written, stack intact
       return;
     }
@@ -186,13 +186,13 @@
       setSystemFlag(FLAG_CPXRES);
     }
     elecGetXYZ(&x, &y, &z);
-    mulComplexComplex(CPLX(x), CPLX(y), CPLX(xy), &ctxtReal75);                       // p = x*y + y*z + z*x
-    mulComplexComplex(CPLX(y), CPLX(z), CPLX(yz), &ctxtReal75);
-    mulComplexComplex(CPLX(z), CPLX(x), CPLX(zx), &ctxtReal75);
+    mulComplexComplex(&x, &y, &xy, &ctxtReal75);                                      // p = x*y + y*z + z*x
+    mulComplexComplex(&y, &z, &yz, &ctxtReal75);
+    mulComplexComplex(&z, &x, &zx, &ctxtReal75);
     elecAddThreeComplex(&xy, &yz, &zx, &p, &ctxtReal75);
-    divComplexComplex(CPLX(p), CPLX(z), CPLX(rx), &ctxtReal75);                       // X = p / z
-    divComplexComplex(CPLX(p), CPLX(x), CPLX(ry), &ctxtReal75);                       // Y = p / x
-    divComplexComplex(CPLX(p), CPLX(y), CPLX(rz), &ctxtReal75);                       // Z = p / y
+    divComplexComplex(&p, &z, &rx, &ctxtReal75);                                      // X = p / z
+    divComplexComplex(&p, &x, &ry, &ctxtReal75);                                      // Y = p / x
+    divComplexComplex(&p, &y, &rz, &ctxtReal75);                                      // Z = p / y
     if(!elecResultsOk(results, 3)) {                                                  // abort clean: nothing written, stack intact
       return;
     }
@@ -214,11 +214,11 @@
     elecGetXYZ(&a2, &a1, &a0);                                                        // X = A2 (negative), Y = A1 (positive), Z = A0 (zero) sequence
     elecSetAOperators(&aOp, &aaOp, &ctxtReal75);
     elecAddThreeComplex(&a0, &a1, &a2, &va, &ctxtReal75);                             // Va = A0 + A1 + A2
-    mulComplexComplex(CPLX(aaOp), CPLX(a1), CPLX(vb), &ctxtReal75);                   // Vb = A0 + a^2*A1 + a*A2
-    mulComplexComplex(CPLX(aOp),  CPLX(a2), CPLX(t),  &ctxtReal75);
+    mulComplexComplex(&aaOp, &a1, &vb, &ctxtReal75);                                  // Vb = A0 + a^2*A1 + a*A2
+    mulComplexComplex(&aOp,  &a2, &t,  &ctxtReal75);
     elecAddThreeComplex(&a0, &vb, &t, &vb, &ctxtReal75);
-    mulComplexComplex(CPLX(aOp),  CPLX(a1), CPLX(vc), &ctxtReal75);                   // Vc = A0 + a*A1 + a^2*A2
-    mulComplexComplex(CPLX(aaOp), CPLX(a2), CPLX(t),  &ctxtReal75);
+    mulComplexComplex(&aOp,  &a1, &vc, &ctxtReal75);                                  // Vc = A0 + a*A1 + a^2*A2
+    mulComplexComplex(&aaOp, &a2, &t,  &ctxtReal75);
     elecAddThreeComplex(&a0, &vc, &t, &vc, &ctxtReal75);
     if(!elecResultsOk(results, 3)) {                                                  // abort clean: nothing written, stack intact
       return;
@@ -243,13 +243,13 @@
     elecAddThreeComplex(&va, &vb, &vc, &s0, &ctxtReal75);                            // A0 = (Va + Vb + Vc) / 3
     realDivide(&s0.Real, const_3, &s0.Real, &ctxtReal75);
     realDivide(&s0.Imag, const_3, &s0.Imag, &ctxtReal75);
-    mulComplexComplex(CPLX(aOp),  CPLX(vb), CPLX(s1), &ctxtReal75);                   // A1 = (Va + a*Vb + a^2*Vc) / 3
-    mulComplexComplex(CPLX(aaOp), CPLX(vc), CPLX(t),  &ctxtReal75);
+    mulComplexComplex(&aOp,  &vb, &s1, &ctxtReal75);                                  // A1 = (Va + a*Vb + a^2*Vc) / 3
+    mulComplexComplex(&aaOp, &vc, &t,  &ctxtReal75);
     elecAddThreeComplex(&va, &s1, &t, &s1, &ctxtReal75);
     realDivide(&s1.Real, const_3, &s1.Real, &ctxtReal75);
     realDivide(&s1.Imag, const_3, &s1.Imag, &ctxtReal75);
-    mulComplexComplex(CPLX(aaOp), CPLX(vb), CPLX(s2), &ctxtReal75);                   // A2 = (Va + a^2*Vb + a*Vc) / 3
-    mulComplexComplex(CPLX(aOp),  CPLX(vc), CPLX(t),  &ctxtReal75);
+    mulComplexComplex(&aaOp, &vb, &s2, &ctxtReal75);                                  // A2 = (Va + a^2*Vb + a*Vc) / 3
+    mulComplexComplex(&aOp,  &vc, &t,  &ctxtReal75);
     elecAddThreeComplex(&va, &s2, &t, &s2, &ctxtReal75);
     realDivide(&s2.Real, const_3, &s2.Real, &ctxtReal75);
     realDivide(&s2.Imag, const_3, &s2.Imag, &ctxtReal75);
@@ -272,10 +272,10 @@
       fnSwapX(regist);                                                               // bring target into X for the X-only operations below
     }
     {
-      real_t zReal, zImag;
+      cplx_t z;
       if(getRegisterDataType(REGISTER_X) != dtComplex34) {
-        if(getRegisterAsComplex(REGISTER_X, &zReal, &zImag)) {
-          convertComplexToResultRegister(&zReal, &zImag, REGISTER_X);                // promote a real register to complex (rectangular); on read failure leave X unchanged
+        if(getRegisterAsComplex(REGISTER_X, &z)) {
+          convertComplexToResultRegister(&z, REGISTER_X);                            // promote a real register to complex (rectangular); on read failure leave X unchanged
         }
       }
       else if(getComplexRegisterPolarMode(REGISTER_X) != amPolar) {
@@ -291,20 +291,20 @@
   }
 
   static void elecGetTriple(calcRegister_t base, cplx_t *r1, cplx_t *r2, cplx_t *r3) {  // read three consecutive named registers as complex real_t values
-    getRegisterAsComplex(base,     CPLX(*r1));
-    getRegisterAsComplex(base + 1, CPLX(*r2));
-    getRegisterAsComplex(base + 2, CPLX(*r3));
+    getRegisterAsComplex(base,     r1);
+    getRegisterAsComplex(base + 1, r2);
+    getRegisterAsComplex(base + 2, r3);
   }
 
   static void elecStoreTriple(calcRegister_t base, const cplx_t *r1, const cplx_t *r2, const cplx_t *r3) {  // place phase1,phase2,phase3 as stack X,Y,Z then copy to base..base+2. The first placement honours the incoming FLAG_ASLIFT (overwrite X when clear, push when set); the remaining placements always push. The register copy is unconditional, mirroring fn3Sto
     liftStack();
-    convertComplexToResultRegister(CPLX(*r3), REGISTER_X);                            // phase 3 (deepest) into X
+    convertComplexToResultRegister(r3, REGISTER_X);                                   // phase 3 (deepest) into X
     setSystemFlag(FLAG_ASLIFT);
     liftStack();
-    convertComplexToResultRegister(CPLX(*r2), REGISTER_X);                            // phase 2 into X, phase 3 rolls to Y
+    convertComplexToResultRegister(r2, REGISTER_X);                                   // phase 2 into X, phase 3 rolls to Y
     setSystemFlag(FLAG_ASLIFT);
     liftStack();
-    convertComplexToResultRegister(CPLX(*r1), REGISTER_X);                            // phase 1 into X, phase 2 -> Y, phase 3 -> Z
+    convertComplexToResultRegister(r1, REGISTER_X);                                   // phase 1 into X, phase 2 -> Y, phase 3 -> Z
     convertComplexRegisterToRealIfZeroImag(REGISTER_X);
     convertComplexRegisterToRealIfZeroImag(REGISTER_Y);
     convertComplexRegisterToRealIfZeroImag(REGISTER_Z);
@@ -337,9 +337,9 @@
     }
     elecGetTriple(TripleRegV1_90, &v1, &v2, &v3);                                     // V1..V3
     elecGetTriple(TripleRegI1_93, &i1, &i2, &i3);                                     // I1..I3
-    divComplexComplex(CPLX(v1), CPLX(i1), CPLX(z1), &ctxtReal75);                     // Z1 = V1 / I1
-    divComplexComplex(CPLX(v2), CPLX(i2), CPLX(z2), &ctxtReal75);                     // Z2 = V2 / I2
-    divComplexComplex(CPLX(v3), CPLX(i3), CPLX(z3), &ctxtReal75);                     // Z3 = V3 / I3
+    divComplexComplex(&v1, &i1, &z1, &ctxtReal75);                                    // Z1 = V1 / I1
+    divComplexComplex(&v2, &i2, &z2, &ctxtReal75);                                    // Z2 = V2 / I2
+    divComplexComplex(&v3, &i3, &z3, &ctxtReal75);                                    // Z3 = V3 / I3
     if(!elecResultsOk(results, 3)) {                                                  // abort clean: nothing written, stack and registers intact
       return;
     }
@@ -358,9 +358,9 @@
     }
     elecGetTriple(TripleRegI1_93, &i1, &i2, &i3);                                     // I1..I3
     elecGetTriple(TripleRegZ1_96, &z1, &z2, &z3);                                     // Z1..Z3
-    mulComplexComplex(CPLX(i1), CPLX(z1), CPLX(v1), &ctxtReal39);                     // V1 = I1 * Z1
-    mulComplexComplex(CPLX(i2), CPLX(z2), CPLX(v2), &ctxtReal39);                     // V2 = I2 * Z2
-    mulComplexComplex(CPLX(i3), CPLX(z3), CPLX(v3), &ctxtReal39);                     // V3 = I3 * Z3
+    mulComplexComplex(&i1, &z1, &v1, &ctxtReal39);                                    // V1 = I1 * Z1
+    mulComplexComplex(&i2, &z2, &v2, &ctxtReal39);                                    // V2 = I2 * Z2
+    mulComplexComplex(&i3, &z3, &v3, &ctxtReal39);                                    // V3 = I3 * Z3
     if(!elecResultsOk(results, 3)) {                                                  // abort clean: nothing written, stack and registers intact
       return;
     }
@@ -379,9 +379,9 @@
     }
     elecGetTriple(TripleRegV1_90, &v1, &v2, &v3);                                     // V1..V3
     elecGetTriple(TripleRegZ1_96, &z1, &z2, &z3);                                     // Z1..Z3
-    divComplexComplex(CPLX(v1), CPLX(z1), CPLX(i1), &ctxtReal75);                     // I1 = V1 / Z1
-    divComplexComplex(CPLX(v2), CPLX(z2), CPLX(i2), &ctxtReal75);                     // I2 = V2 / Z2
-    divComplexComplex(CPLX(v3), CPLX(z3), CPLX(i3), &ctxtReal75);                     // I3 = V3 / Z3
+    divComplexComplex(&v1, &z1, &i1, &ctxtReal75);                                    // I1 = V1 / Z1
+    divComplexComplex(&v2, &z2, &i2, &ctxtReal75);                                    // I2 = V2 / Z2
+    divComplexComplex(&v3, &z3, &i3, &ctxtReal75);                                    // I3 = V3 / Z3
     if(!elecResultsOk(results, 3)) {                                                  // abort clean: nothing written, stack and registers intact
       return;
     }
@@ -407,24 +407,24 @@
     if(elecInputIsComplex(inRegs, 1)) {                                                // complex input declares complex intent: latch CPXRES on
       setSystemFlag(FLAG_CPXRES);
     }
-    getRegisterAsComplex(REGISTER_X, CPLX(x));                                        // x = source phasor
+    getRegisterAsComplex(REGISTER_X, &x);                                             // x = source phasor
     elecSetAOperators(&aOp, &aaOp, &ctxtReal39);                                      // a = 1 angle 120deg ; a^2 = 1 angle 240deg
-    mulComplexComplex(CPLX(aOp),  CPLX(x), CPLX(ry), &ctxtReal39);                    // a*x   -> Y
-    mulComplexComplex(CPLX(aaOp), CPLX(x), CPLX(rx), &ctxtReal39);                    // a^2*x -> X
+    mulComplexComplex(&aOp,  &x, &ry, &ctxtReal39);                                   // a*x   -> Y
+    mulComplexComplex(&aaOp, &x, &rx, &ctxtReal39);                                   // a^2*x -> X
     if(!elecResultsOk(results, 3)) {                                                  // abort clean: nothing written, stack intact
       return;
     }
     saveForUndo();                                                                     // commit point: disturb the stack only past the gate
     fnDrop(NOPARAM);                                                                  // consume the input so the set is built onto the stack below it
-    convertComplexToResultRegister(CPLX(x), REGISTER_L);                              // L = original x (last x)
+    convertComplexToResultRegister(&x, REGISTER_L);                                   // L = original x (last x)
     liftStack();
-    convertComplexToResultRegister(CPLX(x), REGISTER_X);                              // x is the base of the set
+    convertComplexToResultRegister(&x, REGISTER_X);                                   // x is the base of the set
     setSystemFlag(FLAG_ASLIFT);
     liftStack();
-    convertComplexToResultRegister(CPLX(ry), REGISTER_X);                             // a*x into X, x rolls to Y
+    convertComplexToResultRegister(&ry, REGISTER_X);                                  // a*x into X, x rolls to Y
     setSystemFlag(FLAG_ASLIFT);
     liftStack();
-    convertComplexToResultRegister(CPLX(rx), REGISTER_X);                             // a^2*x into X, a*x rolls to Y, x rolls to Z
+    convertComplexToResultRegister(&rx, REGISTER_X);                                  // a^2*x into X, a*x rolls to Y, x rolls to Z
     convertComplexRegisterToRealIfZeroImag(REGISTER_X);
     convertComplexRegisterToRealIfZeroImag(REGISTER_Y);
     convertComplexRegisterToRealIfZeroImag(REGISTER_Z);

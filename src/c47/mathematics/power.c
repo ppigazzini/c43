@@ -259,7 +259,7 @@ static void powReal(void) {
   if(realCompareEqual(&x, const_1on2) && realIsNegative(&y) && !realIsZero(&y) && !realIsInfinite(&y) && getFlag(FLAG_CPXRES)) {   // (-y)^(1/2) is 0 + i√y, as √ gives it
     realSetPositiveSign(&y);
     realSquareRoot(&y, &y, &ctxtReal39);
-    convertComplexToResultRegister(const_0, &y, REGISTER_X);
+    convertComplexPartsToResultRegister(const_0, &y, REGISTER_X);
     return;
   }
 
@@ -351,17 +351,15 @@ finish:
  * getInfiniteComplexAngle() reports, so phi.x is representable only when it lands on one too. Returns false when it does
  * not, the exponent being infinite or the product fractional, leaving the caller to return an infinity of no angle.
  */
-static bool_t setInfiniteComplexPower(const real_t *yReal, const real_t *yImag, const real_t *xReal, int32_t exponentModulo8, real_t *rReal, real_t *rImag, realContext_t *realContext) {
-  real_t re, im, sector, residue;
+static bool_t setInfiniteComplexPower(const cplx_t *y, const real_t *xReal, int32_t exponentModulo8, cplx_t *r, realContext_t *realContext) {
+  real_t sector, residue;
   const real_t *exponent = xReal;
 
   if(realIsInfinite(xReal)) {                            // phi.x is then unbounded, and WP34S_Mod() of it is a NaN
     return false;
   }
 
-  realCopy(yReal, &re);                                  // getInfiniteComplexAngle() takes non-const operands
-  realCopy(yImag, &im);
-  int32ToReal(getInfiniteComplexAngle(&re, &im), &sector);
+  int32ToReal(getInfiniteComplexAngle(y), &sector);
   if(exponentModulo8 >= 0) {                             // a long integer exponent above 75 digits comes rounded in xReal
     int32ToReal(exponentModulo8, &residue);
     exponent = &residue;
@@ -375,7 +373,7 @@ static bool_t setInfiniteComplexPower(const real_t *yReal, const real_t *yImag, 
   if(!realIsAnInteger(&sector)) {
     return false;
   }
-  setInfiniteComplexAngle(realToInt32C47(&sector, NULL), rReal, rImag);
+  setInfiniteComplexAngle(realToInt32C47(&sector, NULL), r);
   return true;
 }
 
@@ -383,33 +381,32 @@ static bool_t setInfiniteComplexPower(const real_t *yReal, const real_t *yImag, 
 /********************************************//**
  * \brief Computes the principal logarithm of a finite nonzero complex base
  *
- * \param[in] real real component of the base
- * \param[in] imag imaginary component of the base
+ * \param[in] z the base
  * \param[out] lnReal logarithm of the magnitude
  * \param[out] lnImag phase in radians
  * \param[in] realContext working context
  * \return void
  ***********************************************/
-static void lnPowerComplex(const real_t *real, const real_t *imag, real_t *lnReal, real_t *lnImag, realContext_t *realContext) {
+static void lnPowerComplex(const cplx_t *z, real_t *lnReal, real_t *lnImag, realContext_t *realContext) {
   REAL_T_PTR(delta, 75);
   REAL_T_PTR(sum, 75);
 
-  realMultiply(real, real, lnReal, realContext);
-  realFMA(imag, imag, lnReal, lnReal, realContext);
+  realMultiply(&z->Real, &z->Real, lnReal, realContext);
+  realFMA(&z->Imag, &z->Imag, lnReal, lnReal, realContext);
   realSquareRoot(lnReal, lnReal, realContext);
-  C47_WP34S_Atan2(imag, real, lnImag, realContext);
+  C47_WP34S_Atan2(&z->Imag, &z->Real, lnImag, realContext);
 
   if(realContext->digits == 75 && realCompareGreaterThan(lnReal, const_1on2) && realCompareLessThan(lnReal, const_2)) {
-    if(realCompareAbsLessThan(real, imag)) {
-      realSubtract(imag, const_1, delta, realContext);
-      realAdd(imag, const_1, sum, realContext);
+    if(realCompareAbsLessThan(&z->Real, &z->Imag)) {
+      realSubtract(&z->Imag, const_1, delta, realContext);
+      realAdd(&z->Imag, const_1, sum, realContext);
       realMultiply(delta, sum, delta, realContext);
-      realFMA(real, real, delta, delta, realContext);
+      realFMA(&z->Real, &z->Real, delta, delta, realContext);
     } else {
-      realSubtract(real, const_1, delta, realContext);
-      realAdd(real, const_1, sum, realContext);
+      realSubtract(&z->Real, const_1, delta, realContext);
+      realAdd(&z->Real, const_1, sum, realContext);
       realMultiply(delta, sum, delta, realContext);
-      realFMA(imag, imag, delta, delta, realContext);
+      realFMA(&z->Imag, &z->Imag, delta, delta, realContext);
     }
     WP34S_Ln1P(delta, lnReal, realContext);
     realMultiply(lnReal, const_1on2, lnReal, realContext);
@@ -444,51 +441,51 @@ static void reducePowerExponent(const real_t *exponent, const real_t *period, in
 /*
  * Calculate y^x for complex numbers.
  */
-static uint8_t powerComplexWithResidue(const real_t *yReal, const real_t *yImag, const real_t *xReal, const real_t *xImag, real_t *rReal, real_t *rImag, realContext_t *realContext, int32_t exponentModulo8) {
+static uint8_t powerComplexWithResidue(const cplx_t *y, const cplx_t *x, cplx_t *r, realContext_t *realContext, int32_t exponentModulo8) {
   uint8_t errorCode = ERROR_NONE;
 
-  if(realIsInfinite(yReal) || realIsInfinite(yImag)) {   // the base has an infinite component
-    if(realIsNaN(xReal) || realIsNaN(xImag)) {           // inf ^ NaN is NaN
-      realSetNaN(rReal);
-      realSetNaN(rImag);
+  if(realIsInfinite(&y->Real) || realIsInfinite(&y->Imag)) {  // the base has an infinite component
+    if(realIsNaN(&x->Real) || realIsNaN(&x->Imag)) {     // inf ^ NaN is NaN
+      realSetNaN(&r->Real);
+      realSetNaN(&r->Imag);
     }
-    else if(realIsZero(xReal) && realIsZero(xImag)) {    // inf ^ 0 is indeterminate
-      realSetNaN(rReal);
-      realSetNaN(rImag);
+    else if(realIsZero(&x->Real) && realIsZero(&x->Imag)) {  // inf ^ 0 is indeterminate
+      realSetNaN(&r->Real);
+      realSetNaN(&r->Imag);
     }
-    else if(realIsZero(xReal)) {                         // Re(exponent) == 0 (pure imaginary) is indeterminate
-      realSetNaN(rReal);
-      realSetNaN(rImag);
+    else if(realIsZero(&x->Real)) {                      // Re(exponent) == 0 (pure imaginary) is indeterminate
+      realSetNaN(&r->Real);
+      realSetNaN(&r->Imag);
     }
-    else if(realIsNegative(xReal)) {                     // Re(exponent) < 0 ==> modulus collapses to 0, where the angle no longer counts
-      realSetZero(rReal);
-      realSetZero(rImag);
+    else if(realIsNegative(&x->Real)) {                  // Re(exponent) < 0 ==> modulus collapses to 0, where the angle no longer counts
+      realSetZero(&r->Real);
+      realSetZero(&r->Imag);
     }
     else {                                               // Re(exponent) > 0 ==> infinite modulus
       bool_t onSector = false;
 
-      if(realIsZero(xImag)) {                            // Im(exponent) != 0 adds Im(x).ln r to the argument, leaving it unbounded
-        onSector = setInfiniteComplexPower(yReal, yImag, xReal, exponentModulo8, rReal, rImag, realContext);
+      if(realIsZero(&x->Imag)) {                         // Im(exponent) != 0 adds Im(x).ln r to the argument, leaving it unbounded
+        onSector = setInfiniteComplexPower(y, &x->Real, exponentModulo8, r, realContext);
       }
       if(!onSector) {
-        realSetPlusInfinity(rReal);
-        realSetPlusInfinity(rImag);
+        realSetPlusInfinity(&r->Real);
+        realSetPlusInfinity(&r->Imag);
       }
     }
   }
-  else if(realIsZero(yReal) && realIsZero(yImag)) {
-    if(realIsNaN(xReal) || realIsNaN(xImag) || realIsZero(xReal)) {
-      realSetNaN(rReal);
-      realSetNaN(rImag);
+  else if(realIsZero(&y->Real) && realIsZero(&y->Imag)) {
+    if(realIsNaN(&x->Real) || realIsNaN(&x->Imag) || realIsZero(&x->Real)) {
+      realSetNaN(&r->Real);
+      realSetNaN(&r->Imag);
     }
     else {
-      realSetZero(rReal);
-      realSetZero(rImag);
+      realSetZero(&r->Real);
+      realSetZero(&r->Imag);
     }
   }
-  else if(realCompareEqual(xReal, const_1) && realIsZero(xImag) && !realIsNaN(yReal) && !realIsNaN(yImag)) {
-    realCopy(yReal, rReal);
-    realCopy(yImag, rImag);
+  else if(realCompareEqual(&x->Real, const_1) && realIsZero(&x->Imag) && !realIsNaN(&y->Real) && !realIsNaN(&y->Imag)) {
+    realCopy(&y->Real, &r->Real);
+    realCopy(&y->Imag, &r->Imag);
   }
   else {
     real_t theta;
@@ -501,17 +498,17 @@ static uint8_t powerComplexWithResidue(const real_t *yReal, const real_t *yImag,
     // EXP [ (Xr.LN r) * (-theta Xi)  +   i.(Xi.LN r + (theta . Xr)) ]  [5]
 
 
-    lnPowerComplex(yReal, yImag, rReal, &theta, realContext);
+    lnPowerComplex(y, &r->Real, &theta, realContext);
 
-    realMultiply(rReal, xImag, rImag, realContext);                 //rImag = Xi.LN r
+    realMultiply(&r->Real, &x->Imag, &r->Imag, realContext);        //rImag = Xi.LN r
 
     real_t xR;
     int8_t md;
     bool_t doZeroingReal = false;
     bool_t doZeroingImag = false;
-    if(realCompareAbsEqual(yReal, yImag)) {
-      reducePowerExponent(xReal, const_8, exponentModulo8, &xR, realContext);        // {See [5], if yR=yI then we have theta = pi/4 exact, then we can do a Xr remainder by 8}
-      if(realIsZero(xImag) && realIsAnInteger(&xR)) {              // only compute md when exponent is integer
+    if(realCompareAbsEqual(&y->Real, &y->Imag)) {
+      reducePowerExponent(&x->Real, const_8, exponentModulo8, &xR, realContext);     // {See [5], if yR=yI then we have theta = pi/4 exact, then we can do a Xr remainder by 8}
+      if(realIsZero(&x->Imag) && realIsAnInteger(&xR)) {           // only compute md when exponent is integer
         md = realToInt32C47(&xR, NULL);
         if(md % 4 == 0) {
           doZeroingImag = true;
@@ -521,9 +518,9 @@ static uint8_t powerComplexWithResidue(const real_t *yReal, const real_t *yImag,
         }
       }
     }
-    else if(realIsZero(yReal)) {
-      reducePowerExponent(xReal, const_4, exponentModulo8, &xR, realContext);        // {See [5], if yR=0 then we have theta = pi/2 exact, then we can do a Xr remainder by 4}
-      if(realIsZero(xImag) && realIsAnInteger(&xR)) {              // only compute md when exponent is integer
+    else if(realIsZero(&y->Real)) {
+      reducePowerExponent(&x->Real, const_4, exponentModulo8, &xR, realContext);     // {See [5], if yR=0 then we have theta = pi/2 exact, then we can do a Xr remainder by 4}
+      if(realIsZero(&x->Imag) && realIsAnInteger(&xR)) {           // only compute md when exponent is integer
         md = realToInt32C47(&xR, NULL);
         if(md % 2 == 0) {
           doZeroingImag = true;
@@ -533,35 +530,35 @@ static uint8_t powerComplexWithResidue(const real_t *yReal, const real_t *yImag,
         }
       }
     }
-    else if(realIsZero(yImag) && realIsNegative(yReal)) {
-      reducePowerExponent(xReal, const_2, exponentModulo8, &xR, realContext);
-      if(realIsZero(xImag) && realIsAnInteger(&xR)) {
+    else if(realIsZero(&y->Imag) && realIsNegative(&y->Real)) {
+      reducePowerExponent(&x->Real, const_2, exponentModulo8, &xR, realContext);
+      if(realIsZero(&x->Imag) && realIsAnInteger(&xR)) {
         doZeroingImag = true;
       }
     }
     else {
-      realCopy(xReal, &xR);
+      realCopy(&x->Real, &xR);
     }
 
-    realFMA(&theta, &xR, rImag, rImag, realContext);                //rImag = Xi.LN r  +  theta . Xr  ===> this theta.Xt is the coefficient of r.e^i.COEF, hence the angle and therefore we can get the remainder after dividing by number of revolutions.
+    realFMA(&theta, &xR, &r->Imag, &r->Imag, realContext);          //rImag = Xi.LN r  +  theta . Xr  ===> this theta.Xt is the coefficient of r.e^i.COEF, hence the angle and therefore we can get the remainder after dividing by number of revolutions.
     realChangeSign(&theta);
 
-    realMultiply(rReal, xReal, rReal, realContext);                 //rReal = Xr.LN r
-    realFMA(&theta, xImag, rReal, rReal, realContext);              //rReal = Xr.LN r  *  -theta . Xi
+    realMultiply(&r->Real, &x->Real, &r->Real, realContext);        //rReal = Xr.LN r
+    realFMA(&theta, &x->Imag, &r->Real, &r->Real, realContext);     //rReal = Xr.LN r  *  -theta . Xi
 
-    realExp(rReal, &tmp, realContext);
-    realPolarToRectangular(const_1, rImag, rReal, rImag, realContext);
+    realExp(&r->Real, &tmp, realContext);
+    realPolarToRectangular(const_1, &r->Imag, r, realContext);
     if(doZeroingImag) {
-      realSetZero(rImag);
+      realSetZero(&r->Imag);
     }
     else {
-      realMultiply(&tmp, rImag, rImag, realContext);
+      realMultiply(&tmp, &r->Imag, &r->Imag, realContext);
     }
     if(doZeroingReal) {
-      realSetZero(rReal);
+      realSetZero(&r->Real);
     }
     else {
-      realMultiply(&tmp, rReal, rReal, realContext);
+      realMultiply(&tmp, &r->Real, &r->Real, realContext);
     }
   }
 
@@ -569,8 +566,8 @@ static uint8_t powerComplexWithResidue(const real_t *yReal, const real_t *yImag,
 }
 
 
-uint8_t PowerComplex(const real_t *yReal, const real_t *yImag, const real_t *xReal, const real_t *xImag, real_t *rReal, real_t *rImag, realContext_t *realContext) {
-  return powerComplexWithResidue(yReal, yImag, xReal, xImag, rReal, rImag, realContext, -1);
+uint8_t PowerComplex(const cplx_t *y, const cplx_t *x, cplx_t *r, realContext_t *realContext) {
+  return powerComplexWithResidue(y, x, r, realContext, -1);
 }
 
 
@@ -600,13 +597,13 @@ static int32_t registerLongIntegerModulo8(calcRegister_t regist) {
  * \return void
  ***********************************************/
 static void powCplx(void) {
-  real_t yReal, yImag, xReal, xImag, rReal, rImag;
+  cplx_t y, x, r;
 
-  if(!getRegisterAsComplex(REGISTER_Y, &yReal, &yImag) || !getRegisterAsComplex(REGISTER_X, &xReal, &xImag)) {
+  if(!getRegisterAsComplex(REGISTER_Y, &y) || !getRegisterAsComplex(REGISTER_X, &x)) {
     return;
   }
 
-  uint8_t errorCode = powerComplexWithResidue(&yReal, &yImag, &xReal, &xImag, &rReal, &rImag, &ctxtReal75, registerLongIntegerModulo8(REGISTER_X));
+  uint8_t errorCode = powerComplexWithResidue(&y, &x, &r, &ctxtReal75, registerLongIntegerModulo8(REGISTER_X));
 
   if(errorCode != ERROR_NONE) {
     displayCalcErrorMessage(errorCode, ERR_REGISTER_LINE);
@@ -617,7 +614,7 @@ static void powCplx(void) {
     #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
   }
   else {
-    convertComplexToResultRegister(&rReal, &rImag, REGISTER_X);
+    convertComplexToResultRegister(&r, REGISTER_X);
   }
 }
 

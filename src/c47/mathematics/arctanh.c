@@ -8,68 +8,69 @@
 #include "c47.h"
 
 static void arctanhCplx(void) {
-  real_t a, aAbs, b, denominator, numerator, temp;
+  real_t aAbs, denominator, numerator, temp;
+  cplx_t x;
 
-  if(!getRegisterAsComplex(REGISTER_X, &a, &b)) {
+  if(!getRegisterAsComplex(REGISTER_X, &x)) {
     return;
   }
 
-  if(realIsNaN(&a) || realIsNaN(&b)) {
+  if(realIsNaN(&x.Real) || realIsNaN(&x.Imag)) {
     realSetNaN(&numerator);
     realSetNaN(&denominator);
-    convertComplexToResultRegister(&numerator, &denominator, REGISTER_X);
+    convertComplexPartsToResultRegister(&numerator, &denominator, REGISTER_X);
     return;
   }
 
-  if(realIsInfinite(&a) || realIsInfinite(&b)) {
+  if(realIsInfinite(&x.Real) || realIsInfinite(&x.Imag)) {
     realSetZero(&numerator);
-    if(realIsNegative(&a)) {
+    if(realIsNegative(&x.Real)) {
       realSetNegativeSign(&numerator);
     }
     realCopy(const39_piOn2, &denominator);
-    if(realIsNegative(&b)) {
+    if(realIsNegative(&x.Imag)) {
       realSetNegativeSign(&denominator);
     }
-    convertComplexToResultRegister(&numerator, &denominator, REGISTER_X);
+    convertComplexPartsToResultRegister(&numerator, &denominator, REGISTER_X);
     return;
   }
 
-  if(realIsZero(&b) && realCompareAbsEqual(&a, const_1)) {
-    realCopy(realIsNegative(&a) ? const_minusInfinity : const_plusInfinity, &numerator);
-    realCopy(&b, &denominator);
-    convertComplexToResultRegister(&numerator, &denominator, REGISTER_X);
+  if(realIsZero(&x.Imag) && realCompareAbsEqual(&x.Real, const_1)) {
+    realCopy(realIsNegative(&x.Real) ? const_minusInfinity : const_plusInfinity, &numerator);
+    realCopy(&x.Imag, &denominator);
+    convertComplexPartsToResultRegister(&numerator, &denominator, REGISTER_X);
     return;
   }
 
   // Re(atanh(a+bi)) = sign(a)/4 * ln(1 + 4|a|/((1-|a|)²+b²)).
-  realCopyAbs(&a, &aAbs);
-  if(realIsZero(&a)) {
-    realCopy(&a, &numerator);
+  realCopyAbs(&x.Real, &aAbs);
+  if(realIsZero(&x.Real)) {
+    realCopy(&x.Real, &numerator);
   } else {
     realSubtract(const_1, &aAbs, &denominator, &ctxtReal39);
     realMultiply(&denominator, &denominator, &denominator, &ctxtReal39);
-    realFMA(&b, &b, &denominator, &denominator, &ctxtReal39);
+    realFMA(&x.Imag, &x.Imag, &denominator, &denominator, &ctxtReal39);
     realMultiply(&aAbs, const_4, &numerator, &ctxtReal39);
     realDivide(&numerator, &denominator, &numerator, &ctxtReal39);
     WP34S_Ln1P(&numerator, &numerator, &ctxtReal39);
     realMultiply(&numerator, const_1on2, &numerator, &ctxtReal39);
     realMultiply(&numerator, const_1on2, &numerator, &ctxtReal39);
-    if(realIsNegative(&a)) {
+    if(realIsNegative(&x.Real)) {
       realSetNegativeSign(&numerator);
     }
   }
 
   // Im(atanh(a+bi)) = atan2(2b, (1-a)(1+a)-b²)/2.
-  realSubtract(const_1, &a, &denominator, &ctxtReal39);
-  realAdd(const_1, &a, &temp, &ctxtReal39);
+  realSubtract(const_1, &x.Real, &denominator, &ctxtReal39);
+  realAdd(const_1, &x.Real, &temp, &ctxtReal39);
   realMultiply(&denominator, &temp, &denominator, &ctxtReal39);
-  realMinus(&b, &temp, &ctxtReal39);
-  realFMA(&temp, &b, &denominator, &denominator, &ctxtReal39);
-  realMultiply(&b, const_2, &temp, &ctxtReal39);
+  realMinus(&x.Imag, &temp, &ctxtReal39);
+  realFMA(&temp, &x.Imag, &denominator, &denominator, &ctxtReal39);
+  realMultiply(&x.Imag, const_2, &temp, &ctxtReal39);
   C47_WP34S_Atan2(&temp, &denominator, &denominator, &ctxtReal39);
   realMultiply(&denominator, const_1on2, &denominator, &ctxtReal39);
 
-  convertComplexToResultRegister(&numerator, &denominator, REGISTER_X);
+  convertComplexPartsToResultRegister(&numerator, &denominator, REGISTER_X);
 }
 
 

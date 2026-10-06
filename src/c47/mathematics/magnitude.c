@@ -22,10 +22,11 @@ static void magnitudeCxma(void) {
   linkToComplexMatrixRegister(REGISTER_X, &cMat);
   if(realMatrixInit(&rMat, cMat.header.matrixRows, cMat.header.matrixColumns)) {
     for(uint16_t i = 0; i < cMat.header.matrixRows * cMat.header.matrixColumns; ++i) {
-      real_t real, imaginary, magnitude;
-      real34ToReal(VARIABLE_REAL34_DATA(&cMat.matrixElements[i]), &real);
-      real34ToReal(VARIABLE_IMAG34_DATA(&cMat.matrixElements[i]), &imaginary);
-      complexMagnitude(&real, &imaginary, &magnitude, &ctxtReal39);
+      real_t magnitude;
+      cplx_t z;
+      real34ToReal(VARIABLE_REAL34_DATA(&cMat.matrixElements[i]), &z.Real);
+      real34ToReal(VARIABLE_IMAG34_DATA(&cMat.matrixElements[i]), &z.Imag);
+      complexMagnitude(&z, &magnitude, &ctxtReal39);
       roundToSignificantDigits(&magnitude, &magnitude, significantDigits == 0 ? 34 : significantDigits, &ctxtReal39);
       realToReal34(&magnitude, &rMat.matrixElements[i]);
     }
@@ -48,23 +49,24 @@ static void magnitudeReal(void) {
 }
 
 static void magnitudeCplx(void) {
-  real_t a, b, c;
+  real_t c;
+  cplx_t a;
 
-  if(getRegisterAsComplex(REGISTER_X, &a, &b)) {
-    complexMagnitude(&a, &b, &c, &ctxtReal39);
+  if(getRegisterAsComplex(REGISTER_X, &a)) {
+    complexMagnitude(&a, &c, &ctxtReal39);
     convertRealToResultRegister(&c, REGISTER_X, amNone);
   }
 }
 
-// c may be the same variable as a, not as b. The square is formed in c, which needs room for the digits of realContext.
-void complexMagnitude2(const real_t *a, const real_t *b, real_t *c, realContext_t *realContext) {
-  realMultiply(a, a, c, realContext);
-  realFMA(b, b, c, c, realContext);
+// c may be the same variable as a->Real, not as a->Imag. The square is formed in c, which needs room for the digits of realContext.
+void complexMagnitude2(const cplx_t *a, real_t *c, realContext_t *realContext) {
+  realMultiply(&a->Real, &a->Real, c, realContext);
+  realFMA(&a->Imag, &a->Imag, c, c, realContext);
 }
 
 
-void complexMagnitude(const real_t *a, const real_t *b, real_t *c, realContext_t *realContext) {
-  complexMagnitude2(a, b, c, realContext);
+void complexMagnitude(const cplx_t *a, real_t *c, realContext_t *realContext) {
+  complexMagnitude2(a, c, realContext);
   realSquareRoot(c, c, realContext);
 }
 

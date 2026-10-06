@@ -121,53 +121,51 @@ static void tenPowReal(void) {
 
 
 void intPowCplx(void (*powf)(const real_t *x, real_t *res, realContext_t *realContext), const real_t *lnBase) {
-  REAL_T_PTR(a, 75);
-  REAL_T_PTR(b, 75);
+  cplx_t x;
   REAL_T_PTR(factor, 39);
 
-  if(!getRegisterAsComplex(REGISTER_X, a, b)) {
+  if(!getRegisterAsComplex(REGISTER_X, &x)) {
     return;
   }
 
-  if(realIsZero(b)) {
-    (*powf)(a, a, &ctxtReal39);
-    realSetZero(b);
-    convertComplexToResultRegister(a, b, REGISTER_X);
+  if(realIsZero(&x.Imag)) {
+    (*powf)(&x.Real, &x.Real, &ctxtReal39);
+    realSetZero(&x.Imag);
+    convertComplexToResultRegister(&x, REGISTER_X);
     return;
   }
 
-  (*powf)(a, factor, &ctxtReal39);
-  realMultiply(lnBase, b, b, &ctxtReal75);
-  realPolarToRectangular(const_1, b, a, b, &ctxtReal75);
-  realMultiply(factor, a, a, &ctxtReal39);
-  realMultiply(factor, b, b, &ctxtReal39);
+  (*powf)(&x.Real, factor, &ctxtReal39);
+  realMultiply(lnBase, &x.Imag, &x.Imag, &ctxtReal75);
+  realPolarToRectangular(const_1, &x.Imag, &x, &ctxtReal75);
+  realMultiply(factor, &x.Real, &x.Real, &ctxtReal39);
+  realMultiply(factor, &x.Imag, &x.Imag, &ctxtReal39);
 
-  convertComplexToResultRegister(a, b, REGISTER_X);
+  convertComplexToResultRegister(&x, REGISTER_X);
 }
 
 static void tenPowCplx(void) {
-  REAL_T_PTR(a, 75);
-  REAL_T_PTR(b, 75);
+  cplx_t x;
   REAL_T_PTR(factor, 39);
 
-  if(!getRegisterAsComplex(REGISTER_X, a, b)) {
+  if(!getRegisterAsComplex(REGISTER_X, &x)) {
     return;
   }
 
-  if(realIsZero(b)) {
-    realPower10(a, a, &ctxtReal39);
-    realSetZero(b);
-    convertComplexToResultRegister(a, b, REGISTER_X);
+  if(realIsZero(&x.Imag)) {
+    realPower10(&x.Real, &x.Real, &ctxtReal39);
+    realSetZero(&x.Imag);
+    convertComplexToResultRegister(&x, REGISTER_X);
     return;
   }
 
-  realPower10(a, factor, &ctxtReal39);
-  realMultiply(const75_ln10, b, b, &ctxtReal75);
-  realPolarToRectangular(const_1, b, a, b, &ctxtReal75);
-  realMultiply(factor, a, a, &ctxtReal39);
-  realMultiply(factor, b, b, &ctxtReal39);
+  realPower10(&x.Real, factor, &ctxtReal39);
+  realMultiply(const75_ln10, &x.Imag, &x.Imag, &ctxtReal75);
+  realPolarToRectangular(const_1, &x.Imag, &x, &ctxtReal75);
+  realMultiply(factor, &x.Real, &x.Real, &ctxtReal39);
+  realMultiply(factor, &x.Imag, &x.Imag, &ctxtReal39);
 
-  convertComplexToResultRegister(a, b, REGISTER_X);
+  convertComplexToResultRegister(&x, REGISTER_X);
 }
 
 

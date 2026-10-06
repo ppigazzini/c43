@@ -67,58 +67,56 @@ static void correctExactReal34Root(const real_t *operand, const real_t *order, r
  * This function supplies the 75-digit constants needed by the Real34 complex
  * root path and retains the side of a finite nonzero imaginary component.
  *
- * \param[in] real real component of Y
- * \param[in] imag imaginary component of Y
- * \param[out] lnReal logarithm of the magnitude
- * \param[out] lnImag phase in radians
+ * \param[in] y Y
+ * \param[out] ln logarithm of the magnitude in the real part, phase in radians in the imaginary part
  * \param[in] realContext working context
  * \return void
  ***********************************************/
-static void lnXthRootComplex(const real_t *real, const real_t *imag, real_t *lnReal, real_t *lnImag, realContext_t *realContext) {
+static void lnXthRootComplex(const cplx_t *y, cplx_t *ln, realContext_t *realContext) {
   const real_t *pi     = realContext->digits > 51 ? const75_pi     : const39_pi;
   const real_t *piOn2  = realContext->digits > 51 ? const75_piOn2  : const39_piOn2;
   const real_t *piOn4  = realContext->digits > 51 ? const75_piOn4  : const39_piOn4;
   const real_t *pi3On4 = realContext->digits > 51 ? const75_3piOn4 : const39_3piOn4;
 
-  lnComplex(real, imag, lnReal, lnImag, realContext);
-  if(realIsNaN(real) || realIsNaN(imag)) {
+  lnComplex(y, ln, realContext);
+  if(realIsNaN(&y->Real) || realIsNaN(&y->Imag)) {
     return;
   }
 
-  if(realIsInfinite(real)) {
-    if(realIsInfinite(imag)) {
-      realCopy(realIsNegative(real) ? pi3On4 : piOn4, lnImag);
-      if(realIsNegative(imag)) {
-        realSetNegativeSign(lnImag);
+  if(realIsInfinite(&y->Real)) {
+    if(realIsInfinite(&y->Imag)) {
+      realCopy(realIsNegative(&y->Real) ? pi3On4 : piOn4, &ln->Imag);
+      if(realIsNegative(&y->Imag)) {
+        realSetNegativeSign(&ln->Imag);
       }
     }
-    else if(realIsPositive(real)) {
-      realSetZero(lnImag);
-      if(realIsNegative(imag)) {
-        realSetNegativeSign(lnImag);
+    else if(realIsPositive(&y->Real)) {
+      realSetZero(&ln->Imag);
+      if(realIsNegative(&y->Imag)) {
+        realSetNegativeSign(&ln->Imag);
       }
     }
     else {
-      realCopy(pi, lnImag);
-      if(realIsNegative(imag) && !realIsZero(imag)) {
-        realSetNegativeSign(lnImag);
+      realCopy(pi, &ln->Imag);
+      if(realIsNegative(&y->Imag) && !realIsZero(&y->Imag)) {
+        realSetNegativeSign(&ln->Imag);
       }
     }
   }
-  else if(realIsInfinite(imag) || realIsZero(real)) {
-    realCopy(piOn2, lnImag);
-    if(realIsNegative(imag)) {
-      realSetNegativeSign(lnImag);
+  else if(realIsInfinite(&y->Imag) || realIsZero(&y->Real)) {
+    realCopy(piOn2, &ln->Imag);
+    if(realIsNegative(&y->Imag)) {
+      realSetNegativeSign(&ln->Imag);
     }
   }
-  else if(realIsZero(imag)) {
-    if(realIsNegative(real)) {
-      realCopy(pi, lnImag);
+  else if(realIsZero(&y->Imag)) {
+    if(realIsNegative(&y->Real)) {
+      realCopy(pi, &ln->Imag);
     }
     else {
-      realSetZero(lnImag);
-      if(realIsNegative(imag)) {
-        realSetNegativeSign(lnImag);
+      realSetZero(&ln->Imag);
+      if(realIsNegative(&y->Imag)) {
+        realSetNegativeSign(&ln->Imag);
       }
     }
   }
@@ -172,116 +170,116 @@ static bool_t phaseOnAxis(const real_t *phase, const real_t *axis, realContext_t
  * it is not a possible root, e.g. xrooty(-5i, 0.5) = .5th root of (5∠-𝝅/2) = (5∠-𝝅/2)(5∠-𝝅/2) = 25∠-𝝅 with
  * -𝝅 out of the range (-𝝅, 𝝅], so add 2𝝅 which gives 25∠+𝝅 =  -25 and -25^0.5 = 5i ≠ -5i; so not a root.
  * 
- * \return true and r in rReal, rImag; false when no such r exists
+ * \return true with the root in r; false when no such r exists
  ***********************************************/
-static bool_t cpxXthRoot(const real_t *yReal, const real_t *yImag, const real_t *xReal, const real_t *xImag,
-                           real_t *rReal, real_t *rImag, realContext_t *realContext) {
-  real_t x2, lnYReal, lnYImag, lnRReal, lnRImag, k, step;
+static bool_t cpxXthRoot(const cplx_t *y, const cplx_t *x, cplx_t *r, realContext_t *realContext) {
+  real_t x2, k, step;
+  cplx_t lnY, lnR;
   const real_t *pi    = realContext->digits > 51 ? const75_pi    : const39_pi;
   const real_t *piOn2 = realContext->digits > 51 ? const75_piOn2 : const39_piOn2;
   const real_t *pi2   = realContext->digits > 51 ? const75_2pi   : const39_2pi;
   bool_t imWasPositive;
 
-  if(realIsZero(xReal) && realIsZero(xImag)) {                   // r^0 = 1 whatever r is
-    if(realCompareEqual(yReal, const_1) && realIsZero(yImag)) {
-      realSetOne(rReal);
-      realSetZero(rImag);
+  if(realIsZero(&x->Real) && realIsZero(&x->Imag)) {             // r^0 = 1 whatever r is
+    if(realCompareEqual(&y->Real, const_1) && realIsZero(&y->Imag)) {
+      realSetOne(&r->Real);
+      realSetZero(&r->Imag);
       return true;
     }
     return false;
   }
 
-  if(realCompareEqual(xReal, const_1) && realIsZero(xImag) && !realIsNaN(yReal) && !realIsNaN(yImag)) {
-    realCopy(yReal, rReal);
-    realCopy(yImag, rImag);
+  if(realCompareEqual(&x->Real, const_1) && realIsZero(&x->Imag) && !realIsNaN(&y->Real) && !realIsNaN(&y->Imag)) {
+    realCopy(&y->Real, &r->Real);
+    realCopy(&y->Imag, &r->Imag);
     return true;
   }
 
-  if(realIsZero(yReal) && realIsZero(yImag)) {                   // 0^X = 0 needs Re X > 0
-    if(realCompareGreaterThan(xReal, const_0)) {
-      realSetZero(rReal);
-      realSetZero(rImag);
+  if(realIsZero(&y->Real) && realIsZero(&y->Imag)) {             // 0^X = 0 needs Re X > 0
+    if(realCompareGreaterThan(&x->Real, const_0)) {
+      realSetZero(&r->Real);
+      realSetZero(&r->Imag);
       return true;
     }
     return false;
   }
 
-  if(realCompareEqual(xReal, const__1) && realIsZero(xImag) && !realIsNaN(yReal) && !realIsNaN(yImag)) {
-    divRealComplex(const_1, yReal, yImag, rReal, rImag, realContext);
-    if(realIsZero(yImag)) {
-      realSetZero(rImag);
+  if(realCompareEqual(&x->Real, const__1) && realIsZero(&x->Imag) && !realIsNaN(&y->Real) && !realIsNaN(&y->Imag)) {
+    divRealComplex(const_1, y, r, realContext);
+    if(realIsZero(&y->Imag)) {
+      realSetZero(&r->Imag);
     }
     return true;
   }
 
-  if(realCompareAbsEqual(xReal, const_1on2) && realIsZero(xImag) && !realIsSpecial(yReal) && !realIsSpecial(yImag)) {
-    const bool_t positiveHalf = realIsPositive(xReal);
+  if(realCompareAbsEqual(&x->Real, const_1on2) && realIsZero(&x->Imag) && !realIsSpecial(&y->Real) && !realIsSpecial(&y->Imag)) {
+    const bool_t positiveHalf = realIsPositive(&x->Real);
 
-    if(!realCompareGreaterThan(yReal, const_0)
-       && !(realIsZero(yReal) && (positiveHalf ? realCompareGreaterThan(yImag, const_0) : realCompareLessThan(yImag, const_0)))) {
+    if(!realCompareGreaterThan(&y->Real, const_0)
+       && !(realIsZero(&y->Real) && (positiveHalf ? realCompareGreaterThan(&y->Imag, const_0) : realCompareLessThan(&y->Imag, const_0)))) {
       return false;
     }
-    mulComplexComplex(yReal, yImag, yReal, yImag, rReal, rImag, realContext);
+    mulComplexComplex(y, y, r, realContext);
     if(!positiveHalf) {
-      divRealComplex(const_1, rReal, rImag, rReal, rImag, realContext);
+      divRealComplex(const_1, r, r, realContext);
     }
-    if(realIsZero(rReal)) {
-      realSetZero(rReal);
+    if(realIsZero(&r->Real)) {
+      realSetZero(&r->Real);
     }
-    if(realIsZero(rImag)) {
-      realSetZero(rImag);
+    if(realIsZero(&r->Imag)) {
+      realSetZero(&r->Imag);
     }
     return true;
   }
 
-  lnXthRootComplex(yReal, yImag, &lnYReal, &lnYImag, realContext);
-  realMultiply(xReal, xReal, &x2, realContext);
-  realFMA(xImag, xImag, &x2, &x2, realContext);                  // |X|²
+  lnXthRootComplex(y, &lnY, realContext);
+  realMultiply(&x->Real, &x->Real, &x2, realContext);
+  realFMA(&x->Imag, &x->Imag, &x2, &x2, realContext);            // |X|²
 
-  realMultiply(xReal, &lnYImag, &lnRImag, realContext);
-  if(!realIsZero(xImag)) {                                       // a real X would make this 0*inf = NaN for an infinite Y
-    realMultiply(xImag, &lnYReal, &lnRReal, realContext);
-    realSubtract(&lnRImag, &lnRReal, &lnRImag, realContext);
+  realMultiply(&x->Real, &lnY.Imag, &lnR.Imag, realContext);
+  if(!realIsZero(&x->Imag)) {                                    // a real X would make this 0*inf = NaN for an infinite Y
+    realMultiply(&x->Imag, &lnY.Real, &lnR.Real, realContext);
+    realSubtract(&lnR.Imag, &lnR.Real, &lnR.Imag, realContext);
   }
-  realDivide(&lnRImag, &x2, &lnRImag, realContext);              // Im(Log Y / X), branch 0
+  realDivide(&lnR.Imag, &x2, &lnR.Imag, realContext);            // Im(Log Y / X), branch 0
 
-  if(realIsSpecial(&lnRImag)) {
+  if(realIsSpecial(&lnR.Imag)) {
     return false;                                                // Arg r runs off: an infinite Y with a complex X, or NaN in
   }
   realSetZero(&k);
 
-  if(realCompareAbsGreaterThan(&lnRImag, pi)) {                  // branch 0 is out
-    if(realIsZero(xReal)) {
+  if(realCompareAbsGreaterThan(&lnR.Imag, pi)) {                 // branch 0 is out
+    if(realIsZero(&x->Real)) {
       return false;                                              // Im does not depend on k
     }
 
-    realCopyAbs(xReal, &step);
+    realCopyAbs(&x->Real, &step);
     realMultiply(&step, pi2, &step, realContext);
     realDivide(&step, &x2, &step, realContext);                  // k steps for Im
 
     // Steps to bring |Im| back to at most pi.
-    realCopyAbs(&lnRImag, &k);
+    realCopyAbs(&lnR.Imag, &k);
     realSubtract(&k, pi, &k, realContext);
     realDivide(&k, &step, &k, realContext);
     realToIntegralValue(&k, &k, DEC_ROUND_CEILING, realContext); // at least 1
 
-    imWasPositive = realIsPositive(&lnRImag);
+    imWasPositive = realIsPositive(&lnR.Imag);
     if(imWasPositive) {
       realChangeSign(&step);
     }
-    realFMA(&k, &step, &lnRImag, &lnRImag, realContext);
-    if(realCompareAbsGreaterThan(&lnRImag, pi)) {
+    realFMA(&k, &step, &lnR.Imag, &lnR.Imag, realContext);
+    if(realCompareAbsGreaterThan(&lnR.Imag, pi)) {
       return false;                                              // no k gives a valid root
     }
 
-    if(imWasPositive == realIsPositive(xReal)) {
+    if(imWasPositive == realIsPositive(&x->Real)) {
       realChangeSign(&k);
     }
     realMultiply(&k, pi2, &k, realContext);                      // k·2·pi
   }
 
-  if(realIsNegative(&lnRImag) && realIsZero(xImag) && !realIsAnInteger(xReal)) {
-    realCopyAbs(&lnRImag, &step);
+  if(realIsNegative(&lnR.Imag) && realIsZero(&x->Imag) && !realIsAnInteger(&x->Real)) {
+    realCopyAbs(&lnR.Imag, &step);
     realSubtract(pi, &step, &step, realContext);
     realSetPositiveSign(&step);
     if(realIsZero(&step) || step.exponent + step.digits - 1 <= 2 - realContext->digits) {
@@ -289,38 +287,38 @@ static bool_t cpxXthRoot(const real_t *yReal, const real_t *yImag, const real_t 
     }
   }
 
-  realAdd(&lnYImag, &k, &lnRReal, realContext);
-  realMultiply(xImag, &lnRReal, &lnRReal, realContext);
-  realFMA(xReal, &lnYReal, &lnRReal, &lnRReal, realContext);
-  realDivide(&lnRReal, &x2, &lnRReal, realContext);              // Re(Log r)
+  realAdd(&lnY.Imag, &k, &lnR.Real, realContext);
+  realMultiply(&x->Imag, &lnR.Real, &lnR.Real, realContext);
+  realFMA(&x->Real, &lnY.Real, &lnR.Real, &lnR.Real, realContext);
+  realDivide(&lnR.Real, &x2, &lnR.Real, realContext);            // Re(Log r)
 
-  if(realIsInfinite(&lnRReal)) {
-    realPolarToRectangular(realIsPositive(&lnRReal) ? const_plusInfinity : const_0, &lnRImag, rReal, rImag, realContext);
+  if(realIsInfinite(&lnR.Real)) {
+    realPolarToRectangular(realIsPositive(&lnR.Real) ? const_plusInfinity : const_0, &lnR.Imag, r, realContext);
   }
   else {
-    expComplex(&lnRReal, &lnRImag, rReal, rImag, realContext);
+    expComplex(&lnR, r, realContext);
   }
 
-  if(realIsZero(&lnRImag) && realIsZero(rImag)) {
-    realSetZero(rImag);
-    if(realIsNegative(&lnRImag)) {
-      realSetNegativeSign(rImag);
+  if(realIsZero(&lnR.Imag) && realIsZero(&r->Imag)) {
+    realSetZero(&r->Imag);
+    if(realIsNegative(&lnR.Imag)) {
+      realSetNegativeSign(&r->Imag);
     }
   }
-  if(realIsPositive(yReal) && realIsZero(yImag) && realIsZero(xImag) && realIsZero(rImag)) {
-    realSetZero(rImag);
+  if(realIsPositive(&y->Real) && realIsZero(&y->Imag) && realIsZero(&x->Imag) && realIsZero(&r->Imag)) {
+    realSetZero(&r->Imag);
   }
 
   // Remove residue due to going through polar form and back
-  realCopyAbs(&lnRImag, &k);
+  realCopyAbs(&lnR.Imag, &k);
   if(phaseOnAxis(&k, pi, realContext)) {
-    if(realIsNegative(&lnRImag) && !(realIsZero(xImag) && realIsAnInteger(xReal))) {
+    if(realIsNegative(&lnR.Imag) && !(realIsZero(&x->Imag) && realIsAnInteger(&x->Real))) {
       return false;                                              // exp gives Arg r = +pi, so this r is not a root
     }
-    realSetZero(rImag);
+    realSetZero(&r->Imag);
   }
   else if(phaseOnAxis(&k, piOn2, realContext)) {
-    realSetZero(rReal);
+    realSetZero(&r->Real);
   }
 
   return true;
@@ -332,20 +330,20 @@ static bool_t cpxXthRoot(const real_t *yReal, const real_t *yImag, const real_t 
  * \param[in] Expecting a,b,c,d:   Y = a +ib;   X = c +id
  * \return REGISTER Y unchanged. REGISTER X with result of (a+ib) ^ (1/(c+id))
  ***********************************************/
-static void xthRootComplex(const real_t *aa, const real_t *bb, const real_t *cc, const real_t *dd, realContext_t *realContext) {
-  real_t rReal, rImag;
+static void xthRootComplex(const cplx_t *y, const cplx_t *x, realContext_t *realContext) {
+  cplx_t r;
 
   // X = 0 is not tested here: cpxXthRoot does that.
-  if(!getSystemFlag(FLAG_SPCRES) && (realIsNaN(aa) || realIsNaN(bb) || realIsNaN(cc) || realIsNaN(dd))) {
-    convertComplexToResultRegister(const_NaN, const_NaN, REGISTER_X);
+  if(!getSystemFlag(FLAG_SPCRES) && (realIsNaN(&y->Real) || realIsNaN(&y->Imag) || realIsNaN(&x->Real) || realIsNaN(&x->Imag))) {
+    convertComplexPartsToResultRegister(const_NaN, const_NaN, REGISTER_X);
     return;
   }
 
-  if(cpxXthRoot(aa, bb, cc, dd, &rReal, &rImag, realContext)) {
-    if(realIsPositive(aa) && realIsZero(bb) && realIsZero(dd) && realIsZero(&rImag)) {
-      correctExactReal34Root(aa, cc, &rReal);
+  if(cpxXthRoot(y, x, &r, realContext)) {
+    if(realIsPositive(&y->Real) && realIsZero(&y->Imag) && realIsZero(&x->Imag) && realIsZero(&r.Imag)) {
+      correctExactReal34Root(&y->Real, &x->Real, &r.Real);
     }
-    convertComplexToResultRegister(&rReal, &rImag, REGISTER_X);
+    convertComplexToResultRegister(&r, REGISTER_X);
     return;
   }
 
@@ -355,7 +353,7 @@ static void xthRootComplex(const real_t *aa, const real_t *bb, const real_t *cc,
   // asks for an R whose square root is -8, and no complex number has that.
   if(getSystemFlag(FLAG_SPCRES)) {
     if(getRegisterDataType(REGISTER_X) == dtComplex34 || getRegisterDataType(REGISTER_Y) == dtComplex34) {
-      convertComplexToResultRegister(const_NaN, const_NaN, REGISTER_X);
+      convertComplexPartsToResultRegister(const_NaN, const_NaN, REGISTER_X);
     }
     else {
       convertRealToResultRegister(const_NaN, REGISTER_X, amNone);   // real in, real NaN out
@@ -481,7 +479,13 @@ static void xthRootRealWithParity(const real_t *yy, const real_t *xx, realContex
           #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
           return;
         }
-        xthRootComplex(&y, const_0, &x, const_0, &ctxtReal75);
+        cplx_t yc, xc;
+
+        realCopy(&y, &yc.Real);
+        realSetZero(&yc.Imag);
+        realCopy(&x, &xc.Real);
+        realSetZero(&xc.Imag);
+        xthRootComplex(&yc, &xc, &ctxtReal75);
         return;
       }
     }
@@ -716,21 +720,21 @@ static void doXthRootReal(void) {
  * \return void
  ***********************************************/
 static void doXthRootCplx(void) {                       //checked
-  real_t a, b, c, d;
+  cplx_t y, x;
 
-  if(!getRegisterAsComplex(REGISTER_Y, &a, &b) || !getRegisterAsComplex(REGISTER_X, &c, &d)) {
+  if(!getRegisterAsComplex(REGISTER_Y, &y) || !getRegisterAsComplex(REGISTER_X, &x)) {
     return;
   }
 
   // An infinite Y used to answer inf + inf i whatever the direction. That is
   // only right for Arg Y = pi/4; crootComplex now derives the direction from
   // Arg Y like sqrt does. The 0th root of an infinity keeps its own answer.
-  if((realIsInfinite(&a) || realIsInfinite(&b)) && realIsZero(&c) && realIsZero(&d)) {
-    convertComplexToResultRegister(const_NaN, const_NaN, REGISTER_X);
+  if((realIsInfinite(&y.Real) || realIsInfinite(&y.Imag)) && realIsZero(&x.Real) && realIsZero(&x.Imag)) {
+    convertComplexPartsToResultRegister(const_NaN, const_NaN, REGISTER_X);
     return;
   }
 
-  xthRootComplex(&a, &b, &c, &d, &ctxtReal75);
+  xthRootComplex(&y, &x, &ctxtReal75);
 }
 
 /********************************************//**
