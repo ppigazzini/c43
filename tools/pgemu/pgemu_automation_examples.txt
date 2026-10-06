@@ -16,3 +16,32 @@ pgemu tips: what the README does not state. Each one measured 2026-09-27.
 - DM42 without its DMCP image: malloc is the host's, so a stack overrun into heap_4 does not crash. PLOT over INT completes where the DM42 crashed.
 - DM42 engine nesting cap is 2: PLOT over INT over INT gives "Operation aborted". That is the firmware, not pgemu.
 - --choose takes the calculator's backslash: 'PROGRAMS\NAME.p47', the file placed in tools/pgemu/fs/PROGRAMS/.
+
+
+
+
+
+
+Example, from comments in !1830:
+The warning sign is in every report. Its malloc line gives the largest heap block a run asked for. One radian SIN asks for 9648 bytes before dfd11410 and 2860 after. In pgemu both still give the right answer, because the emulated DM42 heap has about 24 kB free: DMCP's own blocks are missing there, since DMCP 3.31 calls its allocator from five places of its own that pgemu never runs. On the calculator there is less room.
+Refusing the big block reproduces the calculator. With --malloc-fail-above 8192, before dfd11410, 1 SIN in RAD gives NaN, and cpxSlv of e^x+1 = 0 from 0 and 1 gives "No root found", as on the DM42. The report names the caller of the refused block:
+
+malloc     33 allocations since m, the largest 9648 bytes, 1 refused
+           refused number 24, 9648 bytes, for decDivideOp.isra.0+0x244
+
+After dfd11410 nothing is refused and the solver finds iπ.
+The stack was not it, and pgemu shows that as well. --stack-watermark puts that solve at 5608 bytes, inside the DM42's 8084.
+A run takes about a second, so git bisect run can do the search unattended, one DM42 build per step and no flashing. Keep a copy of pgemu outside the checkout, so that it is there on commits from before it was merged, and download the DM42's DMCP image from https://technical.swissmicros.com/dmcp/firmware/:
+
+#!/bin/sh
+# ../dm42-trig.sh: one DM42 image per step, judged by pgemu
+make clean > /dev/null
+make DMCP_PACKAGE=4 dmcp > build.log 2>&1 || exit 125
+python3 ../pgemu/pgemu.py build.dmcp.p4/src/c47-dmcp/C47.pgm --platform ../DMCP_flash_3.31.bin --malloc-fail-above 8192 \
+  --press 'ENTER; wait 60; XEQ; XEQ; R; A; D; ENTER; wait; mark m; 1; @k 9; wait' > run.txt
+grep -q '^stopped' run.txt || exit 125
+! grep -q 'refused number' run.txt
+
+@k 9 is the SIN key of the C47 keyboard, and mark m makes the limit count only after start-up, which takes a 64 kB block for the registers.
+
+The limit of 8192 is a choice, not a figure from the calculator: anything between 2860 and 9648 separates the two commits here, and the real free heap of a DM42 is not known. Where a fault only shows on the calculator, watching that largest figure on DM42 images between commits is the cheap first test.
