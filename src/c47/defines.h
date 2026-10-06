@@ -1985,8 +1985,8 @@ static inline uint8_t regCtoKS(const int16_t regC) {
 
 #define SET_TI_TRUE_FALSE(condition)               do { temporaryInformation = TI_FALSE + (condition); } while(0) // TI_TRUE must be TI_FALSE + 1
 
-#define TI_DISPLAY_ROUNDING_MODE                 157  // X prefixed
-#define TI_DISPLAY_ROUNDING_MODE_ONLY            158  // X line blanked
+#define TI_DISPLAY_ROUNDING_MODE                 160  // X prefixed
+#define TI_DISPLAY_ROUNDING_MODE_ONLY            161  // X line blanked
 
 // Register browser mode
 #define RBR_GLOBAL                                 0 // Global registers are browsed

@@ -141,9 +141,7 @@ static void doWP34S_SinCosTanTaylor(real_t* angle, bool* sinNeg, bool* cosNeg, b
       realSubtract(angle90, angle, angle, realContext); // 90° - angle  --> angle
       *swap = !(*swap);
     }
-    real_t thirty;
-    int32ToReal(30, &thirty);
-    const bool_t angle30 = (angularMode == amDegree && realCompareEqual(angle, &thirty));   // exactly 30°: its sine is 1/2
+    const bool_t angle30 = (angularMode == amDegree && realCompareEqual(angle, const_30));   // exactly 30°: its sine is 1/2
     convertAngleFromTo(angle, angularMode, amRadian, realContext);
     #if defined(OPTION_XFN_1000)
       if(savedContextDigits >= 1071) {

@@ -3585,7 +3585,7 @@ static bool_t displayTrueFalse(calcRegister_t regist) {
     fmaContext.round = roundingModeTable[displayRoundingMode];         // X x Y + Z is rounded once to the digits of c by DRM
     #if defined(OPTION_XFN_1000)
       if(isXFNregisterValid3r(regist)) {
-        return registerFMAToReal34(regist, tmp3, &fmaContext);         // a long integer is converted in full, not at 75 digits
+        return registerMultiplyAddToReal34(regist, tmp3, &fmaContext);         // a long integer is converted in full, not at 75 digits
       }
     #endif // OPTION_XFN_1000
     realFMA(tmp1, tmp2, tmp4, tmp1, &fmaContext);
