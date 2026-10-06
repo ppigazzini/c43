@@ -711,13 +711,12 @@
 \section{Engines}
 \label{engines}
 
-    An engine finds its result by evaluating a function many times, as the solver and the integrator do. Every engine of Table~\ref{tab:engines} works
-    at \mkey{½E}, half even, whatever \cmd{RM} is, and its result is rounded once, by \cmd{RM}, when it is stored.
+    An engine finds its result by evaluating a function many times by iteration or repatition, as the solver and the integrator do. Every engine of Table~\ref{tab:engines} works/iterates/adds internally
+    at \mkey{½E}, half even, regardless of \cmd{RM}, and its result is rounded once, by \cmd{RM}, when it is stored.
 
+    
     \begin{itemize}
-        \item The function an engine evaluates runs at \mkey{½E} too. An \cmd{RM} step in the function sets \cmd{RM} until the function returns, and the
-              engine goes on at \mkey{½E}.
-        \item The \cmd{RM} in force before the engine is in force again after it.
+        \item The function an engine evaluates runs at \mkey{½E} too. The engine fixes its rounding mode on \mkey{½E} and restores \cmd{RM} when done.
         \item $\Sigma_n$ and $\Pi_n$ step their counter at \mkey{½E}, so the number of terms is the same under every \cmd{RM}. A step too small to
               change the counter in its 34 digits is refused with \enquote{Step of zero}.
     \end{itemize}
@@ -739,7 +738,12 @@
     \mkey{$\lfloor x\rfloor$}, the exact value rounded once in each mode. An integrand that sets \cmd{RM}~\mkey{$\lceil x\rceil$} with an \cmd{RM} step gives
     0.693\ldots176\,6 as well, and \cmd{RM} is \mkey{½E} again afterwards.
 
-    \textbf{Where the engine's own error shows.} An engine stops when its working value is within its tolerance, and a directed \cmd{RM} rounds the working value, not the
+
+    \textbf{In summary.} Both user choices for rounding are 'overridden' for the engines, as the engine results break with certain user modes.
+    The engines, the solver, the complex solver, the integrator, the derivatives, \cmd{Σn} and \cmd{Πn}, iterate at \mkey{½E}. When the engine finishes, its result is rounded once, by the user's \cmd{RM}, as it is written into X. The engine mode is separate from \cmd{RM} because \cmd{RM} is a user setting and may be a directed mode, \mkey{←0→}, \mkey{→0←}, \mkey{$\lceil x\rceil$} or \mkey{$\lfloor x\rfloor$}, which pushes every intermediate value the same way, so the error grows with the number of iterations. Before the separation, a directed RM changed the integral of 1/x from 1 to 2 by two units in the 34th digit. It made the complex solver return the other root of x² + 1. It changed the number of terms Σn counted, and caused an never ending loop due to a step that rounded to 0, too small to add to a sum.
+
+
+    \textbf{Where the engine's errors show.} An engine stops when its working value is within its tolerance, and a directed \cmd{RM} rounds the working value, not the
     exact value, so the result can be one unit from the exact value rounded once.
 
     \begin{itemize}
