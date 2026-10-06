@@ -1244,7 +1244,12 @@ void convertRealToResultRegister(const real_t *x, calcRegister_t dest, angularMo
   convertRealToReal34ResultRegister(x, dest);
 }
 
-void convertComplexToResultRegister(const real_t *real, const real_t *imag, calcRegister_t dest) {
+void convertComplexToResultRegister(const cplx_t *z, calcRegister_t dest) {
+  convertComplexPartsToResultRegister(&z->Real, &z->Imag, dest);
+}
+
+// convertComplexToResultRegister for a real and an imaginary part that are not one cplx_t, such as constants or parts computed apart
+void convertComplexPartsToResultRegister(const real_t *real, const real_t *imag, calcRegister_t dest) {
   reallocateRegister(dest, dtComplex34, COMPLEX34_SIZE_IN_BLOCKS, amNone);
   convertRealToReal34ResultRegister(real, dest);
   convertRealToImag34ResultRegister(imag, dest);
@@ -1701,9 +1706,9 @@ void sci_fmt(char *buf, int n, double x) {
 
 
 double convertRegisterToDouble(calcRegister_t regist) {
-  real_t regReal, regImag;
+  cplx_t regValue;
 
-  return getRegisterAsComplex(regist, &regReal, &regImag) ? fnRealToFloat(&regReal) : DOUBLE_NOT_INIT;
+  return getRegisterAsComplex(regist, &regValue) ? fnRealToFloat(&regValue.Real) : DOUBLE_NOT_INIT;
 }
 
 
@@ -1900,23 +1905,23 @@ void badDomainErrorX(void) {
   badDomainError(REGISTER_X);
 }
 
-bool_t getRegisterAsComplex(calcRegister_t reg, real_t *r, real_t *i) {
+bool_t getRegisterAsComplex(calcRegister_t reg, cplx_t *z) {
   switch(getRegisterDataType(reg)) {
     case dtLongInteger:
-      convertLongIntegerRegisterToReal(reg, r, &ctxtReal75);
+      convertLongIntegerRegisterToReal(reg, &z->Real, &ctxtReal75);
       break;
 
     case dtShortInteger:
-      convertShortIntegerRegisterToReal(reg, r, &ctxtReal34);
+      convertShortIntegerRegisterToReal(reg, &z->Real, &ctxtReal34);
       break;
 
     case dtReal34:
-      real34ToReal(REGISTER_REAL34_DATA(reg), r);
+      real34ToReal(REGISTER_REAL34_DATA(reg), &z->Real);
       break;
 
     case dtComplex34:
-      real34ToReal(REGISTER_REAL34_DATA(reg), r);
-      real34ToReal(REGISTER_IMAG34_DATA(reg), i);
+      real34ToReal(REGISTER_REAL34_DATA(reg), &z->Real);
+      real34ToReal(REGISTER_IMAG34_DATA(reg), &z->Imag);
       return true;
 
     default: {
@@ -1924,29 +1929,29 @@ bool_t getRegisterAsComplex(calcRegister_t reg, real_t *r, real_t *i) {
       return false;
     }
   }
-  realSetZero(i);
+  realSetZero(&z->Imag);
   return true;
 }
 
-bool_t getRegisterAsComplexOrAnyRealQuiet(calcRegister_t reg, real_t *r, real_t *i, bool_t *cmplx) {
+bool_t getRegisterAsComplexOrAnyRealQuiet(calcRegister_t reg, cplx_t *z, bool_t *cmplx) {
   switch(getRegisterDataType(reg)) {
     case dtLongInteger:
-      convertLongIntegerRegisterToReal(reg, r, &ctxtReal75);
+      convertLongIntegerRegisterToReal(reg, &z->Real, &ctxtReal75);
       break;
 
     case dtShortInteger:
-      convertShortIntegerRegisterToReal(reg, r, &ctxtReal34);
+      convertShortIntegerRegisterToReal(reg, &z->Real, &ctxtReal34);
       break;
 
     case dtTime:
     case dtDate:
     case dtReal34:
-      real34ToReal(REGISTER_REAL34_DATA(reg), r);
+      real34ToReal(REGISTER_REAL34_DATA(reg), &z->Real);
       break;
 
     case dtComplex34:
-      real34ToReal(REGISTER_REAL34_DATA(reg), r);
-      real34ToReal(REGISTER_IMAG34_DATA(reg), i);
+      real34ToReal(REGISTER_REAL34_DATA(reg), &z->Real);
+      real34ToReal(REGISTER_IMAG34_DATA(reg), &z->Imag);
       if(cmplx != NULL) {
         *cmplx = true;
       }
@@ -1955,12 +1960,12 @@ bool_t getRegisterAsComplexOrAnyRealQuiet(calcRegister_t reg, real_t *r, real_t 
     default:
       return false;
   }
-  realSetZero(i);
+  realSetZero(&z->Imag);
   return true;
 }
 
-bool_t getRegisterAsComplexOrAnyReal(calcRegister_t reg, real_t *r, real_t *i, bool_t *cmplx) {
-  const bool_t ret = getRegisterAsComplexOrAnyRealQuiet(reg, r, i, cmplx);
+bool_t getRegisterAsComplexOrAnyReal(calcRegister_t reg, cplx_t *z, bool_t *cmplx) {
+  const bool_t ret = getRegisterAsComplexOrAnyRealQuiet(reg, z, cmplx);
 
   if(!ret) {
     badTypeError(reg);
@@ -1969,18 +1974,18 @@ bool_t getRegisterAsComplexOrAnyReal(calcRegister_t reg, real_t *r, real_t *i, b
   return ret;
 }
 
-bool_t getRegisterAsComplexOrRealQuiet(calcRegister_t reg, real_t *r, real_t *i, bool_t *cmplx) {
+bool_t getRegisterAsComplexOrRealQuiet(calcRegister_t reg, cplx_t *z, bool_t *cmplx) {
   const uint32_t t = getRegisterDataType(reg);
 
   if(t == dtTime || t == dtDate) {
     return false;
   }
 
-  return getRegisterAsComplexOrAnyRealQuiet(reg, r, i, cmplx);
+  return getRegisterAsComplexOrAnyRealQuiet(reg, z, cmplx);
 }
 
-bool_t getRegisterAsComplexOrReal(calcRegister_t reg, real_t *r, real_t *i, bool_t *cmplx) {
-  const bool_t ret = getRegisterAsComplexOrRealQuiet(reg, r, i, cmplx);
+bool_t getRegisterAsComplexOrReal(calcRegister_t reg, cplx_t *z, bool_t *cmplx) {
+  const bool_t ret = getRegisterAsComplexOrRealQuiet(reg, z, cmplx);
 
   if(!ret) {
     badTypeError(reg);
@@ -2474,7 +2479,7 @@ void processRealComplexMonadicFunction(void (*realf)(void), void (*complexf)(voi
 }
 
 void processIntRealComplexMonadicFunction(void (*realf)(void), void (*complexf)(void), void (*shortintf)(void), void (*longintf)(void)) {
-  real_t aReal, aImag;
+  cplx_t a;
   bool_t cmplxRes = false;
   const uint32_t type = getRegisterDataType(REGISTER_X);
 
@@ -2502,7 +2507,7 @@ void processIntRealComplexMonadicFunction(void (*realf)(void), void (*complexf)(
   else if(type == dtComplex34Matrix && complexf != NULL) {
     elementwiseCxma(complexf);
   }
-  else if(getRegisterAsComplexOrReal(REGISTER_X, &aReal, &aImag, &cmplxRes)) {
+  else if(getRegisterAsComplexOrReal(REGISTER_X, &a, &cmplxRes)) {
     if(!cmplxRes && realf != NULL) {
       realf();
     }
@@ -2519,7 +2524,7 @@ done:
 }
 
 void processRealComplexDyadicFunction(void (*realf)(void), void (*complexf)(void)) {
-  real_t xReal, xImag, yReal, yImag;
+  cplx_t x, y;
   const uint32_t typeX = getRegisterDataType(REGISTER_X);
   const uint32_t typeY = getRegisterDataType(REGISTER_Y);
   bool_t xCmplx = false, yCmplx = false, cmplxRes = false;
@@ -2596,7 +2601,7 @@ void processRealComplexDyadicFunction(void (*realf)(void), void (*complexf)(void
   }
 
   /* Fall through to numeric/numeric or error if not */
-  if(!getRegisterAsComplexOrReal(REGISTER_X, &xReal, &xImag, &cmplxRes) || !getRegisterAsComplexOrReal(REGISTER_Y, &yReal, &yImag, &cmplxRes)) {
+  if(!getRegisterAsComplexOrReal(REGISTER_X, &x, &cmplxRes) || !getRegisterAsComplexOrReal(REGISTER_Y, &y, &cmplxRes)) {
     return;
   }
 

@@ -132,49 +132,49 @@ static void doParallelReal(void) {
  * \return void
  ***********************************************/
 static void doParallelComplex(void) {
-  real_t yReal, xReal, productReal, sumReal, denominator;
-  real_t yImag, xImag, productImag, sumImag;
+  real_t denominator;
+  cplx_t y, x, product, sum;
   bool_t xIsZero, yIsZero, xIsInfinite, yIsInfinite;
 
-  if(!getRegisterAsComplex(REGISTER_X, &xReal, &xImag) || !getRegisterAsComplex(REGISTER_Y, &yReal, &yImag)) {
+  if(!getRegisterAsComplex(REGISTER_X, &x) || !getRegisterAsComplex(REGISTER_Y, &y)) {
     return;
   }
 
-  xIsZero = realIsZero(&xReal) && realIsZero(&xImag);
-  yIsZero = realIsZero(&yReal) && realIsZero(&yImag);
-  xIsInfinite = realIsInfinite(&xReal) || realIsInfinite(&xImag);
-  yIsInfinite = realIsInfinite(&yReal) || realIsInfinite(&yImag);
+  xIsZero = realIsZero(&x.Real) && realIsZero(&x.Imag);
+  yIsZero = realIsZero(&y.Real) && realIsZero(&y.Imag);
+  xIsInfinite = realIsInfinite(&x.Real) || realIsInfinite(&x.Imag);
+  yIsInfinite = realIsInfinite(&y.Real) || realIsInfinite(&y.Imag);
 
-  if(realIsNaN(&xReal) || realIsNaN(&xImag) || realIsNaN(&yReal) || realIsNaN(&yImag)) {
-    realSetNaN(&xReal);
-    realSetNaN(&xImag);
+  if(realIsNaN(&x.Real) || realIsNaN(&x.Imag) || realIsNaN(&y.Real) || realIsNaN(&y.Imag)) {
+    realSetNaN(&x.Real);
+    realSetNaN(&x.Imag);
   } else if(!xIsZero) {
     if(yIsZero) {
-      realCopy(&yReal, &xReal);
-      realCopy(&yImag, &xImag);
+      realCopy(&y.Real, &x.Real);
+      realCopy(&y.Imag, &x.Imag);
     } else if(xIsInfinite) {
       if(yIsInfinite) {
-        realSetNaN(&xReal);
-        realSetNaN(&xImag);
+        realSetNaN(&x.Real);
+        realSetNaN(&x.Imag);
       } else {
-        realCopy(&yReal, &xReal);
-        realCopy(&yImag, &xImag);
+        realCopy(&y.Real, &x.Real);
+        realCopy(&y.Imag, &x.Imag);
       }
     } else if(!yIsInfinite) {
       // y || x = xy / (x + y)
-      mulComplexComplex(&yReal, &yImag, &xReal, &xImag, &productReal, &productImag, &ctxtReal75);
-      realAdd(&yReal, &xReal, &sumReal, &ctxtReal75);
-      realAdd(&yImag, &xImag, &sumImag, &ctxtReal75);
+      mulComplexComplex(&y, &x, &product, &ctxtReal75);
+      realAdd(&y.Real, &x.Real, &sum.Real, &ctxtReal75);
+      realAdd(&y.Imag, &x.Imag, &sum.Imag, &ctxtReal75);
 
-      realChangeSign(&sumImag);
-      mulComplexComplex(&productReal, &productImag, &sumReal, &sumImag, &xReal, &xImag, &ctxtReal75);
-      realMultiply(&sumReal, &sumReal, &denominator, &ctxtReal39);
-      realFMA(&sumImag, &sumImag, &denominator, &denominator, &ctxtReal39);
-      realDivide(&xReal, &denominator, &xReal, &ctxtReal39);
-      realDivide(&xImag, &denominator, &xImag, &ctxtReal39);
+      realChangeSign(&sum.Imag);
+      mulComplexComplex(&product, &sum, &x, &ctxtReal75);
+      realMultiply(&sum.Real, &sum.Real, &denominator, &ctxtReal39);
+      realFMA(&sum.Imag, &sum.Imag, &denominator, &denominator, &ctxtReal39);
+      realDivide(&x.Real, &denominator, &x.Real, &ctxtReal39);
+      realDivide(&x.Imag, &denominator, &x.Imag, &ctxtReal39);
     }
   }
-  convertComplexToResultRegister(&xReal, &xImag, REGISTER_X);
+  convertComplexToResultRegister(&x, REGISTER_X);
 }
 
 /********************************************//**

@@ -382,8 +382,7 @@ static inline void compare_reals_to_temporaryInformation(real_t *a, real_t *b, u
   cmpToResult(cmp, mode);
 }
 
-static inline void compare_complex_to_temporaryInformation(real_t *aRe, real_t *aIm,
-                                                       real_t *bRe, real_t *bIm,
+static inline void compare_complex_to_temporaryInformation(cplx_t *a, cplx_t *b,
                                                        uint8_t mode,
                                                        uint16_t regist_for_error) {
   // Complex numbers do not have a total ordering; only == and != are supported
@@ -391,7 +390,7 @@ static inline void compare_complex_to_temporaryInformation(real_t *aRe, real_t *
     compareTypeError(regist_for_error);
     return;
   }
-  const bool_t equal = realCompareEqual(aRe, bRe) && realCompareEqual(aIm, bIm);
+  const bool_t equal = realCompareEqual(&a->Real, &b->Real) && realCompareEqual(&a->Imag, &b->Imag);
   SET_TI_TRUE_FALSE(mode == COMPARE_MODE_EQUAL ? equal : !equal);
 }
 
@@ -409,7 +408,7 @@ static void compareRegisters(uint16_t regist, uint8_t mode) {
   const uint8_t rType = (uint8_t)getRegisterDataType(regist);
   const uint16_t test = type_pair_u8(xType, rType);
 
-  real_t xReal, xImag, rReal, rImag;
+  cplx_t x, r;
 
   switch(test) {
 
@@ -527,23 +526,23 @@ end:
 
       // Note: getRegisterAsComplexOrAnyReal sets isComplex to true or leaves it unchanged,
       // effectively implementing a logical OR.
-      if(!getRegisterAsComplexOrAnyReal(REGISTER_X, &xReal, &xImag, &isComplex)) {
+      if(!getRegisterAsComplexOrAnyReal(REGISTER_X, &x, &isComplex)) {
         compareTypeError(REGISTER_X);
         break;
       }
-      if(!getRegisterAsComplexOrAnyReal(regist, &rReal, &rImag, &isComplex)) {
+      if(!getRegisterAsComplexOrAnyReal(regist, &r, &isComplex)) {
         compareTypeError(regist);
         break;
       }
 
-      normaliseRegisterRealForComparison(REGISTER_X, &xReal);
-      normaliseRegisterRealForComparison(regist, &rReal);
+      normaliseRegisterRealForComparison(REGISTER_X, &x.Real);
+      normaliseRegisterRealForComparison(regist, &r.Real);
 
       if(isComplex) {
-        compare_complex_to_temporaryInformation(&xReal, &xImag, &rReal, &rImag, mode, regist);
+        compare_complex_to_temporaryInformation(&x, &r, mode, regist);
       }
       else {
-        compare_reals_to_temporaryInformation(&xReal, &rReal, mode);
+        compare_reals_to_temporaryInformation(&x.Real, &r.Real, mode);
       }
     } break;
 
@@ -560,19 +559,19 @@ end:
     case type_pair_u8(dtTime, dtShortInteger):
     case type_pair_u8(dtTime, dtTime): {
       bool_t cannotBeComplex;
-      if(!getRegisterAsComplexOrAnyReal(REGISTER_X, &xReal, &xImag, &cannotBeComplex)) {
+      if(!getRegisterAsComplexOrAnyReal(REGISTER_X, &x, &cannotBeComplex)) {
         compareTypeError(REGISTER_X);
         break;
       }
-      if(!getRegisterAsComplexOrAnyReal(regist, &rReal, &rImag, &cannotBeComplex)) {
+      if(!getRegisterAsComplexOrAnyReal(regist, &r, &cannotBeComplex)) {
         compareTypeError(regist);
         break;
       }
 
-      normaliseRegisterRealForComparison(REGISTER_X, &xReal);
-      normaliseRegisterRealForComparison(regist, &rReal);
+      normaliseRegisterRealForComparison(REGISTER_X, &x.Real);
+      normaliseRegisterRealForComparison(regist, &r.Real);
 
-      compare_reals_to_temporaryInformation(&xReal, &rReal, mode);
+      compare_reals_to_temporaryInformation(&x.Real, &r.Real, mode);
     } break;
 
 
@@ -915,25 +914,26 @@ void fnXAlmostEqual(uint16_t regist) {
 #undef COMPARE_MODE_GREATER_EQUAL
 
 void fnIsConverged(uint16_t mode) {
-  real_t xReal, xImag, yReal, yImag, tol;
+  real_t tol;
+  cplx_t x, y;
   bool_t isComplex = false;
 
   convergenceTolerence(&tol);
-  if(!getRegisterAsComplexOrReal(REGISTER_X, &xReal, &xImag, &isComplex) || !getRegisterAsComplexOrReal(REGISTER_Y, &yReal, &yImag, &isComplex)) {
+  if(!getRegisterAsComplexOrReal(REGISTER_X, &x, &isComplex) || !getRegisterAsComplexOrReal(REGISTER_Y, &y, &isComplex)) {
     compareTypeError(REGISTER_Y);
     return;
   }
 
-  if(realIsNaN(&xReal) || realIsNaN(&yReal) || realIsNaN(&xImag) || realIsNaN(&yImag)) {
+  if(realIsNaN(&x.Real) || realIsNaN(&y.Real) || realIsNaN(&x.Imag) || realIsNaN(&y.Imag)) {
     SET_TI_TRUE_FALSE((mode & 0x4) != 0);
   }
-  else if(realIsInfinite(&xReal) || realIsInfinite(&yReal) || realIsInfinite(&xImag) || realIsInfinite(&yImag)) {
+  else if(realIsInfinite(&x.Real) || realIsInfinite(&y.Real) || realIsInfinite(&x.Imag) || realIsInfinite(&y.Imag)) {
     SET_TI_TRUE_FALSE((mode & 0x2) != 0);
   }
   else if(mode & 0x01) {
-    SET_TI_TRUE_FALSE(isComplex ? WP34S_ComplexAbsError(&xReal, &xImag, &yReal, &yImag, &tol, &ctxtReal39) : WP34S_AbsoluteError(&xReal, &yReal, &tol, &ctxtReal39));
+    SET_TI_TRUE_FALSE(isComplex ? WP34S_ComplexAbsError(&x, &y, &tol, &ctxtReal39) : WP34S_AbsoluteError(&x.Real, &y.Real, &tol, &ctxtReal39));
   }
   else {
-    SET_TI_TRUE_FALSE(isComplex ? WP34S_ComplexRelativeError(&xReal, &xImag, &yReal, &yImag, &tol, &ctxtReal39) : WP34S_RelativeError(&xReal, &yReal, &tol, &ctxtReal39));
+    SET_TI_TRUE_FALSE(isComplex ? WP34S_ComplexRelativeError(&x, &y, &tol, &ctxtReal39) : WP34S_RelativeError(&x.Real, &y.Real, &tol, &ctxtReal39));
   }
 }

@@ -253,14 +253,14 @@ void roundCplx(void) {
 
   displayValueX[posI++] = 0;
   if(polar) {
-    real_t magnitude, theta;
+    cplx_t z;
 
-    stringToReal(displayValueX,        &magnitude, &ctxtReal39);
-    stringToReal(displayValueX + posI, &theta,     &ctxtReal39);
-    convertAngleFromTo(&theta, getComplexRegisterAngularMode(REGISTER_X), amRadian, &ctxtReal39);   // the angle is shown in the unit of the register
-    realPolarToRectangular(&magnitude, &theta, &magnitude, &theta, &ctxtReal39);
-    realToReal34(&magnitude, REGISTER_REAL34_DATA(REGISTER_X));
-    realToReal34(&theta,     REGISTER_IMAG34_DATA(REGISTER_X));
+    stringToReal(displayValueX,        &z.Mag, &ctxtReal39);
+    stringToReal(displayValueX + posI, &z.Arg, &ctxtReal39);
+    convertAngleFromTo(&z.Arg, getComplexRegisterAngularMode(REGISTER_X), amRadian, &ctxtReal39);   // the angle is shown in the unit of the register
+    realPolarToRectangular(&z.Mag, &z.Arg, &z, &ctxtReal39);
+    realToReal34(&z.Real, REGISTER_REAL34_DATA(REGISTER_X));
+    realToReal34(&z.Imag, REGISTER_IMAG34_DATA(REGISTER_X));
   }
   else {
     stringToReal34(displayValueX,        REGISTER_REAL34_DATA(REGISTER_X));

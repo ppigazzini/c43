@@ -44,7 +44,7 @@ void logxyReal(const real_t *denom) {
     else if(getFlag(FLAG_CPXRES)) {
       reallocateRegister(REGISTER_X, dtComplex34, 0, amNone);
       realDivide(const39_pi, denom, &a, &ctxtReal39);
-      convertComplexToResultRegister(const_plusInfinity, &a, REGISTER_X);
+      convertComplexPartsToResultRegister(const_plusInfinity, &a, REGISTER_X);
       return;
     }
     else {
@@ -72,7 +72,7 @@ void logxyReal(const real_t *denom) {
       WP34S_Ln(&a, &a, &ctxtReal39);
       realDivide(&a, denom, &a, &ctxtReal39);
       realDivide(const39_pi, denom, &b, &ctxtReal39);
-      convertComplexToResultRegister(&a, &b, REGISTER_X);
+      convertComplexPartsToResultRegister(&a, &b, REGISTER_X);
       return;
     }
     else if(getSystemFlag(FLAG_SPCRES)) {
@@ -92,16 +92,16 @@ void logxyReal(const real_t *denom) {
 
 
 void logxyCplx(const real_t *denom) {
-  real_t a, b;
+  cplx_t x;
 
-  if(!getRegisterAsComplex(REGISTER_X, &a, &b)) {
+  if(!getRegisterAsComplex(REGISTER_X, &x)) {
     return;
   }
 
-  if(realIsZero(&a) && realIsZero(&b)) {
+  if(realIsZero(&x.Real) && realIsZero(&x.Imag)) {
     if(getSystemFlag(FLAG_SPCRES)) {
-      realSetMinusInfinity(&a);
-      realSetZero(&b);
+      realSetMinusInfinity(&x.Real);
+      realSetZero(&x.Imag);
     }
     else {
       displayCalcErrorMessage(ERROR_ARG_EXCEEDS_FUNCTION_DOMAIN, ERR_REGISTER_LINE);
@@ -112,12 +112,12 @@ void logxyCplx(const real_t *denom) {
     }
   }
   else {
-    realRectangularToPolar(&a, &b, &a, &b, &ctxtReal39);
-    WP34S_Ln(&a, &a, &ctxtReal39);
-    realDivide(&a, denom, &a, &ctxtReal39);
-    realDivide(&b, denom, &b, &ctxtReal39);
+    realRectangularToPolar(&x, &x.Mag, &x.Arg, &ctxtReal39);
+    WP34S_Ln(&x.Mag, &x.Real, &ctxtReal39);
+    realDivide(&x.Real, denom, &x.Real, &ctxtReal39);
+    realDivide(&x.Imag, denom, &x.Imag, &ctxtReal39);
   }
-  convertComplexToResultRegister(&a, &b, REGISTER_X);
+  convertComplexToResultRegister(&x, REGISTER_X);
 }
 
 
@@ -181,19 +181,17 @@ static void log10Real(void) {
 // log10 and log2 of a complex differ only in the constant they divide by. logxyCplx above has no near unit branch, so it is a different routine and is
 // left alone.
 void logBaseCplx(const real_t *denom) {
-  REAL_T_PTR(a, 75);
-  REAL_T_PTR(b, 75);
-  REAL_T_PTR(resultReal, 75);
-  REAL_T_PTR(resultImag, 39);
+  cplx_t x;
+  cplx_t result;
 
-  if(!getRegisterAsComplex(REGISTER_X, a, b)) {
+  if(!getRegisterAsComplex(REGISTER_X, &x)) {
     return;
   }
 
-  if(realIsZero(a) && realIsZero(b)) {
+  if(realIsZero(&x.Real) && realIsZero(&x.Imag)) {
     if(getSystemFlag(FLAG_SPCRES)) {
-      realSetMinusInfinity(resultReal);
-      realSetZero(resultImag);
+      realSetMinusInfinity(&result.Real);
+      realSetZero(&result.Imag);
     }
     else {
       displayCalcErrorMessage(ERROR_ARG_EXCEEDS_FUNCTION_DOMAIN, ERR_REGISTER_LINE);
@@ -204,33 +202,33 @@ void logBaseCplx(const real_t *denom) {
     }
   }
   else {
-    realRectangularToPolar(a, b, resultReal, resultImag, &ctxtReal39);
-    if(realCompareGreaterThan(resultReal, const_1on2) && realCompareLessThan(resultReal, const_2)) {
+    realRectangularToPolar(&x, &result.Mag, &result.Arg, &ctxtReal39);
+    if(realCompareGreaterThan(&result.Real, const_1on2) && realCompareLessThan(&result.Real, const_2)) {
       realContext_t nearUnitContext = ctxtReal75;
       // Factoring the component with greater magnitude keeps its offset from one in working precision, while the other component contributes its square directly.
-      if(realCompareAbsLessThan(a, b)) {
-        realSubtract(b, const_1, resultReal, &nearUnitContext);
-        realAdd(b, const_1, b, &nearUnitContext);
-        realMultiply(resultReal, b, resultReal, &nearUnitContext);
-        realFMA(a, a, resultReal, resultReal, &nearUnitContext);
+      if(realCompareAbsLessThan(&x.Real, &x.Imag)) {
+        realSubtract(&x.Imag, const_1, &result.Real, &nearUnitContext);
+        realAdd(&x.Imag, const_1, &x.Imag, &nearUnitContext);
+        realMultiply(&result.Real, &x.Imag, &result.Real, &nearUnitContext);
+        realFMA(&x.Real, &x.Real, &result.Real, &result.Real, &nearUnitContext);
       }
       else {
-        realSubtract(a, const_1, resultReal, &nearUnitContext);
-        realAdd(a, const_1, a, &nearUnitContext);
-        realMultiply(resultReal, a, resultReal, &nearUnitContext);
-        realFMA(b, b, resultReal, resultReal, &nearUnitContext);
+        realSubtract(&x.Real, const_1, &result.Real, &nearUnitContext);
+        realAdd(&x.Real, const_1, &x.Real, &nearUnitContext);
+        realMultiply(&result.Real, &x.Real, &result.Real, &nearUnitContext);
+        realFMA(&x.Imag, &x.Imag, &result.Real, &result.Real, &nearUnitContext);
       }
-      WP34S_Ln1P(resultReal, resultReal, &nearUnitContext);
-      realMultiply(resultReal, const_1on2, resultReal, &nearUnitContext);
-      realDivide(resultReal, denom, resultReal, &nearUnitContext);
+      WP34S_Ln1P(&result.Real, &result.Real, &nearUnitContext);
+      realMultiply(&result.Real, const_1on2, &result.Real, &nearUnitContext);
+      realDivide(&result.Real, denom, &result.Real, &nearUnitContext);
     }
     else {
-      WP34S_Ln(resultReal, resultReal, &ctxtReal39);
-      realDivide(resultReal, denom, resultReal, &ctxtReal39);
+      WP34S_Ln(&result.Real, &result.Real, &ctxtReal39);
+      realDivide(&result.Real, denom, &result.Real, &ctxtReal39);
     }
-    realDivide(resultImag, denom, resultImag, &ctxtReal39);
+    realDivide(&result.Imag, denom, &result.Imag, &ctxtReal39);
   }
-  convertComplexToResultRegister(resultReal, resultImag, REGISTER_X);
+  convertComplexToResultRegister(&result, REGISTER_X);
 }
 
 

@@ -11,114 +11,108 @@
 /********************************************//**
  * \brief Evaluate complex sinc with its power series.
  *
- * \param[in] real Real component
- * \param[in] imag Imaginary component
- * \param[out] resReal Result real component
- * \param[out] resImag Result imaginary component
+ * \param[in] z Complex argument
+ * \param[out] res Result
  * \param[in] realContext Working context
  * \return void
  ***********************************************/
-static void sincComplexSeries(const real_t *real, const real_t *imag, real_t *resReal, real_t *resImag, realContext_t *realContext) {
-  REAL_T_PTR(z2Real, 75);
-  REAL_T_PTR(z2Imag, 75);
-  REAL_T_PTR(termReal, 75);
-  REAL_T_PTR(termImag, 75);
-  REAL_T_PTR(nextReal, 75);
-  REAL_T_PTR(nextImag, 75);
-  REAL_T_PTR(previousReal, 75);
-  REAL_T_PTR(previousImag, 75);
+static void sincComplexSeries(const cplx_t *z, cplx_t *res, realContext_t *realContext) {
+  cplx_t z2;
+  cplx_t term;
+  cplx_t next;
+  cplx_t previous;
   REAL_T_PTR(divisor, 75);
 
-  mulComplexComplex(real, imag, real, imag, z2Real, z2Imag, realContext);
-  realSetOne(termReal);
-  realSetZero(termImag);
-  realSetZero(resReal);
-  realSetZero(resImag);
+  mulComplexComplex(z, z, &z2, realContext);
+  realSetOne(&term.Real);
+  realSetZero(&term.Imag);
+  realSetZero(&res->Real);
+  realSetZero(&res->Imag);
 
   for(int32_t n = 1; n < 1000; n++) {
-    mulComplexComplex(termReal, termImag, z2Real, z2Imag, nextReal, nextImag, realContext);
-    realChangeSign(nextReal);
-    realChangeSign(nextImag);
+    mulComplexComplex(&term, &z2, &next, realContext);
+    realChangeSign(&next.Real);
+    realChangeSign(&next.Imag);
     int32ToReal((2 * n) * (2 * n + 1), divisor);
-    realDivide(nextReal, divisor, termReal, realContext);
-    realDivide(nextImag, divisor, termImag, realContext);
-    realCopy(resReal, previousReal);
-    realCopy(resImag, previousImag);
-    realAdd(resReal, termReal, resReal, realContext);
-    realAdd(resImag, termImag, resImag, realContext);
-    if(realCompareEqual(resReal, previousReal) && realCompareEqual(resImag, previousImag)) {
+    realDivide(&next.Real, divisor, &term.Real, realContext);
+    realDivide(&next.Imag, divisor, &term.Imag, realContext);
+    realCopy(&res->Real, &previous.Real);
+    realCopy(&res->Imag, &previous.Imag);
+    realAdd(&res->Real, &term.Real, &res->Real, realContext);
+    realAdd(&res->Imag, &term.Imag, &res->Imag, realContext);
+    if(realCompareEqual(&res->Real, &previous.Real) && realCompareEqual(&res->Imag, &previous.Imag)) {
       break;
     }
   }
 
-  realCopy(resReal, previousReal);
-  realAdd(const_1, previousReal, resReal, realContext);
-  if(!realIsZero(previousReal) && realCompareEqual(resReal, const_1)) {
-    realNextToward(resReal, realIsNegative(previousReal) ? const_0 : const_2, resReal, realContext);
+  realCopy(&res->Real, &previous.Real);
+  realAdd(const_1, &previous.Real, &res->Real, realContext);
+  if(!realIsZero(&previous.Real) && realCompareEqual(&res->Real, const_1)) {
+    realNextToward(&res->Real, realIsNegative(&previous.Real) ? const_0 : const_2, &res->Real, realContext);
   }
 }
 
-void sincComplex(const real_t *real, const real_t *imag, real_t *resReal, real_t *resImag, realContext_t *realContext) {
+void sincComplex(const cplx_t *z, cplx_t *res, realContext_t *realContext) {
   // sin(a + ib) = sin(a)*cosh(b) + i*cos(a)*sinh(b)
   // sinc (a + ib) = sin(a + ib) / (a + ib), for the allowable conditions
-  real_t rr;
-  real_t ii;
+  cplx_t x;
 
   //fnCvtFromCurrentAngularMode(amRadian);
 
-  realCopy(real, &rr);
-  realCopy(imag, &ii);
+  realCopy(&z->Real, &x.Real);
+  realCopy(&z->Imag, &x.Imag);
 
-  if(realIsZero(&rr) && realIsZero(&ii)) {
-    realSetOne(resReal);
-    realSetZero(resImag);
+  if(realIsZero(&x.Real) && realIsZero(&x.Imag)) {
+    realSetOne(&res->Real);
+    realSetZero(&res->Imag);
   }
-  else if(realCompareAbsLessThan(&rr, const_1on10) && realCompareAbsLessThan(&ii, const_1on10)) {
-    sincComplexSeries(&rr, &ii, resReal, resImag, realContext);
+  else if(realCompareAbsLessThan(&x.Real, const_1on10) && realCompareAbsLessThan(&x.Imag, const_1on10)) {
+    sincComplexSeries(&x, res, realContext);
   }
-  else if(realIsZero(&rr) && !realIsSpecial(&ii)) {
-    WP34S_SinhCosh(&ii, resReal, NULL, realContext);
-    realDivide(resReal, &ii, resReal, realContext);
-    realSetZero(resImag);
+  else if(realIsZero(&x.Real) && !realIsSpecial(&x.Imag)) {
+    WP34S_SinhCosh(&x.Imag, &res->Real, NULL, realContext);
+    realDivide(&res->Real, &x.Imag, &res->Real, realContext);
+    realSetZero(&res->Imag);
   }
   else {
-    real_t sina, cosa, sinhb, coshb, sinR, sinImag;
+    real_t sina, cosa, sinhb, coshb;
+    cplx_t sinZ;
 
-    C47_WP34S_Cvt2RadSinCosTan(real, amRadian, &sina, &cosa, NULL, realContext);
-    WP34S_SinhCosh(imag, &sinhb, &coshb, realContext);
+    C47_WP34S_Cvt2RadSinCosTan(&z->Real, amRadian, &sina, &cosa, NULL, realContext);
+    WP34S_SinhCosh(&z->Imag, &sinhb, &coshb, realContext);
 
-    if(!realIsSpecial(&rr) && !realIsSpecial(&ii) && (realIsInfinite(&sinhb) || realIsInfinite(&coshb))) {
-      realCopyAbs(&ii, &sinR);
-      realMultiply(&rr, &sina, resReal, realContext);
-      realFMA(&sinR, &cosa, resReal, resReal, realContext);
-      realMultiply(&rr, &cosa, resImag, realContext);
+    if(!realIsSpecial(&x.Real) && !realIsSpecial(&x.Imag) && (realIsInfinite(&sinhb) || realIsInfinite(&coshb))) {
+      realCopyAbs(&x.Imag, &sinZ.Real);
+      realMultiply(&x.Real, &sina, &res->Real, realContext);
+      realFMA(&sinZ.Real, &cosa, &res->Real, &res->Real, realContext);
+      realMultiply(&x.Real, &cosa, &res->Imag, realContext);
       realChangeSign(&sina);
-      realFMA(&sinR, &sina, resImag, resImag, realContext);
-      if(realIsNegative(&ii)) {
-        realChangeSign(resImag);
+      realFMA(&sinZ.Real, &sina, &res->Imag, &res->Imag, realContext);
+      if(realIsNegative(&x.Imag)) {
+        realChangeSign(&res->Imag);
       }
-      if(!realIsZero(resReal)) {
-        bool_t negative = realIsNegative(resReal);
-        realSetPlusInfinity(resReal);
+      if(!realIsZero(&res->Real)) {
+        bool_t negative = realIsNegative(&res->Real);
+        realSetPlusInfinity(&res->Real);
         if(negative) {
-          realSetNegativeSign(resReal);
+          realSetNegativeSign(&res->Real);
         }
       }
-      if(!realIsZero(resImag)) {
-        bool_t negative = realIsNegative(resImag);
-        realSetPlusInfinity(resImag);
+      if(!realIsZero(&res->Imag)) {
+        bool_t negative = realIsNegative(&res->Imag);
+        realSetPlusInfinity(&res->Imag);
         if(negative) {
-          realSetNegativeSign(resImag);
+          realSetNegativeSign(&res->Imag);
         }
       }
     }
     else {
-      multiplyTrigByHyperbolic(&sina, &coshb, resReal, realContext);
-      multiplyTrigByHyperbolic(&cosa, &sinhb, resImag, realContext);
+      multiplyTrigByHyperbolic(&sina, &coshb, &res->Real, realContext);
+      multiplyTrigByHyperbolic(&cosa, &sinhb, &res->Imag, realContext);
 
-      realCopy(resReal, &sinR);
-      realCopy(resImag, &sinImag);
-      divComplexComplex(&sinR, &sinImag, &rr, &ii, resReal, resImag, realContext);
+      realCopy(&res->Real, &sinZ.Real);
+      realCopy(&res->Imag, &sinZ.Imag);
+      divComplexComplex(&sinZ, &x, res, realContext);
     }
   }
 }
@@ -180,15 +174,15 @@ static void sincReal(void) {
 
 
 static void sincCplx(void) {
-  real_t zReal, zImag;
+  cplx_t z;
 
-  if(!getRegisterAsComplex(REGISTER_X, &zReal, &zImag)) {
+  if(!getRegisterAsComplex(REGISTER_X, &z)) {
     return;
   }
 
-  sincComplex(&zReal, &zImag, &zReal, &zImag, &ctxtReal75);
+  sincComplex(&z, &z, &ctxtReal75);
 
-  convertComplexToResultRegister(&zReal, &zImag, REGISTER_X);
+  convertComplexToResultRegister(&z, REGISTER_X);
 }
 
 

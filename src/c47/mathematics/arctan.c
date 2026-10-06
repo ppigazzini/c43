@@ -50,68 +50,69 @@ static void arctanReal(void) {
 
 
 static void arctanCplx(void) {
-  real_t xReal, xImag, rReal, rImag;
+  cplx_t x, r;
 
-  if(!getRegisterAsComplex(REGISTER_X, &xReal, &xImag)) {
+  if(!getRegisterAsComplex(REGISTER_X, &x)) {
     return;
   }
 
-  ArctanComplex(&xReal, &xImag, &rReal, &rImag, &ctxtReal39);
+  ArctanComplex(&x, &r, &ctxtReal39);
 
-  convertComplexToResultRegister(&rReal, &rImag, REGISTER_X);
+  convertComplexToResultRegister(&r, REGISTER_X);
 }
 
-uint8_t ArctanComplex(real_t *xReal, real_t *xImag, real_t *rReal, real_t *rImag, realContext_t *realContext) {
-  real_t a, aSquared, b, denominator, numerator;
+uint8_t ArctanComplex(cplx_t *x, cplx_t *r, realContext_t *realContext) {
+  real_t aSquared, denominator, numerator;
+  cplx_t w;
 
-  realCopy(xReal, &a);
-  realCopy(xImag, &b);
+  realCopy(&x->Real, &w.Real);
+  realCopy(&x->Imag, &w.Imag);
 
-  if(realIsNaN(&a) || realIsNaN(&b)) {
-    realSetNaN(rReal);
-    realSetNaN(rImag);
+  if(realIsNaN(&w.Real) || realIsNaN(&w.Imag)) {
+    realSetNaN(&r->Real);
+    realSetNaN(&r->Imag);
     return ERROR_NONE;
   }
 
-  if(realIsInfinite(&a) || realIsInfinite(&b)) {
-    C47_WP34S_Atan2(const_1, const_0, rReal, realContext);
-    if(realIsNegative(&a)) {
-      realSetNegativeSign(rReal);
+  if(realIsInfinite(&w.Real) || realIsInfinite(&w.Imag)) {
+    C47_WP34S_Atan2(const_1, const_0, &r->Real, realContext);
+    if(realIsNegative(&w.Real)) {
+      realSetNegativeSign(&r->Real);
     }
-    realSetZero(rImag);
-    if(realIsNegative(&b)) {
-      realSetNegativeSign(rImag);
+    realSetZero(&r->Imag);
+    if(realIsNegative(&w.Imag)) {
+      realSetNegativeSign(&r->Imag);
     }
     return ERROR_NONE;
   }
 
   // Re(atan(a+bi)) = atan2(2a, (1-b)(1+b)-a²)/2.
-  realSubtract(const_1, &b, &denominator, realContext);
-  realAdd(const_1, &b, &numerator, realContext);
+  realSubtract(const_1, &w.Imag, &denominator, realContext);
+  realAdd(const_1, &w.Imag, &numerator, realContext);
   realMultiply(&denominator, &numerator, &denominator, realContext);
-  realMinus(&a, &numerator, realContext);
-  realFMA(&numerator, &a, &denominator, &denominator, realContext);
-  realMultiply(&a, const_2, &numerator, realContext);
-  C47_WP34S_Atan2(&numerator, &denominator, rReal, realContext);
-  realMultiply(rReal, const_1on2, rReal, realContext);
+  realMinus(&w.Real, &numerator, realContext);
+  realFMA(&numerator, &w.Real, &denominator, &denominator, realContext);
+  realMultiply(&w.Real, const_2, &numerator, realContext);
+  C47_WP34S_Atan2(&numerator, &denominator, &r->Real, realContext);
+  realMultiply(&r->Real, const_1on2, &r->Real, realContext);
 
   // Use a positive ln1p argument on either side of the real axis:
   // Im(atan(a+bi)) = sign(b)/4 * ln(1 + 4|b|/(a²+(|b|-1)²)).
-  realMultiply(&a, &a, &aSquared, realContext);
-  if(realIsNegative(&b)) {
-    realAdd(&b, const_1, &denominator, realContext);
-    realMultiply(&b, const__4, &numerator, realContext);
+  realMultiply(&w.Real, &w.Real, &aSquared, realContext);
+  if(realIsNegative(&w.Imag)) {
+    realAdd(&w.Imag, const_1, &denominator, realContext);
+    realMultiply(&w.Imag, const__4, &numerator, realContext);
   } else {
-    realSubtract(&b, const_1, &denominator, realContext);
-    realMultiply(&b, const_4, &numerator, realContext);
+    realSubtract(&w.Imag, const_1, &denominator, realContext);
+    realMultiply(&w.Imag, const_4, &numerator, realContext);
   }
   realFMA(&denominator, &denominator, &aSquared, &denominator, realContext);
   realDivide(&numerator, &denominator, &numerator, realContext);
-  WP34S_Ln1P(&numerator, rImag, realContext);
-  realMultiply(rImag, const_1on2, rImag, realContext);
-  realMultiply(rImag, const_1on2, rImag, realContext);
-  if(realIsNegative(&b)) {
-    realSetNegativeSign(rImag);
+  WP34S_Ln1P(&numerator, &r->Imag, realContext);
+  realMultiply(&r->Imag, const_1on2, &r->Imag, realContext);
+  realMultiply(&r->Imag, const_1on2, &r->Imag, realContext);
+  if(realIsNegative(&w.Imag)) {
+    realSetNegativeSign(&r->Imag);
   }
 
   return ERROR_NONE;

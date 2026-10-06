@@ -935,22 +935,22 @@ static void _real34ToPrintString(const real34_t *real34, uint16_t amMode, char *
 
 static void _complex34ToPrintString(const real34_t *registReal34, const real34_t *registImag34, uint16_t tagAngle, uint16_t tagPolar, char *realString) {
   int16_t max_len = 17;
-  real_t real, imagIc;
+  cplx_t z;
   real34_t real34, imag34;
 
   if(tagPolar) {  // polar mode
     temporaryFlagPolar = true;
-    real34ToReal(registReal34, &real);
-    real34ToReal(registImag34, &imagIc);
+    real34ToReal(registReal34, &z.Real);
+    real34ToReal(registImag34, &z.Imag);
 
     realContext_t c = ctxtReal39;
     c.digits = PRINTER_POLAR_COMPUTE_DIGITS;
-    realRectangularToPolar(&real, &imagIc, &real, &imagIc, &c); // imagIc in radian
+    realRectangularToPolar(&z, &z.Mag, &z.Arg, &c);             // imagIc in radian
     tagAngle = tagAngle == amNone ? currentAngularMode : tagAngle;
-    convertAngleFromTo(&imagIc, amRadian, tagAngle, &c);
+    convertAngleFromTo(&z.Arg, amRadian, tagAngle, &c);
 
-    realToReal34(&real, &real34);
-    realToReal34(&imagIc, &imag34);
+    realToReal34(&z.Mag, &real34);
+    realToReal34(&z.Arg, &imag34);
   }
   else { // rectangular mode
     real34Copy(registReal34, &real34);

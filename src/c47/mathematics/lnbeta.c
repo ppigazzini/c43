@@ -114,139 +114,145 @@ void C47_LnBetaPositiveReal(const real_t *x, const real_t *y, real_t *res) {
 }
 
 
-static void lanczosSumComplex(const real_t *zReal, const real_t *zImag, real_t *sumReal, real_t *sumImag, realContext_t *realContext) {
-  real_t denominatorReal, denominatorImag, termReal, termImag, twentyEight;
+static void lanczosSumComplex(const cplx_t *z, cplx_t *sum, realContext_t *realContext) {
+  real_t twentyEight;
+  cplx_t denominator, term;
   int k;
 
-  realSetZero(sumReal);
-  realSetZero(sumImag);
+  realSetZero(&sum->Real);
+  realSetZero(&sum->Imag);
   int32ToReal(28, &twentyEight);
-  realAdd(zReal, &twentyEight, &denominatorReal, realContext);
-  realCopy(zImag, &denominatorImag);
+  realAdd(&z->Real, &twentyEight, &denominator.Real, realContext);
+  realCopy(&z->Imag, &denominator.Imag);
   for(k = 28; k >= 0; k--) {
-    divRealComplex((real_t *)(((uint8_t *)const75_gammaC01) + k * REAL_SIZE_IN_BYTES(75)), &denominatorReal, &denominatorImag, &termReal, &termImag, realContext);
-    realAdd(sumReal, &termReal, sumReal, realContext);
-    realAdd(sumImag, &termImag, sumImag, realContext);
-    realSubtract(&denominatorReal, const_1, &denominatorReal, realContext);
+    divRealComplex((real_t *)(((uint8_t *)const75_gammaC01) + k * REAL_SIZE_IN_BYTES(75)), &denominator, &term, realContext);
+    realAdd(&sum->Real, &term.Real, &sum->Real, realContext);
+    realAdd(&sum->Imag, &term.Imag, &sum->Imag, realContext);
+    realSubtract(&denominator.Real, const_1, &denominator.Real, realContext);
   }
-  realAdd(sumReal, const75_gammaC00, sumReal, realContext);
+  realAdd(&sum->Real, const75_gammaC00, &sum->Real, realContext);
 }
 
 
-static void lanczosSumRatioComplex(const real_t *aReal, const real_t *aImag, const real_t *bReal, const real_t *bImag,
-                                   const real_t *sumReal, const real_t *sumImag, real_t *resReal, real_t *resImag,
+static void lanczosSumRatioComplex(const cplx_t *a, const cplx_t *b,
+                                   const cplx_t *sum, cplx_t *res,
                                    realContext_t *realContext) {
-  real_t coefficientAReal, coefficientAImag, denominatorBReal, denominatorBImag, denominatorSumReal, denominatorSumImag;
-  real_t productReal, productImag, sumLanczosReal, sumLanczosImag, termReal, termImag, twentyEight;
+  cplx_t coefficientA, denominatorB, denominatorSum;
+  real_t twentyEight;
+  cplx_t product, sumLanczos, term;
   int k;
 
-  lanczosSumComplex(sumReal, sumImag, &sumLanczosReal, &sumLanczosImag, realContext);
-  realSetZero(resReal);
-  realSetZero(resImag);
+  lanczosSumComplex(sum, &sumLanczos, realContext);
+  realSetZero(&res->Real);
+  realSetZero(&res->Imag);
   int32ToReal(28, &twentyEight);
-  realAdd(bReal, &twentyEight, &denominatorBReal, realContext);
-  realCopy(bImag, &denominatorBImag);
+  realAdd(&b->Real, &twentyEight, &denominatorB.Real, realContext);
+  realCopy(&b->Imag, &denominatorB.Imag);
   for(k = 28; k >= 0; k--) {
-    realAdd(&denominatorBReal, aReal, &denominatorSumReal, realContext);
-    realAdd(&denominatorBImag, aImag, &denominatorSumImag, realContext);
-    mulComplexComplex(&denominatorBReal, &denominatorBImag, &denominatorSumReal, &denominatorSumImag, &productReal, &productImag, realContext);
-    realMultiply((real_t *)(((uint8_t *)const75_gammaC01) + k * REAL_SIZE_IN_BYTES(75)), aReal, &coefficientAReal, realContext);
-    realMultiply((real_t *)(((uint8_t *)const75_gammaC01) + k * REAL_SIZE_IN_BYTES(75)), aImag, &coefficientAImag, realContext);
-    divComplexComplex(&coefficientAReal, &coefficientAImag, &productReal, &productImag, &termReal, &termImag, realContext);
-    realAdd(resReal, &termReal, resReal, realContext);
-    realAdd(resImag, &termImag, resImag, realContext);
-    realSubtract(&denominatorBReal, const_1, &denominatorBReal, realContext);
+    realAdd(&denominatorB.Real, &a->Real, &denominatorSum.Real, realContext);
+    realAdd(&denominatorB.Imag, &a->Imag, &denominatorSum.Imag, realContext);
+    mulComplexComplex(&denominatorB, &denominatorSum, &product, realContext);
+    realMultiply((real_t *)(((uint8_t *)const75_gammaC01) + k * REAL_SIZE_IN_BYTES(75)), &a->Real, &coefficientA.Real, realContext);
+    realMultiply((real_t *)(((uint8_t *)const75_gammaC01) + k * REAL_SIZE_IN_BYTES(75)), &a->Imag, &coefficientA.Imag, realContext);
+    divComplexComplex(&coefficientA, &product, &term, realContext);
+    realAdd(&res->Real, &term.Real, &res->Real, realContext);
+    realAdd(&res->Imag, &term.Imag, &res->Imag, realContext);
+    realSubtract(&denominatorB.Real, const_1, &denominatorB.Real, realContext);
   }
-  divComplexComplex(resReal, resImag, &sumLanczosReal, &sumLanczosImag, resReal, resImag, realContext);
-  lnP1Complex(resReal, resImag, resReal, resImag, realContext);
+  divComplexComplex(res, &sumLanczos, res, realContext);
+  lnP1Complex(res, res, realContext);
 }
 
 
-void C47_LnBetaPositiveComplex(const real_t *xReal, const real_t *xImag, const real_t *yReal, const real_t *yImag,
-                               real_t *resReal, real_t *resImag) {
-  real_t aReal, aImag, bReal, bImag, logAReal, logAImag, logRatioReal, logRatioImag, magnitudeX, magnitudeY;
-  real_t logRaReal, logRaImag, logRbReal, logRbImag, raReal, rbReal, sumReal, sumImag, tReal, tImag, uReal, uImag;
+void C47_LnBetaPositiveComplex(const cplx_t *x, const cplx_t *y, cplx_t *res) {
+  real_t magnitudeX, magnitudeY;
+  cplx_t a, b, logA, logRatio;
+  cplx_t ra, rb;
+  cplx_t logRa, logRb, sum, t, u;
   realContext_t *realContext = &ctxtReal75;
 
-  if(realIsZero(xImag) && realIsAnInteger(xReal) && realCompareLessEqual(xReal, const_205)) {
+  if(realIsZero(&x->Imag) && realIsAnInteger(&x->Real) && realCompareLessEqual(&x->Real, const_205)) {
     bool_t error;
-    int n = realToInt32C47(xReal, &error);
+    int n = realToInt32C47(&x->Real, &error);
 
-    WP34S_Gamma(xReal, &tReal, realContext);
-    WP34S_Ln(&tReal, resReal, realContext);
-    realSetZero(resImag);
-    lnComplex(yReal, yImag, &tReal, &tImag, realContext);
-    realMultiply(xReal, &tReal, &tReal, realContext);
-    realMultiply(xReal, &tImag, &tImag, realContext);
-    realSubtract(resReal, &tReal, resReal, realContext);
-    realSubtract(resImag, &tImag, resImag, realContext);
+    WP34S_Gamma(&x->Real, &t.Real, realContext);
+    WP34S_Ln(&t.Real, &res->Real, realContext);
+    realSetZero(&res->Imag);
+    lnComplex(y, &t, realContext);
+    realMultiply(&x->Real, &t.Real, &t.Real, realContext);
+    realMultiply(&x->Real, &t.Imag, &t.Imag, realContext);
+    realSubtract(&res->Real, &t.Real, &res->Real, realContext);
+    realSubtract(&res->Imag, &t.Imag, &res->Imag, realContext);
     for(int k = 1; k < n; k++) {
-      int32ToReal(k, &tReal);
-      divRealComplex(&tReal, yReal, yImag, &uReal, &uImag, realContext);
-      lnP1Complex(&uReal, &uImag, &uReal, &uImag, realContext);
-      realSubtract(resReal, &uReal, resReal, realContext);
-      realSubtract(resImag, &uImag, resImag, realContext);
+      int32ToReal(k, &t.Real);
+      divRealComplex(&t.Real, y, &u, realContext);
+      lnP1Complex(&u, &u, realContext);
+      realSubtract(&res->Real, &u.Real, &res->Real, realContext);
+      realSubtract(&res->Imag, &u.Imag, &res->Imag, realContext);
     }
     return;
   }
-  if(realIsZero(yImag) && realIsAnInteger(yReal) && realCompareLessEqual(yReal, const_205)) {
-    C47_LnBetaPositiveComplex(yReal, yImag, xReal, xImag, resReal, resImag);
+  if(realIsZero(&y->Imag) && realIsAnInteger(&y->Real) && realCompareLessEqual(&y->Real, const_205)) {
+    C47_LnBetaPositiveComplex(y, x, res);
     return;
   }
 
-  complexMagnitude(xReal, xImag, &magnitudeX, realContext);
-  complexMagnitude(yReal, yImag, &magnitudeY, realContext);
+  complexMagnitude(x, &magnitudeX, realContext);
+  complexMagnitude(y, &magnitudeY, realContext);
   if(realCompareLessEqual(&magnitudeX, &magnitudeY)) {
-    realCopy(xReal, &aReal);
-    realCopy(xImag, &aImag);
-    realCopy(yReal, &bReal);
-    realCopy(yImag, &bImag);
+    realCopy(&x->Real, &a.Real);
+    realCopy(&x->Imag, &a.Imag);
+    realCopy(&y->Real, &b.Real);
+    realCopy(&y->Imag, &b.Imag);
   }
   else {
-    realCopy(yReal, &aReal);
-    realCopy(yImag, &aImag);
-    realCopy(xReal, &bReal);
-    realCopy(xImag, &bImag);
+    realCopy(&y->Real, &a.Real);
+    realCopy(&y->Imag, &a.Imag);
+    realCopy(&x->Real, &b.Real);
+    realCopy(&x->Imag, &b.Imag);
   }
 
-  if(realCompareEqual(&aReal, const_1) && realIsZero(&aImag)) {
-    lnComplex(&bReal, &bImag, resReal, resImag, realContext);
-    realChangeSign(resReal);
-    realChangeSign(resImag);
+  if(realCompareEqual(&a.Real, const_1) && realIsZero(&a.Imag)) {
+    lnComplex(&b, res, realContext);
+    realChangeSign(&res->Real);
+    realChangeSign(&res->Imag);
     return;
   }
 
-  realAdd(&aReal, &bReal, &sumReal, realContext);
-  realAdd(&aImag, &bImag, &sumImag, realContext);
+  realAdd(&a.Real, &b.Real, &sum.Real, realContext);
+  realAdd(&a.Imag, &b.Imag, &sum.Imag, realContext);
 
-  lanczosSumComplex(&aReal, &aImag, &logAReal, &logAImag, realContext);
-  lnComplex(&logAReal, &logAImag, &logAReal, &logAImag, realContext);
-  lanczosSumRatioComplex(&aReal, &aImag, &bReal, &bImag, &sumReal, &sumImag, &logRatioReal, &logRatioImag, realContext);
+  lanczosSumComplex(&a, &logA, realContext);
+  lnComplex(&logA, &logA, realContext);
+  lanczosSumRatioComplex(&a, &b, &sum, &logRatio, realContext);
 
-  realAdd(&aReal, const_gammaRm1, &raReal, realContext);
-  realAdd(&bReal, const_gammaRm1, &rbReal, realContext);
-  lnComplex(&raReal, &aImag, &logRaReal, &logRaImag, realContext);
-  lnComplex(&rbReal, &bImag, &logRbReal, &logRbImag, realContext);
+  realAdd(&a.Real, const_gammaRm1, &ra.Real, realContext);
+  realCopy(&a.Imag, &ra.Imag);
+  realAdd(&b.Real, const_gammaRm1, &rb.Real, realContext);
+  realCopy(&b.Imag, &rb.Imag);
+  lnComplex(&ra, &logRa, realContext);
+  lnComplex(&rb, &logRb, realContext);
 
-  realSubtract(&aReal, const_1on2, &tReal, realContext);
-  mulComplexComplex(&tReal, &aImag, &logRaReal, &logRaImag, resReal, resImag, realContext);
-  realAdd(resReal, &logAReal, resReal, realContext);
-  realAdd(resImag, &logAImag, resImag, realContext);
-  realAdd(resReal, &logRatioReal, resReal, realContext);
-  realAdd(resImag, &logRatioImag, resImag, realContext);
+  realSubtract(&a.Real, const_1on2, &t.Real, realContext);
+  realCopy(&a.Imag, &t.Imag);
+  mulComplexComplex(&t, &logRa, res, realContext);
+  realAdd(&res->Real, &logA.Real, &res->Real, realContext);
+  realAdd(&res->Imag, &logA.Imag, &res->Imag, realContext);
+  realAdd(&res->Real, &logRatio.Real, &res->Real, realContext);
+  realAdd(&res->Imag, &logRatio.Imag, &res->Imag, realContext);
 
-  mulComplexComplex(&aReal, &aImag, &logRbReal, &logRbImag, &tReal, &tImag, realContext);
-  realSubtract(resReal, &tReal, resReal, realContext);
-  realSubtract(resImag, &tImag, resImag, realContext);
+  mulComplexComplex(&a, &logRb, &t, realContext);
+  realSubtract(&res->Real, &t.Real, &res->Real, realContext);
+  realSubtract(&res->Imag, &t.Imag, &res->Imag, realContext);
 
-  divComplexComplex(&aReal, &aImag, &rbReal, &bImag, &uReal, &uImag, realContext);
-  lnP1Complex(&uReal, &uImag, &uReal, &uImag, realContext);
-  realSubtract(&sumReal, const_1on2, &tReal, realContext);
-  realCopy(&sumImag, &tImag);
-  mulComplexComplex(&tReal, &tImag, &uReal, &uImag, &tReal, &tImag, realContext);
-  realSubtract(resReal, &tReal, resReal, realContext);
-  realSubtract(resImag, &tImag, resImag, realContext);
-  realSubtract(resReal, const_gammaRm1, resReal, realContext);
+  divComplexComplex(&a, &rb, &u, realContext);
+  lnP1Complex(&u, &u, realContext);
+  realSubtract(&sum.Real, const_1on2, &t.Real, realContext);
+  realCopy(&sum.Imag, &t.Imag);
+  mulComplexComplex(&t, &u, &t, realContext);
+  realSubtract(&res->Real, &t.Real, &res->Real, realContext);
+  realSubtract(&res->Imag, &t.Imag, &res->Imag, realContext);
+  realSubtract(&res->Real, const_gammaRm1, &res->Real, realContext);
 }
 
 static bool_t _checkLnGammaArgs(int8_t *resultType, real_t *xReal, realContext_t *realContext) {
@@ -312,89 +318,91 @@ static void _lnGammaReal(real_t *xReal, real_t *rReal, realContext_t *realContex
 
 
 
-static void _lnGammaComplex(real_t *xReal, real_t *rReal, real_t *rImag, realContext_t *realContext) {
-  realCopy(xReal, rImag);
+static void _lnGammaComplex(real_t *xReal, cplx_t *r, realContext_t *realContext) {
+  realCopy(xReal, &r->Imag);
   WP34S_Gamma(xReal, xReal, realContext);
   realSetPositiveSign(xReal);
   WP34S_Ln(xReal, xReal, realContext);
-  realCopy(xReal, rReal);
-  realToIntegralValue(rImag, rImag, DEC_ROUND_FLOOR, realContext);
-  realMultiply(rImag, const39_pi, rImag, realContext);
+  realCopy(xReal, &r->Real);
+  realToIntegralValue(&r->Imag, &r->Imag, DEC_ROUND_FLOOR, realContext);
+  realMultiply(&r->Imag, const39_pi, &r->Imag, realContext);
 }
 
 
 
 #if defined(OPTION_ZETA_BETA)
-static void lnGammaComplexWide(const real_t *xReal, const real_t *xImag, real_t *rReal, real_t *rImag, realContext_t *realContext) {
-  if(realContext->digits <= 39 || realIsZero(xImag)) {
-    complexLnGamma(xReal, xImag, rReal, rImag, realContext);
+static void lnGammaComplexWide(const cplx_t *x, cplx_t *r, realContext_t *realContext) {
+  if(realContext->digits <= 39 || realIsZero(&x->Imag)) {
+    complexLnGamma(x, r, realContext);
   }
   else {
-    real_t referenceReal, referenceImag, turns;
+    real_t turns;
+    cplx_t reference;
 
-    complexLnGamma(xReal, xImag, &referenceReal, &referenceImag, &ctxtReal39);
-    WP34S_ComplexLnGamma(xReal, xImag, rReal, rImag, realContext);
-    realSubtract(&referenceImag, rImag, &turns, realContext);
+    complexLnGamma(x, &reference, &ctxtReal39);
+    WP34S_ComplexLnGamma(x, r, realContext);
+    realSubtract(&reference.Imag, &r->Imag, &turns, realContext);
     realDivide(&turns, const75_2pi, &turns, realContext);
     realToIntegralValue(&turns, &turns, DEC_ROUND_HALF_EVEN, realContext);
-    realFMA(const75_2pi, &turns, rImag, rImag, realContext);
+    realFMA(const75_2pi, &turns, &r->Imag, &r->Imag, realContext);
   }
 }
 
 
-static void lnBetaComplexDirect(real_t *xReal, real_t *xImag, real_t *yReal, real_t *yImag, real_t *rReal, real_t *rImag, realContext_t *realContext) {
-  real_t tReal, tImag;
+static void lnBetaComplexDirect(cplx_t *x, cplx_t *y, cplx_t *r, realContext_t *realContext) {
+  cplx_t t;
 
-  lnGammaComplexWide(xReal, xImag, &tReal, &tImag, realContext); // t = LnGamma(x)
-  lnGammaComplexWide(yReal, yImag, rReal, rImag, realContext);   // r = LnGamma(y)
+  lnGammaComplexWide(x, &t, realContext);                        // t = LnGamma(x)
+  lnGammaComplexWide(y, r, realContext);                         // r = LnGamma(y)
 
-  realAdd(rReal, &tReal, rReal, realContext); // r = LnGamma(x) + LnGamma(y)
-  realAdd(rImag, &tImag, rImag, realContext);
+  realAdd(&r->Real, &t.Real, &r->Real, realContext); // r = LnGamma(x) + LnGamma(y)
+  realAdd(&r->Imag, &t.Imag, &r->Imag, realContext);
 
-  realAdd(xReal, yReal, &tReal, realContext); // t = x + y
-  realAdd(xImag, yImag, &tImag, realContext);
+  realAdd(&x->Real, &y->Real, &t.Real, realContext); // t = x + y
+  realAdd(&x->Imag, &y->Imag, &t.Imag, realContext);
 
-  lnGammaComplexWide(&tReal, &tImag, &tReal, &tImag, realContext); // t = LnGamma(x + y);
+  lnGammaComplexWide(&t, &t, realContext);                         // t = LnGamma(x + y);
 
-  realSubtract(rReal, &tReal, rReal, realContext); // r = LnGamma(x) + LnGamma(y) - LnGamma(x + y);
-  realSubtract(rImag, &tImag, rImag, realContext);
+  realSubtract(&r->Real, &t.Real, &r->Real, realContext); // r = LnGamma(x) + LnGamma(y) - LnGamma(x + y);
+  realSubtract(&r->Imag, &t.Imag, &r->Imag, realContext);
 }
 
 
-static void _lnBetaComplex(real_t *xReal, real_t *xImag, real_t *yReal, real_t *yImag, real_t *rReal, real_t *rImag, realContext_t *realContext) {
-  if(getSystemFlag(FLAG_SPCRES) && realIsZero(xImag) && realIsZero(yImag) &&
-     ((realIsInfinite(xReal) && realIsPositive(xReal) && realCompareGreaterThan(yReal, const_0)) ||
-      (realIsInfinite(yReal) && realIsPositive(yReal) && realCompareGreaterThan(xReal, const_0)))) {
-    realSetMinusInfinity(rReal);
-    realSetZero(rImag);
+static void _lnBetaComplex(cplx_t *x, cplx_t *y, cplx_t *r, realContext_t *realContext) {
+  if(getSystemFlag(FLAG_SPCRES) && realIsZero(&x->Imag) && realIsZero(&y->Imag) &&
+     ((realIsInfinite(&x->Real) && realIsPositive(&x->Real) && realCompareGreaterThan(&y->Real, const_0)) ||
+      (realIsInfinite(&y->Real) && realIsPositive(&y->Real) && realCompareGreaterThan(&x->Real, const_0)))) {
+    realSetMinusInfinity(&r->Real);
+    realSetZero(&r->Imag);
   }
-  else if(realCompareGreaterThan(xReal, const_0) && realCompareGreaterThan(yReal, const_0) &&
-     !realIsSpecial(xReal) && !realIsSpecial(xImag) && !realIsSpecial(yReal) && !realIsSpecial(yImag)) {
-    real_t referenceReal, referenceImag, turns;
+  else if(realCompareGreaterThan(&x->Real, const_0) && realCompareGreaterThan(&y->Real, const_0) &&
+     !realIsSpecial(&x->Real) && !realIsSpecial(&x->Imag) && !realIsSpecial(&y->Real) && !realIsSpecial(&y->Imag)) {
+    real_t turns;
+    cplx_t reference;
 
-    C47_LnBetaPositiveComplex(xReal, xImag, yReal, yImag, rReal, rImag);
-    lnBetaComplexDirect(xReal, xImag, yReal, yImag, &referenceReal, &referenceImag, &ctxtReal39);
-    realSubtract(&referenceImag, rImag, &turns, realContext);
+    C47_LnBetaPositiveComplex(x, y, r);
+    lnBetaComplexDirect(x, y, &reference, &ctxtReal39);
+    realSubtract(&reference.Imag, &r->Imag, &turns, realContext);
     realDivide(&turns, const75_2pi, &turns, realContext);
     realToIntegralValue(&turns, &turns, DEC_ROUND_HALF_EVEN, realContext);
-    realFMA(const75_2pi, &turns, rImag, rImag, realContext);
+    realFMA(const75_2pi, &turns, &r->Imag, &r->Imag, realContext);
   }
   else {
-    lnBetaComplexDirect(xReal, xImag, yReal, yImag, rReal, rImag, realContext);
+    lnBetaComplexDirect(x, y, r, realContext);
   }
 }
 #endif // OPTION_ZETA_BETA
 
 
 
-static bool_t _lnBetaReal(real_t *xReal, real_t *yReal, real_t *rReal, real_t *rImag, realContext_t *realContext) {
+static bool_t _lnBetaReal(real_t *xReal, real_t *yReal, cplx_t *r, realContext_t *realContext) {
   int8_t xflag, yflag, sflag;
 
   if((realIsInfinite(xReal) && realIsPositive(xReal) && realCompareGreaterThan(yReal, const_0)) ||
      (realIsInfinite(yReal) && realIsPositive(yReal) && realCompareGreaterThan(xReal, const_0))) {
     if(getSystemFlag(FLAG_SPCRES)) {
-      realSetMinusInfinity(rReal);
-      realSetZero(rImag);
+      realSetMinusInfinity(&r->Real);
+      realSetZero(&r->Imag);
       return true;
     }
     displayCalcErrorMessage(ERROR_ARG_EXCEEDS_FUNCTION_DOMAIN, ERR_REGISTER_LINE);
@@ -403,47 +411,47 @@ static bool_t _lnBetaReal(real_t *xReal, real_t *yReal, real_t *rReal, real_t *r
   }
 
   if(realCompareGreaterThan(xReal, const_0) && realCompareGreaterThan(yReal, const_0) && !realIsSpecial(xReal) && !realIsSpecial(yReal)) {
-    C47_LnBetaPositiveReal(xReal, yReal, rReal);
-    realSetZero(rImag);
+    C47_LnBetaPositiveReal(xReal, yReal, &r->Real);
+    realSetZero(&r->Imag);
     return true;
   }
 
-  realAdd(xReal, yReal, rReal, realContext);  // r = x+y
+  realAdd(xReal, yReal, &r->Real, realContext);  // r = x+y
 
-  if(_checkLnGammaArgs(&xflag, xReal, realContext) && _checkLnGammaArgs(&yflag, yReal, realContext) && _checkLnGammaArgs(&sflag, rReal, realContext)) {
-    real_t gxReal, gxImag;  // LnGamma(x)
-    real_t gyReal, gyImag;  // LnGamma(y)
-    real_t gsReal, gsImag;  // LnGamma(x+y)
+  if(_checkLnGammaArgs(&xflag, xReal, realContext) && _checkLnGammaArgs(&yflag, yReal, realContext) && _checkLnGammaArgs(&sflag, &r->Real, realContext)) {
+    cplx_t gx;              // LnGamma(x)
+    cplx_t gy;              // LnGamma(y)
+    cplx_t gs;              // LnGamma(x+y)
 
     if(xflag==RESULT_TYPE_REAL) {
-      _lnGammaReal(xReal, &gxReal, realContext);
-      realSetZero(&gxImag);
+      _lnGammaReal(xReal, &gx.Real, realContext);
+      realSetZero(&gx.Imag);
     }
     else {
-      _lnGammaComplex(xReal, &gxReal, &gxImag, realContext);
+      _lnGammaComplex(xReal, &gx, realContext);
     }
 
     if(yflag==RESULT_TYPE_REAL) {
-      _lnGammaReal(yReal, &gyReal, realContext);
-      realSetZero(&gyImag);
+      _lnGammaReal(yReal, &gy.Real, realContext);
+      realSetZero(&gy.Imag);
     }
     else {
-      _lnGammaComplex(yReal, &gyReal, &gyImag, realContext);
+      _lnGammaComplex(yReal, &gy, realContext);
     }
 
     if(sflag==RESULT_TYPE_REAL) {
-      _lnGammaReal(rReal, &gsReal, realContext);
-      realSetZero(&gsImag);
+      _lnGammaReal(&r->Real, &gs.Real, realContext);
+      realSetZero(&gs.Imag);
     }
     else {
-      _lnGammaComplex(rReal, &gsReal, &gsImag, realContext);
+      _lnGammaComplex(&r->Real, &gs, realContext);
     }
 
-    realAdd(&gxReal, &gyReal, rReal, realContext); // r = LnGamma(x) + LnGamma(y)
-    realAdd(&gxImag, &gyImag, rImag, realContext);
+    realAdd(&gx.Real, &gy.Real, &r->Real, realContext); // r = LnGamma(x) + LnGamma(y)
+    realAdd(&gx.Imag, &gy.Imag, &r->Imag, realContext);
 
-    realSubtract(rReal, &gsReal, rReal, realContext); // r = LnGamma(x) + LnGamma(y) - LnGamma(x+y)
-    realSubtract(rImag, &gsImag, rImag, realContext);
+    realSubtract(&r->Real, &gs.Real, &r->Real, realContext); // r = LnGamma(x) + LnGamma(y) - LnGamma(x+y)
+    realSubtract(&r->Imag, &gs.Imag, &r->Imag, realContext);
 
     return true;
   }
@@ -456,13 +464,13 @@ static bool_t _lnBetaReal(real_t *xReal, real_t *yReal, real_t *rReal, real_t *r
 // Gating it would leave both calling an empty function, the way erfc did before it went with OPTION_DIST_NORMAL. _lnBetaReal and the LnGamma helpers it
 // reaches stay outside for the same reason. Only _lnBetaComplex, which nothing but the key uses, sits inside the option.
 void LnBeta(const real_t *x, const real_t *y, real_t *res, realContext_t *realContext) {
-  real_t rReal, rImag;
+  cplx_t r;
   real_t xx, yy;
 
   realCopy(x, &xx);
   realCopy(y, &yy);
-  if(_lnBetaReal(&xx, &yy, &rReal, &rImag, realContext) && realIsZero(&rImag)) {
-    realCopy(&rReal, res);
+  if(_lnBetaReal(&xx, &yy, &r, realContext) && realIsZero(&r.Imag)) {
+    realCopy(&r.Real, res);
   }
   else {
     realSetNaN(res);
@@ -472,26 +480,27 @@ void LnBeta(const real_t *x, const real_t *y, real_t *res, realContext_t *realCo
 
 #if defined(OPTION_ZETA_BETA)
 static void lnbetaReal(void) {
-  real_t x, y, rReal, rImag;
+  real_t x, y;
+  cplx_t r;
 
   if(getRegisterAsReal(REGISTER_X, &x) && getRegisterAsReal(REGISTER_Y, &y)) {
-    if(_lnBetaReal(&x, &y, &rReal, &rImag, &ctxtReal75)) {
-      if(realIsZero(&rImag)) {
-        convertRealToResultRegister(&rReal, REGISTER_X, amNone);
+    if(_lnBetaReal(&x, &y, &r, &ctxtReal75)) {
+      if(realIsZero(&r.Imag)) {
+        convertRealToResultRegister(&r.Real, REGISTER_X, amNone);
       }
       else {
-        convertComplexToResultRegister(&rReal, &rImag, REGISTER_X);
+        convertComplexToResultRegister(&r, REGISTER_X);
       }
     }
   }
 }
 
 static void lnbetaCplx(void)  {
-  real_t xReal, xImag, yReal, yImag, rReal, rImag;
+  cplx_t x, y, r;
 
-  if(getRegisterAsComplex(REGISTER_X, &xReal, &xImag) && getRegisterAsComplex(REGISTER_Y, &yReal, &yImag)) {
-    _lnBetaComplex(&xReal, &xImag, &yReal, &yImag, &rReal, &rImag, &ctxtReal75);
-    convertComplexToResultRegister(&rReal, &rImag, REGISTER_X);
+  if(getRegisterAsComplex(REGISTER_X, &x) && getRegisterAsComplex(REGISTER_Y, &y)) {
+    _lnBetaComplex(&x, &y, &r, &ctxtReal75);
+    convertComplexToResultRegister(&r, REGISTER_X);
   }
 }
 #endif // OPTION_ZETA_BETA

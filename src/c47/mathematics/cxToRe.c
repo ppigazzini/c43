@@ -21,14 +21,13 @@
 static void rectangularToPolar34InUnit(const real34_t *real34, const real34_t *imag34,
                                        real34_t *magnitude34, real34_t *theta34,
                                        angularMode_t angularMode) {
-  REAL_T_PTR(real, 39);
-  REAL_T_PTR(imag, 39);
+  cplx_t z;
   REAL_T_PTR(magnitude, 39);
   REAL_T_PTR(theta, 39);
 
-  real34ToReal(real34, real);
-  real34ToReal(imag34, imag);
-  realRectangularToPolar(real, imag, magnitude, theta, &ctxtReal39);
+  real34ToReal(real34, &z.Real);
+  real34ToReal(imag34, &z.Imag);
+  realRectangularToPolar(&z, magnitude, theta, &ctxtReal39);
   convertAngleFromTo(theta, amRadian, angularMode, &ctxtReal39);
   realToReal34(magnitude, magnitude34);
   realToReal34(theta, theta34);

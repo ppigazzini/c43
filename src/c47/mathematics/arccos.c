@@ -8,21 +8,21 @@
 #include "c47.h"
 
 static void arccosCplx(void) {
-  real_t xReal, xImag, rReal, rImag;
+  cplx_t x, r;
 
-  if(!getRegisterAsComplex(REGISTER_X, &xReal, &xImag)) {
+  if(!getRegisterAsComplex(REGISTER_X, &x)) {
     return;
   }
 
-  ArcsinAcosComplex(&xReal, &xImag, &rReal, &rImag, true, &ctxtReal39);
+  ArcsinAcosComplex(&x, &r, true, &ctxtReal39);
 
-  convertComplexToResultRegister(&rReal, &rImag, REGISTER_X);
+  convertComplexToResultRegister(&r, REGISTER_X);
 }
 
 
 
 static void arccosReal(void) {
-  real_t x, y, rImag;
+  real_t x;
   const real_t *r = &x;
 
   if(!getRegisterAsReal(REGISTER_X, &x)) {
@@ -31,12 +31,15 @@ static void arccosReal(void) {
 
   if(realCompareAbsGreaterThan(&x, const_1)) {
     if(getFlag(FLAG_CPXRES)) {
-      realSetZero(&y);
+      cplx_t z;
+
+      realCopy(&x, &z.Real);
+      realSetZero(&z.Imag);
       if(!realIsNegative(&x)) {
-        realSetNegativeSign(&y);
+        realSetNegativeSign(&z.Imag);
       }
-      ArcsinAcosComplex(&x, &y, &x, &rImag, true, &ctxtReal39);
-      convertComplexToResultRegister(&x, &rImag, REGISTER_X);
+      ArcsinAcosComplex(&z, &z, true, &ctxtReal39);
+      convertComplexToResultRegister(&z, REGISTER_X);
       return;
     }
     else if(getSystemFlag(FLAG_SPCRES)) {

@@ -103,16 +103,16 @@
   void   WP34S_ArcTanh         (const real_t *x, real_t *res, realContext_t *realContext);
   void   WP34S_Ln1P            (const real_t *x, real_t *res, realContext_t *realContext);
   void   WP34S_ExpM1           (const real_t *x, real_t *res, realContext_t *realContext);
-  void   WP34S_ComplexGamma    (const real_t *zinReal, const real_t *zinImag, real_t *resReal, real_t *resImag, realContext_t *realContext);
-  void   WP34S_ComplexLnGamma  (const real_t *zinReal, const real_t *zinImag, real_t *resReal, real_t *resImag, realContext_t *realContext);
+  void   WP34S_ComplexGamma    (const cplx_t *zin, cplx_t *res, realContext_t *realContext);
+  void   WP34S_ComplexLnGamma  (const cplx_t *zin, cplx_t *res, realContext_t *realContext);
   void   WP34S_Mod             (const real_t *x, const real_t *y, real_t *res, realContext_t *realContext);
   void   WP34S_BigMod          (const real_t *x, const real_t *y, real_t *res, realContext_t *realContext);
   void   WP34S_Real34Remainder (const real_t *x, const real_t *y, real_t *res);
   void   mod2Pi                (const real_t *x, real_t *res, realContext_t *realContext);
   bool_t WP34S_RelativeError   (const real_t *x, const real_t *y, const real_t *tol, realContext_t *realContext);
   bool_t WP34S_AbsoluteError   (const real_t *x, const real_t *y, const real_t *tol, realContext_t *realContext);
-  bool_t WP34S_ComplexRelativeError (const real_t *xReal, const real_t *xImag, const real_t *yReal, const real_t *yImag, const real_t *tol, realContext_t *realContext);
-  bool_t WP34S_ComplexAbsError (const real_t *xReal, const real_t *xImag, const real_t *yReal, const real_t *yImag, const real_t *tol, realContext_t *realContext);
+  bool_t WP34S_ComplexRelativeError (const cplx_t *x, const cplx_t *y, const real_t *tol, realContext_t *realContext);
+  bool_t WP34S_ComplexAbsError (const cplx_t *x, const cplx_t *y, const real_t *tol, realContext_t *realContext);
   bool_t WP34S_BetaFraction    (const real_t *a, const real_t *b, const real_t *x, int32_t convergenceExponent, int32_t iterationMax, real_t *res, realContext_t *realContext);
   void   WP34S_GammaP          (const real_t *x, const real_t *a, real_t *res, realContext_t *realContext, bool_t upper, bool_t regularised);
   void   WP34S_Erf             (const real_t *x, real_t *res, realContext_t *realContext);
@@ -123,8 +123,8 @@
   void   WP34S_Bernoulli       (const real_t *x, real_t *res, bool_t bn_star, realContext_t *realContext);
   void   WP34S_Zeta            (const real_t *x, real_t *res, realContext_t *realContext);
   void   WP34S_LambertW        (const real_t *x, real_t *res, bool_t negativeBranch, realContext_t *realContext);
-  void   WP34S_ComplexLambertW (const real_t *xReal, const real_t *xImag, real_t *resReal, real_t *resImag, realContext_t *realContext);
+  void   WP34S_ComplexLambertW (const cplx_t *x, cplx_t *res, realContext_t *realContext);
   void   WP34S_InverseW        (const real_t *x, real_t *res, realContext_t *realContext);
-  void   WP34S_InverseComplexW (const real_t *xReal, const real_t *xImag, real_t *resReal, real_t *resImag, realContext_t *realContext);
+  void   WP34S_InverseComplexW (const cplx_t *x, cplx_t *res, realContext_t *realContext);
   void   WP34S_OrthoPoly       (uint16_t kind, const real_t *x, const real_t *n, const real_t *param, real_t *res, realContext_t *realContext);
 #endif // !WP34S_H

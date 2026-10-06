@@ -2179,11 +2179,12 @@ void covPolarDisplayCap(uint16_t unusedButMandatoryParameter) {
     cRef.digits = 75;                             // full-precision reference
     decContext cDsp = ctxtReal39;
     cDsp.digits = 17;                             // figures the polar line shows
-    real_t re, im, magCap, thCap, magRef, thRef, roundCap, roundRef;
-    stringToReal(probes[i][0], &re, &cRef);
-    stringToReal(probes[i][1], &im, &cRef);
-    realRectangularToPolar(&re, &im, &magCap, &thCap, &cCap);
-    realRectangularToPolar(&re, &im, &magRef, &thRef, &cRef);
+    real_t magCap, thCap, magRef, thRef, roundCap, roundRef;
+    cplx_t z;
+    stringToReal(probes[i][0], &z.Real, &cRef);
+    stringToReal(probes[i][1], &z.Imag, &cRef);
+    realRectangularToPolar(&z, &magCap, &thCap, &cCap);
+    realRectangularToPolar(&z, &magRef, &thRef, &cRef);
 
     realPlus(&magCap, &roundCap, &cDsp);
     realPlus(&magRef, &roundRef, &cDsp);
@@ -4065,12 +4066,12 @@ void covResultConversion(uint16_t which) {
     case 3:
       stringToReal("5.0000000000000000000000000000000000000001E-6177", &real, &ctxtReal75);
       stringToReal("-5.0000000000000000000000000000000000000001E-6177", &imaginary, &ctxtReal75);
-      convertComplexToResultRegister(&real, &imaginary, REGISTER_X);
+      convertComplexPartsToResultRegister(&real, &imaginary, REGISTER_X);
       break;
     case 4:
       stringToReal("Infinity", &real, &ctxtReal75);
       stringToReal("-0", &imaginary, &ctxtReal75);
-      convertComplexToResultRegister(&real, &imaginary, REGISTER_X);
+      convertComplexPartsToResultRegister(&real, &imaginary, REGISTER_X);
       break;
     default:
       stringToReal("1.2345000000000000000000000000000000000001", &real, &ctxtReal75);
@@ -5692,20 +5693,20 @@ static uint32_t parseComplexLiteral(char *r, char *real, char *imag, char *angMo
   }
 
   if(*polarLiteral) {
-    real_t magnitude, theta;
+    cplx_t z;
     real34_t re34, im34;
     stringToReal34(real, &re34);
     stringToReal34(imag, &im34);
-    real34ToReal(&re34, &magnitude);
-    real34ToReal(&im34, &theta);
-    convertAngleFromTo(&theta, am, amRadian, &ctxtReal39);
-    if(realCompareLessThan(&magnitude, const_0)) {
-      realSetPositiveSign(&magnitude);
-      realAdd(&theta, const39_pi, &theta, &ctxtReal39);
+    real34ToReal(&re34, &z.Mag);
+    real34ToReal(&im34, &z.Arg);
+    convertAngleFromTo(&z.Arg, am, amRadian, &ctxtReal39);
+    if(realCompareLessThan(&z.Mag, const_0)) {
+      realSetPositiveSign(&z.Mag);
+      realAdd(&z.Arg, const39_pi, &z.Arg, &ctxtReal39);
     }
-    realPolarToRectangular(&magnitude, &theta, &magnitude, &theta, &ctxtReal39); // theta in radian
-    realToReal34(&magnitude, &re34);
-    realToReal34(&theta,     &im34);
+    realPolarToRectangular(&z.Mag, &z.Arg, &z, &ctxtReal39);                     // theta in radian
+    realToReal34(&z.Real, &re34);
+    realToReal34(&z.Imag, &im34);
     real34ToString(&re34, real);
     real34ToString(&im34, imag);
     strcpy(r, real);
@@ -7328,7 +7329,7 @@ var2:
             i++;
           }
           if(r[i] == '[') {
-            real_t *xr1 = NULL, *xi1 = NULL;
+            cplx_t *x1 = NULL;
             bool_t isCheckingEigenvectors;
             bool_t *xf1 = NULL;
             r[i] = 0;
@@ -7336,12 +7337,11 @@ var2:
             isCheckingEigenvectors = (funcType == FUNC_TO_TEST) && (funcToTest == fnEigenvectors) && (regist == REGISTER_X) && (rows == cols);
             xcopy(r, r + i + 1, strlen(r + i + 1) + 1);
             if(isCheckingEigenvectors) {
-              xr1 = malloc(REAL_SIZE_IN_BYTES(75) * cols);
-              xi1 = malloc(REAL_SIZE_IN_BYTES(75) * cols);
+              x1 = malloc(sizeof(cplx_t) * cols);
               xf1 = malloc(sizeof(bool_t) * cols);
               for(int col = 0; col < cols; ++col) {
-                realSetZero(xr1 + col);
-                realSetZero(xi1 + col);
+                realSetZero(&x1[col].Real);
+                realSetZero(&x1[col].Imag);
                 xf1[col] = false;
               }
             }
@@ -7360,15 +7360,15 @@ var2:
               for(int element = 0; element < rows * cols; ++element) {
                 bool_t lastElement = false;
                 if(isCheckingEigenvectors && element < cols) {
-                  real_t xr, xi;
+                  cplx_t x;
                   for(int row = 0; row < rows; ++row) {
-                    real34ToReal(VARIABLE_REAL34_DATA(REGISTER_COMPLEX34_MATRIX_ELEMENTS(regist) + element + row * cols), &xr);
-                    real34ToReal(VARIABLE_IMAG34_DATA(REGISTER_COMPLEX34_MATRIX_ELEMENTS(regist) + element + row * cols), &xi);
-                    mulComplexComplex(&xr, &xi, &xr, &xi, &xr, &xi, &ctxtReal39);
-                    realAdd(&xr, xr1 + element % cols, xr1 + element % cols, &ctxtReal39);
-                    realAdd(&xi, xi1 + element % cols, xi1 + element % cols, &ctxtReal39);
+                    real34ToReal(VARIABLE_REAL34_DATA(REGISTER_COMPLEX34_MATRIX_ELEMENTS(regist) + element + row * cols), &x.Real);
+                    real34ToReal(VARIABLE_IMAG34_DATA(REGISTER_COMPLEX34_MATRIX_ELEMENTS(regist) + element + row * cols), &x.Imag);
+                    mulComplexComplex(&x, &x, &x, &ctxtReal39);
+                    realAdd(&x.Real, &x1[element % cols].Real, &x1[element % cols].Real, &ctxtReal39);
+                    realAdd(&x.Imag, &x1[element % cols].Imag, &x1[element % cols].Imag, &ctxtReal39);
                   }
-                  sqrtComplex(xr1 + element % cols, xi1 + element % cols, xr1 + element % cols, xi1 + element % cols, &ctxtReal39);
+                  sqrtComplex(&x1[element % cols], &x1[element % cols], &ctxtReal39);
                 }
                 // real part
                 i = 0;
@@ -7417,69 +7417,70 @@ var2:
                     realSetZero(&expectedImag);
                   }
 
-                  if(isCheckingEigenvectors && (!realIsZero(xr1 + element % cols) || !realIsZero(xi1 + element % cols))) {
-                    real_t er, ei, tmpe, tol;
+                  if(isCheckingEigenvectors && (!realIsZero(&x1[element % cols].Real) || !realIsZero(&x1[element % cols].Imag))) {
+                    real_t tmpe, tol;
+                    cplx_t e;
                     real34ToReal(const34_1e_32, &tol);
 
-                    real34ToReal(VARIABLE_REAL34_DATA(REGISTER_COMPLEX34_MATRIX_ELEMENTS(regist) + element), &er);
-                    real34ToReal(VARIABLE_IMAG34_DATA(REGISTER_COMPLEX34_MATRIX_ELEMENTS(regist) + element), &ei);
+                    real34ToReal(VARIABLE_REAL34_DATA(REGISTER_COMPLEX34_MATRIX_ELEMENTS(regist) + element), &e.Real);
+                    real34ToReal(VARIABLE_IMAG34_DATA(REGISTER_COMPLEX34_MATRIX_ELEMENTS(regist) + element), &e.Imag);
 
                     // check for possible real or pure imaginary
-                    C47_WP34S_Atan2(&ei, &er, &tmpe, &ctxtReal39); // arctangent: check for possible pure imaginary
+                    C47_WP34S_Atan2(&e.Imag, &e.Real, &tmpe, &ctxtReal39); // arctangent: check for possible pure imaginary
                     realSetPositiveSign(&tmpe);
                     if(WP34S_RelativeError(&tmpe, const39_piOn2, &tol, &ctxtReal39)) {
-                      realSetZero(&er); // possible pure imaginary
+                      realSetZero(&e.Real); // possible pure imaginary
                     }
-                    C47_WP34S_Atan2(&er, &ei, &tmpe, &ctxtReal39); // arccotangent: check for possible real
+                    C47_WP34S_Atan2(&e.Real, &e.Imag, &tmpe, &ctxtReal39); // arccotangent: check for possible real
                     realSetPositiveSign(&tmpe);
                     if(WP34S_RelativeError(&tmpe, const39_piOn2, &tol, &ctxtReal39)) {
-                      realSetZero(&ei); // possible real
+                      realSetZero(&e.Imag); // possible real
                     }
 
-                    realToReal34(&er, VARIABLE_REAL34_DATA(REGISTER_COMPLEX34_MATRIX_ELEMENTS(regist) + element));
-                    realToReal34(&ei, VARIABLE_IMAG34_DATA(REGISTER_COMPLEX34_MATRIX_ELEMENTS(regist) + element));
+                    realToReal34(&e.Real, VARIABLE_REAL34_DATA(REGISTER_COMPLEX34_MATRIX_ELEMENTS(regist) + element));
+                    realToReal34(&e.Imag, VARIABLE_IMAG34_DATA(REGISTER_COMPLEX34_MATRIX_ELEMENTS(regist) + element));
 
-                    realCopy(&expectedReal, &er);
-                    realCopy(&expectedImag, &ei);
-                    mulComplexComplex(&er, &ei, xr1 + element % cols, xi1 + element % cols, &er, &ei, &ctxtReal39);
+                    realCopy(&expectedReal, &e.Real);
+                    realCopy(&expectedImag, &e.Imag);
+                    mulComplexComplex(&e, &x1[element % cols], &e, &ctxtReal39);
 
                     // check for possible real or pure imaginary
-                    C47_WP34S_Atan2(&ei, &er, &tmpe, &ctxtReal39); // arctangent: check for possible pure imaginary
+                    C47_WP34S_Atan2(&e.Imag, &e.Real, &tmpe, &ctxtReal39); // arctangent: check for possible pure imaginary
                     realSetPositiveSign(&tmpe);
                     if(WP34S_RelativeError(&tmpe, const39_piOn2, &tol, &ctxtReal39)) {
-                      realSetZero(&er); // possible pure imaginary
+                      realSetZero(&e.Real); // possible pure imaginary
                     }
-                    C47_WP34S_Atan2(&er, &ei, &tmpe, &ctxtReal39); // arccotangent: check for possible real
+                    C47_WP34S_Atan2(&e.Real, &e.Imag, &tmpe, &ctxtReal39); // arccotangent: check for possible real
                     realSetPositiveSign(&tmpe);
                     if(WP34S_RelativeError(&tmpe, const39_piOn2, &tol, &ctxtReal39)) {
-                      realSetZero(&ei); // possible real
+                      realSetZero(&e.Imag); // possible real
                     }
 
                     if(!(xf1[element % cols])) {
                       const real34_t *rr = VARIABLE_REAL34_DATA(REGISTER_COMPLEX34_MATRIX_ELEMENTS(regist) + element);
                       const real34_t *ii = VARIABLE_IMAG34_DATA(REGISTER_COMPLEX34_MATRIX_ELEMENTS(regist) + element);
                       if(!real34IsZero(rr)) {
-                        if((real34IsPositive(rr) && realIsNegative(&er)) || (real34IsNegative(rr) && realIsPositive(&er))) {
-                          realChangeSign(xr1 + element % cols);
-                          realChangeSign(xi1 + element % cols);
-                          realChangeSign(&er);
-                          realChangeSign(&ei);
+                        if((real34IsPositive(rr) && realIsNegative(&e.Real)) || (real34IsNegative(rr) && realIsPositive(&e.Real))) {
+                          realChangeSign(&x1[element % cols].Real);
+                          realChangeSign(&x1[element % cols].Imag);
+                          realChangeSign(&e.Real);
+                          realChangeSign(&e.Imag);
                         }
                         xf1[element % cols] = true;
                       }
                       else if(!real34IsZero(ii)) {
-                        if((real34IsPositive(ii) && realIsNegative(&ei)) || (real34IsNegative(ii) && realIsPositive(&ei))) {
-                          realChangeSign(xi1 + element % cols);
-                          realChangeSign(&ei);
+                        if((real34IsPositive(ii) && realIsNegative(&e.Imag)) || (real34IsNegative(ii) && realIsPositive(&e.Imag))) {
+                          realChangeSign(&x1[element % cols].Imag);
+                          realChangeSign(&e.Imag);
                         }
                         xf1[element % cols] = true;
                       }
                     }
 
-                    realToReal34(&er, &expectedReal34);
-                    realToReal34(&ei, &expectedImag34);
-                    realToString(&er, real);
-                    realToString(&ei, imag);
+                    realToReal34(&e.Real, &expectedReal34);
+                    realToReal34(&e.Imag, &expectedImag34);
+                    realToString(&e.Real, real);
+                    realToString(&e.Imag, imag);
                   }
 
                   if(!real34AreEqual(VARIABLE_REAL34_DATA(REGISTER_COMPLEX34_MATRIX_ELEMENTS(regist) + element), &expectedReal34)) {
@@ -7519,8 +7520,7 @@ var2:
               }
             }
             if(isCheckingEigenvectors) {
-              free(xr1);
-              free(xi1);
+              free(x1);
               free(xf1);
             }
           }

@@ -122,63 +122,59 @@ static void cyxLong(longInteger_t y, longInteger_t x, longInteger_t result) {
  *
  * \return true when the transformed arguments have positive real parts.
  ***********************************************/
-static bool_t logCyxPositiveComplex(const real_t *yReal, const real_t *yImag, const real_t *xReal, const real_t *xImag,
-                                    real_t *rReal, real_t *rImag, realContext_t *realContext) {
-  REAL_T_PTR(aReal, 75);
-  REAL_T_PTR(aImag, 75);
-  REAL_T_PTR(bReal, 75);
-  REAL_T_PTR(bImag, 75);
-  REAL_T_PTR(logBetaReal, 75);
-  REAL_T_PTR(logBetaImag, 75);
-  REAL_T_PTR(tReal, 75);
-  REAL_T_PTR(tImag, 75);
+static bool_t logCyxPositiveComplex(const cplx_t *y, const cplx_t *x,
+                                    cplx_t *r, realContext_t *realContext) {
+  cplx_t a;
+  cplx_t b;
+  cplx_t logBeta;
+  cplx_t t;
 
-  realAdd(xReal, const_1, aReal, realContext);
-  realCopy(xImag, aImag);
-  realSubtract(yReal, xReal, bReal, realContext);
-  realAdd(bReal, const_1, bReal, realContext);
-  realSubtract(yImag, xImag, bImag, realContext);
-  if(realIsSpecial(aReal) || realIsSpecial(aImag) || realIsSpecial(bReal) || realIsSpecial(bImag) ||
-     !realCompareGreaterThan(aReal, const_0) || !realCompareGreaterThan(bReal, const_0)) {
+  realAdd(&x->Real, const_1, &a.Real, realContext);
+  realCopy(&x->Imag, &a.Imag);
+  realSubtract(&y->Real, &x->Real, &b.Real, realContext);
+  realAdd(&b.Real, const_1, &b.Real, realContext);
+  realSubtract(&y->Imag, &x->Imag, &b.Imag, realContext);
+  if(realIsSpecial(&a.Real) || realIsSpecial(&a.Imag) || realIsSpecial(&b.Real) || realIsSpecial(&b.Imag) ||
+     !realCompareGreaterThan(&a.Real, const_0) || !realCompareGreaterThan(&b.Real, const_0)) {
     return false;
   }
 
-  C47_LnBetaPositiveComplex(aReal, aImag, bReal, bImag, logBetaReal, logBetaImag);
-  realAdd(yReal, const_1, tReal, realContext);
-  realCopy(yImag, tImag);
-  lnComplex(tReal, tImag, tReal, tImag, realContext);
-  realAdd(tReal, logBetaReal, rReal, realContext);
-  realAdd(tImag, logBetaImag, rImag, realContext);
-  realChangeSign(rReal);
-  realChangeSign(rImag);
+  C47_LnBetaPositiveComplex(&a, &b, &logBeta);
+  realAdd(&y->Real, const_1, &t.Real, realContext);
+  realCopy(&y->Imag, &t.Imag);
+  lnComplex(&t, &t, realContext);
+  realAdd(&t.Real, &logBeta.Real, &r->Real, realContext);
+  realAdd(&t.Imag, &logBeta.Imag, &r->Imag, realContext);
+  realChangeSign(&r->Real);
+  realChangeSign(&r->Imag);
   return true;
 }
 
-static void cyxCplx(real_t *yReal, real_t *yImag, real_t *xReal, real_t *xImag, real_t *rReal, real_t *rImag, realContext_t *realContext) {
-  if(logCyxPositiveComplex(yReal, yImag, xReal, xImag, rReal, rImag, realContext)) {
-    expComplex(rReal, rImag, rReal, rImag, realContext);
+static void cyxCplx(cplx_t *y, cplx_t *x, cplx_t *r, realContext_t *realContext) {
+  if(logCyxPositiveComplex(y, x, r, realContext)) {
+    expComplex(r, r, realContext);
     return;
   }
 
-  realSubtract(yReal, xReal, rReal, realContext);                // r = y - x
-  realSubtract(yImag, xImag, rImag, realContext);
+  realSubtract(&y->Real, &x->Real, &r->Real, realContext);       // r = y - x
+  realSubtract(&y->Imag, &x->Imag, &r->Imag, realContext);
 
-  realAdd(rReal, const_1, rReal, realContext);                   // r = t + 1
-  WP34S_ComplexLnGamma(rReal, rImag, rReal, rImag, realContext); // r = lnGamma(t + 1) = ln((y - x)!)
+  realAdd(&r->Real, const_1, &r->Real, realContext);             // r = t + 1
+  WP34S_ComplexLnGamma(r, r, realContext);                       // r = lnGamma(t + 1) = ln((y - x)!)
 
-  realAdd(xReal, const_1, xReal, realContext);                   // x = x + 1
-  WP34S_ComplexLnGamma(xReal, xImag, xReal, xImag, realContext); // x = lnGamma(x + 1) = ln(x!)
+  realAdd(&x->Real, const_1, &x->Real, realContext);             // x = x + 1
+  WP34S_ComplexLnGamma(x, x, realContext);                       // x = lnGamma(x + 1) = ln(x!)
 
-  realAdd(yReal, const_1, yReal, realContext);                   // y = y + 1
-  WP34S_ComplexLnGamma(yReal, yImag, yReal, yImag, realContext); // y = lnGamma(y + 1) = ln(y!)
+  realAdd(&y->Real, const_1, &y->Real, realContext);             // y = y + 1
+  WP34S_ComplexLnGamma(y, y, realContext);                       // y = lnGamma(y + 1) = ln(y!)
 
-  realSubtract(yReal, rReal, rReal, realContext);                // r = ln(y!) - ln((y - x)!)
-  realSubtract(yImag, rImag, rImag, realContext);
+  realSubtract(&y->Real, &r->Real, &r->Real, realContext);       // r = ln(y!) - ln((y - x)!)
+  realSubtract(&y->Imag, &r->Imag, &r->Imag, realContext);
 
-  realSubtract(rReal, xReal, rReal, realContext);                // r = ln(y!) - ln((y - x)!) - ln(x!)
-  realSubtract(rImag, xImag, rImag, realContext);
+  realSubtract(&r->Real, &x->Real, &r->Real, realContext);       // r = ln(y!) - ln((y - x)!) - ln(x!)
+  realSubtract(&r->Imag, &x->Imag, &r->Imag, realContext);
 
-  expComplex(rReal, rImag, rReal, rImag, realContext);           // r = y! / ((y-x)! × x!)
+  expComplex(r, r, realContext);                                 // r = y! / ((y-x)! × x!)
 }
 
 static void pyxReal(real_t *y, real_t *x, real_t *result, realContext_t *realContext) {
@@ -228,33 +224,33 @@ static void pyxLong(longInteger_t y, longInteger_t x, longInteger_t result) {
   }
 }
 
-static void pyxCplx(real_t *yReal, real_t *yImag, real_t *xReal, real_t *xImag, real_t *rReal, real_t *rImag, realContext_t *realContext) {
-  if(logCyxPositiveComplex(yReal, yImag, xReal, xImag, rReal, rImag, realContext)) {
-    REAL_T_PTR(xPlusOneReal, 75);
-    REAL_T_PTR(logGammaReal, 75);
-    REAL_T_PTR(logGammaImag, 75);
+static void pyxCplx(cplx_t *y, cplx_t *x, cplx_t *r, realContext_t *realContext) {
+  if(logCyxPositiveComplex(y, x, r, realContext)) {
+    cplx_t xPlusOne;
+    cplx_t logGamma;
 
-    realAdd(xReal, const_1, xPlusOneReal, realContext);
-    WP34S_ComplexLnGamma(xPlusOneReal, xImag, logGammaReal, logGammaImag, realContext);
-    realAdd(rReal, logGammaReal, rReal, realContext);
-    realAdd(rImag, logGammaImag, rImag, realContext);
-    expComplex(rReal, rImag, rReal, rImag, realContext);
+    realAdd(&x->Real, const_1, &xPlusOne.Real, realContext);
+    realCopy(&x->Imag, &xPlusOne.Imag);
+    WP34S_ComplexLnGamma(&xPlusOne, &logGamma, realContext);
+    realAdd(&r->Real, &logGamma.Real, &r->Real, realContext);
+    realAdd(&r->Imag, &logGamma.Imag, &r->Imag, realContext);
+    expComplex(r, r, realContext);
     return;
   }
 
-  realSubtract(yReal, xReal, rReal, realContext);                // r = y - x
-  realSubtract(yImag, xImag, rImag, realContext);
+  realSubtract(&y->Real, &x->Real, &r->Real, realContext);       // r = y - x
+  realSubtract(&y->Imag, &x->Imag, &r->Imag, realContext);
 
-  realAdd(rReal, const_1, rReal, realContext);                   // r = t + 1
-  WP34S_ComplexLnGamma(rReal, rImag, rReal, rImag, realContext); // r = lnGamma(t + 1) = ln((y - x)!)
+  realAdd(&r->Real, const_1, &r->Real, realContext);             // r = t + 1
+  WP34S_ComplexLnGamma(r, r, realContext);                       // r = lnGamma(t + 1) = ln((y - x)!)
 
-  realAdd(yReal, const_1, yReal, realContext);                   // y = y + 1
-  WP34S_ComplexLnGamma(yReal, yImag, yReal, yImag, realContext); // y = lnGamma(y + 1) = ln(y!)
+  realAdd(&y->Real, const_1, &y->Real, realContext);             // y = y + 1
+  WP34S_ComplexLnGamma(y, y, realContext);                       // y = lnGamma(y + 1) = ln(y!)
 
-  realSubtract(yReal, rReal, rReal, realContext);                // r = ln(y!) - ln((y - x)!)
-  realSubtract(yImag, rImag, rImag, realContext);
+  realSubtract(&y->Real, &r->Real, &r->Real, realContext);       // r = ln(y!) - ln((y - x)!)
+  realSubtract(&y->Imag, &r->Imag, &r->Imag, realContext);
 
-  expComplex(rReal, rImag, rReal, rImag, realContext);           // r = y! / (y-x)!
+  expComplex(r, r, realContext);                                 // r = y! / (y-x)!
 }
 
 //=============================================================================
@@ -366,17 +362,17 @@ static void cpyxReal(uint16_t combOrPerm) {
  * \return void
  ***********************************************/
 static void cpyxCplx(uint16_t combOrPerm) {
-  real_t xReal, xImag, yReal, yImag;
-  real_t tReal, tImag;
+  cplx_t x, y;
+  cplx_t t;
 
-  if(!getRegisterAsComplex(REGISTER_X, &xReal, &xImag) || !getRegisterAsComplex(REGISTER_Y, &yReal, &yImag)) {
+  if(!getRegisterAsComplex(REGISTER_X, &x) || !getRegisterAsComplex(REGISTER_Y, &y)) {
     return;
   }
 
-  (combOrPerm == CP_COMBINATION) ? cyxCplx(&yReal, &yImag, &xReal, &xImag, &tReal, &tImag, &ctxtReal75)
-                                 : pyxCplx(&yReal, &yImag, &xReal, &xImag, &tReal, &tImag, &ctxtReal75);
+  (combOrPerm == CP_COMBINATION) ? cyxCplx(&y, &x, &t, &ctxtReal75)
+                                 : pyxCplx(&y, &x, &t, &ctxtReal75);
 
-  convertComplexToResultRegister(&tReal, &tImag, REGISTER_X);
+  convertComplexToResultRegister(&t, REGISTER_X);
 }
 
 //=============================================================================

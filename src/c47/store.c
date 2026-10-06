@@ -521,12 +521,12 @@ void fnStoreStack(uint16_t regist) {
 static void _fnStoreElement(bool_t stepForward);
 
 void fnStoreVElement(uint16_t ix) {
-  real_t rx;
+  cplx_t rx;
   uint16_t rows, cols;
   if(!getMatrixDims(REGISTER_Y, "In function fnStoreVElement:", &rows, &cols)) {
     return;
   }
-  if(!getRegisterAsComplex(REGISTER_X, &rx, &rx) && !getRegisterAsReal(REGISTER_X, &rx)) {
+  if(!getRegisterAsComplex(REGISTER_X, &rx) && !getRegisterAsReal(REGISTER_X, &rx.Real)) {
     displayCalcErrorMessage(ERROR_INVALID_DATA_TYPE_FOR_OP, ERR_REGISTER_LINE);
     #if (EXTRA_INFO_ON_CALC_ERROR == 1)
       sprintf(errorMessage, "DataType %" PRIu32, getRegisterDataType(REGISTER_X));
@@ -587,9 +587,9 @@ static bool_t _registerToElement(calcRegister_t r, uint16_t ix) {               
     return true;
   }
 
-  real_t re, im;
-  if(!getRegisterAsComplex(r, &re, &im)) {
-    if(!getRegisterAsReal(r, &re)) {
+  cplx_t z;
+  if(!getRegisterAsComplex(r, &z)) {
+    if(!getRegisterAsReal(r, &z.Real)) {
       displayCalcErrorMessage(ERROR_INVALID_DATA_TYPE_FOR_OP, ERR_REGISTER_LINE);
       #if (EXTRA_INFO_ON_CALC_ERROR == 1)
         sprintf(errorMessage, "register %" PRIu16 " holds %s", r, getRegisterDataTypeName(r, true, false));
@@ -597,14 +597,14 @@ static bool_t _registerToElement(calcRegister_t r, uint16_t ix) {               
       #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
       return false;
     }
-    realSetZero(&im);
+    realSetZero(&z.Imag);
   }
   if(getRegisterDataType(REGISTER_X) == dtComplex34Matrix) {
-    realToReal34(&re, VARIABLE_REAL34_DATA(REGISTER_COMPLEX34_MATRIX_ELEMENTS(REGISTER_X) + ix - 1));
-    realToReal34(&im, VARIABLE_IMAG34_DATA(REGISTER_COMPLEX34_MATRIX_ELEMENTS(REGISTER_X) + ix - 1));
+    realToReal34(&z.Real, VARIABLE_REAL34_DATA(REGISTER_COMPLEX34_MATRIX_ELEMENTS(REGISTER_X) + ix - 1));
+    realToReal34(&z.Imag, VARIABLE_IMAG34_DATA(REGISTER_COMPLEX34_MATRIX_ELEMENTS(REGISTER_X) + ix - 1));
   }
   else {
-    realToReal34(&re, REGISTER_REAL34_MATRIX_ELEMENTS(REGISTER_X) + ix - 1);
+    realToReal34(&z.Real, REGISTER_REAL34_MATRIX_ELEMENTS(REGISTER_X) + ix - 1);
   }
   return true;
 }

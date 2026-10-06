@@ -40,21 +40,21 @@ static void gdReal(bool_t gd) {
 }
 
 static void gdCplx(bool_t gd) {
-  real_t xReal, xImag;
+  cplx_t x;
   uint8_t errorCode;
 
-  if(!getRegisterAsComplex(REGISTER_X, &xReal, &xImag)) {
+  if(!getRegisterAsComplex(REGISTER_X, &x)) {
     return;
   }
 
-  errorCode = gd ? GudermannianComplex(&xReal, &xImag, &xReal, &xImag, &ctxtReal39)
-                 : InverseGudermannianComplex(&xReal, &xImag, &xReal, &xImag, &ctxtReal39);
+  errorCode = gd ? GudermannianComplex(&x, &x, &ctxtReal39)
+                 : InverseGudermannianComplex(&x, &x, &ctxtReal39);
 
   if(errorCode != ERROR_NONE) {
     gdError(gd, errorCode);
   }
   else {
-    convertComplexToResultRegister(&xReal, &xImag, REGISTER_X);
+    convertComplexToResultRegister(&x, REGISTER_X);
   }
 }
 
@@ -89,27 +89,28 @@ uint8_t GudermannianReal(const real_t *x, real_t *res, realContext_t *realContex
   return ERROR_NONE;
 }
 
-uint8_t GudermannianComplex(const real_t *xReal, const real_t *xImag, real_t *resReal, real_t *resImag, realContext_t *realContext) {
+uint8_t GudermannianComplex(const cplx_t *x, cplx_t *res, realContext_t *realContext) {
   const real_t *twoPi = realContext->digits > 39 ? const75_2pi : const39_2pi;
-  real_t tangentReal, tangentImag, cosine;
-  bool_t nonnegativeReal = !realIsNegative(xReal);
+  real_t cosine;
+  cplx_t tangent;
+  bool_t nonnegativeReal = !realIsNegative(&x->Real);
 
-  realMultiply(xReal, const_1on2, &tangentReal, realContext);
-  realMultiply(xImag, const_1on2, &tangentImag, realContext);
-  TanhComplex(&tangentReal, &tangentImag, &tangentReal, &tangentImag, realContext);
-  C47_WP34S_Cvt2RadSinCosTan(xImag, amRadian, NULL, &cosine, NULL, realContext);
-  ArctanComplex(&tangentReal, &tangentImag, resReal, resImag, realContext);
-  realMultiply(resReal, const_2, resReal, realContext);
-  realMultiply(resImag, const_2, resImag, realContext);
+  realMultiply(&x->Real, const_1on2, &tangent.Real, realContext);
+  realMultiply(&x->Imag, const_1on2, &tangent.Imag, realContext);
+  TanhComplex(&tangent, &tangent, realContext);
+  C47_WP34S_Cvt2RadSinCosTan(&x->Imag, amRadian, NULL, &cosine, NULL, realContext);
+  ArctanComplex(&tangent, res, realContext);
+  realMultiply(&res->Real, const_2, &res->Real, realContext);
+  realMultiply(&res->Imag, const_2, &res->Imag, realContext);
 
   // The defining branch differs from 2*atan(tanh(z/2)) by -2*pi when Re(z) is nonnegative and cos(Im(z)) is negative; both tests precede aliased output.
   if(nonnegativeReal && realIsNaN(&cosine)) {
     // cos(Im(z)) is NaN for an infinite or NaN Im(z), where the branch is unknown: gd(+inf + iy) is pi/2 or -3pi/2 by the sign of cos(y).
-    realSetNaN(resReal);
-    realSetNaN(resImag);
+    realSetNaN(&res->Real);
+    realSetNaN(&res->Imag);
   }
   else if(nonnegativeReal && realIsNegative(&cosine)) {
-    realSubtract(resReal, twoPi, resReal, realContext);
+    realSubtract(&res->Real, twoPi, &res->Real, realContext);
   }
 
   return ERROR_NONE;
@@ -151,19 +152,19 @@ uint8_t InverseGudermannianReal(const real_t *x, real_t *res, realContext_t *rea
   return result;
 }
 
-uint8_t InverseGudermannianComplex(const real_t *xReal, const real_t *xImag, real_t *resReal, real_t *resImag, realContext_t *realContext) {
+uint8_t InverseGudermannianComplex(const cplx_t *x, cplx_t *res, realContext_t *realContext) {
   real_t sine, cosine, sinhImag, modulus;
 
   // With z = a + ib and c = cos a + i sinh b, InvGd(z) = asinh(sin a / |c|) + i arg(c): asinh(tan z) where cos a > 0, and i pi - asinh(tan z), or -i pi - asinh(tan z)
   // for b < 0, where cos a < 0. For a large |b|, tan z comes within e^(-2|b|) of +-i, the branch points of asinh, and asinh(tan z) loses those digits.
-  C47_WP34S_Cvt2RadSinCosTan(xReal, amRadian, &sine, &cosine, NULL, realContext);
-  WP34S_SinhCosh(xImag, &sinhImag, NULL, realContext);
+  C47_WP34S_Cvt2RadSinCosTan(&x->Real, amRadian, &sine, &cosine, NULL, realContext);
+  WP34S_SinhCosh(&x->Imag, &sinhImag, NULL, realContext);
   realMultiply(&cosine, &cosine, &modulus, realContext);
   realFMA(&sinhImag, &sinhImag, &modulus, &modulus, realContext);
   realSquareRoot(&modulus, &modulus, realContext);
-  realDivide(&sine, &modulus, resReal, realContext);
-  ArcsinhReal(resReal, resReal, realContext);
-  C47_WP34S_Atan2(&sinhImag, &cosine, resImag, realContext);
+  realDivide(&sine, &modulus, &res->Real, realContext);
+  ArcsinhReal(&res->Real, &res->Real, realContext);
+  C47_WP34S_Atan2(&sinhImag, &cosine, &res->Imag, realContext);
 
   return ERROR_NONE;
 }

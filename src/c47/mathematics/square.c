@@ -46,50 +46,49 @@ static void squareReal(void) {
 /********************************************//**
  * \brief Squares a complex number with a compensated real component
  *
- * \param[in]  real        real component
- * \param[in]  imag        imaginary component
- * \param[out] squaredReal real component of the square
- * \param[out] squaredImag imaginary component of the square
+ * \param[in]  z           complex number
+ * \param[out] squared     square of z
  * \param[in]  realContext work context
  * \return void
  ***********************************************/
-static void squareComplex(const real_t *real, const real_t *imag, real_t *squaredReal, real_t *squaredImag, realContext_t *realContext) {
-  real_t product, tmp, term, resultReal, resultImag;
+static void squareComplex(const cplx_t *z, cplx_t *squared, realContext_t *realContext) {
+  real_t product, tmp, term;
+  cplx_t result;
 
-  if(realIsSpecial(real) || realIsSpecial(imag)) {
-    mulComplexComplex(real, imag, real, imag, squaredReal, squaredImag, realContext);
+  if(realIsSpecial(&z->Real) || realIsSpecial(&z->Imag)) {
+    mulComplexComplex(z, z, squared, realContext);
     return;
   }
 
   // Real part: compensated a^2 - b^2
-  realMultiply(real, real, &product, realContext);
-  realCopy(imag, &tmp);
+  realMultiply(&z->Real, &z->Real, &product, realContext);
+  realCopy(&z->Imag, &tmp);
   realChangeSign(&tmp);
-  realFMA(&tmp, imag, &product, &term, realContext);
+  realFMA(&tmp, &z->Imag, &product, &term, realContext);
   realChangeSign(&product);
-  realFMA(real, real, &product, &resultReal, realContext);
-  realAdd(&resultReal, &term, &resultReal, realContext);
+  realFMA(&z->Real, &z->Real, &product, &result.Real, realContext);
+  realAdd(&result.Real, &term, &result.Real, realContext);
 
   // Imaginary part: 2ab
-  realAdd(real, real, &tmp, realContext);
-  realMultiply(&tmp, imag, &resultImag, realContext);
+  realAdd(&z->Real, &z->Real, &tmp, realContext);
+  realMultiply(&tmp, &z->Imag, &result.Imag, realContext);
 
-  if(realIsZero(&resultReal)) {
-    realSetZero(&resultReal);
+  if(realIsZero(&result.Real)) {
+    realSetZero(&result.Real);
   }
-  if(realIsZero(&resultImag)) {
-    realSetZero(&resultImag);
+  if(realIsZero(&result.Imag)) {
+    realSetZero(&result.Imag);
   }
-  realCopy(&resultReal, squaredReal);
-  realCopy(&resultImag, squaredImag);
+  realCopy(&result.Real, &squared->Real);
+  realCopy(&result.Imag, &squared->Imag);
 }
 
 static void squareCplx(void) {
-  real_t a, b;
+  cplx_t a;
 
-  if(getRegisterAsComplex(REGISTER_X, &a, &b)) {
-    squareComplex(&a, &b, &a, &b, &ctxtReal39);
-    convertComplexToResultRegister(&a, &b, REGISTER_X);
+  if(getRegisterAsComplex(REGISTER_X, &a)) {
+    squareComplex(&a, &a, &ctxtReal39);
+    convertComplexToResultRegister(&a, REGISTER_X);
   }
 }
 
