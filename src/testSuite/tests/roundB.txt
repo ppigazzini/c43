@@ -38,17 +38,17 @@ Func: fnDisplayFormatTime
 In:  FARG=3 RX=Time:"1.5"
 Out: EC=0 RX=Time:"1.5"
 Func: fnRound
-In:  RMODE=0 FL_ASLIFT=0 RX=Time:"1.5"
+In:  DRM=0 FL_ASLIFT=0 RX=Time:"1.5"
 Out: EC=0 FL_ASLIFT=1 RL=Time:"1.5" RX=Time:"2"
 
-In:  RMODE=4 FL_ASLIFT=0 RX=Time:"1.5"
+In:  DRM=4 FL_ASLIFT=0 RX=Time:"1.5"
 Out: EC=0 FL_ASLIFT=1 RL=Time:"1.5" RX=Time:"1"
 
-In:  RMODE=5 FL_ASLIFT=0 RX=Time:"-1.5"
+In:  DRM=5 FL_ASLIFT=0 RX=Time:"-1.5"
 Out: EC=0 FL_ASLIFT=1 RL=Time:"-1.5" RX=Time:"-1"
 
 Func: fnDisplayFormatTime
-In:  FARG=0 RMODE=0 RX=Time:"-1.5"
+In:  FARG=0 RMODE=0 DRM=1 RX=Time:"-1.5"
 Out: EC=0 RX=Time:"-1.5"
 
 Func: fnRound
