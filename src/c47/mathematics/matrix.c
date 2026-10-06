@@ -27,6 +27,7 @@ static void complexEigenvectors(const complex34Matrix_t *matrix, complex34Matrix
 static void matrixAccumulateValue(const real_t *value, real_t *sum, real_t *correction, real_t *absoluteSum, realContext_t *realContext);
 static bool_t matrixNeedsExtendedAccumulator(const real_t *absoluteSum, const real_t *result);
 static void matrixFinishAccumulator(const real_t *sum, const real_t *correction, real_t *result, realContext_t *realContext);
+static bool_t realMatExactlySingular(real_t *matrix, const real34Matrix_t *source, uint16_t stride);
 
 
 static void real34CopyWrapper(void *src, void *dst) {
@@ -3829,6 +3830,11 @@ void WP34S_LU_decomposition(const real34Matrix_t *matrix, real34Matrix_t *lu, ui
           real34ToReal(lu->matrixElements + (i * n + j), &tmpMat[i * n + j]);
         }
       }
+      if(realMatExactlySingular(tmpMat, lu, 1)) {
+        realMatrixFree(lu);
+        freeC47Blocks(tmpMat, m * n * REAL_SIZE_IN_BLOCKS(75));
+        return;
+      }
 
       for(k = 0; k < n; k++) {
         /* Find the pivot row */
@@ -4159,26 +4165,27 @@ static void detCpxMat(const real_t *matrix, uint16_t size, real_t *res_r, real_t
  * exactly singular matrix gives exactly zero. A zero pivot is replaced by adding the first later row with a nonzero element in its column, which changes the minors
  * but not the determinant.
  *
- * \param[in,out] matrix Complex work matrix with zero imaginary parts. The real parts are overwritten.
+ * \param[in,out] matrix Work matrix, row by row, with stride reals to an element. The real parts are overwritten.
  * \param[in] size Order of the matrix, at least two.
+ * \param[in] stride 1 for a real work matrix, 2 for a complex one with zero imaginary parts.
  * \param[out] res Determinant, set when the return value is true.
  * \return false for a NaN or infinite element, or as soon as a step rounds.
  */
-static bool_t detRealMatExact(real_t *matrix, uint16_t size, real_t *res) {
+static bool_t detRealMatExact(real_t *matrix, uint16_t size, uint16_t stride, real_t *res) {
   realContext_t context = ctxtReal75;
   REAL_T_PTR(difference, 159);
   const real_t *pivot = const_1;
-  const int rowLength = size * 2;  // the real and imaginary part of each element
+  const int rowLength = size * stride;
   real_t *const end = matrix + rowLength * size;
 
-  for(real_t *element = matrix; element < end; element += 2) {
+  for(real_t *element = matrix; element < end; element += stride) {
     if(realIsSpecial(element)) {
       return false;
     }
   }
   context.status = 0;
-  for(int k = 0; k < rowLength; k += 2) {  // k is the offset of the pivot column in a row
-    real_t *rowK = matrix + k / 2 * rowLength;
+  for(int k = 0; k < rowLength; k += stride) {  // k is the offset of the pivot column in a row
+    real_t *rowK = matrix + k / stride * rowLength;
     real_t *rowP = rowK;
     while(realIsZero(rowP + k)) {
       rowP += rowLength;
@@ -4188,13 +4195,13 @@ static bool_t detRealMatExact(real_t *matrix, uint16_t size, real_t *res) {
       }
     }
     if(rowP != rowK) {
-      for(int j = k; j < rowLength; j += 2) {
+      for(int j = k; j < rowLength; j += stride) {
         realAdd(rowK + j, rowP + j, rowK + j, &context);
       }
     }
     for(real_t *rowI = rowK + rowLength; rowI < end; rowI += rowLength) {
       realChangeSign(rowI + k);
-      for(int j = k + 2; j < rowLength; j += 2) {
+      for(int j = k + stride; j < rowLength; j += stride) {
         context.digits = 159;
         realMultiply(rowI + j, rowK + k, difference, &context);
         realFMA(rowI + k, rowK + j, difference, difference, &context);
@@ -4209,6 +4216,30 @@ static bool_t detRealMatExact(real_t *matrix, uint16_t size, real_t *res) {
   }
   realCopy(pivot, res);
   return true;
+}
+
+
+/**
+ * \brief Report whether a real matrix is exactly singular, by the fraction-free elimination of detRealMatExact.
+ *
+ * An LU of a matrix of 34-digit numbers that is singular to the last digit can leave a residue where the pivot is zero, about 1E-72 of the matrix at 75 digits,
+ * and then accepts the matrix. Where every minor fits in 75 digits the elimination is exact and gives exactly zero for it. Where a step rounds, the LU takes over.
+ *
+ * \param[in,out] matrix Work matrix that contains source converted to reals, with stride reals to an element. The elimination overwrites the real parts, which are
+ * converted from source again before the return.
+ * \param[in] source The square matrix.
+ * \param[in] stride 1 for a real work matrix, 2 for a complex one with zero imaginary parts.
+ * \return true where the elimination reaches zero without rounding; false for a matrix of order one, or where a step rounds.
+ */
+static bool_t realMatExactlySingular(real_t *matrix, const real34Matrix_t *source, uint16_t stride) {
+  const uint16_t n = source->header.matrixColumns;
+  real_t det;
+  const bool_t singular = n > 1 && detRealMatExact(matrix, n, stride, &det) && realIsZero(&det);
+
+  for(int i = 0; i < n * n; ++i) {
+    real34ToReal(source->matrixElements + i, matrix + i * stride);
+  }
+  return singular;
 }
 
 
@@ -4231,7 +4262,7 @@ void detRealMatrix(const real34Matrix_t *matrix, real34_t *res) {
       real34ToReal(matrix->matrixElements + i, &lu[i * 2]);
       realSetZero(&lu[i * 2 + 1]);
     }
-    if(!detRealMatExact(lu, n, &tr)) {
+    if(!detRealMatExact(lu, n, 2, &tr)) {
       for(int i = 0; i < n * n; ++i) {
         real34ToReal(matrix->matrixElements + i, &lu[i * 2]);
       }
@@ -4469,7 +4500,7 @@ void invertRealMatrix(const real34Matrix_t *matrix, real34Matrix_t *res) {
       }
     }
 
-    if(invCpxMat(tmpMat, n, 0, n == 1 ? &ctxtReal39 : &ctxtReal75)) {
+    if(!realMatExactlySingular(tmpMat, matrix, 2) && invCpxMat(tmpMat, n, 0, n == 1 ? &ctxtReal39 : &ctxtReal75)) {
       if(matrix != res) {
         copyRealMatrix(matrix, res);
       }
@@ -5377,7 +5408,7 @@ void divideRealMatrices(const real34Matrix_t *y, const real34Matrix_t *x, real34
           real34ToReal(x->matrixElements + i, &xx[i * 2]);
           realSetZero(&xx[i * 2 + 1]);
         }
-        if(invCpxMat(xx, size, 0, &ctxtReal39)) {
+        if(!realMatExactlySingular(xx, x, 2) && invCpxMat(xx, size, 0, &ctxtReal39)) {
           for(int i = 0; i < sizeY * size; ++i) {
             real34ToReal(y->matrixElements + i, &yy[i * 2]);
             realSetZero(&yy[i * 2 + 1]);
@@ -5671,7 +5702,16 @@ static void cpxLinearEqn(const real_t *a, const real_t *b, real_t *r, uint16_t s
             real34ToReal(b->matrixElements + i, &bb[i * 2]);
             realSetZero(&bb[i * 2 + 1]);
           }
-          cpxLinearEqn(aa, bb, rr, size, 0, &ctxtReal51);
+          if(realMatExactlySingular(aa, a, 2)) {
+            displayCalcErrorMessage(ERROR_SINGULAR_MATRIX, ERR_REGISTER_LINE);
+            #if (EXTRA_INFO_ON_CALC_ERROR == 1)
+              sprintf(errorMessage, "attempt to solve with a singular matrix");
+              moreInfoOnError("In function real_matrix_linear_eqn:", errorMessage, NULL, NULL);
+            #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
+          }
+          else {
+            cpxLinearEqn(aa, bb, rr, size, 0, &ctxtReal51);
+          }
           if(lastErrorCode == ERROR_NONE) {
             if(realMatrixInit(r, size, 1)) {
               for(int i = 0; i < size; ++i) {

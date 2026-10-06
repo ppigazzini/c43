@@ -104,6 +104,9 @@ Func: fnInvertMatrix
 In:  RX=ReMa:"M2,2[1,2,2,4]"
 Out: EC=22
 Func: fnInvertMatrix
+In:  RX=ReMa:"M5,5[0,-3,-4,-2,-2,-5,-7,-1,3,7,8,-7,6,-3,4,9,-3,2,3,-3,1,-16,21,-8,29]"
+Out: EC=22
+Func: fnInvertMatrix
 In:  RX=CxMa:"M2,2[1i0,0i0,0i0,2i0]"
 Out: EC=0
 ; The inverse of the varied 34-digit determinant case asserts every output component.
@@ -205,6 +208,9 @@ Out: EC=0 RZ=ReMa:"M2,2[1,0,0,1]" RY=ReMa:"M2,2[1,0,0.14109347444268077601569664
 Func: fnLuDecomposition
 In:  RMODE=0 RX=ReMa:"M2,2[1,1.000000000000000000000000000000001,0.999999999999999999999999999999999,1]"
 Out: EC=0 RZ=ReMa:"M2,2[1,0,0,1]" RY=ReMa:"M2,2[1,0,0.999999999999999999999999999999999,1]" RX=ReMa:"M2,2[1,1.000000000000000000000000000000001,0,1E-66]"
+Func: fnLuDecomposition
+In:  RX=ReMa:"M5,5[0,-3,-4,-2,-2,-5,-7,-1,3,7,8,-7,6,-3,4,9,-3,2,3,-3,1,-16,21,-8,29]"
+Out: EC=22
 Func: fnQrDecomposition
 In:  RX=ReMa:"M3,3[12,-51,4,6,167,-68,-4,24,-41]"
 Out: EC=0
