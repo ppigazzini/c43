@@ -64,7 +64,7 @@
 \notehead
 
     The \cmd{FIX}, \cmd{SCI}, \cmd{ENG}, \cmd{SIG} (\flag{TRL0} set or clear), \cmd{UNIT} and \cmd{ALL} (\flag{TRL0} set or clear) options in the \menu{DISP} menu control how
-    real numbers are presented on the calculator screen. These settings affect the interactive display of the stack. \fr{fig:disp1} and \fr{fig:disp2}
+    a real number is shown on the screen. They set the stack display. \fr{fig:disp1} and \fr{fig:disp2}
     show the menu.
 
     Every display string in this note, except the example of Section~\ref{tempeng}, is a capture of the simulator, started with \texttt{-{}-reset} and
@@ -163,8 +163,8 @@
     \subsection{ENG n}
     \label{eng}
 
-    Engineering notation is similar to \cmd{SCI} but constrains the exponent to multiples of 3 (\ldots, $-6$, $-3$, 0, $+3$, $+6$, \ldots). This shifts
-    1 to 3 digits before the decimal point to maintain the exponent restriction. $n$ runs from 0 to 19, and the number of digits shown follows
+    Engineering notation is similar to \cmd{SCI} but constrains the exponent to multiples of 3 (\ldots, $-6$, $-3$, 0, $+3$, $+6$, \ldots). That puts
+    1 to 3 digits before the decimal point. $n$ runs from 0 to 19, and the number of digits shown follows
     Section~\ref{sci}.
 
     \subsection{UNIT n}
@@ -191,7 +191,7 @@
     and the number of digits shown as in Section~\ref{sci}. A number is shown in fixed notation where it fits. Where its trailing zeros would exceed the
     integer group width, or the number is out of range, it switches to exponential form, scientific or engineering per \cmd{SCIOVR} and \cmd{ENGOVR}.
 
-    \cmd{SIG} with \flag{TRL0} set is set as \cmd{SCI} is: 12\,345 displays as \dv{12\,350.} in \cmd{SIG}~3 (\flag{TRL0} set), the same as \dv{1.235}\tp{4} in
+    \cmd{SIG} with \flag{TRL0} set shows a fixed count of digits, as \cmd{SCI} does: 12\,345 shows \dv{12\,350.} in \cmd{SIG}~3 (\flag{TRL0} set), the same as \dv{1.235}\tp{4} in
     \cmd{SCI}~3.
 
     The \flag{TRL0} flag makes \cmd{SIG} two formats, \cmd{SIG} with \flag{TRL0} set and \cmd{SIG} with \flag{TRL0} clear.
@@ -449,7 +449,7 @@
     The settings \cmd{FIX}/\cmd{SCI}/\cmd{ENG}/\cmd{SIG} (\flag{TRL0} set or clear)/\cmd{UNIT}/\cmd{ALL} of Section~\ref{formats} are global and
     persistent.
 
-    Two additional temporary commands, \cmd{←ENG} and \cmd{ENG→}, are quick views in \cmd{ENG}; subsequent presses also temporarily show the exponent
+    Two additional temporary commands, \cmd{←ENG} and \cmd{ENG→}, are quick views in \cmd{ENG}. Subsequent presses show the exponent
     biased in 3's.
 
     Both \cmd{←ENG} and \cmd{ENG→} change the display mode to \cmd{ENG}~6 and repeated pressing of \cmd{ENG→} biases the exponent to 0, $\pm3$ $\pm6$,
@@ -607,7 +607,7 @@
     \xpair{rm-rmodes}{The \menu{RMODES} menu: \mkey{DRM} at half up and \mkey{RM} at half even.}{fig:rmodes}{rm-drmode}{The menu the \mkey{DRM} soft
     key opens, the Radio button selection on half up.}{fig:drmmenu}
 
-    A key sets its mode and confirms it with a confirmation on screen.
+    A key sets its mode, and a message on screen confirms it.
 
     \xpair{rm-drmode0}{\mkey{½E} pressed: the Radio button selection moves to half even.}{fig:drm0}{rm-ti}{\mkey{½E} pressed: the message confirms the
     mode.}{fig:drmti}
@@ -652,7 +652,7 @@
     \textbf{RM on the result.} $2 \div 3$ gives 0.666\ldots667 at \cmd{RM}~\mkey{½E} with \cmd{DRM}~\mkey{→0←}, and 0.666\ldots666 at \cmd{RM}~\mkey{→0←} with \cmd{DRM}~\mkey{½↑},
     34 digits each.
 
-    \textbf{ROUND.} \cmd{ROUND} rounds \reg{X} to the digits shown, so it follows \cmd{DRM}; \cmd{ROUND} of a time is in Section~\ref{time}.
+    \textbf{ROUND.} \cmd{ROUND} rounds \reg{X} to the digits shown, so it follows \cmd{DRM}. \cmd{ROUND} of a time is in Section~\ref{time}.
     Under \cmd{FIX}~2, 2.345 \cmd{ROUND} gives 2.34 at \cmd{DRM}~\mkey{½E} with \cmd{RM}~\mkey{→0←}, and 2.35 at \cmd{DRM}~\mkey{½↑} with \cmd{RM}~\mkey{½E}.
 
     \subsection{The Accuracy of a Result}
