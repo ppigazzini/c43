@@ -6509,7 +6509,16 @@ void checkExpectedOutParameter(char *p) {
       real34ToString(part + n, text + length);
       length += strlen(text + length);
     }
-    if(strcmp(text, r) != 0) {
+    if(getRegisterDataType(REGISTER_X) == dtTime) {                                       // a time is its seconds value; the stored exponent is not part of it, so the value is compared, not the text form
+      real34_t expected34, cmp;
+      stringToReal34(r, &expected34);
+      real34Compare(REGISTER_REAL34_DATA(REGISTER_X), &expected34, &cmp);
+      if(!real34IsZero(&cmp)) {
+        printf("\nRegister X time should be %s but it is %s!\n", r, text);
+        abortTest();
+      }
+    }
+    else if(strcmp(text, r) != 0) {
       printf("\nRegister X parts should be %s but they are %s!\n", r, text);
       abortTest();
     }
