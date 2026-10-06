@@ -628,6 +628,7 @@ void generateAllConstants(void) {
          generateConstant("24",             2, EXACT,  "+24"                                                          );
          generateConstant("28",             2, EXACT,  "+28"                                                          ); // used for Lanczos N=30
          generateConstant("29",             2, EXACT,  "+29"                                                          ); // used for Lanczos N=30
+         generateConstant("30",             1, EXACT,  "+30"                                                          );
          generateConstant("_gammaRm1",     31, EXACT,  "-30.43188335932791233062744140625"                            ); // -(gammaR - 1) for Lanczos N=30
          generateConstant("gammaRm1",      31, EXACT,  "+30.43188335932791233062744140625"                            ); // gammaR - 1 for Lanczos N=30
          generateConstant("gammaR",        31, EXACT,  "+31.43188335932791233062744140625"                            ); // used for Lanczos N=30
@@ -651,6 +652,7 @@ void generateAllConstants(void) {
          generateConstant("10000",          1, EXACT,  "+1e+04"                                                       );
          generateConstant("1on40000",       2, EXACT,  "+2.5e-05"                                                     );
          generateConstant("86400",          3, EXACT,  "+8.64e+04"                                                    );
+         generateConstant("360000",         6, EXACT,  "+360000"                                                      );
          generateConstant("2e6",            1, EXACT,  "+2e+06"                                                       );
          generateConstant("2p32",          10, EXACT,  "+4294967296"                                                  );
          generateConstant("1e32",           1, EXACT,  "+1e+32"                                                       );

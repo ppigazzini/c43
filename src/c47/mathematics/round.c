@@ -84,16 +84,18 @@ void roundTime(void) {
     }
     case 1:
     case 2: { // round to minutes
+      real_t sixty;
+      int32ToReal(60, &sixty);                                     // exponent 0: const_60 is stored as 6E+1, which gives the seconds exponent 1
       realDivide(&real, const_60, &real, &ctxtReal39);
       realToIntegralValue(&real, &real, DEC_ROUND_DOWN, &ctxtReal39);
-      realMultiply(&real, const_60, &real, &ctxtReal39);
+      realMultiply(&real, &sixty, &real, &ctxtReal39);
       break;
     }
     default: { // round to seconds, milliseconds, microseconds, ...
       // round to timeDisplayFormatDigits decimal places via scaleB (exponent shift)
       int32_t n = timeDisplayFormatDigits - 3;
       real.exponent += n;
-      realToIntegralValue(&real, &real, roundingModeTable[roundingMode], &ctxtReal39);
+      realToIntegralValue(&real, &real, roundingModeTable[displayRoundingMode], &ctxtReal39);   // the last unit is rounded by DRM, as ROUND rounds a number
       real.exponent -= n;
     }
   }
@@ -178,7 +180,7 @@ void roundReal(void) {
     real_t value, numerator, denominator;
 
     endOfIntegerPart = -1;
-    if(getSystemFlag(FLAG_PROPFR)) { // a b/c
+    if(getSystemFlag(FLAG_PROPFR) && strchr(displayValueX, ' ') != NULL) { // a b/c; below 1 the line shows d/c
       while(displayValueX[++endOfIntegerPart] != ' ') {
       }
       displayValueX[endOfIntegerPart] = 0;
@@ -186,6 +188,9 @@ void roundReal(void) {
     }
     else { // FT_IMPROPER d/c
       realSetZero(&value);
+      if(displayValueX[0] == '-') {
+        endOfIntegerPart = 0;                                            // the numerator starts after the minus sign
+      }
     }
 
     slashPos = endOfIntegerPart++;
@@ -194,13 +199,14 @@ void roundReal(void) {
     displayValueX[slashPos++] = 0;
     int32ToReal(stringToInt32(displayValueX + endOfIntegerPart), &numerator);
     int32ToReal(stringToInt32(displayValueX + slashPos), &denominator);
-    realDivide(&numerator, &denominator, &numerator, &ctxtReal39);
+    realMultiply(&value, &denominator, &value, &ctxtReal39);           // a b/c is (a c + b)/c: exact integers, divided once
     if(displayValueX[0] == '-') {
       realSubtract(&value, &numerator, &value, &ctxtReal39);
     }
     else {
       realAdd(&value, &numerator, &value, &ctxtReal39);
     }
+    realDivide(&value, &denominator, &value, &ctxtReal34);
     realToReal34(&value, REGISTER_REAL34_DATA(REGISTER_X));
   }
   else {
@@ -251,6 +257,7 @@ void roundCplx(void) {
 
     stringToReal(displayValueX,        &z.Mag, &ctxtReal39);
     stringToReal(displayValueX + posI, &z.Arg, &ctxtReal39);
+    convertAngleFromTo(&z.Arg, getComplexRegisterAngularMode(REGISTER_X), amRadian, &ctxtReal39);   // the angle is shown in the unit of the register
     realPolarToRectangular(&z.Mag, &z.Arg, &z, &ctxtReal39);
     realToReal34(&z.Real, REGISTER_REAL34_DATA(REGISTER_X));
     realToReal34(&z.Imag, REGISTER_IMAG34_DATA(REGISTER_X));

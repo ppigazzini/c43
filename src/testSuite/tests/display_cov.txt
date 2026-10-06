@@ -1,6 +1,7 @@
 ;******************************************************************************************************************************
 ;** Decimal display: DMS special values; time rounding across an hour and special values.                                    **
 ;******************************************************************************************************************************
+Acc: 34
 In: FL_SPCRES=1 FL_CPXRES=0 SD=0 RMODE=0 IM=2compl SS=4 WS=64
 
 Func: fnDecimalDisplayCov
@@ -31,3 +32,4 @@ Out: EC=0
 
 In:  FARG=8
 Out: EC=0
+Acc: 30
