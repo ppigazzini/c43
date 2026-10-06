@@ -1978,15 +1978,13 @@ void angle34ToDisplayString2(const real34_t *angle34, uint8_t modeIn, char *disp
     real34ToDisplayString2(&tmp, degStr, displayHasNDigits, limitExponent, false, frontSpace, true, limitIrfrac);
     if(updateDisplayValueX) {                                         // displayValueX takes the angle the line shows: (d x 360000 + m x 6000 + s x 100 + fs) / 360000
       real_t shown, part;
-      int32ToReal(360000, &part);
-      realMultiply(&degrees, &part, &shown, &ctxtReal75);
+      realMultiply(&degrees, const_360000, &shown, &ctxtReal75);
       int32ToReal(m * 6000 + s * 100 + fs, &part);
       realAdd(&shown, &part, &shown, &ctxtReal75);
       if(sign) {
         realSetNegativeSign(&shown);
       }
-      int32ToReal(360000, &part);
-      realDivide(&shown, &part, &shown, &ctxtReal34);
+      realDivide(&shown, const_360000, &shown, &ctxtReal34);
       realToString(&shown, displayValueX + dmsValueStart);
     }
     if(degStr[0] == ' ' && degStr[1] != 0) {       //degStr has a leading space as it is always positive, and the sign is separately handled.

@@ -460,6 +460,7 @@ void generateAllConstants(void) {
          generateConstant("9999",           4, EXACT,  "+9999"                                                        );
          generateConstant("10000",          1, EXACT,  "+1e+04"                                                       );
          generateConstant("86400",          3, EXACT,  "+8.64e+04"                                                    );
+         generateConstant("360000",         6, EXACT,  "+360000"                                                      );
          generateConstant("2e6",            1, EXACT,  "+2e+06"                                                       );
          generateConstant("2p32",          10, EXACT,  "+4294967296"                                                  );
          generateConstant("1e32",           1, EXACT,  "+1e+32"                                                       );
