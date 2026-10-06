@@ -1,0 +1,448 @@
+\documentclass[10pt]{article}
+\usepackage[a4paper,landscape,margin=1.2cm]{geometry}
+\usepackage{graphicx}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{amssymb}
+\usepackage{xcolor}
+\newcommand{\solved}{\newline\textcolor{green!50!black}{\textbf{SOLVED}}}
+\newcommand{\partly}{\newline\textcolor{green!50!black}{\textbf{PARTLY SOLVED}}}
+\newcommand{\notbug}{\newline\textcolor{red!80!black}{\textbf{NOT A BUG}}}
+\newcommand{\relaxed}{\newline\textcolor{red!80!black}{\textbf{RELAXED}}}
+\usepackage{enumitem}
+\setlist[enumerate]{nosep,leftmargin=1.4em,label=\arabic*.}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}
+\newcommand{\K}[1]{\textsf{#1}}
+\newcommand{\capline}[1]{\par\footnotesize #1\par}
+\newcommand{\xsnap}[2]{\includegraphics[width=\linewidth]{bugfix/#1.png}\capline{#2}}
+\newcommand{\fsnap}[2]{\includegraphics[width=0.62\linewidth]{bugfix/#1.png}\capline{#2}}
+\newcommand{\ceilkey}{$\lceil x\rceil$}
+\newcommand{\drmkey}{DRM $\frac{1}{2}\!\uparrow$}
+\newcommand{\rmkey}{RM $\frac{1}{2}$E}
+
+\title{Rounding bugs: keyboard reproduction}
+\author{}
+\date{2026-09-23}
+
+\begin{document}
+\maketitle
+\vspace{-3em}
+
+Build \texttt{5774eeb30} (Display-Rounding, step 2), the C47 simulator, started with \texttt{--reset} for every row. The bugs and their ids are those of
+section 7 of \texttt{ROUNDING\_AUDIT\_Rev1.md}, in its order. Every step is a key press. Each capture is the X line of the screen after the step named, or the
+whole screen where the damage is not on the X line: a SHOW page, a program listing, the XFN view, the matrix editor and the HP35 profile.
+\textcolor{green!50!black}{\textbf{SOLVED}} marks a bug repaired in the owner's tree; its captures show the fault on \texttt{5774eeb30}.
+\textcolor{red!80!black}{\textbf{NOT A BUG}} marks a row decided to be no fault, with the reason in red.
+\textcolor{red!80!black}{\textbf{RELAXED}} marks a fault accepted under a revised rule, with the rule in red.
+Rows R1 to R13 are the bugs of the audit of \texttt{594b022}, repaired and measured on the Display-Rounding work tree of 2026-09-29. They have no captures:
+the last column gives the values measured with \texttt{--reset}.
+
+The shifted keys used below, and the key that shows each label:
+
+\begin{tabular}{@{}ll@{\hspace{2em}}ll@{\hspace{2em}}ll@{}}
+\K{f DISP}    & f \K{EEX}  & \K{g PARTS} & g \K{6}   & \K{f SHOW}    & f \K{.}     \\
+\K{f MODE}    & f \K{CHS}  & \K{g CLK}   & g \K{5}   & \K{f PRGM}    & f \K{R/S}   \\
+\K{g TRG}     & g \K{CHS}  & \K{g FIN}   & g \K{8}   & \K{f $\alpha$} & f \K{XEQ}  \\
+\K{f EQN}     & f \K{7}    & \K{g XFN}   & g \K{9}   & \K{f COMPLEX} & f \K{ENTER} \\
+\K{f MATX}    & f \K{9}    & \K{f $y^x$} & f \K{1/x} & \K{g HOME}    & g \K{7}     \\
+\end{tabular}
+
+In $\alpha$ entry a key types the letter printed beside it: A on \K{$\Sigma$+}, D on \K{LOG}, E on \K{LN}, M on \K{x$\rightleftarrows$y}, N on \K{CHS}, O on
+\K{EEX}, P on \K{7}, V on \K{6} and X on \K{1}. In the formula editor \K{g 1}, \K{g 2} and \K{g +} type 1, 2 and +.
+A long number is printed in groups of ten digits and typed without the gaps. A softkey is written with the label on the screen: \K{f F3 ROUND} is \K{f}, then
+the key under the ROUND label of the middle row.
+
+\footnotesize
+\begin{longtable}{@{}>{\raggedright}p{0.7cm}>{\raggedright}p{1.7cm}>{\raggedright}p{5.2cm}>{\raggedright}p{9.0cm}p{8.2cm}@{}}
+\toprule
+Id & Step 2 & Bug & Steps in the UI & X-snap of the damage \tabularnewline
+\midrule
+\endhead
+\bottomrule
+\endfoot
+
+F1 & yes \solved{} & ROUND of a complex on the SCI route puts the imaginary part in the real part and NaN in the imaginary part. Correct: $1.235+6.543i$. &
+\begin{enumerate}
+\item \K{f DISP}, \K{F2 SCI}, \K{3}.
+\item \K{1.23456 ENTER 6.54321}, \K{f COMPLEX}. Capture 1.
+\item \K{g PARTS}, \K{f F3 ROUND}. Capture 2.
+\end{enumerate} &
+\xsnap{F1-1}{1: before ROUND, $1.235+6.543i$.}
+\xsnap{F1-2}{2: after ROUND, $6.543+\mathrm{NaN}\,i$. Correct: $1.235+6.543i$.} \tabularnewline
+\midrule
+
+F2 & yes \solved{} & ROUND of a polar complex gives NaN in both parts. Correct: $3\angle 4^\circ$, as the line shows it before ROUND, $3.00\angle 4.00^\circ$. &
+\begin{enumerate}
+\item \K{f MODE}, \K{F6 POLAR}, \K{EXIT}.
+\item \K{f DISP}, \K{F1 FIX}, \K{2}.
+\item \K{3 ENTER 4}, \K{f COMPLEX}: $3\angle 4^\circ$.
+\item \K{g PARTS}, \K{f F3 ROUND}. Capture.
+\end{enumerate} &
+\xsnap{F2-1}{After ROUND, $\mathrm{NaN}\angle\mathrm{NaN}^\circ$. Correct: $3.00\angle 4.00^\circ$.} \tabularnewline
+\midrule
+
+F3 & yes \solved{} & ROUND under FRACT of a negative value drops the sign. Correct: $-11/2$. &
+\begin{enumerate}
+\item \K{f DISP}, \K{f F1 FRACT}, \K{f F3 PROPFR}, which clears PROPFR.
+\item \K{5.5 CHS ENTER}. Capture 1.
+\item \K{g PARTS}, \K{f F3 ROUND}. Capture 2.
+\end{enumerate} &
+\xsnap{F3-1}{1: before ROUND, $-11/2$.}
+\xsnap{F3-2}{2: after ROUND, $11/2$. Correct: $-11/2$.} \tabularnewline
+\midrule
+
+F4 & yes \solved{} & ROUND under FRACT with PROPFR set gives NaN below 1. Correct: $3/4$. &
+\begin{enumerate}
+\item \K{f DISP}, \K{f F1 FRACT}. PROPFR is set at the factory setting.
+\item \K{.75 ENTER}. The line shows $3/4$.
+\item \K{g PARTS}, \K{f F3 ROUND}. Capture.
+\end{enumerate} &
+\xsnap{F4-1}{After ROUND, NaN. Correct: $3/4$.} \tabularnewline
+\midrule
+
+F5 & yes \solved{} & ROUND under UNIT drops the power of ten of the prefix. Correct: 12350, shown 12.35~k. &
+\begin{enumerate}
+\item \K{f DISP}, \K{F4 UNIT}, \K{3}.
+\item \K{12345.678 ENTER}. Capture 1.
+\item \K{g PARTS}, \K{f F3 ROUND}. Capture 2.
+\end{enumerate} &
+\xsnap{F5-1}{1: before ROUND, 12.35~k.}
+\xsnap{F5-2}{2: after ROUND, 12.35. Correct: 12.35~k.} \tabularnewline
+\midrule
+
+F6 & yes \solved{} & ROUND under UNIT beyond the prefixes takes the exponent digits as mantissa digits and stores 3.1418. Correct: $3.14\times10^{18}$. &
+\begin{enumerate}
+\item \K{f DISP}, \K{F4 UNIT}, \K{2}.
+\item \K{3.14 EEX 18 ENTER}. Capture 1.
+\item \K{g PARTS}, \K{f F3 ROUND}. Capture 2.
+\end{enumerate} &
+\xsnap{F6-1}{1: before ROUND, $3.14\times10^{18}$.}
+\xsnap{F6-2}{2: after ROUND, 3.14, stored 3.1418. Correct: $3.14\times10^{18}$.} \tabularnewline
+\midrule
+
+F7 & yes \solved{} & ROUND of a DMS angle keeps whole degrees. Correct: $12^\circ0'3.13''$. &
+\begin{enumerate}
+\item \K{f DISP}, \K{F1 FIX}, \K{2}.
+\item \K{12.0003125}, \K{g TRG}, \K{F4 $\Rightarrow$D.MS}. Capture 1.
+\item \K{g PARTS}, \K{f F3 ROUND}. Capture 2.
+\end{enumerate} &
+\xsnap{F7-1}{1: before ROUND, $12^\circ0'3.13''$.}
+\xsnap{F7-2}{2: after ROUND, $12^\circ0'0.00''$. Correct: $12^\circ0'3.13''$.} \tabularnewline
+\midrule
+
+H1 & yes \solved{} & HP35 profile: the 10-digit step rounds a tie half even. Decided: half away from zero. Correct: 1.234567893. &
+\begin{enumerate}
+\item \K{XEQ}, \K{f $\alpha$}, \K{O P E N M}, \K{ENTER}.
+\item \K{XEQ}, which starts $\alpha$ at the OPENM prompt, \K{D E V}, \K{ENTER}. The DEV menu opens.
+\item \K{F1 HP35}.
+\item \K{f DISP}, \K{F2 SCI}, \K{9}.
+\item \K{1.2345678925 ENTER}. Capture, the whole screen: the HP35 profile shows X above the X line.
+\end{enumerate} &
+\fsnap{H1-1}{1.234567892. Correct: 1.234567893.} \tabularnewline
+\midrule
+
+D1 & yes \solved{} & A DMS angle keyed at a seconds tie is stored below it, and the line rounds it twice and shows $30.00''$. Correct: $0^\circ0'29.99''$. &
+\begin{enumerate}
+\item \K{f DISP}, \K{F1 FIX}, \K{2}.
+\item \K{.0029995}, \K{g TRG}, \K{F4 $\Rightarrow$D.MS}. Capture.
+\end{enumerate} &
+\xsnap{D1-1}{$0^\circ0'30.00''$. Correct: $0^\circ0'29.99''$.} \tabularnewline
+\midrule
+
+D2 & yes \solved{} & The time line truncates at TDISP 1 to 5, and ROUND of a time rounds by RM, so ROUND does not give what the line shows.
+Decided: the line truncates, as on master, and ROUND of a time rounds its last unit by DRM, as it does a number. Correct at DRM $\frac{1}{2}\uparrow$: 12:34:59 on the line and 12:35:00 after ROUND. &
+\begin{enumerate}
+\item \K{f DISP}, \K{g F6 TDISP}, \K{3}.
+\item \K{12.345995}, \K{g CLK}, \K{g F4 H.MS$\to\mathbb{T}$}: 12:34:59.95. Capture 1.
+\item \K{g PARTS}, \K{f F3 ROUND}. Capture 2.
+\end{enumerate} &
+\xsnap{D2-1}{1: the line shows 12:34:59, truncated.}
+\xsnap{D2-2}{2: ROUND stores 12:35:00, rounded.} \tabularnewline
+\midrule
+
+T1 & yes, not on screen \solved{} & ROUND at TDISP 2 stores 45240~s as $4.524\times10^{4}$ with exponent 1. The value is right, the stored form is not.
+Correct: 45240 with exponent 0. &
+\begin{enumerate}
+\item \K{f DISP}, \K{g F6 TDISP}, \K{2}.
+\item \K{12.345995}, \K{g CLK}, \K{g F4 H.MS$\to\mathbb{T}$}.
+\item \K{g PARTS}, \K{f F3 ROUND}.
+\end{enumerate} &
+No capture. The X line shows 12:34 and SHOW shows 12:34:00, the right value. The stored form $4.524\times10^{4}$ is on no screen; it was read from register X
+by the simulator. \tabularnewline
+\midrule
+
+X1 & yes \solved{} & The XFN view rounds half even at 75, 39 and 34 digits whatever RM and DRM are, and lands on the wrong digit. Correct, one rounding
+by DRM, at DRM 1: $\ldots$279~503. &
+\begin{enumerate}
+\item \K{0 ENTER}.
+\item \K{3141592653 5897932384 6264338327 9503499999 99999999 ENTER}: 48 digits, a long integer.
+\item \K{1 EEX 47 CHS}.
+\item \K{g XFN}, \K{g F4 XFCNS}. Capture, the whole screen: the X$\times$Y+Z line is above the stack.
+\end{enumerate} &
+\fsnap{X1-1}{X$\times$Y+Z line: $\ldots$279~504. Correct: $\ldots$279~503.} \tabularnewline
+\midrule
+
+X2 & yes \solved{} & The XFN SHOW string rounds X$\times$Y half up to 1000 digits and again after adding Z. Correct, one rounding: $1.500\ldots001$. &
+\begin{enumerate}
+\item \K{1 CHS EEX 1012 CHS ENTER}: Z, $-1\times10^{-1012}$.
+\item \K{10 ENTER 999}, \K{f $y^x$}, \K{5 $\times$}, \K{5 +}: Y, $5\times10^{999}+5$.
+\item \K{3 EEX 1000 CHS}: X, $3\times10^{-1000}$. X$\times$Y ends in a 5 at digit 1001, and Z puts the exact value below that tie.
+\item \K{g XFN}, \K{g F4 XFCNS}, \K{f SHOW}. Capture 1.
+\item \K{R/S}, \K{R/S}. Capture 2, the last page.
+\end{enumerate} &
+\fsnap{X2-1}{1: SHOW, first page, $1.500\,000\ldots$}
+\fsnap{X2-2}{2: SHOW, last page, $\ldots000\,002$. Correct: $\ldots000\,001$.} \tabularnewline
+\midrule
+
+X3 & yes \solved{} & XFN takes a long integer Y wider than its string at the string's width, so Y is rounded before the product. Correct, one rounding:
+$3.000\ldots001$. &
+\begin{enumerate}
+\item \K{0 ENTER}: Z, 0.
+\item \K{10 ENTER 1000}, \K{f $y^x$}, \K{4 +}: Y, $10^{1000}+4$, 1001 digits.
+\item \K{3 EEX 1000 CHS}: X, $3\times10^{-1000}$. X$\times$Y+Z is $3+12\times10^{-1000}$.
+\item \K{g XFN}, \K{g F4 XFCNS}, \K{f SHOW}. Capture, the SHOW page.
+\end{enumerate} &
+\fsnap{X3-1}{SHOW: X$\times$Y+Z $=3.$: Y is rounded to 1000 digits before the product. Correct: $3.000\ldots001$.} \tabularnewline
+\midrule
+
+B1 & yes \solved{} & A long integer added to a string, left separator NONE: the kept digits are never rounded. Correct: $\ldots716940\times10^{5}$. &
+\begin{enumerate}
+\item \K{f DISP}, \K{g F1 IPART}, \K{F5 NONE}, \K{EXIT}.
+\item \K{f $\alpha$}, \K{A}, \K{ENTER}: the string A.
+\item \K{3141592653 5897932384 6264338327 9502884197 1693993751}: 50 digits. \K{+}. Capture.
+\end{enumerate} &
+\xsnap{B1-1}{A314$\ldots716939\times10^{5}$, 45 digits kept. Correct: A314$\ldots716940\times10^{5}$.} \tabularnewline
+\midrule
+
+B2 & yes \solved{} & A long integer added to a string is cut by a power of ten, truncated, before it is rounded, so a dropped digit past the text
+never reaches the
+rounding. Shows under DRM other than $\frac{1}{2}\!\uparrow$. Correct: $\ldots502~885\times10^{12}$. &
+\begin{enumerate}
+\item \K{f MODE}, \K{$\uparrow$}, \K{f F5 RMODES}, \K{F1 \drmkey}, \K{F1 $\frac{1}{2}$E}: the Radio button selection moves to $\frac{1}{2}$E.
+\K{EXIT EXIT EXIT}.
+\item \K{f $\alpha$}, \K{A}, \K{ENTER}: the string A.
+\item \K{3141592653 5897932384 6264338327 9502884500 000000001}: 49 digits. \K{+}. Capture.
+\end{enumerate} &
+\xsnap{B2-1}{A3~141~592 $\ldots$ 279~502~884$\times10^{12}$. Correct: $\ldots502~885\times10^{12}$.} \tabularnewline
+\midrule
+
+B3 & yes \solved{} & A long integer too wide for the X line is rounded half even at 75 and at 48 digits before DRM.
+Correct: $3.141~592~653~589~793\times10^{48}$. &
+\begin{enumerate}
+\item \K{3141592653 5897934999 9999999999 9999999999 999999999}: 49 digits. \K{ENTER}. Capture.
+\end{enumerate} &
+\xsnap{B3-1}{$3.141~592~653~589~794\times10^{48}$. Correct: $\ldots789~793\times10^{48}$.} \tabularnewline
+\midrule
+
+B4 & yes \solved{} & With d$\mathbb{Z}$.0 set, a long integer on the X line is rounded half even at 34 digits, then by DRM. Correct:
+$3.141~592~653~589~793\times10^{39}$. &
+\begin{enumerate}
+\item \K{3141592653 5897934999 9999999999 9999999999}: 40 digits. \K{ENTER}. Capture 1, d$\mathbb{Z}$.0 clear, the factory setting.
+\item \K{f DISP}, \K{$\uparrow$}, \K{F2 d$\mathbb{Z}$.0}, which sets d$\mathbb{Z}$.0. Capture 2.
+\end{enumerate} &
+\xsnap{B4-1}{1: d$\mathbb{Z}$.0 clear, $\ldots589~793\times10^{39}$, correct.}
+\xsnap{B4-2}{2: d$\mathbb{Z}$.0 set, $\ldots589~794\times10^{39}$. Correct: $\ldots589~793\times10^{39}$.} \tabularnewline
+\midrule
+
+B5 & yes \solved{} & UNIT with binary prefixes, 1024 and up: the value scaled by $(1000/1024)^k$ is rounded to 34 digits, half even, before the DRM
+rounding. Only $1024^7$ with UNIT 13 to 15 shows it. Correct: $1.953~125~732~421~8$~Zi, the exact value being $1.953~125~732~421~849~99\ldots$. &
+\begin{enumerate}
+\item \K{g HOME}, \K{g F3 Prefix}, \K{g F6 1024$^n$}, \K{EXIT EXIT}.
+\item \K{f FLAGS}, \K{F1 SF}, \K{F2 SYS.FL}, \K{P F}, \K{F1 PFX.All}, \K{EXIT}.
+\item \K{f DISP}, \K{F4 UNIT}, \K{1 3}.
+\item \K{2305843873904792892344.714064717414 ENTER}. Capture.
+\end{enumerate} &
+\xsnap{B5-1}{$1.953~125~732~421~9$~Zi. Correct: $\ldots421~8$~Zi.} \tabularnewline
+\midrule
+
+A1 & yes \solved{} & Closing number entry holding a long integer of 1017 digits or more ends the simulator: ENTER, CLRMOD or EXIT after 1017 to 1020 keyed
+digits. 1016 digits close normally. The HP35 profile is not the cause: its key closes the entry. Same on master. Not traced; not rounding.
+Solved: number entry keeps at most 84 digits, by keys and, since \texttt{09a412de5}, by the simulator's number entry as well, so 1017 digits cannot be keyed. &
+\begin{enumerate}
+\item Key 1017 digits.
+\item \K{ENTER}. The entry keeps 84 digits and closes; the simulator runs on.
+\end{enumerate} &
+No capture. Measured: 1016, 1017 and 1020 digits, each closed with ENTER, CLRMOD and EXIT, keep 84 digits and the simulator runs on. \tabularnewline
+\midrule
+
+M1 & yes \solved{} & The matrix editor sizes a column from the magnitude of its elements. Under DRM \ceilkey{} a negative element rounds the other way and the
+cell loses digits. Correct: $-9.99\times10^{-1}$. &
+\begin{enumerate}
+\item \K{f MODE}, \K{$\uparrow$}, \K{f F5 RMODES}, \K{F1 \drmkey}, \K{f F6 \ceilkey}, \K{EXIT EXIT EXIT}.
+\item \K{f DISP}, \K{F2 SCI}, \K{2}.
+\item \K{1 ENTER 1}, \K{f MATX}, \K{F1 NEW}.
+\item \K{F3 EDIT}, \K{.9995 CHS ENTER}. Capture, the whole screen: the cell is above the X line.
+\end{enumerate} &
+\fsnap{M1-1}{Cell: $9.\times10^{-1}$, digits and sign cut. The edit line below it: $-9.99\times10^{-1}$, correct.} \tabularnewline
+\midrule
+
+C1 & not keyable \solved{} & Comment only. The comment on the switch out of SIG, SIG0 set or clear, gives .001 with ENGOVR and .0001 without; the code
+switches one zero earlier in both. The comment now states what SIG 3 shows: with ENGOVR 0.012~30, then $1.230\times10^{-3}$; without it 0.001~230, then
+$1.230\times10^{-4}$. &
+A comment in \texttt{display.c} has no behaviour to show. & No capture. \tabularnewline
+\midrule
+
+4 & not keyable \solved{} & A restored RM is not range checked, through a \texttt{backup.cfg}, a state file and RCLCFG. At RM 9, RM\# raises the firmware bug
+screen and $1\div3$ gives $\ldots334$. Decided: a restored RM above 6 is set to 0. &
+No key sets RM above 6. RM 9 comes only from a file or a configuration register written outside the calculator.
+\begin{enumerate}
+\item Save a state file with SAVEST; on a computer, change the value after \texttt{roundingMode} to 9.
+\item LOADST of that file, then RM\#. Capture.
+\end{enumerate} &
+\fsnap{4-1}{The firmware bug screen: rounding mode 9 is not defined. Correct: RM\# gives 0.} \tabularnewline
+\midrule
+
+S1 & yes \partly{} & Partly solved: every RM gives the same root; open: the root is 1 unit from the correctly rounded one in the 34th digit.
+The complex solver depends on RM beyond the last digit: under RM \ceilkey{} it converges to the other root.
+Correct: the same root under every RM, $-i$ as at RM $\frac{1}{2}$E. &
+\begin{enumerate}
+\item \K{f EQN}, \K{F1 NEW}, \K{X X}, \K{F3 \^{}}, \K{g 2}, \K{g +}, \K{g 1}, \K{ENTER}: the formula $xx^2+1$.
+\item \K{.5 ENTER .5}, \K{f COMPLEX}, \K{1 ENTER 1}, \K{f COMPLEX}: the guesses $0.5+0.5i$ and $1+i$.
+\item \K{F6 f Solve}, \K{F5 ToolS}, \K{F2 cpxSlv$^x_y$}. Capture 1.
+\item \K{f MODE}, \K{$\uparrow$}, \K{f F5 RMODES}, \K{F2 \rmkey}, \K{f F6 \ceilkey}, \K{EXIT EXIT EXIT}.
+\item \K{.5 ENTER .5}, \K{f COMPLEX}, \K{1 ENTER 1}, \K{f COMPLEX}.
+\item \K{f EQN}, \K{F6 f Solve}, \K{F5 ToolS}, \K{F2 cpxSlv$^x_y$}. Capture 2.
+\end{enumerate} &
+\xsnap{S1-1}{1: RM $\frac{1}{2}$E, $xx=-1.i$.}
+\xsnap{S1-2}{2: RM \ceilkey, $xx=1.i$, the other root. Correct: $-1.i$.} \tabularnewline
+\midrule
+
+S2 & yes \relaxed{} & The TVM i\% solve returns 0.625~955 727 397 089 208 317 000 058 641 006 2, 1 unit low in the 34th digit at the factory setting. Correct:
+$\ldots$641~006~3. The solve is of I\%/a, 7.511~468 728 765 070 499 804 000 703 692 075, and i\% is I\%/a $\div$ 12, a second rounding, at the tie $\ldots$006~2|5.
+\textcolor{red!80!black}{Decided by Jaco: within 1 unit in the 34th digit is the rule for every result but + $-$ $\times$ $\div$ of two reals (Q4). Accepted.} &
+\begin{enumerate}
+\item \K{g FIN}, \K{g F6 TVM}.
+\item \K{360 F1 n}, \K{100000 F3 PV}, \K{700 CHS F4 PMT}, \K{0 F5 FV}.
+\item \K{f F2 i\%}: i\% is solved.
+\item \K{f SHOW}. Capture, the SHOW page: the X line shows 0.625~955~7.
+\end{enumerate} &
+\fsnap{S2-1}{$\ldots586~410~062\times10^{-1}$. Correct: $\ldots586~410~063\times10^{-1}$. Within 1 unit: accepted.} \tabularnewline
+\midrule
+
+5 & not keyable \notbug{} & A program holding one of the seven RM key steps stops with ``Non-programmable command, please remove''.
+\textcolor{red!80!black}{Decided by Jaco: programmability of the seven mode keys is removed, for the reasons at bug 8, and nothing may allow such a step.
+The stop is right; the listing names the step to remove (bug 6).} &
+\begin{enumerate}
+\item READP of a program holding such a step.
+\item XEQ it. Capture.
+\end{enumerate} &
+\fsnap{5-1}{``Non-programmable command, please remove''. Right.} \tabularnewline
+\midrule
+
+6 & not keyable \solved{} & The listing of a non-programmable step repeats the text before it: in PRGM the step number, in an XPORTP export the whole
+line of the step before. Correct: the name of the step, $\frac{1}{2}$E. &
+\begin{enumerate}
+\item READP of a program holding such a step, as in bug 5.
+\item GTO its label, \K{f PRGM}. Capture.
+\end{enumerate} &
+\fsnap{6-1}{Step 0003 shows 0003:. Correct: $\frac{1}{2}$E.} \tabularnewline
+\midrule
+
+7 & yes \notbug{} & In PRGM an empty softkey inserts NOP. \textcolor{red!80!black}{Decided by Jaco: RMODES has no use in PRGM, so what its empty key does
+there needs no change.} &
+\begin{enumerate}
+\item \K{f PRGM}.
+\item \K{f MODE}, \K{$\uparrow$}, \K{f F5 RMODES}.
+\item \K{F3}, an empty softkey. Capture, the listing.
+\end{enumerate} &
+\fsnap{7-1}{Step 0001 is NOP, 4 bytes, 2 steps. Correct: 2 bytes, 1 step.} \tabularnewline
+\midrule
+
+8 & yes \notbug{} & In PRGM the two keys of RMODES do nothing, so the display rounding keys and the RM keys cannot be reached by key there.
+\textcolor{red!80!black}{Decided by Jaco: the seven mode keys are not programmable. They set RM only, they cannot set DRM or FRM, and fourteen more
+keys are not wanted; a program sets the modes with DRM, DRM\#, RM and RM\#. So the two RMODES keys doing nothing in PRGM is right.} &
+\begin{enumerate}
+\item \K{f PRGM}.
+\item \K{f MODE}, \K{$\uparrow$}, \K{f F5 RMODES}.
+\item \K{F1 \drmkey}. Capture, the listing and the menu.
+\end{enumerate} &
+\fsnap{8-1}{RMODES stays open and the program is unchanged, 2 bytes, 1 step. The cursor moved from step 0000 to 0001.} \tabularnewline
+\midrule
+
+7a & yes \solved{} & In PRGM with the cursor on step 0000, a key that cannot be programmed, such as CFLG or RM, inserts nothing and moves the cursor to step
+0001. Correct: the cursor stays on step 0000. &
+\begin{enumerate}
+\item \K{f PRGM}.
+\item \K{f MODE}, \K{$\uparrow$}, \K{f F5 RMODES}.
+\item \K{F1 \drmkey}. Capture, the listing and the menu.
+\end{enumerate} &
+\fsnap{8-1}{The cursor moved from step 0000 to 0001 and nothing was inserted. Correct: the cursor on step 0000.} \tabularnewline
+\midrule
+
+R1 & yes \solved{} & The integrator, the sums and products and the solvers rounded their working values by RM, so a directed RM moved the result by more than one
+unit. Correct: every engine works at half even and its result is rounded once, by RM. &
+RM \K{$\leftarrow$0$\rightarrow$}, then $\int_1^2 dx/x$. &
+Before: 0.693\ldots176~4. After: 0.693\ldots176~6, $\ln 2$ rounded once. RM is back at \K{$\leftarrow$0$\rightarrow$} afterwards. \tabularnewline
+\midrule
+
+R2 & yes \solved{} & $\Sigma_n$ and $\Pi_n$ stepped their counter by RM, so the number of terms depended on RM, and a step too small for the counter's 34 digits
+never ended. Correct: the counter steps at half even; such a step is refused. &
+RM \ceilkey{}, then $\Sigma_n$ of $n^2 - 4$ from 1 to 2 by 0.3333333333333333333333333333333333; then a step of $10^{-40}$. &
+Before: 3 terms, and no end. After: 4 terms, $-6.444\ldots451$ under every RM; the step of $10^{-40}$ gives ``Step of zero''. \tabularnewline
+\midrule
+
+R3 & yes \solved{} & The square root rounded at 39 digits and then by RM, and could land one unit off. Correct: the exact root rounded once. &
+RM \K{$\rightarrow$0$\leftarrow$}, then $\sqrt{1.000\ldots002}$. &
+Before: 1.000\ldots001. After: 1.000\ldots000. \tabularnewline
+\midrule
+
+R4 & yes \solved{} & The square root of a long integer of more than 75 digits rounded the argument first. Correct: the root rounded once. &
+RM \ceilkey{}, then $\sqrt{10^{80}+1}$ keyed as a long integer. &
+Before: $1\times10^{40}$. After: $1.000\ldots001\times10^{40}$. \tabularnewline
+\midrule
+
+R5 & yes \solved{} & LOG and LB of a long integer next to a power returned the integer, and LOG of a real exact power came back one unit low under a directed RM.
+Correct: the integer only for an exact power, and an exact result exact under every RM. &
+RM \ceilkey{}, then LOG of $10^{32}+1$ keyed as a long integer; RM $\lfloor x\rfloor$, then LOG of 10.0. &
+Before: 32, an integer, and 0.999\ldots9. After: 32.000\ldots001, a real, and 1. \tabularnewline
+\midrule
+
+R6 & yes \solved{} & $y^x$, the cube and $x$-th roots, $10^x$, $2^x$, SIN and COS at 30° and ARCSIN and ARCCOS at $\pm\frac{1}{2}$ and $\pm 1$ lost exact results
+under a directed RM. Correct: the exact value under every RM. &
+RM $\lfloor x\rfloor$, then $2^3$, $\sqrt[3]{8}$, SIN 30° and ARCSIN 0.5. &
+Before: 7.999\ldots9, 1.999\ldots9, 0.499\ldots9 and 29.99\ldots9°. After: 8, 2, 0.5 and 30°; 58 of 392 readings wrong before, 0 after. \tabularnewline
+\midrule
+
+R7 & yes \solved{} & arsinh and artanh of a negative argument lost digits by cancellation, and arsinh of a small argument came out above $|x|$ under a directed RM.
+Correct: the value of $|x|$, negated, and $x - x^3/6$. &
+arsinh of $-10^{25}$; RM \K{$\rightarrow$0$\leftarrow$}, then arsinh of $7.894\ldots124\times10^{-43}$. &
+After: $-58.257\,774\ldots728$ and $7.894\ldots123\times10^{-43}$, each the value rounded once. \tabularnewline
+\midrule
+
+R8 & yes \solved{} & ARCSIN and ARCCOS next to $\pm 1$, and $x!$ next to a negative integer, lost digits by cancellation. Correct: the value rounded once. &
+DEG, then ARCSIN of $-0.999\,999\,999\,999\,999\,999\,204\ldots$; then $x!$ of $-4.000\ldots001$. &
+After: $-89.999\,999\,927\ldots280$° and 166\,666\ldots666.5. \tabularnewline
+\midrule
+
+R9 & yes \solved{} & artanh of $-0$ gave $+0$, where arsinh, arcsin and arctan keep the sign. Correct: $-0$. &
+SPCRES set, then artanh of $-0.0$. &
+Before: 0. After: $-0$. \tabularnewline
+\midrule
+
+R10 & yes \solved{} & ROUND of $a\,b/c$ under PROPFR divided $b$ by $c$ first and rounded twice. Correct: $(ac+b)/c$, divided once. &
+FRACT, PROPFR, $16 \div 11$, then \K{f F3 ROUND}. &
+Before: 1.454\ldots454. After: 1.454\ldots455. \tabularnewline
+\midrule
+
+R11 & yes \solved{} & FIX of a number whose rounding adds a 21st integer digit gave a line of the wrong form. Correct: the exponent form. &
+\K{f DISP}, \K{F1 FIX}, \K{2}, then 99\,999\,999\,999\,999\,999\,999.995. &
+After: $1.00\times10^{20}$. \tabularnewline
+\midrule
+
+R12 & yes \solved{} & SIG with SIG0 clear, and ALL, kept or dropped a trailing zero the rounding makes against the setting of \texttt{ALL\_show\_zeroes}. Correct: SIG
+with SIG0 clear drops it; ALL keeps it while \texttt{ALL\_show\_zeroes} is true. &
+SIG 2 with SIG0 clear, then 2.104\,999\ldots; ALL 3, then $7.366\,036\,532\,827\,363\,95\times10^{-5}$. &
+After: 2.1, and $7.366\,036\,532\,827\,364\,0\times10^{-5}$. \tabularnewline
+\midrule
+
+R13 & yes \solved{} & The simulator's number entry kept more digits than the keys allow after a message on the X line: 101 digits, where the keys keep 84. Fixed in
+\texttt{09a412de5}: the entry clears the message first, as a digit key does, and the cap applies. Correct: 84 digits, as by keys. &
+A message on the X line, then 101 digits. &
+Before: 101 digits. After: 84 digits, the same as by keys. \tabularnewline
+\end{longtable}
+
+\end{document}
