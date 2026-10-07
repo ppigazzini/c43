@@ -2100,7 +2100,6 @@ bool_t nimWhenButtonPressed = false;                  //PHM eRPN 2021-07
     void btnReleased(void *data) {
   #endif // DMCP_BUILD
       int keyCode = (*((char *)data) - '0')*10 + *(((char *)data) + 1) - '0';
-      bool_t showRestored = false;                           //JM set when the EXIT long press is re-showing SHOW, to prevent end-of-release refresh
 
       if(SHOWMODE && (lastItem == KEY_fg || lastItem == ITM_SHIFTf) && lastItem != SCREENDUMP) {
         //f is delayed in SHOW to release. fg and f both will perform the f-function. F-DISP will be screen dump.
@@ -2204,8 +2203,8 @@ bool_t nimWhenButtonPressed = false;                  //PHM eRPN 2021-07
 
         if(item == ITM_NOP) {                                                   //the long press has run out to its NOP stage, so the key changes nothing and in CM_PEM adds no step
           if(currentMenu() == -MNU_SHOW) {                                      //JM the EXIT long press ran out to NOP in SHOW: restore the SHOW page the preview label overwrote (the preview cleared the SHOW TI, so test the menu, not SHOWMODE)
-            showFromTop();
-            showRestored = true;
+            recallShowStatus();
+            fnC47Show(ITM_NOP);
           }
           goto RELEASE_END;
         }
@@ -2327,11 +2326,6 @@ bool_t nimWhenButtonPressed = false;                  //PHM eRPN 2021-07
 
               runFunction(item);
 
-              if(currentMenu() == -MNU_SHOW && item == ITM_SNAP) {             //JM the EXIT long press ran SNAP in SHOW: restore the SHOW page the capture dropped (the preview cleared the SHOW TI, so test the menu, not SHOWMODE)
-                showFromTop();
-                showRestored = true;
-              }
-
                     #if defined(PC_BUILD) && defined(MONITOR_CLRSCR)
                       printf(">>> btnReleased ran(%i) calcMode=%d previousCalcMode=%d screenUpdatingMode=%d\n", item, calcMode, previousCalcMode, screenUpdatingMode);    //JMYY
                       printf("    runfunction (%d) tam=%i getSystemFlag(FLAG_ALPHA)=%i \n", item, tam.mode, getSystemFlag(FLAG_ALPHA));
@@ -2376,7 +2370,6 @@ RELEASE_END:
       }
 
     bool_t preventRefreshAtTheEndOfReleasedKey =
-      showRestored ||                                        //JM the EXIT long press already re-showed the SHOW page; a second refresh here paints over it
       ( !shiftKeyClearsError && checkKeyShifts((char *)data) ) ||
       ( (lastKeyItemDetermined == ITM_UP1 || lastKeyItemDetermined == ITM_DOWN1) && calcMode == CM_GRAPH );
 
@@ -2844,10 +2837,7 @@ RELEASE_END:
               //case CM_FONT_BROWSER:
                 break;
               default: {
-                runFunction(item);
-                if(SHOWMODE) {                                   //JM an assigned SNAP key pressed over a SHOW page (USER mode) must leave the SHOW page on screen, not the capture residue
-                  showFromTop();
-                }
+                runFunction(item);                               //JM an assigned SNAP over a SHOW page (USER mode): fnSNAP repaints the page for the capture and leaves it on screen
                 keyActionProcessed = true;
                 break;
               }
