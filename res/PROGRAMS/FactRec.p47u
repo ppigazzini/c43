@@ -1,5 +1,5 @@
 @ Compute factorial recursively.  Originally published in Appendix B of
-@ the WP34s Manual as a recursive programming demo.
+@ the WP34s Manual as a recursive programming demo called FACT.
 @
 @ Usage is the same as the built-in 𝑥! operation: input value in X,
 @ factorial of same output in X; stack-neutral for inputs > 1.
@@ -11,7 +11,7 @@
 @ Author:  Walter Bonin
 @ Created: Original publication date unknown
 @ Version: 3.1
-LBL ‘Fact’
+LBL ‘FactRec’
   IP
   𝑥>? 1.
     GTO 00

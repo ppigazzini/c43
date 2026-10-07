@@ -10,7 +10,7 @@
 @ Author:  Warren Young, assisted by Cursor and Didier Lachieze
 @ Created: 2026-10-01
 @ Version: 1.0
-LBL ‘FACT’
+LBL ‘FactIt’
   IP
   𝑥<? 0.            ; factorial is undefined for negative inputs
     FINISH ‘Invalid argument!’

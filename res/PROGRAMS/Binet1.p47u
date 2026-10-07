@@ -14,7 +14,7 @@
 @ Author:  Jaco Mostert
 @ Created: unknown publication date
 @ Version: 1.0
-LBL ‘Binet’
+LBL ‘Binet1’
   LocR 11
   STOCFG R.02       ; put back by RCLCFG
   STOS R.03         ; put back by RCLS
