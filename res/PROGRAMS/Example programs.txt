@@ -38,17 +38,17 @@ Demonstration programs included in C47 distro
 
 11.  TSTPLOT.rtf   TSTPLOT.p47     Graphing of RPN function, demo for programmed gamma function plot
 
-12.  INTDEMO.txt   INTDEMO.p47     Accompanying program for Appnote 0022
+12.  INTDEMO.p47u  INTDEMO.p47     Accompanying program for Appnote 0022
 
-13.  GRAPHS.txt    GRAPHS.p47      Graph gold-standard test: every plot type programmed (EQN Draw, PLTf, PLSTAT, SCATR, ASSESS,
+13.  GRAPHS.p47u   GRAPHS.p47      Graph gold-standard test: every plot type programmed (EQN Draw, PLTf, PLSTAT, SCATR, ASSESS,
                                    CENTRL, power ASSESS, HPLOT, HNORM); the ten SNAP captures match the testSuite results
 
-14.  HNSKEW.txt    HNSKEW.p47     Skewed-histogram HNORM test: the window follows the fitted Gauss, peak and both tails on screen
+14.  HNSKEW.p47u   HNSKEW.p47     Skewed-histogram HNORM test: the window follows the fitted Gauss, peak and both tails on screen
 
-15.  FFX.txt       FFX.p47         New: extreme-scaled exponential e^(x*1E50 - 1) over MVAR x; plot and solve stress test at tiny x magnitudes in the range of -10E-50 to 10E-50
+15.  FFX.p47u      FFX.p47         New: extreme-scaled exponential e^(x*1E50 - 1) over MVAR x; plot and solve stress test at tiny x magnitudes in the range of -10E-50 to 10E-50
 
-16.  ATEXTing.txt  ATEXTing.p47    ATEXT demonstration: texts at five screen positions, ten texts from R50 to R59 through the pointer in R00, each
+16.  ATEXTing.p47u ATEXTing.p47    ATEXT demonstration: texts at five screen positions, ten texts from R50 to R59 through the pointer in R00, each
                                    starting at the X and Y the previous ATEXT left, one wrapping at the right edge, one broken by the CR glyph,
                                    and GRMOD 0 to 3 on white and on a black bar
 
-17.  GRFNTS.txt    GRFNTS.p47      GRFNT demonstration: every ATEXT font code, 10 to 41, each line written in a different font, and GRMOD 4 showing inverse text
+17.  GRFNTS.p47u   GRFNTS.p47      GRFNT demonstration: every ATEXT font code, 10 to 41, each line written in a different font, and GRMOD 4 showing inverse text
