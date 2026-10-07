@@ -251,6 +251,14 @@ second show, or a page key, to paint the first. A capture no longer ends the vie
   on the glyph it replaced, so nothing is dropped or repeated:
   ./t47 --reset --exec 'reg X ABCDEFGHIJ; show; snap s1; press R/S; snap s2; press R/S; snap s3'      (s1 big font, s2 standard, s3 tiny)
 
+EXIT inside SHOW runs on the key release, not the press, so it is driven with hold, not press (press has no release, as the keyboard-path note above states). A short
+tap of EXIT closes SHOW: hold "@k 32" 200, where "@k 32" is the EXIT key. Held longer, EXIT cycles a two-stage ladder over the SHOW page, SNAP at the first stage and
+NOP at the second, and the SHOW page is repainted on release either way, so the box a stage leaves on the T line does not spoil it:
+  ./t47 --reset --snapskiprefresh -e 'nim 1; nim 3; ÷; show; show; hold "@k 32" 200 tap'     tap exits to the stack on release
+  ./t47 --reset --snapskiprefresh -e 'nim 1; nim 3; ÷; show; show; hold "@k 32" 900 snp'     snp.bmp shows SNAP on the T line, the SHOW page repainted behind it
+  ./t47 --reset --snapskiprefresh -e 'nim 1; nim 3; ÷; show; show; hold "@k 32" 2000 nop'    nop.bmp shows NOP on the T line, the SHOW page repainted behind it
+  (stages come at ~800 ms and ~1600 ms, the JM_TO_CL_LONG step of defines.h; hold captures while the key is down, so the box shows which stage was reached.)
+
 Temporary information screens (WHO, VERS, STO/RCL and the rest of the TI_ set): a plain snap captures these on its own.
   ./t47 --reset --exec 'who; snap'
   Under --snapskiprefresh nothing repaints, so there put one more harmless command after the one under test, else the capture holds the start-up splash:

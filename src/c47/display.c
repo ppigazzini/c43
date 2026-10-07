@@ -4143,6 +4143,13 @@ goBreak1:
 #endif // !OPTION_SHOW
 }
 
+void showFromTop(void) {         //re-start the SHOW from its first page (LI, string, XFN and mx): fnC47Show(ITM_NOP) re-renders a spent page by resetting first
+  source = 0;
+  startingLine = 0;
+  IntShowMode = SHOWAUTO;
+  fnC47Show(ITM_NOP);
+}
+
 void _view(uint16_t regist) {
   if(regInRange(regist)) {
     currentViewRegister = regist;

@@ -1589,6 +1589,7 @@ endReturnTrue:
                            || key->primary == ITM_RS
                            || key->primary == ITM_UP1
                            || key->primary == ITM_DOWN1
+                           || key->primary == ITM_EXIT1
                            || (allowShowDigits && key->primary >= ITM_0 && key->primary <= ITM_9))
                          ) ) {
       showRegis = 9999;                                      //clear showmode register
@@ -1722,6 +1723,11 @@ endReturnTrue:
 
     if(Check_Norm_Key_00_Assigned(&result, key_no) == 0) {
       Check_MultiPresses(&result, key_no);        //JM
+    }
+
+    if(SHOWMODE && result == ITM_EXIT1) {                               //JM EXIT in SHOW defers to key release, (as shift); long press ladder start; short press exit on release
+      lastItem = ITM_EXIT1;
+      return ITM_NOP;
     }
 
                     #if defined(PC_BUILD)
@@ -2093,6 +2099,7 @@ bool_t nimWhenButtonPressed = false;                  //PHM eRPN 2021-07
     void btnReleased(void *data) {
   #endif // DMCP_BUILD
       int keyCode = (*((char *)data) - '0')*10 + *(((char *)data) + 1) - '0';
+      bool_t showRestored = false;                           //JM set when the EXIT long press is re-showing SHOW, to prevent end-of-release refresh
 
       if(SHOWMODE && (lastItem == KEY_fg || lastItem == ITM_SHIFTf) && lastItem != SCREENDUMP) {
         //f is delayed in SHOW to release. fg and f both will perform the f-function. F-DISP will be screen dump.
@@ -2109,6 +2116,11 @@ bool_t nimWhenButtonPressed = false;                  //PHM eRPN 2021-07
         refreshModeGui();
         screenUpdatingMode &= ~SCRUPD_MANUAL_SHIFT_STATUS;
       }
+      if(SHOWMODE && lastItem == ITM_EXIT1 && showFunctionNameItem == 0) {   //JM deferred short EXIT press in SHOW exits on release; a long press ran SNAP or NOP through showFunctionNameItem instead
+        lastItem = 0;
+        fnKeyExit(NOPARAM);
+        goto RELEASE_END;
+      }
       if(SHOWMODE) {
         lastItem = 0;
       }
@@ -2116,7 +2128,7 @@ bool_t nimWhenButtonPressed = false;                  //PHM eRPN 2021-07
 
 
 
-      if(temporaryInformation == TI_SHOWNOTHING) {
+      if(temporaryInformation == TI_SHOWNOTHING && !(currentMenu() == -MNU_SHOW && (showFunctionNameItem == ITM_SNAP || showFunctionNameItem == ITM_NOP))) {   //JM a matrix SHOW draws directly and sits in TI_SHOWNOTHING; let the EXIT long press SNAP or NOP stage through, so it runs on the release like the other SHOW types
         return;
       }
 
@@ -2190,6 +2202,10 @@ bool_t nimWhenButtonPressed = false;                  //PHM eRPN 2021-07
         hideFunctionName();
 
         if(item == ITM_NOP) {                                                   //the long press has run out to its NOP stage, so the key changes nothing and in CM_PEM adds no step
+          if(currentMenu() == -MNU_SHOW) {                                      //JM the EXIT long press ran out to NOP in SHOW: restore the SHOW page the preview label overwrote (the preview cleared the SHOW TI, so test the menu, not SHOWMODE)
+            showFromTop();
+            showRestored = true;
+          }
           goto RELEASE_END;
         }
 
@@ -2310,6 +2326,11 @@ bool_t nimWhenButtonPressed = false;                  //PHM eRPN 2021-07
 
               runFunction(item);
 
+              if(currentMenu() == -MNU_SHOW && item == ITM_SNAP) {             //JM the EXIT long press ran SNAP in SHOW: restore the SHOW page the capture dropped (the preview cleared the SHOW TI, so test the menu, not SHOWMODE)
+                showFromTop();
+                showRestored = true;
+              }
+
                     #if defined(PC_BUILD) && defined(MONITOR_CLRSCR)
                       printf(">>> btnReleased ran(%i) calcMode=%d previousCalcMode=%d screenUpdatingMode=%d\n", item, calcMode, previousCalcMode, screenUpdatingMode);    //JMYY
                       printf("    runfunction (%d) tam=%i getSystemFlag(FLAG_ALPHA)=%i \n", item, tam.mode, getSystemFlag(FLAG_ALPHA));
@@ -2354,6 +2375,7 @@ RELEASE_END:
       }
 
     bool_t preventRefreshAtTheEndOfReleasedKey =
+      showRestored ||                                        //JM the EXIT long press already re-showed the SHOW page; a second refresh here paints over it
       ( !shiftKeyClearsError && checkKeyShifts((char *)data) ) ||
       ( (lastKeyItemDetermined == ITM_UP1 || lastKeyItemDetermined == ITM_DOWN1) && calcMode == CM_GRAPH );
 
