@@ -251,13 +251,13 @@ settings.
 
 \begin{tip}
 For the typical Indian number system \enquote{\,12,34,567} set
-\cmdi{IPGRP}{IPGRP\,2} \cmdi{IPGRP1}{IPGRP1\,3} (the \cmd{S.IND} preset does this).
+\cmdi{IPGRP\tamsub}{IPGRP\tamsub[2]} \cmdi{IPGRP1\tamsub}{IPGRP1\tamsub[3]} (the \cmd{S.IND} preset does this).
 
-\cmd{IPGRP1x$_n$} keeps a lone leading digit in the first group:
+\cmd{IPGRP1x\tamsub} keeps a lone leading digit in the first group:
 when the integer part has one digit more than that group and the digit is
-$n$ or smaller, no separator is set, so \shows{1\,234} displays as
-\shows{1234}. With $n=9$, which the \cmd{S.USA} preset sets, every
-four-digit number is unbroken, and $0$, the default, turns it off.
+\tamsub\ or smaller, no separator is set, so \shows{1\,234} displays as
+\shows{1234}. With \cmd{IPGRP1x\tamsub[9]}, which the \cmd{S.USA} preset sets, every
+four-digit number is unbroken, and \cmd{IPGRP1x\tamsub[0]}, the default, turns it off.
 \end{tip}
 
 \subsection{Separator settings}\label{sec:sep-settings}
@@ -360,7 +360,7 @@ For the gory details, see \refan{0014}.
 
 \section{The \cmd{DSP} setting and the digit count}
 
-\cmdi{DSP}{DSP\,n} sets the number of digits shown:
+\cmd{DSP\tamsub} sets the number of digits shown:
 
 \begin{itemize}[leftmargin=*,nosep]
 \item For \cmd{FIX}: $n$ digits after the radix (\texttt{FIX\,3} shows
