@@ -9,7 +9,7 @@
 // VARIOUS OPTIONS
 //*********************************
 
-#define VERSION1 "00.109.05.00a0.ALPHA"       // major release . minor release . tracked build . internal OR un/tracked OR subrelease : Alpha / Beta / RC1
+#define VERSION1 "00.109.05.00a1.ALPHA"       // major release . minor release . tracked build . internal OR un/tracked OR subrelease : Alpha / Beta / RC1
 
 // Version 00.109.02.07b11   Public Release C47 & R47
 // Version 00.109.02.07b12   Public Release C47 & R47 launch
@@ -26,6 +26,7 @@
 // Version 00.109.03.03b0    Public C47 & R47
 // Version 00.109.04.00b0    Public C47 & R47
 // Version 00.109.05.00a0    Internal alpha C47 & R47
+// Version 00.109.05.00a1    Collecting bugfixes for roll up into BETA
 
 #if !defined(CALCMODEL)
   #define CALCMODEL USER_C47               // USER_C47 or USER_R47
@@ -2002,8 +2003,8 @@ static inline uint8_t regCtoKS(const int16_t regC) {
 
 #define SET_TI_TRUE_FALSE(condition)               do { temporaryInformation = TI_FALSE + (condition); } while(0) // TI_TRUE must be TI_FALSE + 1
 
-#define TI_DISPLAY_ROUNDING_MODE                 157  // X prefixed
-#define TI_DISPLAY_ROUNDING_MODE_ONLY            158  // X line blanked
+#define TI_DISPLAY_ROUNDING_MODE                 160  // X prefixed
+#define TI_DISPLAY_ROUNDING_MODE_ONLY            161  // X line blanked
 
 // Register browser mode
 #define RBR_GLOBAL                                 0 // Global registers are browsed

@@ -61,11 +61,9 @@ void roundTime(void) {
     }
     case 1:
     case 2: { // round to minutes
-      real34_t sixty;
-      int32ToReal34(60, &sixty);                                   // exponent 0: const34_60 is stored as 6E+1, which gives the seconds exponent 1
       real34Divide(&real34, const34_60, &real34);
       real34ToIntegralValue(&real34, &real34, DEC_ROUND_DOWN);
-      real34Multiply(&real34, &sixty, &real34);
+      real34Multiply(&real34, const34_60, &real34);
       break;
     }
     default: { // round to seconds, milliseconds, microseconds, ...

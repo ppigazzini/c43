@@ -421,9 +421,10 @@ typedef struct {
 
 
   static bool_t readThreeRegisters(int registerNo, real_t *result, real_t *temporary, realContext_t *c) {
+    REAL_T_PTR(addend, 1071);
     realContext_t full = *c;
-    full.digits = maxContextDigits;  // the registers are read and multiplied at the full width, so the addition is the one rounding to the digits of c
-    full.emax   = 999999;            // the product is exact whatever its exponent; overflow and underflow happen at the addition, in c
+    full.digits = maxContextDigits;  // the registers are read at the full width, so the fused multiply-add is the one rounding to the digits of c
+    full.emax   = 999999;            // the product is exact whatever its exponent; overflow and underflow happen at the fused multiply-add, in c
     full.emin   = -999999;
     if(!getLongintegerRegisterAsReal1071(registerNo+0, temporary, &full)) {                        //ignore anglemode, it is handled elsewhere
       return false;
@@ -431,12 +432,10 @@ typedef struct {
     if(!getLongintegerRegisterAsReal1071(registerNo+1, result, &full)) {    // check for long integer first, to first have that error message if invalid number
       return false;
     }
-    realMultiply(result, temporary, result, &full);
-
-    if(!getLongintegerRegisterAsReal1071(registerNo+2, temporary, &full)) {                        //ignore anglemode, it is handled elsewhere
+    if(!getLongintegerRegisterAsReal1071(registerNo+2, addend, &full)) {                        //ignore anglemode, it is handled elsewhere
       return false;
     }
-    realAdd(result, temporary, result, c);
+    realFMA(temporary, result, addend, result, c);
     realSetZero(temporary);
     return true;
   }
@@ -569,7 +568,7 @@ static void replaceSeparatorWithFigureSpace(char *displayString) {              
   }
 
 
-  bool_t registerFMAToReal34(calcRegister_t regist, real34_t *result, realContext_t *c) {
+  bool_t registerMultiplyAddToReal34(calcRegister_t regist, real34_t *result, realContext_t *c) {
     REAL_T_PTR(tmp1, 1071);
     REAL_T_PTR(tmp2, 1071);
     if(readThreeRegisters(regist, tmp1, tmp2, c)) {                     // X x Y + Z rounded once to the digits of c
