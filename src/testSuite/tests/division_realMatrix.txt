@@ -40,6 +40,9 @@ Out: EC=21 FL_CPXRES=0 FL_ASLIFT=0 RY=ReMa:"M3,2[1,2,3,4,5,6]" RX=ReMa:"M2,4[7,8
 In: FL_ASLIFT=0 FL_CPXRES=0 IM=2COMPL RY=ReMa:"M3,2[1,2,3,4,5,6]" RX=ReMa:"M2,2[1,2,2,4]"
 Out: EC=22 FL_CPXRES=0 FL_ASLIFT=0 RY=ReMa:"M3,2[1,2,3,4,5,6]" RX=ReMa:"M2,2[1,2,2,4]"
 
+In: FL_ASLIFT=0 FL_CPXRES=0 IM=2COMPL RY=ReMa:"M1,5[1,0,0,0,0]" RX=ReMa:"M5,5[0,-3,-4,-2,-2,-5,-7,-1,3,7,8,-7,6,-3,4,9,-3,2,3,-3,1,-16,21,-8,29]"
+Out: EC=22 FL_CPXRES=0 FL_ASLIFT=0 RY=ReMa:"M1,5[1,0,0,0,0]" RX=ReMa:"M5,5[0,-3,-4,-2,-2,-5,-7,-1,3,7,8,-7,6,-3,4,9,-3,2,3,-3,1,-16,21,-8,29]"
+
 
 
 ;=======================================

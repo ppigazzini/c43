@@ -27,6 +27,7 @@ static void complexEigenvectors(const complex34Matrix_t *matrix, complex34Matrix
 static void matrixAccumulateValue(const real_t *value, real_t *sum, real_t *correction, real_t *absoluteSum, realContext_t *realContext);
 static bool_t matrixNeedsExtendedAccumulator(const real_t *absoluteSum, const real_t *result);
 static void matrixFinishAccumulator(const real_t *sum, const real_t *correction, real_t *result, realContext_t *realContext);
+static bool_t realMatExactlySingular(const real34Matrix_t *matrix);
 
 
 static void real34CopyWrapper(void *src, void *dst) {
@@ -3791,6 +3792,14 @@ void WP34S_LU_decomposition(const real34Matrix_t *matrix, real34Matrix_t *lu, ui
     return;
   }
 
+  if(realMatExactlySingular(matrix)) {
+    if(matrix != lu) {
+      lu->matrixElements = NULL;
+      lu->header.matrixRows = lu->header.matrixColumns = 0;
+    }
+    return;
+  }
+
   if((tmpMat = allocC47Blocks(m * n * REAL_SIZE_IN_BLOCKS(75)))) {
     if(matrix != lu) {
       copyRealMatrix(matrix, lu);
@@ -4185,6 +4194,34 @@ static bool_t detRealMatExact(cplx_t *matrix, uint16_t size, real_t *res) {
 }
 
 
+/**
+ * \brief Report whether a real matrix is exactly singular, by the fraction-free elimination of detRealMatExact.
+ *
+ * An LU of a matrix of 34-digit numbers that is singular to the last digit can leave a residue where the pivot is zero, about 1E-72 of the matrix at 75 digits,
+ * and then accepts the matrix. Where every minor fits in 75 digits the elimination is exact and gives exactly zero for it. Where a step rounds, the LU takes over.
+ *
+ * \param[in] matrix The square matrix.
+ * \return true where the elimination reaches zero without rounding; false for a matrix of order one, where a step rounds, or where its work matrix cannot be
+ * allocated.
+ */
+static bool_t realMatExactlySingular(const real34Matrix_t *matrix) {
+  const uint16_t n = matrix->header.matrixColumns;
+  cplx_t *work;
+  real_t det;
+  bool_t singular = false;
+
+  if(n > 1 && (work = allocC47Blocks(n * n * REAL_SIZE_IN_BLOCKS(75) * 2))) {
+    for(int i = 0; i < n * n; ++i) {
+      real34ToReal(matrix->matrixElements + i, &work[i].Real);
+      realSetZero(&work[i].Imag);
+    }
+    singular = detRealMatExact(work, n, &det) && realIsZero(&det);
+    freeC47Blocks(work, n * n * REAL_SIZE_IN_BLOCKS(75) * 2);
+  }
+  return singular;
+}
+
+
 void detRealMatrix(const real34Matrix_t *matrix, real34_t *res) {
   const uint16_t n = matrix->header.matrixColumns;
   cplx_t *lu;
@@ -4439,7 +4476,7 @@ void invertRealMatrix(const real34Matrix_t *matrix, real34Matrix_t *res) {
       }
     }
 
-    if(invCpxMat(tmpMat, n, 0, n == 1 ? &ctxtReal39 : &ctxtReal75)) {
+    if(!realMatExactlySingular(matrix) && invCpxMat(tmpMat, n, 0, n == 1 ? &ctxtReal39 : &ctxtReal75)) {
       if(matrix != res) {
         copyRealMatrix(matrix, res);
       }
@@ -5347,7 +5384,7 @@ void divideRealMatrices(const real34Matrix_t *y, const real34Matrix_t *x, real34
           real34ToReal(x->matrixElements + i, &xx[i].Real);
           realSetZero(&xx[i].Imag);
         }
-        if(invCpxMat(xx, size, 0, &ctxtReal39)) {
+        if(!realMatExactlySingular(x) && invCpxMat(xx, size, 0, &ctxtReal39)) {
           for(int i = 0; i < sizeY * size; ++i) {
             real34ToReal(y->matrixElements + i, &yy[i].Real);
             realSetZero(&yy[i].Imag);
@@ -5641,7 +5678,16 @@ static void cpxLinearEqn(const cplx_t *a, const cplx_t *b, cplx_t *r, uint16_t s
             real34ToReal(b->matrixElements + i, &bb[i].Real);
             realSetZero(&bb[i].Imag);
           }
-          cpxLinearEqn(aa, bb, rr, size, 0, &ctxtReal51);
+          if(realMatExactlySingular(a)) {
+            displayCalcErrorMessage(ERROR_SINGULAR_MATRIX, ERR_REGISTER_LINE);
+            #if (EXTRA_INFO_ON_CALC_ERROR == 1)
+              sprintf(errorMessage, "attempt to solve with a singular matrix");
+              moreInfoOnError("In function real_matrix_linear_eqn:", errorMessage, NULL, NULL);
+            #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
+          }
+          else {
+            cpxLinearEqn(aa, bb, rr, size, 0, &ctxtReal51);
+          }
           if(lastErrorCode == ERROR_NONE) {
             if(realMatrixInit(r, size, 1)) {
               for(int i = 0; i < size; ++i) {
