@@ -171,9 +171,9 @@ stays $1.005$ until \cmd{ROUND} replaces it by the display value, which is also 
 
 A program sets the mode with the setter \cmd{DRM}, which takes its number, 0 to 6
 as in Table~\ref{tab:rmode}, from $X$ and refuses any other value with
-\msg{Out of range}, and \cmd{DRM\#} returns it. A mode key of
-\menu{DRMODE} stored in a program sets the arithmetic's mode instead,
-so a program uses \cmd{DRM}. \menu{INFO} has \cmd{DRM\#} and \cmd{DRM}
+\msg{Out of range}, and \cmd{DRM\#} returns it. The mode keys of
+\menu{DRMODE} and \menu{RMODE} cannot be recorded in a program, so a
+program uses \cmd{DRM} and \cmd{RM}. \menu{INFO} has \cmd{DRM\#} and \cmd{DRM}
 as well, and the setting is saved with the calculator's state.
 
 \subsection{Showing all the digits: \cmd{SHOW}}\label{sec:show}
