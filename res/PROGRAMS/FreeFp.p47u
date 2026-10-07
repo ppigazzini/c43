@@ -1,0 +1,22 @@
+@ Height residual in Earth's gravity, set to zero by the solver:
+@ h0 + v0*time - g_⊕/2*time^2 - height.
+@
+@ Originally published as the function passed to PGMSLV under
+@ "The Solver" section of the WP43 Owner's Manual.  See the
+@ wrapper FreFp2.p47u for how to call this.
+@
+@ Author:  Walter Bonin
+@ Created: original publication date unknown
+@ Version: 0.29
+LBL ‘FreeFp’
+  g_⊕
+  -2
+  ÷
+  RCL× ‘time’
+  RCL+ ‘v0’
+  RCL× ‘time’
+  RCL+ ‘h0’
+  RCL- ‘height’     ; residual of the height equation
+  RTN
+  END
+.END.

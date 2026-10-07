@@ -1,0 +1,9 @@
+@ Fit the current statistical sample with every regression family
+@ except the straight line, then estimate x at y = 0.
+LBL ‘POL’
+  BestF 510         ; all families except LinF
+  L.R.
+  0.                ; y value for the estimate
+  𝑥̂
+  END
+.END.

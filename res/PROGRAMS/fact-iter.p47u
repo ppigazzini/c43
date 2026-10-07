@@ -1,0 +1,26 @@
+@ Compute factorial iteratively using DSE, including a demonstration of
+@ the FINISH op for exiting early upon a detected error condition, with
+@ a diagnostic message.  Also demos several uncommon — if not unique —
+@ ops: BACK, SKIP, and DROPy.
+@
+@ Usage is the same as the built-in 𝑥! operation: input value in X,
+@ factorial of same output in X; stack-neutral.  Takes any X that
+@ the IP op can turn into an integer, but rejects negative.
+@
+@ Author:  Warren Young, assisted by Cursor and Didier Lachieze
+@ Created: 2026-10-01
+@ Version: 1.0
+LBL ‘FACT’
+  IP
+  𝑥<? 0.            ; factorial is undefined for negative inputs
+    FINISH ‘Invalid argument!’
+  1.
+  𝑥>? Y             ; with passed X (now Y) clamped to integer and ≥ 0…
+    SKIP 003        ; …it has to be = 0 here, so clean up and exit
+  RCL× Y            ; multiply accumulated X by next Y value
+  DSE Y             ; decrement Y (passed as X) until = 0
+    BACK 002        ; return to the multiply step
+  DROPy             ; passed X now consumed; clean its remnant
+  RTN
+  END
+.END.

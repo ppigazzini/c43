@@ -1,0 +1,19 @@
+@ Computes cos(𝑥⋅sin(𝑡)) with the variables given via menu input,
+@ with the intention that this function then be integrated.
+@
+@ Originally published in the "Interactive Integrating Expressions
+@ Stored in Programs" section of the WP43 Owner's Manual.
+@
+@ Author:  Walter Bonin
+@ Created: original publication date unknown
+@ Version: 0.29
+LBL ‘IBessI’
+  MVAR ‘x’
+  MVAR ‘t’
+  RCL ‘t’
+  sin(𝑥)
+  RCL× ‘x’
+  cos(𝑥)
+  RTN
+  END
+.END.

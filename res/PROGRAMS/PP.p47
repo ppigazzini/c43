@@ -3,7 +3,7 @@ PROGRAM_FILE_FORMAT
 C47_program_file_version
 1
 PROGRAM
-56
+58
 1
 253
 2
@@ -60,5 +60,7 @@ PROGRAM
 111
 133
 205
+133
+178
 255
 255

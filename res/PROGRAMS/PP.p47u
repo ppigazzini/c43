@@ -1,0 +1,26 @@
+@ Return the real-axis crossing of the segment from Y to X.
+@ I is the value at parameter 0 and J the value at 1. SOLVE drives
+@ xx over [0, 1] until FF, the imaginary part of the linear
+@ interpolation, is zero. The real part of that point is kept in K.
+LBL ‘PP’
+  STO J             ; segment end, parameter 1
+  DROP𝑥
+  STO I             ; segment start, parameter 0
+  DROP𝑥
+  PGMSLV ‘FF’
+  0                 ; lower guess
+  1                 ; upper guess
+  SOLVE ‘xx’
+  RCL K
+  Re                ; value at the crossing
+  RTN
+
+LBL ‘FF’
+  RCL I
+  RCL J
+  RCL ‘xx’
+  LINPOL
+  STO K
+  Im                ; residual for the solver
+  END
+.END.
