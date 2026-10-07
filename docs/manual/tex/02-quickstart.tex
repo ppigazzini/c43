@@ -253,11 +253,11 @@ mistake for one another.
 
 \begin{itemize}[leftmargin=*,nosep]
 \item \emph{While a key is held down}, the top left shows the function
-name that will run when you let go: \screen{CLSTK}, and eventually
-\screen{NOP} if you keep holding. Nothing has happened yet; this is
+name that will run when you let go: \screenStd{CLSTK}, and eventually
+\screenStd{NOP} if you keep holding. Nothing has happened yet; this is
 a preview, and it is what \autoref{sec:get-out} tells you to watch for.
 \item \emph{After certain operations}, a short note appears in the left
-margin of the register line it belongs to: \screen{Norml: PDF}.
+margin of the register line it belongs to: \screenStd{Σx =}.
 This is the \emph{temporary information} (TI), and it confirms what
 just ran. It disappears with the next operation or with \key{EXIT};
 there is no verb to recall it.
@@ -388,7 +388,7 @@ quickest way to the third page.
 row offers \mcmd{FIX}, \mcmd{SCI}, \mcmd{ENG},
 \mcmd{UNIT}, \mcmd{SIG} and \mcmd{ALL}. \cmd{FIX} takes a
 digit count, so \mcmd{FIX}~\key{4} shows four decimals and displays
-\pi\ as \shows{3.141\,6}, the gap being the digit grouping you just
+\pi\ as \screenRes{3.141\,6}, the gap being the digit grouping you just
 chose. \cmd{SCI} is scientific, \cmd{ENG} engineering in powers of a
 thousand, and \cmd{ALL} every significant figure.
 
@@ -545,7 +545,7 @@ behind it:
 \begin{description}[style=nextline,leftmargin=*]
 \item[Complex numbers are first-class.] \fcmd{COMPLEX} assembles the
 two values on the stack into one. \texttt{0.5} \key{ENTER}
-\texttt{0.75} \fcmd{COMPLEX} gives \shows{0.5 + 0.75\ii}, and every
+\texttt{0.75} \fcmd{COMPLEX} gives \screenRes{0.5 + 0.75\ii}, and every
 function that can take it will. \autoref{ch:complex-workflows}.
 \item[Equations are objects, not keystrokes.] \fmenu{EQN} stores a
 formula under a name, then solves it for \emph{any} of its variables,
