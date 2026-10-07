@@ -67,7 +67,7 @@
     a real number is shown on the screen. They set the stack display. \fr{fig:disp1} and \fr{fig:disp2}
     show the menu.
 
-    Every display string in this note, except the example of Section~\ref{tempeng}, is a capture of the simulator, started with \texttt{-{}-reset} and
+    Every display string in this note is a capture of the simulator, started with \texttt{-{}-reset} and
     with the \flag{BOLD} flag set. The scripts that make each capture are in \file{screens/scripts}.
 
     \xpair{m-disp}{The \menu{DISP} menu, \fkey{DISP}, page 1: the six formats on the unshifted row, and the Radio button selection on \mkey{ALL} with
@@ -439,36 +439,6 @@
         $10^{-20}$ +1 ULP   & \dv{1.000\,000\,000\,000\,000}\tp{-20}   & \dv{1.}\tp{-20} \\
         $10^{-20}$ $-$1 ULP & \dv{9.999\,999\,999\,999\,999}\tp{-21}   & \dv{9.999\,999\,999\,999\,999}\tp{-21} \\
     \end{ftable}
-
-% ===================================================================================================
-\section{The Temporary ENG Views}
-\label{tempeng}
-
-    The settings \cmd{FIX}/\cmd{SCI}/\cmd{ENG}/\cmd{SIG} (\flag{TRL0} set or clear)/\cmd{UNIT}/\cmd{ALL} of Section~\ref{formats} are global and
-    persistent.
-
-    Two additional temporary commands, \cmd{←ENG} and \cmd{ENG→}, are quick views in \cmd{ENG}. Subsequent presses show the exponent
-    biased in 3's.
-
-    Both \cmd{←ENG} and \cmd{ENG→} change the display mode to \cmd{ENG}~6 and repeated pressing of \cmd{ENG→} biases the exponent to 0, $\pm3$ $\pm6$,
-    and after that resets it to 0. \key{EXIT}, backspace or any other function clears the temporary view and restores the display settings.
-
-    In particular:
-
-    \begin{ftable}{@{}>{\raggedright\arraybackslash}p{0.44\textwidth} >{\raggedright\arraybackslash}p{0.44\textwidth}@{}}{The temporary
-             \cmd{ENG} views.}{tab:tempeng}
-        \hd{In ENG or UNIT} & \hd{In FIX, SCI or SIG, TRL0 set or clear} \\ \midrule
-        press \cmd{←ENG} and \cmd{ENG→}               & press \cmd{←ENG} and \cmd{ENG→} \\
-        remains \cmd{ENG} or \cmd{UNIT}               & change to \cmd{ENG} \\
-        keep setting, cap at 6 digits                 & change to 6 digits \\
-        presses bias the exponent: 0, $+3$, $+6$, 0 \ldots & presses bias the exponent: 0, $+3$, $+6$, 0 \ldots \\
-    \end{ftable}
-
-    \keys{\cmd{ENG}~5\quad\dv{123.456}\tp{6}\qquad\cmd{ENG→}\quad\dv{123.456\,000}\tp{6}\qquad\cmd{ENG→}\quad\dv{0.123\,456}\tp{9}}
-
-    \begin{authornote}
-    The feature is not in this firmware. This is vapourware. The proof of concept is the local branch \texttt{TI-ENG-temp-display}, commit \texttt{b24d2473d}.
-    \end{authornote}
 
 % ===================================================================================================
 \section{UNIT Prefixes}
