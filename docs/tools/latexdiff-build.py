@@ -100,12 +100,12 @@ from pathlib import Path
 # its row.
 TABLE_ENVS = ("tabularx", "tabular", "longtable")
 PICTURE_ENV = (
-    r"(?:picture|DIFnomarkup|rpncode|example|ntable)"
+    r"(?:picture|DIFnomarkup|rpncode|example|ntable|ftable)"
     r"[\w\d*@]*"
 )
 PICTURE_ENV_TABLES = (
     r"(?:picture|DIFnomarkup|tabularx|tabular|longtable|rpncode|example"
-    r"|ntable)"
+    r"|ntable|ftable)"
     r"[\w\d*@]*"
 )
 

@@ -78,6 +78,10 @@ x('all-2', 'all 2', '0.00314')
 for k in (-16, -15, 17, 18):
   x('pf%+03d' % k, 'unit 4', PI % k)
 
+# UNIT prefixes in range, showing a metric prefix.
+for k in (-3, 3):
+  x('pf%+03d' % k, 'unit 4', PI % k)
+
 # Table of SIG 4 and UNIT 4, pi divided and multiplied by powers of ten.
 for k in range(-5, 7):
   x('t5s%+03d' % k, 'sig 4', PI % k)
@@ -126,7 +130,7 @@ x('trl-all-r', 'all 3; flag TRL0 1', '1.999999999999999999999999999999999')
 # The pictures the note prints.
 USED = ['m-disp', 'm-disp2', 'trl-all-s', 'trl-all-c', 'trl-all-r', 'fix1a-1', 'fix1a-2', 'fix1b-1', 'fix1b-2', 'fix1c-1',
         'fix1c-2', 'dig2a-1', 'dig2a-2', 'dig2b-1', 'dig2b-4', 'sig0s-1', 'sig0s-2', 'sig0c-1', 'sig0c-2', 'sigl-1', 'sigl-2', 'sigs-1', 'sigs-2',
-        'all-1', 'all-2', 'pf-16', 'pf+18', 't5s-04', 't5s-03', 't6s4+08', 't6s4+09', 'rm-rmodes', 'rm-drmode', 'rm-drmode0', 'rm-ti',
+        'all-1', 'all-2', 'pf-03', 'pf+03', 'pf-16', 'pf+18', 't5s-04', 't5s-03', 't6s4+08', 't6s4+09', 'rm-rmodes', 'rm-drmode', 'rm-drmode0', 'rm-ti',
         'rm-fix2-d0-a', 'rm-fix2-d1-a', 'm-ipart', 'gw3+06', 'gw4+06', 'rsd-rm0', 'rsd-rm1', 'rdp-rm0', 'rdp-rm1', 'xrsd-rm0', 'xrsd-rm1',
         'xrdp-rm0', 'xrdp-rm1']
 
