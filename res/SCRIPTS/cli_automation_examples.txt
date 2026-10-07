@@ -259,6 +259,10 @@ NOP at the second, and the SHOW page is repainted on release either way, so the 
   ./t47 --reset --snapskiprefresh -e 'nim 1; nim 3; ÷; show; show; hold "@k 32" 2000 nop'    nop.bmp shows NOP on the T line, the SHOW page repainted behind it
   (stages come at ~800 ms and ~1600 ms, the JM_TO_CL_LONG step of defines.h; hold captures while the key is down, so the box shows which stage was reached.)
 
+A function on a key, run from USER mode: ASN, resolve the name, press the target to-assign key, then set USER mode. Example SNAP onto key 00, then pressed over a SHOW:
+  ./t47 --reset --snapskiprefresh -e 'asn; asn resolve SNAP; press "@k 00"; flag USER 1; nim 2; nim 1500; yˣ; show; show; press "@k 00"; snap'
+  (asn enters assign mode, asn resolve SNAP sets the item, the press assigns it to key 00 and leaves assign mode, flag USER 1 turns USER on and the U indicator shows.)
+
 Temporary information screens (WHO, VERS, STO/RCL and the rest of the TI_ set): a plain snap captures these on its own.
   ./t47 --reset --exec 'who; snap'
   Under --snapskiprefresh nothing repaints, so there put one more harmless command after the one under test, else the capture holds the start-up splash:

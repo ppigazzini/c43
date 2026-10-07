@@ -1590,6 +1590,7 @@ endReturnTrue:
                            || key->primary == ITM_UP1
                            || key->primary == ITM_DOWN1
                            || key->primary == ITM_EXIT1
+                           || key->primary == ITM_SNAP
                            || (allowShowDigits && key->primary >= ITM_0 && key->primary <= ITM_9))
                          ) ) {
       showRegis = 9999;                                      //clear showmode register
@@ -2844,6 +2845,9 @@ RELEASE_END:
                 break;
               default: {
                 runFunction(item);
+                if(SHOWMODE) {                                   //JM an assigned SNAP key pressed over a SHOW page (USER mode) must leave the SHOW page on screen, not the capture residue
+                  showFromTop();
+                }
                 keyActionProcessed = true;
                 break;
               }
