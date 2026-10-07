@@ -10,9 +10,10 @@
 # @k NN is the DMCP key code less one, which its own example states: "@k 05 = XEQ" against KEY_XEQ 6 in dmcp.h, and "21 8 14 = S I N" against the letters on the
 # divide, roll down and change sign keys, which are 22, 9 and 15.
 #
-# Three commands have no counterpart there, because the simulator has no need of them. wait lets the firmware settle where it acts after the last key,
-# which is what turning the calculator off needs; snap captures at that point in the sequence rather than at every refresh; and mark lays the stack pattern again, so what
-# --stack-watermark reports is the depth of what follows and not of the whole run. mark is the STCKGO 1 of src/c47/memory.c, written from outside.
+# Four commands have no counterpart there, because the simulator has no need of them. wait lets the firmware settle where it acts after the last key,
+# which is what turning the calculator off needs; snap captures at that point in the sequence rather than at every refresh; mark lays the stack pattern again, so what
+# --stack-watermark reports is the depth of what follows and not of the whole run (mark is the STCKGO 1 of src/c47/memory.c, written from outside); and hold presses a key,
+# idles the given rounds with it still down, then releases it, so the longpress timer in src/c47/timer.c runs through its stages the way a key held on the keyboard does.
 
 import re
 
@@ -65,8 +66,8 @@ BY_NAME = {'C47': C47, 'R47': R47}
 
 KEY_RE = re.compile(r'^@k\s*(\d+)$')
 
-# A step is one of these. A key press, an idle wait, or a capture.
-PRESS, WAIT, SNAP, MARK = 'press', 'wait', 'snap', 'mark'
+# A step is one of these. A key press, the key-down and key-up a hold expands to, an idle wait, or a capture.
+PRESS, WAIT, SNAP, MARK, DOWN, UP = 'press', 'wait', 'snap', 'mark', 'down', 'up'
 
 
 class ScriptError(Exception):
@@ -93,6 +94,12 @@ def _step(word, layout):
     return [(SNAP, argument or None)]
   if head == 'mark':
     return [(MARK, argument or None)]
+  if head == 'hold':
+    spec, _, rounds = argument.partition(' ')
+    codes = _keys(spec, layout)
+    if len(codes) != 1:
+      raise ScriptError('hold takes one key, not %s' % spec)
+    return [(DOWN, codes[0]), (WAIT, int(rounds) if rounds.strip() else 20), (UP, codes[0])]
   if head == 'press':
     word = argument
   return [(PRESS, key) for key in _keys(word, layout)]

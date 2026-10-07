@@ -1,3 +1,10 @@
+<!--
+Build examples.pdf from this file by running, from the c43 repository root:
+  sh tools/pgemu/build-pdf-example-file.sh
+It needs pandoc, xelatex and Ghostscript. The body font is TeX Gyre Heros and the page is cut to the
+ink plus a 5 mm border, the crop the application notes publish with. pandoc drops this comment from the PDF.
+-->
+
 # pgemu examples
 
 This is a short guide to pgemu for someone using it for the first time. `README.md` next to it is the full reference, and `MEASUREMENTS.md` keeps the numbers people
@@ -297,3 +304,43 @@ later builds reuse it.
 
 A DM42 run with `--platform` and a DMCP image is much slower than one on the stubs, because DMCP's own screen code then runs in the emulator too. For a plain
 screenshot of C47's own screens the stubs are enough, and look identical.
+
+## 10. Advanced examples
+
+These examples capture a SHOW page from a longpress. A longpress is timed against the emulated clock, which a scripted run advances by very little.
+
+### A longpress from the hold step
+
+The `hold` step presses a key, waits the given rounds with it down, then releases it. A plain `--press` releases the key on the same round, so a timed longpress never
+starts.
+
+```
+hold EXIT 300
+```
+
+`--ms-per-tick 1` counts the clock in calls instead of host time, so the wait of a `hold` advances it. With it, `hold EXIT 300` reaches the first stage of the EXIT
+longpress, which runs SNAP. Without it, the 800 ms timeout is never reached.
+
+### The firmware's own capture file
+
+SNAP and f+DISP call the firmware's `create_screenshot`. pgemu answers that call by writing the sent image into the mapped file system, at `tools/pgemu/fs/DATA/<dated>.bmp`.
+That file is the capture the calculator writes to its card, and can differ from a pgemu `snap` of the live screen.
+
+### A SHOW page from a longpress
+
+A SNAP run from a longpress captures the SHOW page on screen. The command below stores 355/113, opens its SHOW page, and runs SNAP from a long press of EXIT.
+
+```
+python3 tools/pgemu/pgemu.py build.dmcp.p4/src/c47-dmcp/C47.pgm --ms-per-tick 1 \
+    --press '355; ENTER; 113; DIV; XEQ; XEQ; S; H; O; W; ENTER;
+             snap showpage; hold EXIT 300'
+```
+
+`snap showpage` writes the live SHOW page to `out/`, and the firmware capture lands in `tools/pgemu/fs/DATA/`. Compare the two with `cmp`.
+
+```
+cmp tools/pgemu/fs/DATA/<dated>.bmp out/showpage.bmp
+```
+
+An identical pair means the firmware capture is the page that was on screen. `bmp2png.py` turns either file into a PNG, but writes the inverse polarity, so invert it for
+a black on white page.

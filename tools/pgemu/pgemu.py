@@ -587,6 +587,18 @@ class Emulator:
         self.gap_left = self.key_gap
         self._push_key(value)
         return True
+      if kind == keyscript.DOWN:
+        if self.gap_left > 0:
+          self.gap_left -= 1                                  # let the screen settle before the key goes down, as a press does
+          return True
+        self.script_at += 1
+        self.gap_left = self.key_gap
+        self._push_raw(value)                                 # the press with no release, so the key stays down through the wait that follows
+        return True
+      if kind == keyscript.UP:
+        self.script_at += 1
+        self._push_raw(0)                                     # the release that ends a hold, which a longpress runs its staged key on
+        return True
       if kind == keyscript.WAIT:
         if self.script_wait == 0:
           self.script_wait = value
