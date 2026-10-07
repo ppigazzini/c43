@@ -10,8 +10,8 @@ window/zoom controls.
 \section{Plotting from data: \cmd{PLSTAT}}
 
 With at least three points in the \cmd{STATS} matrix, \cmd{PLSTAT}
-plots them along with the chosen regression line. The \cmd{MODEL}
-sub-menu of \cmd{REGR} (\autoref{ch:stats}) controls which
+plots them along with the chosen regression line. The \menu{MODEL}
+sub-menu of \menu{REGR} (\autoref{ch:stats}) controls which
 families are tried; whichever has the highest correlation is plotted.
 
 \cmd{2LINE} toggles \flag{PL2lin}. Clear (default), \cmd{PLSTAT}
@@ -31,7 +31,7 @@ keeps the most recently displayed fit.
 \cmd{HISTOX} bins the $X$-values from the \cmd{STATS} matrix into
 the system matrix \cmd{HISTO} and plots a bar chart. \cmd{HISTOY}
 does the same for the $Y$-column. The bin count and edges can be
-configured from the \cmd{HIST} sub-menu.
+configured from the \menu{HIST} sub-menu.
 
 \section{Function graphs}
 
@@ -96,12 +96,12 @@ Inside a plot:
 There is no panning by arrow key. The R47 has no right-arrow key, and
 \key{$\uparrow$} / \key{$\downarrow$} page the soft-menu while a plot is
 up, because \menu{PLFUNC} is long enough to scroll. Move the view by
-setting its bounds instead: \menuat{PLFUNC}{F1} and \menuat{PLFUNC}{F2}
+setting its bounds instead: \mmenuat{PLFUNC}{F1} and \mmenuat{PLFUNC}{F2}
 take the lower and upper $x$, and the \menu{Graphs} sub-menu
-(\menuati{PLFUNC}{PLFUNC.2}{g F1}) adds the matching $y$ pair --- or use
+(\mmenuatgi{PLFUNC}{PLFUNC.2}{F1}) adds the matching $y$ pair, or use
 \cmd{CENTRL} to re-centre on what is already drawn.
 
-\section{Pixel graphics: \cmd{AGRAPH} and \cmd{GRMOD}}
+\section{Pixel graphics: \cmd{AGRAPH}, \cmd{ATEXT} and \cmd{GRMOD}}
 
 \cmd{AGRAPH} takes a short integer and paints its bits as a vertical
 column of pixels at the current pixel position, least significant bit
@@ -112,25 +112,67 @@ refused with \msg{Invalid input data type for this operation}. The
 position advances afterwards, so successive calls lay columns side by
 side.
 
-\cmd{GRMOD} chooses what a bit does to the pixel already there, and
-\cmd{GRMOD\#} returns the current setting:
+\cmd{ATEXT} writes the string in a register onto the screen, as in
+\cmdi{ATEXT}{ATEXT\,00}. It takes the position from the stack as
+\cmd{AGRAPH} does: $X$ is the column, counted from the left edge, and
+$Y$ the row of its bottom edge, counted up from the bottom of the
+screen. Afterwards $X$ and $Y$ give the position after the text, so a
+second \cmd{ATEXT} continues the line. When the text ends near the
+right edge, they give the line below instead, at the column the text
+started from. A register without a string is refused with
+\msg{Invalid input data type for this operation}. \cmd{ATEXT} is on
+\mcmd{ATEXT}\mviag{\gmenu{P.FN}}{F2}, beside \cmd{AVIEW} and
+\cmd{AGRAPH}.
 
-\begin{tabularx}{\textwidth}{lX}
+\cmd{GRMOD} chooses what a bit or a glyph does to the pixels already
+there, and \cmd{GRMOD\#} returns the current setting:
+
+\begin{tabularx}{\textwidth}{lXX}
 \toprule
-\textbf{Value} & \textbf{A 1 bit, and a 0 bit} \\
+\textbf{Value} & \textbf{\cmd{AGRAPH}: a 1 bit, and a 0 bit} & \textbf{\cmd{ATEXT}} \\
 \midrule
-0 (default) & sets the pixel; a 0 leaves what is there \\
-1           & sets the pixel; a 0 clears it, so the column overwrites \\
-2           & clears the pixel; a 0 leaves what is there \\
-3           & flips the pixel; a 0 leaves what is there \\
+0 (default) & sets the pixel; a 0 leaves what is there & sets the glyph's pixels over what is there \\
+1           & sets the pixel; a 0 clears it, so the column overwrites & clears a box, then sets the glyph's pixels \\
+2           & clears the pixel; a 0 leaves what is there & clears the glyph's pixels \\
+3           & flips the pixel; a 0 leaves what is there & flips the glyph's pixels \\
+4           & clears the pixel; a 0 sets it, mode~1 inverted & fills a box, then clears the glyph's pixels \\
 \bottomrule
 \end{tabularx}
 
 \noindent Mode 0 draws over a background, mode 1 replaces a column
 outright, and mode 3 is the one to use twice: drawing the same column
 again restores what was underneath, which is how a cursor or a moving
-sprite is done without keeping a copy of the background. A value
-above 3 is taken as 0.
+sprite is done without keeping a copy of the background. Mode~4
+gives light text on a dark box. \cmd{GRMOD} refuses any other value
+with \msg{Out of range}.
+
+\cmd{GRFNT} chooses the font of \cmd{ATEXT} by the code in $X$, and
+\cmd{GRFNT\#} returns it. A code not in Table~\ref{tab:grfnt} is
+refused with \msg{Out of range}. The line height is the step
+\cmd{ATEXT} takes to the line below. \menu{INFO} has \cmd{GRFNT\#} and
+\cmd{GRFNT} beside \cmd{GRMOD\#} and \cmd{GRMOD}, and both settings
+are saved with the calculator's state.
+
+\begin{table}[htbp]
+\centering
+\caption{The fonts of \cmd{ATEXT}, chosen with \cmd{GRFNT}.}\label{tab:grfnt}
+\begin{tabular}{@{}rlr@{}}
+\toprule
+\textbf{Code} & \textbf{Font} & \textbf{Line height (pixels)} \\
+\midrule
+10 & tiny & 8 \\
+20 & standard (the default) & 20 \\
+21 & compressed standard & 20 \\
+22 & bold standard & 20 \\
+23 & enlarged standard & 32 \\
+30 & numeric & 32 \\
+31 & reduced height numeric & 24 \\
+32 & small numeric & 16 \\
+40 & bold numeric & 32 \\
+41 & bold reduced height numeric & 24 \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \section{Saving plots}
 
@@ -140,14 +182,14 @@ time. The combination is enough to reconstruct what was plotted.
 
 \section{Plotting from EQN: \cmd{Draw} vs.\ \cmd{Draw\(_\mathrm{y}^\mathrm{x}\)}}
 
-Once an equation is selected in the EQN editor, \menuat{EQN}{f F6}
---- the softkey labelled \texttt{f Graph} --- jumps straight into the
+Once an equation is selected in the EQN editor, \mmenuatf{EQN}{F6}
+(the softkey labelled \mmenu{f Graph}) jumps straight into the
 plotting feature. Two \enquote{draw} verbs differ in
 where they read the $x$-range from:
 
 \begin{itemize}[leftmargin=*,nosep]
 \item \cmd{Draw} uses the stored window limits
-$\downarrow$X\,/\,$\uparrow$X (\cmd{Graphs} menu, softkeys F1/F2).
+$\downarrow$X\,/\,$\uparrow$X (\menu{Graphs} menu, softkeys F1/F2).
 \item \cmd{Draw\(_\mathrm{y}^\mathrm{x}\)} reads the limits directly
 from the stack: $Y$ as the left edge, $X$ as the right edge. The
 small \enquote{\,$_\mathrm{y}^\mathrm{x}$\,} badge on the key reminds you.
@@ -190,23 +232,23 @@ range is actually rendered.
 down), \cmd{X:Y=1}, \cmd{PLTRST} (reset zoom/pan/aspect, do
 \emph{not} recalculate), \cmd{$\downarrow$X}\textsubscript{$v$},
 \cmd{$\uparrow$X}\textsubscript{$v$}.
-\item[Page 2] \cmd{Graphs} (back to the input menu),
-\cmd{SNAP} (screenshot --- also reachable via long-press \key{EXIT}
+\item[Page 2] \mmenu{Graphs} (back to the input menu),
+\cmd{SNAP} (screenshot, also reachable via long-press \key{EXIT}
 or \fkey{} \key{CHS}), \cmd{CXPLT} (plot the complex result of a
-function onto $\Re$/$\Im$ axes --- see App Note 011a),
+function onto $\Re$/$\Im$ axes, see App Note 011a),
 \cmd{LISTXY} (dump the coordinate list; likely to be removed in
 future firmware), \cmd{X.AXIS}, \cmd{Y.AXIS}.
-\item[Page 3] \cmd{LINE}, \cmd{BOX}, \cmd{CROSS}, \cmd{PLUS} ---
+\item[Page 3] \cmd{LINE}, \cmd{BOX}, \cmd{CROSS}, \cmd{PLUS}:
 marker and line-style toggles (same as the flags listed above).
-\item[Page 4] \cmd{N.VECT}, \cmd{VECT} --- draw each coordinate pair
+\item[Page 4] \cmd{N.VECT}, \cmd{VECT}: draw each coordinate pair
 as a vector. \cmd{N.VECT} sets a compass plane with North on the
 $+y$-axis and clockwise rotation, which is the natural convention
 for navigation. \cmd{∫AREA} (trapezoid integral),
 \cmd{$\Delta$y/$\Delta$x} (numerical-difference graph),
 \cmd{$\Sigma$ȳ$\Delta$x} (cumulative trapezoid sum),
 \cmd{RMS} (cumulative root-mean-square average).
-The analytic counterparts \cmd{∫f}, \cmd{f'}, \cmdi{f""}{f"}
-are in the \cmd{EQN} menu.
+The analytic counterparts \mmenu{∫f}, \mmenu{f'}, \mmenui{f""}{f"}
+are in the \menu{EQN} menu.
 \end{description}
 
 \section{Plotting complex-valued equations}
@@ -214,7 +256,7 @@ are in the \cmd{EQN} menu.
 When an equation produces complex values, \cmd{Draw}/\cmd{Draw\(_\mathrm{y}^\mathrm{x}\)}
 plots only the real part on the $y$-axis against the swept variable
 on the $x$-axis. To visualise both the real and imaginary parts,
-press \cmd{CXPLT} on page 2 of the plot menu --- this samples the
+press \cmd{CXPLT} on page 2 of the plot menu: this samples the
 function at 40--80 values of the swept variable and plots the
 $\langle\Re f, \Im f\rangle$ pairs as points on the complex plane.
 For $f(\theta) = \mathrm{e}^{\mathrm{i}\theta}$ between $\theta = 0$
@@ -240,7 +282,7 @@ battery, much less on USB power. Then \cmd{PLSTAT} from the
 
 \begin{tip}
 USB power dramatically speeds up matrix generation and graph
-rendering --- the DMCP CPU clocks down on battery to save power.
+rendering: the DMCP CPU clocks down on battery to save power.
 For long graphing experiments it is worth tethering.
 \end{tip}
 

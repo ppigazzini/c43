@@ -14,8 +14,9 @@
 #
 # The comparison is a test merge of the branch onto its target, not the
 # branch against the merge base, so the page shows what the document
-# becomes. It needs a common ancestor, which a shallow clone does not
-# have: both jobs set GIT_DEPTH: 0.
+# becomes. Only a branch that conflicts with its target falls back to
+# the merge base (below). Both need a common ancestor, which a shallow
+# clone does not have: both jobs set GIT_DEPTH: 0.
 #
 # On the default branch there is nothing to merge, since the merge has
 # happened. The comparison there is the revision before the push, so a
@@ -75,6 +76,20 @@ else
   OLD=origin/$BASE
   NEW="--merge $REV"
   RANGE="origin/$BASE...$REV"
+  # A branch that conflicts with its target outside docs/, such as a docs
+  # branch made from a release branch that is not on master yet, cannot be
+  # test merged. It is compared against the merge base instead: the page
+  # then shows what the branch changes, though not what the document
+  # becomes. Exit 1 is a conflict; any other failure, such as a git
+  # without --write-tree, keeps the test merge.
+  rc=0
+  git merge-tree --write-tree "origin/$BASE" "$REV" >/dev/null 2>&1 || rc=$?
+  if [ "$rc" -eq 1 ]; then
+    OLD=$(git merge-base "origin/$BASE" "$REV")
+    NEW="--new $REV"
+    echo "ci-diff: $REV does not merge onto origin/$BASE without conflict;" \
+         "comparing against the merge base $(git rev-parse --short "$OLD")"
+  fi
 fi
 
 # The test merge makes no commit, so an identity is only ever read for a

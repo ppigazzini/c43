@@ -1,0 +1,60 @@
+% SPDX-License-Identifier: GFDL-1.3-or-later
+% Copyright The WP43 and C47 Authors
+%
+% AN0017 -- Future material: the temporary ENG views, a feature not in the firmware. Kept here, out of the
+% published note, until the feature is reworked and merged. Source only; never copied to docs/appnotes.
+% Build from this directory with
+%
+%   TEXINPUTS=../style: lualatex future.ltx
+
+\documentclass[british]{article}
+\usepackage{c47appnote}
+
+\notenumber{017}
+\noteshorttitle{Display formats, future material}
+\notedate{2026-10-07}
+\notetitle{Real Number Display Formats: Future Material}
+
+% A display string as the calculator shows it, and the power of ten it shows after a mantissa.
+\newcommand{\dv}[1]{\entry{#1}}
+\newcommand{\tp}[1]{\ensuremath{\times}\entry{10}\textsuperscript{\entry{#1}}}
+% ntable without the float, so a table stays beside the text that refers to it.
+\newenvironment{ftable}[3]{%
+  \par\medskip\noindent\begin{minipage}{\linewidth}\centering\small
+  \captionsetup{type=table}\caption{#2}\label{#3}%
+  \begin{tabular}{#1}\toprule
+}{%
+  \bottomrule\end{tabular}\end{minipage}\par\medskip}
+
+\begin{document}
+
+\notehead
+
+\section{The Temporary ENG Views}
+
+    The settings \cmd{FIX}/\cmd{SCI}/\cmd{ENG}/\cmd{SIG} (\flag{TRL0} set or clear)/\cmd{UNIT}/\cmd{ALL} of AN0017 are global and
+    persistent.
+
+    Two additional temporary commands, \cmd{←ENG} and \cmd{ENG→}, are quick views in \cmd{ENG}. Subsequent presses show the exponent
+    biased in 3's.
+
+    Both \cmd{←ENG} and \cmd{ENG→} change the display mode to \cmd{ENG}~6 and repeated pressing of \cmd{ENG→} biases the exponent to 0, $\pm3$ $\pm6$,
+    and after that resets it to 0. \key{EXIT}, backspace or any other function clears the temporary view and restores the display settings.
+
+    In particular:
+
+    \begin{ftable}{@{}>{\raggedright\arraybackslash}p{0.44\textwidth} >{\raggedright\arraybackslash}p{0.44\textwidth}@{}}{The temporary
+             \cmd{ENG} views.}{tab:tempeng}
+        \hd{In ENG or UNIT} & \hd{In FIX, SCI or SIG, TRL0 set or clear} \\ \midrule
+        press \cmd{←ENG} and \cmd{ENG→}               & press \cmd{←ENG} and \cmd{ENG→} \\
+        remains \cmd{ENG} or \cmd{UNIT}               & change to \cmd{ENG} \\
+        keep setting, cap at 6 digits                 & change to 6 digits \\
+        presses bias the exponent: 0, $+3$, $+6$, 0 \ldots & presses bias the exponent: 0, $+3$, $+6$, 0 \ldots \\
+    \end{ftable}
+
+    \keys{\cmd{ENG}~5\quad\dv{123.456}\tp{6}\qquad\cmd{ENG→}\quad\dv{123.456\,000}\tp{6}\qquad\cmd{ENG→}\quad\dv{0.123\,456}\tp{9}}
+
+        The feature is not in the firmware. The proof of concept is the branch \texttt{TI-ENG-temp-display}, commit b24d2473d, and the method is to be
+    reworked before it is documented.
+
+\end{document}

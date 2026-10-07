@@ -25,7 +25,7 @@ timing or rate-entry conventions rather than from different formulas.
 \vr{CPER/a} & compounding periods per year (default 12, monthly) \\
 \vr{PPER/a} & payment periods per year (default 12) \\
 $p$         & payment-timing flag, $0$ for end mode, $1$ for begin
-                       mode --- not a register but controlled by the
+                       mode, not a register but controlled by the
                        BEGIN/END toggle in the menu \\
 \bottomrule
 \end{tabularx}
@@ -102,19 +102,19 @@ on essentially all well-conditioned TVM problems and stays within a
 few digits even on the pathological 60$\times$60$\times$24$\times$365
 \enquote{Kahan} test case. The number stored back into \vr{I\%/a} after a
 solve is the converged annual rate; if you need the per-period rate
-afterwards, divide by 100 and \vr{CPER/a} (or just use $i_p$ from the
+afterwards, divide by 100 and \vr{CPER/a} (or use $i_p$ from the
 derived-rate formulas above).
 \end{note}
 
 \section{The TVM menu}
 
-Open with \gkey{FIN} or via the catalog. Pressing a variable label
+Open with \gmenu{FIN} or via the catalog. Pressing a variable label
 without prior numeric input solves for that variable using the others;
 pressing it after typing a value stores the value into that variable.
 The three rows:
 
 
-The \rmenu{TVM} menu relates to the HP30B concept of \vr{I\%/a} 
+The \mmenu{TVM} menu relates to the HP30B concept of \vr{I\%/a} 
 located on the second function key. In addition a \vr{i\%} is available
 which relates to the HP12C
 concept of \vr{i\%} on the shifted function key. In both cases the formulas
@@ -130,7 +130,7 @@ unshifted & \vr{NPPER}, \vr{I\%/a}, \vr{PV}, \vr{PMT}, \vr{FV},
 f         & \cmd{SDIGS}, \vr{i\%}, \cmd{PmtBeg}, \vr{PPER/a},
             \vr{CPER/a}, \cmd{RSTTVM} \\
 g         & \cmd{I$\to$EFF/a}, \cmd{EFF$\to$I/a}, and
-            \rmenu{AMORT} on the last key \\
+            \mmenu{AMORT} on the last key \\
 \bottomrule
 \end{tabularx}
 
@@ -175,8 +175,8 @@ Set up:
 0 STO 'FV'         ; loan paid off at the end
 \end{quote}
 
-\noindent Now solve for \cmd{PMT}: \gkey{FIN} \cmd{SOLVE}
-\texttt{PMT}\\
+\noindent Now solve for \cmd{PMT}: \gmenu{FIN} \cmd{SOLVE}
+\mcmd{PMT}\\
 $\to$ $-483.32$ (negative, you pay each month).
 \end{example}
 
@@ -186,7 +186,7 @@ interest: $\$3\,999.20$.
 \section{Effective rate vs.\ nominal rate}
 
 A nominal annual rate compounded $n$ times a year is not the same as
-the effective annual rate. The conversions live in the menu:
+the effective annual rate. The conversions are in the menu:
 
 \begin{itemize}[leftmargin=*,nosep]
 \item \cmd{I$\to$EFF/a}: convert the nominal rate in \vr{I\%/a} to
@@ -205,7 +205,7 @@ $\to$ $X$ shows $6.16778\ldots$, the effective annual rate
 
 \section{Amortisation}
 
-\cmd{AMORT} computes amortisation tables. The classical inputs are
+\menu{AMORT} computes amortisation tables. The classical inputs are
 the period range $[p_1, p_2]$ and the loan terms (already in the TVM
 variables). The outputs are interest paid, principal paid, and the
 remaining balance.
@@ -356,19 +356,19 @@ required payment changes slightly.
 \section{Cash flow problems}
 
 \begin{c47box}
-The \cmd{CASHFL} menu (reachable from the parent statistics menu
+The \menu{CASHFL} menu (reachable from the parent statistics menu
 in the firmware) is a reserved placeholder in current C47/R47:
 the menu node exists, but its item list is empty and the
 \cmd{CASHFL} verb itself is marked
 \texttt{itemToBeCoded}\footnote{Verified against the c43 master
-HEAD \texttt{0a6761300} (2026-05-18) --- \texttt{menu\_CASHFL[] =
+HEAD \texttt{0a6761300} (2026-05-18): \texttt{menu\_CASHFL[] =
 \{ \}} in \texttt{src/c47/softmenus.c:955}, and the CASHFL row in
 \file{src/c47/items.c} carries \texttt{itemToBeCoded}.}.
 Net-present-value, internal-rate-of-return and modified-IRR verbs
 (\cmd{NPV} / \cmd{IRR} / \cmd{MIRR}) do not exist in the current
-firmware. Until \cmd{CASHFL} is populated, irregular cash-flow
-problems --- e.g.\ the HP\,10bII+ tutorial Examples 8--10
-(uneven cash-flow sets) --- have to be scripted manually --- e.g.\ \cmd{∑⒩} over a
+firmware. Until \menu{CASHFL} is populated, irregular cash-flow
+problems, e.g.\ the HP\,10bII+ tutorial Examples 8--10
+(uneven cash-flow sets), have to be scripted manually: e.g.\ \cmd{∑⒩} over a
 register-stored sequence of cash flows for present-value sums,
 and the level-payment TVM machinery (this chapter) for everything
 that fits the constant-payment model.
@@ -396,6 +396,6 @@ subroutine called from a programmable menu, and falls back to
 unchanged on C47/R47 (see \autoref{ch:programming},
 Section~\enquote{Compatibility with HP-42S programs}) and is a clean
 walk-through of the same algebra now embedded in the built-in
-\menu{FIN} menu --- with the difference that the built-in version
+\menu{FIN} menu, with the difference that the built-in version
 uses analytic formulas at 34-digit precision rather than 12-digit
 iteration.

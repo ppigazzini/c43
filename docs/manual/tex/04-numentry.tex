@@ -18,14 +18,14 @@ stack line until you commit it. While in NIM:
 \item \key{$\leftarrow$} backspaces over the input;
 \item \cmd{CLN} (long-press \key{$\leftarrow$}) clears the buffer
 entirely;
-\item \key{ENTER} closes NIM and pushes (eRPN) or duplicates (classical);
+\item \pcmd{ENTER} closes NIM and pushes (eRPN) or duplicates (classical);
 \item any operator closes NIM, pushes the value, and applies itself;
-\item \key{CHS} flips the sign of the part you are currently typing;
-\item \key{EEX} adds the exponent indicator. Press \key{CHS}
+\item \pcmd{CHS} flips the sign of the part you are currently typing;
+\item \key{EEX} adds the exponent indicator. Press \pcmd{CHS}
 afterwards to make the exponent negative.
 \end{itemize}
 
-Numeric input ends as soon as you press \key{ENTER}, an operator, a
+Numeric input ends as soon as you press \pcmd{ENTER}, an operator, a
 function, or a stack manipulation. After that point, the value is on
 the stack and is no longer \enquote{open}.
 \cmd{EDIT} (a longer press of \key{$\leftarrow$} than \cmd{CLSTK} takes) reopens the value in $X$.
@@ -46,7 +46,7 @@ to a time tag. \texttt{8.30 ENTER} \cmd{.ms} gives \texttt{8:18:00}
 \end{itemize}
 
 The two behaviours are different functions sharing one name.
-\refan{0014} walks through the distinctions in detail.
+\refan{0014} describes the distinctions in detail.
 
 \section{Default input type}\label{sec:default-input}
 
@@ -59,7 +59,7 @@ The default type assigned to a \emph{closed} number is set by
 \emph{without} a decimal radix becomes a long integer; with a radix it
 becomes a real.
 \item[\cmds{i\,R}{i\,$\mathbb{R}$}] Always real, even without a radix. 845
-\key{ENTER} produces \texttt{845.000\ldots} rather than \texttt{845}.
+\pcmd{ENTER} produces \texttt{845.000\ldots} rather than \texttt{845}.
 \item[\cmds{i\,C}{i\,$\mathbb{C}$}] Every number is a complex with zero imaginary part;
 327 \key{ENTER} produces $327 + 0\,\mathrm{i}$.
 \item[\cmd{i\,LI}] Every number is a long integer; the decimal point is
@@ -107,7 +107,7 @@ The R47 supports six numeric display modes, all configured from the
 \toprule
 \textbf{Setting} & \textbf{Cmd} & \textbf{Description} \\
 \midrule
-ALL  & \cmd{ALL}  & Show all available digits, up to a maximum of $n$ trailing zeros. The default; very forgiving. With \cmdmenu{TRL0} set, the default, zeros fill the line when a value has more digits than fit. \\
+ALL  & \cmd{ALL}  & Show all available digits, up to a maximum of $n$ trailing zeros. The default; very forgiving. With \mcmd{TRL0} set, the default, zeros fill the line when a value has more digits than fit. \\
 FIX  & \cmd{FIX}  & Fixed point with $n$ decimals after the radix. \\
 SCI  & \cmd{SCI}  & Scientific, $n+1$ significant digits. \\
 ENG  & \cmd{ENG}  & Engineering: scientific with the exponent always a multiple of 3.\label{disp:eng} \\
@@ -129,7 +129,7 @@ role for the approximation step in fraction modes.
 \cmd{SDIGS} is destructive: setting \cmdi{SDIGS}{SDIGS\,12} zeroes all digits
 beyond the twelfth on \emph{every} subsequent operation. The display
 mode (\cmd{FIX}, \cmd{SCI}, etc.) is non-destructive: the underlying
-34 digits are retained, and \fkey{SHOW} reveals them.
+34 digits are retained, and \fcmd{SHOW} reveals them.
 \end{warning}
 
 \subsection{Choosing a display mode}
@@ -138,10 +138,10 @@ Some rough guidance:
 
 \begin{itemize}[leftmargin=*,nosep]
 \item \cmd{ALL} is the safe default. It shows as many digits as fit.
-With \cmdmenu{TRL0} set, the default, a value with more digits than
+With \mcmd{TRL0} set, the default, a value with more digits than
 fit fills the line with zeros. The zeros mark stored digits beyond the
-last one shown. With \cmdmenu{TRL0} clear, they are dropped.
-\item \cmdi{FIX}{FIX\,n} pins the number of decimals --- good for currency
+last one shown. With \mcmd{TRL0} clear, they are dropped.
+\item \cmdi{FIX}{FIX\,n} pins the number of decimals: good for currency
 ($n=2$) or engineering quantities measured in fixed units.
 \item \cmdi{SCI}{SCI\,n} or \cmdi{ENG}{ENG\,n} are best when the magnitude varies
 widely. \cmd{ENG} is nice for electronics ($\mu$F, mA, k$\Omega$,
@@ -153,12 +153,35 @@ suppress important small digits in tiny numbers.
 instead of powers of ten: \texttt{2.7\,k} instead of \texttt{2.7$\times$10$^{3}$}.
 \end{itemize}
 
+\subsection{Rounding the display: \cmd{DRM}}\label{sec:drm}
+
+The display rounds a number to the digits it shows, and it does so
+under a rounding mode of its own, apart from the one the arithmetic
+uses. \mcmd{DRM} in \mmenu{RMODES}, which sits in \menu{MODE} on the
+C47 and in \menu{PREF} on the R47, opens \menu{DRMODE} with the seven
+modes of Table~\ref{tab:rmode}. While \menu{DRMODE} is open, its
+keys set the display mode only. The
+default is \mcmd{½↑}, so a tie rounds away from zero.
+
+The rounding mode determines the last digit that \cmd{FIX}, \cmd{SCI} and \cmd{ENG}
+display, and \cmd{ROUND}, rounds $X$ to this number on screen.
+With \cmdi{FIX}{FIX\,2}, $1.005$ rounds to \shows{1.01}
+under \mcmd{½↑} and to \shows{1.00} under \mcmd{½↓}. The stored value
+stays $1.005$ until \cmd{ROUND} replaces it by the display value, which is also called destructive rounding.
+
+A program sets the mode with the setter \cmd{DRM}, which takes its number, 0 to 6
+as in Table~\ref{tab:rmode}, from $X$ and refuses any other value with
+\msg{Out of range}, and \cmd{DRM\#} returns it. The mode keys of
+\menu{DRMODE} and \menu{RMODE} cannot be recorded in a program, so a
+program uses \cmd{DRM} and \cmd{RM}. \menu{INFO} has \cmd{DRM\#} and \cmd{DRM}
+as well, and the setting is saved with the calculator's state.
+
 \subsection{Showing all the digits: \cmd{SHOW}}\label{sec:show}
 
 When you \emph{do} need to see all 34 digits of a real number that the
-display mode is hiding, press \fkey{SHOW}. The screen redraws with
+display mode is hiding, press \fcmd{SHOW}. The screen redraws with
 group separators on every digit and survives until you press another
-key. \cmd{SHOW} is non-destructive --- it does not change the value or
+key. \cmd{SHOW} is non-destructive: it does not change the value or
 the mode.
 
 When the value is longer than one screen, \key{R/S} pages on to the
@@ -207,9 +230,9 @@ date                   & YMD    & YMD     & DMY    & DMY     & YMD    & DMY/MDY 
 \cmd{IPGRP1}           & 0      & 0       & 0      & 3       & 0      & 0/0           \\
 \cmd{IPGRP1x}          & 0      & 0       & 0      & 0       & 0      & 0/9           \\
 \cmd{FPGRP}            & 3      & 4       & 3      & 2       & 3      & 3             \\
-\cmd{IPART}            & \cmdmenu{SPC} & \cmdmenu{COM,} & \cmdmenu{SPC} & \cmdmenu{COM,} & \cmdmenu{SPC} & \cmdmenu{SPC}/\cmdmenu{COM,} \\
-\cmd{FPART}            & \cmdmenu{SPC} & \cmdmenu{COM,} & \cmdmenu{SPC} & \cmdmenu{COM,} & \cmdmenu{SPC} & \cmdmenu{SPC}/\cmdmenu{NONE} \\
-\cmd{RADIX}            & \cmdmenu{PER.} & \cmdmenu{PER.} & \cmdmenu{COM,} & \cmdmenu{PER.} & \cmdmenu{PER.} & \cmdmenu{PER.} \\
+\cmd{IPART}            & \mcmd{SPC} & \mcmd{COM,} & \mcmd{SPC} & \mcmd{COM,} & \mcmd{SPC} & \mcmd{SPC}/\mcmd{COM,} \\
+\cmd{FPART}            & \mcmd{SPC} & \mcmd{COM,} & \mcmd{SPC} & \mcmd{COM,} & \mcmd{SPC} & \mcmd{SPC}/\mcmd{NONE} \\
+\cmd{RADIX}            & \mcmd{PER.} & \mcmd{PER.} & \mcmd{COM,} & \mcmd{PER.} & \mcmd{PER.} & \mcmd{PER.} \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -228,12 +251,12 @@ settings.
 
 \begin{tip}
 For the typical Indian number system \enquote{\,12,34,567} set
-\cmdi{IPGRP}{IPGRP\,2} \cmdi{IPGRP1}{IPGRP1\,3} (the \texttt{S.IND} preset does this).
+\cmdi{IPGRP}{IPGRP\,2} \cmdi{IPGRP1}{IPGRP1\,3} (the \cmd{S.IND} preset does this).
 
 \cmdi{IPGRP1x}{IPGRP1x\,$n$} keeps a lone leading digit in the first group:
 when the integer part has one digit more than that group and the digit is
 $n$ or smaller, no separator is set, so \shows{1\,234} displays as
-\shows{1234}. With $n=9$, which the \texttt{S.USA} preset sets, every
+\shows{1234}. With $n=9$, which the \cmd{S.USA} preset sets, every
 four-digit number is unbroken, and $0$, the default, turns it off.
 \end{tip}
 
@@ -243,20 +266,20 @@ four-digit number is unbroken, and $0$, the default, turns it off.
 \toprule
 \textbf{Softmenu} & \textbf{Glyph} & \textbf{Softmenu} & \textbf{Glyph} \\
 \midrule
-\cmdmenu{PER.}     & period \texttt{.}      & \cmdmenu{COM,}   & comma \texttt{,} \\
-\cmdmenu{DOT$\cdot$} & midline dot $\cdot$  & \cmdmenu{WPER}   & wide period \\
-\cmdmenu{WCOM}     & wide comma             & \cmdmenu{WDOT}   & wide midline dot \\
-\cmdmenu{TICK'}    & narrow tick \,'\,      & \cmdmenu{WTICK}  & wide tick \\
-\cmdmenu{SPC}      & punctuation space      & \cmdmenu{WSPC}   & wide space \\
-\cmdmenu{NSPC}     & narrow space           & \cmdmenu{UNDR\_} & underscore \\
-\cmdmenu{NONE}     & no separator           & & \\
+\mcmd{PER.}     & period \texttt{.}      & \mcmd{COM,}   & comma \texttt{,} \\
+\mcmd{DOT$\cdot$} & midline dot $\cdot$  & \mcmd{WPER}   & wide period \\
+\mcmd{WCOM}     & wide comma             & \mcmd{WDOT}   & wide midline dot \\
+\mcmd{TICK'}    & narrow tick \,'\,      & \mcmd{WTICK}  & wide tick \\
+\mcmd{SPC}      & punctuation space      & \mcmd{WSPC}   & wide space \\
+\mcmd{NSPC}     & narrow space           & \mcmd{UNDR\_} & underscore \\
+\mcmd{NONE}     & no separator           & & \\
 \bottomrule
 \end{tabular}
 
 The same glyphs are available for the integer part (via the
-\cmd{IPART} sub-menu of \cmd{DISP}) and the fractional part
-(\cmd{FPART}). The radix is restricted to \cmdmenu{PER.}, \cmdmenu{COM,},
-\cmdmenu{DOT$\cdot$}, \cmdmenu{WPER}, \cmdmenu{WCOM}, \cmdmenu{WDOT}.
+\cmd{IPART} sub-menu of \menu{DISP}) and the fractional part
+(\cmd{FPART}). The radix is restricted to \mcmd{PER.}, \mcmd{COM,},
+\mcmd{DOT$\cdot$}, \mcmd{WPER}, \mcmd{WCOM}, \mcmd{WDOT}.
 
 \section{Angles, dates, and times: a first look}
 
@@ -265,12 +288,12 @@ mode (ADM) tag} when it represents an angle. The \cmd{TYPE} command
 returns \shows{1.0} through \shows{1.5} for plain real, multiples of
 $\pi$, sexagesimal D.M.S, degrees, gradians, and radians respectively.
 The current ADM (set from \texttt{TRG\_R47} menu, or the \cmd{DRG}
-cycle on \key{DRG}) is applied to \emph{untagged} numbers; tagged
+cycle on \pcmd{DRG}) is applied to \emph{untagged} numbers; tagged
 numbers retain their original units across mode changes, much like the
 HP-42S date/time tagging.
 
 To strip the angle tag and turn a number back into a plain real, press
-\gkey{.d} (\enquote{decimal}). The same command also exits
+\gcmd{.d} (\enquote{decimal}). The same command also exits
 fraction modes and \texttt{\#BASE} mode and converts complex numbers
 with zero imaginary part into reals.
 
@@ -280,7 +303,7 @@ gives a value in degrees:
 
 \begin{example}
 With ADM = \cmd{RAD}: \\
-30 \cmdmenu{$\Rightarrow$DEG}\mvia{\gkey{TRG}}{\fkey{F1}} \fkey{SIN} \\
+30 \mcmd{$\Rightarrow$DEG}\mvia{\gmenu{TRG}}{\fkey{F1}} \fcmd{SIN} \\
 gives \shows{0.5}. The \cmd{$\Rightarrow$DEG} verb tags the $30$ on the stack
 as a degree value, so \cmd{SIN} interprets it correctly even though
 the global mode is radians. The tag persists across stores and recalls.
@@ -303,10 +326,10 @@ The R47 distinguishes three numeric flavours of time:
 \begin{itemize}[leftmargin=*,nosep]
 \item a \emph{decimal hour} value: $8.5$ means \enquote{eight and a half hours};
 \item an \emph{HMS-encoded} number: $8.30$ means \enquote{eight hours, thirty
-minutes} --- the integer part is hours, the first two decimals are
+minutes}: the integer part is hours, the first two decimals are
 minutes, the rest are seconds. This format works with the legacy HP-41
 conversion functions \cmd{HR{\to}HMS} and \cmd{HMS{\to}HR} found in
-\menu{CONV} \cmd{Misc:};
+\menu{CONV} \mmenu{Misc:};
 \item a \emph{time tag} on the stack: a value of type \texttt{3}
 displayed as \texttt{8:30:00}.
 \end{itemize}
@@ -322,13 +345,13 @@ The conversion verbs are summarised in Table~\ref{tab:time-conv}.
 \toprule
 \textbf{Cmd} & \textbf{Where} & \textbf{Effect} \\
 \midrule
-\gkey{.ms}      & alpha shortcut & In NIM, parses the input as HMS and stores as a time tag. \\
+\gcmd{.ms}      & alpha shortcut & In NIM, parses the input as HMS and stores as a time tag. \\
 \cmds{H.MS{\to}T}{H.MS{\to}$\mathbb{T}$} & catalog & Converts an HMS-encoded real to a time tag. \\
 \cmd{.ms}       & on a closed real & \emph{Decimal hour} {\to} time tag. So \texttt{8.5} \cmd{.ms} gives \texttt{8:30:00} (eight and a half hours). \\
 \cmd{.ms$^{-1}$} & in \menu{CLK} menu & The inverse: converts an HMS-encoded number to decimal hours. \\
-\gkey{.d} & on a time tag & Strips the tag and returns the decimal-hour value. \\
-\cmd{HR{\to}HMS} & \cmd{Misc:} & legacy HP-41 form, decimal {\to} HMS-encoded. \\
-\cmd{HMS{\to}HR} & \cmd{Misc:} & legacy HP-41 form, HMS-encoded {\to} decimal. \\
+\gcmd{.d} & on a time tag & Strips the tag and returns the decimal-hour value. \\
+\cmd{HR{\to}HMS} & \lmenu{Misc:} & legacy HP-41 form, decimal {\to} HMS-encoded. \\
+\cmd{HMS{\to}HR} & \lmenu{Misc:} & legacy HP-41 form, HMS-encoded {\to} decimal. \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -380,9 +403,9 @@ behaviour.
 Set \cmdi{FIX}{FIX\,4}, then enter $\pi$:
 
 \begin{example}
-\noindent\gkey{CNST} \texttt{pi}\quad\(\to\) \texttt{3.1416}.
+\noindent\gmenu{CNST} \texttt{pi}\quad\(\to\) \texttt{3.1416}.
 
-\fkey{SHOW} reveals the underlying \texttt{3.141592653589793238462643383279503}.
+\fcmd{SHOW} reveals the underlying \texttt{3.141592653589793238462643383279503}.
 
 \medskip\noindent Switch to \cmdi{SCI}{SCI\,4}: \texttt{3.1416E0}. Switch
 to \cmdi{ENG}{ENG\,4}: \texttt{3.1416E0}. Switch to \cmdi{UNIT}{UNIT\,4}:
@@ -398,7 +421,7 @@ to \cmdi{ENG}{ENG\,4}: \texttt{3.1416E0}. Switch to \cmdi{UNIT}{UNIT\,4}:
 Set \cmdi{ALL}{ALL\,3}, then enter \texttt{0.1 ENTER 0.2 +}:
 
 \begin{example}
-\noindent The visible result is \shows{0.3} --- but only because
+\noindent The visible result is \shows{0.3}, but only because
 of internal rounding to 34 digits. \cmd{SHOW} reveals
 \texttt{0.300\,000\,000\,000\,000\,000\,000\,000\,000\,000\,000\,0},
 i.e.\ the result \emph{is} exactly $0.3$.
