@@ -17,8 +17,8 @@ an integer divisor of \mcmd{DMX$_n$}. The status-bar annunciator shows
 found).
 \item[\flag{IRFRAC}] Irrational fractions: the same as above but the
 result is allowed to include a multiplicative factor of $\sqrt{2}$,
-$\sqrt{3}$, $\sqrt{5}$, $\sqrt{7}$, $\varphi$, $\pi^{-3}$, $\pi^{-2}$,
-$\sqrt{\pi}$, $\pi$, $\pi^2$, $e^{-2}$, $e^{-1}$,
+$\sqrt{3}$, $\sqrt{5}$, $\sqrt{7}$, $\varphi$, \pi$^{-3}$, \pi$^{-2}$,
+$\sqrt{\pi}$, \pi, \pi$^2$, $e^{-2}$, $e^{-1}$,
 $e$, or $e^{2}$, with tolerance $10^{-35}$. Unlike
 \flag{FRACT}, \flag{IRFRAC} only displays a fractional form when a
 simple one exists. Otherwise the value stays decimal.
@@ -153,7 +153,7 @@ them since these flags are mutually exclusive toggles; enabling one
 mode disables the other:
 
 \begin{example}
-\ttfamily \gcmd{ASN} \fcmd{$\alpha$} 'IRFRAC' \key{ENTER} \key{1/x}
+\ttfamily \gcmd{ASN} \fcmd{\alpha} 'IRFRAC' \key{ENTER} \key{1/x}
 \end{example}
 
 On the C47, a more popular option for this type of thing is to reassign
@@ -161,7 +161,7 @@ the \key{$\Sigma+$} key, at least among those users who do not find  % keys-ok: 
 much use for the statistics features:
 
 \begin{example}
-\ttfamily \gcmd{ASN} \fcmd{$\alpha$} 'IRFRAC' \key{ENTER} \key{$\Sigma$+}  % keys-ok: the C47 example belonging to the sentence above
+\ttfamily \gcmd{ASN} \fcmd{\alpha} 'IRFRAC' \key{ENTER} \key{$\Sigma$+}  % keys-ok: the C47 example belonging to the sentence above
 \end{example}
 
 That option isn't available on the R47 since the \key{$\Sigma+$} key  % keys-ok: C47 key, named here to say the R47 has not got it
@@ -184,7 +184,7 @@ Set \mcmdi{DMX$_n$}{DMX$_\mathrm{25}$}, \flag{IRFRAC} on, \mcmdi{ADM$_n$}{ADM$_\
 
 \begin{example}
 \noindent
-\keys{0.24 \key{ENTER} \fcmd{$\pi$} \key{$\times$}}\quad gives the decimal
+\keys{0.24 \key{ENTER} \fcmd{\pi} \key{$\times$}}\quad gives the decimal
 \shows{0.7539\dots} in \X. The display, with irrational fractions on,
 reads:
 
@@ -230,16 +230,16 @@ result as a fraction can do so without affecting the arithmetic. The
 program should also \mcmd{CLRMOD} or \gcmd{.d} on entry/exit to avoid
 inheriting the caller's fraction state inadvertently.
 
-\section{Approximations of $\pi$, $e$, $\varphi$}
+\section{Approximations of \pi, $e$, $\varphi$}
 
 \flag{IRFRAC} recognises a fixed list of irrational \enquote{atoms}:
 the surds $\sqrt{2}, \sqrt{3}, \sqrt{5}, \sqrt{7}$;
 the golden ratio $\varphi$;
-the powers of $\pi$: $\pi^{-3}, \pi^{-2}, \sqrt{\pi}, \pi, \pi^2$;
+the powers of \pi: \pi$^{-3}, \pi^{-2}, \sqrt{\pi}, \pi, \pi^2$;
 and the powers of $e$: $e^{-2}, e^{-1},
 e, e^2$. A value that is a clean rational
 multiple of one of these displays as such. Combinations (like
-$\sqrt{2}\,\times\,\sqrt{3}$ or $\pi + e$) are not recognised.
+$\sqrt{2}\,\times\,\sqrt{3}$ or \pi$ + e$) are not recognised.
 
 \begin{tip}
 On battery power, \flag{IRFRAC} skips matrices and vectors to keep

@@ -37,7 +37,7 @@ about to enter, then assemble with \fcmd{COMPLEX}.
 \item 1.5 \key{ENTER} 30 \fcmd{COMPLEX}\\
 {\to} polar complex $1.5\,\measuredangle\,30^\circ$ below the first.
 \item Switch ADM to radians (\cmd{RAD}).
-\item 2 \fcmd{$\pi$} 4 \key{$\div$} \fcmd{COMPLEX}\\
+\item 2 \fcmd{\pi} 4 \key{$\div$} \fcmd{COMPLEX}\\
 {\to} polar complex $2\,\measuredangle\,\pi/4$ below the others.
 \item \key{$+$} twice to sum.
 \end{enumerate}
@@ -56,17 +56,17 @@ calculator's current mode. Particularly useful with mixed-format input:
 \begin{enumerate}[leftmargin=*,nosep]
 \item in \gmenu{CPX}, select rectangular mode using \gkey{F5}
 \item in \gmenu{TRG}, locate \cmd{{\rightarrow}R}, \cmd{{\toAngle}DEG},
-\cmd{{\toAngle}RAD}, \cmd{{\toAngle}MUL$\pi$} (all in \menu{TRG});
+\cmd{{\toAngle}RAD}, \cmd{{\toAngle}MUL\pi} (all in \menu{TRG});
 \item 0.5 \key{ENTER} 0.75 \fcmd{COMPLEX}.
 \item 1.5 \key{ENTER} 30 \mcmd{{\toAngle}DEG} \fcmd{COMPLEX}.
-\item 2 \key{ENTER} .25 \mcmd{{\toAngle}MUL$\pi$} \fcmd{COMPLEX}.
+\item 2 \key{ENTER} .25 \mcmd{{\toAngle}MUL\pi} \fcmd{COMPLEX}.
 \item \key{$+$} twice to sum.
 \item Convert with \cmd{{\toAngle}DEG}, \cmd{{\rightarrow}RECT} as desired.
 \end{enumerate}
 \end{keyseq}
 
 It is worth knowing which of the two things
-\mcmd{{\toAngle}MUL$\pi$} is doing. Applied
+\mcmd{{\toAngle}MUL\pi} is doing. Applied
 to a bare real it attaches a unit and leaves the number alone, which is
 the use above. Applied to a value that already carries an angle tag it
 \emph{converts}: a $\theta$ tagged as $0.25$ radians becomes
@@ -74,7 +74,7 @@ $0.0796\,\pi$. The same holds for \cmd{{\toAngle}DEG} and
 \cmd{{\toAngle}RAD}.
 
 The last complex entry step is interesting: because the angle is tagged as a
-multiple of $\pi$, the constructor honours the tag regardless of the
+multiple of \pi, the constructor honours the tag regardless of the
 current ADM. This is tagging in action.
 
 \section{Method 3: direct entry with \cmds{i}{\ii} and \cmds{i⊚}{\ii⊚}}
@@ -91,7 +91,7 @@ keys and softkey labels are drawn.
 \item 1.5 \fcmd{\ii⊚} 30 \key{ENTER}, with the angular mode set to
 \cmd{DEG}.
 \item 2 \fcmd{\ii⊚} .25 \key{ENTER}, with the angular mode set to
-\cmd{MUL$\pi$}.
+\cmd{MUL\pi}.
 \item \key{$+$} twice to sum.
 \end{enumerate}
 \end{keyseq}
@@ -106,7 +106,7 @@ The most pragmatic answer: pin the six functions you actually use to
 \item Make sure \cmd{MyMenu} is open (\key{EXIT} repeatedly, or
 long-press \gkey{} if \flag{KEY.LP} is set).
 \item \gcmd{ASN}, navigate to or spell each of \cmd{DEG}, \cmd{RAD},
-\cmd{RECT}, \cmd{POLAR}, $\pi$, \cmd{COMPLEX}, and assign each to one
+\cmd{RECT}, \cmd{POLAR}, \pi, \cmd{COMPLEX}, and assign each to one
 of \key{F1}--\key{F6}.
 \item \cmd{SAVEAUT} so the menu survives a reset.
 \end{enumerate}
@@ -176,7 +176,7 @@ of $\pi/4$), the calculator interprets $\pi/4$ as
 $45^\circ \cdot \pi/180 \approx 0.785^\circ$, not as a 45-degree
 angle. Either switch ADM beforehand, or tag the angle, but tag the
 right number: \cmd{{\toAngle}RAD} applies to the $0.785$ you typed,
-while \cmd{{\toAngle}MUL$\pi$} applies to $0.25$, the multiple
+while \cmd{{\toAngle}MUL\pi} applies to $0.25$, the multiple
 itself.
 
 \paragraph{The {\jj} surprise.} If \flag{CPX\jj} is

@@ -26,7 +26,7 @@ numbers, 2D \& 3D vectors, dates, times).
 \subsection{Angle tags on reals}
 
 \cmd{{\toAngle}DEG}, \cmd{{\toAngle}RAD}, \cmd{{\toAngle}GRAD},
-\cmd{{\toAngle}D.MS}, and \cmd{{\toAngle}MUL$\pi$} attach an
+\cmd{{\toAngle}D.MS}, and \cmd{{\toAngle}MUL\pi} attach an
 angle tag to the value in \X. \menu{TRG} verbs honour the tag. A
 first press of a \cmd{DRG} verb on an untagged number tags it with
 the current ADM (equivalent to \texttt{{\toAngle}ADM}), i.e.\
@@ -41,7 +41,7 @@ sit on different rows:
 \item On \textbf{C47}: \menu{TRG} bottom (unshifted) row carries the tagging verbs
 (\cmd{{\toAngle}DEG}, \cmd{{\toAngle}RAD},
 \cmd{{\toAngle}GRAD}, \cmd{{\toAngle}D.MS},
-\cmd{{\toAngle}MUL$\pi$}, \cmd{DRG}); the bare \cmd{DEG} /
+\cmd{{\toAngle}MUL\pi}, \cmd{DRG}); the bare \cmd{DEG} /
 \cmd{RAD} / \cmd{GRAD} (untagged inputs to trig) live on
 the top (\gkey{}) row.
 \item On \textbf{R47}: \menu{TRG} bottom (unshifted) row carries the bare
@@ -183,7 +183,7 @@ With ADM = \cmd{RAD}:
 \texttt{1.571r} tagged.
 
 \medskip\noindent
-\texttt{30 {\toAngle}DEG  $\pi$/3}\quad (where $\pi/3$ will be
+\texttt{30 {\toAngle}DEG  \pi/3}\quad (where $\pi/3$ will be
 deemed to be ADM = radians); pressing \texttt{+} converts $30^\circ$
 to $\pi/6$ and sums to \texttt{1.571r} tagged. The result is tagged
 radians because the ADM was rad.
@@ -242,11 +242,11 @@ it to polar in the chosen unit. One verb, two related effects.
 \section{Constants}\label{sec:constants}
 
 \gkey{+} or \menu{CNST} opens the constants menu, which exposes
-83 named values from $a_g$ (Gregorian year length) through $\pi$ and
+83 named values from $a_g$ (Gregorian year length) through \pi\ and
 $\tau$ to fundamental physical constants ($c$, $h$, $\hbar$, $k_B$,
 $N_A$, $G$, $\varepsilon_0$, $\mu_0$, $R_\infty$, etc.) stored at the
 precision each warrants (most CODATA values at 9 or 15 digits;
-mathematical constants such as $\pi$, $e$, and $\gamma$ at 39 digits).
+mathematical constants such as \pi, $e$, and \gamma\ at 39 digits).
 Constants picked from the menu are inserted as numeric values; in
 equations they must be prefixed with \texttt{\#} (e.g.\ \texttt{\#c}
 for the speed of light) to distinguish them from user variables.
@@ -275,11 +275,11 @@ $G$       & $6.674\times 10^{-11}$    & gravitational \\
 $\varepsilon_0$ & $8.854\times 10^{-12}$ As/Vm & vacuum permittivity \\
 $\mu_0$   & $1.257\times 10^{-6}$ Vs/Am & vacuum permeability \\
 $g_\oplus$ & $9.80665$ m/s$^2$        & standard Earth gravity \\
-$\pi$     & $3.14159\dots$           & \\
+\pi\     & $3.14159\dots$           & \\
 $\tau$    & $6.28318\dots$ ($=2\pi$)  & \\
 $\varphi$ & $1.61803\dots$            & golden ratio \\
 $\mathrm{e}$ & $2.71828\dots$         & Euler's $e$ \\
-$\gamma$  & $0.57721\dots$            & Euler--Mascheroni \\
+\gamma  & $0.57721\dots$            & Euler--Mascheroni \\
 \bottomrule
 \end{tabular}
 
