@@ -307,6 +307,11 @@ def main(argv: list[str] | None = None) -> int:
                 continue
             if arg in ignore or any(arg in leg.get((fam, w), ()) for w in want):
                 continue
+            # A letter key types either case: a prompt starts alpha in lower
+            # case, plain alpha mode in upper case, and f flips one letter.
+            if (len(arg) == 1 and arg.isalpha()
+                    and any(arg.swapcase() in leg.get((fam, w), ()) for w in want)):
+                continue
             # Show the normalised legend when it differs, so a finding can
             # be matched against refdb47's table without decoding TeX.
             shown = f"{{{raw}}}" + (f" [{arg}]" if arg != raw else "")

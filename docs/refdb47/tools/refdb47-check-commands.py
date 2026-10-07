@@ -793,6 +793,37 @@ def strip_subscript(arg: str) -> tuple[str, bool]:
     return stripped, stripped != arg
 
 
+_KEYS_STY = Path(__file__).resolve().parents[2] / "styles" / "c47keys.sty"
+
+
+def _kl_macros(sty: Path, fonts: Path) -> dict[str, str]:
+    """The \\kl... macros of c47keys.sty as name -> the exported spelling.
+
+    The macros hold the font's own code points, the plain decode of the
+    two firmware bytes (U+0381 for STD_v_BAR); fonts.utf8.tsv gives the
+    spelling the other exports carry for each (v̅)."""
+    export: dict[str, str] = {}
+    if fonts.exists():
+        with fonts.open(encoding="utf-8", newline="") as f:
+            for row in csv.DictReader(
+                    (ln for ln in f if not ln.startswith("#")), delimiter="\t"):
+                hx, glyph = row["bytes_hex"], row["rejig_canonical"] or row["utf8"]
+                if len(hx) == 4 and glyph:
+                    raw = chr(((int(hx[:2], 16) & 0x7F) << 8) | int(hx[2:], 16))
+                    if raw != glyph:
+                        export[raw] = glyph
+    out: dict[str, str] = {}
+    if sty.exists():
+        for m in re.finditer(r"\\newcommand\{\\(kl\w+)\}\{([^{}]*)\}",
+                             sty.read_text(encoding="utf-8")):
+            out[m.group(1)] = "".join(export.get(c, c) for c in m.group(2))
+    return out
+
+
+_KL_MACROS = _kl_macros(_KEYS_STY, _FONTS_TSV)
+_KL_RE = re.compile(r"\\(kl[A-Za-z]+)(?:\{\})?")
+
+
 def canonicalise(arg: str) -> tuple[str, bool]:
     """Return ``(canonical_form, fully_resolved)``.
 
@@ -801,6 +832,9 @@ def canonicalise(arg: str) -> tuple[str, bool]:
     human can extend the table.
     """
     arg = _expand_clusters(arg)
+    # The \\kl... key-label macros of c47keys.sty stand for calculator
+    # glyphs, \\klVECIII for v̅₃; a note writes a name with them.
+    arg = _KL_RE.sub(lambda m: _KL_MACROS.get(m.group(1), m.group(0)), arg)
     # Split on $...$ math chunks, canonicalise each chunk, join.
     parts = re.split(r"\$([^$]*)\$", arg)
     out: list[str] = []
@@ -818,6 +852,9 @@ def canonicalise(arg: str) -> tuple[str, bool]:
     # braces except the two bracket items themselves, `{` and `}`, and
     # those are single characters that this pattern cannot match.
     canonical = re.sub(r"\{([^{}])\}", r"\1", canonical)
+    # ⧰ is what STD_YX decodes to by the encoding rule, and the calculator
+    # font draws it as the y/x pair; refdb47 exports the pair as _y^x.
+    canonical = canonical.replace("⧰", "_y^x")
     # Detect leftover backslash commands — those are unresolved.
     resolved = "\\" not in canonical and "$" not in canonical
     return canonical, resolved
@@ -854,9 +891,17 @@ def extract_cmds(tex_file: Path) -> list[tuple[str, bool, str, int, bool]]:
     ``macro`` is the bare LaTeX macro name (``cmd`` or ``cmdmenu``).
     """
     out: list[tuple[str, bool, str, int, bool]] = []
+    # A note's revision list names commands as they were, SIG0 or
+    # ENDWHILE among them, so a name there is reported as a comment is,
+    # never failed on.
+    in_revisions = False
     with tex_file.open(encoding="utf-8") as f:
         for lineno, line in enumerate(f, start=1):
-            out.extend(_scan(line, lineno, comment_from(line)))
+            if "\\begin{revisions}" in line:
+                in_revisions = True
+            out.extend(_scan(line, lineno, 0 if in_revisions else comment_from(line)))
+            if "\\end{revisions}" in line:
+                in_revisions = False
     return out
 
 
