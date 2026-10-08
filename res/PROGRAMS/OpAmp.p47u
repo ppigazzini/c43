@@ -1,13 +1,12 @@
 @ Index:   Op-amp helper suite
-@ Op-amp helpr suite.  See the docs at the URL below for details.
+@
+@ See the docs at the URL below for details.
 @
 @ Author:  Warren Young
 @ Created: 2026-01-18
 @ Licence: CC BY-NC-SA 4.0
 @ Source:  https://tangentsoft.com/rpn/dir/r47/OpAmp
-@ Tested: init displays "Initialized!"; the ||R helper returns 2||2=1 and 3||6=2.
-@ input:  xeq OpAmp; then ||R with Y,X = 2,2 (also 3,6)
-@ output: "Initialized!"; ||R returns 1 (3,6 returns 2)
+@ Tested:  init displays "Initialized!"; the ||R helper returns 2||2=1 and 3||6=2.
 LBL ‘OpAmp’         ; suite name for XPORTP; must match file name
   LBL ‘_INIT’       ; one-time entrypoint alias
     298.
@@ -37,12 +36,10 @@ LBL ‘Gain’
 LBL ‘Gⓝⓘ’
   SF F01
   GTO ‘Gain’
-  RTN
 
 LBL ‘Gⓘⓝⓥ’
   CF F01
   GTO ‘Gain’
-  RTN
 
 LBL ‘Rdiv’
   INPUT ‘R⒤’
