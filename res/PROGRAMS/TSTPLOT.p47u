@@ -5,7 +5,7 @@ LBL ‘TST’
   Γ(𝑥)
   RTN
 
-LBL ‘TSTAUTO’
+LBL ‘TSTPLOT’
   PLTRST
   -2
   2

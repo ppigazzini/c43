@@ -3,7 +3,7 @@
 @
 @ Author:  Jaco Mostert
 @ Source:  https://forum.swissmicros.com/viewtopic.php?p=42167#p42167
-LBL ‘MANSLV’
+LBL ‘MANSLV2’
   # Manual modified NEWTON solve using XFN with no checks and stabilisations
   # JMOSTERT
   # START WITH X Y as the two initial endpoints
