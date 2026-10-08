@@ -1,7 +1,7 @@
 {\rtf1\ansi\ansicpg1252\deff0\nouicompat{\fonttbl{\f0\fnil\fcharset0 C47__StandardFont;}}{\pard\sl240\slmult1\f0\fs24\lang9\f0\loch
 C47 Program file export: Export format version 3, C47 program version 1.
  \par
-0000: { Prgm #45/45: 1060 bytes / 238 steps } \par
+0000: { Prgm #1/1: 1058 bytes / 237 steps } \par
 \par
 0001:  LBL \u8216?TRI\u8737?\u8217?\par
 0002:    REM \u8216?Triangle program, original p58 42S Programming manual.\u8217?\par
@@ -18,10 +18,10 @@ C47 Program file export: Export format version 3, C47 program version 1.
 0013:    KEY 05 XEQ 40\par
 0014:    MENU\par
 0015:    STOP\par
-0016:  XEQ 41\par
-0017:  GTO \u8216?TRI\u8737?\u8217?\par
+0016:    XEQ 41\par
+0017:    GTO \u8216?TRI\u8737?\u8217?\par
 \par
-0018:  LBL A\par
+0018:    LBL A\par
 0019:    REM \u8216?SSS subroutine\u8217?\par
 0020:    INPUT \u8216?s1\u8217?\par
 0021:    INPUT \u8216?s2\u8217?\par
@@ -65,10 +65,10 @@ C47 Program file export: Export format version 3, C47 program version 1.
 0059:    CHS\par
 0060:    ARCCOS\par
 0061:    STO \u8216?a1\u8217?\par
-0062:  RTN\par
+0062:    RTN\par
 0063:    REM \u8216?SSA subroutine\u8217?\par
 \par
-0064:  LBL B\par
+0064:    LBL B\par
 0065:    INPUT \u8216?s1\u8217?\par
 0066:    INPUT \u8216?s2\u8217?\par
 0067:    INPUT \u8216?a2\u8217?\par
@@ -80,22 +80,22 @@ C47 Program file export: Export format version 3, C47 program version 1.
 0073:    SIN\par
 0074:    RCL\u215? \u8216?s1\u8217?\par
 0075:    STO 00\par
-0076:  XEQ 42\par
+0076:    XEQ 42\par
 0077:    RCL \u8216?s2\u8217?\par
 0078:    x\u8804? ? \u8216?s1\u8217?\par
 0079:      RTN\par
-0080:  XEQ 41\par
+0080:    XEQ 41\par
 0081:    STOP\par
 0082:    RCL \u8216?a3\u8217?\par
 0083:    COS\par
 0084:    CHS\par
 0085:    ARCCOS\par
 0086:    STO \u8216?a3\u8217?\par
-0087:  XEQ 42\par
-0088:  RTN\par
+0087:    XEQ 42\par
+0088:    RTN\par
 0089:    REM \u8216?Calculate both SSA cases\u8217?\par
 \par
-0090:  LBL 42\par
+0090:    LBL 42\par
 0091:    RCL \u8216?a3\u8217?\par
 0092:    RCL+ \u8216?a2\u8217?\par
 0093:    COS\par
@@ -110,10 +110,10 @@ C47 Program file export: Export format version 3, C47 program version 1.
 0102:    RCL\u215? \u8216?s1\u8217?\par
 0103:    +\par
 0104:    STO \u8216?s3\u8217?\par
-0105:  RTN\par
+0105:    RTN\par
 0106:    REM \u8216?ASA subroutine\u8217?\par
 \par
-0107:  LBL C\par
+0107:    LBL C\par
 0108:    INPUT \u8216?a3\u8217?\par
 0109:    INPUT \u8216?s1\u8217?\par
 0110:    INPUT \u8216?a1\u8217?\par
@@ -138,10 +138,10 @@ C47 Program file export: Export format version 3, C47 program version 1.
 0129:    \u215?\par
 0130:    +\par
 0131:    STO \u8216?s3\u8217?\par
-0132:  RTN\par
+0132:    RTN\par
 0133:    REM \u8216?SAA subroutine\u8217?\par
 \par
-0134:  LBL D\par
+0134:    LBL D\par
 0135:    INPUT \u8216?s1\u8217?\par
 0136:    INPUT \u8216?a1\u8217?\par
 0137:    INPUT \u8216?a2\u8217?\par
@@ -165,10 +165,10 @@ C47 Program file export: Export format version 3, C47 program version 1.
 0155:    \u215?\par
 0156:    +\par
 0157:    STO \u8216?s3\u8217?\par
-0158:  RTN\par
+0158:    RTN\par
 0159:    REM \u8216?SAS subroutine\u8217?\par
 \par
-0160:  LBL 40\par
+0160:    LBL 40\par
 0161:    INPUT \u8216?s1\u8217?\par
 0162:    INPUT \u8216?a1\u8217?\par
 0163:    INPUT \u8216?s2\u8217?\par
@@ -210,10 +210,10 @@ C47 Program file export: Export format version 3, C47 program version 1.
 0199:    2\par
 0200:    \u215?\par
 0201:    STO \u8216?a2\u8217?\par
-0202:  RTN\par
+0202:    RTN\par
 0203:    REM \u8216?Calculate results\u8217?\par
 \par
-0204:  LBL 41\par
+0204:    LBL 41\par
 0205:    STOCFG K\par
 0206:    RCL 00\par
 0207:    RCL\u215? \u8216?s3\u8217?\par

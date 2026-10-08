@@ -1,7 +1,7 @@
 {\rtf1\ansi\ansicpg1252\deff0\nouicompat{\fonttbl{\f0\fnil\fcharset0 C47__StandardFont;}}{\pard\sl240\slmult1\f0\fs24\lang9\f0\loch
 C47 Program file export: Export format version 3, C47 program version 1.
  \par
-0000: { Prgm #4/4: 672 bytes / 78 steps } \par
+0000: { Prgm #1/1: 671 bytes / 78 steps } \par
 \par
 0001:  LBL \u8216?SPIRALk\u8217?\par
 0002:    REM \u8216?SPIRAL Program update 2026-06-06\u8217?\par
@@ -30,7 +30,7 @@ C47 Program file export: Export format version 3, C47 program version 1.
 0025:    CLLCD\sub x\nosupersub \sub y\nosupersub \par
 0026:    REM \u8216?MAIN LOOP START\u8217?\par
 \par
-0027:  LBL :LOOP1:\par
+0027:    LBL :LOOP1:\par
 0028:    REM \u8216?CALC ANGLE\u8217?\par
 0029:    RCL .00\par
 0030:    500.\par
@@ -57,20 +57,20 @@ C47 Program file export: Export format version 3, C47 program version 1.
 0051:    \u215?\par
 0052:    REM \u8216?PLOT POINTS\u8217?\par
 0053:    REM \u8216?ADD OFFSET TO HAVE 0,0 IN MID OF SCREEN\u8217?\par
-0054:    200.+120.\u8520?\par
+0054:    200.+\u8520?\u215?120.\par
 0055:    +\par
 0056:    COMPLEX\par
 0057:    x\u8804?-0?\par
-0058:  GTO :BYPASS:\par
+0058:    GTO :BYPASS:\par
 0059:    x\u8644?y\par
 0060:    x\u8804?-0?\par
-0061:  GTO :BYPASS:\par
+0061:    GTO :BYPASS:\par
 0062:    SF \u8216?IGN1ER\u8217?\par
 0063:    POINT\par
 0064:    CF \u8216?IGN1ER\u8217?\par
 0065:    PAUSE 00\par
 \par
-0066:  LBL :BYPASS:\par
+0066:    LBL :BYPASS:\par
 0067:    REM \u8216?CALC NEXT ANGLE COUNTER\u8217?\par
 0068:    RCL .01\par
 0069:    1/x\par
@@ -78,10 +78,10 @@ C47 Program file export: Export format version 3, C47 program version 1.
 0071:    IP\par
 0072:    INCR X\par
 0073:    STO+ .00\par
-0074:  GTO :LOOP1:\par
+0074:    GTO :LOOP1:\par
 \par
-0075:  LBL :EXIT:\par
+0075:    LBL :EXIT:\par
 0076:    REM \u8216?WAIT FOR A KEY\u8217?\par
 0077:    PAUSE 99\par
-0078:  .END.\par
+0078:  END\par
 }}

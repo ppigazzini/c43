@@ -1,0 +1,20 @@
+@ Graph of an RPN function, the gamma-function plot.
+LBL ‘TST’
+  MVAR ‘x’
+  RCL ‘x’
+  Γ(𝑥)
+  RTN
+
+LBL ‘TSTAUTO’
+  PLTRST
+  -2
+  2
+  PLTRST
+  CF ‘PLbox’
+  SF ‘PLx.ax’
+  SF ‘PLy.ax’
+  PGMPLT ‘TST’
+  PLTf ‘x’
+  OPENM ‘PLFUNC’
+  END
+.END.
