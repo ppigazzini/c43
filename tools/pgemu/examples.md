@@ -307,40 +307,57 @@ screenshot of C47's own screens the stubs are enough, and look identical.
 
 ## 10. Advanced examples
 
-These examples capture a SHOW page from a longpress. A longpress is timed against the emulated clock, which a scripted run advances by very little.
+These examples keep a key down long enough for its longpress, and compare the capture the firmware writes with one pgemu takes.
 
-### A longpress from the hold step
+### A longpress with `hold`
 
-The `hold` step presses a key, waits the given rounds with it down, then releases it. A plain `--press` releases the key on the same round, so a timed longpress never
-starts.
+`hold KEY MS` presses a key, keeps it down for MS milliseconds of the firmware's own clock, then releases it. A plain press releases the key in the same round, so a
+longpress never starts. A third word is a name for a capture, taken just before release. The capture shows which stage the key is on.
 
 ```
-hold EXIT 300
+python3 tools/pgemu/pgemu.py build.dmcp.p4/src/c47-dmcp/C47.pgm \
+    --press '5; ENTER; 7; hold @k 16 1000 stage'
 ```
 
-`--ms-per-tick 1` counts the clock in calls instead of host time, so the wait of a `hold` advances it. With it, `hold EXIT 300` reaches the first stage of the EXIT
-longpress, which runs SNAP. Without it, the 800 ms timeout is never reached.
+With 7 still in number entry, `stage.bmp` shows CLN on the T line, the first stage of BACKSPACE, and the release clears the entry. Kept down for 200 ms the line shows
+BKSPC and the release deletes the one digit; kept down for 3200 ms it shows NOP and the release does nothing.
+
+By default pgemu does not wait out the firmware's sleeps. Instead the sleep time is added to the clock and execution continues directly. This causes the `--press`
+script above to finish faster than the hold for 1000 ms. With `--ms-per-tick 1` the clock moves 1 ms each time the firmware calls `sys_current_ms` for the time. The
+captures above are the same either way.
 
 ### The firmware's own capture file
 
-SNAP and f+DISP call the firmware's `create_screenshot`. pgemu answers that call by writing the sent image into the mapped file system, at `tools/pgemu/fs/DATA/<dated>.bmp`.
-That file is the capture the calculator writes to its card, and can differ from a pgemu `snap` of the live screen.
+SNAP calls DMCP's `create_screenshot`, which pgemu answers by writing the sent image into the mapped file system as `tools/pgemu/fs/DATA/<date>-<time>00.bmp`, named
+from the host's clock. SNAP writes the stack registers beside it, in a `.REGS.TSV` of the same name. The two keyboards reach SNAP by different keys.
 
-### A SHOW page from a longpress
-
-A SNAP run from a longpress captures the SHOW page on screen. The command below stores 355/113, opens its SHOW page, and runs SNAP from a long press of EXIT.
+On the C47, SNAP is g EXIT. The first stage of a longpress of EXIT there is MyMenu, not SNAP.
 
 ```
-python3 tools/pgemu/pgemu.py build.dmcp.p4/src/c47-dmcp/C47.pgm --ms-per-tick 1 \
-    --press '355; ENTER; 113; DIV; XEQ; XEQ; S; H; O; W; ENTER;
-             snap showpage; hold EXIT 300'
+python3 tools/pgemu/pgemu.py build.dmcp.p4/src/c47-dmcp/C47.pgm \
+    --press '355; ENTER; 113; DIV; @g; EXIT; wait; snap after'
 ```
 
-`snap showpage` writes the live SHOW page to `out/`, and the firmware capture lands in `tools/pgemu/fs/DATA/`. Compare the two with `cmp`.
+On the R47, SNAP is the first stage of a longpress of EXIT. `stage.bmp` shows SNAP on the T line while EXIT is down, and the release runs it.
 
 ```
-cmp tools/pgemu/fs/DATA/<dated>.bmp out/showpage.bmp
+python3 tools/pgemu/pgemu.py build.dmcp5/src/c47-dmcp5/R47.pg5 \
+    --press '355; ENTER; 113; DIV; hold EXIT 1000 stage; wait; snap after'
 ```
 
-An identical pair means the firmware capture is the page that was on screen. `bmp2png.py` turns either file into a PNG, but writes the inverse polarity, so invert it for
-a black on white page.
+In both runs the firmware's capture is identical to the `snap` taken after it:
+
+```
+cmp tools/pgemu/fs/DATA/<date>-<time>00.bmp tools/pgemu/out/after.bmp
+```
+
+On a SHOW page EXIT acts on its release, on both keyboards. A short press leaves the page, and a longpress has SNAP at its first stage and NOP at its second, with the
+page drawn again after either.
+
+```
+python3 tools/pgemu/pgemu.py build.dmcp5/src/c47-dmcp5/R47.pg5 \
+    --press '355; ENTER; 113; DIV; @f; DOT; wait; snap showpage;
+             hold EXIT 1000 stage; wait; snap after'
+```
+
+`stage.bmp` shows SNAP over the first line of the page while EXIT is down. The firmware's capture, `showpage.bmp` and `after.bmp` are the same without the function name overlay.

@@ -22,7 +22,8 @@ EOF
 
 pandoc "$here/examples.md" -s -o "$work/examples.tex" -H "$work/header.tex" -V geometry:margin=1.5cm
 
-xelatex -interaction=nonstopmode -output-directory="$work" "$work/examples.tex" > "$work/xelatex1.log" 2>&1
-xelatex -interaction=nonstopmode -output-directory="$work" "$work/examples.tex" > "$work/xelatex2.log" 2>&1
+# A failed run prints the end of its log, which the trap would otherwise remove along with the directory.
+xelatex -interaction=nonstopmode -output-directory="$work" "$work/examples.tex" > "$work/xelatex1.log" 2>&1 || { tail -n 40 "$work/xelatex1.log" >&2; exit 1; }
+xelatex -interaction=nonstopmode -output-directory="$work" "$work/examples.tex" > "$work/xelatex2.log" 2>&1 || { tail -n 40 "$work/xelatex2.log" >&2; exit 1; }
 
 python3 docs/tools/pdfcrop-uniform.py "$work/examples.pdf" "$here/examples.pdf"
