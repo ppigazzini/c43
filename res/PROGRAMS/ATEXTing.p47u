@@ -1,3 +1,5 @@
+@ Index:   ATEXT text-placement demonstration
+@ Author:  Jaco Mostert
 @ ATEXT demonstration: strings at PIXEL positions, wrapping at the right edge, new line CR glyph, and the GRMOD modes.
 @ ATEXT takes the string from a register; X is the x-pixel and Y the y-pixel of the bottom left of the first line.
 @ Needs a build with OPTION_ATEXT. Run with XEQ 'ATEXTing'; PAUSE 99 at the end keeps the screen until a key is pressed, as SPIRALk does.

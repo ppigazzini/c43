@@ -1,3 +1,5 @@
+@ Index:   Fun HP35 mode replacement
+@ Author:  Jaco Mostert and Robbert Jan van Meenen
 @ Fun HP35 mode. Save the current settings first with STO Config 35.
 @ Replaces the development HP35 function. No emulation and no simulation.
 @

@@ -1,3 +1,4 @@
+@ Index:   Integrand cos(x·sin t) for integration
 @ Computes cos(𝑥⋅sin(𝑡)) with the variables given via menu input,
 @ with the intention that this function then be integrated.
 @

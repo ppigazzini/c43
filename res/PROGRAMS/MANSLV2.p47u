@@ -1,3 +1,4 @@
+@ Index:   Manual Newton/secant solve to 1000 digits
 @ Manual Newton, secant and modified solve of cos(x) = x to
 @ 1000 digits.
 @

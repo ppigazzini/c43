@@ -1,3 +1,5 @@
+@ Index:   Problem 5, solves rate, guess zero
+@ Author:  Jaco Mostert, fm Duncan Murray's problem set
 @ N 10, PV 50, PMT -30, FV 400, one period a year, starting rate 0.
 @ Solves I%/a.
 LBL ‘P5’

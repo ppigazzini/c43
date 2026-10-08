@@ -1,3 +1,5 @@
+@ Index:   Gamma function RPN plot demo
+@ Author:  Jaco Mostert
 @ Graph of an RPN function, the gamma-function plot.
 LBL ‘TST’
   MVAR ‘x’

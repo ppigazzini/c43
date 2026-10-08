@@ -1,3 +1,5 @@
+@ Index:   Extreme-scaled exponential plot and solve test
+@ Author:  Jaco Mostert
 @ FFX  extreme-scaled exponential e^(x*1E50 - 1) over MVAR x, plot and solve stress test at tiny x magnitudes in the range of -10E-50 to 10E-50
 LBL ‘FFX’
   # Jaco Mostert

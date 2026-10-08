@@ -1,3 +1,5 @@
+@ Index:   Real-axis crossing of a complex segment
+@ Author:  Jaco Mostert
 @ Return the real-axis crossing of the segment from Y to X.
 @ I is the value at parameter 0 and J the value at 1. SOLVE drives
 @ xx over [0, 1] until FF, the imaginary part of the linear

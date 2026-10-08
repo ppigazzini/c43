@@ -1,3 +1,5 @@
+@ Index:   Restore default settings after HP35fun
+@ Author:  Jaco Mostert
 @ Restore typical C47 and R47 settings after HP35fun, then
 @ RCL Config 35.
 LBL ‘47DEFLT’

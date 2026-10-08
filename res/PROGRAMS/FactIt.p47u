@@ -1,3 +1,4 @@
+@ Index:   Iterative factorial using DSE; FINISH demo
 @ Compute factorial iteratively using DSE, including a demonstration of
 @ the FINISH op for exiting early upon a detected error condition, with
 @ a diagnostic message.  Also demos several uncommon — if not unique —

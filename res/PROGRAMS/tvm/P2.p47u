@@ -1,3 +1,5 @@
+@ Index:   Problem 2, payment difference present value
+@ Author:  Jaco Mostert, fm Duncan Murray's problem set
 @ 100000 over 360 months: payment at 15%, payment at 12%, then PV of
 @ the payment difference over 36 months at 15%.
 LBL ‘P2’

@@ -1,3 +1,5 @@
+@ Index:   Prints result and run time
+@ Author:  Jaco Mostert
 @ Prints the result, then the tick count in K divided by 10, in seconds.
 LBL ‘TT’
   RCL Y

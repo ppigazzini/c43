@@ -1,3 +1,5 @@
+@ Index:   Problem 12, begin mode, rate then FV
+@ Author:  Jaco Mostert, fm Duncan Murray's problem set
 @ N 40, PV 900, PMT -400, FV -1000, begin mode. Solves I%/a, then FV.
 LBL ‘P12’
   # Problem 12 first do I/a then FV

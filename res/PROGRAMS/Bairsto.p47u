@@ -1,3 +1,5 @@
+@ Index:   Polynomial roots by Bairstow's method
+@ Author:  Lance Locklear, fixed WP43 test program
 @ Bairstow factorisation. Prompt for the degree and the coefficients,
 @ then peel off quadratic factors until the degree drops below 3.
 @

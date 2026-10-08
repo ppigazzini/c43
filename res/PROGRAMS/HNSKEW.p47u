@@ -1,3 +1,5 @@
+@ Index:   Skewed-histogram HNORM window test
+@ Author:  Jaco Mostert
 # Skewed-histogram HNORM test.
 @   Eight points, three bins (edges 1/2/3/4), counts 4-3-1. The Gauss fit peaks left of centre.
 @   (a0 = 4.034, a1 = 1.559, a2 = -1.852, r^2 = 1). The graphic window follows the fitted bell

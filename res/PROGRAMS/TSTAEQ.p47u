@@ -1,3 +1,5 @@
+@ Index:   Tests that x≈? follows display FIX
+@ Author:  Rémy Trotin
 @ Test that approximate equality follows the display fix. A
 @ compares Y and X: agreement at FIX 03 is a failure, and agreement
 @ only at FIX 02 is a pass. TSTAEQ tries four pairs: a real against

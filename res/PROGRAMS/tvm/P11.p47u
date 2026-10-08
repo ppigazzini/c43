@@ -1,3 +1,5 @@
+@ Index:   Problem 11, penny a minute, FV then rate
+@ Author:  Jaco Mostert, fm Duncan Murray's problem set
 @ One penny a minute for a year at 1/6%. Solves FV, then I%/a.
 LBL ‘P11’
   # Problem 11, first calculate FV then I/a

@@ -1,10 +1,11 @@
+@ Index:   Inverse Gudermannian function plot
 @ Plots the inverse Gudermannian function. The loop walks 101 points, works each one out from the counter
 @ rather than from a stored range, and collects the pairs in the statistics registers. TICKS# is read at the
 @ start and again at the end, so the program leaves its own run time in X as a string of seconds. The plot
 @ is drawn by PLSTAT and PLTFCNS once the sweep is finished.
 @ FRACT and IRFRAC are cleared on entry because the counter arithmetic uses integer division.
 @
-@ Author:  J Mostert (jaymos)
+@ Author:  Jaco Mostert
 LBL ‘GudrmPL’
   # Plot Gudermannian Inverse Func
   # JM

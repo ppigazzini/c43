@@ -1,3 +1,5 @@
+@ Index:   Accompanying program for Appnote 0022
+@ Author:  Jaco Mostert
 @ Accompanying program for Appnote 0022.
 LBL ‘INTDEMO’
   RAD

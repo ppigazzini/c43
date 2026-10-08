@@ -1,3 +1,5 @@
+@ Index:   Graph reference test, every plot type
+@ Author:  Jaco Mostert
 # C47 graph gold-standard test: XEQ 'GRAPHS' on a cleared machine.
 @ replicates the plot gold standards (testSuite graphs_cov.txt, G1..G9) through user programming. Every plot ends in SNAP, ten captures in all.
 @ Every plot type is programmed: EQN Draw, PLTf, PLSTAT, SCATR, ASSESS, CENTRL, power ASSESS, HPLOT and HNORM.

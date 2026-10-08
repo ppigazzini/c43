@@ -1,3 +1,5 @@
+@ Index:   Problem 6, solves rate, guess -36
+@ Author:  Jaco Mostert, fm Duncan Murray's problem set
 @ N 10, PV 50, PMT -30, FV 80, starting rate -36. Solves I%/a.
 LBL ‘P6’
   10

@@ -1,3 +1,5 @@
+@ Index:   Problem 8, solves rate, near-unity ratio
+@ Author:  Jaco Mostert, fm Duncan Murray's problem set
 @ N 32, PV -999999, PMT 0, FV 1000000, one period a year. Solves I%/a.
 LBL ‘P8’
   32

@@ -1,3 +1,4 @@
+@ Index:   Solves free-fall time, drives FreeFp
 @ Calling wrapper for FreeFp.p47u; see it for details.
 LBL ‘FreFp2’
   0                 ; target height

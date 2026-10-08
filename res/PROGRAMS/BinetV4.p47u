@@ -1,3 +1,4 @@
+@ Index:   Binet function plot, version 4
 @ Plots the Binet function, which gives the Fibonacci numbers at whole arguments and a smooth curve between
 @ them. Binet sweeps 101 points, calls the term routine for each and collects the results in the statistics
 @ registers, then waits on R/S before drawing. The configuration and the stack are saved on entry and put

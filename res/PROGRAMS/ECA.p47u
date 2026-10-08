@@ -1,3 +1,4 @@
+@ Index:   64-bit elementary cellular automaton
 @ Run a 64-bit elementary cellular automaton. The rule is prompted
 @ into K. Flag 00 clear stores one set bit in R08; set, the row is
 @ filled from RAN#. Each generation is drawn with AGRAPH, then advanced.

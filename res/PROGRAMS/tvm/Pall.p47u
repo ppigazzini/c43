@@ -1,3 +1,5 @@
+@ Index:   Runs P1 to P12a, prints results
+@ Author:  Jaco Mostert
 @ Runs P1 through P12a and prints each result through TT.
 LBL ‘Pall’
   XEQ ‘P1’

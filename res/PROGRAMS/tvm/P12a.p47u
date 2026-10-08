@@ -1,3 +1,5 @@
+@ Index:   Problem 12a, starting rate 55
+@ Author:  Jaco Mostert, fm Duncan Murray's problem set
 @ Same as P12, starting rate 55.
 LBL ‘P12a’
   # Problem 12 first do I/a then FV

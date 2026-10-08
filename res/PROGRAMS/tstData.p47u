@@ -1,3 +1,5 @@
+@ Index:   Loads cube, prime and pi test data
+@ Author:  Jaco Mostert
 @ Previous standard test data, registers 10 to 38, loaded by hand.
 LBL ‘tstData’
   ‘Reg 11, 12 & 13 have: The 3 cubes = 3.’
