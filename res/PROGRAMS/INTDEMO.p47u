@@ -1,3 +1,4 @@
+@ Accompanying program for Appnote 0022.
 LBL ‘INTDEMO’
   RAD
   SF ‘SSIZE8’
@@ -34,7 +35,7 @@ LBL ‘INTDEMO’
     XEQ →R02  # Set integral bounds 
     PGMINT →R01 # Set integration eq. 
     ∫^𝑥_𝑦 ‘x’ # Do integration
-    LASTT?    # Push integration time
+    LASTT#    # Push integration time
 
     RCL Y   # Get result
     RCL R01   # Get function number

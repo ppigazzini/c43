@@ -3,8 +3,11 @@
 @ registers, then waits on R/S before drawing. The configuration and the stack are saved on entry and put
 @ back before the plot. The term routine returns the real part with the imaginary part behind it, because
 @ the formula is complex for negative arguments.
-LBL ‘Binet’
-  # Plot the Binet function, V04.
+@
+@ Author:  Jaco Mostert
+@ Source:  https://forum.swissmicros.com/viewtopic.php?p=17761#p17761
+@ Version: 4
+LBL ‘BinetV4’
   LocR 11
   STOCFG R.02
   STOS R.03
@@ -60,4 +63,5 @@ LBL ‘Binet’
     𝑥⇄𝑦
     Re
     RTN
+  END
 .END.
