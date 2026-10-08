@@ -4,6 +4,9 @@
 @ registers, then waits on R/S before drawing. The configuration and the stack are saved on entry and put
 @ back before the plot. The term routine returns the real part with the imaginary part behind it, because
 @ the formula is complex for negative arguments.
+@ Tested: plots the Binet function, range (-1.3, -1.02) to (5.3, 1.02); closed curves for negative x.
+@ input:  none; R/S at the plot prompt
+@ output: Binet plot, (-1.3, -1.02) to (5.3, 1.02)
 @
 @ Author:  Jaco Mostert
 @ Source:  https://forum.swissmicros.com/viewtopic.php?p=17761#p17761

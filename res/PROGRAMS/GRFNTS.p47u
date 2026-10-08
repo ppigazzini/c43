@@ -3,6 +3,9 @@
 @ GRFNT demonstration: every ATEXT font code, each line written in a different font, and GRMOD 4 on the last line.
 @ Each line puts the font code in X for GRFNT, the text in R00, and then Y and X for ATEXT. Each DROP𝑥 takes one value off the stack.
 @ Y is the bottom of the first line of the text. Codes 10 to 23 are in the left column, 30 to 41 in the right column.
+@ Tested: displays every GRFNT code 10 to 41 and GRMOD 4 white-on-black.
+@ input:  none
+@ output: every GRFNT code 10 to 41 and GRMOD 4 white-on-black
 ; Jaco Mostert  GRFNT demonstration
 
 LBL 'GRFNTS'

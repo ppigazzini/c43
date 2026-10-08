@@ -1,13 +1,13 @@
 {\rtf1\ansi\ansicpg1252\deff0\nouicompat{\fonttbl{\f0\fnil\fcharset0 C47__StandardFont;}}{\pard\sl240\slmult1\f0\fs24\lang9\f0\loch
 C47 Program file export: Export format version 3, C47 program version 1.
  \par
-0000: { Prgm #1/1: 857 bytes / 337 steps } \par
+0000: { Prgm #1/1: 842 bytes / 337 steps } \par
 \par
 0001:  LBL \u8216?Bairsto\u8217?\par
 0002:    ALL 00\par
 0003:    CLCVAR\par
 0004:    CLSTK\par
-0005:    \u8216?Polynomial degree ?\u8217?\par
+0005:    \u8216?Polynomial degree?\u8217?\par
 0006:    STOP\par
 0007:    |x|\par
 0008:    IP\par
@@ -15,7 +15,7 @@ C47 Program file export: Export format version 3, C47 program version 1.
 0010:    STO 91\par
 0011:    CLSTK\par
 0012:    RCL 91\par
-0013:    1.E3\par
+0013:    1.\u215?\u9341?\super 3\nosupersub \par
 0014:    \u247?\par
 0015:    STO 92\par
 \par
@@ -28,7 +28,7 @@ C47 Program file export: Export format version 3, C47 program version 1.
 0022:    CLSTK\par
 0023:    1.\par
 0024:    STO+ 93\par
-0025:    STO+ 93\par
+0025:    STO- 91\par
 0026:    RCL 92\par
 0027:    ISG 92\par
 0028:      GTO A\par
@@ -65,7 +65,7 @@ C47 Program file export: Export format version 3, C47 program version 1.
 0057:    RCL 90\par
 0058:    x\u8800? ? Y\par
 0059:      GTO 01\par
-0060:    XEQ 01\par
+0060:    XEQ 12\par
 0061:    GTO 90\par
 \par
 0062:    LBL 01\par
@@ -74,16 +74,18 @@ C47 Program file export: Export format version 3, C47 program version 1.
 0064:    LBL 90\par
 0065:    \u8216?Last root\u8217?\par
 0066:    RTN\par
-0067:    XEQ B\par
+\par
+0067:    LBL B\par
 0068:    1.\par
 0069:    STO 93\par
 0070:    RCL 90\par
-0071:    1.E3\par
+0071:    1.\u215?\u9341?\super 3\nosupersub \par
 0072:    \u247?\par
 0073:    STO 92\par
-0074:    XEQ C\par
+\par
+0074:    LBL C\par
 0075:    RCL 00\par
-0076:    STO \u8594?93\par
+0076:    STO\u247? \u8594?93\par
 0077:    1.\par
 0078:    STO+ 93\par
 0079:    RCL 92\par
@@ -103,7 +105,7 @@ C47 Program file export: Export format version 3, C47 program version 1.
 0091:    1.\par
 0092:    STO 91\par
 0093:    RCL 90\par
-0094:    1.E3\par
+0094:    1.\u215?\u9341?\super 3\nosupersub \par
 0095:    \u247?\par
 0096:    1.\par
 0097:    +\par
@@ -135,10 +137,10 @@ C47 Program file export: Export format version 3, C47 program version 1.
 0122:    CHS\par
 0123:    STO+ \u8594?94\par
 0124:    1.\par
-0125:    STO+ \u8594?91\par
-0126:    STO+ \u8594?92\par
-0127:    STO+ \u8594?93\par
-0128:    STO+ \u8594?94\par
+0125:    STO+ 91\par
+0126:    STO+ 92\par
+0127:    STO+ 93\par
+0128:    STO+ 94\par
 0129:    RCL 89\par
 0130:    ISG 89\par
 0131:      GTO E\par
@@ -149,7 +151,7 @@ C47 Program file export: Export format version 3, C47 program version 1.
 0136:    30.\par
 0137:    STO 91\par
 0138:    RCL 90\par
-0139:    1.E3\par
+0139:    1.\u215?\u9341?\super 3\nosupersub \par
 0140:    \u247?\par
 0141:    1.\par
 0142:    +\par
@@ -181,10 +183,10 @@ C47 Program file export: Export format version 3, C47 program version 1.
 0167:    CHS\par
 0168:    STO+ \u8594?94\par
 0169:    1.\par
-0170:    STO+ \u8594?91\par
-0171:    STO+ \u8594?92\par
-0172:    STO+ \u8594?93\par
-0173:    STO+ \u8594?94\par
+0170:    STO+ 91\par
+0171:    STO+ 92\par
+0172:    STO+ 93\par
+0173:    STO+ 94\par
 0174:    RCL 89\par
 0175:    ISG 89\par
 0176:      GTO 55\par
@@ -258,7 +260,7 @@ C47 Program file export: Export format version 3, C47 program version 1.
 0242:    STO+ 96\par
 0243:    1.\par
 0244:    STO+ 98\par
-0245:    1.E4\par
+0245:    1.\u215?\u9341?\super 4\nosupersub \par
 0246:    STO X\par
 0247:    RCL 98\par
 0248:    x> ? Y\par
@@ -278,7 +280,7 @@ C47 Program file export: Export format version 3, C47 program version 1.
 0261:    1.\par
 0262:    -\par
 0263:    STO 93\par
-0264:    1.E3\par
+0264:    1.\u215?\u9341?\super 3\nosupersub \par
 0265:    \u247?\par
 0266:    STO 94\par
 \par

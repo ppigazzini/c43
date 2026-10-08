@@ -5,9 +5,12 @@
 @ Originally published as the function passed to SOLVE under
 @ "The Solver" section of the WP43 Owner's Manual.
 @
-@ Author:  Walter Bonin
+@ Author:  Walter Bonin, fm org C47 test program
 @ Created: original publication date unknown
 @ Version: 0.29
+@ Tested: SOLVE time for height 0, h0=50, v0=15 returns 5.070303019685519581163707165121980 s.
+@ input:  variables height=0, h0=50, v0=15; SOLVE time, guesses 5 and 10
+@ output: time = 5.070303019685519581163707165121980 s
 LBL ‘FreeF’
   MVAR ‘height’
   MVAR ‘h0’

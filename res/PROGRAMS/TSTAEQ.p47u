@@ -5,6 +5,9 @@
 @ only at FIX 02 is a pass. TSTAEQ tries four pairs: a real against
 @ a long integer, a real against a complex, a real against a real,
 @ and a complex against a complex.
+@ Tested: all four pairs return PASSED.
+@ input:  none; runs its four built-in pairs
+@ output: all four return PASSED
 LBL A
   FIX 03
   𝑥≈? Y             ; equal at 3 decimals is too close

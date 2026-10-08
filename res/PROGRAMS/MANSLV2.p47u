@@ -1,7 +1,10 @@
-@ Index:   Manual Newton/secant solve to 1000 digits
-@ Manual Newton, secant and modified solve of cos(x) = x to
-@ 1000 digits.
-@
+@ Index:   Manual Newton/secant solve to 1000 digits MANSLV2 version 2
+@ Was:     Where is cos (x) equal to x ? This computation manually does it in 1000 digits
+@          Manual Newton, secant and modified solve of cos(x) = x to 1000 digits.
+@ Modified 2026-10-08 to add NaN check on slope due to real engine changes
+@ Tested:  1000 digits
+@ input:  endpoints 0 and 1 on the stack (Y and X)
+@ output: cos x = x to 1000 digits; the x0 triplet mantissa is 0.7390851332151606416553120876738734...
 @ Author:  Jaco Mostert
 @ Source:  https://forum.swissmicros.com/viewtopic.php?p=42167#p42167
 LBL ‘MANSLV2’
@@ -11,14 +14,16 @@ LBL ‘MANSLV2’
   1.e-1000
   STO ‘tol’
   R↓
-  ‘↵TOL↵X0↵X1’
+  ‘↵Multiplier <=34d↵Mantissa <=1000d↵Carry over <=34d’
   STO W
   R↓
   RAD
   70
   STO ‘temp’
+  67
+  STO 'tempout'
 
-  # the indirection arrow → reads/writes the triplet via this base
+@ the indirection arrow → reads/writes the triplet via this base
   R↓
   73
   STO ‘x0’
@@ -48,7 +53,8 @@ LBL ‘MANSLV2’
   94
   STO ‘slope’
 
-  LBL ‘LOOP’
+  # === Loop start
+  LBL :LOOP:
     3RCL →‘x1’
     XEQ ‘CALC’
     3STO →‘y1’
@@ -70,6 +76,10 @@ LBL ‘MANSLV2’
     3SWAP
     XDIV
     3STO →‘slope’
+ 
+    # If slope is NaN, you divided by 0, meaning it is not moving anymore and it is the end 
+    NaN?
+      GTO :DONE:
 
     # CREATE NEW X               ; MOD vs textbook secant: alternate which side is
     # refined each iteration. Pure secant promotes
@@ -82,10 +92,10 @@ LBL ‘MANSLV2’
     # one endpoint freezes far from the root.
     RCL ‘loop’
     ODD?
-      GTO A
-    GTO B
+      GTO :ODDMOV:
+    GTO :EVENMOV:
 
-  LBL A
+  LBL :ODDMOV:
     3RCL →‘y1’
     3RCL →‘slope’
     XDIV
@@ -94,9 +104,10 @@ LBL ‘MANSLV2’
     3SWAP
     XSUB
     3STO →‘x1’
-    GTO C
+    3STO →‘tempout’
+    GTO :MOVED:
 
-  LBL B
+  LBL :EVENMOV:
     3RCL →‘y0’
     3RCL →‘slope’
     XDIV
@@ -105,11 +116,12 @@ LBL ‘MANSLV2’
     3SWAP
     XSUB
     3STO →‘x0’
+    3STO →‘tempout’
 
-    LBL C
+  LBL :MOVED:
       # SHOW                 ; live progress display, purely informational. Composite
       # of x0, x1, DELTAX with loop weighting so position and
-      # step magnitude are both visible. The 呥≥? tol check
+      # step magnitude are both visible. The x≥? tol check
       # below uses the same composite, and exit is
       # once DELTAX is observed to vanish.
       CLSTK
@@ -128,14 +140,14 @@ LBL ‘MANSLV2’
       |𝑥|
       VIEW ‘loop’
       𝑥≥? ‘tol’
-        GTO ‘LOOP’
-      RCL ‘loop’
-      EVEN?
+        GTO :LOOP:
 
-        # recently refined side; the user can intuitively
-      # treat x0 as "the" answer
-      GTO ‘LOOP’
-      R↓
+      # === LOOP END
+      # The end, here when tol is met or when dx is 0
+      # Open XFCNS menu, for XFN viewer
+    OPENM 'XFCNS'
+    3RCL →'tempout'
+    LBL :DONE:
       AVIEW W
       RTN
 

@@ -4,6 +4,9 @@
 @
 @ Author:  Jaco Mostert, RAprism, barrymead
 @ Source:  https://forum.swissmicros.com/viewtopic.php?p=35422#p35422
+@ Tested: draws a logarithmic spiral (defaults scale 0.35, growth 0.1).
+@ input:  none; I=0 and J=0 take the defaults 0.35 and 0.1
+@ output: a logarithmic spiral
 LBL ‘SPIRALk’
   # SPIRAL Program update 2026-06-06
   # REG I: 0 or SCALING FACTOR

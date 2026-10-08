@@ -38,6 +38,9 @@
 @ Regs 01..08 temp, hold sol 1 & 2
 @ one sol in real, other in imag part
 @ .
+@ Tested: AUTO on sides 3, 4, 5 (SSS) returns area 6 and a 90 degree right angle.
+@ input:  sides 3, 4, 5 on the stack, then AUTO
+@ output: area 6; 90 degree right angle
 LBL ‘TRI∠’
   CF F00
   CF F01

@@ -1,6 +1,10 @@
 @ Index:   Accompanying program for Appnote 0022
 @ Author:  Jaco Mostert
+@ Source:  AN0022
 @ Accompanying program for Appnote 0022.
+@ Tested: integrand INT_P1 integrates 1/sqrt(x) over [1,2] to 0.828427 (2*sqrt2 - 2).
+@ input:  PGMINT INT_P1, limits 1 and 2, ACC 1e-4
+@ output: 0.828427 (2*sqrt2 - 2)
 LBL ‘INTDEMO’
   RAD
   SF ‘SSIZE8’

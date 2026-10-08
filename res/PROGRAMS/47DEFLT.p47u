@@ -2,6 +2,9 @@
 @ Author:  Jaco Mostert
 @ Restore typical C47 and R47 settings after HP35fun, then
 @ RCL Config 35.
+@ Tested: from cleared flags sets SPCRES, CPXRES and eRPN.
+@ input:  SPCRES, CPXRES and eRPN cleared
+@ output: all three set to 1
 LBL ‘47DEFLT’
   # SET THE USUAL SETTINGS WHEN COMING BACK FROM HP35fun Rev2
   CLRMOD

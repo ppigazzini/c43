@@ -29,7 +29,19 @@ no per-program target.
     @ Author:  <name or names>
     @ Version: <version>
 
-`@ Index:` gives the description column and is the one field every program
+`@ Index:` is the description column and the one field every program
 needs. `@ Author:` and `@ Version:` are optional; a program without them leaves
 that column empty. `Example-programs.txt` is generated, so a new description or
 author is edited into the `.p47u` header, never into the index file.
+
+## Other header fields
+
+A header may also include fields the index does not use:
+
+    @ Source:  the origin, an application note AN00xx or a forum link
+    @ Tested:  what a sim run of the program produced
+    @ input:   the registers, stack or flags the test set
+    @ output:  the expected result
+
+A program from an application note names it in `@ Source:`: STRUCT from AN0007,
+INTDEMO from AN0022, SETT from AN0015, sums from AN0005 and AN23ALL from AN0023.

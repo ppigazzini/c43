@@ -5,9 +5,13 @@
 @ Originally published in the "Interactive Integrating Expressions
 @ Stored in Programs" section of the WP43 Owner's Manual.
 @
-@ Author:  Walter Bonin
+@ Author:  Walter Bonin, HP-34C OHPG example, fm org C47 test program
 @ Created: original publication date unknown
 @ Version: 0.29
+@ Tested in RAD: at x=1, t=0 returns 1; at x=1, t=𝜋/2 returns cos(1),
+@ 0.5403023058681397174009366074429766.
+@ input:  RAD; variables x=1 and t=0 (also t=𝜋/2)
+@ output: X = 1 (t=𝜋/2 returns 0.5403023058681397174009366074429766)
 LBL ‘IBessI’
   MVAR ‘x’
   MVAR ‘t’

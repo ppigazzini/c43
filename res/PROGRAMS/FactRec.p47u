@@ -5,6 +5,10 @@
 @ Usage is the same as the built-in 𝑥! operation: input value in X,
 @ factorial of same output in X; stack-neutral for inputs > 1.
 @
+@ Tested: 3 returns 6, 5 returns 120, 1 returns 1, 0 returns 1.
+@ input:  X = 3 (also 5, 1, 0)
+@ output: X = 6 (5 returns 120, 1 returns 1, 0 returns 1)
+@
 @ The result is valid for X ≥ 0 inputs only.  Whereas the fact-iter
 @ implementation diagnoses the X<0 error case, this one incorrectly
 @ returns 1 for negative inputs.
@@ -23,7 +27,7 @@ LBL 00
   LocR 01
   STO R.00
   DECR X
-  XEQ ‘Fact’
+  XEQ ‘FactRec’
   RCL× R.00
   RTN
   END

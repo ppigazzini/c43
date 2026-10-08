@@ -4,6 +4,9 @@
 @   Eight points, three bins (edges 1/2/3/4), counts 4-3-1. The Gauss fit peaks left of centre.
 @   (a0 = 4.034, a1 = 1.559, a2 = -1.852, r^2 = 1). The graphic window follows the fitted bell
 @   (x = a1 +- 3 sigma unioned with the bar range, y_max clearing the peak) and the peak and tails scale on screen.
+@ Tested: HNORM Gauss fit a0=4.034, a1=1.559, a2=-1.852, r^2=1, bars 4-3-1.
+@ input:  none; its eight built-in points
+@ output: HNORM fit a0=4.034, a1=1.559, a2=-1.852, r^2=1
 
 LBL 'HNSKEW'
   # Skewed histogram

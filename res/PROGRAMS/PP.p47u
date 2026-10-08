@@ -4,6 +4,9 @@
 @ I is the value at parameter 0 and J the value at 1. SOLVE drives
 @ xx over [0, 1] until FF, the imaginary part of the linear
 @ interpolation, is zero. The real part of that point is kept in K.
+@ Tested: segment 1+i (parameter 0) to 3-i (parameter 1) crosses the real axis at 2.
+@ input:  Y = 1+i, X = 3-i
+@ output: X = 2
 LBL ‘PP’
   STO J             ; segment end, parameter 1
   DROP𝑥

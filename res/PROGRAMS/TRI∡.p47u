@@ -4,6 +4,9 @@
 @
 @ Author:  Bruce Young, Didier Lachieze, Barry Mead
 @ Source:  https://forum.swissmicros.com/viewtopic.php?p=38646#p38646
+@ Tested: SSS on sides 3, 4, 5 returns area 6 and s3 5.
+@ input:  SSS with sides 3, 4, 5
+@ output: area 6, s3 5
 LBL ‘TRI∡’
   # Triangle program, original p58 42S Programming manual.
   # Ported by Bruce Young, Didier Lachieze, Barry Mead.

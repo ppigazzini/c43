@@ -2,6 +2,9 @@
 @ Author:  Jaco Mostert
 @ Fit the current statistical sample with every regression family
 @ except the straight line, then estimate x at y = 0.
+@ Tested: sample (1,2) (2,4) (3,6) (4,8) returns x-hat at y=0 of 0.
+@ input:  stat sample (1,2) (2,4) (3,6) (4,8)
+@ output: x-hat at y=0 = 0
 LBL ‘POL’
   BestF 510         ; all families except LinF
   L.R.

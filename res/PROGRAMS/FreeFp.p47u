@@ -6,9 +6,12 @@
 @ "The Solver" section of the WP43 Owner's Manual.  See the
 @ wrapper FreFp2.p47u for how to call this.
 @
-@ Author:  Walter Bonin
+@ Author:  Walter Bonin, fm org C47 test program
 @ Created: original publication date unknown
 @ Version: 0.29
+@ Tested via FreFp2: solved time = 5.070303019685519581163707165121980 s.
+@ input:  driven by FreFp2
+@ output: time = 5.070303019685519581163707165121980 s
 LBL ‘FreeFp’
   g_⊕
   -2

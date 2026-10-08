@@ -2,6 +2,9 @@
 @ Author:  Jaco Mostert and Robbert Jan van Meenen
 @ Fun HP35 mode. Save the current settings first with STO Config 35.
 @ Replaces the development HP35 function. No emulation and no simulation.
+@ Tested: run from default clears CPXRES, SPCRES and eRPN (1 to 0).
+@ input:  CPXRES, SPCRES and eRPN set
+@ output: all three cleared to 0
 @
 @ Source:  https://47calc.com/doc/R47/Reference/R47v0_HP35.pdf
 @ Source:  https://47calc.com/doc/C47/Reference/C47_HP35.pdf

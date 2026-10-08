@@ -4,6 +4,9 @@
 @ replicates the plot gold standards (testSuite graphs_cov.txt, G1..G9) through user programming. Every plot ends in SNAP, ten captures in all.
 @ Every plot type is programmed: EQN Draw, PLTf, PLSTAT, SCATR, ASSESS, CENTRL, power ASSESS, HPLOT and HNORM.
 @ This file is used internally to compare the SNAP hashes to the pinned gold-standard hashes. The file is replicated here for educational value.
+@ Tested: all ten plots run; final HNORM fit a0=4.085, a1=2.293, a2=-2.039, r^2=1.
+@ input:  none
+@ output: ten plots; final HNORM a0=4.085, a1=2.293, a2=-2.039, r^2=1
 
 
 LBL :FX:                  ; f(X) = X^2 - 4, plotted by PLTf below

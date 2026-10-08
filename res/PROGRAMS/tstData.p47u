@@ -1,6 +1,9 @@
 @ Index:   Loads cube, prime and pi test data
 @ Author:  Jaco Mostert
 @ Previous standard test data, registers 10 to 38, loaded by hand.
+@ Tested: R11=569936821221962380720, R22=18014398241046527, R34 the 101-digit pi*10^100.
+@ input:  none
+@ output: R11=569936821221962380720, R22=18014398241046527, R34 the 101-digit pi*10^100
 LBL ‘tstData’
   ‘Reg 11, 12 & 13 have: The 3 cubes = 3.’
   STO R10

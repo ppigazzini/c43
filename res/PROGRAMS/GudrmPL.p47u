@@ -4,6 +4,9 @@
 @ start and again at the end, so the program leaves its own run time in X as a string of seconds. The plot
 @ is drawn by PLSTAT and PLTFCNS once the sweep is finished.
 @ FRACT and IRFRAC are cleared on entry because the counter arithmetic uses integer division.
+@ Tested: plots the inverse Gudermannian S-curve, range (-1.69, -4.57) to (1.69, 4.57).
+@ input:  none; runs over 101 points
+@ output: inverse Gudermannian S-curve, (-1.69, -4.57) to (1.69, 4.57)
 @
 @ Author:  Jaco Mostert
 LBL ‘GudrmPL’

@@ -8,6 +8,10 @@
 @ factorial of same output in X; stack-neutral.  Takes any X that
 @ the IP op can turn into an integer, but rejects negative.
 @
+@ Tested: 5 returns 120, 0 returns 1, 10 returns 3628800.
+@ input:  X = 5 (also 0 and 10)
+@ output: X = 120 (0 returns 1, 10 returns 3628800)
+@
 @ Author:  Warren Young, assisted by Cursor and Didier Lachieze
 @ Created: 2026-10-01
 @ Version: 1.0
