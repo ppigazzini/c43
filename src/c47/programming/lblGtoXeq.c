@@ -1012,6 +1012,10 @@ void runProgram(bool_t singleStep, uint16_t menuLabel) {
       temporaryInformation = TI_NO_INFO;
     }
     stepsToBeAdvanced = executeOneStep(currentStep);
+    if((lastErrorCode != ERROR_NONE) && (getSystemFlag(FLAG_IGN1ER))) {  // to catch an opcode parameter error detected before reallyRunFunction is called
+      lastErrorCode = ERROR_NONE;
+      clearSystemFlag(FLAG_IGN1ER);
+    }
     if(lastErrorCode == ERROR_NONE) {
       switch(stepsToBeAdvanced) {
         case -1: { // Already the pointer is set
@@ -1134,7 +1138,7 @@ void fnCheckLabel(uint16_t label) {
   if(dynamicMenuItem >= 0) {
     label = findNamedLabel(dynmenuGetLabel(dynamicMenuItem),ALL_LABELS);
   }
-  
+
   // Local Label 00 to 99 and A to l
   if(label <= LAST_LOCAL_LABEL) {
     // Search for local label

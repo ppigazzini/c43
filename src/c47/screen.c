@@ -6725,10 +6725,16 @@ void fnSNAP(uint16_t unusedButMandatoryParameter) {
     testClockFrozen = true;           // the capture carries the date and time, so the test build reads a fixed clock and the stored hashes stay put
   #endif // TESTSUITE_BUILD
   if(!snapSkipRefresh && !screenHoldsDrawnPixels) {   //--snapskiprefresh, or a screen a program drew, keeps the raw graphic screen
-    if(temporaryInformation != TI_SHOWNOTHING) {      //a SHOW page is painted once, and SCRUPD_AUTO disarms the guard in _refreshNormalScreen that keeps it on screen
-      screenUpdatingMode = SCRUPD_AUTO;
+    if(currentMenu() == -MNU_SHOW) {                  //a SHOW page: repaint the page on screen so the capture keeps its top line, as f+DISP does; the longpress preview clears the SHOW TI, so test the menu, not SHOWMODE
+      recallShowStatus();
+      fnC47Show(ITM_NOP);
     }
-    refreshScreen(80);
+    else {
+      if(temporaryInformation != TI_SHOWNOTHING) {    //not a SHOW page: keep the original capture refresh, with SCRUPD_AUTO for the normal screen
+        screenUpdatingMode = SCRUPD_AUTO;
+      }
+      refreshScreen(80);
+    }
   }
 
   #if defined(PC_BUILD)  //added the xcopy commands needed for hardware, to better duplicate the hardware standardScreenDump
@@ -6748,6 +6754,10 @@ void fnSNAP(uint16_t unusedButMandatoryParameter) {
     fnP_All_Regs(PRN_STK); //print stack
   }
   xcopy(tamBuffer, ss, TAM_BUFFER_LENGTH);      //Backup the TamBuffer, in case we are in a TAM screen when doing screenshot
+  if(currentMenu() == -MNU_SHOW && !screenHoldsDrawnPixels) {   //fnP_All_Regs above formats the registers through the SHOW display buffer; repaint the page so the screen the release refresh leaves is the clean SHOW page, not the register print's TSV text
+    recallShowStatus();
+    fnC47Show(ITM_NOP);
+  }
   #if defined(TESTSUITE_BUILD)
     testClockFrozen = false;
   #endif // TESTSUITE_BUILD
