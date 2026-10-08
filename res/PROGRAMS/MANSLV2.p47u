@@ -1,16 +1,17 @@
-@ Index:   Manual Newton/secant solve to 1000 digits MANSLV2 version 2
-@ Was:     Where is cos (x) equal to x ? This computation manually does it in 1000 digits
-@          Manual Newton, secant and modified solve of cos(x) = x to 1000 digits.
-@ Modified 2026-10-08 to add NaN check on slope due to real engine changes
-@ Tested:  1000 digits
-@ input:  endpoints 0 and 1 on the stack (Y and X)
-@ output: cos x = x to 1000 digits; the x0 triplet mantissa is 0.7390851332151606416553120876738734...
-@ Author:  Jaco Mostert
-@ Source:  https://forum.swissmicros.com/viewtopic.php?p=42167#p42167
+@ Index:    Manual Newton/secant solve to 1000 digits
+@ Author:   Jaco Mostert
+@ Source:   https://forum.swissmicros.com/viewtopic.php?p=42167#p42167
+@ Version:  2
+@ Modified: 2026-10-08 to add NaN check on slope due to real engine changes.
+@ Tested:   cos x = x to 1000 digits
+@ Input:    Endpoints 0 and 1 on the stack (Y and X)
+@ Output:   x0 triplet mantissa is 0.7390851332151606416553120876738734...
+@
+@ Uses XFN with no checks and stabilisations.
+@
+@ Start with X Y as the two initial endpoints.
+@
 LBL ‘MANSLV2’
-  # Manual modified NEWTON solve using XFN with no checks and stabilisations
-  # JMOSTERT
-  # START WITH X Y as the two initial endpoints
   1.e-1000
   STO ‘tol’
   R↓

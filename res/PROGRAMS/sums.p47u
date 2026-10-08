@@ -1,17 +1,22 @@
-@ Index:   Summation order tests, sums of 1/n^2
+@ Index:   Summation order tests
 @ Author:  Jaco Mostert
 @ Source:  AN0005
 @ Version: 0.2
-@ Tested: xeq sums returns the six 1/n^2 sums, all 1.644834071848059769806081833310.
-@ input:  none; set SDIGS first for more digits
-@ output: Eup=Edn ending 311, Hup=Cup ending 290, the summation order effect
-@ Summation order tests for AN0005. Six sums of 1/n² for n = 1 to 10000, run up and down by three different means.
-@ EUP and EDN use the built in Σₙ. HUP and HDN accumulate with STO+. CUP and CDN accumulate through the + function.
-@ Build: make simc47 t47. Run: set SDIGS first, that is the point of the test, then readp sums.p47 and xeq the label.
-; Jaco Mostert  Sum order tests
+@ Tested:  XEQ ‘sums’ tries the six 1/n^2 sums
+@ Input:   none; set SDIGS first for more digits
+@ Output:  All yield 1.644834071848059769806081833310; Eup=Edn ending 311, Hup=Cup ending 290
+@ Build:   make simc47 && make t47
+@
+@ Computes sums of 1/n² for n = 1 to 10000 by three different means,
+@ both up and down = 6 tests.
+@
+@ Written to support AN0005.
+@
+@ CUP and CDN accumulate with the + operation.
+@ EUP and EDN accumulate by calling the built-in Σₙ function.
+@ HUP and HDN accumulate with STO+.
 
 LBL 'sums'
-  # Runs the six 1/n² sums at the current SDIGS
   XEQ 'EUP'
   XEQ 'EDN'
   XEQ 'HUP'

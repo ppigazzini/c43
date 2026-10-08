@@ -1,11 +1,13 @@
-@ Index:   64-bit elementary cellular automaton
-@ Author:  fm org C47 test program
-@ Run a 64-bit elementary cellular automaton. The rule is prompted
-@ into K. Flag 00 clear stores one set bit in R08; set, the row is
+@ Index:  64-bit elementary cellular automaton
+@ Author: fm org C47 test program
+@ Tested: Rule 90 from a single seed; AGRAPH displays each generation.
+@ input:  Rule 90, flag 00 clear (single seed)
+@ output: Each generation displayed by AGRAPH
+@
+@ The rule is prompted into K.
+@
+@ Flag 00 clear stores one set bit in R08; set, the row is
 @ filled from RAN#. Each generation is drawn with AGRAPH, then advanced.
-@ Tested: rule 90 from a single seed; AGRAPH displays each generation.
-@ input:  rule 90, flag 00 clear (single seed)
-@ output: each generation displayed by AGRAPH
 LBL ‘ECA’
   UNSIGN
   WSIZE 64          ; each cell word is 64 bits

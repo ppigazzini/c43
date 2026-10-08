@@ -1,15 +1,13 @@
-@ Index:   Triangle solver, 42S manual port
-@ Triangle program from page 58 of the 42S programming manual,
-@ ported by Bruce Young, Didier Lachieze and Barry Mead.
+@ Index:  Straight port of the HP-42S triangle solver
+@ Author: Hewlett-Packard, Bruce Young, Didier Lachieze, Barry Mead
+@ Source: https://forum.swissmicros.com/viewtopic.php?p=38646#p38646
+@ Tested: SSS
+@ Input:  Sides 3, 4, 5
+@ Output: Area 6
 @
-@ Author:  Bruce Young, Didier Lachieze, Barry Mead
-@ Source:  https://forum.swissmicros.com/viewtopic.php?p=38646#p38646
-@ Tested: SSS on sides 3, 4, 5 returns area 6 and s3 5.
-@ input:  SSS with sides 3, 4, 5
-@ output: area 6, s3 5
+@ This is the triangle program starting on p.58 of _HP-42S Programming
+@ Examples & Techniques_, ported to the R47 by those listed above.
 LBL ‘TRI∡’
-  # Triangle program, original p58 42S Programming manual.
-  # Ported by Bruce Young, Didier Lachieze, Barry Mead.
   ‘SSS’
   KEY 01 XEQ A
   ‘SSA’
@@ -25,8 +23,8 @@ LBL ‘TRI∡’
   XEQ 41
   GTO ‘TRI∡’
 
+# SSS subroutine
 LBL A
-  # SSS subroutine
   INPUT ‘s1’
   INPUT ‘s2’
   INPUT ‘s3’

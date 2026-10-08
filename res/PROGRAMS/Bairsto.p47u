@@ -1,8 +1,9 @@
 @ Index:   Polynomial roots by Bairstow's method
 @ Author:  Enrico Bellincioni, corrections Lance Locklear, entered Jaco Mostert, fm org C47 test program
 @ Source:  Lin-Bairstow method (Leonard Bairstow 1920); Bairstow.pdf, Bairstow2.pdf
-@ Bairstow factorisation. Prompt for the degree and the coefficients,
-@ then peel off quadratic factors until the degree drops below 3.
+@
+@ Prompts for the degree and the coefficients, then peels off quadratic
+@ factors until the degree drops below 3.
 @
 @ R90 is the degree. R92 is the ISG counter, degree/1000. R93 is the
 @ indirect coefficient pointer. R95 and R96 are the trial quadratic.

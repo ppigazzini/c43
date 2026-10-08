@@ -2,12 +2,15 @@
 @ Author:  Jaco Mostert
 @ Source:  AN0023
 @ Version: 1.2
-@ Tested: xeq AN23ALL returns R01..R11 matching the note's printed values.
-@ input:  none
-@ output: R01=1.05050 ... R11=0.20000; R10=2.15281 is twice the Annex 1 figure, as the note states
+@ Tested:  xeq AN23ALL returns R01..R11 matching the note's printed values.
+@ Input:   none
+@ Output:  R01=1.05050 ... R11=0.20000; R10=2.15281 is twice the Annex 1 figure, as the note states
+@
 @ AN0023 Elliptic Functions: every numerical example of the note and two of Annex 1, as one program.
-@ Encode with  ./rejig AN0023_examples.txt -o AN0023_examples.p47  and load with READP.
+@
+@ Encode with  ./rejig AN0023_examples.txt -o AN0023_examples.p47 and load with READP.
 @ Run it cold:  ./t47 --reset --exec 'readp AN0023_examples.p47; xeq AN23ALL'
+@
 @ AN23ALL runs every routine and leaves each result in R01 to R11. The value the note prints follows each STO.
 @ Each routine sets the angular mode it needs, RAD or DEG, so the result does not depend on the mode left before.
 @ The Lawden table gives k; the calculator takes m = k², so those routines square k first.

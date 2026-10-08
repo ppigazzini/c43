@@ -1,12 +1,13 @@
 @ Index:   Op-amp helper suite
-@
-@ See the docs at the URL below for details.
-@
 @ Author:  Warren Young
 @ Created: 2026-01-18
 @ Licence: CC BY-NC-SA 4.0
 @ Source:  https://tangentsoft.com/rpn/dir/r47/OpAmp
-@ Tested:  init displays "Initialized!"; the ||R helper returns 2||2=1 and 3||6=2.
+@ Tested:  Init displays "Initialized!"
+@ Input:   ||R given {2,2} and {3,6}
+@ Output:  1 and 2, respectively
+@
+@ See the docs at the URL above for details.
 LBL ‘OpAmp’         ; suite name for XPORTP; must match file name
   LBL ‘_INIT’       ; one-time entrypoint alias
     298.

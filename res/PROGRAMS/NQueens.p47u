@@ -1,12 +1,9 @@
-@ Index:   N-queens solver, test program
-@ Author:  Calcman54, modified
-@ N-queens program for test purposes, modified from Calcman54's
-@ program.
-@
-@ Source:  https://forum.swissmicros.com/viewtopic.php?p=34743#p34743
-@ Tested: N=4 returns the solution 3,1,4,2.
-@ input:  X = 4
-@ output: solution 3,1,4,2
+@ Index:  N-queens solver
+@ Author: Calcman54, modified
+@ Source: https://forum.swissmicros.com/viewtopic.php?p=34743#p34743
+@ Tested: Single solution
+@ Input:  X = 4
+@ Output: 3,1,4,2
 REGS
 LBL ‘NQueens’
   STO ‘nn’

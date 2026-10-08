@@ -1,9 +1,9 @@
-@ Index:   Structured programming demo: IF, WHILE, FOR
-@ Author:  Jaco Mostert, Didier Lachieze
-@ Source:  AN0007
-@ Tested: YS R01=5050, WW R03=6, POLY_H X=5, MAXR X=42, ERTN R01=105.
-@ input:  none; calls YS, WW, POLY_H, MAXR, ERTN
-@ output: YS R01=5050, WW R03=6, POLY_H X=5, MAXR X=42, ERTN R01=105
+@ Index:  Structured programming demo: IF, WHILE, FOR
+@ Author: Jaco Mostert, Didier Lachieze
+@ Source: AN0007
+@ Tested: as below
+@ Input:  none; calls YS, WW, POLY_H, MAXR, ERTN
+@ Output: YS R01=5050, WW R03=6, POLY_H X=5, MAXR X=42, ERTN R01=105
 LBL ‘STRUCT’
   # Runs every example below, in order
   5

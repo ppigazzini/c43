@@ -1,16 +1,13 @@
-@ Index:   Bundled engineering settings example
-@ Author:  Jaco Mostert
-@ Source:  AN0015
-@ Bundled settings for different calculator setups. Engineering-settings
-@ example.
-@
-@ Source:  https://forum.swissmicros.com/viewtopic.php?p=33113#p33113
-@ Tested: from cleared flags sets IRFRAC, DENANY and eRPN.
-@ input:  IRFRAC, DENANY and eRPN cleared
-@ output: all three set to 1
+@ Index:    Bundled engineering settings
+@ Author:   Jaco Mostert
+@ Source:   AN0015
+@ Source:   https://forum.swissmicros.com/viewtopic.php?p=33113#p33113
+@ Created:  2024-08-01
+@ Modified: 2026-01-25
+@ Tested:   Sets IRFRAC, DENANY and eRPN
+@ Input:    Those three cleared
+@ Output:   All three set to 1
 LBL ‘SETT’
-  # Setting example program, for Appnote15, 2024-08-01
-  # Updated 2026-01-25
   setEUR
   RWDOT⋅
   MULT·

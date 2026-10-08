@@ -1,32 +1,30 @@
-@ Index:   Triangle solver, re-imagined by Mike Leffel
-@ Triangle program, re-imagined by Mike L.
-@
+@ Index:   HP-42S triangle solver reimagined
 @ Author:  Mike Leffel
 @ Source:  https://forum.swissmicros.com/viewtopic.php?p=38746#p38746
 @ Version: 1.14
+@
+@ Compared to the straight port in TRI∡.p47u, this is greatly extended.
 @
 @ DEG RAD setting of calc ignored
 @ untagged angles assumed DEG
 @ user must tag angles for other units
 @ [TRI∠] always converts to degrees
-@ ----------------------------------
-@ .
-@ rejig batch file:  save as TRI fmt and convert.bat
-@ in same folder as program and rejig.exe
+@ 
+@ Helper batch file to wrap repeated rejig commands:
 @ ------------------------------------
 @ echo off
-@ echo This will format the *.utf file then create *.p47 file
-@ echo If needed, run this first to creae the editable file
-@ echo rejig TRIv1p14.p47 -o TRIv(edit).utf8
+@ echo Formats the *.utf8 file in place, then compiles it to P47.
+@ echo If needed, run this first to create the editable file
+@ echo rejig TRI∠.p47 -o TRIv(edit).utf8
 @ pause
 @ echo on
 @ :Begin
 @ rejig --fmt TRIv(edit).utf8
-@ rejig TRIv(edit).utf8 -o TRIv1p14.p47
+@ rejig TRIv(edit).utf8 -o TRI∠.p47
 @ pause
 @ goto Begin
 @ ------------------------------------
-@ .
+@
 @ REG 00 HOLDS TI TEXT
 @ Flags hold temp info
 @ FLAG 0 INDICATES AN ERROR
@@ -34,10 +32,10 @@
 @ FLAG 2 SELECTS SOL 1 OR SOL 2
 @ FLAG 3 SELECTS active menu
 @ FLAG 4 means close enough to right tri
-@ .
+@
 @ Regs 01..08 temp, hold sol 1 & 2
 @ one sol in real, other in imag part
-@ .
+@
 @ Tested: AUTO on sides 3, 4, 5 (SSS) returns area 6 and a 90 degree right angle.
 @ input:  sides 3, 4, 5 on the stack, then AUTO
 @ output: area 6; 90 degree right angle
@@ -49,11 +47,9 @@ LBL ‘TRI∠’
   CF F04
   CLMENU
 
-  # .
   # set flag 03 to start in 2nd menu
   SF F03
 
-  # .
   ‘’
   STO R00
   DROP𝑥
@@ -126,7 +122,6 @@ LBL ‘TRI∠’
     RTN
 
   # End of Menu Loop
-  # .
   LBL 01
     # Help
     ‘Enter the sides and angle variables onto  ’

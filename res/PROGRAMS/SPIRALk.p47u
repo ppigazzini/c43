@@ -1,21 +1,22 @@
-@ Index:   Revised spiral plot program
-@ Revised spiral program by Jaco Mostert, modified by RAprism and
-@ barrymead.
+@ Index:    Logarithmic spiral plot program
+@ Author:   Jaco Mostert, RAprism, barrymead
+@ Version:  5
+@ Created:  2024-12-27
+@ Modified: 2026-06-06
+@ Source:   https://forum.swissmicros.com/viewtopic.php?p=35422#p35422
+@ Tested:   Draws a logarithmic spiral (defaults scale 0.35, growth 0.1).
+@ Input:    none; I=0 and J=0 take the defaults 0.35 and 0.1
+@ Output:   Spiral on-screen
 @
-@ Author:  Jaco Mostert, RAprism, barrymead
-@ Source:  https://forum.swissmicros.com/viewtopic.php?p=35422#p35422
-@ Tested: draws a logarithmic spiral (defaults scale 0.35, growth 0.1).
-@ input:  none; I=0 and J=0 take the defaults 0.35 and 0.1
-@ output: a logarithmic spiral
+@ REG I: 0 or SCALING FACTOR
+@ REG J: 0 or GROWTH RATE
+@
+@ Complex and do not change to RAD by RAprism
+@
+@ Changed to limit |x| to 150 instead of 234 by barrymead
+@
+@ Press-any-key and negative prevention added by JM
 LBL ‘SPIRALk’
-  # SPIRAL Program update 2026-06-06
-  # REG I: 0 or SCALING FACTOR
-  # REG J: 0 or GROWTH RATE
-  # C47 CODE FOR =>RAD REMOVED UPDATE
-  # COMPLEX AND DO NOT CHANGE TO RAD by RAprism
-  # CHANGED TO LIMIT |x| TO 150 INSTEAD OF 234 by barrymead
-  # PRESS ANY KEY added JM
-  # NEG PREVENTION added JM
   ENTER
   RCL I
   𝑥=? 0.

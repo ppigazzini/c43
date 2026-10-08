@@ -1,10 +1,9 @@
-@ Index:   Gamma function RPN plot demo
-@ Author:  Jaco Mostert
-@ Graph of an RPN function, the gamma-function plot.
-@ Tested: plots the gamma function over [-2, 2] with poles at 0, -1 and -2.
-@ input:  none
-@ output: gamma plot over [-2, 2] with poles at 0, -1, -2
-LBL ‘TST’
+@ Index:  Gamma function RPN plot demo
+@ Author: Jaco Mostert
+@ Tested: XEQ ‘TSTPLOT’
+@ Input:  none
+@ Output: On-screen Γ(𝑥) plot over [-2, 2] with poles at 0, -1, -2
+LBL :TST:
   MVAR ‘x’
   RCL ‘x’
   Γ(𝑥)
@@ -18,7 +17,7 @@ LBL ‘TSTPLOT’
   CF ‘PLbox’
   SF ‘PLx.ax’
   SF ‘PLy.ax’
-  PGMPLT ‘TST’
+  PGMPLT :TST:
   PLTf ‘x’
   OPENM ‘PLFUNC’
   END

@@ -1,9 +1,10 @@
-@ Index:   Solves free-fall time, drives FreeFp
-@ Author:  fm org C47 test program
+@ Index:  Solves free-fall time, drives FreeFp
+@ Author: fm org C47 test program
+@ Tested: Drives FreeFp
+@ Input:  none; loaded together with FreeFp
+@ Output: Solution time
+@
 @ Calling wrapper for FreeFp.p47u; see it for details.
-@ Tested: drives FreeFp, solves time = 5.070303019685519581163707165121980 s.
-@ input:  none; loaded together with FreeFp
-@ output: time = 5.070303019685519581163707165121980 s
 LBL ‘FreFp2’
   0                 ; target height
   STO ‘height’
