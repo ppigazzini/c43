@@ -6,6 +6,9 @@
 #    $ make -f res/PROGRAMS/Makefile
 #    $ make -C res/PROGRAMS
 
+.PHONY: all clean
+.DELETE_ON_ERROR:
+
 HERE := $(abspath $(dir $(lastword $(MAKEFILE_LIST))))
 
 # Prefer a t47 binary in the repository root, but fall back to the PATH.
@@ -15,16 +18,13 @@ P47U := $(wildcard $(HERE)/*.p47u)
 P47  := $(P47U:.p47u=.p47)
 RTF  := $(P47U:.p47u=.rtf)
 
-.PHONY: all clean
-.DELETE_ON_ERROR:
-
 all: $(P47) $(RTF)
+
+clean:
+	rm -f $(P47) $(RTF)
 
 $(HERE)/%.p47: $(HERE)/%.p47u
 	rejig $< -o $@
 
 $(HERE)/%.rtf: $(HERE)/%.p47
 	$(T47) --reset -e "readp $(abspath $<); xportp {$*} $(abspath $@)"
-
-clean:
-	rm -f $(P47) $(RTF)
