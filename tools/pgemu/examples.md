@@ -351,18 +351,13 @@ In both runs the firmware's capture is identical to the `snap` taken after it:
 cmp tools/pgemu/fs/DATA/<date>-<time>00.bmp tools/pgemu/out/after.bmp
 ```
 
-It's possible to SNAP a SHOW page by first assigning SNAP to a primary key.
-
-```
-python3 tools/pgemu/pgemu.py build.dmcp.p4/src/c47-dmcp/C47.pgm \
-    --press '@f; 1; @f; XEQ; S; N; A; P; ENTER; @k 01; @f; 2;
-             355; ENTER; 113; DIV; @f; DOT; wait; snap showpage;
-             hold @k 01 200 down; wait; snap after'
-```
+On a SHOW page EXIT acts on its release, on both keyboards. A short press leaves the page, and a longpress has SNAP at its first stage and NOP at its second, with the
+page drawn again after either.
 
 ```
 python3 tools/pgemu/pgemu.py build.dmcp5/src/c47-dmcp5/R47.pg5 \
-    --press '@k 11; @k 09; @f; XEQ; S; N; A; P; ENTER; @k 02; @f; @k 09;
-             355; ENTER; 113; DIV; @f; DOT; wait; snap showpage;
-             hold @k 02 200 down; wait; snap after'
+    --press '355; ENTER; 113; DIV; @f; DOT; wait; snap showpage;
+             hold EXIT 1000 stage; wait; snap after'
 ```
+
+`stage.bmp` shows SNAP over the first line of the page while EXIT is down. The firmware's capture, `showpage.bmp` and `after.bmp` are the same without the function name overlay.
