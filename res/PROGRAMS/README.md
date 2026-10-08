@@ -6,3 +6,5 @@ root or in the `PATH` to `READP` that P47 byte-coded program into the
 simulator and `XPORTP` it out as the `*.rtf` form.
 
 New examples should follow the style example set by `FactIt.p47u`.
+The same three files are kept for a program in a subdirectory.
+`tvm/` is Duncan's TVM set.
