@@ -1,6 +1,7 @@
 # C47 graph gold-standard test: XEQ 'GRAPHS' on a cleared machine.
 @ replicates the plot gold standards (testSuite graphs_cov.txt, G1..G9) through user programming. Every plot ends in SNAP, ten captures in all.
-@ Thiis file is used internally to compare the SNAP hashes to the pinned gold-standard hashes. The file is replicated here for educational value.
+@ Every plot type is programmed: EQN Draw, PLTf, PLSTAT, SCATR, ASSESS, CENTRL, power ASSESS, HPLOT and HNORM.
+@ This file is used internally to compare the SNAP hashes to the pinned gold-standard hashes. The file is replicated here for educational value.
 
 
 LBL :FX:                  ; f(X) = X^2 - 4, plotted by PLTf below
