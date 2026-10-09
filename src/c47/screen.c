@@ -4813,14 +4813,14 @@ static void displayLRtemporaryInformation(char *prefix1, char *prefix2, char *pr
           //else if(temporaryInformation == TI_SXY) {
           //  if(regist == REGISTER_X) {
           //    strcpy(prefix, "s" STD_SUB_x STD_SUB_y " =");
-          //    prefixWidth = prefixWidthAt(prefix, indent);
+          //    prefixWidth = stringWidth(prefix, &standardFont, true, true) + 1;
           //  }
           //}
 
           //else if(temporaryInformation == TI_COV) {
           //  if(regist == REGISTER_X) {
           //    strcpy(prefix, "s" STD_SUB_m STD_SUB_w " =");
-          //    prefixWidth = prefixWidthAt(prefix, indent);
+          //    prefixWidth = stringWidth(prefix, &standardFont, true, true) + 1;
           //  }
           //}
 
