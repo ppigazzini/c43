@@ -1,5 +1,10 @@
 C47__ManualFont change log:
 
+10. \mflag, \cb, \rb, \cbflag, \rbflag, \rbcmd
+- Added 2 "invented" glyphs, built by hand
+  - undefined check box (U+2680)
+  - undefined radio button (U+2681)
+
 9. LM Math for small greek letters
 - removed small greek letters from CMMI10
 
