@@ -45,7 +45,6 @@ clean: $(GMP_MESON_BUILD)
 	rm -rf c47-windows* c47-macos* c47-linux* c47-dmcp* r47-dmcp*
 	rm -rf build build.sim build.sim.t47 build.dmcp build.dmcp.* build.dmcp5 build.rel build.rel.debug
 	rm -f src/generated/*.c src/generated/constantPointers.h src/generated/softmenuCatalogs.h
-	rm -rf PROGRAMS/ALLPGMS
 	rm -f src_files_stamp testPgms_stamp
 
 build.sim:
