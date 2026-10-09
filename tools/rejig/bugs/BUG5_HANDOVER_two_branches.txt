@@ -68,7 +68,7 @@ Roots 2, 3, 4 and 5 to 34 digits; the integrals match the named controls; the pl
 case; the derivatives read 6, 27, 108 and 405. VARMNU 01 opened the menu and the program ran on, where the
 base build exited 139.
 
-Shipped listings that use these commands: GRAPHS.txt has PGMPLT 01 and INTDEMO.txt has PGMPLT ->01 and
+Shipped listings that use these commands: GRAPHS.p47u has PGMPLT 01 and INTDEMO.p47u has PGMPLT ->01 and
 PGMINT ->R01, all three broken today. TSTPLOT.rtf and AN0022 func.txt use global names and were never
 affected. No shipped listing gives SOLVE, the integral or PLT f a label: in a program those take a variable.
 
