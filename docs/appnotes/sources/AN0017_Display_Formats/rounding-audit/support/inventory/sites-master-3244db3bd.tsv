@@ -1,0 +1,233 @@
+file	line	function	construct	mode	source
+c47/saveRestoreCalcState.c	1288	doSave	roundingMode		sprintf(tmpString, "roundingMode\n%"               PRIu8  "\n",     roundingMode);                 save(tmpString, strlen(tmpString));
+c47/saveRestoreCalcState.c	1288	doSave	roundingMode		sprintf(tmpString, "roundingMode\n%"               PRIu8  "\n",     roundingMode);                 save(tmpString, strlen(tmpString));
+c47/saveRestoreCalcState.c	2819	stringToInt64	roundingMode		else if(strcmp(aimBuffer, "roundingMode"                ) == 0) { roundingMode               = toUint8(tmpString);  }
+c47/saveRestoreCalcState.c	2819	stringToInt64	roundingMode		else if(strcmp(aimBuffer, "roundingMode"                ) == 0) { roundingMode               = toUint8(tmpString);  }
+c47/display.c	457	real34ToDisplayString2	decRound	DEC_ROUND_DOWN	realToIntegralValue(&x, &tmpIp, DEC_ROUND_DOWN, &c); // tmpIp = Integer Part log base1024 of Real34, e.g. 1
+c47/display.c	1811	angle34ToDisplayString2	decRound	DEC_ROUND_DOWN	realToIntegralValue(&angleDms, &degrees, DEC_ROUND_DOWN, &ctxtReal39);
+c47/display.c	1816	angle34ToDisplayString2	decRound	DEC_ROUND_DOWN	realToIntegralValue(&angleDms, &minutes, DEC_ROUND_DOWN, &ctxtReal39);
+c47/display.c	1821	angle34ToDisplayString2	decRound	DEC_ROUND_DOWN	realToIntegralValue(&angleDms, &seconds, DEC_ROUND_DOWN, &ctxtReal39);
+c47/display.c	1827	angle34ToDisplayString2	decRound	DEC_ROUND_HALF_UP	realToIntegralValue(&angleDms, &angleDms, DEC_ROUND_HALF_UP, &ctxtReal39);
+c47/display.c	2782	dateToDisplayString	decRound	DEC_ROUND_DOWN	real34ToIntegralValue(&yy, &yy, DEC_ROUND_DOWN);
+c47/display.c	2860	timeToDisplayString	decRound	DEC_ROUND_DOWN	realToIntegralValue(&h, &h, DEC_ROUND_DOWN, &ctxtReal39);
+c47/display.c	2880	timeToDisplayString	decRound	DEC_ROUND_DOWN	realToIntegralValue(&real, &real, DEC_ROUND_DOWN, &ctxtReal39);
+c47/display.c	2891	timeToDisplayString	decRound	DEC_ROUND_HALF_UP	realToIntegralValue(&real, &real, timeDisplayFormatDigits == 0 ? DEC_ROUND_HALF_UP : DEC_ROUND_DOWN, &ctxtReal39);
+c47/display.c	2891	timeToDisplayString	decRound	DEC_ROUND_DOWN	realToIntegralValue(&real, &real, timeDisplayFormatDigits == 0 ? DEC_ROUND_HALF_UP : DEC_ROUND_DOWN, &ctxtReal39);
+c47/display.c	2902	timeToDisplayString	decRound	DEC_ROUND_DOWN	realToIntegralValue(&real, &s, DEC_ROUND_DOWN, &ctxtReal39);
+c47/display.c	2906	timeToDisplayString	decRound	DEC_ROUND_DOWN	realToIntegralValue(&m, &m, DEC_ROUND_DOWN, &ctxtReal39);
+c47/display.c	2928	timeToDisplayString	decRound	DEC_ROUND_DOWN	convertRealToLongInteger(&h, hli, DEC_ROUND_DOWN);
+c47/display.c	2985	timeToDisplayString	decRound	DEC_ROUND_DOWN	realToIntegralValue(&real, &value, DEC_ROUND_DOWN, &ctxtReal39);
+c47/timer.c	438	inputHelper	decRound	DEC_ROUND_DOWN	_realToUInt32(&tmp, DEC_ROUND_DOWN, val, overflow);
+c47/timer.c	445	inputHelper	decRound	DEC_ROUND_HALF_EVEN	_realToUInt32(&tmp, DEC_ROUND_HALF_EVEN, val, overflow);
+c47/timer.c	452	inputHelper	decRound	DEC_ROUND_HALF_EVEN	_realToUInt32(&tmp, DEC_ROUND_HALF_EVEN, val, overflow);
+c47/realType.h	132		decRound	DEC_ROUND_DOWN	#define real34ToInt32(source)                                  decQuadToInt32           (TO_REAL34_T(source), &ctxtReal34, DEC_ROUND_DOWN)
+c47/realType.h	136		decRound	DEC_ROUND_DOWN	#define real34ToUInt32(source)                                 decQuadToUInt32          (TO_REAL34_T(source), &ctxtReal34, DEC_ROUND_DOWN)
+c47/screen.c	2627	createSubstrings	roundingMode		stringCopy(prefix, getRoundModeName(roundingMode, abbreviation));
+c47/screen.c	2629	createSubstrings	roundingMode		stringCopy(prefix + stringByteLength(prefix), getRoundModeName(roundingMode, !abbreviation));
+c47/c47.c	163		roundingMode		uint8_t                roundingMode;
+c47/stringFuncs.c	363	_doXToAlpha	decRound	DEC_ROUND_DOWN	convertReal34ToLongInteger(REGISTER_REAL34_DATA(REGISTER_X), lgInt, DEC_ROUND_DOWN);
+c47/stringFuncs.c	523	fnXToAlphaOld	decRound	DEC_ROUND_DOWN	convertReal34ToLongInteger(REGISTER_REAL34_DATA(REGISTER_X), lgInt, DEC_ROUND_DOWN);
+c47/stringFuncs.c	683	fnAlphaRR	decRound	DEC_ROUND_DOWN	convertRealToLongInteger(&real, lgInt, DEC_ROUND_DOWN);
+c47/stringFuncs.c	767	fnAlphaRL	decRound	DEC_ROUND_DOWN	convertRealToLongInteger(&real, lgInt, DEC_ROUND_DOWN);
+c47/stringFuncs.c	846	fnAlphaSR	decRound	DEC_ROUND_DOWN	convertReal34ToLongInteger(REGISTER_REAL34_DATA(REGISTER_X), lgInt, DEC_ROUND_DOWN);
+c47/stringFuncs.c	926	fnAlphaSL	decRound	DEC_ROUND_DOWN	convertReal34ToLongInteger(REGISTER_REAL34_DATA(REGISTER_X), lgInt, DEC_ROUND_DOWN);
+c47/stringFuncs.c	1033	fn42AlphaRotate	decRound	DEC_ROUND_DOWN	convertReal34ToLongInteger(REGISTER_REAL34_DATA(REGISTER_X), lgInt, DEC_ROUND_DOWN);
+c47/stringFuncs.c	1104	fnAlphaIP	decRound	DEC_ROUND_DOWN	integerPartReal(DEC_ROUND_DOWN);
+c47/typeDefinitions.h	346		roundingMode		uint8_t        roundingMode;                                             //  RM setting
+c47/store.c	405	fnStoreConfig	roundingMode		storeToDtConfigDescriptor(roundingMode);
+c47/recall.c	262	fnRecallConfig	roundingMode		recallFromDtConfigDescriptor(roundingMode);
+c47/recall.c	489	fnRecallIJ	decRound	DEC_ROUND_DOWN	convertReal34ToLongIntegerRegister(REGISTER_REAL34_DATA(REGISTER_I), REGISTER_Y, DEC_ROUND_DOWN);
+c47/recall.c	498	fnRecallIJ	decRound	DEC_ROUND_DOWN	convertReal34ToLongIntegerRegister(REGISTER_REAL34_DATA(REGISTER_J), REGISTER_X, DEC_ROUND_DOWN);
+c47/stats.c	929	fnConvertStatsToHisto	decRound	DEC_ROUND_CEILING	realToIntegralValue(&nb, &nb, DEC_ROUND_CEILING, &ctxtReal39);  //number of bins are defaulted to square root of data points  nb = CEIL (sqrt(SIGMA_N))
+c47/defines.h	2327	regCtoKS	floatRound	floor	#define mod(n, d)                            (((n)%(d) + (d)) % (d))                                         // mod(n, d) = n - d*floor(n/d)  where floor(a) is the biggest integer <= a
+c47/defines.h	2327	regCtoKS	floatRound	floor	#define mod(n, d)                            (((n)%(d) + (d)) % (d))                                         // mod(n, d) = n - d*floor(n/d)  where floor(a) is the biggest integer <= a
+c47/registerValueConversions.c	258	convertReal34ToLongInteger	roundingMode		void convertReal34ToLongInteger(const real34_t *re34, longInteger_t lgInt, enum rounding roundingMode) {
+c47/registerValueConversions.c	263	convertReal34ToLongInteger	roundingMode		real34ToIntegralValue(re34, &real34, roundingMode);
+c47/registerValueConversions.c	287	convertReal34ToLongIntegerRegister	roundingMode		void convertReal34ToLongIntegerRegister(const real34_t *real34, calcRegister_t dest, enum rounding roundingMode) {
+c47/registerValueConversions.c	290	convertReal34ToLongIntegerRegister	roundingMode		convertReal34ToLongInteger(real34, lgInt, roundingMode);
+c47/registerValueConversions.c	298	convertRealToLongInteger	roundingMode		void convertRealToLongInteger(const real_t *re, longInteger_t lgInt, enum rounding roundingMode) {
+c47/registerValueConversions.c	303	convertRealToLongInteger	roundingMode		realToIntegralValue(re, &real, roundingMode, &ctxtReal39);
+c47/registerValueConversions.c	327	convertRealToLongIntegerRegister	roundingMode		void convertRealToLongIntegerRegister(const real_t *real, calcRegister_t dest, enum rounding roundingMode) {
+c47/registerValueConversions.c	332	convertRealToLongIntegerRegister	roundingMode		convertRealToLongInteger(real, lgInt, roundingMode);
+c47/registerValueConversions.c	454	convertReal34RegisterToDateRegister	decRound	DEC_ROUND_DOWN	real34ToIntegralValue(&part2, &part1, DEC_ROUND_DOWN);      // Y D or M
+c47/registerValueConversions.c	459	convertReal34RegisterToDateRegister	decRound	DEC_ROUND_DOWN	real34ToIntegralValue(&part2, &part2, DEC_ROUND_DOWN);      // M or D
+c47/registerValueConversions.c	464	convertReal34RegisterToDateRegister	decRound	DEC_ROUND_DOWN	real34ToIntegralValue(&part3, &part3, DEC_ROUND_DOWN);      // D or Y
+c47/registerValueConversions.c	1235	getRegisterAsShortInt	decRound	DEC_ROUND_DOWN	realToIntegralValue(&rval, &i, DEC_ROUND_DOWN, &ctxtReal39); // After this call, it's guaranteed that i is an integer and i->exponent >= 0
+c47/registerValueConversions.c	1327	getRegisterAsLongIntQuiet	decRound	DEC_ROUND_DOWN	realToIntegralValue(&rval, &rval, DEC_ROUND_DOWN, &ctxtReal39);
+c47/registerValueConversions.c	1330	getRegisterAsLongIntQuiet	decRound	DEC_ROUND_DOWN	convertRealToLongInteger(&rval, val, DEC_ROUND_DOWN);
+c47/conversionAngles.c	525	checkDms34	decRound	DEC_ROUND_DOWN	realToIntegralValue(&angleDms, &degrees, DEC_ROUND_DOWN, &ctxtReal39);
+c47/conversionAngles.c	529	checkDms34	decRound	DEC_ROUND_DOWN	realToIntegralValue(&angleDms, &minutes, DEC_ROUND_DOWN, &ctxtReal39);
+c47/conversionAngles.c	618	real34FromDmsToDeg	decRound	DEC_ROUND_DOWN	realToIntegralValue(&angle, &degrees, DEC_ROUND_DOWN, &ctxtReal39);
+c47/conversionAngles.c	623	real34FromDmsToDeg	decRound	DEC_ROUND_DOWN	realToIntegralValue(&angle, &minutes, DEC_ROUND_DOWN, &ctxtReal39);
+c47/conversionAngles.c	666	real34FromDegToDms	decRound	DEC_ROUND_DOWN	realToIntegralValue(&angle, &degrees, DEC_ROUND_DOWN, &ctxtReal39);
+c47/conversionAngles.c	671	real34FromDegToDms	decRound	DEC_ROUND_DOWN	realToIntegralValue(&angle, &minutes, DEC_ROUND_DOWN, &ctxtReal39);
+c47/saveRestoreBackup.c	340	convertOldMatrixHeaderToNewMatrixHeader	roundingMode		saveStateValue(&roundingMode,                   sizeof(roundingMode),                                        "roundingMode",                   "uint8");
+c47/saveRestoreBackup.c	340	convertOldMatrixHeaderToNewMatrixHeader	roundingMode		saveStateValue(&roundingMode,                   sizeof(roundingMode),                                        "roundingMode",                   "uint8");
+c47/saveRestoreBackup.c	340	convertOldMatrixHeaderToNewMatrixHeader	roundingMode		saveStateValue(&roundingMode,                   sizeof(roundingMode),                                        "roundingMode",                   "uint8");
+c47/saveRestoreBackup.c	1045	convertOldMatrixHeaderToNewMatrixHeader	roundingMode		restoreStateValue(&roundingMode,                   sizeof(roundingMode),                                        "roundingMode",                   "uint8");
+c47/saveRestoreBackup.c	1045	convertOldMatrixHeaderToNewMatrixHeader	roundingMode		restoreStateValue(&roundingMode,                   sizeof(roundingMode),                                        "roundingMode",                   "uint8");
+c47/saveRestoreBackup.c	1045	convertOldMatrixHeaderToNewMatrixHeader	roundingMode		restoreStateValue(&roundingMode,                   sizeof(roundingMode),                                        "roundingMode",                   "uint8");
+c47/realType.c	83	realToInt32C47	decRound	DEC_ROUND_DOWN	value = (int64_t)realToInt(r, magnitudeLimit, DEC_ROUND_DOWN, error);
+c47/realType.c	100	realToUint32C47	decRound	DEC_ROUND_DOWN	return (uint32_t)realToInt(r, magnitudeLimit, DEC_ROUND_DOWN, error);
+c47/softmenus.c	2768	changeSoftKey	roundingMode		stringCopy(showText + stringByteLength(showText), indexOfItems[roundingMode + ITM_RM_HALF_EVEN].itemSoftmenuName);
+c47/config.c	451	Sett	roundingMode		roundingMode = RM_HALF_UP;
+c47/config.c	728	fnGetRoundingMode	roundingMode		fnIntInputLongint(roundingMode);
+c47/config.c	735	fnSetRoundingMode	roundingMode		roundingMode = RM;
+c47/config.c	779	fnSetRoundingModeRegist	decRound	DEC_ROUND_HALF_EVEN	DEC_ROUND_HALF_EVEN,
+c47/config.c	780	fnSetRoundingModeRegist	decRound	DEC_ROUND_HALF_UP	DEC_ROUND_HALF_UP,
+c47/config.c	781	fnSetRoundingModeRegist	decRound	DEC_ROUND_HALF_DOWN	DEC_ROUND_HALF_DOWN,
+c47/config.c	782	fnSetRoundingModeRegist	decRound	DEC_ROUND_UP	DEC_ROUND_UP,
+c47/config.c	783	fnSetRoundingModeRegist	decRound	DEC_ROUND_DOWN	DEC_ROUND_DOWN,
+c47/config.c	784	fnSetRoundingModeRegist	decRound	DEC_ROUND_CEILING	DEC_ROUND_CEILING,
+c47/config.c	785	fnSetRoundingModeRegist	decRound	DEC_ROUND_FLOOR	DEC_ROUND_FLOOR
+c47/config.c	966	fnRoundingMode	roundingMode		roundingMode = RM;
+c47/config.c	967	fnRoundingMode	ctxRound		ctxtReal34.round = roundingModeTable[RM];
+c47/config.c	1636	resetOtherConfigurationStuff	roundingMode		roundingMode = RM_HALF_EVEN;
+c47/config.c	1923	doFnReset	decRound	DEC_ROUND_HALF_EVEN	ctxtReal34.round = DEC_ROUND_HALF_EVEN;
+c47/config.c	1923	doFnReset	ctxRound		ctxtReal34.round = DEC_ROUND_HALF_EVEN;
+c47/c47.h	422		roundingMode		extern uint8_t                roundingMode;
+c47/registers.c	2251	getRegParam	decRound	DEC_ROUND_DOWN	realToIntegralValue(&x, &p, DEC_ROUND_DOWN, &ctxtReal39);
+c47/registers.c	2256	getRegParam	decRound	DEC_ROUND_DOWN	realToIntegralValue(&x, &p, DEC_ROUND_DOWN, &ctxtReal39);
+c47/registers.c	2262	getRegParam	decRound	DEC_ROUND_DOWN	realToIntegralValue(&x, &p, DEC_ROUND_DOWN, &ctxtReal39);
+c47/dateTime.c	44	internalDateToJulianDay	decRound	DEC_ROUND_FLOOR	real34Divide(destination, const34_86400, destination), real34ToIntegralValue(destination, destination, DEC_ROUND_FLOOR);
+c47/dateTime.c	48	julianDayToInternalDate	decRound	DEC_ROUND_FLOOR	real34ToIntegralValue(source, destination, DEC_ROUND_FLOOR);
+c47/dateTime.c	96	isLeapYear	decRound	DEC_ROUND_FLOOR	real34Divide(year, const34_400, &val), real34ToIntegralValue(&val, &val, DEC_ROUND_FLOOR);
+c47/dateTime.c	116	isValidDay	decRound	DEC_ROUND_FLOOR	real34ToIntegralValue(year, &val, DEC_ROUND_FLOOR), real34Subtract(year, &val, &val);
+c47/dateTime.c	126	isValidDay	decRound	DEC_ROUND_FLOOR	real34ToIntegralValue(day, &val, DEC_ROUND_FLOOR), real34Subtract(day, &val, &val);
+c47/dateTime.c	140	isValidDay	decRound	DEC_ROUND_FLOOR	real34ToIntegralValue(month, &val, DEC_ROUND_FLOOR), real34Subtract(month, &val, &val);
+c47/dateTime.c	196	divInt	decRound	DEC_ROUND_DOWN	real34Divide(p, q, &tmp), real34ToIntegralValue(&tmp, r, DEC_ROUND_DOWN);
+c47/dateTime.c	200	divInt2	decRound	DEC_ROUND_FLOOR	real34Divide(p, q, &tmp), real34ToIntegralValue(&tmp, r, DEC_ROUND_FLOOR);
+c47/dateTime.c	351	hmmssToSeconds	decRound	DEC_ROUND_DOWN	real34ToIntegralValue(&time34, &real34, DEC_ROUND_DOWN);
+c47/dateTime.c	357	hmmssToSeconds	decRound	DEC_ROUND_DOWN	real34ToIntegralValue(&time34, &real34, DEC_ROUND_DOWN);
+c47/dateTime.c	455	fnJulianToDateTime	decRound	DEC_ROUND_DOWN	real34ToIntegralValue(REGISTER_REAL34_DATA(REGISTER_X), REGISTER_REAL34_DATA(REGISTER_Y), DEC_ROUND_DOWN);
+c47/dateTime.c	464	fnJulianToDateTime	decRound	DEC_ROUND_HALF_UP	realToIntegralValue(&x, &x, DEC_ROUND_HALF_UP, &ctxtReal39);   // round (3600*24*1000*(FP))
+c47/dateTime.c	464	fnJulianToDateTime	floatRound	round	realToIntegralValue(&x, &x, DEC_ROUND_HALF_UP, &ctxtReal39);   // round (3600*24*1000*(FP))
+c47/dateTime.c	465	fnJulianToDateTime	floatRound	round	realDivide  (&x, const_86400, &x, &ctxtReal39);                // (round (3600*24*1000*(FP))) / (3600*24)
+c47/dateTime.c	512	fnDateToJulian	decRound	DEC_ROUND_FLOOR	convertReal34ToLongIntegerRegister(&jd34, REGISTER_X, DEC_ROUND_FLOOR);
+c47/dateTime.c	533	fnDateTimeToJulian	decRound	DEC_ROUND_DOWN	convertReal34ToLongIntegerRegister(&jd34, REGISTER_Y, DEC_ROUND_DOWN);                      //Y is truncated date in real
+c47/dateTime.c	673	fnYear	decRound	DEC_ROUND_FLOOR	convertReal34ToLongIntegerRegister(&y, REGISTER_X, DEC_ROUND_FLOOR);
+c47/dateTime.c	686	fnMonth	decRound	DEC_ROUND_FLOOR	convertReal34ToLongIntegerRegister(&m, REGISTER_X, DEC_ROUND_FLOOR);
+c47/dateTime.c	699	fnDay	decRound	DEC_ROUND_FLOOR	convertReal34ToLongIntegerRegister(&d, REGISTER_X, DEC_ROUND_FLOOR);
+c47/dateTime.c	732	fnDateTo	decRound	DEC_ROUND_FLOOR	convertReal34ToLongIntegerRegister(&y, getSystemFlag(FLAG_YMD) ? REGISTER_Z :                                        REGISTER_X, DEC_ROUND_FLOOR);
+c47/dateTime.c	733	fnDateTo	decRound	DEC_ROUND_FLOOR	convertReal34ToLongIntegerRegister(&m, getSystemFlag(FLAG_MDY) ? REGISTER_Z :                                        REGISTER_Y, DEC_ROUND_FLOOR);
+c47/dateTime.c	734	fnDateTo	decRound	DEC_ROUND_FLOOR	convertReal34ToLongIntegerRegister(&d, getSystemFlag(FLAG_DMY) ? REGISTER_Z : getSystemFlag(FLAG_MDY) ? REGISTER_Y : REGISTER_X, DEC_ROUND_FLOOR);
+c47/dateTime.c	775	fnToDate	decRound	DEC_ROUND_DOWN	real34ToIntegralValue(REGISTER_REAL34_DATA(r[i]), part[i], DEC_ROUND_DOWN);
+c47/dateTime.c	1029	fnSetTime	decRound	DEC_ROUND_DOWN	real34ToIntegralValue(&time34, &time34, DEC_ROUND_DOWN);
+c47/dateTime.c	1045	fnSetTime	decRound	DEC_ROUND_DOWN	real34ToIntegralValue(&time34, &time34, DEC_ROUND_DOWN);
+c47/ui/matrixEditor.c	346	getRegisterAsInt	decRound	DEC_ROUND_DOWN	convertReal34ToLongInteger(REGISTER_REAL34_DATA(reg), tmp_lgInt, DEC_ROUND_DOWN);
+c47/c47Extensions/radioButtonCatalog.c	425	fnCbIsSet	roundingMode		case RB_RM:  rb_param = roundingMode;
+c47/c47Extensions/radioButtonCatalog.c	608	fnItemShowValue	roundingMode		case ITM_RMODE:     result = roundingMode;                                      break;
+c47/c47Extensions/radioButtonCatalog.c	609	fnItemShowValue	roundingMode		case ITM_SET_RM:    result = roundingMode;                                      break;
+c47/c47Extensions/addons.c	2587	fnRCL	decRound	DEC_ROUND_HALF_UP	real34ToIntegralValue(&real34, &real34, DEC_ROUND_HALF_UP);
+c47/c47Extensions/addons.c	2608	fnRCL	decRound	DEC_ROUND_DOWN	real34ToIntegralValue(&m34, &m34, DEC_ROUND_DOWN);
+c47/c47Extensions/addons.c	2612	fnRCL	decRound	DEC_ROUND_DOWN	real34ToIntegralValue(&h34, &h34, DEC_ROUND_DOWN);
+c47/c47Extensions/addons.c	2735	fnToTime	decRound	DEC_ROUND_DOWN	real34ToIntegralValue(REGISTER_REAL34_DATA(toTimeParamReg[i]), part[i], DEC_ROUND_DOWN);
+c47/c47Extensions/addons.c	3010	checkForAndChange	decRound	DEC_ROUND_HALF_UP	realToIntegralValue(&multipleOfNewConstant, &multipleOfNewConstant_ip, DEC_ROUND_HALF_UP, &ctxtReal_find_multiple_of_irr);
+c47/mathematics/algdep.c	94	latticeReduceStep	floatRound	floor	mpz_mul_2exp(L->t1, L->lam[k][l], 1);                      // q = nint(lam[k][l] / d[l]), by floor((2*lam + d) / (2*d))
+c47/mathematics/idiv.c	183	idivLonIReal	decRound	DEC_ROUND_DOWN	convertRealToLongIntegerRegister(&x, REGISTER_X, DEC_ROUND_DOWN);
+c47/mathematics/idiv.c	210	idivRealLonI	decRound	DEC_ROUND_DOWN	convertRealToLongIntegerRegister(&x, REGISTER_X, DEC_ROUND_DOWN);
+c47/mathematics/idiv.c	264	idivShoIReal	decRound	DEC_ROUND_DOWN	convertRealToLongIntegerRegister(&x, REGISTER_X, DEC_ROUND_DOWN);
+c47/mathematics/idiv.c	291	idivRealShoI	decRound	DEC_ROUND_DOWN	convertRealToLongIntegerRegister(&x, REGISTER_X, DEC_ROUND_DOWN);
+c47/mathematics/idiv.c	320	idivRealReal	decRound	DEC_ROUND_DOWN	convertRealToLongIntegerRegister(&x, REGISTER_X, DEC_ROUND_DOWN);
+c47/mathematics/elliptic.c	628	_ellipticF_2	decRound	DEC_ROUND_DOWN	realToIntegralValue(&phiQuotient, &phiQuotient, DEC_ROUND_DOWN, realContext);
+c47/mathematics/elliptic.c	803	ellipticF	decRound	DEC_ROUND_DOWN	realToIntegralValue(&phiQuotient, &phiQuotient, DEC_ROUND_DOWN, realContext);
+c47/mathematics/elliptic.c	909	ellipticE	decRound	DEC_ROUND_DOWN	realToIntegralValue(&phiQuotient, &phiQuotient, DEC_ROUND_DOWN, realContext);
+c47/mathematics/xthRoot.c	95	cpxXthRoot	decRound	DEC_ROUND_CEILING	realToIntegralValue(&k, &k, DEC_ROUND_CEILING, realContext); // at least 1
+c47/mathematics/gamma.c	83	lnGammaReal	decRound	DEC_ROUND_FLOOR	realToIntegralValue(&xImag, &xImag, DEC_ROUND_FLOOR, &ctxtReal39);
+c47/mathematics/gamma.c	155	complexLnGamma	decRound	DEC_ROUND_HALF_EVEN	realToIntegralValue(&tImag, &tImag, DEC_ROUND_HALF_EVEN, &ctxtReal39);
+c47/mathematics/linpol.c	230	fnLINPOL	decRound	DEC_ROUND_CEILING	real34ToIntegralValue(REGISTER_REAL34_DATA(REGISTER_X), REGISTER_REAL34_DATA(REGISTER_X), DEC_ROUND_CEILING);
+c47/mathematics/log10.c	133	logxyLonI	decRound	DEC_ROUND_HALF_EVEN	convertRealToLongIntegerRegister(&x, REGISTER_X, DEC_ROUND_HALF_EVEN);
+c47/mathematics/bessel.c	416	bessel_recur	decRound	DEC_ROUND_FLOOR	realToIntegralValue(nu, &floor_nu, DEC_ROUND_FLOOR, realContext);
+c47/mathematics/logxy.c	106	logXYLongInt	decRound	DEC_ROUND_DOWN	convertReal34ToLongIntegerRegister(REGISTER_REAL34_DATA(REGISTER_X), REGISTER_X, DEC_ROUND_DOWN);
+c47/mathematics/median.c	37	computePercentileSorted	decRound	DEC_ROUND_DOWN	realToIntegralValue(&t, &d, DEC_ROUND_DOWN, &ctxtReal39);
+c47/mathematics/rdp.c	73	roundToDecimalPlace	roundingMode		realToIntegralValue(destination, destination, roundingModeTable[roundingMode], realContext);
+c47/mathematics/idivr.c	207	idivrLonIReal	decRound	DEC_ROUND_DOWN	realToIntegralValue(&q, &q, DEC_ROUND_DOWN, &ctxtReal39);
+c47/mathematics/idivr.c	208	idivrLonIReal	decRound	DEC_ROUND_DOWN	convertRealToLongIntegerRegister(&q, REGISTER_X, DEC_ROUND_DOWN);
+c47/mathematics/idivr.c	239	idivrRealLonI	decRound	DEC_ROUND_DOWN	realToIntegralValue(&q, &q, DEC_ROUND_DOWN, &ctxtReal39);
+c47/mathematics/idivr.c	240	idivrRealLonI	decRound	DEC_ROUND_DOWN	convertRealToLongIntegerRegister(&q, REGISTER_X, DEC_ROUND_DOWN);
+c47/mathematics/idivr.c	315	idivrShoIReal	decRound	DEC_ROUND_DOWN	realToIntegralValue(&q, &q, DEC_ROUND_DOWN, &ctxtReal39);
+c47/mathematics/idivr.c	316	idivrShoIReal	decRound	DEC_ROUND_DOWN	convertRealToLongIntegerRegister(&q, REGISTER_X, DEC_ROUND_DOWN);
+c47/mathematics/idivr.c	347	idivrRealShoI	decRound	DEC_ROUND_DOWN	realToIntegralValue(&q, &q, DEC_ROUND_DOWN, &ctxtReal39);
+c47/mathematics/idivr.c	348	idivrRealShoI	decRound	DEC_ROUND_DOWN	convertRealToLongIntegerRegister(&q, REGISTER_X, DEC_ROUND_DOWN);
+c47/mathematics/idivr.c	381	idivrRealReal	decRound	DEC_ROUND_DOWN	realToIntegralValue(&q, &q, DEC_ROUND_DOWN, &ctxtReal39);
+c47/mathematics/idivr.c	382	idivrRealReal	decRound	DEC_ROUND_DOWN	convertRealToLongIntegerRegister(&q, REGISTER_X, DEC_ROUND_DOWN);
+c47/mathematics/cubeRoot.c	22	curtShoI	decRound	DEC_ROUND_HALF_UP	realToIntegralValue(&x, &nearest, DEC_ROUND_HALF_UP, &ctxtReal39);   // PowerReal() lands a hair under an exact cube
+c47/mathematics/comparisonReals.c	276	real34IsAnInteger	decRound	DEC_ROUND_DOWN	real34ToIntegralValue(x, &y, DEC_ROUND_DOWN);
+c47/mathematics/comparisonReals.c	306	realIsAnInteger	decRound	DEC_ROUND_DOWN	realToIntegralValue(x, y, DEC_ROUND_DOWN, &c);
+c47/mathematics/addition.c	390	addDateReal	roundingMode		real34ToIntegralValue(REGISTER_REAL34_DATA(REGISTER_X), REGISTER_REAL34_DATA(REGISTER_X), roundingModeTable[roundingMode]);
+c47/mathematics/addition.c	415	addRealDate	roundingMode		real34ToIntegralValue(REGISTER_REAL34_DATA(REGISTER_Y), REGISTER_REAL34_DATA(REGISTER_Y), roundingModeTable[roundingMode]);
+c47/mathematics/opmod.c	123	parseReal	decRound	DEC_ROUND_FLOOR	convertRealToLongInteger(&r, longIntVal, DEC_ROUND_FLOOR);
+c47/mathematics/floor.c	11	floorReal	decRound	DEC_ROUND_FLOOR	integerPartReal(DEC_ROUND_FLOOR);
+c47/mathematics/floor.c	15	floorCplx	decRound	DEC_ROUND_FLOOR	integerPartCplx(DEC_ROUND_FLOOR);
+c47/mathematics/wp34s.c	893	WP34S_Atan_table_compute	decRound	DEC_ROUND_HALF_UP	realToIntegralValue(c, c, DEC_ROUND_HALF_UP, realContext);
+c47/mathematics/rsd.c	67	roundToSignificantDigits	roundingMode		realToIntegralValue(destination, destination, roundingModeTable[roundingMode], realContext);
+c47/mathematics/rsd.c	119	senaryDigitToDecimal	decRound	DEC_ROUND_DOWN	realToIntegralValue(&sixtieths, &sixtieths, DEC_ROUND_DOWN, realContext);
+c47/mathematics/rsd.c	122	senaryDigitToDecimal	decRound	DEC_ROUND_DOWN	realToIntegralValue(&sixtieths, &sixtieths, DEC_ROUND_DOWN, realContext);
+c47/mathematics/rsd.c	137	decimalDigitToSenary	decRound	DEC_ROUND_DOWN	realToIntegralValue(&sixtieths, &sixtieths, DEC_ROUND_DOWN, realContext);
+c47/mathematics/rsd.c	140	decimalDigitToSenary	decRound	DEC_ROUND_UP	realToIntegralValue(&sixtieths, &sixtieths, DEC_ROUND_UP, realContext);
+c47/mathematics/zeta.c	32	zeta_calc_complex	decRound	DEC_ROUND_DOWN	realToIntegralValue(&p, &p, DEC_ROUND_DOWN, realContext);
+c47/mathematics/fractionalPart.c	36	fpReal	decRound	DEC_ROUND_DOWN	real34ToIntegralValue(REGISTER_REAL34_DATA(REGISTER_X), &x, DEC_ROUND_DOWN);
+c47/mathematics/prime.c	267	fnNextPrime	decRound	DEC_ROUND_DOWN	convertRealToLongInteger(&x, currentNumber, DEC_ROUND_DOWN);
+c47/mathematics/prime.c	726	_doFnEvPFacts	roundingMode		convertReal34ToLongInteger(&matrix.matrixElements[j], p_li, roundingModeTable[roundingMode]);
+c47/mathematics/prime.c	727	_doFnEvPFacts	roundingMode		convertReal34ToLongInteger(&matrix.matrixElements[cols+j], k_li, roundingModeTable[roundingMode]);
+c47/mathematics/prime.c	1174	fnEulPhi	roundingMode		convertReal34ToLongInteger(&p, p_li, roundingModeTable[roundingMode]);
+c47/mathematics/iteration.c	19	getIterParam	decRound	DEC_ROUND_DOWN	real34ToIntegralValue(REGISTER_REAL34_DATA(regist), fp, DEC_ROUND_DOWN);
+c47/mathematics/iteration.c	24	getIterParam	decRound	DEC_ROUND_DOWN	real34ToIntegralValue(target, target, DEC_ROUND_DOWN);
+c47/mathematics/iteration.c	27	getIterParam	decRound	DEC_ROUND_DOWN	real34ToIntegralValue(step, step, DEC_ROUND_DOWN);
+c47/mathematics/iteration.c	77	incDecAndCompare	decRound	DEC_ROUND_DOWN	real34ToIntegralValue(REGISTER_REAL34_DATA(regist), REGISTER_REAL34_DATA(regist), DEC_ROUND_DOWN);
+c47/mathematics/integerPart.c	45	ipReal	decRound	DEC_ROUND_DOWN	integerPartReal(DEC_ROUND_DOWN);
+c47/mathematics/integerPart.c	49	ipCplx	decRound	DEC_ROUND_DOWN	integerPartCplx(DEC_ROUND_DOWN);
+c47/mathematics/decomp.c	69	decompReal	decRound	DEC_ROUND_HALF_DOWN	convertRealToLongIntegerRegister(const_0, REGISTER_X, DEC_ROUND_HALF_DOWN); // Denominator = 0
+c47/mathematics/decomp.c	70	decompReal	decRound	DEC_ROUND_HALF_DOWN	convertRealToLongIntegerRegister(const_0, REGISTER_Y, DEC_ROUND_HALF_DOWN); // Numerator = 0
+c47/mathematics/decomp.c	73	decompReal	decRound	DEC_ROUND_HALF_DOWN	convertRealToLongIntegerRegister(const_0, REGISTER_X, DEC_ROUND_HALF_DOWN); // Denominator = 0
+c47/mathematics/decomp.c	74	decompReal	decRound	DEC_ROUND_HALF_DOWN	convertRealToLongIntegerRegister(real34IsNegative(&x) ? const__1 : const_1, REGISTER_Y, DEC_ROUND_HALF_DOWN); // Numerator = +/- 1
+c47/mathematics/cpyx.c	37	cyxReal	decRound	DEC_ROUND_HALF_UP	realToIntegralValue(result, result, DEC_ROUND_HALF_UP, realContext);
+c47/mathematics/cpyx.c	80	cyxLong	decRound	DEC_ROUND_HALF_UP	convertRealToLongInteger(&resultReal, result, DEC_ROUND_HALF_UP);
+c47/mathematics/cpyx.c	121	pyxReal	decRound	DEC_ROUND_HALF_UP	realToIntegralValue(result, result, DEC_ROUND_HALF_UP, realContext);
+c47/mathematics/cpyx.c	157	pyxLong	decRound	DEC_ROUND_HALF_UP	convertRealToLongInteger(&resultReal, result, DEC_ROUND_HALF_UP);
+c47/mathematics/round.c	65	roundTime	decRound	DEC_ROUND_DOWN	real34ToIntegralValue(&real34, &real34, DEC_ROUND_DOWN);
+c47/mathematics/round.c	75	roundTime	roundingMode		real34ToIntegralValue(&real34, &real34, roundingModeTable[roundingMode]);
+c47/mathematics/round.c	95	roundDate	roundingMode		real34ToIntegralValue(&real34, &real34, roundingModeTable[roundingMode]);
+c47/mathematics/roundi.c	85	roundiReal	decRound	DEC_ROUND_HALF_UP	convertReal34ToLongIntegerRegister(REGISTER_REAL34_DATA(REGISTER_X), REGISTER_X, DEC_ROUND_HALF_UP);
+c47/mathematics/subtraction.c	350	subDateDate	decRound	DEC_ROUND_DOWN	convertReal34ToLongIntegerRegister(&val, REGISTER_X, DEC_ROUND_DOWN);
+c47/mathematics/subtraction.c	366	subDateReal	roundingMode		real34ToIntegralValue(REGISTER_REAL34_DATA(REGISTER_X), REGISTER_REAL34_DATA(REGISTER_X), roundingModeTable[roundingMode]);
+c47/mathematics/lnbeta.c	90	_lnGammaComplex	decRound	DEC_ROUND_FLOOR	realToIntegralValue(rImag, rImag, DEC_ROUND_FLOOR, realContext);
+c47/mathematics/ceil.c	11	ceilReal	decRound	DEC_ROUND_CEILING	integerPartReal(DEC_ROUND_CEILING);
+c47/mathematics/ceil.c	15	ceilCplx	decRound	DEC_ROUND_CEILING	integerPartCplx(DEC_ROUND_CEILING);
+c47/mathematics/matrix.c	108	getMatrixDims	decRound	DEC_ROUND_DOWN	realToIntegralValue(arg, arg, DEC_ROUND_DOWN, &ctxtReal39);
+c47/mathematics/matrix.c	6348	dropNoise	decRound	DEC_ROUND_HALF_UP	c.round = DEC_ROUND_HALF_UP;
+c47/mathematics/matrix.c	6348	dropNoise	ctxRound		c.round = DEC_ROUND_HALF_UP;
+c47/mathematics/xfn.c	233	decomposeReal	decRound	DEC_ROUND_HALF_UP	cc.round = DEC_ROUND_HALF_UP;
+c47/mathematics/xfn.c	233	decomposeReal	ctxRound		cc.round = DEC_ROUND_HALF_UP;
+c47/mathematics/xfn.c	527	replaceSeparatorWithFigureSpace	decRound	DEC_ROUND_HALF_UP	c.round = DEC_ROUND_HALF_UP;
+c47/mathematics/xfn.c	527	replaceSeparatorWithFigureSpace	ctxRound		c.round = DEC_ROUND_HALF_UP;
+c47/mathematics/xfn.c	547	replaceSeparatorWithFigureSpace	decRound	DEC_ROUND_HALF_UP	c.round = DEC_ROUND_HALF_UP;
+c47/mathematics/xfn.c	547	replaceSeparatorWithFigureSpace	ctxRound		c.round = DEC_ROUND_HALF_UP;
+c47/mathematics/xfn.c	733	replaceSeparatorWithFigureSpace	decRound	DEC_ROUND_HALF_UP	cc.round = DEC_ROUND_HALF_UP;
+c47/mathematics/xfn.c	733	replaceSeparatorWithFigureSpace	ctxRound		cc.round = DEC_ROUND_HALF_UP;
+c47/solver/sumprod.c	105		decRound	DEC_ROUND_DOWN	convertReal34ToLongInteger(&rLoop, iLoop, DEC_ROUND_DOWN);
+c47/solver/tvm.c	1496	amortBalAt_HP12C	decRound	DEC_ROUND_HALF_UP	realToIntegralValue(&pmt_scaled, &pmt_scaled, DEC_ROUND_HALF_UP, &ctxtTvm);
+c47/solver/tvm.c	1510	amortBalAt_HP12C	decRound	DEC_ROUND_HALF_UP	realToIntegralValue(&bal_scaled, &bal_scaled, DEC_ROUND_HALF_UP, &ctxtTvm);
+c47/solver/tvm.c	1574	amortCompute	decRound	DEC_ROUND_HALF_UP	realToIntegralValue(&pmt_scaled, &pmt_scaled, DEC_ROUND_HALF_UP, &ctxtTvm);
+c47/browsers/flagBrowser.c	176		roundingMode		strcat(tmpString + CHARS_PER_LINE * line, getRoundModeName(roundingMode, abbreviation));
+c47/programming/input.c	323	_getKeyArg	decRound	DEC_ROUND_DOWN	real34ToIntegralValue(REGISTER_REAL34_DATA(regist), &arg, DEC_ROUND_DOWN);
+c47/programming/nextStep.c	506	fnCase	decRound	DEC_ROUND_DOWN	real34ToIntegralValue(REGISTER_REAL34_DATA(regist), &arg, DEC_ROUND_DOWN);
+c47/distributions/hyper.c	277		decRound	DEC_ROUND_CEILING	realToIntegralValue(x, &p, DEC_ROUND_CEILING, realContext);
+c47/distributions/hyper.c	290		decRound	DEC_ROUND_FLOOR	realToIntegralValue(x, &p, DEC_ROUND_FLOOR, realContext);
+c47/distributions/hyper.c	304		decRound	DEC_ROUND_FLOOR	realToIntegralValue(&q, res, DEC_ROUND_FLOOR, realContext);
+c47/distributions/chi2.c	20		decRound	DEC_ROUND_FLOOR	realToIntegralValue(reg, &flooredI, DEC_ROUND_FLOOR, &ctxtReal39);
+c47/distributions/geometric.c	131		decRound	DEC_ROUND_CEILING	realToIntegralValue(x, &p, DEC_ROUND_CEILING, realContext);
+c47/distributions/geometric.c	155		decRound	DEC_ROUND_FLOOR	realToIntegralValue(x, &p, DEC_ROUND_FLOOR, realContext);
+c47/distributions/geometric.c	177		decRound	DEC_ROUND_FLOOR	realToIntegralValue(&p, &p, DEC_ROUND_FLOOR, realContext);
+c47/distributions/uniform.c	109	fnUniformL	decRound	DEC_ROUND_FLOOR	realToIntegralValue(&x, &h, DEC_ROUND_FLOOR, &ctxtReal39);
+c47/distributions/uniform.c	133	fnUniformU	decRound	DEC_ROUND_CEILING	realToIntegralValue(&x, &l, DEC_ROUND_CEILING, &ctxtReal39);
+c47/distributions/uniform.c	165	fnUniformI	decRound	DEC_ROUND_FLOOR	realToIntegralValue(&t, &x, DEC_ROUND_FLOOR, &ctxtReal39);
+c47/distributions/negBinom.c	198		decRound	DEC_ROUND_CEILING	realToIntegralValue(x, &p, DEC_ROUND_CEILING, realContext);
+c47/distributions/negBinom.c	214		decRound	DEC_ROUND_FLOOR	realToIntegralValue(x, &p, DEC_ROUND_FLOOR, realContext);
+c47/distributions/binomial.c	203		decRound	DEC_ROUND_CEILING	realToIntegralValue(x, &p, DEC_ROUND_CEILING, realContext);
+c47/distributions/binomial.c	225		decRound	DEC_ROUND_FLOOR	realToIntegralValue(x, &p, DEC_ROUND_FLOOR, realContext);
+c47/distributions/poisson.c	158		decRound	DEC_ROUND_CEILING	realToIntegralValue(x, &p, DEC_ROUND_CEILING, realContext);
+c47/distributions/poisson.c	178		decRound	DEC_ROUND_FLOOR	realToIntegralValue(x, &p, DEC_ROUND_FLOOR, realContext);
+c47/distributions/f.c	382	WP34S_Qf_F	decRound	DEC_ROUND_FLOOR	realToIntegralValue(&p, &q, DEC_ROUND_FLOOR, realContext);
+testSuite/testSuite.c	5040	checkExpectedOutParameter	roundingMode		if(roundingMode != rm) {
+testSuite/testSuite.c	5041	checkExpectedOutParameter	roundingMode		printf("\nRounding mode should be %u but it is %u!\n", rm, roundingMode);
