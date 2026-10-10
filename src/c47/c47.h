@@ -296,6 +296,7 @@
   extern bool_t                 hourGlassIconEnabled;
   extern bool_t                 watchIconEnabled;
   extern bool_t                 printerIconEnabled;
+  extern bool_t                 printerIconRefresh;
   extern bool_t                 serialIOIconEnabled;
   extern bool_t                 shiftF;
   extern bool_t                 shiftG;
@@ -420,6 +421,7 @@
   extern uint8_t                grpGroupingRight;
   extern uint8_t                grpGroupingHex;
   extern uint8_t                grpGroupingBin;
+  extern uint8_t                displayRoundingMode;
   extern uint8_t                roundingMode;
   extern uint8_t                calcMode;
   extern uint8_t                nextChar;

@@ -1,0 +1,64 @@
+--- /Users/jacomostert/c43/_Project_Improvements/_scratch/drm-tests/tree/src/testSuite/testSuite.c	2026-09-23 13:29:36
++++ /Users/jacomostert/c43/_Project_Improvements/_scratch/drm-tests/old/tree/src/testSuite/testSuite.c	2026-09-23 13:30:16
+@@ -39,6 +39,9 @@
+ bool_t caseSetupFailed;
+ // Set when an Out: line has already failed the case, so countUnreportedSetupFailure() does not count that same rejection again when the file or the block ends.
+ bool_t caseSetupReported;
++// Old-firmware comparison only: set by a DRM other than 1 on an In: line, and the Out: line of that case is then not run and not counted.
++bool_t skipCase = false;
++int32_t skippedTests = 0;
+ // The bytes the printer route sent (hal/print_ir.c); every In: line clears them, the PRX= check compares them
+ extern char    printedBytes[4096];
+ extern int32_t printedLength;
+@@ -3751,8 +3754,11 @@
+ 
+   //Setting display rounding mode
+   else if(strcmp(l, "DRM") == 0) {
+-    if(r[0] >= '0' && r[0] <= '6' && r[1] == 0) {
+-      displayRoundingMode = r[0] - '0';
++    if(r[0] == '1' && r[1] == 0) {
++      // the firmware before the rounding modes rounds the display half up, which is DRM 1
++    }
++    else if(r[0] >= '0' && r[0] <= '6' && r[1] == 0) {
++      skipCase = true;
+     }
+     else {
+       printf("\nMalformed display rounding mode setting. The rvalue must be a number from 0 to 6.\n");
+@@ -5145,8 +5151,8 @@
+   //Checking display rounding mode
+   else if(strcmp(l, "DRM") == 0) {
+     if(r[0] >= '0' && r[0] <= '6' && r[1] == 0) {
+-      if(displayRoundingMode != r[0] - '0') {
+-        printf("\nDisplay rounding mode should be %c but it is %u!\n", r[0], displayRoundingMode);
++      if(r[0] != '1') {
++        printf("\nDisplay rounding mode should be %c but the firmware before the rounding modes has only 1!\n", r[0]);
+         abortTest();
+       }
+     }
+@@ -6768,6 +6774,7 @@
+   else if(strncmp(line, "IN: ", 4) == 0) {
+     //printf("%s\n", line);
+     strcpy(lastInParameters, line);
++    skipCase = false;
+     printedLength = 0;
+     printedBytes[0] = 0;
+     inParameters(line + 4);
+@@ -6803,6 +6810,10 @@
+     itemToCall(line + 6);
+   }
+ 
++  else if(strncmp(line, "OUT: ", 5) == 0 && skipCase) {
++    skippedTests++;
++  }
++
+   else if(strncmp(line, "OUT: ", 5) == 0) {
+     //printf("%s\n", line);
+     if(timedFunction && timerOperation) {
+@@ -6970,6 +6981,7 @@
+   printf("* NUMBER OF TESTS %6d           *\n", numTestsTotal);
+   printf("* %6d TEST%c PASSED SUCCESSFULLY *\n", successfulTests, successfulTests == 1 ? ' ' : 'S');
+   printf("* %6d TEST%c FAILED              *\n", failedTests, failedTests == 1 ? ' ' : 'S');
++  printf("* %6d SKIPPED, DRM NOT 1         *\n", skippedTests);
+   printf("************************************\n");
+ 
+   free(listPathDup);

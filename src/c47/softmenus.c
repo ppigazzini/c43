@@ -140,16 +140,21 @@ TO_QSPI const int16_t menu_INFO[]        = { ITM_VERS,                      ITM_
                                              ITM_SET_ADM,                   ITM_SET_ISM,                ITM_SET_REALDF,           ITM_SET_NDEC,          ITM_SET_DMX,                 ITM_SET_42ALPHAX,
                                              ITM_NULL,                      ITM_NULL,                   ITM_NULL,                 ITM_NULL,              ITM_NULL,                    ITM_NULL,
 
-                                             ITM_GET_LPFCT,                 ITM_GET_DPFCT,              ITM_GET_GRAMOD,           ITM_GET_GRFNT,         ITM_NULL,                    ITM_GET_RM,
-                                             ITM_SET_LPFCT,                 ITM_SET_DPFCT,              ITM_SET_GRAMOD,           ITM_SET_GRFNT,         ITM_NULL,                    ITM_SET_RM                    };
+                                             ITM_GET_LPFCT,                 ITM_GET_DPFCT,              ITM_GET_GRAMOD,           ITM_GET_GRFNT,         ITM_GET_DRM,                 ITM_GET_RM,
+                                             ITM_SET_LPFCT,                 ITM_SET_DPFCT,              ITM_SET_GRAMOD,           ITM_SET_GRFNT,         ITM_SET_DRM,                 ITM_SET_RM                    };
 
-TO_QSPI const int16_t menu_RMODE[]       = { ITM_RM_HALF_EVEN,              ITM_RM_HALF_UP,             ITM_RM_HALF_DOWN,         ITM_RM_UP,             ITM_RM_DOWN,                 ITM_RM_FLOOR,
-                                             ITM_NULL,                      ITM_NULL,                   ITM_NULL,                 ITM_NULL,              ITM_NULL,                    ITM_RM_CEILING                };
+TO_QSPI const int16_t menu_RMODE[]       = { ITM_RM_HALF_EVEN,              ITM_RM_HALF_UP,             ITM_RM_HALF_DOWN,         ITM_RM_UP,             ITM_RM_DOWN,                  ITM_RM_FLOOR,
+                                             ITM_NULL,                      ITM_NULL,                   ITM_NULL,                 ITM_NULL,              ITM_NULL,                     ITM_RM_CEILING               };
+
+TO_QSPI const int16_t menu_DRM[]         = { ITM_RM_HALF_EVEN,              ITM_RM_HALF_UP,             ITM_RM_HALF_DOWN,         ITM_RM_UP,             ITM_RM_DOWN,                  ITM_RM_FLOOR,
+                                             ITM_NULL,                      ITM_NULL,                   ITM_NULL,                 ITM_NULL,              ITM_NULL,                     ITM_RM_CEILING               };
+
+TO_QSPI const int16_t menu_RNDMODES[]    = { ITM_DRM,                       ITM_ROUNDMM,                ITM_NULL,                 ITM_NULL,              ITM_NULL,                     ITM_NULL                     };
 
 
 TO_QSPI const int16_t menu_INTS[]        = { ITM_A,                         ITM_B,                      ITM_C,                    ITM_D,                 ITM_E,                       ITM_F,
                                              ITM_IDIV,                      ITM_RMD,                    ITM_MOD,                  ITM_XMOD,              ITM_LINT,                    ITM_LCM,
-                                             ITM_DBLDIV,                    ITM_DBLR,                   ITM_DBLMULT,              ITM_PMOD,              ITM_SINT,                    ITM_GCD                        };
+                                             ITM_DBLDIV,                    ITM_DBLR,                   ITM_DBLMULT,              ITM_PMOD,              ITM_SINT,                    ITM_GCD                       };
 
 
 TO_QSPI const int16_t menu_LOOP[]        = { ITM_DSE,                       ITM_DSZ,                    ITM_DSL,                  ITM_ISE,               ITM_ISZ,                     ITM_ISG,
@@ -264,7 +269,7 @@ TO_QSPI const int16_t menu_MODE[]        = { ITM_DEG,                       ITM_
                                              ITM_NULL,                      ITM_NULL,                   ITM_NULL,                 ITM_NULL,              ITM_NULL,                    ITM_NULL,                                       //JM
 
                                              ITM_SSIZE4,                    ITM_SSIZE8,                 ITM_CB_CPXRES,            ITM_CB_SPCRES,         ITM_RECT,                    ITM_POLAR,
-                                             ITM_INP_DEF_43S,               ITM_INP_DEF_DP,             ITM_INP_DEF_CPXDP,        ITM_INP_DEF_LI,        ITM_ROUNDMM,                 ITM_CFG,
+                                             ITM_INP_DEF_43S,               ITM_INP_DEF_DP,             ITM_INP_DEF_CPXDP,        ITM_INP_DEF_LI,        -MNU_RNDMODES,               ITM_CFG,
                                              ITM_NULL,                      ITM_NULL,                   ITM_NULL,                 ITM_NULL,              ITM_NULL,                    ITM_NULL,
 
                                              ITM_SAFERESET,                 ITM_G_DOUBLETAP,            ITM_SHTIM,                ITM_FGGR,              ITM_FGLNLIM,                 ITM_FGLNFUL,
@@ -276,7 +281,7 @@ TO_QSPI const int16_t menu_PREF[]       = {  ITM_SYSTEM2,                   ITM_
                                              ITM_NULL,                      ITM_NULL,                   ITM_NULL,                 ITM_NULL,              ITM_NULL,                    ITM_NULL,
                                              ITM_NULL,                      ITM_NULL,                   ITM_NULL,                 ITM_NULL,              ITM_NULL,                    ITM_NULL,
 
-                                             ITM_SSIZE4,                    ITM_SSIZE8,                 ITM_CB_CPXRES,            ITM_CB_SPCRES,         ITM_ROUNDMM,                 ITM_CFG,
+                                             ITM_SSIZE4,                    ITM_SSIZE8,                 ITM_CB_CPXRES,            ITM_CB_SPCRES,         -MNU_RNDMODES,               ITM_CFG,
                                              ITM_INP_DEF_43S,               ITM_INP_DEF_DP,             ITM_INP_DEF_CPXDP,        ITM_INP_DEF_LI,        ITM_NULL,                    ITM_NULL,
                                              ITM_NULL,                      ITM_NULL,                   ITM_NULL,                 ITM_NULL,              ITM_NULL,                    ITM_NULL,
 
@@ -1274,6 +1279,8 @@ TO_QSPI const softmenu_t softmenu[] = {
 
 
 /* 216 */  {.menuItem = -MNU_RMODE,         .numItems = sizeof(menu_RMODE         )/sizeof(int16_t), .softkeyItem = menu_RMODE          },       // NOTE !! do not add menus here, add them at the end. The menu numbers are fixed for the Wiki references.
+/* 218 */  {.menuItem = -MNU_DRM,           .numItems = sizeof(menu_DRM           )/sizeof(int16_t), .softkeyItem = menu_DRM            },       // NOTE !! do not add menus here, add them at the end. The menu numbers are fixed for the Wiki references.
+/* 219 */  {.menuItem = -MNU_RNDMODES,      .numItems = sizeof(menu_RNDMODES      )/sizeof(int16_t), .softkeyItem = menu_RNDMODES       },       // NOTE !! do not add menus here, add them at the end. The menu numbers are fixed for the Wiki references.
 
 /* 189 */  {.menuItem =  0,                 .numItems = 0,                                           .softkeyItem = NULL                }
 
@@ -2386,6 +2393,7 @@ showPanelledView(x1, x2, y1, videoMode);
 
 bool_t isFunctionItemAMenu(int16_t item) { //masquarading
   return item == ITM_PLOT_SCATR||
+         item == ITM_DRM       ||
          item == ITM_PLOT_ASSESS||
          item == ITM_HPLOT     ||
          item == ITM_DRAW      ||
@@ -2764,6 +2772,10 @@ static void changeSoftKey(int16_t itemNr, char * itemName, videoMode_t * vm, int
                         break;
       case ITM_GRP_BIN: *showValue = grpGroupingBin;
                         break;
+      case ITM_DRM    : stringCopy(showText + stringByteLength(showText), STD_SPACE_3_PER_EM);
+                        stringCopy(showText + stringByteLength(showText), indexOfItems[displayRoundingMode + ITM_RM_HALF_EVEN].itemSoftmenuName);
+                        *showValue = NOVAL;
+                        break;
       case ITM_ROUNDMM: stringCopy(showText + stringByteLength(showText), STD_SPACE_3_PER_EM);
                         stringCopy(showText + stringByteLength(showText), indexOfItems[roundingMode + ITM_RM_HALF_EVEN].itemSoftmenuName);
                         *showValue = NOVAL;
@@ -3011,46 +3023,58 @@ bool_t savedspace(int16_t itemNr) {  //strike out all SAVED_SPACE items
     #endif // !OPTION_XFN_1000
 
 
-    #if !defined(OPTION_DIST_B)    // cauchy, chi, expo, logis, t, weibull
+    #if !defined(OPTION_DIST_CAUCH)
       case  -MNU_CAUCH   :
       case  ITM_CAUCHP  :
       case  ITM_CAUCH   :
       case  ITM_CAUCHU  :
       case  ITM_CAUCHM1 :
+    #endif // !OPTION_DIST_CAUCH
+    #if !defined(OPTION_DIST_CHI2)
       case  -MNU_CHI2    :
       case  ITM_chi2Px  :
       case  ITM_chi2x   :
       case  ITM_chi2ux  :
       case  ITM_chi2M1  :
+    #endif // !OPTION_DIST_CHI2
+    #if !defined(OPTION_DIST_EXPON)
       case  -MNU_EXPON   :
       case  ITM_EXPONP  :
       case  ITM_EXPON   :
       case  ITM_EXPONU  :
       case  ITM_EXPONM1 :
+    #endif // !OPTION_DIST_EXPON
+    #if !defined(OPTION_DIST_WEIBL)
       case  -MNU_WEIBL   :
       case  ITM_WEIBLP  :
       case  ITM_WEIBL   :
       case  ITM_WEIBLU  :
       case  ITM_WEIBLM1 :
+    #endif // !OPTION_DIST_WEIBL
+    #if !defined(OPTION_DIST_LOGIS)
       case  -MNU_LOGIS   :
       case  ITM_LOGISP  :
       case  ITM_LOGIS   :
       case  ITM_LOGISU  :
       case  ITM_LOGISM1 :
+    #endif // !OPTION_DIST_LOGIS
+    #if !defined(OPTION_DIST_T)
       case  -MNU_T       :
       case  ITM_TPX     :
       case  ITM_TX      :
       case  ITM_TUX     :
       case  ITM_TM1P    :
-    #endif // !OPTION_DIST_B
+    #endif // !OPTION_DIST_T
 
 
-    #if !defined(OPTION_DIST_D)   // Gev, Pareto, Uniform, Discr Uniform
+    #if !defined(OPTION_DIST_GEV)
       case -MNU_GEV       :
       case ITM_GEVP      :
       case ITM_GEV       :
       case ITM_GEVU      :
       case ITM_GEVM1     :
+    #endif // !OPTION_DIST_GEV
+    #if !defined(OPTION_DIST_PRTO)
       case -MNU_PARETO    :
       case ITM_PARETOP   :
       case ITM_PARETOL   :
@@ -3060,6 +3084,8 @@ bool_t savedspace(int16_t itemNr) {  //strike out all SAVED_SPACE items
       case ITM_PARETO2L  :
       case ITM_PARETO2U  :
       case ITM_PARETO2M1 :
+    #endif // !OPTION_DIST_PRTO
+    #if !defined(OPTION_DIST_UNFM)
       case -MNU_UNIFORM    :
       case ITM_UNIFORMP   :
       case ITM_UNIFORML   :
@@ -3070,9 +3096,9 @@ bool_t savedspace(int16_t itemNr) {  //strike out all SAVED_SPACE items
       case ITM_DISUNIFORML:
       case ITM_DISUNIFORMU:
       case ITM_DISUNIFORMI:
-    #endif // !OPTION_DIST_D
+    #endif // !OPTION_DIST_UNFM
 
-    #if !defined(OPTION_DIST_NORMAL)
+    #if !defined(OPTION_DIST_NORML)
       case -MNU_NORML :
       case ITM_NORMLP :      case ITM_NORML  :      case ITM_NORMLU :      case ITM_NORMLM1:
       case ITM_LGNRMP :      case ITM_LGNRM  :      case ITM_LGNRMU :      case ITM_LGNRMM1:
@@ -3082,9 +3108,9 @@ bool_t savedspace(int16_t itemNr) {  //strike out all SAVED_SPACE items
       case ITM_STDNORMLU :
       case ITM_STDNORMLM1:
       case ITM_ERFC      :   // erfc is the normal CDF in disguise, so it goes with this option
-    #endif // !OPTION_DIST_NORMAL
+    #endif // !OPTION_DIST_NORML
 
-    #if !defined(OPTION_DIST_C)
+    #if !defined(OPTION_DIST_BINOM)
       case -MNU_F: case -MNU_BINOM: case -MNU_HYPER: case -MNU_POISS: case -MNU_GEOM:
       case ITM_FPX:      case ITM_FX:      case ITM_FUX:      case ITM_FM1P:
       case ITM_BINOMP:   case ITM_BINOM:   case ITM_BINOMU:   case ITM_BINOMM1:
@@ -3092,7 +3118,7 @@ bool_t savedspace(int16_t itemNr) {  //strike out all SAVED_SPACE items
       case ITM_HYPERP:   case ITM_HYPER:   case ITM_HYPERU:   case ITM_HYPERM1:
       case ITM_POISSP:   case ITM_POISS:   case ITM_POISSU:   case ITM_POISSM1:
       case ITM_GEOMP:    case ITM_GEOM:    case ITM_GEOMU:    case ITM_GEOMM1 :
-    #endif // !OPTION_DIST_C
+    #endif // !OPTION_DIST_BINOM
 
     case 9999: return true;  break;
     default:   return false; break;
@@ -3695,9 +3721,10 @@ void showSoftmenuCurrentPart(void) {
               default:break;
             }
             int16_t x1, y1, x2, y2;
-            initSoftkeyCoordinates(tmpq, x, 2, &x1, &x2, &y1, &y2);
-            showKey(tmpq, x1, x2, y1, y2, vmNormal, false, true, NOVAL, NOVAL, tmpp);
-            diagonalsOnTop(x1, x2, y1, y2, vmNormal);
+            if(initSoftkeyCoordinates(tmpq, x, 2, &x1, &x2, &y1, &y2)) {
+              showKey(tmpq, x1, x2, y1, y2, vmNormal, false, true, NOVAL, NOVAL, tmpp);
+              diagonalsOnTop(x1, x2, y1, y2, vmNormal);
+            }
           }
 
           fnStrikeOutIfNotCoded(item%10000, x, y-currentFirstItem/6);
