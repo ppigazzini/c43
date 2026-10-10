@@ -1385,7 +1385,7 @@ continueWithOldDetections:
       case 98+65536: // Ctrl b
         CTRL_State = 0;
         printf("key pressed: CTRL+b X register image to disk\n");
-        fnSNAPX(NOPARAM);
+        fnSNAPXBold(NOPARAM);
         break;
 
       default:;
