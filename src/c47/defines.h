@@ -162,7 +162,24 @@
   #define DMCP_PACKAGE4_NOOPT    //aggressive removals to pass gitlab pipeline CI release compiles
   #endif
 
-//Flash table
+
+// jacomostert@Mac c43 % ./distS
+// 📦 Building dist_dmcp...
+// flash    679088    720896     41808
+// 📦 Building dist_dmcp5...
+// flash   1150416   1441792    291376
+// 📦 Building dist_dmcp5r47...
+// flash   1152104   1441792    289688
+// 📦 Building dist_dmcpr47...
+// flash    679448    720896     41448
+// 📦 Building dist_dmcp...package 1
+// flash    718016    720896      2880
+// 📦 Building dist_dmcp...package 2
+// flash    719816    720896      1080
+// 📦 Building dist_dmcp...package 3
+// flash    719952    720896       944
+
+// Flash table
 // Package 1: Free flash: 2880
 // Package 2: Free flash: 1080
 // Package 3: Free flash: 944
