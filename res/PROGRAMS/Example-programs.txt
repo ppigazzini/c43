@@ -6,6 +6,7 @@ Program   Author                                                                
 47DEFLT   Jaco Mostert                                                                                         Restore default settings after HP35fun
 AN23ALL   Jaco Mostert                                                                                   1.2   Elliptic integral and function examples
 ATEXTing  Jaco Mostert                                                                                         ATEXT text-placement demonstration
+BMI       Barry Mead                                                                                     1     Body Mass Index for a given Height and Weight
 Bairsto   Enrico Bellincioni, corrections Lance Locklear, entered Jaco Mostert, fm org C47 test program        Polynomial roots by Bairstow's method
 Binet1    Jaco Mostert                                                                                   1.0   Original Binet graphing program
 BinetV4   Jaco Mostert                                                                                   4     Binet function plot, version 4
@@ -23,11 +24,15 @@ HNSKEW    Jaco Mostert                                                          
 HP35fun   Jaco Mostert and Robbert Jan van Meenen                                                        2     Fun HP35 mode replacement
 IBessI    Hewlett-Packard, Walter Bonin                                                                  0.29  Integrand cos(x·sin t) for integration
 INTDEMO   Jaco Mostert                                                                                         Accompanying program for Appnote 0022
+JABB      pyjam                                                                                          1     [Game] The Hunt for the Jabberwocky
+Lander    stuart_fort                                                                                    1     Lander.R47
 MANSLV2   Jaco Mostert                                                                                   2     Manual Newton/secant solve to 1000 digits
 NQueens   Calcman54, modified                                                                                  N-queens solver
 OpAmp     Warren Young                                                                                         Op-amp helper suite
+PAYCALC   nickapos                                                                                             Salary calculator for Scottish tax bands, 2026 tax year
 POL       Jaco Mostert                                                                                         Non-linear best fit
 PP        Jaco Mostert                                                                                         Real-axis crossing of a complex segment from Y to X
+ROMANv2   arkanda                                                                                        2     Roman numerals conversion
 SETT      Jaco Mostert                                                                                         Bundled engineering settings
 SPIRALk   Jaco Mostert, RAprism, barrymead                                                               5     Logarithmic spiral plot program
 STRUCT    Jaco Mostert, Didier Lachieze                                                                        Structured programming demo: IF, WHILE, FOR
