@@ -263,7 +263,7 @@ void fnVecToEqn(uint16_t unusedButMandatoryParameter) {
   real34Matrix_t x;
   real34_t absC;
   uint16_t rows, cols;
-  uint32_t m, lead, j, k, len, termLen;
+  uint32_t m, lead, j, k, len, termLen, termGlyphs, glyphs = 0;
   char term[80], *p = tmpString;
   bool_t firstTerm = true, negative, unitCoef;
 
@@ -338,15 +338,17 @@ void fnVecToEqn(uint16_t unusedButMandatoryParameter) {
     }
     *t = 0;
     termLen = (uint32_t)(t - term);
-    if((uint32_t)(p - tmpString) + termLen >= AIM_BUFFER_LENGTH) {       // the text is headed for the equation buffer: what cannot fit there is refused whole
+    termGlyphs = (uint32_t)stringGlyphLength(term);
+    if(glyphs + termGlyphs > MAX_NUMBER_OF_GLYPHS_IN_STRING) {           // the equation text is a string like any other: refuse past the glyph maximum, before the byte buffer or the block count can overflow
       displayCalcErrorMessage(ERROR_STRING_WOULD_BE_TOO_LONG, ERR_REGISTER_LINE);
       #if (EXTRA_INFO_ON_CALC_ERROR == 1)
-        moreInfoOnError("In function fnVecToEqn:", "the polynomial text does not fit the equation buffer", NULL, NULL);
+        moreInfoOnError("In function fnVecToEqn:", "the polynomial text exceeds the string glyph maximum", NULL, NULL);
       #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
       return;
     }
     xcopy(p, term, termLen + 1);
     p += termLen;
+    glyphs += termGlyphs;
     firstTerm = false;
   }
   if(firstTerm) {                                                        // every coefficient is zero: the zero polynomial still renders
