@@ -1212,7 +1212,9 @@ void fnAlphaIP(uint16_t regist) {
 
     addition[getRegisterDataType(REGISTER_X)][getRegisterDataType(REGISTER_Y)]();
 
-    copySourceRegisterToDestRegister(REGISTER_X, regist);
+    if(lastErrorCode == ERROR_NONE) {                  // the append may overflow the string limit; leave the destination untouched when it does
+      copySourceRegisterToDestRegister(REGISTER_X, regist);
+    }
   }
 
   // restore, X, Y and L
