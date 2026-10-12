@@ -475,9 +475,8 @@ TO_QSPI static const numStr NumMsg[] = { { "^0" }, { "^1" }, { "^2" }, { "^3" },
         if(tam.alpha){
           insertAlphaCharacter(item, &alphaCursor);
         }
-        else if(stringByteLength(aimBuffer) + (item == ITM_poly_SIGN ? 24 : stringByteLength(indexOfItems[item].itemSoftmenuName)) >= AIM_BUFFER_LENGTH) { /// TODO this error should never happen but who knows!
-          sprintf(errorMessage, "In function addItemToBuffer:the AIM input buffer is full! %d bytes for now", AIM_BUFFER_LENGTH);
-          displayBugScreen(errorMessage);
+        else if(stringByteLength(aimBuffer) + (item == ITM_poly_SIGN ? 24 : stringByteLength(indexOfItems[item].itemSoftmenuName)) >= (calcMode == CM_EIM ? MAX_EQUATION_BYTE_LENGTH : AIM_BUFFER_LENGTH)) {  // full: equation store is 255 blocks, alpha is the buffer; refuse the character so the text survives and ENTER still stores it
+          displayCalcErrorMessage(ERROR_INPUT_TOO_LONG, ERR_REGISTER_LINE);
         }
         else if(calcMode == CM_EIM) {
           const char *addChar0 = item == ITM_EEXCHR               ? "E" :                      //PRODUCT_SIGN "10^" :
@@ -645,6 +644,9 @@ TO_QSPI static const numStr NumMsg[] = { { "^0" }, { "^1" }, { "^2" }, { "^3" },
           #else // !TEXT_MULTILINE_EDIT
             xcopy(aimBuffer + stringByteLength(aimBuffer), indexOfItems[item].itemSoftmenuName, stringByteLength(indexOfItems[item].itemSoftmenuName) + 1);
           #endif // TEXT_MULTILINE_EDIT
+        }
+        else {
+          displayCalcErrorMessage(ERROR_INPUT_TOO_LONG, ERR_REGISTER_LINE);  // the text fills the editable width: refuse with feedback rather than dropping the key silently
         }
       }
 

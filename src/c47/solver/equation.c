@@ -214,7 +214,18 @@ void fnEqCalc(uint16_t unusedButMandatoryParameter) {
 
 
 void setEquation(uint16_t equationId, const char *equationString) {
-  uint32_t newSizeInBlocks = TO_BLOCKS(stringByteLength(equationString) + 1);
+  uint32_t byteLen = stringByteLength(equationString);
+  if(byteLen >= MAX_EQUATION_BYTE_LENGTH) {                                    // a crafted state file may be longer: cut on a glyph boundary so the 8-bit block count cannot wrap
+    byteLen = 0;
+    while(equationString[byteLen] != 0) {
+      uint32_t step = (equationString[byteLen] & 0x80) ? 2 : 1;
+      if(byteLen + step > MAX_EQUATION_BYTE_LENGTH - 1) {
+        break;
+      }
+      byteLen += step;
+    }
+  }
+  uint32_t newSizeInBlocks = TO_BLOCKS(byteLen + 1);
   uint8_t *newPtr;
   if(allFormulae[equationId].sizeInBlocks == 0) {
     newPtr = allocC47Blocks(newSizeInBlocks);
@@ -233,7 +244,8 @@ void setEquation(uint16_t equationId, const char *equationString) {
     return;
   }
   allFormulae[equationId].sizeInBlocks = newSizeInBlocks;
-  xcopy(TO_PCMEMPTR(allFormulae[equationId].pointerToFormulaData), equationString, stringByteLength(equationString) + 1);
+  xcopy(newPtr, equationString, byteLen);
+  newPtr[byteLen] = 0;
 }
 
 void deleteEquation(uint16_t equationId) {
@@ -263,7 +275,7 @@ void fnVecToEqn(uint16_t unusedButMandatoryParameter) {
   real34Matrix_t x;
   real34_t absC;
   uint16_t rows, cols;
-  uint32_t m, lead, j, k, len, termLen, termGlyphs, glyphs = 0;
+  uint32_t m, lead, j, k, len, termLen;
   char term[80], *p = tmpString;
   bool_t firstTerm = true, negative, unitCoef;
 
@@ -338,17 +350,15 @@ void fnVecToEqn(uint16_t unusedButMandatoryParameter) {
     }
     *t = 0;
     termLen = (uint32_t)(t - term);
-    termGlyphs = (uint32_t)stringGlyphLength(term);
-    if(glyphs + termGlyphs > MAX_NUMBER_OF_GLYPHS_IN_STRING) {           // the equation text is a string like any other: refuse past the glyph maximum, before the byte buffer or the block count can overflow
+    if((uint32_t)(p - tmpString) + termLen >= MAX_EQUATION_BYTE_LENGTH) { // headed for the 255-block equation store: what cannot fit is refused whole
       displayCalcErrorMessage(ERROR_STRING_WOULD_BE_TOO_LONG, ERR_REGISTER_LINE);
       #if (EXTRA_INFO_ON_CALC_ERROR == 1)
-        moreInfoOnError("In function fnVecToEqn:", "the polynomial text exceeds the string glyph maximum", NULL, NULL);
+        moreInfoOnError("In function fnVecToEqn:", "the polynomial text does not fit the equation buffer", NULL, NULL);
       #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
       return;
     }
     xcopy(p, term, termLen + 1);
     p += termLen;
-    glyphs += termGlyphs;
     firstTerm = false;
   }
   if(firstTerm) {                                                        // every coefficient is zero: the zero polynomial still renders
