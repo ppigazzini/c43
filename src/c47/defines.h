@@ -2158,8 +2158,6 @@ static inline uint8_t regCtoKS(const int16_t regC) {
 #define PGM_RUNNING                                1
 #define PGM_WAITING                                2
 #define PGM_PAUSED                                 3
-#define PGM_KEY_PRESSED_WHILE_PAUSED               4
-#define PGM_RESUMING                               5
 #define PGM_SINGLE_STEP                            6
 #define PGM_UNDEFINED                            255
 

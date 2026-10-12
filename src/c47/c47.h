@@ -96,6 +96,7 @@
     #include "hal/audio.h"
     #include "hal/gui.h"
     #include "hal/io.h"
+    #include "hal/keys.h"
     #include "hal/lcd.h"
     #include "hal/print_ir.h"
     #include "integers.h"

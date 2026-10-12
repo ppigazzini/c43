@@ -114,6 +114,12 @@ void lcd_refresh_lines(uint8_t ln, uint8_t cnt){
 }
 
 
+int create_screenshot(int report_error) {
+  fnScreenDump(0);
+  return 0;
+}
+
+
 
 void bitblt24(uint32_t x, uint32_t dx, uint32_t y, uint32_t val, int blt_op, int fill ) {
   if(dx < 1 || dx > 24) {

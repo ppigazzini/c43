@@ -583,6 +583,9 @@ static void executeFunction(const char *data, int16_t item_);
 
   #if defined(PC_BUILD)
     void btnFnPressed(GtkWidget *notUsed, GdkEvent *event, gpointer data) {
+      if(keyQueuedWhileBusy(*((char *)data) - '0' + 37, event, data)) {
+        return;
+      }
       if(event->type == GDK_DOUBLE_BUTTON_PRESS || event->type == GDK_TRIPLE_BUTTON_PRESS) { // return unprocessed for double or triple click
         return;
       }
@@ -616,17 +619,7 @@ static void executeFunction(const char *data, int16_t item_);
       asnKey[0] = ((uint8_t *)data)[0];
       asnKey[1] = 0;
 
-      if(programRunStop == PGM_RUNNING || programRunStop == PGM_PAUSED) {
-        setLastKeyCode((*((char *)data) - '0') + 37);
-      }
-      else {
-        lastKeyCode = 0;
-      }
-
-      if(programRunStop == PGM_PAUSED) {
-        programRunStop = PGM_KEY_PRESSED_WHILE_PAUSED;
-        return;
-      }
+      lastKeyCode = 0;
 
       //Exception, to activate the primary functions of the timer menu, without allowing longpresses and double presses, in order to have quicker activation
       if(!shiftF && /*!shiftG &&*/ currentMenu() == -MNU_TIMERF ){   //do not check for g, to enable the g-line fast response on press when keyboard shortcuts help line is pressed
@@ -818,6 +811,9 @@ endReturnTrue:
 
   #if defined(PC_BUILD)
     void btnFnReleased(GtkWidget *notUsed, GdkEvent *event, gpointer data) {
+      if(keyQueuedWhileBusy(0, event, data)) {
+        return;
+      }
   #endif // PC_BUILD
 
   #if defined(DMCP_BUILD)
@@ -827,18 +823,6 @@ endReturnTrue:
     if(catalog) {
       resetAlphaSelectionBuffer();
     }
-
-    if(programRunStop == PGM_KEY_PRESSED_WHILE_PAUSED) {
-      programRunStop = PGM_RESUMING;
-      screenUpdatingMode &= ~SCRUPD_ONE_TIME_FLAGS;
-      return;
-    }
-    // PC build only: DMCP never reaches btnFnReleased during a run, so this guard is dead code there and is kept out of the hardware image.
-    #if defined(PC_BUILD)
-      if(programRunStop == PGM_RUNNING || programRunStop == PGM_PAUSED) {
-        return;
-      }
-    #endif
 
     if(calcMode != CM_REGISTER_BROWSER && calcMode != CM_FLAG_BROWSER && calcMode != CM_ASN_BROWSER && calcMode != CM_FONT_BROWSER) {
       if(tam.mode == TM_KEY && !tam.keyInputFinished) {
@@ -1830,6 +1814,9 @@ bool_t nimWhenButtonPressed = false;                  //PHM eRPN 2021-07
 
 #if defined(PC_BUILD)
     void btnPressed(GtkWidget *notUsed, GdkEvent *event, gpointer data) {
+      if(keyQueuedWhileBusy((*((char *)data) - '0')*10 + *(((char *)data) + 1) - '0' + 1, event, data)) {
+        return;
+      }
 #endif //PC_BUILD
   #if defined(DMCP_BUILD)
     void btnPressed(void *data) {
@@ -1851,16 +1838,7 @@ bool_t nimWhenButtonPressed = false;                  //PHM eRPN 2021-07
       asnKey[1] = ((uint8_t *)data)[1];
       asnKey[2] = 0;
 
-     if(programRunStop == PGM_RUNNING || programRunStop == PGM_PAUSED) {
-        #if defined(PC_BUILD)
-          setLastKeyCode(keyCode + 1);
-        #elif defined(DMCP_BUILD)
-          lastKeyCode = keyCode;
-        #endif
-      }
-      else {
-        lastKeyCode = 0;
-      }
+      lastKeyCode = 0;
 
       #if defined(PC_BUILD)
         if(event->type == GDK_DOUBLE_BUTTON_PRESS || event->type == GDK_TRIPLE_BUTTON_PRESS) { // return unprocessed for double or triple click
@@ -1890,25 +1868,6 @@ bool_t nimWhenButtonPressed = false;                  //PHM eRPN 2021-07
                     #if defined(VERBOSEKEYS)
                       printf(">>>>Z 1001 btnPressed       data=|%s| data[0]=%u item=%d calcMode=%u\n", (char *)data, ((char *)data)[0], item, calcMode);
                     #endif // VERBOSEKEYS
-        if(programRunStop == PGM_RUNNING || programRunStop == PGM_PAUSED) {
-          if((item == ITM_RS || item == ITM_EXIT1) && !getSystemFlag(FLAG_INTING) && !getSystemFlag(FLAG_SOLVING)) {
-            screenUpdatingMode &= !(SCRUPD_MANUAL_STATUSBAR | SCRUPD_SKIP_STATUSBAR_ONE_TIME);
-            programRunStop = PGM_WAITING;
-            showFunctionNameItem = 0;
-            #if defined(OPTION_IR_PRINTING)
-              #if defined(PC_BUILD) && defined(MONITOR_IRPRINT)
-                printf("**[DL]** STOP program\n");
-                fflush(stdout);
-              #endif //MONITOR_IRPRINT
-              refreshStatusBar();
-              printTrace(ITM_STOP, NOPARAM);   // STOP program
-            #endif //OPTION_IR_PRINTING
-          }
-          else if(programRunStop == PGM_PAUSED) {
-            programRunStop = PGM_KEY_PRESSED_WHILE_PAUSED;
-          }
-          return;
-        }
       #elif defined(DMCP_BUILD)
         if(calcMode == CM_PEM && (item == ITM_SST || item == ITM_BST)) {
           shiftF = f;
@@ -2079,6 +2038,9 @@ bool_t nimWhenButtonPressed = false;                  //PHM eRPN 2021-07
 
   #if defined(PC_BUILD)
     void btnReleased(GtkWidget *notUsed, GdkEvent *event, gpointer data) {
+      if(keyQueuedWhileBusy(0, event, data)) {
+        return;
+      }
                     #if defined(PC_BUILD) && defined(MONITOR_CLRSCR)
                       printf(">>> btnReleased showFunctionNameItem=%i screenUpdatingMode=%d temporaryInformation=%u tam=%i getSystemFlag(FLAG_ALPHA)=%i\n", showFunctionNameItem, screenUpdatingMode, temporaryInformation, tam.mode, getSystemFlag(FLAG_ALPHA));
                     #endif // PC_BUILD &&MONITOR_CLRSCR
@@ -2124,18 +2086,6 @@ bool_t nimWhenButtonPressed = false;                  //PHM eRPN 2021-07
       Shft_timeouts = false;                         //JM SHIFT NEW
       Shft_LongPress_f_g = false;
       JM_auto_longpress_enabled = 0;                 //JM TIMER CLRCLSTK ON LONGPRESS
-
-      if(programRunStop == PGM_KEY_PRESSED_WHILE_PAUSED) {
-        programRunStop = PGM_RESUMING;
-        screenUpdatingMode &= ~SCRUPD_ONE_TIME_FLAGS;
-        return;
-      }
-      // PC build only: DMCP never reaches btnReleased during a run, so this guard is dead code there and is kept out of the hardware image.
-      #if defined(PC_BUILD)
-        if(programRunStop == PGM_RUNNING || programRunStop == PGM_PAUSED) {
-          return;
-        }
-      #endif
 
       if(calcMode == CM_ASN_BROWSER && lastItem == ITM_PERIOD) {
         fnAsnDisplayUSER = true;

@@ -49,7 +49,6 @@ void     btnFnReleased_StateMachine(GtkWidget *unused, gpointer data);
 #endif // PC_BUILD
 
 
-#if defined(DMCP_BUILD)
 #define BUFFER_FAIL     0                                   //vv dr - internal keyBuffer POC
 #define BUFFER_SUCCESS  1
 #define BUFFER_MASK (BUFFER_SIZE-1) // Klammern auf keinen Fall vergessen
@@ -85,6 +84,7 @@ void     clearKeyBuffer       ();
 bool_t   interruptKeyInBuffer ();
 
 
+#if defined(DMCP_BUILD)
 void     btnFnPressed_StateMachine (void *unused, void *data);
 void     btnFnReleased_StateMachine(void *unused, void *data);
 #endif // DMCP_BUILD

@@ -63,7 +63,7 @@ enum {
  * running (or internally paused as part of run-state handling).
  */
 static void waitForEngineReturn(void) {
-  while(programRunStop == PGM_RUNNING || programRunStop == PGM_PAUSED || programRunStop == PGM_KEY_PRESSED_WHILE_PAUSED) {
+  while(programRunStop == PGM_RUNNING || programRunStop == PGM_PAUSED) {
     g_main_context_iteration(g_main_context_default(), TRUE);
   }
 

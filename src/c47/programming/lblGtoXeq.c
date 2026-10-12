@@ -1036,7 +1036,6 @@ void runProgram(bool_t singleStep, uint16_t menuLabel) {
     else {
       break;
     }
-    #if defined(DMCP_BUILD)
       static uint32_t keyPollUptimeSlot = 0; // probe the key buffer when the ~128 ms uptime slot changes: the ~1500-cycle probe is skipped in fast loops for a
       // ~94-cycle uptime read, heavy steps keep per-step R/S response, and long operations self-poll via exitKeyWaiting(); the full 32-bit slot compare costs the
       // same as a one-bit flip test (the M4 barrel shifter folds the >>7 into the compare) and has no alias period: a one-bit test goes blind on any step near an
@@ -1066,7 +1065,6 @@ void runProgram(bool_t singleStep, uint16_t menuLabel) {
           }
         }
       }
-    #endif // DMCP_BUILD
     if(programRunStop != PGM_RUNNING) {
       break;
     }

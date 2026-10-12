@@ -98,6 +98,9 @@ static inline void print_caller(const char *format, ...) {}
   // write cnt lines  starting with line ln regardless update mark
   void lcd_refresh_lines (uint8_t ln, uint8_t cnt);
 
+  // write a capture of the screen, as SNAP does
+  int create_screenshot(int report_error);
+
   void refresh_gui(void);
 
   /**

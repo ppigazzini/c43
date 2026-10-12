@@ -104,6 +104,10 @@ void _lcdSBRefresh(void) {
 void lcd_refresh_lines(uint8_t ln, uint8_t cnt) {
 }
 
+int create_screenshot(int report_error) {
+  return 0;
+}
+
 void refresh_gui(void) {
 }
 

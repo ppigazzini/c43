@@ -1187,7 +1187,7 @@ uint16_t numlockReplacements(uint16_t id, int16_t item, bool_t NL, bool_t FSHIFT
 }
 
 
-#if defined(DMCP_BUILD)                                           //vv dr - internal keyBuffer POC
+//vv dr - internal keyBuffer POC
   //#define JMSHOWCODES_KB0   // top line left    Key value from DM42. Not necessarily pushed to buffer.
   //#define JMSHOWCODES_KB1   // top line middle  Key and  dT value
   //#define JMSHOWCODES_KB2   // main screen      Telltales keys, times, etc.
@@ -1531,7 +1531,7 @@ bool_t interruptKeyInBuffer(void) {
   }
   return false;
 }
-#endif // DMCP_BUILD                                                    //^^
+//^^
 
 
 

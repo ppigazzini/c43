@@ -187,9 +187,11 @@ static int16_t _keyCodeFromGdkKey(uint32_t gdkKey);
     gdk_event_free(press);
     gdk_event_free(release);
 
+    keyScriptDeliveryBegin();
     while(gtk_events_pending()) {
       gtk_main_iteration();
     }
+    keyScriptDeliveryEnd();
     return TRUE;
   }
 

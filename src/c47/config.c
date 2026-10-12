@@ -2235,6 +2235,12 @@ void doFnReset(uint16_t confirmation, bool_t autoSav) {
 
 
 
+#if !defined(DMCP_BUILD)
+  void dmcpResetAutoOff(void) {      // the PC builds have no auto off
+  }
+#endif // !DMCP_BUILD
+
+
 #if defined(DMCP_BUILD)
 
   void dmcpResetAutoOff(void) {

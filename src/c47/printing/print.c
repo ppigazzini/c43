@@ -401,7 +401,6 @@
       printExitPressed = false;
       return true;
     }
-    #if defined(DMCP_BUILD)
       int key = C47PopKeyNoBuffer(!DISPLAY_WAIT_FOR_RELEASE) + 1;
       if(key == 36 || key == 33 ) {  // R/S or EXIT
         key_pop();
@@ -413,10 +412,6 @@
         clearKeyBuffer();
         return(false);
       }
-    #elif defined(PC_BUILD) // !DMCP_BUILD
-      //printf("KeyWaiting keyCode=%u",currentKeyCode);
-      return currentKeyCode == 32; //EXIT1 / EXIT key //Do not us gtk_events_pending() as it triggers for timers too
-    #endif // PC_BUILD
   }
 
   static void setPrinterSBI(bool_t status) {
