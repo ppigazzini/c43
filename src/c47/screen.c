@@ -3862,6 +3862,7 @@ static void displayLRtemporaryInformation(char *prefix1, char *prefix2, char *pr
       else if(temporaryInformation == TI_FINISH && regist == ERR_REGISTER_LINE) { // the message sits at the ERR line, left-aligned, the way a calc error does
         const int16_t errorY = Y_POSITION_OF_REGISTER_X_LINE - REGISTER_LINE_HEIGHT*(ERR_REGISTER_LINE - REGISTER_X) + 6;
         showString(errorMessage, &standardFont, 1, errorY, vmNormal, true, true);
+        // showStringEnhanced(errorMessage, &standardFont, 1, errorY, vmNormal, true, true, 0, 0, 0, 0, true);  // lf: break the line on STD_CR and wrap when the line fills; Note, it works but needs the Y-line to be cleared if used, so not in service right now.
       }
       #endif // FINISH_LOCATION_TI
 
