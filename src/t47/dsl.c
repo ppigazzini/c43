@@ -1310,7 +1310,7 @@ static int snapmenuCmd(Jim_Interp *interp, int argc, Jim_Obj *const *argv) {
  * snapx [<basename>] - Wrap SNAPX, the band above the menu, which is the register X line in the big bold numericFont.  Output file names are exactly as snap writes them.
  */
 static int snapxCmd(Jim_Interp *interp, int argc, Jim_Obj *const *argv) {
-  return snapAnyCmd(argc, argv, fnSNAPX);
+  return snapAnyCmd(argc, argv, fnSNAPXNonBold);
 }
 
 /**

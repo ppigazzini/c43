@@ -189,6 +189,10 @@ TO_QSPI static const char *nameOfWday_pt[8] = {"dia inv" STD_a_ACUTE "lido da se
     cairo_surface_t *imageSurface;
     GtkClipboard *clipboard;
 
+    if(!SNAP_MENUS_OK) {
+      return;
+    }
+
     clipboard = gtk_clipboard_get(GDK_SELECTION_CLIPBOARD);
     gtk_clipboard_clear(clipboard);
     gtk_clipboard_set_text(clipboard, "", 0); //JM FOUND TIP TO PROPERLY CLEAR CLIPBOARD: https://stackoverflow.com/questions/2418487/clear-the-system-clipboard-using-the-gtk-lib-in-c/2419673#2419673
@@ -256,7 +260,7 @@ TO_QSPI static const char *nameOfWday_pt[8] = {"dia inv" STD_a_ACUTE "lido da se
         sprintf(string, "%" PRIu32 "x%" PRIu32, rows, columns);
 
         for(uint32_t i=0; i<rows*columns; i++) {
-          strcat(string, LINEBREAK);
+          strcat(string, CLIPBOARD_LINEBREAK);
           len = strlen(string);
 
           real34Reduce(real34++, &reduced);
@@ -280,7 +284,7 @@ TO_QSPI static const char *nameOfWday_pt[8] = {"dia inv" STD_a_ACUTE "lido da se
         sprintf(string, "%" PRIu32 "x%" PRIu32, rows, columns);
 
         for(uint32_t i=0; i<rows*columns; i++, complex34++) {
-          strcat(string, LINEBREAK);
+          strcat(string, CLIPBOARD_LINEBREAK);
           len = strlen(string);
 
           // Real part
@@ -438,7 +442,7 @@ char letteredRegisterName(calcRegister_t regist) {
       ptr += sprintf(ptr, "%s%c = ", sep, letteredRegisterName(r));
       copyRegisterToClipboardString(r, ptr, false);
       ptr = strchr(ptr, '\0');
-      sep = LINEBREAK;
+      sep = CLIPBOARD_LINEBREAK;
     }
   }
 
@@ -451,7 +455,7 @@ char letteredRegisterName(calcRegister_t regist) {
     gtk_clipboard_clear(clipboard);
     gtk_clipboard_set_text(clipboard, "", 0); //JM FOUND TIP TO PROPERLY CLEAR CLIPBOARD: https://stackoverflow.com/questions/2418487/clear-the-system-clipboard-using-the-gtk-lib-in-c/2419673#2419673
 
-    copyStackRegistersToClipboardString(clipboardString, REGISTER_K);
+    copyStackRegistersToClipboardString(clipboardString, LAST_SPARE_REGISTER);
 
     gtk_clipboard_set_text(clipboard, clipboardString, -1);
   }
@@ -469,14 +473,14 @@ char letteredRegisterName(calcRegister_t regist) {
 
     for(int32_t regist=99; regist>=0; --regist) {
       ptr += strlen(ptr);
-      sprintf(ptr, LINEBREAK "R%02d = ", regist);
+      sprintf(ptr, CLIPBOARD_LINEBREAK "R%02d = ", regist);
       ptr += strlen(ptr);
       copyRegisterToClipboardString(regist, ptr, false);
     }
 
     for(int32_t regist=currentNumberOfLocalRegisters-1; regist>=0; --regist) {
       ptr += strlen(ptr);
-      sprintf(ptr, LINEBREAK "R.%02d = ", regist);
+      sprintf(ptr, CLIPBOARD_LINEBREAK "R.%02d = ", regist);
       ptr += strlen(ptr);
       copyRegisterToClipboardString(FIRST_LOCAL_REGISTER + regist, ptr, false);
     }
@@ -517,7 +521,7 @@ char letteredRegisterName(calcRegister_t regist) {
         ptr += strlen(ptr);
         strcpy(sumName, StatSumNames[sum]);
 
-        sprintf(ptr, LINEBREAK "SR%02d = ", sum);
+        sprintf(ptr, CLIPBOARD_LINEBREAK "SR%02d = ", sum);
         ptr += strlen(ptr);
         stringToUtf8(sumName, (uint8_t *)ptr);
         ptr += strlen(ptr);
@@ -6711,6 +6715,9 @@ static void displayLRtemporaryInformation(char *prefix1, char *prefix2, char *pr
 // PIXEL etc.:    screenHoldsDrawnPixels keeps a CLLCD, PIXEL, POINT or AGRAPH screen blank. snapSkipRefresh keeps the raw screen.
 // testSuite:     TESTSUITE_BUILD freezes the clock across fnSNAP (testClockFrozen) so stored capture hashes hold.
 void fnSNAP(uint16_t unusedButMandatoryParameter) {
+  if(!SNAP_PROPER_OK) {
+    return;
+  }
   #if defined(PC_BUILD)
     printf("fnSNAP!\n");
   #endif // PC_BUILD
@@ -6767,18 +6774,48 @@ void fnSNAP(uint16_t unusedButMandatoryParameter) {
 #if defined(PC_BUILD)
   // SNAPMENU writes the softkey menu band alone, rows 171 to 239, the band fnMenuDump() writes for --dumpMenus1. Everything else is SNAP, the file names included.
   void fnSNAPMENU(uint16_t unusedButMandatoryParameter) {
-    snapRowFirst = Y_POSITION_OF_MENU_TOP;
-    snapRowLast  = SCREEN_HEIGHT - 1;
-    fnSNAP(unusedButMandatoryParameter);
+    if(SNAP_MENUS_OK) {
+      snapRowFirst = Y_POSITION_OF_MENU_TOP;
+      snapRowLast  = SCREEN_HEIGHT - 1;
+      fnSNAP(unusedButMandatoryParameter);
+      printf("Menu snapped.\n");
+    } else {
+      printf("Menu not snapped. Snap not active in this mode.\n");
+    }
   }
 
 
   // SNAPX writes the band above the menu, the register X line in the big bold numericFont, rows 132 to 170. Everything else is SNAP, the file names and the TSV included.
-  void fnSNAPX(uint16_t unusedButMandatoryParameter) {
-    snapRowFirst = Y_POSITION_OF_REGISTER_X_LINE;
-    snapRowLast  = Y_POSITION_OF_MENU_TOP - 1;
-    fnSNAP(unusedButMandatoryParameter);
+  void fnSNAPX(uint16_t new) {
+    if(SNAP_REGISTERS_OK) {
+      bool_t boldWasSet = getSystemFlag(FLAG_BOLD);                                 // X line is the bold numericFont band, so force BOLD for the capture and put the flag back after
+      if(new) {
+        setSystemFlag(FLAG_BOLD);
+        snapRowFirst = Y_POSITION_OF_REGISTER_X_LINE - (getRegisterDataType(REGISTER_X) == dtString ? 0 : 0+3);
+        snapRowLast  = Y_POSITION_OF_MENU_TOP        - (getRegisterDataType(REGISTER_X) == dtString ? 1 : 1+3);
+      } else {
+        snapRowFirst = Y_POSITION_OF_REGISTER_X_LINE;
+        snapRowLast  = Y_POSITION_OF_MENU_TOP - 1;
+      }
+      fnSNAP(new);
+      printf("X snapped.\n");
+      if(!boldWasSet) {
+        clearSystemFlag(FLAG_BOLD);
+        screenUpdatingMode = SCRUPD_AUTO;                                          // force a full repaint, else refreshScreen keeps the skip-stack mode fnSNAP left and the X line stays bold on screen
+        refreshScreen(164);
+      }
+    } else {
+      printf("X not snapped. Snap not active in this mode.\n");
+    }
   }
+
+  void fnSNAPXBold(uint16_t unusedButMandatoryParameter) {
+    fnSNAPX(1); // 1 iis new bold
+  }
+  void fnSNAPXNonBold(uint16_t unusedButMandatoryParameter) {
+    fnSNAPX(0); // 0 iis old non-bold
+  }
+
 #endif // PC_BUILD
 
 
