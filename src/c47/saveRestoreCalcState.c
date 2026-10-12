@@ -1736,6 +1736,15 @@ int64_t stringToInt64(const char *str) {
     else if(strcmp(type, "LonI") == 0) {
       longInteger_t lgInt;
 
+      if((int32_t)strlen(value) - (value[0] == '-' || value[0] == '+' ? 1 : 0) > MAX_LONG_INTEGER_DIGITS) {
+        displayCalcErrorMessage(ERROR_OUT_OF_RANGE, ERR_REGISTER_LINE);
+        #if (EXTRA_INFO_ON_CALC_ERROR == 1)
+          sprintf(errorMessage, "long integer of more than %" PRId32 " digits refused for register %d", MAX_LONG_INTEGER_DIGITS, (int)regist);
+          moreInfoOnError("In function restoreRegister:", errorMessage, NULL, NULL);
+        #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
+        return;
+      }
+
       longIntegerInit(lgInt);
       stringToLongInteger(value, 10, lgInt);
       convertLongIntegerToLongIntegerRegister(lgInt, regist);
