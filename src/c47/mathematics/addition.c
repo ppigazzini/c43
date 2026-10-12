@@ -429,14 +429,13 @@ void addRealDate(void) {
 
 static void _addString(const char *stringToAppend) {
   int16_t len1, len2;
+  int16_t yStrLen = stringByteLength(REGISTER_STRING_DATA(REGISTER_Y));  // captured before displayCalcErrorMessage overwrites tmpString, which stringToAppend points into
+  int16_t xStrLen = stringByteLength(stringToAppend);
 
-  if(stringGlyphLength(REGISTER_STRING_DATA(REGISTER_Y)) + stringGlyphLength(stringToAppend) > MAX_NUMBER_OF_GLYPHS_IN_STRING) {
+  if(yStrLen + xStrLen >= MAX_STRING_BYTE_LENGTH) {
     displayCalcErrorMessage(ERROR_STRING_WOULD_BE_TOO_LONG, ERR_REGISTER_LINE);
     #if (EXTRA_INFO_ON_CALC_ERROR == 1)
-      sprintf(errorMessage, "the resulting string would be %d (Y %d + X %d) characters long. Maximum is %d",
-                                                           stringGlyphLength(REGISTER_STRING_DATA(REGISTER_Y)) + stringGlyphLength(stringToAppend),
-                                                                 stringGlyphLength(REGISTER_STRING_DATA(REGISTER_Y)),
-                                                                        stringGlyphLength(stringToAppend),  MAX_NUMBER_OF_GLYPHS_IN_STRING);
+      sprintf(errorMessage, "the resulting string would be %d (Y %d + X %d) bytes long. Maximum is %d", yStrLen + xStrLen, yStrLen, xStrLen, MAX_STRING_BYTE_LENGTH - 1);
       moreInfoOnError("In function _addString:", errorMessage, NULL, NULL);
     #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
   }

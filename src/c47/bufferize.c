@@ -604,7 +604,7 @@ TO_QSPI static const numStr NumMsg[] = { { "^0" }, { "^1" }, { "^2" }, { "^3" },
             }
           }
         }
-        else if(stringByteLength(aimBuffer) <= AIM_BUFFER_LENGTH-1 && stringWidthWithLimitC47(aimBuffer, stdNoEnlarge, nocompress, SCREEN_WIDTH * MAXLINES - 16, true, true) < SCREEN_WIDTH * MAXLINES - 16) { //0 means small standard font    //JM
+        else if(stringByteLength(aimBuffer) + stringByteLength(indexOfItems[item].itemSoftmenuName) <= MAX_STRING_BYTE_LENGTH - 1) { // the 1019-byte string limit; the editor scrolls through displayAIMbufferoffset   //JM
           #if defined(TEXT_MULTILINE_EDIT)
             //JMCURSOR vv ADD THE CHARACTER MID-STRING =======================================================
             uint16_t ix = 0;
