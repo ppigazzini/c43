@@ -614,6 +614,7 @@
 #define EXTRA_INFO_ON_CALC_ERROR         1 // Print extra information on the console about an error
 #define MMHG_PA_133_3224                 1 // mmHg to Pa conversion coefficient is 133.3224 and not 133.322387415
 #define MAX_LONG_INTEGER_SIZE_IN_BITS    3328 // 1001 decimal digits: 3328 ≃ log2(10^1001)
+#define MAX_LONG_INTEGER_DIGITS          ((int32_t)(0.301029995663 * MAX_LONG_INTEGER_SIZE_IN_BITS)) // 1001: decimal digits a long integer takes from a data file or the DSL nim
 #define MAX_FACTORIAL                    450  // Auto conversion to Real for > 450
 #define SHORT_INTEGER_SIZE_IN_BLOCKS     2 // 2 blocks = 8 bytes = 64 bits
 #define SHORT_INTEGER_SIZE_IN_BYTES      8 // 8 bytes = 64 bits
