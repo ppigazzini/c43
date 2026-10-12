@@ -2164,7 +2164,7 @@ static inline uint8_t regCtoKS(const int16_t regC) {
 #define SIGMA_YMIN   (statisticalSumsPointer + SUM_YMIN  ) // could be a real34. No, this must be old. SIGMA_** is a Real.
 #define SIGMA_YMAX   (statisticalSumsPointer + SUM_YMAX  ) // could be a real34. No, this must be old. SIGMA_** is a Real.
 
-#define MAX_NUMBER_OF_GLYPHS_IN_STRING           508 //WP=196: Change to 512 less 3, Also change error message 33, and AIM_BUFFER_LENGTH, and MAXLINES
+#define MAX_STRING_BYTE_LENGTH                  1020 // a string register's byte limit: 1019 bytes stored plus a terminator, which the editor buffer and the equation store both take
 #define NUMBER_OF_GLYPH_ROWS                     291 //Used in the font browser application
 
 #define YY_OFF                                     2 // 2 is off and gets transferred to bit 15 (32768 + YY)
