@@ -72,5 +72,39 @@
    */
   void     keyScriptDeliveryBegin(void);
   void     keyScriptDeliveryEnd  (void);
+
+  /**
+   * True while the calculator is processing: a key event that arrives now goes to the key buffer.
+   */
+  bool_t   keyCalculatorBusy        (void);
+
+  /**
+   * True while keys still wait in the buffer for the calculator to be idle: an event that arrives now goes behind them.
+   */
+  bool_t   keyEventBehindWaitingKeys(void);
+
+  /**
+   * Pushes a press or a release of a calculator key.
+   *
+   * \param[in] data   the key string of btnPressed, "00" to "36", or of btnFnPressed, "1" to "6"
+   * \param[in] press  true for a press, false for a release
+   * \param[in] button mouse button: 1 plain, 2 with the f shift, 3 with the g shift
+   */
+  void     keyPushKey               (const char *data, bool_t press, uint8_t button);
+
+  /**
+   * Pushes a press and a release of a calculator key, as a click gives them.
+   */
+  void     keyPushClick             (const char *data, uint8_t button);
+
+  /**
+   * Pushes a PC keyboard event, which has no key code: keyPressed or keyReleased takes it once the calculator is idle.
+   */
+  void     keyPushPcEvent           (const GdkEventKey *event, bool_t press);
+
+  /**
+   * Processes the keys in the buffer now, unless the calculator is busy.
+   */
+  void     keyDispatchNow           (void);
 #endif // !DMCP_BUILD
 #endif // !KEYS_H

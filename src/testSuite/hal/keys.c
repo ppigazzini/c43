@@ -51,3 +51,29 @@ void sys_timer_disable(int timer_ix) {
 bool_t keyQueuedWhileBusy(int key, const GdkEvent *event, const char *data) {
   return false;
 }
+
+void keyScriptDeliveryBegin(void) {
+}
+
+void keyScriptDeliveryEnd(void) {
+}
+
+bool_t keyCalculatorBusy(void) {
+  return false;
+}
+
+bool_t keyEventBehindWaitingKeys(void) {
+  return false;
+}
+
+void keyPushKey(const char *data, bool_t press, uint8_t button) {
+}
+
+void keyPushClick(const char *data, uint8_t button) {
+}
+
+void keyPushPcEvent(const GdkEventKey *event, bool_t press) {
+}
+
+void keyDispatchNow(void) {
+}

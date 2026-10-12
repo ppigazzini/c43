@@ -192,6 +192,7 @@ static int16_t _keyCodeFromGdkKey(uint32_t gdkKey);
       gtk_main_iteration();
     }
     keyScriptDeliveryEnd();
+    keyDispatchNow();                     // an event GTK delivered while the key was processed waits in the key buffer; the script is the main loop that empties it
     return TRUE;
   }
 
@@ -334,6 +335,32 @@ static int16_t _keyCodeFromGdkKey(uint32_t gdkKey);
   //TO_QSPI const char asciikeysFrom0020[34] = " !\"#$%&\'()*+,-./:;<=>?@[\\]^_{|}~¡";
 
 
+  static bool_t pcKeyBusy = false;    // keyPressedNow or keyReleasedNow runs while the calculator is busy: a click goes to the key buffer and nothing else acts
+
+
+  // Text entry, where a key event that arrives while the calculator is busy waits whole in the key buffer until the calculator is idle
+  static bool_t pcKeyInTextEntry(void) {
+    return calcMode == CM_AIM || calcMode == CM_EIM || calcMode == CM_NIM || calcMode == CM_MIM || calcMode == CM_PEM || tam.mode || tam.alpha || catalog
+           || getSystemFlag(FLAG_ALPHA);
+  }
+
+
+  // Pushes a click of the key item sits on, with the f or g shift it takes there. This is the key a shortcut to a function or a menu gives while the
+  // calculator is busy.
+  static void clickItemWhileBusy(int16_t item) {
+    const calcKey_t *keys = getSystemFlag(FLAG_USER) ? kbd_usr : kbd_std;
+    char data[3];
+    for(int i = 0; i < 37; i++) {
+      const uint8_t button = (keys[i].primary == item ? 1 : keys[i].fShifted == item ? 2 : keys[i].gShifted == item ? 3 : 0);
+      if(button != 0) {
+        snprintf(data, sizeof(data), "%02d", i);
+        keyPushClick(data, button);
+        return;
+      }
+    }
+  }
+
+
 //                                  w, event_keyval,  97,         shortcutProfile == USER_C47,  EXITIFNIM,          tam.mode ,                   "f",         00",                       modes,         CM_NORMAL,                  ITM_SIGMAPLUS
   static bool_t shortCutCommand(GtkWidget *w, int key,      int keyCode, bool_t condition1,            bool_t exitIfInNIM, bool_t disable, char *shift, char *keyForBtnClicked, uint16_t modes, int16_t requiredCalcMode2, int16_t itemForRunFunction) {
     if(key == keyCode && condition1 && !disable) {
@@ -365,6 +392,22 @@ static int16_t _keyCodeFromGdkKey(uint32_t gdkKey);
     }
 
     if(key == keyCode && condition1) {
+      if(pcKeyBusy) {                    // the key the shortcut clicks, or the key its menu or function sits on, goes to the key buffer
+        if(itemForRunFunction < 0) {
+          clickItemWhileBusy(itemForRunFunction);
+          return true;
+        }
+        if(((1 << calcMode) & modes) || calcMode == requiredCalcMode2) {
+          if(keyForBtnClicked[0] != '-') {
+            keyPushClick(keyForBtnClicked, shift[0] == 'f' ? 2 : shift[0] == 'g' ? 3 : 1);
+          }
+          else {
+            clickItemWhileBusy(itemForRunFunction);
+          }
+          return true;
+        }
+        return false;
+      }
       printf("       shortCutCommand: \n");
       temporaryInformation = TI_NO_INFO;
 
@@ -447,6 +490,13 @@ static int16_t _keyCodeFromGdkKey(uint32_t gdkKey);
     }
 
     if(key == keyCode && condition1) {
+      if(pcKeyBusy) {                    // the softkey the shortcut clicks goes to the key buffer
+        if((((1 << calcMode) & modes) || calcMode == requiredCalcMode2) && keyForBtnClicked[0] != '-') {
+          keyPushClick(keyForBtnClicked, shift[0] == 'f' ? 2 : shift[0] == 'g' ? 3 : 1);
+          return true;
+        }
+        return false;
+      }
       #if defined(VERBOSEKEYS)
         printf("       shortCutFNCommand: \n");
       #endif //VERBOSEKEYS
@@ -622,7 +672,7 @@ Jacos Mac, Control works
 
 
 
-  gboolean keyReleased(GtkWidget *w, GdkEventKey *event, gpointer data) {     //JM
+  static gboolean keyReleasedNow(GtkWidget *w, GdkEventKey *event, gpointer data) {     //JM
     if(event_keyval == event->keyval + CTRL_State) {
       event_keyval = 99999999;
     }
@@ -651,6 +701,9 @@ Jacos Mac, Control works
       SHIFT_State = 0;
       event_command_shift = 0;
       CTRL_State = 0;
+      if(pcKeyBusy) {
+        goto returnKeyReleasedFalse;
+      }
       shiftF = false;
       shiftG = false;
       refreshStatusBar();
@@ -676,7 +729,7 @@ Jacos Mac, Control works
             else if(((getSystemFlag(FLAG_USER) ? kbd_usr[10].primary : kbd_std[10].primary)) == KEY_fg    ) btnClicked(w, "10");
             else if(((getSystemFlag(FLAG_USER) ? kbd_usr[11].primary : kbd_std[11].primary)) == KEY_fg    ) btnClicked(w, "11");
             else if(((getSystemFlag(FLAG_USER) ? kbd_usr[27].primary : kbd_std[27].primary)) == KEY_fg    ) btnClicked(w, "27");
-            else {
+            else if(!pcKeyBusy) {
               shiftF = !shiftF;
               shiftG = false;
               refreshStatusBar();
@@ -697,7 +750,7 @@ Jacos Mac, Control works
             else if(checkNormal(11, ITM_SHIFTg)) btnClicked(w, "11");
 
             else if((getSystemFlag(FLAG_USER) ? kbd_usr[11].primary : kbd_std[11].primary) == ITM_SHIFTg) btnClicked(w, "11");
-            else {
+            else if(!pcKeyBusy) {
               shiftF = false;
               shiftG = !shiftG;
               refreshStatusBar();
@@ -781,7 +834,25 @@ returnKeyReleasedFalse:
   }
 
 
-  gboolean keyPressed(GtkWidget *w, GdkEventKey *event, gpointer data) {
+  // While the calculator is busy, a PC key event in text entry waits whole in the key buffer, and elsewhere the keys it clicks the way CM_NORMAL clicks
+  // them go there. An event behind keys still waiting goes behind them.
+  gboolean keyReleased(GtkWidget *w, GdkEventKey *event, gpointer data) {
+    const bool_t busy = keyCalculatorBusy();
+    if((busy && pcKeyInTextEntry()) || (!busy && keyEventBehindWaitingKeys())) {
+      keyPushPcEvent(event, false);
+      return FALSE;
+    }
+    if(busy) {
+      pcKeyBusy = true;
+      keyReleasedNow(w, event, data);
+      pcKeyBusy = false;
+      return FALSE;
+    }
+    return keyReleasedNow(w, event, data);
+  }
+
+
+  static gboolean keyPressedNow(GtkWidget *w, GdkEventKey *event, gpointer data) {
     if((event->state & GDK_CONTROL_MASK) && (event->keyval == GDK_KEY_p || event->keyval == GDK_KEY_P)) {
       // Ctrl+P is taken from the event state, not from CTRL_State: the print-out window takes the focus, so a Control press often goes to it and CTRL_State stays 0
       CTRL_State = 0;
@@ -820,6 +891,9 @@ returnKeyReleasedFalse:
       SHIFT_State = 0;
       event_command_shift = 0;
       CTRL_State = 0;
+      if(pcKeyBusy) {
+        goto returnKeyPressedFalse;
+      }
       shiftF = false;
       shiftG = false;
       refreshStatusBar();
@@ -867,7 +941,7 @@ returnKeyReleasedFalse:
           else if(checkNormal(11, ITM_SHIFTg)) btnClicked(w, "11");
           else if(((getSystemFlag(FLAG_USER) ? kbd_usr[11].primary : kbd_std[11].primary) == ITM_SHIFTg )) btnClicked(w, "11");
           else if(((getSystemFlag(FLAG_USER) ? kbd_usr[10].primary : kbd_std[10].primary) == ITM_SHIFTg )) btnClicked(w, "10");
-          else {
+          else if(!pcKeyBusy) {
             shiftF = false;
             shiftG = !shiftG;
             refreshStatusBar();
@@ -1315,6 +1389,10 @@ if(   (CTRL_State != 65536 || allowAltGrKey)
 
 
 continueWithOldDetections:
+    if(pcKeyBusy && CTRL_State != 0) {   // a Ctrl command acts on the screen, a file or the clipboard, and does nothing while the calculator is busy
+      CTRL_State = 0;
+      goto returnKeyPressedFalse;
+    }
 
 
     if(event_keyval == GDK_KEY_colon && tam.mode != 0) {
@@ -1992,6 +2070,23 @@ returnKeyPressedFalse:
   }
 
 
+  // The press twin of keyReleased.
+  gboolean keyPressed(GtkWidget *w, GdkEventKey *event, gpointer data) {
+    const bool_t busy = keyCalculatorBusy();
+    if((busy && pcKeyInTextEntry()) || (!busy && keyEventBehindWaitingKeys())) {
+      keyPushPcEvent(event, true);
+      return FALSE;
+    }
+    if(busy) {
+      pcKeyBusy = true;
+      keyPressedNow(w, event, data);
+      pcKeyBusy = false;
+      return FALSE;
+    }
+    return keyPressedNow(w, event, data);
+  }
+
+
   // Headless twin of scriptInjectGtkKey: no window to receive an event, so the handlers are called direct.
   // keyPressed and keyReleased read keyval and state only; keyReleased clears event_keyval and SHIFT_State.
   gboolean scriptInjectKeyHeadless(uint32_t keyval) {
@@ -2001,6 +2096,7 @@ returnKeyPressedFalse:
 
     keyPressed(NULL, &keyEvent, NULL);
     keyReleased(NULL, &keyEvent, NULL);
+    keyDispatchNow();                     // an event that went behind keys still waiting is processed now; the script is the main loop that empties the buffer
     return TRUE;
   }
 

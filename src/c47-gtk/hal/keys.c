@@ -3,29 +3,33 @@
 
 /**
  * \file hal/keys.c
- * The DMCP key buffer, sleep and delay for the simulator. GTK delivers a key event to btnPressed, btnReleased, btnFnPressed or btnFnReleased. An event
- * GTK dispatches from an iteration of the main loop the calculator code runs, while it is still processing an earlier key, is pushed to the key buffer
- * instead, which is where DMCP leaves a key that arrives during processing.
+ * The DMCP key buffer, sleep and delay for the simulator. GTK delivers a key event to btnPressed, btnReleased, btnFnPressed or btnFnReleased, and a PC
+ * keyboard event to keyPressed or keyReleased. An event GTK dispatches from an iteration of the main loop the calculator code runs, while it is still
+ * processing an earlier key, is pushed to the key buffer instead, which is where DMCP leaves a key that arrives during processing.
  */
 
 #include "c47.h"
+#include "c47-gtk.h"
 
 #define GUI_KEY_BUFFER_SIZE 64
 
 typedef struct {
-  int8_t  key;       // 1 to 43 a press, 0 a release
+  int8_t  key;       // 1 to 43 a press, 0 a release, -1 a PC keyboard event, which has no key code
   int8_t  index;     // 0 to 36 for a key, 0 to 5 for a softkey
   bool_t  softkey;
   uint8_t button;    // mouse button, 2 and 3 select the f and g shifts in btnPressed and btnFnPressed
+  bool_t  press;     // a PC keyboard event: a press or a release of keyval, with the modifier state
+  guint   keyval;
+  guint   state;
 } guiKey_t;
 
 static guiKey_t guiKeys[GUI_KEY_BUFFER_SIZE];
-static uint8_t  guiKeysRead       = 0;
-static uint8_t  guiKeysWrite      = 0;
+static uint8_t  guiKeyCount       = 0;
 static int8_t   lastPushedIndex   = 0;
 static bool_t   lastPushedSoftkey = false;
 static bool_t   pushedKeyDown     = false;
 static guint    dispatchSourceId  = 0;
+static gint     dispatchingDepth  = -1;
 static gint     scriptDelivery    = 0;
 static guint    sysTimerId[4]     = {0, 0, 0, 0};
 static char     keyStrings[37][3];
@@ -37,6 +41,18 @@ uint32_t        calc_state        = 0;
 // comes from an iteration the calculator code runs while it is processing.
 static bool_t calculatorBusy(void) {
   return g_main_depth() > (gint)gtk_main_level() + scriptDelivery;
+}
+
+
+bool_t keyCalculatorBusy(void) {
+  return calculatorBusy();
+}
+
+
+// An event that arrives while keys still wait in the buffer goes behind them, so that the keys are processed in the order they arrived. The key the
+// dispatch hands over is not one of these: it comes at the depth the dispatch runs at.
+bool_t keyEventBehindWaitingKeys(void) {
+  return guiKeyCount > 0 && g_main_depth() != dispatchingDepth;
 }
 
 
@@ -71,60 +87,106 @@ static gboolean setFlag(gpointer flag) {
 }
 
 
-// Processes the keys left in the buffer once the calculator is idle, in the order they arrived, as the DMCP main loop does with its buffer.
+static void removeGuiKey(uint8_t position) {
+  memmove(&guiKeys[position], &guiKeys[position + 1], (guiKeyCount - position - 1) * sizeof(guiKey_t));
+  guiKeyCount--;
+}
+
+
+// The first entry with a key code, a press or a release: the part of the buffer DMCP has. A PC keyboard event stays for the dispatch.
+static int firstKeyCode(void) {
+  for(int i = 0; i < guiKeyCount; i++) {
+    if(guiKeys[i].key >= 0) {
+      return i;
+    }
+  }
+  return -1;
+}
+
+
+static void dispatchGuiKey(const guiKey_t *guiKey) {
+  if(guiKey->key < 0) {
+    GdkEventKey keyEvent;
+    memset(&keyEvent, 0, sizeof(keyEvent));
+    keyEvent.type   = (guiKey->press ? GDK_KEY_PRESS : GDK_KEY_RELEASE);
+    keyEvent.keyval = guiKey->keyval;
+    keyEvent.state  = guiKey->state;
+    if(guiKey->press) {
+      keyPressed(NULL, &keyEvent, NULL);
+    }
+    else {
+      keyReleased(NULL, &keyEvent, NULL);
+    }
+    return;
+  }
+
+  GdkEvent event;
+  memset(&event, 0, sizeof(event));
+  event.button.type   = (guiKey->key > 0 ? GDK_BUTTON_PRESS : GDK_BUTTON_RELEASE);
+  event.button.button = guiKey->button;
+
+  if(guiKey->softkey) {
+    snprintf(softkeyStrings[guiKey->index], sizeof(softkeyStrings[0]), "%c", '1' + guiKey->index);
+    if(guiKey->key > 0) {
+      btnFnPressed(NULL, &event, softkeyStrings[guiKey->index]);
+    }
+    else {
+      btnFnReleased(NULL, &event, softkeyStrings[guiKey->index]);
+    }
+  }
+  else {
+    snprintf(keyStrings[guiKey->index], sizeof(keyStrings[0]), "%02d", guiKey->index);
+    if(guiKey->key > 0) {
+      btnPressed(NULL, &event, keyStrings[guiKey->index]);
+    }
+    else {
+      btnReleased(NULL, &event, keyStrings[guiKey->index]);
+    }
+  }
+}
+
+
+// Processes the buffer in the order the keys arrived, as the DMCP main loop does with its buffer.
+static void drainGuiKeys(void) {
+  const gint outerDepth = dispatchingDepth;
+  dispatchingDepth = g_main_depth();
+  while(guiKeyCount > 0) {
+    const guiKey_t guiKey = guiKeys[0];
+    removeGuiKey(0);
+    dispatchGuiKey(&guiKey);
+  }
+  dispatchingDepth = outerDepth;
+}
+
+
+// Processes the keys left in the buffer once the calculator is idle.
 static gboolean dispatchQueuedKeys(gpointer unusedData) {
   if(calculatorBusy()) {
     return G_SOURCE_CONTINUE;
   }
-
-  while(guiKeysRead != guiKeysWrite) {
-    const guiKey_t guiKey = guiKeys[guiKeysRead];
-    guiKeysRead = (guiKeysRead + 1) % GUI_KEY_BUFFER_SIZE;
-
-    GdkEvent event;
-    memset(&event, 0, sizeof(event));
-    event.button.type   = (guiKey.key > 0 ? GDK_BUTTON_PRESS : GDK_BUTTON_RELEASE);
-    event.button.button = guiKey.button;
-
-    if(guiKey.softkey) {
-      snprintf(softkeyStrings[guiKey.index], sizeof(softkeyStrings[0]), "%c", '1' + guiKey.index);
-      if(guiKey.key > 0) {
-        btnFnPressed(NULL, &event, softkeyStrings[guiKey.index]);
-      }
-      else {
-        btnFnReleased(NULL, &event, softkeyStrings[guiKey.index]);
-      }
-    }
-    else {
-      snprintf(keyStrings[guiKey.index], sizeof(keyStrings[0]), "%02d", guiKey.index);
-      if(guiKey.key > 0) {
-        btnPressed(NULL, &event, keyStrings[guiKey.index]);
-      }
-      else {
-        btnReleased(NULL, &event, keyStrings[guiKey.index]);
-      }
-    }
-  }
-
+  drainGuiKeys();
   dispatchSourceId = 0;
   return G_SOURCE_REMOVE;
 }
 
 
-static bool_t pushGuiKey(int key, int index, bool_t softkey, uint8_t button) {
-  const uint8_t next = (guiKeysWrite + 1) % GUI_KEY_BUFFER_SIZE;
-  if(next == guiKeysRead) {
+void keyDispatchNow(void) {
+  if(calculatorBusy()) {
+    return;
+  }
+  if(dispatchSourceId != 0) {
+    g_source_remove(dispatchSourceId);
+    dispatchSourceId = 0;
+  }
+  drainGuiKeys();
+}
+
+
+static bool_t pushEntry(const guiKey_t *guiKey) {
+  if(guiKeyCount == GUI_KEY_BUFFER_SIZE) {
     return false;
   }
-  guiKeys[guiKeysWrite].key     = key;
-  guiKeys[guiKeysWrite].index   = index;
-  guiKeys[guiKeysWrite].softkey = softkey;
-  guiKeys[guiKeysWrite].button  = button;
-  guiKeysWrite = next;
-  if(key > 0) {
-    lastPushedIndex   = index;
-    lastPushedSoftkey = softkey;
-  }
+  guiKeys[guiKeyCount++] = *guiKey;
   if(dispatchSourceId == 0) {
     dispatchSourceId = g_timeout_add(10, dispatchQueuedKeys, NULL);
   }
@@ -132,19 +194,44 @@ static bool_t pushGuiKey(int key, int index, bool_t softkey, uint8_t button) {
 }
 
 
+static bool_t pushGuiKey(int key, int index, bool_t softkey, uint8_t button) {
+  guiKey_t guiKey;
+  memset(&guiKey, 0, sizeof(guiKey));
+  guiKey.key     = key;
+  guiKey.index   = index;
+  guiKey.softkey = softkey;
+  guiKey.button  = button;
+  if(!pushEntry(&guiKey)) {
+    return false;
+  }
+  if(key > 0) {
+    lastPushedIndex   = index;
+    lastPushedSoftkey = softkey;
+  }
+  return true;
+}
+
+
+// "00" to "36" is a key and "1" to "6" a softkey, the strings btnPressed and btnFnPressed take
+static int keyIndex(const char *data, bool_t *softkey) {
+  *softkey = (data[1] == 0);
+  return *softkey ? data[0] - '1' : (data[0] - '0') * 10 + data[1] - '0';
+}
+
+
 bool_t keyQueuedWhileBusy(int key, const GdkEvent *event, const char *data) {
   if(key == 0) {
     pushedKeyDown = false;
   }
-  if(!calculatorBusy()) {
+  if(!calculatorBusy() && !keyEventBehindWaitingKeys()) {
     return false;
   }
   if(event->type == GDK_DOUBLE_BUTTON_PRESS || event->type == GDK_TRIPLE_BUTTON_PRESS) {   // GTK repeats the press of a double or triple click
     return true;
   }
 
-  const bool_t softkey = (data[1] == 0);
-  const int    index   = softkey ? data[0] - '1' : (data[0] - '0') * 10 + data[1] - '0';
+  bool_t    softkey;
+  const int index = keyIndex(data, &softkey);
   if(pushGuiKey(key, index, softkey, event->button.button) && key > 0) {
     pushedKeyDown = true;
   }
@@ -152,9 +239,35 @@ bool_t keyQueuedWhileBusy(int key, const GdkEvent *event, const char *data) {
 }
 
 
+void keyPushKey(const char *data, bool_t press, uint8_t button) {
+  bool_t    softkey;
+  const int index = keyIndex(data, &softkey);
+  if(pushGuiKey(press ? (softkey ? index + 38 : index + 1) : 0, index, softkey, button)) {
+    pushedKeyDown = press;
+  }
+}
+
+
+void keyPushClick(const char *data, uint8_t button) {
+  keyPushKey(data, true, button);
+  keyPushKey(data, false, button);
+}
+
+
+void keyPushPcEvent(const GdkEventKey *event, bool_t press) {
+  guiKey_t guiKey;
+  memset(&guiKey, 0, sizeof(guiKey));
+  guiKey.key    = -1;
+  guiKey.press  = press;
+  guiKey.keyval = event->keyval;
+  guiKey.state  = event->state;
+  pushEntry(&guiKey);
+}
+
+
 int key_empty(void) {
   dispatchPendingEvents();
-  return guiKeysRead == guiKeysWrite;
+  return firstKeyCode() < 0;
 }
 
 
@@ -170,26 +283,31 @@ int key_push(int k1) {
 
 
 int key_tail(void) {
-  if(guiKeysRead == guiKeysWrite) {
-    return -1;
-  }
-  return guiKeys[guiKeysRead].key;
+  const int position = firstKeyCode();
+  return position < 0 ? -1 : guiKeys[position].key;
 }
 
 
 int key_pop(void) {
   dispatchPendingEvents();
-  if(guiKeysRead == guiKeysWrite) {
+  const int position = firstKeyCode();
+  if(position < 0) {
     return -1;
   }
-  const int key = guiKeys[guiKeysRead].key;
-  guiKeysRead = (guiKeysRead + 1) % GUI_KEY_BUFFER_SIZE;
+  const int key = guiKeys[position].key;
+  removeGuiKey(position);
   return key;
 }
 
 
 void key_pop_all(void) {
-  guiKeysRead = guiKeysWrite;
+  uint8_t kept = 0;
+  for(uint8_t i = 0; i < guiKeyCount; i++) {
+    if(guiKeys[i].key < 0) {
+      guiKeys[kept++] = guiKeys[i];
+    }
+  }
+  guiKeyCount = kept;
 }
 
 

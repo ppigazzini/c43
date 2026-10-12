@@ -19,6 +19,8 @@
   extern GtkWidget *frmCalc;
   gboolean scriptInjectGtkKey(uint32_t keyval);
   gboolean scriptInjectKeyHeadless(uint32_t keyval);
+  gboolean keyPressed(GtkWidget *w, GdkEventKey *event, gpointer data);
+  gboolean keyReleased(GtkWidget *w, GdkEventKey *event, gpointer data);
 
   /**
    * Decodes one byte of the HP 82240 byte stream into the print-out window.

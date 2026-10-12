@@ -881,28 +881,72 @@ static int injectScriptKey(Jim_Interp *interp, const char *keyCode, uint32_t key
 }
 
 /**
+ * The timer callbacks c47-gtk.c installs. A script runs before that and leaves every callback pointer unset, and a key press starts and fires timers.
+ */
+static void configureKeyTimers(void) {
+  static bool_t timersConfigured = false;
+  if(timersConfigured) {
+    return;
+  }
+  fnTimerReset();
+  fnTimerConfig(TO_FG_LONG, refreshFn, TO_FG_LONG);
+  fnTimerConfig(TO_CL_LONG, refreshFn, TO_CL_LONG);
+  fnTimerConfig(TO_FG_TIMR, refreshFn, TO_FG_TIMR);
+  fnTimerConfig(TO_FN_LONG, refreshFn, TO_FN_LONG);
+  fnTimerConfig(TO_FN_EXEC, execFnTimeout, 0);
+  fnTimerConfig(TO_3S_CTFF, shiftCutoff, TO_3S_CTFF);
+  fnTimerConfig(TO_CL_DROP, fnTimerDummy1, TO_CL_DROP);
+  fnTimerConfig(TO_TIMER_APP, execTimerApp, 0);
+  fnTimerConfig(TO_ASM_ACTIVE, refreshFn, TO_ASM_ACTIVE);
+  timersConfigured = true;
+}
+
+/**
+ * @f and @g press the f and the g key of the layout. The C47 has one key for both, pressed once for f and twice for g.
+ */
+static int pressShift(Jim_Interp *interp, bool_t g) {
+  const calcKey_t *keys = getSystemFlag(FLAG_USER) ? kbd_usr : kbd_std;
+  int fgKey = -1;
+  char data[3];
+  for(int i = 0; i < 37; i++) {
+    if(keys[i].primary == (g ? ITM_SHIFTg : ITM_SHIFTf)) {
+      snprintf(data, sizeof(data), "%02d", i);
+      keyPushClick(data, 1);
+      keyDispatchNow();
+      return JIM_OK;
+    }
+    if(keys[i].primary == KEY_fg) {
+      fgKey = i;
+    }
+  }
+  if(fgKey < 0) {
+    Jim_SetResultFormatted(interp, "press: the keyboard has no %s key", g ? "g" : "f");
+    return JIM_ERR;
+  }
+  snprintf(data, sizeof(data), "%02d", fgKey);
+  keyPushClick(data, 1);
+  if(g) {
+    keyPushClick(data, 1);
+  }
+  keyDispatchNow();
+  return JIM_OK;
+}
+
+/**
  * pressOne <keycode> - Fake a Gtk keypress event for a single
  * calculator keyboard key.  At the moment, it only understands
  * events corresponding to ASCII characters, plus a symbolic "ENTER".
  */
 static int pressOne(Jim_Interp *interp, const char *keyCode) {
+  configureKeyTimers();
   if(keyCode[0] == 'F' && keyCode[1] >= '1' && keyCode[1] <= '6' && keyCode[2] == '\0') {
-    btnFnClicked(NULL, (gpointer)(keyCode + 1));
+    keyPushClick(keyCode + 1, 1);
+    keyDispatchNow();
+    fnTimerExec(TO_FN_EXEC);              // the single press waits for a second one; it runs now, as the next key makes it run
     return JIM_OK;
   }
-  if(strcmp(keyCode, "@f") == 0) {
-    shiftF = !shiftF;
-    if(shiftF) {
-      shiftG = false;
-    }
-    return JIM_OK;
-  }
-  if(strcmp(keyCode, "@g") == 0) {
-    shiftG = !shiftG;
-    if(shiftG) {
-      shiftF = false;
-    }
-    return JIM_OK;
+  if(strcmp(keyCode, "@f") == 0 || strcmp(keyCode, "@g") == 0) {
+    return pressShift(interp, keyCode[1] == 'g');
   }
   if(strncmp(keyCode, "@k ", 3) == 0) {
     const char *keyId = keyCode + 3;
@@ -916,7 +960,8 @@ static int pressOne(Jim_Interp *interp, const char *keyCode) {
       Jim_SetResultFormatted(interp, "press: '%s' is out of range (physical keys are 00..36)", keyCode);
       return JIM_ERR;
     }
-    btnClicked(NULL, (gpointer)keyId);
+    keyPushClick(keyId, 1);
+    keyDispatchNow();
     return JIM_OK;
   }
 
@@ -1076,22 +1121,9 @@ static int snapAnyCmd(int argc, Jim_Obj *const *argv, void (*capture)(uint16_t))
  * A basename captures the screen while the key is still down, which is the only way to read the command preview a long press paints.
  */
 static int holdCmd(Jim_Interp *interp, int argc, Jim_Obj *const *argv) {
-  static bool_t timersConfigured = false;
   long ms;
 
-  if(!timersConfigured) {                    // the same list c47-gtk.c installs; a headless run returns before it and leaves every callback pointer unset
-    fnTimerReset();
-    fnTimerConfig(TO_FG_LONG, refreshFn, TO_FG_LONG);
-    fnTimerConfig(TO_CL_LONG, refreshFn, TO_CL_LONG);
-    fnTimerConfig(TO_FG_TIMR, refreshFn, TO_FG_TIMR);
-    fnTimerConfig(TO_FN_LONG, refreshFn, TO_FN_LONG);
-    fnTimerConfig(TO_FN_EXEC, execFnTimeout, 0);
-    fnTimerConfig(TO_3S_CTFF, shiftCutoff, TO_3S_CTFF);
-    fnTimerConfig(TO_CL_DROP, fnTimerDummy1, TO_CL_DROP);
-    fnTimerConfig(TO_TIMER_APP, execTimerApp, 0);
-    fnTimerConfig(TO_ASM_ACTIVE, refreshFn, TO_ASM_ACTIVE);
-    timersConfigured = true;
-  }
+  configureKeyTimers();
 
   if(argc != 3 && argc != 4) {
     Jim_SetResultString(interp, "hold: expected <keycode> <milliseconds> [<basename>]", -1);
@@ -1111,12 +1143,8 @@ static int holdCmd(Jim_Interp *interp, int argc, Jim_Obj *const *argv) {
 
   const char *data = fnKey ? keyCode + 1 : keyCode + 3;
 
-  if(fnKey) {
-    btnFnClickedP(NULL, (gpointer)data);
-  }
-  else {
-    btnClickedP(NULL, (gpointer)data);
-  }
+  keyPushKey(data, true, 1);
+  keyDispatchNow();
 
   for(long elapsed = 0; elapsed < ms; elapsed += 5) {
     usleep(5000);
@@ -1131,11 +1159,10 @@ static int holdCmd(Jim_Interp *interp, int argc, Jim_Obj *const *argv) {
     snapAnyCmd(2, snapArgv, fnSNAP);
   }
 
+  keyPushKey(data, false, 1);
+  keyDispatchNow();
   if(fnKey) {
-    btnFnClickedR(NULL, (gpointer)data);
-  }
-  else {
-    btnClickedR(NULL, (gpointer)data);
+    fnTimerExec(TO_FN_EXEC);              // a release below the first stage leaves the single press waiting for a second one; it runs now
   }
 
   return JIM_OK;

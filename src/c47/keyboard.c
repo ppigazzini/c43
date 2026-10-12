@@ -340,6 +340,10 @@ static void executeFunction(const char *data, int16_t item_);
                     #if defined(VERBOSEKEYS)
                     printf(">>>>Z 0070 btnFnClicked data=|%s| data[0]=%d\n", (char*)data, ((char*)data)[0]);
                     #endif //VERBOSEKEYS
+      if(keyCalculatorBusy() || keyEventBehindWaitingKeys()) {   // the softkey goes to the key buffer, as a click does
+        keyPushClick(data, 1);
+        return;
+      }
       executeFunction(data, 0);
     }
   #endif // PC_BUILD
