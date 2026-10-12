@@ -140,6 +140,11 @@
     inside a body resumes with \cmd{R/S} exactly as it would have done. A reset clears it, as a reset clears
     everything. A state file does not store the table, which is why a load ends every FOR structure.
 
+    The eighteen slots are 180 bytes, 40 on a DM42, and are the part saved in \file{backup.cfg}. The place each
+    open \cmd{FOR} returns to is a step pointer in a second array of 72 bytes, 16 on a DM42, which a load rebuilds
+    as each \cmd{FOR} opens rather than stores. Together they are the 252 bytes, 56 on a DM42, the running FOR
+    table takes.
+
 % ===================================================================================================
 \section{The two local registers a FOR structure takes}
 \label{forlocals}
