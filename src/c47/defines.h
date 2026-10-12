@@ -2359,6 +2359,7 @@ static inline uint8_t regCtoKS(const int16_t regC) {
 #define BYTES_PER_BLOCK                      (1 << BPB)
 #define TO_BLOCKS(n)                         ((((uint32_t)n) + (BYTES_PER_BLOCK - 1)) >> BPB)
 #define TO_BYTES(n)                          (((uint32_t)n) << BPB)
+#define MAX_EQUATION_BYTE_LENGTH             (UINT8_MAX * BYTES_PER_BLOCK) // 1020: a uint8_t block count reaches 255 blocks, terminator included
 
 #define C47_NULL                             65535 // NULL pointer
 #define TO_PCMEMPTR(p)                       ((void *)((p) == C47_NULL ? NULL : ram + (p)))
