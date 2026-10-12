@@ -1652,6 +1652,7 @@ static inline uint8_t regCtoKS(const int16_t regC) {
   #define CLIPBOARD_LINEBREAK                 "\n"                         //JM value-string line break for the clipboard and TSV builders; GTK adds the host CR on paste, so this stays LF-only
 #else // !PC_BUILD
   #define LINEBREAK                           "\n\r"                       //JM
+  #define CLIPBOARD_LINEBREAK                 LINEBREAK                     //JM hardware keeps its existing break at the shared matrix sites; the LF-only clipboard form is PC only
 #endif // PC_BUILD
 
 #define NUMBER_OF_DISPLAY_REAL_CONTEXT_DIGITS     ((displayFormat == DF_ALL || getSystemFlag(FLAG_2TO10)) ? NUMBER_OF_DISPLAY_DIGITS + 1 : displayFormatDigits + 2) //used for time consuming functions, divides, etc.
