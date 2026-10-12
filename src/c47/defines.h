@@ -1668,6 +1668,7 @@ static inline uint8_t regCtoKS(const int16_t regC) {
   #else // Unsupported OS
     #error Only Linux, MacOS, and Windows MINGW64 are supported for now
   #endif // OS
+  #define CLIPBOARD_LINEBREAK                 "\n"                         //JM value-string line break for the clipboard and TSV builders; GTK adds the host CR on paste, so this stays LF-only
 #else // !PC_BUILD
   #define LINEBREAK                           "\n\r"                       //JM
 #endif // PC_BUILD
