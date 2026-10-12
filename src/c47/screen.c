@@ -260,7 +260,7 @@ TO_QSPI static const char *nameOfWday_pt[8] = {"dia inv" STD_a_ACUTE "lido da se
         sprintf(string, "%" PRIu32 "x%" PRIu32, rows, columns);
 
         for(uint32_t i=0; i<rows*columns; i++) {
-          strcat(string, LINEBREAK);
+          strcat(string, CLIPBOARD_LINEBREAK);
           len = strlen(string);
 
           real34Reduce(real34++, &reduced);
@@ -284,7 +284,7 @@ TO_QSPI static const char *nameOfWday_pt[8] = {"dia inv" STD_a_ACUTE "lido da se
         sprintf(string, "%" PRIu32 "x%" PRIu32, rows, columns);
 
         for(uint32_t i=0; i<rows*columns; i++, complex34++) {
-          strcat(string, LINEBREAK);
+          strcat(string, CLIPBOARD_LINEBREAK);
           len = strlen(string);
 
           // Real part
@@ -442,7 +442,7 @@ char letteredRegisterName(calcRegister_t regist) {
       ptr += sprintf(ptr, "%s%c = ", sep, letteredRegisterName(r));
       copyRegisterToClipboardString(r, ptr, false);
       ptr = strchr(ptr, '\0');
-      sep = LINEBREAK;
+      sep = CLIPBOARD_LINEBREAK;
     }
   }
 
@@ -473,14 +473,14 @@ char letteredRegisterName(calcRegister_t regist) {
 
     for(int32_t regist=99; regist>=0; --regist) {
       ptr += strlen(ptr);
-      sprintf(ptr, LINEBREAK "R%02d = ", regist);
+      sprintf(ptr, CLIPBOARD_LINEBREAK "R%02d = ", regist);
       ptr += strlen(ptr);
       copyRegisterToClipboardString(regist, ptr, false);
     }
 
     for(int32_t regist=currentNumberOfLocalRegisters-1; regist>=0; --regist) {
       ptr += strlen(ptr);
-      sprintf(ptr, LINEBREAK "R.%02d = ", regist);
+      sprintf(ptr, CLIPBOARD_LINEBREAK "R.%02d = ", regist);
       ptr += strlen(ptr);
       copyRegisterToClipboardString(FIRST_LOCAL_REGISTER + regist, ptr, false);
     }
@@ -521,7 +521,7 @@ char letteredRegisterName(calcRegister_t regist) {
         ptr += strlen(ptr);
         strcpy(sumName, StatSumNames[sum]);
 
-        sprintf(ptr, LINEBREAK "SR%02d = ", sum);
+        sprintf(ptr, CLIPBOARD_LINEBREAK "SR%02d = ", sum);
         ptr += strlen(ptr);
         stringToUtf8(sumName, (uint8_t *)ptr);
         ptr += strlen(ptr);
