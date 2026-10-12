@@ -425,6 +425,31 @@
     routine has one register again. A \cmd{LocR} below a \cmd{FOR} would change and confuse the count of the running \cmd{FOR}, so \cmd{VALID} does
     not accept a program with a \cmd{LocR} after a \cmd{FOR}.
 
+    \subsection{The running-structure table}
+
+    The calculator has a table of eighteen slots, four on a DM42, one for each \cmd{FOR} running at the moment. A \cmd{FOR} takes the next free slot
+    when it opens. When all eighteen are in use, the next \cmd{FOR} is refused with \msg{Nesting too deep}. The table is shared by every program, so a
+    \cmd{FOR} in a called routine takes one of the same eighteen as the \cmd{FOR} that called it.
+
+    A \cmd{FOR} also uses two local registers while it runs, one for the end value and one for the step, above the registers the routine declared with
+    \cmd{LocR}. \cmd{LocR\#} counts these two, so it returns two more while a \cmd{FOR} runs. The \cmd{NEXT} that ends the structure clears the slot and
+    releases the two registers. A \cmd{FOR} that runs through to its \cmd{NEXT} leaves nothing behind.
+
+    A \cmd{FOR} whose \cmd{NEXT} is never reached stays open, and its slot stays in use. A stop by \cmd{R/S}, an error, and an early \cmd{RTN} in the
+    body all leave it open. The slot stays in use until the routine that opened the \cmd{FOR} returns, or until you press \cmd{CLSTRUC}. A run stopped
+    by \cmd{R/S} continues from where it stopped, with the \cmd{FOR}'s two registers still set and its slot still in use.
+
+    A \cmd{GTO} that jumps out of the body, past the \cmd{NEXT}, leaves the \cmd{FOR} open in the same way. While it is open the counter is still
+    counted, so a second \cmd{FOR} counting in it is refused with \msg{Invalid counter register} and runs nothing. A \cmd{NEXT} reached for a counter
+    with no open \cmd{FOR} stops the program with \msg{NEXT without FOR} on that step.
+
+    A \cmd{RTN} from the main program returns to its first step and releases the main program's local registers, the two a running \cmd{FOR} used among
+    them. The slot itself is cleared at the next \cmd{FOR} or \cmd{NEXT}, not at the \cmd{RTN}.
+
+    \cmd{CLSTRUC} clears all eighteen slots at once and empties the subroutine return stack, so the calculator comes back to the main program. Press it
+    after a stopped or interrupted run has left slots in use and a new \cmd{FOR} is refused. A cleared slot is taken again by the next \cmd{FOR}, so the
+    eighteen is how many \cmd{FOR} structures run at once, not a limit on how many a program may contain.
+
 % ===================================================================================================
 \section{Mixing them}
 \label{mixing}

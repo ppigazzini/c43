@@ -467,7 +467,7 @@
     \begin{itemize}
         \item Every rule of \cmd{FOR} applies, the counter forms, the types, the limits and the messages included.
         \item The comparison at the \cmd{FOR} is the one \cmd{NEXT} makes: past the end value in the direction the step points.
-        \item A start past its end leaves the counter at the start value, the two local registers freed and the row cleared. No \cmd{NEXT} runs, so
+        \item A start past its end leaves the counter at the start value, the two local registers freed and the slot cleared. No \cmd{NEXT} runs, so
               nothing writes the counter.
         \item Every later comparison is the \cmd{NEXT}'s, so a count that runs at all runs the same iterations \cmd{FOR} would.
         \item \cmd{NEXT} closes it and is written no differently.
@@ -479,6 +479,29 @@
     \prog{LBL 'FTOP'\\CL𝑥 STO 01\\5 1 1\\\textbf{FORᵀᴼᴾ} 02\ \ \ \ \ ; The FORᵀᴼᴾ starts with the end value exceeding the start and runs no iteration.\\\ \ 99 STO 01\\\textbf{NEXT} 02\\1 3 1\\\textbf{FORᵀᴼᴾ} 03\ \ \ \ \ ; The FORᵀᴼᴾ runs 1 to 3\\\textbf{NEXT} 03\\RTN}
 
     At \cmd{RTN}, register 01 contains 0, register 02 the start value 5 and register 03 the value 4, one past the end. \cmd{F0} leaves 99, 5 and 3.
+
+    \subsection{The running-structure table}
+    \label{fortable}
+
+    The calculator runs up to eighteen \cmd{FOR} structures at one time, four on a DM42, each in one slot of a shared table. A \cmd{FOR} takes the next
+    free slot when it opens, and when all eighteen are in use the next \cmd{FOR} is refused with \msg{Nesting too deep}. The table is shared by every
+    program and every subroutine level, so a \cmd{FOR} in a called routine takes one of the same eighteen as the \cmd{FOR} that called it.
+
+    A slot is cleared by:
+
+    \begin{itemize}
+        \item the \cmd{FOR}'s own \cmd{NEXT} ending the count: the slot is cleared and its two local registers released.
+        \item the deletion of the counter variable while the \cmd{FOR} runs: the slot is cleared, and its \cmd{NEXT} then stops with
+              \msg{NEXT without FOR}.
+        \item the return of the routine that opened the \cmd{FOR}: the slot is cleared with that routine's local registers.
+        \item \cmd{CLSTRUC}: the whole table is cleared and the subroutine return stack emptied.
+        \item a state-file load, a restore from \file{backup.cfg}, or a reset: the whole table is cleared.
+    \end{itemize}
+
+    A \cmd{FOR} whose \cmd{NEXT} is never reached stays open. A stop by \cmd{R/S}, an error, an early \cmd{RTN} in the body, and a \cmd{GTO} that jumps
+    past the \cmd{NEXT} all leave it open. Its slot stays in use until the routine that opened it returns, or until \cmd{CLSTRUC}. While it is open the
+    counter is still counted, so a second \cmd{FOR} counting in the same register is refused with \msg{Invalid counter register}, and a \cmd{NEXT}
+    reached for a counter with no open \cmd{FOR} stops with \msg{NEXT without FOR}.
 
 % ===================================================================================================
 \section{The Counter Forms}
@@ -807,6 +830,9 @@
     \prog{LBL 'ERTN'\\CL𝑥 STO 01\ \ 100 STO 02\\1 1000 1\\\textbf{FOR} 00\\\ \ RCL 00 STO+ 01 DROP𝑥\\\ \ RCL 01\\\ \ 𝑥>? 02\\\ \ \textbf{IF₆}\\\ \ \ \ RTN\ \ \ \ \ \ \ \ \ \ \ \ \ ; early return\\\ \ \textbf{ENDIF₆}\\\ \ DROP𝑥\ \ ; not required, just cleaning up litter\\\textbf{NEXT} 00\\RTN}
 
     The sum first exceeds 100 at $n = 14$, where $1 + \cdots + 14 = 105$. Register 01 contains 105 and the counter ends at 14.
+
+    A \cmd{RTN} from the main program returns to its first step and releases the main program's local registers, the two a running \cmd{FOR} used among
+    them. The \cmd{FOR}'s slot in the table of Section \ref{fortable} is cleared at the next \cmd{FOR} or \cmd{NEXT}, not at the \cmd{RTN}.
 
 % ===================================================================================================
 \section{Errors}
