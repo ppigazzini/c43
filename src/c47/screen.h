@@ -11,7 +11,8 @@
   #define shiftOffset        17                                                                                   // room for the shift indicator, which is 15 px wide
   #define noShiftOffset       2                                                                                   // the plain left indent, where the indicator is not on the line
 
-  bool_t   registerFMA(calcRegister_t regist, real_t* tmp1, real_t* tmp2, real34_t* tmp3, angularMode_t* angle, realContext_t *c);
+  bool_t   registerFMA(calcRegister_t regist, real_t *tmp1, real_t *tmp2, real_t *tmp4, real34_t *tmp3, angularMode_t *angle, realContext_t *c);
+  bool_t   xfnViewValue(calcRegister_t regist, real34_t *value, angularMode_t *angle);
 
   void     setLastintegerBasetoZero           (void);
   extern bool_t   doRefreshSoftMenu;                                                                              //dr
@@ -44,6 +45,11 @@
   void       fnPixel                          (uint16_t unusedButMandatoryParameter);
   void       fnPoint                          (uint16_t unusedButMandatoryParameter);
   void       fnAGraph                         (uint16_t regist);
+  void       fnAText                          (uint16_t regist);
+  #if defined(OPTION_ATEXT_FONTS)
+    bool_t   graFontValid                     (uint32_t code);
+    void     graFontCheck                     (void);
+  #endif // OPTION_ATEXT_FONTS
   void       insertAlphaCursor                (uint16_t startAt);
 
   void       drawSinglePixelFullWidthLine     (int y);

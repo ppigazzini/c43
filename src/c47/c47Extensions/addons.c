@@ -663,7 +663,7 @@ void fnEdit (uint16_t unusedParamButMandatory) {
         //printf("**[DL]** fnEdit cmPem func %d opParam %d opParam2 %d decodedLiteralType %d\n", func, opParam, opParam2, decodedLiteralType);
         //fflush(stdout);
 
-        if((func == ITM_LITERAL) || (func == ITM_REM)) {
+        if((func == ITM_LITERAL) || (func == ITM_REM) || (func == ITM_FINISH)) {
           memset(aimBuffer, 0, AIM_BUFFER_LENGTH);
 
           if(opParam == STRING_LABEL_VARIABLE) {
@@ -2165,6 +2165,11 @@ TO_QSPI static const char ITSIprefixes[22] = "K  M  G  T  P  E  Z  ";
   displayString[1] = 0;
   displayString[2] = 0;
   displayString[3] = 0;
+
+  if(displayValueString != NULL && !flag2To10) {                         // a binary prefix is multiplied into the mantissa by the caller
+    sprintf(displayValueString, "e%" PRId32, exponent);
+    displayValueString = NULL;
+  }
 
   if(!flag2To10 && !getSystemFlag(FLAG_2TO10)) {
       if((-15 <= exponent && exponent <= 15) || (-30 <= exponent && exponent <= 30 && getSystemFlag(FLAG_PFX_ALL))) {

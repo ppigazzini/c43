@@ -187,6 +187,7 @@ class Emulator:
     self.last_frame = None
     self.script_at = 0
     self.script_wait = 0
+    self.held_until = None                                    # where the firmware's clock lets the key of a hold go, once the hold has started
     self.marked_at = None
     self.key_gap = key_gap
     self.gap_left = 0
@@ -575,7 +576,8 @@ class Emulator:
 
     A press goes in every --key-gap idle rounds, one by default, which is how a person uses the calculator: the firmware takes a key, acts on it, finds the buffer
     empty and comes back here for the next. One round has been enough for everything driven so far, alpha name entry included; the option is there for a sequence
-    that turns out to need longer. A wait lasts that many rounds on top, for a step the firmware acts on after the last key.
+    that turns out to need longer. A wait lasts that many rounds on top, for a step the firmware acts on after the last key. A hold keeps its key down until the
+    firmware's own clock has advanced by its milliseconds, so a longpress lands on the same stage with --ms-per-tick or without it.
     """
     while self.script_at < len(self.script):
       kind, value = self.script[self.script_at]
@@ -586,6 +588,26 @@ class Emulator:
         self.script_at += 1
         self.gap_left = self.key_gap
         self._push_key(value)
+        return True
+      if kind == keyscript.DOWN:
+        if self.gap_left > 0:
+          self.gap_left -= 1                                  # let the screen settle before the key goes down, as a press does
+          return True
+        self.script_at += 1
+        self.gap_left = self.key_gap
+        self._push_raw(value)                                 # the press with no release, so the key stays down through the hold that follows
+        return True
+      if kind == keyscript.HOLD:
+        if self.held_until is None:
+          self.held_until = self.run_ms() + value              # counted from the first round after the key went down, as the simulator counts from its press
+        if self.run_ms() < self.held_until:
+          return True
+        self.held_until = None
+        self.script_at += 1
+        continue
+      if kind == keyscript.UP:
+        self.script_at += 1
+        self._push_raw(0)                                     # the release that ends a hold, which a longpress runs its staged key on
         return True
       if kind == keyscript.WAIT:
         if self.script_wait == 0:
@@ -1232,6 +1254,8 @@ class Emulator:
       deepest, depth, at_floor = self._read_stack_depth()
       heap_top = self.alloc.high if self.alloc.base < self.target.stack_top else None   # the highest address the heap has handed out, to the pool or to anything else
       print('stack      %d bytes below the entry frame%s, deepest 0x%08x%s' % (depth, ' since %s' % self.marked_at if self.marked_at else '', deepest, ', which is the floor, so the run went at least that far' if at_floor else ''))
+      if self.live_depth()[1]:
+        print('           the image marks the stack itself with STACK_WATERMARK, so this is the span that marking covers and not a depth')
       if self.deepest_sp is not None:
         print('           lowest stack pointer seen at a DMCP call 0x%08x, %d bytes below the entry frame' % (self.deepest_sp, self.target.stack_top - self.deepest_sp))
       if heap_top is not None:
@@ -1385,10 +1409,9 @@ def main():
     emulator.cross_on_key_empty()
     emulator.watch_pool(args.elf)
     print('drive it at http://127.0.0.1:%d/ , and stop with ctrl-c' % port, flush=True)
-  emulator.keys = [int(k) for k in args.keys.split(',') if k.strip()]
+  keys = [(keyscript.PRESS, int(k)) for k in args.keys.split(',') if k.strip()]   # through the script, which feeds the ring of stubs.c one press at a time
   text = sys.stdin.read() if args.script == '-' else Path(args.script).read_text() if args.script else args.press
-  if text:
-    emulator.script = keyscript.parse(text, emulator.layout)
+  emulator.script = keys + (keyscript.parse(text, emulator.layout) if text else [])
   emulator.stop_on_interrupt()
   emulator.run(budget)
   emulator.ended.set()

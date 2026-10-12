@@ -349,7 +349,6 @@ void fnStoreConfig(uint16_t regist) {
   int16_t compatibility_int1  = 0;               //defaults to use when settings are removed
   bool_t compatibility_byte00 = false;           //defaults to use when settings are removed
   uint8_t compatibility_byte1 = 0;               //defaults to use when settings are removed
-  bool_t compatibility_byte5  = false;           //defaults to use when settings are removed
   bool_t compatibility_byte6  = false;           //defaults to use when settings are removed
   bool_t compatibility_byte7  = false;           //defaults to use when settings are removed
   bool_t compatibility_byte8  = false;           //defaults to use when settings are removed
@@ -358,7 +357,6 @@ void fnStoreConfig(uint16_t regist) {
   bool_t compatibility_byte11 = false;           //defaults to use when settings are removed
   bool_t compatibility_byte12 = false;           //defaults to use when settings are removed
   bool_t compatibility_byte13 = false;           //defaults to use when settings are removed
-  bool_t compatibility_byte14 = false;           //defaults to use when settings are removed
   bool_t compatibility_byte15 = false;           //defaults to use when settings are removed
   bool_t compatibility_byte16 = false;           //defaults to use when settings are removed
   bool_t compatibility_byte17 = false;           //defaults to use when settings are removed
@@ -426,7 +424,7 @@ void fnStoreConfig(uint16_t regist) {
   storeToDtConfigDescriptor(grpGroupingHex);
   storeToDtConfigDescriptor(grpGroupingBin);
   storeToDtConfigDescriptor(graMod);
-  storeToDtConfigDescriptor(    compatibility_byte5);
+  storeToDtConfigDescriptor(graFont);
   storeToDtConfigDescriptor(    compatibility_byte6);
   storeToDtConfigDescriptor(    compatibility_byte7);
   storeToDtConfigDescriptor(    compatibility_byte8);
@@ -435,7 +433,7 @@ void fnStoreConfig(uint16_t regist) {
   storeToDtConfigDescriptor(    compatibility_byte11);
   storeToDtConfigDescriptor(    compatibility_byte12);
   storeToDtConfigDescriptor(    compatibility_byte13);
-  storeToDtConfigDescriptor(    compatibility_byte14);
+  configToStore->displayRoundingMode = displayRoundingMode ^ DRM_DFLT;  // the reserved byte14 slot, exclusive or with the default so an old file's zero restores as half-up
   storeToDtConfigDescriptor(    compatibility_byte15);
   storeToDtConfigDescriptor(fractionDigits);
   storeToDtConfigDescriptor(    compatibility_byte23);

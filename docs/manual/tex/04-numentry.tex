@@ -107,7 +107,7 @@ The R47 supports six numeric display modes, all configured from the
 \toprule
 \textbf{Setting} & \textbf{Cmd} & \textbf{Description} \\
 \midrule
-ALL  & \cmd{ALL}  & Show all available digits, up to a maximum of $n$ trailing zeros. The default; very forgiving. \\
+ALL  & \cmd{ALL}  & Show all available digits, up to a maximum of $n$ trailing zeros. The default; very forgiving. With \cmdmenu{TRL0} set, the default, zeros fill the line when a value has more digits than fit. \\
 FIX  & \cmd{FIX}  & Fixed point with $n$ decimals after the radix. \\
 SCI  & \cmd{SCI}  & Scientific, $n+1$ significant digits. \\
 ENG  & \cmd{ENG}  & Engineering: scientific with the exponent always a multiple of 3.\label{disp:eng} \\
@@ -137,8 +137,10 @@ mode (\cmd{FIX}, \cmd{SCI}, etc.) is non-destructive: the underlying
 Some rough guidance:
 
 \begin{itemize}[leftmargin=*,nosep]
-\item \cmd{ALL} is the safe default. It shows as many digits as fit
-without trailing zero clutter.
+\item \cmd{ALL} is the safe default. It shows as many digits as fit.
+With \cmdmenu{TRL0} set, the default, a value with more digits than
+fit fills the line with zeros. The zeros mark stored digits beyond the
+last one shown. With \cmdmenu{TRL0} clear, they are dropped.
 \item \cmdi{FIX}{FIX\,n} pins the number of decimals --- good for currency
 ($n=2$) or engineering quantities measured in fixed units.
 \item \cmdi{SCI}{SCI\,n} or \cmdi{ENG}{ENG\,n} are best when the magnitude varies

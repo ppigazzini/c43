@@ -216,6 +216,7 @@
     extern uint32_t             deadKey;
     extern bool_t               testDeadKeys;
     extern bool_t               swapCtrlCode;
+    extern bool_t               snapKeepShift;
     extern bool_t               calcLandscape;
     extern bool_t               calcAutoLandscapePortrait;
     extern GtkWidget           *screen;
@@ -295,6 +296,7 @@
   extern bool_t                 hourGlassIconEnabled;
   extern bool_t                 watchIconEnabled;
   extern bool_t                 printerIconEnabled;
+  extern bool_t                 printerIconRefresh;
   extern bool_t                 serialIOIconEnabled;
   extern bool_t                 shiftF;
   extern bool_t                 shiftG;
@@ -419,6 +421,7 @@
   extern uint8_t                grpGroupingRight;
   extern uint8_t                grpGroupingHex;
   extern uint8_t                grpGroupingBin;
+  extern uint8_t                displayRoundingMode;
   extern uint8_t                roundingMode;
   extern uint8_t                calcMode;
   extern uint8_t                nextChar;
@@ -574,6 +577,7 @@
   extern uint32_t               firstGregorianDay;
   extern uint32_t               denMax;
   extern uint8_t                graMod;
+  extern uint8_t                graFont;
   extern int16_t                longPressFactor;               // LPFCT minus 1, times 10000
   extern int16_t                doublePressFactor;             // DPFCT minus 1, times 10000
   extern uint32_t               lastDenominator;

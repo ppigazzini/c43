@@ -206,7 +206,7 @@ control sequences but not for normal C47/R47 output.
 
 \subsection{The \cmd{PRINT} menu}
 
-Two pages of soft keys. Page 1: mode selection (\cmd{MAN},
+Two pages of softkeys. Page 1: mode selection (\cmd{MAN},
 \cmd{NORM}, \cmd{TRACE}, \cmd{⎙TRACE}); printer on/off
 (\cmd{⎙ON} / \cmd{⎙OFF}); raw character
 output (\cmd{⎙\#}, \cmd{⎙CHAR},
@@ -255,7 +255,7 @@ set     & set     & Trace with stack (full stack printed each step) \\
 \end{tabular}
 \end{center}
 
-The \cmd{MAN}, \cmd{NORM}, \cmd{TRACE}, \cmd{⎙TRACE} soft keys are
+The \cmd{MAN}, \cmd{NORM}, \cmd{TRACE}, \cmd{⎙TRACE} softkeys are
 the convenient way to set these two flags together.
 
 \subsection*{When does a print verb actually print?}
@@ -387,6 +387,38 @@ C47/R47 simulator's \cmd{PRINT} menu activate
 \cmd{⎙ON} and start sending. The print annunciator in
 the status bar lights whenever the calculator is transmitting.
 
+The simulators also show the print output in a window of their own,
+with no printer simulator needed. Ctrl-P opens and closes it. It shows the
+\cmd{82240} output dot for dot, graphic glyphs included, and the dot
+size grows with the window width in whole steps. The output still goes
+to UDP as well, so a printer simulator receives it at the same time.
+
+\begin{itemize}[leftmargin=*,nosep]
+\item \emph{Advance} (Ctrl-A) advances the paper by one line.
+\item \emph{Clear} (Ctrl-L) clears the print-out.
+\item \emph{Copy text} (Ctrl-C) copies the printed characters to the
+clipboard. Glyphs sent as graphic data are not included.
+\item \emph{Copy image} (Ctrl-I) copies the print-out as an image.
+\end{itemize}
+
+The arrow keys, Page Up, Page Down, Home and End scroll the print-out,
+and Ctrl-W or Escape closes the window as well.
+
+The window opens to the right of the calculator, as high as the calculator, and keeps its size, and
+its place relative to the calculator, from one opening to the next. On
+Wayland a program cannot place its own windows, so there the window
+manager places it. Under KDE Plasma a window rule keeps its place: in
+\emph{System Settings}, \emph{Window Management}, \emph{Window Rules},
+match the window title \enquote{HP 82240B print-out} and set
+\emph{Position} to \emph{Remember}.
+
+To see the bytes themselves, \texttt{tools/printer/printer-udp-monitor.py}
+in the source tree receives them on UDP port 5025 and lists each printed
+line with its timing. It needs only Python, on Windows as well. Only one
+program can receive on the port, so stop a printer simulator first, or
+move it to another port and hand the bytes on with the script's
+\texttt{-{}-forward} option.
+
 \section{Time and date}
 
 The system clock lives in DMCP, not in the R47/C47 firmware. Reach
@@ -394,5 +426,5 @@ the DMCP date/time setter via the \texttt{5.~Settings} item of the
 DMCP menu (\menuat{PREF}{F1} \cmd{DMCP} \texttt{5}).
 
 The R47 reads the clock through \cmd{Time$\to$ℸ},
-\cmd{Date$\to$ⅅ}, and \cmd{TICKS} (a millisecond counter).
+\cmd{Date$\to$ⅅ}, and \cmd{TICKS\#} (a millisecond counter).
 \cmd{SETTIM} and \cmd{SETDAT} set them programmatically.

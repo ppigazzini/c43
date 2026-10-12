@@ -39,20 +39,24 @@ draws a placeholder frame.
 
 ## Writing conventions in one minute
 
-Three of the four rules that catch first-time contributors are shared
+Four of the five rules that catch first-time contributors are shared
 with the application notes and live in
 [`docs/authoring.md`](../authoring.md): verify every claim against a
 source, name what the calculator shows with the naming macros rather
-than `\texttt{}`, and write British English with `\enquote{…}` for
-quoted prose. Read that file first.
+than `\texttt{}`, write British English with `\enquote{…}` for
+quoted prose, and write softkey as one word. Read that file first.
 
-The fourth is the manual's own:
+The fifth is the manual's own:
 
 **RPN programs round-trip through `rejig`.** Use
 `\begin{rpncode}…\end{rpncode}` for inline listings; for runnable
 worked-example programs, put the source under
 `tex/programs/<NAME>/program.tex` + `meta.toml` and `\input` via
 `\rpnprogram{NAME}`. See *Using `\rpnprogram`* below.
+
+The softkey rule has one exception in this file: the VAR-CMD message of
+`make refdb47-check-commands`, quoted further down. The checker prints
+soft key, so the quote says soft key until the checker's message is changed.
 
 ## The markup defined in `C47_R47_calc.tex`
 
@@ -81,10 +85,10 @@ How things *look* is the next section.
 | macro | for | renders | indexed |
 |---|---|---|---|
 | `\cmd{X}` | catalog / PEM / program name | `X` in mono | `X` |
-| `\cmdmenu{X}` | on-screen soft-key label | soft-key cap | `X (menu)` |
-| `\cmdmenui{KEY}{X}` | the same, filed under `KEY` instead of `X` | soft-key cap | `KEY (menu)` |
+| `\cmdmenu{X}` | on-screen softkey label | softkey cap | `X (menu)` |
+| `\cmdmenui{KEY}{X}` | the same, filed under `KEY` instead of `X` | softkey cap | `KEY (menu)` |
 | `\menu{NAME}` | a menu | `[NAME]` | `NAME (menu)` |
-| `\menuat{NAME}{SLOT}` | a menu, and a soft-key *within* it | `[NAME] SLOT` | `NAME (menu)` |
+| `\menuat{NAME}{SLOT}` | a menu, and a softkey *within* it | `[NAME] SLOT` | `NAME (menu)` |
 | `\menui{KEY}{NAME}` | a menu, filed under `KEY` instead of `NAME` | `[NAME]` | `KEY (menu)` |
 | `\menuati{KEY}{NAME}{SLOT}` | the same, with a slot | `[NAME] SLOT` | `KEY (menu)` |
 | `\flag{X}` | a flag name | `X` in mono | no |
@@ -161,7 +165,7 @@ neither is the right character for the date and time markers. And
 `\bm{i}` is a bold italic `i`, not the `ⅈ` U+2148 the calculator draws.
 
 One more is on its way and deliberately absent here. `\rmenu`, with
-`\frmenu` and `\grmenu`, draws a soft key that opens a menu the way
+`\frmenu` and `\grmenu`, draws a softkey that opens a menu the way
 the display draws it, in reverse video, where `\cmdmenu` draws the
 outlined cap of a key that runs a function. The application notes have
 had it since AN0007; the manual reaches it through c43 !1879, where
@@ -177,13 +181,13 @@ Two rules do most of the work:
 
   ```latex
   assign it with \cmdmenu{ASN}       % display; catalog name is ASSIGN
-  All menus, used by \cmd{ASSIGN}.   % catalog; soft-key reads ASN
+  All menus, used by \cmd{ASSIGN}.   % catalog; softkey reads ASN
   \cmd{M.FIND} (rendered as \cmdmenu{FIND} in the soft-menu)
   ```
 
   A variable is not a command, however command-like it looks. The
   \autoref-able example is ch.15: `\vr{Mat\_A}` is the variable
-  \cmd{SIM\_EQ} reads, and `\cmdmenu{Mat A}` is the soft-key you press
+  \cmd{SIM\_EQ} reads, and `\cmdmenu{Mat A}` is the softkey you press
   to edit it — same thing, two names, and neither is `MATA`, which is
   only the C identifier.
 
@@ -192,7 +196,7 @@ Two rules do most of the work:
 
   ```latex
   \cmd{$\to$POLAR}                           % a catalog name
-  \cmdmenu{[A]} and \cmdmenu{[A$^{-1}$]}     % soft-key labels
+  \cmdmenu{[A]} and \cmdmenu{[A$^{-1}$]}     % softkey labels
   \cmd{W$_p$}, \cmd{k$_B$}, \cmd{r$_{Bohr}$}    % sub/superscripts
   ```
 
@@ -243,7 +247,7 @@ Two rules do most of the work:
   one:
 
   ```latex
-  \menu{MyM}      % what the soft key shows
+  \menu{MyM}      % what the softkey shows
   \menu{MyMenu}   % what CATALOG and the program editor show
   ```
 
@@ -252,7 +256,7 @@ Two rules do most of the work:
   count per menu, so a chapter can be kept consistent with the chapters
   beside it.
 
-  Naming a menu alone is `\menu`; naming a soft-key **inside** it —
+  Naming a menu alone is `\menu`; naming a softkey **inside** it —
   not the key that opens it — is `\menuat`:
 
   ```latex
@@ -401,14 +405,14 @@ Two renderings exist:
 
 `\keystyle` picks *whether* keys are drawn; `\keyshape` picks *how*.
 
-`\fmkey{X}`, `\gmkey{X}` and `\lkey{X}` — a shifted soft key and a long
+`\fmkey{X}`, `\gmkey{X}` and `\lkey{X}` — a shifted softkey and a long
 press — come with v1.0 from the application notes, which had them
 first. No chapter uses them yet; until `c47design.sty` draws them they
 render in the shared file's plain fallback.
 
-Soft-key (display) labels get their own cap: `\cmdmenu{X}` renders as a
+Softkey (display) labels get their own cap: `\cmdmenu{X}` renders as a
 grey-washed box under `caps`, so a keystroke sequence reads consistently
-while still distinguishing "press this key" from "this soft-key is
+while still distinguishing "press this key" from "this softkey is
 labelled X". `\cmd{}` stays plain in both styles — it names a catalog
 identifier, not something on the display.
 
@@ -546,7 +550,7 @@ UNKNOWN  tex/06-tagging.tex:308  \cmd{CONV\_hp} → 'CONV_hp'  did you mean CONV
 ```
 
 **VAR-CMD** — the argument is the command name, not the variable. A
-reserved variable has two names: the soft key that starts the solver
+reserved variable has two names: the softkey that starts the solver
 for that quantity, and the name a program stores to. `STO 'NPPER'`
 reaches the TVM period count, `STO 'n'` makes a variable of the
 reader's own, and the firmware translates only when the key is pressed.
@@ -718,8 +722,10 @@ it.
 CI runs both, so a reviewer does not have to. `docs-manual` builds the
 manual, its crop and the marked-up crop; `docs-appnotes` builds the
 marked-up crop of each note the branch changes, and of no other. Both
-compare against the merge request's target branch, or against the
-default branch on a branch with no merge request, and both are the
+compare against the merge request's target branch, against the
+default branch on a branch with no merge request, and on the default
+branch itself against the revision before the push, so a merge to
+master keeps the marked-up build of what it brought. Both are
 artefacts of the pipeline. A release tag has nothing to compare
 against and gets the plain builds alone. `docs/tools/ci-diff.sh` is
 the whole of it.

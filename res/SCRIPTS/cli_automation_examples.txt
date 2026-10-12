@@ -31,6 +31,9 @@ Graphic screen (PIXEL / POINT / plot):
   ./t47 --exec 'cllcd; nim 240; chs; nim 300; pixel; snap'
   A screen the program drew is protected from snap's redraw, so both snap modes give an identical capture here. --snapskiprefresh changes nothing for PIXEL, POINT or
   a plot; it still matters for a screen nothing has painted, where it leaves the start-up splash in place.
+  A program that writes to the screen with PIXEL, POINT, AGRAPH or ATEXT can capture a snap: end it PAUSE 1 SNAP. PAUSE 00 repaints,
+  but a SNAP after it, or a SNAP with no pause at all, saves the screen from before the run. After PAUSE 1 both snap modes give the same capture. A snap after xeq
+  cannot do it, --snapskiprefresh included: the program's end repaints the stack, and xeq waits through a pause, so a program ending in PAUSE 99 never returns.
 
 Stat graph (SCATR / HISTOX / HISTOY): Σ+ the data, then plot. Either snap mode captures them:
   ./t47 --exec 'clΣ; nim 1; nim 1; xeq Σ+; nim 4; nim 2; xeq Σ+; nim 9; nim 3; xeq Σ+; nim 16; nim 4; xeq Σ+; nim 25; nim 5; xeq Σ+; xeq SCATR; snap'
@@ -72,8 +75,15 @@ Named variable as a program operand:
   Unsure how an operand should be written? Decode a shipped program and copy the glyphs it prints:  ./rejig docs/appnotes/sources/AN0022/func.p47 -o out.txt  (look for
   lines such as  RCL ‘x’).
   The indirect forms are the arrow with no space after it:  →05  is the register that register 05 names and  →'var'  the register the variable var names. They work on
-  any step taking a register, so  RCL →05,  PGMPLT →01  and  FOR →'var'  all encode, and both forms are resolved again every time the step runs. res/PROGRAMS/INTDEMO.txt
+  any step taking a register, so  RCL →05,  PGMPLT →01  and  FOR →'var'  all encode, and both forms are resolved again every time the step runs. res/PROGRAMS/INTDEMO.p47u
   is a shipped listing using them.
+
+A program named as an operand needs a named label:
+  PGMSLV, PGMPLT, PGMINT and PGMDRV take the program they are to run as their operand, and that program has to be reached by a name: a global label in quotes,
+  PGMSLV 'FX', or a local named label, PGMSLV :FX:. A numeric label is not refused when you write it, by the editor or by rejig, but the engine will not run it. The
+  run stops with "unexpected parameter 1" and returns nothing at all. Measured on the same function both ways: solving x² - 2 between 0 and 2 returns
+  1.414... when the function is named :FX: and leaves 0 when it is named  01. GTO 01 and XEQ 01 are unaffected. It is only these four commands, the ones whose
+  operand is a whole program.
 
 A plain space finds a built-in command name that displays with a fancy gap:
   Some built-in command names carry a narrow gap that is not a plain space: PLT f has a four-per-em (U+2005). Type one plain space and it is found anyway, so you never
@@ -111,7 +121,8 @@ Write your own TSV from a running program (⎙xy, flag ⎙ACT clear):
   The file is opened, written and closed for each line, so a row already written survives whatever a later step does. Nothing is written while the calculator is on the
   graph screen, so a program that has just plotted needs  CLSTK  first, which leaves the graph without stopping the run (CLRMOD and EXIT leave it too but both stop the
   program, and EXITALL only closes menus).
-  A real is written through the display format: 7080 as a real comes out 7.08E+3. Store a count as a long integer and it is written as its digits.
+  A real is written as its stored value with trailing zeros dropped, not as the display shows it: under FIX 2, 2.345678 is written 2.345678, and 7080 as a real
+  comes out 7.08E+3. Store a count as a long integer and it is written as its digits.
 
 Jim Tcl scripting (the DSL is Jim: set, expr, while, if, for and puts all work):
   ./t47 --reset --exec 'set s 0; set n 0; while {$n < 5} {set n [expr {$n + 1}]; set s [expr {$s + $n}]}; puts "sum=$s"'   (sum=15)
@@ -169,9 +180,9 @@ State save/load and register assertions (savest/loadst take a filename):
    Register data also moves through hand-written .d47 files; format in AN0025.)
 
 Build a 3D vector, tag it spherical, and capture it under the VECTOR menu:
-  ./t47 --reset --exec 'flag BOLD 1; flag SIG0 0; sig 2; nim 1; nim 2; nim 3; xeq "zyx↔ ΁₃"; →sph; openm VECTOR; snap'
+  ./t47 --reset --exec 'flag BOLD 1; flag TRL0 0; sig 2; nim 1; nim 2; nim 3; xeq "zyx↔ ΁₃"; →sph; openm VECTOR; snap'
   (nim fills Z, Y then X. →sph tags the display, the stored value stays rectangular. openm and menu VECTOR give byte-identical captures.
-   flag reaches BOLD and SIG0; the bold and sig0 commands only set. Defaults are BOLD clear, SIG0 set. Screen: [ρθᵢⱼφₖ]M [ 3.74  63.4°  36.7° ]S.)
+   flag reaches BOLD and TRL0; the bold and trl0 commands toggle. Defaults are BOLD clear, TRL0 set. Screen: [ρθᵢⱼφₖ]M [ 3.74  63.4°  36.7° ]S.)
 
 A function a softmenu starts, headless (the equation derivative):
   menu <name> officially opens the menu and works on headless too. Use braces because an apostrophe is not Jim quoting, and a script file because
@@ -246,6 +257,18 @@ second show, or a page key, to paint the first. A capture no longer ends the vie
   A string pages the same way: big font up to four lines, then standard pages, then tiny, then back. A page with more to come ends in an ellipsis and the next one starts
   on the glyph it replaced, so nothing is dropped or repeated:
   ./t47 --reset --exec 'reg X ABCDEFGHIJ; show; snap s1; press R/S; snap s2; press R/S; snap s3'      (s1 big font, s2 standard, s3 tiny)
+
+EXIT inside SHOW runs on the key release, not the press, so it is driven with hold, not press (press has no release, as the keyboard-path note above states). A short
+tap of EXIT closes SHOW: hold "@k 32" 200, where "@k 32" is the EXIT key. Held longer, EXIT cycles a two-stage ladder over the SHOW page, SNAP at the first stage and
+NOP at the second, and the SHOW page is repainted on release either way, so the box a stage leaves on the T line does not spoil it:
+  ./t47 --reset --snapskiprefresh -e 'nim 1; nim 3; ÷; show; show; hold "@k 32" 200 tap'     tap exits to the stack on release
+  ./t47 --reset --snapskiprefresh -e 'nim 1; nim 3; ÷; show; show; hold "@k 32" 900 snp'     snp.bmp shows SNAP on the T line, the SHOW page repainted behind it
+  ./t47 --reset --snapskiprefresh -e 'nim 1; nim 3; ÷; show; show; hold "@k 32" 2000 nop'    nop.bmp shows NOP on the T line, the SHOW page repainted behind it
+  (stages come at ~800 ms and ~1600 ms, the JM_TO_CL_LONG step of defines.h; hold captures while the key is down, so the box shows which stage was reached.)
+
+A function on a key, run from USER mode: ASN, resolve the name, press the target to-assign key, then set USER mode. Example SNAP onto key 00, then pressed over a SHOW:
+  ./t47 --reset --snapskiprefresh -e 'asn; asn resolve SNAP; press "@k 00"; flag USER 1; nim 2; nim 1500; yˣ; show; show; press "@k 00"; snap'
+  (asn enters assign mode, asn resolve SNAP sets the item, the press assigns it to key 00 and leaves assign mode, flag USER 1 turns USER on and the U indicator shows.)
 
 Temporary information screens (WHO, VERS, STO/RCL and the rest of the TI_ set): a plain snap captures these on its own.
   ./t47 --reset --exec 'who; snap'
@@ -397,3 +420,10 @@ snapmenu and snapx, the two part-screen captures:
   snapmenu writes the band --dumpMenus1 writes: on the STK menu the capture is byte for byte the Menu_075_p1_STK.bmp of a --dumpMenus1 run.
   A --reset run opens on the start-up splash and the register lines keep it until a key is pressed, which is what the press above is for. The menu band is painted
   from the start, so snapmenu needs no key.
+
+The f or g shift in a capture (--snapkeepshift):
+  snap clears a pending f or g before it captures, so after  press @f  a plain snap shows no shift glyph and the next key is no longer shifted either.
+  --snapkeepshift leaves the shift in place: the glyph is in the capture and the next key still takes the shift.
+    ./t47 --reset --snapkeepshift -e 'press ENTER; press @f; snap fk'                             (fk.bmp has the f at the top left; without the option, none)
+    ./t47 --reset --snapkeepshift -e 'nim 1; press @f; snap fk; press "@k 04"; puts "X=[reg X]"'  (2.718, eˣ, so f survived the snap; without the option 0, ln 1)
+  The marker in the second line is what tells a kept shift from a cleared one, so a test of the shift glyph needs no picture viewer to be decisive.

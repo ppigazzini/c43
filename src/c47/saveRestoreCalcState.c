@@ -47,6 +47,7 @@
 10000024 // 2026-06-21 FLAG_SIGIP
 10000025 // 2026-07-03 FLAG_PDIFF PINTG PRMS PSHADE
 10000026 // 2026-07-14 FLAG_SBadm
+10000027 // 2026-08-11 FLAG_AUTOVALID; 2026-08-17 FLAG_M_ALL
 10000028 // 2026-08-16 Menu items renumbered into one block; 10000027 is taken on release branch 4.00a2
 10000029 // 2026-08-25 GRAMOD moved from the reserved variable table to the graMod global
 
@@ -1264,6 +1265,9 @@ void doSave(uint16_t saveType) {
         sprintf(tmpString, "firstGregorianDay\n%"          PRIu32 "\n",     firstGregorianDay);            save(tmpString, strlen(tmpString));
         sprintf(tmpString, "denMax\n%"                     PRIu32 "\n",     denMax);                       save(tmpString, strlen(tmpString));
         sprintf(tmpString, "graMod\n%"                     PRIu8  "\n",     graMod);                       save(tmpString, strlen(tmpString));
+        #if defined(OPTION_ATEXT_FONTS)
+          sprintf(tmpString, "graFont\n%"                    PRIu8  "\n",     graFont);                      save(tmpString, strlen(tmpString));
+        #endif // OPTION_ATEXT_FONTS
         sprintf(tmpString, "longPressFactor\n%"            PRId16 "\n",     longPressFactor);              save(tmpString, strlen(tmpString));
         sprintf(tmpString, "doublePressFactor\n%"          PRId16 "\n",     doublePressFactor);            save(tmpString, strlen(tmpString));
         sprintf(tmpString, "lastDenominator\n%"            PRIu32 "\n",     lastDenominator);              save(tmpString, strlen(tmpString));
@@ -1285,6 +1289,7 @@ void doSave(uint16_t saveType) {
         sprintf(tmpString, "grpGroupingRight\n%"           PRIu8  "\n",     grpGroupingRight);             save(tmpString, strlen(tmpString));
         sprintf(tmpString, "grpGroupingHex\n%"             PRIu8  "\n",     grpGroupingHex);               save(tmpString, strlen(tmpString));
         sprintf(tmpString, "grpGroupingBin\n%"             PRIu8  "\n",     grpGroupingBin);               save(tmpString, strlen(tmpString));
+        sprintf(tmpString, "displayRoundingMode\n%"        PRIu8  "\n",     displayRoundingMode);          save(tmpString, strlen(tmpString));
         sprintf(tmpString, "roundingMode\n%"               PRIu8  "\n",     roundingMode);                 save(tmpString, strlen(tmpString));
         sprintf(tmpString, "displayStack\n%"               PRIu8  "\n",     displayStack);                 save(tmpString, strlen(tmpString));
         UI64toString(pcg32_global.state, yy1);
@@ -2771,10 +2776,16 @@ int64_t stringToInt64(const char *str) {
           }
           else if(strcmp(aimBuffer, "graMod") == 0) {
             graMod = toUint8(tmpString);
-            if(graMod > 3) {
+            if(graMod > 4) {
               graMod = 0;
             }
           }
+          #if defined(OPTION_ATEXT_FONTS)
+            else if(strcmp(aimBuffer, "graFont") == 0) {
+              graFont = toUint8(tmpString);
+              graFontCheck();
+            }
+          #endif // OPTION_ATEXT_FONTS
           else if(strcmp(aimBuffer, "longPressFactor") == 0) {
             longPressFactor = toInt16(tmpString);
             if(longPressFactor < -6000 || longPressFactor > 5000) {
@@ -2826,8 +2837,18 @@ int64_t stringToInt64(const char *str) {
           else if(strcmp(aimBuffer, "grpGroupingBin"              ) == 0) { grpGroupingBin             = toUint8(tmpString);
             grpGroupingHexBinDefault();
           }
-          else if(strcmp(aimBuffer, "roundingMode"                ) == 0) { roundingMode               = toUint8(tmpString);  }
+          else if(strcmp(aimBuffer, "roundingMode"                ) == 0) { roundingMode               = toUint8(tmpString);
+            if(roundingMode > RM_FLOOR) {
+              roundingMode = RM_HALF_EVEN;
+            }
+            setRoundingMode(roundingMode);
+          }
           else if(strcmp(aimBuffer, "displayStack"                ) == 0) { displayStack               = toUint8(tmpString);  }
+          else if(strcmp(aimBuffer, "displayRoundingMode"         ) == 0) { displayRoundingMode        = toUint8(tmpString);
+            if(displayRoundingMode > RM_FLOOR) {
+              displayRoundingMode = DRM_DFLT;
+            }
+          }
           else if(strcmp(aimBuffer, "rngState"                    ) == 0) {
             pcg32_global.state = stringToUint64(tmpString);
             str = next_word(tmpString);
@@ -3350,7 +3371,7 @@ void doLoad(uint16_t loadMode, uint16_t s, uint16_t n, uint16_t d, uint16_t load
   #if defined(DMCP_BUILD)
     sys_timer_disable(TIMER_IDX_REFRESH_SLEEP);
     sys_timer_start(TIMER_IDX_REFRESH_SLEEP, 1000);
-    fnTimerStart(TO_KB_ACTV, TO_KB_ACTV, TO_KB_ACTV_MEDIUM); //PROGRAM_KB_ACTV
+    fnTimerStart(TO_KB_ACTV, TO_KB_ACTV, TO_KB_ACTV_ZERO); //PROGRAM_KB_ACTV
   #endif // DMCP_BUILD
 
 

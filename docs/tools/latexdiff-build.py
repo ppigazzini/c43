@@ -70,6 +70,7 @@ a tool is missing.
 from __future__ import annotations
 
 import argparse
+import difflib
 import os
 import re
 import shutil
@@ -80,8 +81,31 @@ from pathlib import Path
 
 # Environments taken whole from the new revision. latexdiff calls this
 # class "picture-like": anything it cannot safely mark up inside.
+#
+# ntable is a note's own table. Its head cell is \hd, which goes through
+# \lsc to \MakeUppercase, and a mark inside that argument runs the case
+# change past the end of the cell: AN0023 stopped with "File ended while
+# scanning use of \__text_expand_loop:w". A note's tables therefore come
+# through unmarked, and the redline marks them, since it drops this list
+# for a note.
+#
+# The three table environments are marked inside in the two-colour diff,
+# so a changed cell shows where it changed (c43 issue 655). What latexdiff
+# cannot mark is a row that comes or goes: the row's & and \\ go into the
+# markup, one cell spans the row, and a tabularx collapses while a
+# longtable pairs a code with the next row's message. whole_where_rows_move()
+# finds those tables and wraps them in DIFnomarkup on both sides, so they
+# come through whole, as every table did before. The manual's redline keeps
+# all its tables whole: there a cell whose maths changed drops a line below
+# its row.
+TABLE_ENVS = ("tabularx", "tabular", "longtable")
 PICTURE_ENV = (
-    r"(?:picture|DIFnomarkup|tabularx|tabular|longtable|rpncode|example)"
+    r"(?:picture|DIFnomarkup|rpncode|example|ntable|ftable)"
+    r"[\w\d*@]*"
+)
+PICTURE_ENV_TABLES = (
+    r"(?:picture|DIFnomarkup|tabularx|tabular|longtable|rpncode|example"
+    r"|ntable|ftable)"
     r"[\w\d*@]*"
 )
 
@@ -341,6 +365,14 @@ HIGHLIGHT = r"""%DIF The markup is a background, not a colour on the glyphs.
 %DIF changed here, and the tool cannot show what.
 \definecolor{DIFunkback}{RGB}{250,232,120}
 \DeclareRobustCommand{\DIFunknown}[1]{\DIF@band{DIFunkback}{#1}}
+%DIF The same three colours under their capitalised names. A note's table
+%DIF head cell is \hd, which goes through \lsc to \MakeUppercase, and the
+%DIF case change reaches the colour name inside the markup it wraps: xcolor
+%DIF is handed DIFDELBACK and stops the run. Measured on AN0023, where a
+%DIF word changed in the head cell of the summary table.
+\colorlet{DIFADDBACK}{DIFaddback}
+\colorlet{DIFDELBACK}{DIFdelback}
+\colorlet{DIFUNKBACK}{DIFunkback}
 %DIF A drawn key or menu box takes the band away twice over: lua-ul
 %DIF steps into the box and paints nothing behind a picture it cannot
 %DIF bracket, and the box then fills its own ground -- white for a key,
@@ -475,7 +507,12 @@ NOTES = r"""%DIF One note per changed paragraph, holding the source diff of that
 \makeatother
 """
 
-PREAMBLE = r"""%DIF the diff holds both revisions, so it holds the old index keys too,
+PREAMBLE = r"""%DIF A table whose rows come or go between the revisions is wrapped in
+%DIF DIFnomarkup on both sides, and latexdiff leaves it unmarked. Empty,
+%DIF and only where the document has none of its own. \providecommand
+%DIF cannot do it: LaTeX refuses a command whose name begins with \end.
+\ifdefined\DIFnomarkup\else\newenvironment{DIFnomarkup}{}{}\fi
+%DIF the diff holds both revisions, so it holds the old index keys too,
 %DIF and an old key that makeindex cuts in half stops the run. A diff
 %DIF needs no index.
 %DIF
@@ -586,6 +623,122 @@ def normalise(tex_dir: Path, pattern: str = "*.tex") -> int:
         path.write_text(fixed, encoding="utf-8")
         n += 1
     return n
+
+
+_TABLE_RE = re.compile(r"\\(begin|end)\{(" + "|".join(TABLE_ENVS) + r")\}")
+
+
+def _blank_comments(text: str) -> str:
+    """The text with every comment turned to spaces, the same length, so a
+    position found in it is a position in the text."""
+    out = []
+    for line in text.split("\n"):
+        i = 0
+        while i < len(line):
+            if line[i] == "\\":
+                i += 2
+                continue
+            if line[i] == "%":
+                line = line[:i] + " " * (len(line) - i)
+                break
+            i += 1
+        out.append(line)
+    return "\n".join(out)
+
+
+def _tables(text: str) -> list[tuple[int, int, str]]:
+    """The outermost table environments as (start, end, body): start at the
+    \\begin, end past the \\end, so a table inside a cell goes with its own."""
+    out, stack = [], []
+    for m in _TABLE_RE.finditer(text):
+        if m.group(1) == "begin":
+            stack.append(m)
+        elif stack:
+            first = stack.pop()
+            if not stack:
+                out.append((first.start(), m.end(), text[first.end():m.start()]))
+    return out
+
+
+def _rows(body: str) -> list[tuple[str, int]]:
+    r"""A table's rows as (text, cell separators), split at the \\ and the &
+    at brace depth 0. A rule line counts as a row like any other, since both
+    sides have it."""
+    rows, cur, cells, depth, i = [], [], 0, 0, 0
+    while i < len(body):
+        c = body[i]
+        if c == "\\":
+            if depth == 0 and body.startswith("\\\\", i):
+                rows.append((" ".join("".join(cur).split()), cells))
+                cur, cells = [], 0
+            else:
+                cur.append(body[i:i + 2])
+            i += 2
+            continue
+        if c == "{":
+            depth += 1
+        elif c == "}":
+            depth -= 1
+        elif c == "&" and depth == 0:
+            cells += 1
+        cur.append(c)
+        i += 1
+    rows.append((" ".join("".join(cur).split()), cells))
+    return rows
+
+
+def _rows_move(old_body: str, new_body: str) -> bool:
+    """True where the two revisions of a table do not pair row for row: a
+    row added, removed or moved, or a pair with a different number of
+    cells. A pair with the same cells and other words is a cell edit, and
+    latexdiff marks that inside the table."""
+    a, b = _rows(old_body), _rows(new_body)
+    match = difflib.SequenceMatcher(None, [r for r, _ in a], [r for r, _ in b],
+                                    autojunk=False)
+    for tag, i1, i2, j1, j2 in match.get_opcodes():
+        if tag == "equal":
+            continue
+        if tag != "replace" or i2 - i1 != j2 - j1:
+            return True
+        if any(a[i][1] != b[j][1] for i, j in zip(range(i1, i2), range(j1, j2))):
+            return True
+    return False
+
+
+def _wrap(text: str, tables: list[tuple[int, int, str]]) -> str:
+    for start, end, _ in sorted(tables, reverse=True):
+        text = (text[:start] + "\\begin{DIFnomarkup}" + text[start:end]
+                + "\\end{DIFnomarkup}" + text[end:])
+    return text
+
+
+def whole_where_rows_move(old_dir: Path, new_dir: Path, pattern: str) -> int:
+    """Wrap in DIFnomarkup, on both sides, every table whose rows do not
+    pair row for row between the revisions, and return how many there were
+    on the new side. Tables are paired by their order in a file; where a
+    file gained or lost a table, or exists on one side only, all of its
+    tables are wrapped, since the pairing can no longer be trusted."""
+    count = 0
+    names = ({f.name for f in old_dir.glob(pattern)}
+             | {f.name for f in new_dir.glob(pattern)})
+    for name in sorted(names):
+        old_file, new_file = old_dir / name, new_dir / name
+        old_raw = old_file.read_text(encoding="utf-8") if old_file.exists() else ""
+        new_raw = new_file.read_text(encoding="utf-8") if new_file.exists() else ""
+        old_tabs = _tables(_blank_comments(old_raw))
+        new_tabs = _tables(_blank_comments(new_raw))
+        if old_file.exists() and new_file.exists() and len(old_tabs) == len(new_tabs):
+            move = [_rows_move(o[2], n[2]) for o, n in zip(old_tabs, new_tabs)]
+        else:
+            move = [True] * max(len(old_tabs), len(new_tabs))
+        old_wrap = [tb for k, tb in enumerate(old_tabs) if move[k]]
+        new_wrap = [tb for k, tb in enumerate(new_tabs) if move[k]]
+        if old_wrap:
+            old_file.write_text(_wrap(old_raw, old_wrap), encoding="utf-8")
+        if new_wrap:
+            new_file.write_text(_wrap(new_raw, new_wrap), encoding="utf-8")
+        count += len(new_wrap)
+    return count
 
 
 def published_name(root: Path, doc: Path) -> str:
@@ -776,6 +929,15 @@ def main(argv: list[str] | None = None) -> int:
         if n_old or n_new:
             print(f"parted `$$` in {n_old + n_new} file(s)")
 
+        # A table whose rows come or go is taken whole on both sides; the
+        # others are marked inside, cell by cell. The manual's redline keeps
+        # all its tables whole and needs none of this.
+        if args.mode != "redline":
+            new_where = new / where if (args.merge or args.new) else copy
+            n_tables = whole_where_rows_move(old / where, new_where, pattern)
+            if n_tables:
+                print(f"{n_tables} table(s) taken whole, a row added or removed")
+
         # Safe by the rule above: everything the new tree defines, in
         # the shared styles or in the document itself. `fresh` is what
         # this revision adds on its own, which stays unsafe and is
@@ -847,8 +1009,11 @@ def main(argv: list[str] | None = None) -> int:
                # marked. The manual's are in the safe list above.
                *([f"--append-textcmd={NOTE_TEXTCMD}"] if note else []),
                # A note's redline marks its tables: the \cmidrule and \hd
-               # entries of NOTE_FIXUPS are for exactly that.
-               *(["--config", f"PICTUREENV={PICTURE_ENV}"]
+               # entries of NOTE_FIXUPS are for exactly that. The manual's
+               # redline takes its tables whole, the diff marks inside them.
+               *(["--config", "PICTUREENV=" + (PICTURE_ENV_TABLES
+                                               if args.mode == "redline"
+                                               else PICTURE_ENV)]
                  if not (note and args.mode == "redline") else []),
                str(old / doc), str(new_doc)]
         print("latexdiff …", flush=True)

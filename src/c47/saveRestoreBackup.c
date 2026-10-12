@@ -22,6 +22,8 @@
 1010     // Change constant format in equation, adding a # prefix
 1011     // Added reserve variables UY, LY, UEST, LEST.
 1016     // Graph defaults changing from float to real
+1017     // FLAG_SBadm
+1018     // FLAG_M_ALL; Added AUTOVALID flag
 1019     // 2026-08-16 Menu items renumbered into one block; 1017 and 1018 are taken on release branch 4.00a2
 1023     // 2026-09-11 retainedPageFirstItem[] added, the page each retained-page softmenu reopens on; lastCatalogPosition[] written as hexDump, every catalog; 1021 and 1022 are taken on FIN-12C, 1021 also on units/algebra
 */
@@ -337,6 +339,7 @@ static void convertOldMatrixHeaderToNewMatrixHeader(calcRegister_t regist) {
     saveStateValue(&shortIntegerMode,               sizeof(shortIntegerMode),                                    "shortIntegerMode",               "uint8");
     saveStateValue(&currentAngularMode,             sizeof(currentAngularMode),                                  "currentAngularMode",             "uint32");
     saveStateValue(&scrLock,                        sizeof(scrLock),                                             "scrLock",                        "uint8");
+    saveStateValue(&displayRoundingMode,            sizeof(displayRoundingMode),                                 "displayRoundingMode",            "uint8");
     saveStateValue(&roundingMode,                   sizeof(roundingMode),                                        "roundingMode",                   "uint8");
     saveStateValue(&calcMode,                       sizeof(calcMode),                                            "calcMode",                       "uint8");
     saveStateValue(&nextChar,                       sizeof(nextChar),                                            "nextChar",                       "uint8");
@@ -574,6 +577,9 @@ static void convertOldMatrixHeaderToNewMatrixHeader(calcRegister_t regist) {
     saveStateValue(ram,                             TO_BYTES(RAM_SIZE_IN_BLOCKS),                                "ram",                            "hexDump");
 
     saveStateValue(&graMod,                         sizeof(graMod),                                              "graMod",                         "uint8");
+    #if defined(OPTION_ATEXT_FONTS)
+      saveStateValue(&graFont,                        sizeof(graFont),                                             "graFont",                        "uint8");
+    #endif // OPTION_ATEXT_FONTS
     saveStateValue(&longPressFactor,                sizeof(longPressFactor),                                     "longPressFactor",                "int16");
     saveStateValue(&doublePressFactor,              sizeof(doublePressFactor),                                   "doublePressFactor",              "int16");
 
@@ -941,6 +947,11 @@ static void convertOldMatrixHeaderToNewMatrixHeader(calcRegister_t regist) {
       real34SetZero(REGISTER_REAL34_DATA(RESERVED_VARIABLE_IP));     // Old GRAMOD slot now is i%: give it a real zero, then derive it from the restored I%/a
       tvmSyncIp(RESERVED_VARIABLE_IPONA);
     }
+    #if defined(OPTION_ATEXT_FONTS)
+      graFont = 20;
+      restoreStateValue(&graFont,                        sizeof(graFont),                                             "graFont",                        "uint8"); // a file without the key leaves 20, the standard font
+      graFontCheck();
+    #endif // OPTION_ATEXT_FONTS
     restoreStateValue(&longPressFactor,                sizeof(longPressFactor),                                     "longPressFactor",                "int16"); // a file without the key leaves 0, factor 1
     restoreStateValue(&doublePressFactor,              sizeof(doublePressFactor),                                   "doublePressFactor",              "int16");
     // The size argument is what stops the reader writing off the end, so it is the room the destination has, the way every other call here passes a sizeof().
@@ -1044,7 +1055,16 @@ static void convertOldMatrixHeaderToNewMatrixHeader(calcRegister_t regist) {
     restoreStateValue(&scrLock,                        sizeof(scrLock),                                             "scrLock",                        "uint8");
     scrLock &= 0x03;
 
+    displayRoundingMode = DRM_DFLT;
+    restoreStateValue(&displayRoundingMode,            sizeof(displayRoundingMode),                                 "displayRoundingMode",            "uint8");
+    if(displayRoundingMode > RM_FLOOR) {
+      displayRoundingMode = DRM_DFLT;
+    }
     restoreStateValue(&roundingMode,                   sizeof(roundingMode),                                        "roundingMode",                   "uint8");
+    if(roundingMode > RM_FLOOR) {
+      roundingMode = RM_HALF_EVEN;
+    }
+    setRoundingMode(roundingMode);
     restoreStateValue(&calcMode,                       sizeof(calcMode),                                            "calcMode",                       "uint8");
     restoreStateValue(&nextChar,                       sizeof(nextChar),                                            "nextChar",                       "uint8");
     restoreStateValue(&alphaCase,                      sizeof(alphaCase),                                           "alphaCase",                      "uint8");
