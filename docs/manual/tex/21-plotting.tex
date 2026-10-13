@@ -236,6 +236,7 @@ down), \cmd{X:Y=1}, \cmd{PLTRST} (reset zoom/pan/aspect, do
 \cmd{SNAP} (screenshot, also reachable via long-press \key{EXIT}
 or \fkey{} \key{CHS}), \cmd{CXPLT} (plot the complex result of a
 function onto $\Re$/$\Im$ axes, see App Note 011a),
+\cmd{IMPLT} (plot the imaginary part in place of the real part),
 \cmd{LISTXY} (dump the coordinate list; likely to be removed in
 future firmware), \cmd{X.AXIS}, \cmd{Y.AXIS}.
 \item[Page 3] \cmd{LINE}, \cmd{BOX}, \cmd{CROSS}, \cmd{PLUS}:
@@ -262,6 +263,12 @@ $\langle\Re f, \Im f\rangle$ pairs as points on the complex plane.
 For $f(\theta) = \mathrm{e}^{\mathrm{i}\theta}$ between $\theta = 0$
 and $\theta = 2\pi$, the result is the unit circle (after
 \cmd{X:Y=1} for a square aspect ratio).
+
+\cmd{IMPLT}, next to \cmd{CXPLT} in the menu, keeps the swept variable
+on the $x$-axis and plots the imaginary part against it instead of the
+real part. A real result is plotted as zero. \cmd{CXPLT} and
+\cmd{IMPLT} are mutually exclusive: setting one clears the other. Both
+also apply to a program plotted with \cmd{PGMPLT}.
 
 \section{Plotting an arbitrary STAT-fed graph}
 

@@ -757,8 +757,9 @@ $5/9$ from 0 towards $9 \times 5/9$ fall one pass short, because the
 ninth addition lands just past the end. That is decimal rounding, not a
 fault.
 
-Eighteen \cmd{FOR} structures may run at one time, counted across every
-subroutine level together. \key{EXIT} stops a run but does \emph{not}
+Eighteen \cmd{FOR} structures may run at one time, four on a DM42,
+counted across every subroutine level together. A further \cmd{FOR} is refused
+with \msg{Nesting too deep}. \key{EXIT} stops a run but does \emph{not}
 close its counts, and a \cmd{FOR} left open keeps one of the eighteen
 slots until the run resumes, another \cmd{FOR} takes its level, or
 \cmd{CLSTRUC} clears it (\autoref{sec:struct-valid}).
