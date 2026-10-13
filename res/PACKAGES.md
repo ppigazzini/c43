@@ -25,37 +25,33 @@ If you have two original DM42 units converted to C47, installing different packa
 
 The precise feature balance may vary slightly between releases as code size fluctuates, but this split is deliberate and should be expected on the original DM42.
 
-## Feature matrix: 2026-10-08
+## Feature matrix: 2026-10-12
 
 ```
-Info 2026-10-08 for upcoming 00.109.05.00b0
-
-   Pkg │ DIST    │ X.FN     │ FIN  │ EIGEN │ SLVP │ STRUCT │ ELEC │ IR
-  ─────┼─────────┼──────────┼──────┼───────┼──────┼────────┼──────┼────
-    1  │ all     │ no ellip │ fast │   ✅  │  ✅  │   ✅   │  ✅  │ ✅
-    2  │ limited │ full     │ fast │   ✅  │  ✅  │   ✅   │  ✅  │ ✅
-    3  │ all     │ full     │ slow │   ✅  │  ✅  │   ✅   │  ✅  │ ❌
-    4  │ none    │ no e-B-O │ slow │   ❌  │  ❌  │   ❌   │  ❌  │ ✅
+       Pkg │ DIST    │ X.FN              │ FIN   │ EIGEN │ ELEC │ IR │ STRUCT
+      ─────┼─────────┼──────────---------┼───────┼───────┼──────┼────┼────────
+        1  │ all     │ no ellip & bessel │ ✅    │   ✅  │  ✅  │ ✅ │   ✅
+        2  │ limit   │ full              │ ✅    │   ✅  │  ✅  │ ✅ │   ✅
+        3  │ all     │ full              │ slow  │   ✅  │  ✅  │ ❌ │   ✅
+        4  │ none    │ no e-B-O          │ slow  │   ❌  │  ✅  │ ✅ │   ✅
 
 
-  DIST   all      every distribution
-         limited  Normal, StdNormal, LogNormal, Cauchy, chi2, Exponential, Weibull, Logistic, t
-         none     no distributions
-  X.FN   full     includes elliptic, Bessel, Orthogonal
-         no ellip without elliptic
-         no e-B-O none of elliptic, Bessel, Orthogonal
-  FIN    fast     financial funcs at full precision/speed
-         slow     financial funcs available, but lower precision and slower
-  EIGEN  ✅       EIGVAL + EIGVEC + M.QR + MSQRT
-         ❌       none of the above
-  SLVP   ✅       SLVP polynomial roots, which needs EIGEN
-         ❌       no SLVP
-  STRUCT ✅       IF/ELSE/ENDIF, DO/WHILE/ENDDO, FOR/NEXT, REPEAT/UNTIL, at 10 nesting levels, 4 FOR and 10 each of the IF, DO and REPEAT numbers
-         ❌       no structured programming
-  ELEC   ✅       Star/Delta, Impedance, phase-sequence, parallel funcs
-         ❌       none of the above
-  IR     ✅       IR printing
-         ❌       no IR printing
+      DIST   all      every distribution
+             limit    Normal, StdNormal, LogNormal
+             none     no distributions
+      X.FN   full     includes elliptic, Bessel, Orthogonal
+             no ellip without elliptic
+             no e-B-O none of elliptic, Bessel, Orthogonal
+      FIN    fast     financial funcs at full precision/speed
+             slow     financial funcs available, but lower precision and slower
+      EIGEN  ✅       EIGVAL + EIGVEC (est. > 16 digits) + MSQRT + SLVP
+             ❌       none of the above
+      ELEC   ✅       Star/Delta, Impedance, phase-sequence, parallel funcs
+             ❌       none of the above
+      IR     ✅       IR printing
+             ❌       no IR printing
+      STRUCT ✅       structured programs: 10 nesting levels, 4 FOR loops, 10 IF, 10 DO, 10 REPEAT
+      All C47 / DM42 packages (common to 1–4): no 2D/3D VECTOR conversions (matrix functions stay), no number editing, no 1000-digit XFN math.
   PACKAGE 4 is the minimal build for the GitLab pipeline, and its financial functions have neither the analytical formulas nor the Newton step.
   
   All C47 / DM42 packages (common to 1–4):
