@@ -508,7 +508,8 @@ typedef struct {
  */
 typedef struct {
   uint16_t pointerToFormulaData; ///< Memory block number
-  uint16_t sizeInBlocks;         ///< Size of allocated memory block
+  uint8_t  sizeInBlocks;         ///< Size of allocated memory block
+  uint8_t  unused;               ///< Padding
 } formulaHeader_t;
 
 
