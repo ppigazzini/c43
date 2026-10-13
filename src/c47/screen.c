@@ -53,6 +53,20 @@ void setLastintegerBasetoZero(void) {
 
 bool_t blockMonitoring = false;
 
+#if defined(DMCP_BUILD)
+  void setBlackPixel(uint32_t x, uint32_t y) {
+    bitblt24(x, 1, y, 1, BLT_OR,   BLT_NONE);
+  }
+
+  void setWhitePixel(uint32_t x, uint32_t y) {
+    bitblt24(x, 1, y, 1, BLT_ANDN, BLT_NONE);
+  }
+
+  void flipPixel(uint32_t x, uint32_t y) {
+    bitblt24(x, 1, y, 1, BLT_XOR,  BLT_NONE);
+  }
+#endif // DMCP_BUILD
+
 
   #define spc STD_SPACE
   #define spc1 STD_SPACE STD_SPACE_3_PER_EM
@@ -3602,13 +3616,6 @@ static bool_t displayTrueFalse(calcRegister_t regist) {
     return true;
   }
 
-
-  // The value the XFN view shows for the triple at regist, X x Y + Z rounded once to 34 digits by DRM. The view line and the test suite both take it from here.
-  bool_t xfnViewValue(calcRegister_t regist, real34_t *value, angularMode_t *angle) {
-    real_t product, term, addend;
-    return isXFNregisterValid3r(regist) && registerFMA(regist, &product, &term, &addend, value, angle, &ctxtReal34);
-  }
-
 #define LRWidth 140
 
 static void displayLRtemporaryInformation(char *prefix1, char *prefix2, char *prefix, const char *label, bool_t prefixPre, bool_t prefixPost,
@@ -4178,6 +4185,7 @@ static void displayLRtemporaryInformation(char *prefix1, char *prefix2, char *pr
           int tmpY = Y_POSITION_OF_REGISTER_X_LINE - REGISTER_LINE_HEIGHT*(REGISTER_T - REGISTER_X);
 
           angularMode_t angle;
+          real_t tmp1, tmp2, tmp4;
           real34_t tmp3;
           #define FMA_X 19-3
           #define FMA_T -1-3
@@ -4189,7 +4197,7 @@ static void displayLRtemporaryInformation(char *prefix1, char *prefix2, char *pr
           {
             sprintf(tmpString, "X%sY+Z=", PRODUCT_SIGN);
             int xx = showString(tmpString, &standardFont, indentFMA, tmpY + FMA_X, vmNormal, false, true);
-              if(xfnViewValue(REGISTER_X + (calcMode == CM_NIM ? 1 : 0), &tmp3, &angle)) {
+              if(isXFNregisterValid3r(REGISTER_X + (calcMode == CM_NIM ? 1 : 0)) && registerFMA(REGISTER_X + (calcMode == CM_NIM ? 1 : 0), &tmp1, &tmp2, &tmp4, &tmp3, &angle, &ctxtReal34)) {
                 tmpString[0] = 0;
                 real34ToDisplayString(&tmp3, angle, tmpString, &standardFont, SCREEN_WIDTH - indentFMA - xx, 34, LIMITEXP, FRONTSPACE, NOIRFRAC);
               } else {
@@ -4200,7 +4208,7 @@ static void displayLRtemporaryInformation(char *prefix1, char *prefix2, char *pr
           if(getSystemFlag(FLAG_SSIZE8)) {
             sprintf(tmpString, "T%sA+B=", PRODUCT_SIGN);
             int xx = showString(tmpString, &standardFont, indentFMA, tmpY + FMA_T, vmNormal, false, true);
-              if(xfnViewValue(REGISTER_T + (calcMode == CM_NIM ? 1 : 0), &tmp3, &angle)) {
+              if(isXFNregisterValid3r(REGISTER_T + (calcMode == CM_NIM ? 1 : 0)) && registerFMA(REGISTER_T + (calcMode == CM_NIM ? 1 : 0), &tmp1, &tmp2, &tmp4, &tmp3, &angle, &ctxtReal34)) {
                 tmpString[0] = 0;
                 real34ToDisplayString(&tmp3, angle, tmpString, &standardFont, SCREEN_WIDTH - indentFMA - xx, 34, LIMITEXP, FRONTSPACE, NOIRFRAC);
               } else {
@@ -5975,10 +5983,13 @@ static void displayLRtemporaryInformation(char *prefix1, char *prefix2, char *pr
   }
 
   //conditions where an extra space in T register display is not possible, to prevent for the f/g indicator to clash, we reduce the size of the f/g indicator
-  #define useSmallShifts (shiftOnTline && !SHOWMODE && calcMode == CM_NORMAL\
-                                       &&  ( ((!BASEMODEACTIVE || displayStackSHOIDISP == 0) &&  getRegisterDataType(REGISTER_T) == dtShortInteger && getRegisterShortIntegerBase(REGISTER_T) < 4)       ||\
-                                              ((dispBase > 0)                               && (getRegisterDataType(REGISTER_X) == dtShortInteger || getRegisterDataType(REGISTER_X) == dtLongInteger))   \
-                                           ) )
+  static bool_t smallShifts(void) {
+    return (shiftOnTline && !SHOWMODE && calcMode == CM_NORMAL
+                                       &&  ( ((!BASEMODEACTIVE || displayStackSHOIDISP == 0) &&  getRegisterDataType(REGISTER_T) == dtShortInteger && getRegisterShortIntegerBase(REGISTER_T) < 4)       ||
+                                              ((dispBase > 0)                               && (getRegisterDataType(REGISTER_X) == dtShortInteger || getRegisterDataType(REGISTER_X) == dtLongInteger))
+                                           ) );
+  }
+  #define useSmallShifts (smallShifts())
   #define displayF (useSmallShifts ? STD_f : STD_MODE_F)
   #define displayG (useSmallShifts ? STD_g : STD_MODE_G)
 
@@ -5996,20 +6007,20 @@ static void displayLRtemporaryInformation(char *prefix1, char *prefix2, char *pr
     }
   }
 
-  void showShiftStateF(void) {
+  static void showShiftGlyph(const char *glyph) {
         if(functionNameOnScreen) {                               // a function name is displayed: it is what the glyph was taken off for
           return;
         }
         shiftGlyphOnScreen = true;
-        showGlyph(displayF, &standardFont, X_SHIFT, Y_SHIFT, vmNormal, true, true, false); // f is pixel 4+8+3 wide
+        showGlyph(glyph, &standardFont, X_SHIFT, Y_SHIFT, vmNormal, true, true, false); // f is pixel 4+8+3 wide, g 4+10+1
+  }
+
+  void showShiftStateF(void) {
+        showShiftGlyph(displayF);
   }
 
   void showShiftStateG(void) {
-        if(functionNameOnScreen) {                               // a function name is displayed: it is what the glyph was taken off for
-          return;
-        }
-        shiftGlyphOnScreen = true;
-        showGlyph(displayG, &standardFont, X_SHIFT, Y_SHIFT, vmNormal, true, true, false); // g is pixel 4+10+1 wide
+        showShiftGlyph(displayG);
   }
 
 
