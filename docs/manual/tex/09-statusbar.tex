@@ -7,7 +7,7 @@ small zones, each controlled by a master \enquote{\flag{SB\textit{xxx}}}
 flag that decides whether the annunciator is shown at all, plus the
 underlying mode flag that decides \emph{what} is shown. Disabling an
 \flag{SB\textit{xxx}} flag silences the corresponding annunciator entirely;
-disabling the underlying flag may simply change which symbol appears.
+disabling the underlying flag may change which symbol appears.
 
 \begin{figure}[ht]
 \centering
@@ -83,7 +83,7 @@ I/O, USER, battery, USB, shift state.
 If you find the status bar visually noisy, clear the
 \flag{SB\textit{xxx}} flags you do not need (the
 \texttt{CFLG (SYS.FL)} menu groups them) rather than the underlying
-mode flags --- you keep the behaviour but lose the annunciator.
+mode flags: you keep the behaviour but lose the annunciator.
 \end{tip}
 
 \section{Showing the battery voltage}
@@ -92,13 +92,13 @@ By default the battery indicator shows up only when the cell is low
 (the small \ann{$\square$} icon). To get a continuously visible
 battery-fill icon proportional to the actual voltage between
 $2.054\,\mathrm{V}$ and $3.045\,\mathrm{V}$, set \flag{SBbatV}: in
-\menuat{PREF}{F6} navigate by the \key{S} key to the flags that
+\mmenuat{PREF}{F6} navigate by the \key{S} key to the flags that
 start with S, find \flag{SBbatV}, and toggle it.
 
 \section{Setting the date and time}
 
-The system clock lives in DMCP, not in the C47/R47 firmware. Reach it
-via \menuat{PREF}{F1} \texttt{DMCP} (R47) or \menuat{MODE}{f F1}
+The system clock is part of DMCP, not in the C47/R47 firmware. Reach it
+via \mmenuat{PREF}{F1} \mcmd{DMCP} (R47) or \mmenuatf{MODE}{F1}
 (C47), then the DMCP entry \texttt{5.~Settings}. Press \key{EXIT}
 several times to return.
 
@@ -106,30 +106,30 @@ several times to return.
 
 A second informational area, just below the status bar in the
 top-left corner of the stack zone, shows transient \enquote{what just
-happened} notes: \texttt{CLSTK}, \texttt{Norml: PDF}, the long-press
+happened} notes: \screen{CLSTK}, \screen{Norml: PDF}, the long-press
 key feedback, etc. These are TIs (Temporary Information) and clear on
 the next operation. They are not part of the status bar proper.
 
 \section{Customising what gets shown}
 
-Most of the SB-flags can be toggled from \menuat{PREF}{F6}; the
+Most of the SB-flags can be toggled from \mmenuat{PREF}{F6}; the
 relevant menu pages are 1--6. The full list:
 
 \begin{itemize}[leftmargin=*,nosep]
-\item \flag{SBshfR} -- show shift indicator on the right (otherwise
+\item \flag{SBshfR}: show shift indicator on the right (otherwise
 left).
-\item \flag{SBdate}, \flag{SBtime} -- date and time visibility.
-\item \flag{SBwoy} -- week of year.
-\item \flag{SBcr}, \flag{SBcpx}, \flag{SBang} -- complex/angle.
-\item \flag{SBfrac} -- fraction/\texttt{\#BASE}.
-\item \flag{SBint} -- short-integer word/sign.
-\item \flag{SBoc} -- overflow/carry.
-\item \flag{SBmx} -- matrix edit mode.
-\item \flag{SBtvm} -- TVM end/begin.
-\item \flag{SBss} -- stack size / eRPN.
-\item \flag{SBstw} -- stopwatch running.
-\item \flag{SBprn}, \flag{SBser} -- printer / serial I/O.
-\item \flag{SBbatV} -- detailed battery icon.
+\item \flag{SBdate}, \flag{SBtime}: date and time visibility.
+\item \flag{SBwoy}: week of year.
+\item \flag{SBcr}, \flag{SBcpx}, \flag{SBang}: complex/angle.
+\item \flag{SBfrac}: fraction/\texttt{\#BASE}.
+\item \flag{SBint}: short-integer word/sign.
+\item \flag{SBoc}: overflow/carry.
+\item \flag{SBmx}: matrix edit mode.
+\item \flag{SBtvm}: TVM end/begin.
+\item \flag{SBss}: stack size / eRPN.
+\item \flag{SBstw}: stopwatch running.
+\item \flag{SBprn}, \flag{SBser}: printer / serial I/O.
+\item \flag{SBbatV}: detailed battery icon.
 \end{itemize}
 
 \section{Reading the icon area}
@@ -137,16 +137,16 @@ left).
 The right-hand icons appear only when their condition is true:
 
 \begin{itemize}[leftmargin=*,nosep]
-\item Alpha (\ann{A}, \ann{a}, \ann{$\infty$}) --- AIM is active and
+\item Alpha (\ann{A}, \ann{a}, \ann{$\infty$}): AIM is active and
 shows the case-lock state.
-\item Busy (\ann{$\square$}) --- the calculator is computing.
-\item Program running (\ann{P}) --- a program is mid-execution.
-\item Program waiting (\ann{$\boxtimes$}) --- a program is paused for
+\item Busy (\ann{$\square$}): the calculator is computing.
+\item Program running (\ann{P}): a program is mid-execution.
+\item Program waiting (\ann{$\boxtimes$}): a program is paused for
 \cmd{INPUT} or \cmd{PROMPT}.
 \item Stopwatch (\ann{$\circlearrowright$}).
-\item Printer (\ann{⎙}) --- the IR printer is enabled.
+\item Printer (\ann{⎙}): the IR printer is enabled.
 \item Serial I/O (\ann{$\updownarrow$}).
-\item USER (\ann{USER}, inverted) --- USER-mode keymap is active.
+\item USER (\ann{USER}, inverted): USER-mode keymap is active.
 \item Battery / USB icons.
 \end{itemize}
 
@@ -161,5 +161,5 @@ A typical R47 status bar at default settings looks roughly like
 \noindent reading: ISO date, 24-hour time, rectangular complex with
 ADM degrees, 64-bit two's complement short integer mode, 8-stack
 with eRPN, TVM end-payments, USB connected. Each piece can be turned
-off independently. Most users settle on a slimmed-down bar after a
+off independently. Most users choose a slimmed-down bar after a
 few weeks of use.

@@ -21,7 +21,7 @@ $\sqrt{3}$, $\sqrt{5}$, $\sqrt{7}$, $\varphi$, $\pi^{-3}$, $\pi^{-2}$,
 $\sqrt{\pi}$, $\pi$, $\pi^2$, $e^{-2}$, $e^{-1}$,
 $e$, or $e^{2}$, with tolerance $10^{-35}$. Unlike
 \flag{FRACT}, \flag{IRFRAC} only displays a fractional form when a
-simple one exists --- otherwise the value stays decimal.
+simple one exists. Otherwise the value stays decimal.
 \end{description}
 
 \flag{FRACT} and \flag{IRFRAC} cannot both be \emph{set} at the same time. To
@@ -52,12 +52,12 @@ Set \mcmdi{DMX$_n$}{DMX$_\mathrm{100}$} (\fmenu{DISP} \mcmd{DMX$_n$} \keys{100})
 \section{Setting the maximum denominator}
 
 \mcmd{DMX$_n$} defaults to \mcmdi{DMX$_n$}{DMX$_\mathrm{64}$}. That is the firmware's own default and not
-an HP inheritance --- the HP-15C, sometimes named as its source, has no
+an HP inheritance: the HP-15C, sometimes named as its source, has no
 fraction mode at all. What earns \keys{64} its place is that it is a power of
 two, which is exactly what the default flag combination wants: with
 \flag{DENFIX} and \flag{DENANY} both \emph{clear} the denominator has to
 divide \mcmd{DMX$_n$}, so \keys{64} offers halves, quarters, eighths and so on
-down to sixty-fourths, and nothing else --- the subdivisions of an inch
+down to sixty-fourths, and nothing else: the subdivisions of an inch
 rule. For specific applications:
 
 \begin{itemize}[leftmargin=*,nosep]
@@ -97,11 +97,11 @@ set   & set   & Forbidden; the firmware enforces the mutual exclusion. \\
 Three input forms work, all in NIM:
 
 \begin{itemize}[leftmargin=*]
-\item \keys{a.b.c ENTER} --- mixed fraction \shows{a + b/c}.
+\item \keys{a.b.c ENTER}: mixed fraction \shows{a + b/c}.
 Example: \keys{1.3.8 ENTER} stores \shows{1\,^3/_8\,=\,^{11}/_8}.
-\item \keys{b..c ENTER} --- improper fraction \shows{b/c}.
+\item \keys{b..c ENTER}: improper fraction \shows{b/c}.
 Example: \keys{13..16 ENTER} stores \shows{^{13}/_{16}}.
-\item \keys{a.bcd{\dots} ENTER} --- ordinary decimal, then \gcmd{a b/c}
+\item \keys{a.bcd{\dots} ENTER}: ordinary decimal, then \gcmd{a b/c}
 to convert.
 \end{itemize}
 
@@ -153,7 +153,7 @@ them since these flags are mutually exclusive toggles; enabling one
 mode disables the other:
 
 \begin{example}
-\ttfamily \gcmd{ASN} \fcmd{$\alpha$} 'IRFRAC' \pcmd{ENTER} \key{1/x}
+\ttfamily \gcmd{ASN} \fcmd{$\alpha$} 'IRFRAC' \key{ENTER} \key{1/x}
 \end{example}
 
 On the C47, a more popular option for this type of thing is to reassign
@@ -161,7 +161,7 @@ the \key{$\Sigma+$} key, at least among those users who do not find  % keys-ok: 
 much use for the statistics features:
 
 \begin{example}
-\ttfamily \gcmd{ASN} \fcmd{$\alpha$} 'IRFRAC' \pcmd{ENTER} \key{$\Sigma$+}  % keys-ok: the C47 example belonging to the sentence above
+\ttfamily \gcmd{ASN} \fcmd{$\alpha$} 'IRFRAC' \key{ENTER} \key{$\Sigma$+}  % keys-ok: the C47 example belonging to the sentence above
 \end{example}
 
 That option isn't available on the R47 since the \key{$\Sigma+$} key  % keys-ok: C47 key, named here to say the R47 has not got it
@@ -184,7 +184,7 @@ Set \mcmdi{DMX$_n$}{DMX$_\mathrm{25}$}, \flag{IRFRAC} on, \mcmdi{ADM$_n$}{ADM$_\
 
 \begin{example}
 \noindent
-\keys{0.24 \pcmd{ENTER} \fcmd{$\pi$} \pcmd{$\times$}}\quad gives the decimal
+\keys{0.24 \key{ENTER} \fcmd{$\pi$} \key{$\times$}}\quad gives the decimal
 \shows{0.7539\dots} in $X$. The display, with irrational fractions on,
 reads:
 
@@ -194,7 +194,7 @@ reads:
 
 \noindent because $0.24 = 6/25$, so the product is $6\pi/25$.
 
-\medskip\noindent Now \keys{2 \pcmd{$\sqrt{x}$} 2 \pcmd{$\div$}}:
+\medskip\noindent Now \keys{2 \key{$\sqrt{x}$} 2 \key{$\div$}}:
 
 \begin{quote}\ttfamily
 \shows{\sqrt{2}/2}
@@ -224,7 +224,7 @@ prefixes the result with \shows{\approx} when approximation is in play.
 
 \section{Fractions in programs}
 
-Fraction modes are display-only --- they do not change the underlying
+Fraction modes are display-only: they do not change the underlying
 real value. A program that sets \flag{FRACT} just to display its
 result as a fraction can do so without affecting the arithmetic. The
 program should also \mcmd{CLRMOD} or \gcmd{.d} on entry/exit to avoid

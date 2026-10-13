@@ -416,10 +416,11 @@ static void _doXToAlpha(uint16_t regist) {
     tmpString[0] = 0;      // If destination register is X just return the alpha character from the character code
   }
 
-  if(stringGlyphLength(tmpString) >= MAX_NUMBER_OF_GLYPHS_IN_STRING) {
+  int destLen = stringByteLength(tmpString);  // captured before displayCalcErrorMessage overwrites tmpString
+  if(destLen + 2 >= MAX_STRING_BYTE_LENGTH) {
     displayCalcErrorMessage(ERROR_STRING_WOULD_BE_TOO_LONG, ERR_REGISTER_LINE);
     #if (EXTRA_INFO_ON_CALC_ERROR == 1)
-      sprintf(errorMessage, "the resulting string would be %d characters long. Maximum is %d", stringGlyphLength(tmpString) + 1, MAX_NUMBER_OF_GLYPHS_IN_STRING);
+      sprintf(errorMessage, "the resulting string would be %d bytes long. Maximum is %d", destLen + 2, MAX_STRING_BYTE_LENGTH - 1);
       moreInfoOnError("In function _doXToAlpha:", errorMessage, NULL, NULL);
     #endif // (EXTRA_INFO_ON_CALC_ERROR == 1
   }
@@ -455,13 +456,15 @@ void fnXToAlpha(uint16_t regist) {   // new version, similar to the hp-42s ATOX 
 
     case dtString: {
       _readDestinationRegister(regist);
-      if(stringGlyphLength(tmpString) + stringGlyphLength(REGISTER_STRING_DATA(REGISTER_X)) > MAX_NUMBER_OF_GLYPHS_IN_STRING) {
+      int destLen = stringByteLength(tmpString);  // captured before displayCalcErrorMessage overwrites tmpString
+      int xStrLen = stringByteLength(REGISTER_STRING_DATA(REGISTER_X));
+      if(destLen + xStrLen >= MAX_STRING_BYTE_LENGTH) {
         displayCalcErrorMessage(ERROR_STRING_WOULD_BE_TOO_LONG, ERR_REGISTER_LINE);
         #if (EXTRA_INFO_ON_CALC_ERROR == 1)
-          sprintf(errorMessage, "the resulting string would be %d (%d + %d) characters long. Maximum is %d",
-            stringGlyphLength(tmpString) + stringGlyphLength(REGISTER_STRING_DATA(REGISTER_X)),
-            stringGlyphLength(tmpString),
-            stringGlyphLength(REGISTER_STRING_DATA(REGISTER_X)), MAX_NUMBER_OF_GLYPHS_IN_STRING);
+          sprintf(errorMessage, "the resulting string would be %d (%d + %d) bytes long. Maximum is %d",
+            destLen + xStrLen,
+            destLen,
+            xStrLen, MAX_STRING_BYTE_LENGTH - 1);
           moreInfoOnError("In function fnXToAlpha:", errorMessage, NULL, NULL);
         #endif // (EXTRA_INFO_ON_CALC_ERROR == 1
       }
@@ -1241,7 +1244,9 @@ void fnAlphaIP(uint16_t regist) {
 
     addition[getRegisterDataType(REGISTER_X)][getRegisterDataType(REGISTER_Y)]();
 
-    copySourceRegisterToDestRegister(REGISTER_X, regist);
+    if(lastErrorCode == ERROR_NONE) {                  // the append may overflow the string limit; leave the destination untouched when it does
+      copySourceRegisterToDestRegister(REGISTER_X, regist);
+    }
   }
 
   // restore, X, Y and L

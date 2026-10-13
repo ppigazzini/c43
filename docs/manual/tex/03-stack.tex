@@ -3,11 +3,11 @@
 % =============================================================================
 
 The stack is the heart of any RPN calculator. This chapter starts at
-the beginning --- what postfix notation is, and why it suits a
-calculator --- then keys two short programs, because a program here is
+the beginning (what postfix notation is, and why it suits a
+calculator), then keys two short programs, because a program here is
 the same key presses on the same stack, and then goes into the two
 things the R47 adds to the classical HP model: an optional 8-level
-stack, and the \enquote{entry RPN} (\flag{eRPN}) variant of how \key{ENTER}
+stack, and the \enquote{entry RPN} (\flag{eRPN}) variant of how \pcmd{ENTER}
 interacts with stack-lift.
 
 \section{A brief introduction to RPN}\label{sec:rpn-primer}
@@ -28,7 +28,7 @@ operator:
 Most readers grow up with infix because it matches school textbooks.
 RPN (Reverse Polish Notation) uses postfix: operands come first, the
 operator after. To distinguish two operands typed back-to-back from
-one big number, RPN uses a separator key (\key{ENTER}).
+one big number, RPN uses a separator key (\pcmd{ENTER}).
 
 \subsection{A formula with real nesting}\label{sec:mach}
 
@@ -55,7 +55,7 @@ $\sqrt{\ }$(5*(((((1+.2*(350/661.5)$\wedge$2)$\wedge$3.5-1)*\\
 (1-6.875E-6*25500)$\wedge$-5.2656)+1)$\wedge$.286-1))
 \end{quote}
 
-\noindent That is 75 keystrokes and needs no thought about order --- a
+\noindent That is 75 keystrokes and needs no thought about order, a
 fair point, and one worth conceding before claiming anything for RPN.
 Two things do go wrong with it, though, and neither is about speed. The
 parentheses have to balance, which you cannot check until the machine
@@ -69,7 +69,7 @@ them produced not an error but a plausible wrong answer, $0.3256$.
 
 Listings from here on are read in two halves. Left of the \texttt{;} is
 what you press, one row per committed step. Right of it, under $X$, $Y$,
-$Z$, $T$, is the stack \emph{after} that step --- annotation, not
+$Z$, $T$, is the stack \emph{after} that step: annotation, not
 keystrokes. A blank cell means the register is empty, and the columns
 stop at four because that is as deep as most work goes; the machine
 holds eight (\autoref{sec:ssize}).
@@ -77,7 +77,7 @@ holds eight (\autoref{sec:ssize}).
 Work outwards from the innermost group. The pressure ratio first, since
 nothing else depends on it, then the airspeed term, then the shell:
 
-\begin{rpntrace}[dense]{Mach at 350 kn CAS, 25500 ft -- result: 0.8357}
+\begin{rpntrace}[dense]{Mach at 350 kn CAS, 25500 ft, result: 0.8357}
 CLSTK                                      &          &          &  &  \\
 1 ENTER .000006875 ENTER 25500 × -         & 0.824688 &          &  &  \\
 5.2656 CHS 𝑦ˣ                              & 2.759221 &          &  &  \\
@@ -89,21 +89,21 @@ CLSTK                                      &          &          &  &  \\
 \noindent No parentheses, and nothing that can be mis-associated: the
 negative exponent is \cmd{CHS} applied to a number already on the
 stack, which is a different act from typing a minus sign. Sixty-six
-keystrokes against the algebraic seventy-five --- close enough that
-keystroke count is not the argument, whatever you may have read.
+keystrokes against the algebraic seventy-five, close enough that
+keystroke count is not the argument.
 
 \begin{note}
 The honest cost of RPN here is the first line of that paragraph:
 \emph{work outwards from the innermost group}. You have to read the
 formula and decide where to start, which the algebraic machine did not
-ask of you. Key it in the obvious left-to-right order instead ---
-\texttt{5 1 .2 350 661.5 ÷ 2 $y^x$ × +\,\dots} --- and it still works,
+ask of you. Key it in the obvious left-to-right order instead
+(\texttt{5 1 .2 350 661.5 ÷ 2 $y^x$ × +\,\dots}), and it still works,
 but it holds five numbers at once, so it needs the eight-level stack
 this machine has by default and would not fit a classical four-level
 HP at all. The order above never holds more than three.
 
-That is the honest shape of the trade: RPN removes the parentheses and
-the precedence traps, and asks you to think about order instead ---
+That is the trade-off: RPN removes the parentheses and
+the precedence traps, and asks you to think about order instead,
 unless you have the deeper stack, which removes that too
 (\autoref{sec:ssize}).
 \end{note}
@@ -112,10 +112,10 @@ unless you have the deeper stack, which removes that too
 
 The R47 maintains a small stack of recent values, default size 8 (or
 4 on classical settings). \emph{Push} a value onto the stack with
-\key{ENTER}; \emph{pop} two values and push the result with any
-binary operator (\key{+}, \key{-}, \key{×}, \key{÷},
-\key{y$^x$}). Unary operators (\key{1/x}, \key{$\sqrt{}$},
-\fkey{SIN}, \key{LN}) consume one and produce one.
+\pcmd{ENTER}; \emph{pop} two values and push the result with any
+binary operator (\pcmd{+}, \pcmd{-}, \pcmd{×}, \pcmd{÷},
+\pcmd{y$^x$}). Unary operators (\pcmd{1/x}, \key{$\sqrt{}$},
+\fcmd{SIN}, \pcmd{LN}) consume one and produce one.
 
 Numeric literals \emph{lift} the stack: typing a number after a
 completed operation pushes existing $X$ up to $Y$ and writes the new
@@ -144,27 +144,27 @@ literally.
 \noindent None of the three is decisive against a machine that shows
 you the entire input expression before evaluating, as most modern
 \enquote{algebraic} calculators do. Once you have built the habit, though,
-RPN simply feels faster --- and it generalises gracefully to a stack of
+RPN feels faster, and it generalises gracefully to a stack of
 any depth.
 
 The R47 honours both worldviews: classical RPN with stack-lift on
-\key{ENTER}, eRPN that withholds stack-lift, and an equation editor
+\pcmd{ENTER}, eRPN that withholds stack-lift, and an equation editor
 when you really want to type \texttt{a + b $\times$ c} the way the
 textbook does.
 
 \subsection{A few more conventions}
 
 \begin{itemize}[leftmargin=*,nosep]
-\item \key{ENTER} is a separator, not an evaluator. There is no
+\item \pcmd{ENTER} is a separator, not an evaluator. There is no
 \enquote{$=$} on an RPN calculator.
-\item \key{CHS} flips the sign of the value being typed.
+\item \pcmd{CHS} flips the sign of the value being typed.
 \item \key{EEX} starts the exponent. Press \key{EEX}\,\key{CHS} for a
 negative exponent.
-\item \cmd{LASTx} (or \fkey{LASTx}) recalls the value last consumed
+\item \cmd{LASTx} (or \fcmd{LASTx}) recalls the value last consumed
 in $X$. This is your \enquote{oops, I needed that} button.
 \item \key{x$\rightleftarrows$y} swaps $X$ and $Y$ when an argument
 order needs adjusting.
-\item \key{R$\downarrow$} cycles the stack downward; \gkey{R$\uparrow$}
+\item \pcmd{R$\downarrow$} cycles the stack downward; \gcmd{R$\uparrow$}
 cycles upward.
 \end{itemize}
 
@@ -175,25 +175,25 @@ cycles upward.
 \item The SwissMicros DM32 manual has an
 \href{https://technical.swissmicros.com/dm32/doc/dm32_user_manual.html#_what_is_rpn}{RPN primer}.
 \item \emph{Appendix B} of the HP-15C \emph{Owner's Handbook} (Hewlett-Packard,
-1982) walks through the four-level stack and stack-lift rules; the
+1982) describes the four-level stack and stack-lift rules; the
 same model still underpins C47/R47 (with the eight-level extension
 described in \autoref{sec:ssize}).
 \end{itemize}
 
 \section{Hello, World!}\label{sec:hello-world}
 
-A program on this machine is recorded key presses --- the same presses,
+A program on this machine is recorded key presses: the same presses,
 onto the same stack, kept instead of thrown away. That is the whole
 idea, and it is worth meeting here rather than ninety pages later,
 because everything you have just learned about the stack is what a
 program manipulates. It also needs nothing you have not already used
-apart from the letter keyboard --- and that is the one thing
+apart from the letter keyboard, and that is the one thing
 \autoref{sec:horner} needs too, which is why it comes second.
 
 Seven steps to enter, name and run one. One thing to know first: a
-name in quotes --- the \texttt{HW} below, the \texttt{‘HORNER’} in the
-next section --- is \emph{alpha} text, and typing it means leaving the
-number keyboard for a moment. \fkey{$\alpha$} switches the keypad to
+name in quotes (the \texttt{HW} below, the \texttt{‘HORNER’} in the
+next section) is \emph{alpha} text, and typing it means leaving the
+number keyboard for a moment. \fcmd{$\alpha$} switches the keypad to
 the white letters printed beside each key and switches back the same
 way; \gkey{F1} toggles \cmd{CAPS} while you are there.
 \autoref{ch:alpha} is the whole story, including how to reach
@@ -201,22 +201,22 @@ punctuation and Greek. This is all you need for now:
 
 \begin{keyseq}
 \begin{enumerate}[leftmargin=*,nosep]
-\item \gkey{GTO} \key{.} \key{.} --- jump to the end of program memory
+\item \gcmd{GTO} \key{.} \key{.}: jump to the end of program memory
 (empty space).
-\item \fkey{PRGM} --- enter program entry mode.
-\item \gkey{P.FN} \cmdmenu{LBL} \fkey{$\alpha$} \key{H}\key{W} \key{ENTER} --- create
+\item \fcmd{PRGM}: enter program entry mode.
+\item \gmenu{P.FN} \mcmd{LBL} \fcmd{$\alpha$} \key{H}\key{W} \key{ENTER}: create
 a global label \texttt{HW}.
-\item \fkey{$\alpha$}, input \texttt{H}, switch off \cmd{CAPS} (\gkey{F1} or \fkey{$\downarrow$}), type
+\item \fcmd{$\alpha$}, input \texttt{H}, switch off \cmd{CAPS} (\gkey{F1} or \fkey{CASE DN}), type
 \texttt{ello}, switch off alpha, type \screen{!} (via the
 \menu{$\alpha$Misc} menu), \key{ENTER}.
 \item Add an \cmd{AVIEW} step to display the alpha buffer.
-\item \fkey{PRGM} again to leave program entry.
-\item \key{XEQ} \cmd{PROG} \texttt{HW} to run; the calculator displays
+\item \fcmd{PRGM} again to leave program entry.
+\item \key{XEQ} \mmenu{PROG} \texttt{HW} to run; the calculator displays
 \texttt{Hello!}.
 \end{enumerate}
 \end{keyseq}
 
-\noindent \fkey{PRGM} is program-entry mode --- PEM. Most keys record
+\noindent \fcmd{PRGM} is program-entry mode, PEM. Most keys record
 themselves there instead of executing; \autoref{ch:programming} is the
 reference for it, and \autoref{sec:pem-preview} showed the two ways out
 of it. The \cmd{LBL} you keyed at step 3 is the same \cmd{LBL} that
@@ -230,31 +230,31 @@ computes, and it is the first thing the stack does \emph{better} than
 paper would.
 
 To evaluate \(a x^2 + b x + c\), write it as \(( a x + b ) x + c\).
-Now no term needs the argument twice in a row --- but it does need it
-twice, four steps apart. One \key{ENTER} puts a copy in $Y$ and the
-stack simply keeps it there until it is wanted:
+Now no term needs the argument twice in a row, but it does need it
+twice, four steps apart. One \pcmd{ENTER} puts a copy in $Y$ and the
+stack keeps it there until it is wanted:
 
-\rpntracefile[num]{HORNER}{evaluate a*x*x + b*x + c, coefficients in a b c -- result in X}
+\rpntracefile[num]{HORNER}{evaluate a*x*x + b*x + c, coefficients in a b c, result in X}
 
 \noindent The quoted names are \emph{variables}, not registers:
 \cmd{RCL} \texttt{‘a’} fetches the variable called \texttt{a}. You spell
 the name the way you spelled \texttt{Hello!} in
-\autoref{sec:hello-world} --- press \fkey{$\alpha$} at the prompt, type
-the letters, \gkey{F1} or \fkey{$\downarrow$} for lower case, \key{ENTER} --- and the variable
+\autoref{sec:hello-world} (press \fcmd{$\alpha$} at the prompt, type
+the letters, \gkey{F1} or \fkey{CASE DN} for lower case, \key{ENTER}), and the variable
 comes into existence when you store into it, so keying \texttt{4}
 \cmd{STO} \texttt{‘a’} before the run is what makes \(a=4\).
 \autoref{sec:tam} is the prompt, \autoref{ch:registers} the naming
 rules, \autoref{ch:alpha} the keyboard. Unquoted, \cmd{RCL} \texttt{A}
-would mean the lettered register \texttt{A} --- a different thing, and
+would mean the lettered register \texttt{A}, a different thing, and
 on this machine with \flag{SSIZE8} set, part of the stack.
 
-\noindent \key{ENTER} at step 03 follows a \cmd{RCL}, not a typed
-number, so it is outside NIM --- and outside NIM \key{ENTER} always
+\noindent \pcmd{ENTER} at step 03 follows a \cmd{RCL}, not a typed
+number, so it is outside NIM, and outside NIM \pcmd{ENTER} always
 duplicates $X$ into $Y$, whether or not \flag{eRPN} is set
 (\autoref{sec:erpn}). That is what makes the copy in the $Y$ column
 appear here when it did not in \autoref{sec:first-calc}.
 
-\noindent Read the $Y$ column: the copy \key{ENTER} made at step 03
+\noindent Read the $Y$ column: the copy \pcmd{ENTER} made at step 03
 survives untouched through two recall-arithmetic steps and is consumed
 by the \cmd{$\times$} at step 06. Nothing stored it, nothing named it,
 and no parenthesis was typed. This is the idiomatic way to key a
@@ -263,7 +263,7 @@ degree, two steps per coefficient.
 
 \begin{note}
 The stack columns show the registers \emph{after} each step, with $X$
-leftmost --- nearest the instruction that changed it. That is the
+leftmost, nearest the instruction that changed it. That is the
 opposite hand from \autoref{fig:stack}, which draws $X$ at the bottom
 the way the display does. Both are conventional: a snapshot reads
 vertically from $X$, a trace reads horizontally from $X$.
@@ -274,8 +274,8 @@ vertically from $X$, a trace reads horizontally from $X$.
 The R47 has an \emph{eight-level} stack by default
 (\flag{SSIZE8} \texttt{SET}, registers $X, Y, Z, T, A, B, C, D$, plus
 $L$ for \enquote{last $X$}). Switching to a 4-level stack
-(\texttt{SSIZE4}, $X, Y, Z, T$) is one menu away via
-\menuati{MODE}{MODE.2}{F1} or \menuati{PREF}{PREF.2}{F1} and is, for many users, more
+(\flag{SSIZE4}, $X, Y, Z, T$) is one menu away via
+\mmenuati{MODE}{MODE.2}{F1} or \mmenuati{PREF}{PREF.2}{F1} and is, for many users, more
 familiar from HP-15C/HP-42S habits.
 
 \begin{figure}[ht]
@@ -284,7 +284,7 @@ familiar from HP-15C/HP-42S habits.
 \caption{The R47 stack, classical 4-level and 8-level. \cmd{R$\downarrow$}
 rolls the stack down; \cmd{R$\uparrow$} rolls it up. \cmd{x$\rightleftarrows$y}
 swaps $X$ and $Y$. \cmd{LASTx} returns the value last consumed in $X$,
-which always lives in register $L$.}
+which is always in register $L$.}
 \label{fig:stack}
 \end{figure}
 
@@ -295,8 +295,8 @@ Both stack sizes share two key behaviours from classical HP machines:
 $X$ and $Y$ and pushes the result down, the topmost register
 ($T$ in 4-level, $D$ in 8-level) is duplicated rather than zeroed.
 \item \emph{Stack-lift duplicates X up}: when a number is entered with
-\key{ENTER}, $X$ is copied into $Y$, and the previous $Y, Z, \dots$
-move up. (This step is what \flag{eRPN} suppresses --- see
+\pcmd{ENTER}, $X$ is copied into $Y$, and the previous $Y, Z, \dots$
+move up. (This step is what \flag{eRPN} suppresses, see
 \autoref{sec:erpn}.)
 \end{itemize}
 
@@ -307,7 +307,7 @@ Storing into register \texttt{A} when the 8-level stack is active
 therefore overwrites the stack. The same is true one level down and at
 any stack size: $X, Y, Z, T$ are themselves the lettered registers
 $X$--$T$, so \cmd{STO}~\texttt{Y} and \cmd{RCL}~\texttt{Z} address the
-stack directly --- harder to use than $A$--$D$, but occasionally just
+stack directly, harder to use than $A$--$D$, but occasionally just
 what a program wants. Of the remaining letters, $I, J, K$ are the
 matrix registers and $M, N, P, Q, R, S$ the statistical ones, which
 leaves $E, F, G, H, O, U, V, W$ as storage that nothing else claims.
@@ -325,9 +325,9 @@ subtle ways) on 8.
 \item The display shows the lower 4 registers anyway; with
 \flag{SSIZE4} the display shows the entire stack, which means
 \cmd{R$\downarrow$} cycles back to where you started after exactly
-four presses --- a nice reassuring property.
+four presses, a nice reassuring property.
 \item Lettered registers $A$--$D$ become independent storage, freeing
-you from the \enquote{did I just stomp on the stack?} worry.
+you from the \enquote{did I just overwrite the stack?} worry.
 \end{itemize}
 
 Reasons to use 8:
@@ -354,26 +354,26 @@ unaffected either way.
 
 \section{eRPN versus classical RPN}\label{sec:erpn}
 
-The \flag{eRPN} flag changes only one thing: what \key{ENTER} does in
+The \flag{eRPN} flag changes only one thing: what \pcmd{ENTER} does in
 \emph{numeric input mode (NIM)}.
 
 \begin{itemize}[nosep]
-\item \flag{eRPN} \texttt{SET}: \key{ENTER} pushes the input buffer
+\item \flag{eRPN} \texttt{SET}: \pcmd{ENTER} pushes the input buffer
 onto the stack \emph{without} duplicating $X$ into $Y$; automatic
 stack-lift is on.
-\item \flag{eRPN} \texttt{CLEAR}: \key{ENTER} duplicates $X$ into $Y$
+\item \flag{eRPN} \texttt{CLEAR}: \pcmd{ENTER} duplicates $X$ into $Y$
 in the classical HP fashion, and automatic stack-lift (flag
 \flag{ASLIFT}) is disabled for the next entry.
 \end{itemize}
 
-Outside NIM, and inside \emph{program entry mode (PEM)}, \key{ENTER}
+Outside NIM, and inside \emph{program entry mode (PEM)}, \pcmd{ENTER}
 \emph{always} duplicates $X$ into $Y$, irrespective of \flag{eRPN}.
 
 \begin{example}
 With \flag{eRPN} \texttt{CLEAR} (classical):
 
 \noindent
-\texttt{4 ENTER $\times$}\quad gives \shows{16} (because \key{ENTER}
+\texttt{4 ENTER $\times$}\quad gives \shows{16} (because \pcmd{ENTER}
 duplicated $4$ into $Y$, then $4 \times 4$).
 
 With \flag{eRPN} \texttt{SET} (eRPN):
@@ -386,13 +386,13 @@ empty/zero, so $0 \times 4$).
 \subsection{When does the difference bite?}
 
 The eRPN/classical distinction matters in exactly one situation:
-typing a single number, pressing \key{ENTER} \emph{without} typing a
+typing a single number, pressing \pcmd{ENTER} \emph{without} typing a
 second number, and then pressing an operator. With eRPN, the operator
 sees only the one value you typed. With classical RPN, it sees that
 value twice.
 
-For the most common workflow --- type, \key{ENTER}, type, operator
---- the two modes are indistinguishable.
+For the most common workflow (type, \pcmd{ENTER}, type, operator),
+the two modes are indistinguishable.
 
 \begin{tip}
 \textbf{Three-keystroke discrimination test.} On a fresh stack, type
@@ -413,7 +413,7 @@ With \flag{SSIZE8} set (the default), the stack has eight levels
 named (from bottom to top): $X, Y, Z, T, A, B, C, D$. The bottom
 four are visible on the display in the usual way; the upper four
 (A--D) are out of view but accessible via \cmdi{RCL}{RCL\,A}--\cmdi{RCL}{RCL\,D},
-\cmdi{STO}{STO\,A}, and the \texttt{REGS} catalog. Pressing
+\cmdi{STO}{STO\,A}, and the \cmd{REGS} catalog. Pressing
 \gkey{$\uparrow$} (\cmd{REGS}) brings up the named-stack-register inspector.
 \end{sloppypar}
 
@@ -439,18 +439,18 @@ rather than lifting).
 \midrule
 \key{x$\rightleftarrows$y}    & swap $X$ and $Y$                                   & primary keyboard \\
 \key{R$\downarrow$}           & roll stack down (\,$X{\to}T$, $Y{\to}X$, \dots\,) & primary keyboard \\
-\gkey{R$\uparrow$}           & roll stack up                                      & g-shifted \\
+\gcmd{R$\uparrow$}           & roll stack up                                      & g-shifted \\
 \key{ENTER}                   & push $X$ (eRPN) or duplicate $X$ to $Y$ (classic) & primary keyboard \\
 \cmd{DROPx}                   & drop $X$, lift remainder down                       & double-press \key{$\leftarrow$}, or \menuat{STK}{F1} \\
 \cmd{CLX}                     & replace $X$ with $0$                                 & \key{$\leftarrow$} (depending on \flag{$\leftarrow$DROP}) \\
 \cmd{CLSTK}                   & clear all stack registers                            & long-press \key{$\leftarrow$}, or \menuat{CLR}{F6} \\
-\fkey{LASTx}                  & recall last value consumed in $X$ (register $L$)    & f-shifted or \menu{STK} \\
+\fcmd{LASTx}                  & recall last value consumed in $X$ (register $L$)    & f-shifted or \menu{STK} \\
 \cmd{NDROP}, \cmd{NDUP}, \cmd{NSWAP} & generalised drop/duplicate/swap of $n$ items & \menu{MULTSTK} menu \\
 \cmd{3DROP}, \cmd{3DUP}, \cmd{3SWAP}, \cmd{4SWAP} & shortcuts for triplet/quadruplet operations & \menu{MULTSTK} menu \\
-\cmdmenu{x$\rightleftarrows$}, \cmdmenu{y$\rightleftarrows$}, \cmdmenu{z$\rightleftarrows$}, \cmdmenu{t$\rightleftarrows$}\,\textit{var} & swap the named stack register with any of the others or with a stored variable & soft menu in \menu{STK} \\
-\cmdmenu{Re$\rightleftarrows$Im}     & swap the real and imaginary parts of a complex $X$ & \menu{CPX} menu \\
-\cmdmenu{R$\rightleftarrows$R}    & swap rows in the indexed matrix                    & matrix menu \\
-\cmdmenu{$\rightleftarrows$\,tzyx} (shuffle) & permute four stack registers per the given pattern --- \texttt{tzyx} reverses them top-to-bottom & soft menu \\
+\mcmd{x$\rightleftarrows$}, \mcmd{y$\rightleftarrows$}, \mcmd{z$\rightleftarrows$}, \mcmd{t$\rightleftarrows$}\,\textit{var} & swap the named stack register with any of the others or with a stored variable & soft menu in \menu{STK} \\
+\mcmd{Re$\rightleftarrows$Im}     & swap the real and imaginary parts of a complex $X$ & \menu{CPX} menu \\
+\mcmd{R$\rightleftarrows$R}    & swap rows in the indexed matrix                    & matrix menu \\
+\mcmd{$\rightleftarrows$\,tzyx} (shuffle) & permute four stack registers per the given pattern: \texttt{tzyx} reverses them top-to-bottom & soft menu \\
 \bottomrule
 \end{tabularx}
 
@@ -461,7 +461,7 @@ single-press action instead. The flag is \texttt{CLEAR} by default.
 
 \subsection{LASTx as a safety net}
 
-\cmd{LASTx} (\fkey{LASTx} on R47, also \cmd{LASTx} in \menu{STK})
+\cmd{LASTx} (\fcmd{LASTx} on R47, also \cmd{LASTx} in \menu{STK})
 recalls the value that was in $X$ \emph{just before} the last
 operation that consumed $X$. The register $L$ (number 108) holds it;
 it is always available regardless of stack size.
@@ -469,16 +469,16 @@ it is always available regardless of stack size.
 \begin{example}
 You computed $\sin(30^\circ)$ but forgot you were in radians, so
 \cmd{SIN} gave you $-0.988$ instead of $0.5$. Press \cmd{LASTx},
-\cmd{$\Rightarrow$DEG} (tag the recovered $30$ as degrees), \cmd{SIN}
---- result $0.5$. The original was never lost.
+\cmd{$\Rightarrow$DEG} (tag the recovered $30$ as degrees), \cmd{SIN},
+result $0.5$. The original was never lost.
 \end{example}
 
 \noindent For plain undoing, \cmd{UNDO} (\autoref{sec:undo}) is usually
 the better reflex: it puts the whole stack back as it was, where
 \cmd{LASTx} hands you one value and leaves you to rebuild around it.
-\cmd{LASTx} keeps two advantages. It survives longer --- the undo
-buffer is one step deep and the next operation spends it, while $L$
-holds its value until something else consumes $X$ --- and it gives you
+\cmd{LASTx} keeps two advantages. It survives longer: the undo
+buffer is one step deep and the next operation consumes it, while $L$
+holds its value until something else consumes $X$, and it gives you
 the consumed operand as a value, which is what you want when you mean
 to \emph{use} it again rather than to take a step back.
 
@@ -500,17 +500,17 @@ and \key{$\downarrow$} move ten lines at a time.
 
 \subsection{Save and restore the entire stack as a unit}
 
-\cmd{STOS} (or \key{STO} \cmdmenu{Stack} from the TAM menu) writes all 4
+\cmd{STOS} (or \key{STO} \mcmd{Stack} from the TAM menu) writes all 4
 or 8 stack registers into a contiguous block of registers as a single
-operation. The destination is a \emph{numbered} register --- global
-\texttt{00}--\texttt{99} or local \texttt{.00}--\texttt{.98} --- not a
+operation. The destination is a \emph{numbered} register (global
+\texttt{00}--\texttt{99} or local \texttt{.00}--\texttt{.98}), not a
 named one, and it is refused if the block would overlap the stack. \cmd{RCLS} reads them back. This is
 the cleanest way for a subroutine to save the caller's stack, do work,
 and restore.
 
 \begin{example}
 \noindent{\footnotesize\textit{(Listing convention: text after
-\texttt{;} is annotation, not keystrokes ---
+\texttt{;} is annotation, not keystrokes,
 see \autoref{ch:programming}.)}}
 
 \begin{rpncode}
@@ -531,7 +531,7 @@ thing in a more structured way.
 
 Register $L$ (number 108) holds the value that was in $X$ before the
 most recent operation that consumed $X$. \cmd{LASTx} (or
-\fkey{LASTx}) recalls it. $L$ is updated automatically; you generally
+\fcmd{LASTx}) recalls it. $L$ is updated automatically; you generally
 do not write to it explicitly. It survives stack rolls, swaps, and
 clears.
 
@@ -543,7 +543,7 @@ calculation.
 
 In a program, the stack-lift behaviour matters more than during
 manual entry, because programs frequently push values without an
-\key{ENTER}. The HP-style convention is: \emph{numeric literals
+\pcmd{ENTER}. The HP-style convention is: \emph{numeric literals
 written in a program lift the stack}; \emph{stack operations like
 \cmd{ENTER}, \cmd{CLX}, \cmd{R$\downarrow$} are stack-neutral or
 explicitly drop}.
@@ -610,7 +610,7 @@ $\sqrt{}$
 
 \noindent Nothing here needs a named variable. Because $Y$ is a
 lettered register like any other (\autoref{sec:ssize}), \cmd{STO}~$Y$
---- or simply \key{ENTER} --- and \cmd{RCL}~$Y$ do the same job.
+(or \pcmd{ENTER}) and \cmd{RCL}~$Y$ do the same job.
 \end{example}
 
 \noindent Notice how using a named variable to hold $s$ makes the
@@ -637,7 +637,7 @@ Future value of \$1\,000 invested at $5\,\%$ for 10 years
 \end{quote}
 \end{example}
 
-\noindent The \cmd{TVM} subsystem (\autoref{ch:tvm}) does this
+\noindent The \menu{TVM} subsystem (\autoref{ch:tvm}) does this
 properly with separate variables for $i$, $n$, $PV$, $FV$, $PMT$.
 For one-off computations, the stack is fine.
 

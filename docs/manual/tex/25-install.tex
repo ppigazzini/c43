@@ -14,7 +14,7 @@ You will find:
 \begin{itemize}[leftmargin=*,nosep]
 \item the \textbf{R47 binary}, intended for DM42n hardware running
 DMCP5;
-\item the \textbf{C47 binary} in two flavours --- one for older DM42
+\item the \textbf{C47 binary} in two flavours: one for older DM42
 boards running DMCP, one for DM42n boards running DMCP5;
 \item the \textbf{simulator} package for Windows, GNU/Linux, and macOS
 (the latter two also via Homebrew or MacPorts as documented in the
@@ -41,7 +41,7 @@ detail; in summary:
 \begin{enumerate}[leftmargin=*,nosep]
 \item Fully charge or replace the battery; plug in USB power as
 insurance.
-\item Activate the USB disk: \menuat{PREF}{F1} \cmd{DMCP},
+\item Activate the USB disk: \mmenuat{PREF}{F1} \cmd{DMCP},
 \texttt{6.~Activate USB Disk}.
 \item Copy the new \texttt{DM42\_*.pgm} (or \texttt{DM42n\_*.pgm})
 file from SwissMicros into the root of the mounted drive.
@@ -96,7 +96,7 @@ from SwissMicros into the root.
 the calculator runs Free42 again.
 \end{enumerate}
 
-The DM42 keys are physically fixed --- they keep the legends of the
+The DM42 keys are physically fixed: they keep the legends of the
 DM42 hardware, which is why C47 and R47 ship with bezels in the
 first place. Removing the bezel is harmless and reversible.
 
@@ -110,10 +110,10 @@ menu} (software reset) plus reflashing wipes everything.
 
 \section{Building from source}
 
-All three firmware variants --- C47 for DM42, C47 for DM42n, and
-R47 --- are built from the
+All three firmware variants (C47 for DM42, C47 for DM42n, and
+R47) are built from the
 \href{https://gitlab.com/rpncalculators/c43}{same repository}
-(the historical name; the C47 codebase lives there). The high-level steps are: get the
+(the historical name; the C47 codebase is there). The high-level steps are: get the
 source, run the OS-specific preparation, then \texttt{make} the
 target you want.
 
@@ -143,7 +143,7 @@ git clone --recurse-submodules --depth 1 --no-single-branch\\
 \texttt{git switch tags/00.109.02.07b11}.
 
 If you got the source as an archive (no git), you still need the
-DMCP SDKs --- clone them manually into the appropriate subfolder:
+DMCP SDKs: clone them manually into the appropriate subfolder:
 
 \begin{quote}\ttfamily
 git clone --depth 1\\
@@ -168,7 +168,7 @@ Core build packages (Ubuntu / Debian):
 On Arch the equivalent is
 \texttt{git meson ninja base-devel gtk3 gmp zip}
 (via \texttt{pacman -S --needed}).
-\texttt{xlsxio} is not packaged in Debian/Ubuntu --- build from the
+\texttt{xlsxio} is not packaged in Debian/Ubuntu: build from the
 \href{https://github.com/brechtsanders/xlsxio}{upstream source}
 with \texttt{cmake}/\texttt{make install}; Arch users can pull
 \texttt{xlsxio} from the AUR (\texttt{yay -S xlsxio}).
@@ -230,7 +230,7 @@ beep sound. The TrueType fonts in \file{res/fonts/}
 \texttt{C47\_\_TinyFont.ttf}) must
 be installed on the host system for the GTK simulator to render
 keyboard labels correctly. (This same font family drives the
-on-screen rendering inside the firmware itself --- see the
+on-screen rendering inside the firmware itself, see the
 typography note at the start of this manual.)
 \end{sloppypar}
 
@@ -276,12 +276,12 @@ then edit the existing clone's \texttt{.git/config} so that the
 \hspace*{1em}url = git@gitlab.com:rpncalculators/c43.git
 \end{quote}
 
-\noindent --- or clone fresh with the SSH URL.
+\noindent You can also clone fresh with the SSH URL.
 
 \section{A technical overview of the source}
 
-For readers building from source --- or just curious about what lives
-inside the binary --- this section sketches the architecture.
+For readers building from source (or just curious about what is
+inside the binary), this section sketches the architecture.
 
 \subsection{Lineage and naming}
 
@@ -291,7 +291,7 @@ The current C47/R47 firmware descends from a chain of forks:
 J.~Mostert, B.~Titmus et al.) $\to$
 \textbf{WP\,43C} $\to$ \textbf{C43} $\to$ \textbf{C47} (J.~Mostert
 et al.). References to all five historical names still surface
-throughout the source tree and the docs --- they all refer to the
+throughout the source tree and the docs: they all refer to the
 project as it stands today. The repository on GitLab is
 called \texttt{rpncalculators/c43} for historical reasons; the
 firmware that builds from it is C47 (DM42/DM42n) or R47 (custom
@@ -389,7 +389,7 @@ The Makefile's user-facing targets (see \autoref{ch:install},
 \enquote{Build targets}) include separate \texttt{dmcp}\,/\,\texttt{dmcpr47}
 and \texttt{dmcp5}\,/\,\texttt{dmcp5r47} entries because the C47
 (`make dmcp*`) and R47 (`make dmcp*r47`) firmwares differ in their
-keymap and a handful of default settings --- they share the bulk of
+keymap and a handful of default settings. They share the bulk of
 the codebase.
 
 \subsection{Feature packages and \texttt{defines.h}}
@@ -402,18 +402,18 @@ accommodates this through compile-time feature toggles in
 \toprule
 \textbf{Macro} & \textbf{Effect} \\
 \midrule
-\texttt{HARDWARE\_MODEL}        & \texttt{HWM\_DM42}, \texttt{HWM\_DM42n}, or \texttt{HWM\_DM32} --- selects per-device defaults and feature gates \\
+\texttt{HARDWARE\_MODEL}        & \texttt{HWM\_DM42}, \texttt{HWM\_DM42n}, or \texttt{HWM\_DM32}: selects per-device defaults and feature gates \\
 \texttt{OPTION\_TVM\_FORMULAS}  & Analytical TVM closed-form solutions (vs.\ pure iterative) \\
 \texttt{OPTION\_TVM\_NEWTON}    & Newton--Raphson refinement inside the TVM Brent solver \\
 \texttt{OPTION\_TVM\_AMORT}     & Full amortisation menu \\
-\texttt{OPTION\_CUBIC\_159}     & 159-digit precision in the cubic solver \texttt{SLVC} \\
+\texttt{OPTION\_CUBIC\_159}     & 159-digit precision in the cubic solver \cmd{SLVC} \\
 \texttt{OPTION\_EIGEN\_159}     & 159-digit precision in the eigenvalue routine \\
 \texttt{OPTION\_XFN\_1000}      & XFN 1000-digit subsystem (excluded on DM42) \\
 \texttt{OPTION\_ELEC}           & ELEC menu (three-phase power, triple registers) \\
-\texttt{IR\_PRINTING}           & IR printer subsystem (DM42n and R47 only --- excluded from DM42 by ROM constraints) \\
+\texttt{IR\_PRINTING}           & IR printer subsystem (DM42n and R47 only, excluded from DM42 by ROM constraints) \\
 \texttt{LONGPRESS\_CFG}         & Configurable long-press behaviour \\
 \texttt{TWO\_FILE\_PGM}         & Build a paired \texttt{.pgm} + \texttt{.qspi.bin} package \\
-\texttt{SAVE\_SPACE\_DM42\_*}   & A family of ROM-reduction toggles disabling browsers, \cmd{SHOW}, programming, \cmd{SLVC}/\cmd{SLVQ}/\cmdmenu{$\zeta$}/$\beta$, etc. Each \texttt{\_n} freezes one chunk; the four named DM42 packages are simply different combinations. \\
+\texttt{SAVE\_SPACE\_DM42\_*}   & A family of ROM-reduction toggles disabling browsers, \cmd{SHOW}, programming, \cmd{SLVC}/\cmd{SLVQ}/\mcmd{$\zeta$}/$\beta$, etc. Each \texttt{\_n} freezes one chunk; the four named DM42 packages are simply different combinations. \\
 \bottomrule
 \end{tabular}
 

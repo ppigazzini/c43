@@ -530,7 +530,7 @@ Change variables: & \entry{B = [1 2 3]ᵀ} \newline \entry{X = [4 5 6]} \newline
 
     All vectors stored as rectangular \ctext{[i\klhair j]} (2D) or \ctext{[i\klhair j\klhair k]} (3D). 
 
-    An alternative display using x \& y, i.e. \ctext{[x\klhair y]} and \ctext{[x\klhair y\klhair z]} is available using the option flag \cmdmenu{3Dxyz} in both the \ctext{\klVECCONV} vector conversion menu and the system flags in the \menu{CFLG} menu.
+    An alternative display using x \& y, i.e. \ctext{[x\klhair y]} and \ctext{[x\klhair y\klhair z]} is available using the option flag \cmdmenu{3Dxyz} in both the \ctext{\klVECCONV} vector conversion menu and the system flags in the \menu{SYS.FL} menu, opened with \cmdmenu{CFLG}.
 
     Display modes tag the stored rectangular values; all element-wise operations act on the underlying rectangular components. Component ordering by display mode:
 
@@ -577,7 +577,7 @@ Spherical 3D & \ctext{r} & \ctext{θ⒦} & \ctext{ϕ⒤⒥} & \ctext{r} & \ctext
     \item A suffix on the closing bracket for the 3D polar forms: \ctext{ⓜ} for Math and \ctext{ⓟ} for Physics.
 \end{itemize}
 
-    Two settings control the label. \ctext{3Dxyz} selects the basis symbols, i, j, k when clear and x, y, z when set. \ctext{3DPHYS} selects the convention for the 3D polar forms, Math when clear and Physics when set. Both flags appear in the \ctext{\klVECCONV} conversion menu and in the system flags under \menu{CFLG}.
+    Two settings control the label. \ctext{3Dxyz} selects the basis symbols, i, j, k when clear and x, y, z when set. \ctext{3DPHYS} selects the convention for the 3D polar forms, Math when clear and Physics when set. Both flags appear in the \ctext{\klVECCONV} conversion menu and in the system flags of \menu{SYS.FL}, opened with \cmdmenu{CFLG}.
 
     The superscript after the closing bracket is the display tag of the stored value: \ctext{⒑} polar, \ctext{⒄} cylindrical, \ctext{⒔} spherical. All vectors are stored in rectangular form.
 
