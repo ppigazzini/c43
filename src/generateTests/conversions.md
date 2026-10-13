@@ -88,8 +88,8 @@ The certificate is regenerated at every run but the file is only re-written when
 between its ruled lines change; the `Generated:`/`Commit:` provenance above the first ruled
 line is excluded, so a plain `make test` never dirties the committed copy. The defines.h
 input is fingerprinted over only the defines consulted for `#if` branch selection (currently
-`MMHG_PA_133_3224`), so unrelated defines.h edits do not force a re-certificate. The process
-is the usual one, run twice when the certificate changed: run `make test` and commit whatever
+`MMHG_PA_133_3224`), so unrelated defines.h edits do not force a re-certificate. A contributor never commits the
+certificate; only a project owner commits it, at a release tag, running it twice when the certificate changed: run `make test` and commit whatever
 changed (the certificate's stamp records the dirty tree it was generated on); then run
 `make test` again on the now-clean tree - the certificate refreshes its stamp exactly once -
 and commit the re-stamped certificate on its own.
@@ -112,5 +112,5 @@ Every constant used by the conversion tables is verified independently. When you
 4. Build the testSuite: it regenerates the tests AND runs the constants audit. A used
    constant without a `REF` entry fails the build as UNREFERENCED, and any mismatch against
    your independent value is flagged with the agreeing digit count.
-5. Commit `src/generated/constantsVerification.txt` together with the constant. The build
+5. Do not commit `src/generated/constantsVerification.txt`; a project owner commits it at a release tag (AGENTS.md section 10). The build
    must be green (no open decisions) or the difference must be brought to review.
