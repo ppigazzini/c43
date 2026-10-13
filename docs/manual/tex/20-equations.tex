@@ -3,10 +3,10 @@
 % =============================================================================
 
 The R47 equation editor is reached from the \menu{EQN} menu via
-\cmdmenu{NEW} (\menuat{EQN}{F1}) and \cmdmenu{EDIT} (\menuat{EQN}{F2}).
-Equations live in named slots and
+\mcmd{NEW} (\mmenuat{EQN}{F1}) and \mcmd{EDIT} (\mmenuat{EQN}{F2}).
+Equations are stored in named slots and
 support both the calculator's native function names (\cmd{SIN},
-\cmd{LN}, \cmdmenu{$\sqrt{}$}, \dots) and a generous set of textual
+\cmd{LN}, \mcmd{$\sqrt{}$}, \dots) and a generous set of textual
 aliases.
 
 \section{Why equations?}
@@ -53,13 +53,13 @@ value 3.7 and gives a wrong answer with no error.
 \item The equation editor pretty-prints superscripts, subscripts,
 fractions, square roots, and integrals.
 \item The \texttt{=} sign is optional. Without one the formula is an
-expression the solver drives to zero; with one, \rmenu{f Graph}
+expression the solver drives to zero; with one, \mmenu{f Graph}
 plots the left-hand side.
 \end{itemize}
 
 \subsection{Naming an equation}
 
-The \texttt{NEW} verb prompts for a name plus expression in one go,
+The \mcmd{NEW} verb prompts for a name plus expression in one step,
 separated by a colon:
 
 \begin{quote}\ttfamily
@@ -108,24 +108,24 @@ some highlights:
 From the \menu{EQN} menu, with an equation selected:
 
 \begin{itemize}[leftmargin=*,nosep]
-\item \rmenu{f Solve} (\menuat{EQN}{F6}) solves for one of the variables.
-\item \rmenu{f Graph} (\menuat{EQN}{f-F6}) plots the equation.
+\item \mmenu{f Solve} (\mmenuat{EQN}{F6}) solves for one of the variables.
+\item \mmenu{f Graph} (\mmenuatf{EQN}{F6}) plots the equation.
 \item \cmd{Calc f} evaluates it at the current variable values.
-\item \rmenu{f'} (\menuat{EQN}{F4}) numerically differentiates with
+\item \mmenu{f'} (\mmenuat{EQN}{F4}) numerically differentiates with
 respect to one variable. The function on that menu is \cmd{Calc f'}.
-\item \cmdmenui{f""}{f"} (\menuat{EQN}{F3}) second derivative, \cmdi{Calc f""}{Calc f"}.
+\item \mcmdi{f""}{f"} (\mmenuat{EQN}{F3}) second derivative, \cmdi{Calc f""}{Calc f"}.
 \item \cmd{∫f\,d} numerically integrates.
 \item \cmd{cpxSlv} solves over the complex domain.
-\item \rmenu{DELETE} (\menuat{EQN}{f-F1}) deletes the equation.
-\item \cmdmenu{EDIT} (\menuat{EQN}{F2}) re-opens the editor on it.
+\item \mmenu{DELETE} (\mmenuatf{EQN}{F1}) deletes the equation.
+\item \mcmd{EDIT} (\mmenuat{EQN}{F2}) re-opens the editor on it.
 \end{itemize}
 
 \subsection{Solver versus solver-by-program}
 
-Both \cmd{SOLVE} (program) and \rmenu{f Solve} (equation) drive an
+Both \cmd{SOLVE} (program) and \mmenu{f Solve} (equation) drive an
 expression to zero. The equation form is more convenient for one-off
 problems; the program form is more flexible (supports control flow,
-local registers, conditional branches) and is what you reach for when
+local registers, conditional branches) and is what you use when
 the function being solved cannot be written as a single expression.
 
 \subsection{Solver result codes}
@@ -139,7 +139,7 @@ the display, on a line labelled \texttt{Result Code}, above an
 \textbf{Code} & \textbf{Real solver} & \textbf{Complex solver} \\
 \midrule
 0   & Normal result, accuracy shown                & Normal result, accuracy shown \\
-1   & Large $\Delta$ with opposite signs --- may be a pole & --- \\
+1   & Large $\Delta$ with opposite signs: may be a pole & --- \\
 2   & Reached a local extremum, no root            & --- \\
 3   & At least one guess outside the function domain & --- \\
 4   & Function value looks static / constant       & --- \\
@@ -186,7 +186,7 @@ ENTER
 \noindent (Make sure ADM is degrees, or use \cmd{$\Rightarrow$DEG}
 on the guess.)
 
-\medskip\noindent Then open \rmenu{f Solve} (\menuat{EQN}{F6}). Key
+\medskip\noindent Then open \mmenu{f Solve} (\mmenuat{EQN}{F6}). Key
 each guess and press the \texttt{theta} softkey after it, then press
 \texttt{theta} once more on its own:
 
@@ -212,7 +212,7 @@ around it instead, \texttt{60 [theta] 70 [theta] [theta]}.
 
 \section{Plotting an equation}
 
-\rmenu{f Graph} sets up the plot window using
+\mmenu{f Graph} sets up the plot window using
 \cmd{$\downarrow$X}, \cmd{$\uparrow$X}, \cmd{$\downarrow$Y},
 \cmd{$\uparrow$Y} (lower/upper limits per axis) and the chosen
 variable; the plot uses the calculator's 400$\times$240 graphics
@@ -262,7 +262,7 @@ tells the calculator \enquote{stop here and expose \textit{x} in a softkey
 menu when this program is the target of \cmd{SOLVE},
 $\cmd{∫f\,d}$ or a derivative}. After \cmd{MVAR} you use \cmdi{RCL}{RCL\,'\textit{x}'}
 to bring the value onto the stack.
-\item In normal mode press \gkey{ADV}. Name the program with
+\item In normal mode press \gmenu{ADV}. Name the program with
 \cmd{PGMSLV} (real root finder), \cmd{PGMINT} (numeric integrator),
 \cmd{PGMPLT} (plotter) or \cmd{PGMDRV} (derivatives), then run it
 with the matching function on the unshifted row: \cmd{SOLVE},
@@ -321,7 +321,7 @@ program. \cmd{WRITEP} / \cmd{XPORTP} then exports them as one file.
 \cmd{XEQ}, \cmd{SOLVE}, or \cmd{∫f\,d}, instead of catalog
 navigation.
 \item Manual interactive integration (no wrapper program): press
-\cmd{∫f\,d}; press \cmd{PROG} to select the \cmd{MVAR}-decorated
+\cmd{∫f\,d}; press \mmenu{PROG} to select the \cmd{MVAR}-decorated
 program; the variable menu pops up; press the variable softkey
 \emph{twice} to commit it as the integration variable, which opens
 the limits menu (\vr{$\downarrow$Lim}, \vr{$\uparrow$Lim},
@@ -336,7 +336,7 @@ evaluated at non-real $x$), the regular \cmd{Draw} verb still works
 on the real subset; use \cmd{CXPLT} (page~2 of the plot menu) to
 render both real and imaginary parts onto the $x$- and $y$-axes
 respectively. The complex solver in the same equation menu can then
-locate complex roots --- bias it by entering low and high
+locate complex roots: bias it by entering low and high
 \emph{complex} estimates, which it takes from Y and X.
 
 \medskip\noindent A complex guess can only be given to
@@ -346,8 +346,8 @@ and \vr{$\uparrow$EST}, and those two hold real numbers only, so a
 complex guess cannot reach it.
 
 \paragraph{Find the real and complex roots of $x^5 - x + 1$.}
-Enter the equation and open \rmenu{f Solve} (\menuat{EQN}{F6}). The
-solvers sit one level down, under \rmenu{ToolS}: \cmd{cpxSlv$^x_y$}
+Enter the equation and open \mmenu{f Solve} (\mmenuat{EQN}{F6}). The
+solvers sit one level down, under \mmenu{ToolS}: \cmd{cpxSlv$^x_y$}
 takes the two estimates from Y and X, \cmd{cpxSlv} works from the
 display alone.
 
@@ -370,7 +370,7 @@ battery power and is plenty for verifying a root.
 
 For a \emph{polynomial}, none of the hand-work below is needed any
 more. \cmd{SLVP} takes the coefficients from a vector in $X$, highest
-degree first, and returns every root --- real and complex --- in one
+degree first, and returns every root (real and complex) in one
 keystroke. It completes a family: \cmd{SLVQ} solves the quadratic and
 \cmd{SLVC} the cubic, and both now accept the same coefficient vector.
 HP-50g users will recognise the shape as \texttt{PROOT}.
@@ -378,13 +378,13 @@ HP-50g users will recognise the shape as \texttt{PROOT}.
 \autoref{sec:poly-menu} the \menu{POLY} menu the three verbs share.
 
 \begin{note}
-A polynomial can equally be an equation. Typed into the editor --- the
-\cmd{Poly4} template supplies a fourth-degree skeleton to fill in ---
+A polynomial can equally be an equation. Typed into the editor (the
+\cmd{Poly4} template supplies a fourth-degree skeleton to fill in),
 it gains everything this chapter describes: plotting, the derivative
 and integral menus, and the solver for one root near a guess.
 \cmd{V\,$\to$\,EQ} (\autoref{sec:vtoeq}) converts a coefficient vector
 into exactly that equation text, so the two representations are one
-\cmd{X.EDIT} apart. Reach for the vector when every root is wanted at
+\cmd{X.EDIT} apart. Use the vector when every root is wanted at
 once, and for the equation when the polynomial is to be treated as a
 function.
 \end{note}
@@ -404,14 +404,14 @@ and $-0.1812 \pm 1.0840i$.
 
 \begin{c47box}
 \cmd{SLVP} ships on the DM42n, the R47, and the simulator. It is in
-\emph{no} DM42 package --- those flash images are full to within a
+\emph{no} DM42 package: those flash images are full to within a
 kilobyte, and \cmd{SLVP} needs the eigensolver beneath it. On a DM42
 the catalog shows \cmd{SLVP} struck through, which is how the
 calculator says \enquote{this function exists in the family, but not in this
 build}. \cmd{V\,$\to$\,EQ} (\autoref{sec:vtoeq}) is part of the
 same build option, so it is struck through on those machines too. On
 the builds that have it the whole feature costs about two
-kilobytes of flash and no permanent RAM --- the expensive machinery,
+kilobytes of flash and no permanent RAM: the expensive machinery,
 the eigensolver, was already aboard for \cmd{EIGVAL}.
 \end{c47box}
 
@@ -446,7 +446,7 @@ $x^{d} + b_{d-1}x^{d-1} + \dots + b_{1}x + b_{0}$. The
 carrying ones on the subdiagonal and the negated coefficients
 $-b_{0}, \dots, -b_{d-1}$ along the bottom row. Its characteristic
 polynomial is the polynomial you started with, so its eigenvalues
-\emph{are} the roots --- exactly, before any arithmetic is done.
+\emph{are} the roots, exactly, before any arithmetic is done.
 
 Finding them is then the same QR iteration \cmd{EIGVAL} uses, run at
 75 digits while the register keeps 34. It is shifted: each step
@@ -457,15 +457,15 @@ analytically from its characteristic equation at 159 digits, because a
 75-digit iteration on it would cap the answer near 35.
 
 One family of polynomials takes a different route. When only the
-leading and trailing coefficients are non-zero --- $x^{d} = w$ --- the
+leading and trailing coefficients are non-zero ($x^{d} = w$), the
 companion matrix is circulant, a shape the QR engine declines, so
 \cmd{SLVP} solves those in closed form from the $d$-th roots of $w$.
 That is a correctness path, not a shortcut: the iteration has no answer
 to give there.
 
-For well-separated roots the answer is simply correct to the display.
-The Wilkinson polynomial of degree 10 --- roots $1,\dots,10$, the
-classical stress test for coefficient sensitivity --- comes back as the
+For well-separated roots the answer is correct to the display.
+The Wilkinson polynomial of degree 10 (roots $1,\dots,10$, the
+classical stress test for coefficient sensitivity) comes back as the
 exact integers to all 34 digits.
 
 Repeated roots are different, and no algorithm escapes it: a root of
@@ -512,7 +512,7 @@ Store in \texttt{aa}.
 
 \medskip\noindent\textbf{Reduce.} Edit the equation:
 $f_1(x) = (x^5 - x + 1) / (x - \texttt{aa})$. Press \cmd{Calc f} on
-the original first root --- the result is non-zero (a removable
+the original first root: the result is non-zero (a removable
 discontinuity), which is exactly what makes the solver \emph{not}
 converge back to it.
 
@@ -520,8 +520,8 @@ converge back to it.
 estimate to encourage the solver into the complex plane:
 \texttt{1\,[x]\,i\,[x]\,cpxSlv}. Returns
 $0.76488 + 0.35247\,\mathrm{i}$. Store in \texttt{bb}. Real
-polynomial $\Rightarrow$ conjugate is also a root --- verify with
-\cmd{CPX} \cmdmenu{conj} \texttt{[x]} \cmd{Calc f} (the result is zero).
+polynomial $\Rightarrow$ conjugate is also a root. Verify with
+\gmenu{CPX} \mcmd{conj} \texttt{[x]} \cmd{Calc f} (the result is zero).
 
 \medskip\noindent\textbf{Reduce again.} Edit to
 $f_2(x) = (x^5 - x + 1) / (x - \texttt{aa}) / (x - \texttt{bb}) / (x - \mathrm{conj}(\texttt{bb}))$.
@@ -532,10 +532,10 @@ root. All five recovered.
 
 \begin{tip}
 For dense polynomials with several pairs of complex roots, this is
-much faster than blind-guessing initial estimates --- each division
+much faster than blind-guessing initial estimates: each division
 \enquote{carves out} a region of the complex plane and forces the solver
 to look elsewhere. To verify a candidate root is part of a
-conjugate pair: press \cmd{CPX} \cmdmenu{conj} to flip the sign of the
+conjugate pair: press \gmenu{CPX} \mcmd{conj} to flip the sign of the
 imaginary part, store back into the variable with \texttt{[x]}, then
 \cmd{Calc f} the original equation. The result should be zero (up to
 the accuracy estimate).

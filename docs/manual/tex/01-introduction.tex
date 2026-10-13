@@ -64,7 +64,7 @@ measured CODATA quantities up to 39 digits for mathematical constants
 $G$, Khinchin, $\ldots$).
 \item Keystroke programmable with tests, flags, looping, branching,
 local registers, and local flags.
-\item User-customisable keyboard (\texttt{USER} mode) and softkey
+\item User-customisable keyboard (\flag{USER} mode) and softkey
 menus (\mmenu{HOME}, \mmenu{MyM}, \mmenu{P.FN}, \mmenu{Myα}, plus
 user-defined ones), permanently visible across the bottom of the
 screen rather than recalled on demand.
@@ -125,7 +125,7 @@ plus a deliberately curated reference that fits in one volume.
 \section{R47 versus C47 versus DM42n}\label{sec:r47-vs-c47}
 
 \begin{itemize}[leftmargin=*]
-\item \textbf{R47} -- Cosmetically, this is a variant on the DM42n
+\item \textbf{R47}: Cosmetically, this is a variant on the DM42n
 hardware, with different legends printed on the faceplate and buttons,
 plus other details like the title on the display bezel and the
 machine-specific details printed on the back. Aside from allowing all
@@ -135,10 +135,10 @@ shift key (blue, \gkey{}) to ease access to the R47's three-level
 menus. The R47 is therefore a reskinned DM42n with the community R47
 firmware preloaded by SwissMicros, and sold directly by them.
 
-\item \textbf{C47} -- The R47 firmware was initially developed on the
+\item \textbf{C47}: The R47 firmware was initially developed on the
 older DM42 platform, with the intent that only a custom keyboard
 overlay be applied to the faceplate. The key caps were left as in the
-HP-42S -- including its single shift key -- to avoid the need for a
+HP-42S (including its single shift key) to avoid the need for a
 small, easily-damaged sticker on each key cap.  These constraints forced
 several compromises that were later lifted in the R47 redesign.
 
@@ -179,7 +179,7 @@ firmware.
 The primary differences are at the softmenu and programming levels,
 where the remaining operations are exposed.
 
-\item \textbf{DM42n} -- SwissMicros designed this hardware to host a
+\item \textbf{DM42n}: SwissMicros designed this hardware to host a
 \href{https://thomasokken.com/free42/}{Free42}-based HP-42S revival, but
 they left the design sufficiently open that alternate third-party
 firmware could replace it. This same hardware (ARM Cortex-M33,
@@ -187,14 +187,14 @@ firmware could replace it. This same hardware (ARM Cortex-M33,
 battery) powers the R47, and the openness allows an existing DM42n
 to be converted to a C47.
 
-\item \textbf{DMCP5} -- The SwissMicros firmware-platform layer that
+\item \textbf{DMCP5}: The SwissMicros firmware-platform layer that
 C47/R47 runs on top of (replacing the older DMCP on the original
 DM42). DMCP5 provides USB mass storage, the \textsc{System Menu},
 on/off, screenshot facilities, and the flash-loading mechanism. You
 can return to the DMCP menu through \mmenuat{PREF}{F1} 
 (R47) or \mmenuatf{MODE}{F1} (C47).
 
-\item \textbf{The simulator} -- A PC build of the same firmware exists
+\item \textbf{The simulator}: A PC build of the same firmware exists
 for Windows, GNU/Linux, and macOS. Both R47 and C47 versions are provided. All
 command-level behaviour, scripts, and \texttt{.s47} state files are
 binary-compatible across hardware and simulator for the same calculator
@@ -296,14 +296,14 @@ calculator otherwise runs the same C47 firmware.
 \key{R/S}).
 \item[\fkey{NAME}] The function reached with the yellow \fkey{}
 shift. \textbf{\texttt{NAME} is the shifted function} (the yellow
-legend above the key), not the key's own label: \fkey{$\bm{i}$} means
+legend above the key), not the key's own label: \fcmd{$\bm{i}$} means
 \enquote{press \fkey{}, then the key whose yellow legend is
 \texttt{$\bm{i}$}}. On the C47/DM42 the shift is one tap of the single
 shift key.
 \item[\gkey{NAME}] The same for the blue \gkey{} shift, naming the
 blue legend. On the C47/DM42 this is two taps of the single shift key.
-\item[\menuat{NAME}{Fn}] Menu page \texttt{NAME}, softkey \texttt{Fn}.
-For example \menuat{DISP}{F4} means \enquote{in the \mmenu{DISP} menu,
+\item[{\renewcommand{\cnameindexmenumenu}[1]{}\mmenuat{NAME}{Fn}}] Menu page \texttt{NAME}, softkey \texttt{Fn}.
+For example \mmenuat{DISP}{F4} means \enquote{in the \mmenu{DISP} menu,
 page~1, press softkey \key{F4}}.
 \item[\mkey{LABEL}] A \emph{softkey label} as the display shows it
 above \key{F1}--\key{F6}. Printed in grey, not as a white key, because
@@ -312,7 +312,7 @@ not obvious, the menu and the softkey follow:
 \mcmd{$\Rightarrow$MUL$\pi$}\mviaf{\gmenu{TRG}}{F5} means
 \enquote{open \mmenu{TRG} with the \gkey{} shift, then press
 \fkey{}\,\key{F5}}.
-\item[\rmenu{MENU}] Similar to the previous one, for a menu.
+\item[{\renewcommand{\cnameindexmenumenu}[1]{}\mmenu{MENU}}] Similar to the previous one, for a menu.
 \item[\cmd{NAME}] On-screen calculator text. This can refer to
 named identifiers, commands, functions, settings, variables,
 registers, flags, or status-bar indicators.
@@ -378,7 +378,7 @@ The R47 itself can be a useful companion to this manual. Key tools:
 function. Press a letter to jump to that band.
 \item \mmenu{MENUS}\mviap{\fmenu{CAT}}{F6}: list of every menu, helpful when you forget
 where a softkey is located.
-\item \mcmd{KEYMAP}\mviap{\gkey{KEYS}}{F6}: visual map of every key
+\item \mcmd{KEYMAP}\mviap{\gmenu{KEYS}}{F6}: visual map of every key
 in every shift state, including USER-mode assignments.
 \item \gcmd{FLGS}: interactive flag browser.
 \item \gcmd{REGS}: register/variable browser.

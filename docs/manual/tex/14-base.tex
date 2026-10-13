@@ -3,7 +3,7 @@
 % =============================================================================
 
 For bit-twiddling, the R47 has a parallel \enquote{short integer} world.
-Open the \menu{BASE} menu (\gkey{\#}, the cycle
+Open the \menu{BASE} menu (\gcmd{\#}, the cycle
 command) or call \cmd{HEX}, \cmd{DEC}, \cmd{OCT}, \cmd{BIN} directly.
 
 \section{Entering and leaving \texttt{\#BASE} mode}
@@ -16,7 +16,7 @@ check.
 
 To leave \texttt{\#BASE} mode without changing $X$ to a real, press
 \cmd{\#} (cycle) until you reach the desired base; to leave the mode
-entirely and revert $X$ to a real, press \gkey{.d}.
+entirely and revert $X$ to a real, press \gcmd{.d}.
 The opposite conversion is \cmd{LINT}: convert $X$ to a long
 integer in the current base without entering the split-display
 \texttt{\#BASE} mode.
@@ -26,7 +26,7 @@ integer in the current base without entering the split-display
 When \texttt{\#BASE} is active, the top row of letter keys
 (\key{$x^2$}--\key{LN}) doubles for the hex digits \texttt{A}--\texttt{F}
 (more precisely: certain keys take on hex meaning). Toggle this with
-the \flag{TOPHEX} flag --- default \texttt{SET} in \texttt{\#BASE},
+the \flag{TOPHEX} flag, default \texttt{SET} in \texttt{\#BASE},
 \texttt{CLEAR} otherwise.
 
 \section{Word size}
@@ -126,7 +126,7 @@ x: 4\,209\,094\,656
 decimal. \cmdi{dSI}{dSI\,n} sets how many lines this split-display occupies
 (default 2). \cmd{BCDUNS} controls whether unsigned BCD encoding is
 displayed (default on). \cmd{BCD} is the binary-coded-decimal display
-mode itself --- when on, $X$ shows as a packed BCD with the subscript
+mode itself: when on, $X$ shows as a packed BCD with the subscript
 \ann{bcd}.
 
 \section{Common bit-manipulation idioms}
@@ -153,7 +153,7 @@ only if bit 7 is set.
 
 \section{Leaving the world of bits cleanly}
 
-When you are done in \texttt{\#BASE} mode, press \gkey{.d} or
+When you are done in \texttt{\#BASE} mode, press \gcmd{.d} or
 long-press \key{EXIT} (\cmd{CLRMOD}). The latter also
 clears any pending menu and any fraction mode. \cmd{.d} converts the
 short integer in $X$ to a long integer.

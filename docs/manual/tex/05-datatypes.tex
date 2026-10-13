@@ -94,8 +94,10 @@ The internal precision is 34 decimal digits, with exponents from
 $-6145$ through $+6145$ (controlled by \cmd{RNG}). The rounding mode
 used for \cmd{RSD} and \cmd{RDP} (both in \menu{REAL}), and the
 conversion from the extended internal format to the packed real type
-is chosen from the \menu{RMODE} menu, reached with \cmdmenu{RM} in
-\menu{MODE} on the C47 and in \menu{PREF} on the R47. Its softkey
+is chosen from the \menu{RMODE} menu, reached with \mcmd{RM} in
+\mmenu{RMODES}, which sits in \menu{MODE} on the C47 and in \menu{PREF}
+on the R47 beside \mcmd{DRM}, the display's own mode
+(\autoref{sec:drm}). Its softkey
 shows the active mode as a subscript, and the menu offers the seven
 options of Table~\ref{tab:rmode} as radio buttons. \cmd{RM} sets the
 mode from a number in $X$ and \cmd{RM\#} returns the current one, so a
@@ -103,22 +105,22 @@ program can save a mode, change it, and put it back.
 
 \begin{table}[ht]
 \centering
-\caption{The \menu{RMODE} rounding modes.}
+\caption{The seven rounding modes, offered by \menu{RMODE} for the arithmetic and by \menu{DRMODE} for the display.}
 \label{tab:rmode}
 \small
-\begin{tabular}{@{}lll@{}}
+\begin{tabularx}{\textwidth}{@{}llX@{}}
 \toprule
-\textbf{Code} & \textbf{Symbol} & \textbf{Description} \\
+\textbf{Code} & \textbf{Key} & \textbf{Description} \\
 \midrule
-0 & $\frac{1}{2}\mathrm{E}$ & Round half to even (IEEE 754 default; \enquote{banker's rounding}). \\
-1 & $\frac{1}{2}\!\uparrow$ & Round half up (away from zero in the positive direction). \\
-2 & $\frac{1}{2}\!\downarrow$ & Round half down (toward zero in the positive direction). \\
-3 & $\leftarrow 0 \rightarrow$ & Round away from zero. \\
-4 & $\rightarrow 0 \leftarrow$ & Round toward zero. \\
-5 & $\lceil x \rceil$ & Ceiling. \\
-6 & $\lfloor x \rfloor$ & Floor. \\
+0 & \mcmd{½E} & Nearest, a tie to the even neighbour (IEEE 754's default, \enquote{banker's rounding}). The default of \cmd{RM}. \\
+1 & \mcmd{½↑} & Nearest, a tie away from zero. The default of \cmd{DRM}. \\
+2 & \mcmd{½↓} & Nearest, a tie toward zero. \\
+3 & \mcmd{←0→} & Away from zero. \\
+4 & \mcmd{→0←} & Toward zero. \\
+5 & \mcmd{⎡x⎤} & Ceiling, toward $+\infty$. \\
+6 & \mcmd{⎣x⎦} & Floor, toward $-\infty$. \\
 \bottomrule
-\end{tabular}
+\end{tabularx}
 \end{table}
 
 The rounding mode affects only \cmd{RSD} and \cmd{RDP} (rounding
@@ -126,7 +128,9 @@ verbs you call explicitly) plus the very last step of converting the
 extended-precision internal format to the packed format that goes on
 the stack. \emph{Ordinary arithmetic} is essentially exact at 34
 digits; rounding mode does not change the result of $a + b$ or
-$a \times b$.
+$a \times b$. The display rounds under its own mode, \cmd{DRM}, chosen
+from the same seven (\autoref{sec:drm}). \cmd{ROUNDI} follows neither:
+it always takes a tie away from zero.
 
 \subsection{Special results: $\pm\infty$ and NaN}
 
@@ -139,9 +143,9 @@ becomes $\bm{i}$.
 Tests on special values:
 
 \begin{itemize}[leftmargin=*,nosep]
-\item \cmd{SPEC?} -- true if $X$ is $\pm\infty$ or NaN.
-\item \cmd{NaN?} -- true if $X$ is NaN.
-\item \cmd{$\pm\infty$?} -- true if $X$ is $\pm\infty$.
+\item \cmd{SPEC?}: true if $X$ is $\pm\infty$ or NaN.
+\item \cmd{NaN?}: true if $X$ is NaN.
+\item \cmd{$\pm\infty$?}: true if $X$ is $\pm\infty$.
 \end{itemize}
 
 Clear \flag{SPCRES} when you want a non-finite result to stop the
@@ -159,17 +163,17 @@ There are several ways to type a complex number; each user picks a
 favourite (\autoref{ch:complex-workflows} works through them all):
 
 \begin{description}[style=nextline]
-\item[\cmds{i}{$\bm{i}$}] (\fkey{$\bm{i}$}, the f-shift of \key{x²} on R47 layouts) --
+\item[\cmds{i}{$\bm{i}$}] (\fcmd{$\bm{i}$}, the f-shift of \key{x²} on R47 layouts):
 the simplest rectangular form. Type \texttt{1 $\bm{i}$ 2 ENTER} for
 $1+2\,{\bm{i}}$.
-\item[\cmds{i$_\odot$}{$\bm{i}_\odot$}] (\cmds{j$_\odot$}{$\bm{j}_\odot$} when \flag{CPX$\bm{j}$}) --
+\item[\cmds{i$_\odot$}{$\bm{i}_\odot$}] (\cmds{j$_\odot$}{$\bm{j}_\odot$} when \flag{CPX$\bm{j}$}):
 polar form. \texttt{1.5 $\bm{i}_\odot$ 30 ENTER} for $1.5\,\measuredangle\,30$ in
 the current ADM.
-\item[\fkey{COMPLEX}] -- consume two stack values and
+\item[\fcmd{COMPLEX}] consume two stack values and
 combine them into a complex. The most HP-42S-compatible.
-\item[\cmd{CC}] (rectangular constructor in \menu{CPX} menu) -- the
+\item[\cmd{CC}] (rectangular constructor in \menu{CPX} menu): the
 WP\,43-compatible style.
-\item[\cmd{CB}] (polar constructor) --- analogous for polar.
+\item[\cmd{CB}] (polar constructor): analogous for polar.
 \end{description}
 
 A complex number on the stack carries both a polar/rectangular tag
@@ -185,7 +189,7 @@ applied to a polar complex they convert the angle.
 
 When \flag{CPXmul} is \texttt{SET}, complex numbers are displayed
 with an explicit multiplication symbol: $1 + \bm{i}$$\times$$2$. When
-\texttt{CLEAR}, the imaginary unit is just appended:
+\texttt{CLEAR}, the imaginary unit is appended:
 $1 + 2\bm{i}$. The default is \texttt{CLEAR} (no multiplier);
 some users prefer the explicit form to avoid visual ambiguity.
 
@@ -201,7 +205,7 @@ behaviour.
 
 A complex number tagged \emph{polar} displays as
 \texttt{$r$\,$\measuredangle$\,$\theta$}; tagged \emph{rectangular} as
-\texttt{$a + b\bm{i}$}. The TAG decides display, not arithmetic ---
+\texttt{$a + b\bm{i}$}. The TAG decides display, not arithmetic:
 the calculator uses 34-digit rectangular arithmetic internally and
 re-tags on the way out. Conversion between tags is essentially free.
 
@@ -209,7 +213,7 @@ re-tags on the way out. Conversion between tags is essentially free.
 The flag \flag{RP$_{hp}$} governs the stack ordering used by
 P$\leftrightarrow$R conversions of real $X$,$Y$ pairs and by the
 component layout of complex numbers. With \flag{RP$_{hp}$}
-\texttt{SET} --- the R47 default --- the calculator follows the
+\texttt{SET} (the R47 default), the calculator follows the
 HP-15C / HP-42S / WP\,43 convention: rectangular is
 $x{=}\mathrm{Re}, y{=}\mathrm{Im}$ and polar is $x{=}r, y{=}\theta$.
 Clear \flag{RP$_{hp}$} to switch to the R47-native ordering
@@ -220,7 +224,7 @@ builds.
 \section{Short integers and \texttt{\#BASE} mode}
 
 For bit-twiddling, the R47 has a parallel \enquote{short integer} world.
-Open the \menu{BASE} menu (\gkey{\#}, the cycle
+Open the \menu{BASE} menu (\gcmd{\#}, the cycle
 command). When you are in \texttt{\#BASE} mode the screen shows the
 active base (\ann{HEX}, \ann{DEC}, \ann{OCT}, \ann{BIN}, \ldots) and
 word size (\ann{8-BIT}, \ann{16-BIT}, \ann{32-BIT}, \ann{64-BIT}) in
@@ -235,7 +239,7 @@ top row of letter keys enter hex digits \texttt{A}--\texttt{F} while in
 When \texttt{\#BASE} is active, the top two display lines show the
 $X$ register simultaneously in two bases: the \emph{configured} base
 in the upper line, and base 10 below it as a sanity check. Press
-\gkey{.d} to leave the mode entirely, or \gkey{\#}
+\gcmd{.d} to leave the mode entirely, or \gcmd{\#}
 (\cmd{\#}) to cycle to the next base.
 
 \autoref{ch:base} works through bit-level operations in detail.
@@ -256,12 +260,12 @@ are created from alpha input or from numbers via \cmd{x{\to}$\alpha$};
 \cmd{$\alpha${\to}x} parses a string back to a number when possible.
 String operations (concatenation with \cmd{STO+}, length with
 \cmd{$\alpha$LENG}, search with \cmd{$\alpha$POS}, slice with
-\cmd{$\alpha$SL}/\cmd{$\alpha$SR}) live in the \menu{$\alpha$.FN} menu.
+\cmd{$\alpha$SL}/\cmd{$\alpha$SR}) are in the \menu{$\alpha$.FN} menu.
 
 \section{A vector is also a polynomial}\label{sec:poly-vector}
 
 There is no polynomial data type. A polynomial is a vector, read as
-its list of coefficients with the highest power first --- the order in
+its list of coefficients with the highest power first, the order in
 which it is written on paper. Every power keeps its slot, so a missing
 term is an explicit 0 and not a gap:
 \[
@@ -339,12 +343,12 @@ Most arithmetic functions adapt to the type of $X$ (and $Y$):
 is integer; on a long integer + real returns real; on two reals
 returns real; on two complex returns complex; on real + complex
 promotes; on two matrices does element-wise addition.
-\item \cmdmenu{$\sqrt{}$} on a non-negative real returns real; on a
+\item \mcmd{$\sqrt{}$} on a non-negative real returns real; on a
 negative real returns either NaN (if \flag{CPXRES} is clear) or a
 complex (if \flag{CPXRES} is set).
 \item \cmd{SIN} on a real applies the ADM tag; on a complex returns a
-complex; on a date or string raises \cmd{Error~24 -- Invalid input
-data type for this operation}.
+complex; on a date or string raises error~24,
+\msg{Invalid input data type for this operation}.
 \end{itemize}
 
 The behaviour is documented per-function in the catalog. When in
