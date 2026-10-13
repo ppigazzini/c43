@@ -289,7 +289,7 @@ exponent up and down by 3.
 \begin{quote}\ttfamily
 KEYS RESETS KEYS.R           ; wipe the per-key assignments \\
 ASN USER 'TESTMNU'           ; create empty user menu \\
-f CAT MENUS T TESTMNU        ; open it \\
+f CAT UMENUS T TESTMNU        ; open it \\
 ASN f CAT PROGS $\to$UNIT EXIT F1 \\
 ASN f CAT PROGS $\uparrow$UNIT EXIT F5 \\
 ASN f CAT PROGS $\downarrow$UNIT EXIT F6
@@ -298,7 +298,7 @@ TESTMNU now holds the three programs in its primary row.
 
 \textbf{Step 4: long-press shortcut to the menu.}
 \begin{quote}\ttfamily
-ASN f CAT MENUS T TESTMNU long\_press\_on\_Orange\_Shift
+ASN f CAT UMENUS T TESTMNU long\_press\_on\_Orange\_Shift
 \end{quote}
 (The \enquote{destination key} for the assignment is the long-press
 gesture, captured by performing the long press during the

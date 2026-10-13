@@ -85,10 +85,10 @@ How things *look* is the next section.
 | macro | for | renders | indexed |
 |---|---|---|---|
 | `\cmd{X}` | catalog / PEM / program name | `X` in mono | `X` |
-| `\mcmd{X}` | a command on a soft key, by its soft-key label | softkey cap | `X` |
+| `\mcmd{X}` | a command on a softkey, by its softkey label | softkey cap | `X` |
 | `\fcmd{X}`, `\gcmd{X}`, `\pcmd{X}` | a command drawn as the f-shifted, g-shifted or primary key that runs it | keycap | `X` |
 | `\menu{NAME}` | a menu named in prose | `[NAME]` | `NAME (menu)` |
-| `\mmenu{NAME}` | a menu on a soft key | reverse-video cap | `NAME (menu)` |
+| `\mmenu{NAME}` | a menu on a softkey | reverse-video cap | `NAME (menu)` |
 | `\fmenu{NAME}`, `\gmenu{NAME}` | a menu drawn as the shifted key that opens it | keycap | `NAME (menu)` |
 | `\lmenu{NAME}` | a menu in a list or a table | `NAME` in mono | `NAME (menu)` |
 | `\menuat{NAME}{SLOT}` | a menu, and a softkey *within* it | `[NAME] SLOT` | `NAME (menu)` |
@@ -98,7 +98,7 @@ How things *look* is the next section.
 | `\R{n}` | numbered register | `Rn` | no |
 
 The prefix sets how the name is shown: `f`, `g`, `p` as a key, `m` on a
-soft key, `l` in a list. A suffix `i` takes an index key first, `s` a
+softkey, `l` in a list. A suffix `i` takes an index key first, `s` a
 sort key (below). `\cmdmenu` and `\rmenu` are the older spellings of
 `\mcmd` and `\mmenu`; `\rmenu` does not index, so neither is used in
 the chapters any more. A menu takes a menu macro even where the
@@ -108,10 +108,10 @@ firmware also has an item of that name: `\cmd` files it as a command.
 
 Which form, by where the name appears:
 
-* **Running text, a soft key.** `\mcmd{X}` or `\mmenu{X}`, and where
+* **Running text, a softkey.** `\mcmd{X}` or `\mmenu{X}`, and where
   the route is not obvious the route after it:
   `\mcmd{FINISH}\mviaf{\gmenu{P.FN}}{F4}` means g P.FN, then f F4.
-  For a menu and one of its soft keys, `\mmenuat{NAME}{F4}`, with
+  For a menu and one of its softkeys, `\mmenuat{NAME}{F4}`, with
   `\mmenuatf` / `\mmenuatg` for the f and g rows. `\menuat` is the
   older text form; reference tables keep it for now.
 * **Running text, a key that names a function.** A shifted legend is
@@ -582,7 +582,7 @@ refdb47 exports both in `variables.utf8.tsv`. Exits 1.
 
 ```
 VAR-CMD  tex/13-tvm.tex:19  \vr{n} → 'n'
-         that is the command name, the soft key that starts the solver.
+         that is the command name, the softkey that starts the solver.
          The variable is 'NPPER' …
 ```
 
