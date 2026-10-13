@@ -2400,9 +2400,9 @@ void covLoadPgm(uint16_t unusedButMandatoryParameter) {
     ITM_RTN,
     (uint8_t)((ITM_END >> 8) | 0x80), (uint8_t)(ITM_END & 0xff),
   };
-  static const uint8_t pgmW[] = {                       // W: 1E6000 for negative X, 1E-6000 otherwise
+  static const uint8_t pgmW[] = {                       // W: 1E-6000 for negative X, 1E6000 otherwise
     ITM_LBL, STRING_LABEL_VARIABLE, 1, 'W',
-    (uint8_t)((ITM_XGEP0 >> 8) | 0x80), (uint8_t)(ITM_XGEP0 & 0xff),
+    (uint8_t)((ITM_XLEM0 >> 8) | 0x80), (uint8_t)(ITM_XLEM0 & 0xff),
     ITM_GTO, STRING_LABEL_VARIABLE, 2, 'W', 'S',
     ITM_LITERAL, STRING_REAL34, 6, '1', 'E', '6', '0', '0', '0',
     ITM_RTN,
@@ -2428,7 +2428,7 @@ void covLoadPgm(uint16_t unusedButMandatoryParameter) {
   };
   static const uint8_t pgmC[] = {                       // WC: W's two factors converted to complex values on the real axis
     ITM_LBL, STRING_LABEL_VARIABLE, 2, 'W', 'C',
-    (uint8_t)((ITM_XGEP0 >> 8) | 0x80), (uint8_t)(ITM_XGEP0 & 0xff),
+    (uint8_t)((ITM_XLEM0 >> 8) | 0x80), (uint8_t)(ITM_XLEM0 & 0xff),
     ITM_GTO, STRING_LABEL_VARIABLE, 3, 'W', 'C', 'S',
     ITM_LITERAL, STRING_REAL34, 6, '1', 'E', '6', '0', '0', '0',
     ITM_LITERAL, STRING_REAL34, 1, '0',
