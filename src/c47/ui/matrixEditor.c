@@ -871,6 +871,13 @@ void mimAddNumber(int16_t item) {
       break;
     }
 
+    case ITM_DRG: {
+      if(!nimDrgChoosesUnit()) {  // DRG chooses the angular unit of a complex element being entered, and does nothing otherwise
+        return;
+      }
+      break;
+    }
+
     case ITM_CONSTpi: {
       if(aimBuffer[0] == 0) {
         if(getRegisterDataType(matrixIndex) == dtReal34Matrix) {

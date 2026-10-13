@@ -1395,7 +1395,7 @@
 #define ITM_DRG_GRAD                1353
 #define ITM_DRG_DMS                 1354
 #define ITM_DRG_MULPI               1355
-#define ITM_1356                    1356 // General items / any items spare
+#define ITM_DRG_NIM                 1356
 #define ITM_DRG_AUTADM              1357
 #define ITM_1358                    1358 // General items / any items spare
 #define ITM_1359                    1359 // General items / any items spare

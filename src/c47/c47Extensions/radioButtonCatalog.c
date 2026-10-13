@@ -224,6 +224,7 @@ TO_QSPI const radiocb_t indexOfRadioCbEepromItems[] = {
   {ITM_DRG_GRAD,         amGrad,                 CB_DRG},
   {ITM_DRG_DMS,          amDMS,                  CB_DRG},
   {ITM_DRG_MULPI,        amMultPi,               CB_DRG},
+  {ITM_DRG_NIM,          DRG_NIM_BIT,            CB_DRG},
   {ITM_DRG_AUTADM,       DRG_AUTO_ADM_BIT,       CB_DRG},
 
   {ITM_S08,              ITM_S08,                MB_MAC},

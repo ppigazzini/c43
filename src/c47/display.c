@@ -1907,6 +1907,26 @@ void fractionToDisplayString(calcRegister_t regist, char *displayString) {
   endingZero++;
 
   _denominator(denom, displayString, &endingZero);
+
+  switch(getRegisterAngularMode(regist)) {  // a tagged angle shows its unit after the fraction, as the decimal display does
+    case amRadian: {
+      strcat(displayString, STD_SUP_BOLD_r);
+      break;
+    }
+    case amGrad: {
+      strcat(displayString, STD_SUP_BOLD_g);
+      break;
+    }
+    case amDegree: {
+      strcat(displayString, STD_DEGREE);
+      break;
+    }
+    case amMultPi: {
+      strcat(displayString, STD_SUP_pir);
+      break;
+    }
+    default: ;
+  }
 }
 
 

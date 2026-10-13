@@ -618,6 +618,7 @@
 
   extern bool_t                 temporaryFlagRect;
   extern bool_t                 temporaryFlagPolar;
+  extern uint8_t                nimPolarAngularMode;          // the unit DRG chose for the angle of a polar entry, amNone for ADM
   extern int                    vbatVIntegrated;
 
   extern uint32_t               timeLastOp;

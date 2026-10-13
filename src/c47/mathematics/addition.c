@@ -600,7 +600,7 @@ void addStriShoI(void) {
  * \return void
  ***********************************************/
 void addStriReal(void) {
-  if(getSystemFlag(FLAG_FRACT)) {
+  if(getSystemFlag(FLAG_FRACT) && getRegisterAngularMode(REGISTER_X) != amDMS) {
     fractionToDisplayString(REGISTER_X, tmpString);
   }
   else {

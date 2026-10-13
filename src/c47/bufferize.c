@@ -162,6 +162,7 @@ TO_QSPI const fInMim_t MimFunctionsType0[] =
     {ITM_8        },
     {ITM_9        },
     {ITM_CHS      },
+    {ITM_DRG      },
     {ITM_CONSTpi  }, // do mimAddNumber(item);
   };
 
@@ -834,6 +835,33 @@ TO_QSPI static const numStr NumMsg[] = { { "^0" }, { "^1" }, { "^2" }, { "^3" },
     return posHash > 0;
   }
 
+  bool_t nimComplexPart(void) {  // the imaginary part or the angle of a complex number is being entered
+    switch(nimNumberPart) {
+      case NP_COMPLEX_INT_PART:
+      case NP_COMPLEX_FLOAT_PART:
+      case NP_COMPLEX_EXPONENT:
+      case NP_COMPLEX_FRACTION_DENOMINATOR:
+      case NP_COMPLEX_HP32SII_DENOMINATOR: {
+        return true;
+      }
+      default: {
+        return false;
+      }
+    }
+  }
+
+  bool_t nimDrgChoosesUnit(void) {  // NIMDRG is set and the number being entered closes as a real or a complex number, which takes the unit DRG chooses
+    if(!(drgConfig & (1 << DRG_NIM_BIT))) {
+      return false;
+    }
+    if(nimComplexPart()) {
+      return true;
+    }
+    bool_t realPart = nimNumberPart == NP_INT_10 || nimNumberPart == NP_REAL_FLOAT_PART || nimNumberPart == NP_REAL_EXPONENT;
+    bool_t fractionPart = nimNumberPart == NP_FRACTION_DENOMINATOR || nimNumberPart == NP_HP32SII_DENOMINATOR;
+    return (realPart || fractionPart) && calcMode == CM_NIM && lastIntegerBase == 0 && Input_Default != ID_CPXDP && getRegisterDataType(REGISTER_X) == dtReal34;
+  }
+
   void addItemToNimBuffer(int16_t item) {
     int16_t lastChar, index;
     uint8_t savedNimNumberPart;
@@ -1363,6 +1391,7 @@ TO_QSPI static const numStr NumMsg[] = { { "^0" }, { "^1" }, { "^2" }, { "^3" },
 
               nimRealPart = nimNumberPart;
               nimNumberPart = NP_COMPLEX_INT_PART;
+              nimPolarAngularMode = amNone;
               //debugNIM();
             }
             break;
@@ -1383,6 +1412,7 @@ TO_QSPI static const numStr NumMsg[] = { { "^0" }, { "^1" }, { "^2" }, { "^3" },
 
             nimRealPart = nimNumberPart;
             nimNumberPart = NP_COMPLEX_INT_PART;
+            nimPolarAngularMode = amNone;
             //debugNIM();
             break;
           }
@@ -1813,41 +1843,64 @@ TO_QSPI static const numStr NumMsg[] = { { "^0" }, { "^1" }, { "^2" }, { "^3" },
       }
 
       case ITM_DRG:{                       //JM
-        DRG_Cycling = 0;
-        if(nimNumberPart == NP_INT_10 || nimNumberPart == NP_REAL_FLOAT_PART || nimNumberPart == NP_REAL_EXPONENT) {
+        if(nimDrgChoosesUnit()) {
           done = true;
-
-          closeNim();
-
-          if(calcMode != CM_NIM && lastErrorCode == 0) {
-            copySourceRegisterToDestRegister(REGISTER_X, TEMP_REGISTER_1);
-            if(getRegisterDataType(REGISTER_X) == dtLongInteger) {
-              convertLongIntegerRegisterToReal34Register(REGISTER_X, REGISTER_X);
+          if(nimComplexPart()) {
+            if((getSystemFlag(FLAG_POLAR) && !temporaryFlagRect) || temporaryFlagPolar) { // polar mode: the angle takes the next unit
+              uint16_t unit = (nimPolarAngularMode == amNone ? currentAngularMode : nimPolarAngularMode);
+              DRG_cyc(&unit);
+              nimPolarAngularMode = unit;
             }
-            if(getRegisterDataType(REGISTER_X) == dtReal34 && getRegisterAngularMode(REGISTER_X) == amNone) {
-              if(currentAngularMode == amDMS) {
-                fnCvtFromCurrentAngularMode(amDMS);
+            else {                         // the i entry becomes a polar entry with its angle in ADM
+              temporaryFlagRect = false;
+              temporaryFlagPolar = true;
+              nimPolarAngularMode = currentAngularMode;
+            }
+          }
+          else {                           // the tag of X is the unit closeNim gives the number
+            uint16_t unit = getRegisterAngularMode(REGISTER_X);
+            DRG_cyc(&unit);
+            setRegisterAngularMode(REGISTER_X, unit);
+          }
+          DRG_Cycling = 0;
+        }
+        else {
+          DRG_Cycling = 0;
+          if(nimNumberPart == NP_INT_10 || nimNumberPart == NP_REAL_FLOAT_PART || nimNumberPart == NP_REAL_EXPONENT) {
+            done = true;
+
+            closeNim();
+
+            if(calcMode != CM_NIM && lastErrorCode == 0) {
+              copySourceRegisterToDestRegister(REGISTER_X, TEMP_REGISTER_1);
+              if(getRegisterDataType(REGISTER_X) == dtLongInteger) {
+                convertLongIntegerRegisterToReal34Register(REGISTER_X, REGISTER_X);
               }
-              else if(currentAngularMode == amMultPi) {
-                fnCvtFromCurrentAngularMode(amMultPi);
+              if(getRegisterDataType(REGISTER_X) == dtReal34 && getRegisterAngularMode(REGISTER_X) == amNone) {
+                if(currentAngularMode == amDMS) {
+                  fnCvtFromCurrentAngularMode(amDMS);
+                }
+                else if(currentAngularMode == amMultPi) {
+                  fnCvtFromCurrentAngularMode(amMultPi);
+                }
+                else {
+                  setRegisterAngularMode(REGISTER_X, currentAngularMode);
+                }
+              }
+
+              if(lastErrorCode == 0) {
+                setSystemFlag(FLAG_ASLIFT);
+                #if defined(OPTION_IR_PRINTING)
+                  printTraceX(LINE_NOLF);
+                  printTrace(ITM_ENTER, NOPARAM);   // Close NIM ended with entering the value on the stack
+                #endif //OPTION_IR_PRINTING
               }
               else {
-                setRegisterAngularMode(REGISTER_X, currentAngularMode);
+                undo();
               }
+              copySourceRegisterToDestRegister(TEMP_REGISTER_1, REGISTER_L);
+              return;
             }
-
-            if(lastErrorCode == 0) {
-              setSystemFlag(FLAG_ASLIFT);
-              #if defined(OPTION_IR_PRINTING)
-                printTraceX(LINE_NOLF);
-                printTrace(ITM_ENTER, NOPARAM);   // Close NIM ended with entering the value on the stack
-              #endif //OPTION_IR_PRINTING
-            }
-            else {
-              undo();
-            }
-            copySourceRegisterToDestRegister(TEMP_REGISTER_1, REGISTER_L);
-            return;
           }
         }
         break;
@@ -2332,11 +2385,14 @@ TO_QSPI static const numStr NumMsg[] = { { "^0" }, { "^1" }, { "^2" }, { "^3" },
         cplx_t z;
         real34ToReal(dest_r, &z.Mag);
         real34ToReal(dest_i, &z.Arg);
-        realPolarToRectangularInUnit(&z.Mag, &z.Arg, currentAngularMode, &z, &ctxtReal39);
+        realPolarToRectangularInUnit(&z.Mag, &z.Arg, nimPolarAngularMode == amNone ? currentAngularMode : nimPolarAngularMode, &z, &ctxtReal39);
         realToReal34(&z.Real, dest_r);
         realToReal34(&z.Imag, dest_i);
       }
       fnToPolar2(0);
+      if(nimPolarAngularMode != amNone && calcMode != CM_MIM) {  // the number in X shows its angle in the unit DRG chose
+        setComplexRegisterAngularMode(REGISTER_X, nimPolarAngularMode);
+      }
     }
 
     else if((!getSystemFlag(FLAG_POLAR) && !temporaryFlagPolar) || temporaryFlagRect) { // rect mode
@@ -2344,6 +2400,7 @@ TO_QSPI static const numStr NumMsg[] = { { "^0" }, { "^1" }, { "^2" }, { "^3" },
     }
     temporaryFlagRect = false;
     temporaryFlagPolar = false;
+    nimPolarAngularMode = amNone;
     fnSetFlag(FLAG_CPXRES);
   }
 

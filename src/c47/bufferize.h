@@ -32,6 +32,8 @@
   void    closeNimWithFraction     (real34_t *dest);
   void    closeNimWithComplex      (real34_t *dest_r, real34_t *dest_i);
   void    closeNim                 (void);
+  bool_t  nimComplexPart           (void);
+  bool_t  nimDrgChoosesUnit        (void);
   void    closeAim                 (void);
   void    nimBufferToDisplayBuffer (const char *buffer, char *displayBuffer);
 #endif // !BUFFERIZE_H

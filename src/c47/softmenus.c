@@ -153,7 +153,7 @@ TO_QSPI const int16_t menu_RNDMODES[]    = { ITM_DRM,                       ITM_
 
 TO_QSPI const int16_t menu_DRG[]         = { ITM_DRG_DEG,                   ITM_DRG_RAD,                ITM_DRG_GRAD,             ITM_DRG_DMS,           ITM_DRG_MULPI,               ITM_NULL,
                                              ITM_NULL,                      ITM_NULL,                   ITM_NULL,                 ITM_NULL,              ITM_NULL,                    ITM_NULL,
-                                             ITM_NULL,                      ITM_DRG_AUTADM,             ITM_NULL,                 ITM_NULL,              ITM_NULL,                    ITM_NULL                      };
+                                             ITM_DRG_NIM,                   ITM_DRG_AUTADM,             ITM_NULL,                 ITM_NULL,              ITM_NULL,                    ITM_NULL                      };
 
 
 TO_QSPI const int16_t menu_INTS[]        = { ITM_A,                         ITM_B,                      ITM_C,                    ITM_D,                 ITM_E,                       ITM_F,

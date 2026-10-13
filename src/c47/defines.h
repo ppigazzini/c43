@@ -1803,6 +1803,7 @@ static inline uint8_t regCtoKS(const int16_t regC) {
 #define DF_MDY                                     2
 
 // DRG configuration: bit n for angularMode_t n, then the switches of the DRG menu
+#define DRG_NIM_BIT                                5   // NIMDRG: DRG during number input chooses the unit and leaves the input open
 #define DRG_AUTO_ADM_BIT                           6   // AUTADM: the unit DRG lands on becomes ADM
 #define DRG_CONFIG_DEFAULT                         ((1 << amRadian) | (1 << amGrad) | (1 << amDegree))
 
