@@ -216,11 +216,11 @@ go on drawing them their own way:
 | `\key{7}` | press the key whose primary legend is 7 |
 | `\fkey{MODE}` | f shift, then the key whose orange label is MODE |
 | `\gkey{CLK}` | g shift, then the key whose blue label is CLK |
-| `\mkey{DEG}` | a soft key, named by the label the display prints above it |
-| `\fmkey{U.P}` | f shift, then the soft key printed with U.P on its orange row |
-| `\gmkey{REGR}` | g shift, then the soft key printed with REGR on its blue row |
+| `\mkey{DEG}` | a softkey, named by the label the display prints above it |
+| `\fmkey{U.P}` | f shift, then the softkey printed with U.P on its orange row |
+| `\gmkey{REGR}` | g shift, then the softkey printed with REGR on its blue row |
 | `\lkey{f}` | a long press |
-| `\mvia{\gkey{TRG}}{\fkey{F5}}` | how a soft key is reached: which menu, which of its eighteen slots |
+| `\mvia{\gkey{TRG}}{\fkey{F5}}` | how a softkey is reached: which menu, which of its eighteen slots |
 
 Nothing there draws anything you will see. Each is a deferred `\providecommand`, so this package's TikZ
 caps win outright in a note and the manual's win in the manual, and the plain fallbacks matter only to a

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Cross-check `\\cmd{...}`, `\\cmdmenu{...}` and the shifted soft-key
+"""Cross-check `\\cmd{...}`, `\\cmdmenu{...}` and the shifted softkey
 macros `\\fmkey{...}` / `\\gmkey{...}` against refdb47.
 
 Scans the supplied `.tex` file(s) for `\\cmd{NAME}` and
@@ -7,10 +7,10 @@ Scans the supplied `.tex` file(s) for `\\cmd{NAME}` and
 markup to Unicode, and looks up the result in
 `docs/refdb47/data/items.utf8.tsv`. `\\cmd` is matched
 against `catalog_name` ∪ `softmenu_name` (lenient: this is the
-historical behaviour and tolerates pre-migration soft-menu uses still
+historical behaviour and tolerates pre-migration soft menu uses still
 wrapped in `\\cmd`). `\\cmdmenu` is
 matched against `softmenu_name` only — treat any mismatch as either
-a typo or a case where the soft-menu form really is a renamed
+a typo or a case where the soft menu form really is a renamed
 catalog item that needs a different treatment. Unknowns are printed
 with `difflib`-suggested near-matches; gaps (catalog functions never
 mentioned in the prose) are reported informationally.
@@ -44,10 +44,10 @@ two identifiers, which agree by convention only (`menu_TRG` belongs to
 
 A menu has **two** display names and both are accepted. The firmware
 resolves an item's name under one of two priorities it names itself
-(`screen.c::pickValidItemFromItems`): a soft key in an open menu takes
+(`screen.c::pickValidItemFromItems`): a softkey in an open menu takes
 `itemSoftmenuName`, while CATALOG, OPENM, the program editor and the
 status bar take `itemCatalogName`. Ten menus differ between the two —
-MyMenu appears as `MyM` on the soft key and as `MyMenu` wherever a menu
+MyMenu appears as `MyM` on the softkey and as `MyMenu` wherever a menu
 is named — so a checker holding one column would reject a name the
 reader really sees. Which spelling the manual prefers is an editorial
 choice, not a firmware fact; the STATS line lists the uses so the
@@ -61,7 +61,7 @@ page form needs no whitelist entry while `\\menu{IO.2}` is still caught
 as an array identifier.
 
 The page number is not checked, only the base — but get it right by
-hand: a page holds **18** entries (six soft-keys × unshifted / f / g),
+hand: a page holds **18** entries (six softkeys × unshifted / f / g),
 per c47 `softmenus.c` `fnOpenMenu` (`numItems > 18 * (menuPageNumber-1)`)
 and the `for(y=0; y<3; y++) for(x=0; x<6; x++)` draw loop. RefDB47's
 `menus.utf8.tsv` `page` column counts rows of **six**, so an item's
@@ -360,7 +360,7 @@ _CMD_OPEN_RE = re.compile(
     r"|frmenu|grmenu|rmenu|fmkey|gmkey|flag|vr)(\*?)(\[[^]\n]*\])?\{"
 )
 
-# `\fmkey{U.P}` / `\gmkey{REGR}` name a soft key on the f- or g-shifted
+# `\fmkey{U.P}` / `\gmkey{REGR}` name a softkey on the f- or g-shifted
 # row: "press f, then the key under this label". The label is the one
 # the display prints, so the argument belongs to the same namespace
 # `\cmdmenu{}` is checked against -- softmenu_name, not catalog_name --
@@ -376,10 +376,10 @@ _SHIFTED_MENU_MACROS = frozenset({"fmkey", "gmkey", "frmenu", "grmenu"})
 # `\menu{NAME}{SLOT}` and `\menuat{NAME}{SLOT}` both carry the name
 # first; the trailing slot group is deliberately NOT consumed, so a
 # `\cmd{}` nested inside it still gets checked on the next pass.
-# `\lmenu{}` is NOT here. It names a soft key that opens a menu, and
+# `\lmenu{}` is NOT here. It names a softkey that opens a menu, and
 # the firmware gives that key an item of its own rather than an MNU_
 # row: CFLG is ITM_CFG and REGS is ITM_RBR, so the name lives in the
-# soft-key namespace `\cmdmenu` is checked against, not among the
+# softkey namespace `\cmdmenu` is checked against, not among the
 # display names of menus.
 _MENU_MACROS = frozenset({"menu", "menuat", "rmenu",
                          "mmenu", "mmenuat", "mmenuatf", "mmenuatg", "lmenu",
@@ -450,7 +450,7 @@ def strip_menu_page(canonical: str) -> tuple[str, str | None]:
 # comments in tex/C47_R47_calc.tex). Only the name is a name, so the
 # key group is read and dropped, and the call is reported under the
 # base macro — `\cmdi` is checked exactly as `\cmd` is, `\menuati`
-# exactly as `\menuat` is. `\menuati`'s third group is the soft-key
+# exactly as `\menuat` is. `\menuati`'s third group is the softkey
 # slot, which `\menuat` does not check either.
 # The `s` forms are the same shape with a different purpose: their first
 # group is a sort key that makes a name with a special character file
@@ -696,7 +696,7 @@ def _lookup_variants(canonical: str) -> list[str]:
     return out
 
 
-# ~150 firmware conversion verbs truncate their own softmenu name to
+# ~150 firmware conversion verbs truncate their own soft menu name to
 # `SOURCE→` — items.utf8.tsv: `HR→` (ITM_HRtoHMS), `HMS→` (ITM_HMStoHR),
 # `in→`, `km/h→`, `eV/kⓑ→`, and so on — because the real destination
 # depends on which menu page is open (`in→` alone serves cm, mm, ft, …).
@@ -777,7 +777,7 @@ def _expand_clusters(arg: str) -> str:
     return arg
 
 
-# A soft-menu command that takes a numeric argument is written with the
+# A soft menu command that takes a numeric argument is written with the
 # argument as a subscript -- `\mcmd{DMX$_n$}` for the family and
 # `\mcmdi{DMX$_n$}{DMX$_\mathrm{64}$}` for one setting of it. The
 # firmware knows the stem, `DMX`, and nothing with a subscript, so the
@@ -948,7 +948,7 @@ def load_flag_names(items_tsv: Path, flags_tsv: Path | None) -> set[str]:
     """Names the firmware shows for a flag or for a setting a flag backs.
 
     From the item rows whose function is one of _FLAG_FN_POINTERS, both
-    the catalog and the soft-key spelling, plus the lettered flags from
+    the catalog and the softkey spelling, plus the lettered flags from
     flags.utf8.tsv, which no item names.
     """
     out: set[str] = set()
@@ -976,13 +976,13 @@ def load_known(
     """Return ``(known_short, known_menu, known_enum, known_catalog, rvar)``.
 
     ``known_short`` is catalog_name ∪ softmenu_name (used for the
-    lenient `\\cmd{}` lookup — still tolerates pre-migration soft-menu
+    lenient `\\cmd{}` lookup — still tolerates pre-migration soft menu
     uses still wrapped in `\\cmd`). ``known_menu`` is softmenu_name
     only (used for the strict `\\cmdmenu{}` lookup). ``known_enum``
     is enum_name (used by the starred form `\\cmd*{}`).
     ``known_catalog`` is catalog_name only (used by the strict
     `\\cmd{}` mode under ``--strict-cmd``, which surfaces
-    soft-menu-only matches as CANDIDATE for `\\cmdmenu` conversion).
+    matches in a soft menu only as CANDIDATE for `\\cmdmenu` conversion).
 
     ``rvar`` is every name a ``CAT_RVAR`` row uses, 54 of them. They
     are a storage location, not a verb, so `\\vr{}` is the macro for
@@ -993,7 +993,7 @@ def load_known(
     subtracts ``known_short`` to get the strict set.
 
     The names stay in ``known_menu``: a reserved variable does appear
-    on a soft key, in the VAR menu, so `\\cmdmenu{}` is right for it.
+    on a softkey, in the VAR menu, so `\\cmdmenu{}` is right for it.
     """
     short: set[str] = set()
     menu: set[str] = set()
@@ -1038,7 +1038,7 @@ def load_variable_names(variables_tsv: Path) -> tuple[set[str], dict[str, str]]:
 
     A reserved variable has two names and they are not interchangeable.
     `STO 'NPPER'` reaches the TVM period count; `STO 'n'` makes a
-    variable of the reader's own, because `n` is the soft key that
+    variable of the reader's own, because `n` is the softkey that
     starts the solver. The firmware translates when the key is pressed,
     not when the name is typed (c43 !1906, Jaco).
     """
@@ -1065,7 +1065,7 @@ def load_menu_names(
     under. That is **two** names per menu, not one:
     `screen.c::pickValidItemFromItems` resolves an item's name under one
     of two priorities the firmware names itself, and which one applies
-    is a property of the place on screen, not of the menu. A soft key in
+    is a property of the place on screen, not of the menu. A softkey in
     an open menu takes ``itemSoftmenuName`` (MyM); CATALOG, OPENM, the
     program editor and the status bar take ``itemCatalogName`` (MyMenu).
     Ten menus differ between the two, so checking against one column
@@ -1074,7 +1074,7 @@ def load_menu_names(
     that it does not have to be re-read per case.
 
     ``array_to_display`` maps each ``menu_FOO[]`` array identifier to
-    the name that menu shows on a soft key. It comes from
+    the name that menu shows on a softkey. It comes from
     softmenus.utf8.tsv, which exports the firmware's own ``softmenu[]``
     registry — the one place the array is tied to the ``MNU_*`` item
     carrying the names. Nothing here guesses the link from the
@@ -1084,7 +1084,7 @@ def load_menu_names(
     ``other_spelling`` maps each name of a two-name menu to the other
     names the same name is paired with, for the STATS line only. It is
     a set per name because one name can serve several menus: ``CAT`` is
-    the soft-key name of CATALOG, CATα and CATe alike.
+    the softkey name of CATALOG, CATα and CATe alike.
 
     Both files are required. A missing one is a build error, not a
     silently weaker check.
@@ -1366,7 +1366,7 @@ def main(argv: list[str] | None = None) -> int:
         action="store_true",
         help=(
             "treat \\cmd{X} as needing X in catalog_name only. "
-            "Soft-menu-only matches are reported as CANDIDATE for "
+            "Matches in a soft menu only are reported as CANDIDATE for "
             "\\cmdmenu conversion rather than as UNKNOWN. Use to "
             "drive the \\cmdmenu sweep."
         ),
@@ -1464,7 +1464,7 @@ def main(argv: list[str] | None = None) -> int:
                 variable = command_of_variable.get(canonical)
                 if variable is not None:
                     # The display shows this for the same quantity, but
-                    # it is the soft key, not the variable.
+                    # it is the softkey, not the variable.
                     vr_command.append({
                         "file": str(path), "line": lineno,
                         "arg": arg, "canonical": canonical,
@@ -1513,7 +1513,7 @@ def main(argv: list[str] | None = None) -> int:
                 base, page = strip_menu_page(canonical)
                 # A list of menus holds two kinds of name. Most are
                 # menus, with an MNU_ row and a display name. Some are
-                # the soft key that opens a settings view instead, and
+                # the softkey that opens a settings view instead, and
                 # the firmware gives that an item of its own: CFLG is
                 # ITM_CFG under fnCFGsettings, REGS is ITM_RBR, both at
                 # slot 5 of MODE and PREF. `\lmenu` takes either, since
@@ -1604,7 +1604,7 @@ def main(argv: list[str] | None = None) -> int:
                 target = known_catalog
             else:
                 # Lenient (default): cmd looks up the catalog ∪
-                # softmenu union, which tolerates a soft-menu name
+                # soft menu union, which tolerates a soft menu name
                 # still wrapped in \cmd.
                 target = known_short
             target_norm = _norm_index(target)
@@ -1725,7 +1725,7 @@ def main(argv: list[str] | None = None) -> int:
             print(
                 f"VAR-CMD  {v['file']}:{v['line']}  "
                 f"\\vr{{{v['arg']}}} → {v['canonical']!r}\n"
-                f"         that is the command name, the soft key that "
+                f"         that is the command name, the softkey that "
                 f"starts the solver. The variable is {v['variable']!r}: "
                 f"a program stores to that name and not to this one"
             )
@@ -1852,7 +1852,7 @@ def main(argv: list[str] | None = None) -> int:
             f"{len(menu_feat_hits)} feature-absent"
         )
         if menu_two_name_uses:
-            # Not a finding. A menu whose soft-key name and catalog name
+            # Not a finding. A menu whose softkey name and catalog name
             # differ is shown under both, so both spellings are correct
             # and the manual may use either. Listed so a deliberate
             # house choice can be seen, and seen to be consistent.

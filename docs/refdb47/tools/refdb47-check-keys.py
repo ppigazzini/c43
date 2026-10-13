@@ -41,7 +41,7 @@ happen before it could be:
   findings, nobody could run it, and real errors hid in the noise --
   `\\gkey{y$^x$}` among them, where `yˣ` is *primary* on the R47. See
   `_TEX_TO_LEGEND` below.
-* **Soft-keys are recognised structurally.** `F1`..`F6` name menu
+* **Softkeys are recognised structurally.** `F1`..`F6` name menu
   positions, not keyboard items, and are valid under all three macros
   (the three rows of a menu page). They are not in refdb47's keyboard
   table and never will be.
@@ -192,7 +192,7 @@ def normalise(arg: str) -> str:
     return _ALIAS.get(arg, arg)
 
 
-# `F1`..`F6` are soft-key positions, not keyboard items. All three macros
+# `F1`..`F6` are softkey positions, not keyboard items. All three macros
 # take them -- `\fkey{F3}` is the f-shifted row of the open menu -- and
 # refdb47's keyboard table does not model them.
 _SOFTKEY_RE = re.compile(r"^F[1-6]$")

@@ -41,7 +41,7 @@ own `output/tsv/menu_images/`.
 
 ## `\menuimage{NAME}[page][width]`: calculator screenshots
 
-Inline rendering of a static softmenu screenshot inside prose.
+Inline rendering of a static soft menu screenshot inside prose.
 
 ```latex
 \par\noindent\centerline{\menuimage{TRIG}}
@@ -75,7 +75,7 @@ $EDITOR tex/XX-something.tex          # add \menuimage{FOO}
 git add tex/figures/menus/FOO.1.png tex/XX-something.tex
 ```
 
-Dynamic softmenus (HOME, MyMenu, the catalog menus) are *not* in the
+Dynamic soft menus (HOME, MyMenu, the catalog menus) are *not* in the
 RefDB47 static export, the c43 capture skips entries with
 `numItems == 0`. There's no PNG to stage; either describe the menu
 in prose or use a hand-cropped screenshot via plain
@@ -100,10 +100,10 @@ since the appnotes have no index:
 
 | macro | renders | index entry | checked against |
 |---|---|---|---|
-| `\cmd{X}` | `\texttt{X}` | `X` | catalog ∪ softmenu |
-| `\cmdi{KEY}{X}` | `\texttt{X}` | `KEY` | catalog ∪ softmenu |
-| `\cmdmenu{X}` | soft-key cap (`\mkey`) | `X (menu)` | softmenu only |
-| `\cmdmenui{KEY}{X}` | soft-key cap | `KEY (menu)` | softmenu only |
+| `\cmd{X}` | `\texttt{X}` | `X` | catalog ∪ soft menu |
+| `\cmdi{KEY}{X}` | `\texttt{X}` | `KEY` | catalog ∪ soft menu |
+| `\cmdmenu{X}` | softkey cap (`\mkey`) | `X (menu)` | soft menu only |
+| `\cmdmenui{KEY}{X}` | softkey cap | `KEY (menu)` | soft menu only |
 
 The `M` forms exist only to suppress index emission for math-mode
 arguments, since the index cannot take `$…$` in a key.
@@ -188,7 +188,7 @@ The checker reports seven kinds of finding:
 * **GAP**: catalog name never referenced in any scanned chapter.
   Informational; the manual is a tutorial, not a complete catalogue.
 * **CANDIDATE** (`--strict-cmd` only): a `\cmd{}` whose
-  argument matches a softmenu name but no catalog name, i.e. it
+  argument matches a soft menu name but no catalog name, i.e. it
   should probably be `\cmdmenu{}`. Off by default, because the
   lenient mode deliberately accepts the union.
 
@@ -355,7 +355,7 @@ defaults to the R47 family.
   book is about. Exits 1.
 * **UNKNOWN** (`--strict` only): the legend matches no keyboard at
   all. Off by default because many legitimate arguments are not
-  keyboard legends (`F1`…`F6` soft-keys, prose like
+  keyboard legends (`F1`…`F6` softkeys, prose like
   `\key{any key}`, maths symbols).
 
 A deliberate cross-family reference, "on the C47 this is g+SIN", is

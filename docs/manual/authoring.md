@@ -54,10 +54,6 @@ worked-example programs, put the source under
 `tex/programs/<NAME>/program.tex` + `meta.toml` and `\input` via
 `\rpnprogram{NAME}`. See *Using `\rpnprogram`* below.
 
-The softkey rule has one exception in this file: the VAR-CMD message of
-`make refdb47-check-commands`, quoted further down. The checker prints
-soft key, so the quote says soft key until the checker's message is changed.
-
 ## The markup defined in `C47_R47_calc.tex`
 
 The naming vocabulary lives in
