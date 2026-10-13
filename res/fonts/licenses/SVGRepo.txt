@@ -1,0 +1,4 @@
+Site: https://staging.svgrepo.com/svg/441772/undo
+License: CC Attribution License (https://creativecommons.org/licenses/by/4.0/deed.en)
+Glyphs:
+- undo-svgrepo-com.svg

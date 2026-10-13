@@ -1,3 +1,4 @@
 License: SIL Open Font License (https://www.fontsquirrel.com/license/computer-modern)
 Fonts:
 - CMMIB10
+- CMR10

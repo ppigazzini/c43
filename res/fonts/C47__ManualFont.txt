@@ -1,5 +1,17 @@
 C47__ManualFont change log:
 
+4. Docs(manual): Various chars, some from .SVG icons
+- Added various glyphs copied from the CMR10 font included in C47_R47_calc.pdf
+  - PI (U+03a0)
+  - Sigma (U+03a3)
+  - product (U+220f) - resized
+  - summation (U+2211) - resized
+- Added various glyphs from various origins
+  - stopwatch (U+23f1) from Noto Sans Symbols 2 Regular
+  - power (U+23fb) from UnicodeIECsymbol
+  - USB symbol (U+2434) from Bootstrap usb_symbol.svg
+  - undo (U+238c) from SVG Repo undo-svgrepo-com.svg
+
 3. Docs(manual): Maths characters extracted from the PDF
 - Added math glyphs copied from the MSBM10 font included in C47_R47_calc.pdf
   - double-struck C (U+2102)
