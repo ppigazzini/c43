@@ -3106,20 +3106,12 @@ static void gser(const real_t *a, const real_t *x, const real_t *gln, real_t *re
 }
 
 
-static void gcheckSmall(real_t *v, realContext_t *realContext) {
-  if(realCompareAbsLessThan(v, const_1e_10000)) {
-    realCopy(const_1e_10000, v);
-  }
-}
-
-
 static void gcf(const real_t *a, const real_t *x, const real_t *gln, real_t *res, realContext_t *realContext) {
   real_t an, b, c, d, h, t, u, v, i;
   int32_t n;
 
   realAdd(x, const_1, &t, realContext);
   realSubtract(&t, a, &b, realContext);    // b = (x+1) - a
-  gcheckSmall(&b, realContext);
   realSetPlusInfinity(&c);
   realDivide(const_1, &b, &d, realContext);
   realCopy(&d, &h);
@@ -3131,11 +3123,9 @@ static void gcf(const real_t *a, const real_t *x, const real_t *gln, real_t *res
     realAdd(&b, const_2, &b, realContext);
     realMultiply(&an, &d, &t, realContext);
     realAdd(&t, &b, &v, realContext);
-    gcheckSmall(&v, realContext);
     realDivide(const_1, &v, &d, realContext);
     realDivide(&an, &c, &t, realContext);
     realAdd(&b, &t, &c, realContext);
-    gcheckSmall(&c, realContext);
     realMultiply(&d, &c, &t, realContext);
     realMultiply(&h, &t, &u, realContext);
     if(realCompareEqual(&u, &h)) {
@@ -3414,28 +3404,13 @@ void WP34S_Erfc(const real_t *x, real_t *res, realContext_t *realContext) {
 #endif // OPTION_DIST_NORML
 
 
-static void betaFractionCheckScale(real_t *value) {
-  bool_t negative;
-
-  if(realCompareAbsLessThan(value, const_1e_10000)) {
-    negative = realIsNegative(value);
-    realCopy(const_1e_10000, value);
-    if(negative) {
-      realSetNegativeSign(value);
-    }
-  }
-}
-
-
 static void betaFractionStep(const real_t *coefficient, real_t *d, real_t *c, realContext_t *realContext) {
   real_t term, value;
 
   realFMA(coefficient, d, const_1, &value, realContext);
-  betaFractionCheckScale(&value);
   realDivide(const_1, &value, d, realContext);
   realDivide(coefficient, c, &term, realContext);
   realAdd(&term, const_1, c, realContext);
-  betaFractionCheckScale(c);
 }
 
 
@@ -3463,7 +3438,6 @@ bool_t WP34S_BetaFraction(const real_t *a, const real_t *b, const real_t *x, int
   realDivide(x, &ap1, &term, realContext);
   realFMA(&term, &ab, const__1, &term, realContext);
   realChangeSign(&term);
-  betaFractionCheckScale(&term);
   realDivide(const_1, &term, &d, realContext);
   realCopy(&d, res);
   realSetZero(&m);
