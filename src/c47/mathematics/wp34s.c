@@ -3484,69 +3484,6 @@ bool_t WP34S_BetaFraction(const real_t *a, const real_t *b, const real_t *x, int
 }
 
 
-static void ib_step(const real_t *aa, real_t *d, real_t *c, realContext_t *realContext) {
-  real_t t, u;
-
-  realMultiply(aa, d, &t, realContext);
-  realAdd(&t, const_1, &u, realContext);   // d = 1+aa*d
-  realDivide(const_1, &u, d, realContext);
-  realDivide(aa, c, &t, realContext);
-  realAdd(&t, const_1, c, realContext);    // c = 1+aa/c
-}
-
-
-static void betacf(const real_t *a, const real_t *b, const real_t *x, real_t *r, realContext_t *realContext) {
-  real_t aa, c, d, apb, am1, ap1, m, m2, oldr;
-  int i;
-  real_t t, u, v, w;
-  int32_t loop = 0;
-
-  realAdd(a, const_1, &ap1, realContext);        // ap1 = 1+a
-  realSubtract(a, const_1, &am1, realContext);   // am1 = a-1
-  realAdd(a, b, &apb, realContext);              // apb = a+b
-  realSetOne(&c);                                // c = 1
-  realDivide(x, &ap1, &t, realContext);
-  realMultiply(&t, &apb, &u, realContext);
-  realSubtract(const_1, &u, &t, realContext);    // t = 1-apb*x/ap1
-  realDivide(const_1, &t, &d, realContext);      // d = 1/t
-  realCopy(&d, r);    // res = d
-  realSetZero(&m);
-  for(i=0; i<500; i++) {
-    realCopy(r, &oldr);
-    realAdd(&m, const_1, &m, realContext);       // m = i+1
-    realMultiply(&m, const_2, &m2, realContext);
-    realSubtract(b, &m, &t, realContext);
-    realMultiply(&t, &m, &u, realContext);
-    realMultiply(&u, x, &t, realContext);        // t = m*(b-m)*x
-    realAdd(&am1, &m2, &u, realContext);
-    realAdd(a, &m2, &v, realContext);
-    realMultiply(&u, &v, &w, realContext);       // w = (am1+m2)*(a+m2)
-    realDivide(&t, &w, &aa, realContext);        // aa = t/w
-    ib_step(&aa, &d, &c, realContext);
-    realMultiply(r, &d, &t, realContext);
-    realMultiply(&t, &c, r, realContext);        // r = r*d*c
-    realAdd(a, &m, &t, realContext);
-    realAdd(&apb, &m, &u, realContext);
-    realMultiply(&t, &u, &w, realContext);
-    realMultiply(&w, x, &t, realContext);
-    realMinus(&t, &w, realContext);              // w = -(a+m)*(apb+m)*x
-    realAdd(a, &m2, &t, realContext);
-    realAdd(&ap1, &m2, &u, realContext);
-    realMultiply(&t, &u, &v, realContext);       // v = (a+m2)*(ap1+m2)
-    realDivide(&w, &v, &aa, realContext);        // aa = w/v
-    ib_step(&aa, &d, &c, realContext);
-    realMultiply(&d, &c, &v, realContext);
-    realMultiply(r, &v, r, realContext);         // r *= d*c
-    if(realCompareEqual(&oldr, r)) {
-      break;
-    }
-    if(monitorExit(&loop, "Iter: ")) {
-      break;
-    }
-  }
-}
-
-
 // Regularised incomplete beta function Ix(a, b)
 void WP34S_betai(const real_t *b, const real_t *a, const real_t *x, real_t *res, realContext_t *realContext) {
   real_t t, u, v, w, y;
@@ -3567,7 +3504,8 @@ void WP34S_betai(const real_t *b, const real_t *a, const real_t *x, real_t *res,
     realMultiply(a, &v, &t, realContext);
     realSubtract(&t, &u, &v, realContext);     // v = lng(...)+a.ln(x)
     realSubtract(const_1, x, &y, realContext); // y = 1-x
-    WP34S_Ln(&y, &u, realContext);             // u = ln(1-x)
+    realMinus(x, &u, realContext);
+    WP34S_Ln1P(&u, &u, realContext);           // u = ln(1-x)
     realMultiply(&u, b, &t, realContext);
     realAdd(&t, &v, &u, realContext);          // u = lng(...)+a.ln(x)+b.ln(1-x)
     realExp(&u, &w, realContext);
@@ -3582,7 +3520,10 @@ void WP34S_betai(const real_t *b, const real_t *a, const real_t *x, real_t *res,
       realSetZero(res);
     }
     else {
-      betacf(a, b, x, &t, realContext);
+      if(!WP34S_BetaFraction(a, b, x, -37, 500, &t, realContext)) {
+        realSetNaN(res);
+        return;
+      }
       realDivide(&t, a, &u, realContext);
       realMultiply(&w, &u, res, realContext);
     }
@@ -3592,7 +3533,10 @@ void WP34S_betai(const real_t *b, const real_t *a, const real_t *x, real_t *res,
       realSetOne(res);
     }
     else {
-      betacf(b, a, &y, &t, realContext);
+      if(!WP34S_BetaFraction(b, a, &y, -37, 500, &t, realContext)) {
+        realSetNaN(res);
+        return;
+      }
       realDivide(&t, b, &u, realContext);
       realMultiply(&w, &u, &t, realContext);
       realSubtract(const_1, &t, res, realContext);
