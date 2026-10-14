@@ -3484,27 +3484,14 @@ bool_t WP34S_BetaFraction(const real_t *a, const real_t *b, const real_t *x, int
 }
 
 
-static void check_low(real_t *d) {
-  real_t real_1e_32;
-
-  realSetOne(&real_1e_32);
-  real_1e_32.exponent -= 32;
-  if(realCompareAbsLessThan(d, &real_1e_32)) {
-    realCopy(d, &real_1e_32);
-  }
-}
-
-
 static void ib_step(const real_t *aa, real_t *d, real_t *c, realContext_t *realContext) {
   real_t t, u;
 
   realMultiply(aa, d, &t, realContext);
   realAdd(&t, const_1, &u, realContext);   // d = 1+aa*d
-  check_low(&u);
   realDivide(const_1, &u, d, realContext);
   realDivide(aa, c, &t, realContext);
   realAdd(&t, const_1, c, realContext);    // c = 1+aa/c
-  check_low(c);
 }
 
 
@@ -3521,7 +3508,6 @@ static void betacf(const real_t *a, const real_t *b, const real_t *x, real_t *r,
   realDivide(x, &ap1, &t, realContext);
   realMultiply(&t, &apb, &u, realContext);
   realSubtract(const_1, &u, &t, realContext);    // t = 1-apb*x/ap1
-  check_low(&t);
   realDivide(const_1, &t, &d, realContext);      // d = 1/t
   realCopy(&d, r);    // res = d
   realSetZero(&m);
