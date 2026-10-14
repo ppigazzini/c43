@@ -231,3 +231,39 @@ else ifeq ($(VARIANT),crop)
 else
 	$(call buildnote,$@,build-note-100.sh,$(PAPERSUFFIX))
 endif
+
+# ---------------------------------------------------------------------------------------------------
+# The names a note uses, checked against refdb47 with the tool docs/manual/Makefile runs on the manual.
+#
+#   make refdb47-check-commands                     every note under sources/, the template excepted
+#   make refdb47-check-commands NOTE=AN0023         one note number
+#   make refdb47-check-commands LTX='a.ltx b.ltx'   named files
+#
+# The exit code is the tool's: non-zero while a finding is left. No CI job runs this target yet. The
+# notes still have open findings (56 unknown names and 3 menu names today), and
+# most of them are a macro question, not a wrong name: a Mathematica function or a label the note
+# creates is not \cmd{}.
+# ---------------------------------------------------------------------------------------------------
+REFDB47_OUT   := ../refdb47/data
+REFDB47_TOOLS := ../refdb47/tools
+
+# AN0032 is the template. It documents the style, so its \cmd{} calls name LaTeX macros such as
+# \cmd{keying} and \cmd{today}. It is checked only when asked for by number.
+CHECKSRC := $(filter-out sources/AN0032_Template/%,$(NOTESRC))
+
+NOTE ?=
+LTX  ?= $(if $(NOTE),$(wildcard sources/$(NOTE)_*/*.ltx),$(CHECKSRC))
+
+.PHONY: refdb47-check-commands
+refdb47-check-commands:
+	@if [ -z "$(strip $(LTX))" ]; then echo "$@: no .ltx to check"; exit 0; fi
+	@python3 $(REFDB47_TOOLS)/refdb47-check-commands.py \
+	  --items $(REFDB47_OUT)/items.utf8.tsv \
+	  --softmenus $(REFDB47_OUT)/softmenus.utf8.tsv \
+	  --tex $(LTX) \
+	  --flags $(REFDB47_OUT)/flags.utf8.tsv \
+	  --ignore $(REFDB47_TOOLS)/cmd-ignore.txt \
+	  --menu-ignore $(REFDB47_TOOLS)/menu-ignore.txt \
+	  --vr-ignore $(REFDB47_TOOLS)/vr-ignore.txt \
+	  --variables $(REFDB47_OUT)/variables.utf8.tsv \
+	  --flag-ignore $(REFDB47_TOOLS)/flag-ignore.txt

@@ -1,5 +1,5 @@
 % =============================================================================
-\chapter{Working with Complex Numbers --- a Worked Tour}\label{ch:complex-workflows}
+\chapter{Working with Complex Numbers: a Worked Tour}\label{ch:complex-workflows}
 % =============================================================================
 
 To make \autoref{sec:complex-fundamentals} concrete, this chapter
@@ -21,23 +21,23 @@ $4.338\,\measuredangle\,42.206^\circ$; in polar with radians, roughly
 $4.338\,\measuredangle\,0.737\,\mathrm{rad}$.
 
 There are at least four routes to the same answer. They are all
-equivalent --- the choice is a matter of personal style.
+equivalent: the choice is a matter of personal style.
 
-\section{Method 1 --- via the mode settings in the \menu{TRG} and \menu{CPX} menus}
+\section{Method 1: via the mode settings in the \menu{TRG} and \menu{CPX} menus}
 
 Set the calculator mode to match the format of the number you are
-about to enter, then assemble with \fkey{COMPLEX}.
+about to enter, then assemble with \fcmd{COMPLEX}.
 
 \begin{keyseq}
 \begin{enumerate}[leftmargin=*,nosep]
-\item \gkey{CPX}, set \cmdmenu{RECT}; \gkey{TRG}, set \cmdmenu{DEG}.
-\item 0.5 \key{ENTER} 0.75 \fkey{COMPLEX}\\
+\item \gmenu{CPX}, set \mcmd{RECT}; \gmenu{TRG}, set \mcmd{DEG}.
+\item 0.5 \key{ENTER} 0.75 \fcmd{COMPLEX}\\
 {\to} rectangular complex $0.5 + 0.75\bm{i}$ on the stack.
-\item \gkey{CPX}, set \cmdmenu{POLAR}.
-\item 1.5 \key{ENTER} 30 \fkey{COMPLEX}\\
+\item \gmenu{CPX}, set \mcmd{POLAR}.
+\item 1.5 \key{ENTER} 30 \fcmd{COMPLEX}\\
 {\to} polar complex $1.5\,\measuredangle\,30^\circ$ below the first.
 \item Switch ADM to radians (\cmd{RAD}).
-\item 2 \fkey{$\pi$} 4 \key{$\div$} \fkey{COMPLEX}\\
+\item 2 \fcmd{$\pi$} 4 \key{$\div$} \fcmd{COMPLEX}\\
 {\to} polar complex $2\,\measuredangle\,\pi/4$ below the others.
 \item \key{$+$} twice to sum.
 \end{enumerate}
@@ -47,26 +47,26 @@ You will end up with a polar-radian display because the third operand
 was polar-radian. To re-cast the result, use \cmd{$\Rightarrow$DEG}
 (or \cmd{{\to}RECT}).
 
-\section{Method 2 --- via the \menu{TRG} menu}
+\section{Method 2: via the \menu{TRG} menu}
 
 \menu{TRG} provides the conversion verbs without leaving the
 calculator's current mode. Particularly useful with mixed-format input:
 
 \begin{keyseq}
 \begin{enumerate}[leftmargin=*,nosep]
-\item in \gkey{CPX}, select rectangular mode using \gkey{F5}
-\item in \gkey{TRG}, locate \cmd{{\to}R}, \cmd{$\Rightarrow$DEG},
+\item in \gmenu{CPX}, select rectangular mode using \gkey{F5}
+\item in \gmenu{TRG}, locate \cmd{{\to}R}, \cmd{$\Rightarrow$DEG},
 \cmd{$\Rightarrow$RAD}, \cmd{$\Rightarrow$MUL$\pi$} (all in \menu{TRG});
-\item 0.5 \key{ENTER} 0.75 \fkey{COMPLEX}.
-\item 1.5 \key{ENTER} 30 \cmdmenu{$\Rightarrow$DEG} \fkey{COMPLEX}.
-\item 2 \key{ENTER} .25 \cmdmenu{$\Rightarrow$MUL$\pi$} \fkey{COMPLEX}.
+\item 0.5 \key{ENTER} 0.75 \fcmd{COMPLEX}.
+\item 1.5 \key{ENTER} 30 \mcmd{$\Rightarrow$DEG} \fcmd{COMPLEX}.
+\item 2 \key{ENTER} .25 \mcmd{$\Rightarrow$MUL$\pi$} \fcmd{COMPLEX}.
 \item \key{$+$} twice to sum.
 \item Convert with \cmd{$\Rightarrow$DEG}, \cmd{{\to}RECT} as desired.
 \end{enumerate}
 \end{keyseq}
 
 It is worth knowing which of the two things
-\cmdmenu{$\Rightarrow$MUL$\pi$} is doing. Applied
+\mcmd{$\Rightarrow$MUL$\pi$} is doing. Applied
 to a bare real it attaches a unit and leaves the number alone, which is
 the use above. Applied to a value that already carries an angle tag it
 \emph{converts}: a $\theta$ tagged as $0.25$ radians becomes
@@ -77,28 +77,28 @@ The last complex entry step is interesting: because the angle is tagged as a
 multiple of $\pi$, the constructor honours the tag regardless of the
 current ADM. This is tagging in action.
 
-\section{Method 3 --- direct entry with $\bm{i}$ and $\bm{i}_\odot$}
+\section{Method 3: direct entry with $\bm{i}$ and $\bm{i}_\odot$}
 \cnameindexcmd{i@$\bm{i}$}
 \cnameindexcmd{i$_\odot$@$\bm{i}_\odot$}
 
 The shortest path. Both constructors are f-shifted on the R47:
-\fkey{$\bm{i}$} (rectangular) and \fkey{$\bm{i}_\odot$} (polar).
+\fcmd{$\bm{i}$} (rectangular) and \fcmd{$\bm{i}_\odot$} (polar).
 
 Digits are shown as you would type them, without keycaps; only named
 keys and softkey labels are drawn.
 
 \begin{keyseq}
 \begin{enumerate}[leftmargin=*,nosep]
-\item 0.5 \fkey{$\bm{i}$} 0.75 \key{ENTER}.
-\item 1.5 \fkey{$\bm{i}_\odot$} 30 \key{ENTER}, with the angular mode set to
+\item 0.5 \fcmd{$\bm{i}$} 0.75 \key{ENTER}.
+\item 1.5 \fcmd{$\bm{i}_\odot$} 30 \key{ENTER}, with the angular mode set to
 \cmd{DEG}.
-\item 2 \fkey{$\bm{i}_\odot$} .25 \key{ENTER}, with the angular mode set to
+\item 2 \fcmd{$\bm{i}_\odot$} .25 \key{ENTER}, with the angular mode set to
 \cmd{MUL$\pi$}.
 \item \key{$+$} twice to sum.
 \end{enumerate}
 \end{keyseq}
 
-\section{Method 4 --- a custom \cmd{MyMenu}}
+\section{Method 4: a custom \cmd{MyMenu}}
 
 The most pragmatic answer: pin the six functions you actually use to
 \cmd{MyMenu} once and never hunt them again.
@@ -107,7 +107,7 @@ The most pragmatic answer: pin the six functions you actually use to
 \begin{enumerate}[leftmargin=*,nosep]
 \item Make sure \cmd{MyMenu} is open (\key{EXIT} repeatedly, or
 long-press \gkey{} if \flag{KEY.LP} is set).
-\item \gkey{ASN}, navigate to or spell each of \cmd{DEG}, \cmd{RAD},
+\item \gcmd{ASN}, navigate to or spell each of \cmd{DEG}, \cmd{RAD},
 \cmd{RECT}, \cmd{POLAR}, $\pi$, \cmd{COMPLEX}, and assign each to one
 of \key{F1}--\key{F6}.
 \item \cmd{SAVEAUT} so the menu survives a reset.
@@ -118,7 +118,7 @@ Now the entire exercise is six softkey presses plus number entry.
 
 \section{Common complex operations}
 
-Once the value is on the stack, the \menu{CPX} menu (\gkey{CPX}) provides:
+Once the value is on the stack, the \menu{CPX} menu (\gmenu{CPX}) provides:
 
 \begin{tabularx}{\textwidth}{lX}
 \toprule
@@ -147,7 +147,7 @@ numbers, no conversion needed.
 
 \section{Complex roots: more than one}
 
-\cmdmenu{$\sqrt{}$} on a complex returns the principal square root. For
+\mcmd{$\sqrt{}$} on a complex returns the principal square root. For
 the full set of $n$th roots, the equation solver is the simplest
 approach: write the equation $x^n - a = 0$, set up an estimate that
 hints at the desired root, and let \cmd{cpxSlv} find it. Repeated
@@ -176,7 +176,7 @@ the conjugate has been confirmed.
 but you type a polar complex with the angle in radians (\cmds{i$_\odot$}{$\bm{i}_\odot$}
 of $\pi/4$), the calculator interprets $\pi/4$ as
 $45^\circ \cdot \pi/180 \approx 0.785^\circ$, not as a 45-degree
-angle. Either switch ADM beforehand, or tag the angle --- but tag the
+angle. Either switch ADM beforehand, or tag the angle, but tag the
 right number: \cmd{$\Rightarrow$RAD} applies to the $0.785$ you typed,
 while \cmd{$\Rightarrow$MUL$\pi$} applies to $0.25$, the multiple
 itself.
@@ -194,11 +194,11 @@ to re-cast.
 
 \section{Seeing it all on the stack}
 
-A handy debugging trick is to convert each input to all formats while
+A useful debugging technique is to convert each input to all formats while
 it sits on the stack:
 
 \noindent{\footnotesize\textit{(Listing convention: text after
-\texttt{;} is annotation, not keystrokes ---
+\texttt{;} is annotation, not keystrokes,
 see \autoref{ch:programming}.)}}
 
 \begin{quote}\ttfamily
@@ -268,7 +268,7 @@ $\to 80.27\,\text{mm}^2$. Round up to the next standard cable:
 \paragraph{Key takeaways:}
 \begin{itemize}[leftmargin=*,nosep]
 \item Once a number is in complex notation, \cmd{{\to}POLAR} and
-\cmd{{\to}RECT} affect display only --- internal storage is always
+\cmd{{\to}RECT} affect display only: internal storage is always
 rectangular.
 \item Calculations are correct regardless of display format; polar
 and rectangular can be mixed freely.
@@ -280,8 +280,8 @@ instead of \cmdi{SIG}{SIG\,3}; the example is in absolute units to
 exercise \cmd{SIG} formatting.
 \end{itemize}
 
-(C47 keystrokes for the same problem differ slightly --- consult
+(C47 keystrokes for the same problem differ slightly. Consult
 App Note 001a for the side-by-side comparison, including the use of
 the C47 Prefix menu with multipliers \texttt{.k} and \texttt{.M}, and
-the alternative real-number formulation with \cmdmenu{{\to}R}/%
-\cmdmenu{{\to}P} when complex notation is not used.)
+the alternative real-number formulation with \mcmd{{\to}R}/%
+\mcmd{{\to}P} when complex notation is not used.)

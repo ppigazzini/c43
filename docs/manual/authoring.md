@@ -85,16 +85,49 @@ How things *look* is the next section.
 | macro | for | renders | indexed |
 |---|---|---|---|
 | `\cmd{X}` | catalog / PEM / program name | `X` in mono | `X` |
-| `\cmdmenu{X}` | on-screen softkey label | softkey cap | `X (menu)` |
-| `\cmdmenui{KEY}{X}` | the same, filed under `KEY` instead of `X` | softkey cap | `KEY (menu)` |
-| `\menu{NAME}` | a menu | `[NAME]` | `NAME (menu)` |
+| `\mcmd{X}` | a command on a soft key, by its soft-key label | softkey cap | `X` |
+| `\fcmd{X}`, `\gcmd{X}`, `\pcmd{X}` | a command drawn as the f-shifted, g-shifted or primary key that runs it | keycap | `X` |
+| `\menu{NAME}` | a menu named in prose | `[NAME]` | `NAME (menu)` |
+| `\mmenu{NAME}` | a menu on a soft key | reverse-video cap | `NAME (menu)` |
+| `\fmenu{NAME}`, `\gmenu{NAME}` | a menu drawn as the shifted key that opens it | keycap | `NAME (menu)` |
+| `\lmenu{NAME}` | a menu in a list or a table | `NAME` in mono | `NAME (menu)` |
 | `\menuat{NAME}{SLOT}` | a menu, and a softkey *within* it | `[NAME] SLOT` | `NAME (menu)` |
-| `\menui{KEY}{NAME}` | a menu, filed under `KEY` instead of `NAME` | `[NAME]` | `KEY (menu)` |
-| `\menuati{KEY}{NAME}{SLOT}` | the same, with a slot | `[NAME] SLOT` | `KEY (menu)` |
 | `\flag{X}` | a flag name | `X` in mono | no |
 | `\vr{X}` | a named variable (`Mat\_A`, a user variable) | `X` in mono | no |
 | `\ann{X}` | a status-bar annunciator | `X` bold mono | no |
 | `\R{n}` | numbered register | `Rn` | no |
+
+The prefix sets how the name is shown: `f`, `g`, `p` as a key, `m` on a
+soft key, `l` in a list. A suffix `i` takes an index key first, `s` a
+sort key (below). `\cmdmenu` and `\rmenu` are the older spellings of
+`\mcmd` and `\mmenu`; `\rmenu` does not index, so neither is used in
+the chapters any more. A menu takes a menu macro even where the
+firmware also has an item of that name: `\cmd` files it as a command.
+`make refdb47-check-keys` checks the legend of the key forms as it does
+`\fkey` and `\gkey`.
+
+Which form, by where the name appears:
+
+* **Running text, a soft key.** `\mcmd{X}` or `\mmenu{X}`, and where
+  the route is not obvious the route after it:
+  `\mcmd{FINISH}\mviaf{\gmenu{P.FN}}{F4}` means g P.FN, then f F4.
+  For a menu and one of its soft keys, `\mmenuat{NAME}{F4}`, with
+  `\mmenuatf` / `\mmenuatg` for the f and g rows. `\menuat` is the
+  older text form; reference tables keep it for now.
+* **Running text, a key that names a function.** A shifted legend is
+  `\fcmd` / `\gcmd`, or `\fmenu` / `\gmenu` when the key opens a
+  menu. A primary key is `\pcmd{ENTER}` where the text is about what the
+  command does ("\pcmd{ENTER} duplicates $X$ into $Y$"), and `\key`
+  where the key does something else: R/S paging a long \cmd{SHOW},
+  ENTER closing a prompt, a key held, remapped or described by its
+  place on the keyboard.
+* **Keystroke sequences** (`\keys{}`, numbered steps, listings). Primary
+  keys stay `\key{}`, so ENTER pressed in every example does not fill
+  the index; shifted keys keep `\fcmd` / `\gcmd`.
+* **Lists and tables of menus.** `\lmenu{NAME}`, without brackets.
+* **Placeholders.** `NAME` or `MENU` in a convention list switch the
+  index hook off locally, as section 1.4 does with
+  `\renewcommand{\cnameindexmenumenu}[1]{}` inside the label.
 
 There is no `M` variant any more. `\cmdM`, `\cmdmenuM` and `\menuM`
 were removed in 2026-09. They existed for a name set as maths and never
@@ -120,7 +153,7 @@ The `i` variants take an index key as their first argument, for names
 
 ```latex
 \menui{chi2@$\chi^2$:}{$\chi^2$:}   % maths: sort as chi2, print as χ²
-\cmdmenui{f""}{f"}                  % " is makeindex's own quote character
+\mcmdi{f""}{f"}                     % " is makeindex's own quote character
 \menuati{PREF}{PREF.2}{F1}          % file page 2 under its parent menu
 ```
 
@@ -163,15 +196,6 @@ Two traps this rule avoids. `\mathbb{D}` is U+1D53B and `\mathbb{T}` is
 U+1D54B, while the calculator shows `ⅅ` U+2145 and `ℸ` U+2138, so
 neither is the right character for the date and time markers. And
 `\bm{i}` is a bold italic `i`, not the `ⅈ` U+2148 the calculator draws.
-
-One more is on its way and deliberately absent here. `\rmenu`, with
-`\frmenu` and `\grmenu`, draws a softkey that opens a menu the way
-the display draws it, in reverse video, where `\cmdmenu` draws the
-outlined cap of a key that runs a function. The application notes have
-had it since AN0007; the manual reaches it through c43 !1879, where
-the definition now sits. Add its row above once that merges. Until
-then `\menu` and its brackets are the only way to name a menu here,
-which is what this manual uses throughout.
 
 Two rules do most of the work:
 

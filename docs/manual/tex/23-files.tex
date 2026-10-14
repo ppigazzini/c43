@@ -9,7 +9,7 @@ the DMCP menu. The recipe:
 
 \begin{enumerate}[leftmargin=*,nosep]
 \item Plug the USB-C cable into the host computer.
-\item \menuat{PREF}{F1} \cmd{DMCP}.
+\item \mmenuat{PREF}{F1} \cmd{DMCP}.
 \item Press \texttt{6.~Activate USB Disk}.
 \item The R47 disk appears on the host as a small (16~MB-class)
 removable drive.
@@ -20,7 +20,7 @@ In descending order of safety, the ways to detach from the host are:
 \begin{enumerate}[leftmargin=*,nosep]
 \item Eject from the host operating system (Finder, Explorer,
 \texttt{umount}). The OS flushes its filesystem cache before
-releasing the device --- safest.
+releasing the device, safest.
 \item Press \key{EXIT} on the calculator. A negotiated ejection;
 fine for normal use.
 \item Unplug the USB cable cold. Acceptable only when there has
@@ -68,7 +68,7 @@ A running stopwatch keeps the calculator awake while the
 \menu{STOPW} menu is visible; otherwise idle sleep still applies.
 \end{itemize}
 
-USB Power Delivery is not used --- the R47 fits well within the
+USB Power Delivery is not used: the R47 fits well within the
 baseline USB~2.0 power envelope.
 
 \section{Folder layout on the flash drive}
@@ -165,7 +165,7 @@ program list, and the user menus. They do \emph{not} contain the
 clock setting (which is DMCP-side) or the firmware version itself.
 
 Loading a state file into a different firmware version generally
-works, with the caveat that newly-introduced features are simply
+works, with the caveat that newly-introduced features are
 absent from the old state and that removed features will be silently
 dropped on save.
 
@@ -204,7 +204,7 @@ implement the rare 0x04 \enquote{leave print head at right} control code
 (they print it as \enquote{$\frac{1}{4}$} instead). This matters for raw
 control sequences but not for normal C47/R47 output.
 
-\subsection{The \cmd{PRINT} menu}
+\subsection{The \menu{PRINT} menu}
 
 Two pages of softkeys. Page 1: mode selection (\cmd{MAN},
 \cmd{NORM}, \cmd{TRACE}, \cmd{⎙TRACE}); printer on/off
@@ -236,8 +236,8 @@ Four flags govern what happens when you press a print verb:
 \midrule
 \cmd{⎙NORM} (flag 16 on HP-42S)  & set $\Rightarrow$ normal print mode \\
 \cmd{⎙TRACE} (flag 15)           & set $\Rightarrow$ trace print mode \\
-\cmd{⎙EN} (21)     & \enquote{Printer Enable} --- programs honour print verbs \\
-\cmd{⎙ACT} (55)   & \enquote{Printer Active} --- only set/cleared by \cmd{⎙ON} / \cmd{⎙OFF} \\
+\cmd{⎙EN} (21)     & \enquote{Printer Enable}: programs honour print verbs \\
+\cmd{⎙ACT} (55)   & \enquote{Printer Active}: only set/cleared by \cmd{⎙ON} / \cmd{⎙OFF} \\
 \bottomrule
 \end{tabularx}
 
@@ -327,7 +327,7 @@ program labels.
 to the printer's Roman-8 set if possible, otherwise printed as a
 graphic glyph.
 \item[\cmd{⎙WIDTH}] Return in X the column count that a
-given string occupies on the current printer (handy when laying out
+given string occupies on the current printer (useful when laying out
 tabulated reports programmatically).
 \item[\cmd{⎙DLAY}\,$n$] Inter-line delay in ticks.
 Adjust if a fast printer is dropping lines or a slow one is buffering.
@@ -360,7 +360,7 @@ followed by element list row by row. Complex matrices show
 \item[Short integer (any base)] Trailing \texttt{\#}\textit{base}
 suffix.
 \item[Configuration data] (registers saved with \cmd{STOCFG}) print
-as the literal text \texttt{Config.\ data} --- the binary contents
+as the literal text \texttt{Config.\ data}: the binary contents
 are not user-readable.
 \end{description}
 
@@ -383,7 +383,7 @@ on Linux, macOS, and Windows. On Linux you may need
 \end{itemize}
 
 In both cases launch the printer simulator first, then in the
-C47/R47 simulator's \cmd{PRINT} menu activate
+C47/R47 simulator's \menu{PRINT} menu activate
 \cmd{⎙ON} and start sending. The print annunciator in
 the status bar lights whenever the calculator is transmitting.
 
@@ -421,9 +421,9 @@ move it to another port and hand the bytes on with the script's
 
 \section{Time and date}
 
-The system clock lives in DMCP, not in the R47/C47 firmware. Reach
+The system clock is part of DMCP, not in the R47/C47 firmware. Reach
 the DMCP date/time setter via the \texttt{5.~Settings} item of the
-DMCP menu (\menuat{PREF}{F1} \cmd{DMCP} \texttt{5}).
+DMCP menu (\mmenuat{PREF}{F1} \cmd{DMCP} \texttt{5}).
 
 The R47 reads the clock through \cmd{Time$\to$ℸ},
 \cmd{Date$\to$ⅅ}, and \cmd{TICKS\#} (a millisecond counter).

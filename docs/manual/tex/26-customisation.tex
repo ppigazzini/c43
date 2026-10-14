@@ -5,11 +5,11 @@
 A grab-bag of small tweaks that most users want sooner or later. All
 assume you will \cmd{SAVEAUT} when you are done.
 
-\paragraph{Decimal comma instead of dot.} \fkey{DISP} \cmd{RADIX}.
-For full European-style number display in one shot, navigate to the
-top of the \cmd{DISP} menu and pick \texttt{S.EUR}.
+\paragraph{Decimal comma instead of dot.} \fmenu{DISP} \cmd{RADIX}.
+For full European-style number display in one shot, go to the third
+page of \fmenu{DISP} and press \mcmd{EUROP}, the soft key of \cmd{S.EUR}.
 
-\paragraph{Pick a regional preset.} Page~3 of the \fkey{DISP} menu
+\paragraph{Pick a regional preset.} Page~3 of the \fmenu{DISP} menu
 exposes six pre-canned locale settings, each adjusting time format,
 date format, radix separator, and the grouping rules for the
 integer and fractional parts of a number:
@@ -18,47 +18,47 @@ integer and fractional parts of a number:
 \toprule
 \textbf{Preset} & \textbf{Time} & \textbf{Date}       & \textbf{Radix} & \textbf{Integer grp.}     & \textbf{Fraction grp.} \\
 \midrule
-\cmd{S.CHN} (China)  & 24-hour & YYYY-MM-DD          & \cmdmenu{PER.} & 4, \cmdmenu{COM,}          & 4, \cmdmenu{COM,} \\
-\cmd{S.EUR} (Europe) & 24-hour & DD.MM.YYYY          & \cmdmenu{COM,} & 3, \cmdmenu{SPC}          & 3, \cmdmenu{SPC} \\
-\cmd{S.IND} (India)  & 24-hour & DD.MM.YYYY          & \cmdmenu{PER.} & mixed 3+2, \cmdmenu{COM,}  & 2, \cmdmenu{COM,} \\
-\cmd{S.JPN} (Japan)  & 24-hour & YYYY-MM-DD          & \cmdmenu{PER.} & 3, \cmdmenu{SPC}          & 3, \cmdmenu{SPC} \\
-\cmd{S.UK}  (UK)     & 12-hour & DD.MM.YYYY          & \cmdmenu{PER.} & 3, \cmdmenu{SPC}          & 3, \cmdmenu{SPC} \\
-\cmd{S.USA} (USA)    & 12-hour & MM/DD/YYYY          & \cmdmenu{PER.} & 3, \cmdmenu{COM,}          & \cmdmenu{NONE} \\
+\cmd{S.CHN} (China)  & 24-hour & YYYY-MM-DD          & \mcmd{PER.} & 4, \mcmd{COM,}          & 4, \mcmd{COM,} \\
+\cmd{S.EUR} (Europe) & 24-hour & DD.MM.YYYY          & \mcmd{COM,} & 3, \mcmd{SPC}          & 3, \mcmd{SPC} \\
+\cmd{S.IND} (India)  & 24-hour & DD.MM.YYYY          & \mcmd{PER.} & mixed 3+2, \mcmd{COM,}  & 2, \mcmd{COM,} \\
+\cmd{S.JPN} (Japan)  & 24-hour & YYYY-MM-DD          & \mcmd{PER.} & 3, \mcmd{SPC}          & 3, \mcmd{SPC} \\
+\cmd{S.UK}  (UK)     & 12-hour & DD.MM.YYYY          & \mcmd{PER.} & 3, \mcmd{SPC}          & 3, \mcmd{SPC} \\
+\cmd{S.USA} (USA)    & 12-hour & MM/DD/YYYY          & \mcmd{PER.} & 3, \mcmd{COM,}          & \mcmd{NONE} \\
 \midrule
 \cmd{S.DFLT}         & --      & ship default        & --    & --                & -- \\
 \bottomrule
 \end{tabular}
 
-\noindent Separator names (\cmdmenu{SPC}, \cmdmenu{COM,}, \cmdmenu{PER.},
-\cmdmenu{NONE}) match Table~\ref{tab:regional}. Each preset is a macro
+\noindent Separator names (\mcmd{SPC}, \mcmd{COM,}, \mcmd{PER.},
+\mcmd{NONE}) match Table~\ref{tab:regional}. Each preset is a macro
 that sets a coordinated bundle of flags (\flag{TDM24},
 \flag{YMD}/\flag{DMY}/\flag{MDY}, \dots), the radix separator the
 \menu{RADIX} menu offers, the grouping widths \cmd{IPGRP} and
 \cmd{FPGRP} take, plus the associated regional settings such as
 week-start day and the date of Gregorian calendar adoption. After applying a preset you can still
-tweak individual flags --- the preset is a starting point, not a
+tweak individual flags: the preset is a starting point, not a
 lock-in.
 
 \paragraph{Imaginary unit \texttt{j} instead of \texttt{i}.}
-\fkey{DISP} \cmd{CPXⅉ} (toggles \flag{CPXⅉ}).
+\fmenu{DISP} \cmd{CPXⅉ} (toggles \flag{CPXⅉ}).
 
 \paragraph{Show a continuous battery icon.}
-\menuati{SYS.FL}{SYS.FL.4}{g F5} toggle \flag{SBbatV}. The icon fills
+\mmenuatgi{SYS.FL}{SYS.FL.4}{F5} toggle \flag{SBbatV}. The icon fills
 proportionally to voltage between $2.05$ and $3.05\,\mathrm{V}$.
 
 \paragraph{Open the \menu{HOME} menu when all menus are closed,
 instead of the bare stack.} Set \flag{HOMEb}; clear \flag{MyMb}. The
 two flags are mutually exclusive.
 
-\paragraph{Show \texttt{MyMenu} on triple-shift.} On hardware with
+\paragraph{Show \menu{MyMenu} on triple-shift.} On hardware with
 \texttt{[f/g]} (single-shift, e.g.\ DM42 + C47), set \flag{MyM\bsmash}.
 On dual-shift R47 hardware, ensure \flag{KEY.LP} is set so a
 long-press of \gkey{} gets you there.
 
 \paragraph{Redefine the \texttt{$\Sigma+$} key for fraction toggling
-in normal mode.} \gkey{KEYS} \texttt{$\to$+NRM}, find
+in normal mode.} \gmenu{KEYS} \texttt{$\to$+NRM}, find
 \cmd{a b/c}, assign. Original \cmd{$\Sigma+$} is reachable
-via \menuat{STAT}{F1}.
+via \mmenuat{STAT}{F1}.
 
 \paragraph{Hide demo content.}
 \cmd{DELPALL} (programs), \cmd{CLREGS} (registers), \cmd{DELBkup}
@@ -74,15 +74,15 @@ on indefinitely. Pair with \flag{SLOW} to reduce battery drain.
 ready in flash. The program runs as soon as the calculator wakes up.
 
 \paragraph{Add \cmd{SAVEAUT} to MyMenu.} Open MyMenu (long-press
-\gkey{} or via the \cmd{CAT.MENUS} \cmd{MyMenu} entry), \gkey{ASN}
-\fkey{CAT} \cmd{FCNS}, scroll to \cmd{SAVEAUT}, \key{ENTER},
+\gkey{} or via the \cmd{CAT.MENUS} \cmd{MyMenu} entry), \gcmd{ASN}
+\fmenu{CAT} \mmenu{FCNS}, scroll to \cmd{SAVEAUT}, \key{ENTER},
 \key{EXIT}, then press the soft-button position you want. From now on
 \enquote{save my current state as the auto-load default} is one tap away.
 
-\paragraph{Indian number formatting.} \fkey{DISP} \cmd{S.IND}, or
+\paragraph{Indian number formatting.} \fmenu{DISP} \cmd{S.IND}, or
 manually \cmdi{IPGRP}{IPGRP\,2} and \cmdi{IPGRP1}{IPGRP1\,3}.
 
-\paragraph{Long-press control.} \fkey{PREF}, third page, navigate to the
+\paragraph{Long-press control.} \fmenu{PREF}, third page, navigate to the
 flags \flag{F.14}, \flag{F.124}, \flag{F.1234}, \flag{M.14},
 \flag{M.124}, \flag{M.1234}, \flag{fg.GR}, \flag{fg.LIM},
 \flag{fg.FUL}, \flag{g.2Tp}, \flag{SH.4s}; pick the cycle behaviour
@@ -98,7 +98,7 @@ key. \cmd{SAVEAUT} as \enquote{HP42S compat}.
 Keep only date, time, ADM, fraction, integer, stack-size, and
 battery. Re-enable any you find you miss.
 
-\paragraph{Bigger clock display.}  In the DMCP settings (\menuat{PREF}{F1}
+\paragraph{Bigger clock display.}  In the DMCP settings (\mmenuat{PREF}{F1}
 \cmd{DMCP} \texttt{5}), set the clock font size; the C47/R47 firmware
 respects it.
 
@@ -107,11 +107,11 @@ toggles between \enquote{\texttt{from} $\to$ \texttt{to}} and \enquote{\texttt{t
 $\to$ \texttt{from}} soft-buttons in the conversion menus.
 \flag{CONVⓤⓢ} toggles between US and UK customary units.
 
-\paragraph{Custom MyMenu ribbon.} The \menu{RIBBONS} menu (\gkey{KEYS}
-\rmenu{RIBBONS}) has ten preset ribbons (\cmd{M.CPX},
+\paragraph{Custom MyMenu ribbon.} The \menu{RIBBONS} menu (\gmenu{KEYS}
+\mmenu{RIBBONS}) has ten preset ribbons (\cmd{M.CPX},
 \cmd{M.ENG}, \cmd{M.FIN}, \cmd{M.SAV}, \cmd{M.C47}, \cmd{M.R47}, 
-\cmd{M.FIN+}, \cmd{M.SAV+}, \cmd{M.C47+} and \cmd{M.R47+} --- 
-see \autoref{ch:assignment}, \emph{The ten built-in
+\cmd{M.FIN+}, \cmd{M.SAV+}, \cmd{M.C47+} and \cmd{M.R47+}.
+See \autoref{ch:assignment}, \emph{The ten built-in
 MyMenu ribbons}). Pick whichever fits the task, then customise the
 upper rows from there. \cmd{SAVEAUT} to keep.
 
@@ -161,7 +161,7 @@ form with \cmdi{XPORTP}{XPORTP\,'SETT'}. To activate: \cmdi{XEQ}{XEQ\,'SETT'}.
 
 \noindent A second program could impose a finance persona
 (\cmdi{FIX}{FIX\,2}, \cmd{RWDOT\,⋅}, US conventions, \cmd{CONVⓗⓟ} set,
-\dots) --- switching is then two keystrokes.
+\dots): switching is then two keystrokes.
 
 \subsection*{Settings the example covers}
 
@@ -190,7 +190,7 @@ might program into a variant:
 
 \begin{itemize}[leftmargin=*,nosep]
 \item \flag{BASEⓗⓟ}: when set, \cmd{HEX}/\cmd{DEC}/\cmd{OCT}/\cmd{BIN}
-affect only $X$, not the whole stack --- useful when you want $X$ in
+affect only $X$, not the whole stack, useful when you want $X$ in
 a different base than $Y$/$Z$/$T$.
 \item \cmdi{dSI}{dSI\,1}: shrink the base-mode top banner from 3 lines to
 1 (or 0 for none).

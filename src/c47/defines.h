@@ -9,7 +9,7 @@
 // VARIOUS OPTIONS
 //*********************************
 
-#define VERSION1 "00.109.05.00a0.ALPHA"       // major release . minor release . tracked build . internal OR un/tracked OR subrelease : Alpha / Beta / RC1
+#define VERSION1 "00.109.05.00b2"       // major release . minor release . tracked build . internal OR un/tracked OR subrelease : Alpha / Beta / RC1
 
 // Version 00.109.02.07b11   Public Release C47 & R47
 // Version 00.109.02.07b12   Public Release C47 & R47 launch
@@ -26,6 +26,10 @@
 // Version 00.109.03.03b0    Public C47 & R47
 // Version 00.109.04.00b0    Public C47 & R47
 // Version 00.109.05.00a0    Internal alpha C47 & R47
+// Version 00.109.05.00a1    Collecting bugfixes for roll up into BETA
+// Version 00.109.05.00b0    Public C47 & R47
+// Version 00.109.05.00b1    Public C47 & R47
+// Version 00.109.05.00b2    Public C47 & R47 updated certificates; fix botched merge of #658
 
 #if !defined(CALCMODEL)
   #define CALCMODEL USER_C47               // USER_C47 or USER_R47
@@ -694,6 +698,7 @@
 #define EXTRA_INFO_ON_CALC_ERROR         1 // Print extra information on the console about an error
 #define MMHG_PA_133_3224                 1 // mmHg to Pa conversion coefficient is 133.3224 and not 133.322387415
 #define MAX_LONG_INTEGER_SIZE_IN_BITS    3328 // 1001 decimal digits: 3328 ≃ log2(10^1001)
+#define MAX_LONG_INTEGER_DIGITS          ((int32_t)(0.301029995663 * MAX_LONG_INTEGER_SIZE_IN_BITS)) // 1001: decimal digits a long integer takes from a data file or the DSL nim
 #define MAX_FACTORIAL                    450  // Auto conversion to Real for > 450
 #define SHORT_INTEGER_SIZE_IN_BLOCKS     2 // 2 blocks = 8 bytes = 64 bits
 #define SHORT_INTEGER_SIZE_IN_BYTES      8 // 8 bytes = 64 bits
@@ -732,7 +737,7 @@
 #undef  USECURVES                          // activate spline curve option in the plot menu
 #define XFN_EXTENDED_2PI_FOR_MOD         1 // for X_MOD only, if detect precise X_PI 1034 digits, it extends pi to 2139 (or as per contxt up to 6147) in XFN only. Needs to by exact, to 0 ULP difference.
 #define YYSystem                         true // Enable the shortcut system to allow two-digit year defaults, i.e. 23.1212 [.d] to decode to 2023.1212
-#define PGMPTR_TO_NEXT_AFTER_RTN         1 // 1: top-level RTN rests one step past the RTN (wraps at END). 0: rests on the program's first step as per legacy
+#define PGMPTR_TO_NEXT_AFTER_RTN         0 // 1: top-level RTN rests one step past the RTN (wraps at END). 0: rests on the program's first step as per legacy
 #define BAT_MINIMUM                      2100 // Battery level for abort program
 
 #if defined(TESTSUITE_BUILD)
@@ -1745,8 +1750,10 @@ static inline uint8_t regCtoKS(const int16_t regC) {
   #else // Unsupported OS
     #error Only Linux, MacOS, and Windows MINGW64 are supported for now
   #endif // OS
+  #define CLIPBOARD_LINEBREAK                 "\n"                         //JM value-string line break for the clipboard and TSV builders; GTK adds the host CR on paste, so this stays LF-only
 #else // !PC_BUILD
   #define LINEBREAK                           "\n\r"                       //JM
+  #define CLIPBOARD_LINEBREAK                 LINEBREAK                     //JM hardware keeps its existing break at the shared matrix sites; the LF-only clipboard form is PC only
 #endif // PC_BUILD
 
 #define NUMBER_OF_DISPLAY_REAL_CONTEXT_DIGITS     ((displayFormat == DF_ALL || getSystemFlag(FLAG_2TO10)) ? NUMBER_OF_DISPLAY_DIGITS + 1 : displayFormatDigits + 2) //used for time consuming functions, divides, etc.
@@ -2243,7 +2250,7 @@ static inline uint8_t regCtoKS(const int16_t regC) {
 #define SIGMA_YMIN   (statisticalSumsPointer + SUM_YMIN  ) // could be a real34. No, this must be old. SIGMA_** is a Real.
 #define SIGMA_YMAX   (statisticalSumsPointer + SUM_YMAX  ) // could be a real34. No, this must be old. SIGMA_** is a Real.
 
-#define MAX_NUMBER_OF_GLYPHS_IN_STRING           508 //WP=196: Change to 512 less 3, Also change error message 33, and AIM_BUFFER_LENGTH, and MAXLINES
+#define MAX_STRING_BYTE_LENGTH                  1020 // a string register's byte limit: 1019 bytes stored plus a terminator, which the editor buffer and the equation store both take
 #define NUMBER_OF_GLYPH_ROWS                     291 //Used in the font browser application
 
 #define YY_OFF                                     2 // 2 is off and gets transferred to bit 15 (32768 + YY)
@@ -2439,6 +2446,7 @@ static inline uint8_t regCtoKS(const int16_t regC) {
 #define BYTES_PER_BLOCK                      (1 << BPB)
 #define TO_BLOCKS(n)                         ((((uint32_t)n) + (BYTES_PER_BLOCK - 1)) >> BPB)
 #define TO_BYTES(n)                          (((uint32_t)n) << BPB)
+#define MAX_EQUATION_BYTE_LENGTH             (UINT8_MAX * BYTES_PER_BLOCK) // 1020: a uint8_t block count reaches 255 blocks, terminator included
 
 #define C47_NULL                             65535 // NULL pointer
 #define TO_PCMEMPTR(p)                       ((void *)((p) == C47_NULL ? NULL : ram + (p)))
@@ -2485,6 +2493,10 @@ static inline uint8_t regCtoKS(const int16_t regC) {
 
 #define SHOWMODE                             (calcMode == CM_NORMAL && (temporaryInformation == TI_SHOW_REGISTER || temporaryInformation == TI_SHOW_REGISTER_BIG || temporaryInformation == TI_SHOW_REGISTER_SMALL || temporaryInformation == TI_SHOW_REGISTER_TINY || temporaryInformation == TI_SHOWNOTHING))
 #define GRAPHMODE                            (calcMode == CM_PLOT_STAT || calcMode == CM_GRAPH)
+
+#define SNAP_REGISTERS_OK                    (currentMenu() != -MNU_SHOW && calcMode == CM_NORMAL && !tam.mode)  // X register capture
+#define SNAP_MENUS_OK                        (currentMenu() != -MNU_SHOW && calcMode == CM_NORMAL && !tam.mode)  // menu capture
+#define SNAP_PROPER_OK                       true                                                                // full screen snap: valid in every mode
 
 #define COMPLEX_UNIT                         (getSystemFlag(FLAG_CPXj)   ? STD_op_j  : STD_op_i)  //Do not change back to single byte character - code must also change accordingly
 #define PRODUCT_SIGN                         (getSystemFlag(FLAG_MULTx)  ? STD_CROSS : STD_DOT)

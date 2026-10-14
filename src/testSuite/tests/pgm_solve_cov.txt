@@ -72,7 +72,7 @@ Func: fnSumProdCov
 In:  FARG=2 RZ=Real:"1" RY=Real:"3" RX=Real:"1"
 Out: EC=0 RX=Real:"1"
 
-; 167 factors of 1E6000 followed by 167 factors of 1E-6000 have an exact product of one; a finite result must not inherit intermediate overflow
+; 167 factors of 1E-6000 followed by 167 factors of 1E6000 have an exact product of one; a finite result must not inherit intermediate overflow
 Func: fnSumProdCov
 In:  FARG=3 RZ=Real:"-167" RY=Real:"166" RX=Real:"1"
 Out: EC=0 RX=Real:"1"

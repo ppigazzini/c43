@@ -19,8 +19,8 @@ any order.
 \begin{note}
 This chapter is written for an R47, which arrives with the firmware
 already on it. If you are installing one of the C47 builds on a DM42 or DM42n, do
-\autoref{ch:install} first --- the machine has to be running the
-firmware before any of the below applies --- and then come back here.
+\autoref{ch:install} first (the machine has to be running the
+firmware before any of the below applies), and then come back here.
 The handful of gestures that differ between the two families are mapped
 in \autoref{sec:r47-vs-c47}.
 \end{note}
@@ -29,11 +29,11 @@ in \autoref{sec:r47-vs-c47}.
 
 Turn your R47 on with the \key{EXIT} key. This choice may seem odd
 until you observe that this key has the ⏻ symbol above in orange,
-with a small white vertical bar. Power-off is \fkey{⏻}, and while
+with a small white vertical bar. Power-off is \fcmd{⏻}, and while
 you may repeat that 2-key sequence to bring it back on, pressing
 the orange shift has no useful effect while the machine is off.
 
-(The C47 bezel for the DM42 labels this \fkey{OFF} instead.)
+(The C47 bezel for the DM42 labels this \fcmd{OFF} instead.)
 
 The R47 behaves like classic HP calculators with \enquote{continuous
 memory} in that turning it off does not clear the stack. This
@@ -77,10 +77,10 @@ Power on, and then enter:
 \noindent and the result $7$ appears in stack register $X$ (the bottom
 visible line). This is RPN: operands first, operator after. By default
 the R47 ships in \emph{eRPN} (entry RPN) mode, in which numbers are
-held in an entry buffer and only pushed onto the stack when \key{ENTER}
+held in an entry buffer and only pushed onto the stack when \pcmd{ENTER}
 or an operator is pressed. To verify, press
 4 \key{ENTER} \key{$\times$}: classical RPN duplicates $X$
-into $Y$ on stack-lift after \key{ENTER}, giving $16$; eRPN does not,
+into $Y$ on stack-lift after \pcmd{ENTER}, giving $16$; eRPN does not,
 so the multiplication picks up whatever was already in $Y$ instead
 (typically $0$, giving $0$ on a fresh stack).
 
@@ -104,11 +104,11 @@ automatically, compute
 \]
 
 \noindent{\footnotesize\textit{(Left of the \texttt{;} is what you
-press; right of it is the stack afterwards --- annotation, not
+press; right of it is the stack afterwards: annotation, not
 keystrokes. The notation is introduced properly in
 \autoref{sec:trace-notation}.)}}
 
-\begin{rpntrace}[num]{evaluate (12 + (6*4 - 4)) / 8 -- result: 4}
+\begin{rpntrace}[num]{evaluate (12 + (6*4 - 4)) / 8, result: 4}
 6      &    &  &  &  & (in NIM) \\
 ENTER  & 6  &  &  &  \\
 4 ×    & 24 &  &  &  \\
@@ -120,24 +120,24 @@ ENTER  & 6  &  &  &  \\
 \noindent The first row looks like nothing happened, and as far as the
 stack is concerned nothing did: typing a number fills the
 \emph{number-input buffer} (NIM), and the stack is untouched until
-something commits it. \key{ENTER} is one such thing, and an operator is
-another --- which is why \texttt{4}~\cmd{$\times$} is one row and not
+something commits it. \pcmd{ENTER} is one such thing, and an operator is
+another, which is why \texttt{4}~\cmd{$\times$} is one row and not
 two. The operator does both jobs at once: it commits the buffer exactly
-as \key{ENTER} would, lifting the typed value in and pushing the
+as \pcmd{ENTER} would, lifting the typed value in and pushing the
 topmost register off the end of the stack, and then executes. Both
 halves fall between one keystroke and the next, so what the trace
 records is where the stack lands, never the lifted state in between.
 \autoref{sec:nim} has the details.
 
 $Y$ reads empty in every row, which is worth a second look, because it
-is not that the stack stayed out of the way --- it is that each lift is
+is not that the stack was left unchanged: it is that each lift is
 undone by the operation that follows it, and this chain never needs to
 hold two values at once between
 keystrokes. \autoref{sec:horner} is where it does.
 
 Notice that you never had to write down \enquote{put 24 aside, then \dots}.
 The stack does that for you. We come back to this in
-\autoref{sec:rpn-primer}; for now just follow along.
+\autoref{sec:rpn-primer}; for now, follow along.
 
 \subsection{A third calculation: percent}
 
@@ -147,7 +147,7 @@ the percentage, \cmd{\%} returns $X\,\%$ of $Y$ \emph{and keeps $Y$ on
 the stack} (so that you can immediately add the percentage back, for
 example to calculate a sales tax-inclusive price):
 
-\begin{rpntrace}[num]{add 19\% to 200 -- result: 238}
+\begin{rpntrace}[num]{add 19\% to 200, result: 238}
 CLSTK &     &     &  &  & from a clear stack \\
 200   &     &     &  &  & (in NIM) \\
 ENTER & 200 &     &  &  \\
@@ -158,14 +158,14 @@ ENTER & 200 &     &  &  \\
 \noindent The point is the third row, and it is the first time $Y$
 earns its keep: \cmd{\%} lifts the \texttt{19} in, works out $19\,\%$
 of \texttt{200}, and puts the answer in $X$ while \emph{leaving the
-original \texttt{200} behind in} $Y$. That is what makes the \key{+} on
+original \texttt{200} behind in} $Y$. That is what makes the \pcmd{+} on
 the fourth row possible. A percent command that consumed its base would
 need the price keyed a second time.
 
 \cmd{\%T} returns $X$ as a \emph{percentage of} $Y$ (also keeping
 $Y$). \cmd{$\Delta$\%} returns the percentage change from $Y$ to $X$.
 \cmd{\%MRR} computes the mean rate of return over $Z$ periods, with $Y$
-the start value and $X$ the end value. The full set lives in the
+the start value and $X$ the end value. The full set is in the
 \menu{FIN} menu.
 
 
@@ -192,13 +192,13 @@ keypad's white-label letter assignments.
 \end{description}
 
 All three formats are byte-identical internally; you can rename and
-copy them between flash and PC freely. The recipe most users settle
-on is: \emph{spend a few minutes setting things up the way you like,
+copy them between flash and PC freely. The routine most users choose
+is: \emph{spend a few minutes setting things up the way you like,
 then \cmd{SAVEAUT} once. Now any reset returns you to that state.}
 
 \begin{tip}
 Open \menu{I/O}, find \cmd{SAVEAUT}, and assign it to your
-\texttt{MyMenu} (see \autoref{ch:assignment}). One press from then
+\menu{MyMenu} (see \autoref{ch:assignment}). One press from then
 on, no menu hunting.
 \end{tip}
 
@@ -222,7 +222,7 @@ bottom you see:
 
 \begin{enumerate}[nosep]
 \item the \emph{status bar} (date, time, modes, shift state, battery,
-USB, etc.\,---\,see \autoref{ch:statusbar});
+USB, etc., see \autoref{ch:statusbar});
 \item up to four lines of \emph{stack} contents (registers $X, Y, Z, T$
 by default; see \autoref{ch:stack});
 \item the current \emph{softkey menu} along the bottom: up to three
@@ -242,7 +242,7 @@ are the lower four of eight (\autoref{sec:ssize}).}
 
 You can ask the display to show fewer stack lines via \cmdi{dSTACK}{dSTACK\,n}
 ($n=1,2,3,4$). The choice is purely cosmetic: registers $T$ and above
-still exist, just out of view. With \texttt{SSIZE8} you have eight
+still exist, just out of view. With \flag{SSIZE8} you have eight
 registers; only the bottom four can ever be on screen, the rest are
 seen via \cmd{REGS} or by rolling them down.
 
@@ -253,7 +253,7 @@ mistake for one another.
 
 \begin{itemize}[leftmargin=*,nosep]
 \item \emph{While a key is held down}, the top left names the function
-that will run when you let go --- \screen{CLSTK}, and eventually
+that will run when you let go: \screen{CLSTK}, and eventually
 \screen{NOP} if you keep holding. Nothing has happened yet; this is
 a preview, and it is what \autoref{sec:get-out} tells you to watch for.
 \item \emph{After certain operations}, a short note appears in the left
@@ -271,7 +271,7 @@ finishes.
 The R47 (like the C47 it descends from) is designed to be lenient
 rather than rigid. It tries to do something useful even when you press
 the keys in an order that does not strictly correspond to a documented
-sequence --- and when it cannot, it tells you why.
+sequence, and when it cannot, it tells you why.
 
 Two universal escape-hatches:
 
@@ -283,7 +283,7 @@ all menus, ends any pending numeric or alpha input, and restores default
 fraction and \texttt{\#BASE} modes. This is the panic button.
 \end{itemize}
 
-If you start a long-press by accident, just keep holding until the
+If you start a long-press by accident, keep holding until the
 top-left shows \cmd{NOP} (no-operation) and release: nothing happens.
 
 \begin{warning}
@@ -294,7 +294,7 @@ presses, for technical reasons. The other keys all do.
 
 \subsection{Undo}\label{sec:undo}
 
-\cmd{UNDO} (\fkey{⎌}, or the catalog) reverses
+\cmd{UNDO} (\fcmd{⎌}, or the catalog) reverses
 the last stack operation. The undo buffer is a single step deep; it is
 not a session history. \cmd{UNDO} is most useful when you have just run a long
 calculation that did not produce the expected result and want to back
@@ -302,12 +302,12 @@ up one step before figuring out what went wrong.
 
 \section{Softkey menus, shift states, and pages}
 
-Most of the R47's expressive power lives in softkey menus. A menu
-page shows up to three rows of six softkey items --- the unshifted
+Most of the R47's expressive power is in softkey menus. A menu
+page shows up to three rows of six softkey items: the unshifted
 row on the bottom, the f-shifted row in the middle, the g-shifted
-row on top --- and \fkey{} or \gkey{} selects which row
+row on top, and \fkey{} or \gkey{} selects which row
 \key{F1}--\key{F6} addresses. All three rows are visible at once.
-On the C47 --- the bezel that comes with a DM42 or DM42n conversion ---
+On the C47 (the bezel that comes with a DM42 or DM42n conversion),
 the lighter labels printed above each softkey match the f- and
 g-shifted positions. The flag \flag{fg.FUL} (\texttt{SET}
 by default) underlines the entire active row to indicate the shift;
@@ -317,7 +317,7 @@ draws nothing; \flag{fg.GR} (\texttt{CLEAR} by default) switches the
 shifted labels to a gray tint (underlining off).
 
 \par\noindent\centerline{\menuimage{EXP}}
-\par\noindent\small\textit{The \menu{EXP} menu (\gkey{EXP}) — bottom
+\par\noindent\small\textit{The \menu{EXP} menu (\gmenu{EXP}): bottom
 row unshifted, middle row f-shifted, top row g-shifted.}\normalsize
 
 Menus that hold more than eighteen items spill onto further
@@ -334,11 +334,11 @@ page used. A short \key{EXIT} dismisses the current menu and pops back
 to the previous one on the menu stack. \lkey{EXIT}
 (release when \cmd{CLRMOD} appears) drops out of all menus to the
 \menu{HOME} menu (if \flag{HOMEb} is \texttt{SET}), the
-\texttt{MyMenu} (if \flag{MyMb} is \texttt{SET}), or the bare stack
+\menu{MyMenu} (if \flag{MyMb} is \texttt{SET}), or the bare stack
 display.
 
 \begin{example}
-Open the stack menu: \gkey{STK} (the key right of \key{ENTER}). Three
+Open the stack menu: \gmenu{STK} (the key right of \key{ENTER}). Three
 rows of six soft items appear (unshifted on the bottom, f-shifted in
 the middle, g-shifted on top).
 
@@ -364,7 +364,7 @@ default), returning to a menu always opens it on its first page.
 
 \subsection{Sub-menus}
 
-Some soft items have a black background --- they are sub-menu links,
+Some soft items have a black background: they are sub-menu links,
 not commands. Pressing one opens the sub-menu and stacks it on top of
 the current one. \key{EXIT} pops back. The path is unbounded in
 practice; deep menu trees are rare but not forbidden.
@@ -372,39 +372,39 @@ practice; deep menu trees are rare but not forbidden.
 \section{Settings worth making first}\label{sec:first-settings}
 
 Almost everything is adjustable and the defaults are sensible, so
-change as little as you like. These are the ones most people reach for
+change as little as you like. These are the ones most people use
 on day one, and now that you can page a menu they are all one press
 away.
 
-\paragraph{Region, before anything else.} Open \fkey{DISP} and page to
-the third page: \cmdmenu{CHINA}, \cmdmenu{EUROP}, \cmdmenu{INDIA},
-\cmdmenu{JAPAN}, \cmdmenu{UK}, \cmdmenu{USA}, with \cmdmenu{DEFLT} --- the
-factory choice --- on the shifted row above. One press retunes the
+\paragraph{Region, before anything else.} Open \fmenu{DISP} and page to
+the third page: \mcmd{CHINA}, \mcmd{EUROP}, \mcmd{INDIA},
+\mcmd{JAPAN}, \mcmd{UK}, \mcmd{USA}, with \mcmd{DEFLT}, the
+factory choice, on the shifted row above. One press retunes the
 regional conventions together, the decimal mark and the digit grouping
 among them. Paging wraps, so a single \key{$\downarrow$} is the
 quickest way to the third page.
 
-\paragraph{How many digits you see.} Still under \fkey{DISP}, the first
-row offers \cmdmenu{FIX}, \cmdmenu{SCI}, \cmdmenu{ENG},
-\cmdmenu{UNIT}, \cmdmenu{SIG} and \cmdmenu{ALL}. \cmd{FIX} takes a
-digit count, so \cmdmenu{FIX}~\key{4} shows four decimals and displays
-$\pi$ as \shows{3.141\,6} --- the gap being the digit grouping you just
+\paragraph{How many digits you see.} Still under \fmenu{DISP}, the first
+row offers \mcmd{FIX}, \mcmd{SCI}, \mcmd{ENG},
+\mcmd{UNIT}, \mcmd{SIG} and \mcmd{ALL}. \cmd{FIX} takes a
+digit count, so \mcmd{FIX}~\key{4} shows four decimals and displays
+$\pi$ as \shows{3.141\,6}, the gap being the digit grouping you just
 chose. \cmd{SCI} is scientific, \cmd{ENG} engineering in powers of a
 thousand, and \cmd{ALL} every significant figure.
 
-\paragraph{The angle unit, before any trigonometry.} \gkey{TRG} opens
-with \cmdmenu{DEG}, \cmdmenu{RAD} and \cmdmenu{GRAD} on its first three
+\paragraph{The angle unit, before any trigonometry.} \gmenu{TRG} opens
+with \mcmd{DEG}, \mcmd{RAD} and \mcmd{GRAD} on its first three
 softkeys. The small circle beside each label is filled on the one in
 force. It matters immediately: in degrees the sine of 30 is exactly one
 half.
 
 \paragraph{The rest, when you want them.} Date and time formats are on
-the second page of \gkey{CLK} --- \cmdmenu{DMY}, \cmdmenu{MDY},
-\cmdmenu{YMD}, and \cmdmenu{CLK24} or \cmdmenu{CLK12}. The second page
-of \fkey{PREF} switches between the eight-level stack you start with,
+the second page of \gmenu{CLK}: \mcmd{DMY}, \mcmd{MDY},
+\mcmd{YMD}, and \mcmd{CLK24} or \mcmd{CLK12}. The second page
+of \fmenu{PREF} switches between the eight-level stack you start with,
 \cmd{SSIZE8}, and the classic four-level \cmd{SSIZE4}. If you work in
 electronics and prefer $j$ for the imaginary unit, the shifted row of
-the second \fkey{DISP} page has \cmdmenu{CPXⅈ} and \cmdmenu{CPXⅉ}.
+the second \fmenu{DISP} page has \mcmd{CPXⅈ} and \mcmd{CPXⅉ}.
 
 \begin{tip}
 A softkey label with a line struck through it is a function that
@@ -424,7 +424,7 @@ Open \menu{CAT} to reach the catalogs. There are several:
 \item[\cmd{CAT.FCNS}] \emph{All} functions, alphabetised. Press a
 letter key while the catalog is open to jump to that letter band.
 \cmd{CAT.FCNS} is your fall-back when you remember the function name
-but not where it lives in the menus.
+but not where it is in the menus.
 \item[\cmd{CAT.MENUS}] All menus, used by \cmd{ASSIGN}.
 \item[\cmd{CAT.PROGS}] User programs.
 \item[\cmd{CAT.VARS}] User variables.
@@ -444,8 +444,8 @@ to use it:
 \item Press the softkey (\key{F1}--\key{F6}) that highlights the
 function, with \fkey{} or \gkey{} first if the function sits on the
 f- or g-shifted row. The function runs once and the catalog closes.
-\item To assign the function for permanent reuse, press \gkey{ASN}
-\emph{before} opening \cmd{CAT.FCNS}: \gkey{ASN} {\to}
+\item To assign the function for permanent reuse, press \gcmd{ASN}
+\emph{before} opening \cmd{CAT.FCNS}: \gcmd{ASN} {\to}
 \menu{CAT.FCNS} {\to} softkey to pick the function {\to} target
 key or soft-button. See \autoref{ch:assignment}.
 \end{itemize}
@@ -456,18 +456,18 @@ will use again and again, take the time to assign them.
 \section{Long-press, double-press, and the longpress timer}
 
 A handful of keys carry useful behaviours when held or double-tapped.
-Most of the time you will not notice this --- but it pays to know
+Most of the time you will not notice this, but it helps to know
 about it once.
 
 \begin{itemize}[leftmargin=*,nosep]
-\item \emph{Math keys} --- the two rows above \key{ENTER}, plus
-\key{ENTER}, \key{x⇄y} and \key{CHS} themselves --- support a
+\item \emph{Math keys} (the two rows above \key{ENTER}, plus
+\key{ENTER}, \key{x⇄y} and \key{CHS} themselves) support a
 long-press cycle: hold and the calculator walks
 \texttt{unshifted~{\to}~f~{\to}~g~{\to}~NOP}, releasing as soon as the
 desired step appears. This means you can reach the f-shifted function
 without using the shift key, menus included: \lkey{CHS} opens
 \menu{MODE} on the C47 and \menu{DISP} on the R47. \key{EEX} and \key{$\leftarrow$} do not cycle, and neither do the
-shift keys --- on the R47 they sit in the same two rows, but they
+shift keys: on the R47 they sit in the same two rows, but they
 carry nothing to cycle to. The flags \flag{M.1234}, \flag{M.124},
 \flag{M.14} configure the cycle (full / skip-g / skip-f-and-g).
 \item \emph{Function keys} (\key{F1}--\key{F6}) follow the same logic
@@ -481,7 +481,7 @@ g-shifted variant without using \gkey{}.
 \item \flag{SH.4s}: with this set, a pending shift state cancels itself
 after 4~seconds. It is \texttt{CLEAR} by default, so a shift normally
 waits indefinitely, and it applies only to layouts where f and g share
-one key --- the C47, and the R47 layouts built that way.
+one key: the C47, and the R47 layouts built that way.
 \item \menu{INFO} \cmd{LP\%} sets the time each long-press step takes,
 in percent of its usual time, from the value in $X$: at 75 the next
 step appears sooner, at 150 later. \cmd{DP\%} sets the double-tap time
@@ -499,7 +499,7 @@ firmware loading, the system reset, the clock, and USB mass storage.
 You will not need it for any of the arithmetic in this manual, and a
 new calculator needs it only to set the date and time.
 
-Reach it with \menuat{PREF}{F1} \cmd{DMCP} and leave it with \key{EXIT},
+Reach it with \mmenuat{PREF}{F1} \cmd{DMCP} and leave it with \key{EXIT},
 which returns to R47 without resetting anything. Inside you will see
 roughly:
 
@@ -530,11 +530,11 @@ through. When in doubt, plug the USB-C cable in first.
 
 \noindent You rarely need the disk at all: \cmd{SAVEST} and
 \cmd{LOADST} (\autoref{sec:save-first}) keep snapshots on the
-calculator itself. Reach for USB when you want files \emph{off} the
-machine --- \autoref{ch:files} covers the folder layout, and
+calculator itself. Use USB when you want files \emph{off} the
+machine: \autoref{ch:files} covers the folder layout, and
 \autoref{ch:install} the firmware update itself. The
 \href{https://technical.swissmicros.com/dm42/doc/dm42_user_manual.html}{full DMCP user manual}
-lives on the SwissMicros technical site.
+is on the SwissMicros technical site.
 
 \section{A short tour}
 
@@ -543,19 +543,19 @@ pocket scientific does not, each one key away, each with a chapter
 behind it:
 
 \begin{description}[style=nextline,leftmargin=*]
-\item[Complex numbers are first-class.] \fkey{COMPLEX} assembles the
+\item[Complex numbers are first-class.] \fcmd{COMPLEX} assembles the
 two values on the stack into one. \texttt{0.5} \key{ENTER}
-\texttt{0.75} \fkey{COMPLEX} gives \shows{0.5 + 0.75\mathrm{i}}, and every
+\texttt{0.75} \fcmd{COMPLEX} gives \shows{0.5 + 0.75\mathrm{i}}, and every
 function that can take it will. \autoref{ch:complex-workflows}.
-\item[Equations are objects, not keystrokes.] \fkey{EQN} stores a
+\item[Equations are objects, not keystrokes.] \fmenu{EQN} stores a
 formula under a name, then solves it for \emph{any} of its variables,
 differentiates it, or integrates it. \autoref{ch:equations}.
-\item[It plots.] \gkey{PLOT} draws from a data matrix, and an equation
-plots straight from the \fkey{EQN} menu. \autoref{ch:plotting}.
-\item[It fits curves.] \fkey{STAT} accumulates two-variable data and
+\item[It plots.] \gmenu{PLOT} draws from a data matrix, and an equation
+plots straight from the \fmenu{EQN} menu. \autoref{ch:plotting}.
+\item[It fits curves.] \fmenu{STAT} accumulates two-variable data and
 offers nine best-fit models, not just a straight line.
 \autoref{ch:stats}.
-\item[It is programmable in what you already type.] \fkey{PRGM} records
+\item[It is programmable in what you already type.] \fcmd{PRGM} records
 the keys you press as a program. \autoref{ch:programming} starts with
 a five-line one.
 \end{description}
@@ -565,13 +565,13 @@ a five-line one.
 You will meet one more mode early, because it is easy to enter by
 accident and its behaviour is startling if you do not know what it is.
 
-\fkey{PRGM} toggles \emph{program-entry mode}, PEM. In it, most keys
-stop executing and start \emph{recording}: press \key{+} and nothing is
-added --- a step reading \texttt{+} is written into the program instead.
-The status bar shows the step number, which is the tell.
+\fcmd{PRGM} toggles \emph{program-entry mode}, PEM. In it, most keys
+stop executing and start \emph{recording}: press \pcmd{+} and nothing is
+added: a step reading \texttt{+} is written into the program instead.
+The status bar shows the step number, which is the indication.
 
 \begin{tip}
-\fkey{PRGM} again leaves PEM and hands the keyboard back. If the
+\fcmd{PRGM} again leaves PEM and hands the keyboard back. If the
 display looks inert and there is a step number in the status bar, that
 is where you are; press it and carry on.
 \end{tip}
@@ -586,8 +586,8 @@ in seven steps, and \autoref{ch:programming} is the full reference.
 
 Two chapters are about bending the calculator to your habits rather
 than the other way round. \autoref{ch:assignment} covers USER mode and
-putting any function on any key, plus \texttt{MyMenu} --- the
-soft-menu you fill yourself, which is what most people reach for
+putting any function on any key, plus \menu{MyMenu}, the
+soft-menu you fill yourself, which is what most people use
 first. \autoref{ch:custom} is the wider tour: status-bar contents,
 long-press behaviour, display and regional conventions, and saving a
 bundle of settings you can restore later.

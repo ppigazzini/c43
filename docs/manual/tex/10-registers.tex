@@ -26,10 +26,10 @@ $X, Y, Z, T$ & 100, 101, 102, 103 & Stack levels 1--4 \\
 $A, B, C, D$ & 104, 105, 106, 107 & Stack levels 5--8 (with \flag{SSIZE8}) \\
 $L$          & 108                & Last $X$ \\
 $I, J$       & 109, 110           & Matrix row / column index \\
-$K$          & 111                & HP-42S style singular alpha register; \cmd{VARMNU} target for \cmd{MVAR} choice in solver; last \gkey{X.FN}~\cmd{FACTORS} result \\
+$K$          & 111                & HP-42S style singular alpha register; \cmd{VARMNU} target for \cmd{MVAR} choice in solver; last \gmenu{X.FN}~\cmd{FACTORS} result \\
 $M, N, P, Q, R, S$ & 211--216     & Distribution parameters (mean, df, prob., shape, rate, scale) \\
 $E, F$       & 217, 218           & General purpose \\
-$G, H$       & 219, 220           & Pre-K \gkey{X.FN}~\cmd{FACTORS} results \\
+$G, H$       & 219, 220           & Pre-K \gmenu{X.FN}~\cmd{FACTORS} results \\
 $O, U, V, W$ & 221--224           & General purpose \\
 \bottomrule
 \end{tabularx}
@@ -48,8 +48,8 @@ Store $42$ in \R{15}, then recall via indirection through $X$:
 indirection arrow; \texttt{X} as the indirect register; result is 42)
 \end{example}
 
-The \texttt{REGS} catalog (\gkey{$\uparrow$}) browses all registers
-and variables. Inside \texttt{REGS}, press \key{.} to switch between
+The \cmd{REGS} catalog (\gkey{$\uparrow$}) browses all registers
+and variables. Inside \cmd{REGS}, press \key{.} to switch between
 register and variable view, \key{R/S} to switch between contents and
 storage view, and the letter keys \key{A}--\key{Z} or any two-digit
 number to jump.
@@ -57,7 +57,7 @@ number to jump.
 \section{Default contents and the demo registers}
 
 A factory-fresh R47 (or one just \cmd{RESET}) ships with registers
-\R{10}--\R{38} pre-loaded with mathematically interesting values --- a
+\R{10}--\R{38} pre-loaded with mathematically interesting values: a
 sum-of-three-cubes equal to $3$, a sum equal to $42$, several large
 primes (Carol, Kynea, repunit, Woodall), $\pi$ to 100 decimals, the
 product of the first 100 primes, and the trace of a heart-shaped
@@ -75,7 +75,7 @@ return they are released. Local registers shadow the global numbered
 ones for the duration of the routine.
 
 \noindent{\footnotesize\textit{(Listing convention: text after
-\texttt{;} is annotation, not keystrokes ---
+\texttt{;} is annotation, not keystrokes,
 see \autoref{ch:programming}.)}}
 
 \begin{rpncode}
@@ -132,15 +132,15 @@ the \texttt{R47v0\_Flags\_p1} reference page for the
 unintuitive-but-consistent assignment). Manipulate them with:
 
 \begin{itemize}[nosep]
-\item \cmdi{SF}{SF\,n} -- set flag $n$;
-\item \cmdi{CF}{CF\,n} -- clear flag $n$;
-\item \cmdi{FF}{FF\,n} -- flip flag $n$;
-\item \cmdi{FS?}{FS?\,n}, \cmdi{FC?}{FC?\,n} -- test set/clear; obey the do-if-true
+\item \cmdi{SF}{SF\,n}: set flag $n$;
+\item \cmdi{CF}{CF\,n}: clear flag $n$;
+\item \cmdi{FF}{FF\,n}: flip flag $n$;
+\item \cmdi{FS?}{FS?\,n}, \cmdi{FC?}{FC?\,n}: test set/clear; obey the do-if-true
 rule (\autoref{sec:diftrue}).
 \end{itemize}
 
 \cmd{FLGS} (\gkey{$\downarrow$}) opens an interactive flag browser.
-\cmd{STATUS} (in the \cmd{INFO} menu) gives a one-screen overview of
+\cmd{STATUS} (in the \menu{INFO} menu) gives a one-screen overview of
 the most important named flags.
 
 \subsection{Flag categories}
@@ -159,9 +159,9 @@ The full list is in \autoref{ch:flagref}.
 
 \section{Variable naming rules}\label{sec:varnames}
 
-A name is one to seven glyphs. The first has to be a \emph{letter} ---
-Latin (accented forms included), Greek, or a sub- or superscript letter
---- never a digit. After the first glyph anything goes except the space
+A name is one to seven glyphs. The first has to be a \emph{letter}:
+Latin (accented forms included), Greek, or a sub- or superscript letter,
+never a digit. After the first glyph anything goes except the space
 and the operator characters \texttt{+ - * / : \^{} ( ) = ; | !},
 \texttt{$\times$} and \texttt{$\div$}. So digits and indices are free
 after the first position: \vr{a0}, \vr{\rpnfont a₀}, \vr{x²}, \vr{tmp}, \vr{maxIter}
@@ -177,10 +177,10 @@ Quoting is what separates a variable from a register, and it matters
 most for one-letter names. In a program, \cmd{STO} \texttt{‘E’} stores
 into the \emph{variable} \texttt{E} and leaves the lettered register
 \texttt{E} untouched; \cmd{STO} \texttt{E} stores into the register. At
-the keyboard the same split is the \fkey{$\alpha$} key: a bare letter
-keyed into the prompt is the register, while \fkey{$\alpha$} followed by
+the keyboard the same split is the \fcmd{$\alpha$} key: a bare letter
+keyed into the prompt is the register, while \fcmd{$\alpha$} followed by
 the letters and \key{ENTER} names a variable (\autoref{sec:tam}). Both
-cases are true of upper and lower case alike --- \texttt{a} keyed
+cases are true of upper and lower case alike: \texttt{a} keyed
 straight into the prompt is register \texttt{A}.
 \end{note}
 
@@ -201,13 +201,13 @@ the integration accuracy, and on \vr{$\downarrow$Lim} the lower limit.
 \paragraph{Lettered registers.} \texttt{A}--\texttt{Z} are registers,
 not variables, and four to eight of them are the stack
 (\autoref{sec:ssize}). A variable named \texttt{A} is legal and distinct
-from register \texttt{A}, but every reader --- and you, six months on
---- will misread it. Avoid single letters for anything you mean to keep.
+from register \texttt{A}, but every reader (and you, six months on)
+will misread it. Avoid single letters for anything you mean to keep.
 
 \paragraph{Statistics and distributions.} The curve-fit coefficients
 \autoref{ch:stats} writes as $a_0$, $a_1$, $a_2$ are notation, not
 variables: the fit returns them on the stack and reserves no name. The distribution parameters are
-the other way round --- \menu{PROB} reads them from the \emph{lettered
+the other way round: \menu{PROB} reads them from the \emph{lettered
 registers} \texttt{M}, \texttt{N}, \texttt{P}, \texttt{Q}, \texttt{R},
 \texttt{S} (Table~\ref{tab:letteredregs}), so those registers are spoken
 for while the names are not.
@@ -219,8 +219,8 @@ mean something else, and the list is short:
 
 \begin{itemize}[leftmargin=*,nosep]
 \item \texttt{π} is the constant $\pi$.
-\item \texttt{i} and \texttt{j} --- and the operator forms
-\cmd{ⅈ}, \cmd{ⅉ} --- are the imaginary unit.
+\item \texttt{i} and \texttt{j} (and the operator forms
+\cmd{ⅈ}, \cmd{ⅉ}) are the imaginary unit.
 \item Every \emph{other} constant needs a \texttt{\#} prefix:
 \texttt{\#c} is the speed of light, \texttt{\#e} the elementary charge,
 \texttt{\#G}, \texttt{\#R} and the rest likewise
@@ -245,9 +245,9 @@ share a name with \emph{any} built-in function, menu, constant, reserved
 variable or system flag, and constants inside equations were spelled
 without the \texttt{\#}. Both rules were relaxed together, and old
 formulas are migrated on load by inserting the \texttt{\#}. Advice
-written against the older firmware --- including earlier editions of
+written against the older firmware (including earlier editions of
 this manual, which warned off \texttt{a}, \texttt{c}, \texttt{e} and
-\texttt{k} --- no longer applies. Only \emph{menu} names must still be
+\texttt{k}) no longer applies. Only \emph{menu} names must still be
 unique.
 \end{note}
 
@@ -261,7 +261,7 @@ The C47 wiki recommends:
 \item Camel-case for long-lived program variables: \vr{maxIter},
 \vr{lastResult}.
 \item All-caps prefix for global state: \cmd{CFG}, \cmd{LOG}.
-\item Reserved symbols (\cmdmenu{$\Sigma$}, \cmdmenu{$\Delta$}, etc.) for
+\item Reserved symbols (\mcmd{$\Sigma$}, \mcmd{$\Delta$}, etc.) for
 mathematical state.
 \end{itemize}
 
@@ -290,7 +290,7 @@ no demo content; \cmd{LOADST} that one when you start a session, then
 
 \section{The \menu{CLR} menu}
 
-\cmd{CLR} groups the various \enquote{clear} verbs:
+\menu{CLR} groups the various \enquote{clear} verbs:
 
 \begin{tabularx}{\textwidth}{lX}
 \toprule
@@ -316,13 +316,13 @@ no demo content; \cmd{LOADST} that one when you start a session, then
 \cmd{DELETE} groups the per-item delete verbs (more surgical than
 \cmd{CL\dots all}). Names below are the catalog spellings;
 \cmd{DELPALL} is the one member of the family whose softkey is
-labelled differently --- the display shows \cmdmenu{DELPall}:
+labelled differently: the display shows \mcmd{DELPall}:
 
 \begin{tabularx}{\textwidth}{lX}
 \toprule
 \textbf{Cmd} & \textbf{Effect} \\
 \midrule
-\cmd{DELITM}  & delete an item by name (program, variable, or menu --- a sub-menu lets you choose the category) \\
+\cmd{DELITM}  & delete an item by name (program, variable, or menu: a sub-menu lets you choose the category) \\
 \cmd{DELP}    & delete a single program \\
 \cmd{DELPALL} & delete all programs \\
 \cmd{DELall}  & delete \emph{everything} the user has created (asks twice) \\
