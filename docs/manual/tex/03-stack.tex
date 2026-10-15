@@ -93,17 +93,17 @@ keystrokes against the algebraic seventy-five, close enough that
 keystroke count is not the argument.
 
 \begin{note}
-The honest cost of RPN here is the first line of that paragraph:
+The best way to work in RPN is to
 \emph{work outwards from the innermost group}. You have to read the
-formula and decide where to start, which the algebraic machine did not
-ask of you. Key it in the obvious left-to-right order instead
+formula and decide where to start, which an algebraic machine does not
+require. Key it in the obvious left-to-right order instead
 (\texttt{5 1 .2 350 661.5 ÷ 2 $y^x$ × +\,\dots}), and it still works,
-but it holds five numbers at once, so it needs the eight-level stack
-this machine has by default and would not fit a classical four-level
-HP at all. The order above never holds more than three.
+but it needs five numbers simultaneously on the stack. It therefore needs the eight-level stack
+which the R47 by default has and would not fit a classical four-level
+HP. When you work from the inside, the above example requires only three.
 
 That is the trade-off: RPN removes the parentheses and
-the precedence traps, and asks you to think about order instead,
+the precedence traps, but needs you to consider entry order
 unless you have the deeper stack, which removes that too
 (\autoref{sec:ssize}).
 \end{note}
@@ -308,7 +308,7 @@ therefore overwrites the stack. The same is true one level down and at
 any stack size: \regs{X, Y, Z, T} are themselves the lettered registers
 \X--\T, so \cmd{STO}~\texttt{Y} and \cmd{RCL}~\texttt{Z} address the
 stack directly, harder to use than \regs{A}--\regs{D}, but occasionally just
-what a program wants. Of the remaining letters, \regs{I, J, K} are the
+what a program needs. Of the remaining letters, \regs{I, J, K} are the
 matrix registers and \regs{M, N, P, Q, R, S} the statistical ones, which
 leaves \regs{E, F, G, H, O, U, V, W} as storage that nothing else claims.
 See \autoref{ch:registers}.
@@ -345,7 +345,7 @@ decade.
 \begin{tip}
 You can switch back and forth at will: \cmd{SSIZE8} (or its setting
 form \flag{SSIZE8}) toggles. Switching does not touch what \regs{A}--\regs{D}
-hold; it changes who may write to them. At \flag{SSIZE4} they are
+hold; it changes whether or not the stack writes to them. At \flag{SSIZE4} they are
 ordinary lettered registers and keep their contents until you store
 something else there. At \flag{SSIZE8} they are the top of the stack,
 so the next roll or lift will overwrite them. The visible stack is
@@ -354,8 +354,8 @@ unaffected either way.
 
 \section{eRPN versus classical RPN}\label{sec:erpn}
 
-The \flag{eRPN} flag changes only one thing: what \pcmd{ENTER} does in
-\emph{numeric input mode (NIM)}.
+The \flag{eRPN} flag changes only one thing: what \pcmd{ENTER} does when
+\emph{numeric input mode (NIM)} closes.
 
 \begin{itemize}[nosep]
 \item \flag{eRPN} \texttt{SET}: \pcmd{ENTER} pushes the input buffer
@@ -383,7 +383,7 @@ With \flag{eRPN} \texttt{SET} (eRPN):
 empty/zero, so $0 \times 4$).
 \end{example}
 
-\subsection{When does the difference bite?}
+\subsection{When does the difference matter?}
 
 The eRPN/classical distinction matters in exactly one situation:
 typing a single number, pressing \pcmd{ENTER} \emph{without} typing a
@@ -430,6 +430,9 @@ internal book-keeping flag, but you may see it explicitly in
 programs that manage the stack carefully (e.g. \enquote{after \cmd{ENTER}
 clear \flag{ASLIFT}} so that the very next number replaces \X\
 rather than lifting).
+
+The simulator currently shows the status of the \flag{ASLIFT} flag in the battery
+status indicator position.
 
 \section{Roll, swap, and other rearrangements}
 
@@ -548,10 +551,8 @@ written in a program lift the stack}; \emph{stack operations like
 \cmd{ENTER}, \cmd{CLX}, \cmd{R\downarrow} are stack-neutral or
 explicitly drop}.
 
-The flag \flag{ASLIFT} is the master switch and is internally managed.
-You should not normally have to set or clear it yourself; if you do,
-take note that programs that rely on classical stack-lift semantics
-will break under \flag{eRPN}.
+The flag \flag{ASLIFT} is internally managed.
+You can read the flag but you cannot set or clear it yourself.
 
 \subsection{Stack queries}
 
@@ -650,17 +651,18 @@ verbs:
 \toprule
 \textbf{Cmd} & \textbf{Effect} \\
 \midrule
-\cmdi{NDROP}{NDROP\,n}   & drop the top $n$ stack levels \\
-\cmdi{NDUP}{NDUP\,n}    & duplicate the top $n$ stack levels \\
-\cmdi{NSWAP}{NSWAP\,n}   & swap the top $n$ levels with the next $n$ \\
-\cmd{3DROP}      & shorthand for \cmdi{NDROP}{NDROP\,3} \\
-\cmd{3DUP}       & shorthand for \cmdi{NDUP}{NDUP\,3} \\
-\cmd{3SWAP}      & swap the top 3 with the next 3 \\
-\cmd{4SWAP}      & swap the top 4 with the next 4 (8-stack only) \\
+\cmdi{NDROP}{NDROP\,n}   & drop the bottom $n$ stack levels \\
+\cmdi{NDUP}{NDUP\,n}    & duplicate the bottom $n$ stack levels \\
+\cmdi{NSWAP}{NSWAP\,n}   & swap the bottom $n$ levels with the next $n$ \\
+\cmd{3DROP}      & shorthand for \cmdi{NDROP}{NDROP\,3} (useful to drop a complete XFN triplet)\\
+\cmd{3DUP}       & shorthand for \cmdi{NDUP}{NDUP\,3} (useful to duplicate a complete XFN triplet)\\
+\cmd{3SWAP}      & swap the bottom 3 with the next 3 \\
+\cmd{4SWAP}      & swap the bottom 4 with the next 4 \\
 \cmd{3RCL}       & recall a triplet from named storage as \regs{X, Y, Z} \\
-\cmd{3STO}       & store \regs{X, Y, Z} as a triplet \\
+\cmd{3STO}       & store a\regs{X, Y, Z} as a triplet \\
 \bottomrule
 \end{tabularx}
 
 These are particularly useful with the \enquote{virtual triplet} fused
 multiply--add and with 3D vector packing/unpacking.
+\cmd{4SWAP} is brilliant to swap out your complete 4-level stack and return it later.
