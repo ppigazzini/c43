@@ -8,7 +8,7 @@ R47 has \emph{two} parallel fraction modes:
 \item[\flag{FRACT}] Rational fractions with a maximum denominator
 \mcmd{DMX\tamsub}\mviaf{\fmenu{DISP}}{F4}, (default
 \mcmdi{DMX\tamsub}{DMX\tamsub[64]}; range 2--9999, with
-\keys{0} meaning \keys{32500}). When \flag{DENFIX} is \emph{set}, the
+\keysIn{0} meaning \keysIn{32500}). When \flag{DENFIX} is \emph{set}, the
 denominator is exactly \mcmd{DMX\tamsub}; when \flag{DENANY} is \emph{set}, it can
 be any integer up to \mcmd{DMX\tamsub}; with both \emph{clear}, the denominator is
 an integer divisor of \mcmd{DMX\tamsub}. The status-bar annunciator shows
@@ -34,7 +34,7 @@ of stops controlled by \flag{FRCYC}.
 
 \section{Reading a fraction display}
 
-When the display shows \shows{> 3/32} after entering \keys{0.1} and
+When the display shows \shows{> 3/32} after entering \keysIn{0.1} and
 toggling fractions on with \mcmdi{DMX\tamsub}{DMX\tamsub[64]}, the leading \shows{>}
 means: the actual stack value is \emph{greater than} the displayed
 fraction. Because \shows{3/32} = 0.09375 is the closest match to \shows{0.1} that
@@ -46,17 +46,17 @@ If \flag{FRCSRN} is \emph{set}, the prefix shows the register
 between the displayed fraction and the actual value, which is
 invaluable when chasing approximation drift.
 
-Set \mcmdi{DMX\tamsub}{DMX\tamsub[100]} (\fmenu{DISP} \mcmd{DMX\tamsub} \keys{100}) and
+Set \mcmdi{DMX\tamsub}{DMX\tamsub[100]} (\fmenu{DISP} \mcmd{DMX\tamsub} \keysIn{100}) and
 \shows{0.1} becomes the exact \shows{1/10}, with no inequality marker.
 
 \section{Setting the maximum denominator}
 
 \mcmd{DMX\tamsub} defaults to \mcmdi{DMX\tamsub}{DMX\tamsub[64]}. That is the firmware's own default and not
 an HP inheritance: the HP-15C, sometimes named as its source, has no
-fraction mode at all. What earns \keys{64} its place is that it is a power of
+fraction mode at all. What earns \keysIn{64} its place is that it is a power of
 two, which is exactly what the default flag combination wants: with
 \flag{DENFIX} and \flag{DENANY} both \emph{clear} the denominator has to
-divide \mcmd{DMX\tamsub}, so \keys{64} offers halves, quarters, eighths and so on
+divide \mcmd{DMX\tamsub}, so \keysIn{64} offers halves, quarters, eighths and so on
 down to sixty-fourths, and nothing else: the subdivisions of an inch
 rule. For specific applications:
 
@@ -66,7 +66,7 @@ rule. For specific applications:
 \item Music intervals (rational fractions of an octave):
 \mcmdi{DMX\tamsub}{DMX\tamsub[1200]} (matches the cents subdivision).
 \item Random rational approximations: \mcmdi{DMX\tamsub}{DMX\tamsub[9999]} for the
-finest, or \mcmdi{DMX\tamsub}{DMX\tamsub[max]} for the maximum (\keys{32\,500}).
+finest, or \mcmdi{DMX\tamsub}{DMX\tamsub[max]} for the maximum (\keysIn{32\,500}).
 \end{itemize}
 
 \mcmd{DMX\tamsub} shows the current value and sets it, \mcmd{DMX\#} gets it.
@@ -97,24 +97,24 @@ set   & set   & Forbidden; the firmware enforces the mutual exclusion. \\
 Three input forms work, all in NIM:
 
 \begin{itemize}[leftmargin=*]
-\item \keys{a.b.c ENTER}: mixed fraction \shows{a + b/c}.
-Example: \keys{1.3.8 ENTER} stores \shows{1\,^3/_8\,=\,^{11}/_8}.
-\item \keys{b..c ENTER}: improper fraction \shows{b/c}.
-Example: \keys{13..16 ENTER} stores \shows{^{13}/_{16}}.
-\item \keys{a.bcd{\dots} ENTER}: ordinary decimal, then \gcmd{a b/c}
+\item \keysIn{a.b.c ENTER}: mixed fraction \shows{a + b/c}.
+Example: \keysIn{1.3.8 ENTER} stores \shows{1\,^3/_8\,=\,^{11}/_8}.
+\item \keysIn{b..c ENTER}: improper fraction \shows{b/c}.
+Example: \keysIn{13..16 ENTER} stores \shows{^{13}/_{16}}.
+\item \keysIn{a.bcd{\dots} ENTER}: ordinary decimal, then \gcmd{a b/c}
 to convert.
 \end{itemize}
 
 These input forms are available regardless of the current display mode,
 but entering them \emph{will} enable \flag{FRACT} automatically.
-The underlying value stored is the exact rational (e.g.\ \keys{3..16}
+The underlying value stored is the exact rational (e.g.\ \keysIn{3..16}
 stores \shows{^3/_{16} = 0.1875} exactly).
 
 \begin{example}
 Add \shows{0.8125} and \shows{^3/_{16}}:
-\keys{0.8125 ENTER 3..16 +}.
+\keysIn{0.8125 ENTER 3..16 +}.
 The result is \shows{1.0} (because $0.8125 + 0.1875 = 1$).
-Note that the \keys{3..16} entry enables \flag{FRACT}, so the
+Note that the \keysIn{3..16} entry enables \flag{FRACT}, so the
 display shows \shows{1 ^0/_1} rather than \shows{1.}.
 \end{example}
 
@@ -175,7 +175,7 @@ That then tells us that this is not as costly a tradeoff as it may
 appear, since you always have the option to \emph{disengage} USER
 mode to regain access to the key's stock operation.  Or, in the
 case of the R47 reciprocation example, the taken-over key's effect
-may be regained via \keys{1\,$x${\swap}$y$\,$\div$} without
+may be regained via \keysIn{1\,$x${\swap}$y$\,$\div$} without
 leaving USER mode at all.
 
 \section{Example: irrational fractions}
@@ -184,7 +184,7 @@ Set \mcmdi{DMX\tamsub}{DMX\tamsub[25]}, \flag{IRFRAC} on, \mcmdi{ADM\tamsub}{ADM
 
 \begin{example}
 \noindent
-\keys{0.24 \key{ENTER} \fcmd{\pi} \key{$\times$}}\quad gives the decimal
+\keysIn{0.24 \key{ENTER} \fcmd{\pi} \key{$\times$}}\quad gives the decimal
 \shows{0.7539\dots} in \X. The display, with irrational fractions on,
 reads:
 
@@ -194,7 +194,7 @@ reads:
 
 \noindent because $0.24 = 6/25$, so the product is $6\pi/25$.
 
-\medskip\noindent Now \keys{2 \key{$\sqrt{x}$} 2 \key{$\div$}}:
+\medskip\noindent Now \keysIn{2 \key{$\sqrt{x}$} 2 \key{$\div$}}:
 
 \begin{quote}\ttfamily
 \shows{\sqrt{2}/2}
