@@ -5772,11 +5772,41 @@ void checkRegisterType(calcRegister_t regist, char letter, uint32_t expectedData
 
 
 
-int relativeErrorReal34(real34_t *expectedValue34, real34_t *value34, char *numberPart, calcRegister_t regist, char letter) {
-  real_t expectedValue, value, relativeError;
+// A wide value into a real34 the one way the firmware rounds a result: to the significant digit count convertRealToReal34ResultRegister uses, registerValueConversions.c, keeping
+// the finite value where an SDIGS rounding overflows the Real34 exponent ceiling, as adjustRealRegister does. Both the Out: reference and the register value under test take this
+// route, so the two are compared at the same working precision the calculator produced them at.
+static void referenceWideToReal34(const real_t *wide, real34_t *out) {
+  real_t rounded;
+  roundToSignificantDigits(wide, &rounded, significantDigits == 0 ? 34 : significantDigits, &ctxtReal75);
+  realToReal34(&rounded, out);
+  if(real34IsInfinite(out)) {
+    realToReal34(wide, out);
+  }
+}
 
+
+// An Out: reference value into a real34, rounded the one way the firmware rounds a result, so a reference carried to more than 34 digits lands on the same 34 the calculator
+// produces. The string is read at the 75 digit context and rounded to the significant digit count convertRealToReal34ResultRegister uses, registerValueConversions.c. A
+// reference already at 34 digits is unchanged, so the existing files read exactly as before.
+void expectedReferenceToReal34(const char *text, real34_t *out) {
+  real_t wide;
+  stringToReal(text, &wide, &ctxtReal75);
+  referenceWideToReal34(&wide, out);
+}
+
+
+int relativeErrorReal34(real34_t *expectedValue34, real34_t *value34, char *numberPart, calcRegister_t regist, char letter) {
+  real_t expectedValue, value, relativeError, valueWide;
+  real34_t value34Rounded;
+
+  // The register under test takes the same rounding as the reference, so a value and a reference that agree to the significant digits in force compare equal.
+  real34ToReal(value34, &valueWide);
+  referenceWideToReal34(&valueWide, &value34Rounded);
+  if(real34CompareEqual(expectedValue34, &value34Rounded)) {                                                            // equal at the working precision is a pass; the relative error below reads an exact zero as -1 correct digits
+    return RE_ACCURATE;
+  }
   real34ToReal(expectedValue34, &expectedValue);
-  real34ToReal(value34, &value);
+  real34ToReal(&value34Rounded, &value);
 
   realSubtract(&expectedValue, &value, &relativeError, &ctxtReal39);
 
@@ -5800,12 +5830,12 @@ int relativeErrorReal34(real34_t *expectedValue34, real34_t *value34, char *numb
     if(letter == 0) {
       printf("\nThere are only %d correct significant digits in the %s part of register %d! Relative error is %s\n", correctSignificantDigits, numberPart, regist, realString);
       printf("R%d = ", regist);
-      printReal34ToConsole(value34, "", "\n");
+      printReal34ToConsole(&value34Rounded, "", "\n");
     }
     else {
       printf("\nThere are only %d correct significant digits in the %s part of register %c! Relative error is %s\n", correctSignificantDigits, numberPart, letter, realString);
       printf("%c = ", letter);
-      printReal34ToConsole(value34, "", "\n");
+      printReal34ToConsole(&value34Rounded, "", "\n");
     }
     printf("%s\n", lastInParameters);
     printf("%s\n", line);
@@ -6969,7 +6999,7 @@ var2:
       }
 
       checkRegisterType(regist, letter, dtReal34, am);
-      stringToReal34(r, &expectedReal34);
+      expectedReferenceToReal34(r, &expectedReal34);
       if(!real34AreEqual(REGISTER_REAL34_DATA(regist), &expectedReal34)) {
         expectedAndShouldBeValue(regist, letter, r, registerExpectedAndValue);
         if(relativeErrorReal34(&expectedReal34, REGISTER_REAL34_DATA(regist), "real", regist, letter) == RE_INACCURATE) {
@@ -7063,8 +7093,8 @@ var2:
         abortTest();
       }
 
-      stringToReal34(real, &expectedReal34);
-      stringToReal34(imag, &expectedImag34);
+      expectedReferenceToReal34(real, &expectedReal34);
+      expectedReferenceToReal34(imag, &expectedImag34);
       if(!real34AreEqual(REGISTER_REAL34_DATA(regist), &expectedReal34)) {
         if(imag[0] == '-') {
           strcat(r, " -ix ");

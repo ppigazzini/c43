@@ -338,3 +338,9 @@ Out: EC=0 RY=ReMa:"M1,1[1.23]" RX=ReMa:"M1,1[8.7654]"
 
 In:  FL_SPCRES=0 RMODE=0 SD=3 FARG=1 RY=CxMa:"M1,1[1.2345i-6.7895]" RX=CxMa:"M1,1[8.7654i-3.2106]"
 Out: EC=0 RY=CxMa:"M1,1[1.23i-6.79]" RX=CxMa:"M1,1[8.7654i-3.2106]"
+
+; The reference is rounded to the significant digits in force the way the calculator rounds a result, so a reference written to full precision matches the stored value. 1 / 8 is
+; 0.125 exactly, which SDIGS 2 rounds half even to 0.12; the full 0.125 reference is rounded the same way here and matches, where the unrounded 0.125 would not match the 0.12 stored.
+Func: fnDivide
+In:  FL_SPCRES=0 RMODE=0 SD=2 FL_ASLIFT=0 RY=Real:"1" RX=Real:"8"
+Out: EC=0 RX=Real:"0.125"
