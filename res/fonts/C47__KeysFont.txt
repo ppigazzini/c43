@@ -1,5 +1,9 @@
 C47__KeysFont change log:
 
+3. Docs(manual): The 2 new fonts "cleaned"
+- Ensured integer coordinates and appropriate extremas
+- No new glyphs
+
 2. Docs(manual): Use the new fonts for rendering the keys and softmenus:
 - Added small letter n from LMSans10-Regular via C47__ManualFont
 
