@@ -60,6 +60,7 @@ Exit codes:
 from __future__ import annotations
 
 import argparse
+import importlib.util
 import csv
 import re
 import sys
@@ -165,6 +166,24 @@ _ALIAS = {
     "⏻":        "OFF",  # the R47 bezel prints the power symbol, the item is OFF
 }
 
+# The shorthand macros of c47glyphs.sty, `\\swap` for ⇄ or `\\power` for ⏻,
+# read from the style itself so a new one needs no change here. The name
+# checker takes them the same way; see glyph_shorthands there.
+_CHECK_COMMANDS = Path(__file__).resolve().parent / "refdb47-check-commands.py"
+
+
+def _load_shorthands() -> dict[str, str]:
+    spec = importlib.util.spec_from_file_location("refdb47_check_commands", _CHECK_COMMANDS)
+    if spec is None or spec.loader is None:
+        return {}
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod._SHORTHANDS
+
+
+_SHORTHANDS = _load_shorthands()
+_SHORTHAND_RE = re.compile(r"\{?\\([A-Za-z]+)(?![A-Za-z])\}?")
+
 _SUP_RE = re.compile(r"\^\{?([x2y])\}?")
 _TEX_RE = re.compile("|".join(re.escape(k) for k in
                               sorted(_TEX_TO_LEGEND, key=len, reverse=True))
@@ -184,6 +203,8 @@ _SUBSUN_RE = re.compile(r"_\{?\\odot\}?")
 
 def normalise(arg: str) -> str:
     """Rewrite a TeX-typeset legend into the spelling refdb47 uses."""
+    arg = _SHORTHAND_RE.sub(
+        lambda m: _SHORTHANDS.get(m.group(1), m.group(0)), arg)
     arg = _SUBSUN_RE.sub("⊚", arg)
     arg = _BM_RE.sub(lambda m: m.group(1), arg)
     arg = _SUP_RE.sub(lambda m: _SUPERSCRIPT[m.group(1)], arg)
@@ -192,10 +213,11 @@ def normalise(arg: str) -> str:
     return _ALIAS.get(arg, arg)
 
 
-# `F1`..`F6` are softkey positions, not keyboard items. All three macros
+# `F1`..`F6` are softkey positions, not keyboard items, and `Fn` is any one
+# of them. All three macros
 # take them -- `\fkey{F3}` is the f-shifted row of the open menu -- and
 # refdb47's keyboard table does not model them.
-_SOFTKEY_RE = re.compile(r"^F[1-6]$")
+_SOFTKEY_RE = re.compile(r"^F[1-6n]$")
 
 
 def legends(kbd_tsv: Path) -> dict[tuple[str, str], set[str]]:

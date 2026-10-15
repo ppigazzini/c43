@@ -823,6 +823,43 @@ def _kl_macros(sty: Path, fonts: Path) -> dict[str, str]:
 _KL_MACROS = _kl_macros(_KEYS_STY, _FONTS_TSV)
 _KL_RE = re.compile(r"\\(kl[A-Za-z]+)(?:\{\})?")
 
+_GLYPHS_STY = Path(__file__).resolve().parents[2] / "styles" / "c47glyphs.sty"
+
+
+def glyph_shorthands(sty: Path, fonts: Path) -> dict[str, str]:
+    """The shorthand macros of c47glyphs.sty as name -> the exported spelling.
+
+    `\\swap` is ⇄, `\\ii` is ⅈ in text, `\\X` is the register name X: a
+    macro whose body is plain text, `\\unicodeOrMath{text}{maths}` or
+    `\\regs{name}`. Anything else is not a shorthand and is left alone.
+    The text goes through the same export spelling as the \\kl macros, so
+    `\\squared`, U+2162 in the calculator font, is the ² refdb47 exports."""
+    export: dict[str, str] = {}
+    if fonts.exists():
+        with fonts.open(encoding="utf-8", newline="") as f:
+            for row in csv.DictReader(
+                    (ln for ln in f if not ln.startswith("#")), delimiter="\t"):
+                hx, glyph = row["bytes_hex"], row["rejig_canonical"] or row["utf8"]
+                if len(hx) == 4 and glyph:
+                    raw = chr(((int(hx[:2], 16) & 0x7F) << 8) | int(hx[2:], 16))
+                    if raw != glyph:
+                        export[raw] = glyph
+    out: dict[str, str] = {}
+    if sty.exists():
+        for m in re.finditer(r"\\newcommand\{\\([A-Za-z]+)\}\{(.*)\}\s*$",
+                             sty.read_text(encoding="utf-8"), re.MULTILINE):
+            body = m.group(2)
+            text = re.fullmatch(r"\\unicodeOrMath\{([^{}]*)\}\{.*\}", body) \
+                or re.fullmatch(r"\\regs\{([^{}]*)\}", body)
+            body = text.group(1) if text else body
+            if body and "\\" not in body and "{" not in body and "#" not in body:
+                out[m.group(1)] = "".join(export.get(c, c) for c in body)
+    return out
+
+
+_SHORTHANDS = glyph_shorthands(_GLYPHS_STY, _FONTS_TSV)
+_SHORTHAND_RE = re.compile(r"\\([A-Za-z]+)(?![A-Za-z])")
+
 
 def canonicalise(arg: str) -> tuple[str, bool]:
     """Return ``(canonical_form, fully_resolved)``.
@@ -835,6 +872,8 @@ def canonicalise(arg: str) -> tuple[str, bool]:
     # The \\kl... key-label macros of c47keys.sty stand for calculator
     # glyphs, \\klVECIII for v̅₃; a note writes a name with them.
     arg = _KL_RE.sub(lambda m: _KL_MACROS.get(m.group(1), m.group(0)), arg)
+    # The shorthands of c47glyphs.sty, \\jj for ⅉ in CPX\\jj, likewise.
+    arg = _SHORTHAND_RE.sub(lambda m: _SHORTHANDS.get(m.group(1), m.group(0)), arg)
     # Split on $...$ math chunks, canonicalise each chunk, join.
     parts = re.split(r"\$([^$]*)\$", arg)
     out: list[str] = []
