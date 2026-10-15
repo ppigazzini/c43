@@ -1,5 +1,10 @@
 C47__ManualFont change log:
 
+11. \menuArrows, \catArrows
+- Added 4 glyphs not existing in C47__StandardFont
+  - small black up (U+25b4) and down (U+25be) triangles, for the menus arrow navigation
+  - small white up (U+25b5) and down (U+25bf) triangles, for the catalogs arrow navigation
+
 10. \mflag, \cb, \rb, \cbflag, \rbflag, \rbcmd
 - Added 2 "invented" glyphs, built by hand
   - undefined check box (U+2680)
