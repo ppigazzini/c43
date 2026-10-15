@@ -194,6 +194,7 @@
 \newcommand{\lsub}[1]{{\raisebox{-0.25ex}{\textscale{0.75}{#1}}}}
 \newcommand{\lsup}[1]{{\raisebox{0.6ex}{\textscale{0.75}{#1}}}}
 \newcommand{\tamsub}[1][\textit{n}]{\lsub{#1}}
+\newcommand{\scmd}[2][\textit{n}]{\mcmdi{#2\tamsub}{#2\tamsub[#1]}}
 
 \def\glyphs@tamcb@c{\,☐}
 \def\glyphs@tamcb@s{\,☒}
@@ -211,6 +212,10 @@
   \fi}
 \newcommand{\rbflag}[2][c]{\mflag{#2\rb[#1]}}
 \newcommand{\rbcmd}[2][c]{\mcmdi{#2}{#2\rb[#1]}}
+\newcommand{\srbcmd}[2][]{%
+  \if\relax\detokenize{#1}\relax{\mcmdi{#2}{#2\rb[c]}}%
+  \else{\mcmdi{#2}{#2\tamsub[#1]\rb[s]}}%
+  \fi}
 
 % Easier special characters
 \newcommand{\swap}{⇄}

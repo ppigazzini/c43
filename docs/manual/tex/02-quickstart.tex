@@ -240,9 +240,9 @@ are the lower four of eight (\autoref{sec:ssize}).}
 \label{fig:display}
 \end{figure}
 
-You can ask the display to show fewer stack lines via \cmdi{dSTACK}{dSTACK\,n}
-($n=1,2,3,4$). The choice is purely cosmetic: registers \T\ and above
-still exist, just out of view. With \flag{SSIZE8} you have eight
+You can ask the display to show fewer stack lines via \scmd{dSTACK}
+(\keysIn{\tamsub=1,2,3,4}). The choice is purely cosmetic: registers \T\ and above
+still exist, just out of view. With \cbflag[s]{SSIZE8} you have eight
 registers; only the bottom four can ever be on screen, the rest are
 seen via \cmd{REGS} or by rolling them down.
 
