@@ -44,7 +44,7 @@ Store $42$ in \R{15}, then recall via indirection through $X$:
 
 \noindent\texttt{42 STO 15}\quad (direct store)\\
 \texttt{15 ENTER}\quad (put 15 on the stack)\\
-\texttt{RCL F1 $\to$ X}\quad (the soft-menu shows \enquote{$\to$} as the
+\texttt{RCL F1 $\to$ X}\quad (the soft menu shows \enquote{$\to$} as the
 indirection arrow; \texttt{X} as the indirect register; result is 42)
 \end{example}
 
@@ -92,7 +92,10 @@ LBL ‘mySub’ \\
 The argument to \cmd{LocR} is the count of local \emph{registers}
 needed; the local flag pool is always 32. Programs that need more
 locals can call \cmd{LocR} with a larger count, up to register
-\texttt{R.98}.
+\texttt{R.98}. \cmd{LocR\#} (in the \menu{INFO} menu) returns the number
+of local registers currently allocated. A running \cmd{FOR} allocates
+two more, for its end value and its step, so the count is two higher
+for each \cmd{FOR} that is running (\autoref{ch:programming}).
 
 \section{Storage variants of \cmd{STO} and \cmd{RCL}}
 
@@ -269,8 +272,12 @@ These are stylistic only; the firmware does not enforce them.
 
 \section{Memory housekeeping}
 
-\cmd{MEM\#} (in the \menu{INFO} menu) reports free RAM. To maximise
-free RAM:
+\cmd{MEM\#} (in the \menu{INFO} menu) reports free RAM. Two more
+getters are on the f row of the same menu: \cmd{BATT\#} returns the
+battery voltage in volts: the current reading in $Y$, and in $X$ the
+value the battery gauge shows, which follows a falling voltage at once
+and a rising one slowly. \cmd{STATE\#} returns the name of the last
+loaded state file as a string. To maximise free RAM:
 
 \begin{enumerate}[nosep]
 \item Remove \texttt{testPgms.bin} from the flash drive (or

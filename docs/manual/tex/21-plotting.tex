@@ -81,7 +81,7 @@ Inside a plot:
 \toprule
 \textbf{Key} & \textbf{Effect} \\
 \midrule
-\key{$\uparrow$}, \key{$\downarrow$} & page through the \menu{PLFUNC} soft-menu \\
+\key{$\uparrow$}, \key{$\downarrow$} & page through the \menu{PLFUNC} soft menu \\
 \cmd{-ZOOM}, \cmd{+ZOOM}       & zoom in / out (page~1, g-shift) \\
 \cmd{POINT}                       & inspect a specific $(x,y)$ on the curve \\
 \cmd{CENTRL}                      & re-centre the window \\
@@ -94,7 +94,7 @@ Inside a plot:
 \end{tabularx}
 
 There is no panning by arrow key. The R47 has no right-arrow key, and
-\key{$\uparrow$} / \key{$\downarrow$} page the soft-menu while a plot is
+\key{$\uparrow$} / \key{$\downarrow$} page the soft menu while a plot is
 up, because \menu{PLFUNC} is long enough to scroll. Move the view by
 setting its bounds instead: \mmenuat{PLFUNC}{F1} and \mmenuat{PLFUNC}{F2}
 take the lower and upper $x$, and the \menu{Graphs} sub-menu
@@ -236,6 +236,7 @@ down), \cmd{X:Y=1}, \cmd{PLTRST} (reset zoom/pan/aspect, do
 \cmd{SNAP} (screenshot, also reachable via long-press \key{EXIT}
 or \fkey{} \key{CHS}), \cmd{CXPLT} (plot the complex result of a
 function onto $\Re$/$\Im$ axes, see App Note 011a),
+\cmd{IMPLT} (plot the imaginary part in place of the real part),
 \cmd{LISTXY} (dump the coordinate list; likely to be removed in
 future firmware), \cmd{X.AXIS}, \cmd{Y.AXIS}.
 \item[Page 3] \cmd{LINE}, \cmd{BOX}, \cmd{CROSS}, \cmd{PLUS}:
@@ -262,6 +263,12 @@ $\langle\Re f, \Im f\rangle$ pairs as points on the complex plane.
 For $f(\theta) = \mathrm{e}^{\mathrm{i}\theta}$ between $\theta = 0$
 and $\theta = 2\pi$, the result is the unit circle (after
 \cmd{X:Y=1} for a square aspect ratio).
+
+\cmd{IMPLT}, next to \cmd{CXPLT} in the menu, keeps the swept variable
+on the $x$-axis and plots the imaginary part against it instead of the
+real part. A real result is plotted as zero. \cmd{CXPLT} and
+\cmd{IMPLT} are mutually exclusive: setting one clears the other. Both
+also apply to a program plotted with \cmd{PGMPLT}.
 
 \section{Plotting an arbitrary STAT-fed graph}
 

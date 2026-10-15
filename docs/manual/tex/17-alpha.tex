@@ -54,7 +54,7 @@ $\nabla$, $\in$, $\notin$, $\subseteq$, $\cup$, $\cap$, etc.).
 \item Arrows in eight directions.
 \item Subscript and superscript digits.
 \item Roman numerals.
-\item Enclosed letters (the rivetted-button look in user menus).
+\item Enclosed letters (the rivetted-key look in user menus).
 \item Black-letter mathematical sets ($\mathbb{C}$, $\mathbb{R}$,
 $\mathbb{Q}$, $\mathbb{N}$, $\mathbb{Z}$, $\mathbb{D}$).
 \end{itemize}
@@ -144,6 +144,35 @@ which you can pin frequently used characters via \mcmd{ASN} (see
 \cmdi{INPUT}{INPUT\,'name'} & display alpha as a prompt and store the user's input into the named variable \\
 \bottomrule
 \end{tabularx}
+
+\section{The alpha register of the \menu{42} commands}\label{sec:alpha-reg-42}
+
+The string commands of the \menu{42} menu (\cmd{42ARCL}, \cmd{42ASTO},
+\cmd{42AVIEW} and the others, \refan{0026}) work on one register that
+takes the place of the HP-42S alpha register. The default is register
+\texttt{K}:
+
+\begin{tabularx}{\textwidth}{lX}
+\toprule
+\textbf{Cmd} & \textbf{Effect} \\
+\midrule
+\cmdi{$\alpha$REG}{$\alpha$REG\,reg} & select a numbered or lettered register, or a
+               user variable, as the alpha register. The register
+               is cleared when it is selected. A local register cannot
+               be chosen, and a reserved variable is refused with
+               \msg{Reserved variable name} \\
+\cmd{$\alpha$REGX} & the same, with the selection taken from $X$: a number
+               selects a register, and a string selects a variable by
+               name, which is created if it does not exist \\
+\cmd{$\alpha$REG\#} & return the current selection: the register number,
+               or the name of the variable as a string \\
+\bottomrule
+\end{tabularx}
+
+\noindent \cmd{$\alpha$REG} and \cmd{$\alpha$REG\#} are on the second
+page of \menu{42}; \cmd{$\alpha$REG\#} and \cmd{$\alpha$REGX} are in
+\menu{INFO} as well. Deleting the variable that is the alpha register
+resets the selection to \texttt{K}.
 
 \section{Example: prompt for input in a program}
 
@@ -247,7 +276,7 @@ document that uses a different font may silently change its
 \emph{meaning} (the $x$\textsuperscript{th}-root glyph would
 revisually morph into a fourth-root glyph, for example).
 \item For the same reason, the desktop GTK simulator requires the
-font to be installed on the host system or the keypad bezel
+font to be installed on the host system or the keypad faceplate
 legends and on-screen display render with the host's default font
 substitutions, visibly garbled to anyone familiar with the
 actual calculator.

@@ -232,7 +232,7 @@
 % The machine's own colours are in c47styles.sty, shared with the notes.
 \definecolor{rmenufill}{HTML}{747371} % darker than menufill, lighter than keyink
 \definecolor{rmenuink}{HTML}{FFFFFF}  % white for legibility
-\definecolor{menuline}{HTML}{B9B5AC}  % soft-key cap outline, the manual's own
+\definecolor{menuline}{HTML}{B9B5AC}  % softkey cap outline, the manual's own
 
 % Manual-specific chrome. Deliberately NOT the shift colours: these keep
 % the book's existing callout appearance unchanged.
@@ -431,7 +431,7 @@
     \hspace{1.3pt}\cdesign@cap{#1}{#3}%
   \fi}
 
-% The soft-key sibling of \cdesign@shifted: same badge, but the cap it
+% The softkey sibling of \cdesign@shifted: same badge, but the cap it
 % precedes is a display label rather than a physical key. \fmkey{} /
 % \gmkey{} with an empty argument mean the shift key itself, exactly as
 % \fkey{} / \gkey{} do -- that reading is c47names.sty's contract, not
@@ -510,7 +510,7 @@
 % Declare them so \renewcommand above always has something to replace,
 % then pick the conservative default: a document that says nothing gets
 % the compact form it had before this package existed.
-% \mkey{X} -- a soft-key (display) label. Rendered as a grey-washed cap
+% \mkey{X} -- a softkey (display) label. Rendered as a grey-washed cap
 % under \keystyle{caps} and as plain \texttt under \keystyle{text}. The
 % document's \cmdmenu delegates its *appearance* here while keeping
 % ownership of its index entry; \cmd stays plain in both styles, since
@@ -525,11 +525,11 @@
 \keystyle{text}
 
 % \mvia{<how the menu is opened>}{<which soft key>} -- the access note
-% that follows a soft-key cap, e.g.
+% that follows a softkey cap, e.g.
 %
 %   \cmdmenu{$\Rightarrow$MUL$\pi$}\mvia{\gkey{TRG}}{\fkey{F5}}
 %
-% A soft-key label alone does not tell the reader how to get to it, and
+% A softkey label alone does not tell the reader how to get to it, and
 % both halves are needed: which menu, and which of its eighteen slots.
 % Eighteen because a screen holds three rows of six -- c47's
 % keyboard.c:15 computes `itemShift = (shiftF ? 6 : (shiftG ? 12 : 0))'

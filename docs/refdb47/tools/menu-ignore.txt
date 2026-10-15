@@ -44,7 +44,7 @@ NAME
 α.2
 CFLG (SYS.FL).4
 
-# Catalog paths, not soft-menus. CAT is a real display name (MNU_CATALOG
+# Catalog paths, not soft menus. CAT is a real display name (MNU_CATALOG
 # and friends); the dotted suffix selects a catalog section, which the
 # firmware does not expose as a separate menu name. `\cmd{CAT.FCNS}`
 # and its five siblings are whitelisted on the command side too, in
