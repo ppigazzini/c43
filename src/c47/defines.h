@@ -1155,6 +1155,7 @@
 #define SETTING_WATCHICON                     0x0084 // the bit controlling the watch face icon
 #define SETTING_SIOICON                       0x0085 // the bit controlling the serial i/o activity icon
 #define SETTING_PRINTERICON                   0x0086 // the bit controlling the IR printer icon
+#define SETTING_FDIGS                         0x0087 // fraction almost equal param
 
 
 // FLGS and STATUS SCREENS
