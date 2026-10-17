@@ -253,6 +253,17 @@ refdb47-stage-menu:
 	cp $(REFDB47_DIR)/output/tsv/menu_images/$(IMG).$(PAGE).png tex/figures/menus/
 	@echo "Staged tex/figures/menus/$(IMG).$(PAGE).png — git add and commit"
 
+# One index entry for an item the manual names by its catalog name and by
+# its softkey label: tex/index-pairs.tex, read by the index hooks of
+# C47_R47_calc.tex. Rerun after a chapter starts using a new pair, and
+# commit the file; the build itself needs no refdb47.
+.PHONY: refdb47-index-pairs
+refdb47-index-pairs:
+	@python3 $(REFDB47_TOOLS)/refdb47-index-pairs.py \
+	  --items $(REFDB47_OUT)/items.utf8.tsv \
+	  --tex $(wildcard $(TEXDIR)/*.tex) \
+	  --out $(TEXDIR)/index-pairs.tex
+
 # Cross-check \cmd{NAME} usages in a chapter against refdb47's
 # items.utf8.tsv. Surfaces typos, renames, and notation drift.
 # Default scope is tex/30-fnref.tex (the function-catalog excerpt).
