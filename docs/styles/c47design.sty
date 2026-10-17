@@ -339,6 +339,11 @@
    \raisebox{0pt}[\ht\strutbox][\dp\strutbox]{%
      $\vcenter{\hbox{\fcolorbox{#1}{white}{%
         \textcolor{#1}{\cdesign@legendk{#2}}}}}$}}}
+\newcommand{\cdesign@alpha@box}[2]{%
+  {\setlength{\fboxrule}{0.5pt}\setlength{\fboxsep}{1.6pt}%
+   \raisebox{0pt}[\ht\strutbox][\dp\strutbox]{%
+     $\vcenter{\hbox{\fcolorbox{#1}{#1}{%
+        \textcolor{white}{\cdesign@legendk{#2}}}}}$}}}
 \newcommand{\cdesign@badge@box}[2]{%
   {\setlength{\fboxsep}{1.6pt}%
    \raisebox{0pt}[\ht\strutbox][\dp\strutbox]{%
@@ -383,6 +388,11 @@
     $\vcenter{\hbox{%
       \tikz{\node[cdesign@keybase, draw=#1, font=\cdesign@rfontkey,
         fill=white, text=#1] (n) {\cdesign@legendk{#2}};}}}$}}
+\newcommand{\cdesign@alpha@tikz}[2]{%
+  \raisebox{0pt}[\ht\strutbox][\dp\strutbox]{%
+    $\vcenter{\hbox{%
+      \tikz{\node[cdesign@keybase, draw=#1, font=\cdesign@rfontkey,
+        fill=#1, text=white] (n) {\cdesign@legendk{#2}};}}}$}}
 \newcommand{\cdesign@badge@tikz}[2]{%
   \raisebox{0pt}[\ht\strutbox][\dp\strutbox]{%
     $\vcenter{\hbox{%
@@ -423,11 +433,13 @@
 % \keyshape{tikz|box} -- choose the backend. Independent of \keystyle:
 % \keystyle picks *whether* keys are drawn at all, \keyshape picks *how*.
 \newcommand{\cdesign@cap}[2]{}
+\newcommand{\cdesign@alpha}[2]{}
 \newcommand{\cdesign@badge}[2]{}
 \newcommand{\cdesign@mcap}[1]{}
 \newcommand{\cdesign@rcap}[1]{}
 \newcommand{\keyshape}[1]{%
   \expandafter\let\expandafter\cdesign@cap\csname cdesign@cap@#1\endcsname
+  \expandafter\let\expandafter\cdesign@alpha\csname cdesign@alpha@#1\endcsname
   \expandafter\let\expandafter\cdesign@badge\csname cdesign@badge@#1\endcsname
   \expandafter\let\expandafter\cdesign@mcap\csname cdesign@mcap@#1\endcsname
   \expandafter\let\expandafter\cdesign@rcap\csname cdesign@rcap@#1\endcsname}
@@ -443,12 +455,19 @@
 %   \fkey{}   the shift key IS the subject -- must copy as "f".
 %   \fkey{i}  the shift is a modifier; a program contains i, not a
 %             keystroke, so the badge is suppressed and the copy is "i".
+\def\cdesign@alphaname{\alpha}
+\def\cdesign@alphamath{$\alpha$}
+\def\cdesign@alphachar{α}
 \newcommand{\cdesign@shifted}[3]{%
   \if\relax\detokenize{#3}\relax
     \cdesign@badge{#1}{#2}%
   \else
     \cdesign@nocopy{\cdesign@badge{#1}{#2}}%
-    \hspace{1.3pt}\cdesign@cap{#1}{#3}%
+    \hspace{1.3pt}\def\cdesign@arg{#3}%
+    \ifx\cdesign@arg\cdesign@alphaname\cdesign@alpha{#1}{#3}%
+    \else\ifx\cdesign@arg\cdesign@alphamath\cdesign@alpha{#1}{#3}%
+    \else\ifx\cdesign@arg\cdesign@alphachar\cdesign@alpha{#1}{#3}%
+    \else\cdesign@cap{#1}{#3}\fi\fi\fi%
   \fi}
 
 % The softkey sibling of \cdesign@shifted: same badge, but the cap it

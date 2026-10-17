@@ -1,5 +1,8 @@
 C47__KeysFont change log:
 
+4. Docs(manual): Negative alpha
+- Replaced alpha with bold version from CMMIB10, height * 140 %
+
 3. Docs(manual): The 2 new fonts "cleaned"
 - Ensured integer coordinates and appropriate extremas
 - No new glyphs
