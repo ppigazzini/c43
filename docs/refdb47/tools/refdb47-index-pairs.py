@@ -1,23 +1,26 @@
 #!/usr/bin/env python3
-"""Write the index pairs: one index entry for an item the manual names twice.
+"""Write the index aliases: one index entry per command, whatever the source spelling.
 
-An item has a catalog name and a softkey label, ASSIGN and ASN, and the
-manual uses each where the reader sees it: \\cmd{ASSIGN} for the catalog,
-\\mcmd{ASN} for the key in a menu. Each macro writes its own index entry,
-so the index had "ASN" and "ASSIGN" as two lines that do not refer to each
-other. This script finds every item whose two names both appear in the
-manual and writes, for each spelling the source uses,
+The naming macros index a command by its argument as written in the source.
+Three things then split one command over several index lines:
 
-    \\cnameindexpair{<spelling>}{<sort key>}{<entry>}
+* an item with two names, a catalog name and a softkey label, ASSIGN and ASN;
+* one name in several spellings, `{\\to}POLAR`, `$\\to$POLAR` and `→POLAR`;
+* a name with its argument, `\\cmd{FIX\\,n}` beside `\\cmd{FIX}`.
 
-which the index hooks of C47_R47_calc.tex look up: both names then file
-their pages under one entry, "ASSIGN (ASN)", and the softkey label gets a
-"see" line pointing there.
+This script reads every name macro of the manual, resolves each spelling to
+the command it names (the name checker's own reading), and writes for each
+spelling that needs it
 
-A label shared with another item is left alone. `n` is the softkey of nΣ
-and also the TVM variable, `EDIT` belongs to three items: bundling those
-would put pages of unrelated items under one entry. Such a pair keeps its
-two separate entries.
+    \\cnameindexpair{<spelling>}{<sort key>}{<id>}
+
+plus one \\cnameindexentry{<id>}{<entry text>} per command, and a
+\\cnameindexsee line for the softkey label of a pair. The index hooks of
+C47_R47_calc.tex look a spelling up and file its page under the entry.
+
+A label another item also carries is left alone: `n` is the softkey of nΣ
+and also the TVM variable, `EDIT` belongs to three items; bundling those
+would put pages of unrelated items under one entry.
 
 Usage: refdb47-index-pairs.py --items items.utf8.tsv --tex tex/*.tex --out tex/index-pairs.tex
 """
@@ -26,7 +29,9 @@ from __future__ import annotations
 import argparse
 import collections
 import csv
+import hashlib
 import importlib.util
+import re
 from pathlib import Path
 
 _CHECK = Path(__file__).resolve().parent / "refdb47-check-commands.py"
@@ -34,10 +39,51 @@ _spec = importlib.util.spec_from_file_location("refdb47_check_commands", _CHECK)
 _check = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(_check)
 
-# The name macros whose index entry is a command name, the hooks
-# \cnameindexcmd and \cnameindexmenu: \cmd and its forms, \mcmd and its.
-_MACROS = {"cmd", "cmdi", "cmds", "cmdmenu", "cmdmenui", "cmdmenus",
-           "mcmd", "mcmdi", "mcmds"}
+# The macros that hand an index key to \cnameindexcmd or \cnameindexmenu:
+# the single-argument forms index their name, the i forms their first
+# argument, the s forms "sort@text" built from their two arguments.
+_MACRO_RE = re.compile(r"\\(cmd|cmdmenu|mcmd|fcmd|gcmd|pcmd)(i|s)?\{")
+
+
+def _braced(text: str, i: int) -> tuple[str, int] | None:
+    """The group opening at text[i] == '{', and the index after it."""
+    depth = 0
+    j = i
+    while j < len(text):
+        c = text[j]
+        if c == "\\":
+            j += 2
+            continue
+        if c == "{":
+            depth += 1
+        elif c == "}":
+            depth -= 1
+            if depth == 0:
+                return text[i + 1:j], j + 1
+        j += 1
+    return None
+
+
+def index_keys(tex: Path) -> list[tuple[str, str]]:
+    """(index key, name) of every naming macro in one file, comments skipped.
+
+    The name is what the key stands for: the key itself, or for an s form
+    the text after its @."""
+    lines = tex.read_text(encoding="utf-8").splitlines()
+    text = "\n".join(ln[:_check.comment_from(ln)] for ln in lines)
+    keys = []
+    for m in _MACRO_RE.finditer(text):
+        first = _braced(text, m.end() - 1)
+        if not first:
+            continue
+        if m.group(2) == "s":
+            j = first[1]
+            second = _braced(text, j) if j < len(text) and text[j] == "{" else None
+            if second:
+                keys.append((f"{first[0]}@{second[0]}", second[0]))
+            continue
+        keys.append((first[0], first[0]))
+    return keys
 
 
 def _tex(name: str) -> str:
@@ -45,6 +91,19 @@ def _tex(name: str) -> str:
     for ch in "\\#$%&_{}":
         name = name.replace(ch, "\\" + ch)
     return name
+
+
+def _sort(name: str) -> str:
+    """A firmware name as makeindex sort key: its special characters quoted."""
+    out = _tex(name)
+    for ch in '"@!|':
+        out = out.replace(ch, '"' + ch)
+    return out
+
+
+def _id(name: str) -> str:
+    """A link and lookup name built from letters and digits only."""
+    return hashlib.sha1(name.encode("utf-8")).hexdigest()[:12]
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -63,43 +122,76 @@ def main(argv: list[str] | None = None) -> int:
         for field in ("catalog_name", "softmenu_name"):
             if it[field]:
                 carriers[it[field]].add(it["enum_name"])
-    # An item with two different names, each carried by this item alone.
-    pair_of: dict[str, tuple[str, str]] = {}
+    known = set(carriers)
+    # The softkey label of an item with two names, each its own alone.
+    partner: dict[str, str] = {}
     for it in items:
         cat, soft = it["catalog_name"], it["softmenu_name"]
         if cat and soft and cat != soft and len(carriers[cat]) == 1 and len(carriers[soft]) == 1:
-            pair_of[it["enum_name"]] = (cat, soft)
-    by_name = {name: enum for enum, pair in pair_of.items() for name in pair}
+            partner[soft] = cat
+    soft_of = {cat: soft for soft, cat in partner.items()}
 
-    # The spellings the source uses for each name, with their counts.
-    used: dict[str, collections.Counter] = collections.defaultdict(collections.Counter)
+    def command(key: str) -> tuple[str, bool] | None:
+        """(the command a key names, whether it carries an argument)."""
+        canon, ok = _check.canonicalise(key)
+        if not ok:
+            return None
+        for v in _check._lookup_variants(canon):
+            if v in known:
+                return v, False
+        base = _check.strip_arg_suffix(canon, known)
+        if base:
+            return base, True
+        # A name the checker accepts by rule rather than from the table,
+        # such as the conversion HMS→HR, files under its own spelling.
+        return canon, False
+
+    # Per command (a softkey label of a pair counts as its catalog name):
+    # each source spelling, how often, and what it names.
+    spellings: dict[str, collections.Counter] = collections.defaultdict(collections.Counter)
+    names: dict[str, tuple[str, bool]] = {}
+    shown: dict[str, str] = {}          # the text a key prints: the name part of an s form
     for tex in args.tex:
-        for macro, _starred, arg, _line, commented in _check.extract_cmds(Path(tex)):
-            if commented or macro not in _MACROS:
+        for key, name in index_keys(Path(tex)):
+            got = names.get(key) or command(name)
+            if got is None:
                 continue
-            canon, ok = _check.canonicalise(arg)
-            if ok and canon in by_name:
-                used[canon][arg] += 1
+            names[key] = got
+            shown[key] = name
+            spellings[partner.get(got[0], got[0])][key] += 1
 
-    lines = []
-    for enum, (cat, soft) in sorted(pair_of.items(), key=lambda kv: kv[1][0]):
-        if not used[cat] or not used[soft]:
+    lines, counts = [], collections.Counter()
+    for entry in sorted(spellings):
+        keys = spellings[entry]
+        soft = soft_of.get(entry)
+        paired = soft is not None and any(names[k][0] == soft for k in keys)
+        if len(keys) < 2 and not paired and not any(names[k][1] for k in keys):
             continue
-        # The entry is the two names as the firmware spells them, in plain
-        # characters: a macro in it would be expanded differently inside
-        # the Tutorial's cdesignfonts environment, and makeindex would
-        # then file the pages under two spellings again.
-        entry = f"{_tex(cat)} ({_tex(soft)})"
-        lines.append(f"% {enum}: {cat} / {soft}")
-        for spelling in sorted(set(used[cat]) | set(used[soft])):
-            lines.append(f"\\cnameindexpair{{{spelling}}}{{{cat}}}{{{entry}}}")
-        lines.append(f"\\cnameindexsee{{{soft}}}{{{_tex(soft)}}}{{{cat}}}{{{entry}}}")
+        # The entry text: the spelling the manual uses most often for the
+        # bare name, the softkey label of a pair after it in parentheses.
+        bare = sorted(((c, k) for k, c in keys.items() if names[k] == (entry, False)), reverse=True)
+        text = shown[bare[0][1]] if bare else _tex(entry)
+        if paired:
+            soft_bare = sorted(((c, k) for k, c in keys.items() if names[k] == (soft, False)), reverse=True)
+            soft_text = shown[soft_bare[0][1]] if soft_bare else _tex(soft)
+            text = f"{text} ({soft_text})"
+            counts["pairs"] += 1
+        else:
+            counts["other"] += 1
+        ident = _id(entry)
+        lines.append(f"% {entry}")
+        lines.append(f"\\cnameindexentry{{{ident}}}{{{text}}}")
+        for key in sorted(keys):
+            lines.append(f"\\cnameindexpair{{{key}}}{{{_sort(entry)}}}{{{ident}}}")
+        if paired:
+            lines.append(f"\\cnameindexsee{{{_sort(soft)}}}{{{soft_text}}}{{{ident}}}")
 
     head = ("% Generated by docs/refdb47/tools/refdb47-index-pairs.py (make refdb47-index-pairs).\n"
-            "% Do not edit: an item the manual names by its catalog name and by its\n"
-            "% softkey label gets one index entry. See the script for the rule.\n")
+            "% Do not edit: every spelling of a command, its other name included,\n"
+            "% files its index pages under one entry. See the script for the rule.\n")
     Path(args.out).write_text(head + "\n".join(lines) + "\n", encoding="utf-8")
-    print(f"WROTE  {args.out}: {sum(1 for ln in lines if ln.startswith('%'))} pairs")
+    print(f"WROTE  {args.out}: {sum(counts.values())} entries, "
+          f"{counts['pairs']} of them name pairs")
     return 0
 
 

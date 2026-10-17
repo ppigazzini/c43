@@ -160,15 +160,15 @@
 \renewcommand{\cnameindexcmd}[1]{\cnameindexname{#1}}
 \renewcommand{\cnameindexmenu}[1]{\cnameindexname{#1}}
 
-% An item with a catalog name and a different softkey label, ASSIGN and
-% ASN, is written with \cmd where the reader sees the catalog name and
-% with \mcmd where the softkey shows. Each would get an index line of its
-% own, two lines for one item that do not refer to each other. The pairs
-% in tex/index-pairs.tex, generated from refdb47 by `make
-% refdb47-index-pairs', file both under one entry, "ASSIGN (ASN)", and
-% give the softkey label a "see" line. A name without a pair is indexed
-% as before. The lookup key is the spelling as written in the source,
-% detokenized on both sides so a macro in it compares as text.
+% The naming macros index a command by its argument as written, so one
+% command could fall apart over several index lines: an item with two
+% names (ASSIGN in the catalog, ASN on its softkey), one name in several
+% spellings ({\to}POLAR, $\to$POLAR, →POLAR), or a name with its argument
+% (FIX\,n beside FIX). tex/index-pairs.tex, generated from refdb47 and the
+% chapters by `make refdb47-index-pairs', maps each such spelling to one
+% entry, and gives the softkey label of a pair a "see" line that links to
+% it. A spelling not in the file is indexed as before. The lookup key is
+% the spelling detokenized, so a macro in it compares as text.
 \makeatletter
 \newcommand{\cnameindexname}[1]{%
   \ifcsname cnidx@\detokenize{#1}\endcsname
@@ -179,23 +179,23 @@
   {\csname cnidx@\detokenize{#1}\endcsname}%
   {\index[commands]{#1|hyperpage}}}
 \makeatother
-% The entry carries an anchor: \cnidxanchor puts a hypertarget on it,
-% named after the sort key, so the "see" line of the softkey label can
-% link to it. It is robust, so the index file receives the call itself
-% rather than its expansion, and every write of the entry is the same
-% text: makeindex still files all pages under one entry.
-\DeclareRobustCommand{\cnidxanchor}[2]{\hypertarget{cnidx.\detokenize{#1}}{#2}}
-\newcommand{\cnameindexpaired}[2]{\index[commands]{#1@\cnidxanchor{#1}{#2}|hyperpage}}
+% The entry written to the index is the sort key and an anchor that names
+% the entry by its id. The anchor is robust, so the index file receives
+% the call and not its expansion: every write of the entry is the same
+% text, whichever chapter or font environment it comes from, and makeindex
+% files all pages under one line. The anchor prints the entry text from
+% the table and puts a hypertarget on it for the "see" link.
+\DeclareRobustCommand{\cnidxanchor}[1]{%
+  \hypertarget{cnidx.#1}{\csname cnidxtext@#1\endcsname}}
+\newcommand{\cnameindexpaired}[2]{\index[commands]{#1@\cnidxanchor{#2}|hyperpage}}
 \newcommand{\cnameindexpair}[3]{%
   \expandafter\def\csname cnidx@\detokenize{#1}\endcsname{\cnameindexpaired{#2}{#3}}}
-% \cnameindexsee{softkey sort}{softkey text}{entry sort}{entry text}: the
-% softkey label's own line, "ASN, see ASSIGN (ASN)", where the target is a
-% link to the entry. makeindex hands the encapsulation a page number as
-% its last argument, which a "see" line does not print.
-\newcommand{\cnidxsee}[2]{\emph{\seename} \hyperlink{cnidx.\detokenize{#1}}%
-  {\csname cnidxtext@\detokenize{#1}\endcsname}}
-\newcommand{\cnameindexsee}[4]{%
-  \expandafter\def\csname cnidxtext@\detokenize{#3}\endcsname{#4}%
+\newcommand{\cnameindexentry}[2]{\expandafter\def\csname cnidxtext@#1\endcsname{#2}}
+% \cnameindexsee{softkey sort}{softkey text}{entry id}: "ASN, see ASSIGN
+% (ASN)", the target a link. makeindex hands the encapsulation a page
+% number as its last argument, which a "see" line does not print.
+\newcommand{\cnidxsee}[2]{\emph{\seename} \hyperlink{cnidx.#1}{\csname cnidxtext@#1\endcsname}}
+\newcommand{\cnameindexsee}[3]{%
   \AtBeginDocument{\index[commands]{#1@#2|cnidxsee{#3}}}}
 \input{index-pairs.tex}
 
