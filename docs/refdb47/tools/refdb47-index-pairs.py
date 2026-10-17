@@ -123,17 +123,27 @@ def main(argv: list[str] | None = None) -> int:
             if it[field]:
                 carriers[it[field]].add(it["enum_name"])
     known = set(carriers)
-    # The softkey label of an item with two names, each its own alone.
+    # The softkey label of an item with two names. A name may belong to
+    # several items, as Mat_X / Mat X does to the variable and to the
+    # command, as long as every one of them carries the same pair; a label
+    # that also names something else is left alone.
+    pair_of: dict[str, set[tuple[str, str]]] = collections.defaultdict(set)
+    for it in items:
+        cat, soft = it["catalog_name"], it["softmenu_name"]
+        for name in (cat, soft):
+            if name:
+                pair_of[name].add((cat, soft))
     partner: dict[str, str] = {}
     for it in items:
         cat, soft = it["catalog_name"], it["softmenu_name"]
-        if cat and soft and cat != soft and len(carriers[cat]) == 1 and len(carriers[soft]) == 1:
+        if cat and soft and cat != soft and pair_of[cat] == pair_of[soft] == {(cat, soft)}:
             partner[soft] = cat
     soft_of = {cat: soft for soft, cat in partner.items()}
 
     def command(key: str) -> tuple[str, bool] | None:
         """(the command a key names, whether it carries an argument)."""
-        canon, ok = _check.canonicalise(key)
+        # makeindex quoting, x"! for x!, is not part of the name.
+        canon, ok = _check.canonicalise(re.sub(r'"(.)', r"\1", key))
         if not ok:
             return None
         for v in _check._lookup_variants(canon):
@@ -165,7 +175,10 @@ def main(argv: list[str] | None = None) -> int:
         keys = spellings[entry]
         soft = soft_of.get(entry)
         paired = soft is not None and any(names[k][0] == soft for k in keys)
-        if len(keys) < 2 and not paired and not any(names[k][1] for k in keys):
+        # A \cmds key, "sort@text", is always listed: the index hook prints
+        # its key as the entry text and would print the sort part too.
+        if (len(keys) < 2 and not paired and not any(names[k][1] for k in keys)
+                and not any(k != shown[k] for k in keys)):
             continue
         # The entry text: the spelling the manual uses most often for the
         # bare name, the softkey label of a pair after it in parentheses.
