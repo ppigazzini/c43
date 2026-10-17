@@ -151,7 +151,11 @@ TO_QSPI const int16_t menu_DRM[]         = { ITM_RM_HALF_EVEN,              ITM_
 
 TO_QSPI const int16_t menu_RNDMODES[]    = { ITM_DRM,                       ITM_ROUNDMM,                ITM_NULL,                 ITM_NULL,              ITM_NULL,                     ITM_NULL                     };
 
+#if (CALCMODEL != USER_R47)
+TO_QSPI const int16_t menu_DRG[]         = { ITM_DRG_DEG,                   ITM_DRG_RAD,                ITM_DRG_GRAD,             ITM_DRG_DMS,           ITM_DRG_MULPI,               ITM_DRG,
+#else
 TO_QSPI const int16_t menu_DRG[]         = { ITM_DRG_DEG,                   ITM_DRG_RAD,                ITM_DRG_GRAD,             ITM_DRG_DMS,           ITM_DRG_MULPI,               ITM_NULL,
+#endif
                                              ITM_NULL,                      ITM_NULL,                   ITM_NULL,                 ITM_NULL,              ITM_NULL,                    ITM_NULL,
                                              ITM_DRG_NIM,                   ITM_DRG_AUTADM,             ITM_NULL,                 ITM_NULL,              ITM_NULL,                    ITM_NULL                      };
 
