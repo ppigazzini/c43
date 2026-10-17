@@ -34,6 +34,7 @@
   void    closeNim                 (void);
   bool_t  nimComplexPart           (void);
   bool_t  nimDrgChoosesUnit        (void);
+  const char *nimDmsMark           (void);
   void    closeAim                 (void);
   void    nimBufferToDisplayBuffer (const char *buffer, char *displayBuffer);
 #endif // !BUFFERIZE_H

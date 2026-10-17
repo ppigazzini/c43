@@ -5902,7 +5902,7 @@ static void displayLRtemporaryInformation(char *prefix1, char *prefix2, char *pr
         break;
       }
       case amDMS: {
-        showString(STD_RIGHT_DOUBLE_QUOTE, font, x, y, vmNormal, true, true);
+        showString(nimDmsMark(), font, x, y, vmNormal, true, true);
         break;
       }
       case amSecond: {

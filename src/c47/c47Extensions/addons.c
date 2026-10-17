@@ -2297,6 +2297,26 @@ void DRG_cyc(uint16_t * dest) {
     }
   }
 
+void DRG_cycNim(uint16_t *dest) {  // DRG in number entry: as DRG_cyc, but no unit comes after the last unit before the one the cycle started on
+  if(*dest == amNone) {
+    nimDrgStartUnit = currentAngularMode;
+  }
+  else {
+    if(nimDrgStartUnit > amMultPi) {  // the entry started with a unit
+      nimDrgStartUnit = *dest;
+    }
+    uint16_t unit = *dest;
+    do {
+      unit = drgNextUnit[unit];
+    } while(unit != nimDrgStartUnit && !(drgConfig & (1 << unit)));
+    if(unit == nimDrgStartUnit) {
+      *dest = amNone;
+      return;
+    }
+  }
+  DRG_cyc(dest);
+}
+
 
 void fnDRG(uint16_t unusedButMandatoryParameter) {
   switch(getRegisterDataType(REGISTER_X)) {

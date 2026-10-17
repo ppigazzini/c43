@@ -862,6 +862,26 @@ TO_QSPI static const numStr NumMsg[] = { { "^0" }, { "^1" }, { "^2" }, { "^3" },
     return (realPart || fractionPart) && calcMode == CM_NIM && lastIntegerBase == 0 && Input_Default != ID_CPXDP && getRegisterDataType(REGISTER_X) == dtReal34;
   }
 
+  static bool_t nimDmsDigits(void) {  // the number being entered has the unit D.MS, so the digits after the radix mark are minutes and seconds
+    if(nimComplexPart()) {
+      return nimPolarAngularMode == amDMS;
+    }
+    return calcMode == CM_NIM && getRegisterDataType(REGISTER_X) == dtReal34 && getRegisterAngularMode(REGISTER_X) == amDMS;
+  }
+
+  const char *nimDmsMark(void) {  // the mark after the cursor in a D.MS entry: degrees with no radix mark, minutes until two digits follow it, then seconds
+    if(nimNumberPart == NP_INT_10 || nimNumberPart == NP_COMPLEX_INT_PART) {
+      return STD_DEGREE;
+    }
+    if(nimNumberPart == NP_REAL_FLOAT_PART || nimNumberPart == NP_COMPLEX_FLOAT_PART) {
+      const char *end = aimBuffer + strlen(aimBuffer);
+      if(end[-1] == '.' || end[-2] == '.') {  // fewer than two digits after the radix mark
+        return STD_RIGHT_SINGLE_QUOTE;
+      }
+    }
+    return STD_RIGHT_DOUBLE_QUOTE;
+  }
+
   void addItemToNimBuffer(int16_t item) {
     int16_t lastChar, index;
     uint8_t savedNimNumberPart;
@@ -1391,7 +1411,6 @@ TO_QSPI static const numStr NumMsg[] = { { "^0" }, { "^1" }, { "^2" }, { "^3" },
 
               nimRealPart = nimNumberPart;
               nimNumberPart = NP_COMPLEX_INT_PART;
-              nimPolarAngularMode = amNone;
               //debugNIM();
             }
             break;
@@ -1412,11 +1431,20 @@ TO_QSPI static const numStr NumMsg[] = { { "^0" }, { "^1" }, { "^2" }, { "^3" },
 
             nimRealPart = nimNumberPart;
             nimNumberPart = NP_COMPLEX_INT_PART;
-            nimPolarAngularMode = amNone;
             //debugNIM();
             break;
           }
           default: {
+          }
+        }
+        if(nimComplexPart()) {  // i or i∠ sets the unit of the angle: ADM for a polar entry when NIMDRG is set, none otherwise, and never the unit DRG gave the real part
+          nimPolarAngularMode = amNone;
+          if(nimDrgChoosesUnit() && ((getSystemFlag(FLAG_POLAR) && !temporaryFlagRect) || temporaryFlagPolar)) {
+            nimPolarAngularMode = currentAngularMode;
+            nimDrgStartUnit = currentAngularMode;
+          }
+          if(calcMode == CM_NIM) {
+            setRegisterAngularMode(REGISTER_X, amNone);
           }
         }
         break;
@@ -1845,21 +1873,16 @@ TO_QSPI static const numStr NumMsg[] = { { "^0" }, { "^1" }, { "^2" }, { "^3" },
       case ITM_DRG:{                       //JM
         if(nimDrgChoosesUnit()) {
           done = true;
-          if(nimComplexPart()) {
-            if((getSystemFlag(FLAG_POLAR) && !temporaryFlagRect) || temporaryFlagPolar) { // polar mode: the angle takes the next unit
-              uint16_t unit = (nimPolarAngularMode == amNone ? currentAngularMode : nimPolarAngularMode);
-              DRG_cyc(&unit);
-              nimPolarAngularMode = unit;
-            }
-            else {                         // the i entry becomes a polar entry with its angle in ADM
-              temporaryFlagRect = false;
-              temporaryFlagPolar = true;
-              nimPolarAngularMode = currentAngularMode;
-            }
+          if(nimComplexPart()) {           // no unit is a rectangular entry, a unit is a polar entry with its angle in that unit
+            uint16_t unit = nimPolarAngularMode;
+            DRG_cycNim(&unit);
+            nimPolarAngularMode = unit;
+            temporaryFlagRect = (unit == amNone);
+            temporaryFlagPolar = (unit != amNone);
           }
           else {                           // the tag of X is the unit closeNim gives the number
             uint16_t unit = getRegisterAngularMode(REGISTER_X);
-            DRG_cyc(&unit);
+            DRG_cycNim(&unit);
             setRegisterAngularMode(REGISTER_X, unit);
           }
           DRG_Cycling = 0;
@@ -2189,7 +2212,14 @@ TO_QSPI static const numStr NumMsg[] = { { "^0" }, { "^1" }, { "^2" }, { "^3" },
     displayBuffer[dest] = 0;
 
     if(nimNumberPart == NP_REAL_FLOAT_PART || nimNumberPart == NP_REAL_EXPONENT || nimNumberPart == NP_COMPLEX_FLOAT_PART || nimNumberPart == NP_COMPLEX_EXPONENT) {
-      displayBuffer[dest++] = '.';
+      bool_t dms = (nimNumberPart == NP_REAL_FLOAT_PART || nimNumberPart == NP_COMPLEX_FLOAT_PART) && nimDmsDigits();  // D.MS digits show their marks as typed and no gaps
+      if(dms) {
+        strcpy(displayBuffer + dest, STD_DEGREE);
+        dest += 2;
+      }
+      else {
+        displayBuffer[dest++] = '.';
+      }
 
       buffer += source + 1;
 
@@ -2198,7 +2228,16 @@ TO_QSPI static const numStr NumMsg[] = { { "^0" }, { "^1" }, { "^2" }, { "^3" },
 
       for(source=0; source<numDigits; source++) {
         displayBuffer[dest++] = buffer[source];
-        dest += insertGapFP(displayBuffer + dest, numDigits, source);
+        if(!dms) {
+          dest += insertGapFP(displayBuffer + dest, numDigits, source);
+        }
+        else if(source == 1) {
+          strcpy(displayBuffer + dest, STD_RIGHT_SINGLE_QUOTE);
+          dest += 2;
+        }
+        else if(source == 3) {
+          displayBuffer[dest++] = '.';
+        }
       }
 
       displayBuffer[dest] = 0;
@@ -2383,6 +2422,9 @@ TO_QSPI static const numStr NumMsg[] = { { "^0" }, { "^1" }, { "^2" }, { "^3" },
       }
       else {
         cplx_t z;
+        if(nimPolarAngularMode == amDMS) {  // the angle digits are degrees, minutes and seconds
+          real34FromDmsToDeg(dest_i, dest_i);
+        }
         real34ToReal(dest_r, &z.Mag);
         real34ToReal(dest_i, &z.Arg);
         realPolarToRectangularInUnit(&z.Mag, &z.Arg, nimPolarAngularMode == amNone ? currentAngularMode : nimPolarAngularMode, &z, &ctxtReal39);

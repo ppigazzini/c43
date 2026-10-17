@@ -1583,9 +1583,9 @@ void insertStepInProgram(const int16_t newFunc) {
       if(unit > amMultPi) {
         unit = amNone;
       }
-      DRG_cyc(&unit);
+      DRG_cycNim(&unit);
       DRG_Cycling = 0;
-      editingLiteralType = STRING_ANGLE_RADIAN + unit;
+      editingLiteralType = (unit == amNone ? 0 : STRING_ANGLE_RADIAN + unit);
       pemAddNumber(ITM_NOP, true);    // the step in the program becomes a literal of that unit, and the input stays open
       return;
     }
