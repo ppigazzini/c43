@@ -289,7 +289,7 @@ exponent up and down by 3.
 \begin{quote}\ttfamily
 KEYS RESETS KEYS.R           ; wipe the per-key assignments \\
 ASN USER 'TESTMNU'           ; create empty user menu \\
-f CAT UMENUS T TESTMNU        ; open it \\
+f CAT f UMENUS T TESTMNU      ; open it \\
 ASN f CAT PROGS $\to$UNIT EXIT F1 \\
 ASN f CAT PROGS $\uparrow$UNIT EXIT F5 \\
 ASN f CAT PROGS $\downarrow$UNIT EXIT F6
@@ -298,7 +298,7 @@ TESTMNU now holds the three programs in its primary row.
 
 \textbf{Step 4: long-press shortcut to the menu.}
 \begin{quote}\ttfamily
-ASN f CAT UMENUS T TESTMNU long\_press\_on\_Orange\_Shift
+ASN f CAT f UMENUS T TESTMNU long\_press\_on\_Orange\_Shift
 \end{quote}
 (The \enquote{destination key} for the assignment is the long-press
 gesture, captured by performing the long press during the
@@ -323,7 +323,7 @@ The default statistics-add function remains reachable from
 \mmenuat{STAT}{F1}.
 
 For a custom menu shortcut, the same idea: in USER mode assign
-\texttt{TESTMNU} to \key{$\Sigma+$} with \cmd{ASN f CAT MENUS T  % keys-ok: C47 legend; the R47 analogue is the blank key, see 18-userassign
+\texttt{TESTMNU} to \key{$\Sigma+$} with \texttt{ASN f CAT f UMENUS T  % keys-ok: C47 legend; the R47 analogue is the blank key, see 18-userassign
 TESTMNU $\Sigma$+}, then transfer the assignment to normal mode with
 \menu{KEYS} $>$ \mmenu{▢Σ+KEY} $>$ \cmd{U$\to$N}. To restore
 the default, \menu{KEYS} $>$ \mmenu{RESETS} $>$ \cmd{KEYS.R}, or
@@ -332,8 +332,8 @@ the default, \menu{KEYS} $>$ \mmenu{RESETS} $>$ \cmd{KEYS.R}, or
 On the R47, the analogous customisation targets the \emph{Blank
 key}: whichever of the two physical shift keys has been demoted
 from f/g duty to a programmable primary key. Configure shift-key
-roles in \menu{KEYS}: pick a row from \cmd{f g} / \cmd{\_f\^g~▢}
-/ \cmd{▢~\_f\^g} to designate one shift as the dual-shift
+roles in \menu{KEYS}: pick a row from \cmd{f g} / \cmd{\(_\mathrm{f}^\mathrm{g}\)~▢}
+/ \cmd{▢~\(_\mathrm{f}^\mathrm{g}\)} to designate one shift as the dual-shift
 (combined f/g via single/double press) and the other as the Blank.
 Then assign with \cmd{▢ KEY} similarly to the \mmenu{▢Σ+KEY}
 flow above.
