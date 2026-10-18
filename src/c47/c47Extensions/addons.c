@@ -802,6 +802,7 @@ void fnEdit (uint16_t unusedParamButMandatory) {
                     pemAddNumber(ITM_EXPONENT, false);
                   }
                   else if((tempBuffer[i] == STD_DEGREE[1]) && (opParam == STRING_ANGLE_DMS)) {
+                    decimalflag = true;  // the radix mark of the seconds is not a second one
                     pemAddNumber(ITM_PERIOD, false);
                   }
                   break;
