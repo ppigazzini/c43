@@ -31,6 +31,13 @@ instruction the reader cannot follow on the machine the book is about.
 `01-introduction.tex` states the manual is "written primarily from the
 R47's perspective".
 
+ALPHA -- the legend is the item of the alpha-mode f or g layer, which
+the faceplate does not print: `\\fkey{CASE DN}` where the R47 prints
+SST (≡▼) above the key. The `painted` column of keyboard.utf8.tsv
+(refdb47, from the key descriptions in gtkGui.c) marks the layers that
+are printed. Listed in a section of its own and not failed on, since a
+text written for alpha mode may name the key that way.
+
 A legend matching no keyboard at all is reported as UNKNOWN under
 `--strict`, which is meant to be usable as a gate. Two things had to
 happen before it could be:
@@ -110,22 +117,26 @@ def _read_braced(s: str, open_idx: int) -> tuple[str, int] | None:
     return None
 
 
-# macro -> the keyboard layer it asserts
-# Each macro accepts a *set* of layers, because alpha and TAM entry are
-# modes, not extra shifts. `\fkey{i}` is right even though `i` sits on
-# f_shifted_aim rather than f_shifted: the reader still presses f, just
-# with alpha mode active. Same for `\fkey{X.EDIT}` and `\key{A}` --
-# the white letter labels live on primary_aim.
+# macro -> the keyboard layers it asserts
+# `\key` accepts the alpha and TAM layers too, because the white letter
+# labels live on primary_aim and TAM entry is a mode, not a shift.
+# `\fkey` and `\gkey` name the orange and blue label printed on the
+# faceplate, which is the f_shifted / g_shifted layer only. The alpha
+# f and g layers are not printed; a name found there is an ALPHA
+# finding (see _ALPHA_LAYER), never a match.
 _LAYER = {
     "key":  ("primary", "primary_aim", "primary_tam", "key_lbl_aim"),
-    "fkey": ("f_shifted", "f_shifted_aim"),
-    "gkey": ("g_shifted", "g_shifted_aim"),
+    "fkey": ("f_shifted",),
+    "gkey": ("g_shifted",),
     # A long press asserts the same legend `\key` does -- it is the same
     # physical key, held rather than tapped. What the hold *reaches* is
     # the long-press cycle (see ch.2), which is a flag setting rather
     # than a legend, so there is nothing extra to validate here.
     "lkey": ("primary", "primary_aim", "primary_tam", "key_lbl_aim"),
 }
+
+
+_ALPHA_LAYER = {"fkey": "f_shifted_aim", "gkey": "g_shifted_aim"}
 
 
 # TeX spellings of legends that refdb47 stores as Unicode. The manual
@@ -221,13 +232,19 @@ _SOFTKEY_RE = re.compile(r"^F[1-6n]$")
 
 
 def legends(kbd_tsv: Path) -> dict[tuple[str, str], set[str]]:
-    """(family, layer) -> set of legends on that layer."""
+    """(family, layer) -> set of legends on that layer.
+
+    A layer's legends are its item names, and for a painted row also the
+    text the faceplate prints, `⇌⭣` beside SST."""
     out: dict[tuple[str, str], set[str]] = {}
     with kbd_tsv.open(encoding="utf-8") as f:
         for row in csv.DictReader(without_banner(f), delimiter="\t"):
-            name = row.get("item_softmenu_name") or ""
-            if name:
-                out.setdefault((row["family"], row["layer"]), set()).add(name)
+            names = {row.get("item_softmenu_name") or ""}
+            if row.get("painted") == "1":
+                names.add(row.get("legend") or "")
+            names.discard("")
+            if names:
+                out.setdefault((row["family"], row["layer"]), set()).update(names)
     return out
 
 
@@ -314,6 +331,7 @@ def main(argv: list[str] | None = None) -> int:
 
     wrong = c47only = unknown = checked = 0
     commented_hits: list[tuple[str, int, str, str]] = []
+    alpha_hits: list[tuple[str, int, str, str, str]] = []
     fam = args.family
     for name in args.tex:
         path = Path(name)
@@ -337,6 +355,10 @@ def main(argv: list[str] | None = None) -> int:
             # Show the normalised legend when it differs, so a finding can
             # be matched against refdb47's table without decoding TeX.
             shown = f"{{{raw}}}" + (f" [{arg}]" if arg != raw else "")
+            alpha = _ALPHA_LAYER.get(macro)
+            if alpha and arg in leg.get((fam, alpha), ()):
+                alpha_hits.append((str(path), lineno, macro, shown, alpha))
+                continue
             here = sorted(l for (f, l) in leg if f == fam and arg in leg[(f, l)])
             if here:
                 wrong += 1
@@ -360,7 +382,13 @@ def main(argv: list[str] | None = None) -> int:
             print(f"  {f}:{ln}  \\{macro}{{{raw}}}")
         if len(commented_hits) > 20:
             print(f"  ... and {len(commented_hits) - 20} more")
+    if alpha_hits:
+        print(f"\n# ALPHA: the item of an alpha-mode layer, not printed on the "
+              f"faceplate, reported and not failed on ({len(alpha_hits)}):")
+        for f, ln, macro, shown, layer in alpha_hits:
+            print(f"  {f}:{ln}  \\{macro}{shown}: {layer}")
     print(f"STATS  checked {checked} legends, {len(commented_hits)} commented, "
+          f"{len(alpha_hits)} alpha-layer, "
           f"{wrong} wrong-shift, "
           f"{c47only} {fam}-absent" + (f", {unknown} unknown" if args.strict else ""))
     return 1 if (wrong or c47only or unknown) else 0

@@ -206,7 +206,7 @@ punctuation and Greek. This is all you need for now:
 \item \fcmd{PRGM}: enter program entry mode.
 \item \gmenu{P.FN} \mcmd{LBL} \fcmd{\alpha} \key{H}\key{W} \key{ENTER}: create
 a global label \texttt{HW}.
-\item \fcmd{\alpha}, input \texttt{H}, switch off \cmd{CAPS} (\gkey{F1} or \fkey{CASE DN}), type
+\item \fcmd{\alpha}, input \texttt{H}, switch off \cmd{CAPS} (\gkey{F1} or \fkey{}\,\key{\downarrow}), type
 \texttt{ello}, switch off alpha, type \screen{!} (via the
 \menu{{\alpha}Misc} menu), \key{ENTER}.
 \item Add an \cmd{AVIEW} step to display the alpha buffer.
@@ -240,7 +240,7 @@ stack keeps it there until it is wanted:
 \cmd{RCL} \texttt{‘a’} fetches the variable called \texttt{a}. You spell
 the name the way you spelled \texttt{Hello!} in
 \autoref{sec:hello-world} (press \fcmd{\alpha} at the prompt, type
-the letters, \gkey{F1} or \fkey{CASE DN} for lower case, \key{ENTER}), and the variable
+the letters, \gkey{F1} or \fkey{}\,\key{\downarrow} for lower case, \key{ENTER}), and the variable
 comes into existence when you store into it, so keying \texttt{4}
 \cmd{STO} \texttt{‘a’} before the run is what makes \(a=4\).
 \autoref{sec:tam} is the prompt, \autoref{ch:registers} the naming
@@ -414,7 +414,7 @@ named (from bottom to top): \regs{X, Y, Z, T, A, B, C, D}. The bottom
 four are visible on the display in the usual way; the upper four
 (A--D) are out of view but accessible via \cmdi{RCL}{RCL\,A}--\cmdi{RCL}{RCL\,D},
 \cmdi{STO}{STO\,A}, and the \cmd{REGS} catalog. Pressing
-\gkey{\uparrow} (\cmd{REGS}) brings up the named-stack-register inspector.
+\gcmd{REGS} brings up the named-stack-register inspector.
 \end{sloppypar}
 
 On \flag{SSIZE4}, only \regs{X, Y, Z, T}\ exist; rolling the stack down
@@ -495,7 +495,7 @@ the value of \X\ is written into the chosen slot. The
 \cmd{NDROP} and so on.
 
 To browse the entire register file (stack, lettered, and numbered),
-press \gkey{\uparrow} for \cmd{REGS}. Inside \cmd{REGS}, \key{.}
+press \gcmd{REGS}. Inside \cmd{REGS}, \key{.}
 toggles between register and variable view, \key{R/S} toggles between
 contents and storage view, \key{RCL} recalls the highlighted item to
 \X, and a letter or two-digit number jumps directly. \key{\uparrow}
