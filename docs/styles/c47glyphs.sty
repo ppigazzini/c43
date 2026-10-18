@@ -49,15 +49,15 @@
     % to give underscore letter-catcode at \font-definition time.
     \begingroup
     \catcode`\_=11\relax
-    \global\font\rfontstd="[\cglyphs@fontdir C47__ManualFont.ttf]:" at 10pt\relax
+    \global\font\rfontman="[\cglyphs@fontdir C47__ManualFont.ttf]:" at 10pt\relax
     \global\font\rfontnum="[\cglyphs@fontdir C47__NumericFont.ttf]:" at 10.5pt\relax
     \global\font\rfonttiny="[\cglyphs@fontdir C47__TinyFont.ttf]:" at 9.5pt\relax
     % Smaller cuts of the Standard face, so a calculator glyph shrinks
     % with its surroundings instead of staying at 10pt. Without these a
     % glyph inside a \footnotesize keycap or a \small table cell renders
     % at full size and visibly outgrows its neighbours.
-    \global\font\rfontstd@viii="[\cglyphs@fontdir C47__ManualFont.ttf]:" at 8pt\relax
-    \global\font\rfontstd@ix="[\cglyphs@fontdir C47__ManualFont.ttf]:" at 9pt\relax
+    \global\font\rfontman@viii="[\cglyphs@fontdir C47__ManualFont.ttf]:" at 8pt\relax
+    \global\font\rfontman@ix="[\cglyphs@fontdir C47__ManualFont.ttf]:" at 9pt\relax
     % And one larger cut, for a document set at 11pt. Measured in the
     % manual: a capital in Latin Modern Mono at Scale=0.95 of 11pt is
     % 6.356pt tall, the Standard face at 10pt is 6.000pt, so a routed
@@ -65,7 +65,7 @@
     % scales linearly (10pt gives 6.0, 11pt gives 6.6), and 10.6pt lands
     % on 6.36pt. The application notes are a 10pt class, so \f@size is 10
     % there and nothing about them changes.
-    \global\font\rfontstd@xi="[\cglyphs@fontdir C47__ManualFont.ttf]:" at 10.6pt\relax
+    \global\font\rfontman@xi="[\cglyphs@fontdir C47__ManualFont.ttf]:" at 10.6pt\relax
     % A named fallback, the route the application notes take and the same mechanism
     % C47_R47_calc.tex uses for listings: a codepoint the text face lacks is drawn from
     % the calculator's own font. A document face declared with RawFeature={fallback=c47fb}
@@ -78,14 +78,14 @@
       {"[\cglyphs@fontdir C47__ManualFont.ttf]:mode=node;"})}
     \endgroup
     % Deliberately conservative: the cut follows \f@size, and a document
-    % at 11pt reaches \rfontstd@xi so a routed glyph matches the letters
+    % at 11pt reaches \rfontman@xi so a routed glyph matches the letters
     % beside it. Only genuinely small contexts pick a smaller cut.
-    \newcommand{\rfontstd@pick}{%
+    \newcommand{\rfontman@pick}{%
       \ifcdesign@rfontkey@selected \rfontkey
-      \else\ifdim\f@size\p@<8.5\p@ \rfontstd@viii
-      \else\ifdim\f@size\p@<9.5\p@ \rfontstd@ix
-      \else\ifdim\f@size\p@<10.5\p@ \rfontstd
-      \else \rfontstd@xi\fi\fi\fi\fi}
+      \else\ifdim\f@size\p@<8.5\p@ \rfontman@viii
+      \else\ifdim\f@size\p@<9.5\p@ \rfontman@ix
+      \else\ifdim\f@size\p@<10.5\p@ \rfontman
+      \else \rfontman@xi\fi\fi\fi\fi}
     % A double-struck capital at the height of the letters around it.
     %
     % Maths takes its size from \f@size and from nothing else, so
@@ -104,7 +104,7 @@
       \setbox\z@=\hbox{\ensuremath{\mathbb{D}}}%
       \fontsize{\fpeval{\f@size*\the\dimexpr\fontcharht\font`D\relax/\the\ht\z@}}%
                 {\f@size}\selectfont\ensuremath{\mathbb{#1}}}}
-    \newcommand{\rsym}[1]{{\rfontstd@pick #1}}
+    \newcommand{\rsym}[1]{{\rfontman@pick #1}}
     \newcommand{\rsymN}[1]{{\rfontnum #1}}
     \newcommand{\rsymT}[1]{{\rfonttiny #1}}
 \fi

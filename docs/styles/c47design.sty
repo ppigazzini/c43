@@ -303,23 +303,23 @@
 % something with a descender. A symmetric rule then enforces a uniform
 % minimum size, and because it is now symmetric about the *centred* ink,
 % the padding above and below comes out equal.
-\providecommand{\cdesign@rfontstd}{}
+\providecommand{\cdesign@rfontman}{}
 \providecommand{\cdesign@rfontkey}{}
 \newif\ifcdesign@rfontkey@selected \cdesign@rfontkey@selectedfalse
 \newcommand{\keysfont}[1]{\csname cdesign@keysfont@#1\endcsname}
 \newcommand{\cdesign@keysfont@hard}{%
-  \renewcommand{\cdesign@rfontstd}{\rfontstd}%
+  \renewcommand{\cdesign@rfontman}{\rfontman}%
   \renewcommand{\cdesign@rfontkey}{\rfontkey}%
 }
 \newcommand{\cdesign@keysfont@std}{%
-  \renewcommand{\cdesign@rfontstd}{\footnotesize\sffamily}%
+  \renewcommand{\cdesign@rfontman}{\footnotesize\sffamily}%
   \renewcommand{\cdesign@rfontkey}{\footnotesize\sffamily}%
 }
 \keysfont{std}
 
 \newsavebox{\cdesign@sb}
 \newcommand{\cdesign@legend}[1]{%
-  \sbox\cdesign@sb{\cdesign@rfontstd\let\cnminus\cdesign@minus@cap\cnsetname{#1}}%
+  \sbox\cdesign@sb{\cdesign@rfontman\let\cnminus\cdesign@minus@cap\cnsetname{#1}}%
   \raisebox{\dimexpr(\dp\cdesign@sb-\ht\cdesign@sb)/2\relax}{\usebox\cdesign@sb}%
   \rule[-1.35mm]{0pt}{2.7mm}}
 \newcommand{\cdesign@legendb}[1]{%
@@ -401,13 +401,13 @@
 \newcommand{\cdesign@mcap@tikz}[1]{%
   \raisebox{0pt}[\ht\strutbox][\dp\strutbox]{%
     $\vcenter{\hbox{%
-      \tikz{\node[cdesign@keybase, draw=menuline, font=\cdesign@rfontstd,
+      \tikz{\node[cdesign@keybase, draw=menuline, font=\cdesign@rfontman,
         fill=menufill, text=keyink] (m)
         {\cdesign@legend{#1}};}}}$}}
 \newcommand{\cdesign@rcap@tikz}[1]{%
   \raisebox{0pt}[\ht\strutbox][\dp\strutbox]{%
     $\vcenter{\hbox{%
-      \tikz{\node[cdesign@keybase, draw=keyink, font=\cdesign@rfontstd,
+      \tikz{\node[cdesign@keybase, draw=keyink, font=\cdesign@rfontman,
         fill=rmenufill, text=lcdbg] (r)
         {\cdesign@legend{#1}};}}}$}}
 
