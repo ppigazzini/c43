@@ -5884,34 +5884,7 @@ static void displayLRtemporaryInformation(char *prefix1, char *prefix2, char *pr
   }
 
   static void _showAngularModeGlyph(angularMode_t angularMode, const font_t *font, uint32_t x, uint32_t y) {
-    switch(angularMode) {
-      case amMultPi: {
-        showString(STD_SUP_pir, font, x, y, vmNormal, true, true);
-        break;
-      }
-      case amRadian: {
-        showString(STD_SUP_BOLD_r, font, x, y, vmNormal, true, true);
-        break;
-      }
-      case amGrad: {
-        showString(STD_SUP_BOLD_g, font, x, y, vmNormal, true, true);
-        break;
-      }
-      case amDegree: {
-        showString(STD_DEGREE, font, x, y, vmNormal, true, true);
-        break;
-      }
-      case amDMS: {
-        showString(nimDmsMark(), font, x, y, vmNormal, true, true);
-        break;
-      }
-      case amSecond: {
-        showString("s", font, x, y, vmNormal, true, true);
-        break;
-      }
-      default: {
-      }
-    }
+    showString(angularMode == amDMS ? nimDmsMark() : angularUnitGlyph(angularMode), font, x, y, vmNormal, true, true);  // a D.MS entry shows the mark the next digit takes
   }
 
 

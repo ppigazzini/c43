@@ -1907,25 +1907,33 @@ void fractionToDisplayString(calcRegister_t regist, char *displayString) {
   endingZero++;
 
   _denominator(denom, displayString, &endingZero);
+  strcat(displayString, angularUnitGlyph(getRegisterAngularMode(regist)));  // a tagged angle shows its unit after the fraction, as the decimal display does
+}
 
-  switch(getRegisterAngularMode(regist)) {  // a tagged angle shows its unit after the fraction, as the decimal display does
+
+const char *angularUnitGlyph(uint8_t mode) {  // the mark after a number in that angular unit, and nothing for no unit
+  switch(mode) {
     case amRadian: {
-      strcat(displayString, STD_SUP_BOLD_r);
-      break;
+      return STD_SUP_BOLD_r;
     }
     case amGrad: {
-      strcat(displayString, STD_SUP_BOLD_g);
-      break;
+      return STD_SUP_BOLD_g;
     }
     case amDegree: {
-      strcat(displayString, STD_DEGREE);
-      break;
+      return STD_DEGREE;
+    }
+    case amDMS: {
+      return STD_RIGHT_DOUBLE_QUOTE;
     }
     case amMultPi: {
-      strcat(displayString, STD_SUP_pir);
-      break;
+      return STD_SUP_pir;
     }
-    default: ;
+    case amSecond: {
+      return "s";
+    }
+    default: {
+      return "";
+    }
   }
 }
 
@@ -2040,17 +2048,8 @@ void angle34ToDisplayString2(const real34_t *angle34, uint8_t modeIn, char *disp
   else {
     real34ToDisplayString2(angle34, displayString, displayHasNDigits, limitExponent, mode == amSecond, frontSpace, isReal, limitIrfrac);
 
-    if(mode == amRadian) {
-      strcat(displayString, STD_SUP_BOLD_r);
-    }
-    else if(mode == amGrad) {
-      strcat(displayString, STD_SUP_BOLD_g);
-    }
-    else if(mode == amDegree) {
-      strcat(displayString, STD_DEGREE);
-    }
-    else if(mode == amSecond) {
-      strcat(displayString, "s");
+    if(mode == amRadian || mode == amGrad || mode == amDegree || mode == amSecond) {
+      strcat(displayString, angularUnitGlyph(mode));
     }
     else {
       strcat(displayString, "?");

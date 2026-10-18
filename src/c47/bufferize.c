@@ -859,14 +859,14 @@ TO_QSPI static const numStr NumMsg[] = { { "^0" }, { "^1" }, { "^2" }, { "^3" },
     }
     bool_t realPart = nimNumberPart == NP_INT_10 || nimNumberPart == NP_REAL_FLOAT_PART || nimNumberPart == NP_REAL_EXPONENT;
     bool_t fractionPart = nimNumberPart == NP_FRACTION_DENOMINATOR || nimNumberPart == NP_HP32SII_DENOMINATOR;
-    return (realPart || fractionPart) && calcMode == CM_NIM && lastIntegerBase == 0 && Input_Default != ID_CPXDP && getRegisterDataType(REGISTER_X) == dtReal34;
+    return (realPart || fractionPart) && calcMode == CM_NIM && lastIntegerBase == 0 && Input_Default != ID_CPXDP;  // X is the real liftStack made for the entry
   }
 
   static bool_t nimDmsDigits(void) {  // the number being entered has the unit D.MS, so the digits after the radix mark are minutes and seconds
     if(nimComplexPart()) {
       return nimPolarAngularMode == amDMS;
     }
-    return calcMode == CM_NIM && getRegisterDataType(REGISTER_X) == dtReal34 && getRegisterAngularMode(REGISTER_X) == amDMS;
+    return calcMode == CM_NIM && getRegisterAngularMode(REGISTER_X) == amDMS;
   }
 
   const char *nimDmsMark(void) {  // the mark after the cursor in a D.MS entry: degrees with no radix mark, minutes until two digits follow it, then seconds
@@ -2490,7 +2490,7 @@ TO_QSPI static const numStr NumMsg[] = { { "^0" }, { "^1" }, { "^2" }, { "^3" },
       return;
     }
 
-    angularMode_t drgUnit = (calcMode == CM_NIM && getRegisterDataType(REGISTER_X) == dtReal34) ? getRegisterAngularMode(REGISTER_X) : amNone;  // the unit DRG gave the number
+    angularMode_t drgUnit = (calcMode == CM_NIM ? getRegisterAngularMode(REGISTER_X) : amNone);  // the unit DRG gave the number
     bool_t delayedShortIntegerCHS = false;
     //#if defined(PC_BUILD)
     //  printf("closeNIM: aimBuffer=%s volid=%d nimNumberPart=%d NP_INT_BASE=%d\n",aimBuffer, validShortIntegerInX(), nimNumberPart, NP_INT_BASE);
