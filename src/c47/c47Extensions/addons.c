@@ -2292,29 +2292,25 @@ void DRG_cyc(uint16_t * dest) {
       } while(unit != *dest && !(drgConfig & (1 << unit)));
       *dest = unit;
     }
-    if((drgConfig & (1 << DRG_AUTO_ADM_BIT)) && *dest <= amMultPi && *dest != currentAngularMode) {  // AUTADM: the unit becomes ADM
-      fnAngularMode(*dest);
-    }
+    drgAutoAdm(*dest);
   }
 
-void DRG_cycNim(uint16_t *dest) {  // DRG in number entry: as DRG_cyc, but no unit comes after the last unit before the one the cycle started on
-  if(*dest == amNone) {
-    nimDrgStartUnit = currentAngularMode;
+void drgAutoAdm(uint16_t unit) {  // AUTADM: the unit DRG chose becomes ADM
+  if((drgConfig & (1 << DRG_AUTO_ADM_BIT)) && unit <= amMultPi && unit != currentAngularMode) {
+    fnAngularMode(unit);
   }
-  else {
-    if(nimDrgStartUnit > amMultPi) {  // the entry started with a unit
-      nimDrgStartUnit = *dest;
-    }
-    uint16_t unit = *dest;
-    do {
-      unit = drgNextUnit[unit];
-    } while(unit != nimDrgStartUnit && !(drgConfig & (1 << unit)));
-    if(unit == nimDrgStartUnit) {
-      *dest = amNone;
-      return;
-    }
+}
+
+void DRG_cycNim(uint16_t *dest) {  // DRG in number entry: ADM first, then the next units set in drgConfig, and no unit before ADM again; AUTADM waits for the entry to close
+  uint16_t unit = *dest;
+  if(unit == amNone) {
+    *dest = currentAngularMode;
+    return;
   }
-  DRG_cyc(dest);
+  do {
+    unit = drgNextUnit[unit];
+  } while(unit != currentAngularMode && !(drgConfig & (1 << unit)));
+  *dest = (unit == currentAngularMode ? amNone : unit);
 }
 
 

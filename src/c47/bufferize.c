@@ -1441,7 +1441,6 @@ TO_QSPI static const numStr NumMsg[] = { { "^0" }, { "^1" }, { "^2" }, { "^3" },
           nimPolarAngularMode = amNone;
           if(nimDrgChoosesUnit() && ((getSystemFlag(FLAG_POLAR) && !temporaryFlagRect) || temporaryFlagPolar)) {
             nimPolarAngularMode = currentAngularMode;
-            nimDrgStartUnit = currentAngularMode;
           }
           if(calcMode == CM_NIM) {
             setRegisterAngularMode(REGISTER_X, amNone);
@@ -2442,6 +2441,7 @@ TO_QSPI static const numStr NumMsg[] = { { "^0" }, { "^1" }, { "^2" }, { "^3" },
     }
     temporaryFlagRect = false;
     temporaryFlagPolar = false;
+    drgAutoAdm(nimPolarAngularMode);
     nimPolarAngularMode = amNone;
     fnSetFlag(FLAG_CPXRES);
   }
@@ -2490,6 +2490,7 @@ TO_QSPI static const numStr NumMsg[] = { { "^0" }, { "^1" }, { "^2" }, { "^3" },
       return;
     }
 
+    angularMode_t drgUnit = (calcMode == CM_NIM && getRegisterDataType(REGISTER_X) == dtReal34) ? getRegisterAngularMode(REGISTER_X) : amNone;  // the unit DRG gave the number
     bool_t delayedShortIntegerCHS = false;
     //#if defined(PC_BUILD)
     //  printf("closeNIM: aimBuffer=%s volid=%d nimNumberPart=%d NP_INT_BASE=%d\n",aimBuffer, validShortIntegerInX(), nimNumberPart, NP_INT_BASE);
@@ -2797,6 +2798,9 @@ TO_QSPI static const numStr NumMsg[] = { { "^0" }, { "^1" }, { "^2" }, { "^3" },
     closeNim_exit:
     if(calcMode != CM_NIM) {      // a refused close keeps NIM open
       nimNumberPart = NP_EMPTY;   //Added to ensure test for nimNumberPart in insertStepInProgram() will have the correct value
+      if(lastErrorCode == 0) {
+        drgAutoAdm(drgUnit);
+      }
     }
   }
 

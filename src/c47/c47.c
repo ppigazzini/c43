@@ -367,7 +367,6 @@ calcRegister_t         regStatsXY;
 bool_t                 temporaryFlagRect;
 bool_t                 temporaryFlagPolar;
 uint8_t                nimPolarAngularMode = amNone;
-uint8_t                nimDrgStartUnit = amNone;
 int                    vbatVIntegrated = 3000;
 uint32_t               timeLastOp = 0;
 uint32_t               timeLastOp0 = 0;
