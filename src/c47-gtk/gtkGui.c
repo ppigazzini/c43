@@ -3544,6 +3544,7 @@ void labelCaptionNormal(const calcKey_t *key, GtkWidget *button, GtkWidget *lblF
           stringToUtf8(indexOfItems[numlockReplacements(4,max(key->fShiftedAim, -key->fShiftedAim),getSystemFlag(FLAG_NUMLOCK),true,false)].itemSoftmenuName, lbl);
       }
 
+      //Keyboard AIM f-layer text replacements
       if(lbl[0] == 32 && lbl[1]==0) {
         lbl[0]=0xC2;          //JM SPACE the space character is not in the font. \rather use . . for space.
         lbl[1]=0xB7;          //JM SPACE
@@ -3552,8 +3553,8 @@ void labelCaptionNormal(const calcKey_t *key, GtkWidget *button, GtkWidget *lblF
         lbl[4]=0xb7;          //JM SPACE
         lbl[5]=0;             //JM SPACE
       }
-      else if(key->fShiftedAim == CHR_caseUP || key->fShiftedAim == CHR_caseDN) {
-        lbl[5] = 0;
+      else if(key->fShiftedAim == ITM_CASEUP || key->fShiftedAim == ITM_CASEDN) {
+        lbl[4] = 0;
       }
 
       if(debugLabelConsistency(lbl, "labelCaptionAimFa", key, NULL, false)) {
@@ -3651,6 +3652,11 @@ void labelCaptionNormal(const calcKey_t *key, GtkWidget *button, GtkWidget *lblF
       //GShift set label
       if(gAim == 0) {
         lbl[0] = 0;
+      }
+
+      //Keyboard AIM -layer text replacements
+      if(key->gShiftedAim == ITM_SUPUP || key->gShiftedAim == ITM_SUBDN) {
+        lbl[3] = 0;
       }
 
       gtk_label_set_label(GTK_LABEL(lblG), (gchar *)lbl);
