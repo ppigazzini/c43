@@ -1907,11 +1907,13 @@ void fractionToDisplayString(calcRegister_t regist, char *displayString) {
   endingZero++;
 
   _denominator(denom, displayString, &endingZero);
-  strcat(displayString, angularUnitGlyph(getRegisterAngularMode(regist)));  // a tagged angle shows its unit after the fraction, as the decimal display does
+  #if defined(OPTION_DRG_CFG)
+    strcat(displayString, angularUnitGlyph(getRegisterAngularMode(regist)));  // a tagged angle shows its unit after the fraction, as the decimal display does
+  #endif // OPTION_DRG_CFG
 }
 
 
-const char *angularUnitGlyph(uint8_t mode) {  // the mark after a number in that angular unit, and nothing for no unit
+const char *angularUnitGlyph(uint8_t mode) {  // the mark after a number in that angular unit; nothing for no unit, and for D.MS, whose marks are among the digits
   switch(mode) {
     case amRadian: {
       return STD_SUP_BOLD_r;
@@ -1921,9 +1923,6 @@ const char *angularUnitGlyph(uint8_t mode) {  // the mark after a number in that
     }
     case amDegree: {
       return STD_DEGREE;
-    }
-    case amDMS: {
-      return STD_RIGHT_DOUBLE_QUOTE;
     }
     case amMultPi: {
       return STD_SUP_pir;

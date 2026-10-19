@@ -695,12 +695,14 @@ void fnPem(uint16_t unusedButMandatoryParameter) {
             *(tstr++) = angleChars[(editingLiteralType - STRING_ANGLE_RADIAN) * 2    ];
             *(tstr++) = angleChars[(editingLiteralType - STRING_ANGLE_RADIAN) * 2 + 1];
           }
-          else if(editingLiteralType == STRING_ANGLE_DMS) {  // the step is a real until the input closes, so the mark follows the cursor
-            *(tstr++) = STD_CURSOR[0];
-            *(tstr++) = STD_CURSOR[1];
-            *(tstr++) = STD_RIGHT_DOUBLE_QUOTE[0];
-            *(tstr++) = STD_RIGHT_DOUBLE_QUOTE[1];
-          }
+          #if defined(OPTION_DRG_CFG)
+            else if(editingLiteralType == STRING_ANGLE_DMS) {  // the step is a real until the input closes, so the mark follows the cursor
+              *(tstr++) = STD_CURSOR[0];
+              *(tstr++) = STD_CURSOR[1];
+              *(tstr++) = STD_RIGHT_DOUBLE_QUOTE[0];
+              *(tstr++) = STD_RIGHT_DOUBLE_QUOTE[1];
+            }
+          #endif // OPTION_DRG_CFG
           else {
             *(tstr++) = STD_CURSOR[0];
             *(tstr++) = STD_CURSOR[1];
@@ -1578,17 +1580,19 @@ void insertStepInProgram(const int16_t newFunc) {
     aimBuffer[0] = '!';
   }
   else if((func == ITM_DRG) && aimBuffer[0] != 0 && !getSystemFlag(FLAG_ALPHA) && (nimNumberPart == NP_INT_10 || nimNumberPart == NP_REAL_FLOAT_PART)) {
-    if(drgConfig & (1 << DRG_NIM_BIT)) {
-      uint16_t unit = editingLiteralType - STRING_ANGLE_RADIAN;  // STRING_ANGLE_* follow angularMode_t
-      if(unit > amMultPi) {
-        unit = amNone;
+    #if defined(OPTION_DRG_CFG)
+      if(drgConfig & (1 << DRG_NIM_BIT)) {
+        uint16_t unit = editingLiteralType - STRING_ANGLE_RADIAN;  // STRING_ANGLE_* follow angularMode_t
+        if(unit > amMultPi) {
+          unit = amNone;
+        }
+        DRG_cycNim(&unit);
+        DRG_Cycling = 0;
+        editingLiteralType = (unit == amNone ? 0 : STRING_ANGLE_RADIAN + unit);
+        pemAddNumber(ITM_NOP, true);    // the step in the program becomes a literal of that unit, and the input stays open
+        return;
       }
-      DRG_cycNim(&unit);
-      DRG_Cycling = 0;
-      editingLiteralType = (unit == amNone ? 0 : STRING_ANGLE_RADIAN + unit);
-      pemAddNumber(ITM_NOP, true);    // the step in the program becomes a literal of that unit, and the input stays open
-      return;
-    }
+    #endif // OPTION_DRG_CFG
     switch(currentAngularMode) {
       case amRadian : _pemCloseAngleInput(ITM_RAD2); break;
       case amGrad   : _pemCloseAngleInput(ITM_GRAD2); break;

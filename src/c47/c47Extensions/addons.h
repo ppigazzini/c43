@@ -23,9 +23,10 @@ void fnJM_2SI       (uint16_t unusedButMandatoryParameter);
 void fnAngularModeJM(uint16_t unusedButMandatoryParameter);
 void fnDRG          (uint16_t unusedButMandatoryParameter);
 void fnDrgToggle    (uint16_t bit);
-void DRG_cyc        (uint16_t * dest);
-void DRG_cycNim     (uint16_t *dest);
-void drgAutoAdm     (uint16_t unit);
+#if defined(OPTION_DRG_CFG)
+  void DRG_cycNim   (uint16_t *dest);
+  void drgAutoAdm   (uint16_t unit);
+#endif // OPTION_DRG_CFG
 void fnChangeBaseJM (uint16_t unusedButMandatoryParameter);
 void fnChangeBaseMNU(uint16_t unusedButMandatoryParameter);
 void fnInDefault    (uint16_t inputDefault);

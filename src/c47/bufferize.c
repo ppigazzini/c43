@@ -162,7 +162,9 @@ TO_QSPI const fInMim_t MimFunctionsType0[] =
     {ITM_8        },
     {ITM_9        },
     {ITM_CHS      },
-    {ITM_DRG      },
+    #if defined(OPTION_DRG_CFG)
+      {ITM_DRG      },
+    #endif // OPTION_DRG_CFG
     {ITM_CONSTpi  }, // do mimAddNumber(item);
   };
 
@@ -835,6 +837,7 @@ TO_QSPI static const numStr NumMsg[] = { { "^0" }, { "^1" }, { "^2" }, { "^3" },
     return posHash > 0;
   }
 
+#if defined(OPTION_DRG_CFG)
   bool_t nimComplexPart(void) {  // the imaginary part or the angle of a complex number is being entered
     switch(nimNumberPart) {
       case NP_COMPLEX_INT_PART:
@@ -881,6 +884,7 @@ TO_QSPI static const numStr NumMsg[] = { { "^0" }, { "^1" }, { "^2" }, { "^3" },
     }
     return STD_RIGHT_DOUBLE_QUOTE;
   }
+#endif // OPTION_DRG_CFG
 
   void addItemToNimBuffer(int16_t item) {
     int16_t lastChar, index;
@@ -1437,15 +1441,17 @@ TO_QSPI static const numStr NumMsg[] = { { "^0" }, { "^1" }, { "^2" }, { "^3" },
           default: {
           }
         }
-        if(nimComplexPart()) {  // i or i∠ sets the unit of the angle: ADM for a polar entry when NIMDRG is set, none otherwise, and never the unit DRG gave the real part
-          nimPolarAngularMode = amNone;
-          if(nimDrgChoosesUnit() && ((getSystemFlag(FLAG_POLAR) && !temporaryFlagRect) || temporaryFlagPolar)) {
-            nimPolarAngularMode = currentAngularMode;
+        #if defined(OPTION_DRG_CFG)
+          if(nimComplexPart()) {  // i or i∠ sets the unit of the angle: ADM for a polar entry when NIMDRG is set, none otherwise, and never the unit DRG gave the real part
+            nimPolarAngularMode = amNone;
+            if(nimDrgChoosesUnit() && ((getSystemFlag(FLAG_POLAR) && !temporaryFlagRect) || temporaryFlagPolar)) {
+              nimPolarAngularMode = currentAngularMode;
+            }
+            if(calcMode == CM_NIM) {
+              setRegisterAngularMode(REGISTER_X, amNone);
+            }
           }
-          if(calcMode == CM_NIM) {
-            setRegisterAngularMode(REGISTER_X, amNone);
-          }
-        }
+        #endif // OPTION_DRG_CFG
         break;
       }
 
@@ -1870,59 +1876,59 @@ TO_QSPI static const numStr NumMsg[] = { { "^0" }, { "^1" }, { "^2" }, { "^3" },
       }
 
       case ITM_DRG:{                       //JM
-        if(nimDrgChoosesUnit()) {
-          done = true;
-          if(nimComplexPart()) {           // no unit is a rectangular entry, a unit is a polar entry with its angle in that unit
-            uint16_t unit = nimPolarAngularMode;
-            DRG_cycNim(&unit);
-            nimPolarAngularMode = unit;
-            temporaryFlagRect = (unit == amNone);
-            temporaryFlagPolar = (unit != amNone);
-          }
-          else {                           // the tag of X is the unit closeNim gives the number
-            uint16_t unit = getRegisterAngularMode(REGISTER_X);
-            DRG_cycNim(&unit);
-            setRegisterAngularMode(REGISTER_X, unit);
-          }
-          DRG_Cycling = 0;
-        }
-        else {
-          DRG_Cycling = 0;
-          if(nimNumberPart == NP_INT_10 || nimNumberPart == NP_REAL_FLOAT_PART || nimNumberPart == NP_REAL_EXPONENT) {
+        DRG_Cycling = 0;
+        #if defined(OPTION_DRG_CFG)
+          if(nimDrgChoosesUnit()) {
             done = true;
+            if(nimComplexPart()) {           // no unit is a rectangular entry, a unit is a polar entry with its angle in that unit
+              uint16_t unit = nimPolarAngularMode;
+              DRG_cycNim(&unit);
+              nimPolarAngularMode = unit;
+              temporaryFlagRect = (unit == amNone);
+              temporaryFlagPolar = (unit != amNone);
+            }
+            else {                           // the tag of X is the unit closeNim gives the number
+              uint16_t unit = getRegisterAngularMode(REGISTER_X);
+              DRG_cycNim(&unit);
+              setRegisterAngularMode(REGISTER_X, unit);
+            }
+            break;
+          }
+        #endif // OPTION_DRG_CFG
+        if(nimNumberPart == NP_INT_10 || nimNumberPart == NP_REAL_FLOAT_PART || nimNumberPart == NP_REAL_EXPONENT) {
+          done = true;
 
-            closeNim();
+          closeNim();
 
-            if(calcMode != CM_NIM && lastErrorCode == 0) {
-              copySourceRegisterToDestRegister(REGISTER_X, TEMP_REGISTER_1);
-              if(getRegisterDataType(REGISTER_X) == dtLongInteger) {
-                convertLongIntegerRegisterToReal34Register(REGISTER_X, REGISTER_X);
+          if(calcMode != CM_NIM && lastErrorCode == 0) {
+            copySourceRegisterToDestRegister(REGISTER_X, TEMP_REGISTER_1);
+            if(getRegisterDataType(REGISTER_X) == dtLongInteger) {
+              convertLongIntegerRegisterToReal34Register(REGISTER_X, REGISTER_X);
+            }
+            if(getRegisterDataType(REGISTER_X) == dtReal34 && getRegisterAngularMode(REGISTER_X) == amNone) {
+              if(currentAngularMode == amDMS) {
+                fnCvtFromCurrentAngularMode(amDMS);
               }
-              if(getRegisterDataType(REGISTER_X) == dtReal34 && getRegisterAngularMode(REGISTER_X) == amNone) {
-                if(currentAngularMode == amDMS) {
-                  fnCvtFromCurrentAngularMode(amDMS);
-                }
-                else if(currentAngularMode == amMultPi) {
-                  fnCvtFromCurrentAngularMode(amMultPi);
-                }
-                else {
-                  setRegisterAngularMode(REGISTER_X, currentAngularMode);
-                }
-              }
-
-              if(lastErrorCode == 0) {
-                setSystemFlag(FLAG_ASLIFT);
-                #if defined(OPTION_IR_PRINTING)
-                  printTraceX(LINE_NOLF);
-                  printTrace(ITM_ENTER, NOPARAM);   // Close NIM ended with entering the value on the stack
-                #endif //OPTION_IR_PRINTING
+              else if(currentAngularMode == amMultPi) {
+                fnCvtFromCurrentAngularMode(amMultPi);
               }
               else {
-                undo();
+                setRegisterAngularMode(REGISTER_X, currentAngularMode);
               }
-              copySourceRegisterToDestRegister(TEMP_REGISTER_1, REGISTER_L);
-              return;
             }
+
+            if(lastErrorCode == 0) {
+              setSystemFlag(FLAG_ASLIFT);
+              #if defined(OPTION_IR_PRINTING)
+                printTraceX(LINE_NOLF);
+                printTrace(ITM_ENTER, NOPARAM);   // Close NIM ended with entering the value on the stack
+              #endif //OPTION_IR_PRINTING
+            }
+            else {
+              undo();
+            }
+            copySourceRegisterToDestRegister(TEMP_REGISTER_1, REGISTER_L);
+            return;
           }
         }
         break;
@@ -2211,14 +2217,18 @@ TO_QSPI static const numStr NumMsg[] = { { "^0" }, { "^1" }, { "^2" }, { "^3" },
     displayBuffer[dest] = 0;
 
     if(nimNumberPart == NP_REAL_FLOAT_PART || nimNumberPart == NP_REAL_EXPONENT || nimNumberPart == NP_COMPLEX_FLOAT_PART || nimNumberPart == NP_COMPLEX_EXPONENT) {
-      bool_t dms = (nimNumberPart == NP_REAL_FLOAT_PART || nimNumberPart == NP_COMPLEX_FLOAT_PART) && nimDmsDigits();  // D.MS digits show their marks as typed and no gaps
-      if(dms) {
-        strcpy(displayBuffer + dest, STD_DEGREE);
-        dest += 2;
-      }
-      else {
+      #if defined(OPTION_DRG_CFG)
+        bool_t dms = (nimNumberPart == NP_REAL_FLOAT_PART || nimNumberPart == NP_COMPLEX_FLOAT_PART) && nimDmsDigits();  // D.MS digits show their marks as typed and no gaps
+        if(dms) {
+          strcpy(displayBuffer + dest, STD_DEGREE);
+          dest += 2;
+        }
+        else {
+          displayBuffer[dest++] = '.';
+        }
+      #else // !OPTION_DRG_CFG
         displayBuffer[dest++] = '.';
-      }
+      #endif // OPTION_DRG_CFG
 
       buffer += source + 1;
 
@@ -2227,16 +2237,20 @@ TO_QSPI static const numStr NumMsg[] = { { "^0" }, { "^1" }, { "^2" }, { "^3" },
 
       for(source=0; source<numDigits; source++) {
         displayBuffer[dest++] = buffer[source];
-        if(!dms) {
+        #if defined(OPTION_DRG_CFG)
+          if(!dms) {
+            dest += insertGapFP(displayBuffer + dest, numDigits, source);
+          }
+          else if(source == 1) {
+            strcpy(displayBuffer + dest, STD_RIGHT_SINGLE_QUOTE);
+            dest += 2;
+          }
+          else if(source == 3) {
+            displayBuffer[dest++] = '.';
+          }
+        #else // !OPTION_DRG_CFG
           dest += insertGapFP(displayBuffer + dest, numDigits, source);
-        }
-        else if(source == 1) {
-          strcpy(displayBuffer + dest, STD_RIGHT_SINGLE_QUOTE);
-          dest += 2;
-        }
-        else if(source == 3) {
-          displayBuffer[dest++] = '.';
-        }
+        #endif // OPTION_DRG_CFG
       }
 
       displayBuffer[dest] = 0;
@@ -2421,19 +2435,27 @@ TO_QSPI static const numStr NumMsg[] = { { "^0" }, { "^1" }, { "^2" }, { "^3" },
       }
       else {
         cplx_t z;
-        if(nimPolarAngularMode == amDMS) {  // the angle digits are degrees, minutes and seconds
-          real34FromDmsToDeg(dest_i, dest_i);
-        }
+        #if defined(OPTION_DRG_CFG)
+          if(nimPolarAngularMode == amDMS) {  // the angle digits are degrees, minutes and seconds
+            real34FromDmsToDeg(dest_i, dest_i);
+          }
+        #endif // OPTION_DRG_CFG
         real34ToReal(dest_r, &z.Mag);
         real34ToReal(dest_i, &z.Arg);
-        realPolarToRectangularInUnit(&z.Mag, &z.Arg, nimPolarAngularMode == amNone ? currentAngularMode : nimPolarAngularMode, &z, &ctxtReal39);
+        #if defined(OPTION_DRG_CFG)
+          realPolarToRectangularInUnit(&z.Mag, &z.Arg, nimPolarAngularMode == amNone ? currentAngularMode : nimPolarAngularMode, &z, &ctxtReal39);
+        #else // !OPTION_DRG_CFG
+          realPolarToRectangularInUnit(&z.Mag, &z.Arg, currentAngularMode, &z, &ctxtReal39);
+        #endif // OPTION_DRG_CFG
         realToReal34(&z.Real, dest_r);
         realToReal34(&z.Imag, dest_i);
       }
       fnToPolar2(0);
-      if(nimPolarAngularMode != amNone && calcMode != CM_MIM) {  // the number in X shows its angle in the unit DRG chose
-        setComplexRegisterAngularMode(REGISTER_X, nimPolarAngularMode);
-      }
+      #if defined(OPTION_DRG_CFG)
+        if(nimPolarAngularMode != amNone && calcMode != CM_MIM) {  // the number in X shows its angle in the unit DRG chose
+          setComplexRegisterAngularMode(REGISTER_X, nimPolarAngularMode);
+        }
+      #endif // OPTION_DRG_CFG
     }
 
     else if((!getSystemFlag(FLAG_POLAR) && !temporaryFlagPolar) || temporaryFlagRect) { // rect mode
@@ -2441,8 +2463,10 @@ TO_QSPI static const numStr NumMsg[] = { { "^0" }, { "^1" }, { "^2" }, { "^3" },
     }
     temporaryFlagRect = false;
     temporaryFlagPolar = false;
-    drgAutoAdm(nimPolarAngularMode);
-    nimPolarAngularMode = amNone;
+    #if defined(OPTION_DRG_CFG)
+      drgAutoAdm(nimPolarAngularMode);
+      nimPolarAngularMode = amNone;
+    #endif // OPTION_DRG_CFG
     fnSetFlag(FLAG_CPXRES);
   }
 
@@ -2490,7 +2514,9 @@ TO_QSPI static const numStr NumMsg[] = { { "^0" }, { "^1" }, { "^2" }, { "^3" },
       return;
     }
 
-    angularMode_t drgUnit = (calcMode == CM_NIM ? getRegisterAngularMode(REGISTER_X) : amNone);  // the unit DRG gave the number
+    #if defined(OPTION_DRG_CFG)
+      angularMode_t drgUnit = (calcMode == CM_NIM ? getRegisterAngularMode(REGISTER_X) : amNone);  // the unit DRG gave the number
+    #endif // OPTION_DRG_CFG
     bool_t delayedShortIntegerCHS = false;
     //#if defined(PC_BUILD)
     //  printf("closeNIM: aimBuffer=%s volid=%d nimNumberPart=%d NP_INT_BASE=%d\n",aimBuffer, validShortIntegerInX(), nimNumberPart, NP_INT_BASE);
@@ -2798,9 +2824,11 @@ TO_QSPI static const numStr NumMsg[] = { { "^0" }, { "^1" }, { "^2" }, { "^3" },
     closeNim_exit:
     if(calcMode != CM_NIM) {      // a refused close keeps NIM open
       nimNumberPart = NP_EMPTY;   //Added to ensure test for nimNumberPart in insertStepInProgram() will have the correct value
-      if(lastErrorCode == 0) {
-        drgAutoAdm(drgUnit);
-      }
+      #if defined(OPTION_DRG_CFG)
+        if(lastErrorCode == 0) {
+          drgAutoAdm(drgUnit);
+        }
+      #endif // OPTION_DRG_CFG
     }
   }
 

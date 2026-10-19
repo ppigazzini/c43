@@ -454,7 +454,11 @@ void fnStoreConfig(uint16_t regist) {
   storeToDtConfigDescriptor(grpGroupingBin);
   storeToDtConfigDescriptor(graMod);
   storeToDtConfigDescriptor(graFont);
-  configToStore->drgConfig = drgConfig ^ DRG_CONFIG_DEFAULT;  // relative to the default, so a 0 in the byte recalls the default configuration
+  #if defined(OPTION_DRG_CFG)
+    configToStore->drgConfig = drgConfig ^ DRG_CONFIG_DEFAULT;  // relative to the default, so a 0 in the byte recalls the default configuration
+  #else // !OPTION_DRG_CFG
+    configToStore->drgConfig = 0;
+  #endif // OPTION_DRG_CFG
   storeToDtConfigDescriptor(    compatibility_byte7);
   storeToDtConfigDescriptor(    compatibility_byte8);
   storeToDtConfigDescriptor(    compatibility_byte9);

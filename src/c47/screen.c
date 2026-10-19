@@ -2897,7 +2897,11 @@ void createSubstrings(uint8_t number) {
 
     if(getRegisterDataType(REGISTER_X) == dtReal34) {
       clearRegisterLine(REGISTER_X, true, true);
-      if(getSystemFlag(FLAG_FRACT) && getRegisterAngularMode(REGISTER_X) != amDMS) {
+      #if defined(OPTION_DRG_CFG)
+        if(getSystemFlag(FLAG_FRACT) && getRegisterAngularMode(REGISTER_X) != amDMS) {
+      #else // !OPTION_DRG_CFG
+        if(getSystemFlag(FLAG_FRACT)) {
+      #endif // OPTION_DRG_CFG
         fractionToDisplayString(REGISTER_X, tmpString);
       }
       else {
@@ -4394,7 +4398,9 @@ static void displayLRtemporaryInformation(char *prefix1, char *prefix2, char *pr
 /*Main type dtReal34 FLAG_FRACT*/
         else if(getSystemFlag(FLAG_FRACT)
                     && (    getRegisterDataType(regist) == dtReal34
-                         && getRegisterAngularMode(regist) != amDMS              // a D.MS angle keeps its degrees, minutes and seconds
+                         #if defined(OPTION_DRG_CFG)
+                           && getRegisterAngularMode(regist) != amDMS            // a D.MS angle keeps its degrees, minutes and seconds
+                         #endif // OPTION_DRG_CFG
                          && (
                                 real34CompareAbsLessThan(REGISTER_REAL34_DATA(regist), const34_1e6)
                              || real34IsZero(REGISTER_REAL34_DATA(regist))
@@ -5884,26 +5890,37 @@ static void displayLRtemporaryInformation(char *prefix1, char *prefix2, char *pr
   }
 
   static void _showAngularModeGlyph(angularMode_t angularMode, const font_t *font, uint32_t x, uint32_t y) {
-    showString(angularMode == amDMS ? nimDmsMark() : angularUnitGlyph(angularMode), font, x, y, vmNormal, true, true);  // a D.MS entry shows the mark the next digit takes
+    #if defined(OPTION_DRG_CFG)
+      showString(angularMode == amDMS ? nimDmsMark() : angularUnitGlyph(angularMode), font, x, y, vmNormal, true, true);  // a D.MS entry shows the mark the next digit takes
+    #else // !OPTION_DRG_CFG
+      showString(angularUnitGlyph(angularMode), font, x, y, vmNormal, true, true);
+    #endif // OPTION_DRG_CFG
   }
 
 
   void displayNim(const char *nim, const char *lastBase, int16_t wLastBaseNumeric, int16_t wLastBaseStandard) {
     int16_t w;
+    bool_t showLastBase = lastIntegerBase != 0 || (aimBuffer[0] != 0 && aimBuffer[strlen(aimBuffer)-1] == '/');
     angularMode_t xangularMode = (getRegisterDataType(REGISTER_X) == dtReal34) ? getRegisterAngularMode(REGISTER_X) : amNone;
-    if(nimPolarAngularMode != amNone && nimComplexPart()) {
-      xangularMode = nimPolarAngularMode;  // a polar entry shows the unit DRG chose for its angle
-    }
+    #if defined(OPTION_DRG_CFG)
+      if(nimPolarAngularMode != amNone && nimComplexPart()) {
+        xangularMode = nimPolarAngularMode;  // a polar entry shows the unit DRG chose for its angle
+      }
+    #else // !OPTION_DRG_CFG
+      if(showLastBase) {
+        xangularMode = amNone;  // the base or the denominator takes the place of the unit
+      }
+    #endif // OPTION_DRG_CFG
     if(stringWidth(nim, &numericFont, true, true) + wLastBaseNumeric <= SCREEN_WIDTH - 16) { // 16 is the numeric font cursor width
       xCursor = showString(nim, &numericFont, 0, Y_POSITION_OF_NIM_LINE - checkHPoffset, vmNormal, true, true);
       yCursor = Y_POSITION_OF_NIM_LINE;
       cursorFont = &numericFont;
 
       uint32_t xUnit = xCursor + 16;
-      if(lastIntegerBase != 0 || (aimBuffer[0] != 0 && aimBuffer[strlen(aimBuffer)-1]=='/')) {
+      if(showLastBase) {
         xUnit = showString(lastBase, &numericFont, xCursor + 16, Y_POSITION_OF_NIM_LINE - checkHPoffset, vmNormal, true, true);
       }
-      if(xangularMode < amNone) {  // the unit follows the denominator a fraction entry offers
+      if(xangularMode < amNone) {
         _showAngularModeGlyph(xangularMode, &numericFont, xUnit, Y_POSITION_OF_NIM_LINE - checkHPoffset);
       }
     }
@@ -5913,7 +5930,7 @@ static void displayLRtemporaryInformation(char *prefix1, char *prefix2, char *pr
       cursorFont = &standardFont;
 
       uint32_t xUnit = xCursor + 8;
-      if(lastIntegerBase != 0 || (aimBuffer[0] != 0 && aimBuffer[strlen(aimBuffer)-1]=='/')) {
+      if(showLastBase) {
         xUnit = showString(lastBase, &standardFont, xCursor + 8, Y_POSITION_OF_NIM_LINE + 6, vmNormal, true, true);
       }
       if(xangularMode < amNone) {
@@ -5940,7 +5957,7 @@ static void displayLRtemporaryInformation(char *prefix1, char *prefix2, char *pr
         cursorFont = &standardFont;
 
         uint32_t xUnit = xCursor + 8;
-        if(lastIntegerBase != 0 || (aimBuffer[0] != 0 && aimBuffer[strlen(aimBuffer)-1] == '/')) {
+        if(showLastBase) {
           xUnit = showString(lastBase, &standardFont, xCursor + 8, Y_POSITION_OF_NIM_LINE + 18, vmNormal, true, true);
         }
         if(xangularMode < amNone) {

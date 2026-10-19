@@ -871,12 +871,14 @@ void mimAddNumber(int16_t item) {
       break;
     }
 
-    case ITM_DRG: {
-      if(!nimDrgChoosesUnit()) {  // DRG chooses the angular unit of a complex element being entered, and does nothing otherwise
-        return;
+    #if defined(OPTION_DRG_CFG)
+      case ITM_DRG: {
+        if(!nimDrgChoosesUnit()) {  // DRG chooses the angular unit of a complex element being entered, and does nothing otherwise
+          return;
+        }
+        break;
       }
-      break;
-    }
+    #endif // OPTION_DRG_CFG
 
     case ITM_CONSTpi: {
       if(aimBuffer[0] == 0) {

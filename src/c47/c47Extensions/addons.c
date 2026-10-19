@@ -2278,7 +2278,11 @@ void fnAngularModeJM(uint16_t AMODE) { //Setting to HMS does not change AM
 
 
 
-TO_QSPI static const uint8_t drgNextUnit[] = { amGrad, amDMS, amRadian, amMultPi, amDegree };  // indexed by angularMode_t, the order of the DRG menu: D, R, G, D.MS, MULπ, D
+#if defined(OPTION_DRG_CFG)
+  TO_QSPI static const uint8_t drgNextUnit[] = { amGrad, amDMS, amRadian, amMultPi, amDegree };  // indexed by angularMode_t, the order of the DRG menu: D, R, G, D.MS, MULπ, D
+#else // !OPTION_DRG_CFG
+  TO_QSPI static const uint8_t drgNextUnit[] = { amGrad, amDegree, amRadian, amDegree, amRadian };  // indexed by angularMode_t: R, G, D, R, and D.MS to D, MULπ to R
+#endif // OPTION_DRG_CFG
 
 void DRG_cyc(uint16_t * dest) {
     DRG_Cycling = 1;
@@ -2286,15 +2290,22 @@ void DRG_cyc(uint16_t * dest) {
       *dest = currentAngularMode; //converts from to the same, i.e. get to current angle mode
     }
     else if(*dest <= amMultPi) {  // the next unit set in drgConfig, or the same unit when no other is set
-      uint16_t unit = *dest;
-      do {
-        unit = drgNextUnit[unit];
-      } while(unit != *dest && !(drgConfig & (1 << unit)));
-      *dest = unit;
+      #if defined(OPTION_DRG_CFG)
+        uint16_t unit = *dest;
+        do {
+          unit = drgNextUnit[unit];
+        } while(unit != *dest && !(drgConfig & (1 << unit)));
+        *dest = unit;
+      #else // !OPTION_DRG_CFG
+        *dest = drgNextUnit[*dest];
+      #endif // OPTION_DRG_CFG
     }
-    drgAutoAdm(*dest);
+    #if defined(OPTION_DRG_CFG)
+      drgAutoAdm(*dest);
+    #endif // OPTION_DRG_CFG
   }
 
+#if defined(OPTION_DRG_CFG)
 void drgAutoAdm(uint16_t unit) {  // AUTADM: the unit DRG chose becomes ADM
   if((drgConfig & (1 << DRG_AUTO_ADM_BIT)) && unit <= amMultPi && unit != currentAngularMode) {
     fnAngularMode(unit);
@@ -2312,6 +2323,7 @@ void DRG_cycNim(uint16_t *dest) {  // DRG in number entry: ADM first, then the n
   } while(unit != currentAngularMode && !(drgConfig & (1 << unit)));
   *dest = (unit == currentAngularMode ? amNone : unit);
 }
+#endif // OPTION_DRG_CFG
 
 
 void fnDRG(uint16_t unusedButMandatoryParameter) {
@@ -2370,9 +2382,11 @@ void fnDRG(uint16_t unusedButMandatoryParameter) {
 }
 
 
+#if defined(OPTION_DRG_CFG)
 void fnDrgToggle(uint16_t bit) {
   drgConfig ^= 1 << bit;
 }
+#endif // OPTION_DRG_CFG
 
 
 void shrinkNimBuffer(void) {                      //JMNIM vv

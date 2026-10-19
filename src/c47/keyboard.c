@@ -1265,9 +1265,11 @@ endReturnTrue:
           else if((calcMode == CM_NIM) && ((/*item==ITM_DRG ||*/ item == ITM_DMS2 || item == ITM_dotD) && !catalog)) {   //JM Remove DRG from here, there seems to be no need to send DRG to the buffer
             addItemToNimBuffer(item);
           }                                                                                      //JM
-          else if(calcMode == CM_NIM && item == ITM_DRG && !catalog && nimDrgChoosesUnit()) {  // DRG chooses the unit of the number and leaves the input open
-            addItemToNimBuffer(item);
-          }
+          #if defined(OPTION_DRG_CFG)
+            else if(calcMode == CM_NIM && item == ITM_DRG && !catalog && nimDrgChoosesUnit()) {  // DRG chooses the unit of the number and leaves the input open
+              addItemToNimBuffer(item);
+            }
+          #endif // OPTION_DRG_CFG
           else if(calcMode == CM_MIM && currentMenu() != -MNU_M_EDIT && (item != ITM_CC && item != ITM_op_j && item != ITM_op_j_pol)) { //JM added ITM_CC to let it work in matrix edit
             addItemToBuffer(item);
           }
