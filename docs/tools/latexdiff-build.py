@@ -335,9 +335,15 @@ HIGHLIGHT = r"""%DIF The markup is a background, not a colour on the glyphs.
 %DIF does -- it lives in a package that is not here -- so a stub keeps
 %DIF the run going and the deletion legible. \providecommand touches
 %DIF nothing where the package is loaded after all.
+%DIF A key macro may compare its argument after expanding it in full
+%DIF (xstring's \IfStrEq, for the negative alpha), and a deleted
+%DIF \fcmd{$\bm{i}$} then expands \bm until TeX's parameter stack runs
+%DIF out. \protected keeps \bm whole there; \protect does not, \edef
+%DIF ignores it.
 \AtBeginDocument{%
   \providecommand{\boldsymbol}[1]{\mathbf{#1}}%
   \providecommand{\bm}[1]{\boldsymbol{#1}}%
+  \let\DIFbmorig\bm\protected\def\bm{\DIFbmorig}%
 }
 \usepackage{luacolor}
 \usepackage{lua-ul}
