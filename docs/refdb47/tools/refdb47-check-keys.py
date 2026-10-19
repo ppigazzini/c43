@@ -73,7 +73,12 @@ import re
 import sys
 from pathlib import Path
 
-_KEY_RE = re.compile(r"\\(?:(key|fkey|gkey|lkey)|(pcmd|fcmd|gcmd|fmenu|gmenu)(i|s)?)\{")
+# A shift followed by a plain key, \fpkey{↓}, or the same after a menu
+# name, \atf{F1}, names the key's own label, not a shifted one: f or g
+# is pressed first, then the key labelled ↓ or F1. The fourth group
+# (fpkey, gpkey, atp, atf, atg) is therefore checked as \key.
+_KEY_RE = re.compile(r"\\(?:(key|fkey|gkey|lkey)|(pcmd|fcmd|gcmd|fmenu|gmenu)(i|s)?"
+                     r"|(fpkey|gpkey|atp|atf|atg))\{")
 
 # A command or a menu drawn as its key (c47names.sty, c43 !1906) asserts
 # the same legend as the key macro it draws with, so it is checked as
@@ -277,8 +282,8 @@ def comment_from(line: str) -> int:
     return len(line)
 
 
-def scan(tex: Path) -> list[tuple[int, str, str, bool]]:
-    out: list[tuple[int, str, str, bool]] = []
+def scan(tex: Path) -> list[tuple[int, str, str, bool, str]]:
+    out: list[tuple[int, str, str, bool, str]] = []
     for lineno, line in enumerate(tex.read_text(encoding="utf-8").splitlines(), 1):
         if _ALLOW_RE.search(line):
             continue
@@ -292,9 +297,12 @@ def scan(tex: Path) -> list[tuple[int, str, str, bool]]:
                 pos = m.end()
                 continue
             arg, after = braced
-            macro = m.group(1) or _AS_KEY[m.group(2)]
+            macro = m.group(1) or ("key" if m.group(4) else _AS_KEY[m.group(2)])
             if arg.strip():
-                out.append((lineno, macro, arg, m.start() >= cut))
+                # The name as written, for the report: \fpkey{SST} is
+                # checked as \key but reported as \fpkey.
+                name = m.group(1) or m.group(4) or m.group(2) + (m.group(3) or "")
+                out.append((lineno, macro, arg, m.start() >= cut, name))
             pos = after
     return out
 
@@ -335,9 +343,9 @@ def main(argv: list[str] | None = None) -> int:
     fam = args.family
     for name in args.tex:
         path = Path(name)
-        for lineno, macro, raw, commented in scan(path):
+        for lineno, macro, raw, commented, name in scan(path):
             if commented:
-                commented_hits.append((str(path), lineno, macro, raw))
+                commented_hits.append((str(path), lineno, name, raw))
                 continue
             checked += 1
             want = _LAYER[macro]
@@ -357,23 +365,23 @@ def main(argv: list[str] | None = None) -> int:
             shown = f"{{{raw}}}" + (f" [{arg}]" if arg != raw else "")
             alpha = _ALPHA_LAYER.get(macro)
             if alpha and arg in leg.get((fam, alpha), ()):
-                alpha_hits.append((str(path), lineno, macro, shown, alpha))
+                alpha_hits.append((str(path), lineno, name, shown, alpha))
                 continue
             here = sorted(l for (f, l) in leg if f == fam and arg in leg[(f, l)])
             if here:
                 wrong += 1
-                print(f"WRONGSHIFT  {path}:{lineno}  \\{macro}{shown} — "
+                print(f"WRONGSHIFT  {path}:{lineno}  \\{name}{shown} — "
                       f"on {fam} this is {'/'.join(here)}, not {'/'.join(want)}")
                 continue
             elsewhere = sorted({f for (f, l) in leg
                                 if f != fam and arg in leg[(f, l)]})
             if elsewhere:
                 c47only += 1
-                print(f"C47ONLY  {path}:{lineno}  \\{macro}{shown} — "
+                print(f"C47ONLY  {path}:{lineno}  \\{name}{shown} — "
                       f"on {'/'.join(elsewhere)} only, absent from {fam}")
             elif args.strict:
                 unknown += 1
-                print(f"UNKNOWN  {path}:{lineno}  \\{macro}{shown}")
+                print(f"UNKNOWN  {path}:{lineno}  \\{name}{shown}")
 
     if commented_hits:
         print(f"\n# COMMENTED — inside a LaTeX comment, reported and not "
