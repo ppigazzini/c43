@@ -2278,7 +2278,7 @@ void fnAngularModeJM(uint16_t AMODE) { //Setting to HMS does not change AM
 
 
 
-TO_QSPI static const uint8_t drgNextUnit[] = { amGrad, amDMS, amMultPi, amDegree, amRadian };  // indexed by angularMode_t, the order D, MULπ, R, G, D.MS, D
+TO_QSPI static const uint8_t drgNextUnit[] = { amGrad, amDMS, amRadian, amMultPi, amDegree };  // indexed by angularMode_t, the order of the DRG menu: D, R, G, D.MS, MULπ, D
 
 void DRG_cyc(uint16_t * dest) {
     DRG_Cycling = 1;
