@@ -2131,7 +2131,7 @@ returnKeyPressedFalse:
     * \param void
     * \return void
     ***********************************************/
-    static bool_t arrowKeyHeld = false;  //JM set while an arrow key is pressed, so hideAllWidgets keeps that key mapped and the mouse release still lands on it after it shrinks back
+    static GtkWidget *arrowKeyHeldWidget = NULL;  //JM the arrow key currently pressed; hideAllWidgets keeps it mapped and it is frozen at its pressed width so the mouse release still lands on it
 
     void hideAllWidgets(void) {
       if(headlessMode) {
@@ -2277,7 +2277,7 @@ returnKeyPressedFalse:
       gtk_widget_hide(lbl44Fa); //JM AIM2
       gtk_widget_hide(lbl45Fa); //JM
 
-      if(!arrowKeyHeld) {
+      if(btn51 != arrowKeyHeldWidget) {
         gtk_widget_hide(btn51);
       }
       gtk_widget_hide(btn52);
@@ -2315,7 +2315,7 @@ returnKeyPressedFalse:
       gtk_widget_hide(lbl54Fa);
       gtk_widget_hide(lbl55Fa); //^^
 
-      if(!arrowKeyHeld) {
+      if(btn61 != arrowKeyHeldWidget) {
         gtk_widget_hide(btn61);
       }
       gtk_widget_hide(btn62);
@@ -2358,7 +2358,9 @@ returnKeyPressedFalse:
       gtk_widget_hide(btn73);
       gtk_widget_hide(btn74);
       gtk_widget_hide(btn75);
-      gtk_widget_hide(btn71A);
+      if(btn71A != arrowKeyHeldWidget) {
+        gtk_widget_hide(btn71A);
+      }
       gtk_widget_hide(btn72A);  //vv dr - new AIM
       gtk_widget_hide(btn73A);
       gtk_widget_hide(btn74A);
@@ -5479,12 +5481,12 @@ static gboolean clear_ui_active_flag(gpointer data) {
   static gboolean arrowKeyHoldTrack(GtkWidget *w, GdkEventButton *e, gpointer data) {  //JM hold the pressed arrow key at its pressed size until the release, so the mouse-up lands on it
     (void)data;
     if(e->type == GDK_BUTTON_PRESS) {
-      arrowKeyHeld = true;
+      arrowKeyHeldWidget = w;
       gtk_widget_set_size_request(w, gtk_widget_get_allocated_width(w), 0);  //JM freeze the pressed width so the key stays present under the pointer
     }
     else {
-      arrowKeyHeld = false;
       gtk_widget_set_size_request(w, KEY_WIDTH_1, 0);  //JM release received, let the key size follow its label again
+      arrowKeyHeldWidget = NULL;
     }
     return FALSE;
   }
@@ -6296,13 +6298,17 @@ int keyCntA = 0;
       gtk_widget_set_size_request(btn54A, KEY_WIDTH_2, 0);
       gtk_widget_set_size_request(btn55A, KEY_WIDTH_2, 0);  //^^
 
-      g_signal_connect(btn51, "button-press-event", G_CALLBACK(arrowKeyHoldTrack), NULL);  //JM mark held before btnPressed rebuilds the keyboard
+      if(!isR47FAM) {
+        g_signal_connect(btn51, "button-press-event", G_CALLBACK(arrowKeyHoldTrack), NULL);  //JM btn51 is the arrow key on C47/DM42 only
+      }
       g_signal_connect(btn51,  "button-press-event",   G_CALLBACK(btnPressed),  "17");
       g_signal_connect(btn52,  "button-press-event",   G_CALLBACK(btnPressed),  "18");
       g_signal_connect(btn53,  "button-press-event",   G_CALLBACK(btnPressed),  "19");
       g_signal_connect(btn54,  "button-press-event",   G_CALLBACK(btnPressed),  "20");
       g_signal_connect(btn55,  "button-press-event",   G_CALLBACK(btnPressed),  "21");
-      g_signal_connect(btn51, "button-release-event", G_CALLBACK(arrowKeyHoldTrack), NULL);  //JM clear held on release
+      if(!isR47FAM) {
+        g_signal_connect(btn51, "button-release-event", G_CALLBACK(arrowKeyHoldTrack), NULL);  //JM btn51 is the arrow key on C47/DM42 only
+      }
       g_signal_connect(btn51,  "button-release-event", G_CALLBACK(btnReleased), "17");
       g_signal_connect(btn52,  "button-release-event", G_CALLBACK(btnReleased), "18");
       g_signal_connect(btn53,  "button-release-event", G_CALLBACK(btnReleased), "19");
@@ -6561,11 +6567,17 @@ int keyCntA = 0;
       g_signal_connect(btn73,  "button-release-event", G_CALLBACK(btnReleased), "29");
       g_signal_connect(btn74,  "button-release-event", G_CALLBACK(btnReleased), "30");
       g_signal_connect(btn75,  "button-release-event", G_CALLBACK(btnReleased), "31");
+      if(isR47FAM) {
+        g_signal_connect(btn71A, "button-press-event", G_CALLBACK(arrowKeyHoldTrack), NULL);  //JM btn71A is the AIM arrow key on R47 only
+      }
       g_signal_connect(btn71A, "button-press-event",   G_CALLBACK(btnPressed),  "27");
       g_signal_connect(btn72A, "button-press-event",   G_CALLBACK(btnPressed),  "28");    //vv dr - new AIM
       g_signal_connect(btn73A, "button-press-event",   G_CALLBACK(btnPressed),  "29");
       g_signal_connect(btn74A, "button-press-event",   G_CALLBACK(btnPressed),  "30");
       g_signal_connect(btn75A, "button-press-event",   G_CALLBACK(btnPressed),  "31");
+      if(isR47FAM) {
+        g_signal_connect(btn71A, "button-release-event", G_CALLBACK(arrowKeyHoldTrack), NULL);  //JM btn71A is the AIM arrow key on R47 only
+      }
       g_signal_connect(btn71A, "button-release-event", G_CALLBACK(btnReleased), "27");
       g_signal_connect(btn72A, "button-release-event", G_CALLBACK(btnReleased), "28");
       g_signal_connect(btn73A, "button-release-event", G_CALLBACK(btnReleased), "29");
