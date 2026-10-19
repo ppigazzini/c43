@@ -482,6 +482,14 @@
     \cdesign@nocopy{\cdesign@badge{#1}{#2}}%
     \hspace{1.3pt}\cdesign@mcap{#3}%
   \fi}
+% The same again for a colored shift with a keyink key
+\newcommand{\cdesign@pshifted}[3]{%
+  \if\relax\detokenize{#3}\relax
+    \cdesign@badge{#1}{#2}%
+  \else
+    \cdesign@nocopy{\cdesign@badge{#1}{#2}}%
+    \hspace{1.3pt}\cdesign@cap{keyink}{#3}%
+  \fi}
 % The same again for the reverse badge, so \frmenu and \grmenu read as
 % \fmkey and \gmkey do.
 \newcommand{\cdesign@rshifted}[3]{%
@@ -523,6 +531,8 @@
   \DeclareRobustCommand{\mkey}[1]{\texttt{##1}}%
   \DeclareRobustCommand{\fmkey}[1]{\textcolor{fcol!80!black}{\textsf{\textbf{f}}}\,\mkey{##1}}%
   \DeclareRobustCommand{\gmkey}[1]{\textcolor{gcol}{\textsf{\textbf{g}}}\,\mkey{##1}}%
+  \DeclareRobustCommand{\fpkey}[1]{\fkey{##1}}%
+  \DeclareRobustCommand{\gpkey}[1]{\gkey{##1}}%
   \DeclareRobustCommand{\rmenu}[1]{\texttt{[##1]}}%
   \DeclareRobustCommand{\frmenu}[1]{\textcolor{fcol!80!black}{\textsf{\textbf{f}}}\,\rmenu{##1}}%
   \DeclareRobustCommand{\grmenu}[1]{\textcolor{gcol}{\textsf{\textbf{g}}}\,\rmenu{##1}}%
@@ -541,6 +551,8 @@
   \DeclareRobustCommand{\mkey}[1]{\texorpdfstring{\cdesign@mcap{##1}}{##1}}%
   \DeclareRobustCommand{\fmkey}[1]{\texorpdfstring{\cdesign@mshifted{fcol}{f}{##1}}{f ##1}}%
   \DeclareRobustCommand{\gmkey}[1]{\texorpdfstring{\cdesign@mshifted{gcol}{g}{##1}}{g ##1}}%
+  \DeclareRobustCommand{\fpkey}[1]{\texorpdfstring{\cdesign@pshifted{fcol}{f}{##1}}{f [##1]}}%
+  \DeclareRobustCommand{\gpkey}[1]{\texorpdfstring{\cdesign@pshifted{gcol}{g}{##1}}{g [##1]}}%
   \DeclareRobustCommand{\rmenu}[1]{\texorpdfstring{\cdesign@rcap{##1}}{##1}}%
   \DeclareRobustCommand{\frmenu}[1]{\texorpdfstring{\cdesign@rshifted{fcol}{f}{##1}}{f ##1}}%
   \DeclareRobustCommand{\grmenu}[1]{\texorpdfstring{\cdesign@rshifted{gcol}{g}{##1}}{g ##1}}%
@@ -592,17 +604,17 @@
   \cdesign@nocopy{\nobreakspace\textcolor{soft}{\footnotesize
     \let\cdesign@nocopy\@firstofone
     (#1\hspace{0.55em}#2)}}}
-\newcommand{\mviaf}[2]{\mvia{#1}{\fkey{}\,\key{#2}}}
-\newcommand{\mviag}[2]{\mvia{#1}{\gkey{}\,\key{#2}}}
+\newcommand{\mviaf}[2]{\mvia{#1}{\fpkey{#2}}}
+\newcommand{\mviag}[2]{\mvia{#1}{\gpkey{#2}}}
 \newcommand{\mviap}[2]{\mvia{#1}{\key{#2}}}
 
 \DeclareRobustCommand{\fgpvia}[2]{%
   \cdesign@nocopy{\nobreakspace\textcolor{soft}{\footnotesize
     \let\cdesign@nocopy\@firstofone
-    (#1\key{#2})}}}
-\newcommand{\fvia}[1]{\fgpvia{\fkey{}\,}{#1}}
-\newcommand{\gvia}[1]{\fgpvia{\gkey{}\,}{#1}}
-\newcommand{\pvia}[1]{\fgpvia{}{#1}}
+    (#1)}}}
+\newcommand{\fvia}[1]{\fgpvia{\fpkey{#1}}}
+\newcommand{\gvia}[1]{\fgpvia{\gpkey{#1}}}
+\newcommand{\pvia}[1]{\fgpvia{\key{#1}}}
 
 % ---- keyseq: a keystroke walkthrough, which is NOT program code ------------
 % The manual has two code-shaped blocks and they are not interchangeable:
