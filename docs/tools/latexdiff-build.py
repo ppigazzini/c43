@@ -1033,9 +1033,14 @@ def main(argv: list[str] | None = None) -> int:
         # note for it holds one half. Its own definition comes back in
         # the preamble, which is enough to run it inside the markup, as
         # long as it does not call something else that went with it.
+        # The document's own files come first: where a name is defined
+        # in both, the document's definition is the one it ran with. The
+        # styles hold every document's commands, and an application
+        # note's \keys (a display block, \par first) is not the
+        # manual's \keys (\texttt).
         removed = definitions(
-            sorted((old / "docs/styles").glob("*.sty"))
-            + sorted(Path(old / where).glob(pattern)),
+            sorted(Path(old / where).glob(pattern))
+            + sorted((old / "docs/styles").glob("*.sty")),
             set(known_old) - set(styles_new) - set(own_new))
         # A restored definition may call another restored one -- \mmenu
         # is \cnameindexmenumenu plus \rmenu, and a revision that adds
