@@ -2131,6 +2131,8 @@ returnKeyPressedFalse:
     * \param void
     * \return void
     ***********************************************/
+    static bool_t arrowKeyHeld = false;  //JM set while an arrow key is pressed, so hideAllWidgets keeps that key mapped and the mouse release still lands on it after it shrinks back
+
     void hideAllWidgets(void) {
       if(headlessMode) {
         return;
@@ -2275,7 +2277,9 @@ returnKeyPressedFalse:
       gtk_widget_hide(lbl44Fa); //JM AIM2
       gtk_widget_hide(lbl45Fa); //JM
 
-      gtk_widget_hide(btn51);
+      if(!arrowKeyHeld) {
+        gtk_widget_hide(btn51);
+      }
       gtk_widget_hide(btn52);
       gtk_widget_hide(btn53);
       gtk_widget_hide(btn54);
@@ -2311,7 +2315,9 @@ returnKeyPressedFalse:
       gtk_widget_hide(lbl54Fa);
       gtk_widget_hide(lbl55Fa); //^^
 
-      gtk_widget_hide(btn61);
+      if(!arrowKeyHeld) {
+        gtk_widget_hide(btn61);
+      }
       gtk_widget_hide(btn62);
       gtk_widget_hide(btn63);
       gtk_widget_hide(btn64);
@@ -5470,6 +5476,19 @@ static gboolean clear_ui_active_flag(gpointer data) {
     return FALSE;
 }
 
+  static gboolean arrowKeyHoldTrack(GtkWidget *w, GdkEventButton *e, gpointer data) {  //JM hold the pressed arrow key at its pressed size until the release, so the mouse-up lands on it
+    (void)data;
+    if(e->type == GDK_BUTTON_PRESS) {
+      arrowKeyHeld = true;
+      gtk_widget_set_size_request(w, gtk_widget_get_allocated_width(w), 0);  //JM freeze the pressed width so the key stays present under the pointer
+    }
+    else {
+      arrowKeyHeld = false;
+      gtk_widget_set_size_request(w, KEY_WIDTH_1, 0);  //JM release received, let the key size follow its label again
+    }
+    return FALSE;
+  }
+
 // Single handler for all UI events
 gboolean onUIActivity(GtkWidget *w, GdkEvent *event, gpointer data) {
   static gint64 first_call_time = 0;
@@ -6277,11 +6296,13 @@ int keyCntA = 0;
       gtk_widget_set_size_request(btn54A, KEY_WIDTH_2, 0);
       gtk_widget_set_size_request(btn55A, KEY_WIDTH_2, 0);  //^^
 
+      g_signal_connect(btn51, "button-press-event", G_CALLBACK(arrowKeyHoldTrack), NULL);  //JM mark held before btnPressed rebuilds the keyboard
       g_signal_connect(btn51,  "button-press-event",   G_CALLBACK(btnPressed),  "17");
       g_signal_connect(btn52,  "button-press-event",   G_CALLBACK(btnPressed),  "18");
       g_signal_connect(btn53,  "button-press-event",   G_CALLBACK(btnPressed),  "19");
       g_signal_connect(btn54,  "button-press-event",   G_CALLBACK(btnPressed),  "20");
       g_signal_connect(btn55,  "button-press-event",   G_CALLBACK(btnPressed),  "21");
+      g_signal_connect(btn51, "button-release-event", G_CALLBACK(arrowKeyHoldTrack), NULL);  //JM clear held on release
       g_signal_connect(btn51,  "button-release-event", G_CALLBACK(btnReleased), "17");
       g_signal_connect(btn52,  "button-release-event", G_CALLBACK(btnReleased), "18");
       g_signal_connect(btn53,  "button-release-event", G_CALLBACK(btnReleased), "19");
@@ -6400,11 +6421,13 @@ int keyCntA = 0;
       gtk_widget_set_size_request(btn64A, KEY_WIDTH_2, 0);
       gtk_widget_set_size_request(btn65A, KEY_WIDTH_2, 0);  //^^
 
+      g_signal_connect(btn61, "button-press-event", G_CALLBACK(arrowKeyHoldTrack), NULL);  //JM mark held before btnPressed rebuilds the keyboard
       g_signal_connect(btn61,  "button-press-event",   G_CALLBACK(btnPressed),  "22");
       g_signal_connect(btn62,  "button-press-event",   G_CALLBACK(btnPressed),  "23");
       g_signal_connect(btn63,  "button-press-event",   G_CALLBACK(btnPressed),  "24");
       g_signal_connect(btn64,  "button-press-event",   G_CALLBACK(btnPressed),  "25");
       g_signal_connect(btn65,  "button-press-event",   G_CALLBACK(btnPressed),  "26");
+      g_signal_connect(btn61, "button-release-event", G_CALLBACK(arrowKeyHoldTrack), NULL);  //JM clear held on release
       g_signal_connect(btn61,  "button-release-event", G_CALLBACK(btnReleased), "22");
       g_signal_connect(btn62,  "button-release-event", G_CALLBACK(btnReleased), "23");
       g_signal_connect(btn63,  "button-release-event", G_CALLBACK(btnReleased), "24");
