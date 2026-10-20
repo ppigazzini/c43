@@ -837,7 +837,10 @@ TO_QSPI static const numStr NumMsg[] = { { "^0" }, { "^1" }, { "^2" }, { "^3" },
     return posHash > 0;
   }
 
-#if defined(OPTION_DRG_CFG)
+  bool_t nimPolarEntry(void) {  // the complex number being entered is polar: i∠ was pressed, or POLAR is set and i was not
+    return (getSystemFlag(FLAG_POLAR) && !temporaryFlagRect) || temporaryFlagPolar;
+  }
+
   bool_t nimComplexPart(void) {  // the imaginary part or the angle of a complex number is being entered
     switch(nimNumberPart) {
       case NP_COMPLEX_INT_PART:
@@ -853,6 +856,22 @@ TO_QSPI static const numStr NumMsg[] = { { "^0" }, { "^1" }, { "^2" }, { "^3" },
     }
   }
 
+#if defined(OPTION_DRG_CFG)
+  bool_t nimRealOrFractionPart(void) {  // a real number or a fraction is being entered
+    switch(nimNumberPart) {
+      case NP_INT_10:
+      case NP_REAL_FLOAT_PART:
+      case NP_REAL_EXPONENT:
+      case NP_FRACTION_DENOMINATOR:
+      case NP_HP32SII_DENOMINATOR: {
+        return true;
+      }
+      default: {
+        return false;
+      }
+    }
+  }
+
   bool_t nimDrgChoosesUnit(void) {  // NIMDRG is set and the number being entered closes as a real or a complex number, which takes the unit DRG chooses
     if(!(drgConfig & (1 << DRG_NIM_BIT))) {
       return false;
@@ -860,14 +879,15 @@ TO_QSPI static const numStr NumMsg[] = { { "^0" }, { "^1" }, { "^2" }, { "^3" },
     if(nimComplexPart()) {
       return true;
     }
-    bool_t realPart = nimNumberPart == NP_INT_10 || nimNumberPart == NP_REAL_FLOAT_PART || nimNumberPart == NP_REAL_EXPONENT;
-    bool_t fractionPart = nimNumberPart == NP_FRACTION_DENOMINATOR || nimNumberPart == NP_HP32SII_DENOMINATOR;
-    return (realPart || fractionPart) && calcMode == CM_NIM && lastIntegerBase == 0 && Input_Default != ID_CPXDP;  // X is the real liftStack made for the entry
+    return nimRealOrFractionPart() && calcMode == CM_NIM && lastIntegerBase == 0 && Input_Default != ID_CPXDP;  // X is the real liftStack made for the entry
   }
 
   static bool_t nimDmsDigits(void) {  // the number being entered has the unit D.MS, so the digits after the radix mark are minutes and seconds
     if(nimComplexPart()) {
       return nimPolarAngularMode == amDMS;
+    }
+    if(calcMode == CM_PEM) {
+      return editingLiteralType == STRING_ANGLE_DMS;
     }
     return calcMode == CM_NIM && getRegisterAngularMode(REGISTER_X) == amDMS;
   }
@@ -885,6 +905,71 @@ TO_QSPI static const numStr NumMsg[] = { { "^0" }, { "^1" }, { "^2" }, { "^3" },
     return STD_RIGHT_DOUBLE_QUOTE;
   }
 #endif // OPTION_DRG_CFG
+
+  void nimStartNumber(int16_t item) {  // the buffer of a new number: 1. before an exponent, 0 before a radix mark, and nothing before a digit
+    switch(item) {
+      case ITM_EXPONENT: {
+        aimBuffer[0] = '+';
+        aimBuffer[1] = '1';
+        aimBuffer[2] = '.';
+        aimBuffer[3] = 0;
+        nimNumberPart = NP_REAL_FLOAT_PART;
+        break;
+      }
+
+      case ITM_PERIOD: {
+        aimBuffer[0] = '+';
+        aimBuffer[1] = '0';
+        aimBuffer[2] = 0;
+        nimNumberPart = NP_INT_10;
+        break;
+      }
+
+      case ITM_0 :
+      case ITM_1 :
+      case ITM_2 :
+      case ITM_3 :
+      case ITM_4 :
+      case ITM_5 :
+      case ITM_6 :
+      case ITM_7 :
+      case ITM_8 :
+      case ITM_9 :
+      case ITM_A :
+      case ITM_B :
+      case ITM_C :
+      case ITM_D :
+      case ITM_E :
+      case ITM_F: {
+        aimBuffer[0] = '+';
+        aimBuffer[1] = 0;
+        nimNumberPart = NP_EMPTY;
+        break;
+      }
+
+      default: {
+      }
+    }
+  }
+
+  void nimHint(char *hint) {  // the text after the cursor: the base of an integer, or the denominator a fraction takes when none is typed
+    hint[0] = 0;
+    if(lastIntegerBase != 0) {
+      hint[0] = '#';
+      if(lastIntegerBase > 9) {
+        hint[1] = '1';
+        hint[2] = '0' + (lastIntegerBase - 10);
+        hint[3] = 0;
+      }
+      else {
+        hint[1] = '0' + lastIntegerBase;
+        hint[2] = 0;
+      }
+    }
+    else if(aimBuffer[0] != 0 && aimBuffer[strlen(aimBuffer) - 1] == '/') {
+      subNumberToDisplayString(lastDenominator, hint, NULL);
+    }
+  }
 
   void addItemToNimBuffer(int16_t item) {
     int16_t lastChar, index;
@@ -914,23 +999,10 @@ TO_QSPI static const numStr NumMsg[] = { { "^0" }, { "^1" }, { "^2" }, { "^3" },
 
     if(calcMode == CM_NORMAL) {
       switch(item) {
-        case ITM_EXPONENT: {
-          calcModeNim(NOPARAM);
-          aimBuffer[0] = '+';
-          aimBuffer[1] = '1';
-          aimBuffer[2] = '.';
-          aimBuffer[3] = 0;
-          nimNumberPart = NP_REAL_FLOAT_PART;
-          setLastintegerBasetoZero();
-          break;
-        }
-
+        case ITM_EXPONENT:
         case ITM_PERIOD: {
           calcModeNim(NOPARAM);
-          aimBuffer[0] = '+';
-          aimBuffer[1] = '0';
-          aimBuffer[2] = 0;
-          nimNumberPart = NP_INT_10;
+          nimStartNumber(item);
           setLastintegerBasetoZero();
           break;
         }
@@ -952,9 +1024,7 @@ TO_QSPI static const numStr NumMsg[] = { { "^0" }, { "^1" }, { "^2" }, { "^3" },
         case ITM_E :
         case ITM_F: {
           calcModeNim(NOPARAM);
-          aimBuffer[0] = '+';
-          aimBuffer[1] = 0;
-          nimNumberPart = NP_EMPTY;
+          nimStartNumber(item);
           break;
         }
 
@@ -1394,6 +1464,8 @@ TO_QSPI static const numStr NumMsg[] = { { "^0" }, { "^1" }, { "^2" }, { "^3" },
         case ITM_CC: {
         if(item == ITM_op_j || item == ITM_op_j_pol) {
           resetShiftState();    //JM HP35s compatible, in NIM
+          temporaryFlagRect = (item == ITM_op_j);  // the key sets the form, as fnKeyCC does before ITM_CC
+          temporaryFlagPolar = (item == ITM_op_j_pol);
         }
         lastChar = strlen(aimBuffer) - 1;
 
@@ -1444,7 +1516,7 @@ TO_QSPI static const numStr NumMsg[] = { { "^0" }, { "^1" }, { "^2" }, { "^3" },
         #if defined(OPTION_DRG_CFG)
           if(nimComplexPart()) {  // i or i∠ sets the unit of the angle: ADM for a polar entry when NIMDRG is set, none otherwise, and never the unit DRG gave the real part
             nimPolarAngularMode = amNone;
-            if(nimDrgChoosesUnit() && ((getSystemFlag(FLAG_POLAR) && !temporaryFlagRect) || temporaryFlagPolar)) {
+            if(nimDrgChoosesUnit() && nimPolarEntry()) {
               nimPolarAngularMode = currentAngularMode;
             }
             if(calcMode == CM_NIM) {
@@ -1935,6 +2007,11 @@ TO_QSPI static const numStr NumMsg[] = { { "^0" }, { "^1" }, { "^2" }, { "^3" },
       }
 
       case ITM_NOP: {   // NOP: do nothing in NIM
+        #if defined(OPTION_DRG_CFG)
+          if(calcMode == CM_PEM) {  // the display follows a literal type DRG changed
+            done = true;
+          }
+        #endif // OPTION_DRG_CFG
         break;
       }
 
@@ -1989,13 +2066,13 @@ TO_QSPI static const numStr NumMsg[] = { { "^0" }, { "^1" }, { "^2" }, { "^3" },
 
           nimNumberPart = savedNimNumberPart;
           // Complex "separator"
-          if((getSystemFlag(FLAG_POLAR) && !temporaryFlagRect) || temporaryFlagPolar) { // polar mode
+          if(nimPolarEntry()) { // polar mode
             strcat(nimBufferDisplay, STD_SPACE_4_PER_EM STD_MEASURED_ANGLE STD_SPACE_4_PER_EM);
             if(aimBuffer[imaginaryMantissaSignLocation] == '-') {
               strcat(nimBufferDisplay, "-");
             }
           }
-          else if((!getSystemFlag(FLAG_POLAR) && !temporaryFlagPolar) || temporaryFlagRect) { // rectangular mode
+          else { // rectangular mode
             if(strncmp(nimBufferDisplay + stringByteLength(nimBufferDisplay) - 2, STD_SPACE_HAIR, 2) != 0) {
               strcat(nimBufferDisplay, STD_SPACE_HAIR);
             }
@@ -2404,13 +2481,21 @@ TO_QSPI static const numStr NumMsg[] = { { "^0" }, { "^1" }, { "^2" }, { "^3" },
     }
   }
 
+  static bool_t nimPartIsFraction(uint8_t part) {
+    return part == NP_FRACTION_DENOMINATOR || part == NP_HP32SII_DENOMINATOR || part == NP_COMPLEX_FRACTION_DENOMINATOR || part == NP_COMPLEX_HP32SII_DENOMINATOR;
+  }
+
+  bool_t nimFractionEntered(void) {  // the real number, or a part of the complex number, being entered is a fraction
+    return nimPartIsFraction(nimNumberPart) || (nimComplexPart() && nimPartIsFraction(nimRealPart));
+  }
+
   void closeNimWithFraction(real34_t *dest) {
     // Set Fraction mode
     nimFractionToReal34(aimBuffer, dest);
   }
 
 
-  void closeNimWithComplex(real34_t *dest_r, real34_t *dest_i) {
+  void nimComplexValue(real34_t *dest_r, real34_t *dest_i) {  // the complex number being entered, a polar entry converted from its angle in the unit DRG chose or in ADM
     aimBuffer[imaginaryMantissaSignLocation+1] = aimBuffer[imaginaryMantissaSignLocation];
     aimBuffer[imaginaryMantissaSignLocation] = 0;
 
@@ -2428,7 +2513,7 @@ TO_QSPI static const numStr NumMsg[] = { { "^0" }, { "^1" }, { "^2" }, { "^3" },
       stringToReal34(aimBuffer + imaginaryMantissaSignLocation + 1, dest_i);
     }
 
-    if((getSystemFlag(FLAG_POLAR) && !temporaryFlagRect) || temporaryFlagPolar) { // polar mode
+    if(nimPolarEntry()) { // polar mode
       if(real34CompareEqual(dest_r, const34_0)) {
         real34SetZero(dest_r);
         real34SetZero(dest_i);
@@ -2450,6 +2535,14 @@ TO_QSPI static const numStr NumMsg[] = { { "^0" }, { "^1" }, { "^2" }, { "^3" },
         realToReal34(&z.Real, dest_r);
         realToReal34(&z.Imag, dest_i);
       }
+    }
+  }
+
+
+  void closeNimWithComplex(real34_t *dest_r, real34_t *dest_i) {
+    nimComplexValue(dest_r, dest_i);
+
+    if(nimPolarEntry()) { // polar mode
       fnToPolar2(0);
       #if defined(OPTION_DRG_CFG)
         if(nimPolarAngularMode != amNone && calcMode != CM_MIM) {  // the number in X shows its angle in the unit DRG chose
@@ -2458,7 +2551,7 @@ TO_QSPI static const numStr NumMsg[] = { { "^0" }, { "^1" }, { "^2" }, { "^3" },
       #endif // OPTION_DRG_CFG
     }
 
-    else if((!getSystemFlag(FLAG_POLAR) && !temporaryFlagPolar) || temporaryFlagRect) { // rect mode
+    else { // rect mode
       fnToRect2(0);
     }
     temporaryFlagRect = false;
@@ -2468,6 +2561,48 @@ TO_QSPI static const numStr NumMsg[] = { { "^0" }, { "^1" }, { "^2" }, { "^3" },
       nimPolarAngularMode = amNone;
     #endif // OPTION_DRG_CFG
     fnSetFlag(FLAG_CPXRES);
+  }
+
+
+  void nimLiteralValue(real34_t *re, real34_t *im) {  // the value NIM gives a fraction or a complex number being entered, for a program literal; program entry leaves the fraction display as it was
+    bool_t fract  = getSystemFlag(FLAG_FRACT);
+    bool_t irFrac = getSystemFlag(FLAG_IRFRAC);
+    realToReal34(const_NaN, re);  // the value when the denominator is refused
+    if(nimComplexPart()) {
+      realToReal34(const_NaN, im);
+      nimComplexValue(re, im);
+    }
+    else {
+      closeNimWithFraction(re);
+    }
+    if(!fract) {  // entering a fraction sets fraction display
+      clearSystemFlag(FLAG_FRACT);
+    }
+    if(!irFrac) {
+      clearSystemFlag(FLAG_IRFRAC);
+    }
+  }
+
+
+  void nimCompleteNumber(void) {  // before a close: an exponent without digits is left out, an empty imaginary part becomes 1 and an empty angle 0
+    int16_t lastChar = strlen(aimBuffer) - 1;
+    if((nimNumberPart == NP_COMPLEX_EXPONENT || nimNumberPart == NP_REAL_EXPONENT) && (aimBuffer[lastChar] == '+' || aimBuffer[lastChar] == '-') && aimBuffer[lastChar - 1] == 'e') {
+      aimBuffer[--lastChar] = 0;
+      lastChar--;
+    }
+    else if(nimNumberPart == NP_REAL_EXPONENT && aimBuffer[lastChar] == 'e') {
+      aimBuffer[lastChar--] = 0;
+    }
+    bool_t is_i     = nimNumberPart == NP_COMPLEX_INT_PART && aimBuffer[lastChar] == 'i';
+    bool_t is_theta = nimNumberPart == NP_COMPLEX_INT_PART && aimBuffer[lastChar-1]*256 + aimBuffer[lastChar]*256 == 0xa221;
+    if((is_i || is_theta) && !nimPolarEntry()) {                                                           //  i          //JM 2026-08-22 nothing typed after ix: the imaginary part becomes 1, in POLAR mode too
+      aimBuffer[++lastChar] = '1';                                                                                        //JM 2020-06-22 CHANGED FROM "1" to "0". DEFAULTING TO 0+0xi WHEN ABORTING CC ENTRY. #6072aee
+      aimBuffer[lastChar + 1] = 0;                                                                                        //JM 2023-09-18 reverted partially (for RECT) from "0" to "1", specifically for a blank i
+    }
+    else if((is_i || is_theta) && nimPolarEntry()) {                                                           // i_pol   //JM 2026-08-22 nothing typed after i_pol: the angle becomes 0, in RECT mode too
+      aimBuffer[++lastChar] = '0';                                                                                        //JM 2020-06-22 CHANGED FROM "1" to '0'. DEFAULTING TO 0+0xi WHEN ABORTING CC ENTRY. #6072aee
+      aimBuffer[lastChar + 1] = 0;
+    }
   }
 
 
@@ -2531,23 +2666,8 @@ TO_QSPI static const numStr NumMsg[] = { { "^0" }, { "^1" }, { "^2" }, { "^3" },
 
     if(nimNumberPart != NP_INT_16) { // We need a # and a base
       if(nimNumberPart != NP_INT_BASE || aimBuffer[lastChar] != '#') { // We need a base
-        if((nimNumberPart == NP_COMPLEX_EXPONENT || nimNumberPart == NP_REAL_EXPONENT) && (aimBuffer[lastChar] == '+' || aimBuffer[lastChar] == '-') && aimBuffer[lastChar - 1] == 'e') {
-          aimBuffer[--lastChar] = 0;
-          lastChar--;
-        }
-        else if(nimNumberPart == NP_REAL_EXPONENT && aimBuffer[lastChar] == 'e') {
-          aimBuffer[lastChar--] = 0;
-        }
-        bool_t is_i     = nimNumberPart == NP_COMPLEX_INT_PART && aimBuffer[lastChar] == 'i';
-        bool_t is_theta = nimNumberPart == NP_COMPLEX_INT_PART && aimBuffer[lastChar-1]*256 + aimBuffer[lastChar]*256 == 0xa221;
-        if((is_i || is_theta) && !((getSystemFlag(FLAG_POLAR) && !temporaryFlagRect) || temporaryFlagPolar)) { //  i          //JM 2026-08-22 nothing typed after ix: the imaginary part becomes 1, in POLAR mode too
-          aimBuffer[++lastChar] = '1';                                                                                        //JM 2020-06-22 CHANGED FROM "1" to "0". DEFAULTING TO 0+0xi WHEN ABORTING CC ENTRY. #6072aee
-          aimBuffer[lastChar + 1] = 0;                                                                                        //JM 2023-09-18 reverted partially (for RECT) from "0" to "1", specifically for a blank i
-        }
-        else if((is_i || is_theta) && ((getSystemFlag(FLAG_POLAR) && !temporaryFlagRect) || temporaryFlagPolar)) { // i_pol   //JM 2026-08-22 nothing typed after i_pol: the angle becomes 0, in RECT mode too
-          aimBuffer[++lastChar] = '0';                                                                                        //JM 2020-06-22 CHANGED FROM "1" to '0'. DEFAULTING TO 0+0xi WHEN ABORTING CC ENTRY. #6072aee
-          aimBuffer[lastChar + 1] = 0;
-        }
+        nimCompleteNumber();
+        lastChar = strlen(aimBuffer) - 1;
 
         if((aimBuffer[0] != '-' || aimBuffer[1] != 0) && (aimBuffer[lastChar] != '-')) { // The buffer is not just the minus sign AND The last char of the buffer is not the minus sign
           calcModeNormal();

@@ -4265,69 +4265,9 @@ static void displayLRtemporaryInformation(char *prefix1, char *prefix2, char *pr
         }
 
         else if(regist == NIM_REGISTER_LINE && calcMode == CM_NIM) {
-          if(lastIntegerBase != 0) {
-            lastBase[0] = '#';
-            if(lastIntegerBase > 9) {
-              lastBase[1] = '1';
-              lastBase[2] = '0' + (lastIntegerBase - 10);
-              lastBase[3] = 0;
-            }
-            else {
-              lastBase[1] = '0' + lastIntegerBase;
-              lastBase[2] = 0;
-            }
-            wLastBaseNumeric  = stringWidth(lastBase, &numericFont,  true, true);
-            wLastBaseStandard = stringWidth(lastBase, &standardFont, true, true);
-          }
-          else if(aimBuffer[0] != 0 && aimBuffer[strlen(aimBuffer)-1]=='/') {
-            char *lb = lastBase;
-
-            uint32_t iDigit = 1;                     // smallest power of ten above lastDenominator, as pow(10, log10+1) computed it, without libm
-            while(iDigit <= lastDenominator) {
-              iDigit *= 10;
-            }
-            uint32_t iDigit1;
-            while(iDigit >= 10) {
-              iDigit1 = iDigit / 10;
-              if(lastDenominator >= iDigit1) {
-                //printf("%i %i %i\n",lastDenominator, iDigit, iDigit1);
-                *(lb++) = STD_SUB_0[0];
-                *(lb++) = STD_SUB_0[1] + (lastDenominator % iDigit) / (iDigit1);
-              }
-              iDigit = iDigit1;
-            }
-
-    //        if(lastDenominator >= 100000) {
-    //          *(lb++) = STD_SUB_0[0];
-    //          *(lb++) = STD_SUB_0[1] + (lastDenominator / 100000);
-    //        }
-    //        if(lastDenominator >= 10000) {
-    //          *(lb++) = STD_SUB_0[0];
-    //          *(lb++) = STD_SUB_0[1] + (lastDenominator % 100000 / 10000);
-    //        }
-    //        if(lastDenominator >= 1000) {
-    //          *(lb++) = STD_SUB_0[0];
-    //          *(lb++) = STD_SUB_0[1] + (lastDenominator % 10000 / 1000);
-    //        }
-    //        if(lastDenominator >= 100) {
-    //          *(lb++) = STD_SUB_0[0];
-    //          *(lb++) = STD_SUB_0[1] + (lastDenominator % 1000 / 100);     // 210 % 1000 / 100 ==> 210/100 = 2
-    //        }
-    //        if(lastDenominator >= 10) {
-    //          *(lb++) = STD_SUB_0[0];
-    //          *(lb++) = STD_SUB_0[1] + (lastDenominator % 100 / 10);       // 50 % 100 / 10  ==> 50 / 10 = 5
-    //        }
-    //        *(lb++) = STD_SUB_0[0];
-    //        *(lb++) = STD_SUB_0[1] + (lastDenominator % 10);
-
-            *(lb++) = 0;
-            wLastBaseNumeric  = stringWidth(lastBase, &numericFont,  true, true);
-            wLastBaseStandard = stringWidth(lastBase, &standardFont, true, true);
-          }
-          else {
-            wLastBaseNumeric  = 0;
-            wLastBaseStandard = 0;
-          }
+          nimHint(lastBase);
+          wLastBaseNumeric  = stringWidth(lastBase, &numericFont,  true, true);
+          wLastBaseStandard = stringWidth(lastBase, &standardFont, true, true);
 
           displayBaseMode(regist);
           //printStringToConsole(nimBufferDisplay,"XX: nimBufferDisplay:","\n");

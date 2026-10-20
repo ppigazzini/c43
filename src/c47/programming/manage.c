@@ -678,35 +678,29 @@ void fnPem(uint16_t unusedButMandatoryParameter) {
           tmpString[2 + cursorInString    ] = STD_CURSOR[0];
           tmpString[2 + cursorInString + 1] = STD_CURSOR[1];
         }
-        else if(aimBuffer[0] != 0) {
-          char *tstr = tmpString + stringByteLength(tmpString);
+        else if(aimBuffer[0] != 0) {  // the number is shown as in NIM while it is entered, with its base, denominator or unit after the cursor
+          char hint[20];
           lastIntegerBase = decodedIntegerBase;
-          if((lastIntegerBase != 0) && ((nimNumberPart == NP_INT_10) || (nimNumberPart == NP_INT_16))) {
-            tstr -= 2;
-            *(tstr++) = STD_CURSOR[0];
-            *(tstr++) = STD_CURSOR[1];
-            *(tstr++) = baseChars[lastIntegerBase * 2    ];
-            *(tstr++) = baseChars[lastIntegerBase * 2 + 1];
-          }
-          else if(_isAngleType(editingLiteralType)) {
-            tstr -= 2;                    // to overwrite angle symbol with cursor
-            *(tstr++) = STD_CURSOR[0];
-            *(tstr++) = STD_CURSOR[1];
-            *(tstr++) = angleChars[(editingLiteralType - STRING_ANGLE_RADIAN) * 2    ];
-            *(tstr++) = angleChars[(editingLiteralType - STRING_ANGLE_RADIAN) * 2 + 1];
-          }
+          char *tstr = stringCopy(tmpString, nimBufferDisplay + 2);
+          *(tstr++) = STD_CURSOR[0];
+          *(tstr++) = STD_CURSOR[1];
+          nimHint(hint);
+          tstr = stringCopy(tstr, hint);
           #if defined(OPTION_DRG_CFG)
-            else if(editingLiteralType == STRING_ANGLE_DMS) {  // the step is a real until the input closes, so the mark follows the cursor
-              *(tstr++) = STD_CURSOR[0];
-              *(tstr++) = STD_CURSOR[1];
-              *(tstr++) = STD_RIGHT_DOUBLE_QUOTE[0];
-              *(tstr++) = STD_RIGHT_DOUBLE_QUOTE[1];
+            uint8_t unit = nimComplexPart() ? nimPolarAngularMode : (editingLiteralType >= STRING_ANGLE_RADIAN && editingLiteralType <= STRING_ANGLE_MULTPI) ? editingLiteralType - STRING_ANGLE_RADIAN : amNone;
+            if(unit == amDMS) {
+              tstr = stringCopy(tstr, nimDmsMark());
+            }
+            else if(unit < amNone) {
+              *(tstr++) = angleChars[unit * 2    ];
+              *(tstr++) = angleChars[unit * 2 + 1];
+            }
+          #else // !OPTION_DRG_CFG
+            if(_isAngleType(editingLiteralType)) {
+              *(tstr++) = angleChars[(editingLiteralType - STRING_ANGLE_RADIAN) * 2    ];
+              *(tstr++) = angleChars[(editingLiteralType - STRING_ANGLE_RADIAN) * 2 + 1];
             }
           #endif // OPTION_DRG_CFG
-          else {
-            *(tstr++) = STD_CURSOR[0];
-            *(tstr++) = STD_CURSOR[1];
-          }
           *(tstr++) = 0;
         }
       }
@@ -1139,46 +1133,7 @@ void pemAddNumber(int16_t item, bool doInsertInProgram) {
     memset(nimBufferDisplay, 0, NIM_BUFFER_LENGTH);
     --currentLocalStepNumber;
     currentStep = findPreviousStep(currentStep);
-    switch(item) {
-      case ITM_EXPONENT : {
-        aimBuffer[0] = '+';
-        aimBuffer[1] = '1';
-        aimBuffer[2] = '.';
-        aimBuffer[3] = 0;
-        nimNumberPart = NP_REAL_FLOAT_PART;
-        break;
-      }
-
-      case ITM_PERIOD : {
-        aimBuffer[0] = '+';
-        aimBuffer[1] = '0';
-        aimBuffer[2] = 0;
-        nimNumberPart = NP_INT_10;
-        break;
-      }
-
-      case ITM_0 :
-      case ITM_1 :
-      case ITM_2 :
-      case ITM_3 :
-      case ITM_4 :
-      case ITM_5 :
-      case ITM_6 :
-      case ITM_7 :
-      case ITM_8 :
-      case ITM_9 :
-      case ITM_A :
-      case ITM_B :
-      case ITM_C :
-      case ITM_D :
-      case ITM_E :
-      case ITM_F : {
-        aimBuffer[0] = '+';
-        aimBuffer[1] = 0;
-        nimNumberPart = NP_EMPTY;
-        break;
-      }
-    }
+    nimStartNumber(item);
   }
 
   if(item == ITM_BACKSPACE && ((aimBuffer[0] == '+' && aimBuffer[1] != 0 && aimBuffer[2] == 0) || aimBuffer[1] == 0)) {
@@ -1256,6 +1211,7 @@ void pemAddNumber(int16_t item, bool doInsertInProgram) {
 }
 
 void pemCloseNumberInput(void) {
+  nimCompleteNumber();
   if(editingLiteralType > 0) {     // For EDIT: close number input with the right data or angle type
     switch(editingLiteralType) {
       case STRING_DATE         : _pemCloseDateInput();            break;
@@ -1275,7 +1231,6 @@ void pemCloseNumberInput(void) {
     char *tmpPtr = tmpString;
     uint32_t inputLength = stringByteLength(numBuffer);
     bool_t doneWithBinaryLiteral = false;
-    int16_t lastChar = strlen(aimBuffer) - 1;
 
     if((lastIntegerBase != 0) && (nimNumberPart == NP_INT_10 || nimNumberPart == NP_INT_16)) {
       sprintf(aimBuffer + strlen(aimBuffer), "#%" PRIu16, (int) lastIntegerBase);
@@ -1283,13 +1238,6 @@ void pemCloseNumberInput(void) {
     }
 
     *(tmpPtr++) = ITM_LITERAL;
-    if((nimNumberPart == NP_COMPLEX_EXPONENT || nimNumberPart == NP_REAL_EXPONENT) && (aimBuffer[lastChar] == '+' || aimBuffer[lastChar] == '-') && aimBuffer[lastChar - 1] == 'e') {
-      aimBuffer[--lastChar] = 0;
-      lastChar--;
-    }
-    else if(nimNumberPart == NP_REAL_EXPONENT && aimBuffer[lastChar] == 'e') {
-      aimBuffer[lastChar--] = 0;
-    }
     switch(nimNumberPart) {
       //case NP_INT_16:
       case NP_INT_BASE: {
@@ -1334,10 +1282,15 @@ void pemCloseNumberInput(void) {
       case NP_REAL_EXPONENT:
       case NP_HP32SII_DENOMINATOR:
       case NP_FRACTION_DENOMINATOR: {
-        if(inputLength >= REAL34_SIZE_IN_BYTES) {
+        if(inputLength >= REAL34_SIZE_IN_BYTES || nimFractionEntered()) {  // a program literal takes no fraction, so a fraction is written as its value
           real34_t val;
           *(tmpPtr++) = BINARY_REAL34;
-          stringToReal34(numBuffer, &val);
+          if(nimFractionEntered()) {
+            nimLiteralValue(&val, NULL);
+          }
+          else {
+            stringToReal34(numBuffer, &val);
+          }
           for(unsigned int i = 0; i < REAL34_SIZE_IN_BYTES; ++i) {
             *(tmpPtr++) = ((uint8_t *)(&val))[i];
           }
@@ -1351,36 +1304,39 @@ void pemCloseNumberInput(void) {
       }
       case NP_COMPLEX_INT_PART:
       case NP_COMPLEX_FLOAT_PART:
-      case NP_COMPLEX_EXPONENT: {
-        if(aimBuffer[stringByteLength(aimBuffer)-1] == 'i') {
-          strcat(aimBuffer, "1");
-          inputLength++;
-        }
-
-        if(inputLength >= TO_BYTES(COMPLEX34_SIZE_IN_BLOCKS)) {
+      case NP_COMPLEX_EXPONENT:
+      case NP_COMPLEX_FRACTION_DENOMINATOR:
+      case NP_COMPLEX_HP32SII_DENOMINATOR: {
+        bool_t polar = nimPolarEntry();
+        if(inputLength >= TO_BYTES(COMPLEX34_SIZE_IN_BLOCKS) || nimFractionEntered() || polar) {  // a program literal takes no fraction and no polar form, so these are written as their value
           real34_t re, im;
-          char *imag = numBuffer;
-          while(*imag != 'i' && *imag != 0) {
-            ++imag;
+          if(nimFractionEntered() || polar) {
+            nimLiteralValue(&re, &im);
           }
-          if(*imag == 'i') {
-            if(imag > numBuffer && *(imag - 1) == '-') {
-              *imag = '-';
-              *(imag - 1) = 0;
-            }
-            else if(imag > numBuffer && *(imag - 1) == '+') {
-              *imag = 0;
-              *(imag - 1) = 0;
+          else {
+            char *imag = numBuffer;
+            while(*imag != 'i' && *imag != 0) {
               ++imag;
             }
-            else {
-              *imag = 0;
+            if(*imag == 'i') {
+              if(imag > numBuffer && *(imag - 1) == '-') {
+                *imag = '-';
+                *(imag - 1) = 0;
+              }
+              else if(imag > numBuffer && *(imag - 1) == '+') {
+                *imag = 0;
+                *(imag - 1) = 0;
+                ++imag;
+              }
+              else {
+                *imag = 0;
+              }
             }
+            stringToReal34(numBuffer, &re);
+            stringToReal34(imag, &im);
           }
 
           *(tmpPtr++) = BINARY_COMPLEX34;
-          stringToReal34(numBuffer, &re);
-          stringToReal34(imag, &im);
           for(unsigned int i = 0; i < REAL34_SIZE_IN_BYTES; ++i) {
             *(tmpPtr++) = ((uint8_t *)(&re))[i];
           }
@@ -1462,9 +1418,27 @@ static void _pemCloseDateInput(void) {
 }
 
 static void _pemCloseAngleInput(int item) {
+  nimCompleteNumber();
   switch(nimNumberPart) {
+    case NP_FRACTION_DENOMINATOR:
+    case NP_HP32SII_DENOMINATOR: {  // an angle literal is text, so a fraction is written as the text of its value
+      real34_t value;
+      nimLiteralValue(&value, NULL);
+      if(item == ITM_DMS2) {
+        real34FromDegToDms(&value, &value);
+      }
+      real34ToString(&value, aimBuffer);
+      char *exponent = strchr(aimBuffer, 'E');
+      if(exponent != NULL) {  // a literal takes its exponent in lower case
+        *exponent = 'e';
+      }
+      #if !defined(OSX)
+        __attribute__ ((fallthrough));
+      #endif // !OSX
+    }
     case NP_INT_10:
-    case NP_REAL_FLOAT_PART: {
+    case NP_REAL_FLOAT_PART:
+    case NP_REAL_EXPONENT: {
       deleteStepsFromTo(currentStep, findNextStep(currentStep));
       if(aimBuffer[0] != 0) {
         char *numBuffer = aimBuffer[0] == '+' ? aimBuffer + 1 : aimBuffer;
@@ -1579,20 +1553,24 @@ void insertStepInProgram(const int16_t newFunc) {
     pemCloseNumberInput();
     aimBuffer[0] = '!';
   }
-  else if((func == ITM_DRG) && aimBuffer[0] != 0 && !getSystemFlag(FLAG_ALPHA) && (nimNumberPart == NP_INT_10 || nimNumberPart == NP_REAL_FLOAT_PART)) {
-    #if defined(OPTION_DRG_CFG)
-      if(drgConfig & (1 << DRG_NIM_BIT)) {
-        uint16_t unit = editingLiteralType - STRING_ANGLE_RADIAN;  // STRING_ANGLE_* follow angularMode_t
-        if(unit > amMultPi) {
-          unit = amNone;
-        }
-        DRG_cycNim(&unit);
-        DRG_Cycling = 0;
-        editingLiteralType = (unit == amNone ? 0 : STRING_ANGLE_RADIAN + unit);
-        pemAddNumber(ITM_NOP, true);    // the step in the program becomes a literal of that unit, and the input stays open
+  #if defined(OPTION_DRG_CFG)
+    else if((func == ITM_DRG) && aimBuffer[0] != 0 && !getSystemFlag(FLAG_ALPHA) && (drgConfig & (1 << DRG_NIM_BIT)) && (nimComplexPart() || nimRealOrFractionPart())) {
+      if(nimComplexPart()) {
+        pemAddNumber(ITM_DRG, true);    // the angle takes the unit DRG chooses, as in NIM, and the input stays open
         return;
       }
-    #endif // OPTION_DRG_CFG
+      uint16_t unit = editingLiteralType - STRING_ANGLE_RADIAN;  // STRING_ANGLE_* follow angularMode_t
+      if(unit > amMultPi) {
+        unit = amNone;
+      }
+      DRG_cycNim(&unit);
+      DRG_Cycling = 0;
+      editingLiteralType = (unit == amNone ? 0 : STRING_ANGLE_RADIAN + unit);
+      pemAddNumber(ITM_NOP, true);    // the step in the program becomes a literal of that unit, and the input stays open
+      return;
+    }
+  #endif // OPTION_DRG_CFG
+  else if((func == ITM_DRG) && aimBuffer[0] != 0 && !getSystemFlag(FLAG_ALPHA) && (nimNumberPart == NP_INT_10 || nimNumberPart == NP_REAL_FLOAT_PART)) {
     switch(currentAngularMode) {
       case amRadian : _pemCloseAngleInput(ITM_RAD2); break;
       case amGrad   : _pemCloseAngleInput(ITM_GRAD2); break;
