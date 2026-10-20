@@ -856,6 +856,10 @@ TO_QSPI static const numStr NumMsg[] = { { "^0" }, { "^1" }, { "^2" }, { "^3" },
     }
   }
 
+  static bool_t nimPartIsFraction(uint8_t part) {
+    return part == NP_FRACTION_DENOMINATOR || part == NP_HP32SII_DENOMINATOR || part == NP_COMPLEX_FRACTION_DENOMINATOR || part == NP_COMPLEX_HP32SII_DENOMINATOR;
+  }
+
   bool_t nimPiAfterI(void) {  // π right after i is the imaginary part: its digits end the number, which the caller closes
     if(nimNumberPart == NP_COMPLEX_INT_PART && aimBuffer[strlen(aimBuffer) - 1] == 'i') {
       strcat(aimBuffer, "3.141592653589793238462643383279503");
@@ -904,9 +908,15 @@ TO_QSPI static const numStr NumMsg[] = { { "^0" }, { "^1" }, { "^2" }, { "^3" },
     if(nimNumberPart == NP_INT_10 || nimNumberPart == NP_COMPLEX_INT_PART) {
       return STD_DEGREE;
     }
-    if(nimNumberPart == NP_REAL_FLOAT_PART || nimNumberPart == NP_COMPLEX_FLOAT_PART) {
-      const char *end = aimBuffer + strlen(aimBuffer);
-      if(end[-1] == '.' || end[-2] == '.') {  // fewer than two digits after the radix mark
+    if(nimNumberPart == NP_REAL_FLOAT_PART || nimNumberPart == NP_COMPLEX_FLOAT_PART || nimPartIsFraction(nimNumberPart)) {
+      bool_t barIsMark = (nimNumberPart == NP_HP32SII_DENOMINATOR || nimNumberPart == NP_COMPLEX_HP32SII_DENOMINATOR);  // 5/3 has no gap, so its bar is the degree mark
+      int16_t digits = 0;
+      for(const char *c = aimBuffer + strlen(aimBuffer) - 1; *c != '.' && *c != ' ' && (*c != '/' || !barIsMark); c--) {
+        if(*c != '/') {
+          digits++;
+        }
+      }
+      if(digits < 2) {  // fewer than two digits after the degree mark
         return STD_RIGHT_SINGLE_QUOTE;
       }
     }
@@ -974,7 +984,11 @@ TO_QSPI static const numStr NumMsg[] = { { "^0" }, { "^1" }, { "^2" }, { "^3" },
         hint[2] = 0;
       }
     }
-    else if(aimBuffer[0] != 0 && aimBuffer[strlen(aimBuffer) - 1] == '/') {
+    else if(aimBuffer[0] != 0 && aimBuffer[strlen(aimBuffer) - 1] == '/'
+            #if defined(OPTION_DRG_CFG)
+              && !nimDmsDigits()  // a bar in a D.MS entry makes no fraction
+            #endif // OPTION_DRG_CFG
+           ) {
       subNumberToDisplayString(lastDenominator, hint, NULL);
     }
   }
@@ -1269,6 +1283,11 @@ TO_QSPI static const numStr NumMsg[] = { { "^0" }, { "^1" }, { "^2" }, { "^3" },
           }
 
           case NP_REAL_FLOAT_PART: {
+            #if defined(OPTION_DRG_CFG)
+              if(nimDmsDigits()) {  // a D.MS number takes one radix mark and no fraction
+                break;
+              }
+            #endif // OPTION_DRG_CFG
             bool_t HP32SII = false;
             if(aimBuffer[strlen(aimBuffer) - 1] == '.') {
               HP32SII = true; //This is the 123 .. 4 meaning 123/4 shortcut
@@ -1305,6 +1324,11 @@ TO_QSPI static const numStr NumMsg[] = { { "^0" }, { "^1" }, { "^2" }, { "^3" },
           }
 
           case NP_COMPLEX_FLOAT_PART: {
+            #if defined(OPTION_DRG_CFG)
+              if(nimDmsDigits()) {  // a D.MS angle takes one radix mark and no fraction
+                break;
+              }
+            #endif // OPTION_DRG_CFG
             bool_t HP32SII = false;
             if(aimBuffer[strlen(aimBuffer) - 1] == '.') {
               HP32SII = true; //This is the 123 .. 4 meaning 123/4 shortcut
@@ -2289,7 +2313,7 @@ TO_QSPI static const numStr NumMsg[] = { { "^0" }, { "^1" }, { "^2" }, { "^3" },
       default: ;
     }                                                         //JMGAP ^^
 
-    for(numDigits=0; buffer[numDigits]!=0 && buffer[numDigits]!='e' && buffer[numDigits]!='.' && buffer[numDigits]!=' ' && buffer[numDigits]!='#' && buffer[numDigits]!='+' && buffer[numDigits]!='-'; numDigits++) {
+    for(numDigits=0; buffer[numDigits]!=0 && buffer[numDigits]!='e' && buffer[numDigits]!='.' && buffer[numDigits]!=' ' && buffer[numDigits]!='/' && buffer[numDigits]!='#' && buffer[numDigits]!='+' && buffer[numDigits]!='-'; numDigits++) {
     }
 
     for(source=0, dest=0; source<numDigits; source++) {
@@ -2300,9 +2324,16 @@ TO_QSPI static const numStr NumMsg[] = { { "^0" }, { "^1" }, { "^2" }, { "^3" },
     GROUPWIDTH_LEFT = GROUPWIDTH_LEFTM;                               //JMGAP
     displayBuffer[dest] = 0;
 
-    if(nimNumberPart == NP_REAL_FLOAT_PART || nimNumberPart == NP_REAL_EXPONENT || nimNumberPart == NP_COMPLEX_FLOAT_PART || nimNumberPart == NP_COMPLEX_EXPONENT) {
+    #if defined(OPTION_DRG_CFG)
+      bool_t dms = (nimNumberPart == NP_REAL_FLOAT_PART || nimNumberPart == NP_COMPLEX_FLOAT_PART || nimPartIsFraction(nimNumberPart)) && nimDmsDigits();  // D.MS digits show their marks as typed and no gaps
+      int16_t dmsDigits = 0;
+    #endif // OPTION_DRG_CFG
+    if(nimNumberPart == NP_REAL_FLOAT_PART || nimNumberPart == NP_REAL_EXPONENT || nimNumberPart == NP_COMPLEX_FLOAT_PART || nimNumberPart == NP_COMPLEX_EXPONENT
+       #if defined(OPTION_DRG_CFG)
+         || dms  // a fraction in D.MS shows as its digits: the gap, or a bar with no gap before it, is the degree mark
+       #endif // OPTION_DRG_CFG
+      ) {
       #if defined(OPTION_DRG_CFG)
-        bool_t dms = (nimNumberPart == NP_REAL_FLOAT_PART || nimNumberPart == NP_COMPLEX_FLOAT_PART) && nimDmsDigits();  // D.MS digits show their marks as typed and no gaps
         if(dms) {
           strcpy(displayBuffer + dest, STD_DEGREE);
           dest += 2;
@@ -2320,21 +2351,24 @@ TO_QSPI static const numStr NumMsg[] = { { "^0" }, { "^1" }, { "^2" }, { "^3" },
       }
 
       for(source=0; source<numDigits; source++) {
-        displayBuffer[dest++] = buffer[source];
         #if defined(OPTION_DRG_CFG)
-          if(!dms) {
-            dest += insertGapFP(displayBuffer + dest, numDigits, source);
+          if(dms) {
+            if(buffer[source] != '/') {  // a later bar is no D.MS digit
+              displayBuffer[dest++] = buffer[source];
+              dmsDigits++;
+              if(dmsDigits == 2) {
+                strcpy(displayBuffer + dest, STD_RIGHT_SINGLE_QUOTE);
+                dest += 2;
+              }
+              else if(dmsDigits == 4) {
+                displayBuffer[dest++] = '.';
+              }
+            }
+            continue;
           }
-          else if(source == 1) {
-            strcpy(displayBuffer + dest, STD_RIGHT_SINGLE_QUOTE);
-            dest += 2;
-          }
-          else if(source == 3) {
-            displayBuffer[dest++] = '.';
-          }
-        #else // !OPTION_DRG_CFG
-          dest += insertGapFP(displayBuffer + dest, numDigits, source);
         #endif // OPTION_DRG_CFG
+        displayBuffer[dest++] = buffer[source];
+        dest += insertGapFP(displayBuffer + dest, numDigits, source);
       }
 
       displayBuffer[dest] = 0;
@@ -2347,6 +2381,13 @@ TO_QSPI static const numStr NumMsg[] = { { "^0" }, { "^1" }, { "^2" }, { "^3" },
 
   void nimFractionToDisplayBuffer(const char *buffer, char *displayBuffer) {
     int16_t index;
+
+    #if defined(OPTION_DRG_CFG)
+      if(nimDmsDigits()) {  // a D.MS entry shows the fraction as its digits, and another unit shows the fraction again
+        nimBufferToDisplayBuffer(buffer, displayBuffer);
+        return;
+      }
+    #endif // OPTION_DRG_CFG
 
     if(nimNumberPart == NP_FRACTION_DENOMINATOR || nimNumberPart == NP_COMPLEX_FRACTION_DENOMINATOR) {
       nimBufferToDisplayBuffer(buffer, displayBuffer);
@@ -2488,10 +2529,6 @@ TO_QSPI static const numStr NumMsg[] = { { "^0" }, { "^1" }, { "^2" }, { "^3" },
     }
   }
 
-  static bool_t nimPartIsFraction(uint8_t part) {
-    return part == NP_FRACTION_DENOMINATOR || part == NP_HP32SII_DENOMINATOR || part == NP_COMPLEX_FRACTION_DENOMINATOR || part == NP_COMPLEX_HP32SII_DENOMINATOR;
-  }
-
   bool_t nimFractionEntered(void) {  // the real number, or a part of the complex number, being entered is a fraction
     return nimPartIsFraction(nimNumberPart) || (nimComplexPart() && nimPartIsFraction(nimRealPart));
   }
@@ -2602,6 +2639,24 @@ TO_QSPI static const numStr NumMsg[] = { { "^0" }, { "^1" }, { "^2" }, { "^3" },
 
 
   void nimCompleteNumber(void) {  // before a close: an exponent without digits is left out, an empty imaginary part becomes 1 and an empty angle 0
+    #if defined(OPTION_DRG_CFG)
+      if(nimPartIsFraction(nimNumberPart) && nimDmsDigits()) {  // a fraction in D.MS closes as its digits: the gap, or a bar with no gap before it, is the radix mark and a later bar is skipped
+        bool_t complexPart = nimComplexPart();
+        char *digits = (complexPart ? aimBuffer + imaginaryMantissaSignLocation + 2 : aimBuffer + 1);
+        bool_t mark = false;
+        for(const char *source = digits; *source != 0; source++) {
+          if(*source != ' ' && *source != '/') {
+            *(digits++) = *source;
+          }
+          else if(!mark) {
+            *(digits++) = '.';
+            mark = true;
+          }
+        }
+        *digits = 0;
+        nimNumberPart = (complexPart ? NP_COMPLEX_FLOAT_PART : NP_REAL_FLOAT_PART);
+      }
+    #endif // OPTION_DRG_CFG
     int16_t lastChar = strlen(aimBuffer) - 1;
     if((nimNumberPart == NP_COMPLEX_EXPONENT || nimNumberPart == NP_REAL_EXPONENT) && (aimBuffer[lastChar] == '+' || aimBuffer[lastChar] == '-') && aimBuffer[lastChar - 1] == 'e') {
       aimBuffer[--lastChar] = 0;

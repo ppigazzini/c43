@@ -459,7 +459,11 @@ static void _editX(void) {  // X opens in NIM as its number typed from the keys;
       real34FromDegToDms(REGISTER_REAL34_DATA(REGISTER_X), REGISTER_REAL34_DATA(REGISTER_X));
     }
     int16_t lessEqualGreater = 1;
-    if(getSystemFlag(FLAG_FRACT)) {
+    #if defined(OPTION_DRG_CFG)
+      if(getSystemFlag(FLAG_FRACT) && xangularMode != amDMS) {  // a D.MS angle keeps its degrees, minutes and seconds, as on the display
+    #else // !OPTION_DRG_CFG
+      if(getSystemFlag(FLAG_FRACT)) {
+    #endif // OPTION_DRG_CFG
       _fractionToString(REGISTER_X, text, &lessEqualGreater);
     }
     if(lessEqualGreater != 0) {  // not a fraction, or one only near the value
