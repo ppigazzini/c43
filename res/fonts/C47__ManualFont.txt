@@ -6,7 +6,7 @@ C47__ManualFont change log:
 
 5. Docs(manual): C47__ManualFont: Update many glyphs
 - Added a lot of glyphs from LMSans10-Regular
-  - Symbols (! " # % & ' + , - . / : [ ] _ ° × ÷ minus)
+  - Symbols (! " # % & ' , - . / : [ ] _ °)
   - digits 0-9 (1 modified)
   - capital A-Z and small a-z letters
   - capital greek Α-Ω letters (except PI, Sigma and U+03a2)
@@ -14,6 +14,8 @@ C47__ManualFont change log:
   - small greek letters
   - italic euler e
 - Added BST triangle (U+21c9) from CMR10 Delta increment (U+2206)
+- Added + from CMR10
+- Added × ÷ minus from CMSY10
 - Built glyphs from parts of LMSans10-Regular
   - y under root (U+0232)
   - superscript x (U+02e3)

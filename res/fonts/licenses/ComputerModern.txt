@@ -3,3 +3,4 @@ Fonts:
 - CMMIB10
 - CMR10
 - CMMI10
+- CMSY10

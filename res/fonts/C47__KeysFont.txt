@@ -13,7 +13,7 @@ C47__KeysFont change log:
 1. Docs(manual): Add C47__KeysFont, a tiny font dedicated to keyboard rendering
 - Built font by copying a small set of glyphs from C47__ManualFont
 - Built bolder arrows by hand
-- Replaced upwards x and y with italic versions from CMMIB10
+- Replaced upwards x and y with italic versions from CMMI10
   - x and y small letters
   - x superscript
   - x and y under root
