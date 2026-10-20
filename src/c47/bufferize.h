@@ -30,6 +30,9 @@
 
   void    addItemToNimBuffer       (int16_t item);
   void    closeNimWithFraction     (real34_t *dest);
+  void    nimRealValue             (real34_t *dest);
+  bool_t  nimPiAfterI              (void);
+  bool_t  nimShortInteger          (char *buffer, calcRegister_t regist);
   bool_t  nimFractionEntered       (void);
   void    nimLiteralValue          (real34_t *re, real34_t *im);
   void    nimComplexValue          (real34_t *dest_r, real34_t *dest_i);

@@ -587,7 +587,6 @@ void showMatrixEditor() {
 }
 
 void mimEnter(bool_t commit) {
-  bool_t realChanged = false;
   int cols = openMatrixMIMPointer.header.matrixColumns;
 #if defined(OPTION_VECTOR_EDIT)
   int rows = openMatrixMIMPointer.header.matrixRows;
@@ -606,94 +605,64 @@ void mimEnter(bool_t commit) {
         printTraceString(aimBuffer, LINE_NOLF);
       }
     #endif //OPTION_IR_PRINTING
-    if(getRegisterDataType(matrixIndex) == dtReal34Matrix) {
+    if(getRegisterDataType(matrixIndex) == dtReal34Matrix && !nimComplexPart()) {
       real34_t real34tmp;
       real34_t *real34Ptr = &openMatrixMIMPointer.realMatrix.matrixElements[row * cols + col];
 
-      switch(nimNumberPart) {
-        case NP_FRACTION_DENOMINATOR:
-        case NP_HP32SII_DENOMINATOR:
-          closeNimWithFraction(&real34tmp);
-          realChanged = true;
-          break;
-        case NP_COMPLEX_INT_PART:
-        case NP_COMPLEX_FLOAT_PART:
-        case NP_COMPLEX_EXPONENT:
-        case NP_COMPLEX_FRACTION_DENOMINATOR:
-        case NP_COMPLEX_HP32SII_DENOMINATOR: {
-          complex34_t *complex34Ptr;
-          complex34Matrix_t cxma;
-          convertReal34MatrixToComplex34Matrix(&openMatrixMIMPointer.realMatrix, &cxma);
-          realMatrixFree(&openMatrixMIMPointer.realMatrix);
-          convertComplex34MatrixToComplex34MatrixRegister(&cxma, matrixIndex);
-          openMatrixMIMPointer.complexMatrix.header.matrixRows = cxma.header.matrixRows;
-          openMatrixMIMPointer.complexMatrix.header.matrixColumns = cxma.header.matrixColumns;
-          openMatrixMIMPointer.complexMatrix.matrixElements = cxma.matrixElements;
-          complex34Ptr = &openMatrixMIMPointer.complexMatrix.matrixElements[row * cols + col];
-          closeNimWithComplex(VARIABLE_REAL34_DATA(complex34Ptr), VARIABLE_IMAG34_DATA(complex34Ptr));
-          break;
-        }
-        default:
-          stringToReal34(aimBuffer, &real34tmp);
-          realChanged = true;
-      }
-
-      if(realChanged) {
+      nimRealValue(&real34tmp);
 #if defined(OPTION_VECTOR_EDIT)
-        if(isMatrixVector(rows, cols)) {
-          if(isMatrix2dVectorPOL(rows, cols, tag)) {
-            cplx_t z;
-            int ang = (tag & 0x07) == amNone ? currentAngularMode : (tag & 0x07);
-            real34ToReal(&openMatrixMIMPointer.realMatrix.matrixElements[0], &z.Real);
-            real34ToReal(&openMatrixMIMPointer.realMatrix.matrixElements[1], &z.Imag);
-            realRectangularToPolar(&z, &z.Mag, &z.Arg, &ctxtReal39);                     // theta in radian
-            convertAngleFromTo(&z.Arg, amRadian, ang, &ctxtReal39);
-            if(col == 0) {
-              real34ToReal(&real34tmp, &z.Mag);
-            }
-            if(col == 1) {
-              real34ToReal(&real34tmp, &z.Arg);
-            }
-            realPolarToRectangularInUnit(&z.Mag, &z.Arg, ang, &z, &ctxtReal39);
-            realToReal34(&z.Real, &openMatrixMIMPointer.realMatrix.matrixElements[0]);
-            realToReal34(&z.Imag, &openMatrixMIMPointer.realMatrix.matrixElements[1]);
+      if(isMatrixVector(rows, cols)) {
+        if(isMatrix2dVectorPOL(rows, cols, tag)) {
+          cplx_t z;
+          int ang = (tag & 0x07) == amNone ? currentAngularMode : (tag & 0x07);
+          real34ToReal(&openMatrixMIMPointer.realMatrix.matrixElements[0], &z.Real);
+          real34ToReal(&openMatrixMIMPointer.realMatrix.matrixElements[1], &z.Imag);
+          realRectangularToPolar(&z, &z.Mag, &z.Arg, &ctxtReal39);                     // theta in radian
+          convertAngleFromTo(&z.Arg, amRadian, ang, &ctxtReal39);
+          if(col == 0) {
+            real34ToReal(&real34tmp, &z.Mag);
           }
-          else if(isMatrix3dVectorSPH(rows, cols, tag)) {
-//add code for SPH editing           //
+          if(col == 1) {
+            real34ToReal(&real34tmp, &z.Arg);
           }
-          else if(isMatrix3dVectorCYL(rows, cols, tag)) {
-//add code for CYL editing           //
-          }
-          else {
-            real34Copy(&real34tmp, real34Ptr);
-          }
+          realPolarToRectangularInUnit(&z.Mag, &z.Arg, ang, &z, &ctxtReal39);
+          realToReal34(&z.Real, &openMatrixMIMPointer.realMatrix.matrixElements[0]);
+          realToReal34(&z.Imag, &openMatrixMIMPointer.realMatrix.matrixElements[1]);
         }
-        else
-#endif //OPTION_VECTOR_EDIT
-        {
+        else if(isMatrix3dVectorSPH(rows, cols, tag)) {
+//add code for SPH editing           //
+        }
+        else if(isMatrix3dVectorCYL(rows, cols, tag)) {
+//add code for CYL editing           //
+        }
+        else {
           real34Copy(&real34tmp, real34Ptr);
         }
       }
+      else
+#endif //OPTION_VECTOR_EDIT
+      {
+        real34Copy(&real34tmp, real34Ptr);
+      }
     }
     else {
+      if(getRegisterDataType(matrixIndex) == dtReal34Matrix) {  // a complex number makes the matrix complex
+        complex34Matrix_t cxma;
+        convertReal34MatrixToComplex34Matrix(&openMatrixMIMPointer.realMatrix, &cxma);
+        realMatrixFree(&openMatrixMIMPointer.realMatrix);
+        convertComplex34MatrixToComplex34MatrixRegister(&cxma, matrixIndex);
+        openMatrixMIMPointer.complexMatrix.header.matrixRows = cxma.header.matrixRows;
+        openMatrixMIMPointer.complexMatrix.header.matrixColumns = cxma.header.matrixColumns;
+        openMatrixMIMPointer.complexMatrix.matrixElements = cxma.matrixElements;
+      }
       complex34_t *complex34Ptr = &openMatrixMIMPointer.complexMatrix.matrixElements[row * cols + col];
 
-      switch(nimNumberPart) {
-        case NP_FRACTION_DENOMINATOR:
-        case NP_HP32SII_DENOMINATOR:
-          closeNimWithFraction(VARIABLE_REAL34_DATA(complex34Ptr));
-          real34SetZero(VARIABLE_IMAG34_DATA(complex34Ptr));
-          break;
-        case NP_COMPLEX_INT_PART:
-        case NP_COMPLEX_FLOAT_PART:
-        case NP_COMPLEX_EXPONENT:
-        case NP_COMPLEX_FRACTION_DENOMINATOR:
-        case NP_COMPLEX_HP32SII_DENOMINATOR:
-          closeNimWithComplex(VARIABLE_REAL34_DATA(complex34Ptr), VARIABLE_IMAG34_DATA(complex34Ptr));
-          break;
-        default:
-          stringToReal34(aimBuffer, VARIABLE_REAL34_DATA(complex34Ptr));
-          real34SetZero(VARIABLE_IMAG34_DATA(complex34Ptr));
+      if(nimComplexPart()) {
+        closeNimWithComplex(VARIABLE_REAL34_DATA(complex34Ptr), VARIABLE_IMAG34_DATA(complex34Ptr));
+      }
+      else {
+        nimRealValue(VARIABLE_REAL34_DATA(complex34Ptr));
+        real34SetZero(VARIABLE_IMAG34_DATA(complex34Ptr));
       }
     }
 
@@ -848,8 +817,7 @@ void mimAddNumber(int16_t item) {
           real34SetZero(VARIABLE_IMAG34_DATA(&openMatrixMIMPointer.complexMatrix.matrixElements[row * cols + col]));
         }
       }
-      else if(nimNumberPart == NP_COMPLEX_INT_PART && aimBuffer[strlen(aimBuffer) - 1] == 'i') {
-        strcat(aimBuffer, "3.141592653589793238462643383279503");
+      else if(nimPiAfterI()) {
         reallyRunFunction(ITM_ENTER, NOPARAM);
       }
       return;

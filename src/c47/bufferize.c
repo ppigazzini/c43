@@ -856,6 +856,14 @@ TO_QSPI static const numStr NumMsg[] = { { "^0" }, { "^1" }, { "^2" }, { "^3" },
     }
   }
 
+  bool_t nimPiAfterI(void) {  // π right after i is the imaginary part: its digits end the number, which the caller closes
+    if(nimNumberPart == NP_COMPLEX_INT_PART && aimBuffer[strlen(aimBuffer) - 1] == 'i') {
+      strcat(aimBuffer, "3.141592653589793238462643383279503");
+      return true;
+    }
+    return false;
+  }
+
 #if defined(OPTION_DRG_CFG)
   bool_t nimRealOrFractionPart(void) {  // a real number or a fraction is being entered
     switch(nimNumberPart) {
@@ -1528,9 +1536,8 @@ TO_QSPI static const numStr NumMsg[] = { { "^0" }, { "^1" }, { "^2" }, { "^3" },
       }
 
       case ITM_CONSTpi: {
-        if(nimNumberPart == NP_COMPLEX_INT_PART && aimBuffer[strlen(aimBuffer) - 1] == 'i') {
+        if(nimPiAfterI()) {
           done = true;
-          strcat(aimBuffer, "3.141592653589793238462643383279503");
           reallyRunFunction(ITM_EXIT1, NOPARAM);
           setLastintegerBasetoZero();
           return;  // NIM is closed and the value is on the stack, skip the buffer-to-display conversion
@@ -2495,6 +2502,16 @@ TO_QSPI static const numStr NumMsg[] = { { "^0" }, { "^1" }, { "^2" }, { "^3" },
   }
 
 
+  void nimRealValue(real34_t *dest) {  // the real number or the fraction being entered
+    if(nimNumberPart == NP_FRACTION_DENOMINATOR || nimNumberPart == NP_HP32SII_DENOMINATOR) {
+      closeNimWithFraction(dest);
+    }
+    else {
+      stringToReal34(aimBuffer, dest);
+    }
+  }
+
+
   void nimComplexValue(real34_t *dest_r, real34_t *dest_i) {  // the complex number being entered, a polar entry converted from its angle in the unit DRG chose or in ADM
     aimBuffer[imaginaryMantissaSignLocation+1] = aimBuffer[imaginaryMantissaSignLocation];
     aimBuffer[imaginaryMantissaSignLocation] = 0;
@@ -2606,6 +2623,148 @@ TO_QSPI static const numStr NumMsg[] = { { "^0" }, { "^1" }, { "^2" }, { "^3" },
   }
 
 
+  bool_t nimShortInteger(char *buffer, calcRegister_t regist) {  // the short integer typed as digits#base, into regist; false with the error displayed when the digits, the base or the word size refuse it
+    longInteger_t minVal, value, maxVal;
+    int16_t posHash, i, lg;
+    int32_t base;
+
+    lg = strlen(buffer);
+    posHash = 0;
+    for(i=1; i<lg; i++) {
+      if(buffer[i] == '#') {
+        posHash = i;
+        break;
+      }
+    }
+
+    for(i=posHash+1; i<lg; i++) {
+      if(buffer[i]<'0' || buffer[i]>'9') {
+        // This should never happen
+        displayCalcErrorMessage(ERROR_INVALID_INTEGER_INPUT, ERR_REGISTER_LINE);
+        #if (EXTRA_INFO_ON_CALC_ERROR == 1)
+          moreInfoOnError("In function closeNIM:", "there is a non numeric character in the base of the integer!", NULL, NULL);
+        #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
+        return false;
+      }
+    }
+
+    base = stringToInt32(buffer + posHash + 1);
+    if(base < 2 || base > 16) {
+      displayCalcErrorMessage(ERROR_INVALID_INTEGER_INPUT, ERR_REGISTER_LINE);
+      #if (EXTRA_INFO_ON_CALC_ERROR == 1)
+       moreInfoOnError("In function closeNIM:", "the base of the integer must be from 2 to 16!", NULL, NULL);
+      #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
+      return false;
+    }
+
+    for(i=buffer[0] == '-' ? 1 : 0; i<posHash; i++) {
+      if((buffer[i] > '9' ? buffer[i] - 'A' + 10 : buffer[i] - '0') >= base) {
+        displayCalcErrorMessage(ERROR_INVALID_INTEGER_INPUT, ERR_REGISTER_LINE);
+        #if (EXTRA_INFO_ON_CALC_ERROR == 1)
+          sprintf(errorMessage, "digit %c is not allowed in base %d!", buffer[i], base);
+          moreInfoOnError("In function closeNIM:", errorMessage, NULL, NULL);
+        #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
+
+        #if defined(DEBUGUNDO)
+          printf(">>> undo from addItemToNimBufferD\n");
+        #endif // DEBUGUNDO
+        undo();
+        return false;
+      }
+    }
+
+    longIntegerInit(value);
+    buffer[posHash] = 0;
+    stringToLongInteger(buffer + (buffer[0] == '+' ? 1 : 0), base, value);
+
+    // maxVal = 2^shortIntegerWordSize
+    longIntegerInit(maxVal);
+    if(shortIntegerWordSize >= 1 && shortIntegerWordSize <= 64) {
+      longInteger2Pow(shortIntegerWordSize, maxVal);
+    }
+    else {
+      sprintf(errorMessage, commonBugScreenMessages[bugMsgValueFor], "closeNIM", "shortIntegerWordSize", shortIntegerWordSize);
+      displayBugScreen(errorMessage);
+      longIntegerFree(maxVal);
+      longIntegerFree(value);
+      return false;
+    }
+
+    // minVal = -maxVal/2
+    longIntegerInit(minVal);
+    longIntegerSetZero(minVal); // Mandatory! Else segmentation fault at next instruction
+    longIntegerDivideUInt(maxVal, 2, minVal); // minVal = maxVal / 2
+    longIntegerSetNegativeSign(minVal); // minVal = -minVal
+
+    if((base != 2) && (base != 4) && (base != 8) && (base != 16) && (shortIntegerMode != SIM_UNSIGN)) {
+      longIntegerDivideUInt(maxVal, 2, maxVal); // maxVal /= 2
+    }
+
+    longIntegerSubtractUInt(maxVal, 1, maxVal); // maxVal--
+
+    if(shortIntegerMode == SIM_UNSIGN) {
+      longIntegerSetZero(minVal); // minVal = 0
+    }
+
+    if(shortIntegerMode == SIM_1COMPL || shortIntegerMode == SIM_SIGNMT) {
+      longIntegerAddUInt(minVal, 1, minVal); // minVal++
+    }
+
+    if(longIntegerCompare(value, minVal) < 0 || longIntegerCompare(value, maxVal) > 0) {
+      displayCalcErrorMessage(ERROR_WORD_SIZE_TOO_SMALL, ERR_REGISTER_LINE);
+      #if (EXTRA_INFO_ON_CALC_ERROR == 1)
+        char strMin[22], strMax[22];
+        longIntegerToAllocatedString(minVal, strMin, sizeof(strMin));
+        longIntegerToAllocatedString(maxVal, strMax, sizeof(strMax));
+        sprintf(errorMessage, "For word size of %d bit%s and integer mode %s,", shortIntegerWordSize, shortIntegerWordSize>1 ? "s" : "", getShortIntegerModeName(shortIntegerMode));
+        sprintf(errorMessage + ERROR_MESSAGE_LENGTH/2, "the entered number must be from %s to %s!", strMin, strMax);
+        moreInfoOnError("In function closeNIM:", errorMessage, errorMessage + ERROR_MESSAGE_LENGTH/2, NULL);
+      #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
+      longIntegerFree(maxVal);
+      longIntegerFree(minVal);
+      longIntegerFree(value);
+      return false;
+    }
+
+    reallocateRegister(regist, dtShortInteger, 0, base);
+
+    char strValue[22];
+    longIntegerToAllocatedString(value, strValue, sizeof(strValue));
+
+    uint64_t val = strtoull(strValue + (longIntegerIsNegative(value) ? 1 : 0), NULL, 10); // when value is negative:discard the minus sign
+
+    if(shortIntegerMode == SIM_UNSIGN) {
+    }
+    else if(shortIntegerMode == SIM_2COMPL) {
+      if(longIntegerIsNegative(value)) {
+        val = (~val + 1) & shortIntegerMask;
+      }
+    }
+    else if(shortIntegerMode == SIM_1COMPL) {
+      if(longIntegerIsNegative(value)) {
+        val = ~val & shortIntegerMask;
+      }
+    }
+    else if(shortIntegerMode == SIM_SIGNMT) {
+      if(longIntegerIsNegative(value)) {
+        val = (val & shortIntegerMask) | shortIntegerSignBit;
+      }
+    }
+    else {
+      sprintf(errorMessage, commonBugScreenMessages[bugMsgValueFor], "closeNIM", "shortIntegerMode", shortIntegerMode);
+      displayBugScreen(errorMessage);
+      *(REGISTER_SHORT_INTEGER_DATA(regist)) = 0;
+    }
+
+    *(REGISTER_SHORT_INTEGER_DATA(regist)) = val;
+
+    longIntegerFree(maxVal);
+    longIntegerFree(minVal);
+    longIntegerFree(value);
+    return true;
+  }
+
+
   void closeNim(void) {
     setSystemFlag(FLAG_ASLIFT);
     //printf("closeNim\n");
@@ -2692,149 +2851,12 @@ TO_QSPI static const numStr NumMsg[] = { { "^0" }, { "^1" }, { "^2" }, { "^3" },
             }
           }
           else if(nimNumberPart == NP_INT_BASE) {
-            //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-            // Any change in this part must be reported in the function strToShortInteger from file testSuite.c after the line:else if(nimNumberPart == NP_INT_BASE) {
-            //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-            longInteger_t minVal, value, maxVal;
-            int16_t posHash, i, lg;
-            int32_t base;
-
-            lg = strlen(aimBuffer);
-            posHash = 0;
-            for(i=1; i<lg; i++) {
-              if(aimBuffer[i] == '#') {
-                posHash = i;
-                break;
-              }
-            }
-
-            for(i=posHash+1; i<lg; i++) {
-              if(aimBuffer[i]<'0' || aimBuffer[i]>'9') {
-                // This should never happen
-                displayCalcErrorMessage(ERROR_INVALID_INTEGER_INPUT, ERR_REGISTER_LINE);
-                #if (EXTRA_INFO_ON_CALC_ERROR == 1)
-                  moreInfoOnError("In function closeNIM:", "there is a non numeric character in the base of the integer!", NULL, NULL);
-                #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
-                goto closeNim_exit;
-              }
-            }
-
-            base = stringToInt32(aimBuffer + posHash + 1);
-            if(base < 2 || base > 16) {
-              displayCalcErrorMessage(ERROR_INVALID_INTEGER_INPUT, ERR_REGISTER_LINE);
-              #if (EXTRA_INFO_ON_CALC_ERROR == 1)
-               moreInfoOnError("In function closeNIM:", "the base of the integer must be from 2 to 16!", NULL, NULL);
-              #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
+            if(!nimShortInteger(aimBuffer, REGISTER_X)) {
               goto closeNim_exit;
             }
-
-            for(i=aimBuffer[0] == '-' ? 1 : 0; i<posHash; i++) {
-              if((aimBuffer[i] > '9' ? aimBuffer[i] - 'A' + 10 : aimBuffer[i] - '0') >= base) {
-                displayCalcErrorMessage(ERROR_INVALID_INTEGER_INPUT, ERR_REGISTER_LINE);
-                #if (EXTRA_INFO_ON_CALC_ERROR == 1)
-                  sprintf(errorMessage, "digit %c is not allowed in base %d!", aimBuffer[i], base);
-                  moreInfoOnError("In function closeNIM:", errorMessage, NULL, NULL);
-                #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
-
-                #if defined(DEBUGUNDO)
-                  printf(">>> undo from addItemToNimBufferD\n");
-                #endif // DEBUGUNDO
-                undo();
-                goto closeNim_exit;
-              }
-            }
-
-            longIntegerInit(value);
-            aimBuffer[posHash] = 0;
-            stringToLongInteger(aimBuffer + (aimBuffer[0] == '+' ? 1 : 0), base, value);
-
-            // maxVal = 2^shortIntegerWordSize
-            longIntegerInit(maxVal);
-            if(shortIntegerWordSize >= 1 && shortIntegerWordSize <= 64) {
-              longInteger2Pow(shortIntegerWordSize, maxVal);
-            }
-            else {
-              sprintf(errorMessage, commonBugScreenMessages[bugMsgValueFor], "closeNIM", "shortIntegerWordSize", shortIntegerWordSize);
-              displayBugScreen(errorMessage);
-              longIntegerFree(maxVal);
-              longIntegerFree(value);
-              goto closeNim_exit;
-            }
-
-            // minVal = -maxVal/2
-            longIntegerInit(minVal);
-            longIntegerSetZero(minVal); // Mandatory! Else segmentation fault at next instruction
-            longIntegerDivideUInt(maxVal, 2, minVal); // minVal = maxVal / 2
-            longIntegerSetNegativeSign(minVal); // minVal = -minVal
-
-            if((base != 2) && (base != 4) && (base != 8) && (base != 16) && (shortIntegerMode != SIM_UNSIGN)) {
-              longIntegerDivideUInt(maxVal, 2, maxVal); // maxVal /= 2
-            }
-
-            longIntegerSubtractUInt(maxVal, 1, maxVal); // maxVal--
-
-            if(shortIntegerMode == SIM_UNSIGN) {
-              longIntegerSetZero(minVal); // minVal = 0
-            }
-
-            if(shortIntegerMode == SIM_1COMPL || shortIntegerMode == SIM_SIGNMT) {
-              longIntegerAddUInt(minVal, 1, minVal); // minVal++
-            }
-
-            if(longIntegerCompare(value, minVal) < 0 || longIntegerCompare(value, maxVal) > 0) {
-              displayCalcErrorMessage(ERROR_WORD_SIZE_TOO_SMALL, ERR_REGISTER_LINE);
-              #if (EXTRA_INFO_ON_CALC_ERROR == 1)
-                char strMin[22], strMax[22];
-                longIntegerToAllocatedString(minVal, strMin, sizeof(strMin));
-                longIntegerToAllocatedString(maxVal, strMax, sizeof(strMax));
-                sprintf(errorMessage, "For word size of %d bit%s and integer mode %s,", shortIntegerWordSize, shortIntegerWordSize>1 ? "s" : "", getShortIntegerModeName(shortIntegerMode));
-                sprintf(errorMessage + ERROR_MESSAGE_LENGTH/2, "the entered number must be from %s to %s!", strMin, strMax);
-                moreInfoOnError("In function closeNIM:", errorMessage, errorMessage + ERROR_MESSAGE_LENGTH/2, NULL);
-              #endif // (EXTRA_INFO_ON_CALC_ERROR == 1)
-              longIntegerFree(maxVal);
-              longIntegerFree(minVal);
-              longIntegerFree(value);
-              goto closeNim_exit;
-            }
-
-            reallocateRegister(REGISTER_X, dtShortInteger, 0, base);
-
-            char strValue[22];
-            longIntegerToAllocatedString(value, strValue, sizeof(strValue));
-
-            uint64_t val = strtoull(strValue + (longIntegerIsNegative(value) ? 1 : 0), NULL, 10); // when value is negative:discard the minus sign
-
-            if(shortIntegerMode == SIM_UNSIGN) {
-            }
-            else if(shortIntegerMode == SIM_2COMPL) {
-              if(longIntegerIsNegative(value)) {
-                val = (~val + 1) & shortIntegerMask;
-              }
-            }
-            else if(shortIntegerMode == SIM_1COMPL) {
-              if(longIntegerIsNegative(value)) {
-                val = ~val & shortIntegerMask;
-              }
-            }
-            else if(shortIntegerMode == SIM_SIGNMT) {
-              if(longIntegerIsNegative(value)) {
-                val = (val & shortIntegerMask) | shortIntegerSignBit;
-              }
-            }
-            else {
-              sprintf(errorMessage, commonBugScreenMessages[bugMsgValueFor], "closeNIM", "shortIntegerMode", shortIntegerMode);
-              displayBugScreen(errorMessage);
-              *(REGISTER_SHORT_INTEGER_DATA(REGISTER_X)) = 0;
-            }
-
-            *(REGISTER_SHORT_INTEGER_DATA(REGISTER_X)) = val;
-            lastIntegerBase = base;
+            lastIntegerBase = getRegisterTag(REGISTER_X);
             fnRefreshState();                                                //JMNIM
             aimBuffer[0]=0;                                      //JMNIM Clear the NIM input buffer once written to register successfully.
-
-            longIntegerFree(maxVal);
-            longIntegerFree(minVal);
-            longIntegerFree(value);
           }
           else if(nimNumberPart == NP_REAL_FLOAT_PART || nimNumberPart == NP_REAL_EXPONENT) {
 

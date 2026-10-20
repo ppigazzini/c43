@@ -59,7 +59,7 @@
 //
 //  freeProgramBytes = 1
 
-static void _pemCloseAngleInput(int item);
+static void _pemCloseAngleInput(uint8_t literalType);
 static void _pemCloseDateInput(void);
 static void _pemCloseTimeInput(void);
 
@@ -893,6 +893,14 @@ static void _closeAlphaMenus(void) {
   }
 }
 
+static void _pemInsertText(char *tmpPtr, const char *text) {  // the length and the text of a literal after its header in tmpString, inserted as one step
+  uint32_t length = stringByteLength(text);
+  *(tmpPtr++) = length;
+  xcopy(tmpPtr, text, length);
+  _insertInProgram((uint8_t *)tmpString, length + (int32_t)(tmpPtr - tmpString));
+}
+
+
 void pemAlpha(int16_t item) {
   bool_t editCommand = false;
   if(item == ITM_EDIT) {
@@ -1070,17 +1078,13 @@ void pemAlpha(int16_t item) {
     if(aimFunc < 128) { // literal
       tmpString[0] = aimFunc;
       tmpString[1] = (char)STRING_LABEL_VARIABLE;
-      tmpString[2] = stringByteLength(aimBuffer);
-      xcopy(tmpString + 3, aimBuffer, stringByteLength(aimBuffer));
-      _insertInProgram((uint8_t *)tmpString, stringByteLength(aimBuffer) + 3);
+      _pemInsertText(tmpString + 2, aimBuffer);
     }
     else { // rem or 42str
       tmpString[0] = (aimFunc >> 8) | 0x80;
       tmpString[1] =  aimFunc       & 0xff;
       tmpString[2] = (char)STRING_LABEL_VARIABLE;
-      tmpString[3] = stringByteLength(aimBuffer);
-      xcopy(tmpString + 4, aimBuffer, stringByteLength(aimBuffer));
-      _insertInProgram((uint8_t *)tmpString, stringByteLength(aimBuffer) + 4);
+      _pemInsertText(tmpString + 3, aimBuffer);
     }
     --currentLocalStepNumber;
     currentStep = findPreviousStep(currentStep);
@@ -1153,7 +1157,6 @@ void pemAddNumber(int16_t item, bool doInsertInProgram) {
     }
     if(aimBuffer[0] != 0) {
       char *tmpPtr = tmpString;
-      char offset = 3;
       const char *numBuffer = aimBuffer[0] == '+' ? aimBuffer + 1 : aimBuffer;
       *tmpPtr++ = ITM_LITERAL;
       switch(nimNumberPart) {
@@ -1163,7 +1166,6 @@ void pemAddNumber(int16_t item, bool doInsertInProgram) {
           if(lastIntegerBase != 0) {
             *tmpPtr++ = STRING_SHORT_INTEGER;
             *tmpPtr++ = lastIntegerBase;
-            offset++;
           }
           else {
             *tmpPtr++ = STRING_LONG_INTEGER;
@@ -1191,10 +1193,8 @@ void pemAddNumber(int16_t item, bool doInsertInProgram) {
       if(_isAngleType(editingLiteralType)) {
         *(tmpPtr - 1) = editingLiteralType;  // [DL] force literal type when editing angles
       }
-      *tmpPtr++ = stringByteLength(numBuffer);
-      xcopy(tmpPtr, numBuffer, stringByteLength(numBuffer));
       if(doInsertInProgram) {
-        _insertInProgram((uint8_t *)tmpString, stringByteLength(numBuffer) + offset);
+        _pemInsertText(tmpPtr, numBuffer);
         --currentLocalStepNumber;
         currentStep = findPreviousStep(currentStep);
         if(!programListEnd) {
@@ -1216,11 +1216,11 @@ void pemCloseNumberInput(void) {
     switch(editingLiteralType) {
       case STRING_DATE         : _pemCloseDateInput();            break;
       case STRING_TIME         : _pemCloseTimeInput();            break;
-      case STRING_ANGLE_RADIAN : _pemCloseAngleInput(ITM_RAD2);   break;
-      case STRING_ANGLE_GRAD   : _pemCloseAngleInput(ITM_GRAD2);  break;
-      case STRING_ANGLE_DEGREE : _pemCloseAngleInput(ITM_DEG2);   break;
-      case STRING_ANGLE_DMS    : _pemCloseAngleInput(ITM_DMS2);   break;
-      case STRING_ANGLE_MULTPI : _pemCloseAngleInput(ITM_MULPI2); break;
+      case STRING_ANGLE_RADIAN :
+      case STRING_ANGLE_GRAD   :
+      case STRING_ANGLE_DEGREE :
+      case STRING_ANGLE_DMS    :
+      case STRING_ANGLE_MULTPI : _pemCloseAngleInput(editingLiteralType); break;
       default:     ;
     }
     return;
@@ -1357,9 +1357,7 @@ void pemCloseNumberInput(void) {
       }
     }
     if(!doneWithBinaryLiteral) {
-      *(tmpPtr++) = inputLength;
-      xcopy(tmpPtr, numBuffer, inputLength);
-      _insertInProgram((uint8_t *)tmpString, inputLength + (int32_t)(tmpPtr - tmpString));
+      _pemInsertText(tmpPtr, numBuffer);
       pemCursorIsZerothStep = false;
     }
   }
@@ -1379,9 +1377,7 @@ static void _pemCloseTimeInput(void) {
         char *tmpPtr = tmpString;
         *(tmpPtr++) = ITM_LITERAL;
         *(tmpPtr++) = STRING_TIME;
-        *(tmpPtr++) = stringByteLength(numBuffer);
-        xcopy(tmpPtr, numBuffer, stringByteLength(numBuffer));
-        _insertInProgram((uint8_t *)tmpString, stringByteLength(numBuffer) + (int32_t)(tmpPtr - tmpString));
+        _pemInsertText(tmpPtr, numBuffer);
       }
 
       aimBuffer[0] = '!';
@@ -1405,11 +1401,8 @@ static void _pemCloseDateInput(void) {
       internalDateToJulianDay(REGISTER_REAL34_DATA(TEMP_REGISTER_1), REGISTER_REAL34_DATA(TEMP_REGISTER_1));
 
       if (lastErrorCode == 0) {
-        real34ToString(REGISTER_REAL34_DATA(TEMP_REGISTER_1), tmpPtr + 1);
-        *tmpPtr = stringByteLength(tmpPtr + 1);
-        ++tmpPtr;
-
-        _insertInProgram((uint8_t *)tmpString, stringByteLength(tmpPtr) + (int32_t)(tmpPtr - tmpString));
+        real34ToString(REGISTER_REAL34_DATA(TEMP_REGISTER_1), numBuffer);  // the Julian day number, written over the typed date
+        _pemInsertText(tmpPtr, numBuffer);
       }
     }
 
@@ -1417,14 +1410,14 @@ static void _pemCloseDateInput(void) {
   }
 }
 
-static void _pemCloseAngleInput(int item) {
+static void _pemCloseAngleInput(uint8_t literalType) {
   nimCompleteNumber();
   switch(nimNumberPart) {
     case NP_FRACTION_DENOMINATOR:
     case NP_HP32SII_DENOMINATOR: {  // an angle literal is text, so a fraction is written as the text of its value
       real34_t value;
       nimLiteralValue(&value, NULL);
-      if(item == ITM_DMS2) {
+      if(literalType == STRING_ANGLE_DMS) {
         real34FromDegToDms(&value, &value);
       }
       real34ToString(&value, aimBuffer);
@@ -1444,23 +1437,8 @@ static void _pemCloseAngleInput(int item) {
         char *numBuffer = aimBuffer[0] == '+' ? aimBuffer + 1 : aimBuffer;
         char *tmpPtr = tmpString;
         *(tmpPtr++) = ITM_LITERAL;
-        static const int angle_ids[] = {
-            [ITM_DEG2]   = STRING_ANGLE_DEGREE,
-            [ITM_DMS2]   = STRING_ANGLE_DMS,
-            [ITM_GRAD2]  = STRING_ANGLE_GRAD,
-            [ITM_MULPI2] = STRING_ANGLE_MULTPI,
-            [ITM_RAD2]   = STRING_ANGLE_RADIAN
-        };
-        int id = -1;
-        if(item >= 0 && item < (int)(sizeof(angle_ids)/sizeof(angle_ids[0]))) {
-            id = angle_ids[item];
-        }
-        if(id != -1) {
-            *(tmpPtr++) = id;
-        }
-        *(tmpPtr++) = stringByteLength(numBuffer);
-        xcopy(tmpPtr, numBuffer, stringByteLength(numBuffer));
-        _insertInProgram((uint8_t *)tmpString, stringByteLength(numBuffer) + (int32_t)(tmpPtr - tmpString));
+        *(tmpPtr++) = literalType;
+        _pemInsertText(tmpPtr, numBuffer);
       }
       editingLiteralType = 0;
       aimBuffer[0] = '!';
@@ -1468,6 +1446,30 @@ static void _pemCloseAngleInput(int item) {
     }
   }
 }
+
+static uint8_t _angleLiteralType(int16_t func) {  // the literal type an angle key gives the number being entered, 0 for any other key
+  switch(func) {
+    case ITM_DEG2: {
+      return STRING_ANGLE_DEGREE;
+    }
+    case ITM_DMS2: {
+      return STRING_ANGLE_DMS;
+    }
+    case ITM_GRAD2: {
+      return STRING_ANGLE_GRAD;
+    }
+    case ITM_MULPI2: {
+      return STRING_ANGLE_MULTPI;
+    }
+    case ITM_RAD2: {
+      return STRING_ANGLE_RADIAN;
+    }
+    default: {
+      return 0;
+    }
+  }
+}
+
 
 void insertStepInProgram(const int16_t newFunc) {
                                 #if defined(DEBUG_PGM)
@@ -1519,9 +1521,7 @@ void insertStepInProgram(const int16_t newFunc) {
     tmpString[0] = (func >> 8) | 0x80;
     tmpString[1] =  func  & 0xff;
     tmpString[2] = (char)STRING_LABEL_VARIABLE;
-    tmpString[3] = stringByteLength(aimBuffer);
-    xcopy(tmpString + 4, aimBuffer, stringByteLength(aimBuffer));
-    _insertInProgram((uint8_t *)tmpString, stringByteLength(aimBuffer) + 4);
+    _pemInsertText(tmpString + 3, aimBuffer);
     aimBuffer[0] = 0;
     return;
   }
@@ -1537,14 +1537,13 @@ void insertStepInProgram(const int16_t newFunc) {
   else if(nimNumberPart == NP_INT_BASE) {
     return;
   }
-  else if(func == ITM_CONSTpi && aimBuffer[0] != 0 && !getSystemFlag(FLAG_ALPHA) && nimNumberPart == NP_COMPLEX_INT_PART && aimBuffer[strlen(aimBuffer) - 1] == 'i') {
-    strcat(aimBuffer, "3.141592653589793238462643383279503");
+  else if(func == ITM_CONSTpi && aimBuffer[0] != 0 && !getSystemFlag(FLAG_ALPHA) && nimPiAfterI()) {
     pemCloseNumberInput();
     aimBuffer[0] = 0;
     return;
   }
-  else if((func == ITM_DMS || func == ITM_DMS2 || func == ITM_DEG2 || func == ITM_GRAD2 || func == ITM_RAD2 || func == ITM_MULPI2) && aimBuffer[0] != 0 && !getSystemFlag(FLAG_ALPHA) && (nimNumberPart == NP_INT_10 || nimNumberPart == NP_REAL_FLOAT_PART)) {
-    _pemCloseAngleInput(func);
+  else if(_angleLiteralType(func) != 0 && aimBuffer[0] != 0 && !getSystemFlag(FLAG_ALPHA) && (nimNumberPart == NP_INT_10 || nimNumberPart == NP_REAL_FLOAT_PART)) {
+    _pemCloseAngleInput(_angleLiteralType(func));
     aimBuffer[0] = 0;
     return;
   }
@@ -1571,14 +1570,10 @@ void insertStepInProgram(const int16_t newFunc) {
     }
   #endif // OPTION_DRG_CFG
   else if((func == ITM_DRG) && aimBuffer[0] != 0 && !getSystemFlag(FLAG_ALPHA) && (nimNumberPart == NP_INT_10 || nimNumberPart == NP_REAL_FLOAT_PART)) {
-    switch(currentAngularMode) {
-      case amRadian : _pemCloseAngleInput(ITM_RAD2); break;
-      case amGrad   : _pemCloseAngleInput(ITM_GRAD2); break;
-      case amDegree : _pemCloseAngleInput(ITM_DEG2); break;
-      case amDMS    : _pemCloseAngleInput(ITM_DMS2); break;
-      case amMultPi : _pemCloseAngleInput(ITM_MULPI2); break;
-      default: return;
+    if(currentAngularMode > amMultPi) {
+      return;
     }
+    _pemCloseAngleInput(STRING_ANGLE_RADIAN + currentAngularMode);  // STRING_ANGLE_* follow angularMode_t
     aimBuffer[0] = 0;
     return;
   }
@@ -1599,14 +1594,7 @@ void insertStepInProgram(const int16_t newFunc) {
       }
     }
     else {
-      switch(editingLiteralType) {   // For EDIT: close number input with the right angle type
-        case STRING_ANGLE_RADIAN : _pemCloseAngleInput(ITM_RAD2); break;
-        case STRING_ANGLE_GRAD   : _pemCloseAngleInput(ITM_GRAD2); break;
-        case STRING_ANGLE_DEGREE : _pemCloseAngleInput(ITM_DEG2); break;
-        case STRING_ANGLE_DMS    : _pemCloseAngleInput(ITM_DMS2); break;
-        case STRING_ANGLE_MULTPI : _pemCloseAngleInput(ITM_MULPI2); break;
-        default:     pemCloseNumberInput();
-      }
+      pemCloseNumberInput();  // For EDIT: it closes number input with the right angle type
       aimBuffer[0] = 0;
       if(func == ITM_ENTER) {  // just close number editing, don't insert ENTER
         return;
