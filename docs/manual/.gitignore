@@ -5,3 +5,8 @@
 
 # Ghostscript and latexmk leftovers that land beside the Makefile
 *.synctex.gz
+
+# A marked-up source written here rather than in tex/, by a latexdiff run by hand: never a
+# file to commit (one was, in 4bae1e83e).
+*_Diff*.tex
+*_Redline*.tex

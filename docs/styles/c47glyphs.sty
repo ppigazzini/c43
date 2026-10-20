@@ -49,15 +49,15 @@
     % to give underscore letter-catcode at \font-definition time.
     \begingroup
     \catcode`\_=11\relax
-    \global\font\rfontstd="[\cglyphs@fontdir C47__StandardFont.ttf]:" at 10pt\relax
+    \global\font\rfontman="[\cglyphs@fontdir C47__ManualFont.ttf]:" at 10pt\relax
     \global\font\rfontnum="[\cglyphs@fontdir C47__NumericFont.ttf]:" at 10.5pt\relax
     \global\font\rfonttiny="[\cglyphs@fontdir C47__TinyFont.ttf]:" at 9.5pt\relax
     % Smaller cuts of the Standard face, so a calculator glyph shrinks
     % with its surroundings instead of staying at 10pt. Without these a
     % glyph inside a \footnotesize keycap or a \small table cell renders
     % at full size and visibly outgrows its neighbours.
-    \global\font\rfontstd@viii="[\cglyphs@fontdir C47__StandardFont.ttf]:" at 8pt\relax
-    \global\font\rfontstd@ix="[\cglyphs@fontdir C47__StandardFont.ttf]:" at 9pt\relax
+    \global\font\rfontman@viii="[\cglyphs@fontdir C47__ManualFont.ttf]:" at 8pt\relax
+    \global\font\rfontman@ix="[\cglyphs@fontdir C47__ManualFont.ttf]:" at 9pt\relax
     % And one larger cut, for a document set at 11pt. Measured in the
     % manual: a capital in Latin Modern Mono at Scale=0.95 of 11pt is
     % 6.356pt tall, the Standard face at 10pt is 6.000pt, so a routed
@@ -65,22 +65,27 @@
     % scales linearly (10pt gives 6.0, 11pt gives 6.6), and 10.6pt lands
     % on 6.36pt. The application notes are a 10pt class, so \f@size is 10
     % there and nothing about them changes.
-    \global\font\rfontstd@xi="[\cglyphs@fontdir C47__StandardFont.ttf]:" at 10.6pt\relax
+    \global\font\rfontman@xi="[\cglyphs@fontdir C47__ManualFont.ttf]:" at 10.6pt\relax
     % A named fallback, the route the application notes take and the same mechanism
     % C47_R47_calc.tex uses for listings: a codepoint the text face lacks is drawn from
     % the calculator's own font. A document face declared with RawFeature={fallback=c47fb}
     % picks it up, so a glyph with no \newunicodechar entry below still renders.
+
+    % Font for the hardware part, keys and faceplate
+    \global\font\rfontkey="[\cglyphs@fontdir C47__KeysFont.ttf]:" at 10pt\relax
+
     \directlua{luaotfload.add_fallback("c47fb",
-      {"[\cglyphs@fontdir C47__StandardFont.ttf]:mode=node;"})}
+      {"[\cglyphs@fontdir C47__ManualFont.ttf]:mode=node;"})}
     \endgroup
     % Deliberately conservative: the cut follows \f@size, and a document
-    % at 11pt reaches \rfontstd@xi so a routed glyph matches the letters
+    % at 11pt reaches \rfontman@xi so a routed glyph matches the letters
     % beside it. Only genuinely small contexts pick a smaller cut.
-    \newcommand{\rfontstd@pick}{%
-      \ifdim\f@size\p@<8.5\p@ \rfontstd@viii
-      \else\ifdim\f@size\p@<9.5\p@ \rfontstd@ix
-      \else\ifdim\f@size\p@<10.5\p@ \rfontstd
-      \else \rfontstd@xi\fi\fi\fi}
+    \newcommand{\rfontman@pick}{%
+      \ifcdesign@rfontkey@selected \rfontkey
+      \else\ifdim\f@size\p@<8.5\p@ \rfontman@viii
+      \else\ifdim\f@size\p@<9.5\p@ \rfontman@ix
+      \else\ifdim\f@size\p@<10.5\p@ \rfontman
+      \else \rfontman@xi\fi\fi\fi\fi}
     % A double-struck capital at the height of the letters around it.
     %
     % Maths takes its size from \f@size and from nothing else, so
@@ -99,7 +104,7 @@
       \setbox\z@=\hbox{\ensuremath{\mathbb{D}}}%
       \fontsize{\fpeval{\f@size*\the\dimexpr\fontcharht\font`D\relax/\the\ht\z@}}%
                 {\f@size}\selectfont\ensuremath{\mathbb{#1}}}}
-    \newcommand{\rsym}[1]{{\rfontstd@pick #1}}
+    \newcommand{\rsym}[1]{{\rfontman@pick #1}}
     \newcommand{\rsymN}[1]{{\rfontnum #1}}
     \newcommand{\rsymT}[1]{{\rfonttiny #1}}
 \fi
@@ -144,10 +149,11 @@
     \newunicodechar{Ȳ}{\rsym{Ȳ}}        % U+0232  root-index placeholder (∜Ȳ)
     \newunicodechar{ȳ}{\rsym{ȳ}}        % U+0233  cumulative-sum marker (ΣȳΔx)
     \newunicodechar{ẝ}{\rsym{ẝ}}        % U+1E9D  string-type marker
-    \newunicodechar{ℂ}{\rBbb{C}}   % U+2102  complex
+    \newunicodechar{ℂ}{\rsym{ℂ}}   % U+2102  complex
     \newunicodechar{ℐ}{\rsym{ℐ}}        % U+2110  integer
-    \newunicodechar{ℝ}{\rBbb{R}}   % U+211D  real
-    \newunicodechar{ℤ}{\rBbb{Z}}   % U+2124  integers (flag 'dℤ.0')
+    \newunicodechar{ℝ}{\rsym{ℝ}}   % U+211D  real
+    \newunicodechar{ℤ}{\rsym{ℤ}}   % U+2124  integers (flag 'dℤ.0')
+    \newunicodechar{℥}{\rsym{℥}}   % U+2125  small ℤ prefix for integers
     % U+2138 stays with the calculator font, and this is the one entry
     % above that a maths command must not take. rejig's charset.go
     % records why: `0x2138: {C47: "time type", Unicode: "dalet symbol"}`.
@@ -194,8 +200,11 @@
     \newunicodechar{π}{\rsym{π}}        % U+03C0  pi (math constants, worked examples)
     \newunicodechar{ω}{\rsym{ω}}        % U+03C9  omega
     \newunicodechar{⧰}{\rsym{⧰}}        % U+29F0  integration bounds y→x (rejig: ∫⧰)
-    \newunicodechar{Ⅲ}{\rsym{Ⅲ}}        % U+2162  Roman III
+    \newunicodechar{Ⅲ}{\rsym{Ⅲ}}       % U+2162  Roman III (²)
+    \newunicodechar{←}{\rsym{←}}        % U+2190  leftwards arrow
+    \newunicodechar{↑}{\rsym{↑}}        % U+2191  upwards arrow
     \newunicodechar{→}{\rsym{→}}        % U+2192  rightwards arrow
+    \newunicodechar{↓}{\rsym{↓}}        % U+2193  downwards arrow
     \newunicodechar{↵}{\rsym{↵}}        % U+21B5  carriage return
     \newunicodechar{⇀}{\rsym{⇀}}        % U+21C0  right harpoon
     % U+21C4 swap (paired arrows) — routed to the ordinary math glyph
@@ -207,7 +216,7 @@
     % a routing or font-size issue). \rightleftarrows is already used
     % throughout the manual via \cmd{...} and renders correctly, so
     % this makes the literal-character spelling match it visually.
-    \newunicodechar{⇄}{\ensuremath{\rightleftarrows}}
+    \newunicodechar{⇄}{\rsym{⇄}}        % U+21C4  rightwards arrow over leftwards arrow
     \newunicodechar{⇉}{\rsym{⇉}}        % U+21C9  paired right arrows
     % U+21D2 opens the eight angle-tagging verbs (⇒DEG, ⇒RAD, ⇒MULπ,
     % ⇒D.MS …). Latin Modern has it in neither the roman nor the mono
@@ -218,10 +227,13 @@
     \newunicodechar{⇒}{\rsym{⇒}}        % U+21D2  angle-tagging verbs
     \newunicodechar{⇋}{\rsym{⇋}}        % U+21CB  equilibrium
     \newunicodechar{⇢}{\rsym{⇢}}        % U+21E2  dashed right arrow
+    \newunicodechar{∏}{\rsym{∏}}        % U+220F  n-ary product
     \newunicodechar{∑}{\rsym{∑}}        % U+2211  n-ary summation (rejig: ∑n for Σₙ)
+    \newunicodechar{√}{\rsym{√}}        % U+221A  Square Root
+    \newunicodechar{∛}{\rsym{∛}}        % U+221B  Cube Root
+    \newunicodechar{∜}{\rsym{∜}}        % U+221C  Fourth Root (R47: Xth root)
     \newunicodechar{∫}{\rsym{∫}}        % U+222B  integral (rejig: ∫⧰ for IntegrateYX)
-    \newunicodechar{∜}{\rsym{∜}}        % U+221C  fourth root
-    \newunicodechar{∡}{\ensuremath{\measuredangle}} % U+2221  measured angle
+    \newunicodechar{∡}{\rsym{∡}}        % U+2221  measured angle
     \newunicodechar{∥}{\rsym{∥}}        % U+2225  parallel to
     \newunicodechar{⋅}{\rsym{⋅}}        % U+22C5  dot operator (RWDOT's wide-dot
                                         % radix glyph — distinct from RDOT's
@@ -231,8 +243,78 @@
     % (⎌ is glyph 523, `otfinfo -u' lists uni238C), which matters
     % because no sans face TeX Live ships has ⎌ at all -- left
     % unrouted it prints as a silent blank keycap.
-    \newunicodechar{⎌}{{\fontspec{C47__StandardFont.ttf}[Path=\cglyphs@fontdir]⎌}} % U+238C  undo (R47 f-shift of ←)
-    \newunicodechar{⏻}{{\fontspec{C47__StandardFont.ttf}[Path=\cglyphs@fontdir]⏻}} % U+23FB  power symbol (R47 OFF label)
-    \newunicodechar{⭡}{{\fontspec{C47__StandardFont.ttf}[Path=\cglyphs@fontdir]⭡}} % U+2B61  up block arrow (R47 BST label)
-    \newunicodechar{⭣}{{\fontspec{C47__StandardFont.ttf}[Path=\cglyphs@fontdir]⭣}} % U+2B63  down block arrow (R47 SST label)
+    \newunicodechar{⎌}{{\fontspec{C47__ManualFont.ttf}[Path=\cglyphs@fontdir]⎌}} % U+238C  undo (R47 f-shift of ←)
+    \newunicodechar{⏻}{{\fontspec{C47__ManualFont.ttf}[Path=\cglyphs@fontdir]⏻}} % U+23FB  power symbol (R47 OFF label)
+    \newunicodechar{⭡}{{\fontspec{C47__ManualFont.ttf}[Path=\cglyphs@fontdir]⭡}} % U+2B61  up block arrow (R47 BST label)
+    \newunicodechar{⭣}{{\fontspec{C47__ManualFont.ttf}[Path=\cglyphs@fontdir]⭣}} % U+2B63  down block arrow (R47 SST label)
+    \newunicodechar{␴}{{\fontspec{C47__ManualFont.ttf}[Path=\cglyphs@fontdir]␴}} % U+2434  USB (status bar)
 \fi
+
+% New environment into which the math commands used to create
+% some special characters are usable outside of math mode
+% and insert the corresponding unicode char.
+% The diverse \newunicodechar commands above then ensure
+% the characters missing in the normal font are chosen from the calculator fonts
+\newcommand{\unicodechar}[2]{
+  \expandafter\let\csname cglyphs@math\string#1\endcsname#1
+  \renewcommand{#1}{%
+    \expandafter\ifmmode\csname cglyphs@math\string#1\endcsname\else#2\fi%
+  }
+}
+\newenvironment{cdesignfonts}
+{
+  \keysfont{hard}
+  \unicodechar{\leftarrow}{←}
+  \unicodechar{\uparrow}{↑}
+  \unicodechar{\rightarrow}{→}
+  \unicodechar{\downarrow}{↓}
+  \unicodechar{\rightleftarrows}{⇄}
+  \unicodechar{\Rightarrow}{⇒}
+
+  \unicodechar{\alpha}{α}
+  \unicodechar{\gamma}{γ}
+  \unicodechar{\pi}{π}
+
+  \unicodechar{\pm}{±}
+  \unicodechar{\sim}{\textasciitilde}
+  \unicodechar{\times}{\texttimes}
+}
+{
+  \keysfont{std}
+}
+
+\newcommand{\lsub}[1]{{\large\textsubscript{#1}}}
+\newcommand{\lsup}[1]{{\large\textsuperscript{#1}}}
+\newcommand{\tamsub}[1][\textit{n}]{\lsub{#1}}
+
+% Easier special characters
+\newcommand{\swap}{⇄}
+\newcommand{\toAngle}{⇒}
+
+\newcommand{\unicodeOrMath}[2]{\ifmmode{#2}\else{#1}\fi}
+\newcommand{\ii}{\unicodeOrMath{ⅈ}{\,\bm{i}}}
+\newcommand{\jj}{\unicodeOrMath{ⅉ}{\,\bm{j}}}
+\newcommand{\CC}{ℂ}
+\newcommand{\DD}{ⅅ}
+\newcommand{\II}{ℐ}
+\newcommand{\RR}{ℝ}
+\newcommand{\TT}{ℸ}
+\newcommand{\ZZ}{ℤ}
+\newcommand{\zz}{℥}
+
+\newcommand{\squared}{Ⅲ}
+\newcommand{\undo}{⎌}
+\newcommand{\power}{⏻}
+\newcommand{\stopwatch}{⏱}
+\newcommand{\USB}{␴}
+
+\newcommand{\sqrtX}{√Ϳ}
+\newcommand{\cubertX}{∛Ϳ}
+\newcommand{\xthrtY}{∜Ȳ}
+
+\newcommand{\regs}[1]{\textit{#1}}
+\newcommand{\X}{\regs{X}}
+\newcommand{\Y}{\regs{Y}}
+\newcommand{\Z}{\regs{Z}}
+\newcommand{\T}{\regs{T}}
+\newcommand{\LL}{\regs{L}}

@@ -113,7 +113,11 @@ NAME
 # U+229A, and the checker reads `_\odot` as that subscript. The
 # full-size ⊙ is STD_SUN at U+2299 and does not match, which is the
 # point.
+#
+# "ⅉ⊚" is the same key written with the \jj shorthand of c47glyphs.sty,
+# which sets the imaginary-unit glyph rather than the ASCII letter.
 j⊚
+ⅉ⊚
 
 # "from↔to" -- 06-tagging.tex:310, defining the notation the very next
 # sentence uses: "typeset as \cmdmenu{from↔to} in both the manual and

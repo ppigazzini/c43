@@ -20,9 +20,9 @@ each, is the foundation for understanding the rest of the firmware.
 \textbf{Code} & \textbf{Name} & \textbf{Description} \\
 \midrule
 \endhead
-0     & LongInteger          & Arbitrary-precision integer; large values displayed scientifically with prefix \texttt{$\mathbb{Z}$:}. \\
+0     & LongInteger          & Arbitrary-precision integer; large values displayed scientifically with prefix {\zz}:. \\
 1.0   & Real                 & 34-digit decimal, exponent up to $\pm 6145$. \\
-1.1   & Real ($\cdot \pi$)   & Real angle, multiple of $\pi$ radians. \\
+1.1   & Real ($\cdot \pi$)   & Real angle, multiple of \pi\ radians. \\
 1.2   & Real (D.MS)          & Real angle, sexagesimal degrees-minutes-seconds. \\
 1.3   & Real (degree)        & Real angle, degrees. \\
 1.4   & Real (gradian)       & Real angle, gradians. \\
@@ -37,7 +37,7 @@ each, is the foundation for understanding the rest of the firmware.
 7.1--7.5 & ComplexMatrix (polar) & Complex matrix or vector, polar; sub-code = ADM tag. \\
 8.\textit{nn} & ShortInteger & Short integer, base $\textit{nn}$ (\textit{nn}=02..16). \\
 9     & Configuration        & Snapshot of all settings, flags, key assignments. \\
-\textit{(virtual)} & Triplet & The values in $X, Y, Z$ interpreted as a fused $X\cdot Y + Z$. \\
+\textit{(virtual)} & Triplet & The values in \regs{X, Y, Z} interpreted as a fused $X\cdot Y + Z$. \\
 \bottomrule
 \end{longtable}
 
@@ -49,8 +49,8 @@ fractional part discriminates the variants.
 
 Numbers entered without a radix become long integers. Internally they
 are stored with effectively unlimited precision; the display will use
-scientific notation prefixed with \texttt{$\mathbb{Z}$:} once the
-value overflows the visible-digits budget. Setting \flag{d$\mathbb{Z}$.0}
+scientific notation prefixed with {\zz}: once the
+value overflows the visible-digits budget. Setting \flag{d\ZZ.0}
 forces long integers always to be displayed as reals (with a trailing
 \texttt{.}); \flag{dLrgLI} controls whether large long integers always
 use the large-text rendering or shrink to small text.
@@ -68,7 +68,7 @@ mathematically integer. Notable transitions to real:
 \item Division when the result is non-integer:
 \texttt{7 ENTER 3 $\div$} gives the real \shows{2.333\ldots}, not the
 integer $2$.
-\item Square root of a non-square: \texttt{2 $\sqrt{}$} gives the
+\item Square root of a non-square: \texttt{2 \sqrtX} gives the
 real \shows{1.414\ldots}.
 \item Transcendental functions (\cmd{SIN}, \cmd{LN}, \cmd{EXP}\dots)
 unconditionally return real.
@@ -100,7 +100,7 @@ on the R47 beside \mcmd{DRM}, the display's own mode
 (\autoref{sec:drm}). Its softkey
 shows the active mode as a subscript, and the menu offers the seven
 options of Table~\ref{tab:rmode} as radio buttons. \cmd{RM} sets the
-mode from a number in $X$ and \cmd{RM\#} returns the current one, so a
+mode from a number in \X\ and \cmd{RM\#} returns the current one, so a
 program can save a mode, change it, and put it back.
 
 \begin{table}[ht]
@@ -138,14 +138,14 @@ The flag \flag{SPCRES} (default \texttt{SET}) lets infinities and NaN
 flow through calculations without raising errors. \texttt{1 0 $\div$}
 becomes $+\infty$; \texttt{0 0 $\div$} becomes NaN; $\sqrt{-1}$ on a
 real becomes NaN unless \flag{CPXRES} is also set, in which case it
-becomes $\bm{i}$.
+becomes {\ii}.
 
 Tests on special values:
 
 \begin{itemize}[leftmargin=*,nosep]
-\item \cmd{SPEC?}: true if $X$ is $\pm\infty$ or NaN.
-\item \cmd{NaN?}: true if $X$ is NaN.
-\item \cmd{$\pm\infty$?}: true if $X$ is $\pm\infty$.
+\item \cmd{SPEC?}: true if \X\ is $\pm\infty$ or NaN.
+\item \cmd{NaN?}: true if \X\ is NaN.
+\item \cmd{$\pm\infty$?}: true if \X\ is $\pm\infty$.
 \end{itemize}
 
 Clear \flag{SPCRES} when you want a non-finite result to stop the
@@ -154,8 +154,8 @@ calculation immediately, with the appropriate error code (4 or 5).
 \section{Complex numbers}\label{sec:complex-fundamentals}
 
 Complex numbers occupy a single stack register, not two. They are
-displayed in either rectangular form ($a + b\bm{i}$ or
-$a + b \bm{j}$ depending on \flag{CPX$\bm{j}$}) or polar form
+displayed in either rectangular form ($a + b\ii$ or
+$a + b\jj$ depending on \flag{CPX\jj}) or polar form
 ($r$\,$\measuredangle$\,$\theta$, with $\theta$ in the current ADM). Toggle with
 \cmd{POLAR}/\cmd{RECT} or via \menu{CPX}.
 
@@ -163,11 +163,11 @@ There are several ways to type a complex number; each user picks a
 favourite (\autoref{ch:complex-workflows} works through them all):
 
 \begin{description}[style=nextline]
-\item[\cmds{i}{$\bm{i}$}] (\fcmd{$\bm{i}$}, the f-shift of \key{x²} on R47 layouts):
-the simplest rectangular form. Type \texttt{1 $\bm{i}$ 2 ENTER} for
-$1+2\,{\bm{i}}$.
-\item[\cmds{i$_\odot$}{$\bm{i}_\odot$}] (\cmds{j$_\odot$}{$\bm{j}_\odot$} when \flag{CPX$\bm{j}$}):
-polar form. \texttt{1.5 $\bm{i}_\odot$ 30 ENTER} for $1.5\,\measuredangle\,30$ in
+\item[\cmds{i}{\ii}] (\fcmd{\ii}, the f-shift of \key{x\squared} on R47 layouts):
+the simplest rectangular form. Type \texttt{1 \ii\ 2 ENTER} for
+$1+2\,\ii$.
+\item[\cmds{i⊚}{\ii⊚}] (\cmds{j⊚}{\jj⊚} when \flag{CPX\jj}):
+polar form. \texttt{1.5 \ii⊚ 30 ENTER} for $1.5\,\measuredangle\,30$ in
 the current ADM.
 \item[\fcmd{COMPLEX}] consume two stack values and
 combine them into a complex. The most HP-42S-compatible.
@@ -178,26 +178,26 @@ WP\,43-compatible style.
 
 A complex number on the stack carries both a polar/rectangular tag
 \emph{and} an ADM tag (when polar). Both tags are stored alongside the
-value. The verbs \cmd{{\to}RECT} and \cmd{{\to}POLAR} change the tag
+value. The verbs \cmd{{\rightarrow}RECT} and \cmd{{\rightarrow}POLAR} change the tag
 without changing the underlying complex value; the verbs
-\cmd{$\Rightarrow$DEG}, \cmd{$\Rightarrow$RAD}, \cmd{$\Rightarrow$GRAD},
-\cmd{$\Rightarrow$MUL$\pi$} have a richer behaviour: applied to a
+\cmd{{\toAngle}DEG}, \cmd{{\toAngle}RAD}, \cmd{{\toAngle}GRAD},
+\cmd{{\toAngle}MUL\pi} have a richer behaviour: applied to a
 rectangular complex they convert it to polar in the chosen unit;
 applied to a polar complex they convert the angle.
 
 \subsection{The complex multiplier}
 
 When \flag{CPXmul} is \texttt{SET}, complex numbers are displayed
-with an explicit multiplication symbol: $1 + \bm{i}$$\times$$2$. When
+with an explicit multiplication symbol: $1 + \ii$$\times$$2$. When
 \texttt{CLEAR}, the imaginary unit is appended:
-$1 + 2\bm{i}$. The default is \texttt{CLEAR} (no multiplier);
+$1 + 2\ii$. The default is \texttt{CLEAR} (no multiplier);
 some users prefer the explicit form to avoid visual ambiguity.
 
-\subsection{Imaginary unit $\bm{i}$ and $\bm{j}$}
+\subsection{Imaginary unit \ii\ and \jj}
 
-Mathematicians and physicists write $\bm{i}$; electrical engineers
-write $\bm{j}$ to avoid clashing with the symbol for current.
-The flag \flag{CPX$\bm{j}$} toggles between the two; the choice affects
+Mathematicians and physicists write {\ii}; electrical engineers
+write {\jj} to avoid clashing with the symbol for current.
+The flag \flag{CPX\jj} toggles between the two; the choice affects
 display and the softkey labels but not the underlying numeric
 behaviour.
 
@@ -205,13 +205,13 @@ behaviour.
 
 A complex number tagged \emph{polar} displays as
 \texttt{$r$\,$\measuredangle$\,$\theta$}; tagged \emph{rectangular} as
-\texttt{$a + b\bm{i}$}. The TAG decides display, not arithmetic:
+\texttt{$a + b\ii$}. The TAG decides display, not arithmetic:
 the calculator uses 34-digit rectangular arithmetic internally and
 re-tags on the way out. Conversion between tags is essentially free.
 
 \begin{c47box}
 The flag \flag{RP$_{hp}$} governs the stack ordering used by
-P$\leftrightarrow$R conversions of real $X$,$Y$ pairs and by the
+P$\leftrightarrow$R conversions of real \X,\Y\ pairs and by the
 component layout of complex numbers. With \flag{RP$_{hp}$}
 \texttt{SET} (the R47 default), the calculator follows the
 HP-15C / HP-42S / WP\,43 convention: rectangular is
@@ -237,7 +237,7 @@ top row of letter keys enter hex digits \texttt{A}--\texttt{F} while in
 \texttt{\#BASE} mode, instead of their normal functions.
 
 When \texttt{\#BASE} is active, the top two display lines show the
-$X$ register simultaneously in two bases: the \emph{configured} base
+\X\ register simultaneously in two bases: the \emph{configured} base
 in the upper line, and base 10 below it as a sanity check. Press
 \gcmd{.d} to leave the mode entirely, or \gcmd{\#}
 (\cmd{\#}) to cycle to the next base.
@@ -252,15 +252,15 @@ editing (\cmd{M.EDIT}), inversion ($[M]^{-1}$),
 LU/QR decomposition (\cmd{M.LU}, \cmd{M.QR}), determinant, eigenvalues
 (\cmd{EIGVAL}, \cmd{EIGVEC}), simultaneous-equation solver
 (\cmd{SIM\_EQ}), and the dot/cross products. 3D vectors carry an
-optional rectangular/cylindrical/spherical tag (\cmd{{\to}CYL},
-\cmd{{\to}SPH}); see \autoref{ch:matrix} for a full treatment.
+optional rectangular/cylindrical/spherical tag (\cmd{{\rightarrow}CYL},
+\cmd{{\rightarrow}SPH}); see \autoref{ch:matrix} for a full treatment.
 
 Strings are first-class stack objects (\cmd{TYPE} returns 5). They
-are created from alpha input or from numbers via \cmd{x{\to}$\alpha$};
-\cmd{$\alpha${\to}x} parses a string back to a number when possible.
+are created from alpha input or from numbers via \cmd{x{\rightarrow}\alpha};
+\cmd{\alpha{\rightarrow}x} parses a string back to a number when possible.
 String operations (concatenation with \cmd{STO+}, length with
-\cmd{$\alpha$LENG}, search with \cmd{$\alpha$POS}, slice with
-\cmd{$\alpha$SL}/\cmd{$\alpha$SR}) are in the \menu{$\alpha$.FN} menu.
+\cmd{{\alpha}LENG}, search with \cmd{{\alpha}POS}, slice with
+\cmd{{\alpha}SL}/\cmd{{\alpha}SR}) are in the \menu{\alpha.FN} menu.
 
 \section{A vector is also a polynomial}\label{sec:poly-vector}
 
@@ -282,7 +282,7 @@ Nothing on the object records this reading. The same $1\times4$ real
 matrix is still an ordinary vector for \cmd{DOT} or \cmd{UNITV}; what
 treats it as coefficients is the verb you call. That is what makes
 \cmd{SLVQ}, \cmd{SLVC} and \cmd{SLVP} one family rather than three
-unrelated solvers: all three take the coefficient vector from $X$ and
+unrelated solvers: all three take the coefficient vector from \X\ and
 return the roots as a vector. \cmd{SLVQ} and \cmd{SLVC} accept two to
 four elements and let the element count pick the linear, quadratic or
 cubic solver, while \cmd{SLVP} takes any degree that fits in memory.
@@ -309,9 +309,9 @@ restores from there). The shipped sample program
 \texttt{HP35fun.p47} uses this mechanism to switch the calculator
 into a classical 9-digit, 4-stack-level HP-35 look-alike.
 
-\item \emph{Virtual compound} (notional \enquote{triplet} across $X$, $Y$,
-$Z$): extended-accuracy fused multiply--add. The \menu{XFCNS} menu
-interprets $Z, Y, X$ as $X \cdot Y + Z$ for one extended-precision
+\item \emph{Virtual compound} (notional \enquote{triplet} across \X, \Y,
+\Z): extended-accuracy fused multiply--add. The \menu{XFCNS} menu
+interprets \regs{Z, Y, X} as $X \cdot Y + Z$ for one extended-precision
 evaluation. This is most useful in chained calculations where
 ordinary 34-digit arithmetic would otherwise lose digits to
 intermediate rounding.
@@ -336,14 +336,14 @@ Now recall whichever you need: \texttt{RCLCFG 'cfgEU'} or
 
 \section{Type-aware dispatch}
 
-Most arithmetic functions adapt to the type of $X$ (and $Y$):
+Most arithmetic functions adapt to the type of \X\ (and \Y):
 
 \begin{itemize}[leftmargin=*,nosep]
 \item \cmd{$+$} on two long integers stays long-integer if the result
 is integer; on a long integer + real returns real; on two reals
 returns real; on two complex returns complex; on real + complex
 promotes; on two matrices does element-wise addition.
-\item \mcmd{$\sqrt{}$} on a non-negative real returns real; on a
+\item \mcmd{\sqrtX} on a non-negative real returns real; on a
 negative real returns either NaN (if \flag{CPXRES} is clear) or a
 complex (if \flag{CPXRES} is set).
 \item \cmd{SIN} on a real applies the ADM tag; on a complex returns a
@@ -362,21 +362,21 @@ the upstream catalog entry tells you which types are accepted.
 \textbf{Cmd} & \textbf{Returns true if$\dots$} \\
 \midrule
 \cmd{TYPE}   & always; pushes the type code onto the stack as a real. \\
-\cmd{NUMBR?} & $X$ is any kind of number. \\
-\cmd{LINT?}  & $X$ is a long integer. \\
-\cmd{SINT?}  & $X$ is a short integer. \\
-\cmd{INT?}   & $X$ is an integer: short, long, or a real whose fractional
+\cmd{NUMBR?} & \X\ is any kind of number. \\
+\cmd{LINT?}  & \X\ is a long integer. \\
+\cmd{SINT?}  & \X\ is a short integer. \\
+\cmd{INT?}   & \X\ is an integer: short, long, or a real whose fractional
                part is zero. \\
-\cmds{R?}{$\mathbb{R}$?} & $X$ is real (any ADM tag). \\
-\cmd{ANGLE?} & $X$ is real and has an angular tag. \\
-\cmds{C?}{$\mathbb{C}$?} & $X$ is complex. \\
-\cmds{D?}{$\mathbb{D}$?} & $X$ is a date. \\
-\cmds{T?}{$\mathbb{T}$?} & $X$ is a time. \\
-\cmd{STRI?}  & $X$ is a string. \\
-\cmd{Config?} & $X$ is a Configuration. \\
-\cmds{Rmatx?}{$\mathbb{R}$matx?} & $X$ is a real matrix. \\
-\cmds{Cmatx?}{$\mathbb{C}$matx?} & $X$ is a complex matrix. \\
-\cmd{MATR?}  & $X$ is a matrix of either kind. \\
+\cmds{R?}{\RR?} & \X\ is real (any ADM tag). \\
+\cmd{ANGLE?} & \X\ is real and has an angular tag. \\
+\cmds{C?}{\CC?} & \X\ is complex. \\
+\cmds{D?}{\DD?} & \X\ is a date. \\
+\cmds{T?}{\TT?} & \X\ is a time. \\
+\cmd{STRI?}  & \X\ is a string. \\
+\cmd{Config?} & \X\ is a Configuration. \\
+\cmds{Rmatx?}{{\RR}matx?} & \X\ is a real matrix. \\
+\cmds{Cmatx?}{{\CC}matx?} & \X\ is a complex matrix. \\
+\cmd{MATR?}  & \X\ is a matrix of either kind. \\
 \bottomrule
 \end{tabularx}
 
