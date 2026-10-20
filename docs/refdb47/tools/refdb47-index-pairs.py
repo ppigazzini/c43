@@ -101,6 +101,21 @@ def _sort(name: str) -> str:
     return out
 
 
+# Maths macros that c47glyphs.sty turns into their character outside maths,
+# but only inside its cdesignfonts environment (the Tutorial): R\uparrow
+# works there and stops the run anywhere else, the index included. Read
+# from the style, so the list follows it.
+_STYLE = Path(__file__).resolve().parents[2] / "styles" / "c47glyphs.sty"
+_ENV_ONLY = set(re.findall(r"\\unicodechar\{\\([A-Za-z]+)\}",
+                           _STYLE.read_text(encoding="utf-8"))) if _STYLE.exists() else set()
+
+
+def _fits_index(spelling: str) -> bool:
+    """False when the spelling uses one of _ENV_ONLY outside $...$."""
+    outside = re.sub(r"\$[^$]*\$", "", spelling)
+    return not any(re.search(r"\\" + m + r"(?![A-Za-z])", outside) for m in _ENV_ONLY)
+
+
 def _id(name: str) -> str:
     """A link and lookup name built from letters and digits only."""
     return hashlib.sha1(name.encode("utf-8")).hexdigest()[:12]
@@ -177,15 +192,22 @@ def main(argv: list[str] | None = None) -> int:
         paired = soft is not None and any(names[k][0] == soft for k in keys)
         # A \cmds key, "sort@text", is always listed: the index hook prints
         # its key as the entry text and would print the sort part too.
+        # So is a spelling that works only inside the Tutorial's environment:
+        # the hook would print it where it stops the run.
         if (len(keys) < 2 and not paired and not any(names[k][1] for k in keys)
-                and not any(k != shown[k] for k in keys)):
+                and not any(k != shown[k] for k in keys)
+                and all(_fits_index(shown[k]) for k in keys)):
             continue
         # The entry text: the spelling the manual uses most often for the
         # bare name, the softkey label of a pair after it in parentheses.
-        bare = sorted(((c, k) for k, c in keys.items() if names[k] == (entry, False)), reverse=True)
+        # A spelling that only works inside the Tutorial's environment
+        # cannot name the entry: the index is set outside it.
+        bare = sorted(((c, k) for k, c in keys.items()
+                       if names[k] == (entry, False) and _fits_index(shown[k])), reverse=True)
         text = shown[bare[0][1]] if bare else _tex(entry)
         if paired:
-            soft_bare = sorted(((c, k) for k, c in keys.items() if names[k] == (soft, False)), reverse=True)
+            soft_bare = sorted(((c, k) for k, c in keys.items()
+                                if names[k] == (soft, False) and _fits_index(shown[k])), reverse=True)
             soft_text = shown[soft_bare[0][1]] if soft_bare else _tex(soft)
             text = f"{text} ({soft_text})"
             counts["pairs"] += 1
