@@ -260,9 +260,9 @@
     // A hardware build carries only its own personality's layouts: the backup writer refuses to persist a foreign
     // model (saveRestoreBackup.c) and the state loader only applies one from a matching file (saveRestoreCalcState.c),
     // so the other tables are unreachable there and gating the selector lets the linker drop them.
-    #define kbd_std                      (calcModel == USER_R47bk_fg ? kbd_std_R47bk_fg : calcModel == USER_R47fg_bk ? kbd_std_R47fg_bk : calcModel == USER_R47fg_g ? kbd_std_R47fg_g : kbd_std_R47f_g)
+    #define kbd_std                      (getKbdStd())
   #else //!PC_BUILD && CALCMODEL != USER_R47
-    #define kbd_std                      (calcModel == USER_DM42 ? kbd_std_DM42 : kbd_std_C47)
+    #define kbd_std                      (getKbdStd())
   #endif //!PC_BUILD
 
   #if defined(PC_BUILD)

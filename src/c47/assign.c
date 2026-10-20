@@ -548,6 +548,31 @@ TO_QSPI const calcKey_t kbd_std_R47fg_g[37] = {
 
 
 
+#if !defined(PC_BUILD)
+  const calcKey_t *getKbdStd(void) {  // the hardware selector of kbd_std
+    #if CALCMODEL == USER_R47
+      return (calcModel == USER_R47bk_fg ? kbd_std_R47bk_fg : calcModel == USER_R47fg_bk ? kbd_std_R47fg_bk : calcModel == USER_R47fg_g ? kbd_std_R47fg_g : kbd_std_R47f_g);
+    #else // CALCMODEL != USER_R47
+      return (calcModel == USER_DM42 ? kbd_std_DM42 : kbd_std_C47);
+    #endif // CALCMODEL == USER_R47
+  }
+#endif // !PC_BUILD
+
+
+
+int16_t getNormKey00Key(void) {
+  return (calcModel == USER_C47 ? 0 : calcModel == USER_DM42 ? 0 : calcModel == USER_R47f_g ? -1 : calcModel == USER_R47bk_fg ? 10 : calcModel == USER_R47fg_bk ? 11 : -1);
+}
+
+
+
+int16_t getNormKey00ItemInLayout(void) {
+  return (calcModel == USER_C47 ? ITM_SIGMAPLUS : calcModel == USER_DM42 ? ITM_SIGMAPLUS : calcModel == USER_R47f_g ? -1 :
+          calcModel == USER_R47bk_fg ? ITM_NULL : calcModel == USER_R47fg_bk ? ITM_NULL : -1);
+}
+
+
+
 void fnAssign(uint16_t mode) {
   if(mode) {
     createMenu(aimBuffer);

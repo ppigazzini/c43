@@ -300,6 +300,16 @@ void *getRegisterDataPointer(calcRegister_t regist) {
 
 
 
+void copyRegisterStringTo(char *dest, calcRegister_t regist) {
+  void *regData = getRegisterDataPointer(regist);
+  if(regData != NULL) {
+    char *regStr = (char *)regData + sizeof(strLgIntHeader_t);
+    xcopy(dest, regStr, stringByteLength(regStr) + 1);
+  }
+}
+
+
+
 uint32_t getRegisterTag(calcRegister_t regist) {
   if(regist <= LAST_GLOBAL_REGISTER) { // Global register
     return globalRegister[regist].tag;
@@ -535,6 +545,62 @@ void setRegisterTag(calcRegister_t regist, const uint32_t tag) {
     sprintf(errorMessage, commonBugScreenMessages[bugMsgRegistMustBeLessThan], "setRegisterTag", regist, LAST_RESERVED_VARIABLE + 1);
     displayBugScreen(errorMessage);
   }
+}
+
+
+
+bool_t isRegisterMatrix3dVector(calcRegister_t regist) {
+  return (getRegisterDataType(regist) == dtReal34Matrix) && isMatrix3dVector(REGISTER_MATRIX_HEADER(regist)->matrixRows, REGISTER_MATRIX_HEADER(regist)->matrixColumns);
+}
+
+
+
+bool_t isRegisterMatrix2dVector(calcRegister_t regist) {
+  return (getRegisterDataType(regist) == dtReal34Matrix) && isMatrix2dVector(REGISTER_MATRIX_HEADER(regist)->matrixRows, REGISTER_MATRIX_HEADER(regist)->matrixColumns);
+}
+
+
+
+bool_t isRegisterMatrixVector(calcRegister_t regist) {
+  return isRegisterMatrix3dVector(regist) || isRegisterMatrix2dVector(regist);
+}
+
+
+
+uint32_t getVectorRegisterPolarMode(calcRegister_t regist) {
+  return ((getRegisterDataType(regist) == dtReal34Matrix) && ((getRegisterTag(regist) & amAngleMask) != amNone))
+           ? (isRegisterMatrix3dVector(regist))
+              ? /*3D*/ ((((getRegisterTag(regist) & amPolar) == amPolar)) ? amPolarSPH : amPolarCYL)
+              : (isRegisterMatrix2dVector(regist))
+                 ? /*2D*/ (getRegisterTag(regist) & amPolar)
+                 : 0
+           : 0;
+}
+
+
+
+void setVectorRegisterPolarMode(calcRegister_t regist, uint32_t polarMode) {
+  setRegisterTag(regist, ((polarMode == 0) ? ((getRegisterTag(regist) & ~(amAngleMask | amPolar)) + amNone) :
+                          ((getRegisterTag(regist) & (amAngleMask | amPolar)) | ((polarMode == amPolarSPH || polarMode == amPolar) ? amPolar : 0))
+                          & ((polarMode == amPolarCYL) ? ((~amPolar) & (amAngleMask | amPolar)) : 255)
+                         ));  /*if Polar is cleared, also clear angle */
+                              /*existing status, with polar bit ORred for 2DPolar or SPH*/
+                              /*   ANDed to force Polar 0 for CYL */
+}
+
+
+
+bool_t registerIsNoAngle(calcRegister_t regist) {
+  return (getRegisterDataType(regist) == dtReal34 && getRegisterAngularMode(regist) == amNone) || getRegisterDataType(regist) == dtLongInteger;
+}
+
+
+
+bool_t isXFNregisterValid3r(calcRegister_t regist) {
+  return (getRegisterDataType(regist    ) == dtReal34 || getRegisterDataType(regist    ) == dtLongInteger) &&
+         (getRegisterDataType(regist + 1) == dtReal34 || getRegisterDataType(regist + 1) == dtLongInteger) &&
+         (getRegisterDataType(regist + 2) == dtReal34 || getRegisterDataType(regist + 2) == dtLongInteger) &&
+         !inputAngleError3r(regist);
 }
 
 

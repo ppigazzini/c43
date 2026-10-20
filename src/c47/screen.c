@@ -55,6 +55,15 @@ bool_t checkHPMode(void) {  // the HP35 settings are in force, so numbers are dr
   return displayStack == 1 && significantDigits != 0 && significantDigits <= 16 && exponentLimit == 99 && Input_Default == ID_DP && (calcMode == CM_NORMAL || calcMode == CM_NIM);  // 0 digits are 34
 }
 
+bool_t showModeActive(void) {
+  return calcMode == CM_NORMAL && (temporaryInformation == TI_SHOW_REGISTER || temporaryInformation == TI_SHOW_REGISTER_BIG || temporaryInformation == TI_SHOW_REGISTER_SMALL ||
+                                   temporaryInformation == TI_SHOW_REGISTER_TINY || temporaryInformation == TI_SHOWNOTHING);
+}
+
+bool_t baseModeActive(void) {
+  return !PROBMENU && (lastIntegerBase != 0 || softmenu[softmenuStack[0].softmenuId].menuItem == -MNU_BASE || dispBase > 0);
+}
+
 bool_t blockMonitoring = false;
 
 #if defined(DMCP_BUILD)
