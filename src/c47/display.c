@@ -2647,6 +2647,34 @@ void longIntegerRegisterToRealDisplayString(calcRegister_t regist, char *display
 }
 
 
+char *getGapChar1Left(void) {  //set second character to skip character 0x01
+  char *lt = Lt;
+  return (lt[0] != 0 && lt[1] == 0 && lt[2] == 0 ? (lt[0] == ','  ? (char *)",\1\0"  :
+                                                    lt[0] == '.'  ? (char *)".\1\0"  :
+                                                    lt[0] == '\'' ? (char *)"\'\1\0" :
+                                                    lt[0] == '_'  ? (char *)"_\1\0"  : lt) : lt);
+}
+
+char *getGapChar1Right(void) {  //set second character to skip character 0x01
+  char *rt = Rt;
+  return (rt[0] != 0 && (rt[1] == 0 || rt[2] == 0) ? (rt[0] == ','  ? (char *)",\1\0"  :
+                                                      rt[0] == '.'  ? (char *)".\1\0"  :
+                                                      rt[0] == '\'' ? (char *)"\'\1\0" :
+                                                      rt[0] == '_'  ? (char *)"_\1\0"  : rt) : rt);
+}
+
+char *getGapChar1Radix(void) {  //set second character to skip character 0x01
+  char *rx = Rx;
+  return (rx[0] != 0 && (rx[1] == 0 || rx[2] == 0) ? (rx[0] == ',' ? (char *)",\1\0" :
+                                                      rx[0] == '.' ? (char *)".\1\0" : rx) : rx);
+}
+
+char getRadix34MarkChar(void) {  //map comma and wide comma to comma, and dot and period and wdot and wperiod to period
+  const char *radix = gapChar1Radix;
+  return (radix[0] == ',' || (radix[0] == STD_WCOMMA[0] && radix[1] == STD_WCOMMA[1]) ? ',' : '.');
+}
+
+
 //this procedure is meant to be integrated into the integer parts of Real, Integer, sup & sub text.
 //TODO. It needs careful consideration and will save some bytes
 
