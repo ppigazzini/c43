@@ -4031,6 +4031,10 @@ void fnKeyExit(uint16_t unusedButMandatoryParameter) {
           refreshScreen(0);
         }
         calcMode = previousCalcMode;
+        if(calcMode == CM_AIM || calcMode == CM_EIM) {
+          setSystemFlag(FLAG_ALPHA);
+          calcModeAimGui();
+        }
         break;
       }
 
