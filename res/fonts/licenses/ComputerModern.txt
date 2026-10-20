@@ -2,5 +2,4 @@ License: SIL Open Font License (https://www.fontsquirrel.com/license/computer-mo
 Fonts:
 - CMMIB10
 - CMR10
-- CMM10
-- CMR10
+- CMMI10

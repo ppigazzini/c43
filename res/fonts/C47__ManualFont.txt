@@ -10,7 +10,7 @@ C47__ManualFont change log:
   - digits 0-9 (1 modified)
   - capital A-Z and small a-z letters
   - capital greek Α-Ω letters (except PI, Sigma and U+03a2)
-- Added from CMM10
+- Added from CMMI10
   - small greek letters
   - italic euler e
 - Added BST triangle (U+21c9) from CMR10 Delta increment (U+2206)
@@ -52,7 +52,7 @@ C47__ManualFont change log:
   - polar indicator (U+229a) - the previous one resized and lowered
 
 2. Docs(manual): Angles copied from another font
-- Added angle glyphs copied from the MASM10 font included in C47_R47_calc.pdf
+- Added angle glyphs copied from the MSAM10 font included in C47_R47_calc.pdf
   - angle (U+2220)
   - measuredangle (U+2221)
 
