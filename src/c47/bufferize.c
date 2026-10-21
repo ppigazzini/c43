@@ -904,9 +904,10 @@ TO_QSPI static const numStr NumMsg[] = { { "^0" }, { "^1" }, { "^2" }, { "^3" },
     return calcMode == CM_NIM && getRegisterAngularMode(REGISTER_X) == amDMS;
   }
 
-  const char *nimDmsMark(void) {  // the mark after the cursor in a D.MS entry: degrees with no radix mark, minutes until two digits follow it, then seconds
+  const char *nimDmsMark(void) {  // the marks after the cursor in a D.MS entry: all three with no radix mark, minutes and seconds until two digits follow it, then seconds
+    const char *marks = STD_DEGREE STD_RIGHT_SINGLE_QUOTE STD_RIGHT_DOUBLE_QUOTE;
     if(nimNumberPart == NP_INT_10 || nimNumberPart == NP_COMPLEX_INT_PART) {
-      return STD_DEGREE;
+      return marks;
     }
     if(nimNumberPart == NP_REAL_FLOAT_PART || nimNumberPart == NP_COMPLEX_FLOAT_PART || nimPartIsFraction(nimNumberPart)) {
       bool_t barIsMark = (nimNumberPart == NP_HP32SII_DENOMINATOR || nimNumberPart == NP_COMPLEX_HP32SII_DENOMINATOR);  // 5/3 has no gap, so its bar is the degree mark
@@ -917,10 +918,10 @@ TO_QSPI static const numStr NumMsg[] = { { "^0" }, { "^1" }, { "^2" }, { "^3" },
         }
       }
       if(digits < 2) {  // fewer than two digits after the degree mark
-        return STD_RIGHT_SINGLE_QUOTE;
+        return marks + 2;
       }
     }
-    return STD_RIGHT_DOUBLE_QUOTE;
+    return marks + 4;
   }
 #endif // OPTION_DRG_CFG
 
