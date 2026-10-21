@@ -37,6 +37,10 @@ void _numerator                        (uint64_t numer, char *displayString, int
 void _denominator                      (uint64_t denom, char *displayString, int16_t *endingZero);
 void fractionToDisplayString           (calcRegister_t regist, char *displayString);
 const char *angularUnitGlyph           (uint8_t mode);
+char *getGapChar1Left                  (void);
+char *getGapChar1Right                 (void);
+char *getGapChar1Radix                 (void);
+char getRadix34MarkChar                (void);
 
 void realToSci(real_t* num, char* dispString);
 

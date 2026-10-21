@@ -11,10 +11,15 @@
 The R47 is a programmable RPN scientific calculator built by SwissMicros
 in collaboration with the C47/R47 development team. Inside the metal
 case is a SwissMicros DM42n board (ARM Cortex-M33, 64\,Mbit flash,
-400$\times$240 transflective memory LCD, USB-C, CR2032 battery) running
+400\times240 transflective memory LCD, USB-C, CR2032 battery) running
 the C47/R47 firmware on top of the DMCP5 platform. What sets it apart
 from a stock DM42n is the keyboard: 43 keys laid out from scratch around
-two shift keys (\fkey{} orange and \gkey{} blue), with no compromises
+two shift keys (\fkey{} orange and \gkey{} blue)\footnote{\textsf{\textbf{f}}
+and \textsf{\textbf{g}} aren't actually printed on the keys, they are plain
+\colorbox{fcol}{\scriptsize \textcolor{fcol}{lll}} and
+\colorbox{gcol}{\scriptsize \textcolor{gcol}{lll}}. \textsf{\textbf{f}} and 
+\textsf{\textbf{g}} are needed in simple text to identify them.},
+with no compromises
 made toward HP-42S compatibility on the legends.
 
 The C47/R47 firmware lineage runs back through WP\,43 to the WP\,34S,
@@ -37,19 +42,19 @@ the start?}
 \subsection{Capabilities at a glance}
 
 \begin{itemize}[leftmargin=*,nosep]
-\item High-resolution 400$\times$240 display with 4 stack levels
+\item High-resolution 400\times240 display with 4 stack levels
 visible (of 4 or 8 stack registers), up to 3 rows of softkey menus,
 and a permanently-shown status bar.
-\item 34 digits of decimal precision; exponent range up to $\pm 6144$;
-up to ${\sim}1\,000$ named user variables.
+\item 34 digits of decimal precision; exponent range up to \pm6\,144;
+up to \sim1\,000 named user variables.
 \item Real, complex (rectangular and polar), long-integer,
 short-integer (any base 2--16, word size 1--64 bits), date, time,
 string, matrix, and vector data types, all shown on the
-stack. Rational and irrational fractions are a display mode atop
-the real type rather than a separate data type.
+stack. Rational and irrational fractions display modes atop
+the real type.
 \item Extensive scientific catalog: trigonometric and hyperbolic, log and
 exp, gamma family, Bessel, Lambert $W$, Jacobi elliptics, Riemann
-$\zeta$, prime factorisation, AGM, $\dots$
+\zeta, prime factorisation, AGM, \dots
 \item Two-variable statistics with nine selectable best-fit models,
 plus seventeen parametric probability distributions (PDF/CDF/ICDF/PPF).
 \item Equation editor with solver, complex solver, numerical
@@ -58,14 +63,15 @@ integrator, derivatives, and basic plotting.
 arithmetic, built-in real-time clock, stopwatch with running, lap,
 and countdown timers.
 \item Built-in unit conversions and 83-entry constants menu; each
-value is stored at the precision it warrants, from 9--15 digits for
-measured CODATA quantities up to 39 digits for mathematical constants
-($\pi$, $e$, Euler--Mascheroni $\gamma$, the golden ratio, Catalan's
-$G$, Khinchin, $\ldots$).
+value is defined at the precision it warrants, from 9--15 digits for
+measured CODATA quantities up to 51 digits for mathematical constants
+(\pi, $e$, Euler-Mascheroni \gamma, the golden ratio, Catalan's
+$G$, Khinchin, \dots). Regardless of the definition width, each constant
+is recalled at 34-digit width into a register. 
 \item Keystroke programmable with tests, flags, looping, branching,
-local registers, and local flags.
+structured programming, local registers, and local flags.
 \item User-customisable keyboard (\flag{USER} mode) and softkey
-menus (\mmenu{HOME}, \mmenu{MyM}, \mmenu{P.FN}, \mmenu{Myα}, plus
+menus (\mmenu{HOME}, \mmenu{MyMenu}, \mmenu{P.FN}, \mmenu{My\alpha}, plus
 user-defined ones), permanently visible across the bottom of the
 screen rather than recalled on demand.
 \item I/O to built-in flash memory or via USB mass storage for
@@ -83,19 +89,19 @@ examples. If you are new to the R47, read this part in order;
 if you are coming from another RPN calculator, you can skim the
 chapters on stack, RPN, and number entry, but you will still want to
 pay attention to the chapters on tagging, fractions, complex numbers,
-USER mode, the alpha subsystem, and programming.
+USER mode, and programming.
 
 \item[Part~\ref{part:reference}: Reference.] Topical reference for the
 features that need a closer look: registers, mathematical functions,
 statistics, time-value-of-money, base modes, matrices, programming,
-the alpha subsystem, USER mode, the stopwatch, equations, plotting,
+the alpha subsystem, USER mode, equations, plotting,
 communication, and errors.
 
 \item[Part~\ref{part:appendices}: Installation, customisation, and
 appendices.] Practical material that does not fit a topical chapter:
 installing or updating the firmware, recipes for typical
 customisations, an RPN primer for newcomers, the long-press shortcuts
-reference, an alphabetical catalog excerpt, the named-flag reference,
+reference, the stopwatch, an alphabetical catalog excerpt, the named-flag reference,
 the menu index, the keyboard layout sketch, and the
 resources/credits/licence chapter.
 \end{description}
@@ -140,7 +146,7 @@ firmware preloaded by SwissMicros, and sold directly by them.
 older DM42 platform, with the intent that only a custom bezel (keyboard
 overlay) be applied to the faceplate. The key caps were left as in the
 HP-42S (including its single shift key) to avoid the need for a
-small, easily-damaged sticker on each key cap.  These constraints forced
+small, easily-damaged sticker on each key.  These constraints forced
 several compromises that were later lifted in the R47 redesign.
 
 \begin{c47box}
@@ -152,7 +158,7 @@ of the R47 functionality as possible, the C47's second shift state
 physical shift key twice in succession; a third tap cycles back to
 unshifted.  This also impacts the way a C47 accesses the shifted
 functions \emph{above} these two shift keys on the R47, \mmenu{HOME}
-and \mmenu{MyM}; they become long presses of \fkey{} and \gkey{},
+and \mmenu{MyMenu}; they become long presses of \fkey{} and \gkey{},
 governed by \flag{KEY.LP}. The full set of shift-layout options
 (including the \enquote{blank key} variants that free up one shift slot) is described
 in \autoref{ch:custom}.
@@ -168,23 +174,24 @@ firmware is presently shipped in 4 separate DM42 builds, each with a
 different subset of features crammed into that half-sized space,
 relative to the DM42n-based R47.
 
-(There is a fifth C47 firmware build for the DM42n, with very nearly the
+The C47 firmware build for the DM42n has very nearly the
 same feature set as on the R47, differing in small details to match the
-cosmetic hardware differences.)
+keyboard differences.
 
 Unless you are comparing a C47 side-by-side with an R47, these
 differences are not readily apparent at the keyboard level, where the
 constraints of the 43 available keys, including the shift keys,
 allow direct access to roughly 100 of the 1500+ operations in the
 firmware.
-The primary differences are at the softmenu and programming levels,
-where the remaining operations are exposed.
+% ???
+% The primary differences are at the softmenu and programming levels,
+% where the remaining operations are exposed.
 
 \item \textbf{DM42n}: SwissMicros designed this hardware to host a
 \href{https://thomasokken.com/free42/}{Free42}-based HP-42S revival, but
 they left the design sufficiently open that alternate third-party
 firmware could replace it. This same hardware (ARM Cortex-M33,
-64\,Mbit flash, 400$\times$240 transflective memory LCD, USB-C, CR2032
+64\,Mbit flash, 400\times240 transflective memory LCD, USB-C, CR2032
 battery) powers the R47, and the openness allows an existing DM42n
 to be converted to a C47.
 
@@ -192,11 +199,14 @@ to be converted to a C47.
 C47/R47 runs on top of (replacing the older DMCP on the original
 DM42). DMCP5 provides USB mass storage, the \textsc{System Menu},
 on/off, screenshot facilities, and the flash-loading mechanism. You
-can return to the DMCP menu through \mmenuat{PREF}{F1} 
-(R47) or \mmenuatf{MODE}{F1} (C47).
+can enter the DMCP menu through \fmenu{PREF}\atp{F1}\footnote{
+\textsf{F1} isn't actually printed on the key. All \key{Fn}
+keys are the plain \colorbox{rmenufill}{\scriptsize \textcolor{rmenufill}{lll}}
+keys just below the screen, shown as \key{F1}-\key{F6} in this manual.} 
+(R47) or \fmenu{MODE}\atf{F1} (C47).  % keys-ok: C47 legend, named beside the R47 one
 
 \item \textbf{The simulator}: A PC build of the same firmware exists
-for Windows, GNU/Linux, and macOS. Both R47 and C47 versions are provided. All
+for Windows, GNU/Linux, and macOS\@. Both R47 and C47 versions are provided. All
 command-level behaviour, scripts, and \texttt{.s47} state files are
 binary-compatible across hardware and simulator for the same calculator
 model. State files are not completely compatible between R47 and C47.
@@ -232,7 +242,7 @@ The \emph{Menu catalog} listed above shows each page as a block of 18 softkeys, 
 \emph{f-shift} and \emph{g-shift}. This manual numbers menu pages the same way.
 After the menu name, the shift gives the row and the softkey the column: \mmenuatf{CAT}{F6} is the sixth
 softkey of the f-shift row. To move up and down between pages of an open menu,
-press \key{$\uparrow$} for the next page and \key{$\downarrow$} for the
+press \key{\uparrow} for the next page and \key{\downarrow} for the
 previous one; both wrap round.
 
 \paragraph{The model these instructions describe.} This manual is
@@ -297,9 +307,9 @@ calculator otherwise runs the same C47 firmware.
 \key{R/S}).
 \item[\fkey{NAME}] The function reached with the orange \fkey{}
 shift. \textbf{\texttt{NAME} is the shifted function} (the orange
-legend above the key), not the key's own label: \fcmd{$\bm{i}$} means
+legend above the key), not the key's own label: \fcmd{\ii} means
 \enquote{press \fkey{}, then the key whose orange legend is
-\texttt{$\bm{i}$}}. On the C47/DM42 the shift is one tap of the single
+\texttt{\ii}}. On the C47/DM42 the shift is one tap of the single
 shift key.
 \item[\gkey{NAME}] The same for the blue \gkey{} shift, naming the
 blue legend. On the C47/DM42 this is two taps of the single shift key.
@@ -310,18 +320,20 @@ page~1, press softkey \key{F4}}.
 above \key{F1}--\key{F6}. Printed in grey, not as a white key, because
 it is on the screen rather than on the faceplate. Where the route is
 not obvious, the menu and the softkey follow:
-\mcmd{$\Rightarrow$MUL$\pi$}\mviaf{\gmenu{TRG}}{F5} means
-\enquote{open \mmenu{TRG} with the \gkey{} shift, then press
-\fkey{}\,\key{F5}}.
+\mcmd{{\toAngle}MUL\pi}\mviaf{\gmenu{TRG}}{F5} means
+\enquote{open \mmenu{TRG} with the \gkey{} shift, then press \fpkey{F5}}.
 \item[{\renewcommand{\cnameindexmenumenu}[1]{}\mmenu{MENU}}] Similar to the previous one, for a menu.
-\item[\cmd{NAME}] On-screen calculator text. This can refer to
+\item[\mkey{VALUE\tamsub}] Some {softkeys} select a value, 
+and their {labels} show the current value. In the manual, the small
+\textsf{\tamsub} stands for that current value.
+\item[\texttt{NAME}] On-screen calculator text. This can refer to
 named identifiers, commands, functions, settings, variables,
 registers, flags, or status-bar indicators.
 \end{description}
 
 \textbf{The faceplate shows the default, not a fixed arrangement.}
 This matters most on the R47, where both shift keys are themselves
-configurable: \mmenu{KEYS} can combine \fkey{} and \gkey{} onto
+configurable: \gmenu{KEYS} can combine \fkey{} and \gkey{} onto
 one key, reached by a single and a double press, and free the other as
 a blank programmable key. The \texttt{HOME} and \texttt{CUST} legends
 printed above the two are defaults in the same way. \texttt{CUST} is
@@ -341,32 +353,33 @@ discussion.
 
 \textbf{The same notation is written two ways.} In the tutorial chapters
 keys and softkey labels appear as boxes; in the reference part they
-are written compactly, so \pcmd{ENTER} becomes \cmd{ENTER} and a
-softkey label loses its grey box. The meaning is identical: only
+are written compactly, so \pcmd{ENTER} becomes \cmd{ENTER},
+\mcmd{ASN} becomes \cmd{ASN} and \mmenu{KEYS} becomes \menu{KEYS}\@.
+The meaning is identical: only
 the depiction changes, and no difference should be read into it. The
 reference chapters are dense with key names, where full boxes would
 crowd the tables.
 
 \textbf{Digits and alpha text have no box at all}, and are written as
-you would type them: \fcmd{$\bm{i}$} between \keys{0.5} and \keys{0.75}
+you would type them: \fcmd{\ii} between \keysIn{0.5} and \keysIn{0.75}
 assembles a complex number. A box marks something that exists on the
 machine (a key, or a label on the screen), and a number you key
-in is neither. \autoref{ch:alpha} covers alpha entry itself, where the
+in is neither. \@\autoref{ch:alpha} covers alpha entry itself, where the
 keys \emph{are} the subject and are shown accordingly.
 
 \begin{tip}
 There are orange and blue legends above most keys on the R47. If
-you forget what is where, \mcmd{KEYMAP}\mviap{\mmenu{KEYS}}{F6} shows
+you forget what is where, \mcmd{KEYMAP}\mviap{\gmenu{KEYS}}{F6} shows
 every keyboard layer; for the full reference see
 \refan{0018}.
 \end{tip}
 
 \section{What you should know about RPN before reading further}
 
-The R47 is uncompromisingly RPN. If you have never used an RPN
+The R47 is uncompromisingly RPN\@. If you have never used an RPN
 calculator before, read \autoref{sec:rpn-primer} (the RPN primer) first
 and then come back. The short version: RPN takes operands first,
-operators afterwards. \keys{3 4 +} computes \shows{3+4}; \keys{3
+operators afterwards. \@\keysIn{3 4 +} computes \shows{3+4}; \keysIn{3
 \mcmd{ENTER} 4 +} on the R47 does the same. The stack is a small bag of
 intermediate results that the calculator manages for you.
 
@@ -376,7 +389,7 @@ The R47 itself can be a useful companion to this manual. Key tools:
 
 \begin{itemize}[leftmargin=*,nosep]
 \item \mmenu{FCNS}\mviap{\fmenu{CAT}}{F1}: alphabetical catalog of every
-function. Press a letter to jump to that band.
+function. Press one or two letters to jump to that band.
 \item \mmenu{MENUS}\mviap{\fmenu{CAT}}{F6}: list of every menu, helpful when you forget
 where a softkey is located.
 \item \mcmd{KEYMAP}\mviap{\gmenu{KEYS}}{F6}: visual map of every key

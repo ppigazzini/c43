@@ -28,8 +28,8 @@ in \autoref{sec:r47-vs-c47}.
 \section{Switching on, and getting back}
 
 Turn your R47 on with the \key{EXIT} key. This choice may seem odd
-until you observe that this key has the ⏻ symbol above in orange,
-with a small white vertical bar. Power-off is \fcmd{⏻}, and while
+until you observe that this key has the {\power} symbol above in orange,
+with a small white vertical bar. Power-off is \fcmd{\power}, and while
 you may repeat that 2-key sequence to bring it back on, pressing
 the orange shift has no useful effect while the machine is off.
 
@@ -57,7 +57,7 @@ anything else:
 
 \begin{itemize}[leftmargin=*,nosep]
 \item \key{EXIT} backs out of a menu, a prompt, or a half-typed entry.
-\item \key{$\leftarrow$} rubs out the last digit while you are typing,
+\item \key{\leftarrow} rubs out the last digit while you are typing,
 and it clears the number in the display when you are not.
 \end{itemize}
 
@@ -74,14 +74,14 @@ Power on, and then enter:
 3 ENTER 4 +
 \end{quote}
 
-\noindent and the result $7$ appears in stack register $X$ (the bottom
+\noindent and the result $7$ appears in stack register \X\ (the bottom
 visible line). This is RPN: operands first, operator after. By default
 the R47 ships in \emph{eRPN} (entry RPN) mode, in which numbers are
 held in an entry buffer and only pushed onto the stack when \pcmd{ENTER}
 or an operator is pressed. To verify, press
-4 \key{ENTER} \key{$\times$}: classical RPN duplicates $X$
-into $Y$ on stack-lift after \pcmd{ENTER}, giving $16$; eRPN does not,
-so the multiplication picks up whatever was already in $Y$ instead
+4 \key{ENTER} \key{$\times$}: classical RPN duplicates \X\
+into \Y\ on stack-lift after \pcmd{ENTER}, giving $16$; eRPN does not,
+so the multiplication picks up whatever was already in \Y\ instead
 (typically $0$, giving $0$ on a fresh stack).
 
 \begin{tip}
@@ -129,7 +129,7 @@ halves fall between one keystroke and the next, so what the trace
 records is where the stack lands, never the lifted state in between.
 \autoref{sec:nim} has the details.
 
-$Y$ reads empty in every row, which is worth a second look, because it
+\Y\ reads empty in every row, which is worth a second look, because it
 is not that the stack was left unchanged: it is that each lift is
 undone by the operation that follows it, and this chain never needs to
 hold two values at once between
@@ -142,8 +142,8 @@ The stack does that for you. We come back to this in
 \subsection{A third calculation: percent}
 
 The percent commands are common enough on RPN calculators that they
-deserve a quick visit. With $Y$ holding the original quantity and $X$
-the percentage, \cmd{\%} returns $X\,\%$ of $Y$ \emph{and keeps $Y$ on
+deserve a quick visit. With \Y\ holding the original quantity and \X\
+the percentage, \cmd{\%} returns \X\,\% of \Y\ \emph{and keeps \Y\ on
 the stack} (so that you can immediately add the percentage back, for
 example to calculate a sales tax-inclusive price):
 
@@ -155,17 +155,17 @@ ENTER & 200 &     &  &  \\
 +     & 238 &     &  &
 \end{rpntrace}
 
-\noindent The point is the third row, and it is the first time $Y$
+\noindent The point is the third row, and it is the first time \Y\
 earns its keep: \cmd{\%} lifts the \texttt{19} in, works out $19\,\%$
-of \texttt{200}, and puts the answer in $X$ while \emph{leaving the
-original \texttt{200} behind in} $Y$. That is what makes the \pcmd{+} on
+of \texttt{200}, and puts the answer in \X\ while \emph{leaving the
+original \texttt{200} behind in} \Y. That is what makes the \pcmd{+} on
 the fourth row possible. A percent command that consumed its base would
 need the price keyed a second time.
 
-\cmd{\%T} returns $X$ as a \emph{percentage of} $Y$ (also keeping
-$Y$). \cmd{$\Delta$\%} returns the percentage change from $Y$ to $X$.
-\cmd{\%MRR} computes the mean rate of return over $Z$ periods, with $Y$
-the start value and $X$ the end value. The full set is in the
+\cmd{\%T} returns \X\ as a \emph{percentage of} \Y\ (also keeping
+\Y). \cmd{$\Delta$\%} returns the percentage change from \Y\ to \X.
+\cmd{\%MRR} computes the mean rate of return over \Z\ periods, with \Y\
+the start value and \X\ the end value. The full set is in the
 \menu{FIN} menu.
 
 
@@ -205,7 +205,7 @@ on, no menu hunting.
 \subsection{Naming a state file}
 
 Press \cmd{SAVEST}; the R47 opens a small file-manager view of the
-\texttt{STATE/} folder. Use \key{$\uparrow$} and \key{$\downarrow$} to
+\texttt{STATE/} folder. Use \key{\uparrow} and \key{\downarrow} to
 move between existing files. To overwrite one, press \key{ENTER} on
 that file. To make a new file, navigate to \texttt{<New File>} and
 press \key{ENTER}; you are then in alpha entry, where you can spell
@@ -223,7 +223,7 @@ bottom you see:
 \begin{enumerate}[nosep]
 \item the \emph{status bar} (date, time, modes, shift state, battery,
 USB, etc., see \autoref{ch:statusbar});
-\item up to four lines of \emph{stack} contents (registers $X, Y, Z, T$
+\item up to four lines of \emph{stack} contents (registers \regs{X, Y, Z, T}
 by default; see \autoref{ch:stack});
 \item the current \emph{softkey menu} along the bottom: up to three
 rows of six labels mapped to \texttt{F1}--\texttt{F6} (unshifted on
@@ -241,7 +241,7 @@ are the lower four of eight (\autoref{sec:ssize}).}
 \end{figure}
 
 You can ask the display to show fewer stack lines via \cmdi{dSTACK}{dSTACK\,n}
-($n=1,2,3,4$). The choice is purely cosmetic: registers $T$ and above
+($n=1,2,3,4$). The choice is purely cosmetic: registers \T\ and above
 still exist, just out of view. With \flag{SSIZE8} you have eight
 registers; only the bottom four can ever be on screen, the rest are
 seen via \cmd{REGS} or by rolling them down.
@@ -252,8 +252,8 @@ Three different things write into the stack area, and they are easy to
 mistake for one another.
 
 \begin{itemize}[leftmargin=*,nosep]
-\item \emph{While a key is held down}, the top left names the function
-that will run when you let go: \screen{CLSTK}, and eventually
+\item \emph{While a key is held down}, the top left shows the function
+name that will run when you let go: \screen{CLSTK}, and eventually
 \screen{NOP} if you keep holding. Nothing has happened yet; this is
 a preview, and it is what \autoref{sec:get-out} tells you to watch for.
 \item \emph{After certain operations}, a short note appears in the left
@@ -262,7 +262,7 @@ This is the \emph{temporary information} (TI), and it confirms what
 just ran. It disappears with the next operation or with \key{EXIT};
 there is no verb to recall it.
 \item \emph{During a lengthy operation}, progress is reported on line
-$T$ and refreshed as the work proceeds. It clears when the operation
+\T\ and refreshed as the work proceeds. It clears when the operation
 finishes.
 \end{itemize}
 
@@ -276,7 +276,7 @@ sequence, and when it cannot, it tells you why.
 Two universal escape-hatches:
 
 \begin{itemize}[leftmargin=*]
-\item \lkey{$\leftarrow$} (release when \cmd{CLSTK} appears
+\item \lkey{\leftarrow} (release when \cmd{CLSTK} appears
 in the top-left corner) clears the entire stack.
 \item \lkey{EXIT} (release when \cmd{CLRMOD} appears) exits
 all menus, ends any pending numeric or alpha input, and restores default
@@ -287,14 +287,14 @@ If you start a long-press by accident, keep holding until the
 top-left shows \cmd{NOP} (no-operation) and release: nothing happens.
 
 \begin{warning}
-The arrow keys (\key{$\uparrow$}, \key{$\downarrow$}) and the numeric
+The arrow keys (\key{\uparrow}, \key{\downarrow}) and the numeric
 keys (including \key{.} and \key{EEX}) do \emph{not} support long
 presses, for technical reasons. The other keys all do.
 \end{warning}
 
 \subsection{Undo}\label{sec:undo}
 
-\cmd{UNDO} (\fcmd{⎌}, or the catalog) reverses
+\cmd{UNDO} (\fcmd{\undo}, or the catalog) reverses
 the last stack operation. The undo buffer is a single step deep; it is
 not a session history. \cmd{UNDO} is most useful when you have just run a long
 calculation that did not produce the expected result and want to back
@@ -321,7 +321,7 @@ shifted labels to a gray tint (underlining off).
 row unshifted, middle row f-shifted, top row g-shifted.}\normalsize
 
 Menus that hold more than eighteen items spill onto further
-\emph{pages}, navigated with \key{$\uparrow$} and \key{$\downarrow$}
+\emph{pages}, navigated with \key{\uparrow} and \key{\downarrow}
 (see the next subsection). Pages are addressed as
 \texttt{[NAME.\textit{p}]} where \textit{p} is the page index; the
 page number rolls if you cross either end of the menu. The shift
@@ -346,10 +346,10 @@ the middle, g-shifted on top).
 
 \noindent To launch \cmd{CLSTK} (the rightmost item on the bottom
 row) press \key{F6}. To launch the function \emph{above} \cmd{CLSTK}
-(\cmd{⇄}, the full-stack swap), first press \fkey{}; the middle row
-is now highlighted and \key{F6} fires \cmd{⇄}. The g-shifted top row
+(\cmd{\swap}, the full-stack swap), first press \fkey{}; the middle row
+is now highlighted and \key{F6} fires \cmd{\swap}. The g-shifted top row
 is reached with \gkey{} instead. Written as one keystroke those read
-\fmkey{⇄} and, for the leftmost item of the top row, \gmkey{4SWAP}:
+\fmkey{\swap} and, for the leftmost item of the top row, \gmkey{4SWAP}:
 the badge names the shift row, the cap the label the display prints.
 \end{example}
 
@@ -357,8 +357,8 @@ the badge names the shift row, the cap the label the display prints.
 
 When a menu has more soft items than fit on one screen worth of three
 rows, two small arrow indicators (\(\blacktriangle\blacktriangledown\))
-appear at the left top edge of the menu. Use \key{$\uparrow$} and
-\key{$\downarrow$} to move between pages. The page number is updated
+appear at the left top edge of the menu. Use \key{\uparrow} and
+\key{\downarrow} to move between pages. The page number is updated
 silently in the background; with \flag{MNUp1} \texttt{SET} (the
 default), returning to a menu always opens it on its first page.
 
@@ -381,14 +381,14 @@ the third page: \mcmd{CHINA}, \mcmd{EUROP}, \mcmd{INDIA},
 \mcmd{JAPAN}, \mcmd{UK}, \mcmd{USA}, with \mcmd{DEFLT}, the
 factory choice, on the shifted row above. One press retunes the
 regional conventions together, the decimal mark and the digit grouping
-among them. Paging wraps, so a single \key{$\downarrow$} is the
+among them. Paging wraps, so a single \key{\downarrow} is the
 quickest way to the third page.
 
 \paragraph{How many digits you see.} Still under \fmenu{DISP}, the first
 row offers \mcmd{FIX}, \mcmd{SCI}, \mcmd{ENG},
 \mcmd{UNIT}, \mcmd{SIG} and \mcmd{ALL}. \cmd{FIX} takes a
 digit count, so \mcmd{FIX}~\key{4} shows four decimals and displays
-$\pi$ as \shows{3.141\,6}, the gap being the digit grouping you just
+\pi\ as \shows{3.141\,6}, the gap being the digit grouping you just
 chose. \cmd{SCI} is scientific, \cmd{ENG} engineering in powers of a
 thousand, and \cmd{ALL} every significant figure.
 
@@ -403,8 +403,8 @@ the second page of \gmenu{CLK}: \mcmd{DMY}, \mcmd{MDY},
 \mcmd{YMD}, and \mcmd{CLK24} or \mcmd{CLK12}. The second page
 of \fmenu{PREF} switches between the eight-level stack you start with,
 \cmd{SSIZE8}, and the classic four-level \cmd{SSIZE4}. If you work in
-electronics and prefer $j$ for the imaginary unit, the shifted row of
-the second \fmenu{DISP} page has \mcmd{CPXⅈ} and \mcmd{CPXⅉ}.
+electronics and prefer {\jj} for the imaginary unit, the shifted row of
+the second \fmenu{DISP} page has \mcmd{CPX\ii} and \mcmd{CPX\jj}.
 
 \begin{tip}
 A softkey label with a line struck through it is a function that
@@ -461,12 +461,12 @@ about it once.
 
 \begin{itemize}[leftmargin=*,nosep]
 \item \emph{Math keys} (the two rows above \key{ENTER}, plus
-\key{ENTER}, \key{x⇄y} and \key{CHS} themselves) support a
+\key{ENTER}, \key{x{\swap}y} and \key{CHS} themselves) support a
 long-press cycle: hold and the calculator walks
 \texttt{unshifted~{\to}~f~{\to}~g~{\to}~NOP}, releasing as soon as the
 desired step appears. This means you can reach the f-shifted function
 without using the shift key, menus included: \lkey{CHS} opens
-\menu{MODE} on the C47 and \menu{DISP} on the R47. \key{EEX} and \key{$\leftarrow$} do not cycle, and neither do the
+\menu{MODE} on the C47 and \menu{DISP} on the R47. \key{EEX} and \key{\leftarrow} do not cycle, and neither do the
 shift keys: on the R47 they sit in the same two rows, but they
 carry nothing to cycle to. The flags \flag{M.1234}, \flag{M.124},
 \flag{M.14} configure the cycle (full / skip-g / skip-f-and-g).
@@ -483,12 +483,12 @@ after 4~seconds. It is \texttt{CLEAR} by default, so a shift normally
 waits indefinitely, and it applies only to layouts where f and g share
 one key: the C47, and the R47 layouts built that way.
 \item \menu{INFO} \cmd{LP\%} sets the time each long-press step takes,
-in percent of its usual time, from the value in $X$: at 75 the next
+in percent of its usual time, from the value in \X: at 75 the next
 step appears sooner, at 150 later. \cmd{DP\%} sets the double-tap time
 of the function keys for \flag{g.2Tp} in the same way. Both accept 40
 to 150 and are 100 by default, and \cmd{LP\%\#} and \cmd{DP\%\#} return
-the value set to $X$. The long press of the \fkey{} and \gkey{} keys
-and the double press of \key{$\leftarrow$} keep their own timing. In
+the value set to \X. The long press of the \fkey{} and \gkey{} keys
+and the double press of \key{\leftarrow} keep their own timing. In
 the DM42 packages both are struck through.
 \end{itemize}
 
@@ -545,7 +545,7 @@ behind it:
 \begin{description}[style=nextline,leftmargin=*]
 \item[Complex numbers are first-class.] \fcmd{COMPLEX} assembles the
 two values on the stack into one. \texttt{0.5} \key{ENTER}
-\texttt{0.75} \fcmd{COMPLEX} gives \shows{0.5 + 0.75\mathrm{i}}, and every
+\texttt{0.75} \fcmd{COMPLEX} gives \shows{0.5 + 0.75\ii}, and every
 function that can take it will. \autoref{ch:complex-workflows}.
 \item[Equations are objects, not keystrokes.] \fmenu{EQN} stores a
 formula under a name, then solves it for \emph{any} of its variables,
