@@ -2395,6 +2395,8 @@ static void _updateStackShortIntegers(uint16_t BASE) {
 
 
 void fnChangeBaseMode(uint16_t BASE) {
+    real_t rval;
+    bool_t regReal = getRegisterAsRealQuiet(REGISTER_X, &rval);
     shrinkNimBuffer();
     switch(getRegisterDataType(REGISTER_X)) {
       case dtShortInteger:
@@ -2403,8 +2405,6 @@ void fnChangeBaseMode(uint16_t BASE) {
         break;
       case dtReal34:
       case dtComplex34:
-        real_t rval;
-        bool_t regReal = getRegisterAsRealQuiet(REGISTER_X, &rval);
         if(!regReal) {
           lastIntegerBase = BASE;
           fnRefreshState();
