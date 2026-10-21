@@ -2505,8 +2505,8 @@ static inline uint8_t regCtoKS(const int16_t regC) {
 
 #define groupingGap                          ((uint8_t)(grpGroupingLeft)) //ADD HERE THE CONDITIONS FOR NIL SEPS
 
-#define Lt                                   (gapItemLeft  == 0 ? (char*) "\1\1\0" : (char*)indexOfItems[gapItemLeft ].itemSoftmenuName) // Actual separator character
-#define Rt                                   (gapItemRight == 0 ? (char*) "\1\1\0" : (char*)indexOfItems[gapItemRight].itemSoftmenuName) // Actual separator character
+#define Lt                                   (gapItemLeft  == 0 ? (char*) STD_NOCHAR_NOCHAR : (char*)indexOfItems[gapItemLeft ].itemSoftmenuName) // Actual separator character
+#define Rt                                   (gapItemRight == 0 ? (char*) STD_NOCHAR_NOCHAR : (char*)indexOfItems[gapItemRight].itemSoftmenuName) // Actual separator character
 #define Rx                                   ((char*)indexOfItems[gapItemRadix].itemSoftmenuName) // Actual separator character
 #define gapChar1Left                         (getGapChar1Left())
 #define gapChar1Right                        (getGapChar1Right())
@@ -2518,7 +2518,7 @@ static inline uint8_t regCtoKS(const int16_t regC) {
 #define SEPARATOR_RIGHT                      (gapChar1Right)
 
 #define gapItemFrac                          (gapItemLeft == 0 ? 0 : ITM_SPACE_4_PER_EM)          // Fractions only get to have narrow space or nothing
-#define SEPARATOR_FRAC                       (gapItemFrac  == 0 ? (char*) "\1\1\0" : (char*)indexOfItems[gapItemFrac].itemSoftmenuName) // Actual separator character
+#define SEPARATOR_FRAC                       (gapItemFrac  == 0 ? (char*) STD_NOCHAR_NOCHAR : (char*)indexOfItems[gapItemFrac].itemSoftmenuName) // Actual separator character
 
 #define checkHP                              (checkHPMode())
 #define REPLACEFONT                          // Use HP 7-segment font

@@ -368,7 +368,7 @@ static void emitSciDigits(uint8_t *bcd, int16_t firstDigit, int16_t lastDigit, i
 
   // Separator and radix byte-lengths, computed once. SEPARATOR_RIGHT is 2 bytes, 1 byte or absent; RADIX34_MARK_STRING is 2 or 1.
   const char *sepRight = SEPARATOR_RIGHT;
-  int sepLen   = (sepRight[0] != 1) ? ((sepRight[1] != 1) ? 2 : 1) : 0;
+  int sepLen   = (sepRight[0] != STD_NOCHAR) ? ((sepRight[1] != STD_NOCHAR) ? 2 : 1) : 0;
 
   // Round the displayed number
   int16_t roundedAt = roundBcdAt(bcd, digitToRound, lastDigit, sign);
@@ -475,7 +475,7 @@ static void emitSciDigits(uint8_t *bcd, int16_t firstDigit, int16_t lastDigit, i
  ***********************************************/
 static int32_t appendSeparatorRight(char *displayString, int32_t charIndex) {  // SEPARATOR_RIGHT is 2 bytes, 1 byte or absent
   const char *sepRight = SEPARATOR_RIGHT;
-  int32_t sepLen = (sepRight[0] != 1) ? ((sepRight[1] != 1) ? 2 : 1) : 0;
+  int32_t sepLen = (sepRight[0] != STD_NOCHAR) ? ((sepRight[1] != STD_NOCHAR) ? 2 : 1) : 0;
   xcopy(displayString + charIndex, sepRight, sepLen);
   return charIndex + sepLen;
 }
@@ -2652,16 +2652,16 @@ void longIntegerRegisterToRealDisplayString(calcRegister_t regist, char *display
 static char *gapWithSkipByte(char separator) {  //set second character to skip character 0x01
   switch(separator) {
     case ',': {
-      return (char *)",\1\0";
+      return (char *)"," STD_NOCHAR_STRING;
     }
     case '.': {
-      return (char *)".\1\0";
+      return (char *)"." STD_NOCHAR_STRING;
     }
     case '\'': {
-      return (char *)"\'\1\0";
+      return (char *)"\'" STD_NOCHAR_STRING;
     }
     case '_': {
-      return (char *)"_\1\0";
+      return (char *)"_" STD_NOCHAR_STRING;
     }
     default: {
       return NULL;
@@ -2693,10 +2693,10 @@ char *getGapChar1Radix(void) {  // the default radix mark is a period
   char *rx = Rx;
   if(rx[1] == 0 || rx[2] == 0) {
     if(rx[0] == '.') {
-      return (char *)".\1\0";
+      return (char *)"." STD_NOCHAR_STRING;
     }
     if(rx[0] == ',') {
-      return (char *)",\1\0";
+      return (char *)"," STD_NOCHAR_STRING;
     }
   }
   return rx;
@@ -2725,27 +2725,27 @@ static void insertSepsIntoIntegerText(char *displayString){
     Grp1 = len >= (checkHP ? 10 : 20) ? GROUPWIDTH_LEFT : Grp1;
     int16_t i = len - Grp1;
     if(i > 0 && (i != 1 || displayString[0] != '-')) {
-      if(sepLeft[1]!=1) {
+      if(sepLeft[1]!=STD_NOCHAR) {
         xcopy(displayString + i + 2, displayString + i, len - i + 1);
         displayString[i] = sepLeft[0];
         displayString[i + 1] = sepLeft[1];
       }
-      else if(sepLeft[0] != 1) {
+      else if(sepLeft[0] != STD_NOCHAR) {
         xcopy(displayString + i + 1, displayString + i, len - i + 1);
         displayString[i] = sepLeft[0];
       }
 
       //Handle repeating IPGRP
       len = strlen(displayString);
-      for(i=len - GROUPWIDTH_LEFT - (Grp1 + (sepLeft[1] == 1 ? 1 : 2)); i>0; i-=GROUPWIDTH_LEFT) {
+      for(i=len - GROUPWIDTH_LEFT - (Grp1 + (sepLeft[1] == STD_NOCHAR ? 1 : 2)); i>0; i-=GROUPWIDTH_LEFT) {
         if(i != 1 || displayString[0] != '-') {
-          if(sepLeft[1] != 1) {
+          if(sepLeft[1] != STD_NOCHAR) {
             xcopy(displayString + i + 2, displayString + i, len - i + 1);
             displayString[i] = sepLeft[0];
             displayString[i + 1] = sepLeft[1];
             len += 2;
           }
-          else if(sepLeft[0] != 1) {
+          else if(sepLeft[0] != STD_NOCHAR) {
             xcopy(displayString + i + 1, displayString + i, len - i + 1);
             displayString[i] = sepLeft[0];
             len += 1;
@@ -2770,8 +2770,8 @@ void longIntegerToDisplayString(longInteger_t lgInt, char *displayString, int32_
 
   exponentShift = (longIntegerBits(lgInt) - 1) * 0.3010299956639811952137;
   const char *sepLeft = SEPARATOR_LEFT;
-  exponentStep = (GROUPWIDTH_LEFT  == 0 || (sepLeft[0]==1 && sepLeft[1]==1) ? 1 : GROUPWIDTH_LEFT);   //TOCHECK
-  exponentStep1= (                         (sepLeft[0]==1 && sepLeft[1]==1) ? 1 : GROUPWIDTH_LEFT1);  //TOCHECK
+  exponentStep = (GROUPWIDTH_LEFT  == 0 || (sepLeft[0]==STD_NOCHAR && sepLeft[1]==STD_NOCHAR) ? 1 : GROUPWIDTH_LEFT);   //TOCHECK
+  exponentStep1= (                         (sepLeft[0]==STD_NOCHAR && sepLeft[1]==STD_NOCHAR) ? 1 : GROUPWIDTH_LEFT1);  //TOCHECK
 
   exponentShift = (exponentShift / exponentStep  + 1) * exponentStep;
   exponentShiftLimit = ((maxExp-exponentStep1) / exponentStep + 1) * exponentStep;
@@ -2817,7 +2817,7 @@ void longIntegerToDisplayString(longInteger_t lgInt, char *displayString, int32_
     char exponentString[24];                    // ×, ₁₀, the sign, five digits and a gap at 2 bytes each, and the terminator: any int16_t exponent
     int16_t lastChar, stringStep, tenExponent, lastIndex = strlen(displayString) - 1;
 
-    stringStep = (GROUPLEFT_DISABLED ? 1 : GROUPWIDTH_LEFT + (sepLeft[1] == 1 ? 1 : 2));
+    stringStep = (GROUPLEFT_DISABLED ? 1 : GROUPWIDTH_LEFT + (sepLeft[1] == STD_NOCHAR ? 1 : 2));
     tenExponent = exponentStep + exponentShift;
     lastChar = strlen(displayString) - stringStep;
     char cutChar = displayString[lastChar];
@@ -2859,14 +2859,14 @@ void longIntegerToDisplayString(longInteger_t lgInt, char *displayString, int32_
           lastChar = (displayString[0] == '-' ? 1 : 0);
           xcopy(displayString + lastChar + 1, displayString + lastChar, strlen(displayString) + 1);
           displayString[lastChar] = '1';
-          if(sepLeft[1] != 1) {
+          if(sepLeft[1] != STD_NOCHAR) {
             if(!GROUPLEFT_DISABLED && displayString[lastChar + GROUPWIDTH_LEFT + 2] == sepLeft[1]) { // We need to insert a new goup SEPARATOR_LEFT
               xcopy(displayString + lastChar + 3, displayString + lastChar + 1, strlen(displayString));
               displayString[lastChar + 1] = sepLeft[0];
               displayString[lastChar + 2] = sepLeft[1];
             }
           }
-          else if(sepLeft[0] !=1 ){
+          else if(sepLeft[0] !=STD_NOCHAR ){
             if(!GROUPLEFT_DISABLED && displayString[lastChar + GROUPWIDTH_LEFT + 1] == sepLeft[0]) { // We need to insert a new goup SEPARATOR_LEFT
               xcopy(displayString + lastChar + 2, displayString + lastChar + 1, strlen(displayString));
               displayString[lastChar + 1] = sepLeft[0];
