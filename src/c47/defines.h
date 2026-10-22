@@ -1810,6 +1810,11 @@ static inline uint8_t regCtoKS(const int16_t regC) {
 #define DRG_AUTO_ADM_BIT                           6   // AUTADM: the unit DRG lands on becomes ADM
 #define DRG_CONFIG_DEFAULT                         ((1 << amRadian) | (1 << amGrad) | (1 << amDegree))
 
+// DMCP date format
+#define SYS_MDY                                    0
+#define SYS_DMY                                    1
+#define SYS_YMD                                    2
+
 // Curve fitting 10 bits
 #define CF_LINEAR_FITTING                          1
 #define CF_EXPONENTIAL_FITTING                     2

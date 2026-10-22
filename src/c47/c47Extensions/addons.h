@@ -27,6 +27,7 @@ void fnDrgToggle    (uint16_t bit);
   void DRG_cycNim   (uint16_t *dest);
   void drgAutoAdm   (uint16_t unit);
 #endif // OPTION_DRG_CFG
+void fnChangeBaseMode (uint16_t unusedButMandatoryParameter);
 void fnChangeBaseJM (uint16_t unusedButMandatoryParameter);
 void fnChangeBaseMNU(uint16_t unusedButMandatoryParameter);
 void fnInDefault    (uint16_t inputDefault);
