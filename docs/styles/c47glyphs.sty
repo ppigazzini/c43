@@ -40,17 +40,49 @@
     % \c47@fontdir would parse as \c followed by text.
     \edef\cglyphs@fontdir{\directlua{tex.sprint(os.getenv("C47_FONT_DIR")
         or "../../../res/fonts/")}}
+    \directlua{luaotfload.add_fallback("rfontmanMN",
+      {"name:Latin Modern Sans:mode=node;",
+       "[\cglyphs@fontdir C47__StandardFont.ttf]:mode=node;"})}
+    \directlua{luaotfload.add_fallback("rfontmanBN",
+      {"name:Latin Modern Sans:mode=node;embolden=3;"})}
+    \directlua{luaotfload.add_fallback("rfontmanMI",
+      {"name:Latin Modern Sans:mode=node;slant=0.2;"})}
+    \directlua{luaotfload.add_fallback("rfontmanBI",
+      {"name:Latin Modern Sans:mode=node;embolden=3;slant=0.2;"})}
     \newfontface\rfontman{C47__ManualFont.ttf}[
       Path=\cglyphs@fontdir,
+      UprightFeatures={RawFeature={fallback=rfontmanMN}},
+      BoldFeatures={RawFeature={fallback=rfontmanBN}},
+      ItalicFeatures={RawFeature={fallback=rfontmanMI}},
+      BoldItalicFeatures={RawFeature={fallback=rfontmanBI}},
       AutoFakeBold=3,
       AutoFakeSlant=0.2
     ]
+
     \newfontface\rfontstd{C47__StandardFont.ttf}[Path=\cglyphs@fontdir]
     \newfontface\rfontnum{C47__NumericFont.ttf}[Path=\cglyphs@fontdir]
     \newfontface\rfonttiny{C47__TinyFont.ttf}[Path=\cglyphs@fontdir]
+    
     % Font for the hardware part, keys and faceplate
+    \directlua{luaotfload.add_fallback("rfontkeyMN",
+      {"[\cglyphs@fontdir C47__ManualFont.ttf]:mode=node;",
+       "name:Latin Modern Sans:mode=node;",
+       "[\cglyphs@fontdir C47__StandardFont.ttf]:mode=node;"})}
+    \directlua{luaotfload.add_fallback("rfontkeyBN",
+      {"[\cglyphs@fontdir C47__ManualFont.ttf]:mode=node;",
+       "name:Latin Modern Sans:mode=node;embolden=3;"})}
+    \directlua{luaotfload.add_fallback("rfontkeyMI",
+      {"[\cglyphs@fontdir C47__ManualFont.ttf]:mode=node;",
+       "name:Latin Modern Sans:mode=node;slant=0.2;"})}
+    \directlua{luaotfload.add_fallback("rfontkeyBI",
+      {"[\cglyphs@fontdir C47__ManualFont.ttf]:mode=node;",
+       "name:Latin Modern Sans:mode=node;embolden=3;slant=0.2;"})}
     \newfontface\rfontkey{C47__KeysFont.ttf}[
       Path=\cglyphs@fontdir,
+      UprightFeatures={RawFeature={fallback=rfontkeyMN}},
+      BoldFeatures={RawFeature={fallback=rfontkeyBN}},
+      ItalicFeatures={RawFeature={fallback=rfontkeyMI}},
+      BoldItalicFeatures={RawFeature={fallback=rfontkeyBI}},
       AutoFakeBold=3,
       AutoFakeSlant=0.2
     ]

@@ -1,5 +1,14 @@
 C47__ManualFont change log:
 
+7. Docs(manual): Simplify C47__xxxFonts with fallbacks
+- Remove all glyphs from LMSans10-Regular, except:
+  - °
+  - built from parts:
+    - y under root (U+0232)
+    - superscript x (U+02e3)
+    - x under root (U+037f)
+    - squareroot, cuberoot and xthroot
+
 6. Docs(manual): The 2 new fonts "cleaned"
 - Ensured integer coordinates and appropriate extremas
 - No new glyphs
