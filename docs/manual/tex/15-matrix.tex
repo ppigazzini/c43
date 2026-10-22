@@ -554,7 +554,7 @@ prompt primitives are otherwise unchanged.
 \section{Simultaneous equations and SIM\_EQ}\label{sec:simeq}
 
 The \cmd{SIM\_EQ} sub-menu solves
-$A\mathbf{x} = \mathbf{b}$ directly. The interface mirrors the
+$A\vec{x} = \vec{b}$ directly. The interface mirrors the
 HP-42S \texttt{MATRIX SIMQ} flow:
 
 \begin{enumerate}[leftmargin=*,nosep]
@@ -564,13 +564,38 @@ HP-42S \texttt{MATRIX SIMQ} flow:
 \item \mcmd{Mat X} returns the solution vector $\mathbf{x}$.
 \end{enumerate}
 
-\paragraph{Four-loop resistive circuit (\hpPET, p.~163).} A
-four-loop network with $V = 34\,\text{V}$ source and all eight
-resistors equal to $1\,\Omega$ gives the loop equations
+\paragraph{Four-mesh resistive ladder (\hpPET, p.~163).}
+The ladder in \autoref{fig:four-mesh-ladder} has source $V$ on the
+left. $I_1$ runs clockwise around $V$, $R_1$ and $R_2$; $I_2$ around
+$R_2$, $R_3$ and $R_4$; $I_3$ around $R_4$, $R_5$ and $R_6$; and
+$I_4$ around $R_6$, $R_7$ and $R_8$.
+
+\begin{figure}[ht]
+\centering
+\input{figures/4-loop-res-ckt.tex}
+\caption{Four-mesh resistive ladder. $I_1$ to $I_4$ are the clockwise
+mesh currents.}
+\label{fig:four-mesh-ladder}
+\end{figure}
+
+These are the equations of Kirchhoff's voltage law (KVL)
+for that ladder:
+\[
+\begin{pmatrix}
+R_1+R_2 & -R_2 & 0 & 0 \\
+-R_2 & R_2+R_3+R_4 & -R_4 & 0 \\
+0 & -R_4 & R_4+R_5+R_6 & -R_6 \\
+0 & 0 & -R_6 & R_6+R_7+R_8
+\end{pmatrix}
+\overrightarrow{\begin{pmatrix}I_1\\I_2\\I_3\\I_4\end{pmatrix}}
+=
+\overrightarrow{\begin{pmatrix}V\\0\\0\\0\end{pmatrix}}.
+\]
+With $V = 34\,\text{V}$ and every resistor equal to $1\,\Omega$,
 \[
 \begin{pmatrix}2 & -1 & 0 & 0\\ -1 & 3 & -1 & 0\\ 0 & -1 & 3 & -1\\ 0 & 0 & -1 & 3\end{pmatrix}
-\begin{pmatrix}I_1\\I_2\\I_3\\I_4\end{pmatrix}
-= \begin{pmatrix}34\\0\\0\\0\end{pmatrix}.
+\overrightarrow{\begin{pmatrix}I_1\\I_2\\I_3\\I_4\end{pmatrix}}
+= \overrightarrow{\begin{pmatrix}34\\0\\0\\0\end{pmatrix}}.
 \]
 
 \begin{example}
@@ -589,7 +614,7 @@ term turns the system complex. The C47/R47 difference: instead of
 the HP-42S \cmd{COMPLEX} toggle on a real matrix, you can build the
 matrix as type \emph{complex} directly: enter each element as a
 complex number during \mcmd{Mat A} editing, and \mcmd{Mat X} returns
-the four loop currents as complex values in one step.
+the four mesh currents as complex values in one step.
 
 \section{Using the solver with matrices}
 
