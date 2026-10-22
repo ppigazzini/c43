@@ -42,6 +42,7 @@
         or "../../../res/fonts/")}}
     \directlua{luaotfload.add_fallback("rfontmanMN",
       {"name:Latin Modern Sans:mode=node;",
+       "name:Latin Modern Math:mode=node;",
        "[\cglyphs@fontdir C47__StandardFont.ttf]:mode=node;"})}
     \directlua{luaotfload.add_fallback("rfontmanBN",
       {"name:Latin Modern Sans:mode=node;embolden=3;"})}
@@ -67,6 +68,7 @@
     \directlua{luaotfload.add_fallback("rfontkeyMN",
       {"[\cglyphs@fontdir C47__ManualFont.ttf]:mode=node;",
        "name:Latin Modern Sans:mode=node;",
+       "name:Latin Modern Math:mode=node;",
        "[\cglyphs@fontdir C47__StandardFont.ttf]:mode=node;"})}
     \directlua{luaotfload.add_fallback("rfontkeyBN",
       {"[\cglyphs@fontdir C47__ManualFont.ttf]:mode=node;",
@@ -93,6 +95,7 @@
     % picks it up, so a glyph with no \newunicodechar entry below still renders.
     \directlua{luaotfload.add_fallback("c47fb",
       {"[\cglyphs@fontdir C47__ManualFont.ttf]:mode=node;",
+       "name:Latin Modern Math:mode=node;",
        "[\cglyphs@fontdir C47__StandardFont.ttf]:mode=node;"})}
 \fi
 

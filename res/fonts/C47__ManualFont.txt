@@ -1,5 +1,8 @@
 C47__ManualFont change log:
 
+9. LM Math for small greek letters
+- removed small greek letters from CMMI10
+
 8. Doc(manual): Higher complex i and j
 - increased height of complex i and j (from CMMIB10)
 
