@@ -335,48 +335,15 @@ static void executeFunction(const char *data, int16_t item_);
 
 
 
-  #if defined(PC_BUILD)
-    void btnFnClicked(GtkWidget *notUsed, gpointer data) {
+    void btnFnClicked(void *unused, void *data) {
                     #if defined(VERBOSEKEYS)
                     printf(">>>>Z 0070 btnFnClicked data=|%s| data[0]=%d\n", (char*)data, ((char*)data)[0]);
                     #endif //VERBOSEKEYS
-      if(keyCalculatorBusy() || keyEventBehindWaitingKeys()) {   // the softkey goes to the key buffer, as a click does
-        keyPushClick(data, 1);
-        return;
-      }
       executeFunction(data, 0);
     }
-  #endif // PC_BUILD
-
-
-
-  #if defined(DMCP_BUILD)
-    void btnFnClicked(void *unused, void *data) {
-      executeFunction(data, 0);
-    }
-  #endif // DMCP_BUILD
-
-
-
-  #if defined(PC_BUILD)
-    void btnFnClickedP(GtkWidget *notUsed, gpointer data) { //JM Added this portion to be able to go to NOP on emulator
-      GdkEvent mouseButton;
-      mouseButton.button.button = 1;
-      mouseButton.type = 0;
-      btnFnPressed(notUsed, &mouseButton, data);
-    }
-
-    void btnFnClickedR(GtkWidget *notUsed, gpointer data) { //JM Added this portion to be able to go to NOP on emulator
-      GdkEvent mouseButton;
-      mouseButton.button.button = 1;
-      mouseButton.type = 0;
-      btnFnReleased(notUsed, &mouseButton, data);
-    }
-  #endif // PC_BUILD
 
 
     void execAutoRepeat(uint16_t key) {
-    #if defined(DMCP_BUILD)
       char charKey[6];
       bool_t f = shiftF;
       bool_t g = shiftG;
@@ -392,7 +359,6 @@ static void executeFunction(const char *data, int16_t item_);
       shiftG = g;
       refreshLcd();
       lcd_refresh_dma();
-    #endif // DMCP_BUILD
     }
 
 
@@ -585,26 +551,7 @@ static void executeFunction(const char *data, int16_t item_);
   bool_t releaseOverride = false;
   bool_t showScreenDismissed = false;               //this press closed a SHOW or WHO screen, which clears temporaryInformation before EXIT is handled
 
-  #if defined(PC_BUILD)
-    void btnFnPressed(GtkWidget *notUsed, GdkEvent *event, gpointer data) {
-      if(keyQueuedWhileBusy(*((char *)data) - '0' + 37, event, data)) {
-        return;
-      }
-      if(event->type == GDK_DOUBLE_BUTTON_PRESS || event->type == GDK_TRIPLE_BUTTON_PRESS) { // return unprocessed for double or triple click
-        return;
-      }
-      if(event->button.button == 2) { // Middle click
-        shiftF = true;
-        shiftG = false;
-      }
-      if(event->button.button == 3) { // Right click
-        shiftF = false;
-        shiftG = true;
-      }
-  #endif // PC_BUILD
-  #if defined(DMCP_BUILD)
     void btnFnPressed(void *data) {
-  #endif // DMCP_BUILD
 
                     #if defined(VERBOSEKEYS)
                       printf(">>>>Z 0010 btnFnPressed SET FN_key_pressed            ; data=|%s| data[0]=%d shiftF=%d shiftG=%d\n", (char*)data, ((char*)data)[0], shiftF, shiftG);
@@ -813,16 +760,7 @@ endReturnTrue:
   }
 
 
-  #if defined(PC_BUILD)
-    void btnFnReleased(GtkWidget *notUsed, GdkEvent *event, gpointer data) {
-      if(keyQueuedWhileBusy(0, event, data)) {
-        return;
-      }
-  #endif // PC_BUILD
-
-  #if defined(DMCP_BUILD)
     void btnFnReleased(void *data) {
-  #endif // DMCP_BUILD
 
     if(catalog) {
       resetAlphaSelectionBuffer();
@@ -1777,54 +1715,15 @@ endReturnTrue:
 
 
 
-  #if defined(PC_BUILD)
-    void btnClicked(GtkWidget *notUsed, gpointer data) {
-      GdkEvent mouseButton;
-      mouseButton.button.button = 1;
-      mouseButton.type = 0;
-
-      btnPressed(notUsed, &mouseButton, data);
-      btnReleased(notUsed, &mouseButton, data);
-  }
-  #endif // PC_BUILD
-
-  #if defined(DMCP_BUILD)
     void btnClicked(void *unused, void *data) {
       btnPressed(data);
       btnReleased(data);
     }
-  #endif // DMCP_BUILD
 
 bool_t nimWhenButtonPressed = false;                  //PHM eRPN 2021-07
 
 
-#if defined(PC_BUILD)
-  void btnClickedP(GtkWidget *w, gpointer data) {                          //JM PRESSED FOR KEYBOARD F REPEAT
-    GdkEvent mouseButton;
-    mouseButton.button.button = 1;
-    mouseButton.type = 0;
-    btnPressed(w, &mouseButton, data);
-  }
-
-  void btnClickedR(GtkWidget *w, gpointer data) {                          //JM PRESSED FOR KEYBOARD F REPEAT
-    GdkEvent mouseButton;
-    mouseButton.button.button = 1;
-    btnReleased(w, &mouseButton, data);
-  }
-#endif //PC_BUILD
-
-
-
-
-#if defined(PC_BUILD)
-    void btnPressed(GtkWidget *notUsed, GdkEvent *event, gpointer data) {
-      if(keyQueuedWhileBusy((*((char *)data) - '0')*10 + *(((char *)data) + 1) - '0' + 1, event, data)) {
-        return;
-      }
-#endif //PC_BUILD
-  #if defined(DMCP_BUILD)
     void btnPressed(void *data) {
-  #endif //DMCP_BUILD
       showScreenDismissed = (currentMenu() == -MNU_SHOW && !SHOWMODE);   //dismisses the WHO screen only; a real SHOW handled in processKeyAction.
       if(showScreenDismissed) {
         closeShowMenu();
@@ -1844,20 +1743,6 @@ bool_t nimWhenButtonPressed = false;                  //PHM eRPN 2021-07
 
       lastKeyCode = 0;
 
-      #if defined(PC_BUILD)
-        if(event->type == GDK_DOUBLE_BUTTON_PRESS || event->type == GDK_TRIPLE_BUTTON_PRESS) { // return unprocessed for double or triple click
-          return;
-        }
-        if(event->button.button == 2) { // Middle click
-          shiftF = true;
-          shiftG = false;
-        }
-        if(event->button.button == 3) { // Right click
-          shiftF = false;
-          shiftG = true;
-        }
-      #endif //PC_BUILD
-
       bool_t f = shiftF;
       bool_t g = shiftG;
       bool_t ff = lastshiftF;
@@ -1868,16 +1753,13 @@ bool_t nimWhenButtonPressed = false;                  //PHM eRPN 2021-07
       item = determineItem((char *)data);
       lastKeyItemDetermined = item;
 
-      #if defined(PC_BUILD)
                     #if defined(VERBOSEKEYS)
                       printf(">>>>Z 1001 btnPressed       data=|%s| data[0]=%u item=%d calcMode=%u\n", (char *)data, ((char *)data)[0], item, calcMode);
                     #endif // VERBOSEKEYS
-      #elif defined(DMCP_BUILD)
         if(calcMode == CM_PEM && (item == ITM_SST || item == ITM_BST)) {
           shiftF = f;
           shiftG = g;
         }
-      #endif //DMCP_BUILD
 
       char *funcParam = "";
 
@@ -1954,74 +1836,6 @@ bool_t nimWhenButtonPressed = false;                  //PHM eRPN 2021-07
     }
 
 
-#if defined(PC_BUILD)
-
-    char key[3] = {0, 0, 0};
-    static void convertXYToKey(int x, int y) {
-      int xMin, xMax, yMin, yMax;
-      key[0] = 0;
-      key[1] = 0;
-      key[2] = 0;
-
-      for(int i=0; i<43; i++) {
-        xMin = calcKeyboard[i].x;
-        yMin = calcKeyboard[i].y;
-        if(i == 10 && currentBezel == 2 && (tam.mode == TM_LABEL || tam.mode == TM_LBLONLY || (tam.mode == TM_SOLVE && ((tam.function != ITM_SOLVE && tam.function != ITM_F1DRV && tam.function != ITM_F2DRV) || calcMode != CM_PEM)) || (tam.mode == TM_KEY && tam.keyInputFinished))) {
-          xMax = xMin + calcKeyboard[10].width[3];
-          yMax = yMin + calcKeyboard[10].height[3];
-        }
-        else {
-          xMax = xMin + calcKeyboard[i].width[currentBezel];
-          yMax = yMin + calcKeyboard[i].height[currentBezel];
-        }
-
-        if(xMin <= x && x <= xMax   &&   yMin <= y && y <= yMax) {
-          if(i < 6) { // Function key
-            key[0] = '1' + i;
-          }
-          else {
-            key[0] = '0' + (i - 6)/10;
-            key[1] = '0' + (i - 6)%10;
-          }
-          break;
-        }
-      }
-    }
-
-    void frmCalcMouseButtonPressed(GtkWidget *notUsed, GdkEvent *event, gpointer data) {
-      if(key[0] == 0) { // The previous click must be released
-        convertXYToKey((int)event->button.x, (int)event->button.y);
-        if(key[0] == 0) {
-          return;
-        }
-
-        if(key[1] == 0) { // Soft function key
-          btnFnPressed(NULL, event, (gpointer)key);
-        }
-        else { // Not a soft function key
-          btnPressed(NULL, event, (gpointer)key);
-        }
-      }
-    }
-
-    void frmCalcMouseButtonReleased(GtkWidget *notUsed, GdkEvent *event, gpointer data) {
-      if(key[0] == 0) {
-        return;
-      }
-
-      if(key[1] == 0) { // Soft function key
-        btnFnReleased(NULL, event, (gpointer)key);
-      }
-      else { // Not a soft function key
-        btnReleased(NULL, event, (gpointer)key);
-      }
-
-      key[0] = 0;
-    }
-  #endif // PC_BUILD
-
-
-
   bool_t checkKeyShifts(const char *data) {
     const calcKey_t *key;
 
@@ -2040,19 +1854,13 @@ bool_t nimWhenButtonPressed = false;                  //PHM eRPN 2021-07
 
 
 
-  #if defined(PC_BUILD)
-    void btnReleased(GtkWidget *notUsed, GdkEvent *event, gpointer data) {
-      if(keyQueuedWhileBusy(0, event, data)) {
-        return;
-      }
+    void btnReleased(void *data) {
                     #if defined(PC_BUILD) && defined(MONITOR_CLRSCR)
                       printf(">>> btnReleased showFunctionNameItem=%i screenUpdatingMode=%d temporaryInformation=%u tam=%i getSystemFlag(FLAG_ALPHA)=%i\n", showFunctionNameItem, screenUpdatingMode, temporaryInformation, tam.mode, getSystemFlag(FLAG_ALPHA));
                     #endif // PC_BUILD &&MONITOR_CLRSCR
+                    #if defined(PC_BUILD)
                     jm_show_calc_state("##### keyboard.c: btnReleased begin: showFunctionNameItem");
-  #endif // PC_BUILD
-  #if defined(DMCP_BUILD)
-    void btnReleased(void *data) {
-  #endif // DMCP_BUILD
+                    #endif // PC_BUILD
       int keyCode = (*((char *)data) - '0')*10 + *(((char *)data) + 1) - '0';
 
       if(SHOWMODE && (lastItem == KEY_fg || lastItem == ITM_SHIFTf) && lastItem != SCREENDUMP) {
@@ -2171,12 +1979,6 @@ bool_t nimWhenButtonPressed = false;                  //PHM eRPN 2021-07
             //printf("AA2 allowShiftsToClearError=%u !checkShifts=%u screenUpdatingMode=%u temporaryInformation=%u\n",allowShiftsToClearError, !checkShifts((char *)data), screenUpdatingMode, temporaryInformation);
         }
         else {
-        #if defined(PC_BUILD)
-          if(item == ITM_RS || item == ITM_XEQ) {
-            key[0] = 0;
-          }
-        #endif // PC_BUILD
-
           if(item != ITM_NOP && tam.alpha && indexOfItems[item].func != addItemToBuffer && aimBuffer[0] == 0) {
             // We are in TAM mode so need to cancel first (equivalent to EXIT)
             if(item == ITM_EXIT1) {
@@ -2756,14 +2558,10 @@ RELEASE_END:
               }
             }
             else {
-              #if defined(DMCP_BUILD)
                   wait_for_key_release(0);
                   key_pop();
-              #endif //DMCP_BUILD
               addItemToBuffer(item);
-              #if defined(DMCP_BUILD)
                   key_push(0);
-              #endif //DMCP_BUILD
               keyActionProcessed = true;
             }
             break;
@@ -2829,11 +2627,7 @@ RELEASE_END:
                   showStep();
                   keyActionProcessed = true;
                   showFunctionNameItem = 0;
-                  #if defined(DMCP_BUILD)
                     lcd_refresh();
-                  #else // !DMCP_BUILD
-                    refreshLcd(NULL);
-                  #endif // DMCP_BUILD
                 }
 
                 break;
@@ -4563,11 +4357,7 @@ void fnKeyUp(uint16_t unusedButMandatoryParameter) {
             closeAim();
           }
           fnBst(NOPARAM);
-          #if defined(DMCP_BUILD)
             lcd_refresh();
-          #else // !DMCP_BUILD
-            refreshLcd(NULL);
-          #endif // DMCP_BUILD
         }
         if(currentMenu() == -MNU_PLOT_ASSESS){
           strcpy(plotStatMx, "STATS");
@@ -4781,11 +4571,7 @@ void fnKeyDown(uint16_t unusedButMandatoryParameter) {
             closeAim();
           }
           fnSst(NOPARAM);
-          #if defined(DMCP_BUILD)
             lcd_refresh();
-          #else // !DMCP_BUILD
-            refreshLcd(NULL);
-          #endif // DMCP_BUILD
         }
         if(currentMenu() == -MNU_PLOT_ASSESS){
           strcpy(plotStatMx, "STATS");

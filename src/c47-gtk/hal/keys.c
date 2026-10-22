@@ -3,248 +3,113 @@
 
 /**
  * \file hal/keys.c
- * The DMCP key buffer, sleep and delay for the simulator. GTK delivers a key event to btnPressed, btnReleased, btnFnPressed or btnFnReleased, and a PC
- * keyboard event to keyPressed or keyReleased. An event GTK dispatches from an iteration of the main loop the calculator code runs, while it is still
- * processing an earlier key, is pushed to the key buffer instead, which is where DMCP leaves a key that arrives during processing.
+ * The DMCP key buffer, sleep, delay and timers for the simulator. The calculator code runs in a thread of its own and GTK in the main thread, as the
+ * firmware and the keyboard interrupt do on the calculator: the GTK thread pushes a key to the buffer as it arrives, and the calculator thread pops it
+ * in the main loop or in a long operation, and waits in sys_sleep for a key, a timer or the minute wake.
  */
 
 #include "c47.h"
 #include "c47-gtk.h"
 
-#define GUI_KEY_BUFFER_SIZE 64
+#define KEY_BUFFER_SIZE  64
+#define HOST_EVENT_SLOTS 100
+#define SYS_TIMERS       4
+
+typedef enum {
+  hostPcKeyPress,
+  hostPcKeyRelease,
+  hostShiftF,
+  hostShiftG,
+  hostQuit
+} hostEventKind_t;
 
 typedef struct {
-  int8_t  key;       // 1 to 43 a press, 0 a release, -1 a PC keyboard event, which has no key code
-  int8_t  index;     // 0 to 36 for a key, 0 to 5 for a softkey
-  bool_t  softkey;
-  uint8_t button;    // mouse button, 2 and 3 select the f and g shifts in btnPressed and btnFnPressed
-  bool_t  press;     // a PC keyboard event: a press or a release of keyval, with the modifier state
-  guint   keyval;
-  guint   state;
-} guiKey_t;
+  hostEventKind_t kind;
+  guint           keyval;
+  guint           state;
+} hostEvent_t;
 
-static guiKey_t guiKeys[GUI_KEY_BUFFER_SIZE];
-static uint8_t  guiKeyCount       = 0;
-static int8_t   lastPushedIndex   = 0;
-static bool_t   lastPushedSoftkey = false;
-static bool_t   pushedKeyDown     = false;
-static guint    dispatchSourceId  = 0;
-static gint     dispatchingDepth  = -1;
-static gint     scriptDelivery    = 0;
-static guint    sysTimerId[4]     = {0, 0, 0, 0};
-static char     keyStrings[37][3];
-static char     softkeyStrings[6][2];
-uint32_t        calc_state        = 0;
+static GMutex      keyMutex;                     // guards the buffer, the host events, the key state and the timers
+static GCond       keyCond;                      // signalled on every push
+static int         keyBuffer[KEY_BUFFER_SIZE];
+static int         keyCount        = 0;
+static hostEvent_t hostEvents[HOST_EVENT_SLOTS];
+static int         nextHostEvent   = 0;
+static bool_t      pushedKeyDown   = false;      // a press was pushed and its release not yet
+static bool_t      keysFromGui     = false;      // the main loop runs and the GTK thread pushes the keys; otherwise a script pushes them itself
+static bool_t      quitPending     = false;      // the window was closed, and the main loop has not yet switched the calculator off
+static gint64      timerDeadline[SYS_TIMERS];    // monotonic time in µs, 0 while the timer does not run
+static gint64      lastMinute      = 0;          // the real time minute of the last minute wake
+static int         insertAt        = -1;         // while key_pop translates a host event: where the keys it gives go in the buffer
+static GThread    *insertThread    = NULL;
+uint32_t           calc_state      = 0;
 
 
-// GTK dispatches an event from the main loop at depth gtk_main_level(), or one level deeper while a script delivers its own key. Deeper still, the event
-// comes from an iteration the calculator code runs while it is processing.
-static bool_t calculatorBusy(void) {
-  return g_main_depth() > (gint)gtk_main_level() + scriptDelivery;
+void keyFromGui(bool_t fromGui) {
+  g_mutex_lock(&keyMutex);
+  keysFromGui = fromGui;
+  g_mutex_unlock(&keyMutex);
 }
 
 
-bool_t keyCalculatorBusy(void) {
-  return calculatorBusy();
-}
-
-
-// An event that arrives while keys still wait in the buffer goes behind them, so that the keys are processed in the order they arrived. The key the
-// dispatch hands over is not one of these: it comes at the depth the dispatch runs at.
-bool_t keyEventBehindWaitingKeys(void) {
-  return guiKeyCount > 0 && g_main_depth() != dispatchingDepth;
-}
-
-
-void keyScriptDeliveryBegin(void) {
-  scriptDelivery++;
-}
-
-
-void keyScriptDeliveryEnd(void) {
-  scriptDelivery--;
-}
-
-
-// The events GTK has waiting are dispatched before the buffer is tested, so a key reaches the buffer while the calculator code runs, as DMCP's keyboard
-// interrupt puts it there. A long computation tests the buffer at every step, and one dispatch each 10 ms keeps that test cheap.
-static void dispatchPendingEvents(void) {
-  static gint64 lastDispatch = 0;
-  const gint64  now          = g_get_monotonic_time();
-  if(now - lastDispatch < 10000) {
+static void pushLocked(int key) {
+  if(keyCount == KEY_BUFFER_SIZE) {             // a full buffer drops the key, as DMCP does
     return;
   }
-  lastDispatch = now;
-  while(!ui_is_active && g_main_context_pending(NULL)) {
-    g_main_context_iteration(NULL, FALSE);
-  }
-}
-
-
-static gboolean setFlag(gpointer flag) {
-  *(bool_t *)flag = true;
-  return G_SOURCE_REMOVE;
-}
-
-
-static void removeGuiKey(uint8_t position) {
-  memmove(&guiKeys[position], &guiKeys[position + 1], (guiKeyCount - position - 1) * sizeof(guiKey_t));
-  guiKeyCount--;
-}
-
-
-// The first entry with a key code, a press or a release: the part of the buffer DMCP has. A PC keyboard event stays for the dispatch.
-static int firstKeyCode(void) {
-  for(int i = 0; i < guiKeyCount; i++) {
-    if(guiKeys[i].key >= 0) {
-      return i;
-    }
-  }
-  return -1;
-}
-
-
-static void dispatchGuiKey(const guiKey_t *guiKey) {
-  if(guiKey->key < 0) {
-    GdkEventKey keyEvent;
-    memset(&keyEvent, 0, sizeof(keyEvent));
-    keyEvent.type   = (guiKey->press ? GDK_KEY_PRESS : GDK_KEY_RELEASE);
-    keyEvent.keyval = guiKey->keyval;
-    keyEvent.state  = guiKey->state;
-    if(guiKey->press) {
-      keyPressed(NULL, &keyEvent, NULL);
-    }
-    else {
-      keyReleased(NULL, &keyEvent, NULL);
-    }
-    return;
-  }
-
-  GdkEvent event;
-  memset(&event, 0, sizeof(event));
-  event.button.type   = (guiKey->key > 0 ? GDK_BUTTON_PRESS : GDK_BUTTON_RELEASE);
-  event.button.button = guiKey->button;
-
-  if(guiKey->softkey) {
-    snprintf(softkeyStrings[guiKey->index], sizeof(softkeyStrings[0]), "%c", '1' + guiKey->index);
-    if(guiKey->key > 0) {
-      btnFnPressed(NULL, &event, softkeyStrings[guiKey->index]);
-    }
-    else {
-      btnFnReleased(NULL, &event, softkeyStrings[guiKey->index]);
-    }
+  if(insertAt >= 0 && g_thread_self() == insertThread) {
+    memmove(&keyBuffer[insertAt + 1], &keyBuffer[insertAt], (keyCount - insertAt) * sizeof(int));
+    keyBuffer[insertAt++] = key;
   }
   else {
-    snprintf(keyStrings[guiKey->index], sizeof(keyStrings[0]), "%02d", guiKey->index);
-    if(guiKey->key > 0) {
-      btnPressed(NULL, &event, keyStrings[guiKey->index]);
-    }
-    else {
-      btnReleased(NULL, &event, keyStrings[guiKey->index]);
-    }
+    keyBuffer[keyCount] = key;
   }
+  keyCount++;
+  g_cond_broadcast(&keyCond);
 }
 
 
-// Processes the buffer in the order the keys arrived, as the DMCP main loop does with its buffer.
-static void drainGuiKeys(void) {
-  const gint outerDepth = dispatchingDepth;
-  dispatchingDepth = g_main_depth();
-  while(guiKeyCount > 0) {
-    const guiKey_t guiKey = guiKeys[0];
-    removeGuiKey(0);
-    dispatchGuiKey(&guiKey);
-  }
-  dispatchingDepth = outerDepth;
+static void pushHostLocked(hostEventKind_t kind, guint keyval, guint state) {
+  hostEvents[nextHostEvent].kind   = kind;
+  hostEvents[nextHostEvent].keyval = keyval;
+  hostEvents[nextHostEvent].state  = state;
+  pushLocked(KEY_HOST_EVENT_FIRST + nextHostEvent);
+  nextHostEvent = (nextHostEvent + 1) % HOST_EVENT_SLOTS;
 }
 
 
-// Processes the keys left in the buffer once the calculator is idle.
-static gboolean dispatchQueuedKeys(gpointer unusedData) {
-  if(calculatorBusy()) {
-    return G_SOURCE_CONTINUE;
+static int popLocked(void) {
+  if(keyCount == 0) {
+    return -1;
   }
-  drainGuiKeys();
-  dispatchSourceId = 0;
-  return G_SOURCE_REMOVE;
+  const int key = keyBuffer[0];
+  memmove(&keyBuffer[0], &keyBuffer[1], (keyCount - 1) * sizeof(int));
+  keyCount--;
+  return key;
 }
 
 
-void keyDispatchNow(void) {
-  if(calculatorBusy()) {
-    return;
-  }
-  if(dispatchSourceId != 0) {
-    g_source_remove(dispatchSourceId);
-    dispatchSourceId = 0;
-  }
-  drainGuiKeys();
-}
-
-
-static bool_t pushEntry(const guiKey_t *guiKey) {
-  if(guiKeyCount == GUI_KEY_BUFFER_SIZE) {
-    return false;
-  }
-  guiKeys[guiKeyCount++] = *guiKey;
-  if(dispatchSourceId == 0) {
-    dispatchSourceId = g_timeout_add(10, dispatchQueuedKeys, NULL);
-  }
-  return true;
-}
-
-
-static bool_t pushGuiKey(int key, int index, bool_t softkey, uint8_t button) {
-  guiKey_t guiKey;
-  memset(&guiKey, 0, sizeof(guiKey));
-  guiKey.key     = key;
-  guiKey.index   = index;
-  guiKey.softkey = softkey;
-  guiKey.button  = button;
-  if(!pushEntry(&guiKey)) {
-    return false;
-  }
-  if(key > 0) {
-    lastPushedIndex   = index;
-    lastPushedSoftkey = softkey;
-  }
-  return true;
+bool_t keyIsHostEvent(int key) {
+  return key >= KEY_HOST_EVENT_FIRST && key < KEY_HOST_EVENT_FIRST + HOST_EVENT_SLOTS;
 }
 
 
 // "00" to "36" is a key and "1" to "6" a softkey, the strings btnPressed and btnFnPressed take
-static int keyIndex(const char *data, bool_t *softkey) {
-  *softkey = (data[1] == 0);
-  return *softkey ? data[0] - '1' : (data[0] - '0') * 10 + data[1] - '0';
-}
-
-
-bool_t keyQueuedWhileBusy(int key, const GdkEvent *event, const char *data) {
-  if(key == 0) {
-    pushedKeyDown = false;
-  }
-  if(!calculatorBusy() && !keyEventBehindWaitingKeys()) {
-    return false;
-  }
-  if(event->type == GDK_DOUBLE_BUTTON_PRESS || event->type == GDK_TRIPLE_BUTTON_PRESS) {   // GTK repeats the press of a double or triple click
-    return true;
-  }
-
-  bool_t    softkey;
-  const int index = keyIndex(data, &softkey);
-  if(pushGuiKey(key, index, softkey, event->button.button) && key > 0) {
-    pushedKeyDown = true;
-  }
-  return true;
+static int keyCodeOf(const char *data) {
+  return data[1] == 0 ? data[0] - '1' + 38 : (data[0] - '0') * 10 + data[1] - '0' + 1;
 }
 
 
 void keyPushKey(const char *data, bool_t press, uint8_t button) {
-  bool_t    softkey;
-  const int index = keyIndex(data, &softkey);
-  if(pushGuiKey(press ? (softkey ? index + 38 : index + 1) : 0, index, softkey, button)) {
-    pushedKeyDown = press;
+  g_mutex_lock(&keyMutex);
+  if(press && button == 2) {
+    pushHostLocked(hostShiftF, 0, 0);
   }
+  else if(press && button == 3) {
+    pushHostLocked(hostShiftG, 0, 0);
+  }
+  pushLocked(press ? keyCodeOf(data) : 0);
+  pushedKeyDown = press;
+  g_mutex_unlock(&keyMutex);
 }
 
 
@@ -255,85 +120,237 @@ void keyPushClick(const char *data, uint8_t button) {
 
 
 void keyPushPcEvent(const GdkEventKey *event, bool_t press) {
-  guiKey_t guiKey;
-  memset(&guiKey, 0, sizeof(guiKey));
-  guiKey.key    = -1;
-  guiKey.press  = press;
-  guiKey.keyval = event->keyval;
-  guiKey.state  = event->state;
-  pushEntry(&guiKey);
+  g_mutex_lock(&keyMutex);
+  pushHostLocked(press ? hostPcKeyPress : hostPcKeyRelease, event->keyval, event->state);
+  g_mutex_unlock(&keyMutex);
+}
+
+
+void keyPushQuit(void) {
+  g_mutex_lock(&keyMutex);
+  quitPending = true;
+  pushHostLocked(hostQuit, 0, 0);
+  g_mutex_unlock(&keyMutex);
+}
+
+
+static hostEvent_t hostEventOf(int key) {
+  g_mutex_lock(&keyMutex);
+  const hostEvent_t event = hostEvents[key - KEY_HOST_EVENT_FIRST];
+  g_mutex_unlock(&keyMutex);
+  return event;
+}
+
+
+// The keys a host event maps to, for the code that pops it while the calculator is busy, go in its place at the head of the buffer. A PC key in
+// text entry waits whole in the ring buffer for the main loop instead. A quit gives an EXIT, which stops the operation, and the main loop takes the quit
+// from quitPending once it pops keys again.
+static void translateHostEvent(int key) {
+  const hostEvent_t event = hostEventOf(key);
+  GdkEventKey       keyEvent;
+
+  switch(event.kind) {
+    case hostShiftF:
+    case hostShiftG: {
+      return;
+    }
+    case hostQuit: {
+      g_mutex_lock(&keyMutex);
+      insertAt = 0;
+      insertThread = g_thread_self();
+      pushLocked(33);
+      pushLocked(0);
+      insertAt = -1;
+      g_mutex_unlock(&keyMutex);
+      return;
+    }
+    default: {
+      if(pcKeyInTextEntry()) {
+        inKeyBuffer(key);
+        return;
+      }
+      memset(&keyEvent, 0, sizeof(keyEvent));
+      keyEvent.keyval = event.keyval;
+      keyEvent.state  = event.state;
+      g_mutex_lock(&keyMutex);
+      insertAt = 0;
+      insertThread = g_thread_self();
+      g_mutex_unlock(&keyMutex);
+      pcKeyHandle(&keyEvent, event.kind == hostPcKeyPress, true);
+      g_mutex_lock(&keyMutex);
+      insertAt = -1;
+      g_mutex_unlock(&keyMutex);
+    }
+  }
+}
+
+
+void keyDispatchHostEvent(int key) {
+  const hostEvent_t event = hostEventOf(key);
+  GdkEventKey       keyEvent;
+
+  switch(event.kind) {
+    case hostShiftF: {
+      shiftF = true;
+      shiftG = false;
+      break;
+    }
+    case hostShiftG: {
+      shiftF = false;
+      shiftG = true;
+      break;
+    }
+    case hostQuit: {
+      g_mutex_lock(&keyMutex);
+      quitPending = false;
+      g_mutex_unlock(&keyMutex);
+      fnOff(NOPARAM);
+      break;
+    }
+    default: {
+      memset(&keyEvent, 0, sizeof(keyEvent));
+      keyEvent.keyval = event.keyval;
+      keyEvent.state  = event.state;
+      pcKeyHandle(&keyEvent, event.kind == hostPcKeyPress, false);
+    }
+  }
 }
 
 
 int key_empty(void) {
-  dispatchPendingEvents();
-  return firstKeyCode() < 0;
+  g_mutex_lock(&keyMutex);
+  const bool_t empty = (keyCount == 0);
+  g_mutex_unlock(&keyMutex);
+  return empty;
 }
 
 
 int key_push(int k1) {
-  if(k1 == 0) {
-    return pushGuiKey(0, lastPushedIndex, lastPushedSoftkey, 1);
-  }
-  if(k1 >= 38) {
-    return pushGuiKey(k1, k1 - 38, true, 1);
-  }
-  return pushGuiKey(k1, k1 - 1, false, 1);
+  g_mutex_lock(&keyMutex);
+  pushLocked(k1);
+  pushedKeyDown = (k1 > 0);
+  g_mutex_unlock(&keyMutex);
+  return 1;
 }
 
 
 int key_tail(void) {
-  const int position = firstKeyCode();
-  return position < 0 ? -1 : guiKeys[position].key;
-}
-
-
-int key_pop(void) {
-  dispatchPendingEvents();
-  const int position = firstKeyCode();
-  if(position < 0) {
-    return -1;
-  }
-  const int key = guiKeys[position].key;
-  removeGuiKey(position);
+  g_mutex_lock(&keyMutex);
+  const int key = (keyCount == 0 ? -1 : keyBuffer[0]);
+  g_mutex_unlock(&keyMutex);
   return key;
 }
 
 
-void key_pop_all(void) {
-  uint8_t kept = 0;
-  for(uint8_t i = 0; i < guiKeyCount; i++) {
-    if(guiKeys[i].key < 0) {
-      guiKeys[kept++] = guiKeys[i];
-    }
+// A quit that an operation took as an EXIT comes back here with a slot of its own, so that the ring buffer's refusal of a repeated byte cannot drop it
+int keyPopForMainLoop(void) {
+  g_mutex_lock(&keyMutex);
+  if(keyCount == 0 && quitPending) {
+    pushHostLocked(hostQuit, 0, 0);
   }
-  guiKeyCount = kept;
+  const int key = popLocked();
+  g_mutex_unlock(&keyMutex);
+  return key;
+}
+
+
+int key_pop(void) {
+  for(;;) {
+    const int key = keyPopForMainLoop();
+    if(!keyIsHostEvent(key)) {
+      return key;
+    }
+    translateHostEvent(key);
+  }
+}
+
+
+void key_pop_all(void) {
+  g_mutex_lock(&keyMutex);
+  keyCount = 0;
+  g_mutex_unlock(&keyMutex);
+}
+
+
+void keyDispatchNow(void) {
+  uint8_t key;
+
+  for(;;) {
+    keyBuffer_pop();
+    if(outKeyBuffer(&key) != BUFFER_SUCCESS) {
+      return;
+    }
+    processKeyCode(key);
+  }
 }
 
 
 void wait_for_key_release(int tout) {
-  bool_t timedOut = false;
-  guint  timeoutId = (tout > 0 ? g_timeout_add((guint)tout, setFlag, &timedOut) : 0);
-  while(pushedKeyDown && !timedOut) {
-    g_main_context_iteration(NULL, TRUE);
+  g_mutex_lock(&keyMutex);
+  const gint64 deadline = (tout > 0 ? g_get_monotonic_time() + (gint64)tout * 1000 : 0);
+  while(keysFromGui && pushedKeyDown) {         // a script pushes the release itself, after the press is processed
+    if(deadline == 0) {
+      g_cond_wait(&keyCond, &keyMutex);
+    }
+    else if(!g_cond_wait_until(&keyCond, &keyMutex, deadline)) {
+      break;
+    }
   }
-  if(timeoutId != 0 && !timedOut) {
-    g_source_remove(timeoutId);
-  }
+  g_mutex_unlock(&keyMutex);
+}
+
+
+static gint64 realMinute(void) {
+  return g_get_real_time() / G_USEC_PER_SEC / 60;
 }
 
 
 void sys_sleep(void) {
-  g_main_context_iteration(NULL, TRUE);
+  g_mutex_lock(&keyMutex);
+  if(keyCount == 0 && !quitPending) {
+    const gint64 now = g_get_monotonic_time();
+    gint64 until = 0;
+    for(int i = 0; i < SYS_TIMERS; i++) {
+      if(timerDeadline[i] != 0 && (until == 0 || timerDeadline[i] < until)) {
+        until = timerDeadline[i];
+      }
+    }
+    if(ST(STAT_CLK_WKUP_ENABLE)) {
+      const gint64 toNextMinute = (realMinute() + 1) * 60 * G_USEC_PER_SEC - g_get_real_time();
+      if(until == 0 || now + toNextMinute < until) {
+        until = now + toNextMinute;
+      }
+    }
+    if(until == 0) {
+      g_cond_wait(&keyCond, &keyMutex);
+    }
+    else if(until > now) {
+      g_cond_wait_until(&keyCond, &keyMutex, until);
+    }
+  }
+
+  const gint64 now = g_get_monotonic_time();
+  for(int i = 0; i < SYS_TIMERS; i++) {
+    if(timerDeadline[i] != 0 && timerDeadline[i] <= now) {
+      timerDeadline[i] = 0;
+    }
+  }
+  g_mutex_unlock(&keyMutex);
+
+  if(ST(STAT_CLK_WKUP_ENABLE)) {
+    const gint64 minute = realMinute();
+    if(minute != lastMinute) {
+      if(lastMinute != 0) {
+        SET_ST(STAT_CLK_WKUP_FLAG);
+      }
+      lastMinute = minute;
+    }
+  }
 }
 
 
 void sys_delay(uint32_t ms_delay) {
-  bool_t elapsed = false;
-  g_timeout_add(ms_delay, setFlag, &elapsed);
-  while(!elapsed) {
-    g_main_context_iteration(NULL, TRUE);
-  }
+  g_usleep((gulong)ms_delay * 1000);
 }
 
 
@@ -342,27 +359,34 @@ uint32_t sys_current_ms(void) {
 }
 
 
-static gboolean sysTimerExpired(gpointer timerIx) {
-  sysTimerId[GPOINTER_TO_INT(timerIx)] = 0;
-  return G_SOURCE_REMOVE;
-}
-
-
 void sys_timer_start(int timer_ix, uint32_t ms_value) {
-  if(timer_ix < 0 || timer_ix >= (int)(sizeof(sysTimerId) / sizeof(sysTimerId[0]))) {
+  if(timer_ix < 0 || timer_ix >= SYS_TIMERS) {
     return;
   }
-  sys_timer_disable(timer_ix);
-  sysTimerId[timer_ix] = g_timeout_add(ms_value, sysTimerExpired, GINT_TO_POINTER(timer_ix));   // its expiry ends the sys_sleep in progress
+  g_mutex_lock(&keyMutex);
+  timerDeadline[timer_ix] = g_get_monotonic_time() + (gint64)ms_value * 1000;
+  g_mutex_unlock(&keyMutex);
 }
 
 
 void sys_timer_disable(int timer_ix) {
-  if(timer_ix < 0 || timer_ix >= (int)(sizeof(sysTimerId) / sizeof(sysTimerId[0]))) {
+  if(timer_ix < 0 || timer_ix >= SYS_TIMERS) {
     return;
   }
-  if(sysTimerId[timer_ix] != 0) {
-    g_source_remove(sysTimerId[timer_ix]);
-    sysTimerId[timer_ix] = 0;
-  }
+  g_mutex_lock(&keyMutex);
+  timerDeadline[timer_ix] = 0;
+  g_mutex_unlock(&keyMutex);
+}
+
+
+void reset_auto_off(void) {
+}
+
+
+int get_vbat(void) {
+  return 3100;
+}
+
+
+void rtc_wakeup_delay(void) {
 }

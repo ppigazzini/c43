@@ -14,11 +14,7 @@ void fnInput(uint16_t regist) {
     currentInputVariable = regist;
     fnRecall(regist);
     refreshScreen(10);
-    #if defined(DMCP_BUILD)
       lcd_refresh();
-    #else // !DMCP_BUILD
-      refreshLcd(NULL);
-    #endif // DMCP_BUILD
     #if defined(OPTION_IR_PRINTING)
       printInputPrompt(ITM_INPUT, regist);
     #endif //OPTION_IR_PRINTING
@@ -246,11 +242,7 @@ void fnPause(uint16_t dur) {
     if(programRunStop != PGM_RUNNING) {
       screenUpdatingMode &= ~SCRUPD_MANUAL_STATUSBAR;
       refreshScreen(13);
-      #if defined(DMCP_BUILD)
         lcd_refresh();
-      #else // !DMCP_BUILD
-        refreshLcd(NULL);
-      #endif // DMCP_BUILD
         }
 }
 

@@ -844,12 +844,7 @@ void resetKeytimers(void) {
 
   //*************----------*************------- FN KEY PRESSED -------***************-----------------
   void btnFnPressed_StateMachine
-    #if defined(PC_BUILD)                                                           //JM LONGPRESS FN
-      (GtkWidget *unused, gpointer data)
-    #endif // PC_BUILD
-    #if defined(DMCP_BUILD)
-      (void *unused, void *data)
-    #endif // DMCP_BUILD
+      (void *unused, void *data)                                                           //JM LONGPRESS FN
     {
 
     bool_t exexute_double_g;
@@ -985,12 +980,7 @@ void resetKeytimers(void) {
 
   //*************----------*************------- FN KEY RELEASED -------***************-----------------
   void btnFnReleased_StateMachine
-    #if defined(PC_BUILD)                                                             //JM LONGPRESS FN
-      (GtkWidget *unused, gpointer data)
-    #endif // PC_BUILD
-    #if defined(DMCP_BUILD)
-      (void *unused, void *data)
-    #endif // DMCP_BUILD
+      (void *unused, void *data)                                                             //JM LONGPRESS FN
     {
     //#if defined(INLINE_TEST)
     //  if(testEnabled) {
@@ -1199,7 +1189,7 @@ uint16_t numlockReplacements(uint16_t id, int16_t item, bool_t NL, bool_t FSHIFT
     do {
       tmpKey = -1;
       if(!fullKeyBuffer()) {
-        tmpKey = key_pop();
+        tmpKey = keyPopForMainLoop();
         #if CALCMODEL == USER_R47
           tmpKey = convertKeyCode(tmpKey);
         #endif

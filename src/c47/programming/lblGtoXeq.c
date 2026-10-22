@@ -225,11 +225,7 @@ void fnReturn(uint16_t skip) {
     currentInputVariable = INVALID_VARIABLE;
     screenUpdatingMode = SCRUPD_AUTO; // &= ~SCRUPD_MANUAL_STATUSBAR;
     refreshScreen(3);
-    #if defined(DMCP_BUILD)
       lcd_refresh();
-    #else // !DMCP_BUILD
-      refreshLcd(NULL);
-    #endif // DMCP_BUILD
   }
 
   /* A subroutine is running */
@@ -966,21 +962,19 @@ int16_t executeOneStep(uint8_t *step) {
 void runProgram(bool_t singleStep, uint16_t menuLabel) {
   bool_t nestedEngine = (programRunStop == PGM_RUNNING);
   uint16_t startingSubLevel = (nestedEngine && menuLabel == INVALID_VARIABLE) ? currentSubroutineLevel : 0;
-  #if defined(DMCP_BUILD) && CLEAR_KEYS_ON_PGM_START
+  #if (CLEAR_KEYS_ON_PGM_START == 1)
     if(!nestedEngine && !singleStep) {   // top-level run start: drop stale keys so the per-step keys buffers start clean
       key_pop_all();
       clearKeyBuffer();
     }
-  #endif
+  #endif // (CLEAR_KEYS_ON_PGM_START == 1)
   lastErrorCode = ERROR_NONE;
   hourGlassIconEnabled = true;
   programRunStop = PGM_RUNNING;
-  #if defined(DMCP_BUILD)
-    // a top level run start is a fresh load step, so the first dispatches sample undelayed; solver and grapher evaluations re-enter per evaluation and keep the schedule
-    if(!nestedEngine && !singleStep && !getSystemFlag(FLAG_INTING) && !getSystemFlag(FLAG_SOLVING) && !graphAccActive) {
-      resetVbatSampleSchedule();
-    }
-  #endif // DMCP_BUILD
+  // a top level run start is a fresh load step, so the first dispatches sample undelayed; solver and grapher evaluations re-enter per evaluation and keep the schedule
+  if(!nestedEngine && !singleStep && !getSystemFlag(FLAG_INTING) && !getSystemFlag(FLAG_SOLVING) && !graphAccActive) {
+    resetVbatSampleSchedule();
+  }
 
   if(!getSystemFlag(FLAG_INTING) && !getSystemFlag(FLAG_SOLVING) && !graphAccActive) {
     screenUpdatingMode = SCRUPD_AUTO;

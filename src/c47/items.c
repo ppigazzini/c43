@@ -344,9 +344,6 @@ bool_t isFunctionOldParam16(uint16_t func) {
         screenUpdatingMode &= ~SCRUPD_MANUAL_STATUSBAR;
         showHideHourGlass();
       }
-      #if defined(PC_BUILD)
-        force_refresh(timed); //Added this to enable 0.5 second refresh and break during running
-      #endif //PC_BUILD
     }
 
 
@@ -614,9 +611,6 @@ bool_t isFunctionOldParam16(uint16_t func) {
     if(programRunStop != PGM_RUNNING) {
       updateMatrixHeightCache();
       cachedDynamicMenu = 0;
-      #if defined(PC_BUILD)
-        refreshLcd(NULL);
-      #endif // PC_BUILD
     }
 
     #if defined(PC_BUILD)

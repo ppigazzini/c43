@@ -83,9 +83,7 @@ static void systemFlagAction(uint16_t systemFlag, flagAction_t action) {
   // Check clearStatusBarFlags       //these flags need to clear the statusbar and start SB again
   for(uint_fast16_t i = 0; i < nbrOfElements(clearStatusBarFlags); i++) {
     if(systemFlag == clearStatusBarFlags[i]) {
-      #if defined(DMCP_BUILD)
-        reallyClearStatusBar(201);
-      #endif
+      reallyClearStatusBar(201);
       fnRefreshState();
       screenUpdatingMode &= ~SCRUPD_MANUAL_STATUSBAR;
       goto doInteractionFlags;

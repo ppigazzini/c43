@@ -57,18 +57,16 @@ enum {
 // =====================================================================
 
 /**
- * Wait until calculator program execution has fully returned control.
- *
- * DSL contract: xeq must not return while the execution engine is still
- * running (or internally paused as part of run-state handling).
+ * What the main loop does after a key: a calculator that OFF switched off, or that left for the system, saves its state, as the simulator does when it
+ * closes, and the screen is pushed.
  */
-static void waitForEngineReturn(void) {
-  while(programRunStop == PGM_RUNNING || programRunStop == PGM_PAUSED) {
-    g_main_context_iteration(g_main_context_default(), TRUE);
+static void dslEndOfCommand(void) {
+  if(ST(STAT_PGM_END) || backToDMCP) {
+    CLR_ST(STAT_PGM_END);
+    backToDMCP = false;
+    saveCalc();
   }
-
-  // Drain remaining UI work queued by the final refresh path.
-  refresh_gui();
+  lcd_refresh();
 }
 
 /**
@@ -176,6 +174,7 @@ static int runCatalogItem(Jim_Interp *interp, int16_t index, int argArgc, Jim_Ob
     fflush(stdout);
     reallyRunFunction(index, item.param);
     dslRenderPendingPlot();
+    dslEndOfCommand();
     return JIM_OK;
   }
 
@@ -194,6 +193,7 @@ static int runCatalogItem(Jim_Interp *interp, int16_t index, int argArgc, Jim_Ob
   fflush(stdout);
   reallyRunFunction(index, param);
   dslRenderPendingPlot();
+  dslEndOfCommand();
   return JIM_OK;
 }
 
@@ -864,8 +864,8 @@ static int xeqCmd(Jim_Interp *interp, int argc, Jim_Obj *const *argv) {
 
   dynamicMenuItem = -1;  // clear stale dynamic menu context
   reallyRunFunction(ITM_XEQ, (uint16_t)label);
-  waitForEngineReturn();
   dslRenderPendingPlot();
+  dslEndOfCommand();
   return JIM_OK;
 }
 
@@ -881,7 +881,8 @@ static int injectScriptKey(Jim_Interp *interp, const char *keyCode, uint32_t key
 }
 
 /**
- * The timer callbacks c47-gtk.c installs. A script runs before that and leaves every callback pointer unset, and a key press starts and fires timers.
+ * The timer callbacks mainLoop() installs. A script runs without the main loop and leaves every callback pointer unset, and a key press starts and fires
+ * timers.
  */
 static void configureKeyTimers(void) {
   static bool_t timersConfigured = false;
@@ -896,9 +897,21 @@ static void configureKeyTimers(void) {
   fnTimerConfig(TO_FN_EXEC, execFnTimeout, 0);
   fnTimerConfig(TO_3S_CTFF, shiftCutoff, TO_3S_CTFF);
   fnTimerConfig(TO_CL_DROP, fnTimerDummy1, TO_CL_DROP);
+  fnTimerConfig(TO_AUTO_REPEAT, execAutoRepeat, 0);
   fnTimerConfig(TO_TIMER_APP, execTimerApp, 0);
   fnTimerConfig(TO_ASM_ACTIVE, refreshFn, TO_ASM_ACTIVE);
+  fnTimerConfig(TO_KB_ACTV, fnTimerEndOfActivity, TO_KB_ACTV);
   timersConfigured = true;
+}
+
+/**
+ * A press of a calculator key and its release, each processed before the next comes, as a key pressed and let go on the calculator.
+ */
+static void clickKey(const char *data) {
+  keyPushKey(data, true, 1);
+  keyDispatchNow();
+  keyPushKey(data, false, 1);
+  keyDispatchNow();
 }
 
 /**
@@ -911,8 +924,7 @@ static int pressShift(Jim_Interp *interp, bool_t g) {
   for(int i = 0; i < 37; i++) {
     if(keys[i].primary == (g ? ITM_SHIFTg : ITM_SHIFTf)) {
       snprintf(data, sizeof(data), "%02d", i);
-      keyPushClick(data, 1);
-      keyDispatchNow();
+      clickKey(data);
       return JIM_OK;
     }
     if(keys[i].primary == KEY_fg) {
@@ -924,11 +936,10 @@ static int pressShift(Jim_Interp *interp, bool_t g) {
     return JIM_ERR;
   }
   snprintf(data, sizeof(data), "%02d", fgKey);
-  keyPushClick(data, 1);
+  clickKey(data);
   if(g) {
-    keyPushClick(data, 1);
+    clickKey(data);
   }
-  keyDispatchNow();
   return JIM_OK;
 }
 
@@ -940,8 +951,7 @@ static int pressShift(Jim_Interp *interp, bool_t g) {
 static int pressOne(Jim_Interp *interp, const char *keyCode) {
   configureKeyTimers();
   if(keyCode[0] == 'F' && keyCode[1] >= '1' && keyCode[1] <= '6' && keyCode[2] == '\0') {
-    keyPushClick(keyCode + 1, 1);
-    keyDispatchNow();
+    clickKey(keyCode + 1);
     fnTimerExec(TO_FN_EXEC);              // the single press waits for a second one; it runs now, as the next key makes it run
     return JIM_OK;
   }
@@ -960,8 +970,7 @@ static int pressOne(Jim_Interp *interp, const char *keyCode) {
       Jim_SetResultFormatted(interp, "press: '%s' is out of range (physical keys are 00..36)", keyCode);
       return JIM_ERR;
     }
-    keyPushClick(keyId, 1);
-    keyDispatchNow();
+    clickKey(keyId);
     return JIM_OK;
   }
 
@@ -1109,6 +1118,7 @@ static int pressCmd(Jim_Interp *interp, int argc, Jim_Obj *const *argv) {
     }
   }
 
+  dslEndOfCommand();
   return JIM_OK;
 }
 
@@ -1116,8 +1126,8 @@ static int snapAnyCmd(int argc, Jim_Obj *const *argv, void (*capture)(uint16_t))
 
 /**
  * hold <keycode> <ms> [<basename>] - Hold a key down for <ms> milliseconds, then release it. Only "@k NN" and F1..F6 are held; the shifts and the ASCII
- * injections have no separate press and release. The GTK main loop is what services the timers in a GUI run, so the wait below calls
- * refreshTimer() itself every 5 ms, which is the same period c47-gtk.c uses. This is what makes the long press ladder reachable headless.
+ * injections have no separate press and release. The main loop is what services the timers in a GUI run, so the wait below calls
+ * refreshTimer() itself every 5 ms. This is what makes the long press ladder reachable headless.
  * A basename captures the screen while the key is still down, which is the only way to read the command preview a long press paints.
  */
 static int holdCmd(Jim_Interp *interp, int argc, Jim_Obj *const *argv) {
@@ -1148,9 +1158,10 @@ static int holdCmd(Jim_Interp *interp, int argc, Jim_Obj *const *argv) {
 
   for(long elapsed = 0; elapsed < ms; elapsed += 5) {
     usleep(5000);
-    refreshTimer(NULL);
-    if(elapsed % SCREEN_REFRESH_PERIOD == 0) {          // the second GTK timeout of a GUI run, which is what expires the command preview
-      refreshLcd(NULL);
+    refreshTimer();
+    if(elapsed % SCREEN_REFRESH_PERIOD == 0) {          // the main loop refreshes the screen each SCREEN_REFRESH_PERIOD, which is what expires the command preview
+      refreshLcd();
+      lcd_refresh();
     }
   }
 
@@ -1165,6 +1176,7 @@ static int holdCmd(Jim_Interp *interp, int argc, Jim_Obj *const *argv) {
     fnTimerExec(TO_FN_EXEC);              // a release below the first stage leaves the single press waiting for a second one; it runs now
   }
 
+  dslEndOfCommand();
   return JIM_OK;
 }
 

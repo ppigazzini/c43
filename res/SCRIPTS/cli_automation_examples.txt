@@ -226,7 +226,7 @@ so TAM and softmenu decode need press. Matrix editor, cursor to 2;2:
   hold takes a third word, a capture name, the same optional name snap takes, and it captures while the key is still down, not after the release.
   Only a capture taken during the press shows which stage the key is on, because the release repaints that line:
   ./t47 --reset --snapskiprefresh -e 'nim 0.5; hold "@k 09" 3000 nopcap'   nopcap.bmp has NOP on the T line, the stage a run out lands on
-  A headless run returns before c47-gtk.c configures the timer callbacks, which leaves the array with pointers that were never set, and the first timeout
+  A script never runs the main loop, which configures the timer callbacks, and that leaves the array with pointers that were never set, and the first timeout
   would end the run. press and hold install the same list the GUI installs before they press, so no script needs to do it.
 
   A name taking a TAM argument is not scriptable at all: m.editn answers "'M.EDITN' not scriptable". Reach it with press.

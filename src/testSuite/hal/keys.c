@@ -48,22 +48,25 @@ void sys_timer_start(int timer_ix, uint32_t ms_value) {
 void sys_timer_disable(int timer_ix) {
 }
 
-bool_t keyQueuedWhileBusy(int key, const GdkEvent *event, const char *data) {
+void reset_auto_off(void) {
+}
+
+int get_vbat(void) {
+  return 3100;
+}
+
+void rtc_wakeup_delay(void) {
+}
+
+int keyPopForMainLoop(void) {
+  return -1;
+}
+
+bool_t keyIsHostEvent(int key) {
   return false;
 }
 
-void keyScriptDeliveryBegin(void) {
-}
-
-void keyScriptDeliveryEnd(void) {
-}
-
-bool_t keyCalculatorBusy(void) {
-  return false;
-}
-
-bool_t keyEventBehindWaitingKeys(void) {
-  return false;
+void keyDispatchHostEvent(int key) {
 }
 
 void keyPushKey(const char *data, bool_t press, uint8_t button) {

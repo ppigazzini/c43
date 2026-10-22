@@ -4454,6 +4454,7 @@ void fnMenuDump(uint16_t menu, uint16_t item, uint16_t newFilenameformat, const 
   showSoftmenu(softmenu[menu].menuItem);
   softmenuStack[0].firstItem += item;
   showSoftmenuCurrentPart();
+  lcd_refresh();                        // the capture is taken from the pushed screen
 
   FILE *bmp;
   char bmpFileName[1024];

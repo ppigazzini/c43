@@ -98,18 +98,16 @@ static int16_t _keyCodeFromGdkKey(uint32_t gdkKey);
 
 
 
-  static gint destroyCalc(GtkWidget* w, GdkEventAny* e, gpointer data) {
-    fnStopTimerApp();
-    #if defined(PC_BUILD)
-      if(!scriptingActive) {
-    #endif
-      saveCalc();
-    #if defined(PC_BUILD)
-      }
-    #endif
-    gtk_main_quit();
-
-    return 0;
+  // Closing the window switches the calculator off: the main loop takes the request, and the simulator saves and closes when the main loop ends. A
+  // script run saves nothing, and a second close leaves at once.
+  static gboolean deleteCalc(GtkWidget *w, GdkEvent *e, gpointer data) {
+    static bool_t quitPushed = false;
+    if(scriptingActive || quitPushed) {
+      exit(0);
+    }
+    quitPushed = true;
+    keyPushQuit();
+    return TRUE;
   }
 
 
@@ -125,14 +123,23 @@ static int16_t _keyCodeFromGdkKey(uint32_t gdkKey);
     return FALSE;
   }
 
-  gboolean scriptInjectGtkKey(uint32_t keyval) {
+  typedef struct {
+    uint32_t keyval;
+    gboolean injected;
+  } scriptKey_t;
+
+  // Puts a press and a release of keyval to the window, on the GTK thread, and has GTK deliver them: keyPressed and keyReleased push them to the key buffer
+  static void injectGtkKey(void *keyPointer) {
+    scriptKey_t *scriptKey = keyPointer;
+    const uint32_t keyval = scriptKey->keyval;
+    scriptKey->injected = FALSE;
     if(frmCalc == NULL || !gtk_widget_get_realized(frmCalc)) {
-      return FALSE;
+      return;
     }
 
     GdkWindow *window = gtk_widget_get_window(frmCalc);
     if(window == NULL) {
-      return FALSE;
+      return;
     }
 
     if(!gtk_widget_has_focus(frmCalc)) {
@@ -151,7 +158,7 @@ static int16_t _keyCodeFromGdkKey(uint32_t gdkKey);
       if(release != NULL) {
         gdk_event_free(release);
       }
-      return FALSE;
+      return;
     }
 
     GdkEventKey *pressKey = &press->key;
@@ -187,13 +194,18 @@ static int16_t _keyCodeFromGdkKey(uint32_t gdkKey);
     gdk_event_free(press);
     gdk_event_free(release);
 
-    keyScriptDeliveryBegin();
     while(gtk_events_pending()) {
       gtk_main_iteration();
     }
-    keyScriptDeliveryEnd();
-    keyDispatchNow();                     // an event GTK delivered while the key was processed waits in the key buffer; the script is the main loop that empties it
-    return TRUE;
+    scriptKey->injected = TRUE;
+  }
+
+
+  gboolean scriptInjectGtkKey(uint32_t keyval) {
+    scriptKey_t scriptKey = {keyval, FALSE};
+    guiRunSync(injectGtkKey, &scriptKey);
+    keyDispatchNow();                     // the script is the main loop that empties the key buffer
+    return scriptKey.injected;
   }
 
 
@@ -339,9 +351,48 @@ static int16_t _keyCodeFromGdkKey(uint32_t gdkKey);
 
 
   // Text entry, where a key event that arrives while the calculator is busy waits whole in the key buffer until the calculator is idle
-  static bool_t pcKeyInTextEntry(void) {
+  bool_t pcKeyInTextEntry(void) {
     return calcMode == CM_AIM || calcMode == CM_EIM || calcMode == CM_NIM || calcMode == CM_MIM || calcMode == CM_PEM || tam.mode || tam.alpha || catalog
            || getSystemFlag(FLAG_ALPHA);
+  }
+
+
+  // A click, a press or a release the PC keyboard handler gives. While the calculator is busy it goes to the key buffer, where the code that runs takes it.
+  static void pcKeyClicked(void *unused, void *data) {
+    if(pcKeyBusy) {
+      keyPushClick(data, 1);
+    }
+    else {
+      btnClicked(unused, data);
+    }
+  }
+
+  static void pcKeyFnClicked(void *unused, void *data) {
+    if(pcKeyBusy) {
+      keyPushClick(data, 1);
+    }
+    else {
+      btnFnClicked(unused, data);
+    }
+  }
+
+  // A press alone and a release alone of a softkey, for a PC key that keeps the softkey down while the PC key is down
+  static void btnFnClickedP(void *unused, void *data) {
+    if(pcKeyBusy) {
+      keyPushKey(data, true, 1);
+    }
+    else {
+      btnFnPressed(data);
+    }
+  }
+
+  static void btnFnClickedR(void *unused, void *data) {
+    if(pcKeyBusy) {
+      keyPushKey(data, false, 1);
+    }
+    else {
+      btnFnReleased(data);
+    }
   }
 
 
@@ -449,7 +500,7 @@ static int16_t _keyCodeFromGdkKey(uint32_t gdkKey);
             shiftF = false;
             shiftG = true;
           }
-          btnClicked(w, keyForBtnClicked);
+          pcKeyClicked(w, keyForBtnClicked);
           screenUpdatingMode = SCRUPD_AUTO;
           refreshScreen(2);
           return true;
@@ -535,7 +586,7 @@ static int16_t _keyCodeFromGdkKey(uint32_t gdkKey);
           #if defined(VERBOSEKEYS)
             printf("                       Handle key clicks: key:%i: btnClicked %s\n",keyCode, keyForBtnClicked);
           #endif //VERBOSEKEYS
-          btnFnClicked(w, keyForBtnClicked);
+          pcKeyFnClicked(w, keyForBtnClicked);
           screenUpdatingMode = SCRUPD_AUTO;
           refreshScreen(5);
           return true;
@@ -717,18 +768,18 @@ Jacos Mac, Control works
           event_command_shift = 0;
           if(SHIFT_State != 0) {     //f-shift activated on the release of the shift key, to allow for standard PC shifted chars
 
-                 if(checkNormal( 0, KEY_fg))     btnClicked(w, "00");
-            else if(checkNormal(10, KEY_fg))     btnClicked(w, "10");
-            else if(checkNormal(11, KEY_fg))     btnClicked(w, "11");
-            else if(checkNormal( 0, ITM_SHIFTf)) btnClicked(w, "00");
-            else if(checkNormal(10, ITM_SHIFTf)) btnClicked(w, "10");
-            else if(checkNormal(11, ITM_SHIFTf)) btnClicked(w, "11");
+                 if(checkNormal( 0, KEY_fg))     pcKeyClicked(w, "00");
+            else if(checkNormal(10, KEY_fg))     pcKeyClicked(w, "10");
+            else if(checkNormal(11, KEY_fg))     pcKeyClicked(w, "11");
+            else if(checkNormal( 0, ITM_SHIFTf)) pcKeyClicked(w, "00");
+            else if(checkNormal(10, ITM_SHIFTf)) pcKeyClicked(w, "10");
+            else if(checkNormal(11, ITM_SHIFTf)) pcKeyClicked(w, "11");
 
-            else if(((getSystemFlag(FLAG_USER) ? kbd_usr[10].primary : kbd_std[10].primary)) == ITM_SHIFTf) btnClicked(w, "10");
-            else if(((getSystemFlag(FLAG_USER) ? kbd_usr[ 0].primary : kbd_std[ 0].primary)) == KEY_fg    ) btnClicked(w, "00");
-            else if(((getSystemFlag(FLAG_USER) ? kbd_usr[10].primary : kbd_std[10].primary)) == KEY_fg    ) btnClicked(w, "10");
-            else if(((getSystemFlag(FLAG_USER) ? kbd_usr[11].primary : kbd_std[11].primary)) == KEY_fg    ) btnClicked(w, "11");
-            else if(((getSystemFlag(FLAG_USER) ? kbd_usr[27].primary : kbd_std[27].primary)) == KEY_fg    ) btnClicked(w, "27");
+            else if(((getSystemFlag(FLAG_USER) ? kbd_usr[10].primary : kbd_std[10].primary)) == ITM_SHIFTf) pcKeyClicked(w, "10");
+            else if(((getSystemFlag(FLAG_USER) ? kbd_usr[ 0].primary : kbd_std[ 0].primary)) == KEY_fg    ) pcKeyClicked(w, "00");
+            else if(((getSystemFlag(FLAG_USER) ? kbd_usr[10].primary : kbd_std[10].primary)) == KEY_fg    ) pcKeyClicked(w, "10");
+            else if(((getSystemFlag(FLAG_USER) ? kbd_usr[11].primary : kbd_std[11].primary)) == KEY_fg    ) pcKeyClicked(w, "11");
+            else if(((getSystemFlag(FLAG_USER) ? kbd_usr[27].primary : kbd_std[27].primary)) == KEY_fg    ) pcKeyClicked(w, "27");
             else if(!pcKeyBusy) {
               shiftF = !shiftF;
               shiftG = false;
@@ -742,14 +793,14 @@ Jacos Mac, Control works
       case GDK_KEY_Control_L: // Left Ctrl
       case GDK_KEY_Control_R: // right Ctrl
           if(CTRL_State != 0) {
-                 if(checkNormal( 0, KEY_fg))     btnClicked(w, "00");
-            else if(checkNormal(10, KEY_fg))     btnClicked(w, "10");
-            else if(checkNormal(11, KEY_fg))     btnClicked(w, "11");
-            else if(checkNormal( 0, ITM_SHIFTg)) btnClicked(w, "00");
-            else if(checkNormal(10, ITM_SHIFTg)) btnClicked(w, "10");
-            else if(checkNormal(11, ITM_SHIFTg)) btnClicked(w, "11");
+                 if(checkNormal( 0, KEY_fg))     pcKeyClicked(w, "00");
+            else if(checkNormal(10, KEY_fg))     pcKeyClicked(w, "10");
+            else if(checkNormal(11, KEY_fg))     pcKeyClicked(w, "11");
+            else if(checkNormal( 0, ITM_SHIFTg)) pcKeyClicked(w, "00");
+            else if(checkNormal(10, ITM_SHIFTg)) pcKeyClicked(w, "10");
+            else if(checkNormal(11, ITM_SHIFTg)) pcKeyClicked(w, "11");
 
-            else if((getSystemFlag(FLAG_USER) ? kbd_usr[11].primary : kbd_std[11].primary) == ITM_SHIFTg) btnClicked(w, "11");
+            else if((getSystemFlag(FLAG_USER) ? kbd_usr[11].primary : kbd_std[11].primary) == ITM_SHIFTg) pcKeyClicked(w, "11");
             else if(!pcKeyBusy) {
               shiftF = false;
               shiftG = !shiftG;
@@ -834,30 +885,21 @@ returnKeyReleasedFalse:
   }
 
 
-  // While the calculator is busy, a PC key event in text entry waits whole in the key buffer, and elsewhere the keys it clicks the way CM_NORMAL clicks
-  // them go there. An event behind keys still waiting goes behind them.
+  static gboolean keyPressedNow(GtkWidget *w, GdkEventKey *event, gpointer data);
+  static gboolean keyReleasedNow(GtkWidget *w, GdkEventKey *event, gpointer data);
+
+
+  // A PC key event goes to the key buffer as a host event. The main loop processes it with pcKeyHandle(), and code that pops it while the calculator is
+  // busy takes the calculator keys it maps to in CM_NORMAL.
   gboolean keyReleased(GtkWidget *w, GdkEventKey *event, gpointer data) {
-    const bool_t busy = keyCalculatorBusy();
-    if((busy && pcKeyInTextEntry()) || (!busy && keyEventBehindWaitingKeys())) {
-      keyPushPcEvent(event, false);
-      return FALSE;
-    }
-    if(busy) {
-      pcKeyBusy = true;
-      keyReleasedNow(w, event, data);
-      pcKeyBusy = false;
-      return FALSE;
-    }
-    return keyReleasedNow(w, event, data);
+    keyPushPcEvent(event, false);
+    return FALSE;
   }
 
 
   static gboolean keyPressedNow(GtkWidget *w, GdkEventKey *event, gpointer data) {
     if((event->state & GDK_CONTROL_MASK) && (event->keyval == GDK_KEY_p || event->keyval == GDK_KEY_P)) {
-      // Ctrl+P is taken from the event state, not from CTRL_State: the print-out window takes the focus, so a Control press often goes to it and CTRL_State stays 0
-      CTRL_State = 0;
-      printf("key pressed: CTRL+p Print-out window\n");
-      printerWindowToggle();
+      CTRL_State = 0;                   // keyPressed has toggled the print-out window
       return TRUE;
     }
     event_keyval = event->keyval + CTRL_State;
@@ -926,21 +968,21 @@ returnKeyReleasedFalse:
     if(!((calcMode == CM_AIM || calcMode == CM_EIM || tam.mode || (calcMode == CM_PEM && getSystemFlag(FLAG_ALPHA)) || tam.alpha))) {
       switch(event_key_strip_capslock) {
         case GDK_KEY_f: //f
-               if(checkNormal( 0, ITM_SHIFTf)) btnClicked(w, "00");
-          else if(checkNormal(10, ITM_SHIFTf)) btnClicked(w, "10");
-          else if(checkNormal(11, ITM_SHIFTf)) btnClicked(w, "11");
-          else if(((getSystemFlag(FLAG_USER) ? kbd_usr[10].primary : kbd_std[10].primary) == ITM_SHIFTf )) btnClicked(w, "10");
-          else if(((getSystemFlag(FLAG_USER) ? kbd_usr[11].primary : kbd_std[11].primary) == ITM_SHIFTf )) btnClicked(w, "11");
-          else if(((getSystemFlag(FLAG_USER) ? kbd_usr[10].primary : kbd_std[10].primary) == KEY_fg     )) btnClicked(w, "10");
-          else if(((getSystemFlag(FLAG_USER) ? kbd_usr[11].primary : kbd_std[11].primary) == KEY_fg     )) btnClicked(w, "11");
-          else if(((getSystemFlag(FLAG_USER) ? kbd_usr[27].primary : kbd_std[27].primary) == KEY_fg     )) btnClicked(w, "27");
+               if(checkNormal( 0, ITM_SHIFTf)) pcKeyClicked(w, "00");
+          else if(checkNormal(10, ITM_SHIFTf)) pcKeyClicked(w, "10");
+          else if(checkNormal(11, ITM_SHIFTf)) pcKeyClicked(w, "11");
+          else if(((getSystemFlag(FLAG_USER) ? kbd_usr[10].primary : kbd_std[10].primary) == ITM_SHIFTf )) pcKeyClicked(w, "10");
+          else if(((getSystemFlag(FLAG_USER) ? kbd_usr[11].primary : kbd_std[11].primary) == ITM_SHIFTf )) pcKeyClicked(w, "11");
+          else if(((getSystemFlag(FLAG_USER) ? kbd_usr[10].primary : kbd_std[10].primary) == KEY_fg     )) pcKeyClicked(w, "10");
+          else if(((getSystemFlag(FLAG_USER) ? kbd_usr[11].primary : kbd_std[11].primary) == KEY_fg     )) pcKeyClicked(w, "11");
+          else if(((getSystemFlag(FLAG_USER) ? kbd_usr[27].primary : kbd_std[27].primary) == KEY_fg     )) pcKeyClicked(w, "27");
           break;
         case GDK_KEY_g: //g
-               if(checkNormal( 0, ITM_SHIFTg)) btnClicked(w, "00");
-          else if(checkNormal(10, ITM_SHIFTg)) btnClicked(w, "10");
-          else if(checkNormal(11, ITM_SHIFTg)) btnClicked(w, "11");
-          else if(((getSystemFlag(FLAG_USER) ? kbd_usr[11].primary : kbd_std[11].primary) == ITM_SHIFTg )) btnClicked(w, "11");
-          else if(((getSystemFlag(FLAG_USER) ? kbd_usr[10].primary : kbd_std[10].primary) == ITM_SHIFTg )) btnClicked(w, "10");
+               if(checkNormal( 0, ITM_SHIFTg)) pcKeyClicked(w, "00");
+          else if(checkNormal(10, ITM_SHIFTg)) pcKeyClicked(w, "10");
+          else if(checkNormal(11, ITM_SHIFTg)) pcKeyClicked(w, "11");
+          else if(((getSystemFlag(FLAG_USER) ? kbd_usr[11].primary : kbd_std[11].primary) == ITM_SHIFTg )) pcKeyClicked(w, "11");
+          else if(((getSystemFlag(FLAG_USER) ? kbd_usr[10].primary : kbd_std[10].primary) == ITM_SHIFTg )) pcKeyClicked(w, "10");
           else if(!pcKeyBusy) {
             shiftF = false;
             shiftG = !shiftG;
@@ -1038,7 +1080,7 @@ else if(     (CTRL_State != 65536 || allowAltGrKey)
     case GDK_KEY_backslash:
     case GDK_KEY_z:
       if(SHOWMODE){// || currentMenu() == -MNU_TIMERF) {
-        btnClicked(w, "35");  //R/S
+        pcKeyClicked(w, "35");  //R/S
         goto returnKeyPressedFalse;
       }
       break;
@@ -1364,7 +1406,7 @@ if(   (CTRL_State != 65536 || allowAltGrKey)
       screenUpdatingMode = SCRUPD_AUTO;
       refreshStatusBar();
       refreshScreen(8);
-      refreshLcd(NULL);
+      lcd_refresh();
       resetShiftState();
       alphaCase = alphaCase_MEM;
       goto returnKeyPressedFalse;
@@ -1374,7 +1416,7 @@ if(   (CTRL_State != 65536 || allowAltGrKey)
       alphaCase = alphaCase_MEM;
       refreshStatusBar();
       refreshScreen(8);
-      refreshLcd(NULL);
+      lcd_refresh();
       resetShiftState();
       goto returnKeyPressedFalse;
     }
@@ -1481,26 +1523,26 @@ continueWithOldDetections:
         //ROW 0
         case GDK_KEY_Up:                                               //JM     // CursorUp //JM
           if(AlphaArrowsOffAndUpDn) {
-            btnClicked(w, isR47FAM ? "22" : "17");   //Up
+            pcKeyClicked(w, isR47FAM ? "22" : "17");   //Up
           }
           else if(calcMode == CM_EIM) {
-            btnClicked(w, isR47FAM ? "22" : "17");   //Up
+            pcKeyClicked(w, isR47FAM ? "22" : "17");   //Up
           }
           else {
             if(!tam.mode) {
-              btnFnClicked(w, "1");  //F1
+              pcKeyFnClicked(w, "1");  //F1
             }
           }
           break;
         case GDK_KEY_Down:                                               //JM     // CursorDown //JM
           if(AlphaArrowsOffAndUpDn) {
-            btnClicked(w, isR47FAM ? "27" : "22");   //Up
+            pcKeyClicked(w, isR47FAM ? "27" : "22");   //Up
           }
           else if(calcMode == CM_EIM) {
-            btnClicked(w, isR47FAM ? "27" : "22");   //Dn
+            pcKeyClicked(w, isR47FAM ? "27" : "22");   //Dn
           }
           else {
-            btnFnClicked(w, "2");  //F2
+            pcKeyFnClicked(w, "2");  //F2
           }
           break;
         case GDK_KEY_Left:                                               //JM     // CursorLt BST //JM Left
@@ -1516,11 +1558,11 @@ continueWithOldDetections:
 //          else
           {
             #if defined(ALTERNATE_ALPHA_F1)
-              btnFnClicked(w, "1");  //F5
+              pcKeyFnClicked(w, "1");  //F5
             #elif defined(ALTERNATE_ALPHA_F5)
-              btnFnClicked(w, "5");  //F5
+              pcKeyFnClicked(w, "5");  //F5
             #else
-              btnFnClicked(w, "5");  //F5
+              pcKeyFnClicked(w, "5");  //F5
             #endif //ALTERNATE_ALPHA_F1
           }
           break;
@@ -1536,7 +1578,7 @@ continueWithOldDetections:
   //        }
   //        else
           {
-            btnFnClicked(w, "6");  //F6
+            pcKeyFnClicked(w, "6");  //F6
           }
           break;
 
@@ -1553,7 +1595,7 @@ continueWithOldDetections:
             #if defined(VERBOSEKEYS)
               printf("key FNpressed: F1\n");
             #endif
-            btnFnClicked(w, "1");
+            pcKeyFnClicked(w, "1");
           }
           break;
         case GDK_KEY_F2: // F2
@@ -1567,7 +1609,7 @@ continueWithOldDetections:
             #if defined(VERBOSEKEYS)
               printf("key FNpressed: F2\n");
             #endif
-            btnFnClicked(w, "2");
+            pcKeyFnClicked(w, "2");
           }
           break;
         case GDK_KEY_F3: // F3
@@ -1581,7 +1623,7 @@ continueWithOldDetections:
             #if defined(VERBOSEKEYS)
               printf("key FNpressed: F3\n");
             #endif
-            btnFnClicked(w, "3");
+            pcKeyFnClicked(w, "3");
           }
           break;
         case GDK_KEY_F4: // F4
@@ -1595,7 +1637,7 @@ continueWithOldDetections:
             #if defined(VERBOSEKEYS)
               printf("key FNpressed: F4\n");
             #endif
-            btnFnClicked(w, "4");
+            pcKeyFnClicked(w, "4");
           }
           break;
         case GDK_KEY_F5: // F5
@@ -1609,7 +1651,7 @@ continueWithOldDetections:
             #if defined(VERBOSEKEYS)
               printf("key FNpressed: F5\n");
             #endif
-            btnFnClicked(w, "5");
+            pcKeyFnClicked(w, "5");
           }
           break;
         case GDK_KEY_F6: // F6
@@ -1623,7 +1665,7 @@ continueWithOldDetections:
             #if defined(VERBOSEKEYS)
               printf("key FNpressed: F6\n");
             #endif
-            btnFnClicked(w, "6");
+            pcKeyFnClicked(w, "6");
           }
           break;
 
@@ -1725,25 +1767,25 @@ continueWithOldDetections:
         //ROW 4
         case GDK_KEY_KP_Enter:                                               //JM    // Enter
         case GDK_KEY_Return:                                                 //JM    // Enter
-          btnClicked(w, "12");
+          pcKeyClicked(w, "12");
           break;
         case GDK_KEY_BackSpace: // Backspace
-          btnClicked(w, "16");
+          pcKeyClicked(w, "16");
           break;
         case GDK_KEY_KP_Delete:
         case GDK_KEY_Delete: // Delete
           fnT_ARROW(ITM_T_RIGHT_ARROW);
-          btnClicked(w, "16");
+          pcKeyClicked(w, "16");
           break;
 
         //ROW 5
         case GDK_KEY_Home:                                               //JM     // HOME  //JM
-          btnClicked(w, "17");
+          pcKeyClicked(w, "17");
           break;
 
         //ROW 6
         case GDK_KEY_End:                                               //JM     // END  //JM
-          btnClicked(w, "22");
+          pcKeyClicked(w, "22");
           break;
 
         //JM  NUMERALS FOR ALPHAMODE - TAKE OVER ALPHA KEYBOARD
@@ -1818,7 +1860,7 @@ continueWithOldDetections:
           break;
 
         case 65307:              // Esc EXIT      //JM                   //JM     //**************-- OTHER DIRECT ALPHA MODE KEYBOARD KEYS  --***************//
-          btnClicked(w, "32");
+          pcKeyClicked(w, "32");
           break;
 
         default: ;
@@ -1833,18 +1875,18 @@ continueWithOldDetections:
 
         case GDK_KEY_question: // Question mark is blank key
           if(calcModel == USER_R47fg_bk && (calcMode == CM_NORMAL || calcMode == CM_NIM)) {
-            btnClicked(w, "11");
+            pcKeyClicked(w, "11");
           }
           else if(calcModel == USER_R47bk_fg && (calcMode == CM_NORMAL || calcMode == CM_NIM)) {
-            btnClicked(w, "10");
+            pcKeyClicked(w, "10");
           }
           break;
 
         case GDK_KEY_Left:                                               //JM     // CursorLt  //JM Left
-          btnFnClicked(w, "5");  //F5
+          pcKeyFnClicked(w, "5");  //F5
           break;
         case GDK_KEY_Right:                                               //JM     // CursorRt  //JM Right
-          btnFnClicked(w, "6");  //F6
+          pcKeyFnClicked(w, "6");  //F6
           break;
 
         //ROW 1
@@ -1902,136 +1944,136 @@ continueWithOldDetections:
         case GDK_KEY_KP_Enter: // Enter
         case 65293: // Enter
           //printf("key pressed: ENTER\n");
-          btnClicked(w, "12");
+          pcKeyClicked(w, "12");
           break;
 
         //dr    case 65289: // Tab
         case 119: // w //dr
           //printf("key pressed: w x<>y\n"); //dr
-          btnClicked(w, "13");
+          pcKeyClicked(w, "13");
           break;
 
         case 110: // n //dr
           //printf("key pressed: n +/-\n"); //dr
-          btnClicked(w, "14");
+          pcKeyClicked(w, "14");
           break;
 
         //dr    case 69:  // E
         case 101: // e //dr
         //printf("key pressed: e EXP\n"); //dr
-          btnClicked(w, "15");
+          pcKeyClicked(w, "15");
           break;
 
         case GDK_KEY_BackSpace: // Backspace
           //printf("key pressed: Backspace\n");
-          btnClicked(w, "16");
+          pcKeyClicked(w, "16");
           break;
 
         //ROW 5
         case GDK_KEY_Up: // CursorUp //JM
                                 //JM
           //printf("key pressed: <Up>\n"); //dr
-          btnClicked(w, isR47FAM ? "22" : "17");
+          pcKeyClicked(w, isR47FAM ? "22" : "17");
           break;
 
         case 55:    // 7
         case 65463: // 7
           //printf("key pressed: 7\n");
-          btnClicked(w, "18");
+          pcKeyClicked(w, "18");
           break;
 
         case 56:    // 8
         case 65464: // 8
           //printf("key pressed: 8\n");
-          btnClicked(w, "19");
+          pcKeyClicked(w, "19");
           break;
 
         case 57:    // 9
         case 65465: // 9
           //printf("key pressed: 9\n");
-          btnClicked(w, "20");
+          pcKeyClicked(w, "20");
           break;
 
         case 47:    // / //JM
         case 65455: // / //JM
           //printf("key pressed: divide\n"); //dr
-          btnClicked(w, "21");
+          pcKeyClicked(w, "21");
           break;
 
         //ROW 6
         case GDK_KEY_Down: // CursorDown //JM
                                   //JM
           //printf("key pressed: <Down>\n"); //dr
-          btnClicked(w, isR47FAM ? "27" : "22");
+          pcKeyClicked(w, isR47FAM ? "27" : "22");
           break;
 
         case 52:    // 4
         case 65460: // 4
           //printf("key pressed: 4\n");
-          btnClicked(w, "23");
+          pcKeyClicked(w, "23");
           break;
 
         case 53:    // 5
         case 65461: // 5
           //printf("key pressed: 5\n");
-          btnClicked(w, "24");
+          pcKeyClicked(w, "24");
           break;
 
         case 54:    // 6
         case 65462: // 6
           //printf("key pressed: 6\n");
-          btnClicked(w, "25");
+          pcKeyClicked(w, "25");
           break;
 
         case 42:    // * //JM
         case 65450: // * //JM
           //printf("key pressed: multiply\n"); //dr
-          btnClicked(w, "26");
+          pcKeyClicked(w, "26");
           break;
 
         //ROW 7
         case 49:    // 1
         case 65457: // 1
           //printf("key pressed: 1\n");
-          btnClicked(w, "28");
+          pcKeyClicked(w, "28");
           break;
 
         case 50:    // 2
         case 65458: // 2
           //printf("key pressed: 2\n");
-          btnClicked(w, "29");
+          pcKeyClicked(w, "29");
           break;
 
         case 51:    // 3
         case 65459: // 3
           //printf("key pressed: 3\n");
-          btnClicked(w, "30");
+          pcKeyClicked(w, "30");
           break;
 
         case 45:    // - //JM
         case 65453: // - //JM
           //printf("key pressed: subtract\n"); //dr
-          btnClicked(w, "31");
+          pcKeyClicked(w, "31");
           break;
 
         //ROW 8
         case 65307: // Esc //JM
                           //JM
           //printf("key pressed: EXIT\n"); //dr
-          btnClicked(w, "32");
+          pcKeyClicked(w, "32");
           break;
 
         case 48:    // 0
         case 65456: // 0
           //printf("key pressed: 0\n");
-          btnClicked(w, "33");
+          pcKeyClicked(w, "33");
           break;
 
         case 44:    // ,
         case 46:    // .
         case 65454: // .
           //printf("key pressed: .\n");
-          btnClicked(w, "34");
+          pcKeyClicked(w, "34");
           break;
 
 //taken over        case 92: // \                                //JM R/S changed to \ as on Mac CTRL is something else.
@@ -2043,7 +2085,7 @@ continueWithOldDetections:
         case 43:    // + //JM
         case 65451: // + //JM
           //printf("key pressed: add\n"); //dr
-          btnClicked(w, "36");
+          pcKeyClicked(w, "36");
           break;
 
         /*//JM- Reinstated
@@ -2070,20 +2112,28 @@ returnKeyPressedFalse:
   }
 
 
-  // The press twin of keyReleased.
+  // The press twin of keyReleased. Ctrl+P is a window of the simulator only, and is shown or hidden here on the GTK thread.
   gboolean keyPressed(GtkWidget *w, GdkEventKey *event, gpointer data) {
-    const bool_t busy = keyCalculatorBusy();
-    if((busy && pcKeyInTextEntry()) || (!busy && keyEventBehindWaitingKeys())) {
-      keyPushPcEvent(event, true);
-      return FALSE;
+    if((event->state & GDK_CONTROL_MASK) && (event->keyval == GDK_KEY_p || event->keyval == GDK_KEY_P)) {
+      // Ctrl+P is taken from the event state, not from CTRL_State: the print-out window takes the focus, so a Control press often goes to it and CTRL_State stays 0
+      printf("key pressed: CTRL+p Print-out window\n");
+      printerWindowToggle();
     }
-    if(busy) {
-      pcKeyBusy = true;
-      keyPressedNow(w, event, data);
-      pcKeyBusy = false;
-      return FALSE;
+    keyPushPcEvent(event, true);
+    return FALSE;
+  }
+
+
+  void pcKeyHandle(const GdkEventKey *event, bool_t press, bool_t busy) {
+    GdkEventKey keyEvent = *event;
+    pcKeyBusy = busy;
+    if(press) {
+      keyPressedNow(NULL, &keyEvent, NULL);
     }
-    return keyPressedNow(w, event, data);
+    else {
+      keyReleasedNow(NULL, &keyEvent, NULL);
+    }
+    pcKeyBusy = false;
   }
 
 
@@ -2091,12 +2141,14 @@ returnKeyPressedFalse:
   // keyPressed and keyReleased read keyval and state only; keyReleased clears event_keyval and SHIFT_State.
   gboolean scriptInjectKeyHeadless(uint32_t keyval) {
     GdkEventKey keyEvent;
+    memset(&keyEvent, 0, sizeof(keyEvent));
     keyEvent.keyval = keyval;
     keyEvent.state  = 0;
 
-    keyPressed(NULL, &keyEvent, NULL);
-    keyReleased(NULL, &keyEvent, NULL);
-    keyDispatchNow();                     // an event that went behind keys still waiting is processed now; the script is the main loop that empties the buffer
+    keyPushPcEvent(&keyEvent, true);
+    keyDispatchNow();                     // the script is the main loop that empties the buffer
+    keyPushPcEvent(&keyEvent, false);
+    keyDispatchNow();
     return TRUE;
   }
 
@@ -3846,10 +3898,7 @@ void labelCaptionNormal(const calcKey_t *key, GtkWidget *button, GtkWidget *lblF
       }
     }
 
-    void calcModeNormalGui(void) {
-      if(headlessMode) {
-        return;
-      }
+    static void calcModeNormalGuiNow(void *unusedData) {
 
       #if defined(DEBUGMODES) && defined(PC_BUILD)
         printf(">>> @@@ calcModeNormalGui     calcMode=%d tam.alpha=%d\n", calcMode, tam.alpha);
@@ -4087,10 +4136,7 @@ void labelCaptionNormal(const calcKey_t *key, GtkWidget *button, GtkWidget *lblF
       moveLabels();
     }
 
-    void calcModeAimGui(void) {
-      if(headlessMode) {
-        return;
-      }
+    static void calcModeAimGuiNow(void *unusedData) {
 
       #if defined(DEBUGMODES) && defined(PC_BUILD)
         printf(">>> @@@ calcModeAimGui      calcMode=%d tam.alpha=%d\n", calcMode, tam.alpha);
@@ -4380,10 +4426,7 @@ void labelCaptionNormal(const calcKey_t *key, GtkWidget *button, GtkWidget *lblF
       moveLabels();
     }
 
-    void calcModeTamGui(void) {
-      if(headlessMode) {
-        return;
-      }
+    static void calcModeTamGuiNow(void *unusedData) {
 
       #if defined(DEBUGMODES) && defined(PC_BUILD)
         printf(">>> @@@ calcModeTamGui      calcMode=%d tam.alpha=%d\n", calcMode, tam.alpha);
@@ -4493,6 +4536,26 @@ void labelCaptionNormal(const calcKey_t *key, GtkWidget *button, GtkWidget *lblF
       gtk_widget_show(btn85);
 
       moveLabels();
+    }
+
+
+    // The bezel and the key labels are GTK widgets, so they change on the GTK thread, while the calculator thread waits
+    void calcModeNormalGui(void) {
+      if(!headlessMode) {
+        guiRunSync(calcModeNormalGuiNow, NULL);
+      }
+    }
+
+    void calcModeAimGui(void) {
+      if(!headlessMode) {
+        guiRunSync(calcModeAimGuiNow, NULL);
+      }
+    }
+
+    void calcModeTamGui(void) {
+      if(!headlessMode) {
+        guiRunSync(calcModeTamGuiNow, NULL);
+      }
     }
   #endif // SIMULATOR_ON_SCREEN_KEYBOARD == 1
 
@@ -5286,13 +5349,13 @@ static int16_t _keyCodeFromGdkKey(uint32_t gdkK) {
             default:;
           }
           showHideAlphaMode();
-          refreshLcd(NULL);
+          lcd_refresh();
           goto cancelledDeadkey;
         }
         else {
           deadKey = gdkKey;
           showHideAlphaMode();
-          refreshLcd(NULL);
+          lcd_refresh();
           return -1;
         }
       default:
@@ -5557,24 +5620,19 @@ void check_all_btn_widgets_for_consistency(void) {
 }
 #endif // SIMULATOR_ON_SCREEN_KEYBOARD == 1
 
-  static gboolean btnFnPressed_wrapper(GtkWidget *widget, GdkEvent *event, gpointer data) {
-    btnFnPressed(widget, event, data);
+  // A mouse press on a key goes to the key buffer, with the f shift for the middle button and the g shift for the right one. GTK repeats the press of a
+  // double or triple click, and the repeat is not a press of its own.
+  static gboolean guiKeyPressed(GtkWidget *widget, GdkEvent *event, gpointer data) {
+    if(event->type != GDK_DOUBLE_BUTTON_PRESS && event->type != GDK_TRIPLE_BUTTON_PRESS) {
+      keyPushKey(data, true, event->button.button);
+    }
     return FALSE;  // Let GTK continue event processing
   }
 
-  static gboolean btnFnReleased_wrapper(GtkWidget *widget, GdkEvent *event, gpointer data) {
-    btnFnReleased(widget, event, data);
+  static gboolean guiKeyReleased(GtkWidget *widget, GdkEvent *event, gpointer data) {
+    keyPushKey(data, false, 1);
     return FALSE;  // Let GTK continue event processing
   }
-
-static guint ui_settle_timer = 0;
-
-// Helper to clear the active flag after UI settles
-static gboolean clear_ui_active_flag(gpointer data) {
-    ui_is_active = FALSE;
-    ui_settle_timer = 0;
-    return FALSE;
-}
 
   static gboolean arrowKeyHoldTrack(GtkWidget *w, GdkEventButton *e, gpointer data) {  //JM hold the pressed arrow key at its pressed size until the release, so the mouse-up lands on it
     (void)data;
@@ -5588,27 +5646,6 @@ static gboolean clear_ui_active_flag(gpointer data) {
     }
     return FALSE;
   }
-
-// Single handler for all UI events
-gboolean onUIActivity(GtkWidget *w, GdkEvent *event, gpointer data) {
-  static gint64 first_call_time = 0;
-
-  // Record first call time
-  if(first_call_time == 0) {
-      first_call_time = g_get_monotonic_time();
-  }
-  // Ignore events in first 500ms after startup
-  if((g_get_monotonic_time() - first_call_time) < 500000) {
-      return FALSE;
-  }
-  ui_is_active = TRUE;
-  if(ui_settle_timer) {
-      g_source_remove(ui_settle_timer);
-  }
-  ui_settle_timer = g_timeout_add(100, clear_ui_active_flag, NULL);
-  return FALSE;
-}
-
 
   /********************************************//**
   * \brief Creates the calc's GUI window with all the widgets
@@ -5684,17 +5721,13 @@ gboolean onUIActivity(GtkWidget *w, GdkEvent *event, gpointer data) {
       #else
         gtk_window_set_title(GTK_WINDOW(frmCalc), "C47");                   //JM NAME
       #endif // CALCMODEL == USER_R47
-      g_signal_connect(frmCalc, "destroy", G_CALLBACK(destroyCalc), NULL);
+      g_signal_connect(frmCalc, "delete-event", G_CALLBACK(deleteCalc), NULL);
       g_signal_connect(frmCalc, "key_press_event", G_CALLBACK(keyPressed), NULL);
       g_signal_connect(frmCalc, "key_release_event", G_CALLBACK(keyReleased), NULL);  //JM CTRL
 
       //g_signal_connect(frmCalc, "screen-changed", G_CALLBACK(onScreenChanged), NULL); // The screen-changed event does not seem to be generated reliably.
       g_signal_connect(frmCalc, "configure-event", G_CALLBACK(onConfigureEvent), NULL);
 
-      g_signal_connect(frmCalc, "configure-event", G_CALLBACK(onUIActivity), NULL);
-      g_signal_connect(frmCalc, "button-press-event", G_CALLBACK(onUIActivity), NULL);
-      g_signal_connect(frmCalc, "focus-in-event", G_CALLBACK(onUIActivity), NULL);
-      g_signal_connect(frmCalc, "focus-out-event", G_CALLBACK(onUIActivity), NULL);
 
       #if (BIG_SCREEN_COEF > 1) || NARROW_SCREEN
         gtk_window_set_decorated(GTK_WINDOW(frmCalc), FALSE);
@@ -5855,18 +5888,18 @@ gboolean onUIActivity(GtkWidget *w, GdkEvent *event, gpointer data) {
       gtk_widget_set_name(btn15, "calcKey");
       gtk_widget_set_name(btn16, "calcKey");
 
-      g_signal_connect(btn11, "button-press-event",   G_CALLBACK(btnFnPressed_wrapper),  "1");
-      g_signal_connect(btn12, "button-press-event",   G_CALLBACK(btnFnPressed_wrapper),  "2");
-      g_signal_connect(btn13, "button-press-event",   G_CALLBACK(btnFnPressed_wrapper),  "3");
-      g_signal_connect(btn14, "button-press-event",   G_CALLBACK(btnFnPressed_wrapper),  "4");
-      g_signal_connect(btn15, "button-press-event",   G_CALLBACK(btnFnPressed_wrapper),  "5");
-      g_signal_connect(btn16, "button-press-event",   G_CALLBACK(btnFnPressed_wrapper),  "6");
-      g_signal_connect(btn11, "button-release-event", G_CALLBACK(btnFnReleased_wrapper), "1");
-      g_signal_connect(btn12, "button-release-event", G_CALLBACK(btnFnReleased_wrapper), "2");
-      g_signal_connect(btn13, "button-release-event", G_CALLBACK(btnFnReleased_wrapper), "3");
-      g_signal_connect(btn14, "button-release-event", G_CALLBACK(btnFnReleased_wrapper), "4");
-      g_signal_connect(btn15, "button-release-event", G_CALLBACK(btnFnReleased_wrapper), "5");
-      g_signal_connect(btn16, "button-release-event", G_CALLBACK(btnFnReleased_wrapper), "6");
+      g_signal_connect(btn11, "button-press-event",   G_CALLBACK(guiKeyPressed),  "1");
+      g_signal_connect(btn12, "button-press-event",   G_CALLBACK(guiKeyPressed),  "2");
+      g_signal_connect(btn13, "button-press-event",   G_CALLBACK(guiKeyPressed),  "3");
+      g_signal_connect(btn14, "button-press-event",   G_CALLBACK(guiKeyPressed),  "4");
+      g_signal_connect(btn15, "button-press-event",   G_CALLBACK(guiKeyPressed),  "5");
+      g_signal_connect(btn16, "button-press-event",   G_CALLBACK(guiKeyPressed),  "6");
+      g_signal_connect(btn11, "button-release-event", G_CALLBACK(guiKeyReleased), "1");
+      g_signal_connect(btn12, "button-release-event", G_CALLBACK(guiKeyReleased), "2");
+      g_signal_connect(btn13, "button-release-event", G_CALLBACK(guiKeyReleased), "3");
+      g_signal_connect(btn14, "button-release-event", G_CALLBACK(guiKeyReleased), "4");
+      g_signal_connect(btn15, "button-release-event", G_CALLBACK(guiKeyReleased), "5");
+      g_signal_connect(btn16, "button-release-event", G_CALLBACK(guiKeyReleased), "6");
 
       gtk_widget_set_focus_on_click(btn11, FALSE);
       gtk_widget_set_focus_on_click(btn12, FALSE);
@@ -5968,30 +6001,30 @@ int keyCntA = 0;
       //gtk_widget_set_name(lbl21Fa,  "fShiftedUnderline"); //JMALPHA2
 
 
-      g_signal_connect(btn21,  "button-press-event",   G_CALLBACK(btnPressed),  "00");
-      g_signal_connect(btn22,  "button-press-event",   G_CALLBACK(btnPressed),  "01");
-      g_signal_connect(btn23,  "button-press-event",   G_CALLBACK(btnPressed),  "02");
-      g_signal_connect(btn24,  "button-press-event",   G_CALLBACK(btnPressed),  "03");
-      g_signal_connect(btn25,  "button-press-event",   G_CALLBACK(btnPressed),  "04");
-      g_signal_connect(btn26,  "button-press-event",   G_CALLBACK(btnPressed),  "05");
-      g_signal_connect(btn21,  "button-release-event", G_CALLBACK(btnReleased), "00");
-      g_signal_connect(btn22,  "button-release-event", G_CALLBACK(btnReleased), "01");
-      g_signal_connect(btn23,  "button-release-event", G_CALLBACK(btnReleased), "02");
-      g_signal_connect(btn24,  "button-release-event", G_CALLBACK(btnReleased), "03");
-      g_signal_connect(btn25,  "button-release-event", G_CALLBACK(btnReleased), "04");
-      g_signal_connect(btn26,  "button-release-event", G_CALLBACK(btnReleased), "05");
-      g_signal_connect(btn21A, "button-press-event",   G_CALLBACK(btnPressed),  "00");    //vv dr - new AIM
-      g_signal_connect(btn22A, "button-press-event",   G_CALLBACK(btnPressed),  "01");
-      g_signal_connect(btn23A, "button-press-event",   G_CALLBACK(btnPressed),  "02");
-      g_signal_connect(btn24A, "button-press-event",   G_CALLBACK(btnPressed),  "03");
-      g_signal_connect(btn25A, "button-press-event",   G_CALLBACK(btnPressed),  "04");
-      g_signal_connect(btn26A, "button-press-event",   G_CALLBACK(btnPressed),  "05");
-      g_signal_connect(btn21A, "button-release-event", G_CALLBACK(btnReleased), "00");
-      g_signal_connect(btn22A, "button-release-event", G_CALLBACK(btnReleased), "01");
-      g_signal_connect(btn23A, "button-release-event", G_CALLBACK(btnReleased), "02");
-      g_signal_connect(btn24A, "button-release-event", G_CALLBACK(btnReleased), "03");
-      g_signal_connect(btn25A, "button-release-event", G_CALLBACK(btnReleased), "04");
-      g_signal_connect(btn26A, "button-release-event", G_CALLBACK(btnReleased), "05");  //^^
+      g_signal_connect(btn21,  "button-press-event",   G_CALLBACK(guiKeyPressed),  "00");
+      g_signal_connect(btn22,  "button-press-event",   G_CALLBACK(guiKeyPressed),  "01");
+      g_signal_connect(btn23,  "button-press-event",   G_CALLBACK(guiKeyPressed),  "02");
+      g_signal_connect(btn24,  "button-press-event",   G_CALLBACK(guiKeyPressed),  "03");
+      g_signal_connect(btn25,  "button-press-event",   G_CALLBACK(guiKeyPressed),  "04");
+      g_signal_connect(btn26,  "button-press-event",   G_CALLBACK(guiKeyPressed),  "05");
+      g_signal_connect(btn21,  "button-release-event", G_CALLBACK(guiKeyReleased), "00");
+      g_signal_connect(btn22,  "button-release-event", G_CALLBACK(guiKeyReleased), "01");
+      g_signal_connect(btn23,  "button-release-event", G_CALLBACK(guiKeyReleased), "02");
+      g_signal_connect(btn24,  "button-release-event", G_CALLBACK(guiKeyReleased), "03");
+      g_signal_connect(btn25,  "button-release-event", G_CALLBACK(guiKeyReleased), "04");
+      g_signal_connect(btn26,  "button-release-event", G_CALLBACK(guiKeyReleased), "05");
+      g_signal_connect(btn21A, "button-press-event",   G_CALLBACK(guiKeyPressed),  "00");    //vv dr - new AIM
+      g_signal_connect(btn22A, "button-press-event",   G_CALLBACK(guiKeyPressed),  "01");
+      g_signal_connect(btn23A, "button-press-event",   G_CALLBACK(guiKeyPressed),  "02");
+      g_signal_connect(btn24A, "button-press-event",   G_CALLBACK(guiKeyPressed),  "03");
+      g_signal_connect(btn25A, "button-press-event",   G_CALLBACK(guiKeyPressed),  "04");
+      g_signal_connect(btn26A, "button-press-event",   G_CALLBACK(guiKeyPressed),  "05");
+      g_signal_connect(btn21A, "button-release-event", G_CALLBACK(guiKeyReleased), "00");
+      g_signal_connect(btn22A, "button-release-event", G_CALLBACK(guiKeyReleased), "01");
+      g_signal_connect(btn23A, "button-release-event", G_CALLBACK(guiKeyReleased), "02");
+      g_signal_connect(btn24A, "button-release-event", G_CALLBACK(guiKeyReleased), "03");
+      g_signal_connect(btn25A, "button-release-event", G_CALLBACK(guiKeyReleased), "04");
+      g_signal_connect(btn26A, "button-release-event", G_CALLBACK(guiKeyReleased), "05");  //^^
 
       gtk_fixed_put(GTK_FIXED(grid), lbl21F,  0, 0);
       gtk_fixed_put(GTK_FIXED(grid), lbl22F,  0, 0);
@@ -6135,30 +6168,30 @@ int keyCntA = 0;
       //gtk_widget_set_name(lbl34H,  "fShifted");  //JM CAPS JMALPHA2
       //gtk_widget_set_name(lbl34H,  "gShifted");  //JM removed1
 
-      g_signal_connect(btn31,  "button-press-event",   G_CALLBACK(btnPressed), "06");
-      g_signal_connect(btn32,  "button-press-event",   G_CALLBACK(btnPressed), "07");
-      g_signal_connect(btn33,  "button-press-event",   G_CALLBACK(btnPressed), "08");
-      g_signal_connect(btn34,  "button-press-event",   G_CALLBACK(btnPressed), "09");
-      g_signal_connect(btn35,  "button-press-event",   G_CALLBACK(btnPressed), "10");
-      g_signal_connect(btn36,  "button-press-event",   G_CALLBACK(btnPressed), "11");
-      g_signal_connect(btn31,  "button-release-event", G_CALLBACK(btnReleased), "06");
-      g_signal_connect(btn32,  "button-release-event", G_CALLBACK(btnReleased), "07");
-      g_signal_connect(btn33,  "button-release-event", G_CALLBACK(btnReleased), "08");
-      g_signal_connect(btn34,  "button-release-event", G_CALLBACK(btnReleased), "09");
-      g_signal_connect(btn35,  "button-release-event", G_CALLBACK(btnReleased), "10");
-      g_signal_connect(btn36,  "button-release-event", G_CALLBACK(btnReleased), "11");
-      g_signal_connect(btn31A, "button-press-event",   G_CALLBACK(btnPressed), "06");    //vv dr - new AIM
-      g_signal_connect(btn32A, "button-press-event",   G_CALLBACK(btnPressed), "07");
-      g_signal_connect(btn33A, "button-press-event",   G_CALLBACK(btnPressed), "08");
-      g_signal_connect(btn34A, "button-press-event",   G_CALLBACK(btnPressed), "09");
-      g_signal_connect(btn35A, "button-press-event",   G_CALLBACK(btnPressed), "10");
-      g_signal_connect(btn36A, "button-press-event",   G_CALLBACK(btnPressed), "11");
-      g_signal_connect(btn31A, "button-release-event", G_CALLBACK(btnReleased), "06");
-      g_signal_connect(btn32A, "button-release-event", G_CALLBACK(btnReleased), "07");
-      g_signal_connect(btn33A, "button-release-event", G_CALLBACK(btnReleased), "08");
-      g_signal_connect(btn34A, "button-release-event", G_CALLBACK(btnReleased), "09");
-      g_signal_connect(btn35A, "button-release-event", G_CALLBACK(btnReleased), "10");
-      g_signal_connect(btn36A, "button-release-event", G_CALLBACK(btnReleased), "11");  //^^
+      g_signal_connect(btn31,  "button-press-event",   G_CALLBACK(guiKeyPressed), "06");
+      g_signal_connect(btn32,  "button-press-event",   G_CALLBACK(guiKeyPressed), "07");
+      g_signal_connect(btn33,  "button-press-event",   G_CALLBACK(guiKeyPressed), "08");
+      g_signal_connect(btn34,  "button-press-event",   G_CALLBACK(guiKeyPressed), "09");
+      g_signal_connect(btn35,  "button-press-event",   G_CALLBACK(guiKeyPressed), "10");
+      g_signal_connect(btn36,  "button-press-event",   G_CALLBACK(guiKeyPressed), "11");
+      g_signal_connect(btn31,  "button-release-event", G_CALLBACK(guiKeyReleased), "06");
+      g_signal_connect(btn32,  "button-release-event", G_CALLBACK(guiKeyReleased), "07");
+      g_signal_connect(btn33,  "button-release-event", G_CALLBACK(guiKeyReleased), "08");
+      g_signal_connect(btn34,  "button-release-event", G_CALLBACK(guiKeyReleased), "09");
+      g_signal_connect(btn35,  "button-release-event", G_CALLBACK(guiKeyReleased), "10");
+      g_signal_connect(btn36,  "button-release-event", G_CALLBACK(guiKeyReleased), "11");
+      g_signal_connect(btn31A, "button-press-event",   G_CALLBACK(guiKeyPressed), "06");    //vv dr - new AIM
+      g_signal_connect(btn32A, "button-press-event",   G_CALLBACK(guiKeyPressed), "07");
+      g_signal_connect(btn33A, "button-press-event",   G_CALLBACK(guiKeyPressed), "08");
+      g_signal_connect(btn34A, "button-press-event",   G_CALLBACK(guiKeyPressed), "09");
+      g_signal_connect(btn35A, "button-press-event",   G_CALLBACK(guiKeyPressed), "10");
+      g_signal_connect(btn36A, "button-press-event",   G_CALLBACK(guiKeyPressed), "11");
+      g_signal_connect(btn31A, "button-release-event", G_CALLBACK(guiKeyReleased), "06");
+      g_signal_connect(btn32A, "button-release-event", G_CALLBACK(guiKeyReleased), "07");
+      g_signal_connect(btn33A, "button-release-event", G_CALLBACK(guiKeyReleased), "08");
+      g_signal_connect(btn34A, "button-release-event", G_CALLBACK(guiKeyReleased), "09");
+      g_signal_connect(btn35A, "button-release-event", G_CALLBACK(guiKeyReleased), "10");
+      g_signal_connect(btn36A, "button-release-event", G_CALLBACK(guiKeyReleased), "11");  //^^
 
       gtk_fixed_put(GTK_FIXED(grid), lbl31F,  0, 0);
       gtk_fixed_put(GTK_FIXED(grid), lbl32F,  0, 0);
@@ -6275,22 +6308,22 @@ int keyCntA = 0;
       gtk_widget_set_size_request(btn44A, KEY_WIDTH_1,                0);    //^^
 
 
-      g_signal_connect(btn41, "button-press-event",    G_CALLBACK(btnPressed),  "12");
-      g_signal_connect(btn42, "button-press-event",    G_CALLBACK(btnPressed),  "13");
-      g_signal_connect(btn43,  "button-press-event",   G_CALLBACK(btnPressed),  "14");
-      g_signal_connect(btn44,  "button-press-event",   G_CALLBACK(btnPressed),  "15");
-      g_signal_connect(btn45,  "button-press-event",   G_CALLBACK(btnPressed),  "16");
-      g_signal_connect(btn41,  "button-release-event", G_CALLBACK(btnReleased), "12");
-      g_signal_connect(btn42,  "button-release-event", G_CALLBACK(btnReleased), "13");
-      g_signal_connect(btn43,  "button-release-event", G_CALLBACK(btnReleased), "14");
-      g_signal_connect(btn44,  "button-release-event", G_CALLBACK(btnReleased), "15");
-      g_signal_connect(btn45,  "button-release-event", G_CALLBACK(btnReleased), "16");
-      g_signal_connect(btn42A, "button-press-event",   G_CALLBACK(btnPressed),  "13");    //vv dr - new AIM
-      g_signal_connect(btn43A, "button-press-event",   G_CALLBACK(btnPressed),  "14");
-      g_signal_connect(btn44A, "button-press-event",   G_CALLBACK(btnPressed),  "15");
-      g_signal_connect(btn42A, "button-release-event", G_CALLBACK(btnReleased), "13");
-      g_signal_connect(btn43A, "button-release-event", G_CALLBACK(btnReleased), "14");
-      g_signal_connect(btn44A, "button-release-event", G_CALLBACK(btnReleased), "15");  //^^
+      g_signal_connect(btn41, "button-press-event",    G_CALLBACK(guiKeyPressed),  "12");
+      g_signal_connect(btn42, "button-press-event",    G_CALLBACK(guiKeyPressed),  "13");
+      g_signal_connect(btn43,  "button-press-event",   G_CALLBACK(guiKeyPressed),  "14");
+      g_signal_connect(btn44,  "button-press-event",   G_CALLBACK(guiKeyPressed),  "15");
+      g_signal_connect(btn45,  "button-press-event",   G_CALLBACK(guiKeyPressed),  "16");
+      g_signal_connect(btn41,  "button-release-event", G_CALLBACK(guiKeyReleased), "12");
+      g_signal_connect(btn42,  "button-release-event", G_CALLBACK(guiKeyReleased), "13");
+      g_signal_connect(btn43,  "button-release-event", G_CALLBACK(guiKeyReleased), "14");
+      g_signal_connect(btn44,  "button-release-event", G_CALLBACK(guiKeyReleased), "15");
+      g_signal_connect(btn45,  "button-release-event", G_CALLBACK(guiKeyReleased), "16");
+      g_signal_connect(btn42A, "button-press-event",   G_CALLBACK(guiKeyPressed),  "13");    //vv dr - new AIM
+      g_signal_connect(btn43A, "button-press-event",   G_CALLBACK(guiKeyPressed),  "14");
+      g_signal_connect(btn44A, "button-press-event",   G_CALLBACK(guiKeyPressed),  "15");
+      g_signal_connect(btn42A, "button-release-event", G_CALLBACK(guiKeyReleased), "13");
+      g_signal_connect(btn43A, "button-release-event", G_CALLBACK(guiKeyReleased), "14");
+      g_signal_connect(btn44A, "button-release-event", G_CALLBACK(guiKeyReleased), "15");  //^^
 
       gtk_fixed_put(GTK_FIXED(grid), lbl41F,  0, 0);
       gtk_fixed_put(GTK_FIXED(grid), lbl42F,  0, 0);
@@ -6399,27 +6432,27 @@ int keyCntA = 0;
       if(!isR47FAM) {
         g_signal_connect(btn51, "button-press-event", G_CALLBACK(arrowKeyHoldTrack), NULL);  //JM btn51 is the arrow key on C47/DM42 only
       }
-      g_signal_connect(btn51,  "button-press-event",   G_CALLBACK(btnPressed),  "17");
-      g_signal_connect(btn52,  "button-press-event",   G_CALLBACK(btnPressed),  "18");
-      g_signal_connect(btn53,  "button-press-event",   G_CALLBACK(btnPressed),  "19");
-      g_signal_connect(btn54,  "button-press-event",   G_CALLBACK(btnPressed),  "20");
-      g_signal_connect(btn55,  "button-press-event",   G_CALLBACK(btnPressed),  "21");
+      g_signal_connect(btn51,  "button-press-event",   G_CALLBACK(guiKeyPressed),  "17");
+      g_signal_connect(btn52,  "button-press-event",   G_CALLBACK(guiKeyPressed),  "18");
+      g_signal_connect(btn53,  "button-press-event",   G_CALLBACK(guiKeyPressed),  "19");
+      g_signal_connect(btn54,  "button-press-event",   G_CALLBACK(guiKeyPressed),  "20");
+      g_signal_connect(btn55,  "button-press-event",   G_CALLBACK(guiKeyPressed),  "21");
       if(!isR47FAM) {
         g_signal_connect(btn51, "button-release-event", G_CALLBACK(arrowKeyHoldTrack), NULL);  //JM btn51 is the arrow key on C47/DM42 only
       }
-      g_signal_connect(btn51,  "button-release-event", G_CALLBACK(btnReleased), "17");
-      g_signal_connect(btn52,  "button-release-event", G_CALLBACK(btnReleased), "18");
-      g_signal_connect(btn53,  "button-release-event", G_CALLBACK(btnReleased), "19");
-      g_signal_connect(btn54,  "button-release-event", G_CALLBACK(btnReleased), "20");
-      g_signal_connect(btn55,  "button-release-event", G_CALLBACK(btnReleased), "21");
-      g_signal_connect(btn52A, "button-press-event",   G_CALLBACK(btnPressed),  "18");    //vv dr - new AIM
-      g_signal_connect(btn53A, "button-press-event",   G_CALLBACK(btnPressed),  "19");
-      g_signal_connect(btn54A, "button-press-event",   G_CALLBACK(btnPressed),  "20");
-      g_signal_connect(btn55A, "button-press-event",   G_CALLBACK(btnPressed),  "21");
-      g_signal_connect(btn52A, "button-release-event", G_CALLBACK(btnReleased), "18");
-      g_signal_connect(btn53A, "button-release-event", G_CALLBACK(btnReleased), "19");
-      g_signal_connect(btn54A, "button-release-event", G_CALLBACK(btnReleased), "20");
-      g_signal_connect(btn55A, "button-release-event", G_CALLBACK(btnReleased), "21");  //^^
+      g_signal_connect(btn51,  "button-release-event", G_CALLBACK(guiKeyReleased), "17");
+      g_signal_connect(btn52,  "button-release-event", G_CALLBACK(guiKeyReleased), "18");
+      g_signal_connect(btn53,  "button-release-event", G_CALLBACK(guiKeyReleased), "19");
+      g_signal_connect(btn54,  "button-release-event", G_CALLBACK(guiKeyReleased), "20");
+      g_signal_connect(btn55,  "button-release-event", G_CALLBACK(guiKeyReleased), "21");
+      g_signal_connect(btn52A, "button-press-event",   G_CALLBACK(guiKeyPressed),  "18");    //vv dr - new AIM
+      g_signal_connect(btn53A, "button-press-event",   G_CALLBACK(guiKeyPressed),  "19");
+      g_signal_connect(btn54A, "button-press-event",   G_CALLBACK(guiKeyPressed),  "20");
+      g_signal_connect(btn55A, "button-press-event",   G_CALLBACK(guiKeyPressed),  "21");
+      g_signal_connect(btn52A, "button-release-event", G_CALLBACK(guiKeyReleased), "18");
+      g_signal_connect(btn53A, "button-release-event", G_CALLBACK(guiKeyReleased), "19");
+      g_signal_connect(btn54A, "button-release-event", G_CALLBACK(guiKeyReleased), "20");
+      g_signal_connect(btn55A, "button-release-event", G_CALLBACK(guiKeyReleased), "21");  //^^
 
       gtk_fixed_put(GTK_FIXED(grid), lbl51F,  0, 0);
       gtk_fixed_put(GTK_FIXED(grid), lbl52F,  0, 0);
@@ -6526,25 +6559,25 @@ int keyCntA = 0;
       gtk_widget_set_size_request(btn65A, KEY_WIDTH_2, 0);  //^^
 
       g_signal_connect(btn61, "button-press-event", G_CALLBACK(arrowKeyHoldTrack), NULL);  //JM mark held before btnPressed rebuilds the keyboard
-      g_signal_connect(btn61,  "button-press-event",   G_CALLBACK(btnPressed),  "22");
-      g_signal_connect(btn62,  "button-press-event",   G_CALLBACK(btnPressed),  "23");
-      g_signal_connect(btn63,  "button-press-event",   G_CALLBACK(btnPressed),  "24");
-      g_signal_connect(btn64,  "button-press-event",   G_CALLBACK(btnPressed),  "25");
-      g_signal_connect(btn65,  "button-press-event",   G_CALLBACK(btnPressed),  "26");
+      g_signal_connect(btn61,  "button-press-event",   G_CALLBACK(guiKeyPressed),  "22");
+      g_signal_connect(btn62,  "button-press-event",   G_CALLBACK(guiKeyPressed),  "23");
+      g_signal_connect(btn63,  "button-press-event",   G_CALLBACK(guiKeyPressed),  "24");
+      g_signal_connect(btn64,  "button-press-event",   G_CALLBACK(guiKeyPressed),  "25");
+      g_signal_connect(btn65,  "button-press-event",   G_CALLBACK(guiKeyPressed),  "26");
       g_signal_connect(btn61, "button-release-event", G_CALLBACK(arrowKeyHoldTrack), NULL);  //JM clear held on release
-      g_signal_connect(btn61,  "button-release-event", G_CALLBACK(btnReleased), "22");
-      g_signal_connect(btn62,  "button-release-event", G_CALLBACK(btnReleased), "23");
-      g_signal_connect(btn63,  "button-release-event", G_CALLBACK(btnReleased), "24");
-      g_signal_connect(btn64,  "button-release-event", G_CALLBACK(btnReleased), "25");
-      g_signal_connect(btn65,  "button-release-event", G_CALLBACK(btnReleased), "26");
-      g_signal_connect(btn62A, "button-press-event",   G_CALLBACK(btnPressed),  "23");    //vv - new AIM
-      g_signal_connect(btn63A, "button-press-event",   G_CALLBACK(btnPressed),  "24");
-      g_signal_connect(btn64A, "button-press-event",   G_CALLBACK(btnPressed),  "25");
-      g_signal_connect(btn65A, "button-press-event",   G_CALLBACK(btnPressed),  "26");
-      g_signal_connect(btn62A, "button-release-event", G_CALLBACK(btnReleased), "23");
-      g_signal_connect(btn63A, "button-release-event", G_CALLBACK(btnReleased), "24");
-      g_signal_connect(btn64A, "button-release-event", G_CALLBACK(btnReleased), "25");
-      g_signal_connect(btn65A, "button-release-event", G_CALLBACK(btnReleased), "26");  //^^
+      g_signal_connect(btn61,  "button-release-event", G_CALLBACK(guiKeyReleased), "22");
+      g_signal_connect(btn62,  "button-release-event", G_CALLBACK(guiKeyReleased), "23");
+      g_signal_connect(btn63,  "button-release-event", G_CALLBACK(guiKeyReleased), "24");
+      g_signal_connect(btn64,  "button-release-event", G_CALLBACK(guiKeyReleased), "25");
+      g_signal_connect(btn65,  "button-release-event", G_CALLBACK(guiKeyReleased), "26");
+      g_signal_connect(btn62A, "button-press-event",   G_CALLBACK(guiKeyPressed),  "23");    //vv - new AIM
+      g_signal_connect(btn63A, "button-press-event",   G_CALLBACK(guiKeyPressed),  "24");
+      g_signal_connect(btn64A, "button-press-event",   G_CALLBACK(guiKeyPressed),  "25");
+      g_signal_connect(btn65A, "button-press-event",   G_CALLBACK(guiKeyPressed),  "26");
+      g_signal_connect(btn62A, "button-release-event", G_CALLBACK(guiKeyReleased), "23");
+      g_signal_connect(btn63A, "button-release-event", G_CALLBACK(guiKeyReleased), "24");
+      g_signal_connect(btn64A, "button-release-event", G_CALLBACK(guiKeyReleased), "25");
+      g_signal_connect(btn65A, "button-release-event", G_CALLBACK(guiKeyReleased), "26");  //^^
 
       gtk_fixed_put(GTK_FIXED(grid), lbl61F,  0, 0);
       gtk_fixed_put(GTK_FIXED(grid), lbl62F,  0, 0);
@@ -6655,32 +6688,32 @@ int keyCntA = 0;
       gtk_widget_set_size_request(btn75A, KEY_WIDTH_2, 0);  //^^
 
 
-      g_signal_connect(btn71,  "button-press-event",   G_CALLBACK(btnPressed),  "27");
-      g_signal_connect(btn72,  "button-press-event",   G_CALLBACK(btnPressed),  "28");
-      g_signal_connect(btn73,  "button-press-event",   G_CALLBACK(btnPressed),  "29");
-      g_signal_connect(btn74,  "button-press-event",   G_CALLBACK(btnPressed),  "30");
-      g_signal_connect(btn75,  "button-press-event",   G_CALLBACK(btnPressed),  "31");
-      g_signal_connect(btn71,  "button-release-event", G_CALLBACK(btnReleased), "27");
-      g_signal_connect(btn72,  "button-release-event", G_CALLBACK(btnReleased), "28");
-      g_signal_connect(btn73,  "button-release-event", G_CALLBACK(btnReleased), "29");
-      g_signal_connect(btn74,  "button-release-event", G_CALLBACK(btnReleased), "30");
-      g_signal_connect(btn75,  "button-release-event", G_CALLBACK(btnReleased), "31");
+      g_signal_connect(btn71,  "button-press-event",   G_CALLBACK(guiKeyPressed),  "27");
+      g_signal_connect(btn72,  "button-press-event",   G_CALLBACK(guiKeyPressed),  "28");
+      g_signal_connect(btn73,  "button-press-event",   G_CALLBACK(guiKeyPressed),  "29");
+      g_signal_connect(btn74,  "button-press-event",   G_CALLBACK(guiKeyPressed),  "30");
+      g_signal_connect(btn75,  "button-press-event",   G_CALLBACK(guiKeyPressed),  "31");
+      g_signal_connect(btn71,  "button-release-event", G_CALLBACK(guiKeyReleased), "27");
+      g_signal_connect(btn72,  "button-release-event", G_CALLBACK(guiKeyReleased), "28");
+      g_signal_connect(btn73,  "button-release-event", G_CALLBACK(guiKeyReleased), "29");
+      g_signal_connect(btn74,  "button-release-event", G_CALLBACK(guiKeyReleased), "30");
+      g_signal_connect(btn75,  "button-release-event", G_CALLBACK(guiKeyReleased), "31");
       if(isR47FAM) {
         g_signal_connect(btn71A, "button-press-event", G_CALLBACK(arrowKeyHoldTrack), NULL);  //JM btn71A is the AIM arrow key on R47 only
       }
-      g_signal_connect(btn71A, "button-press-event",   G_CALLBACK(btnPressed),  "27");
-      g_signal_connect(btn72A, "button-press-event",   G_CALLBACK(btnPressed),  "28");    //vv dr - new AIM
-      g_signal_connect(btn73A, "button-press-event",   G_CALLBACK(btnPressed),  "29");
-      g_signal_connect(btn74A, "button-press-event",   G_CALLBACK(btnPressed),  "30");
-      g_signal_connect(btn75A, "button-press-event",   G_CALLBACK(btnPressed),  "31");
+      g_signal_connect(btn71A, "button-press-event",   G_CALLBACK(guiKeyPressed),  "27");
+      g_signal_connect(btn72A, "button-press-event",   G_CALLBACK(guiKeyPressed),  "28");    //vv dr - new AIM
+      g_signal_connect(btn73A, "button-press-event",   G_CALLBACK(guiKeyPressed),  "29");
+      g_signal_connect(btn74A, "button-press-event",   G_CALLBACK(guiKeyPressed),  "30");
+      g_signal_connect(btn75A, "button-press-event",   G_CALLBACK(guiKeyPressed),  "31");
       if(isR47FAM) {
         g_signal_connect(btn71A, "button-release-event", G_CALLBACK(arrowKeyHoldTrack), NULL);  //JM btn71A is the AIM arrow key on R47 only
       }
-      g_signal_connect(btn71A, "button-release-event", G_CALLBACK(btnReleased), "27");
-      g_signal_connect(btn72A, "button-release-event", G_CALLBACK(btnReleased), "28");
-      g_signal_connect(btn73A, "button-release-event", G_CALLBACK(btnReleased), "29");
-      g_signal_connect(btn74A, "button-release-event", G_CALLBACK(btnReleased), "30");
-      g_signal_connect(btn75A, "button-release-event", G_CALLBACK(btnReleased), "31");  //^^
+      g_signal_connect(btn71A, "button-release-event", G_CALLBACK(guiKeyReleased), "27");
+      g_signal_connect(btn72A, "button-release-event", G_CALLBACK(guiKeyReleased), "28");
+      g_signal_connect(btn73A, "button-release-event", G_CALLBACK(guiKeyReleased), "29");
+      g_signal_connect(btn74A, "button-release-event", G_CALLBACK(guiKeyReleased), "30");
+      g_signal_connect(btn75A, "button-release-event", G_CALLBACK(guiKeyReleased), "31");  //^^
 
       gtk_fixed_put(GTK_FIXED(grid), lbl71F,  0, 0);
       gtk_fixed_put(GTK_FIXED(grid), lbl72F,  0, 0);
@@ -6790,24 +6823,24 @@ int keyCntA = 0;
 
       //gtk_widget_set_name(lblOn,  "On");
 
-      g_signal_connect(btn81,  "button-press-event",   G_CALLBACK(btnPressed),  "32");
-      g_signal_connect(btn82,  "button-press-event",   G_CALLBACK(btnPressed),  "33");
-      g_signal_connect(btn83,  "button-press-event",   G_CALLBACK(btnPressed),  "34");
-      g_signal_connect(btn84,  "button-press-event",   G_CALLBACK(btnPressed),  "35");
-      g_signal_connect(btn85,  "button-press-event",   G_CALLBACK(btnPressed),  "36");
-      g_signal_connect(btn81,  "button-release-event", G_CALLBACK(btnReleased), "32");
-      g_signal_connect(btn82,  "button-release-event", G_CALLBACK(btnReleased), "33");
-      g_signal_connect(btn83,  "button-release-event", G_CALLBACK(btnReleased), "34");
-      g_signal_connect(btn84,  "button-release-event", G_CALLBACK(btnReleased), "35");
-      g_signal_connect(btn85,  "button-release-event", G_CALLBACK(btnReleased), "36");
-      g_signal_connect(btn82A, "button-press-event",   G_CALLBACK(btnPressed),  "33");    //vv dr - new AIM
-      g_signal_connect(btn83A, "button-press-event",   G_CALLBACK(btnPressed),  "34");
-      g_signal_connect(btn84A, "button-press-event",   G_CALLBACK(btnPressed),  "35");
-      g_signal_connect(btn85A, "button-press-event",   G_CALLBACK(btnPressed),  "36");
-      g_signal_connect(btn82A, "button-release-event", G_CALLBACK(btnReleased), "33");
-      g_signal_connect(btn83A, "button-release-event", G_CALLBACK(btnReleased), "34");
-      g_signal_connect(btn84A, "button-release-event", G_CALLBACK(btnReleased), "35");
-      g_signal_connect(btn85A, "button-release-event", G_CALLBACK(btnReleased), "36");  //^^
+      g_signal_connect(btn81,  "button-press-event",   G_CALLBACK(guiKeyPressed),  "32");
+      g_signal_connect(btn82,  "button-press-event",   G_CALLBACK(guiKeyPressed),  "33");
+      g_signal_connect(btn83,  "button-press-event",   G_CALLBACK(guiKeyPressed),  "34");
+      g_signal_connect(btn84,  "button-press-event",   G_CALLBACK(guiKeyPressed),  "35");
+      g_signal_connect(btn85,  "button-press-event",   G_CALLBACK(guiKeyPressed),  "36");
+      g_signal_connect(btn81,  "button-release-event", G_CALLBACK(guiKeyReleased), "32");
+      g_signal_connect(btn82,  "button-release-event", G_CALLBACK(guiKeyReleased), "33");
+      g_signal_connect(btn83,  "button-release-event", G_CALLBACK(guiKeyReleased), "34");
+      g_signal_connect(btn84,  "button-release-event", G_CALLBACK(guiKeyReleased), "35");
+      g_signal_connect(btn85,  "button-release-event", G_CALLBACK(guiKeyReleased), "36");
+      g_signal_connect(btn82A, "button-press-event",   G_CALLBACK(guiKeyPressed),  "33");    //vv dr - new AIM
+      g_signal_connect(btn83A, "button-press-event",   G_CALLBACK(guiKeyPressed),  "34");
+      g_signal_connect(btn84A, "button-press-event",   G_CALLBACK(guiKeyPressed),  "35");
+      g_signal_connect(btn85A, "button-press-event",   G_CALLBACK(guiKeyPressed),  "36");
+      g_signal_connect(btn82A, "button-release-event", G_CALLBACK(guiKeyReleased), "33");
+      g_signal_connect(btn83A, "button-release-event", G_CALLBACK(guiKeyReleased), "34");
+      g_signal_connect(btn84A, "button-release-event", G_CALLBACK(guiKeyReleased), "35");
+      g_signal_connect(btn85A, "button-release-event", G_CALLBACK(guiKeyReleased), "36");  //^^
 
       gtk_fixed_put(GTK_FIXED(grid), lbl81F,  0, 0);
       gtk_fixed_put(GTK_FIXED(grid), lbl82F,  0, 0);
@@ -6874,7 +6907,7 @@ int keyCntA = 0;
 
       gtk_widget_set_name(frmCalc, "mainWindow");
       gtk_window_set_resizable(GTK_WINDOW(frmCalc), FALSE);
-      g_signal_connect(frmCalc, "destroy", G_CALLBACK(destroyCalc), NULL);
+      g_signal_connect(frmCalc, "delete-event", G_CALLBACK(deleteCalc), NULL);
       g_signal_connect(frmCalc, "key_press_event", G_CALLBACK(keyPressed), NULL);
       g_signal_connect(frmCalc, "key_release_event", G_CALLBACK(keyReleased), NULL);  //JM CTRL
 

@@ -295,7 +295,6 @@
   extern bool_t                 hourGlassIconEnabled;
   extern bool_t                 watchIconEnabled;
   extern bool_t                 printerIconEnabled;
-  extern bool_t                 printerIconRefresh;
   extern bool_t                 serialIOIconEnabled;
   extern bool_t                 shiftF;
   extern bool_t                 shiftG;
@@ -649,15 +648,28 @@
   extern uint16_t               alphaRegister;
   extern bool_t                 varMenu42;
 
+  extern bool_t                 backToDMCP;
+  extern uint32_t               nextTimerRefresh;
+
   #if defined(DMCP_BUILD)
-    extern bool_t               backToDMCP;
   #if defined(BUFFER_CLICK_DETECTION)
     extern uint32_t             timeStampKey;                                      //dr - internal keyBuffer POC
   #endif // BUFFER_CLICK_DETECTION
   //extern int                  keyAutoRepeat; // Key repetition
   //extern int16_t              previousItem;
-  extern uint32_t               nextTimerRefresh;
 
   int                           convertKeyCode(int key);
   #endif // DMCP_BUILD
+
+  /**
+   * Processes one key code from the key buffer, as the main loop does.
+   *
+   * \param[in] key 1 to 37 a key press, 38 to 43 a softkey press, 0 a release, 44 the screen capture code, KEY_HOST_EVENT_FIRST and up a host event
+   */
+  void                          processKeyCode(int key);
+
+  /**
+   * Takes keys from the key buffer and processes them, runs the timers and refreshes the screen, until backToDMCP is set.
+   */
+  void                          mainLoop(void);
 #endif // !C47_H

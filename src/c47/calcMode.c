@@ -9,16 +9,7 @@
 
     fnStopTimerApp();
 
-    #if defined(PC_BUILD)
-      saveCalc();
-      if(!headlessMode) {
-        gtk_main_quit();
-      }
-    #endif // PC_BUILD
-
-    #if defined(DMCP_BUILD)
-      SET_ST(STAT_PGM_END);
-    #endif // DMCP_BUILD
+    SET_ST(STAT_PGM_END);
   }
 
 

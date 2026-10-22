@@ -1830,15 +1830,13 @@ bool_t detectTrueDiscontinuityWithAsymptote(const real_t *y0, const real_t *y1, 
         progressHalfSecUpdate_Integer(timed, "Iter: ", loop, halfSec_clearZ, halfSec_clearT, halfSec_disp); //timed
       }
 
-      #if defined(DMCP_BUILD)
-        if(exitKeyWaiting()) {
-          progressHalfSecUpdate_Integer(force+1, "Interrupted Iter:", loop, halfSec_clearZ, halfSec_clearT, halfSec_disp);
-          lastErrorCode = ERROR_SOLVER_ABORT;
-          if(programRunStop == PGM_RUNNING) { programRunStop = PGM_WAITING; }   // stop the outer program too, else it runs on and re-plots
-          plotAborted = true;
-          break;
-        }
-      #endif //DMCP_BUILD
+      if(exitKeyWaiting()) {
+        progressHalfSecUpdate_Integer(force+1, "Interrupted Iter:", loop, halfSec_clearZ, halfSec_clearT, halfSec_disp);
+        lastErrorCode = ERROR_SOLVER_ABORT;
+        if(programRunStop == PGM_RUNNING) { programRunStop = PGM_WAITING; }   // stop the outer program too, else it runs on and re-plots
+        plotAborted = true;
+        break;
+      }
 
       #if defined(GRAPHDEBUG)
         cnt++;
@@ -2778,11 +2776,7 @@ void fnEqSolvGraph (uint16_t func) {
       }
       hourGlassIconEnabled = true;
       showHideHourGlass();
-      #if defined(DMCP_BUILD)
         lcd_refresh();
-      #else // !DMCP_BUILD
-        refreshLcd(NULL);
-      #endif // DMCP_BUILD
 
       real_t x, y;
 
