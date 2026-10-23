@@ -11,9 +11,12 @@ lists): \url{https://47calc.com/doc/doc.html}.
 \item \textbf{C47 community wiki}: \url{https://gitlab.com/h2x/c47-wiki/-/wikis/home}.
 \item \textbf{C47 unofficial wiki on Miraheze}: \url{https://c47.miraheze.org}.
 \item \textbf{47calc.com FAQ}: \url{https://47calc.com/faq.html}.
-\item \textbf{c43 application notes}: 28 worked examples and
+\item \textbf{C47/R47 application notes}: 28 worked examples and
 feature tours published alongside the firmware; the full list, with a
-link to the newest edition of each, is \autoref{ch:appnotes}.
+link to the newest edition of each, is \autoref{ch:appnotes}. Unpublished
+newer, updated and in progress additions are always in the repository
+under the ./docs/appnotes folder, with more documents and technical resource
+on some of the projects under the individual ./docs/appnotes/sources/AN00* folders.
 \item \textbf{R47: A Beginner's Journey} by Warren Young
 (tangentsoft.com): \url{https://tangentsoft.com/rpn/wiki?name=R47:+A+Beginner%27s+Journey}.
 A topically-organised end-user blog/wiki on the R47, with detailed
@@ -30,7 +33,7 @@ form used by every code block in this manual, the binary
 \texttt{.raw}, and several DM-series formats (DM32 / HP-32SII,
 HP-15C, HP-16C): \url{https://tangentsoft.com/rpn/rejig}.
 MIT-licensed (program) / CC BY-NC-SA 4.0 (documentation).
-\item \textbf{R47 Calculator Explorer} by Dan's Bees LLC:
+\item \textbf{R47 Calculator Explorer} by Marcel Dan of Dan's Bees LLC:
 \url{https://47explorer.dansbeesllc.com/}. An interactive live
 calculator paired with a complete cross-referenced catalog of every
 key, soft menu, system flag, and constant. Search across 2\,600+
@@ -42,13 +45,19 @@ keyboard sketch in \autoref{ch:keyboard} is generated against
 this dataset.
 \item \textbf{47calc.com's application-note page}:
 \url{https://47calc.com/} $\to$ \enquote{Application Notes}. A mirror,
-and it lags c43: prefer \autoref{ch:appnotes}, which is built
+and it lags c43 as it is only updated after public beta releases: prefer \autoref{ch:appnotes}, which is built
 from the upstream directory itself.
 \item \textbf{SwissMicros R47 product page}:
 \url{https://www.swissmicros.com/en/products/r47}.
 \item \textbf{SwissMicros forum}, where the development team and
 community discuss bugs, features, and tips:
 \url{https://forum.swissmicros.com/viewforum.php?f=41}.
+\item \textbf{WP\,43S Owner's Manual}, Release 0.29 (current),
+by W.~Bonin., for historical references prior to the fork from this project, 
+\url{https://gitlab.com/rpncalculators/wp43/-/releases} (PDF).
+\item \textbf{WP\,43S Reference Manual}, Release 0.29 (current),
+by W.~Bonin., for historical references prior to the fork from this project,
+\url{https://gitlab.com/rpncalculators/wp43/-/releases} (PDF).
 \item \textbf{WP\,34S Owner's Manual}, 3rd edition 3.3 (unofficial),
 by W.~Bonin et al.,
 \url{https://literature.hpcalc.org/items/2265} (PDF). The
@@ -101,10 +110,10 @@ content edits across multiple guides;
 pages;
 \item \textbf{Martin Lorang} (\texttt{@Over\_score}): content
 edits;
-\item \textbf{Philippe~M.}: contributions to user-facing pages;
+\item \textbf{Philippe Martens} (\texttt{@be-philippe}): contributions to user-facing pages;
 \item \textbf{Robbert Jan van Meenen} (\texttt{@RJvM}): 47calc.com
 reference PDF maintainer;
-\item \textbf{Jaco Mostert} (\texttt{@Jaco}): bulk of the
+\item \textbf{Jaco Mostert} (\texttt{@Jaymos}): bulk of the
 application-notes corpus (18 of the 28 in \autoref{ch:appnotes});
 \item \textbf{Michael Peter}: content contributions;
 \item \textbf{Will Rutherdale} (\texttt{@wgrutherdale}): application
@@ -114,21 +123,25 @@ number-entry, tagging and mathematical chapters, together with error
 reports that prompted a good many more;
 \item \textbf{Armin Vosough} (\texttt{@avosough}): early wiki
 authorship, \enquote{What is C47?} / quick-start material;
-\item \begin{sloppypar}\textbf{Warren Young}: tangentsoft.com R47 wiki, with
+\item \begin{sloppypar}\textbf{Warren Young} (\texttt{@tangentsoft}): tangentsoft.com R47 wiki, with
 detailed articles on the character set, setup, swaps, USB-C,
 battery health, programming-model differences (used here under
 CC BY-NC-SA 4.0 with attribution).\end{sloppypar}
 \end{itemize}
 
 \noindent The firmware itself derives from \textbf{WP\,43}
-(W.~Bonin, P.~Dale, J.~Mostert, B.~Titmus and many others; see the
+(W.~Bonin, M.~Lorang, P.~Dale, J.~Mostert, B.~Titmus and many others (starting ca. 2018 on the \textbf{DM\,42}); see the
 \texttt{c43} and \texttt{wp43} GitLab repositories' git history for
 the full list),
-which derives from \textbf{WP\,34S} (W.~Bonin, P.~Dale), which
-derives from the HP-42S behaviour reverse-engineered by T.~Okken
-in Free42. The \texttt{decNumber} library is by M.~Cowlishaw
+which derives from \textbf{WP\,34S} (W.~Bonin, P.~Dale, M.~von~Cube). \textbf{WP\,34S}
+development (starting ca. 2008) references contemporary works including
+comments, simulator and emulator efforts of various \textbf{HP} calculators such as the
+\textbf{HP\,15C}, \textbf{HP\,34C}, \textbf{HP\,42S}, \textbf{HP\,32SII}, and
+it probably benefitted from \textbf{HP\,42S} behaviour reverse-engineered by T.~Okken
+in Free42 (starting ca. 2004). The \texttt{decNumber} library is by M.~Cowlishaw
 (IBM, ICU License). The C47 display-font family was hand-crafted
-by the C47 team using FontCreator/FontForge.
+by the C47 team using FontCreator/FontForge. The full list is also
+displayed on the C47/R47 WHO screen.
 Apologies in advance for any contributor omitted here:
 please open an issue in the c43 repository and the next edition
 will fix it.
