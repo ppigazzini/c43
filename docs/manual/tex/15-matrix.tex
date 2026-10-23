@@ -7,6 +7,9 @@ distinguishes \emph{real matrices} (type 6) from \emph{complex
 matrices} (type 7), with complex matrices further sub-typed by
 polar/rectangular tag and ADM.
 
+A vector is written in bold, $\mathbf{v}$, sometimes also denoted
+by $\vec{v}$.
+
 \section{Creating a matrix}
 
 \begin{tabularx}{\textwidth}{lX}
@@ -554,7 +557,7 @@ prompt primitives are otherwise unchanged.
 \section{Simultaneous equations and SIM\_EQ}\label{sec:simeq}
 
 The \cmd{SIM\_EQ} sub-menu solves
-$A\vec{x} = \vec{b}$ directly. The interface mirrors the
+$A\mathbf{x} = \mathbf{b}$ directly. The interface mirrors the
 HP-42S \texttt{MATRIX SIMQ} flow:
 
 \begin{enumerate}[leftmargin=*,nosep]
@@ -597,17 +600,17 @@ R_1+R_2 & -R_2 & 0 & 0 \\
 0 & -R_4 & R_4+R_5+R_6 & -R_6 \\
 0 & 0 & -R_6 & R_6+R_7+R_8
 \end{pmatrix}
-\overrightarrow{\begin{pmatrix} I_1\\I_2\\I_3\\I_4 \end{pmatrix}}
+\begin{pmatrix} I_1\\I_2\\I_3\\I_4 \end{pmatrix}
 =
-\overrightarrow{\begin{pmatrix}V_{\text{source}}\\0\\0\\0 \end{pmatrix}}.
+\begin{pmatrix}V_{\text{source}}\\0\\0\\0 \end{pmatrix}.
 \]
 With $V = 34\,\text{V}$ and every resistor equal to $1\,\Omega$,
 \[
 \left(
 \begin{array}{r@{}r r@{}r r@{}r r@{}r} & 2 & - & 1 &  & 0 &  & 0 \\ - & 1 &  & 3 & - & 1 &  & 0 \\ & 0 & - & 1 &  & 3 & - & 1 \\ & 0 &  & 0 & - & 1 &  & 3 \end{array}
 \right)
-\overrightarrow{\begin{pmatrix}I_1\\I_2\\I_3\\I_4\end{pmatrix}}
-= \overrightarrow{\begin{pmatrix}34\\0\\0\\0\end{pmatrix}}.
+\begin{pmatrix}I_1\\I_2\\I_3\\I_4\end{pmatrix}
+= \begin{pmatrix}34\\0\\0\\0\end{pmatrix}.
 \]
 
 \begin{example}
