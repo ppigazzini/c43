@@ -206,6 +206,16 @@
 \newcommand{\cnidxsee}[2]{\emph{\seename} \hyperlink{cnidx.#1}{\csname cnidxtext@#1\endcsname}}
 \newcommand{\cnameindexsee}[3]{%
   \AtBeginDocument{\index[commands]{#1@#2|cnidxsee{#3}}}}
+% \cnameindexseemany{label sort}{label}{id,id,...}: "NEW, see EQ.NEW,
+% M.NEW" for a softkey label several commands share, each target linked.
+\makeatletter
+\newcommand{\cnidxseemany}[2]{\emph{\seename}\def\cnidx@sep{ }%
+  \@for\cnidx@id:=#1\do{\cnidx@sep
+    \hyperlink{cnidx.\cnidx@id}{\csname cnidxtext@\cnidx@id\endcsname}%
+    \def\cnidx@sep{, }}}
+\makeatother
+\newcommand{\cnameindexseemany}[3]{%
+  \AtBeginDocument{\index[commands]{#1@\cnidxname{#2}|cnidxseemany{#3}}}}
 \input{index-pairs.tex}
 
 % A section title is written to the PDF bookmarks as plain text, and
