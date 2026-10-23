@@ -1223,7 +1223,7 @@ its alpha contents as the display template, so the label set is
 authored once (the local register \texttt{R.00}) and re-used at
 display time, a R47 extension over HP-42S's plain
 \cmd{AVIEW};
-\item the guard \cmd{x> ?1.} branches to the regression body only
+\item the guard \cmdi{x> ?}{x> ?\,1.} branches to the regression body only
 when at least two data points are present; otherwise \cmdi{ERR}{ERR\,24}
 is raised explicitly (the firmware's own \enquote{Invalid input data
 type} error, repurposed here for \enquote{insufficient data}, a
