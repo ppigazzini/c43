@@ -1,5 +1,8 @@
 C47__ManualFont change log:
 
+8. Doc(manual): Higher complex i and j
+- increased height of complex i and j (from CMMIB10)
+
 7. Docs(manual): Simplify C47__xxxFonts with fallbacks
 - Remove all glyphs from LMSans10-Regular, except:
   - °
