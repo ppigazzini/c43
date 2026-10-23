@@ -168,25 +168,16 @@ bool_t real34CompareLessThan(const real34_t *number1, const real34_t *number2) {
 
 
 // Returns -1, 0 or 1 as |number1| is less than, equal to or greater than |number2|, and 2 when an operand is NaN, without writing an operand. With opposite
-// signs the operand of fewer digits is copied and given the sign of the other, so the copy fits while one operand has at most k digits. With a common sign
-// the operands compare in place, reversed when negative. The comparison result is written over the copy buffer, which decNumber permits for an operand.
+// signs the operand of fewer digits is copied and given the sign of the other. With a common sign the operands compare in place, reversed when negative.
+// The comparison result is written over the copy buffer, which decNumber permits for an operand. The buffer is sized at run time to the operand of fewer
+// digits, and to no less than the context digits, as a NaN result takes the NaN operand's payload up to that many digits.
 static int32_t realCompareAbs(const real_t *number1, const real_t *number2) {
   realContext_t context = ctxtReal39;
-  #if defined(ALLOW_159)
-    REAL_T_PTR(copy, 159);
-    const int32_t k = 159;
-  #else
-    REAL_T_PTR(copy, 75);
-    const int32_t k = 75;
-  #endif //ALLOW_159
+  const int32_t k = max(context.digits, min(number1->digits, number2->digits));
+  REAL_T_PTR(copy, k);
   const real_t *operand1 = number1;
   const real_t *operand2 = number2;
   if(realIsNegative(number1) != realIsNegative(number2)) {
-    if(min(number1->digits, number2->digits) > k) {
-      sprintf(errorMessage, "Exceed %" PRId32 " digits :realCompareAbs", k);
-      displayBugScreen(errorMessage);
-      return 2;
-    }
     if(number1->digits <= number2->digits) {
       realCopy(number1, copy);
       realSetSignFrom(number2, copy);
