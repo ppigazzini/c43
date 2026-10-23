@@ -64,28 +64,51 @@
     \newfontface\rfontnum{C47__NumericFont.ttf}[Path=\cglyphs@fontdir]
     \newfontface\rfonttiny{C47__TinyFont.ttf}[Path=\cglyphs@fontdir]
     
+    % Font for the soft menus
+    \directlua{luaotfload.add_fallback("rfontmnuMN",
+      {"name:Latin Modern Sans:mode=node;extend=0.9;embolden=1.5;",
+       "name:Latin Modern Math:mode=node;embolden=1.5;",
+       "[\cglyphs@fontdir C47__StandardFont.ttf]:mode=node;"})}
+    \directlua{luaotfload.add_fallback("rfontmnuBN",
+      {"name:Latin Modern Sans:mode=node;extend=0.9;embolden=5;"})}
+    \directlua{luaotfload.add_fallback("rfontmnuMI",
+      {"name:Latin Modern Sans:mode=node;extend=0.9;embolden=1.5;slant=0.2;"})}
+    \directlua{luaotfload.add_fallback("rfontmnuBI",
+      {"name:Latin Modern Sans:mode=node;extend=0.9;embolden=5;slant=0.2;"})}
+    \newfontface\rfontmnu{C47__ManualFont.ttf}[
+      Path=\cglyphs@fontdir,
+      UprightFeatures={RawFeature={fallback=rfontmnuMN}},
+      BoldFeatures={RawFeature={fallback=rfontmnuBN}},
+      ItalicFeatures={RawFeature={fallback=rfontmnuMI}},
+      BoldItalicFeatures={RawFeature={fallback=rfontmnuBI}},
+      FakeBold=1.5,
+      AutoFakeBold=5,
+      AutoFakeSlant=0.2
+    ]
+    
     % Font for the hardware part, keys and faceplate
     \directlua{luaotfload.add_fallback("rfontkeyMN",
-      {"[\cglyphs@fontdir C47__ManualFont.ttf]:mode=node;",
-       "name:Latin Modern Sans:mode=node;",
-       "name:Latin Modern Math:mode=node;",
+      {"[\cglyphs@fontdir C47__ManualFont.ttf]:mode=node;embolden=1.5;",
+       "name:Latin Modern Sans:mode=node;extend=0.9;embolden=1.5;",
+       "name:Latin Modern Math:mode=node;embolden=1.5;",
        "[\cglyphs@fontdir C47__StandardFont.ttf]:mode=node;"})}
     \directlua{luaotfload.add_fallback("rfontkeyBN",
-      {"[\cglyphs@fontdir C47__ManualFont.ttf]:mode=node;",
-       "name:Latin Modern Sans:mode=node;embolden=3;"})}
+      {"[\cglyphs@fontdir C47__ManualFont.ttf]:mode=node;embolden=5;",
+       "name:Latin Modern Sans:mode=node;extend=0.9;embolden=5;"})}
     \directlua{luaotfload.add_fallback("rfontkeyMI",
-      {"[\cglyphs@fontdir C47__ManualFont.ttf]:mode=node;",
-       "name:Latin Modern Sans:mode=node;slant=0.2;"})}
+      {"[\cglyphs@fontdir C47__ManualFont.ttf]:mode=node;embolden=1.5;slant=0.2;",
+       "name:Latin Modern Sans:mode=node;extend=0.9;embolden=1.5;slant=0.2;"})}
     \directlua{luaotfload.add_fallback("rfontkeyBI",
-      {"[\cglyphs@fontdir C47__ManualFont.ttf]:mode=node;",
-       "name:Latin Modern Sans:mode=node;embolden=3;slant=0.2;"})}
+      {"[\cglyphs@fontdir C47__ManualFont.ttf]:mode=node;embolden=5;slant=0.2;",
+       "name:Latin Modern Sans:mode=node;extend=0.9;embolden=5;slant=0.2;"})}
     \newfontface\rfontkey{C47__KeysFont.ttf}[
       Path=\cglyphs@fontdir,
       UprightFeatures={RawFeature={fallback=rfontkeyMN}},
       BoldFeatures={RawFeature={fallback=rfontkeyBN}},
       ItalicFeatures={RawFeature={fallback=rfontkeyMI}},
       BoldItalicFeatures={RawFeature={fallback=rfontkeyBI}},
-      AutoFakeBold=3,
+      FakeBold=1.5,
+      AutoFakeBold=5,
       AutoFakeSlant=0.2
     ]
 
