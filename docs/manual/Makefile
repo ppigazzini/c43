@@ -266,8 +266,8 @@ refdb47-index-pairs:
 
 # Cross-check \cmd{NAME} usages in a chapter against refdb47's
 # items.utf8.tsv. Surfaces typos, renames, and notation drift.
-# Default scope is tex/30-fnref.tex (the function-catalog excerpt).
-# Override CHAPTER=path or call the script directly to scan others.
+# Default scope is every chapter, tex/*.tex. CHAPTER=path limits it
+# to one file.
 #
 # The same pass also checks \menu{NAME} / \menuat{NAME}{SLOT} against
 # the names menus are *displayed* under. softmenus.utf8.tsv carries
@@ -278,7 +278,7 @@ refdb47-index-pairs:
 # "that is the array identifier; it displays as X" -- 35 of the 140
 # arrays display under a different name (PARTS shows as REAL, IO as
 # I/O, CONST as CNST).
-CHAPTER ?= tex/30-fnref.tex
+CHAPTER ?= $(wildcard tex/*.tex)
 
 .PHONY: refdb47-check-commands
 
@@ -575,7 +575,7 @@ help:
 	@echo '                          (e.g. make refdb47-stage-menu IMG=ADV)'
 	@echo '  appnote-list            regenerate tex/appnotes-list.tex from c43 filenames'
 	@echo '  check-appnote-list      report whether that generated table is stale'
-	@echo '  refdb47-check-commands  validate \cmd{} args in CHAPTER (default: tex/30-fnref.tex)'
+	@echo '  refdb47-check-commands  validate \cmd{} args in CHAPTER (default: all chapters)'
 	@echo '  refdb47-check-keys      validate \key/\fkey/\gkey legends against R47 keyboard data'
 	@echo '  refdb47-check-errors    validate \msg{} args against the error message table'
 	@echo '  refdb47-check-glyphs    refuse a substitute for a glyph only the C47 font paints'
