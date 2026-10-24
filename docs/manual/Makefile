@@ -184,7 +184,7 @@ docname = $(if $(filter pdf,$@),$(DOC),$(SAMPLE))
 .PHONY: pdf watch clean distclean help refdb47-data refdb47-data-clean sampleC47font stdcrop
 
 pdf sampleC47font:
-	$(LATEXMK) $(LMKFLAGS) $(if $(SUFFIX),-jobname=$(docname)$(SUFFIX) -usepretex='$(PRETEX)') $(TEXDIR)/$(docname).tex
+	$(LATEXMK) $(LMKFLAGS) $(if $(SUFFIX),-jobname=$(docname)$(SUFFIX) -pretex='$(PRETEX)') $(TEXDIR)/$(docname).tex
 ifeq ($(VARIANT),115)
 	$(call magnify,$(docname)$(SUFFIX))
 else ifeq ($(VARIANT),crop)

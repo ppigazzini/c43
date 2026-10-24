@@ -32,7 +32,7 @@
 $pdf_mode = 4;
 
 # Pass -shell-escape so the engine can shell out for fonts and helpers.
-$lualatex = 'lualatex -shell-escape -interaction=nonstopmode -file-line-error %O %S';
+$lualatex = 'lualatex -shell-escape -interaction=nonstopmode -file-line-error %O %P';
 
 # Only build the top-level document, ignore stray chapter files at the root.
 @default_files = ('C47_R47_calc.tex');

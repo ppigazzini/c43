@@ -100,11 +100,11 @@ from pathlib import Path
 # its row.
 TABLE_ENVS = ("tabularx", "tabular", "longtable")
 PICTURE_ENV = (
-    r"(?:picture|tikzpicture|DIFnomarkup|rpncode|example|ntable|ftable)"
+    r"(?:picture|tikzpicture|circuitikz|DIFnomarkup|rpncode|example|ntable|ftable)"
     r"[\w\d*@]*"
 )
 PICTURE_ENV_TABLES = (
-    r"(?:picture|tikzpicture|DIFnomarkup|tabularx|tabular|longtable|rpncode|example"
+    r"(?:picture|tikzpicture|circuitikz|DIFnomarkup|tabularx|tabular|longtable|rpncode|example"
     r"|ntable|ftable)"
     r"[\w\d*@]*"
 )
@@ -1078,7 +1078,10 @@ def main(argv: list[str] | None = None) -> int:
         # --type: the diff colours the glyphs and the preamble then paints
         # bands behind them; the redline sets its own colour, so it takes
         # latexdiff's plain markup and the red-only preamble decides.
-        cmd = ["latexdiff", "--flatten", "--math-markup=off",
+        # --math-markup=whole marks a changed display equation as a whole,
+        # the old one deleted and the new one added. With off, a new
+        # equation came through unmarked and a deleted one vanished.
+        cmd = ["latexdiff", "--flatten", "--math-markup=whole",
                *(["--type=CFONT"] if args.mode == "diff"
                  # --preamble replaces latexdiff's own markup definitions.
                  # Appended to the document instead, the file's
