@@ -104,6 +104,7 @@
 \tcbuselibrary{breakable,skins}
 \usepackage{tikz}
 \usetikzlibrary{positioning,calc,shapes.geometric,arrows.meta,fit,backgrounds}
+\usepackage{circuitikz}
 \usepackage[
     pdftitle={C47 \& R47 Calculator: Owner's Manual},
     pdfauthor={The C47/R47 development team and contributors},
@@ -157,8 +158,66 @@
 %
 % Keep both hooks fragile (plain \newcommand, no optional argument):
 % see rule 1 at the top of c47names.sty for what happens otherwise.
-\renewcommand{\cnameindexcmd}[1]{\index[commands]{#1|hyperpage}}
-\renewcommand{\cnameindexmenu}[1]{\index[commands]{#1|hyperpage}}
+\renewcommand{\cnameindexcmd}[1]{\cnameindexname{#1}}
+\renewcommand{\cnameindexmenu}[1]{\cnameindexname{#1}}
+
+% The naming macros index a command by its argument as written, so one
+% command could fall apart over several index lines: an item with two
+% names (ASSIGN in the catalog, ASN on its softkey), one name in several
+% spellings ({\to}POLAR, $\to$POLAR, →POLAR), or a name with its argument
+% (FIX\,n beside FIX). tex/index-pairs.tex, generated from refdb47 and the
+% chapters by `make refdb47-index-pairs', maps each such spelling to one
+% entry, and gives the softkey label of a pair a "see" line that links to
+% it. A spelling not in the file is indexed as before. The lookup key is
+% the spelling detokenized, so a macro in it compares as text.
+%
+% A command entry is set as the text sets the command, in the typewriter
+% face through \cnsetname, so Mat_A has the narrow underscore of the text
+% and not the wide one of the roman face. The index sorts by the key and
+% prints \cnidxname of it. A \cmds key arrives as "sort@text" already;
+% the generated table carries every such key, so the plain write below
+% never sees one. The hook stays expandable, as rule 1 of c47names.sty
+% asks: a \cmd in a caption expands it at write time.
+\DeclareRobustCommand{\cnidxname}[1]{\texttt{\cnsetname{#1}}}
+\makeatletter
+\newcommand{\cnameindexname}[1]{%
+  \ifcsname cnidx@\detokenize{#1}\endcsname
+    \expandafter\@firstoftwo
+  \else
+    \expandafter\@secondoftwo
+  \fi
+  {\csname cnidx@\detokenize{#1}\endcsname}%
+  {\index[commands]{#1@\cnidxname{#1}|hyperpage}}}
+\makeatother
+% The entry written to the index is the sort key and an anchor that names
+% the entry by its id. The anchor is robust, so the index file receives
+% the call and not its expansion: every write of the entry is the same
+% text, whichever chapter or font environment it comes from, and makeindex
+% files all pages under one line. The anchor prints the entry text from
+% the table and puts a hypertarget on it for the "see" link.
+\DeclareRobustCommand{\cnidxanchor}[1]{%
+  \hypertarget{cnidx.#1}{\csname cnidxtext@#1\endcsname}}
+\newcommand{\cnameindexpaired}[2]{\index[commands]{#1@\cnidxanchor{#2}|hyperpage}}
+\newcommand{\cnameindexpair}[3]{%
+  \expandafter\def\csname cnidx@\detokenize{#1}\endcsname{\cnameindexpaired{#2}{#3}}}
+\newcommand{\cnameindexentry}[2]{\expandafter\def\csname cnidxtext@#1\endcsname{\cnidxname{#2}}}
+% \cnameindexsee{softkey sort}{softkey text}{entry id}: "ASN, see ASSIGN
+% (ASN)", the target a link. makeindex hands the encapsulation a page
+% number as its last argument, which a "see" line does not print.
+\newcommand{\cnidxsee}[2]{\emph{\seename} \hyperlink{cnidx.#1}{\csname cnidxtext@#1\endcsname}}
+\newcommand{\cnameindexsee}[3]{%
+  \AtBeginDocument{\index[commands]{#1@#2|cnidxsee{#3}}}}
+% \cnameindexseemany{label sort}{label}{id,id,...}: "NEW, see EQ.NEW,
+% M.NEW" for a softkey label several commands share, each target linked.
+\makeatletter
+\newcommand{\cnidxseemany}[2]{\emph{\seename}\def\cnidx@sep{ }%
+  \@for\cnidx@id:=#1\do{\cnidx@sep
+    \hyperlink{cnidx.\cnidx@id}{\csname cnidxtext@\cnidx@id\endcsname}%
+    \def\cnidx@sep{, }}}
+\makeatother
+\newcommand{\cnameindexseemany}[3]{%
+  \AtBeginDocument{\index[commands]{#1@\cnidxname{#2}|cnidxseemany{#3}}}}
+\input{index-pairs.tex}
 
 % A section title is written to the PDF bookmarks as plain text, and
 % hyperref has no way of knowing what a naming macro means, so the raw

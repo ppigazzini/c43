@@ -7,6 +7,9 @@ distinguishes \emph{real matrices} (type 6) from \emph{complex
 matrices} (type 7), with complex matrices further sub-typed by
 polar/rectangular tag and ADM.
 
+A vector is written in bold, $\mathbf{v}$, sometimes also denoted
+by $\vec{v}$.
+
 \section{Creating a matrix}
 
 \begin{tabularx}{\textwidth}{lX}
@@ -302,9 +305,9 @@ function.
 
 Solve $A\,\mathbf{x} = \mathbf{b}$ where
 \[
-A = \begin{pmatrix} 1 & 2 & 3 \\ 2 & 5 & 3 \\ 1 & 0 & 8 \end{pmatrix},
+A = \begin{bmatrix} 1 & 2 & 3 \\ 2 & 5 & 3 \\ 1 & 0 & 8 \end{bmatrix},
 \quad
-\mathbf{b} = \begin{pmatrix} 6 \\ 7 \\ 9 \end{pmatrix}.
+\mathbf{b} = \begin{bmatrix} 6 \\ 7 \\ 9 \end{bmatrix}.
 \]
 
 \noindent The simultaneous-equation menu \cmd{SIM\_EQ}
@@ -357,13 +360,13 @@ The R47 computes to 34 digits, so $p - 1 = 33$.
 \begin{example}
 The matrix
 \[
-A = \begin{pmatrix} 33 & 16 & 72 \\ -24 & -10 & -57 \\ -8 & -4 & -17
-\end{pmatrix}
+A = \begin{bmatrix} 33 & 16 & 72 \\ -24 & -10 & -57 \\ -8 & -4 & -17
+\end{bmatrix}
 \]
 has the exact inverse
 \[
-A^{-1} = \begin{pmatrix} -29/3 & -8/3 & -32 \\ 8 & 5/2 & 51/2 \\
-8/3 & 2/3 & 9 \end{pmatrix},
+A^{-1} = \begin{bmatrix} -29/3 & -8/3 & -32 \\ 8 & 5/2 & 51/2 \\
+8/3 & 2/3 & 9 \end{bmatrix},
 \]
 which makes it a fair test of a machine (\hpFAH, p.~121). Put it in
 \vr{Mat\_A}, by key or with \cmd{IMPORTr}
@@ -564,13 +567,50 @@ HP-42S \texttt{MATRIX SIMQ} flow:
 \item \mcmd{Mat X} returns the solution vector $\mathbf{x}$.
 \end{enumerate}
 
-\paragraph{Four-loop resistive circuit (\hpPET, p.~163).} A
-four-loop network with $V = 34\,\text{V}$ source and all eight
-resistors equal to $1\,\Omega$ gives the loop equations
+\paragraph{Four-loop meshed resistive ladder (\hpPET, p.~163).}
+The ladder in \autoref{fig:four-loop-meshed-ladder} has source $V$ on the
+left. $I_1$ runs clockwise around $V$, $R_1$ and $R_2$; $I_2$ around
+$R_2$, $R_3$ and $R_4$; $I_3$ around $R_4$, $R_5$ and $R_6$; and
+$I_4$ around $R_6$, $R_7$ and $R_8$.
+
+\begin{figure}[ht]
+\centering
+\input{figures/4-loop-res-ckt.tex}
+\caption{Four-loop meshed resistive ladder. $I_1$ to $I_4$ are the clockwise
+loop currents.}
+\label{fig:four-loop-meshed-ladder}
+\end{figure}
+
+
+Kirchhoff's voltage law (KVL) states that the algebraic sum of the voltages around each closed loop is zero:
+
 \[
-\begin{pmatrix}2 & -1 & 0 & 0\\ -1 & 3 & -1 & 0\\ 0 & -1 & 3 & -1\\ 0 & 0 & -1 & 3\end{pmatrix}
-\begin{pmatrix}I_1\\I_2\\I_3\\I_4\end{pmatrix}
-= \begin{pmatrix}34\\0\\0\\0\end{pmatrix}.
+\begin{aligned}
+\sum V_{\text{loop}} &= 0 \\
+\sum V_R &= V_{\text{source}}
+\end{aligned}
+\]
+
+For the ladder in this example, there are four mesh currents, \(I_1\) to \(I_4\). Applying KVL to each loop gives four simultaneous equations, which can be written in matrix form as
+
+\[
+\begin{bmatrix}
+R_1+R_2 & -R_2 & 0 & 0 \\
+-R_2 & R_2+R_3+R_4 & -R_4 & 0 \\
+0 & -R_4 & R_4+R_5+R_6 & -R_6 \\
+0 & 0 & -R_6 & R_6+R_7+R_8
+\end{bmatrix}
+\begin{bmatrix} I_1\\I_2\\I_3\\I_4 \end{bmatrix}
+=
+\begin{bmatrix}V_{\text{source}}\\0\\0\\0 \end{bmatrix}.
+\]
+With $V = 34\,\text{V}$ and every resistor equal to $1\,\Omega$,
+\[
+\left[
+\begin{array}{r@{}r r@{}r r@{}r r@{}r} & 2 & - & 1 &  & 0 &  & 0 \\ - & 1 &  & 3 & - & 1 &  & 0 \\ & 0 & - & 1 &  & 3 & - & 1 \\ & 0 &  & 0 & - & 1 &  & 3 \end{array}
+\right]
+\begin{bmatrix}I_1\\I_2\\I_3\\I_4\end{bmatrix}
+= \begin{bmatrix}34\\0\\0\\0\end{bmatrix}.
 \]
 
 \begin{example}
