@@ -817,12 +817,12 @@ void fnRangeXY(uint16_t unusedButMandatoryParameter) {
   static bool_t histogramBinCount(const real_t *nb, int32_t *count) {
     bool_t conversionError;
 
-    if(realIsSpecial(nb) || !realIsAnInteger(nb)) {              // NaN, infinity or a fraction: not a count at all
+    if(realIsSpecial(nb) || !realIsAnInteger(nb) || !realCompareGreaterThan(nb, const_1)) {              // NaN, infinity or a fraction: not a count at all
       displayCalcErrorMessage(ERROR_INVALID_INTEGER_INPUT, ERR_REGISTER_LINE);
       return false;
     }
     *count = realToInt32C47(nb, &conversionError);
-    if(conversionError || *count < 2 || *count > 4095) {   // matrixRows is a 12-bit field
+    if(conversionError || *count > 4095) {   // matrixRows is a 12-bit field
       displayCalcErrorMessage(ERROR_OUT_OF_RANGE, ERR_REGISTER_LINE);
       return false;
     }
