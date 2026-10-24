@@ -945,6 +945,7 @@
 #define ERROR_INVALID_COUNTER_REGISTER            73
 #define ERROR_STEP_OF_ZERO                        74
 #define LAST_ERROR_MESSAGE                        74
+#define HISTO_NOT_INITIALIZED                     75
 
 //Status output messages for time consuming tasks, to keep user informed
 #define LOADING_STATE_FILE                       100
