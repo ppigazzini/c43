@@ -673,9 +673,6 @@ void removeUserItemAssignments(int16_t userItem, char *userItemName) {
         shiftF = false;
         shiftG = false;
         assignToKey(kc);
-        #if defined(PC_BUILD)
-          //printf("**[DL]** remove primary key %s assignment\n",kc);
-        #endif //PC_BUILD
       }
     }
     if(key->fShifted == userItem) {

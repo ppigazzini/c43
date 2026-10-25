@@ -245,10 +245,6 @@ bool_t isFunctionOldParam16(uint16_t func) {
       printf("   >>>  reallyRunFunction: CM=%3u %5i%8s%8s\n", calcMode, func, indexOfItems[abs(func)].itemCatalogName, indexOfItems[abs(func)].itemSoftmenuName);
     #endif // PC_BUILD
 
-    #if defined(PC_BUILD)
-      //printf("**[DL]** reallyRunFunction func %d param %d tam.mode %d tam.value0 %d tam.value %d ALPHA %d tam.alpha %d aimBuffer %s\n",func,param,tam.mode,tam.value0,tam.value,getSystemFlag(FLAG_ALPHA),tam.alpha,aimBuffer);fflush(stdout);
-    #endif // PC_BUILD
-
     #if defined(OPTION_IR_PRINTING)
       if(!isFunctionItemAMenu(func) && (indexOfItems[func].func != addItemToBuffer)) {  // Menu tracing is done in showSoftmenu
         if((programRunStop != PGM_RUNNING) && (programRunStop != PGM_SINGLE_STEP)) {    // Program tracing is done in decodeOneStep
@@ -343,14 +339,6 @@ bool_t isFunctionOldParam16(uint16_t func) {
         //fnReturn(0); // 1 more time to clean local registers
         cleanLocalFlagsAndRegisters();
       }
-
-/* Full refresh included in showHideHourGlass above, so removinf it here to save time
-      #if defined(DMCP_BUILD)
-        lcd_refresh();
-      #else // !DMCP_BUILD
-        refreshLcd(NULL);
-      #endif // DMCP_BUILD
-*/
 
     screenUpdatingMode &= SCRUPD_MANUAL_MENU;                 // the stack and the status bar are drawn again; the menu keeps what btnReleased set for it
     }

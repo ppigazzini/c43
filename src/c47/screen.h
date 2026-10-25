@@ -58,6 +58,7 @@
   void       drawSinglePixelFullWidthLine     (int y);
 
   char       letteredRegisterName(calcRegister_t regist);
+  void       copyRegisterToClipboardString(calcRegister_t regist, char *clipboardString, bool_t forPrinter);
 
   #if defined(PC_BUILD)
   /**
@@ -73,7 +74,6 @@
   void     copyRegisterXToClipboard           (void);
   void     copyStackRegistersToClipboard      (void);
   void     copyAllRegistersToClipboard        (void);
-  void     copyRegisterToClipboardString      (calcRegister_t regist, char *clipboardString, bool_t forPrinter);
 
   /**
    * Refreshes calc's screen.
@@ -91,7 +91,6 @@
   #endif // PC_BUILD
 
   #if defined(DMCP_BUILD)
-    void     copyRegisterToClipboardString      (calcRegister_t regist, char *clipboardString, bool_t forPrinter);                   //JMCSV Added for textfiles
     void     refreshLcd                         (void);
   #endif // DMCP_BUILD
 

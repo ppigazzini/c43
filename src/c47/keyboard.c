@@ -1883,21 +1883,9 @@ bool_t nimWhenButtonPressed = false;                  //PHM eRPN 2021-07
       lastshiftF = shiftF;
       lastshiftG = shiftG;
 
-      #if defined(DMCP_BUILD)
-        //      if(keyAutoRepeat) {            // AUTOREPEAT
-        //        //beep(880, 50);
-        //        item = previousItem;
-        //      }
-        //      else {
-      #endif //DMCP_BUILD
-
       item = determineItem((char *)data);
       lastKeyItemDetermined = item;
 
-      #if defined(DMCP_BUILD)
-        //  previousItem = item;
-        //}
-      #endif //DMCP_BUILD
       #if defined(PC_BUILD)
                     #if defined(VERBOSEKEYS)
                       printf(">>>>Z 1001 btnPressed       data=|%s| data[0]=%u item=%d calcMode=%u\n", (char *)data, ((char *)data)[0], item, calcMode);
@@ -2622,9 +2610,6 @@ RELEASE_END:
         case ITM_op_j:
         case ITM_CC:
         {
-          #if defined(PC_BUILD)
-            //printf("Monitor: item=%i calcMode=%i nimNumberPart=%i char=%c lastIntegerBase=%i\n",item, calcMode, nimNumberPart, aimBuffer[strlen(aimBuffer) - 1], lastIntegerBase);
-          #endif
           if(calcMode == CM_ASSIGN) {
             if(itemToBeAssigned == 0) {
               itemToBeAssigned = item;

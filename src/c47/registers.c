@@ -1748,12 +1748,6 @@ static bool_t isValidIndirectRegisterParam(int16_t value) {
 int16_t indirectAddressing(calcRegister_t regist, uint16_t parameterType, int16_t minValue, int16_t maxValue, bool_t tryAllocate) {
   int16_t value;
   bool_t isValidAlpha = false;
-  #if defined(PC_BUILD)
-    //printf("parameterType %u\n", parameterType);
-    //fflush(stdout);
-    //printf("currentNumberOfLocalFlags %u\n", currentNumberOfLocalFlags);
-    //fflush(stdout);
-  #endif   // PC_BUILD
 
   switch(parameterType) {
     case INDPM_REGISTER: {

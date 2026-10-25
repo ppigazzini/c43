@@ -242,7 +242,6 @@ TO_QSPI static const char *nameOfWday_pt[8] = {"dia inv" STD_a_ACUTE "lido da se
   #define CLIPSTR TMP_STR_LENGTH                              //JMCSV
 #endif // PC_BUILD                                            //JMCSV
 
-#if defined(PC_BUILD) || defined(DMCP_BUILD)        //JMCSV
   static void angularUnitToString(angularMode_t angularMode, char *string) {
     switch(angularMode) {
       case amRadian: strcpy(string, "r");        break;
@@ -446,7 +445,6 @@ TO_QSPI static const char *nameOfWday_pt[8] = {"dia inv" STD_a_ACUTE "lido da se
     }
     free(string);
   }
-#endif // PC_BUILD || DMCP_BUILD                              //JMCSV
 
 #define checkHPoffset (checkHP && temporaryInformation == TI_NO_INFO ? 50 : 0)
 

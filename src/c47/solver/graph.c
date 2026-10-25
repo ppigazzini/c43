@@ -48,29 +48,6 @@ uint8_t DXR = 0, DYR = 0, DXI = 0, DYI = 0;
       fnPlotSQ(0);
       //  C47 advanced plot ^^
   }
-
-
-    static void initialize_function(void){
-      if(graphVariabl1 > 0) {
-        #if defined(PC_BUILD)
-          //printf(">>> graphVariable = %i\n", graphVariable);
-          if(lastErrorCode != 0) {
-            #if defined(VERBOSE_SOLVER00)
-            printf("ERROR CODE in initialize_functionA: %u\n", lastErrorCode);
-            #endif // VERBOSE_SOLVER00
-            lastErrorCode = 0;
-          }
-        #endif //PC_BUILD
-      }
-      else {
-        #if defined(PC_BUILD)
-          //printf(">>> graphVariable = %i\n", graphVariable);
-          #if defined(VERBOSE_SOLVER00)
-            printf("ERROR CODE in initialize_functionB: %u\n", lastErrorCode);
-          #endif // VERBOSE_SOLVER00
-        #endif //PC_BUILD
-      }
-    }
   #endif // OPTION_GRAPHICS
 
 
@@ -2731,7 +2708,6 @@ freeWork:
                                           }
                                           printf("xmin:%f, xmax:%f\n", realToDoubleVal(x_min), realToDoubleVal(x_max));
                                         #endif // VERBOSE_SOLVER00 || VERBOSE_SOLVER0
-    // initialize_function();
     cpxSlvUserRoundingMode = roundingMode;
     setRoundingMode(RM_ENGINE);                                        // the iteration takes no mode from RM
     complexSolver();
@@ -2955,7 +2931,6 @@ void fnEqSolvGraph (uint16_t func) {
             printf("xmin:%f, xmax:%f\n", realToDoubleVal(x_min), realToDoubleVal(x_max));
           #endif // VERBOSE_SOLVER00 || VERBOSE_SOLVER0
 
-          initialize_function();
           ++engineNestingDepth;                                // one engine level for the whole sweep
           ++plotEngineActive;
           eqnDrawLhsOnly = true;                               // Draw on an equation plots its left hand side; an expression has no = and plots unchanged
