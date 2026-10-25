@@ -32,6 +32,7 @@ import csv
 import hashlib
 import importlib.util
 import re
+import unicodedata
 from pathlib import Path
 
 _CHECK = Path(__file__).resolve().parent / "refdb47-check-commands.py"
@@ -64,11 +65,13 @@ def _braced(text: str, i: int) -> tuple[str, int] | None:
     return None
 
 
-def index_keys(tex: Path) -> list[tuple[str, str]]:
-    """(index key, name) of every naming macro in one file, comments skipped.
+def index_keys(tex: Path) -> list[tuple[str, str, str]]:
+    """(index key, name, printed) of every naming macro in one file,
+    comments skipped.
 
     The name is what the key stands for: the key itself, or for an s form
-    the text after its @."""
+    the text after its @. Printed is what the page shows: for an i form,
+    \\mcmdi{S.UK}{UK}, its second argument, the softkey label."""
     lines = tex.read_text(encoding="utf-8").splitlines()
     text = "\n".join(ln[:_check.comment_from(ln)] for ln in lines)
     keys = []
@@ -80,9 +83,14 @@ def index_keys(tex: Path) -> list[tuple[str, str]]:
             j = first[1]
             second = _braced(text, j) if j < len(text) and text[j] == "{" else None
             if second:
-                keys.append((f"{first[0]}@{second[0]}", second[0]))
+                keys.append((f"{first[0]}@{second[0]}", second[0], second[0]))
             continue
-        keys.append((first[0], first[0]))
+        if m.group(2) == "i":
+            j = first[1]
+            second = _braced(text, j) if j < len(text) and text[j] == "{" else None
+            keys.append((first[0], first[0], second[0] if second else first[0]))
+            continue
+        keys.append((first[0], first[0], first[0]))
     return keys
 
 
@@ -91,6 +99,31 @@ def _tex(name: str) -> str:
     for ch in "\\#$%&_{}":
         name = name.replace(ch, "\\" + ch)
     return name
+
+
+# Superscript and subscript characters, ⁻¹ in A⁻¹. The typewriter face of
+# the index has none of them, so a run of them is set as maths instead.
+_SUP = dict(zip("⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻⁼⁽⁾ⁿⁱ", "0123456789+-=()ni"))
+_SUB = dict(zip("₀₁₂₃₄₅₆₇₈₉₊₋₌₍₎", "0123456789+-=()"))
+_SCRIPT_RE = re.compile(f"[{''.join(_SUP)}]+|[{''.join(_SUB)}]+")
+
+
+def _tex_text(name: str) -> str:
+    """A firmware name as entry text: _tex, with script characters as maths."""
+    def script(m: re.Match) -> str:
+        run = m.group(0)
+        if run[0] in _SUP:
+            return "$^{" + "".join(_SUP[c] for c in run) + "}$"
+        return "$_{" + "".join(_SUB[c] for c in run) + "}$"
+    return _SCRIPT_RE.sub(script, _tex(name))
+
+
+def _sort_key(name: str) -> str:
+    """A sort key that files a name with its letters: ℂ with C, ⅈ with i,
+    A⁻¹ with A-1 (Unicode compatibility form, NFKC)."""
+    # NFKC turns the superscript minus into U+2212; a plain hyphen sorts
+    # with the minus the reader types.
+    return _sort(unicodedata.normalize("NFKC", name).replace("\u2212", "-"))
 
 
 def _sort(name: str) -> str:
@@ -142,9 +175,13 @@ def main(argv: list[str] | None = None) -> int:
     # several items, as Mat_X / Mat X does to the variable and to the
     # command, as long as every one of them carries the same pair; a label
     # that also names something else is left alone.
+    # An item without a catalog name is a character the alpha keyboard
+    # types (ⅈ, the letters of UK), not a command: it shares no name.
     pair_of: dict[str, set[tuple[str, str]]] = collections.defaultdict(set)
     for it in items:
         cat, soft = it["catalog_name"], it["softmenu_name"]
+        if not cat:
+            continue
         for name in (cat, soft):
             if name:
                 pair_of[name].add((cat, soft))
@@ -176,14 +213,19 @@ def main(argv: list[str] | None = None) -> int:
     spellings: dict[str, collections.Counter] = collections.defaultdict(collections.Counter)
     names: dict[str, tuple[str, bool]] = {}
     shown: dict[str, str] = {}          # the text a key prints: the name part of an s form
+    printed_labels: dict[str, set[str]] = collections.defaultdict(set)  # entry -> labels printed
     for tex in args.tex:
-        for key, name in index_keys(Path(tex)):
+        for key, name, printed in index_keys(Path(tex)):
             got = names.get(key) or command(name)
             if got is None:
                 continue
             names[key] = got
             shown[key] = name
-            spellings[partner.get(got[0], got[0])][key] += 1
+            entry = partner.get(got[0], got[0])
+            spellings[entry][key] += 1
+            label = command(printed)
+            if label:
+                printed_labels[entry].add(label[0])
 
     # A softkey label several commands share and none has as its catalog
     # name, NEW for EQ.NEW and M.NEW. The text names the command
@@ -194,8 +236,8 @@ def main(argv: list[str] | None = None) -> int:
     catalog = {it["catalog_name"] for it in items if it["catalog_name"]}
     label_owners: dict[str, set[str]] = collections.defaultdict(set)
     for it in items:
-        if it["softmenu_name"]:
-            label_owners[it["softmenu_name"]].add(it["catalog_name"] or it["softmenu_name"])
+        if it["softmenu_name"] and it["catalog_name"]:
+            label_owners[it["softmenu_name"]].add(it["catalog_name"])
     shared = {label: sorted(o for o in owners if o in spellings and o != label)
               for label, owners in label_owners.items()
               if len(owners) > 1 and label not in catalog and label not in spellings}
@@ -206,7 +248,10 @@ def main(argv: list[str] | None = None) -> int:
     for entry in sorted(spellings):
         keys = spellings[entry]
         soft = soft_of.get(entry)
-        paired = soft is not None and any(names[k][0] == soft for k in keys)
+        # Paired when the text names the softkey label: bare (\\cmd{ASN}) or as
+        # the printed part of an i form (\\mcmdi{S.UK}{UK}).
+        paired = soft is not None and (any(names[k][0] == soft for k in keys)
+                                       or soft in printed_labels[entry])
         # A \cmds key, "sort@text", is always listed: the index hook prints
         # its key as the entry text and would print the sort part too.
         # So is a spelling that works only inside the Tutorial's environment:
@@ -214,7 +259,8 @@ def main(argv: list[str] | None = None) -> int:
         if (len(keys) < 2 and not paired and not any(names[k][1] for k in keys)
                 and not any(k != shown[k] for k in keys)
                 and all(_fits_index(shown[k]) for k in keys)
-                and entry not in force):
+                and entry not in force
+                and unicodedata.normalize("NFKC", entry) == entry):
             continue
         # The entry text: the spelling the manual uses most often for the
         # bare name, the softkey label of a pair after it in parentheses.
@@ -222,27 +268,32 @@ def main(argv: list[str] | None = None) -> int:
         # cannot name the entry: the index is set outside it.
         bare = sorted(((c, k) for k, c in keys.items()
                        if names[k] == (entry, False) and _fits_index(shown[k])), reverse=True)
-        text = shown[bare[0][1]] if bare else _tex(entry)
+        text = shown[bare[0][1]] if bare else _tex_text(entry)
         if paired:
             soft_bare = sorted(((c, k) for k, c in keys.items()
                                 if names[k] == (soft, False) and _fits_index(shown[k])), reverse=True)
-            soft_text = shown[soft_bare[0][1]] if soft_bare else _tex(soft)
+            soft_text = shown[soft_bare[0][1]] if soft_bare else _tex_text(soft)
             text = f"{text} ({soft_text})"
             counts["pairs"] += 1
         else:
             counts["other"] += 1
+        # The sort key: the one the author gave with an s form,
+        # \\cmds{i\\,C}{i\\,\\CC}, else the name with its letters (_sort_key).
+        authored = collections.Counter({k.split("@", 1)[0]: c for k, c in keys.items()
+                                        if k != shown[k] and "@" in k})
+        sort = authored.most_common(1)[0][0] if authored else _sort_key(entry)
         ident = _id(entry)
         lines.append(f"% {entry}")
         lines.append(f"\\cnameindexentry{{{ident}}}{{{text}}}")
         for key in sorted(keys):
-            lines.append(f"\\cnameindexpair{{{key}}}{{{_sort(entry)}}}{{{ident}}}")
+            lines.append(f"\\cnameindexpair{{{key}}}{{{sort}}}{{{ident}}}")
         if paired:
-            lines.append(f"\\cnameindexsee{{{_sort(soft)}}}{{{soft_text}}}{{{ident}}}")
+            lines.append(f"\\cnameindexsee{{{_sort_key(soft)}}}{{{soft_text}}}{{{ident}}}")
 
     for label in sorted(shared):
         ids = ",".join(_id(t) for t in shared[label])
         lines.append(f"% {label} -> {', '.join(shared[label])}")
-        lines.append(f"\\cnameindexseemany{{{_sort(label)}}}{{{_tex(label)}}}{{{ids}}}")
+        lines.append(f"\\cnameindexseemany{{{_sort_key(label)}}}{{{_tex_text(label)}}}{{{ids}}}")
         counts["shared"] += 1
 
     head = ("% Generated by docs/refdb47/tools/refdb47-index-pairs.py (make refdb47-index-pairs).\n"
