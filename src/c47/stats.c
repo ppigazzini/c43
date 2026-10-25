@@ -822,7 +822,7 @@ void fnRangeXY(uint16_t unusedButMandatoryParameter) {
       return false;
     }
     *count = realToInt32C47(nb, &conversionError);
-    if(conversionError || *count > 4095) {   // matrixRows is a 12-bit field
+    if(conversionError || *count > 4095) {                       // matrixRows is a 12-bit field
       displayCalcErrorMessage(ERROR_OUT_OF_RANGE, ERR_REGISTER_LINE);
       return false;
     }
