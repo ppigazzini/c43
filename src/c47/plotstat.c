@@ -1555,7 +1555,7 @@ currentKeyCode = 255;
   else {
     calcMode = CM_NORMAL;
     if(plotStatMx[0]=='H') {
-      displayCalcErrorMessage(HISTO_NOT_INITIALIZED, ERR_REGISTER_LINE);
+      displayCalcErrorMessage(ERROR_NOT_INITIALIZED, ERR_REGISTER_LINE);
       #if (EXTRA_INFO_ON_CALC_ERROR == 1)
         sprintf(errorMessage, "HISTOX or HISTOY needs to be selected first!");
         moreInfoOnError("In function fnPlotStat:", errorMessage, NULL, NULL);
@@ -2092,7 +2092,7 @@ void fnPlotStat(uint16_t plotMode){
   else {
     calcMode = CM_NORMAL;
     if(plotStatMx[0]=='H') {
-      displayCalcErrorMessage(HISTO_NOT_INITIALIZED, ERR_REGISTER_LINE);
+      displayCalcErrorMessage(ERROR_NOT_INITIALIZED, ERR_REGISTER_LINE);
       #if (EXTRA_INFO_ON_CALC_ERROR == 1)
         sprintf(errorMessage, "HISTOX or HISTOY needs to be selected first!");
         moreInfoOnError("In function fnPlotStat:", errorMessage, NULL, NULL);
