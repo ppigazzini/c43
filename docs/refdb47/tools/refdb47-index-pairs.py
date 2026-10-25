@@ -260,7 +260,8 @@ def main(argv: list[str] | None = None) -> int:
                 and not any(k != shown[k] for k in keys)
                 and all(_fits_index(shown[k]) for k in keys)
                 and entry not in force
-                and unicodedata.normalize("NFKC", entry) == entry):
+                and unicodedata.normalize("NFKC", entry) == entry
+                and not any(re.search(r"[\\\\${]", k) for k in keys)):
             continue
         # The entry text: the spelling the manual uses most often for the
         # bare name, the softkey label of a pair after it in parentheses.
@@ -279,9 +280,17 @@ def main(argv: list[str] | None = None) -> int:
             counts["other"] += 1
         # The sort key: the one the author gave with an s form,
         # \\cmds{i\\,C}{i\\,\\CC}, else the name with its letters (_sort_key).
+        # Either way as plain text, never TeX code: a macro in a sort key
+        # expands differently inside the Tutorial's font environment
+        # (\\rightarrow becomes →) and splits the entry, and raw code such
+        # as $\\alpha$Misc files among the symbols.
         authored = collections.Counter({k.split("@", 1)[0]: c for k, c in keys.items()
                                         if k != shown[k] and "@" in k})
-        sort = authored.most_common(1)[0][0] if authored else _sort_key(entry)
+        if authored:
+            sort = _sort_key(_check.canonicalise(re.sub(r'"(.)', r"\\1",
+                                                        authored.most_common(1)[0][0]))[0])
+        else:
+            sort = _sort_key(entry)
         ident = _id(entry)
         lines.append(f"% {entry}")
         lines.append(f"\\cnameindexentry{{{ident}}}{{{text}}}")
