@@ -128,7 +128,31 @@
 % through \rsym{} regardless of the surrounding \texttt / \cmd context.
 \ifPDFTeX\else
     \usepackage{newunicodechar}
+    \usepackage{relsize}
     \newunicodechar{⒏}{\rfontman ⒏} % rpnmathfb is missing this single one
+
+    % Redirect uppercase and lowercase letters and digits
+    \newcommand{\newfontsub}[2]{\newunicodechar{#1}{%
+      \iffontchar\font`#1\begingroup\catcode`#1=12{#1}\endgroup%
+      \else\lsub{#2}\fi}}
+    \newcommand{\newfontsup}[2]{\newunicodechar{#1}{%
+      \iffontchar\font`#1\begingroup\catcode`#1=12{#1}\endgroup%
+      \else\lsup{#2}\fi}}
+    \newcommand{\newfontchars}[4]{
+      \directlua{
+        for i=0, (#3) - 1 do
+          local src, dst = utf8.char((#1) + i), utf8.char((#2) + i)
+          tex.print([[\string\newfont]].."#4".."{"..src.."}{"..dst.."}")
+        end
+      }
+    }
+
+    \newfontchars{0x2080}{0x0030}{10}{sub} % subscript digits
+    \newfontchars{0x2160}{0x0030}{10}{sup} % superscript digits
+    \newfontchars{0x2482}{0x0061}{26}{sup} % superscript a-z
+    \newfontchars{0x249c}{0x0061}{26}{sub} % subscript a-z
+    \newfontchars{0x24b6}{0x0041}{26}{sup} % superscript A-Z
+    \newfontchars{0x24d0}{0x0041}{26}{sub} % subscript A-Z
 \fi
 
 % New environment into which the math commands used to create
@@ -166,8 +190,8 @@
 
 \newcommand{\rsym}[1]{#1} % temp hack
 
-\newcommand{\lsub}[1]{{\large\textsubscript{#1}}}
-\newcommand{\lsup}[1]{{\large\textsuperscript{#1}}}
+\newcommand{\lsub}[1]{{\raisebox{-0.25ex}{\textscale{0.75}{#1}}}}
+\newcommand{\lsup}[1]{{\raisebox{0.6ex}{\textscale{0.75}{#1}}}}
 \newcommand{\tamsub}[1][\textit{n}]{\lsub{#1}}
 
 % Easier special characters
