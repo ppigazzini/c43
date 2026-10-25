@@ -6,741 +6,741 @@
 # Version 1.3 or any later version published by the Free Software
 # Foundation; with no Invariant Sections, no Front-Cover Texts, and no
 # Back-Cover Texts. Every other column is GPL-3.0-only as above.
-macro	font	bytes_hex	width	utf8	rejig_canonical	ascii_fallback	c47_paints	unicode_names	doc_source	doc_curated
-NUM_0_b	NUM	a473	2	⑳	⑳		IRFRAC digit 0	circled number twenty		
-NUM_1_b	NUM	a474	2	⑴	⑴		IRFRAC digit 1	parenthesized digit one		
-NUM_2_b	NUM	a475	2	⑵	⑵		IRFRAC digit 2	parenthesized digit two		
-NUM_3_b	NUM	a476	2	⑶	⑶		IRFRAC digit 3	parenthesized digit three		
-NUM_4_b	NUM	a477	2	⑷	⑷		IRFRAC digit 4	parenthesized digit four		
-NUM_5_b	NUM	a478	2	⑸	⑸		IRFRAC digit 5	parenthesized digit five		
-NUM_6_b	NUM	a479	2	⑹	⑹		IRFRAC digit 6	parenthesized digit six		
-NUM_7_b	NUM	a47a	2	⑺	⑺		IRFRAC digit 7	parenthesized digit seven		
-NUM_8_b	NUM	a47b	2	⑻	⑻		IRFRAC digit 8	parenthesized digit eight		
-NUM_9_b	NUM	a47c	2	⑼	⑼		IRFRAC digit 9	parenthesized digit nine		
-STD_0	STD	30	1	0	0	0				
-STD_1	STD	31	1	1	1	1				
-STD_1_ASTERISK	STD	8454	2	є	₁*	_1*			0454	
-STD_2	STD	32	1	2	2	2				
-STD_3	STD	33	1	3	3	3				
-STD_4	STD	34	1	4	4	4				
-STD_5	STD	35	1	5	5	5				
-STD_6	STD	36	1	6	6	6				
-STD_7	STD	37	1	7	7	7				
-STD_8	STD	38	1	8	8	8				
-STD_9	STD	39	1	9	9	9				
-STD_A	STD	41	1	A	A	A				
-STD_AC	STD	a3e6	2	⏦	⏦				23E6	
-STD_AE	STD	80c6	2	Æ	Æ					
-STD_ALMOST_EQUAL	STD	a248	2	≈	≈	~=				
-STD_ALPHA	STD	8391	2	Α	Α	ALPHA				
-STD_AMPERSAND	STD	26	1	&	&	&				
-STD_AND	STD	a227	2	∧	∧					
-STD_ANGLE	STD	a220	2	∠	∠					
-STD_ASTERISK	STD	2a	1	*	*	*				
-STD_ASYMPOTICALLY_EQUAL	STD	a243	2	≃	≃					
-STD_AT	STD	40	1	@	@	@				
-STD_A_ACUTE	STD	80c1	2	Á	Á					
-STD_A_BREVE	STD	8102	2	Ă	Ă					
-STD_A_CIRC	STD	80c2	2	Â	Â					
-STD_A_DIARESIS	STD	80c4	2	Ä	Ä					
-STD_A_GRAVE	STD	80c0	2	À	À					
-STD_A_MACRON	STD	817f	2	ſ	ſ		a macron	Latin small letter long s	was U+0100	
-STD_A_OGONEK	STD	8104	2	Ą	Ą					
-STD_A_RING	STD	80c5	2	Å	Å					
-STD_A_TILDE	STD	80c3	2	Ã	Ã					
-STD_B	STD	42	1	B	B	B				
-STD_BACK_SLASH	STD	5c	1	\	\	\				
-STD_BASE_0	STD	a4ea	2	⓪	⓪		HP 0	circled digit zero		
-STD_BASE_1	STD	a460	2	①	①		base 1	circled digit one		
-STD_BASE_10	STD	a469	2	⑩	⑩		base 10	circled number ten		
-STD_BASE_11	STD	a46a	2	⑪	⑪		base 11	circled number eleven		
-STD_BASE_12	STD	a46b	2	⑫	⑫		base 12	circled number twelve		
-STD_BASE_13	STD	a46c	2	⑬	⑬		base 13	circled number thirteen		
-STD_BASE_14	STD	a46d	2	⑭	⑭		base 14	circled number fourteen		
-STD_BASE_15	STD	a46e	2	⑮	⑮		base 15	circled number fifteen		
-STD_BASE_16	STD	a46f	2	⑯	⑯		base 16	circled number sixteen		
-STD_BASE_2	STD	a461	2	②	②		base 2	circled digit two		
-STD_BASE_3	STD	a462	2	③	③		base 3	circled digit three		
-STD_BASE_4	STD	a463	2	④	④		base 4	circled digit four		
-STD_BASE_5	STD	a464	2	⑤	⑤		base 5	circled digit five		
-STD_BASE_6	STD	a465	2	⑥	⑥		base 6	circled digit six		
-STD_BASE_7	STD	a466	2	⑦	⑦		base 7	circled digit seven		
-STD_BASE_8	STD	a467	2	⑧	⑧		base 8	circled digit eight		
-STD_BASE_9	STD	a468	2	⑨	⑨		base 9	circled digit nine		
-STD_BATTERY	STD	a42a	2	[BAT]	[BAT]	[BAT]				
-STD_BATTERYHALF	STD	a435	2	[bat]	[bat]	[bat]			2435	
-STD_BETA	STD	8392	2	Β	Β	BETA				
-STD_BINARY_ONE	STD	a027	2	‧	‧		binary one	hyphenation point		
-STD_BINARY_ZERO	STD	a20e	2	∎	∎		binary zero	end of proof		
-STD_BLACK_RIGHTSMALLTRIANGLE	STD	a5b8	2	▸	▸					
-STD_BLACK_RIGHTTRIANGLE	STD	a5b6	2	▶	▶					
-STD_BOX	STD	a5a2	2	▢	▢				Box with rounded corners 25A2	
-STD_BOXFILLED	STD	a5a6	2	▦	▦				Box with hatched fill 25A6	
-STD_BST	STD	a1c9	2	⇉	⇉		BST	rightwards paired arrows		
-STD_BULLET	STD	a219	2	∙	∙					
-STD_C	STD	43	1	C	C	C				
-STD_CB_OFF	STD	a610	2	☐	☐				U+2610 U+2610 - ☐ BALLOT BOX (empty checkbox)	
-STD_CB_ON	STD	a612	2	☒	☒				U+2612 U+2612 - ☒ BALLOT BOX WITH X (checkbox with X)	
-STD_CENT	STD	80a2	2	¢	¢					
-STD_CHECKERED	STD	a592	2	▒	▒					
-STD_CHECK_MARK	STD	a713	2	✓	✓	ok				
-STD_CHI	STD	83a7	2	Χ	Χ	CHI				
-STD_CIRCUMFLEX	STD	5e	1	^	^	^				
-STD_COLON	STD	3a	1	:	:	:				
-STD_COLON_EQUALS	STD	a254	2	≔	≔					
-STD_COMMA	STD	2c	1	,	,	,				
-STD_COMMA34	STD	a429	2	,	,	,				
-STD_COMPLEMENT	STD	a201	2	∁	∁					
-STD_COMPLEX_C	STD	a102	2	ℂ	ℂ	C				
-STD_CONTAINS	STD	a20b	2	∋	∋					
-STD_CONTOUR_INTEGRAL	STD	a22e	2	∮	∮					
-STD_CORRESPONDS_TO	STD	a258	2	≘	≘					
-STD_CR	STD	a1b5	2	↵	↵	\n				
-STD_CROSS	STD	80d7	2	×	×	x				
-STD_CUBE_ROOT	STD	a21b	2	∛	∛					
-STD_CURSOR	STD	a427	2	▮	▮					
-STD_CYCLIC	STD	a67a	2	♺	♺					
-STD_C_ACUTE	STD	8106	2	Ć	Ć					
-STD_C_CARON	STD	810c	2	Č	Č					
-STD_C_CEDILLA	STD	80c7	2	Ç	Ç					
-STD_D	STD	44	1	D	D	D				
-STD_DATE_D	STD	a145	2	ⅅ	ⅅ	D				
-STD_DC	STD	a393	2	⎓	⎓				2393	
-STD_DEGREE	STD	80b0	2	°	°	deg				
-STD_DELTA	STD	8394	2	Δ	Δ	DELTA				
-STD_DIA_OFF	STD	a5c7	2	◇	◇				U+25c7 U+25CF - ● BLACK CIRCLE (filled circle)	
-STD_DIA_ON	STD	a5c8	2	◈	◈				U+25c8 U+25C8 - ◈ WHITE DIAMOND CONTAINING BLACK SMALL DIAMOND	
-STD_DIGAMMA	STD	83dc	2	Ϝ	Ϝ				JM GREEK	
-STD_DIVIDE	STD	80f7	2	÷	÷	/				
-STD_DIVIDES	STD	a223	2	∣	∣					
-STD_DOES_NOT_CONTAIN	STD	a20c	2	∌	∌					
-STD_DOES_NOT_DIVIDE	STD	a224	2	∤	∤					
-STD_DOLLAR	STD	24	1	$	$	$				
-STD_DOT	STD	80b7	2	·	·	.				
-STD_DOUBLEZERO	STD	7f	1							
-STD_DOUBLE_HIGH_QUOTE	STD	a01f	2	‟	‟					
-STD_DOUBLE_INTEGRAL	STD	a22c	2	∬	∬					
-STD_DOUBLE_LOW_QUOTE	STD	a01e	2	„	„					
-STD_DOUBLE_QUOTE	STD	22	1	""""	""""	""""				
-STD_DOWN_ARROW	STD	a193	2	↓	↓	v				
-STD_DOWN_BLOCKARROW	STD	ab63	2	⭣	⭣					
-STD_DOWN_DASHARROW	STD	a1e3	2	⇣	⇣					
-STD_D_CARON	STD	810e	2	Ď	Ď					
-STD_D_MINUS1	STD	8452	2	ђ	_d⁻¹	_d^-1			0452	
-STD_D_STROKE	STD	8110	2	Đ	Đ					
-STD_E	STD	45	1	E	E	E				
-STD_ELEMENT_OF	STD	a208	2	∈	∈					
-STD_ELLIPSIS	STD	a026	2	…	…	...				
-STD_EMPTY_SET	STD	a205	2	∅	∅					
-STD_EOT_PIC	STD	a404	2	␄	␄					
-STD_EPSILON	STD	8395	2	Ε	Ε	EPSILON				
-STD_EQUAL	STD	3d	1	=	=	=				
-STD_EQUALS_SH	STD	8455	2	ѕ	ѕ				0455	
-STD_ESC_PIC	STD	a41b	2	␛	␛					
-STD_ESTIMATES	STD	a259	2	≙	≙					
-STD_ETA	STD	8397	2	Η	Η	ETA				
-STD_ETH	STD	80d0	2	Ð	Ð					
-STD_EURO	STD	a0ac	2	€	€					
-STD_EXCLAMATION_MARK	STD	21	1	!	!	!				
-STD_E_ACUTE	STD	80c9	2	É	É					
-STD_E_BREVE	STD	8114	2	Ĕ	Ĕ					
-STD_E_CARON	STD	811a	2	Ě	Ě					
-STD_E_CIRC	STD	80ca	2	Ê	Ê					
-STD_E_DIARESIS	STD	80cb	2	Ë	Ë					
-STD_E_DOT	STD	8116	2	Ė	Ė					
-STD_E_GRAVE	STD	80c8	2	È	È					
-STD_E_MACRON	STD	8112	2	Ē	Ē					
-STD_E_OGONEK	STD	8118	2	Ę	Ę					
-STD_EulerE	STD	a147	2	ⅇ	ⅇ	e			JM	
-STD_F	STD	46	1	F	F	F				
-STD_FOR_ALL	STD	ac6f	2	Ɐ	Ɐ	forall			was U+2200	
-STD_G	STD	47	1	G	G	G				
-STD_GAMMA	STD	8393	2	Γ	Γ	GAMMA				
-STD_GAUSS_BLACK_L	STD	a430	2	[	[	[				
-STD_GAUSS_BLACK_R	STD	a433	2	]	]	]				
-STD_GAUSS_WHITE_L	STD	a432	2	(	(	(				
-STD_GAUSS_WHITE_R	STD	a431	2	)	)	)				
-STD_GREATER_EQUAL	STD	a265	2	≥	≥	>=				
-STD_GREATER_THAN	STD	3e	1	>	>	>				
-STD_G_BREVE	STD	811e	2	Ğ	Ğ					
-STD_H	STD	48	1	H	H	H				
-STD_HAMBURGER	STD	a1cc	2	⇌	⇌		hamburger	rightwards harpoon over leftwards harpoon		
-STD_HOLLOW_DOWN_ARROW	STD	a1e9	2	⇩	⇩					
-STD_HOLLOW_UP_ARROW	STD	a1e7	2	⇧	⇧					
-STD_HOURGLASS	STD	a31b	2	⌛	⌛					
-STD_HOURGLASS_WH	STD	a9d6	2	⧖	⧖					
-STD_HP_0	STD	a4ea	2	⓪	⓪		HP 0	circled digit zero	24ea	
-STD_HP_1	STD	a4f5	2	⓵	⓵		HP 1	double circled digit one	24f5	
-STD_HP_2	STD	a4f6	2	⓶	⓶		HP 2	double circled digit two		
-STD_HP_3	STD	a4f7	2	⓷	⓷		HP 3	double circled digit three		
-STD_HP_4	STD	a4f8	2	⓸	⓸		HP 4	double circled digit four		
-STD_HP_5	STD	a4f9	2	⓹	⓹		HP 5	double circled digit five		
-STD_HP_6	STD	a4fa	2	⓺	⓺		HP 6	double circled digit six		
-STD_HP_7	STD	a4fb	2	⓻	⓻		HP 7	double circled digit seven		
-STD_HP_8	STD	a4fc	2	⓼	⓼		HP 8	double circled digit eight		
-STD_HP_9	STD	a4fd	2	⓽	⓽		HP 9	double circled digit nine		
-STD_HP_MINUS	STD	a4fe	2	⓾	⓾		HP minus	double circled number ten		
-STD_HP_PERIOD	STD	a024	2	․	․				2024	
-STD_HP_PLUS	STD	a4ff	2	⓿	⓿		HP plus	negative circled digit zero		
-STD_I	STD	49	1	I	I	I				
-STD_IDENTICAL_TO	STD	a261	2	≡	≡					
-STD_INCREMENT	STD	a206	2	∆	∆					
-STD_INFINITY	STD	a21e	2	∞	∞	inf				
-STD_INTEGER_Z	STD	a124	2	ℤ	ℤ	Z				
-STD_INTEGER_Z_SMALL	STD	a125	2	℥	℥		integer z small	ounce sign		
-STD_INTEGRAL	STD	a22b	2	∫	∫	integral				
-STD_INTERSECTION	STD	a229	2	∩	∩					
-STD_INVERTED_EXCLAMATION_MARK	STD	80a1	2	¡	¡					
-STD_INVERTED_QUESTION_MARK	STD	80bf	2	¿	¿					
-STD_INV_BRIDGE	STD	a3b5	2	⎵	⎵				JM 23b5 Changed from 033A to 23B5	
-STD_IOTA	STD	8399	2	Ι	Ι	IOTA				
-STD_IOTA_DIALYTIKA	STD	83aa	2	Ϊ	Ϊ					
-STD_IRRATIONAL_I	STD	a110	2	ℐ	ℐ		irrational i	script capital i		
-STD_I_ACUTE	STD	80cd	2	Í	Í					
-STD_I_BREVE	STD	812c	2	Ĭ	Ĭ					
-STD_I_CIRC	STD	80ce	2	Î	Î					
-STD_I_DIARESIS	STD	80cf	2	Ï	Ï					
-STD_I_DOT	STD	8130	2	İ	İ					
-STD_I_GRAVE	STD	80cc	2	Ì	Ì					
-STD_I_MACRON	STD	812a	2	Ī	Ī					
-STD_I_OGONEK	STD	812e	2	Į	Į					
-STD_J	STD	4a	1	J	J	J				
-STD_K	STD	4b	1	K	K	K				
-STD_KAPPA	STD	839a	2	Κ	Κ	KAPPA				
-STD_K_ASTERISK	STD	8453	2	ѓ	*ₖ	*_k			0453	
-STD_L	STD	4c	1	L	L	L				
-STD_LAMBDA	STD	839b	2	Λ	Λ	LAMBDA				
-STD_LEFT_ARROW	STD	a190	2	←	←	<-				
-STD_LEFT_BLOCKARROW	STD	ab60	2	⭠	⭠					
-STD_LEFT_CURLY_BRACKET	STD	7b	1	{	{	{				
-STD_LEFT_DASHARROW	STD	a1e0	2	⇠	⇠	<--				
-STD_LEFT_DOUBLE_ANGLE	STD	80ab	2	«	«					
-STD_LEFT_DOUBLE_QUOTE	STD	a01c	2	“	“					
-STD_LEFT_PARENTHESIS	STD	28	1	(	(	(				
-STD_LEFT_RIGHT_ARROWS	STD	a194	2	↔	↔	<->				
-STD_LEFT_RIGHT_DOUBLE_ARROW	STD	a1d4	2	⇔	⇔	<=>				
-STD_LEFT_SINGLE_QUOTE	STD	a018	2	‘	‘					
-STD_LEFT_SQUARE_BRACKET	STD	5b	1	[	[	[				
-STD_LESS_EQUAL	STD	a264	2	≤	≤	<=				
-STD_LESS_THAN	STD	3c	1	<	<	<				
-STD_LF_PIC	STD	a40a	2	␊	␊					
-STD_L_ACUTE	STD	8139	2	Ĺ	Ĺ					
-STD_L_APOSTROPHE	STD	813d	2	Ľ	Ľ					
-STD_L_STROKE	STD	8141	2	Ł	Ł					
-STD_M	STD	4d	1	M	M	M				
-STD_MAT_BL	STD	a3a3	2	⎣	⎣					
-STD_MAT_BR	STD	a3a6	2	⎦	⎦					
-STD_MAT_ML	STD	a3a2	2	⎢	⎢					
-STD_MAT_MR	STD	a3a5	2	⎥	⎥					
-STD_MAT_TL	STD	a3a1	2	⎡	⎡					
-STD_MAT_TR	STD	a3a4	2	⎤	⎤					
-STD_MEASURED_ANGLE	STD	a221	2	∡	∡					
-STD_MICRO	STD	80b5	2	µ	µ					
-STD_MINUS	STD	2d	1	-	-	-				
-STD_MINUS_PLUS	STD	a213	2	∓	∓	-+				
-STD_MODE_F	STD	9e9d	2	ẝ	ẝ		f-shift	Latin small letter long s with high stroke	1E9D	
-STD_MODE_G	STD	9e9f	2	ẟ	ẟ		g-shift	Latin small letter delta	1E9F	
-STD_MU	STD	839c	2	Μ	Μ	MU				
-STD_MUCH_GREATER	STD	a26b	2	≫	≫					
-STD_MUCH_LESS	STD	a26a	2	≪	≪					
-STD_M_ALPHA	STD	8450	2	ѐ	_(mα)	_(malpha)			0450	
-STD_N	STD	4e	1	N	N	N				
-STD_NABLA	STD	a207	2	∇	∇					
-STD_NAND	STD	a2bc	2	⊼	⊼					
-STD_NATURAL_N	STD	a115	2	ℕ	ℕ	N				
-STD_NEG_EXCLAMATION_MARK	STD	a42f	2	¡	¡					
-STD_NOR	STD	a2bd	2	⊽	⊽					
-STD_NOT	STD	80ac	2	¬	¬					
-STD_NOT_ELEMENT_OF	STD	a209	2	∉	∉					
-STD_NOT_EQUAL	STD	a260	2	≠	≠	!=				
-STD_NOT_PARALLEL	STD	a226	2	∦	∦					
-STD_NOT_SUBSET_OF	STD	a284	2	⊄	⊄				2284	
-STD_NQUOTE	STD	82bc	2	ʼ	ʼ				JM 02bc	
-STD_NU	STD	839d	2	Ν	Ν	NU				
-STD_NUMBER_SIGN	STD	23	1	#	#	#				
-STD_N_ACUTE	STD	8143	2	Ń	Ń					
-STD_N_ASTERISK	STD	8451	2	ё	_n^*	_n*			0451	
-STD_N_CARON	STD	8147	2	Ň	Ň					
-STD_N_TILDE	STD	80d1	2	Ñ	Ñ					
-STD_O	STD	4f	1	O	O	O				
-STD_OBLIQUE1	STD	a421	2	␡	␡		oblique 1	symbol for delete		
-STD_OBLIQUE2	STD	a422	2	␢	␢		oblique 2	blank symbol		
-STD_OBLIQUE3	STD	a425	2	␥	␥		oblique 3	symbol for delete form two		
-STD_OBLIQUE4	STD	a426	2	␦	␦		oblique 4	symbol for substitute form two		
-STD_OE	STD	8152	2	Œ	Œ					
-STD_OMEGA	STD	83a9	2	Ω	Ω	OMEGA				
-STD_OMICRON	STD	839f	2	Ο	Ο	OMICRON				
-STD_ONE_HALF	STD	80bd	2	½	½					
-STD_ONE_QUARTER	STD	80bc	2	¼	¼					
-STD_OPEN_BOX	STD	a423	2	␣	␣					
-STD_OR	STD	a228	2	∨	∨					
-STD_OVERFLOW_CARRY	STD	80a9	2	©	©		overflow carry	copyright sign		
-STD_O_ACUTE	STD	80d3	2	Ó	Ó					
-STD_O_BREVE	STD	814e	2	Ŏ	Ŏ					
-STD_O_CIRC	STD	80d4	2	Ô	Ô					
-STD_O_DIARESIS	STD	80d6	2	Ö	Ö					
-STD_O_GRAVE	STD	80d2	2	Ò	Ò					
-STD_O_MACRON	STD	814c	2	Ō	Ō					
-STD_O_STROKE	STD	80d8	2	Ø	Ø					
-STD_O_TILDE	STD	80d5	2	Õ	Õ					
-STD_P	STD	50	1	P	P	P				
-STD_PARALLEL	STD	a225	2	∥	∥					
-STD_PARTIAL_DIFF	STD	a202	2	∂	∂	d				
-STD_PERCENT	STD	25	1	%	%	%				
-STD_PERIOD	STD	2e	1	.	.	.				
-STD_PERIOD34	STD	a428	2	.	.	.				
-STD_PERPENDICULAR	STD	a2a5	2	⊥	⊥					
-STD_PGM_BEGIN	STD	a42b	2	▷	▷					
-STD_PHI	STD	83a6	2	Φ	Φ	PHI				
-STD_PI	STD	83a0	2	Π	Π	PI				
-STD_PIPE	STD	7c	1	|	|	|				
-STD_PLANCK	STD	a10e	2	ℎ	ℎ					
-STD_PLANCK_2PI	STD	a10f	2	ℏ	ℏ					
-STD_PLUS	STD	2b	1	+	+	+				
-STD_PLUS_MINUS	STD	80b1	2	±	±	+-				
-STD_POUND	STD	80a3	2	£	£					
-STD_POWER_SYMBOL	STD	a3fb	2	⏻	⏻					
-STD_PRINTER	STD	a399	2	⎙	⎙	PRT				
-STD_PRODUCT	STD	a20f	2	∏	∏	prod				
-STD_PROPORTIONAL	STD	a21d	2	∝	∝					
-STD_PSI	STD	83a8	2	Ψ	Ψ	PSI				
-STD_P_2	STD	8456	2	і	²_p	^2_p			0456	
-STD_Q	STD	51	1	Q	Q	Q				
-STD_QOPPA	STD	83d8	2	Ϙ	Ϙ				JM GREEK	
-STD_QUESTION_MARK	STD	3f	1	?	?	?				
-STD_QUOTE	STD	27	1	'	'	'				
-STD_R	STD	52	1	R	R	R				
-STD_RATIO	STD	a236	2	∶	∶					
-STD_RATIONAL_Q	STD	a11a	2	ℚ	ℚ	Q				
-STD_RB_OFF	STD	a5ef	2	◯	◯				U+25ef U+25EF - ◯ LARGE CIRCLE (large outline circle)	
-STD_RB_ON	STD	a9bf	2	⦿	⦿				U+29bf U+29BF - ⦿ CIRCLED BULLET (circle with filled center dot)	
-STD_REAL_R	STD	a11d	2	ℝ	ℝ	R				
-STD_RHO	STD	83a1	2	Ρ	Ρ	RHO				
-STD_RIGHT_ANGLE	STD	a21f	2	∟	∟					
-STD_RIGHT_ARROW	STD	a192	2	→	→	->				
-STD_RIGHT_BLOCKARROW	STD	ab62	2	⭢	⭢					
-STD_RIGHT_CURLY_BRACKET	STD	7d	1	}	}	}				
-STD_RIGHT_DASHARROW	STD	a1e2	2	⇢	⇢	-->				
-STD_RIGHT_DOUBLE_ANGLE	STD	80bb	2	»	»					
-STD_RIGHT_DOUBLE_ARROW	STD	a1d2	2	⇒	⇒	=>				
-STD_RIGHT_DOUBLE_QUOTE	STD	a01d	2	”	”					
-STD_RIGHT_OVER_LEFT_ARROW	STD	a1c4	2	⇄	⇄	<>	right over left arrow	rightwards arrow over leftwards arrow		
-STD_RIGHT_PARENTHESIS	STD	29	1	)	)	)				
-STD_RIGHT_SHORT_ARROW	STD	a1c0	2	⇀	⇀		right short arrow	rightwards harpoon with barb upwards		
-STD_RIGHT_SINGLE_QUOTE	STD	a019	2	’	’					
-STD_RIGHT_SQUARE_BRACKET	STD	5d	1	]	]	]				
-STD_RIGHT_TACK	STD	a2a2	2	⊢	⊢				JM	
-STD_RING	STD	a218	2	∘	∘					
-STD_R_ACUTE	STD	8154	2	Ŕ	Ŕ					
-STD_R_CARON	STD	8158	2	Ř	Ř					
-STD_S	STD	53	1	S	S	S				
-STD_SAMPI	STD	83e0	2	Ϡ	Ϡ				JM GREEK	
-STD_SECTION	STD	80a7	2	§	§					
-STD_SEMICOLON	STD	3b	1	;	;	;				
-STD_SERIAL_IO	STD	a195	2	↕	↕					
-STD_SIGMA	STD	83a3	2	Σ	Σ	SIGMA				
-STD_SINGLE_HIGH_QUOTE	STD	a01b	2	‛	‛					
-STD_SINGLE_LOW_QUOTE	STD	a01a	2	‚	‚					
-STD_SLASH	STD	2f	1	/	/	/				
-STD_SMALLCAP_A	STD	845a	2	њ	њ					
-STD_SMALLCAP_B	STD	8299	2	ʙ	ʙ					
-STD_SMALLCAP_C	STD	9d04	2	ᴄ	ᴄ					
-STD_SMALLCAP_D	STD	9d05	2	ᴅ	ᴅ					
-STD_SMALLCAP_L	STD	829f	2	ʟ	ʟ					
-STD_SMALLCAP_T	STD	9d1b	2	ᴛ	ᴛ					
-STD_SMALLCAP_X	STD	8459	2	љ	љ					
-STD_SMALLCAP_Y	STD	828f	2	ʏ	ʏ					
-STD_SMALLCAP_Z	STD	9d22	2	ᴢ	ᴢ					
-STD_SMALL_SQUARE	STD	a5aa	2	▪	▪					
-STD_SPACE	STD	20	1	 	 	 				
-STD_SPACE_3_PER_EM	STD	a004	2	 	 	 				
-STD_SPACE_4_PER_EM	STD	a005	2	 	 	 				
-STD_SPACE_6_PER_EM	STD	a006	2	 	 	 				
-STD_SPACE_EM	STD	a003	2	 	 					
-STD_SPACE_FIGURE	STD	a007	2	 	 					
-STD_SPACE_HAIR	STD	a00a	2	 	 					
-STD_SPACE_PUNCTUATION	STD	a008	2	 	 					
-STD_SPHERICAL_ANGLE	STD	a222	2	∢	∢					
-STD_SQUARE_ROOT	STD	a21a	2	√	√	sqrt				
-STD_SST	STD	a1cb	2	⇋	⇋		SST	leftwards harpoon over rightwards harpoon		
-STD_SUBSET_OF	STD	a282	2	⊂	⊂				2282	
-STD_SUB_0	STD	a080	2	₀	₀	_0				
-STD_SUB_1	STD	a081	2	₁	₁	_1				
-STD_SUB_10	STD	a47d	2	⑽	⑽		subscript 10	parenthesized number ten		
-STD_SUB_2	STD	a082	2	₂	₂	_2				
-STD_SUB_3	STD	a083	2	₃	₃	_3				
-STD_SUB_4	STD	a084	2	₄	₄	_4				
-STD_SUB_5	STD	a085	2	₅	₅	_5				
-STD_SUB_6	STD	a086	2	₆	₆	_6				
-STD_SUB_7	STD	a087	2	₇	₇	_7				
-STD_SUB_8	STD	a088	2	₈	₈	_8				
-STD_SUB_9	STD	a089	2	₉	₉	_9				
-STD_SUB_A	STD	a4d0	2	ⓐ	ⓐ	_A	subscript A	circled Latin small letter a		
-STD_SUB_B	STD	a4d1	2	ⓑ	ⓑ	_B	subscript B	circled Latin small letter b		
-STD_SUB_C	STD	a4d2	2	ⓒ	ⓒ	_C	subscript C	circled Latin small letter c		
-STD_SUB_D	STD	a4d3	2	ⓓ	ⓓ	_D	subscript D	circled Latin small letter d		
-STD_SUB_E	STD	a4d4	2	ⓔ	ⓔ	_E	subscript E	circled Latin small letter e		
-STD_SUB_EARTH	STD	a295	2	⊕	⊕	earth				
-STD_SUB_E_OUTLINE	STD	a073	2	ₑ	ₑ					
-STD_SUB_F	STD	a4d5	2	ⓕ	ⓕ	_F	subscript F	circled Latin small letter f		
-STD_SUB_G	STD	a4d6	2	ⓖ	ⓖ	_G	subscript G	circled Latin small letter g		
-STD_SUB_H	STD	a4d7	2	ⓗ	ⓗ	_H	subscript H	circled Latin small letter h		
-STD_SUB_I	STD	a4d8	2	ⓘ	ⓘ	_I	subscript I	circled Latin small letter i		
-STD_SUB_INFINITY	STD	a09f	2	∞_	∞_					
-STD_SUB_J	STD	a4d9	2	ⓙ	ⓙ	_J	subscript J	circled Latin small letter j		
-STD_SUB_K	STD	a4da	2	ⓚ	ⓚ	_K	subscript K	circled Latin small letter k		
-STD_SUB_L	STD	a4db	2	ⓛ	ⓛ	_L	subscript L	circled Latin small letter l		
-STD_SUB_M	STD	a4dc	2	ⓜ	ⓜ	_M	subscript M	circled Latin small letter m		
-STD_SUB_MINUS	STD	a08b	2	₋	₋	_-				
-STD_SUB_N	STD	a4dd	2	ⓝ	ⓝ	_N	subscript N	circled Latin small letter n		
-STD_SUB_O	STD	a4de	2	ⓞ	ⓞ	_O	subscript O	circled Latin small letter o		
-STD_SUB_P	STD	a4df	2	ⓟ	ⓟ	_P	subscript P	circled Latin small letter p		
-STD_SUB_PLUS	STD	a08a	2	₊	₊	_+				
-STD_SUB_Q	STD	a4e0	2	ⓠ	ⓠ	_Q	subscript Q	circled Latin small letter q		
-STD_SUB_R	STD	a4e1	2	ⓡ	ⓡ	_R	subscript R	circled Latin small letter r		
-STD_SUB_S	STD	a4e2	2	ⓢ	ⓢ	_S	subscript S	circled Latin small letter s		
-STD_SUB_SUN	STD	a29a	2	⊚	⊚	sun				
-STD_SUB_T	STD	a4e3	2	ⓣ	ⓣ	_T	subscript T	circled Latin small letter t		
-STD_SUB_U	STD	a4e4	2	ⓤ	ⓤ	_U	subscript U	circled Latin small letter u		
-STD_SUB_V	STD	a4e5	2	ⓥ	ⓥ	_V	subscript V	circled Latin small letter v		
-STD_SUB_W	STD	a4e6	2	ⓦ	ⓦ	_W	subscript W	circled Latin small letter w		
-STD_SUB_X	STD	a4e7	2	ⓧ	ⓧ	_X	subscript X	circled Latin small letter x		
-STD_SUB_Y	STD	a4e8	2	ⓨ	ⓨ	_Y	subscript Y	circled Latin small letter y		
-STD_SUB_Z	STD	a4e9	2	ⓩ	ⓩ	_Z	subscript Z	circled Latin small letter z		
-STD_SUB_a	STD	a49c	2	⒜	⒜	_a	subscript a	parenthesized Latin small letter a		
-STD_SUB_alpha	STD	a296	2	⊖	⊖		subscript alpha	circled minus		
-STD_SUB_b	STD	a49d	2	⒝	⒝	_b	subscript b	parenthesized Latin small letter b		
-STD_SUB_c	STD	a49e	2	⒞	⒞	_c	subscript c	parenthesized Latin small letter c		
-STD_SUB_d	STD	a49f	2	⒟	⒟	_d	subscript d	parenthesized Latin small letter d		
-STD_SUB_delta	STD	a297	2	⊗	⊗		subscript delta	circled times		
-STD_SUB_e	STD	a4a0	2	⒠	⒠	_e	subscript e	parenthesized Latin small letter e		
-STD_SUB_f	STD	a4a1	2	⒡	⒡	_f	subscript f	parenthesized Latin small letter f		
-STD_SUB_g	STD	a4a2	2	⒢	⒢	_g	subscript g	parenthesized Latin small letter g		
-STD_SUB_h	STD	a4a3	2	⒣	⒣	_h	subscript h	parenthesized Latin small letter h		
-STD_SUB_i	STD	a4a4	2	⒤	⒤	_i	subscript i	parenthesized Latin small letter i		
-STD_SUB_j	STD	a4a5	2	⒥	⒥	_j	subscript j	parenthesized Latin small letter j		
-STD_SUB_k	STD	a4a6	2	⒦	⒦	_k	subscript k	parenthesized Latin small letter k		
-STD_SUB_l	STD	a4a7	2	⒧	⒧	_l	subscript l	parenthesized Latin small letter l		
-STD_SUB_m	STD	a4a8	2	⒨	⒨	_m	subscript m	parenthesized Latin small letter m		
-STD_SUB_mu	STD	a298	2	⊘	⊘		subscript mu	circled division slash		
-STD_SUB_n	STD	a4a9	2	⒩	⒩	_n	subscript n	parenthesized Latin small letter n		
-STD_SUB_o	STD	a4aa	2	⒪	⒪	_o	subscript o	parenthesized Latin small letter o		
-STD_SUB_p	STD	a4ab	2	⒫	⒫	_p	subscript p	parenthesized Latin small letter p		
-STD_SUB_pi	STD	ac64	2	Ɽ	Ɽ		subscript π	Latin capital letter r with tail	2C64	
-STD_SUB_q	STD	a4ac	2	⒬	⒬	_q	subscript q	parenthesized Latin small letter q		
-STD_SUB_r	STD	a4ad	2	⒭	⒭	_r	subscript r	parenthesized Latin small letter r		
-STD_SUB_s	STD	a4ae	2	⒮	⒮	_s	subscript s	parenthesized Latin small letter s		
-STD_SUB_t	STD	a4af	2	⒯	⒯	_t	subscript t	parenthesized Latin small letter t		
-STD_SUB_u	STD	a4b0	2	⒰	⒰	_u	subscript u	parenthesized Latin small letter u		
-STD_SUB_v	STD	a4b1	2	⒱	⒱	_v	subscript v	parenthesized Latin small letter v		
-STD_SUB_w	STD	a4b2	2	⒲	⒲	_w	subscript w	parenthesized Latin small letter w		
-STD_SUB_x	STD	a4b3	2	⒳	⒳	_x	subscript x	parenthesized Latin small letter x		
-STD_SUB_y	STD	a4b4	2	⒴	⒴	_y	subscript y	parenthesized Latin small letter y		
-STD_SUB_z	STD	a4b5	2	⒵	⒵	_z	subscript z	parenthesized Latin small letter z		
-STD_SUM	STD	a211	2	∑	∑					
-STD_SUN	STD	a299	2	⊙	⊙					
-STD_SUP_0	STD	a160	2	Ⅰ	⁰	^0				
-STD_SUP_1	STD	a161	2	Ⅱ	¹	^1				
-STD_SUP_2	STD	a162	2	Ⅲ	²	^2				
-STD_SUP_3	STD	a163	2	Ⅳ	³	^3				
-STD_SUP_4	STD	a164	2	Ⅴ	⁴	^4				
-STD_SUP_5	STD	a165	2	Ⅵ	⁵	^5				
-STD_SUP_6	STD	a166	2	Ⅶ	⁶	^6				
-STD_SUP_7	STD	a167	2	Ⅷ	⁷	^7				
-STD_SUP_8	STD	a168	2	Ⅸ	⁸	^8				
-STD_SUP_9	STD	a169	2	Ⅹ	⁹	^9				
-STD_SUP_A	STD	a4b6	2	Ⓐ	Ⓐ	^A	superscript A	circled Latin capital letter a		
-STD_SUP_ASTERISK	STD	a08f	2	*	*	*				
-STD_SUP_B	STD	a4b7	2	Ⓑ	Ⓑ	^B	superscript B	circled Latin capital letter b		
-STD_SUP_BOLD_T	STD	9d40	2	ᵀ	ᵀ					
-STD_SUP_BOLD_f	STD	9da0	2	ᶠ	ᶠ					
-STD_SUP_BOLD_g	STD	9d4d	2	ᵍ	ᵍ					
-STD_SUP_BOLD_h	STD	82b0	2	ʰ	ʰ					
-STD_SUP_BOLD_r	STD	82b3	2	ʳ	ʳ					
-STD_SUP_BOLD_x	STD	82e3	2	ˣ	ˣ	^x				
-STD_SUP_C	STD	a4b8	2	Ⓒ	Ⓒ	^C	superscript C	circled Latin capital letter c		
-STD_SUP_COMMA	STD	ae34	2	⸴	⸴					
-STD_SUP_D	STD	a4b9	2	Ⓓ	Ⓓ	^D	superscript D	circled Latin capital letter d		
-STD_SUP_DOT	STD	ae33	2	⸳	⸳					
-STD_SUP_E	STD	a4ba	2	Ⓔ	Ⓔ	^E	superscript E	circled Latin capital letter e		
-STD_SUP_F	STD	a4bb	2	Ⓕ	Ⓕ	^F	superscript F	circled Latin capital letter f		
-STD_SUP_G	STD	a4bc	2	Ⓖ	Ⓖ	^G	superscript G	circled Latin capital letter g		
-STD_SUP_H	STD	a4bd	2	Ⓗ	Ⓗ	^H	superscript H	circled Latin capital letter h		
-STD_SUP_I	STD	a4be	2	Ⓘ	Ⓘ	^I	superscript I	circled Latin capital letter i		
-STD_SUP_INFINITY	STD	a09e	2	^∞	^∞					
-STD_SUP_J	STD	a4bf	2	Ⓙ	Ⓙ	^J	superscript J	circled Latin capital letter j		
-STD_SUP_K	STD	a4c0	2	Ⓚ	Ⓚ	^K	superscript K	circled Latin capital letter k		
-STD_SUP_L	STD	a4c1	2	Ⓛ	Ⓛ	^L	superscript L	circled Latin capital letter l		
-STD_SUP_M	STD	a4c2	2	Ⓜ	Ⓜ	^M	superscript M	circled Latin capital letter m		
-STD_SUP_MINUS	STD	a16b	2	Ⅻ	⁻	^-	superscript minus	Roman numeral twelve		
-STD_SUP_N	STD	a4c3	2	Ⓝ	Ⓝ	^N	superscript N	circled Latin capital letter n		
-STD_SUP_O	STD	a4c4	2	Ⓞ	Ⓞ	^O	superscript O	circled Latin capital letter o		
-STD_SUP_P	STD	a4c5	2	Ⓟ	Ⓟ	^P	superscript P	circled Latin capital letter p		
-STD_SUP_PLUS	STD	a16a	2	Ⅺ	⁺	^+	superscript plus	Roman numeral eleven		
-STD_SUP_Q	STD	a4c6	2	Ⓠ	Ⓠ	^Q	superscript Q	circled Latin capital letter q		
-STD_SUP_R	STD	a4c7	2	Ⓡ	Ⓡ	^R	superscript R	circled Latin capital letter r		
-STD_SUP_S	STD	a4c8	2	Ⓢ	Ⓢ	^S	superscript S	circled Latin capital letter s		
-STD_SUP_SLASH	STD	a215	2	∕	∕					
-STD_SUP_T	STD	a4c9	2	Ⓣ	Ⓣ	^T	superscript T	circled Latin capital letter t		
-STD_SUP_U	STD	a4ca	2	Ⓤ	Ⓤ	^U	superscript U	circled Latin capital letter u		
-STD_SUP_V	STD	a4cb	2	Ⓥ	Ⓥ	^V	superscript V	circled Latin capital letter v		
-STD_SUP_W	STD	a4cc	2	Ⓦ	Ⓦ	^W	superscript W	circled Latin capital letter w		
-STD_SUP_X	STD	a4cd	2	Ⓧ	Ⓧ	^X	superscript X	circled Latin capital letter x		
-STD_SUP_Y	STD	a4ce	2	Ⓨ	Ⓨ	^Y	superscript Y	circled Latin capital letter y		
-STD_SUP_Z	STD	a4cf	2	Ⓩ	Ⓩ	^Z	superscript Z	circled Latin capital letter z		
-STD_SUP_a	STD	a482	2	⒂	⒂	^a	superscript a	parenthesized number fifteen		
-STD_SUP_b	STD	a483	2	⒃	⒃	^b	superscript b	parenthesized number sixteen		
-STD_SUP_c	STD	a484	2	⒄	⒄	^c	superscript c	parenthesized number seventeen		
-STD_SUP_d	STD	a485	2	⒅	⒅	^d	superscript d	parenthesized number eighteen		
-STD_SUP_e	STD	a486	2	⒆	⒆	^e	superscript e	parenthesized number nineteen		
-STD_SUP_f	STD	a487	2	⒇	⒇	^f	superscript f	parenthesized number twenty		
-STD_SUP_g	STD	a488	2	⒈	⒈	^g	superscript g	digit one full stop		
-STD_SUP_h	STD	a489	2	⒉	⒉	^h	superscript h	digit two full stop		
-STD_SUP_i	STD	a48a	2	⒊	⒊	^i	superscript i	digit three full stop		
-STD_SUP_j	STD	a48b	2	⒋	⒋	^j	superscript j	digit four full stop		
-STD_SUP_k	STD	a48c	2	⒌	⒌	^k	superscript k	digit five full stop		
-STD_SUP_l	STD	a48d	2	⒍	⒍	^l	superscript l	digit six full stop		
-STD_SUP_m	STD	a48e	2	⒎	⒎	^m	superscript m	digit seven full stop		
-STD_SUP_n	STD	a48f	2	⒏	⒏	^n	superscript n	digit eight full stop		
-STD_SUP_o	STD	a490	2	⒐	⒐	^o	superscript o	digit nine full stop		
-STD_SUP_p	STD	a491	2	⒑	⒑	^p	superscript p	number ten full stop		
-STD_SUP_pi	STD	ac65	2	ⱥ	ⱥ		superscript π	Latin small letter a with stroke	2C65	
-STD_SUP_pir	STD	ac66	2	ⱦ	ⱦ		superscript πr	Latin small letter t with diagonal stroke	2C66	
-STD_SUP_q	STD	a492	2	⒒	⒒	^q	superscript q	number eleven full stop		
-STD_SUP_r	STD	a493	2	⒓	⒓	^r	superscript r	number twelve full stop		
-STD_SUP_s	STD	a494	2	⒔	⒔	^s	superscript s	number thirteen full stop		
-STD_SUP_t	STD	a495	2	⒕	⒕	^t	superscript t	number fourteen full stop		
-STD_SUP_u	STD	a496	2	⒖	⒖	^u	superscript u	number fifteen full stop		
-STD_SUP_v	STD	a497	2	⒗	⒗	^v	superscript v	number sixteen full stop		
-STD_SUP_w	STD	a498	2	⒘	⒘	^w	superscript w	number seventeen full stop		
-STD_SUP_x	STD	a499	2	⒙	⒙	^x	superscript x	number eighteen full stop		
-STD_SUP_y	STD	a49a	2	⒚	⒚	^y	superscript y	number nineteen full stop		
-STD_SUP_z	STD	a49b	2	⒛	⒛	^z	superscript z	number twenty full stop		
-STD_SURFACE_INTEGRAL	STD	a22f	2	∯	∯					
-STD_S_ACUTE	STD	815a	2	Ś	Ś					
-STD_S_CARON	STD	8160	2	Š	Š					
-STD_S_CEDILLA	STD	815e	2	Ş	Ş					
-STD_T	STD	54	1	T	T	T				
-STD_TAU	STD	83a4	2	Τ	Τ	TAU				
-STD_THERE_DOES_NOT_EXIST	STD	a204	2	∄	∄					
-STD_THERE_EXISTS	STD	a203	2	∃	∃					
-STD_THETA	STD	8398	2	Θ	Θ	THETA				
-STD_TILDE	STD	7e	1	~	~	~				
-STD_TIMER	STD	a3f1	2	⏱	⏱					
-STD_TIME_T	STD	a138	2	ℸ	ℸ	T	time type	dalet symbol		
-STD_TRANSPOSED	STD	a2a4	2	⊤	⊤					
-STD_TRIPLE_INTEGRAL	STD	a22d	2	∭	∭					
-STD_TRI_LHB	STD	a5ed	2	◭	◭	<			25ED ◭ UP-POINTING TRIANGLE WITH LEFT HALF BLACK	
-STD_TRI_LHB_2	STD	8457	2	ї	²_ΦL	^2_PhiL			0457	
-STD_TRI_RHB	STD	a5ee	2	◮	◮	>			25EE ◮ UP-POINTING TRIANGLE WITH RIGHT HALF BLACK	
-STD_TRI_RHB_2	STD	8458	2	ј	²_ΦR	^2_PhiR			0458	
-STD_T_CARON	STD	8164	2	Ť	Ť					
-STD_T_CEDILLA	STD	8162	2	Ţ	Ţ					
-STD_U	STD	55	1	U	U	U				
-STD_UK	STD	a42d	2	UK	UK	UK				
-STD_UNDERSCORE	STD	5f	1	_	_	_				
-STD_UNDO	STD	a38c	2	⎌	⎌					
-STD_UNION	STD	a22a	2	∪	∪					
-STD_UPSILON	STD	83a5	2	Υ	Υ	UPSILON				
-STD_UPSILON_DIALYTIKA	STD	83ab	2	Ϋ	Ϋ					
-STD_UP_ARROW	STD	a191	2	↑	↑	^				
-STD_UP_BLOCKARROW	STD	ab61	2	⭡	⭡					
-STD_UP_DASHARROW	STD	a1e1	2	⇡	⇡					
-STD_US	STD	a42e	2	US	US	US				
-STD_USB_SYMBOL	STD	a434	2	USB	USB	USB				
-STD_USER_MODE	STD	a42c	2	[u]	[u]	[u]				
-STD_U_ACUTE	STD	80da	2	Ú	Ú					
-STD_U_BREVE	STD	816c	2	Ŭ	Ŭ					
-STD_U_CIRC	STD	80db	2	Û	Û					
-STD_U_DIARESIS	STD	80dc	2	Ü	Ü					
-STD_U_GRAVE	STD	80d9	2	Ù	Ù					
-STD_U_MACRON	STD	816a	2	Ū	Ū					
-STD_U_OGONEK	STD	8172	2	Ų	Ų					
-STD_U_RING	STD	816e	2	Ů	Ů					
-STD_U_TILDE	STD	8168	2	Ũ	Ũ					
-STD_V	STD	56	1	V	V	V				
-STD_VOLUME_INTEGRAL	STD	a230	2	∰	∰					
-STD_W	STD	57	1	W	W	W				
-STD_WATCH	STD	a31a	2	⌚	⌚					
-STD_WCOMMA	STD	a788	2	➈	➈		waist comma	dingbat circled sans-serif digit nine	JM ff0c Changed from FF0C to 2788	
-STD_WDOT	STD	a2c5	2	⋅	⋅	.			JM 22c5	
-STD_WHITE_RIGHTSMALLTRIANGLE	STD	a5b9	2	▹	▹					
-STD_WHITE_RIGHTTRIANGLE	STD	a5b7	2	▷	▷					
-STD_WPERIOD	STD	a789	2	➉	➉	.	waist period	dingbat circled sans-serif number ten	JM ff0e Changed from FF0E to 2789	
-STD_W_CIRC	STD	8174	2	Ŵ	Ŵ					
-STD_X	STD	58	1	X	X	X				
-STD_XI	STD	839e	2	Ξ	Ξ	XI				
-STD_XOR	STD	a2bb	2	⊻	⊻					
-STD_Y	STD	59	1	Y	Y	Y				
-STD_YEN	STD	80a5	2	¥	¥					
-STD_YX	STD	a9f0	2	⧰	_y^x	y^x	integral bounds y→x	error-barred white diamond		
-STD_Y_ACUTE	STD	80dd	2	Ý	Ý					
-STD_Y_CIRC	STD	8176	2	Ŷ	Ŷ					
-STD_Y_DIARESIS	STD	8178	2	Ÿ	Ÿ					
-STD_Z	STD	5a	1	Z	Z	Z				
-STD_ZETA	STD	8396	2	Ζ	Ζ	ZETA				
-STD_Z_ACUTE	STD	8179	2	Ź	Ź					
-STD_Z_CARON	STD	817d	2	Ž	Ž					
-STD_Z_DOT	STD	817b	2	Ż	Ż					
-STD_a	STD	61	1	a	a	a				
-STD_a_ACUTE	STD	80e1	2	á	á					
-STD_a_BREVE	STD	8103	2	ă	ă					
-STD_a_CIRC	STD	80e2	2	â	â					
-STD_a_DIARESIS	STD	80e4	2	ä	ä					
-STD_a_GRAVE	STD	80e0	2	à	à					
-STD_a_MACRON	STD	8101	2	ā	ā					
-STD_a_OGONEK	STD	8105	2	ą	ą					
-STD_a_RING	STD	80e5	2	å	å					
-STD_a_TILDE	STD	80e3	2	ã	ã					
-STD_ae	STD	80e6	2	æ	æ					
-STD_alpha	STD	83b1	2	α	α	alpha				
-STD_alpha_TONOS	STD	83ac	2	ά	ά					
-STD_b	STD	62	1	b	b	b				
-STD_beta	STD	83b2	2	β	β	beta				
-STD_c	STD	63	1	c	c	c				
-STD_c_ACUTE	STD	8107	2	ć	ć					
-STD_c_CARON	STD	810d	2	č	č					
-STD_c_CEDILLA	STD	80e7	2	ç	ç					
-STD_case	STD	a67b	2	♻	♻		case	black universal recycling symbol	JM	
-STD_chi	STD	83c7	2	χ	χ	chi				
-STD_d	STD	64	1	d	d	d				
-STD_d_APOSTROPHE	STD	810f	2	ď	ď					
-STD_d_STROKE	STD	8111	2	đ	đ					
-STD_delta	STD	83b4	2	δ	δ	delta				
-STD_digamma	STD	83dd	2	ϝ	ϝ				JM GREEK	
-STD_e	STD	65	1	e	e	e				
-STD_e_ACUTE	STD	80e9	2	é	é					
-STD_e_BREVE	STD	8115	2	ĕ	ĕ					
-STD_e_CARON	STD	811b	2	ě	ě					
-STD_e_CIRC	STD	80ea	2	ê	ê					
-STD_e_DIARESIS	STD	80eb	2	ë	ë					
-STD_e_DOT	STD	8117	2	ė	ė					
-STD_e_GRAVE	STD	80e8	2	è	è					
-STD_e_MACRON	STD	8113	2	ē	ē					
-STD_e_OGONEK	STD	8119	2	ę	ę					
-STD_epsilon	STD	83b5	2	ε	ε	epsilon				
-STD_epsilon_TONOS	STD	83ad	2	έ	έ					
-STD_eta	STD	83b7	2	η	η	eta				
-STD_eta_TONOS	STD	83ae	2	ή	ή					
-STD_eth	STD	80f0	2	ð	ð					
-STD_f	STD	66	1	f	f	f				
-STD_fg	STD	a9f1	2	⧱	_f^g	fg	fg shift	error-barred black diamond		
-STD_g	STD	67	1	g	g	g				
-STD_g_BREVE	STD	811f	2	ğ	ğ					
-STD_gamma	STD	83b3	2	γ	γ	gamma				
-STD_h	STD	68	1	h	h	h				
-STD_h_STROKE	STD	8127	2	ħ	ħ					
-STD_i	STD	69	1	i	i	i				
-STD_i_ACUTE	STD	80ed	2	í	í					
-STD_i_BREVE	STD	812d	2	ĭ	ĭ	i				
-STD_i_CIRC	STD	80ee	2	î	î					
-STD_i_DIARESIS	STD	80ef	2	ï	ï					
-STD_i_DOTLESS	STD	8131	2	ı	ı					
-STD_i_GRAVE	STD	80ec	2	ì	ì					
-STD_i_MACRON	STD	812b	2	ī	ī					
-STD_i_OGONEK	STD	812f	2	į	į					
-STD_iota	STD	83b9	2	ι	ι	iota				
-STD_iota_DIALYTIKA	STD	83ca	2	ϊ	ϊ					
-STD_iota_DIALYTIKA_TONOS	STD	8390	2	ΐ	ΐ					
-STD_iota_TONOS	STD	83af	2	ί	ί					
-STD_j	STD	6a	1	j	j	j				
-STD_j_CIRC	STD	8135	2	ĵ	ĵ					
-STD_k	STD	6b	1	k	k	k				
-STD_k_CIRC	STD	8137	2	ķ	ķ					
-STD_kappa	STD	83ba	2	κ	κ	kappa				
-STD_l	STD	6c	1	l	l	l				
-STD_l_ACUTE	STD	813a	2	ĺ	ĺ					
-STD_l_APOSTROPHE	STD	813e	2	ľ	ľ					
-STD_l_STROKE	STD	8142	2	ł	ł					
-STD_lambda	STD	83bb	2	λ	λ	lambda				
-STD_litre	STD	a113	2	ℓ	ℓ	l				
-STD_m	STD	6d	1	m	m	m				
-STD_mu	STD	83bc	2	μ	μ	mu				
-STD_n	STD	6e	1	n	n	n				
-STD_n_ACUTE	STD	8144	2	ń	ń					
-STD_n_CARON	STD	8148	2	ň	ň					
-STD_n_TILDE	STD	80f1	2	ñ	ñ					
-STD_nu	STD	83bd	2	ν	ν	nu				
-STD_num	STD	a67e	2	♾	♾		num	permanent paper sign	JM	
-STD_o	STD	6f	1	o	o	o				
-STD_o_ACUTE	STD	80f3	2	ó	ó					
-STD_o_BREVE	STD	814f	2	ŏ	ŏ					
-STD_o_CIRC	STD	80f4	2	ô	ô					
-STD_o_DIARESIS	STD	80f6	2	ö	ö					
-STD_o_GRAVE	STD	80f2	2	ò	ò					
-STD_o_MACRON	STD	814d	2	ō	ō					
-STD_o_STROKE	STD	80f8	2	ø	ø					
-STD_o_TILDE	STD	80f5	2	õ	õ					
-STD_oe	STD	8153	2	œ	œ					
-STD_omega	STD	83c9	2	ω	ω	omega				
-STD_omega_TONOS	STD	83ce	2	ώ	ώ					
-STD_omicron	STD	83bf	2	ο	ο	omicron				
-STD_omicron_TONOS	STD	83cc	2	ό	ό					
-STD_op_i	STD	a148	2	ⅈ	ⅈ	i			JM	
-STD_op_j	STD	a149	2	ⅉ	ⅉ	j			JM	
-STD_p	STD	70	1	p	p	p				
-STD_phi	STD	83c6	2	φ	φ	phi				
-STD_phi_m	STD	83d5	2	ϕ	ϕ	phi_m				
-STD_pi	STD	83c0	2	π	π	pi				
-STD_psi	STD	83c8	2	ψ	ψ	psi				
-STD_q	STD	71	1	q	q	q				
-STD_qoppa	STD	83d9	2	ϙ	ϙ				JM GREEK	
-STD_r	STD	72	1	r	r	r				
-STD_r_ACUTE	STD	8155	2	ŕ	ŕ					
-STD_r_CARON	STD	8159	2	ř	ř					
-STD_rho	STD	83c1	2	ρ	ρ	rho				
-STD_s	STD	73	1	s	s	s				
-STD_s_ACUTE	STD	815b	2	ś	ś					
-STD_s_CARON	STD	8161	2	š	š					
-STD_s_CEDILLA	STD	815f	2	ş	ş					
-STD_s_SHARP	STD	80df	2	ß	ß					
-STD_sampi	STD	83e1	2	ϡ	ϡ				JM GREEK	
-STD_sigma	STD	83c3	2	σ	σ	sigma				
-STD_sigma_end	STD	83c2	2	ς	ς					
-STD_t	STD	74	1	t	t	t				
-STD_t_APOSTROPHE	STD	8165	2	ť	ť					
-STD_t_CEDILLA	STD	8163	2	ţ	ţ					
-STD_tau	STD	83c4	2	τ	τ	tau				
-STD_theta	STD	83d1	2	ϑ	ϑ	theta				
-STD_theta_m	STD	83b8	2	θ	θ					
-STD_u	STD	75	1	u	u	u				
-STD_u_ACUTE	STD	80fa	2	ú	ú					
-STD_u_BAR	STD	8380	2	u̅	u̅	u_bar				
-STD_u_BREVE	STD	816d	2	ŭ	ŭ					
-STD_u_CIRC	STD	80fb	2	û	û					
-STD_u_CIRC2	STD	83a2	2	û	û					
-STD_u_DIARESIS	STD	80fc	2	ü	ü					
-STD_u_GRAVE	STD	80f9	2	ù	ù					
-STD_u_MACRON	STD	816b	2	ū	ū					
-STD_u_OGONEK	STD	8173	2	ų	ų					
-STD_u_RING	STD	816f	2	ů	ů					
-STD_u_TILDE	STD	8169	2	ũ	ũ					
-STD_upsilon	STD	83c5	2	υ	υ	upsilon				
-STD_upsilon_DIALYTIKA	STD	83cb	2	ϋ	ϋ					
-STD_upsilon_DIALYTIKA_TONOS	STD	83b0	2	ΰ	ΰ					
-STD_upsilon_TONOS	STD	83cd	2	ύ	ύ					
-STD_v	STD	76	1	v	v	v				
-STD_v_BAR	STD	8381	2	v̅	v̅	v_bar				
-STD_v_CIRC	STD	838b	2	v̂	v̂					
-STD_w	STD	77	1	w	w	w				
-STD_w_BAR	STD	8382	2	w̅	w̅	w_bar				
-STD_w_CIRC	STD	8175	2	ŵ	ŵ					
-STD_x	STD	78	1	x	x	x				
-STD_xTH_ROOT	STD	a21c	2	∜	∜		xth root	fourth root		
-STD_x_BAR	STD	8378	2	x̅	x̅	x_bar				
-STD_x_CIRC	STD	8379	2	x̂	x̂					
-STD_x_UNDER_ROOT	STD	837f	2	Ϳ	Ϳ		x under root	Greek capital letter yot		
-STD_xi	STD	83be	2	ξ	ξ	xi				
-STD_y	STD	79	1	y	y	y				
-STD_y_ACUTE	STD	80fd	2	ý	ý					
-STD_y_BAR	STD	8233	2	ȳ	ȳ	y_bar				
-STD_y_CIRC	STD	8177	2	ŷ	ŷ					
-STD_y_DIARESIS	STD	80ff	2	ÿ	ÿ					
-STD_y_UNDER_ROOT	STD	8232	2	Ȳ	Ȳ		y under root	Latin capital letter y with macron		
-STD_z	STD	7a	1	z	z	z				
-STD_z_ACUTE	STD	817a	2	ź	ź					
-STD_z_BAR	STD	8383	2	z̅	z̅	z_bar				
-STD_z_CARON	STD	817e	2	ž	ž					
-STD_z_CIRC	STD	838d	2	ẑ	ẑ					
-STD_z_DOT	STD	817c	2	ż	ż					
-STD_zeta	STD	83b6	2	ζ	ζ	zeta				
+macro	font	bytes_hex	width	utf8	rejig_canonical	ascii_fallback	c47_paints	unicode_names	sort_rank1	sort_rank2	sort_as	doc_source	doc_curated
+NUM_0_b	NUM	a473	2	⑳	⑳		IRFRAC digit 0	circled number twenty					
+NUM_1_b	NUM	a474	2	⑴	⑴		IRFRAC digit 1	parenthesized digit one					
+NUM_2_b	NUM	a475	2	⑵	⑵		IRFRAC digit 2	parenthesized digit two					
+NUM_3_b	NUM	a476	2	⑶	⑶		IRFRAC digit 3	parenthesized digit three					
+NUM_4_b	NUM	a477	2	⑷	⑷		IRFRAC digit 4	parenthesized digit four					
+NUM_5_b	NUM	a478	2	⑸	⑸		IRFRAC digit 5	parenthesized digit five					
+NUM_6_b	NUM	a479	2	⑹	⑹		IRFRAC digit 6	parenthesized digit six					
+NUM_7_b	NUM	a47a	2	⑺	⑺		IRFRAC digit 7	parenthesized digit seven					
+NUM_8_b	NUM	a47b	2	⑻	⑻		IRFRAC digit 8	parenthesized digit eight					
+NUM_9_b	NUM	a47c	2	⑼	⑼		IRFRAC digit 9	parenthesized digit nine					
+STD_0	STD	30	1	0	0	0			11	11	0		
+STD_1	STD	31	1	1	1	1			18	18	1		
+STD_1_ASTERISK	STD	8454	2	є	₁*	_1*			18	533	1	0454	
+STD_2	STD	32	1	2	2	2			25	25	2		
+STD_3	STD	33	1	3	3	3			29	29	3		
+STD_4	STD	34	1	4	4	4			34	34	4		
+STD_5	STD	35	1	5	5	5			38	38	5		
+STD_6	STD	36	1	6	6	6			42	42	6		
+STD_7	STD	37	1	7	7	7			46	46	7		
+STD_8	STD	38	1	8	8	8			50	50	8		
+STD_9	STD	39	1	9	9	9			54	54	9		
+STD_A	STD	41	1	A	A	A			66	66	A		
+STD_AC	STD	a3e6	2	⏦	⏦				574	575	~	23E6	
+STD_AE	STD	80c6	2	Æ	Æ				66	84	A		
+STD_ALMOST_EQUAL	STD	a248	2	≈	≈	~=			614	622	≪		
+STD_ALPHA	STD	8391	2	Α	Α	ALPHA			418	418	Α		
+STD_AMPERSAND	STD	26	1	&	&	&			608	608	&		
+STD_AND	STD	a227	2	∧	∧				602	603	¬		
+STD_ANGLE	STD	a220	2	∠	∠				652	652	∠		
+STD_ASTERISK	STD	2a	1	*	*	*			526	530	×		
+STD_ASYMPOTICALLY_EQUAL	STD	a243	2	≃	≃				614	621	≪		
+STD_AT	STD	40	1	@	@	@			571	571	@		
+STD_A_ACUTE	STD	80c1	2	Á	Á				66	74	A		
+STD_A_BREVE	STD	8102	2	Ă	Ă				66	88	A		
+STD_A_CIRC	STD	80c2	2	Â	Â				66	76	A		
+STD_A_DIARESIS	STD	80c4	2	Ä	Ä				66	80	A		
+STD_A_GRAVE	STD	80c0	2	À	À				66	72	A		
+STD_A_MACRON	STD	817f	2	ſ	ſ		a macron	Latin small letter long s	66	86	A	was U+0100	
+STD_A_OGONEK	STD	8104	2	Ą	Ą				66	90	A		
+STD_A_RING	STD	80c5	2	Å	Å				66	82	A		
+STD_A_TILDE	STD	80c3	2	Ã	Ã				66	78	A		
+STD_B	STD	42	1	B	B	B			92	92	B		
+STD_BACK_SLASH	STD	5c	1	\	\	\			535	537	/		
+STD_BASE_0	STD	a4ea	2	⓪	⓪		HP 0	circled digit zero	11	17	0		
+STD_BASE_1	STD	a460	2	①	①		base 1	circled digit one	18	24	1		
+STD_BASE_10	STD	a469	2	⑩	⑩		base 10	circled number ten	58	59	⑽		
+STD_BASE_11	STD	a46a	2	⑪	⑪		base 11	circled number eleven	60	60	⑪		
+STD_BASE_12	STD	a46b	2	⑫	⑫		base 12	circled number twelve	61	61	⑫		
+STD_BASE_13	STD	a46c	2	⑬	⑬		base 13	circled number thirteen	62	62	⑬		
+STD_BASE_14	STD	a46d	2	⑭	⑭		base 14	circled number fourteen	63	63	⑭		
+STD_BASE_15	STD	a46e	2	⑮	⑮		base 15	circled number fifteen	64	64	⑮		
+STD_BASE_16	STD	a46f	2	⑯	⑯		base 16	circled number sixteen	65	65	⑯		
+STD_BASE_2	STD	a461	2	②	②		base 2	circled digit two	25	28	2		
+STD_BASE_3	STD	a462	2	③	③		base 3	circled digit three	29	32	3		
+STD_BASE_4	STD	a463	2	④	④		base 4	circled digit four	34	37	4		
+STD_BASE_5	STD	a464	2	⑤	⑤		base 5	circled digit five	38	41	5		
+STD_BASE_6	STD	a465	2	⑥	⑥		base 6	circled digit six	42	45	6		
+STD_BASE_7	STD	a466	2	⑦	⑦		base 7	circled digit seven	46	49	7		
+STD_BASE_8	STD	a467	2	⑧	⑧		base 8	circled digit eight	50	53	8		
+STD_BASE_9	STD	a468	2	⑨	⑨		base 9	circled digit nine	54	57	9		
+STD_BATTERY	STD	a42a	2	[BAT]	[BAT]	[BAT]			655	660	⎙		
+STD_BATTERYHALF	STD	a435	2	[bat]	[bat]	[bat]			655	661	⎙	2435	
+STD_BETA	STD	8392	2	Β	Β	BETA			422	422	Β		
+STD_BINARY_ONE	STD	a027	2	‧	‧		binary one	hyphenation point	18	19	1		
+STD_BINARY_ZERO	STD	a20e	2	∎	∎		binary zero	end of proof	11	12	0		
+STD_BLACK_RIGHTSMALLTRIANGLE	STD	a5b8	2	▸	▸				693	714	␡		
+STD_BLACK_RIGHTTRIANGLE	STD	a5b6	2	▶	▶				693	700	␡		
+STD_BOX	STD	a5a2	2	▢	▢				655	667	⎙	Box with rounded corners 25A2	
+STD_BOXFILLED	STD	a5a6	2	▦	▦				655	668	⎙	Box with hatched fill 25A6	
+STD_BST	STD	a1c9	2	⇉	⇉		BST	rightwards paired arrows	586	590	↑		
+STD_BULLET	STD	a219	2	∙	∙				526	528	×		
+STD_C	STD	43	1	C	C	C			98	98	C		
+STD_CB_OFF	STD	a610	2	☐	☐				671	669	◯	U+2610 U+2610 - ☐ BALLOT BOX (empty checkbox)	
+STD_CB_ON	STD	a612	2	☒	☒				671	670	◯	U+2612 U+2612 - ☒ BALLOT BOX WITH X (checkbox with X)	
+STD_CENT	STD	80a2	2	¢	¢				629	632	%		
+STD_CHECKERED	STD	a592	2	▒	▒				693	699	␡		
+STD_CHECK_MARK	STD	a713	2	✓	✓	ok			697	697	✓		
+STD_CHI	STD	83a7	2	Χ	Χ	CHI			484	484	Χ		
+STD_CIRCUMFLEX	STD	5e	1	^	^	^			538	538	^		
+STD_COLON	STD	3a	1	:	:	:			554	554	:		
+STD_COLON_EQUALS	STD	a254	2	≔	≔				614	618	≪		
+STD_COMMA	STD	2c	1	,	,	,			539	539	,		
+STD_COMMA34	STD	a429	2	,	,	,			539	541	,		
+STD_COMPLEMENT	STD	a201	2	∁	∁				98	111	C		
+STD_COMPLEX_C	STD	a102	2	ℂ	ℂ	C			98	110	C		
+STD_CONTAINS	STD	a20b	2	∋	∋				678	687	Ɐ		
+STD_CONTOUR_INTEGRAL	STD	a22e	2	∮	∮				641	644	∫		
+STD_CORRESPONDS_TO	STD	a258	2	≘	≘				614	623	≪		
+STD_CR	STD	a1b5	2	↵	↵	\n			581	585	←		
+STD_CROSS	STD	80d7	2	×	×	x			526	526	×		
+STD_CUBE_ROOT	STD	a21b	2	∛	∛				29	33	3		
+STD_CURSOR	STD	a427	2	▮	▮				572	573	_		
+STD_CYCLIC	STD	a67a	2	♺	♺				655	665	⎙		
+STD_C_ACUTE	STD	8106	2	Ć	Ć				98	106	C		
+STD_C_CARON	STD	810c	2	Č	Č				98	108	C		
+STD_C_CEDILLA	STD	80c7	2	Ç	Ç				98	104	C		
+STD_D	STD	44	1	D	D	D			113	113	D		
+STD_DATE_D	STD	a145	2	ⅅ	ⅅ	D			113	125	D		
+STD_DC	STD	a393	2	⎓	⎓				521	525	-	2393	
+STD_DEGREE	STD	80b0	2	°	°	deg			11	13	0		
+STD_DELTA	STD	8394	2	Δ	Δ	DELTA			426	426	Δ		
+STD_DIA_OFF	STD	a5c7	2	◇	◇				671	673	◯	U+25c7 U+25CF - ● BLACK CIRCLE (filled circle)	
+STD_DIA_ON	STD	a5c8	2	◈	◈				671	674	◯	U+25c8 U+25C8 - ◈ WHITE DIAMOND CONTAINING BLACK SMALL DIAMOND	
+STD_DIGAMMA	STD	83dc	2	Ϝ	Ϝ				493	493	Ϝ	JM GREEK	
+STD_DIVIDE	STD	80f7	2	÷	÷	/			554	556	:		
+STD_DIVIDES	STD	a223	2	∣	∣				609	610	|		
+STD_DOES_NOT_CONTAIN	STD	a20c	2	∌	∌				678	688	Ɐ		
+STD_DOES_NOT_DIVIDE	STD	a224	2	∤	∤				609	611	|		
+STD_DOLLAR	STD	24	1	$	$	$			629	630	%		
+STD_DOT	STD	80b7	2	·	·	.			526	527	×		
+STD_DOUBLEZERO	STD	7f	1						11	16	0		
+STD_DOUBLE_HIGH_QUOTE	STD	a01f	2	‟	‟				564	568	""""		
+STD_DOUBLE_INTEGRAL	STD	a22c	2	∬	∬				641	642	∫		
+STD_DOUBLE_LOW_QUOTE	STD	a01e	2	„	„				564	567	""""		
+STD_DOUBLE_QUOTE	STD	22	1	""""	""""	""""			564	564	""""		
+STD_DOWN_ARROW	STD	a193	2	↓	↓	v			592	592	↓		
+STD_DOWN_BLOCKARROW	STD	ab63	2	⭣	⭣				592	594	↓		
+STD_DOWN_DASHARROW	STD	a1e3	2	⇣	⇣				592	593	↓		
+STD_D_CARON	STD	810e	2	Ď	Ď				113	121	D		
+STD_D_MINUS1	STD	8452	2	ђ	_d⁻¹	_d^-1			113	126	D	0452	
+STD_D_STROKE	STD	8110	2	Đ	Đ				113	123	D		
+STD_E	STD	45	1	E	E	E			127	127	E		
+STD_ELEMENT_OF	STD	a208	2	∈	∈				678	685	Ɐ		
+STD_ELLIPSIS	STD	a026	2	…	…	...			543	546	.		
+STD_EMPTY_SET	STD	a205	2	∅	∅				678	682	Ɐ		
+STD_EOT_PIC	STD	a404	2	␄	␄				693	698	␡		
+STD_EPSILON	STD	8395	2	Ε	Ε	EPSILON			429	429	Ε		
+STD_EQUAL	STD	3d	1	=	=	=			614	619	≪		
+STD_EQUALS_SH	STD	8455	2	ѕ	ѕ				614	620	≪	0455	
+STD_ESC_PIC	STD	a41b	2	␛	␛				693	702	␡		
+STD_ESTIMATES	STD	a259	2	≙	≙				614	624	≪		
+STD_ETA	STD	8397	2	Η	Η	ETA			434	434	Η		
+STD_ETH	STD	80d0	2	Ð	Ð				113	119	D		
+STD_EURO	STD	a0ac	2	€	€				629	631	%		
+STD_EXCLAMATION_MARK	STD	21	1	!	!	!			550	550	!		
+STD_E_ACUTE	STD	80c9	2	É	É				127	135	E		
+STD_E_BREVE	STD	8114	2	Ĕ	Ĕ				127	143	E		
+STD_E_CARON	STD	811a	2	Ě	Ě				127	149	E		
+STD_E_CIRC	STD	80ca	2	Ê	Ê				127	137	E		
+STD_E_DIARESIS	STD	80cb	2	Ë	Ë				127	139	E		
+STD_E_DOT	STD	8116	2	Ė	Ė				127	145	E		
+STD_E_GRAVE	STD	80c8	2	È	È				127	133	E		
+STD_E_MACRON	STD	8112	2	Ē	Ē				127	141	E		
+STD_E_OGONEK	STD	8118	2	Ę	Ę				127	147	E		
+STD_EulerE	STD	a147	2	ⅇ	ⅇ	e			127	152	E	JM	
+STD_F	STD	46	1	F	F	F			153	153	F		
+STD_FOR_ALL	STD	ac6f	2	Ɐ	Ɐ	forall			678	678	Ɐ	was U+2200	
+STD_G	STD	47	1	G	G	G			162	162	G		
+STD_GAMMA	STD	8393	2	Γ	Γ	GAMMA			424	424	Γ		
+STD_GAUSS_BLACK_L	STD	a430	2	[	[	[			509	509	␰		
+STD_GAUSS_BLACK_R	STD	a433	2	]	]	]			509	512	␰		
+STD_GAUSS_WHITE_L	STD	a432	2	(	(	(			509	511	␰		
+STD_GAUSS_WHITE_R	STD	a431	2	)	)	)			509	510	␰		
+STD_GREATER_EQUAL	STD	a265	2	≥	≥	>=			614	626	≪		
+STD_GREATER_THAN	STD	3e	1	>	>	>			614	627	≪		
+STD_G_BREVE	STD	811e	2	Ğ	Ğ				162	169	G		
+STD_H	STD	48	1	H	H	H			172	172	H		
+STD_HAMBURGER	STD	a1cc	2	⇌	⇌		hamburger	rightwards harpoon over leftwards harpoon	601	601	⇌		
+STD_HOLLOW_DOWN_ARROW	STD	a1e9	2	⇩	⇩				592	595	↓		
+STD_HOLLOW_UP_ARROW	STD	a1e7	2	⇧	⇧				586	589	↑		
+STD_HOURGLASS	STD	a31b	2	⌛	⌛				655	656	⎙		
+STD_HOURGLASS_WH	STD	a9d6	2	⧖	⧖				655	657	⎙		
+STD_HP_0	STD	a4ea	2	⓪	⓪		HP 0	circled digit zero	11	17	0	24ea	
+STD_HP_1	STD	a4f5	2	⓵	⓵		HP 1	double circled digit one				24f5	
+STD_HP_2	STD	a4f6	2	⓶	⓶		HP 2	double circled digit two					
+STD_HP_3	STD	a4f7	2	⓷	⓷		HP 3	double circled digit three					
+STD_HP_4	STD	a4f8	2	⓸	⓸		HP 4	double circled digit four					
+STD_HP_5	STD	a4f9	2	⓹	⓹		HP 5	double circled digit five					
+STD_HP_6	STD	a4fa	2	⓺	⓺		HP 6	double circled digit six					
+STD_HP_7	STD	a4fb	2	⓻	⓻		HP 7	double circled digit seven					
+STD_HP_8	STD	a4fc	2	⓼	⓼		HP 8	double circled digit eight					
+STD_HP_9	STD	a4fd	2	⓽	⓽		HP 9	double circled digit nine					
+STD_HP_MINUS	STD	a4fe	2	⓾	⓾		HP minus	double circled number ten					
+STD_HP_PERIOD	STD	a024	2	․	․				543	549	.	2024	
+STD_HP_PLUS	STD	a4ff	2	⓿	⓿		HP plus	negative circled digit zero					
+STD_I	STD	49	1	I	I	I			182	182	I		
+STD_IDENTICAL_TO	STD	a261	2	≡	≡				614	617	≪		
+STD_INCREMENT	STD	a206	2	∆	∆				678	683	Ɐ		
+STD_INFINITY	STD	a21e	2	∞	∞	inf			638	638	∞		
+STD_INTEGER_Z	STD	a124	2	ℤ	ℤ	Z			402	414	Z		
+STD_INTEGER_Z_SMALL	STD	a125	2	℥	℥		integer z small	ounce sign	402	415	Z		
+STD_INTEGRAL	STD	a22b	2	∫	∫	integral			641	641	∫		
+STD_INTERSECTION	STD	a229	2	∩	∩				678	689	Ɐ		
+STD_INVERTED_EXCLAMATION_MARK	STD	80a1	2	¡	¡				550	551	!		
+STD_INVERTED_QUESTION_MARK	STD	80bf	2	¿	¿				552	553	?		
+STD_INV_BRIDGE	STD	a3b5	2	⎵	⎵				1	10	 	JM 23b5 Changed from 033A to 23B5	
+STD_IOTA	STD	8399	2	Ι	Ι	IOTA			441	441	Ι		
+STD_IOTA_DIALYTIKA	STD	83aa	2	Ϊ	Ϊ				441	444	Ι		
+STD_IRRATIONAL_I	STD	a110	2	ℐ	ℐ		irrational i	script capital i	182	205	I		
+STD_I_ACUTE	STD	80cd	2	Í	Í				182	190	I		
+STD_I_BREVE	STD	812c	2	Ĭ	Ĭ				182	198	I		
+STD_I_CIRC	STD	80ce	2	Î	Î				182	192	I		
+STD_I_DIARESIS	STD	80cf	2	Ï	Ï				182	194	I		
+STD_I_DOT	STD	8130	2	İ	İ				182	202	I		
+STD_I_GRAVE	STD	80cc	2	Ì	Ì				182	188	I		
+STD_I_MACRON	STD	812a	2	Ī	Ī				182	196	I		
+STD_I_OGONEK	STD	812e	2	Į	Į				182	200	I		
+STD_J	STD	4a	1	J	J	J			206	206	J		
+STD_K	STD	4b	1	K	K	K			214	214	K		
+STD_KAPPA	STD	839a	2	Κ	Κ	KAPPA			447	447	Κ		
+STD_K_ASTERISK	STD	8453	2	ѓ	*ₖ	*_k			214	534	K	0453	
+STD_L	STD	4c	1	L	L	L			221	221	L		
+STD_LAMBDA	STD	839b	2	Λ	Λ	LAMBDA			449	449	Λ		
+STD_LEFT_ARROW	STD	a190	2	←	←	<-			581	581	←		
+STD_LEFT_BLOCKARROW	STD	ab60	2	⭠	⭠				581	583	←		
+STD_LEFT_CURLY_BRACKET	STD	7b	1	{	{	{			507	507	{		
+STD_LEFT_DASHARROW	STD	a1e0	2	⇠	⇠	<--			581	582	←		
+STD_LEFT_DOUBLE_ANGLE	STD	80ab	2	«	«				564	569	""""		
+STD_LEFT_DOUBLE_QUOTE	STD	a01c	2	“	“				564	565	""""		
+STD_LEFT_PARENTHESIS	STD	28	1	(	(	(			497	497	(		
+STD_LEFT_RIGHT_ARROWS	STD	a194	2	↔	↔	<->			597	598	⇄		
+STD_LEFT_RIGHT_DOUBLE_ARROW	STD	a1d4	2	⇔	⇔	<=>			597	599	⇄		
+STD_LEFT_SINGLE_QUOTE	STD	a018	2	‘	‘				558	559	'		
+STD_LEFT_SQUARE_BRACKET	STD	5b	1	[	[	[			499	499	[		
+STD_LESS_EQUAL	STD	a264	2	≤	≤	<=			614	616	≪		
+STD_LESS_THAN	STD	3c	1	<	<	<			614	615	≪		
+STD_LF_PIC	STD	a40a	2	␊	␊				693	701	␡		
+STD_L_ACUTE	STD	8139	2	Ĺ	Ĺ				221	228	L		
+STD_L_APOSTROPHE	STD	813d	2	Ľ	Ľ				221	230	L		
+STD_L_STROKE	STD	8141	2	Ł	Ł				221	232	L		
+STD_M	STD	4d	1	M	M	M			234	234	M		
+STD_MAT_BL	STD	a3a3	2	⎣	⎣				499	502	[		
+STD_MAT_BR	STD	a3a6	2	⎦	⎦				499	506	[		
+STD_MAT_ML	STD	a3a2	2	⎢	⎢				499	501	[		
+STD_MAT_MR	STD	a3a5	2	⎥	⎥				499	505	[		
+STD_MAT_TL	STD	a3a1	2	⎡	⎡				499	500	[		
+STD_MAT_TR	STD	a3a4	2	⎤	⎤				499	504	[		
+STD_MEASURED_ANGLE	STD	a221	2	∡	∡				652	653	∠		
+STD_MICRO	STD	80b5	2	µ	µ				451	453	Μ		
+STD_MINUS	STD	2d	1	-	-	-			521	521	-		
+STD_MINUS_PLUS	STD	a213	2	∓	∓	-+			521	524	-		
+STD_MODE_F	STD	9e9d	2	ẝ	ẝ		f-shift	Latin small letter long s with high stroke	153	160	F	1E9D	
+STD_MODE_G	STD	9e9f	2	ẟ	ẟ		g-shift	Latin small letter delta	162	171	G	1E9F	
+STD_MU	STD	839c	2	Μ	Μ	MU			451	451	Μ		
+STD_MUCH_GREATER	STD	a26b	2	≫	≫				614	628	≪		
+STD_MUCH_LESS	STD	a26a	2	≪	≪				614	614	≪		
+STD_M_ALPHA	STD	8450	2	ѐ	_(mα)	_(malpha)			234	240	M	0450	
+STD_N	STD	4e	1	N	N	N			241	241	N		
+STD_NABLA	STD	a207	2	∇	∇				678	684	Ɐ		
+STD_NAND	STD	a2bc	2	⊼	⊼				602	606	¬		
+STD_NATURAL_N	STD	a115	2	ℕ	ℕ	N			241	253	N		
+STD_NEG_EXCLAMATION_MARK	STD	a42f	2	¡	¡				655	663	⎙		
+STD_NOR	STD	a2bd	2	⊽	⊽				602	607	¬		
+STD_NOT	STD	80ac	2	¬	¬				602	602	¬		
+STD_NOT_ELEMENT_OF	STD	a209	2	∉	∉				678	686	Ɐ		
+STD_NOT_EQUAL	STD	a260	2	≠	≠	!=			614	625	≪		
+STD_NOT_PARALLEL	STD	a226	2	∦	∦				609	613	|		
+STD_NOT_SUBSET_OF	STD	a284	2	⊄	⊄				678	692	Ɐ	2284	
+STD_NQUOTE	STD	82bc	2	ʼ	ʼ				558	563	'	JM 02bc	
+STD_NU	STD	839d	2	Ν	Ν	NU			455	455	Ν		
+STD_NUMBER_SIGN	STD	23	1	#	#	#			675	675	#		
+STD_N_ACUTE	STD	8143	2	Ń	Ń				241	249	N		
+STD_N_ASTERISK	STD	8451	2	ё	_n^*	_n*			526	532	×	0451	
+STD_N_CARON	STD	8147	2	Ň	Ň				241	251	N		
+STD_N_TILDE	STD	80d1	2	Ñ	Ñ				241	247	N		
+STD_O	STD	4f	1	O	O	O			255	255	O		
+STD_OBLIQUE1	STD	a421	2	␡	␡		oblique 1	symbol for delete	693	693	␡		
+STD_OBLIQUE2	STD	a422	2	␢	␢		oblique 2	blank symbol	693	694	␡		
+STD_OBLIQUE3	STD	a425	2	␥	␥		oblique 3	symbol for delete form two	693	695	␡		
+STD_OBLIQUE4	STD	a426	2	␦	␦		oblique 4	symbol for substitute form two	693	696	␡		
+STD_OE	STD	8152	2	Œ	Œ				255	278	O		
+STD_OMEGA	STD	83a9	2	Ω	Ω	OMEGA			488	488	Ω		
+STD_OMICRON	STD	839f	2	Ο	Ο	OMICRON			459	459	Ο		
+STD_ONE_HALF	STD	80bd	2	½	½				18	20	1		
+STD_ONE_QUARTER	STD	80bc	2	¼	¼				18	21	1		
+STD_OPEN_BOX	STD	a423	2	␣	␣				1	9	 		
+STD_OR	STD	a228	2	∨	∨				602	604	¬		
+STD_OVERFLOW_CARRY	STD	80a9	2	©	©		overflow carry	copyright sign	255	259	O		
+STD_O_ACUTE	STD	80d3	2	Ó	Ó				255	264	O		
+STD_O_BREVE	STD	814e	2	Ŏ	Ŏ				255	276	O		
+STD_O_CIRC	STD	80d4	2	Ô	Ô				255	266	O		
+STD_O_DIARESIS	STD	80d6	2	Ö	Ö				255	270	O		
+STD_O_GRAVE	STD	80d2	2	Ò	Ò				255	262	O		
+STD_O_MACRON	STD	814c	2	Ō	Ō				255	274	O		
+STD_O_STROKE	STD	80d8	2	Ø	Ø				255	272	O		
+STD_O_TILDE	STD	80d5	2	Õ	Õ				255	268	O		
+STD_P	STD	50	1	P	P	P			280	280	P		
+STD_PARALLEL	STD	a225	2	∥	∥				609	612	|		
+STD_PARTIAL_DIFF	STD	a202	2	∂	∂	d			678	679	Ɐ		
+STD_PERCENT	STD	25	1	%	%	%			629	629	%		
+STD_PERIOD	STD	2e	1	.	.	.			543	543	.		
+STD_PERIOD34	STD	a428	2	.	.	.			543	545	.		
+STD_PERPENDICULAR	STD	a2a5	2	⊥	⊥				650	651	∟		
+STD_PGM_BEGIN	STD	a42b	2	▷	▷				586	591	↑		
+STD_PHI	STD	83a6	2	Φ	Φ	PHI			482	482	Φ		
+STD_PI	STD	83a0	2	Π	Π	PI			462	462	Π		
+STD_PIPE	STD	7c	1	|	|	|			609	609	|		
+STD_PLANCK	STD	a10e	2	ℎ	ℎ				172	174	H		
+STD_PLANCK_2PI	STD	a10f	2	ℏ	ℏ				172	181	H		
+STD_PLUS	STD	2b	1	+	+	+			517	517	+		
+STD_PLUS_MINUS	STD	80b1	2	±	±	+-			517	520	+		
+STD_POUND	STD	80a3	2	£	£				629	633	%		
+STD_POWER_SYMBOL	STD	a3fb	2	⏻	⏻				655	666	⎙		
+STD_PRINTER	STD	a399	2	⎙	⎙	PRT			655	655	⎙		
+STD_PRODUCT	STD	a20f	2	∏	∏	prod			462	463	Π		
+STD_PROPORTIONAL	STD	a21d	2	∝	∝				636	637	√		
+STD_PSI	STD	83a8	2	Ψ	Ψ	PSI			486	486	Ψ		
+STD_P_2	STD	8456	2	і	²_p	^2_p			280	286	P	0456	
+STD_Q	STD	51	1	Q	Q	Q			287	287	Q		
+STD_QOPPA	STD	83d8	2	Ϙ	Ϙ				491	491	Ϙ	JM GREEK	
+STD_QUESTION_MARK	STD	3f	1	?	?	?			552	552	?		
+STD_QUOTE	STD	27	1	'	'	'			558	558	'		
+STD_R	STD	52	1	R	R	R			294	294	R		
+STD_RATIO	STD	a236	2	∶	∶				554	555	:		
+STD_RATIONAL_Q	STD	a11a	2	ℚ	ℚ	Q			287	293	Q		
+STD_RB_OFF	STD	a5ef	2	◯	◯				671	671	◯	U+25ef U+25EF - ◯ LARGE CIRCLE (large outline circle)	
+STD_RB_ON	STD	a9bf	2	⦿	⦿				671	672	◯	U+29bf U+29BF - ⦿ CIRCLED BULLET (circle with filled center dot)	
+STD_REAL_R	STD	a11d	2	ℝ	ℝ	R			294	305	R		
+STD_RHO	STD	83a1	2	Ρ	Ρ	RHO			468	468	Ρ		
+STD_RIGHT_ANGLE	STD	a21f	2	∟	∟				650	650	∟		
+STD_RIGHT_ARROW	STD	a192	2	→	→	->			576	576	→		
+STD_RIGHT_BLOCKARROW	STD	ab62	2	⭢	⭢				576	579	→		
+STD_RIGHT_CURLY_BRACKET	STD	7d	1	}	}	}			507	508	{		
+STD_RIGHT_DASHARROW	STD	a1e2	2	⇢	⇢	-->			576	578	→		
+STD_RIGHT_DOUBLE_ANGLE	STD	80bb	2	»	»				564	570	""""		
+STD_RIGHT_DOUBLE_ARROW	STD	a1d2	2	⇒	⇒	=>			576	580	→		
+STD_RIGHT_DOUBLE_QUOTE	STD	a01d	2	”	”				564	566	""""		
+STD_RIGHT_OVER_LEFT_ARROW	STD	a1c4	2	⇄	⇄	<>	right over left arrow	rightwards arrow over leftwards arrow	597	597	⇄		
+STD_RIGHT_PARENTHESIS	STD	29	1	)	)	)			497	498	(		
+STD_RIGHT_SHORT_ARROW	STD	a1c0	2	⇀	⇀		right short arrow	rightwards harpoon with barb upwards	576	577	→		
+STD_RIGHT_SINGLE_QUOTE	STD	a019	2	’	’				558	560	'		
+STD_RIGHT_SQUARE_BRACKET	STD	5d	1	]	]	]			499	503	[		
+STD_RIGHT_TACK	STD	a2a2	2	⊢	⊢				319	332	T	JM	
+STD_RING	STD	a218	2	∘	∘				526	529	×		
+STD_R_ACUTE	STD	8154	2	Ŕ	Ŕ				294	301	R		
+STD_R_CARON	STD	8158	2	Ř	Ř				294	303	R		
+STD_S	STD	53	1	S	S	S			306	306	S		
+STD_SAMPI	STD	83e0	2	Ϡ	Ϡ				495	495	Ϡ	JM GREEK	
+STD_SECTION	STD	80a7	2	§	§				629	635	%		
+STD_SEMICOLON	STD	3b	1	;	;	;			557	557	;		
+STD_SERIAL_IO	STD	a195	2	↕	↕				600	600	↕		
+STD_SIGMA	STD	83a3	2	Σ	Σ	SIGMA			470	470	Σ		
+STD_SINGLE_HIGH_QUOTE	STD	a01b	2	‛	‛				558	562	'		
+STD_SINGLE_LOW_QUOTE	STD	a01a	2	‚	‚				558	561	'		
+STD_SLASH	STD	2f	1	/	/	/			535	535	/		
+STD_SMALLCAP_A	STD	845a	2	њ	њ				66	708	A		
+STD_SMALLCAP_B	STD	8299	2	ʙ	ʙ				92	706	B		
+STD_SMALLCAP_C	STD	9d04	2	ᴄ	ᴄ				98	709	C		
+STD_SMALLCAP_D	STD	9d05	2	ᴅ	ᴅ				113	710	D		
+STD_SMALLCAP_L	STD	829f	2	ʟ	ʟ				221	707	L		
+STD_SMALLCAP_T	STD	9d1b	2	ᴛ	ᴛ				319	711	T		
+STD_SMALLCAP_X	STD	8459	2	љ	љ				66	704	A		
+STD_SMALLCAP_Y	STD	828f	2	ʏ	ʏ				387	705	Y		
+STD_SMALLCAP_Z	STD	9d22	2	ᴢ	ᴢ				402	712	Z		
+STD_SMALL_SQUARE	STD	a5aa	2	▪	▪				693	703	␡		
+STD_SPACE	STD	20	1	 	 	 			1	1	 		
+STD_SPACE_3_PER_EM	STD	a004	2	 	 	 			1	3	 		
+STD_SPACE_4_PER_EM	STD	a005	2	 	 	 			1	4	 		
+STD_SPACE_6_PER_EM	STD	a006	2	 	 	 			1	5	 		
+STD_SPACE_EM	STD	a003	2	 	 				1	2	 		
+STD_SPACE_FIGURE	STD	a007	2	 	 				1	6	 		
+STD_SPACE_HAIR	STD	a00a	2	 	 				1	8	 		
+STD_SPACE_PUNCTUATION	STD	a008	2	 	 				1	7	 		
+STD_SPHERICAL_ANGLE	STD	a222	2	∢	∢				652	654	∠		
+STD_SQUARE_ROOT	STD	a21a	2	√	√	sqrt			636	636	√		
+STD_SST	STD	a1cb	2	⇋	⇋		SST	leftwards harpoon over rightwards harpoon	592	596	↓		
+STD_SUBSET_OF	STD	a282	2	⊂	⊂				678	691	Ɐ	2282	
+STD_SUB_0	STD	a080	2	₀	₀	_0			11	15	0		
+STD_SUB_1	STD	a081	2	₁	₁	_1			18	23	1		
+STD_SUB_10	STD	a47d	2	⑽	⑽		subscript 10	parenthesized number ten	58	58	⑽		
+STD_SUB_2	STD	a082	2	₂	₂	_2			25	27	2		
+STD_SUB_3	STD	a083	2	₃	₃	_3			29	31	3		
+STD_SUB_4	STD	a084	2	₄	₄	_4			34	36	4		
+STD_SUB_5	STD	a085	2	₅	₅	_5			38	40	5		
+STD_SUB_6	STD	a086	2	₆	₆	_6			42	44	6		
+STD_SUB_7	STD	a087	2	₇	₇	_7			46	48	7		
+STD_SUB_8	STD	a088	2	₈	₈	_8			50	52	8		
+STD_SUB_9	STD	a089	2	₉	₉	_9			54	56	9		
+STD_SUB_A	STD	a4d0	2	ⓐ	ⓐ	_A	subscript A	circled Latin small letter a	66	70	A		
+STD_SUB_B	STD	a4d1	2	ⓑ	ⓑ	_B	subscript B	circled Latin small letter b	92	96	B		
+STD_SUB_C	STD	a4d2	2	ⓒ	ⓒ	_C	subscript C	circled Latin small letter c	98	102	C		
+STD_SUB_D	STD	a4d3	2	ⓓ	ⓓ	_D	subscript D	circled Latin small letter d	113	117	D		
+STD_SUB_E	STD	a4d4	2	ⓔ	ⓔ	_E	subscript E	circled Latin small letter e	127	131	E		
+STD_SUB_EARTH	STD	a295	2	⊕	⊕	earth			649	649	⊕		
+STD_SUB_E_OUTLINE	STD	a073	2	ₑ	ₑ				127	151	E		
+STD_SUB_F	STD	a4d5	2	ⓕ	ⓕ	_F	subscript F	circled Latin small letter f	153	158	F		
+STD_SUB_G	STD	a4d6	2	ⓖ	ⓖ	_G	subscript G	circled Latin small letter g	162	167	G		
+STD_SUB_H	STD	a4d7	2	ⓗ	ⓗ	_H	subscript H	circled Latin small letter h	172	178	H		
+STD_SUB_I	STD	a4d8	2	ⓘ	ⓘ	_I	subscript I	circled Latin small letter i	182	186	I		
+STD_SUB_INFINITY	STD	a09f	2	∞_	∞_				638	640	∞		
+STD_SUB_J	STD	a4d9	2	ⓙ	ⓙ	_J	subscript J	circled Latin small letter j	206	210	J		
+STD_SUB_K	STD	a4da	2	ⓚ	ⓚ	_K	subscript K	circled Latin small letter k	214	218	K		
+STD_SUB_L	STD	a4db	2	ⓛ	ⓛ	_L	subscript L	circled Latin small letter l	221	225	L		
+STD_SUB_M	STD	a4dc	2	ⓜ	ⓜ	_M	subscript M	circled Latin small letter m	234	238	M		
+STD_SUB_MINUS	STD	a08b	2	₋	₋	_-			521	523	-		
+STD_SUB_N	STD	a4dd	2	ⓝ	ⓝ	_N	subscript N	circled Latin small letter n	241	245	N		
+STD_SUB_O	STD	a4de	2	ⓞ	ⓞ	_O	subscript O	circled Latin small letter o	255	260	O		
+STD_SUB_P	STD	a4df	2	ⓟ	ⓟ	_P	subscript P	circled Latin small letter p	280	284	P		
+STD_SUB_PLUS	STD	a08a	2	₊	₊	_+			517	519	+		
+STD_SUB_Q	STD	a4e0	2	ⓠ	ⓠ	_Q	subscript Q	circled Latin small letter q	287	291	Q		
+STD_SUB_R	STD	a4e1	2	ⓡ	ⓡ	_R	subscript R	circled Latin small letter r	294	299	R		
+STD_SUB_S	STD	a4e2	2	ⓢ	ⓢ	_S	subscript S	circled Latin small letter s	306	310	S		
+STD_SUB_SUN	STD	a29a	2	⊚	⊚	sun			647	648	⊙		
+STD_SUB_T	STD	a4e3	2	ⓣ	ⓣ	_T	subscript T	circled Latin small letter t	319	325	T		
+STD_SUB_U	STD	a4e4	2	ⓤ	ⓤ	_U	subscript U	circled Latin small letter u	333	337	U		
+STD_SUB_V	STD	a4e5	2	ⓥ	ⓥ	_V	subscript V	circled Latin small letter v	359	363	V		
+STD_SUB_W	STD	a4e6	2	ⓦ	ⓦ	_W	subscript W	circled Latin small letter w	367	371	W		
+STD_SUB_X	STD	a4e7	2	ⓧ	ⓧ	_X	subscript X	circled Latin small letter x	376	381	X		
+STD_SUB_Y	STD	a4e8	2	ⓨ	ⓨ	_Y	subscript Y	circled Latin small letter y	387	391	Y		
+STD_SUB_Z	STD	a4e9	2	ⓩ	ⓩ	_Z	subscript Z	circled Latin small letter z	402	406	Z		
+STD_SUB_a	STD	a49c	2	⒜	⒜	_a	subscript a	parenthesized Latin small letter a	66	71	A		
+STD_SUB_alpha	STD	a296	2	⊖	⊖		subscript alpha	circled minus	418	420	Α		
+STD_SUB_b	STD	a49d	2	⒝	⒝	_b	subscript b	parenthesized Latin small letter b	92	97	B		
+STD_SUB_c	STD	a49e	2	⒞	⒞	_c	subscript c	parenthesized Latin small letter c	98	103	C		
+STD_SUB_d	STD	a49f	2	⒟	⒟	_d	subscript d	parenthesized Latin small letter d	113	118	D		
+STD_SUB_delta	STD	a297	2	⊗	⊗		subscript delta	circled times	426	428	Δ		
+STD_SUB_e	STD	a4a0	2	⒠	⒠	_e	subscript e	parenthesized Latin small letter e	127	132	E		
+STD_SUB_f	STD	a4a1	2	⒡	⒡	_f	subscript f	parenthesized Latin small letter f	153	159	F		
+STD_SUB_g	STD	a4a2	2	⒢	⒢	_g	subscript g	parenthesized Latin small letter g	162	168	G		
+STD_SUB_h	STD	a4a3	2	⒣	⒣	_h	subscript h	parenthesized Latin small letter h	172	179	H		
+STD_SUB_i	STD	a4a4	2	⒤	⒤	_i	subscript i	parenthesized Latin small letter i	182	187	I		
+STD_SUB_j	STD	a4a5	2	⒥	⒥	_j	subscript j	parenthesized Latin small letter j	206	211	J		
+STD_SUB_k	STD	a4a6	2	⒦	⒦	_k	subscript k	parenthesized Latin small letter k	214	219	K		
+STD_SUB_l	STD	a4a7	2	⒧	⒧	_l	subscript l	parenthesized Latin small letter l	221	226	L		
+STD_SUB_m	STD	a4a8	2	⒨	⒨	_m	subscript m	parenthesized Latin small letter m	234	239	M		
+STD_SUB_mu	STD	a298	2	⊘	⊘		subscript mu	circled division slash	451	454	Μ		
+STD_SUB_n	STD	a4a9	2	⒩	⒩	_n	subscript n	parenthesized Latin small letter n	241	246	N		
+STD_SUB_o	STD	a4aa	2	⒪	⒪	_o	subscript o	parenthesized Latin small letter o	255	261	O		
+STD_SUB_p	STD	a4ab	2	⒫	⒫	_p	subscript p	parenthesized Latin small letter p	280	285	P		
+STD_SUB_pi	STD	ac64	2	Ɽ	Ɽ		subscript π	Latin capital letter r with tail	462	465	Π	2C64	
+STD_SUB_q	STD	a4ac	2	⒬	⒬	_q	subscript q	parenthesized Latin small letter q	287	292	Q		
+STD_SUB_r	STD	a4ad	2	⒭	⒭	_r	subscript r	parenthesized Latin small letter r	294	300	R		
+STD_SUB_s	STD	a4ae	2	⒮	⒮	_s	subscript s	parenthesized Latin small letter s	306	311	S		
+STD_SUB_t	STD	a4af	2	⒯	⒯	_t	subscript t	parenthesized Latin small letter t	319	326	T		
+STD_SUB_u	STD	a4b0	2	⒰	⒰	_u	subscript u	parenthesized Latin small letter u	333	338	U		
+STD_SUB_v	STD	a4b1	2	⒱	⒱	_v	subscript v	parenthesized Latin small letter v	359	364	V		
+STD_SUB_w	STD	a4b2	2	⒲	⒲	_w	subscript w	parenthesized Latin small letter w	367	372	W		
+STD_SUB_x	STD	a4b3	2	⒳	⒳	_x	subscript x	parenthesized Latin small letter x	376	382	X		
+STD_SUB_y	STD	a4b4	2	⒴	⒴	_y	subscript y	parenthesized Latin small letter y	387	392	Y		
+STD_SUB_z	STD	a4b5	2	⒵	⒵	_z	subscript z	parenthesized Latin small letter z	402	407	Z		
+STD_SUM	STD	a211	2	∑	∑				470	473	Σ		
+STD_SUN	STD	a299	2	⊙	⊙				647	647	⊙		
+STD_SUP_0	STD	a160	2	Ⅰ	⁰	^0			11	14	0		
+STD_SUP_1	STD	a161	2	Ⅱ	¹	^1			18	22	1		
+STD_SUP_2	STD	a162	2	Ⅲ	²	^2			25	26	2		
+STD_SUP_3	STD	a163	2	Ⅳ	³	^3			29	30	3		
+STD_SUP_4	STD	a164	2	Ⅴ	⁴	^4			34	35	4		
+STD_SUP_5	STD	a165	2	Ⅵ	⁵	^5			38	39	5		
+STD_SUP_6	STD	a166	2	Ⅶ	⁶	^6			42	43	6		
+STD_SUP_7	STD	a167	2	Ⅷ	⁷	^7			46	47	7		
+STD_SUP_8	STD	a168	2	Ⅸ	⁸	^8			50	51	8		
+STD_SUP_9	STD	a169	2	Ⅹ	⁹	^9			54	55	9		
+STD_SUP_A	STD	a4b6	2	Ⓐ	Ⓐ	^A	superscript A	circled Latin capital letter a	66	68	A		
+STD_SUP_ASTERISK	STD	a08f	2	*	*	*			526	531	×		
+STD_SUP_B	STD	a4b7	2	Ⓑ	Ⓑ	^B	superscript B	circled Latin capital letter b	92	94	B		
+STD_SUP_BOLD_T	STD	9d40	2	ᵀ	ᵀ				319	323	T		
+STD_SUP_BOLD_f	STD	9da0	2	ᶠ	ᶠ				153	157	F		
+STD_SUP_BOLD_g	STD	9d4d	2	ᵍ	ᵍ				162	166	G		
+STD_SUP_BOLD_h	STD	82b0	2	ʰ	ʰ				172	177	H		
+STD_SUP_BOLD_r	STD	82b3	2	ʳ	ʳ				294	298	R		
+STD_SUP_BOLD_x	STD	82e3	2	ˣ	ˣ	^x			376	380	X		
+STD_SUP_C	STD	a4b8	2	Ⓒ	Ⓒ	^C	superscript C	circled Latin capital letter c	98	100	C		
+STD_SUP_COMMA	STD	ae34	2	⸴	⸴				539	540	,		
+STD_SUP_D	STD	a4b9	2	Ⓓ	Ⓓ	^D	superscript D	circled Latin capital letter d	113	115	D		
+STD_SUP_DOT	STD	ae33	2	⸳	⸳				543	544	.		
+STD_SUP_E	STD	a4ba	2	Ⓔ	Ⓔ	^E	superscript E	circled Latin capital letter e	127	129	E		
+STD_SUP_F	STD	a4bb	2	Ⓕ	Ⓕ	^F	superscript F	circled Latin capital letter f	153	155	F		
+STD_SUP_G	STD	a4bc	2	Ⓖ	Ⓖ	^G	superscript G	circled Latin capital letter g	162	164	G		
+STD_SUP_H	STD	a4bd	2	Ⓗ	Ⓗ	^H	superscript H	circled Latin capital letter h	172	175	H		
+STD_SUP_I	STD	a4be	2	Ⓘ	Ⓘ	^I	superscript I	circled Latin capital letter i	182	184	I		
+STD_SUP_INFINITY	STD	a09e	2	^∞	^∞				638	639	∞		
+STD_SUP_J	STD	a4bf	2	Ⓙ	Ⓙ	^J	superscript J	circled Latin capital letter j	206	208	J		
+STD_SUP_K	STD	a4c0	2	Ⓚ	Ⓚ	^K	superscript K	circled Latin capital letter k	214	216	K		
+STD_SUP_L	STD	a4c1	2	Ⓛ	Ⓛ	^L	superscript L	circled Latin capital letter l	221	223	L		
+STD_SUP_M	STD	a4c2	2	Ⓜ	Ⓜ	^M	superscript M	circled Latin capital letter m	234	236	M		
+STD_SUP_MINUS	STD	a16b	2	Ⅻ	⁻	^-	superscript minus	Roman numeral twelve	521	522	-		
+STD_SUP_N	STD	a4c3	2	Ⓝ	Ⓝ	^N	superscript N	circled Latin capital letter n	241	243	N		
+STD_SUP_O	STD	a4c4	2	Ⓞ	Ⓞ	^O	superscript O	circled Latin capital letter o	255	257	O		
+STD_SUP_P	STD	a4c5	2	Ⓟ	Ⓟ	^P	superscript P	circled Latin capital letter p	280	282	P		
+STD_SUP_PLUS	STD	a16a	2	Ⅺ	⁺	^+	superscript plus	Roman numeral eleven	517	518	+		
+STD_SUP_Q	STD	a4c6	2	Ⓠ	Ⓠ	^Q	superscript Q	circled Latin capital letter q	287	289	Q		
+STD_SUP_R	STD	a4c7	2	Ⓡ	Ⓡ	^R	superscript R	circled Latin capital letter r	294	296	R		
+STD_SUP_S	STD	a4c8	2	Ⓢ	Ⓢ	^S	superscript S	circled Latin capital letter s	306	308	S		
+STD_SUP_SLASH	STD	a215	2	∕	∕				535	536	/		
+STD_SUP_T	STD	a4c9	2	Ⓣ	Ⓣ	^T	superscript T	circled Latin capital letter t	319	321	T		
+STD_SUP_U	STD	a4ca	2	Ⓤ	Ⓤ	^U	superscript U	circled Latin capital letter u	333	335	U		
+STD_SUP_V	STD	a4cb	2	Ⓥ	Ⓥ	^V	superscript V	circled Latin capital letter v	359	361	V		
+STD_SUP_W	STD	a4cc	2	Ⓦ	Ⓦ	^W	superscript W	circled Latin capital letter w	367	369	W		
+STD_SUP_X	STD	a4cd	2	Ⓧ	Ⓧ	^X	superscript X	circled Latin capital letter x	376	378	X		
+STD_SUP_Y	STD	a4ce	2	Ⓨ	Ⓨ	^Y	superscript Y	circled Latin capital letter y	387	389	Y		
+STD_SUP_Z	STD	a4cf	2	Ⓩ	Ⓩ	^Z	superscript Z	circled Latin capital letter z	402	404	Z		
+STD_SUP_a	STD	a482	2	⒂	⒂	^a	superscript a	parenthesized number fifteen	66	69	A		
+STD_SUP_b	STD	a483	2	⒃	⒃	^b	superscript b	parenthesized number sixteen	92	95	B		
+STD_SUP_c	STD	a484	2	⒄	⒄	^c	superscript c	parenthesized number seventeen	98	101	C		
+STD_SUP_d	STD	a485	2	⒅	⒅	^d	superscript d	parenthesized number eighteen	113	116	D		
+STD_SUP_e	STD	a486	2	⒆	⒆	^e	superscript e	parenthesized number nineteen	127	130	E		
+STD_SUP_f	STD	a487	2	⒇	⒇	^f	superscript f	parenthesized number twenty	153	156	F		
+STD_SUP_g	STD	a488	2	⒈	⒈	^g	superscript g	digit one full stop	162	165	G		
+STD_SUP_h	STD	a489	2	⒉	⒉	^h	superscript h	digit two full stop	172	176	H		
+STD_SUP_i	STD	a48a	2	⒊	⒊	^i	superscript i	digit three full stop	182	185	I		
+STD_SUP_j	STD	a48b	2	⒋	⒋	^j	superscript j	digit four full stop	206	209	J		
+STD_SUP_k	STD	a48c	2	⒌	⒌	^k	superscript k	digit five full stop	214	217	K		
+STD_SUP_l	STD	a48d	2	⒍	⒍	^l	superscript l	digit six full stop	221	224	L		
+STD_SUP_m	STD	a48e	2	⒎	⒎	^m	superscript m	digit seven full stop	234	237	M		
+STD_SUP_n	STD	a48f	2	⒏	⒏	^n	superscript n	digit eight full stop	241	244	N		
+STD_SUP_o	STD	a490	2	⒐	⒐	^o	superscript o	digit nine full stop	255	258	O		
+STD_SUP_p	STD	a491	2	⒑	⒑	^p	superscript p	number ten full stop	280	283	P		
+STD_SUP_pi	STD	ac65	2	ⱥ	ⱥ		superscript π	Latin small letter a with stroke	462	466	Π	2C65	
+STD_SUP_pir	STD	ac66	2	ⱦ	ⱦ		superscript πr	Latin small letter t with diagonal stroke	462	467	Π	2C66	
+STD_SUP_q	STD	a492	2	⒒	⒒	^q	superscript q	number eleven full stop	287	290	Q		
+STD_SUP_r	STD	a493	2	⒓	⒓	^r	superscript r	number twelve full stop	294	297	R		
+STD_SUP_s	STD	a494	2	⒔	⒔	^s	superscript s	number thirteen full stop	306	309	S		
+STD_SUP_t	STD	a495	2	⒕	⒕	^t	superscript t	number fourteen full stop	319	324	T		
+STD_SUP_u	STD	a496	2	⒖	⒖	^u	superscript u	number fifteen full stop	333	336	U		
+STD_SUP_v	STD	a497	2	⒗	⒗	^v	superscript v	number sixteen full stop	359	362	V		
+STD_SUP_w	STD	a498	2	⒘	⒘	^w	superscript w	number seventeen full stop	367	370	W		
+STD_SUP_x	STD	a499	2	⒙	⒙	^x	superscript x	number eighteen full stop	376	379	X		
+STD_SUP_y	STD	a49a	2	⒚	⒚	^y	superscript y	number nineteen full stop	387	390	Y		
+STD_SUP_z	STD	a49b	2	⒛	⒛	^z	superscript z	number twenty full stop	402	405	Z		
+STD_SURFACE_INTEGRAL	STD	a22f	2	∯	∯				641	645	∫		
+STD_S_ACUTE	STD	815a	2	Ś	Ś				306	312	S		
+STD_S_CARON	STD	8160	2	Š	Š				306	316	S		
+STD_S_CEDILLA	STD	815e	2	Ş	Ş				306	314	S		
+STD_T	STD	54	1	T	T	T			319	319	T		
+STD_TAU	STD	83a4	2	Τ	Τ	TAU			474	474	Τ		
+STD_THERE_DOES_NOT_EXIST	STD	a204	2	∄	∄				678	681	Ɐ		
+STD_THERE_EXISTS	STD	a203	2	∃	∃				678	680	Ɐ		
+STD_THETA	STD	8398	2	Θ	Θ	THETA			437	437	Θ		
+STD_TILDE	STD	7e	1	~	~	~			574	574	~		
+STD_TIMER	STD	a3f1	2	⏱	⏱				655	659	⎙		
+STD_TIME_T	STD	a138	2	ℸ	ℸ	T	time type	dalet symbol	319	331	T		
+STD_TRANSPOSED	STD	a2a4	2	⊤	⊤				319	322	T		
+STD_TRIPLE_INTEGRAL	STD	a22d	2	∭	∭				641	643	∫		
+STD_TRI_LHB	STD	a5ed	2	◭	◭	<			509	515	␰	25ED ◭ UP-POINTING TRIANGLE WITH LEFT HALF BLACK	
+STD_TRI_LHB_2	STD	8457	2	ї	²_ΦL	^2_PhiL			509	513	␰	0457	
+STD_TRI_RHB	STD	a5ee	2	◮	◮	>			509	516	␰	25EE ◮ UP-POINTING TRIANGLE WITH RIGHT HALF BLACK	
+STD_TRI_RHB_2	STD	8458	2	ј	²_ΦR	^2_PhiR			509	514	␰	0458	
+STD_T_CARON	STD	8164	2	Ť	Ť				319	329	T		
+STD_T_CEDILLA	STD	8162	2	Ţ	Ţ				319	327	T		
+STD_U	STD	55	1	U	U	U			333	333	U		
+STD_UK	STD	a42d	2	UK	UK	UK			676	676	␭		
+STD_UNDERSCORE	STD	5f	1	_	_	_			572	572	_		
+STD_UNDO	STD	a38c	2	⎌	⎌				581	584	←		
+STD_UNION	STD	a22a	2	∪	∪				678	690	Ɐ		
+STD_UPSILON	STD	83a5	2	Υ	Υ	UPSILON			476	476	Υ		
+STD_UPSILON_DIALYTIKA	STD	83ab	2	Ϋ	Ϋ				476	479	Υ		
+STD_UP_ARROW	STD	a191	2	↑	↑	^			586	586	↑		
+STD_UP_BLOCKARROW	STD	ab61	2	⭡	⭡				586	588	↑		
+STD_UP_DASHARROW	STD	a1e1	2	⇡	⇡				586	587	↑		
+STD_US	STD	a42e	2	US	US	US			676	677	␭		
+STD_USB_SYMBOL	STD	a434	2	USB	USB	USB			655	664	⎙		
+STD_USER_MODE	STD	a42c	2	[u]	[u]	[u]			655	662	⎙		
+STD_U_ACUTE	STD	80da	2	Ú	Ú				333	341	U		
+STD_U_BREVE	STD	816c	2	Ŭ	Ŭ				333	351	U		
+STD_U_CIRC	STD	80db	2	Û	Û				333	343	U		
+STD_U_DIARESIS	STD	80dc	2	Ü	Ü				333	345	U		
+STD_U_GRAVE	STD	80d9	2	Ù	Ù				333	339	U		
+STD_U_MACRON	STD	816a	2	Ū	Ū				333	349	U		
+STD_U_OGONEK	STD	8172	2	Ų	Ų				333	355	U		
+STD_U_RING	STD	816e	2	Ů	Ů				333	353	U		
+STD_U_TILDE	STD	8168	2	Ũ	Ũ				333	347	U		
+STD_V	STD	56	1	V	V	V			359	359	V		
+STD_VOLUME_INTEGRAL	STD	a230	2	∰	∰				641	646	∫		
+STD_W	STD	57	1	W	W	W			367	367	W		
+STD_WATCH	STD	a31a	2	⌚	⌚				655	658	⎙		
+STD_WCOMMA	STD	a788	2	➈	➈		waist comma	dingbat circled sans-serif digit nine	539	542	,	JM ff0c Changed from FF0C to 2788	
+STD_WDOT	STD	a2c5	2	⋅	⋅	.			543	548	.	JM 22c5	
+STD_WHITE_RIGHTSMALLTRIANGLE	STD	a5b9	2	▹	▹				693	715	␡		
+STD_WHITE_RIGHTTRIANGLE	STD	a5b7	2	▷	▷				693	713	␡		
+STD_WPERIOD	STD	a789	2	➉	➉	.	waist period	dingbat circled sans-serif number ten	543	547	.	JM ff0e Changed from FF0E to 2789	
+STD_W_CIRC	STD	8174	2	Ŵ	Ŵ				367	373	W		
+STD_X	STD	58	1	X	X	X			376	376	X		
+STD_XI	STD	839e	2	Ξ	Ξ	XI			457	457	Ξ		
+STD_XOR	STD	a2bb	2	⊻	⊻				602	605	¬		
+STD_Y	STD	59	1	Y	Y	Y			387	387	Y		
+STD_YEN	STD	80a5	2	¥	¥				629	634	%		
+STD_YX	STD	a9f0	2	⧰	_y^x	y^x	integral bounds y→x	error-barred white diamond	387	401	Y		
+STD_Y_ACUTE	STD	80dd	2	Ý	Ý				387	393	Y		
+STD_Y_CIRC	STD	8176	2	Ŷ	Ŷ				387	395	Y		
+STD_Y_DIARESIS	STD	8178	2	Ÿ	Ÿ				387	397	Y		
+STD_Z	STD	5a	1	Z	Z	Z			402	402	Z		
+STD_ZETA	STD	8396	2	Ζ	Ζ	ZETA			432	432	Ζ		
+STD_Z_ACUTE	STD	8179	2	Ź	Ź				402	408	Z		
+STD_Z_CARON	STD	817d	2	Ž	Ž				402	412	Z		
+STD_Z_DOT	STD	817b	2	Ż	Ż				402	410	Z		
+STD_a	STD	61	1	a	a	a			66	67	A		
+STD_a_ACUTE	STD	80e1	2	á	á				66	75	A		
+STD_a_BREVE	STD	8103	2	ă	ă				66	89	A		
+STD_a_CIRC	STD	80e2	2	â	â				66	77	A		
+STD_a_DIARESIS	STD	80e4	2	ä	ä				66	81	A		
+STD_a_GRAVE	STD	80e0	2	à	à				66	73	A		
+STD_a_MACRON	STD	8101	2	ā	ā				66	87	A		
+STD_a_OGONEK	STD	8105	2	ą	ą				66	91	A		
+STD_a_RING	STD	80e5	2	å	å				66	83	A		
+STD_a_TILDE	STD	80e3	2	ã	ã				66	79	A		
+STD_ae	STD	80e6	2	æ	æ				66	85	A		
+STD_alpha	STD	83b1	2	α	α	alpha			418	419	Α		
+STD_alpha_TONOS	STD	83ac	2	ά	ά				418	421	Α		
+STD_b	STD	62	1	b	b	b			92	93	B		
+STD_beta	STD	83b2	2	β	β	beta			422	423	Β		
+STD_c	STD	63	1	c	c	c			98	99	C		
+STD_c_ACUTE	STD	8107	2	ć	ć				98	107	C		
+STD_c_CARON	STD	810d	2	č	č				98	109	C		
+STD_c_CEDILLA	STD	80e7	2	ç	ç				98	105	C		
+STD_case	STD	a67b	2	♻	♻		case	black universal recycling symbol	98	112	C	JM	
+STD_chi	STD	83c7	2	χ	χ	chi			484	485	Χ		
+STD_d	STD	64	1	d	d	d			113	114	D		
+STD_d_APOSTROPHE	STD	810f	2	ď	ď				113	122	D		
+STD_d_STROKE	STD	8111	2	đ	đ				113	124	D		
+STD_delta	STD	83b4	2	δ	δ	delta			426	427	Δ		
+STD_digamma	STD	83dd	2	ϝ	ϝ				493	494	Ϝ	JM GREEK	
+STD_e	STD	65	1	e	e	e			127	128	E		
+STD_e_ACUTE	STD	80e9	2	é	é				127	136	E		
+STD_e_BREVE	STD	8115	2	ĕ	ĕ				127	144	E		
+STD_e_CARON	STD	811b	2	ě	ě				127	150	E		
+STD_e_CIRC	STD	80ea	2	ê	ê				127	138	E		
+STD_e_DIARESIS	STD	80eb	2	ë	ë				127	140	E		
+STD_e_DOT	STD	8117	2	ė	ė				127	146	E		
+STD_e_GRAVE	STD	80e8	2	è	è				127	134	E		
+STD_e_MACRON	STD	8113	2	ē	ē				127	142	E		
+STD_e_OGONEK	STD	8119	2	ę	ę				127	148	E		
+STD_epsilon	STD	83b5	2	ε	ε	epsilon			429	430	Ε		
+STD_epsilon_TONOS	STD	83ad	2	έ	έ				429	431	Ε		
+STD_eta	STD	83b7	2	η	η	eta			434	435	Η		
+STD_eta_TONOS	STD	83ae	2	ή	ή				434	436	Η		
+STD_eth	STD	80f0	2	ð	ð				113	120	D		
+STD_f	STD	66	1	f	f	f			153	154	F		
+STD_fg	STD	a9f1	2	⧱	_f^g	fg	fg shift	error-barred black diamond	153	161	F		
+STD_g	STD	67	1	g	g	g			162	163	G		
+STD_g_BREVE	STD	811f	2	ğ	ğ				162	170	G		
+STD_gamma	STD	83b3	2	γ	γ	gamma			424	425	Γ		
+STD_h	STD	68	1	h	h	h			172	173	H		
+STD_h_STROKE	STD	8127	2	ħ	ħ				172	180	H		
+STD_i	STD	69	1	i	i	i			182	183	I		
+STD_i_ACUTE	STD	80ed	2	í	í				182	191	I		
+STD_i_BREVE	STD	812d	2	ĭ	ĭ	i			182	199	I		
+STD_i_CIRC	STD	80ee	2	î	î				182	193	I		
+STD_i_DIARESIS	STD	80ef	2	ï	ï				182	195	I		
+STD_i_DOTLESS	STD	8131	2	ı	ı				182	203	I		
+STD_i_GRAVE	STD	80ec	2	ì	ì				182	189	I		
+STD_i_MACRON	STD	812b	2	ī	ī				182	197	I		
+STD_i_OGONEK	STD	812f	2	į	į				182	201	I		
+STD_iota	STD	83b9	2	ι	ι	iota			441	442	Ι		
+STD_iota_DIALYTIKA	STD	83ca	2	ϊ	ϊ				441	445	Ι		
+STD_iota_DIALYTIKA_TONOS	STD	8390	2	ΐ	ΐ				441	446	Ι		
+STD_iota_TONOS	STD	83af	2	ί	ί				441	443	Ι		
+STD_j	STD	6a	1	j	j	j			206	207	J		
+STD_j_CIRC	STD	8135	2	ĵ	ĵ				206	212	J		
+STD_k	STD	6b	1	k	k	k			214	215	K		
+STD_k_CIRC	STD	8137	2	ķ	ķ				214	220	K		
+STD_kappa	STD	83ba	2	κ	κ	kappa			447	448	Κ		
+STD_l	STD	6c	1	l	l	l			221	222	L		
+STD_l_ACUTE	STD	813a	2	ĺ	ĺ				221	229	L		
+STD_l_APOSTROPHE	STD	813e	2	ľ	ľ				221	231	L		
+STD_l_STROKE	STD	8142	2	ł	ł				221	233	L		
+STD_lambda	STD	83bb	2	λ	λ	lambda			449	450	Λ		
+STD_litre	STD	a113	2	ℓ	ℓ	l			221	227	L		
+STD_m	STD	6d	1	m	m	m			234	235	M		
+STD_mu	STD	83bc	2	μ	μ	mu			451	452	Μ		
+STD_n	STD	6e	1	n	n	n			241	242	N		
+STD_n_ACUTE	STD	8144	2	ń	ń				241	250	N		
+STD_n_CARON	STD	8148	2	ň	ň				241	252	N		
+STD_n_TILDE	STD	80f1	2	ñ	ñ				241	248	N		
+STD_nu	STD	83bd	2	ν	ν	nu			455	456	Ν		
+STD_num	STD	a67e	2	♾	♾		num	permanent paper sign	241	254	N	JM	
+STD_o	STD	6f	1	o	o	o			255	256	O		
+STD_o_ACUTE	STD	80f3	2	ó	ó				255	265	O		
+STD_o_BREVE	STD	814f	2	ŏ	ŏ				255	277	O		
+STD_o_CIRC	STD	80f4	2	ô	ô				255	267	O		
+STD_o_DIARESIS	STD	80f6	2	ö	ö				255	271	O		
+STD_o_GRAVE	STD	80f2	2	ò	ò				255	263	O		
+STD_o_MACRON	STD	814d	2	ō	ō				255	275	O		
+STD_o_STROKE	STD	80f8	2	ø	ø				255	273	O		
+STD_o_TILDE	STD	80f5	2	õ	õ				255	269	O		
+STD_oe	STD	8153	2	œ	œ				255	279	O		
+STD_omega	STD	83c9	2	ω	ω	omega			488	489	Ω		
+STD_omega_TONOS	STD	83ce	2	ώ	ώ				488	490	Ω		
+STD_omicron	STD	83bf	2	ο	ο	omicron			459	460	Ο		
+STD_omicron_TONOS	STD	83cc	2	ό	ό				459	461	Ο		
+STD_op_i	STD	a148	2	ⅈ	ⅈ	i			182	204	I	JM	
+STD_op_j	STD	a149	2	ⅉ	ⅉ	j			206	213	J	JM	
+STD_p	STD	70	1	p	p	p			280	281	P		
+STD_phi	STD	83c6	2	φ	φ	phi			482	483	Φ		
+STD_phi_m	STD	83d5	2	ϕ	ϕ	phi_m			482	440	Φ		
+STD_pi	STD	83c0	2	π	π	pi			462	464	Π		
+STD_psi	STD	83c8	2	ψ	ψ	psi			486	487	Ψ		
+STD_q	STD	71	1	q	q	q			287	288	Q		
+STD_qoppa	STD	83d9	2	ϙ	ϙ				491	492	Ϙ	JM GREEK	
+STD_r	STD	72	1	r	r	r			294	295	R		
+STD_r_ACUTE	STD	8155	2	ŕ	ŕ				294	302	R		
+STD_r_CARON	STD	8159	2	ř	ř				294	304	R		
+STD_rho	STD	83c1	2	ρ	ρ	rho			468	469	Ρ		
+STD_s	STD	73	1	s	s	s			306	307	S		
+STD_s_ACUTE	STD	815b	2	ś	ś				306	313	S		
+STD_s_CARON	STD	8161	2	š	š				306	317	S		
+STD_s_CEDILLA	STD	815f	2	ş	ş				306	315	S		
+STD_s_SHARP	STD	80df	2	ß	ß				306	318	S		
+STD_sampi	STD	83e1	2	ϡ	ϡ				495	496	Ϡ	JM GREEK	
+STD_sigma	STD	83c3	2	σ	σ	sigma			470	471	Σ		
+STD_sigma_end	STD	83c2	2	ς	ς				470	472	Σ		
+STD_t	STD	74	1	t	t	t			319	320	T		
+STD_t_APOSTROPHE	STD	8165	2	ť	ť				319	330	T		
+STD_t_CEDILLA	STD	8163	2	ţ	ţ				319	328	T		
+STD_tau	STD	83c4	2	τ	τ	tau			474	475	Τ		
+STD_theta	STD	83d1	2	ϑ	ϑ	theta			437	439	Θ		
+STD_theta_m	STD	83b8	2	θ	θ				437	438	Θ		
+STD_u	STD	75	1	u	u	u			333	334	U		
+STD_u_ACUTE	STD	80fa	2	ú	ú				333	342	U		
+STD_u_BAR	STD	8380	2	u̅	u̅	u_bar			333	357	U		
+STD_u_BREVE	STD	816d	2	ŭ	ŭ				333	352	U		
+STD_u_CIRC	STD	80fb	2	û	û				333	344	U		
+STD_u_CIRC2	STD	83a2	2	û	û				333	358	U		
+STD_u_DIARESIS	STD	80fc	2	ü	ü				333	346	U		
+STD_u_GRAVE	STD	80f9	2	ù	ù				333	340	U		
+STD_u_MACRON	STD	816b	2	ū	ū				333	350	U		
+STD_u_OGONEK	STD	8173	2	ų	ų				333	356	U		
+STD_u_RING	STD	816f	2	ů	ů				333	354	U		
+STD_u_TILDE	STD	8169	2	ũ	ũ				333	348	U		
+STD_upsilon	STD	83c5	2	υ	υ	upsilon			476	477	Υ		
+STD_upsilon_DIALYTIKA	STD	83cb	2	ϋ	ϋ				476	480	Υ		
+STD_upsilon_DIALYTIKA_TONOS	STD	83b0	2	ΰ	ΰ				476	481	Υ		
+STD_upsilon_TONOS	STD	83cd	2	ύ	ύ				476	478	Υ		
+STD_v	STD	76	1	v	v	v			359	360	V		
+STD_v_BAR	STD	8381	2	v̅	v̅	v_bar			359	365	V		
+STD_v_CIRC	STD	838b	2	v̂	v̂				359	366	V		
+STD_w	STD	77	1	w	w	w			367	368	W		
+STD_w_BAR	STD	8382	2	w̅	w̅	w_bar			367	375	W		
+STD_w_CIRC	STD	8175	2	ŵ	ŵ				367	374	W		
+STD_x	STD	78	1	x	x	x			376	377	X		
+STD_xTH_ROOT	STD	a21c	2	∜	∜		xth root	fourth root	376	386	X		
+STD_x_BAR	STD	8378	2	x̅	x̅	x_bar			376	384	X		
+STD_x_CIRC	STD	8379	2	x̂	x̂				376	383	X		
+STD_x_UNDER_ROOT	STD	837f	2	Ϳ	Ϳ		x under root	Greek capital letter yot	376	385	X		
+STD_xi	STD	83be	2	ξ	ξ	xi			457	458	Ξ		
+STD_y	STD	79	1	y	y	y			387	388	Y		
+STD_y_ACUTE	STD	80fd	2	ý	ý				387	394	Y		
+STD_y_BAR	STD	8233	2	ȳ	ȳ	y_bar			387	399	Y		
+STD_y_CIRC	STD	8177	2	ŷ	ŷ				387	396	Y		
+STD_y_DIARESIS	STD	80ff	2	ÿ	ÿ				387	398	Y		
+STD_y_UNDER_ROOT	STD	8232	2	Ȳ	Ȳ		y under root	Latin capital letter y with macron	387	400	Y		
+STD_z	STD	7a	1	z	z	z			402	403	Z		
+STD_z_ACUTE	STD	817a	2	ź	ź				402	409	Z		
+STD_z_BAR	STD	8383	2	z̅	z̅	z_bar			402	416	Z		
+STD_z_CARON	STD	817e	2	ž	ž				402	413	Z		
+STD_z_CIRC	STD	838d	2	ẑ	ẑ				402	417	Z		
+STD_z_DOT	STD	817c	2	ż	ż				402	411	Z		
+STD_zeta	STD	83b6	2	ζ	ζ	zeta			432	433	Ζ		

@@ -261,6 +261,7 @@ refdb47-stage-menu:
 refdb47-index-pairs:
 	@python3 $(REFDB47_TOOLS)/refdb47-index-pairs.py \
 	  --items $(REFDB47_OUT)/items.utf8.tsv \
+	  --fonts $(REFDB47_OUT)/fonts.utf8.tsv \
 	  --tex $(wildcard $(TEXDIR)/*.tex) \
 	  --out $(TEXDIR)/index-pairs.tex
 

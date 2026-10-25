@@ -94,6 +94,38 @@ def index_keys(tex: Path) -> list[tuple[str, str, str]]:
     return keys
 
 
+# The menu macros, which index "<name> (menu)" through \\cnameindexmenuname
+# and \\cnameindexmenumenu; the i forms name the key first, the s forms
+# give "sort@text".
+_MENU_RE = re.compile(r"\\(menu|menuat|fmenu|gmenu|lmenu|mmenu|mmenuat|mmenuatf|mmenuatg)(i|s)?\{")
+
+
+def menu_keys(tex: Path) -> list[tuple[str, str, str]]:
+    """(index key, sort basis, entry text) of every menu macro in one file."""
+    lines = tex.read_text(encoding="utf-8").splitlines()
+    text = "\n".join(ln[:_check.comment_from(ln)] for ln in lines)
+    out = []
+    for m in _MENU_RE.finditer(text):
+        first = _braced(text, m.end() - 1)
+        if not first:
+            continue
+        if m.group(2) == "s":
+            j = first[1]
+            second = _braced(text, j) if j < len(text) and text[j] == "{" else None
+            if second:
+                out.append((f"{first[0]}@{second[0]}", first[0], second[0]))
+            continue
+        key = first[0]
+        # A key may carry its own sort part, \\menui{chi2@$\\chi^2$:}{…}:
+        # an unquoted @ splits it into the sort basis and the text.
+        at = re.search(r'(?<!")@', key)
+        if at:
+            out.append((key, key[:at.start()], key[at.end():]))
+        else:
+            out.append((key, key, key))
+    return out
+
+
 def _tex(name: str) -> str:
     """A firmware name as index text: the characters LaTeX reserves escaped."""
     for ch in "\\#$%&_{}":
@@ -118,12 +150,46 @@ def _tex_text(name: str) -> str:
     return _SCRIPT_RE.sub(script, _tex(name))
 
 
+# The catalog sort order of the glyphs (fonts.utf8.tsv, from the
+# firmware's res/fonts/sortingOrder.xlsx): character -> (rank 1, sort as).
+# Filled by main() from --fonts.
+_RANKS: dict[str, tuple[int, str]] = {}
+_PUA = 0xE000
+
+
+def load_ranks(fonts_tsv: Path) -> None:
+    with open(fonts_tsv, encoding="utf-8", newline="") as f:
+        for r in csv.DictReader((ln for ln in f if not ln.startswith("#")), delimiter="\t"):
+            if not r.get("sort_rank1"):
+                continue
+            for ch in {r["utf8"], r["rejig_canonical"]}:
+                if len(ch) == 1:
+                    _RANKS.setdefault(ch, (int(r["sort_rank1"]), r["sort_as"]))
+
+
 def _sort_key(name: str) -> str:
-    """A sort key that files a name with its letters: ℂ with C, ⅈ with i,
-    A⁻¹ with A-1 (Unicode compatibility form, NFKC)."""
-    # NFKC turns the superscript minus into U+2212; a plain hyphen sorts
-    # with the minus the reader types.
-    return _sort(unicodedata.normalize("NFKC", name).replace("\u2212", "-"))
+    """A sort key that files a name the way the calculator's catalog does.
+
+    The catalog sorts by rank 1 of each glyph (src/c47/sort.c): ℂ as C,
+    ⅈ as I, then Greek after Z and the symbols after Greek, in a fixed
+    order. makeindex compares bytes, so a glyph whose rank 1 files it as
+    a letter or digit is written as that, and any other ranked glyph as
+    the private-use character U+E000 + rank 1, which sorts after every
+    letter and keeps the catalog order among them. A glyph the table has
+    no rank for falls back to its compatibility form (NFKC)."""
+    out = []
+    for ch in name:
+        if ch.isascii():
+            out.append(ch)
+            continue
+        rank = _RANKS.get(ch)
+        if rank:
+            r1, as_ = rank
+            out.append(as_ if as_.isascii() and as_.isalnum() else chr(_PUA + r1))
+            continue
+        nf = unicodedata.normalize("NFKC", ch).replace("\u2212", "-")
+        out.append(nf if nf.isascii() else chr(_PUA + 999))
+    return _sort("".join(out))
 
 
 def _sort(name: str) -> str:
@@ -158,9 +224,12 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--items", required=True)
+    ap.add_argument("--fonts", help="fonts.utf8.tsv, for the catalog sort ranks")
     ap.add_argument("--tex", nargs="+", required=True)
     ap.add_argument("--out", required=True)
     args = ap.parse_args(argv)
+    if args.fonts:
+        load_ranks(Path(args.fonts))
 
     with open(args.items, encoding="utf-8", newline="") as f:
         items = list(csv.DictReader((ln for ln in f if not ln.startswith("#")),
@@ -261,7 +330,8 @@ def main(argv: list[str] | None = None) -> int:
                 and all(_fits_index(shown[k]) for k in keys)
                 and entry not in force
                 and unicodedata.normalize("NFKC", entry) == entry
-                and not any(re.search(r"[\\\\${]", k) for k in keys)):
+                and entry.isascii()
+                and not any(re.search(r"[\\\\${]", k) or not k.isascii() for k in keys)):
             continue
         # The entry text: the spelling the manual uses most often for the
         # bare name, the softkey label of a pair after it in parentheses.
@@ -305,13 +375,29 @@ def main(argv: list[str] | None = None) -> int:
         lines.append(f"\\cnameindexseemany{{{_sort_key(label)}}}{{{_tex_text(label)}}}{{{ids}}}")
         counts["shared"] += 1
 
+    # Menus: a name with a glyph or TeX code in it gets the catalog's sort
+    # key as well, so "α (menu)" files with the Greek and "⎙ (menu)" with
+    # the symbols, in the calculator's order.
+    menus: dict[str, tuple[str, str]] = {}
+    for tex in args.tex:
+        for key, basis, text in menu_keys(Path(tex)):
+            if key in menus or (basis.isascii() and not re.search(r"[\\\\${]", basis)):
+                continue
+            name, _ok = _check.canonicalise(re.sub(r'"(.)', r"\\1", basis))
+            menus[key] = (_sort_key(name) + " (menu)", text)
+    for key in sorted(menus):
+        sort, text = menus[key]
+        lines.append(f"\\cnameindexmenusort{{{key}}}{{{sort}}}{{{text}}}")
+        counts["menus"] += 1
+
     head = ("% Generated by docs/refdb47/tools/refdb47-index-pairs.py (make refdb47-index-pairs).\n"
             "% Do not edit: every spelling of a command, its other name included,\n"
             "% files its index pages under one entry. See the script for the rule.\n")
     Path(args.out).write_text(head + "\n".join(lines) + "\n", encoding="utf-8")
     print(f"WROTE  {args.out}: {counts['pairs'] + counts['other']} entries, "
           f"{counts['pairs']} of them name pairs, "
-          f"{counts['shared']} shared labels with a see line")
+          f"{counts['shared']} shared labels with a see line, "
+          f"{counts['menus']} menu sort keys")
     return 0
 
 
