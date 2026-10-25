@@ -407,17 +407,6 @@ bool_t getFlag(uint16_t flag) {
     return (globalFlags[flag/16] & (1u << (flag%16))) != 0;
   }
 
-  #if defined(PC_BUILD)
-  else {
-    if(flag < FLAG_M) {
-      sprintf(tmpString, "there is no local flag above .31 (%" PRIu16 ")", flag);
-    }
-    else {
-      sprintf(tmpString, "there is no flag beyond FLAG_W (%" PRIu16 ")", flag);
-    }
-  }
-  #endif // PC_BUILD
-
   return false;
  }
 

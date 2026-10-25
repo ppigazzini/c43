@@ -83,7 +83,6 @@ bool_t isFunctionOldParam16(uint16_t func) {
 
   //Items in here are both struck through in the softmenu, and are prevented from running, including TAM if in use, and TI_NOT_AVAILABE.
   bool_t itemNotAvail(int16_t itemNr) {
-  #if defined(DMCP_BUILD) || defined(PC_BUILD)
     #if defined(OPTION_IR_PRINTING)
       if(itemNr == ITM_PRINTERLCD) {
         #if defined(PC_BUILD) && (VERBOSE_LEVEL >= 0)
@@ -103,9 +102,6 @@ bool_t isFunctionOldParam16(uint16_t func) {
       return true;
     }
     return false;
-  #else //!DMCP_BUILD && !PC_BUILD
-    return false;
-  #endif //!DMCP_BUILD && !PC_BUILD
   }
 
 
