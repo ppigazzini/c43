@@ -240,6 +240,9 @@ def main(argv: list[str] | None = None) -> int:
             if it[field]:
                 carriers[it[field]].add(it["enum_name"])
     known = set(carriers)
+    # ∫f\,d for the firmware's ∫f d: the text writes \, where the name
+    # has a thin space, and canonicalise drops both, as the checker does.
+    known_thin = {_check._strip_thin_spaces(n): n for n in sorted(known)}
     # The softkey label of an item with two names. A name may belong to
     # several items, as Mat_X / Mat X does to the variable and to the
     # command, as long as every one of them carries the same pair; a label
@@ -270,6 +273,9 @@ def main(argv: list[str] | None = None) -> int:
         for v in _check._lookup_variants(canon):
             if v in known:
                 return v, False
+        for v in _check._lookup_variants(canon):
+            if v in known_thin:
+                return known_thin[v], False
         base = _check.strip_arg_suffix(canon, known)
         if base:
             return base, True
