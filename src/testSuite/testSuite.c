@@ -56,6 +56,7 @@ void (*funcToTest)(uint16_t);
 void runPgm(uint16_t unusedButMandatoryParameter);
 void covBackupRoundtrip(uint16_t which);
 void covBackupDecimalRoundtrip(uint16_t unusedButMandatoryParameter);
+void covBackupMim(uint16_t unusedButMandatoryParameter);
 void covBackupCorruptRegionCount(uint16_t which);
 void covDataDecimalRoundtrip(uint16_t unusedButMandatoryParameter);
 void covConvToSI(uint16_t itemNr);
@@ -300,6 +301,7 @@ const funcTest_t funcTestNoParam[] = {
   // Resets the calculator, so its corpus test must run last.
   {"fnBackupRoundtrip",          covBackupRoundtrip,          1 },
   {"fnBackupDecimalCov",         covBackupDecimalRoundtrip,   1 },
+  {"fnBackupMimCov",             covBackupMim,                1 },
   {"fnBackupBadRegionCount",     covBackupCorruptRegionCount, 1 },
   {"fnDataDecimalRoundtripCov",  covDataDecimalRoundtrip,      1 },
   {"covConvToSI",                covConvToSI,                 1 },
@@ -884,6 +886,27 @@ void covBackupRoundtrip(uint16_t which) {
     fnSetRoundingMode(RM_HALF_EVEN);
   }
   restoreCalc();
+}
+
+// An element edited in the matrix editor and not yet in its register survives the save and the restore, as it survives OFF on the calculator, and the restore
+// takes the saved matrix instead of allocating another. Reports 1 when both hold.
+void covBackupMim(uint16_t unusedButMandatoryParameter) {
+  real34_t seven;
+
+  loadTestPrograms = false;
+  fnEditMatrix(NOPARAM);
+  int32ToReal34(7, &seven);
+  real34Copy(&seven, openMatrixMIMPointer.realMatrix.matrixElements);
+  const uint32_t freeBefore = getFreeRamMemory();
+  saveCalc();
+  openMatrixMIMPointer.realMatrix.matrixElements = NULL;   // as at a new start of the simulator
+  restoreCalc();
+
+  const bool_t kept = calcMode == CM_MIM && getFreeRamMemory() == freeBefore && real34CompareEqual(openMatrixMIMPointer.realMatrix.matrixElements, &seven);
+  mimFinalize();
+  calcMode = CM_NORMAL;
+  reallocateRegister(REGISTER_X, dtReal34, 0, amNone);
+  int32ToReal34(kept ? 1 : 0, REGISTER_REAL34_DATA(REGISTER_X));
 }
 
 static void covShadowBackupLine(const char *shadowLine);
