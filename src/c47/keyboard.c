@@ -978,10 +978,10 @@ endReturnTrue:
       }
 
 #if defined(OPTION_EEX_PREFIX)
-      if(currentMenu() == -MNU_EEXPFX) {                               //JM a soft key resolved against the EEX SI prefix menu: close it before the item runs, NIM stays open
-        if(EEX_PREFIX_AUTO_UNIT && item > 0 && indexOfItems[item].func == fnMultiplySI) {   //JM a prefix run from this menu switches the display mode to UNIT, the digit setting is left unchanged
+      if(currentMenu() == -MNU_EEXPFX && item != -MNU_PREFIX) {         //JM close EEXPFX before the item runs; PFX link excepted, so PFX nests above it
+        if(EEX_PREFIX_AUTO_UNIT && item > 0 && indexOfItems[item].func == fnMultiplySI) {   //JM a prefix from this menu switches the display to UNIT
           displayFormat = DF_UN;
-          if(indexOfItems[item].param > 200) {   //JM a binary prefix, ITM_SI_*i with param over 200, also sets the 1024 grouping flag
+          if(indexOfItems[item].param > 200) {   //JM a binary prefix (param over 200) also sets the 1024 grouping
             setSystemFlag(FLAG_2TO10);
           }
           fnRefreshState();
@@ -2264,7 +2264,12 @@ void btnPressed(GtkWidget *notUsed, GdkEvent *event, gpointer data) {
         }
 
 #if defined(OPTION_EEX_PREFIX)
-        if(item == ITM_EXIT1 && currentMenu() == -MNU_EEXPFX) {                 //JM EXIT closes only the EEX SI prefix menu, the release is swallowed so NIM stays open and no EXIT reaches it
+        if(item == ITM_EXIT1 && currentMenu() == -MNU_PREFIX && menu(1) == -MNU_EEXPFX) {   //JM EXIT from PFX opened off EEXPFX pops back to EEXPFX; NIM stays
+          popSoftmenu();
+          screenUpdatingMode = SCRUPD_AUTO;
+          goto RELEASE_END;
+        }
+        if(item == ITM_EXIT1 && currentMenu() == -MNU_EEXPFX) {                //JM EXIT closes only EEXPFX; NIM stays
           popSoftmenu();
           screenUpdatingMode = SCRUPD_AUTO;
           goto RELEASE_END;

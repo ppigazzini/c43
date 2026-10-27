@@ -1977,8 +1977,10 @@
 #define ITM_SI_h                    1923 // SI prefix hecto, 10^2 (spare 1923)
 #define ITM_MNUp1                   1924
 #define ITM_1925                    1925 // General items / any items spare
+#define ITM_ENGL                    1925 // left-arrow ENG
 #define ITM_T_UP_ARROW              1926
 #define ITM_1927                    1927 // General items / any items spare
+#define ITM_ENGR                    1927 // ENG right-arrow
 #define ITM_T_DOWN_ARROW            1928
 #define ITM_T_HOME                  1929
 #define ITM_T_END                   1930
