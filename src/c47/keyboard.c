@@ -3,7 +3,8 @@
 
 #include "c47.h"
 
-#define EEX_PREFIX_AUTO_UNIT true   //JM when set, a prefix run from the EEX SI prefix menu switches the display to UNIT
+#define EEX_PREFIX_AUTO_UNIT    true   //JM when set, a prefix run from the EEX SI prefix menu switches the display to UNIT
+#define EEX_PREFIX_SHIFT_CLOSES true   //JM when set, a shift press closes the EEX SI prefix menu while still applying the shift; when clear, f and g shift operate the open menu insteadd
 
 TO_QSPI static const char bugScreenNonexistentMenu[] = "In function determineFunctionKeyItem: nonexistent menu specified!";
 TO_QSPI static const char bugScreenItemNotDetermined[] = "In function determineItem: item was not determined!";
@@ -1494,8 +1495,10 @@ endReturnTrue:
 
   static void commonShiftProcessing(uint16_t shiftkey) {
 #if defined(OPTION_EEX_PREFIX)
-    if(currentMenu() == -MNU_SIPFX) {                //JM a shift press closes the EEX SI prefix menu, before the shift is applied, and leaves NIM open
+    if(EEX_PREFIX_SHIFT_CLOSES && currentMenu() == -MNU_SIPFX) {   //JM a shift press closes the EEX SI prefix menu, before the shift is applied, and leaves NIM open
       popSoftmenu();
+      screenUpdatingMode = SCRUPD_AUTO;                            //JM repaint the band now so the close shows at once, not only on the next key
+      refreshScreen(1499);
     }
 #endif // OPTION_EEX_PREFIX
     switch(shiftkey) {
@@ -2246,6 +2249,14 @@ void btnPressed(GtkWidget *notUsed, GdkEvent *event, gpointer data) {
           goto RELEASE_END;
         }
 
+#if defined(OPTION_EEX_PREFIX)
+        if(item == ITM_EXIT1 && currentMenu() == -MNU_SIPFX) {                //JM EXIT closes only the EEX SI prefix menu, the release is swallowed so NIM stays open and no EXIT reaches it
+          popSoftmenu();
+          screenUpdatingMode = SCRUPD_AUTO;
+          goto RELEASE_END;
+        }
+#endif // OPTION_EEX_PREFIX
+
         bool_t Norm_Key_00_released = !getSystemFlag(FLAG_USER) && (keyStateCode == 0) && (keyCode == Norm_Key_00_key) && Norm_Key_00.used && (!(lastIntegerBase >= 2 && getSystemFlag(FLAG_TOPHEX)));
 
         char *funcParam = (Norm_Key_00_released ? Norm_Key_00.funcParam : (char *)getUserKeyLabelString(keyCode * 6 + keyStateCode));
@@ -2473,7 +2484,7 @@ RELEASE_END:
     keyActionProcessed = false;
 
 #if defined(OPTION_EEX_PREFIX)
-    if(currentMenu() == -MNU_SIPFX) {                                  //JM the EEX SI prefix menu closes on the next key, before dispatch, and leaves NIM open
+    if(currentMenu() == -MNU_SIPFX && item != ITM_EXIT1) {             //JM the EEX SI prefix menu closes on the next key, before dispatch, and leaves NIM open; EXIT closes it on release only so NIM stays
       popSoftmenu();
     }
 #endif // OPTION_EEX_PREFIX
