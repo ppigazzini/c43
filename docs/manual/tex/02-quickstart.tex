@@ -234,7 +234,7 @@ USB, etc., see \autoref{ch:statusbar});
 by default; see \autoref{ch:stack});
 \item the current \emph{softkey menu} along the bottom: up to three
 rows of six labels mapped to \key{F1}--\key{F6} (unshifted on
-the bottom, f-shifted in the middle, g-shifted on top); pressing
+the bottom, \fkey{}-shifted in the middle, \gkey{}-shifted on top); pressing
 \fkey{} or \gkey{} underlines the active row.
 \end{enumerate}
 
@@ -301,9 +301,9 @@ presses, for technical reasons. The other keys all do.
 
 \subsection{Undo}\label{sec:undo}
 
-\cmd{UNDO} (\fcmd{\undo}, or the catalog) reverses
+\fcmd{\undo} (\ccmd{UNDO}) reverses
 the last stack operation. The undo buffer is a single step deep; it is
-not a session history. \@\cmd{UNDO} is most useful when you have just run a long
+not a session history. \@\mcmd{\undo} is most useful when you have just run a long
 calculation that did not produce the expected result and want to back
 up one step before figuring out what went wrong.
 
@@ -451,7 +451,7 @@ the catalog jumps to the first entry at or after them. The letters appear
 in the status bar. Only the first two letters are used for the search;
 3~seconds after the last press the search input resets, and you can type 2 letters again.
 Pick the primary softkey, or \fkey{} or \gkey{} for the second
-or third row; \key{\leftarrow} leaves the catalog.
+or third row; \key{EXIT} leaves the catalog.
 
 \subsection{Two ways to call a function}
 
@@ -523,7 +523,7 @@ firmware loading, the system reset, the clock, and USB mass storage.
 You will not need it for any of the arithmetic in this manual, and a
 new calculator needs it only to set the date and time.
 
-Reach it with \fmenu{PREF}\atp{F1} \mcmd{DMCP} and leave it with \key{EXIT},
+Reach it with \mcmd{DMCP}\mviap{\fmenu{PREF}}{F1} and leave it with \key{EXIT},
 which returns to R47 without resetting anything. Inside you will see
 roughly:
 
@@ -591,8 +591,8 @@ accident and its behaviour is startling if you do not know what it is.
 
 \fcmd{PRGM} toggles \emph{program-entry mode}, PEM\@. In it, most keys
 stop executing and start \emph{recording}: press \pcmd{+} and nothing is
-added: a step reading \keysIn{+} is written into the program instead.
-The status bar shows the step number, which is the indication.
+added: a step reading \screenStd{0001: +} is written into the program instead.
+The left side shows the step number, which is the indication.
 
 \begin{tip}
 \fcmd{PRGM} again leaves PEM and hands the keyboard back. If the
