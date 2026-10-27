@@ -1215,12 +1215,12 @@ void execTimerApp(uint16_t timerType) {
         funcParam = (char *)getUserKeyLabelString(currentKeyCode * 6 + keyStateCode);
 
 #if defined(OPTION_EEX_PREFIX)
-        if(JM_auto_longpress_enabled == -MNU_SIPFX) {   //JM EEX SI prefix menu opens on the timeout, no preview label and no NOP stage, as the R47 f/g key long press
+        if(JM_auto_longpress_enabled == -MNU_EEXPFX) {   //JM EEX SI prefix menu opens on the timeout, no preview label and no NOP stage, as the R47 f/g key long press
           JM_auto_longpress_enabled = 0;
           longpressDelayedkey2 = 0;
           longpressDelayedkey3 = 0;
           hideFunctionName();
-          showSoftmenu(-MNU_SIPFX);
+          showSoftmenu(-MNU_EEXPFX);
           screenUpdatingMode = SCRUPD_AUTO;
           refreshScreen(1216);
           return;

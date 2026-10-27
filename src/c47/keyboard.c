@@ -3,8 +3,9 @@
 
 #include "c47.h"
 
-#define EEX_PREFIX_AUTO_UNIT    true   //JM when set, a prefix run from the EEX SI prefix menu switches the display to UNIT
-#define EEX_PREFIX_SHIFT_CLOSES true   //JM when set, a shift press closes the EEX SI prefix menu while still applying the shift; when clear, f and g shift operate the open menu insteadd
+#define EEX_PREFIX_AUTO_UNIT    true   //JM when set, a prefix run from the EEX SI prefix menu switches the display to UNIT, and a binary prefix also sets the 1024 grouping
+#define EEX_PREFIX_SHIFT_CLOSES false  //JM when set, a shift press closes the EEX SI prefix menu while still applying the shift; when clear, f and g shift operate the open menu insteadd
+#define EEX_PREFIX_LONGPRESS    false  //JM when set, the EEX SI prefix menu opens on the EEX long press; when clear, it opens on the EEX primary press
 
 TO_QSPI static const char bugScreenNonexistentMenu[] = "In function determineFunctionKeyItem: nonexistent menu specified!";
 TO_QSPI static const char bugScreenItemNotDetermined[] = "In function determineItem: item was not determined!";
@@ -977,9 +978,12 @@ endReturnTrue:
       }
 
 #if defined(OPTION_EEX_PREFIX)
-      if(currentMenu() == -MNU_SIPFX) {                                //JM a soft key resolved against the EEX SI prefix menu: close it before the item runs, NIM stays open
+      if(currentMenu() == -MNU_EEXPFX) {                               //JM a soft key resolved against the EEX SI prefix menu: close it before the item runs, NIM stays open
         if(EEX_PREFIX_AUTO_UNIT && item > 0 && indexOfItems[item].func == fnMultiplySI) {   //JM a prefix run from this menu switches the display mode to UNIT, the digit setting is left unchanged
           displayFormat = DF_UN;
+          if(indexOfItems[item].param > 200) {   //JM a binary prefix, ITM_SI_*i with param over 200, also sets the 1024 grouping flag
+            setSystemFlag(FLAG_2TO10);
+          }
           fnRefreshState();
         }
         popSoftmenu();
@@ -1495,7 +1499,7 @@ endReturnTrue:
 
   static void commonShiftProcessing(uint16_t shiftkey) {
 #if defined(OPTION_EEX_PREFIX)
-    if(EEX_PREFIX_SHIFT_CLOSES && currentMenu() == -MNU_SIPFX) {   //JM a shift press closes the EEX SI prefix menu, before the shift is applied, and leaves NIM open
+    if(EEX_PREFIX_SHIFT_CLOSES && currentMenu() == -MNU_EEXPFX) {  //JM a shift press closes the EEX SI prefix menu, before the shift is applied, and leaves NIM open
       popSoftmenu();
       screenUpdatingMode = SCRUPD_AUTO;                            //JM repaint the band now so the close shows at once, not only on the next key
       refreshScreen(1499);
@@ -1995,6 +1999,16 @@ void btnPressed(GtkWidget *notUsed, GdkEvent *event, gpointer data) {
 
         processKeyAction(item);
 
+#if defined(OPTION_EEX_PREFIX)
+        if(!EEX_PREFIX_LONGPRESS && item == ITM_EXPONENT && calcMode == CM_NIM && currentMenu() != -MNU_EEXPFX) {   //JM EEX primary press opens the SI prefix menu at once, no long press; cancel the armed long press so a hold does not open it twice
+          JM_auto_longpress_enabled = 0;
+          fnTimerStop(TO_CL_LONG);
+          showSoftmenu(-MNU_EEXPFX);
+          screenUpdatingMode = SCRUPD_AUTO;
+          refreshScreen(1997);
+        }
+#endif // OPTION_EEX_PREFIX
+
                     #if defined(PC_BUILD_TELLTALE)
                       sprintf(tmp, "keyboard.c: btnPressed 2--> processKeyAction(%d) which is str:%s; keyActionProcessed=%u\n", item, (char *)data, keyActionProcessed);
                       jm_show_calc_state(tmp);
@@ -2250,7 +2264,7 @@ void btnPressed(GtkWidget *notUsed, GdkEvent *event, gpointer data) {
         }
 
 #if defined(OPTION_EEX_PREFIX)
-        if(item == ITM_EXIT1 && currentMenu() == -MNU_SIPFX) {                //JM EXIT closes only the EEX SI prefix menu, the release is swallowed so NIM stays open and no EXIT reaches it
+        if(item == ITM_EXIT1 && currentMenu() == -MNU_EEXPFX) {                 //JM EXIT closes only the EEX SI prefix menu, the release is swallowed so NIM stays open and no EXIT reaches it
           popSoftmenu();
           screenUpdatingMode = SCRUPD_AUTO;
           goto RELEASE_END;
@@ -2484,7 +2498,7 @@ RELEASE_END:
     keyActionProcessed = false;
 
 #if defined(OPTION_EEX_PREFIX)
-    if(currentMenu() == -MNU_SIPFX && item != ITM_EXIT1) {             //JM the EEX SI prefix menu closes on the next key, before dispatch, and leaves NIM open; EXIT closes it on release only so NIM stays
+    if(currentMenu() == -MNU_EEXPFX && item != ITM_EXIT1) {             //JM the EEX SI prefix menu closes on the next key, before dispatch, and leaves NIM open; EXIT closes it on release only so NIM stays
       popSoftmenu();
     }
 #endif // OPTION_EEX_PREFIX

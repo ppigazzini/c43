@@ -3277,7 +3277,7 @@
 #define ITM_3151                    3151 // General items / any items spare (reserved: FIN12C, dynamic softmenu spare)
 #define MNU_RMODE                   3152
 #define ITM_3153                    3153 // General items / any items spare (reserved: Menus)
-#define MNU_SIPFX                   3153 // EEX SI prefix menu; spare 3153, opened by the EEX long press
+#define MNU_EEXPFX                  3153 // EEX SI prefix menu; spare 3153, opened by the EEX long press
 #define ITM_3154                    3154 // General items / any items spare (reserved: Menus)
 #define ITM_3155                    3155 // General items / any items spare (reserved: Menus)
 #define MNU_DRM                     3156

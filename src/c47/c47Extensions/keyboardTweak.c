@@ -607,7 +607,7 @@ void resetKeytimers(void) {
 
 #if defined(OPTION_EEX_PREFIX)
     else if((calcMode == CM_NORMAL || calcMode == CM_NIM) && *result == ITM_EXPONENT && tam.mode == 0) {
-      longpressDelayedkey1 = -MNU_SIPFX;   //JM EEX long press opens the SI prefix menu; EEX enters NIM on the press, so the menu is reached in NIM by the timeout
+      longpressDelayedkey1 = -MNU_EEXPFX;   //JM EEX long press opens the SI prefix menu; EEX enters NIM on the press, so the menu is reached in NIM by the timeout
     }
 #endif // OPTION_EEX_PREFIX
 
