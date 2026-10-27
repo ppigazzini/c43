@@ -1971,6 +1971,10 @@
 #define ITM_1921                    1921 // General items / any items spare
 #define ITM_1922                    1922 // General items / any items spare
 #define ITM_1923                    1923 // General items / any items spare
+#define ITM_SI_c                    1920 // SI prefix centi, 10^-2 (spare 1920)
+#define ITM_SI_d                    1921 // SI prefix deci, 10^-1 (spare 1921)
+#define ITM_SI_da                   1922 // SI prefix deca, 10^1 (spare 1922)
+#define ITM_SI_h                    1923 // SI prefix hecto, 10^2 (spare 1923)
 #define ITM_MNUp1                   1924
 #define ITM_1925                    1925 // General items / any items spare
 #define ITM_T_UP_ARROW              1926
@@ -3273,6 +3277,7 @@
 #define ITM_3151                    3151 // General items / any items spare (reserved: FIN12C, dynamic softmenu spare)
 #define MNU_RMODE                   3152
 #define ITM_3153                    3153 // General items / any items spare (reserved: Menus)
+#define MNU_SIPFX                   3153 // EEX SI prefix menu; spare 3153, opened by the EEX long press
 #define ITM_3154                    3154 // General items / any items spare (reserved: Menus)
 #define ITM_3155                    3155 // General items / any items spare (reserved: Menus)
 #define MNU_DRM                     3156

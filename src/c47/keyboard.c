@@ -3,6 +3,7 @@
 
 #include "c47.h"
 
+#define EEX_PREFIX_AUTO_UNIT true   //JM when set, a prefix run from the EEX SI prefix menu switches the display to UNIT
 
 TO_QSPI static const char bugScreenNonexistentMenu[] = "In function determineFunctionKeyItem: nonexistent menu specified!";
 TO_QSPI static const char bugScreenItemNotDetermined[] = "In function determineItem: item was not determined!";
@@ -974,6 +975,16 @@ endReturnTrue:
         lastKeyItemDetermined = item;
       }
 
+#if defined(OPTION_EEX_PREFIX)
+      if(currentMenu() == -MNU_SIPFX) {                                //JM a soft key resolved against the EEX SI prefix menu: close it before the item runs, NIM stays open
+        if(EEX_PREFIX_AUTO_UNIT && item > 0 && indexOfItems[item].func == fnMultiplySI) {   //JM a prefix run from this menu switches the display mode to UNIT, the digit setting is left unchanged
+          displayFormat = DF_UN;
+          fnRefreshState();
+        }
+        popSoftmenu();
+      }
+#endif // OPTION_EEX_PREFIX
+
       // in graph plot menu, wanting to change Normal Mode items, so open the correct menu first and return to Normal Mode, and stop the processing.
       if(calcMode == CM_GRAPH && currentMenu() == -MNU_PLOT_FUNC && (item == VAR_LX || item == VAR_UX)) {
         calcMode = CM_NORMAL;
@@ -1482,6 +1493,11 @@ endReturnTrue:
 
 
   static void commonShiftProcessing(uint16_t shiftkey) {
+#if defined(OPTION_EEX_PREFIX)
+    if(currentMenu() == -MNU_SIPFX) {                //JM a shift press closes the EEX SI prefix menu, before the shift is applied, and leaves NIM open
+      popSoftmenu();
+    }
+#endif // OPTION_EEX_PREFIX
     switch(shiftkey) {
       case KEY_fg:
         Shft_LongPress_f_g = false;
@@ -2455,6 +2471,12 @@ RELEASE_END:
                     #endif // PC_BUILD &&MONITOR_CLRSCR
 
     keyActionProcessed = false;
+
+#if defined(OPTION_EEX_PREFIX)
+    if(currentMenu() == -MNU_SIPFX) {                                  //JM the EEX SI prefix menu closes on the next key, before dispatch, and leaves NIM open
+      popSoftmenu();
+    }
+#endif // OPTION_EEX_PREFIX
 
     if(lastErrorCode != 0 && item != ITM_EXIT1 && item != ITM_BACKSPACE) {
       lastErrorCode = 0;
