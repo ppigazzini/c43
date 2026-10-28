@@ -2566,6 +2566,7 @@ static inline uint8_t regCtoKS(const int16_t regC) {
                                                   && (modulo(digitCountNEW(digitCount), (uint16_t)GROUPWIDTH_(digitCount)) == (uint16_t)GROUPWIDTH_(digitCount) - 1)) )
 
 #define BLOCK_DOUBLEPRESS_MENU(menu, x, y)   ( \
+                                               (menu == -MNU_PREFIX    && y == 0 && (x == 4 || x == 5)) || \
                                                (menu == -MNU_ALPHA     && y == 0 && (x == 4 || x == 5)) || \
                                                (menu == -MNU_M_EDIT    && y == 0 && (x == 4 || x == 5)) || \
                                                (menu == -MNU_EQ_EDIT   && y == 0 && (x == 4 || x == 5)) || \

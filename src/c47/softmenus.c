@@ -1025,12 +1025,12 @@ TO_QSPI const int16_t menu_PREFIX[]      = { ITM_SI_k,                      ITM_
                                              ITM_SI_m,                      ITM_SI_u,                   ITM_SI_n,                 ITM_SI_p,              ITM_2TO10,                   ITM_DSP               };            //JM HOME
 
 #if (CALCMODEL == USER_R47)
-  #define EEXPFXF6 ITM_SI_h
+  #define EEXPFXF6 ITM_NULL
 #else
   #define EEXPFXF6 -MNU_PREFIX
 #endif // (CALCMODEL == USER_R47)
-TO_QSPI const int16_t menu_EEXPFX[]      = { ITM_SI_k,                      ITM_SI_M,                   ITM_SI_G,                 ITM_SI_T,              ITM_ENGL,                    ITM_ENGR,                           //JM EEX SI
-                                             ITM_SI_Ki,                     ITM_SI_Mi,                  ITM_SI_Gi,                ITM_SI_Ti,             ITM_SI_da,                   EEXPFXF6,
+TO_QSPI const int16_t menu_EEXPFX[]      = { ITM_SI_k,                      ITM_SI_M,                   ITM_SI_G,                 ITM_SI_T,              ITM_SI_P,                    EEXPFXF6,                           //JM EEX SI
+                                             ITM_SI_Ki,                     ITM_SI_Mi,                  ITM_SI_Gi,                ITM_SI_Ti,             ITM_SI_da,                   ITM_SI_h,
                                              ITM_SI_m,                      ITM_SI_u,                   ITM_SI_n,                 ITM_SI_p,              ITM_SI_d,                    ITM_SI_c              };
 
 TO_QSPI const int16_t menu_PLOTFUNC[]    = {  VAR_LX,                       VAR_UX,                     ITM_NULL,                 ITM_NULL,              ITM_NULL,                    ITM_NULL,

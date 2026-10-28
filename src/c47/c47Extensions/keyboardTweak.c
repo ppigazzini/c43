@@ -581,7 +581,14 @@ void resetKeytimers(void) {
       longpressDelayedkey2 = 0;     // EXIT longpress DOES CLRMOD
       longpressDelayedkey3 = ITM_CLRMOD;              // forcefully prevent the 3rd slot to trigger when EXIT is assigned elsewhere
     }
-
+    else if((calcMode == CM_NORMAL || calcMode == CM_NIM) && *result == ITM_XexY) {
+      longpressDelayedkey2 = longpressDelayedkey1;
+      longpressDelayedkey1 = ITM_ENGL;
+    }
+    else if((calcMode == CM_NORMAL || calcMode == CM_NIM) && *result == ITM_CHS) {
+      longpressDelayedkey2 = longpressDelayedkey1;
+      longpressDelayedkey1 = ITM_ENGR;
+    }
     else if((calcMode == CM_NORMAL || calcMode == CM_NIM) && *result == ITM_DRG) {
       longpressDelayedkey1 = 0;
       longpressDelayedkey2 = 0;
