@@ -2391,6 +2391,10 @@ void btnPressed(GtkWidget *notUsed, GdkEvent *event, gpointer data) {
               leaveTamModeIfEnabled();
             }
 
+              if(item == ITM_ENGR && calcMode == CM_NIM) {                         // there is only one way it can come while in NIM, that is via the long press
+                closeNim();
+                runFunction(ITM_CHS);                                              // the press ran ITM_CHS on this key; undo the sign change so the long-press eng step keeps the value's sign
+              }
               runFunction(item);
 
                     #if defined(PC_BUILD) && defined(MONITOR_CLRSCR)
