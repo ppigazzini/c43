@@ -285,6 +285,11 @@
 
   #define getRegisterAngularMode(reg)            (getRegisterTag(reg) & amAngleMask)
   #define setRegisterAngularMode(reg, am)        setRegisterTag(reg, am)
+  #define getRegisterExpFixed(reg)               (getRegisterTag(reg) & expFixed)
+  #define setRegisterExpFixed(reg)               setRegisterTag(reg, getRegisterTag(reg) | expFixed)
+  #define clearRegisterExpFixed(reg)             setRegisterTag(reg, amNone)                                                 // clear the fixed bit AND restore the angle bits to amNone
+  #define getRegisterExpStep(reg)                ((int16_t)(((getRegisterTag(reg) & amAngleMask) ^ 8) - 8))                  // the low four tag bits as a signed step -8..+7, valid only when expFixed is set
+  #define setRegisterExpStep(reg, step)          setRegisterTag(reg, expFixed | ((step) & amAngleMask))                     // set the fixed bit and store the signed step in the low four tag bits
   #define getRegisterShortIntegerBase(reg)       getRegisterTag(reg)
   #define setRegisterShortIntegerBase(reg, base) setRegisterTag(reg, base)
   #define getRegisterLongIntegerSign(reg)        getRegisterTag(reg)

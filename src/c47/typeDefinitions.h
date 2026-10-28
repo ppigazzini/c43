@@ -243,6 +243,9 @@ typedef enum {
   TM_HMS      =  7, // not an angular but a time unit
   amAngleMask = 15,
   amPolar     = 16, // JM bit 4 of the 5 bits is used for Polar in Complex Case
+  expFixed    = 16, // bit 4 reused for a real34 scalar: the stored decNumber exponent is fixed by the user; a scalar real never takes amPolar
+  // When expFixed is set, valid only for a pure Real in this demo, the low four tag bits (amAngleMask) hold a signed four-bit exponent step, not the angle. The
+  // shown exponent is that step times three, so -24 to +21; the stored Real value never changes. Clearing expFixed restores the angle bits to amNone.
 
   //removed the idea of adding bits: See registers.h
   //  amPolarCYL  =  64, // 3D Vector: Polar cylindrical.

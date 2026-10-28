@@ -56,6 +56,63 @@ void fnDisplayFormatEng(uint16_t displayFormatN) {
 }
 
 
+static bool_t engFixedActive = false;                          // set while a register with the fixed-exponent bit is drawn, so the ENG display is forced
+static int32_t engFixedExp = 0;                                // the forced shown exponent for that register, read from the signed tag step times three
+
+/********************************************//**
+ * \brief Steps X's fixed display exponent by three, keeping the stored value; sets the fixed bit and the signed step in the tag
+ *
+ * \param[in] direction int16_t -1 lowers the shown exponent (ENG left), +1 raises it (ENG right)
+ * \return void
+ ***********************************************/
+static void engExpShift(int16_t direction) {
+  if(calcMode == CM_NIM) {
+    closeNim();                                                  // finish the entry first, then act on X as in normal mode
+  }
+  if(getRegisterDataType(REGISTER_X) == dtLongInteger) {
+    convertLongIntegerRegisterToReal34Register(REGISTER_X, REGISTER_X);   // the feature acts on a Real: a long integer in X is converted to a Real permanently
+  }
+  else if(getRegisterDataType(REGISTER_X) == dtShortInteger) {
+    convertShortIntegerRegisterToReal34Register(REGISTER_X, REGISTER_X);  // and a short integer, permanently
+  }
+  if(getRegisterDataType(REGISTER_X) != dtReal34 || real34IsSpecial(REGISTER_REAL34_DATA(REGISTER_X)) || real34IsZero(REGISTER_REAL34_DATA(REGISTER_X))) {
+    return;
+  }
+  {
+    int16_t  step     = (getRegisterExpFixed(REGISTER_X) != 0) ? (int16_t)(getRegisterExpStep(REGISTER_X) + direction) : direction;
+    uint32_t oldTag   = getRegisterTag(REGISTER_X);
+    bool_t   savedUpd = updateDisplayValueX;
+    char     fitStr[128];
+    if(step >= -8 && step <= 7) {                               // the signed four-bit range is the hard limit
+      setRegisterExpStep(REGISTER_X, step);                     // set the step, then render it and measure the real width of the fixed display
+      updateDisplayValueX = false;
+      real34ToDisplayString(REGISTER_REAL34_DATA(REGISTER_X), getRegisterTag(REGISTER_X), fitStr, &numericFont, SCREEN_WIDTH, NUMBER_OF_DISPLAY_DIGITS, LIMITEXP, FRONTSPACE, NOIRFRAC);
+      updateDisplayValueX = savedUpd;
+      if(stringWidth(fitStr, &numericFont, false, true) > SCREEN_WIDTH) {
+        setRegisterTag(REGISTER_X, oldTag);                     // too wide for the line: block the climb, restore the tag exactly as it was
+      }
+    }
+    fnRefreshState();                                           // refresh for the permanent integer conversion, and for the step when it was kept
+  }
+}
+
+
+/********************************************//**
+ * \brief Steps X's displayed exponent down by three, moving the radix right
+ ***********************************************/
+void fnEngExpLeft(uint16_t unusedButMandatoryParameter) {
+  engExpShift(-1);
+}
+
+
+/********************************************//**
+ * \brief Steps X's displayed exponent up by three, moving the radix left; the stored value is unchanged
+ ***********************************************/
+void fnEngExpRight(uint16_t unusedButMandatoryParameter) {
+  engExpShift(+1);
+}
+
+
 /********************************************//**
  * \brief Sets the display format ALL and refreshes the stack
  *
@@ -237,6 +294,18 @@ void real34ToDisplayString(const real34_t *real34, uint32_t tag, char *displaySt
     clearSystemFlag(FLAG_ENGOVR);   // Default to SCI display in PEM for large reals
   }
 
+  bool_t expFixedFlag = (tag & expFixed) != 0;
+  engFixedActive = expFixedFlag && !real34IsSpecial(real34) && !real34IsZero(real34);
+  if(expFixedFlag) {
+    engFixedExp = (((int32_t)(tag & amAngleMask) ^ 8) - 8) * 3;   // the low four tag bits are a signed step; the shown exponent is three times it
+    tag = amNone;                                                 // a fixed real has no angle: the dispatch and the scalar path read it as amNone
+  }
+  tag &= ~expFixed;
+
+  if(engFixedActive && displayFormat != DF_UN && displayFormat != DF_ENG) {
+    displayFormat = DF_ENG;                                       // a fixed real is drawn in ENG so the exponent always shows; restored below
+  }
+
   #if (REAL34_WIDTH_TEST == 1)
     maxWidth = largeur;
   #endif // (REAL34_WIDTH_TEST == 1)
@@ -277,6 +346,7 @@ void real34ToDisplayString(const real34_t *real34, uint32_t tag, char *displaySt
   if(ovrENG) {
     setSystemFlag(FLAG_ENGOVR);
   }
+  engFixedActive = false;
 }
 
 
@@ -472,14 +542,12 @@ static int32_t appendSeparatorRight(char *displayString, int32_t charIndex) {  /
 }
 
 
-#if 0
 static int32_t appendSeparatorLeft(char *displayString, int32_t charIndex) {    // SEPARATOR_LEFT is 2 bytes, 1 byte or absent; SCI, ENG and UNIT borrow it to group the integer part
   const char *sepLeft = SEPARATOR_LEFT;
   int32_t sepLen = (sepLeft[0] != STD_NOCHAR) ? ((sepLeft[1] != STD_NOCHAR) ? 2 : 1) : 0;
   xcopy(displayString + charIndex, sepLeft, sepLen);
   return charIndex + sepLen;
 }
-#endif // 0
 
 
 static void radixMarkToString(char *tt) {                                       // RADIX34_MARK_STRING is 2 bytes or 1; copies it into a nul-terminated buffer the callers splice
@@ -1289,6 +1357,10 @@ fixCarriedPastLimit:
       digitsToDisplay = displayFormatDigits;
       digitToRound    = min(firstDigit + digitsToDisplay, lastDigit);
     }
+    if(engFixedActive) {
+      digitsToDisplay = numDigits;                               // the fixed value is already at the chosen exponent, so every coefficient digit shows and none is rounded
+      digitToRound    = lastDigit;
+    }
 
     roundedAt = roundBcdAt(bcd, digitToRound, lastDigit + digitsToTruncate, sign);
 
@@ -1330,15 +1402,63 @@ fixCarriedPastLimit:
     }
 
     // Digits before radix mark
-    displayString[charIndex++] = '0' + bcd[firstDigit];
-    if(updateDisplayValueX) {
-      displayValueX[valueIndex++] = '0' + bcd[firstDigit];
+    if(engFixedActive) {                                      // fixed exponent: draw the value at engFixedExp; the key handler already blocked a step too wide to fit the line
+      int32_t shownExp  = engFixedExp;
+      int32_t intDigits = exponent - engFixedExp + 1;         // digits left of the radix in value divided by ten to engFixedExp
+      int32_t pos       = firstDigit;
+      int32_t d, f;
+      char    ch;
+      if(intDigits >= 1) {
+        for(d = 0; d < intDigits; d++, pos++) {
+          if(d != 0 && !GROUPLEFT_DISABLED && GROUPWIDTH_LEFT != 0 && ((intDigits - d) % GROUPWIDTH_LEFT) == 0) {
+            charIndex = appendSeparatorLeft(displayString, charIndex);
+          }
+          ch = (pos <= lastDigit) ? (char)('0' + bcd[pos]) : '0';
+          displayString[charIndex++] = ch;
+          if(updateDisplayValueX) {
+            displayValueX[valueIndex++] = ch;
+          }
+        }
+      }
+      else {
+        displayString[charIndex++] = '0';
+        if(updateDisplayValueX) {
+          displayValueX[valueIndex++] = '0';
+        }
+      }
+      charIndex = appendRadixMark(displayString, charIndex);
+      if(updateDisplayValueX) {
+        displayValueX[valueIndex++] = '.';
+      }
+      for(f = 0; f < -intDigits; f++) {                       // leading zeros when the value is below one, grouped with the fraction
+        if(f != 0 && !GROUPRIGHT_DISABLED && GROUPWIDTH_RIGHT != 0 && (f % GROUPWIDTH_RIGHT) == 0) {
+          charIndex = appendSeparatorRight(displayString, charIndex);
+        }
+        displayString[charIndex++] = '0';
+        if(updateDisplayValueX) {
+          displayValueX[valueIndex++] = '0';
+        }
+      }
+      for(; pos <= lastDigit; pos++, f++) {                   // the significant digits as the fraction, grouping continuing from the leading zeros
+        if(f != 0 && !GROUPRIGHT_DISABLED && GROUPWIDTH_RIGHT != 0 && (f % GROUPWIDTH_RIGHT) == 0) {
+          charIndex = appendSeparatorRight(displayString, charIndex);
+        }
+        ch = (char)('0' + bcd[pos]);
+        displayString[charIndex++] = ch;
+        if(updateDisplayValueX) {
+          displayValueX[valueIndex++] = ch;
+        }
+      }
+      displayString[charIndex] = 0;
+      if(updateDisplayValueX) {
+        displayValueX[valueIndex] = 0;
+      }
+      if(shownExp != 0) {
+        exponentToDisplayString(shownExp, displayString + charIndex, updateDisplayValueX ? displayValueX + valueIndex : NULL, false);
+      }
+      return;
     }
-    firstDigit++;
-    numDigits--;
-    digitsToDisplay--;
-    while(modulo(exponent, 3) != 0) {
-      exponent--;
+    else {
       displayString[charIndex++] = '0' + bcd[firstDigit];
       if(updateDisplayValueX) {
         displayValueX[valueIndex++] = '0' + bcd[firstDigit];
@@ -1346,6 +1466,16 @@ fixCarriedPastLimit:
       firstDigit++;
       numDigits--;
       digitsToDisplay--;
+      while(modulo(exponent, 3) != 0) {
+        exponent--;
+        displayString[charIndex++] = '0' + bcd[firstDigit];
+        if(updateDisplayValueX) {
+          displayValueX[valueIndex++] = '0' + bcd[firstDigit];
+        }
+        firstDigit++;
+        numDigits--;
+        digitsToDisplay--;
+      }
     }
 
 //The digits are not in groups of three, as the underlying ENG display needs no more than 3 digits left of the radix.
