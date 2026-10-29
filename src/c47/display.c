@@ -340,7 +340,7 @@ void real34ToDisplayString(const real34_t *real34, uint32_t tag, char *displaySt
   tag &= ~EXP_FIELD_MASK;                                         // strip the exponent-step nibble before the angle dispatch
 
   if(engFixedActive && calcMode != CM_PEM) {                     // the fixed view ignores the global format: ENG, or UNIT when the global is UNIT, at m digits
-    displayFormatDigits = (displayFormat == DF_ALL) ? 6 : max(displayFormatDigits, 4);   // m from the global setting: ALL gives 6, the rest max(n,4)
+    displayFormatDigits = (displayFormat == DF_ALL) ? 19 : max(displayFormatDigits, 4);   // m from the global setting: ALL gives 6, the rest max(n,4)
     displayFormat       = (displayFormat == DF_UN) ? DF_UN : DF_ENG;
   }
 
@@ -1397,7 +1397,7 @@ fixCarriedPastLimit:
     }
     if(engFixedActive) {                                         // the fixed view keeps the integer digits at the forced exponent and rounds the fraction to the format, so the value shows at the display precision and no leading digit is fabricated
       int32_t fixedIntDigits = exponent - engFixedExp + 1;
-      int32_t keep = (fixedIntDigits > 0 ? fixedIntDigits : 0) + displayFormatDigits;
+      int32_t keep = max(fixedIntDigits, (int32_t)displayFormatDigits + 1);   // round to the format precision, displayFormatDigits+1 significant figures, keeping more only where the forced exponent's integer part needs them
       digitsToDisplay = keep;
       digitToRound    = min(firstDigit + keep - 1, lastDigit);
     }
