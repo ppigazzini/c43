@@ -427,3 +427,12 @@ The f or g shift in a capture (--snapkeepshift):
     ./t47 --reset --snapkeepshift -e 'press ENTER; press @f; snap fk'                             (fk.bmp has the f at the top left; without the option, none)
     ./t47 --reset --snapkeepshift -e 'nim 1; press @f; snap fk; press "@k 04"; puts "X=[reg X]"'  (2.718, eˣ, so f survived the snap; without the option 0, ln 1)
   The marker in the second line is what tells a kept shift from a cleared one, so a test of the shift glyph needs no picture viewer to be decisive.
+
+The ←ENG and ENG→ keys scale the power of ten shown for X and leave the global format alone:
+  They are F5 and F6 of PFX. The first press shows X at its own ENG power of ten, and each press after steps the power by three, ←ENG down and ENG→ up. Only X is
+  scaled, the other registers keep the set format, and CLENG clears the scaling. A complex number is scaled on both rectangular parts or on the polar magnitude, with
+  the angle left alone.
+    ./t47 --reset --exec 'fix 2; nim 123456; menu PFX; press F5; snapx x1'                                                   (123.456×10³)
+    ./t47 --reset --exec 'upfx 2; nim 123456; menu PFX; press F5; snapx x2'                                                  (123.456 k, UPFX shows the SI prefix)
+    ./t47 --reset --exec 'all 0; nim 123456; nim 123456; cc; menu CPX; press @g; press F2; menu PFX; press F5; snapx x3'     (174.593 1×10³ ∡ 45.000 00°, magnitude scaled, angle left)
+  snapx captures the X line alone, 400 by 39.

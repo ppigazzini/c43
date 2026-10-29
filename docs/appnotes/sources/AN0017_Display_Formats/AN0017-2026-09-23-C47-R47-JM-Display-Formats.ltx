@@ -1,7 +1,7 @@
 % SPDX-License-Identifier: GFDL-1.3-or-later
 % Copyright The WP43 and C47 Authors
 %
-% AN0017 -- Real number display formats: FIX, SCI, ENG, UNIT, SIG (TRL0 set and clear) and ALL (TRL0 set and clear), the rounding modes RM and DRM, RSD, RDP, XRSD and XRDP.
+% AN0017 -- Real number display formats: FIX, SCI, ENG, UPFX, SIG (TRL0 set and clear) and ALL (TRL0 set and clear), the rounding modes RM and DRM, RSD, RDP, XRSD and XRDP.
 % Compiled with lualatex. Build from docs/appnotes with:
 %
 %   make AN0017 stdcrop
@@ -67,7 +67,7 @@
 
 \notehead
 
-    The \cmd{FIX}, \cmd{SCI}, \cmd{ENG}, \cmd{SIG} (\flag{TRL0} set or clear), \cmd{UNIT} and \cmd{ALL} (\flag{TRL0} set or clear) options in the \menu{DISP} menu control how
+    The \cmd{FIX}, \cmd{SCI}, \cmd{ENG}, \cmd{SIG} (\flag{TRL0} set or clear), \cmd{UPFX} and \cmd{ALL} (\flag{TRL0} set or clear) options in the \menu{DISP} menu control how
     a real number is shown on the screen. They set the stack display. \fr{fig:disp1} and \fr{fig:disp2}
     show the menu.
 
@@ -93,7 +93,7 @@
                                modes, Section~\ref{rmodes}; \cmd{RSD}, Section~\ref{rsd}; the \cmd{SIG} source; settled notes removed.}
     \revision{0.7}{2026-09-30}{JM. \flag{TRL0} round up, Section~\ref{trl0}; menu picture borders; wording.}
     \revision{0.8}{2026-10-06}{JM. \cmd{XRSD}/\cmd{XRDP}, Section~\ref{xrsd}; \cmd{RSD}/\cmd{RDP}, Section~\ref{rsd}, to \cmd{RM} only. Time, Section~\ref{time}:
-                               \cmd{TDISP}~0, differences in red. \cmd{UNIT} prefixes, Section~\ref{prefixes}. ULP, Section~\ref{trl0}. \enquote{default}.}
+                               \cmd{TDISP}~0, differences in red. \cmd{UPFX} prefixes, Section~\ref{prefixes}. ULP, Section~\ref{trl0}. \enquote{default}.}
     \revision{0.9}{2026-10-07}{RA. The temporary ENG views removed, as they are not in the firmware.}
     \revision{0.10}{2026-10-29}{JM. The temporary ENG views re-written, with EEXPFX and PFX rewrite.}
 \end{revisions}
@@ -115,8 +115,8 @@
         31.4159   & \cmd{ENG}~2  & \dv{31.4} \\
         0.0314159 & \cmd{ENG}~2  & \dv{31.4}\tp{-3} \\
         \addlinespace
-        31.4159   & \cmd{UNIT}~2 & \dv{31.4} \\
-        0.0314159 & \cmd{UNIT}~2 & \dv{31.4 m} \\
+        31.4159   & \cmd{UPFX}~2 & \dv{31.4} \\
+        0.0314159 & \cmd{UPFX}~2 & \dv{31.4 m} \\
         \addlinespace
         31.4159   & \cmd{SIG}~2, \flag{TRL0} set & \dv{31.4} \\
         0.0314159 & \cmd{SIG}~2, \flag{TRL0} set & \dv{0.031\,4} \\
@@ -156,12 +156,12 @@
     Scientific notation displays numbers in the form d.ddd$\times10^n$ with one digit before the decimal point and $n$ digits after, $n = 0$ to $19$.
 
     \textbf{The digits shown.} \cmd{SCI}~$n$ shows $n+1$ digits while they fit on the screen, so \cmd{SCI}~19 shows all 20 when no power of ten is
-    shown, as in \fr{fig:dig2a1} and \fr{fig:dig2a2}. A power of ten, or the prefix of \cmd{UNIT}, takes room on the screen, and the last digits are
-    dropped to make that room, as in \fr{fig:dig2b1} and \fr{fig:dig2b4}. \cmd{ENG}, \cmd{UNIT} and \cmd{SIG} (\flag{TRL0} set or clear) share this limit.
+    shown, as in \fr{fig:dig2a1} and \fr{fig:dig2a2}. A power of ten, or the prefix of \cmd{UPFX}, takes room on the screen, and the last digits are
+    dropped to make that room, as in \fr{fig:dig2b1} and \fr{fig:dig2b4}. \cmd{ENG}, \cmd{UPFX} and \cmd{SIG} (\flag{TRL0} set or clear) share this limit.
 
     \xpair{dig2a-1}{\cmd{SCI}~19 of $1.234\ldots$: 20 digits.}{fig:dig2a1}{dig2a-2}{\cmd{ENG}~19 of $123.456\ldots$: 20 digits.}{fig:dig2a2}
 
-    \xpair{dig2b-1}{\cmd{SCI}~19 of $-123\,456.789\ldots$: 18 digits and the power of ten.}{fig:dig2b1}{dig2b-4}{\cmd{UNIT}~19 of
+    \xpair{dig2b-1}{\cmd{SCI}~19 of $-123\,456.789\ldots$: 18 digits and the power of ten.}{fig:dig2b1}{dig2b-4}{\cmd{UPFX}~19 of
     $-123\,456.789\ldots$: 19 digits and the prefix.}{fig:dig2b4}
 
     \subsection{ENG n}
@@ -171,10 +171,10 @@
     1 to 3 digits before the decimal point. $n$ runs from 0 to 19, and the number of digits shown follows
     Section~\ref{sci}.
 
-    \subsection{UNIT n}
+    \subsection{UPFX n}
     \label{unit}
 
-    \cmd{UNIT} extends \cmd{ENG} by replacing the $\times10^n$ exponent with SI prefixes (f, p, n, \textmu, m, k, M, G, T and P). $n$ runs
+    \cmd{UPFX} extends \cmd{ENG} by replacing the $\times10^n$ exponent with SI prefixes (f, p, n, \textmu, m, k, M, G, T and P). $n$ runs
     from 0 to 19, and the number of digits shown follows Section~\ref{sci}. The numeric portion is between 1 and 999 with its prefix symbol.
 
 
@@ -200,7 +200,7 @@
 
     The \flag{TRL0} flag makes \cmd{SIG} two formats, \cmd{SIG} with \flag{TRL0} set and \cmd{SIG} with \flag{TRL0} clear.
     \flag{TRL0} is on the g row of page 2 of \fkey{DISP}, and it is set in the default setting. With \flag{TRL0} set, \cmd{SIG}~$n$ shows exactly $n+1$
-    significant digits, zeros included, as \cmd{SCI}, \cmd{ENG} and \cmd{UNIT} show a fixed count of digits. \fr{fig:sig0s1} and \fr{fig:sig0s2} show it.
+    significant digits, zeros included, as \cmd{SCI}, \cmd{ENG} and \cmd{UPFX} show a fixed count of digits. \fr{fig:sig0s1} and \fr{fig:sig0s2} show it.
 
     \xpair{sig0s-1}{\cmd{SIG}~2, \flag{TRL0} set: 2.5 shows three digits.}{fig:sig0s1}{sig0s-2}{\cmd{SIG}~2, \flag{TRL0} set: 314\,159 shows three
     significant digits and the zeros that give it its size.}{fig:sig0s2}
@@ -447,14 +447,14 @@
     \end{ftable}
 
 % ===================================================================================================
-\section{UNIT Prefixes}
+\section{UPFX Prefixes}
 \label{prefixes}
 
-    \cmd{UNIT} replaces the exponent of \cmd{ENG} with the metric prefix, from femto to peta.
+    \cmd{UPFX} replaces the exponent of \cmd{ENG} with the metric prefix, from femto to peta.
     A value inside that range is shown with its prefix, \fr{fig:pfm} and \fr{fig:pfk}.
     Outside that range the exponent is shown, \fr{fig:pf16} and \fr{fig:pf18}.
 
-    \begin{ftable}{@{}l l@{}}{The metric prefixes of \cmd{UNIT}.}{tab:prefixes}
+    \begin{ftable}{@{}l l@{}}{The metric prefixes of \cmd{UPFX}.}{tab:prefixes}
         \hd{Prefix} & \hd{Symbol} \\ \midrule
         Peta-  & \dv{P} \\
         Tera-  & \dv{T} \\
@@ -468,9 +468,9 @@
         femto- & \dv{f} \\
     \end{ftable}
 
-    \xpair{pf-03}{\cmd{UNIT}~4: $\pi\times10^{-3}$, milli.}{fig:pfm}{pf+03}{\cmd{UNIT}~4: $\pi\times10^{3}$, kilo.}{fig:pfk}
+    \xpair{pf-03}{\cmd{UPFX}~4: $\pi\times10^{-3}$, milli.}{fig:pfm}{pf+03}{\cmd{UPFX}~4: $\pi\times10^{3}$, kilo.}{fig:pfk}
 
-    \xpair{pf-16}{\cmd{UNIT}~4: $\pi\times10^{-16}$, below femto.}{fig:pf16}{pf+18}{\cmd{UNIT}~4: $\pi\times10^{18}$, above peta.}{fig:pf18}
+    \xpair{pf-16}{\cmd{UPFX}~4: $\pi\times10^{-16}$, below femto.}{fig:pf16}{pf+18}{\cmd{UPFX}~4: $\pi\times10^{18}$, above peta.}{fig:pf18}
 
     \subsection{The PFX Menu}
     \label{pfx}
@@ -480,7 +480,7 @@
 
     \begin{DIFnomarkup}
     \xshot{m-pfx}{The \menu{PFX} menu. Decimal multipliers on the unshifted and g rows, binary multipliers on the f row, and
-    the five controls on the right of each row.}{fig:pfx}
+    the six controls on the right of each row.}{fig:pfx}
     \end{DIFnomarkup}
 
     The unshifted row has \mkey{·k}, \mkey{·M}, \mkey{·G} and \mkey{·T}, and the g row \mkey{·m}, \mkey{·µ}, \mkey{·n} and
@@ -488,9 +488,9 @@
     \dv{123\,000}. The f row has the binary multipliers \mkey{·Ki}, \mkey{·Mi}, \mkey{·Gi}, \mkey{·Ti} and \mkey{·Pi}, the
     powers of 1024 from $2^{10}$ to $2^{50}$.
 
-    The five keys on the right are controls. \mkey{←ENG} and \mkey{ENG→} are the two commands of Section~\ref{engshift}. The
-    \mkey{FSE} key on the f row cycles the display format, the g row has the 1024 binary-prefix check box, and the \mkey{DSP}
-    key sets the digit count.
+    The six keys on the right are controls. \mkey{←ENG} and \mkey{ENG→} are the two commands of Section~\ref{engshift}, and
+    \mkey{CLENG} clears their scaling and returns \reg{X} to the normal format. The \mkey{FSE} key on the f row cycles the
+    display format, the g row has the 1024 binary-prefix check box, and the \mkey{DSP} key sets the digit count.
 
 % ===================================================================================================
 \section{←ENG and ENG→}
@@ -500,31 +500,37 @@
     value. Reach them from the \menu{PFX} menu, on the unshifted \mkey{←ENG} and \mkey{ENG→} keys, or by a long press on
     \key{x$\lessgtr$y} for \cmd{←ENG} and on \key{+/-} for \cmd{ENG→}.
 
+    They set only how \reg{X} itself is shown. The global display format and its digit count are left as they are, so the other
+    stack registers and every later entry keep the format that is set. They act on \reg{X} alone, and only when it contains a
+    real or a complex number. A long or short integer becomes a real first, and a time value or any other type is left alone.
+    \cmd{CLENG} on the \menu{PFX} menu clears the scaling and returns \reg{X} to the normal format.
+
     The display follows three rules:
 
     \begin{itemize}
-        \item The first press brings \reg{X} into the \cmd{ENG} or \cmd{UNIT} display. An integer becomes a real, and a
-              display that is neither \cmd{ENG} nor \cmd{UNIT} becomes \cmd{UNIT}, while \cmd{ENG} stays \cmd{ENG}. \reg{X}
-              is shown at its own exponent and the power of ten does not move.
-        \item Each press after that steps the shown power of ten by three, \cmd{←ENG} down and \cmd{ENG→} up. The digits
-              move across the radix mark, and the prefix or the power of ten changes with them. When \reg{X} is already a
-              real in \cmd{ENG} or \cmd{UNIT}, the first press already steps it.
-        \item The display setting persists, so a later entry is shown the same way until the format is changed.
+        \item The first press shows \reg{X} in \cmd{ENG}, or in \cmd{UPFX} when the format is \cmd{UPFX}, at the power of ten
+              \cmd{ENG} would use for it. Nothing moves yet; the first press brings \reg{X} to its own power of ten.
+        \item Each press after that steps the power of ten by three, \cmd{←ENG} down and \cmd{ENG→} up. The digits move across
+              the radix mark, and the power of ten or the prefix changes with them.
+        \item The number of digits shown follows the format: \cmd{FIX}, \cmd{SCI}, \cmd{ENG}, \cmd{SIG} and \cmd{UPFX} show the
+              larger of their digit count and four, and \cmd{ALL} shows nineteen. When the power of ten makes the number too wide for
+              the line, the digits after the radix mark are dropped to make it fit. If none are left and it still does not fit,
+              the press is refused and \reg{X} stays at the last power of ten that fitted.
     \end{itemize}
 
-    \cmd{UNIT} shows the metric prefix and \cmd{ENG} shows the power of ten. From the default display, with the integer
-    \dv{1500000} in \reg{X}, the first \cmd{←ENG} converts it and shows \dv{1.500 M} at its own exponent, and each press
-    after that steps down:
+    From the default display, with the integer \dv{1500000} in \reg{X}, the first \cmd{←ENG} brings it to its own power of ten,
+    and each press after that steps down:
 
-    \keys{\dv{1500000}\quad\cmd{←ENG}\quad\dv{1.500 M}\qquad\cmd{←ENG}\quad\dv{1\,500. k}\qquad\cmd{←ENG}\quad\dv{1\,500\,000.}}
+    \keys{\dv{1500000}\quad\cmd{←ENG}\quad\dv{1.5}\tp{6}\qquad\cmd{←ENG}\quad\dv{1\,500.}\tp{3}\qquad\cmd{←ENG}\quad\dv{1\,500\,000.}}
 
     \begin{DIFnomarkup}
-    \xshot{eng-ms}{The first \cmd{←ENG} on the integer \dv{1500000}: the display becomes \cmd{UNIT} and shows the value at its
-    own exponent, \dv{1.500 M}, with no step and the stored value unchanged.}{fig:engms}
+    \xshot{eng-ms}{The first \cmd{←ENG} on the integer \dv{1500000}: \reg{X} becomes a real shown at its own power of ten,
+    \dv{1.5}\tp{6}, with no step and the stored value unchanged.}{fig:engms}
     \end{DIFnomarkup}
 
-    In \cmd{ENG} the same keys keep the power of ten form. With \dv{1234.5} already shown in \cmd{ENG}, one \cmd{←ENG} shows
-    \dv{1\,234.5} and a second \dv{1\,234\,500.}\tp{-3}.
+    In \cmd{ENG}~2 the same keys keep the power of ten form. With \dv{1234.5} in \reg{X}, one \cmd{←ENG} shows \dv{1.234\,5}\tp{3}
+    and a second \dv{1\,234.5}. A complex number takes the one power of ten on both rectangular parts, or on the polar magnitude,
+    and the polar angle is left alone.
 
 % ===================================================================================================
 \section{The EEXPFX Menu}
@@ -551,7 +557,7 @@
     ten. So \dv{123}~\key{EEX}~\mkey{·k} gives \dv{123.0 k}, and \dv{123}~\key{EEX}~\dv{222}~\key{+/-}~\key{ENTER} gives
     \dv{1.23}\tp{-220}.
 
-    \textbf{The display mode on a multiplier.} A multiplier pressed from \menu{EEXPFX} sets the \cmd{UNIT} display, which is
+    \textbf{The display mode on a multiplier.} A multiplier pressed from \menu{EEXPFX} sets the \cmd{UPFX} display, which is
     why \dv{123}~\key{EEX}~\mkey{·k} is shown \dv{123.0 k} and not \dv{123\,000}. The same multiplier pressed from \menu{PFX}
     does not change the display. This coupling is set by a compile option and is under review.
 
@@ -567,8 +573,8 @@
     decimals after the point fixed.
     Table~\ref{tab:sigunit} gives examples with \flag{TRL0} set, and Table~\ref{tab:sigclear} of Section~\ref{all} the same numbers with \flag{TRL0} clear.
 
-    \begin{ftable}{@{}l r r@{}}{$\pi$ scaled by powers of ten under \cmd{SIG}~4, \flag{TRL0} set, and \cmd{UNIT}~4.}{tab:sigunit}
-        \hd{Input} & \hd{SIG 4, TRL0 set} & \hd{UNIT 4} \\ \midrule
+    \begin{ftable}{@{}l r r@{}}{$\pi$ scaled by powers of ten under \cmd{SIG}~4, \flag{TRL0} set, and \cmd{UPFX}~4.}{tab:sigunit}
+        \hd{Input} & \hd{SIG 4, TRL0 set} & \hd{UPFX 4} \\ \midrule
         $\pi\div10^{5}$   & \dv{3.141\,6}\tp{-5}  & \dv{31.416 µ} \\
         $\pi\div10^{4}$   & \dv{3.141\,6}\tp{-4}  & \dv{314.16 µ} \\
         $\pi\div10^{3}$   & \dv{0.003\,141\,6}    & \dv{3.141\,6 m} \\
@@ -598,11 +604,11 @@
     \centering\scriptsize
     \setlength{\tabcolsep}{3pt}
     \captionsetup{type=table}\caption{$\pi$ scaled by powers of ten under \cmd{ALL}~0 with \flag{ENGOVR}, \cmd{ALL}~4 with \cmd{SCIOVR},
-      \cmd{SIG}~4 with \flag{TRL0} set, and \cmd{UNIT}~4.}
+      \cmd{SIG}~4 with \flag{TRL0} set, and \cmd{UPFX}~4.}
     \label{tab:side}
     \begin{tabular}{@{}l r r r r@{}}
         \toprule
-        \hd{Input} & \hd{ALL 0, ENGOVR} & \hd{ALL 4, SCIOVR} & \hd{SIG 4, TRL0 set} & \hd{UNIT 4} \\ \midrule
+        \hd{Input} & \hd{ALL 0, ENGOVR} & \hd{ALL 4, SCIOVR} & \hd{SIG 4, TRL0 set} & \hd{UPFX 4} \\ \midrule
         $\pi\times10^{-6}$ & \dv{3.141\,592\,653\,589\,793\,2}\tp{-6} & \dv{3.141\,592\,653\,589\,793\,2}\tp{-6} & \dv{3.141\,6}\tp{-6} & \dv{3.141\,6 µ} \\
         $\pi\times10^{-5}$ & \dv{31.415\,926\,535\,897\,932}\tp{-6} & \dv{3.141\,592\,653\,589\,793\,2}\tp{-5} & \dv{3.141\,6}\tp{-5} & \dv{31.416 µ} \\
         $\pi\times10^{-4}$ & \dv{314.159\,265\,358\,979\,32}\tp{-6} & \dv{0.000\,314\,159\,265\,358\,979\,3} & \dv{3.141\,6}\tp{-4} & \dv{314.16 µ} \\
