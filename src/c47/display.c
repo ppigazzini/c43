@@ -87,6 +87,7 @@ static void engExpShift(int16_t direction) {
     uint32_t oldTag   = getRegisterTag(REGISTER_X);
     bool_t   savedUpd = updateDisplayValueX;
     char     fitStr[128];
+    int16_t  teWidth  = stringWidth("TE", &standardFont, true, true) + noShiftOffset;   // the fixed-exponent register shows the TE prefix on the left, so a step is measured against the line less that width
     if(bitSet) {
       step = (int16_t)(getRegisterExpStep(REGISTER_X) + direction);    // already on the ladder: step the signed tag step
     }
@@ -110,14 +111,14 @@ static void engExpShift(int16_t direction) {
       setRegisterExpStep(REGISTER_X, step);                     // set the bit and the step, then render it and measure the real width of the fixed display
       updateDisplayValueX = false;
       if(isCplx) {
-        complex34ToDisplayString(REGISTER_COMPLEX34_DATA(REGISTER_X), fitStr, &numericFont, SCREEN_WIDTH, NUMBER_OF_DISPLAY_DIGITS, LIMITEXP, FRONTSPACE, NOIRFRAC, getComplexRegisterAngularMode(REGISTER_X), getComplexRegisterPolarMode(REGISTER_X) == amPolar, step);
+        complex34ToDisplayString(REGISTER_COMPLEX34_DATA(REGISTER_X), fitStr, &numericFont, SCREEN_WIDTH - teWidth, NUMBER_OF_DISPLAY_DIGITS, LIMITEXP, FRONTSPACE, NOIRFRAC, getComplexRegisterAngularMode(REGISTER_X), getComplexRegisterPolarMode(REGISTER_X) == amPolar, step);
       }
       else {
-        real34ToDisplayString(REGISTER_REAL34_DATA(REGISTER_X), getRegisterTag(REGISTER_X), fitStr, &numericFont, SCREEN_WIDTH, NUMBER_OF_DISPLAY_DIGITS, LIMITEXP, FRONTSPACE, NOIRFRAC);
+        real34ToDisplayString(REGISTER_REAL34_DATA(REGISTER_X), getRegisterTag(REGISTER_X), fitStr, &numericFont, SCREEN_WIDTH - teWidth, NUMBER_OF_DISPLAY_DIGITS, LIMITEXP, FRONTSPACE, NOIRFRAC);
       }
       updateDisplayValueX = savedUpd;
-      if(stringWidth(fitStr, &numericFont, false, true) > SCREEN_WIDTH) {
-        setRegisterTag(REGISTER_X, oldTag);                     // too wide for the line: block the climb, restore the tag exactly as it was
+      if(stringWidth(fitStr, &numericFont, false, true) > SCREEN_WIDTH - teWidth) {
+        setRegisterTag(REGISTER_X, oldTag);                     // too wide for the line beside the TE prefix: block the climb, restore the tag exactly as it was
       }
     }
     fnRefreshState();                                           // refresh for the permanent integer conversion, and for the step when it was kept

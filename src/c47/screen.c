@@ -5198,6 +5198,9 @@ static void displayLRtemporaryInformation(char *prefix1, char *prefix2, char *pr
           }
 #endif //OPTION_VECTOR
 
+          else if(getRegisterExpFixed(regist)) {                     // temporary ENG active on this register: TE on the left, a permanent label that any fleeting TI above overrides
+            prefixWidth = setPrefix(prefix, "TE", indent);
+          }
 
           if(prefixWidth > 0 && temporaryInformation != TI_VIEW_REGISTER) {
             if(regist == REGISTER_X) {
@@ -5282,7 +5285,9 @@ static void displayLRtemporaryInformation(char *prefix1, char *prefix2, char *pr
           else if(temporaryInformation == TI_STORCL && regist == REGISTER_X) {
             viewStoRcl(prefix, &prefixWidth);
           }
-
+          else if(getRegisterExpFixed(regist)) {                     // temporary ENG active on this register: TE on the left, a permanent label that any fleeting TI above overrides
+            prefixWidth = setPrefix(prefix, "TE", indent);
+          }
 
           if(prefixWidth > 0) {
             if(regist == REGISTER_X) {
