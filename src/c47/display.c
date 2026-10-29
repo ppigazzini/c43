@@ -1391,9 +1391,11 @@ fixCarriedPastLimit:
       digitsToDisplay = displayFormatDigits;
       digitToRound    = min(firstDigit + digitsToDisplay, lastDigit);
     }
-    if(engFixedActive) {
-      digitsToDisplay = numDigits;                               // the fixed value is already at the chosen exponent, so every coefficient digit shows and none is rounded
-      digitToRound    = lastDigit;
+    if(engFixedActive) {                                         // the fixed view keeps the integer digits at the forced exponent and rounds the fraction to the format, so the value shows at the display precision and no leading digit is fabricated
+      int32_t fixedIntDigits = exponent - engFixedExp + 1;
+      int32_t keep = (fixedIntDigits > 0 ? fixedIntDigits : 0) + displayFormatDigits;
+      digitsToDisplay = keep;
+      digitToRound    = min(firstDigit + keep - 1, lastDigit);
     }
 
     roundedAt = roundBcdAt(bcd, digitToRound, lastDigit + digitsToTruncate, sign);
@@ -1404,6 +1406,10 @@ fixCarriedPastLimit:
 
     numDigits -= digitToRound - roundedAt;
     digitToRound = roundedAt;
+
+    if(engFixedActive) {
+      lastDigit = digitToRound;                                  // the fixed view rounded to the display digits, so the loop stops at the rounded digit, not the full precision; the narrow line fits and the fixed view is kept
+    }
 
     // Case when 9.9999 rounds to 10.0000
     if(digitToRound < firstDigit) {
@@ -1655,6 +1661,9 @@ void complex34ToDisplayString(const complex34_t *complex34, char *displayString,
       else {
         displayFormatDigits = max(displayFormatDigits - overflowDigits, 3);
         if(displayFormatDigits == 3) {
+          if(expStep != EXP_STEP_OFF) {                                   // the fixed view keeps its format and exponent; the integer part cannot shrink, so stop rather than drop to DF_ALL and lose the ENG display
+            break;
+          }
           displayFormat = DF_ALL;
         }
       }
