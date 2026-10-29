@@ -45,7 +45,7 @@
   singlelinecheck=false, skip=3pt, list=no}
 \newlength{\xw}\setlength{\xw}{0.4\textwidth}
 % A menu picture, one of \menushots, takes a 2 pt border in the palette's soft grey, the picture narrowed by the wider rule so every figure keeps one width.
-\newcommand{\menushots}{,m-disp,m-disp2,m-ipart,rm-rmodes,rm-drmode,rm-drmode0,rm-rmode,}
+\newcommand{\menushots}{,m-disp,m-disp2,m-ipart,rm-rmodes,rm-drmode,rm-drmode0,rm-rmode,m-pfx,m-eexpfx-c47,m-eexpfx-r47,}
 \makeatletter
 \newcommand{\xframe}[1]{\edef\@tempa{\noexpand\in@{,#1,}{\menushots}}\@tempa\ifin@
   {\setlength{\fboxsep}{0pt}\setlength{\fboxrule}{2pt}\color{soft}\fbox{\includegraphics[width=\dimexpr\xw-3.2pt\relax]{screens/#1}}}%
@@ -91,6 +91,7 @@
     \revision{0.8}{2026-10-06}{JM. \cmd{XRSD}/\cmd{XRDP}, Section~\ref{xrsd}; \cmd{RSD}/\cmd{RDP}, Section~\ref{rsd}, to \cmd{RM} only. Time, Section~\ref{time}:
                                \cmd{TDISP}~0, differences in red. \cmd{UNIT} prefixes, Section~\ref{prefixes}. ULP, Section~\ref{trl0}. \enquote{default}.}
     \revision{0.9}{2026-10-07}{RA. The temporary ENG views removed, as they are not in the firmware.}
+    \revision{0.10}{2026-10-29}{JM. The temporary ENG views re-written, with EEXPFX and PFX rewrite.}
 \end{revisions}
 
 % ===================================================================================================
@@ -466,6 +467,83 @@
     \xpair{pf-03}{\cmd{UNIT}~4: $\pi\times10^{-3}$, milli.}{fig:pfm}{pf+03}{\cmd{UNIT}~4: $\pi\times10^{3}$, kilo.}{fig:pfk}
 
     \xpair{pf-16}{\cmd{UNIT}~4: $\pi\times10^{-16}$, below femto.}{fig:pf16}{pf+18}{\cmd{UNIT}~4: $\pi\times10^{18}$, above peta.}{fig:pf18}
+
+    \subsection{The PFX Menu}
+    \label{pfx}
+
+    The \menu{PFX} menu multiplies the value in \reg{X} by a metric or binary prefix. Open it from the \menu{HOME} menu with
+    \mkey{Prefix} on the C47, and with \gmkey{PFX} on the R47. The three rows are the same on both models, \fr{fig:pfx}.
+
+    \xshot{m-pfx}{The \menu{PFX} menu. Decimal multipliers on the unshifted and g rows, binary multipliers on the f row, and
+    the five controls on the right of each row.}{fig:pfx}
+
+    The unshifted row has \mkey{·k}, \mkey{·M}, \mkey{·G} and \mkey{·T}, and the g row \mkey{·m}, \mkey{·µ}, \mkey{·n} and
+    \mkey{·p}. Each multiplies the value in \reg{X} by its power of ten, in steps of a thousand, so \dv{123}~\mkey{·k} gives
+    \dv{123\,000}. The f row has the binary multipliers \mkey{·Ki}, \mkey{·Mi}, \mkey{·Gi}, \mkey{·Ti} and \mkey{·Pi}, the
+    powers of 1024 from $2^{10}$ to $2^{50}$.
+
+    The five keys on the right are controls. \mkey{←ENG} and \mkey{ENG→} are the two commands of Section~\ref{eng}. The
+    \mkey{FSE} key on the f row cycles the display format, the g row has the 1024 binary-prefix check box, and the \mkey{DSP}
+    key sets the digit count.
+
+% ===================================================================================================
+\section{←ENG and ENG→}
+\label{eng}
+
+    \cmd{←ENG} and \cmd{ENG→} change the power of ten the display shows, in steps of three, and never change the stored
+    value. Reach them from the \menu{PFX} menu, on the unshifted \mkey{←ENG} and \mkey{ENG→} keys, or by a long press on
+    \key{x$\lessgtr$y} for \cmd{←ENG} and on \key{+/-} for \cmd{ENG→}.
+
+    The display follows three rules:
+
+    \begin{itemize}
+        \item The first press brings \reg{X} into the \cmd{ENG} or \cmd{UNIT} display. An integer becomes a real, and a
+              display that is neither \cmd{ENG} nor \cmd{UNIT} becomes \cmd{UNIT}, while \cmd{ENG} stays \cmd{ENG}. \reg{X}
+              is shown at its own exponent and the power of ten does not move.
+        \item Each press after that steps the shown power of ten by three, \cmd{←ENG} down and \cmd{ENG→} up. The digits
+              move across the radix mark, and the prefix or the power of ten changes with them. When \reg{X} is already a
+              real in \cmd{ENG} or \cmd{UNIT}, the first press already steps it.
+        \item The display setting persists, so a later entry is shown the same way until the format is changed.
+    \end{itemize}
+
+    \cmd{UNIT} shows the metric prefix and \cmd{ENG} shows the power of ten. From the default display, with the integer
+    \dv{1500000} in \reg{X}, the first \cmd{←ENG} converts it and shows \dv{1.500 M} at its own exponent, and each press
+    after that steps down:
+
+    \keys{\dv{1500000}\quad\cmd{←ENG}\quad\dv{1.500 M}\qquad\cmd{←ENG}\quad\dv{1\,500. k}\qquad\cmd{←ENG}\quad\dv{1\,500\,000.}}
+
+    \xshot{eng-ms}{The first \cmd{←ENG} on the integer \dv{1500000}: the display becomes \cmd{UNIT} and shows the value at its
+    own exponent, \dv{1.500 M}, with no step and the stored value unchanged.}{fig:engms}
+
+    In \cmd{ENG} the same keys keep the power of ten form. With \dv{1234.5} already shown in \cmd{ENG}, one \cmd{←ENG} shows
+    \dv{1\,234.5} and a second \dv{1\,234\,500.}\tp{-3}.
+
+% ===================================================================================================
+\section{The EEXPFX Menu}
+\label{eexpfx}
+
+    \menu{EEXPFX} is the prefix menu that \key{EEX} opens while a number is entered. It is close to \menu{PFX} but without the
+    controls, so the keys \menu{PFX} gives to \cmd{←ENG}, \cmd{ENG→} and the display settings are free here for four more
+    multipliers. The two menus differ only in the bottom-right key, \fr{fig:eexc47} and \fr{fig:eexr47}: the C47 has
+    \mkey{PFX} there, a step to the \menu{PFX} menu, and the R47 leaves it blank.
+
+    \xpair{m-eexpfx-c47}{The \menu{EEXPFX} menu on the C47. The bottom-right key steps to \menu{PFX}.}{fig:eexc47}%
+          {m-eexpfx-r47}{The \menu{EEXPFX} menu on the R47. The bottom-right key is blank.}{fig:eexr47}
+
+    The thousand-step decimal multipliers line up with \menu{PFX}: \mkey{·k}, \mkey{·M}, \mkey{·G}, \mkey{·T} on the unshifted
+    row with \mkey{·P} ($10^{15}$) added, and \mkey{·m}, \mkey{·µ}, \mkey{·n}, \mkey{·p} on the g row. The binary multipliers
+    \mkey{·Ki}, \mkey{·Mi}, \mkey{·Gi} and \mkey{·Ti} are on the f row. Four single-step decimal multipliers are here and not
+    on \menu{PFX}: \mkey{·da} ($10^{1}$) and \mkey{·h} ($10^{2}$) on the f row, \mkey{·d} ($10^{-1}$) and \mkey{·c}
+    ($10^{-2}$) on the g row.
+
+    \textbf{How it opens and closes.} \key{EEX} opens \menu{EEXPFX}, and only while a number is entered. A softkey closes the
+    menu and multiplies the entry by that multiplier. A digit closes the menu, and the \key{EEX} entry continues as a power of
+    ten. So \dv{123}~\key{EEX}~\mkey{·k} gives \dv{123.0 k}, and \dv{123}~\key{EEX}~\dv{222}~\key{+/-}~\key{ENTER} gives
+    \dv{1.23}\tp{-220}.
+
+    \textbf{The display mode on a multiplier.} A multiplier pressed from \menu{EEXPFX} sets the \cmd{UNIT} display, which is
+    why \dv{123}~\key{EEX}~\mkey{·k} is shown \dv{123.0 k} and not \dv{123\,000}. The same multiplier pressed from \menu{PFX}
+    does not change the display. This coupling is set by a compile option and is under review.
 
 % ===================================================================================================
 \section{SIG, TRL0 Set or Clear, as a Variable FIX}
