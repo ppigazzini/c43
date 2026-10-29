@@ -1960,25 +1960,21 @@
 #define ITM_msTo                    1910
 #define ITM_ymdTo                   1911
 #define ITM_FINISH                  1912
-#define ITM_1913                    1913 // General items / any items spare
+#define ITM_ENGCL                   1913 // Temp ENG display clear
 #define ITM_TO_USER                 1914
 #define ITM_N_KEY_NIL               1915
 #define ITM_USER_DM42               1916
 #define ITM_HPRP                    1917
 #define ITM_N_KEY_FGSH              1918
 #define ITM_YY_OFF                  1919
-#define ITM_1920                    1920 // General items / any items spare
-#define ITM_1921                    1921 // General items / any items spare
-#define ITM_1922                    1922 // General items / any items spare
-#define ITM_1923                    1923 // General items / any items spare
 #define ITM_SI_c                    1920 // SI prefix centi, 10^-2 (spare 1920)
 #define ITM_SI_d                    1921 // SI prefix deci, 10^-1 (spare 1921)
 #define ITM_SI_da                   1922 // SI prefix deca, 10^1 (spare 1922)
 #define ITM_SI_h                    1923 // SI prefix hecto, 10^2 (spare 1923)
 #define ITM_MNUp1                   1924
-#define ITM_ENGL                    1925 // left-arrow ENG
+#define ITM_ENGL                    1925 // left-arrow Temp ENG display
 #define ITM_T_UP_ARROW              1926
-#define ITM_ENGR                    1927 // ENG right-arrow
+#define ITM_ENGR                    1927 // right-arrow Temp ENG display
 #define ITM_T_DOWN_ARROW            1928
 #define ITM_T_HOME                  1929
 #define ITM_T_END                   1930

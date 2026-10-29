@@ -10,6 +10,7 @@
 void fnDisplayFormatFix                (uint16_t displayFormatN);
 void fnDisplayFormatSci                (uint16_t displayFormatN);
 void fnDisplayFormatEng                (uint16_t displayFormatN);
+void fnEngExpClear                     (uint16_t unusedButMandatoryParameter);
 void fnEngExpLeft                      (uint16_t unusedButMandatoryParameter);
 void fnEngExpRight                     (uint16_t unusedButMandatoryParameter);
 void fnDisplayFormatAll                (uint16_t displayFormatN);

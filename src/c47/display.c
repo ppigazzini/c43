@@ -138,6 +138,14 @@ static void engExpShift(int16_t direction) {
 /********************************************//**
  * \brief Steps X's displayed exponent down by three, moving the radix right
  ***********************************************/
+void fnEngExpClear(uint16_t unusedButMandatoryParameter) {
+  clearRegisterExpFixed(REGISTER_X);                          // .d clears the fixed-exponent nibble; the angle bits and the Polar bit are kept
+}
+
+
+/********************************************//**
+ * \brief Steps X's displayed exponent down by three, moving the radix right
+ ***********************************************/
 void fnEngExpLeft(uint16_t unusedButMandatoryParameter) {
   engExpShift(-1);
 }
