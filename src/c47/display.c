@@ -92,6 +92,9 @@ static void engExpShift(int16_t direction) {
         setRegisterTag(REGISTER_X, oldTag);                     // too wide for the line: block the climb, restore the tag exactly as it was
       }
     }
+    if(displayFormat != DF_ENG) {                              // ENG→ and ←ENG set the display to UNIT, and keep ENG only when it was already ENG; the setting persists to later entries
+      displayFormat = DF_UN;
+    }
     fnRefreshState();                                           // refresh for the permanent integer conversion, and for the step when it was kept
   }
 }
@@ -301,10 +304,6 @@ void real34ToDisplayString(const real34_t *real34, uint32_t tag, char *displaySt
     tag = amNone;                                                 // a fixed real has no angle: the dispatch and the scalar path read it as amNone
   }
   tag &= ~expFixed;
-
-  if(engFixedActive && displayFormat != DF_UN && displayFormat != DF_ENG) {
-    displayFormat = DF_ENG;                                       // a fixed real is drawn in ENG so the exponent always shows; restored below
-  }
 
   #if (REAL34_WIDTH_TEST == 1)
     maxWidth = largeur;
@@ -1454,7 +1453,12 @@ fixCarriedPastLimit:
         displayValueX[valueIndex] = 0;
       }
       if(shownExp != 0) {
-        exponentToDisplayString(shownExp, displayString + charIndex, updateDisplayValueX ? displayValueX + valueIndex : NULL, false);
+        if(displayFormat == DF_UN) {
+          exponentToUnitDisplayString(shownExp, flag2To10, displayString + charIndex, updateDisplayValueX ? displayValueX + valueIndex : NULL, false);   // UNIT shows the SI prefix for the fixed exponent
+        }
+        else {
+          exponentToDisplayString(shownExp, displayString + charIndex, updateDisplayValueX ? displayValueX + valueIndex : NULL, false);                  // ENG shows the power of ten
+        }
       }
       return;
     }
