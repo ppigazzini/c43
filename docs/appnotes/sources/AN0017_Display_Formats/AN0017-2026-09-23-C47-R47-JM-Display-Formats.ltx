@@ -58,6 +58,10 @@
 \newcommand{\xshot}[3]{\par\medskip\begin{center}\xfig{#1}{#2}{#3}\end{center}\par\medskip}
 \newcommand{\xpair}[6]{\par\medskip\begin{center}\xfig{#1}{#2}{#3}\hspace{8mm}\xfig{#4}{#5}{#6}\end{center}\par\medskip}
 \newcommand{\fr}[1]{Fig.~\ref{#1}}
+% A figure ADDED in a revision is wrapped in \begin{DIFnomarkup}...\end{DIFnomarkup}, as the three figures below do. The \xshot and \xpair wrappers
+% are not in latexdiff's safe set, so an added figure left bare corrupts its \includegraphics name and the additions-only redline, and the CI diff,
+% stop. The fix is this wrap in the note, never a change to the shared tool docs/tools/latexdiff-build.py. DIFnomarkup is a no-op in a normal build.
+\ifdefined\DIFnomarkup\else\newenvironment{DIFnomarkup}{}{}\fi
 
 \begin{document}
 
@@ -474,21 +478,23 @@
     The \menu{PFX} menu multiplies the value in \reg{X} by a metric or binary prefix. Open it from the \menu{HOME} menu with
     \mkey{Prefix} on the C47, and with \gmkey{PFX} on the R47. The three rows are the same on both models, \fr{fig:pfx}.
 
+    \begin{DIFnomarkup}
     \xshot{m-pfx}{The \menu{PFX} menu. Decimal multipliers on the unshifted and g rows, binary multipliers on the f row, and
     the five controls on the right of each row.}{fig:pfx}
+    \end{DIFnomarkup}
 
     The unshifted row has \mkey{·k}, \mkey{·M}, \mkey{·G} and \mkey{·T}, and the g row \mkey{·m}, \mkey{·µ}, \mkey{·n} and
     \mkey{·p}. Each multiplies the value in \reg{X} by its power of ten, in steps of a thousand, so \dv{123}~\mkey{·k} gives
     \dv{123\,000}. The f row has the binary multipliers \mkey{·Ki}, \mkey{·Mi}, \mkey{·Gi}, \mkey{·Ti} and \mkey{·Pi}, the
     powers of 1024 from $2^{10}$ to $2^{50}$.
 
-    The five keys on the right are controls. \mkey{←ENG} and \mkey{ENG→} are the two commands of Section~\ref{eng}. The
+    The five keys on the right are controls. \mkey{←ENG} and \mkey{ENG→} are the two commands of Section~\ref{engshift}. The
     \mkey{FSE} key on the f row cycles the display format, the g row has the 1024 binary-prefix check box, and the \mkey{DSP}
     key sets the digit count.
 
 % ===================================================================================================
 \section{←ENG and ENG→}
-\label{eng}
+\label{engshift}
 
     \cmd{←ENG} and \cmd{ENG→} change the power of ten the display shows, in steps of three, and never change the stored
     value. Reach them from the \menu{PFX} menu, on the unshifted \mkey{←ENG} and \mkey{ENG→} keys, or by a long press on
@@ -512,8 +518,10 @@
 
     \keys{\dv{1500000}\quad\cmd{←ENG}\quad\dv{1.500 M}\qquad\cmd{←ENG}\quad\dv{1\,500. k}\qquad\cmd{←ENG}\quad\dv{1\,500\,000.}}
 
+    \begin{DIFnomarkup}
     \xshot{eng-ms}{The first \cmd{←ENG} on the integer \dv{1500000}: the display becomes \cmd{UNIT} and shows the value at its
     own exponent, \dv{1.500 M}, with no step and the stored value unchanged.}{fig:engms}
+    \end{DIFnomarkup}
 
     In \cmd{ENG} the same keys keep the power of ten form. With \dv{1234.5} already shown in \cmd{ENG}, one \cmd{←ENG} shows
     \dv{1\,234.5} and a second \dv{1\,234\,500.}\tp{-3}.
@@ -527,8 +535,10 @@
     multipliers. The two menus differ only in the bottom-right key, \fr{fig:eexc47} and \fr{fig:eexr47}: the C47 has
     \mkey{PFX} there, a step to the \menu{PFX} menu, and the R47 leaves it blank.
 
-    \xpair{m-eexpfx-c47}{The \menu{EEXPFX} menu on the C47. The bottom-right key steps to \menu{PFX}.}{fig:eexc47}%
-          {m-eexpfx-r47}{The \menu{EEXPFX} menu on the R47. The bottom-right key is blank.}{fig:eexr47}
+    \begin{DIFnomarkup}
+    \xpair{m-eexpfx-c47}{The \menu{EEXPFX} menu on the C47. The bottom-right key steps to \menu{PFX}.}{fig:eexc47}{m-eexpfx-r47}{The
+    \menu{EEXPFX} menu on the R47. The bottom-right key is blank.}{fig:eexr47}
+    \end{DIFnomarkup}
 
     The thousand-step decimal multipliers line up with \menu{PFX}: \mkey{·k}, \mkey{·M}, \mkey{·G}, \mkey{·T} on the unshifted
     row with \mkey{·P} ($10^{15}$) added, and \mkey{·m}, \mkey{·µ}, \mkey{·n}, \mkey{·p} on the g row. The binary multipliers

@@ -526,6 +526,24 @@ make AN00NN stdcrop
     Captions are sentences, in \cmd{soft} grey, and they say what to look at.  "The DISP menu" is not a
     caption.  "The formats on the unshifted row, the fraction settings on the f row above" is.
 
+    \begin{warning}
+    A capture added in a revision is wrapped in a \cmd{DIFnomarkup} environment, or the redline and the CI
+    diff stop on it.  \cmd{make AN00NN redline} and the diff mark up every insertion, and the capture macros
+    are not in the diff tool's safe set, so a bare added capture has its \cmd{includegraphics} filename marked
+    up and the file is not found.  Wrap it:
+
+\begin{lstlisting}
+\begin{DIFnomarkup}
+\shot{03-new}{The new capture and what to look at.}
+\end{DIFnomarkup}
+\end{lstlisting}
+
+    The diff tool then takes the capture whole from the revised note.  Put the guard
+    \lit|\ifdefined\DIFnomarkup\else\newenvironment{DIFnomarkup}{}{}\fi| once in the preamble, so the
+    environment is a no-op in a normal build.  The fix is this wrap in the note.  Never edit
+    \file{docs/tools/latexdiff-build.py}: it is shared by every note and the manual.
+    \end{warning}
+
     \subsection{Reproducing them}
 
     Record the recipe.  Every note that carries captures carries a \file{screens/scripts/README.md} giving
