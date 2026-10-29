@@ -527,20 +527,12 @@ make AN00NN stdcrop
     caption.  "The formats on the unshifted row, the fraction settings on the f row above" is.
 
     \begin{warning}
-    A capture added in a revision is wrapped in a \cmd{DIFnomarkup} environment, or the redline and the CI
-    diff stop on it.  \cmd{make AN00NN redline} and the diff mark up every insertion, and the capture macros
-    are not in the diff tool's safe set, so a bare added capture has its \cmd{includegraphics} filename marked
-    up and the file is not found.  Wrap it:
-
-\begin{lstlisting}
-\begin{DIFnomarkup}
-\shot{03-new}{The new capture and what to look at.}
-\end{DIFnomarkup}
-\end{lstlisting}
-
-    The diff tool then takes the capture whole from the revised note.  Put the guard
-    \lit|\ifdefined\DIFnomarkup\else\newenvironment{DIFnomarkup}{}{}\fi| once in the preamble, so the
-    environment is a no-op in a normal build.  The fix is this wrap in the note.  Never edit
+    A capture or a listing added in a revision is wrapped in a \cmd{DIFnomarkup} environment, or the redline
+    and the CI diff fail to build.  They mark up every insertion, the capture and listing macros are not in the
+    diff tool's safe set, and marked-up verbatim loses its braces and its \cmd{includegraphics} filename.  The
+    diff tool takes a \cmd{DIFnomarkup} environment whole instead, so the added block is left alone.  AN0017,
+    the display-formats note, is the worked example: its added figures are wrapped, and its preamble defines the
+    one-line guard that makes the environment a no-op in a normal build.  The fix sits in the note.  Never edit
     \file{docs/tools/latexdiff-build.py}: it is shared by every note and the manual.
     \end{warning}
 
