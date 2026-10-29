@@ -69,7 +69,6 @@ static void engExpShift(int16_t direction) {
     closeNim();                                                  // finish the entry first, then act on X as in normal mode
   }
   bool_t isCplx  = (getRegisterDataType(REGISTER_X) == dtComplex34);
-  bool_t wasReal = (getRegisterDataType(REGISTER_X) == dtReal34 || isCplx);   // the fixed exponent applies to a Real scalar or a Complex; a long or short integer is converted to Real below
   if(getRegisterDataType(REGISTER_X) == dtLongInteger) {
     convertLongIntegerRegisterToReal34Register(REGISTER_X, REGISTER_X);   // the feature acts on a Real: a long integer in X is converted to a Real permanently
   }
@@ -82,16 +81,7 @@ static void engExpShift(int16_t direction) {
   if(!isCplx && (real34IsSpecial(REGISTER_REAL34_DATA(REGISTER_X)) || real34IsZero(REGISTER_REAL34_DATA(REGISTER_X)))) {
     return;                                                        // a special or zero Real has no exponent to fix
   }
-  bool_t wasEng    = (displayFormat == DF_ENG);
-  bool_t wasInMode = (displayFormat == DF_ENG || displayFormat == DF_UN);
-  bool_t bitSet    = (getRegisterExpFixed(REGISTER_X) != 0);
-  if(!wasEng) {
-    displayFormat = DF_UN;                                        // ENG stays ENG, anything else becomes UNIT, and the setting persists to later entries
-  }
-  if(!bitSet && (!wasReal || !wasInMode)) {                       // first press: bring X into the mode only, the value shows in plain ENG or UNIT, no shift and no bit
-    fnRefreshState();
-    return;
-  }
+  bool_t bitSet    = (getRegisterExpFixed(REGISTER_X) != 0);     // the keys write only this per-register tag, never the global display format
   {
     int16_t  step;
     uint32_t oldTag   = getRegisterTag(REGISTER_X);
@@ -114,7 +104,7 @@ static void engExpShift(int16_t direction) {
         real34ToReal(REGISTER_REAL34_DATA(REGISTER_X), &x);
       }
       e = realGetExponent(&x);                                        // the adjusted base-ten exponent of the leading digit
-      step = (int16_t)((e - modulo(e, 3)) / 3 + direction);           // seed at the natural ENG exponent, then take the first step
+      step = (int16_t)((e - modulo(e, 3)) / 3);                       // the first press seeds the scaler to the natural ENG exponent, no shift
     }
     if(step >= -7 && step <= 7) {                               // the usable step range -7..+7; -8 (nibble 0) is the off sentinel and is never set by stepping
       setRegisterExpStep(REGISTER_X, step);                     // set the bit and the step, then render it and measure the real width of the fixed display
@@ -347,6 +337,11 @@ void real34ToDisplayString(const real34_t *real34, uint32_t tag, char *displaySt
     tag = amNone;                                                 // a fixed real has no angle: the dispatch and the scalar path read it as amNone
   }
   tag &= ~EXP_FIELD_MASK;                                         // strip the exponent-step nibble before the angle dispatch
+
+  if(engFixedActive && calcMode != CM_PEM) {                     // the fixed view ignores the global format: ENG, or UNIT when the global is UNIT, at m digits
+    displayFormatDigits = (displayFormat == DF_ALL) ? 6 : max(displayFormatDigits, 4);   // m from the global setting: ALL gives 6, the rest max(n,4)
+    displayFormat       = (displayFormat == DF_UN) ? DF_UN : DF_ENG;
+  }
 
   #if (REAL34_WIDTH_TEST == 1)
     maxWidth = largeur;
@@ -1631,6 +1626,11 @@ void complex34ToDisplayString(const complex34_t *complex34, char *displayString,
   uint8_t savedDisplayFormatDigits = displayFormatDigits;
   uint8_t saveddisplayFormat       = displayFormat;
 
+  if(expStep != EXP_STEP_OFF) {                                  // the fixed view ignores the global format: ENG, or UNIT when the global is UNIT, at m digits
+    displayFormatDigits = (displayFormat == DF_ALL) ? 6 : max(displayFormatDigits, 4);   // m from the global setting: ALL gives 6, the rest max(n,4)
+    displayFormat       = (displayFormat == DF_UN) ? DF_UN : DF_ENG;
+  }
+
   int16_t digitWidth = stringWidth("0", font, false, false);
 
   if(updateDisplayValueX) {
@@ -1667,12 +1667,17 @@ void complex34ToDisplayString(const complex34_t *complex34, char *displayString,
         }
       }
       else {
-        displayFormatDigits = max(displayFormatDigits - overflowDigits, 3);
-        if(displayFormatDigits == 3) {
-          if(expStep != EXP_STEP_OFF) {                                   // the fixed view keeps its format and exponent; the integer part cannot shrink, so stop rather than drop to DF_ALL and lose the ENG display
+        if(expStep != EXP_STEP_OFF) {                                   // the fixed view reduces m toward zero to fit; a step too wide even at zero is refused by the key handler, so the view is never dropped to DF_ALL
+          displayFormatDigits = max(displayFormatDigits - overflowDigits, 0);
+          if(displayFormatDigits == 0) {
             break;
           }
-          displayFormat = DF_ALL;
+        }
+        else {
+          displayFormatDigits = max(displayFormatDigits - overflowDigits, 3);
+          if(displayFormatDigits == 3) {
+            displayFormat = DF_ALL;
+          }
         }
       }
     }
