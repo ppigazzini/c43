@@ -285,11 +285,13 @@
 
   #define getRegisterAngularMode(reg)            (getRegisterTag(reg) & amAngleMask)
   #define setRegisterAngularMode(reg, am)        setRegisterTag(reg, am)
-  #define getRegisterExpFixed(reg)               (getRegisterTag(reg) & expFixed)
-  #define setRegisterExpFixed(reg)               setRegisterTag(reg, getRegisterTag(reg) | expFixed)
-  #define clearRegisterExpFixed(reg)             setRegisterTag(reg, amNone)                                                 // clear the fixed bit AND restore the angle bits to amNone
-  #define getRegisterExpStep(reg)                ((int16_t)(((getRegisterTag(reg) & amAngleMask) ^ 8) - 8))                  // the low four tag bits as a signed step -8..+7, valid only when expFixed is set
-  #define setRegisterExpStep(reg, step)          setRegisterTag(reg, expFixed | ((step) & amAngleMask))                     // set the fixed bit and store the signed step in the low four tag bits
+  #define EXP_FIELD_SHIFT                        5
+  #define EXP_FIELD_MASK                         (15u << EXP_FIELD_SHIFT)
+  #define getRegisterExpField(reg)               ((getRegisterTag(reg) >> EXP_FIELD_SHIFT) & 15u)                            // the raw 0..15 exponent-step nibble in tag bits 5-8; 0 is off
+  #define getRegisterExpFixed(reg)               (getRegisterExpField(reg) != 0)                                            // boolean on, like the Polar and 3D flags: on when the nibble is not 0
+  #define clearRegisterExpFixed(reg)             setRegisterTag(reg, getRegisterTag(reg) & ~EXP_FIELD_MASK)                 // nibble 0 is off; the angle bits and the Polar bit are kept
+  #define getRegisterExpStep(reg)                ((int16_t)((int16_t)getRegisterExpField(reg) - 8))                         // signed step V-8, so -8..+7; -8 (nibble 0) is the off sentinel, out of range
+  #define setRegisterExpStep(reg, step)          setRegisterTag(reg, (getRegisterTag(reg) & ~EXP_FIELD_MASK) | ((((step) + 8) & 15u) << EXP_FIELD_SHIFT))   // store step+8 in bits 5-8, keep angle and Polar
   #define getRegisterShortIntegerBase(reg)       getRegisterTag(reg)
   #define setRegisterShortIntegerBase(reg, base) setRegisterTag(reg, base)
   #define getRegisterLongIntegerSign(reg)        getRegisterTag(reg)
@@ -318,7 +320,7 @@
    */
   bool_t         isXFNregisterValid3r            (calcRegister_t regist);
 
-  #define amPolarCYL 64  //  virtual bit, working in addition to the tag bit 4 = amPolar = 16; bit 5 usid by 32-bit pointer changes; real bits 6 & 7 spare. Real bits not used, in favour of these virtual logic bits,  as the register header also only has bits 0-4.
+  #define amPolarCYL 64  //  virtual bit, working in addition to the tag bit 4 = amPolar = 16. The register header tag is bits 0-8, with bits 5-8 the expFixed nibble, so CYL and SPH stay virtual logic bits and take no header bit.
   #define amPolarSPH 128 //  virtual bit, see typeDefinitions.h, amPolar
 
   /**

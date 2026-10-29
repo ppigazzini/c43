@@ -103,7 +103,7 @@ static void engExpShift(int16_t direction) {
       e = realGetExponent(&x);                                        // the adjusted base-ten exponent of the leading digit
       step = (int16_t)((e - modulo(e, 3)) / 3 + direction);           // seed at the natural ENG exponent, then take the first step
     }
-    if(step >= -8 && step <= 7) {                               // the signed four-bit range is the hard limit
+    if(step >= -7 && step <= 7) {                               // the usable step range -7..+7; -8 (nibble 0) is the off sentinel and is never set by stepping
       setRegisterExpStep(REGISTER_X, step);                     // set the bit and the step, then render it and measure the real width of the fixed display
       updateDisplayValueX = false;
       real34ToDisplayString(REGISTER_REAL34_DATA(REGISTER_X), getRegisterTag(REGISTER_X), fitStr, &numericFont, SCREEN_WIDTH, NUMBER_OF_DISPLAY_DIGITS, LIMITEXP, FRONTSPACE, NOIRFRAC);
@@ -314,13 +314,13 @@ void real34ToDisplayString(const real34_t *real34, uint32_t tag, char *displaySt
     clearSystemFlag(FLAG_ENGOVR);   // Default to SCI display in PEM for large reals
   }
 
-  bool_t expFixedFlag = (tag & expFixed) != 0;
+  bool_t expFixedFlag = ((tag & EXP_FIELD_MASK) != 0);
   engFixedActive = expFixedFlag && !real34IsSpecial(real34) && !real34IsZero(real34);
   if(expFixedFlag) {
-    engFixedExp = (((int32_t)(tag & amAngleMask) ^ 8) - 8) * 3;   // the low four tag bits are a signed step; the shown exponent is three times it
+    engFixedExp = (((int32_t)((tag & EXP_FIELD_MASK) >> EXP_FIELD_SHIFT)) - 8) * 3;   // the nibble in bits 5-8 is V; the signed step is V-8 and the shown exponent is three times it
     tag = amNone;                                                 // a fixed real has no angle: the dispatch and the scalar path read it as amNone
   }
-  tag &= ~expFixed;
+  tag &= ~EXP_FIELD_MASK;                                         // strip the exponent-step nibble before the angle dispatch
 
   #if (REAL34_WIDTH_TEST == 1)
     maxWidth = largeur;
