@@ -56,19 +56,19 @@ void fnDisplayFormatEng(uint16_t displayFormatN) {
 }
 
 
-static bool_t engFixedActive = false;                          // set while a register with the fixed-exponent bit is drawn, so the ENG display is forced
+static bool_t engFixedActive = false;                          // set while a register with the fixed-exponent bit is rendered, so the ENG display is forced
 static int32_t engFixedExp = 0;                                // the forced shown exponent for that register, read from the signed tag step times three
 
 /********************************************//**
- * \brief Steps X's fixed display exponent by three, keeping the stored value; sets the fixed bit and the signed step in the tag
- *
- * \param[in] direction int16_t -1 lowers the shown exponent (ENG left), +1 raises it (ENG right)
- * \return void
+ * \brief Steps X's fixed display exponent by three, keeping the stored value. The first press only brings X into ENG or UNIT,
+ *        with no shift and no tag bit. The next press seeds the step at the natural ENG exponent and sets the bit; later
+ *        presses step the signed tag step. direction -1 lowers the shown exponent (ENG left), +1 raises it (ENG right).
  ***********************************************/
 static void engExpShift(int16_t direction) {
   if(calcMode == CM_NIM) {
     closeNim();                                                  // finish the entry first, then act on X as in normal mode
   }
+  bool_t wasReal = (getRegisterDataType(REGISTER_X) == dtReal34);
   if(getRegisterDataType(REGISTER_X) == dtLongInteger) {
     convertLongIntegerRegisterToReal34Register(REGISTER_X, REGISTER_X);   // the feature acts on a Real: a long integer in X is converted to a Real permanently
   }
@@ -78,22 +78,39 @@ static void engExpShift(int16_t direction) {
   if(getRegisterDataType(REGISTER_X) != dtReal34 || real34IsSpecial(REGISTER_REAL34_DATA(REGISTER_X)) || real34IsZero(REGISTER_REAL34_DATA(REGISTER_X))) {
     return;
   }
+  bool_t wasEng    = (displayFormat == DF_ENG);
+  bool_t wasInMode = (displayFormat == DF_ENG || displayFormat == DF_UN);
+  bool_t bitSet    = (getRegisterExpFixed(REGISTER_X) != 0);
+  if(!wasEng) {
+    displayFormat = DF_UN;                                        // ENG stays ENG, anything else becomes UNIT, and the setting persists to later entries
+  }
+  if(!bitSet && (!wasReal || !wasInMode)) {                       // first press: bring X into the mode only, the value shows in plain ENG or UNIT, no shift and no bit
+    fnRefreshState();
+    return;
+  }
   {
-    int16_t  step     = (getRegisterExpFixed(REGISTER_X) != 0) ? (int16_t)(getRegisterExpStep(REGISTER_X) + direction) : direction;
+    int16_t  step;
     uint32_t oldTag   = getRegisterTag(REGISTER_X);
     bool_t   savedUpd = updateDisplayValueX;
     char     fitStr[128];
+    if(bitSet) {
+      step = (int16_t)(getRegisterExpStep(REGISTER_X) + direction);    // already on the ladder: step the signed tag step
+    }
+    else {
+      real_t  x;
+      int32_t e;
+      real34ToReal(REGISTER_REAL34_DATA(REGISTER_X), &x);
+      e = realGetExponent(&x);                                        // the adjusted base-ten exponent of the leading digit
+      step = (int16_t)((e - modulo(e, 3)) / 3 + direction);           // seed at the natural ENG exponent, then take the first step
+    }
     if(step >= -8 && step <= 7) {                               // the signed four-bit range is the hard limit
-      setRegisterExpStep(REGISTER_X, step);                     // set the step, then render it and measure the real width of the fixed display
+      setRegisterExpStep(REGISTER_X, step);                     // set the bit and the step, then render it and measure the real width of the fixed display
       updateDisplayValueX = false;
       real34ToDisplayString(REGISTER_REAL34_DATA(REGISTER_X), getRegisterTag(REGISTER_X), fitStr, &numericFont, SCREEN_WIDTH, NUMBER_OF_DISPLAY_DIGITS, LIMITEXP, FRONTSPACE, NOIRFRAC);
       updateDisplayValueX = savedUpd;
       if(stringWidth(fitStr, &numericFont, false, true) > SCREEN_WIDTH) {
         setRegisterTag(REGISTER_X, oldTag);                     // too wide for the line: block the climb, restore the tag exactly as it was
       }
-    }
-    if(displayFormat != DF_ENG) {                              // ENG→ and ←ENG set the display to UNIT, and keep ENG only when it was already ENG; the setting persists to later entries
-      displayFormat = DF_UN;
     }
     fnRefreshState();                                           // refresh for the permanent integer conversion, and for the step when it was kept
   }
@@ -1401,7 +1418,7 @@ fixCarriedPastLimit:
     }
 
     // Digits before radix mark
-    if(engFixedActive) {                                      // fixed exponent: draw the value at engFixedExp; the key handler already blocked a step too wide to fit the line
+    if(engFixedActive) {                                      // fixed exponent: render the value at engFixedExp; the key handler already blocked a step too wide to fit the line
       int32_t shownExp  = engFixedExp;
       int32_t intDigits = exponent - engFixedExp + 1;         // digits left of the radix in value divided by ten to engFixedExp
       int32_t pos       = firstDigit;
