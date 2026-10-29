@@ -88,6 +88,7 @@ void covPolarDisplayCap(uint16_t unusedButMandatoryParameter);
 void covDecimalDisplay(uint16_t which);
 void covScreenFma(uint16_t unusedButMandatoryParameter);
 void covPrinterNumber(uint16_t unusedButMandatoryParameter);
+void covExpFixedTag(uint16_t which);
 void covRegParam(uint16_t options);
 void covIndirectRegParam(uint16_t localCount);
 void covDerivPgm(uint16_t order);
@@ -344,6 +345,7 @@ const funcTest_t funcTestNoParam[] = {
   {"fnDecimalDisplayCov",        covDecimalDisplay,           1 },
   {"fnScreenFmaCov",             covScreenFma,                1 },
   {"fnPrinterNumberCov",         covPrinterNumber,            1 },
+  {"fnExpFixedTagCov",           covExpFixedTag,              1 },
   {"fnRegParamCov",              covRegParam,                 1 },
   {"fnIndirectRegParamCov",      covIndirectRegParam,         1 },
   {"fnDerivPgmCov",              covDerivPgm,                 1 },
@@ -2273,6 +2275,52 @@ void covDecimalDisplay(uint16_t which) {
   if(strcmp(actual, expected) != 0) {
     printf("\ndecimal-display probe %u: actual=|%s| expected=|%s|\n", which, actual, expected);
     abortTest();
+  }
+}
+
+void covExpFixedTag(uint16_t which) {
+  // The expFixed step is a dedicated tag nibble (bits 5-8), separate from the angle bits and the Polar bit. This checks the encoding round-trip and the off sentinel,
+  // and that the step never reaches the angle bits or clears the Polar bit: the overloaded bit 4 it replaces printed a stray angle on a result (the "1.476 k degree" fault).
+  static const struct {
+    const char *value;
+    int16_t     step;
+    bool_t      complex;
+  } probes[] = {
+    {"123",     -8, false}, {"123",     -7, false}, {"123",     -1, false}, {"123",      0, false}, {"123",      7, false},
+    {"1500000",  1, false}, {"1500000",  2, false}, {"1500000", -2, false},
+    {"3",        3, true  }, {"3",       -3, true  }, {"3",        0, true  },
+  };
+  if(which >= nbrOfElements(probes)) {
+    abortTest();
+    return;
+  }
+  const int16_t step = probes[which].step;
+
+  if(probes[which].complex) {
+    reallocateRegister(REGISTER_X, dtComplex34, 0, amDegree);
+    stringToReal34(probes[which].value, REGISTER_REAL34_DATA(REGISTER_X));
+    setComplexRegisterPolarMode(REGISTER_X, amPolar);
+    setRegisterExpStep(REGISTER_X, step);
+    if(getComplexRegisterPolarMode(REGISTER_X) != amPolar || getComplexRegisterAngularMode(REGISTER_X) != amDegree || getRegisterExpStep(REGISTER_X) != step) {
+      printf("\nexpFixed probe %u complex: polar=%u angle=%u step=%d\n", which, (unsigned)getComplexRegisterPolarMode(REGISTER_X), (unsigned)getComplexRegisterAngularMode(REGISTER_X), (int)getRegisterExpStep(REGISTER_X));
+      abortTest();
+      return;
+    }
+    setComplexRegisterAngularMode(REGISTER_X, amRadian);                                      // changing the angle keeps the step, as it keeps the Polar bit
+    if(getRegisterExpStep(REGISTER_X) != step) {
+      abortTest();
+      return;
+    }
+  }
+  else {
+    reallocateRegister(REGISTER_X, dtReal34, 0, amNone);
+    stringToReal34(probes[which].value, REGISTER_REAL34_DATA(REGISTER_X));
+    setRegisterExpStep(REGISTER_X, step);
+    if(getRegisterAngularMode(REGISTER_X) != amNone || getRegisterExpStep(REGISTER_X) != step || getRegisterExpFixed(REGISTER_X) != (step != EXP_STEP_OFF)) {
+      printf("\nexpFixed probe %u real (%s step %d): angle=%u step=%d fixed=%d\n", which, probes[which].value, (int)step, (unsigned)getRegisterAngularMode(REGISTER_X), (int)getRegisterExpStep(REGISTER_X), (int)getRegisterExpFixed(REGISTER_X));
+      abortTest();
+      return;
+    }
   }
 }
 
