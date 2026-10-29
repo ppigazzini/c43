@@ -287,6 +287,7 @@
   #define setRegisterAngularMode(reg, am)        setRegisterTag(reg, am)
   #define EXP_FIELD_SHIFT                        5
   #define EXP_FIELD_MASK                         (15u << EXP_FIELD_SHIFT)
+  #define EXP_STEP_OFF                           (-8)                                                                        // the off sentinel signed step; nibble 0 decodes to -8, which is out of range
   #define getRegisterExpField(reg)               ((getRegisterTag(reg) >> EXP_FIELD_SHIFT) & 15u)                            // the raw 0..15 exponent-step nibble in tag bits 5-8; 0 is off
   #define getRegisterExpFixed(reg)               (getRegisterExpField(reg) != 0)                                            // boolean on, like the Polar and 3D flags: on when the nibble is not 0
   #define clearRegisterExpFixed(reg)             setRegisterTag(reg, getRegisterTag(reg) & ~EXP_FIELD_MASK)                 // nibble 0 is off; the angle bits and the Polar bit are kept
@@ -298,10 +299,10 @@
   #define setRegisterLongIntegerSign(reg, sign)  setRegisterTag(reg, sign)
 
   #define getComplexRegisterAngularMode(reg)     (getRegisterTag(reg) & amAngleMask)
-  #define setComplexRegisterAngularMode(reg, am) setRegisterTag(reg, (am & amAngleMask) | (getRegisterTag(reg) & amPolar))    // ok. amAngleMask = 15; amPolar = 16
+  #define setComplexRegisterAngularMode(reg, am) setRegisterTag(reg, (am & amAngleMask) | (getRegisterTag(reg) & (amPolar | EXP_FIELD_MASK)))    // keep the Polar bit and the expFixed nibble; a display-mode change is not an operation and must not clear the fixed exponent
   #define getComplexRegisterPolarMode(reg)       (getRegisterTag(reg) & amPolar)
   //#define setComplexRegisterPolarMode(reg, pm) setRegisterTag(reg, (getRegisterTag(reg) & amAngleMask) | (pm & amPolar))    // Intended to maintain bits 0-3 for amAngle (amAngleMask), clear the polar bit 4, and then OR only the polar bit.
-  #define setComplexRegisterPolarMode(reg, pm)   setRegisterTag(reg, (((pm & amPolar) != 0) ? (getRegisterTag(reg) & amAngleMask) : amNone) | (pm & amPolar))   // if polar bit clear, force angle to amNone; if set, preserve angle bits
+  #define setComplexRegisterPolarMode(reg, pm)   setRegisterTag(reg, (((pm & amPolar) != 0) ? (getRegisterTag(reg) & amAngleMask) : amNone) | (pm & amPolar) | (getRegisterTag(reg) & EXP_FIELD_MASK))   // if polar bit clear, force angle to amNone; if set, preserve angle bits; the expFixed nibble is kept either way
   #define isXYRegisterMatrix                      ((getRegisterDataType(REGISTER_X) == dtReal34Matrix) || (getRegisterDataType(REGISTER_X) == dtComplex34Matrix) || (getRegisterDataType(REGISTER_Y) == dtReal34Matrix) || (getRegisterDataType(REGISTER_Y) == dtComplex34Matrix) )
 
   /**

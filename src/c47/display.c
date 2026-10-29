@@ -6,7 +6,7 @@
 #define isComplex true
 #define isReal    false
 static void real34ToDisplayString2(const real34_t *real34, char *displayString, int16_t displayHasNDigits, bool_t limitExponent, bool_t noFix, bool_t frontSpace, bool_t complex, irfracOption_t limitIrfrac);
-static void complex34ToDisplayString2(const complex34_t *complex34, char *displayString, int16_t displayHasNDigits, bool_t limitExponent, bool_t frontSpace, const uint16_t tagAngle, const bool_t tagPolar, irfracOption_t limitIrfrac, rectToPolarCache_t *cache);
+static void complex34ToDisplayString2(const complex34_t *complex34, char *displayString, int16_t displayHasNDigits, bool_t limitExponent, bool_t frontSpace, const uint16_t tagAngle, const bool_t tagPolar, const int16_t expStep, irfracOption_t limitIrfrac, rectToPolarCache_t *cache);
 static void insertSepsIntoIntegerText(char *displayString);
 static int32_t appendRadixMark(char *displayString, int32_t charIndex);           // defined below, used before its definition by emitSciDigits
 
@@ -68,15 +68,19 @@ static void engExpShift(int16_t direction) {
   if(calcMode == CM_NIM) {
     closeNim();                                                  // finish the entry first, then act on X as in normal mode
   }
-  bool_t wasReal = (getRegisterDataType(REGISTER_X) == dtReal34);
+  bool_t isCplx  = (getRegisterDataType(REGISTER_X) == dtComplex34);
+  bool_t wasReal = (getRegisterDataType(REGISTER_X) == dtReal34 || isCplx);   // the fixed exponent applies to a Real scalar or a Complex; a long or short integer is converted to Real below
   if(getRegisterDataType(REGISTER_X) == dtLongInteger) {
     convertLongIntegerRegisterToReal34Register(REGISTER_X, REGISTER_X);   // the feature acts on a Real: a long integer in X is converted to a Real permanently
   }
   else if(getRegisterDataType(REGISTER_X) == dtShortInteger) {
     convertShortIntegerRegisterToReal34Register(REGISTER_X, REGISTER_X);  // and a short integer, permanently
   }
-  if(getRegisterDataType(REGISTER_X) != dtReal34 || real34IsSpecial(REGISTER_REAL34_DATA(REGISTER_X)) || real34IsZero(REGISTER_REAL34_DATA(REGISTER_X))) {
-    return;
+  if(getRegisterDataType(REGISTER_X) != dtReal34 && !isCplx) {
+    return;                                                        // only a Real scalar or a Complex takes the fixed exponent
+  }
+  if(!isCplx && (real34IsSpecial(REGISTER_REAL34_DATA(REGISTER_X)) || real34IsZero(REGISTER_REAL34_DATA(REGISTER_X)))) {
+    return;                                                        // a special or zero Real has no exponent to fix
   }
   bool_t wasEng    = (displayFormat == DF_ENG);
   bool_t wasInMode = (displayFormat == DF_ENG || displayFormat == DF_UN);
@@ -99,14 +103,28 @@ static void engExpShift(int16_t direction) {
     else {
       real_t  x;
       int32_t e;
-      real34ToReal(REGISTER_REAL34_DATA(REGISTER_X), &x);
+      if(isCplx && getComplexRegisterPolarMode(REGISTER_X) == amPolar) {
+        cplx_t  z;
+        real_t  arg;
+        real34ToReal(REGISTER_REAL34_DATA(REGISTER_X), &z.Real);
+        real34ToReal(VARIABLE_IMAG34_DATA(REGISTER_COMPLEX34_DATA(REGISTER_X)), &z.Imag);
+        realRectangularToPolar(&z, &x, &arg, &ctxtReal39);            // a Polar complex shows its magnitude, so the arrows seed from the magnitude, not the rectangular real part
+      }
+      else {
+        real34ToReal(REGISTER_REAL34_DATA(REGISTER_X), &x);
+      }
       e = realGetExponent(&x);                                        // the adjusted base-ten exponent of the leading digit
       step = (int16_t)((e - modulo(e, 3)) / 3 + direction);           // seed at the natural ENG exponent, then take the first step
     }
     if(step >= -7 && step <= 7) {                               // the usable step range -7..+7; -8 (nibble 0) is the off sentinel and is never set by stepping
       setRegisterExpStep(REGISTER_X, step);                     // set the bit and the step, then render it and measure the real width of the fixed display
       updateDisplayValueX = false;
-      real34ToDisplayString(REGISTER_REAL34_DATA(REGISTER_X), getRegisterTag(REGISTER_X), fitStr, &numericFont, SCREEN_WIDTH, NUMBER_OF_DISPLAY_DIGITS, LIMITEXP, FRONTSPACE, NOIRFRAC);
+      if(isCplx) {
+        complex34ToDisplayString(REGISTER_COMPLEX34_DATA(REGISTER_X), fitStr, &numericFont, SCREEN_WIDTH, NUMBER_OF_DISPLAY_DIGITS, LIMITEXP, FRONTSPACE, NOIRFRAC, getComplexRegisterAngularMode(REGISTER_X), getComplexRegisterPolarMode(REGISTER_X) == amPolar, step);
+      }
+      else {
+        real34ToDisplayString(REGISTER_REAL34_DATA(REGISTER_X), getRegisterTag(REGISTER_X), fitStr, &numericFont, SCREEN_WIDTH, NUMBER_OF_DISPLAY_DIGITS, LIMITEXP, FRONTSPACE, NOIRFRAC);
+      }
       updateDisplayValueX = savedUpd;
       if(stringWidth(fitStr, &numericFont, false, true) > SCREEN_WIDTH) {
         setRegisterTag(REGISTER_X, oldTag);                     // too wide for the line: block the climb, restore the tag exactly as it was
@@ -1594,7 +1612,7 @@ fixCarriedPastLimit:
 }
 
 
-void complex34ToDisplayString(const complex34_t *complex34, char *displayString, const font_t *font, int16_t maxWidth, int16_t displayHasNDigits, bool_t limitExponent, bool_t frontSpace, irfracOption_t limitIrfrac, const uint16_t tagAngle, const bool_t tagPolar) {
+void complex34ToDisplayString(const complex34_t *complex34, char *displayString, const font_t *font, int16_t maxWidth, int16_t displayHasNDigits, bool_t limitExponent, bool_t frontSpace, irfracOption_t limitIrfrac, const uint16_t tagAngle, const bool_t tagPolar, const int16_t expStep) {
   rectToPolarCache_t cache = { .valid = false };
   uint8_t savedDisplayFormatDigits = displayFormatDigits;
   uint8_t saveddisplayFormat       = displayFormat;
@@ -1605,7 +1623,7 @@ void complex34ToDisplayString(const complex34_t *complex34, char *displayString,
     displayValueX[0] = 0;
   }
 
-  complex34ToDisplayString2(complex34, displayString, displayHasNDigits, limitExponent, frontSpace, tagAngle, tagPolar, limitIrfrac, &cache);
+  complex34ToDisplayString2(complex34, displayString, displayHasNDigits, limitExponent, frontSpace, tagAngle, tagPolar, expStep, limitIrfrac, &cache);
   bool noFix = false;
   // bool overflown = false;
   int16_t overflow = stringWidth(displayString, font, true, true) - maxWidth;
@@ -1646,7 +1664,7 @@ void complex34ToDisplayString(const complex34_t *complex34, char *displayString,
       displayValueX[0] = 0;
     }
 
-    complex34ToDisplayString2(complex34, displayString, displayHasNDigits, limitExponent, frontSpace, tagAngle, tagPolar, limitIrfrac, &cache);
+    complex34ToDisplayString2(complex34, displayString, displayHasNDigits, limitExponent, frontSpace, tagAngle, tagPolar, expStep, limitIrfrac, &cache);
     overflow = stringWidth(displayString, font, true, true) - maxWidth;
   }
   // if(overflown && overflow < -3 * digitWidth) {
@@ -1706,7 +1724,7 @@ void strPrepend(char*dest, char*prefix) {
   }
 #endif //PC_BUILD_TELLTALE
 
-static void complex34ToDisplayString2(const complex34_t *complex34, char *displayString, int16_t displayHasNDigits, bool_t limitExponent, bool_t frontSpace, const uint16_t tagAngle, const bool_t tagPolar, irfracOption_t limitIrfrac, rectToPolarCache_t *cache) {
+static void complex34ToDisplayString2(const complex34_t *complex34, char *displayString, int16_t displayHasNDigits, bool_t limitExponent, bool_t frontSpace, const uint16_t tagAngle, const bool_t tagPolar, const int16_t expStep, irfracOption_t limitIrfrac, rectToPolarCache_t *cache) {
   int16_t imagOffset = 100;
   real34_t real34, imag34, absimag34;
   cplx_t z;
@@ -1743,7 +1761,14 @@ polarFormat:
     real34Copy(VARIABLE_IMAG34_DATA(complex34), &imag34);
   }
 
+  // expFixed on a complex: the real and imaginary parts (rectangular), or the magnitude (polar), show at the one fixed exponent; the polar angle is never scaled, so it is exempt
+  bool_t cplxExpOn = (expStep != -8);
+  if(cplxExpOn) {
+    engFixedExp = (int32_t)expStep * 3;
+  }
+  engFixedActive = cplxExpOn && !real34IsSpecial(&real34) && !real34IsZero(&real34);
   real34ToDisplayString2(&real34, displayString, displayHasNDigits, limitExponent, false, frontSpace, isComplex, limitIrfrac);
+  engFixedActive = false;
   if(updateDisplayValueX) {
     if(tagPolar) {
       strcat(displayValueX, "j");
@@ -1755,7 +1780,9 @@ polarFormat:
 
   const bool_t savedUpdateDisplayValueX = updateDisplayValueX;
   updateDisplayValueX = updateDisplayValueX && !tagPolar;              // the polar angle is written into displayValueX by angle34ToDisplayString2 below
+  engFixedActive = cplxExpOn && !tagPolar && !real34IsSpecial(&imag34) && !real34IsZero(&imag34);   // the imaginary part is fixed in rectangular; the polar angle is exempt
   real34ToDisplayString2(&imag34, displayString + imagOffset, displayHasNDigits, limitExponent, false, !FRONTSPACE, isComplex, limitIrfrac);
+  engFixedActive = false;
   updateDisplayValueX = savedUpdateDisplayValueX;
 
   #if defined(PC_BUILD_TELLTALE)
@@ -3491,7 +3518,7 @@ static void printXSHOW(int16_t am, int16_t d, int16_t df, int16_t dfd, int16_t d
     real34ToDisplayString(&real34, am, tmpString + 2100 + stringByteLength(tmpString + 2100), &numericFont, SCREEN_WIDTH - ww - 8*2, 34, !LIMITEXP, !FRONTSPACE, NOIRFRAC);
   }
   else if(dt == dtComplex34) {
-    complex34ToDisplayString(REGISTER_COMPLEX34_DATA(showRegis), tmpString + 2100 + stringByteLength(tmpString + 2100), &numericFont, SCREEN_WIDTH - ww - 8*2, 34 , !LIMITEXP, !FRONTSPACE, NOIRFRAC, getComplexRegisterAngularMode(showRegis), tagPolar);
+    complex34ToDisplayString(REGISTER_COMPLEX34_DATA(showRegis), tmpString + 2100 + stringByteLength(tmpString + 2100), &numericFont, SCREEN_WIDTH - ww - 8*2, 34 , !LIMITEXP, !FRONTSPACE, NOIRFRAC, getComplexRegisterAngularMode(showRegis), tagPolar, getRegisterExpStep(showRegis));
   }
 
   if(stringWidth(tmpString + 2100, &numericFont, true, true) > SCREEN_WIDTH) {
@@ -4083,7 +4110,7 @@ goBreak1:
         #endif // VERBOSE_SCREEN && PC_BUILD
         temporaryInformation = TI_SHOW_REGISTER_BIG;
 
-        complex34ToDisplayString(REGISTER_COMPLEX34_DATA(showRegis), tmpString, &numericFont, 2000, 34, LIMITEXP, FRONTSPACE, NOIRFRAC, getComplexRegisterAngularMode(showRegis), getComplexRegisterPolarMode(showRegis));
+        complex34ToDisplayString(REGISTER_COMPLEX34_DATA(showRegis), tmpString, &numericFont, 2000, 34, LIMITEXP, FRONTSPACE, NOIRFRAC, getComplexRegisterAngularMode(showRegis), getComplexRegisterPolarMode(showRegis), getRegisterExpStep(showRegis));
         for(i=stringByteLength(tmpString) - 1; i>0; i--) {
           if(tmpString[i] == 0x08) { //change punctuation space to EM4
             tmpString[i] = 0x05;
