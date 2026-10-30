@@ -8,10 +8,9 @@
 % relies on JuliaMono, which does not cover the firmware's private
 % data-type and status markers.
 %
-% Provides \rsym / \rsymN / \rsymT (Standard / Numeric / Tiny faces) and
-% ~50 \newunicodechar redirections so that glyphs like ℂ ⅅ ⅈ ◭ ◮ render
-% correctly wherever they appear in prose, including inside \texttt and
-% \cmd. Under pdfTeX it degrades to \texttt.
+% Declares the calculator's faces and the fallbacks behind the text
+% fonts, so that glyphs like ℂ ⅅ ⅈ ◭ ◮ render correctly wherever they
+% appear in prose, including inside \texttt and \cmd. Needs LuaLaTeX.
 %
 % SPDX-License-Identifier: GFDL-1.3-or-later
 % Copyright 2023--2026 The C47 Development Team and contributors
@@ -136,10 +135,10 @@
 \fi
 \providecommand{\uglyph}[1]{\texttt{#1}}
 
-% Latin Modern Mono lacks the calculator-specific glyphs (data-type
-% markers, status indicators, soft arrows, Greek). The C47 Standard
-% font covers all of them, so we redirect each problem codepoint
-% through \rsym{} regardless of the surrounding \texttt / \cmd context.
+% The fallbacks above cover the calculator-specific glyphs Latin Modern
+% lacks. The few redirected here are ⒏ and the sub- and superscript
+% letters and digits, which are set smaller and shifted from the
+% current face when that face has no glyph of its own.
 \ifPDFTeX\else
     \usepackage{newunicodechar}
     \usepackage{relsize}
