@@ -44,6 +44,11 @@ _spec.loader.exec_module(_check)
 # argument, the s forms "sort@text" built from their two arguments.
 _MACRO_RE = re.compile(r"\\(cmd|cmdmenu|mcmd|fcmd|gcmd|pcmd)(i|s)?\{")
 
+# The drawing variants in c47glyphs.sty hand their name to \mcmd or
+# \mcmdi as the index key; \scmd appends \tamsub to it. Their optional
+# argument is a value or a state, never part of the key.
+_VARIANT_RE = re.compile(r"\\(rbcmd|srbcmd|scmd|ccmd)(?:\[[^]\n]*\])?\{")
+
 
 def _braced(text: str, i: int) -> tuple[str, int] | None:
     """The group opening at text[i] == '{', and the index after it."""
@@ -83,6 +88,11 @@ def index_keys(tex: Path) -> list[tuple[str, str]]:
                 keys.append((f"{first[0]}@{second[0]}", second[0]))
             continue
         keys.append((first[0], first[0]))
+    for m in _VARIANT_RE.finditer(text):
+        first = _braced(text, m.end() - 1)
+        if first:
+            key = first[0] + ("\\tamsub" if m.group(1) == "scmd" else "")
+            keys.append((key, key))
     return keys
 
 

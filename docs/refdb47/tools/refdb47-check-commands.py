@@ -357,8 +357,20 @@ _CMD_OPEN_RE = re.compile(
     r"|lmenui|lmenus|lmenu"
     r"|fmenui|fmenus|fmenu|gmenui|gmenus|gmenu"
     r"|menuati|menuats|menuat|menui|menus|menu"
-    r"|frmenu|grmenu|rmenu|fmkey|gmkey|flag|vr)(\*?)(\[[^]\n]*\])?\{"
+    r"|frmenu|grmenu|rmenu|fmkey|gmkey|flag|vr"
+    r"|rbcmd|srbcmd|scmd|ccmd|cbflag|rbflag|mflag)(\*?)(\[[^]\n]*\])?\{"
 )
+
+# Drawing variants of the naming macros, from c47glyphs.sty and
+# c47names.sty: a softkey with a radio button (\rbcmd, \srbcmd), with
+# a subscript argument (\scmd), with a catalog suffix (\ccmd), and a
+# flag drawn as a softkey (\mflag, \cbflag, \rbflag). Each names what
+# the macro it wraps names, so it is checked in that macro's namespace.
+# \ccmd prints the name a catalog lists, the catalog name.
+_ALIAS_MACROS = {
+    "rbcmd": "mcmd", "srbcmd": "mcmd", "scmd": "mcmd", "ccmd": "cmd",
+    "mflag": "flag", "cbflag": "flag", "rbflag": "flag",
+}
 
 # `\fmkey{U.P}` / `\gmkey{REGR}` name a softkey on the f- or g-shifted
 # row: "press f, then the key under this label". The label is the one
@@ -970,6 +982,7 @@ def _scan(line: str, lineno: int, cut: int) -> list[tuple[str, bool, str, int, b
                 continue
             arg, after = second
             macro = _INDEX_KEY_MACROS[macro]
+        macro = _ALIAS_MACROS.get(macro, macro)
         out.append(
             (macro, bool(m.group(2)), arg, lineno, m.start() >= cut, keyed)
         )
