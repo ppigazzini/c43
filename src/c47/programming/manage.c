@@ -1261,6 +1261,14 @@ void pemCloseNumberInput(void) {
     }
     return;
   }
+
+  // Check short integers digits vs. base
+  if((aimBuffer[0] != 0) && (nimNumberPart == NP_INT_BASE)) {
+    if (checkShortIntegerDigits(aimBuffer) == false) {
+      return;
+    }
+  }
+
   deleteStepsFromTo(currentStep, findNextStep(currentStep));
   if(aimBuffer[0] != 0) {
     char *numBuffer = aimBuffer[0] == '+' ? aimBuffer + 1 : aimBuffer;
