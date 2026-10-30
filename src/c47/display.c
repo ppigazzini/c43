@@ -60,9 +60,9 @@ static bool_t engFixedActive = false;                          // set while a re
 static int32_t engFixedExp = 0;                                // the forced shown exponent for that register, read from the signed tag step times three
 
 /********************************************//**
- * \brief Steps X's fixed display exponent by three, keeping the stored value. The first press only brings X into ENG or UNIT,
- *        with no shift and no tag bit. The next press seeds the step at the natural ENG exponent and sets the bit; later
- *        presses step the signed tag step. direction -1 lowers the shown exponent (ENG left), +1 raises it (ENG right).
+ * \brief Steps X's fixed display exponent by three, keeping the stored value. The first press seeds the step at the natural ENG
+ *        exponent and sets the tag; when X already sits on a multiple of three the first press also steps one in the key's
+ *        direction. Later presses step the signed tag step. direction +1 raises the shown exponent (←ENG), -1 lowers it (ENG→).
  ***********************************************/
 static void engExpShift(int16_t direction) {
   if(calcMode == CM_NIM) {
@@ -105,7 +105,10 @@ static void engExpShift(int16_t direction) {
         real34ToReal(REGISTER_REAL34_DATA(REGISTER_X), &x);
       }
       e = realGetExponent(&x);                                        // the adjusted base-ten exponent of the leading digit
-      step = (int16_t)((e - modulo(e, 3)) / 3);                       // the first press seeds the scaler to the natural ENG exponent, no shift
+      step = (int16_t)((e - modulo(e, 3)) / 3);                       // the first press seeds the scaler to the natural ENG exponent
+      if(modulo(e, 3) == 0) {                                   // already on a triplen exponent: step on to the next boundary in the key's direction, never staying on it
+        step = (int16_t)(step + direction);
+      }
     }
     if(step >= -7 && step <= 7) {                               // the usable step range -7..+7; -8 (nibble 0) is the off sentinel and is never set by stepping
       setRegisterExpStep(REGISTER_X, step);                     // set the bit and the step, then render it and measure the real width of the fixed display
@@ -127,7 +130,7 @@ static void engExpShift(int16_t direction) {
 
 
 /********************************************//**
- * \brief Steps X's displayed exponent down by three, moving the radix right
+ * \brief Clears X's fixed display exponent, returning X to the normal format
  ***********************************************/
 void fnEngExpClear(uint16_t unusedButMandatoryParameter) {
   clearRegisterExpFixed(REGISTER_X);                          // .d clears the fixed-exponent nibble; the angle bits and the Polar bit are kept
@@ -135,18 +138,18 @@ void fnEngExpClear(uint16_t unusedButMandatoryParameter) {
 
 
 /********************************************//**
- * \brief Steps X's displayed exponent down by three, moving the radix right
+ * \brief Steps X's displayed exponent up by three, moving the radix left; the stored value is unchanged
  ***********************************************/
 void fnEngExpLeft(uint16_t unusedButMandatoryParameter) {
-  engExpShift(-1);
+  engExpShift(+1);
 }
 
 
 /********************************************//**
- * \brief Steps X's displayed exponent up by three, moving the radix left; the stored value is unchanged
+ * \brief Steps X's displayed exponent down by three, moving the radix right; the stored value is unchanged
  ***********************************************/
 void fnEngExpRight(uint16_t unusedButMandatoryParameter) {
-  engExpShift(+1);
+  engExpShift(-1);
 }
 
 
@@ -340,7 +343,7 @@ void real34ToDisplayString(const real34_t *real34, uint32_t tag, char *displaySt
   tag &= ~EXP_FIELD_MASK;                                         // strip the exponent-step nibble before the angle dispatch
 
   if(engFixedActive && calcMode != CM_PEM) {                     // the fixed view ignores the global format: ENG, or UNIT when the global is UNIT, at m digits
-    displayFormatDigits = (displayFormat == DF_ALL) ? 19 : max(displayFormatDigits, 4);   // m from the global setting: ALL gives 6, the rest max(n,4)
+    displayFormatDigits = (displayFormat == DF_ALL) ? 19 : max(displayFormatDigits, 12);   // m from the global setting: ALL gives 19, the rest max(n,12)
     displayFormat       = (displayFormat == DF_UN) ? DF_UN : DF_ENG;
   }
 
