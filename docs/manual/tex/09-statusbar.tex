@@ -67,14 +67,14 @@ I/O, USER, battery, USB, shift state.
 \ann{wrap} / \ann{grow} & \flag{SBmx} & Matrix-edit boundary behaviour (\flag{GROW}). \\
 \ann{END} / \ann{BEG} & \flag{SBtvm} & TVM end-/begin-payments mode (\flag{ENDPMT}). \\
 \ann{8} / \ann{4} & \flag{SBss} & Stack size (\flag{SSIZE8}); inverted means classical RPN. \\
-\ann{$\circlearrowright$} & \flag{SBstw} & Stopwatch running. \\
+\ann{\stopwatch} & \flag{SBstw} & Stopwatch running. \\
 \ann{⎙} (printer) & \flag{SBprn} & Printing active (\flag{PRNTR}). \\
 \ann{$\updownarrow$} & \flag{SBser} & Serial I/O active. \\
 \ann{f} / \ann{g} & \flag{SBshfR} & Shift state, displayed left or right of the bar. \\
 \ann{USER} & --- & USER-mode keymap is active. \\
 \ann{(battery)} & \flag{SBbatV} & Detailed battery indicator vs.\ low-only icon. \\
 \ann{(USB)} & --- & Calculator running on USB power. \\
-\ann{P}, \ann{$\boxtimes$}, \ann{$\square$} & --- & Program running / waiting / busy. \\
+\ann{P}, \ann{\waiting}, \ann{\busy} & --- & Program running / waiting / busy. \\
 \ann{A}, \ann{a}, \ann{$\infty$} & --- & Alpha case lock indicator. \\
 \bottomrule
 \end{longtable}
@@ -89,7 +89,7 @@ mode flags: you keep the behaviour but lose the annunciator.
 \section{Showing the battery voltage}
 
 By default the battery indicator shows up only when the cell is low
-(the small \ann{$\square$} icon). To get a continuously visible
+(the small \ann{\lowbat} icon). To get a continuously visible
 battery-fill icon proportional to the actual voltage between
 $2.054\,\mathrm{V}$ and $3.045\,\mathrm{V}$, set \flag{SBbatV}: in
 \mmenuat{PREF}{F6} navigate by the \key{S} key to the flags that
@@ -139,11 +139,11 @@ The right-hand icons appear only when their condition is true:
 \begin{itemize}[leftmargin=*,nosep]
 \item Alpha (\ann{A}, \ann{a}, \ann{$\infty$}): AIM is active and
 shows the case-lock state.
-\item Busy (\ann{$\square$}): the calculator is computing.
+\item Busy (\ann{\busy}): the calculator is computing.
 \item Program running (\ann{P}): a program is mid-execution.
-\item Program waiting (\ann{$\boxtimes$}): a program is paused for
+\item Program waiting (\ann{\waiting}): a program is paused for
 \cmd{INPUT} or \cmd{PROMPT}.
-\item Stopwatch (\ann{$\circlearrowright$}).
+\item Stopwatch (\ann{\stopwatch}).
 \item Printer (\ann{⎙}): the IR printer is enabled.
 \item Serial I/O (\ann{$\updownarrow$}).
 \item USER (\ann{USER}, inverted): USER-mode keymap is active.
