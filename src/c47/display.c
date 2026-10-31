@@ -3,6 +3,7 @@
 
 #include "c47.h"
 
+#define EEX_CONVERT_LI_SI false   //JM when set, <-ENG and ENG-> will permanently with data loss convert LI and SI to real
 #define isComplex true
 #define isReal    false
 static void real34ToDisplayString2(const real34_t *real34, char *displayString, int16_t displayHasNDigits, bool_t limitExponent, bool_t noFix, bool_t frontSpace, bool_t complex, irfracOption_t limitIrfrac);
@@ -69,19 +70,27 @@ static void engExpShift(int16_t direction) {
     closeNim();                                                  // finish the entry first, then act on X as in normal mode
   }
   bool_t isCplx  = (getRegisterDataType(REGISTER_X) == dtComplex34);
-  if(getRegisterDataType(REGISTER_X) == dtLongInteger) {
-    convertLongIntegerRegisterToReal34Register(REGISTER_X, REGISTER_X);   // the feature acts on a Real: a long integer in X is converted to a Real permanently
-  }
-  else if(getRegisterDataType(REGISTER_X) == dtShortInteger) {
-    convertShortIntegerRegisterToReal34Register(REGISTER_X, REGISTER_X);  // and a short integer, permanently
-  }
+
+  #if defined(EEX_CONVERT_LI_SI)
+    if(getRegisterDataType(REGISTER_X) == dtLongInteger) {
+      convertLongIntegerRegisterToReal34Register(REGISTER_X, REGISTER_X);   // the feature acts on a Real: a long integer in X is converted to a Real permanently
+    }
+    else if(getRegisterDataType(REGISTER_X) == dtShortInteger) {
+      convertShortIntegerRegisterToReal34Register(REGISTER_X, REGISTER_X);  // and a short integer, permanently
+    }
+  #else //!EEX_CONVERT_LI_SI
+    if(getRegisterDataType(REGISTER_X) == dtLongInteger || getRegisterDataType(REGISTER_X) == dtShortInteger) {
+      return;
+    }
+  #endif //EEX_CONVERT_LI_SI
+
   if(getRegisterDataType(REGISTER_X) != dtReal34 && !isCplx) {
     return;                                                        // only a Real scalar or a Complex takes the fixed exponent
   }
   if(!isCplx && (real34IsSpecial(REGISTER_REAL34_DATA(REGISTER_X)) || real34IsZero(REGISTER_REAL34_DATA(REGISTER_X)))) {
     return;                                                        // a special or zero Real has no exponent to fix
   }
-  bool_t bitSet    = (getRegisterExpFixed(REGISTER_X) != 0);     // the keys write only this per-register tag, never the global display format
+  bool_t bitSet = (getRegisterExpFixed(REGISTER_X) != 0);          // the keys write only this per-register tag, never the global display format
   {
     int16_t  step;
     uint32_t oldTag   = getRegisterTag(REGISTER_X);
@@ -133,7 +142,13 @@ static void engExpShift(int16_t direction) {
  * \brief Clears X's fixed display exponent, returning X to the normal format
  ***********************************************/
 void fnEngExpClear(uint16_t unusedButMandatoryParameter) {
-  clearRegisterExpFixed(REGISTER_X);                          // .d clears the fixed-exponent nibble; the angle bits and the Polar bit are kept
+  if(calcMode == CM_NIM) {
+    fnCln(NOPARAM);
+  }
+  calcRegister_t regist;
+  for(regist = REGISTER_X; regist <= (getSystemFlag(FLAG_SSIZE8) ? REGISTER_D : REGISTER_T); regist++) {
+    clearRegisterExpFixed(regist);                             // .d clears the fixed-exponent nibble; the angle bits and the Polar bit are kept
+  }
 }
 
 

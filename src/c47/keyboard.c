@@ -4,8 +4,6 @@
 #include "c47.h"
 
 #define EEX_PREFIX_AUTO_UNIT    true   //JM when set, a prefix run from the EEX SI prefix menu switches the display to UNIT, and a binary prefix also sets the 1024 grouping
-#define EEX_PREFIX_SHIFT_CLOSES false  //JM when set, a shift press closes the EEX SI prefix menu while still applying the shift; when clear, f and g shift operate the open menu insteadd
-#define EEX_PREFIX_LONGPRESS    false  //JM when set, the EEX SI prefix menu opens on the EEX long press; when clear, it opens on the EEX primary press
 
 TO_QSPI static const char bugScreenNonexistentMenu[] = "In function determineFunctionKeyItem: nonexistent menu specified!";
 TO_QSPI static const char bugScreenItemNotDetermined[] = "In function determineItem: item was not determined!";
@@ -1498,13 +1496,6 @@ endReturnTrue:
 
 
   static void commonShiftProcessing(uint16_t shiftkey) {
-#if defined(OPTION_EEX_PREFIX)
-    if(EEX_PREFIX_SHIFT_CLOSES && currentMenu() == -MNU_EEXPFX) {  //JM a shift press closes the EEX SI prefix menu, before the shift is applied, and leaves NIM open
-      popSoftmenu();
-      screenUpdatingMode = SCRUPD_AUTO;                            //JM repaint the band now so the close shows at once, not only on the next key
-      refreshScreen(1499);
-    }
-#endif // OPTION_EEX_PREFIX
     switch(shiftkey) {
       case KEY_fg:
         Shft_LongPress_f_g = false;
@@ -2000,9 +1991,7 @@ void btnPressed(GtkWidget *notUsed, GdkEvent *event, gpointer data) {
         processKeyAction(item);
 
 #if defined(OPTION_EEX_PREFIX)
-        if(!EEX_PREFIX_LONGPRESS && item == ITM_EXPONENT && calcMode == CM_NIM && currentMenu() != -MNU_EEXPFX) {   //JM EEX primary press opens the SI prefix menu at once, no long press; cancel the armed long press so a hold does not open it twice
-          JM_auto_longpress_enabled = 0;
-          fnTimerStop(TO_CL_LONG);
+        if(item == ITM_EXPONENT && calcMode == CM_NIM && currentMenu() != -MNU_EEXPFX) {   //JM EEX primary press opens the SI prefix menu at once, no long press; cancel the armed long press so a hold does not open it twice
           showSoftmenu(-MNU_EEXPFX);
           screenUpdatingMode = SCRUPD_AUTO;
           refreshScreen(1997);

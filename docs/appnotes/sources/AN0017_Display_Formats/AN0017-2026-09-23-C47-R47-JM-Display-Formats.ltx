@@ -475,54 +475,63 @@
     \subsection{The PFX Menu}
     \label{pfx}
 
-    The \menu{PFX} menu multiplies the value in \reg{X} by a metric or binary prefix. Open it from the \menu{HOME} menu with
-    \mkey{Prefix} on the C47, and with \gmkey{PFX} on the R47. The three rows are the same on both models, \fr{fig:pfx}.
+    The \menu{PFX} menu multiplies the value in \reg{X} by a ten decimal or binary prefix. Open it from the \menu{HOME} menu with
+    \mkey{Prefix} on the C47, and with \gmkey{PFX} on the R47, \fr{fig:pfx}.
 
     \begin{DIFnomarkup}
     \xshot{m-pfx}{The \menu{PFX} menu. Decimal multipliers on the unshifted and g rows, binary multipliers on the f row, and
     the six controls on the right of each row.}{fig:pfx}
     \end{DIFnomarkup}
 
-    The unshifted row has \mkey{·k}, \mkey{·M}, \mkey{·G} and \mkey{·T}, and the g row \mkey{·m}, \mkey{·µ}, \mkey{·n} and
-    \mkey{·p}. Each multiplies the value in \reg{X} by its power of ten, in steps of a thousand, so \dv{123}~\mkey{·k} gives
-    \dv{123\,000}. The f row has the binary multipliers \mkey{·Ki}, \mkey{·Mi}, \mkey{·Gi}, \mkey{·Ti} and \mkey{·Pi}, the
-    powers of 1024 from $2^{10}$ to $2^{50}$.
+    The multipliers \mkey{·k}, \mkey{·M}, \mkey{·G}, etc.
+    each multiplies the value in \reg{X} by its ten's exponent, in steps of a thousand, so \dv{123}~\mkey{·k} gives
+    \dv{123\,000}. The f row has the binary multipliers \mkey{·Ki}, \mkey{·Mi}, etc. multiplying with the
+    powers of 1024 from $2^{10}$ to $2^{50}$. \dv{1}~\mkey{·Ki} gives \dv{1\,024}.
 
-    The six keys on the right are controls. \mkey{←ENG} and \mkey{ENG→} are the two commands of Section~\ref{engshift}, and
-    \mkey{CLENG} clears their scaling and returns \reg{X} to the normal format. The \mkey{FSE} key on the f row cycles the
+    The six keys on the right are controls. \mkey{←ENG}, \mkey{ENG→} and \mkey{CLENG} are the two commands of Section~\ref{engshift}.
+    The \mkey{FSE} key on the f row cycles the
     display format, the g row has the 1024 binary-prefix check box, and the \mkey{DSP} key sets the digit count.
 
+    With the 1024 binary-prefix check box checked and \cmd{EPFX} set, the same multipliers now display integers such as \dv{1}~\mkey{·Ki} as
+    \dv{1\,Ki}. Similarly with \cmd{EPFX} set, \dv{123}~\mkey{·k} displays as \dv{123\,k}.
+
 % ===================================================================================================
-\section{←ENG and ENG→}
+\section{←ENG, ENG→ and CLENG}
 \label{engshift}
 
-    \cmd{←ENG} and \cmd{ENG→} change the power of ten the display shows, in steps of three, and never change the stored
-    value. Reach them from the \menu{PFX} menu, on the unshifted \mkey{←ENG} and \mkey{ENG→} keys, or by a long press on
-    \key{x$\lessgtr$y} for \cmd{←ENG} and on \key{+/-} for \cmd{ENG→}.
+    \cmd{←ENG} and \cmd{ENG→} temporarily change a Real number to ENG notation and as it is temporary, it never changes the stored
+    value. Use them from the \menu{PFX} menu, on the unshifted \mkey{←ENG} and \mkey{ENG→} keys, or by a long press on
+    \key{x$\lessgtr$y} for \cmd{←ENG} and on \key{+/-} for \cmd{ENG→}. The \menu{PFX} menu also contains \cmd{CLENG}.
+    \cmd{CLENG} is available on long press \cmd{EEX}.
+    \mkey{CLENG} clears the temporary scaling tag on all 4 or 8 stack registers and returns \reg{X}-\reg{T} or \reg{X}-\reg{A} to the normal format.
 
-    They set only how \reg{X} itself is shown. The global display format and its digit count are left as they are, so the other
+    \cmd{←ENG} and \cmd{ENG→} follow the HP-35s, whose User's Guide (page 1-22) describes \cmd{←ENG} and \cmd{ENG→} as shifting the shown
+    exponent in multiples of three with the mantissa adjusted. The C47/R47 keys are a loose interpretation of that: they write a
+    per-register scaler tag, and similarly step ENG display in multiples of three.
+
+    They set only how \reg{X}-\reg{T} display when containing a Real. The global display format and its digit count are left as they are, so the other
     stack registers and every later entry keep the format that is set. They act on \reg{X} alone, and only when it contains a
-    real or a complex number. A long or short integer becomes a real first, and a time value or any other type is left alone.
+    real or a complex number.
     \cmd{CLENG} on the \menu{PFX} menu clears the scaling and returns \reg{X} to the normal format.
 
     The display follows three rules:
 
     \begin{itemize}
         \item The first press shows \reg{X} in \cmd{ENG}, or in \cmd{EPFX} when the format is \cmd{EPFX}, at the nearest
-              multiple of three at or below its own power of ten. When \reg{X} already sits on a multiple of three, the first
+              multiple of three at or below its own exponent. When \reg{X} already is on a multiple of three, the first
               press steps one further in the key's direction, so it always moves.
-        \item Each press after that steps the power of ten by three, \cmd{←ENG} up and \cmd{ENG→} down. The digits move across
-              the radix mark, and the power of ten or the prefix changes with them.
-        \item The number of digits shown follows the format: \cmd{FIX}, \cmd{SCI}, \cmd{ENG}, \cmd{SIG} and \cmd{EPFX} show the
-              larger of their digit count and twelve, and \cmd{ALL} shows nineteen. When the power of ten makes the number too wide for
-              the line, the digits after the radix mark are dropped to make it fit. If none are left and it still does not fit,
-              the press is refused and \reg{X} stays at the last power of ten that fitted.
+        \item Each press after that steps the exponent by three, \cmd{←ENG} up and \cmd{ENG→} down. The digits move across
+              the radix mark, and the exponent or the prefix changes with them.
+        \item The number of digits shown follows the global format set by \cmd{DSP}, \cmd{FIX}, \cmd{SCI}, \cmd{ENG}, \cmd{SIG} and \cmd{EPFX} show the
+              larger of their digit count and twelve, and \cmd{ALL} shows the maximum of nineteen digits. When the temporary display is too wide,
+              digits after the radix mark are dropped to make it fit. If the number still does not fit,
+              it can clearly not change and \reg{X} stays at the previous exponent that fitted.
     \end{itemize}
 
-    From the default display, with the integer \dv{1500000} in \reg{X}, already on \tp{6}, the first press steps off
-    in the key's direction, \cmd{←ENG} up and \cmd{ENG→} down:
+    From the default display, with the Real number \dv{1\,500\,000.} (already on \tp{6} internally) in \reg{X}, the first press changes to the next power or three
+    in either \cmd{←ENG} up or \cmd{ENG→} down direction:
 
-    \keys{\dv{1500000}\qquad\cmd{←ENG}\quad\dv{0.001\,5}\tp{9}\qquad\cmd{ENG→}\quad\dv{1\,500.}\tp{3}}
+    \keys{\dv{1\,500\,000.}\qquad\cmd{←ENG}\quad\dv{0.001\,5}\tp{9}\qquad\cmd{ENG→}\quad\dv{1\,500.}\tp{3}}
 
     \begin{DIFnomarkup}
     \xshot{eng-ms}{The first \cmd{←ENG} on \dv{1500000}: \reg{X} already sits on \tp{6}, so the press steps up to
@@ -530,20 +539,17 @@
     \end{DIFnomarkup}
 
     Under \cmd{ENG} the scaled display shows the power of ten; under \cmd{EPFX} it shows the SI prefix instead. A complex number
-    takes the one power of ten on both rectangular parts, or on the polar magnitude, and the polar angle is left alone.
-
-    These two keys follow the HP-35s, whose User's Guide (page 1-22) describes \cmd{←ENG} and \cmd{ENG→} as shifting the shown
-    exponent in multiples of three with the mantissa adjusted. The C47 keys are a loose interpretation of that: they write a
-    per-register tag, step off a multiple of three on the first press, and show twelve digits, or nineteen under \cmd{ALL}.
+    takes the one power of ten on both rectangular parts, or on the polar magnitude, and the polar angle display is unchanged.
 
 % ===================================================================================================
 \section{The EEXPFX Menu}
 \label{eexpfx}
 
-    \menu{EEXPFX} is the prefix menu that \key{EEX} opens while a number is entered. It is close to \menu{PFX} but without the
-    controls, so the keys \menu{PFX} gives to \cmd{←ENG}, \cmd{ENG→} and the display settings are free here for four more
-    multipliers. The two menus differ only in the bottom-right key, \fr{fig:eexc47} and \fr{fig:eexr47}: the C47 has
-    \mkey{PFX} there, a step to the \menu{PFX} menu, and the R47 leaves it blank.
+    \menu{EEXPFX} is the prefix menu that \key{EEX} opens while a number is entered. It is similar in content to \menu{PFX} but without the
+    control keys. The important difference is that the \menu{EEXPFX} menu sets the display mode to \cmd{EPFX} where the \menu{PFX} menu does not.
+
+    The menu has a variant for each of C47 and R47 and differ only in the bottom-right key, \fr{fig:eexc47} and \fr{fig:eexr47}: the C47 has
+    \mkey{PFX} there to open the \menu{PFX} menu, and the R47 leaves it blank as it has a dedicated \menu{PFX} menu label on the same key on the keyboard.
 
     \begin{DIFnomarkup}
     \xpair{m-eexpfx-c47}{The \menu{EEXPFX} menu on the C47. The bottom-right key steps to \menu{PFX}.}{fig:eexc47}{m-eexpfx-r47}{The
@@ -563,7 +569,7 @@
 
     \textbf{The display mode on a multiplier.} A multiplier pressed from \menu{EEXPFX} sets the \cmd{EPFX} display, which is
     why \dv{123}~\key{EEX}~\mkey{·k} is shown \dv{123.0 k} and not \dv{123\,000}. The same multiplier pressed from \menu{PFX}
-    does not change the display. This coupling is set by a compile option and is under review.
+    does not change the display.
 
 % ===================================================================================================
 \section{SIG, TRL0 Set or Clear, as a Variable FIX}
