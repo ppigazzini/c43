@@ -6,7 +6,7 @@
 \def\W{15.5}
 \node[zone,minimum width=2.0cm,anchor=west] (date) at (0,0) {\ttfamily 2026-05-02};
 \node[zone,minimum width=1.6cm,anchor=west] (time) at (date.east) {\ttfamily 12:34};
-\node[zone,minimum width=1.0cm,anchor=west] (cpx)  at (time.east) {\(\angle\)\(\,\mathbb{C}\)};
+\node[zone,minimum width=1.0cm,anchor=west] (cpx)  at (time.east) {\(\measuredangle\)\(\,\mathbb{C}\)};
 \node[zone,minimum width=1.0cm,anchor=west] (ang)  at (cpx.east)  {\(^{\circ}\)};
 \node[zone,minimum width=2.0cm,anchor=west] (frac) at (ang.east)  {\ttfamily a\,\(_b\)/64};
 \node[zone,minimum width=1.4cm,anchor=west] (int)  at (frac.east) {\ttfamily 64:2};
@@ -14,8 +14,8 @@
 \node[zone,minimum width=1.0cm,anchor=west] (tvm)  at (oc.east)   {END};
 \node[zone,minimum width=0.8cm,anchor=west] (ss)   at (tvm.east)  {\textbf{8}};
 \node[zone,minimum width=0.8cm,anchor=west] (alf)  at (ss.east)   {A\,a};
-\node[zone,minimum width=0.8cm,anchor=west] (bat)  at (alf.east)  {\(\Box\)};
-\node[zone,minimum width=0.6cm,anchor=west] (usb)  at (bat.east)  {\(\leftrightarrow\)};
+\node[zone,minimum width=0.8cm,anchor=west] (bat)  at (alf.east)  {\lowbat};
+\node[zone,minimum width=0.6cm,anchor=west] (usb)  at (bat.east)  {\USB};
 
 % labels below
 \node[anchor=north,font=\tiny] at (date.south)  {date};
