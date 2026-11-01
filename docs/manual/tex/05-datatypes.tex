@@ -66,7 +66,7 @@ mathematically integer. Notable transitions to real:
 
 \begin{itemize}[leftmargin=*,nosep]
 \item Division when the result is non-integer:
-\keysIn{7 \pcmd{ENTER} 3 \pcmd{\div}} gives the real \shows{2.333\ldots}, not the
+\keysIn{7 \pcmd{ENTER} 3 \pcmd{÷}} gives the real \shows{2.333\ldots}, not the
 integer $2$.
 \item Square root of a non-square: \keysIn{2 \pcmd{\sqrtX}} gives the
 real \shows{1.414\ldots}.
@@ -135,8 +135,8 @@ it always takes a tie away from zero.
 \subsection{Special results: $\pm\infty$ and NaN}
 
 The flag \cbflag[s]{SPCRES} (default \set) lets infinities and NaN
-flow through calculations without raising errors. \keysIn{1 \pcmd{ENTER} 0 \pcmd{\div}}
-becomes $+\infty$; \keysIn{0 \pcmd{ENTER} 0 \pcmd{\div}} becomes NaN; $\sqrt{-1}$ on a
+flow through calculations without raising errors. \keysIn{1 \pcmd{ENTER} 0 \pcmd{÷}}
+becomes $+\infty$; \keysIn{0 \pcmd{ENTER} 0 \pcmd{÷}} becomes NaN; $\sqrt{-1}$ on a
 real becomes NaN unless \cbflag[s]{CPXRES} is also set, in which case it
 becomes {\ii}.
 

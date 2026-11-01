@@ -37,7 +37,7 @@ about to enter, then assemble with \fcmd{COMPLEX}.
 \item \keysIn{1.5 \pcmd{ENTER} 30 \fcmd{COMPLEX}}\\
 {\to} polar complex $1.5\,\measuredangle\,30^\circ$ below the first.
 \item Switch ADM to radians (\rbcmd[s]{RAD}).
-\item \keysIn{2 \fcmd{\pi} 4 \pcmd{\div} \fcmd{COMPLEX}}\\
+\item \keysIn{2 \fcmd{\pi} 4 \pcmd{÷} \fcmd{COMPLEX}}\\
 {\to} polar complex $2\,\measuredangle\,\pi/4$ below the others.
 \item \pcmd{+} twice to sum.
 \end{enumerate}
@@ -233,31 +233,31 @@ adiabatic equation $A = \sqrt{I^2 t}/94$.
 
 \textbf{Source impedance at 132\,kV} (4.619 $\Omega\;\measuredangle\;84.29°$):
 \begin{quote}
-\keysIn{132 \pcmd{EEX} 3 \pcmd{ENTER}\quad 3 \pcmd{\sqrtX} \pcmd{\div}\quad 16.5 \pcmd{EEX} 3 \pcmd{\div}\quad 10 \gcmd{ATAN} \fcmd{COMPLEX}}
+\keysIn{132 \pcmd{EEX} 3 \pcmd{ENTER}\quad 3 \pcmd{\sqrtX} \pcmd{÷}\quad 16.5 \pcmd{EEX} 3 \pcmd{÷}\quad 10 \gcmd{ATAN} \fcmd{COMPLEX}}
 \end{quote}
 
 \textbf{Referred to 33\,kV} ($Z_{s33} = Z/n^2$ with $n = 132/33$):
 \begin{quote}
-\keysIn{132 \pcmd{ENTER} 33 \pcmd{\div}\quad \pcmd{x²}\quad \pcmd{\div}\quad \pcmd{STO} 'zs33'}
+\keysIn{132 \pcmd{ENTER} 33 \pcmd{÷}\quad \pcmd{x²}\quad \pcmd{÷}\quad \pcmd{STO} 'zs33'}
 \end{quote}
 $\to 0.02872 + \jj\!\cdot\!0.2872\;\Omega$.
 
 \textbf{Transformer impedance} ($Z_t = (Z\%/100)\,V^2/S$ at
 33\,kV, with angle from $X/R$):
 \begin{quote}
-\keysIn{33 \pcmd{EEX} 3\quad \pcmd{x²}\quad 80 \pcmd{EEX} 6 \pcmd{\div}\quad 11 \fcmd{\%}\quad 28.67 \gcmd{ATAN} \fcmd{COMPLEX}\quad \pcmd{STO} 'zt33'}
+\keysIn{33 \pcmd{EEX} 3\quad \pcmd{x²}\quad 80 \pcmd{EEX} 6 \pcmd{÷}\quad 11 \fcmd{\%}\quad 28.67 \gcmd{ATAN} \fcmd{COMPLEX}\quad \pcmd{STO} 'zt33'}
 \end{quote}
 $\to 1.497\;\Omega\;\measuredangle\;88.00°$.
 
 \textbf{Fault current at 33\,kV} ($I = (V/\sqrt{3})/(Z_s + Z_t)$):
 \begin{quote}
-\keysIn{\pcmd{RCL} 'zs33'\quad \pcmd{+}\quad 33 \pcmd{EEX} 3 \pcmd{ENTER}\quad 3 \pcmd{\sqrtX} \pcmd{\div}\quad \pcmd{x{\swap}y} \pcmd{\div}\quad \fcmdi{"|x"|}{|x|}}
+\keysIn{\pcmd{RCL} 'zs33'\quad \pcmd{+}\quad 33 \pcmd{EEX} 3 \pcmd{ENTER}\quad 3 \pcmd{\sqrtX} \pcmd{÷}\quad \pcmd{x{\swap}y} \pcmd{÷}\quad \fcmdi{"|x"|}{|x|}}
 \end{quote}
 $\to 10\,670\,\text{A}$.
 
 \textbf{Minimum cable area}:
 \begin{quote}
-\keysIn{\pcmd{x²}\quad 0.5 \pcmd{\times}\quad \pcmd{\sqrtX}\quad 94 \pcmd{\div}}
+\keysIn{\pcmd{x²}\quad 0.5 \pcmd{\times}\quad \pcmd{\sqrtX}\quad 94 \pcmd{÷}}
 \end{quote}
 $\to 80.27\,\text{mm}^2$. Round up to the next standard cable:
 95\,mm$^2$.
