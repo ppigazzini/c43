@@ -529,6 +529,7 @@ readp_cov
 ; and changes the word size, so it runs after the other state tests and before
 ; serialize_cov resets the calculator.
 shortint_restore_cov
+load_ram_full
 
 serialize_cov
 
