@@ -326,9 +326,11 @@ refdb47-check-errors:
 	  --tex $(wildcard tex/*.tex)
 
 # Refuse a substitute for a glyph that only the calculator font paints.
-# c47glyphs.sty routes each private codepoint either to \rsym or to a
-# maths command, and the second is wrong for the 179 codepoints rejig
-# records as painted differently from what Unicode names the slot.
+# c47glyphs.sty puts fallback chains behind its faces, and a codepoint
+# the face lacks is drawn by the first font of the chain that has it.
+# For the 178 codepoints rejig records as painted differently from what
+# Unicode names the slot, that has to be a calculator font whenever a
+# chapter uses one. Needs otfinfo and luaotfload-tool from TeX Live.
 # U+2138 is the one that taught us: the C47 draws a T there and every
 # other font draws the dalet. The rule was written down twice and broken
 # twice in a day, which is why it is a target and not a paragraph.
@@ -338,7 +340,8 @@ refdb47-check-glyphs:
 	@python3 $(REFDB47_TOOLS)/refdb47-check-glyphs.py \
 	  --fonts $(REFDB47_OUT)/fonts.utf8.tsv \
 	  --sty ../styles/c47glyphs.sty \
-	  --ignore $(REFDB47_TOOLS)/glyph-ignore.txt
+	  --ignore $(REFDB47_TOOLS)/glyph-ignore.txt \
+	  --tex $(wildcard tex/*.tex)
 
 # Check the index the last build handed to makeindex. Two failures hide
 # there and neither one names itself in the LaTeX log: an entry makeindex
