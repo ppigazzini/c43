@@ -1293,7 +1293,7 @@ TO_QSPI static const numStr NumMsg[] = { { "^0" }, { "^1" }, { "^2" }, { "^3" },
           //debugNIM();
         }
         else if(nimNumberPart == NP_INT_BASE) {  // Clear previous base value
-          while(strlen(aimBuffer) != 0) && (aimBuffer[strlen(aimBuffer)-1] != '#') {
+          while((strlen(aimBuffer) != 0) && (aimBuffer[strlen(aimBuffer)-1] != '#')) {
             aimBuffer[strlen(aimBuffer)-1] = 0;
           }
         }
