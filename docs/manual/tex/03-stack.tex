@@ -425,11 +425,11 @@ with the display showing exactly four registers.
 \subsection{Automatic stack-lift}
 
 The flag \cbflag[s]{ASLIFT} controls whether the next number entry will
-push the stack up or overwrite \X. \emph{ASLIFT} is mostly an
-internal book-keeping flag, but you may see it explicitly in
-programs that manage the stack carefully (e.g. \enquote{after \pcmd{ENTER}
-clear \cbflag[c]{ASLIFT}} so that the very next number replaces \X\
-rather than lifting).
+push the stack up or overwrite \X. \emph{ASLIFT} is an internal
+book-keeping flag. A program can test it with \cmd{FS?} to learn
+whether the next number will lift the stack or replace \X, but it
+cannot set or clear it: \cmd{CF} on it stops with
+\msg{This system flag is write protected}.
 
 The simulator currently shows the status of the \emph{ASLIFT} flag in the battery
 status indicator position.
@@ -563,7 +563,7 @@ consuming it:
 \textbf{Cmd} & \textbf{Returns true if$\dots$} \\
 \midrule
 \cmd{NUMBR?} & \X\ is any kind of number (real, complex, integer,\dots). \\
-\cmd{INT?}   & \X\ is a long integer. \\
+\cmd{INT?}   & \X\ is an integer: short, long, or a real whose fractional part is zero (\autoref{sec:typequeries}). \\
 \cmds{R?}{\RR?} & \X\ is real. \\
 \cmds{C?}{\CC?} & \X\ is complex. \\
 \cmds{D?}{\DD?} & \X\ is a date. \\
