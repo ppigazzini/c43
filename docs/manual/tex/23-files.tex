@@ -78,8 +78,8 @@ baseline USB~2.0 power envelope.
 file is named \texttt{<your-name>.s47}.
 \item[\texttt{PROGRAMS/}] Exported program files. Binary:
 \texttt{*.p47} (\cmd{WRITEP}, \cmd{READP}). Text:
-\texttt{*.txt} (\cmd{XPORTP}; human-readable, currently
-import-only via the calculator's program editor).
+\texttt{*.txt} (\cmd{XPORTP}; human-readable, written only: the
+calculator does not read it back).
 \item[\texttt{DATA/}] TSV exports. \cmd{SAVEAUT} writes
 \texttt{<timestamp>.AUTO.TSV} as a fallback when the auto-save
 mechanism is not the binary \texttt{R47auto.sav}; \cmd{FACTORS} on a
@@ -183,9 +183,9 @@ implementation. It drives infrared thermal printers through the
 DM42n's IR LED.
 
 \begin{c47box}
-Due to ROM-space constraints, printing is currently supported on the
-DM42n and R47 hardware only; the original DM42 does not have the
-print code in its build.
+On the original DM42, ROM space decides: the packages \texttt{Pkg1},
+\texttt{Pkg2} and \texttt{Pkg4} include printing, \texttt{Pkg3} leaves
+it out (\autoref{ch:install}).
 \end{c47box}
 
 \subsection{Supported printers}
@@ -222,7 +222,8 @@ output (\cmd{⎙\#}, \cmd{⎙CHAR},
 
 A separate printer-settings sub-menu picks the active printer
 (\cmd{82240} or \cmd{Martel}), sets the print mode
-(\cmd{⎙MODE}, currently mode 0 only), and the inter-line
+(\cmd{⎙MODE}, which has no effect yet: printing always uses the default
+mode), and the inter-line
 delay (\cmd{⎙DLAY}\,$nn$, in DMCP ticks; default 18 is the
 maximum and works with any battery state).
 

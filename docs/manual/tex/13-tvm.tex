@@ -88,7 +88,8 @@ Special case (PMT $= 0$): $N = \ln(-FV/PV)\,/\,\ln(1+i_p)$.\\
 Special case ($i_p \approx 0$): $N = -(PV + FV)/\text{PMT}$.
 
 For \vr{I\%/a} the calculator iterates on $i_p$ via Equation~(1) (a
-39-digit Newton--Raphson with Brent fallback in current firmware), then
+Brent solver with Newton--Raphson steps, at 51 digits; 39 on the original
+DM42), then
 converts back:
 \[
 \text{\vr{I\%/a}} \;=\;
