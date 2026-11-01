@@ -347,7 +347,8 @@ static int16_t _keyCodeFromGdkKey(uint32_t gdkKey);
   //TO_QSPI const char asciikeysFrom0020[34] = " !\"#$%&\'()*+,-./:;<=>?@[\\]^_{|}~¡";
 
 
-  static bool_t pcKeyBusy = false;    // keyPressedNow or keyReleasedNow runs while the calculator is busy: a click goes to the key buffer and nothing else acts
+  static bool_t pcKeyBusy = false;    // keyPressedNow or keyReleasedNow runs while the calculator is busy: a click goes to the key buffer and nothing else acts, except a Ctrl command during a pause
+  static bool_t ctrlUsed  = false;    // another key was pressed while Ctrl was down, so the release of Ctrl gives no g shift
 
 
   // Text entry, where a key event that arrives while the calculator is busy waits whole in the key buffer until the calculator is idle
@@ -792,7 +793,7 @@ Jacos Mac, Control works
 
       case GDK_KEY_Control_L: // Left Ctrl
       case GDK_KEY_Control_R: // right Ctrl
-          if(CTRL_State != 0) {
+          if(CTRL_State != 0 && !ctrlUsed) {
                  if(checkNormal( 0, KEY_fg))     pcKeyClicked(w, "00");
             else if(checkNormal(10, KEY_fg))     pcKeyClicked(w, "10");
             else if(checkNormal(11, KEY_fg))     pcKeyClicked(w, "11");
@@ -801,6 +802,13 @@ Jacos Mac, Control works
             else if(checkNormal(11, ITM_SHIFTg)) pcKeyClicked(w, "11");
 
             else if((getSystemFlag(FLAG_USER) ? kbd_usr[11].primary : kbd_std[11].primary) == ITM_SHIFTg) pcKeyClicked(w, "11");
+            else if((getSystemFlag(FLAG_USER) ? kbd_usr[27].primary : kbd_std[27].primary) == KEY_fg) {    // one key steps none, f, g, none
+              const bool_t noShift = !shiftF && !shiftG;
+              pcKeyClicked(w, "27");
+              if(noShift) {
+                pcKeyClicked(w, "27");
+              }
+            }
             else if(!pcKeyBusy) {
               shiftF = false;
               shiftG = !shiftG;
@@ -811,6 +819,8 @@ Jacos Mac, Control works
 
         }
         CTRL_State = 0;
+        ctrlUsed = false;
+        event_keyval = 99999999;
         break;
 
 
@@ -902,6 +912,11 @@ returnKeyReleasedFalse:
       CTRL_State = 0;                   // keyPressed has toggled the print-out window
       return TRUE;
     }
+    if(CTRL_State != 0 && !(event->state & GDK_CONTROL_MASK) && event->keyval != GDK_KEY_Control_L && event->keyval != GDK_KEY_Control_R) {
+      CTRL_State = 0;                   // the release of Ctrl went to another window
+      ctrlUsed = false;
+    }
+    const bool_t keyRepeat = (event_keyval == event->keyval + CTRL_State);
     event_keyval = event->keyval + CTRL_State;
 
     char strr[30];
@@ -962,6 +977,9 @@ returnKeyReleasedFalse:
 
 
     if(CTRL_State == 65536 && !C47SpecialKey_Ctrl_Pressed) {
+      if(event->keyval != GDK_KEY_Control_L && event->keyval != GDK_KEY_Control_R) {
+        ctrlUsed = true;
+      }
       goto continueWithOldDetections;
     }
 
@@ -1431,8 +1449,7 @@ if(   (CTRL_State != 65536 || allowAltGrKey)
 
 
 continueWithOldDetections:
-    if(pcKeyBusy && CTRL_State != 0) {   // a Ctrl command acts on the screen, a file or the clipboard, and does nothing while the calculator is busy
-      CTRL_State = 0;
+    if(CTRL_State != 0 && (keyRepeat || (pcKeyBusy && programRunStop != PGM_PAUSED))) {   // a Ctrl command runs once per press, and while the calculator is busy during a pause only
       goto returnKeyPressedFalse;
     }
 
@@ -1454,21 +1471,18 @@ continueWithOldDetections:
       switch(event_keyval) {
         case GDK_KEY_H+65536: // Ctrl H
         case GDK_KEY_h+65536: // Ctrl h
-          CTRL_State = 0;
           printf("key pressed: CTRL+h Hardcopy\n");
           copyScreenToClipboard();
           break;
 
         case GDK_KEY_M+65536: // Ctrl M
         case GDK_KEY_m+65536: // Ctrl m
-          CTRL_State = 0;
           printf("key pressed: CTRL+m Menu copy\n");
           copyMenuToClipboard();
           break;
 
       case 83+65536: // Ctrl S
       case 115+65536: // Ctrl s
-        CTRL_State = 0;
         printf("key pressed: CTRL+s SNAP\n");
         fnSNAP(NOPARAM);
         break;
@@ -1477,35 +1491,30 @@ continueWithOldDetections:
       case 88+65536: // CTRL X
       case 99+65536: // CTRL c
       case 67+65536: // CTRL C
-        CTRL_State = 0;
         printf("key pressed: CTRL+c/x Copy x register to clipboard\n");
         copyRegisterXToClipboard();
         break;
 
       case 100+65536: // CTRL d
       case 68+65536: // CTRL D
-        CTRL_State = 0;
         printf("key pressed: CTRL+d Copy Lettered registers to clipboard\n");
         copyStackRegistersToClipboard();
         break;
 
       case 97+65536: // CTRL a
       case 65+65536: // CTRL A
-        CTRL_State = 0;
         printf("key pressed: CTRL+a Copy All registers to clipboard\n");
         copyAllRegistersToClipboard();
         break;
 
       case 78+65536: // Ctrl N
       case 110+65536: // Ctrl n
-        CTRL_State = 0;
         printf("key pressed: CTRL+n Menu image to disk\n");
         fnSNAPMENU(NOPARAM);
         break;
 
       case 66+65536: // Ctrl B
       case 98+65536: // Ctrl b
-        CTRL_State = 0;
         printf("key pressed: CTRL+b X register image to disk\n");
         fnSNAPXBold(NOPARAM);
         break;
