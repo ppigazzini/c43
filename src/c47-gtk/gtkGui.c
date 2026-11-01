@@ -941,6 +941,7 @@ returnKeyReleasedFalse:
     //(uint16_t)event->keyval, (uint16_t)event->state, (uint16_t)event_key_strip_capslock);
 
     if(C47SpecialKey_Ctrl_Pressed) {
+      CTRL_State = 65536;
       goto continueWithOldDetections;
     }
 
@@ -2104,12 +2105,6 @@ continueWithOldDetections:
           copyScreenToClipboard();
           break;
         */
-
-        case GDK_KEY_Control_L: // left Ctrl
-        case GDK_KEY_Control_R: // right Ctrl
-          //printf("key pressed: CTRL Activated\n");
-          CTRL_State = 65536;
-          break;
 
         default: ;
       }
