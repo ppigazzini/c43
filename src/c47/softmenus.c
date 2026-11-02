@@ -2461,7 +2461,7 @@ TO_QSPI static const mstr modeNames[] = {
 /*2*/  { "SCI" },
 /*3*/  { "ENG" },
 /*4*/  { "SIG" },
-/*5*/  { "UNIT"},
+/*5*/  { "SIPFX"},
 };
 
 static void placeSubscript(int16_t itemNr, bool_t flt, float tmpF, char *itemName, char *tmpS, char *tmpSS, char *showText) {
