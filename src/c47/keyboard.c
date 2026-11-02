@@ -2384,6 +2384,11 @@ void btnPressed(GtkWidget *notUsed, GdkEvent *event, gpointer data) {
                 closeNim();
                 runFunction(ITM_CHS);                                              // the press ran ITM_CHS on this key; undo the sign change so the long-press eng step keeps the value's sign
               }
+#if defined(OPTION_EEX_PREFIX)
+              if(currentMenu() == -MNU_EEXPFX && item != ITM_EXIT1) {              //JM the long-press stage runs here via runFunction, which the processKeyAction close does not reach, so close EEXPFX on this path too
+                popSoftmenu();
+              }
+#endif // OPTION_EEX_PREFIX
               runFunction(item);
 
                     #if defined(PC_BUILD) && defined(MONITOR_CLRSCR)
