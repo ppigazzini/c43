@@ -1147,8 +1147,9 @@
 #define FLAG_AUTOVALID                        0x8070 //49
 #define FLAG_M_ALL                            0x8072 //50
 #define FLAG_PL_2L                            0x8073 //51
+#define FLAG_TOPFX                            0x8074 //52
 
-#define NUMBER_OF_SYSTEM_FLAGS                 64+51 // We can have a maximum of 128 system flags
+#define NUMBER_OF_SYSTEM_FLAGS                 64+52 // We can have a maximum of 128 system flags
 
                                                      // only used as bit count for setting change detection
 #define SETTING_AMODE                         0x0080 // current angle mode

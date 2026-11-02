@@ -3,7 +3,7 @@
 
 #include "c47.h"
 
-#define EEX_PREFIX_AUTO_UNIT    true   //JM when set, a prefix run from the EEX SI prefix menu switches the display to UNIT, and a binary prefix also sets the 1024 grouping
+#define EEX_TOPFX_AUTO true   //JM when set, a prefix run from the EEX SI prefix menu switches the display to SIPFX, and a binary prefix also sets the 1024 grouping
 
 TO_QSPI static const char bugScreenNonexistentMenu[] = "In function determineFunctionKeyItem: nonexistent menu specified!";
 TO_QSPI static const char bugScreenItemNotDetermined[] = "In function determineItem: item was not determined!";
@@ -976,15 +976,19 @@ endReturnTrue:
       }
 
 #if defined(OPTION_EEX_PREFIX)
-      if(currentMenu() == -MNU_EEXPFX && item != -MNU_PREFIX) {         //JM close EEXPFX before the item runs; PFX link excepted, so PFX nests above it
-        if(EEX_PREFIX_AUTO_UNIT && item > 0 && indexOfItems[item].func == fnMultiplySI) {   //JM a prefix from this menu switches the display to UNIT
-          displayFormat = DF_UN;
-          if(indexOfItems[item].param > 200) {   //JM a binary prefix (param over 200) also sets the 1024 grouping
-            setSystemFlag(FLAG_2TO10);
+      if(currentMenu() == -MNU_EEXPFX || currentMenu() == -MNU_PREFIX) {                   //JM close EEXPFX before the item runs; PFX closes it too
+        if(EEX_TOPFX_AUTO && item > 0 && indexOfItems[item].func == fnMultiplySI) {        //JM a prefix from this menu switches the display to UNIT
+          if(getSystemFlag(FLAG_TOPFX)) {
+            displayFormat = DF_UN;
+            if(indexOfItems[item].param > 200) {   //JM a binary prefix (param over 200) also sets the 1024 grouping
+              setSystemFlag(FLAG_2TO10);
+            }
+            fnRefreshState();
           }
-          fnRefreshState();
         }
-        popSoftmenu();
+        if(currentMenu() == -MNU_EEXPFX) {
+          popSoftmenu();
+        }
       }
 #endif // OPTION_EEX_PREFIX
 

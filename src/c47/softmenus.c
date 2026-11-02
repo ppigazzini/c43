@@ -1020,16 +1020,11 @@ TO_QSPI const int16_t menu_HOME[]        = { ITM_op_j,                      ITM_
 /*HOME MENU IS NOT USED ANYMORE*/
 /*INSTEAD THIS IS USED TO POPULATE THE HOME DYNAMIC MENU (USER MENU)*/
 
-TO_QSPI const int16_t menu_PREFIX[]      = { ITM_SI_k,                      ITM_SI_M,                   ITM_SI_G,                 ITM_SI_T,              ITM_SI_P,                    ITM_DSPCYCLE,
-                                             ITM_SI_Ki,                     ITM_SI_Mi,                  ITM_SI_Gi,                ITM_SI_Ti,             ITM_SI_Pi,                   ITM_DSP,
-                                             ITM_SI_m,                      ITM_SI_u,                   ITM_SI_n,                 ITM_SI_p,              ITM_SI_f,                    ITM_2TO10             };            //JM HOME
+TO_QSPI const int16_t menu_PREFIX[]      = { ITM_SI_k,                      ITM_SI_M,                   ITM_SI_G,                 ITM_SI_T,              ITM_SI_P,                    ITM_TOPFX,
+                                             ITM_SI_Ki,                     ITM_SI_Mi,                  ITM_SI_Gi,                ITM_SI_Ti,             ITM_SI_Pi,                   ITM_2TO10,
+                                             ITM_SI_m,                      ITM_SI_u,                   ITM_SI_n,                 ITM_SI_p,              ITM_DSPCYCLE,                ITM_DSP               };            //JM HOME
 
-#if (CALCMODEL == USER_R47)
-  #define EEXPFXF6 ITM_NULL
-#else
-  #define EEXPFXF6 -MNU_PREFIX
-#endif // (CALCMODEL == USER_R47)
-TO_QSPI const int16_t menu_EEXPFX[]      = { ITM_SI_k,                      ITM_SI_M,                   ITM_SI_G,                 ITM_SI_T,              ITM_SI_P,                    EEXPFXF6,                           //JM EEX SI
+TO_QSPI const int16_t menu_EEXPFX[]      = { ITM_SI_k,                      ITM_SI_M,                   ITM_SI_G,                 ITM_SI_T,              ITM_SI_P,                    -MNU_PREFIX,                          //JM EEX SI
                                              ITM_SI_Ki,                     ITM_SI_Mi,                  ITM_SI_Gi,                ITM_SI_Ti,             ITM_SI_da,                   ITM_SI_h,
                                              ITM_SI_m,                      ITM_SI_u,                   ITM_SI_n,                 ITM_SI_p,              ITM_SI_d,                    ITM_SI_c              };
 
