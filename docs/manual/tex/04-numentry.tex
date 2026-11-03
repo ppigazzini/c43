@@ -173,8 +173,8 @@ A program sets the mode with the setter \cmd{DRM}, which takes its number, 0 to 
 as in Table~\ref{tab:rmode}, from $X$ and refuses any other value with
 \msg{Out of range}, and \cmd{DRM\#} returns it. The mode keys of
 \mmenu{DRMODE} and \mmenu{RMODE} cannot be recorded in a program, so a
-program uses \cmd{DRM} and \cmd{RM}. \gmenu{INFO} has \cmd{DRM\#} and \cmd{DRM}
-as well, and the setting is saved with the calculator's state.
+program uses \cmd{DRM} and \cmd{RM}. The fourth page of \gmenu{INFO} has
+\mcmd{DRM\#} (\key{F5}) and \mcmd{DRM} (\fkey{} \key{F5}) as well, and the setting is saved with the calculator's state.
 
 \subsection{Showing all the digits: \cmd{SHOW}}\label{sec:show}
 
@@ -348,7 +348,7 @@ The conversion verbs are summarised in Table~\ref{tab:time-conv}.
 \gcmd{.ms}      & alpha shortcut & In NIM, parses the input as HMS and stores as a time tag. \\
 \cmds{H.MS{\rightarrow}T}{H.MS\rightarrow\TT} & catalog & Converts an HMS-encoded real to a time tag. \\
 \cmd{.ms}       & on a closed real & \emph{Decimal hour} {\to} time tag. So \texttt{8.5} \cmd{.ms} gives \texttt{8:30:00} (eight and a half hours). \\
-\cmd{.ms$^{-1}$} & in \menu{CLK} menu & The inverse: converts an HMS-encoded number to decimal hours. \\
+\cmd{.ms$^{-1}$} & in \gmenu{CLK} menu & The inverse: converts an HMS-encoded number to decimal hours. \\
 \gcmd{.d} & on a time tag & Strips the tag and returns the decimal-hour value. \\
 \cmd{HR{\rightarrow}HMS} & \lmenu{Misc:} & legacy HP-41 form, decimal {\to} HMS-encoded. \\
 \cmd{HMS{\rightarrow}HR} & \lmenu{Misc:} & legacy HP-41 form, HMS-encoded {\to} decimal. \\

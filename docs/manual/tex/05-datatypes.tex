@@ -105,7 +105,7 @@ program can save a mode, change it, and put it back.
 
 \begin{table}[ht]
 \centering
-\caption{The seven rounding modes, offered by \menu{RMODE} for the arithmetic and by \menu{DRMODE} for the display.}
+\caption{The seven rounding modes, offered by \mmenu{RMODE} for the arithmetic and by \mmenu{DRMODE} for the display.}
 \label{tab:rmode}
 \small
 \begin{tabularx}{\textwidth}{@{}llX@{}}
@@ -247,10 +247,10 @@ in the upper line, and base 10 below it as a sanity check. Press
 
 Matrices and vectors are stored in named variables (e.g.\ \vr{Mat\_X})
 or directly on the stack. The \fmenu{MATX} menu contains creation,
-editing (\cmd{M.EDIT}), inversion ($[M]^{-1}$),
+editing (\mcmd{EDIT}), inversion ($[M]^{-1}$),
 LU/QR decomposition (\mcmd{M.LU}, \mcmd{M.QR}), determinant, eigenvalues
 (\mcmd{EIGVAL}, \mcmd{EIGVEC}), simultaneous-equation solver
-(\cmd{SIM\_EQ}), and the dot/cross products. 3D vectors carry an
+(\mcmd{SIM EQ}), and the dot/cross products. 3D vectors carry an
 optional rectangular/cylindrical/spherical tag (\cmd{{\rightarrow}CYL},
 \cmd{{\rightarrow}SPH}); see \autoref{ch:matrix} for a full treatment.
 
@@ -258,8 +258,8 @@ Strings are first-class stack objects (\mcmd{TYPE} returns 5). They
 are created from alpha input or from numbers via \cmd{x{\rightarrow}\alpha};
 \cmd{\alpha{\rightarrow}x} parses a string back to a number when possible.
 String operations (concatenation with \cmd{STO+}, length with
-\cmd{{\alpha}LENG}, search with \cmd{{\alpha}POS}, slice with
-\cmd{{\alpha}SL}/\cmd{{\alpha}SR}) are in the \mmenu{\alpha.FN} menu.
+\mcmd{{\alpha}LENG}, search with \mcmd{{\alpha}POS}, slice with
+\mcmd{{\alpha}SL}/\mcmd{{\alpha}SR}) are in the \mmenu{\alpha.FN} menu.
 
 \section{A vector is also a polynomial}\label{sec:poly-vector}
 
@@ -343,8 +343,8 @@ is integer; on a long integer + real returns real; on two reals
 returns real; on two complex returns complex; on real + complex
 promotes; on two matrices does element-wise addition.
 \item \pcmd{\sqrtX} on a non-negative real returns real; on a
-negative real returns either NaN (if \cbflag[c]{CPXRES} is clear) or a
-complex (if \cbflag[s]{CPXRES} is set).
+negative real returns either NaN (if \cbflag[c]{CPXRES} is \clear) or a
+complex (if \cbflag[s]{CPXRES} is \set).
 \item \fcmd{SIN} on a real applies the ADM tag; on a complex returns a
 complex; on a date or string raises error~24,
 \msg{Invalid input data type for this operation}.

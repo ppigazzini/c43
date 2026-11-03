@@ -23,7 +23,7 @@ $4.338\,\measuredangle\,0.737\,\mathrm{rad}$.
 There are at least four routes to the same answer. They are all
 equivalent: the choice is a matter of personal style.
 
-\section{Method 1: via the mode settings in the \menu{TRG} and \menu{CPX} menus}
+\section{Method 1: via the mode settings in the \gmenu{TRG} and \gmenu{CPX} menus}
 
 Set the calculator mode to match the format of the number you are
 about to enter, then assemble with \fcmd{COMPLEX}.
@@ -47,7 +47,7 @@ You will end up with a polar-radian display because the third operand
 was polar-radian. To re-cast the result, use \mcmd{{\toAngle}DEG}
 (or \cmd{{\rightarrow}RECT}).
 
-\section{Method 2: via the \menu{TRG} menu}
+\section{Method 2: via the \gmenu{TRG} menu}
 
 \gmenu{TRG} provides the conversion verbs without leaving the
 calculator's current mode. Particularly useful with mixed-format input:
@@ -96,7 +96,7 @@ keys and softkey labels are drawn.
 \end{enumerate}
 \end{keyseq}
 
-\section{Method 4: a custom \cmd{MyMenu}}
+\section{Method 4: a custom \mmenu{MyMenu}}
 
 The most pragmatic answer: pin the six functions you actually use to
 \mmenu{MyMenu} once and never hunt them again.
@@ -104,7 +104,7 @@ The most pragmatic answer: pin the six functions you actually use to
 \begin{keyseq}
 \begin{enumerate}[leftmargin=*,nosep]
 \item Make sure \mmenu{MyMenu} is open (\pcmd{EXIT} repeatedly, or
-long-press \gkey{} if \cbflag[s]{KEY.LP} is set).
+long-press \gkey{} if \cbflag[s]{KEY.LP} is \set).
 \item \gcmd{ASN}, navigate to or spell each of \cmd{DEG}, \cmd{RAD},
 \cmd{RECT}, \cmd{POLAR}, \pi, \cmd{COMPLEX}, and assign each to one
 of \key{F1}--\key{F6}.
@@ -130,7 +130,7 @@ Once the value is on the stack, the \gmenu{CPX} menu provides:
 \cmd{Re{\swap}Im} & swap real and imaginary parts \\
 \cmd{{\rightarrow}RECT}, \cmd{{\rightarrow}POLAR} & switch display format \\
 \cmds{C{\rightarrow}R}{\CC{\rightarrow}\RR}    & strip imaginary part if zero \\
-\cmd{Re$=$0?}, \cmd{Im$=$0?}, \cmd{Re$\neq$0?}, \cmd{Im$\neq$0?} & component tests (in \menu{TEST} menu) \\
+\cmd{Re$=$0?}, \cmd{Im$=$0?}, \cmd{Re$\neq$0?}, \cmd{Im$\neq$0?} & component tests (in \mmenu{TEST} menu) \\
 \bottomrule
 \end{tabularx}
 
@@ -201,7 +201,7 @@ see \autoref{ch:programming}.)}}
 
 \begin{quote}
 \keysIn{0.5 \fcmd{\ii} 0.75 \pcmd{ENTER}}\quad ; rectangular \\
-\keysIn{\pcmd{ENTER} \cmd{{\rightarrow}POLAR} \mcmd{{\toAngle}DEG}}\quad ; polar-deg copy on top \\
+\keysIn{\pcmd{ENTER} \mcmd{{\rightarrow}P} \mcmd{{\toAngle}DEG}}\quad ; polar-deg copy on top \\
 \keysIn{\pcmd{ENTER} \mcmd{{\toAngle}RAD}}\quad ; polar-rad copy on top
 \end{quote}
 

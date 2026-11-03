@@ -97,7 +97,7 @@ The best way to work in RPN is to
 \emph{work outwards from the innermost group}. You have to read the
 formula and decide where to start, which an algebraic machine does not
 require. Key it in the obvious left-to-right order instead
-(\keysIn{5 1 .2 350 661.5 \pcmd{÷} 2 \pcmd{yˣ} \pcmd{×} \pcmd{+}\,\dots}), and it still works,
+(\keysIn{5 1 .2 350 661.5 \pcmd{÷} 2 \pcmd{yˣ} \pcmd{\times} \pcmd{+}\,\dots}), and it still works,
 but it needs five numbers simultaneously on the stack. It therefore needs the eight-level stack
 which the R47 by default has and would not fit a classical four-level
 HP. When you work from the inside, the above example requires only three.
@@ -113,7 +113,7 @@ unless you have the deeper stack, which removes that too
 The R47 maintains a small stack of recent values, default size 8 (or
 4 on classical settings). \emph{Push} a value onto the stack with
 \pcmd{ENTER}; \emph{pop} two values and push the result with any
-binary operator (\pcmd{+}, \pcmd{-}, \pcmd{×}, \pcmd{÷},
+binary operator (\pcmd{+}, \pcmd{-}, \pcmd{\times}, \pcmd{÷},
 \pcmd{yˣ}). Unary operators (\pcmd{1/x}, \pcmd{\sqrtX},
 \fcmd{SIN}, \pcmd{LN}) consume one and produce one.
 
@@ -250,7 +250,7 @@ on this machine with \rbcmd[s]{SSIZE8}, part of the stack.
 
 \noindent \pcmd{ENTER} at step 03 follows a \pcmd{RCL}, not a typed
 number, so it is outside NIM, and outside NIM \pcmd{ENTER} always
-duplicates \X\ into \Y, whether or not \cbflag[?]{eRPN} is set
+duplicates \X\ into \Y, whether \cbflag[?]{eRPN} is \set\ or \clear\
 (\autoref{sec:erpn}). That is what makes the copy in the \Y\ column
 appear here when it did not in \autoref{sec:first-calc}.
 
@@ -447,11 +447,11 @@ status indicator position.
 \cmd{DROPx}                   & drop \X, lift remainder down                       & double-press \key{\leftarrow}, or \menuat{STK}{F1} \\
 \cmd{CLX}                     & replace \X\ with $0$                                 & \key{\leftarrow} (depending on \cbflag{{\leftarrow}DROP}) \\
 \cmd{CLSTK}                   & clear all stack registers                            & long-press \key{\leftarrow}, or \menuat{CLR}{F6} \\
-\fcmd{LASTx}                  & recall last value consumed in \X\ (register \LL)    & f-shifted or \menu{STK} \\
-\cmd{NDROP}, \cmd{NDUP}, \cmd{NSWAP} & generalised drop/duplicate/swap of $n$ items & \menu{MULTSTK} menu \\
-\cmd{3DROP}, \cmd{3DUP}, \cmd{3SWAP}, \cmd{4SWAP} & shortcuts for triplet/quadruplet operations & \menu{MULTSTK} menu \\
-\mcmd{x\swap}, \mcmd{y\swap}, \mcmd{z\swap}, \mcmd{t\swap}\,\textit{var} & swap the named stack register with any of the others or with a stored variable & soft menu in \menu{STK} \\
-\mcmd{Re{\swap}Im}     & swap the real and imaginary parts of a complex \X\ & \menu{CPX} menu \\
+\fcmd{LASTx}                  & recall last value consumed in \X\ (register \LL)    & f-shifted or \gmenu{STK} \\
+\cmd{NDROP}, \cmd{NDUP}, \cmd{NSWAP} & generalised drop/duplicate/swap of $n$ items & \mmenu{MULTSTK} menu \\
+\cmd{3DROP}, \cmd{3DUP}, \cmd{3SWAP}, \cmd{4SWAP} & shortcuts for triplet/quadruplet operations & \mmenu{MULTSTK} menu \\
+\mcmd{x\swap}, \mcmd{y\swap}, \mcmd{z\swap}, \mcmd{t\swap}\,\textit{var} & swap the named stack register with any of the others or with a stored variable & soft menu in \gmenu{STK} \\
+\mcmd{Re{\swap}Im}     & swap the real and imaginary parts of a complex \X\ & \gmenu{CPX} menu \\
 \mcmd{R{\swap}R}    & swap rows in the indexed matrix                    & matrix menu \\
 \mcmd{{\swap}} (shuffle) & permute four stack registers per the given pattern: \cmdmenu{{\swap}}\,{tzyx} reverses them top-to-bottom & soft menu \\
 \bottomrule
@@ -491,8 +491,8 @@ It is sometimes useful to put a value directly into a specific stack
 register. Press \pcmd{STO}, navigate to one of \texttt{X, Y, Z, T}
 (or, on the 8-stack, also \texttt{A, B, C, D}) in the soft menu, and
 the value of \X\ is written into the chosen slot. The
-\mmenu{MULTSTK} menu, at \mmenuatg{STK}{F6}, collects further verbs: \cmd{NSWAP}, \cmd{NDUP},
-\cmd{NDROP} and so on.
+\mmenu{MULTSTK} menu, at \mmenuatg{STK}{F6}, collects further verbs: \mcmd{nSWAP}, \mcmd{nDUP},
+\mcmd{nDROP} and so on.
 
 To browse the entire register file (stack, lettered, and numbered),
 press \gcmd{REGS}. Inside \cmd{REGS}, \key{.}
