@@ -86,7 +86,7 @@ some highlights:
 \texttt{atan}, \texttt{atan2}               & \cmd{ARCTAN}, \cmd{ATAN2} & \texttt{atan2(y:x)} \\
 \texttt{sinh}, \texttt{cosh}, \texttt{tanh} & \cmd{sinh} \dots & lower-case \\
 \texttt{asinh}, \texttt{arsinh}             & \cmd{arsinh} & inverse hyperbolic sine \\
-\texttt{exp}, \texttt{EXP}                  & \cmd{$\mathrm{e}^x$} & \\
+\texttt{exp}, \texttt{EXP}                  & \cmd{ⅇˣ} & \\
 \texttt{ln}, \texttt{LN}                    & \cmd{LN}    & natural log \\
 \texttt{log}, \texttt{lg}, \texttt{log10}, \texttt{LOG$_{10}$} & \cmd{LOG} & common log \\
 \texttt{lb}, \texttt{LB}, \texttt{log2}     & \cmd{LB}    & binary log \\
@@ -98,8 +98,8 @@ some highlights:
 \texttt{$\sqrt[3]{}$}                       & \cmd{$\sqrt[3]{x}$} & \\
 \texttt{$\Gamma$}                           & \cmd{$\Gamma$(x)} & \\
 \texttt{$\zeta$}                            & \cmd{{\zeta}(x)} & \\
-\texttt{W}$_p$, \texttt{W}$^{-1}$           & \cmd{W$_p$}, \cmd{W$^{-1}$} & Lambert W and its inverse \\
-\texttt{gd}, \texttt{gd}$^{-1}$             & \cmd{g$_d$}, \cmd{g\_d$^{-1}$} & Gudermannian and inverse \\
+\texttt{W}$_p$, \texttt{W}$^{-1}$           & \cmd{W⒫}, \cmd{W$^{-1}$} & Lambert W and its inverse \\
+\texttt{gd}, \texttt{gd}$^{-1}$             & \cmd{g⒟}, \cmd{g\_d$^{-1}$} & Gudermannian and inverse \\
 \bottomrule
 \end{tabular}
 
@@ -307,7 +307,7 @@ second root:
 \medskip\noindent\textbf{Integrate between the roots.}
 \keysIn{\gmenu{ADV} \mcmd{∫f\,d} \fcmd{\alpha} FUNC \pcmd{ENTER}\quad
 \pcmd{RCL} 00 \mkey{x}\quad \pcmd{RCL} 01 \mkey{x}\quad \mkey{x}
-\mcmd{∫\textsubscript{y}\textsuperscript{x}}\quad \pcmd{STO} 02}
+\mcmd{∫⧰}\quad \pcmd{STO} 02}
 gives \screenRes{6.928\,203\,230\,275\,509\,17}. The integral runs
 from the first root in Y to the second in X, from right to left. The
 curve lies below the $x$-axis between its roots, so the signed area,
@@ -340,7 +340,7 @@ program; the variable menu pops up; press the variable softkey
 \emph{twice} to commit it as the integration variable, which opens
 the limits menu (\vr{{\downarrow}Lim}, \vr{{\uparrow}Lim},
 \vr{ACC}); enter the limits, then press
-\cmd{∫\textsubscript{y}\textsuperscript{x}} to evaluate.
+\cmd{∫⧰} to evaluate.
 \end{itemize}
 
 \section{Finding complex roots}
@@ -354,31 +354,31 @@ locate complex roots: bias it by entering low and high
 \emph{complex} estimates, which it takes from Y and X.
 
 \medskip\noindent A complex guess can only be given to
-\cmd{cpxSlv$^x_y$}, which reads the pair straight off the stack.
+\cmd{cpxSlv⧰}, which reads the pair straight off the stack.
 Plain \cmd{cpxSlv} takes its estimates through \vr{{\downarrow}EST}
 and \vr{{\uparrow}EST}, and those two hold real numbers only, so a
 complex guess cannot reach it.
 
 \paragraph{Find the real and complex roots of $x^5 - x + 1$.}
 Enter the equation and open \mmenu{f Solve} (\mmenuat{EQN}{F6}). The
-solvers sit one level down, under \mmenu{ToolS}: \cmd{cpxSlv$^x_y$}
+solvers sit one level down, under \mmenu{ToolS}: \cmd{cpxSlv⧰}
 takes the two estimates from Y and X, \cmd{cpxSlv} works from the
 display alone.
 
 \begin{example}
 \noindent For the real root, enter the estimate pair $-1.35$ and
-$-1.05$, then \mcmd{cpxSlv$^x_y$}:
-\keysIn{1.35 \pcmd{CHS} \pcmd{ENTER} 1.05 \pcmd{CHS} \mcmd{cpxSlv$^x_y$}}
+$-1.05$, then \mcmd{cpxSlv⧰}:
+\keysIn{1.35 \pcmd{CHS} \pcmd{ENTER} 1.05 \pcmd{CHS} \mcmd{cpxSlv⧰}}
 gives \screenRes{x = -1.167\,303\,978\,261\,418\,684}.
 
 \medskip\noindent For the complex roots, restart with positive
 estimates around the suspected root, $1$ and $2$:
-\keysIn{1 \pcmd{ENTER} 2 \mcmd{cpxSlv$^x_y$}} gives
+\keysIn{1 \pcmd{ENTER} 2 \mcmd{cpxSlv⧰}} gives
 \screenRes{x = (conjugates) 0.764\,9-0.352\,5\ii} with result code
 200, the root in X and its conjugate $0.7649 + 0.3525\,i$ in Y. Try
 $-0.2 + 1\,i$ and $-0.1 + 1.5\,i$ to find the last pair:
 \keysIn{0.2 \pcmd{CHS} \fcmd{\ii} 1 \pcmd{ENTER} 0.1 \pcmd{CHS} \fcmd{\ii} 1.5
-\mcmd{cpxSlv$^x_y$}} gives \screenRes{x = (conjugates) -0.181\,2-1.084\ii},
+\mcmd{cpxSlv⧰}} gives \screenRes{x = (conjugates) -0.181\,2-1.084\ii},
 and its conjugate $-0.1812 + 1.0840\,i$ in Y.
 \end{example}
 

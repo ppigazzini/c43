@@ -318,16 +318,16 @@ Annualised return?
 
 \gmenu{FIN} has its own copy of \mcmd{{\Sigma}+} (\key{F1}),
 \mcmd{{\Sigma}-} and \mcmd{CL{\Sigma}}, and the functions below work on
-the $x$ values entered with them. \mcmd{$\bar{x}_1$}\mviaf{\gmenu{FIN}}{F4}
-returns the mean of $x$ in \X, without the $\bar{y}$ that \cmd{$\bar{x}$}
+the $x$ values entered with them. \mcmd{x̅₁}\mviaf{\gmenu{FIN}}{F4}
+returns the mean of $x$ in \X, without the $\bar{y}$ that \cmd{x̅}
 adds in \Y. The g row takes a value $x$ from \X:
 
 \begin{itemize}[nosep]
 \item \mcmd{\%{\Sigma}}\mviag{\gmenu{FIN}}{F2} returns $100\,x/\sum x$,
 the share of $x$ in the total.
-\item \mcmd{{\Delta}\%$\bar{x}_1$}\mviag{\gmenu{FIN}}{F4} returns
+\item \mcmd{{\Delta}\%x̅₁}\mviag{\gmenu{FIN}}{F4} returns
 $100\,(x-\bar{x})/\bar{x}$, the deviation of $x$ from the mean in percent.
-\item \mcmd{\%{\Sigma},{\Delta}\%$\bar{x}_1$}\mviag{\gmenu{FIN}}{F3}
+\item \mcmd{\%{\Sigma},{\Delta}\%x̅₁}\mviag{\gmenu{FIN}}{F3}
 returns both: \%$\Sigma$ in \Y, $\Delta$\%$\bar{x}$ in \X.
 \end{itemize}
 
@@ -336,7 +336,7 @@ returns both: \%$\Sigma$ in \Y, $\Delta$\%$\bar{x}$ in \X.
 \begin{example}
 \noindent\keysIn{\gmenu{FIN} 120 \mcmd{{\Sigma}+} 150 \mcmd{{\Sigma}+} 180 \mcmd{{\Sigma}+} 150 \mcmd{{\Sigma}+}}\\
 \keysIn{180 \mcmd{\%{\Sigma}}}\quad gives \screenRes{30}, the third quarter's share in percent.\\
-\keysIn{180 \mcmd{{\Delta}\%$\bar{x}_1$}}\quad gives \screenRes{20}, 20\,\% above the mean of 150.
+\keysIn{180 \mcmd{{\Delta}\%x̅₁}}\quad gives \screenRes{20}, 20\,\% above the mean of 150.
 \end{example}
 
 \section{Multiple-solution problems and solver bias}

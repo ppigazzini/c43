@@ -37,15 +37,15 @@ the range $(-\pi, \pi]$ and is tagged in the current ADM.
 \cmd{LN}    & natural log, $\ln x$ \\
 \cmd{LOG}   & common log, $\log_{10} x$ \\
 \cmd{LB}    & binary log, $\log_2 x$ \\
-\cmd{LOG$_x$y} & log of $X$ to base $Y$ \\
+\cmd{LOG⒳y} & log of $X$ to base $Y$ \\
 \cmd{LN(1+x)} & accurate $\ln(1+x)$ for small $x$ \\
-\cmd{$\mathrm{e}^x$} & exponential \\
-\cmd{$10^x$} & power of 10 \\
-\cmd{$2^x$}  & power of 2 \\
+\cmd{ⅇˣ} & exponential \\
+\cmd{10ˣ} & power of 10 \\
+\cmd{2ˣ}  & power of 2 \\
 \cmd{ⅇˣ-1} & accurate $\mathrm{e}^x - 1$ for small $x$ (\mmenuatf{EXP}{F5}):\newline
   \keysIn{0.001 \mcmd{ⅇˣ-1}} gives \screenRes{0.001\,000\,500\,166\,708\,341\,7} \\
-\cmd{y$^x$}  & general power \\
-\cmd{$\sqrt{x}$}, \cmd{$x^2$}, \cmd{1/x} & on the primary keyboard \\
+\cmd{yˣ}  & general power \\
+\cmd{$\sqrt{x}$}, \cmd{x²}, \cmd{1/x} & on the primary keyboard \\
 \cmd{x³} & cube, $x^3$ (\mmenuat{EXP}{F1}): \keysIn{2 \mcmd{x³}} gives \screenRes{8} \\
 \cmd{√(1+x²)} & $\sqrt{1+x^2}$ in one step (\mmenuat{EXP}{F3}):\newline
   \keysIn{3 \mcmd{√(1+x²)}} gives \screenRes{3.162\,277\,660\,168\,379\,332\,0} \\
@@ -114,9 +114,9 @@ in this same order.
 \subsection{Triple-storage and stack operations}
 
 \begin{description}[leftmargin=1.5em,style=nextline]
-\item[\cmd{3STOV$_{90}$}, \cmd{3STOI$_{93}$}, \cmd{3STOZ$_{96}$}]
+\item[\cmd{3STOV₉₀}, \cmd{3STOI₉₃}, \cmd{3STOZ₉₆}]
 Store the triplet (Z, Y, X) into the V / I / Z triplet registers.
-\item[\cmd{3RCLV$_{90}$}, \cmd{3RCLI$_{93}$}, \cmd{3RCLZ$_{96}$}]
+\item[\cmd{3RCLV₉₀}, \cmd{3RCLI₉₃}, \cmd{3RCLZ₉₆}]
 Recall the triplets onto the stack.
 \item[\cmdi{3STO}{3STO\,nn}, \cmdi{3RCL}{3RCL\,nn}] (in the \mmenu{MULTSTK}
 sub-menu) generic versions that target any register $nn$\dots$nn{+}2$.
@@ -204,9 +204,9 @@ see \autoref{ch:programming}.)}}
 \begin{quote}
 \keysIn{2 \pcmd{ENTER} 1 \pcmd{ENTER} 3}\quad ; delta impedances onto stack ZYX \\
 \keysIn{\mcmd{{\Delta}{\rightarrow}Y}}\quad ; convert to equivalent star: [0.333, 0.5, 1] \\
-\keysIn{\mcmd{3STOZ$_{96}$}}\quad ; store as the impedance triplet \\
+\keysIn{\mcmd{3STOZ₉₆}}\quad ; store as the impedance triplet \\
 \keysIn{189 \pcmd{ENTER} 203 \pcmd{ENTER} 232}\quad ; star voltages onto stack ZYX \\
-\keysIn{\mcmd{3STOV$_{90}$}}\quad ; store as the voltage triplet \\
+\keysIn{\mcmd{3STOV₉₀}}\quad ; store as the voltage triplet \\
 \keysIn{\mcmd{I=V÷Z}}\quad ; phase-by-phase Ohm's law: $I = V/Z$
 \end{quote}
 \noindent The current triplet is $[567, 406, 232]\,\text{A}$;
@@ -250,7 +250,7 @@ quickly toggle the angular display and complex output format
 without leaving the ELEC menu.
 \item \cmd{$\parallel$} (parallel-impedance, $XY/(X{+}Y)$) accepts
 real or complex inputs, useful when paralleling two impedances.
-\item Matrix inversion is reachable as \cmd{$[M]^{-1}$} (same as
+\item Matrix inversion is reachable as \cmd{[M]$^{-1}$} (same as
 the keyboard \cmd{1/x} on a matrix).
 \end{itemize}
 
@@ -410,15 +410,15 @@ still run, but newer documentation favours the explicit
 
 \begin{itemize}[leftmargin=*,nosep]
 \item the gamma family: \cmd{$\Gamma$(x)} (gamma), \cmd{LN$\Gamma$}
-(log-gamma), \cmd{$\Gamma_{xy}$} (incomplete upper gamma),
-\cmd{$\gamma_{xy}$} (incomplete lower gamma), \cmd{I$\Gamma_p$}/%
-\cmd{I$\Gamma_q$} (regularised);
+(log-gamma), \cmd{Γ⒳⒴} (incomplete upper gamma),
+\cmd{γ⒳⒴} (incomplete lower gamma), \cmd{IΓ⒫}/%
+\cmd{IΓ⒬} (regularised);
 \item the beta family: \cmd{$\beta$(x,y)}, \cmd{LN$\beta$};
 \item the error function: \cmd{erf}, \cmd{erfc};
-\item Bessel functions: \cmd{J$_y$(x)}, \cmd{Y$_y$(x)};
+\item Bessel functions: \cmd{J⒴(x)}, \cmd{Y⒴(x)};
 \item Riemann's $\zeta$: \cmd{{\zeta}(x)};
-\item the Lambert $W$ function: \cmd{W$_p$} and inverse \cmd{W$^{-1}$};
-\item the Gudermannian and inverse: \cmd{g$_d$}, \cmd{g\_d$^{-1}$};
+\item the Lambert $W$ function: \cmd{W⒫} and inverse \cmd{W$^{-1}$};
+\item the Gudermannian and inverse: \cmd{g⒟}, \cmd{g\_d$^{-1}$};
 \item Jacobi elliptic functions: \cmd{sn(u,m)}, \cmd{cn(u,m)},
 \cmd{dn(u,m)}, the amplitude \cmd{am(u,m)} (inverse of $F(\phi,m)$);
 \item elliptic integrals: \cmd{K(m)}, \cmd{E(m)}, \cmd{F(ϕ,m)},
@@ -462,13 +462,13 @@ enforces, which are not always the ones the mathematics allows.
 \cmd{LN$\Gamma$} & $\mathbb{C}$ &
   Same exclusion; a real $x$ with $\Gamma(x)<0$ also needs \cbflag[s]{CPXRES},
   the result being complex \\
-\cmd{$\Gamma_{xy}$} & $x>0$, $y\ge 0$, real &
+\cmd{Γ⒳⒴} & $x>0$, $y\ge 0$, real &
   Incomplete upper gamma; \cbflag[s]{SPCRES} bypasses the check entirely \\
-\cmd{$\gamma_{xy}$} & $x>0$, $y\ge 0$, real &
+\cmd{γ⒳⒴} & $x>0$, $y\ge 0$, real &
   Incomplete lower gamma; likewise \\
-\cmd{I$\Gamma_p$} & $x>0$, $y\ge 0$, real &
+\cmd{IΓ⒫} & $x>0$, $y\ge 0$, real &
   Regularised $P(y,x)$; likewise \\
-\cmd{I$\Gamma_q$} & $x>0$, $y\ge 0$, real &
+\cmd{IΓ⒬} & $x>0$, $y\ge 0$, real &
   Regularised $Q(y,x)$; likewise \\
 \cmd{$\beta$(x,y)} & $\Re x>0$, $\Re y>0$ &
   Real or complex; an overflowing quotient of gammas raises an
@@ -477,24 +477,24 @@ enforces, which are not always the ones the mathematics allows.
   Not $\beta$'s domain: for real input $x$, $y$ and $x+y$ must each
   avoid $0,-1,-2,\ldots$, and a complex result then needs \cbflag[s]{CPXRES}.
   The complex path is unchecked \\
-\cmd{I$_{xyz}$} & $0\le x\le 1$, $y>0$, $z>0$, real &
+\cmd{I⒳⒴⒵} & $0\le x\le 1$, $y>0$, $z>0$, real &
   Regularised incomplete beta; complex input is rejected \\
 \cmd{{\zeta}(x)} & $\mathbb{C}$ &
   Pole at $x=1$; no domain check of its own \\
 \cmd{erf} & $\mathbb{R}$ & Unrestricted; complex input is rejected \\
 \cmd{erfc} & $\mathbb{R}$ & Unrestricted; complex input is rejected \\
-\cmd{J$_y$(x)} & $x\ge 0$, $y$ real &
+\cmd{J⒴(x)} & $x\ge 0$, $y$ real &
   A negative $x$ is accepted when $y$ is an integer, otherwise it needs
   \cbflag[s]{CPXRES} \\
-\cmd{Y$_y$(x)} & $x\ge 0$, $y$ real &
+\cmd{Y⒴(x)} & $x\ge 0$, $y$ real &
   A negative $x$ needs \cbflag[s]{CPXRES} \\
-\cmd{W$_p$} & $\mathbb{C}$; real $x\ge -1/\mathrm{e}$ &
+\cmd{W⒫} & $\mathbb{C}$; real $x\ge -1/\mathrm{e}$ &
   Principal branch; a real $x<-1/\mathrm{e}$ needs \cbflag[s]{CPXRES} \\
-\cmd{W$_m$} & $-1/\mathrm{e}\le x\le 0$, real &
+\cmd{W⒨} & $-1/\mathrm{e}\le x\le 0$, real &
   Lower branch; a non-zero imaginary part is rejected \\
 \cmd{W$^{-1}$} & $\mathbb{C}$ &
   Inverse of $x\,\mathrm{e}^{x}$; unrestricted \\
-\cmd{g$_d$} & $\mathbb{C}$ & $\pm\infty$ maps to $\pm\pi/2$ \\
+\cmd{g⒟} & $\mathbb{C}$ & $\pm\infty$ maps to $\pm\pi/2$ \\
 \cmd{g\_d$^{-1}$} & $\mathbb{C}$; real $|x|<\pi/2$ &
   A real argument outside the interval raises a domain error; the
   complex path is unchecked \\
@@ -541,19 +541,19 @@ sub-menus of \gmenu{X.FN}: implemented domain.}
 \cmd{am(u,m)} & \mmenu{Ellipt} & $u\in\mathbb{C}$, $m$ real &
   A real result is returned in the current angular mode \\
 \addlinespace
-\cmd{H$_n$} & \mmenu{Orthog} & $x$ real, integer $n\ge 0$ &
+\cmd{H⒩} & \mmenu{Orthog} & $x$ real, integer $n\ge 0$ &
   Probabilists' $\mathit{He}_n$, despite the plain label \\
-\cmd{H$_{nP}$} & \mmenu{Orthog} & $x$ real, integer $n\ge 0$ &
+\cmd{H⒩ⓟ} & \mmenu{Orthog} & $x$ real, integer $n\ge 0$ &
   Physicists' $H_n$ \\
-\cmd{L$_m$} & \mmenu{Orthog} & $x$ real, integer $m\ge 0$ &
+\cmd{L⒨} & \mmenu{Orthog} & $x$ real, integer $m\ge 0$ &
   Laguerre, the $\alpha=0$ case of the next row \\
 \cmd{L\_(m{\alpha})} & \mmenu{Orthog} & $x$ real, integer $m\ge 0$,
   $\alpha>-1$ & Generalised Laguerre $L_m^{(\alpha)}$, with $\alpha$
   taken from $Z$ \\
-\cmd{P$_n$} & \mmenu{Orthog} & $x$ real, integer $n\ge 0$ & Legendre \\
-\cmd{T$_n$} & \mmenu{Orthog} & $x$ real, integer $n\ge 0$ &
+\cmd{P⒩} & \mmenu{Orthog} & $x$ real, integer $n\ge 0$ & Legendre \\
+\cmd{T⒩} & \mmenu{Orthog} & $x$ real, integer $n\ge 0$ &
   Chebyshev of the first kind \\
-\cmd{U$_n$} & \mmenu{Orthog} & $x$ real, integer $n\ge 0$ &
+\cmd{U⒩} & \mmenu{Orthog} & $x$ real, integer $n\ge 0$ &
   Chebyshev of the second kind \\
 \bottomrule
 \end{longtable}}
@@ -590,7 +590,7 @@ calculator: that gives \screenRes{0.690\,934\,850\,866\,438\,761\,3}, because th
 \noindent A useful mnemonic when comparing to the literature:
 $\,m = k^2 = e^2 = 1 - (b/a)^2$ where $e$ is the ellipse's
 eccentricity and $a$, $b$ are its semi-axes. To pre-square,
-type \cmd{$x^2$} between the literature's $k$ value and the
+type \cmd{x²} between the literature's $k$ value and the
 elliptic function call.
 
 \paragraph{Perimeter of an ellipse.} An ellipse with $a = 5$, $b = 1$
@@ -772,10 +772,10 @@ program containing one \cmd{MVAR} statement, and call \cmd{SOLVE}. The
 \enquote{out of domain}, \enquote{constant function}, \enquote{no root}
 (Table~\ref{tab:solver}).
 
-\item[\cmd{cpxSlv} / \cmd{cpxSlv$^x_y$}] Complex root finder, with
+\item[\cmd{cpxSlv} / \cmd{cpxSlv⧰}] Complex root finder, with
 result code 200 indicating that the conjugate root has been confirmed.
 
-\item[\cmd{realSlv} / \cmd{realSlv$^x_y$}] Real root finder for
+\item[\cmd{realSlv} / \cmd{realSlv⧰}] Real root finder for
 use inside programs.
 
 \item[\cmd{∫f\,d}] Numerical integrator using the limits
@@ -860,8 +860,8 @@ For $z = 1$, $W(1) \approx 0.567$ (called Omega's constant).
 
 \begin{example}
 \noindent
-\keysIn{1 \mcmd{W$_p$}}\quad gives \screenRes{0.567\,143\,290\,409\,783\,873\,0}
-on the principal branch. \mcmd{W$_p$} is \fkey{F2} on the second page of
+\keysIn{1 \mcmd{W⒫}}\quad gives \screenRes{0.567\,143\,290\,409\,783\,873\,0}
+on the principal branch. \mcmd{W⒫} is \fkey{F2} on the second page of
 \gmenu{X.FN} (\key{\uparrow} once).
 
 \noindent
@@ -871,8 +871,8 @@ Verify: \keysIn{\pcmd{ENTER} \pcmd{ENTER} \fcmd{ⅇˣ} \pcmd{\times}} gives
 
 \section{Bessel functions}
 
-\cmd{J$_y$(x)} computes the Bessel function of the first kind for
-order $\nu$ in $Y$ and argument $x$ in $X$. \cmd{Y$_y$(x)} computes
+\cmd{J⒴(x)} computes the Bessel function of the first kind for
+order $\nu$ in $Y$ and argument $x$ in $X$. \cmd{Y⒴(x)} computes
 the second kind. Integer orders are exact in the sense that the
 calculator uses appropriate stable recurrences; non-integer orders
 fall back to series expansions and may be slower.

@@ -14,7 +14,7 @@ lists every one with extended descriptions.
 \toprule
 \textbf{Flag} & \textbf{Default} & \textbf{Effect when SET} \\
 \midrule
-\flag{1024$^n$}     & CLR & UNIT-mode prefixes are binary (Ki, Mi, ...) instead of decimal SI. \\
+\flag{1024⒏}     & CLR & UNIT-mode prefixes are binary (Ki, Mi, ...) instead of decimal SI. \\
 \flag{ENGOVR}       & CLR & ALL/FIX/SIG overflow uses ENG ($\geq10^{20}$) instead of SCI. \\
 \flag{TRL0}         & SET & ALL and SIG fill the line with zeros when a value has more digits than fit (clear: they are dropped). \\
 \flag{LEAD.0}       & CLR & Show leading zeros in shortint bases 2/4/8/16. \\
@@ -51,8 +51,8 @@ lists every one with extended descriptions.
 \flag{USER}        & CLR & USER-mode keymap active. \\
 \flag{ENDPMT}      & SET & TVM end-payments. \\
 \flag{GROW}        & CLR & Matrix-edit grows past edge instead of wrapping. \\
-\flag{DENFIX}      & CLR & Fraction denominator is fixed at \mcmd{DMX$_n$}. \\
-\flag{DENANY}      & CLR & Fraction denominator can be any integer up to \mcmd{DMX$_n$}. \\
+\flag{DENFIX}      & CLR & Fraction denominator is fixed at \scmd{DMX}. \\
+\flag{DENANY}      & CLR & Fraction denominator can be any integer up to \scmd{DMX}. \\
 \flag{FRACT}       & CLR & Rational fractions mode. \\
 \flag{IRFRAC}      & CLR & Irrational fractions mode (mutually exclusive with FRACT). \\
 \flag{PROPFR}      & SET & Proper (mixed) fractions; clear for improper. \\
@@ -62,9 +62,9 @@ lists every one with extended descriptions.
 \flag{OVERFL}      & CLR & Overflow flag (short-int arithmetic). \\
 \flag{CPXRES}      & SET & Complex results allowed from real inputs. \\
 \flag{SPCRES}      & SET & $\pm\infty$ and NaN propagate; do not raise errors. \\
-\flag{CONV$_{hp}$} & SET & Classic HP unit conversion keys ($\to$). \\
-\flag{CONV$_{us}$} & CLR & US unit preference (clear: UK). \\
-\flag{RP$_{hp}$}   & SET & Classic HP rect/polar ordering in $X,Y$. \\
+\flag{CONVⓗⓟ} & SET & Classic HP unit conversion keys ($\to$). \\
+\flag{CONVⓤⓢ} & CLR & US unit preference (clear: UK). \\
+\flag{RPⓗⓟ}   & SET & Classic HP rect/polar ordering in $X,Y$. \\
 \flag{HP12C}       & CLR & HP-12C standard precision (2 decimals). \\
 \flag{NUM.IN}      & CLR & Numeric entry mode is active. \\
 \flag{IRFR}        & CLR & Predicate: irrational fractions mode preferred. \\

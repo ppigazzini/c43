@@ -54,10 +54,10 @@ functional area.
 \textbf{Cmd} & \textbf{Effect} \\
 \midrule
 \cmd{$+$}, \cmd{-}, \cmd{$\times$}, \cmd{$\div$} & basic arithmetic \\
-\cmd{1/x}, \cmd{$x^2$}, \mcmd{$\sqrt{}$}, \cmd{$\sqrt[3]{}$}, \cmd{$\sqrt[x]{y}$} & root functions \\
-\cmd{y$^x$}, \cmd{$10^x$}, \cmd{$\mathrm{e}^x$}, \cmd{$\mathrm{e}^x-1$} & power and exp \\
+\cmd{1/x}, \cmd{x²}, \mcmd{$\sqrt{}$}, \cmd{$\sqrt[3]{}$}, \cmd{$\sqrt[x]{y}$} & root functions \\
+\cmd{yˣ}, \cmd{10ˣ}, \cmd{ⅇˣ}, \cmd{ⅇˣ-1} & power and exp \\
 \cmd{LN}, \cmd{LOG}, \cmd{LB}, \cmd{LN(1+x)} & logarithms \\
-\cmd{LOG$_x$y} & log base $X$ of $Y$ \\
+\cmd{LOG⒳y} & log base $X$ of $Y$ \\
 \cmd{IP}, \cmd{FP} & integer / fractional part \\
 \cmd{ceil}, \cmd{floor}, \cmd{ROUND}, \cmd{ROUNDI} & rounding \\
 \cmd{RSD}, \cmd{RDP} & round to $n$ significant digits / decimals \\
@@ -82,7 +82,7 @@ functional area.
 \cmd{arsinh}, \cmd{arcosh}, \cmd{artanh}      & inverse hyperbolic \\
 \cmd{sinc}, \cmd{sinc$\pi$}                    & sinc and normalised sinc \\
 \cmd{$\to$POLAR}, \cmd{$\to$RECT}             & polar / rect for 2-vector \\
-\cmd{$\to$POL$_{cx}$}, \cmd{$\to$RECT$_{cx}$} & polar / rect for complex \\
+\cmd{$\to$POL⒞⒳}, \cmd{$\to$RECT⒞⒳} & polar / rect for complex \\
 \cmd{$\to$CYL}, \cmd{$\to$SPH}                 & 3D vector tag \\
 \cmd{XDRG}, \cmd{$\Rightarrow$DEG}, \cmd{$\Rightarrow$RAD}, \cmd{$\Rightarrow$GRAD}, \cmd{$\Rightarrow$D.MS}, \cmd{$\Rightarrow$MUL$\pi$} & angular tagging \\
 \bottomrule
@@ -97,7 +97,7 @@ functional area.
 \cmdi{x"!}{x!}, \cmd{COMB}, \cmd{PERM} & factorial, combinations, permutations \\
 \cmd{$\Gamma$(x)}, \cmd{LN$\Gamma$}, \cmd{LN$\beta$}, \cmd{$\beta$(x,y)} & gamma / beta family \\
 \cmd{erf}, \cmd{erfc} & error function \\
-\cmd{J$_y$(x)}, \cmd{Y$_y$(x)} & Bessel: subscripted \emph{y} because the order is taken from $Y$, not for the usual $\nu$ \\
+\cmd{J⒴(x)}, \cmd{Y⒴(x)} & Bessel: subscripted \emph{y} because the order is taken from $Y$, not for the usual $\nu$ \\
 \cmd{$\zeta$(x)} & Riemann zeta (real arg) \\
 \cmd{W$^{-1}$}, \cmd{W} & Lambert $W$ \\
 \cmd{AGM} & arithmetic-geometric mean \\
@@ -122,7 +122,7 @@ functional area.
 \cmd{Re=0?}, \cmd{Re$\neq$0?}, \cmd{Im=0?}, \cmd{Im$\neq$0?} & predicates \\
 \cmd{$\to$RECT}, \cmd{$\to$POLAR} & change polar/rect tag \\
 \cmd{Re$\rightleftarrows$Im} & swap real and imaginary parts \\
-\cmd{$\mathbb{C}\to$\,$\bar{v}_2$}, \cmd{$\bar{v}_2\to\mathbb{C}$} & complex $\leftrightarrow$ 2-vector \\
+\cmd{ℂ→\,v̅₂}, \cmd{v̅₂→ℂ} & complex $\leftrightarrow$ 2-vector \\
 \bottomrule
 \end{tabularx}
 
@@ -136,7 +136,7 @@ functional area.
 \cmd{M.DIM}, \cmd{42DIM\#} & set / query dimensions \\
 \cmd{M.EDIT}, \cmd{M.EDITN} & open editor \\
 \cmd{INDEX} & set indexed matrix \\
-\cmd{$[M]^{-1}$}, \cmd{$[M]^\top$} & inverse, transpose \\
+\cmd{[M]$^{-1}$}, \cmd{[M]⊤} & inverse, transpose \\
 \cmd{M.LU}, \cmd{M.QR} & decompositions \\
 \cmd{EIGVAL}, \cmd{EIGVEC} & eigenvalues / vectors \\
 \cmd{SIM\_EQ} & solve $A x = b$ \\
@@ -144,9 +144,9 @@ functional area.
 \cmd{UNITV}, \cmdi{"|M"|}{|M|} & unit vector, determinant \\
 \cmd{ENORM}, \cmd{HNORM}, \cmd{RNORM} & matrix norms \\
 \cmd{M.CNCTR}, \cmd{M.GROW}, \cmd{M.WRAP} & matrix manipulation \\
-\cmd{zyx\,$\to$\,$\bar{v}_3$}, \cmd{$\bar{v}_3$\,$\to$\,zyx} & stack $\leftrightarrow$ 3-vector (\cmd{zyx$\leftrightarrow$\,$\bar{v}_3$} picks the direction) \\
-\cmd{tzyx\,$\to$\,$\bar{v}_4$}, \cmd{$\bar{v}_4$\,$\to$\,tzyx} & stack $\leftrightarrow$ 4-vector (\cmd{tzyx$\leftrightarrow$\,$\bar{v}_4$} picks the direction) \\
-\cmd{R$_{Xnn}$$\to$V}, \cmd{V$\to$R$_{nn}$}, \cmd{R$_{nn}$$\to$V} & registers $\leftrightarrow$ vector \\
+\cmd{zyx\,$\to$\,v̅₃}, \cmd{v̅₃\,$\to$\,zyx} & stack $\leftrightarrow$ 3-vector (\cmd{zyx$\leftrightarrow$\,v̅₃} picks the direction) \\
+\cmd{tzyx\,$\to$\,v̅₄}, \cmd{v̅₄\,$\to$\,tzyx} & stack $\leftrightarrow$ 4-vector (\cmd{tzyx$\leftrightarrow$\,v̅₄} picks the direction) \\
+\cmd{Rⓧ⒩⒩$\to$V}, \cmd{V$\to$R⒩⒩}, \cmd{R⒩⒩$\to$V} & registers $\leftrightarrow$ vector \\
 \cmd{SLVQ}, \cmd{SLVC}, \cmd{SLVP} & roots of a coefficient vector (\autoref{sec:poly-menu}) \\
 \cmd{V\,$\to$\,EQ} & coefficient vector $\to$ equation text \\
 \bottomrule
@@ -159,19 +159,19 @@ functional area.
 \textbf{Cmd} & \textbf{Effect} \\
 \midrule
 \cmd{$\Sigma+$}, \cmd{$\Sigma-$}, \cmd{n$\Sigma$}, \cmd{CL$\Sigma$} & accumulator add/remove/count/clear \\
-\cmd{$\bar{x}$}, \cmd{$\bar{x}_g$}, \cmd{$\bar{x}_h$}, \cmd{$\bar{x}_{\mathrm{rms}}$}, \cmd{$\bar{x}_w$} & means \\
-\cmd{$\sigma$}, \cmd{$\sigma_w$}, \cmd{s}, \cmd{s$_w$} & standard deviations \\
-\cmd{s$_m$}, \cmd{s$_{mw}$} & standard error of mean \\
+\cmd{x̅}, \cmd{x̅ⓖ}, \cmd{x̅ⓗ}, \cmd{x̅ⓡⓜⓢ}, \cmd{x̅⒲} & means \\
+\cmd{$\sigma$}, \cmd{σ⒲}, \cmd{s}, \cmd{s⒲} & standard deviations \\
+\cmd{s⒨}, \cmd{s⒨⒲} & standard error of mean \\
 \cmd{COV}, \cmd{CORR} & covariance, correlation \\
 \cmd{L.R.} & best-fit regression \\
 \cmd{LR:a0}, \cmd{LR:a1}, \cmd{LR:a2} & regression coefficients \\
-\cmd{ŷ}, \cmd{x\%$_{ile}$} & predict / percentile \\
+\cmd{ŷ}, \cmd{x\%ⓘⓛⓔ} & predict / percentile \\
 \cmd{BestF}, \cmd{AllF}, \cmd{ResetF}, \cmd{OrthoF}      & model selection (best fit, all fits, reset, orthogonal) \\
 \cmd{LinF}, \cmd{ExpF}, \cmd{LogF}, \cmd{PowerF} & linear, exponential, logarithmic, power \\
 \cmd{RootF}, \cmd{HypF}, \cmd{ParabF}                        & root, hyperbolic, parabolic \\
 \cmd{CauchF}, \cmd{GaussF}                                  & Cauchy, Gaussian \\
 \cmd{HISTOX}, \cmd{HISTOY}, \cmd{PLSTAT}, \cmd{ASSESS}    & plotting helpers \\
-\cmd{Norml$_p$}, \cmd{Norml◭}, \cmd{Norml◮}, \cmd{Norml$^{-1}$}   & normal PDF / CDF lower / CDF upper / inverse \\
+\cmd{Norml⒫}, \cmd{Norml◭}, \cmd{Norml◮}, \cmd{Norml$^{-1}$}   & normal PDF / CDF lower / CDF upper / inverse \\
 \cmd{$\chi^2$\_p(x)}, \cmd{$\chi^2$\_$\Phi$L(x)}, \cmd{$\chi^2$\_$\Phi$R(x)}, \cmd{(\(\chi^2\))$^{-1}$} & chi-squared family \\
 $\dots$ & 16 distributions in total, see \menu{DISTR} \\
 \bottomrule

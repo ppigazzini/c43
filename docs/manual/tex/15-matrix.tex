@@ -112,8 +112,8 @@ The unary verbs:
 \toprule
 \textbf{Cmd} & \textbf{Effect} \\
 \midrule
-\cmd{$[M]^{-1}$} & matrix inverse (on $X$) \\
-\cmd{$[M]^\top$} & transpose \\
+\cmd{[M]$^{-1}$} & matrix inverse (on $X$) \\
+\cmd{[M]⊤} & transpose \\
 \cmdi{"|M"|}{|M|} & determinant (synonym: \cmd{>DET<}) \\
 \cmd{ENORM}      & Euclidean / Frobenius norm (square root of the
                    element-square sum) \\
@@ -146,9 +146,9 @@ for the common vector operations:
 \cmd{DOT}    & dot product of two vectors \\
 \cmd{CROSS}  & cross product of two 3-vectors \\
 \cmd{UNITV}  & unit vector ($X / |X|$) \\
-\cmd{{\rightarrow}POL$_{cx}$} & 2D vector $\to$ polar pair \\
-\cmd{{\rightarrow}POL$_{hp}$} & HP-style polar conversion (with \cbflag[s]{RP$_{hp}$}) \\
-\cmd{{\rightarrow}RECT$_{cx}$} & polar pair $\to$ 2D vector \\
+\cmd{{\rightarrow}POL⒞⒳} & 2D vector $\to$ polar pair \\
+\cmd{{\rightarrow}POL⒣⒫} & HP-style polar conversion (with \cbflag[s]{RPⓗⓟ}) \\
+\cmd{{\rightarrow}RECT⒞⒳} & polar pair $\to$ 2D vector \\
 \cmd{{\rightarrow}CYL}, \cmd{{\rightarrow}SPH} & tag a 3-vector as cylindrical/spherical \\
 \cmd{{\rightarrow}RECT}    & convert tag to rectangular \\
 \bottomrule
@@ -192,21 +192,21 @@ treatment of the roots, \refan{0031} of the identification.
 \cmd{V\,{\rightarrow}\,{\Sigma}=0} & given a vector, find small integer
                multipliers that make the weighted sum vanish. The
                linear-dependency search of the same note \\
-\cmd{zyx$\leftrightarrow$\,$\bar{v}_3$} & exchange $Z, Y, X$ with a
+\cmd{zyx$\leftrightarrow$\,v̅₃} & exchange $Z, Y, X$ with a
                3-element vector, in whichever direction $X$ calls for \\
-\cmd{tzyx$\leftrightarrow$\,$\bar{v}_4$} & the same for $T, Z, Y, X$
+\cmd{tzyx$\leftrightarrow$\,v̅₄} & the same for $T, Z, Y, X$
                and a 4-element vector \\
 \midrule
-\cmd{zyx\,{\rightarrow}\,$\bar{v}_3$} & compose a 3-element vector from
+\cmd{zyx\,{\rightarrow}\,v̅₃} & compose a 3-element vector from
                $Z, Y, X$ \\
-\cmd{$\bar{v}_3$\,{\rightarrow}\,zyx} & decompose it back to $Z, Y, X$ \\
-\cmd{tzyx\,{\rightarrow}\,$\bar{v}_4$} & compose a 4-element vector from
+\cmd{v̅₃\,{\rightarrow}\,zyx} & decompose it back to $Z, Y, X$ \\
+\cmd{tzyx\,{\rightarrow}\,v̅₄} & compose a 4-element vector from
                $T, Z, Y, X$ \\
-\cmd{$\bar{v}_4$\,{\rightarrow}\,tzyx} & decompose it back to $T, Z, Y, X$ \\
-\cmd{R$_{Xnn}${\rightarrow}V} & build a vector of $n$ elements, $n$ taken
+\cmd{v̅₄\,{\rightarrow}\,tzyx} & decompose it back to $T, Z, Y, X$ \\
+\cmd{Rⓧ⒩⒩{\rightarrow}V} & build a vector of $n$ elements, $n$ taken
                from $X$, filled from the stack or from an ascending
                register range \\
-\cmd{V{\rightarrow}R$_{nn}$}  & copy the elements of the vector in $X$ out to
+\cmd{V{\rightarrow}R⒩⒩}  & copy the elements of the vector in $X$ out to
                an ascending register range \\
 \bottomrule
 \end{tabularx}
@@ -218,13 +218,13 @@ and for a long polynomial it is the only comfortable one. For a short
 one the g row is quicker, because the coefficients are usually typed
 anyway.
 
-\cmd{zyx\,{\rightarrow}\,$\bar{v}_3$} packs $Z, Y, X$ into a $1\times3$ vector
+\cmd{zyx\,{\rightarrow}\,v̅₃} packs $Z, Y, X$ into a $1\times3$ vector
 in the order the stack is displayed, so a quadratic keyed as $a$,
 $b$, $c$ becomes $[\,a,\ b,\ c\,]$, already highest power first.
-\cmd{tzyx\,{\rightarrow}\,$\bar{v}_4$} does the same for four registers and a
+\cmd{tzyx\,{\rightarrow}\,v̅₄} does the same for four registers and a
 cubic. Both have an inverse on the next softkey, and the unshifted
-\cmd{zyx$\leftrightarrow$\,$\bar{v}_3$} and
-\cmd{tzyx$\leftrightarrow$\,$\bar{v}_4$} pick the direction from what
+\cmd{zyx$\leftrightarrow$\,v̅₃} and
+\cmd{tzyx$\leftrightarrow$\,v̅₄} pick the direction from what
 is in $X$: a vector there unpacks, anything else packs.
 
 \begin{note}
@@ -234,13 +234,13 @@ angle tags. Plain untagged coefficients are packed in stack order and
 nothing else happens to them.
 \end{note}
 
-Beyond four coefficients the stack runs out. \cmd{R$_{Xnn}${\rightarrow}V}
+Beyond four coefficients the stack runs out. \cmd{Rⓧ⒩⒩{\rightarrow}V}
 takes the element count from $X$ and then prompts for where to read
 from: answer with $Y$ and it fills from the stack registers above the
 count, which reaches degree six, answer with a numbered register and
 it fills from R00--R99 instead, which reaches any degree
 \cmd{SLVP} can solve. It recalls rather than moves: the
-source values are still there afterwards. \cmd{V{\rightarrow}R$_{nn}$} is the
+source values are still there afterwards. \cmd{V{\rightarrow}R⒩⒩} is the
 way back out, and is also how a root vector is unpacked into registers
 one root at a time.
 

@@ -304,19 +304,19 @@ bucket (\mmenu{Misc:}: HR/HMS, dB, percent), cooking units
 The per-sub-menu key inventory is tabulated under \mmenu{CONV} in
 \autoref{ch:menuref}.
 
-\subsection{Direction and the \flag{CONV$_{hp}$} flag}
+\subsection{Direction and the \flag{CONVⓗⓟ} flag}
 
 Conversion keys are typeset as \mcmd{from\,$\leftrightarrow$\,to}
 in both the manual and on the softkey labels, but the direction
 the firmware takes when you press the key depends on flag
-\cbflag[s]{CONV$_{hp}$}:
+\cbflag[s]{CONVⓗⓟ}:
 
 \begin{itemize}[leftmargin=*,nosep]
-\item \cbflag[s]{CONV$_{hp}$} \set\ (the HP-style default): the key
+\item \cbflag[s]{CONVⓗⓟ} \set\ (the HP-style default): the key
 converts \emph{to} the unit on the side you press. Pressing
 \mcmd{km\,$\leftrightarrow$\,mi} after entering \texttt{8.5}
 gives \texttt{13.68\,km}, meaning \enquote{I want km}.
-\item \cbflag[c]{CONV$_{hp}$} \clear: the key converts \emph{from}
+\item \cbflag[c]{CONVⓗⓟ} \clear: the key converts \emph{from}
 the unit you press. Pressing the same key on the same input gives
 \texttt{13.68\,km}, meaning \enquote{I have miles}.
 \end{itemize}
@@ -383,7 +383,7 @@ two slots.
 The two slots now read as one conversion: \mcmd{ly{\rightarrow}brds} one
 way, \mcmd{brds{\rightarrow}ly} the other. Every \fmenu{CONV} pair offers both
 of its directions on adjacent softkeys, and which of the two you
-assign depends on which \cbflag[?]{CONV$_{hp}$} convention you keep (see
+assign depends on which \cbflag[?]{CONVⓗⓟ} convention you keep (see
 above); AN0024 gives a keystroke sequence for each setting.
 
 Four limits are worth knowing before building one:

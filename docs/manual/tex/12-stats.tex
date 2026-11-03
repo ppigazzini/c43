@@ -51,9 +51,9 @@ first page:
 \toprule
 \textbf{Row} & \key{F1} & \key{F2} & \key{F3} & \key{F4} & \key{F5} & \key{F6} \\
 \midrule
-unshifted & \cmd{{\Sigma}+} & \cmd{{\Sigma}x} & \cmd{{\Sigma}x$^2$} & \cmd{{\Sigma}y} & \cmd{{\Sigma}y$^2$} & \cmd{{\Sigma}xy} \\
+unshifted & \cmd{{\Sigma}+} & \cmd{{\Sigma}x} & \cmd{{\Sigma}x²} & \cmd{{\Sigma}y} & \cmd{{\Sigma}y²} & \cmd{{\Sigma}xy} \\
 f & \cmd{{\Sigma}-} & \cmd{{\Sigma}x$^{-1}$} & \cmd{{\Sigma}x$^{-2}$} & \cmd{{\Sigma}y$^{-1}$} & \cmd{{\Sigma}y$^{-2}$} & \cmd{{\Sigma}xy$^{-1}$} \\
-g & \cmd{n{\Sigma}} & \cmd{{\Sigma}x$^3$} & \cmd{{\Sigma}x$^4$} & \cmd{PLSTAT} & \mmenu{HIST} & \mmenu{REGR} \\
+g & \cmd{n{\Sigma}} & \cmd{{\Sigma}x³} & \cmd{{\Sigma}x$^4$} & \cmd{PLSTAT} & \mmenu{HIST} & \mmenu{REGR} \\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -61,7 +61,7 @@ g & \cmd{n{\Sigma}} & \cmd{{\Sigma}x$^3$} & \cmd{{\Sigma}x$^4$} & \cmd{PLSTAT} &
 \noindent \cmd{{\Sigma}x$^{-1}$} is $\sum 1/x$, \cmd{{\Sigma}xy$^{-1}$}
 is $\sum x/y$. Page~2 of \gmenu{PLOT} has the logarithmic sums
 ($\sum \ln x$, $\sum \ln^2 x$, $\sum x \ln y$ and the like),
-\cmd{{\Sigma}x$^2$y}, \cmd{{\Sigma}x$^2$y$^{-1}$} and \cmd{CL{\Sigma}}.
+\cmd{{\Sigma}x²y}, \cmd{{\Sigma}x²y$^{-1}$} and \cmd{CL{\Sigma}}.
 
 The means menu offers arithmetic ($\bar{x}$), geometric ($\bar{x}_g$),
 harmonic ($\bar{x}_h$), quadratic ($\bar{x}_\mathrm{rms}$), and
@@ -76,21 +76,21 @@ are all available.
 \textbf{Cmd} & \textbf{Returns} \\
 \midrule
 \cmd{n{\Sigma}}            & number of data points \\
-\cmd{$\bar{x}$}            & mean of $x$, mean of $y$ on stack \\
-\cmd{$\bar{x}_g$}          & geometric mean \\
-\cmd{$\bar{x}_h$}          & harmonic mean \\
-\cmd{$\bar{x}_\mathrm{rms}$} & root mean square (quadratic mean) \\
-\cmd{$\bar{x}_w$}          & weighted mean \\
+\cmd{x̅}            & mean of $x$, mean of $y$ on stack \\
+\cmd{x̅ⓖ}          & geometric mean \\
+\cmd{x̅ⓗ}          & harmonic mean \\
+\cmd{x̅ⓡⓜⓢ} & root mean square (quadratic mean) \\
+\cmd{x̅⒲}          & weighted mean \\
 \cmd{s}                    & sample standard deviation \\
 \cmd{$\sigma$}             & population standard deviation \\
-\cmd{s$_m$}, \cmd{s$_{mw}$} & standard error of mean, weighted \\
-\cmd{$\varepsilon$}, \cmd{$\varepsilon_p$}, \cmd{$\varepsilon_m$} & scatter factors of the geometric mean: $\mathrm{e}^{s}$, $\mathrm{e}^{\sigma}$ and $\mathrm{e}^{s_m}$ of $\ln x$ (of $\ln y$ in \Y); g row of \fmenu{STAT}, \key{F3} to \key{F5} \\
+\cmd{s⒨}, \cmd{s⒨⒲} & standard error of mean, weighted \\
+\cmd{$\varepsilon$}, \cmd{ε⒫}, \cmd{ε⒨} & scatter factors of the geometric mean: $\mathrm{e}^{s}$, $\mathrm{e}^{\sigma}$ and $\mathrm{e}^{s_m}$ of $\ln x$ (of $\ln y$ in \Y); g row of \fmenu{STAT}, \key{F3} to \key{F5} \\
 \cmd{COV}                  & covariance \\
 \cmd{CORR}                 & correlation coefficient $r$ \\
-\cmd{x$_\mathrm{min}$}, \cmd{x$_\mathrm{max}$}, \cmd{x$_\mathrm{medn}$} & min, max, median \\
-\cmd{x$_{Q1}$}, \cmd{x$_{Q3}$} & first and third quartile \\
-\cmd{x$_\mathrm{range}$}, \cmd{x$_\mathrm{mad}$} & range, median absolute deviation \\
-\cmd{x$_\mathrm{sum}$}     & total $\sum x$ \\
+\cmd{xⓜⓘⓝ}, \cmd{xⓜⓐⓧ}, \cmd{xⓜⓔⓓⓝ} & min, max, median \\
+\cmd{xⓠ₁}, \cmd{xⓠ₃} & first and third quartile \\
+\cmd{xⓡⓐⓝⓖⓔ}, \cmd{xⓜⓐⓓ} & range, median absolute deviation \\
+\cmd{xⓢⓤⓜ}     & total $\sum x$ \\
 \cmd{LR:a0}, \cmd{LR:a1}, \cmd{LR:a2} & regression coefficients (after \cmd{L.R.}) \\
 \bottomrule
 \end{tabularx}
@@ -183,7 +183,7 @@ permutations of $x$ out of $y$, are the softkeys \mcmd{C⒴⒳} and
 
 Seventeen probability distributions are supported (Table~\ref{tab:distr}).
 Each distribution offers four verbs, derived from the menu prefix
-\texttt{Xxx}: the density \cmd{Xxx$_p$} (PDF), the left-tail
+\texttt{Xxx}: the density \cmd{Xxx⒫} (PDF), the left-tail
 cumulative \cmd{Xxx$\blacktriangleleft$} ($\Pr[X \le x]$), the right-tail
 cumulative \cmd{Xxx$\blacktriangleright$} ($\Pr[X \ge x]$), and the
 inverse \cmd{Xxx$^{-1}$} (quantile of a probability). The standard
@@ -233,7 +233,7 @@ Weibl: & $\lambda$=$S$, $k$=$Q$ & Weibull (continuous) \\
 Find the 97.5th percentile of $N(0,1)$ (the famous $z = 1.96$):
 
 \begin{example}
-\noindent\keysIn{0.975} \mcmd{$\Phi^{-1}$} (\key{F6} of \mmenui{Φ:}{$\Phi$:})\quad gives $1.95996\ldots$.
+\noindent\keysIn{0.975} \mcmd{Φ$^{-1}$} (\key{F6} of \mmenui{Φ:}{$\Phi$:})\quad gives $1.95996\ldots$.
 
 \medskip\noindent For one-sided tests at $\alpha = 0.05$, take
 $\Phi^{-1}(0.95) = 1.6449$.
@@ -267,7 +267,7 @@ probability of \emph{exactly five} calls in a given minute?
 \begin{example}
 Store $\lambda$ in $R$, then evaluate the discrete density at $x=5$:
 
-\noindent\keysIn{4 \pcmd{STO} R\quad 5} \mcmd{Poiss$_p$}\quad gives $0.1563$.
+\noindent\keysIn{4 \pcmd{STO} R\quad 5} \mcmd{Poiss⒫}\quad gives $0.1563$.
 
 \medskip\noindent Cumulative form:
 5 \cmd{Poiss$\blacktriangleleft$} returns $\Pr[X \le 5] = 0.7851$
