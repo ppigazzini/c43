@@ -3,7 +3,7 @@
 % =============================================================================
 
 For bit-twiddling, the R47 has a parallel \enquote{short integer} world.
-Open the \menu{BASE} menu (\gcmd{\#}, the cycle
+Open the \fmenu{BASE} menu (\gcmd{\#}, the cycle
 command) or call \cmd{HEX}, \cmd{DEC}, \cmd{OCT}, \cmd{BIN} directly.
 
 \section{Entering and leaving \texttt{\#BASE} mode}
@@ -26,7 +26,7 @@ integer in the current base without entering the split-display
 When \texttt{\#BASE} is active, the top row of letter keys
 (\key{$x^2$}--\key{LN}) doubles for the hex digits \texttt{A}--\texttt{F}
 (more precisely: certain keys take on hex meaning). Toggle this with
-the \flag{KEYⓐ₋ⓕ} flag, default \texttt{SET}; it acts only in
+the \cbflag[s]{KEYⓐ₋ⓕ} flag, default \set; it acts only in
 \texttt{\#BASE}.
 
 \section{Word size}
@@ -37,7 +37,7 @@ size. The status bar shows the current setting (\ann{8-BIT},
 
 \subsection{Choosing a sign mode}
 
-The \menu{BITSET} menu (via \texttt{->BITSET} in the \menu{BASE} menu) offers four signedness models:
+The \mmenu{BITSET} menu (via \texttt{->BITSET} in the \fmenu{BASE} menu) offers four signedness models:
 
 \begin{tabularx}{\textwidth}{lX}
 \toprule
@@ -56,9 +56,9 @@ behaves.
 
 \subsection{HP-style stack-wide base mode}
 
-\flag{BASE$_{hp}$} (default \texttt{SET}) makes the chosen base apply
-to \emph{all} stack registers, not just $X$. With \flag{BASE$_{hp}$}
-\texttt{CLEAR}, only $X$ is interpreted in the configured base; the
+\cbflag[s]{BASE$_{hp}$} (default \set) makes the chosen base apply
+to \emph{all} stack registers, not just $X$. With \cbflag[c]{BASE$_{hp}$}
+\clear, only $X$ is interpreted in the configured base; the
 rest of the stack stays in its original type. The HP-style mode is
 the more familiar one for users coming from a 16C.
 
@@ -91,9 +91,9 @@ the more familiar one for users coming from a 16C.
 \bottomrule
 \end{tabularx}
 
-The carry and overflow flags (\flag{CARRY}, \flag{OVERFL}) update on
+The carry and overflow flags (\cbflag[?]{CARRY}, \cbflag[?]{OVERFL}) update on
 arithmetic. \cmd{2COMPL} arithmetic that overflows the word size sets
-\flag{OVERFL}.
+\cbflag[s]{OVERFL}.
 
 \section{Other bases}
 
@@ -114,7 +114,7 @@ Display $1729$ (the Hardy--Ramanujan number) in base 12:
 
 \section{The two display lines}
 
-When \texttt{\#BASE} is active and \flag{BASE$_{hp}$} is \texttt{SET},
+When \texttt{\#BASE} is active and \cbflag[s]{BASE$_{hp}$} is \set,
 the top of the screen shows two lines:
 
 \begin{quote}\ttfamily
