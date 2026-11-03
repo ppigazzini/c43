@@ -40,9 +40,11 @@ single-variable expression. After defining \texttt{name: rhs}, open
 the equation, choose \mmenu{f Graph}, and the function is plotted
 over the current $x$-range.
 
-\cmd{PLTFCNS} opens the plot-functions menu, which collects the
-drawing verbs in one place rather than reaching them through the
-equation each time.
+\cmd{PLTFCNS} opens \mmenu{PLFUNC}, the plot menu of
+\autoref{sec:plot-interaction}, with the graph, the value and tick, the
+lower-left and upper-right corners, and further information according
+to the settings on the screen. It sits in \gmenu{P.FN} and can be
+recorded as a program step.
 
 The window is governed by four reserved variables:
 \cmd{{\downarrow}X}, \cmd{{\uparrow}X}, \cmd{{\downarrow}Y},
@@ -73,7 +75,7 @@ Setting \cbflag[s]{PLvec} or \cbflag[s]{PLnvec} interprets coordinate pairs as
 clockwise from $+y$, i.e.\ navigation bearing). \cbflag[?]{PLcxp} switches
 to a complex-plane plot.
 
-\section{Plot interaction}
+\section{Plot interaction}\label{sec:plot-interaction}
 
 Inside a plot:
 

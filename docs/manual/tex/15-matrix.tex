@@ -439,16 +439,23 @@ $(I, J)$ onwards.
 
 \subsection{Column extremes}
 
-\cmd{M.CMAX} and \cmd{M.CMIN} reduce the indexed matrix to the largest
-and smallest value in a column. Both appear on the matrix soft menu as
-\mcmd{CMAX} and \mcmd{CMIN}.
+\cmd{M.CMAX} and \cmd{M.CMIN} find the largest and the smallest value
+in one column of the indexed matrix. The column is $J$ of the index,
+not a number on the stack, and the index stays where it is. Each lifts
+the stack twice: $X$ gets the value and $Y$ the number of its row,
+counted from~1. Both are on the \fmenu{MATX} menu as \mcmd{CMAX} and
+\mcmd{CMIN}. A complex matrix is refused with \msg{Invalid input data
+type for this operation}, an index outside the matrix with \msg{Out of
+range}.
 
-\begin{quote}\ttfamily
-INDEX 'MatA'\quad 2 M.CMAX
+\begin{quote}
+\cmd{INDEX}\,'MatA', then \keysIn{1 \pcmd{ENTER} 2} \cmd{STOIJ} to put
+the index on column~2, then \cmd{M.CMAX}
 \end{quote}
 
-\noindent leaves the largest entry of column~2. Useful for pivoting by
-hand, and for scaling a column before a fit.
+\noindent leaves the largest entry of column~2 in $X$ and its row in
+$Y$. Useful for pivoting by hand, and for scaling a column before a
+fit.
 
 \section{Tagged 3D vectors}
 
