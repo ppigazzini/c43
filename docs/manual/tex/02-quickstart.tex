@@ -108,7 +108,7 @@ press; right of it is the stack afterwards: annotation, not
 keystrokes. The notation is introduced properly in
 \autoref{sec:trace-notation}.)}}
 
-\begin{rpntrace}[num]{evaluate (12 + (6*4 - 4)) / 8, result: \screenRes{4}}
+\begin{rpntrace}[num]{evaluate (12 + (6*4 - 4)) / 8, result: \screenNum{4}}
 6      &    &  &  &  & (in NIM) \\
 ENTER  & 6  &  &  &  \\
 4 ×    & 24 &  &  &  \\
@@ -150,7 +150,7 @@ the percentage, \fcmd{\%} returns \X\,\% of \Y\ \emph{and keeps \Y\ on
 the stack} (so that you can immediately add the percentage back, for
 example to calculate a sales tax-inclusive price):
 
-\begin{rpntrace}[num]{add 19\% to 200, result: \screenRes{238}}
+\begin{rpntrace}[num]{add 19\% to 200, result: \screenNum{238}}
 CLSTK &     &     &  &  & from a clear stack \\
 200   &     &     &  &  & (in NIM) \\
 ENTER & 200 &     &  &  \\
