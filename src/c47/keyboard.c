@@ -3,7 +3,7 @@
 
 #include "c47.h"
 
-#define EEX_TOPFX_AUTO true   //JM when set, a prefix run from the EEX SI prefix menu switches the display to SIPFX, and a binary prefix also sets the 1024 grouping
+#define EEX_TOPFX_AUTO true   //JM when set, a prefix run from the EEX SI prefix menu switches the display to PFX, and a binary prefix also sets the 1024 grouping
 
 TO_QSPI static const char bugScreenNonexistentMenu[] = "In function determineFunctionKeyItem: nonexistent menu specified!";
 TO_QSPI static const char bugScreenItemNotDetermined[] = "In function determineItem: item was not determined!";

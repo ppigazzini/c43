@@ -3,7 +3,7 @@
 
 #include "c47.h"
 
-#define EEX_CONVERT_LI_SI false   //JM when set, <-ENG and ENG-> will permanently with data loss convert LI and SI to real
+#define EEX_NO_CONVERT_LI_SI    //JM when not defined, <-ENG and ENG-> will permanently with data loss convert LI and SI to real
 #define isComplex true
 #define isReal    false
 static void real34ToDisplayString2(const real34_t *real34, char *displayString, int16_t displayHasNDigits, bool_t limitExponent, bool_t noFix, bool_t frontSpace, bool_t complex, irfracOption_t limitIrfrac);
@@ -71,18 +71,18 @@ static void engExpShift(int16_t direction) {
   }
   bool_t isCplx  = (getRegisterDataType(REGISTER_X) == dtComplex34);
 
-  #if defined(EEX_CONVERT_LI_SI)
+  #if defined(EEX_NO_CONVERT_LI_SI)
+    if(getRegisterDataType(REGISTER_X) == dtLongInteger || getRegisterDataType(REGISTER_X) == dtShortInteger) {
+      return;
+    }
+  #else //!EEX_NO_CONVERT_LI_SI
     if(getRegisterDataType(REGISTER_X) == dtLongInteger) {
       convertLongIntegerRegisterToReal34Register(REGISTER_X, REGISTER_X);   // the feature acts on a Real: a long integer in X is converted to a Real permanently
     }
     else if(getRegisterDataType(REGISTER_X) == dtShortInteger) {
       convertShortIntegerRegisterToReal34Register(REGISTER_X, REGISTER_X);  // and a short integer, permanently
     }
-  #else //!EEX_CONVERT_LI_SI
-    if(getRegisterDataType(REGISTER_X) == dtLongInteger || getRegisterDataType(REGISTER_X) == dtShortInteger) {
-      return;
-    }
-  #endif //EEX_CONVERT_LI_SI
+  #endif //EEX_NO_CONVERT_LI_SI
 
   if(getRegisterDataType(REGISTER_X) != dtReal34 && !isCplx) {
     return;                                                        // only a Real scalar or a Complex takes the fixed exponent
