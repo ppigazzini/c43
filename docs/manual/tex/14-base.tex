@@ -135,20 +135,27 @@ mode itself: when on, $X$ shows as a packed BCD with the subscript
 Set up \texttt{HEX 64-BIT 2COMPL}, then:
 
 \begin{example}
-\noindent\texttt{CAFE0000 ENTER 7 BS?}
+\noindent\keysIn{CAFE0000 \mcmd{BS?}}\mviag{\gmenu{BITS}}{F2}\keysIn{ 07}
 \end{example}
 
-\noindent The do-if-true rule applies: the next program step runs
-only if bit 7 is set.
+\noindent \cmd{BS?} takes the bit number as its operand, at the
+\texttt{BS?\,\_\_} prompt, not from the stack. The do-if-true rule
+applies: the next program step runs only if bit 7 is set. Keyed from
+the keyboard, the example gives \screenRes{false}, since the low 16 bits of
+\texttt{0xCAFE0000} are all clear.
 
 \paragraph{Count the number of 1-bits in \texttt{0xDEADBEEF}.}
 \begin{example}
-\noindent\texttt{DEADBEEF \#B}\quad gives 24.
+\noindent\keysIn{DEADBEEF \mcmd{\#B}}\mviaf{\gmenu{BITS}}{F4}\quad gives
+\screenRes{18₁₆}, which is 24.
 \end{example}
 
 \paragraph{Generate a mask of the 12 lowest bits.}
 \begin{example}
-\noindent\texttt{12 MASKR}\quad gives \texttt{0FFF}.
+\noindent\keysIn{\mcmd{MASKR}}\mviap{\gmenu{BITS}}{F6}\keysIn{ 12}\quad gives
+\screenRes{1111\,1111\,1111₂}, which is \texttt{FFF} in hexadecimal.
+\cmd{MASKR} takes the bit count as its operand and pushes the mask
+onto the stack, always in base 2.
 \end{example}
 
 \section{Leaving the world of bits cleanly}
