@@ -2,7 +2,7 @@
 \chapter{Equations and the Equation Editor}\label{ch:equations}
 % =============================================================================
 
-The R47 equation editor is reached from the \menu{EQN} menu via
+The R47 equation editor is reached from the \fmenu{EQN} menu via
 \mcmdi{EQ.NEW}{NEW} (\mmenuat{EQN}{F1}) and \mcmd{EDIT} (\mmenuat{EQN}{F2}).
 Equations are stored in named slots and
 support both the calculator's native function names (\cmd{SIN},
@@ -105,7 +105,7 @@ some highlights:
 
 \section{Operating on equations}
 
-From the \menu{EQN} menu, with an equation selected:
+From the \fmenu{EQN} menu, with an equation selected:
 
 \begin{itemize}[leftmargin=*,nosep]
 \item \mmenu{f Solve} (\mmenuat{EQN}{F6}) solves for one of the variables.
@@ -218,9 +218,9 @@ around it instead, \texttt{60 [theta] 70 [theta] [theta]}.
 variable; the plot uses the calculator's 400$\times$240 graphics
 buffer. Iteration runs until the screen fills.
 
-The plot flags (\flag{PLbox}, \flag{PLcros}, \flag{PLplus},
-\flag{PLline}, \flag{PLcurve}, \flag{PLxy:1}, \flag{PLx.ax},
-\flag{PLy.ax}, \flag{PLcxp}) configure marker style, line connection,
+The plot flags (\cbflag[?]{PLbox}, \cbflag[?]{PLcros}, \cbflag[?]{PLplus},
+\cbflag[?]{PLline}, \cbflag[?]{PLcurve}, \cbflag[?]{PLxy:1}, \cbflag[?]{PLx.ax},
+\cbflag[?]{PLy.ax}, \cbflag[?]{PLcxp}) configure marker style, line connection,
 square aspect ratio, axis-zero lines, and complex plotting.
 
 See \autoref{ch:plotting}.
@@ -245,7 +245,7 @@ With \texttt{eq: sin(x)}, set ADM to radians:
 
 The equation editor is convenient for closed-form expressions, but
 the calculator can also solve and integrate an arbitrary RPN program
-through the \menu{ADV} menu. This is the right tool when:
+through the \gmenu{ADV} menu. This is the right tool when:
 
 \begin{itemize}[leftmargin=*,nosep]
 \item the function involves control flow, loops, or conditionals;
@@ -375,7 +375,7 @@ keystroke. It completes a family: \cmd{SLVQ} solves the quadratic and
 \cmd{SLVC} the cubic, and both now accept the same coefficient vector.
 HP-50g users will recognise the shape as \texttt{PROOT}.
 \autoref{sec:poly-vector} sets out the coefficient vector itself, and
-\autoref{sec:poly-menu} the \menu{POLY} menu the three verbs share.
+\autoref{sec:poly-menu} the \mmenu{POLY} menu the three verbs share.
 
 \begin{note}
 A polynomial can equally be an equation. Typed into the editor (the
