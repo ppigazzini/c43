@@ -34,7 +34,7 @@ the recipe and press \pcmd{ENTER} as the source.
 
 A handful of names need to be \emph{spelled} rather than picked
 because they are also keys themselves: \cmd{ENTER} for the
-\key{ENTER} key, \cmd{BKSPC} for \key{$\leftarrow$}, \cmd{USER} for
+\key{ENTER} key, \cmd{BKSPC} for \key{←}, \cmd{USER} for
 \fcmd{USER}, \cmd{EXIT} for \key{EXIT}, \cmd{UP} / \cmd{DOWN} for the
 arrows. The shifts \fkey{} and \gkey{} themselves can only be assigned
 via the catalog and never to the physical \fkey{} and \gkey{} keys
@@ -50,7 +50,7 @@ which carry their identity.
 \item Variables (\cmd{CAT.VARS}).
 \item Single characters (in alpha-mode assignment).
 \item Special keywords: \cmd{NOP}, \cmd{HOME}, \cmd{MyMenu},
-\cmd{P.FN}, \cmd{$\alpha$}, \cmd{USER}, \cmd{UP}, \cmd{DOWN},
+\cmd{P.FN}, \cmd{{\alpha}}, \cmd{USER}, \cmd{UP}, \cmd{DOWN},
 \cmd{BKSPC}, \cmd{EXIT}, \cmd{ENTER}, \cmd{f/g}.
 \end{itemize}
 
@@ -110,10 +110,10 @@ financial, save/load, C47, and R47 sets.
 
 \begin{description}[style=nextline]
 \item[\cmd{M.CPX}] Functions for working with complex numbers
-(\cmd{COMPLEX}, \cmd{$\to$RECT}, \cmd{$\to$POLAR}, $\Re$, $\Im$,
+(\cmd{COMPLEX}, \cmd{{\rightarrow}RECT}, \cmd{{\rightarrow}POLAR}, $\Re$, $\Im$,
 \cmd{CONJ}).
 \item[\cmd{M.ENG}] Engineering shortcuts: the \gmenu{CPX} and
-\fmenu{MATX} menus, \cmd{$\pi$}, \cmdi{op\_ⅈ}{ⅈ} (the i/j-shift key), and the
+\fmenu{MATX} menus, \cmd{{\pi}}, \cmdi{op\_ⅈ}{ⅈ} (the i/j-shift key), and the
 \gmenu{TRG} menu. The exact set is chosen automatically by keyboard
 layout (C47 vs.\ R47).
 \item[\cmd{M.FIN}] Time-value-of-money keys.
@@ -124,13 +124,13 @@ inconvenient shift, surfaced unshifted in MyMenu.
 \item[\cmd{M.R47}] The R47-keyboard equivalent: surfaces the
 analogous functions for the R47 layout.
 \item[\cmd{M.FIN+}] A denser percentage/TVM toolkit: \cmd{\%+MG},
-\cmd{\%T}, \cmd{\%}, \cmd{$\Delta$\%}, and the \mmenu{TVM} and
+\cmd{\%T}, \cmd{\%}, \cmd{{\Delta}\%}, and the \mmenu{TVM} and
 \gmenu{FIN} menus.
 \item[\cmd{M.SAV+}] State management focused on program files:
 \cmd{DMCP}, \cmd{ActUSB}, \cmd{WRITEP}, \cmd{READP}, \cmd{SAVEST},
 \cmd{LOADST}.
 \item[\cmd{M.C47+}] A second C47 ribbon page: \cmd{DRG}, \cmd{DSP},
-\cmd{dℤ.0}, \cmd{FF}, \cmd{R$\uparrow$}, \cmdi{x"!}{x!}.
+\cmd{dℤ.0}, \cmd{FF}, \cmd{R{\uparrow}}, \cmdi{x"!}{x!}.
 \item[\cmd{M.R47+}] A second R47 ribbon page: \cmd{STOPW}, \cmd{DSP},
 \cmd{dℤ.0}, \cmd{FF}, and the \mmenu{LOOP} and \mmenu{TEST} menus.
 \end{description}
@@ -179,13 +179,13 @@ softkey width; full names are in \cmd{CAT.FCNS}.
 
 A small number of keys can carry alternative \emph{normal-mode}
 assignments alongside their USER-mode ones: most notably the
-\key{$\Sigma+$} key, which can be re-bound to toggle fraction modes,  % keys-ok: C47 legend; the R47 analogue is the blank key, see 18-userassign
+\key{Σ+} key, which can be re-bound to toggle fraction modes,  % keys-ok: C47 legend; the R47 analogue is the blank key, see 18-userassign
 or to open a different menu. The \mmenu{▢Σ+KEY} sub-menu of
 \gmenu{KEYS} (\gmenu{KEYS} \mmenu{▢Σ+KEY}) lists the available
 targets: \cmd{⇢Σ+} (restore the statistics-add default), \cmd{⇢USER}
 (make it a USER-mode toggle), \cmd{⇢α}, \cmd{⇢SNAP}, \cmd{⇢STPW},
 and a few others. After any such assignment, the original
-\key{$\Sigma+$} (statistics-add) is still reachable through  % keys-ok: C47 legend; the R47 analogue is the blank key, see 18-userassign
+\key{Σ+} (statistics-add) is still reachable through  % keys-ok: C47 legend; the R47 analogue is the blank key, see 18-userassign
 \mmenuat{STAT}{F1}.
 
 \section{The \cmd{KEYMAP} browser}
@@ -194,7 +194,7 @@ and a few others. After any such assignment, the original
 assignments in a visual layout matching the calculator. By default
 it shows USER-mode assignments; press \key{.} to toggle to
 normal-mode (with USER assignments dimmed where the same key has both).
-Use \key{$\uparrow$} and \key{$\downarrow$} to step through the
+Use \key{↑} and \key{↓} to step through the
 unshifted, f-shifted, and g-shifted layers.
 
 \section{Example: a custom unit-conversion menu}
@@ -268,7 +268,7 @@ LBL ‘↓UNIT’ 1.E3 ÷ RTN
 \end{rpncode}
 (\texttt{$\to$UNIT} sets engineering-unit display mode 4;
 \texttt{$\uparrow$UNIT} and \texttt{$\downarrow$UNIT} scale by $10^3$.
-The arrows \cmd{$\uparrow$} and \cmd{$\downarrow$} are on the second
+The arrows \cmd{{\uparrow}} and \cmd{{\downarrow}} are on the second
 page of the \texttt{$\alpha$Misc} catalog.)
 
 \textbf{Step 2: assign to keys.}
@@ -282,7 +282,7 @@ Press \fcmd{USER} to verify with \cmd{KEYMAP}: \key{1/x} now shows
 arrow \texttt{$\downarrow$UNIT}.
 
 In USER mode, type a value and press \key{1/x} to set the engineering
-display mode, then \key{$\uparrow$} / \key{$\downarrow$} to step the
+display mode, then \key{↑} / \key{↓} to step the
 exponent up and down by 3.
 
 \textbf{Step 3: gather in a user menu.}
@@ -307,9 +307,9 @@ shift key opens TESTMNU directly, replacing the default \cmd{HOME}
 target for that gesture. Verify in \cmd{KEYMAP}'s g-shift plane.
 \end{example}
 
-\section{Customising the \key{$\Sigma+$} key (C47) or Blank key (R47)}  % keys-ok: C47 legend; the R47 analogue is the blank key, see 18-userassign
+\section{Customising the \key{Σ+} key (C47) or Blank key (R47)}  % keys-ok: C47 legend; the R47 analogue is the blank key, see 18-userassign
 
-The C47 \key{$\Sigma+$} key can be re-bound in \emph{normal} mode  % keys-ok: C47 legend; the R47 analogue is the blank key, see 18-userassign
+The C47 \key{Σ+} key can be re-bound in \emph{normal} mode  % keys-ok: C47 legend; the R47 analogue is the blank key, see 18-userassign
 via \gmenu{KEYS} $>$ \mmenu{▢Σ+KEY}. Picking \cmd{⇢USER}
 makes the key a USER-mode toggle:
 
@@ -318,16 +318,16 @@ KEYS $>$ $\Sigma$+ KEY $>$ ⇢USER       ; toggle in normal mode \\
 ($\Sigma$+ key now opens USER mode) \\
 ASN f $\alpha$ 'USER' ENTER $\Sigma$+     ; in USER mode, also toggle USER off
 \end{quote}
-The \key{$\Sigma+$} key now toggles USER mode in both directions.  % keys-ok: C47 legend; the R47 analogue is the blank key, see 18-userassign
+The \key{Σ+} key now toggles USER mode in both directions.  % keys-ok: C47 legend; the R47 analogue is the blank key, see 18-userassign
 The default statistics-add function remains reachable from
 \mmenuat{STAT}{F1}.
 
 For a custom menu shortcut, the same idea: in USER mode assign
-\texttt{TESTMNU} to \key{$\Sigma+$} with \texttt{ASN f CAT f UMENUS T  % keys-ok: C47 legend; the R47 analogue is the blank key, see 18-userassign
+\texttt{TESTMNU} to \key{Σ+} with \texttt{ASN f CAT f UMENUS T  % keys-ok: C47 legend; the R47 analogue is the blank key, see 18-userassign
 TESTMNU $\Sigma$+}, then transfer the assignment to normal mode with
-\gmenu{KEYS} $>$ \mmenu{▢Σ+KEY} $>$ \cmd{U$\to$N}. To restore
+\gmenu{KEYS} $>$ \mmenu{▢Σ+KEY} $>$ \cmd{U{\rightarrow}N}. To restore
 the default, \gmenu{KEYS} $>$ \mmenu{RESETS} $>$ \cmd{KEYS.R}, or
-\gmenu{KEYS} $>$ \mmenu{▢Σ+KEY} $>$ \cmd{⇢$\Sigma$+}.
+\gmenu{KEYS} $>$ \mmenu{▢Σ+KEY} $>$ \cmd{⇢{\Sigma}+}.
 
 On the R47, the analogous customisation targets the \emph{Blank
 key}: whichever of the two physical shift keys has been demoted

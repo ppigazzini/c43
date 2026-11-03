@@ -130,7 +130,7 @@ unshifted & \vr{NPPER}, \vr{I\%/a}, \vr{PV}, \vr{PMT}, \vr{FV},
             \cmd{CLRTVM} \\
 f         & \cmd{SDIGS}, \vr{i\%}, \cmd{PmtBeg}, \vr{PPER/a},
             \vr{CPER/a}, \cmd{RSTTVM} \\
-g         & \cmd{I$\to$EFF/a}, \cmd{EFF$\to$I/a}, and
+g         & \cmd{I{\rightarrow}EFF/a}, \cmd{EFF{\rightarrow}I/a}, and
             \mmenu{AMORT} on the last key \\
 \bottomrule
 \end{tabularx}
@@ -192,9 +192,9 @@ A nominal annual rate compounded $n$ times a year is not the same as
 the effective annual rate. The conversions are in the menu:
 
 \begin{itemize}[leftmargin=*,nosep]
-\item \cmd{I$\to$EFF/a}: convert the nominal rate in \vr{I\%/a} to
+\item \cmd{I{\rightarrow}EFF/a}: convert the nominal rate in \vr{I\%/a} to
 the effective annual rate; result appears in $X$ on the stack (\vr{I\%/a} is unchanged).
-\item \cmd{EFF$\to$I/a}: the inverse.
+\item \cmd{EFF{\rightarrow}I/a}: the inverse.
 \end{itemize}
 
 Convert $6\,\%$ nominal monthly compounding to the effective annual
@@ -226,10 +226,10 @@ Let $\text{BAL}(0) = PV$. Then for $k = 1, 2, \ldots, N$:
 \subsection*{Cumulative over $[p_1, p_2]$}
 
 \begin{align*}
-\Sigma\text{INT}(p_1{\to}p_2)
+{\Sigma}\text{INT}(p_1{\to}p_2)
    &= \sum_{k=p_1}^{p_2} \text{BAL}(k{-}1) \cdot i_p \\
-\Sigma\text{PRN}(p_1{\to}p_2)
-   &= \text{PMT}\,(p_2 - p_1 + 1) - \Sigma\text{INT}(p_1{\to}p_2) \\
+{\Sigma}\text{PRN}(p_1{\to}p_2)
+   &= \text{PMT}\,(p_2 - p_1 + 1) - {\Sigma}\text{INT}(p_1{\to}p_2) \\
 \text{BAL}(p_2)
    &= PV\,(1+i_p)^{p_2}
       - (1 + i_p\,p)\,(\text{PMT}/i_p)\,[(1+i_p)^{p_2} - 1]
@@ -243,8 +243,8 @@ $\Sigma\text{PRN}(1{\to}N) = PV - FV$.
 
 \begin{itemize}[leftmargin=*,nosep]
 \item \cmd{P1}, \cmd{P2}: set the start and end period for the range.
-\item \cmd{$\Sigma$INT}: cumulative interest paid in $[\cmd{P1}, \cmd{P2}]$.
-\item \cmd{$\Sigma$PRN}: cumulative principal paid in $[\cmd{P1}, \cmd{P2}]$.
+\item \cmd{{\Sigma}INT}: cumulative interest paid in $[\cmd{P1}, \cmd{P2}]$.
+\item \cmd{{\Sigma}PRN}: cumulative principal paid in $[\cmd{P1}, \cmd{P2}]$.
 \item \cmd{BAL}: remaining balance after period \cmd{P2}.
 \item \cmd{NXTPER}: advance the range by its width (so $[1,12]$ becomes $[13,24]$).
 \item \cmd{HP12C}: when ticked, results are rounded as the HP\,12C
@@ -261,12 +261,12 @@ above:
 1 STO P1\quad 12 STO P2\quad $\Sigma$INT
 \end{quote}
 \noindent returns approximately $-1\,402.18$ (interest paid in
-months 1--12). \cmd{$\Sigma$PRN} returns $-4\,397.66$ (principal
+months 1--12). \cmd{{\Sigma}PRN} returns $-4\,397.66$ (principal
 paid). \cmd{BAL} returns $20\,602.34$ (balance after month 12).
 \end{example}
 
 \noindent Press \cmd{NXTPER} to roll forward to months 13--24, then
-\cmd{$\Sigma$INT}, \cmd{$\Sigma$PRN}, \cmd{BAL} for the second year.
+\cmd{{\Sigma}INT}, \cmd{{\Sigma}PRN}, \cmd{BAL} for the second year.
 
 \paragraph{Mortgage example.} \$180\,000 at 7.75\,\% p.a.,
 30 years, monthly payments:
@@ -282,7 +282,7 @@ Interest and principal paid in the first year:
 \begin{quote}\ttfamily
 1 STO P1\quad 12 STO P2\quad $\Sigma$INT
 \end{quote}
-\noindent $\to -13\,894.66$. \cmd{$\Sigma$PRN} $\to -1\,579.82$.
+\noindent $\to -13\,894.66$. \cmd{{\Sigma}PRN} $\to -1\,579.82$.
 \cmd{BAL} $\to 178\,420.18$.
 \end{example}
 

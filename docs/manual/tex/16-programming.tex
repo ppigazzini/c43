@@ -43,7 +43,7 @@ exceptions:
 \begin{itemize}[leftmargin=*,nosep]
 \item \pcmd{\leftarrow} backs up over the current step and lets you
 overwrite it.
-\item \cmd{EDIT} (long-press \key{$\leftarrow$}) opens the step in
+\item \cmd{EDIT} (long-press \key{←}) opens the step in
 edit mode for fine-grained correction.
 \item Navigation keys (arrows, \cmd{SST}, \cmd{BST}) move the
 program pointer without recording.
@@ -808,13 +808,13 @@ During each iteration of \cmd{\sumn} / \cmd{\prodn}, the
 current index $n$ is pre-loaded into all four stack levels
 (T = Z = Y = X = $n$). This lets the iteration body freely consume
 $n$ off X while keeping a copy elsewhere via \cmdi{RCL}{RCL\,T},
-\cmd{x$\rightleftarrows$y}, \cmd{x$\rightleftarrows$z}, etc.\ without
+\cmd{x{\rightleftarrows}y}, \cmd{x{\rightleftarrows}z}, etc.\ without
 having to \cmdi{ENTER}{ENTER\,ENTER\,ENTER}. The body should leave one
 result on X; the accumulator behind the scenes does the sum or
 product.
 \end{tip}
 
-\paragraph{Ramanujan's $\pi$ series.} The famous formula
+\paragraph{Ramanujan's {\pi} series.} The famous formula
 \[
 \frac{1}{\pi} \;=\; \frac{\sqrt{8}}{9801}
 \sum_{n=0}^{\infty} \frac{(4n)!}{(n!)^4}\,\frac{1103 + 26390 n}{396^{4n}}
@@ -883,7 +883,7 @@ TAM:
 \item Direct one-character entry works for the lettered registers
 \texttt{A--Z};
 \item Two-digit entry works for numbered registers \texttt{00--99};
-\item \fcmd{$\alpha$} starts spelling a multi-character variable name;
+\item \fcmd{α} starts spelling a multi-character variable name;
 \item The leftmost softkey (\,$\to$\,) chooses \emph{indirection}:
 the next thing entered is interpreted as \enquote{register \emph{whose value
 points at} the actual target}.
@@ -1128,8 +1128,8 @@ about.
 \item \cmd{LOADP} loads all programs from a binary file (there is no
 corresponding \cmd{SAVEP}); \cmd{WRXPall} exports \emph{all} programs
 as human-readable text in one step.
-\item \cmd{LOAD$\Sigma$} imports the statistics matrix (there is no
-separate \cmd{SAVE$\Sigma$}).
+\item \cmd{LOAD{\Sigma}} imports the statistics matrix (there is no
+separate \cmd{SAVE{\Sigma}}).
 \item \cmd{SAVEAUT}, \cmd{SAVEST}, \cmd{LOADST} the calculator state.
 \end{itemize}
 
@@ -1200,7 +1200,7 @@ variance on $a_1$ for genuinely-zero-intercept data, and bypasses
 the catalog's two-parameter machinery.  The R47 has no built-in
 verb for it, but the accumulators it needs
 ($\sum xy$, $\sum x^2$, $\sum y^2$, $n\sum$) are all maintained
-by \cmd{$\Sigma+$} just as for the regular fit.
+by \cmd{{\Sigma}+} just as for the regular fit.
 
 \noindent The program below reads those accumulators, computes
 $a_1$ and $s_{a_1}$, and reports both alongside the data count:
@@ -1208,7 +1208,7 @@ $a_1$ and $s_{a_1}$, and reports both alongside the data count:
 \begin{example}\label{example:lr0}
 \rpnprogram{LR0}
 
-\medskip\noindent To use: enter data with \cmd{$\Sigma+$} as for
+\medskip\noindent To use: enter data with \cmd{{\Sigma}+} as for
 any regression (see \autoref{sec:stats-enter}), then
 \texttt{XEQ\,'LR0'}. The alpha display shows the model template,
 $s_{a_1}$, $a_1$, and $n\Sigma$ stacked.
@@ -1263,11 +1263,11 @@ empty text ends the run without a message. Run from the menu,
 \item \cmd{IGN1ER} swallows the next error.
 \end{itemize}
 
-\section{Example: \cmd{$\Sigma+$}
+\section{Example: \cmd{{\Sigma}+}
 column swap with error handling \texttt{'SwapXY'}}\label{sec:swapxy}
 
 A common mistake when entering regression data is to forget that
-\cmd{$\Sigma+$} takes $y$ in $Y$ and $x$ in $X$ ($y$ keyed
+\cmd{{\Sigma}+} takes $y$ in $Y$ and $x$ in $X$ ($y$ keyed
 \emph{first}, before \cmd{ENTER}), the opposite of the
 order people often write on paper.  When the mistake is caught
 after the fact, the cure is to swap columns~1 and~2 of the
@@ -1290,7 +1290,7 @@ firmware calls:
 \autoref{ch:errors}) is stashed in local \texttt{R.00} as
 the sentinel.
 \item \cmdi{SF}{SF\,'IGN1ER'} arms \enquote{ignore the next error}.
-\item \cmd{n$\Sigma$} attempts to read the matrix size; if no
+\item \cmd{n{\Sigma}} attempts to read the matrix size; if no
 matrix exists, error~28 fires but is swallowed by the armed
 \cmd{IGN1ER}.  Either way execution continues to the next step.
 \item \cmd{LSTERR\#} pushes the most recently swallowed error
@@ -1300,7 +1300,7 @@ when that code equals our sentinel~28, i.e.\ \enquote{the call failed
 because no data was present}.
 \item Happy path: \cmdi{INDEX}{INDEX\,'STATS'} opens the matrix; the
 constants \texttt{1} and \texttt{2} are the source/target column
-indices for \cmd{M.C$\rightleftarrows$C} (matrix column swap);
+indices for \cmd{M.C{\rightleftarrows}C} (matrix column swap);
 \cmdi{NDROP}{NDROP\,05} cleans the five intermediate values off the
 stack; \cmdi{CF}{CF\,'IGN1ER'} re-arms normal error reporting and we
 return.
@@ -1372,13 +1372,13 @@ notes are listed below.
 \texttt{LBL\,"name"}, \texttt{XEQ\,"name"} & \cmdi{LBL}{LBL\,'name'}, \cmdi{XEQ}{XEQ\,'name'} & 7-char limit identical \\
 \cmd{ASSIGN}                  & \mcmd{ASN}                 & Same idea (\autoref{ch:assignment}) \\
 \texttt{CUSTOM} menu             & \lmenu{MyMenu}, \lmenu{HOME}, \lmenu{P.FN}, \lmenu{Myα} & Four built-in user menus + arbitrary user-created menus \\
-\texttt{$\to$HMS}, \texttt{$\to$HR} & \cmd{HR$\to$HMS}, \cmd{HMS$\to$HR}       & Renamed to show direction explicitly \\
+\texttt{$\to$HMS}, \texttt{$\to$HR} & \cmd{HR{\rightarrow}HMS}, \cmd{HMS{\rightarrow}HR}       & Renamed to show direction explicitly \\
 \cmd{CPXRES}, \cmd{POLAR}, \cmd{RECT}, \cmd{COMPLEX} & Identical & Same toggles, same flag positions \\
 \cmd{FS?}, \cmd{FS?C}, \cmd{CF}, \cmd{SF}  & Identical & Flag 22 is an ordinary numbered flag here, and numeric entry is the system flag \cbflag[?]{NUM.IN} \\
 \cmd{INPUT}, \cmd{VIEW}, \cmd{PROMPT}, \cmd{AVIEW}, \cmd{MENU}, \cmd{STOP}, \cmd{BEEP} & Identical & One-for-one \\
 \texttt{KEY\,n\,XEQ}, \texttt{KEY\,n\,GTO}, \cmd{CLMENU} & Identical & Programmable-menu syntax unchanged \\
 \texttt{VARMENU\,'lbl'}              & \cmdi{VARMNU}{VARMNU\,'lbl'}  & Renamed in C47/R47 \\
-\texttt{ALENG}                       & \cmd{$\alpha$LENG}  & Renamed \\
+\texttt{ALENG}                       & \cmd{{\alpha}LENG}  & Renamed \\
 \texttt{ASTO\,ST\,X}, \texttt{STO\,IND\,ST\,X} & Identical    & Indirect via stack works \\
 \bottomrule
 \end{tabular}

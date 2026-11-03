@@ -45,8 +45,8 @@ drawing verbs in one place rather than reaching them through the
 equation each time.
 
 The window is governed by four reserved variables:
-\cmd{$\downarrow$X}, \cmd{$\uparrow$X}, \cmd{$\downarrow$Y},
-\cmd{$\uparrow$Y}. Default values are typically $-10$ to $10$ on both
+\cmd{{\downarrow}X}, \cmd{{\uparrow}X}, \cmd{{\downarrow}Y},
+\cmd{{\uparrow}Y}. Default values are typically $-10$ to $10$ on both
 axes; the autoscale flags \cbflag[?]{PLx.ax}, \cbflag[?]{PLy.ax},
 \cbflag[?]{PLxy:1} let the calculator choose for you.
 
@@ -81,7 +81,7 @@ Inside a plot:
 \toprule
 \textbf{Key} & \textbf{Effect} \\
 \midrule
-\key{$\uparrow$}, \key{$\downarrow$} & page through the \mmenu{PLFUNC} soft menu \\
+\key{↑}, \key{↓} & page through the \mmenu{PLFUNC} soft menu \\
 \cmd{-ZOOM}, \cmd{+ZOOM}       & zoom in / out (page~1, g-shift) \\
 \cmd{POINT}                       & inspect a specific $(x,y)$ on the curve \\
 \cmd{CENTRL}                      & re-centre the window \\
@@ -94,7 +94,7 @@ Inside a plot:
 \end{tabularx}
 
 There is no panning by arrow key. The R47 has no right-arrow key, and
-\key{$\uparrow$} / \key{$\downarrow$} page the soft menu while a plot is
+\key{↑} / \key{↓} page the soft menu while a plot is
 up, because \mmenu{PLFUNC} is long enough to scroll. Move the view by
 setting its bounds instead: \mmenuat{PLFUNC}{F1} and \mmenuat{PLFUNC}{F2}
 take the lower and upper $x$, and the \mmenu{Graphs} sub-menu
@@ -230,8 +230,8 @@ range is actually rendered.
 \item[Page 1] \cmd{-ZOOM}\textsubscript{$n$},
 \cmd{+ZOOM}\textsubscript{$n$} (steps the zoom counter $n$ up or
 down), \cmd{X:Y=1}, \cmd{PLTRST} (reset zoom/pan/aspect, do
-\emph{not} recalculate), \cmd{$\downarrow$X}\textsubscript{$v$},
-\cmd{$\uparrow$X}\textsubscript{$v$}.
+\emph{not} recalculate), \cmd{{\downarrow}X}\textsubscript{$v$},
+\cmd{{\uparrow}X}\textsubscript{$v$}.
 \item[Page 2] \mmenu{Graphs} (back to the input menu),
 \cmd{SNAP} (screenshot, also reachable via long-press \key{EXIT}
 or \fkey{} \key{CHS}), \cmd{CXPLT} (plot the complex result of a
@@ -245,8 +245,8 @@ marker and line-style toggles (same as the flags listed above).
 as a vector. \cmd{N.VECT} sets a compass plane with North on the
 $+y$-axis and clockwise rotation, which is the natural convention
 for navigation. \cmd{∫AREA} (trapezoid integral),
-\cmd{$\Delta$y/$\Delta$x} (numerical-difference graph),
-\cmd{$\Sigma$ȳ$\Delta$x} (cumulative trapezoid sum),
+\cmd{{\Delta}y/{\Delta}x} (numerical-difference graph),
+\cmd{{\Sigma}ȳ{\Delta}x} (cumulative trapezoid sum),
 \cmd{RMS} (cumulative root-mean-square average).
 The analytic counterparts \mmenu{∫f}, \mmenu{f'}, \mmenui{f""}{f"}
 are in the \fmenu{EQN} menu.
@@ -274,7 +274,7 @@ also apply to a program plotted with \cmd{PGMPLT}.
 
 You can also plot a curve from the \cmd{STATS} matrix without
 defining an equation: write the function as a short program that
-generates $(x, y)$ pairs and stores them via \cmd{$\Sigma+$}.
+generates $(x, y)$ pairs and stores them via \cmd{{\Sigma}+}.
 
 \paragraph{Two cycles of a sine wave.} 51 evenly spaced points from
 $-2\pi$ to $+2\pi$:

@@ -213,10 +213,10 @@ output (\cmd{⎙\#}, \cmd{⎙CHAR},
 \cmd{⎙LIST}); register dumps
 (\cmd{⎙ADV}, \cmd{⎙STK},
 \cmd{⎙x}, \cmd{⎙r},
-\cmd{⎙$\alpha$}, \cmd{⎙PROG}). Page 2:
+\cmd{⎙{\alpha}}, \cmd{⎙PROG}). Page 2:
 \cmd{⎙XFN}, \cmd{⎙ALLr},
 \cmd{⎙WIDTH}, \cmd{⎙LCD},
-\cmd{⎙$\Sigma$}, \cmd{⎙xy},
+\cmd{⎙{\Sigma}}, \cmd{⎙xy},
 \cmd{⎙REGS}, \cmd{⎙TAB},
 \cmd{⎙USER}.
 
@@ -299,7 +299,7 @@ trailing \texttt{***} marker.
 two-column row. Numbers only, max 11 chars per column.
 \item[\cmd{⎙r}] Print a named register/variable,
 labelled with its name.
-\item[\cmd{⎙$\alpha$}] Print a string register as text
+\item[\cmd{⎙{\alpha}}] Print a string register as text
 left-justified (no quotes, no label).
 \item[\cmd{⎙STK}] Print the stack registers (T, Z, Y, X
 or D, C, B, A, T, Z, Y, X with SSIZE8).
@@ -308,7 +308,7 @@ R00--R99) plus any currently allocated locals.
 \item[\cmd{⎙REGS}] Range of data registers from the
 \texttt{sss.nn} value in X (start $sss$, count $nn$). e.g.\ 10.08 in X
 prints R10--R17.
-\item[\cmd{⎙$\Sigma$}] All statistics summation
+\item[\cmd{⎙{\Sigma}}] All statistics summation
 registers ($n$, $\Sigma x$, $\Sigma y$, $\Sigma x^2$, $\Sigma xy$,
 $\Sigma\ln x$, $\Sigma\ln y$ and the cross terms used for regression).
 \item[\cmd{⎙XFN}] Print X, Y, Z as a triple
@@ -354,7 +354,7 @@ degree/radian/grad/DMS/multPi suffixes follow display conventions.
 \item[Time, date] Match the on-display format (DMY, MDY, YMD;
 \texttt{HH:MM:SS.dec}).
 \item[String] Quoted form via \cmd{⎙r} (with the
-register label); unquoted via \cmd{⎙$\alpha$}.
+register label); unquoted via \cmd{⎙{\alpha}}.
 \item[Matrix] HP-42S layout: \texttt{[~$m \times n$~Matrix~]} header
 followed by element list row by row. Complex matrices show
 \texttt{[~$m \times n$~Cpx~Matrix~]}.
@@ -426,7 +426,7 @@ The system clock is part of DMCP, not in the R47/C47 firmware. Reach
 the DMCP date/time setter via the \texttt{5.~Settings} item of the
 DMCP menu (\mmenuat{PREF}{F1} \cmd{DMCP} \texttt{5}).
 
-The clock is available through \cmd{Time$\to$ℸ}, which returns the
+The clock is available through \cmd{Time{\rightarrow}ℸ}, which returns the
 time to a hundredth of a second,
-\cmd{Date$\to$ⅅ}, and \cmd{TICKS\#} (a millisecond counter).
+\cmd{Date{\rightarrow}ⅅ}, and \cmd{TICKS\#} (a millisecond counter).
 \cmd{SETTIM} and \cmd{SETDAT} set them programmatically.

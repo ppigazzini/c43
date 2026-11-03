@@ -10,7 +10,7 @@ $10^x$, the trig and hyperbolic families with their inverses,
 $\pi$, factorial $x!$ (or $\Gamma(x{+}1)$ for non-integer $x$),
 \cmd{ABS}, \cmd{IP}, \cmd{FP}, \cmd{ceil},
 \cmd{floor}, \dots The complete list is in the catalog
-(\fcmd{$\alpha$}, or browse \fmenu{CAT}).
+(\fcmd{α}, or browse \fmenu{CAT}).
 
 \subsection{Trigonometric and hyperbolic}
 
@@ -130,12 +130,12 @@ phase-by-phase $V$, stores into R90--R92.
 \subsection{Star--delta and balanced-set transforms}
 
 \begin{itemize}[leftmargin=*,nosep]
-\item \cmd{Y$\to\Delta$} consumes a star (Y-connected) impedance
+\item \cmd{Y{\rightarrow}{\Delta}} consumes a star (Y-connected) impedance
 triplet in ZYX and returns the equivalent delta-connected triplet:
 $Z_{\Delta AB} = (Z_{YA}Z_{YB} + Z_{YB}Z_{YC} + Z_{YC}Z_{YA})/Z_{YC}$,
 cyclic.
-\item \cmd{$\Delta\to$Y} the inverse transform.
-\item \cmd{X$\to$BAL} takes a single value in $X$ and expands it
+\item \cmd{{\Delta}{\rightarrow}Y} the inverse transform.
+\item \cmd{X{\rightarrow}BAL} takes a single value in $X$ and expands it
 into a balanced three-phase triplet (Z\,$=\,X$, Y\,$=\,a\cdot X$,
 X\,$=\,a^2\cdot X$ with $a = \mathrm{e}^{j 2\pi/3}$).
 \end{itemize}
@@ -143,13 +143,13 @@ X\,$=\,a^2\cdot X$ with $a = \mathrm{e}^{j 2\pi/3}$).
 \subsection{Sequence components}
 
 \begin{itemize}[leftmargin=*,nosep]
-\item \mcmd{abc$\to$012}: from a phase-component triplet in ZYX,
+\item \mcmd{abc{\rightarrow}012}: from a phase-component triplet in ZYX,
 return the symmetrical (zero, positive, negative)-sequence triplet:
 $V_0 = (V_A+V_B+V_C)/3$,
 $V_1 = (V_A + a\,V_B + a^2\,V_C)/3$,
 $V_2 = (V_A + a^2\,V_B + a\,V_C)/3$.
-\item \mcmd{012$\to$abc}: the inverse. Each transform pair is
-self-consistent: \mcmd{abc$\to$012} followed by \mcmd{012$\to$abc}
+\item \mcmd{012{\rightarrow}abc}: the inverse. Each transform pair is
+self-consistent: \mcmd{abc{\rightarrow}012} followed by \mcmd{012{\rightarrow}abc}
 returns the original.
 \end{itemize}
 
@@ -167,7 +167,7 @@ A = \begin{bmatrix}1 & 1 & 1\\ 1 & a & a^2\\ 1 & a^2 & a\end{bmatrix},
 A^{-1}\,V_{012} = V_{ABC},
 \qquad V_{012} = \tfrac{1}{3} A\,V_{ABC}.
 \]
-\mcmd{zyx$\to$M} / \mcmd{M$\to$zyx}, two pages further into
+\mcmd{zyx{\rightarrow}M} / \mcmd{M{\rightarrow}zyx}, two pages further into
 the same \mmenu{ELEC} menu, convert between a ZYX triplet on the stack
 and a $3{\times}1$ matrix.
 
@@ -225,7 +225,7 @@ abc$\to$012
 \quad $V_1 = 1.030\angle 3.87°$,
 \quad $V_2 = 0.087\angle -147.7°$.
 
-\medskip\noindent Verify with the inverse: \mcmd{012$\to$abc}
+\medskip\noindent Verify with the inverse: \mcmd{012{\rightarrow}abc}
 returns $[1\angle 0°,\; 1.2\angle -110°,\; 0.9\angle 120°]$ as
 expected.
 \end{example}
@@ -233,8 +233,8 @@ expected.
 \subsection{ELEC menu shortcuts}
 
 \begin{itemize}[leftmargin=*,nosep]
-\item ADM shortcuts (\cmd{DEG}, \cmd{$\Rightarrow$DEG},
-\cmd{RAD}, \cmd{$\Rightarrow$RAD}, \cmd{RECT}, \cmd{POLAR})
+\item ADM shortcuts (\cmd{DEG}, \cmd{{\Rightarrow}DEG},
+\cmd{RAD}, \cmd{{\Rightarrow}RAD}, \cmd{RECT}, \cmd{POLAR})
 quickly toggle the angular display and complex output format
 without leaving the ELEC menu.
 \item \cmd{$\parallel$} (parallel-impedance, $XY/(X{+}Y)$) accepts
@@ -260,9 +260,9 @@ conversions. The arrow direction reflects which way the conversion
 goes:
 
 \begin{itemize}[leftmargin=*,nosep]
-\item \cmd{HMS$\to$HR}: decode HMS-coded decimal to decimal hours.
+\item \cmd{HMS{\rightarrow}HR}: decode HMS-coded decimal to decimal hours.
 \texttt{1.3 HMS$\to$HR} $\to 1.5$ (1\,h\,30\,min = 1.5\,h).
-\item \cmd{HR$\to$HMS}: encode decimal hours to HMS-coded decimal.
+\item \cmd{HR{\rightarrow}HMS}: encode decimal hours to HMS-coded decimal.
 \texttt{1.5 HR$\to$HMS} $\to 1.3$.
 \end{itemize}
 
@@ -298,8 +298,8 @@ This is the reason \cmd{.ms} needs both NIM and X variants.
 \item[\cmd{.d}] Strip the tag from any tagged angle or Time and
 return the underlying decimal value. \texttt{1°30'00" .d} $\to 1.5$.
 For non-degree angle sub-types (RAD, GRAD, MUL$\pi$) the result is
-in those units. Convert with \cmd{$\Rightarrow$DEG} or
-\cmd{$\Rightarrow$D.MS} first if you specifically want decimal
+in those units. Convert with \cmd{{\Rightarrow}DEG} or
+\cmd{{\Rightarrow}D.MS} first if you specifically want decimal
 degrees.
 \item[\cmd{.ms$^{-1}$}] Encode any tagged angle as sexagesimal-coded
 decimal (DMSdecimal), independent of the original sub-type.
@@ -319,7 +319,7 @@ avoid the polymorphism of \cmd{.ms}:
 \item \cmd{H.MS$\to\mathbb{T}$}: HMS-coded decimal hours to Time.
 \item \cmd{$\mathbb{T}\to$zyx}: Time to three stack elements (h, m, s).
 \item \cmd{zyx$\to\mathbb{T}$}: three stack elements (h, m, s) to Time.
-\item \cmd{$\to$D}, \cmd{$\to$x}: Time/Date conversions to date or
+\item \cmd{{\rightarrow}D}, \cmd{{\rightarrow}x}: Time/Date conversions to date or
 day-of-year integer.
 \item \cmd{Date$\to\mathbb{D}$}, \cmd{$\mathbb{D}\to$x}, \cmd{$\mathbb{D}\to$J}: date type
 conversions.
@@ -395,7 +395,7 @@ still run, but newer documentation favours the explicit
 \item the beta family: \cmd{$\beta$(x,y)}, \cmd{LN$\beta$};
 \item the error function: \cmd{erf}, \cmd{erfc};
 \item Bessel functions: \cmd{J$_y$(x)}, \cmd{Y$_y$(x)};
-\item Riemann's $\zeta$: \cmd{$\zeta$(x)};
+\item Riemann's $\zeta$: \cmd{{\zeta}(x)};
 \item the Lambert $W$ function: \cmd{W$_p$} and inverse \cmd{W$^{-1}$};
 \item the Gudermannian and inverse: \cmd{g$_d$}, \cmd{g\_d$^{-1}$};
 \item Jacobi elliptic functions: \cmd{sn(u,m)}, \cmd{cn(u,m)},
@@ -449,7 +449,7 @@ enforces, which are not always the ones the mathematics allows.
   The complex path is unchecked \\
 \cmd{I$_{xyz}$} & $0\le x\le 1$, $y>0$, $z>0$, real &
   Regularised incomplete beta; complex input is rejected \\
-\cmd{$\zeta$(x)} & $\mathbb{C}$ &
+\cmd{{\zeta}(x)} & $\mathbb{C}$ &
   Pole at $x=1$; no domain check of its own \\
 \cmd{erf} & $\mathbb{R}$ & Unrestricted; complex input is rejected \\
 \cmd{erfc} & $\mathbb{R}$ & Unrestricted; complex input is rejected \\
@@ -517,7 +517,7 @@ sub-menus of \gmenu{X.FN}: implemented domain.}
   Physicists' $H_n$ \\
 \cmd{L$_m$} & \mmenu{Orthog} & $x$ real, integer $m\ge 0$ &
   Laguerre, the $\alpha=0$ case of the next row \\
-\cmd{L\_(m$\alpha$)} & \mmenu{Orthog} & $x$ real, integer $m\ge 0$,
+\cmd{L\_(m{\alpha})} & \mmenu{Orthog} & $x$ real, integer $m\ge 0$,
   $\alpha>-1$ & Generalised Laguerre $L_m^{(\alpha)}$, with $\alpha$
   taken from $Z$ \\
 \cmd{P$_n$} & \mmenu{Orthog} & $x$ real, integer $n\ge 0$ & Legendre \\
@@ -633,18 +633,18 @@ single rounded 34-digit number and discards the guard.
 \toprule
 \textbf{Category} & \textbf{Functions} & \textbf{Effect} \\
 \midrule
-Entry      & \cmd{X$\to$XFN}, \cmd{X$\pi$}                                                                                                                          & promote 34-digit input / fetch $\pi$ to 1000 digits \\
-Trig       & \cmd{XSIN}, \cmd{XCOS}, \cmd{XTAN}, \cmd{XASIN}, \cmd{XACOS}, \cmd{XATAN}, \cmd{XATAN2}, \cmd{X$\Rightarrow$DEG}, \cmd{X$\Rightarrow$RAD}, \cmd{XDRG}        & 1034-digit trig; \cmd{XATAN2} consumes two triplets \\
+Entry      & \cmd{X{\rightarrow}XFN}, \cmd{X{\pi}}                                                                                                                          & promote 34-digit input / fetch $\pi$ to 1000 digits \\
+Trig       & \cmd{XSIN}, \cmd{XCOS}, \cmd{XTAN}, \cmd{XASIN}, \cmd{XACOS}, \cmd{XATAN}, \cmd{XATAN2}, \cmd{X{\Rightarrow}DEG}, \cmd{X{\Rightarrow}RAD}, \cmd{XDRG}        & 1034-digit trig; \cmd{XATAN2} consumes two triplets \\
 Arithmetic & \cmd{XADD}, \cmd{XSUB}, \cmd{XMULT}, \cmd{XDIV}, \cmd{XPOWER}, \cmd{XXRTY}, \cmd{XMOD}, \cmd{XCHS}, \cmd{XMOD$\measuredangle$}                                  & binary ops take two triplets, return one \\
 Functions  & \cmd{XSQR}, \cmd{XSQRT}, \cmd{XLOG}, \cmd{XLN}, \cmd{Xⅇ\^{}X}, \cmd{X10\^{}X}, \cmd{X1/X}                                                  & unary, full 1034-digit precision \\
 Rounding   & \cmdi{XRDP}{XRDP\,n}, \cmdi{XRSD}{XRSD\,n}, \texttt{[$\times$][+]}                                                                                                       & round to $n$ decimal places / $n$ significant digits / collapse to 34-digit Real \\
 \bottomrule
 \end{tabular}
 
-\subsection{Example: $\pi$ to 1000 digits, four ways}
+\subsection{Example: {\pi} to 1000 digits, four ways}
 
 \begin{example}
-\textbf{The easy way.} Press \cmd{X$\pi$}. The display shows a
+\textbf{The easy way.} Press \cmd{X{\pi}}. The display shows a
 triplet whose $X\cdot Y+Z$ value is $\pi$ to 1000 visible digits.
 \cmd{SHOW} reveals them on a multi-line screen, one screenful at a
 time, so press \pcmd{R/S} three more times to page through the remaining screens
@@ -655,7 +655,7 @@ time, so press \pcmd{R/S} three more times to page through the remaining screens
 RAD\quad 0 X$\to$XFN\quad XACOS\quad 2 X$\to$XFN\quad XMULT
 \end{quote}
 gives $2\arccos(0) = \pi$ to 1000 digits. Build each operand with
-\cmd{X$\to$XFN} rather than by keying three registers by hand: it is
+\cmd{X{\rightarrow}XFN} rather than by keying three registers by hand: it is
 shorter, and it produces the triplet the XFN routines expect instead of
 one that merely resembles it.
 
@@ -717,7 +717,7 @@ A pre-built USER-key state file \texttt{xfnToC47user.s47} (and the
 R47 equivalent \texttt{xfnToR47user.s47}) is in the firmware
 distribution's \texttt{STATE/} directory. Loading it with
 \mmenuat{I/O}{F4} \cmd{LOADST} overlays a USER-mode keymap where
-\cmd{X$\to$XFN}, \cmd{XSIN}, \cmd{XCOS}, etc.\ sit on the
+\cmd{X{\rightarrow}XFN}, \cmd{XSIN}, \cmd{XCOS}, etc.\ sit on the
 labelled keys (XEQ, SIN, COS, \dots) for fluent extended-precision
 entry. Save your current USER assignments before loading.
 \end{tip}
@@ -734,7 +734,7 @@ same rules.
 
 \begin{description}
 \item[\cmd{SOLVE} / \cmd{SLVQ}] One-variable real root finder. Set the
-estimates \vr{$\downarrow$EST} and \vr{$\uparrow$EST}, point at a
+estimates \vr{{\downarrow}EST} and \vr{{\uparrow}EST}, point at a
 program containing one \cmd{MVAR} statement, and call \cmd{SOLVE}. The
 \cbflag[s]{SOLVING} system flag is \set\ during the search. Result codes
 0--5 distinguish \enquote{found}, \enquote{possible pole}, \enquote{local extremum},
@@ -748,7 +748,7 @@ result code 200 indicating that the conjugate root has been confirmed.
 use inside programs.
 
 \item[\cmd{∫f\,d}] Numerical integrator using the limits
-\vr{$\downarrow$Lim} and \vr{$\uparrow$Lim} and the accuracy
+\vr{{\downarrow}Lim} and \vr{{\uparrow}Lim} and the accuracy
 \vr{ACC}. \cbflag[s]{INTING} is the system flag while integration is in
 progress.
 \end{description}

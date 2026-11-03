@@ -37,10 +37,10 @@ highlighted. Within the editor:
 
 \begin{itemize}[leftmargin=*,nosep]
 \item Numeric input updates the current element on \pcmd{ENTER}.
-\item \key{$\uparrow$} and \key{$\downarrow$} move a row up or down.
+\item \key{↑} and \key{↓} move a row up or down.
 Columns are softkeys, not keyboard keys: \mmenuat{M\_EDIT}{F5} moves
 left and \mmenuat{M\_EDIT}{F6} right. There is no right-arrow key on the
-keyboard at all, and \key{$\leftarrow$} is backspace, which edits the
+keyboard at all, and \key{←} is backspace, which edits the
 current cell rather than leaving it. \mmenu{M\_EDIT} repeats
 $\uparrow$ and $\downarrow$ on \mmenuatf{M\_EDIT}{F5} and
 \mmenuatf{M\_EDIT}{F6} for anyone who prefers the menu throughout.
@@ -131,11 +131,11 @@ for the common vector operations:
 \cmd{DOT}    & dot product of two vectors \\
 \cmd{CROSS}  & cross product of two 3-vectors \\
 \cmd{UNITV}  & unit vector ($X / |X|$) \\
-\cmd{$\to$POL$_{cx}$} & 2D vector $\to$ polar pair \\
-\cmd{$\to$POL$_{hp}$} & HP-style polar conversion (with \cbflag[s]{RP$_{hp}$}) \\
-\cmd{$\to$RECT$_{cx}$} & polar pair $\to$ 2D vector \\
-\cmd{$\to$CYL}, \cmd{$\to$SPH} & tag a 3-vector as cylindrical/spherical \\
-\cmd{$\to$RECT}    & convert tag to rectangular \\
+\cmd{{\rightarrow}POL$_{cx}$} & 2D vector $\to$ polar pair \\
+\cmd{{\rightarrow}POL$_{hp}$} & HP-style polar conversion (with \cbflag[s]{RP$_{hp}$}) \\
+\cmd{{\rightarrow}RECT$_{cx}$} & polar pair $\to$ 2D vector \\
+\cmd{{\rightarrow}CYL}, \cmd{{\rightarrow}SPH} & tag a 3-vector as cylindrical/spherical \\
+\cmd{{\rightarrow}RECT}    & convert tag to rectangular \\
 \bottomrule
 \end{tabularx}
 
@@ -167,14 +167,14 @@ treatment of the roots, \refan{0031} of the identification.
                coefficient vector \\
 \cmd{SLVP}   & every root of a polynomial of any degree; coefficient
                vector only (\autoref{sec:slvp}) \\
-\cmd{V\,$\to$\,EQ} & write the coefficient vector in $X$ out as
+\cmd{V\,{\rightarrow}\,EQ} & write the coefficient vector in $X$ out as
                equation text \\
 \midrule
-\cmd{x\,$\to$\,POLY} & given a real in $X$ and a degree, find a
+\cmd{x\,{\rightarrow}\,POLY} & given a real in $X$ and a degree, find a
                polynomial with integer coefficients that the value
                very nearly satisfies, and return its coefficient
                vector. The algebraic-dependency search, \refan{0031} \\
-\cmd{V\,$\to$\,$\Sigma$=0} & given a vector, find small integer
+\cmd{V\,{\rightarrow}\,{\Sigma}=0} & given a vector, find small integer
                multipliers that make the weighted sum vanish. The
                linear-dependency search of the same note \\
 \cmd{zyx$\leftrightarrow$\,$\bar{v}_3$} & exchange $Z, Y, X$ with a
@@ -182,16 +182,16 @@ treatment of the roots, \refan{0031} of the identification.
 \cmd{tzyx$\leftrightarrow$\,$\bar{v}_4$} & the same for $T, Z, Y, X$
                and a 4-element vector \\
 \midrule
-\cmd{zyx\,$\to$\,$\bar{v}_3$} & compose a 3-element vector from
+\cmd{zyx\,{\rightarrow}\,$\bar{v}_3$} & compose a 3-element vector from
                $Z, Y, X$ \\
-\cmd{$\bar{v}_3$\,$\to$\,zyx} & decompose it back to $Z, Y, X$ \\
-\cmd{tzyx\,$\to$\,$\bar{v}_4$} & compose a 4-element vector from
+\cmd{$\bar{v}_3$\,{\rightarrow}\,zyx} & decompose it back to $Z, Y, X$ \\
+\cmd{tzyx\,{\rightarrow}\,$\bar{v}_4$} & compose a 4-element vector from
                $T, Z, Y, X$ \\
-\cmd{$\bar{v}_4$\,$\to$\,tzyx} & decompose it back to $T, Z, Y, X$ \\
-\cmd{R$_{Xnn}$$\to$V} & build a vector of $n$ elements, $n$ taken
+\cmd{$\bar{v}_4$\,{\rightarrow}\,tzyx} & decompose it back to $T, Z, Y, X$ \\
+\cmd{R$_{Xnn}${\rightarrow}V} & build a vector of $n$ elements, $n$ taken
                from $X$, filled from the stack or from an ascending
                register range \\
-\cmd{V$\to$R$_{nn}$}  & copy the elements of the vector in $X$ out to
+\cmd{V{\rightarrow}R$_{nn}$}  & copy the elements of the vector in $X$ out to
                an ascending register range \\
 \bottomrule
 \end{tabularx}
@@ -203,10 +203,10 @@ and for a long polynomial it is the only comfortable one. For a short
 one the g row is quicker, because the coefficients are usually typed
 anyway.
 
-\cmd{zyx\,$\to$\,$\bar{v}_3$} packs $Z, Y, X$ into a $1\times3$ vector
+\cmd{zyx\,{\rightarrow}\,$\bar{v}_3$} packs $Z, Y, X$ into a $1\times3$ vector
 in the order the stack is displayed, so a quadratic keyed as $a$,
 $b$, $c$ becomes $[\,a,\ b,\ c\,]$, already highest power first.
-\cmd{tzyx\,$\to$\,$\bar{v}_4$} does the same for four registers and a
+\cmd{tzyx\,{\rightarrow}\,$\bar{v}_4$} does the same for four registers and a
 cubic. Both have an inverse on the next softkey, and the unshifted
 \cmd{zyx$\leftrightarrow$\,$\bar{v}_3$} and
 \cmd{tzyx$\leftrightarrow$\,$\bar{v}_4$} pick the direction from what
@@ -219,13 +219,13 @@ angle tags. Plain untagged coefficients are packed in stack order and
 nothing else happens to them.
 \end{note}
 
-Beyond four coefficients the stack runs out. \cmd{R$_{Xnn}$$\to$V}
+Beyond four coefficients the stack runs out. \cmd{R$_{Xnn}${\rightarrow}V}
 takes the element count from $X$ and then prompts for where to read
 from: answer with $Y$ and it fills from the stack registers above the
 count, which reaches degree six, answer with a numbered register and
 it fills from R00--R99 instead, which reaches any degree
 \cmd{SLVP} can solve. It recalls rather than moves: the
-source values are still there afterwards. \cmd{V$\to$R$_{nn}$} is the
+source values are still there afterwards. \cmd{V{\rightarrow}R$_{nn}$} is the
 way back out, and is also how a root vector is unpacked into registers
 one root at a time.
 
@@ -238,7 +238,7 @@ the coefficients in writing order, pack them, and solve.
 \item \keysIn{1 \pcmd{ENTER} 3 \pcmd{CHS} \pcmd{ENTER} 2}: the coefficients,
 in writing order.
 \item \gmenu{ADV}, then \gmkey{POLY}.
-\item \gkey{F1} (\mcmd{zyx\,$\to$\,$\bar{v}_3$}) packs them into
+\item \gkey{F1} (\mcmd{zyx\,{\rightarrow}\,$\bar{v}_3$}) packs them into
 $[\,1\ \ {-3}\ \ 2\,]$.
 \item \key{F1} (\mcmd{SLVQ}) solves.
 \end{enumerate}
@@ -272,10 +272,10 @@ steps solve a polynomial of any degree, with only the vector
 construction changing.
 \end{example}
 
-\subsection{From vector to equation: \cmd{V\,$\to$\,EQ}}\label{sec:vtoeq}
+\subsection{From vector to equation: \cmd{V\,{\rightarrow}\,EQ}}\label{sec:vtoeq}
 
 A coefficient vector says what the polynomial is but cannot be
-plotted, differentiated or integrated. \cmd{V\,$\to$\,EQ} closes that
+plotted, differentiated or integrated. \cmd{V\,{\rightarrow}\,EQ} closes that
 gap: it takes a real coefficient vector in $X$ and leaves a string,
 the same polynomial written out in the equation syntax of
 \autoref{ch:equations}. So $[\,1,\ -2,\ -4\,]$ becomes
@@ -457,11 +457,11 @@ cylindrical, and spherical interpretations:
 
 \begin{itemize}[nosep]
 \item Untagged: rectangular $(x, y, z)$.
-\item \cmd{$\to$CYL}: cylindrical $(\rho, \varphi, z)$.
-\item \cmd{$\to$SPH}: spherical $(r, \theta, \varphi)$.
+\item \cmd{{\rightarrow}CYL}: cylindrical $(\rho, \varphi, z)$.
+\item \cmd{{\rightarrow}SPH}: spherical $(r, \theta, \varphi)$.
 \end{itemize}
 
-The verbs \cmd{$\to$RECT}, \cmd{$\to$CYL}, \cmd{$\to$SPH} convert
+The verbs \cmd{{\rightarrow}RECT}, \cmd{{\rightarrow}CYL}, \cmd{{\rightarrow}SPH} convert
 between tags (changing the underlying numeric components in the
 process).
 
@@ -655,7 +655,7 @@ locate a value in the indexed matrix \\
 \cmd{M.SQRT}          & matrix square root \\
 \mcmd{[A]}, \mcmd{[A$^{-1}$]} (ELEC) & symmetrical-component
 (Fortescue) transformation matrices (\autoref{sec:elec}) \\
-\cmd{zyx$\to$M}, \cmd{M$\to$zyx} & convert a 3-element stack
+\cmd{zyx{\rightarrow}M}, \cmd{M{\rightarrow}zyx} & convert a 3-element stack
 triplet to a 3$\times$1 matrix and back: the bridge between
 the ELEC triple-register workflow and matrix-based methods \\
 \bottomrule

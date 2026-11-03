@@ -4,18 +4,18 @@
 
 R47 has a dedicated \emph{Alpha Input Mode (AIM)} with a complete
 upper-case, lower-case, super-/sub-script, Greek, and symbol set.
-Enter AIM with \fcmd{$\alpha$}, or by long-pressing
+Enter AIM with \fcmd{α}, or by long-pressing
 \key{XEQ}. The status bar shows \ann{A}, \ann{a}, \ann{$\infty$} (the
 super-/sub-/normal-script lock indicator), and case-lock arrows.
 
 \section{Entering and leaving AIM}
 
 \begin{itemize}[leftmargin=*,nosep]
-\item \fcmd{$\alpha$} opens AIM.
+\item \fcmd{α} opens AIM.
 \item \pcmd{ENTER} closes AIM and pushes the alpha buffer as a string
 onto the stack.
 \item \pcmd{EXIT} closes AIM, discarding the buffer.
-\item \cmd{CLA} (long-press \key{$\leftarrow$} in AIM) clears the
+\item \cmd{CLA} (long-press \key{←} in AIM) clears the
 buffer.
 \item \cmd{CLN} (in NIM, not AIM) is the analogue for the numeric
 buffer.
@@ -29,7 +29,7 @@ While in AIM:
 \item \fkey{CASE UP} cycles case lock upwards
 (a~$\to$~A~$\to$~symbols);
 \item \fkey{CASE DN} cycles it downwards;
-\item \gkey{$\uparrow$} / \gkey{$\downarrow$} cycle the
+\item \gkey{↑} / \gkey{↓} cycle the
 super-/normal-/sub-script lock;
 \item \fkey{} on its own flips the case of just the next character
 (\texttt{$<$f$>$lipchar});
@@ -60,9 +60,9 @@ $\mathbb{Q}$, $\mathbb{N}$, $\mathbb{Z}$, $\mathbb{D}$).
 \end{itemize}
 
 The full set is browsable through \cmd{FBR} (\mmenuati{α.FN}{$\alpha$.FN.1}{F1}).
-The font browser has 36 pages; navigate with \key{$\uparrow$},
-\key{$\downarrow$}, or by jumping to a specific code page. To insert
-a character into the alpha buffer, use \cmd{x$\to\alpha$} from the
+The font browser has 36 pages; navigate with \key{↑},
+\key{↓}, or by jumping to a specific code page. To insert
+a character into the alpha buffer, use \cmd{x{\rightarrow}{\alpha}} from the
 font-browser screen.
 
 \section{Common alpha-mode menus}
@@ -81,7 +81,7 @@ characters).
 
 The alpha entry buffer is a separate area from the stack. It is
 \emph{not} a directly addressable alpha register: you cannot
-\cmd{STO\,'$\alpha$'}. Instead, in AIM, the \cmd{X.SWAP} command
+\cmd{STO\,'{\alpha}'}. Instead, in AIM, the \cmd{X.SWAP} command
 (\mmenu{ALPHA}) swaps the alpha buffer with the string equivalent
 of $X$.
 
@@ -102,15 +102,15 @@ AVIEW R.00          ; show it \\
 RTN
 \end{quote}
 
-\section{The Font Browser and \mmenu{Myα}}
+\section{The Font Browser and \lmenu{Myα}}
 
 The \texttt{$\alpha$.FN} menu offers the font browser
-(\cmd{FBR}, on \mmenuati{α.FN}{$\alpha$.FN.1}{F1}), \cmd{x$\to\alpha$}
-(append the character whose \emph{code} is in $X$), \cmd{$\alpha\to$x} (parse the
+(\cmd{FBR}, on \mmenuati{α.FN}{$\alpha$.FN.1}{F1}), \cmd{x{\rightarrow}{\alpha}}
+(append the character whose \emph{code} is in $X$), \cmd{{\alpha}{\rightarrow}x} (parse the
 current string as a number), and the various $\alpha$ stack/string
-operations: \cmd{$\alpha$LENG}, \cmd{$\alpha$POS},
-\cmd{$\alpha$SL}, \cmd{$\alpha$SR}, \cmd{$\alpha$RL}, \cmd{$\alpha$RR},
-\cmd{$\alpha$PARSE}.
+operations: \cmd{{\alpha}LENG}, \cmd{{\alpha}POS},
+\cmd{{\alpha}SL}, \cmd{{\alpha}SR}, \cmd{{\alpha}RL}, \cmd{{\alpha}RR},
+\cmd{{\alpha}PARSE}.
 
 The \mmenu{Myα} menu, opened from \mmenuatfi{α}{$\alpha$.1}{F1} (or by
 long-pressing \fkey{} in AIM if \cbflag[s]{KEY.LP} is \set), is a
@@ -124,15 +124,15 @@ which you can pin frequently used characters via \mcmd{ASN} (see
 \toprule
 \textbf{Cmd} & \textbf{Effect} \\
 \midrule
-\cmd{$\alpha$LENG} & length of the alpha buffer in characters \\
-\cmd{$\alpha$POS\,'sub'} & position of substring in alpha; 0 if not found \\
-\cmd{$\alpha$SL\,n} & shift alpha left by $n$ characters \\
-\cmd{$\alpha$SR\,n} & shift alpha right by $n$ \\
-\cmd{$\alpha$RL\,n} & rotate alpha left \\
-\cmd{$\alpha$RR\,n} & rotate alpha right \\
-\cmd{$\alpha$PARSE} & parse alpha as a numeric expression and push the result \\
-\cmd{x$\to\alpha$} & append the character with code $X$ (as HP-42S \texttt{XTOA}); $X<32768$. Takes a destination register \\
-\cmd{$\alpha\to$x} & parse alpha as a number into $X$ \\
+\cmd{{\alpha}LENG} & length of the alpha buffer in characters \\
+\cmd{{\alpha}POS\,'sub'} & position of substring in alpha; 0 if not found \\
+\cmd{{\alpha}SL\,n} & shift alpha left by $n$ characters \\
+\cmd{{\alpha}SR\,n} & shift alpha right by $n$ \\
+\cmd{{\alpha}RL\,n} & rotate alpha left \\
+\cmd{{\alpha}RR\,n} & rotate alpha right \\
+\cmd{{\alpha}PARSE} & parse alpha as a numeric expression and push the result \\
+\cmd{x{\rightarrow}{\alpha}} & append the character with code $X$ (as HP-42S \texttt{XTOA}); $X<32768$. Takes a destination register \\
+\cmd{{\alpha}{\rightarrow}x} & parse alpha as a number into $X$ \\
 \cmd{X.SWAP}      & swap alpha buffer with $X$ \\
 \cmd{X.EDIT}      & edit $X$ as a string \\
 \cmdi{AVIEW}{AVIEW\,reg}  & display the contents of a register (the
@@ -156,21 +156,21 @@ takes the place of the HP-42S alpha register. The default is register
 \toprule
 \textbf{Cmd} & \textbf{Effect} \\
 \midrule
-\cmdi{$\alpha$REG}{$\alpha$REG\,reg} & select a numbered or lettered register, or a
+\cmdi{{\alpha}REG}{$\alpha$REG\,reg} & select a numbered or lettered register, or a
                user variable, as the alpha register. The register
                is cleared when it is selected. A local register cannot
                be chosen, and a reserved variable is refused with
                \msg{Reserved variable name} \\
-\cmd{$\alpha$REGX} & the same, with the selection taken from $X$: a number
+\cmd{{\alpha}REGX} & the same, with the selection taken from $X$: a number
                selects a register, and a string selects a variable by
                name, which is created if it does not exist \\
-\cmd{$\alpha$REG\#} & return the current selection: the register number,
+\cmd{{\alpha}REG\#} & return the current selection: the register number,
                or the name of the variable as a string \\
 \bottomrule
 \end{tabularx}
 
-\noindent \cmd{$\alpha$REG} and \cmd{$\alpha$REG\#} are on the second
-page of \mmenu{42}; \cmd{$\alpha$REG\#} and \cmd{$\alpha$REGX} are in
+\noindent \cmd{{\alpha}REG} and \cmd{{\alpha}REG\#} are on the second
+page of \mmenu{42}; \cmd{{\alpha}REG\#} and \cmd{{\alpha}REGX} are in
 \gmenu{INFO} as well. Deleting the variable that is the alpha register
 resets the selection to \texttt{K}.
 

@@ -35,7 +35,7 @@ $O, U, V, W$ & 221--224           & General purpose \\
 \end{tabularx}
 \end{table}
 
-Indirection through \enquote{\cmd{$\to$}} (the prefix in TAM menus) lets a
+Indirection through \enquote{\cmd{{\rightarrow}}} (the prefix in TAM menus) lets a
 function operate on register \texttt{R<n>} where the index $n$ comes
 from another register or variable.
 
@@ -48,7 +48,7 @@ Store $42$ in \R{15}, then recall via indirection through $X$:
 indirection arrow; \texttt{X} as the indirect register; result is 42)
 \end{example}
 
-The \cmd{REGS} catalog (\gkey{$\uparrow$}) browses all registers
+The \cmd{REGS} catalog (\gkey{↑}) browses all registers
 and variables. Inside \cmd{REGS}, press \key{.} to switch between
 register and variable view, \key{R/S} to switch between contents and
 storage view, and the letter keys \key{A}--\key{Z} or any two-digit
@@ -101,9 +101,9 @@ for each \cmd{FOR} that is running (\autoref{ch:programming}).
 
 The classical \cmd{STO+}, \cmd{STO-}, \cmd{STO×}, \cmd{STO÷}
 arithmetic-store variants are present, and the equivalents for
-\cmd{RCL} are present too. There are also \cmd{STO$\uparrow$},
-\cmd{STO$\downarrow$} (store maximum, minimum) and \cmd{RCL$\uparrow$},
-\cmd{RCL$\downarrow$}.
+\cmd{RCL} are present too. There are also \cmd{STO{\uparrow}},
+\cmd{STO{\downarrow}} (store maximum, minimum) and \cmd{RCL{\uparrow}},
+\cmd{RCL{\downarrow}}.
 
 \subsection{The full table of \cmd{STO} variants}
 
@@ -116,8 +116,8 @@ arithmetic-store variants are present, and the equivalents for
 \cmd{STO-}   & subtract $X$ from the register \\
 \cmd{STO×} & multiply by $X$ \\
 \cmd{STO÷}   & divide by $X$ \\
-\cmd{STO$\uparrow$} & store $\max(X, \text{reg})$ \\
-\cmd{STO$\downarrow$} & store $\min(X, \text{reg})$ \\
+\cmd{STO{\uparrow}} & store $\max(X, \text{reg})$ \\
+\cmd{STO{\downarrow}} & store $\min(X, \text{reg})$ \\
 \cmd{STOS}   & store the entire stack into a contiguous register block \\
 \cmd{STOEL}  & store $X$ into the current element of the indexed matrix \\
 \cmd{STOIJ}  & set the matrix indices $I, J$ \\
@@ -142,7 +142,7 @@ unintuitive-but-consistent assignment). Manipulate them with:
 rule (\autoref{sec:diftrue}).
 \end{itemize}
 
-\cmd{FLGS} (\gkey{$\downarrow$}) opens an interactive flag browser.
+\cmd{FLGS} (\gkey{↓}) opens an interactive flag browser.
 \cmd{STATUS} (in the \gmenu{INFO} menu) gives a one-screen overview of
 the most important named flags.
 
@@ -180,8 +180,8 @@ Quoting is what separates a variable from a register, and it matters
 most for one-letter names. In a program, \cmd{STO} \texttt{‘E’} stores
 into the \emph{variable} \texttt{E} and leaves the lettered register
 \texttt{E} untouched; \cmd{STO} \texttt{E} stores into the register. At
-the keyboard the same split is the \fcmd{$\alpha$} key: a bare letter
-keyed into the prompt is the register, while \fcmd{$\alpha$} followed by
+the keyboard the same split is the \fcmd{α} key: a bare letter
+keyed into the prompt is the register, while \fcmd{α} followed by
 the letters and \pcmd{ENTER} names a variable (\autoref{sec:tam}). Both
 cases are true of upper and lower case alike: \texttt{a} keyed
 straight into the prompt is register \texttt{A}.
@@ -193,13 +193,13 @@ Three groups, in three quite different senses.
 
 \paragraph{Reserved variables.} These seventeen names always reach the
 machine's own variable, so you cannot have one of your own by that name:
-\vr{ACC}, \vr{$\uparrow$Lim}, \vr{$\downarrow$Lim},
-\vr{$\uparrow$EST}, \vr{$\downarrow$EST}, \vr{$\uparrow$X},
-\vr{$\downarrow$X}, \vr{$\uparrow$Y}, \vr{$\downarrow$Y},
+\vr{ACC}, \vr{{\uparrow}Lim}, \vr{{\downarrow}Lim},
+\vr{{\uparrow}EST}, \vr{{\downarrow}EST}, \vr{{\uparrow}X},
+\vr{{\downarrow}X}, \vr{{\uparrow}Y}, \vr{{\downarrow}Y},
 and the TVM set \vr{FV}, \vr{I\%/a}, \vr{i\%}, \vr{NPPER},
 \vr{PPER/a}, \vr{PMT}, \vr{PV}, \vr{CPER/a}. This is a feature as
 often as a trap: a quoted \cmd{STO} on \vr{ACC} is how a program sets
-the integration accuracy, and on \vr{$\downarrow$Lim} the lower limit.
+the integration accuracy, and on \vr{{\downarrow}Lim} the lower limit.
 
 \paragraph{Lettered registers.} \texttt{A}--\texttt{Z} are registers,
 not variables, and four to eight of them are the stack
@@ -264,7 +264,7 @@ The C47 wiki recommends:
 \item Camel-case for long-lived program variables: \vr{maxIter},
 \vr{lastResult}.
 \item All-caps prefix for global state: \cmd{CFG}, \cmd{LOG}.
-\item Reserved symbols (\mcmd{$\Sigma$}, \mcmd{$\Delta$}, etc.) for
+\item Reserved symbols (\mcmd{{\Sigma}}, \mcmd{{\Delta}}, etc.) for
 mathematical state.
 \end{itemize}
 
@@ -308,7 +308,7 @@ no demo content; \cmd{LOADST} that one when you start a session, then
 \cmd{CLREGS}  & clear all numbered registers \R{00}--\R{99} \\
 \cmd{CLVall}  & clear all named variables \\
 \cmd{CLMall}  & clear all user menus \\
-\cmd{CL$\Sigma$} & clear the statistics matrix \\
+\cmd{CL{\Sigma}} & clear the statistics matrix \\
 \cmd{CLFALL}  & clear all flags \\
 \cmd{CLLCD}   & clear LCD (display refresh) \\
 \cmd{CLMENU}  & clear the current user menu \\
