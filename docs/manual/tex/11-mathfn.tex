@@ -42,10 +42,17 @@ the range $(-\pi, \pi]$ and is tagged in the current ADM.
 \cmd{$\mathrm{e}^x$} & exponential \\
 \cmd{$10^x$} & power of 10 \\
 \cmd{$2^x$}  & power of 2 \\
-\cmd{$\mathrm{e}^x-1$} & accurate $\mathrm{e}^x - 1$ for small $x$ \\
+\cmd{ⅇˣ-1} & accurate $\mathrm{e}^x - 1$ for small $x$ (\mmenuatf{EXP}{F5}):\newline
+  \keysIn{0.001 \mcmd{ⅇˣ-1}} gives \screenRes{0.001\,000\,500\,166\,708\,341\,7} \\
 \cmd{y$^x$}  & general power \\
 \cmd{$\sqrt{x}$}, \cmd{$x^2$}, \cmd{1/x} & on the primary keyboard \\
-\cmd{$\sqrt[3]{x}$}, \cmd{$\sqrt[y]{x}$} & cube and arbitrary roots \\
+\cmd{x³} & cube, $x^3$ (\mmenuat{EXP}{F1}): \keysIn{2 \mcmd{x³}} gives \screenRes{8} \\
+\cmd{√(1+x²)} & $\sqrt{1+x^2}$ in one step (\mmenuat{EXP}{F3}):\newline
+  \keysIn{3 \mcmd{√(1+x²)}} gives \screenRes{3.162\,277\,660\,168\,379\,332\,0} \\
+\cmd{\cubertX} & cube root, real for a negative real $x$ (\mmenuatf{EXP}{F1}):
+  \keysIn{27 \pcmd{CHS} \mcmd{\cubertX}} gives \screenRes{-3} \\
+\fcmd{\xthrtY} & $\sqrt[x]{y}$, the $X$-th root of $Y$, on the \pcmd{yˣ} key and at
+  \mmenuatf{EXP}{F2}: \keysIn{8 \pcmd{ENTER} 3 \fcmd{\xthrtY}} gives \screenRes{2} \\
 \bottomrule
 \end{tabularx}
 
@@ -61,6 +68,9 @@ the range $(-\pi, \pi]$ and is tagged in the current ADM.
 \cmd{ceil}   & ceiling \\
 \cmd{ROUND}  & round $X$ to the digits the display shows, under \cmd{DRM} (\autoref{sec:drm}) \\
 \cmd{ROUNDI} & round to the nearest long integer, a tie away from zero, whatever \cmd{RM} and \cmd{DRM} are set to \\
+\gcmd{→I} & on the \pcmd{LOG} key: a real becomes a long integer as with \cmd{ROUNDI}
+  (\keysIn{2.5 \gcmd{→I}} gives \screenRes{3}), a long integer becomes a short integer
+  in the last integer base used, and a short integer becomes a long integer again \\
 \cmd{RSD}    & round to \cmd{SDIGS} significant digits \\
 \cmd{RDP}    & round to \scmd{DSP} decimal places \\
 \cmd{XRDP}, \cmd{XRSD} & extended-precision variants \\
@@ -324,6 +334,12 @@ avoid the polymorphism of \cmd{.ms}:
 \item \cmd{H.MS$\to\mathbb{T}$}: HMS-coded decimal hours to Time.
 \item \cmd{$\mathbb{T}\to$zyx}: Time to three stack elements (h, m, s).
 \item \cmd{zyx$\to\mathbb{T}$}: three stack elements (h, m, s) to Time.
+\item \cmd{ⅅ{\rightarrow}zyx} (\mmenuatf{CLK}{F1}): a date in \X\ to three long
+integers in \Z, \Y\ and \X, in the order the date format sets: under \cmd{YMD}
+year in \Z, month in \Y, day in \X. \keysIn{2026.1103 \mcmd{x{\rightarrow}ⅅ} \mcmd{ⅅ{\rightarrow}zyx}}
+gives \screenRes{3} with 11 in \Y\ and 2026 in \Z.
+\item \cmd{zyx{\rightarrow}ⅅ} (\mmenuatg{CLK}{F1}): the reverse, three stack
+elements in the same order to a date.
 \item \cmd{{\rightarrow}D}, \cmd{{\rightarrow}x}: Time/Date conversions to date or
 day-of-year integer.
 \item \cmd{Date$\to\mathbb{D}$}, \cmd{$\mathbb{D}\to$x}, \cmd{$\mathbb{D}\to$J}: date type
@@ -410,7 +426,16 @@ still run, but newer documentation favours the explicit
 \item the AGM (arithmetic-geometric mean): \cmd{AGM};
 \item Euler's totient \cmd{ϕⓔ}, prime testing \cmd{PRIME?},
 factorisation \cmd{FACTORS}, \cmd{NEXTP}, \cmd{GCD}, \cmd{LCM},
-\texttt{Fibonacci(n)} (\cmd{FIB}).
+\texttt{Fibonacci(n)} (\cmd{FIB});
+\item Euler's formula \cmd{ⅇ⒊ˣ} at \mmenuatf{X.FN}{F4}, $\cos x + \mathrm{i}\sin x$ for
+an untagged $x$ in radians or a tagged angle, always complex, and leaves \cbflag[s]{CPXRES} \set;
+\item \cmd{(-1)ˣ} at \mmenuatf{X.FN}{F5}: an integer $x$ gives $\pm 1$, any other $x$ a
+complex result, and leaves \cbflag[s]{CPXRES} \set;
+\item the Bernoulli numbers \cmd{B⒩} at \mmenuatg{X.FN}{F5}, $B_n$ for an integer
+$n \ge 0$ with $B_1 = -\frac12$ (\keysIn{2 \mcmd{B⒩}} gives \screenRes{0.166\,666\,666\,666\,666\,666\,7}),
+and the starred numbers $B^*_n = |B_{2n}|$ with $B^*_0 = 1$ at
+\mmenuatg{X.FN}{F6} (with 2 in \X\ it gives \screenRes{0.033\,333\,333\,333\,333\,333\,3}). A negative or
+non-integer $n$ raises a domain error.
 \end{itemize}
 
 Tables~\ref{tab:xfn} and~\ref{tab:ellipt-orthog} collect where each of
