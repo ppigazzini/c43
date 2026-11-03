@@ -191,16 +191,17 @@ $[189, 203, 232]\,\text{V}$ (real). Find the average phase current.
 \texttt{;} is annotation, not keystrokes,
 see \autoref{ch:programming}.)}}
 
-\begin{quote}\ttfamily
-2 ENTER 1 ENTER 3          ; delta impedances onto stack ZYX \\
-$\Delta\to$Y                   ; convert to equivalent star: [0.333, 0.5, 1] \\
-3STOZ                        ; store as the impedance triplet \\
-189 ENTER 203 ENTER 232    ; star voltages onto stack ZYX \\
-3STOV                        ; store as the voltage triplet \\
-V$\div$Z                      ; phase-by-phase Ohm's law: $I = V/Z$
+\begin{quote}
+\keysIn{2 \pcmd{ENTER} 1 \pcmd{ENTER} 3}\quad ; delta impedances onto stack ZYX \\
+\keysIn{\mcmd{{\Delta}{\rightarrow}Y}}\quad ; convert to equivalent star: [0.333, 0.5, 1] \\
+\keysIn{\mcmd{3STOZ$_{96}$}}\quad ; store as the impedance triplet \\
+\keysIn{189 \pcmd{ENTER} 203 \pcmd{ENTER} 232}\quad ; star voltages onto stack ZYX \\
+\keysIn{\mcmd{3STOV$_{90}$}}\quad ; store as the voltage triplet \\
+\keysIn{\mcmd{I=V÷Z}}\quad ; phase-by-phase Ohm's law: $I = V/Z$
 \end{quote}
 \noindent The current triplet is $[567, 406, 232]\,\text{A}$;
-average: \texttt{+\,+\,3\,$\div$} $\to$ 401.78\,A.
+the average \keysIn{\pcmd{+} \pcmd{+} 3 \pcmd{÷}} gives
+\screenRes{401.666\,666\,666\,666\,666\,67}, that is 401.67\,A.
 \end{example}
 
 \noindent The whole calculation runs with no matrix arithmetic at
@@ -216,14 +217,14 @@ symmetrical components.
 \begin{example}
 Display setup: \texttt{ALL\,3\,DEG\,POLAR}. Then with
 \rbcmd[s]{SSIZE8} \set:
-\begin{quote}\ttfamily
-1 ENTER\quad 1.2 ENTER 110 CHS COMPLEX\quad 0.9 ENTER 120 COMPLEX \\
-abc$\to$012
+\begin{quote}
+\keysIn{1 \pcmd{ENTER}\quad 1.2 \pcmd{ENTER} 110 \pcmd{CHS} \fcmd{COMPLEX}\quad 0.9 \pcmd{ENTER} 120 \fcmd{COMPLEX}} \\
+\keysIn{\mcmd{abc{\rightarrow}012}}
 \end{quote}
 \noindent Returns (from Z to X):
 \quad $V_0 = 0.125\angle -68.16°$,
 \quad $V_1 = 1.030\angle 3.87°$,
-\quad $V_2 = 0.087\angle -147.7°$.
+\quad $V_2 = 0.087\angle 147.7°$.
 
 \medskip\noindent Verify with the inverse: \mcmd{012{\rightarrow}abc}
 returns $[1\angle 0°,\; 1.2\angle -110°,\; 0.9\angle 120°]$ as
@@ -261,9 +262,9 @@ goes:
 
 \begin{itemize}[leftmargin=*,nosep]
 \item \cmd{HMS{\rightarrow}HR}: decode HMS-coded decimal to decimal hours.
-\texttt{1.3 HMS$\to$HR} $\to 1.5$ (1\,h\,30\,min = 1.5\,h).
+\keysIn{1.3 \mcmd{HMS{\rightarrow}HR}} gives \screenRes{1.5} (1\,h\,30\,min = 1.5\,h).
 \item \cmd{HR{\rightarrow}HMS}: encode decimal hours to HMS-coded decimal.
-\texttt{1.5 HR$\to$HMS} $\to 1.3$.
+\keysIn{1.5 \mcmd{HR{\rightarrow}HMS}} gives \screenRes{1.3}.
 \end{itemize}
 
 Both forms work from NIM, from X, and inside programs.
@@ -276,12 +277,12 @@ In Normal mode, the \cmd{.ms} key is multi-purpose:
 \toprule
 \textbf{Starting state} & \textbf{Sequence} & \textbf{Result} \\
 \midrule
-NIM only            & \texttt{1.3 .ms .ms}  & angle tag \texttt{1°30'00"} (D.MSdecimal $\to$ D.MS) \\
-X or PRGM           & \texttt{1.5 ENTER .ms .ms}  & angle tag \texttt{1°30'00"} (decimal degrees $\to$ D.MS) \\
-NIM                 & \texttt{1.5 ENTER .ms} & Time \texttt{1:30:00} (decimal hours $\to$ Time) \\
-NIM                 & \texttt{1.3 .ms}      & Time \texttt{1:30:00} (HMS-coded decimal $\to$ Time) \\
-X holds Time        & \cmd{.ms}           & corresponding angle tag (Time $\to$ Angle) \\
-X holds angle tag   & \cmd{.ms}           & corresponding Time (Angle $\to$ Time) \\
+NIM only            & \keysIn{1.3 \gcmd{.ms} \gcmd{.ms}}  & angle tag \screenNum{1°30’\,0.00”} (D.MSdecimal $\to$ D.MS) \\
+X or PRGM           & \keysIn{1.5 \pcmd{ENTER} \gcmd{.ms} \gcmd{.ms}}  & angle tag \screenNum{1°30’\,0.00”} (decimal degrees $\to$ D.MS) \\
+X                   & \keysIn{1.5 \pcmd{ENTER} \gcmd{.ms}} & Time \screenNum{1:30:00} (decimal hours $\to$ Time) \\
+NIM                 & \keysIn{1.3 \gcmd{.ms}}      & Time \screenNum{1:30:00} (HMS-coded decimal $\to$ Time) \\
+X is a Time         & \keysIn{\gcmd{.ms}}           & corresponding angle tag (Time $\to$ Angle) \\
+X has an angle tag  & \keysIn{\gcmd{.ms}}           & corresponding Time (Angle $\to$ Time) \\
 \bottomrule
 \end{tabular}
 
@@ -296,17 +297,21 @@ This is the reason \cmd{.ms} needs both NIM and X variants.
 
 \begin{description}[style=nextline,leftmargin=1.5em]
 \item[\cmd{.d}] Strip the tag from any tagged angle or Time and
-return the underlying decimal value. \texttt{1°30'00" .d} $\to 1.5$.
+return the underlying decimal value. The angle \screenRes{1°30’\,0.00”}
+(from \keysIn{1.3 \gcmd{.ms} \gcmd{.ms}}) with \gcmd{.d} gives \screenRes{1.5}.
 For non-degree angle sub-types (RAD, GRAD, MUL$\pi$) the result is
 in those units. Convert with \cmd{{\Rightarrow}DEG} or
 \cmd{{\Rightarrow}D.MS} first if you specifically want decimal
 degrees.
 \item[\cmd{.ms$^{-1}$}] Encode any tagged angle as sexagesimal-coded
 decimal (DMSdecimal), independent of the original sub-type.
-\texttt{1°30'00" .ms$^{-1}$} $\to 1.3$.
-\texttt{1.5° .ms$^{-1}$} $\to 1.5$ (DEG already not sexagesimal, no
-re-coding needed). \texttt{0.0262r .ms$^{-1}$} $\to 1.3$ (radians
-converted via DEG, then encoded).
+The angle \screenRes{1°30’\,0.00”} with \mcmd{.ms$^{-1}$}\mviag{\gmenu{TRG}}{F4}
+gives \screenRes{1.3}. A decimal-degree angle is re-coded as well:
+\keysIn{1.5 \mcmd{{\toAngle}DEG}}\mviaf{\gmenu{TRG}}{F1} \mcmd{.ms$^{-1}$} gives
+\screenRes{1.3}, since $1.5° = 1°30'$. A radian angle is converted to
+D.MS, then encoded: \keysIn{0.0262 \mcmd{{\toAngle}RAD}}\mviaf{\gmenu{TRG}}{F2}
+\mcmd{.ms$^{-1}$} gives \screenRes{1.304\,14} ($0.0262^{\mathrm{r}} =
+1°30'04.14''$).
 \end{description}
 
 \subsection{The \gmenu{CLK} menu: explicit named conversions}
@@ -352,10 +357,10 @@ a4 $\cdot$ x$^4$ + a3 $\cdot$ x$^3$ + a2 $\cdot$ x$^2$ + a1 $\cdot$ x + a00 - a0
 
 Store the coefficients; for the target, $D = -5°18'$ is most
 naturally entered as:
-\begin{quote}\ttfamily
--5.18 .ms .ms     ; HMS-coded decimal $\to$ angle tag $-5°18'00"$ \\
-STO 'a01'         ; (the equation interprets it as a number) \\
-or: -5.18 $\Rightarrow$D.MS .ms$^{-1}$ STO 'a01'   ; alternative spelling
+\begin{quote}
+\keysIn{5.18 \pcmd{CHS} \gcmd{.ms} \gcmd{.ms}}\quad ; HMS-coded decimal to angle tag \screenNum{-5°18’\,0.00”} \\
+\keysIn{\pcmd{STO} 'a01'}\quad ; (the equation interprets it as a number) \\
+or: \keysIn{5.18 \pcmd{CHS} \mcmd{{\toAngle}D.MS} \pcmd{STO} 'a01'}\quad ; alternative spelling
 \end{quote}
 
 Seed the bracket and solve: \texttt{1 [x] 31 [x] [x]} returns
@@ -363,10 +368,10 @@ $t \approx 7.5137$ days.
 
 The fractional part gives the time of day. Strip the integer part
 and convert to a Time value:
-\begin{quote}\ttfamily
-g\#F                   ; fractional part: 0.5137 \\
-24 $\times$             ; hours: 12.328\ldots \\
-H$\to\mathbb{T}$        ; $\to$ \texttt{12:19:45} (Time tag)
+\begin{quote}
+\keysIn{\mcmd{FP}}\quad ; fractional part (\gmenu{REAL}): 0.5137 \\
+\keysIn{24 \pcmd{\times}}\quad ; hours: 12.329\ldots \\
+\keysIn{\mcmd{H$\to\mathbb{T}$}}\quad ; (\gmenu{CLK}) Time tag, starting \screenNum{12:19:45.389}
 \end{quote}
 
 So the sun rises on the 7th of March at 12:19:45 (with the
@@ -551,10 +556,11 @@ defining ellipse), used in many classic textbooks;
 references.
 \end{itemize}
 A book table that says \enquote{\,$\mathrm{sn}(u, k=0.5) = 0.70421$\,} is
-\emph{not} reproduced directly by \texttt{0.5\,sn(u,m)} on the
-calculator: that returns 0.69093, because the calculator treats
+\emph{not} reproduced directly by \keysIn{0.5 \pcmd{ENTER} 0.8 \mcmd{sn(u,m)}} on the
+calculator: that gives \screenRes{0.690\,934\,850\,866\,438\,761\,3}, because the calculator treats
 0.5 as $m$. The correct keystroke for the book example is
-\texttt{0.5\,$x^2$\,0.8\,sn(u,m)}, which gives 0.70421 as expected.
+\keysIn{0.5 \pcmd{x²} 0.8 \mcmd{sn(u,m)}}, which gives
+\screenRes{0.704\,212\,141\,547\,167\,436\,1} as expected.
 
 \noindent A useful mnemonic when comparing to the literature:
 $\,m = k^2 = e^2 = 1 - (b/a)^2$ where $e$ is the ellipse's
@@ -568,9 +574,7 @@ $m = 24/25 = 0.96$. The complete elliptic integral of the second
 kind gives the quarter-perimeter divided by $a$:
 
 \begin{example}
-\begin{quote}\ttfamily
-.96\quad E(m)\quad $\to$\quad 1.0505
-\end{quote}
+\noindent\keysIn{.96 \mcmd{E(m)}} gives \screenRes{1.050\,502\,226\,984\,450\,047\,2}.
 \noindent Full perimeter $= 4a \cdot E(m) = 20 \cdot 1.0505 =
 21.01$ units.
 \end{example}
@@ -579,15 +583,17 @@ kind gives the quarter-perimeter divided by $a$:
 ellipse at amplitude $\phi = 0.2$ radians:
 
 \begin{example}
-\begin{quote}\ttfamily
-.96 ENTER\quad .2\quad E($\phi$,m)\quad $\to$\quad 0.19872
-\end{quote}
+\noindent In \rbcmd{RAD} mode, \keysIn{.96 \pcmd{ENTER} .2 \mcmd{E(ϕ,m)}}\mviaf{\mmenu{Ellipt}}{F5}
+gives \screenRes{0.198\,722\,867\,546\,738\,025\,6}. In the default \rbcmd{DEG} mode the
+same keys take $\phi$ as $0.2°$ and give $0.003\,49$.
 \noindent The inverse problem (given arc length, find $\phi$) is
 \emph{not} provided by a built-in function on R47/C47 or
 Mathematica. Solve via the ADV menu:
 \rpnprogram{EllE}
 \noindent Run \texttt{ADV\,SOLVE 'EllE'} with $m = 0.96$, $u = 0.19872$,
-initial guess $x = 0.5$: returns $x = 0.20000$.
+initial guesses $x = 0.5$ and $0.6$, in \rbcmd{RAD} mode: it gives
+\screenRes{0.199\,997\,076\,533\,102\,501}, which is $0.2$ to the five
+digits of $u$.
 \end{example}
 
 The elliptic functions and integrals are in the \texttt{X.FN
@@ -651,8 +657,8 @@ time, so press \pcmd{R/S} three more times to page through the remaining screens
 (\autoref{sec:show}).
 
 \textbf{From $\arccos(0)$.}
-\begin{quote}\ttfamily
-RAD\quad 0 X$\to$XFN\quad XACOS\quad 2 X$\to$XFN\quad XMULT
+\begin{quote}
+\keysIn{\mcmd{RAD}\quad 0 \mcmd{X{\rightarrow}XFN}\quad \mcmd{XACOS}\quad 2 \mcmd{X{\rightarrow}XFN}\quad \mcmd{XMULT}}
 \end{quote}
 gives $2\arccos(0) = \pi$ to 1000 digits. Build each operand with
 \cmd{X{\rightarrow}XFN} rather than by keying three registers by hand: it is
@@ -660,16 +666,16 @@ shorter, and it produces the triplet the XFN routines expect instead of
 one that merely resembles it.
 
 \textbf{Verify $\sin(\pi) \approx 0$:}
-\begin{quote}\ttfamily
-RAD\quad X$\pi$\quad XSIN\quad [$\times$][+]
+\begin{quote}
+\keysIn{\mcmd{RAD}\quad \mcmd{X{\pi}}\quad \mcmd{XSIN}\quad \pcmd{\times} \pcmd{+}}
 \end{quote}
 returns $-1.817\!\times\!10^{-1034}$: as expected, the 1034th
 digit of $\sin(\pi)$ is the first non-zero one.
 
 \textbf{Calculator forensics test:}
 $\arcsin(\arccos(\arctan(\tan(\cos(\sin(9))))))$ should return $9$.
-\begin{quote}\ttfamily
-DEG\quad 9 X$\to$XFN\quad XSIN\quad XCOS\quad XTAN\quad XATAN\quad XACOS\quad XASIN
+\begin{quote}
+\keysIn{\mcmd{DEG}\quad 9 \mcmd{X{\rightarrow}XFN}\quad \mcmd{XSIN}\quad \mcmd{XCOS}\quad \mcmd{XTAN}\quad \mcmd{XATAN}\quad \mcmd{XACOS}\quad \mcmd{XASIN}}
 \end{quote}
 returns $9$ to 1027 digits (vs.\ only 28 digits with the
 standard 34-digit chain: the guard layer keeps every
@@ -688,8 +694,8 @@ modulo-2$\pi$ reduction at 2139-digit precision precisely so that
 1000-digit integer inputs return correctly-rounded 34-digit
 trigonometric outputs:
 
-\begin{quote}\ttfamily
-RAD\quad 6\,381\,956\,970\,095\,103\quad ENTER 2 ENTER\quad 797 y$^x$ $\times$\quad COS
+\begin{quote}
+\keysIn{\mcmd{RAD}\quad 6381956970095103 \pcmd{ENTER} 2 \pcmd{ENTER} 797 \pcmd{yˣ} \pcmd{\times}\quad \fcmd{COS}}
 \end{quote}
 returns $-4.687\,165\ldots\!\times\!10^{-19}$, the exact 34-digit
 rounding of $\cos(6.381\!\ldots\!\times\!10^{15}\cdot 2^{797})$.
@@ -829,10 +835,13 @@ For $z = 1$, $W(1) \approx 0.567$ (called Omega's constant).
 
 \begin{example}
 \noindent
-\texttt{1 W}\quad gives $0.5671\dots$ on the principal branch.
+\keysIn{1 \mcmd{W$_p$}}\quad gives \screenRes{0.567\,143\,290\,409\,783\,873\,0}
+on the principal branch. \mcmd{W$_p$} is \fkey{F2} on the second page of
+\gmenu{X.FN} (\key{\uparrow} once).
 
 \noindent
-Verify: \texttt{ENTER ENTER \(\mathrm{e}^x\) \(\times\)} should give 1.
+Verify: \keysIn{\pcmd{ENTER} \pcmd{ENTER} \fcmd{ⅇˣ} \pcmd{\times}} gives
+\screenRes{1.000\,000\,000\,000\,000\,000\,0}.
 \end{example}
 
 \section{Bessel functions}
