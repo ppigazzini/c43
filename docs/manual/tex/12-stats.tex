@@ -114,24 +114,25 @@ Population census data: time series $t = 1990, 2000, 2010, 2020$ and
 Predict $y$ at $t = 2030$.
 
 \begin{example}
-Reset stats: \texttt{CL$\Sigma$}.
+Reset stats: \cmd{CL{\Sigma}}.
 
-Enter the four points:
-\begin{quote}\ttfamily
-5.27 ENTER 1990 $\Sigma$+ \\
-6.12 ENTER 2000 $\Sigma$+ \\
-6.93 ENTER 2010 $\Sigma$+ \\
-7.79 ENTER 2020 $\Sigma$+
+Enter the four points, with \mcmd{{\Sigma}+} on \key{F1} of
+\fmenu{STAT} (the R47 has no \cmd{{\Sigma}+} key):
+\begin{quote}
+\keysIn{5.27 \pcmd{ENTER} 1990 \mcmd{{\Sigma}+}} \\
+\keysIn{6.12 \pcmd{ENTER} 2000 \mcmd{{\Sigma}+}} \\
+\keysIn{6.93 \pcmd{ENTER} 2010 \mcmd{{\Sigma}+}} \\
+\keysIn{7.79 \pcmd{ENTER} 2020 \mcmd{{\Sigma}+}}
 \end{quote}
 \noindent (Note: the first input is $y$ in $Y$ and the time $t$
 in $X$.)
 
 \medskip\noindent Run \cmd{ResetF} (only linear), then \cmd{L.R.}:
-the result is the slope $a_1 \approx 0.0838$ billion/year and the
-intercept $a_0 \approx -161.3$.
+it leaves the intercept $a_0 \approx -161.3$ in $X$ and the slope
+$a_1 \approx 0.0837$ billion/year in $Y$.
 
 \medskip\noindent Predict for 2030:
-\texttt{2030 LR:a1 \(\times\) LR:a0 +} gives roughly $8.62$ billion.
+\keysIn{2030} \cmd{LR:a1} \keysIn{\pcmd{\times}} \cmd{LR:a0} \keysIn{\pcmd{+}} gives $8.62$ billion.
 \end{example}
 
 \noindent The correlation coefficient \cmd{CORR} is $0.9999$:
@@ -160,10 +161,10 @@ cumulative \cmd{Xxx$\blacktriangleright$} ($\Pr[X \ge x]$), and the
 inverse \cmd{Xxx$^{-1}$} (quantile of a probability). The standard
 normal $N(0,1)$ has the additional historical synonym $\Phi$ for
 its left CDF. The parametrised sub-menus
-(\mmenu{Binom:}, \mmenu{Cauch:}, \menui{chi2@$\chi^2$:}{$\chi^2$:},
+(\mmenu{Binom:}, \mmenu{Cauch:}, \mmenui{chi2@$\chi^2$:}{$\chi^2$:},
 \mmenu{DisUni:}, \mmenu{Expon:}, \mmenu{F:}, \mmenu{Geom:},
 \mmenu{GEV:}, \mmenu{Hyper:}, \mmenu{Logis:}, \mmenu{Norml:},
-\mmenu{Pareto:}, \mmenu{Poiss:}, \menui{Φ:}{$\Phi$:}, \mmenu{t:},
+\mmenu{Pareto:}, \mmenu{Poiss:}, \mmenui{Φ:}{$\Phi$:}, \mmenu{t:},
 \mmenu{Uniform:}, \mmenu{Weibl:}) all live under \mmenuat{PROB}{F6}
 \mmenu{DISTR}. The parameters are in the lettered registers
 $M, N, P, Q, R, S$ as documented in Table~\ref{tab:distr}.
@@ -204,13 +205,13 @@ Weibl: & $\lambda$=$S$, $k$=$Q$ & Weibull (continuous) \\
 Find the 97.5th percentile of $N(0,1)$ (the famous $z = 1.96$):
 
 \begin{example}
-\noindent\texttt{0.975 $\Phi^{-1}$}\quad gives $1.95996\ldots$.
+\noindent\keysIn{0.975} \mcmd{$\Phi^{-1}$} (\key{F6} of \mmenui{Φ:}{$\Phi$:})\quad gives $1.95996\ldots$.
 
 \medskip\noindent For one-sided tests at $\alpha = 0.05$, take
 $\Phi^{-1}(0.95) = 1.6449$.
 
 \medskip\noindent For a $t$-distribution with $\nu = 10$ degrees of
-freedom, store $10$ into $M$ first (\texttt{10 STO M}), then the
+freedom, store $10$ into $M$ first (\keysIn{10 \pcmd{STO} M}), then the
 same call \cmd{t$^{-1}$(p)} of $0.975$ gives $2.228$.
 \end{example}
 
@@ -223,7 +224,7 @@ is the probability of \emph{three or more} defects?
 Set up: $p$ goes in register $P$, $n$ in $N$. Then evaluate the
 right-tail CDF at $x=3$:
 
-\noindent\texttt{0.02 STO P\,~~100 STO N\,~~3 Binom$\blacktriangleright$}\quad gives $0.3233$.
+\noindent\keysIn{0.02 \pcmd{STO} P\quad 100 \pcmd{STO} N\quad 3} \mcmd{Binom$\blacktriangleright$}\quad gives $0.3233$.
 \end{example}
 
 \noindent So about a 32~\% chance of three or more defects. The
@@ -238,7 +239,7 @@ probability of \emph{exactly five} calls in a given minute?
 \begin{example}
 Store $\lambda$ in $R$, then evaluate the discrete density at $x=5$:
 
-\noindent\texttt{4 STO R\,~~5 Poiss$_p$}\quad gives $0.1563$.
+\noindent\keysIn{4 \pcmd{STO} R\quad 5} \mcmd{Poiss$_p$}\quad gives $0.1563$.
 
 \medskip\noindent Cumulative form:
 5 \cmd{Poiss$\blacktriangleleft$} returns $\Pr[X \le 5] = 0.7851$
@@ -252,7 +253,7 @@ $\alpha = 0.05$ significance level (upper tail), what is the
 critical value?
 
 \begin{example}
-\noindent\texttt{9 STO M\,~~0.95 $\chi^{2\,-1}$}\quad gives $16.92$.
+\noindent\keysIn{9 \pcmd{STO} M\quad 0.95} \mcmd{(χ²)⁻¹}\quad gives $16.92$.
 
 \medskip\noindent The same calculator instance evaluates the
 upper-tail probability of an observed $X = 12$ as
