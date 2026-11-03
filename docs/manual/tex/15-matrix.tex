@@ -16,8 +16,8 @@ by $\vec{v}$.
 \toprule
 \textbf{Cmd} & \textbf{Effect} \\
 \midrule
-\cmd{M.NEW}     & create a new empty matrix; prompts for rows and columns;
-                  pushes onto stack \\
+\cmd{M.NEW}     & create a new zero matrix of $Y$ rows by $X$ columns
+                  in $X$ \\
 \cmd{M.OLD}     & open an existing matrix from a named variable for editing \\
 \cmdi{M.DIM}{M.DIM\,reg} & re-dimension the matrix stored in named register \texttt{reg}
                   to a new rows $\times$ columns \\
@@ -237,14 +237,14 @@ the coefficients in writing order, pack them, and solve.
 \begin{enumerate}[leftmargin=*,nosep]
 \item \keysIn{1 \pcmd{ENTER} 3 \pcmd{CHS} \pcmd{ENTER} 2}: the coefficients,
 in writing order.
-\item \gmenu{ADV}, then \gmkey{POLY}.
-\item \gkey{F1} (\mcmd{zyx\,{\rightarrow}\,$\bar{v}_3$}) packs them into
-$[\,1\ \ {-3}\ \ 2\,]$.
-\item \key{F1} (\mcmd{SLVQ}) solves.
+\item \keysIn{\gmenu{ADV} \gmkey{POLY}} opens the menu.
+\item \keysIn{\gmkey{zyx\,{\rightarrow}\,$\bar{v}_3$}} packs them into
+\screenRes{[\,1\ \ -3\ \ 2\,]}.
+\item \keysIn{\mcmd{SLVQ}} solves.
 \end{enumerate}
 \end{keyseq}
 
-\noindent $X$ holds $[\,2\ \ 1\,]$: both roots, largest magnitude
+\noindent The display gives \screenRes{[\,2\ \ 1\,]} in $X$: both roots, largest magnitude
 first. The coefficient vector has gone to \cmd{LASTx}, and the rest of
 the stack is untouched.
 \end{example}
@@ -279,8 +279,8 @@ plotted, differentiated or integrated. \cmd{V\,{\rightarrow}\,EQ} closes that
 gap: it takes a real coefficient vector in $X$ and leaves a string,
 the same polynomial written out in the equation syntax of
 \autoref{ch:equations}. So $[\,1,\ -2,\ -4\,]$ becomes
-\texttt{X\textasciicircum2-2$\times$X-4}, and
-$[\,0,\ 3,\ 1\,]$ becomes \texttt{3$\times$X+1}.
+\screenRes{x\textasciicircum2-2×x-4}, and
+$[\,0,\ 3,\ 1\,]$ becomes \screenRes{3×x+1}.
 
 The text is the polynomial as one would write it rather than a
 transcript of the array: a leading zero is dropped, a zero coefficient
@@ -316,19 +316,27 @@ variable \vr{Mat\_A}, the constant vector from \vr{Mat\_B}, and
 writes the solution to \vr{Mat\_X}:
 
 \begin{example}
-\begin{quote}\ttfamily
-SIM\_EQ\quad 3 ENTER \\
-Mat A\quad 1\,$\to$\,2\,$\to$\,3\,$\to$\,2\,$\to$\,5\,$\to$\,3\,$\to$\,1\,$\to$\,0\,$\to$\,8\quad EXIT \\
-Mat B\quad 6\,$\downarrow$\,7\,$\downarrow$\,9\quad EXIT \\
-Mat X
-\end{quote}
-\noindent $\to \mathbf{x} = (-15,\ 8,\ 3)^\top$.
+\begin{keyseq}
+\begin{enumerate}[leftmargin=*,nosep]
+\item \keysIn{\fmenu{MATX} \mcmd{SIM EQ} 3 \pcmd{ENTER}}: three unknowns.
+The menu changes to \mcmd{Mat A}, \mcmd{Mat B} and \mcmd{Mat X}.
+\item \keysIn{\mcmd{Mat A} 1 \mcmd{{\rightarrow}} 2 \mcmd{{\rightarrow}} 3
+\mcmd{{\rightarrow}} 2 \mcmd{{\rightarrow}} 5 \mcmd{{\rightarrow}} 3
+\mcmd{{\rightarrow}} 1 \mcmd{{\rightarrow}} 0 \mcmd{{\rightarrow}} 8
+\pcmd{EXIT}}: \mmenuat{M\_EDIT}{F6} stores the value typed and moves
+to the next element, \pcmd{EXIT} stores the last one.
+\item \keysIn{\mcmd{Mat B} 6 \key{↓} 7 \key{↓} 9 \pcmd{EXIT}}.
+\item \keysIn{\mcmd{Mat X}} solves.
+\end{enumerate}
+\end{keyseq}
+
+\noindent The display gives \screenRes{[-47\ \ 16\ \ 7]$^\top$} in $X$,
+so $\mathbf{x} = (-47,\ 16,\ 7)^\top$.
 \end{example}
 
-\noindent To verify, store $\mathbf{x}$ back into \vr{Mat\_B}
-and use matrix multiplication: \texttt{RCL 'Mat\_A' RCL 'Mat\_B'
-\(\times\)} reproduces the original right-hand side
-$(6,\ 7,\ 9)^\top$.
+\noindent To verify, multiply the coefficient matrix by the solution:
+\keysIn{\pcmd{RCL} 'Mat\_A' \pcmd{RCL} 'Mat\_X' \pcmd{\times}} gives
+\screenRes{[\,6\ \ 7\ \ 9\,]$^\top$}, the original right-hand side.
 
 \section{Conditioning: how far an answer can be trusted}
 \label{sec:matrix-conditioning}
@@ -370,21 +378,27 @@ A^{-1} = \begin{bmatrix} -29/3 & -8/3 & -32 \\ 8 & 5/2 & 51/2 \\
 \]
 which makes it a fair test of a machine (\hpFAH, p.~121). Put it in
 \vr{Mat\_A}, by key or with \cmd{IMPORTr}
-(\autoref{sec:matrix-export}), then:
+(\autoref{sec:matrix-export}). \cmd{RNORM} is a parameter of
+\cmdi{"|"|x"|"|p}{||\,x\,||$_p$}, which sits on the f row of the second
+\fmenu{MATX} page. With that page open (\keysIn{\fmenu{MATX} \key{↑}}):
 
-\begin{quote}\ttfamily
-RCL 'Mat\_A'\quad RNORM \\
-RCL 'Mat\_A'\quad 1/x\quad RNORM \\
-$\times$
-\end{quote}
+\begin{keyseq}
+\begin{enumerate}[leftmargin=*,nosep]
+\item \keysIn{\pcmd{RCL} 'Mat\_A' \fmkey{||\,x\,||$_p$}
+\fmkey{RNORM}} gives \screenRes{121}.
+\item \keysIn{\pcmd{RCL} 'Mat\_A' \pcmd{1/x} \fmkey{||\,x\,||$_p$}
+\fmkey{RNORM}} gives \screenRes{44.333\,333\,333\,333\,333\,333}.
+\item \keysIn{\pcmd{\times}} gives \screenRes{5\,364.333\,333\,333\,333\,333\,3}.
+\end{enumerate}
+\end{keyseq}
 
 \noindent $\lVert A \rVert_R = 121$ and
 $\lVert A^{-1} \rVert_R = 133/3$, so $K(A) \approx 5364$ and
 the count is $33 - 3.7 - 0.5 \approx 29$ digits. The computed inverse
-does better than the floor: it matches the exact one in all 34 digits,
-the first element printing as
-\texttt{-9.666666666666666666666666666666667}, which is $-29/3$
-correctly rounded. \cmd{EXPreg} writes the result to a file at that
+does better than the floor: it matches the exact one in all 34 digits.
+\fcmd{SHOW} on it displays the first element as
+\screenRes{-9.666\,666\,666\,666\,666\,666\,666\,666\,666\,666\,667},
+which is $-29/3$ correctly rounded. \cmd{EXPreg} writes the result to a file at that
 full precision (\autoref{sec:data-interchange}).
 \end{example}
 
@@ -523,24 +537,38 @@ $\mathbf{v}_1 = (-3, -2, 2)$ and $\mathbf{v}_2 = (-2, 2, 3)$ from
 the origin.
 
 \begin{example}
-Create $\mathbf{v}_1$ and $\mathbf{v}_2$ as $1{\times}3$ row vectors:
-\begin{quote}\ttfamily
-M.NEW  1 ENTER 3 ENTER\quad EDITN 'V1' \\
--3\,$\to$\,-2\,$\to$\,2\quad EXIT \\
-M.NEW  1 ENTER 3 ENTER\quad EDITN 'V2' \\
--2\,$\to$\,2\,$\to$\,3\quad EXIT
-\end{quote}
+Create $\mathbf{v}_1$ and $\mathbf{v}_2$ as $1{\times}3$ row vectors.
+\mcmdi{M.NEW}{NEW} takes the rows from $Y$ and the columns from $X$ and leaves
+a zero matrix in $X$, \mcmd{EDIT} opens it in the editor:
 
-\noindent Compute $A = \|\mathbf{v}_1 \times \mathbf{v}_2\|$:
-\begin{quote}\ttfamily
-RCL 'V1'\quad RCL 'V2'\quad CROSS\quad ENORM
-\end{quote}
-\noindent $\to 15.0000$.
+\begin{keyseq}
+\begin{enumerate}[leftmargin=*,nosep]
+\item \keysIn{1 \pcmd{ENTER} 3 \fmenu{MATX} \mcmdi{M.NEW}{NEW} \mcmd{EDIT}
+3 \pcmd{CHS} \mcmd{{\rightarrow}} 2 \pcmd{CHS} \mcmd{{\rightarrow}} 2
+\pcmd{EXIT} \pcmd{STO} 'V1'}.
+\item \keysIn{1 \pcmd{ENTER} 3 \mcmdi{M.NEW}{NEW} \mcmd{EDIT}
+2 \pcmd{CHS} \mcmd{{\rightarrow}} 2 \mcmd{{\rightarrow}} 3
+\pcmd{EXIT} \pcmd{STO} 'V2'}.
+\end{enumerate}
+\end{keyseq}
+
+\noindent Compute $A = \|\mathbf{v}_1 \times \mathbf{v}_2\|$. \key{↑}
+turns to the second \fmenu{MATX} page, with \mcmd{cross} and
+\mcmdi{"|"|x"|"|p}{||\,x\,||$_p$} on its f row:
+
+\begin{keyseq}
+\begin{enumerate}[leftmargin=*,nosep]
+\item \keysIn{\pcmd{RCL} 'V1' \pcmd{RCL} 'V2' \key{↑} \fmkey{cross}}
+gives \screenRes{[-10\ \ 5\ \ -10]}.
+\item \keysIn{\fmkey{||\,x\,||$_p$} \fmkey{ENORM}} gives
+\screenRes{15.}, the area.
+\end{enumerate}
+\end{keyseq}
 \end{example}
 
 \noindent The HP-42S workflow uses the \texttt{FCN $\downarrow$ FNRM}
-menu path to reach the Frobenius norm; on C47/R47 it is exposed
-directly as \cmd{ENORM}.
+menu path to reach the Frobenius norm; on C47/R47 it is
+\cmd{ENORM}, a parameter of \cmdi{"|"|x"|"|p}{||\,x\,||$_p$}.
 
 \section{Coordinate transformations}
 
@@ -621,13 +649,20 @@ With $V = 34\,\text{V}$ and every resistor equal to $1\,\Omega$,
 \]
 
 \begin{example}
-\begin{quote}\ttfamily
-SIM\_EQ\quad 4 ENTER \\
-Mat A\quad 2\,$\to$\,-1\,$\to$\,0\,$\to$\,0\,$\to$\,-1\,$\to$\,3\,\ldots\quad EXIT \\
-Mat B\quad 34\,$\downarrow$\,0\,$\downarrow$\,0\,$\downarrow$\,0\quad EXIT \\
-Mat X
-\end{quote}
-\noindent $\to I_1 = 21$, $I_2 = 8$, $I_3 = 3$, $I_4 = 1\,\text{A}$.
+\begin{keyseq}
+\begin{enumerate}[leftmargin=*,nosep]
+\item \keysIn{\fmenu{MATX} \mcmd{SIM EQ} 4 \pcmd{ENTER}}.
+\item \keysIn{\mcmd{Mat A} 2 \mcmd{{\rightarrow}} 1 \pcmd{CHS}
+\mcmd{{\rightarrow}} 0 \mcmd{{\rightarrow}} 0 \mcmd{{\rightarrow}}
+1 \pcmd{CHS} \mcmd{{\rightarrow}} 3 \ldots\ 3 \pcmd{EXIT}}, all sixteen
+elements row by row.
+\item \keysIn{\mcmd{Mat B} 34 \key{↓} 0 \key{↓} 0 \key{↓} 0 \pcmd{EXIT}}.
+\item \keysIn{\mcmd{Mat X}} solves.
+\end{enumerate}
+\end{keyseq}
+
+\noindent The display gives \screenRes{[\,21\ \ 8\ \ 3\ \ 1\,]$^\top$},
+so $I_1 = 21$, $I_2 = 8$, $I_3 = 3$, $I_4 = 1\,\text{A}$.
 \end{example}
 
 \paragraph{Same circuit with capacitors (complex coefficients,
