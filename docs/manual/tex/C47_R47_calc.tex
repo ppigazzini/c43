@@ -315,8 +315,18 @@
 % The index table, after every hook it fills.
 \input{index-pairs.tex}
 
+% ---- screenNum/screenStd: inline boxes using the R47 fonts ------------
+% and with 'lcdbg' background color
+\newcommand{\screenNum}[1]{%
+  \colorbox{lcdbg}{\textcolor{keyink}{\rfontnum#1}}%
+}
+\newcommand{\screenStd}[1]{%
+  \colorbox{lcdbg}{\textcolor{keyink}{\rfontstd#1}}%
+}
 % commands for formatting input and result
 \newcommand{\keysIn}[1]{{\rfontman#1}}
+\newcommand{\screenKey}[1]{\screenNum{#1\hspace{1cm}}}
+\newcommand{\screenRes}[1]{\screenNum{\hspace{1cm}#1}}
 
 % ---- \rpntab: visible indent that survives PDF text extraction -------------
 % Use inside an rpncode environment at the start of a continuation line
