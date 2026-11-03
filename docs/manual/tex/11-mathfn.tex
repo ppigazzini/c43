@@ -10,21 +10,21 @@ $10^x$, the trig and hyperbolic families with their inverses,
 $\pi$, factorial $x!$ (or $\Gamma(x{+}1)$ for non-integer $x$),
 \cmd{ABS}, \cmd{IP}, \cmd{FP}, \cmd{ceil},
 \cmd{floor}, \dots The complete list is in the catalog
-(\fcmd{$\alpha$}, or browse \menu{CAT}).
+(\fcmd{$\alpha$}, or browse \fmenu{CAT}).
 
 \subsection{Trigonometric and hyperbolic}
 
 The trig family is on the keyboard: \fcmd{SIN}, \fcmd{COS},
 \fcmd{TAN} for the forward, \gcmd{ASIN}, \gcmd{ACOS},
 \gcmd{ATAN} for the inverse. Hyperbolic
-versions are in the \menu{EXP} menu: \cmd{sinh}, \cmd{cosh},
+versions are in the \gmenu{EXP} menu: \cmd{sinh}, \cmd{cosh},
 \cmd{tanh}, \cmd{arsinh}, \cmd{arcosh}, \cmd{artanh}.
 
 The forward trig functions interpret an untagged real argument in the
 current ADM; tagged values follow their tag (\autoref{ch:tagging}).
 Inverse trig functions return a tagged result in the current ADM.
 
-\cmd{ATAN2} (in \menu{TRG}) is the two-argument arctangent, $\arctan(y/x)$
+\cmd{ATAN2} (in \gmenu{TRG}) is the two-argument arctangent, $\arctan(y/x)$
 disambiguated by the sign of both arguments. Its result is always in
 the range $(-\pi, \pi]$ and is tagged in the current ADM.
 
@@ -62,7 +62,7 @@ the range $(-\pi, \pi]$ and is tagged in the current ADM.
 \cmd{ROUND}  & round $X$ to the digits the display shows, under \cmd{DRM} (\autoref{sec:drm}) \\
 \cmd{ROUNDI} & round to the nearest long integer, a tie away from zero, whatever \cmd{RM} and \cmd{DRM} are set to \\
 \cmd{RSD}    & round to \cmd{SDIGS} significant digits \\
-\cmd{RDP}    & round to \cmd{DSP} decimal places \\
+\cmd{RDP}    & round to \scmd{DSP} decimal places \\
 \cmd{XRDP}, \cmd{XRSD} & extended-precision variants \\
 \cmd{MANT}   & extract the mantissa as a real \\
 \cmd{EXPT}   & extract the exponent \\
@@ -71,9 +71,9 @@ the range $(-\pi, \pi]$ and is tagged in the current ADM.
 \bottomrule
 \end{tabularx}
 
-\section{Three-phase power engineering: the \menu{ELEC} menu}\label{sec:elec}
+\section{Three-phase power engineering: the \mmenu{ELEC} menu}\label{sec:elec}
 
-The \menu{ELEC} menu is a dedicated application module for
+The \mmenu{ELEC} menu is a dedicated application module for
 three-phase electrical engineering calculations. It extends standard
 complex arithmetic with \emph{triple registers} that hold a complete
 three-phase quantity (voltage, current, or impedance) as a single
@@ -108,12 +108,12 @@ in this same order.
 Store the triplet (Z, Y, X) into the V / I / Z triplet registers.
 \item[\cmd{3RCLV$_{90}$}, \cmd{3RCLI$_{93}$}, \cmd{3RCLZ$_{96}$}]
 Recall the triplets onto the stack.
-\item[\cmdi{3STO}{3STO\,nn}, \cmdi{3RCL}{3RCL\,nn}] (in the \menu{MULTSTK}
+\item[\cmdi{3STO}{3STO\,nn}, \cmdi{3RCL}{3RCL\,nn}] (in the \mmenu{MULTSTK}
 sub-menu) generic versions that target any register $nn$\dots$nn{+}2$.
 \item[\cmd{3SWAP}] exchange ZYX with the three stack levels above
-(B, A, T, which are accessible only when \cmd{SSIZE8} is set).
+(B, A, T, which are accessible only when \rbcmd[s]{SSIZE8} is \set).
 \item[\cmd{3DROP}] drop ZYX from the stack.
-\item[\cmd{3DUP}] (in \menu{MULTSTK}) duplicate ZYX into B, A, T.
+\item[\cmd{3DUP}] (in \mmenu{MULTSTK}) duplicate ZYX into B, A, T.
 \item[\cmd{3R$\leftrightarrow$3P}] convert ZYX between rectangular
 and polar component display.
 \end{description}
@@ -153,12 +153,12 @@ self-consistent: \mcmd{abc$\to$012} followed by \mcmd{012$\to$abc}
 returns the original.
 \end{itemize}
 
-Both functions require \cmd{SSIZE8} so that the input triplet fits
+Both functions require \rbcmd[s]{SSIZE8} so that the input triplet fits
 into ZYX while the result triplet returns to ZYX without overwriting.
 
 \subsection{Symmetrical-component matrices}
 
-For workflows that prefer explicit matrices, the \menu{ELEC} menu's
+For workflows that prefer explicit matrices, the \mmenu{ELEC} menu's
 softkeys \mcmd{[A]} and \mcmd{[A$^{-1}$]} push the standard
 transformation matrices (positive-sequence convention, middle cell $A_{22}=a$):
 \[
@@ -168,7 +168,7 @@ A^{-1}\,V_{012} = V_{ABC},
 \qquad V_{012} = \tfrac{1}{3} A\,V_{ABC}.
 \]
 \mcmd{zyx$\to$M} / \mcmd{M$\to$zyx}, two pages further into
-the same \menu{ELEC} menu, convert between a ZYX triplet on the stack
+the same \mmenu{ELEC} menu, convert between a ZYX triplet on the stack
 and a $3{\times}1$ matrix.
 
 \begin{c47box}
@@ -215,7 +215,7 @@ symmetrical components.
 
 \begin{example}
 Display setup: \texttt{ALL\,3\,DEG\,POLAR}. Then with
-\cmd{SSIZE8} on:
+\rbcmd[s]{SSIZE8} \set:
 \begin{quote}\ttfamily
 1 ENTER\quad 1.2 ENTER 110 CHS COMPLEX\quad 0.9 ENTER 120 COMPLEX \\
 abc$\to$012
@@ -255,7 +255,7 @@ or an angle.
 
 \subsection{The HP-compatible aliases: \cmd{HR} and \cmd{HMS}}
 
-The \menu{CONV} \menu{Misc:} menu surfaces the HP-42S-style direct
+The \fmenu{CONV} \mmenu{Misc:} menu surfaces the HP-42S-style direct
 conversions. The arrow direction reflects which way the conversion
 goes:
 
@@ -309,9 +309,9 @@ re-coding needed). \texttt{0.0262r .ms$^{-1}$} $\to 1.3$ (radians
 converted via DEG, then encoded).
 \end{description}
 
-\subsection{The \menu{CLK} menu: explicit named conversions}
+\subsection{The \gmenu{CLK} menu: explicit named conversions}
 
-The \menu{CLK} menu spells out every conversion explicitly to
+The \gmenu{CLK} menu spells out every conversion explicitly to
 avoid the polymorphism of \cmd{.ms}:
 
 \begin{itemize}[leftmargin=*,nosep]
@@ -327,7 +327,7 @@ conversions.
 \item \cmd{STOPW}: stopwatch.
 \end{itemize}
 
-All \menu{CLK} verbs work from NIM, X, and inside programs.
+All \gmenu{CLK} verbs work from NIM, X, and inside programs.
 
 \subsection{Example: HP-15C arctic-sunrise problem}
 
@@ -383,7 +383,7 @@ even when an angle was wanted, NIM and X gave different answers for
 identical input, and \cmd{.ms} could not be programmed with
 \texttt{hh.mmss} input. Old programs written in that style should
 still run, but newer documentation favours the explicit
-\menu{CLK} verbs or the \cmd{HR}/\cmd{HMS} aliases for clarity.
+\gmenu{CLK} verbs or the \cmd{HR}/\cmd{HMS} aliases for clarity.
 
 \section{Special functions}
 
@@ -416,7 +416,7 @@ enforces, which are not always the ones the mathematics allows.
 
 {\small
 \begin{longtable}{@{}lp{0.27\textwidth}p{0.46\textwidth}@{}}
-\caption{Special functions in \menu{X.FN}: implemented domain.}
+\caption{Special functions in \gmenu{X.FN}: implemented domain.}
 \label{tab:xfn}\\
 \toprule
 \textbf{Function} & \textbf{Domain} & \textbf{Notes} \\
@@ -427,13 +427,13 @@ enforces, which are not always the ones the mathematics allows.
 \midrule
 \endhead
 \cmd{$\Gamma$(x)} & $\mathbb{C}$ &
-  A real $x \in \{0,-1,-2,\ldots\}$ returns NaN with \flag{SPCRES} set
+  A real $x \in \{0,-1,-2,\ldots\}$ returns NaN with \cbflag[s]{SPCRES} \set\
   and raises a domain error without it; the complex path is unchecked \\
 \cmd{LN$\Gamma$} & $\mathbb{C}$ &
-  Same exclusion; a real $x$ with $\Gamma(x)<0$ also needs \flag{CPXRES},
+  Same exclusion; a real $x$ with $\Gamma(x)<0$ also needs \cbflag[s]{CPXRES},
   the result being complex \\
 \cmd{$\Gamma_{xy}$} & $x>0$, $y\ge 0$, real &
-  Incomplete upper gamma; \flag{SPCRES} bypasses the check entirely \\
+  Incomplete upper gamma; \cbflag[s]{SPCRES} bypasses the check entirely \\
 \cmd{$\gamma_{xy}$} & $x>0$, $y\ge 0$, real &
   Incomplete lower gamma; likewise \\
 \cmd{I$\Gamma_p$} & $x>0$, $y\ge 0$, real &
@@ -445,7 +445,7 @@ enforces, which are not always the ones the mathematics allows.
   out-of-range error \\
 \cmd{LN$\beta$} & $\mathbb{C}$ &
   Not $\beta$'s domain: for real input $x$, $y$ and $x+y$ must each
-  avoid $0,-1,-2,\ldots$, and a complex result then needs \flag{CPXRES}.
+  avoid $0,-1,-2,\ldots$, and a complex result then needs \cbflag[s]{CPXRES}.
   The complex path is unchecked \\
 \cmd{I$_{xyz}$} & $0\le x\le 1$, $y>0$, $z>0$, real &
   Regularised incomplete beta; complex input is rejected \\
@@ -455,11 +455,11 @@ enforces, which are not always the ones the mathematics allows.
 \cmd{erfc} & $\mathbb{R}$ & Unrestricted; complex input is rejected \\
 \cmd{J$_y$(x)} & $x\ge 0$, $y$ real &
   A negative $x$ is accepted when $y$ is an integer, otherwise it needs
-  \flag{CPXRES} \\
+  \cbflag[s]{CPXRES} \\
 \cmd{Y$_y$(x)} & $x\ge 0$, $y$ real &
-  A negative $x$ needs \flag{CPXRES} \\
+  A negative $x$ needs \cbflag[s]{CPXRES} \\
 \cmd{W$_p$} & $\mathbb{C}$; real $x\ge -1/\mathrm{e}$ &
-  Principal branch; a real $x<-1/\mathrm{e}$ needs \flag{CPXRES} \\
+  Principal branch; a real $x<-1/\mathrm{e}$ needs \cbflag[s]{CPXRES} \\
 \cmd{W$_m$} & $-1/\mathrm{e}\le x\le 0$, real &
   Lower branch; a non-zero imaginary part is rejected \\
 \cmd{W$^{-1}$} & $\mathbb{C}$ &
@@ -478,8 +478,8 @@ enforces, which are not always the ones the mathematics allows.
 
 {\small
 \begin{longtable}{@{}llp{0.24\textwidth}p{0.41\textwidth}@{}}
-\caption{Special functions in the \menu{Ellipt} and \menu{Orthog}
-sub-menus of \menu{X.FN}: implemented domain.}
+\caption{Special functions in the \mmenu{Ellipt} and \mmenu{Orthog}
+sub-menus of \gmenu{X.FN}: implemented domain.}
 \label{tab:ellipt-orthog}\\
 \toprule
 \textbf{Function} & \textbf{Menu} & \textbf{Domain} & \textbf{Notes} \\
@@ -489,46 +489,46 @@ sub-menus of \menu{X.FN}: implemented domain.}
 \textbf{Function} & \textbf{Menu} & \textbf{Domain} & \textbf{Notes} \\
 \midrule
 \endhead
-\cmd{K(m)} & \menu{Ellipt} & $m\le 1$, real &
-  $m>1$ needs \flag{CPXRES} \\
-\cmd{E(m)} & \menu{Ellipt} & $m\le 1$, real &
-  $m>1$ needs \flag{CPXRES} \\
-\cmd{F(ϕ,m)} & \menu{Ellipt} & $\phi\in\mathbb{C}$, $m$ real &
+\cmd{K(m)} & \mmenu{Ellipt} & $m\le 1$, real &
+  $m>1$ needs \cbflag[s]{CPXRES} \\
+\cmd{E(m)} & \mmenu{Ellipt} & $m\le 1$, real &
+  $m>1$ needs \cbflag[s]{CPXRES} \\
+\cmd{F(ϕ,m)} & \mmenu{Ellipt} & $\phi\in\mathbb{C}$, $m$ real &
   A real $\phi$ is read in the current angular mode; a complex result
-  from real input needs \flag{CPXRES} \\
-\cmd{E(ϕ,m)} & \menu{Ellipt} & $\phi\in\mathbb{C}$, $m$ real &
+  from real input needs \cbflag[s]{CPXRES} \\
+\cmd{E(ϕ,m)} & \mmenu{Ellipt} & $\phi\in\mathbb{C}$, $m$ real &
   As \cmd{F(ϕ,m)} \\
-\cmd{Z(ϕ,m)} & \menu{Ellipt} & $\phi\in\mathbb{C}$, $m$ real &
+\cmd{Z(ϕ,m)} & \mmenu{Ellipt} & $\phi\in\mathbb{C}$, $m$ real &
   Jacobi Zeta; as \cmd{F(ϕ,m)} \\
-\cmd{$\Pi$(n,m)} & \menu{Ellipt} & $n$ real, $0\le m<1$ &
-  A complex $n$ is rejected; a complex result needs \flag{CPXRES} \\
-\cmd{sn(u,m)} & \menu{Ellipt} & $u\in\mathbb{C}$, $m$ real &
+\cmd{$\Pi$(n,m)} & \mmenu{Ellipt} & $n$ real, $0\le m<1$ &
+  A complex $n$ is rejected; a complex result needs \cbflag[s]{CPXRES} \\
+\cmd{sn(u,m)} & \mmenu{Ellipt} & $u\in\mathbb{C}$, $m$ real &
   No range check on $m$ \\
-\cmd{cn(u,m)} & \menu{Ellipt} & $u\in\mathbb{C}$, $m$ real &
+\cmd{cn(u,m)} & \mmenu{Ellipt} & $u\in\mathbb{C}$, $m$ real &
   No range check on $m$ \\
-\cmd{dn(u,m)} & \menu{Ellipt} & $u\in\mathbb{C}$, $m$ real &
+\cmd{dn(u,m)} & \mmenu{Ellipt} & $u\in\mathbb{C}$, $m$ real &
   No range check on $m$ \\
-\cmd{am(u,m)} & \menu{Ellipt} & $u\in\mathbb{C}$, $m$ real &
+\cmd{am(u,m)} & \mmenu{Ellipt} & $u\in\mathbb{C}$, $m$ real &
   A real result is returned in the current angular mode \\
 \addlinespace
-\cmd{H$_n$} & \menu{Orthog} & $x$ real, integer $n\ge 0$ &
+\cmd{H$_n$} & \mmenu{Orthog} & $x$ real, integer $n\ge 0$ &
   Probabilists' $\mathit{He}_n$, despite the plain label \\
-\cmd{H$_{nP}$} & \menu{Orthog} & $x$ real, integer $n\ge 0$ &
+\cmd{H$_{nP}$} & \mmenu{Orthog} & $x$ real, integer $n\ge 0$ &
   Physicists' $H_n$ \\
-\cmd{L$_m$} & \menu{Orthog} & $x$ real, integer $m\ge 0$ &
+\cmd{L$_m$} & \mmenu{Orthog} & $x$ real, integer $m\ge 0$ &
   Laguerre, the $\alpha=0$ case of the next row \\
-\cmd{L\_(m$\alpha$)} & \menu{Orthog} & $x$ real, integer $m\ge 0$,
+\cmd{L\_(m$\alpha$)} & \mmenu{Orthog} & $x$ real, integer $m\ge 0$,
   $\alpha>-1$ & Generalised Laguerre $L_m^{(\alpha)}$, with $\alpha$
   taken from $Z$ \\
-\cmd{P$_n$} & \menu{Orthog} & $x$ real, integer $n\ge 0$ & Legendre \\
-\cmd{T$_n$} & \menu{Orthog} & $x$ real, integer $n\ge 0$ &
+\cmd{P$_n$} & \mmenu{Orthog} & $x$ real, integer $n\ge 0$ & Legendre \\
+\cmd{T$_n$} & \mmenu{Orthog} & $x$ real, integer $n\ge 0$ &
   Chebyshev of the first kind \\
-\cmd{U$_n$} & \menu{Orthog} & $x$ real, integer $n\ge 0$ &
+\cmd{U$_n$} & \mmenu{Orthog} & $x$ real, integer $n\ge 0$ &
   Chebyshev of the second kind \\
 \bottomrule
 \end{longtable}}
 
-Every \menu{Orthog} entry shares one implementation, so they share one
+Every \mmenu{Orthog} entry shares one implementation, so they share one
 failure mode: the degree in $Y$ must be a non-negative integer and $x$
 must be real, or the result is a domain error rather than a NaN.
 
@@ -597,7 +597,7 @@ or the imaginary-modulus variants. Use Mathematica
 
 \section{Extended-precision XFCNS (the 1000-digit subsystem)}\label{sec:xfn}
 
-The \menu{XFCNS} menu (sometimes called \emph{XFN}) is a separate
+The \mmenu{XFCNS} menu (sometimes called \emph{XFN}) is a separate
 arithmetic engine that operates on a composite three-register data
 type carrying 1034 decimal digits. Of those, 1000 are presented to
 the user and 34 are kept as guard digits to suppress cumulative
@@ -647,7 +647,7 @@ Rounding   & \cmdi{XRDP}{XRDP\,n}, \cmdi{XRSD}{XRSD\,n}, \texttt{[$\times$][+]} 
 \textbf{The easy way.} Press \cmd{X$\pi$}. The display shows a
 triplet whose $X\cdot Y+Z$ value is $\pi$ to 1000 visible digits.
 \cmd{SHOW} reveals them on a multi-line screen, one screenful at a
-time, so press \key{R/S} three more times to page through the remaining screens
+time, so press \pcmd{R/S} three more times to page through the remaining screens
 (\autoref{sec:show}).
 
 \textbf{From $\arccos(0)$.}
@@ -724,7 +724,7 @@ entry. Save your current USER assignments before loading.
 
 \section{Constants}
 
-The constants catalog (\gkey{+} or \menu{CNST}) is treated in
+The constants catalog (\gkey{+} or \gmenu{CNST}) is treated in
 \autoref{ch:tags-const-conv}, section \enquote{Constants}, alongside
 tagged values and unit conversions, since a constant arrives on
 the stack as a plain real and combines with tagged operands by the
@@ -736,7 +736,7 @@ same rules.
 \item[\cmd{SOLVE} / \cmd{SLVQ}] One-variable real root finder. Set the
 estimates \vr{$\downarrow$EST} and \vr{$\uparrow$EST}, point at a
 program containing one \cmd{MVAR} statement, and call \cmd{SOLVE}. The
-\flag{SOLVING} system flag is set during the search. Result codes
+\cbflag[s]{SOLVING} system flag is \set\ during the search. Result codes
 0--5 distinguish \enquote{found}, \enquote{possible pole}, \enquote{local extremum},
 \enquote{out of domain}, \enquote{constant function}, \enquote{no root}
 (Table~\ref{tab:solver}).
@@ -749,7 +749,7 @@ use inside programs.
 
 \item[\cmd{∫f\,d}] Numerical integrator using the limits
 \vr{$\downarrow$Lim} and \vr{$\uparrow$Lim} and the accuracy
-\vr{ACC}. \flag{INTING} is the system flag while integration is in
+\vr{ACC}. \cbflag[s]{INTING} is the system flag while integration is in
 progress.
 \end{description}
 
@@ -790,7 +790,7 @@ that drive the body to zero within the tolerance set by \cmd{SDIGS}.
 
 \subsection{Solver tolerance and convergence}
 
-\cmd{CONVG?} (in the \menu{TEST} menu) tests two stack values for
+\cmd{CONVG?} (in the \mmenu{TEST} menu) tests two stack values for
 convergence using the current \cmd{SDIGS} tolerance. The integer
 parameter combines comparison mode (relative vs.\ absolute) with the
 treatment of $\pm\infty$ and NaN (Table~\ref{tab:convg}).
@@ -817,7 +817,7 @@ treatment of $\pm\infty$ and NaN (Table~\ref{tab:convg}).
 \end{table}
 
 \begin{tip}
-The flag \flag{MONIT} (default \texttt{SET}) makes the solver and
+The flag \cbflag[s]{MONIT} (default \set) makes the solver and
 integrator update the display with each iteration; clear it for a
 faster, silent run.
 \end{tip}
