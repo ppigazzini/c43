@@ -145,6 +145,34 @@ which you can pin frequently used characters via \mcmd{ASN} (see
 \bottomrule
 \end{tabularx}
 
+\noindent The shifted rows of \texttt{$\alpha$.FN} contain eight more
+string commands. Each one asks for a register when it is pressed, as
+\cmd{STO} does, and works on the string in that register (\textit{reg}
+below). \cmd{{\alpha}LEFT}, \cmd{{\alpha}MID} and
+\cmd{{\alpha}RIGHT} leave the string in \textit{reg} unchanged, replace
+the count in \X\ with the substring and save the count in \LL:
+
+\begin{tabularx}{\textwidth}{@{}llXl@{}}
+\toprule
+\textbf{Cmd} & \textbf{Operands} & \textbf{Result} & \textbf{Key} \\
+\midrule
+\cmdi{{\alpha}LOWER}{$\alpha$LOWER\,reg} & string in \textit{reg} & \textit{reg} in lower case & \fpkey{F5} \\
+\cmdi{{\alpha}UPPER}{$\alpha$UPPER\,reg} & string in \textit{reg} & \textit{reg} in upper case & \fpkey{F6} \\
+\cmdi{{\alpha}TRIM}{$\alpha$TRIM\,reg} & \X: one character, or its code & that character removed from both ends of \textit{reg}; \X\ unchanged & \gpkey{F1} \\
+\cmdi{{\alpha}REV}{$\alpha$REV\,reg} & string in \textit{reg} & \textit{reg} in reverse order & \gpkey{F2} \\
+\cmdi{{\alpha}IP}{$\alpha$IP\,reg} & \X: a number & integer part of \X\ appended to \textit{reg}, without digit grouping; \X\ unchanged & \gpkey{F3} \\
+\cmdi{{\alpha}MID}{$\alpha$MID\,reg} & \Y: start (first character is 1), \X: count & \X: the substring; \Y\ is dropped & \gpkey{F4} \\
+\cmdi{{\alpha}LEFT}{$\alpha$LEFT\,reg} & \X: count & \X: the first \X\ characters & \gpkey{F5} \\
+\cmdi{{\alpha}RIGHT}{$\alpha$RIGHT\,reg} & \X: count & \X: the last \X\ characters & \gpkey{F6} \\
+\bottomrule
+\end{tabularx}
+
+\noindent With \texttt{Hello World} in register~01, $7$ in \Y\ and $3$
+in \X, \cmdi{{\alpha}MID}{$\alpha$MID\,01} returns \texttt{Wor} in \X;
+with $5$ in \X, \cmdi{{\alpha}LEFT}{$\alpha$LEFT\,01} returns
+\texttt{Hello}. A count larger than the string returns the whole
+string.
+
 \section{The alpha register of the \mmenu{42} commands}\label{sec:alpha-reg-42}
 
 The string commands of the \mmenu{42} menu (\cmd{42ARCL}, \cmd{42ASTO},
