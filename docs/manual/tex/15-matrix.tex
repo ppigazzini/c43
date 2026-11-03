@@ -36,15 +36,15 @@ window of the matrix; the column and row of the current element are
 highlighted. Within the editor:
 
 \begin{itemize}[leftmargin=*,nosep]
-\item Numeric input updates the current element on \key{ENTER}.
+\item Numeric input updates the current element on \pcmd{ENTER}.
 \item \key{$\uparrow$} and \key{$\downarrow$} move a row up or down.
 Columns are softkeys, not keyboard keys: \mmenuat{M\_EDIT}{F5} moves
 left and \mmenuat{M\_EDIT}{F6} right. There is no right-arrow key on the
 keyboard at all, and \key{$\leftarrow$} is backspace, which edits the
-current cell rather than leaving it. \menu{M\_EDIT} repeats
+current cell rather than leaving it. \mmenu{M\_EDIT} repeats
 $\uparrow$ and $\downarrow$ on \mmenuatf{M\_EDIT}{F5} and
 \mmenuatf{M\_EDIT}{F6} for anyone who prefers the menu throughout.
-\item \key{EXIT} leaves the editor; the matrix on the stack is
+\item \pcmd{EXIT} leaves the editor; the matrix on the stack is
 updated.
 \item \cmd{M.GROW} appends a new row at the current edge;
 \cmd{M.WRAP} wraps around at the edge instead.
@@ -53,7 +53,7 @@ updated.
 \cmd{M.DELC}, \cmd{M.DELR} delete.
 \end{itemize}
 
-The flag \flag{GROW} (\ann{grow} or \ann{wrap} in the status bar)
+The flag \cbflag[?]{GROW} (\ann{grow} or \ann{wrap} in the status bar)
 sets the default boundary behaviour.
 
 \section{Viewing a matrix full-width: \cmd{SHOW}}
@@ -61,7 +61,7 @@ sets the default boundary behaviour.
 \fcmd{SHOW} (\autoref{sec:show}) works on a matrix in $X$ the same
 way it works on a plain number: no need to open \cmd{M.EDIT} first.
 The view shows every element at the full 34-digit precision, up to
-11 rows at once; \key{R/S} pages on to the remaining rows.
+11 rows at once; \pcmd{R/S} pages on to the remaining rows.
 
 A vector (a single row or a single column) that does not fit on one
 line is shown one element per line. A matrix with more than one row
@@ -70,10 +70,10 @@ enough elements is \enquote{rolled out}: every element on its own
 line, with a blank line between the elements that came from
 different rows of the matrix, each row labelled in the left margin.
 
-The flag \flag{M.ALL} (default \texttt{SET}) chooses the display
-format \cmd{SHOW} fits the elements to: set, it uses its own compact
-\enquote{ALL} format sized to what is shown; clear, it keeps whatever
-display format (\cmd{FIX}, \cmd{SCI}, \cmd{ENG}) is already active on
+The flag \cbflag[s]{M.ALL} (default \set) chooses the display
+format \cmd{SHOW} fits the elements to: \set, it uses its own compact
+\enquote{ALL} format sized to what is shown; \clear, it keeps whatever
+display format (\srbcmd{FIX}, \srbcmd{SCI}, \srbcmd{ENG}) is already active on
 the stack.
 
 \section{Matrix arithmetic}
@@ -132,20 +132,20 @@ for the common vector operations:
 \cmd{CROSS}  & cross product of two 3-vectors \\
 \cmd{UNITV}  & unit vector ($X / |X|$) \\
 \cmd{$\to$POL$_{cx}$} & 2D vector $\to$ polar pair \\
-\cmd{$\to$POL$_{hp}$} & HP-style polar conversion (with \flag{RP$_{hp}$}) \\
+\cmd{$\to$POL$_{hp}$} & HP-style polar conversion (with \cbflag[s]{RP$_{hp}$}) \\
 \cmd{$\to$RECT$_{cx}$} & polar pair $\to$ 2D vector \\
 \cmd{$\to$CYL}, \cmd{$\to$SPH} & tag a 3-vector as cylindrical/spherical \\
 \cmd{$\to$RECT}    & convert tag to rectangular \\
 \bottomrule
 \end{tabularx}
 
-\section{Polynomials: the \menu{POLY} menu}\label{sec:poly-menu}
+\section{Polynomials: the \mmenu{POLY} menu}\label{sec:poly-menu}
 
 Read a vector as a list of coefficients, highest power first, and it
 is a polynomial. \autoref{sec:poly-vector} sets out that
 representation; the verbs that use it, together with the ones that
 build such a vector out of the stack or a register range, are
-collected in the \menu{POLY} soft menu at \mmenuatg{ADV}{F4}. Press
+collected in the \mmenu{POLY} soft menu at \mmenuatg{ADV}{F4}. Press
 \gmenu{ADV}, then \gmkey{POLY}.
 
 \par\noindent\centerline{\menuimage{POLY}}
@@ -214,7 +214,7 @@ is in $X$: a vector there unpacks, anything else packs.
 
 \begin{note}
 The three-element pair is the same machinery as the tagged 3D vectors
-below, so it consults \flag{3DPHYS}, but only when $X$ and $Y$ carry
+below, so it consults \cbflag[?]{3DPHYS}, but only when $X$ and $Y$ carry
 angle tags. Plain untagged coefficients are packed in stack order and
 nothing else happens to them.
 \end{note}
@@ -235,7 +235,7 @@ the coefficients in writing order, pack them, and solve.
 
 \begin{keyseq}
 \begin{enumerate}[leftmargin=*,nosep]
-\item 1 \key{ENTER} 3 \key{CHS} \key{ENTER} 2: the coefficients,
+\item \keysIn{1 \pcmd{ENTER} 3 \pcmd{CHS} \pcmd{ENTER} 2}: the coefficients,
 in writing order.
 \item \gmenu{ADV}, then \gmkey{POLY}.
 \item \gkey{F1} (\mcmd{zyx\,$\to$\,$\bar{v}_3$}) packs them into
@@ -480,9 +480,9 @@ any matrix it finds there along with it. \cmd{SNAP} does two things in
 one press. It writes the display as a
 bitmap, and it appends the stack registers to a tab-separated file
 under \texttt{DATA/}, named after the date and time and ending
-\texttt{.REGS.TSV}. Under \flag{SSIZE8} that is $X$ through $D$, under
-\flag{SSIZE4} $X$ through $T$; in alpha mode the alpha buffer is
-written instead. Setting \flag{PRTACT} sends the same content to the
+\texttt{.REGS.TSV}. Under \rbcmd[s]{SSIZE8} that is $X$ through $D$, under
+\rbcmd[s]{SSIZE4} $X$ through $T$; in alpha mode the alpha buffer is
+written instead. Setting \cbflag[s]{PRTACT} sends the same content to the
 IR printer and no file is written. On the simulator both files land
 beside the executable rather than in \texttt{DATA/} and
 \texttt{SCREENS/}.
