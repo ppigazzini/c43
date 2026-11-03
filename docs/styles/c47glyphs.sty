@@ -8,10 +8,9 @@
 % relies on JuliaMono, which does not cover the firmware's private
 % data-type and status markers.
 %
-% Provides \rsym / \rsymN / \rsymT (Standard / Numeric / Tiny faces) and
-% ~50 \newunicodechar redirections so that glyphs like ℂ ⅅ ⅈ ◭ ◮ render
-% correctly wherever they appear in prose, including inside \texttt and
-% \cmd. Under pdfTeX it degrades to \texttt.
+% Declares the calculator's faces and the fallbacks behind the text
+% fonts, so that glyphs like ℂ ⅅ ⅈ ◭ ◮ render correctly wherever they
+% appear in prose, including inside \texttt and \cmd. Needs LuaLaTeX.
 %
 % SPDX-License-Identifier: GFDL-1.3-or-later
 % Copyright 2023--2026 The C47 Development Team and contributors
@@ -120,12 +119,26 @@
       {"[\cglyphs@fontdir C47__ManualFont.ttf]:mode=node;",
        "name:Latin Modern Math:mode=node;",
        "[\cglyphs@fontdir C47__StandardFont.ttf]:mode=node;"})}
-\fi
 
-% Latin Modern Mono lacks the calculator-specific glyphs (data-type
-% markers, status indicators, soft arrows, Greek). The C47 Standard
-% font covers all of them, so we redirect each problem codepoint
-% through \rsym{} regardless of the surrounding \texttt / \cmd context.
+    % The opposite of c47fb: a codepoint as Unicode draws it, never the
+    % calculator's glyph. For text that compares the two, such as the
+    % table of codepoints the C47 paints differently. Three faces cover
+    % every codepoint that table names. The first must have the circled
+    % letters: the superscript redirections below test the primary face
+    % only, and a face without Ⓩ would get a raised Z in its place. The
+    % maths face comes last, as its radicals hang below the baseline.
+    \directlua{luaotfload.add_fallback("unifb",
+      {"file:DejaVuSansMono.ttf:mode=node;",
+       "file:NewCMMath-Regular.otf:mode=node;"})}
+    \newfontface\cglyphs@uni{NewCM10-Book.otf}[RawFeature={fallback=unifb}]
+    \newcommand{\uglyph}[1]{{\cglyphs@uni #1}}
+\fi
+\providecommand{\uglyph}[1]{\texttt{#1}}
+
+% The fallbacks above cover the calculator-specific glyphs Latin Modern
+% lacks. The few redirected here are ⒏ and the sub- and superscript
+% letters and digits, which are set smaller and shifted from the
+% current face when that face has no glyph of its own.
 \ifPDFTeX\else
     \usepackage{newunicodechar}
     \usepackage{relsize}
