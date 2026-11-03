@@ -929,7 +929,7 @@ TO_QSPI static const numStr NumMsg[] = { { "^0" }, { "^1" }, { "^2" }, { "^3" },
 
   const char *nimDmsMark(void) {  // the marks after the cursor in a D.MS entry: all three with no radix mark, minutes and seconds until two digits follow it, then seconds
     const char *marks = STD_DEGREE STD_RIGHT_SINGLE_QUOTE STD_RIGHT_DOUBLE_QUOTE;
-    if(nimNumberPart == NP_INT_10 || nimNumberPart == NP_COMPLEX_INT_PART) {
+    if(nimNumberPart == NP_INT_10 || nimNumberPart == NP_COMPLEX_INT_PART || nimNumberPart == NP_REAL_EXPONENT || nimNumberPart == NP_COMPLEX_EXPONENT) {  // an exponent makes the number degrees
       return marks;
     }
     if(nimNumberPart == NP_REAL_FLOAT_PART || nimNumberPart == NP_COMPLEX_FLOAT_PART || nimPartIsFraction(nimNumberPart)) {
@@ -2669,20 +2669,21 @@ TO_QSPI static const numStr NumMsg[] = { { "^0" }, { "^1" }, { "^2" }, { "^3" },
 
   void nimCompleteNumber(void) {  // before a close: an exponent without digits is left out, an empty imaginary part becomes 1 and an empty angle 0
     #if defined(OPTION_DRG_CFG)
+      bool_t complexPart = nimComplexPart();
+      char *digits = (complexPart ? aimBuffer + imaginaryMantissaSignLocation + 2 : aimBuffer + 1);
       if(nimPartIsFraction(nimNumberPart) && nimDmsDigits()) {  // a fraction in D.MS closes as its digits: the gap, or a bar with no gap before it, is the radix mark and a later bar is skipped
-        bool_t complexPart = nimComplexPart();
-        char *digits = (complexPart ? aimBuffer + imaginaryMantissaSignLocation + 2 : aimBuffer + 1);
         bool_t mark = false;
+        char *write = digits;
         for(const char *source = digits; *source != 0; source++) {
           if(*source != ' ' && *source != '/') {
-            *(digits++) = *source;
+            *(write++) = *source;
           }
           else if(!mark) {
-            *(digits++) = '.';
+            *(write++) = '.';
             mark = true;
           }
         }
-        *digits = 0;
+        *write = 0;
         nimNumberPart = (complexPart ? NP_COMPLEX_FLOAT_PART : NP_REAL_FLOAT_PART);
       }
     #endif // OPTION_DRG_CFG
@@ -2694,6 +2695,20 @@ TO_QSPI static const numStr NumMsg[] = { { "^0" }, { "^1" }, { "^2" }, { "^3" },
     else if(nimNumberPart == NP_REAL_EXPONENT && aimBuffer[lastChar] == 'e') {
       aimBuffer[lastChar--] = 0;
     }
+    #if defined(OPTION_DRG_CFG)
+      if((nimNumberPart == NP_REAL_EXPONENT || nimNumberPart == NP_COMPLEX_EXPONENT) && strchr(digits, 'e') != NULL && nimDmsDigits()) {  // a D.MS number with an exponent is degrees, written over as its D.MS digits for the close
+        real34_t angle;
+        stringToReal34(digits, &angle);
+        real34FromDegToDms(&angle, &angle);
+        real34ToString(&angle, digits);
+        char *exponent = strchr(digits, 'E');
+        if(exponent != NULL) {
+          *exponent = 'e';
+        }
+        nimNumberPart = (complexPart ? NP_COMPLEX_FLOAT_PART : NP_REAL_FLOAT_PART);
+        lastChar = strlen(aimBuffer) - 1;
+      }
+    #endif // OPTION_DRG_CFG
     bool_t is_i     = nimNumberPart == NP_COMPLEX_INT_PART && aimBuffer[lastChar] == 'i';
     bool_t is_theta = nimNumberPart == NP_COMPLEX_INT_PART && aimBuffer[lastChar-1]*256 + aimBuffer[lastChar]*256 == 0xa221;
     if((is_i || is_theta) && !nimPolarEntry()) {                                                           //  i          //JM 2026-08-22 nothing typed after ix: the imaginary part becomes 1, in POLAR mode too
