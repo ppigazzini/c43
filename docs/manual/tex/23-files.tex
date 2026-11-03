@@ -21,7 +21,7 @@ In descending order of safety, the ways to detach from the host are:
 \item Eject from the host operating system (Finder, Explorer,
 \texttt{umount}). The OS flushes its filesystem cache before
 releasing the device, safest.
-\item Press \key{EXIT} on the calculator. A negotiated ejection;
+\item Press \pcmd{EXIT} on the calculator. A negotiated ejection;
 fine for normal use.
 \item Unplug the USB cable cold. Acceptable only when there has
 been no write activity for some seconds, and the OS-side cache is
@@ -65,7 +65,7 @@ calculator's TVM benchmarks (\autoref{ch:tvm}) show 3--10$\times$
 speed differences between battery and USB.
 \item The auto-sleep timeout is \emph{not} disabled on USB power.
 A running stopwatch keeps the calculator awake while the
-\menu{STOPW} menu is visible; otherwise idle sleep still applies.
+\mmenu{STOPW} menu is visible; otherwise idle sleep still applies.
 \end{itemize}
 
 USB Power Delivery is not used: the R47 fits well within the
@@ -125,7 +125,7 @@ where it can be processed on a PC, such as being read by a
 user program or imported to a spreadsheet.
 
 Eight verbs write such a file and a ninth loads it back, all of them on
-page~2 of \menu{I/O}: the register exports and the import on the
+page~2 of \gmenu{I/O}: the register exports and the import on the
 unshifted row, the three flag exports on the \fkey{} row. Each prompts
 for a file name; those that take an operand prompt for it first.
 
@@ -172,7 +172,7 @@ dropped on save.
 \section{Serial I/O}
 
 The R47 has a UART pin available on the hardware connector (DM42n).
-The status bar reserves a zone for it, \flag{SBser}, which shows the
+The status bar reserves a zone for it, \cbflag[?]{SBser}, which shows the
 \ann{$\updownarrow$} icon while serial I/O is active. No flag and no
 command in the current firmware engages a serial subsystem.
 
@@ -204,7 +204,7 @@ implement the rare 0x04 \enquote{leave print head at right} control code
 (they print it as \enquote{$\frac{1}{4}$} instead). This matters for raw
 control sequences but not for normal C47/R47 output.
 
-\subsection{The \menu{PRINT} menu}
+\subsection{The \mmenu{PRINT} menu}
 
 Two pages of softkeys. Page 1: mode selection (\cmd{MAN},
 \cmd{NORM}, \cmd{TRACE}, \cmd{⎙TRACE}); printer on/off
@@ -280,7 +280,7 @@ set   & set   & print & print & print & print & print & print \\
 
 (\cmd{VIEW}/\cmd{AVIEW} follow the same logic but additionally
 \emph{stop} the running program if printer is set up but not active.
-\cmd{PROMPT} only prints if both flags are set and the mode is not
+\cmd{PROMPT} only prints if both flags are \set\ and the mode is not
 \cmd{MAN}.)
 
 \subsection{Print commands}
@@ -384,7 +384,7 @@ on Linux, macOS, and Windows. On Linux you may need
 \end{itemize}
 
 In both cases launch the printer simulator first, then in the
-C47/R47 simulator's \menu{PRINT} menu activate
+C47/R47 simulator's \mmenu{PRINT} menu activate
 \cmd{⎙ON} and start sending. The print annunciator in
 the status bar lights whenever the calculator is transmitting.
 
