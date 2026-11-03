@@ -42,6 +42,27 @@ $\Sigma \ln x, \Sigma \ln y, \Sigma \ln x \cdot \ln y$ and so on
 for the complete list of accumulators).
 \end{sloppypar}
 
+\gmenu{PLOT} (on the key of \fmenu{STAT}) recalls the sums one by
+one: each softkey lifts the stack and returns its sum in \X. Its
+first page:
+
+\begin{center}\small
+\begin{tabular}{@{}lllllll@{}}
+\toprule
+\textbf{Row} & \key{F1} & \key{F2} & \key{F3} & \key{F4} & \key{F5} & \key{F6} \\
+\midrule
+unshifted & \cmd{{\Sigma}+} & \cmd{{\Sigma}x} & \cmd{{\Sigma}x$^2$} & \cmd{{\Sigma}y} & \cmd{{\Sigma}y$^2$} & \cmd{{\Sigma}xy} \\
+f & \cmd{{\Sigma}-} & \cmd{{\Sigma}x$^{-1}$} & \cmd{{\Sigma}x$^{-2}$} & \cmd{{\Sigma}y$^{-1}$} & \cmd{{\Sigma}y$^{-2}$} & \cmd{{\Sigma}xy$^{-1}$} \\
+g & \cmd{n{\Sigma}} & \cmd{{\Sigma}x$^3$} & \cmd{{\Sigma}x$^4$} & \cmd{PLSTAT} & \mmenu{HIST} & \mmenu{REGR} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent \cmd{{\Sigma}x$^{-1}$} is $\sum 1/x$, \cmd{{\Sigma}xy$^{-1}$}
+is $\sum x/y$. Page~2 of \gmenu{PLOT} has the logarithmic sums
+($\sum \ln x$, $\sum \ln^2 x$, $\sum x \ln y$ and the like),
+\cmd{{\Sigma}x$^2$y}, \cmd{{\Sigma}x$^2$y$^{-1}$} and \cmd{CL{\Sigma}}.
+
 The means menu offers arithmetic ($\bar{x}$), geometric ($\bar{x}_g$),
 harmonic ($\bar{x}_h$), quadratic ($\bar{x}_\mathrm{rms}$), and
 weighted ($\bar{x}_w$) variants. Standard errors $s_m, s_{mw}$ and
@@ -63,6 +84,7 @@ are all available.
 \cmd{s}                    & sample standard deviation \\
 \cmd{$\sigma$}             & population standard deviation \\
 \cmd{s$_m$}, \cmd{s$_{mw}$} & standard error of mean, weighted \\
+\cmd{$\varepsilon$}, \cmd{$\varepsilon_p$}, \cmd{$\varepsilon_m$} & scatter factors of the geometric mean: $\mathrm{e}^{s}$, $\mathrm{e}^{\sigma}$ and $\mathrm{e}^{s_m}$ of $\ln x$ (of $\ln y$ in \Y); g row of \fmenu{STAT}, \key{F3} to \key{F5} \\
 \cmd{COV}                  & covariance \\
 \cmd{CORR}                 & correlation coefficient $r$ \\
 \cmd{x$_\mathrm{min}$}, \cmd{x$_\mathrm{max}$}, \cmd{x$_\mathrm{medn}$} & min, max, median \\
@@ -152,6 +174,12 @@ through the origin by construction.
 \end{tip}
 
 \section{Distributions}
+
+\cmd{COMB} and \cmd{PERM}, the number of combinations and of
+permutations of $x$ out of $y$, are the softkeys \mcmd{C⒴⒳} and
+\mcmd{P⒴⒳} at \mmenuat{PROB}{F3} and \mmenuat{PROB}{F4}:
+\keysIn{5 \pcmd{ENTER} 2 \mcmd{C⒴⒳}} gives \screenRes{10}, and
+\mcmd{P⒴⒳} gives \screenRes{20}.
 
 Seventeen probability distributions are supported (Table~\ref{tab:distr}).
 Each distribution offers four verbs, derived from the menu prefix
