@@ -133,6 +133,24 @@ make AN0025 redline OLD=58818cae0^      shows differences in red, not highlighti
 make AN0025 diff OLD=58818cae0^         shows deletions and additions
 ```
 
+### The changed pages only
+`make AN0017 redline changed` cuts the redline `redline` built to the front page plus the pages
+latexdiff marked, and drops the others. Name `changed` after the note number and `redline`.
+
+```
+make AN0017 redline changed               AN0017 redline, cut to its changed pages
+make AN0017 redline changed OLD=<version>  the same against another version
+make all redline changed                  every note, each cut to its changed pages
+```
+
+- It writes `<published name>_Redline_ChangedPages.pdf` beside the full redline, and needs poppler
+  (`pdftoppm`, `pdfseparate`, `pdfunite`) and Ghostscript.
+- A page is kept by the count of bright-red markup pixels on it. The dark-red boxes of a note are
+  excluded by colour, so `CHANGEDMIN` defaults to 5.
+- A note with its own bright red, a red callout circle or rectangle on a figure as some older notes use,
+  needs a higher `CHANGEDMIN`. The colour test cannot tell that red from markup.
+- The tool is `../tools/redline-select-changed-pages.py`, shared with `docs/manual`.
+
 ## The Build Itself
 ```
 sources/build-note-100.sh   - Three LuaLaTeX runs; every build uses it
