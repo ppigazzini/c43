@@ -21,6 +21,14 @@ by $\vec{v}$.
 \cmd{M.OLD}     & open an existing matrix from a named variable for editing \\
 \cmdi{M.DIM}{M.DIM\,reg} & re-dimension the matrix stored in named register \texttt{reg}
                   to a new rows $\times$ columns \\
+\cmdi{M.DIMgr}{M.DIMgr\,reg} & re-dimension like \cmd{M.DIM}, but every
+                  element keeps its row and column and new cells are zero;
+                  \cmd{M.DIM} refills the new shape in row order instead \\
+\cmdi{M.DIMN\#}{M.DIMN\#\,reg} & return the size of the matrix in
+                  \texttt{reg}: rows in $Y$, columns in $X$; the matrix is
+                  not changed \\
+\cmd{M.IDENT}   & replace $Y$ and $X$ with a matrix of $Y$ rows by $X$
+                  columns, ones on the main diagonal, zeros elsewhere \\
 \cmd{M.EDIT}    & enter the matrix editor on the matrix in $X$ \\
 \cmdi{M.EDITN}{M.EDITN\,reg} & enter the matrix editor on the named matrix
                   in \texttt{reg} \\
@@ -28,6 +36,13 @@ by $\vec{v}$.
                   \texttt{reg} and reset $(I, J)$ to $(1, 1)$ \\
 \bottomrule
 \end{tabularx}
+
+\noindent On the f row of \fmenu{MATX} these appear as \mcmd{IDENT},
+\mcmd{DIM}, \mcmd{DIMgr} and \mcmd{DIMN\#}; \mcmd{EDITN}
+(\mmenuat{MATX}{F4}) is \cmd{M.EDITN}. Re-dimensioning the $2 \times 3$
+identity matrix to $3 \times 2$ gives the rows $(1, 0)$, $(0, 0)$,
+$(1, 0)$ with \cmd{M.DIM} and $(1, 0)$, $(0, 1)$, $(0, 0)$ with
+\cmd{M.DIMgr}.
 
 \section{The matrix editor}
 
