@@ -12,9 +12,9 @@ super-/sub-/normal-script lock indicator), and case-lock arrows.
 
 \begin{itemize}[leftmargin=*,nosep]
 \item \fcmd{$\alpha$} opens AIM.
-\item \key{ENTER} closes AIM and pushes the alpha buffer as a string
+\item \pcmd{ENTER} closes AIM and pushes the alpha buffer as a string
 onto the stack.
-\item \key{EXIT} closes AIM, discarding the buffer.
+\item \pcmd{EXIT} closes AIM, discarding the buffer.
 \item \cmd{CLA} (long-press \key{$\leftarrow$} in AIM) clears the
 buffer.
 \item \cmd{CLN} (in NIM, not AIM) is the analogue for the numeric
@@ -31,9 +31,9 @@ While in AIM:
 \item \fkey{CASE DN} cycles it downwards;
 \item \gkey{$\uparrow$} / \gkey{$\downarrow$} cycle the
 super-/normal-/sub-script lock;
-\item \key{f} on its own flips the case of just the next character
+\item \fkey{} on its own flips the case of just the next character
 (\texttt{$<$f$>$lipchar});
-\item \key{g} on its own sets the next character to numeric or
+\item \gkey{} on its own sets the next character to numeric or
 g-shifted (\texttt{di$<$g$>$it});
 \item \fcmd{X.EDIT} enters edit mode on the current
 $X$-string;
@@ -74,7 +74,7 @@ font-browser screen.
 \item \texttt{$\alpha$Misc}: punctuation and miscellany.
 \item \texttt{$\alpha$INTL}: international (accents, special
 characters).
-\item \menu{Myα}: user-customisable alpha quick-reference.
+\item \mmenu{Myα}: user-customisable alpha quick-reference.
 \end{itemize}
 
 \section{The alpha entry buffer is not a register}
@@ -82,7 +82,7 @@ characters).
 The alpha entry buffer is a separate area from the stack. It is
 \emph{not} a directly addressable alpha register: you cannot
 \cmd{STO\,'$\alpha$'}. Instead, in AIM, the \cmd{X.SWAP} command
-(\menu{ALPHA}) swaps the alpha buffer with the string equivalent
+(\mmenu{ALPHA}) swaps the alpha buffer with the string equivalent
 of $X$.
 
 Building a display message does not need the alpha buffer at all,
@@ -102,7 +102,7 @@ AVIEW R.00          ; show it \\
 RTN
 \end{quote}
 
-\section{The Font Browser and \menu{Myα}}
+\section{The Font Browser and \mmenu{Myα}}
 
 The \texttt{$\alpha$.FN} menu offers the font browser
 (\cmd{FBR}, on \mmenuati{α.FN}{$\alpha$.FN.1}{F1}), \cmd{x$\to\alpha$}
@@ -112,8 +112,8 @@ operations: \cmd{$\alpha$LENG}, \cmd{$\alpha$POS},
 \cmd{$\alpha$SL}, \cmd{$\alpha$SR}, \cmd{$\alpha$RL}, \cmd{$\alpha$RR},
 \cmd{$\alpha$PARSE}.
 
-The \menu{Myα} menu, opened from \mmenuatfi{α}{$\alpha$.1}{F1} (or by
-long-pressing \fkey{} in AIM if \flag{KEY.LP} is set), is a
+The \mmenu{Myα} menu, opened from \mmenuatfi{α}{$\alpha$.1}{F1} (or by
+long-pressing \fkey{} in AIM if \cbflag[s]{KEY.LP} is \set), is a
 user-customisable alpha quick-reference with rivetted slots into
 which you can pin frequently used characters via \mcmd{ASN} (see
 \autoref{ch:assignment}).
@@ -140,14 +140,14 @@ which you can pin frequently used characters via \mcmd{ASN} (see
                     \cmd{AVIEW} and \cmd{VIEW} have identical
                     semantics) \\
 \cmdi{VIEW}{VIEW\,reg}   & display the contents of a register \\
-\cmdi{PROMPT}{PROMPT\,reg} & display a register and pause for \key{R/S} \\
+\cmdi{PROMPT}{PROMPT\,reg} & display a register and pause for \pcmd{R/S} \\
 \cmdi{INPUT}{INPUT\,'name'} & display alpha as a prompt and store the user's input into the named variable \\
 \bottomrule
 \end{tabularx}
 
-\section{The alpha register of the \menu{42} commands}\label{sec:alpha-reg-42}
+\section{The alpha register of the \mmenu{42} commands}\label{sec:alpha-reg-42}
 
-The string commands of the \menu{42} menu (\cmd{42ARCL}, \cmd{42ASTO},
+The string commands of the \mmenu{42} menu (\cmd{42ARCL}, \cmd{42ASTO},
 \cmd{42AVIEW} and the others, \refan{0026}) work on one register that
 takes the place of the HP-42S alpha register. The default is register
 \texttt{K}:
@@ -170,8 +170,8 @@ takes the place of the HP-42S alpha register. The default is register
 \end{tabularx}
 
 \noindent \cmd{$\alpha$REG} and \cmd{$\alpha$REG\#} are on the second
-page of \menu{42}; \cmd{$\alpha$REG\#} and \cmd{$\alpha$REGX} are in
-\menu{INFO} as well. Deleting the variable that is the alpha register
+page of \mmenu{42}; \cmd{$\alpha$REG\#} and \cmd{$\alpha$REGX} are in
+\gmenu{INFO} as well. Deleting the variable that is the alpha register
 resets the selection to \texttt{K}.
 
 \section{Example: prompt for input in a program}
@@ -198,7 +198,7 @@ integer, not part of the message.
 
 A string sitting in $X$ can be edited in place. Press
 \cmd{X.EDIT} (\mmenuati{α}{$\alpha$.2}{F2}) and the string opens in AIM with the cursor at the
-end. Edit, then \key{ENTER} closes and stores the modified string back
+end. Edit, then \pcmd{ENTER} closes and stores the modified string back
 to $X$.
 
 \section{Alpha as an annunciator}
