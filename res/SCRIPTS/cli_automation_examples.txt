@@ -433,8 +433,11 @@ The ←ENG and ENG→ keys scale the power of ten shown for X and leave the glob
   The first press brings X to the nearest multiple of three at or below its own power of ten, and steps one further, in the key's direction, when X already sits
   on a multiple of three. Each press after that steps by three, ←ENG up and ENG→ down. Only X is scaled, the other registers keep the set format, and CLENG
   clears the scaling. A complex number is scaled on both rectangular parts or on the polar magnitude, with the angle left alone.
-  Only a real or a complex X is scaled, and a long or short integer is left unchanged.
+  A long integer of 34 digits or fewer, or a base ten short integer, is converted to a real first and then scaled. A longer long integer, or a short
+  integer in another base, is refused with Out of range and X is left unchanged.
     ./t47 --reset --exec 'nim 1500000.; press ENTER; menu DISP; press @g; press F1; snapx x1'                                            (0.001 5×10⁹; 1500000 is on 10⁶, so ←ENG steps up off it)
     ./t47 --reset --exec 'pfx 2; nim 123456.; menu DISP; press @g; press F1; snapx x2'                                                  (123.456 k, PFX shows the SI prefix)
     ./t47 --reset --exec 'all 0; nim 123456.; nim 123456.; cc; menu CPX; press @g; press F2; menu DISP; press @g; press F1; snapx x3'     (174.593 1×10³ ∡ 45.000 00°, magnitude scaled, angle left)
+    ./t47 --reset --exec 'reg X 1500000; ←eng; puts "X=[reg X]"'                                       (real34 1500000, the long integer converted, then ←ENG scales it)
+    ./t47 --reset --exec 'reg X 99999999999999999999999999999999999; ←eng; puts "X=[reg X]"'          (35 digits, Out of range, X the long integer left unchanged)
   snapx captures the X line alone, 400 by 39.
