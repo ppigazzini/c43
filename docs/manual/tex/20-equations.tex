@@ -167,37 +167,32 @@ imaginary unit with no \texttt{\#}.
 
 Solve the projectile-range equation
 $R = \frac{v_0^2 \sin(2\theta)}{g}$ for the launch angle $\theta$
-that yields $R = 100$\,m given $v_0 = 35$\,m/s, $g = 9.81$\,m/s$^2$.
+that yields $R = 100$\,m given $v_0 = 35$\,m/s and the standard
+gravity $g = 9.806\,65$\,m/s$^2$, the constant \texttt{\#g$_\oplus$}.
 
 \begin{example}
-Define the equation:
+Define the equation: \keysIn{\fmenu{EQN} \mcmdi{EQ.NEW}{NEW}}, type
 
 \begin{quote}\ttfamily
-EQ.NEW : 'rng' \\
-   v0$^2$ $\times$ sin(2 $\times$ theta) $\div$ \#g$_\oplus$ - R \\
-ENTER
+rng: v0$^2$ $\times$ sin(2 $\times$ theta) $\div$ \#g$_\oplus$ - R
 \end{quote}
 
-\noindent Set the inputs:
-\begin{quote}\ttfamily
-35\,STO 'v0'\\
-100\,STO 'R'
-\end{quote}
+\noindent and close the editor with \keysIn{\pcmd{ENTER}}.
+
+\medskip\noindent Set the inputs:
+\keysIn{35 \pcmd{STO} 'v0'\quad 100 \pcmd{STO} 'R'}.
 \noindent (Make sure ADM is degrees, or use \cmd{{\Rightarrow}DEG}
 on the guess.)
 
 \medskip\noindent Then open \mmenu{f Solve} (\mmenuat{EQN}{F6}). Key
-each guess and press the \texttt{theta} softkey after it, then press
-\texttt{theta} once more on its own:
-
-\begin{quote}\ttfamily
-20 [theta]\quad 30 [theta]\quad [theta]
-\end{quote}
+each guess and press the \mkey{theta} softkey after it, then press
+\mkey{theta} once more on its own:
+\keysIn{20 \mkey{theta}\quad 30 \mkey{theta}\quad \mkey{theta}}.
 
 \noindent The first press selects \texttt{theta} as the unknown and
 takes 20 as the first guess; the second takes 30 and lifts 20 into Y;
-the third, with nothing keyed, solves. The calculator returns
-$\theta \approx 26.59^\circ$.
+the third, with nothing keyed, solves and gives
+\screenRes{theta = 26.590\,986\,352\,811\,727}, in degrees.
 
 \medskip\noindent The solver wants \emph{two} guesses. A press made
 while you are still keying a number only stores that number, so you
@@ -207,8 +202,9 @@ $\sin 2\theta$ repeats, so the equation has infinitely many solutions
 and the pair you give decides which one you reach.
 \end{example}
 
-\noindent The other root, $\approx 63.40^\circ$, is found by guessing
-around it instead, \texttt{60 [theta] 70 [theta] [theta]}.
+\noindent The other root is found by guessing around it instead:
+\keysIn{60 \mkey{theta}\quad 70 \mkey{theta}\quad \mkey{theta}} gives
+\screenRes{theta = 63.409\,013\,647\,188\,273}.
 
 \section{Plotting an equation}
 
@@ -237,9 +233,14 @@ of the chosen variable. \cmdi{f""}{f"} returns the second derivative.
 With \texttt{eq: sin(x)}, set ADM to radians:
 
 \begin{example}
-\noindent\texttt{0.5 STO 'x'  EQN f' x}\quad gives $\cos(0.5) \approx
-0.8776$, the analytical derivative.
+\noindent\keysIn{0.5 \pcmd{STO} 'x'\quad \fmenu{EQN} \mmenu{f'}} gives
+\screenRes{0.877\,582\,561\,890\,37}, which is $\cos(0.5)$, the
+analytical derivative.
 \end{example}
+
+\noindent On a formula with a single variable, opening \mmenu{f'}
+stores X into that variable and differentiates at once. A further
+\mkey{x} with nothing keyed stores the derivative as the new point.
 
 \section{The ADV menu: solving and integrating RPN programs}
 
@@ -286,31 +287,36 @@ is left on the stack along with an accuracy estimate.
 
 \medskip\noindent\textbf{Find both roots manually.} Pick bracketing
 seeds, then \cmd{SOLVE}:
-\begin{quote}\ttfamily
-ADV\quad SOLVE\quad $\alpha$\,FUNC\,ENTER\quad 2\,CHS\,[x]\,2\,[x]\,[x]\quad STO 00
-\end{quote}
-\noindent The first root is $0.732050807\ldots$ Pick a different
-bracket for the second root:
-\begin{quote}\ttfamily
-10\,CHS\,[x]\,11\,CHS\,[x]\,[x]\quad STO 01
-\end{quote}
-\noindent $\to -2.732050807\ldots$
+\keysIn{\gmenu{ADV} \mcmd{SOLVE} \fcmd{\alpha} FUNC \pcmd{ENTER}\quad
+2 \pcmd{CHS} \mkey{x} 2 \mkey{x} \mkey{x}} gives
+\screenRes{x = 0.732\,050\,807\,568\,877\,294}, the first root, and
+\keysIn{\pcmd{STO} 00} keeps it. Pick a different bracket for the
+second root:
+\keysIn{10 \pcmd{CHS} \mkey{x} 11 \pcmd{CHS} \mkey{x} \mkey{x}} gives
+\screenRes{x = -2.732\,050\,807\,568\,877\,294}, and
+\keysIn{\pcmd{STO} 01} keeps that one.
 
 \medskip\noindent\textbf{Integrate between the roots.}
-\begin{quote}\ttfamily
-$\int$f\,d\quad $\alpha$\,FUNC\,ENTER\quad RCL 00 [x]\quad RCL 01 [x]\quad [x]\,$\int$\textsubscript{y}\textsuperscript{x}\quad STO 02
-\end{quote}
-\noindent $\to 6.928203\ldots$ (the signed area between the curve
-and the $x$-axis between the two roots).
+\keysIn{\gmenu{ADV} \mcmd{∫f\,d} \fcmd{\alpha} FUNC \pcmd{ENTER}\quad
+\pcmd{RCL} 00 \mkey{x}\quad \pcmd{RCL} 01 \mkey{x}\quad \mkey{x}
+\mcmd{∫\textsubscript{y}\textsuperscript{x}}\quad \pcmd{STO} 02}
+gives \screenRes{6.928\,203\,230\,275\,509\,17}. The integral runs
+from the first root in Y to the second in X, from right to left. The
+curve lies below the $x$-axis between its roots, so the signed area,
+taken from left to right, is $-6.928\ldots$, and the reversed
+direction makes it positive.
 
 \medskip\noindent\textbf{Automate.} Wrap the recipe into a program:
 \rpnprogram{INTDIF}
 \end{example}
 
-\noindent The \cmdi{AVIEW}{AVIEW\,04} on a multi-line string labels the
-stack levels T/Z/Y/X with the four lines separated by \texttt{↵};
-the \texttt{CLSTK $\to$ RCL\,00 $\to$ RCL\,01 $\to$ RCL\,02} sequence
-arranges the roots and integral in the visible levels.
+\noindent The \cmdi{AVIEW}{AVIEW\,04} on a multi-line string splits
+it at each \texttt{↵}: the first line becomes a heading in place of
+the T level, and the next three label X, Y and Z in that order. The
+steps \cmd{CLSTK}, \cmdi{RCL}{RCL\,00}, \cmdi{RCL}{RCL\,01},
+\cmdi{RCL}{RCL\,02} put the first root in Z, the second in Y and the
+integral in X, so the display gives \texttt{r1=}, \texttt{r2=} and
+\texttt{∫=} under the heading \texttt{x\^{}2+2x-2:}.
 
 \subsection*{Tips for ADV-menu work}
 
@@ -353,13 +359,19 @@ display alone.
 
 \begin{example}
 \noindent For the real root, enter the estimate pair $-1.35$ and
-$-1.05$, then \cmd{cpxSlv$^x_y$}: $\approx -1.16730$.
+$-1.05$, then \mcmd{cpxSlv$^x_y$}:
+\keysIn{1.35 \pcmd{CHS} \pcmd{ENTER} 1.05 \pcmd{CHS} \mcmd{cpxSlv$^x_y$}}
+gives \screenRes{x = -1.167\,303\,978\,261\,418\,684}.
 
 \medskip\noindent For the complex roots, restart with positive
-estimates around the suspected root: $1.0$ and $2.0$,
-\cmd{cpxSlv$^x_y$} $\to 0.7649 + 0.3525\,i$ (and its
-conjugate). Try $-0.2 + 1\,i$ and $-0.1 + 1.5\,i$ to find the last
-pair: $-0.1812 + 1.0840\,i$ and conjugate.
+estimates around the suspected root, $1$ and $2$:
+\keysIn{1 \pcmd{ENTER} 2 \mcmd{cpxSlv$^x_y$}} gives
+\screenRes{x = (conjugates) 0.764\,9-0.352\,5\ii} with result code
+200, the root in X and its conjugate $0.7649 + 0.3525\,i$ in Y. Try
+$-0.2 + 1\,i$ and $-0.1 + 1.5\,i$ to find the last pair:
+\keysIn{0.2 \pcmd{CHS} \fcmd{\ii} 1 \pcmd{ENTER} 0.1 \pcmd{CHS} \fcmd{\ii} 1.5
+\mcmd{cpxSlv$^x_y$}} gives \screenRes{x = (conjugates) -0.181\,2-1.084\ii},
+and its conjugate $-0.1812 + 1.0840\,i$ in Y.
 \end{example}
 
 \noindent Setting \cmd{SDIGS}\,=\,10 (instead of the default 34)
@@ -391,15 +403,15 @@ function.
 
 \begin{example}
 The roots of $x^5 - x + 1$, the polynomial worked by hand in the next
-section. Enter the six coefficients as a vector and call \cmd{SLVP}:
+section. Enter the six coefficients as the vector
+\texttt{[1 0 0 0 -1 1]} and call \cmd{SLVP}, which sits in
+\mmenu{POLY} (\mmenuatg{ADV}{F4}):
+\keysIn{\gmenu{ADV} \mmenu{POLY} \mcmd{SLVP}} gives
+\screenRes{[-1.17+\ii·0.00\ \ -1.81·10$^{-1}$+\ii·1.08\ldots]}.
 
-\begin{quote}\ttfamily
-[1 0 0 0 -1 1]\quad SLVP
-\end{quote}
-
-\noindent All five roots are returned together: the real root
-$\approx -1.1673$, and the two conjugate pairs $0.7649 \pm 0.3525i$
-and $-0.1812 \pm 1.0840i$.
+\noindent All five roots are returned together in one complex vector:
+the real root $\approx -1.1673$, and the two conjugate pairs
+$-0.1812 \pm 1.0840i$ and $0.7649 \pm 0.3525i$.
 \end{example}
 
 \begin{c47box}
@@ -507,27 +519,39 @@ appears in \refan{0002}.
 \begin{example}
 \noindent\textbf{First root.} Looking at the graph the only real
 crossing is near $x \approx -1.2$. Solve with bracket
-$[-1.5, -0.75]$: \cmd{cpxSlv} returns $-1.16730397826141\ldots$\quad
-Store in \texttt{aa}.
+$[-1.5, -0.75]$, in \mmenu{ToolS}:
+\keysIn{1.5 \pcmd{CHS} \mkey{{\downarrow}Est}\quad 0.75 \pcmd{CHS}
+\mkey{{\uparrow}Est}\quad \mcmd{cpxSlv}} gives
+\screenRes{x = -1.167\,303\,978\,261\,418\,684}.
+Store it in \texttt{aa}: \keysIn{\pcmd{STO} 'aa'}.
 
 \medskip\noindent\textbf{Reduce.} Edit the equation:
-$f_1(x) = (x^5 - x + 1) / (x - \texttt{aa})$. Press \cmd{Calc f} on
-the original first root: the result is non-zero (a removable
-discontinuity), which is exactly what makes the solver \emph{not}
-converge back to it.
+$f_1(x) = (x^5 - x + 1) / (x - \texttt{aa})$. Evaluate it on the
+original first root, back in \mmenu{f Solve}: \keysIn{\pcmd{RCL} 'aa' \mkey{x} \mcmd{Calc f}}
+gives \screenRes{f = ∞}. Mathematically the discontinuity is
+removable, but at the stored root the denominator is exactly zero
+while the numerator is not, and that pole is what makes the solver
+\emph{not} converge back to it.
 
-\medskip\noindent\textbf{Second pair (complex).} Seed with a complex
-estimate to encourage the solver into the complex plane:
-\texttt{1\,[x]\,i\,[x]\,cpxSlv}. Returns
-$0.76488 + 0.35247\,\mathrm{i}$. Store in \texttt{bb}. Real
+\medskip\noindent\textbf{Second pair (complex).} Leave
+\vr{{\downarrow}EST} and \vr{{\uparrow}EST} as they are and press
+\mcmd{cpxSlv} in \mmenu{ToolS} again. With the real root divided out the solver moves
+into the complex plane by itself and gives
+\screenRes{x = (conjugates) 0.764\,9-0.352\,5\ii}, result code 200:
+$0.76488 - 0.35247\,\mathrm{i}$ in X, its conjugate in Y. Store X in
+\texttt{bb}: \keysIn{\pcmd{STO} 'bb'}. Real
 polynomial $\Rightarrow$ conjugate is also a root. Verify with
-\gmenu{CPX} \mcmd{conj} \texttt{[x]} \cmd{Calc f} (the result is zero).
+\keysIn{\gmenu{CPX} \mcmd{conj}}, \pcmd{EXIT} twice back to the
+variable menu, then \keysIn{\mkey{x} \mcmd{Calc f}}, which gives
+\screenRes{1.001\,8×10$^{-34}$-1.827\,4×10$^{-35}$\ii}, zero to the
+working precision.
 
 \medskip\noindent\textbf{Reduce again.} Edit to
 $f_2(x) = (x^5 - x + 1) / (x - \texttt{aa}) / (x - \texttt{bb}) / (x - \mathrm{conj}(\texttt{bb}))$.
-Solve again with the same complex seed: returns
-$-0.18123 + 1.08395\,\mathrm{i}$, and its conjugate is the last
-root. All five recovered.
+Solve again with the same estimates: \keysIn{\mmenu{ToolS} \mcmd{cpxSlv}}
+gives \screenRes{x = (conjugates) -0.181\,2-1.084\ii}, the pair
+$-0.18123 \pm 1.08395\,\mathrm{i}$, and these are the last two
+roots. All five recovered.
 \end{example}
 
 \begin{tip}
@@ -536,7 +560,7 @@ much faster than blind-guessing initial estimates: each division
 \enquote{carves out} a region of the complex plane and forces the solver
 to look elsewhere. To verify a candidate root is part of a
 conjugate pair: press \gmenu{CPX} \mcmd{conj} to flip the sign of the
-imaginary part, store back into the variable with \texttt{[x]}, then
+imaginary part, store back into the variable with \mkey{x}, then
 \cmd{Calc f} the original equation. The result should be zero (up to
 the accuracy estimate).
 \end{tip}
